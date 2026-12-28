@@ -22,7 +22,7 @@ public section
 
 open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
 
-universe u
+universe u v₀ v₁
 
 namespace QPainleve.SignedClusterModularGroup.FiberRealization
 
@@ -31,7 +31,7 @@ open SurfacePair (surfaceIso boundaryIso)
 section SourceChart
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L L' : Type u} [AddCommGroup L] [AddCommGroup L']
+  {L : Type v₀} {L' : Type v₁} [AddCommGroup L] [AddCommGroup L']
   {B : LinearMap.BilinForm ℤ L} {B' : LinearMap.BilinForm ℤ L'}
   {X X' W : Scheme.{u}} [IsIntegral X] [X.IsSeparated] [X'.IsSeparated] [IsIntegral W]
   {M : MarkedSurface k n B X} {N N' : MarkedSurface k n B' X'}
@@ -59,7 +59,7 @@ theorem exists_compOfDefined_eq_of_target_evaluation_eq
 end SourceChart
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L L' : Type u} [AddCommGroup L] [AddCommGroup L']
+  {L : Type v₀} {L' : Type v₁} [AddCommGroup L] [AddCommGroup L']
   {B : LinearMap.BilinForm ℤ L} {B' : LinearMap.BilinForm ℤ L'}
   {X X' : Scheme.{u}} [IsIntegral X] [X.IsSeparated] [X'.IsSeparated]
   {M : MarkedSurface k n B X} {P Q : MarkedSurface k n B' X'}

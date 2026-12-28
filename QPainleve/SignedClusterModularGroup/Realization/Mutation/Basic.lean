@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Contracted.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Agreement
 
-import QPainleve.AlgebraicGeometry.SurfacePair.Classes
+public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 import QPainleve.Geometry.Toric.Fan.Mutation.CycleAction
 
 /-!
@@ -74,8 +74,6 @@ local notation "B" => internalBlowupTower k₀ b (t) (d′)
 local notation "ιA" => WithBoundary.boundaryι (Sigma.snd A)
 local notation "ιB" => WithBoundary.boundaryι (Sigma.snd B)
 local notation "u" => Ray.mutationBoundaryIso b ρ hOpp c
-local notation "classOf(" h ")" =>
-  (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {m l : ℕ} [NeZero m] [NeZero l]
   {L₀ L₁ : Type} [AddCommGroup L₀] [AddCommGroup L₁]
@@ -173,11 +171,12 @@ theorem FiberRealization.exists_mutate
     (hQ : IsNodalBoundaryTower N'.boundaryIdeal (N'.surface ↘ S) (𝟙 N'.surface) Q)
     (e₀ : Y ≅ (A).1) (e₁ : Y' ≅ (B).1)
     (hp₀ : p.projection = e₀.inv ≫ P.toBase) (hq₁ : q.projection = e₁.inv ≫ Q.toBase)
-    (hD : M.boundaryIdeal.IsEffectiveCartier) (hD' : N'.boundaryIdeal.IsEffectiveCartier)
-    (hnef : IsNef k₀ (M.surface ↘ S) classOf(hD))
-    (hnef' : IsNef k₀ (N'.surface ↘ S) classOf(hD'))
-    (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(hD) classOf(hD) = 0)
-    (hsq' : Chow.classIntersectionNumber k₀ N'.surface classOf(hD') classOf(hD') = 0)
+    (hnef : IsNef k₀ (M.surface ↘ S) M.boundaryLineBundleClass)
+    (hnef' : IsNef k₀ (N'.surface ↘ S) N'.boundaryLineBundleClass)
+    (hsq : Chow.classIntersectionNumber k₀ M.surface
+      M.boundaryLineBundleClass M.boundaryLineBundleClass = 0)
+    (hsq' : Chow.classIntersectionNumber k₀ N'.surface
+      N'.boundaryLineBundleClass N'.boundaryLineBundleClass = 0)
     (E : SkewExchangeMatrix (Fin (n + 1))) (hE : ∀ j, E.matrix j k = ε j k) :
     let F := ((Generator.mutate k).toStep E).toPath.xRationalMap k₀
     ∃ (j : ZMod m) (R : FiberRealization M N' F I (DihedralGroup.r j)) (e : (A).1 ≅ (B).1),
@@ -195,7 +194,8 @@ theorem FiberRealization.exists_mutate
         congrArg (·.preimage e₀.hom.continuous) p.support_comap.symm)
       (by simpa only [← support_comap, ← comap_comp, hq₁, Iso.hom_inv_id_assoc] using
         congrArg (·.preimage e₁.hom.continuous) q.support_comap.symm)
-      hD hD' M.boundaryIdeal_nodal N'.boundaryIdeal_nodal hconn hnef hnef' hsq hsq' E hE
+      M.isEffectiveCartier_boundaryIdeal N'.isEffectiveCartier_boundaryIdeal
+      M.boundaryIdeal_nodal N'.boundaryIdeal_nodal hconn hnef hnef' hsq hsq' E hE
   obtain ⟨f, hf, _⟩ := M.existsUnique_pairIso_of_boundaryIdeal N'.toSurfacePair g hover hker
   have hcomm : p.projection ≫ (surfaceIso f).hom = e.hom ≫ q.projection := by
     simpa only [hp₀, hq₁, hf] using hg

@@ -46,7 +46,6 @@ open SignedBoundaryIsometryGroup
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
@@ -61,12 +60,12 @@ forward boundary action on ordered branches, including for one and two component
 theorem exists_root_free_pair_iso_of_signed_boundary_isometry
     (Q : CompleteToricPresentation k₀ i b r L γ) {E : SkewExchangeMatrix (Fin r)}
     (P : ChargeSeed E N) (hcharge : P.charge.ker ≤ (Fan.rayChargeMap Q.rays).ker)
-    (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
     {d : ZMod n → L} (hmark : ∀ c, (M c).boundaryClass = d)
     {c : Point Centers[r]} (href : Q.HasNodalModel c (M c))
-    (hprim : IsPrimitive (Additive.ofMul classOf(hD c)))
-    (hnef : (classOf(hD c)).IsNef k₀ ((M c).surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ (M c).surface classOf(hD c) classOf(hD c) = 0)
+    (hprim : IsPrimitive (Additive.ofMul (M c).boundaryLineBundleClass))
+    (hnef : (M c).boundaryLineBundleClass.IsNef k₀ ((M c).surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ (M c).surface
+      (M c).boundaryLineBundleClass (M c).boundaryLineBundleClass = 0)
     (hmodels : ∀ c' : Point Centers[r],
       c'.left (default : S) ∈ (Path.nil : Word E E).centerOpen k₀ P → Q.HasNodalModel c' (M c'))
     (g : signedBoundaryIsometryGroup B d) :
@@ -74,9 +73,10 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
     ∃ c₀ c₁ : Point Centers[r], Q.HasNodalModel c₀ (M c₀) ∧ Q.HasNodalModel c₁ (M c₁) ∧
       (∀ ⦃C : SkewExchangeMatrix (Fin r)⦄ (w : Word E C),
         c₀.left (default : S) ∈ w.centerOpen k₀ P ∧ c₁.left (default : S) ∈ w.centerOpen k₀ P) ∧
-      IsPrimitive (Additive.ofMul classOf(hD c₀)) ∧
-      (classOf(hD c₀)).IsNef k₀ ((M c₀).surface ↘ S) ∧
-      Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0 ∧
+      IsPrimitive (Additive.ofMul (M c₀).boundaryLineBundleClass) ∧
+      (M c₀).boundaryLineBundleClass.IsNef k₀ ((M c₀).surface ↘ S) ∧
+      Chow.classIntersectionNumber k₀ (M c₀).surface
+        (M c₀).boundaryLineBundleClass (M c₀).boundaryLineBundleClass = 0 ∧
       (∀ z : CodimensionOnePoint (M c₀).surface,
         ¬Disjoint (closure {(z : (M c₀).surface)})
           ((M c₀).boundaryIdeal.support : Set (M c₀).surface)) ∧
@@ -92,7 +92,7 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
   let : IsRationalOver ((M c).surface ↘ S) := href.isRationalOver
   let : B.IsPerfPair := (M c).isPerfPair_of_isRationalOver
   obtain ⟨c₀, c₁, hm₀, hm₁, hword, hroot₀, hroot₁, hg₀, hg₁, hperiod⟩ :=
-    Q.exists_root_free_fibers_with_compatible_periods P hcharge hD hmark g hmodels
+    Q.exists_root_free_fibers_with_compatible_periods P hcharge hmark g hmodels
   have hnum (c' : Point Centers[r]) :=
     ((M c).primitive_nef_square_zero_iff_of_boundaryClass_eq
       (M c').toMarkedPair
@@ -104,11 +104,11 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
   refine ⟨c₀, c₁, hm₀, hm₁, fun _ w ↦ hword w, hprim₀, hnef₀, hsq₀, hroot₀, hroot₁,
     MarkedPair.exists_pairIso_of_signed_boundary_isometry
       (P₀ := (M c₀).toMarkedPair) (P₁ := (M c₁).toMarkedPair)
-      (hm₀.canonicalClass (hD c₀)) (hm₁.canonicalClass (hD c₁))
+      (hm₀.canonicalClass) (hm₁.canonicalClass)
       (hmark c₀) (hmark c₁) hnef₁ hsq₁ g
       (fun z hz ↦ (hroot₀ z hz).elim) (fun z hz ↦ (hroot₁ z hz).elim) ?_⟩
-  rw [(hD c₁).anticanonicalBoundaryPeriod_eq_boundaryPeriod _ _ hg₁,
-    (hD c₀).anticanonicalBoundaryPeriod_eq_boundaryPeriod _ _ hg₀]
+  rw [(M c₁).isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_eq_boundaryPeriod _ _ hg₁,
+    (M c₀).isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_eq_boundaryPeriod _ _ hg₀]
   exact hperiod
 
 end QPainleve.SignedClusterModularGroup.CompleteToricPresentation

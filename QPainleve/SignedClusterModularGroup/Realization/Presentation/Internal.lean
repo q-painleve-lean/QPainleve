@@ -118,8 +118,8 @@ theorem exists_nodal_model_of_internalBlowup
     ∃ (M : MarkedSurface k₀ Q.length H XTor[r])
       (p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[c] M),
       Q.HasNodalModel c M ∧ IsIso p.projection ∧ p.IsNodalContraction ∧
-        ∃ hD : M.boundaryIdeal.IsEffectiveCartier, ∀ j,
-          p.numberedBoundaryRays hD j = Q.rayOrder (j + Q.origin) ∧
+        ∀ j,
+          p.numberedBoundaryRays j = Q.rayOrder (j + Q.origin) ∧
             M.boundaryClass j =
               e.symm (Q.fan.markedBoundaryMap k₀ Q.regular Q.rays
                 (Pi.single (Q.rayOrder (j + Q.origin)) 1)) := by
@@ -193,12 +193,6 @@ theorem exists_nodal_model_of_internalBlowup
           simp only [internalModelMarking_apply, LinearEquiv.symm_apply_apply,
             LinearEquiv.coe_toLinearMap, LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv])
     evaluation_eq := rfl }
-  have hN : Module.finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  have hD : (D).IsEffectiveCartier :=
-    Fan.isEffectiveCartier_internalBlowupBoundary k₀ b Q.rays Q.regular param[c]
-      (Q.fan.isEffectiveCartier_boundaryIdealSheaf k₀ Q.regular)
-  have hker : M.boundaryIdeal = D := SurfacePair.ofBoundary_boundaryIdeal (K := k₀) D
-  have hM : M.boundaryIdeal.IsEffectiveCartier := hker.symm ▸ hD
   have htower : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 M.surface)
       (BlowupTower.nil : BlowupTower M.surface 0 M.surface) := .nil
   have hprojection : p.projection = (Iso.refl Y).inv ≫
@@ -210,12 +204,13 @@ theorem exists_nodal_model_of_internalBlowup
   have hnodal : p.IsNodalContraction := by
     -- The concrete constructor reduces the boundary ideal before instance search.
     let := M.prestable_boundaryImage
-    exact ⟨hM, hmodel.hasToricPresentation.genus_blowupComponent_eq_zero hM,
+    exact ⟨hmodel.hasToricPresentation.genus_blowupComponent_eq_zero
+      M.isEffectiveCartier_boundaryIdeal,
       0, Y, .nil, htower, Iso.refl _, hprojection.symm⟩
-  refine ⟨M, p, hmodel, inferInstanceAs (IsIso (𝟙 Y)), hnodal, hM, fun j ↦ ⟨?_, ?_⟩⟩
+  refine ⟨M, p, hmodel, inferInstanceAs (IsIso (𝟙 Y)), hnodal, fun j ↦ ⟨?_, ?_⟩⟩
   · rw [← Equiv.symm_apply_apply (Q.fan.boundaryNormalizationComponentEquiv k₀)
       (Q.rayOrder (j + Q.origin)), ← Q.component_eq]
-    exact (p.numberedBoundaryRays_eq_iff hM j (j + Q.origin)).mpr (hgen j)
+    exact (p.numberedBoundaryRays_eq_iff j (j + Q.origin)).mpr (hgen j)
   · -- Compare the marked class with the strict ray prime on the same surface.
     apply M.picardMarking.injective
     rw [M.picardMarking_boundaryClass]

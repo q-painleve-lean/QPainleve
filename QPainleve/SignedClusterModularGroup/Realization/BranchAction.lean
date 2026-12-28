@@ -22,7 +22,7 @@ public section
 open AlgebraicGeometry CategoryTheory DihedralGroup
 open AlgebraicGeometry.Scheme
 
-universe u
+universe u v₀ v₁
 
 namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 
@@ -31,7 +31,7 @@ section FiberActions
 open AlgebraicGeometry.Scheme.PartialMap
 
 variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n]
-  {L₀ L₁ : Type u} [AddCommGroup L₀] [AddCommGroup L₁]
+  {L₀ : Type v₀} {L₁ : Type v₁} [AddCommGroup L₀] [AddCommGroup L₁]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
   {X₀ X₁ : Scheme.{u}} [IsIntegral X₀] [X₀.IsSeparated] [X₁.IsSeparated]
   {T₀ T₁ : Over (Spec (CommRingCat.of k))} [Nonempty T₀.left] [Smooth T₀.hom]
@@ -78,7 +78,7 @@ theorem exists_of_fiber_boundary_actions
 end FiberActions
 
 variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n]
-  {L₀ L₁ : Type u} [AddCommGroup L₀] [AddCommGroup L₁]
+  {L₀ : Type v₀} {L₁ : Type v₁} [AddCommGroup L₀] [AddCommGroup L₁]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
   {X₀ X₁ : Scheme.{u}} [IsIntegral X₀] [X₀.IsSeparated] [X₁.IsSeparated]
   {T₀ T₁ : Over (Spec (CommRingCat.of k))} [Nonempty T₀.left] [Smooth T₀.hom]

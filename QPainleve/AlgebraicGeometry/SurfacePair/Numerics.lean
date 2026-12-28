@@ -37,7 +37,7 @@ variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
   (M : MarkedPair k n B)
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "δ" => (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹
+local notation "δ" => M.boundaryLineBundleClass
 local notation "d" => M.boundaryClass
 
 /-- The total class of a marked boundary is nef exactly when it pairs
@@ -64,20 +64,19 @@ theorem primitive_nef_square_zero_iff :
   rw [M.isNef_iff_nonneg_boundaryClass, hsq, ← M.picardMarking_sum_boundaryClass,
     M.picardMarking.isPrimitive_iff]
 
-local macro "total(" P:term ")" : term =>
-  `((LineBundleClass.mk ($P).isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹)
-
 /-- Equal numbered classes in a common Picard marking transport primitivity,
 nefness and square zero of the total reduced boundary class. -/
 theorem primitive_nef_square_zero_iff_of_boundaryClass_eq
     (M : MarkedPair k n B) (N : MarkedPair k n B)
     (hclass : ∀ j, M.boundaryClass j = N.boundaryClass j) :
-    (TauCeti.IsPrimitive (Additive.ofMul total(M)) ∧
-      LineBundleClass.IsNef k (M.surface ↘ S) total(M) ∧
-      Chow.classIntersectionNumber k M.surface total(M) total(M) = 0) ↔
-    (TauCeti.IsPrimitive (Additive.ofMul total(N)) ∧
-      LineBundleClass.IsNef k (N.surface ↘ S) total(N) ∧
-      Chow.classIntersectionNumber k N.surface total(N) total(N) = 0) := by
+    (TauCeti.IsPrimitive (Additive.ofMul M.boundaryLineBundleClass) ∧
+      LineBundleClass.IsNef k (M.surface ↘ S) M.boundaryLineBundleClass ∧
+      Chow.classIntersectionNumber k M.surface
+        M.boundaryLineBundleClass M.boundaryLineBundleClass = 0) ↔
+    (TauCeti.IsPrimitive (Additive.ofMul N.boundaryLineBundleClass) ∧
+      LineBundleClass.IsNef k (N.surface ↘ S) N.boundaryLineBundleClass ∧
+      Chow.classIntersectionNumber k N.surface
+        N.boundaryLineBundleClass N.boundaryLineBundleClass = 0) := by
   rw [M.primitive_nef_square_zero_iff, N.primitive_nef_square_zero_iff, funext hclass]
 
 /-- Given an isometry into an ambient bilinear space and a surjective

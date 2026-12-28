@@ -46,11 +46,8 @@ private noncomputable def imageArrowIso (C : Arrow (Over S))
     [IsClosedImmersion C.hom.left] :
     C ≅ Arrow.mk (C.hom.left.ker.subschemeι.asOver S) := by
   let i := asIso C.hom.left.toImage
-  exact Arrow.isoMk (Over.isoMk i (by
-      change C.hom.left.toImage ≫ (C.hom.left.ker.subscheme ↘ S) = C.left.hom
-      rw [over_eq_subschemeι_comp, ← Category.assoc, C.hom.left.toImage_imageι]
-      exact Over.w C.hom))
-      (Iso.refl _) (by ext1; exact C.hom.left.toImage_imageι.trans (Category.comp_id _).symm)
+  exact Arrow.isoMk (Over.isoMk i (comp_over C.hom.left.toImage S))
+    (Iso.refl _) (by ext1; exact C.hom.left.toImage_imageι.trans (Category.comp_id _).symm)
 
 /-- An isomorphism of the two image subschemes as arrows determines a unique
 isomorphism of the given closed immersions with the same ambient map. -/

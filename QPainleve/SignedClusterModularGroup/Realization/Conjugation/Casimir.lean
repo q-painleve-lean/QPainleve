@@ -123,13 +123,13 @@ theorem exchangeKernelEquiv_toLinearMap_eq_smul_picard_pullback
       (R.orientation : ℤ) •
         ((e₁.symm.trans (R.boundaryOrthogonalEquiv hmark₀ hmark₁)).trans e₀).toLinearMap := by
   obtain ⟨p⟩ := nonempty_centerPoint C
-  let f₀ := (models₀ p).chargeKernelEquiv (M₀ _).isEffectiveCartier_boundaryIdeal
+  let f₀ := (models₀ p).chargeKernelEquiv
     (funext (hmark₀ _))
-  let f₁ := (models₁ p).chargeKernelEquiv (M₁ _).isEffectiveCartier_boundaryIdeal
+  let f₁ := (models₁ p).chargeKernelEquiv
     (funext (hmark₁ _))
-  have hf₀ := (models₀ p).chargeKernelEquiv_symm_apply (M₀ _).isEffectiveCartier_boundaryIdeal
+  have hf₀ := (models₀ p).chargeKernelEquiv_symm_apply
     (funext (hmark₀ _))
-  have hf₁ := (models₁ p).chargeKernelEquiv_symm_apply (M₁ _).isEffectiveCartier_boundaryIdeal
+  have hf₁ := (models₁ p).chargeKernelEquiv_symm_apply
     (funext (hmark₁ _))
   have h₀ (x : Orth[B₀,d₀]) : (f₀ x : Fin r → ℤ) = e₀ x := by simp [f₀, he₀ x]
   have h₁ (x : Orth[B₁,d₁]) : (f₁ x : Fin r → ℤ) = e₁ x := by simp [f₁, he₁ x]
@@ -139,11 +139,11 @@ theorem exchangeKernelEquiv_toLinearMap_eq_smul_picard_pullback
       Q₁.rayOrder Q₁.component_eq Q₁.det_succ Q₁.exists_cone_of_numbered_node
       (fun q ↦ by
         obtain ⟨P, hP⟩ :=
-          (models₀ q).exists_isNodalContraction (M₀ _).isEffectiveCartier_boundaryIdeal
+          (models₀ q).exists_isNodalContraction
         exact ⟨⟨P⟩, hP.genus_zero⟩)
       (fun q ↦ by
         obtain ⟨P, hP⟩ :=
-          (models₁ q).exists_isNodalContraction (M₁ _).isEffectiveCartier_boundaryIdeal
+          (models₁ q).exists_isNodalContraction
         exact ⟨⟨P⟩, hP.genus_zero⟩) x
   apply LinearMap.ext
   intro x

@@ -51,8 +51,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {c : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r →
     ℤ)))} {M₀ : MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
 
-local notation "cartier" => M₀.isEffectiveCartier_boundaryIdeal
-local notation "δ" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf cartier))⁻¹
+local notation "δ" => M₀.boundaryLineBundleClass
 
 variable (K k : Type*) [Field K] [CharZero K] [Field k]
 
@@ -71,8 +70,8 @@ private theorem injective_signedSpecialization
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
-  obtain ⟨p, hp⟩ := href.exists_isNodalContraction cartier
-  have hinput : Q.IsSignedLoopComparisonInput p E (p.numberedBoundaryOrders cartier) :=
+  obtain ⟨p, hp⟩ := href.exists_isNodalContraction
+  have hinput : Q.IsSignedLoopComparisonInput p E (p.numberedBoundaryOrders) :=
     ⟨hE, rfl⟩
   exact (hinput.xPullback_eq_iff_xPullback_eq k K hp hprim hnef hsq w.asHom v.asHom).mp hg
 

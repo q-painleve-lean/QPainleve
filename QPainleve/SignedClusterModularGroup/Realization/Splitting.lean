@@ -38,7 +38,6 @@ open GeometricRealization (Point)
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
@@ -126,7 +125,7 @@ variable (Q : CompleteToricPresentation k₀ i b r L γ)
   {c : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r →
     ℤ)))} {M : MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
 
-local notation "δ" => classOf(M.isEffectiveCartier_boundaryIdeal)
+local notation "δ" => M.boundaryLineBundleClass
 
 /-- One marked nodal model of a primitive nef square-zero anticanonical cycle supplies
 a splitting of the sign extension through the signed Picard action over any X coefficient
@@ -143,7 +142,7 @@ theorem exists_signedPicardSplitting_of_nodal_model
   obtain ⟨G, hGc⟩ := Q.exists_picardGroupEquivs_over_field_of_nodal_model k href hE hprim hnef hsq
   let : IsRationalOver (M.surface ↘ S) := href.isRationalOver
   have hmatrix_ne_zero := href.exchangeMatrix_ne_zero hE hprim hnef hsq
-  have hcan := congrArg Inv.inv (href.canonicalClass M.isEffectiveCartier_boundaryIdeal)
+  have hcan := congrArg Inv.inv (href.canonicalClass)
   obtain ⟨reflection⟩ := M.nonempty_cycleReversingInvolution hcan hnef hsq hprim
   exact ⟨⟨G, reflection, hmatrix_ne_zero⟩, hGc⟩
 

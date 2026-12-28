@@ -66,9 +66,10 @@ theorem hasToricPresentation (h : Q.HasNodalModel c M) :
     simpa only [Iso.refl_hom, comap_id] using hR
 
 /-- The Cartier boundary of an ordered marked nodal fiber is anticanonical. -/
-theorem canonicalClass (h : Q.HasNodalModel c M) (hD : (M.boundaryIdeal).IsEffectiveCartier) :
-    LineBundleClass.mk hD.toInvertibleSheaf =
+theorem canonicalClass (h : Q.HasNodalModel c M) :
+    LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2) := by
-  exact h.hasToricPresentation.canonicalClass hD M.boundaryIdeal_nodal
+  exact h.hasToricPresentation.canonicalClass M.isEffectiveCartier_boundaryIdeal
+    M.boundaryIdeal_nodal
 
 end QPainleve.SignedClusterModularGroup.CompleteToricPresentation.HasNodalModel

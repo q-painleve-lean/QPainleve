@@ -46,7 +46,7 @@ local notation "η[" w "]" => ((-1 : ℤˣ) ^ (Path.inversionCount w))
 
 variable {P : Point (Over.mk (structureMap k₀ (Fin l → ℤ))) →
     MarkedSurface k₀ n B (Spec (CommRingCat.of (LaurentRing k₀ (Fin l))))}
-  (D : ZMod n → L) (hD : ∀ c, (P c).boundaryIdeal.IsEffectiveCartier)
+  (D : ZMod n → L)
   (hmark : ∀ c j, (P c).boundaryClass j = D j)
 
 local notation "M" => Submodule.span ℤ (Set.range D)
@@ -154,7 +154,7 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {k : Type*} [Field k] [CharZero
     (hU : ∀ x : CenterPoint (U := T) (V := T) C, src[C,x] ∈ U ∧ dst[C,x] ∈ U)
     (hU' : ∀ x : CenterPoint (U := T) (V := T) C', src[C',x] ∈ U ∧ dst[C',x] ∈ U)
     {d : ℕ} (β : Module.Basis (Fin d) ℤ E.matrix.mulVecLin.ker) :
-    let orders := p₀.numberedBoundaryOrders (hD c₀)
+    let orders := p₀.numberedBoundaryOrders
     w.xPullback k = v.xPullback k ↔
       w.signedLoopInvariants (fun j ↦ (β j : Cent)) orders (orders 0) =
         v.signedLoopInvariants (fun j ↦ (β j : Cent)) orders (orders 0) := by
@@ -182,9 +182,9 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {k : Type*} [Field k] [CharZero
   obtain ⟨y⟩ := nonempty_centerPoint (T₀ := T) (T₁ := T) C'
   have hsep : (Qform).SeparatingRight := LinearMap.IsPerfPair.separatingRight inferInstance
   have hfind₁ := R.tropicalBoundaryLabel_eq_some hsep x hcΦ hE hindex p₀ hnodal₀
-    (p _ (hU x).1) (p _ (hU x).2) (hnodal _ (hU x).2) (hD _)
+    (p _ (hU x).1) (p _ (hU x).2) (hnodal _ (hU x).2)
   have hfind₂ := R'.tropicalBoundaryLabel_eq_some hsep y hcΦ hE hindex p₀ hnodal₀
-    (p _ (hU' y).1) (p _ (hU' y).2) (hnodal _ (hU' y).2) (hD _)
+    (p _ (hU' y).1) (p _ (hU' y).2) (hnodal _ (hU' y).2)
   rw [Path.signedLoopInvariants_eq_iff, hfind₁, hfind₂, Option.some.injEq,
     (ZMod.finEquiv n).toEquiv.symm.injective.eq_iff] at h
   obtain ⟨hη, hact, hj⟩ := h

@@ -24,12 +24,12 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory Limits TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme
 
-universe u
+universe u v₀ v₁
 
 namespace QPainleve.SignedClusterModularGroup
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L₀ L₁ : Type u} [AddCommGroup L₀] [AddCommGroup L₁]
+  {L₀ : Type v₀} {L₁ : Type v₁} [AddCommGroup L₀] [AddCommGroup L₁]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
   {X₀ X₁ : Scheme.{u}} [IsIntegral X₀] [IsIntegral X₁] [X₀.IsSeparated] [X₁.IsSeparated]
 

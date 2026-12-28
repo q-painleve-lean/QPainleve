@@ -37,8 +37,6 @@ open SurfacePair (surfaceIso)
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "classOf(" h ")" =>
-  (LineBundleClass.mk (Scheme.IdealSheafData.IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "χ[" c "]" => pointsEquiv k₀ _
   (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "eval[" E "," w "]" => op (signedClusterModularGroupMap k₀ E (End.of w))
@@ -50,7 +48,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {E : SkewExchangeMatrix (Fin r)} {Q : CompleteToricPresentation k₀ i b r L γ}
   {M : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
-  {d : ZMod n → L} {hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier}
+  {d : ZMod n → L}
   {hmark : ∀ c j, (M c).boundaryClass j = d j}
 
 local instance instNonemptyCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
@@ -73,9 +71,10 @@ theorem nonempty_picardLoopRealization_of_pair_iso
     (models : ∀ c : Point Centers[r], c.left (default : S) ∈ Quiver.Path.nil.centerOpen k₀ P →
       Q.HasNodalModel c (M c))
     {c₀ c₁ : Point Centers[r]} (hP : Q.HasNodalModel c₁ (M c₁))
-    (hnef : (classOf(hD c₀)).IsNef k₀ ((M c₀).surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0)
-    (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))
+    (hnef : (M c₀).boundaryLineBundleClass.IsNef k₀ ((M c₀).surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface
+      (M c₀).boundaryLineBundleClass (M c₀).boundaryLineBundleClass = 0)
+    (hprim : IsPrimitive (Additive.ofMul (M c₀).boundaryLineBundleClass))
     (hgeneric : ∀ w : Word E E, c₀.left (default : S) ∈ w.centerOpen k₀ P)
     (ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup B d)
     (hρ : ∀ (w : Word E E) (R : GeometricRealization M M Cw[w,P] (w.xRationalMap k₀)),
@@ -85,7 +84,7 @@ theorem nonempty_picardLoopRealization_of_pair_iso
     Nonempty (PicardLoopRealization ρ g (M c₀).evaluation
       ((surfaceIso e.iso).hom.toRationalMap.comp (M c₁).evaluation)) := by
   have hM := models c₀ (hgeneric Quiver.Path.nil)
-  have hword := Q.exists_connecting_word_of_pair_iso Q hM hP e.iso (hD c₀) (hD c₁)
+  have hword := Q.exists_connecting_word_of_pair_iso Q hM hP e.iso
   have hmatrix : Fan.rayExchangeMatrix b Q.rays = E :=
     SkewExchangeMatrix.ext (by simpa only [Fan.rayExchangeMatrix_matrix, ← hform, ← hcharge]
       using P.matrix_eq)

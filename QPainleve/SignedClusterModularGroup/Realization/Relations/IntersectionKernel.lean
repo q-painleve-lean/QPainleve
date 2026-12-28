@@ -161,8 +161,6 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
-local macro "cartier[" M:term "]" : term => `(($M).isEffectiveCartier_boundaryIdeal)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
@@ -229,11 +227,11 @@ private theorem transportedBoundaryMatrix_eq {Y : Scheme} [Y.Over S] [IsIntegral
 
 private theorem survivingRayOffsetsOfIntersectionMatrix_eq
     (p₀ : fiber[M₀,c₀]) (hnodal₀ : p₀.IsNodalContraction)
-    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
-      classOf(cartier[M₀]) = 0) :
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0) :
     survivingRayOffsetsOfIntersectionMatrix canonicalMatrix =
-      some (p₀.survivingBoundaryRayOffsets cartier[M₀]) := by
+      some (p₀.survivingBoundaryRayOffsets) := by
   obtain ⟨_, Y, T, hT, e, he⟩ := hnodal₀.exists_tower
   let E := (M₀.boundaryIdeal).comap T.toBase
   have hE : (E.comap e.inv).support = (J[c₀]).support := by
@@ -256,7 +254,7 @@ private theorem survivingRayOffsetsOfIntersectionMatrix_eq
   have hmatrix : Chow.primeIntersectionMatrix k₀ (E.boundaryPrimeEmbedding ∘ enum) =
       canonicalMatrix := Q.transportedBoundaryMatrix_eq e.symm hover hE
   have h := hT.intKernelGenerator_eq_totalTransform_and_surviving k₀
-    cartier[M₀] M₀.boundaryIdeal_nodal hconn hnef hsq enum 0
+    M₀.isEffectiveCartier_boundaryIdeal M₀.boundaryIdeal_nodal hconn hnef hsq enum 0
   dsimp only at h
   obtain ⟨hkernel, hsurvives⟩ := h
   rw [hmatrix] at hkernel
@@ -271,15 +269,15 @@ private theorem survivingRayOffsetsOfIntersectionMatrix_eq
 those of the numbered boundary of the nef square-zero pair. -/
 theorem survivingRayOffsetsOfIntersectionMatrix_eq_some
     (p₀ : fiber[M₀,c₀]) (hnodal₀ : p₀.IsNodalContraction)
-    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
-      classOf(cartier[M₀]) = 0)
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0)
     (ray : Fin Q.length → Fin 2 → ℤ) (centerRay : Fin r → Fin Q.length)
     (hray : ∀ j, ray j = b.repr (rayAt j).primitiveGenerator)
     (hcenter : ∀ j, rayAt (centerRay j) = Q.rays j) :
     survivingRayOffsetsOfIntersectionMatrix
         (internalBlowupBoundaryIntersectionMatrix (ray ∘ (eFin).symm) (eFin ∘ centerRay)) =
-      some (p₀.survivingBoundaryRayOffsets cartier[M₀]) := by
+      some (p₀.survivingBoundaryRayOffsets) := by
   have hcoord : ray ∘ (eFin).symm = fun j k ↦ b.repr (u j).primitiveGenerator k := by
     funext j k
     simp only [Function.comp_apply, hray, Fan.rayFinEquivOfNodalCycleNumbering_apply,
@@ -295,20 +293,20 @@ theorem survivingRayOffsetsOfIntersectionMatrix_eq_some
 comparison uses exactly the seed and numbered order table of the reference fiber. -/
 theorem compareSignedLoopListsFromRays_eq_compareSignedLoopLists
     (p₀ : fiber[M₀,c₀]) (hnodal₀ : p₀.IsNodalContraction)
-    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
-      classOf(cartier[M₀]) = 0)
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0)
     (ray : Fin Q.length → Fin 2 → ℤ) (centerRay : Fin r → Fin Q.length)
     (hray : ∀ j, ray j = b.repr (rayAt j).primitiveGenerator)
     (hcenter : ∀ j, rayAt (centerRay j) = Q.rays j)
     (gs hs : List (Generator (Fin r))) :
     compareSignedLoopListsFromRays (n := n) ray centerRay gs hs =
       (Fan.rayExchangeMatrix b Q.rays).compareSignedLoopLists
-        (p₀.numberedBoundaryOrders cartier[M₀]) gs hs := by
+        (p₀.numberedBoundaryOrders) gs hs := by
   have hsurvivors := Q.survivingRayOffsetsOfIntersectionMatrix_eq_some p₀ hnodal₀ hnef hsq
     ray centerRay hray hcenter
   have h := Q.isSignedLoopComparisonInput_of_rayCoordinates p₀ ray centerRay
-    (p₀.survivingBoundaryRayOffsets cartier[M₀]) (fun j _ ↦ hray j) hcenter rfl
+    (p₀.survivingBoundaryRayOffsets) (fun j _ ↦ hray j) hcenter rfl
   have hE := SkewExchangeMatrix.ext (h.matrix_eq.trans (Fan.rayExchangeMatrix_matrix b Q.rays).symm)
   simp only [compareSignedLoopListsFromRays, hsurvivors, Option.bind_eq_bind, Option.bind_some,
     hE, h.orders_eq]

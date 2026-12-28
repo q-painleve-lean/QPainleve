@@ -112,14 +112,12 @@ theorem exists_realize_signed_word_with_pair_iso_action
     exact f.isPrimitive_iff.mpr hprim₀
   obtain ⟨R, hsign, -, hmodels⟩ := exists_realize_signed_word_to_presentation w P₀ P₁ Q₀ Q₁
     hform₀ hcharge₀ hform₁ hcharge₁ M₀ M₁ models₀ models₁ hm₁
-    (fun c ↦ (M₀ c).isEffectiveCartier_boundaryIdeal)
-    (fun c ↦ (M₁ c).isEffectiveCartier_boundaryIdeal)
     hnef₀ hnef₁ hsq₀ hsq₁ hprim₀ hprim₁ d₀ d₁ hmark₀ hmark₁
   have hmem : c₀.left (default : S) ∈ Cw[w,P₀].domain := by
     rwa [Path.centerPartialMap_domain]
   obtain ⟨c, hc⟩ := (Cw[w,P₀].exists_section_comp_domainSource_eq_iff
     (Y := Centers[r]) c₀ (default : S)).mpr hmem
-  have hindex := hm₁.chargeIndex_ne_zero hD₁ hnef₁ hsq₁ hprim₁
+  have hindex := hm₁.chargeIndex_ne_zero hnef₁ hsq₁ hprim₁
   let := Q₁.complete.nonempty_cones
   let := Q₁.prestable
   let := Q₁.neZero

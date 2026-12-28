@@ -37,11 +37,11 @@ local notation "Cr" => Chow.cremonaIsometryGroup K M.surface
 local notation "Γs" => (SignedClusterModularGroup k E)ᵐᵒᵖ
 
 variable [IsRationalOver (M.surface ↘ Spec (CommRingCat.of K))]
-  (hcan : (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹ =
+  (hcan : M.boundaryLineBundleClass =
     (LineBundleClass.mk (Scheme.canonicalBundle K M.surface 2))⁻¹)
-  (hnef : (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹.IsNef K
+  (hnef : M.boundaryLineBundleClass.IsNef K
     (M.surface ↘ Spec (CommRingCat.of K)))
-  (hsq : let a := (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹
+  (hsq : let a := M.boundaryLineBundleClass
     Chow.classIntersectionNumber K M.surface a a = 0)
   (hroot : ∀ p : CodimensionOnePoint M.surface, Disjoint (closure {(p : M.surface)})
     M.boundaryIdeal.support →

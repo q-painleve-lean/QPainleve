@@ -121,8 +121,8 @@ theorem comp_evaluation_eq_of_marked_actions
     simpa only [f, Category.assoc, boundaryImageIso_hom_comp] using p.boundary_comp
   have hg : g ≫ Q.boundaryIdeal.subschemeι = (Model[b,s,d]).2.boundaryι ≫ q.projection := by
     simpa only [g, Category.assoc, boundaryImageIso_hom_comp] using q.boundary_comp
-  let x := P.imageCycle.boundaryPrimeEquiv hp.cartier 0
-  let y := Q.imageCycle.boundaryPrimeEquiv hq.cartier 0
+  let x := P.imageCycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal 0
+  let y := Q.imageCycle.boundaryPrimeEquiv Q.isEffectiveCartier_boundaryIdeal 0
   have hdet := Fan.det_succ_of_nodalCycleNumbering k b hΦ hc T hcomp hfirst
   have hnodes := Fan.exists_cone_of_numbered_node k b hΦ hc T hcomp
   rw [p.evaluation_eq, q.evaluation_eq]
@@ -133,7 +133,8 @@ theorem comp_evaluation_eq_of_marked_actions
         (by rw [← comap_comp, heP]; exact p.support_comap)
         (by rw [← comap_comp, heQ]; exact q.support_comap)
         u (fun j ↦ (T.component_apply j).symm.trans (hcomp j)) hdet hnodes
-        hp.cartier hq.cartier hp.genus_zero hq.genus_zero f g
+        P.isEffectiveCartier_boundaryIdeal Q.isEffectiveCartier_boundaryIdeal
+        hp.genus_zero hq.genus_zero f g
         (by simpa only [heP] using hf) (by simpa only [heQ] using hg)
         (isOrientedCycleSubdivision_comp_boundaryImage p)
         (isOrientedCycleSubdivision_comp_boundaryImage q)

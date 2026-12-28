@@ -42,7 +42,6 @@ local notation "Pic[" coeff "," Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme coeff Φ)) × (Fin r → ℤ)
 local notation "centers(" c ")" => (fun j ↦ c (ofAdd (Pi.single j 1)))
 local notation "model[" b "," s "," c "]" => Fan.internalBlowupTower k₀ b s centers(c)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "renameX(" σ ")" => Spec.map
   (CommRingCat.ofHom (AlgHom.toRingHom (LaurentRing.rename (R := k₀) (Equiv.toFun σ))))
 
@@ -173,11 +172,12 @@ theorem nonempty_markedToricEndpointComparison
     (hA' : IsNodalBoundaryTower M'.boundaryIdeal (M'.surface ↘ S) (𝟙 _) A')
     (u : Y ≅ (model[b,s,c]).1) (u' : Y' ≅ (model[b',s',d]).1)
     (hu : u.inv ≫ A.toBase = p.projection) (hu' : u'.inv ≫ A'.toBase = q.projection)
-    (hD : M.boundaryIdeal.IsEffectiveCartier) (hE : M'.boundaryIdeal.IsEffectiveCartier)
-    (hnefD : IsNef k₀ (M.surface ↘ S) classOf(hD))
-    (hnefE : IsNef k₀ (M'.surface ↘ S) classOf(hE))
-    (hsqD : Chow.classIntersectionNumber k₀ M.surface classOf(hD) classOf(hD) = 0)
-    (hsqE : Chow.classIntersectionNumber k₀ M'.surface classOf(hE) classOf(hE) = 0)
+    (hnefD : IsNef k₀ (M.surface ↘ S) M.boundaryLineBundleClass)
+    (hnefE : IsNef k₀ (M'.surface ↘ S) M'.boundaryLineBundleClass)
+    (hsqD : Chow.classIntersectionNumber k₀ M.surface
+      M.boundaryLineBundleClass M.boundaryLineBundleClass = 0)
+    (hsqE : Chow.classIntersectionNumber k₀ M'.surface
+      M'.boundaryLineBundleClass M'.boundaryLineBundleClass = 0)
     [PrestableFamily (Dtor[k₀,Δ] ↘ S)] {k : ℕ} [NeZero k] {β : Type*}
     {w : β → (Dtor[k₀,Δ] ↘ S).smoothLocus} (U : Scheme.NodalCycleNumbering w k)
     (hleft : (leftBoundary).IsOrientedCycleSubdivision U T)
@@ -195,7 +195,8 @@ theorem nonempty_markedToricEndpointComparison
         Scheme.IdealSheafData.support_comap, p.support_comap])
       (by rw [← hq, comap_comp, Scheme.IdealSheafData.support_comap,
         Scheme.IdealSheafData.support_comap, q.support_comap])
-      hD hE M.boundaryIdeal_nodal M'.boundaryIdeal_nodal hconn hnefD hnefE hsqD hsqE
+      M.isEffectiveCartier_boundaryIdeal M'.isEffectiveCartier_boundaryIdeal
+      M.boundaryIdeal_nodal M'.boundaryIdeal_nodal hconn hnefD hnefE hsqD hsqE
   obtain ⟨f', hf', _⟩ := M.existsUnique_pairIso_of_boundaryIdeal M'.toSurfacePair f hf hideal
   have he : f = SurfacePair.surfaceIso f' := Iso.ext hf'.symm
   subst f

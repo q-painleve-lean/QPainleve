@@ -89,7 +89,7 @@ theorem NodalPicardGroupIdentification.exists_root_free_cremonaComparison
   have hcharge : P.charge.ker ≤ (Fan.rayChargeMap Q.rays).ker := by
     rw [Fan.rayChargeSeed_charge]
   obtain ⟨a, _, ha, _, hopen, hroot, _, _⟩ :=
-    Q.exists_root_free_fibers_with_compatible_periods P hcharge hD hmark
+    Q.exists_root_free_fibers_with_compatible_periods P hcharge hmark
       (1 : signedBoundaryIsometryGroup B d) (fun z _ ↦ G.hasNodalModel z)
   let M := G.family a
   let : IsRationalOver (M.surface ↘ S) := ha.isRationalOver
@@ -98,7 +98,7 @@ theorem NodalPicardGroupIdentification.exists_root_free_cremonaComparison
       M.toMarkedPair
       (congrFun ((hmark c).trans (hmark a).symm))).mp
       ⟨hprim, hnef, hsq⟩
-  let C := M.clusterCremonaComparison (congrArg Inv.inv (ha.canonicalClass (hD a)))
+  let C := M.clusterCremonaComparison (congrArg Inv.inv (ha.canonicalClass))
     hnef' hsq' (fun p hp ↦ (hroot p hp).elim) (hmark a)
     G.signedEquiv G.sign_ker_unop
   refine ⟨a, fun _ w ↦ (hopen w).1, hroot, hprim', hnef', hsq', C, fun x ↦ ⟨?_, ?_⟩⟩

@@ -45,8 +45,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local macro "cartier(" M:term ")" : term => `(($M).isEffectiveCartier_boundaryIdeal)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "orth[" H "," d "]" =>
   LinearMap.BilinForm.orthogonal H (Submodule.span ℤ (Set.range d))
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
@@ -81,8 +79,8 @@ theorem totalBoundaryExponent_eq_totalBoundaryRayMultiplicity
       b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[c] M)
     (d : ZMod n → L) (hd : M.boundaryClass = d) :
     Q.totalBoundaryExponent d = fun j ↦
-      p.totalBoundaryRayMultiplicity (h₀ := Q.complete.nonempty_cones) (cartier(M)) (Q.rays j) := by
-  rw [← hd, Q.totalBoundaryExponent_def, p.inclusion_sum_boundaryClass (cartier(M)),
+      p.totalBoundaryRayMultiplicity (h₀ := Q.complete.nonempty_cones) (Q.rays j) := by
+  rw [← hd, Q.totalBoundaryExponent_def, p.inclusion_sum_boundaryClass,
     Fan.markedBoundaryMap_apply]
   funext j
   simp only [Pi.neg_apply, neg_neg]
@@ -91,7 +89,7 @@ private theorem HasNodalModel.coe_chargeKernelEquiv_apply_eq_totalBoundaryExpone
     {c : GeometricRealization.Point Centers[r]} {M : MarkedSurface k₀ n H XTor[r]}
     (h : Q.HasNodalModel c M) {d : ZMod n → L}
     (hd : M.boundaryClass = d) (x : orth[H,d]) (hx : x.val = total[d]) :
-    (h.chargeKernelEquiv (cartier(M)) hd x : Fin r → ℤ) = Q.totalBoundaryExponent d := by
+    (h.chargeKernelEquiv hd x : Fin r → ℤ) = Q.totalBoundaryExponent d := by
   rw [h.coe_chargeKernelEquiv_apply, hx, Q.totalBoundaryExponent_def]
 
 private theorem HasNodalModel.genus_eq_zero_at_boundary_normalization
@@ -99,7 +97,7 @@ private theorem HasNodalModel.genus_eq_zero_at_boundary_normalization
     (h : Q.HasNodalModel c M) :
     ∀ v : irreducibleComponents (M.boundaryIdeal.subscheme.singularLocus k₀).blowup,
       (M.boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0 := by
-  exact h.hasToricPresentation.genus_blowupComponent_eq_zero (cartier(M))
+  exact h.hasToricPresentation.genus_blowupComponent_eq_zero M.isEffectiveCartier_boundaryIdeal
 
 /-- The total boundary exponent is a charge relation whenever the total class is
 orthogonal to the boundary. -/
@@ -109,19 +107,21 @@ theorem HasNodalModel.totalBoundaryExponent_mem_chargeKernel
     (hd : M.boundaryClass = d) (hδ : total[d] ∈ orth[H,d]) :
     Q.totalBoundaryExponent d ∈ (Fan.rayChargeMap Q.rays).ker := by
   rw [← h.coe_chargeKernelEquiv_apply_eq_totalBoundaryExponent Q hd ⟨total[d], hδ⟩ rfl]
-  exact (h.chargeKernelEquiv (cartier(M)) hd ⟨total[d], hδ⟩).property
+  exact (h.chargeKernelEquiv hd ⟨total[d], hδ⟩).property
 
 end CompleteToricPresentation
 
 private theorem mem_orthogonal_total_boundary
     {r n : ℕ} [NeZero n] {L : Type} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L} {d : ZMod n → L}
     (M : MarkedSurface k₀ n H XTor[r]) (hd : M.boundaryClass = d)
-    (hnef : classOf(cartier(M)).IsNef k₀ (M.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(cartier(M)) classOf(cartier(M)) = 0) :
+    (hnef : M.boundaryLineBundleClass.IsNef k₀ (M.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M.surface
+      M.boundaryLineBundleClass M.boundaryLineBundleClass = 0) :
     total[d] ∈ orth[H,d] := by
   rw [← hd, ← M.picardMarking_mem_boundaryOrthogonal_iff,
     M.picardMarking_sum_boundaryClass]
-  exact ((cartier(M)).effectiveCartierClass_mem_boundaryOrthogonal_iff_of_isNef hnef).mpr hsq
+  have h := M.isEffectiveCartier_boundaryIdeal
+  exact (h.effectiveCartierClass_mem_boundaryOrthogonal_iff_of_isNef hnef).mpr hsq
 
 namespace GeometricRealization
 
@@ -197,12 +197,10 @@ theorem exponentEquiv_totalBoundaryExponent
   let := Q₁.isPerfPair_auxiliaryPicardForm
   have hd₀ := funext (hmark₀ (src[C,c]))
   have hd₁ := funext (hmark₁ (dst[C,c]))
-  have hD₀ := cartier(M₀ (src[C,c]))
-  have hD₁ := cartier(M₁ (dst[C,c]))
-  let e₀ := (models₀ c).chargeKernelEquiv hD₀ hd₀
-  let e₁ := (models₁ c).chargeKernelEquiv hD₁ hd₁
-  have he₀ := (models₀ c).chargeKernelEquiv_symm_apply hD₀ hd₀
-  have he₁ := (models₁ c).chargeKernelEquiv_symm_apply hD₁ hd₁
+  let e₀ := (models₀ c).chargeKernelEquiv hd₀
+  let e₁ := (models₁ c).chargeKernelEquiv hd₁
+  have he₀ := (models₀ c).chargeKernelEquiv_symm_apply hd₀
+  have he₁ := (models₁ c).chargeKernelEquiv_symm_apply hd₁
   let t₁ : orth[H₁,d₁] := ⟨_, hδ₁⟩
   let t₀ := R.boundaryOrthogonalEquiv hmark₀ hmark₁ t₁
   have ht : t₀.val = total[d₀] :=
@@ -246,19 +244,19 @@ theorem xPullback_totalBoundaryExponent_of_presentations
     {a₀ a₁ : Point Centers[r]} (ref₁ : Q₁.HasNodalModel a₁ (M₁ a₁))
     (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
     (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j)
-    (hprim₀ : IsPrimitive (Additive.ofMul classOf(cartier(M₀ a₀))))
-    (hprim₁ : IsPrimitive (Additive.ofMul classOf(cartier(M₁ a₁))))
-    (hnef₀ : classOf(cartier(M₀ a₀)).IsNef k₀ ((M₀ a₀).surface ↘ S))
-    (hnef₁ : classOf(cartier(M₁ a₁)).IsNef k₀ ((M₁ a₁).surface ↘ S))
+    (hprim₀ : IsPrimitive (Additive.ofMul (M₀ a₀).boundaryLineBundleClass))
+    (hprim₁ : IsPrimitive (Additive.ofMul (M₁ a₁).boundaryLineBundleClass))
+    (hnef₀ : (M₀ a₀).boundaryLineBundleClass.IsNef k₀ ((M₀ a₀).surface ↘ S))
+    (hnef₁ : (M₁ a₁).boundaryLineBundleClass.IsNef k₀ ((M₁ a₁).surface ↘ S))
     (hsq₀ : Chow.classIntersectionNumber k₀ (M₀ a₀).surface
-      classOf(cartier(M₀ a₀)) classOf(cartier(M₀ a₀)) = 0)
+      (M₀ a₀).boundaryLineBundleClass (M₀ a₀).boundaryLineBundleClass = 0)
     (hsq₁ : Chow.classIntersectionNumber k₀ (M₁ a₁).surface
-      classOf(cartier(M₁ a₁)) classOf(cartier(M₁ a₁)) = 0) :
+      (M₁ a₁).boundaryLineBundleClass (M₁ a₁).boundaryLineBundleClass = 0) :
     w.xPullback k (mon[k,Q₁.totalBoundaryExponent d₁]) =
       (mon[k,Q₀.totalBoundaryExponent d₀]) ^ ((-1 : ℤˣ) ^ w.inversionCount : ℤ) := by
   obtain ⟨R, hsign, -, hmodels₁⟩ := exists_realize_signed_word_to_presentation
     w P₀ P₁ Q₀ Q₁ hform₀ hcharge₀ hform₁ hcharge₁ M₀ M₁ models₀ models₁ ref₁
-    (fun c ↦ cartier(M₀ c)) (fun c ↦ cartier(M₁ c)) hnef₀ hnef₁ hsq₀ hsq₁ hprim₀ hprim₁
+    hnef₀ hnef₁ hsq₀ hsq₁ hprim₀ hprim₁
     d₀ d₁ hmark₀ hmark₁
   have hmodels₀ (c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cw[w,P₀]) :
       Q₀.HasNodalModel (src[Cw[w,P₀],c]) (M₀ (src[Cw[w,P₀],c])) := by

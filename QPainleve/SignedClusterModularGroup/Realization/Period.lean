@@ -72,18 +72,20 @@ variable {c d : Multiplicative (Fin r → ℤ) →* k₀ˣ} {P Q : MarkedSurface
 
 namespace ContractedToricFiber
 
+local notation "cartier" => P.isEffectiveCartier_boundaryIdeal
+
 include p in
 /-- The period of a marked class on the contracted surface is the ordered toric
 period of its charge vector, with the orientation induced by the subdivision. -/
-theorem orderedBoundaryPeriod_eq_boundaryPeriod (hD : P.boundaryIdeal.IsEffectiveCartier)
+theorem orderedBoundaryPeriod_eq_boundaryPeriod
     (hgenus : ∀ v : irreducibleComponents (P.boundaryIdeal.subscheme.singularLocus k₀).blowup,
       (P.boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
     (z : L) (hz : P.picardMarking z ∈ P.boundaryIdeal.boundaryOrthogonal k₀)
     (x : ChargeKernel) (hx : ι z = (aux x).val) :
     period[c] (ofAdd x) =
-      hD.boundaryPeriod hgenus P.imageCycle.endpoint_eq (ofAdd ⟨P.picardMarking z, hz⟩) := by
+      (cartier).boundaryPeriod hgenus P.imageCycle.endpoint_eq (ofAdd ⟨P.picardMarking z, hz⟩) := by
   let f := p.boundaryMap ≫ P.boundaryImageIso.hom
-  let u := hD.restrictBoundaryOrthogonal hgenus (ofAdd ⟨P.picardMarking z, hz⟩)
+  let u := (cartier).restrictBoundaryOrthogonal hgenus (ofAdd ⟨P.picardMarking z, hz⟩)
   obtain ⟨hu, hperiod⟩ := p.isOrientedCycleSubdivision_comp_boundaryImage.period_pullback u
   have hclass : (Fan.orderedBoundaryRestriction k₀ hΦ b s (center c) (ofAdd x) : normKer[Dtor]) =
       ⟨pullback f u.val, hu⟩ := by
@@ -104,19 +106,18 @@ include p in
 /-- Under the integral charge coordinates of a contracted toric fiber, the ordered
 toric period is injective exactly when the period on its Picard orthogonal is. -/
 theorem orderedBoundaryPeriod_injective_iff
-    (hD : P.boundaryIdeal.IsEffectiveCartier)
     (hgenus : ∀ v : irreducibleComponents (P.boundaryIdeal.subscheme.singularLocus k₀).blowup,
       (P.boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
     {d : ZMod n → L} (hd : P.boundaryClass = d)
     (e : B.orthogonal (Submodule.span ℤ (Set.range d)) ≃ₗ[ℤ] ChargeKernel)
     (he : ∀ x : ChargeKernel, ι (e.symm x).val = (aux x).val) :
     Function.Injective (period[c]) ↔
-      Function.Injective (hD.boundaryPeriod hgenus P.imageCycle.endpoint_eq) := by
+      Function.Injective ((cartier).boundaryPeriod hgenus P.imageCycle.endpoint_eq) := by
   let f := (e.symm.trans ((LinearEquiv.ofEq _ _ (by rw [hd])).trans
     (P.boundaryOrthogonalMarking))).toAddEquiv.toMultiplicative
   have h (x : Multiplicative ChargeKernel) :
       period[c] x =
-        hD.boundaryPeriod hgenus P.imageCycle.endpoint_eq (f x) := by
+        (cartier).boundaryPeriod hgenus P.imageCycle.endpoint_eq (f x) := by
     let z := e.symm x.toAdd
     have hz : P.picardMarking z.val ∈ P.boundaryIdeal.boundaryOrthogonal k₀ := by
       rw [P.picardMarking_mem_boundaryOrthogonal_iff, hd]
@@ -126,7 +127,7 @@ theorem orderedBoundaryPeriod_injective_iff
       apply Subtype.ext
       simp [f, z]
     rw [hf]
-    exact p.orderedBoundaryPeriod_eq_boundaryPeriod hD hgenus z.val hz x.toAdd (he x.toAdd)
+    exact p.orderedBoundaryPeriod_eq_boundaryPeriod hgenus z.val hz x.toAdd (he x.toAdd)
   rw [funext h]
   exact Function.Injective.of_comp_iff' _ f.bijective
 
@@ -158,7 +159,6 @@ class by its marked Picard pullback and its action on the actual boundary branch
 theorem orderedBoundaryPeriod_apply_of_pullback
     {Q' : MarkedSurface k₀ n B' Xtor[r']} {d' : Multiplicative (Fin r' → ℤ) →* k₀ˣ}
     (q' : ContractedToricFiber (h₀ := h₀') b' s' hΦ' T' origin' ι' d' Q')
-    (hp : P.boundaryIdeal.IsEffectiveCartier) (hq : Q'.boundaryIdeal.IsEffectiveCartier)
     (gp : ∀ v : irreducibleComponents (P.boundaryIdeal.subscheme.singularLocus k₀).blowup,
       (P.boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
     (gq : ∀ v : irreducibleComponents (Q'.boundaryIdeal.subscheme.singularLocus k₀).blowup,
@@ -177,8 +177,9 @@ theorem orderedBoundaryPeriod_apply_of_pullback
     (NumberedSurfacePair.imagePairIso_boundaryAction R.iso).trans R.boundaryAction_eq
   have horder := e.branchOrder_boundaryCycleAction P.imageCycle Q'.imageCycle
   rw [hg] at horder
-  obtain ⟨hs, hperiod⟩ := hp.boundaryPeriod_pullback gp P.imageCycle.endpoint_eq
-    hq gq Q'.imageCycle.endpoint_eq (SurfacePair.surfaceIso R.iso).hom e
+  obtain ⟨hs, hperiod⟩ := (cartier).boundaryPeriod_pullback gp P.imageCycle.endpoint_eq
+    Q'.isEffectiveCartier_boundaryIdeal gq Q'.imageCycle.endpoint_eq
+      (SurfacePair.surfaceIso R.iso).hom e
     (SurfacePair.imagePairIso_hom_comp R.iso).symm swap
     (by simpa only [swap, η, decide_eq_true_eq] using horder) (ofAdd ⟨Q'.picardMarking z, hz⟩)
   simp only [toAdd_ofAdd, Subtype.coe_mk] at hs hperiod
@@ -189,8 +190,8 @@ theorem orderedBoundaryPeriod_apply_of_pullback
           P.boundaryIdeal.boundaryOrthogonal k₀) = ⟨P.picardMarking (I z), hs'⟩ :=
     Subtype.ext (R.picard_eq z).symm
   rw [hclass] at hperiod
-  rw [p.orderedBoundaryPeriod_eq_boundaryPeriod hp gp (I z) hs' y hy,
-    q'.orderedBoundaryPeriod_eq_boundaryPeriod hq gq z hz x hx]
+  rw [p.orderedBoundaryPeriod_eq_boundaryPeriod gp (I z) hs' y hy,
+    q'.orderedBoundaryPeriod_eq_boundaryPeriod gq z hz x hx]
   rcases Int.units_eq_one_or η with h | h
   · have hne : (1 : ℤˣ) ≠ -1 := by decide
     simpa only [swap, h, hne, decide_false, Bool.false_eq_true, ite_false, Units.val_one,
@@ -206,7 +207,6 @@ open SignedBoundaryIsometryGroup in
 boundary-orthogonal Picard groups. The prescribed Picard pullback is transported by
 the two markings, and its sign is already included in the ordered charge action. -/
 theorem boundaryPeriod_eq_of_orderedBoundaryPeriod_eq
-    (hp : P.boundaryIdeal.IsEffectiveCartier) (hq : Q.boundaryIdeal.IsEffectiveCartier)
     (gp : ∀ v : irreducibleComponents (P.boundaryIdeal.subscheme.singularLocus k₀).blowup,
       (P.boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
     (gq : ∀ v : irreducibleComponents (Q.boundaryIdeal.subscheme.singularLocus k₀).blowup,
@@ -220,8 +220,9 @@ theorem boundaryPeriod_eq_of_orderedBoundaryPeriod_eq
     (x : Q.boundaryIdeal.boundaryOrthogonal k₀) :
     let y := P.picardMarking ((toIsometry B D g).val (Q.picardMarking.symm x.val))
     ∃ hy : y ∈ P.boundaryIdeal.boundaryOrthogonal k₀,
-      hq.boundaryPeriod gq Q.imageCycle.endpoint_eq (ofAdd x) =
-        (hp.boundaryPeriod gp P.imageCycle.endpoint_eq (ofAdd ⟨y, hy⟩)) ^ (sign B D g : ℤ) := by
+      Q.isEffectiveCartier_boundaryIdeal.boundaryPeriod gq Q.imageCycle.endpoint_eq (ofAdd x) =
+        ((cartier).boundaryPeriod
+          gp P.imageCycle.endpoint_eq (ofAdd ⟨y, hy⟩)) ^ (sign B D g : ℤ) := by
   let z := Q.picardMarking.symm x.val
   have hz : z ∈ B.orthogonal (Submodule.span ℤ (Set.range D)) := by
     rw [← hQ, ← Q.picardMarking_mem_boundaryOrthogonal_iff, LinearEquiv.apply_symm_apply]
@@ -239,9 +240,9 @@ theorem boundaryPeriod_eq_of_orderedBoundaryPeriod_eq
     exact v.property
   have hzQ : Q.picardMarking z = x.val := Q.picardMarking.apply_symm_apply _
   have hQz : Q.picardMarking z ∈ Q.boundaryIdeal.boundaryOrthogonal k₀ := hzQ ▸ x.property
-  have hq' := q.orderedBoundaryPeriod_eq_boundaryPeriod hq gq z hQz
+  have hq' := q.orderedBoundaryPeriod_eq_boundaryPeriod gq z hQz
     (e z') (by simpa only [LinearEquiv.symm_apply_apply] using he (e z'))
-  have hp' := p.orderedBoundaryPeriod_eq_boundaryPeriod hp gp v.val hvP
+  have hp' := p.orderedBoundaryPeriod_eq_boundaryPeriod gp v.val hvP
     (e v) (by simpa only [LinearEquiv.symm_apply_apply] using he (e v))
   have hpow : period[c] (ofAdd (e v)) ^ (η : ℤ) = period[c] (ofAdd (e t)) := by
     simp only [v, Units.smul_def, map_zsmul, ofAdd_zsmul, map_zpow, ← zpow_mul, ← Units.val_mul,

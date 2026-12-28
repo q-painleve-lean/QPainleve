@@ -43,7 +43,6 @@ local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "Dtor[" Φ "]" => Scheme.IdealSheafData.subscheme
   (Fan.boundaryIdealSheaf Φ k₀)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
@@ -116,10 +115,10 @@ theorem exists_realize_signed_word_with_oriented_refinement
     (models₁ : ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cnil[P₁],
       Q₁.HasNodalModel (dst(Cnil[P₁],c)) (M₁ (dst(Cnil[P₁],c))))
     {a₁ : Point Centers[r]} (hmodel : Q₁.HasNodalModel a₁ (M₁ a₁))
-    (hD : (M₁ a₁).boundaryIdeal.IsEffectiveCartier)
-    (hnef : (classOf(hD)).IsNef k₀ ((M₁ a₁).surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ (M₁ a₁).surface classOf(hD) classOf(hD) = 0)
-    (hprim : IsPrimitive (Additive.ofMul classOf(hD))) :
+    (hnef : (M₁ a₁).boundaryLineBundleClass.IsNef k₀ ((M₁ a₁).surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ (M₁ a₁).surface
+      (M₁ a₁).boundaryLineBundleClass (M₁ a₁).boundaryLineBundleClass = 0)
+    (hprim : IsPrimitive (Additive.ofMul (M₁ a₁).boundaryLineBundleClass)) :
     let b' := b.reindex (frameSwap ^ w.inversionCount)
     ∃ (γ' : Type) (Q' : CompleteToricPresentation k₀ i b' r L γ')
       (M' : Point Centers[r] → MarkedSurface k₀ n H XTor[r])
@@ -159,10 +158,10 @@ theorem exists_realize_signed_word_with_oriented_refinement
   let := Q₁.prestable
   let := Q₁.neZero
   let : IsRationalOver ((M₁ a₁).surface ↘ S) := hmodel.isRationalOver
-  have hcan := congrArg Inv.inv (hmodel.canonicalClass hD)
+  have hcan := congrArg Inv.inv (hmodel.canonicalClass)
   obtain ⟨p, _, _, _, u, hu, hp⟩ := (Q₁.hasNodalModel_iff a₁ (M₁ a₁)).mp hmodel
   obtain ⟨f, ⟨hf, hdet⟩, huniq⟩ := p.existsUnique_rayChargeEquiv_of_equal_exchange_matrix
-    Q₁.complete hu u hp.symm hD hnef hsq hcan hprim hmat
+    Q₁.complete hu u hp.symm hnef hsq hcan hprim hmat
   have hf' (j : Fin r) : f.symm (Q'.rays j).primitiveGenerator = (Q₁.rays j).primitiveGenerator :=
     f.symm_apply_eq.mpr (hf j).symm
   have hdet' (x y : N) : b₁.detDualEquiv (f.symm x) (f.symm y) =

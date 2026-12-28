@@ -37,7 +37,6 @@ local notation "Pic[" Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme k Φ)) × (Fin r → ℤ)
 local notation "centers(" c ")" => (fun j ↦ c (ofAdd (Pi.single j 1)))
 local notation "model[" b "," s "," c "]" => Fan.internalBlowupTower k b s centers(c)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
@@ -85,10 +84,12 @@ theorem chargeIndex_bounds_of_anticanonical_cycle
     {l : ℕ} {Y : Scheme} {A : BlowupTower M.surface l Y}
     (hA : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) A)
     (u : Y ≅ (model[b,s,c]).1) (hu : u.inv ≫ A.toBase = p.projection)
-    (hD : M.boundaryIdeal.IsEffectiveCartier) (hnefD : IsNef k (M.surface ↘ S) classOf(hD))
-    (hsqD : Chow.classIntersectionNumber k M.surface classOf(hD) classOf(hD) = 0)
-    (hcan : classOf(hD) = (LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2))⁻¹)
-    (hδ : IsPrimitive (Additive.ofMul classOf(hD))) :
+    (hnefD : IsNef k (M.surface ↘ S) M.boundaryLineBundleClass)
+    (hsqD : Chow.classIntersectionNumber k M.surface
+      M.boundaryLineBundleClass M.boundaryLineBundleClass = 0)
+    (hcan : M.boundaryLineBundleClass =
+      (LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2))⁻¹)
+    (hδ : IsPrimitive (Additive.ofMul M.boundaryLineBundleClass)) :
     r + n = 12 ∧ Module.finrank ℤ (Fan.rayChargeMap s).ker = 10 - n ∧
       Module.finrank ℤ (Fan.rayChargeMap s).range = 2 ∧
       n ≤ 9 ∧ (Fan.rayChargeMap s).range.toAddSubgroup.index ^ 2 ∣ n ∧
@@ -126,6 +127,6 @@ theorem chargeIndex_bounds_of_anticanonical_cycle
     (fun _ ↦ b.detDualEquiv_self _) (fun j ↦ (s j).surjective_detCharacter b) centers(c)
     (fun j ↦ (s j).internalCenter k b (centers(c) j))
     (fun j ↦ (s j).internalCenter_val k b (centers(c) j)) hA u he hs hcΦ
-    hD hnodal hnefD hsqD hcan hδ P Q hp hinc
+    M.isEffectiveCartier_boundaryIdeal hnodal hnefD hsqD hcan hδ P Q hp hinc
 
 end QPainleve.SignedClusterModularGroup.ContractedToricFiber

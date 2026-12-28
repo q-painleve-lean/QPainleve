@@ -366,11 +366,11 @@ local notation "Cr" => Chow.cremonaIsometryGroup k M.surface
 
 variable [IsRationalOver (M.surface ↘ Spec (CommRingCat.of k))]
   (hcan :
-    (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹ =
+    M.boundaryLineBundleClass =
       (LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2))⁻¹)
-  (hnef : (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹.IsNef k
+  (hnef : M.boundaryLineBundleClass.IsNef k
     (M.surface ↘ Spec (CommRingCat.of k)))
-  (hsq : let a := (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹
+  (hsq : let a := M.boundaryLineBundleClass
     Chow.classIntersectionNumber k M.surface a a = 0)
   (hroot :
     ∀ r : CodimensionOnePoint M.surface,

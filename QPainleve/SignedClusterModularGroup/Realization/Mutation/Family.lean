@@ -62,8 +62,6 @@ local notation "χ(" c ")" => pointsEquiv k₀ A
 local notation "χ′(" c ")" => MonoidHom.comp χ(c) (AddMonoidHom.toMultiplicative
   (AddEquiv.toAddMonoidHom (LinearEquiv.toAddEquiv (chargeMutationEquiv ε k))))
 local notation "center(" χ ")" => fun j : Fin (n + 1) ↦ (χ) (ofAdd (Pi.single j 1))
-local notation "classOf(" h ")" =>
-  (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {E : SkewExchangeMatrix (Fin (n + 1))} (P : ChargeSeed E N)
   (hform : P.form = b.detDualEquiv.toLinearMap) (hcharge : P.charge = rayChargeMap s)
@@ -158,14 +156,12 @@ theorem exists_mutate
       (r₁ (j + 1)).primitiveGenerator = 1)
     (I : B₁.IsometryEquiv B₀)
     (hI : ∀ x, J₀ (I x) = mutationPicardEquiv k₀ b s k hOpp hΦ (J₁ x))
-    (hD₀ : ∀ c : DomainPoint, (M(c)).boundaryIdeal.IsEffectiveCartier)
-    (hD₁ : ∀ c : DomainPoint, (M′(c)).boundaryIdeal.IsEffectiveCartier)
-    (hnef₀ : ∀ c, IsNef k₀ ((M(c)).surface ↘ S) classOf(hD₀ c))
-    (hnef₁ : ∀ c, IsNef k₀ ((M′(c)).surface ↘ S) classOf(hD₁ c))
+    (hnef₀ : ∀ c, IsNef k₀ ((M(c)).surface ↘ S) (M(c)).boundaryLineBundleClass)
+    (hnef₁ : ∀ c, IsNef k₀ ((M′(c)).surface ↘ S) (M′(c)).boundaryLineBundleClass)
     (hsq₀ : ∀ c, Chow.classIntersectionNumber k₀ (M(c)).surface
-      classOf(hD₀ c) classOf(hD₀ c) = 0)
+      (M(c)).boundaryLineBundleClass (M(c)).boundaryLineBundleClass = 0)
     (hsq₁ : ∀ c, Chow.classIntersectionNumber k₀ (M′(c)).surface
-      classOf(hD₁ c) classOf(hD₁ c) = 0)
+      (M′(c)).boundaryLineBundleClass (M′(c)).boundaryLineBundleClass = 0)
     (hmodel₀ : ∀ c : DomainPoint, ∃ p : Models₀(c), ∃ (Y : Scheme) (a : ℕ)
         (T : BlowupTower (M(c)).surface a Y) (e : Y ≅ Aux₀(c)),
       IsNodalBoundaryTower (M(c)).boundaryIdeal ((M(c)).surface ↘ S) (𝟙 _) T ∧
@@ -191,7 +187,7 @@ theorem exists_mutate
     have hE : E.matrix = ε := by rw [← P.matrix_eq, hform, hcharge]
     obtain ⟨j, R, -, -, -, -⟩ := FiberRealization.exists_mutate b s k hOpp hΦ χ(src(c))
       p q hr₀ hr₁ hAdjacent hPositive I hI hsame hopp hP hQ e₀ e₁ hproj₀ hproj₁
-      (hD₀ c) (hD₁ c) (hnef₀ c) (hnef₁ c) (hsq₀ c) (hsq₁ c) E
+      (hnef₀ c) (hnef₁ c) (hsq₀ c) (hsq₁ c) E
       (fun j ↦ congrFun (congrFun hE j) k)
     exact ⟨DihedralGroup.r j, DihedralGroup.cycleOrientationSign_r j, ⟨R⟩⟩
   obtain ⟨R, hpic, hsign, hfirst⟩ :=

@@ -36,7 +36,6 @@ open GeometricRealization
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -67,10 +66,10 @@ classes has sign given by the parity of the inversions. -/
 theorem exists_picardIsometryEquiv_of_nodal_model
     (href : Q.HasNodalModel c M₀)
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul classOf(M₀.isEffectiveCartier_boundaryIdeal)))
-    (hnef : (classOf(M₀.isEffectiveCartier_boundaryIdeal)).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(M₀.isEffectiveCartier_boundaryIdeal)
-      classOf(M₀.isEffectiveCartier_boundaryIdeal) = 0)
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0)
     (hn : 3 ≤ n) :
     let d := M₀.boundaryClass
     ∃ (M : Point Centers[r] → MarkedSurface k₀ n B XTor[r])

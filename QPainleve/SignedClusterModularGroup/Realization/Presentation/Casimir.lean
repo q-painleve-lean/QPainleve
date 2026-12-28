@@ -48,7 +48,6 @@ open GeometricRealization
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "orth[" B "," D "]" => LinearMap.BilinForm.orthogonal B
   (Submodule.span ℤ (Set.range D))
 local notation "exch[" E "]" => LinearMap.ker (Matrix.mulVecLin (SkewExchangeMatrix.matrix E))
@@ -121,17 +120,17 @@ theorem NodalPicardGroupIdentification.exists_casimirActionComparison [NeZero n]
     {Q : CompleteToricPresentation k₀ i b r L γ} {D : ZMod n → L}
     (G : Q.NodalPicardGroupIdentification (B := B) k₀ E D) {c : Point Centers[r]}
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul classOf((G.family c).isEffectiveCartier_boundaryIdeal)))
-    (hnef : (classOf((G.family c).isEffectiveCartier_boundaryIdeal)).IsNef k₀
+    (hprim : IsPrimitive (Additive.ofMul (G.family c).boundaryLineBundleClass))
+    (hnef : (G.family c).boundaryLineBundleClass.IsNef k₀
       ((G.family c).surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ (G.family c).surface
-      classOf((G.family c).isEffectiveCartier_boundaryIdeal)
-      classOf((G.family c).isEffectiveCartier_boundaryIdeal) = 0) :
+      (G.family c).boundaryLineBundleClass
+      (G.family c).boundaryLineBundleClass = 0) :
     ∃ A : Q.CasimirActionComparison E B D, A.picardEquiv = G.signedEquiv := by
   let P := Fan.rayChargeSeed b Q.rays hE
   obtain ⟨e, ⟨he, hact, hCasimirKer⟩, _⟩ := existsUnique_exchangeKernelEquiv_of_presentation
     Q P (Fan.rayChargeSeed_form _ _ _) (Fan.rayChargeSeed_charge _ _ _)
-    G.family (fun z ↦ (G.family z).isEffectiveCartier_boundaryIdeal)
+    G.family
     (G.hasNodalModel c) (fun z _ ↦ G.hasNodalModel z) hnef hsq hprim D G.boundaryClass_eq
     G.signedEquiv.toMonoidHom (fun w {_} _ _ R hR ↦ G.signedEquiv_apply_word (End.asHom w) R hR)
   refine ⟨⟨G.signedEquiv, e, fun x ↦ neg_eq_iff_eq_neg.mp (he x).symm, ?_,
@@ -146,10 +145,10 @@ theorem nonempty_casimirActionComparison_of_nodal_model [NeZero n]
     {c : Point Centers[r]} {M : MarkedSurface k₀ n B XTor[r]}
     (href : Q.HasNodalModel c M)
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul classOf(M.isEffectiveCartier_boundaryIdeal)))
-    (hnef : (classOf(M.isEffectiveCartier_boundaryIdeal)).IsNef k₀ (M.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(M.isEffectiveCartier_boundaryIdeal)
-      classOf(M.isEffectiveCartier_boundaryIdeal) = 0) :
+    (hprim : IsPrimitive (Additive.ofMul M.boundaryLineBundleClass))
+    (hnef : M.boundaryLineBundleClass.IsNef k₀ (M.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M.surface M.boundaryLineBundleClass
+      M.boundaryLineBundleClass = 0) :
     Nonempty (Q.CasimirActionComparison E B
       (M.boundaryClass)) := by
   obtain ⟨G, hGc⟩ := Q.exists_picardGroupEquivs_of_nodal_model href hE hprim hnef hsq
@@ -283,10 +282,10 @@ theorem nonempty_casimirReflection_of_nodal_model [NeZero n]
     {c : Point Centers[r]} {M : MarkedSurface k₀ n B XTor[r]}
     (href : Q.HasNodalModel c M)
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul classOf(M.isEffectiveCartier_boundaryIdeal)))
-    (hnef : (classOf(M.isEffectiveCartier_boundaryIdeal)).IsNef k₀ (M.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(M.isEffectiveCartier_boundaryIdeal)
-      classOf(M.isEffectiveCartier_boundaryIdeal) = 0) :
+    (hprim : IsPrimitive (Additive.ofMul M.boundaryLineBundleClass))
+    (hnef : M.boundaryLineBundleClass.IsNef k₀ (M.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M.surface M.boundaryLineBundleClass
+      M.boundaryLineBundleClass = 0) :
     Nonempty (Q.CasimirReflection E B (M.boundaryClass)) := by
   obtain ⟨A⟩ := Q.nonempty_casimirActionComparison_of_nodal_model href hE hprim hnef hsq
   let : Scheme.IsRationalOver (M.surface ↘ S) := href.isRationalOver
@@ -294,9 +293,8 @@ theorem nonempty_casimirReflection_of_nodal_model [NeZero n]
     M.surface.free_picard_of_isRationalOver k₀
   let : Module.Free ℤ L := Module.Free.of_equiv M.picardMarking.symm
   let : HasUniqueDiv L := HasUniqueDiv.of_isTorsionFree ℤ L
-  let hD := M.isEffectiveCartier_boundaryIdeal
   obtain ⟨s⟩ := M.nonempty_cycleReversingInvolution
-    (congrArg Inv.inv (href.canonicalClass hD)) hnef hsq hprim
+    (congrArg Inv.inv href.canonicalClass) hnef hsq hprim
   have hPrimitive : IsPrimitive (total[M.boundaryClass]) :=
     M.picardMarking.isPrimitive_iff.mp (by rwa [M.picardMarking_sum_boundaryClass])
   exact ⟨{

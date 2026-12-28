@@ -40,8 +40,6 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
-local macro "cartier[" M:term "]" : term => `(($M).isEffectiveCartier_boundaryIdeal)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
@@ -70,7 +68,7 @@ structure IsSignedLoopComparisonInput (p₀ : fiber[M₀,c₀])
   matrix_eq :
     E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays)
   /-- The order table is indexed by the original numbering of the surviving boundary. -/
-  orders_eq : orders = p₀.numberedBoundaryOrders cartier[M₀]
+  orders_eq : orders = p₀.numberedBoundaryOrders
 
 namespace IsSignedLoopComparisonInput
 
@@ -83,10 +81,10 @@ contraction may have repeated centers. -/
 theorem xPullback_eq_iff_signedLoopInvariants_eq {p₀ : fiber[M₀,c₀]}
     (h : Q.IsSignedLoopComparisonInput p₀ E orders) (k : Type*) [Field k]
     (hnodal₀ : p₀.IsNodalContraction)
-    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
-    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
-      classOf(cartier[M₀]) = 0)
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0)
     (w v : Word E E) {κ : Type*} (β : Module.Basis κ ℤ E.matrix.mulVecLin.ker) :
     w.xPullback k = v.xPullback k ↔
       w.signedLoopInvariants (fun j ↦ (β j : Fin r → ℤ)) orders (orders 0) =
@@ -117,10 +115,10 @@ integer comparison correct over every coefficient field. -/
 theorem compareSignedLoops_eq_true_iff_xPullback_eq {p₀ : fiber[M₀,c₀]}
     (h : Q.IsSignedLoopComparisonInput p₀ E orders) (k : Type*) [Field k]
     (hnodal₀ : p₀.IsNodalContraction)
-    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
-    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
-      classOf(cartier[M₀]) = 0)
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0)
     (w v : Word E E) :
     E.compareSignedLoops orders w v = true ↔ w.xPullback k = v.xPullback k := by
   exact SkewExchangeMatrix.compareSignedLoops_eq_true_iff_xPullback_eq E k orders w v
@@ -131,10 +129,10 @@ is the same over any two coefficient fields. -/
 theorem xPullback_eq_iff_xPullback_eq {p₀ : fiber[M₀,c₀]}
     (h : Q.IsSignedLoopComparisonInput p₀ E orders) (k k' : Type*) [Field k] [Field k']
     (hnodal₀ : p₀.IsNodalContraction)
-    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
-    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
-      classOf(cartier[M₀]) = 0)
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0)
     (w v : Word E E) :
     w.xPullback k = v.xPullback k ↔ w.xPullback k' = v.xPullback k' :=
   (h.compareSignedLoops_eq_true_iff_xPullback_eq k hnodal₀ hprim hnef hsq w v).symm.trans
@@ -144,10 +142,10 @@ theorem xPullback_eq_iff_xPullback_eq {p₀ : fiber[M₀,c₀]}
 def decidableXPullbackEq {p₀ : fiber[M₀,c₀]}
     (h : Q.IsSignedLoopComparisonInput p₀ E orders) (k : Type*) [Field k]
     (hnodal₀ : p₀.IsNodalContraction)
-    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
-    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
-      classOf(cartier[M₀]) = 0)
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0)
     (w v : Word E E) : Decidable (w.xPullback k = v.xPullback k) :=
   decidable_of_iff (E.compareSignedLoops orders w v = true)
     (h.compareSignedLoops_eq_true_iff_xPullback_eq k hnodal₀ hprim hnef hsq w v)
@@ -157,10 +155,10 @@ is true exactly when their independent X pullbacks agree over the given field. -
 theorem compareSignedLoopLists_eq_some_iff_xPullback_eq {p₀ : fiber[M₀,c₀]}
     (h : Q.IsSignedLoopComparisonInput p₀ E orders) (k : Type*) [Field k]
     (hnodal₀ : p₀.IsNodalContraction)
-    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
-    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
-      classOf(cartier[M₀]) = 0)
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0)
     (gs hs : List (Generator (Fin r))) (result : Bool) :
     E.compareSignedLoopLists orders gs hs = some result ↔
       ∃ w v : Word E E, w.generators = gs ∧ v.generators = hs ∧

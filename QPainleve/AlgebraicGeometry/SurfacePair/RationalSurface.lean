@@ -33,8 +33,6 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type v
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "f" => (M.surface ↘ S)
-local notation "cartier" => M.isEffectiveCartier_boundaryIdeal
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2)
 
 variable [Scheme.IsRationalOver (M.surface ↘ Spec (CommRingCat.of k))]
@@ -48,7 +46,7 @@ theorem isPerfPair_of_isRationalOver : B.IsPerfPair :=
 
 /-- The sum of the marked anticanonical cycle classes is characteristic. -/
 theorem isCharacteristic_sum_boundaryClass
-    (hcan : classOf(cartier) = K⁻¹) :
+    (hcan : M.boundaryLineBundleClass = K⁻¹) :
     B.IsCharacteristic δ := by
   let : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have hform : Chow.intersectionBilinForm k M.surface = Chow.classIntersectionForm k

@@ -45,8 +45,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "classOf(" h ")" =>
-  (LineBundleClass.mk (Scheme.IdealSheafData.IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "χ[" c "]" => pointsEquiv k₀ _
   (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "src[" C "," x "]" =>
@@ -65,7 +63,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {E : SkewExchangeMatrix (Fin r)}
   {M : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
-  {d : ZMod n → L} {hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier}
+  {d : ZMod n → L}
   {hmark : ∀ c j, (M c).boundaryClass j = d j}
   {Q : CompleteToricPresentation k₀ i b r L γ}
 
@@ -218,9 +216,10 @@ theorem nonempty_picardLoopRealization_of_comp_evaluation_eq
       Q.HasNodalModel c (M c))
     {c₀ c₁ : Point Centers[r]}
     (hP : Q.HasNodalModel c₁ (M c₁))
-    (hnef : (classOf(hD c₀)).IsNef k₀ ((M c₀).surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0)
-    (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))
+    (hnef : (M c₀).boundaryLineBundleClass.IsNef k₀ ((M c₀).surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface
+      (M c₀).boundaryLineBundleClass (M c₀).boundaryLineBundleClass = 0)
+    (hprim : IsPrimitive (Additive.ofMul (M c₀).boundaryLineBundleClass))
     (ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup B d)
     (hρ : ∀ (w : Word E E) (R : GeometricRealization M M Cw[w,P] (w.xRationalMap k₀)),
       Models[Cw[w,P]] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hmark)
@@ -235,13 +234,13 @@ theorem nonempty_picardLoopRealization_of_comp_evaluation_eq
   let := Q.prestable
   have hE := P.matrix_eq.symm.trans (congrArg₂ chargeExchangeMatrix hform hcharge)
   have hM := models c₀ (w.centerOpen_le_centerOpen_nil k₀ P hc₀)
-  have hindex := hM.chargeIndex_ne_zero (hD c₀) hnef hsq hprim
+  have hindex := hM.chargeIndex_ne_zero hnef hsq hprim
   have hker : E.matrix.mulVecLin.ker = P.charge.ker := by
     rw [hE, hcharge]
     exact Fan.ker_chargeExchangeMatrix_rayChargeMap b Q.rays hindex
   obtain ⟨R, hη, _, htarget⟩ := exists_realize_signed_loop w P Q hform hcharge M
     (fun x ↦ models _ (Quiver.Path.nil.centerPoint_endpoints_mem_noncollision P hker x).2)
-    hM hD hnef hsq hprim d hmark
+    hM hnef hsq hprim d hmark
   have htargets : Models[Cw[w,P]] := fun x ↦ (htarget x).nonempty_contractedToricFiber
   obtain ⟨q, _⟩ := (Q.hasNodalModel_iff c₁ (M c₁)).mp hP
   have hvalue := hρ w R htargets

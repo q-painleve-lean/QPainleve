@@ -105,7 +105,6 @@ normalized components of the selected fibers. The surface models are required
 only on the noncollision open of the empty word. -/
 theorem exists_root_free_fibers_with_compatible_periods
     {E : SkewExchangeMatrix (Fin r)} (P : ChargeSeed E N) (hcharge : P.charge.ker ≤ ChargeKernel)
-    (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
     {d : ZMod n → L} (hmark : ∀ c, (M c).boundaryClass = d)
     (g : signedBoundaryIsometryGroup B d)
     (hmodels : ∀ c : GeometricRealization.Point Centers[r],
@@ -126,8 +125,10 @@ theorem exists_root_free_fibers_with_compatible_periods
           let y := (M c₀).picardMarking
             ((toIsometry B d g).val ((M c₁).picardMarking.symm x.val))
           ∃ hy : y ∈ (M c₀).boundaryIdeal.boundaryOrthogonal k₀,
-            (hD c₁).boundaryPeriod hg₁ (M c₁).imageCycle.endpoint_eq (ofAdd x) =
-              ((hD c₀).boundaryPeriod hg₀ (M c₀).imageCycle.endpoint_eq
+            (M c₁).isEffectiveCartier_boundaryIdeal.boundaryPeriod
+              hg₁ (M c₁).imageCycle.endpoint_eq (ofAdd x) =
+              ((M c₀).isEffectiveCartier_boundaryIdeal.boundaryPeriod
+                hg₀ (M c₀).imageCycle.endpoint_eq
                 (ofAdd ⟨y, hy⟩)) ^ (sign B d g : ℤ) := by
   classical
   let : (Q.fan.finiteFanScheme k₀).IsProjectiveOver k₀ :=
@@ -141,8 +142,8 @@ theorem exists_root_free_fibers_with_compatible_periods
     rw [Subsingleton.elim (default : S) (IsLocalRing.closedPoint k₀)]
     exact hzU
   let := Q.isPerfPair_auxiliaryPicardForm
-  let e := (hmodels c hc).chargeKernelEquiv (hD c) (hmark c)
-  have he := (hmodels c hc).chargeKernelEquiv_symm_apply (hD c) (hmark c)
+  let e := (hmodels c hc).chargeKernelEquiv (hmark c)
+  have he := (hmodels c hc).chargeKernelEquiv_symm_apply (hmark c)
   -- The charge action already incorporates the boundary sign.
   let action := (e.symm.trans (signedOrthogonalRestriction B d g).val).trans e
   obtain ⟨c₀, c₁, hi₀, hi₁, hperiod, hword⟩ := Q.exists_compatible_ordered_periods P hcharge action
@@ -150,16 +151,20 @@ theorem exists_root_free_fibers_with_compatible_periods
   have hm₁ := hmodels c₁ (hword Path.nil).2
   obtain ⟨p₀, _⟩ := (Q.hasNodalModel_iff c₀ (M c₀)).mp hm₀
   obtain ⟨p₁, _⟩ := (Q.hasNodalModel_iff c₁ (M c₁)).mp hm₁
-  have hg₀ := hm₀.hasToricPresentation.genus_blowupComponent_eq_zero (hD c₀)
-  have hg₁ := hm₁.hasToricPresentation.genus_blowupComponent_eq_zero (hD c₁)
+  have hg₀ := hm₀.hasToricPresentation.genus_blowupComponent_eq_zero
+    (M c₀).isEffectiveCartier_boundaryIdeal
+  have hg₁ := hm₁.hasToricPresentation.genus_blowupComponent_eq_zero
+    (M c₁).isEffectiveCartier_boundaryIdeal
   refine ⟨c₀, c₁, hm₀, hm₁, fun _ w ↦ hword w, ?_, ?_, hg₀, hg₁, ?_⟩
-  · exact (hD c₀).not_disjoint_primeDivisor_of_boundaryPeriod_injective
+  · have h := (M c₀).isEffectiveCartier_boundaryIdeal
+    exact h.not_disjoint_primeDivisor_of_boundaryPeriod_injective
       hg₀ (M c₀).imageCycle.endpoint_eq
-      ((p₀.orderedBoundaryPeriod_injective_iff (hD c₀) hg₀ (hmark c₀) e he).mp hi₀)
-  · exact (hD c₁).not_disjoint_primeDivisor_of_boundaryPeriod_injective
+      ((p₀.orderedBoundaryPeriod_injective_iff hg₀ (hmark c₀) e he).mp hi₀)
+  · have h := (M c₁).isEffectiveCartier_boundaryIdeal
+    exact h.not_disjoint_primeDivisor_of_boundaryPeriod_injective
       hg₁ (M c₁).imageCycle.endpoint_eq
-      ((p₁.orderedBoundaryPeriod_injective_iff (hD c₁) hg₁ (hmark c₁) e he).mp hi₁)
-  · exact p₀.boundaryPeriod_eq_of_orderedBoundaryPeriod_eq p₁ (hD c₀) (hD c₁)
+      ((p₁.orderedBoundaryPeriod_injective_iff hg₁ (hmark c₁) e he).mp hi₁)
+  · exact p₀.boundaryPeriod_eq_of_orderedBoundaryPeriod_eq p₁
       hg₀ hg₁ (hmark c₀) (hmark c₁) e he g (fun x ↦ hperiod x)
 
 end CompleteToricPresentation

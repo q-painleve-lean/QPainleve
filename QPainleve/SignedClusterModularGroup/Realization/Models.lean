@@ -51,8 +51,6 @@ local notation "Model[" b "," s "," c "]" => Fan.internalBlowupTower k b s (cent
 /-- The marked boundary is a Cartier cycle of rational curves and the specified
 projection reverses a tower of blowups at boundary nodes. -/
 structure IsNodalContraction : Prop where
-  /-- The boundary is Cartier. -/
-  cartier : P.boundaryIdeal.IsEffectiveCartier
   /-- The boundary normalization has genus zero on every component. -/
   genus_zero :
     ∀ v : irreducibleComponents (P.boundaryIdeal.subscheme.singularLocus k).blowup,

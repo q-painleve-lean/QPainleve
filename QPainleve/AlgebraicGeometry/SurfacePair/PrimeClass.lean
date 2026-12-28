@@ -24,12 +24,20 @@ namespace QPainleve
 
 universe u v
 
-variable {K : Type u} [Field K] [IsSepClosed K]
+variable {K : Type u} [Field K]
 
 local notation "S" => Spec (CommRingCat.of K)
 
 variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))] [IsIntegral X]
   [X.IsProjectiveOver K] [SmoothOfRelativeDimension 2 (X ↘ Spec (CommRingCat.of K))]
+
+/-- A prestable closed boundary on a smooth projective integral surface is Cartier. -/
+theorem SurfacePair.isEffectiveCartier_of_prestable (D : X.IdealSheafData)
+    [PrestableFamily (D.subscheme ↘ S)] : D.IsEffectiveCartier := by
+  have h := (SurfacePair.ofBoundary (K := K) D).isEffectiveCartier_boundaryIdeal
+  rwa [SurfacePair.ofBoundary_boundaryIdeal] at h
+
+variable [IsSepClosed K]
   {n : ℕ} [NeZero n]
   {L : Type v} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
 
@@ -38,11 +46,12 @@ variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))] [IsIntegral X]
     [PrestableFamily (D.subscheme ↘ S)]
     (A : Scheme.NodalCycleNumbering (X := D.subscheme)
       (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
-    (hD : D.IsEffectiveCartier) (j : ZMod n) :
+    (j : ZMod n) :
     letI : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
     let M := NumberedSurfacePair.ofBoundary D A
     M.boundaryPrime j =
-      D.boundaryPrimeEmbedding (A.boundaryPrimeEquiv hD j) := by
+      D.boundaryPrimeEmbedding
+        (A.boundaryPrimeEquiv (SurfacePair.isEffectiveCartier_of_prestable (K := K) D) j) := by
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   intro M
   apply Subtype.ext
@@ -59,19 +68,20 @@ theorem MarkedPair.boundaryClass_ofBoundary (D : X.IdealSheafData)
     (A : Scheme.NodalCycleNumbering (X := D.subscheme)
       (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
     (μ : B.IsometryEquiv (Chow.intersectionBilinForm K X))
-    (hD : D.IsEffectiveCartier) (j : ZMod n) :
+    (j : ZMod n) :
     letI : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
     letI := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     let M := ofBoundary D A μ
     M.boundaryClass j =
       μ.symm (Additive.ofMul (LineBundleClass.primeDivisorClass
-        (D.boundaryPrimeEmbedding (A.boundaryPrimeEquiv hD j)))) := by
+        (D.boundaryPrimeEmbedding
+        (A.boundaryPrimeEquiv (SurfacePair.isEffectiveCartier_of_prestable (K := K) D) j)))) := by
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   let M := ofBoundary D A μ
   apply μ.injective
   simp only [LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv]
   rw [← ofBoundary_picardMarking D A μ, M.picardMarking_boundaryClass,
-    NumberedSurfacePair.boundaryPrime_ofBoundary D A hD j]
+    NumberedSurfacePair.boundaryPrime_ofBoundary D A j]
   exact (μ.apply_symm_apply _).symm
 
 end QPainleve

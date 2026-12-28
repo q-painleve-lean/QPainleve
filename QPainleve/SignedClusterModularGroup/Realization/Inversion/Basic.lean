@@ -30,12 +30,12 @@ open QPainleve.CharacterTorus QPainleve.Cluster
 open TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme AlgebraicGeometry.Scheme.PartialMap
 
-universe u
+universe u v₀
 
 namespace QPainleve.SignedClusterModularGroup
 
 variable {k : Type u} [Field k] [IsSepClosed k]
-  {ι : Type u} {n : ℕ} [NeZero n] {L : Type u} [AddCommGroup L]
+  {ι : Type u} {n : ℕ} [NeZero n] {L : Type v₀} [AddCommGroup L]
   {B : LinearMap.BilinForm ℤ L}
 
 local notation "A" => (ι → ℤ)

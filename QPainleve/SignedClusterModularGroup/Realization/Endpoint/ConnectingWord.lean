@@ -34,7 +34,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "Cw[" w "," P "]" => Path.centerPartialMap k₀ w P
 local notation "Cnil[" P "]" => Path.centerPartialMap k₀ Path.nil P
 local notation "src(" C "," c ")" =>
@@ -70,14 +69,14 @@ theorem exists_realize_signed_word_to_presentation
     (models₁ : ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cnil[P₁],
       Q₁.HasNodalModel (dst(Cnil[P₁],c)) (M₁ (dst(Cnil[P₁],c))))
     {a₀ a₁ : Point Centers[r]} (href₁ : Q₁.HasNodalModel a₁ (M₁ a₁))
-    (hD₀ : ∀ c, (M₀ c).boundaryIdeal.IsEffectiveCartier)
-    (hD₁ : ∀ c, (M₁ c).boundaryIdeal.IsEffectiveCartier)
-    (hnef₀ : (classOf(hD₀ a₀)).IsNef k₀ ((M₀ a₀).surface ↘ S))
-    (hnef₁ : (classOf(hD₁ a₁)).IsNef k₀ ((M₁ a₁).surface ↘ S))
-    (hsq₀ : Chow.classIntersectionNumber k₀ (M₀ a₀).surface classOf(hD₀ a₀) classOf(hD₀ a₀) = 0)
-    (hsq₁ : Chow.classIntersectionNumber k₀ (M₁ a₁).surface classOf(hD₁ a₁) classOf(hD₁ a₁) = 0)
-    (hprim₀ : IsPrimitive (Additive.ofMul classOf(hD₀ a₀)))
-    (hprim₁ : IsPrimitive (Additive.ofMul classOf(hD₁ a₁)))
+    (hnef₀ : (M₀ a₀).boundaryLineBundleClass.IsNef k₀ ((M₀ a₀).surface ↘ S))
+    (hnef₁ : (M₁ a₁).boundaryLineBundleClass.IsNef k₀ ((M₁ a₁).surface ↘ S))
+    (hsq₀ : Chow.classIntersectionNumber k₀ (M₀ a₀).surface
+      (M₀ a₀).boundaryLineBundleClass (M₀ a₀).boundaryLineBundleClass = 0)
+    (hsq₁ : Chow.classIntersectionNumber k₀ (M₁ a₁).surface
+      (M₁ a₁).boundaryLineBundleClass (M₁ a₁).boundaryLineBundleClass = 0)
+    (hprim₀ : IsPrimitive (Additive.ofMul (M₀ a₀).boundaryLineBundleClass))
+    (hprim₁ : IsPrimitive (Additive.ofMul (M₁ a₁).boundaryLineBundleClass))
     (d₀ : ZMod n → L₀) (d₁ : ZMod n → L₁)
     (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
     (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j) :
@@ -89,7 +88,7 @@ theorem exists_realize_signed_word_to_presentation
   obtain ⟨_, Q, _, A, -, hact, hmodels, e, hcharges, hdet, -, _, hΔQ, hΔΩ,
       hΔ, hpre, _, hlen, U, hleft, hright⟩ :=
     exists_realize_signed_word_with_oriented_refinement w P₀ P₁ Q₀ Q₁ hform₀ hcharge₀
-      hform₁ hcharge₁ M₀ M₁ models₀ models₁ href₁ (hD₁ a₁) hnef₁ hsq₁ hprim₁
+      hform₁ hcharge₁ M₀ M₁ models₀ models₁ href₁ hnef₁ hsq₁ hprim₁
   let := hpre
   let := hlen
   have hd₁ : Function.Injective d₁ := by
@@ -106,7 +105,6 @@ theorem exists_realize_signed_word_to_presentation
   obtain ⟨_, R, -, hsign, -, hclass⟩ := exists_comp_marked_toric_endpoint_comparison
     Q Q₁ e hΔQ hΔΩ A hΔ hcharges hdet U hleft hright
     (fun c ↦ (hmodels c).1) (fun c ↦ (hmodels c).2)
-    (fun c ↦ hD₀ (src(Cw[w,P₀],c))) (fun c ↦ hD₁ (dst(Cw[w,P₀],c)))
     (fun c ↦ (hprop₀ (src(Cw[w,P₀],c))).2.1) (fun c ↦ (hprop₁ (dst(Cw[w,P₀],c))).2.1)
     (fun c ↦ (hprop₀ (src(Cw[w,P₀],c))).2.2) (fun c ↦ (hprop₁ (dst(Cw[w,P₀],c))).2.2)
     (d₀ 0) d₁ hd₁ (fun c ↦ hmark₀ (src(Cw[w,P₀],c)) 0) (fun c ↦ hmark₁ (dst(Cw[w,P₀],c)))

@@ -56,26 +56,29 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 namespace ContractedToricFiber
 
 /-- Each numbered component of a contracted boundary determines its surviving toric ray. -/
-def numberedBoundaryRays (hM : M.boundaryIdeal.IsEffectiveCartier) : ZMod n ↪ Φ.Ray :=
-  (M.imageCycle.boundaryPrimeEquiv hM).toEmbedding.trans p.boundaryRayEmbedding
+def numberedBoundaryRays : ZMod n ↪ Φ.Ray :=
+  (M.imageCycle.boundaryPrimeEquiv M.isEffectiveCartier_boundaryIdeal).toEmbedding.trans
+    p.boundaryRayEmbedding
 
 /-- The ray at a numbered component is the strict transform of its boundary prime. -/
-theorem numberedBoundaryRays_apply (hM : M.boundaryIdeal.IsEffectiveCartier) (j : ZMod n) :
-    p.numberedBoundaryRays hM j =
-      p.boundaryRayEmbedding (M.imageCycle.boundaryPrimeEquiv hM j) :=
+theorem numberedBoundaryRays_apply (j : ZMod n) :
+    p.numberedBoundaryRays j =
+      p.boundaryRayEmbedding
+        (M.imageCycle.boundaryPrimeEquiv M.isEffectiveCartier_boundaryIdeal j) :=
   (rfl)
 
 /-- The numbered rays are exactly the surviving rays of the contraction. -/
-theorem range_numberedBoundaryRays (hM : M.boundaryIdeal.IsEffectiveCartier) :
-    Set.range (p.numberedBoundaryRays hM) =
+theorem range_numberedBoundaryRays :
+    Set.range (p.numberedBoundaryRays) =
       Set.range p.boundaryRayEmbedding := by
   rw [numberedBoundaryRays, Function.Embedding.coe_trans,
-    Equiv.coe_toEmbedding, (M.imageCycle.boundaryPrimeEquiv hM).surjective.range_comp]
+    Equiv.coe_toEmbedding,
+    (M.imageCycle.boundaryPrimeEquiv M.isEffectiveCartier_boundaryIdeal).surjective.range_comp]
 
 /-- A ray occurs in the boundary numbering exactly when its strict prime
 projects to a boundary prime of the contracted surface. -/
-theorem mem_range_numberedBoundaryRays_iff (hM : M.boundaryIdeal.IsEffectiveCartier) (ρ : Φ.Ray) :
-    ρ ∈ Set.range (p.numberedBoundaryRays hM) ↔
+theorem mem_range_numberedBoundaryRays_iff (ρ : Φ.Ray) :
+    ρ ∈ Set.range (p.numberedBoundaryRays) ↔
       p.projection (Fan.internalBlowupBoundaryPrimeEquiv k₀ hΦ b s (center c) ρ).val ∈
         M.boundaryIdeal.boundaryPrimes := by
   rw [p.range_numberedBoundaryRays, boundaryRayEmbedding_def,
@@ -83,9 +86,9 @@ theorem mem_range_numberedBoundaryRays_iff (hM : M.boundaryIdeal.IsEffectiveCart
 
 /-- A numbered toric component gives the ray of a contracted component exactly
 when its generic point maps to that contracted component's generic point. -/
-theorem numberedBoundaryRays_eq_iff (hM : M.boundaryIdeal.IsEffectiveCartier)
+theorem numberedBoundaryRays_eq_iff
     (j : ZMod n) (k : ZMod m) :
-    p.numberedBoundaryRays hM j =
+    p.numberedBoundaryRays j =
         (Φ.boundaryNormalizationComponentEquiv k₀).symm (T.component k) ↔
       p.boundaryMap (T.componentGenericPoint k) = M.cycle.componentGenericPoint j := by
   rw [numberedBoundaryRays, Function.Embedding.trans_apply, boundaryRayEmbedding_def,
@@ -99,27 +102,27 @@ theorem numberedBoundaryRays_eq_iff (hM : M.boundaryIdeal.IsEffectiveCartier)
 /-- The starting ray is determined by the toric numbering and the chosen origin,
 independently of the center parameters. -/
 @[simp]
-theorem numberedBoundaryRays_zero (hM : M.boundaryIdeal.IsEffectiveCartier) :
-    p.numberedBoundaryRays hM 0 =
+theorem numberedBoundaryRays_zero :
+    p.numberedBoundaryRays 0 =
       (Φ.boundaryNormalizationComponentEquiv k₀).symm (T.component o) :=
-  (p.numberedBoundaryRays_eq_iff hM 0 o).mpr p.component_zero
+  (p.numberedBoundaryRays_eq_iff 0 o).mpr p.component_zero
 
 /-- The orders of the independent X coordinates along the numbered boundary
 components, indexed by `Fin n` for finite searches. Each row uses the surviving
 toric ray of that component. -/
-def numberedBoundaryOrders (hM : M.boundaryIdeal.IsEffectiveCartier) : Fin n → Fin r → ℤ :=
-  Fan.rayBoundaryOrders b s ∘ p.numberedBoundaryRays hM ∘ (ZMod.finEquiv n).toEquiv
+def numberedBoundaryOrders : Fin n → Fin r → ℤ :=
+  Fan.rayBoundaryOrders b s ∘ p.numberedBoundaryRays ∘ (ZMod.finEquiv n).toEquiv
 
 /-- The order vector of a numbered component is the order vector of its surviving ray. -/
-theorem numberedBoundaryOrders_apply (hM : M.boundaryIdeal.IsEffectiveCartier) (j : Fin n) :
-    p.numberedBoundaryOrders hM j =
-      Fan.rayBoundaryOrders b s (p.numberedBoundaryRays hM ((ZMod.finEquiv n).toEquiv j)) :=
+theorem numberedBoundaryOrders_apply (j : Fin n) :
+    p.numberedBoundaryOrders j =
+      Fan.rayBoundaryOrders b s (p.numberedBoundaryRays ((ZMod.finEquiv n).toEquiv j)) :=
   (rfl)
 
 /-- The order vector at component zero is determined by the toric origin. -/
 @[simp]
-theorem numberedBoundaryOrders_zero (hM : M.boundaryIdeal.IsEffectiveCartier) :
-    p.numberedBoundaryOrders hM 0 =
+theorem numberedBoundaryOrders_zero :
+    p.numberedBoundaryOrders 0 =
       Fan.rayBoundaryOrders b s
         ((Φ.boundaryNormalizationComponentEquiv k₀).symm (T.component o)) := by
   have hz : (ZMod.finEquiv n).toEquiv 0 = 0 := (ZMod.finEquiv n).map_zero
@@ -127,11 +130,11 @@ theorem numberedBoundaryOrders_zero (hM : M.boundaryIdeal.IsEffectiveCartier) :
 
 /-- When the charges span a finite-index sublattice, distinct boundary components
 have distinct order vectors. -/
-theorem numberedBoundaryOrders_injective (hM : M.boundaryIdeal.IsEffectiveCartier)
+theorem numberedBoundaryOrders_injective
     (hindex : (Fan.rayChargeMap s).range.toAddSubgroup.index ≠ 0) :
-    Function.Injective (p.numberedBoundaryOrders hM) :=
+    Function.Injective (p.numberedBoundaryOrders) :=
   (Fan.rayBoundaryOrders_injective b s hindex).comp
-    ((p.numberedBoundaryRays hM).injective.comp (ZMod.finEquiv n).injective)
+    ((p.numberedBoundaryRays).injective.comp (ZMod.finEquiv n).injective)
 
 end ContractedToricFiber
 
@@ -158,8 +161,6 @@ namespace FiberRealization
 variable {p q}
 variable {I : B'.IsometryEquiv B} {g : DihedralGroup n}
   (R : FiberRealization M M' (w.xRationalMap k₀) I g)
-  (hM : (Scheme.Hom.ker M.pair.hom.left).IsEffectiveCartier)
-  (hM' : (Scheme.Hom.ker M'.pair.hom.left).IsEffectiveCartier)
   (hcΦ : Φ.IsComplete)
   (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap s))
 
@@ -168,15 +169,17 @@ include R hcΦ hE in
 is the tropical word applied to the source vector. This formula applies at every
 center with a fiber realization, including for charges of deficient rank. -/
 theorem rayBoundaryOrders_tropical (j : ZMod n) :
-    Fan.rayBoundaryOrders b' s' (q.numberedBoundaryRays hM' (cycleVertexPerm g j)) =
-      trop[w] (Fan.rayBoundaryOrders b s (p.numberedBoundaryRays hM j)) := by
+    Fan.rayBoundaryOrders b' s' (q.numberedBoundaryRays (cycleVertexPerm g j)) =
+      trop[w] (Fan.rayBoundaryOrders b s (p.numberedBoundaryRays j)) := by
   have heval := R.evaluation_eq
   rw [p.evaluation_eq, q.evaluation_eq] at heval
   have hpoint := M.map_boundaryPrime R.iso j
   rw [R.boundaryAction_eq] at hpoint
   have himage :
-      (SurfacePair.surfaceIso R.iso).hom (M.imageCycle.boundaryPrimeEquiv hM j).val =
-        (M'.imageCycle.boundaryPrimeEquiv hM' (cycleVertexPerm g j)).val := by
+      (SurfacePair.surfaceIso R.iso).hom
+        (M.imageCycle.boundaryPrimeEquiv M.isEffectiveCartier_boundaryIdeal j).val =
+        (M'.imageCycle.boundaryPrimeEquiv M'.isEffectiveCartier_boundaryIdeal
+          (cycleVertexPerm g j)).val := by
     simpa only [NumberedSurfacePair.coe_boundaryPrime,
       Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
       NumberedSurfacePair.imageCycle_genericPoint,
@@ -194,12 +197,12 @@ forward label of the source component, read as an element of `Fin n`. -/
 theorem boundaryRayOfOrders_eq_some_cycleVertexPerm
     (hindex : (Fan.rayChargeMap s').range.toAddSubgroup.index ≠ 0) (j : ZMod n) :
     Fan.boundaryRayOfOrders b' s'
-      ((ZMod.finEquiv n).toEquiv.toEmbedding.trans (q.numberedBoundaryRays hM'))
-      (trop[w] (Fan.rayBoundaryOrders b s (p.numberedBoundaryRays hM j))) =
+      ((ZMod.finEquiv n).toEquiv.toEmbedding.trans (q.numberedBoundaryRays))
+      (trop[w] (Fan.rayBoundaryOrders b s (p.numberedBoundaryRays j))) =
         some ((ZMod.finEquiv n).toEquiv.symm (cycleVertexPerm g j)) := by
   apply (Fan.boundaryRayOfOrders_eq_some_iff _ _ _ _ hindex _).mpr
   simpa only [Function.Embedding.trans_apply, Equiv.toEmbedding_apply, Equiv.apply_symm_apply] using
-      R.rayBoundaryOrders_tropical (p := p) (q := q) hM hM' hcΦ hE j
+      R.rayBoundaryOrders_tropical (p := p) (q := q) hcΦ hE j
 
 end FiberRealization
 
@@ -217,18 +220,16 @@ theorem boundaryRayOfOrders_eq_some_boundaryPerm
     (R : GeometricRealization P₀ P₁ C (w.xRationalMap k₀)) (x : CenterPoint C)
     (p₀ : ContractedToricFiber b s hΦ T o μ c (P₀ (x ≫ C.domainSource)))
     (p₁ : ContractedToricFiber b' s' hΨ T' o' μ' c' (P₁ (x ≫ C.domainTarget)))
-    (h₀ : (P₀ (x ≫ C.domainSource)).boundaryIdeal.IsEffectiveCartier)
-    (h₁ : (P₁ (x ≫ C.domainTarget)).boundaryIdeal.IsEffectiveCartier)
     (hcΦ : Φ.IsComplete)
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap s))
     (hindex : (Fan.rayChargeMap s').range.toAddSubgroup.index ≠ 0) :
     Fan.boundaryRayOfOrders b' s'
-      ((ZMod.finEquiv n).toEquiv.toEmbedding.trans (p₁.numberedBoundaryRays h₁))
+      ((ZMod.finEquiv n).toEquiv.toEmbedding.trans (p₁.numberedBoundaryRays))
       (trop[w] (Fan.rayBoundaryOrders b s
         ((Φ.boundaryNormalizationComponentEquiv k₀).symm (T.component o)))) =
       some ((ZMod.finEquiv n).toEquiv.symm (R.boundaryPerm 0)) := by
   have h := (R.fiber x).boundaryRayOfOrders_eq_some_cycleVertexPerm
-    (p := p₀) (q := p₁) h₀ h₁ hcΦ hE hindex 0
+    (p := p₀) (q := p₁) hcΦ hE hindex 0
   simpa only [p₀.numberedBoundaryRays_zero, R.boundaryPerm_def] using h
 
 end GeometricRealization

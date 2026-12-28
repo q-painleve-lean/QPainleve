@@ -33,8 +33,6 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
-local macro "cartier[" M:term "]" : term => `(($M).isEffectiveCartier_boundaryIdeal)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "eval[" w "]" => op (signedClusterModularGroupMap k₀ _ (End.of w))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -63,15 +61,15 @@ one or two components. -/
 theorem signedLoopInvariants_comp_of_nodal_contraction
     (p₀ : fiber[M₀,c₀]) (hnodal₀ : p₀.IsNodalContraction)
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
-    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
-      classOf(cartier[M₀]) = 0)
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0)
     {κ : Type*} [Fintype κ] [DecidableEq κ] (β : Module.Basis κ ℤ K)
     (read : Matrix κ (Fin r) ℤ) (hread : read * Matrix.of (fun i j ↦ (β j : Fin r → ℤ) i) = 1)
     (w v : Word E E) :
     let index := (ZMod.finEquiv n).toEquiv
-    let orders := p₀.numberedBoundaryOrders cartier[M₀]
+    let orders := p₀.numberedBoundaryOrders
     let invariant (u : Word E E) :=
       u.signedLoopInvariants (fun j ↦ (β j : Fin r → ℤ)) orders (orders 0)
     invariant (w.comp v) =

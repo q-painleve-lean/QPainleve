@@ -138,10 +138,8 @@ theorem boundaryImageIso_hom_comp :
   P.pair.hom.left.toImage_imageι
 
 instance :
-    P.boundaryImageIso.hom.IsOver (Spec (.of k)) := by
-  constructor
-  rw [Scheme.IdealSheafData.over_eq_subschemeι_comp, boundaryImageIso_hom_comp_assoc]
-  exact Over.w P.pair.hom
+    P.boundaryImageIso.hom.IsOver (Spec (.of k)) :=
+  inferInstanceAs (P.pair.hom.left.toImage.IsOver (Spec (.of k)))
 
 variable {P} {Q : SurfacePair k}
 

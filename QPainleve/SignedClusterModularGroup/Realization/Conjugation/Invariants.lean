@@ -41,7 +41,6 @@ local notation "src(" C "," x ")" =>
   x ≫ Scheme.PartialMap.domainSource (X := Centers[_]) (Y := Centers[_]) C
 local notation "dst(" C "," x ")" =>
   x ≫ Scheme.PartialMap.domainTarget (X := Centers[_]) (Y := Centers[_]) C
-local macro "cartier(" M:term ")" : term => `(($M).isEffectiveCartier_boundaryIdeal)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "trop[" w "]" =>
   DFunLike.coe (F := Equiv.Perm (Fin _ → ℤ))
@@ -97,12 +96,12 @@ theorem tropical_boundaryOrders_of_nodal_models
     (x : CenterPoint (U := Centers[r]) (V := Centers[r]) C)
     (hx : Q.HasNodalModel (src(C,x)) (M (src(C,x))))
     (hx' : Q'.HasNodalModel (dst(C,x)) (M' (dst(C,x)))) (j : Fin n) :
-    trop[w] (p.numberedBoundaryOrders hp.cartier j) =
-      p'.numberedBoundaryOrders hp'.cartier (label[R] j) := by
-  obtain ⟨q, hq⟩ := hx.exists_isNodalContraction (cartier(M (src(C,x))))
-  obtain ⟨q', hq'⟩ := hx'.exists_isNodalContraction (cartier(M' (dst(C,x))))
+    trop[w] (p.numberedBoundaryOrders j) =
+      p'.numberedBoundaryOrders (label[R] j) := by
+  obtain ⟨q, hq⟩ := hx.exists_isNodalContraction
+  obtain ⟨q', hq'⟩ := hx'.exists_isNodalContraction
   have h := (R.fiber x).rayBoundaryOrders_tropical (p := q) (q := q')
-    hq.cartier hq'.cartier Q.complete hE ((ZMod.finEquiv n).toEquiv j)
+    Q.complete hE ((ZMod.finEquiv n).toEquiv j)
   rw [Q.numberedBoundaryRays_eq_of_nodalContractions hq hp,
     Q'.numberedBoundaryRays_eq_of_nodalContractions hq' hp'] at h
   simpa only [ContractedToricFiber.numberedBoundaryOrders_apply, Equiv.trans_apply,
@@ -131,8 +130,8 @@ theorem signedLoopInvariants_reverse_comp_comp
     {κ κ' : Type*} [Fintype κ] [DecidableEq κ] [Fintype κ'] [DecidableEq κ']
     (β : Basis κ ℤ E.matrix.mulVecLin.ker) (β' : Basis κ' ℤ E'.matrix.mulVecLin.ker) :
     let u := (w.reverse.comp v).comp w
-    let o := p.numberedBoundaryOrders hp.cartier
-    let o' := p'.numberedBoundaryOrders hp'.cartier
+    let o := p.numberedBoundaryOrders
+    let o' := p'.numberedBoundaryOrders
     (u.signedLoopInvariants (fun k ↦ (β' k : Fin r → ℤ)) o' (o' 0)).sign =
       (v.signedLoopInvariants (fun k ↦ (β k : Fin r → ℤ)) o (o 0)).sign ∧
     LinearMap.toMatrix β' β' u.exchangeKernelEquiv.toLinearMap =
@@ -143,7 +142,7 @@ theorem signedLoopInvariants_reverse_comp_comp
       some ((ZMod.finEquiv n).toEquiv.symm (A.orientation •
         ((ZMod.finEquiv n).toEquiv j - R.boundaryPerm 0) +
           R.orientation • A.boundaryPerm 0 + R.boundaryPerm 0)) := by
-  have hinj := p'.numberedBoundaryOrders_injective hp'.cartier hindex
+  have hinj := p'.numberedBoundaryOrders_injective hindex
   refine ⟨?_, w.toMatrix_exchangeKernelEquiv_reverse_comp_comp v β β', fun j ↦ ?_⟩
   · simpa only [Path.signedLoopInvariants_sign] using
       w.neg_one_pow_inversionCount_reverse_comp_comp v

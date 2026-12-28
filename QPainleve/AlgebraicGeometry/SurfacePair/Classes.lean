@@ -83,6 +83,10 @@ theorem isEffectiveCartier_boundaryIdeal : P.boundaryIdeal.IsEffectiveCartier :=
   rw [comp_over]
   exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
 
+/-- The line bundle of the total boundary divisor on the ambient surface. -/
+abbrev boundaryLineBundleClass : LineBundleClass P.surface :=
+  classOf(P.isEffectiveCartier_boundaryIdeal)
+
 /-- The subscheme cut out by the ideal of a prestable boundary is prestable. -/
 instance prestable_boundaryImage : PrestableFamily (P.boundaryIdeal.subscheme ↘ Spec (.of k)) := by
   have h : P.boundaryImageIso.hom ≫ (P.boundaryIdeal.subscheme ↘ Spec (.of k)) =
@@ -247,7 +251,7 @@ variable {P : MarkedPair k n B₀}
 class of the reduced Cartier boundary. -/
 theorem picardMarking_sum_boundaryClass (P : MarkedPair k n B₀) :
     P.picardMarking (∑ j, P.boundaryClass j) =
-      Additive.ofMul classOf(P.isEffectiveCartier_boundaryIdeal) := by
+      Additive.ofMul P.boundaryLineBundleClass := by
   let : IsReduced P.boundaryIdeal.subscheme :=
     (PrestableFamily.atWorstNodalOfRelativeDimensionOne
       (f := P.boundaryIdeal.subscheme ↘ S)).isReduced
@@ -259,8 +263,8 @@ theorem picardMarking_sum_boundaryClass (P : MarkedPair k n B₀) :
 
 /-- The marked classes distinguish the components of a nef square-zero boundary. -/
 theorem boundaryClass_injective_of_nef_square_zero (M : MarkedPair k n B₀)
-    (hnef : LineBundleClass.IsNef k (M.surface ↘ S) classOf(M.isEffectiveCartier_boundaryIdeal))
-    (hsq : let δ := classOf(M.isEffectiveCartier_boundaryIdeal)
+    (hnef : LineBundleClass.IsNef k (M.surface ↘ S) M.boundaryLineBundleClass)
+    (hsq : let δ := M.boundaryLineBundleClass
       Chow.classIntersectionNumber k M.surface δ δ = 0) :
     Function.Injective (M.boundaryClass) := by
   have hconn := M.isConnected_support_boundaryIdeal.isPreconnected

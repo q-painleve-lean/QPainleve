@@ -157,7 +157,7 @@ local notation "Orth[" d "]" => B.orthogonal (Submodule.span ℤ (Set.range d))
 
 /-- A nodal model identifies the boundary orthogonal of the marking with the charge kernel. -/
 noncomputable def HasNodalModel.chargeKernelEquiv (h : Q.HasNodalModel c M)
-    (hD : M.boundaryIdeal.IsEffectiveCartier) {d : ZMod n → L} (hd : M.boundaryClass = d) :
+    {d : ZMod n → L} (hd : M.boundaryClass = d) :
     Orth[d] ≃ₗ[ℤ] (Fan.rayChargeMap Q.rays).ker := by
   let := Q.prestable
   let := Q.neZero
@@ -166,17 +166,17 @@ noncomputable def HasNodalModel.chargeKernelEquiv (h : Q.HasNodalModel c M)
   let : IsRationalOver (M.surface ↘ S) := h.isRationalOver
   let : B.IsPerfPair := M.isPerfPair_of_isRationalOver
   let := Q.isPerfPair_auxiliaryPicardForm
-  exact (h.exists_isNodalContraction hD).choose.markedBoundaryOrthogonalEquivChargeKernel
-    (h.exists_isNodalContraction hD).choose_spec hd
+  exact h.exists_isNodalContraction.choose.markedBoundaryOrthogonalEquivChargeKernel
+    h.exists_isNodalContraction.choose_spec hd
 
 /-- The marked class attached to a charge relation has the same coordinates as its class on the
 internal blowup model. -/
 @[simp]
 theorem HasNodalModel.chargeKernelEquiv_symm_apply [(Q.fan.finiteFanScheme k₀).IsProjectiveOver k₀]
     [SmoothOfRelativeDimension 2 ((Q.fan.finiteFanScheme k₀) ↘ S)] [(Aux).IsPerfPair]
-    (h : Q.HasNodalModel c M) (hD : M.boundaryIdeal.IsEffectiveCartier) {d : ZMod n → L}
+    (h : Q.HasNodalModel c M) {d : ZMod n → L}
     (hd : M.boundaryClass = d) (x : (Fan.rayChargeMap Q.rays).ker) :
-    Q.inclusion ((h.chargeKernelEquiv hD hd).symm x).val =
+    Q.inclusion ((h.chargeKernelEquiv hd).symm x).val =
       ((Fan.boundaryOrthogonalEquivChargeKernel k₀ Q.regular Q.rays Aux).symm x).val := by
   simp only [HasNodalModel.chargeKernelEquiv,
     ContractedToricFiber.markedBoundaryOrthogonalEquivChargeKernel_symm_apply]
@@ -184,36 +184,36 @@ theorem HasNodalModel.chargeKernelEquiv_symm_apply [(Q.fan.finiteFanScheme k₀)
 /-- The marked charge equivalence reads the negative total exceptional coefficients. -/
 @[simp]
 theorem HasNodalModel.coe_chargeKernelEquiv_apply (h : Q.HasNodalModel c M)
-    (hD : M.boundaryIdeal.IsEffectiveCartier) {d : ZMod n → L} (hd : M.boundaryClass = d)
+    {d : ZMod n → L} (hd : M.boundaryClass = d)
     (x : Orth[d]) :
-    (h.chargeKernelEquiv hD hd x : Fin r → ℤ) = -(Q.inclusion x.val).2 := by
+    (h.chargeKernelEquiv hd x : Fin r → ℤ) = -(Q.inclusion x.val).2 := by
   simp only [HasNodalModel.chargeKernelEquiv,
     ContractedToricFiber.coe_markedBoundaryOrthogonalEquivChargeKernel_apply]
 
 /-- Exchange-kernel coordinates in the marked boundary orthogonal, when the exchange and
 charge kernels coincide. -/
 noncomputable def HasNodalModel.exchangeKernelEquiv (h : Q.HasNodalModel c M)
-    (hD : M.boundaryIdeal.IsEffectiveCartier) {d : ZMod n → L} (hd : M.boundaryClass = d)
+    {d : ZMod n → L} (hd : M.boundaryClass = d)
     {E : SkewExchangeMatrix (Fin r)}
     (hker : E.matrix.mulVecLin.ker = (Fan.rayChargeMap Q.rays).ker) :
     Orth[d] ≃ₗ[ℤ] E.matrix.mulVecLin.ker :=
-  (h.chargeKernelEquiv hD hd).trans (LinearEquiv.ofEq _ _ hker).symm
+  (h.chargeKernelEquiv hd).trans (LinearEquiv.ofEq _ _ hker).symm
 
 /-- The exchange equivalence is the charge equivalence transported along the equality of kernels. -/
 theorem HasNodalModel.exchangeKernelEquiv_def (h : Q.HasNodalModel c M)
-    (hD : M.boundaryIdeal.IsEffectiveCartier) {d : ZMod n → L} (hd : M.boundaryClass = d)
+    {d : ZMod n → L} (hd : M.boundaryClass = d)
     {E : SkewExchangeMatrix (Fin r)}
     (hker : E.matrix.mulVecLin.ker = (Fan.rayChargeMap Q.rays).ker) :
-    h.exchangeKernelEquiv hD hd hker =
-      (h.chargeKernelEquiv hD hd).trans (LinearEquiv.ofEq _ _ hker).symm := (rfl)
+    h.exchangeKernelEquiv hd hker =
+      (h.chargeKernelEquiv hd).trans (LinearEquiv.ofEq _ _ hker).symm := (rfl)
 
 /-- Exchange-kernel coordinates are the negative total exceptional coefficients. -/
 @[simp]
 theorem HasNodalModel.coe_exchangeKernelEquiv_apply (h : Q.HasNodalModel c M)
-    (hD : M.boundaryIdeal.IsEffectiveCartier) {d : ZMod n → L} (hd : M.boundaryClass = d)
+    {d : ZMod n → L} (hd : M.boundaryClass = d)
     {E : SkewExchangeMatrix (Fin r)}
     (hker : E.matrix.mulVecLin.ker = (Fan.rayChargeMap Q.rays).ker) (x : Orth[d]) :
-    (h.exchangeKernelEquiv hD hd hker x : Fin r → ℤ) = -(Q.inclusion x.val).2 := by
+    (h.exchangeKernelEquiv hd hker x : Fin r → ℤ) = -(Q.inclusion x.val).2 := by
   simp [HasNodalModel.exchangeKernelEquiv]
 
 end CompleteToricPresentation

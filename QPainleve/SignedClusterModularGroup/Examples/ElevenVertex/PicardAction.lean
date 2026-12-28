@@ -39,8 +39,6 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers" => Over.mk (structureMap k₀ (Fin 11 → ℤ))
 local notation "XTor" => scheme k₀ (Fin 11 →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
-local macro "cartier[" M:term "]" : term => `(($M).isEffectiveCartier_boundaryIdeal)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N}
@@ -101,10 +99,10 @@ theorem nonempty_involutionPicardIdentification_of_nodal_contraction
     (p₀ : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[c₀] M₀)
     (hnodal₀ : p₀.IsNodalContraction)
     (hE : (B).matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
-    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
-      classOf(cartier[M₀]) = 0) :
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0) :
     Nonempty (InvolutionPicardIdentification Q c₀ M₀) := by
   obtain ⟨A⟩ := Q.nonempty_signedLoopPicardComparison_of_nodal_contraction
     p₀ hnodal₀ hE hprim hnef hsq

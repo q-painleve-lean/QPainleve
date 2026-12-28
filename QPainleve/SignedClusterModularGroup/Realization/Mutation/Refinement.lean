@@ -77,8 +77,8 @@ theorem exists_subdivision_for_pivot (hc : Φ.IsComplete) (k : Fin r)
             IsNodalBoundaryTower (P t).boundaryIdeal ((P t).surface ↘ S) (𝟙 _) R ∧
               q.projection = e.inv ≫ R.toBase ∧
               q.boundaryMap = h.boundaryMap k₀ ≫ (p t).boundaryMap ∧
-              ∀ hD : (P t).boundaryIdeal.IsEffectiveCartier, ∀ j : ZMod n,
-                q.numberedBoundaryRays hD j = h.liftRay ((p t).numberedBoundaryRays hD j) := by
+              ∀ j : ZMod n,
+                q.numberedBoundaryRays j = h.liftRay ((p t).numberedBoundaryRays j) := by
   have hN := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨Ψ, h, hΨ, hc', hopp⟩ := (s k).exists_regular_subdivision_containing_opposite hΦ hc hN
   let : Nonempty Ψ.cones := hc'.nonempty_cones

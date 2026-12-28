@@ -22,10 +22,10 @@ open AlgebraicGeometry CategoryTheory Scheme TauCeti.AlgebraicGeometry
 
 namespace QPainleve.SignedClusterModularGroup
 
-universe u
+universe u v₀ v₁
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L₀ L₁ : Type u} [AddCommGroup L₀] [AddCommGroup L₁]
+  {L₀ : Type v₀} {L₁ : Type v₁} [AddCommGroup L₀] [AddCommGroup L₁]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
   {X' X Y : Scheme.{u}} [IsIntegral X'] [IsIntegral X]
   [X'.IsSeparated] [X.IsSeparated] [Y.IsSeparated] {F : X ⤏ Y}

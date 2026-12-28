@@ -30,7 +30,7 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory DihedralGroup Order TauCeti.AlgebraicGeometry
 open Scheme Scheme.IdealSheafData
 
-universe u
+universe u v₀ v₁
 
 namespace QPainleve.SignedClusterModularGroup
 
@@ -38,8 +38,8 @@ variable {k : Type u} [Field k]
 
 variable [IsSepClosed k] {n : ℕ} [NeZero n]
 
-variable {L₀ : Type u} [AddCommGroup L₀] {B₀ : LinearMap.BilinForm ℤ L₀}
-variable {L₁ : Type u} [AddCommGroup L₁] {B₁ : LinearMap.BilinForm ℤ L₁}
+variable {L₀ : Type v₀} [AddCommGroup L₀] {B₀ : LinearMap.BilinForm ℤ L₀}
+variable {L₁ : Type v₁} [AddCommGroup L₁] {B₁ : LinearMap.BilinForm ℤ L₁}
   {X₀ X₁ : Scheme.{u}} {M : MarkedSurface k n B₀ X₀} {N : MarkedSurface k n B₁ X₁}
 
 namespace FiberRealization
@@ -211,20 +211,22 @@ variable [PrestableFamily ((Φ.boundaryIdealSheaf k).subscheme ↘ Spec (.of k))
 local notation "center" => (fun j : Fin r ↦ c (ofAdd (Pi.single j 1)))
 
 /-- The Weil multiplicity of the total transform of the boundary along a strict toric ray. -/
-def totalBoundaryRayMultiplicity (hD : M.boundaryIdeal.IsEffectiveCartier) (ρ : Φ.Ray) : ℤ :=
+def totalBoundaryRayMultiplicity (ρ : Φ.Ray) : ℤ :=
   letI := Fan.isIntegral_internalBlowupTower k b s center hΦ
-  Fan.internalBlowupRayMultiplicity k hΦ b s center (hD.comap_of_isDominant p.projection) ρ
+  Fan.internalBlowupRayMultiplicity k hΦ b s center
+        (M.isEffectiveCartier_boundaryIdeal.comap_of_isDominant p.projection) ρ
 
 /-- The contracted boundary multiplicity is the ray coefficient of the pulled-back divisor. -/
-theorem totalBoundaryRayMultiplicity_def (hD : M.boundaryIdeal.IsEffectiveCartier) (ρ : Φ.Ray) :
+theorem totalBoundaryRayMultiplicity_def (ρ : Φ.Ray) :
     letI := Fan.isIntegral_internalBlowupTower k b s center hΦ
-    p.totalBoundaryRayMultiplicity hD ρ =
-      Fan.internalBlowupRayMultiplicity k hΦ b s center (hD.comap_of_isDominant p.projection) ρ :=
+    p.totalBoundaryRayMultiplicity ρ =
+      Fan.internalBlowupRayMultiplicity k hΦ b s center
+        (M.isEffectiveCartier_boundaryIdeal.comap_of_isDominant p.projection) ρ :=
   (rfl)
 
 /-- Every ray of the strict toric boundary occurs in the total transform. -/
-theorem totalBoundaryRayMultiplicity_pos (hD : M.boundaryIdeal.IsEffectiveCartier) (ρ : Φ.Ray) :
-    0 < p.totalBoundaryRayMultiplicity hD ρ := by
+theorem totalBoundaryRayMultiplicity_pos (ρ : Φ.Ray) :
+    0 < p.totalBoundaryRayMultiplicity ρ := by
   rw [p.totalBoundaryRayMultiplicity_def, Fan.internalBlowupRayMultiplicity_pos_iff,
     p.support_comap]
   exact (mem_boundaryPrimes.mp
@@ -232,14 +234,15 @@ theorem totalBoundaryRayMultiplicity_pos (hD : M.boundaryIdeal.IsEffectiveCartie
 
 /-- The marked inclusion sends the total boundary class to the weighted strict boundary
 class with its actual pullback multiplicities. -/
-theorem inclusion_sum_boundaryClass (hD : M.boundaryIdeal.IsEffectiveCartier) :
+theorem inclusion_sum_boundaryClass :
     ι (∑ j, M.boundaryClass j) =
-      Fan.markedBoundaryMap k hΦ s (p.totalBoundaryRayMultiplicity hD) := by
+      Fan.markedBoundaryMap k hΦ s p.totalBoundaryRayMultiplicity := by
   let := Fan.isIntegral_internalBlowupTower k b s center hΦ
-  have hPullback := hD.comap_of_isDominant p.projection
-  have hclass : pullback p.projection (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹ =
+  have hPullback := M.isEffectiveCartier_boundaryIdeal.comap_of_isDominant p.projection
+  have hclass : pullback p.projection M.boundaryLineBundleClass =
       (LineBundleClass.mk hPullback.toInvertibleSheaf)⁻¹ := by
-    rw [pullback_inv, hD.pullback_mk_toInvertibleSheaf hPullback]
+    rw [SurfacePair.boundaryLineBundleClass, pullback_inv,
+      M.isEffectiveCartier_boundaryIdeal.pullback_mk_toInvertibleSheaf hPullback]
   rw [← p.marked_pullback, M.picardMarking_sum_boundaryClass, toMul_ofMul, hclass]
   exact Fan.internalBlowupPicardMarking_symm_ofMul_inv_toInvertibleSheaf
     k hΦ b s center hPullback p.support_comap.le

@@ -204,7 +204,6 @@ private theorem period_eq_of_signedPicard (p : DomainPoint)
     simp only [t, map_smul, Units.smul_def, Submodule.coe_smul,
       coe_boundaryOrthogonalEquiv_apply]
   have h := M.orderedBoundaryPeriod_apply_of_pullback N
-    (P₀ (src[p])).isEffectiveCartier_boundaryIdeal (P₁ (dst[p])).isEffectiveCartier_boundaryIdeal
     gM gN
     (R.fiber p) t.val ht (e₁ t) y hin hout'
   have hsq : (R.orientation : ℤ) * (R.orientation : ℤ) = 1 :=

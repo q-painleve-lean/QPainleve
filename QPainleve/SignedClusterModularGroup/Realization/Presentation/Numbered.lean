@@ -83,7 +83,7 @@ theorem nonempty_signedLoopSubstitutions_mulEquiv_of_isometry
   let : Scheme.IsRationalOver (M.surface ↘ S) := R.hasNodalModel.isRationalOver
   let : B.IsPerfPair := M.isPerfPair_of_isRationalOver
   have hclass : M.boundaryClass = d :=
-    funext (MarkedPair.boundaryClass_ofBoundary D A μ hD)
+    funext (MarkedPair.boundaryClass_ofBoundary D A μ)
   obtain ⟨hp, hn, hs⟩ := (M.primitive_nef_square_zero_iff_of_isometry e q hq a
     (fun j ↦ (ha j).trans (congrArg e (congrFun hclass j).symm))).mpr ⟨hprim, hnef, hsq⟩
   obtain ⟨P, _⟩ := R.presentation.exists_picardGroupEquivs_of_nodal_model

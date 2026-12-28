@@ -30,12 +30,13 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme AlgebraicGeometry.Scheme.PartialMap
 
-universe u
+universe u v₀ v₁ v₂
 
 namespace QPainleve.SignedClusterModularGroup
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L₀ L₁ L₂ : Type u} [AddCommGroup L₀] [AddCommGroup L₁] [AddCommGroup L₂]
+  {L₀ : Type v₀} {L₁ : Type v₁} {L₂ : Type v₂}
+  [AddCommGroup L₀] [AddCommGroup L₁] [AddCommGroup L₂]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
   {B₂ : LinearMap.BilinForm ℤ L₂}
   {X₀ X₁ X₂ : Scheme.{u}} [IsIntegral X₀]
@@ -177,7 +178,7 @@ structure GeometricRealization
     [Nonempty T₀.left] [Smooth T₀.hom]
     (P₀ : Point T₀ → MarkedSurface k n B₀ X₀) (P₁ : Point T₁ → MarkedSurface k n B₁ X₁)
     (C : T₀.left.PartialMap T₁.left) [IsDominant C.hom] [C.IsOver T₀.hom T₁.hom]
-    (F : X₀ ⤏ X₁) [F.IsDominant] : Type (u + 1) where
+    (F : X₀ ⤏ X₁) [F.IsDominant] where
   /-- Pullback on the fixed integral Picard lattices. -/
   picard : B₁.IsometryEquiv B₀
   /-- The forward action on the numbered boundary, including its branch orders. -/

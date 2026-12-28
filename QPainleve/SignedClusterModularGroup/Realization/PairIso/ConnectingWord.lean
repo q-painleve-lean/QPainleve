@@ -54,13 +54,12 @@ theorem exists_connecting_word_of_pair_iso
     {c₀ c₁ : GeometricRealization.Point Centers[r]}
     {M₀ : MarkedSurface k₀ n H₀ XTor[r]} {M₁ : MarkedSurface k₀ n H₁ XTor[r]}
     (h₀ : Q₀.HasNodalModel c₀ M₀) (h₁ : Q₁.HasNodalModel c₁ M₁)
-    (e : M₀.pair ≅ M₁.pair)
-    (hD₀ : M₀.boundaryIdeal.IsEffectiveCartier) (hD₁ : M₁.boundaryIdeal.IsEffectiveCartier) :
+    (e : M₀.pair ≅ M₁.pair) :
     ∃ w : Word (Fan.rayExchangeMatrix b₀ Q₀.rays) (Fan.rayExchangeMatrix b₁ Q₁.rays),
       ∃ h, M₀.evaluation.compOfDefined (w.xRationalMap k₀) h =
         (SurfacePair.surfaceIso e).hom.toRationalMap.comp M₁.evaluation := by
   let : Smooth (M₀.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  obtain ⟨R⟩ := Q₀.nonempty_commonOrderedModels_of_pair_iso Q₁ h₀ h₁ e hD₀ hD₁
+  obtain ⟨R⟩ := Q₀.nonempty_commonOrderedModels_of_pair_iso Q₁ h₀ h₁ e
   let : R.surface.Over S := R.over
   let : SmoothOfRelativeDimension 2 (R.surface ↘ S) := R.smooth
   let : IsIntegral R.surface := R.integral
@@ -75,7 +74,8 @@ theorem exists_connecting_word_of_pair_iso
   obtain ⟨B, U, _, -, -, -, -, -, hB, hmatrix, hEval⟩ :=
     R.targetModel.exists_reframe_of_latticeEquiv Q₀.fan.lattice latticeEquiv
   let : IsModification B.hom := hB
-  have hN := (R.isNodal.radical_comap_toBase hD₀ M₀.boundaryIdeal_nodal).2
+  have hN := (R.isNodal.radical_comap_toBase M₀.isEffectiveCartier_boundaryIdeal
+    M₀.boundaryIdeal_nodal).2
   rw [← R.projection_eq_toBase, ← R.structureMap_eq] at hN
   have hfactor := exists_resolved_sarkisov_factorization b₀ Q₀.fan.lattice R.sourceProjection
     B R.isEffectiveCartier hN

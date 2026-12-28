@@ -36,7 +36,6 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type v
 
 local notation "S" => Spec (CommRingCat.of k)
 local notation "f" => (M.surface ↘ S)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2)
 
 variable [Scheme.IsRationalOver (M.surface ↘ Spec (CommRingCat.of k))]
@@ -45,16 +44,15 @@ local notation "δ" => ∑ j, M.boundaryClass j
 
 open SignedBoundaryIsometryGroup
 
-local notation "cartier" => M.isEffectiveCartier_boundaryIdeal
-
 /-- A primitive nef square-zero anticanonical cycle on a marked rational surface admits a
 signed Picard involution that reflects the numbered components about a component. It fixes the
 total cycle and a square `-1` class meeting that component once. On the orthogonal complement
 the involution is negation corrected in the direction of the total cycle. -/
 theorem nonempty_cycleReversingInvolution
-    (hcan : classOf(cartier) = K⁻¹) (hnef : (classOf(cartier)).IsNef k f)
-    (hsq : Chow.classIntersectionNumber k M.surface classOf(cartier) classOf(cartier) = 0)
-    (hprim : IsPrimitive (Additive.ofMul classOf(cartier))) :
+    (hcan : M.boundaryLineBundleClass = K⁻¹) (hnef : M.boundaryLineBundleClass.IsNef k f)
+    (hsq : Chow.classIntersectionNumber k M.surface
+      M.boundaryLineBundleClass M.boundaryLineBundleClass = 0)
+    (hprim : IsPrimitive (Additive.ofMul M.boundaryLineBundleClass)) :
     Nonempty (CycleReversingInvolution B M.boundaryClass) := by
   let : B.IsPerfPair := M.isPerfPair_of_isRationalOver
   let : Module.Free ℤ (Additive (LineBundleClass M.surface)) :=

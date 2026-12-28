@@ -45,7 +45,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "Cw[" w "," P "]" => Path.centerPartialMap k₀ w P
 local notation "Cnil[" P "]" => Path.centerPartialMap k₀ Path.nil P
 local notation "U₀[" P "]" => Path.centerOpen k₀ Path.nil P
@@ -180,15 +179,15 @@ theorem existsUnique_faithful_signedPicardHom_of_presentation
     (models : ∀ c : Point Centers[r], c.left (default : S) ∈ U₀[P] →
       Q.HasNodalModel c (M c))
     {c₀ : Point Centers[r]} (href : Q.HasNodalModel c₀ (M c₀))
-    (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
-    (hnef : classOf(hD c₀).IsNef k₀ ((M c₀).surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0)
-    (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))
+    (hnef : (M c₀).boundaryLineBundleClass.IsNef k₀ ((M c₀).surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface
+      (M c₀).boundaryLineBundleClass (M c₀).boundaryLineBundleClass = 0)
+    (hprim : IsPrimitive (Additive.ofMul (M c₀).boundaryLineBundleClass))
     (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass j = d j) :
     ∃! ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup H d,
       IsSignedPicardAction Q M hmark ρ ∧ ρ.ker = ⊥ := by
   let : IsRationalOver ((M c₀).surface ↘ S) := href.isRationalOver
-  have hindex := href.chargeIndex_ne_zero (hD c₀) hnef hsq hprim
+  have hindex := href.chargeIndex_ne_zero hnef hsq hprim
   have hker : E.matrix.mulVecLin.ker = P.charge.ker := by
     rw [← P.matrix_eq, hform, hcharge]
     exact Fan.ker_chargeExchangeMatrix_rayChargeMap b Q.rays hindex
@@ -197,7 +196,7 @@ theorem existsUnique_faithful_signedPicardHom_of_presentation
   -- Descent and faithfulness use the same realizations over the noncollision opens.
   choose R hη _ htarget using fun w : Loops[E] ↦
     exists_realize_signed_loop (End.asHom w) P Q hform hcharge M hmodels
-      href hD hnef hsq hprim d hmark
+      href hnef hsq hprim d hmark
   have htargets (w : Loops[E]) : Models[M,Cw[End.asHom w,P]] :=
     fun x ↦ (htarget w x).nonempty_contractedToricFiber
   let : PreirreducibleSpace Centers[r].left :=
@@ -211,7 +210,7 @@ theorem existsUnique_faithful_signedPicardHom_of_presentation
       sign_ker_unop := sign_ker_unop_eq_range_of_apply_word ρ (fun w ↦ (hρ (End.of w)).1)
         (Q.exchangeMatrix_ne_zero_of_chargeIndex_ne_zero P hform hcharge hindex) }
   refine ⟨ρ, ⟨haction, ?_⟩, ?_⟩
-  · choose p hnodal using fun c hc ↦ (models c hc).exists_isNodalContraction (hD c)
+  · choose p hnodal using fun c hc ↦ (models c hc).exists_isNodalContraction
     have hd : Function.Injective d := by
       rw [← funext (hmark c₀)]
       exact (M c₀).boundaryClass_injective_of_nef_square_zero hnef hsq

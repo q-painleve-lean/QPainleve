@@ -76,7 +76,7 @@ at every nodal contraction, including at repeated centers. -/
 theorem numberedBoundaryRays_eq_of_nodalContractions {c d : GeometricRealization.Point Centers[r]}
     {M P : MarkedSurface k₀ n H XTor[r]} {p : Fiber[c,M]} {q : Fiber[d,P]}
     (hp : p.IsNodalContraction) (hq : q.IsNodalContraction) :
-    p.numberedBoundaryRays hp.cartier = q.numberedBoundaryRays hq.cartier := by
+    p.numberedBoundaryRays = q.numberedBoundaryRays := by
   exact p.numberedBoundaryRays_eq_of_nodalContractions q hp hq
     Q.isPerfPair_auxiliaryPicardForm.separatingRight
 
@@ -86,8 +86,8 @@ with one or two components. -/
 theorem boundaryClass_eq_of_matching_nodal_models {c d : GeometricRealization.Point Centers[r]}
     {M P : MarkedSurface k₀ n H XTor[r]} (hc : Q.HasNodalModel c M) (hd : Q.HasNodalModel d P) :
     M.boundaryClass = P.boundaryClass := by
-  obtain ⟨p, hp⟩ := hc.exists_isNodalContraction M.isEffectiveCartier_boundaryIdeal
-  obtain ⟨q, hq⟩ := hd.exists_isNodalContraction P.isEffectiveCartier_boundaryIdeal
+  obtain ⟨p, hp⟩ := hc.exists_isNodalContraction
+  obtain ⟨q, hq⟩ := hd.exists_isNodalContraction
   have hrays := Q.numberedBoundaryRays_eq_of_nodalContractions hp hq
   exact p.boundaryClass_eq_of_range_numberedBoundaryRays_eq q hp hq
     (Q.inclusion_injective hc) (congrArg (fun e : ZMod n ↪ Q.fan.Ray ↦ Set.range e) hrays)

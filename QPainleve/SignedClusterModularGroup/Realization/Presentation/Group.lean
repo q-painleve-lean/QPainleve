@@ -41,7 +41,6 @@ open GeometricRealization
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
@@ -60,10 +59,10 @@ every compatible loop realization and the compatibility with the unsigned inclus
 theorem exists_picardGroupEquivs_of_nodal_model
     (href : Q.HasNodalModel c M₀)
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul classOf(M₀.isEffectiveCartier_boundaryIdeal)))
-    (hnef : (classOf(M₀.isEffectiveCartier_boundaryIdeal)).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(M₀.isEffectiveCartier_boundaryIdeal)
-      classOf(M₀.isEffectiveCartier_boundaryIdeal) = 0) :
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0) :
     ∃ P : NodalPicardGroupIdentification (B := B) Q k₀ E
         (M₀.boundaryClass),
       P.family c = M₀ := by
@@ -76,7 +75,7 @@ theorem exists_picardGroupEquivs_of_nodal_model
   have hmark (z : Point Centers[r]) (j : ZMod n) :=
     congrFun (hfamily z).2 j
   obtain ⟨Θ, hΘ, -⟩ := existsUnique_signedPicardEquiv_of_presentation
-    (Q := Q) (hD := fun z ↦ (M z).isEffectiveCartier_boundaryIdeal) (hmark := hmark) P
+    (Q := Q) (hmark := hmark) P
     (Fan.rayChargeSeed_form _ _ _) (Fan.rayChargeSeed_charge _ _ _)
     (fun z _ ↦ (hfamily z).1) (hfamily c).1 hprim hnef hsq
   exact ⟨{ family := M

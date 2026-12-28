@@ -139,13 +139,12 @@ private theorem exists_nodal_model_of_numbered_contraction
     (hv : v ≫ E.subschemeι = WithBoundary.boundaryι (Sigma.snd (A[d])) ≫ proj)
     (hC : v.IsOrientedCycleSubdivision Q.cycle C)
     (hzero : v (Q.cycle.componentGenericPoint Q.origin) = C.componentGenericPoint 0)
-    (hCart : E.IsEffectiveCartier)
     (hrays : ∀ ρ : Q.fan.Ray,
       proj (prime[d,ρ]).val ∈ E.boundaryPrimes ↔
         p.projection (prime[c,ρ]).val ∈ M.boundaryIdeal.boundaryPrimes) :
     ∃ (P : MarkedSurface k₀ n H XTor[r])
       (q : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[k₀,d] P),
-      P.boundaryIdeal.IsEffectiveCartier ∧ Q.HasNodalModel d P ∧
+      Q.HasNodalModel d P ∧
         ∃ j : P.pair ≅ Pair, q.projection ≫ j.hom.right.left = proj := by
   let : IsModification proj := Fan.isModification_orderedContraction k₀ Q.regular b Q.rays
     centers[k₀,d] hU e
@@ -177,7 +176,7 @@ private theorem exists_nodal_model_of_numbered_contraction
       evaluation_eq := by rfl }
   have hTower : IsNodalBoundaryTower P.boundaryIdeal (P.surface ↘ SpecC) (𝟙 P.surface) U :=
     hker ▸ hU
-  exact ⟨P, q, hker.symm ▸ hCart, (Q.hasNodalModel_iff d P).mpr
+  exact ⟨P, q, (Q.hasNodalModel_iff d P).mpr
     ⟨q, Y, l, U, e.symm, hTower, rfl⟩, Iso.refl Pair, Category.comp_id proj⟩
 
 local notation "Z" => Sigma.fst (A[d])
@@ -248,7 +247,7 @@ private theorem exists_descended_numbering [PrestableFamily (E.subscheme ↘ Spe
 
 include hU hE in
 private theorem exists_anchored_numbering [PrestableFamily (E.subscheme ↘ SpecC)]
-    (hCart : E.IsEffectiveCartier) (hD : M.boundaryIdeal.IsEffectiveCartier)
+    (hCart : E.IsEffectiveCartier)
     {k : ℕ} [NeZero k]
     (C : NodalCycleNumbering (Empty.elim : Empty → (E.subscheme ↘ SpecC).smoothLocus) k)
     (v : ToricBoundary ⟶ E.subscheme)
@@ -276,7 +275,7 @@ private theorem exists_anchored_numbering [PrestableFamily (E.subscheme ↘ Spec
   let er := (Equiv.ofInjective re re.injective).trans
     ((Set.equivOfEq hrange).trans (Equiv.ofInjective rd rd.injective).symm)
   let er' := (C.boundaryPrimeEquiv hCart).trans
-    (er.trans (M.imageCycle.boundaryPrimeEquiv hD).symm)
+    (er.trans (M.imageCycle.boundaryPrimeEquiv M.isEffectiveCartier_boundaryIdeal).symm)
   have hkn : k = n := by simpa only [Nat.card_zmod] using Nat.card_congr er'
   subst k
   let ρ := Q.rayOrder Q.origin
@@ -288,7 +287,7 @@ private theorem exists_anchored_numbering [PrestableFamily (E.subscheme ↘ Spec
     rw [hpoint, ← Scheme.Hom.comp_apply, ← p.boundary_comp, Scheme.Hom.comp_apply]
     rw [p.component_zero]
     simpa only [NodalCycleNumbering.boundaryPrimeEquiv_apply_val, M.imageCycle_genericPoint] using
-      (M.imageCycle.boundaryPrimeEquiv hD 0).property
+      (M.imageCycle.boundaryPrimeEquiv M.isEffectiveCartier_boundaryIdeal 0).property
   let x : E.boundaryPrimes := ⟨_, (hrays ρ).mpr hsurvive⟩
   obtain ⟨t, ht⟩ := (C.boundaryPrimeEquiv hCart).surjective x
   have ht' : v (Q.cycle.componentGenericPoint Q.origin) = C.componentGenericPoint t := by
@@ -311,16 +310,15 @@ origin and keeps the orientation of the toric boundary. The marking pulls back
 to the original Picard inclusion. -/
 theorem exists_nodal_model_of_same_contracted_rays
     [PrestableFamily (E.subscheme ↘ SpecC)] (hCart : E.IsEffectiveCartier)
-    (hD : M.boundaryIdeal.IsEffectiveCartier)
     (hrays : ∀ ρ : Q.fan.Ray,
       proj (prime[d,ρ]).val ∈ E.boundaryPrimes ↔
         p.projection (prime[c,ρ]).val ∈ M.boundaryIdeal.boundaryPrimes) :
     ∃ (P : MarkedSurface k₀ n H XTor[r])
       (q : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[k₀,d] P),
-      P.boundaryIdeal.IsEffectiveCartier ∧ Q.HasNodalModel d P ∧
+      Q.HasNodalModel d P ∧
         ∃ j : P.pair ≅ Pair, q.projection ≫ j.hom.right.left = proj := by
   obtain ⟨k, hk, C, v, hv, hC⟩ := exists_descended_numbering Q hU e he hE hCart
-  obtain ⟨C', hC', hz⟩ := exists_anchored_numbering Q hU e hE p hCart hD C v hv hC hrays
-  exact exists_nodal_model_of_numbered_contraction Q hU e he hE p hT a hp C' v hv hC' hz hCart hrays
+  obtain ⟨C', hC', hz⟩ := exists_anchored_numbering Q hU e hE p hCart C v hv hC hrays
+  exact exists_nodal_model_of_numbered_contraction Q hU e he hE p hT a hp C' v hv hC' hz hrays
 
 end QPainleve.SignedClusterModularGroup.CompleteToricPresentation

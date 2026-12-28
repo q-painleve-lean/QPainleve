@@ -48,8 +48,6 @@ variable {X : Scheme} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
 
 local notation "Pic" => Additive (LineBundleClass X)
 
-local macro "cartier[" M:term "]" : term => `(($M).isEffectiveCartier_boundaryIdeal)
-
 /-- The reference contraction and boundary hypotheses for the integer comparison of signed
 loops. The chosen marked reference fiber supplies the seed, and the contraction supplies
 the numbered boundary order table. -/
@@ -74,12 +72,13 @@ structure OrderedToricRelationCriterion [IsIntegral X] {i : N →+ V} {r : ℕ}
     letI := Q.neZero
     contraction.IsNodalContraction
   /-- The total boundary class is primitive. -/
-  boundary_primitive : IsPrimitive (Additive.ofMul classOf(cartier[R.reference.markedSurface]))
+  boundary_primitive :
+    IsPrimitive (Additive.ofMul R.reference.markedSurface.boundaryLineBundleClass)
   /-- The total boundary class is nef. -/
-  boundary_nef : (classOf(cartier[R.reference.markedSurface])).IsNef k₀ (X ↘ S)
+  boundary_nef : (R.reference.markedSurface.boundaryLineBundleClass).IsNef k₀ (X ↘ S)
   /-- The total boundary class has self-intersection zero. -/
   boundary_square_zero :
-    let δ := classOf(cartier[R.reference.markedSurface])
+    let δ := R.reference.markedSurface.boundaryLineBundleClass
     Chow.classIntersectionNumber k₀ X δ δ = 0
 
 namespace OrderedToricRelationCriterion
@@ -97,7 +96,7 @@ local instance : NeZero (Q).length := (Q).neZero
 
 /-- The orders of the independent coordinates along the numbered surviving boundary. -/
 def boundaryOrders : Fin n → Fin r → ℤ :=
-  C.contraction.numberedBoundaryOrders cartier[R.reference.markedSurface]
+  C.contraction.numberedBoundaryOrders
 
 /-- The reference contraction certifies its seed and order table for signed loop comparison. -/
 theorem comparisonInput : (Q).IsSignedLoopComparisonInput C.contraction R.reference.exchangeMatrix
@@ -227,9 +226,9 @@ theorem FiniteMarkedReferenceFiber.nonempty_orderedToricRelationCriterion [IsInt
     (hprim : IsPrimitive (Additive.ofMul classOf(hD))) (hnef : classOf(hD).IsNef k₀ (X ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ X classOf(hD) classOf(hD) = 0) :
     Nonempty (OrderedToricRelationCriterion R) := by
-  let hD' := cartier[R.reference.markedSurface]
-  obtain ⟨p₀, hnodal₀⟩ := R.reference.hasNodalModel.exists_isNodalContraction hD'
-  have hδ : classOf(hD') = classOf(hD) :=
+  let hD' := R.reference.markedSurface.isEffectiveCartier_boundaryIdeal
+  obtain ⟨p₀, hnodal₀⟩ := R.reference.hasNodalModel.exists_isNodalContraction
+  have hδ : R.reference.markedSurface.boundaryLineBundleClass = classOf(hD) :=
     SurfacePair.ofBoundary_boundaryIdeal_class (K := k₀) D hD' hD
   exact ⟨⟨p₀, hnodal₀, by rwa [hδ], by rwa [hδ], by rwa [hδ]⟩⟩
 

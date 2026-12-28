@@ -97,7 +97,6 @@ model over the original toric fan. The model gives the original exchange
 matrix and the pullback of the marked surface's X evaluation. -/
 theorem exists_ordered_model_on_nodal_extension
     (p : ContractedToricFiber b s hΦ C origin ι c M) (hc : Φ.IsComplete)
-    (hD : M.boundaryIdeal.IsEffectiveCartier)
     {k l : ℕ} {Y Z : Scheme} {T : BlowupTower M.surface k Y} {U : BlowupTower Y l Z}
     (hT : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) T)
     (hU : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) T.toBase U)
@@ -138,7 +137,8 @@ theorem exists_ordered_model_on_nodal_extension
   let := hmod
   have hu : IsNodalBoundaryTower P (Y ↘ S) (𝟙 Y) U :=
     hU.congr (by rw [Category.id_comp]; rfl) (by rw [comap_id, support_radical])
-  obtain ⟨hCartier, hNodal⟩ := hT.radical_comap_toBase hD M.boundaryIdeal_nodal
+  obtain ⟨hCartier, hNodal⟩ := hT.radical_comap_toBase M.isEffectiveCartier_boundaryIdeal
+    M.boundaryIdeal_nodal
   obtain ⟨Ψ, hΨ, J, d, hd, hE, _, hmat', hEval, _⟩ :=
     W.exists_refinement_on_nodalTower hCartier hNodal hu
   -- Both forms of the pole ideal are the reduced pullback to the same surface.
@@ -247,8 +247,7 @@ theorem nonempty_commonOrderedModels_of_pair_iso
     (Q' : CompleteToricPresentation k₀ i' b' r' L' γ')
     {c : Point Centers[r]} {d : Point Centers[r']}
     (hM : Q.HasNodalModel c M) (hP : Q'.HasNodalModel d P)
-    (e : M.pair ≅ P.pair)
-    (hD : M.boundaryIdeal.IsEffectiveCartier) (hE : P.boundaryIdeal.IsEffectiveCartier) :
+    (e : M.pair ≅ P.pair) :
     Nonempty (CommonOrderedModels Q Q' e) := by
   let := Q.complete.nonempty_cones
   let := Q.prestable
@@ -299,14 +298,15 @@ theorem nonempty_commonOrderedModels_of_pair_iso
     rw [← radical_comap_of_isOpenImmersion, ← comap_comp, hf', comap_comp, he]
   -- Keep both prescribed projections and evaluations, transporting the target through the lift.
   obtain ⟨A, A', hAf, _, hmodA, hmatA, hEvalA⟩ :=
-    p.exists_ordered_model_on_nodal_extension Q.complete hD hT hJ a ha
+    p.exists_ordered_model_on_nodal_extension Q.complete hT hJ a ha
   obtain ⟨B, B', hBf, _, hmodB, hmatB, hEvalB⟩ :=
-    q.exists_ordered_model_on_nodal_extension Q'.complete hE hU hK a' hb
+    q.exists_ordered_model_on_nodal_extension Q'.complete hU hK a' hb
   let := hmodB
   obtain ⟨C, C', hCf, _, hmodC, hmatC, hEvalC⟩ := B'.exists_precomposeIso f hPole
   have hR : R[M.boundaryIdeal,π].IsEffectiveCartier := by
     rw [hπ]
-    exact (hTJ.radical_comap_toBase hD M.boundaryIdeal_nodal).1
+    exact (hTJ.radical_comap_toBase M.isEffectiveCartier_boundaryIdeal
+    M.boundaryIdeal_nodal).1
   let : IsModification π := hπmod
   refine ⟨{
     length := k + j, surface := W, tower := T.append J, isNodal := hTJ
