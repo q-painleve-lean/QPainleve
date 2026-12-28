@@ -92,11 +92,12 @@ theorem comap_ker_arrowIso (e : A ≅ B) :
   change B.hom.left.ker.comap g.hom = _
   rw [← A.hom.left.comap_ker_comp_of_isClosedImmersion g.hom, ← hw, Scheme.Hom.ker_comp_of_isIso]
 
-/-- Transport an isomorphism of closed immersions to their image inclusions over the base. -/
-noncomputable def mapImageArrowIso (e : A ≅ B) :
-    Arrow.mk (A.hom.left.ker.subschemeι.asOver S) ≅
-      Arrow.mk (B.hom.left.ker.subschemeι.asOver S) :=
-  (imageArrowIso A).symm ≪≫ e ≪≫ imageArrowIso B
+/-- Isomorphisms of closed immersions correspond to isomorphisms of their image
+inclusions over the base. -/
+noncomputable def mapImageArrowIso :
+    (A ≅ B) ≃ (Arrow.mk (A.hom.left.ker.subschemeι.asOver S) ≅
+      Arrow.mk (B.hom.left.ker.subschemeι.asOver S)) :=
+  Iso.isoCongr (imageArrowIso A) (imageArrowIso B)
 
 @[simp]
 theorem mapImageArrowIso_hom_right (e : A ≅ B) :
@@ -134,12 +135,10 @@ theorem existsUnique_arrowIso_of_image
     (e : Arrow.mk (A.hom.left.ker.subschemeι.asOver S) ≅
       Arrow.mk (B.hom.left.ker.subschemeι.asOver S)) :
     ∃! f : A ≅ B, f.hom.right = e.hom.right ∧ mapImageArrowIso f = e := by
-  let f := imageArrowIso A ≪≫ e ≪≫ (imageArrowIso B).symm
-  have hf : mapImageArrowIso f = e := by
-    ext1
-    simp [mapImageArrowIso, f]
-  have hr : f.hom.right = e.hom.right := by rw [← hf, mapImageArrowIso_hom_right]
-  exact ⟨f, ⟨hr, hf⟩, fun _ h ↦ Iso.ext (Arrow.right_left_injective
-    (congrArg Over.Hom.left (h.1.trans hr.symm)))⟩
+  let E := mapImageArrowIso (A := A) (B := B)
+  have hf := E.apply_symm_apply e
+  have hr : (E.symm e).hom.right = e.hom.right := by
+    exact (mapImageArrowIso_hom_right (E.symm e)).symm.trans (congrArg (·.hom.right) hf)
+  exact ⟨E.symm e, ⟨hr, hf⟩, fun _ h ↦ E.injective (h.2.trans hf.symm)⟩
 
 end AlgebraicGeometry.IsClosedImmersion

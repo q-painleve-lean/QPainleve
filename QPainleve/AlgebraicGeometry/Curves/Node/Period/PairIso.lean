@@ -9,8 +9,7 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-
+import QPainleve.AlgebraicGeometry.IdealSheaf.Arrow
 import QPainleve.CategoryTheory.Arrow
 
 /-!
@@ -126,12 +125,9 @@ theorem boundaryIso_hom_comp :
 /-- The ambient isomorphism pulls back the target boundary ideal to the source boundary ideal. -/
 @[simp]
 theorem comap_surfaceIso_hom : E.comap e.surfaceIso.hom = D := by
-  calc
-    E.comap e.surfaceIso.hom = (e.boundaryIso.hom ≫ E.subschemeι).ker.comap e.surfaceIso.hom :=
-      congrArg (·.comap e.surfaceIso.hom)
-        ((Scheme.Hom.ker_comp_of_isIso _ _).trans E.ker_subschemeι).symm
-    _ = D := by rw [e.boundaryIso_hom_comp, Scheme.Hom.comap_ker_comp_of_isClosedImmersion,
-      D.ker_subschemeι]
+  have h := IsClosedImmersion.comap_ker_arrowIso e.pairIso
+  change E.subschemeι.ker.comap e.surfaceIso.hom = D.subschemeι.ker at h
+  rwa [E.ker_subschemeι, D.ker_subschemeι] at h
 
 /-- The ambient isomorphism determines the pair isomorphism by monicity of the
 target boundary immersion. -/
