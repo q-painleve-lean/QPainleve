@@ -8,6 +8,7 @@ module
 public import QPainleve.CategoryTheory.Sites.Torsor.Stabilizer
 public import QPainleve.Geometry.Toric.CharacterTorus.Center.Stabilizer
 public import QPainleve.ToricQConnection.Configuration.Evaluation
+import QPainleve.LinearAlgebra.Basis.Finrank
 import QPainleve.LinearAlgebra.Orientation.IntersectionForm
 
 /-! # The common stabilizer of the configuration stack -/
@@ -47,26 +48,24 @@ private theorem smul_eq_iff (T : (Over B)ᵒᵖ) (g : (G).obj.obj T)
     rw [sectionCoordinates_smul, mul_eq_right]
     exact (WeightEvaluation.character_eq_one_iff _ _ _ _ _).symm
 
-private theorem rank_two : Module.finrank ℤ N = 2 := by
-  obtain ⟨b⟩ := ‹Nonempty (Module.Basis (Fin 2) ℤ N)›
-  rw [Module.finrank_eq_card_basis b, Fintype.card_fin]
-
 /-- Points of the configuration torus in the coordinates given by
 the determinant pairing, without a choice of basis. -/
 def determinantCoordinates (U : Over B) :
     (G).obj.obj (op U) ≃* (Multiplicative N →* Γ(U.left, ⊤)ˣ) :=
   letI : Module.Free ℤ N :=
     Module.Free.of_basis (Classical.choice ‹Nonempty (Module.Basis (Fin 2) ℤ N)›)
+  let e := o.intersectionFormEquiv (Module.finrank_eq_of_nonempty_basis_fin ℤ N 2)
   ((uliftYonedaGrpObjEquiv (J := fppfTopology.over B) (configurationTorus k N) (op U)).trans
     (schemePointsAlgΓMulEquiv (configurationCharacters N) U)).trans
-    (o.intersectionFormEquiv rank_two).symm.toAddEquiv.toMultiplicative.monoidHomCongrLeft
+    e.symm.toAddEquiv.toMultiplicative.monoidHomCongrLeft
 
 @[simp] theorem determinantCoordinates_apply (g : (G).obj.obj (op U)) (n : N) :
     determinantCoordinates k o U g (ofAdd n) = (D).eval U g (ofAdd (o.intersectionForm n)) := by
   let : Module.Free ℤ N :=
     Module.Free.of_basis (Classical.choice ‹Nonempty (Module.Basis (Fin 2) ℤ N)›)
   rw [diagonalizableWeightEvaluation_eval]
-  erw [← Orientation.intersectionFormEquiv_apply o rank_two n]
+  erw [← Orientation.intersectionFormEquiv_apply o
+    (Module.finrank_eq_of_nonempty_basis_fin ℤ N 2) n]
   rfl
 
 local notation "Q" => N ⧸ LinearMap.range (Fintype.linearCombination ℤ v)
@@ -86,6 +85,13 @@ theorem mem_boundaryKernel_iff (g : (G).obj.obj (op U)) :
   refine forall_congr' fun i ↦ ?_
   rw [determinantCoordinates_apply]
   exact WeightEvaluation.character_eq_one_iff _ _ _ _ _
+
+/-- An acting section fixes a configuration precisely when it belongs to
+the common boundary kernel. -/
+theorem smul_eq_self_iff_mem_boundaryKernel (g : (G).obj.obj (op U))
+    (x : (Ω).sheaf.obj.obj (op U)) : g • x = x ↔ g ∈ K U := by
+  rw [smul_eq_iff, boundaryKernel, Subgroup.mem_iInf]
+  exact forall_congr' fun _ ↦ MonoidHom.mem_ker.symm
 
 /-- Character group of the diagonalizable group fixing a configuration. -/
 abbrev inertiaCharacters : FGCommGrpCat.{u} :=
@@ -150,7 +156,7 @@ theorem inertiaEquiv_naturality {A A' : TorsorWithMap (Ω) U} (a : A ⟶ A')
 
 /-- The diagonalizable group represents the automorphisms over every
 test scheme, compatibly with restriction. -/
-theorem inertiaEquiv_pullback (a : V ⟶ U) (p : U ⟶ (inertiaGroup k v).X) :
+@[simp] theorem inertiaEquiv_pullback (a : V ⟶ U) (p : U ⟶ (inertiaGroup k v).X) :
     (TorsorWithMap.overMapPullback a).mapAut A (inertiaEquiv k o v d roots A p) =
       inertiaEquiv k o v d roots ((TorsorWithMap.overMapPullback a).obj A) (a ≫ p) := by
   refine TorsorWithMap.mapAut_stabilizerEquiv (fun i ↦ φ i) (smul_eq_iff k o v d roots)

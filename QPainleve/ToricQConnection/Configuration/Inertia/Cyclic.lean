@@ -71,7 +71,7 @@ theorem inertiaRootEquiv_eval (a : Aut A) (x : N) :
 
 /-- The automorphism attached to a root acts on each lattice vector by its
 determinant power, including over a nonreduced base. -/
-theorem inertiaRootEquiv_symm_eval (ζ : rootsOfUnity n Γ(U.left, ⊤)) (x : N) :
+@[simp] theorem inertiaRootEquiv_symm_eval (ζ : rootsOfUnity n Γ(U.left, ⊤)) (x : N) :
     schemePointsAlgΓMulEquiv (inertiaCharacters v) U
       ((inertiaEquiv k o v d roots A).symm ((inertiaRootEquiv k o v d roots A i hw).symm ζ))
       (ofAdd (Submodule.Quotient.mk x : Q)) =
@@ -90,7 +90,7 @@ theorem inertiaRootEquiv_eq {w' : N} (hw' : o.intersectionForm (v i) w' = 1) :
   rw [inertiaRootEquiv_apply, inertiaRootEquiv_apply, he]
 
 /-- Pulling an automorphism back pulls its root of unity back as a global unit. -/
-theorem inertiaRootEquiv_pullback (f : V ⟶ U) (a : Aut A) :
+@[simp] theorem inertiaRootEquiv_pullback (f : V ⟶ U) (a : Aut A) :
     (inertiaRootEquiv k o v d roots ((TorsorWithMap.overMapPullback f).obj A) i hw
       ((TorsorWithMap.overMapPullback f).mapAut A a) : Γ(V.left, ⊤)ˣ) =
       Units.map f.left.appTop.hom.toMonoidHom (inertiaRootEquiv k o v d roots A i hw a).val := by
