@@ -149,15 +149,18 @@ def piPairOfSubsingleton (hab : a ≠ b) (ht : ∀ i, i ≠ a → i ≠ b → Su
   piRestrictSetOfSubsingleton R M (s := {a, b})
       (fun i hi ↦ ht i (fun h ↦ hi (by simp [h])) (fun h ↦ hi (by simp [h]))) ≪≫ₗ
     (piCongrLeft R (fun i : ({a, b} : Set ι) ↦ M i) (Set.pairIndex hab)).symm ≪≫ₗ
-      piFinTwo R _
+      piFinTwo R _ ≪≫ₗ
+        LinearEquiv.prodCongr (LinearEquiv.cast (R := R) (M := M) (Set.pairIndex_zero hab))
+          (LinearEquiv.cast (R := R) (M := M) (Set.pairIndex_one hab))
 
 @[simp] theorem piPairOfSubsingleton_apply (x : ∀ i, M i) :
     piPairOfSubsingleton R M hab ht x = (x a, x b) := by
-  erw [piPairOfSubsingleton, trans_apply, trans_apply, piFinTwo_apply]
-  dsimp only
-  erw [piCongrLeft_symm_apply,
-    piCongrLeft_symm_apply, piRestrictSetOfSubsingleton_apply, piRestrictSetOfSubsingleton_apply]
-  rfl
+  have hc : ∀ {i j : ι} (h : i = j), LinearEquiv.cast (R := R) (M := M) h (x i) = x j := by
+    rintro i _ rfl
+    rfl
+  erw [piPairOfSubsingleton, trans_apply, trans_apply, trans_apply, prodCongr_apply, piFinTwo_apply]
+  simp only [piCongrLeft_symm_apply, piRestrictSetOfSubsingleton_apply]
+  exact Prod.ext (hc (Set.pairIndex_zero hab)) (hc (Set.pairIndex_one hab))
 
 @[simp] theorem piPairOfSubsingleton_symm_apply [DecidableEq ι] (y : M a × M b) :
     (piPairOfSubsingleton R M hab ht).symm y = Pi.single a y.1 + Pi.single b y.2 := by

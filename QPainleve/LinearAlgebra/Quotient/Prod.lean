@@ -92,11 +92,9 @@ def cokernelProdMkQEquiv :
     cokernelProdMkQEquiv P Q (Quotient.mk (Quotient.mk x, Quotient.mk y)) =
       Quotient.mk (y - x) := by
   let D := P.mkQ.prod Q.mkQ
-  have he : (LinearMap.range D).mkQ (P.mkQ x, Q.mkQ y) =
-      (LinearMap.range D).mkQ (0, Q.mkQ (y - x)) := by
-    rw [show (0, Q.mkQ (y - x)) = (P.mkQ x, Q.mkQ y) - D x by simp [D], map_sub,
-      mkQ_apply D.range (D x), (Quotient.mk_eq_zero _).mpr (mem_range_self D x), sub_zero]
-  simp only [mkQ_apply D.range] at he
+  have he : (Quotient.mk (P.mkQ x, Q.mkQ y) : _ ⧸ LinearMap.range D) =
+      Quotient.mk (0, Q.mkQ (y - x)) :=
+    (Quotient.eq _).mpr ⟨x, by simp [D, Prod.mk_sub_mk]⟩
   change cokernelProdMkQEquiv P Q (Quotient.mk (P.mkQ x, Q.mkQ y)) = _
   rw [he, cokernelProdMkQEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
     LinearEquiv.trans_apply,

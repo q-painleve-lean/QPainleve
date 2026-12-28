@@ -18,7 +18,7 @@ namespace Set
 variable {ι : Type*} {a b : ι}
 
 /-- Enumerate two distinct labels in the supplied order. -/
-@[expose] noncomputable def pairIndex (hab : a ≠ b) : Fin 2 ≃ ({a, b} : Set ι) :=
+noncomputable def pairIndex (hab : a ≠ b) : Fin 2 ≃ ({a, b} : Set ι) :=
   let e := Function.Embedding.embFinTwo hab
   (Equiv.ofInjective e e.injective).trans (equivOfEq (Fin.range_fin_two e))
 

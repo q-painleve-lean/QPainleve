@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Module.Submodule.Map
 public import TauCeti.Algebra.Module.Filtration.Jump
-public import Mathlib.LinearAlgebra.Span.Basic
 public import TauCeti.LinearAlgebra.Graded.Shift
 import TauCeti.Algebra.Group.Surjective
 import TauCeti.LinearAlgebra.Submodule.CompleteFiltration
