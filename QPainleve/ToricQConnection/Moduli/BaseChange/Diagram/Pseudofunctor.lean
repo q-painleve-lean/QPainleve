@@ -34,7 +34,7 @@ variable (f : A ⟶ B) (g : B ⟶ C) (h : C ⟶ D)
     (X : fibre.{w, u} o hN v d A)
 
 /-- The tensor unit constraint removes the inserted unit. -/
-theorem extendId_hom_app_oneTmul (x : X.carrier) :
+@[simp↓] theorem extendId_hom_app_oneTmul (x : X.carrier) :
     ((e A).hom.app X).equiv (oneTmul (RingHom.id A.obj) X.carrier x) = x := by
   erw [extendId_hom_app_equiv_apply, oneTmul_apply]
   simp

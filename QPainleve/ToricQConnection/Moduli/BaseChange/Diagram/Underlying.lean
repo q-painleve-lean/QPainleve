@@ -30,7 +30,7 @@ variable (f : A ⟶ B) (g : B ⟶ C)
     (X : fibre.{w, u} o hN v d A)
 
 /-- Underlying modules are extended by the usual module functor. -/
-theorem extend_carrier :
+@[simp] theorem extend_carrier :
     ((extend o hN v d f).obj X).carrier = (extendScalars f.hom.hom).obj X.carrier := (rfl)
 
 /-- Forgetting the composite comparison gives the module comparison. -/
@@ -39,24 +39,24 @@ theorem extendComp_hom_app_underlying (X : fibre.{w, w} o hN v d A) :
       (Y := (extendScalars g.hom.hom).obj ((extendScalars f.hom.hom).obj X.carrier))
       ((extendComp o hN v d f g _ rfl).hom.app X).equiv.toLinearMap =
         (extendScalarsComp f.hom.hom g.hom.hom).hom.app X.carrier := by
-  apply ExtendScalars.hom_ext
-  intro x
+  apply ModuleCat.hom_ext
+  refine LinearMap.ext_on_range
+    (ExtendScalars.span_range_oneTmul (g.hom.hom.comp f.hom.hom) X.carrier) fun x ↦ ?_
   have h := extendComp_hom_app_oneTmul o hN v d f g X _ rfl x
-  simp only [ExtendScalars.oneTmul_apply] at h
   exact h.trans
-    (extendScalarsComp_hom_app_one_tmul f.hom.hom g.hom.hom X.carrier x).symm
+    (extendScalarsComp_hom_app_oneTmul f.hom.hom g.hom.hom X.carrier x).symm
 
 /-- Forgetting the identity comparison gives the module unit constraint. -/
 theorem extendId_hom_app_underlying (X : fibre.{w, w} o hN v d A) :
     ModuleCat.ofHom (X := (extendScalars (RingHom.id A.obj)).obj X.carrier)
       (Y := X.carrier) ((extendId o hN v d A).hom.app X).equiv.toLinearMap =
         (extendScalarsId A.obj).hom.app X.carrier := by
-  apply ExtendScalars.hom_ext
-  intro x
+  apply ModuleCat.hom_ext
+  refine LinearMap.ext_on_range
+    (ExtendScalars.span_range_oneTmul (RingHom.id A.obj) X.carrier) fun x ↦ ?_
   have h := extendId_hom_app_oneTmul o hN v d X x
-  rw [ExtendScalars.oneTmul_apply] at h
   exact h.trans
-    (extendScalarsId_hom_app_one_tmul X.carrier x).symm
+    (extendScalarsId_hom_app_oneTmul X.carrier x).symm
 
 local notation "U" => FilteredModule.forget
 
