@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Subquotient
-public import QPainleve.CategoryTheory.Subobject.Diagonal.Restriction
+public import QPainleve.CategoryTheory.Subobject.Diagonal.BaseChange
 
 /-! # Pullback of the finite interval computation
 
@@ -31,19 +31,6 @@ variable {Y T : Scheme.{u}} {M : Y.Modules} {I : Type*} (g : T ⟶ Y)
 
 variable (he : pulled g (⨅ i, V i : Subobject M) = ⨅ i, pulled g (V i))
     (hm : Mono ((pullback g).map (⨅ i, V i : Subobject M).arrow))
-
-/-- The comparison for an intersection whose inclusion pulls back to a
-monomorphism with image the recomputed intersection. -/
-def pulledInfIso :
-    (pullback g).obj (⨅ i, V i : Subobject M) ≅ (⨅ i, pulled g (V i) : Subobject _) :=
-  pulledIso g _ hm ≪≫ Subobject.isoOfEq _ _ he
-
-@[reassoc (attr := simp)]
-theorem pulledInfIso_hom_arrow :
-    (pulledInfIso g he hm).hom ≫ (⨅ i, pulled g (V i)).arrow =
-      (pullback g).map (⨅ i, V i : Subobject M).arrow := by
-  simp only [pulledInfIso, Iso.trans_hom, Category.assoc, Subobject.isoOfEq, ofLE_arrow,
-    pulledIso_hom_arrow]
 
 variable [Finite I] (h : U ≤ V) (hv : ∀ i, Mono ((pullback g).map (V i).arrow))
 
@@ -94,34 +81,5 @@ theorem pulledIntervalKernelIso_hom_ι :
     (pulledIntervalKernelIso g he hm h hv).hom ≫ kernel.ι _ ≫ (pulledInfIso g he hm).hom =
       ofLE _ _ (iInf_mono (incl)) := by
   simp [pulledIntervalKernelIso, kernel.mapIso]
-
-section Cokernel
-
-variable [Epi (quotientDiagonal V)]
-
-local notation "img" =>
-  fun i ↦ imageSubobject (CategoryTheory.Functor.map (pullback g) (Subobject.arrow (U i)))
-
-/-- The cokernel of the pulled differential computes the obstruction to
-surjectivity at the requested cut. No monicity is required on either side. -/
-def pulledIntervalCokernelIso :
-    cokernel ((pullback g).map (intervalRestriction h)) ≅ cokernel (quotientDiagonal (img)) :=
-  (PreservesCokernel.iso (pullback g) _).symm ≪≫
-    (pullback g).mapIso (intervalRestrictionCokernelIso h) ≪≫ (pullback g).mapDiagonalCokernelIso U
-
-/-- Compatibility with the projection onto the obstruction. -/
-@[reassoc (attr := simp)]
-theorem π_pulledIntervalCokernelIso_hom :
-    cokernel.π _ ≫ (pulledIntervalCokernelIso g h).hom =
-      (pullback g).map ((intervalProductIso h).hom ≫ kernel.ι (quotientProductProjection h)) ≫
-        ((pullback g).mapQuotientProductIso U).hom ≫ cokernel.π (quotientDiagonal (img)) := by
-  rw [pulledIntervalCokernelIso, Iso.trans_hom, Iso.symm_hom,
-    ← PreservesCokernel.π_iso_hom, Category.assoc, Iso.hom_inv_id_assoc,
-    Iso.trans_hom, Functor.mapIso_hom,
-    ← Category.assoc, ← Functor.map_comp, π_intervalRestrictionCokernelIso_hom,
-    ← Category.assoc (intervalProductIso h).hom, Functor.map_comp, Category.assoc,
-    Functor.map_π_mapDiagonalCokernelIso_hom]
-
-end Cokernel
 
 end AlgebraicGeometry.Scheme.Modules

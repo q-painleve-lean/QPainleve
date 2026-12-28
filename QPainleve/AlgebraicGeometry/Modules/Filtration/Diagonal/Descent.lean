@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Index
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Subquotient
 import QPainleve.AlgebraicGeometry.Sites.Fpqc
 
 /-! # Descent of the index condition
