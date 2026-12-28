@@ -32,11 +32,13 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
 
 open QPainleve
 
 variable {X Y Z S : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
+
+namespace IsClosedPointTower
 
 section
 
@@ -117,20 +119,21 @@ theorem isRationalOver (hT : IsClosedPointTower X T)
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   exact (hT.isRegularPointTower f).isRationalOver f
 
-/-- Rationality descends across an identification of closed point blowup towers
-on smooth surfaces over a field. -/
-theorem isRationalOver_of_common_resolution {m : ℕ} {W : Scheme.{u}} {U : BlowupTower Z m W}
-    (hT : IsClosedPointTower X T) (hU : IsClosedPointTower Z U)
-    {k : Type u} [Field k] {s : X ⟶ Spec (.of k)} {t : Z ⟶ Spec (.of k)}
-    [SmoothOfRelativeDimension 2 s] [SmoothOfRelativeDimension 2 t]
-    [hRat : Scheme.IsRationalOver s] (e : W ≅ Y)
+end IsClosedPointTower
+
+/-- Rationality over a common base transfers across an isomorphism of regular
+point towers over locally Noetherian schemes. Only the rational side needs to
+be known integral. -/
+theorem IsRegularPointTower.isRationalOver_of_common_resolution
+    {m : ℕ} {W : Scheme.{u}} {U : BlowupTower Z m W}
+    [IsLocallyNoetherian X] [IsLocallyNoetherian Z] [IsIntegral X]
+    (hT : IsRegularPointTower X T) (hU : IsRegularPointTower Z U)
+    {s : X ⟶ S} {t : Z ⟶ S} [Scheme.IsRationalOver s] (e : W ≅ Y)
     (he : e.inv ≫ U.toBase ≫ t = T.toBase ≫ s) : Scheme.IsRationalOver t := by
-  have : Smooth s := SmoothOfRelativeDimension.smooth 2 s
-  have : IsIntegral X := hRat.isIntegral_of_smooth
-  have : IsIntegral Y := hT.isIntegral s
+  have : IsIntegral Y := hT.isIntegral
   have : IsIntegral W := IsIntegral.of_isIso e.inv
-  have : IsIntegral Z := hU.isIntegral_base t
-  have : IsModification U.toBase := hU.isModification_of_smoothOfRelativeDimension_two t
+  have : IsIntegral Z := hU.isIntegral_base
+  have : IsModification U.toBase := hU.isModification_toBase
   have : IsModification (e.inv ≫ U.toBase) := inferInstance
   have : Scheme.IsRationalOver ((e.inv ≫ U.toBase) ≫ t) := by
     rw [Category.assoc, he]
@@ -140,4 +143,21 @@ theorem isRationalOver_of_common_resolution {m : ℕ} {W : Scheme.{u}} {U : Blow
     ⟨p, by simpa only [Category.assoc, Category.id_comp] using congrArg (· ≫ t) hp⟩
   exact h.symm.isRationalOver _ _
 
-end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+/-- Rationality descends across an identification of closed point blowup towers
+on smooth surfaces over a field. -/
+theorem IsClosedPointTower.isRationalOver_of_common_resolution
+    {m : ℕ} {W : Scheme.{u}} {U : BlowupTower Z m W}
+    (hT : IsClosedPointTower X T) (hU : IsClosedPointTower Z U)
+    {k : Type u} [Field k] {s : X ⟶ Spec (.of k)} {t : Z ⟶ Spec (.of k)}
+    [SmoothOfRelativeDimension 2 s] [SmoothOfRelativeDimension 2 t]
+    [hRat : Scheme.IsRationalOver s] (e : W ≅ Y)
+    (he : e.inv ≫ U.toBase ≫ t = T.toBase ≫ s) : Scheme.IsRationalOver t := by
+  have : Smooth s := SmoothOfRelativeDimension.smooth 2 s
+  have : Smooth t := SmoothOfRelativeDimension.smooth 2 t
+  have := LocallyOfFiniteType.isLocallyNoetherian s
+  have := LocallyOfFiniteType.isLocallyNoetherian t
+  have := hRat.isIntegral_of_smooth
+  exact (hT.isRegularPointTower s).isRationalOver_of_common_resolution
+    (hU.isRegularPointTower t) (s := s) e he
+
+end TauCeti.AlgebraicGeometry.BlowupTower
