@@ -77,6 +77,20 @@ def towerStrongTrans : (M.tower N).pseudofunctor ⟶ N.pseudofunctor := by
 @[simp] theorem towerStrongTrans_app (U : LocallyDiscrete Sᵒᵖ) :
     (M.towerStrongTrans N).app U = (projection r s U.as.unop).toCatHom := by rfl
 
+@[simp] theorem towerStrongTrans_naturality {X Y : LocallyDiscrete Sᵒᵖ} (f : X ⟶ Y) :
+    (M.towerStrongTrans N).naturality f =
+      eqToIso (by rw [towerStrongTrans_app]; rfl) ≪≫
+        Cat.Hom.isoMk ((towerProjection r s).fiberFunctorPullbackIso
+          (M.tower N) N f.as.unop).symm ≪≫
+        eqToIso (by rw [towerStrongTrans_app]; rfl) := by
+  let : (ofFunctor (r ⋙ s)).p.IsFibered := IsFibered.tower r s
+  let : (ofFunctor s).p.IsFibered := inferInstanceAs s.IsFibered
+  unfold towerStrongTrans
+  erw [BasedFunctor.pseudofunctorStrongTrans_naturality]
+  apply Iso.ext
+  erw [Iso.trans_hom, Iso.trans_hom, eqToIso.hom, eqToIso.hom, eqToHom_refl, eqToHom_refl,
+    Category.id_comp, Category.comp_id]
+
 end Strong
 
 end Cleavage

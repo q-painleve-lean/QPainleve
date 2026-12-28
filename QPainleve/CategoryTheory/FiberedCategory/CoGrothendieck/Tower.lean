@@ -7,7 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.FiberedCategory.Tower.Projection
 public import TauCeti.CategoryTheory.FiberedCategory.CoGrothendieck.Map
-public import TauCeti.CategoryTheory.FiberedCategory.Grothendieck
+public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Cleavage
 
 /-!
 # Iterated Grothendieck constructions
@@ -27,44 +27,9 @@ universe u v u₁ v₁ u₂ v₂
 
 variable {S : Type u} [Category.{v} S] (F : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{v₁, u₁})
 
-/-- The projection is fibred in groupoids precisely when every original
-value is a groupoid. -/
-theorem isFiberedInGroupoids_forget_iff :
-    (forget F).IsFiberedInGroupoids ↔ ∀ U : S, IsGroupoid (F.obj ⟨op U⟩) := by
-  refine ⟨fun h U ↦ ?_, fun _ ↦ inferInstance⟩
-  exact isGroupoid_of_reflects_iso (Fiber.inducedFunctor (comp_const F U))
-
-/-- The cleavage choosing the given pseudofunctor action for each pullback.
-Its source objects reduce on pairs, as needed for the lift formula. -/
-@[expose] def cleavage : (forget F).Cleavage where
-  obj {U V} f X := by
-    obtain ⟨⟨V', x⟩, h⟩ := X
-    change V' = V at h
-    subst V'
-    exact Fiber.mk (p := forget F) (a := domainCartesianLift x f) rfl
-  hom {U V} f X := by
-    obtain ⟨⟨V', x⟩, h⟩ := X
-    change V' = V at h
-    subst V'
-    exact cartesianLift x f
-  isCartesian {U V} f X := by
-    obtain ⟨⟨V', x⟩, h⟩ := X
-    change V' = V at h
-    subst V'
-    have := isStronglyCartesian_homCartesianLift x f
-    exact inferInstanceAs (IsCartesian (forget F) f (cartesianLift x f))
-
 variable {U V : S} (f : U ⟶ V) (x : F.obj ⟨op V⟩)
 
 local notation "atBase " x:arg => Fiber.mk (p := forget F) (a := ⟨_, x⟩) rfl
-
-/-- On a displayed object the chosen source uses exactly the pullback in the pseudofunctor. -/
-@[simp] theorem cleavage_obj :
-    fiberInclusion.obj ((cleavage F).obj f (atBase x)) = domainCartesianLift x f := by rfl
-
-/-- The chosen lift has identity fibre component. -/
-@[simp] theorem cleavage_hom :
-    (cleavage F).hom f (atBase x) = cartesianLift x f := by rfl
 
 variable (G : LocallyDiscrete (∫ᶜ F)ᵒᵖ ⥤ᵖ Cat.{v₂, u₂})
 
@@ -147,24 +112,61 @@ def totalProjection : totalFamily A B ⟶ A :=
   (cleavage B).towerStrongTrans (cleavage A) ≫
     (toPseudofunctorEquivalence.{v, max v₁ v₂, u, max u₁ u₂} (cleavage A)).inv
 
+/-- The transformation is the composite of the fibre projection with the
+inverse comparison for the original parameter pseudofunctor. -/
+theorem totalProjection_eq :
+    totalProjection.{u, v, u₁, v₁, u₂, v₂} A B =
+      (cleavage B).towerStrongTrans (cleavage A) ≫
+        (toPseudofunctorEquivalence.{v, max v₁ v₂, u, max u₁ u₂} (cleavage A)).inv := by rfl
+
+/-- The source of the comparison is the source of the whiskered counit. -/
+theorem totalProjection_comp_inducedFunctor (U : S) :
+    ((totalProjection.{u, v, u₁, v₁, u₂, v₂} A B).app ⟨op U⟩).toFunctor ⋙
+        Fiber.inducedFunctor (comp_const A U) =
+      projection (forget B) (forget A) U ⋙
+        (((toPseudofunctorEquivalence.{v, max v₁ v₂, u, max u₁ u₂} (cleavage A)).inv ≫
+          (toPseudofunctorEquivalence.{v, max v₁ v₂, u, max u₁ u₂} (cleavage A)).hom).app
+            ⟨op U⟩).toFunctor := by
+    erw [totalProjection_eq, Pseudofunctor.StrongTrans.comp_app,
+      Pseudofunctor.StrongTrans.comp_app, Cat.Hom.comp_toFunctor, Cat.Hom.comp_toFunctor,
+      Cleavage.towerStrongTrans_app, toPseudofunctorEquivalence_hom, toPseudofunctorStrongTrans_app]
+    rfl
+
 /-- After identifying parameters with objects of the base fibre, this
 transformation is the projection to the intermediate object. -/
 def totalProjectionToFiberIso (U : S) :
     ((totalProjection.{u, v, u₁, v₁, u₂, v₂} A B).app ⟨op U⟩).toFunctor ⋙
       Fiber.inducedFunctor (comp_const A U) ≅ projection (forget B) (forget A) U := by
-  let P := projection (forget B) (forget A) U
-  let e := toPseudofunctorEquivalence.{v, max v₁ v₂, u, max u₁ u₂} (cleavage A)
-  let c := Cat.Hom.toNatIso (isoApp e.counit ⟨op U⟩)
-  have hc : (e.inv.app ⟨op U⟩).toFunctor ⋙ Fiber.inducedFunctor (comp_const A U) ≅
-      𝟭 (Fiber (forget A) U) := by
-    have h : (e.inv.app ⟨op U⟩).toFunctor ⋙ (e.hom.app ⟨op U⟩).toFunctor ≅
-        𝟭 (Fiber (forget A) U) := c
-    dsimp only [e] at h
-    rw [toPseudofunctorEquivalence_hom, toPseudofunctorStrongTrans_app] at h
-    exact h
-  unfold totalProjection
-  erw [Pseudofunctor.StrongTrans.comp_app, Cat.Hom.comp_toFunctor, Cleavage.towerStrongTrans_app]
-  exact isoWhiskerLeft P hc
+  exact eqToIso (totalProjection_comp_inducedFunctor.{u, v, u₁, v₁, u₂, v₂} A B U) ≪≫
+    isoWhiskerLeft (projection (forget B) (forget A) U)
+      (Cat.Hom.toNatIso (isoApp
+        (toPseudofunctorEquivalence.{v, max v₁ v₂, u, max u₁ u₂} (cleavage A)).counit ⟨op U⟩))
+
+/-- The hom component is the counit evaluated at the projected object. -/
+@[simp] theorem totalProjectionToFiberIso_hom_app (U : S)
+    (X : Fiber (towerForget A B) U) :
+    (totalProjectionToFiberIso.{u, v, u₁, v₁, u₂, v₂} A B U).hom.app X =
+      eqToHom (congrArg (fun F ↦ F.obj X)
+        (totalProjection_comp_inducedFunctor.{u, v, u₁, v₁, u₂, v₂} A B U)) ≫
+      (Cat.Hom.toNatIso (isoApp
+        (toPseudofunctorEquivalence.{v, max v₁ v₂, u, max u₁ u₂} (cleavage A)).counit
+        ⟨op U⟩)).hom.app ((projection (forget B) (forget A) U).obj X) := by
+  unfold totalProjectionToFiberIso
+  erw [Iso.trans_hom, NatTrans.comp_app, eqToIso.hom, eqToHom_app]
+  rfl
+
+/-- The inv component is the counit evaluated at the projected object. -/
+@[simp] theorem totalProjectionToFiberIso_inv_app (U : S)
+    (X : Fiber (towerForget A B) U) :
+    (totalProjectionToFiberIso.{u, v, u₁, v₁, u₂, v₂} A B U).inv.app X =
+      (Cat.Hom.toNatIso (isoApp
+        (toPseudofunctorEquivalence.{v, max v₁ v₂, u, max u₁ u₂} (cleavage A)).counit
+        ⟨op U⟩)).inv.app ((projection (forget B) (forget A) U).obj X) ≫
+      eqToHom (congrArg (fun F ↦ F.obj X)
+        (totalProjection_comp_inducedFunctor.{u, v, u₁, v₁, u₂, v₂} A B U)).symm := by
+  unfold totalProjectionToFiberIso
+  erw [Iso.trans_inv, NatTrans.comp_app, eqToIso.inv, eqToHom_app]
+  rfl
 
 end Projection
 

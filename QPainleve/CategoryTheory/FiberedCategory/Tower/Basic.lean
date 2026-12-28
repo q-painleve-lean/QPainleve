@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.CategoryTheory.FiberedCategory.Fibered.Basic
+public import QPainleve.CategoryTheory.FiberedCategory.Fibered.Basic
 public import TauCeti.CategoryTheory.FiberedCategory.Fibered.InGroupoids
 
 /-!
@@ -171,13 +171,6 @@ theorem IsFiberedInGroupoids.tower [p.IsFiberedInGroupoids] [q.IsFiberedInGroupo
   isStronglyCartesian f φ h := by
     have := (isHomLift_precomp_iff q p f φ).mp h
     exact IsStronglyCartesian.tower p q f φ
-
-/-- An essentially surjective prefibration is surjective on objects. -/
-theorem IsPreFibered.surjective_obj [p.IsPreFibered] [p.EssSurj] :
-    Function.Surjective p.obj := by
-  intro B
-  obtain ⟨Y, y, hy⟩ := IsPreFibered.exists_isCartesian' (p := p) (p.objObjPreimageIso B).inv
-  exact ⟨Y, IsHomLift.domain_eq p (p.objObjPreimageIso B).inv y⟩
 
 /-- A prefibration covering the intermediate category detects the
 existence of strongly cartesian lifts for the second projection. -/
