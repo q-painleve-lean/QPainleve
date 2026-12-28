@@ -88,7 +88,7 @@ theorem rayEvaluation_ratio_eq_period :
 variable {X Y : ∫ᶜ (configurationStack k o v d roots)} (f : X ⟶ Y)
 
 /-- Relative coefficients commute with arbitrary scheme maps and changes of torsor. -/
-@[simp] theorem rayEvaluation_ratio_map :
+@[simp↓] theorem rayEvaluation_ratio_map :
     Units.map (f.base.left.appTop.hom : _ →* _)
       (relativeUnit (E Y.fiber w i hi) (E Y.fiber w j hj)) =
       relativeUnit (E X.fiber w i hi) (E X.fiber w j hj) := by
