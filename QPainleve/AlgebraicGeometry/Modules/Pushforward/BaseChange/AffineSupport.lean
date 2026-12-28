@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.BaseChange.Composition
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.BaseChange
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.ClosedImmersion
+public import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 
 /-! # Arbitrary base change for direct image on affine support -/
 
@@ -43,9 +43,11 @@ theorem isIso_pushforwardBaseChange_app_of_affine_support
     (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
     [IsAffineHom ((M.annihilator hM).subschemeι ≫ f)] :
     IsIso ((pushforwardBaseChange H.toCommSq).app M) := by
-  let i := (M.annihilator hM).subschemeι
-  obtain ⟨N, ⟨e⟩⟩ := M.exists_iso_pushforward_subschemeι_annihilator hM
-  have := isQuasicoherent_of_iso_pushforward i e
-  exact isIso_pushforwardBaseChange_app_of_iso_pushforward H i e
+  let I := M.annihilator hM
+  have := isIso_unit_app_of_ker_ideal_le_annihilator I.subschemeι M fun U ↦
+    (I.ker_subschemeι.le U).trans_eq (M.annihilator_ideal hM U)
+  let e : M ≅ (pushforward I.subschemeι).obj ((pullback I.subschemeι).obj M) :=
+    asIso ((pullbackPushforwardAdjunction I.subschemeι).unit.app M)
+  exact isIso_pushforwardBaseChange_app_of_iso_pushforward H I.subschemeι e
 
 end AlgebraicGeometry.Scheme.Modules
