@@ -35,7 +35,7 @@ include hs hi hS
 
 /-- Preserve the specified component and annihilate any finite collection
 of components whose slopes differ from it. -/
-theorem exists_eq_zero_of_ne (j : ι) (I : Finset ι) (hne : ∀ i ∈ I, s i ≠ s j)
+private theorem exists_eq_zero_of_ne (j : ι) (I : Finset ι) (hne : ∀ i ∈ I, s i ≠ s j)
     {x : ∀ i, M i} (hx : x ∈ S) :
     ∃ y ∈ S, y j = x j ∧ ∀ i ∈ I, y i = 0 := by
   classical
@@ -54,7 +54,7 @@ theorem exists_eq_zero_of_ne (j : ι) (I : Finset ι) (hne : ∀ i ∈ I, s i �
       rw [he]
       exact ⟨⟨x, hx⟩, rfl⟩
     obtain ⟨z, hi', hj'⟩ := hmem
-    have hP := image_inf_ker_proj hS i (hi i)
+    have hP := image_inf_ker_proj hS i (fun _ ↦ map_eq_zero_iff (F i) (hi i))
     obtain ⟨y, ⟨hy, hyi⟩, hj, hz⟩ := ih hP (fun k hk ↦ hne k (Finset.mem_insert_of_mem hk))
       (show z.val ∈ S ⊓ ker (proj i) from ⟨z.property, hi'⟩)
     refine ⟨y, hy, hj.trans hj', fun k hk ↦ ?_⟩
@@ -75,7 +75,8 @@ theorem exists_eqOn_zero (I J : Finset ι) (hne : ∀ i ∈ I, ∀ j ∈ J, s i 
       (fun i hi ↦ hne i hi j (Finset.mem_insert_self ..)) hx
     have h : x - z ∈ S ⊓ ker (proj j) :=
       ⟨S.sub_mem hx hz, mem_ker.mpr (sub_eq_zero.mpr hj.symm)⟩
-    obtain ⟨w, ⟨hw, hwj⟩, hw', hw''⟩ := ih (image_inf_ker_proj hS j (hi j))
+    obtain ⟨w, ⟨hw, hwj⟩, hw', hw''⟩ := ih
+      (image_inf_ker_proj hS j (fun _ ↦ map_eq_zero_iff (F j) (hi j)))
       (fun i hi k hk ↦ hne i hi k (Finset.mem_insert_of_mem hk)) h
     refine ⟨w + z, S.add_mem hw hz, ?_, ?_⟩
     · intro k hk
@@ -120,14 +121,15 @@ theorem eq_pi_of_injective (hne : Injective s) :
   rw [← iSup_map_single]
   refine iSup_le fun j ↦ map_le_iff_le_comap.mpr ?_
   rintro _ ⟨x, hx, rfl⟩
-  obtain ⟨y, hy, hj, hz⟩ := exists_eq_zero_of_ne hs hi hS j (Finset.univ.erase j)
-    (fun i hi ↦ hne.ne (Finset.mem_erase.mp hi).1) hx
-  have he : Pi.single j (x j) = y := by
-    ext i
+  have hp := mapsTo_restrictProj hs hi hS {s j} hx
+  have he : TauCeti.restrictProj R⸨X⸩ (M := M) (fun i ↦ s i ∈ ({s j} : Set ℚ)) x =
+      Pi.single j (x j) := by
+    funext i
     by_cases h : i = j
     · subst i
-      simpa using hj.symm
-    · rw [Pi.single_eq_of_ne h, hz i (by simp [h])]
-  exact show Pi.single j (x j) ∈ S from he.symm ▸ hy
+      simp
+    · simp [hne.eq_iff, h]
+  rw [he] at hp
+  exact hp
 
 end QPainleve.LaurentSeries.HasLatticeSlope
