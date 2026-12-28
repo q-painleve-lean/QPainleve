@@ -112,13 +112,18 @@ include d ez eF
 theorem map [SMulCommClass H R N] :
     HasCyclicStep z' F' m a u v (P.map f) :=
   d.transport (f := fun S ↦ S.map f) (fun _ _ hle ↦ Submodule.map_mono hle)
-    (LinearMap.map_smul_of_intertwines ez) (LinearMap.map_smul_of_intertwines eF)
+    (fun S ↦ (Submodule.smul_map_restrictScalars_of_forall f z' z
+      (fun x ↦ (ez x).symm) S).symm)
+    (fun S ↦ (Submodule.smul_map_restrictScalars_of_forall f F' F
+      (fun x ↦ (eF x).symm) S).symm)
 
 /-- Intersecting with the kernel of an intertwiner preserves the cyclic step. -/
 theorem inf_ker : HasCyclicStep z F m a u v (P ⊓ LinearMap.ker f) :=
   d.transport (f := fun S ↦ S ⊓ LinearMap.ker f) (fun _ _ hle ↦ inf_le_inf hle le_rfl)
-    (fun S ↦ (LinearMap.smul_inf_ker_of_intertwines ez (MulAction.injective z') S).symm)
-    (fun S ↦ (LinearMap.smul_inf_ker_of_intertwines eF (MulAction.injective F') S).symm)
+    (fun S ↦ (LinearMap.smul_inf_ker_of_intertwines ez
+      (fun _ hx ↦ MulAction.injective z' (hx.trans (smul_zero _).symm)) S).symm)
+    (fun S ↦ (LinearMap.smul_inf_ker_of_intertwines eF
+      (fun _ hx ↦ MulAction.injective F' (hx.trans (smul_zero _).symm)) S).symm)
 
 end HasCyclicStep
 

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
-public import QPainleve.LinearAlgebra.End.QuotientRangePow
+public import QPainleve.LinearAlgebra.End.QuotientRangePow.Basic
 public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 
 /-! # Rank of the cokernel of an injective power -/

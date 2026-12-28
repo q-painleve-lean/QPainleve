@@ -21,7 +21,7 @@ open Module
 
 namespace Submodule
 
-variable {K O V : Type*} [CommRing K] [Nontrivial K] [CommRing O] [Algebra K O]
+variable {K O V : Type*} [CommRing K] [CommRing O] [Algebra K O]
     [AddCommGroup V] [Module K V] [Module O V] [IsScalarTower K O V]
 
 /-- Reducing a free lattice modulo an ideal multiplies its rank by the
@@ -31,6 +31,7 @@ theorem finrank_restrictScalars_subquotient_smul (L : Submodule O V)
     [Module.Free K (O ⧸ I)] :
     finrank K ((L.restrictScalars K).Subquotient ((I • L).restrictScalars K)) =
       finrank K (O ⧸ I) * finrank O L := by
+  have : Nontrivial K := (algebraMap K (O ⧸ I)).domain_nontrivial
   have : Nontrivial O := (Ideal.Quotient.mk I).domain_nontrivial
   change finrank K (L ⧸ (I • L).comap L.subtype) = _
   rw [comap_smul'' (injective_subtype L) (by simp), comap_subtype_self,

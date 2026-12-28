@@ -84,6 +84,8 @@ theorem Submodule.finrank_subquotient_smul_eq_add
       finrank R ((P ⊓ ker f).Subquotient (T • (P ⊓ ker f))) +
         finrank R ((P.map f).Subquotient (T' • P.map f)) := by
   obtain ⟨hex, hi, hs⟩ := Subquotient.shortExact_inf_ker_map f ht
-  rw [LinearMap.smul_inf_ker_of_intertwines he (MulAction.injective T'),
-    ← LinearMap.map_smul_of_intertwines he]
+  have hm : T' • P.map f = (T • P).map f :=
+    Submodule.smul_map_restrictScalars_of_forall f T' T (fun x ↦ (he x).symm) P
+  rw [LinearMap.smul_inf_ker_of_intertwines he
+    (fun _ hx ↦ MulAction.injective T' (hx.trans (smul_zero _).symm)), hm]
   exact hex.finrank_eq_add hi hs
