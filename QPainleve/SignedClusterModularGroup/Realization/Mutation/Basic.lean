@@ -202,8 +202,7 @@ theorem FiberRealization.exists_mutate
   obtain ⟨j, hAction, hj⟩ :=
     mutation_boundaryAction b s k hOpp hΦ χ p q hr₀ hr₁ hAdjacent hPositive e f he hcomm
   refine ⟨j, ⟨f, ?_, hAction, ?_⟩, e, he, hcomm, hj⟩
-  · have : IsNoetherian M.surface := isNoetherian_of_finiteType (M.surface ↘ S)
-    have hPull : Function.Injective (pullback p.projection) := by
+  · have hPull : Function.Injective (pullback p.projection) := by
       intro x y hxy
       apply hP.isClosedPointTower.injective_pullback_toBase (M.surface ↘ S)
       apply (LineBundleClass.pullbackEquiv e₀.symm).injective

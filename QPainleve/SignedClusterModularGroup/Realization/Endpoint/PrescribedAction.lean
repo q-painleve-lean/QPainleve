@@ -36,11 +36,6 @@ open SurfacePair (surfaceIso boundaryIso)
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "boundaryClassOf[" M "]" =>
-  (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf
-    (SurfacePair.isEffectiveCartier_boundaryIdeal
-      (NumberedSurfacePair.toSurfacePair (MarkedPair.toNumberedSurfacePair
-        (MarkedSurface.toMarkedPair M))))))⁻¹
 local notation "Cw[" w "," P "]" => Path.centerPartialMap k₀ w P
 local notation "Cnil[" P "]" => Path.centerPartialMap k₀ Path.nil P
 local notation "src(" C "," c ")" =>
@@ -77,10 +72,10 @@ theorem exists_realize_signed_word_with_pair_iso_action
     (models₁ : ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cnil[P₁],
       Q₁.HasNodalModel (dst(Cnil[P₁],c)) (M₁ (dst(Cnil[P₁],c))))
     {c₀ c₁ : Point Centers[r]} (hm₁ : Q₁.HasNodalModel c₁ (M₁ c₁))
-    (hnef₀ : boundaryClassOf[M₀ c₀].IsNef k₀ ((M₀ c₀).surface ↘ S))
+    (hnef₀ : (M₀ c₀).boundaryLineBundleClass.IsNef k₀ ((M₀ c₀).surface ↘ S))
     (hsq₀ : Chow.classIntersectionNumber k₀ (M₀ c₀).surface
-      boundaryClassOf[M₀ c₀] boundaryClassOf[M₀ c₀] = 0)
-    (hprim₀ : IsPrimitive (Additive.ofMul boundaryClassOf[M₀ c₀]))
+      (M₀ c₀).boundaryLineBundleClass (M₀ c₀).boundaryLineBundleClass = 0)
+    (hprim₀ : IsPrimitive (Additive.ofMul (M₀ c₀).boundaryLineBundleClass))
     (d₀ : ZMod n → L₀) (d₁ : ZMod n → L₁)
     (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
     (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j)
@@ -100,12 +95,12 @@ theorem exists_realize_signed_word_with_pair_iso_action
     e (M₀ c₀).isEffectiveCartier_boundaryIdeal hnef₀ hsq₀
   have hpull := SurfacePair.pullback_boundaryLineBundleClass e.symm hD₁
     (M₀ c₀).isEffectiveCartier_boundaryIdeal
-  have hprim₁ : IsPrimitive (Additive.ofMul boundaryClassOf[M₁ c₁]) := by
+  have hprim₁ : IsPrimitive (Additive.ofMul (M₁ c₁).boundaryLineBundleClass) := by
     let f : Additive (LineBundleClass (M₀ c₀).surface) ≃ₗ[ℤ]
         Additive (LineBundleClass (M₁ c₁).surface) :=
       (LineBundleClass.pullbackEquiv (surfaceIso e.symm)).toAdditive.toIntLinearEquiv
-    have hf : f (Additive.ofMul boundaryClassOf[M₀ c₀]) =
-        Additive.ofMul boundaryClassOf[M₁ c₁] := by
+    have hf : f (Additive.ofMul (M₀ c₀).boundaryLineBundleClass) =
+        Additive.ofMul (M₁ c₁).boundaryLineBundleClass := by
       simpa only [f, AddEquiv.coe_toIntLinearEquiv, MulEquiv.toAdditive_apply_apply,
         LineBundleClass.pullbackEquiv_apply, toMul_ofMul] using congrArg Additive.ofMul hpull
     rw [← hf]

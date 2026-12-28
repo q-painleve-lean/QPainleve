@@ -36,7 +36,6 @@ open SignedBoundaryIsometryGroup
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
 
 local notation "S" => Spec (CommRingCat.of k₀)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {n : ℕ} [NeZero n]
   {L : Type*} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L}
@@ -58,8 +57,9 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
     (hk₁ : LineBundleClass.mk (hE).toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle k₀ P₁.surface 2))
     (hP : P₀.boundaryClass = d) (hQ : P₁.boundaryClass = d)
-    (hn₁ : (classOf(hE)).IsNef k₀ (P₁.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ P₁.surface (classOf(hE)) (classOf(hE)) = 0)
+    (hn₁ : P₁.boundaryLineBundleClass.IsNef k₀ (P₁.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ P₁.surface
+      P₁.boundaryLineBundleClass P₁.boundaryLineBundleClass = 0)
     (g : signedBoundaryIsometryGroup H d)
     (hroot₀ : ∀ z : CodimensionOnePoint P₀.surface,
       Disjoint (closure {(z : P₀.surface)}) P₀.boundaryIdeal.support →
@@ -79,7 +79,7 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
       ∀ z, P₀.picardMarking ((toIsometry H d g).val z) =
         Additive.ofMul (pullback (surfaceIso a).hom (P₁.picardMarking z).toMul) := by
   intro hd
-  have hn₀ : (classOf(hD)).IsNef k₀ (P₀.surface ↘ S) := by
+  have hn₀ : P₀.boundaryLineBundleClass.IsNef k₀ (P₀.surface ↘ S) := by
     rwa [P₀.isNef_iff_nonneg_boundaryClass, hP, ← hQ, ← P₁.isNef_iff_nonneg_boundaryClass]
   let act := boundaryAction H d hd (op g)
   have hact : cycleOrientationSign act = sign H d g :=

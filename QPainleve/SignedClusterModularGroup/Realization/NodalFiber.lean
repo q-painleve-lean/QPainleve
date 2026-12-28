@@ -76,7 +76,6 @@ variable {Q} in
 /-- A marked fiber with a nodal model is rational over the ground field. -/
 theorem HasNodalModel.isRationalOver (h : Q.HasNodalModel c M) :
     IsRationalOver (M.surface ↘ S) := by
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   obtain ⟨_, ⟨P⟩⟩ := (hasToricPresentation_iff ..).mp h.hasToricPresentation
   exact P.isRationalOver
 

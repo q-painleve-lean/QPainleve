@@ -46,11 +46,6 @@ open GeometricRealization
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "δ[" M "]" =>
-  (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf
-    (SurfacePair.isEffectiveCartier_boundaryIdeal
-      (NumberedSurfacePair.toSurfacePair (MarkedPair.toNumberedSurfacePair
-        (MarkedSurface.toMarkedPair M))))))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
@@ -67,22 +62,24 @@ theorem NodalPicardGroupIdentification.exists_root_free_cremonaComparison
     {k : Type*} [Field k] {d : ZMod n → L}
     (G : NodalPicardGroupIdentification (B := B) Q k E d) {c : Point Centers[r]}
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul δ[G.family c]))
-    (hnef : δ[G.family c].IsNef k₀ ((G.family c).surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ (G.family c).surface δ[G.family c] δ[G.family c] = 0) :
+    (hprim : IsPrimitive (Additive.ofMul (G.family c).boundaryLineBundleClass))
+    (hnef : (G.family c).boundaryLineBundleClass.IsNef k₀ ((G.family c).surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ (G.family c).surface
+      (G.family c).boundaryLineBundleClass (G.family c).boundaryLineBundleClass = 0) :
     ∃ a : Point Centers[r],
       let M := G.family a
       (∀ ⦃F : SkewExchangeMatrix (Fin r)⦄ (w : Word E F),
         a.left (default : S) ∈ w.centerOpen k₀ (Fan.rayChargeSeed b Q.rays hE)) ∧
       (∀ p : CodimensionOnePoint M.surface,
         ¬Disjoint (closure {(p : M.surface)}) (M.boundaryIdeal.support : Set M.surface)) ∧
-      IsPrimitive (Additive.ofMul δ[M]) ∧ δ[M].IsNef k₀ (M.surface ↘ S) ∧
-      Chow.classIntersectionNumber k₀ M.surface δ[M] δ[M] = 0 ∧
+      IsPrimitive (Additive.ofMul M.boundaryLineBundleClass) ∧
+      M.boundaryLineBundleClass.IsNef k₀ (M.surface ↘ S) ∧
+      Chow.classIntersectionNumber k₀ M.surface
+        M.boundaryLineBundleClass M.boundaryLineBundleClass = 0 ∧
       ∃ P : ClusterCremonaComparison (k := k) E n (Chow.cremonaIsometryGroup k₀ M.surface),
         ∀ x : (SignedClusterModularGroup k E)ᵐᵒᵖ,
           (P.projection x).val = M.marking.isometryGroupCongr (toIsometry B d (G.signedEquiv x)) ∧
           P.sign x = (G.signedEquiv x).val.2 := by
-  let hD (a : Point Centers[r]) := (G.family a).isEffectiveCartier_boundaryIdeal
   have hmark (z : Point Centers[r]) : (G.family z).boundaryClass = d :=
     funext (G.boundaryClass_eq z)
   let P := Fan.rayChargeSeed b Q.rays hE
@@ -112,9 +109,10 @@ theorem exists_cluster_cremona_comparison_of_root_free_fiber
     {c : Point Centers[r]} {M₀ : MarkedSurface k₀ n B XTor[r]}
     (href : Q.HasNodalModel c M₀)
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul δ[M₀]))
-    (hnef : δ[M₀].IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface δ[M₀] δ[M₀] = 0) :
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface
+      M₀.boundaryLineBundleClass M₀.boundaryLineBundleClass = 0) :
     ∃ G : NodalPicardGroupIdentification (B := B) Q k₀ E
         (M₀.boundaryClass),
       G.family c = M₀ ∧
@@ -124,8 +122,10 @@ theorem exists_cluster_cremona_comparison_of_root_free_fiber
           a.left (default : S) ∈ w.centerOpen k₀ (Fan.rayChargeSeed b Q.rays hE)) ∧
         (∀ p : CodimensionOnePoint M.surface,
           ¬Disjoint (closure {(p : M.surface)}) (M.boundaryIdeal.support : Set M.surface)) ∧
-        IsPrimitive (Additive.ofMul δ[M]) ∧ δ[M].IsNef k₀ (M.surface ↘ S) ∧
-        Chow.classIntersectionNumber k₀ M.surface δ[M] δ[M] = 0 ∧
+        IsPrimitive (Additive.ofMul M.boundaryLineBundleClass) ∧
+      M.boundaryLineBundleClass.IsNef k₀ (M.surface ↘ S) ∧
+        Chow.classIntersectionNumber k₀ M.surface
+        M.boundaryLineBundleClass M.boundaryLineBundleClass = 0 ∧
         ∃ P : ClusterCremonaComparison (k := k₀) E n (Chow.cremonaIsometryGroup k₀ M.surface),
           ∀ x : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ,
             (P.projection x).val = M.marking.isometryGroupCongr

@@ -121,14 +121,13 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type v
 local notation "S" => Spec (CommRingCat.of k)
 local notation "f" => (M.surface ↘ S)
 local notation "D" => M.boundaryIdeal
-local notation "hD" => M.isEffectiveCartier_boundaryIdeal
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 /-- The Gram matrix of a marked nef square-zero cycle is the negative cycle Laplacian.
 The two nodes of a two-component boundary contribute separately. -/
 theorem intersectionForm_boundaryClass
-    (hnef : (classOf(hD)).IsNef k f)
-    (hsq : Chow.classIntersectionNumber k M.surface classOf(hD) classOf(hD) = 0)
+    (hnef : M.boundaryLineBundleClass.IsNef k f)
+    (hsq : Chow.classIntersectionNumber k M.surface
+      M.boundaryLineBundleClass M.boundaryLineBundleClass = 0)
     (i j : ZMod n) :
     B (M.boundaryClass i) (M.boundaryClass j) =
       (-2 : ℤ) * (if i = j then 1 else 0) +
@@ -140,7 +139,7 @@ theorem intersectionForm_boundaryClass
       q ∈ Set.range p := (M.mem_range_boundaryPrime_iff q).symm
   rw [← M.intersectionBilinForm_picardMarking, M.picardMarking_boundaryClass,
     M.picardMarking_boundaryClass]
-  exact BoundaryCycle.intersectionBilinForm_eq_of_nodal_cycle hD
+  exact BoundaryCycle.intersectionBilinForm_eq_of_nodal_cycle M.isEffectiveCartier_boundaryIdeal
     PrestableFamily.atWorstNodalOfRelativeDimensionOne hnef hsq p
     ⟨A.ambientNode, A.ambientNode_injective⟩ hsupport
     (fun _ _ h ↦ M.closure_boundaryPrime_inter_of_ne h) i j
