@@ -20,7 +20,7 @@ restriction of scalars even when the comparison is not invertible.
 
 public noncomputable section
 
-open CategoryTheory Bicategory
+open CategoryTheory Bicategory MonoidalCategory Functor.LaxMonoidal
 open scoped CategoryTheory.Obj
 
 namespace CategoryTheory.Pseudofunctor
@@ -29,7 +29,25 @@ universe u v
 
 variable {B : Type*} [Category* B] (F : LocallyDiscrete B ⥤ᵖ Cat.{v, u})
     [∀ X, MonoidalCategory (F.obj X)]
-    [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.Monoidal]
+    [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.LaxMonoidal]
+
+/-- The unit and composition comparisons respect the lax monoidal transition functors. -/
+class HasMonoidalComparisons : Prop where
+  /-- The identity comparison is monoidal. -/
+  mapId (X : LocallyDiscrete B) :
+    NatTrans.IsMonoidal (F₂ := 𝟭 (F.obj X)) (F.mapId X).hom.toNatTrans
+  /-- The composition comparison is monoidal. -/
+  mapComp {X Y Z : LocallyDiscrete B} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    NatTrans.IsMonoidal (F₂ := (F.map f).toFunctor ⋙ (F.map g).toFunctor)
+      (F.mapComp f g).hom.toNatTrans
+
+/-- A monoidal pseudofunctor supplies monoidal comparisons for its transitions. -/
+instance {H : LocallyDiscrete B ⥤ᵖ Cat.{v, u}} [∀ X, MonoidalCategory (H.obj X)]
+    [∀ {X Y} (f : X ⟶ Y), (H.map f).toFunctor.Monoidal] [H.IsMonoidal] :
+    H.HasMonoidalComparisons where
+  mapId X := ⟨IsMonoidal.ε_comp_mapId_hom_app X,
+    fun M N ↦ (IsMonoidal.μ_comp_mapId_hom_app M N).trans (Category.comp_id _).symm⟩
+  mapComp f g := ⟨IsMonoidal.ε_comp_mapComp_hom_app f g, IsMonoidal.μ_comp_mapComp_hom_app f g⟩
 
 /-- Monoid objects with compatible maps from the new scalars to the old
 scalars transported along each arrow. -/
@@ -62,14 +80,12 @@ abbrev reindex (f : X ⟶ Y) : Mod (F.obj X) (A.obj X).X ⥤ Mod (F.obj Y) (A.ob
   subst k
   rw [mapComp'_eq_mapComp, A.map_comp]
 
-variable [F.IsMonoidal]
+variable [F.HasMonoidalComparisons]
 
 /-- The unit of reindexing is induced by the unit on the underlying objects. -/
 def reindexId (X : LocallyDiscrete B) : A.reindex (𝟙 X) ≅ 𝟭 _ := by
   let e : (F.map (𝟙 X)).toFunctor ≅ 𝟭 (F.obj X) := Cat.Hom.toNatIso (F.mapId X)
-  letI : NatTrans.IsMonoidal e.hom :=
-    ⟨IsMonoidal.ε_comp_mapId_hom_app X,
-      fun M N ↦ (IsMonoidal.μ_comp_mapId_hom_app M N).trans (Category.comp_id _).symm⟩
+  letI : NatTrans.IsMonoidal e.hom := HasMonoidalComparisons.mapId (F := F) X
   exact Mod.baseChangeId (A.map (𝟙 X)).hom e (A.map_id X)
 
 /-- The composition comparison is induced by that of the underlying objects. -/
@@ -77,8 +93,12 @@ def reindexComp (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g = k) :
     A.reindex k ≅ A.reindex f ⋙ A.reindex g := by
   let e : (F.map k).toFunctor ≅ (F.map f).toFunctor ⋙ (F.map g).toFunctor :=
     Cat.Hom.toNatIso (F.mapComp' f g k w)
-  letI : NatTrans.IsMonoidal e.hom := ⟨ε_comp_mapComp'_hom_app f g k w,
-    μ_comp_mapComp'_hom_app f g k w⟩
+  letI : NatTrans.IsMonoidal e.hom := by
+    change NatTrans.IsMonoidal (F₂ := (F.map f).toFunctor ⋙ (F.map g).toFunctor)
+      (F.mapComp' f g k w).hom.toNatTrans
+    subst k
+    rw [mapComp'_eq_mapComp]
+    exact HasMonoidalComparisons.mapComp (F := F) f g
   exact Mod.baseChangeComp (A.map f).hom (A.map g).hom (A.map k).hom e (A.map_comp' f g k w)
 
 @[simp] theorem reindexId_hom_app_hom (M : Mod (F.obj X) (A.obj X).X) :
@@ -172,7 +192,7 @@ open scoped Pseudofunctor.StrongTrans
 -- The two pseudofunctors must take values in the same universe of categories.
 variable {P : LocallyDiscrete B ⥤ᵖ Cat.{v, max u v}}
     [∀ X, MonoidalCategory (P.obj X)]
-    [∀ {X Y} (f : X ⟶ Y), (P.map f).toFunctor.Monoidal] [P.IsMonoidal]
+    [∀ {X Y} (f : X ⟶ Y), (P.map f).toFunctor.LaxMonoidal] [P.HasMonoidalComparisons]
     (D : MonoidFamily P)
 
 /-- Forgetting actions commutes with all transitions and their comparisons.
@@ -202,7 +222,7 @@ open Opposite
 
 variable {C : Type*} [Category* C] {P : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{v, u}}
     [∀ X, MonoidalCategory (P.obj X)]
-    [∀ {X Y} (f : X ⟶ Y), (P.map f).toFunctor.Monoidal]
+    [∀ {X Y} (f : X ⟶ Y), (P.map f).toFunctor.LaxMonoidal]
 
 /-- Specify a contravariant family by equations indexed by the original category. -/
 @[expose] def ofOp (A : ∀ X : C, Mon (P.obj (.mk (op X))))

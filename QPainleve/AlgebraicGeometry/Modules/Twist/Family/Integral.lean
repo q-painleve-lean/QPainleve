@@ -32,8 +32,9 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{u}}
     (D : WeightDiagram S (Dual ℤ N)) (q : ∀ X, Γ(S.obj X, ⊤)ˣ)
     (hq : ∀ {X Y : C} (f : X ⟶ Y), (S.map f).appTop (q Y) = (q X : Γ(S.obj X, ⊤)))
 
-/-- The family of integral twists. Its modules are the underlying actions
-in the relative moduli problem, before imposing filtration conditions. -/
+/-- The family of integral twists has ambient categories of actions as fibres.
+The relative moduli problem also requires a quasicoherent underlying sheaf
+and the filtration conditions. -/
 abbrev integralFamily : Pseudofunctor.MonoidFamily (overDiagram S) :=
   D.twistedTotalFamily (fun X ↦ orientedFactor o hN (q X))
     (fun f i j ↦ by
