@@ -33,12 +33,6 @@ local notation "c" => extendComp o hN v d
 variable (f : A ⟶ B) (g : B ⟶ C) (h : C ⟶ D)
     (X : fibre.{w, u} o hN v d A)
 
-/-- The tensor unit constraint removes the inserted unit. -/
-@[simp↓] theorem extendId_hom_app_oneTmul (x : X.carrier) :
-    ((e A).hom.app X).equiv (oneTmul (RingHom.id A.obj) X.carrier x) = x := by
-  erw [extendId_hom_app_equiv_apply, oneTmul_apply]
-  simp
-
 /-- Associativity of the comparison over three successive ring maps. -/
 theorem extend_assoc (fg : A ⟶ C) (gh : B ⟶ D) (fgh : A ⟶ D)
     (hfg : f ≫ g = fg) (hgh : g ≫ h = gh) (hfgh : fg ≫ h = fgh) :

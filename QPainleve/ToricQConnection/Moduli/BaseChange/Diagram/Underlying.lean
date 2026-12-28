@@ -29,10 +29,6 @@ variable {ι : Type*} {A B C : (affineParameters.{w} ι).Elements}
 variable (f : A ⟶ B) (g : B ⟶ C)
     (X : fibre.{w, u} o hN v d A)
 
-/-- Underlying modules are extended by the usual module functor. -/
-@[simp] theorem extend_carrier :
-    ((extend o hN v d f).obj X).carrier = (extendScalars f.hom.hom).obj X.carrier := (rfl)
-
 /-- Forgetting the composite comparison gives the module comparison. -/
 theorem extendComp_hom_app_underlying (X : fibre.{w, w} o hN v d A) :
     ModuleCat.ofHom (X := (extendScalars (g.hom.hom.comp f.hom.hom)).obj X.carrier)
