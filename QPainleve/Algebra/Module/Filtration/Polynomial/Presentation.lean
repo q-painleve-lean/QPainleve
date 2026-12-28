@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.ExhaustiveShift
+public import QPainleve.LinearAlgebra.Exact.Restrict
 public import QPainleve.RingTheory.Polynomial.Presentation
 import QPainleve.RingTheory.Polynomial.ModuleBasis
 import TauCeti.LinearAlgebra.LinearMap.Ker
@@ -21,8 +21,8 @@ namespace Submodule
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [AddCommGroup N]
     [Module R M] [Module R N] [Module R[X] M] [IsScalarTower R R[X] M]
     {W : ℕ → Submodule R M} {f : M →ₗ[R] N}
-    (hw : Monotone W) (hex : ⨆ i, W i = ⊤)
-    (hs : ∀ i, (W (i + 1)).comap (Algebra.lsmul R R M (X : R[X])) = W i)
+    (hw : ∀ i, W 0 ≤ W i) (hex : ⨆ i, W i = ⊤)
+    (hs : ∀ i, (W (i + 1)).comap (Algebra.lsmul R R M (X : R[X])) ≤ W i)
     (he : Function.Exact (Algebra.lsmul R R M (X : R[X])) f)
     (hf : Function.Surjective (f.comp (W 0).subtype))
 
@@ -39,8 +39,8 @@ theorem span_polynomial_eq_top_of_exhaustive_shift : span R[X] (W 0 : Set M) = �
     rw [← range_subtype (W 0), ← range_comp, range_eq_top]
     exact hf
   exact hp h fun i ↦
-    (sup_map_eq_of_exact (hw (Nat.zero_le _)) (hs i) he (le_top.trans hl.ge)).ge.trans
-    (sup_le_sup_right h _)
+    (sup_map_eq_of_exact (hw (i + 1)) rfl he (le_top.trans hl.ge)).ge.trans
+      (sup_le_sup h (map_mono (hs i)))
 
 /-- For a finitely presented initial step, the polynomial module is finitely
 presented precisely when the shift cokernel is finitely presented over the
@@ -49,7 +49,7 @@ theorem finitePresentation_iff_of_exhaustive_shift [Module.FinitePresentation R 
     (hi : Function.Injective (Algebra.lsmul R R M (X : R[X]))) :
     Module.FinitePresentation R[X] M ↔ Module.FinitePresentation R N := by
   let T := Algebra.lsmul R R M (X : R[X])
-  have hu : (W 0).comap T ≤ W 0 := (comap_mono (hw (Nat.zero_le 1))).trans (hs 0).le
+  have hu : (W 0).comap T ≤ W 0 := (comap_mono (hw 1)).trans (hs 0)
   let d := T.restrict (p := (W 0).comap T) (q := W 0) fun _ hx ↦ hx
   have hd : Function.Injective d := LinearMap.injective_restrict hi _
   have hker : LinearMap.ker (f.comp (W 0).subtype) = LinearMap.range d :=

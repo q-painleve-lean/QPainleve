@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Powers
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Presentation
+import QPainleve.Algebra.Module.Filtration.ExhaustiveShift
 import QPainleve.Algebra.Module.Submodule.Directed
 import TauCeti.LinearAlgebra.LinearMap.Ker
 
@@ -25,7 +26,7 @@ open Polynomial LinearMap
 
 namespace Submodule
 
-variable {R A M ι : Type*} [CommRing R] [CommRing A] [Algebra R A]
+variable {R A M ι : Type*} [CommRing R] [CommRing A] [SMul R A]
     [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
     {P : ι → Submodule A M} {V : ℕ → Submodule R M} {z : A}
 
@@ -44,14 +45,14 @@ and the product of first-order quotients. -/
 theorem flat_iInf_of_band [Module.Flat R ↥((V 0).comap ((E).subtype.restrictScalars R))]
     [Module.Flat R (∀ i, (P i).Subquotient (z • P i))]
     (hex : (E).restrictScalars R ≤ ⨆ k, V k) : Module.Flat R ↥E := by
-  apply Module.Flat.of_exhaustive_shift (T := Algebra.lsmul R R ↥E z)
+  apply Module.Flat.of_exhaustive_shift (T := (LinearMap.lsmul A ↥E z).restrictScalars R)
     (f := (D).restrictScalars R) (W := fun k ↦ (V k).comap ((E).subtype.restrictScalars R))
     (fun _ _ h ↦ comap_mono (hv h))
   · rw [← comap_iSup_of_directed _ hv.directed_le]
     exact eq_top_iff'.mpr fun x ↦ hex x.prop
   · exact fun i ↦ Submodule.ext fun x ↦ hs i x.val
   · exact LinearMap.injective_restrict (p := (E).restrictScalars R)
-      (q := (E).restrictScalars R) (f := Algebra.lsmul R R M z) hz
+      (q := (E).restrictScalars R) (f := (LinearMap.lsmul A M z).restrictScalars R) hz
       (fun _ hx ↦ (E).smul_mem z hx)
   · exact Subquotient.exact_smul_restriction P z hz he
   · exact (surjective_restriction_comp_subtype_iff P _ _
@@ -70,7 +71,7 @@ is finitely presented and lifts these quotients. -/
 theorem finitePresentation_iInf_iff_of_band
     [Module.FinitePresentation R ↥((V 0).comap ((L).subtype.restrictScalars R))]
     (hex : (L).restrictScalars R ≤ ⨆ k, V k)
-    (hs : ∀ k x, (X : R[X]) • x ∈ V (k + 1) ↔ x ∈ V k)
+    (hs : ∀ k x, (X : R[X]) • x ∈ V (k + 1) → x ∈ V k)
     (hz : Function.Injective fun x : M ↦ (X : R[X]) • x)
     (he : Nonempty ι ∨ Function.Surjective fun x : M ↦ (X : R[X]) • x)
     (hl : ∀ y : ∀ i, P i, ∃ x ∈ V 0, ∀ i, x - (y i).val ∈ (X : R[X]) • P i) :
@@ -79,10 +80,10 @@ theorem finitePresentation_iInf_iff_of_band
   apply finitePresentation_iff_of_exhaustive_shift
     (W := fun k ↦ (V k).comap ((L).subtype.restrictScalars R))
     (f := (Subquotient.restriction P (fun i ↦ (X : R[X]) • P i)).restrictScalars R)
-    (fun _ _ h ↦ comap_mono (hv h))
+    (fun k ↦ comap_mono (hv (Nat.zero_le k)))
   · rw [← comap_iSup_of_directed _ hv.directed_le]
     exact eq_top_iff'.mpr fun x ↦ hex x.prop
-  · exact fun i ↦ Submodule.ext fun x ↦ hs i x.val
+  · exact fun i x hx ↦ hs i x.val hx
   · exact Subquotient.exact_smul_restriction P X hz he
   · exact (surjective_restriction_comp_subtype_iff P _ _
       (fun _ ↦ smul_le_self_of_tower _ _)).mpr hl

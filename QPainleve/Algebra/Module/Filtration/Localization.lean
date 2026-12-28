@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Orbit.Denominator
 public import Mathlib.Algebra.Module.LocalizedModule.Submodule
-import Mathlib.Data.Fintype.Lattice
+import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
 
 /-!
 # Localizing filtered modules away from finite positions
@@ -76,6 +76,18 @@ theorem of_iInf_of_exhaustive {R M N ι : Type*} [CommSemiring R] [AddCommMonoid
   of_linearEquiv S ((⨅ i, P i (l i)).toLocalized₀ S f)
     (LinearEquiv.ofTop _ (Submodule.localized₀_iInf_eq_top_of_exhaustive S f ha hex hs l))
 
+/-- For an invertible shift, simultaneous lower bounds on finitely many
+exhaustive positive filtrations disappear upon inverting the parameter. -/
+theorem iInf_of_positive_shift {A M ι : Type*}
+    [CommSemiring A] [AddCommMonoid M] [Module A M] [Finite ι] {z : A}
+    {P : ι → ℤ → Submodule A M}
+    (hz : Function.Bijective fun x : M ↦ z • x)
+    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
+    (hs : ∀ i n, ∀ x ∈ P i n, z • x ∈ P i (n + 1)) (l : ι → ℤ) :
+    IsLocalizedModule (Submonoid.powers z) (⨅ i, P i (l i)).subtype := by
+  have := hz.isLocalizedModule_id_powers
+  exact of_iInf_of_exhaustive (Submonoid.powers z) LinearMap.id ha hex
+    (fun i n x hx ↦ ⟨⟨z, Submonoid.mem_powers _⟩, hs i n x hx⟩) l
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R[X] M]
   [IsScalarTower R R[X] M] [AddCommGroup N] [Module R[X] N]
