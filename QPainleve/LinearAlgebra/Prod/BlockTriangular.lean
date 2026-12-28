@@ -27,7 +27,7 @@ theorem range_blockTriangular_sub_left :
     range (T - a • 1) = range (C.prod ((b - a) • LinearMap.id)) := by
   have he : T - a • 1 = C.prod ((b - a) • LinearMap.id) ∘ₗ snd R V W := by
     ext x <;> simp [sub_smul]
-  rw [he, range_comp, Submodule.range_snd, Submodule.map_top]
+  rw [he, range_comp_of_range_eq_top _ Submodule.range_snd]
 
 /-- The upper bound for the exchanged step is the kernel of (a−b,C). -/
 theorem ker_blockTriangular_sub_right :

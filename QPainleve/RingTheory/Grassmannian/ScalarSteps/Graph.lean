@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block
 public import QPainleve.RingTheory.Grassmannian.Graph
+import Mathlib.RingTheory.Regular.IsSMulRegular
 import TauCeti.LinearAlgebra.Prod
 
 /-! # Graphs specializing to different exchanged steps at a scalar collision -/
@@ -49,10 +50,7 @@ theorem eq_graphRight_of_regular (hh : IsSMulRegular V (b - a)) (he : C = (b - a
   rw [toSubmodule_graphRight]
   let e := (LinearMap.id.coprod (-D)).quotKerEquivOfSurjective
     (LinearMap.surjective_coprod_of_surjective_left (-D) Function.surjective_id)
-  intro x y hxy
-  apply e.injective
-  apply hh
-  simpa only [map_smul] using congrArg e hxy
+  exact (e.isSMulRegular_congr (b - a)).mpr hh
 
 /-- At the scalar matrix all graphs are allowed. Thus the same special
 input admits distinct outputs as soon as two graph maps differ. -/

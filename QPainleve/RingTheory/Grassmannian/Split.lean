@@ -43,12 +43,14 @@ def ofIsCompl (P : G(s, M; R)) (L : Submodule R M) (hc : IsCompl L P.toSubmodule
     (hc : IsCompl L P.toSubmodule) : (ofIsCompl hd P L hc).toSubmodule = L := by
   rw [ofIsCompl, toSubmodule_ofSurjective, Submodule.ker_projectionOnto]
 
-variable [Module.Finite R N] [Module.Projective R N] (hn : ∀ p, rankAtStalk (R := R) N p = s)
+variable (hn : ∀ p, rankAtStalk (R := R) N p = s)
     (f : N →ₗ[R] M) (g : M →ₗ[R] N) (hg : Function.LeftInverse g f)
 
 /-- A split injection gives a subbundle with the expected quotient rank. -/
-def ofLeftInverse : G(r, M; R) :=
-  ofIsCompl hd (ofSurjective g hg.surjective hn) (range f) (by
+def ofLeftInverse : G(r, M; R) := by
+  let := Module.Finite.of_surjective g hg.surjective
+  let := Module.Projective.of_split f g (LinearMap.ext hg)
+  exact ofIsCompl hd (ofSurjective g hg.surjective hn) (range f) (by
     rw [toSubmodule_ofSurjective]
     exact isCompl_range_ker_of_leftInverse hg)
 

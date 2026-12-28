@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import TauCeti.Algebra.Module.Equiv.Basic
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Exchange
 import QPainleve.LinearAlgebra.End.Shift
 
@@ -28,15 +29,10 @@ include he
 /-- An intertwining isomorphism preserves the full incidence conditions. -/
 theorem HasScalarSteps.congr {P : G(s, M; R)} (hp : P.HasScalarSteps T a b) :
     (e.grassmannianCongr P).HasScalarSteps U a b := by
-  rw [iff_apply] at hp ⊢
-  rw [LinearEquiv.toSubmodule_grassmannianCongr_apply]
-  constructor
-  · rintro _ ⟨x, hx, rfl⟩
-    change U (e x) = a • e x
-    rw [← he x, hp.1 x hx, map_smul]
-  · intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    exact ⟨T x - b • x, hp.2 x, by simp [he x]⟩
+  rw [iff_range_ker] at hp ⊢
+  rw [LinearEquiv.toSubmodule_grassmannianCongr_apply, e.range_shift_of_semiconj he,
+    ← e.map_ker_of_intertwine e (T - a • 1) (U - a • 1) (fun x ↦ by simp [he x])]
+  exact ⟨Submodule.map_mono hp.1, Submodule.map_mono hp.2⟩
 
 namespace CanExchange
 

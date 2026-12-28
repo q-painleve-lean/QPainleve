@@ -5,7 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.Grassmannian.Basic
+public import TauCeti.RingTheory.Grassmannian.BaseChange
+public import Mathlib.LinearAlgebra.TensorProduct.Prod
+import TauCeti.Algebra.Module.Equiv.Basic
 import TauCeti.LinearAlgebra.Prod
 
 /-! # Graphs in the quotient Grassmannian -/
@@ -13,7 +15,7 @@ import TauCeti.LinearAlgebra.Prod
 public noncomputable section
 
 open LinearMap
-open scoped Module.Grassmannian
+open scoped Module.Grassmannian TensorProduct
 
 namespace Module.Grassmannian
 
@@ -42,5 +44,25 @@ theorem graphRight_injective :
   have hx : (D y, y) ∈ (graphRight hv D).toSubmodule := by simp
   rw [he, mem_graphRight] at hx
   exact hx
+
+theorem toSubmodule_graphRight_eq_range :
+    (graphRight hv D).toSubmodule = range (D.prod LinearMap.id) := by
+  ext x
+  rw [mem_graphRight, mem_range]
+  simp [Prod.ext_iff, eq_comm]
+
+/-- Extending scalars on a graph gives the graph of the extended map. -/
+theorem graphRight_baseChange (S : Type*) [CommRing S] [Algebra R S] :
+    (TensorProduct.prodRight R S S V W).grassmannianCongr ((graphRight hv D).baseChange S) =
+      graphRight (fun p ↦ (rankAtStalk_baseChange p).trans (hv _)) (D.baseChange S) := by
+  apply Module.Grassmannian.ext
+  rw [LinearEquiv.toSubmodule_grassmannianCongr_apply, toSubmodule_baseChange,
+    toSubmodule_graphRight_eq_range, toSubmodule_graphRight_eq_range, ← range_baseChange]
+  apply (LinearEquiv.refl S (S ⊗[R] W)).map_range_of_intertwine
+  intro x
+  induction x using TensorProduct.inductionOn
+  · simp
+  · rename_i x y hx hy
+    rw [map_add, map_add, map_add, map_add, hx, hy]
 
 end Module.Grassmannian
