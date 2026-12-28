@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Interval
+public import TauCeti.RingTheory.Pure.Basic
 import QPainleve.ToricQConnection.Filtration.Universal
 import QPainleve.LinearAlgebra.TensorProduct.Directed
 import QPainleve.LinearAlgebra.TensorProduct.Submodule
@@ -31,9 +32,9 @@ open Module TensorProduct Submodule Submodule.IntersectionStep LinearMap
 namespace QPainleve.ToricQConnection.Filtration.HasExpectedFibers
 
 variable {ι R M : Type*} [Fintype ι] [CommRing R] [AddCommGroup M] [Module R M]
-  {F : ι → ℤ → Submodule R M} {d r : ι → ℤ}
-  (hf : HasExpectedFibers F d) (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-  (hd : 0 ≤ d) (hr : r ⬝ᵥ d < 1)
+  {F : ι → ℤ → Submodule R M} {d r : ι → ℤ} {e : ℤ}
+  (hf : HasExpectedFibers F d e) (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
+  (hd : 0 ≤ d) (hr : r ⬝ᵥ d < e)
 
 include hf ha hex hd hr
 
@@ -64,20 +65,30 @@ theorem injective_lTensor_step_of_le (A : Type*) [AddCommMonoid A] [Module R A]
   classical
   refine injective_lTensor_step ha hex
     (fun _ h ↦ hf.injective_lTensor_intersectionStep ha hex hd h A) s ?_
-  have hb : Nonempty (Bounds d j s 0) := by
+  have hb : Nonempty (Bounds d j s 0 e) := by
     refine ⟨r ⊓ Function.update r j s, by simp [hs], ?_⟩
     rw [add_zero]
     exact lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right inf_le_left hd) hr
   exact fun _ ↦ exists_bounds_le_of_nonempty (fun i _ ↦ hd i) hb
 
+omit hr in
+/-- A second positive weight ensures purity at every step of the chosen label. -/
+theorem isPure_step {j : ι} (hk : ∃ k, k ≠ j ∧ 0 < d k) (s : ℤ) :
+    (F j s).subtype.IsPure := by
+  rw [LinearMap.isPure_iff]
+  intro A _ _
+  exact injective_lTensor_step ha hex (fun _ h ↦
+    hf.injective_lTensor_intersectionStep ha hex hd h A) s fun _ h ↦ exists_bounds_le hk h 0 e
+
 variable (S : Type*) [Ring S] [Algebra R S]
 
 private theorem mem_baseChange_next [DecidableEq ι] {j : ι}
-    (hn : (r + Pi.single j 1) ⬝ᵥ d < 1)
+    (hn : (r + Pi.single j 1) ⬝ᵥ d < e)
     {x : S ⊗[R] M} (hx : x ∈ (intersectionStep F r).baseChange S)
     (hj : x ∈ (F j (r j + 1)).baseChange S) :
     x ∈ (intersectionStep F (r + Pi.single j 1)).baseChange S := by
-  let b : Bounds d j (r j) := ⟨r, rfl, by simpa [add_dotProduct, single_dotProduct] using hn⟩
+  let b : Bounds d j (r j) (d j) e :=
+    ⟨r, rfl, by simpa [add_dotProduct, single_dotProduct] using hn⟩
   let L := F j (r j)
   let N := (F j (r j + 1)).comap L.subtype
   let u := inclusion (show intersectionStep F r ≤ L from intersectionStep_le F j)
