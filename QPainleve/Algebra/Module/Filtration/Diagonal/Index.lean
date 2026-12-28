@@ -1,0 +1,148 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
+import QPainleve.Algebra.Module.Filtration.Diagonal.Exhaustive
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Finiteness
+public import QPainleve.Algebra.Module.Filtration.Interval
+
+/-!
+# Index of the diagonal of a family of filtrations
+
+For exhaustive decreasing filtrations with finite grades of constant
+dimension, the kernel and cokernel at zero are finite-dimensional with
+index e exactly when some common lower bound gives a surjective diagonal
+with the predicted kernel dimension. This computes the index at every
+tuple, including bounds at which both cohomology groups are nonzero.
+-/
+
+public section
+
+namespace Submodule
+
+open LinearMap Module Subquotient
+
+variable {ι K M : Type*} [DivisionRing K] [AddCommGroup M] [Module K M]
+    {F : ι → ℤ → Submodule K M} (ha : ∀ i, Antitone (F i))
+    (hf : ∀ i s, Module.Finite K ((F i s).Subquotient (F i (s + 1))))
+    {d : ι → ℕ} (hd : ∀ i s, finrank K ((F i s).Subquotient (F i (s + 1))) = d i)
+
+include ha in
+/-- Moving to tighter bounds subtracts the dimensions of the intervening
+intervals. The reference diagonal can have a nonzero cokernel. -/
+theorem index_filtrationDiagonal_of_le [Fintype ι] {l c : ι → ℤ} (h : l ≤ c)
+    (ht : ∀ i, Module.Finite K ((F i (l i)).Subquotient (F i (c i))))
+    (hl : Module.Finite K (intersectionStep F l))
+    (hq : Module.Finite K ((∀ i, M ⧸ F i (l i)) ⧸ LinearMap.range (filtrationDiagonal F l))) :
+    (filtrationDiagonal F c).index = (filtrationDiagonal F l).index -
+      ∑ i, (finrank K ((F i (l i)).Subquotient (F i (c i))) : ℤ) := by
+  rw [intersectionStep_def] at hl
+  simp only [filtrationDiagonal_def]
+  exact index_pi_mkQ_of_le (fun i ↦ F i (l i)) (fun i ↦ F i (c i)) (fun i ↦ ha i (h i))
+    hl (by rw [← filtrationDiagonal_def]; exact hq)
+
+variable [Fintype ι] {e : ℤ}
+
+include ha in
+/-- Comparing two tuples through their pointwise minimum gives a signed
+sum of interval dimensions for varying grades. -/
+theorem index_filtrationDiagonal {b : ι → ℤ}
+    (hb : Module.Finite K (intersectionStep F b))
+    (hq : Module.Finite K ((∀ i, M ⧸ F i (b i)) ⧸ LinearMap.range (filtrationDiagonal F b)))
+    (c : ι → ℤ)
+    (htb : ∀ i, Module.Finite K ((F i ((b ⊓ c) i)).Subquotient (F i (b i))))
+    (htc : ∀ i, Module.Finite K ((F i ((b ⊓ c) i)).Subquotient (F i (c i)))) :
+    (filtrationDiagonal F c).index = (filtrationDiagonal F b).index +
+      ∑ i, ((finrank K ((F i ((b ⊓ c) i)).Subquotient (F i (b i))) : ℤ) -
+        finrank K ((F i ((b ⊓ c) i)).Subquotient (F i (c i)))) := by
+  let l := b ⊓ c
+  have hl : l ≤ b := inf_le_left
+  have hc : l ≤ c := inf_le_right
+  have ht := finite_intersectionStep_of_le ha hl
+    (fun i ↦ by have := htb i; infer_instance) hb
+  let p := LinearMap.piMap fun i ↦ factor (ha i (hl i))
+  have he : p ∘ₗ filtrationDiagonal F b = filtrationDiagonal F l := by
+    exact piMap_factor_comp_filtrationDiagonal F ha hl
+  have hu : Module.Finite K ((∀ i, M ⧸ F i (l i)) ⧸ LinearMap.range (filtrationDiagonal F l)) := by
+    rw [← he, range_comp]
+    have hs : Function.Surjective p :=
+      Function.Surjective.piMap fun i ↦ factor_surjective (ha i (hl i))
+    have hqp : Module.Finite K ((∀ i, M ⧸ F i (l i)) ⧸ LinearMap.range p) := by
+      rw [range_eq_top.mpr hs]
+      infer_instance
+    infer_instance
+  rw [index_filtrationDiagonal_of_le ha hc htc ht hu,
+    index_filtrationDiagonal_of_le ha hl htb ht hu, Finset.sum_sub_distrib]
+  exact (sub_add_sub_cancel _ _ _).symm
+
+include ha hf hd in
+/-- For constant grade dimensions the signed change is the weighted sum
+of the changes in the bounds. -/
+theorem index_filtrationDiagonal_weighted {b : ι → ℤ}
+    (hb : Module.Finite K (intersectionStep F b))
+    (hq : Module.Finite K ((∀ i, M ⧸ F i (b i)) ⧸ LinearMap.range (filtrationDiagonal F b)))
+    (c : ι → ℤ) :
+    (filtrationDiagonal F c).index = (filtrationDiagonal F b).index -
+      ∑ i, (c i - b i) * (d i : ℤ) := by
+  have htb i := finite_filtrationInterval (ha i) (fun j _ ↦ hf i j)
+    (show (b ⊓ c) i ≤ b i from inf_le_left)
+  have htc i := finite_filtrationInterval (ha i) (fun j _ ↦ hf i j)
+    (show (b ⊓ c) i ≤ c i from inf_le_right)
+  rw [index_filtrationDiagonal ha hb hq c htb htc, sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  simp only [Pi.inf_apply]
+  rw [finrank_filtrationInterval (ha i) (fun j _ ↦ hf i j) (d i) (fun j _ ↦ hd i j)
+      (min_le_left (b i) (c i)),
+    finrank_filtrationInterval (ha i) (fun j _ ↦ hf i j) (d i) (fun j _ ↦ hd i j)
+      (min_le_right (b i) (c i))]
+  ring
+
+include ha hf hd in
+/-- Field criterion at the zero tuple, with arbitrary prescribed index.
+The reverse implication only uses the common lower bound. -/
+theorem index_filtrationDiagonal_zero_iff (hex : ∀ i, ⨆ j, F i j = ⊤) :
+    (Module.Finite K (intersectionStep F 0) ∧
+      Module.Finite K ((∀ i, M ⧸ F i 0) ⧸ LinearMap.range (filtrationDiagonal F 0)) ∧
+      (filtrationDiagonal F 0).index = e) ↔
+    ∃ n : ℕ, Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))) ∧
+      Module.Finite K (intersectionStep F (fun _ ↦ -(n : ℤ))) ∧
+      (finrank K (intersectionStep F (fun _ ↦ -(n : ℤ))) : ℤ) =
+        e + n * ∑ i, (d i : ℤ) := by
+  have he (n : ℕ) (hs : Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))))
+      (hn : Module.Finite K (intersectionStep F (fun _ ↦ -(n : ℤ)))) :
+      (filtrationDiagonal F 0).index = e ↔
+        (finrank K (intersectionStep F (fun _ ↦ -(n : ℤ))) : ℤ) =
+          e + n * ∑ i, (d i : ℤ) := by
+    have hq : Module.Finite K ((∀ i, M ⧸ F i (-(n : ℤ))) ⧸
+        LinearMap.range (filtrationDiagonal F (fun _ ↦ -(n : ℤ)))) := by
+      rw [range_eq_top.mpr hs]
+      infer_instance
+    rw [index_filtrationDiagonal_weighted ha hf hd hn hq 0, index_of_surjective hs,
+      ker_filtrationDiagonal, sub_eq_iff_eq_add, Finset.mul_sum]
+    simp
+  have ht (n : ℕ) (i : ι) :=
+    finite_filtrationInterval (ha i) (fun j _ ↦ hf i j) (show -(n : ℤ) ≤ 0 by simp)
+  constructor
+  · rintro ⟨h0, hc, hi⟩
+    obtain ⟨n, hs⟩ := exists_surjective_pi_mkQ ha hex 0
+    have hn := finite_intersectionStep_of_le ha
+      (show (fun _ ↦ -(n : ℤ)) ≤ (0 : ι → ℤ) from fun _ ↦ by simp)
+      (fun i ↦ by have := ht n i; infer_instance) h0
+    exact ⟨n, hs, hn, (he n hs hn).mp hi⟩
+  · rintro ⟨n, hs, hn, hi⟩
+    have hq : Module.Finite K ((∀ i, M ⧸ F i (-(n : ℤ))) ⧸
+        LinearMap.range (filtrationDiagonal F (fun _ ↦ -(n : ℤ)))) := by
+      rw [range_eq_top.mpr hs]
+      infer_instance
+    have hle : (fun _ ↦ -(n : ℤ)) ≤ (0 : ι → ℤ) := fun _ ↦ by simp
+    have h0 := finite_intersectionStep_of_ge ha hle
+    have hc := finite_cokernel_filtrationDiagonal_of_le ha hle (ht n) hq
+    exact ⟨h0, hc, (he n hs hn).mpr hi⟩
+
+end Submodule

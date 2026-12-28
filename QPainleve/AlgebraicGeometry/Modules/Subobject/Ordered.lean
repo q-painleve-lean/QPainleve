@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Descent
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat.Basic
 
 /-!
 # Ordered families of quasi-coherent subobjects under flat descent
@@ -47,10 +47,7 @@ def subobjectDescent : {V : Subobject M // (V : Y.Modules).IsQuasicoherent} ≃o
     fun i ↦ by
       have := V.property
       have hm : Mono ((pullback (f i)).map V.val.arrow) := inferInstance
-      simp only [imageSubobject_mono]
-      exact (SheafOfModules.isQuasicoherent (T i).ringCatSheaf).prop_of_iso
-        (Subobject.underlyingIso ((pullback (f i)).map V.val.arrow)).symm
-          (isQuasicoherent_pullback (f i) (V.val : Y.Modules)),
+      simpa only [pulled_eq_imageSubobject] using isQuasicoherent_pulled (f i) V.val hm,
       subobjectsAgree_pulled f V.val⟩
   have hr : ∀ V W, r V ≤ r W ↔ V ≤ W := by
     intro V W

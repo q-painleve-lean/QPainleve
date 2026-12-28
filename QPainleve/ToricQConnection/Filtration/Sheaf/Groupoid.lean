@@ -100,6 +100,32 @@ instance : (underlying (j := j) (w := w) (q := q) (c := c) (d := d) (e := e)).Fa
 @[simp] theorem underlying_map {V W : Filtered j w q c d e} (f : V ⟶ W) :
     underlying.map f = f.hom.iso.hom.hom := by rfl
 
+section
+
+variable {B : Y.Modules} [MonObj B] {b : I → (𝟙_ Y.Modules ⟶ B)}
+
+/-- Keep the carrier and its family of subobjects together, so that comparing
+actions on different algebras does not require reducing the transported module. -/
+def underlyingSteps (V : Filtered j w q c d e) :
+    Σ W : Y.Modules, I → ℤ → Subobject W := ⟨V.obj.W.X, V.obj.step⟩
+
+/-- Recover the carrier and the steps from a filtered object. -/
+theorem underlyingSteps_eq (V : Filtered j w q c d e) :
+    underlyingSteps V = ⟨V.obj.W.X, V.obj.step⟩ := by rfl
+
+/-- An intersection packaged with its carrier is determined by the steps.
+The statement also applies when two presentations use distinct algebras. -/
+theorem window_of_underlyingSteps {D' : Type*} {H : D' → Y.Modules}
+    {l : ∀ m, H m ⟶ B} {w' : D' → I → ℤ} {q' : Γ(Y, ⊤)ˣ} {d' : I → ℤ} {e' : ℤ}
+    {V : Filtered j w q c d e} {W : Filtered l w' q' b d' e'}
+    (h : underlyingSteps V = underlyingSteps W) (t : I → ℤ) :
+    (⟨V.obj.W.X, window V t⟩ : Σ T : Y.Modules, Subobject T) = ⟨W.obj.W.X, window W t⟩ := by
+  rw [window_eq_iInf, window_eq_iInf]
+  exact congrArg (fun s : Σ T : Y.Modules, I → ℤ → Subobject T ↦
+    (⟨s.1, ⨅ i, s.2 i (t i)⟩ : Σ T : Y.Modules, Subobject T)) h
+
+end
+
 /-- A module isomorphism lifts uniquely to the filtered groupoid precisely when
 it carries every step onto the corresponding step. -/
 theorem existsUnique_hom_iff {X Z : Filtered j w q c d e} (g : X.obj.W ≅ Z.obj.W) :

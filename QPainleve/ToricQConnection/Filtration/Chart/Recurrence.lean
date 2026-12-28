@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Sum
 import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.Data.Set.Finite.Lattice
+import QPainleve.Algebra.Module.Submodule.Directed
 
 /-!
 # Recurrence for the pole windows on a chart
@@ -68,12 +68,13 @@ theorem mem_iSup_poleBound_iff [Finite ι] (ha : ∀ i, Antitone (F i))
         obtain ⟨n, hn⟩ := exists_nsmul_lt hi k
         exact ⟨n, ha i (by simpa [min_eq_left hi.le, nsmul_eq_mul] using hn.le) hk⟩
       · exact ⟨0, by simpa using hx i hi⟩
-    change x ∈ (↑(⨆ n, intersectionStep F (poleBound b n)) : Set M)
-    rw [coe_iSup_of_directed _ (monotone_intersectionStep_poleBound ha b).directed_le]
-    simp only [intersectionStep_def, coe_iInf]
-    rw [Set.iUnion_iInter_of_monotone (s := fun i n ↦ (F i (poleBound b n i) : Set M))
-      (fun i _ _ h ↦ ha i (antitone_poleBound b h i))]
-    exact Set.mem_iInter.mpr fun i ↦ Set.mem_iUnion.mpr (he i)
+    simp only [intersectionStep_def]
+    rw [show (⨆ n, ⨅ i, F i (poleBound b n i)) = ⨅ i, ⨆ n, F i (poleBound b n i) from
+      iSup_iInf_eq_iInf_iSup_of_monotone (P := fun n i ↦ F i (poleBound b n i))
+        fun _ _ h i ↦ ha i (antitone_poleBound b h i)]
+    exact (mem_iInf _).mpr fun i ↦ (mem_iSup_of_directed _
+      (show Monotone fun n ↦ F i (poleBound b n i) from
+        fun _ _ h ↦ ha i (antitone_poleBound b h i)).directed_le).mpr (he i)
 
 /-- Pulling a pole window back by one shift inside the chart lowers the
 allowed pole order by one. -/

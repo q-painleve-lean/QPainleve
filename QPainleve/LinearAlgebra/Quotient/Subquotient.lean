@@ -9,12 +9,14 @@ public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.LinearAlgebra.Exact
 public import TauCeti.RingTheory.Flat.Extensions
 import QPainleve.Order.Sequence
+import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-!
-# Finiteness, projectivity and flatness of successive subquotients
+# Scalar maps, finiteness, projectivity and flatness of successive subquotients
 
 A nested pair gives a short exact sequence that splits over the ground ring
-when its last term is projective.
+when its last term is projective. Scalar actions on the quotient can be
+checked on representatives.
 -/
 
 public section
@@ -23,7 +25,33 @@ namespace Submodule
 
 open Subquotient
 
+/-- A scalar identity on a subquotient can be checked on its representatives. -/
+theorem Subquotient.map_eq_smul_id_iff {R M S : Type*} [Ring R] [AddCommGroup M]
+    [Module R M] [Semiring S] [SMul S R] [Module S M] [IsScalarTower S R M]
+    [SMulCommClass R S M]
+    {T : Module.End R M} {P Q : Submodule R M}
+    (hp : P ≤ P.comap T) (hq : Q ≤ Q.comap T) (a : S) :
+    Subquotient.map T hp hq = a • (LinearMap.id : Module.End R (P.Subquotient Q)) ↔
+      ∀ x ∈ P, T x - a • x ∈ Q := by
+  rw [LinearMap.ext_iff, (Q.comap P.subtype).mkQ_surjective.forall]
+  simp only [mkQ_apply, Subquotient.map_mk, LinearMap.smul_apply, LinearMap.id_apply,
+    ← Quotient.mk_smul, Subquotient.mk_eq_mk_iff, Submodule.coe_smul_of_tower, Subtype.forall]
+
 variable {A M : Type*} [Ring A] [AddCommGroup M] [Module A M] {L N : Submodule A M}
+
+namespace Subquotient
+
+/-- View the class of an element of P modulo Q inside M / Q. -/
+noncomputable def toQuotient (P Q : Submodule A M) : P.Subquotient Q →ₗ[A] M ⧸ Q :=
+  mapQ _ _ P.subtype le_rfl
+
+@[simp] theorem toQuotient_mk (P Q : Submodule A M) (x : P) :
+    toQuotient P Q (Quotient.mk x) = Quotient.mk x.val := by rfl
+
+theorem toQuotient_injective (P Q : Submodule A M) : Function.Injective (toQuotient P Q) :=
+  (mapQ_injective_iff _ Q P.subtype le_rfl).mpr le_rfl
+
+end Subquotient
 
 /-- For a chain `N ≤ L ≤ U`, the canonical maps `L/N → U/N → U/L` form a short
 exact sequence after restriction of scalars. -/

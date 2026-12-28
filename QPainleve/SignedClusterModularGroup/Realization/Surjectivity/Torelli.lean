@@ -85,7 +85,7 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
           ((M c₁).boundaryIdeal.support : Set (M c₁).surface)) ∧
       ∃ e : (M c₀).pair ≅ (M c₁).pair,
         ((boundaryIso e).boundaryCycleAction (M c₀).cycle (M c₁).cycle =
-           boundaryAction B d hd (op g)) ∧
+           boundaryAction B d (fun _ hi ↦ hd hi.eq) (op g)) ∧
         ∀ z, (M c₀).picardMarking ((toIsometry B d g).val z) =
           Additive.ofMul
             (LineBundleClass.pullback (surfaceIso e).hom ((M c₁).picardMarking z).toMul) := by

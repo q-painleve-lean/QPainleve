@@ -5,8 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Group.Parity
 public import TauCeti.Algebra.QuantumTorus.Basic
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.BaseChange
+import QPainleve.Algebra.MonoidAlgebra.Twisted.Coboundary.Basic
 import QPainleve.Algebra.Group.Commute
 import QPainleve.RingTheory.Coprime.Lemmas
 import Mathlib.Algebra.Divisibility.Prod
@@ -41,20 +43,23 @@ theorem ε_eq_zero_iff (m : ℤ × ℤ) : ε m = 0 ↔ Even m := by
 
 @[simp] theorem ε_zero : ε 0 = 0 := by decide
 
-@[simp] theorem ε_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (m : ℤ × ℤ) : ε (e m) = ε m := by
-  have h : ε (e m) = 0 ↔ ε m = 0 := by
-    rw [ε_eq_zero_iff, ε_eq_zero_iff]
-    exact IsSquare.map_iff (a := ofAdd m) (AddEquiv.toMultiplicative e)
-  rw [ε_def, ε_def] at h ⊢
-  split_ifs at * <;> omega
-
-@[simp] theorem ε_neg (m : ℤ × ℤ) : ε (-m) = ε m :=
-  ε_map (AddEquiv.neg _) m
-
 /-- The parity correction is one outside the doubled lattice. -/
 theorem ε_of_not_even {v : ℤ × ℤ} (h : ¬ Even v) : ε v = 1 := by
   rw [← ε_eq_zero_iff, ε_def] at h
   rw [ε_def, ite_eq_right (fun he ↦ h (ite_eq_left he))]
+
+/-- The computable correction on a pair of integers is the intrinsic parity. -/
+theorem ε_eq_parity (m : ℤ × ℤ) : ε m = parity m := by
+  by_cases hm : Even m
+  · rw [parity_of_even hm, ε_eq_zero_iff]
+    exact hm
+  · rw [parity_of_not_even hm, ε_of_not_even hm]
+
+@[simp] theorem ε_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (m : ℤ × ℤ) : ε (e m) = ε m := by
+  simpa only [ε_eq_parity] using parity_map e m
+
+@[simp] theorem ε_neg (m : ℤ × ℤ) : ε (-m) = ε m :=
+  ε_map (AddEquiv.neg _) m
 
 /-- The parity correction is one on a primitive character. -/
 theorem ε_of_isCoprime {a m : ℤ} (h : IsCoprime a m) : ε (a, m) = 1 :=
@@ -345,8 +350,8 @@ def squareEquiv (u : Rˣ) (hu : q = u ^ 2) :
 @[simp] theorem squareEquiv_symm_monomial (u : Rˣ) (hu : q = u ^ 2) (m : ℤ × ℤ) :
     (squareEquiv q u hu).symm (QuantumTorus.monomial u skew m) =
       ((u ^ ε m : Rˣ) : R) • Z q m := by
-  apply (squareEquiv q u hu).injective
-  simp [smul_smul, ← Units.val_mul]
+  simp only [squareEquiv, Z, QuantumTorus.monomial_def,
+    TwistedMonoidAlgebra.equivOfCoboundary_symm_of, toAdd_ofAdd, zpow_neg, inv_inv]
 
 /-- Ring maps from the integral torus agree if they agree on scalars and characters. -/
 theorem ringHom_ext {B : Type*} [Semiring B] {f g : Torus q →+* B}

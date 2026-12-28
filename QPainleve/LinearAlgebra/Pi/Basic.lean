@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Pi
 import QPainleve.Data.Set.Function
 
 /-!
-# Coordinatewise equivalences on products of modules
+# Products of modules, coordinatewise equivalences and increasing unions
 -/
 
 public section
@@ -29,3 +29,25 @@ theorem bijOn_piCongrRight_zero (e : ∀ i, V i ≃ₗ[R] W i) (s : Set I) :
   exact (e i).toEquiv.bijOn fun x ↦ by simp
 
 end LinearEquiv
+
+namespace Submodule
+
+/-- Finite products commute with increasing unions of submodules, including
+the empty product. -/
+theorem iSup_pi_of_monotone {ι R : Type*} [Finite ι] [Semiring R]
+    {J : Type*} [LinearOrder J] [Nonempty J]
+    {V : ι → Type*} [∀ i, AddCommMonoid (V i)] [∀ i, Module R (V i)]
+    (G : ∀ i, J → Submodule R (V i)) (hm : ∀ i, Monotone (G i)) :
+    (⨆ j, Submodule.pi Set.univ fun i ↦ G i j) =
+      Submodule.pi Set.univ fun i ↦ ⨆ j, G i j := by
+  have hd : Monotone fun j ↦ Submodule.pi Set.univ fun i ↦ G i j :=
+    fun _ _ h ↦ pi_mono fun i _ ↦ hm i h
+  apply SetLike.coe_injective
+  rw [coe_iSup_of_directed _ hd.directed_le]
+  change (⋃ j, Set.univ.pi fun i ↦ (G i j : Set (V i))) =
+    Set.univ.pi fun i ↦ (↑(⨆ j, G i j) : Set (V i))
+  rw [Set.iUnion_univ_pi_of_monotone (s := fun i j ↦ (G i j : Set (V i)))
+    fun i a b h ↦ hm i h]
+  simp only [coe_iSup_of_directed _ (hm _).directed_le]
+
+end Submodule

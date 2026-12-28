@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.GroupTheory.Commutator.IntegralPowers
+public import QPainleve.Algebra.Group.OrderedMonomial.Basic
 public import QPainleve.Algebra.Module.Submodule.Pointwise
 public import QPainleve.Algebra.Algebra.Units
 import TauCeti.Algebra.Group.Action.SemiconjBy
@@ -62,14 +62,9 @@ include h
 the same triangular factor in positive and negative transport. -/
 theorem zpow_shear (k i : ℤ) :
     (X ^ k * F) ^ i = C (q ^ (k * (i * (i - 1) / 2))) * X ^ (k * i) * F ^ i := by
-  have he : ⁅F, X⁆ = C q := commutatorElement_eq_iff_mul_eq.mpr h
-  have hx : Commute X ⁅F, X⁆ := by rw [he]; exact (Algebra.commute_units_map_left q _).symm
-  have hs : ⁅F, X ^ k⁆ = C (q ^ k) := by
-    rw [hx.commutatorElement_zpow_right, he, map_zpow]
-  have h₁ : Commute (X ^ k) ⁅F, X ^ k⁆ := hs.symm ▸ (Algebra.commute_units_map_left _ _).symm
-  have h₂ : Commute F ⁅F, X ^ k⁆ := hs.symm ▸ (Algebra.commute_units_map_left _ _).symm
-  rw [h₁.mul_zpow_eq_zpow_mul_zpow_mul_commutatorElement_zpow h₂, hs,
-    ← map_zpow, ← zpow_mul q, ← zpow_mul X, (Algebra.commute_units_map_left _ _).symm.eq, mul_assoc]
+  simpa only [one_mul, zpow_one, map_zpow, mul_assoc] using
+    (Algebra.commute_units_map_left q X).ordered_zpow
+      (Algebra.commute_units_map_left q F) h k 1 i
 
 /-- A unit renormalisation of the new shift simply raises that unit to the
 iteration exponent in addition to the triangular character factor. -/

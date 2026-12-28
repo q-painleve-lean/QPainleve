@@ -9,7 +9,7 @@ public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Basic
 import TauCeti.LinearAlgebra.Pi.Blocks
 import QPainleve.LinearAlgebra.Pi.Semiconj
 import TauCeti.RingTheory.LaurentSeries.DifferenceEquation.Horizontal.Basic
-import TauCeti.LinearAlgebra.Matrix.SemilinearMap
+import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Slope
 
 /-!
 # Horizontal morphisms between endpoint blocks
@@ -190,27 +190,10 @@ before imposing primitivity or any conditions on the dilation. -/
 theorem eq_zero_of_slope_ne {d : ℕ} [NeZero d] {b r s : ℤ}
     {L : (ZMod d → R⸨X⸩) →ₗ[R⸨X⸩] (ZMod m → R⸨X⸩)}
     (hL : Function.Semiconj L (frobenius d p τ b r s) (frobenius m p υ a ℓ n))
-    (hne : (a : ℚ) / m ≠ (b : ℚ) / d) : L = 0 := by
-  let X := LinearMap.toMatrix' L
-  let U := cyclicMonomialMatrix (m := m) a (weight υ a ℓ n)
-  let V := cyclicMonomialMatrix (m := d) b (weight τ b r s)
-  have he : X * V = U * X.map (rescale p) := by
-    let σ := (rescale p : R⸨X⸩ →+* R⸨X⸩)
-    have ht := (LinearMap.forall_map_apply_eq_iff_toMatrix_mul_eq
-      (Φ := V.mulVecSemilinear σ) (Ψ := U.mulVecSemilinear σ)
-      (e := Pi.basisFun _ _) (f := Pi.basisFun _ _) L).mp (fun x ↦ by
-        rw [Matrix.mulVecSemilinear_apply, Matrix.mulVecSemilinear_apply]
-        simpa only [frobenius_eq_mulVec] using! hL x)
-    simpa only [Matrix.toMatrix_basisFun_mulVecSemilinear, LinearMap.toMatrix_eq_toMatrix']
-      using! ht
-  have hV : IsUnit V := isUnit_cyclicMonomialMatrix _ _
-  apply LinearMap.toMatrix'.injective
-  rw [map_zero]
-  apply (sub_cyclicMonomialMatrix_mul_map_rescale_mul_inv_bijective a b
-    (weight υ a ℓ n) (weight τ b r s) p hne).injective
-  change X - U * X.map (rescale p) * V⁻¹ = 0 - U * (0 : Matrix _ _ _).map (rescale p) * V⁻¹
-  rw [← he, Matrix.mul_nonsing_inv_cancel_right _ _ ((Matrix.isUnit_iff_isUnit_det V).mp hV)]
-  simp
+    (hne : (a : ℚ) / m ≠ (b : ℚ) / d) : L = 0 :=
+  (hasLatticeSlope_frobenius (m := d) p τ b r s).eq_zero_of_ne
+    (hasLatticeSlope_frobenius (m := m) p υ a ℓ n)
+    (frobenius m p υ a ℓ n).injective hL (Ne.symm hne)
 
 omit h in
 /-- Distinct labels admit no horizontal maps. Only pairs with equal slopes

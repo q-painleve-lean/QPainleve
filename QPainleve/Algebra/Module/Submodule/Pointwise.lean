@@ -17,7 +17,32 @@ public section
 
 open scoped Pointwise
 
+/-- Scaling both sets by the same unit power preserves the inclusion of images. -/
+theorem LinearMap.image_zpow_smul_subset_iff {S M N : Type*} [Semiring S]
+    [AddCommMonoid M] [Module S M] [AddCommMonoid N] [Module S N]
+    {P : Set M} {Q : Set N} {f : M →ₗ[S] N} (z : Sˣ) (i j : ℤ) :
+    f '' (z ^ i • P) ⊆ z ^ (i + j) • Q ↔ f '' P ⊆ z ^ j • Q := by
+  rw [zpow_add, mul_smul, Set.image_smul_comm f (z ^ i) _
+    (fun x ↦ by rw [Units.smul_def, Units.smul_def, map_smul]),
+    Set.smul_set_subset_smul_set_iff]
+
 namespace Submodule
+
+/-- Semilinear maps which differ pointwise by a unit have the same image.
+The multiplier need not commute with the ground scalars. -/
+theorem map_eq_of_apply_eq_smul {R S M N C : Type*} [Semiring R] [Semiring S]
+    [AddCommMonoid M] [AddCommMonoid N] [Module R M] [Module S N]
+    {σ : R →+* S} [RingHomSurjective σ] (P : Submodule R M) {f g : M →ₛₗ[σ] N}
+    [Monoid C] [MulAction C N] [SMul C S] [IsScalarTower C S N]
+    {r : C} (hr : IsUnit r) (h : ∀ x, g x = r • f x) : P.map g = P.map f := by
+  obtain ⟨u, rfl⟩ := hr
+  apply le_antisymm
+  · rintro _ ⟨x, hx, rfl⟩
+    rw [h]
+    exact (P.map f).smul_of_tower_mem _ (mem_map_of_mem hx)
+  · rintro _ ⟨x, hx, rfl⟩
+    rw [← (P.map g).smul_mem_iff' u, Units.smul_def, ← h]
+    exact mem_map_of_mem hx
 
 variable {R S A M : Type*} [Semiring R] [Semiring S] [AddCommMonoid M]
     [Module R M] [Module S M] [SMul R S] [IsScalarTower R S M]

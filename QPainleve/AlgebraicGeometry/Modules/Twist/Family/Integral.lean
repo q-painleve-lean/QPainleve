@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Oriented
+public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Family.Cocone
 import TauCeti.Algebra.Group.Units.Basic
 

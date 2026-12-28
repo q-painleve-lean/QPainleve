@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.Restriction
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Action.Effective
+import QPainleve.AlgebraicGeometry.Modules.Descent.Action.Morphism
 
 /-!
 # Classifying actions by their restrictions
@@ -14,7 +15,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Descent.Action.Effective
 
 public noncomputable section
 
-open CategoryTheory AlgebraicGeometry
+open CategoryTheory MonoidalCategory AlgebraicGeometry
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Descent
 open scoped CategoryTheory.Obj
 
@@ -49,6 +50,27 @@ theorem eq_restrictDescentAction_iff (m : L) (r : G) :
         (((F[j]).mapMod A).obj { X := W.obj, mod := r }), t.hom.hom = (u[j]).inv := by
   rw [funext_iff]
   exact forall_congr' fun j ↦ Mod.eq_restrictAction_iff_exists_iso (F[j]) (a j) (u[j]) r (m j)
+
+/-- Equality of restricted actions makes the ambient identity linear on the cover.
+Epimorphisms of algebras suffice to detect that linearity globally. -/
+theorem restrictDescentAction_injective [∀ j, Epi (a j)]
+    (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y) :
+    Function.Injective (restrictDescentAction a e) := by
+  intro X X' hm
+  have hlin := (isModHom_iff_exists_local f hf a
+      (W := ({ X := W.obj, mod := X } : Mod Y.Modules A))
+      (Z := ({ X := W.obj, mod := X' } : Mod Y.Modules A)) (𝟙 W.obj)).mpr fun l ↦ by
+    obtain ⟨g, hg⟩ := (eq_restrictDescentAction_iff a e _ X).mp rfl l
+    obtain ⟨g', hg'⟩ := (eq_restrictDescentAction_iff a e _ X').mp hm l
+    refine ⟨g.inv ≫ g'.hom, ?_⟩
+    have he : (Mod.forget (B l)).mapIso g = (u[l]).symm := Iso.ext hg
+    exact ((pullback (f l)).map_id _).trans (by
+      change 𝟙 _ = ((Mod.forget (B l)).mapIso g).inv ≫ g'.hom.hom
+      erw [he, hg', Iso.symm_inv, Iso.hom_inv_id])
+  apply ModObj.ext
+  have he := hlin.smul_hom
+  erw [Category.comp_id, MonoidalLeftAction.actionHomRight_id, Category.id_comp] at he
+  exact he
 
 variable [∀ j, IsIso (a j)]
 

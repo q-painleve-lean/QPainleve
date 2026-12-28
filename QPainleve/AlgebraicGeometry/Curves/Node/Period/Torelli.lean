@@ -88,8 +88,9 @@ private theorem signedTorelli_of_ample_or_nef
     (hpos : (∃ H : LineBundleClass Y, H.IsAmple ∧ (G (Additive.ofMul H)).toMul.IsAmple) ∨
       ((K(X))⁻¹.IsNef k₀ g(X) ∧ (K(Y))⁻¹.IsNef k₀ g(Y) ∧
         Chow.classIntersectionNumber k₀ Y (K(Y))⁻¹ (K(Y))⁻¹ = 0)) :
-    Nonempty (SignedTorelliPairIso (D := D) (E := E) A C
-      (fun L ↦ (G (Additive.ofMul L)).toMul) act) :=
+    withRationalSurface[k₀,X,withRationalSurface[k₀,Y,
+      Nonempty (SurfacePair.SignedTorelliPairIso (M := .ofBoundary D)
+        (N := .ofBoundary E) A C G act)]] :=
   withRationalSurface[k₀,X,withRationalSurface[k₀,Y,by
   have hpres := D.hasToricPresentation_of_anticanonical_cycle k₀ (Pi.basisFun ℤ (Fin 2))
     (isIntegralLattice_intCast 2) A hD hcanD
@@ -111,8 +112,9 @@ specified boundary components and intertwining the signed periods is induced
 by a pair isomorphism with the given action on the ordered branches. -/
 theorem exists_pair_iso_of_root_free_signed_boundary_period
     {H : LineBundleClass Y} (hH : H.IsAmple) (hGH : (G (Additive.ofMul H)).toMul.IsAmple) :
-    Nonempty (SignedTorelliPairIso (D := D) (E := E) A C
-      (fun L ↦ (G (Additive.ofMul L)).toMul) act) :=
+    withRationalSurface[k₀,X,withRationalSurface[k₀,Y,
+      Nonempty (SurfacePair.SignedTorelliPairIso (M := .ofBoundary D)
+        (N := .ofBoundary E) A C G act)]] :=
   signedTorelli_of_ample_or_nef D A C hD hE act G hclass hcanD hcanE hrootD hrootE hperiod
     (Or.inl ⟨H, hH, hGH⟩)
 
@@ -122,8 +124,9 @@ the prescribed Picard pullback and branch action. -/
 theorem exists_pair_iso_of_root_free_signed_boundary_period_of_nef
     (hnefD : (K(X))⁻¹.IsNef k₀ g(X)) (hnefE : (K(Y))⁻¹.IsNef k₀ g(Y))
     (hsq : Chow.classIntersectionNumber k₀ Y (K(Y))⁻¹ (K(Y))⁻¹ = 0) :
-    Nonempty (SignedTorelliPairIso (D := D) (E := E) A C
-      (fun L ↦ (G (Additive.ofMul L)).toMul) act) :=
+    withRationalSurface[k₀,X,withRationalSurface[k₀,Y,
+      Nonempty (SurfacePair.SignedTorelliPairIso (M := .ofBoundary D)
+        (N := .ofBoundary E) A C G act)]] :=
   signedTorelli_of_ample_or_nef D A C hD hE act G hclass hcanD hcanE hrootD hrootE hperiod
     (Or.inr ⟨hnefD, hnefE, hsq⟩)
 

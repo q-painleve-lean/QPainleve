@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Image
-public import TauCeti.AlgebraicGeometry.Modules.Sheaf
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
+public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Basic
 import TauCeti.CategoryTheory.Subobject.Limits
 
 /-!
@@ -33,6 +34,13 @@ variable {T S : Scheme.{u}} {M : Y.Modules} {I : Type v}
 /-- The pullback subobject is computed as an image of the pulled back inclusion. -/
 theorem pulled_eq_imageSubobject (f : T ⟶ Y) (U : Subobject M) :
     pulled f U = imageSubobject ((pullback f).map U.arrow) := by rfl
+
+@[simp] theorem pulled_bot (f : T ⟶ Y) : pulled f (⊥ : Subobject M) = ⊥ := by
+  simp [pulled_eq_imageSubobject]
+
+@[simp] theorem pulled_top (f : T ⟶ Y) : pulled f (⊤ : Subobject M) = ⊤ := by
+  rw [pulled_eq_imageSubobject, imageSubobject_eq_top_iff_epi]
+  infer_instance
 
 /-- Pulling back an image subobject gives the image of the pulled back map. -/
 theorem pulled_imageSubobject (f : T ⟶ Y) {N : Y.Modules} (a : N ⟶ M) :
@@ -67,6 +75,18 @@ of any subobject, even when the first pullback fails to preserve its inclusion. 
       pulled (g ≫ f) U := by
   rw [pulled_eq_imageSubobject, pulled_eq_imageSubobject, pulled_eq_imageSubobject]
   exact Functor.imageSubobject_map_comp_of_iso (pullbackComp g f) U.arrow
+
+/-- Pulling a subobject around either side of a commutative square gives the same
+subobject under the canonical pullback comparison, without a flatness assumption. -/
+theorem pulled_commSq {Y T U V : Scheme.{u}} {M : Y.Modules} (W : Subobject M)
+    {p : T ⟶ U} {q : T ⟶ V} {g : U ⟶ Y} {h : V ⟶ Y} (s : CommSq p q g h) :
+    Subobject.mapIsoToOrderIso ((pullbackCompIsoOfCommSq s).app M) (pulled p (pulled g W)) =
+      pulled q (pulled h W) := by
+  rw [pulled_eq_imageSubobject g W, pulled_eq_imageSubobject h W,
+    pulled_eq_imageSubobject p, pulled_eq_imageSubobject q]
+  exact (Functor.imageSubobject_map_comp_of_iso (pullbackCompIsoOfCommSq s) W.arrow).trans
+    (Functor.imageSubobject_map_imageSubobject_arrow (pullback q)
+      ((pullback h).map W.arrow)).symm
 
 /-- Base change by image is monotone. -/
 theorem pulled_mono (f : T ⟶ Y) : Monotone (pulled f (M := M)) := by
@@ -143,18 +163,34 @@ theorem pulledCompInfIso_hom_arrow (g : S ⟶ T) (f : T ⟶ Y) (U : I → Subobj
   rw [Iso.trans_hom, Category.assoc]
   simp only [Subobject.isoOfEq, Subobject.ofLE_arrow, Subobject.mapIsoToOrderIsoObjIso_hom_arrow]
 
+/-- The canonical surjection onto the image of a pulled-back subobject. -/
+def pulledEpi (f : T ⟶ Y) (U : Subobject M) :
+    (pullback f).obj (U : Y.Modules) ⟶ (pulled f U : T.Modules) :=
+  factorThruImageSubobject ((pullback f).map U.arrow) ≫
+    (Subobject.isoOfEq _ _ (pulled_eq_imageSubobject f U).symm).hom
+
+instance (f : T ⟶ Y) (U : Subobject M) : Epi (pulledEpi f U) := by
+  unfold pulledEpi
+  infer_instance
+
+@[reassoc (attr := simp)] theorem pulledEpi_arrow (f : T ⟶ Y) (U : Subobject M) :
+    pulledEpi f U ≫ (pulled f U).arrow = (pullback f).map U.arrow := by
+  simp only [pulledEpi, Category.assoc, Subobject.isoOfEq, Subobject.ofLE_arrow,
+    imageSubobject_arrow_comp]
+
 /-- Whenever the inclusion remains monic, the pullback of its domain identifies
 canonically with the underlying module of the pulled subobject. -/
 def pulledIso (f : T ⟶ Y) (U : Subobject M) (h : Mono ((pullback f).map U.arrow)) :
     (pullback f).obj (U : Y.Modules) ≅ (pulled f U : T.Modules) := by
-  exact asIso (factorThruImageSubobject ((pullback f).map U.arrow)) ≪≫
-    Subobject.isoOfEq _ _ (pulled_eq_imageSubobject f U).symm
+  have : Mono (pulledEpi f U) := mono_of_mono_fac (pulledEpi_arrow f U)
+  have : IsIso (pulledEpi f U) := isIso_of_mono_of_epi _
+  exact asIso (pulledEpi f U)
 
 /-- The pullback identification is compatible with the original inclusion. -/
 @[reassoc (attr := simp)]
 theorem pulledIso_hom_arrow (f : T ⟶ Y) (U : Subobject M) (h : Mono ((pullback f).map U.arrow)) :
     (pulledIso f U h).hom ≫ (pulled f U).arrow = (pullback f).map U.arrow := by
-  simp [pulledIso]
+  simp only [pulledIso, asIso_hom, pulledEpi_arrow]
 
 /-- Universal injectivity is invariant under ambient isomorphisms. -/
 theorem mono_stepIso {N : Y.Modules} (e : M ≅ N) (U : Subobject M) (f : T ⟶ Y)
@@ -164,5 +200,21 @@ theorem mono_stepIso {N : Y.Modules} (e : M ≅ N) (U : Subobject M) (f : T ⟶ 
     (Subobject.mapIsoToOrderIsoObjIso_hom_arrow e U)
   rw [he, Functor.map_comp, Functor.map_comp]
   infer_instance
+
+/-- A quasicoherent subobject stays quasicoherent when pullback
+preserves its inclusion. -/
+theorem isQuasicoherent_pulled (f : T ⟶ Y) (U : Subobject M) [(U : Y.Modules).IsQuasicoherent]
+    (h : Mono ((pullback f).map U.arrow)) : (pulled f U : T.Modules).IsQuasicoherent :=
+  (SheafOfModules.isQuasicoherent T.ringCatSheaf).prop_of_iso
+    (pulledIso f U h) (isQuasicoherent_pullback f _)
+
+/-- A scalar relation on an interval is preserved under arbitrary pullback. -/
+theorem pulled_factors_sub_smul (f : T ⟶ Y) {b : M ⟶ M} {r : Γ(Y, ⊤)} {U V : Subobject M}
+    (h : V.Factors (U.arrow ≫ (b - M.globalSectionsSmul r))) :
+    (pulled f V).Factors ((pulled f U).arrow ≫
+      ((pullback f).map b - ((pullback f).obj M).globalSectionsSmul (f.appTop r))) := by
+  have H := pulled_factors f h
+  rw [Functor.map_sub, pullback_map_globalSectionsSmul] at H
+  exact H
 
 end AlgebraicGeometry.Scheme.Modules

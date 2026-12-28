@@ -79,8 +79,8 @@ theorem scalar {c : 𝟙_ Y.Modules ⟶ A} {r : Γ(Y, ⊤)} {U V : Subobject W.X
     (h : V.Factors (U.arrow ≫ (operator W c - W.X.globalSectionsSmul r))) :
     (pulled f V).Factors ((pulled f U).arrow ≫
       (operator W' (ε F ≫ (F).map c) - (W').X.globalSectionsSmul (f.appTop r))) := by
-  have ht := pulled_factors f h
-  rw [Functor.map_sub, pullback_map_globalSectionsSmul, ← operator_map] at ht
+  have ht := pulled_factors_sub_smul f h
+  rw [← operator_map] at ht
   exact ht
 
 section

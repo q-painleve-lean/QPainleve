@@ -149,6 +149,10 @@ boundary ideals. -/
 def imagePairIso (e : P.pair ≅ Q.pair) : P.boundaryIdeal.subscheme ≅ Q.boundaryIdeal.subscheme :=
   (Arrow.leftFunc ⋙ Over.forget S).mapIso (mapImageArrowIso e)
 
+/-- The map on boundary images is the left component of the induced arrow isomorphism. -/
+theorem imagePairIso_hom (e : P.pair ≅ Q.pair) :
+    (imagePairIso e).hom = (mapImageArrowIso e).hom.left.left := (rfl)
+
 instance (e : P.pair ≅ Q.pair) : (imagePairIso e).hom.IsOver S :=
   ⟨Over.w (mapImageArrowIso e).hom.left⟩
 
@@ -216,18 +220,6 @@ theorem imagePairIso_trans (e : M.pair ≅ N.pair) (f : N.pair ≅ O.pair) :
     imagePairIso (e ≪≫ f) = imagePairIso e ≪≫ imagePairIso f := by
   simp [imagePairIso]
   rfl
-
-/-- An isomorphism between the two image immersions lifts uniquely to the given
-closed boundaries with the same maps on the surfaces and image subschemes. -/
-theorem existsUnique_pairIso_of_image (M N : SurfacePair k)
-    (e : Arrow.mk (M.boundaryIdeal.subschemeι.asOver S) ≅
-      Arrow.mk (N.boundaryIdeal.subschemeι.asOver S)) :
-    ∃! f : M.pair ≅ N.pair, (surfaceIso f).hom = e.hom.right.left ∧
-      imagePairIso f = (Arrow.leftFunc ⋙ Over.forget S).mapIso e := by
-  obtain ⟨f, ⟨hf, hi⟩, _⟩ := existsUnique_arrowIso_of_image M.pair N.pair e
-  refine ⟨f, ⟨congrArg Over.Hom.left hf, ?_⟩,
-    fun _ h ↦ surfaceIso_injective (Iso.ext (h.1.trans (congrArg Over.Hom.left hf).symm))⟩
-  rw [imagePairIso, hi]
 
 open Scheme Scheme.IdealSheafData
 
