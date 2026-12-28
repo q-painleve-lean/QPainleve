@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
-import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner
-import TauCeti.Algebra.Group.Action.Pow
+import QPainleve.Algebra.QuantumTorus.Intertwiner
 
 /-! # Testing intertwiners and preservation of equivariant families on a ray -/
 
@@ -44,14 +43,11 @@ theorem intertwines_iff_ray :
   have hv (x : M) : e ((p).F • x) = (p').F • e x := by
     change e ((p).F.val x) = (p').F.val (e x)
     rw [rayOperatorEquiv_F, rayOperatorEquiv_F, hf x]
-  apply (semiconj_iff_of a b e).mpr
-  intro n x
-  change e (a (of (ofAdd n.toAdd)) x) = b (of (ofAdd n.toAdd)) (e x)
-  rw [apply_of_eq_ordered o h q hm a n.toAdd, apply_of_eq_ordered o h q hm b n.toAdd,
-    LinearMap.smul_apply, LinearMap.smul_apply, map_smul]
-  congr 1
-  exact (apply_zpow_smul hu _ _).trans (congrArg (fun y ↦ (p').X ^ n.toAdd v • y)
-    (apply_zpow_smul hv _ _))
+  have H := (Operators.semiconj_lift_iff (p) (p') e).mpr ⟨hu, hv⟩
+  intro z
+  have hz := H (coordinateEquiv o h q (o.rayBasis_orientation h hm) z)
+  rwa [← rayOperatorEquiv_symm_apply, ← rayOperatorEquiv_symm_apply,
+    Equiv.symm_apply_apply, Equiv.symm_apply_apply] at hz
 
 variable {a b e} {P : ℤ → Submodule R M} {Q : ℤ → Submodule R M'}
 
