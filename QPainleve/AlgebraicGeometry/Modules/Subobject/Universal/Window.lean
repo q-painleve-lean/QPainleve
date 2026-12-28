@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Step
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 
 /-!
@@ -14,7 +14,7 @@ public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 
 public noncomputable section
 
-open CategoryTheory QPainleve
+open CategoryTheory
 
 namespace AlgebraicGeometry.Scheme.Modules.Filtration
 

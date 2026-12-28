@@ -72,13 +72,6 @@ theorem windowPair_configuration :
     Fiber.fiberInclusion.obj ((Fiber.projection (forget P) (forget Ω) V).obj pair) =
       (⟨V, x⟩ : ∫ᶜ Ω) := by rfl
 
-/-- The arrow in the configuration fibre is the base component of the original
-arrow. The comparison with the stack projection is natural by
-`totalProjectionToFiberIso`. -/
-@[simp] theorem windowProjection_map (a b : (W).obj ⟨op V⟩) (g : a ⟶ b) :
-    Fiber.fiberInclusion.map ((Fiber.projection (forget P) (forget Ω) V).map g) =
-      (Fiber.fiberInclusion.map g).base := by rfl
-
 /-- The pullback retains the pullback of the entire configuration. -/
 theorem windowPair_pullback_base :
     (Fiber.fiberInclusion.obj (((W).map f.op.toLoc).toFunctor.obj pair)).base =

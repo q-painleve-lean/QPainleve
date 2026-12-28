@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Functor
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar
+public import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
 
 /-! # Scalar automorphisms and the character on a rank-one window -/
 
@@ -27,9 +28,10 @@ local notation "s" => labelledScalars P V
 /-- Scalar automorphisms have weight one on every window, without an
 Euler characteristic condition. -/
 @[simp] theorem windowIso_hom_scalar (u : Γ(Y, ⊤)ˣ) :
-    (windowIso t (s u).asIso.hom).hom = (window V t : Y.Modules).globalSectionsSmul u := by
+    (Mod.Labelled.windowIso t (s u).asIso.hom.hom).hom =
+      (window V t : Y.Modules).globalSectionsSmul u := by
   apply (cancel_mono (window V t).arrow).mp
-  exact (windowIso_hom_arrow t (s u).asIso.hom).trans
+  exact (Mod.Labelled.windowIso_hom_arrow t (s u).asIso.hom.hom).trans
     ((congrArg ((window V t).arrow ≫ ·) (labelledScalars_hom _ _ u)).trans
       (globalSectionsSmul_naturality _ _).symm)
 
@@ -43,9 +45,9 @@ def windowCharacter : Aut V →* Γ(Y, ⊤)ˣ :=
 
 theorem windowCharacter_spec (a : Aut V) :
     (window V t : Y.Modules).globalSectionsSmul (windowCharacter V t hV a) =
-      (windowIso t a.asIso.hom).hom := by
+      (Mod.Labelled.windowIso t a.asIso.hom.hom).hom := by
   let _ := hV
-  simp [windowCharacter, Iso.conjAut, windowFunctor_map]
+  simp [windowCharacter, Iso.conjAut]
 
 /-- The scalar subgroup is split by any invertible window. -/
 @[simp] theorem windowCharacter_scalar (u : Γ(Y, ⊤)ˣ) :
@@ -60,10 +62,10 @@ include hV in
 inducing a prescribed identification of the window lines. -/
 theorem existsUnique_scalar_normalization {W : P.FullSubcategory} (a : W ⟶ V)
     (b : (window W t : Y.Modules) ≅ (window V t : Y.Modules)) :
-    ∃! u : Γ(Y, ⊤)ˣ, (windowIso t (a ≫ (s u).asIso.hom)).hom = b.hom := by
+    ∃! u : Γ(Y, ⊤)ˣ, (Mod.Labelled.windowIso t (a.hom ≫ (s u).asIso.hom.hom)).hom = b.hom := by
   let _ := hV
-  simp only [windowIso_comp, windowIso_hom_scalar]
-  exact existsUnique_comp_globalSectionsSmul_eq _ (windowIso t a) b
+  simp only [Mod.Labelled.windowIso_comp, windowIso_hom_scalar]
+  exact existsUnique_comp_globalSectionsSmul_eq _ (Mod.Labelled.windowIso t a.hom) b
 
 include hV in
 /-- Scalar automorphisms are detected by the line window. -/
@@ -79,8 +81,9 @@ theorem windowCharacter_eq_of_intertwines {W : P.FullSubcategory}
   let _ := hV
   apply Units.ext
   apply globalSectionsSmul_injective (window V t : Y.Modules)
-  apply (cancel_mono (windowIso t a).hom).mp
+  apply (cancel_mono (Mod.Labelled.windowIso t a.hom).hom).mp
   rw [windowCharacter_spec, globalSectionsSmul_naturality, windowCharacter_spec]
-  rw [← windowIso_comp, h, windowIso_comp]
+  have ha : x.asIso.hom.hom ≫ a.hom = a.hom ≫ y.asIso.hom.hom := congrArg (·.hom) h
+  rw [← Mod.Labelled.windowIso_comp, ha, Mod.Labelled.windowIso_comp]
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered

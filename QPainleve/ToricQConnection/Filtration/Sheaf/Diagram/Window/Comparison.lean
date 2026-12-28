@@ -50,9 +50,17 @@ theorem windowBaseChange_hom_arrow (f : X ⟶ Y) (M : E.Fibre w d e Y) :
   exact Filtered.windowBaseChange_hom_arrow (S.map f) (algebraAtMap A f).hom
     (E.transition f) (E.transition_map f) (E.map_q f) (E.map_section f) t ht M
 
+@[reassoc (attr := simp)]
+theorem windowBaseChange_inv_arrow (f : X ⟶ Y) (M : E.Fibre w d e Y) :
+    (E.windowBaseChange w d e t ht f M).inv ≫ (window ((B f).obj M) t).arrow =
+      (pullback (S.map f)).map (window M t).arrow := by
+  exact ((E.windowBaseChange w d e t ht f M).inv_comp_eq).mpr
+    (E.windowBaseChange_hom_arrow w d e t ht f M).symm
+
 @[reassoc] theorem windowBaseChange_naturality (f : X ⟶ Y) {M N : E.Fibre w d e Y} (a : M ⟶ N) :
-    (windowIso t ((B f).map a)).hom ≫ (E.windowBaseChange w d e t ht f N).hom =
-      (E.windowBaseChange w d e t ht f M).hom ≫ (pullback (S.map f)).map (windowIso t a).hom := by
+    (Mod.Labelled.windowIso t ((B f).map a).hom).hom ≫ (E.windowBaseChange w d e t ht f N).hom =
+      (E.windowBaseChange w d e t ht f M).hom ≫
+        (pullback (S.map f)).map (Mod.Labelled.windowIso t a.hom).hom := by
   exact Filtered.windowBaseChange_naturality (S.map f) (algebraAtMap A f).hom
     (E.transition f) (E.transition_map f) (E.map_q f) (E.map_section f) t ht a
 
@@ -62,8 +70,10 @@ def windowNaturality (f : X ⟶ Y) :
   NatIso.ofComponents (fun M ↦ eqToIso (windowFunctor_obj t ((B f).obj M)) ≪≫
       E.windowBaseChange w d e t ht f M ≪≫
         (pullback (S.map f)).mapIso (eqToIso (windowFunctor_obj t M).symm)) fun {M N} a ↦ by
-    simp only [Functor.comp_map, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom,
-      windowFunctor_map, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    rw [Functor.comp_map, windowFunctor_map,
+      Functor.comp_map, windowFunctor_map]
+    simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Category.assoc,
+      eqToHom_trans_assoc, eqToHom_refl,
       Category.id_comp, windowBaseChange_naturality_assoc, ← Functor.map_comp]
 
 @[simp] theorem windowNaturality_hom_app (f : X ⟶ Y) (M : E.Fibre w d e Y) :

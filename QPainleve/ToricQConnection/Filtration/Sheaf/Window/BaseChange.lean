@@ -48,26 +48,36 @@ theorem mono_window (M : M₀) (h : e - t ⬝ᵥ d ≠ 0) : Mono ((pullback f).m
 /-- Recomputing the intersection after base change gives the pullback of a nonzero window. -/
 def windowBaseChange (M : M₀) :
     (window ((F).obj M) t : T.Modules) ≅ (pullback f).obj (window M t) := by
-  exact Subobject.isoOfEq _ _ (baseChange_window_of_ne_zero f a p hp hq hc M t ht) ≪≫
-    (pulledIso f _ (mono_window f t M ht)).symm
+  have h := allWindows_iff.mp (filteredAt_iff.mp M.property).2 t
+  exact Subobject.isoOfEq _ _ (baseChange_window f a p hp hq hc M t) ≪≫
+    (h.comparisonIso ht f).symm ≪≫
+      (pullback f).mapIso (Subobject.isoOfEq _ _ (window_eq_iInf M t).symm)
 
 local notation "T₀" => windowBaseChange (w := w) (d := d) (e := e) f a p hp hq hc t ht
 
 @[reassoc (attr := simp)]
+theorem windowBaseChange_inv_arrow (M : M₀) :
+    (T₀ M).inv ≫ (window ((F).obj M) t).arrow = (pullback f).map (window M t).arrow := by
+  have cmp := allWindows_iff.mp (filteredAt_iff.mp M.property).2 t
+  have he := baseChange_window f a p hp hq hc M t
+  have h₁ := Subobject.ofLE_arrow (show _ ≤ _ from le_of_eq he.symm)
+  have h₂ := Subobject.ofLE_arrow (show _ ≤ _ from le_of_eq (window_eq_iInf M t))
+  erw [windowBaseChange, Iso.trans_inv, Iso.trans_inv, Category.assoc, Category.assoc, h₁,
+    Iso.symm_inv, cmp.comparisonIso_hom_arrow ht f, Functor.mapIso_inv, ← Functor.map_comp, h₂]
+
+@[reassoc (attr := simp)]
 theorem windowBaseChange_hom_arrow (M : M₀) :
     (T₀ M).hom ≫ (pullback f).map (window M t).arrow = (window ((F).obj M) t).arrow := by
-  erw [windowBaseChange, Iso.trans_hom, Category.assoc, Iso.symm_hom,
-    ← pulledIso_hom_arrow f (window M t) (mono_window f t M ht), Iso.inv_hom_id_assoc,
-    Subobject.isoOfEq, Subobject.ofLE_arrow]
-  rfl
+  symm
+  exact ((T₀ M).inv_comp_eq).mp (windowBaseChange_inv_arrow f a p hp hq hc t ht M)
 
 @[reassoc] theorem windowBaseChange_naturality {M N : M₀} (g : M ⟶ N) :
-    (windowIso t ((F).map g)).hom ≫ (T₀ N).hom =
-      (T₀ M).hom ≫ (pullback f).map (windowIso t g).hom := by
+    (Mod.Labelled.windowIso t ((F).map g).hom).hom ≫ (T₀ N).hom =
+      (T₀ M).hom ≫ (pullback f).map (Mod.Labelled.windowIso t g.hom).hom := by
   let _ := mono_window f t N ht
   apply (cancel_mono ((pullback f).map (window N t).arrow)).mp
-  erw [Category.assoc, windowBaseChange_hom_arrow, windowIso_hom_arrow,
-    Category.assoc, ← Functor.map_comp, windowIso_hom_arrow, Functor.map_comp,
+  erw [Category.assoc, windowBaseChange_hom_arrow, Mod.Labelled.windowIso_hom_arrow,
+    Category.assoc, ← Functor.map_comp, Mod.Labelled.windowIso_hom_arrow, Functor.map_comp,
     windowBaseChange_hom_arrow_assoc]
   rfl
 

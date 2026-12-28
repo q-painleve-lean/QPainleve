@@ -55,7 +55,21 @@ local notation "O" X:arg => LocallyDiscrete.mk (op X)
 
 namespace Diagram
 
-variable {A} (E : Diagram A I D) (w : D → I → ℤ) [Fintype I] (d : I → ℤ) (e : ℤ)
+variable {A} (E : Diagram A I D)
+
+/-- A chosen surjective comparison of the generators along a base map. -/
+def transition (f : X ⟶ Y) (m : D) : E.L X m ⟶ (pullback (S.map f)).obj (E.L Y m) :=
+  (E.exists_transition f m).choose
+
+instance epi_transition (f : X ⟶ Y) (m : D) : Epi (E.transition f m) :=
+  (E.exists_transition f m).choose_spec.1
+
+/-- The transition respects the generator maps to the algebra. -/
+@[reassoc] theorem transition_map (f : X ⟶ Y) (m : D) :
+    E.j X m ≫ (algebraAtMap A f).hom = E.transition f m ≫ (pullback (S.map f)).map (E.j Y m) :=
+  (E.exists_transition f m).choose_spec.2
+
+variable (w : D → I → ℤ) [Fintype I] (d : I → ℤ) (e : ℤ)
 
 /-- The conditions on each fibre of the diagram. -/
 @[expose] def property : (A.labelled I ℤ).ObjectProperty where

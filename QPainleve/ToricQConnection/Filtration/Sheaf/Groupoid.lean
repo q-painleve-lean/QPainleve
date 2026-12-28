@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
-import TauCeti.AlgebraicGeometry.LineBundle.Pullback
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Step
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Basic
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Basic
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic

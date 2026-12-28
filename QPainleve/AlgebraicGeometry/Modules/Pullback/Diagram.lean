@@ -96,6 +96,7 @@ theorem _root_.TauCeti.AlgebraicGeometry.Descent.modulesPseudofunctor_mapId'_inv
 section
 
 open MonoidalCategory CategoryTheory.Functor.LaxMonoidal
+open scoped CategoryTheory.Obj
 
 variable {S} (A : Pseudofunctor.MonoidFamily (overDiagram S))
 
@@ -107,6 +108,11 @@ abbrev algebraAt (X : C) : Mon (S.obj X).Modules := A.obj (O X)
 /-- The comparison of scalars for a morphism in the diagram. -/
 abbrev algebraAtMap (f : X ⟶ Y) : algebraAt A X ⟶ (pullback (S.map f)).mapMon.obj (algebraAt A Y) :=
   A.map f.op.toLoc
+
+/-- The comparison of algebras along a diagram arrow preserves the monoid structure. -/
+instance algebraAtMap_isMonHom (f : X ⟶ Y) :
+    IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
+  (algebraAtMap A f).isMonHom_hom
 
 end
 
