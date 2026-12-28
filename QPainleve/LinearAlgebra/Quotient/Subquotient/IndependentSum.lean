@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import QPainleve.Order.CompleteLattice
 import QPainleve.Order.SupIndep
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 

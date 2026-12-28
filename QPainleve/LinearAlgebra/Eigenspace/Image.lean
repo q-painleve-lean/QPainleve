@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Eigenspace.Independent
+import QPainleve.Order.GaloisConnection
 import QPainleve.Order.SupIndep
 
 /-! # Images of primary components under intertwining maps -/
