@@ -51,6 +51,11 @@ def pointEvaluation (hp : (f.eval (C w)).eval ξ = 0) : AdjoinRoot f →ₐ[R] R
 @[simp] theorem pointEvaluation_root : pointEvaluation hp (root f) = w := by
   simp [pointEvaluation]
 
+/-- On polynomial representatives, first evaluate the fibre and then the base variable. -/
+@[simp] theorem pointEvaluation_mk (p : R[X][X]) :
+    pointEvaluation hp (mk f p) = (p.eval (C w)).eval ξ := by
+  simpa [pointEvaluation] using (eval₂_at_apply (p := p) (aeval ξ).toRingHom (C w))
+
 /-- The two differences cut out the full kernel, with no smoothness hypothesis. -/
 theorem ker_pointEvaluation :
     RingHom.ker (pointEvaluation hp : AdjoinRoot f →+* R) = pointIdeal f ξ w := by
@@ -60,6 +65,12 @@ theorem ker_pointEvaluation :
     exact algHom_ext' (Polynomial.algHom_ext (he _ (by simp))) (he _ (by simp))
   rw [(pointEvaluation hp).ker_eq_span_of_ext hs, Set.image_pair, pointIdeal_eq]
   simp [AdjoinRoot.algebraMap_eq', Polynomial.algebraMap_eq]
+
+/-- The point ideal consists of the functions vanishing at the chosen point. -/
+theorem mem_pointIdeal_iff {x : AdjoinRoot f} :
+    x ∈ pointIdeal f ξ w ↔ pointEvaluation hp x = 0 := by
+  rw [← ker_pointEvaluation hp, RingHom.mem_ker]
+  rfl
 
 include hp in
 /-- Numerators for maps out of the point ideal, with base difference as denominator. -/
@@ -113,10 +124,10 @@ def pole (hf : f.Monic) (hp : (f.eval (C w)).eval ξ = 0) :
     pole hf hp (fiberGenerator f ξ w) = -of f (baseQuotient f ξ w) := by
   apply regular_baseGenerator hf ξ w
   dsimp only
-  have hh := (pointIdeal f ξ w).smul_linearMap_apply (pole hf hp)
-    (baseGenerator f ξ w).property (fiberGenerator f ξ w)
-  rw [smul_eq_mul, smul_eq_mul, mul_comm (fiberGenerator f ξ w : AdjoinRoot f)] at hh
-  rw [hh, pole_base, coe_fiberGenerator, coe_baseGenerator, mul_neg,
+  unfold pole
+  refine (Ideal.mul_dualEquivColon_symm_apply (baseGenerator f ξ w)
+    (regular_baseGenerator hf ξ w) _ _).trans ?_
+  rw [Subtype.coe_mk, coe_fiberGenerator, coe_baseGenerator, mul_neg,
     ← map_mul, mul_baseQuotient f ξ w hp, mul_comm]
   have h := congrArg (mk f) (mul_polar f w)
   simpa only [map_mul, map_sub, mk_C, mk_X, mk_self, zero_sub] using h
