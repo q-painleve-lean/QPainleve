@@ -44,7 +44,7 @@ def baseChangeAction : twistedMonoidAlgebra S G β →ₐ[S] Module.End S (S ⊗
 
 /-- After identifying the extended line with the new coefficient ring,
 the entire bilinear weight action agrees with extension of scalars. -/
-theorem weightAction_baseChange (m : G) (z : S ⊗[R] R) :
+@[simp] theorem weightAction_baseChange (m : G) (z : S ⊗[R] R) :
     weightAction (baseChangeAction hr ρ) m (AlgebraTensorModule.rid R S S z) =
       (weightAction ρ m).baseChange₂ S z := by
   obtain ⟨s, rfl⟩ := (AlgebraTensorModule.rid R S S).symm.surjective z

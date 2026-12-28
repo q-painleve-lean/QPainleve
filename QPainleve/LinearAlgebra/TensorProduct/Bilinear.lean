@@ -77,6 +77,12 @@ variable {A : Type*} [AddCommGroup A] [Module R A]
   ext
   simp [TensorProduct.tmul_sub]
 
+@[simp] theorem baseChange₂_neg (f : L →ₗ[R] M →ₗ[R] A) :
+    letI : AddCommGroup (B ⊗[R] M →ₗ[B] B ⊗[R] A) := inferInstance
+    (-f).baseChange₂ B = -f.baseChange₂ B := by
+  let : AddCommGroup (B ⊗[R] M →ₗ[B] B ⊗[R] A) := inferInstance
+  rw [← zero_sub f, baseChange₂_sub, baseChange₂_zero, zero_sub]
+
 end Sub
 
 end LinearMap

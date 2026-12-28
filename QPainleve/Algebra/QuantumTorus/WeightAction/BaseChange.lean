@@ -53,7 +53,7 @@ def baseChangeAction : OrientedTorus o hN qS →ₐ[S] Module.End S (S ⊗[R] M)
 
 /-- After identifying the extended line with the new coefficient ring,
 the entire bilinear weight action agrees with extension of scalars. -/
-theorem weightAction_baseChange (m : Dual ℤ N) (z : S ⊗[R] R) :
+@[simp] theorem weightAction_baseChange (m : Dual ℤ N) (z : S ⊗[R] R) :
     weightAction (baseChangeAction ρ S) m (AlgebraTensorModule.rid R S S z) =
       (weightAction ρ m).baseChange₂ S z := by
   rw [weightAction_def, weightAction_def]
