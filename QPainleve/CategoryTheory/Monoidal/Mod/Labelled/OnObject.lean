@@ -35,7 +35,7 @@ abbrev OnObject (I G : Type*) (A : C) [MonObj A] (W : C) :=
 namespace OnObject
 
 /-- Bundle the data as an object of the labelled groupoid. -/
-abbrev labelled (X : OnObject I G A W) : Labelled I G A :=
+@[simps! W step] abbrev labelled (X : OnObject I G A W) : Labelled I G A :=
   ⟨{ X := W, mod := X.1 }, X.2⟩
 
 variable (F : C ⥤ D) [F.LaxMonoidal] (a : B ⟶ F.obj A) [IsMonHom a]
