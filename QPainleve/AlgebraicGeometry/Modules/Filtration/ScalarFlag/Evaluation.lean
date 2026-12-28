@@ -30,15 +30,40 @@ variable {Y : Scheme.{u}} {A L : Y.Modules} [MonObj A] (W : Mod Y.Modules A)
 variable {n : ℕ} (b : Fin n → (L ≅ 𝟙_ Y.Modules))
     (d : Fin n → ℕ) (U V : Subobject W.X) (P : Fin (n + 1) → Subobject W.X)
 
+/-- Intrinsic equations for a flag. Each factor is acted on by the
+whole line through its own evaluation. No reference section is needed.
+The evaluations need not be isomorphisms. -/
+structure IsEvaluationFlag (a : Fin n → (L ⟶ 𝟙_ Y.Modules)) : Prop where
+  first : P 0 = U
+  last : P (Fin.last n) = V
+  mono : Monotone P
+  rank : ∀ i : Fin n, isVectorBundleOfRank Y (d i)
+    (Limits.cokernel (Subobject.ofLE _ _ (mono i.castSucc_le_succ)))
+  lowers : ∀ i : Fin n, (P i.castSucc).Factors (Action.evaluationDifference W j (P i.succ) (a i))
+
+/-- With a frame for the line, the intrinsic equations are precisely the
+scalar flag equations for the coordinates of the evaluations in that frame. -/
+theorem isScalarFlag_iff_evaluationFlag (a : Fin n → (L ⟶ 𝟙_ Y.Modules))
+    (t : Fin n → Γ(Y, ⊤)) (ht : ∀ i, e.inv ≫ a i = globalSectionsSmul _ (t i)) :
+    IsScalarFlag (Action.operator W (e.inv ≫ j)) t d U V P ↔
+      IsEvaluationFlag W j d U V P a := by
+  have H (i : Fin n) :=
+    Action.factors_evaluation_iff W j e (P i.succ) (P i.castSucc) (a i) (t i) (ht i)
+  exact ⟨fun h ↦ { h with lowers := fun i ↦ (H i).mpr (h.scalar i) },
+    fun h ↦ { h with scalar := fun i ↦ (H i).mp (h.lowers i) }⟩
+
+/-- Coordinates relative to a marked evaluation give the ratios of evaluations. -/
+theorem isScalarFlag_relativeUnit_iff_evaluationFlag :
+    IsScalarFlag (Action.operator W (e.inv ≫ j)) (fun i ↦ ↑(relativeUnit e (b i))) d U V P ↔
+      IsEvaluationFlag W j d U V P (fun i ↦ (b i).hom) := by
+  exact isScalarFlag_iff_evaluationFlag W j e d U V P _ _ fun i ↦ by
+    rw [← comp_globalSectionsSmul_relativeUnit e (b i), Iso.inv_hom_id_assoc]
+
 /-- The set of scalar flags is independent of the reference evaluation.
 The ordered list can be empty, and no pair of values needs to be distinct. -/
 theorem isScalarFlag_relativeUnit_iff (e' : L ≅ 𝟙_ Y.Modules) :
     IsScalarFlag (Action.operator W (e.inv ≫ j)) (fun i ↦ ↑(relativeUnit e (b i))) d U V P ↔
     IsScalarFlag (Action.operator W (e'.inv ≫ j)) (fun i ↦ ↑(relativeUnit e' (b i))) d U V P := by
-  have H (i : Fin n) :=
-    (Action.factors_relativeUnit_iff W j e (P i.succ) (P i.castSucc) (b i)).trans
-      (Action.factors_relativeUnit_iff W j e' (P i.succ) (P i.castSucc) (b i)).symm
-  exact ⟨fun h ↦ { h with scalar := fun i ↦ (H i).mp (h.scalar i) },
-    fun h ↦ { h with scalar := fun i ↦ (H i).mpr (h.scalar i) }⟩
+  rw [isScalarFlag_relativeUnit_iff_evaluationFlag, isScalarFlag_relativeUnit_iff_evaluationFlag]
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

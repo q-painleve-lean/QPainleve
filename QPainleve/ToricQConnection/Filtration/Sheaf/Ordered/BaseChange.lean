@@ -157,17 +157,4 @@ local notation "F" => baseChange (w := w) (d := d) f a hp hbt
 
 end Ordered
 
-variable (hb : ∀ i, c i ≫ a = ε (pullback f) ≫ (pullback f).map (b i))
-    (ht : ∀ i r, f.appTop (t i r) = s i r)
-
-omit [MonObj A] [MonObj B] [IsMonHom a] in
-include hb ht in
-/-- Strict comparisons of boundary sections and eigenvalues give the
-scalar-one equalities used both by pullback and by fpqc detection. -/
-theorem rayComparison_one (i : I) :
-    c i ≫ a = globalSectionsSmul _ 1 ≫ ε (pullback f) ≫ (pullback f).map (b i) ∧
-      ∀ r, s i r = f.appTop (t i r) * 1 := by
-  rw [globalSectionsSmul_one, Category.id_comp, hb]
-  exact ⟨rfl, fun r ↦ by rw [mul_one, ht]⟩
-
 end AlgebraicGeometry.Scheme.Modules.Filtration
