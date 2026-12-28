@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Evaluation
 public import QPainleve.ToricQConnection.Configuration.Total.Ray.Order
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Basic
 
@@ -84,11 +85,11 @@ theorem rayDiagram_image (b : (∫ᶜ (configurationStack k o v d roots)) →
     ∀ ρ : Set.range v, {i // v i = ρ.val}) (m : Module.Dual ℤ N) :
     Limits.imageSubobject ((D a).j X m) = Limits.imageSubobject ((D b).j X m) := by rfl
 
-/-- The order conditions are intrinsic equations on the full weight
-lines. Neither a reference label nor an origin occurs on the right. -/
-theorem rayDiagram_property_iff (r : I → ℕ) (Z : RayDiagram (fiberSize v) (𝓑 X)) :
-    ((D a).property (fun m (ρ : Set.range v) ↦ m ρ.val)
-      (fun ρ l ↦ r (s ρ l).val)).prop ⟨op X⟩ Z ↔
+/-- With any references, membership is equivalent to the equations
+of the full boundary lines, independent of all normalizations. -/
+theorem isOrdered_iff_evaluationFlag (r : I → ℕ) (Z : RayDiagram (fiberSize v) (𝓑 X)) :
+    IsOrdered («A» := 𝓑 X) ((D a).j X) (fun m (ρ : Set.range v) ↦ m ρ.val)
+      ((D a).sectionMap X) ((D a).eigenvalue X) (fun ρ l ↦ r (s ρ l).val) Z ↔
     Z.W.X.IsQuasicoherent ∧ ExhaustiveSteps (filtration Z) ∧
       JointlySeparated (filtration Z) ∧
       (∀ m : Module.Dual ℤ N, ∀ ρ n,
@@ -97,6 +98,14 @@ theorem rayDiagram_property_iff (r : I → ℕ) (Z : RayDiagram (fiberSize v) (�
       ∀ ρ, IsEvaluationFlag («A» := 𝓑 X) Z.W (j X (o.intersectionForm ρ.val))
         (fun l ↦ r (s ρ l).val) (filtration Z ρ 1) (filtration Z ρ 0) (flag Z ρ)
         (fun l ↦ (E X.fiber ρ.val (s ρ l).val (s ρ l).property).hom) := by
-  exact isOrdered_iff_evaluationFlag k o v d roots s X (a X) r Z
+  change IsOrdered («A» := 𝓑 X) (j X) (fun m (ρ : Set.range v) ↦ m ρ.val)
+    (fun ρ ↦ 𝒞 X (a X ρ).val) (t X (a X)) (fun ρ l ↦ r (s ρ l).val) Z ↔ _
+  erw [isOrdered_iff («A» := 𝓑 X)]
+  refine and_congr_right' (and_congr_right' (and_congr_right' (and_congr_right' ?_)))
+  refine forall_congr' fun ρ ↦ ?_
+  rw [funext (rayScalar_eq_relativeUnit k o v d roots s X (a X) ρ)]
+  erw [← rayEvaluation_inv_inclusion k o v d roots X (a X ρ).property]
+  exact isScalarFlag_relativeUnit_iff_evaluationFlag Z.W _ _
+    (fun l ↦ E X.fiber ρ.val (s ρ l).val (s ρ l).property) _ _ _ _
 
 end QPainleve.ToricQConnection.configurationStack

@@ -46,11 +46,6 @@ abbrev windowFamily : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2} :=
 
 local notation "W" => windowFamily k o v d roots e
 
-instance (U : LocallyDiscrete Sᵒᵖ) : IsGroupoid ((W).obj U) := by
-  let _ : ∀ X : ∫ᶜ Ω, IsGroupoid ((P).obj ⟨op X⟩) := fun X ↦
-    inferInstanceAs (IsGroupoid ((E).Fibre (wt) d.val e X))
-  exact inferInstanceAs (IsGroupoid (Fiber (towerForget Ω P) U.as.unop))
-
 /-- Forget the filtered module, retaining the full configuration. -/
 abbrev windowProjection : W ⟶ Ω :=
   totalProjection.{1, 0, 2, 1, 1, 0} Ω P
@@ -61,22 +56,7 @@ variable (f : U ⟶ V) (x : TorsorWithMap (configurationAction k o v d roots) V)
     (M : Filtration.Diagram.Fibre (windowDiagram k o v d roots)
       (fun m i ↦ m (v i)) d.val e ⟨V, x⟩)
 
-/-- Form a pair over the original test scheme. -/
-abbrev windowPair : (W).obj ⟨op V⟩ :=
-  Fiber.mk (p := towerForget Ω P) (a := ⟨⟨V, x⟩, M⟩) rfl
-
-local notation "pair" => windowPair k o v d roots e x M
-
-/-- The configuration component of a pair is the original point and its torsor. -/
-theorem windowPair_configuration :
-    Fiber.fiberInclusion.obj ((Fiber.projection (forget P) (forget Ω) V).obj pair) =
-      (⟨V, x⟩ : ∫ᶜ Ω) := by rfl
-
-/-- The pullback retains the pullback of the entire configuration. -/
-theorem windowPair_pullback_base :
-    (Fiber.fiberInclusion.obj (((W).map f.op.toLoc).toFunctor.obj pair)).base =
-      (⟨U, (TorsorWithMap.overMapPullback f).obj x⟩ : ∫ᶜ Ω) := by
-  exact congrArg (fun Z ↦ Z.base) (totalFamily_map_obj Ω f x P M)
+local notation "pair" => totalPair Ω x P M
 
 /-- Every step of the new filtration is the image of the corresponding
 pulled-back step. No flatness assumption is imposed on the base map. -/

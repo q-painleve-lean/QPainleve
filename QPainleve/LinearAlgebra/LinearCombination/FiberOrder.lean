@@ -30,11 +30,10 @@ theorem multiplicity_eq_sum (r : I → ℕ) (ρ : Set.range v)
     s.multiplicity r ρ = ∑ i : {i // v i = ρ.val}, r i.val :=
   (s ρ).sum_comp (fun i ↦ r i.val)
 
-theorem multiplicity_pos [Finite I] (r : I → ℕ) (h : ∀ i, 0 < r i) (ρ : Set.range v) :
+theorem multiplicity_pos (r : I → ℕ) (h : ∀ i, 0 < r i) (ρ : Set.range v) :
     0 < s.multiplicity r ρ := by
-  let i : Fin (fiberSize v ρ) := ⟨0, fiberSize_pos v ρ⟩
-  exact (h (s ρ i).val).trans_le (Finset.single_le_sum
-    (f := fun l ↦ r (s ρ l).val) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i))
+  let := s.finiteFiber ρ
+  exact Finset.sum_pos (fun l _ ↦ h (s ρ l).val) ⟨⟨0, fiberSize_pos v ρ⟩, Finset.mem_univ _⟩
 
 variable [Fintype I] [Fintype (Set.range v)]
 
@@ -43,10 +42,10 @@ variable [Fintype I] [Fintype (Set.range v)]
 
 /-- Balancing survives grouping coincident labels, without any
 ordering hypothesis between different rays. -/
-theorem sum_multiplicity_smul [AddCommGroup N] (r : I → ℕ) :
+theorem sum_multiplicity_smul [AddCommMonoid N] (r : I → ℕ) :
     ∑ ρ, s.multiplicity r ρ • ρ.val =
-      Fintype.linearCombination ℤ v (fun i ↦ (r i : ℤ)) := by
-  rw [Fintype.linearCombination_apply, ← s.sum (fun i ↦ (r i : ℤ) • v i)]
+      Fintype.linearCombination ℕ v r := by
+  rw [Fintype.linearCombination_apply, ← s.sum (fun i ↦ r i • v i)]
   refine Finset.sum_congr rfl fun ρ _ ↦ ?_
   rw [multiplicity, Finset.sum_smul]
   exact Finset.sum_congr rfl fun l _ ↦ by simp [(s ρ l).property]
@@ -55,8 +54,9 @@ theorem sum_multiplicity_smul [AddCommGroup N] (r : I → ℕ) :
 theorem balance [AddCommGroup N] (d : (Fintype.linearCombination ℤ v).ker)
     (hd : ∀ i, 0 ≤ d.val i) :
     ∑ ρ, s.multiplicity (fun i ↦ (d.val i).toNat) ρ • ρ.val = 0 := by
-  rw [sum_multiplicity_smul]
-  simp only [Int.toNat_of_nonneg (hd _)]
-  exact d.property
+  rw [sum_multiplicity_smul, Fintype.linearCombination_apply]
+  rw [← show Fintype.linearCombination ℤ v d.val = 0 from d.property,
+    Fintype.linearCombination_apply]
+  simp only [← Nat.cast_smul_eq_nsmul ℤ, Int.toNat_of_nonneg (hd _)]
 
 end Function.FiberOrder

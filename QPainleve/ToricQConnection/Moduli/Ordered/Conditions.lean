@@ -54,10 +54,11 @@ theorem rayDiagram_stableProperty_iff
         (fun l ↦ (E X.fiber ρ.val (s ρ l).val (s ρ l).property).hom)) ∧
     HasLocalDiagonalIndex (filtration Z) (s.multiplicity r) 1 ∧
     GeometricallyIndexStable Z.W (fun ρ ↦ filtration Z ρ 0) := by
-  rw [← rayDiagram_property_iff k o v d roots s a X r Z]
+  erw [OrderedDiagram.stableProperty_iff, isStableOrdered_iff,
+    isOrdered_iff_evaluationFlag k o v d roots s a X r Z]
   have hm : s.multiplicity r = fun ρ ↦ ∑ l, r (s ρ l).val :=
     funext (s.multiplicity_def r)
   rw [hm]
-  exact isStableOrdered_iff ((D a).j X) (wt) ((D a).sectionMap X) ((D a).eigenvalue X) (rk) Z
+  rfl
 
 end QPainleve.ToricQConnection.configurationStack

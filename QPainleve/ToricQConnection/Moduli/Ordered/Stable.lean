@@ -26,7 +26,6 @@ variable (k : Type) [CommRing k] {I N : Type} [Fintype I] [AddCommGroup N]
     (d : (Fintype.linearCombination ℤ v).ker) (roots : Set (Fintype.linearCombination ℤ v).ker)
 
 local notation "Ω" => configurationStack k o v d roots
-local notation "A" => integralAlgebra k o v d roots
 local notation "wt" => fun (m : Module.Dual ℤ N) (ρ : Set.range v) ↦ m ρ.val
 
 variable (s : FiberOrder v) (r : I → ℕ)
@@ -36,14 +35,9 @@ local notation "rk" => fun (ρ : Set.range v) (l : Fin (fiberSize v ρ)) ↦ r (
 
 open Bicategory CategoryTheory.Pseudofunctor.CoGrothendieck
 open CategoryTheory.Functor CategoryTheory.Pseudofunctor.StrongTrans
+open CategoryTheory.Sheaf.MulActionSheaf
 
 local notation "D₀" => D (fun _ ↦ s.first)
-
-/-- Algebra comparisons over all arrows of configurations are invertible. -/
-instance integralAlgebra_map_isIso {X Y : ∫ᶜ (configurationStack k o v d roots)}
-    (f : X ⟶ Y) : IsIso (algebraAtMap A f) := by
-  change IsIso ((A).map f.op.toLoc)
-  infer_instance
 
 variable [Fintype (Set.range v)]
 
@@ -68,13 +62,21 @@ abbrev stableFamily : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2} :=
 
 local notation "W" => stableFamily k o v d roots s r
 
-instance stableFamily_isGroupoid (U : LocallyDiscrete Sᵒᵖ) : IsGroupoid ((W).obj U) := by
-  let _ : ∀ X : ∫ᶜ Ω, IsGroupoid ((P).obj ⟨op X⟩) := fun X ↦
-    inferInstanceAs (IsGroupoid (((D₀).stable (wt) (rk)).obj ⟨op X⟩))
-  exact inferInstanceAs (IsGroupoid (Fiber (towerForget Ω P) U.as.unop))
-
 /-- The projection of the stable problem to the configuration stack. -/
 abbrev stableProjection : W ⟶ Ω :=
   totalProjection.{1, 0, 2, 1, 1, 0} Ω P
+
+variable {U V : Over (Spec (CommRingCat.of k))}
+    (f : U ⟶ V) (x : TorsorWithMap (configurationAction k o v d roots) V)
+    (M : OrderedDiagram.StableFibre (rayDiagram k o v d roots s (fun _ ↦ s.first))
+      (fun m (ρ : Set.range v) ↦ m ρ.val) (fun ρ l ↦ r (s ρ l).val) ⟨V, x⟩)
+
+local notation "pair" => totalPair Ω x P M
+
+/-- Pullback of a stable pair pulls back every integer and flag step. -/
+theorem stablePair_pullback_step (i : RayIndex (fiberSize v)) :
+    (Fiber.fiberInclusion.obj (((W).map f.op.toLoc).toFunctor.obj pair)).fiber.obj.step i () =
+      pulled f.left (M.obj.step i ()) :=
+  (pulled_eq_imageSubobject f.left (M.obj.step i ())).symm
 
 end QPainleve.ToricQConnection.configurationStack

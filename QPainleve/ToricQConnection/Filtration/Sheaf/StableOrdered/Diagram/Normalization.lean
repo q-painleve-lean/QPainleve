@@ -33,8 +33,10 @@ theorem stableProperty_eq_of_property_eq (F : OrderedDiagram A n D)
   apply congrArg Pseudofunctor.ObjectProperty.mk
   funext X M
   apply propext
-  rw [isStableOrdered_iff, isStableOrdered_iff]
-  exact and_congr_left' (Iff.of_eq (congrArg (fun P ↦ P.prop X M) h))
+  obtain ⟨⟨X⟩⟩ := X
+  change (E.stableProperty w d).prop ⟨op X⟩ M ↔ (F.stableProperty w d).prop ⟨op X⟩ M
+  rw [stableProperty_iff, stableProperty_iff, isStableOrdered_iff, isStableOrdered_iff]
+  exact and_congr_left' (Iff.of_eq (congrArg (fun P ↦ P.prop ⟨op X⟩ M) h))
 
 variable [∀ {X Y : C} (f : X ⟶ Y), Epi (algebraAtMap A f).hom]
 

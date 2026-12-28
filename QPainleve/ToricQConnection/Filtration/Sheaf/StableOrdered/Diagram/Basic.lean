@@ -31,6 +31,11 @@ groupoid of ordered modules. -/
   prop X := IsStableOrdered (A := (algebraAt A X.as.unop).X) (E.j X.as.unop) w
     (E.sectionMap X.as.unop) (E.eigenvalue X.as.unop) d
 
+@[simp] theorem stableProperty_iff (X : C) (M : RayDiagram n (algebraAt A X).X) :
+    (E.stableProperty w d).prop ⟨op X⟩ M ↔
+      IsStableOrdered (A := (algebraAt A X).X) (E.j X) w (E.sectionMap X) (E.eigenvalue X) d M :=
+  Iff.rfl
+
 instance : (E.stableProperty w d).IsClosedUnderIsomorphisms where
   isClosedUnderIsomorphisms X := inferInstanceAs
     (ObjectProperty.IsClosedUnderIsomorphisms
