@@ -98,7 +98,7 @@ private theorem xPullback_eq_iff_columns (w v : Word B B) :
   let P : D.ToricPresentation (X ↘ S) b _ 11 :=
     ⟨_, Fan.isRegular_projectiveSpace b hi, hc, planeCenterRay, fun _ ↦ 1,
       _, Y, T, hT, e, hbase, hker⟩
-  obtain ⟨⟨_, μ, b', R⟩, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P hD A'
+  obtain ⟨⟨_, μ, b', R⟩, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P A'
   let Q := R.presentation
   let chargeOfRays (p : Σ Φ : Fan (AddMonoidHom.compLeft (Int.castAddHom ℝ) (Fin 2)),
       Fin 11 → Φ.Ray) := Fan.rayChargeMap p.2
@@ -121,7 +121,8 @@ private theorem xPullback_eq_iff_columns (w v : Word B B) :
     let β := exchangeKernelBasis.map (LinearEquiv.ofEq _ _ hK.symm)
     simpa only [transportedColumns, funext_iff, β, Module.Basis.map_apply,
       LinearEquiv.coe_ofEq_apply, coe_exchangeKernelBasis_apply] using
-      Q.xPullback_eq_iff_exponentEquiv_eq_on_basis_of_squarefree R.hasNodalModel hE
+      Q.xPullback_eq_iff_exponentEquiv_eq_on_basis_of_squarefree
+        (R.presentation.hasNodalModel_of_contraction R.isNodalContraction) hE
         (by rw [hcls]; exact hprim) (by rw [hcls]; exact hnef)
         (by rw [hcls]; exact hsq) squarefree_one k p q β
   rcases hR.basis_parameters with ⟨rfl, _⟩ | ⟨rfl, _⟩

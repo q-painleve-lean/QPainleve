@@ -212,7 +212,7 @@ theorem existsUnique_faithful_signedPicardHom_of_presentation
       sign_ker_unop := sign_ker_unop_eq_range_of_apply_word ρ (fun w ↦ (hρ (End.of w)).1)
         (Q.exchangeMatrix_ne_zero_of_chargeIndex_ne_zero P hform hcharge hindex) }
   refine ⟨ρ, ⟨haction, ?_⟩, ?_⟩
-  · choose p hnodal using fun c hc ↦ (models c hc).exists_isNodalContraction (hD c)
+  · choose p hnodal using fun c hc ↦ (models c hc).exists_isNodalContraction
     have hd : Function.Injective d := by
       rw [← funext (hmark c₀)]
       exact (M c₀).boundaryClass_injective_of_nef_square_zero (hD c₀) hnef hsq

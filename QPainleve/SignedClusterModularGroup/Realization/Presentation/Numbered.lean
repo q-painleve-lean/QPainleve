@@ -86,7 +86,8 @@ theorem nonempty_signedLoopSubstitutions_mulEquiv_of_isometry
   obtain ⟨hp, hn, hs⟩ := (M.primitive_nef_square_zero_iff_of_isometry hM e q hq a
     (fun j ↦ (ha j).trans (congrArg e (congrFun hclass j).symm))).mpr ⟨hprim, hnef, hsq⟩
   obtain ⟨P, _⟩ := R.presentation.exists_picardGroupEquivs_of_nodal_model
-    R.hasNodalModel (Fan.rayExchangeMatrix_matrix b R.presentation.rays) hp hn hs
+    (R.presentation.hasNodalModel_of_contraction R.isNodalContraction)
+    (Fan.rayExchangeMatrix_matrix b R.presentation.rays) hp hn hs
   let f := (signedLoopPullbacksQsfMulEquiv k₀ E).symm.trans
     ((signedLoopPullbacksReindex k₀ E o.symm).trans (by rw [hE]))
   rw [← hclass]
@@ -104,8 +105,8 @@ section OrderedTowers
 
 variable {N V ι : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   [Fintype ι] [DecidableEq ι] {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N}
-  {X W : Scheme} [X.Over (Spec (.of k₀))] [IsIntegral X] [X.IsProjectiveOver k₀]
-  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] [Scheme.IsRationalOver (X ↘ Spec (.of k₀))]
+  {X W : Scheme} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))]
   {D : X.IdealSheafData} [PrestableFamily (D.subscheme ↘ Spec (.of k₀))]
   {n d r : ℕ} [NeZero n] [NeZero (n + d)] {T : BlowupTower X d W}
   {Φ : Fan i} [h₀ : Nonempty Φ.cones]
@@ -124,8 +125,7 @@ local notation "U" => Fan.internalBlowupTower k₀ b s u
 local notation "V₀" => (ZMod (n + d) ⊕ ι → ℤ)
 local notation "strict" j:arg => Fan.numberedStrictBoundaryCoefficients ρ j
 
-omit [Scheme.IsRationalOver (X ↘ S)] in
-private theorem eq_rayExchangeMatrix_of_reference_rays
+private theorem eq_rayExchangeMatrix_of_reference_rays [IsIntegral X]
     {L : Type} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L}
     {μ : H.IsometryEquiv (Chow.intersectionBilinForm k₀ X)}
     (P : MarkedReferenceFiber k₀ i b r A μ) (t : Fin r → Φ.Ray)
@@ -195,6 +195,10 @@ theorem exists_signedLoopSubstitutions_mulEquiv_of_numbered_contraction
     F (∑ k, x k) (∑ k, x k) = 0 →
     ∃ a : ZMod n → P, (∀ k, (a k).val = R.mkQ (x k)) ∧
       Nonempty (signedLoopSubstitutions E ≃* signedBoundaryIsometryGroup (B.restrict P) a) := by
+  let hrat : Scheme.IsRationalOver (X ↘ S) :=
+    Fan.isRationalOver_of_ordered_towers hΦ b s u hT.isClosedPointTower e he
+  let : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
+  let : IsIntegral X := hrat.isIntegral_of_smooth
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   let := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let : IsNormalScheme X := IsNormalScheme.of_uniqueFactorizationMonoid_stalk
@@ -231,9 +235,9 @@ theorem exists_signedLoopSubstitutions_mulEquiv_of_numbered_contraction
         (Multiplicative.ofAdd (Pi.single k 1))) = u :=
     ⟨centerPoint u, centerPoint_parameters u⟩
   subst u
-  obtain ⟨P₀, _, hfan, hrays⟩ :=
-    exists_marked_reference_fiber_of_numbered_model A μ hΦ s z hc hT e he hker C g hg hsub
-      hfirst
+  obtain ⟨P₀, _, _, hfan, hrays⟩ :=
+    exists_marked_reference_fiber_of_numbered_model A hΦ s z hc hT e he hker C g hg hsub
+      hfirst μ
   have hmat := hE.trans (eq_rayExchangeMatrix_of_reference_rays A P₀ s hfan hrays).symm
   let : (Chow.intersectionBilinForm k₀ X).IsPerfPair :=
     Chow.isPerfPair_intersectionBilinForm_of_isRationalOver k₀ X

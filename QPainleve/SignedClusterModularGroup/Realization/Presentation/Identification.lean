@@ -7,7 +7,6 @@ module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.PicardGroupIdentification
 
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
 
 /-!
@@ -67,18 +66,18 @@ theorem FiniteMarkedReferenceFiber.nonempty_picardGroupIdentification [IsIntegra
   have hd : M₀.boundaryClass M₀.isEffectiveCartier_boundaryIdeal = R.marking.symm ∘ d :=
     funext (MarkedSurface.boundaryClass_ofBoundary D A R.marking R.reference.evaluation hD)
   have hgroups := R.reference.presentation.exists_picardGroupEquivs_of_nodal_model (M₀ := M₀)
-    R.reference.hasNodalModel hE (by rwa [hδ]) (by rwa [hδ]) (by rwa [hδ])
+    (R.reference.presentation.hasNodalModel_of_contraction R.reference.isNodalContraction)
+    hE (by rwa [hδ]) (by rwa [hδ]) (by rwa [hδ])
   rw [hd] at hgroups
   obtain ⟨identification, hM⟩ := hgroups
   exact ⟨⟨identification, hM⟩⟩
 
-variable [Scheme.IsRationalOver (X ↘ Spec (.of k₀))]
 
 /-- For a specified ordered toric presentation of a primitive nef square-zero
 anticanonical cycle, the signed and unsigned opposite cluster modular groups
 identify with the signed boundary isometries and rotations of the original
 Picard group. The reference family keeps the original surface and numbering.
-The oriented frame retains the input fan and all ray labels, and in the
+It retains the specified projection, fan and all ray labels. In the
 transposed frame the reference center parameters are inverted. The signed
 equivalence evaluates by geometric Picard pullback and the branch sign. -/
 theorem exists_picardGroupEquivs_of_toric_presentation
@@ -88,15 +87,11 @@ theorem exists_picardGroupEquivs_of_toric_presentation
     (hD : D.IsEffectiveCartier)
     (hprim : IsPrimitive (Additive.ofMul δ[hD])) (hnef : δ[hD].IsNef k₀ (X ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ X δ[hD] δ[hD] = 0) :
-    letI : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-    letI : IsIntegral X := (inferInstance : Scheme.IsRationalOver (X ↘ S)).isIntegral_of_smooth
+    let := P.isIntegral
     ∃ R : FiniteMarkedReferenceFiber i r A,
       R.reference.HasToricData P ∧ Nonempty (PicardGroupIdentification R hD) := by
-  let : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  let : IsIntegral X := (inferInstance : Scheme.IsRationalOver (X ↘ S)).isIntegral_of_smooth
-  let : Module.Free ℤ Pic := X.free_picard_of_isRationalOver k₀
-  let : Module.Finite ℤ Pic := X.finite_picard_of_isRationalOver k₀
-  obtain ⟨R, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P hD A
+  intro _
+  obtain ⟨R, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P A
   exact ⟨R, hR, R.nonempty_picardGroupIdentification hD hprim hnef hsq⟩
 
 end QPainleve.SignedClusterModularGroup

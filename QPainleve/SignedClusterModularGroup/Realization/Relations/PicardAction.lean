@@ -183,7 +183,7 @@ theorem nonempty_signedLoopPicardComparison_of_nodal_contraction
   let G : Q.NodalPicardGroupIdentification (B := B) k₀ E classes[M c₀] :=
     ⟨M, hmodels, hmark, Θ, hsign, happly, hker⟩
   obtain ⟨A, hA⟩ := G.exists_casimirActionComparison (c := c₀) hE hprim hnef hsq
-  choose p hp using fun c ↦ (hmodels c).exists_isNodalContraction cartier[M c]
+  choose p hp using fun c ↦ (hmodels c).exists_isNodalContraction
   let P := Fan.rayChargeSeed b Q.rays hE
   have hform := Fan.rayChargeSeed_form b Q.rays hE
   have hcharge := Fan.rayChargeSeed_charge b Q.rays hE

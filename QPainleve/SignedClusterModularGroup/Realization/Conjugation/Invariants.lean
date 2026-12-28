@@ -41,7 +41,6 @@ local notation "src(" C "," x ")" =>
   x ≫ Scheme.PartialMap.domainSource (X := Centers[_]) (Y := Centers[_]) C
 local notation "dst(" C "," x ")" =>
   x ≫ Scheme.PartialMap.domainTarget (X := Centers[_]) (Y := Centers[_]) C
-local notation "cartier(" M ")" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "trop[" w "]" =>
   DFunLike.coe (F := Equiv.Perm (Fin _ → ℤ))
@@ -99,8 +98,8 @@ theorem tropical_boundaryOrders_of_nodal_models
     (hx' : Q'.HasNodalModel (dst(C,x)) (M' (dst(C,x)))) (j : Fin n) :
     trop[w] (p.numberedBoundaryOrders hp.cartier j) =
       p'.numberedBoundaryOrders hp'.cartier (label[R] j) := by
-  obtain ⟨q, hq⟩ := hx.exists_isNodalContraction (cartier(M (src(C,x))))
-  obtain ⟨q', hq'⟩ := hx'.exists_isNodalContraction (cartier(M' (dst(C,x))))
+  obtain ⟨q, hq⟩ := hx.exists_isNodalContraction
+  obtain ⟨q', hq'⟩ := hx'.exists_isNodalContraction
   have h := (R.fiber x).rayBoundaryOrders_tropical (p := q) (q := q')
     hq.cartier hq'.cartier Q.complete hE ((ZMod.finEquiv n).toEquiv j)
   rw [Q.numberedBoundaryRays_eq_of_nodalContractions hq hp,

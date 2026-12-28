@@ -36,13 +36,13 @@ local notation "δ[" h "]" => (LineBundleClass.mk (IsEffectiveCartier.toInvertib
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Basis (Fin 2) ℤ N}
   {X : Scheme} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
-  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] [Scheme.IsRationalOver (X ↘ Spec (.of k₀))]
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))]
   {D : X.IdealSheafData} [PrestableFamily (D.subscheme ↘ Spec (.of k₀))]
   {n r : ℕ} [NeZero n]
 
 /-- The opposite signed cluster modular group of specified ordered toric and
 nodal blowup towers projects onto the Cremona isometries of the original surface
-without internal `(-2)` curves.
+without internal `(-2)` curves. The reference fiber realizes the given projection.
 For at least three boundary components the projection is an equivalence. For
 one or two components the projection and the sign form a product equivalence,
 with the unsigned group mapping isomorphically to the Cremona factor. On loops
@@ -54,8 +54,7 @@ theorem exists_cluster_cremona_equivs_of_toric_presentation
     (hD : D.IsEffectiveCartier)
     (hprim : IsPrimitive (Additive.ofMul δ[hD])) (hnef : δ[hD].IsNef k₀ (X ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ X δ[hD] δ[hD] = 0) :
-    letI : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-    letI : IsIntegral X := (inferInstance : Scheme.IsRationalOver (X ↘ S)).isIntegral_of_smooth
+    let := P.isIntegral
     letI : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
     letI := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     (∀ p : CodimensionOnePoint X, Disjoint (closure {(p : X)}) D.support →
@@ -63,8 +62,7 @@ theorem exists_cluster_cremona_equivs_of_toric_presentation
         (LineBundleClass.primeDivisorClass p) ≠ -2) →
     ∃ R : FiniteMarkedReferenceFiber i r A,
       R.reference.HasToricData P ∧ Nonempty (CremonaGroupIdentification R hD) := by
-  let : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  let : IsIntegral X := (inferInstance : Scheme.IsRationalOver (X ↘ S)).isIntegral_of_smooth
+  intro _
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   let := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   intro hroot

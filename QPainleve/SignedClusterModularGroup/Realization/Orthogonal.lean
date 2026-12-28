@@ -170,8 +170,8 @@ noncomputable def HasNodalModel.chargeKernelEquiv (h : Q.HasNodalModel c M)
   let : IsRationalOver (M.surface ↘ S) := h.isRationalOver
   let : B.IsPerfPair := M.isPerfPair_of_isRationalOver
   let := Q.isPerfPair_auxiliaryPicardForm
-  exact (h.exists_isNodalContraction hD).choose.markedBoundaryOrthogonalEquivChargeKernel
-    (h.exists_isNodalContraction hD).choose_spec hD hd
+  exact h.exists_isNodalContraction.choose.markedBoundaryOrthogonalEquivChargeKernel
+    h.exists_isNodalContraction.choose_spec hD hd
 
 /-- The marked class attached to a charge relation has the same coordinates as its class on the
 internal blowup model. -/
