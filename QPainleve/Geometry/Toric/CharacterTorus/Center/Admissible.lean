@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.CharacterTorus.Noncollision
-public import QPainleve.Geometry.Toric.CharacterTorus.RootPowers
+public import QPainleve.Geometry.Toric.CharacterTorus.Center.SameRay
 public import QPainleve.Geometry.Toric.CharacterTorus.TorusLocalization
-import QPainleve.Algebra.Ring.Units
 
 /-!
 # Separation of the admissible center families
@@ -39,21 +38,9 @@ local notation "q" => periodMap v t (ofAdd d)
 every base ring. This includes two different translates of the same label. -/
 theorem isUnit_sub_translates (h : Admissible d (relationRoots v) (periodMap v t))
     {i j : ι} (hv : v i = v j) {m n : ℤ} (hne : (i, m) ≠ (j, n)) :
-    IsUnit ((↑(t i * q ^ m) : R) - ↑(t j * q ^ n)) := by
-  rw [admissible_iff_isUnit_sub] at h
-  obtain ⟨hq, hr⟩ := h
-  by_cases hij : i = j
-  · subst j
-    have hmn : m ≠ n := fun he ↦ hne (he ▸ rfl)
-    rw [mul_comm (t i), mul_comm (t i)]
-    rcases hmn.lt_or_gt with hlt | hgt
-    · exact IsUnit.sub_iff.mpr (Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (t i) n m hlt)
-    exact Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (t i) m n hgt
-  have ⟨b⟩ := hN
-  simp only [mem_relationRoots_iff v b] at hr
-  have ha := (avoidsRootPowers_iff b v t q).mpr hr
-  exact Units.isUnit_mul_zpow_sub_mul_zpow
-    (ha.isUnit_div_sub_zpow (Ne.symm hij) hv.symm (n - m))
+    IsUnit ((↑(t i * q ^ m) : R) - ↑(t j * q ^ n)) :=
+  (sameRaySeparated_iff v t q).mp
+    (sameRaySeparated_of_admissible v t d (h.mono (sameRayRoots_subset v))) i j hv m n hne
 
 section Families
 
