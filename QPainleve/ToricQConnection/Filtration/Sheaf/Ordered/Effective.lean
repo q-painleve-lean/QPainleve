@@ -17,6 +17,7 @@ The transitions on the ambient quasicoherent sheaves must be linear
 and identify the integer steps and the intermediate flag steps. Both
 kinds of steps descend under the same identifications. The scalar and
 rank conditions are then detected on the cover, also at collisions.
+The operator and scalar list may be rescaled by a unit for each local ray.
 -/
 
 public noncomputable section
@@ -42,8 +43,9 @@ variable {Y : Scheme.{u}} {J : Type v} {T : J → Scheme.{u}} {f : ∀ l, T l �
     {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {s : ∀ l i, Fin (n i) → Γ(T l, ⊤)}
     (hp : ∀ l m, imageSubobject (k l m ≫ a l) =
       imageSubobject ((pullback (f l)).map (j m)))
-    (hb : ∀ l i, c l i ≫ a l = ε (pullback (f l)) ≫ (pullback (f l)).map (b i))
-    (ht : ∀ l i r, (f l).appTop (t i r) = s l i r)
+    (hbt : ∀ l i, ∃ u : Γ(T l, ⊤)ˣ,
+      c l i ≫ a l = globalSectionsSmul _ ↑u ≫ ε (pullback (f l)) ≫ (pullback (f l)).map (b i) ∧
+        ∀ r, s l i r = (f l).appTop (t i r) * ↑u)
     (w : D → I → ℤ) (d : ∀ i, Fin (n i) → ℕ)
     {Δ : qcohPseudofunctor.DescentData f} {W : QuasicoherentSheaf Y}
     (u : (qcohPseudofunctor.toDescentData f).obj W ≅ Δ)
@@ -55,19 +57,18 @@ local notation "P" => IsOrdered j w b t d
 local notation "Q[" l "]" => IsOrdered (k l) w (c l) (s l) d
 local notation "F[" l "]" =>
   baseChange (w := w) (d := d) (f l) (a l) (hp l)
-    (fun i ↦ Exists.intro 1 (rayComparison_one (f l) (a l) (hb l) (ht l) i))
+    (fun i ↦ Exists.elim (hbt l i) fun u hu ↦ Exists.intro (Units.val u) hu)
 
 variable [∀ l, Flat (f l)] (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 
-include hp hb ht hf
+include hp hbt hf
 
 /-- The ordered conditions can be tested on any realization. -/
 theorem isOrdered_iff_restrictDescentStructure
     (X : OnObject (RayIndex n) Unit A (W.obj : Y.Modules)) :
     P X.labelled ↔ ∀ l, Q[l] (restrictDescentStructure a u X l).labelled := by
   let : X.labelled.W.X.IsQuasicoherent := W.property
-  refine (isOrdered_iff_forall_baseChange f hf a hp
-    (fun l i ↦ ⟨1, rayComparison_one (f l) (a l) (hb l) (ht l) i⟩) w d X.labelled).trans ?_
+  refine (isOrdered_iff_forall_baseChange f hf a hp hbt w d X.labelled).trans ?_
   exact forall_mapLabelled_iff_restrictDescentStructure a u X (fun l ↦ Q[l])
 
 variable [∀ l, IsIso (a l)]
@@ -79,7 +80,7 @@ theorem hasDescentStructure_iff_existsUnique (Z : LocalStructures (RayIndex n) U
     HasDescentStructure a Z ↔
       ∃! X : S, P X.labelled ∧ Z = restrictDescentStructure a u X := by
   exact hasDescentStructure_iff_existsUnique_of_property a u hf P (fun l ↦ Q[l])
-    (fun X ↦ (isOrdered_iff_restrictDescentStructure a hp hb ht w d u hf X).mpr)
+    (fun X ↦ (isOrdered_iff_restrictDescentStructure a hp hbt w d u hf X).mpr)
     Z hZ (fun l ↦ (hZ l).quasi_label)
 
 /-- For a fixed realization, global ordered structures correspond bijectively
@@ -89,10 +90,10 @@ def descentEquiv :
       {Z : LocalStructures (RayIndex n) Unit B Δ //
         (∀ l, Q[l] (Z l).labelled) ∧ HasDescentStructure a Z} := by
   exact descentStructureEquiv a u hf P (fun l ↦ Q[l])
-    (fun X ↦ isOrdered_iff_restrictDescentStructure a hp hb ht w d u hf X)
+    (fun X ↦ isOrdered_iff_restrictDescentStructure a hp hbt w d u hf X)
     (fun _ _ h ↦ h.quasi_label)
 
-local notation "Φ" => descentEquiv a hp hb ht w d u hf
+local notation "Φ" => descentEquiv a hp hbt w d u hf
 
 @[simp] theorem descentEquiv_apply (X : {X : S // P X.labelled}) :
     (Φ X).val = restrictDescentStructure a u X.val := by
@@ -114,7 +115,7 @@ theorem hasDescentStructure_iff_lifts (Z : LocalStructures (RayIndex n) Unit B �
       ∃! t : (⟨(Z l).labelled, hZ l⟩ : Ordered (k l) w (c l) (s l) d) ⟶
         (F[l]).obj ⟨X.labelled, hX⟩, t.hom.iso.hom.hom = (E[l]).inv := by
   exact hasDescentStructure_iff_full_lifts a u hf P (fun l ↦ Q[l])
-    (fun X ↦ (isOrdered_iff_restrictDescentStructure a hp hb ht w d u hf X).mpr)
+    (fun X ↦ (isOrdered_iff_restrictDescentStructure a hp hbt w d u hf X).mpr)
     (fun l M ↦ ((F[l]).obj M).property) Z hZ
     (fun l ↦ (hZ l).quasi_label)
 
@@ -131,6 +132,6 @@ theorem effective (Z : LocalStructures (RayIndex n) Unit B Δ)
   exact HasDescentStructure.effective_of_property a hf P (fun l ↦ Q[l])
     (fun l M ↦ ((F[l]).obj M).property) Z hZ
     (fun l ↦ (hZ l).quasi_label) h
-    (fun _ v X ↦ (isOrdered_iff_restrictDescentStructure a hp hb ht w d v hf X).mpr)
+    (fun _ v X ↦ (isOrdered_iff_restrictDescentStructure a hp hbt w d v hf X).mpr)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Ordered
