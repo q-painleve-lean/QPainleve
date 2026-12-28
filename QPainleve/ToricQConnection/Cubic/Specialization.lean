@@ -57,8 +57,8 @@ def map : Equation S := ⟨f ∘ P.a, f ∘ P.b, f ∘ P.c⟩
 three coefficient vectors. -/
 @[simp] theorem map_polynomial :
     P.polynomial.map (mapRingHom f) = (P.map f).polynomial := by
-  simp only [polynomial_def, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, map_X,
-    map_C, coe_mapRingHom, map_degreeLTEquiv_symm, map_a, map_b, map_c]
+  rw [polynomial_eq_toPoly, polynomial_eq_toPoly, ← Cubic.map_toPoly]
+  simp only [Cubic.map, coe_mapRingHom, map_one, map_degreeLTEquiv_symm, map_a, map_b, map_c]
 
 @[simp] theorem map_value (x z : R) :
     f (P.value x z) = (P.map f).value (f x) (f z) := by

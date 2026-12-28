@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cubic.Point
 public import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Ring
 
@@ -32,44 +33,44 @@ section Roots
 variable (k : R) (p : ι → R)
 
 /-- The target norm, indexed by all labels, including the shifted one. -/
-def normFromRoots : R[X] := C (k ^ 3) * ∏ i, (X - C (p i))
+def normFromRoots : R[X] := C (k ^ 3) * Lagrange.nodal Finset.univ p
 
-theorem normFromRoots_def : normFromRoots k p = C (k ^ 3) * ∏ i, (X - C (p i)) := by rfl
+theorem normFromRoots_def : normFromRoots k p = C (k ^ 3) * ∏ i, (X - C (p i)) := by
+  rw [normFromRoots, Lagrange.nodal_eq]
 
 theorem degree_normFromRoots_lt :
     (normFromRoots k p).degree < ↑(Fintype.card ι + 1) := by
   rcases subsingleton_or_nontrivial R with h | h
   · rw [Subsingleton.elim (normFromRoots k p) 0, degree_zero]
     exact WithBot.bot_lt_coe _
-  rw [normFromRoots_def]
+  rw [normFromRoots]
   apply degree_le_natDegree.trans_lt
-  exact_mod_cast (natDegree_C_mul_le _ _).trans_lt (by simp : _ < Fintype.card ι + 1)
+  exact_mod_cast (natDegree_C_mul_le _ _).trans_lt
+    (by simp [Lagrange.natDegree_nodal] : _ < Fintype.card ι + 1)
 
 @[simp] theorem coeff_card_normFromRoots :
     (normFromRoots k p).coeff (Fintype.card ι) = k ^ 3 := by
   nontriviality R
-  have h := (monic_prod_X_sub_C p Finset.univ).coeff_natDegree
-  rw [normFromRoots_def, coeff_C_mul]
-  simp only [natDegree_finsetProd_X_sub_C_eq_card, Finset.card_univ] at h
+  have h := (Lagrange.nodal_monic (s := Finset.univ) (v := p)).coeff_natDegree
+  rw [normFromRoots, coeff_C_mul]
+  rw [Lagrange.natDegree_nodal, Finset.card_univ] at h
   rw [h, mul_one]
 
 /-- In the convention `eᵢ = -pᵢ`, this is κ³ times the product of the eᵢ. -/
 theorem coeff_zero_normFromRoots :
     (normFromRoots k p).coeff 0 = k ^ 3 * ∏ i, -p i := by
-  simp [coeff_zero_eq_eval_zero, normFromRoots_def, eval_prod]
+  simp [coeff_zero_eq_eval_zero, normFromRoots, Lagrange.eval_nodal]
 
 @[simp] theorem eval_normFromRoots (i : ι) : (normFromRoots k p).eval (p i) = 0 := by
-  rw [normFromRoots_def, eval_mul, eval_prod, Finset.prod_eq_zero (Finset.mem_univ i)
-    (by simp), mul_zero]
+  rw [normFromRoots, eval_mul, Lagrange.eval_nodal_at_node (Finset.mem_univ i), mul_zero]
 
 variable [DecidableEq ι] in
 /-- At each label the derivative records all differences from that label. -/
 theorem eval_derivative_normFromRoots (i : ι) :
     (normFromRoots k p).derivative.eval (p i) =
       k ^ 3 * ∏ j ∈ Finset.univ.erase i, (p i - p j) := by
-  rw [normFromRoots_def, ← Finset.mul_prod_erase _ _ (Finset.mem_univ i),
-    derivative_C_mul, derivative_mul]
-  simp [eval_prod]
+  rw [normFromRoots, derivative_C_mul, eval_mul, eval_C,
+    Lagrange.eval_nodal_derivative_eval_node_eq (Finset.mem_univ i), Lagrange.eval_nodal]
 
 /-- A labelled zero is simple in every residue field exactly when its
 scale and all differences from the other labels are units. -/

@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Polynomial.Bivariate
 public import Mathlib.Data.Fin.VecNotation
-import Mathlib.Algebra.Polynomial.Degree.SmallDegree
+public import Mathlib.Algebra.CubicDiscriminant
 import Mathlib.Tactic.Ring
 
 /-!
@@ -50,8 +50,13 @@ variable (P : Equation R) (k x z : R)
 
 /-- The polynomial in the second variable. -/
 def polynomial : R[X][X] :=
-  X ^ 3 + C ((degreeLTEquiv R 2).symm P.a).val * X ^ 2 +
-    C ((degreeLTEquiv R 3).symm P.b).val * X + C ((degreeLTEquiv R 4).symm P.c).val
+  Cubic.toPoly ⟨1, ((degreeLTEquiv R 2).symm P.a).val,
+    ((degreeLTEquiv R 3).symm P.b).val, ((degreeLTEquiv R 4).symm P.c).val⟩
+
+/-- The coefficient vectors give the three lower coefficients in Mathlib's cubic API. -/
+theorem polynomial_eq_toPoly : P.polynomial =
+    Cubic.toPoly ⟨1, ((degreeLTEquiv R 2).symm P.a).val,
+      ((degreeLTEquiv R 3).symm P.b).val, ((degreeLTEquiv R 4).symm P.c).val⟩ := (rfl)
 
 /-- Evaluation of the cubic at a pair of scalars. -/
 def value : R := P.polynomial.evalEval x z
@@ -71,50 +76,38 @@ theorem norm_def : P.norm k =
 /-- Expand the polynomial. -/
 theorem polynomial_def : P.polynomial =
   X ^ 3 + C ((degreeLTEquiv R 2).symm P.a).val * X ^ 2 +
-    C ((degreeLTEquiv R 3).symm P.b).val * X + C ((degreeLTEquiv R 4).symm P.c).val := by rfl
+    C ((degreeLTEquiv R 3).symm P.b).val * X + C ((degreeLTEquiv R 4).symm P.c).val := by
+  simp [polynomial_eq_toPoly, Cubic.toPoly]
 
 /-- The spectral polynomial is monic in the second variable. -/
-theorem monic_polynomial : P.polynomial.Monic := by
-  nontriviality R
-  rw [polynomial_def, Monic.def]
-  simpa only [map_one, one_mul] using
-    (leadingCoeff_cubic (b := ((degreeLTEquiv R 2).symm P.a).val)
-      (c := ((degreeLTEquiv R 3).symm P.b).val)
-      (d := ((degreeLTEquiv R 4).symm P.c).val) (one_ne_zero (α := R[X])))
+theorem monic_polynomial : P.polynomial.Monic := Cubic.monic_of_a_eq_one'
 
-@[simp] theorem natDegree_polynomial [Nontrivial R] : P.polynomial.natDegree = 3 := by
-  rw [polynomial_def]
-  simpa only [map_one, one_mul] using
-    (natDegree_cubic (b := ((degreeLTEquiv R 2).symm P.a).val)
-      (c := ((degreeLTEquiv R 3).symm P.b).val)
-      (d := ((degreeLTEquiv R 4).symm P.c).val) (one_ne_zero (α := R[X])))
+@[simp] theorem natDegree_polynomial [Nontrivial R] : P.polynomial.natDegree = 3 :=
+  Cubic.natDegree_of_a_ne_zero' one_ne_zero
 
 @[simp] theorem coeff_zero_polynomial :
-    P.polynomial.coeff 0 = ((degreeLTEquiv R 4).symm P.c).val := by
-  simp [polynomial_def, coeff_X_pow]
+    P.polynomial.coeff 0 = ((degreeLTEquiv R 4).symm P.c).val :=
+  Cubic.coeff_eq_d
 
 @[simp] theorem coeff_one_polynomial :
-    P.polynomial.coeff 1 = ((degreeLTEquiv R 3).symm P.b).val := by
-  simp [polynomial_def, coeff_X_pow]
+    P.polynomial.coeff 1 = ((degreeLTEquiv R 3).symm P.b).val :=
+  Cubic.coeff_eq_c
 
 @[simp] theorem coeff_two_polynomial :
-    P.polynomial.coeff 2 = ((degreeLTEquiv R 2).symm P.a).val := by
-  simp [polynomial_def, coeff_X_pow]
+    P.polynomial.coeff 2 = ((degreeLTEquiv R 2).symm P.a).val :=
+  Cubic.coeff_eq_b
 
 @[simp] theorem coeff_three_polynomial :
-    P.polynomial.coeff 3 = 1 := by
-  simp [polynomial_def, coeff_X_pow]
+    P.polynomial.coeff 3 = 1 :=
+  Cubic.coeff_eq_a
 
 /-- The spectral equation can be recovered from its polynomial. -/
 theorem polynomial_injective : Function.Injective (polynomial (R := R)) := by
   intro P Q h
-  have hc := congrArg (fun p : R[X][X] ↦ p.coeff 0) h
-  have hb := congrArg (fun p : R[X][X] ↦ p.coeff 1) h
-  have ha := congrArg (fun p : R[X][X] ↦ p.coeff 2) h
-  simp only [coeff_zero_polynomial, coeff_one_polynomial, coeff_two_polynomial] at ha hb hc
-  exact Equation.ext ((degreeLTEquiv R 2).symm.injective (Subtype.ext ha))
-    ((degreeLTEquiv R 3).symm.injective (Subtype.ext hb))
-    ((degreeLTEquiv R 4).symm.injective (Subtype.ext hc))
+  rw [polynomial_eq_toPoly, polynomial_eq_toPoly, Cubic.toPoly_injective] at h
+  exact Equation.ext ((degreeLTEquiv R 2).symm.injective (Subtype.ext (congrArg Cubic.b h)))
+    ((degreeLTEquiv R 3).symm.injective (Subtype.ext (congrArg Cubic.c h)))
+    ((degreeLTEquiv R 4).symm.injective (Subtype.ext (congrArg Cubic.d h)))
 
 /-- The evaluation is the iterated evaluation of the two-variable equation. -/
 theorem value_def : P.value x z = P.polynomial.evalEval x z := by rfl
