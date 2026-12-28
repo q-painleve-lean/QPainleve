@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 import QPainleve.Order.DescendingInterval
+import Mathlib.Order.SuccPred.Int
 
 /-! # Projectivity and flatness over a base ring on finite intervals -/
 
@@ -18,6 +19,27 @@ namespace Submodule
 
 variable {A M : Type*} [Ring A] [AddCommGroup M] [Module A M]
     {F : ℤ → Submodule A M}
+
+/-- On a finite band, consecutive inclusions imply the endpoint inclusion. -/
+theorem filtrationInterval_le_of_steps {l r : ℤ}
+    (ha : ∀ j, l ≤ j → j < r → F (j + 1) ≤ F j) (h : l ≤ r) : F r ≤ F l := by
+  have hm : AntitoneOn F (Set.Icc l r) := by
+    apply antitoneOn_of_succ_le Set.ordConnected_Icc
+    intro i _ hi hj
+    have h' : i + 1 ≤ r := hj.2
+    exact ha i hi.1 (by omega)
+  exact hm (Set.left_mem_Icc.mpr h) (Set.right_mem_Icc.mpr h) h
+
+/-- Finite generation over a coefficient ring on a finite band only requires
+the adjacent inclusions and finite grades inside that band. -/
+theorem finite_filtrationInterval_of_steps {R : Type*} [Ring R] [SMul R A]
+    [Module R M] [IsScalarTower R A M] {l r : ℤ}
+    (ha : ∀ j, l ≤ j → j < r → F (j + 1) ≤ F j) (h : l ≤ r)
+    (hf : ∀ j, l ≤ j → j < r → Module.Finite R ((F j).Subquotient (F (j + 1)))) :
+    Module.Finite R ((F l).Subquotient (F r)) :=
+  QPainleve.interval_of_descending_flag
+    (T := fun P Q : Submodule A M ↦ Module.Finite R (P.Subquotient Q))
+    (finite_subquotient_flag (R := R)) ha h hf
 
 /-- An interval of projective grades is projective, also for a
 filtration which is not exhaustive. -/

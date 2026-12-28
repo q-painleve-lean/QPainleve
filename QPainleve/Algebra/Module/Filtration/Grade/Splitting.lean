@@ -40,13 +40,8 @@ theorem nonempty_filtrationIntervalEquiv_pi
   | succ r hr ih =>
     obtain ⟨e⟩ := ih (fun i hi hi' ↦ ha i hi (by omega))
       (fun i hi hi' ↦ hp i hi (by omega)) hr
-    have hl : F r ≤ F l := by
-      have hm : AntitoneOn F (Set.Icc l r) := by
-        apply antitoneOn_of_succ_le Set.ordConnected_Icc
-        intro i _ hi hj
-        have h' : i + 1 ≤ r := hj.2
-        exact ha i hi.1 (by omega)
-      exact hm (Set.left_mem_Icc.mpr hr) (Set.right_mem_Icc.mpr hr) hr
+    have hl := filtrationInterval_le_of_steps (F := F)
+      (fun i hi hi' ↦ ha i hi (by omega)) hr
     have := projective_filtrationInterval (R := R) (F := F)
       (fun i hi hi' ↦ ha i hi (by omega)) hr (fun i hi hi' ↦ hp i hi (by omega))
     obtain ⟨he, hi, hs⟩ := Subquotient.shortExact_restrictScalars R hl (ha r hr (by omega))

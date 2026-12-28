@@ -6,10 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Weighted
-import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
-import QPainleve.Algebra.Module.Filtration.PrincipalParts.Diagonal
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.BaseChange
-import QPainleve.Order.Int
+public import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.BaseChange
 import TauCeti.RingTheory.Flat.Pi
 
 /-! # Weighted intersections and their adjacent intervals after base change
@@ -28,18 +26,27 @@ open Module Subquotient
 
 variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
-/-- A surjective diagonal with flat earlier grades detects flatness of
-the ambient module on its kernel. The kernel need not be finite. -/
-theorem flat_iff_intersectionStep_of_surjective [Finite ι]
-    {F : ι → ℤ → Submodule R M} {c : ι → ℤ} (ha : ∀ i, Antitone (F i))
-    (hex : ∀ i, ⨆ j, F i j = ⊤)
-    (hp : ∀ i, ∀ j < c i, Module.Flat R ((F i j).Subquotient (F i (j + 1))))
-    (hs : Function.Surjective (filtrationDiagonal F c)) :
-    Module.Flat R M ↔ Module.Flat R (intersectionStep F c) := by
-  have ht (i : ι) := flat_quotient_of_flat_grades (ha i) (hex i) (hp i)
-  rw [intersectionStep_def]
-  rw [filtrationDiagonal_def] at hs
-  exact flat_iff_iInf_of_surjective_diagonal (fun i ↦ F i (c i)) hs
+/-- Compare adjacent weighted cuts before and after scalar extension. At a
+surjective cut the earlier flat grades ensure the next row numerators
+stay embedded, even over a nonflat coefficient algebra. -/
+theorem Subquotient.piBaseChangeEquiv_comp_weightedBand [Finite ι]
+    {F : ι → ℤ → Submodule R M} (ha : ∀ i, Antitone (F i))
+    (hex : ∀ i, ⨆ j, F i j = ⊤) (l : ι → ℤ) (b : ι → ℕ) (k : ℕ)
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (F i (l i - (k : ℤ) * b i)).mkQ))
+    (hf : ∀ i, ∀ j < l i - ((k + 1 : ℕ) : ℤ) * b i,
+      Module.Flat R ((F i j).Subquotient (F i (j + 1))))
+    (S : Type*) [Ring S] [Algebra R S] :
+    let W (a : ℕ) := fun i ↦ F i (l i - (a : ℤ) * b i)
+    let h : W k ≤ W (k + 1) := fun i ↦ ha i (by
+      rw [Nat.cast_add, Nat.cast_one, add_mul, one_mul]
+      omega)
+    let hi := fun i ↦ (isPure_subtype_of_flat_grades (ha i) (hex i) (hf i)).lTensor_injective S
+    let hl := independentLifts_of_surjective_pi_mkQ (W (k + 1)) (W k) h hs
+    let he := baseChange_iInf_of_surjective_pi_mkQ S (W k) hs
+    (piBaseChangeEquiv S h hi).toLinearMap ∘ₗ (simultaneous (W (k + 1)) (W k)).baseChange S =
+      simultaneous (fun i ↦ (W (k + 1) i).baseChange S) (fun i ↦ (W k i).baseChange S) ∘ₗ
+        (hl.recomputedEquiv S (fun i ↦ h i) (fun i _ ↦ hi i) he).symm.toLinearMap :=
+  piBaseChangeEquiv_comp_simultaneous S _ _ _ _
 
 namespace HasDiagonalRank
 
@@ -52,32 +59,6 @@ variable [Fintype ι]
       rankAtStalk ((F i j).Subquotient (F i (j + 1))) p = d i)
 
 include H ha hf hp hd
-
-/-- All sufficiently wide weighted bands have the expected rank. Fixed
-rows can be kept at any bound below the original cut. -/
-theorem eventually_weighted (l : ι → ℤ) (b : ι → ℕ)
-    (hb : ∀ i, b i = 0 → l i ≤ c i)
-    {e : ℤ} (he : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) :
-    ∃ n : ℕ, ∀ k : ℕ, n ≤ k →
-      (fun i ↦ l i - (k : ℤ) * b i) ≤ c ∧
-      ∃ s : ℕ, HasDiagonalRank (fun i ↦ F i (l i - (k : ℤ) * b i)) s ∧
-        (s : ℤ) = e - (∑ i, l i * (d i : ℤ)) + k * ∑ i, (b i : ℤ) * d i := by
-  obtain ⟨n, hn⟩ := Int.exists_uniform_lower (c - l)
-  refine ⟨n, fun k hk ↦ ?_⟩
-  have hl : (fun i ↦ l i - (k : ℤ) * b i) ≤ c := by
-    intro i
-    by_cases h : b i = 0
-    · simpa [h] using hb i h
-    have hu : -(n : ℤ) ≤ c i - l i := hn i
-    have hv := Nat.le_mul_of_pos_right k (Nat.pos_of_ne_zero h)
-    dsimp
-    rw [← Nat.cast_mul]
-    omega
-  obtain ⟨s, hs, hr⟩ := H.lower_index ha hl (fun i j hj ↦ hf i j hj.2)
-    (fun i j hj ↦ hp i j hj.2) d (fun i j hj ↦ hd i j hj.2) he
-  refine ⟨hl, s, hs, ?_⟩
-  simp only [hr, sub_mul, Finset.sum_sub_distrib, mul_assoc, ← Finset.mul_sum, sub_sub_eq_add_sub]
-  abel
 
 /-- The same threshold and ranks work over every coefficient algebra.
 The adjacent band map is the canonical simultaneous restriction on

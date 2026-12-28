@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
+import QPainleve.Algebra.Module.Filtration.Grade.Interval
 
 /-! # Finiteness of diagonal kernels and cokernels -/
 
@@ -28,6 +29,8 @@ theorem finite_intersectionStep_of_ge {l c : ι → ℤ} (h : l ≤ c)
   Module.Finite.of_injective _ (inclusion_injective (antitone_intersectionStep F ha h))
 
 end
+
+section
 
 variable {ι K M : Type*} [Ring K] [AddCommGroup M] [Module K M]
     {F : ι → ℤ → Submodule K M}
@@ -52,5 +55,33 @@ theorem finite_intersectionStep_of_le [Finite ι] {l c : ι → ℤ} (h : l ≤ 
   rw [intersectionStep_def] at hc ⊢
   apply finite_iInf_of_subquotient (fun i ↦ F i (l i)) (fun i ↦ F i (c i))
   rwa [inf_eq_right.mpr (iInf_mono (fun i ↦ ha i (h i)))]
+
+end
+
+section
+
+variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M] [Finite ι]
+    {F : ι → ℤ → Submodule R M} {l c : ι → ℤ}
+    (ha : ∀ i j, l i ≤ j → j < c i → F i (j + 1) ≤ F i j) (h : l ≤ c)
+    (hs : Function.Surjective (filtrationDiagonal F c))
+
+include ha h hs
+
+/-- A finite intersection remains finite after adjoining a finite band
+of finite grades, even over a non-Noetherian ring. -/
+theorem finite_intersectionStep_of_surjective
+    (hc : Module.Finite R (intersectionStep F c))
+    (hf : ∀ i, ∀ j ∈ Set.Ico (l i) (c i), Module.Finite R
+      ((F i j).Subquotient (F i (j + 1)))) :
+    Module.Finite R (intersectionStep F l) := by
+  rw [filtrationDiagonal_def] at hs
+  have ht (i : ι) := finite_filtrationInterval_of_steps (R := R)
+    (ha i) (h i) (fun j hj hk ↦ hf i j ⟨hj, hk⟩)
+  rw [intersectionStep_def] at hc ⊢
+  have hl (i : ι) := filtrationInterval_le_of_steps (ha i) (h i)
+  exact finite_iInf_of_surjective_restriction _ _ hl
+    (surjective_restriction_of_surjective_pi_mkQ _ _ hl hs)
+
+end
 
 end Submodule

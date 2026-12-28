@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection
-public import QPainleve.LinearAlgebra.TensorProduct.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 
@@ -47,6 +47,23 @@ theorem piBaseChangeEquiv_comp_restriction
   funext i
   simp [baseChangeSubquotientEquiv_tmul_mk]
 
+/-- The subquotient of recomputed intersections and the product of the
+recomputed row intervals identify simultaneous restriction with its scalar
+extension. Only the row numerators must remain embedded. -/
+theorem piBaseChangeEquiv_comp_simultaneous
+    (hl : IndependentLifts P Q) (he : (⨅ i, Q i).baseChange S = ⨅ i, (Q i).baseChange S) :
+    (piBaseChangeEquiv S h hp).toLinearMap ∘ₗ (simultaneous P Q).baseChange S =
+      simultaneous (fun i ↦ (P i).baseChange S) (fun i ↦ (Q i).baseChange S) ∘ₗ
+        (hl.recomputedEquiv S (fun i ↦ h i) (fun i _ ↦ hp i) he).symm.toLinearMap := by
+  apply LinearMap.ext_one_tmul
+  intro z
+  obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ z
+  rw [LinearMap.comp_apply, LinearMap.baseChange_tmul, LinearMap.comp_apply,
+    ← IndependentLifts.recomputedEquiv_mk_tmul hl S (fun i ↦ h i) (fun i _ ↦ hp i) he,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
+  funext i
+  simp [baseChangeSubquotientEquiv_tmul_mk]
+
 /-- At a surjective cut, restriction from any looser cut identifies
 the new interval with the product of the row intervals, even when
 the submodules are recomputed after arbitrary scalar extension. -/
@@ -58,7 +75,7 @@ theorem simultaneous_bijective_baseChange (h : Q ≤ P)
   have he := surjective_pi_mkQ_baseChange S Q hs
   have hl : (fun i ↦ (Q i).baseChange S) ≤ (fun i ↦ (P i).baseChange S) :=
     fun i ↦ baseChange_mono S (h i)
-  exact (surjective_pi_mkQ_iff _ _ hl (surjective_pi_mkQ_of_le _ _ hl he)).mp he
+  exact surjective_simultaneous_of_surjective_pi_mkQ _ _ hl he
 
 end Subquotient
 
