@@ -26,26 +26,25 @@ open Module Subquotient
 
 variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
-/-- Compare adjacent weighted cuts before and after scalar extension. At a
-surjective cut the earlier flat grades ensure the next row numerators
-stay embedded, even over a nonflat coefficient algebra. -/
-theorem Subquotient.piBaseChangeEquiv_comp_weightedBand [Finite ι]
+/-- Compare simultaneous restriction between two ordered filtration cuts
+before and after scalar extension. Exhaustivity and flat earlier grades
+give the row embeddings, and surjectivity at the tighter cut gives
+independent lifts and the comparison of the tighter intersections. -/
+theorem Subquotient.piBaseChangeEquiv_comp_filtrationBand [Finite ι]
     {F : ι → ℤ → Submodule R M} (ha : ∀ i, Antitone (F i))
-    (hex : ∀ i, ⨆ j, F i j = ⊤) (l : ι → ℤ) (b : ι → ℕ) (k : ℕ)
-    (hs : Function.Surjective (LinearMap.pi fun i ↦ (F i (l i - (k : ℤ) * b i)).mkQ))
-    (hf : ∀ i, ∀ j < l i - ((k + 1 : ℕ) : ℤ) * b i,
-      Module.Flat R ((F i j).Subquotient (F i (j + 1))))
+    (hex : ∀ i, ⨆ j, F i j = ⊤) {m c : ι → ℤ} (h : m ≤ c)
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (F i (c i)).mkQ))
+    (hf : ∀ i, ∀ j < m i, Module.Flat R ((F i j).Subquotient (F i (j + 1))))
     (S : Type*) [Ring S] [Algebra R S] :
-    let W (a : ℕ) := fun i ↦ F i (l i - (a : ℤ) * b i)
-    let h : W k ≤ W (k + 1) := fun i ↦ ha i (by
-      rw [Nat.cast_add, Nat.cast_one, add_mul, one_mul]
-      omega)
+    let P := fun i ↦ F i (m i)
+    let Q := fun i ↦ F i (c i)
+    let hl : Q ≤ P := fun i ↦ ha i (h i)
     let hi := fun i ↦ (isPure_subtype_of_flat_grades (ha i) (hex i) (hf i)).lTensor_injective S
-    let hl := independentLifts_of_surjective_pi_mkQ (W (k + 1)) (W k) h hs
-    let he := baseChange_iInf_of_surjective_pi_mkQ S (W k) hs
-    (piBaseChangeEquiv S h hi).toLinearMap ∘ₗ (simultaneous (W (k + 1)) (W k)).baseChange S =
-      simultaneous (fun i ↦ (W (k + 1) i).baseChange S) (fun i ↦ (W k i).baseChange S) ∘ₗ
-        (hl.recomputedEquiv S (fun i ↦ h i) (fun i _ ↦ hi i) he).symm.toLinearMap :=
+    let hu := independentLifts_of_surjective_pi_mkQ P Q hl hs
+    let he := baseChange_iInf_of_surjective_pi_mkQ S Q hs
+    (piBaseChangeEquiv S hl hi).toLinearMap ∘ₗ (simultaneous P Q).baseChange S =
+      simultaneous (fun i ↦ (P i).baseChange S) (fun i ↦ (Q i).baseChange S) ∘ₗ
+        (hu.recomputedEquiv S (fun i ↦ hl i) (fun i _ ↦ hi i) he).symm.toLinearMap :=
   piBaseChangeEquiv_comp_simultaneous S _ _ _ _
 
 namespace HasDiagonalRank

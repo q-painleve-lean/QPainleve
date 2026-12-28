@@ -39,7 +39,7 @@ theorem rankAtStalk_intersectionStep_eq_sum (p : PrimeSpectrum R) :
           rankAtStalk ((F i j).Subquotient (F i (j + 1))) p := by
   have hh := finite_intersectionStep_of_surjective ha h hs hc hf
   rw [filtrationDiagonal_def] at hs
-  have hfi (i : ι) := finite_filtrationInterval_of_steps (R := R)
+  have hfi (i : ι) := finite_filtrationInterval (R := R)
     (ha i) (h i) (fun j hj hk ↦ hf i j ⟨hj, hk⟩)
   have hpi (i : ι) := flat_filtrationInterval (F := F i)
     (ha i) (h i) (fun j hj hk ↦ hp i j ⟨hj, hk⟩)

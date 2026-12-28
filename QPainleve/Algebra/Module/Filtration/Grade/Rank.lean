@@ -43,7 +43,7 @@ theorem rankAtStalk_filtrationInterval_eq_sum (h : l ≤ r) (p : PrimeSpectrum R
     have ha' (i) (hi : l ≤ i) (hi' : i < r) := ha i hi (by omega)
     have hf' (i) (hi : l ≤ i) (hi' : i < r) := hf i ⟨hi, by omega⟩
     have hp' (i) (hi : l ≤ i) (hi' : i < r) := hp i ⟨hi, by omega⟩
-    have hfPrefix := finite_filtrationInterval_of_steps (R := R) ha' hr hf'
+    have hfPrefix := finite_filtrationInterval (R := R) ha' hr hf'
     have htPrefix := flat_filtrationInterval (R := R) ha' hr hp'
     have hfGrade := hf r ⟨hr, by omega⟩
     have htGrade := hp r ⟨hr, by omega⟩

@@ -7,9 +7,10 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 import QPainleve.Order.DescendingInterval
+import QPainleve.Order.Sequence
 import Mathlib.Order.SuccPred.Int
 
-/-! # Projectivity and flatness over a base ring on finite intervals -/
+/-! # Properties of finite intervals over a base ring -/
 
 public section
 
@@ -32,7 +33,7 @@ theorem filtrationInterval_le_of_steps {l r : ℤ}
 
 /-- Finite generation over a coefficient ring on a finite band only requires
 the adjacent inclusions and finite grades inside that band. -/
-theorem finite_filtrationInterval_of_steps {R : Type*} [Ring R] [SMul R A]
+theorem finite_filtrationInterval {R : Type*} [Ring R] [SMul R A]
     [Module R M] [IsScalarTower R A M] {l r : ℤ}
     (ha : ∀ j, l ≤ j → j < r → F (j + 1) ≤ F j) (h : l ≤ r)
     (hf : ∀ j, l ≤ j → j < r → Module.Finite R ((F j).Subquotient (F (j + 1)))) :
@@ -40,6 +41,23 @@ theorem finite_filtrationInterval_of_steps {R : Type*} [Ring R] [SMul R A]
   QPainleve.interval_of_descending_flag
     (T := fun P Q : Submodule A M ↦ Module.Finite R (P.Subquotient Q))
     (finite_subquotient_flag (R := R)) ha h hf
+
+/-- Noetherian grades give a Noetherian interval over the coefficient ring. -/
+theorem isNoetherian_filtrationInterval {R : Type*} [Ring R] [SMul R A]
+    [Module R M] [IsScalarTower R A M] {l r : ℤ}
+    (ha : ∀ j, l ≤ j → j < r → F (j + 1) ≤ F j) (h : l ≤ r)
+    (hn : ∀ j, l ≤ j → j < r → IsNoetherian R ((F j).Subquotient (F (j + 1)))) :
+    IsNoetherian R ((F l).Subquotient (F r)) := by
+  let T (P Q : Submodule A M) := IsNoetherian R (P.Subquotient Q)
+  refine QPainleve.interval_of_descending_flag (T := T) ?_ ha h hn
+  refine QPainleve.descending_flag_induction (P := T) (fun U ↦ ?_) ?_
+  · change IsNoetherian R (U ⧸ U.comap U.subtype)
+    rw [comap_subtype_self]
+    infer_instance
+  · intro U L N hu hl h₁ h₂
+    dsimp only [T] at h₁ h₂ ⊢
+    obtain ⟨he, -, -⟩ := Subquotient.shortExact_restrictScalars R hu hl
+    exact isNoetherian_of_range_eq_ker _ _ (LinearMap.exact_iff.mp he).symm
 
 /-- An interval of projective grades is projective, also for a
 filtration which is not exhaustive. -/

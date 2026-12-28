@@ -24,13 +24,6 @@ variable {R : Type*} [Ring R] {M : Type u} [AddCommGroup M] [Module R M] {F : �
     (hf : ∀ i ∈ Finset.Ico l r, Module.Finite R ((F i).Subquotient (F (i + 1))))
 
 include ha hf in
-/-- Finite grades give finite intervals, even when the ambient module is infinite. -/
-theorem finite_filtrationInterval (h : l ≤ r) :
-    Module.Finite R ((F l).Subquotient (F r)) :=
-  finite_filtrationInterval_of_steps (R := R) (F := F)
-    (fun _ _ _ ↦ ha (by omega)) h fun _ hi hj ↦ hf _ (Finset.mem_Ico.mpr ⟨hi, hj⟩)
-
-include ha hf in
 /-- The dimension of a finite interval is the sum of its grade dimensions,
 including for an infinite ambient module. -/
 theorem finrank_filtrationInterval_eq_sum [StrongRankCondition R] [HasRankNullity.{u} R]
@@ -44,7 +37,9 @@ theorem finrank_filtrationInterval_eq_sum [StrongRankCondition R] [HasRankNullit
       Quotient.subsingleton_iff.mpr (comap_subtype_self _)
     rw [finrank_eq_zero_of_subsingleton, Finset.Ico_self, Finset.sum_empty]
   | succ r hr ih =>
-    have := finite_filtrationInterval ha hf (show l ≤ r + 1 by omega)
+    have := finite_filtrationInterval (R := R) (F := F)
+      (fun _ _ _ ↦ ha (by omega)) (show l ≤ r + 1 by omega)
+      (fun _ hi hj ↦ hf _ (Finset.mem_Ico.mpr ⟨hi, hj⟩))
     obtain ⟨he, hi, hs⟩ := Subquotient.shortExact_restrictScalars R (ha hr)
       (ha (show r ≤ r + 1 by omega))
     rw [he.finrank_eq_add hi hs,

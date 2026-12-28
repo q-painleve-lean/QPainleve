@@ -74,23 +74,6 @@ theorem lower {l : ι → ℤ}
     HasDiagonalRank (fun i ↦ F i (l i)) (r + ∑ i, (c i - l i).toNat * d i) := by
   simpa using H.of_le ha h hf hp (fun i _ ↦ d i) hd
 
-/-- A nonnegative width on each row gives a weighted sequence of cuts.
-Zero widths keep selected bounds fixed. -/
-theorem weighted (b d : ι → ℕ) (n : ℕ)
-    (ha : ∀ i j, c i - (n : ℤ) * b i ≤ j → j < c i → F i (j + 1) ≤ F i j)
-    (hf : ∀ i, ∀ j ∈ Set.Ico (c i - (n : ℤ) * b i) (c i),
-      Module.Finite R ((F i j).Subquotient (F i (j + 1))))
-    (hp : ∀ i, ∀ j ∈ Set.Ico (c i - (n : ℤ) * b i) (c i),
-      Projective R ((F i j).Subquotient (F i (j + 1))))
-    (hd : ∀ i, ∀ j ∈ Set.Ico (c i - (n : ℤ) * b i) (c i),
-      ∀ p : PrimeSpectrum R, rankAtStalk ((F i j).Subquotient (F i (j + 1))) p = d i) :
-    HasDiagonalRank (fun i ↦ F i (c i - (n : ℤ) * b i)) (r + n * ∑ i, b i * d i) := by
-  have hl : (fun i ↦ c i - (n : ℤ) * b i) ≤ c := fun i ↦ sub_le_self _ (by positivity)
-  have he := H.lower ha hl hf hp d hd
-  have hw (i : ι) : ((n : ℤ) * b i).toNat = n * b i := by
-    rw [← Nat.cast_mul, Int.toNat_natCast]
-  simpa [hw, Finset.mul_sum, mul_assoc] using he
-
 /-- If the original cut has the prescribed index, every looser cut
 has the rank predicted by the same signed index. -/
 theorem lower_index {l : ι → ℤ}

@@ -75,7 +75,7 @@ theorem finite_intersectionStep_of_surjective
       ((F i j).Subquotient (F i (j + 1)))) :
     Module.Finite R (intersectionStep F l) := by
   rw [filtrationDiagonal_def] at hs
-  have ht (i : ι) := finite_filtrationInterval_of_steps (R := R)
+  have ht (i : ι) := finite_filtrationInterval (R := R)
     (ha i) (h i) (fun j hj hk ↦ hf i j ⟨hj, hk⟩)
   rw [intersectionStep_def] at hc ⊢
   have hl (i : ι) := filtrationInterval_le_of_steps (ha i) (h i)
