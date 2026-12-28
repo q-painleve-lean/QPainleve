@@ -23,6 +23,15 @@ public noncomputable section
 
 open Polynomial
 
+/-- The norm of an arbitrary linear form on a monic polynomial quotient is
+homogeneous evaluation, with no invertibility requirement on its coefficients. -/
+theorem AdjoinRoot.norm_mk_C_mul_X_add_C {S : Type*} [CommRing S] {g : S[X]}
+    (hg : g.Monic) (u v : S) :
+    Algebra.norm S (AdjoinRoot.mk g (C u * X + C v)) =
+      ∑ i ∈ Finset.range (g.natDegree + 1), g.coeff i * (-u) ^ (g.natDegree - i) * v ^ i := by
+  rw [AdjoinRoot.norm_mk_eq_resultant_of_natDegree_le hg (n := 1) natDegree_linear_le,
+    resultant_C_mul_X_add_C_right]
+
 namespace QPainleve.ToricQConnection.Cubic.Equation
 
 variable {R : Type*} [CommRing R] (P : Equation R)
@@ -32,9 +41,7 @@ by `η₀ + X Z` in the quotient by the cubic. -/
 theorem algebra_norm (k : R) :
     Algebra.norm R[X] (AdjoinRoot.mk P.polynomial (C X * X + C (offset k))) = P.norm k := by
   nontriviality R
-  rw [AdjoinRoot.norm_mk_eq_resultant_of_natDegree_le P.monic_polynomial
-      (n := 1) natDegree_linear_le, natDegree_polynomial, norm_def]
-  rw [resultant_C_mul_X_add_C_right]
+  rw [AdjoinRoot.norm_mk_C_mul_X_add_C P.monic_polynomial, natDegree_polynomial, norm_def]
   simp [Finset.sum_range_succ, polynomial_eq_toPoly]
   ring
 

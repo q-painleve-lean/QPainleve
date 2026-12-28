@@ -59,8 +59,12 @@ theorem polynomial_eq_toPoly : P.polynomial =
     Cubic.toPoly ⟨1, ((degreeLTEquiv R 2).symm P.a).val,
       ((degreeLTEquiv R 3).symm P.b).val, ((degreeLTEquiv R 4).symm P.c).val⟩ := (rfl)
 
-/-- Evaluation of the cubic at a pair of scalars. -/
-def value : R := P.polynomial.evalEval x z
+/-- Evaluate each coefficient at `x` before multiplying it on the right by a power
+of `z`. This fixes the order of factors even for noncommutative scalars. -/
+def value : R :=
+  z ^ 3 + ((degreeLTEquiv R 2).symm P.a).val.eval x * z ^ 2 +
+    ((degreeLTEquiv R 3).symm P.b).val.eval x * z +
+    ((degreeLTEquiv R 4).symm P.c).val.eval x
 
 /-- Expand the polynomial. -/
 theorem polynomial_def : P.polynomial =
@@ -82,9 +86,6 @@ theorem polynomial_injective : Function.Injective (polynomial (R := R)) := by
     ((degreeLTEquiv R 3).symm.injective (Subtype.ext (congrArg Cubic.c h)))
     ((degreeLTEquiv R 4).symm.injective (Subtype.ext (congrArg Cubic.d h)))
 
-/-- The evaluation is the iterated evaluation of the two-variable equation. -/
-theorem value_def : P.value x z = P.polynomial.evalEval x z := by rfl
-
 end Equation
 
 end Semiring
@@ -95,13 +96,17 @@ end Semiring
 namespace Equation
 
 variable [CommSemiring R] (P : Equation R) (x z : R) in
+/-- The evaluation is the iterated evaluation of the two-variable equation. -/
+theorem value_def : P.value x z = P.polynomial.evalEval x z := by
+  simp [value, polynomial_def, evalEval]
+
+variable [Semiring R] (P : Equation R) (x z : R) in
 /-- Evaluate via the nine scalar coefficients. -/
 theorem value_eq :
     P.value x z = z ^ 3 + (P.a 0 + P.a 1 * x) * z ^ 2 +
       (P.b 0 + P.b 1 * x + P.b 2 * x ^ 2) * z +
       (P.c 0 + P.c 1 * x + P.c 2 * x ^ 2 + P.c 3 * x ^ 3) := by
-  simp [value_def, evalEval, polynomial_def, degreeLTEquiv, Fin.sum_univ_succ]
-  ring
+  simp [value, degreeLTEquiv, Fin.sum_univ_succ, add_assoc]
 
 variable [CommRing R] (P : Equation R) (k x z : R)
 

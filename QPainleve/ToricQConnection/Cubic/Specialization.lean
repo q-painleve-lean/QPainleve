@@ -59,7 +59,7 @@ three coefficient vectors. -/
 
 @[simp] theorem map_value (x z : R) :
     f (P.value x z) = (P.map f).value (f x) (f z) := by
-  rw [value_def, value_def, ← map_mapRingHom_evalEval, map_polynomial]
+  simp [value_eq]
 
 end Equation
 
@@ -72,8 +72,8 @@ variable [Ring R] [Ring S] (f : R →+* S) in
 
 variable [CommRing R] [CommRing S] (f : R →+* S)
 
-@[simp] theorem map_normFromRoots (k : R) {ι : Type*} [Fintype ι] (p : ι → R) :
-    (normFromRoots k p).map f = normFromRoots (f k) (f ∘ p) := by
+@[simp] theorem map_normFromRoots (a : R) {ι : Type*} [Fintype ι] (p : ι → R) :
+    (normFromRoots a p).map f = normFromRoots (f a) (f ∘ p) := by
   simp [normFromRoots_def, ← Lagrange.nodal_eq, Function.comp_def]
 
 namespace Equation
