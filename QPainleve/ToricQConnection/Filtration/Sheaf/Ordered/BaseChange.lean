@@ -93,13 +93,12 @@ variable {Y T : Scheme.{u}} {I D : Type*} {n : I → ℕ}
   funext r
   rw [Function.comp_apply, flag_def, flag_def, mapLabelled_step]
 
-include hp hb ht in
-/-- Pullback and restriction of scalars preserve the ordered conditions.
-Only the images of the homogeneous generators need to agree. -/
-theorem IsOrdered.baseChange {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
-    IsOrdered k w c s d (((pullback f).mapLabelled ⋙ Labelled.restrict a).obj X) := by
-  refine (IsOrdered.restrict_iff (j := fun m ↦ (pullback f).map (j m))
-    (b := fun i ↦ ε (pullback f) ≫ (pullback f).map (b i)) a hp hb _).mpr ?_
+/-- Pure pullback of a ray diagram uses the pullbacks of the generator
+maps, boundary sections and eigenvalues, without a change of algebra. -/
+theorem IsOrdered.mapLabelled {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
+    IsOrdered (fun m ↦ (pullback f).map (j m)) w
+      (fun i ↦ ε (pullback f) ≫ (pullback f).map (b i))
+      (fun i r ↦ f.appTop (t i r)) d ((pullback f).mapLabelled.obj X) := by
   constructor
   · have := h.quasi
     exact isQuasicoherent_pullback f X.W.X
@@ -112,9 +111,19 @@ theorem IsOrdered.baseChange {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
     exact (Action.actionImage_map f X.W (j m) (filtration X i r)).trans
       (congrArg (pulled f) (h.homogeneous m i r))
   · intro i
-    rw [filtration_mapLabelled, flag_mapLabelled, ← funext (ht i)]
+    rw [filtration_mapLabelled, flag_mapLabelled]
     erw [Action.operator_map f X.W]
     exact (h.flags i).baseChange f (h.steps.injective f i 0)
+
+include hp hb ht in
+/-- Pullback and restriction of scalars preserve the ordered conditions.
+Only the images of the homogeneous generators need to agree. -/
+theorem IsOrdered.baseChange {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
+    IsOrdered k w c s d (((pullback f).mapLabelled ⋙ Labelled.restrict a).obj X) := by
+  refine (IsOrdered.restrict_iff (j := fun m ↦ (pullback f).map (j m))
+    (b := fun i ↦ ε (pullback f) ≫ (pullback f).map (b i)) a hp hb _).mpr ?_
+  rw [← funext fun i ↦ funext (ht i)]
+  exact h.mapLabelled f
 
 namespace Ordered
 

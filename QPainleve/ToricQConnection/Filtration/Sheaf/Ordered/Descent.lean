@@ -44,19 +44,14 @@ variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
     (ht : ∀ l i r, (f l).appTop (t i r) = s l i r)
     (w : D → I → ℤ) (d : ∀ i, Fin (n i) → ℕ) (X : RayDiagram n A) [X.W.X.IsQuasicoherent]
 
-include hf hp hb ht
-
-/-- On a quasicoherent ambient module the entire ordered condition is local.
-Neither the integer steps nor the intermediate steps need to be known to be
-quasicoherent in advance. -/
-theorem isOrdered_iff_forall_baseChange :
-    IsOrdered j w b t d X ↔ ∀ l, IsOrdered (k l) w (c l) (s l) d
-      (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) := by
-  refine ⟨fun h l ↦ h.baseChange (f l) (a l) (hp l) (hb l) (ht l), fun h ↦ ?_⟩
-  have H (l : J) := (IsOrdered.restrict_iff (j := fun m ↦ (pullback (f l)).map (j m))
-    (b := fun i ↦ ε (pullback (f l)) ≫ (pullback (f l)).map (b i))
-    (w := w) (t := s l) (d := d) (a l) (hp l) (hb l)
-      ((pullback (f l)).mapLabelled.obj X)).mp (h l)
+include hf in
+/-- Detect the ordered conditions directly on the pullbacks with their
+canonical generators, operators and scalar lists. -/
+theorem isOrdered_iff_forall_mapLabelled :
+    IsOrdered j w b t d X ↔ ∀ l, IsOrdered (fun m ↦ (pullback (f l)).map (j m)) w
+      (fun i ↦ ε (pullback (f l)) ≫ (pullback (f l)).map (b i))
+      (fun i r ↦ (f l).appTop (t i r)) d ((pullback (f l)).mapLabelled.obj X) := by
+  refine ⟨fun h l ↦ h.mapLabelled (f l), fun H ↦ ?_⟩
   have he : ExhaustiveSteps (filtration X) := by
     apply (exhaustiveSteps_iff_forall_pulled f hf _).mpr
     intro l
@@ -79,8 +74,21 @@ theorem isOrdered_iff_forall_baseChange :
     apply (isScalarFlag_iff_forall_pulled f hf _ _ _ _ _ _).mpr
     intro l
     have Hi := (H l).flags i
-    rw [filtration_mapLabelled, flag_mapLabelled, ← funext (ht l i)] at Hi
+    rw [filtration_mapLabelled, flag_mapLabelled] at Hi
     erw [Action.operator_map (f l) X.W] at Hi
     exact Hi
+
+include hf hp hb ht
+
+/-- On a quasicoherent ambient module the entire ordered condition is local.
+Neither the integer steps nor the intermediate steps need to be known to be
+quasicoherent in advance. -/
+theorem isOrdered_iff_forall_baseChange :
+    IsOrdered j w b t d X ↔ ∀ l, IsOrdered (k l) w (c l) (s l) d
+      (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) := by
+  rw [isOrdered_iff_forall_mapLabelled f hf]
+  refine forall_congr' fun l ↦ ?_
+  rw [show (fun i r ↦ (f l).appTop (t i r)) = s l from funext fun i ↦ funext (ht l i)]
+  exact (IsOrdered.restrict_iff (a l) (hp l) (hb l) _).symm
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
