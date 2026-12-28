@@ -20,7 +20,8 @@ variable (R : Type*) [Semiring R] {ι κ : Type*} (M : ι → Type*) [∀ i, Add
 
 open TauCeti (restrictProj)
 
-private theorem restrictProj_eq_piMap (s : ι → Prop) [DecidablePred s] :
+/-- A coordinate projection acts by the identity or zero in each factor. -/
+theorem restrictProj_eq_piMap (s : ι → Prop) [DecidablePred s] :
     restrictProj (M := M) R s =
       piMap fun i ↦ if s i then LinearMap.id else 0 := by
   ext x i

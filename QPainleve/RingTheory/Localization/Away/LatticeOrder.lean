@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Algebra.Module.Submodule.Pointwise
 public import QPainleve.RingTheory.AdicCompletion.Separated
 public import Mathlib.RingTheory.Localization.Away.Basic
 import TauCeti.Algebra.Module.LocalizedModule.Submodule
@@ -25,8 +24,10 @@ open scoped Pointwise
 
 namespace Submodule
 
-variable {R S V : Type*} [CommRing R] [CommRing S] [Algebra R S]
-    [AddCommGroup V] [Module R V] [Module S V] [IsScalarTower R S V]
+section
+
+variable {R S V : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+    [AddCommMonoid V] [Module R V] [Module S V] [IsScalarTower R S V]
     {r : R} {z : Sˣ} (hz : (z : S) = algebraMap R S r)
     {P Q : Submodule R V}
 
@@ -42,6 +43,15 @@ theorem FG.exists_le_zpow_smul [IsLocalization.Away r S] (hp : P.FG)
   rw [zpow_neg, inv_inv, zpow_natCast,
     Units.smul_def, Units.val_pow_eq_pow_val, hz, ← map_pow, algebraMap_smul]
   exact hn x hx
+
+end
+
+variable {R S V : Type*} [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommGroup V] [Module R V] [Module S V] [IsScalarTower R S V]
+    {r : R} {z : Sˣ} (hz : (z : S) = algebraMap R S r)
+    {P Q : Submodule R V}
+
+include hz
 
 /-- The order of inclusion is attained for every nonzero finite module
 in the localized span of a separated lattice. -/
