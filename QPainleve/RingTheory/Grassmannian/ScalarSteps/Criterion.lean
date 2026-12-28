@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block.Minors
-public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Presentation
+public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block.Presentation
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Map
 import QPainleve.RingTheory.Grassmannian.Split
 import QPainleve.RingTheory.FittingIdeal.BlockTriangular

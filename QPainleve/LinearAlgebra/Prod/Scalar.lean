@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import QPainleve.LinearAlgebra.Dual.Prod
 public import QPainleve.LinearAlgebra.End.Scalar
 
-/-! # Duality and ranges for linear maps with scalar blocks -/
+/-! # Ranges of rows and dual columns with scalar blocks -/
 
 public section
 
@@ -16,14 +16,6 @@ open scoped Pointwise
 open Module Submodule
 
 namespace LinearMap
-
-/-- Dualizing a column gives the row of the two dual maps. -/
-theorem dualMap_prod_comp_dualProdDualEquivDual {R M N P : Type*} [CommSemiring R]
-    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
-    [AddCommMonoid P] [Module R P] (f : M →ₗ[R] N) (g : M →ₗ[R] P) :
-    (f.prod g).dualMap ∘ₗ (dualProdDualEquivDual R N P).toLinearMap =
-      f.dualMap.coprod g.dualMap :=
-  rfl
 
 variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] (f : M →ₗ[R] N) (c : R)
