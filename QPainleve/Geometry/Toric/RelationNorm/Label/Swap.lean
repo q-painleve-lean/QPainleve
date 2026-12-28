@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.RelationNorm.LabelDifference
+public import QPainleve.Geometry.Toric.RelationNorm.Label.Difference
 public import QPainleve.Geometry.Toric.RelationNorm.Reflection
 import TauCeti.LinearAlgebra.Pi.Swap
 
@@ -30,6 +30,9 @@ theorem relationReflection_labelDifference (x : K) :
     s x = x - (x.val i - x.val j) • labelDifference v h := by
   rw [relationReflection_apply v _ (Classical.choice hN),
     relationIntersectionForm_labelDifference, ← neg_sub (x.val i), neg_smul, ← sub_eq_add_neg]
+
+theorem relationReflection_labelDifference_of_eq {d : K} (hd : d.val i = d.val j) : s d = d := by
+  rw [relationReflection_labelDifference v h hne, hd, sub_self, zero_smul, sub_zero]
 
 /-- At every label the integral reflection is the plain transposition, including
 when other labels lie on the same ray. -/

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Configuration.Total.Diagram
-public import QPainleve.ToricQConnection.Configuration.Period
+public import QPainleve.ToricQConnection.Configuration.Period.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented.Comparison
 import TauCeti.Algebra.Group.Units.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Family.Integral

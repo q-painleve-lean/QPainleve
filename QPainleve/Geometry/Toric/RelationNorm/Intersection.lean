@@ -25,6 +25,8 @@ open LinearMap (BilinForm)
 
 namespace QPainleve.Toric
 
+section Pairing
+
 variable {N ι : Type*} [AddCommGroup N] (b : Module.Basis (Fin 2) ℤ N)
   [Fintype ι] (v : ι → N)
 
@@ -134,5 +136,47 @@ theorem relationIntersectionForm_reindex {κ : Type*} [Fintype κ] (e : κ ≃ �
     intro he
     exact h (by simp [detDualEquiv_eq_zero_of_chargeAngle_eq b he])
   simp [TauCeti.refineLinearOrder_lt_iff, hne]
+
+end Pairing
+
+variable {N ι : Type*} [AddCommGroup N] [Fintype ι] (v : ι → N) (b : Module.Basis (Fin 2) ℤ N)
+
+local notation "K" => LinearMap.ker (Fintype.linearCombination ℤ v)
+
+/-- An integral lift of the negative intersection functional to label
+coordinates. Such a lift is auxiliary and need not be unique. -/
+def IsCorootLift (α : K) (l : ι → ℤ) : Prop :=
+  ∀ x : K, l ⬝ᵥ x.val = -relationIntersectionForm b v α x
+
+variable {α d : LinearMap.ker (Fintype.linearCombination ℤ v)} {l : ι → ℤ}
+
+theorem isCorootLift_iff :
+    IsCorootLift v b α l ↔ ∀ x : K, l ⬝ᵥ x.val = -relationIntersectionForm b v α x := by rfl
+
+theorem isCorootLift_iff_of_basis (c : Module.Basis (Fin 2) ℤ N) :
+    IsCorootLift v b α l ↔ IsCorootLift v c α l := by
+  simp only [isCorootLift_iff, relationIntersectionForm_eq b v c]
+
+/-- The determinant row formula is an explicit integral lift. -/
+theorem exists_isCorootLift (α : K) : ∃ l, IsCorootLift v b α l := by
+  classical
+  refine ⟨fun j ↦ α.val j - ∑ i with chargeAngle b (v i) < chargeAngle b (v j),
+    b.detDualEquiv (v i) (v j) * α.val i, fun x ↦ ?_⟩
+  rw [relationIntersectionForm_apply, dotProduct, neg_add, neg_neg, ← sub_eq_add_neg]
+  simp only [sub_mul, Finset.sum_mul, Finset.sum_sub_distrib, Finset.sum_filter, ite_mul, zero_mul]
+  rw [Finset.sum_comm (f := fun i j ↦ if chargeAngle b (v i) < chargeAngle b (v j)
+    then b.detDualEquiv (v i) (v j) * α.val i * x.val j else 0)]
+
+namespace IsCorootLift
+
+variable {v b} (hl : IsCorootLift v b α l)
+
+include hl in
+theorem orthogonal (hd : d ∈ (relationNorm b v).radical) : l ⬝ᵥ d.val = 0 := by
+  rw [radical_relationNorm, LinearMap.mem_ker] at hd
+  rw [hl, (isSymm_relationIntersectionForm b v).eq, hd]
+  rfl
+
+end IsCorootLift
 
 end QPainleve.Toric

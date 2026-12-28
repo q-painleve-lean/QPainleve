@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Period.Reflection
-public import QPainleve.Geometry.Toric.RelationNorm.LabelSwap
+public import QPainleve.Geometry.Toric.RelationNorm.Label.Swap
 import QPainleve.Geometry.Toric.CharacterTorus.Period.Map
 
 /-! # The lift of a label difference which swaps the two centers -/
@@ -18,15 +18,7 @@ open Multiplicative TauCeti.SplitTorus
 namespace QPainleve.Toric
 
 variable {N I : Type*} [AddCommGroup N] [Fintype I] (v : I → N)
-    {i j : I} (h : v i = v j) (b : Module.Basis (Fin 2) ℤ N)
-
-theorem isCorootLift_labelDifference :
-    IsCorootLift v b (labelDifference v h) (labelDifference v h).val := by
-  classical
-  apply (isCorootLift_iff v b).mpr
-  intro x
-  rw [relationIntersectionForm_labelDifference, labelDifference_val,
-    sub_dotProduct, single_dotProduct, single_dotProduct, one_mul, one_mul, neg_sub]
+    {i j : I} (h : v i = v j)
 
 variable {R : Type*} [CommRing R] (z : I → Rˣ)
 
@@ -64,6 +56,6 @@ theorem periodMap_swap (x : (Fintype.linearCombination ℤ v).ker) :
       periodMap v z (ofAdd
         (relationReflection v (labelDifference_mem_relationRoots v h hne) x)) := by
   rw [← shiftCenters_labelDifference v h]
-  exact (isCorootLift_labelDifference v h (Classical.choice hN)).periodMap_shift _ z x
+  exact (isCorootLift_labelDifference v (Classical.choice hN) h).periodMap_shift _ z x
 
 end QPainleve.Toric

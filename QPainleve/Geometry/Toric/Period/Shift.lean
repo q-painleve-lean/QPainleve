@@ -60,6 +60,20 @@ theorem periodMap_shiftCenters_eq_one (ht : periodMap v t (ofAdd d) = q)
     (hd : h ⬝ᵥ d.val = 1) : periodMap v (shiftCenters q h t) (ofAdd d) = 1 := by
   rw [shiftCenters_def, periodMap_zpow_mul, hd, ht, zpow_neg_one, mul_inv_cancel]
 
+/-- Shifting by a period with pairing two inverts that period, so the second shift
+recovers all centers. -/
+theorem involutive_shiftCenters_periodMap (hd : h ⬝ᵥ d.val = 2) :
+    Function.Involutive (fun u : ι → Rˣ ↦ shiftCenters (periodMap v u (ofAdd d)) h u) := by
+  intro u
+  have he : periodMap v (shiftCenters (periodMap v u (ofAdd d)) h u) (ofAdd d) =
+      (periodMap v u (ofAdd d))⁻¹ := by
+    rw [shiftCenters_def, periodMap_zpow_mul, hd, zpow_neg, zpow_two, mul_inv_rev,
+      mul_inv_cancel_left]
+  change shiftCenters (periodMap v (shiftCenters _ _ u) _) _ _ = _
+  rw [he]
+  funext i
+  simp
+
 /-- For each relation the shift merely permutes the excluded powers of q.
 The formulation with units also detects collisions in residue fields. -/
 @[simp↓]

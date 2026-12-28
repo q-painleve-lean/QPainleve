@@ -26,16 +26,17 @@ namespace QPainleve.ToricQConnection.configurationStack
 variable (k : Type u) [CommRing k] {I N : Type u} [Fintype I] [AddCommGroup N]
     [Nonempty (Module.Basis (Fin 2) ℤ N)] (o : Orientation ℤ N (Fin 2)) {v : I → N}
     {d : (Fintype.linearCombination ℤ v).ker} {roots : Set (Fintype.linearCombination ℤ v).ker}
-    {b : Module.Basis (Fin 2) ℤ N}
     {i j : I} (h : v i = v j) (hne : i ≠ j)
-    (hd : d ∈ (relationNorm b v).radical)
+    (hd : d.val i = d.val j)
     (hr : relationReflection v (labelDifference_mem_relationRoots v h hne) '' roots = roots)
     {U : Over (Spec (CommRingCat.of k))}
     (A : TorsorWithMap (configurationAction k o v d roots) U)
 
 local notation "α" => labelDifference v h
 local notation "hα" => labelDifference_mem_relationRoots v h hne
-local notation "pres" => admissible_reflection hd hα (isCorootLift_labelDifference v h b) hr
+local notation "pres" => admissible_reflection hα
+  (relationReflection_labelDifference_of_eq v h hne hd)
+  (isCorootLift_labelDifference v (Classical.choice ‹Nonempty (Module.Basis (Fin 2) ℤ N)›) h) hr
 local notation "A'" => Functor.obj
   (periodShiftConfiguration k o v d roots α (Subtype.val α) (pres) U) A
 local notation "P" => A.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward

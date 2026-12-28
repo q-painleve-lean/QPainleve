@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Sites.Torsor.Postcomp
-public import QPainleve.ToricQConnection.Configuration.Period
+public import QPainleve.ToricQConnection.Configuration.Period.Basic
 public import QPainleve.Geometry.Toric.Period.Shift
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 

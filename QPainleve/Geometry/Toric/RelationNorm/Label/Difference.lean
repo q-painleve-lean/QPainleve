@@ -58,4 +58,12 @@ theorem eq_of_mem_radical_of_eq (h : v i = v j) {d : K} (hd : d ∈ (relationNor
     (isSymm_relationIntersectionForm b v).eq, hd]
   rfl
 
+theorem isCorootLift_labelDifference (h : v i = v j) :
+    IsCorootLift v b (labelDifference v h) (labelDifference v h).val := by
+  classical
+  apply (isCorootLift_iff v b).mpr
+  intro x
+  rw [relationIntersectionForm_labelDifference, labelDifference_val,
+    sub_dotProduct, single_dotProduct, single_dotProduct, one_mul, one_mul, neg_sub]
+
 end QPainleve.Toric
