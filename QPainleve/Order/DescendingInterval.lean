@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Order.Ring.Int
-public import Mathlib.Order.Monotone.Defs
 
 /-! # Integer intervals and descending flags -/
 

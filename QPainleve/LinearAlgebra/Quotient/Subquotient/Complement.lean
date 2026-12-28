@@ -8,7 +8,6 @@ module
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import Mathlib.Algebra.Module.Projective
 import TauCeti.Algebra.Module.Projective.Complement
-import Mathlib.LinearAlgebra.Projection
 
 /-! # Splitting off a projective interval inside the ambient module -/
 

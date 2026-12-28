@@ -7,7 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Map
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Complement
-public import Mathlib.Algebra.DirectSum.Module
 import QPainleve.Order.SuccessiveComplements
 
 /-!
