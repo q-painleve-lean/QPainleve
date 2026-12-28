@@ -26,21 +26,19 @@ include h
 ambient space and repeated scalar values. -/
 theorem commensurable : L.Commensurable P := by
   rw [← h.first, ← h.last]
-  exact Commensurable.of_succ
-    (fun i ↦ .of_le_of_finite (h.monotone (Fin.castSucc_le_succ i)) (h.finite i)) _
+  exact Commensurable.of_flag h.monotone h.finite
+
+/-- The dimension of a scalar factor over a field is its prescribed rank. -/
+theorem finrank_subquotient (i : Fin n) :
+    finrank K ((F i.succ).Subquotient (F i.castSucc)) = d i := by
+  have := h.finite i
+  simpa only [rankAtStalk_eq_finrank_of_free, Pi.natCast_def, Nat.cast_id] using
+    h.rank i (⊥ : PrimeSpectrum K)
 
 /-- The change in relative dimension through the whole flag depends
 only on the multiplicities of its factors. -/
 theorem lengthIndex_eq_sum : lengthIndex P L = ∑ i, (d i : ℤ) := by
-  have hs := lengthIndex_inf_eq_sum_finrank h.monotone h.finite ⊤
-  simp only [top_inf_eq] at hs
-  rw [← h.first, ← h.last, hs]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [top_inf_eq, top_inf_eq]
-  have := h.finite i
-  exact congrArg Nat.cast (by
-    simpa only [rankAtStalk_eq_finrank_of_free, Pi.natCast_def, Nat.cast_id] using
-      h.rank i (⊥ : PrimeSpectrum K))
+  rw [← h.first, ← h.last, lengthIndex_eq_sum_finrank h.monotone h.finite]
+  simp_rw [h.finrank_subquotient]
 
 end Submodule.IsScalarFlag

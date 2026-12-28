@@ -7,9 +7,8 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Defects
 public import TauCeti.Algebra.Module.Lattice.LengthIndex
-public import Mathlib.Algebra.Module.LinearMap.Index
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
-import TauCeti.RingTheory.Length.Free
 
 /-! # Relative dimensions and the variation of the diagonal index -/
 
@@ -71,20 +70,36 @@ theorem index_pi_mkQ_eq_add_sum_lengthIndex [Fintype ι]
     (E).index = (D).index + ∑ i, lengthIndex (Q i) (P i) := by
   let L := P ⊓ Q
   have hP (i) : (L i).Commensurable (P i) := (Commensurable.refl _).inf_left (h i).symm
-  have hQ (i) : (L i).Commensurable (Q i) := (h i).inf_left (.refl _)
   have := (finite_cokernel_pi_mkQ_iff_of_commensurable hP).mpr inferInstance
   have := (finite_ker_pi_mkQ_iff_of_commensurable h).mp inferInstance
   have hp := Subquotient.index_pi_mkQ_eq_add_finrank (show L ≤ P from inf_le_left)
   have hq := Subquotient.index_pi_mkQ_eq_add_finrank (show L ≤ Q from inf_le_right)
-  have : ∀ i, Module.Finite K ((P i).Subquotient (L i)) :=
-    fun i ↦ (commensurable_iff_finite.mp (hP i)).2
-  have : ∀ i, Module.Finite K ((Q i).Subquotient (L i)) :=
-    fun i ↦ (commensurable_iff_finite.mp (hQ i)).2
-  have hj (i) : lengthIndex (Q i) (P i) = (finrank K ((Q i).Subquotient (L i)) : ℤ) -
-      finrank K ((P i).Subquotient (L i)) := by
-    rw [Commensurable.lengthIndex_eq_sub (hQ i) (hP i) inf_le_right inf_le_left,
-      toNat_length_eq_finrank, toNat_length_eq_finrank]
-  simp only [hp, hq, hj, finrank_pi_fintype, Nat.cast_sum, Finset.sum_sub_distrib]
+  have hpq (i) : Module.Finite K ((P i).Subquotient (Q i)) := (commensurable_iff_finite.mp (h i)).1
+  have hqp (i) : Module.Finite K ((Q i).Subquotient (P i)) := (commensurable_iff_finite.mp (h i)).2
+  have hleft : (∀ i, (P i).Subquotient (L i)) ≃ₗ[K] (∀ i, (P i).Subquotient (Q i)) :=
+    LinearEquiv.piCongrRight fun i ↦ quotEquivOfEq _ _ (by
+      simp only [L, Pi.inf_apply, comap_inf, comap_subtype_self, top_inf_eq])
+  have hright : (∀ i, (Q i).Subquotient (L i)) ≃ₗ[K] (∀ i, (Q i).Subquotient (P i)) :=
+    LinearEquiv.piCongrRight fun i ↦ quotEquivOfEq _ _ (by
+      simp only [L, Pi.inf_apply, comap_inf, comap_subtype_self, inf_top_eq])
+  simp only [hp, hq, hleft.finrank_eq, hright.finrank_eq, lengthIndex_eq_finrank_sub,
+    finrank_pi_fintype, Nat.cast_sum, Finset.sum_sub_distrib]
   abel
+
+variable [Fintype ι]
+
+/-- On any submodule with finite defects the index changes by the sum of
+the relative dimensions of the intersections with the new and old steps. -/
+theorem diagonalIndex_eq_add_sum_lengthIndex (S : Submodule K M)
+    [FiniteDimensional K (ker (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ))]
+    [FiniteDimensional K ((∀ i, S ⧸ (P i).comap S.subtype) ⧸
+      LinearMap.range (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ))] :
+    diagonalIndex Q S = diagonalIndex P S + ∑ i, lengthIndex (S ⊓ Q i) (S ⊓ P i) := by
+  rw [diagonalIndex_def, diagonalIndex_def,
+    index_pi_mkQ_eq_add_sum_lengthIndex (fun i ↦ (h i).comap S.subtype)]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← lengthIndex_map S.subtype_injective, map_comap_subtype, map_comap_subtype]
 
 end Submodule

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Module.Lattice.LengthIndex
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import TauCeti.Algebra.BigOperators.Fin
 import TauCeti.RingTheory.Length.Free
 
@@ -57,6 +58,13 @@ theorem lengthIndex_smul (g : G) (U V : Submodule R M) :
   Submodule.lengthIndex_map (f := DistribSMul.toLinearMap R M g) (MulAction.injective g) U V
 
 variable {K : Type*} [DivisionRing K] [Module K M]
+
+/-- Comparable subspaces with finite interval are commensurable. -/
+theorem Commensurable.of_le_of_finite {L U : Submodule K M} (h : L ≤ U)
+    (hf : Module.Finite K (U.Subquotient L)) : L.Commensurable U := by
+  refine commensurable_iff_finite.mpr ⟨?_, hf⟩
+  rw [comap_subtype_eq_top.mpr h]
+  infer_instance
 
 /-- The signed dimension of the quotient of two nested submodules computes
 their relative length index. -/

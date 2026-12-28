@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.BigOperators.Fintype.Interval
+public import QPainleve.LinearAlgebra.Submodule.RelativeDimension.Height
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Length
 
 /-! # The change of a cut in a labelled scalar flag -/
@@ -26,8 +26,8 @@ values play no role in this computation. -/
 theorem lengthIndex_eq_sum_Ico (e : Fin n ≃ Σ j, Set.Ico (l j) (u j)) (hl : l ≤ u)
     (h : IsScalarFlag T c (fun i ↦ d (e i).1) L P F) :
     lengthIndex P L = ∑ j, (u j - l j) * d j := by
-  rw [h.lengthIndex_eq_sum]
-  simpa only [zsmul_eq_mul, Int.cast_id] using Fintype.sum_equiv_sigma_Ico e hl (fun j ↦ (d j : ℤ))
+  simpa only [h.first, h.last] using
+    Submodule.lengthIndex_eq_sum_Ico e hl h.monotone h.finite h.finrank_subquotient
 
 /-- The change between two flags extending a common deeper step is
 independent of how deep that step was chosen. -/
@@ -36,11 +36,8 @@ theorem lengthIndex_eq_neg_sum_shift (e : Fin n ≃ Σ j, Set.Ico (l j) (u j))
     (hp : IsScalarFlag T c (fun i ↦ d (e i).1) L P F)
     (hq : IsScalarFlag T' c' (fun i ↦ d (e' i).1) L Q G) :
     lengthIndex Q P = -∑ j, (l' j - l j) * d j := by
-  rw [← hq.commensurable.symm.lengthIndex_add_lengthIndex hp.commensurable,
-    ← neg_lengthIndex P L, hq.lengthIndex_eq_sum_Ico e' hl', hp.lengthIndex_eq_sum_Ico e hl,
-    ← sub_eq_add_neg, ← Finset.sum_sub_distrib, ← Finset.sum_neg_distrib]
-  apply Finset.sum_congr rfl
-  intro j _
-  rw [← sub_mul, sub_sub_sub_cancel_left, ← neg_sub (l' j), neg_mul]
+  simpa only [hp.last, hq.last] using
+    Submodule.lengthIndex_eq_neg_sum_shift e e' hl hl' (hp.first.trans hq.first.symm)
+      hp.monotone hq.monotone hp.finite hq.finite hp.finrank_subquotient hq.finrank_subquotient
 
 end Submodule.IsScalarFlag

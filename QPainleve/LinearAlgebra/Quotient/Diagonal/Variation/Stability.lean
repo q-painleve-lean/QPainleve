@@ -36,20 +36,6 @@ theorem hasFiniteDiagonalDefects_iff_of_commensurable [Finite ι] :
 
 variable [Fintype ι]
 
-/-- On any submodule with finite defects the index changes by the sum of
-the relative dimensions of the intersections with the new and old steps. -/
-theorem diagonalIndex_eq_add_sum_lengthIndex (S : Submodule K M)
-    [FiniteDimensional K (ker (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ))]
-    [FiniteDimensional K ((∀ i, S ⧸ (P i).comap S.subtype) ⧸
-      LinearMap.range (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ))] :
-    diagonalIndex Q S = diagonalIndex P S + ∑ i, lengthIndex (S ⊓ Q i) (S ⊓ P i) := by
-  rw [diagonalIndex_def, diagonalIndex_def,
-    index_pi_mkQ_eq_add_sum_lengthIndex (fun i ↦ (h i).comap S.subtype)]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [← lengthIndex_map S.subtype_injective, map_comap_subtype, map_comap_subtype]
-
 /-- From an input with finite defects, test the output entirely by the old indices and
 finite changes of the induced steps. No condition on intermediate steps
 or on the total index is required. -/

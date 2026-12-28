@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Lattice.LengthIndex
-public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import TauCeti.RingTheory.Length.Free
 
 /-! # Dimensions of the steps induced on a subspace -/
@@ -19,17 +18,15 @@ namespace Submodule
 
 variable {K M : Type*} [DivisionRing K] [AddCommGroup M] [Module K M] {n : ℕ}
 
-/-- Comparable subspaces with finite interval are commensurable. -/
-theorem Commensurable.of_le_of_finite {L U : Submodule K M} (h : L ≤ U)
-    (hf : Module.Finite K (U.Subquotient L)) : L.Commensurable U := by
-  refine commensurable_iff_finite.mpr ⟨?_, hf⟩
-  rw [comap_subtype_eq_top.mpr h]
-  infer_instance
-
 variable {F : Fin (n + 1) → Submodule K M}
     (hm : Monotone F) (hf : ∀ i : Fin n, Module.Finite K ((F i.succ).Subquotient (F i.castSucc)))
 
-include hm hf in
+include hm hf
+
+/-- A monotone flag with finite factors has commensurable endpoints. -/
+theorem Commensurable.of_flag : (F 0).Commensurable (F (Fin.last n)) :=
+  .of_succ (fun i ↦ .of_le_of_finite (hm (Fin.castSucc_le_succ i)) (hf i)) _
+
 /-- Each contribution to the change of an induced filtration can be
 computed on its corresponding finite subquotient. The subspace need not
 surject onto the original grades. -/
@@ -44,5 +41,15 @@ theorem lengthIndex_inf_eq_sum_finrank (S : Submodule K M) :
   intro i _
   rw [lengthIndex_of_le (inf_le_inf_left S (hm (Fin.castSucc_le_succ i))),
     toNat_length_eq_finrank]
+
+/-- The signed index of the endpoints is the sum of the dimensions of
+the finite factors, without a finiteness assumption on the initial step. -/
+theorem lengthIndex_eq_sum_finrank :
+    lengthIndex (F (Fin.last n)) (F 0) =
+      ∑ i : Fin n, (finrank K ((F i.succ).Subquotient (F i.castSucc)) : ℤ) := by
+  have hs := lengthIndex_inf_eq_sum_finrank hm hf ⊤
+  simp only [top_inf_eq] at hs
+  rw [hs]
+  exact Finset.sum_congr rfl fun i _ ↦ by rw [top_inf_eq, top_inf_eq]
 
 end Submodule
