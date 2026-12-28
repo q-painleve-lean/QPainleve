@@ -9,6 +9,8 @@ public import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
 public import QPainleve.LinearAlgebra.End.TwistedCommute.BaseChange
 public import TauCeti.RingTheory.LocalProperties.Fiber
 public import TauCeti.RingTheory.Ideal.Operations
+import TauCeti.Algebra.Exact.Basic
+import QPainleve.LinearAlgebra.Basis.Finrank
 
 /-!
 # Finite modules with twisted commuting operators over a base ring
@@ -77,8 +79,8 @@ theorem eq_bot_of_twisted_surjections {P : Submodule R M} [Module.Finite R P]
   have hs {T : Module.End R M} (ht : P.map T = P) :
       Function.Surjective (T.restrict (p := P) (q := P)
         (fun _ hx ↦ map_le_iff_le_comap.mp ht.le hx)) := by
-    rw [← LinearMap.range_eq_top, LinearMap.range_restrict, comap_subtype_eq_top]
-    exact ht.ge
+    exact (LinearMap.surjective_restrict_iff (g := T) (p₂ := P) (p₃ := P)
+      (fun _ hx ↦ map_le_iff_le_comap.mp ht.le hx)).mpr ht
   rw [← subsingleton_iff_eq_bot]
   exact LinearMap.subsingleton_of_twisted_commute hq (hs hb) (hs hu)
     (fun x ↦ Subtype.ext (h x x.property))

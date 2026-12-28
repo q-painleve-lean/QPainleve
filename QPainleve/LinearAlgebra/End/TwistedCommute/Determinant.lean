@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Determinant
+import QPainleve.LinearAlgebra.Basis.Finrank
 
 /-!
 # The dimension obstruction for a pair of twisted commuting endomorphisms
@@ -18,16 +19,6 @@ submodule over a domain.
 public section
 
 open Module
-
-/-- A finite free module vanishes if its rank is an exponent killing
-a scalar of infinite order. -/
-theorem Module.subsingleton_of_pow_finrank_eq_one {R M : Type*} [Semiring R]
-    [StrongRankCondition R] [AddCommMonoid M] [Module R M] [Module.Free R M]
-    [Module.Finite R M] {q : R} (hq : ¬ IsOfFinOrder q) (he : q ^ finrank R M = 1) :
-    Subsingleton M := by
-  rw [← finrank_eq_zero_iff_of_free R]
-  exact Nat.eq_zero_of_not_pos fun hp ↦ hq (isOfFinOrder_iff_pow_eq_one.mpr
-    ⟨_, hp, he⟩)
 
 namespace LinearMap
 
