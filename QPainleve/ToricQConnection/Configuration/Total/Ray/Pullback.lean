@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Configuration.Total.Ray
+public import QPainleve.ToricQConnection.Configuration.Total.Ray.Basic
 import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Descent
 
 /-! # Base change and detection with different reference labels -/
@@ -63,11 +63,10 @@ theorem isScalarFlag_reindex_iff
   refine (isScalarFlag_boundarySection_iff k o v d roots X ha hi
     ((R f).obj W) U' V' b hb r P').trans ?_
   erw [operator_boundarySection_reindex k o v d roots f W i]
-  have H (l : Fin n) : (relativeUnit (E X.fiber w i hi)
-      (E X.fiber w (b l) (hb l)) : Γ(X.base.left, ⊤)) =
-      f.base.left.appTop ↑(relativeUnit (E Y.fiber w i hi) (E Y.fiber w (b l) (hb l))) :=
-    congrArg Units.val (rayEvaluation_ratio_map k o v d roots hi (hb l) f).symm
-  simp_rw [H]
+  change _ ↔ IsScalarFlag ((pullback f.base.left).map (Action.operator W (C Y i)))
+    (fun l ↦ ↑(Units.map (f.base.left.appTop.hom : Γ(Y.base.left, ⊤) →* Γ(X.base.left, ⊤))
+      (relativeUnit (E Y.fiber w i hi) (E Y.fiber w (b l) (hb l))))) r U' V' P'
+  simp only [rayEvaluation_ratio_map k o v d roots (f := f)]
   exact Iff.rfl
 
 /-- Arbitrary base change with the upper inclusion retained. Only this

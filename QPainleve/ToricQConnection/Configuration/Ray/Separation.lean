@@ -63,13 +63,12 @@ theorem admissible_sameRay_iff_relativeUnit :
 /-- The extra exclusions are exactly disjointness of all the translated
 normalized values in each ray, computed with any reference label.
 In particular the test does not quantify over local origins. -/
-theorem essImage_sameRay_iff_relativeUnit (hr : roots ⊆ sameRayRoots v) :
-    (weaken k o v d hr U).essImage A ↔
+theorem admissible_sameRay_iff_translated_relativeUnit :
+    Admissible d (sameRayRoots v) (periods k o v d roots A) ↔
       ∀ (w : N) (a i j : I) (ha : v a = w) (hi : v i = w) (hj : v j = w)
         (m n : ℤ), (i, m) ≠ (j, n) →
         IsUnit ((↑(relativeUnit (E w a ha) (E w i hi) * q ^ m) : Γ(U.left, ⊤)) -
           ↑(relativeUnit (E w a ha) (E w j hj) * q ^ n)) := by
-  rw [essImage_weaken_iff]
   constructor
   · intro H w a i j ha hi hj m n hne
     let B := {l : I // v l = w}
@@ -93,5 +92,14 @@ theorem essImage_sameRay_iff_relativeUnit (hr : roots ⊆ sameRayRoots v) :
     intro i j hij h n
     simpa only [relativeUnit_self, one_mul, zpow_zero, mul_one] using
       H (v i) i j i rfl h rfl 0 n (fun he ↦ hij (Prod.mk.inj he).1.symm)
+
+/-- The same translated-coefficient test describes the essential image of weakening. -/
+theorem essImage_sameRay_iff_relativeUnit (hr : roots ⊆ sameRayRoots v) :
+    (weaken k o v d hr U).essImage A ↔
+      ∀ (w : N) (a i j : I) (ha : v a = w) (hi : v i = w) (hj : v j = w)
+        (m n : ℤ), (i, m) ≠ (j, n) →
+        IsUnit ((↑(relativeUnit (E w a ha) (E w i hi) * q ^ m) : Γ(U.left, ⊤)) -
+          ↑(relativeUnit (E w a ha) (E w j hj) * q ^ n)) := by
+  rw [essImage_weaken_iff, admissible_sameRay_iff_translated_relativeUnit]
 
 end QPainleve.ToricQConnection.configurationStack
