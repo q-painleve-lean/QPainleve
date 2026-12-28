@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.Monoidal.Mod.LiftIso
 public import TauCeti.CategoryTheory.Monoidal.Mod.Map
 import TauCeti.CategoryTheory.Monoidal.Mod.OfMap
 
@@ -61,33 +62,6 @@ theorem _root_.CategoryTheory.NatTrans.baseChange_intertwine
   rw [Category.assoc, ← ht, whiskerRight_comp_tensorHom_assoc, h, tensorHom_def', Category.assoc]
 
 variable (e : F ≅ G) [NatTrans.IsMonoidal e.hom] (h : a ≫ e.hom.app A = b)
-
-section Lift
-
-variable {P Q : Mod C A ⥤ Mod D B}
-    (i : P ⋙ Mod.forget B ≅ Q ⋙ Mod.forget B)
-    (h : ∀ M, ModObj.smul (M := B) (X := (P.obj M).X) ≫ i.hom.app M =
-      B ◁ i.hom.app M ≫ ModObj.smul (M := B) (X := (Q.obj M).X))
-
-private def liftIso : P ≅ Q :=
-  NatIso.ofComponents (fun M ↦ Mod.mkIso (i.app M) (h M))
-    (fun f ↦ hom_ext _ _ (by
-      erw [comp_hom, comp_hom, mkIso_hom_hom, mkIso_hom_hom]
-      exact i.hom.naturality f))
-
-private theorem liftIso_hom_app_hom (M : Mod C A) :
-    ((liftIso i h).hom.app M).hom = i.hom.app M := by
-  simp only [liftIso, NatIso.ofComponents_hom_app]
-  erw [mkIso_hom_hom]
-  rfl
-
-private theorem liftIso_inv_app_hom (M : Mod C A) :
-    ((liftIso i h).inv.app M).hom = i.inv.app M := by
-  simp only [liftIso, NatIso.ofComponents_inv_app]
-  erw [mkIso_inv_hom]
-  rfl
-
-end Lift
 
 /-- A compatible monoidal isomorphism induces an isomorphism of base changes. -/
 def baseChangeIso : baseChange F a ≅ baseChange G b :=

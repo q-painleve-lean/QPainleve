@@ -212,7 +212,7 @@ variable {P : LocallyDiscrete B ⥤ᵖ Cat.{v, max u v}}
 /-- Forgetting actions commutes with all transitions and their comparisons.
 For fibres in `Cat.{v, v+1}` the universe parameters can be supplied as
 `MonoidFamily.forget.{v+1, v} D`. -/
-@[expose] def forget : D.modules ⟶ P :=
+def forget : D.modules ⟶ P :=
   StrongTrans.ofComponents (F := D.modules) (H := P) (fun X ↦ Mod.forget (D.obj X).X)
     (fun _ ↦ Iso.refl _)
     (fun _ M ↦ (Category.id_comp _).trans (D.modules_mapId_hom_app_hom M).symm)
@@ -223,10 +223,22 @@ For fibres in `Cat.{v, v+1}` the universe parameters can be supplied as
     (D.forget.app X).toFunctor = Mod.forget (D.obj X).X := by rfl
 
 @[simp] theorem forget_naturality_hom_app (f : X ⟶ Y) (M : Mod (P.obj X) (D.obj X).X) :
-    (D.forget.naturality f).hom.toNatTrans.app M = 𝟙 ((P.map f).toFunctor.obj M.X) := by rfl
+    (D.forget.naturality f).hom.toNatTrans.app M =
+      eqToHom (by
+        rw [Cat.Hom.comp_toFunctor, Cat.Hom.comp_toFunctor,
+          forget_app_toFunctor, forget_app_toFunctor]
+        rfl) := by
+  unfold forget
+  rfl
 
 @[simp] theorem forget_naturality_inv_app (f : X ⟶ Y) (M : Mod (P.obj X) (D.obj X).X) :
-    (D.forget.naturality f).inv.toNatTrans.app M = 𝟙 ((P.map f).toFunctor.obj M.X) := by rfl
+    (D.forget.naturality f).inv.toNatTrans.app M =
+      eqToHom (by
+        rw [Cat.Hom.comp_toFunctor, Cat.Hom.comp_toFunctor,
+          forget_app_toFunctor, forget_app_toFunctor]
+        rfl) := by
+  unfold forget
+  rfl
 
 end Forget
 
