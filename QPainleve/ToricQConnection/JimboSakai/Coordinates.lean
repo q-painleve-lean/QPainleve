@@ -24,7 +24,7 @@ open scoped Matrix
 namespace QPainleve.ToricQConnection.JimboSakai
 
 /-- The spectral parameters at one time. The moving roots are `s a₁` and `s a₂`. -/
-structure Parameters (R : Type*) where
+@[ext] structure Parameters (R : Type*) where
   /-- Multiplicative time step. -/
   q : R
   /-- Current time. -/
@@ -47,7 +47,7 @@ structure Parameters (R : Type*) where
   a₄ : R
 
 /-- The root, second coordinate and gauge parameter in the ordered eigenbasis. -/
-structure Coordinates (R : Type*) where
+@[ext] structure Coordinates (R : Type*) where
   /-- Root of the upper-right entry. -/
   Y : R
   /-- Coordinate determined by the two diagonal values at the root. -/
@@ -126,6 +126,29 @@ structure Presents (A : R → Matrix (Fin 2) (Fin 2) R) (c : Coordinates R) : Pr
   upper : ∀ x, A x 0 1 = p.κ₂ * c.W * (x - c.Y)
   first : p.q * c.Z * A c.Y 0 0 = p.moving c.Y
   second : A c.Y 1 1 = p.q * p.κ₁ * p.κ₂ * c.Z * p.fixed c.Y
+
+/-- The equation matrix determines the chart away from common roots of the two quadratics.
+The upper-right entry determines the root and slope, and either diagonal equation
+then determines the second coordinate. -/
+theorem Presents.unique [IsDomain R] {p : Parameters R} {A : R → Matrix (Fin 2) (Fin 2) R}
+    {c d : Coordinates R} (hc : p.Presents A c) (hd : p.Presents A d)
+    (hw : p.κ₂ * c.W ≠ 0) (hq : p.q * p.κ₁ ≠ 0)
+    (hy : p.moving c.Y ≠ 0 ∨ p.fixed c.Y ≠ 0) : c = d := by
+  have he := (hc.upper d.Y).symm.trans (hd.upper d.Y)
+  rw [sub_self, mul_zero] at he
+  have hY := sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left hw)
+  have hs := (hc.upper (c.Y + 1)).symm.trans (hd.upper (c.Y + 1))
+  rw [hY, add_sub_cancel_left, mul_one, mul_one] at hs
+  obtain ⟨hk, _⟩ := mul_ne_zero_iff.mp hw
+  refine Coordinates.ext hY.symm ?_ (mul_left_cancel₀ hk hs)
+  rcases hy with hm | hf
+  · have h := hd.first
+    rw [hY, ← hc.first] at h
+    have hu := mul_ne_zero_iff.mp (hc.first.symm ▸ hm : p.q * c.Z * A c.Y 0 0 ≠ 0)
+    exact mul_left_cancel₀ (mul_ne_zero_iff.mp hq).1 (mul_right_cancel₀ hu.2 h.symm)
+  · have h := hd.second
+    rw [hY, hc.second] at h
+    exact mul_left_cancel₀ (mul_ne_zero hq hk) (mul_right_cancel₀ hf h)
 
 /-- Spectra of the factors and trace of the old equation at zero. -/
 structure Spectrum (E L : Matrix (Fin 2) (Fin 2) R) : Prop where

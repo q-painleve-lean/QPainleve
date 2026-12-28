@@ -9,11 +9,11 @@ public import QPainleve.LinearAlgebra.Matrix.Pencil.Basic
 import TauCeti.LinearAlgebra.Matrix.Adjugate.FinTwo
 
 /-!
-# Recovering the two linear factors from the pole equations
+# Factorization of quadratic matrix pencils
 
-At the two moving roots, the adjugate equations force the constant
-remainder in left division to vanish. The quotient has the original
-leading coefficient and a uniquely prescribed constant term.
+For matrices of size two, two singular evaluations force the constant
+remainder in left division to vanish under the adjugate equations.
+A left intertwining identity then determines the right factorization.
 -/
 
 public section
@@ -25,9 +25,9 @@ namespace Matrix
 variable {R : Type*} [CommRing R]
     {E K M N : Matrix (Fin 2) (Fin 2) R} {A : R → Matrix (Fin 2) (Fin 2) R}
 
-/-- Two separated moving roots and the two old pole equations suffice to
-factor the entire quadratic matrix. The leading matrix may be singular. -/
-theorem eq_before_of_poles {u v : R} (huv : IsLeftRegular (u - v))
+/-- Vanishing of the adjugate products at two separated singular evaluations of
+a monic linear pencil gives a left factorization, even for a singular leading matrix. -/
+theorem eq_mul_linear_of_adjugate_mul_eq_zero {u v : R} (huv : IsLeftRegular (u - v))
     (hA : ∀ x, A x = x ^ 2 • K + x • M + N)
     (hu : (u • 1 - E).det = 0) (hv : (v • 1 - E).det = 0)
     (h₁ : Matrix.adjugate (u • 1 - E) * A u = 0)
@@ -43,18 +43,17 @@ theorem eq_before_of_poles {u v : R} (huv : IsLeftRegular (u - v))
   funext x
   rw [hA, quadratic_eq_mul_add_remainder E, hz, add_zero]
 
-
-/-- Among quadratic equations with the same leading coefficient, the
-horizontal equation forces the reversed product. The two test points and their difference
+/-- A left intertwining relation determines a right factorization for quadratic
+pencils with the same leading coefficient. The two test scalars and their difference
 need only be regular. -/
-theorem eq_after_of_horizontal {u v q : R} {L : Matrix (Fin 2) (Fin 2) R}
+theorem eq_mul_linear_of_intertwining {u v : R} {L F : Matrix (Fin 2) (Fin 2) R}
     (hu : IsLeftRegular u) (hv : IsLeftRegular v) (huv : IsLeftRegular (u - v))
     (hA : ∀ x, A x = x ^ 2 • K + x • M + N)
-    (h : ∀ x, (x • 1 - E) * A x = (x • 1 - E) * (x • K + L) * (x • 1 - q • E)) :
-    A = fun x ↦ (x • K + L) * (x • 1 - q • E) := by
-  let U := M - (L - K * (q • E))
-  let V := N + L * (q • E)
-  have he (x : R) : A x - (x • K + L) * (x • 1 - q • E) = x • U + V := by
+    (h : ∀ x, (x • 1 - E) * A x = (x • 1 - E) * (x • K + L) * (x • 1 - F)) :
+    A = fun x ↦ (x • K + L) * (x • 1 - F) := by
+  let U := M - (L - K * F)
+  let V := N + L * F
+  have he (x : R) : A x - (x • K + L) * (x • 1 - F) = x • U + V := by
     rw [hA, quadratic_sub_mul_linear]
   have hz (x : R) : (x • 1 - E) * (x • U + V) = 0 := by
     rw [← he, mul_sub, h, Matrix.mul_assoc, sub_self]

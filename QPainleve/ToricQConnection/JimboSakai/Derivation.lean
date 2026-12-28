@@ -68,7 +68,7 @@ theorem evolution {w : K} (hw : w ≠ 0) (hm : p.moving w ≠ 0)
   have hs := (sub_ne_zero.mpr hsep).isUnit.isRegular.left
   let L := M + E * diagonal ![p.κ₁, p.κ₂]
   have ha : A = before p.κ₁ p.κ₂ E L := by
-    rw [eq_before_of_poles (E := E) hs hA
+    rw [eq_mul_linear_of_adjugate_mul_eq_zero (E := E) hs hA
       (by rw [Spectrum.det_left ht he, moving_def, sub_self, zero_mul])
       (by rw [Spectrum.det_left ht he, moving_def, sub_self, mul_zero]) h₁ h₂]
     funext x
@@ -78,7 +78,8 @@ theorem evolution {w : K} (hw : w ≠ 0) (hm : p.moving w ≠ 0)
   rw [ha] at hc hhor
   have ha' : B = after p.q p.κ₁ p.κ₂ E L := by
     simp only [before_def, factor_def] at hhor
-    rw [eq_after_of_horizontal (L := L) hu.isUnit.isRegular.left hv.isUnit.isRegular.left
+    rw [eq_mul_linear_of_intertwining (L := L) (F := p.q • E)
+      hu.isUnit.isRegular.left hv.isUnit.isRegular.left
       hs hB hhor]
     funext x
     rw [after_def, factor_def]
