@@ -9,9 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
 public import QPainleve.Geometry.Toric.Fan.Boundary.Contraction
 public import QPainleve.SignedClusterModularGroup.Realization.Boundary
 
-import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Presentation.Genus
-import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!
 # Nodal target models for geometric realizations

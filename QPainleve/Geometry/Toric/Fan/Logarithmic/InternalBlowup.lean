@@ -10,10 +10,8 @@ public import QPainleve.Geometry.Toric.Fan.Logarithmic.StarFactorization
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Ramification
-import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
-import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!
@@ -147,18 +145,6 @@ theorem canonicalClass_internalBlowupTower (hΦ : Φ.IsRegular) (hD : (D).IsEffe
   exact hK'.symm
 
 variable {Z : Scheme.{u}} {P : Z.IdealSheafData}
-
-omit h₀ [PerfectField K] in
-/-- An ideal with the same support as the strict boundary of an ordered internal
-model has the pulled-back strict boundary ideal as its radical. -/
-theorem radical_eq_comap_internalBlowupBoundary_of_support_eq
-    (e : Z ≅ (U).1) (hP : P.support = ((U).2.boundaryι.ker.comap e.hom).support) :
-    P.radical = (U).2.boundaryι.ker.comap e.hom := by
-  have hker : ((U).2.boundaryι ≫ e.inv).ker = (U).2.boundaryι.ker.comap e.hom := by
-    rw [← Scheme.Hom.comap_ker_comp_of_isClosedImmersion ((U).2.boundaryι ≫ e.inv) e.hom,
-      Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [← vanishingIdeal_support, hP, ← hker]
-  exact (Scheme.Hom.ker_eq_vanishingIdeal_support ((U).2.boundaryι ≫ e.inv)).symm
 
 variable [Z.Over (Spec (.of K))] [SmoothOfRelativeDimension 2 (Z ↘ Spec (.of K))]
 

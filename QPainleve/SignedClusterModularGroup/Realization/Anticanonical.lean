@@ -10,7 +10,6 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.Geometry.Toric.Fan.Presentation.Canonical
 import QPainleve.SignedClusterModularGroup.Realization.Boundary
-import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!
 # Anticanonical marked fibers
