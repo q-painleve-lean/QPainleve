@@ -153,6 +153,6 @@ theorem apply_componentGenericPoint (e : X ≅ Y) [e.hom.IsOver (Spec (.of k))]
   rw [A.componentGenericPoint_def, B.componentGenericPoint_def, ← hγ]
   simpa only [Scheme.Hom.comp_apply] using
     congrArg (fun f : (X.singularLocus k).blowup ⟶ Y ↦ f (η (A.component j)))
-      (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) e (comp_over _ _)).symm
+      (e.singularLocusBlowupCommSq (R := k)).w
 
 end CategoryTheory.Iso

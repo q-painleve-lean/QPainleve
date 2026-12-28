@@ -64,7 +64,7 @@ local notation "t" => hJ.pullbackTrivializationOfComapEqTop i₀ hJn
 has multidegree zero. -/
 def nodalCartierRatioClass
     (normalizationIso : (pullback ν).obj I.sheaf ≅ (pullback ν).obj J.sheaf) :
-    (LineBundleClass.pullbackHom ν).ker :=
+    X.nodalPicardKernel k :=
   ⟨LineBundleClass.mk L / LineBundleClass.mk M, by
     rw [MonoidHom.mem_ker, map_div, LineBundleClass.pullbackHom_apply,
       LineBundleClass.pullbackHom_apply, LineBundleClass.pullback_mk, LineBundleClass.pullback_mk,
