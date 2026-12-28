@@ -59,7 +59,28 @@ def towerFiberEquivalence (A : Fiber (forget F) U) :
 fibre the equivalence simply supplies the parameter. -/
 theorem towerFiberEquivalence_inverse (A : Fiber (forget F) U) :
     (towerFiberEquivalence F G A).inverse ⋙ fiberInclusion ⋙ fiberInclusion =
-      ι G (fiberInclusion.obj A) := by rfl
+      ι G (fiberInclusion.obj A) := by
+  change ((Fiber.inducedFunctor (comp_const G (fiberInclusion.obj A))).asEquivalence.symm.inverse ⋙
+    (projectionIso (forget G) (forget F) A).inverse) ⋙ fiberInclusion ⋙ fiberInclusion = _
+  rw [Functor.assoc, projectionIso_inverse_comp_fiberInclusion]
+  rfl
+
+@[simp] theorem towerFiberEquivalence_inverse_obj (A : Fiber (forget F) U)
+    (X : G.obj ⟨op (fiberInclusion.obj A)⟩) :
+    fiberInclusion.obj (fiberInclusion.obj ((towerFiberEquivalence F G A).inverse.obj X)) =
+      (ι G (fiberInclusion.obj A)).obj X := by
+  exact congrArg (fun H ↦ H.obj X) (towerFiberEquivalence_inverse F G A)
+
+@[simp] theorem towerFiberEquivalence_inverse_map (A : Fiber (forget F) U)
+    {X Y : G.obj ⟨op (fiberInclusion.obj A)⟩} (g : X ⟶ Y) :
+    fiberInclusion.map (fiberInclusion.map ((towerFiberEquivalence F G A).inverse.map g)) =
+      eqToHom (towerFiberEquivalence_inverse_obj F G A X) ≫
+        (ι G (fiberInclusion.obj A)).map g ≫
+          eqToHom (towerFiberEquivalence_inverse_obj F G A Y).symm := by
+  have h := (eqToHom (towerFiberEquivalence_inverse F G A)).naturality g
+  erw [eqToHom_app, eqToHom_app] at h
+  rw [← Category.assoc]
+  exact (comp_eqToHom_iff _ _ _).mp h
 
 /-- Canonical pullback over the original base, with no arbitrary cleavage choices.
 The formula for the lifted arrow uses definitional reduction of the chosen source. -/

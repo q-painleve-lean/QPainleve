@@ -74,7 +74,7 @@ instance isFiberedInGroupoids_projection [p.IsFiberedInGroupoids] :
 /-- Fixing the intermediate object after the base object gives the fibre
 at that intermediate object. This is a strict isomorphism of categories.
 The map formulas use the definitional identities on objects. -/
-@[expose] def projectionIso (A : Fiber q U) :
+def projectionIso (A : Fiber q U) :
     IsoCat (Fiber (projection p q U) A) (Fiber p (fiberInclusion.obj A)) where
   functor := mapSquare (p := projection p q U) (q := p)
     (F := fiberInclusion) (f := fiberInclusion) rfl A
@@ -91,6 +91,16 @@ The map formulas use the definitional identities on objects. -/
   unit_eq := rfl
   counit_eq := rfl
 
+/-- Projecting to the original fibre commutes with the fibre inclusions. -/
+theorem projectionIso_functor_comp_fiberInclusion (A : Fiber q U) :
+    (projectionIso p q A).functor ⋙ fiberInclusion =
+      fiberInclusion ⋙ fiberInclusion := by rfl
+
+/-- The inverse inserts the base fibre without changing the total object. -/
+theorem projectionIso_inverse_comp_fiberInclusion (A : Fiber q U) :
+    (projectionIso p q A).inverse ⋙ fiberInclusion ⋙ fiberInclusion =
+      fiberInclusion := by rfl
+
 /-- The forward functor simply removes the intermediate fibre membership. -/
 @[simp] theorem projectionIso_functor_obj (A : Fiber q U) (x : Fiber (projection p q U) A) :
     fiberInclusion.obj ((projectionIso p q A).functor.obj x) =
@@ -99,7 +109,12 @@ The map formulas use the definitional identities on objects. -/
 @[simp] theorem projectionIso_functor_map (A : Fiber q U) {x y : Fiber (projection p q U) A}
     (φ : x ⟶ y) :
     fiberInclusion.map ((projectionIso p q A).functor.map φ) =
-      fiberInclusion.map (fiberInclusion.map φ) := by rfl
+      eqToHom (projectionIso_functor_obj p q A x) ≫ fiberInclusion.map (fiberInclusion.map φ) ≫
+        eqToHom (projectionIso_functor_obj p q A y).symm := by
+  have h := (eqToHom (projectionIso_functor_comp_fiberInclusion p q A)).naturality φ
+  erw [eqToHom_app, eqToHom_app] at h
+  rw [← Category.assoc]
+  exact (comp_eqToHom_iff _ _ _).mp h
 
 /-- The inverse regards an object over the intermediate point as an object over the base. -/
 @[simp] theorem projectionIso_inverse_obj (A : Fiber q U) (x : Fiber p (fiberInclusion.obj A)) :
@@ -109,6 +124,11 @@ The map formulas use the definitional identities on objects. -/
 @[simp] theorem projectionIso_inverse_map (A : Fiber q U) {x y : Fiber p (fiberInclusion.obj A)}
     (φ : x ⟶ y) :
     fiberInclusion.map (fiberInclusion.map ((projectionIso p q A).inverse.map φ)) =
-      fiberInclusion.map φ := by rfl
+      eqToHom (projectionIso_inverse_obj p q A x) ≫ fiberInclusion.map φ ≫
+        eqToHom (projectionIso_inverse_obj p q A y).symm := by
+  have h := (eqToHom (projectionIso_inverse_comp_fiberInclusion p q A)).naturality φ
+  erw [eqToHom_app, eqToHom_app] at h
+  rw [← Category.assoc]
+  exact (comp_eqToHom_iff _ _ _).mp h
 
 end CategoryTheory.Functor.Fiber
