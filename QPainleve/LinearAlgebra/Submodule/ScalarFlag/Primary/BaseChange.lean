@@ -31,31 +31,31 @@ include hQ
 
 variable (S : Type*) [CommRing S] [Algebra R S]
 
-/-- Taking images under scalar extension commutes with the restriction
-of every intermediate flag step to a primary component. -/
+omit hn in
+/-- Restriction to one primary component commutes with scalar extension at a cut.
+Each step through the cut may have a nilpotent or unit difference from the centre. -/
 theorem baseChange_inf_primary (h₀ : F 0 = Q) (hm : Monotone F)
     (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
-    (j : ι) (hu : ∀ i, i ≠ j → IsUnit (a i - a j)) (k : Fin (n + 1)) :
+    (j : ι) (hu : ∀ i, i ≠ j → IsUnit (a i - a j)) (k : Fin (n + 1))
+    (hd : ∀ i : Fin n, i.succ ≤ k → IsNilpotent (c i - a j) ∨ IsUnit (c i - a j)) :
     (F k ⊓ T.maxGenEigenspace (a j)).baseChange S =
       (F k).baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)) := by
   have hu' (i) (h : i ≠ j) : IsUnit (algebraMap R S (a i) - algebraMap R S (a j)) := by
     rw [← map_sub]
     exact (hu i h).map _
-  have hd (i : Fin n) : IsNilpotent (c i - a j) ∨ IsUnit (c i - a j) := by
-    by_cases h : b i = j
-    · exact .inl (h ▸ hn i)
-    · exact .inr ((hn i).isUnit_sub_of_isUnit_sub (hu _ h))
   induction k using Fin.induction with
   | zero =>
     rw [h₀]
     exact baseChange_inf_maxGenEigenspace S hQ j hu'
   | succ i ih =>
     have h := hm (Fin.castSucc_le_succ i)
-    rcases hd i with hnil | hunit
+    specialize ih fun t ht ↦ hd t (ht.trans (Fin.castSucc_le_succ i))
+    rcases hd i le_rfl with hnil | hunit
     · have hbot := le_map_sup_of_iSup_inf_maxGenEigenspace j hu
         (first_le_comap_of_scalar h₀ hm hs (Nat.zero_lt_of_lt i.isLt)) hQ
       have hl := le_sup_maxGenEigenspace_of_scalar h (hs i)
-        (le_map_sup_maxGenEigenspace h₀ hm hs hbot i.castSucc (fun t _ ↦ hd t)) hnil
+        (le_map_sup_maxGenEigenspace h₀ hm hs hbot i.castSucc
+          (fun t ht ↦ hd t (ht.trans (Fin.castSucc_le_succ i)))) hnil
       have he : F i.succ = F i.castSucc ⊔ F i.succ ⊓ T.maxGenEigenspace (a j) := by
         rw [inf_comm, ← sup_inf_assoc_of_le _ h, inf_eq_right.mpr hl]
       have hle := (baseChange_mono S (inf_le_right (a := F i.succ))).trans
@@ -80,9 +80,13 @@ theorem IsScalarFlag.primary_baseChange [DecidableEq ι] (H : IsScalarFlag T c d
       (P.baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)))
       (fun k ↦ (F k).baseChange S ⊓
         maxGenEigenspace (T.baseChange S) (algebraMap R S (a j))) := by
+  have hd (i : Fin n) : IsNilpotent (c i - a j) ∨ IsUnit (c i - a j) := by
+    by_cases h : b i = j
+    · exact .inl (h ▸ hn i)
+    · exact .inr ((hn i).isUnit_sub_of_isUnit_sub (hu _ h))
   have H' := H.primary_of_split hn hQ j hu
   have H'' := H'.baseChange S hp
   simpa only [← H.first, ← H.last,
-    baseChange_inf_primary hn hQ S H.first H.monotone H.scalar j hu] using H''
+    baseChange_inf_primary hQ S H.first H.monotone H.scalar j hu (hd := fun t _ ↦ hd t)] using H''
 
 end Submodule

@@ -27,15 +27,15 @@ variable (hQ : (⨆ i, Q ⊓ T.maxGenEigenspace (a i)) = Q)
 
 include hu hn hQ
 
-omit hu in
+omit hu hn in
 /-- If the lower endpoint splits into primary parts, each stage does too
 as soon as the centres used through that stage are separated from the rest. -/
 theorem iSup_inf_maxGenEigenspace (h₀ : F 0 = Q) (hm : Monotone F)
     (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
-    (k : Fin (n + 1))
+    (k : Fin (n + 1)) (hn : ∀ i : Fin n, i.succ ≤ k → IsNilpotent (c i - a (b i)))
     (hsep : ∀ i : Fin n, i.succ ≤ k → ∀ j, j ≠ b i → IsUnit (a j - a (b i))) :
     (⨆ j, F k ⊓ T.maxGenEigenspace (a j)) = F k := by
-  have he := eq_sup_iSup_inf_maxGenEigenspace h₀ hm hs k (fun i _ ↦ hn i)
+  have he := eq_sup_iSup_inf_maxGenEigenspace h₀ hm hs k hn
     (fun i hi _ _ h ↦ hsep i hi _ h)
     (fun i hi ↦ le_map_sup_of_iSup_inf_maxGenEigenspace (b i) (hsep i hi)
       (first_le_comap_of_scalar h₀ hm hs (Nat.zero_lt_of_lt i.isLt)) hQ)
@@ -75,8 +75,8 @@ def scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
       (fun i ↦ (T.iSupIndep_maxGenEigenspace_of_isUnit_sub hu).mono (fun _ ↦ inf_le_right) (b i))
     rwa [hQ, hP] at H⟩
   left_inv F := Subtype.ext (funext fun k ↦
-    iSup_inf_maxGenEigenspace hn hQ F.property.first F.property.monotone F.property.scalar k
-      (fun _ _ _ h ↦ hu h))
+    iSup_inf_maxGenEigenspace hQ F.property.first F.property.monotone F.property.scalar k
+      (fun i _ ↦ hn i) (fun _ _ _ h ↦ hu h))
   right_inv G := by
     funext j
     refine Subtype.ext (funext fun k ↦ ?_)
