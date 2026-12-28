@@ -75,7 +75,7 @@ theorem normalized_eq_smul (i : ι) :
 theorem normalized_sub_mem (i : ι) (n : ℤ) {x : X.carrier} (hx : x ∈ X.step i n) :
     X.normalized i x - (q ^ n : Rˣ).val • x ∈ X.step i (n + 1) := by
   rw [normalized_def]
-  exact (HasWeightFiltration.scalar_iff_normalized _
+  exact (Submodule.scalar_iff_normalized _
     (Units.mulRightLinearEquiv R (t i)) _ _ _).mp
     (X.weightFiltration.scalar i n x hx)
 

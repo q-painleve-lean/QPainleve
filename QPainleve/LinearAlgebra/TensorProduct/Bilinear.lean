@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.TensorProduct.Lift
 public import Mathlib.LinearAlgebra.Dual.BaseChange
+import TauCeti.Algebra.Module.Equiv.SpanSingleton
 
 /-!
 # Scalar extension of bilinear maps with distinct source modules
@@ -108,3 +109,23 @@ theorem Submodule.scalarDefect_le_iff (a : U →ₗ[A] Module.End A V) (p : Modu
   simp only [mem_top, forall_true_left, LinearMap.sub_apply, LinearMap.smulRight_apply,
     LinearMap.smul_apply, LinearMap.id_apply, mul_smul]
   exact ⟨fun h x hx b ↦ h b x hx, fun h b x hx ↦ h x hx b⟩
+
+/-- A generator over a chart suffices for the scalar test. Even a general
+linear evaluation is allowed in this version. -/
+theorem Submodule.scalar_iff_generator
+    (a : U →ₗ[A] Module.End A V) (p : U →ₗ[A] A)
+    {z : U} (hz : span A {z} = ⊤) (u : A) (x : V) (Q : Submodule A V) :
+    (∀ b, a b x - (p b * u) • x ∈ Q) ↔ a z x - (p z * u) • x ∈ Q := by
+  refine ⟨fun h ↦ h z, fun h b ↦ ?_⟩
+  obtain ⟨r, rfl⟩ := (span_singleton_eq_top_iff A z).mp hz b
+  rw [map_smul, LinearMap.smul_apply, map_smul, smul_eq_mul, mul_assoc, mul_smul, ← smul_sub]
+  exact Q.smul_mem r h
+
+/-- For an invertible evaluation the test on all sections is equivalent to
+testing the normalized operator given by the inverse image of one. -/
+theorem Submodule.scalar_iff_normalized
+    (a : U →ₗ[A] Module.End A V) (p : U ≃ₗ[A] A) (u : A) (x : V) (Q : Submodule A V) :
+    (∀ b, a b x - (p b * u) • x ∈ Q) ↔ a (p.symm 1) x - u • x ∈ Q := by
+  have hz : span A {p.symm 1} = ⊤ :=
+    p.symm.span_singleton_apply_eq_top_iff.mpr Ideal.span_singleton_one
+  simpa using scalar_iff_generator a p.toLinearMap hz u x Q
