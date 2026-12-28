@@ -59,7 +59,7 @@ theorem imageSubobject_map_comp_of_iso [Balanced E] [HasImages E] [HasEqualizers
     Subobject.exists_obj_imageSubobject, Iso.app_hom, e.hom.naturality, imageSubobject_iso_comp]
 
 /-- A functor maps a mono and its image inclusion to monomorphisms simultaneously. -/
-theorem mono_map_imageSubobject_arrow_iff (G : D ⥤ E) {M N : D} (m : M ⟶ N) [Mono m] [HasImage m] :
+theorem mono_map_imageSubobject_arrow_iff (G : D ⥤ E) {M N : D} (m : M ⟶ N) [Mono m] :
     Mono (G.map (imageSubobject m).arrow) ↔ Mono (G.map m) := by
   rw [imageSubobject_mono, ← Subobject.underlyingIso_hom_comp_eq_mk m,
     Functor.map_comp]

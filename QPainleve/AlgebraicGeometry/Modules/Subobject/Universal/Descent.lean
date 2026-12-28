@@ -49,22 +49,14 @@ theorem universal_filtration_subobjectDescent_symm_iff [Preorder I] :
         (∀ {Z : Scheme.{u}} (b : Z ⟶ T j), (⨅ i, img(b, (B j) i)) = ⊥) := by
   rw [antitone_subobjectDescent_symm_iff, forall_iSup_pullback_eq_top_iff f hf,
     forall_iInf_pullback_eq_bot_iff f hf]
-  have hm := fun i ↦ forall_mono_pullback_arrow_iff f hf ((A) i)
-  simp only [hm, forall_and]
-  refine and_congr_right fun _ ↦ and_congr ?_ (and_congr ?_ ?_)
-  · rw [forall_comm]
-    refine forall_congr' fun j ↦ forall_congr' fun i ↦ ?_
-    rw [subobjectDescent_symm_apply]
-  · refine forall_congr' fun j ↦ forall_congr' fun Z ↦ forall_congr' fun b ↦ ?_
-    apply iff_of_eq
-    congr 1
-    refine iSup_congr fun i ↦ ?_
-    rw [subobjectDescent_symm_apply]
-  · refine forall_congr' fun j ↦ forall_congr' fun Z ↦ forall_congr' fun b ↦ ?_
-    apply iff_of_eq
-    congr 1
-    refine iInf_congr fun i ↦ ?_
-    rw [subobjectDescent_symm_apply]
+  have hm (i : I) := forall_mono_pullback_arrow_iff f hf ((A) i)
+  have he (j : J) {Z : Scheme.{u}} (b : Z ⟶ T j) :
+      (fun i ↦ img(b, img(f j, (A) i))) = (fun i ↦ img(b, (B j) i)) :=
+    funext fun i ↦ by rw [subobjectDescent_symm_apply]
+  simp only [hm, forall_and, he]
+  rw [forall_comm]
+  refine and_congr_right fun _ ↦ and_congr_left fun _ ↦ forall_congr' fun j ↦ ?_
+  exact forall_congr' fun i ↦ by rw [subobjectDescent_symm_apply]
 
 /-- Detect universal comparison, injectivity, and rank of the intersection of
 descended subobjects directly on the matching families. -/
@@ -76,9 +68,8 @@ theorem universal_iInf_rank_subobjectDescent_symm_iff (n : ℕ) :
         (∀ {Z : Scheme.{u}} (b : Z ⟶ T j), Mono ((pullback b).map (⨅ i, (B j) i).arrow)) ∧
           isVectorBundleOfRank (T j) n (⨅ i, (B j) i : Subobject _) := by
   rw [universal_iInf_rank_iff f hf]
-  refine forall_congr' fun j ↦ ?_
-  have h : (fun i ↦ img(f j, (A) i)) = (B j) := funext fun i ↦
-    subobjectDescent_symm_apply f hf M (U i) j
-  rw [h]
+  exact forall_congr' fun j ↦ by
+    rw [show (fun i ↦ img(f j, (A) i)) = B j from
+      funext fun i ↦ subobjectDescent_symm_apply f hf M (U i) j]
 
 end AlgebraicGeometry.Scheme.Modules

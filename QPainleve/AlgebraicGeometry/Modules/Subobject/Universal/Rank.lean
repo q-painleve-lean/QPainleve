@@ -75,7 +75,7 @@ theorem universal_iInf_rank_iff [M.IsQuasicoherent] [∀ j, Flat (f j)] (n : ℕ
   · rintro ⟨h, hm, hr⟩ j
     have := isQuasicoherent_of_isFiniteLocallyFree (W : Y.Modules)
       (isVectorBundleOfRank_iff.mp hr).choose
-    have he := fun j ↦ h (f j)
+    have he := fun j ↦ (preservesIntersection_iff U).mp h (f j)
     exact ⟨(preservesIntersection_iff_of_pulled_eq f hf U he).mp h j,
       (forall_mono_pullback_iInf_iff_of_pulled_eq f hf U he).mp hm j,
       (isVectorBundleOfRank_iInf_iff_of_pulled_eq f hf U he n).mp hr j⟩
@@ -83,7 +83,7 @@ theorem universal_iInf_rank_iff [M.IsQuasicoherent] [∀ j, Flat (f j)] (n : ℕ
     obtain ⟨hq, hc⟩ := preservesIntersection_of_pulled f hf U
       (fun j ↦ isQuasicoherent_of_isFiniteLocallyFree _
         (isVectorBundleOfRank_iff.mp (h j).2.2).choose) fun j ↦ (h j).1
-    have he := fun j ↦ hc (f j)
+    have he := fun j ↦ (preservesIntersection_iff U).mp hc (f j)
     exact ⟨hc, (forall_mono_pullback_iInf_iff_of_pulled_eq f hf U he).mpr fun j ↦ (h j).2.1,
       (isVectorBundleOfRank_iInf_iff_of_pulled_eq f hf U he n).mpr fun j ↦ (h j).2.2⟩
 
