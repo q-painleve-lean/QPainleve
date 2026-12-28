@@ -53,38 +53,33 @@ theorem existsUnique_hom_of_cover (t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z)
       (fun l ↦ (t l).hom.iso.hom.hom)) :
     ∃! g : X ⟶ Z, ∀ l, (F[l]).map g = t l := by
   let : Z.obj.W.X.IsQuasicoherent := (filteredAt_iff.mp Z.property).1.quasi
-  refine ((filteredAt j w q c d e).fullyFaithfulι.homEquiv
-    (X := X) (Y := Z)).existsUnique_congr
-      (q := fun g ↦ ∀ l, (((pullback (f l)).mapLabelled ⋙ Mod.Labelled.restrict (a l)).map g) =
-        (t l).hom) ?_ |>.mpr ?_
-  · intro g
-    exact forall_congr' fun l ↦ ⟨fun h ↦ congrArg (fun z ↦ z.hom) h,
-      fun h ↦ ObjectProperty.hom_ext _ h⟩
-  · exact Filtration.existsUnique_hom_of_cover a (X := X.obj) (Z := Z.obj)
-      hf (fun l ↦ (t l).hom) ht
+  exact existsUnique_fullHom_of_cover a (filteredAt j w q c d e)
+    (fun l ↦ filteredAt (k l) w (r l) (b l) d e)
+    (fun l M ↦ ((F[l]).obj M).property) hf (X := X) (Z := Z) t ht
 
 /-- The hom set of the global groupoid as the set of compatible families. -/
 def homDescentEquiv (X Z : Filtered j w q c d e) :
     (X ⟶ Z) ≃ {t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z //
       MapsAgreeOnOverlaps f (M := X.obj.W.X) (N := Z.obj.W.X)
         (fun l ↦ (t l).hom.iso.hom.hom)} := by
-  refine Equiv.ofBijective
-    (fun g ↦ ⟨fun l ↦ (F[l]).map g, mapsAgreeOnOverlaps_map f g.hom.iso.hom.hom⟩) ?_
-  apply (Function.bijective_iff_existsUnique _).mpr
-  rintro ⟨t, ht⟩
-  simpa only [Subtype.ext_iff, funext_iff] using
-    existsUnique_hom_of_cover a p hp hq hc (X := X) (Z := Z) hf t ht
+  let : Z.obj.W.X.IsQuasicoherent := (filteredAt_iff.mp Z.property).1.quasi
+  exact fullHomDescentEquiv a (filteredAt j w q c d e)
+    (fun l ↦ filteredAt (k l) w (r l) (b l) d e)
+    (fun l M ↦ ((F[l]).obj M).property) hf X Z
 
 local notation "Φ" => homDescentEquiv a p hp hq hc hf X Z
 
 @[simp] theorem homDescentEquiv_apply (g : X ⟶ Z) (l : J) :
-    (Φ g).val l = (F[l]).map g := by rfl
+    (Φ g).val l = (F[l]).map g := by
+  let : Z.obj.W.X.IsQuasicoherent := (filteredAt_iff.mp Z.property).1.quasi
+  unfold homDescentEquiv
+  exact fullHomDescentEquiv_apply ..
 
 @[simp] theorem baseChange_homDescentEquiv_symm
     (t : {t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z //
       MapsAgreeOnOverlaps f (M := X.obj.W.X) (N := Z.obj.W.X)
         (fun l ↦ (t l).hom.iso.hom.hom)}) (l : J) :
-    (F[l]).map ((Φ).symm t) = t.val l :=
-  congrFun (congrArg Subtype.val ((Φ).apply_symm_apply t)) l
+    (F[l]).map ((Φ).symm t) = t.val l := by
+  rw [← homDescentEquiv_apply a p hp hq hc hf, Equiv.apply_symm_apply]
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered

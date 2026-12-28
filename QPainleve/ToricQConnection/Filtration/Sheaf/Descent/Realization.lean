@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Restriction
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Descent.Compatible
 
 /-!
@@ -55,16 +55,8 @@ theorem eq_restrictDescentStructure_iff_filtered_lifts
     Z = restrictDescentStructure a u X ↔ ∀ l,
       ∃! t : (⟨(Z l).labelled, hZ l⟩ : Filtered (k l) w (r l) (b l) d e) ⟶
         (F[l]).obj ⟨X.labelled, hX⟩, t.hom.iso.hom.hom = (E[l]).inv := by
-  rw [eq_restrictDescentStructure_iff_lifts]
-  refine forall_congr' fun l ↦ ?_
-  have h (i : I) (n : ℤ) :
-      ((F[l]).obj ⟨X.labelled, hX⟩).obj.step i n = pulled (f l) (X.2 i n) :=
-    Filtered.baseChange_step _ _ _ _ _ _ _ _ _
-  have hs := funext fun i ↦ funext (h i)
-  erw [← hs]
-  exact ((Q[l]).fullyFaithfulι.homEquiv
-    (X := ⟨(Z l).labelled, hZ l⟩) (Y := (F[l]).obj ⟨X.labelled, hX⟩)).existsUnique_congr
-      (fun _ ↦ Iff.rfl) |>.symm
+  exact eq_restrictDescentStructure_iff_full_lifts a u X Z (fun l ↦ Q[l]) P
+    (fun l M ↦ ((F[l]).obj M).property) hX hZ
 
 variable [∀ l, Flat (f l)] (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 
@@ -75,12 +67,6 @@ theorem filteredAt_iff_restrictDescentStructure :
     P X.labelled ↔ ∀ l, Q[l] (restrictDescentStructure a u X l).labelled := by
   let : X.labelled.W.X.IsQuasicoherent := W.property
   refine (filteredAt_iff_forall_baseChange f hf a p hp hq hc w X.labelled d e).trans ?_
-  refine forall_congr' fun l ↦ ?_
-  change Q[l] ⟨(Mod.comap (a l)).obj (((pullback (f l)).mapMod A).obj X.labelled.W),
-    ((pullback (f l)).mapLabelled.obj X.labelled).step⟩ ↔ _
-  rw [mapLabelled_step]
-  obtain ⟨t, _, _⟩ := (eq_restrictDescentStructure_iff_lifts a u _ X).mp rfl l
-  let g := (Groupoid.isoEquivHom _ _).symm t
-  exact ⟨(Q[l]).prop_of_iso g.symm, (Q[l]).prop_of_iso g⟩
+  exact forall_mapLabelled_iff_restrictDescentStructure a u X (fun l ↦ Q[l])
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
