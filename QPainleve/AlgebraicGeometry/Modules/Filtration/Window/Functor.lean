@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Basic
 import QPainleve.CategoryTheory.Subobject.MapIso
 
 /-! # Evaluation of a filtered module at one window -/
@@ -38,6 +38,19 @@ theorem windowIso_hom_arrow (a : V ⟶ W) :
     Subobject.mapIsoToOrderIsoObjIso_hom_arrow]
   rfl
 
+@[reassoc (attr := simp)]
+theorem windowIso_inv_arrow (a : V ⟶ W) :
+    (windowIso t a).inv ≫ (window V t).arrow = (window W t).arrow ≫ a.hom.iso.inv.hom := by
+  rw [Iso.inv_comp_eq, windowIso_hom_arrow_assoc]
+  exact ((Category.comp_id _).symm.trans (congrArg ((window V t).arrow ≫ ·)
+    ((Mod.forget A).mapIso a.hom.iso).hom_inv_id.symm))
+
+@[simp] theorem windowIso_id (V : F) : (windowIso t (𝟙 V)).hom = 𝟙 _ := by
+  apply (cancel_mono (window V t).arrow).mp
+  rw [windowIso_hom_arrow, Category.id_comp]
+  exact Category.comp_id _
+
+@[reassoc, simp]
 theorem windowIso_comp {Z : F} (a : V ⟶ W) (b : W ⟶ Z) :
     (windowIso t (a ≫ b)).hom = (windowIso t a).hom ≫ (windowIso t b).hom := by
   apply (cancel_mono (window Z t).arrow).mp
@@ -48,10 +61,7 @@ theorem windowIso_comp {Z : F} (a : V ⟶ W) (b : W ⟶ Z) :
 def windowFunctor : F ⥤ Y.Modules where
   obj V := window V t
   map a := (windowIso t a).hom
-  map_id V := by
-    apply (cancel_mono (window V t).arrow).mp
-    rw [windowIso_hom_arrow, Category.id_comp]
-    exact Category.comp_id _
+  map_id V := windowIso_id t V
   map_comp a b := windowIso_comp t a b
 
 @[simp] theorem windowFunctor_obj (X : F) :

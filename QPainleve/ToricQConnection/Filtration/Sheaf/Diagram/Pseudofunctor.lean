@@ -31,7 +31,26 @@ local notation "O" X:arg => LocallyDiscrete.mk (op X)
 
 namespace Diagram
 
-variable {A} (E : Diagram A I D) (w : D → I → ℤ) [Fintype I] (d : I → ℤ) (e : ℤ)
+variable {A} (E : Diagram A I D)
+
+/-- A chosen surjective comparison of the generators along a base map. -/
+def transition (f : X ⟶ Y) (m : D) : E.L X m ⟶ (pullback (S.map f)).obj (E.L Y m) :=
+  (E.exists_transition f m).choose
+
+instance (f : X ⟶ Y) (m : D) : Epi (E.transition f m) :=
+  (E.exists_transition f m).choose_spec.1
+
+/-- The transition respects the generator maps to the algebra. -/
+@[reassoc] theorem transition_map (f : X ⟶ Y) (m : D) :
+    E.j X m ≫ (algebraAtMap A f).hom = E.transition f m ≫ (pullback (S.map f)).map (E.j Y m) :=
+  (E.exists_transition f m).choose_spec.2
+
+/-- The comparison of algebras along a diagram arrow preserves the monoid structure. -/
+instance algebraAtMap_isMonHom (f : X ⟶ Y) :
+    IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
+  (algebraAtMap A f).isMonHom_hom
+
+variable (w : D → I → ℤ) [Fintype I] (d : I → ℤ) (e : ℤ)
 
 /-- Filtered modules at one vertex of the diagram. -/
 abbrev Fibre (X : C) :=
@@ -41,12 +60,8 @@ local notation "F" => E.Fibre w d e
 
 /-- The transition functor on each module fibre. -/
 abbrev baseChange (f : X ⟶ Y) : F Y ⥤ F X :=
-  letI : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
-    (algebraAtMap A f).isMonHom_hom
-  let t := fun m ↦ (E.exists_transition f m).choose
-  letI : ∀ m, Epi (t m) := fun m ↦ (E.exists_transition f m).choose_spec.1
-  Filtered.baseChange (S.map f) (algebraAtMap A f).hom t
-    (fun m ↦ (E.exists_transition f m).choose_spec.2) (E.map_q f) (E.map_section f)
+  Filtered.baseChange (S.map f) (algebraAtMap A f).hom (E.transition f)
+    (E.transition_map f) (E.map_q f) (E.map_section f)
 
 /-- Reindexing before imposing the conditions gives the underlying labelled object
 of the filtered base change. -/

@@ -8,7 +8,7 @@ module
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Image
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
-public import QPainleve.AlgebraicGeometry.Modules.LabelledScalars
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Comap
 
 /-! # Pullback images of labelled steps on schemes -/

@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Functor
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Groupoid
-public import QPainleve.AlgebraicGeometry.Modules.LabelledScalars
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Functor
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar
 
 /-! # Scalar automorphisms and the character on a rank-one window -/
 
@@ -19,24 +18,6 @@ open AlgebraicGeometry.Scheme.Modules
 universe u
 
 namespace AlgebraicGeometry.Scheme.Modules.Filtration.Filtered
-
-variable {Y : Scheme.{u}} {I D : Type*} [Fintype I] {A : Y.Modules} [MonObj A]
-    {L : D → Y.Modules} {j : ∀ m, L m ⟶ A} {w : D → I → ℤ}
-    {q : Γ(Y, ⊤)ˣ} {c : I → (𝟙_ Y.Modules ⟶ A)} {d : I → ℤ} {e : ℤ}
-
-variable (V : Filtered j w q c d e) (t : I → ℤ)
-
-variable (ht : e - t ⬝ᵥ d = 1)
-
-include ht in
-/-- A window of Euler characteristic one is an invertible sheaf. -/
-theorem window_invertible :
-    TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y (window V t) := by
-  rw [← isVectorBundleOfRank_one]
-  have h := window_rank V (t := t) (by omega)
-  rwa [ht, Int.toNat_one] at h
-
-section
 
 variable {Y : Scheme.{u}} {I G : Type*} {A : Y.Modules} [MonObj A]
     {P : ObjectProperty (Mod.Labelled I G A)} (V : P.FullSubcategory) (t : I → G)
@@ -64,7 +45,7 @@ theorem windowCharacter_spec (a : Aut V) :
     (window V t : Y.Modules).globalSectionsSmul (windowCharacter V t hV a) =
       (windowIso t a.asIso.hom).hom := by
   let _ := hV
-  simp [windowCharacter, Iso.conjAut]
+  simp [windowCharacter, Iso.conjAut, windowFunctor_map]
 
 /-- The scalar subgroup is split by any invertible window. -/
 @[simp] theorem windowCharacter_scalar (u : Γ(Y, ⊤)ˣ) :
@@ -101,7 +82,5 @@ theorem windowCharacter_eq_of_intertwines {W : P.FullSubcategory}
   apply (cancel_mono (windowIso t a).hom).mp
   rw [windowCharacter_spec, globalSectionsSmul_naturality, windowCharacter_spec]
   rw [← windowIso_comp, h, windowIso_comp]
-
-end
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered

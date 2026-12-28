@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Character
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Character
 import TauCeti.AlgebraicGeometry.LineBundle.Pullback
 import TauCeti.CategoryTheory.Endomorphism
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Window.Comparison
@@ -40,10 +40,7 @@ local notation "B" => E.baseChange w d e
   apply Aut.ext
   apply Iso.ext
   rw [Functor.mapAut_apply_asIso, Functor.mapIso_hom]
-  let a := (algebraAtMap A f).hom
-  let ha : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) a :=
-    (algebraAtMap A f).isMonHom_hom
-  exact (mapLabelled_scalar (S.map f) a V u).trans
+  exact (mapLabelled_scalar (S.map f) (algebraAtMap A f).hom V u).trans
     (labelledScalars_hom _ ((B f).obj V) (Units.map (S.map f).appTop.hom.toMonoidHom u)).symm
 
 open TauCeti.AlgebraicGeometry.SheafOfModules (isInvertible)

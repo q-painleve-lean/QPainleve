@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window
+import TauCeti.AlgebraicGeometry.LineBundle.Pullback
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Basic
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Basic
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
 
@@ -117,6 +118,13 @@ theorem window_rank (V : Filtered j w q c d e) {t : I → ℤ} (ht : 0 < e - t �
     isVectorBundleOfRank Y (e - t ⬝ᵥ d).toNat (window V t : Y.Modules) := by
   rw [window_eq_iInf]
   exact (allWindows_iff.mp V.property.2 t).fixedRank ht
+
+/-- A window of Euler characteristic one is an invertible sheaf. -/
+theorem window_invertible (V : Filtered j w q c d e) (t : I → ℤ) (ht : e - t ⬝ᵥ d = 1) :
+    TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y (window V t) := by
+  rw [← isVectorBundleOfRank_one]
+  have h := window_rank V (t := t) (by omega)
+  rwa [ht, Int.toNat_one] at h
 
 /-- Any intersection with negative Euler characteristic vanishes. -/
 theorem window_eq_bot (V : Filtered j w q c d e) {t : I → ℤ} (ht : e - t ⬝ᵥ d < 0) :

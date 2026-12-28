@@ -40,36 +40,21 @@ pullback of the window on the original scheme. -/
 def windowBaseChange (f : X ⟶ Y) (M : E.Fibre w d e Y) :
     (window ((B f).obj M) t : (S.obj X).Modules) ≅
       (pullback (S.map f)).obj (window M t) := by
-  let hmon : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
-    (algebraAtMap A f).isMonHom_hom
-  let hepi : ∀ m, Epi (E.exists_transition f m).choose :=
-    fun m ↦ (E.exists_transition f m).choose_spec.1
   exact Filtered.windowBaseChange (S.map f) (algebraAtMap A f).hom
-    (fun m ↦ (E.exists_transition f m).choose)
-    (fun m ↦ (E.exists_transition f m).choose_spec.2) (E.map_q f) (E.map_section f) t ht M
+    (E.transition f) (E.transition_map f) (E.map_q f) (E.map_section f) t ht M
 
 @[reassoc (attr := simp)]
 theorem windowBaseChange_hom_arrow (f : X ⟶ Y) (M : E.Fibre w d e Y) :
     (E.windowBaseChange w d e t ht f M).hom ≫ (pullback (S.map f)).map (window M t).arrow =
       (window ((B f).obj M) t).arrow := by
-  let hmon : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
-    (algebraAtMap A f).isMonHom_hom
-  let hepi : ∀ m, Epi (E.exists_transition f m).choose :=
-    fun m ↦ (E.exists_transition f m).choose_spec.1
   exact Filtered.windowBaseChange_hom_arrow (S.map f) (algebraAtMap A f).hom
-    (fun m ↦ (E.exists_transition f m).choose)
-    (fun m ↦ (E.exists_transition f m).choose_spec.2) (E.map_q f) (E.map_section f) t ht M
+    (E.transition f) (E.transition_map f) (E.map_q f) (E.map_section f) t ht M
 
 @[reassoc] theorem windowBaseChange_naturality (f : X ⟶ Y) {M N : E.Fibre w d e Y} (a : M ⟶ N) :
     (windowIso t ((B f).map a)).hom ≫ (E.windowBaseChange w d e t ht f N).hom =
       (E.windowBaseChange w d e t ht f M).hom ≫ (pullback (S.map f)).map (windowIso t a).hom := by
-  let hmon : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
-    (algebraAtMap A f).isMonHom_hom
-  let hepi : ∀ m, Epi (E.exists_transition f m).choose :=
-    fun m ↦ (E.exists_transition f m).choose_spec.1
   exact Filtered.windowBaseChange_naturality (S.map f) (algebraAtMap A f).hom
-    (fun m ↦ (E.exists_transition f m).choose)
-    (fun m ↦ (E.exists_transition f m).choose_spec.2) (E.map_q f) (E.map_section f) t ht a
+    (E.transition f) (E.transition_map f) (E.map_q f) (E.map_section f) t ht a
 
 /-- The window comparison is natural in isomorphisms of filtered modules. -/
 def windowNaturality (f : X ⟶ Y) :

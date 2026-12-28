@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.BaseChange
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Functor
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Functor
 
 /-! # Evaluation of a window under a single change of base -/
 
@@ -48,23 +48,18 @@ theorem mono_window (M : M₀) (h : e - t ⬝ᵥ d ≠ 0) : Mono ((pullback f).m
 /-- Recomputing the intersection after base change gives the pullback of a nonzero window. -/
 def windowBaseChange (M : M₀) :
     (window ((F).obj M) t : T.Modules) ≅ (pullback f).obj (window M t) := by
-  have h := allWindows_iff.mp (filteredAt_iff.mp M.property).2 t
-  exact Subobject.isoOfEq _ _ (baseChange_window f a p hp hq hc M t) ≪≫
-    (h.comparisonIso ht f).symm ≪≫
-      (pullback f).mapIso (Subobject.isoOfEq _ _ (window_eq_iInf M t).symm)
+  exact Subobject.isoOfEq _ _ (baseChange_window_of_ne_zero f a p hp hq hc M t ht) ≪≫
+    (pulledIso f _ (mono_window f t M ht)).symm
 
 local notation "T₀" => windowBaseChange (w := w) (d := d) (e := e) f a p hp hq hc t ht
 
 @[reassoc (attr := simp)]
 theorem windowBaseChange_hom_arrow (M : M₀) :
     (T₀ M).hom ≫ (pullback f).map (window M t).arrow = (window ((F).obj M) t).arrow := by
-  have h := allWindows_iff.mp (filteredAt_iff.mp M.property).2 t
-  erw [windowBaseChange, Iso.trans_hom, Iso.trans_hom, Category.assoc, Category.assoc,
-    Functor.mapIso_hom, ← Functor.map_comp, Subobject.isoOfEq, Subobject.ofLE_arrow,
-    ← h.comparisonIso_hom_arrow ht f, Iso.symm_hom, Iso.inv_hom_id_assoc,
-    Subobject.ofLE_arrow]
-  · rfl
-  · exact eqToIso (baseChange_window f a p hp hq hc M t).symm
+  erw [windowBaseChange, Iso.trans_hom, Category.assoc, Iso.symm_hom,
+    ← pulledIso_hom_arrow f (window M t) (mono_window f t M ht), Iso.inv_hom_id_assoc,
+    Subobject.isoOfEq, Subobject.ofLE_arrow]
+  rfl
 
 @[reassoc] theorem windowBaseChange_naturality {M N : M₀} (g : M ⟶ N) :
     (windowIso t ((F).map g)).hom ≫ (T₀ N).hom =
