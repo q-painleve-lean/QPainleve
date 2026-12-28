@@ -33,12 +33,6 @@ variable (g : MulAction.stabilizer (M ≃ₗ[R] M) (P.restrictScalars R))
     P.quotientAut R g (Quotient.mk x) = Quotient.mk (g.val x) := by
   simp [quotientAut]
 
-theorem quotientAut_unique (u : (M ⧸ P) ≃ₗ[R] (M ⧸ P))
-    (hu : ∀ x, u (P.mkQ x) = P.mkQ (g.val x)) : u = P.quotientAut R g := by
-  ext x
-  obtain ⟨y, rfl⟩ := P.mkQ_surjective x
-  rw [hu, mkQ_apply, mkQ_apply, quotientAut_mk]
-
 @[simp] theorem quotientAut_symm_mk (x : M) :
     (P.quotientAut R g).symm (Quotient.mk x) = Quotient.mk (g.val.symm x) := by
   change (P.quotientAut R g)⁻¹ (Quotient.mk x) = _

@@ -62,7 +62,7 @@ theorem parameter_inf (P : Submodule R M) (u v n : ℤ) :
       (z ^ u * F ^ v) ^ n • P ⊓ V.restrictScalars R := by
   have H := LinearMap.smul_inf_ker_of_intertwines (f := V.mkQ.restrictScalars R)
     (mkQ_parameter V hz hf u v n)
-    (fun _ hx ↦ MulAction.injective _ (hx.trans (smul_zero _).symm)) P
+    (fun _ ↦ (smul_eq_zero_iff_eq _).mp) P
   rwa [ker_restrictScalars, ker_mkQ] at H
 
 /-- Projection to the quotient commutes with every translate. -/
@@ -94,7 +94,18 @@ theorem shortExact_interval {i j : ℤ} (h : i ≤ j) :
       (z ^ u * F ^ v) ^ n • (P ⊓ V.restrictScalars R) =
         (z ^ u * F ^ v) ^ n • P ⊓ ker (V.mkQ.restrictScalars R) := by
     rw [ker_restrictScalars, ker_mkQ, parameter_inf V hz hf]
-  exact Subquotient.shortExact_of_eq_inf_ker_map (V.mkQ.restrictScalars R)
+  have transport (f : M →ₗ[R] M ⧸ V) {P Q : Submodule R M}
+      {I J : Submodule R M} {C D : Submodule R (M ⧸ V)}
+      (h : Q ≤ P) (hi : I = P ⊓ ker f) (hj : J = Q ⊓ ker f)
+      (hc : C = P.map f) (hd : D = Q.map f) :
+      let ι := Subquotient.map (p := I) (q := J) (p' := P) (q' := Q)
+        LinearMap.id (hi.le.trans inf_le_left) (hj.le.trans inf_le_left)
+      let π := Subquotient.map (p := P) (q := Q) (p' := C) (q' := D)
+        f (map_le_iff_le_comap.mp hc.symm.le) (map_le_iff_le_comap.mp hd.symm.le)
+      Function.Exact ι π ∧ Function.Injective ι ∧ Function.Surjective π := by
+    subst I J C D
+    exact Subquotient.shortExact_inf_ker_map f h
+  exact transport (V.mkQ.restrictScalars R)
     (c.antitone h) (hi i) (hi j)
     (parameter_map V hz hf P u v i) (parameter_map V hz hf P u v j)
 

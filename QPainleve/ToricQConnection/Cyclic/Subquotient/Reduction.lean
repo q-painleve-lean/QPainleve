@@ -50,7 +50,7 @@ theorem multiplicity_add [StrongRankCondition K] [HasRankNullity.{w} K]
   simp only [zpow_one] at h
   have H := finrank_subquotient_smul_eq_add (f := V.mkQ.restrictScalars K)
     (T' := V.quotientAut K ⟨z, hz⟩ ^ u * V.quotientAut K ⟨F, hF⟩ ^ v) c.step h
-    (fun _ hy ↦ MulAction.injective _ (hy.trans (smul_zero _).symm))
+    (fun _ ↦ (smul_eq_zero_iff_eq _).mp)
   rwa [LinearMap.ker_restrictScalars, ker_mkQ] at H
 
 end

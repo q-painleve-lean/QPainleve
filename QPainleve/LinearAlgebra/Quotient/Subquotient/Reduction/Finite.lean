@@ -8,14 +8,13 @@ module
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.RingTheory.Finiteness.Defs
-import Mathlib.LinearAlgebra.TensorProduct.Quotient
-import Mathlib.RingTheory.TensorProduct.Finite
+import Mathlib.Algebra.Module.Torsion.Basic
 
 /-! # Finite reduction without freeness -/
 
 public section
 
-open scoped TensorProduct Pointwise
+open scoped Pointwise
 
 namespace Submodule
 
@@ -29,8 +28,6 @@ theorem finite_restrictScalars_subquotient_smul (L : Submodule O V)
     Module.Finite K ((L.restrictScalars K).Subquotient ((I • L).restrictScalars K)) := by
   change Module.Finite K (L ⧸ (I • L).comap L.subtype)
   rw [comap_smul'' (injective_subtype L) (by simp), comap_subtype_self]
-  let e := (TensorProduct.quotTensorEquivQuotSMul L I).restrictScalars K
-  have : Module.Finite K ((O ⧸ I) ⊗[O] L) := Module.Finite.trans (O ⧸ I) _
-  exact Module.Finite.of_surjective e.toLinearMap e.surjective
+  exact Module.Finite.trans (O ⧸ I) _
 
 end Submodule

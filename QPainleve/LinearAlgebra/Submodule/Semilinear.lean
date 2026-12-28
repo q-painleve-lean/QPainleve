@@ -27,13 +27,7 @@ theorem smul_restrictScalars_eq_of_mapsTo {σ : D →+* D} [RingHomSurjective σ
     F • V.restrictScalars K = V.restrictScalars K := by
   let f : M →ₛₗ[σ] M := { F.toAddEquiv.toAddMonoidHom with map_smul' := hs }
   have e := LinearMap.surjective_of_injectiveₛₗ (f := f.restrict (p := V) (q := V) hV)
-    (fun x y h ↦ Subtype.ext (F.injective (congrArg Subtype.val h)))
-  ext x
-  rw [mem_smul_pointwise_iff_exists]
-  refine ⟨?_, fun hx ↦ ?_⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact hV hy
-  · obtain ⟨y, hy⟩ := e ⟨x, hx⟩
-    exact ⟨y, y.property, congrArg Subtype.val hy⟩
+    (hV.restrict_inj.mpr F.injective.injOn)
+  exact SetLike.coe_injective ((hV.restrict_surjective_iff.mp e).image_eq_of_mapsTo hV)
 
 end Submodule

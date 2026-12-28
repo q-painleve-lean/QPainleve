@@ -55,19 +55,6 @@ theorem shortExact_inf_ker_map (h : Q ≤ P) :
     funext z <;> induction z using Submodule.Quotient.induction_on <;>
     rw [map_mk, mapQ_apply] <;> rfl
 
-/-- The kernel and image sequence for layers given by equalities with
-the intersections and images of the original bounds. -/
-theorem shortExact_of_eq_inf_ker_map {I J : Submodule R M} {C D : Submodule R N}
-    (h : Q ≤ P) (hi : I = P ⊓ ker f) (hj : J = Q ⊓ ker f)
-    (hc : C = P.map f) (hd : D = Q.map f) :
-    let ι := Subquotient.map (p := I) (q := J) (p' := P) (q' := Q)
-      LinearMap.id (hi.le.trans inf_le_left) (hj.le.trans inf_le_left)
-    let π := Subquotient.map (p := P) (q := Q) (p' := C) (q' := D)
-      f (map_le_iff_le_comap.mp hc.symm.le) (map_le_iff_le_comap.mp hd.symm.le)
-    Function.Exact ι π ∧ Function.Injective ι ∧ Function.Surjective π := by
-  subst I J C D
-  exact shortExact_inf_ker_map f h
-
 /-- Finiteness descends to both induced layers when the original layer is Noetherian. -/
 theorem finite_inf_ker_map (h : Q ≤ P)
     [IsNoetherian R (P.Subquotient Q)] :
