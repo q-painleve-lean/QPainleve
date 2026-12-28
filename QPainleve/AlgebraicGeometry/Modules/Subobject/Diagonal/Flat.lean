@@ -25,21 +25,32 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {Y T : Scheme.{u}} {M : Y.Modules}
 
-variable {I : Type*} [Finite I]
+variable {I : Type*}
 
-/-- When the interval restriction is epic, flat interval quotients
-suffice for universal injectivity of the inclusion of intersections.
-The two inclusions into the ambient sheaf may cease to be monic after pullback. -/
-theorem mono_pullback_ofLE_iInf_of_epi {U V : I → Subobject M} (h : U ≤ V)
-    [Epi (intervalRestriction h)]
-    (hg : ∀ i, IsFlatOver (cokernel (ofLE _ _ (h i))) (𝟙 Y)) (g : T ⟶ Y) :
+/-- An epic interval restriction keeps the intersection inclusion monic if
+the target of the restriction is flat at the image points of the base change. -/
+theorem mono_pullback_ofLE_iInf_of_flat_stalk [HasProductsOfShape I Y.Modules]
+    {U V : I → Subobject M} (h : U ≤ V)
+    [Epi (intervalRestriction h)] (g : T ⟶ Y)
+    (hf : ∀ x : T, Module.Flat (Y.presheaf.stalk (g x))
+      ((∏ᶜ fun i ↦ cokernel (ofLE _ _ (h i))).presheaf.stalk (g x))) :
     Mono ((pullback g).map (ofLE _ _ (iInf_mono h))) := by
   have hm : Mono ((pullback g).map (kernel.ι (intervalRestriction h))) :=
     (shortExact_map_pullback_of_flat_X₃ g
-      (TauCeti.kernelSequence_shortExact (intervalRestriction h))
-      (fun x ↦ isFlatOver_id_iff.mp ((flatOver _).prop_product hg) (g x))).mono_f
+      (TauCeti.kernelSequence_shortExact (intervalRestriction h)) hf).mono_f
   rw [← intervalRestrictionKernelIso_hom_ι h, Functor.map_comp]
   infer_instance
+
+variable [Finite I]
+
+/-- Flat interval quotients and an epic restriction give universal
+injectivity of the inclusion of intersections. -/
+theorem mono_pullback_ofLE_iInf_of_epi {U V : I → Subobject M} (h : U ≤ V)
+    [Epi (intervalRestriction h)]
+    (hg : ∀ i, IsFlatOver (cokernel (ofLE _ _ (h i))) (𝟙 Y)) (g : T ⟶ Y) :
+    Mono ((pullback g).map (ofLE _ _ (iInf_mono h))) :=
+  mono_pullback_ofLE_iInf_of_flat_stalk h g fun x ↦
+    isFlatOver_id_iff.mp ((flatOver _).prop_product hg) (g x)
 
 /-- An epic diagonal with a bundle kernel and flat principal parts makes
 the ambient sheaf flat over every base over which its scheme is flat. -/

@@ -15,7 +15,9 @@ open CategoryTheory.Limits
 
 namespace CategoryTheory.Subobject
 
-variable {C : Type*} [Category* C] [Abelian C] {M : C}
+section
+
+variable {C : Type*} [Category* C] [HasZeroMorphisms C] [HasCokernels C] {M : C}
 
 variable {S T S' T' S'' T'' : Subobject M}
     (h : S ≤ T) (h' : S' ≤ T') (u : S ≤ S') (v : T ≤ T')
@@ -49,6 +51,16 @@ theorem intervalMap_comp (h'' : S'' ≤ T'') (u' : S' ≤ S'') (v' : T' ≤ T'')
 @[simp] theorem intervalMap_zero (h : S ≤ T) (k : T ≤ T') : intervalMap h k h k = 0 := by
   rw [← cancel_epi (cokernel.π _), π_intervalMap, cokernel.condition, comp_zero]
 
+instance epi_intervalMap (h' : S' ≤ T) : Epi (intervalMap h h' u le_rfl) := by
+  have he := π_intervalMap h h' u le_rfl
+  rw [ofLE_refl, Category.id_comp] at he
+  exact epi_of_epi_fac he
+
+end
+
+variable {C : Type*} [Category* C] [Abelian C] {M : C}
+    {S T S' T' : Subobject M} (h : S ≤ T) (h' : S' ≤ T') (u : S ≤ S') (v : T ≤ T')
+
 /-- Compatibility with the inclusions into the quotients by the lower endpoints. -/
 @[reassoc (attr := simp)]
 theorem intervalMap_comp_intervalKernelIso_hom_ι :
@@ -61,10 +73,5 @@ instance mono_intervalMap (h' : S ≤ T') : Mono (intervalMap h h' le_rfl v) := 
   have he := intervalMap_comp_intervalKernelIso_hom_ι h h' le_rfl v
   rw [quotientProjection_refl, Category.comp_id] at he
   exact mono_of_mono_fac he
-
-instance epi_intervalMap (h' : S' ≤ T) : Epi (intervalMap h h' u le_rfl) := by
-  have he := π_intervalMap h h' u le_rfl
-  rw [ofLE_refl, Category.id_comp] at he
-  exact epi_of_epi_fac he
 
 end CategoryTheory.Subobject

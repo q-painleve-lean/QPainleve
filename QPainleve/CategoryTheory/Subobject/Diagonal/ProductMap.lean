@@ -16,7 +16,9 @@ open CategoryTheory.Limits
 
 namespace CategoryTheory.Subobject
 
-variable {C : Type*} [Category* C] [Abelian C] {M : C}
+section
+
+variable {C : Type*} [Category* C] [HasZeroMorphisms C] [HasCokernels C] {M : C}
 
 variable {I : Type*} [HasProductsOfShape I C]
     {U V U' V' U'' V'' : I → Subobject M}
@@ -48,6 +50,12 @@ theorem intervalProductMap_comp (h'' : U'' ≤ V'') (u' : U' ≤ U'') (v' : V' �
       intervalProductMap h h'' (u.trans u') (v.trans v') := by
   ext i
   simp
+
+end
+
+variable {C : Type*} [Category* C] [Abelian C] {M : C}
+    {I : Type*} [HasProductsOfShape I C] {U V U' V' : I → Subobject M}
+    (h : U ≤ V) (h' : U' ≤ V') (u : U ≤ U') (v : V ≤ V')
 
 /-- The comparison restricts the natural map of the ambient quotient products. -/
 @[reassoc (attr := simp)]

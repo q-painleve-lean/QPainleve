@@ -26,12 +26,6 @@ variable {I : Type*} [HasProductsOfShape I C]
 
 local notation "j" => Iso.hom (intervalProductIso h) ≫ kernel.ι (quotientProductProjection h)
 
-/-- The interval target is the kernel of projection onto the larger subobjects'
-quotient product. -/
-def intervalProductIsKernel :
-    IsLimit (KernelFork.ofι (j) (show (j) ≫ quotientProductProjection h = 0 by simp)) :=
-  kernel.isoKernel _ _ (intervalProductIso h) rfl
-
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
     [HasCoproducts.{w} C]
 

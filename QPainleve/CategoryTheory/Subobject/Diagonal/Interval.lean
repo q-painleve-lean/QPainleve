@@ -78,6 +78,13 @@ theorem intervalProductIso_hom_ι_π (i : I) :
   change Limits.Pi.map (fun j ↦ (intervalKernelIso (h j)).hom) ≫ _ ≫ _ = _
   rw [Pi.map_π_assoc]
 
+/-- The interval target is the kernel of projection onto the larger subobjects'
+quotient product. -/
+def intervalProductIsKernel :
+    IsLimit (KernelFork.ofι ((intervalProductIso h).hom ≫ kernel.ι (quotientProductProjection h))
+    (show _ ≫ quotientProductProjection h = 0 by simp)) :=
+  kernel.isoKernel _ _ (intervalProductIso h) rfl
+
 end CategoryTheory.Subobject
 
 namespace CategoryTheory.Functor
