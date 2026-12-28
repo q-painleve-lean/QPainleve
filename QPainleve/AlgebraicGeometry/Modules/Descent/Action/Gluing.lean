@@ -15,7 +15,7 @@ import TauCeti.AlgebraicGeometry.Modules.Pullback.Fpqc
 
 Given the underlying sheaf and its local identifications, transport the actions
 through the local algebra and sheaf isomorphisms. The resulting maps from the
-pullbacks of the tensor product glue by descent for quasi-coherent sheaves.
+pullbacks of the tensor product glue by descent into the quasi-coherent target.
 The unit and multiplication laws are detected jointly by the covering family.
 -/
 
@@ -49,7 +49,7 @@ abbrev ActionsAgree : Prop :=
 include hf
 
 /-- The prescribed actions descend uniquely to the global sheaf. -/
-theorem existsUnique_modObj [(A ⊗ W).IsQuasicoherent] [W.IsQuasicoherent]
+theorem existsUnique_modObj [W.IsQuasicoherent]
     (h : ActionsAgree W f a X e) :
     ∃! m : ModObj A W, ∀ j, (pullback (f j)).map m.smul = L[j] := by
   obtain ⟨b, hb, hu⟩ := (mapsAgreeOnOverlaps_iff_existsUnique f hf).mp h
@@ -65,7 +65,7 @@ theorem existsUnique_modObj [(A ⊗ W).IsQuasicoherent] [W.IsQuasicoherent]
 
 /-- The overlap criterion characterizes existence of a unique action for which
 the chosen local sheaf identifications lift to module isomorphisms. -/
-theorem actionsAgree_iff_existsUnique_lifts [(A ⊗ W).IsQuasicoherent] [W.IsQuasicoherent] :
+theorem actionsAgree_iff_existsUnique_lifts [W.IsQuasicoherent] :
     ActionsAgree W f a X e ↔
       ∃! m : ModObj A W, ∀ j, ∃ t : X j ≅ (Mod.comap (a j)).obj
         (((pullback (f j)).mapMod A).obj { X := W, mod := m }), t.hom.hom = (e j).hom := by

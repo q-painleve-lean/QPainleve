@@ -114,7 +114,7 @@ end Square
 abbrev HasDescentActions : Prop :=
   ∀ i j, ActionsCommute a D m (i := i) (j := j) (IsPullback.of_hasPullback (f i) (f j)).toCommSq
 
-variable (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y) [A.IsQuasicoherent]
+variable (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 
 include hf
 
@@ -129,7 +129,6 @@ theorem hasDescentActions_iff_existsUnique {W : QuasicoherentSheaf Y}
           (((F[j]).mapMod A).obj { X := W.obj, mod := r }),
             t.hom.hom = (qcohPullbackIsoOfToDescentDataIso e j).inv := by
   let : (W.obj : Y.Modules).IsQuasicoherent := W.property
-  have := isQuasicoherent_tensorObj Y A W.obj
   refine Iff.trans ?_ (actionsAgree_iff_existsUnique_lifts (W.obj : Y.Modules) f hf a
     (fun j ↦ X[j]) (fun j ↦ (qcohPullbackIsoOfToDescentDataIso e j).symm))
   exact forall_congr' fun i ↦ forall_congr' fun j ↦ actionsCommute_iff a D m

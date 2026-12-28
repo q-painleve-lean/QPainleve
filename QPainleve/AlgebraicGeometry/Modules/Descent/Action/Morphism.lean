@@ -10,7 +10,7 @@ public import QPainleve.CategoryTheory.Monoidal.Mod.Linearity
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Fpqc
 
 /-!
-# Gluing equivariant morphisms of quasicoherent modules
+# Gluing equivariant morphisms with quasicoherent targets
 
 Epimorphic scalar maps suffice to detect linearity after base change.
 The overlap equation is only needed for the forward underlying morphisms.
@@ -50,7 +50,7 @@ theorem isModHom_iff_exists_local (b : W.X ⟶ Z.X) :
     obtain ⟨g, hg⟩ := h j
     exact (pullback (f j)).map_smul_hom_of_comap (a j) g b hg
 
-variable [W.X.IsQuasicoherent] [Z.X.IsQuasicoherent]
+variable [Z.X.IsQuasicoherent]
 
 /-- Equivariant maps glue even if the local coefficient algebras only map
 epimorphically to the pullback algebra. -/

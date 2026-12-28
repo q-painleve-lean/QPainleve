@@ -78,15 +78,7 @@ transported local morphism agrees with the image of the given one. -/
 theorem eq_restrictAction_iff (m : ModObj A W) (n : ModObj B X) :
     n = restrictAction F a e m ↔ F.map m.smul =
       transportActionMap W F a { X := X, mod := n } e.symm := by
-  have hn := transportAction_comm W F a { X := X, mod := n } e.symm
-  have h : n.smul ≫ e.inv =
-      (a ⊗ₘ e.inv) ≫ Functor.LaxMonoidal.μ F A W ≫
-        transportActionMap W F a { X := X, mod := n } e.symm := by
-    rw [tensorator_transportActionMap]
-    exact hn
-  rw [← cancel_epi (Functor.LaxMonoidal.μ F A W), ← cancel_epi (a ⊗ₘ e.inv), ← h,
-    eq_comm (a := (a ⊗ₘ e.inv) ≫ _), Iso.comp_inv_eq, Category.assoc, Category.assoc,
-    ← restrictAction_smul]
-  exact ⟨fun h ↦ congrArg (fun t : ModObj B X ↦ t.smul) h, fun h ↦ ModObj.ext _ _ h⟩
+  exact (eq_restrictAction_iff_exists_iso F a e m n).trans
+    (transportActionMap_iff_lift W F a { X := X, mod := n } e.symm m).symm
 
 end CategoryTheory.Mod

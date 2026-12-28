@@ -62,7 +62,7 @@ theorem hasDescentActions_restrict (r : G) :
   erw [← t i, ← t j]
   exact mapsAgreeOnOverlaps_map f r.smul i j
 
-variable (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y) [A.IsQuasicoherent]
+variable (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 
 include hf
 
