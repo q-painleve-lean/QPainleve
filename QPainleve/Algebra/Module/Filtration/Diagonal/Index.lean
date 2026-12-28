@@ -131,10 +131,12 @@ theorem index_filtrationDiagonal_iff_of_surjective {l c : ι → ℤ} (hle : l �
     sub_mul, Finset.sum_sub_distrib]
   omega
 
-include ha hf hd in
+include ha in
 /-- Field criterion at any cut, with arbitrary prescribed index.
 The reverse implication only uses the common lower bound. -/
-theorem index_filtrationDiagonal_iff (hex : ∀ i, ⨆ j, F i j = ⊤) (c : ι → ℤ) :
+theorem index_filtrationDiagonal_iff (hex : ∀ i, ⨆ j, F i j = ⊤) (c : ι → ℤ)
+    (hf : ∀ i j, j < c i → Module.Finite K ((F i j).Subquotient (F i (j + 1))))
+    (hd : ∀ i j, j < c i → finrank K ((F i j).Subquotient (F i (j + 1))) = d i) :
     (Module.Finite K (intersectionStep F c) ∧
       Module.Finite K ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) ∧
       (filtrationDiagonal F c).index = e - ∑ i, c i * (d i : ℤ)) ↔
@@ -147,7 +149,8 @@ theorem index_filtrationDiagonal_iff (hex : ∀ i, ⨆ j, F i j = ⊤) (c : ι �
       (hs : Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))))
       (hn : Module.Finite K (intersectionStep F (fun _ ↦ -(n : ℤ)))) :=
     index_filtrationDiagonal_iff_of_surjective ha (d := d) (e := e) hle
-      (fun i j _ ↦ hf i j) (fun i j _ ↦ hd i j) hs hn
+      (fun i j hj ↦ hf i j (Finset.mem_Ico.mp hj).2)
+      (fun i j hj ↦ hd i j (Finset.mem_Ico.mp hj).2) hs hn
   simp only [neg_mul, Finset.sum_neg_distrib, ← Finset.mul_sum, sub_neg_eq_add] at he
   constructor
   · rintro ⟨hb, hc, hi⟩
@@ -155,7 +158,7 @@ theorem index_filtrationDiagonal_iff (hex : ∀ i, ⨆ j, F i j = ⊤) (c : ι �
     have hn := finite_intersectionStep_of_le ha hle
       (fun i ↦ by
         have := finite_filtrationInterval (F := F i) (fun _ _ _ ↦ ha i (by omega))
-          (hle i) (fun j _ _ ↦ hf i j)
+          (hle i) (fun j _ hj ↦ hf i j hj)
         infer_instance) hb
     exact ⟨n, hle, hs, hn, (he n hle hs hn).mp ⟨hb, hc, hi⟩⟩
   · rintro ⟨n, hle, hs, hn, hi⟩

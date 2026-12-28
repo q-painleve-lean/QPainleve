@@ -30,8 +30,9 @@ local notation "G" => moduleSpecΓFunctor (R := CommRingCat.of K)
 local notation "F" => fun i n ↦
   LinearMap.range (ModuleCat.Hom.hom (CategoryTheory.Functor.map G (Subobject.arrow (P i n))))
 
-variable (ha : ∀ i, Antitone (P i)) (hg : ∀ i n, isVectorBundleOfRank (Spec (.of K)) (d i)
-    (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
+variable (ha : ∀ i, Antitone (P i)) (c : I → ℤ)
+    (hg : ∀ i n, n < max 0 (c i) → isVectorBundleOfRank (Spec (.of K)) (d i)
+      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
 
 variable (h : HasDiagonalIndex P d e)
 
@@ -39,9 +40,9 @@ include ha hg h
 
 /-- At every cut of positive expected index, the intersection is nonzero.
 No surjectivity at the specified cut is needed. -/
-theorem HasDiagonalIndex.iInf_ne_bot (c : I → ℤ)
+theorem HasDiagonalIndex.iInf_ne_bot
     (hc : 0 < e - ∑ i, c i * (d i : ℤ)) : (⨅ i, P i (c i)) ≠ ⊥ := by
-  have hi := (h.section_index ha hg c).2.2
+  have hi := (h.section_index ha c hg).2.2
   rw [← hi, Submodule.filtrationDiagonal_def] at hc
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
   intro he
@@ -52,11 +53,11 @@ theorem HasDiagonalIndex.iInf_ne_bot (c : I → ℤ)
 
 /-- The expected bundle rank of the intersection detects surjectivity
 at that cut. A larger dimension records a nonzero cokernel. -/
-theorem HasDiagonalIndex.epi_iff_rank (c : I → ℤ) {r : ℕ}
+theorem HasDiagonalIndex.epi_iff_rank {r : ℕ}
     (hr : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) :
     Epi (quotientDiagonal (fun i ↦ P i (c i))) ↔
       isVectorBundleOfRank (Spec (.of K)) r (⨅ i, P i (c i) : Subobject M) := by
-  obtain ⟨hk, hq, hi⟩ := h.section_index ha hg c
+  obtain ⟨hk, hq, hi⟩ := h.section_index ha c hg
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
   have := isQuasicoherent_of_subsingleton_spec (R := .of K)
     ((⨅ i, P i (c i) : Subobject M) : (Spec (.of K)).Modules)
