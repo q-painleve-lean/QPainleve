@@ -32,39 +32,6 @@ namespace AlgebraicGeometry.Scheme.Modules
 local notation "img" f:arg U:arg =>
   imageSubobject (CategoryTheory.Functor.map (pullback f) (Subobject.arrow U))
 
-section Flat
-
-variable {Y T : Scheme.{u}} {M : Y.Modules} {I : Type v} [Finite I]
-    (f : T ⟶ Y) [Flat f] (U : I → Subobject M)
-
-/-- Flat base change preserves finite intersections, including the empty one. -/
-theorem pulled_iInf_of_flat :
-    img f (⨅ i, U i) = ⨅ i, img f (U i) := by
-  simpa only [imageSubobject_mono] using (pullback f).mk_map_iInf_arrow U
-
-/-- Identify the pulled back intersection with the recomputed intersection under
-flat base change. -/
-def pulledInfIsoOfFlat :
-    (pullback f).obj (⨅ i, U i : Subobject M) ≅
-      (⨅ i, img f (U i) : Subobject ((pullback f).obj M)) :=
-  (pullback f).mapInfIso U ≪≫ Subobject.isoOfEq _ _ (by simp only [imageSubobject_mono])
-
-/-- The comparison induces the original inclusion under base change. -/
-@[reassoc (attr := simp)]
-theorem pulledInfIsoOfFlat_hom_arrow :
-    (pulledInfIsoOfFlat f U).hom ≫ (⨅ i, img f (U i)).arrow =
-      (pullback f).map (⨅ i, U i).arrow := by
-  simp [pulledInfIsoOfFlat, Subobject.isoOfEq]
-
-/-- The inverse comparison identifies the two inclusions into the pullback. -/
-@[reassoc (attr := simp)]
-theorem pulledInfIsoOfFlat_inv_arrow :
-    (pulledInfIsoOfFlat f U).inv ≫ (pullback f).map (⨅ i, U i).arrow =
-      (⨅ i, img f (U i)).arrow :=
-  ((pulledInfIsoOfFlat f U).eq_inv_comp.mpr (pulledInfIsoOfFlat_hom_arrow f U)).symm
-
-end Flat
-
 section Quasicoherent
 
 variable {Y : Scheme.{u}} {M : Y.Modules} {I : Type v}
@@ -97,8 +64,9 @@ theorem isFiniteLocallyFree_iInf_iff [((⨅ i, U i : Subobject M) : Y.Modules).I
     isFiniteLocallyFree Y (⨅ i, U i : Subobject M) ↔
       ∀ j, isFiniteLocallyFree (S j) (⨅ i, img (p j) (U i) : Subobject _) := by
   rw [isFiniteLocallyFree_iff_forall_pullback_of_mem_fpqcTopology p hp]
+  simp only [imageSubobject_mono]
   exact forall_congr' fun j ↦
-    (isFiniteLocallyFree (S j)).prop_iff_of_iso (pulledInfIsoOfFlat (p j) U)
+    (isFiniteLocallyFree (S j)).prop_iff_of_iso ((pullback (p j)).mapInfIso U)
 
 /-- The fixed-rank condition for a quasi-coherent intersection is detected on
 the recomputed intersections over a flat fpqc covering family. -/
@@ -107,7 +75,8 @@ theorem isVectorBundleOfRank_iInf_iff [((⨅ i, U i : Subobject M) : Y.Modules).
     isVectorBundleOfRank Y n (⨅ i, U i : Subobject M) ↔
       ∀ j, isVectorBundleOfRank (S j) n (⨅ i, img (p j) (U i) : Subobject _) := by
   rw [isVectorBundleOfRank_iff_forall_pullback_of_mem_fpqcTopology p hp]
+  simp only [imageSubobject_mono]
   exact forall_congr' fun j ↦
-    (isVectorBundleOfRank (S j) n).prop_iff_of_iso (pulledInfIsoOfFlat (p j) U)
+    (isVectorBundleOfRank (S j) n).prop_iff_of_iso ((pullback (p j)).mapInfIso U)
 
 end AlgebraicGeometry.Scheme.Modules

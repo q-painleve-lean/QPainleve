@@ -93,19 +93,27 @@ theorem toQuotient_hom (i : ι) :
     (D.toQuotient π ht).hom i ≫ (D.quotientObjIso π ht i).hom = π i :=
   Category.comp_id _
 
-/-- On overlaps, the transition transported to the prescribed quotients
-intertwines their projections. -/
-theorem quotient_transition {Y : C} (q : Y ⟶ S) {i j : ι} (a : Y ⟶ X i) (b : Y ⟶ X j)
-    (ha : a ≫ f i = q) (hb : b ≫ f j = q) :
-    (F.map a.op.toLoc).toFunctor.map (π i) ≫
-      (F.map a.op.toLoc).toFunctor.map (D.quotientObjIso π ht i).inv ≫
-      (D.quotient π ht).hom q a b ha hb ≫
-      (F.map b.op.toLoc).toFunctor.map (D.quotientObjIso π ht j).hom =
-      D.hom q a b ha hb ≫ (F.map b.op.toLoc).toFunctor.map (π j) := by
-  rw [← D.toQuotient_hom π ht i, ← Functor.map_comp_assoc, Category.assoc, Iso.hom_inv_id,
-    Category.comp_id, (D.toQuotient π ht).comm_assoc q a b ha hb,
-    ← Functor.map_comp,
-    D.toQuotient_hom]
+/-- A competing descent datum with the same local projections is uniquely
+isomorphic to the quotient by an isomorphism inducing the prescribed identifications. -/
+theorem existsUnique_quotientIso (N : F.DescentData f) (p : D ⟶ N)
+    (e : ∀ i, Q i ≅ N.obj i) (hp : ∀ i, π i ≫ (e i).hom = p.hom i) :
+    ∃! k : D.quotient π ht ≅ N, ∀ i, isoApp k i = D.quotientObjIso π ht i ≪≫ e i := by
+  let u := fun i ↦ D.quotientObjIso π ht i ≪≫ e i
+  have hu (i : ι) : (D.toQuotient π ht).hom i ≫ (u i).hom = p.hom i := by
+    exact (D.toQuotient_hom_assoc π ht i _).trans (hp i)
+  have epi (i : ι) {Y : C} (a : Y ⟶ X i) :
+      Epi ((F.map a.op.toLoc).toFunctor.map ((D.toQuotient π ht).hom i)) := he i a
+  refine ⟨isoMk u ?_, ?_, ?_⟩
+  · intro Y q i j a b ha hb
+    rw [← cancel_epi ((F.map a.op.toLoc).toFunctor.map ((D.toQuotient π ht).hom i)),
+      ← Functor.map_comp_assoc, hu, p.comm q a b ha hb,
+      (D.toQuotient π ht).comm_assoc q a b ha hb, ← Functor.map_comp, hu]
+  · exact fun i ↦ isoApp_isoMk _ _ i
+  · intro k hk
+    apply Iso.ext
+    apply hom_ext
+    intro i
+    rw [← isoApp_hom, ← isoApp_hom, hk, isoApp_isoMk]
 
 end DescentData
 

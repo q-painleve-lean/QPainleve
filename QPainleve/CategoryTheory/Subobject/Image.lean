@@ -19,6 +19,12 @@ namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
 
+/-- Compute the image of the mapped inclusion using its original representative. -/
+@[simp] theorem imageSubobject_map_mk_arrow [HasImages D] [HasEqualizers D]
+    {A M : C} (m : A ⟶ M) [Mono m] :
+    imageSubobject (F.map (Subobject.mk m).arrow) = imageSubobject (F.map m) := by
+  rw [← Subobject.underlyingIso_hom_comp_eq_mk, Functor.map_comp, imageSubobject_iso_comp]
+
 /-- Taking the image of the mapped inclusion is monotone, even if the functor
 does not preserve monomorphisms. -/
 theorem monotone_imageSubobject_map_arrow [HasImages D] (M : C) :

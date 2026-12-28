@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Descent
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat
+import QPainleve.CategoryTheory.Subobject.Image
 
 /-!
 # Ordered families of quasi-coherent subobjects under flat descent
@@ -54,10 +55,8 @@ def subobjectDescent : {V : Subobject M // (V : Y.Modules).IsQuasicoherent} ≃o
       subobjectsAgree_pulled f V.val⟩
   have hr : ∀ V W, r V ≤ r W ↔ V ≤ W := by
     intro V W
-    refine ⟨le_of_pulled_le f hf, fun h i ↦ ?_⟩
-    change img (f i) V.val ≤ img (f i) W.val
-    simp only [imageSubobject_mono, ← Functor.subobjectInfTopHom_apply]
-    exact OrderHomClass.mono ((pullback (f i)).subobjectInfTopHom M) h
+    exact ⟨le_of_pulled_le f hf, fun h i ↦
+      ((pullback (f i)).monotone_imageSubobject_map_arrow M) h⟩
   refine OrderIso.ofSurjective (OrderEmbedding.ofMapLEIff r hr) fun U ↦ ?_
   obtain ⟨V, ⟨hV, h⟩, _⟩ := existsUnique_subobject_of_subobjectsAgree f hf U.val
     U.property.1 U.property.2

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Subobject.Lattice
+public import Mathlib.CategoryTheory.Subobject.Limits
 public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
 import Mathlib.Data.Set.Finite.Lattice
 
@@ -29,23 +30,22 @@ noncomputable def subobjectInfTopHom : InfTopHom (Subobject X) (Subobject (F.obj
   toFun U := Subobject.mk (F.map U.arrow)
   map_top' := Subobject.mk_eq_top_of_isIso _
   map_inf' U V := by
-    refine le_antisymm (le_inf ?_ ?_) ?_
-    · exact Subobject.mk_le_mk_of_comm (F.map (Subobject.ofLE _ _ inf_le_left))
-        (by rw [← F.map_comp, Subobject.ofLE_arrow])
-    · exact Subobject.mk_le_mk_of_comm (F.map (Subobject.ofLE _ _ inf_le_right))
-        (by rw [← F.map_comp, Subobject.ofLE_arrow])
-    · let W := Subobject.mk (F.map U.arrow) ⊓ Subobject.mk (F.map V.arrow)
-      let a := Subobject.ofLEMk W (F.map U.arrow) inf_le_left
-      let b := Subobject.ofLEMk W (F.map V.arrow) inf_le_right
-      have ha : a ≫ F.map U.arrow = W.arrow := Subobject.ofLEMk_comp _
-      have hb : b ≫ F.map V.arrow = W.arrow := Subobject.ofLEMk_comp _
-      have h := (Subobject.inf_isPullback U V).map F
-      refine Subobject.le_mk_of_comm (h.lift a b (ha.trans hb.symm)) ?_
-      rw [← Subobject.inf_comp_left U V, F.map_comp, h.lift_fst_assoc]
-      exact ha
+    have h := (Subobject.inf_isPullback U V).map F
+    change Subobject.mk (F.map (U ⊓ V).arrow) =
+      (Subobject.map (F.map U.arrow)).obj
+        ((Subobject.pullback (F.map U.arrow)).obj (Subobject.mk (F.map V.arrow)))
+    rw [Subobject.pullback_obj_mk h.flip, Subobject.map_mk]
+    exact Subobject.mk_eq_mk_of_comm _ _ (Iso.refl _) (by
+      rw [Iso.refl_hom, Category.id_comp, ← F.map_comp, Subobject.ofLE_arrow])
 
 @[simp] theorem subobjectInfTopHom_apply (U : Subobject X) :
     F.subobjectInfTopHom X U = Subobject.mk (F.map U.arrow) := by rfl
+
+/-- On a concrete inclusion the meet homomorphism maps the original monomorphism. -/
+@[simp high] theorem subobjectInfTopHom_mk {A : C} (m : A ⟶ X) [Mono m] :
+    F.subobjectInfTopHom X (Subobject.mk m) = Subobject.mk (F.map m) := by
+  apply Subobject.mk_eq_mk_of_comm _ _ (F.mapIso (Subobject.underlyingIso m))
+  rw [Functor.mapIso_hom, ← F.map_comp, Subobject.underlyingIso_hom_comp_eq_mk]
 
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
     [HasImages C] [HasCoproducts.{w} C] [InitialMonoClass C]
@@ -54,9 +54,14 @@ variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
     {I : Type*} [Finite I] {M : C} (U : I → Subobject M)
 
 /-- A pullback-preserving functor preserves finite intersections of subobjects. -/
-theorem mk_map_iInf_arrow :
+@[simp] theorem mk_map_iInf_arrow :
     Subobject.mk (F.map (⨅ i, U i).arrow) = ⨅ i, Subobject.mk (F.map (U i).arrow) := by
   exact Set.map_finite_iInf (F.subobjectInfTopHom M) U
+
+/-- Compute the image of a mapped finite intersection as the intersection of the images. -/
+@[simp] theorem imageSubobject_map_iInf_arrow :
+    imageSubobject (F.map (⨅ i, U i).arrow) = ⨅ i, imageSubobject (F.map (U i).arrow) := by
+  simpa only [imageSubobject_mono] using F.mk_map_iInf_arrow U
 
 /-- Identify the image of the intersection object with the intersection of its images. -/
 def mapInfIso : F.obj (⨅ i, U i : Subobject M) ≅
