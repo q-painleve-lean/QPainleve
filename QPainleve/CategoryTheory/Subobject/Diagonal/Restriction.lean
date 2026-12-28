@@ -57,7 +57,7 @@ theorem intervalRestriction_comp :
   simp
 
 /-- No surjectivity is required to compute the kernel of the restriction. -/
-theorem kernelSubobject_intervalRestriction :
+@[simp] theorem kernelSubobject_intervalRestriction :
     kernelSubobject (intervalRestriction h) = (pullback (L).arrow).obj D := by
   rw [← kernelSubobject_quotientDiagonal U, pullback_kernelSubobject, ← intervalRestriction_comp,
     kernelSubobject_comp_mono]

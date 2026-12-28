@@ -30,7 +30,7 @@ variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
     [HasCoproducts.{w'} D]
 
 /-- The subobject kernel of a simultaneous quotient is the intersection. -/
-theorem Subobject.kernelSubobject_quotientDiagonal (U : I → Subobject M)
+@[simp] theorem Subobject.kernelSubobject_quotientDiagonal (U : I → Subobject M)
     [HasProduct fun i ↦ cokernel (U i).arrow] :
     kernelSubobject (quotientDiagonal U) = ⨅ i, U i := by
   rw [quotientDiagonal_def]

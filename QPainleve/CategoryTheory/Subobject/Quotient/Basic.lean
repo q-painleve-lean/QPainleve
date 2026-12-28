@@ -5,9 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 public import Mathlib.CategoryTheory.Abelian.Exact
-import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 public import TauCeti.CategoryTheory.Subobject.Limits
 
 /-!
@@ -119,8 +117,6 @@ end Functor
 
 namespace Subobject
 
-open TauCeti
-
 variable {S T : Subobject M} (h : S ≤ T)
 
 /-- Projection from the quotient by the smaller subobject onto the quotient by the larger. -/
@@ -145,17 +141,6 @@ theorem quotientProjection_comp {U : Subobject M} (h' : T ≤ U) :
     quotientProjection h ≫ quotientProjection h' = quotientProjection (h.trans h') := by
   rw [← cancel_epi (cokernel.π S.arrow)]
   simp
-
-/-- The kernel of the quotient projection is the interval subquotient. -/
-def intervalKernelIso : cokernel (ofLE S T h) ≅ kernel (quotientProjection h) :=
-  cokernelOfLEKernelSubobjectIso (cokernel.π S.arrow) (quotientProjection h)
-    (by simp) (by simp) h
-
-@[reassoc (attr := simp)]
-theorem π_intervalKernelIso_hom_ι :
-    cokernel.π (ofLE S T h) ≫ (intervalKernelIso h).hom ≫ kernel.ι (quotientProjection h) =
-      T.arrow ≫ cokernel.π S.arrow := by
-  rw [intervalKernelIso, π_cokernelOfLEKernelSubobjectIso_hom_ι]
 
 end Subobject
 

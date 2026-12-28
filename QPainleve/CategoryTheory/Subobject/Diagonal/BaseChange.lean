@@ -26,18 +26,6 @@ variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
 local notation "img" U:arg =>
   fun i ↦ imageSubobject (CategoryTheory.Functor.map F (Subobject.arrow (U i)))
 
-/-- The cokernel always commutes with right exact base change preserving the product. -/
-def mapDiagonalCokernelIso (U : I → Subobject M) :
-    F.obj (cokernel (quotientDiagonal U)) ≅ cokernel (quotientDiagonal (img U)) :=
-  PreservesCokernel.iso F _ ≪≫ cokernel.mapIso _ _ (Iso.refl _) (F.mapQuotientProductIso U)
-    (by rw [map_quotientDiagonal, Iso.refl_hom, Category.id_comp])
-
-@[reassoc (attr := simp)]
-theorem map_π_mapDiagonalCokernelIso_hom (U : I → Subobject M) :
-    F.map (cokernel.π (quotientDiagonal U)) ≫ (F.mapDiagonalCokernelIso U).hom =
-      (F.mapQuotientProductIso U).hom ≫ cokernel.π (quotientDiagonal (img U)) := by
-  simp [mapDiagonalCokernelIso, cokernel.mapIso]
-
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
     [HasCoproducts.{w} C] [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]
     [HasCoproducts.{w'} D]

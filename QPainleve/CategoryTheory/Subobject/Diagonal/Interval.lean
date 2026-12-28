@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Basic
+public import QPainleve.CategoryTheory.Subobject.Quotient.Interval
 public import QPainleve.CategoryTheory.Limits.PiKernel
 
 /-! # The change of simultaneous quotients along a family of inclusions -/
@@ -21,14 +22,27 @@ variable {C : Type*} [Category* C] [Abelian C] {M : C}
 variable {I : Type*} [HasProductsOfShape I C] {U V : I → Subobject M} (h : U ≤ V)
 
 /-- Projection along the inclusions, simultaneously in every factor. -/
-@[expose] def quotientProductProjection :
+def quotientProductProjection :
     (∏ᶜ fun i ↦ cokernel (U i).arrow) ⟶ ∏ᶜ fun i ↦ cokernel (V i).arrow :=
   Limits.Pi.map fun i ↦ quotientProjection (h i)
+
+theorem quotientProductProjection_def :
+    quotientProductProjection h = Limits.Pi.map (fun i ↦ quotientProjection (h i)) := by rfl
 
 @[reassoc (attr := simp)]
 theorem quotientProductProjection_π (i : I) :
     quotientProductProjection h ≫ Pi.π _ i = Pi.π _ i ≫ quotientProjection (h i) := by
   rw [quotientProductProjection, Pi.map_π]
+
+@[simp] theorem quotientProductProjection_refl (U : I → Subobject M) :
+    quotientProductProjection (le_refl U) = 𝟙 _ := by
+  simp [quotientProductProjection_def]
+
+@[reassoc (attr := simp)]
+theorem quotientProductProjection_comp {W : I → Subobject M} (h' : V ≤ W) :
+    quotientProductProjection h ≫ quotientProductProjection h' =
+      quotientProductProjection (h.trans h') := by
+  simp [quotientProductProjection_def, Limits.Pi.map_comp_map]
 
 @[reassoc (attr := simp)]
 theorem quotientDiagonal_projection :

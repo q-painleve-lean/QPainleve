@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Subobject.Quotient
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+public import QPainleve.CategoryTheory.Subobject.Quotient.Basic
 
 /-! # The simultaneous quotient map and its comparison under a functor
 
@@ -81,6 +80,32 @@ theorem map_quotientDiagonal :
 theorem epi_map_quotientDiagonal_iff :
     Epi (F.map (Subobject.quotientDiagonal U)) ↔ Epi (Subobject.quotientDiagonal (V)) := by
   rw [← F.map_quotientDiagonal U, epi_comp_iff_of_isIso]
+
+section
+
+open CategoryTheory.Subobject
+
+variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
+    {M : C} {I : Type*} [HasProductsOfShape I C] [HasProductsOfShape I D]
+    (F : C ⥤ D) [F.PreservesZeroMorphisms] [PreservesFiniteColimits F]
+    [PreservesLimitsOfShape (Discrete I) F]
+
+local notation "img" U:arg =>
+  fun i ↦ imageSubobject (CategoryTheory.Functor.map F (Subobject.arrow (U i)))
+
+/-- The cokernel always commutes with right exact base change preserving the product. -/
+def mapDiagonalCokernelIso (U : I → Subobject M) :
+    F.obj (cokernel (quotientDiagonal U)) ≅ cokernel (quotientDiagonal (img U)) :=
+  PreservesCokernel.iso F _ ≪≫ cokernel.mapIso _ _ (Iso.refl _) (F.mapQuotientProductIso U)
+    (by rw [map_quotientDiagonal, Iso.refl_hom, Category.id_comp])
+
+@[reassoc (attr := simp)]
+theorem map_π_mapDiagonalCokernelIso_hom (U : I → Subobject M) :
+    F.map (cokernel.π (quotientDiagonal U)) ≫ (F.mapDiagonalCokernelIso U).hom =
+      (F.mapQuotientProductIso U).hom ≫ cokernel.π (quotientDiagonal (img U)) := by
+  simp [mapDiagonalCokernelIso, cokernel.mapIso]
+
+end
 
 end Functor
 

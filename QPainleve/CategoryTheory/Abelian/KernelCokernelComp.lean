@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Abelian.DiagramLemmas.KernelCokernelComp
+import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 
 /-! # Restriction to a kernel when the composite is epic -/
 
@@ -38,11 +39,14 @@ variable [Epi (f ≫ g)]
 /-- The kernel of the second map surjects onto the cokernel of the first
 when the composite is epic. -/
 theorem epi_kernelι_comp_cokernelπ : Epi (kernel.ι g ≫ cokernel.π f) := by
-  have h : Epi (kernelCokernelCompSequence.δ f g) :=
-    ((kernelCokernelCompSequence_exact f g).exact 2).epi_f
-      ((isZero_cokernel_of_epi (f ≫ g)).eq_of_tgt _ _)
-  rw [kernelCokernelCompSequence.δ_fac] at h
-  simpa only [neg_neg] using (inferInstance : Epi (-(-(kernel.ι g ≫ cokernel.π f))))
+  have : Epi (image.ι f ≫ g) :=
+    epi_of_epi_fac (show factorThruImage f ≫ image.ι f ≫ g = f ≫ g by simp)
+  have he : Epi (kernel.ι g ≫ cokernel.π (image.ι f)) :=
+    (TauCeti.kernelCokernelCompSequence_shortExact_of_mono_of_epi (image.ι f) g).epi_g
+  have hπ : cokernel.π (image.ι f) ≫ (cokernelImageι f).hom = cokernel.π f := by
+    simp [cokernelImageι]
+  rw [← hπ, ← Category.assoc]
+  infer_instance
 
 /-- For an epic composite, the original cokernel is universal for the restricted map. -/
 def isColimitCokernelCoforkKernelMap :
