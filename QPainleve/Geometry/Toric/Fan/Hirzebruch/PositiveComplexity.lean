@@ -142,12 +142,9 @@ private theorem exists_omitted_fiber_of_quadric_bisection (he : e = 0) (hn : n =
   · have : IsClosedImmersion y := y.isClosedImmersion_of_comp_eq_id hy
     rw [support_comap] at hx
     exact ⟨j, by simpa only [y.ker_eq_ker_fromSpecResidueField_of_mem_support hx] using hF⟩
-  · have hcard : D.boundaryPrimes.ncard = 2 := by
-      rw [← Nat.card_coe_set_eq, ← Nat.card_congr (A.boundaryPrimeEquiv hD), Nat.card_zmod, hn]
-    have h := hzero.eq
-    rw [finrank_eq_card_basis (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr), Fintype.card_fin,
-      hcard] at h
-    omega
+  · have h := ncard_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero k₀ b 0 hΦ r hr hzero
+    rw [← Nat.card_coe_set_eq, ← Nat.card_congr (A.boundaryPrimeEquiv hD), Nat.card_zmod, hn] at h
+    contradiction
   · rcases hall j with rfl | rfl <;> omega
 
 include hc hD hK A in

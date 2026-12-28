@@ -121,6 +121,23 @@ private theorem exists_anticanonical_coordinate_split
 
 end Coordinates
 
+universe u
+
+/-- A complexity-zero boundary on a regular Hirzebruch fan has four prime
+components, independently of the Hirzebruch index. -/
+theorem ncard_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero
+    (K : Type u) [CommRing K] [IsDomain K] [IsNoetherianRing K] [UniqueFactorizationMonoid K]
+    {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+    {i : N →+ V} {Φ : Fan i} (b : Basis (Fin 2) ℤ N) (e : ℤ)
+    (hΦ : Φ.IsRegular) (r : Fin 4 ≃ Φ.Ray)
+    (hr : (fun j ↦ (r j).primitiveGenerator) = ![b 0, b 1, -b 0, e • b 0 - b 1])
+    {D : (Φ.finiteFanScheme K).IdealSheafData} (hzero : D.HasBoundaryComplexity 0) :
+    D.boundaryPrimes.ncard = 4 := by
+  let : Nonempty Φ.cones := ⟨(r 0).toCone⟩
+  have h := hzero.eq
+  rw [finrank_eq_card_basis (Φ.hirzebruchPicardBasis K b e hΦ r hr), Fintype.card_fin] at h
+  omega
+
 variable (K : Type) [Field K] [IsAlgClosed K]
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -138,16 +155,6 @@ local notation "P" p:arg =>
 local notation "S₀" => Φ.rayGenericPoint K (r 0)
 local notation "canonicalClass" =>
   Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle K X 2))
-
-omit [IsAlgClosed K] in
-include b e hΦ r hr in
-private theorem card_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero
-    {D : (X).IdealSheafData} [Fintype D.boundaryPrimes] (hzero : D.HasBoundaryComplexity 0) :
-    Fintype.card D.boundaryPrimes = 4 := by
-  have hzero := hzero.eq
-  rw [finrank_eq_card_basis C, Fintype.card_fin,
-    Set.ncard_eq_toFinset_card', Set.toFinset_card] at hzero
-  omega
 
 variable [((Φ.finiteFanScheme K)).IsProjectiveOver K]
   [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ Spec (CommRingCat.of K))]
@@ -202,7 +209,9 @@ theorem exists_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero (he : 0 �
   let p := D.boundaryPrimeEmbedding
   let a (j : D.boundaryPrimes) := (C).repr (P (p j)) 0
   let d (j : D.boundaryPrimes) := (C).repr (P (p j)) 1
-  have hcard := card_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ r hr hzero
+  have hcard : Fintype.card D.boundaryPrimes = 4 := by
+    simpa only [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card] using
+      ncard_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ r hr hzero
   have hsums (j : Fin 2) := sum_hirzebruch_boundary_prime_coordinates K b e hΦ hc r hr hD hK j
   have hsection (j : D.boundaryPrimes) (hj : a j < e * d j) : p j = S₀ :=
     eq_section_of_hirzebruch_fiber_coeff_lt K b e hΦ r hr hc (p j) hj
@@ -253,7 +262,9 @@ theorem exists_ruling_fiber_pair_of_hirzebruch_boundary
   let := hΦ.uniqueFactorizationMonoid_stalk K
   let : Fintype D.boundaryPrimes := hD.finite_boundaryPrimes.fintype
   let p := D.boundaryPrimeEmbedding
-  have hcard := card_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ r hr hzero
+  have hcard : Fintype.card D.boundaryPrimes = 4 := by
+    simpa only [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card] using
+      ncard_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ r hr hzero
   let V : Finset D.boundaryPrimes := (Finset.univ.erase s).erase t
   have htV : t ∈ (Finset.univ.erase s : Finset D.boundaryPrimes) := by simp [hst.symm]
   have hV : V.card = 2 := by simp [V, Finset.card_erase_of_mem, htV, hcard]

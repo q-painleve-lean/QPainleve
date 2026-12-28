@@ -32,11 +32,11 @@ universe u v
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
-/-- A numbered nodal Cartier cycle on a smooth integral projective surface over an
-algebraically closed field has nonnegative complexity when its Picard group
+/-- A numbered nodal Cartier cycle on a smooth integral projective surface over a
+separably closed field has nonnegative complexity when its Picard group
 has finite rank. -/
 theorem exists_nat_hasBoundaryComplexity_of_nodalCycleNumbering
-    {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
+    {k : Type u} [Field k] [IsSepClosed k] {X : Scheme.{u}}
     [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
     (hr : Module.rank ℤ (Additive (LineBundleClass X)) < Cardinal.aleph0)
