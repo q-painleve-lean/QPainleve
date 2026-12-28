@@ -83,6 +83,19 @@ theorem intermediate_le_comap_iff (f : M →ₗ[R] N)
     LinearMap.ext fun x ↦ (map_mk f hp hq x).symm
   rw [hm]
 
+/-- The order on intermediate submodules reflects the order on quotient stages,
+even when the two ambient submodules are incomparable. -/
+@[simp] theorem intermediate_le_intermediate_iff {A B : Submodule R (P.Subquotient Q)} :
+    intermediate P Q A ≤ intermediate P Q B ↔ A ≤ B := by
+  simpa only [map_id, comap_id] using
+    (intermediate_le_comap_iff (P := P) (Q := Q) (P' := P) (Q' := Q)
+      LinearMap.id le_rfl le_rfl A B)
+
+@[simp] theorem intermediate_inj {A B : Submodule R (P.Subquotient Q)} :
+    intermediate P Q A = intermediate P Q B ↔ A = B := by
+  rw [le_antisymm_iff, intermediate_le_intermediate_iff, intermediate_le_intermediate_iff,
+    ← le_antisymm_iff]
+
 /-- An isomorphism carries one intermediate submodule onto another
 exactly when the induced isomorphism carries the specified stages onto
 one another. -/
