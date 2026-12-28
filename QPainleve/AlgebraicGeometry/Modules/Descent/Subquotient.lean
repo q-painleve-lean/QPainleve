@@ -52,23 +52,19 @@ theorem mapsTo_descentSubquotientIso :
     (hZ : SubobjectsCommute Δ (fun l ↦ (P l).Z) s)
     (hB : SubobjectsCommute Δ (fun l ↦ (P l).B) s) :
     descentSubquotientIso P s hi hi hZ hB = Iso.refl _ := by
-  apply Iso.ext
-  have h := mapsTo_descentSubquotientIso P s hi hi hZ hB
-  rw [descentTransitionIso_hom, descentTransition_self] at h
-  exact h.unique ((P i).pulledPresentation p hi).mapsTo_id
+  unfold descentSubquotientIso
+  refine Eq.trans ?_ (((P i).pulledPresentation p hi).isoInduced_refl)
+  congr 1
+  exact Iso.ext (descentTransition_self Δ s)
 
 /-- Reversing the overlap inverts its quotient transition. -/
 @[simp] theorem descentSubquotientIso_symm :
     (descentSubquotientIso P s hi hj hz hb).symm =
       descentSubquotientIso P s.flip hj hi (SubobjectsCommute.flip Δ _ hz)
         (SubobjectsCommute.flip Δ _ hb) := by
-  apply Iso.ext
-  have h := ((P i).pulledPresentation p hi).mapsTo_isoInduced_inv
-    ((P j).pulledPresentation q hj) (descentTransitionIso Δ s)
-    (by rw [pulledPresentation_Z, pulledPresentation_Z]; exact hz)
-    (by rw [pulledPresentation_B, pulledPresentation_B]; exact hb)
-  rw [descentTransitionIso_inv] at h
-  exact h.unique (mapsTo_descentSubquotientIso P s.flip hj hi _ _)
+  rw [descentSubquotientIso, descentSubquotientIso, isoInduced_symm]
+  congr 1
+  exact Iso.ext (descentTransitionIso_inv Δ s)
 
 /-- The two quotient transitions through an intermediate chart give the
 direct transition on a triple overlap. -/
@@ -79,11 +75,10 @@ theorem descentSubquotientIso_trans {k : J} {r : R ⟶ T k}
     descentSubquotientIso P s hi hj hz hb ≪≫ descentSubquotientIso P t hj hk hz' hb' =
       descentSubquotientIso P (show CommSq p r (f i) (f k) from ⟨s.w.trans t.w⟩) hi hk
         (SubobjectsCommute.trans Δ _ hz hz') (SubobjectsCommute.trans Δ _ hb hb') := by
-  apply Iso.ext
-  have h := (mapsTo_descentSubquotientIso P s hi hj hz hb).comp
-    (mapsTo_descentSubquotientIso P t hj hk hz' hb')
-  rw [descentTransitionIso_hom, descentTransitionIso_hom, descentTransition_comp] at h
-  exact h.unique (mapsTo_descentSubquotientIso P _ hi hk _ _)
+  unfold descentSubquotientIso
+  rw [isoInduced_trans]
+  congr 1
+  exact Iso.ext (descentTransition_comp Δ s t)
 
 /-- On any overlap, agreement of intermediate steps in the ambient
 objects is equivalent to agreement of the subobjects on the quotients. -/
