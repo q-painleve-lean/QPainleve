@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.JimboSakai.Rotation
-import Mathlib.Tactic.LinearCombination
+import TauCeti.LinearAlgebra.Matrix.Charpoly.FinTwo
 
 /-!
 # Jimbo–Sakai coordinates on the factorization chart
@@ -105,6 +105,8 @@ def Balanced : Prop :=
 theorem balanced_iff : p.Balanced ↔
     p.κ₁ * p.κ₂ * (p.a₁ * p.a₂) * (p.a₃ * p.a₄) = p.θ₁ * p.θ₂ := by rfl
 
+@[simp] theorem shift_balanced : p.shift.Balanced ↔ p.Balanced := by rfl
+
 /-- A cleared description of the coordinate chart for an equation matrix.
 At a common root of both quadratics these equations can leave `Z` undetermined. -/
 structure Presents (A : R → Matrix (Fin 2) (Fin 2) R) (c : Coordinates R) : Prop where
@@ -134,15 +136,16 @@ omit h in
 /-- The moving polynomial is recovered from trace and determinant. -/
 theorem det_left (ht : E.trace = p.s * (p.a₁ + p.a₂))
     (hd : E.det = p.s ^ 2 * (p.a₁ * p.a₂)) (x : R) : (x • 1 - E).det = p.moving x := by
-  simp [Matrix.det_fin_two, Matrix.trace_fin_two, moving] at ht hd ⊢
-  linear_combination hd - x * ht
+  have hdet := TauCeti.Matrix.det_smul_sub_smul_one_fin_two E (-1) (-x)
+  rw [neg_smul, one_smul, neg_smul, sub_neg_eq_add, neg_add_eq_sub, ht, hd] at hdet
+  rw [hdet, moving_def]
+  ring
 
 /-- Scaling the first factor moves exactly the two designated roots. -/
 theorem det_shift (x : R) : (x • 1 - p.q • E).det = p.shift.moving x := by
-  have ht := h.trace
-  have hd := h.det
-  simp [Matrix.det_fin_two, Matrix.trace_fin_two, moving] at ht hd ⊢
-  linear_combination p.q ^ 2 * hd - x * p.q * ht
+  apply det_left (p := p.shift)
+  · rw [Matrix.trace_smul, h.trace, smul_eq_mul, shift_s, shift_a₁, shift_a₂, mul_assoc]
+  · rw [Matrix.det_smul, h.det, Fintype.card_fin, shift_s, shift_a₁, shift_a₂, mul_pow, mul_assoc]
 
 /-- The old determinant on the entire affine line. -/
 @[simp] theorem det_before (x : R) :

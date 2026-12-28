@@ -60,14 +60,15 @@ theorem evolution {w : K} (hw : w ≠ 0) (hm : p.moving w ≠ 0)
   have hu := hθ
   rw [← (balanced_iff p).mp hb] at hu
   have hk := (mul_ne_zero_iff.mp (mul_ne_zero_iff.mp hu).1).1
-  have hs := isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr hsep)
+  have hs := (sub_ne_zero.mpr hsep).isUnit.isRegular.left
   have ha := eq_before_of_poles (E := E) hs hA
     (by rw [Spectrum.det_left ht he, moving_def, sub_self, zero_mul])
     (by rw [Spectrum.det_left ht he, moving_def, sub_self, mul_zero]) h₁ h₂
   have H := spectrum_of_before hw.isUnit.isRegular.left hz.isUnit.isRegular.left
     hm.isUnit.isRegular.left ht he ha hdet h₀
   rw [ha] at hc hhor
-  have ha' := eq_after_of_horizontal hz₀.1.isUnit hz₀.2.isUnit hs hB hhor
+  have ha' := eq_after_of_horizontal hz₀.1.isUnit.isRegular.left hz₀.2.isUnit.isRegular.left
+    hs hB hhor
   rw [ha'] at hd
   have HZ := H.time_coordinate hd (hy'.imp (fun h ↦ h.isUnit.isRegular.right)
     (fun h ↦ (mul_ne_zero hq (mul_ne_zero hk h)).isUnit.isRegular.right))

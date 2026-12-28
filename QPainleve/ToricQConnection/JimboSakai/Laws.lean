@@ -49,6 +49,14 @@ def b₄ := 1 / p.κ₂
 /-- Formula for `b₄` in the original parameters. -/
 theorem b₄_def : p.b₄ = 1 / p.κ₂ := by rfl
 
+@[simp] theorem shift_b₁ : p.shift.b₁ = p.b₁ := by simp [b₁]
+
+@[simp] theorem shift_b₂ : p.shift.b₂ = p.b₂ := by simp [b₂]
+
+@[simp] theorem shift_b₃ : p.shift.b₃ = p.b₃ := by simp [b₃]
+
+@[simp] theorem shift_b₄ : p.shift.b₄ = p.b₄ := by simp [b₄]
+
 variable {p} {E L : Matrix (Fin 2) (Fin 2) K} {c d : Coordinates K}
 
 /-- The auxiliary constraint, including the factor of `q` from the last label. -/

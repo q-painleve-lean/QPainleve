@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Matrix.OffDiagonal
-import Mathlib.Tactic.Ring
 
 /-!
 # Lower triangular values of a product of two linear factors
