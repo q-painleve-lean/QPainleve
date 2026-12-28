@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.BaseChange
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Comparison
-import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.FullComparison
 
 /-!
 # Uniqueness of ordered descent up to unique compatible isomorphism

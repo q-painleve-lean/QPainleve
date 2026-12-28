@@ -30,7 +30,10 @@ universe u v
 variable {Y : Scheme.{u}} {J : Type v} {T : J → Scheme.{u}} {f : ∀ l, T l ⟶ Y}
     {I G : Type*} {A : Y.Modules} [MonObj A] {B : ∀ l, (T l).Modules} [∀ l, MonObj (B l)]
     (a : ∀ l, B l ⟶ (pullback (f l)).obj A) [∀ l, IsMonHom (a l)]
-    {X Z : Labelled I G A}
+
+section
+
+variable {X Z : Labelled I G A}
 
 local notation "F[" l "]" =>
   Functor.mapLabelled (pullback (f l)) (I := I) (G := G) ⋙ Mod.Labelled.restrict (a l)
@@ -79,6 +82,65 @@ local notation "Φ" => homDescentEquiv a hf X Z
       MapsAgreeOnOverlaps f (M := X.W.X) (N := Z.W.X)
         (fun l ↦ (t l).iso.hom.hom)}) (l : J) :
     (Mod.Labelled.restrict (a l)).map (((pullback (f l)).mapLabelled).map ((Φ).symm t)) = t.val l :=
+  congrFun (congrArg Subtype.val ((Φ).apply_symm_apply t)) l
+
+end
+
+/-! ## Restriction to full subgroupoids -/
+
+variable (P : ObjectProperty (Labelled I G A)) (Q : ∀ l, ObjectProperty (Labelled I G (B l)))
+
+variable (pres : ∀ l (M : P.FullSubcategory), Q l
+      (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj M.obj))
+    {X Z : P.FullSubcategory}
+
+local notation "F[" l "]" => ObjectProperty.lift (Q l) (ObjectProperty.ι P ⋙
+  Functor.mapLabelled (pullback (f l)) (I := I) (G := G) ⋙ Labelled.restrict (a l)) (pres l)
+
+variable [∀ l, Epi (a l)] (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
+
+variable [Z.obj.W.X.IsQuasicoherent]
+
+include hf
+
+/-- The overlap criterion for a unique global arrow. -/
+theorem existsUnique_fullHom_of_cover (t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z)
+    (ht : MapsAgreeOnOverlaps f (M := X.obj.W.X) (N := Z.obj.W.X)
+      (fun l ↦ (t l).hom.iso.hom.hom)) :
+    ∃! g : X ⟶ Z, ∀ l, (F[l]).map g = t l := by
+  refine (P.fullyFaithfulι.homEquiv
+    (X := X) (Y := Z)).existsUnique_congr
+      (q := fun g ↦ ∀ l, (((pullback (f l)).mapLabelled ⋙ Mod.Labelled.restrict (a l)).map g) =
+        (t l).hom) ?_ |>.mpr ?_
+  · intro g
+    exact forall_congr' fun l ↦ ⟨fun h ↦ congrArg (fun z ↦ z.hom) h,
+      fun h ↦ ObjectProperty.hom_ext _ h⟩
+  · exact Filtration.existsUnique_hom_of_cover a (X := X.obj) (Z := Z.obj)
+      hf (fun l ↦ (t l).hom) ht
+
+/-- The hom set of the global groupoid as the set of compatible families. -/
+def fullHomDescentEquiv (X Z : P.FullSubcategory)
+    [Z.obj.W.X.IsQuasicoherent] :
+    (X ⟶ Z) ≃ {t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z //
+      MapsAgreeOnOverlaps f (M := X.obj.W.X) (N := Z.obj.W.X)
+        (fun l ↦ (t l).hom.iso.hom.hom)} := by
+  refine Equiv.ofBijective
+    (fun g ↦ ⟨fun l ↦ (F[l]).map g, mapsAgreeOnOverlaps_map f g.hom.iso.hom.hom⟩) ?_
+  apply (Function.bijective_iff_existsUnique _).mpr
+  rintro ⟨t, ht⟩
+  simpa only [Subtype.ext_iff, funext_iff] using
+    existsUnique_fullHom_of_cover a P Q pres (X := X) (Z := Z) hf t ht
+
+local notation "Φ" => fullHomDescentEquiv a P Q pres hf X Z
+
+@[simp] theorem fullHomDescentEquiv_apply (g : X ⟶ Z) (l : J) :
+    (Φ g).val l = (F[l]).map g := by rfl
+
+@[simp↓] theorem baseChange_fullHomDescentEquiv_symm
+    (t : {t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z //
+      MapsAgreeOnOverlaps f (M := X.obj.W.X) (N := Z.obj.W.X)
+        (fun l ↦ (t l).hom.iso.hom.hom)}) (l : J) :
+    (F[l]).map ((Φ).symm t) = t.val l :=
   congrFun (congrArg Subtype.val ((Φ).apply_symm_apply t)) l
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.BaseChange
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Hom
-import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.FullHom
 
 /-!
 # Gluing arrows in the filtered groupoids
