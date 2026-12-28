@@ -21,6 +21,8 @@ open Multiplicative
 
 namespace CategoryTheory.Functor
 
+section Reindex
+
 variable {M C : Type*} [Category C] (F : Discrete (Multiplicative M) ⥤ C)
 
 /-- Read multiplicatively written weights as additive degrees. -/
@@ -67,5 +69,34 @@ instance [AddMonoid M] [F.LaxMonoidal] [G.LaxMonoidal] [NatTrans.IsMonoidal τ] 
     NatTrans.IsMonoidal (onAdditiveWeightsMap τ) where
   unit := NatTrans.IsMonoidal.unit (τ := τ)
   tensor i j := NatTrans.IsMonoidal.tensor (τ := τ) ⟨ofAdd i.as⟩ ⟨ofAdd j.as⟩
+
+end Reindex
+
+section Comparison
+
+variable {M C D : Type*} [Category* C] [Category* D]
+    {K : Discrete (Multiplicative M) ⥤ C} {L : Discrete (Multiplicative M) ⥤ D}
+    {F : D ⥤ C} (e : K ≅ L ⋙ F)
+
+/-- Read a comparison over a functor as an isomorphism of additive families. -/
+def onAdditiveWeightsIso : K.onAdditiveWeights ≅ L.onAdditiveWeights ⋙ F where
+  hom := onAdditiveWeightsMap e.hom
+  inv := onAdditiveWeightsMap e.inv
+  hom_inv_id := e.hom_inv_id
+  inv_hom_id := e.inv_hom_id
+
+instance [AddMonoid M] [MonoidalCategory C] [MonoidalCategory D]
+    [K.LaxMonoidal] [L.LaxMonoidal] [F.LaxMonoidal] [NatTrans.IsMonoidal e.hom] :
+    NatTrans.IsMonoidal (onAdditiveWeightsIso e).hom := by
+  unfold onAdditiveWeightsIso
+  exact inferInstanceAs (NatTrans.IsMonoidal (onAdditiveWeightsMap e.hom))
+
+@[simp] theorem onAdditiveWeightsIso_hom_app (m : Discrete M) :
+    (onAdditiveWeightsIso e).hom.app m = e.hom.app ⟨ofAdd m.as⟩ := by rfl
+
+@[simp] theorem onAdditiveWeightsIso_inv_app (m : Discrete M) :
+    (onAdditiveWeightsIso e).inv.app m = e.inv.app ⟨ofAdd m.as⟩ := by rfl
+
+end Comparison
 
 end CategoryTheory.Functor

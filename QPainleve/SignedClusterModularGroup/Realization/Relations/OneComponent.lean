@@ -38,7 +38,6 @@ open GeometricRealization (Point)
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r : ℕ}
@@ -48,12 +47,12 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
     ℤ)))} {M : MarkedSurface k₀ 1 B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
   (href : Q.HasNodalModel c M)
   (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-  (hprim : IsPrimitive (Additive.ofMul classOf(M.isEffectiveCartier_boundaryIdeal)))
-  (hnef : (classOf(M.isEffectiveCartier_boundaryIdeal)).IsNef k₀ (M.surface ↘ Spec (.of k₀)))
-  (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(M.isEffectiveCartier_boundaryIdeal)
-    classOf(M.isEffectiveCartier_boundaryIdeal) = 0)
+  (hprim : IsPrimitive (Additive.ofMul M.boundaryLineBundleClass))
+  (hnef : M.boundaryLineBundleClass.IsNef k₀ (M.surface ↘ Spec (.of k₀)))
+  (hsq : Chow.classIntersectionNumber k₀ M.surface M.boundaryLineBundleClass
+    M.boundaryLineBundleClass = 0)
 
-local notation "D" => M.boundaryClass M.isEffectiveCartier_boundaryIdeal
+local notation "D" => M.boundaryClass
 local notation "Γ" => (SignedClusterModularGroup k₀ E)ᵐᵒᵖ
 local notation "act" => exchangeKernelAction k₀ E
 local notation "orth" => B.orthogonal (Submodule.span ℤ (Set.range D))

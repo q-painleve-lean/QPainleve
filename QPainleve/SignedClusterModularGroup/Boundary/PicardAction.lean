@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
-public import QPainleve.SignedClusterModularGroup.Realization.Surface
+public import QPainleve.AlgebraicGeometry.SurfacePair.Marked
 
 /-!
 # Pair isomorphisms with a prescribed signed Picard action
@@ -21,30 +21,25 @@ public section
 open AlgebraicGeometry CategoryTheory DihedralGroup TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme
 
-universe u
+universe u v
 
 namespace QPainleve.SignedClusterModularGroup
 
-open MarkedSurface (boundaryIso surfaceIso)
+open SurfacePair (boundaryIso surfaceIso)
 open SignedBoundaryIsometryGroup (sign toIsometry)
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L} {d : ZMod n → L}
-  {X Y : Scheme.{u}}
-
-local notation "S" => Spec (CommRingCat.of k)
+  {L : Type v} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L} {d : ZMod n → L}
 
 /-- An isomorphism of marked pairs inducing a specified Picard pullback and branch sign.
 The ordered-branch action distinguishes both signs even for one or two components. -/
 @[ext]
-structure SignedPicardPairIso (M : MarkedSurface k n B X) (N : MarkedSurface k n B Y)
+structure SignedPicardPairIso (M N : MarkedPair k n B)
     (g : signedBoundaryIsometryGroup B d) where
   /-- The isomorphism of surface pairs over the ground field. -/
   iso : M.pair ≅ N.pair
   /-- The geometric branch sign equals the specified sign. -/
   sign_eq :
-    letI : PrestableFamily (M.boundary ↘ S) := M.prestable
-    letI : PrestableFamily (N.boundary ↘ S) := N.prestable
     cycleOrientationSign ((boundaryIso iso).boundaryCycleAction M.cycle N.cycle) = sign B d g
   /-- The pullback in the fixed markings is the specified isometry. -/
   picard_eq (a : L) :

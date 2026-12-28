@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented
+public import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented.ChangeRoot
 
 /-! # The corrected alternating section on a torsor -/

@@ -41,8 +41,6 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
-local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "eval[" w "]" => op (signedClusterModularGroupMap k₀ _ (End.of w))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -62,7 +60,8 @@ local instance instPrestablePicardActionToricBoundary :
 local notation "fiber[" M "," c "]" =>
   ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[c] M
 local notation "K" => E.matrix.mulVecLin.ker
-local notation "classes[" M "]" => MarkedSurface.boundaryClass M cartier[M]
+local notation "classes[" M "]" =>
+  MarkedPair.boundaryClass (MarkedSurface.toMarkedPair M)
 
 /-- The signed Picard and Casimir identifications for a specified reference fiber,
 together with the forward tropical boundary search and its Picard pullback formula. -/
@@ -80,7 +79,7 @@ structure SignedLoopPicardComparison (p₀ : fiber[M₀,c₀])
   /-- The tropical search yields the forward label of component zero. The corresponding
   Picard pullback acts by the inverse signed boundary permutation. -/
   boundaryLabel_spec (w : Word E E) :
-    let orders := p₀.numberedBoundaryOrders cartier[M₀]
+    let orders := p₀.numberedBoundaryOrders
     let d := classes[M₀]
     let g := identification.signedEquiv eval[w]
     ∃ j : Fin n, w.tropicalBoundaryLabel orders (orders 0) = some j ∧
@@ -98,7 +97,7 @@ The kernel columns are in ambient exponent coordinates and the boundary label
 is the forward image of component zero. -/
 theorem signedLoopInvariants_eq {p₀ : fiber[M₀,c₀]} (A : Q.SignedLoopPicardComparison p₀ E)
     (w : Word E E) {κ : Type*} (vectors : κ → K) :
-    let orders := p₀.numberedBoundaryOrders cartier[M₀]
+    let orders := p₀.numberedBoundaryOrders
     let d := classes[M₀]
     let g := A.identification.signedEquiv eval[w]
     let η := sign B d g
@@ -131,7 +130,7 @@ theorem signedEquiv_apply_word_eq_iff_signedLoopInvariants_eq {p₀ : fiber[M₀
         (if l = j - 1 then 1 else 0))
     (hD : Function.Injective classes[M₀])
     (w v : Word E E) {κ : Type*} (β : Module.Basis κ ℤ K) :
-    let orders := p₀.numberedBoundaryOrders cartier[M₀]
+    let orders := p₀.numberedBoundaryOrders
     A.identification.signedEquiv eval[w] = A.identification.signedEquiv eval[v] ↔
       w.signedLoopInvariants (fun j ↦ (β j : Fin r → ℤ)) orders (orders 0) =
         v.signedLoopInvariants (fun j ↦ (β j : Fin r → ℤ)) orders (orders 0) := by
@@ -168,10 +167,10 @@ theorem nonempty_signedLoopPicardComparison_of_nodal_contraction
     [Uncountable k₀] [NeZero (2 : k₀)]
     (p₀ : fiber[M₀,c₀]) (hnodal₀ : p₀.IsNodalContraction)
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul classOf(cartier[M₀])))
-    (hnef : (classOf(cartier[M₀])).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(cartier[M₀])
-      classOf(cartier[M₀]) = 0) :
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0) :
     Nonempty (Q.SignedLoopPicardComparison p₀ E) := by
   obtain ⟨⟨M, hmodels, hmark, Θ, hsign, happly, hker⟩, hM⟩ :=
     Q.exists_picardGroupEquivs_of_nodal_model
@@ -192,7 +191,7 @@ theorem nonempty_signedLoopPicardComparison_of_nodal_contraction
     exists_realize_signed_loop_with_boundary_label Q P hform hcharge M p₀ hnodal₀
       (fun c _ ↦ p c) (fun c _ ↦ hp c) hnef hsq hprim hmark w
   have hR : G.signedEquiv eval[w] =
-      R.toSignedBoundaryIsometry classes[M c₀] (fun c ↦ cartier[M c]) hmark :=
+      R.toSignedBoundaryIsometry classes[M c₀] hmark :=
     G.signedEquiv_apply_word w R (fun _ ↦ ⟨p _⟩)
   refine ⟨j, hlabel, fun l ↦ ?_⟩
   simpa only [← hR, SignedBoundaryIsometryGroup.sign_apply, G.sign_signedEquiv_apply_word]

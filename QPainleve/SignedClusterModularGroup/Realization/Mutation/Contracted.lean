@@ -114,7 +114,7 @@ private theorem exists_mutation_fiber
       ∃ (p : ContractedToricFiber (h₀ := hΦ₀) b s hΦ T o J χ(src(c)) (M (src(c))))
         (Y : Scheme) (d : ℕ) (W : BlowupTower (M (src(c))).surface d Y)
         (e : Y ≅ (Aux[b,s,src(c)]).1),
-      IsNodalBoundaryTower (M (src(c))).pair.hom.left.ker ((M (src(c))).surface ↘ S) (𝟙 _) W ∧
+      IsNodalBoundaryTower (M (src(c))).boundaryIdeal ((M (src(c))).surface ↘ S) (𝟙 _) W ∧
         p.projection = e.inv ≫ W.toBase) :
       ∃ (ev : (M (src(c))).surface ⤏ XTor)
         (R : FiberRealization (M (src(c))) ((M (src(c))).withEvaluation ev) F (.refl H) 1),
@@ -123,7 +123,7 @@ private theorem exists_mutation_fiber
           ((M (src(c))).withEvaluation ev))
         (Y : Scheme) (d : ℕ) (W : BlowupTower (M (src(c))).surface d Y)
         (e : Y ≅ (Aux[b,t,dst(c)]).1),
-        IsNodalBoundaryTower (M (src(c))).pair.hom.left.ker ((M (src(c))).surface ↘ S) (𝟙 _) W ∧
+        IsNodalBoundaryTower (M (src(c))).boundaryIdeal ((M (src(c))).surface ↘ S) (𝟙 _) W ∧
           p.projection = e.inv ≫ W.toBase := by
   let r' := r.trans (shear)
   let inclusion := (C).restrictDomainHom (X := Centers) (Y := Centers) U hU hle
@@ -175,7 +175,7 @@ theorem exists_mutate_contracted (hc : Φ.IsComplete)
       ∃ (p : ContractedToricFiber (h₀ := hΦ₀) b s hΦ T o J χ(src(c)) (M (src(c))))
         (Y : Scheme) (d : ℕ) (W : BlowupTower (M (src(c))).surface d Y)
         (e : Y ≅ (Aux[b,s,src(c)]).1),
-      IsNodalBoundaryTower (M (src(c))).pair.hom.left.ker ((M (src(c))).surface ↘ S) (𝟙 _) W ∧
+      IsNodalBoundaryTower (M (src(c))).boundaryIdeal ((M (src(c))).surface ↘ S) (𝟙 _) W ∧
         p.projection = e.inv ≫ W.toBase) :
     ∃ (hpre : PrestableFamily (Dtor[k₀,Ψ] ↘ S)),
       letI := hpre
@@ -191,11 +191,11 @@ theorem exists_mutate_contracted (hc : Φ.IsComplete)
       R.picard = LinearMap.BilinForm.IsometryEquiv.refl H ∧ R.boundaryAction = 1 ∧
       ∀ c : CenterPoint (U := Centers) (V := Centers) C',
         ∃ (ev : (M (src(c))).surface ⤏ XTor) (hM : M' (dst(c)) = (M (src(c))).withEvaluation ev),
-        (R.fiber c).iso ≪≫ eqToIso (congrArg MarkedSurface.pair hM) = Iso.refl _ ∧
+        (R.fiber c).iso ≪≫ eqToIso (congrArg (fun M ↦ M.pair) hM) = Iso.refl _ ∧
         ∃ (p : ContractedToricFiber (h₀ := hΨ₀) b (t) (hΨ) T' o J' χ(dst(c)) (M' (dst(c))))
           (Y : Scheme) (d : ℕ) (W : BlowupTower (M' (dst(c))).surface d Y)
           (e : Y ≅ (Aux[b,t,dst(c)]).1),
-        IsNodalBoundaryTower (M' (dst(c))).pair.hom.left.ker ((M' (dst(c))).surface ↘ S) (𝟙 _) W ∧
+        IsNodalBoundaryTower (M' (dst(c))).boundaryIdeal ((M' (dst(c))).surface ↘ S) (𝟙 _) W ∧
           p.projection = e.inv ≫ W.toBase := by
   classical
   obtain ⟨hpre, T', hr', ht⟩ := (s k).exists_mutationBoundaryNumbering k₀ b hOpp hΦ r hc hpos
@@ -230,7 +230,7 @@ theorem exists_mutate_contracted (hc : Φ.IsComplete)
   · have hIso {Y : MarkedSurface k₀ m H XTor}
         (hY : Y = (M (src(c))).withEvaluation (ev c)) :
         (hY.symm ▸ R₁ c : FiberRealization (M (src(c))) Y F (.refl H) 1).iso ≪≫
-            eqToIso (congrArg MarkedSurface.pair hY) = Iso.refl _ := by
+            eqToIso (congrArg (fun M ↦ M.pair) hY) = Iso.refl _ := by
       subst Y
       simpa using hR c
     exact hIso (hM c)

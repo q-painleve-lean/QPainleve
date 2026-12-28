@@ -76,32 +76,27 @@ variable {Q} in
 /-- A marked fiber with a nodal model is rational over the ground field. -/
 theorem HasNodalModel.isRationalOver (h : Q.HasNodalModel c M) :
     IsRationalOver (M.surface ↘ S) := by
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   obtain ⟨_, ⟨P⟩⟩ := (hasToricPresentation_iff ..).mp h.hasToricPresentation
   exact P.isRationalOver
 
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
+local notation "cartier" => M.isEffectiveCartier_boundaryIdeal
+local notation "δ" => M.boundaryLineBundleClass
 
 variable {Q} in
 /-- The ray charges of a marked nodal model with primitive nef square-zero boundary
 span a finite-index sublattice. The model supplies rationality and the anticanonical
 boundary identity at the given center. -/
 theorem HasNodalModel.chargeIndex_ne_zero (h : Q.HasNodalModel c M)
-    (hD : (Scheme.Hom.ker (Over.Hom.left (Arrow.hom M.pair))).IsEffectiveCartier)
-    (hnef : (classOf(hD)).IsNef k (M.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k M.surface classOf(hD) classOf(hD) = 0)
-    (hprim : IsPrimitive (Additive.ofMul classOf(hD))) :
+    (hnef : (δ).IsNef k (M.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k M.surface δ δ = 0)
+    (hprim : IsPrimitive (Additive.ofMul δ)) :
     (Fan.rayChargeMap Q.rays).range.toAddSubgroup.index ≠ 0 := by
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   obtain ⟨p, _, _, _, e, hW, hp⟩ := (Q.hasNodalModel_iff c M).mp h
   let : IsRationalOver (M.surface ↘ S) := h.isRationalOver
-  have hcan := congrArg Inv.inv (h.canonicalClass hD)
+  have hcan := congrArg Inv.inv h.canonicalClass
   obtain ⟨_, _, _, _, hdiv, _, _⟩ :=
-    p.chargeIndex_bounds_of_anticanonical_cycle Q.complete hW e hp.symm hD hnef hsq hcan hprim
+    p.chargeIndex_bounds_of_anticanonical_cycle Q.complete hW e hp.symm hnef hsq hcan hprim
   exact fun hz ↦ ne_zero_of_dvd_ne_zero (NeZero.ne n) hdiv (by simp [hz])
-
-local notation "cartier" => M.isEffectiveCartier_boundaryIdeal
-local notation "δ" => classOf(cartier)
 
 variable {Q} in
 /-- The exchange matrix of a marked primitive nef square-zero anticanonical
@@ -116,23 +111,18 @@ theorem HasNodalModel.exchangeMatrix_ne_zero (h : Q.HasNodalModel c M)
   let P := Fan.rayChargeSeed b Q.rays hE
   exact Q.exchangeMatrix_ne_zero_of_chargeIndex_ne_zero P
     (Fan.rayChargeSeed_form _ _ _) (Fan.rayChargeSeed_charge _ _ _)
-    (h.chargeIndex_ne_zero cartier hnef hsq hprim)
+    (h.chargeIndex_ne_zero hnef hsq hprim)
 
 /-- The given projection of an ordered nodal tower is a nodal contraction.
 The toric model supplies genus zero for the boundary normalization. -/
 theorem isNodalContraction_of_tower (p : Fiber)
     {Y : Scheme} {l : ℕ} (T : BlowupTower M.surface l Y)
     (e : Y ≅ (Fan.internalBlowupTower k b Q.rays (fun j ↦ χ (ofAdd (Pi.single j 1)))).1)
-    (hT : BlowupTower.IsNodalBoundaryTower M.pair.hom.left.ker (M.surface ↘ S) (𝟙 _) T)
+    (hT : BlowupTower.IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) T)
     (hp : p.projection = e.inv ≫ T.toBase) :
     p.IsNodalContraction := by
-  let : IsIntegral M.surface := M.integral
-  let : M.surface.IsProjectiveOver k := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let : PrestableFamily ((Scheme.Hom.ker (Over.Hom.left (Arrow.hom M.pair))).subscheme ↘ S) :=
-    M.prestable_boundaryImage
   have h : Q.HasNodalModel c M := (Q.hasNodalModel_iff c M).mpr ⟨p, Y, l, T, e, hT, hp⟩
-  exact ⟨cartier, h.hasToricPresentation.genus_blowupComponent_eq_zero cartier,
+  exact ⟨h.hasToricPresentation.genus_blowupComponent_eq_zero cartier,
     l, Y, T, hT, e, hp.symm⟩
 
 variable {Q} in

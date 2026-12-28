@@ -88,7 +88,7 @@ theorem exists_mutated_presentation
       (∀ c : CenterPoint (U := Centers) (V := Centers) C',
         ∃ (ev : (M (src(c))).surface ⤏ XTor)
           (hM : M' (dst(c)) = (M (src(c))).withEvaluation ev),
-          (R.fiber c).iso ≪≫ eqToIso (congrArg MarkedSurface.pair hM) = Iso.refl _ ∧
+          (R.fiber c).iso ≪≫ eqToIso (congrArg (fun M ↦ M.pair) hM) = Iso.refl _ ∧
           Q'.HasNodalModel (dst(c)) (M' (dst(c)))) ∧
       ∃ (Ω : Fan i) (h : Ω.IsSubdivision Q.fan) (hΩ : Ω.IsRegular) (_ : Ω.IsComplete)
         (hopp : hull ℝ {i (-(h.liftRay (Q.rays k)).primitiveGenerator)} ∈ Ω.cones),

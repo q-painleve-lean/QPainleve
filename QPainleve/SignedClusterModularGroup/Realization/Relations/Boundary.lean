@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Cluster.Word.Relations
-public import QPainleve.SignedClusterModularGroup.Realization.NumberedRays
+public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
 /-!
 # Reading the boundary index of a signed loop
@@ -38,7 +38,6 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "T" => Over.mk (structureMap k₀ (Fin r → ℤ))
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "χ[" c "]" => pointsEquiv k₀ (Fin r → ℤ)
   (Subtype.mk (Over.Hom.left (c : Point T)) (Over.w c))
 local notation "src[" C "," x "]" => x ≫ PartialMap.domainSource (X := T) (Y := T) C
@@ -72,12 +71,11 @@ theorem tropicalBoundaryLabel_eq_some
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap s))
     (hindex : (Fan.rayChargeMap s).range.toAddSubgroup.index ≠ 0)
     {c₀ : Point T} (p₀ : fiberAt[c₀]) (hnodal₀ : p₀.IsNodalContraction)
-    (p : fiberAt[src[C,x]]) (q : fiberAt[dst[C,x]]) (hnodal : q.IsNodalContraction)
-    (h₀ : D[P (src[C,x])].IsEffectiveCartier) :
-    let orders := p₀.numberedBoundaryOrders hnodal₀.cartier
+    (p : fiberAt[src[C,x]]) (q : fiberAt[dst[C,x]]) (hnodal : q.IsNodalContraction) :
+    let orders := p₀.numberedBoundaryOrders
     w.tropicalBoundaryLabel orders (orders 0) =
       some ((ZMod.finEquiv n).toEquiv.symm (R.boundaryPerm 0)) := by
-  have h := R.boundaryRayOfOrders_eq_some_boundaryPerm x p q h₀ hnodal.cartier hcΦ hE hindex
+  have h := R.boundaryRayOfOrders_eq_some_boundaryPerm x p q hcΦ hE hindex
   rw [q.numberedBoundaryRays_eq_of_nodalContractions p₀ hnodal hnodal₀ hsep] at h
   simpa only [Quiver.Path.tropicalBoundaryLabel_def, p₀.numberedBoundaryOrders_zero,
     p₀.numberedBoundaryOrders_apply, Fan.boundaryRayOfOrders_def,
