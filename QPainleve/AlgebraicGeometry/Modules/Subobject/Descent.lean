@@ -105,6 +105,16 @@ theorem factors_iff_pulled {N : Y.Modules} {U : Subobject M} {V : Subobject N} (
     Subobject.exists_eq_imageSubobject, imageSubobject_le_iff_factors]
   exact h j
 
+/-- A scalar equation on a subquotient is local for an fpqc family. -/
+theorem factors_sub_smul_iff_pulled {U V : Subobject M} (b : M ⟶ M)
+    (r : Γ(Y, ⊤)) :
+    V.Factors (U.arrow ≫ (b - M.globalSectionsSmul r)) ↔
+      ∀ j, (pulled (f j) V).Factors ((pulled (f j) U).arrow ≫
+        ((pullback (f j)).map b - ((pullback (f j)).obj M).globalSectionsSmul
+          ((f j).appTop r))) := by
+  rw [factors_iff_pulled f hf]
+  simp only [Functor.map_sub, pullback_map_globalSectionsSmul]
+
 /-- Equality after transport by an isomorphism can be tested locally. -/
 theorem mapIso_iff_pulled {N : Y.Modules} (e : M ≅ N)
     (U : Subobject M) (V : Subobject N) :

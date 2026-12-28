@@ -1,0 +1,50 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Algebra.Module.LinearMap.Index
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
+
+/-!
+# Index of a diagonal via a finite interval
+
+A finite interval compares the two indices through the quotient factors.
+The full diagonal can have infinite-dimensional source and target.
+-/
+
+public section
+
+namespace Submodule.Subquotient
+
+open LinearMap Module
+
+variable {ι K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
+    (A B : ι → Submodule K V)
+
+/-- Finite coordinate intervals compare the diagonal indices even when
+the looser diagonal has nonzero cokernel. -/
+theorem index_pi_mkQ_of_le [Fintype ι] (h : B ≤ A) (hl : Module.Finite K ↥(⨅ i, A i))
+    (hq : Module.Finite K ((∀ i, V ⧸ A i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (A i).mkQ)))
+    [∀ i, Module.Finite K ((A i).Subquotient (B i))] :
+    (LinearMap.pi fun i ↦ (B i).mkQ).index = (LinearMap.pi fun i ↦ (A i).mkQ).index -
+      ∑ i, (finrank K ((A i).Subquotient (B i)) : ℤ) := by
+  let p := LinearMap.piMap fun i ↦ factor (h i)
+  let f := LinearMap.pi fun i ↦ (B i).mkQ
+  have hs : Function.Surjective p := Function.Surjective.piMap fun i ↦ factor_surjective (h i)
+  let e := kerPiFactorEquiv A B h
+  have hp : Module.Finite K p.ker := Module.Finite.equiv e.symm
+  have hk : Module.Finite K (ker f) := by
+    rw [show ker f = ⨅ i, B i by rw [ker_pi, iInf_congr fun i ↦ ker_mkQ (B i)]]
+    exact Module.Finite.of_injective _ (inclusion_injective (iInf_mono h))
+  have hqp : Module.Finite K ((∀ i, V ⧸ A i) ⧸ LinearMap.range p) := by
+    rw [range_eq_top.mpr hs]
+    infer_instance
+  have := finite_cokernel_pi_mkQ A B h hq
+  rw [← piMap_factor_comp_pi_mkQ A B h]
+  rw [index_comp, index_of_surjective hs, e.finrank_eq, finrank_pi_fintype, Nat.cast_sum]
+  omega
+
+end Submodule.Subquotient
