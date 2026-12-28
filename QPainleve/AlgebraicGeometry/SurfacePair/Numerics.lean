@@ -8,9 +8,9 @@ module
 public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 public import TauCeti.Algebra.Module.Primitive.Basic
 
+import QPainleve.AlgebraicGeometry.Chow.BoundaryCycle
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.LinearAlgebra.BilinearForm.Primitive
-import QPainleve.SignedClusterModularGroup.Boundary.Intersection
 
 /-!
 # Numerical tests for marked boundaries

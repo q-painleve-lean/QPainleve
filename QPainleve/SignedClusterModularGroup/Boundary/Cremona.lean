@@ -6,10 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Birational.Birational
+public import QPainleve.AlgebraicGeometry.Chow.BoundaryCycle
 public import QPainleve.AlgebraicGeometry.Chow.Cremona
 public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 public import QPainleve.LinearAlgebra.BilinearForm.Conjugation
-public import QPainleve.SignedClusterModularGroup.Boundary.Intersection
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
 
 import Mathlib.Tactic.NormNum

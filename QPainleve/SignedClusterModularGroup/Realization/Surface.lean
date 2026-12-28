@@ -49,6 +49,16 @@ def withEvaluation {Y : Scheme.{u}} (f : M.surface ⤏ Y) : MarkedSurface k n B 
 def compEvaluation {Y : Scheme.{u}} (g : X ⟶ Y) : MarkedSurface k n B Y :=
   M.withEvaluation (M.evaluation.compHom g)
 
+/-- Replacing an evaluation discards any previous change of target. -/
+@[simp] theorem compEvaluation_withEvaluation {Y Z : Scheme.{u}} (g : X ⟶ Y)
+    (f : M.surface ⤏ Z) :
+    (M.compEvaluation g).withEvaluation f = M.withEvaluation f := rfl
+
+/-- After replacement, postcomposition acts on the new rational evaluation. -/
+@[simp] theorem withEvaluation_compEvaluation {Y Z : Scheme.{u}} (f : M.surface ⤏ Y)
+    (g : Y ⟶ Z) :
+    (M.withEvaluation f).compEvaluation g = M.withEvaluation (f.compHom g) := rfl
+
 /-- Postcomposition by the identity preserves the marked surface. -/
 @[simp] theorem compEvaluation_id : M.compEvaluation (𝟙 X) = M := by
   rw [compEvaluation, Scheme.RationalMap.compHom_id]
