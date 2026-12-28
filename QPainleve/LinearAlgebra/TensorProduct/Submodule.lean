@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Quotient.Defs
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
 import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 
-/-! # Tensoring submodule inclusions and cyclic submodules -/
+/-! # Tensoring submodule inclusions and extending linear maps -/
 
 public section
 
