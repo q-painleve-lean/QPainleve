@@ -43,13 +43,11 @@ theorem supportInside_eq (i : Z ⟶ X) [UniversallyClosed (i ≫ f)]
   rw [SetLike.mem_coe, Hom.mem_fiberSubsetOpen]
   exact ⟨fun h z hz ↦ h hz, fun h z hz ↦ h z hz⟩
 
-/-- Shrinking the base to keep the support in an open only requires that
-the support be universally closed over the base. -/
-theorem isOpen_supportInside [M.IsQuasicoherent]
-    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
-    [UniversallyClosed ((M.annihilator hM).subschemeι ≫ f)] (U : X.Opens) :
+/-- The locus is open whenever a model of the support is universally closed over the base. -/
+theorem isOpen_supportInside (i : Z ⟶ X) [UniversallyClosed (i ≫ f)]
+    (h : Set.range i = M.stalkSupport) (U : X.Opens) :
     IsOpen (M.supportInside f U) := by
-  rw [M.supportInside_eq f _ (M.range_subschemeι_annihilator hM)]
+  rw [M.supportInside_eq f i h]
   exact TopologicalSpace.Opens.isOpen _
 
 variable [M.IsQuasicoherent] [M.IsFiniteType]

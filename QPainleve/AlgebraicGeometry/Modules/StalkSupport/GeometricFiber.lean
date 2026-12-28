@@ -21,16 +21,6 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X S T : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
     (f : X ⟶ S)
 
-/-- Every point of the original fibre support lifts to any geometric fibre
-over that point. In particular a singleton support stays a singleton on
-projection, without an assumption about the residue field. -/
-theorem image_stalkSupport_fiber [Subsingleton T] (g : T ⟶ S) (t : T) :
-    Limits.pullback.fst f g '' ((pullback (Limits.pullback.fst f g)).obj M).stalkSupport =
-      f ⁻¹' {g t} ∩ M.stalkSupport := by
-  have : Nonempty T := ⟨t⟩
-  have he : Set.range g = {g t} := Set.range_eq_singleton fun u ↦ congrArg g (Subsingleton.elim u t)
-  rw [M.image_stalkSupport_of_isPullback f (.of_hasPullback f g), he]
-
 variable (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
     [IsProper ((M.annihilator hM).subschemeι ≫ f)]
 

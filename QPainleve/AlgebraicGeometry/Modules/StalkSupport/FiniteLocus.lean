@@ -41,6 +41,14 @@ theorem finiteSupportLocus_eq (i : Z ⟶ X) [IsProper (i ≫ f)]
     ← Set.image_preimage_eq_inter_range]
   exact Set.finite_image_iff hi.injOn
 
+/-- The finite support locus is open whenever a proper model of the support
+is injective on points. -/
+theorem isOpen_finiteSupportLocus (i : Z ⟶ X) [IsProper (i ≫ f)]
+    (hi : Function.Injective i) (h : Set.range i = M.stalkSupport) :
+    IsOpen (M.finiteSupportLocus f) := by
+  rw [M.finiteSupportLocus_eq f i hi h]
+  exact TopologicalSpace.Opens.isOpen _
+
 variable [M.IsQuasicoherent] [M.IsFiniteType]
 
 /-- Pullback of the finite support locus. We need properness only on a
@@ -63,14 +71,6 @@ theorem finiteSupportLocus_of_isPullback {p : Y ⟶ X} {q : Y ⟶ T}
   rfl
 
 variable (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
-
-omit [M.IsFiniteType] in
-/-- Finite support is an open condition when the support is proper. -/
-theorem isOpen_finiteSupportLocus [IsProper ((M.annihilator hM).subschemeι ≫ f)] :
-    IsOpen (M.finiteSupportLocus f) := by
-  rw [M.finiteSupportLocus_eq f _ (M.annihilator hM).subschemeι.injective
-    (M.range_subschemeι_annihilator hM)]
-  exact TopologicalSpace.Opens.isOpen _
 
 omit [M.IsFiniteType] in
 /-- Finiteness of the scheme-theoretic support, including nilpotents. -/
