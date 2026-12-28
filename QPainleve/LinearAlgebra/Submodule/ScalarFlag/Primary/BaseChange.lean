@@ -53,7 +53,8 @@ theorem primary_baseChange [DecidableEq ι] (j : ι)
         maxGenEigenspace (T.baseChange S) (algebraMap R S (a j))) := by
   have he := H.iSup_inf_maxGenEigenspace hu hn ht hQ (Fin.last n)
   rw [H.last] at he
-  have H' := H.primary hu hn (le_map_sup_of_iSup_inf_maxGenEigenspace hu ht hQ) j
+  have H' := H.primary hn j (fun _ h ↦ hu h)
+    (le_map_sup_of_iSup_inf_maxGenEigenspace hu ht hQ j)
   have H'' := H'.baseChange S hp
   simp only [baseChange_inf_maxGenEigenspace S hu hQ, baseChange_inf_maxGenEigenspace S hu he,
     H.baseChange_inf_primary hu hn ht hQ S j] at H''

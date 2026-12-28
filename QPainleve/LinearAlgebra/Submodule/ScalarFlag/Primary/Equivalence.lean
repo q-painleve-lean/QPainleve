@@ -47,8 +47,8 @@ def scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
     {F // IsScalarFlag T c d Q P F} ≃
       ∀ j, {G // IsScalarFlag T c (fun i ↦ if b i = j then d i else 0)
         (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j)) G} where
-  toFun F j := ⟨_, F.property.primary hu hn
-    (le_map_sup_of_iSup_inf_maxGenEigenspace hu ht hQ) j⟩
+  toFun F j := ⟨_, F.property.primary hn j (fun _ h ↦ hu h)
+    (le_map_sup_of_iSup_inf_maxGenEigenspace hu ht hQ j)⟩
   invFun G := ⟨fun k ↦ ⨆ j, (G j).val k, by
     have H := IsScalarFlag.iSup (fun j ↦ (G j).property)
       ((T.iSupIndep_maxGenEigenspace_of_isUnit_sub hu).mono fun _ ↦ inf_le_right)

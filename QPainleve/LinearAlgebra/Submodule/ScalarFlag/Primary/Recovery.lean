@@ -23,36 +23,44 @@ variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
 namespace IsScalarFlag
 
 variable (H : IsScalarFlag T c d Q P F)
-    (hQ : ∀ j, Q ≤ Q.map (T - a j • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a j))
 
-include H hu hQ
+include H
 
 include hn in
 /-- Keep the steps assigned to one primary component with their
 original scalars and ranks. All other steps are stationary. -/
-theorem primary [DecidableEq ι] (j : ι) :
+theorem primary [DecidableEq ι] (j : ι)
+    (hu : ∀ i, b i ≠ j → IsUnit (a (b i) - a j))
+    (hQ : Q ≤ Q.map (T - a j • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a j)) :
     IsScalarFlag T c (fun i ↦ if b i = j then d i else 0)
       (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j))
       (fun k ↦ F k ⊓ T.maxGenEigenspace (a j)) := by
-  refine H.inf_maxGenEigenspace (hQ j) (fun i ↦ b i = j) ?_
-    (fun i h ↦ (hn i).isUnit_sub_of_isUnit_sub (hu h))
+  refine H.inf_maxGenEigenspace hQ (fun i ↦ b i = j) ?_
+    (fun i h ↦ (hn i).isUnit_sub_of_isUnit_sub (hu i h))
   rintro i rfl
   exact hn i
 
 /-- At each step the new vectors can be lifted from the indicated
 primary component. -/
-theorem le_sup_primary (i : Fin n) (hn : ∀ t, t ≤ i → IsNilpotent (c t - a (b t))) :
+theorem le_sup_primary (i : Fin n) (hn : ∀ t, t ≤ i → IsNilpotent (c t - a (b t)))
+    (hu : ∀ k, k < i → b k ≠ b i → IsUnit (a (b k) - a (b i)))
+    (hQ : Q ≤ Q.map (T - a (b i) • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a (b i))) :
     F i.succ ≤ F i.castSucc ⊔ T.maxGenEigenspace (a (b i)) := by
   apply le_sup_maxGenEigenspace_of_scalar (H.monotone (Fin.castSucc_le_succ i)) (H.scalar i)
-    (H.le_map_sup_maxGenEigenspace (hQ (b i)) i.castSucc _) (hn i le_rfl)
+    (H.le_map_sup_maxGenEigenspace hQ i.castSucc _) (hn i le_rfl)
   intro k hki
-  have hk' := hn k (Fin.succ_le_castSucc_iff.mp hki).le
+  have hlt := Fin.succ_le_castSucc_iff.mp hki
+  have hk' := hn k hlt.le
   by_cases hk : b k = b i
   · rw [← hk]
     exact .inl hk'
-  · exact .inr (hk'.isUnit_sub_of_isUnit_sub (hu hk))
+  · exact .inr (hk'.isUnit_sub_of_isUnit_sub (hu k hlt hk))
 
-include hn in
+variable
+    (hQ : ∀ j, Q ≤ Q.map (T - a j • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a j))
+
+include hu hn hQ
+
 /-- Recover every stage of a scalar flag from the intersections with
 its primary components, together with the original bottom submodule. -/
 theorem eq_sup_iSup_inf_maxGenEigenspace (k : Fin (n + 1)) :
@@ -62,7 +70,7 @@ theorem eq_sup_iSup_inf_maxGenEigenspace (k : Fin (n + 1)) :
   | zero => rw [H.first]; exact le_sup_left
   | succ i ih =>
     have h := H.monotone (Fin.castSucc_le_succ i)
-    have he := H.le_sup_primary hu hQ i (fun t _ ↦ hn t)
+    have he := H.le_sup_primary i (fun t _ ↦ hn t) (fun _ _ h ↦ hu h) (hQ (b i))
     have hh : F i.succ = F i.castSucc ⊔ (F i.succ ⊓ T.maxGenEigenspace (a (b i))) := by
       rw [inf_comm, ← sup_inf_assoc_of_le _ h, inf_eq_right.mpr he]
     refine hh.le.trans (sup_le (ih.trans (sup_le_sup le_rfl
