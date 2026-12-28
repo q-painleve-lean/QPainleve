@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Pi.RestrictProj
+import QPainleve.Data.Set.Pair
 import TauCeti.LinearAlgebra.Pi
 import TauCeti.LinearAlgebra.Pi.Map
 import TauCeti.LinearAlgebra.Pi.Blocks
@@ -141,23 +142,13 @@ def piRestrictSetOfSubsingleton {s : Set ι} (hs : ∀ i ∉ s, Subsingleton (M 
       congrFun ((piRestrictSetOfSubsingleton R M hs).apply_symm_apply x) ⟨i, hi⟩
   · exact (hs i hi).elim _ _
 
-private def pairIndex {ι : Type*} {a b : ι} (hab : a ≠ b) : Fin 2 ≃ ({a, b} : Set ι) :=
-  Equiv.ofBijective (fun i ↦ if i = 0 then ⟨a, by simp⟩ else ⟨b, by simp⟩) (by
-    constructor
-    · intro i j
-      fin_cases i <;> fin_cases j <;> simp [hab, Ne.symm hab, Subtype.ext_iff]
-    · rintro ⟨i, hi⟩
-      rcases Set.mem_insert_iff.mp hi with rfl | h
-      · exact ⟨0, rfl⟩
-      · exact ⟨1, Subtype.ext (Set.mem_singleton_iff.mp h).symm⟩)
-
 /-- Projection to two distinct coordinates is an equivalence if every omitted
 factor is subsingleton. -/
 def piPairOfSubsingleton (hab : a ≠ b) (ht : ∀ i, i ≠ a → i ≠ b → Subsingleton (M i)) :
     (∀ i, M i) ≃ₗ[R] M a × M b :=
   piRestrictSetOfSubsingleton R M (s := {a, b})
       (fun i hi ↦ ht i (fun h ↦ hi (by simp [h])) (fun h ↦ hi (by simp [h]))) ≪≫ₗ
-    (piCongrLeft R (fun i : ({a, b} : Set ι) ↦ M i) (pairIndex hab)).symm ≪≫ₗ
+    (piCongrLeft R (fun i : ({a, b} : Set ι) ↦ M i) (Set.pairIndex hab)).symm ≪≫ₗ
       piFinTwo R _
 
 @[simp] theorem piPairOfSubsingleton_apply (x : ∀ i, M i) :

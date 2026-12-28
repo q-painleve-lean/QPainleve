@@ -32,16 +32,16 @@ theorem isUpperSet_single_mem_of_shift (hp : MapsTo F P P) :
   rw [← P.smul_mem_iff_of_isUnit u.isUnit, ← hu]
   exact hp h
 
-include hF in
 /-- Backward invariance makes the set of occupied eigenlines a lower set. -/
-theorem isLowerSet_single_mem_of_shift (hp : ∀ x, F x ∈ P → x ∈ P) :
+theorem isLowerSet_single_mem_of_shift
+    (hF : ∀ j, ∃ c : K, F (single j 1) = c • single (j + 1) 1) (hp : ∀ x, F x ∈ P → x ∈ P) :
     IsLowerSet {j | single j 1 ∈ P} := by
   refine isLowerSet_setOfPred.mpr (antitone_int_of_succ_le fun j ↦ ?_)
   intro h
   obtain ⟨u, hu⟩ := hF j
   apply hp
-  rw [hu, P.smul_mem_iff_of_isUnit u.isUnit]
-  exact h
+  rw [hu]
+  exact P.smul_mem u h
 
 end
 
@@ -61,7 +61,9 @@ theorem eq_top_of_diagonal_shift (hx : MapsTo X P P) (hne : P ≠ ⊥)
     refine eq_univ_of_forall fun j ↦ ?_
     rcases le_total i j with hij | hji
     · exact isUpperSet_single_mem_of_shift hF hf hij hi
-    · exact isLowerSet_single_mem_of_shift hF hb hji hi
+    · exact isLowerSet_single_mem_of_shift (F := F) (fun j ↦ by
+        obtain ⟨u, hu⟩ := hF j
+        exact ⟨u, hu⟩) hb hji hi
   rw [P.eq_supported_of_diagonal hu hX hx, he, supported_univ]
 
 end Submodule

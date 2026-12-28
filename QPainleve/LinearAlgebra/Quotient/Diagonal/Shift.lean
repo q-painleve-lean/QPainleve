@@ -51,8 +51,11 @@ theorem exists_supported_tails_of_shift [FiniteDimensional K (ker D)] :
   have he := (A).eq_supported_of_diagonal hu hX ha
   have he' := (B).eq_supported_of_diagonal hu hX hb
   have hc := (finite_ker_pi_mkQ_iff_of_supported ht e he he').mp inferInstance
+  have hback : ∀ j, ∃ c : K, F (single j 1) = c • single (j + 1) 1 := fun j ↦ by
+    obtain ⟨u, h⟩ := hF j
+    exact ⟨u, h⟩
   obtain ⟨p, q, hp, hq⟩ := (isUpperSet_single_mem_of_shift hF hf).exists_endpoints_of_finite_inter
-    (isLowerSet_single_mem_of_shift hF hg) hc
+    (isLowerSet_single_mem_of_shift hback hg) hc
     (exists_single_mem_of_diagonal hu hX ha hna) (exists_single_mem_of_diagonal hu hX hb hnb)
   exact ⟨p, q, he.trans (congrArg (supported K K) hp),
     he'.trans (congrArg (supported K K) hq)⟩
