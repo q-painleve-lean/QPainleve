@@ -9,7 +9,6 @@ public import Mathlib.Algebra.Polynomial.Bivariate
 public import QPainleve.RingTheory.AdjoinRoot.Colon
 public import QPainleve.RingTheory.Ideal.Dual
 public import QPainleve.ToricQConnection.Spectral.Value
-import QPainleve.RingTheory.Ideal.Section
 import Mathlib.RingTheory.Polynomial.Ideal
 import TauCeti.RingTheory.AdjoinRoot.RegularSequence
 
