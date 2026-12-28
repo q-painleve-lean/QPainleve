@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Basic
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
-import QPainleve.AlgebraicGeometry.LineBundle.RelativeUnit
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Unit
 
 /-!
