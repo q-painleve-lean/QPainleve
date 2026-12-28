@@ -113,8 +113,9 @@ theorem map_intermediate_eq_iff (e : M ≃ₗ[R] N)
 
 /-- The scalar defect between two stages can be checked before passing
 to the subquotient. The two stages may be arbitrary. -/
-theorem scalar_intermediate_iff (T : Module.End R M)
-    (hp : P ≤ P.comap T) (hq : Q ≤ Q.comap T) (c : R)
+theorem scalar_intermediate_iff {S : Type*} [SMul S R] [DistribSMul S M] [IsScalarTower S R M]
+    (T : Module.End R M)
+    (hp : P ≤ P.comap T) (hq : Q ≤ Q.comap T) (c : S)
     (A B : Submodule R (P.Subquotient Q)) :
     (∀ x ∈ intermediate P Q B, T x - c • x ∈ intermediate P Q A) ↔
       ∀ y ∈ B, map T hp hq y - c • y ∈ A := by

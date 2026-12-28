@@ -25,10 +25,14 @@ namespace Submodule
 open Subquotient
 
 /-- A scalar identity on a subquotient can be checked on its representatives. -/
-theorem Subquotient.map_eq_smul_id_iff {R M : Type*} [CommRing R] [AddCommGroup M]
-    [Module R M] {T : Module.End R M} {P Q : Submodule R M}
-    (hp : P ≤ P.comap T) (hq : Q ≤ Q.comap T) (a : R) :
-    Subquotient.map T hp hq = a • LinearMap.id ↔ ∀ x ∈ P, T x - a • x ∈ Q := by
+theorem Subquotient.map_eq_smul_id_iff {R M S : Type*} [Ring R] [AddCommGroup M]
+    [Module R M] [SMul S R] [DistribSMul S M] [IsScalarTower S R M] [SMulCommClass R S M]
+    {T : Module.End R M} {P Q : Submodule R M}
+    (hp : P ≤ P.comap T) (hq : Q ≤ Q.comap T) (a : S) :
+    letI : DistribSMul S P :=
+      P.subtype_injective.distribSMul P.subtype.toAddMonoidHom (fun _ _ ↦ rfl)
+    Subquotient.map T hp hq = a • (LinearMap.id : Module.End R (P.Subquotient Q)) ↔
+      ∀ x ∈ P, T x - a • x ∈ Q := by
   rw [LinearMap.ext_iff, (Q.comap P.subtype).mkQ_surjective.forall]
   simp only [mkQ_apply, Subquotient.map_mk, LinearMap.smul_apply, LinearMap.id_apply,
     ← Quotient.mk_smul, Subquotient.mk_eq_mk_iff, Submodule.coe_smul_of_tower, Subtype.forall]
