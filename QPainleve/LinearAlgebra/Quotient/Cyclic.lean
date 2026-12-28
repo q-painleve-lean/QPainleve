@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Quotient.Defs
 import Mathlib.Algebra.EuclideanDomain.Int
-import QPainleve.RingTheory.Ideal.FinsetGCD
+public import QPainleve.RingTheory.Ideal.FinsetGCD
 import Mathlib.LinearAlgebra.Isomorphisms
 
 /-! # Cyclic quotients detected by an integral functional -/
@@ -22,14 +22,20 @@ variable {I : Type*} [Fintype I]
 
 namespace LinearMap
 
-variable {N : Type*} [AddCommGroup N] (f : N →ₗ[ℤ] ℤ) (v : I → N)
+variable {N : Type*} [AddCommGroup N]
 
-local notation "L" => Fintype.linearCombination ℤ v
+section
+
+variable {R : Type*} [CommRing R] [NormalizedGCDMonoid R] [Module R N]
+    (f : N →ₗ[R] R) (v : I → N)
+
+local notation "L" => Fintype.linearCombination R v
 local notation "g" => Finset.univ.gcd (f ∘ v)
 
 /-- Membership in the span is detected by one divisibility when the kernel
-of an integral functional lies in that span. -/
+of the functional lies in that span and the ideal of values is principal. -/
 theorem mem_range_linearCombination_iff_dvd
+    [(Ideal.span (Set.range (f ∘ v))).IsPrincipal]
     (hk : f.ker ≤ (L).range) (x : N) : x ∈ (L).range ↔ g ∣ f x := by
   have he : (L).range.map f = Ideal.span {g} := by
     rw [Fintype.range_linearCombination, map_span, ← Set.range_comp]
@@ -37,7 +43,13 @@ theorem mem_range_linearCombination_iff_dvd
   rw [← Submodule.comap_map_eq_self hk, he, Submodule.mem_comap,
     Ideal.mem_span_singleton]
 
-variable (hf : Function.Surjective f) (hk : f.ker ≤ (Fintype.linearCombination ℤ v).range)
+end
+
+variable (f : N →ₗ[ℤ] ℤ) (v : I → N)
+    (hf : Function.Surjective f) (hk : f.ker ≤ (Fintype.linearCombination ℤ v).range)
+
+local notation "L" => Fintype.linearCombination ℤ v
+local notation "g" => Finset.univ.gcd (f ∘ v)
 
 /-- Reduction of a primitive integral functional modulo the gcd of its
 values identifies the quotient. Modulus zero gives an infinite cyclic group. -/
