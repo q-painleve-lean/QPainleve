@@ -40,25 +40,29 @@ def epiLocus : Y.Opens :=
   letI := h.isFinitePresentation_cokernel ha hg c
   Hom.epiLocus Δ
 
+/-- At any cut, the locus is computed by the ordinary simultaneous quotient map. -/
+theorem epiLocus_def [(cokernel Δ).IsQuasicoherent] [(cokernel Δ).IsFiniteType] :
+    h.epiLocus ha hg c = Hom.epiLocus Δ := by rfl
+
 /-- An arbitrary test lands in this open exactly when the recomputed
 diagonal is epic. -/
 theorem epi_pulled_iff (g : T ⟶ Y) :
     Epi (quotientDiagonal (fun i ↦ pulled g (P i (c i)))) ↔
       Set.range g ⊆ h.epiLocus ha hg c := by
   have := h.isFinitePresentation_cokernel ha hg c
-  exact (epi_quotientDiagonal_pulled_iff _ _).trans (Hom.epi_pullback_iff Δ g)
+  rw [epiLocus_def, epi_quotientDiagonal_pulled_iff, Hom.epi_pullback_iff]
 
 /-- A point belongs to the locus precisely when the diagonal on its residue fibre is epic. -/
 theorem mem_epiLocus_iff (y : Y) :
     y ∈ h.epiLocus ha hg c ↔
       Epi (quotientDiagonal (fun i ↦ pulled (Y.fromSpecResidueField y) (P i (c i)))) := by
   have := h.isFinitePresentation_cokernel ha hg c
-  exact (Hom.mem_epiLocus_iff Δ y).trans (epi_quotientDiagonal_pulled_iff _ _).symm
+  rw [epiLocus_def, Hom.mem_epiLocus_iff, epi_quotientDiagonal_pulled_iff]
 
 /-- The open is the whole base exactly when the diagonal at the cut is epic. -/
 @[simp] theorem epiLocus_eq_top_iff : h.epiLocus ha hg c = ⊤ ↔ Epi Δ := by
   have := h.isFinitePresentation_cokernel ha hg c
-  exact Hom.epiLocus_eq_top_iff Δ
+  rw [epiLocus_def, Hom.epiLocus_eq_top_iff]
 
 /-- The open pulls back to the open on the new base. It suffices that
 the new filtration itself has the required grade ranks. -/
@@ -70,6 +74,7 @@ theorem epiLocus_baseChange (g : T ⟶ Y)
   have := h.isFinitePresentation_cokernel ha hg c
   have := (h.baseChange g).isFinitePresentation_cokernel
     (fun i ↦ (pulled_mono g).comp_antitone (ha i)) hg' c
+  rw [epiLocus_def, epiLocus_def]
   exact Hom.epiLocus_eq_preimage Δ g _ (pulledDiagonalCokernelIso _ g)
 
 include h ha hg in

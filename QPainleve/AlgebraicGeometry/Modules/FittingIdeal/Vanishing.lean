@@ -68,13 +68,18 @@ def Hom.epiLocus : Y.Opens :=
   ((cokernel φ).fittingIdeal
     (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0).support.compl
 
+/-- The epic locus is the complement of the support of the zeroth Fitting ideal. -/
+theorem Hom.epiLocus_def :
+    φ.epiLocus = ((cokernel φ).fittingIdeal
+      (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0).support.compl := by rfl
+
 /-- Any presentation of the pulled obstruction defines the same open.
 The maps presenting it may have different sources and targets. -/
 theorem Hom.epiLocus_eq_preimage (g : T ⟶ Y) {M' N' : T.Modules} (ψ : M' ⟶ N')
     [(cokernel ψ).IsQuasicoherent] [(cokernel ψ).IsFiniteType]
     (e : (pullback g).obj (cokernel φ) ≅ cokernel ψ) :
     ψ.epiLocus = g ⁻¹ᵁ φ.epiLocus := by
-  rw [epiLocus, epiLocus, ← IdealSheafData.compl_support_comap, ← fittingIdeal_pullback]
+  rw [epiLocus_def, epiLocus_def, ← IdealSheafData.compl_support_comap, ← fittingIdeal_pullback]
   exact congrArg (fun I : T.IdealSheafData ↦ I.support.compl)
     (fittingIdeal_congr (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) e 0).symm
 
@@ -82,10 +87,10 @@ theorem Hom.epiLocus_eq_preimage (g : T ⟶ Y) {M' N' : T.Modules} (ψ : M' ⟶ 
 pullback of the map is surjective. -/
 theorem Hom.epi_pullback_iff (g : T ⟶ Y) :
     Epi ((pullback g).map φ) ↔ Set.range g ⊆ φ.epiLocus := by
-  rw [Preadditive.epi_iff_isZero_cokernel, ← (PreservesCokernel.iso (pullback g) φ).isZero_iff,
+  rw [epiLocus_def, Preadditive.epi_iff_isZero_cokernel,
+    ← (PreservesCokernel.iso (pullback g) φ).isZero_iff,
     ← fittingIdeal_zero_eq_top_iff, fittingIdeal_pullback, IdealSheafData.comap_eq_top_iff,
     Scheme.Hom.preimage_eq_top_iff_range_subset]
-  rfl
 
 /-- At a point, membership is equivalent to surjectivity on the residue field fibre. -/
 theorem Hom.mem_epiLocus_iff (y : Y) :
@@ -99,6 +104,7 @@ theorem Hom.mem_epiLocus_iff (y : Y) :
     (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0
   have h := I.comap_eq_top_iff (𝟙 Y)
   rw [IdealSheafData.comap_id, Scheme.Hom.id_preimage] at h
+  rw [epiLocus_def]
   exact h.symm.trans (Hom.fittingIdeal_cokernel_zero_eq_top_iff φ)
 
 /-- A jointly surjective family detects epimorphy when the cokernel
