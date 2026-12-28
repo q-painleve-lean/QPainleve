@@ -50,17 +50,17 @@ include hs ht hf hg
 
 variable [Finite ι]
 
-open Classical in
 /-- Every horizontal map out of a finite product respects the projection
 onto any subset of slopes. -/
 theorem comp_restrictProj {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ j, N j)}
-    (h : Semiconj f (fun x i ↦ F i (x i)) (fun y j ↦ G j (y j))) (U : Set ℚ) :
-    f ∘ₗ restrictProj (M := M) R⸨X⸩ (fun i ↦ i ∈ s ⁻¹' U) =
-      restrictProj (M := N) R⸨X⸩ (fun j ↦ j ∈ t ⁻¹' U) ∘ₗ f := by
+    (h : Semiconj f (fun x i ↦ F i (x i)) (fun y j ↦ G j (y j))) (U : Set ℚ)
+    [DecidablePred fun i ↦ s i ∈ U] [DecidablePred fun j ↦ t j ∈ U] :
+    f ∘ₗ restrictProj (M := M) R⸨X⸩ (fun i ↦ s i ∈ U) =
+      restrictProj (M := N) R⸨X⸩ (fun j ↦ t j ∈ U) ∘ₗ f := by
   classical
   refine (comp_restrictProj_eq_iff ..).mpr fun i j hij ↦
     block_eq_zero hf (hs i) (ht j) (hg j) h (fun he ↦ hij ?_)
-  simp only [Set.mem_preimage, he]
+  simp only [he]
 
 variable {V : Type*} [AddCommGroup V] [Module R⸨X⸩ V] {A : V → V}
     {e : (∀ i, M i) ≃ₗ[R⸨X⸩] V} {d : (∀ j, N j) ≃ₗ[R⸨X⸩] V}
@@ -69,12 +69,12 @@ variable {V : Type*} [AddCommGroup V] [Module R⸨X⸩ V] {A : V → V}
 
 include he hd
 
-open Classical in
 /-- The projectors in the ambient module agree for any two decompositions
 of the operator, with the same or different indexing sets. -/
-theorem conj_restrictProj_eq (U : Set ℚ) :
-    e.conj (restrictProj (M := M) R⸨X⸩ (fun i ↦ i ∈ s ⁻¹' U)) =
-      d.conj (restrictProj (M := N) R⸨X⸩ (fun j ↦ j ∈ t ⁻¹' U)) := by
+theorem conj_restrictProj_eq (U : Set ℚ)
+    [DecidablePred fun i ↦ s i ∈ U] [DecidablePred fun j ↦ t j ∈ U] :
+    e.conj (restrictProj (M := M) R⸨X⸩ (fun i ↦ s i ∈ U)) =
+      d.conj (restrictProj (M := N) R⸨X⸩ (fun j ↦ t j ∈ U)) := by
   have hc : Semiconj (e.trans d.symm).toLinearMap
       (fun x i ↦ F i (x i)) (fun y j ↦ G j (y j)) := by
     exact he.trans (hd.inverse_left d.symm_apply_apply d.apply_symm_apply)
@@ -86,24 +86,24 @@ theorem conj_restrictProj_eq (U : Set ℚ) :
     LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply] using
     LinearMap.congr_fun h (e.symm x)
 
-open Classical in
-/-- In particular, if slopes occur without repetition, the image of
-each individual summand in the ambient module is unique. -/
+/-- In particular, if a slope occurs once on each side, the two
+summands have the same image in the ambient module. -/
 theorem range_single_eq [DecidableEq ι] [DecidableEq κ]
-    (hi : Injective s) (hj : Injective t) {i : ι} {j : κ} (hij : s i = t j) :
+    {i : ι} {j : κ} (hi : ∀ k, s k = s i → k = i) (hj : ∀ k, t k = t j → k = j)
+    (hij : s i = t j) :
     range (e.toLinearMap ∘ₗ single R⸨X⸩ M i) = range (d.toLinearMap ∘ₗ single R⸨X⸩ N j) := by
+  classical
   have h := congrArg LinearMap.range (conj_restrictProj_eq hs ht hf hg he hd {s i})
-  have hs' : s ⁻¹' {s i} = {i} := by
-    ext k
-    exact hi.eq_iff
-  have ht' : t ⁻¹' {s i} = {j} := by
-    rw [hij]
-    ext k
-    exact hj.eq_iff
-  rw [hs', ht'] at h
+  have hs' (k : ι) : s k ∈ ({s i} : Set ℚ) ↔ k = i := ⟨hi k, by rintro rfl; rfl⟩
+  have ht' (k : κ) : t k ∈ ({s i} : Set ℚ) ↔ k = j := by
+    rw [Set.mem_singleton_iff, hij]
+    exact ⟨hj k, by rintro rfl; rfl⟩
+  have hsi : {k | s k ∈ ({s i} : Set ℚ)}.Finite := by
+    simpa only [hs', Set.ofPred_eq_eq_singleton] using Set.finite_singleton i
+  have htj : {k | t k ∈ ({s i} : Set ℚ)}.Finite := by
+    simpa only [ht', Set.ofPred_eq_eq_singleton] using Set.finite_singleton j
   simp only [LinearEquiv.conj_apply, range_comp, LinearEquiv.range, Submodule.map_top] at h
-  rw [range_restrictProj_eq_iSup _ _ (Set.finite_singleton i),
-    range_restrictProj_eq_iSup _ _ (Set.finite_singleton j)] at h
-  simpa only [range_comp, Set.mem_singleton_iff, iSup_iSup_eq_left] using h
+  rw [range_restrictProj_eq_iSup _ _ hsi, range_restrictProj_eq_iSup _ _ htj] at h
+  simpa only [range_comp, hs', ht', iSup_iSup_eq_left] using h
 
 end QPainleve.LaurentSeries.HasLatticeSlope
