@@ -42,6 +42,20 @@ def graphLineEquiv : Discrete (SplitEpi f) × Core (InvertibleSheaf S) ≌
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl
 
+/-- The forward equivalence followed by the inclusion is the graph functor. -/
+def graphLineEquivCompιIso :
+    f.graphLineEquiv.functor ⋙ f.graphLineProperty.ι ≅ f.graphLine := Iso.refl _
+
+@[simp] theorem graphLineEquivCompιIso_hom_app
+    (x : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
+    f.graphLineEquivCompιIso.hom.app x = eqToHom (f.graphLineEquiv_functor_obj_obj x) := by
+  rfl
+
+@[simp] theorem graphLineEquivCompιIso_inv_app
+    (x : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
+    f.graphLineEquivCompιIso.inv.app x = eqToHom (f.graphLineEquiv_functor_obj_obj x).symm := by
+  rfl
+
 /-- The inverse equivalence recovers the line by direct image,
 naturally in isomorphisms of sheaves. -/
 def graphLineEquivInverseSndIso :
@@ -68,12 +82,10 @@ def graphLineEquivInverseSndIso :
 /-- The first coordinate of the inverse has exactly the annihilator
 of the given sheaf as its ideal. -/
 theorem graphLineEquiv_inverse_ker (M : f.graphLineProperty.FullSubcategory) :
-    let h := (f.graphLineProperty_iff M.obj).mp M.property
-    letI _hQ := h.choose
-    (f.graphLineEquiv.inverse.obj M).1.as.section_.ker =
-      M.obj.of.annihilator h.choose_spec.choose := by
+    (f.graphLineEquiv.inverse.obj M).1.as.section_.ker = f.graphLineIdeal M := by
   let h := (f.graphLineProperty_iff M.obj).mp M.property
   have hQ := h.choose
+  rw [graphLineIdeal_eq _ _ h.choose_spec.choose]
   let p := f.graphLineEquiv.inverse.obj M
   let e : (pushforward p.1.as.section_).obj p.2.of.obj ≅ M.obj.of :=
     (eqToIso (graphLine_obj_of f p)).symm ≪≫

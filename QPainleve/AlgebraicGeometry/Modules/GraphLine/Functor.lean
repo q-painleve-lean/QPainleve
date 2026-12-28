@@ -24,7 +24,8 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
 
 /-- Send a section and an invertible sheaf on the base to the direct
 image of that sheaf along the section. Only isomorphisms are retained. -/
-def graphLine : Discrete (SplitEpi f) × Core (InvertibleSheaf S) ⥤ Core X.Modules :=
+-- Expose the discrete family for base change comparisons on its individual fibres.
+@[expose] def graphLine : Discrete (SplitEpi f) × Core (InvertibleSheaf S) ⥤ Core X.Modules :=
   Functor.uncurry.obj (Discrete.functor fun s : SplitEpi f ↦
     ((SheafOfModules.isInvertible S).ι ⋙ pushforward s.section_).core)
 

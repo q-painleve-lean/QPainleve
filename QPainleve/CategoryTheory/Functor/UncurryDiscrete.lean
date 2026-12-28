@@ -47,23 +47,27 @@ theorem full_uncurry_discrete_iff [∀ i, (F i).Full] :
     exact ⟨⟨𝟙 _, b⟩, by simpa only [uncurry_obj_map, Discrete.functor_map,
       NatTrans.id_app, Category.id_comp, Discrete.functor_obj] using hb⟩
 
-variable {E : Type*} [Category* E] (G : D ⥤ E) (H : C ⥤ E)
+variable {E : Type*} [Category* E] (G : D ⥤ E) (H : Discrete I × C ⥤ E)
 
-/-- Componentwise recovery of a functor after applying a common
-projection is natural on the whole discrete family. -/
-def uncurryDiscreteCompIso (e : ∀ i, F i ⋙ G ≅ H) :
-    uncurry.obj (Discrete.functor F) ⋙ G ≅ CategoryTheory.Prod.snd _ _ ⋙ H := by
+/-- A comparison after applying a common functor can be made independently
+at each index. The target may itself depend on the index. -/
+def uncurryDiscreteCompIso
+    (e : ∀ i, F i ⋙ G ≅ CategoryTheory.Prod.sectR (Discrete.mk i) C ⋙ H) :
+    uncurry.obj (Discrete.functor F) ⋙ G ≅ H := by
   refine NatIso.ofComponents (fun p ↦ (e p.1.as).app p.2) ?_
   rintro ⟨⟨i⟩, X⟩ ⟨⟨j⟩, Y⟩ ⟨a, b⟩
   obtain rfl : i = j := Discrete.eq_of_hom a
+  obtain rfl : a = 𝟙 (Discrete.mk i) := Subsingleton.elim _ _
   simpa only [comp_map, uncurry_obj_map, Discrete.functor_map, NatTrans.id_app,
     Category.id_comp, Discrete.functor_obj] using! (e i).hom.naturality b
 
-@[simp] theorem uncurryDiscreteCompIso_hom_app (e : ∀ i, F i ⋙ G ≅ H)
+@[simp] theorem uncurryDiscreteCompIso_hom_app
+    (e : ∀ i, F i ⋙ G ≅ CategoryTheory.Prod.sectR (Discrete.mk i) C ⋙ H)
     (p : Discrete I × C) :
     (uncurryDiscreteCompIso F G H e).hom.app p = (e p.1.as).hom.app p.2 := by rfl
 
-@[simp] theorem uncurryDiscreteCompIso_inv_app (e : ∀ i, F i ⋙ G ≅ H)
+@[simp] theorem uncurryDiscreteCompIso_inv_app
+    (e : ∀ i, F i ⋙ G ≅ CategoryTheory.Prod.sectR (Discrete.mk i) C ⋙ H)
     (p : Discrete I × C) :
     (uncurryDiscreteCompIso F G H e).inv.app p = (e p.1.as).inv.app p.2 := by rfl
 
