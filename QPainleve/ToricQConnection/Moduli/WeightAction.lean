@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.WeightAction.Basic
 public import QPainleve.ToricQConnection.Filtration.Weight.Basic
-public import QPainleve.ToricQConnection.Moduli.Affine
+public import QPainleve.ToricQConnection.Moduli.Translation
 
 /-!
 # Weight lines of a trivialized filtered module
@@ -89,6 +89,31 @@ theorem normalized_mul_weightAction (i : ι) (m : Dual ℤ N) (b : R) :
   simp only [smul_smul]
   congr 1
   ac_rfl
+
+section Translation
+
+variable {s : ι → Rˣ} (γ : Multiplicative (Dual ℤ N) →* Rˣ)
+    (hs : ∀ i, γ (ofAdd (o.intersectionForm (v i))) * t i = s i)
+
+/-- Changing the origin scales both the monomial and its evaluation
+by the same character, leaving the normalized operator unchanged. -/
+@[simp] theorem translate_obj_normalized (i : ι) :
+    ((translate γ hs).obj X).normalized i = X.normalized i := by
+  rw [normalized_eq_smul, translate_obj_action_of, normalized_eq_smul, ← hs,
+    mul_inv_rev, ← mul_smul, ← Units.val_mul, mul_assoc, inv_mul_cancel, mul_one]
+
+/-- Simplify on the original carrier before rewriting the functor. -/
+@[simp↓] theorem translateEquivalence_functor_obj_normalized (i : ι) :
+    ((translateEquivalence γ hs).functor.obj X).normalized i = X.normalized i :=
+  X.translate_obj_normalized γ hs i
+
+/-- The inverse change of origin also preserves the normalized operator. -/
+@[simp↓] theorem translateEquivalence_inverse_obj_normalized
+    (Y : FilteredModule.{w, u} o hN v d q s) (i : ι) :
+    ((translateEquivalence γ hs).inverse.obj Y).normalized i = Y.normalized i :=
+  Y.translate_obj_normalized γ⁻¹ (fun j ↦ by rw [← hs, inv_apply, inv_mul_cancel_left]) i
+
+end Translation
 
 /-- Shifting each step by its label's index rescales the normalized operator
 by the inverse power of the quantum parameter. -/
