@@ -161,7 +161,7 @@ theorem periods_overMapPullback :
   have h := periods_spec k o v d roots A' T p
   rw [centerTuple_overMapPullback] at h
   exact DFunLike.congr_fun (h.trans (periods_spec k o v d roots A ((Over.map a.left).obj T)
-    (A.left.sheaf.obj.map ((Over.iteratedSliceBackwardNaturalityIso a).inv.app T).op p)).symm) r
+    (Sheaf.Torsor.mapOrigin a A.left T p)).symm) r
 
 end BaseChange
 

@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Transport
+public import QPainleve.CategoryTheory.Sites.Torsor.MapOrigin
 import TauCeti.AlgebraicGeometry.LineBundle.FrameTorsor.Evaluation
+import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 
 /-!
 # Evaluation on weight lines
@@ -236,5 +238,109 @@ theorem invariantUnit_spec (t : χ.EquivariantUnit 1 P) (T : Over S)
   rw [Functor.map_comp, χ.frame_one hJ hZ P T p, frame_evaluationEquiv]
 
 end Invariants
+
+section Pullback
+
+open Sheaf.Torsor
+
+variable {S : Scheme.{u}} {J : GrothendieckTopology Scheme.{u}}
+    {G : Sheaf (J.over S) GrpCat.{u + 1}} {M : Type*} [Monoid M]
+    (χ : WeightEvaluation G M) (hJ : J ≤ fpqcTopology) (hZ : zariskiTopology ≤ J)
+    {U V W : Over S} (a : V ⟶ U) (b : W ⟶ V) (P : Sheaf.Torsor (G.over U))
+
+local notation "χ₁" => χ.overScheme U
+local notation "χ₂" => χ.overScheme V
+local notation "P₁" => P.restrict (J.over U.left) U.iteratedSliceBackward
+local notation "P₂" => Sheaf.Torsor.restrict (J.over V.left) V.iteratedSliceBackward
+  (Functor.obj (Sheaf.Torsor.overMapPullback a) P)
+local notation "D" => Over.map a.left
+
+variable (m : M)
+
+/-- Pull a unit of a given weight back to the torsor on the new base. -/
+def pullUnit (t : (χ₁).EquivariantUnit m P₁) : (χ₂).EquivariantUnit m P₂ where
+  app T p := t.app ((D).obj T) (mapOrigin a P T p)
+  naturality b p := by
+    rw [mapOrigin_map, t.naturality]
+    rfl
+  smul T g p := by rw [mapOrigin_smul, t.smul, eval_mapOrigin]
+
+/-- Pullback evaluates on the same test scheme at the corresponding origin. -/
+@[simp] theorem pullUnit_app (t : (χ₁).EquivariantUnit m P₁) (T : Over V.left)
+    (p : (P₂).sheaf.obj.obj (op T)) :
+    (χ.pullUnit a P m t).app T p = t.app ((D).obj T) (mapOrigin a P T p) := by rfl
+
+section Naturality
+
+variable {P} {Q : Sheaf.Torsor (G.over U)} (f : P ⟶ Q)
+local notation "f₁" => Sheaf.Torsor.restrictMap (J.over U.left) U.iteratedSliceBackward f
+local notation "f₂" => Sheaf.Torsor.restrictMap (J.over V.left) V.iteratedSliceBackward
+  (CategoryTheory.Functor.map (Sheaf.Torsor.overMapPullback a) f)
+
+/-- Pulling a unit back and precomposing with a torsor map commute. -/
+theorem pullUnit_comp (t : (χ₁).EquivariantUnit m
+    (Q.restrict (J.over U.left) U.iteratedSliceBackward)) :
+    χ.pullUnit a P m (t.comp f₁) = (χ.pullUnit a Q m t).comp f₂ := by
+  apply EquivariantUnit.ext
+  funext T p
+  rw [pullUnit_app, EquivariantUnit.comp_app, EquivariantUnit.comp_app, pullUnit_app,
+    mapOrigin_naturality]
+
+end Naturality
+
+/-- Descent of a unit of neutral weight commutes with arbitrary base change. -/
+@[simp] theorem invariantUnit_pullUnit (t : (χ₁).EquivariantUnit 1 P₁) :
+    (χ₂).invariantUnit hJ hZ P₂ (χ.pullUnit a P 1 t) =
+      Units.map a.left.appTop.hom.toMonoidHom ((χ₁).invariantUnit hJ hZ P₁ t) := by
+  refine units_ext_of_coversTop hJ (P₂).coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
+  rw [(χ₂).invariantUnit_spec hJ hZ P₂ _ T p, pullUnit_app]
+  exact ((χ₁).invariantUnit_spec hJ hZ P₁ t ((D).obj T) (mapOrigin a P T p)).symm
+
+private theorem unitAt_congr (t : (χ.overScheme U).EquivariantUnit m P₁)
+    {Z : Scheme.{u}} {s s' : Z ⟶ U.left} (h : s = s')
+    (i : Over.mk s ⟶ Over.mk s') (hi : i.left = 𝟙 Z)
+    (p : (P₁).sheaf.obj.obj (op (Over.mk s'))) :
+    t.app (Over.mk s) ((P₁).sheaf.obj.map i.op p) = t.app (Over.mk s') p := by
+  subst s'
+  rw [show i = 𝟙 _ from Over.OverMorphism.ext hi, op_id, CategoryTheory.Functor.map_id]
+  rfl
+
+section Identity
+
+local notation "P₀" => Sheaf.Torsor.restrict (J.over U.left) U.iteratedSliceBackward
+  (Functor.obj (overMapPullback (𝟙 U)) P)
+local notation "τ" => NatTrans.app (Iso.hom (overMapPullbackId G U)) P
+
+/-- Restriction of a unit along the identity uses the identity comparison of torsors. -/
+theorem pullUnit_id (t : (χ.overScheme U).EquivariantUnit m P₁) :
+    χ.pullUnit (𝟙 U) P m t = t.comp (restrictMap (J.over U.left) U.iteratedSliceBackward τ) := by
+  apply EquivariantUnit.ext
+  funext T p
+  erw [pullUnit_app, EquivariantUnit.comp_app, restrictMap_hom_hom_app, mapOrigin_id]
+  exact unitAt_congr χ P m t (Category.comp_id T.hom) _ rfl _
+
+end Identity
+
+section Composition
+
+local notation "P₃" => Sheaf.Torsor.restrict (J.over W.left) W.iteratedSliceBackward
+  (Functor.obj (overMapPullback (b ≫ a)) P)
+local notation "ρ" => NatTrans.app (Iso.hom (overMapPullbackCompSymm G a b (b ≫ a) rfl)) P
+
+/-- Two successive restrictions of a unit agree with restriction along the composite
+after transport by the composition comparison of torsors. -/
+theorem pullUnit_comp_base (t : (χ.overScheme U).EquivariantUnit m P₁) :
+    (χ.pullUnit b ((overMapPullback a).obj P) m (χ.pullUnit a P m t)).comp
+      (restrictMap (J.over W.left) W.iteratedSliceBackward ρ) =
+        χ.pullUnit (b ≫ a) P m t := by
+  apply EquivariantUnit.ext
+  funext T p
+  erw [EquivariantUnit.comp_app, restrictMap_hom_hom_app, pullUnit_app, pullUnit_app, pullUnit_app]
+  erw [mapOrigin_comp]
+  exact unitAt_congr χ P m t (Category.assoc T.hom b.left a.left) _ rfl _
+
+end Composition
+
+end Pullback
 
 end AlgebraicGeometry.Scheme.Modules.WeightEvaluation
