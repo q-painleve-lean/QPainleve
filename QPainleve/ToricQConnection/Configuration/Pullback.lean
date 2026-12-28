@@ -211,7 +211,7 @@ variable (P : Sheaf.Torsor ((configurationGroupSheaf k N).over U))
 
 /-- Reconstructing from the pulled back evaluations recovers the base change
 of the original configuration. -/
-theorem ofEvaluations_pullEvaluations :
+@[simp] theorem ofEvaluations_pullEvaluations :
     ofEvaluations k o v d roots ((Sheaf.Torsor.overMapPullback a).obj P)
       (pullEvaluations k o v a P e)
       (EvaluationsAdmissible.pullEvaluations k o v d roots a P e he) =

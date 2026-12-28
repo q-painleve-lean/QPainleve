@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Character.Basic
+public import TauCeti.CategoryTheory.Comma.Over.IteratedSlice
 public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Scheme.Points
 public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.GrpObj
 
@@ -52,6 +53,31 @@ def overScheme (U : Over S) :
 @[simp] theorem overScheme_eval (U : Over S) (T : Over U.left)
     (g : G.obj.obj (op ((Over.map U.hom).obj T))) :
     (χ.overScheme U).eval T g = χ.eval ((Over.map U.hom).obj T) g := by rfl
+
+section Origins
+
+variable {U V : Over S} (a : V ⟶ U) (m : M)
+
+local notation "χ₁" => χ.overScheme U
+local notation "χ₂" => χ.overScheme V
+local notation "cmp" => Over.iteratedSliceBackwardNaturalityIso a
+local notation "D" => Over.map a.left
+
+local notation "G₁" => Functor.obj (U.iteratedSliceBackward.sheafPushforwardContinuous
+  GrpCat (J.over U.left) (GrothendieckTopology.over (J.over S) U)) (G.over U)
+local notation "G₂" => Functor.obj (V.iteratedSliceBackward.sheafPushforwardContinuous
+  GrpCat (J.over V.left) (GrothendieckTopology.over (J.over S) V)) (G.over V)
+
+/-- Restricting the acting group along the slice comparison preserves weights. -/
+theorem eval_mapOrigin (T : Over V.left) (g : (G₂).obj.obj (op T)) :
+    (χ₁).eval ((D).obj T) ((G.over U).obj.map ((cmp).inv.app T).op g) m =
+      (χ₂).eval T g m := by
+  erw [overScheme_eval, overScheme_eval]
+  refine (χ.naturality ((cmp).inv.app T).left g m).trans ?_
+  erw [Over.iteratedSliceBackwardNaturalityIso_inv_app_left_left, Hom.id_appTop]
+  rfl
+
+end Origins
 
 /-- Inverse evaluation at a weight as a morphism to the lifted multiplicative group. -/
 def character (m : M) :

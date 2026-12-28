@@ -170,7 +170,7 @@ theorem evaluation_inv_weightPullbackIso
     ← Functor.map_comp, Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.comp_id]
 
 /-- Evaluation commutes with pullback, using the canonical comparison of tensor units. -/
-theorem evaluationEquiv_pullUnit (t : (χ₁).EquivariantUnit m P₁) :
+@[simp] theorem evaluationEquiv_pullUnit (t : (χ₁).EquivariantUnit m P₁) :
     (χ₂).evaluationEquiv hJ hZ m P₂ (χ.pullUnit a P m t) =
       (c m) ≪≫ (F).mapIso ((χ₁).evaluationEquiv hJ hZ m P₁ t) ≪≫ pullbackObjUnitIso a.left := by
   apply Iso.ext_inv

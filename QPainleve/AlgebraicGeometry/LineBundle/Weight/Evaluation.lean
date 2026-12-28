@@ -253,24 +253,9 @@ local notation "χ₂" => χ.overScheme V
 local notation "P₁" => P.restrict (J.over U.left) U.iteratedSliceBackward
 local notation "P₂" => Sheaf.Torsor.restrict (J.over V.left) V.iteratedSliceBackward
   (Functor.obj (Sheaf.Torsor.overMapPullback a) P)
-local notation "cmp" => Over.iteratedSliceBackwardNaturalityIso a
 local notation "D" => Over.map a.left
 
 variable (m : M)
-
-local notation "G₁" => Functor.obj (U.iteratedSliceBackward.sheafPushforwardContinuous
-  GrpCat (J.over U.left) (GrothendieckTopology.over (J.over S) U)) (G.over U)
-local notation "G₂" => Functor.obj (V.iteratedSliceBackward.sheafPushforwardContinuous
-  GrpCat (J.over V.left) (GrothendieckTopology.over (J.over S) V)) (G.over V)
-
-/-- Restricting the acting group along the slice comparison preserves weights. -/
-theorem eval_mapOrigin (T : Over V.left) (g : (G₂).obj.obj (op T)) :
-    (χ₁).eval ((D).obj T) ((G.over U).obj.map ((cmp).inv.app T).op g) m =
-      (χ₂).eval T g m := by
-  erw [overScheme_eval, overScheme_eval]
-  refine (χ.naturality ((cmp).inv.app T).left g m).trans ?_
-  erw [Over.iteratedSliceBackwardNaturalityIso_inv_app_left_left, Hom.id_appTop]
-  rfl
 
 /-- Pull a unit of a given weight back to the torsor on the new base. -/
 def pullUnit (t : (χ₁).EquivariantUnit m P₁) : (χ₂).EquivariantUnit m P₂ where
@@ -304,7 +289,7 @@ theorem pullUnit_comp (t : (χ₁).EquivariantUnit m
 end Naturality
 
 /-- Descent of a unit of neutral weight commutes with arbitrary base change. -/
-theorem invariantUnit_pullUnit (t : (χ₁).EquivariantUnit 1 P₁) :
+@[simp] theorem invariantUnit_pullUnit (t : (χ₁).EquivariantUnit 1 P₁) :
     (χ₂).invariantUnit hJ hZ P₂ (χ.pullUnit a P 1 t) =
       Units.map a.left.appTop.hom.toMonoidHom ((χ₁).invariantUnit hJ hZ P₁ t) := by
   refine units_ext_of_coversTop hJ (P₂).coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
