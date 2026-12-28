@@ -60,9 +60,7 @@ theorem projective_polynomial_iff_of_twisted_localization [FinitePresentation R[
   let B := Localization S
   let : Module B N := IsLocalizedModule.module S f
   let : IsScalarTower R[X] B N := IsLocalizedModule.isScalarTower_module (A := B) S f
-  have : IsScalarTower R B N := IsScalarTower.of_algebraMap_smul fun r x ↦ by
-    rw [IsScalarTower.algebraMap_apply R R[X] B, IsScalarTower.algebraMap_smul,
-      IsScalarTower.algebraMap_smul]
+  have coeffTower : IsScalarTower R B N := .to₁₃₄ R R[X] B N
   have : FinitePresentation B N :=
     FinitePresentation.of_isBaseChange f (IsLocalizedModule.isBaseChange S B f)
   have : IsLocalization (⊥ : Submonoid R[X]) R[X] := IsLocalization.self bot_le
