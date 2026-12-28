@@ -114,7 +114,7 @@ theorem poleValue_root (hp : (f.eval (C w)).eval ξ = 0) :
     IsPoleValue f ξ w ψ ζ
       (of (f.map φ) (↑hξ.unit⁻¹) * mk (f.map φ) ((polar f w).map φ)) := by
   rw [poleValue_iff_base hp (by rw [← eval₂_map, eval₂_root])
-    (hξ.map (of (f.map φ))), RingHom.comp_apply, ← mul_assoc, ← map_mul,
+    (hξ.map (of (f.map φ))).isRegular.left, RingHom.comp_apply, ← mul_assoc, ← map_mul,
     IsUnit.mul_val_inv, map_one, one_mul, ← eval₂_map, ← AdjoinRoot.algebraMap_eq, ← aeval_def,
     AdjoinRoot.aeval_eq]
 

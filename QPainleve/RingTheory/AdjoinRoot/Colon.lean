@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.Ideal.Colon
-import Mathlib.Algebra.Polynomial.RingDivision
+import TauCeti.Algebra.Polynomial.Div
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -40,10 +40,12 @@ theorem dvd_mul_mk_iff_mem_span_pair (hg : g.Monic) (h : C a ∣ f - g * p)
     obtain ⟨t, ht⟩ := mk_eq_mk.mp H
     have he : g * (r - t * p) = C a * (s + q * t) := by
       linear_combination ht + t * hq
-    have hd := congrArg (· /ₘ g) he
-    rw [mul_divByMonic_cancel_left _ hg, ← smul_eq_C_mul, smul_divByMonic,
-      smul_eq_C_mul] at hd
-    refine Ideal.mem_span_pair.mpr ⟨mk f ((s + q * t) /ₘ g), mk f t, ?_⟩
+    have hd : C a ∣ r - t * p := by
+      have h := C_dvd_divByMonic_sub_of_dvd_sub_mul (q := 0) (a := r - t * p) (t := a) hg
+        (by rw [zero_sub, dvd_neg]; exact ⟨_, he⟩)
+      simpa only [zero_divByMonic, zero_sub, dvd_neg] using h
+    obtain ⟨u, hd⟩ := hd
+    refine Ideal.mem_span_pair.mpr ⟨mk f u, mk f t, ?_⟩
     have hm := congrArg (mk f) hd
     rw [map_sub, map_mul, map_mul, mk_C] at hm
     rw [mul_comm _ (of f a), ← hm, sub_add_cancel]

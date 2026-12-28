@@ -65,19 +65,33 @@ theorem vanish_iff_eq_correction (γ : R) :
       γ = P.correction := by
   rw [pointSection_vanish_iff]
   have hu : IsUnit (0 - evalRingHom P.mark (C (P.w : R))) := by simp
-  rw [poleValue_iff_fiber P.point_charpoly P.mark_charpoly hu, ← P.isPoleValue_correction.fiber,
+  rw [poleValue_iff_fiber P.point_charpoly P.mark_charpoly hu.isRegular.left,
+    ← P.isPoleValue_correction.fiber,
     hu.mul_right_inj]
 
 variable [Nontrivial S] (φ : R[X] →+* S)
     (hξ : IsUnit (φ (X - C P.ξ))) (hl : IsUnit (φ (X - C P.mark)))
 
 /-- The quadratic point basis after extension of the base. -/
-abbrev basis : Basis (Fin 2) S (AdjoinRoot ((F).map φ)) :=
+def basis : Basis (Fin 2) S (AdjoinRoot ((F).map φ)) :=
   pointBasis P.matrix.charpoly_monic (n := 0)
     (by
       let : Nontrivial R[X] := φ.domain_nontrivial
       rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin])
     φ hξ hl P.w 0 P.correction
+
+/-- The first basis vector is the marked linear factor. -/
+@[simp] theorem basis_zero :
+    P.basis φ hξ hl 0 = of ((F).map φ) (φ (X - C P.mark)) := by
+  exact pointBasis_zero ..
+
+/-- The second basis vector is the rescaled linear polar minus the correction. -/
+@[simp] theorem basis_one :
+    P.basis φ hξ hl 1 = of ((F).map φ) (↑hξ.unit⁻¹) *
+      AdjoinRoot.mk ((F).map φ) ((X + C (C (P.w : R)) + C P.a).map φ) -
+      of ((F).map φ) (φ (C P.correction)) := by
+  rw [← P.polar_charpoly]
+  exact pointBasis_last ..
 
 /-- Multiplication by the universal root has exactly the prescribed matrix. -/
 theorem leftMulMatrix_basis :
@@ -91,8 +105,10 @@ theorem leftMulMatrix_basis :
   have he : ⇑(P.basis φ hξ hl) = ![ψ (X - C P.mark), g - ψ (C P.correction)] := by
     funext i
     fin_cases i
-    · exact pointBasis_zero ..
-    · exact pointBasis_last ..
+    · exact P.basis_zero φ hξ hl
+    · change P.basis φ hξ hl 1 = g - ψ (C P.correction)
+      rw [P.basis_one, ← P.polar_charpoly]
+      rfl
   rw [Algebra.leftMulMatrix_eq_iff_vecMul, he, AdjoinRoot.algebraMap_eq]
   apply P.vecMul_matrix ψ z g
   · rw [hg.base, P.polar_charpoly, eval₂_add, eval₂_add, eval₂_X, eval₂_C, eval₂_C]

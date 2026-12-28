@@ -49,7 +49,7 @@ theorem mul_baseQuotient (hp : (f.eval (C w)).eval ξ = 0) :
 
 /-- Both generators of the point ideal multiply the pole section into the
 coordinate algebra. This predicate expresses the two equations after evaluation. -/
-structure IsPoleValue (φ : R[X] →+* S) (z g : S) : Prop where
+@[mk_iff isPoleValue_iff] structure IsPoleValue (φ : R[X] →+* S) (z g : S) : Prop where
   /-- Multiplication by the base difference gives the polar. -/
   base : φ (X - C ξ) * g = (polar f w).eval₂ φ z
   /-- Multiplication by the fibre difference gives the negative base quotient. -/
@@ -78,34 +78,32 @@ a unique value. This applies when the differences generate the unit ideal. -/
 theorem existsUnique_poleValue_iff (hp : (f.eval (C w)).eval ξ = 0)
     (h : IsCoprime (φ (X - C ξ)) (z - φ (C w))) :
     (∃! g, IsPoleValue f ξ w φ z g) ↔ f.eval₂ φ z = 0 := by
-  have he (g : S) : IsPoleValue f ξ w φ z g ↔
-      φ (X - C ξ) * g = (polar f w).eval₂ φ z ∧
-        (z - φ (C w)) * g = -φ (baseQuotient f ξ w) :=
-    ⟨fun h ↦ ⟨h.base, h.fiber⟩, fun h ↦ ⟨h.1, h.2⟩⟩
-  simp_rw [he]
+  simp_rw [isPoleValue_iff]
   rw [h.existsUnique_mul_eq_pair_iff, eval₂_decomposition hp, mul_neg,
     eq_comm (a := -_), eq_neg_iff_add_eq_zero]
 
-/-- Over the open where the first difference is a unit we can evaluate using
+/-- When the first difference is regular, we can evaluate using
 the polar alone. -/
 theorem poleValue_iff_base (hp : (f.eval (C w)).eval ξ = 0) (hz : f.eval₂ φ z = 0)
-    (h : IsUnit (φ (X - C ξ))) :
+    (h : IsLeftRegular (φ (X - C ξ))) :
     IsPoleValue f ξ w φ z g ↔ φ (X - C ξ) * g = (polar f w).eval₂ φ z := by
-  refine ⟨fun H ↦ H.base, fun H ↦ ⟨H, h.mul_right_inj.mp ?_⟩⟩
+  refine ⟨fun H ↦ H.base, fun H ↦ ⟨H, h ?_⟩⟩
+  dsimp only
   rw [mul_left_comm, H, mul_neg, eq_neg_iff_add_eq_zero, ← eval₂_decomposition hp, hz]
 
-/-- If the second difference is a unit, the base quotient computes the value
+/-- If the second difference is regular, the base quotient computes the value
 even when the two base coordinates coincide. -/
 theorem poleValue_iff_fiber (hp : (f.eval (C w)).eval ξ = 0) (hz : f.eval₂ φ z = 0)
-    (h : IsUnit (z - φ (C w))) :
+    (h : IsLeftRegular (z - φ (C w))) :
     IsPoleValue f ξ w φ z g ↔ (z - φ (C w)) * g = -φ (baseQuotient f ξ w) := by
-  refine ⟨fun H ↦ H.fiber, fun H ↦ ⟨h.mul_right_inj.mp ?_, H⟩⟩
+  refine ⟨fun H ↦ H.fiber, fun H ↦ ⟨h ?_, H⟩⟩
+  dsimp only
   rw [mul_left_comm, H, mul_neg, eq_comm, eq_neg_iff_add_eq_zero, ← eval₂_decomposition hp, hz]
 
 /-- When the base coordinates agree, evaluation reduces to the derivative in
 the base variable. A separated fibre coordinate still determines the value. -/
 theorem poleValue_same_base_iff (hp : (f.eval (C w)).eval ξ = 0)
-    {z g : R} (hz : f.eval₂ (evalRingHom ξ) z = 0) (h : IsUnit (z - w)) :
+    {z g : R} (hz : f.eval₂ (evalRingHom ξ) z = 0) (h : IsLeftRegular (z - w)) :
     IsPoleValue f ξ w (evalRingHom ξ) z g ↔
       (z - w) * g = -(f.eval (C w)).derivative.eval ξ := by
   rw [poleValue_iff_fiber hp hz (by simpa using h)]

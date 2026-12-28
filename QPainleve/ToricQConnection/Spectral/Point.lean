@@ -9,7 +9,7 @@ public import QPainleve.RingTheory.AdjoinRoot.Colon
 public import QPainleve.RingTheory.Ideal.Dual
 public import QPainleve.ToricQConnection.Spectral.Value
 import QPainleve.RingTheory.Ideal.Section
-import TauCeti.RingTheory.Flat.NonZeroDivisors
+import TauCeti.RingTheory.AdjoinRoot.RegularSequence
 
 /-!
 # The dual of the point ideal on the finite spectral chart
@@ -91,10 +91,8 @@ include hf in
 /-- Monicity ensures that the denominator stays regular on the spectral curve. -/
 theorem regular_baseGenerator (ξ w : R) :
     IsLeftRegular (baseGenerator f ξ w : AdjoinRoot f) := by
-  have := hf.free_adjoinRoot
-  rw [coe_baseGenerator, ← AdjoinRoot.algebraMap_eq]
-  exact (isRegular_iff_mem_nonZeroDivisors.mpr
-    (Module.Flat.algebraMap_mem_nonZeroDivisors (monic_X_sub_C ξ).mem_nonZeroDivisors)).left
+  rw [coe_baseGenerator]
+  exact (hf.isRegular_adjoinRoot_of (monic_X_sub_C ξ).isRegular).left
 
 local notation "E" => Ideal.dualEquivColon (baseGenerator f ξ w) (regular_baseGenerator hf ξ w)
 
