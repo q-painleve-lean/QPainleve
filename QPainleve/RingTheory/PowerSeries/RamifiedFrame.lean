@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.End.PowerFrame
-public import QPainleve.LinearAlgebra.End.QuotientRangePow
+public import QPainleve.LinearAlgebra.End.QuotientRangePow.Basic
 public import QPainleve.LinearAlgebra.Basis.RegularLift
 public import TauCeti.RingTheory.PowerSeries.Ideal
 import TauCeti.LinearAlgebra.End.Basic
