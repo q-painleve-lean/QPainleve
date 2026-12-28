@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Subquotient
 public import QPainleve.RingTheory.Pure.Subquotient
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+import TauCeti.LinearAlgebra.Submodule.Filtration
 
 /-!
 # Increasing flags with scalar action on the successive quotients
@@ -53,10 +54,7 @@ theorem invariant (hQ : Q ≤ Q.comap T) (j : Fin (n + 1)) : F j ≤ (F j).comap
   cases j using Fin.cases with
   | zero => rwa [H.first]
   | succ i =>
-    intro x hx
-    have hl := H.monotone (Fin.castSucc_le_succ i)
-    exact (F i.succ).sub_mem_iff_left ((F i.succ).smul_mem (c i) hx) |>.mp
-      (hl (H.scalar i x hx))
+    exact T.le_comap_of_scalar (H.monotone (Fin.castSucc_le_succ i)) (c i) (H.scalar i)
 
 /-- The induced action on each graded piece is the specified scalar. -/
 theorem map_eq_smul_id (hQ : Q ≤ Q.comap T) (i : Fin n) :

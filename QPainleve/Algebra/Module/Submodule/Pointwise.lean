@@ -32,9 +32,8 @@ theorem map_eq_of_apply_eq_smul {R S M N C : Type*} [Semiring R] [Semiring S]
     rw [h]
     exact (P.map f).smul_of_tower_mem _ (mem_map_of_mem hx)
   · rintro _ ⟨x, hx, rfl⟩
-    have hs := (P.map g).smul_of_tower_mem (↑u⁻¹ : C) (mem_map_of_mem hx)
-    rw [h, smul_smul, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_smul] at hs
-    exact hs
+    rw [← (P.map g).smul_mem_iff' u, Units.smul_def, ← h]
+    exact mem_map_of_mem hx
 
 variable {R S A M : Type*} [Semiring R] [Semiring S] [AddCommMonoid M]
     [Module R M] [Module S M] [SMul R S] [IsScalarTower R S M]
