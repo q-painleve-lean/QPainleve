@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient
+import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
@@ -45,6 +46,19 @@ theorem piBaseChangeEquiv_comp_restriction
   intro x
   funext i
   simp [baseChangeSubquotientEquiv_tmul_mk]
+
+/-- At a surjective cut, restriction from any looser cut identifies
+the new interval with the product of the row intervals, even when
+the submodules are recomputed after arbitrary scalar extension. -/
+theorem simultaneous_bijective_baseChange (h : Q ≤ P)
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (Q i).mkQ)) :
+    Function.Bijective (simultaneous (fun i ↦ (P i).baseChange S)
+      (fun i ↦ (Q i).baseChange S)) := by
+  refine ⟨simultaneous_injective _ _, ?_⟩
+  have he := surjective_pi_mkQ_baseChange S Q hs
+  have hl : (fun i ↦ (Q i).baseChange S) ≤ (fun i ↦ (P i).baseChange S) :=
+    fun i ↦ baseChange_mono S (h i)
+  exact (surjective_pi_mkQ_iff _ _ hl (surjective_pi_mkQ_of_le _ _ hl he)).mp he
 
 end Subquotient
 

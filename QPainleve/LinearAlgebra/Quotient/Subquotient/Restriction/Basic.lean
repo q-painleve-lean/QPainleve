@@ -106,6 +106,14 @@ theorem surjective_pi_mkQ_of_le (h : Q ≤ P) (hs : Function.Surjective Δ) :
     Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ) := by
   exact (Function.Surjective.piMap fun i ↦ Submodule.factor_surjective (h i)).comp hs
 
+/-- Restriction tests exactly the same interpolation problem as the
+simultaneous map on subquotients. -/
+theorem surjective_restriction_iff :
+    Function.Surjective (restriction P Q) ↔ Function.Surjective (simultaneous P Q) := by
+  rw [restriction]
+  exact ⟨fun h ↦ Function.Surjective.of_comp h,
+    fun h ↦ h.comp (mkQ_surjective _)⟩
+
 /-- Once every tuple lifts modulo the numerators, lifting modulo the
 denominators amounts to solving the simultaneous problem in the interval. -/
 theorem surjective_pi_mkQ_iff (h : Q ≤ P)
@@ -113,9 +121,7 @@ theorem surjective_pi_mkQ_iff (h : Q ≤ P)
     Function.Surjective Δ ↔ Function.Surjective (simultaneous P Q) := by
   have he := (cokernelEquiv P Q h hs).toEquiv.subsingleton_congr
   rw [Quotient.subsingleton_iff, Quotient.subsingleton_iff, range_eq_top, range_eq_top] at he
-  rw [← he, restriction]
-  exact ⟨fun h ↦ Function.Surjective.of_comp h,
-    fun h ↦ h.comp (mkQ_surjective _)⟩
+  rw [← he, surjective_restriction_iff]
 
 /-- A surjective diagonal provides independent lifts in every larger family
 of numerators, including for infinite families. -/
