@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Group.OrderedMonomial.Bezout
-import TauCeti.Data.Int.MulPred
 import Mathlib.Tactic.LinearCombination
 
 /-!

@@ -9,7 +9,6 @@ public import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.TensorProduct.Quotient
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
-import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-! # Reduction of a free lattice over a coefficient algebra -/

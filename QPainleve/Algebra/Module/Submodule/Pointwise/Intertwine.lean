@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Submodule.Pointwise
-public import Mathlib.Algebra.Module.Submodule.Ker
 
 /-! # Intersections and images for intertwining linear maps -/
 

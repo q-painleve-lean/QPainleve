@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import QPainleve.LinearAlgebra.End.QuotientRangePow.Basic
 public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
@@ -55,10 +54,11 @@ namespace Submodule
 
 section
 
-variable {G : Type*} [Group G] [DistribMulAction G M] [SMulCommClass G R M]
+variable {G : Type*} [Monoid G] [DistribMulAction G M] [IsLeftCancelSMul G M]
+    [SMulCommClass G R M]
     {T : G} {P : Submodule R M}
 
-/-- The quotient by a power of an automorphism preserving a submodule
+/-- The quotient by a power of an injective shift preserving a submodule
 has rank equal to the period times the one-step rank. -/
 theorem finrank_subquotient_pow_smul (ht : T • P ≤ P)
     [Module.Free R (P.Subquotient (T • P))] (m : ℕ) :
@@ -67,7 +67,7 @@ theorem finrank_subquotient_pow_smul (ht : T • P ≤ P)
   have he : ∀ x ∈ P, U T x ∈ P :=
     fun x hx ↦ ht (smul_mem_pointwise_smul x T P hx)
   have hi : Function.Injective ((U T).restrict he) := fun x y h ↦
-    Subtype.ext (MulAction.injective T (congrArg Subtype.val h))
+    Subtype.ext (IsLeftCancelSMul.left_cancel T _ _ (congrArg Subtype.val h))
   change finrank R (P.Subquotient (P.map (U (T ^ m)))) = _
   rw [map_pow]
   have : Module.Free R (P.Subquotient (P.map (U T))) :=

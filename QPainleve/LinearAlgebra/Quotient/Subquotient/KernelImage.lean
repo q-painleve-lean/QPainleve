@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
-public import Mathlib.RingTheory.Noetherian.Basic
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Intertwine
 public import Mathlib.LinearAlgebra.Dimension.RankNullity
 import TauCeti.LinearAlgebra.Exact
@@ -57,9 +56,9 @@ theorem shortExact_inf_ker_map (h : Q ≤ P) :
       exact Q.neg_mem hw
     · rw [map_sub, mem_ker.mp y.property.2, sub_zero]
 
-/-- Finiteness descends to both induced layers when the base is Noetherian. -/
-theorem finite_inf_ker_map [IsNoetherianRing R] (h : Q ≤ P)
-    [Module.Finite R (P.Subquotient Q)] :
+/-- Finiteness descends to both induced layers when the original layer is Noetherian. -/
+theorem finite_inf_ker_map (h : Q ≤ P)
+    [IsNoetherian R (P.Subquotient Q)] :
     Module.Finite R ((P ⊓ ker f).Subquotient (Q ⊓ ker f)) ∧
     Module.Finite R ((P.map f).Subquotient (Q.map f)) := by
   obtain ⟨-, hi, hs⟩ := shortExact_inf_ker_map f h
@@ -77,7 +76,7 @@ theorem Submodule.finrank_subquotient_smul_eq_add
     {R G H N : Type*} {M : Type v} [Ring R] [StrongRankCondition R] [HasRankNullity.{v} R]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     [Monoid G] [DistribMulAction G M] [SMulCommClass G R M]
-    [Group H] [DistribMulAction H N] [SMulCommClass H R N]
+    [Monoid H] [DistribMulAction H N] [IsLeftCancelSMul H N] [SMulCommClass H R N]
     {T : G} {T' : H} {f : M →ₗ[R] N} {P : Submodule R M} (ht : T • P ≤ P)
     (he : ∀ x, f (T • x) = T' • f x) [Module.Finite R (P.Subquotient (T • P))] :
     finrank R (P.Subquotient (T • P)) =
@@ -87,5 +86,5 @@ theorem Submodule.finrank_subquotient_smul_eq_add
   have hm : T' • P.map f = (T • P).map f :=
     Submodule.smul_map_restrictScalars_of_forall f T' T (fun x ↦ (he x).symm) P
   rw [LinearMap.smul_inf_ker_of_intertwines he
-    (fun _ hx ↦ MulAction.injective T' (hx.trans (smul_zero _).symm)), hm]
+    (fun _ hx ↦ IsLeftCancelSMul.left_cancel T' _ _ (hx.trans (smul_zero _).symm)), hm]
   exact hex.finrank_eq_add hi hs

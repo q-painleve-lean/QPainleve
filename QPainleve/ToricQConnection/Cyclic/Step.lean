@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Group.OrderedMonomial.Action
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Intertwine
 import QPainleve.Algebra.Group.MonomialFiber
-import Mathlib.Order.Monotone.Basic
 
 /-!
 # Cyclic steps at one end
@@ -100,8 +99,8 @@ theorem transport {H Y : Type*} [Group H] [Preorder Y] [MulAction H Y]
 
 omit c
 
-variable {H R M N : Type*} [Group H] [Ring R] [AddCommGroup M] [Module R M]
-    [AddCommGroup N] [Module R N] [DistribMulAction G M] [SMulCommClass G R M]
+variable {H R M N : Type*} [Group H] [Semiring R] [AddCommMonoid M] [Module R M]
+    [AddCommMonoid N] [Module R N] [DistribMulAction G M] [SMulCommClass G R M]
     [DistribMulAction H N] {z' F' : H} {P : Submodule R M} {f : M →ₗ[R] N}
     (d : HasCyclicStep z F m a u v P)
     (ez : ∀ x, f (z • x) = z' • f x) (eF : ∀ x, f (F • x) = F' • f x)

@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Group.OrderedMonomial.Basic
 public import QPainleve.Algebra.Ring.UnimodularFiber
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # Bézout coordinates for an ordered pair of operators
@@ -81,7 +80,15 @@ theorem parameter_mul_turn (i j : ℤ) :
     (z ^ u * F ^ v) ^ r * (z ^ (-a) * F ^ m) ^ s =
       p ^ (v * u * (r * (r - 1) / 2) + m * -a * (s * (s - 1) / 2) + v * r * (-a * s)) *
         (z ^ i * F ^ j) := by
-  obtain ⟨hi, hj⟩ := recover_exponents hb i j
+  have H := Module.Basis.det_vecCons_fin_two_smul_eq_sub
+    (Module.Basis.finTwoProd ℤ) (u, v) (-a, m) (i, j)
+  simp only [Module.Basis.det_finTwoProd_apply, mul_neg, sub_neg_eq_add, mul_comm u m,
+    mul_comm v a, hb, one_smul, Prod.ext_iff, Prod.fst_sub, Prod.snd_sub, Prod.smul_fst,
+    Prod.smul_snd, smul_eq_mul] at H
+  have hi : u * (m * i + a * j) + -a * (u * j - v * i) = i := by
+    linear_combination -H.1
+  have hj : v * (m * i + a * j) + m * (u * j - v * i) = j := by
+    linear_combination -H.2
   dsimp only
   rw [hz.ordered_zpow_mul hf h, hi, hj]
 
