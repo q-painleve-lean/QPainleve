@@ -47,9 +47,6 @@ theorem relationReflection_apply (x : K) :
 @[simp] theorem relationReflection_symm : (s).symm = s :=
   Module.reflection_symm (pairing_self v hα)
 
-theorem relationReflection_involutive : Function.Involutive (s) :=
-  Module.involutive_reflection (pairing_self v hα)
-
 @[simp] theorem relationIntersectionForm_reflection (x y : K) :
     relationIntersectionForm b v (s x) (s y) = relationIntersectionForm b v x y := by
   rw [relationReflection_apply v hα b, relationReflection_apply v hα b]

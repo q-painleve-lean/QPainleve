@@ -225,16 +225,21 @@ theorem essImage_weaken_iff :
 
 /-- Orthogonal shifts preserve the inclusion of admissible tuples. -/
 theorem weakenAction_shift {l : I → ℤ} (hl : l ⬝ᵥ d.val = 0) :
-    shiftAction k o v d s hl ≫ weakenAction k o v d h =
-      weakenAction k o v d h ≫ shiftAction k o v d r hl := by
+    periodShiftAction k o v d s d l
+      (fun u ↦ (admissible_shiftCenters_iff hl u).mpr) ≫ weakenAction k o v d h =
+      weakenAction k o v d h ≫ periodShiftAction k o v d r d l
+      (fun u ↦ (admissible_shiftCenters_iff hl u).mpr) := by
   ext U x
   apply ((c) r U).injective
   apply Subtype.ext
-  let y := (shiftAction k o v d s hl).hom.hom.app U x
+  let y := (periodShiftAction k o v d s d l
+      (fun u ↦ (admissible_shiftCenters_iff hl u).mpr)).hom.hom.app U x
   let z := (weakenAction k o v d h).hom.hom.app U x
   refine (sectionCoordinates_weaken k o v d h U y).trans ?_
-  refine (sectionCoordinates_shiftAction k o v d s hl U x).trans ?_
-  refine Eq.trans ?_ (sectionCoordinates_shiftAction k o v d r hl U z).symm
+  refine (sectionCoordinates_periodShiftAction k o v d s d l
+      (fun u ↦ (admissible_shiftCenters_iff hl u).mpr) U x).trans ?_
+  refine Eq.trans ?_ (sectionCoordinates_periodShiftAction k o v d r d l
+      (fun u ↦ (admissible_shiftCenters_iff hl u).mpr) U z).symm
   dsimp only [z]
   rw [sectionCoordinates_weaken]
 
@@ -264,10 +269,13 @@ theorem weakenAction_shift {l : I → ℤ} (hl : l ⬝ᵥ d.val = 0) :
 
 /-- Orthogonal shifts commute with relaxation on configurations. -/
 theorem weaken_shift {l : I → ℤ} (hl : l ⬝ᵥ d.val = 0) (U : Over B) :
-    shiftConfiguration k o v d s hl U ⋙ weaken k o v d h U =
-      weaken k o v d h U ⋙ shiftConfiguration k o v d r hl U := by
-  unfold shiftConfiguration weaken
-  rw [← TorsorWithMap.postcomp_comp, ← TorsorWithMap.postcomp_comp, weakenAction_shift]
+    periodShiftConfiguration k o v d s d l
+      (fun u ↦ (admissible_shiftCenters_iff hl u).mpr) U ⋙ weaken k o v d h U =
+      weaken k o v d h U ⋙ periodShiftConfiguration k o v d r d l
+      (fun u ↦ (admissible_shiftCenters_iff hl u).mpr) U := by
+  unfold periodShiftConfiguration weaken
+  rw [← TorsorWithMap.postcomp_comp, ← TorsorWithMap.postcomp_comp,
+    weakenAction_shift k o v d h hl]
 
 /-- Relaxing the exclusions in two stages gives the same functor. -/
 @[simp] theorem weaken_comp (g : s ⊆ t) (U : Over B) :

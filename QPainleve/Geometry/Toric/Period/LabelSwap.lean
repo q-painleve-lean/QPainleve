@@ -24,7 +24,7 @@ variable {R : Type*} [CommRing R] (z : I → Rˣ)
 
 local notation "α" => labelDifference v h
 
-theorem periodMap_labelDifference : periodMap v z (ofAdd α) = z j / z i := by
+@[simp high] theorem periodMap_labelDifference : periodMap v z (ofAdd α) = z j / z i := by
   classical
   have hm : Pi.single i (1 : ℤ) - Pi.single j 1 ∈ (Fintype.linearCombination ℤ v).ker := by
     simp [LinearMap.mem_ker, h]

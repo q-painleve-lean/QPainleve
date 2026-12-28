@@ -36,85 +36,64 @@ variable (k : Type u) [CommRing k] {I N : Type u} [Fintype I] [AddCommGroup N]
 local notation "B" => Spec (CommRingCat.of k)
 local notation "Ω" => configurationAction k o v d roots
 
+local notation "a" => periodShiftAction k o v d roots d
+local notation "F" => periodShiftConfiguration k o v d roots d
+local notation "pres" hp:arg => (fun u ↦ Iff.mpr (admissible_shiftCenters_iff hp u))
+
 section Sheaf
 
 local notation "t" => sectionCoordinates k o v d roots
 
-/-- The shift is a morphism of sheaves equivariant for the configuration torus. -/
-def shiftAction : Ω ⟶ Ω :=
-  periodShiftAction k o v d roots d h (fun u ↦ (admissible_shiftCenters_iff hd u).mpr)
-
-theorem shiftAction_eq_periodShiftAction :
-    shiftAction k o v d roots hd =
-      periodShiftAction k o v d roots d h (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) := by rfl
-
-/-- The equivariant shift on sections multiplies coordinates by powers of their own period. -/
-@[simp] theorem sectionCoordinates_shiftAction (U : (Over B)ᵒᵖ) (x : (Ω).sheaf.obj.obj U) :
-    (t U ((shiftAction k o v d roots hd).hom.hom.app U x)).val =
-      SplitTorus.shiftCenters (SplitTorus.periodMap v (t U x).val (ofAdd d)) h (t U x).val :=
-  sectionCoordinates_periodShiftAction k o v d roots d h
-    (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) U x
-
 /-- Shifting by zero acts as the identity on the configuration sheaf. -/
 @[simp] theorem shiftAction_zero :
-    shiftAction k o v d roots (h := 0) (by simp) = 𝟙 Ω := by
+    a 0 (pres (show (0 : I → ℤ) ⬝ᵥ d.val = 0 by simp)) = 𝟙 Ω := by
   ext U x
   apply (t U).injective
   apply Subtype.ext
-  change (t U ((shiftAction k o v d roots (h := 0) (by simp)).hom.hom.app U x)).val = (t U x).val
-  rw [sectionCoordinates_shiftAction, SplitTorus.shiftCenters_zero]
+  change (t U ((a 0 (pres (show (0 : I → ℤ) ⬝ᵥ d.val = 0 by simp))).hom.hom.app U x)).val =
+    (t U x).val
+  rw [sectionCoordinates_periodShiftAction, SplitTorus.shiftCenters_zero]
 
 /-- Successive shifts of the configuration sheaf add their exponents. -/
 theorem shiftAction_add {l : I → ℤ} (ld : l ⬝ᵥ d.val = 0) :
-    shiftAction k o v d roots hd ≫ shiftAction k o v d roots ld =
-      shiftAction k o v d roots (h := h + l) (by rw [add_dotProduct, hd, ld, add_zero]) := by
+    a h (pres hd) ≫ a l (pres ld) =
+      a (h + l) (pres (by rw [add_dotProduct, hd, ld, add_zero])) := by
   ext U x
   apply (t U).injective
   apply Subtype.ext
-  change (t U ((shiftAction k o v d roots ld).hom.hom.app U
-    ((shiftAction k o v d roots hd).hom.hom.app U x))).val =
-    (t U ((shiftAction k o v d roots
-      (h := h + l) (by simp [add_dotProduct, hd, ld])).hom.hom.app U x)).val
-  rw [sectionCoordinates_shiftAction, sectionCoordinates_shiftAction,
-    sectionCoordinates_shiftAction, SplitTorus.periodMap_shiftCenters_of_orthogonal _ _ _ _ _ hd,
+  change (t U ((a l (pres ld)).hom.hom.app U
+    ((a h (pres hd)).hom.hom.app U x))).val =
+    (t U ((a (h + l)
+      (pres (by simp [add_dotProduct, hd, ld]))).hom.hom.app U x)).val
+  rw [sectionCoordinates_periodShiftAction, sectionCoordinates_periodShiftAction,
+    sectionCoordinates_periodShiftAction,
+    SplitTorus.periodMap_shiftCenters_of_orthogonal _ _ _ _ _ hd,
     SplitTorus.shiftCenters_add, add_comm l h]
 
 /-- The inverse equivariant shift uses the opposite exponents. -/
 def shiftActionIso : Ω ≅ Ω where
-  hom := shiftAction k o v d roots hd
-  inv := shiftAction k o v d roots (h := -h) (by rw [neg_dotProduct, hd, neg_zero])
+  hom := a h (pres hd)
+  inv := a (-h) (pres (by rw [neg_dotProduct, hd, neg_zero]))
   hom_inv_id := by
-    rw [shiftAction_add]
+    rw [shiftAction_add k o v d roots hd (by rw [neg_dotProduct, hd, neg_zero])]
     simp
   inv_hom_id := by
-    rw [shiftAction_add]
+    rw [shiftAction_add k o v d roots (by rw [neg_dotProduct, hd, neg_zero]) hd]
     simp
 
 /-- The forward map is the shift by the given exponents. -/
 @[simp] theorem shiftActionIso_hom :
-    (shiftActionIso k o v d roots hd).hom = shiftAction k o v d roots hd := by rfl
+    (shiftActionIso k o v d roots hd).hom = a h (pres hd) := by rfl
 
 /-- The inverse map shifts by the negative exponents. -/
 @[simp] theorem shiftActionIso_inv :
     (shiftActionIso k o v d roots hd).inv =
-      shiftAction k o v d roots (h := -h) (by rw [neg_dotProduct, hd, neg_zero]) := by rfl
+      a (-h) (pres (by rw [neg_dotProduct, hd, neg_zero])) := by rfl
 
 end Sheaf
 
 variable {U : Over (Spec (CommRingCat.of k))}
     (A : TorsorWithMap (configurationAction k o v d roots) U)
-
-/-- Shift the center map of a configuration, leaving the torsor and its morphisms unchanged.
-The definition is exposed so that the old and new evaluations have definitionally equal
-weight lines. -/
-@[expose]
-def shiftConfiguration (U : Over B) : TorsorWithMap Ω U ⥤ TorsorWithMap Ω U :=
-  TorsorWithMap.postcomp (shiftAction k o v d roots hd) U
-
-theorem shiftConfiguration_eq_periodShiftConfiguration (U : Over B) :
-    shiftConfiguration k o v d roots hd U =
-      periodShiftConfiguration k o v d roots d h
-        (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) U := by rfl
 
 /-- The shift is an equivalence with inverse obtained by negating the exponents. -/
 def shiftEquivalence (U : Over B) : TorsorWithMap Ω U ≌ TorsorWithMap Ω U :=
@@ -122,75 +101,35 @@ def shiftEquivalence (U : Over B) : TorsorWithMap Ω U ≌ TorsorWithMap Ω U :=
 
 /-- The forward functor in the equivalence is the specified shift. -/
 @[simp] theorem shiftEquivalence_functor :
-    (shiftEquivalence k o v d roots hd U).functor = shiftConfiguration k o v d roots hd U := by
+    (shiftEquivalence k o v d roots hd U).functor = F h (pres hd) U := by
   rfl
 
 /-- The inverse functor shifts by the negative vector. -/
 @[simp] theorem shiftEquivalence_inverse :
     (shiftEquivalence k o v d roots hd U).inverse =
-      shiftConfiguration k o v d roots (h := -h) (by rw [neg_dotProduct, hd, neg_zero]) U := by
+      F (-h) (pres (by rw [neg_dotProduct, hd, neg_zero])) U := by
   rfl
 
 /-- The zero shift fixes the configuration category. -/
 @[simp] theorem shiftConfiguration_zero (U : Over B) :
-    shiftConfiguration k o v d roots (h := 0) (by simp) U = 𝟭 _ := by
-  unfold shiftConfiguration
+    F 0 (pres (show (0 : I → ℤ) ⬝ᵥ d.val = 0 by simp)) U = 𝟭 _ := by
+  unfold periodShiftConfiguration
   rw [shiftAction_zero, TorsorWithMap.postcomp_id]
 
 /-- Composition of shifts of configurations agrees with addition of exponents. -/
 theorem shiftConfiguration_add {l : I → ℤ} (ld : l ⬝ᵥ d.val = 0) (U : Over B) :
-    shiftConfiguration k o v d roots hd U ⋙ shiftConfiguration k o v d roots ld U =
-      shiftConfiguration k o v d roots (h := h + l)
-        (by rw [add_dotProduct, hd, ld, add_zero]) U := by
-  unfold shiftConfiguration
+    F h (pres hd) U ⋙ F l (pres ld) U =
+      F (h + l) (pres (by rw [add_dotProduct, hd, ld, add_zero])) U := by
+  unfold periodShiftConfiguration
   rw [← shiftAction_add k o v d roots hd ld, TorsorWithMap.postcomp_comp]
 
-local notation "A'" => Functor.obj (shiftConfiguration k o v d roots hd U) A
+local notation "A'" => Functor.obj (F h (pres hd) U) A
 
-/-- Shifting postcomposes the center map with the restricted shift action. -/
-@[simp] theorem shift_obj_hom :
-    (A').hom = A.hom ≫ (overFunctor U).map (shiftAction k o v d roots hd) := by rfl
-
-local notation "P" => A.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward
 local notation "q" => normalPeriod k o v d roots A
-
-/-- At every local origin the shift multiplies each coordinate by the indicated
-power of the normal period. -/
-theorem centerTuple_shift (T : Over U.left) (p : (P).sheaf.obj.obj (op T)) :
-    (centerTuple k o v d roots A' T p).val =
-      SplitTorus.shiftCenters (Units.map T.hom.appTop.hom.toMonoidHom q) h
-        (centerTuple k o v d roots A T p).val :=
-  centerTuple_periodShift k o v d roots d h (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) A T p
-
-/-- The period of a relation acquires the negative pairing with the shift. -/
-theorem periods_shift (x : (Fintype.linearCombination ℤ v).ker) :
-    periods k o v d roots A' (ofAdd x) =
-      periods k o v d roots A (ofAdd x) * q ^ (-(h ⬝ᵥ x.val)) :=
-  periods_periodShift k o v d roots d h (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) A x
 
 /-- The normal period survives a shift orthogonal to the normal class. -/
 @[simp] theorem normalPeriod_shift : normalPeriod k o v d roots A' = q := by
   unfold normalPeriod
-  rw [periods_shift, hd, neg_zero, zpow_zero, mul_one]
-
-/-- Shifting multiplies the evaluation at a label by the corresponding power of
-the original normal period. -/
-@[reassoc]
-theorem boundaryEvaluation_shift (i : I) :
-    (boundaryEvaluation k o v d roots A' i).hom =
-      (boundaryEvaluation k o v d roots A i).hom ≫
-        globalSectionsSmul (𝟙_ U.left.Modules) ↑(q ^ h i) :=
-  boundaryEvaluation_periodShift k o v d roots d h
-    (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) A i
-
-/-- The normalized section scales by the inverse power of the normal period. -/
-@[reassoc]
-theorem boundaryEvaluation_inv_shift (i : I) :
-    (boundaryEvaluation k o v d roots A' i).inv =
-      globalSectionsSmul (𝟙_ U.left.Modules) ↑(q ^ (-(h i))) ≫
-        (boundaryEvaluation k o v d roots A i).inv := by
-  apply (cancel_mono (boundaryEvaluation k o v d roots A' i).hom).mp
-  erw [Iso.inv_hom_id, boundaryEvaluation_shift, Category.assoc, Iso.inv_hom_id_assoc, zpow_neg,
-    globalSectionsSmul_units_inv_comp]
+  rw [periods_periodShift, hd, neg_zero, zpow_zero, mul_one]
 
 end QPainleve.ToricQConnection.configurationStack

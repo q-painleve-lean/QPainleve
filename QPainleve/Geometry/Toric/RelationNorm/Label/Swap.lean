@@ -36,7 +36,7 @@ theorem relationReflection_labelDifference_of_eq {d : K} (hd : d.val i = d.val j
 
 /-- At every label the integral reflection is the plain transposition, including
 when other labels lie on the same ray. -/
-theorem relationReflection_labelDifference_val [DecidableEq I] (x : K) :
+@[simp] theorem relationReflection_labelDifference_val [DecidableEq I] (x : K) :
     (s x).val = x.val ∘ Equiv.swap i j := by
   rw [relationReflection_labelDifference v h hne]
   simp only [Submodule.coe_sub, Submodule.coe_smul_of_tower, labelDifference_val]
