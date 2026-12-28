@@ -43,6 +43,15 @@ theorem coe_mem_intermediate (A : Submodule R (P.Subquotient Q)) (x : P) :
     (x : M) ∈ intermediate P Q A ↔ Quotient.mk x ∈ A := by
   simp
 
+@[simp] theorem intermediate_le_intermediate_iff {A B : Submodule R (P.Subquotient Q)} :
+    intermediate P Q A ≤ intermediate P Q B ↔ A ≤ B := by
+  rw [intermediate_def, intermediate_def, map_le_map_iff_of_injective P.subtype_injective,
+    comap_le_comap_iff_of_surjective (Q.comap P.subtype).mkQ_surjective]
+
+theorem intermediate_injective (P Q : Submodule R M) : Function.Injective (intermediate P Q) :=
+  fun _ _ he ↦ le_antisymm (intermediate_le_intermediate_iff.mp he.le)
+    (intermediate_le_intermediate_iff.mp he.ge)
+
 @[simp] theorem intermediate_bot (P Q : Submodule R M) :
     intermediate P Q ⊥ = P ⊓ Q := by
   rw [intermediate, comap_bot, ker_mkQ, map_comap_subtype]
@@ -64,6 +73,10 @@ noncomputable def intermediateOrderIso (h : Q ≤ P) :
   congr 1
   ext x
   exact mem_iccOrderIsoQuotientOfMapEq_symm_apply_iff _ _ A x
+
+@[simp] theorem mk_mem_intermediateOrderIso_symm_iff (h : Q ≤ P) (L : Set.Icc Q P) (x : P) :
+    Quotient.mk x ∈ (intermediateOrderIso h).symm L ↔ (x : M) ∈ L.val := by
+  rw [← coe_mem_intermediate, ← coe_intermediateOrderIso h, OrderIso.apply_symm_apply]
 
 /-- Testing compatibility of a linear map with two intermediate stages
 amounts to testing its induced map on the two subquotients. -/

@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.Submodule.Pointwise
-public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+public import QPainleve.Algebra.Module.Submodule.Pointwise
+public import Mathlib.Algebra.Module.Equiv.Basic
 import TauCeti.Algebra.Group.Action.Pow
-import TauCeti.Algebra.Module.LinearMap.UnitSMul
 import Mathlib.GroupTheory.GroupAction.FixedPoints
 
 /-! # Changes of a translating automorphism on invariant submodules -/
@@ -19,15 +18,17 @@ namespace Submodule
 
 open scoped Pointwise
 
-/-- Multiplication by a target unit preserves the image of a semilinear map. -/
-theorem map_smul_of_isUnit {R S M N : Type*} [Semiring R] [CommSemiring S]
-    [AddCommMonoid M] [AddCommMonoid N] [Module R M] [Module S N]
-    {σ : R →+* S} [RingHomSurjective σ] (P : Submodule R M) (f : M →ₛₗ[σ] N)
-    {r : S} (hr : IsUnit r) : P.map (r • f) = P.map f := by
-  rw [← LinearMap.range_domRestrict, ← LinearMap.range_domRestrict]
-  exact LinearMap.range_smul_of_isUnit (f.domRestrict P) hr
-
 variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+
+/-- A unit rescaling and a power of a stabilizer preserve the image. -/
+theorem smul_eq_of_twist {B U V : M ≃ₗ[R] M} {r : R} (hr : IsUnit r) {k : ℤ}
+    (hv : ∀ x, V x = r • U ((B ^ k) x)) {L : Submodule R M} (hL : B • L = L) :
+    V • L = U • L := by
+  have hk : B ^ k • L = L := MulAction.mem_fixedBy_zpow (g := B) (a := L) hL k
+  conv_rhs => rw [← hk]
+  change L.map V.toLinearMap = (L.map (B ^ k).toLinearMap).map U.toLinearMap
+  rw [← map_comp, show V.toLinearMap = r • (U.toLinearMap ∘ₗ (B ^ k).toLinearMap)
+    from LinearMap.ext hv, map_smul_of_isUnit _ _ hr]
 
 /-- Suppose B and U commute up to a unit. If B maps a submodule onto
 itself, replacing U by r U Bᵏ for any scalar unit r gives the same
@@ -43,14 +44,8 @@ theorem zpow_smul_eq_of_twist {B U V : M ≃ₗ[R] M} {q r : R} (hq : IsUnit q)
   have hs (i : ℤ) : V • U ^ i • P = U ^ (i + 1) • P := by
     have hi : B • U ^ i • P = U ^ i • P := by
       rw [TauCeti.apply_zpow_smul (f := (B • ·)) hc, hp]
-    have hk : B ^ k • U ^ i • P = U ^ i • P :=
-      MulAction.mem_fixedBy_zpow (g := B) (a := U ^ i • P) hi k
     rw [add_comm, zpow_add, zpow_one, mul_smul]
-    conv_rhs => rw [← hk]
-    change (U ^ i • P).map V.toLinearMap =
-      ((U ^ i • P).map (B ^ k).toLinearMap).map U.toLinearMap
-    rw [← map_comp, show V.toLinearMap = r • (U.toLinearMap ∘ₗ (B ^ k).toLinearMap)
-      from LinearMap.ext hv, map_smul_of_isUnit _ _ hr]
+    exact smul_eq_of_twist hr hv hi
   simpa using TauCeti.zpow_smul_eq_add_zsmul (c := fun i : ℤ ↦ U ^ i • P) hs l 0
 
 /-- An automorphism shifting a family by one translates it under all integer powers. -/
@@ -69,10 +64,6 @@ theorem map_zpow_eq_add_of_twist {B U V : M ≃ₗ[R] M} {P : ℤ → Submodule 
     (P i).map (V ^ l).toLinearMap = P (l + i) := by
   apply map_zpow_eq_add (U := V) _ l i
   intro j
-  have hk : (B ^ k) • P j = P j :=
-    MulAction.mem_fixedBy_zpow (g := B) (a := P j) (hb j) k
-  rw [show V.toLinearMap = r • (U.toLinearMap ∘ₗ (B ^ k).toLinearMap)
-    from LinearMap.ext hv, map_smul_of_isUnit _ _ hr, map_comp]
-  exact (congrArg (fun L : Submodule R M ↦ L.map U.toLinearMap) hk).trans (hu j)
+  exact (smul_eq_of_twist (B := B) (V := V) (U := U) (k := k) (L := P j) hr hv (hb j)).trans (hu j)
 
 end Submodule

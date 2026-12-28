@@ -31,25 +31,21 @@ the subquotient is. This includes the prescribed ranks of all factors. -/
 theorem isScalarFlag_intermediate_iff (A : Fin (n + 1) → Submodule R (P.Subquotient Q)) :
     IsScalarFlag T c d Q P (fun j ↦ intermediate P Q (A j)) ↔
       IsScalarFlag (map T hp hq) c d ⊥ ⊤ A := by
-  have hm {B C : Submodule R (P.Subquotient Q)} :
-      intermediate P Q B ≤ intermediate P Q C ↔ B ≤ C := by
-    rw [← coe_intermediateOrderIso h, ← coe_intermediateOrderIso h]
-    exact (intermediateOrderIso h).le_iff_le
-  have hi : Function.Injective (intermediate P Q) := fun _ _ he ↦
-    le_antisymm (hm.mp he.le) (hm.mp he.ge)
   have e (i : Fin n) : (intermediate P Q (A i.succ)).Subquotient
       (intermediate P Q (A i.castSucc)) ≃ₗ[R] (A i.succ).Subquotient (A i.castSucc) :=
     quotientSubquotientEquiv (A i.castSucc) (A i.succ)
   constructor
   · intro H
-    refine H.of_gradeEquiv (hi ?_) (hi ?_) (fun _ _ hle ↦ hm.mp (H.monotone hle)) e ?_
+    refine H.of_gradeEquiv (intermediate_injective P Q ?_) (intermediate_injective P Q ?_)
+      (fun _ _ hle ↦ intermediate_le_intermediate_iff.mp (H.monotone hle)) e ?_
     · rw [intermediate_bot, inf_eq_right.mpr h]
       exact H.first
     · rw [intermediate_top]
       exact H.last
     · exact fun i ↦ (scalar_intermediate_iff T hp hq (c i) _ _).mp (H.scalar i)
   · intro H
-    refine H.of_gradeEquiv ?_ ?_ (fun _ _ hle ↦ hm.mpr (H.monotone hle))
+    refine H.of_gradeEquiv ?_ ?_
+      (fun _ _ hle ↦ intermediate_le_intermediate_iff.mpr (H.monotone hle))
       (fun i ↦ (e i).symm) ?_
     · rw [H.first, intermediate_bot, inf_eq_right.mpr h]
     · rw [H.last, intermediate_top]

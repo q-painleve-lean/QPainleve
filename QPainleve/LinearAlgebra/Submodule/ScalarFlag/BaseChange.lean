@@ -36,12 +36,9 @@ theorem baseChange {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q
     | cast i ih =>
       have h := H.monotone (Fin.castSucc_le_succ i)
       have := H.projective i
-      have he : Function.Exact (inclusion h) ((F i.castSucc).comap (F i.succ).subtype).mkQ := by
-        rw [LinearMap.exact_iff, ker_mkQ, range_inclusion]
-      have hι := LinearMap.isPure_of_exact_of_flat (inclusion_injective h) he (mkQ_surjective _)
       rw [show (F i.castSucc).subtype = (F i.succ).subtype ∘ₗ inclusion h from rfl,
         LinearMap.lTensor_comp]
-      exact ih.comp (hι.lTensor_injective S)
+      exact ih.comp ((isPure_inclusion_of_flat_subquotient h).lTensor_injective S)
   let e (i : Fin n) := baseChangeSubquotientEquiv (hi i.succ)
     (Or.inl (H.monotone (Fin.castSucc_le_succ i)))
   refine ⟨congrArg _ H.first, congrArg _ H.last, fun _ _ h ↦ baseChange_mono S (H.monotone h),

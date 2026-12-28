@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import Mathlib.Algebra.Algebra.Basic
 import TauCeti.Algebra.Module.Submodule.Pointwise
+import TauCeti.Algebra.Module.LinearMap.UnitSMul
 
 /-!
 # Comparing pointwise translates after restriction of scalars
@@ -18,6 +19,14 @@ public section
 open scoped Pointwise
 
 namespace Submodule
+
+/-- Multiplication by a target unit preserves the image of a semilinear map. -/
+theorem map_smul_of_isUnit {R S M N : Type*} [Semiring R] [CommSemiring S]
+    [AddCommMonoid M] [AddCommMonoid N] [Module R M] [Module S N]
+    {σ : R →+* S} [RingHomSurjective σ] (P : Submodule R M) (f : M →ₛₗ[σ] N)
+    {r : S} (hr : IsUnit r) : P.map (r • f) = P.map f := by
+  rw [← LinearMap.range_domRestrict, ← LinearMap.range_domRestrict]
+  exact LinearMap.range_smul_of_isUnit (f.domRestrict P) hr
 
 variable {R S A M : Type*} [Semiring R] [Semiring S] [AddCommMonoid M]
     [Module R M] [Module S M] [SMul R S] [IsScalarTower R S M]
