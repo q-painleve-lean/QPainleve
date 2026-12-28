@@ -25,14 +25,17 @@ namespace CategoryTheory.Mod
 
 section
 
-variable {D : Type*} [Category* D] [MonoidalCategory D] {B B' : D}
+open MonoidalLeftAction
+
+variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
+    [MonoidalLeftAction C D] {B B' : C}
     [MonObj B] [MonObj B']
 
 /-- An isomorphism of underlying objects lifts to a module isomorphism exactly
 when its forward morphism is linear. -/
 theorem isModHom_iff_exists_iso {X Y : Mod D B} (e : X.X ≅ Y.X) :
     IsModHom B e.hom ↔ ∃ t : X ≅ Y, t.hom.hom = e.hom := by
-  refine ⟨fun h ↦ ⟨Mod.mkIso' e, Mod.mkIso'_hom_hom e⟩, ?_⟩
+  refine ⟨fun h ↦ ⟨{ hom := ⟨e.hom⟩, inv := ⟨e.inv⟩ }, rfl⟩, ?_⟩
   rintro ⟨t, ht⟩
   rw [← ht]
   exact t.hom.isModHom
@@ -40,10 +43,10 @@ theorem isModHom_iff_exists_iso {X Y : Mod D B} (e : X.X ≅ Y.X) :
 /-- Transport by a pair of isomorphisms intertwines the actions. -/
 @[reassoc] theorem ofIso_smul_comm {X Y : D} [ModObj B X] (a : B ≅ B') [IsMonHom a.hom]
     (e : X ≅ Y) :
-    γ[B, X] ≫ e.hom = (a.hom ⊗ₘ e.hom) ≫ (ModObj.ofIso a e).smul := by
-  change _ = (a.hom ⊗ₘ e.hom) ≫ (a.inv ⊗ₘ e.inv) ≫ γ[B, X] ≫ e.hom
-  rw [← Category.assoc, tensorHom_comp_tensorHom, Iso.hom_inv_id,
-    Iso.hom_inv_id, tensorHom_id, id_whiskerRight, Category.id_comp]
+    γ[B, X] ≫ e.hom = (a.hom ⊙ₗₘ e.hom) ≫ (ModObj.ofIso a e).smul := by
+  change _ = (a.hom ⊙ₗₘ e.hom) ≫ (a.inv ⊙ₗₘ e.inv) ≫ γ[B, X] ≫ e.hom
+  rw [← Category.assoc, ← actionHom_comp, Iso.hom_inv_id,
+    Iso.hom_inv_id, id_actionHom, actionHomRight_id, Category.id_comp]
 
 end
 
