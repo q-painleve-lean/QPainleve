@@ -28,11 +28,6 @@ abbrev intermediate (P Q : Submodule R M) (A : Submodule R (P.Subquotient Q)) :
     Submodule R M :=
   (A.comap (Q.comap P.subtype).mkQ).map P.subtype
 
-/-- An intermediate stage lies in the numerator. -/
-theorem intermediate_le (A : Submodule R (P.Subquotient Q)) : intermediate P Q A ≤ P := by
-  rintro _ ⟨x, _, rfl⟩
-  exact x.property
-
 /-- Membership of an element of the numerator is tested on its class. -/
 theorem coe_mem_intermediate (A : Submodule R (P.Subquotient Q)) (x : P) :
     (x : M) ∈ intermediate P Q A ↔ Quotient.mk x ∈ A := by
@@ -54,15 +49,11 @@ noncomputable def intermediateOrderIso (h : Q ≤ P) :
 
 @[simp] theorem coe_intermediateOrderIso (h : Q ≤ P) (A : Submodule R (P.Subquotient Q)) :
     (intermediateOrderIso h A).val = intermediate P Q A := by
-  apply le_antisymm
-  · intro x hx
-    let y : P := ⟨x, (intermediateOrderIso h A).property.2 hx⟩
-    exact (coe_mem_intermediate A y).mpr
-      ((mem_iccOrderIsoQuotientOfMapEq_symm_apply_iff _ _ A y).mp hx)
-  · intro x hx
-    let y : P := ⟨x, intermediate_le A hx⟩
-    exact (mem_iccOrderIsoQuotientOfMapEq_symm_apply_iff _ _ A y).mpr
-      ((coe_mem_intermediate A y).mp hx)
+  rw [← inf_eq_right.mpr (intermediateOrderIso h A).property.2, ← map_comap_subtype]
+  unfold intermediate
+  congr 1
+  ext x
+  exact mem_iccOrderIsoQuotientOfMapEq_symm_apply_iff _ _ A x
 
 /-- Testing compatibility of a linear map with two intermediate stages
 amounts to testing its induced map on the two subquotients. -/
@@ -76,7 +67,7 @@ theorem intermediate_le_comap_iff (f : M →ₗ[R] N)
     rw [mem_comap, map_mk, ← coe_mem_intermediate]
     exact h ((coe_mem_intermediate A x).mpr hx)
   · intro h x hx
-    let y : P := ⟨x, intermediate_le A hx⟩
+    let y : P := ⟨x, map_subtype_le P (A.comap (Q.comap P.subtype).mkQ) hx⟩
     have H := h ((coe_mem_intermediate A y).mp hx)
     rw [mem_comap, map_mk, ← coe_mem_intermediate] at H
     exact H
@@ -116,7 +107,7 @@ theorem scalar_intermediate_iff (T : Module.End R M)
     obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ y
     exact (he x).mp (h x ((coe_mem_intermediate B x).mpr hy))
   · intro h x hx
-    let y : P := ⟨x, intermediate_le B hx⟩
+    let y : P := ⟨x, map_subtype_le P (B.comap (Q.comap P.subtype).mkQ) hx⟩
     exact (he y).mpr (h _ ((coe_mem_intermediate B y).mp hx))
 
 end Submodule.Subquotient
