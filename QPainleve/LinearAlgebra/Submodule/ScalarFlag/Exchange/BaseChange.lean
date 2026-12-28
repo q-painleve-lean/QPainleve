@@ -6,15 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Exchange.Flag
-public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Naturality
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
-import QPainleve.RingTheory.Grassmannian.ScalarSteps.BaseChange
+public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Interval.BaseChange
 
 /-! # Exchange in a flag commutes with arbitrary scalar extension -/
 
 public section
 
-open Module Grassmannian Submodule.Subquotient
+open Module Grassmannian
 open scoped Module.Grassmannian
 
 namespace Submodule
@@ -24,18 +23,25 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {T : End R M}
 
 variable (S : Type*) [CommRing S] [Algebra R S]
 
-/-- Exchange remains admissible in the recomputed interval provided
-that the inclusion of its upper endpoint stays injective. -/
-theorem _root_.Module.Grassmannian.CanExchange.subquotient_baseChange (hUV : U ≤ V)
+/-- Even in the kernel case, exchange commutes with scalar extension
+as soon as the upper endpoint of the two steps stays embedded. -/
+theorem IsScalarStep.baseChange_exchangeStep
+    (f : IsScalarStep T a r U L) (g : IsScalarStep T b s L V)
     (hv : V ≤ V.comap T) (hu : U ≤ U.comap T)
     (h : CanExchange (Subquotient.map T hv hu) a b r s)
     (hi : Function.Injective (V.subtype.lTensor S)) :
-    CanExchange (Subquotient.map (T.baseChange S) (baseChange_le_comap_baseChange S hv)
-      (baseChange_le_comap_baseChange S hu)) (algebraMap R S a) (algebraMap R S b) r s := by
-  apply (h.baseChange S).congr (baseChangeSubquotientEquiv hi (Or.inl hUV))
-  intro x
-  exact DFunLike.congr_fun
-    (baseChangeSubquotientEquiv_comp_map S T hv hu hi (.inl hUV) hi (.inl hUV)) x
+    (exchangeStep T a b r s U V).baseChange S =
+      exchangeStep (T.baseChange S) (algebraMap R S a) (algebraMap R S b) r s
+        (U.baseChange S) (V.baseChange S) := by
+  have lower {Z : Submodule R M} {t : ℕ} {u : R} (k : IsScalarStep T u t Z V) :
+      Function.Injective (Z.subtype.lTensor S) := by
+    have := k.projective
+    exact injective_lTensor_subtype_of_isPure_inclusion
+      (isPure_inclusion_of_flat_subquotient k.le) hi
+  have he := h.subquotient_baseChange S (f.le.trans g.le) hv hu hi
+  obtain ⟨l, m⟩ := (f.exchange_iff g hv hu h _).mpr rfl
+  exact ((f.baseChange S (lower g)).exchange_iff (g.baseChange S hi) _ _ he _).mp
+    ⟨l.baseChange S (lower m), m.baseChange S hi⟩
 
 namespace IsScalarFlag
 
@@ -54,16 +60,8 @@ theorem baseChange_exchangeStep
     (exchangeStep T (c i) (c j) (d i) (d j) (F i.castSucc) (F j.succ)).baseChange S =
       exchangeStep (T.baseChange S) (algebraMap R S (c i)) (algebraMap R S (c j)) (d i) (d j)
         ((F i.castSucc).baseChange S) ((F j.succ).baseChange S) := by
-  have hi : Function.Injective ((F j.succ).subtype.lTensor S) := by
-    rw [← subtype_comp_inclusion _ _ (H.mem_Icc j.succ).2, LinearMap.lTensor_comp]
-    exact hp.comp ((H.isPure_inclusion j.succ).lTensor_injective S)
-  have he := h.subquotient_baseChange S
-    (H.monotone (i.castSucc_le_succ.trans (hij.le.trans j.castSucc_le_succ))) hv hu hi
-  apply ((H.baseChange S hp).exchange_iff hij _ _ he _).mp
-  have ht := ((H.exchange_iff hij hv hu h _).mpr rfl).baseChange S hp
-  erw [← Function.comp_update (fun Z : Submodule R M ↦ Z.baseChange S) F i.succ
-    (exchangeStep T (c i) (c j) (d i) (d j) (F i.castSucc) (F j.succ))]
-  exact ht
+  obtain ⟨f, g⟩ := H.adjacent hij
+  exact f.baseChange_exchangeStep S g hv hu h (H.injective_lTensor_subtype hp j.succ)
 
 end IsScalarFlag
 

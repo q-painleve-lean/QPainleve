@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.LinearAlgebra.End.Basic
 
 /-! # Shifting the operator on an interval by a scalar -/
 
@@ -18,16 +19,13 @@ namespace Submodule
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {T : End R M}
     {U V : Submodule R M} (hv : V ≤ V.comap T) (hu : U ≤ U.comap T) (a : R)
 
-include hv in
-/-- Stability is preserved by subtracting a scalar operator. -/
-theorem le_comap_sub_smul_one : V ≤ V.comap (T - a • 1) :=
-  fun _ hx ↦ V.sub_mem (hv hx) (V.smul_mem a hx)
-
 namespace Subquotient
 
 /-- The shifted endomorphism induces the shift of the induced endomorphism. -/
 theorem map_sub_smul_one :
-    Subquotient.map (T - a • 1) (le_comap_sub_smul_one hv a) (le_comap_sub_smul_one hu a) =
+    Subquotient.map (T - a • 1)
+      (by simpa only [Algebra.algebraMap_eq_smul_one] using le_comap_sub_algebraMap hv a)
+      (by simpa only [Algebra.algebraMap_eq_smul_one] using le_comap_sub_algebraMap hu a) =
       Subquotient.map T hv hu - a • 1 := by
   apply LinearMap.ext
   intro x

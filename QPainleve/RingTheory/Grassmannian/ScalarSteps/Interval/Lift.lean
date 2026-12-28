@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Step
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Interval.Basic
+import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intermediate
 
 /-! # Lifting two scalar factors from the Grassmannian -/
 
@@ -34,32 +35,26 @@ scalar steps of the prescribed ranks in the ambient module. -/
 theorem isScalarStep_intermediate {P : G(s, V.Subquotient U; R)}
     (h : P.HasScalarSteps (Subquotient.map T hv hb) a b) :
     IsScalarStep T a r U (I P.toSubmodule) ∧ IsScalarStep T b s (I P.toSubmodule) V := by
-  have he (A B : Submodule R (V.Subquotient U)) :
-      (I B).Subquotient (I A) ≃ₗ[R] B.Subquotient A := by
-    rw [intermediate_def, intermediate_def]
-    exact quotientSubquotientEquiv A B
-  have h₀ : I ⊥ = U := by rw [intermediate_bot, inf_eq_right.mpr hu]
-  have h₁ : I ⊤ = V := intermediate_top V U
-  have e := he ⊥ P.toSubmodule
-  have f := he P.toSubmodule ⊤
-  rw [h₀] at e
-  rw [h₁] at f
-  let e' := e.trans (quotEquivOfEqBot _ (by simp))
-  let f' := f.trans (subquotientEquivOfEqTop _ rfl)
+  let e := quotEquivOfEqBot ((⊥ : Submodule R (V.Subquotient U)).comap P.toSubmodule.subtype)
+    (by simp)
+  let e' := subquotientEquivOfEqTop P.toSubmodule rfl
   obtain ⟨hl, hr⟩ := HasScalarSteps.iff_apply.mp h
-  refine ⟨⟨?_, Module.Finite.equiv e'.symm, Projective.of_equiv e'.symm, ?_, ?_⟩,
-    ⟨?_, Module.Finite.equiv f'.symm, Projective.of_equiv f'.symm, ?_, ?_⟩⟩
-  · exact h₀.ge.trans (intermediate_le_intermediate_iff.mpr bot_le)
-  · rw [rankAtStalk_eq_of_equiv e']
-    exact P.rankAtStalk_toSubmodule hd
-  · have hh := (scalar_intermediate_iff T hv hb a ⊥ P.toSubmodule).mpr
-      (fun x hx ↦ (mem_bot ..).mpr (sub_eq_zero.mpr (hl x hx)))
-    rwa [h₀] at hh
-  · exact (intermediate_le_intermediate_iff.mpr le_top).trans h₁.le
-  · rw [rankAtStalk_eq_of_equiv f']
-    exact P.rankAtStalk_eq
-  · have hh := (scalar_intermediate_iff T hv hb b P.toSubmodule ⊤).mpr (fun x _ ↦ hr x)
-    rwa [h₁] at hh
+  have H : IsScalarFlag (Subquotient.map T hv hb) ![a, b] ![r, s] ⊥ ⊤ ![⊥, P.toSubmodule, ⊤] := by
+    refine isScalarFlag_iff_forall_step.mpr ⟨rfl, rfl, ?_⟩
+    intro i
+    fin_cases i
+    · refine ⟨bot_le, Module.Finite.equiv e.symm, Projective.of_equiv e.symm, ?_, ?_⟩
+      · erw [rankAtStalk_eq_of_equiv e]
+        exact P.rankAtStalk_toSubmodule hd
+      · exact fun x hx ↦ (mem_bot ..).mpr (sub_eq_zero.mpr (hl x hx))
+    · refine ⟨le_top, Module.Finite.equiv e'.symm, Projective.of_equiv e'.symm, ?_, ?_⟩
+      · erw [rankAtStalk_eq_of_equiv e']
+        exact P.rankAtStalk_eq
+      · exact fun x _ ↦ hr x
+  have hf := (isScalarFlag_intermediate_iff hu T hv hb _ _ _).mpr H
+  have he : IsScalarStep T a r (I ⊥) (I P.toSubmodule) ∧
+      IsScalarStep T b s (I P.toSubmodule) (I ⊤) := hf.adjacent (i := 0) (j := 1) rfl
+  rwa [intermediate_bot, inf_eq_right.mpr hu, intermediate_top] at he
 
 end Subquotient
 

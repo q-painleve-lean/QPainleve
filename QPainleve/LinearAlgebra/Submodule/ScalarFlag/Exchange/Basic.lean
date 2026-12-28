@@ -79,6 +79,18 @@ theorem exchange_iff (Z : Submodule R M) :
     exact isScalarStep_intermediate (f.le.trans g.le) hv hu
       (by rw [add_comm]; exact hd) Q.property
 
+/-- Exchanging back gives the original intermediate submodule. -/
+theorem exchangeStep_reverse : exchangeStep T b a s r U V = L := by
+  obtain ⟨hl, hr⟩ := (f.exchange_iff g hv hu h _).mpr rfl
+  exact ((hl.exchange_iff hr hv hu h.symm _).mp ⟨f, g⟩).symm
+
 end IsScalarStep
+
+/-- At a repeated scalar and rank every admissible exchange fixes the middle stage. -/
+theorem IsScalarStep.exchangeStep_eq (f : IsScalarStep T a r U L) (g : IsScalarStep T a r L V)
+    (hv : V ≤ V.comap T) (hu : U ≤ U.comap T)
+    (h : CanExchange (Subquotient.map T hv hu) a a r r) :
+    exchangeStep T a a r r U V = L :=
+  f.exchangeStep_reverse g hv hu h
 
 end Submodule

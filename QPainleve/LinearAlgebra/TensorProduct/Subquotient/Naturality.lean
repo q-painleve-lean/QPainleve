@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
-public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
+public import QPainleve.LinearAlgebra.TensorProduct.Submodule
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-! # Naturality of the comparison of recomputed interval quotients -/
@@ -17,10 +17,6 @@ namespace Submodule
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     {U V : Submodule R M} {U' V' : Submodule R N} (S : Type*) [CommRing S] [Algebra R S]
-
-theorem baseChange_le_comap_baseChange {f : M →ₗ[R] N} (h : V ≤ V'.comap f) :
-    V.baseChange S ≤ (V'.baseChange S).comap (f.baseChange S) :=
-  fun _ hx ↦ baseChange_apply_mem_baseChange (f := f) (Q := V') (fun _ hx ↦ h hx) hx
 
 /-- Scalar extension of an induced map is the map on recomputed
 subquotients if both numerators stay embedded. -/

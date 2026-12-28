@@ -17,7 +17,6 @@ open scoped Module.Grassmannian
 namespace Submodule
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {T : End R M}
-    {a b : R} {r s : ℕ} {U L V : Submodule R M}
 
 namespace IsScalarFlag
 
@@ -36,20 +35,15 @@ kernel or image formula in the original module. -/
 theorem exchange_iff (Z : Submodule R M) :
     IsScalarFlag T (c ∘ Equiv.swap i j) (d ∘ Equiv.swap i j) Q P (Function.update F i.succ Z) ↔
       Z = exchangeStep T (c i) (c j) (d i) (d j) (F i.castSucc) (F j.succ) := by
-  have hf := (isScalarFlag_iff_forall_step.mp H).2.2
-  have hg := hf j
-  rw [← hij] at hg
-  rw [H.update_swap_iff hij, (hf i).exchange_iff hg hv hu h]
+  obtain ⟨f, g⟩ := H.adjacent hij
+  rw [H.update_swap_iff hij, f.exchange_iff g hv hu h]
 
 /-- Reversing the exchange recovers the original stage. In particular
 it also recovers the original stage when the scalars coincide. -/
 theorem exchangeStep_reverse :
     exchangeStep T (c j) (c i) (d j) (d i) (F i.castSucc) (F j.succ) = F i.succ := by
-  have hf := (isScalarFlag_iff_forall_step.mp H).2.2
-  have hg := hf j
-  rw [← hij] at hg
-  obtain ⟨hl, hr⟩ := ((hf i).exchange_iff hg hv hu h _).mpr rfl
-  exact ((hl.exchange_iff hr hv hu h.symm _).mp ⟨hf i, hg⟩).symm
+  obtain ⟨f, g⟩ := H.adjacent hij
+  exact f.exchangeStep_reverse g hv hu h
 
 end IsScalarFlag
 

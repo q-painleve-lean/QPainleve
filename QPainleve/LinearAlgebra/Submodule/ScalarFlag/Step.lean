@@ -49,6 +49,13 @@ variable (H : IsScalarFlag T c d Q P F) {i j : Fin n} (hij : i.succ = j.castSucc
 
 include H hij
 
+/-- The two successive steps sharing a specified intermediate stage. -/
+theorem adjacent :
+    IsScalarStep T (c i) (d i) (F i.castSucc) (F i.succ) ∧
+      IsScalarStep T (c j) (d j) (F i.succ) (F j.succ) := by
+  have hf := (isScalarFlag_iff_forall_step.mp H).2.2
+  exact ⟨hf i, by rw [hij]; exact hf j⟩
+
 /-- Only the two changed inclusions need to be checked when updating
 the middle stage and transposing the two labels with their ranks. -/
 theorem update_swap_iff (L : Submodule R M) :
@@ -57,12 +64,9 @@ theorem update_swap_iff (L : Submodule R M) :
   have hn : j.succ ≠ i.succ := by rw [hij]; exact j.castSucc_lt_succ.ne'
   constructor
   · intro h
-    have hh := (isScalarFlag_iff_forall_step.mp h).2.2
-    have h₁ := hh i
-    have h₂ := hh j
-    rw [← hij, Function.update_self, Function.update_of_ne hn] at h₂
     simpa only [Function.comp_apply, Equiv.swap_apply_left, Equiv.swap_apply_right,
-      Function.update_self, Function.update_of_ne i.castSucc_lt_succ.ne] using And.intro h₁ h₂
+      Function.update_self, Function.update_of_ne i.castSucc_lt_succ.ne,
+      Function.update_of_ne hn] using h.adjacent hij
   rintro ⟨h₁, h₂⟩
   have h := (isScalarFlag_iff_forall_step.mp H).2.2
   rw [isScalarFlag_iff_forall_step, Function.update_of_ne (Fin.succ_ne_zero i).symm,
