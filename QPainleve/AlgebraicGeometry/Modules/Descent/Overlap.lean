@@ -87,38 +87,36 @@ private theorem mapsAgreeOnOverlaps_restrict (h : MapsAgreeOnOverlaps f b) (i j 
   rw [hh]
   exact restrict_comp f (b := b) r _ he l c.left _ hc hl (pullback.lift_snd _ _ _)
 
-/-- Pairwise compatibility gives unique gluing for arbitrary sources and
-quasi-coherent targets. -/
-theorem mapsAgreeOnOverlaps_iff_existsUnique [N.IsQuasicoherent]
-    (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y) :
-    MapsAgreeOnOverlaps f b ↔ ∃! c : M ⟶ N, ∀ j, (pullback (f j)).map c = b j := by
-  refine ⟨?_, ?_⟩
-  · intro h
-    let π : ∀ i, Over.mk (f i) ⟶ Over.mk (𝟙 Y) := fun i ↦ Over.homMk (f i) (by simp)
-    have hR : Sieve.ofArrows _ π ∈ (Scheme.fpqcTopology.over Y) (Over.mk (𝟙 Y)) := by
-      rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
-      exact hf
-    have hfac (Z : Over Y) (g : Z ⟶ Over.mk (𝟙 Y)) (hg : Sieve.ofArrows _ π g) :
-        ∃ i, ∃ a : Z ⟶ Over.mk (f i), g = a ≫ π i := (Sieve.mem_ofArrows_iff _ _ _).mp hg
-    choose i a _ using hfac
-    let m (Z : Over Y) (g : Z ⟶ Over.mk (𝟙 Y)) (hg : Sieve.ofArrows _ π g) :=
-      modulesPullHom (b (i Z g hg)) (a Z g hg).left Z.hom Z.hom (Over.w _) (Over.w _)
-    obtain ⟨g, hg, _⟩ := existsUnique_pullback_map_eq_of_mem_fpqcTopology (M := M) (N := N) hR
-      m (by
-        intro Z Z' l c hc
-        refine (mapsAgreeOnOverlaps_restrict f h _ (i Z c hc) Z' _ (l ≫ a Z c hc)).trans ?_
-        rw [← modulesPullHom_eq_pullHom]
-        exact (restrict_comp f (b := b) (a Z c hc).left Z.hom (Over.w _) l.left _
-          Z'.hom (Over.w (l ≫ a Z c hc)) (Over.w l) rfl).symm)
-    have hg' (j : J) : (pullback (f j)).map g = b j := by
-      refine (hg (π j) (Sieve.ofArrows_mk _ _ j)).trans ?_
-      refine (mapsAgreeOnOverlaps_restrict f h _ j (Over.mk (f j)) _ (𝟙 _)).trans ?_
-      rw [modulesPullHom_eq_pullHom]
-      exact pullHom_id (F := modulesPseudofunctor) (M₁ := M) (M₂ := N)
-        (f₁ := f j) (f₂ := f j) (b j)
-    exact ⟨g, hg', fun g' hg'' ↦ Hom.ext_of_fpqc _ _ f hf fun i ↦ (hg'' i).trans (hg' i).symm⟩
-  rintro ⟨c, hc, _⟩
-  rw [← funext hc]
-  exact mapsAgreeOnOverlaps_map f c
+/-- Glue maps into a quasi-coherent sheaf along a covering family.
+The source is arbitrary because the sieve gluing theorem only uses the target
+to descend the images of sections. -/
+theorem existsUnique_pullback_map_eq_of_ofArrows_mem_fpqcTopology [N.IsQuasicoherent]
+    (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
+    (b : ∀ j, (pullback (f j)).obj M ⟶ (pullback (f j)).obj N)
+    (h : MapsAgreeOnOverlaps f b) :
+    ∃! c : M ⟶ N, ∀ j, (pullback (f j)).map c = b j := by
+  let π : ∀ i, Over.mk (f i) ⟶ Over.mk (𝟙 Y) := fun i ↦ Over.homMk (f i) (by simp)
+  have hR : Sieve.ofArrows _ π ∈ (Scheme.fpqcTopology.over Y) (Over.mk (𝟙 Y)) := by
+    rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
+    exact hf
+  have hfac (Z : Over Y) (g : Z ⟶ Over.mk (𝟙 Y)) (hg : Sieve.ofArrows _ π g) :
+      ∃ i, ∃ a : Z ⟶ Over.mk (f i), g = a ≫ π i := (Sieve.mem_ofArrows_iff _ _ _).mp hg
+  choose i a _ using hfac
+  let m (Z : Over Y) (g : Z ⟶ Over.mk (𝟙 Y)) (hg : Sieve.ofArrows _ π g) :=
+    modulesPullHom (b (i Z g hg)) (a Z g hg).left Z.hom Z.hom (Over.w _) (Over.w _)
+  obtain ⟨g, hg, _⟩ := existsUnique_pullback_map_eq_of_mem_fpqcTopology (M := M) (N := N) hR
+    m (by
+      intro Z Z' l c hc
+      refine (mapsAgreeOnOverlaps_restrict f h _ (i Z c hc) Z' _ (l ≫ a Z c hc)).trans ?_
+      rw [← modulesPullHom_eq_pullHom]
+      exact (restrict_comp f (b := b) (a Z c hc).left Z.hom (Over.w _) l.left _
+        Z'.hom (Over.w (l ≫ a Z c hc)) (Over.w l) rfl).symm)
+  have hg' (j : J) : (pullback (f j)).map g = b j := by
+    refine (hg (π j) (Sieve.ofArrows_mk _ _ j)).trans ?_
+    refine (mapsAgreeOnOverlaps_restrict f h _ j (Over.mk (f j)) _ (𝟙 _)).trans ?_
+    rw [modulesPullHom_eq_pullHom]
+    exact pullHom_id (F := modulesPseudofunctor) (M₁ := M) (M₂ := N)
+      (f₁ := f j) (f₂ := f j) (b j)
+  exact ⟨g, hg', fun g' hg'' ↦ Hom.ext_of_fpqc _ _ f hf fun i ↦ (hg'' i).trans (hg' i).symm⟩
 
 end AlgebraicGeometry.Scheme.Modules

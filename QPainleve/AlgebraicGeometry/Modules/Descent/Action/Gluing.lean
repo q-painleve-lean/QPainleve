@@ -52,7 +52,8 @@ include hf
 theorem existsUnique_modObj [W.IsQuasicoherent]
     (h : ActionsAgree W f a X e) :
     ∃! m : ModObj A W, ∀ j, (pullback (f j)).map m.smul = L[j] := by
-  obtain ⟨b, hb, hu⟩ := (mapsAgreeOnOverlaps_iff_existsUnique f hf).mp h
+  obtain ⟨b, hb, hu⟩ :=
+    existsUnique_pullback_map_eq_of_ofArrows_mem_fpqcTopology f hf _ h
   have h₁ : η[A] ▷ W ≫ b = (λ_ W).hom := by
     refine Scheme.Modules.Hom.ext_of_fpqc _ _ f hf fun j ↦ ?_
     let := transportAction W (pullback (f j)) (a j) (X j) (e j)

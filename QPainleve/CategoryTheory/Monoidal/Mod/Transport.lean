@@ -23,14 +23,30 @@ open scoped CategoryTheory.Obj CategoryTheory.MonObj
 
 namespace CategoryTheory.Mod
 
+section
+
 variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
     [MonoidalCategory D] {A : C} [MonObj A] (W : C)
-    (F : C ⥤ D) [F.Monoidal] {B : D} [MonObj B] (a : B ⟶ F.obj A) [IsMonHom a] [IsIso a]
+    (F : C ⥤ D) [F.LaxMonoidal] {B : D} [MonObj B] (a : B ⟶ F.obj A) [IsMonHom a] [IsIso a]
     (X : Mod D B) (e : X.X ≅ F.obj W)
 
 /-- Transport the local action to the images of the given algebra and object. -/
 @[instance_reducible] def transportAction : ModObj (F.obj A) (F.obj W) :=
   ModObj.ofIso (asIso a) e
+
+/-- The given isomorphism of underlying objects intertwines the transported action. -/
+@[reassoc] theorem transportAction_comm :
+    γ[B, X.X] ≫ e.hom = (a ⊗ₘ e.hom) ≫ (transportAction W F a X e).smul := by
+  change _ = (a ⊗ₘ e.hom) ≫ (inv a ⊗ₘ e.inv) ≫ γ[B, X.X] ≫ e.hom
+  rw [← Category.assoc, tensorHom_comp_tensorHom, IsIso.hom_inv_id,
+    Iso.hom_inv_id, tensorHom_id, id_whiskerRight, Category.id_comp]
+
+end
+
+variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
+    [MonoidalCategory D] {A : C} [MonObj A] (W : C)
+    (F : C ⥤ D) [F.Monoidal] {B : D} [MonObj B] (a : B ⟶ F.obj A) [IsMonHom a] [IsIso a]
+    (X : Mod D B) (e : X.X ≅ F.obj W)
 
 /-- The local action written as a map between objects in the image of `F`. -/
 def transportActionMap : F.obj (A ⊗ W) ⟶ F.obj W :=
@@ -47,13 +63,6 @@ def transportActionMap : F.obj (A ⊗ W) ⟶ F.obj W :=
     Functor.LaxMonoidal.μ F A W ≫ transportActionMap W F a X e =
       (transportAction W F a X e).smul := by
   rw [transportActionMap, Functor.Monoidal.μ_δ_assoc]
-
-/-- The given isomorphism of underlying objects intertwines the transported action. -/
-@[reassoc] theorem transportAction_comm :
-    γ[B, X.X] ≫ e.hom = (a ⊗ₘ e.hom) ≫ (transportAction W F a X e).smul := by
-  change _ = (a ⊗ₘ e.hom) ≫ (inv a ⊗ₘ e.inv) ≫ γ[B, X.X] ≫ e.hom
-  rw [← Category.assoc, tensorHom_comp_tensorHom, IsIso.hom_inv_id,
-    Iso.hom_inv_id, tensorHom_id, id_whiskerRight, Category.id_comp]
 
 /-- The prescribed local isomorphism lifts to a module isomorphism as soon
 as the action map has the specified pullback. -/
