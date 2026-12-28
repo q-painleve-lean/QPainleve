@@ -7,7 +7,6 @@ module
 
 public import Mathlib.LinearAlgebra.Pi
 import QPainleve.Data.Set.Function
-import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Products of modules, coordinatewise equivalences and increasing unions
