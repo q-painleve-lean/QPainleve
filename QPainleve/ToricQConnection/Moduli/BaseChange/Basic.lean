@@ -78,4 +78,12 @@ using the image of the centre coordinate. -/
 @[simp] theorem baseChange_map_equiv (f : X ⟶ Y) :
     ((baseChange S).map f).equiv = LinearEquiv.baseChange R S _ _ f.equiv := (rfl)
 
+/-- A filtered arrow out of an extended module is determined on the original vectors. -/
+theorem baseChange_hom_ext {Z : FilteredModule.{w, max w u} o hN v d (φ q) (φ ∘ t)}
+    {f g : (baseChange S).obj X ⟶ Z}
+    (h : ∀ x : X.carrier, f.equiv (1 ⊗ₜ[R] x) = g.equiv (1 ⊗ₜ[R] x)) : f = g := by
+  apply Arrow.ext
+  apply LinearEquiv.toLinearMap_injective
+  exact LinearMap.ext_one_tmul h
+
 end QPainleve.ToricQConnection.FilteredModule
