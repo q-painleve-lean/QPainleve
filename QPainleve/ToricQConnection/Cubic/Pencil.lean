@@ -57,35 +57,31 @@ theorem value_reconstruct :
 variable (hd : N.degree < 10) (h₀ : N.coeff 0 = 1) (h₉ : N.coeff 9 = (k : R) ^ 3)
 include hd h₀ h₉
 
+private theorem value_comp_normFiberEquiv_symm :
+    (fun P : {P : Equation R // P.norm k = N} ↦ P.val.value x z) ∘
+        (normFiberEquiv k N hd h₀ h₉).symm =
+      Equiv.addLeft ((reconstruct k N 0).value x z) ∘
+        (· * (x * z + (offset (k : R)).eval x)) := by
+  funext t
+  simp only [Function.comp_apply, normFiberEquiv_symm_apply]
+  exact value_reconstruct k N t x z
+
 /-- A point separates the members of the pencil precisely when the
 shifted spectral coordinate at that point is regular. -/
 theorem injective_value_iff :
     Function.Injective (fun P : {P : Equation R // P.norm k = N} ↦ P.val.value x z) ↔
       IsRegular (x * z + (offset (k : R)).eval x) := by
-  rw [← isRightRegular_iff_isRegular, ← (normFiberEquiv k N hd h₀ h₉).symm.injective_comp]
-  simp only [Function.Injective, Function.comp_apply, normFiberEquiv_symm_apply]
-  constructor
-  · intro h a b hab
-    apply h
-    dsimp only at hab
-    rw [value_reconstruct k N a, value_reconstruct k N b, hab]
-  · intro h a b hab
-    rw [value_reconstruct k N a, value_reconstruct k N b, add_right_inj] at hab
-    exact h hab
+  rw [← (normFiberEquiv k N hd h₀ h₉).symm.injective_comp,
+    value_comp_normFiberEquiv_symm, Equiv.comp_injective, ← isRightRegular_iff_isRegular]
+  rfl
 
 /-- All values can be prescribed precisely when the slope is a unit. -/
 theorem surjective_value_iff :
     Function.Surjective (fun P : {P : Equation R // P.norm k = N} ↦ P.val.value x z) ↔
       IsUnit (x * z + (offset (k : R)).eval x) := by
-  rw [← (normFiberEquiv k N hd h₀ h₉).symm.surjective_comp]
-  simp only [Function.Surjective, Function.comp_apply, normFiberEquiv_symm_apply]
-  constructor
-  · intro h
-    obtain ⟨a, ha⟩ := h ((reconstruct k N 0).value x z + 1)
-    rw [value_reconstruct, add_right_inj] at ha
-    exact isUnit_of_mul_isUnit_right (ha ▸ isUnit_one)
-  · rintro ⟨u, hu⟩ y
-    refine ⟨(y - (reconstruct k N 0).value x z) * (↑u⁻¹ : R), ?_⟩
-    rw [value_reconstruct, ← hu, mul_assoc, Units.inv_mul, mul_one, add_sub_cancel]
+  rw [← (normFiberEquiv k N hd h₀ h₉).symm.surjective_comp,
+    value_comp_normFiberEquiv_symm, Equiv.comp_surjective]
+  exact ⟨fun h ↦ isUnit_iff_exists_inv'.mpr (h 1),
+    fun h ↦ (IsUnit.isUnit_iff_mulRight_bijective.mp h).surjective⟩
 
 end QPainleve.ToricQConnection.Cubic.Equation
