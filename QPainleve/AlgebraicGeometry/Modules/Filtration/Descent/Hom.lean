@@ -34,12 +34,6 @@ variable {Y : Scheme.{u}} {J : Type v} {T : J → Scheme.{u}} {f : ∀ l, T l �
 
 local notation "F[" l "]" => pullLabelled (I := I) (G := G) (f l) ⋙ Mod.Labelled.restrict (a l)
 
-/-- Compatibility of restrictions is automatic for global arrows. -/
-theorem mapsAgreeOnOverlaps_pullLabelled (g : X ⟶ Z) :
-    MapsAgreeOnOverlaps f (M := X.W.X) (N := Z.W.X)
-      (fun l ↦ ((F[l]).map g).iso.hom.hom) := by
-  exact mapsAgreeOnOverlaps_map f g.iso.hom.hom
-
 variable [∀ l, Epi (a l)] (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 
 include hf
@@ -66,7 +60,7 @@ def homDescentEquiv (X Z : Labelled I G A) [Z.W.X.IsQuasicoherent] :
       MapsAgreeOnOverlaps f (M := X.W.X) (N := Z.W.X)
         (fun l ↦ (t l).iso.hom.hom)} := by
   refine Equiv.ofBijective
-    (fun g ↦ ⟨fun l ↦ (F[l]).map g, mapsAgreeOnOverlaps_pullLabelled a g⟩) ?_
+    (fun g ↦ ⟨fun l ↦ (F[l]).map g, mapsAgreeOnOverlaps_map f g.iso.hom.hom⟩) ?_
   apply (Function.bijective_iff_existsUnique _).mpr
   rintro ⟨t, ht⟩
   simpa only [Subtype.ext_iff, funext_iff] using

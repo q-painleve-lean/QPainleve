@@ -44,12 +44,6 @@ variable {Y : Scheme.{u}} {J : Type v} {T : J → Scheme.{u}} {f : ∀ l, T l �
 local notation "F[" l "]" => Filtered.baseChange (w := w) (d := d) (e := e) (f l) (a l)
   (p l) (hp l) (hq l) (hc l)
 
-/-- Compatibility of restrictions is automatic for global arrows. -/
-theorem mapsAgreeOnOverlaps_baseChange (g : X ⟶ Z) :
-    MapsAgreeOnOverlaps f (M := X.obj.W.X) (N := Z.obj.W.X)
-      (fun l ↦ ((F[l]).map g).hom.iso.hom.hom) := by
-  exact Filtration.mapsAgreeOnOverlaps_pullLabelled a g.hom
-
 variable [∀ l, Epi (a l)] (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 
 include hf
@@ -76,7 +70,7 @@ def homDescentEquiv (X Z : Filtered j w q c d e) :
       MapsAgreeOnOverlaps f (M := X.obj.W.X) (N := Z.obj.W.X)
         (fun l ↦ (t l).hom.iso.hom.hom)} := by
   refine Equiv.ofBijective
-    (fun g ↦ ⟨fun l ↦ (F[l]).map g, mapsAgreeOnOverlaps_baseChange a p hp hq hc g⟩) ?_
+    (fun g ↦ ⟨fun l ↦ (F[l]).map g, mapsAgreeOnOverlaps_map f g.hom.iso.hom.hom⟩) ?_
   apply (Function.bijective_iff_existsUnique _).mpr
   rintro ⟨t, ht⟩
   simpa only [Subtype.ext_iff, funext_iff] using
