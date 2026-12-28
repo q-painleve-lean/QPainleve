@@ -94,7 +94,7 @@ variable (hd : N.degree < 10) (h₀ : N.coeff 0 = 1) (h₉ : N.coeff 9 = (k : R)
 @[simp] theorem normFiberEquiv_apply (P : {P : Equation R // P.norm k = N}) :
     normFiberEquiv k N hd h₀ h₉ P = P.val.b 1 := by rfl
 
-@[simp] theorem normFiberEquiv_symm_apply :
+@[simp] theorem normFiberEquiv_symm_apply (t : R) :
     ((normFiberEquiv k N hd h₀ h₉).symm t).val = reconstruct k N t := by rfl
 
 end QPainleve.ToricQConnection.Cubic.Equation

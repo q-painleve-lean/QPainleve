@@ -25,7 +25,11 @@ open Polynomial
 
 namespace QPainleve.ToricQConnection.Cubic
 
-variable {R : Type*} [CommRing R] (k : R) {ι : Type*} [Fintype ι] (p : ι → R)
+variable {R : Type*} [CommRing R] {ι : Type*} [Fintype ι]
+
+section Roots
+
+variable (k : R) (p : ι → R)
 
 /-- The target norm, indexed by all labels, including the shifted one. -/
 def normFromRoots : R[X] := C (k ^ 3) * ∏ i, (X - C (p i))
@@ -85,11 +89,11 @@ theorem normFromRoots_snoc :
   rw [Fin.snoc_last, mul_comm (X - C l)]
   simp only [Fin.snoc_castSucc]
 
-variable (k : Rˣ) (x y : Rˣ)
+end Roots
 
 /-- Existence and uniqueness for the factorized norm are equivalent to
 the product condition. This allows colliding boundary labels. -/
-theorem existsUnique_ofRoots_iff (hp : Fintype.card ι = 9) :
+theorem existsUnique_ofRoots_iff (k : Rˣ) (p : ι → R) (x y : Rˣ) (hp : Fintype.card ι = 9) :
     (∃! P : Equation R, P.norm k = normFromRoots (k : R) p ∧ P.value x (ordinate k x y) = 0) ↔
       (k : R) ^ 3 * (∏ i, -p i) = 1 := by
   rw [Equation.existsUnique_through_iff]
@@ -98,10 +102,8 @@ theorem existsUnique_ofRoots_iff (hp : Fintype.card ι = 9) :
   rw [hp] at hd hc
   exact and_iff_right hd |>.trans ((and_iff_left hc).trans (by rw [coeff_zero_normFromRoots]))
 
-variable (r : Fin 8 → R) (q : Rˣ)
-
 /-- The constant coefficient with the period shift included. -/
-theorem coeff_zero_shifted (k q : R) :
+theorem coeff_zero_shifted (k : R) (r : Fin 8 → R) (l q : R) :
     (normFromRoots k (Fin.snoc r (q * l))).coeff 0 =
       -(q * k ^ 3 * ((∏ i, r i) * l)) := by
   rw [coeff_zero_normFromRoots, Finset.prod_neg, Fin.prod_univ_castSucc, Fin.snoc_last]
@@ -109,18 +111,18 @@ theorem coeff_zero_shifted (k q : R) :
   ring
 
 /-- Omitting the shift changes the required constant term to `1/q`. -/
-theorem coeff_zero_unshifted (k : R)
+theorem coeff_zero_unshifted (k : R) (r : Fin 8 → R) (l : R) (q : Rˣ)
     (h : (q : R) * k ^ 3 * ((∏ i, r i) * l) = -1) :
     (normFromRoots k (Fin.snoc r l)).coeff 0 = (↑q⁻¹ : R) := by
   apply q.isUnit.isRegular.left
   dsimp only
-  have he := coeff_zero_shifted l r k 1
+  have he := coeff_zero_shifted k r l 1
   rw [one_mul, one_mul] at he
   rw [Units.mul_inv, he, mul_neg, ← mul_assoc, h, neg_neg]
 
 /-- With the shift the period identity gives the unique cubic through
 any prescribed torus point. -/
-theorem existsUnique_shifted (q : R)
+theorem existsUnique_shifted (k : Rˣ) (r : Fin 8 → R) (l q : R) (x y : Rˣ)
     (h : q * (k : R) ^ 3 * ((∏ i, r i) * l) = -1) :
     ∃! P : Equation R, P.norm k = normFromRoots (k : R) (Fin.snoc r (q * l)) ∧
       P.value x (ordinate k x y) = 0 := by

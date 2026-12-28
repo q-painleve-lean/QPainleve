@@ -61,8 +61,8 @@ include hd h₀ h₉
 shifted spectral coordinate at that point is regular. -/
 theorem injective_value_iff :
     Function.Injective (fun P : {P : Equation R // P.norm k = N} ↦ P.val.value x z) ↔
-      IsRightRegular (x * z + (offset (k : R)).eval x) := by
-  rw [← (normFiberEquiv k N hd h₀ h₉).symm.injective_comp]
+      IsRegular (x * z + (offset (k : R)).eval x) := by
+  rw [← isRightRegular_iff_isRegular, ← (normFiberEquiv k N hd h₀ h₉).symm.injective_comp]
   simp only [Function.Injective, Function.comp_apply, normFiberEquiv_symm_apply]
   constructor
   · intro h a b hab

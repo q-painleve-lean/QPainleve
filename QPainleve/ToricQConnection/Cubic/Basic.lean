@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Polynomial.Bivariate
 public import Mathlib.Data.Fin.VecNotation
+import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 import Mathlib.Tactic.Ring
 
 /-!
@@ -72,6 +73,49 @@ theorem polynomial_def : P.polynomial =
   X ^ 3 + C ((degreeLTEquiv R 2).symm P.a).val * X ^ 2 +
     C ((degreeLTEquiv R 3).symm P.b).val * X + C ((degreeLTEquiv R 4).symm P.c).val := by rfl
 
+/-- The spectral polynomial is monic in the second variable. -/
+theorem monic_polynomial : P.polynomial.Monic := by
+  nontriviality R
+  rw [polynomial_def, Monic.def]
+  simpa only [map_one, one_mul] using
+    (leadingCoeff_cubic (b := ((degreeLTEquiv R 2).symm P.a).val)
+      (c := ((degreeLTEquiv R 3).symm P.b).val)
+      (d := ((degreeLTEquiv R 4).symm P.c).val) (one_ne_zero (α := R[X])))
+
+@[simp] theorem natDegree_polynomial [Nontrivial R] : P.polynomial.natDegree = 3 := by
+  rw [polynomial_def]
+  simpa only [map_one, one_mul] using
+    (natDegree_cubic (b := ((degreeLTEquiv R 2).symm P.a).val)
+      (c := ((degreeLTEquiv R 3).symm P.b).val)
+      (d := ((degreeLTEquiv R 4).symm P.c).val) (one_ne_zero (α := R[X])))
+
+@[simp] theorem coeff_zero_polynomial :
+    P.polynomial.coeff 0 = ((degreeLTEquiv R 4).symm P.c).val := by
+  simp [polynomial_def, coeff_X_pow]
+
+@[simp] theorem coeff_one_polynomial :
+    P.polynomial.coeff 1 = ((degreeLTEquiv R 3).symm P.b).val := by
+  simp [polynomial_def, coeff_X_pow]
+
+@[simp] theorem coeff_two_polynomial :
+    P.polynomial.coeff 2 = ((degreeLTEquiv R 2).symm P.a).val := by
+  simp [polynomial_def, coeff_X_pow]
+
+@[simp] theorem coeff_three_polynomial :
+    P.polynomial.coeff 3 = 1 := by
+  simp [polynomial_def, coeff_X_pow]
+
+/-- The spectral equation can be recovered from its polynomial. -/
+theorem polynomial_injective : Function.Injective (polynomial (R := R)) := by
+  intro P Q h
+  have hc := congrArg (fun p : R[X][X] ↦ p.coeff 0) h
+  have hb := congrArg (fun p : R[X][X] ↦ p.coeff 1) h
+  have ha := congrArg (fun p : R[X][X] ↦ p.coeff 2) h
+  simp only [coeff_zero_polynomial, coeff_one_polynomial, coeff_two_polynomial] at ha hb hc
+  exact Equation.ext ((degreeLTEquiv R 2).symm.injective (Subtype.ext ha))
+    ((degreeLTEquiv R 3).symm.injective (Subtype.ext hb))
+    ((degreeLTEquiv R 4).symm.injective (Subtype.ext hc))
+
 /-- The evaluation is the iterated evaluation of the two-variable equation. -/
 theorem value_def : P.value x z = P.polynomial.evalEval x z := by rfl
 
@@ -81,6 +125,14 @@ theorem value_eq :
       (P.b 0 + P.b 1 * x + P.b 2 * x ^ 2) * z +
       (P.c 0 + P.c 1 * x + P.c 2 * x ^ 2 + P.c 3 * x ^ 3) := by
   simp [value_def, evalEval, polynomial_def, degreeLTEquiv, Fin.sum_univ_succ]
+  ring
+
+/-- At a zero of the linear form, the norm evaluates to the cleared cubic value. -/
+theorem eval_norm_of_mul_add_eq_zero (h : x * z + (offset k).eval x = 0) :
+    (P.norm k).eval x = -(x ^ 3) * P.value x z := by
+  have he := eq_neg_of_add_eq_zero_right h
+  rw [norm_def, value_def, polynomial_def]
+  simp only [eval_sub, eval_mul, eval_pow, eval_X, evalEval, eval_add, eval_C, he]
   ring
 
 /-- Coefficients of the norm in increasing order. -/

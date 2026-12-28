@@ -68,7 +68,7 @@ theorem eq_through {P : Equation R} (hN : P.norm k = N)
   have h₀ := P.coeff_zero_norm k
   have h₉ := P.coeff_nine_norm k
   have hi := (injective_value_iff k (P.norm k) x (ordinate k x y) hd h₀ h₉).mpr
-    (by rw [eval_offset, mul_ordinate_add]; exact (Units.isUnit y⁻¹).isRegular.right)
+    (by rw [eval_offset, mul_ordinate_add]; exact (Units.isUnit y⁻¹).isRegular)
   exact congrArg Subtype.val (hi (a₁ := ⟨P, rfl⟩)
     (a₂ := ⟨_, norm_through k _ x y hd h₀ h₉⟩) (hP.trans (value_through ..).symm))
 
