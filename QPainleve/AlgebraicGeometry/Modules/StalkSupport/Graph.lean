@@ -52,6 +52,7 @@ theorem range_subset_supportInside_iff_graph {p : Y ⟶ X} {q : Y ⟶ T}
     Set.range_subset_iff, Set.range_subset_iff]
   rfl
 
+omit [M.IsFiniteType] in
 /-- To compute the support point at a test point it suffices that the
 section meet the support there. -/
 theorem supportPoint_eq_of_section_mem {p : Y ⟶ X} {q : Y ⟶ T}
@@ -60,10 +61,9 @@ theorem supportPoint_eq_of_section_mem {p : Y ⟶ X} {q : Y ⟶ T}
     [IsUniversalHomeomorphism ((M.annihilator hM).subschemeι ≫ f)] (t : T)
     (ht : σ.section_ t ∈ ((pullback p).obj M).stalkSupport) :
     M.supportPoint f hM (g t) = p (σ.section_ t) := by
-  rw [supportPoint_eq_iff, ← Hom.comp_apply, H.w, Hom.comp_apply, ← Hom.comp_apply σ.section_ q,
-    σ.id]
-  rw [stalkSupport_pullback] at ht
-  exact ⟨rfl, ht⟩
+  have hp := M.supportPoint_eq_of_pullback_mem f hM H _ ht
+  rw [← Hom.comp_apply σ.section_ q, σ.id] at hp
+  exact hp
 
 /-- Geometric graph lines give a finite universal homeomorphism on the
 scheme-theoretic support, even over a nonreduced base. This does not

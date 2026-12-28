@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Containment
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.BaseChange
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.FiniteType
 
 /-! # The continuous section carried by a family with singleton fibre support
 
@@ -99,6 +100,17 @@ theorem exists_affine_supportInside {s : S} {U : X.Opens}
   obtain ⟨W, hW, hsW, hWB⟩ := exists_isAffineOpen_mem_and_subset hsB
   exact ⟨⟨V, hV⟩, ⟨W, hW⟩, hVU, hsW, hWB⟩
 
+/-- Each point of the pulled support projects to the distinguished support
+point over its image in the original base. -/
+theorem supportPoint_eq_of_pullback_mem {p : Y ⟶ X} {q : Y ⟶ T}
+    {g : T ⟶ S} (H : IsPullback p q f g) (y : Y)
+    (hy : y ∈ ((pullback p).obj M).stalkSupport) :
+    M.supportPoint f hM (g (q y)) = p y := by
+  have := isFiniteType_of_finite_sections M fun U hU ↦ hM ⟨U, hU⟩
+  rw [supportPoint_eq_iff, ← Hom.comp_apply, H.w, Hom.comp_apply]
+  rw [stalkSupport_pullback] at hy
+  exact ⟨rfl, hy⟩
+
 /-- The continuous section is compatible with every change of base, even
 when the annihilator subscheme itself changes under pullback. -/
 theorem supportPoint_of_isPullback [M.IsFiniteType] {p : Y ⟶ X} {q : Y ⟶ T}
@@ -110,9 +122,7 @@ theorem supportPoint_of_isPullback [M.IsFiniteType] {p : Y ⟶ X} {q : Y ⟶ T}
     M.supportPoint f hM (g t) = p (((pullback p).obj M).supportPoint q hN t) := by
   have := M.isUniversalHomeomorphism_support_of_isPullback f H _
     (M.range_subschemeι_annihilator hM) _ (range_subschemeι_annihilator _ hN)
-  rw [supportPoint_eq_iff, ← Hom.comp_apply, H.w, Hom.comp_apply, apply_supportPoint]
-  have h := ((pullback p).obj M).supportPoint_mem q hN t
-  rw [stalkSupport_pullback] at h
-  exact ⟨rfl, h⟩
+  simpa only [apply_supportPoint] using
+    M.supportPoint_eq_of_pullback_mem f hM H _ (((pullback p).obj M).supportPoint_mem q hN t)
 
 end AlgebraicGeometry.Scheme.Modules
