@@ -28,6 +28,10 @@ def characterAction :
     intro x
     simp [smul_smul, mul_comm]
 
+/-- A character acts by the coboundary comparison for a fixed factor set. -/
+theorem characterAction_eq_equivOfCoboundary (γ : G →* Rˣ) :
+    characterAction α γ = equivOfCoboundary α α γ (fun a b ↦ by rw [map_mul γ]) := (rfl)
+
 @[simp] theorem characterAction_of (χ : G →* Rˣ) (g : G) :
     characterAction α χ (of g) = (χ g : R) • of g := by
   simp [characterAction]
