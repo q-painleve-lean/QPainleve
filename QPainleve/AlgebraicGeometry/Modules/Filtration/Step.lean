@@ -57,10 +57,7 @@ theorem StepConditions.baseChange {U : I → ℤ → Subobject M}
     (h : StepConditions U) (f : T ⟶ Y) : StepConditions (fun i n ↦ pulled f (U i n)) where
   quasi i n := by
     have hq := h.quasi i n
-    have hm := h.injective f i n
-    exact (SheafOfModules.isQuasicoherent T.ringCatSheaf).prop_of_iso
-      (pulledIso f _ hm)
-      (isQuasicoherent_pullback f _)
+    exact isQuasicoherent_pulled f _ (h.injective f i n)
   antitone i := (pulled_mono f).comp_antitone (h.antitone i)
   injective g i n := mono_pulled_arrow g f _ (h.injective (g ≫ f) i n)
   exhaustive g i := by
