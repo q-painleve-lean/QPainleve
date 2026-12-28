@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Image
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Pullback
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Comap
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Descent
 
@@ -39,24 +39,12 @@ theorem existsUnique_hom_iff_forall_pullLabelled {G : Type*} {X Z : Labelled I G
   let F (l : J) := (pullback (f l)).mapLabelled (I := I) (G := G) ⋙ Labelled.restrict (a l)
   have he (l : J) := Labelled.existsUnique_hom_iff (X := (F l).obj X) (Z := (F l).obj Z)
     (((pullback (f l)).mapMod A ⋙ Mod.comap (a l)).mapIso g)
+  simp only [F, Functor.comp_obj, Labelled.restrict_obj_step, mapLabelled_step] at he
   rw [Labelled.existsUnique_hom_iff]
   constructor
   · intro h l
-    apply (he l).mpr
-    intro i n
-    change Subobject.mapIsoToOrderIso _
-        (Limits.imageSubobject ((pullback (f l)).map (X.step i n).arrow)) =
-      Limits.imageSubobject ((pullback (f l)).map (Z.step i n).arrow)
-    rw [← pulled_eq_imageSubobject, ← pulled_eq_imageSubobject]
-    exact (mapIso_iff_pulled f hf _ _ _).mp (h i n) l
+    exact (he l).mpr fun i n ↦ (mapIso_iff_pulled f hf _ _ _).mp (h i n) l
   · intro h i n
-    apply (mapIso_iff_pulled f hf _ _ _).mpr
-    intro l
-    have H := (he l).mp (h l) i n
-    change Subobject.mapIsoToOrderIso _
-        (Limits.imageSubobject ((pullback (f l)).map (X.step i n).arrow)) =
-      Limits.imageSubobject ((pullback (f l)).map (Z.step i n).arrow) at H
-    rw [← pulled_eq_imageSubobject, ← pulled_eq_imageSubobject] at H
-    exact H
+    exact (mapIso_iff_pulled f hf _ _ _).mpr fun l ↦ (he l).mp (h l) i n
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

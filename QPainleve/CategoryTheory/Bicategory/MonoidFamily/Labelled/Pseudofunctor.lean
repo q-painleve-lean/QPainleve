@@ -30,14 +30,6 @@ variable {B : Type*} [Category* B] {F : LocallyDiscrete B ⥤ᵖ Cat.{v, u}}
     [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.LaxMonoidal]
     (A : MonoidFamily F) [F.HasMonoidalComparisons]
 
-private theorem modules_compIso_eq {x y z : B} (f : x ⟶ y) (g : y ⟶ z)
-    (k : x ⟶ z) (w : f ≫ g = k) (M : Mod (F.obj (.mk x)) (A.obj (.mk x)).X) :
-    (A.modules.compIso f g k w M).hom =
-      (A.reindexComp f.toLoc g.toLoc k.toLoc (by rw [← Quiver.Hom.comp_toLoc, w])).hom.app M := by
-  subst k
-  erw [compIso_hom, mapComp'_eq_mapComp]
-  rfl
-
 variable [∀ X, HasImages (F.obj X)] [∀ X, Balanced (F.obj X)]
     [∀ X, HasEqualizers (F.obj X)]
     [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.PreservesEpimorphisms]
@@ -65,23 +57,20 @@ each subobject to the corresponding one, contravariant for diagrams on an opposi
       erw [Labelled.forget_map, Labelled.comp_iso, Iso.trans_hom,
         labelledMap_map_iso, Functor.mapIso_hom, labelledComp_hom_app_iso,
         labelledId_hom_app_iso, Iso.app_hom]
-      have h := A.modules.compIso_id_comp_hom f M.W
+      have h := A.modules.mapComp'_hom_app_comp_map_mapId'_hom_app (𝟙 _) rfl f.toLoc M.W
+      rw [mapId'_eq_mapId] at h
       erw [Labelled.forget_map, Labelled.id_iso, Iso.refl_hom]
-      erw [modules_compIso_eq] at h
-      refine (congrArg (fun t ↦ t ≫
-        (A.modules.map f.toLoc).toFunctor.map (A.modules.idIso M.W).hom) h).trans ?_
-      erw [← Functor.map_comp, Iso.inv_hom_id, Functor.map_id]
-      rfl)
+      erw [← compIso_hom _ _ _ _ (Category.id_comp f), modules_compIso_eq] at h
+      exact h)
     (fun f M ↦ by
       apply (Labelled.forget (I := I) (G := G) (B := (A.obj (.mk _)).X)).map_injective
       erw [Labelled.forget_map, Labelled.comp_iso, Iso.trans_hom,
         labelledComp_hom_app_iso, labelledId_hom_app_iso, Iso.app_hom]
-      have h := A.modules.compIso_comp_id_hom f M.W
+      have h := A.modules.mapComp'_hom_app_comp_mapId'_hom_app (𝟙 _) rfl f.toLoc M.W
+      rw [mapId'_eq_mapId] at h
       erw [Labelled.forget_map, Labelled.id_iso, Iso.refl_hom]
-      erw [modules_compIso_eq] at h
-      exact (congrArg (fun t ↦ t ≫
-        (A.modules.idIso ((A.modules.map f.toLoc).toFunctor.obj M.W)).hom) h).trans
-          (Iso.inv_hom_id _))
+      erw [← compIso_hom _ _ _ _ (Category.comp_id f), modules_compIso_eq] at h
+      exact h)
 
 instance (X : LocallyDiscrete B) : IsGroupoid ((A.labelled I G).obj X) :=
   inferInstanceAs (IsGroupoid (Labelled I G (A.obj X).X))

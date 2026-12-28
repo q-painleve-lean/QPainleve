@@ -42,6 +42,13 @@ variable [HasImages (F.obj Y)]
     (A.map f).isMonHom_hom
   (F.map f).toFunctor.mapLabelled ⋙ Labelled.restrict (A.map f).hom
 
+/-- Reindexing factors through images under the base functor and restriction of scalars. -/
+theorem labelledMap_eq (f : X ⟶ Y) :
+    A.labelledMap I G f =
+      letI : IsMonHom (N := (F.map f).toFunctor.obj (A.obj X).X) (A.map f).hom :=
+        (A.map f).isMonHom_hom
+      (F.map f).toFunctor.mapLabelled ⋙ Labelled.restrict (A.map f).hom := by rfl
+
 variable {I G}
 
 @[simp] theorem labelledMap_obj_W (f : X ⟶ Y) (M : Labelled I G (A.obj X).X) :
@@ -92,10 +99,11 @@ variable {I G}
 end
 
 variable {I G} [HasImages (F.obj Y)] [HasImages (F.obj Z)]
-    [HasEqualizers (F.obj Y)] [HasEqualizers (F.obj Z)] [Balanced (F.obj Z)]
+    [HasEqualizers (F.obj Z)] [Balanced (F.obj Z)]
 
 private theorem comp_step (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
-    (w : f ≫ g = k) [(F.map g).toFunctor.PreservesEpimorphisms]
+    (w : f ≫ g = k) [∀ {M : F.obj X} (U : Subobject M),
+      Epi ((F.map g).toFunctor.map (factorThruImageSubobject ((F.map f).toFunctor.map U.arrow)))]
     (M : Labelled I G (A.obj X).X) (i : I) (n : G) :
     Subobject.mapIsoToOrderIso ((Mod.forget _).mapIso ((A.reindexComp f g k w).app M.W))
       (((A.labelledMap I G k).obj M).step i n) =
@@ -111,7 +119,8 @@ variable (I G)
 
 /-- The composition comparison lifts to all labelled steps. -/
 def labelledComp (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
-    (w : f ≫ g = k) [(F.map g).toFunctor.PreservesEpimorphisms] :
+    (w : f ≫ g = k) [∀ {M : F.obj X} (U : Subobject M),
+      Epi ((F.map g).toFunctor.map (factorThruImageSubobject ((F.map f).toFunctor.map U.arrow)))] :
     A.labelledMap I G k ≅ A.labelledMap I G f ⋙ A.labelledMap I G g :=
   NatIso.ofComponents (fun M ↦ (Groupoid.isoEquivHom _ _).symm
     ⟨(A.reindexComp f g k w).app M.W, A.comp_step f g k w M⟩)
@@ -120,12 +129,14 @@ def labelledComp (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
 variable {I G}
 
 @[simp] theorem labelledComp_hom_app_iso (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
-    (w : f ≫ g = k) [(F.map g).toFunctor.PreservesEpimorphisms]
+    (w : f ≫ g = k) [∀ {M : F.obj X} (U : Subobject M),
+      Epi ((F.map g).toFunctor.map (factorThruImageSubobject ((F.map f).toFunctor.map U.arrow)))]
     (M : Labelled I G (A.obj X).X) :
     ((A.labelledComp I G f g k w).hom.app M).iso = (A.reindexComp f g k w).app M.W := by rfl
 
 @[simp] theorem labelledComp_inv_app_iso (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
-    (w : f ≫ g = k) [(F.map g).toFunctor.PreservesEpimorphisms]
+    (w : f ≫ g = k) [∀ {M : F.obj X} (U : Subobject M),
+      Epi ((F.map g).toFunctor.map (factorThruImageSubobject ((F.map f).toFunctor.map U.arrow)))]
     (M : Labelled I G (A.obj X).X) :
     ((A.labelledComp I G f g k w).inv.app M).iso =
       ((A.reindexComp f g k w).app M.W).symm := by rfl

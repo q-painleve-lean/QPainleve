@@ -51,7 +51,9 @@ abbrev baseChange (f : X ⟶ Y) : F Y ⥤ F X :=
 /-- Reindexing before imposing the conditions gives the underlying labelled object
 of the filtered base change. -/
 theorem obj_eq (f : X ⟶ Y) (M : F Y) :
-    (A.labelledMap I ℤ f.op.toLoc).obj M.obj = ((E.baseChange w d e f).obj M).obj := by rfl
+    (A.labelledMap I ℤ f.op.toLoc).obj M.obj = ((E.baseChange w d e f).obj M).obj := by
+  rw [Pseudofunctor.MonoidFamily.labelledMap_eq]
+  rfl
 
 instance : (E.property w d e).IsClosedUnderMapObj where
   map_obj {X Y M} hM f := by
