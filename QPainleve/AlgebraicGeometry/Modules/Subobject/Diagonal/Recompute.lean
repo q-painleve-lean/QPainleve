@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Map
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Quotient
-public import QPainleve.CategoryTheory.Subobject.Diagonal.Obstruction
+public import QPainleve.CategoryTheory.Subobject.Diagonal.Naturality
 import QPainleve.CategoryTheory.Subobject.Diagonal.Transition
 
 /-! # Recomputing transitions and their kernels under pullback -/
@@ -42,7 +42,8 @@ of the original kernels is required. -/
 @[reassoc]
 theorem pulledIntervalKernelIso_hom_map :
     (pulledIntervalKernelIso g he hm h hv).hom ≫
-        kernel.map _ _ _ _ ((pullback g).map_intervalRestriction_naturality h h' u v).symm =
+        kernel.map _ _ _ _
+          ((pullback g).map_commSq ⟨intervalRestriction_naturality h h' u v⟩).w.symm =
       ofLE _ _ (iInf_mono (incl u U U')) ≫ (pulledIntervalKernelIso g he' hm' h' hv').hom := by
   rw [← cancel_mono (kernel.ι _ ≫ (pulledInfIso g he' hm').hom)]
   simp [map_ofLE_pulledInfIso_hom g v he he' hm' hm]

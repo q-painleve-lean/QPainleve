@@ -27,6 +27,10 @@ def intervalProductMap :
     (∏ᶜ fun i ↦ cokernel (ofLE _ _ (h i))) ⟶ ∏ᶜ fun i ↦ cokernel (ofLE _ _ (h' i)) :=
   Limits.Pi.map fun i ↦ intervalMap (h i) (h' i) (u i) (v i)
 
+theorem intervalProductMap_def :
+    intervalProductMap h h' u v =
+      Limits.Pi.map (fun i ↦ intervalMap (h i) (h' i) (u i) (v i)) := by rfl
+
 @[reassoc (attr := simp)]
 theorem intervalProductMap_π (i : I) :
     intervalProductMap h h' u v ≫ Pi.π _ i =

@@ -20,8 +20,7 @@ namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     {M : C} {I : Type*} [HasProductsOfShape I C] [HasProductsOfShape I D]
-    (F : C ⥤ D) [F.PreservesZeroMorphisms] [PreservesFiniteColimits F]
-    [PreservesLimitsOfShape (Discrete I) F]
+    (F : C ⥤ D) [F.PreservesZeroMorphisms]
 
 local notation "img" U:arg =>
   fun i ↦ imageSubobject (CategoryTheory.Functor.map F (Subobject.arrow (U i)))
@@ -29,11 +28,15 @@ local notation "img" U:arg =>
 section
 
 variable {U U' : I → Subobject M} (u : U ≤ U')
+    [∀ i, PreservesColimit (parallelPair (U i).arrow 0) F]
+    [∀ i, PreservesColimit (parallelPair (U' i).arrow 0) F]
+    [PreservesLimit (Discrete.functor fun i ↦ cokernel (U i).arrow) F]
+    [PreservesLimit (Discrete.functor fun i ↦ cokernel (U' i).arrow) F]
 
 local notation "p" =>
   ((fun i ↦ Functor.monotone_imageSubobject_map_arrow F M (u i)) : (img U) ≤ (img U'))
 
-/-- Transition on the product of principal parts after right exact base change. -/
+/-- Transition on the product of principal parts under preservation of its presentations. -/
 @[reassoc]
 theorem map_quotientProductProjection :
     F.map (quotientProductProjection u) ≫ (F.mapQuotientProductIso U').hom =
@@ -44,10 +47,16 @@ theorem map_quotientProductProjection :
     quotientProductProjection_π, map_comp, Category.assoc, Category.assoc,
     quotientProductProjection_π, mapQuotientProductIso_hom_π_assoc]
   congr 1
+  have he : Epi (F.map (cokernel.π (U i).arrow)) := by
+    rw [← epi_comp_iff_of_isIso _ (F.mapCokernelArrowIso (U i)).hom,
+      map_π_mapCokernelArrowIso_hom]
+    infer_instance
   rw [← cancel_epi (F.map (cokernel.π (U i).arrow)), ← Category.assoc, ← map_comp]
   simp
 
 end
+
+variable [PreservesFiniteColimits F] [PreservesLimitsOfShape (Discrete I) F]
 
 section
 

@@ -24,6 +24,9 @@ variable {S T S' T' S'' T'' : Subobject M}
 def intervalMap : cokernel (ofLE S T h) ⟶ cokernel (ofLE S' T' h') :=
   cokernel.map _ _ (ofLE _ _ u) (ofLE _ _ v) (by simp)
 
+theorem intervalMap_def :
+    intervalMap h h' u v = cokernel.map _ _ (ofLE _ _ u) (ofLE _ _ v) (by simp) := by rfl
+
 @[reassoc (attr := simp)]
 theorem π_intervalMap :
     cokernel.π (ofLE _ _ h) ≫ intervalMap h h' u v =

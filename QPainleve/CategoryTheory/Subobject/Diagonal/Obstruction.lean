@@ -26,14 +26,6 @@ variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
     [HasCoproducts.{w} C]
 
-omit [Abelian D] in
-/-- The transition square for the actual images of the two interval differentials. -/
-@[reassoc]
-theorem map_intervalRestriction_naturality :
-    F.map (ofLE _ _ (iInf_mono v)) ≫ F.map (intervalRestriction h') =
-      F.map (intervalRestriction h) ≫ F.map (intervalProductMap h h' u v) := by
-  rw [← map_comp, ← map_comp, intervalRestriction_naturality h h' u v]
-
 variable [F.PreservesZeroMorphisms] [PreservesFiniteColimits F] [HasProductsOfShape I D]
     [PreservesLimitsOfShape (Discrete I) F]
 
@@ -49,7 +41,7 @@ auxiliary intersection needs to be preserved by the functor. -/
 @[reassoc]
 theorem cokernelMapIntervalRestrictionIso_naturality [Epi (quotientDiagonal V)]
     [Epi (quotientDiagonal V')] :
-    cokernel.map _ _ _ _ (F.map_intervalRestriction_naturality h h' u v) ≫
+    cokernel.map _ _ _ _ (F.map_commSq ⟨intervalRestriction_naturality h h' u v⟩).w ≫
         (F.cokernelMapIntervalRestrictionIso h').hom =
       (F.cokernelMapIntervalRestrictionIso h).hom ≫
         cokernel.map (quotientDiagonal (img U)) (quotientDiagonal (img U')) (𝟙 _)

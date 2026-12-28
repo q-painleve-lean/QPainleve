@@ -20,8 +20,7 @@ universe w
 
 namespace CategoryTheory.Subobject
 
-variable {C : Type*} [Category* C] [Abelian C] [LocallySmall.{w} C] [WellPowered.{w} C]
-    [HasWidePullbacks.{w} C] [HasCoproducts.{w} C] {M : C}
+variable {C : Type*} [Category* C] [Abelian C] {M : C}
 
 variable {I : Type*} [HasProductsOfShape I C]
     {U V : I → Subobject M} (h : U ≤ V)
@@ -34,20 +33,16 @@ def intervalProductIsKernel :
     IsLimit (KernelFork.ofι (j) (show (j) ≫ quotientProductProjection h = 0 by simp)) :=
   kernel.isoKernel _ _ (intervalProductIso h) rfl
 
+variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
+    [HasCoproducts.{w} C]
+
 /-- The diagonal at U pulls back along the inclusion of interval products
 to the differential computing the finite interval. -/
 theorem isPullback_quotientDiagonal :
     IsPullback (⨅ i, V i : Subobject M).arrow (intervalRestriction h) (quotientDiagonal U)
       (j) := by
-  have he : kernelSubobject (quotientDiagonal U ≫ quotientProductProjection h) = ⨅ i, V i := by
-    rw [quotientDiagonal_projection, kernelSubobject_quotientDiagonal]
-  have hw : (⨅ i, V i : Subobject M).arrow ≫ quotientDiagonal U ≫
-      quotientProductProjection h = 0 := by
-    rw [← he, kernelSubobject_arrow_comp]
-  have ht : IsLimit (KernelFork.ofι (⨅ i, V i : Subobject M).arrow hw) := by
-    refine KernelFork.IsLimit.ofι' _ _ fun x hx ↦ ⟨factorThru _ x ?_, factorThru_arrow _ _ _⟩
-    rw [← he, kernelSubobject_factors_iff]
-    exact hx
+  have ht := kernel.isoKernel (quotientDiagonal U ≫ quotientProductProjection h)
+    (⨅ i, V i : Subobject M).arrow (intersectionIso h) (intersectionIso_hom_ι h)
   exact IsPullback.of_bot (by simpa using IsPullback.of_isLimit_kernelFork ht)
     (intervalRestriction_comp h).symm (IsPullback.of_isLimit_kernelFork (intervalProductIsKernel h))
 
