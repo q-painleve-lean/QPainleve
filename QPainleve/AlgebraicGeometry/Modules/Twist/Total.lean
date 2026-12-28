@@ -43,10 +43,6 @@ instance [∀ m, (F.obj m).IsQuasicoherent] : (twistedTotal F a).X.IsQuasicohere
 abbrev ιTwistedTotal (i : M) : F.obj (deg i) ⟶ (twistedTotal F a).X :=
   (twist F a).ιTotalMon i
 
-/-- Each weight is a split summand of the twisted total algebra. -/
-theorem ιTwistedTotal_isSplitMono (i : M) : IsSplitMono (ιTwistedTotal F a i) :=
-  Limits.isSplitMono_sigma_ι («C» := Y.Modules) _ _
-
 /-- Twisting changes only the multiplication on the underlying coproduct. -/
 theorem twistedTotal_X : (twistedTotal F a).X = F.totalMon.X :=
   (twist F a).totalMon_X.trans F.totalMon_X.symm

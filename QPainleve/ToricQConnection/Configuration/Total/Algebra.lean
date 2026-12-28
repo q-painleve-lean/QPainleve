@@ -130,7 +130,7 @@ theorem boundarySection_isSplitMono (X : ∫ᶜ (configurationStack k o v d root
   have H (B D₀ : X.base.left.Modules) (e : B ≅ 𝟙_ X.base.left.Modules)
       (g : B ⟶ D₀) (hg : IsSplitMono g) : IsSplitMono (e.inv ≫ g) := by infer_instance
   exact H _ _ (boundaryEvaluation k o v d roots X.fiber a) (j X (o.intersectionForm (v a)))
-    (ιTwistedTotal_isSplitMono _ _ _)
+    (Limits.isSplitMono_sigma_ι («C» := X.base.left.Modules) _ _)
 
 local notation "E" => rayEvaluation k o v d roots
 

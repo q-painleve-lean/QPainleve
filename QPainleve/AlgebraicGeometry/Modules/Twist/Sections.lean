@@ -36,7 +36,7 @@ theorem ιTwistedTotal_baseChange_eq_iff (m : M) {U : X.Modules}
     (s : U ⟶ K.obj ⟨m⟩) (t : U ⟶ (pullback f).obj (L.obj ⟨m⟩)) :
     (s ≫ ιTwistedTotal K b m) ≫ (twistedTotalBaseChange a b h τ).hom =
       t ≫ (pullback f).map (ιTwistedTotal L a m) ↔ s ≫ τ.app ⟨m⟩ = t := by
-  have : IsSplitMono (ιTwistedTotal L a m) := ιTwistedTotal_isSplitMono L a m
+  have : IsSplitMono (ιTwistedTotal L a m) := Limits.isSplitMono_sigma_ι _ _
   erw [Category.assoc, ιTwistedTotal_baseChange, ← Category.assoc]
   exact cancel_mono ((pullback f).map (ιTwistedTotal L a m))
 
