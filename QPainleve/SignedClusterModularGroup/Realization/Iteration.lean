@@ -190,7 +190,7 @@ private theorem exists_permutation_step (w : Word B E) (P : ChargeSeed B N)
       (b := b) (hΦ := Q.regular) (T := Q.cycle) (o := Q.origin) (J := Q.inclusion) (by
         rw [← hC]
         intro c
-        exact (Q.hasNodalModel_iff _ _).mp (hasNodalModel_stepSource Q models c))
+        exact (hasNodalModel_stepSource Q models c).exists_isNodalContraction)
   let Q' : CompleteToricPresentation k₀ i b r L γ := { Q with
     rays := Q.rays ∘ σ
     inclusion := (LinearMap.prodMap LinearMap.id

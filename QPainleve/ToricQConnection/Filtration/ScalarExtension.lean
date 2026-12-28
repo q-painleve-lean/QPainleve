@@ -83,6 +83,17 @@ namespace QPainleve.ToricQConnection
 
 universe w
 
+/-- The universal separation test includes separation on the original module. -/
+theorem UniversalSteps.separated_self
+    {R : Type w} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
+    {ι : Type*} [Fintype ι] {d : ι → ℤ} {P : ι → ℤ → Submodule R M}
+    (H : UniversalSteps.{w} d P) (i : ι) : ⨅ n, P i n = ⊥ := by
+  refine eq_bot_iff.mpr fun x hx ↦ ?_
+  have he : (1 : R) ⊗ₜ[R] x ∈ ⨅ n, (P i n).baseChange R :=
+    (mem_iInf _).mpr fun n ↦ tmul_mem_baseChange_of_mem _ ((mem_iInf _).mp hx n)
+  rw [H.separated, Submodule.mem_bot] at he
+  simpa using congrArg (TensorProduct.lid R M) he
+
 variable [Fintype ι] {Λ : Type*} {A : Λ → Module.End R M} {wgt : Λ → ι → ℤ}
     {Z : ι → Module.End R M} {d : ι → ℤ} {q : Rˣ} {t : ι → Rˣ}
     {P : ι → ℤ → Submodule R M}

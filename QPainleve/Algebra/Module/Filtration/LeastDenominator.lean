@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.Algebra.Module.Filtration.Denominator
-import QPainleve.Algebra.Module.Filtration.GradeRestriction
+import QPainleve.Algebra.Module.Filtration.Grade.Restriction
 import TauCeti.LinearAlgebra.Submodule.Filtration
 
 /-! # Least denominators for changes of filtration bounds -/

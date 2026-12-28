@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Notation
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.CycleAction
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Restriction
-public import QPainleve.AlgebraicGeometry.Curves.Node.Reindex
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.Fan.Presentation.Genus
 
@@ -63,7 +61,7 @@ noncomputable def IsEffectiveCartier.anticanonicalBoundaryPeriod
     (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X)) :
     withRationalSurface[k₀,X,Multiplicative (D.boundaryOrthogonal k₀) →* k₀ˣ] :=
   withRationalSurface[k₀,X,hD.boundaryPeriod
-    (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A.endpoint_eq]
+    (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A]
 
 /-- The anticanonical character agrees with the general boundary period for any
 proof of genus zero of the normalized components. -/
@@ -72,7 +70,7 @@ theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_eq_boundaryPeriod
     (gD : ∀ v : irreducibleComponents (D.subscheme.singularLocus k₀).blowup,
       (D.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0) :
     withRationalSurface[k₀,X,
-      hD.anticanonicalBoundaryPeriod A hK = hD.boundaryPeriod gD A.endpoint_eq] :=
+      hD.anticanonicalBoundaryPeriod A hK = hD.boundaryPeriod gD A] :=
   (rfl)
 
 /-- Changing the initial component of a numbered boundary preserves the period. -/
@@ -80,26 +78,16 @@ theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_eq_boundaryPeriod
     (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X)) (a : ZMod n) :
     withRationalSurface[k₀,X,∀ x : Multiplicative (D.boundaryOrthogonal k₀),
       hD.anticanonicalBoundaryPeriod (A.rotate a) hK x = hD.anticanonicalBoundaryPeriod A hK x] :=
-  withRationalSurface[k₀,X,fun x ↦ by
-    have g := hD.genus_blowupComponent_eq_zero_of_anticanonical A hK
-    rw [hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod (A.rotate a) hK g,
-      hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod A hK g,
-      IsEffectiveCartier.boundaryPeriod_apply, IsEffectiveCartier.boundaryPeriod_apply]
-    refine Eq.trans ?_ (Scheme.nodalPicardCycleMulEquiv_rotate A.endpoint_eq a
-      (hD.restrictBoundaryOrthogonal g x))
-    congr 2 <;> simp only [A.rotate_edge, A.rotate_order, A.rotate_vertex]]
+  withRationalSurface[k₀,X,fun x ↦ DFunLike.congr_fun
+    (hD.boundaryPeriod_rotate (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A a) x]
 
 /-- Reversing the branch order inverts the period. -/
 @[simp] theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_reverse
     (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X)) :
     withRationalSurface[k₀,X,∀ x : Multiplicative (D.boundaryOrthogonal k₀),
       hD.anticanonicalBoundaryPeriod A.reverse hK x = (hD.anticanonicalBoundaryPeriod A hK x)⁻¹] :=
-  withRationalSurface[k₀,X,fun x ↦ by
-    have g := hD.genus_blowupComponent_eq_zero_of_anticanonical A hK
-    rw [hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod A.reverse hK g,
-      hD.anticanonicalBoundaryPeriod_eq_boundaryPeriod A hK g,
-      IsEffectiveCartier.boundaryPeriod_apply, IsEffectiveCartier.boundaryPeriod_apply]
-    exact A.nodalPicardCycleMulEquiv_reverse _]
+  withRationalSurface[k₀,X,fun x ↦ DFunLike.congr_fun
+    (hD.boundaryPeriod_reverse (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A) x]
 
 /-- The period is trivial precisely for classes restricting trivially to the boundary. -/
 @[simp] theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_eq_one_iff
@@ -107,6 +95,6 @@ theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_eq_boundaryPeriod
     withRationalSurface[k₀,X,∀ x : Multiplicative (D.boundaryOrthogonal k₀),
       hD.anticanonicalBoundaryPeriod A hK x = 1 ↔ pullback D.subschemeι x.toAdd.val.toMul = 1] :=
   withRationalSurface[k₀,X,hD.boundaryPeriod_eq_one_iff
-    (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A.endpoint_eq]
+    (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A]
 
 end AlgebraicGeometry.Scheme.IdealSheafData

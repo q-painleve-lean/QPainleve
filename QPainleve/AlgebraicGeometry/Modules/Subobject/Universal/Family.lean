@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Descent
-import QPainleve.CategoryTheory.Subobject.Image
 import QPainleve.CategoryTheory.Sites.UniversalTest
 
 /-!

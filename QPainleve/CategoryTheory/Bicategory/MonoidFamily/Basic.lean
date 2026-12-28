@@ -183,6 +183,15 @@ transition functors reduce to internal modules and restriction of scalars. -/
     ((A.modules.mapId X).inv.toNatTrans.app M).hom = (F.mapId X).inv.toNatTrans.app M.X :=
   A.reindexId_inv_app_hom M
 
+/-- The composition comparison at a specified representative is ordinary module reindexing. -/
+theorem modules_compIso_eq {x y z : B} (f : x ⟶ y) (g : y ⟶ z)
+    (k : x ⟶ z) (w : f ≫ g = k) (M : Mod (F.obj (.mk x)) (A.obj (.mk x)).X) :
+    (A.modules.compIso f g k w M).hom =
+      (A.reindexComp f.toLoc g.toLoc k.toLoc (by rw [← Quiver.Hom.comp_toLoc, w])).hom.app M := by
+  subst k
+  erw [compIso_hom, mapComp'_eq_mapComp]
+  rfl
+
 @[simp] theorem modules_mapComp_hom_app_hom (f : X ⟶ Y) (g : Y ⟶ Z)
     (M : Mod (F.obj X) (A.obj X).X) :
     ((A.modules.mapComp f g).hom.toNatTrans.app M).hom =

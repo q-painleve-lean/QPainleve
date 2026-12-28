@@ -42,8 +42,6 @@ local notation "D[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
   (Fan.boundaryIdealSheaf Φ coeff)
 local notation "Pic[" coeff "," Φ "," r "]" =>
   Additive (LineBundleClass (Fan.finiteFanScheme coeff Φ)) × (Fin r → ℤ)
-local notation "centers" c:arg => (fun j : Fin _ ↦ c (ofAdd (Pi.single j 1)))
-local notation "model[" b "," s "," c "]" => Sigma.fst (Fan.internalBlowupTower k₀ b s (centers c))
 
 variable [PrestableFamily (D[k₀,Φ] ↘ Spec (.of k₀))]
   {α : Type*} {a : α → (D[k₀,Φ] ↘ Spec (.of k₀)).smoothLocus}
@@ -58,10 +56,7 @@ numbered rays. The existing order of the centers is retained, including repeated
 centers. -/
 theorem exists_subdivision_for_pivot (hc : Φ.IsComplete) (k : Fin r)
     (p : ∀ t, ContractedToricFiber b s hΦ T o J (χ t) (P t))
-    (hP : ∀ t, ∃ (Y : Scheme) (j : ℕ) (R : BlowupTower (P t).surface j Y)
-      (e : Y ≅ model[b,s,χ t]),
-      IsNodalBoundaryTower (P t).boundaryIdeal ((P t).surface ↘ S) (𝟙 _) R ∧
-        (p t).projection = e.inv ≫ R.toBase) :
+    (hP : ∀ t, (p t).IsNodalContraction) :
     ∃ (Ψ : Fan i) (h : Ψ.IsSubdivision Φ) (hΨ : Ψ.IsRegular) (hc' : Ψ.IsComplete),
       letI := hc'.nonempty_cones
       hull ℝ {i (-(h.liftRay (s k)).primitiveGenerator)} ∈ Ψ.cones ∧
@@ -71,11 +66,8 @@ theorem exists_subdivision_for_pivot (hc : Φ.IsComplete) (k : Fin r)
         ∃ (U : Scheme.NodalCycleNumbering (Empty.elim : Empty → (D[k₀,Ψ] ↘
           S).smoothLocus) l) (o' : ZMod l),
           ∀ t, ∃ (q : ContractedToricFiber b (h.liftRay ∘ s) hΨ U o'
-            ((h.internalBlowupPicardPullback k₀).comp J) (χ t) (P t))
-            (Y : Scheme) (j : ℕ) (R : BlowupTower (P t).surface j Y)
-            (e : Y ≅ model[b,h.liftRay ∘ s,χ t]),
-            IsNodalBoundaryTower (P t).boundaryIdeal ((P t).surface ↘ S) (𝟙 _) R ∧
-              q.projection = e.inv ≫ R.toBase ∧
+            ((h.internalBlowupPicardPullback k₀).comp J) (χ t) (P t)),
+            q.IsNodalContraction ∧
               q.boundaryMap = h.boundaryMap k₀ ≫ (p t).boundaryMap ∧
               ∀ j : ZMod n,
                 q.numberedBoundaryRays j = h.liftRay ((p t).numberedBoundaryRays j) := by
@@ -87,8 +79,8 @@ theorem exists_subdivision_for_pivot (hc : Φ.IsComplete) (k : Fin r)
   let : PrestableFamily (D[k₀,Ψ] ↘ S) := hpre
   obtain ⟨U, o', _, _, hq⟩ := hdata Empty.elim
   refine ⟨hpre, l, hl, U, o', fun t ↦ ?_⟩
-  obtain ⟨q, Y, j, R, e, hR, hproj, hboundary⟩ := hq t
-  exact ⟨q, Y, j, R, e, hR, hproj, hboundary,
+  obtain ⟨q, hnodal, hboundary⟩ := hq t
+  exact ⟨q, hnodal, hboundary,
     (p t).numberedBoundaryRays_subdivision h q hboundary⟩
 
 end QPainleve.SignedClusterModularGroup.ContractedToricFiber

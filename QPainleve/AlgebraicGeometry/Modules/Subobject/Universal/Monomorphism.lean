@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Fpqc
-public import QPainleve.CategoryTheory.Subobject.Image
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 
 /-!
 # Universal monicity over fpqc covering families

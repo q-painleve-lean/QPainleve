@@ -48,6 +48,13 @@ theorem singularLocusIso_hom_subschemeι :
       (X.singularLocus R).subschemeι ≫ e.hom := by
   simp [singularLocusIso]
 
+/-- An isomorphism of curves lifts to the blowups of their singular loci. -/
+theorem singularLocusBlowupCommSq :
+    CommSq (X.singularLocus R).blowupToBase
+      (Scheme.singularLocusBlowupIso (R := R) e (comp_over _ _)).hom e.hom
+      (Y.singularLocus R).blowupToBase :=
+  ⟨(Scheme.singularLocusBlowupIso_hom_blowupToBase (R := R) e (comp_over _ _)).symm⟩
+
 /-- An isomorphism of relative curves identifies their branch schemes. -/
 def branchSchemeIso : X.branchScheme R ≅ Y.branchScheme R :=
   (X.isPullback_branchScheme R).isoPullback ≪≫
@@ -55,7 +62,7 @@ def branchSchemeIso : X.branchScheme R ≅ Y.branchScheme R :=
       (e.singularLocusIso (R := R)).hom
       (Scheme.singularLocusBlowupIso (R := R) e (comp_over _ _)).hom e.hom
       (e.singularLocusIso_hom_subschemeι (R := R)).symm
-      (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := R) e (comp_over _ _)).symm) ≪≫
+      (e.singularLocusBlowupCommSq (R := R)).w) ≪≫
     (Y.isPullback_branchScheme R).isoPullback.symm
 
 /-- The isomorphism of branch schemes covers the isomorphism of singular subschemes. -/

@@ -152,9 +152,10 @@ theorem comp_contractedXEvaluation_eq_of_matching_markings
   have hperiod :
       orderedBoundaryPeriod K hΦ b s C (center c) =
       orderedBoundaryPeriod K hΦ b s C (center d) := by
-    have hsign : (1 : ℤˣ) ≠ -1 := by decide
-    rw [hact, DihedralGroup.cycleOrientationSign_r, ite_eq_right hsign, hperiodD, hperiodE] at hmark
-    exact hmark
+    apply MonoidHom.ext
+    intro x
+    simpa only [hact, DihedralGroup.cycleOrientationSign_r, Units.val_one, pow_apply, zpow_one,
+      hperiodD, hperiodE] using DFunLike.congr_fun hmark x
   have hcenters := (orderedBoundaryPeriod_eq_iff K hΦ b s C u hvertices hdet hnodes _ _).mp hperiod
   exact comp_contractedXEvaluation_eq_of_eq_center_character K b s hΦ c d hc hCartierE
     hP hQ e e' hp hq (by simpa only [comap_comp] using hD) (by simpa only [comap_comp] using hE)

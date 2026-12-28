@@ -8,10 +8,8 @@ module
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
-import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Presentation.Canonical
 import QPainleve.SignedClusterModularGroup.Realization.Boundary
-import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 
 /-!
 # Anticanonical marked fibers
@@ -54,16 +52,14 @@ theorem hasToricPresentation (h : Q.HasNodalModel c M) :
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
-  obtain ⟨p, Y, d, T, e, hT, hp⟩ := (Q.hasNodalModel_iff c M).mp h
+  obtain ⟨p, Y, d, T, e, hT, hp⟩ := h.exists_isNodalContraction
   refine ToricPresentation.hasToricPresentation
     ⟨Q.fan, Q.regular, Q.complete, Q.rays, _, d, Y, T, hT, e.symm,
       ?_, ?_⟩
   · simpa only [Iso.symm_hom, Category.assoc] using
       (congrArg (· ≫ M.surface ↘ S) hp).symm.trans p.projection_over
   · rw [← radical_comap_of_isOpenImmersion, ← comap_comp, Iso.symm_hom, ← hp]
-    have hR := radical_eq_comap_internalBlowupBoundary_of_support_eq k b Q.rays _
-      (Iso.refl _) (by simpa only [Iso.refl_hom, comap_id] using p.support_comap)
-    simpa only [Iso.refl_hom, comap_id] using hR
+    exact p.radical_comap_projection
 
 /-- The Cartier boundary of an ordered marked nodal fiber is anticanonical. -/
 theorem canonicalClass (h : Q.HasNodalModel c M) :

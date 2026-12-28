@@ -198,8 +198,8 @@ theorem exists_iso_of_signed_boundary_period_of_toric_contractions
       (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
     (hOrth : ∀ x : E.boundaryOrthogonal k₀, G x.val ∈ D.boundaryOrthogonal k₀)
     (hperiod : ∀ x : E.boundaryOrthogonal k₀,
-      hE.boundaryPeriod gE A'.endpoint_eq (ofAdd x) =
-        hD.boundaryPeriod gD A.endpoint_eq (ofAdd ⟨G x.val, hOrth x⟩) ^
+      hE.boundaryPeriod gE A' (ofAdd x) =
+        hD.boundaryPeriod gD A (ofAdd ⟨G x.val, hOrth x⟩) ^
           (DihedralGroup.cycleOrientationSign act : ℤ))
     (j : ZMod m)
     (hj : f(D, T) (C.componentGenericPoint j) = A.componentGenericPoint 0)
