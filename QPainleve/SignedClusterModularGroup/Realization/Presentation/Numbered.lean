@@ -10,7 +10,6 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Numbered
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Reference
 
 import QPainleve.Algebra.Cluster.Word.Reindex
-import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
