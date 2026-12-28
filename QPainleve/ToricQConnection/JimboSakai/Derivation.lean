@@ -49,7 +49,7 @@ theorem evolution {w : K} (hw : w ≠ 0) (hm : p.moving w ≠ 0)
     (hc : p.Presents A c) (hd : p.shift.Presents B d)
     (hslope : p.κ₂ * c.W ≠ 0) (hy : p.fixed c.Y ≠ 0)
     (hy' : p.shift.moving d.Y ≠ 0 ∨ p.fixed d.Y ≠ 0)
-    (hz' : (d.Z - p.b₃) * (d.Z - p.b₄) ≠ 0) :
+    (hz' : d.Z - p.b₃ ≠ 0) :
     c.Y * d.Y / (p.a₃ * p.a₄) =
       (d.Z - p.s * p.b₁) * (d.Z - p.s * p.b₂) / ((d.Z - p.b₃) * (d.Z - p.b₄)) ∧
     c.Z * d.Z / (p.b₃ * p.b₄) = p.moving c.Y / p.fixed c.Y ∧
@@ -57,9 +57,7 @@ theorem evolution {w : K} (hw : w ≠ 0) (hm : p.moving w ≠ 0)
   have hz₀ := hz
   rw [moving_def, zero_sub, zero_sub, neg_mul_neg, mul_ne_zero_iff] at hz₀
   have hb := balanced_of_det (mul_ne_zero_iff.mp hz₀.1).1.isUnit.isRegular.left hdet h₀'
-  have hu := hθ
-  rw [← (balanced_iff p).mp hb] at hu
-  have hk := (mul_ne_zero_iff.mp (mul_ne_zero_iff.mp hu).1).1
+  have hk := mul_ne_zero_iff.mpr (hb.factors_ne_zero hθ).1.1
   have hs := (sub_ne_zero.mpr hsep).isUnit.isRegular.left
   have ha := eq_before_of_poles (E := E) hs hA
     (by rw [Spectrum.det_left ht he, moving_def, sub_self, zero_mul])
@@ -75,7 +73,6 @@ theorem evolution {w : K} (hw : w ≠ 0) (hm : p.moving w ≠ 0)
   have hqκ := mul_ne_zero hq (mul_ne_zero_iff.mp hk).1
   exact ⟨H.first_equation hc hd HZ hb hslope hq hθ hz',
     H.second_equation hc HZ hslope hqκ hy,
-    hc.gauge_equation hd HZ hslope hqκ
-      (mul_ne_zero_iff.mp hz').2⟩
+    hc.gauge_equation hd HZ hslope hqκ⟩
 
 end QPainleve.ToricQConnection.JimboSakai.Parameters

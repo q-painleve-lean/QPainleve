@@ -62,6 +62,9 @@ variable {R : Type*} [CommRing R] (p : Parameters R)
 /-- Advance the time parameter by multiplication by `q`. -/
 def shift : Parameters R := { p with s := p.q * p.s }
 
+/-- The shift changes just the time component. -/
+theorem shift_def : p.shift = { p with s := p.q * p.s } := by rfl
+
 @[simp] theorem shift_q : p.shift.q = p.q := by rfl
 
 @[simp] theorem shift_s : p.shift.s = p.q * p.s := by rfl

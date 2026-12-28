@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.JimboSakai.Rotation
+import QPainleve.LinearAlgebra.Matrix.Pencil
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 import TauCeti.LinearAlgebra.Matrix.Adjugate.FinTwo
 
@@ -67,12 +68,6 @@ private theorem after_sub {q : R} {L : Matrix (Fin 2) (Fin 2) R} (x : R) :
   rw [after_def, factor_def, mul_sub, Matrix.mul_smul, mul_one, smul_add, smul_smul,
     add_mul, Matrix.smul_mul, smul_sub, smul_sub, sq]
   abel
-
-private theorem linear_vanish {x : R} (hx : IsLeftRegular x) (h₀ : E * N = 0)
-    (h : (x • 1 - E) * (x • M + N) = 0) : x • M + N = E * M := by
-  rw [sub_mul, Matrix.smul_mul, one_mul, mul_add E, h₀, add_zero, Matrix.mul_smul,
-    sub_eq_zero] at h
-  exact hx.matrix h
 
 /-- Among quadratic equations with the same leading coefficient, the
 horizontal equation forces the reversed product. The two test points and their difference

@@ -59,19 +59,21 @@ theorem b₄_def : p.b₄ = 1 / p.κ₂ := by rfl
 
 variable {p} {E L : Matrix (Fin 2) (Fin 2) K} {c d : Coordinates K}
 
+/-- The nonzero spectral product forces both leading coefficients and all four roots
+to be nonzero. -/
+theorem Balanced.factors_ne_zero (hb : p.Balanced) (ht : p.θ₁ * p.θ₂ ≠ 0) :
+    ((p.κ₁ ≠ 0 ∧ p.κ₂ ≠ 0) ∧ (p.a₁ ≠ 0 ∧ p.a₂ ≠ 0)) ∧ (p.a₃ ≠ 0 ∧ p.a₄ ≠ 0) := by
+  simpa only [← (balanced_iff p).mp hb, mul_ne_zero_iff] using ht
+
 /-- The auxiliary constraint, including the factor of `q` from the last label. -/
 theorem Balanced.ratio (hb : p.Balanced) (hq : p.q ≠ 0)
     (ht : p.θ₁ * p.θ₂ ≠ 0) :
     p.b₁ * p.b₂ / (p.b₃ * p.b₄) = p.q * p.a₁ * p.a₂ / (p.a₃ * p.a₄) := by
-  rw [balanced_iff] at hb
+  obtain ⟨⟨⟨hk₁, hk₂⟩, _⟩, ha₃, ha₄⟩ := hb.factors_ne_zero ht
   obtain ⟨h₁, h₂⟩ := mul_ne_zero_iff.mp ht
-  have hu := ht
-  rw [← hb] at hu
-  obtain ⟨hu₁, ha⟩ := mul_ne_zero_iff.mp hu
-  have hk := (mul_ne_zero_iff.mp hu₁).1
-  obtain ⟨hk₁, hk₂⟩ := mul_ne_zero_iff.mp hk
+  rw [balanced_iff] at hb
   rw [b₁, b₂, b₃, b₄, one_div, one_div, ← mul_inv,
-    div_eq_div_iff (inv_ne_zero (mul_ne_zero (mul_ne_zero hq hk₁) hk₂)) ha]
+    div_eq_div_iff (inv_ne_zero (mul_ne_zero (mul_ne_zero hq hk₁) hk₂)) (mul_ne_zero ha₃ ha₄)]
   field_simp
   linear_combination p.a₁ * p.a₂ * hb
 
@@ -90,16 +92,26 @@ theorem Spectrum.second_equation (hw : p.κ₂ * c.W ≠ 0) (hq : p.q * p.κ₁ 
     mul_comm _ (_⁻¹)]
   simp only [← mul_assoc, inv_mul_cancel₀ hk, one_mul]
 
+include hc ht in
+/-- The old slope excludes the fourth auxiliary parameter as the new second coordinate. -/
+theorem Presents.sub_b₄_ne_zero (hw : p.κ₂ * c.W ≠ 0) : d.Z - p.b₄ ≠ 0 := by
+  intro hz
+  have hk := (mul_ne_zero_iff.mp hw).1
+  apply hw
+  rw [hc.slope_before, ht, sub_eq_zero.mp hz, b₄, mul_left_comm, mul_one_div,
+    div_self hk, mul_one, sub_self]
+
 include hc hd ht in
 /-- The gauge evolves using the new value of the second coordinate. -/
 theorem Presents.gauge_equation (hw : p.κ₂ * c.W ≠ 0)
-    (hq : p.q * p.κ₁ ≠ 0) (hz : d.Z - p.b₄ ≠ 0) :
+    (hq : p.q * p.κ₁ ≠ 0) :
     d.W / c.W = p.b₄ / p.b₃ * ((d.Z - p.b₃) / (d.Z - p.b₄)) := by
   obtain ⟨hk, hw'⟩ := mul_ne_zero_iff.mp hw
   have he := mul_left_cancel₀ hk (show p.κ₂ * (d.W * (1 - p.κ₂ * d.Z)) =
       p.κ₂ * (c.W * (1 - p.q * p.κ₁ * d.Z)) from by
     simpa only [mul_assoc] using hc.gauge hd ht)
-  rw [← mul_div_assoc, div_eq_div_iff hw' hz, b₃, b₄, one_div, one_div, div_inv_eq_mul]
+  rw [← mul_div_assoc, div_eq_div_iff hw' (hc.sub_b₄_ne_zero ht hw),
+    b₃, b₄, one_div, one_div, div_inv_eq_mul]
   obtain ⟨hq', hk'⟩ := mul_ne_zero_iff.mp hq
   field_simp
   linear_combination -he
@@ -109,17 +121,14 @@ include h hc hd ht in
 /-- The first-coordinate evolution. The constant spectral constraint accounts
 for both moving parameters in the numerator. -/
 theorem Spectrum.first_equation (hb : p.Balanced) (hw : p.κ₂ * c.W ≠ 0)
-    (hq : p.q ≠ 0) (hθ : p.θ₁ * p.θ₂ ≠ 0) (hz : (d.Z - p.b₃) * (d.Z - p.b₄) ≠ 0) :
+    (hq : p.q ≠ 0) (hθ : p.θ₁ * p.θ₂ ≠ 0) (hz : d.Z - p.b₃ ≠ 0) :
     c.Y * d.Y / (p.a₃ * p.a₄) =
       (d.Z - p.s * p.b₁) * (d.Z - p.s * p.b₂) / ((d.Z - p.b₃) * (d.Z - p.b₄)) := by
   have he := h.root_product hc hd hb ht
   rw [hc.slope_before, hd.slope_after, ht] at he
+  obtain ⟨⟨⟨hk₁, hk₂⟩, ha⟩, ha₃, ha₄⟩ := hb.factors_ne_zero hθ
+  have hu₁ := mul_ne_zero (mul_ne_zero hk₁ hk₂) (mul_ne_zero_iff.mpr ha)
   rw [balanced_iff] at hb
-  have hu := hθ
-  rw [← hb] at hu
-  obtain ⟨hu₁, hu₂⟩ := mul_ne_zero_iff.mp hu
-  have hk := (mul_ne_zero_iff.mp hu₁).1
-  obtain ⟨hk₁, hk₂⟩ := mul_ne_zero_iff.mp hk
   obtain ⟨h₁, h₂⟩ := mul_ne_zero_iff.mp hθ
   have h₃ : L 0 1 - p.κ₂ * (L 0 1 * d.Z) = -p.κ₂ * L 0 1 * (d.Z - p.b₄) := by
     rw [b₄]
@@ -139,7 +148,7 @@ theorem Spectrum.first_equation (hb : p.Balanced) (hw : p.κ₂ * c.W ≠ 0)
     field_simp
     ring
   rw [h₃, h₄, ht₁, ht₂] at he
-  rw [div_eq_div_iff hu₂ hz]
+  rw [div_eq_div_iff (mul_ne_zero ha₃ ha₄) (mul_ne_zero hz (hc.sub_b₄_ne_zero ht hw))]
   apply mul_left_cancel₀ (mul_ne_zero (mul_ne_zero hq hu₁) (pow_ne_zero 2 (hc.right_ne_zero ht hw)))
   linear_combination he - p.q * L 0 1 ^ 2 * (d.Z - p.s * p.b₁) * (d.Z - p.s * p.b₂) * hb
 
