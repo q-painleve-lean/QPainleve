@@ -55,7 +55,7 @@ def mapIntervalCokernelIso :
     (intervalRestrictionCokernelIso (le)).symm
 
 /-- Compatibility with the canonical comparison to the full cokernel. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem mapIntervalCokernelIso_hom_comp :
     letI : Epi (quotientDiagonal (img V)) :=
       (F.epi_map_quotientDiagonal_iff V).mp (by infer_instance)

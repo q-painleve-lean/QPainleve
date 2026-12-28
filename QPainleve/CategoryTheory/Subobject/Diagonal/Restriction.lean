@@ -50,7 +50,7 @@ theorem intervalRestriction_π (i : I) :
   Pi.lift_comp_π _ _
 
 /-- After inclusion in the product of quotients this is the original diagonal. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem intervalRestriction_comp :
     intervalRestriction h ≫ (intervalProductIso h).hom ≫ kernel.ι (B) = (L).arrow ≫ A := by
   ext i

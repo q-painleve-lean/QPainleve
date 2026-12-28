@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Basic
-import TauCeti.CategoryTheory.Subobject.Limits
 
 /-! # Intersections for an epimorphic quotient diagonal
 
