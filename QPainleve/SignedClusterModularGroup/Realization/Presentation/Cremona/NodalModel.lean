@@ -23,7 +23,7 @@ the signed equivalence also records the branch sign, and the unsigned group
 maps isomorphically to the Cremona isometries.
 
 The comparison combines `CompleteToricPresentation.exists_picardGroupEquivs_of_nodal_model`
-with `MarkedSurface.cremonaPicardHom` to produce a `ClusterCremonaComparison`.
+with `MarkedPair.cremonaPicardHom` to produce a `ClusterCremonaComparison`.
 -/
 
 public section
@@ -42,8 +42,6 @@ open GeometricRealization
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -66,7 +64,7 @@ local notation "Models[" M "," C "]" =>
     (fun z : Point Centers[r] ↦ χ[z]) C
 
 local notation "Cr" => Chow.cremonaIsometryGroup k₀ M₀.surface
-local notation "d" => M₀.boundaryClass M₀.isEffectiveCartier_boundaryIdeal
+local notation "d" => M₀.boundaryClass
 
 /-- Picard pullback identifies the Cremona isometries of a marked reference fiber
 without internal `(-2)` curves as a quotient of the opposite signed cluster modular
@@ -76,21 +74,16 @@ equivalence, restricting to the Cremona equivalence on the unsigned subgroup. -/
 theorem exists_cluster_cremona_equivs_of_nodal_model
     (href : Q.HasNodalModel c M₀)
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul classOf(M₀.isEffectiveCartier_boundaryIdeal)))
-    (hnef : (classOf(M₀.isEffectiveCartier_boundaryIdeal)).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(M₀.isEffectiveCartier_boundaryIdeal)
-      classOf(M₀.isEffectiveCartier_boundaryIdeal) = 0)
-    (hroot : letI : SmoothOfRelativeDimension 2 (M₀.surface ↘ S) := M₀.smooth
-      letI : M₀.surface.IsProjectiveOver k₀ := M₀.projective
-      letI : IsNoetherian M₀.surface := isNoetherian_of_finiteType (M₀.surface ↘ S)
-      letI := (M₀.surface ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-      ∀ x : CodimensionOnePoint M₀.surface, Disjoint (closure {(x : M₀.surface)}) D[M₀].support →
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0)
+    (hroot : ∀ x : CodimensionOnePoint M₀.surface,
+        Disjoint (closure {(x : M₀.surface)}) M₀.boundaryIdeal.support →
         let p := primeDivisorClass x
         Chow.classIntersectionNumber k₀ M₀.surface p p ≠ -2) :
-    letI : SmoothOfRelativeDimension 2 (M₀.surface ↘ S) := M₀.smooth
-    letI : M₀.surface.IsProjectiveOver k₀ := M₀.projective
     ∃ (M : Point Centers[r] → MarkedSurface k₀ n B XTor[r])
-      (hmark : ∀ z j, (M z).boundaryClass (M z).isEffectiveCartier_boundaryIdeal j = d j)
+      (hmark : ∀ z j, (M z).boundaryClass j = d j)
       (P : ClusterCremonaComparison (k := k₀) E n Cr),
       M c = M₀ ∧ (∀ z, Q.HasNodalModel z (M z)) ∧
       ∀ (w : Word E E),
@@ -100,20 +93,17 @@ theorem exists_cluster_cremona_equivs_of_nodal_model
           [C.IsOver Centers[r].hom Centers[r].hom]
           (R : GeometricRealization M M C (w.xRationalMap k₀)), Models[M,C] →
           (P.projection x).val = M₀.marking.isometryGroupCongr
-            (toIsometry B d (R.toSignedBoundaryIsometry d
-              (fun z ↦ (M z).isEffectiveCartier_boundaryIdeal) hmark)) := by
+            (toIsometry B d (R.toSignedBoundaryIsometry d hmark)) := by
   obtain ⟨G, hGc⟩ :=
     Q.exists_picardGroupEquivs_of_nodal_model href hE hprim hnef hsq
-  let : SmoothOfRelativeDimension 2 (M₀.surface ↘ S) := M₀.smooth
-  let : M₀.surface.IsProjectiveOver k₀ := M₀.projective
   let : IsRationalOver (M₀.surface ↘ S) := href.isRationalOver
-  have hcan := congrArg Inv.inv (href.canonicalClass M₀.isEffectiveCartier_boundaryIdeal)
+  have hcan := congrArg Inv.inv (href.canonicalClass)
   let P :=
     M₀.clusterCremonaComparison hcan hnef hsq hroot rfl G.signedEquiv G.sign_ker_unop
   refine ⟨G.family, G.boundaryClass_eq, P, hGc, G.hasNodalModel, fun w ↦ ⟨?_, fun R hR ↦ ?_⟩⟩
-  · simpa only [P, MarkedSurface.clusterCremonaComparison_sign_apply] using
+  · simpa only [P, MarkedPair.clusterCremonaComparison_sign_apply] using
       G.sign_signedEquiv_apply_word w
-  · simp only [P, MarkedSurface.val_clusterCremonaComparison_projection_apply,
+  · simp only [P, MarkedPair.val_clusterCremonaComparison_projection_apply,
       G.signedEquiv_apply_word w R hR]
 
 end QPainleve.SignedClusterModularGroup.CompleteToricPresentation

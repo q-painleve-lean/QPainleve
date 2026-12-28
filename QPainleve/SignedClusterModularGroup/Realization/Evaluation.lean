@@ -22,10 +22,10 @@ open AlgebraicGeometry CategoryTheory Scheme TauCeti.AlgebraicGeometry
 
 namespace QPainleve.SignedClusterModularGroup
 
-universe u
+universe u v₀ v₁
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L₀ L₁ : Type u} [AddCommGroup L₀] [AddCommGroup L₁]
+  {L₀ : Type v₀} {L₁ : Type v₁} [AddCommGroup L₀] [AddCommGroup L₁]
   {B₀ : LinearMap.BilinForm ℤ L₀} {B₁ : LinearMap.BilinForm ℤ L₁}
   {X' X Y : Scheme.{u}} [IsIntegral X'] [IsIntegral X]
   [X'.IsSeparated] [X.IsSeparated] [Y.IsSeparated] {F : X ⤏ Y}
@@ -34,17 +34,6 @@ namespace FiberRealization
 
 variable {M : MarkedSurface k n B₀ X} {N : MarkedSurface k n B₁ Y}
   {I : B₁.IsometryEquiv B₀} {g : DihedralGroup n}
-
-omit [IsIntegral X'] [IsIntegral X] [X'.IsSeparated] [X.IsSeparated] in
-private theorem compEvaluation_inv_hom (M : MarkedSurface k n B₀ X) (e : X' ≅ X) :
-    (M.compEvaluation e.inv).compEvaluation e.hom = M := by
-  have h : (M.evaluation.compHom e.inv).compHom e.hom = M.evaluation :=
-    RationalMap.eq_of_fromFunctionField_eq _ _ (by
-      simp only [RationalMap.fromFunctionField_compHom, Category.assoc, e.inv_hom_id,
-        Category.comp_id])
-  cases M
-  dsimp only [MarkedSurface.compEvaluation] at *
-  congr
 
 private theorem cast_target_iso_heq {N' : MarkedSurface k n B₁ Y}
     (R : FiberRealization M N F I g) (h : N = N') :
@@ -57,7 +46,7 @@ private def precompEvaluation (R : FiberRealization M N F I g) (e : X' ≅ X) :
     { R' : FiberRealization (M.compEvaluation e.inv) N (e.hom.toRationalMap.comp F) I g //
       R'.iso = R.iso } := by
   let M' := M.compEvaluation e.inv
-  have h := compEvaluation_inv_hom M e
+  have h : M'.compEvaluation e.hom = M := by simp [M']
   let r₀ := FiberRealization.compEvaluation M' e.hom
   let r : FiberRealization M' M e.hom.toRationalMap (.refl B₀) 1 :=
     Eq.mp (congrArg (fun P ↦ FiberRealization M' P e.hom.toRationalMap (.refl B₀) 1) h) r₀

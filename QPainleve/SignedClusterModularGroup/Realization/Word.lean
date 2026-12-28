@@ -54,7 +54,7 @@ variable (family) in
 /-- A realization for each arrow occurrence of a word, with the families indexed by
 their prefixes. Each arrow is realized on the noncolliding centers reached by its
 prefix. A suffix witnesses that the specified arrow occurs in the word. -/
-abbrev WordStepRealizations {E : SkewExchangeMatrix ι} (w : Word B E) : Type (u + 1) :=
+abbrev WordStepRealizations {E : SkewExchangeMatrix ι} (w : Word B E) :=
   ∀ {D D' : SkewExchangeMatrix ι} (p : Word B D) (s : D ⟶ D'),
     (∃ q : Word D' E, (p.cons s).comp q = w) →
     GeometricRealization (n := n) (T₀ := Centers) (T₁ := Centers)

@@ -8,6 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.Refinement
 
 import QPainleve.SignedClusterModularGroup.Realization.Closing
+import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 
 /-!
 # Signed words between marked toric presentations
@@ -33,8 +34,6 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "Cw[" w "," P "]" => Path.centerPartialMap k₀ w P
 local notation "Cnil[" P "]" => Path.centerPartialMap k₀ Path.nil P
 local notation "src(" C "," c ")" =>
@@ -50,9 +49,9 @@ variable {N₀ V₀ N₁ V₁ : Type} [AddCommGroup N₀] [AddCommGroup V₀] [M
   {B E : SkewExchangeMatrix (Fin r)}
 
 /-- A specified signed word realizes the independent X map between two ordered
-toric presentations of primitive nef square-zero anticanonical cycles. The
-realization is defined on the word's whole noncollision open, and the reached
-centers have nodal models of the prescribed target. Its ordered branch sign is
+toric presentations of nef square-zero anticanonical cycles with primitive
+target boundary. The realization is defined on the word's whole noncollision open.
+The reached centers have nodal models of the prescribed target. Its branch sign is
 the inversion parity, and the pullback takes the image of boundary component zero
 back to its source class. The reference centers can lie outside the open. -/
 theorem exists_realize_signed_word_to_presentation
@@ -70,16 +69,16 @@ theorem exists_realize_signed_word_to_presentation
     (models₁ : ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cnil[P₁],
       Q₁.HasNodalModel (dst(Cnil[P₁],c)) (M₁ (dst(Cnil[P₁],c))))
     {a₀ a₁ : Point Centers[r]} (href₁ : Q₁.HasNodalModel a₁ (M₁ a₁))
-    (hD₀ : ∀ c, D[M₀ c].IsEffectiveCartier) (hD₁ : ∀ c, D[M₁ c].IsEffectiveCartier)
-    (hnef₀ : (classOf(hD₀ a₀)).IsNef k₀ ((M₀ a₀).surface ↘ S))
-    (hnef₁ : (classOf(hD₁ a₁)).IsNef k₀ ((M₁ a₁).surface ↘ S))
-    (hsq₀ : Chow.classIntersectionNumber k₀ (M₀ a₀).surface classOf(hD₀ a₀) classOf(hD₀ a₀) = 0)
-    (hsq₁ : Chow.classIntersectionNumber k₀ (M₁ a₁).surface classOf(hD₁ a₁) classOf(hD₁ a₁) = 0)
-    (hprim₀ : IsPrimitive (Additive.ofMul classOf(hD₀ a₀)))
-    (hprim₁ : IsPrimitive (Additive.ofMul classOf(hD₁ a₁)))
+    (hnef₀ : (M₀ a₀).boundaryLineBundleClass.IsNef k₀ ((M₀ a₀).surface ↘ S))
+    (hnef₁ : (M₁ a₁).boundaryLineBundleClass.IsNef k₀ ((M₁ a₁).surface ↘ S))
+    (hsq₀ : Chow.classIntersectionNumber k₀ (M₀ a₀).surface
+      (M₀ a₀).boundaryLineBundleClass (M₀ a₀).boundaryLineBundleClass = 0)
+    (hsq₁ : Chow.classIntersectionNumber k₀ (M₁ a₁).surface
+      (M₁ a₁).boundaryLineBundleClass (M₁ a₁).boundaryLineBundleClass = 0)
+    (hprim₁ : IsPrimitive (Additive.ofMul (M₁ a₁).boundaryLineBundleClass))
     (d₀ : ZMod n → L₀) (d₁ : ZMod n → L₁)
-    (hmark₀ : ∀ c j, (M₀ c).boundaryClass (hD₀ c) j = d₀ j)
-    (hmark₁ : ∀ c j, (M₁ c).boundaryClass (hD₁ c) j = d₁ j) :
+    (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
+    (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j) :
     ∃ R : GeometricRealization (T₀ := Centers[r]) (T₁ := Centers[r])
         M₀ M₁ Cw[w,P₀] (w.xRationalMap k₀),
       R.orientation = (-1 : ℤˣ) ^ w.inversionCount ∧ R.picard (d₁ (R.boundaryPerm 0)) = d₀ 0 ∧
@@ -88,24 +87,25 @@ theorem exists_realize_signed_word_to_presentation
   obtain ⟨_, Q, _, A, -, hact, hmodels, e, hcharges, hdet, -, _, hΔQ, hΔΩ,
       hΔ, hpre, _, hlen, U, hleft, hright⟩ :=
     exists_realize_signed_word_with_oriented_refinement w P₀ P₁ Q₀ Q₁ hform₀ hcharge₀
-      hform₁ hcharge₁ M₀ M₁ models₀ models₁ href₁ (hD₁ a₁) hnef₁ hsq₁ hprim₁
+      hform₁ hcharge₁ M₀ M₁ models₀ models₁ href₁ hnef₁ hsq₁ hprim₁
   let := hpre
   let := hlen
   have hd₁ : Function.Injective d₁ := by
     rw [← funext (hmark₁ a₁)]
-    exact (M₁ a₁).boundaryClass_injective_of_nef_square_zero (hD₁ a₁) hnef₁ hsq₁
+    exact (M₁ a₁).boundaryClass_injective_of_nef_square_zero hnef₁ hsq₁
   have hprop₀ (c : Point Centers[r]) :=
-    ((M₀ a₀).primitive_nef_square_zero_iff_of_boundaryClass_eq (M₀ c) (hD₀ a₀) (hD₀ c)
-      (fun j ↦ (hmark₀ a₀ j).trans (hmark₀ c j).symm)).mp ⟨hprim₀, hnef₀, hsq₀⟩
+    (M₀ c).nef_square_zero_iff.mpr (by
+      rw [funext (hmark₀ c), ← funext (hmark₀ a₀)]
+      exact (M₀ a₀).nef_square_zero_iff.mp ⟨hnef₀, hsq₀⟩)
   have hprop₁ (c : Point Centers[r]) :=
-    ((M₁ a₁).primitive_nef_square_zero_iff_of_boundaryClass_eq (M₁ c) (hD₁ a₁) (hD₁ c)
-      (fun j ↦ (hmark₁ a₁ j).trans (hmark₁ c j).symm)).mp ⟨hprim₁, hnef₁, hsq₁⟩
+    (M₁ c).nef_square_zero_iff.mpr (by
+      rw [funext (hmark₁ c), ← funext (hmark₁ a₁)]
+      exact (M₁ a₁).nef_square_zero_iff.mp ⟨hnef₁, hsq₁⟩)
   obtain ⟨_, R, -, hsign, -, hclass⟩ := exists_comp_marked_toric_endpoint_comparison
     Q Q₁ e hΔQ hΔΩ A hΔ hcharges hdet U hleft hright
     (fun c ↦ (hmodels c).1) (fun c ↦ (hmodels c).2)
-    (fun c ↦ hD₀ (src(Cw[w,P₀],c))) (fun c ↦ hD₁ (dst(Cw[w,P₀],c)))
-    (fun c ↦ (hprop₀ (src(Cw[w,P₀],c))).2.1) (fun c ↦ (hprop₁ (dst(Cw[w,P₀],c))).2.1)
-    (fun c ↦ (hprop₀ (src(Cw[w,P₀],c))).2.2) (fun c ↦ (hprop₁ (dst(Cw[w,P₀],c))).2.2)
+    (fun c ↦ (hprop₀ (src(Cw[w,P₀],c))).1) (fun c ↦ (hprop₁ (dst(Cw[w,P₀],c))).1)
+    (fun c ↦ (hprop₀ (src(Cw[w,P₀],c))).2) (fun c ↦ (hprop₁ (dst(Cw[w,P₀],c))).2)
     (d₀ 0) d₁ hd₁ (fun c ↦ hmark₀ (src(Cw[w,P₀],c)) 0) (fun c ↦ hmark₁ (dst(Cw[w,P₀],c)))
   refine ⟨R, ?_, hclass, fun c ↦ (hmodels c).2⟩
   rw [hsign, A.orientation_def, hact, map_pow, cycleOrientationSign_sr]

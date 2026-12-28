@@ -24,13 +24,13 @@ open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry TauCeti.LaurentR
 open QPainleve.CharacterTorus QPainleve.Cluster
 open AlgebraicGeometry.Scheme AlgebraicGeometry.Scheme.PartialMap
 
-universe u
+universe u v₀
 
 namespace QPainleve.SignedClusterModularGroup.GeometricRealization
 
 variable {k : Type u} [Field k] [IsSepClosed k]
   {ι : Type u} {n : ℕ} [NeZero n]
-  {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+  {L : Type v₀} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
 
 local notation "A" => (ι → ℤ)
 local notation "Centers" => Over.mk (structureMap k A)

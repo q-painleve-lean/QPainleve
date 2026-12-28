@@ -22,16 +22,16 @@ public section
 
 open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
 
-universe u
+universe u v₀ v₁
 
 namespace QPainleve.SignedClusterModularGroup.FiberRealization
 
-open MarkedSurface (surfaceIso boundaryIso)
+open SurfacePair (surfaceIso boundaryIso)
 
 section SourceChart
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L L' : Type u} [AddCommGroup L] [AddCommGroup L']
+  {L : Type v₀} {L' : Type v₁} [AddCommGroup L] [AddCommGroup L']
   {B : LinearMap.BilinForm ℤ L} {B' : LinearMap.BilinForm ℤ L'}
   {X X' W : Scheme.{u}} [IsIntegral X] [X.IsSeparated] [X'.IsSeparated] [IsIntegral W]
   {M : MarkedSurface k n B X} {N N' : MarkedSurface k n B' X'}
@@ -59,7 +59,7 @@ theorem exists_compOfDefined_eq_of_target_evaluation_eq
 end SourceChart
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L L' : Type u} [AddCommGroup L] [AddCommGroup L']
+  {L : Type v₀} {L' : Type v₁} [AddCommGroup L] [AddCommGroup L']
   {B : LinearMap.BilinForm ℤ L} {B' : LinearMap.BilinForm ℤ L'}
   {X X' : Scheme.{u}} [IsIntegral X] [X.IsSeparated] [X'.IsSeparated]
   {M : MarkedSurface k n B X} {P Q : MarkedSurface k n B' X'}
@@ -93,7 +93,7 @@ theorem comp_targetEvaluation_eq_iff (e : M.pair ≅ Q.pair) :
   rw [← (Scheme.RationalMap.comp_left_injective
     (Z := X') (surfaceIso R.iso).hom.toRationalMap).eq_iff]
   simp only [← Scheme.RationalMap.comp_assoc, Scheme.RationalMap.comp_toRationalMap,
-    Scheme.Hom.toRationalMap_compHom, ← Iso.trans_hom, ← MarkedSurface.surfaceIso_trans,
+    Scheme.Hom.toRationalMap_compHom, ← Iso.trans_hom, ← SurfacePair.surfaceIso_trans,
     iso_trans_targetIso]
 
 /-- A specified isomorphism satisfying the evaluation square of a realized X map
@@ -115,23 +115,17 @@ theorem pullback_picardMarking_targetIso_eq_iff (e : M.pair ≅ Q.pair) (a : L')
       Additive.ofMul (LineBundleClass.pullback (surfaceIso e).hom (Q.picardMarking a).toMul) := by
   rw [R.picard_eq, ← (LineBundleClass.pullbackEquiv (surfaceIso R.iso)).injective.eq_iff,
     LineBundleClass.pullbackEquiv_apply, LineBundleClass.pullbackEquiv_apply,
-    LineBundleClass.pullback_comp, ← Iso.trans_hom, ← MarkedSurface.surfaceIso_trans,
+    LineBundleClass.pullback_comp, ← Iso.trans_hom, ← SurfacePair.surfaceIso_trans,
     iso_trans_targetIso, Additive.ofMul.injective.eq_iff, eq_comm]
 
 /-- The target isomorphism fixes the ordered branches exactly when the other
 isomorphism induces the realized dihedral action. -/
 theorem boundaryCycleAction_targetIso_eq_one_iff (e : M.pair ≅ Q.pair) :
-    letI : PrestableFamily (M.boundary ↘ Spec (.of k)) := M.prestable
-    letI : PrestableFamily (P.boundary ↘ Spec (.of k)) := P.prestable
-    letI : PrestableFamily (Q.boundary ↘ Spec (.of k)) := Q.prestable
     (boundaryIso (R.targetIso e)).boundaryCycleAction P.cycle Q.cycle = 1 ↔
     (boundaryIso e).boundaryCycleAction M.cycle Q.cycle = g := by
-  let : PrestableFamily (M.boundary ↘ Spec (.of k)) := M.prestable
-  let : PrestableFamily (P.boundary ↘ Spec (.of k)) := P.prestable
-  let : PrestableFamily (Q.boundary ↘ Spec (.of k)) := Q.prestable
   have hcomp : (boundaryIso e).boundaryCycleAction M.cycle Q.cycle =
       (boundaryIso (R.targetIso e)).boundaryCycleAction P.cycle Q.cycle * g := by
-    simpa only [← MarkedSurface.boundaryIso_trans, iso_trans_targetIso, R.boundaryAction_eq]
+    simpa only [← SurfacePair.boundaryIso_trans, iso_trans_targetIso, R.boundaryAction_eq]
       using (boundaryIso R.iso).boundaryCycleAction_trans M.cycle P.cycle
         (boundaryIso (R.targetIso e)) Q.cycle
   calc

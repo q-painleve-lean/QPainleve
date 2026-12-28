@@ -9,11 +9,9 @@ public import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
 public import QPainleve.Geometry.Toric.Fan.Presentation.Rationality
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Descent
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
-public import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
-import QPainleve.AlgebraicGeometry.Curves.Node.Cartier
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 import QPainleve.Geometry.Toric.Fan.Boundary.Prestable
@@ -76,7 +74,7 @@ structure MarkedReferenceFiber {N V : Type} [AddCommGroup N] [AddCommGroup V] [M
     letI := presentation.neZero
     ContractedToricFiber b presentation.rays presentation.regular presentation.cycle
       presentation.origin presentation.inclusion χ[center]
-      (MarkedSurface.ofBoundary D A μ evaluation)
+      (MarkedSurface.mk (MarkedPair.ofBoundary D A μ) evaluation)
   /-- The recorded projection is the contraction of a nodal tower. -/
   isNodalContraction :
     letI := presentation.complete.nonempty_cones
@@ -100,7 +98,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 /-- The original numbered surface with its marked rational X evaluation. -/
 -- The underlying schemes must reduce to the original surface and boundary.
 abbrev markedSurface : MarkedSurface k₀ n B XTor[r] :=
-  MarkedSurface.ofBoundary D A μ R.evaluation
+  MarkedSurface.mk (MarkedPair.ofBoundary D A μ) R.evaluation
 
 /-- The coordinate units of the center in the oriented frame. -/
 abbrev parameters : Fin r → k₀ˣ :=
@@ -162,8 +160,10 @@ theorem marked_pullback (x : L) :
         (eqToHom h.source_eq ≫ P.iso.hom ≫ P.tower.toBase) (μ x).toMul)) =
       R.presentation.inclusion x := by
   rw [← h.projection_eq]
-  simpa only [markedSurface, MarkedSurface.ofBoundary_picardMarking] using!
-    R.contraction.marked_pullback x
+  have hmark := R.contraction.marked_pullback x
+  dsimp only [markedSurface] at hmark
+  rw [MarkedPair.ofBoundary_picardMarking] at hmark
+  exact hmark
 
 /-- Evaluation descends through the same specified map as the Picard pullback. -/
 theorem evaluation_eq :
@@ -175,7 +175,7 @@ theorem evaluation_eq :
       R.presentation.regular (eqToHom h.source_eq ≫ P.iso.hom ≫ P.tower.toBase) := by
   have he : R.evaluation = Fan.contractedXEvaluation k₀ b' R.presentation.rays χ[R.center]
       R.presentation.regular R.projection :=
-    (MarkedSurface.ofBoundary_evaluation ..).symm.trans R.contraction.evaluation_eq
+    R.contraction.evaluation_eq
   exact he.trans (by congr 1; exact h.projection_eq)
 
 end HasToricData
@@ -200,7 +200,7 @@ local notation "TorBoundary" => IdealSheafData.subscheme (Φ.boundaryIdealSheaf 
 local notation "U" => Fan.internalBlowupTower k₀ b s param[c]
 
 omit h₀ in
-private theorem exists_boundary_subdivision (hD : D.IsEffectiveCartier)
+private theorem exists_boundary_subdivision
     (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
     (e : U.1 ≅ W) (hbase : e.hom ≫ T.toBase ≫ (X ↘ S) =
       U.2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec k₀))
@@ -229,7 +229,8 @@ private theorem exists_boundary_subdivision (hD : D.IsEffectiveCartier)
       ((Φ.boundaryIdealSheaf k₀).over_eq_subschemeι_comp.trans
         (by rw [Φ.finiteFanScheme_over k₀])).symm)⟩
   obtain ⟨hpre, hnumber⟩ :=
-    hT.exists_isOrientedCycleSubdivision_nodalBoundaryTower_of_iso hD A e rfl hπ
+    hT.exists_isOrientedCycleSubdivision_nodalBoundaryTower_of_iso
+      (D.isEffectiveCartier_of_prestable (k := k₀)) A e rfl hπ
   let := hpre
   let : NeZero (n + k) := ⟨by have := NeZero.ne n; omega⟩
   obtain ⟨C, hβ, hsub⟩ := hnumber (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus)
@@ -317,15 +318,13 @@ theorem exists_marked_reference_fiber_of_numbered_model
     inclusion := ι
     det_zero_one := hpos }
   let f := Fan.contractedXEvaluation k₀ b s χ[c] hΦ π
-  let M := MarkedSurface.ofBoundary D A ν f
+  let M := MarkedSurface.mk (MarkedPair.ofBoundary D A ν) f
+  have hD : M.boundaryIdeal = D := SurfacePair.ofBoundary_boundaryIdeal (K := k₀) D
   let p : ContractedToricFiber b s hΦ C o ι χ[c] M := {
     projection := π
     modification := hπ
     projection_over := (Category.assoc _ _ _).trans hbase
-    support_comap := by
-      dsimp only [M]
-      rw [MarkedSurface.ofBoundary_ker]
-      exact hsupp
+    support_comap := by rwa [hD]
     boundaryMap := g
     boundary_comp := hg
     boundary_over := inferInstanceAs (g.IsOver S)
@@ -333,13 +332,11 @@ theorem exists_marked_reference_fiber_of_numbered_model
     component_zero := ho
     marked_pullback := fun x ↦ by
       dsimp only [M]
-      rw [MarkedSurface.ofBoundary_picardMarking]
+      rw [MarkedPair.ofBoundary_picardMarking]
       simp [ι]
-      rfl
-    evaluation_eq := MarkedSurface.ofBoundary_evaluation .. }
-  have hnodal : IsNodalBoundaryTower M.pair.hom.left.ker (M.surface ↘ S) (𝟙 M.surface) T := by
-    dsimp only [M]
-    rwa [MarkedSurface.ofBoundary_ker]
+    evaluation_eq := rfl }
+  have hnodal : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 M.surface) T := by
+    rwa [hD]
   have hp := Q.isNodalContraction_of_tower (c := c) p T e.symm hnodal rfl
   exact ⟨⟨Q, c, f, p, hp⟩, rfl, rfl, rfl, rfl⟩
 
@@ -449,13 +446,7 @@ private theorem exists_marked_reference_fibers :
     ⟨centerPoint u, centerPoint_parameters u⟩
   subst u
   let : NeZero (n + k) := ⟨by have := NeZero.ne n; omega⟩
-  have hD : D.IsEffectiveCartier := by
-    let : CompactSpace D.subscheme := QuasiCompact.compactSpace_of_compactSpace (D.subscheme ↘ S)
-    simpa only [D.ker_subschemeι] using
-      D.subschemeι.isEffectiveCartier_ker_of_atWorstNodalOfRelativeDimensionOne (k := k₀)
-        (by rw [← D.over_eq_subschemeι_comp]
-            exact PrestableFamily.atWorstNodalOfRelativeDimensionOne)
-  obtain ⟨C, g, hg, hgOver, hsub⟩ := exists_boundary_subdivision A s c hD hT e hbase hker
+  obtain ⟨C, g, hg, hgOver, hsub⟩ := exists_boundary_subdivision A s c hT e hbase hker
   obtain ⟨a, ha, hpositive, _⟩ :=
     Φ.exists_positive_ray_numbering_of_nodalCycleNumbering k₀ b hΦ hc C
   let := hgOver

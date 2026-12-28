@@ -93,8 +93,8 @@ variable {N₀ N₁ V₀ V₁ : Type} [AddCommGroup N₀] [AddCommGroup N₁]
     ℤ)))) (T₁ := (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ)))) M₀ M₁ C
       (w.xRationalMap k₀))
   {d₀ : ZMod n → L₀} {d₁ : ZMod n → L₁}
-  (hmark₀ : ∀ c j, (M₀ c).boundaryClass (M₀ c).isEffectiveCartier_boundaryIdeal j = d₀ j)
-  (hmark₁ : ∀ c j, (M₁ c).boundaryClass (M₁ c).isEffectiveCartier_boundaryIdeal j = d₁ j)
+  (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
+  (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j)
 
 variable (Q₀ : CompleteToricPresentation k₀ i₀ b₀ r L₀ γ₀)
   (Q₁ : CompleteToricPresentation k₀ i₁ b₁ r L₁ γ₁)
@@ -123,13 +123,13 @@ theorem exchangeKernelEquiv_toLinearMap_eq_smul_picard_pullback
       (R.orientation : ℤ) •
         ((e₁.symm.trans (R.boundaryOrthogonalEquiv hmark₀ hmark₁)).trans e₀).toLinearMap := by
   obtain ⟨p⟩ := nonempty_centerPoint C
-  let f₀ := (models₀ p).chargeKernelEquiv (M₀ _).isEffectiveCartier_boundaryIdeal
+  let f₀ := (models₀ p).chargeKernelEquiv
     (funext (hmark₀ _))
-  let f₁ := (models₁ p).chargeKernelEquiv (M₁ _).isEffectiveCartier_boundaryIdeal
+  let f₁ := (models₁ p).chargeKernelEquiv
     (funext (hmark₁ _))
-  have hf₀ := (models₀ p).chargeKernelEquiv_symm_apply (M₀ _).isEffectiveCartier_boundaryIdeal
+  have hf₀ := (models₀ p).chargeKernelEquiv_symm_apply
     (funext (hmark₀ _))
-  have hf₁ := (models₁ p).chargeKernelEquiv_symm_apply (M₁ _).isEffectiveCartier_boundaryIdeal
+  have hf₁ := (models₁ p).chargeKernelEquiv_symm_apply
     (funext (hmark₁ _))
   have h₀ (x : Orth[B₀,d₀]) : (f₀ x : Fin r → ℤ) = e₀ x := by simp [f₀, he₀ x]
   have h₁ (x : Orth[B₁,d₁]) : (f₁ x : Fin r → ℤ) = e₁ x := by simp [f₁, he₁ x]

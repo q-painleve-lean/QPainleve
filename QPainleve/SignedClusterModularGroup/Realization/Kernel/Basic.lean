@@ -64,7 +64,7 @@ variable (hc : Φ.IsComplete) (u : ZMod m ≃ Φ.Ray)
   (hmodels : ∀ c, ∃ p : ContractedToricFiber b s hΦ T origin ι (centers c) (P c),
     p.IsNodalContraction ∧ Set.range p.boundaryRayEmbedding = survives)
   (D : ZMod n → L)
-  (hmark : ∀ c j, (P c).boundaryClass (hmodels c).choose_spec.1.cartier j = D j)
+  (hmark : ∀ c j, (P c).boundaryClass j = D j)
   (e : T[k₀,A].left ≅ X[k₀,r]) (he : e.hom ≫ sX[k₀,r] = T[k₀,A].hom)
   (v : A →+ N₀)
   (hchart : ∀ c : Point T[k₀,A], ∃ (j : T[k₀,N₀].left ⤏ (P c).surface) (_ : j.IsDominant),

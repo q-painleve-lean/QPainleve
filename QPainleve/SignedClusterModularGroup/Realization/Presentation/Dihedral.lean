@@ -8,6 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.PicardAction
 
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
+import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 
 /-!
 # Picard isometries of a boundary with at least three components
@@ -36,8 +37,6 @@ open GeometricRealization
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
-local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -68,15 +67,14 @@ classes has sign given by the parity of the inversions. -/
 theorem exists_picardIsometryEquiv_of_nodal_model
     (href : Q.HasNodalModel c M₀)
     (hE : E.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays))
-    (hprim : IsPrimitive (Additive.ofMul classOf(M₀.isEffectiveCartier_boundaryIdeal)))
-    (hnef : (classOf(M₀.isEffectiveCartier_boundaryIdeal)).IsNef k₀ (M₀.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(M₀.isEffectiveCartier_boundaryIdeal)
-      classOf(M₀.isEffectiveCartier_boundaryIdeal) = 0)
+    (hprim : IsPrimitive (Additive.ofMul M₀.boundaryLineBundleClass))
+    (hnef : M₀.boundaryLineBundleClass.IsNef k₀ (M₀.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ M₀.surface M₀.boundaryLineBundleClass
+      M₀.boundaryLineBundleClass = 0)
     (hn : 3 ≤ n) :
-    let d := M₀.boundaryClass M₀.isEffectiveCartier_boundaryIdeal
+    let d := M₀.boundaryClass
     ∃ (M : Point Centers[r] → MarkedSurface k₀ n B XTor[r])
-      (hD : ∀ z, D[M z].IsEffectiveCartier)
-      (hmark : ∀ z j, (M z).boundaryClass (hD z) j = d j)
+      (hmark : ∀ z j, (M z).boundaryClass j = d j)
       (Ψ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ ≃* (toIsometry B d).range),
       M c = M₀ ∧ (∀ z, Q.HasNodalModel z (M z)) ∧
       ∀ w : Word E E,
@@ -84,14 +82,14 @@ theorem exists_picardIsometryEquiv_of_nodal_model
         (∀ {C : Centers[r].left.PartialMap Centers[r].left} [IsDominant C.hom]
           [C.IsOver Centers[r].hom Centers[r].hom]
           (R : GeometricRealization M M C (w.xRationalMap k₀)),
-          Models[M,C] → (Ψ x).val = toIsometry B d (R.toSignedBoundaryIsometry d hD hmark)) ∧
+          Models[M,C] → (Ψ x).val = toIsometry B d (R.toSignedBoundaryIsometry d hmark)) ∧
         ∃ a : DihedralGroup n, DihedralGroup.cycleOrientationSign a =
           (-1 : ℤˣ) ^ w.inversionCount ∧
           ∀ a' : DihedralGroup n,
             (∀ j, (Ψ x).val.val (d (DihedralGroup.cycleVertexPerm a' j)) = d j) ↔ a' = a := by
   obtain ⟨P, hP⟩ := Q.exists_picardGroupEquivs_of_nodal_model href hE hprim hnef hsq
-  have hd := M₀.boundaryClass_injective_of_nef_square_zero _ hnef hsq
-  refine ⟨P.family, fun z ↦ (P.family z).isEffectiveCartier_boundaryIdeal, P.boundaryClass_eq,
+  have hd := M₀.boundaryClass_injective_of_nef_square_zero hnef hsq
+  refine ⟨P.family, P.boundaryClass_eq,
     P.signedEquiv.trans (MonoidHom.ofInjective (toIsometry_injective B _ hn hd)), hP,
     P.hasNodalModel, fun w ↦ ?_⟩
   simp only [MulEquiv.trans_apply, MonoidHom.ofInjective_apply]
