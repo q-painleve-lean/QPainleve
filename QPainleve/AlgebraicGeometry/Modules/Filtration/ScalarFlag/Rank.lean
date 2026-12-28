@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Basic
 import QPainleve.AlgebraicGeometry.VectorBundle.ShortExact
+import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.WeakSerre
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 
@@ -16,7 +17,6 @@ public noncomputable section
 
 open CategoryTheory Subobject
 open CategoryTheory.Limits hiding pullback
-open TauCeti.AlgebraicGeometry
 
 namespace AlgebraicGeometry.Scheme.Modules.Filtration.IsScalarFlag
 
@@ -60,10 +60,7 @@ theorem step_rank (h : IsScalarFlag b t d ⊥ V L) (i : Fin (n + 1)) :
   induction i using Fin.induction with
   | zero =>
     rw [h.first]
-    let F := FiniteLocallyFreeSheaf.FixedRank.free Y 0
-    have hz := F.obj.isZero_obj_iff_forall_rank_eq_zero.mpr F.rank_apply
-    exact (isVectorBundleOfRank Y 0).prop_of_iso
-      (hz.isoZero ≪≫ botCoeIsoZero.symm) F.isVectorBundleOfRank_obj_obj
+    exact isVectorBundleOfRank_of_isZero (IsZero.of_iso (isZero_zero _) botCoeIsoZero)
   | succ i ih =>
     erw [Fin.sum_univ_castSucc (n := i.val)]
     exact isVectorBundleOfRank_X₂_of_shortExact

@@ -192,6 +192,29 @@ theorem pulledIso_hom_arrow (f : T ⟶ Y) (U : Subobject M) (h : Mono ((pullback
     (pulledIso f U h).hom ≫ (pulled f U).arrow = (pullback f).map U.arrow := by
   simp only [pulledIso, asIso_hom, pulledEpi_arrow]
 
+section
+
+open CategoryTheory.Subobject hiding pullback
+
+variable (g : T ⟶ Y) {V : I → Subobject M}
+    (he : pulled g (⨅ i, V i : Subobject M) = ⨅ i, pulled g (V i))
+    (hm : Mono ((pullback g).map (⨅ i, V i : Subobject M).arrow))
+
+/-- The comparison for an intersection whose inclusion pulls back to a
+monomorphism with image the recomputed intersection. -/
+def pulledInfIso :
+    (pullback g).obj (⨅ i, V i : Subobject M) ≅ (⨅ i, pulled g (V i) : Subobject _) :=
+  pulledIso g _ hm ≪≫ Subobject.isoOfEq _ _ he
+
+@[reassoc (attr := simp)]
+theorem pulledInfIso_hom_arrow :
+    (pulledInfIso g he hm).hom ≫ (⨅ i, pulled g (V i)).arrow =
+      (pullback g).map (⨅ i, V i : Subobject M).arrow := by
+  simp only [pulledInfIso, Iso.trans_hom, Category.assoc, Subobject.isoOfEq, ofLE_arrow,
+    pulledIso_hom_arrow]
+
+end
+
 /-- Universal injectivity is invariant under ambient isomorphisms. -/
 theorem mono_stepIso {N : Y.Modules} (e : M ≅ N) (U : Subobject M) (f : T ⟶ Y)
     (h : Mono ((pullback f).map U.arrow)) :
