@@ -7,6 +7,8 @@ module
 
 public import QPainleve.ToricQConnection.Spectral.Point
 public import QPainleve.RingTheory.AdjoinRoot.DividedBasis
+import TauCeti.LinearAlgebra.LinearIndependent.Smul
+import TauCeti.RingTheory.AdjoinRoot.Basic
 
 /-!
 # Sections vanishing at a marked point and their ordered basis
@@ -117,8 +119,8 @@ theorem poleValue_root (hp : (f.eval (C w)).eval ξ = 0) :
       (of (f.map φ) (↑hξ.unit⁻¹) * mk (f.map φ) ((polar f w).map φ)) := by
   rw [poleValue_iff_base hp (by rw [← eval₂_map, eval₂_root])
     (hξ.map (of (f.map φ))).isRegular.left, RingHom.comp_apply, ← mul_assoc, ← map_mul,
-    IsUnit.mul_val_inv, map_one, one_mul, ← eval₂_map, ← AdjoinRoot.algebraMap_eq, ← aeval_def,
-    AdjoinRoot.aeval_eq]
+    IsUnit.mul_val_inv, map_one, one_mul]
+  exact (AdjoinRoot.map_mk (f := φ) (p := f) (dvd_refl (f.map φ)) (polar f w)).symm
 
 /-- Pulling the sections to the base where both differences are invertible
 gives exactly the ordered basis, via multiplication on the point ideal. -/
@@ -150,11 +152,8 @@ theorem exists_basis_lift_pointSection_iff (hp : (f.eval (C w)).eval ξ = 0) :
       IsUnit (φ (X - C ξ)) ∧ IsUnit (φ (X - C l)) := by
   have unit_of_smul (T : Basis (Fin (n + 2)) S (AdjoinRoot (f.map φ))) (i : Fin (n + 2))
       (s : S) (y : AdjoinRoot (f.map φ)) (hy : T i = of (f.map φ) s * y) : IsUnit s := by
-    apply isUnit_of_dvd_one
-    refine ⟨T.repr y i, ?_⟩
     rw [← AdjoinRoot.algebraMap_eq, ← Algebra.smul_def] at hy
-    simpa only [Basis.repr_self, map_smul, Finsupp.single_eq_same, smul_apply,
-      smul_eq_mul] using congrArg (fun z ↦ T.repr z i) hy
+    exact T.linearIndependent.isUnit_of_eq_smul_of_mem_span (T.mem_span y) hy
   constructor
   · rintro ⟨T, ht⟩
     let U := dividedBasis 1 (φ (C w)) 1 (fun _ : Fin (n + 1) ↦ 0)
@@ -168,8 +167,8 @@ theorem exists_basis_lift_pointSection_iff (hp : (f.eval (C w)).eval ξ = 0) :
     have hu : IsUnit (φ (X - C ξ)) := by
       apply unit_of_smul U (Fin.last (n + 1)) _ (T (Fin.last (n + 1)) + ψ (C γ))
       have hD : lift ψ ζ (by rw [← eval₂_map, eval₂_root]) (mk f (polar f w)) =
-          mk (f.map φ) ((polar f w).map φ) := by
-        rw [lift_mk, ← eval₂_map, ← AdjoinRoot.algebraMap_eq, ← aeval_def, AdjoinRoot.aeval_eq]
+          mk (f.map φ) ((polar f w).map φ) :=
+        AdjoinRoot.map_mk (f := φ) (p := f) (dvd_refl (f.map φ)) (polar f w)
       rw [hU, mul_add, add_comm, ← sub_eq_iff_eq_add', ← hD, ← hb, mul_comm _ (ψ (C γ))]
       rfl
     have h₀ := ht 0 (baseGenerator f ξ w)
