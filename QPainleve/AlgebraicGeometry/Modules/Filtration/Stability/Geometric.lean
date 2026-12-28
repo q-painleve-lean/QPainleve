@@ -39,13 +39,24 @@ theorem geometricallyIndexStable_iff : GeometricallyIndexStable W P ↔
 
 variable {W P} {Z : Mod Y.Modules A}
 
+/-- An isomorphism identifying the labelled steps preserves and reflects
+index stability on all geometric fibres. -/
+theorem GeometricallyIndexStable.mapIso_iff {Q : I → Subobject Z.X} (e : W ≅ Z)
+    (hP : ∀ i, Subobject.mapIsoToOrderIso
+      (id (α := W.X ≅ Z.X) ((Mod.forget A).mapIso e)) (P i) = Q i) :
+    GeometricallyIndexStable W P ↔ GeometricallyIndexStable Z Q := by
+  simp only [geometricallyIndexStable_iff]
+  refine forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun x ↦ ?_
+  apply IsStableOn.mapIso_iff (((pullback x).mapMod A).mapIso e)
+  intro i
+  rw [← hP i, pulled_mapIso]
+  rfl
+
 /-- The stability condition is preserved by isomorphisms carrying the
 distinguished steps onto one another. -/
 theorem GeometricallyIndexStable.mapIso (h : GeometricallyIndexStable W P) (e : W ≅ Z) :
     GeometricallyIndexStable Z (fun i ↦ Subobject.mapIsoToOrderIso
-      (id (α := W.X ≅ Z.X) ((Mod.forget A).mapIso e)) (P i)) := by
-  intro K _ _ x
-  simp only [pulled_mapIso]
-  exact (h x).mapIso (((pullback x).mapMod A).mapIso e)
+      (id (α := W.X ≅ Z.X) ((Mod.forget A).mapIso e)) (P i)) :=
+  (GeometricallyIndexStable.mapIso_iff (P := P) e (fun _ ↦ rfl)).mp h
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

@@ -49,10 +49,8 @@ instance : ObjectProperty.IsClosedUnderIsomorphisms (IsStableOrdered j w b t d) 
     refine ⟨h.toIsOrdered.map e.hom, ?_, ?_⟩
     · exact (hasLocalDiagonalIndex_iff_of_iso ((Mod.forget A).mapIso e.hom.iso)
         (P := filtration X) (Q := filtration Z) (map_filtration e.hom)).mp h.index
-    · have he : (fun i ↦ filtration Z i 0) = fun i ↦ Subobject.mapIsoToOrderIso
-          (id (α := X.W.X ≅ Z.W.X) ((Mod.forget A).mapIso e.hom.iso)) (filtration X i 0) :=
-        funext fun i ↦ (map_filtration e.hom i 0).symm
-      rw [he]
-      exact h.stable.mapIso e.hom.iso
+    · exact (GeometricallyIndexStable.mapIso_iff e.hom.iso
+        (P := fun i ↦ filtration X i 0) (Q := fun i ↦ filtration Z i 0)
+        (fun i ↦ map_filtration e.hom i 0)).mp h.stable
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

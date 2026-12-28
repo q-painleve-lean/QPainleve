@@ -61,6 +61,22 @@ theorem baseChange_comp_forget :
     baseChange (w := w) (d := d) f a hp hb ht ⋙ forget =
       forget ⋙ Ordered.baseChange f a hp hb ht := by rfl
 
+local notation "F" => baseChange (w := w) (d := d) f a hp hb ht
+
+@[simp] theorem baseChange_module (X : StableOrdered j w b t d) :
+    ((F).obj X).obj.W = (Mod.comap a).obj (((pullback f).mapMod A).obj X.obj.W) := by rfl
+
+@[simp] theorem baseChange_filtration (X : StableOrdered j w b t d) (i : I) (r : ℤ) :
+    filtration ((F).obj X).obj i r = pulled f (filtration X.obj i r) :=
+  Ordered.baseChange_filtration f a hp hb ht (forget.obj X) i r
+
+@[simp] theorem baseChange_flag (X : StableOrdered j w b t d) (i : I) (r : Fin (n i + 1)) :
+    flag ((F).obj X).obj i r = pulled f (flag X.obj i r) :=
+  Ordered.baseChange_flag f a hp hb ht (forget.obj X) i r
+
+@[simp] theorem baseChange_map_hom {X Z : StableOrdered j w b t d} (g : X ⟶ Z) :
+    ((F).map g).hom.iso.hom.hom = (pullback f).map g.hom.iso.hom.hom := by rfl
+
 end StableOrdered
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
