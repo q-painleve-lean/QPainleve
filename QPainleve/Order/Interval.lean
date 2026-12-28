@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Order.Interval.Set.LinearOrder
-public import Mathlib.Order.BooleanAlgebra.Set
 
 /-! # Interval complements in a linear order -/
 

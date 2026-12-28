@@ -50,7 +50,7 @@ variable [StrongRankCondition R] [Module.Free R V]
 theorem finrank_ker_pi_mkQ_of_tails :
     finrank R (ker D) = (q + 1 - p).toNat * finrank R V := by
   rw [(kerPiMkQEquivSupported e ht hp hq).finrank_eq, Ici_inter_Iic,
-    Module.finrank_finsupp_of_fintype, Fintype.card_Icc, Int.card_Icc]
+    Module.finrank_finsupp_eq_natCard_mul, Nat.card_eq_fintype_card, Fintype.card_Icc, Int.card_Icc]
 
 include hab
 
@@ -59,7 +59,7 @@ theorem finrank_cokernel_pi_mkQ_of_tails :
     finrank R ((∀ i, M ⧸ P i) ⧸ LinearMap.range D) =
       (p - q - 1).toNat * finrank R V := by
   rw [(cokernelPiMkQEquivSupported e hab ht hp hq (isCompl_Ici_union_Iic p q)).finrank_eq,
-    Module.finrank_finsupp_of_fintype, Fintype.card_Ioo, Int.card_Ioo]
+    Module.finrank_finsupp_eq_natCard_mul, Nat.card_eq_fintype_card, Fintype.card_Ioo, Int.card_Ioo]
 
 /-- Signed length formula, including a gap between the tails. -/
 theorem index_pi_mkQ_of_tails :

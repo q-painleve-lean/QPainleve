@@ -26,25 +26,20 @@ include hF in
 /-- Forward invariance makes the set of occupied eigenlines an upper set. -/
 theorem isUpperSet_single_mem_of_shift (hp : MapsTo F P P) :
     IsUpperSet {j | single j 1 ∈ P} := by
-  intro i j hij hi
-  induction j, hij using Int.leInduction with
-  | base => exact hi
-  | succ j _ ih =>
-    change single (j + 1) 1 ∈ P
-    rw [← hF]
-    exact hp ih
+  refine isUpperSet_setOfPred.mpr (monotone_int_of_le_succ fun j ↦ ?_)
+  intro h
+  rw [← hF]
+  exact hp h
 
 include hF in
 /-- Backward invariance makes the set of occupied eigenlines a lower set. -/
 theorem isLowerSet_single_mem_of_shift (hp : ∀ x, F x ∈ P → x ∈ P) :
     IsLowerSet {j | single j 1 ∈ P} := by
-  intro i j hji hi
-  induction j, hji using Int.leInductionDown with
-  | base => exact hi
-  | pred j _ ih =>
-    apply hp
-    rw [hF, sub_add_cancel]
-    exact ih
+  refine isLowerSet_setOfPred.mpr (antitone_int_of_succ_le fun j ↦ ?_)
+  intro h
+  apply hp
+  rw [hF]
+  exact h
 
 end
 

@@ -110,3 +110,34 @@ theorem comp_restrictProj_eq_iff [Finite ι] (f : (∀ i, M i) →ₗ[R] (∀ j,
   by_cases hi : s i <;> by_cases hj : t j <;> simp [hi, hj, eq_comm]
 
 end LinearMap
+
+namespace LinearEquiv
+
+variable (R : Type*) [Semiring R] {ι : Type*} (M : ι → Type*) [∀ i, AddCommMonoid (M i)]
+    [∀ i, Module R (M i)] {a b : ι} (hab : a ≠ b)
+    (ht : ∀ i, i ≠ a → i ≠ b → Subsingleton (M i))
+
+/-- Projection to two distinct coordinates is an equivalence if every omitted
+factor is subsingleton. -/
+def piPairOfSubsingleton (hab : a ≠ b) (ht : ∀ i, i ≠ a → i ≠ b → Subsingleton (M i)) :
+    (∀ i, M i) ≃ₗ[R] M a × M b :=
+  LinearEquiv.ofBijective ((LinearMap.proj a).prod (LinearMap.proj b)) (by
+    classical
+    constructor
+    · intro x y he
+      funext i
+      by_cases ha : i = a
+      · subst i
+        exact congrArg Prod.fst he
+      by_cases hb : i = b
+      · subst i
+        exact congrArg Prod.snd he
+      exact (ht i ha hb).elim _ _
+    · rintro ⟨x, y⟩
+      refine ⟨Pi.single a x + Pi.single b y, ?_⟩
+      simp [hab, Ne.symm hab])
+
+@[simp] theorem piPairOfSubsingleton_apply (x : ∀ i, M i) :
+    piPairOfSubsingleton R M hab ht x = (x a, x b) := by rfl
+
+end LinearEquiv

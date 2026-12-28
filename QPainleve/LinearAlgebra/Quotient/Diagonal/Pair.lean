@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Product
+import QPainleve.LinearAlgebra.Pi.Projection
 
 /-! # Diagonals with at most two nontrivial components -/
 
@@ -34,36 +35,24 @@ theorem ker_pi_mkQ_of_pair : ker D = P a ⊓ P b := by
   rw [ht i ha hb]
   exact le_top
 
-private def projectPair (hab : a ≠ b) (ht : ∀ i, i ≠ a → i ≠ b → P i = ⊤) :
-    (∀ i, M ⧸ P i) ≃ₗ[R] (M ⧸ P a) × (M ⧸ P b) :=
-  LinearEquiv.ofBijective ((LinearMap.proj a).prod (LinearMap.proj b)) (by
-    classical
-    constructor
-    · intro x y he
-      funext i
-      by_cases ha : i = a
-      · subst i
-        exact congrArg Prod.fst he
-      by_cases hb : i = b
-      · subst i
-        exact congrArg Prod.snd he
-      have : Subsingleton (M ⧸ P i) := by rw [ht i ha hb]; infer_instance
-      exact Subsingleton.elim _ _
-    · rintro ⟨x, y⟩
-      refine ⟨Pi.single a x + Pi.single b y, ?_⟩
-      simp [hab, Ne.symm hab])
-
 /-- The cokernel can be computed without deleting or renumbering the
 trivial quotient coordinates. -/
 def cokernelPiMkQEquivOfPair (hab : a ≠ b) (ht : ∀ i, i ≠ a → i ≠ b → P i = ⊤) :
     ((∀ i, M ⧸ P i) ⧸ LinearMap.range D) ≃ₗ[R] M ⧸ (P a ⊔ P b) :=
-  Quotient.equiv _ _ (projectPair P hab ht) (by rw [← range_comp]; rfl) ≪≫ₗ
+  Quotient.equiv _ _
+    (LinearEquiv.piPairOfSubsingleton R (fun i ↦ M ⧸ P i) hab
+      fun i hi hj ↦ Quotient.subsingleton_iff.mpr (ht i hi hj))
+    (by
+      rw [← range_comp]
+      congr 1
+      ext x <;> simp [LinearMap.comp_apply]) ≪≫ₗ
     cokernelProdMkQEquiv (P a) (P b)
 
 @[simp] theorem cokernelPiMkQEquivOfPair_mk (x : ι → M) :
     cokernelPiMkQEquivOfPair P hab ht (Quotient.mk fun i ↦ Quotient.mk (x i)) =
       Quotient.mk (x b - x a) := by
   rw [cokernelPiMkQEquivOfPair, LinearEquiv.trans_apply, Quotient.equiv_apply]
+  rw [mapQ_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.piPairOfSubsingleton_apply]
   exact cokernelProdMkQEquiv_mk (P a) (P b) (x a) (x b)
 
 end Submodule

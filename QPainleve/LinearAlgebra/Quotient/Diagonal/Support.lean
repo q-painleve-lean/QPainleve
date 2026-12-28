@@ -67,12 +67,13 @@ include ht ha hb
 is exactly finiteness of the overlap, ruling out a whole infinite tail. -/
 theorem finite_ker_pi_mkQ_iff_of_supported [Nontrivial V] [Module.Finite R V] :
     Module.Finite R (ker D) ↔ (s ∩ t).Finite :=
-  (kerPiMkQEquivSupported e ht ha hb).finite_iff_of_finsupp
+  (kerPiMkQEquivSupported e ht ha hb).finite_iff_of_finsupp.trans Set.finite_coe_iff
 
 include hab in
 /-- The analogous test for finite cokernel uses the uncovered positions. -/
 theorem finite_cokernel_pi_mkQ_iff_of_supported [Nontrivial V] [Module.Finite R V] :
     Module.Finite R ((∀ i, M ⧸ P i) ⧸ LinearMap.range D) ↔ (s ∪ t)ᶜ.Finite :=
-  (cokernelPiMkQEquivSupported e hab ht ha hb isCompl_compl).finite_iff_of_finsupp
+  (cokernelPiMkQEquivSupported e hab ht ha hb isCompl_compl).finite_iff_of_finsupp.trans
+    Set.finite_coe_iff
 
 end Submodule
