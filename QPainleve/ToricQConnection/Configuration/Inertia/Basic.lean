@@ -166,7 +166,7 @@ test scheme, compatibly with restriction. -/
 /-- The parameter of a chart automorphism agrees with its inertia point
 at every determinant character. In particular there is no inversion of
 the parameter in the right torsor coordinates. -/
-theorem chartHomEquiv_inertiaEquiv (x : U ⟶ centerScheme k v d roots)
+@[simp] theorem chartHomEquiv_inertiaEquiv (x : U ⟶ centerScheme k v d roots)
     (p : U ⟶ (inertiaGroup k v).X) (n : N) :
     (chartHomEquiv k o v d roots x x
       (inertiaEquiv k o v d roots (chart k o v d roots x) p).asIso.hom).val
