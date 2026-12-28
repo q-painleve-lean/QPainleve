@@ -23,7 +23,9 @@ namespace Submodule.Subquotient
 variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     {P Q : Submodule R M} {P' Q' : Submodule R N}
 
-/-- The inverse image of a submodule of P / Q viewed inside the ambient module. -/
+/-- The inverse image of a submodule of P / Q viewed inside the ambient module.
+For successive quotients, rewrite with `intermediate_def` to apply
+`Submodule.quotientSubquotientEquiv` and its rule on representatives. -/
 def intermediate (P Q : Submodule R M) (A : Submodule R (P.Subquotient Q)) :
     Submodule R M :=
   (A.comap (Q.comap P.subtype).mkQ).map P.subtype
@@ -59,19 +61,6 @@ theorem intermediate_injective (P Q : Submodule R M) : Function.Injective (inter
 @[simp] theorem intermediate_top (P Q : Submodule R M) :
     intermediate P Q ⊤ = P := by
   rw [intermediate, comap_top, map_top, range_subtype]
-
-/-- The subquotient of two intermediate stages is the corresponding
-subquotient of the original stages in the quotient. -/
-noncomputable def intermediateSubquotientEquiv (A B : Submodule R (P.Subquotient Q)) :
-    (intermediate P Q B).Subquotient (intermediate P Q A) ≃ₗ[R] B.Subquotient A :=
-  quotientSubquotientEquiv A B
-
-@[simp] theorem intermediateSubquotientEquiv_mk (A B : Submodule R (P.Subquotient Q))
-    (x : P) (hx : Quotient.mk x ∈ B) :
-    intermediateSubquotientEquiv A B
-      (Quotient.mk ⟨x, (coe_mem_intermediate B x).mpr hx⟩) =
-        Quotient.mk (⟨Quotient.mk x, hx⟩ : B) :=
-  quotientSubquotientEquiv_mk A B ⟨x, hx⟩
 
 /-- The order correspondence for nested endpoints. -/
 noncomputable def intermediateOrderIso (h : Q ≤ P) :

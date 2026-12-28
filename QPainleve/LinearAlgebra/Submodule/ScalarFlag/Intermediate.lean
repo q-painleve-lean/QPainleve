@@ -32,8 +32,9 @@ theorem isScalarFlag_intermediate_iff (A : Fin (n + 1) → Submodule R (P.Subquo
     IsScalarFlag T c d Q P (fun j ↦ intermediate P Q (A j)) ↔
       IsScalarFlag (map T hp hq) c d ⊥ ⊤ A := by
   have e (i : Fin n) : (intermediate P Q (A i.succ)).Subquotient
-      (intermediate P Q (A i.castSucc)) ≃ₗ[R] (A i.succ).Subquotient (A i.castSucc) :=
-    intermediateSubquotientEquiv (A i.castSucc) (A i.succ)
+      (intermediate P Q (A i.castSucc)) ≃ₗ[R] (A i.succ).Subquotient (A i.castSucc) := by
+    rw [intermediate_def, intermediate_def]
+    exact quotientSubquotientEquiv (A i.castSucc) (A i.succ)
   constructor
   · intro H
     refine H.of_gradeEquiv (intermediate_injective P Q ?_) (intermediate_injective P Q ?_)
