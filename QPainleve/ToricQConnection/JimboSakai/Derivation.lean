@@ -59,14 +59,22 @@ theorem evolution {w : K} (hw : w ≠ 0) (hm : p.moving w ≠ 0)
   have hb := balanced_of_det (mul_ne_zero_iff.mp hz₀.1).1.isUnit.isRegular.left hdet h₀'
   have hk := mul_ne_zero_iff.mpr (hb.factors_ne_zero hθ).1.1
   have hs := (sub_ne_zero.mpr hsep).isUnit.isRegular.left
-  have ha := eq_before_of_poles (E := E) hs hA
-    (by rw [Spectrum.det_left ht he, moving_def, sub_self, zero_mul])
-    (by rw [Spectrum.det_left ht he, moving_def, sub_self, mul_zero]) h₁ h₂
+  let L := M + E * diagonal ![p.κ₁, p.κ₂]
+  have ha : A = before p.κ₁ p.κ₂ E L := by
+    rw [eq_before_of_poles (E := E) hs hA
+      (by rw [Spectrum.det_left ht he, moving_def, sub_self, zero_mul])
+      (by rw [Spectrum.det_left ht he, moving_def, sub_self, mul_zero]) h₁ h₂]
+    funext x
+    rw [before_def, factor_def]
   have H := spectrum_of_before hw.isUnit.isRegular.left hz.isUnit.isRegular.left
     hm.isUnit.isRegular.left ht he ha hdet h₀
   rw [ha] at hc hhor
-  have ha' := eq_after_of_horizontal hz₀.1.isUnit.isRegular.left hz₀.2.isUnit.isRegular.left
-    hs hB hhor
+  have ha' : B = after p.q p.κ₁ p.κ₂ E L := by
+    simp only [before_def, factor_def] at hhor
+    rw [eq_after_of_horizontal (L := L) hz₀.1.isUnit.isRegular.left hz₀.2.isUnit.isRegular.left
+      hs hB hhor]
+    funext x
+    rw [after_def, factor_def]
   rw [ha'] at hd
   have HZ := H.time_coordinate hd (hy'.imp (fun h ↦ h.isUnit.isRegular.right)
     (fun h ↦ (mul_ne_zero hq (mul_ne_zero hk h)).isUnit.isRegular.right))
