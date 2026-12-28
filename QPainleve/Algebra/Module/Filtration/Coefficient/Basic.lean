@@ -149,6 +149,12 @@ theorem filtrationCoeff_intertwine {V : Type*} [AddCommGroup V] [Module R V]
       Submodule.Subquotient.map_mk]
     exact filtrationCoeff_apply_coe hG hexG hd hv ⟨T x, h₀ hx⟩
 
+/-- Every coefficient is onto, already on its defining step. -/
+theorem surjective_filtrationCoeff : Function.Surjective (filtrationCoeff hF hex hc hu) := by
+  intro y
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
+  exact ⟨x, filtrationCoeff_apply_coe _ _ _ _ x⟩
+
 omit hu hc
 variable {l r : ℤ} (hact : ∀ i < r, ∀ x ∈ F i, f x - c i • x ∈ F (i + 1))
 variable (hs : ∀ j ∈ Set.Ico l r, ∀ i < j, IsUnit (c j - c i))
@@ -170,6 +176,84 @@ theorem mem_iff_forall_filtrationCoeff_eq_zero
     exact hj.notMem_add_one
       ((filtrationCoeff_eq_zero_iff hF hex (fun k hk ↦ hact k (hk.trans_lt hjr))
           (hs j ⟨hlj, hjr⟩) hj.mem).mp (hz j ⟨hlj, hjr⟩))
+
+section
+
+/-- On an exhaustive filtration, all lower coefficients detect membership in a step. -/
+theorem mem_iff_filtrationCoeff_eq_zero {s : ℤ}
+    (ha : ∀ i < s, ∀ x ∈ F i, f x - c i • x ∈ F (i + 1))
+    (hu' : ∀ j < s, ∀ i < j, IsUnit (c j - c i)) (x : M) :
+    x ∈ F s ↔ ∀ n (hn : n < s),
+      filtrationCoeff hF hex (fun k hk ↦ ha k (hk.trans_lt hn)) (hu' n hn) x = 0 := by
+  obtain ⟨l, hl⟩ := (Submodule.mem_iSup_of_directed _ hF.directed_le).mp
+    (show x ∈ ⨆ n, F n by rw [hex]; trivial)
+  refine ⟨fun hx n hn ↦ ?_, fun hz ↦ ?_⟩
+  · exact (filtrationCoeff_eq_zero_iff _ _ _ _ (hF hn.le hx)).mpr
+      (hF (Int.add_one_le_of_lt hn) hx)
+  · exact (mem_iff_forall_filtrationCoeff_eq_zero hF hex
+      ha (fun n hn ↦ hu' n hn.2) hl).mpr fun n hn ↦ hz n hn.2
+
+variable (ha : ∀ n, ∀ x ∈ F n, f x - c n • x ∈ F (n + 1))
+    (hu' : ∀ j, ∀ i < j, IsUnit (c j - c i))
+
+/-- All coefficients together separate points on a separated filtration. -/
+theorem ext_of_filtrationCoeff (hsep : ⨅ n, F n = ⊥) {x y : M}
+    (h : ∀ n, filtrationCoeff hF hex (fun n _ ↦ ha n) (hu' n) x =
+      filtrationCoeff hF hex (fun n _ ↦ ha n) (hu' n) y) : x = y := by
+  rw [← sub_eq_zero, ← Submodule.mem_bot (R := R), ← hsep, Submodule.mem_iInf]
+  intro s
+  rw [mem_iff_filtrationCoeff_eq_zero hF hex (fun n _ ↦ ha n) (fun n _ ↦ hu' n)]
+  intro n _
+  rw [map_sub, h, sub_self]
+
+/-- On a separated target, a map acts coefficientwise with shift `k` exactly when
+it respects the shifted steps and intertwines the operators up to the scalar ratio. -/
+theorem filtrationCoeff_intertwine_iff {V : Type*} [AddCommGroup V] [Module R V]
+    {G : ℤ → Submodule R V} {g : Module.End R V} {d : ℤ → R}
+    (hG : Antitone G) (hexG : ⨆ i, G i = ⊤)
+    (hd : ∀ i, ∀ x ∈ G i, g x - d i • x ∈ G (i + 1))
+    (hv : ∀ j, ∀ i < j, IsUnit (d j - d i))
+    (hsep : ⨅ n, G n = ⊥) (T : M →ₗ[R] V) (k : ℤ) (u : Rˣ)
+    (hu : ∀ s, d (s + k) = (u : R) * c s) :
+    (∀ s : ℤ, ∃! b : (F s).Subquotient (F (s + 1)) →ₗ[R]
+        (G (s + k)).Subquotient (G (s + k + 1)),
+      filtrationCoeff hG hexG (fun n _ ↦ hd n) (hv (s + k)) ∘ₗ T =
+        b ∘ₗ filtrationCoeff hF hex (fun n _ ↦ ha n) (hu' s)) ↔
+      (∀ n, F n ≤ (G (n + k)).comap T) ∧ ∀ x, g (T x) = (u : R) • T (f x) := by
+  let src := fun s ↦ filtrationCoeff hF hex (fun n _ ↦ ha n) (hu' s)
+  let tgt := fun s ↦ filtrationCoeff hG hexG (fun n _ ↦ hd n) (hv s)
+  constructor
+  · intro h
+    constructor
+    · intro n x hx
+      rw [Submodule.mem_comap, mem_iff_filtrationCoeff_eq_zero hG hexG
+        (fun n _ ↦ hd n) (fun n _ ↦ hv n)]
+      intro t ht
+      obtain ⟨s, rfl⟩ : ∃ s, s + k = t := ⟨t - k, sub_add_cancel ..⟩
+      obtain ⟨g, hg, _⟩ := h s
+      rw [← LinearMap.comp_apply, hg, LinearMap.comp_apply,
+        (mem_iff_filtrationCoeff_eq_zero hF hex (s := n)
+          (fun n _ ↦ ha n) (fun n _ ↦ hu' n) x).mp hx s (by omega), map_zero]
+    · intro x
+      apply ext_of_filtrationCoeff hG hexG hd hv hsep
+      intro t
+      obtain ⟨s, rfl⟩ : ∃ s, s + k = t := ⟨t - k, sub_add_cancel ..⟩
+      obtain ⟨g, hg, _⟩ := h s
+      have he (z : M) : tgt (s + k) (T z) =
+          g (src s z) := DFunLike.congr_fun hg z
+      rw [filtrationCoeff_apply_end, he, map_smul, he, filtrationCoeff_apply_end,
+        map_smul, hu s, ← mul_smul]
+  · rintro ⟨hf, ht⟩ s
+    have hm := filtrationCoeff_intertwine hF hex (fun n _ ↦ ha n) (hu' s)
+      hG hexG (fun n _ ↦ hd n) (hv (s + k)) T (hf s)
+      (show F (s + 1) ≤ (G (s + k + 1)).comap T by
+        rw [add_right_comm s k 1]
+        exact hf _) u (hu s) ht
+    refine ⟨_, hm, fun g hg ↦ ?_⟩
+    exact (LinearMap.cancel_right
+      (surjective_filtrationCoeff hF hex (fun n _ ↦ ha n) (hu' s))).mp (hg.symm.trans hm)
+
+end
 
 /-- Collect the coefficients of a finite interval, retaining the lower bound on
 the input. The output is a finite product, equivalently a finite direct sum. -/
