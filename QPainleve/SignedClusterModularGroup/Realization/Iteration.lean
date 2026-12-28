@@ -212,9 +212,8 @@ private theorem exists_permutation_step (w : Word B E) (P : ChargeSeed B N)
       rayChargeMap_single, Q', Function.comp_apply]
   · simpa only [congrMaps_boundaryAction, Generator.toStep_generator,
       Generator.inversionCount_permute, pow_zero] using hact
-  · exact (nodalModelsOn_congr Q' M' hC).mpr fun c ↦ by
-      obtain ⟨p, hp⟩ := hmodels c
-      exact Q'.hasNodalModel_of_contraction hp
+  · exact (nodalModelsOn_congr Q' M' hC).mpr fun c ↦
+      (Q'.hasNodalModel_iff _ _).mpr (hmodels c)
 
 private theorem exists_inversion_step (w : Word B E) (P : ChargeSeed B N)
     (Q : CompleteToricPresentation k₀ i b r L γ)

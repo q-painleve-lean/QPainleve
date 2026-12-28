@@ -151,7 +151,7 @@ theorem exists_mutated_presentation
       det_zero_one := by simpa only [horder, zero_add, Equiv.trans_apply] using (hpos' 0).1 }
   refine ⟨Q', M', R, hcharge', hpic, hact, ?_, Ω, h, hΩ, hcΩ, hopp, rfl, rfl, rfl⟩
   intro c
-  obtain ⟨ev, hM, hIso, q, hq⟩ := hmodels' c
-  exact ⟨ev, hM, hIso, Q'.hasNodalModel_of_contraction hq⟩
+  obtain ⟨ev, hM, hIso, hp'⟩ := hmodels' c
+  exact ⟨ev, hM, hIso, (Q'.hasNodalModel_iff _ _).mpr hp'⟩
 
 end QPainleve.SignedClusterModularGroup.CompleteToricPresentation

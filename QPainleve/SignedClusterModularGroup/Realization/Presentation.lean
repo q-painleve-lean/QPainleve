@@ -96,6 +96,18 @@ def CompleteToricPresentation.HasNodalModel (Q : CompleteToricPresentation k i b
 
 namespace CompleteToricPresentation
 
+/-- A complete presentation admits a nodal model precisely when some contracted
+fiber over this center has a nodal tower realizing its projection. -/
+theorem hasNodalModel_iff (Q : CompleteToricPresentation k i b r L γ)
+    (c : Point Centers) (M : MarkedSurface k n H XTor) :
+    Q.HasNodalModel c M ↔
+      letI := Q.complete.nonempty_cones
+      letI := Q.prestable
+      letI := Q.neZero
+      ∃ p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ(c) M,
+        p.IsNodalContraction :=
+  (Iff.rfl)
+
 /-- A nodal model gives a contraction of the specified ordered fiber. -/
 theorem HasNodalModel.exists_isNodalContraction {Q : CompleteToricPresentation k i b r L γ}
     {c : Point Centers} {M : MarkedSurface k n H XTor} (h : Q.HasNodalModel c M) :
@@ -104,7 +116,7 @@ theorem HasNodalModel.exists_isNodalContraction {Q : CompleteToricPresentation k
     letI := Q.neZero
     ∃ p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ(c) M,
       p.IsNodalContraction :=
-  h
+  (Q.hasNodalModel_iff c M).mp h
 
 /-- A nodal model supplies the ordered toric contraction in the specified marking. -/
 theorem HasNodalModel.nonempty_contractedToricFiber
@@ -186,7 +198,7 @@ theorem hasNodalModel_of_contraction (Q : CompleteToricPresentation k i b r L γ
     letI := Q.neZero
     ∀ {p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ(c) M},
       p.IsNodalContraction → Q.HasNodalModel c M :=
-  fun {p} hp ↦ ⟨p, hp⟩
+  fun {p} hp ↦ (Q.hasNodalModel_iff c M).mpr ⟨p, hp⟩
 
 /-- A charge seed realizing the determinant pairing and rays of a presentation has a
 nonzero exchange matrix when the ray charges span a finite-index sublattice. -/
