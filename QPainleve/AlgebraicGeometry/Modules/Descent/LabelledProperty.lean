@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.AlgebraicGeometry.Modules.Descent.LabelledRestriction
 
 /-! # Effective descent of local conditions on labelled modules

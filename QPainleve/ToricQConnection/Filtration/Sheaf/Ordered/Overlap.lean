@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Subquotient
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Grade
@@ -64,18 +63,28 @@ local notation "sq[" l "," m "]" =>
   IsPullback.toCommSq (IsPullback.of_hasPullback (f l) (f m))
 
 /-- Once the integer filtrations agree, one can test the remaining
-overlap condition on the actual pullbacks of the degree-zero flags. -/
+overlap condition on the degree-zero flags. Only interior steps matter. -/
 theorem hasDescentStructure_iff_gradeFlag :
     HasDescentStructure a Z ↔ HasDescentActions a Δ (fun l ↦ (Z l).1) ∧
-      ∀ i r l m, Subobject.mapIsoToOrderIso
-        (descentSubquotientIso (fun j ↦ presentation X[j] i) sq[l,m]
-          ((hZ l).steps.injective _ i 0) ((hZ m).steps.injective _ i 0)
-          (hp i 0 l m) (hp i 1 l m))
-        (pulled (Limits.pullback.fst (f l) (f m)) (gradeFlag X[l] i r)) =
-          pulled (Limits.pullback.snd (f l) (f m)) (gradeFlag X[m] i r) := by
+      ∀ i (r : Fin (n i + 1)), r ≠ 0 → r ≠ Fin.last (n i) → ∀ l m,
+        Subobject.mapIsoToOrderIso
+          (descentSubquotientIso (fun j ↦ presentation X[j] i) sq[l,m]
+            ((hZ l).steps.injective _ i 0) ((hZ m).steps.injective _ i 0)
+            (hp i 0 l m) (hp i 1 l m))
+          (pulled (Limits.pullback.fst (f l) (f m)) (gradeFlag X[l] i r)) =
+            pulled (Limits.pullback.snd (f l) (f m)) (gradeFlag X[m] i r) := by
   rw [hasDescentStructure_iff_rayDiagram, and_iff_right hp]
-  refine and_congr_right fun _ ↦ forall_congr' fun i ↦ forall_congr' fun r ↦
-    forall_congr' fun l ↦ forall_congr' fun m ↦ ?_
+  refine and_congr_right fun _ ↦ forall_congr' fun i ↦ forall_congr' fun r ↦ ?_
+  by_cases h₀ : r = 0
+  · rw [h₀, show (fun l ↦ flag (Z l).labelled i 0) = _ from
+      funext fun l ↦ ((hZ l).flags i).first]
+    exact iff_of_true (hp i 1) (fun h ↦ False.elim (h rfl))
+  by_cases h₁ : r = Fin.last (n i)
+  · rw [h₁, show (fun l ↦ flag (Z l).labelled i (Fin.last (n i))) = _ from
+      funext fun l ↦ ((hZ l).flags i).last]
+    exact iff_of_true (hp i 0) (fun _ h ↦ False.elim (h rfl))
+  rw [imp_iff_right h₀, imp_iff_right h₁]
+  refine forall_congr' fun l ↦ forall_congr' fun m ↦ ?_
   have h := subobjectsCommute_preimage_iff (Δ := Δ) (fun j ↦ presentation X[j] i) sq[l,m]
     ((hZ l).steps.injective _ i 0) ((hZ m).steps.injective _ i 0) (hp i 0 l m) (hp i 1 l m)
     (fun j ↦ gradeFlag X[j] i r)

@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Subobject
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Subquotient
 

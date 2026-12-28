@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Hom
 
 /-! # Descent of arrows in full subgroupoids of labelled modules -/
@@ -72,7 +71,7 @@ local notation "Φ" => fullHomDescentEquiv a P Q pres hf X Z
 @[simp] theorem fullHomDescentEquiv_apply (g : X ⟶ Z) (l : J) :
     (Φ g).val l = (F[l]).map g := by rfl
 
-@[simp] theorem baseChange_fullHomDescentEquiv_symm
+@[simp↓] theorem baseChange_fullHomDescentEquiv_symm
     (t : {t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z //
       MapsAgreeOnOverlaps f (M := X.obj.W.X) (N := Z.obj.W.X)
         (fun l ↦ (t l).hom.iso.hom.hom)}) (l : J) :
