@@ -56,15 +56,16 @@ theorem forget_app_toFunctor (X : LocallyDiscrete Cᵒᵖ) :
 /-- The underlying module of the projection. -/
 @[simp] theorem forget_app_obj (M : F X) :
     ((E.forget.{u,v} w d).app (O X)).toFunctor.obj M = M.obj.W := by
-  rw [forget_app_toFunctor]
-  rfl
+  exact Pseudofunctor.MonoidFamily.forgetLabelsOfProperty_app_obj.{max u v + 1,
+    max u v, v, 0} A (E.property w d) (X := O X) M
 
 /-- On arrows the projection takes the forward map of the module isomorphism. -/
 @[simp] theorem forget_app_map {M N : F X} (a : M ⟶ N) :
     ((E.forget.{u,v} w d).app (O X)).toFunctor.map a =
       eqToHom (E.forget_app_obj.{u,v} w d M) ≫ a.hom.iso.hom ≫
         eqToHom (E.forget_app_obj.{u,v} w d N).symm := by
-  exact Functor.congr_hom (E.forget_app_toFunctor.{u,v} w d (O X)) a
+  exact Pseudofunctor.MonoidFamily.forgetLabelsOfProperty_app_map.{max u v + 1,
+    max u v, v, 0} A (E.property w d) (X := O X) a
 
 @[simp] theorem forget_naturality_hom_app (f : X ⟶ Y) (M : F Y) :
     ((E.forget.{u,v} w d).naturality f.op.toLoc).hom.toNatTrans.app M =
