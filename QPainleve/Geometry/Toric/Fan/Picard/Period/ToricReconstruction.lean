@@ -214,11 +214,12 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
   let φ := Arrow.isoMk' (D.subschemeι.asOver S) (E.subschemeι.asOver S)
     (Over.isoMk aB (comp_over aB.hom S)) (Over.isoMk a (comp_over a.hom S))
     (Over.OverMorphism.ext comm)
-  refine ⟨φ, Prod.ext (DFunLike.ext _ _ fun x ↦ ?_) ?_⟩
-  · erw [SurfacePair.torelliAction_fst, Chow.picardPullbackIsometry_apply,
-      SurfacePair.surfaceIso_hom]
+  refine ⟨φ, ?_⟩
+  erw [SurfacePair.torelliAction_eq_iff]
+  refine ⟨DFunLike.ext _ _ fun x ↦ ?_, ?_⟩
+  · erw [Chow.picardPullbackIsometry_apply, SurfacePair.surfaceIso_hom]
     simpa only [picardMap, ofMul_toMul] using! congrArg Additive.ofMul (hG x.toMul)
-  · erw [SurfacePair.torelliAction_snd, ← hact]
+  · rw [← hact]
     congr 1
     exact Iso.ext (SurfacePair.boundaryIso_hom («M» := .ofBoundary D) (N := .ofBoundary E) φ)
 

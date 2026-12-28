@@ -146,9 +146,12 @@ variable {P} {Q : SurfacePair k}
 
 /-- A surface pair isomorphism induces an isomorphism of the subschemes cut out by the
 boundary ideals. -/
-@[expose]
 def imagePairIso (e : P.pair ≅ Q.pair) : P.boundaryIdeal.subscheme ≅ Q.boundaryIdeal.subscheme :=
   (Arrow.leftFunc ⋙ Over.forget S).mapIso (mapImageArrowIso e)
+
+/-- The map on boundary images is the left component of the induced arrow isomorphism. -/
+theorem imagePairIso_hom (e : P.pair ≅ Q.pair) :
+    (imagePairIso e).hom = (mapImageArrowIso e).hom.left.left := (rfl)
 
 instance (e : P.pair ≅ Q.pair) : (imagePairIso e).hom.IsOver S :=
   ⟨Over.w (mapImageArrowIso e).hom.left⟩

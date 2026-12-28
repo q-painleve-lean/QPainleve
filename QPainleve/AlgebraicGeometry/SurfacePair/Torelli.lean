@@ -42,11 +42,18 @@ variable {M N P : SurfacePair k}
   (C : NodalCycleNumbering r n)
 
 /-- An isomorphism pulls back the Picard lattice and sends ordered branches forward. -/
-@[expose, simps]
 def torelliAction (e : M.pair ≅ N.pair) :
     (Chow.intersectionBilinForm k N.surface).IsometryEquiv
       (Chow.intersectionBilinForm k M.surface) × DihedralGroup n :=
   (Chow.picardPullbackIsometry k (surfaceIso e), (boundaryIso e).boundaryCycleAction A B)
+
+@[simp]
+theorem torelliAction_fst (e : M.pair ≅ N.pair) :
+    (torelliAction A B e).1 = Chow.picardPullbackIsometry k (surfaceIso e) := (rfl)
+
+@[simp]
+theorem torelliAction_snd (e : M.pair ≅ N.pair) :
+    (torelliAction A B e).2 = (boundaryIso e).boundaryCycleAction A B := (rfl)
 
 @[simp]
 theorem torelliAction_refl :
@@ -85,12 +92,44 @@ theorem torelliAction_symm (e : M.pair ≅ N.pair) :
   exact (BilinForm.IsometryEquiv.symm_apply_apply (torelliAction A B e).1 _).symm.trans
     (congrArg (torelliAction A B e).1.symm hx)
 
+variable (G : (Chow.intersectionBilinForm k N.surface).IsometryEquiv
+  (Chow.intersectionBilinForm k M.surface)) (act : DihedralGroup n)
+
+/-- An isomorphism realizes the specified data precisely when it induces each action. -/
+theorem torelliAction_eq_iff (e : M.pair ≅ N.pair) :
+    torelliAction A B e = (G, act) ↔
+      Chow.picardPullbackIsometry k (surfaceIso e) = G ∧
+        (boundaryIso e).boundaryCycleAction A B = act := by
+  rw [torelliAction, Prod.mk.injEq]
+
 /-- The fiber of the action on the Picard lattice and numbered branches over the prescribed
 isometry and dihedral element. -/
-abbrev SignedTorelliPairIso
-    (G : (Chow.intersectionBilinForm k N.surface).IsometryEquiv
-      (Chow.intersectionBilinForm k M.surface)) (act : DihedralGroup n) :=
-  {e // torelliAction A B e = (G, act)}
+abbrev SignedTorelliPairIso := {e // torelliAction A B e = (G, act)}
+
+namespace SignedTorelliPairIso
+
+variable {A B G act} (e : SignedTorelliPairIso A B G act)
+
+/-- The induced Picard isometry is the one prescribed in the fiber. -/
+@[simp]
+theorem picardPullbackIsometry_eq :
+    Chow.picardPullbackIsometry k (surfaceIso e.val) = G :=
+  ((torelliAction_eq_iff A B G act e.val).mp e.property).1
+
+/-- Evaluate the prescribed isometry on a line bundle class. -/
+@[simp]
+theorem pullback_eq (L : LineBundleClass N.surface) :
+    LineBundleClass.pullback (surfaceIso e.val).hom L = (G (Additive.ofMul L)).toMul := by
+  simpa only [Chow.picardPullbackIsometry_apply, toMul_ofMul] using
+    congrArg Additive.toMul (DFunLike.congr_fun e.picardPullbackIsometry_eq (Additive.ofMul L))
+
+/-- The induced permutation of ordered branches is the prescribed dihedral element. -/
+@[simp]
+theorem boundaryCycleAction_eq :
+    (boundaryIso e.val).boundaryCycleAction A B = act :=
+  ((torelliAction_eq_iff A B G act e.val).mp e.property).2
+
+end SignedTorelliPairIso
 
 end SurfacePair
 
@@ -110,20 +149,32 @@ theorem torelliAction_mapImageArrowIso (e : M.pair ≅ N.pair) :
       Chow.picardPullbackIsometry_apply, surfaceIso_hom, surfaceIso_hom, mapImageArrowIso_hom_right]
   · erw [torelliAction_snd, torelliAction_snd, ← imagePairIso_boundaryAction]
     congr 1
-    exact Iso.ext (boundaryIso_hom (M := .ofBoundary M.boundaryIdeal)
-      (N := .ofBoundary N.boundaryIdeal) (mapImageArrowIso e))
+    exact Iso.ext ((boundaryIso_hom (M := .ofBoundary M.boundaryIdeal)
+      (N := .ofBoundary N.boundaryIdeal) (mapImageArrowIso e)).trans (imagePairIso_hom e).symm)
+
+variable (M N : NumberedSurfacePair k n)
+  (G : (Chow.intersectionBilinForm k N.surface).IsometryEquiv
+    (Chow.intersectionBilinForm k M.surface)) (act : DihedralGroup n)
 
 /-- Taking image boundaries gives a bijection on isomorphisms realizing fixed actions. -/
-@[expose, simps! apply_coe symm_apply_coe]
-def signedTorelliPairIsoEquivImage (M N : NumberedSurfacePair k n)
-    (G : (Chow.intersectionBilinForm k N.surface).IsometryEquiv
-      (Chow.intersectionBilinForm k M.surface)) (act : DihedralGroup n) :
+def signedTorelliPairIsoEquivImage :
     SignedTorelliPairIso M.cycle N.cycle G act ≃
       SignedTorelliPairIso (M := .ofBoundary M.boundaryIdeal) (N := .ofBoundary N.boundaryIdeal)
         M.imageCycle N.imageCycle G act :=
   mapImageArrowIso.subtypeEquiv fun e ↦ by
     rw [torelliAction_mapImageArrowIso]
     exact Iff.rfl
+
+@[simp]
+theorem signedTorelliPairIsoEquivImage_apply_coe (e : SignedTorelliPairIso M.cycle N.cycle G act) :
+    (signedTorelliPairIsoEquivImage M N G act e).val = mapImageArrowIso e.val := (rfl)
+
+@[simp]
+theorem signedTorelliPairIsoEquivImage_symm_apply_coe
+    (e : SignedTorelliPairIso (M := .ofBoundary M.boundaryIdeal)
+      (N := .ofBoundary N.boundaryIdeal) M.imageCycle N.imageCycle G act) :
+    ((signedTorelliPairIsoEquivImage M N G act).symm e).val =
+      (mapImageArrowIso (A := M.pair) (B := N.pair)).symm e.val := (rfl)
 
 end NumberedSurfacePair
 
