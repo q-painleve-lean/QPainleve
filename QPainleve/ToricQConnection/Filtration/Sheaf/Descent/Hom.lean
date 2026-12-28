@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Descent.Arrow
-public import QPainleve.AlgebraicGeometry.Modules.Descent.Action.Morphism
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Hom
+import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # Gluing arrows in the filtered groupoids
@@ -47,8 +48,7 @@ local notation "F[" l "]" => Filtered.baseChange (w := w) (d := d) (e := e) (f l
 theorem mapsAgreeOnOverlaps_baseChange (g : X ⟶ Z) :
     MapsAgreeOnOverlaps f (M := X.obj.W.X) (N := Z.obj.W.X)
       (fun l ↦ ((F[l]).map g).hom.iso.hom.hom) := by
-  simp only [baseChange_map_hom]
-  exact mapsAgreeOnOverlaps_map f _
+  exact Filtration.mapsAgreeOnOverlaps_pullLabelled a g.hom
 
 variable [∀ l, Epi (a l)] (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 
@@ -60,21 +60,10 @@ theorem existsUnique_hom_of_cover (t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z)
       (fun l ↦ (t l).hom.iso.hom.hom)) :
     ∃! g : X ⟶ Z, ∀ l, (F[l]).map g = t l := by
   let : Z.obj.W.X.IsQuasicoherent := (filteredAt_iff.mp Z.property).1.quasi
-  obtain ⟨b, hb, hu⟩ := existsUnique_modIso_of_cover f hf a (W := X.obj.W) (Z := Z.obj.W)
-    (fun l ↦ (t l).hom.iso) ht
-  have H := (existsUnique_hom_iff_forall_baseChange f hf a p hp hq hc w d e
-    (X := X) (Z := Z) b).mpr fun l ↦
-      ⟨t l, (hb l).symm, fun t' ht' ↦ ObjectProperty.hom_ext _
-        (Mod.Labelled.hom_ext (ht'.trans (hb l)))⟩
-  obtain ⟨g, hg, hg'⟩ := H
-  refine ⟨g, fun l ↦ ?_, fun g' h ↦ hg' g' (hu g'.hom.iso fun l ↦ ?_)⟩
-  · apply underlying.map_injective
-    rw [underlying_map, underlying_map, baseChange_map_hom, hg]
-    exact congrArg (fun z ↦ z.hom.hom) (hb l)
-  · apply Iso.ext
-    apply Mod.hom_ext
-    exact (baseChange_map_hom _ _ _ _ _ _ g').symm.trans
-      (congrArg (fun z ↦ z.hom.iso.hom.hom) (h l))
+  obtain ⟨g, hg, hu⟩ := Filtration.existsUnique_hom_of_cover a (X := X.obj) (Z := Z.obj)
+    hf (fun l ↦ (t l).hom) ht
+  exact ⟨ObjectProperty.homMk g, fun l ↦ ObjectProperty.hom_ext _ (hg l),
+    fun b hb ↦ ObjectProperty.hom_ext _ (hu b.hom fun l ↦ congrArg (fun z ↦ z.hom) (hb l))⟩
 
 /-- The hom set of the global groupoid as the set of compatible families. -/
 def homDescentEquiv (X Z : Filtered j w q c d e) :

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Descent.Hom
-public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Comparison
 import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
@@ -65,30 +65,9 @@ theorem existsUnique_comparison
     (hy : ∀ l, (y l).hom.iso.hom.hom = (qcohPullbackIsoOfToDescentDataIso v l).inv) :
     ∃! g : (⟨X.labelled, hX⟩ : Filtered j w q c d e) ⟶ ⟨Y'.labelled, hY⟩,
       ∀ l, x l ≫ (F[l]).map g = y l := by
-  let V : Filtered j w q c d e := ⟨X.labelled, hX⟩
-  let V' : Filtered j w q c d e := ⟨Y'.labelled, hY⟩
-  let t (l : J) : (F[l]).obj V ⟶ (F[l]).obj V' := inv (x l) ≫ y l
-  have := Pseudofunctor.isEquivalence_toDescentData qcohPseudofunctor f hf
-  let g := (qcohPseudofunctor.toDescentData f).preimage (u.hom ≫ v.inv)
-  have he (l : J) : (pullback (f l)).map g.hom = (t l).hom.iso.hom.hom := by
-    have hu : underlying.map (x l) = (qcohPullbackIsoOfToDescentDataIso u l).inv := hx l
-    have hv : underlying.map (y l) = (qcohPullbackIsoOfToDescentDataIso v l).inv := hy l
-    change _ = underlying.map (inv (x l) ≫ y l)
-    have hu' := congrArg Iso.inv
-      (show asIso (underlying.map (x l)) =
-        (qcohPullbackIsoOfToDescentDataIso u l).symm from Iso.ext hu)
-    rw [Functor.map_comp, Functor.map_inv, hv]
-    erw [show inv (underlying.map (x l)) = (qcohPullbackIsoOfToDescentDataIso u l).hom from hu']
-    erw [← qcohPseudofunctor_toDescentData_map_hom_hom, Functor.map_preimage,
-      qcohPullbackIsoOfToDescentDataIso_hom, qcohPullbackIsoOfToDescentDataIso_inv]
-    rfl
-  have ht : MapsAgreeOnOverlaps f (M := V.obj.W.X) (N := V'.obj.W.X)
-      (fun l ↦ (t l).hom.iso.hom.hom) := by
-    rw [← funext he]
-    exact mapsAgreeOnOverlaps_map f _
-  refine (existsUnique_congr ?_).mp
-    (existsUnique_hom_of_cover a p hp hq hc (X := V) (Z := V') hf t ht)
-  intro b
-  exact forall_congr' fun l ↦ IsIso.eq_inv_comp (x l)
+  obtain ⟨g, hg, hu⟩ := Filtration.existsUnique_comparison a hf u v X Y' Z
+    (fun l ↦ (x l).hom) (fun l ↦ (y l).hom) hx hy
+  exact ⟨ObjectProperty.homMk g, fun l ↦ ObjectProperty.hom_ext _ (hg l),
+    fun b hb ↦ ObjectProperty.hom_ext _ (hu b.hom fun l ↦ congrArg (fun z ↦ z.hom) (hb l))⟩
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered

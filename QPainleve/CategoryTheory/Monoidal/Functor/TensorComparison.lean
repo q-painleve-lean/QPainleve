@@ -23,6 +23,16 @@ variable {C D E T : Type*} [Category* C] [Category* D] [Category* E] [Category* 
     {A W : C} {B X : D} (a : B ⟶ F.obj A) (x : X ⟶ F.obj W)
     (m : B ⊗ X ⟶ X) (k : F.obj (A ⊗ W) ⟶ F.obj W)
 
+/-- Transport the pulled binary operation through a monoidal comparison. -/
+@[reassoc] theorem map_μ_comp_map_comp_app
+    {G : C ⥤ T} [G.LaxMonoidal] (τ : F ⋙ P ⟶ G) [NatTrans.IsMonoidal τ]
+    (k : A ⊗ W ⟶ W) :
+    μ P (F.obj A) (F.obj W) ≫ P.map (μ F A W ≫ F.map k) ≫ τ.app W =
+      (τ.app A ⊗ₘ τ.app W) ≫ μ G A W ≫ G.map k := by
+  rw [P.map_comp, Category.assoc, ← Category.assoc, ← comp_μ]
+  exact (congrArg (μ (F ⋙ P) A W ≫ ·) (τ.naturality k)).trans
+    (NatTrans.IsMonoidal.tensor_assoc (τ := τ) A W (G.map k))
+
 /-- The equation comparing two binary operations is preserved by a further
 lax monoidal functor, using the tensorator of the composite. -/
 @[reassoc] theorem map_tensorHom_comp_μ_comp_map

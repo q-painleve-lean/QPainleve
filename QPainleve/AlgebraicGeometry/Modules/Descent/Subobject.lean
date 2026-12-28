@@ -35,6 +35,29 @@ abbrev SubobjectsCommute {R : Scheme.{u}} {i j : J} {p : R ⟶ T i} {q : R ⟶ T
 abbrev HasDescentSubobjects : Prop :=
   ∀ i j, SubobjectsCommute D U (i := i) (j := j) (IsPullback.of_hasPullback (f i) (f j)).toCommSq
 
+/-- Pairwise descent identifies the steps on every overlap square. -/
+theorem HasDescentSubobjects.subobjectsCommute (h : HasDescentSubobjects D U)
+    {R : Scheme.{u}} {i j : J} {p : R ⟶ T i} {q : R ⟶ T j}
+    (s : CommSq p q (f i) (f j)) : SubobjectsCommute D U s := by
+  suffices ∀ {V : Scheme.{u}} {a : V ⟶ T i} {b : V ⟶ T j}
+      (t : CommSq a b (f i) (f j)), SubobjectsCommute D U t →
+      ∀ (r : R ⟶ V), r ≫ a = p → r ≫ b = q → SubobjectsCommute D U s from
+    this _ (h i j) (Limits.pullback.lift p q s.w) (by simp) (by simp)
+  intro V a b t ht r ha hb
+  subst p q
+  have he : (pullback r).mapIso (descentTransitionIso D t) ≪≫
+      (pullbackComp r b).app (descentComponent D j) =
+      (pullbackComp r a).app (descentComponent D i) ≪≫ descentTransitionIso D s :=
+    Iso.ext (descentTransition_pullback D t r s)
+  have hc := congrArg (fun z ↦ Subobject.mapIsoToOrderIso z (pulled r (pulled a (U i)))) he
+  have hm := congrArg (pulled r) ht
+  erw [pulled_mapIso] at hm
+  rw [SubobjectsCommute, ← pulled_comp, ← pulled_comp]
+  exact ((Subobject.map_comp _ (descentTransitionIso D s).hom _).symm.trans hc.symm).trans
+    ((Subobject.map_comp ((pullback r).mapIso (descentTransitionIso D t)).hom
+      ((pullbackComp r b).hom.app _) _).trans
+        (congrArg (Subobject.map ((pullbackComp r b).hom.app _)).obj hm))
+
 variable {W : QuasicoherentSheaf Y} (e : (qcohPseudofunctor.toDescentData f).obj W ≅ D)
 
 local notation "u[" j "]" => Iso.symm (qcohPullbackIsoOfToDescentDataIso e j)
@@ -74,7 +97,7 @@ def restrictDescentSubobject (V : Subobject (W.obj : Y.Modules)) (i : J) :
 
 /-- The subobject on a component is the image of the pulled inclusion,
 transported by the given identification. -/
-theorem restrictDescentSubobject_apply (V : Subobject (W.obj : Y.Modules)) (i : J) :
+@[simp] theorem restrictDescentSubobject_apply (V : Subobject (W.obj : Y.Modules)) (i : J) :
     restrictDescentSubobject e V i =
       Subobject.mapIsoToOrderIso (qcohPullbackIsoOfToDescentDataIso e i) (pulled (f i) V) := by rfl
 
@@ -87,17 +110,24 @@ theorem eq_restrictDescentSubobject_iff (V : Subobject (W.obj : Y.Modules)) :
   exact forall_congr' fun i ↦
     (Subobject.mapIsoToOrderIso u[i]).toEquiv.eq_symm_apply.trans eq_comm
 
-/-- An fpqc covering family detects equality of subobjects in any realization.
-Neither flatness of each arrow nor quasicoherence of the subobjects is required. -/
+/-- Restriction preserves inclusions along arbitrary families of maps. -/
+theorem restrictDescentSubobject_mono : Monotone (restrictDescentSubobject e) := by
+  intro V V' h i
+  exact (Subobject.mapIsoToOrderIso _).monotone (pulled_mono (f i) h)
+
+/-- An fpqc cover detects inclusion without flatness or quasicoherence of the steps. -/
+theorem restrictDescentSubobject_le_iff (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
+    {V V' : Subobject (W.obj : Y.Modules)} :
+    restrictDescentSubobject e V ≤ restrictDescentSubobject e V' ↔ V ≤ V' := by
+  refine ⟨fun h ↦ le_of_pulled_le f hf fun i ↦ ?_, fun h ↦ restrictDescentSubobject_mono e h⟩
+  erw [← pulled_eq_imageSubobject (f i) V, ← pulled_eq_imageSubobject (f i) V']
+  simpa only [restrictDescentSubobject_apply, OrderIso.le_iff_le] using h i
+
+/-- The covering family detects equality of subobjects in a realization. -/
 theorem restrictDescentSubobject_injective (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y) :
-    Function.Injective (restrictDescentSubobject e) := by
-  intro V V' h
-  apply eq_of_pulled_eq f hf
-  intro i
-  have H := (eq_restrictDescentSubobject_iff _ e V').mp h i
-  have H' := (eq_restrictDescentSubobject_iff _ e V).mp rfl i
-  exact (pulled_eq_imageSubobject (f i) _).symm.trans
-    ((H'.trans H.symm).trans (pulled_eq_imageSubobject (f i) _))
+    Function.Injective (restrictDescentSubobject e) :=
+  fun _ _ h ↦ le_antisymm ((restrictDescentSubobject_le_iff e hf).mp h.le)
+    ((restrictDescentSubobject_le_iff e hf).mp h.ge)
 
 /-- Restrictions agree with the transition on any commutative square. -/
 theorem subobjectsCommute_restrict (V : Subobject (W.obj : Y.Modules))

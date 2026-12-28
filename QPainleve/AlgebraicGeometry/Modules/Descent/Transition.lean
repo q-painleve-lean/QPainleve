@@ -43,6 +43,38 @@ abbrev descentTransitionIso :
 @[simp] theorem descentTransitionIso_hom :
     (descentTransitionIso D s).hom = descentTransition D s := rfl
 
+/-- Pulling a transition along an arrow into the overlap gives the transition
+on the composite square. -/
+theorem descentTransition_pullback {S : Scheme.{u}} (r : S ⟶ R)
+    (t : CommSq (r ≫ p) (r ≫ q) (f i) (f j)) :
+    (pullback r).map (descentTransition D s) ≫ (pullbackComp r q).hom.app (descentComponent D j) =
+      (pullbackComp r p).hom.app (descentComponent D i) ≫ descentTransition D t := by
+  have h := qcohPseudofunctor_pullHom_hom_eq (D.hom _ p q rfl s.w.symm) r _ _ rfl rfl
+  erw [D.pullHom_hom r (p ≫ f i) ((r ≫ p) ≫ f i) (Category.assoc _ _ _).symm
+    p q rfl s.w.symm (r ≫ p) (r ≫ q) rfl rfl] at h
+  simp only [pullbackCongr, eqToIso_refl, Iso.refl_hom, Iso.refl_inv] at h
+  unfold descentTransition descentComponent
+  erw [h, NatTrans.id_app, NatTrans.id_app, Category.id_comp, Category.comp_id,
+    Iso.hom_inv_id_app_assoc]
+  rfl
+
+/-- Naturality of the canonical comparison along an arrow into an overlap. -/
+@[reassoc] theorem pullbackCompIsoOfCommSq_pullback {S : Scheme.{u}} (r : S ⟶ R)
+    (t : CommSq (r ≫ p) (r ≫ q) (f i) (f j)) (A : Y.Modules) :
+    (pullback r).map ((pullbackCompIsoOfCommSq s).hom.app A) ≫
+      (pullbackComp r q).hom.app ((pullback (f j)).obj A) =
+      (pullbackComp r p).hom.app ((pullback (f i)).obj A) ≫
+        (pullbackCompIsoOfCommSq t).hom.app A := by
+  let E := (modulesPseudofunctor.toDescentData f).obj A
+  have h := modulesPseudofunctor_pullHom (E.hom _ p q rfl s.w.symm) r _ _ rfl rfl
+  erw [E.pullHom_hom r (p ≫ f i) ((r ≫ p) ≫ f i) (Category.assoc _ _ _).symm
+    p q rfl s.w.symm (r ≫ p) (r ≫ q) rfl rfl] at h
+  simp only [E, modulesPseudofunctor_toDescentData_obj_hom, pullbackCongr, eqToIso_refl,
+    Iso.refl_hom, Iso.refl_inv] at h
+  erw [h, NatTrans.id_app, NatTrans.id_app, Category.id_comp, Category.comp_id,
+    Iso.hom_inv_id_app_assoc]
+  rfl
+
 variable {W : QuasicoherentSheaf Y} (e : (qcohPseudofunctor.toDescentData f).obj W ≅ D)
 
 local notation "u[" j "]" => Iso.symm (qcohPullbackIsoOfToDescentDataIso e j)
