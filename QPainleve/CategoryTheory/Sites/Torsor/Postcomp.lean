@@ -5,14 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Comma.StructuredArrow
 public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.Torsor.WithMap.Basic
 
 /-!
 # Changing the target of an equivariant map
 
 An equivariant map induces a morphism of quotient stacks by postcomposition.
-A monomorphism on the slice induces a fully faithful functor on that fibre.
 -/
 
 public noncomputable section
