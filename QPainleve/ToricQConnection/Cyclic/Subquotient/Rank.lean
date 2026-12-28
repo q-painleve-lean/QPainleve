@@ -82,7 +82,7 @@ theorem finrank_invariant [L.IsFullLattice D] :
 computes the multiplicity in the generic quotient. -/
 theorem finrank_quotient [L.IsFullLattice D] :
     let U := (L.restrictScalars K).map (V.mkQ.restrictScalars K)
-    let T := V.quotientAut z (variable_stable hx V) ^ u * V.quotientAut F hF ^ v
+    let T := V.quotientAut K ⟨z, (variable_stable hx V)⟩ ^ u * V.quotientAut K ⟨F, hF⟩ ^ v
     finrank D (M ⧸ V) = m * finrank K (U.Subquotient (T • U)) := by
   let U := L.map (V.mkQ.restrictScalars K⟦X⟧)
   have hz := variable_stable hx V
@@ -91,25 +91,30 @@ theorem finrank_quotient [L.IsFullLattice D] :
     unfold U
     rw [restrictScalars_map]
     rfl
-  have hc : HasCyclicStep (V.quotientAut z hz) (V.quotientAut F hF) m a u v
+  have hc : HasCyclicStep (V.quotientAut K ⟨z, hz⟩) (V.quotientAut K ⟨F, hF⟩) m a u v
       (U.restrictScalars K) := by
     rw [hU]
     exact c.map_mkQ V hz hF
-  have hpp : V.quotientAut p hs • U.restrictScalars K = U.restrictScalars K := by
+  have hpp : V.quotientAut K ⟨p, hs⟩ • U.restrictScalars K = U.restrictScalars K := by
     rw [hU]
     refine (smul_map_restrictScalars_of_forall (V.mkQ.restrictScalars K)
-      (V.quotientAut p hs) p (fun x ↦ V.quotientAut_mk p hs x) (L.restrictScalars K)).trans ?_
+      (V.quotientAut K ⟨p, hs⟩) p (fun x ↦ V.quotientAut_mk (R := K) ⟨p, hs⟩ x)
+      (L.restrictScalars K)).trans ?_
     rw [hp, restrictScalars_restrictScalars]
-  have hxx (x : M ⧸ V) : V.quotientAut z hz x = (PowerSeries.X : K⟦X⟧) • x := by
+  have hxx (x : M ⧸ V) : V.quotientAut K ⟨z, hz⟩ x = (PowerSeries.X : K⟦X⟧) • x := by
     obtain ⟨y, rfl⟩ := V.mkQ_surjective x
     rw [mkQ_apply, quotientAut_mk, hx]
     exact (V.mkQ.restrictScalars K⟦X⟧).map_smul _ _
-  have he : V.quotientAut F hF * V.quotientAut z hz =
-      V.quotientAut p hs * V.quotientAut z hz * V.quotientAut F hF := by
-    rw [← quotientAut_mul, ← quotientAut_mul, ← quotientAut_mul]
-    exact V.quotientAut_congr _ _ _ _ e
-  have hr := hc.finrank_span D (cpz.quotientAut V hs hz) (cpF.quotientAut V hs hF) he hpp
-    (smul_restrictScalars_of_forall (V.quotientAut z hz) (PowerSeries.X : K⟦X⟧) hxx U)
+  have he : V.quotientAut K ⟨F, hF⟩ * V.quotientAut K ⟨z, hz⟩ =
+      V.quotientAut K ⟨p, hs⟩ * V.quotientAut K ⟨z, hz⟩ * V.quotientAut K ⟨F, hF⟩ := by
+    rw [← map_mul, ← map_mul, ← map_mul]
+    exact congrArg (V.quotientAut K) (Subtype.ext e)
+  have hz' : Commute (⟨p, hs⟩ : MulAction.stabilizer (M ≃ₗ[K] M) (V.restrictScalars K))
+      ⟨z, hz⟩ := Subtype.ext cpz.eq
+  have hf' : Commute (⟨p, hs⟩ : MulAction.stabilizer (M ≃ₗ[K] M) (V.restrictScalars K))
+      ⟨F, hF⟩ := Subtype.ext cpF.eq
+  have hr := hc.finrank_span D (hz'.map (V.quotientAut K)) (hf'.map (V.quotientAut K)) he hpp
+    (smul_restrictScalars_of_forall (V.quotientAut K ⟨z, hz⟩) (PowerSeries.X : K⟦X⟧) hxx U)
   rwa [IsFullLattice.span_eq_top, finrank_top, hU] at hr
 
 end QPainleve.ToricQConnection.HasCyclicStep

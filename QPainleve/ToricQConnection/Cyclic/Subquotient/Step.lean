@@ -32,27 +32,28 @@ include c in
 /-- The filtration on the generic subspace obeys the original cyclic relations. -/
 theorem inf_restrictScalars :
     HasCyclicStep z F m a u v (P ⊓ V.restrictScalars R) := by
-  have H := c.inf_ker (f := V.mkQ.restrictScalars R) (z' := V.quotientAut z hz)
-    (F' := V.quotientAut F hf) (fun x ↦ (V.quotientAut_mk z hz x).symm)
-    (fun x ↦ (V.quotientAut_mk F hf x).symm)
+  have H := c.inf_ker (f := V.mkQ.restrictScalars R) (z' := V.quotientAut R ⟨z, hz⟩)
+    (F' := V.quotientAut R ⟨F, hf⟩) (fun x ↦ (V.quotientAut_mk (R := R) ⟨z, hz⟩ x).symm)
+    (fun x ↦ (V.quotientAut_mk (R := R) ⟨F, hf⟩ x).symm)
   rwa [ker_restrictScalars, ker_mkQ] at H
 
 include c in
 /-- The image in the quotient obeys the same cyclic relations for its
 induced generators. -/
 theorem map_mkQ :
-    HasCyclicStep (V.quotientAut z hz) (V.quotientAut F hf) m a u v
+    HasCyclicStep (V.quotientAut R ⟨z, hz⟩) (V.quotientAut R ⟨F, hf⟩) m a u v
       (P.map (V.mkQ.restrictScalars R)) :=
-  c.map (fun x ↦ (V.quotientAut_mk z hz x).symm)
-    (fun x ↦ (V.quotientAut_mk F hf x).symm)
+  c.map (fun x ↦ (V.quotientAut_mk (R := R) ⟨z, hz⟩ x).symm)
+    (fun x ↦ (V.quotientAut_mk (R := R) ⟨F, hf⟩ x).symm)
 
 /-- The quotient map intertwines every translate, including negative steps. -/
 theorem mkQ_parameter (u v n : ℤ) (x : M) :
     V.mkQ ((z ^ u * F ^ v) ^ n • x) =
-      (V.quotientAut z hz ^ u * V.quotientAut F hf ^ v) ^ n • V.mkQ x :=
+      (V.quotientAut R ⟨z, hz⟩ ^ u * V.quotientAut R ⟨F, hf⟩ ^ v) ^ n • V.mkQ x :=
   TauCeti.apply_zpow_smul (f := V.mkQ) (MulAction.apply_ordered_smul
-    (z := z) (F := F) (z' := V.quotientAut z hz) (F' := V.quotientAut F hf)
-    (fun x ↦ (V.quotientAut_mk z hz x).symm) (fun x ↦ (V.quotientAut_mk F hf x).symm)
+    (z := z) (F := F) (z' := V.quotientAut R ⟨z, hz⟩) (F' := V.quotientAut R ⟨F, hf⟩)
+    (fun x ↦ (V.quotientAut_mk (R := R) ⟨z, hz⟩ x).symm)
+    (fun x ↦ (V.quotientAut_mk (R := R) ⟨F, hf⟩ x).symm)
     u v) n x
 
 /-- Intersection with the invariant subspace commutes with every translate. -/
@@ -66,7 +67,7 @@ theorem parameter_inf (P : Submodule R M) (u v n : ℤ) :
 
 /-- Projection to the quotient commutes with every translate. -/
 theorem parameter_map (P : Submodule R M) (u v n : ℤ) :
-    (V.quotientAut z hz ^ u * V.quotientAut F hf ^ v) ^ n •
+    (V.quotientAut R ⟨z, hz⟩ ^ u * V.quotientAut R ⟨F, hf⟩ ^ v) ^ n •
       P.map (V.mkQ.restrictScalars R) =
     ((z ^ u * F ^ v) ^ n • P).map (V.mkQ.restrictScalars R) :=
   smul_map_restrictScalars_of_forall (V.mkQ.restrictScalars R) _ _
@@ -78,7 +79,7 @@ the intersection lattice to the original interval and on to that of the
 quotient lattice. The maps are induced by inclusion and projection. -/
 theorem shortExact_interval {i j : ℤ} (h : i ≤ j) :
     let T := z ^ u * F ^ v
-    let T' := V.quotientAut z hz ^ u * V.quotientAut F hf ^ v
+    let T' := V.quotientAut R ⟨z, hz⟩ ^ u * V.quotientAut R ⟨F, hf⟩ ^ v
     let f := V.mkQ.restrictScalars R
     let U := P ⊓ V.restrictScalars R
     let ι := Subquotient.map (p := T ^ i • U) (q := T ^ j • U)
