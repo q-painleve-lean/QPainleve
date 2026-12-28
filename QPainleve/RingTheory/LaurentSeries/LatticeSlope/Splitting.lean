@@ -54,7 +54,7 @@ theorem exists_eq_zero_of_ne (j : ι) (I : Finset ι) (hne : ∀ i ∈ I, s i �
       rw [he]
       exact ⟨⟨x, hx⟩, rfl⟩
     obtain ⟨z, hi', hj'⟩ := hmem
-    have hP := image_inf_ker_proj hi hS i
+    have hP := image_inf_ker_proj hS i (hi i)
     obtain ⟨y, ⟨hy, hyi⟩, hj, hz⟩ := ih hP (fun k hk ↦ hne k (Finset.mem_insert_of_mem hk))
       (show z.val ∈ S ⊓ ker (proj i) from ⟨z.property, hi'⟩)
     refine ⟨y, hy, hj.trans hj', fun k hk ↦ ?_⟩
@@ -75,7 +75,7 @@ theorem exists_eqOn_zero (I J : Finset ι) (hne : ∀ i ∈ I, ∀ j ∈ J, s i 
       (fun i hi ↦ hne i hi j (Finset.mem_insert_self ..)) hx
     have h : x - z ∈ S ⊓ ker (proj j) :=
       ⟨S.sub_mem hx hz, mem_ker.mpr (sub_eq_zero.mpr hj.symm)⟩
-    obtain ⟨w, ⟨hw, hwj⟩, hw', hw''⟩ := ih (image_inf_ker_proj hi hS j)
+    obtain ⟨w, ⟨hw, hwj⟩, hw', hw''⟩ := ih (image_inf_ker_proj hS j (hi j))
       (fun i hi k hk ↦ hne i hi k (Finset.mem_insert_of_mem hk)) h
     refine ⟨w + z, S.add_mem hw hz, ?_, ?_⟩
     · intro k hk

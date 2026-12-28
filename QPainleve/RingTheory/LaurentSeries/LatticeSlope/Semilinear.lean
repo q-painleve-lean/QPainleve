@@ -7,7 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Splitting
 import QPainleve.RingTheory.Noetherian.Semilinear
-import Mathlib.RingTheory.PowerSeries.Ideal
+public import QPainleve.RingTheory.LaurentSeries.Noetherian
 
 /-! # Splitting forward invariant Laurent submodules
 
@@ -24,9 +24,6 @@ open Function Submodule LinearMap
 namespace QPainleve.LaurentSeries.HasLatticeSlope
 
 variable {R : Type*} [CommRing R] [IsNoetherianRing R] {σ : R⸨X⸩ →+* R⸨X⸩}
-
-local instance noetherianLaurentSeries : IsNoetherianRing R⸨X⸩ :=
-  IsLocalization.isNoetherianRing (Submonoid.powers (PowerSeries.X : R⟦X⟧)) _ inferInstance
 
 /-- A semilinear operator admitting a lattice slope is injective over
 a Noetherian coefficient ring. -/

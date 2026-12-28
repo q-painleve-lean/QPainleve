@@ -41,9 +41,11 @@ end Submodule
 
 /-- A surjective semilinear endomorphism of a Noetherian module is injective,
 even for a non-surjective scalar endomorphism. -/
-theorem LinearMap.injective_of_surjective_semilinear {R M : Type*} [Ring R]
+theorem LinearMap.injective_of_surjective_semilinear {R M : Type*} [Semiring R]
     [AddCommGroup M] [Module R M] [IsNoetherian R M] {σ : R →+* R}
-    {f : M →ₛₗ[σ] M} (hf : Surjective f) : Injective f :=
-  LinearMap.ker_eq_bot.mp (Submodule.comap_eq_self_of_mapsTo hf (P := ⊥) (by
-    intro x hx
-    exact (congrArg f (show x = 0 from hx)).trans (map_zero f)))
+    {f : M →ₛₗ[σ] M} (hf : Surjective f) : Injective f := by
+  refine (injective_iff_map_eq_zero f.toAddMonoidHom).mpr fun x hx ↦ ?_
+  have he := Submodule.comap_eq_self_of_mapsTo hf (P := ⊥) (by
+    intro y hy
+    exact (congrArg f (show y = 0 from hy)).trans (map_zero f))
+  exact (show x ∈ (⊥ : Submodule R M) from he.le hx)
