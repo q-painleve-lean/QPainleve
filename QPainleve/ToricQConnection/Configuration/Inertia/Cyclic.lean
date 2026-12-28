@@ -32,6 +32,9 @@ variable (k : Type u) [CommRing k] {I N : Type u} [Fintype I] [AddCommGroup N]
 local notation "n" => Int.natAbs (Finset.univ.gcd (Orientation.intersectionForm o (v i) ∘ v))
 local notation "Q" => N ⧸ LinearMap.range (Fintype.linearCombination ℤ v)
 
+local instance finiteCyclicLattice : Module.Finite ℤ N :=
+  Module.Finite.of_basis (Classical.choice ‹Nonempty (Module.Basis (Fin 2) ℤ N)›)
+
 /-- An oriented complement of a labelled vector gives a generator of the
 charge quotient, hence a coordinate on inertia with values in roots of unity.
 The formula also covers modulus zero and multiple roots. -/

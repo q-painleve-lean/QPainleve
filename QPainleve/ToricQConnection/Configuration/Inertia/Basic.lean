@@ -25,6 +25,25 @@ universe u
 
 namespace QPainleve.ToricQConnection.configurationStack
 
+section
+
+variable (k : Type u) [CommRing k] {I N : Type u} [Fintype I] [AddCommGroup N]
+    (v : I → N)
+
+variable [Module.Finite ℤ N]
+
+local notation "Q" => N ⧸ LinearMap.range (Fintype.linearCombination ℤ v)
+
+/-- Character group of the diagonalizable group fixing a configuration. -/
+abbrev inertiaCharacters : FGCommGrpCat.{u} :=
+  letI : AddGroup.FG (Q) := Module.Finite.iff_addGroup_fg.mp inferInstance
+  FGCommGrpCat.of (Multiplicative (Q))
+
+/-- The diagonalizable group with characters the lattice modulo the labelled rays. -/
+abbrev inertiaGroup := groupScheme k (inertiaCharacters v)
+
+end
+
 variable (k : Type u) [CommRing k] {I N : Type u} [Fintype I] [AddCommGroup N]
     [Nonempty (Module.Basis (Fin 2) ℤ N)] (o : Orientation ℤ N (Fin 2)) (v : I → N)
     (d : (Fintype.linearCombination ℤ v).ker) (roots : Set (Fintype.linearCombination ℤ v).ker)
@@ -93,15 +112,8 @@ theorem smul_eq_self_iff_mem_boundaryKernel (g : (G).obj.obj (op U))
   rw [smul_eq_iff, boundaryKernel, Subgroup.mem_iInf]
   exact forall_congr' fun _ ↦ MonoidHom.mem_ker.symm
 
-/-- Character group of the diagonalizable group fixing a configuration. -/
-abbrev inertiaCharacters : FGCommGrpCat.{u} :=
-  letI : Module.Finite ℤ N :=
-    Module.Finite.of_basis (Classical.choice ‹Nonempty (Module.Basis (Fin 2) ℤ N)›)
-  letI : AddGroup.FG (Q) := Module.Finite.iff_addGroup_fg.mp inferInstance
-  FGCommGrpCat.of (Multiplicative (Q))
-
-/-- The diagonalizable group with characters the lattice modulo the labelled rays. -/
-abbrev inertiaGroup := groupScheme k (inertiaCharacters v)
+local instance finiteInertiaLattice : Module.Finite ℤ N :=
+  Module.Finite.of_basis (Classical.choice ‹Nonempty (Module.Basis (Fin 2) ℤ N)›)
 
 /-- Identify the points of the diagonalizable group with the common
 kernel of the characters by which the torus acts on the centers. -/
