@@ -1,0 +1,152 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Algebra.QuantumTorus.Ray.Operators
+public import QPainleve.Algebra.Module.Submodule.Pointwise
+import TauCeti.Algebra.Module.Submodule.Pointwise
+import TauCeti.Algebra.Group.Action.Pow
+
+/-! # Equivariant families of submodules along a ray -/
+
+public section
+
+open scoped Pointwise
+open Module Multiplicative TauCeti TwistedMonoidAlgebra
+
+namespace QPainleve.IntegralTorus
+
+section
+
+variable {R A M : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
+    [AddCommMonoid M] [Module R M] [Module A M] [IsScalarTower R A M]
+    {q : Rˣ} (p : Operators q A)
+
+/-- The two operators commute on the lattice of submodules, including for
+negative powers. -/
+theorem Operators.zpow_smul_comm (i j : ℤ) (L : Submodule R M) :
+    p.F ^ i • p.X ^ j • L = p.X ^ j • p.F ^ i • L := by
+  rw [← mul_smul, p.zpow_comm, mul_smul, mul_smul, Submodule.units_map_algebraMap_smul]
+
+end
+
+variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    {h : finrank ℤ N = 2} {R A M : Type*} [CommSemiring R] {q : Rˣ}
+    [Semiring A] [Algebra R A] [AddCommMonoid M] [Module R M] [Module A M]
+    [IsScalarTower R A M] (a : OrientedTorus o h q →ₐ[R] A) {v : N}
+    {m : Dual ℤ N} (hm : m v = 1)
+
+local notation "p" => rayOperatorEquiv o h q hm a
+local notation "β" => o.intersectionForm v
+
+/-- Submodules see the two exponents, but not the scalar factor of the twist. -/
+theorem of_smul_eq_ordered (n : Dual ℤ N) (L : Submodule R M) :
+    a (of (ofAdd n)) • L = (p).X ^ n v • (p).F ^ n (o.transverse h m) • L := by
+  rw [apply_of_eq_ordered o h q hm, Algebra.smul_def, mul_smul]
+  conv_rhs => rw [← mul_smul]
+  exact Submodule.units_map_algebraMap_smul (A := A)
+    (q ^ weight (n v, n (o.transverse h m))) (((p).X ^ n v * (p).F ^ n (o.transverse h m)) • L)
+
+/-- Translation of an arbitrary integer-indexed family by the degree on a ray. -/
+def IsRayEquivariant (v : N) (P : ℤ → Submodule R M) : Prop :=
+  ∀ (n : Dual ℤ N) i, a (of (ofAdd n)) • P i = P (i + n v)
+
+theorem isRayEquivariant_def (v : N) (P : ℤ → Submodule R M) :
+    IsRayEquivariant a v P ↔ ∀ (n : Dual ℤ N) i, a (of (ofAdd n)) • P i = P (i + n v) := by
+  rfl
+
+/-- The conditions on all monomials reduce to the shift and one stabilizer. -/
+theorem isRayEquivariant_iff (P : ℤ → Submodule R M) :
+    IsRayEquivariant a v P ↔
+      (∀ i, (p).X • P i = P (i + 1)) ∧ ∀ i, (p).F • P i = P i := by
+  constructor
+  · intro hp
+    constructor
+    · intro i
+      simpa only [of_smul_eq_ordered a hm, hm, o.apply_transverse, zpow_one, zpow_zero,
+        one_smul] using hp m i
+    · intro i
+      simpa only [of_smul_eq_ordered a hm, o.intersectionForm_self,
+        o.intersectionForm_transverse, hm, zpow_one, zpow_zero, one_smul, add_zero] using hp β i
+  · rintro ⟨hu, hb⟩ n i
+    rw [of_smul_eq_ordered a hm, show (p).F ^ n (o.transverse h m) • P i = P i from
+      MulAction.mem_fixedBy_zpow (g := (p).F) (a := P i) (hb i) _]
+    simpa using zpow_smul_eq_add_zsmul hu (n v) i
+
+theorem IsRayEquivariant.eq_zpow_smul {P : ℤ → Submodule R M} (hp : IsRayEquivariant a v P)
+    (i : ℤ) : P i = (p).X ^ i • P 0 := by
+  simpa using (zpow_smul_eq_add_zsmul ((isRayEquivariant_iff a hm _).mp hp).1 i 0).symm
+
+/-- Evaluation at zero and translation give mutually inverse order
+isomorphisms. No decreasingness or separatedness is imposed. -/
+noncomputable def rayOrderIso :
+    {L : Submodule R M // a (of (ofAdd β)) • L = L} ≃o
+      {P : ℤ → Submodule R M // IsRayEquivariant a v P} where
+  toFun L := ⟨fun i ↦ (p).X ^ i • L.val, (isRayEquivariant_iff a hm _).mpr (by
+    have hl : (p).F • L.val = L.val := by
+      change ((p).F : A) • L.val = _
+      rw [rayOperatorEquiv_F, L.property]
+    exact ⟨fun i ↦ by rw [add_comm i, zpow_add, zpow_one, mul_smul],
+      fun i ↦ by simpa [hl] using (p).zpow_smul_comm 1 i L.val⟩)⟩
+  invFun P := ⟨P.val 0, by simpa using P.property β 0⟩
+  left_inv L := Subtype.ext (by simp)
+  right_inv P := Subtype.ext (funext fun i ↦ (P.property.eq_zpow_smul a hm i).symm)
+  map_rel_iff' := by
+    intro L K
+    change (∀ i : ℤ, (p).X ^ i • L.val ≤ (p).X ^ i • K.val) ↔ L.val ≤ K.val
+    exact ⟨fun h ↦ by simpa using h 0, fun h i ↦
+      (Submodule.pointwise_smul_le_pointwise_smul_iff (g := (p).X ^ i)).mpr h⟩
+
+@[simp] theorem rayOrderIso_apply
+    (L : {L : Submodule R M // a (of (ofAdd β)) • L = L}) (i : ℤ) :
+    (rayOrderIso a hm L).val i = (p).X ^ i • L.val := by rfl
+
+@[simp] theorem rayOrderIso_symm_apply
+    (P : {P : ℤ → Submodule R M // IsRayEquivariant a v P}) :
+    ((rayOrderIso a hm).symm P).val = P.val 0 := by rfl
+
+/-- Decreasingness can be checked on the first inclusion. -/
+theorem antitone_rayOrderIso_iff (L : {L : Submodule R M // a (of (ofAdd β)) • L = L}) :
+    Antitone (rayOrderIso a hm L).val ↔ (p).X • L.val ≤ L.val := by
+  constructor
+  · intro h
+    simpa using h (zero_le_one : (0 : ℤ) ≤ 1)
+  · intro h
+    apply antitone_int_of_succ_le
+    intro i
+    rw [rayOrderIso_apply, rayOrderIso_apply, zpow_add, zpow_one, mul_smul]
+    exact (Submodule.pointwise_smul_le_pointwise_smul_iff (g := (p).X ^ i)).mpr h
+
+/-- Any monomial of degree i computes the i-th step. -/
+theorem rayOrderIso_apply_degree (L : {L : Submodule R M // a (of (ofAdd β)) • L = L})
+    (n : Dual ℤ N) :
+    (rayOrderIso a hm L).val (n v) = a (of (ofAdd n)) • L.val := by
+  simpa only [zero_add, rayOrderIso_apply, zpow_zero, one_smul] using
+    ((rayOrderIso a hm L).property n 0).symm
+
+/-- The order isomorphism itself does not depend on the choice of m. -/
+theorem rayOrderIso_eq {m' : Dual ℤ N} (hm' : m' v = 1) :
+    rayOrderIso (M := M) a hm = rayOrderIso a hm' := by
+  apply OrderIso.symm_bijective.injective
+  apply DFunLike.ext
+  intro P
+  apply Subtype.ext
+  rw [rayOrderIso_symm_apply, rayOrderIso_symm_apply]
+
+/-- Every unit multiple of every degree-one monomial transports the same
+submodule to the same step, also for negative powers. -/
+theorem rayOrderIso_apply_of_unit (L : {L : Submodule R M // a (of (ofAdd β)) • L = L})
+    {m' : Dual ℤ N} (hm' : m' v = 1) {u : Aˣ} (r : Rˣ)
+    (hu : (u : A) = (r : R) • a (of (ofAdd m'))) (i : ℤ) :
+    (rayOrderIso a hm L).val i = u ^ i • L.val := by
+  let P := rayOrderIso a hm L
+  have he (j : ℤ) : u • P.val j = P.val (j + 1) := by
+    change (u : A) • P.val j = _
+    rw [hu, Algebra.smul_def, mul_smul, P.property, hm']
+    exact Submodule.units_map_algebraMap_smul (A := A) r (P.val (j + 1))
+  simpa [P] using (zpow_smul_eq_add_zsmul he i 0).symm
+
+end QPainleve.IntegralTorus
