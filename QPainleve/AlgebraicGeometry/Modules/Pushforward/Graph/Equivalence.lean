@@ -44,9 +44,9 @@ def graphPushforwardInverseIso :
   let e := ((graphPushforward f).toEssImageObjectProperty.app i).toFunctor.asEquivalence
   let p := (Over.graph f).app i.as.unop
   let D := ((graphPushforward f).essImageObjectProperty.prop i).ι ⋙ Core.inclusion _ ⋙ pullback p
-  let A := e.inverse ⋙ Core.inclusion (InvertibleSheaf i.as.unop.left) ⋙ (isInvertible _).ι
-  exact D.leftUnitor.symm ≪≫ Functor.isoWhiskerRight e.counitIso.symm D ≪≫
-    Functor.isoWhiskerLeft A (asIso (pullbackPushforwardAdjunction p).counit) ≪≫ A.rightUnitor
+  let L := Core.inclusion (InvertibleSheaf i.as.unop.left) ⋙ (isInvertible _).ι
+  exact Iso.isoInverseComp (G := e) (H := D) (F := L)
+    (Functor.isoWhiskerLeft L (asIso (pullbackPushforwardAdjunction p).counit) ≪≫ L.rightUnitor)
 
 variable (M : (graphPushforward f).essImageObjectProperty.Obj i)
 
@@ -57,9 +57,6 @@ variable (M : (graphPushforward f).essImageObjectProperty.Obj i)
           M).hom.iso.hom) ≫
       (pullbackPushforwardAdjunction ((Over.graph f).app i.as.unop)).counit.app
         (((graphPushforward f).essImageEquivalence.inv.app i).toFunctor.obj M).of.obj := by
-  unfold graphPushforwardInverseIso
-  simp only [Iso.trans_hom, NatTrans.comp_app, Iso.symm_hom, Functor.leftUnitor_inv_app,
-    Category.id_comp]
   rfl
 
 @[simp] theorem graphPushforwardInverseIso_inv_app :
@@ -69,8 +66,6 @@ variable (M : (graphPushforward f).essImageObjectProperty.Obj i)
         (pullback ((Over.graph f).app i.as.unop)).map
           ((((graphPushforward f).essImageEquivalence.counit.hom.as.app i).toNatTrans.app
             M).hom.iso.hom) := by
-  unfold graphPushforwardInverseIso
-  simp only [Iso.trans_inv, NatTrans.comp_app, Iso.symm_inv, Functor.leftUnitor_hom_app]
   rfl
 
 end AlgebraicGeometry.Scheme.Modules

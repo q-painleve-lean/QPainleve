@@ -28,12 +28,6 @@ retains every morphism in the full subcategory of each target fibre. -/
     rw [essImageObjectProperty_prop]
     exact (η.app i).toFunctor.obj_mem_essImage x)
 
-/-- The factorization followed by the inclusion recovers the original transformation. -/
-def toEssImageObjectPropertyCompιIso :
-    η.toEssImageObjectProperty ≫ Pseudofunctor.ObjectProperty.ι η.essImageObjectProperty ≅ η :=
-  η.essImageObjectProperty.liftCompιIso η fun i x ↦
-    ((η.toEssImageObjectProperty.app i).toFunctor.obj x).property
-
 @[simp] theorem toEssImageObjectProperty_app_obj_obj (i : B) (M : F.obj i) :
     ((η.toEssImageObjectProperty.app i).toFunctor.obj M).obj = (η.app i).toFunctor.obj M := by rfl
 
