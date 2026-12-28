@@ -74,17 +74,6 @@ namespace CategoryTheory.CommSq
 variable {P Y Z X : Scheme.{u}} {j : P ⟶ Y} {g : P ⟶ Z} {f : Y ⟶ X} {i : Z ⟶ X}
   (h : CommSq j g f i)
 
-include h in
-/-- A commutative square pulls classes trivial on one side back to classes trivial
-on the opposite side. -/
-theorem pullback_mem_ker_pullbackHom (a : (LineBundleClass.pullbackHom i).ker) :
-    LineBundleClass.pullback f a.val ∈ (LineBundleClass.pullbackHom j).ker := by
-  have ha := MonoidHom.mem_ker.mp a.property
-  rw [LineBundleClass.pullbackHom_apply] at ha
-  rw [MonoidHom.mem_ker, LineBundleClass.pullbackHom_apply,
-    LineBundleClass.pullback_comp, h.w, ← LineBundleClass.pullback_comp, ha,
-    LineBundleClass.pullback_one]
-
 private abbrev leftFrame {M : X.Modules} (e : (pullback f).obj M ≅ 𝟙_ Y.Modules) :
     (pullback (j ≫ f)).obj M ≅ 𝟙_ P.Modules :=
   ((pullbackComp j f).app M).symm ≪≫ (pullback j).mapIso e ≪≫ pullbackObjUnitIso j

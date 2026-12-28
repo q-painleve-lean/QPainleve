@@ -84,10 +84,10 @@ theorem orderedBoundaryPeriod_eq_boundaryPeriod
       (cartier).boundaryPeriod hgenus P.imageCycle (ofAdd ⟨P.picardMarking z, hz⟩) := by
   let f := p.boundaryMap ≫ P.boundaryImageIso.hom
   let u := (cartier).restrictBoundaryOrthogonal hgenus (ofAdd ⟨P.picardMarking z, hz⟩)
-  obtain ⟨hu, hperiod⟩ := p.isOrientedCycleSubdivision_comp_boundaryImage.period_pullback u
+  obtain ⟨_, hu, hperiod⟩ := p.isOrientedCycleSubdivision_comp_boundaryImage.period_pullback
   have hclass : (Fan.orderedBoundaryRestriction k₀ hΦ b s (center c) (ofAdd x) :
       Scheme.nodalPicardKernel k₀ Dtor) =
-      ⟨pullback f u.val, hu⟩ := by
+      hu.picardKernelPullback u := by
     apply Subtype.ext
     have hmark := congrArg (Fan.internalBlowupPicardMarking k₀ b s (center c) hΦ)
       ((p.marked_pullback z).trans hx)
@@ -96,7 +96,7 @@ theorem orderedBoundaryPeriod_eq_boundaryPeriod
       simpa only [f, Category.assoc, SurfacePair.boundaryImageIso_hom_comp]
         using p.boundary_comp
     rw [Fan.coe_orderedBoundaryRestriction_eq_pullback_internalBlowupPicardMarking,
-      ← hmark, toMul_ofMul]
+      ← hmark, toMul_ofMul, CommSq.coe_picardKernelPullback]
     simp only [u, IsEffectiveCartier.restrictBoundaryOrthogonal_apply, toAdd_ofAdd]
     rw [pullback_comp f, hf, pullback_comp]
   rw [Fan.orderedBoundaryPeriod_apply, hclass, hperiod, IsEffectiveCartier.boundaryPeriod_apply]
@@ -183,8 +183,8 @@ theorem orderedBoundaryPeriod_apply_of_pullback
   have hg : e.boundaryCycleAction P.imageCycle Q'.imageCycle = g :=
     (NumberedSurfacePair.imagePairIso_boundaryAction R.iso).trans R.boundaryAction_eq
   let a := (cartier).boundaryOrthogonalPullback gp Q'.isEffectiveCartier_boundaryIdeal gq
-    (SurfacePair.surfaceIso R.iso).hom e (SurfacePair.imagePairIso_hom_comp R.iso).symm
-    ⟨Q'.picardMarking z, hz⟩
+    (SurfacePair.surfaceIso R.iso).hom (SurfacePair.imagePairIso_hom_comp R.iso).symm
+    (e.singularLocusBlowupCommSq (k := k₀)) ⟨Q'.picardMarking z, hz⟩
   have ha : a.val = P.picardMarking (I z) := by
     rw [← ofMul_toMul a.val, IsEffectiveCartier.coe_boundaryOrthogonalPullback]
     exact (R.picard_eq z).symm

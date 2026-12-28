@@ -107,11 +107,14 @@ variable [IsAlgClosed k] {n m : ℕ} [NeZero n] [NeZero m]
 normalization kernel. -/
 theorem IsOrientedCycleSubdivision.period_pullback
     {A : NodalCycleNumbering pY n} {C : NodalCycleNumbering pX m}
-    (h : f.IsOrientedCycleSubdivision C A) (a : Y.nodalPicardKernel k) :
-    ∃ ha : LineBundleClass.pullback f a.val ∈ X.nodalPicardKernel k,
-      X.nodalPicardCycleMulEquiv C.endpoint_eq ⟨LineBundleClass.pullback f a.val, ha⟩ =
-        Y.nodalPicardCycleMulEquiv A.endpoint_eq a := by
-  obtain ⟨_, hν, hnodes, keep, hkeep, hcollapse⟩ := h
+    (h : f.IsOrientedCycleSubdivision C A) :
+    ∃ (g : (X.singularLocus k).blowup ⟶ (Y.singularLocus k).blowup)
+      (hg : CommSq (X.singularLocus k).blowupToBase g f (Y.singularLocus k).blowupToBase),
+      ∀ a : Y.nodalPicardKernel k,
+        X.nodalPicardCycleMulEquiv C.endpoint_eq (hg.picardKernelPullback a) =
+          Y.nodalPicardCycleMulEquiv A.endpoint_eq a := by
+  obtain ⟨g, hν, hnodes, keep, hkeep, hcollapse⟩ := h
+  refine ⟨g, hν, fun a ↦ ?_⟩
   let fN := f.nodalConductorNodeMap nodal[X] nodal[Y] hnodes
   have hN : CommSq ι[X] fN f ι[Y] :=
     ⟨(f.nodalConductorNodeMap_comp_subschemeι nodal[X] nodal[Y] hnodes).symm⟩
@@ -119,9 +122,8 @@ theorem IsOrientedCycleSubdivision.period_pullback
     Y.exists_trivialized_representative_of_mem_nodalPicardKernel nodal[Y] a
   let t' := hν.pullbackTrivialization t
   let d' := hN.pullbackTrivialization d
-  refine ⟨hν.pullback_mem_ker_pullbackHom a, ?_⟩
   rw [X.nodalPicardCycleMulEquiv_apply C.endpoint_eq _ ((InvertibleSheaf.pullback f).obj L) t' d'
-    (by rw [← LineBundleClass.pullback_mk, hL]),
+    (by rw [← LineBundleClass.pullback_mk, hL, CommSq.coe_picardKernelPullback]),
     Y.nodalPicardCycleMulEquiv_apply A.endpoint_eq a L t d hL]
   have hglue := (conductor[Y]).lineGluingUnit_pullback (conductor[X]) hν hN
     ⟨(nodalConductorBranchMap_comp_toBlowup hν hN).symm⟩
@@ -171,22 +173,13 @@ theorem boundaryPeriod_pullback_of_subdivision
     ∃ hb : b ∈ D.boundaryOrthogonal k,
       hD.boundaryPeriod hgenus A (Multiplicative.ofAdd ⟨b, hb⟩) =
         hE.boundaryPeriod hgenus' B a := by
-  let c := hE.restrictBoundaryOrthogonal hgenus' a
-  obtain ⟨hc, hperiod⟩ := h.period_pullback c
-  have hres : pullback D.subschemeι (pullback f a.toAdd.val.toMul) = pullback g c.val := by
-    rw [pullback_comp, hcomm, ← pullback_comp, restrictBoundaryOrthogonal_apply]
-  have hb : Additive.ofMul (pullback f a.toAdd.val.toMul) ∈ D.boundaryOrthogonal k := by
-    apply (hD.pullback_blowupToBase_comp_subschemeι_eq_one_iff_mem_orthogonal hgenus _).mp
-    rw [toMul_ofMul, ← pullback_comp, hres]
-    simpa only [pullbackHom_apply] using MonoidHom.mem_ker.mp hc
-  refine ⟨hb, ?_⟩
-  rw [boundaryPeriod_apply, boundaryPeriod_apply]
-  have hclass : hD.restrictBoundaryOrthogonal hgenus
-      (Multiplicative.ofAdd ⟨Additive.ofMul (pullback f a.toAdd.val.toMul), hb⟩) =
-      ⟨pullback g c.val, hc⟩ := by
-    apply Subtype.ext
-    rw [restrictBoundaryOrthogonal_apply, toAdd_ofAdd, toMul_ofMul, hres]
-  rw [hclass]
-  exact hperiod
+  obtain ⟨_, hν, hperiod⟩ := h.period_pullback
+  let b := hD.boundaryOrthogonalPullback hgenus hE hgenus' f hcomm hν a.toAdd
+  have hb : b.val = Additive.ofMul (pullback f a.toAdd.val.toMul) := by
+    rw [← ofMul_toMul b.val, coe_boundaryOrthogonalPullback]
+  rw [← hb]
+  refine ⟨b.property, ?_⟩
+  rw [boundaryPeriod_apply, restrictBoundaryOrthogonal_pullback, boundaryPeriod_apply]
+  exact hperiod _
 
 end AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier

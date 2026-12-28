@@ -263,42 +263,45 @@ variable {Y : Scheme.{u}} [Y.Over (Spec (.of k))] [Y.IsProjectiveOver k] [IsInte
 variable (hgenus' : ∀ v : irreducibleComponents (E.subscheme.singularLocus k).blowup,
     (E.subscheme.blowupComponent (K := k) v).toScheme.genus k = 0)
 
-variable (f : X ⟶ Y) (g : D.subscheme ≅ E.subscheme) [g.hom.IsOver (Spec (.of k))]
-  (hcomm : D.subschemeι ≫ f = g.hom ≫ E.subschemeι)
+variable (f : X ⟶ Y) {g : D.subscheme ⟶ E.subscheme}
+  (hcomm : D.subschemeι ≫ f = g ≫ E.subschemeι)
+  {gν : (D.subscheme.singularLocus k).blowup ⟶ (E.subscheme.singularLocus k).blowup}
+  (hν : CommSq (D.subscheme.singularLocus k).blowupToBase gν g
+    (E.subscheme.singularLocus k).blowupToBase)
 
-/-- A morphism inducing an isomorphism of the nodal boundaries pulls back classes
-orthogonal to the target boundary to classes orthogonal to the source boundary. -/
+/-- A morphism whose boundary map lifts to the singular-locus blowups pulls back
+classes orthogonal to the target boundary to classes orthogonal to the source boundary. -/
 noncomputable def boundaryOrthogonalPullback : K[Y,E] →ₗ[ℤ] K[X,D] :=
   ((pullbackHom f).toAdditive.toIntLinearMap.comp (K[Y,E]).subtype).codRestrict
     K[X,D] fun b ↦ by
       apply (hD.pullback_blowupToBase_comp_subschemeι_eq_one_iff_mem_orthogonal hgenus _).mp
-      have hb := (g.nodalPicardKernelPullback (k := k)
+      have hb := (hν.picardKernelPullback
         (hE.restrictBoundaryOrthogonal hgenus' (Multiplicative.ofAdd b))).property
       simp only [LinearMap.comp_apply, Submodule.subtype_apply, AddMonoidHom.coe_toIntLinearMap,
         MonoidHom.coe_toAdditive, Function.comp_apply, toMul_ofMul, pullbackHom_apply]
       rw [← pullback_comp (D.subscheme.singularLocus k).blowupToBase D.subschemeι,
-        pullback_comp D.subschemeι f, hcomm, ← pullback_comp g.hom E.subschemeι]
-      simpa only [MonoidHom.mem_ker, pullbackHom_apply, Iso.coe_nodalPicardKernelPullback,
+        pullback_comp D.subschemeι f, hcomm, ← pullback_comp g E.subschemeι]
+      simpa only [MonoidHom.mem_ker, pullbackHom_apply, CommSq.coe_picardKernelPullback,
         restrictBoundaryOrthogonal_apply, toAdd_ofAdd] using hb
 
 /-- The underlying boundary-orthogonal class is the ordinary pullback. -/
 @[simp]
 theorem coe_boundaryOrthogonalPullback (b : K[Y,E]) :
-    (hD.boundaryOrthogonalPullback hgenus hE hgenus' f g hcomm b).val.toMul =
+    (hD.boundaryOrthogonalPullback hgenus hE hgenus' f hcomm hν b).val.toMul =
       pullback f b.val.toMul := by
   simp only [boundaryOrthogonalPullback, LinearMap.codRestrict_apply, LinearMap.comp_apply,
     Submodule.subtype_apply, AddMonoidHom.coe_toIntLinearMap, MonoidHom.coe_toAdditive,
     Function.comp_apply, toMul_ofMul, pullbackHom_apply]
 
 /-- Boundary restriction commutes with pullback through a morphism of surfaces
-inducing an isomorphism of their boundaries. No cyclic ordering is needed. -/
+whose boundary map lifts to the singular-locus blowups. No cyclic ordering is needed. -/
 @[simp] theorem restrictBoundaryOrthogonal_pullback (a : K[Y,E]) :
     hD.restrictBoundaryOrthogonal hgenus
-        (Multiplicative.ofAdd (hD.boundaryOrthogonalPullback hgenus hE hgenus' f g hcomm a)) =
-      g.nodalPicardKernelPullback
+        (Multiplicative.ofAdd (hD.boundaryOrthogonalPullback hgenus hE hgenus' f hcomm hν a)) =
+      hν.picardKernelPullback
         (hE.restrictBoundaryOrthogonal hgenus' (Multiplicative.ofAdd a)) := by
   apply Subtype.ext
-  simp only [restrictBoundaryOrthogonal_apply, Iso.coe_nodalPicardKernelPullback, toAdd_ofAdd,
+  simp only [restrictBoundaryOrthogonal_apply, CommSq.coe_picardKernelPullback, toAdd_ofAdd,
     coe_boundaryOrthogonalPullback, pullback_comp, hcomm]
 
 end Pullback

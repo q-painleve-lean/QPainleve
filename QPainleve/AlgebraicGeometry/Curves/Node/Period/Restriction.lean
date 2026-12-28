@@ -111,7 +111,8 @@ period with exponent the orientation sign of the induced branch permutation. -/
 theorem boundaryPeriod_pullback (f : X ⟶ Y) (g : C ≅ C') [g.hom.IsOver (Spec (.of k))]
     (hcomm : D.subschemeι ≫ f = g.hom ≫ E.subschemeι) (a : K[Y,E]) :
     hD.boundaryPeriod hgenus A (Multiplicative.ofAdd
-      (hD.boundaryOrthogonalPullback hgenus hE hgenus' f g hcomm a)) =
+      (hD.boundaryOrthogonalPullback hgenus hE hgenus' f hcomm
+        (g.singularLocusBlowupCommSq (k := k)) a)) =
       hE.boundaryPeriod hgenus' B (Multiplicative.ofAdd a) ^
         (DihedralGroup.cycleOrientationSign (g.boundaryCycleAction A B) : ℤ) := by
   rw [boundaryPeriod_apply, restrictBoundaryOrthogonal_pullback, boundaryPeriod_apply]

@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Isomorphism
-
-import QPainleve.AlgebraicGeometry.LineBundle.GluingUnit
+public import QPainleve.AlgebraicGeometry.LineBundle.PicardKernel
 
 /-!
 # Picard kernel of a curve over a ring
@@ -41,21 +40,17 @@ variable [Flat (X ↘ Spec (.of k))] [LocallyOfFinitePresentation (X ↘ Spec (.
   [Flat (Y ↘ Spec (.of k))] [LocallyOfFinitePresentation (Y ↘ Spec (.of k))]
   [PureRelativeDimension 1 (Y ↘ Spec (.of k))]
 
+/-- An isomorphism of curves lifts to the blowups of their singular loci. -/
+theorem singularLocusBlowupCommSq :
+    CommSq (X.singularLocus k).blowupToBase
+      (Scheme.singularLocusBlowupIso (R := k) e (comp_over _ _)).hom e.hom
+      (Y.singularLocus k).blowupToBase :=
+  ⟨(Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) e (comp_over _ _)).symm⟩
+
 /-- Pullback along a curve isomorphism as a homomorphism of the Picard kernels
 of the singular-locus blowups. -/
-def nodalPicardKernelPullback :
-    Y.nodalPicardKernel k →* X.nodalPicardKernel k :=
-  ((LineBundleClass.pullbackHom e.hom).comp (Subgroup.subtype _)).codRestrict _ fun a ↦ by
-    have h := Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) e (comp_over _ _)
-    simpa only [MonoidHom.comp_apply, Subgroup.subtype_apply, LineBundleClass.pullbackHom_apply]
-      using (CommSq.mk h.symm).pullback_mem_ker_pullbackHom a
-
-/-- The underlying Picard class is the ordinary pullback. -/
-@[simp]
-theorem coe_nodalPicardKernelPullback (a : Y.nodalPicardKernel k) :
-    (e.nodalPicardKernelPullback (k := k) a).val = LineBundleClass.pullback e.hom a.val := by
-  simp only [nodalPicardKernelPullback, MonoidHom.codRestrict_apply, MonoidHom.comp_apply,
-    Subgroup.subtype_apply, LineBundleClass.pullbackHom_apply]
+abbrev nodalPicardKernelPullback : Y.nodalPicardKernel k →* X.nodalPicardKernel k :=
+  (e.singularLocusBlowupCommSq (k := k)).picardKernelPullback
 
 @[simp] theorem nodalPicardKernelPullback_refl (a : X.nodalPicardKernel k) :
     letI : (Iso.refl X).hom.IsOver (Spec (.of k)) := by
@@ -63,7 +58,7 @@ theorem coe_nodalPicardKernelPullback (a : Y.nodalPicardKernel k) :
       infer_instance
     (Iso.refl X).nodalPicardKernelPullback (k := k) a = a := by
   apply Subtype.ext
-  rw [coe_nodalPicardKernelPullback, Iso.refl_hom, LineBundleClass.pullback_id]
+  rw [CommSq.coe_picardKernelPullback, Iso.refl_hom, LineBundleClass.pullback_id]
 
 @[simp] theorem nodalPicardKernelPullback_trans {Z : Scheme.{u}} [Z.Over (Spec (.of k))]
     [Flat (Z ↘ Spec (.of k))] [LocallyOfFinitePresentation (Z ↘ Spec (.of k))]
@@ -74,6 +69,6 @@ theorem coe_nodalPicardKernelPullback (a : Y.nodalPicardKernel k) :
     (e ≪≫ g).nodalPicardKernelPullback (k := k) a =
       e.nodalPicardKernelPullback (g.nodalPicardKernelPullback a) := by
   apply Subtype.ext
-  simp only [coe_nodalPicardKernelPullback, Iso.trans_hom, LineBundleClass.pullback_comp]
+  simp only [CommSq.coe_picardKernelPullback, Iso.trans_hom, LineBundleClass.pullback_comp]
 
 end CategoryTheory.Iso

@@ -89,8 +89,10 @@ private theorem preserves_orientation_of_centerRatio
     (hx : Scheme.nodalPicardCycleMulEquiv A.endpoint_eq x = u)
     (hy : Scheme.nodalPicardCycleMulEquiv U.endpoint_eq y = u) :
     (β).IsOrientedCycleSubdivision U A := by
-  obtain ⟨hm, hp⟩ := hW.period_pullback x
-  have he : (⟨_, hm⟩ : P[C[Ψ]]) = y := Subtype.ext hxy
+  obtain ⟨_, hm, hperiod⟩ := hW.period_pullback
+  have hp := hperiod x
+  have he : hm.picardKernelPullback x = y :=
+    Subtype.ext ((hm.coe_picardKernelPullback x).trans hxy)
   rw [he, hx] at hp
   let e := Iso.refl C[Ψ]
   have : e.hom.IsOver S := inferInstanceAs ((Iso.refl C[Ψ]).hom.IsOver S)

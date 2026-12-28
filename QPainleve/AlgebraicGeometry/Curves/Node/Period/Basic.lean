@@ -107,7 +107,7 @@ theorem nodalPicardCycleMulEquiv_pullback (swap : Bool)
   let d' := (CommSq.mk (f.singularLocusIso_hom_subschemeι (R := k)).symm)
     |>.pullbackTrivialization d
   rw [Scheme.nodalPicardCycleMulEquiv_apply hwX _ ((InvertibleSheaf.pullback f.hom).obj L)
-      t' d' (by rw [← LineBundleClass.pullback_mk, hL, coe_nodalPicardKernelPullback]),
+      t' d' (by rw [← LineBundleClass.pullback_mk, hL, CommSq.coe_picardKernelPullback]),
     Scheme.nodalPicardCycleMulEquiv_apply hwY a L t d hL]
   simp only [Scheme.nodalConductorCycleProduct_eq_finprod]
   exact f.finprod_branchRatioHom_lineGluingUnit_pullback nodal nodal

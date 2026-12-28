@@ -26,8 +26,6 @@ open AlgebraicGeometry TopologicalSpace TauCeti TauCeti.AlgebraicGeometry LineBu
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier
 
-section Period
-
 universe u
 
 variable {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
@@ -64,9 +62,9 @@ theorem primeDivisorClass_self_ne_neg_two_of_restriction_ne_one
     let := (s).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     Chow.classIntersectionNumber k X (primeDivisorClass q) (primeDivisorClass q) ≠ -2 := by
   intro _ _
-  obtain ⟨hqK, hperiod⟩ := hD.restrictBoundaryOrthogonal_eq_one_of_disjoint_primeDivisor hgenus q hq
+  obtain ⟨hqK, hres⟩ := hD.restrictBoundaryOrthogonal_eq_one_of_disjoint_primeDivisor hgenus q hq
   exact fun hsq ↦ hroot ⟨_, hqK⟩
-    (by simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul] using hsq) hperiod
+    (by simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul] using hsq) hres
 
 /-- If boundary restriction is injective, the boundary meets every prime curve. -/
 theorem not_disjoint_primeDivisor_of_restrictBoundaryOrthogonal_injective
@@ -75,8 +73,8 @@ theorem not_disjoint_primeDivisor_of_restrictBoundaryOrthogonal_injective
   intro hq
   let : IsNoetherian X := isNoetherian_of_finiteType s
   let := (s).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  obtain ⟨hqK, hperiod⟩ := hD.restrictBoundaryOrthogonal_eq_one_of_disjoint_primeDivisor hgenus q hq
-  have heq := hinj (hperiod.trans ((hD.restrictBoundaryOrthogonal hgenus).map_one).symm)
+  obtain ⟨hqK, hres⟩ := hD.restrictBoundaryOrthogonal_eq_one_of_disjoint_primeDivisor hgenus q hq
+  have heq := hinj (hres.trans ((hD.restrictBoundaryOrthogonal hgenus).map_one).symm)
   have hclass := congrArg (fun a : Multiplicative (D.boundaryOrthogonal k) ↦ a.toAdd.val.toMul) heq
   obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
   let H := LineBundleClass.mk H₀
@@ -84,7 +82,5 @@ theorem not_disjoint_primeDivisor_of_restrictBoundaryOrthogonal_injective
   have hpos := Chow.classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hdim q hH
   have hqOne : primeDivisorClass q = 1 := hclass
   exact (ne_of_gt hpos) (by rw [hqOne, Chow.classIntersectionNumber_one_left])
-
-end Period
 
 end AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier

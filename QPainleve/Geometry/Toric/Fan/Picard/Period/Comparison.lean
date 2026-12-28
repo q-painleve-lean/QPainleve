@@ -120,9 +120,10 @@ theorem markedBoundaryPeriod_eq_of_pullback_marking
   intro x
   let z := (kE).symm x.toAdd
   have hperiod := hD.boundaryPeriod_pullback gD A hE gE B f g hcomm z
-  have heq : hD.boundaryOrthogonalPullback gD hE gE f g hcomm z = (kD).symm x.toAdd := by
+  have hν := g.singularLocusBlowupCommSq (k := K)
+  have heq : hD.boundaryOrthogonalPullback gD hE gE f hcomm hν z = (kD).symm x.toAdd := by
     apply Subtype.ext
-    rw [← ofMul_toMul (hD.boundaryOrthogonalPullback gD hE gE f g hcomm z).val,
+    rw [← ofMul_toMul (hD.boundaryOrthogonalPullback gD hE gE f hcomm hν z).val,
       IsEffectiveCartier.coe_boundaryOrthogonalPullback]
     have htarget := coe_markedBoundaryChargeEquiv_symm K hΦ b s hQ q hq hEs x.toAdd
     have hsource := coe_markedBoundaryChargeEquiv_symm K hΦ b s hP p hp hDs x.toAdd

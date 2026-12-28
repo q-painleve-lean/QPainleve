@@ -72,17 +72,19 @@ theorem cycleOrientationSign_eq_of_orientedCycleSubdivisions
   funext x
   obtain ⟨a, rfl⟩ := (Y.nodalPicardCycleMulEquiv B.endpoint_eq).surjective x
   let eA := e.nodalPicardKernelPullback a
-  obtain ⟨hfa, hpfa⟩ := hf.period_pullback eA
-  obtain ⟨hga, hpga⟩ := hg.period_pullback a
-  let gA : W.nodalPicardKernel k := ⟨LineBundleClass.pullback g a.val, hga⟩
-  have hclasses : (⟨_, hfa⟩ : Z.nodalPicardKernel k) = t.nodalPicardKernelPullback gA := by
+  obtain ⟨_, hfa, hpf⟩ := hf.period_pullback
+  have hpfa := hpf eA
+  obtain ⟨_, hga, hpg⟩ := hg.period_pullback
+  let gA : W.nodalPicardKernel k := hga.picardKernelPullback a
+  have hclasses : hfa.picardKernelPullback eA = t.nodalPicardKernelPullback gA := by
     apply Subtype.ext
-    simp only [eA, gA, coe_nodalPicardKernelPullback, LineBundleClass.pullback_comp, h.w]
+    simp only [eA, gA, CommSq.coe_picardKernelPullback,
+      LineBundleClass.pullback_comp, h.w]
   rw [hclasses] at hpfa
   exact (e.nodalPicardCycleMulEquiv_pullback_boundaryCycleAction A B a).symm.trans
     (hpfa.symm.trans
       ((t.nodalPicardCycleMulEquiv_pullback_boundaryCycleAction C D gA).trans
-        (congrArg (· ^ (cycleOrientationSign (t.boundaryCycleAction C D) : ℤ)) hpga)))
+        (congrArg (· ^ (cycleOrientationSign (t.boundaryCycleAction C D) : ℤ)) (hpg a))))
 
 /-- Two oriented subdivisions of a common numbered cycle determine the rotation
 of a descended boundary isomorphism by the image of component zero. The rotation

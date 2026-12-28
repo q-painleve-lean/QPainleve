@@ -10,7 +10,7 @@ public import QPainleve.SignedClusterModularGroup.Boundary.Restriction
 public import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
 public import QPainleve.SignedClusterModularGroup.Realization.Period
 
-import QPainleve.AlgebraicGeometry.Curves.Node.Period.Roots
+import QPainleve.AlgebraicGeometry.Curves.Node.InternalCurve
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary

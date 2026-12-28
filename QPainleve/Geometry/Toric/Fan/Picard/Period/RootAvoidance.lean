@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.BoundaryCharacter
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Surjectivity
 
-import QPainleve.AlgebraicGeometry.Curves.Node.Period.Roots
+import QPainleve.AlgebraicGeometry.Curves.Node.InternalCurve
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 /-!

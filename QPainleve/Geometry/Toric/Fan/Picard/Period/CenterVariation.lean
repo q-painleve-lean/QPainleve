@@ -126,12 +126,13 @@ theorem exists_pullback_markedBoundaryPeriod
         markedBoundaryPeriod K hΦ b s hT e he hD hCartier hgenus A (Multiplicative.ofAdd x) := by
   let := isOver_toricBoundaryToBase K (J[c]) e he hD
   let L := hCartier.restrictBoundaryOrthogonal hgenus (Multiplicative.ofAdd (chargeClass x))
-  obtain ⟨hL, hperiod⟩ := hsub.period_pullback L
-  refine ⟨⟨_, hL⟩, ?_, ?_⟩
-  · simp only [L, IsEffectiveCartier.restrictBoundaryOrthogonal_apply, toAdd_ofAdd,
+  obtain ⟨_, hL, hperiod⟩ := hsub.period_pullback
+  refine ⟨hL.picardKernelPullback L, ?_, ?_⟩
+  · simp only [L, CommSq.coe_picardKernelPullback,
+      IsEffectiveCartier.restrictBoundaryOrthogonal_apply, toAdd_ofAdd,
       coe_markedBoundaryChargeEquiv_symm]
   · rw [markedBoundaryPeriod_apply, IsEffectiveCartier.boundaryPeriod_apply]
-    exact hperiod
+    exact hperiod L
 
 end Presentation
 
