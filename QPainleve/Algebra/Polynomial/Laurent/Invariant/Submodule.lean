@@ -63,12 +63,9 @@ theorem free_quotient_of_mapsTo {P : Submodule K[T;T⁻¹] M} (hp : Set.MapsTo F
 
 /-- Freeness of the ambient Laurent module requires no separate torsion assumption. -/
 theorem free_of_rescale : Module.Free K[T;T⁻¹] M := by
-  have ht := isClosed_saturation_of_mapsTo hq hf ⊥ (by
+  have := free_quotient_of_mapsTo hq hf (P := ⊥) (by
     intro x hx
     exact (congrArg F (show x = 0 from hx)).trans (map_zero F))
-  have : Module.IsTorsionFree K[T;T⁻¹] M := by
-    rw [isTorsionFree_iff_torsion_eq_bot]
-    exact (bot_saturation _).symm.trans ((saturation _).isClosed_iff.mp ht)
-  infer_instance
+  exact Module.Free.of_equiv (Submodule.quotEquivOfEqBot _ rfl)
 
 end LaurentPolynomial
