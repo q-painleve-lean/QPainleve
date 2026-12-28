@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Category.ModuleCat.Functor.Limits
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import Mathlib.CategoryTheory.Subobject.Basic
+import TauCeti.Algebra.Category.ModuleCat.Range
 import TauCeti.Algebra.Category.ModuleCat.Subobject
 import TauCeti.CategoryTheory.Subobject.Equivalence
 
@@ -39,22 +40,6 @@ def subobjectRangeOrderIso [G.IsEquivalence] (M : C) :
 
 variable {U V : Subobject M} (h : U ≤ V)
 
-/-- Evaluating the inclusion into the upper endpoint and then identifying
-it with its range gives the usual denominator inside that range. -/
-theorem range_map_ofLE :
-    (LinearMap.range (G.map (ofLE _ _ h)).hom).map
-        (G.map V.arrow).hom.rangeRestrict =
-      Submodule.comap (LinearMap.range (G.map V.arrow).hom).subtype
-        (LinearMap.range (G.map U.arrow).hom) := by
-  apply Submodule.map_injective_of_injective
-    (LinearMap.range (G.map V.arrow).hom).injective_subtype
-  have he : (G.map V.arrow).hom.comp (G.map (ofLE _ _ h)).hom = (G.map U.arrow).hom := by
-    rw [← ModuleCat.hom_comp, ← map_comp, ofLE_arrow]
-  rw [← Submodule.map_comp, LinearMap.subtype_comp_rangeRestrict, ← LinearMap.range_comp,
-    he, Submodule.map_comap_eq, Submodule.range_subtype, eq_comm, inf_eq_right]
-  rw [← he]
-  exact LinearMap.range_comp_le_range _ _
-
 variable [Mono (G.map V.arrow)] [HasZeroMorphisms C] [G.PreservesZeroMorphisms]
     [HasCokernel (ofLE _ _ h)] [PreservesColimit (parallelPair (ofLE _ _ h) 0) G]
 
@@ -63,14 +48,20 @@ Only the upper inclusion must remain monic. -/
 def intervalLinearEquiv :
     G.obj (cokernel (ofLE _ _ h)) ≃ₗ[R]
       (LinearMap.range (G.map V.arrow).hom).Subquotient (LinearMap.range (G.map U.arrow).hom) :=
-  (G.cokernelLinearEquiv _).trans (Submodule.Quotient.equiv _ _
-    (LinearEquiv.ofInjective (G.map V.arrow).hom (ModuleCat.mono_iff_injective _ |>.mp
-      inferInstance)) (G.range_map_ofLE h))
+  (PreservesCokernel.iso G _ ≪≫ ModuleCat.cokernelIsoQuotientOfInjective
+    (G.map (ofLE _ _ h)) (G.map V.arrow) ((ModuleCat.mono_iff_injective _).mp inferInstance)
+    rfl (by rw [← map_comp, ofLE_arrow])).toLinearEquiv
 
 @[simp] theorem intervalLinearEquiv_π (x : G.obj (V : C)) :
     G.intervalLinearEquiv h (G.map (cokernel.π (ofLE _ _ h)) x) =
       Submodule.Quotient.mk ((G.map V.arrow).hom.rangeRestrict x) := by
-  rw [intervalLinearEquiv, LinearEquiv.trans_apply, cokernelLinearEquiv_π]
+  rw [intervalLinearEquiv, Iso.toLinearEquiv_apply, Iso.trans_hom, ← ModuleCat.comp_apply,
+    PreservesCokernel.π_iso_hom_assoc, ModuleCat.cokernel_π_cokernelIsoQuotientOfInjective_hom]
   rfl
+
+@[simp] theorem intervalLinearEquiv_symm_mk (x : G.obj (V : C)) :
+    (G.intervalLinearEquiv h).symm (Submodule.Quotient.mk ((G.map V.arrow).hom.rangeRestrict x)) =
+      G.map (cokernel.π (ofLE _ _ h)) x :=
+  (G.intervalLinearEquiv h).symm_apply_eq.mpr (G.intervalLinearEquiv_π h x).symm
 
 end CategoryTheory.Functor

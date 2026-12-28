@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Local
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
-import QPainleve.Algebra.Category.ModuleCat.Functor.Subobject
 import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
 
 /-! # The common intersection on field fibres
@@ -34,19 +33,6 @@ local notation "F" K:arg x:arg => fun i n ↦ LinearMap.range
   (ModuleCat.Hom.hom (CategoryTheory.Functor.map (G K) (Subobject.arrow (pulled x (P i n)))))
 
 local notation "J" K:arg x:arg => ⨅ i, ⨅ n, (F K x) i n
-
-/-- Test geometric joint separation in the same section spaces as stability.
-One must first pull back the individual steps. -/
-theorem jointlySeparated_iff_sections :
-    JointlySeparated P ↔
-      ∀ {K : Type u} [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ Y),
-        (J K x) = ⊥ := by
-  rw [jointlySeparated_iff]
-  refine forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun x ↦ ?_
-  have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
-  rw [← ((G K).subobjectRangeOrderIso ((pullback x).obj M)).injective.eq_iff]
-  simp only [OrderIso.map_iInf, OrderIso.map_bot,
-    CategoryTheory.Functor.subobjectRangeOrderIso_apply]
 
 variable [Fintype I]
 

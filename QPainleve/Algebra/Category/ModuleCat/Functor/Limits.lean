@@ -51,4 +51,9 @@ def cokernelLinearEquiv (f : N ⟶ M) [HasCokernel f] [PreservesColimit (paralle
   rw [PreservesCokernel.π_iso_hom_assoc, ModuleCat.cokernel_π_cokernelIsoRangeQuotient_hom]
   rfl
 
+@[simp] theorem cokernelLinearEquiv_symm_mk (f : N ⟶ M) [HasCokernel f]
+    [PreservesColimit (parallelPair f 0) G] (x : G.obj M) :
+    (G.cokernelLinearEquiv f).symm (Submodule.Quotient.mk x) = G.map (cokernel.π f) x :=
+  (G.cokernelLinearEquiv f).symm_apply_eq.mpr (G.cokernelLinearEquiv_π f x).symm
+
 end CategoryTheory.Functor
