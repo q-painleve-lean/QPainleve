@@ -91,7 +91,7 @@ section
 
 open LinearMap
 
-variable {V : Type*} [AddCommGroup V] [Module R V] (P Q : ι → Submodule R V)
+variable (P Q : ∀ i, Submodule R (M i))
 
 /-- The kernel of the product of quotient projections consists of the
 individual intervals. -/

@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Simultaneous.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
-public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.Data.Int.Interval

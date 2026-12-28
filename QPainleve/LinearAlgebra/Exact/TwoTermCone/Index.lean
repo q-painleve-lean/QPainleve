@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.Exact.TwoTermCone.Basic
 public import QPainleve.Algebra.Module.LinearMap.Index
 import TauCeti.LinearAlgebra.Prod.Ker
-import TauCeti.LinearAlgebra.Exact
 
 /-!
 # Index of the total complex of two two-term rows

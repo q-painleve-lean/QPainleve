@@ -25,7 +25,8 @@ scoped instance recomputedGradeModule (P Q : Submodule R M) :
 
 open TensorProduct
 
-variable {ι : Type*} [Finite ι] {P Q : ι → Submodule R M}
+variable {ι : Type*} [Finite ι] {V : ι → Type*} [∀ i, AddCommGroup (V i)]
+    [∀ i, Module R (V i)] {P Q : ∀ i, Submodule R (V i)}
     (h : Q ≤ P) (hp : ∀ i, Function.Injective ((P i).subtype.lTensor S))
 
 /-- The tensor of a finite product of intervals is the product of the

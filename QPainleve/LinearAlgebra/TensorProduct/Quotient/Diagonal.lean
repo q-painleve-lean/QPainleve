@@ -26,21 +26,28 @@ namespace Submodule
 variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (S : Type*) [Ring S] [Algebra R S]
 
+section
+
+variable [Finite ι] {V : ι → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)]
+    (P : ∀ i, Submodule R (V i))
+
+/-- Extension distributes over the finite product of local quotients. -/
+def piQuotientBaseChange :
+    S ⊗[R] (∀ i, V i ⧸ P i) ≃ₗ[S] ∀ i, (S ⊗[R] V i) ⧸ (P i).baseChange S :=
+  (piRightBaseChange R S (fun i ↦ V i ⧸ P i)).trans
+    (LinearEquiv.piCongrRight fun i ↦ baseChangeQuotientEquiv S (P i))
+
+@[simp] theorem piQuotientBaseChange_tmul (s : S) (x : ∀ i, V i ⧸ P i) (i : ι) :
+    piQuotientBaseChange S P (s ⊗ₜ[R] x) i =
+      baseChangeQuotientEquiv S (P i) (s ⊗ₜ[R] x i) := by
+  simp [piQuotientBaseChange]
+
+end
+
 variable [Finite ι] (P : ι → Submodule R M)
 
 local notation "Δ" => (LinearMap.pi fun i ↦ mkQ (P i))
 local notation "ΔS" => (LinearMap.pi fun i ↦ mkQ (Submodule.baseChange S (P i)))
-
-/-- Extension distributes over the finite product of local quotients. -/
-def piQuotientBaseChange :
-    S ⊗[R] (∀ i, M ⧸ P i) ≃ₗ[S] ∀ i, (S ⊗[R] M) ⧸ (P i).baseChange S :=
-  (piRightBaseChange R S (fun i ↦ M ⧸ P i)).trans
-    (LinearEquiv.piCongrRight fun i ↦ baseChangeQuotientEquiv S (P i))
-
-@[simp] theorem piQuotientBaseChange_tmul (s : S) (x : ∀ i, M ⧸ P i) (i : ι) :
-    piQuotientBaseChange S P (s ⊗ₜ[R] x) i =
-      baseChangeQuotientEquiv S (P i) (s ⊗ₜ[R] x i) := by
-  simp [piQuotientBaseChange]
 
 /-- Under this identification the extended map is the new diagonal. -/
 theorem piQuotientBaseChange_comp :
