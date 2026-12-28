@@ -34,16 +34,18 @@ variable {S : Scheme.{u}} {J : GrothendieckTopology Scheme.{u}} (hJ : J ≤ fpqc
 
 include hJ hY
 
+/-- Global functions agree if they agree on each member of a covering family. -/
+theorem globalSections_ext_of_coversTop {x y : Γ(S, ⊤)}
+    (h : ∀ i, (Y i).hom.appTop.hom x = (Y i).hom.appTop.hom y) : x = y := by
+  apply globalSectionsSmul_injective (𝟙_ S.Modules)
+  refine Modules.Hom.ext_of_coversTop hJ _ _ hY fun i ↦ ?_
+  rw [pullback_map_globalSectionsSmul, pullback_map_globalSectionsSmul, h i]
+
 /-- Global units agree if they agree on each member of a covering family. -/
 theorem units_ext_of_coversTop {x y : Γ(S, ⊤)ˣ}
     (h : ∀ i, Units.map (Y i).hom.appTop.hom.toMonoidHom x =
-      Units.map (Y i).hom.appTop.hom.toMonoidHom y) : x = y := by
-  apply Units.ext
-  apply globalSectionsSmul_injective (𝟙_ S.Modules)
-  refine Modules.Hom.ext_of_coversTop hJ _ _ hY fun i ↦ ?_
-  rw [pullback_map_globalSectionsSmul, pullback_map_globalSectionsSmul]
-  exact congrArg (fun z : Γ((Y i).left, ⊤)ˣ ↦
-    globalSectionsSmul ((pullback (Y i).hom).obj (𝟙_ S.Modules)) ↑z) (h i)
+      Units.map (Y i).hom.appTop.hom.toMonoidHom y) : x = y :=
+  Units.ext (globalSections_ext_of_coversTop hJ hY fun i ↦ congrArg Units.val (h i))
 
 /-- A global function is a unit if its pullback to every member of a covering family is. -/
 theorem isUnit_of_coversTop {x : Γ(S, ⊤)} (h : ∀ i, IsUnit ((Y i).hom.appTop.hom x)) :
