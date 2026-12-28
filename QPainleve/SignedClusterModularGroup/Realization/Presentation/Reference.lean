@@ -337,7 +337,7 @@ theorem exists_marked_reference_fiber_of_numbered_model
     evaluation_eq := rfl }
   have hnodal : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 M.surface) T := by
     rwa [hD]
-  have hp := Q.isNodalContraction_of_tower (c := c) p T e.symm hnodal rfl
+  have hp : p.IsNodalContraction := ⟨_, _, T, e.symm, hnodal, rfl⟩
   exact ⟨⟨Q, c, f, p, hp⟩, rfl, rfl, rfl, rfl⟩
 
 include hΦ in

@@ -91,27 +91,20 @@ def CompleteToricPresentation.HasNodalModel (Q : CompleteToricPresentation k i b
   letI := Q.complete.nonempty_cones
   letI := Q.prestable
   letI := Q.neZero
-  ∃ (p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ(c) M)
-    (Y : Scheme) (d : ℕ) (W : BlowupTower M.surface d Y)
-    (e : Y ≅ (internalBlowupTower k b Q.rays centers(χ(c))).1),
-    IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) W ∧ p.projection = e.inv ≫ W.toBase
+  ∃ p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ(c) M,
+    p.IsNodalContraction
 
-/-- A nodal model exposes the ordered toric contraction and a nodal tower
-whose projection agrees with that contraction. -/
-theorem CompleteToricPresentation.hasNodalModel_iff (Q : CompleteToricPresentation k i b r L γ)
-    (c : Point Centers) (M : MarkedSurface k n H XTor) :
+namespace CompleteToricPresentation
+
+/-- A nodal model gives a contraction of the specified ordered fiber. -/
+theorem HasNodalModel.exists_isNodalContraction {Q : CompleteToricPresentation k i b r L γ}
+    {c : Point Centers} {M : MarkedSurface k n H XTor} (h : Q.HasNodalModel c M) :
     letI := Q.complete.nonempty_cones
     letI := Q.prestable
     letI := Q.neZero
-    Q.HasNodalModel c M ↔
-      ∃ (p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ(c) M)
-        (Y : Scheme) (d : ℕ) (W : BlowupTower M.surface d Y)
-        (e : Y ≅ (internalBlowupTower k b Q.rays centers(χ(c))).1),
-        IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) W ∧
-          p.projection = e.inv ≫ W.toBase :=
-  (Iff.rfl)
-
-namespace CompleteToricPresentation
+    ∃ p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ(c) M,
+      p.IsNodalContraction :=
+  h
 
 /-- A nodal model supplies the ordered toric contraction in the specified marking. -/
 theorem HasNodalModel.nonempty_contractedToricFiber
@@ -124,7 +117,7 @@ theorem HasNodalModel.nonempty_contractedToricFiber
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
-  obtain ⟨p, _⟩ := (Q.hasNodalModel_iff c M).mp h
+  obtain ⟨p, _⟩ := h.exists_isNodalContraction
   exact ⟨p⟩
 
 /-- The ray order is read directly from the numbered boundary components. -/
@@ -192,13 +185,8 @@ theorem hasNodalModel_of_contraction (Q : CompleteToricPresentation k i b r L γ
     letI := Q.prestable
     letI := Q.neZero
     ∀ {p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ(c) M},
-      p.IsNodalContraction → Q.HasNodalModel c M := by
-  intro p hp
-  let := Q.complete.nonempty_cones
-  let := Q.prestable
-  let := Q.neZero
-  obtain ⟨l, Y, W, hW, e, he⟩ := hp.exists_tower
-  exact (Q.hasNodalModel_iff c M).mpr ⟨p, Y, l, W, e, hW, he.symm⟩
+      p.IsNodalContraction → Q.HasNodalModel c M :=
+  fun {p} hp ↦ ⟨p, hp⟩
 
 /-- A charge seed realizing the determinant pairing and rays of a presentation has a
 nonzero exchange matrix when the ray charges span a finite-index sublattice. -/
@@ -220,18 +208,14 @@ theorem inclusion_injective (Q : CompleteToricPresentation k i b r L γ)
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
-  obtain ⟨p, _, _, W, e, hW, hp⟩ := (Q.hasNodalModel_iff c M).mp h
-  let : Smooth (M.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
+  obtain ⟨p, hp⟩ := h.exists_isNodalContraction
   intro x y hxy
   rw [← p.marked_pullback x, ← p.marked_pullback y] at hxy
   apply M.picardMarking.injective
   apply Additive.toMul.injective
-  apply hW.isClosedPointTower.injective_pullback_toBase (M.surface ↘ S)
-  apply (LineBundleClass.pullbackEquiv e.symm).injective
-  have h := Additive.ofMul.injective
+  apply hp.injective_pullback
+  exact Additive.ofMul.injective
     ((Fan.internalBlowupPicardMarking k b Q.rays centers(χ(c)) Q.regular).symm.injective hxy)
-  simpa only [hp, LineBundleClass.pullback_comp, LineBundleClass.pullbackEquiv_apply,
-    Iso.symm_hom] using h
 
 /-- Read the same ordered toric presentation in the reversed lattice frame.
 The numbered boundary is read from the same geometric origin in reverse order. -/
@@ -287,9 +271,10 @@ theorem hasNodalModel_invert (Q : CompleteToricPresentation k i b r L γ)
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
-  obtain ⟨p, Y, d, W, e, hW, hp⟩ := (Q.hasNodalModel_iff _ _).mp h
+  obtain ⟨p, Y, d, W, e, hW, hp⟩ := h.exists_isNodalContraction
   obtain ⟨q, e', hW', hq, -⟩ := GeometricRealization.exists_invert_contracted E M y p W e hW hp
-  exact (Q.invert.hasNodalModel_iff _ _).mpr ⟨q, Y, d, W, e', hW', hq⟩
+  have hnodal : q.IsNodalContraction := ⟨Y, d, W, e', hW', hq⟩
+  exact Q.invert.hasNodalModel_of_contraction hnodal
 
 end CompleteToricPresentation
 

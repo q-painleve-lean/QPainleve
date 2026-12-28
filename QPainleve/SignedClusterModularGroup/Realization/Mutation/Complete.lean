@@ -115,11 +115,11 @@ theorem exists_mutated_presentation
   let Ψ := Ω.mutationFan b hv hp hopp
   let hcΨ : Ψ.IsComplete := (Ω.isComplete_mutationFan_iff b hv hp hopp).mpr hcΩ
   let : Nonempty Ψ.cones := hcΨ.nonempty_cones
-  choose p Y d W e hW he using fun c ↦ (Q.hasNodalModel_iff _ _).mp (hmodel c)
+  choose p hnodal using fun c ↦ (hmodel c).exists_isNodalContraction
   obtain ⟨hpre, l', hl', hnumbering⟩ :=
     ContractedToricFiber.exists_positive_subdivision_family (δ := Empty) h
       (fun c : CenterPoint (U := Centers) (V := Centers) C' ↦ χ(src(c)))
-      (fun c ↦ M (src(c))) p hΩ Q.complete (fun c ↦ ⟨Y c, d c, W c, e c, hW c, he c⟩)
+      (fun c ↦ M (src(c))) p hΩ Q.complete hnodal
       Q.rayOrder Q.component_eq Q.positive
   let : PrestableFamily (Dtor[Ω] ↘ S) := hpre
   let : NeZero l' := hl'
@@ -129,8 +129,8 @@ theorem exists_mutated_presentation
     GeometricRealization.exists_mutate_contracted b s₀ k hopp hΩ P hform hcharge₀ U hU hle M
       v₀ hcΩ hv₀ hpos₀ (T := T₀) (o := o₀)
       (J := (h.internalBlowupPicardPullback k₀).comp Q.inclusion) (fun c ↦ by
-        obtain ⟨q, Y, d, W, e, hW, he, -⟩ := hmodels₀ c
-        exact ⟨q, Y, d, W, e, hW, he⟩)
+        obtain ⟨q, hq, -⟩ := hmodels₀ c
+        exact ⟨q, hq⟩)
   let : PrestableFamily (Dtor[Ψ] ↘ S) := hpre'
   have horder : Ψ.rayEquivOfNodalCycleNumbering k₀ T' =
       v₀.trans (Ω.mutationFanRayEquiv b hv hp hopp) :=
@@ -151,7 +151,7 @@ theorem exists_mutated_presentation
       det_zero_one := by simpa only [horder, zero_add, Equiv.trans_apply] using (hpos' 0).1 }
   refine ⟨Q', M', R, hcharge', hpic, hact, ?_, Ω, h, hΩ, hcΩ, hopp, rfl, rfl, rfl⟩
   intro c
-  obtain ⟨ev, hM, hIso, hp⟩ := hmodels' c
-  exact ⟨ev, hM, hIso, (Q'.hasNodalModel_iff _ _).mpr hp⟩
+  obtain ⟨ev, hM, hIso, q, hq⟩ := hmodels' c
+  exact ⟨ev, hM, hIso, Q'.hasNodalModel_of_contraction hq⟩
 
 end QPainleve.SignedClusterModularGroup.CompleteToricPresentation

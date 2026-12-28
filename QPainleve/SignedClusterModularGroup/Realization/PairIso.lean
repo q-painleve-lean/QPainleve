@@ -257,8 +257,8 @@ theorem nonempty_commonOrderedModels_of_pair_iso
   let := Q'.neZero
   let : Smooth (M.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : Smooth (P.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  obtain ⟨p, Y, k, T, a, hT, ha⟩ := (Q.hasNodalModel_iff c M).mp hM
-  obtain ⟨q, Z, l, U, a', hU, hb⟩ := (Q'.hasNodalModel_iff d P).mp hP
+  obtain ⟨p, Y, k, T, a, hT, ha⟩ := hM.exists_isNodalContraction
+  obtain ⟨q, Z, l, U, a', hU, hb⟩ := hP.exists_isNodalContraction
   have he := SurfacePair.comap_boundaryIdeal_surfaceIso e
   -- Refine the two towers so their maps to the marked surfaces recover the specified isomorphism.
   obtain ⟨j, t, W, W', J, K, f, _, _, hJ, hK, hf⟩ :=

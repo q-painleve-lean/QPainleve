@@ -81,7 +81,8 @@ private theorem markedBoundaryMap_pairing_pos_iff_mem_range
     (0 < (F) (Fan.markedBoundaryMap k₀ hΦ s (Pi.single ρ 1))
         (μ (M.picardMarking.symm (Additive.ofMul H)))) ↔
       ρ ∈ Set.range (p.numberedBoundaryRays) := by
-  obtain ⟨_, _, A, hA, e, he⟩ := hp.exists_tower
+  obtain ⟨_, _, A, e, hA, he⟩ := hp
+  symm at he
   have h := Fan.markedBoundaryMap_single_pairing_pullback_pos_iff k₀ hΦ b s (center) hA e.symm
     (by rw [Iso.symm_hom, reassoc_of% he]; exact p.projection_over)
     (by rw [Iso.symm_hom, he]; exact p.support_comap) hH ρ

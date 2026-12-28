@@ -55,7 +55,6 @@ local notation "XTor" => scheme k₀ (Fin (n + 1) →₀ ℤ)
 local notation "χ(" c ")" => pointsEquiv k₀ A
   (Subtype.mk (CommaMorphism.left (c : Point Centers)) (Over.w (c : Point Centers)))
 local notation "ε" => chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap s)
-local notation "centers(" a ")" => fun j : Fin (n + 1) ↦ (a) (ofAdd (Pi.single j 1))
 local notation "Dtor[" coeff "," Φ "]" => Scheme.IdealSheafData.subscheme
   (Fan.boundaryIdealSheaf Φ coeff)
 
@@ -90,9 +89,6 @@ variable [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty (Φ.mutationFan b
 local notation "J'" => LinearMap.comp
   (LinearEquiv.toLinearMap (LinearEquiv.symm (mutationPicardEquiv k₀ b s k hOpp hΦ))) J
 
-local notation "Aux[" b "," s "," c "]" =>
-  internalBlowupTower k₀ b s centers(χ(c))
-
 section Fibers
 
 variable [PrestableFamily (Dtor[k₀,Φ.mutationFan b (s k).primitiveGenerator_ne_zero
@@ -111,20 +107,14 @@ private theorem exists_mutation_fiber
       (shear (r (j + 1))).primitiveGenerator = 1)
     (c : CenterPoint (U := Centers) (V := Centers) C')
     (hmodel :
-      ∃ (p : ContractedToricFiber (h₀ := hΦ₀) b s hΦ T o J χ(src(c)) (M (src(c))))
-        (Y : Scheme) (d : ℕ) (W : BlowupTower (M (src(c))).surface d Y)
-        (e : Y ≅ (Aux[b,s,src(c)]).1),
-      IsNodalBoundaryTower (M (src(c))).boundaryIdeal ((M (src(c))).surface ↘ S) (𝟙 _) W ∧
-        p.projection = e.inv ≫ W.toBase) :
+      ∃ (p : ContractedToricFiber (h₀ := hΦ₀) b s hΦ T o J χ(src(c)) (M (src(c)))),
+        p.IsNodalContraction) :
       ∃ (ev : (M (src(c))).surface ⤏ XTor)
         (R : FiberRealization (M (src(c))) ((M (src(c))).withEvaluation ev) F (.refl H) 1),
       R.iso = Iso.refl _ ∧
       ∃ (p : ContractedToricFiber (h₀ := hΨ₀) b (t) (hΨ) T' o J' χ(dst(c))
-          ((M (src(c))).withEvaluation ev))
-        (Y : Scheme) (d : ℕ) (W : BlowupTower (M (src(c))).surface d Y)
-        (e : Y ≅ (Aux[b,t,dst(c)]).1),
-        IsNodalBoundaryTower (M (src(c))).boundaryIdeal ((M (src(c))).surface ↘ S) (𝟙 _) W ∧
-          p.projection = e.inv ≫ W.toBase := by
+          ((M (src(c))).withEvaluation ev)),
+        p.IsNodalContraction := by
   let r' := r.trans (shear)
   let inclusion := (C).restrictDomainHom (X := Centers) (Y := Centers) U hU hle
   let c₀ := c ≫ inclusion
@@ -172,11 +162,8 @@ theorem exists_mutate_contracted (hc : Φ.IsComplete)
     (hpos : ∀ j, b.detDualEquiv (r j).primitiveGenerator (r (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : Φ.cones, (r j).toCone ≤ σ ∧ (r (j + 1)).toCone ≤ σ)
     (hmodel : ∀ c : CenterPoint (U := Centers) (V := Centers) C',
-      ∃ (p : ContractedToricFiber (h₀ := hΦ₀) b s hΦ T o J χ(src(c)) (M (src(c))))
-        (Y : Scheme) (d : ℕ) (W : BlowupTower (M (src(c))).surface d Y)
-        (e : Y ≅ (Aux[b,s,src(c)]).1),
-      IsNodalBoundaryTower (M (src(c))).boundaryIdeal ((M (src(c))).surface ↘ S) (𝟙 _) W ∧
-        p.projection = e.inv ≫ W.toBase) :
+      ∃ (p : ContractedToricFiber (h₀ := hΦ₀) b s hΦ T o J χ(src(c)) (M (src(c)))),
+        p.IsNodalContraction) :
     ∃ (hpre : PrestableFamily (Dtor[k₀,Ψ] ↘ S)),
       letI := hpre
       ∃ (T' : Scheme.NodalCycleNumbering
@@ -192,11 +179,8 @@ theorem exists_mutate_contracted (hc : Φ.IsComplete)
       ∀ c : CenterPoint (U := Centers) (V := Centers) C',
         ∃ (ev : (M (src(c))).surface ⤏ XTor) (hM : M' (dst(c)) = (M (src(c))).withEvaluation ev),
         (R.fiber c).iso ≪≫ eqToIso (congrArg (fun M ↦ M.pair) hM) = Iso.refl _ ∧
-        ∃ (p : ContractedToricFiber (h₀ := hΨ₀) b (t) (hΨ) T' o J' χ(dst(c)) (M' (dst(c))))
-          (Y : Scheme) (d : ℕ) (W : BlowupTower (M' (dst(c))).surface d Y)
-          (e : Y ≅ (Aux[b,t,dst(c)]).1),
-        IsNodalBoundaryTower (M' (dst(c))).boundaryIdeal ((M' (dst(c))).surface ↘ S) (𝟙 _) W ∧
-          p.projection = e.inv ≫ W.toBase := by
+        ∃ (p : ContractedToricFiber (h₀ := hΨ₀) b (t) (hΨ) T' o J' χ(dst(c)) (M' (dst(c)))),
+          p.IsNodalContraction := by
   classical
   obtain ⟨hpre, T', hr', ht⟩ := (s k).exists_mutationBoundaryNumbering k₀ b hOpp hΦ r hc hpos
   let _ := hpre

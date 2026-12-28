@@ -164,13 +164,13 @@ theorem exists_comp_marked_toric_endpoint_comparison
   let : NeZero Q.length := Q.neZero
   let : NeZero Q'.length := Q'.neZero
   refine exists_comp_fiber_rotations R d₀ d hd hmark₀ hmark₂ _ fun c ↦ ?_
-  obtain ⟨p, _, _, _, u, hp, hpu⟩ := (Q.hasNodalModel_iff _ _).mp (hmodel₁ c)
-  obtain ⟨q, _, _, _, v, hq, hqv⟩ := (Q'.hasNodalModel_iff _ _).mp (hmodel₂ c)
+  obtain ⟨p, hp⟩ := (hmodel₁ c).exists_isNodalContraction
+  obtain ⟨q, hq⟩ := (hmodel₂ c).exists_isNodalContraction
   obtain ⟨_, hnef₁, hsq₁⟩ := SurfacePair.exists_nef_square_zero_boundary_of_pairIso
     (R.fiber c).iso (P₀ (src(c))).isEffectiveCartier_boundaryIdeal (hnef₀ c) (hsq₀ c)
   obtain ⟨comparison⟩ := p.nonempty_markedToricEndpointComparison q e hΔQ hΔQ' hΔ
     (Equiv.refl _) (Function.comp_id _) (fun j ↦ hcharge j) hdet
-    (fun j l hj hl ↦ (not_lt_of_gt hj hl).elim) hp hq u v hpu.symm hqv.symm
+    (fun j l hj hl ↦ (not_lt_of_gt hj hl).elim) hp hq
     hnef₁ (hnef₂ c) hsq₁ (hsq₂ c) U hleft hright
   refine ⟨comparison.picard, comparison.rotation, ⟨?_⟩, ?_⟩
   · simpa only [Equiv.refl_symm, rename_refl_toRationalMap] using comparison.fiber
