@@ -48,11 +48,8 @@ def orientedTwist (m n : Dual ℤ N) : ℤ :=
 omit [Free ℤ N] in
 theorem ε_characterCoordinates (b : Basis (Fin 2) ℤ N) (m : Dual ℤ N) :
     ε (characterCoordinates b m) = parity m := by
-  classical
-  have he : Even (characterCoordinates b m) ↔ Even m :=
-    IsSquare.map_iff (a := ofAdd m) (AddEquiv.toMultiplicative
-      (characterCoordinates b).toAddEquiv)
-  rw [ε_eq_parity, parity_eq, parity_eq m, he]
+  rw [ε_eq_parity]
+  exact parity_map (characterCoordinates b).toAddEquiv m
 
 /-- The negative determinant of characters evaluates the second character
 on the inverse image of the first under the boundary pairing. -/

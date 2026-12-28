@@ -41,6 +41,21 @@ theorem parity_eq {M : Type*} [Add M] (m : M) [Decidable (Even m)] :
 @[simp] theorem parity_of_not_even {M : Type*} [Add M] {m : M} (hm : ¬ Even m) :
     parity m = 1 := by simp [parity, hm]
 
+/-- The parity vanishes exactly on doubles. -/
+theorem parity_eq_zero_iff {M : Type*} [Add M] (m : M) : parity m = 0 ↔ Even m := by
+  by_cases hm : Even m <;> simp [hm]
+
+@[simp] theorem parity_map {M N : Type*} [Add M] [Add N] (e : M ≃+ N) (m : M) :
+    parity (e m) = parity m := by
+  classical
+  have he : Even (e m) ↔ Even m :=
+    ⟨fun ⟨x, h⟩ ↦ ⟨e.symm x, by simpa using congrArg e.symm h⟩,
+      fun ⟨x, h⟩ ↦ ⟨e x, by rw [h, map_add]⟩⟩
+  rw [parity_eq, parity_eq m, he]
+
+@[simp] theorem parity_neg {M : Type*} [AddCommGroup M] (m : M) : parity (-m) = parity m :=
+  parity_map (AddEquiv.neg _) m
+
 /-- The parity correction, zero precisely on twice the lattice. -/
 def ε (m : ℤ × ℤ) : ℤ := if m.1 % 2 = 0 ∧ m.2 % 2 = 0 then 0 else 1
 

@@ -38,7 +38,7 @@ def changeRoot : twistedTotal F (b u) ≅ twistedTotal F (b v) :=
 
 /-- Compatibility with the identification with the integral algebra
 for any presentation of the common square. -/
-theorem orientedSquareIso_changeRoot (q : Γ(X, ⊤)ˣ) (hu : q = u ^ 2) :
+@[simp] theorem orientedSquareIso_changeRoot (q : Γ(X, ⊤)ˣ) (hu : q = u ^ 2) :
     orientedSquareIso o h F q u hu ≪≫ changeRoot o h F huv =
       orientedSquareIso o h F q v (hu.trans huv) := by
   subst q
