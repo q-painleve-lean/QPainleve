@@ -6,13 +6,15 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Data.Int.ModEq
-public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.Algebra.AddConstMap.Equiv
 
 /-! # Simultaneous adjacent swaps on the integer line -/
 
 public section
 
-namespace Equiv.Perm
+open scoped AddConstMap
+
+namespace AddConstEquiv
 
 variable {m : ℤ} (hm : 1 < m) (a : ℤ)
 
@@ -29,7 +31,7 @@ theorem periodicSwap_not_consecutive {x : ℤ} (h : x ≡ a [ZMOD m]) :
 
 /-- Exchange every integer congruent to `a` with its immediate successor.
 The period bound ensures that all these pairs are disjoint. -/
-def periodicSwap (hm : 1 < m) (a : ℤ) : Equiv.Perm ℤ :=
+def periodicSwap (hm : 1 < m) (a : ℤ) : ℤ ≃+c[m, m] ℤ :=
   have invol : Function.Involutive (exchange m a) := by
     intro x
     by_cases h : x ≡ a [ZMOD m]
@@ -37,7 +39,10 @@ def periodicSwap (hm : 1 < m) (a : ℤ) : Equiv.Perm ℤ :=
     by_cases g : x - 1 ≡ a [ZMOD m]
     · simp [exchange, h, g]
     simp [exchange, h, g]
-  ⟨exchange m a, exchange m a, invol, invol⟩
+  { toEquiv := ⟨exchange m a, exchange m a, invol, invol⟩
+    map_add_const' x := by
+      simp only [exchange, add_sub_right_comm, Int.add_modulus_modEq_iff]
+      split_ifs <;> omega }
 
 theorem periodicSwap_apply (x : ℤ) :
     periodicSwap hm a x =
@@ -61,13 +66,13 @@ theorem periodicSwap_congr {b : ℤ} (h : a ≡ b [ZMOD m]) :
     ⟨fun g ↦ g.trans h, fun g ↦ g.trans h.symm⟩
   simp only [periodicSwap_apply, he]
 
-@[simp] theorem periodicSwap_add (x : ℤ) :
-    periodicSwap hm a (x + m) = periodicSwap hm a x + m := by
-  have he (y : ℤ) : y + m ≡ a [ZMOD m] ↔ y ≡ a [ZMOD m] :=
-    ⟨fun h ↦ Int.add_modEq_right.symm.trans h, fun h ↦ Int.add_modEq_right.trans h⟩
-  rw [periodicSwap_apply, periodicSwap_apply, add_sub_right_comm]
-  simp only [he]
-  split_ifs <;> omega
+@[simp] theorem periodicSwap_apply_self (x : ℤ) :
+    periodicSwap hm a (periodicSwap hm a x) = x :=
+  (periodicSwap hm a).symm_apply_apply x
+
+@[simp] theorem periodicSwap_trans_self :
+    (periodicSwap hm a).trans (periodicSwap hm a) = .refl m :=
+  (periodicSwap hm a).symm_trans_self
 
 /-- Precisely the adjacent pairs starting in the given residue class
 have their order reversed. -/
@@ -80,4 +85,4 @@ theorem periodicSwap_inversion_iff {x y : ℤ} (h : x < y) :
     rw [periodicSwap_left hm a hx, periodicSwap_right hm a hx]
     omega
 
-end Equiv.Perm
+end AddConstEquiv

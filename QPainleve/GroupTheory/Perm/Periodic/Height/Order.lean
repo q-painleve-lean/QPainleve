@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.GroupTheory.Perm.Periodic.Height
+public import QPainleve.GroupTheory.Perm.Periodic.Height.Basic
 public import QPainleve.GroupTheory.Perm.Periodic.Sorting
 public import QPainleve.GroupTheory.Perm.Periodic.Intermediate
 public import QPainleve.GroupTheory.Perm.Periodic.Displacement
@@ -23,10 +23,12 @@ public section
 
 open Function Finset
 
-namespace Equiv.Perm
+open scoped AddConstMap
+
+namespace AddConstEquiv
 
 variable {m : ℤ} {h : ℤ → ℤ} (hh : Periodic h m)
-    {l : List (Equiv.Perm ℤ)} {R : ℤ → ℤ → Prop}
+    {l : List (ℤ ≃+c[m, m] ℤ)} {R : ℤ → ℤ → Prop}
 
 /-- Sorting after a height shift leaves a uniform translation by the
 negative sum of the shifts over one period. The sum is unweighted,
@@ -35,9 +37,9 @@ theorem getLast_heightShift (hm : 0 < m)
     (hl : ((heightShift hh).symm :: l).IsChain (PeriodicExchange m R))
     (hs : StrictMono (((heightShift hh).symm :: l).getLast (by simp))) (i : ℤ) :
     ((heightShift hh).symm :: l).getLast (by simp) i = i - ∑ r ∈ Ico 0 m, h r := by
-  have he := eq_add_of_strictMono_int hs
-  have ht := PeriodicExchange.sum_eq_mul_of_chain hl hm
-    (periodic_displacement_symm (periodic_displacement_heightShift hh)) he
+  let q := ((heightShift hh).symm :: l).getLast (by simp)
+  have he (i : ℤ) : q i = i + q 0 := Equiv.Perm.eq_add_of_strictMono_int (p := q.toEquiv) hs i
+  have ht := PeriodicExchange.sum_eq_mul_of_chain hl hm.le he
   simp only [heightShift_symm_apply,
     show ∀ a b : ℤ, a - b - a = -b from fun a b ↦ by omega,
     sum_neg_distrib, ← sum_mul] at ht
@@ -54,29 +56,23 @@ theorem heightShift_lt_iff_forall_mem
     (hs : StrictMono (((heightShift hh).symm :: l).getLast (by simp)))
     {x y : ℤ} (hxy : x < y) :
     heightShift hh x < heightShift hh y ↔
-      ∀ p ∈ (heightShift hh).symm :: l, p (heightShift hh x) < p (heightShift hh y) := by
-  constructor
-  · intro ht p hp
-    exact PeriodicExchange.lt_of_mem hl hp
-      (by simpa only [symm_apply_apply] using hxy) ht.not_gt
-  · intro ht
-    exact hs.lt_iff_lt.mp (ht _ (List.getLast_mem (by simp)))
+      ∀ p ∈ (heightShift hh).symm :: l, p (heightShift hh x) < p (heightShift hh y) :=
+  PeriodicExchange.lt_iff_forall_mem hl hs (by simpa using hxy)
 
 /-- A single shortest sequence transports the new height order.
 It is independent of the cuts to be tested. The last numbering
 records the offset needed to read the new cuts. -/
 theorem exists_heightShift_chain (hm : 0 < m) :
-    ∃ l : List (Equiv.Perm ℤ),
+    ∃ l : List (ℤ ≃+c[m, m] ℤ),
       l.length = (periodicInversions m (heightShift hh).symm).ncard ∧
       ((heightShift hh).symm :: l).IsChain (PeriodicExchange m (· < ·)) ∧
       ∀ i, ((heightShift hh).symm :: l).getLast (by simp) i = i - ∑ r ∈ Ico 0 m, h r := by
-  have hp := periodic_displacement_symm (periodic_displacement_heightShift hh)
   obtain ⟨l, hn, hl, c, hc⟩ :=
-    exists_periodicExchange_chain (R := (· < ·)) hm hp fun _ _ h _ ↦ h
+    exists_periodicExchange_chain (R := (· < ·)) hm (heightShift hh).symm fun _ _ h _ ↦ h
   have he := hl.imp (S := PeriodicExchange m (· < ·)) fun _ _ e ↦ e.mono fun _ _ ↦ And.left
   refine ⟨l, hn, he, getLast_heightShift hh hm he ?_⟩
   intro x y hxy
   rw [hc, hc]
   exact add_lt_add_left hxy _
 
-end Equiv.Perm
+end AddConstEquiv

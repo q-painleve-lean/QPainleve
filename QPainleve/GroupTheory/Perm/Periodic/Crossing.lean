@@ -14,26 +14,11 @@ public section
 
 open Function
 
-namespace Equiv.Perm
+open scoped AddConstMap
 
-variable {m : ℤ} {p : Equiv.Perm ℤ} {x y s t : ℤ}
-    (hp : Periodic (fun i ↦ p i - i) m)
+namespace AddConstEquiv
 
-include hp
-
-/-- The inverse numbering is periodic up to the same translation. -/
-theorem periodic_displacement_symm : Periodic (fun i ↦ p.symm i - i) m := by
-  apply periodic_displacement_iff.mpr
-  intro i
-  apply p.injective
-  rw [periodic_displacement_iff.mp hp, apply_symm_apply, apply_symm_apply]
-
-/-- Exchanges keep the numbering equivariant under period translations. -/
-theorem periodic_displacement_swap (hm : 1 < m) (a : ℤ) :
-    Periodic (fun i ↦ p.trans (periodicSwap hm a) i - i) m := by
-  apply periodic_displacement_iff.mpr
-  intro i
-  rw [trans_apply, trans_apply, periodic_displacement_iff.mp hp, periodicSwap_add]
+variable {m : ℤ} (p : ℤ ≃+c[m, m] ℤ) {x y s t : ℤ}
 
 /-- For a fixed adjacent pair, the pairs whose order changes are
 exactly its simultaneous translates. -/
@@ -44,13 +29,13 @@ theorem periodicSwap_cross_iff (hm : 1 < m) (hxy : p x = p y + 1) (hst : p t < p
   constructor
   · rintro ⟨he, h⟩
     have hd := he.symm.dvd
-    refine ⟨_, hd, p.injective ?_, p.injective ?_⟩
-    · rw [hp.map_add_of_dvd hd, hxy]
+    refine ⟨_, hd, (EquivLike.injective p) ?_, (EquivLike.injective p) ?_⟩
+    · rw [AddConstMapClass.map_add_of_dvd p _ hd, hxy]
       omega
-    · rw [hp.map_add_of_dvd hd]
+    · rw [AddConstMapClass.map_add_of_dvd p _ hd]
       omega
   · rintro ⟨d, hd, rfl, rfl⟩
-    rw [hp.map_add_of_dvd hd, hp.map_add_of_dvd hd]
+    rw [AddConstMapClass.map_add_of_dvd p _ hd, AddConstMapClass.map_add_of_dvd p _ hd]
     exact ⟨Int.modEq_iff_dvd.mpr (by simpa using hd.neg_right), by omega⟩
 
 /-- Resolving a descent removes its whole orbit from the inversions
@@ -59,14 +44,15 @@ theorem periodicSwap_descent_iff (hm : 1 < m) (hlt : x < y) (hxy : p x = p y + 1
     (hst : s < t) :
     periodicSwap hm (p y) (p t) < periodicSwap hm (p y) (p s) ↔
       p t < p s ∧ ¬ ∃ d, m ∣ d ∧ s = x + d ∧ t = y + d := by
-  have hn := p.injective.ne hst.ne
+  have hn := (EquivLike.injective p).ne hst.ne
   rcases hn.lt_or_gt with he | he
-  · rw [periodicSwap_cross_iff hp hm hxy he]
+  · rw [periodicSwap_cross_iff p hm hxy he]
     constructor
     · rintro ⟨d, -, ht, hs⟩
       omega
     · exact fun h ↦ False.elim (he.not_ge h.1.le)
-  · rw [and_iff_right he, ← periodicSwap_cross_iff hp hm hxy he, not_lt]
-    exact ⟨le_of_lt, fun h ↦ lt_of_le_of_ne h ((periodicSwap hm (p y)).injective.ne he.ne)⟩
+  · rw [and_iff_right he, ← periodicSwap_cross_iff p hm hxy he, not_lt]
+    exact ⟨le_of_lt, fun h ↦
+      lt_of_le_of_ne h ((EquivLike.injective (periodicSwap hm (p y))).ne he.ne)⟩
 
-end Equiv.Perm
+end AddConstEquiv

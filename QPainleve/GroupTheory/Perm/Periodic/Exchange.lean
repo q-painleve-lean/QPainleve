@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.GroupTheory.Perm.Periodic.Crossing
+public import QPainleve.GroupTheory.Perm.Periodic.Swap
+public import Mathlib.Data.List.Chain
 
 /-! # Periodic adjacent exchanges subject to a relation on labels -/
 
@@ -13,17 +14,20 @@ public section
 
 open Function
 
-namespace Equiv.Perm
+open scoped AddConstMap
+
+namespace AddConstEquiv
 
 /-- A numbering sends each label to its position. An exchange swaps an
 entire orbit of adjacent positions, and requires `R x y` on every pair
-where `x` moves in front of `y`. This relation need not be symmetric
-or invariant under period translation. -/
-def PeriodicExchange (m : ℤ) (R : ℤ → ℤ → Prop) (p q : Equiv.Perm ℤ) : Prop :=
+where `x` moves in front of `y`. This relation may depend on the
+translate. Each numbering, including each member of a chain, commutes
+with the period translation by construction. -/
+def PeriodicExchange (m : ℤ) (R : ℤ → ℤ → Prop) (p q : ℤ ≃+c[m, m] ℤ) : Prop :=
   ∃ (hm : 1 < m) (a : ℤ), q = p.trans (periodicSwap hm a) ∧
     ∀ x y, p y ≡ a [ZMOD m] → p x = p y + 1 → R x y
 
-variable {m : ℤ} {R R' : ℤ → ℤ → Prop} {p q : Equiv.Perm ℤ}
+variable {m : ℤ} {R R' : ℤ → ℤ → Prop} {p q : ℤ ≃+c[m, m] ℤ}
 
 theorem periodicExchange_iff :
     PeriodicExchange m R p q ↔
@@ -45,20 +49,40 @@ theorem rel (h : PeriodicExchange m R p q) {x y : ℤ} (hp : p y < p x) (hq : q 
   obtain ⟨he, ht⟩ := (periodicSwap_inversion_iff hm a hp).mp hq
   exact ha x y he ht
 
-/-- Any pair that changes order over a sequence must have crossed
-in at least one of its exchanges. -/
-theorem rel_of_chain {l : List (Equiv.Perm ℤ)}
+/-- Undoing a simultaneous swap reverses the direction of every crossing. -/
+theorem symm (h : PeriodicExchange m R p q) :
+    PeriodicExchange m (fun x y ↦ R y x) q p := by
+  obtain ⟨hm, a, rfl, ha⟩ := h
+  refine ⟨hm, a, ?_, ?_⟩
+  · ext i
+    simp
+  · intro x y he ht
+    rw [trans_apply] at he
+    rw [trans_apply, trans_apply] at ht
+    have hy := periodicSwap_apply_self hm a (p y)
+    have hx := periodicSwap_apply_self hm a (p x)
+    rw [periodicSwap_left hm a he] at hy
+    rw [ht, periodicSwap_right hm a he] at hx
+    exact ha y x (hx ▸ he) (by omega)
+
+/-- An initially respected order constraint persists through every
+exchange when the reverse crossing is forbidden. -/
+theorem lt_of_mem {l : List (ℤ ≃+c[m, m] ℤ)}
+    (h : (p :: l).IsChain (PeriodicExchange m R))
+    (hq : q ∈ p :: l) {x y : ℤ} (hp : p x < p y) (hn : ¬ R y x) : q x < q y := by
+  refine h.induction (fun r ↦ r x < r y) _ ?_ (fun _ ↦ hp) q hq
+  intro u v he hu
+  exact lt_of_le_of_ne (le_of_not_gt fun hv ↦ hn (he.rel hu hv))
+    ((EquivLike.injective v).ne (ne_of_apply_ne u hu.ne))
+
+/-- Any pair changing order over the sequence must cross at some exchange. -/
+theorem rel_of_chain {l : List (ℤ ≃+c[m, m] ℤ)}
     (h : (p :: l).IsChain (PeriodicExchange m R)) {x y : ℤ}
     (hp : p y < p x) (hl : (p :: l).getLast (by simp) x < (p :: l).getLast (by simp) y) :
     R x y := by
-  induction l generalizing p with
-  | nil => exact False.elim (hp.not_ge hl.le)
-  | cons q l ih =>
-    obtain ⟨ht, hs⟩ := List.isChain_cons_cons.mp h
-    rcases (q.injective.ne (ne_of_apply_ne p hp.ne)).lt_or_gt with he | he
-    · exact ih hs he hl
-    · exact ht.rel hp he
+  by_contra hn
+  exact hl.not_gt (lt_of_mem h (List.getLast_mem (by simp)) hp hn)
 
 end PeriodicExchange
 
-end Equiv.Perm
+end AddConstEquiv
