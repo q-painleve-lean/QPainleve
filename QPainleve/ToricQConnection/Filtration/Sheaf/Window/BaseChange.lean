@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.BaseChange
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Window.Functor
+import QPainleve.AlgebraicGeometry.Modules.Subobject.PullbackComparison
 
 /-! # Evaluation of a window under a single change of base -/
 
@@ -48,16 +49,15 @@ theorem mono_window (M : M₀) (h : e - t ⬝ᵥ d ≠ 0) : Mono ((pullback f).m
 /-- Recomputing the intersection after base change gives the pullback of a nonzero window. -/
 def windowBaseChange (M : M₀) :
     (window ((F).obj M) t : T.Modules) ≅ (pullback f).obj (window M t) :=
-  Subobject.isoOfEq _ _ (baseChange_window_of_ne_zero f a p hp hq hc M t ht) ≪≫
-    (pulledIso f (window M t) (mono_window f t M ht)).symm
+  pulledIsoOfEq f (baseChange_window_of_ne_zero f a p hp hq hc M t ht) (mono_window f t M ht)
 
 local notation "T₀" => windowBaseChange (w := w) (d := d) (e := e) f a p hp hq hc t ht
 
 @[reassoc (attr := simp)]
 theorem windowBaseChange_inv_arrow (M : M₀) :
     (T₀ M).inv ≫ (window ((F).obj M) t).arrow = (pullback f).map (window M t).arrow := by
-  erw [windowBaseChange, Iso.trans_inv, Category.assoc, Subobject.isoOfEq, Subobject.ofLE_arrow,
-    Iso.symm_inv, pulledIso_hom_arrow]
+  exact pulledIsoOfEq_inv_arrow f (baseChange_window_of_ne_zero f a p hp hq hc M t ht)
+    (mono_window f t M ht)
 
 @[reassoc (attr := simp)]
 theorem windowBaseChange_hom_arrow (M : M₀) :
@@ -68,12 +68,11 @@ theorem windowBaseChange_hom_arrow (M : M₀) :
 @[reassoc] theorem windowBaseChange_naturality {M N : M₀} (g : M ⟶ N) :
     (Mod.Labelled.windowIso t ((F).map g).hom).hom ≫ (T₀ N).hom =
       (T₀ M).hom ≫ (pullback f).map (Mod.Labelled.windowIso t g.hom).hom := by
-  let _ := mono_window f t N ht
-  apply (cancel_mono ((pullback f).map (window N t).arrow)).mp
-  erw [Category.assoc, windowBaseChange_hom_arrow, Mod.Labelled.windowIso_hom_arrow,
-    Category.assoc, ← Functor.map_comp, Mod.Labelled.windowIso_hom_arrow, Functor.map_comp,
-    windowBaseChange_hom_arrow_assoc]
-  rfl
+  exact pulledIsoOfEq_naturality f
+    (baseChange_window_of_ne_zero f a p hp hq hc M t ht) (mono_window f t M ht)
+    (baseChange_window_of_ne_zero f a p hp hq hc N t ht) (mono_window f t N ht)
+    g.hom.iso.hom.hom _ _ (Mod.Labelled.windowIso_hom_arrow t g.hom)
+    (Mod.Labelled.windowIso_hom_arrow t ((F).map g).hom)
 
 end Filtered
 

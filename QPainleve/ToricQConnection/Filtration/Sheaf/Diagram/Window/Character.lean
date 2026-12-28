@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Character
-import TauCeti.AlgebraicGeometry.LineBundle.Pullback
 import TauCeti.CategoryTheory.Endomorphism
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Window.Comparison
 
@@ -51,7 +50,8 @@ theorem window_invertible_map (f : X ⟶ Y) (V : E.Fibre w d e Y)
     (hV : isInvertible (S.obj Y) (window V t)) :
     isInvertible (S.obj X) (window ((B f).obj V) t) := by
   let _ := hV
-  exact (isInvertible (S.obj X)).prop_of_iso (E.windowBaseChange w d e t ht f V).symm
+  exact (isInvertible (S.obj X)).prop_of_iso
+    ((E.preservesWindow w d e t ht).comparison f V).symm
     (inferInstanceAs (isInvertible (S.obj X) ((pullback (S.map f)).obj (window V t))))
 
 include ht in
@@ -63,7 +63,7 @@ scheme and any compatible change of algebra. -/
         ((B f).mapAut V a) =
       Units.map (S.map f).appTop.hom.toMonoidHom (windowCharacter V t hV a) := by
   let _ := E.window_invertible_map w d e t ht f V hV
-  let α := E.windowBaseChange w d e t ht f V
+  let α := (E.preservesWindow w d e t ht).comparison f V
   apply Units.ext
   apply globalSectionsSmul_injective (window ((B f).obj V) t : (S.obj X).Modules)
   apply (cancel_mono α.hom).mp
@@ -71,7 +71,7 @@ scheme and any compatible change of algebra. -/
   erw [windowCharacter_spec, Functor.mapAut_apply_asIso, Functor.mapIso_hom,
     globalSectionsSmul_naturality, ← pullback_map_globalSectionsSmul,
     windowCharacter_spec]
-  exact E.windowBaseChange_naturality w d e t ht f a.asIso.hom
+  exact (E.preservesWindow w d e t ht).comparison_naturality f a.asIso.hom
 
 include ht in
 /-- Character comparison for a general arrow of the total category.
