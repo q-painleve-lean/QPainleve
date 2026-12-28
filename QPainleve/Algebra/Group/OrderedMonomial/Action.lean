@@ -44,6 +44,13 @@ theorem ordered_shear_zpow_smul (i j k n : ℤ) :
     ← zpow_mul, hz.ordered_zpow hf h, ← mul_assoc, ← zpow_add,
     correction_smul hz hf hp, correction_smul hz hf hp]
 
+include hz hf h hp in
+/-- Raising an ordered monomial to a signed power scales both exponents
+on a point fixed by the central factor. -/
+theorem ordered_zpow_smul (i j n : ℤ) :
+    (z ^ i * F ^ j) ^ n • L = (z ^ (i * n) * F ^ (j * n)) • L := by
+  rw [hz.ordered_zpow hf h, correction_smul hz hf hp]
+
 variable {m a u v : ℤ} (hb : m * u + a * v = 1)
     (hg : (z ^ (-a) * F ^ m) • L = L)
 
@@ -64,17 +71,15 @@ theorem ordered_smul_parameter (i j n : ℤ) :
       (z ^ u * F ^ v) ^ (n + (m * i + a * j)) • L := by
   have hn : n = m * (u * n) + a * (v * n) := by
     rw [← mul_assoc, ← mul_assoc, ← add_mul, hb, one_mul]
-  have e := ordered_smul hz hf h hp hb hg (u * n) (v * n)
-  rw [← hn] at e
-  rw [← e, ← mul_smul, hz.ordered_mul hf h, correction_smul hz hf hp,
-    ordered_smul hz hf h hp hb hg]
+  rw [ordered_zpow_smul hz hf h hp u v n, ← mul_smul, hz.ordered_mul hf h,
+    correction_smul hz hf hp, ordered_smul hz hf h hp hb hg]
   congr 2
   rw [mul_add, mul_add, add_add_add_comm, add_comm, ← hn]
 
 /-- Every choice of degree-one parameter generates the same chain. -/
 theorem parameter_zpow_smul_eq {u' v' : ℤ} (hb' : m * u' + a * v' = 1) (n : ℤ) :
     (z ^ u' * F ^ v') ^ n • L = (z ^ u * F ^ v) ^ n • L := by
-  rw [hz.ordered_zpow hf h, correction_smul hz hf hp, ordered_smul hz hf h hp hb hg,
+  rw [ordered_zpow_smul hz hf h hp, ordered_smul hz hf h hp hb hg,
     ← mul_assoc, ← mul_assoc, ← add_mul, hb', one_mul]
 
 /-- The turn fixes every member of the lattice chain. -/
