@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Basic
+import all TauCeti.LinearAlgebra.Quotient.Subquotient
 
 /-! # Kernels and images of subquotient maps as intermediate submodules -/
 
@@ -31,18 +32,9 @@ theorem intermediate_ker_map :
 enlarged by the target denominator. -/
 theorem intermediate_range_map (h : U' ≤ V') :
     intermediate V' U' (range (Subquotient.map f hv hu)) = V.map f ⊔ U' := by
-  ext y
-  rw [mem_intermediate_iff, mem_sup]
-  constructor
-  · rintro ⟨hy, x, hx⟩
-    obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ x
-    rw [map_mk, mk_eq_mk_iff] at hx
-    exact ⟨f x, ⟨x, x.property, rfl⟩, y - f x, by simpa using U'.neg_mem hx,
-      add_sub_cancel _ _⟩
-  · rintro ⟨_, ⟨x, hx, rfl⟩, z, hz, rfl⟩
-    refine ⟨V'.add_mem (hv hx) (h hz), Quotient.mk (⟨x, hx⟩ : V), ?_⟩
-    rw [map_mk, mk_eq_mk_iff]
-    change f x - (f x + z) ∈ U'
-    simpa using U'.neg_mem hz
+  unfold Submodule.Subquotient.map
+  erw [intermediate_def, range_mapQ, LinearMap.range_restrict,
+    comap_map_mkQ, Submodule.map_sup, map_comap_subtype, map_comap_subtype,
+    inf_eq_right.mpr h, inf_eq_right.mpr (map_le_iff_le_comap.mpr hv), sup_comm]
 
 end Submodule.Subquotient

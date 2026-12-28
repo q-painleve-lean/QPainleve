@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
-public import QPainleve.LinearAlgebra.TensorProduct.Submodule
+public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-! # Naturality of the comparison of recomputed interval quotients -/
@@ -25,8 +25,11 @@ theorem baseChangeSubquotientEquiv_comp_map (f : M →ₗ[R] N)
     (hi : Function.Injective (V.subtype.lTensor S)) (h : U ≤ V ∨ V ≤ U)
     (hi' : Function.Injective (V'.subtype.lTensor S)) (h' : U' ≤ V' ∨ V' ≤ U') :
     (baseChangeSubquotientEquiv hi' h').toLinearMap ∘ₗ (Subquotient.map f hv hu).baseChange S =
-      Subquotient.map (f.baseChange S) (baseChange_le_comap_baseChange S hv)
-        (baseChange_le_comap_baseChange S hu) ∘ₗ (baseChangeSubquotientEquiv hi h).toLinearMap := by
+      Subquotient.map (p := V.baseChange S) (q := U.baseChange S)
+        (p' := V'.baseChange S) (q' := U'.baseChange S) (f.baseChange S)
+        (fun _ hx ↦ baseChange_apply_mem_baseChange (f := f) (Q := V') (fun _ hz ↦ hv hz) hx)
+        (fun _ hx ↦ baseChange_apply_mem_baseChange (f := f) (Q := U') (fun _ hz ↦ hu hz) hx) ∘ₗ
+        (baseChangeSubquotientEquiv hi h).toLinearMap := by
   apply LinearMap.ext_one_tmul
   intro x
   obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ x

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Basic
 public import TauCeti.RingTheory.Grassmannian.Basic
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Image
 
 /-! # The middle step in a three-term interval -/
 
@@ -47,9 +48,6 @@ include hl in
 the original submodule between the two endpoints. -/
 @[simp↓] theorem intermediate_middle :
     intermediate V U (middle (V := V) hu hr).toSubmodule = L := by
-  ext x
-  rw [mem_intermediate_iff, toSubmodule_middle]
-  simp only [LinearMap.mem_ker, map_mk, mk_eq_zero_iff, LinearMap.id_apply]
-  exact ⟨fun ⟨_, hx⟩ ↦ hx, fun hx ↦ ⟨hl hx, hx⟩⟩
+  rw [toSubmodule_middle, intermediate_ker_map, comap_id, inf_eq_right.mpr hl]
 
 end Submodule.Subquotient

@@ -53,7 +53,7 @@ theorem exchangeStep_eq
     exchangeStep T (c i) (c j) (d i) (d j) (F i.castSucc) (F j.succ) = F i.succ := by
   obtain ⟨f, g⟩ := H.adjacent hij
   rw [← hc, ← hd] at g h ⊢
-  exact f.exchangeStep_eq g hv hu h
+  exact f.exchangeStep_reverse g hv hu h
 
 end IsScalarFlag
 

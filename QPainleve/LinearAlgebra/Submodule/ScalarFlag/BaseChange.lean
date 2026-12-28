@@ -8,7 +8,8 @@ module
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intermediate
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Step
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.BaseChange
-public import QPainleve.LinearAlgebra.TensorProduct.Submodule
+public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
+import QPainleve.LinearAlgebra.TensorProduct.Submodule
 
 /-!
 # Scalar flags after change of base
@@ -66,7 +67,8 @@ theorem baseChange_subquotient (h : Q ≤ P) (hp : P ≤ P.comap T) (hq : Q ≤ 
     (hP : Function.Injective (P.subtype.lTensor S)) :
     IsScalarFlag (Subquotient.map (T.baseChange S) (p := P.baseChange S) (q := Q.baseChange S)
       (p' := P.baseChange S) (q' := Q.baseChange S)
-      (baseChange_le_comap_baseChange S hp) (baseChange_le_comap_baseChange S hq))
+      (fun _ hx ↦ baseChange_apply_mem_baseChange (f := T) (Q := P) (fun _ hz ↦ hp hz) hx)
+      (fun _ hx ↦ baseChange_apply_mem_baseChange (f := T) (Q := Q) (fun _ hz ↦ hq hz) hx))
       (fun i ↦ algebraMap R S (c i)) d ⊥ ⊤
       (fun j ↦ ((A j).baseChange S).map
         (baseChangeSubquotientEquiv hP (Or.inl h)).toLinearMap) := by

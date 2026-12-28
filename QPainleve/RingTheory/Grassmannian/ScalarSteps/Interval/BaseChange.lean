@@ -27,8 +27,11 @@ theorem subquotient_baseChange (hUV : U ≤ V)
     (hv : V ≤ V.comap T) (hu : U ≤ U.comap T)
     (h : CanExchange (Subquotient.map T hv hu) a b r s)
     (hi : Function.Injective (V.subtype.lTensor S)) :
-    CanExchange (Subquotient.map (T.baseChange S) (baseChange_le_comap_baseChange S hv)
-      (baseChange_le_comap_baseChange S hu)) (algebraMap R S a) (algebraMap R S b) r s := by
+    CanExchange (Subquotient.map (p := V.baseChange S) (q := U.baseChange S)
+      (p' := V.baseChange S) (q' := U.baseChange S) (T.baseChange S)
+      (fun _ hx ↦ baseChange_apply_mem_baseChange (f := T) (Q := V) (fun _ hz ↦ hv hz) hx)
+      (fun _ hx ↦ baseChange_apply_mem_baseChange (f := T) (Q := U) (fun _ hz ↦ hu hz) hx))
+      (algebraMap R S a) (algebraMap R S b) r s := by
   apply (h.baseChange S).congr (baseChangeSubquotientEquiv hi (Or.inl hUV))
   intro x
   exact DFunLike.congr_fun

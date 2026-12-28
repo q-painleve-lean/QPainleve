@@ -40,14 +40,6 @@ theorem Submodule.mkQ_lTensor_eq_zero_iff {R M S : Type*} [CommRing R]
   rw [← LinearMap.mem_ker, lTensor_mkQ, ← hr, LinearMap.range_comp, ← mem_comap,
     comap_map_eq_of_injective hi]
 
-/-- A map carrying one submodule into another does so after scalar extension. -/
-theorem Submodule.baseChange_le_comap_baseChange {R M N : Type*} [CommSemiring R]
-    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
-    (S : Type*) [Semiring S] [Algebra R S] {V : Submodule R M} {W : Submodule R N}
-    {f : M →ₗ[R] N} (h : V ≤ W.comap f) :
-    V.baseChange S ≤ (W.baseChange S).comap (f.baseChange S) :=
-  fun _ hx ↦ baseChange_apply_mem_baseChange (f := f) (Q := W) (fun _ hx ↦ h hx) hx
-
 /-- A scalar identity modulo a smaller submodule extends to the images of both submodules. -/
 theorem Submodule.baseChange_apply_sub_smul_mem {R M : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] {P Q : Submodule R M} {f : Module.End R M} (S : Type*) [Ring S]
