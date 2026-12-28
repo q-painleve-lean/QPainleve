@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
 
 import QPainleve.AlgebraicGeometry.Blowup.Point.BoundaryPrimes

@@ -18,7 +18,6 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.ClosedPoint

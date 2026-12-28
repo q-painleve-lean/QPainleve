@@ -210,8 +210,8 @@ theorem exists_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero (he : 0 �
   let a (j : D.boundaryPrimes) := (C).repr (P (p j)) 0
   let d (j : D.boundaryPrimes) := (C).repr (P (p j)) 1
   have hcard : Fintype.card D.boundaryPrimes = 4 := by
-    simpa only [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card] using
-      ncard_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ r hr hzero
+    rw [Set.fintypeCard_eq_ncard]
+    exact ncard_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ r hr hzero
   have hsums (j : Fin 2) := sum_hirzebruch_boundary_prime_coordinates K b e hΦ hc r hr hD hK j
   have hsection (j : D.boundaryPrimes) (hj : a j < e * d j) : p j = S₀ :=
     eq_section_of_hirzebruch_fiber_coeff_lt K b e hΦ r hr hc (p j) hj
@@ -263,8 +263,8 @@ theorem exists_ruling_fiber_pair_of_hirzebruch_boundary
   let : Fintype D.boundaryPrimes := hD.finite_boundaryPrimes.fintype
   let p := D.boundaryPrimeEmbedding
   have hcard : Fintype.card D.boundaryPrimes = 4 := by
-    simpa only [← Nat.card_coe_set_eq, Nat.card_eq_fintype_card] using
-      ncard_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ r hr hzero
+    rw [Set.fintypeCard_eq_ncard]
+    exact ncard_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ r hr hzero
   let V : Finset D.boundaryPrimes := (Finset.univ.erase s).erase t
   have htV : t ∈ (Finset.univ.erase s : Finset D.boundaryPrimes) := by simp [hst.symm]
   have hV : V.card = 2 := by simp [V, Finset.card_erase_of_mem, htV, hcard]
