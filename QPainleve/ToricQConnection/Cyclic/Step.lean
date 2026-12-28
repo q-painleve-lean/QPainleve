@@ -59,20 +59,28 @@ section
 
 include hz hf h hp
 
+/-- The parameter lattice is stable under the turn in both directions. -/
+theorem turn_parameter :
+    (z ^ (-a) * F ^ (m : ℤ)) • ((z ^ u * F ^ v) • L) = (z ^ u * F ^ v) • L := by
+  simpa only [zpow_one] using turn_smul_parameter hz hf h hp c.bezout c.turn 1
+
 /-- The period is the image by the variable, even though the operators
 themselves differ by a unit and a power of the turn. -/
 theorem period : (z ^ u * F ^ v) ^ m • L = z • L := by
   simpa using (variable_smul_parameter hz hf h hp c.bezout c.turn 0).symm
+
+/-- The subobject defining the first quotient is independent of the
+choice of Bézout solution. -/
+theorem parameter_eq {u' v' : ℤ} (hb : (m : ℤ) * u' + a * v' = 1) :
+    (z ^ u' * F ^ v') • L = (z ^ u * F ^ v) • L := by
+  simpa only [zpow_one] using parameter_zpow_smul_eq hz hf h hp c.bezout c.turn hb 1
 
 /-- The cyclic conditions are independent of the chosen Bézout solution. -/
 theorem change {u' v' : ℤ} (hb : (m : ℤ) * u' + a * v' = 1) :
     HasCyclicStep z F m a u' v' L where
   bezout := hb
   turn := c.turn
-  step := by
-    have e := parameter_zpow_smul_eq hz hf h hp c.bezout c.turn hb 1
-    rw [zpow_one, zpow_one] at e
-    exact e.le.trans c.step
+  step := (c.parameter_eq hz hf h hp hb).le.trans c.step
 
 /-- A shear of the complementary coordinate preserves both lattice conditions. -/
 theorem shear (k : ℤ) :
