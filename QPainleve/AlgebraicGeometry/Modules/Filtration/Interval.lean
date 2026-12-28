@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.VectorBundle.Product
 public import QPainleve.AlgebraicGeometry.VectorBundle.ShortExact
 public import Mathlib.Data.Int.Interval
 import QPainleve.AlgebraicGeometry.VectorBundle.Zero
@@ -24,6 +25,8 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {Y : Scheme.{u}} {M : Y.Modules}
 
 namespace Filtration
+
+section
 
 variable {P : ℤ → Subobject M} (ha : Antitone P) {l r : ℤ}
 
@@ -55,6 +58,19 @@ theorem interval_rank (d : ℕ)
     isVectorBundleOfRank Y ((r - l).toNat * d) (cokernel (ofLE _ _ (ha h))) := by
   simpa only [Finset.sum_const, Int.card_Ico, smul_eq_mul] using
     interval_rank_eq_sum ha (fun _ ↦ d) hg h
+
+end
+
+variable {I : Type*} [Fintype I] {d : I → ℕ}
+variable {P : I → ℤ → Subobject M} {l c : I → ℤ}
+
+/-- The direct product of the interval bundles between two cuts. -/
+theorem interval_product_rank (ha : ∀ i, Antitone (P i)) (h : l ≤ c)
+    (hg : ∀ i, ∀ n ∈ Finset.Ico (l i) (c i), isVectorBundleOfRank Y (d i)
+      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n)))))) :
+    isVectorBundleOfRank Y (∑ i, (c i - l i).toNat * d i)
+      (∏ᶜ fun i ↦ cokernel (ofLE _ _ (ha i (h i)))) :=
+  isVectorBundleOfRank_product fun i ↦ interval_rank (ha i) (d i) (hg i) (h i)
 
 end Filtration
 

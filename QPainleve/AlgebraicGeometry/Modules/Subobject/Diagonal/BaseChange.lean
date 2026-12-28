@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Subquotient
-public import QPainleve.CategoryTheory.Subobject.Diagonal.BaseChange
+public import QPainleve.CategoryTheory.Subobject.Diagonal.Restriction
 
 /-! # Pullback of the finite interval computation
 

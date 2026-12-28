@@ -25,14 +25,8 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules.Filtration
 
-variable {Y T : Scheme.{u}} {M : Y.Modules} {I : Type*} [Fintype I]
+variable {Y : Scheme.{u}} {M : Y.Modules} {I : Type*} [Fintype I]
     {P : I → ℤ → Subobject M} {d : I → ℕ} {e : ℤ}
-
-/-- Any flat base change preserves a witness to the index condition. -/
-theorem HasDiagonalIndex.pullback (h : HasDiagonalIndex P d e) (g : T ⟶ Y) [Flat g] :
-    HasDiagonalIndex (fun i n ↦ pulled g (P i n)) d e := by
-  obtain ⟨n, r, hr, he⟩ := hasDiagonalIndex_iff.mp h
-  exact hasDiagonalIndex_iff.mpr ⟨n, r, hr.baseChange g (by infer_instance), he⟩
 
 variable (ha : ∀ i, Antitone (P i))
     (hg : ∀ i n, isVectorBundleOfRank Y (d i)
@@ -63,15 +57,12 @@ theorem hasDiagonalIndex_of_forall_pulled [Finite J]
     Int.toNat_of_nonneg (ha'.trans (add_le_add_right
       (mul_le_mul_of_nonneg_right (Int.ofNat_le.mpr (le_max_left a b)) (by positivity)) _))
   refine hasDiagonalIndex_iff.mpr ⟨m, r, ?_, hr⟩
-  have H := (epi_quotientDiagonal_rank_iff (fun i ↦ P i (-(m : ℤ))) p hp r).mpr
-  suffices Epi (quotientDiagonal (fun i ↦ P i (-(m : ℤ)))) ∧
-      isVectorBundleOfRank Y r (⨅ i, P i (-(m : ℤ)) : Subobject M) from ⟨this.1, this.2⟩
-  apply H
+  rw [hasDiagonalRank_iff, epi_quotientDiagonal_rank_iff _ p hp r]
   intro j
   obtain ⟨s, hs, hs'⟩ := hn j m ((hb (Set.mem_range_self j)).trans (le_max_right _ _))
   have : s = r := Int.ofNat_inj.mp (hs'.trans hr.symm)
   subst s
-  exact ⟨hs.epi, hs.rank⟩
+  exact hasDiagonalRank_iff.mp hs
 
 /-- Over a quasi-compact base one may test the index on a flat fpqc family
 of arbitrary size, in particular on an fppf cover. -/

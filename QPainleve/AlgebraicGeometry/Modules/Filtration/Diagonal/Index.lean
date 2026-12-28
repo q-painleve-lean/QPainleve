@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Rank
+import QPainleve.Order.Int
 
 /-! # The index condition on a system of decreasing filtrations
 
@@ -40,14 +41,12 @@ theorem hasDiagonalIndex_iff :
     HasDiagonalIndex P d e ↔ ∃ n r : ℕ, HasDiagonalRank (fun i ↦ P i (-(n : ℤ))) r ∧
       (r : ℤ) = e + n * ∑ i, (d i : ℤ) := by rfl
 
-omit [Fintype I] in
-private theorem exists_uniform_lower [Finite I] (c : I → ℤ) :
-    ∃ n : ℕ, (fun _ ↦ -(n : ℤ)) ≤ c := by
-  obtain ⟨b, hb⟩ := (Set.finite_range c).bddBelow
-  refine ⟨(-b).toNat, fun i ↦ ?_⟩
-  have := hb (Set.mem_range_self i)
-  dsimp
-  omega
+/-- Any flat base change preserves a witness to the index condition. -/
+theorem HasDiagonalIndex.pullback {T : Scheme.{u}} (h : HasDiagonalIndex P d e)
+    (g : T ⟶ Y) [Flat g] :
+    HasDiagonalIndex (fun i n ↦ pulled g (P i n)) d e := by
+  obtain ⟨n, r, hr, he⟩ := hasDiagonalIndex_iff.mp h
+  exact hasDiagonalIndex_iff.mpr ⟨n, r, hr.baseChange g (by infer_instance), he⟩
 
 /-- Lowering a cut increases the kernel rank by the rank of the interval
 bundle. Equivalently, the signed difference for a presentation at `c` is
@@ -67,7 +66,7 @@ include ha hg
 theorem hasDiagonalIndex_of_cut (c : I → ℤ) {r : ℕ}
     (hc : HasDiagonalRank (fun i ↦ P i (c i)) r)
     (hr : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) : HasDiagonalIndex P d e := by
-  obtain ⟨n, hn⟩ := exists_uniform_lower c
+  obtain ⟨n, hn⟩ := Int.exists_uniform_lower c
   refine ⟨n, _, hc.lower ha hn (d := d) (fun i j _ ↦ hg i j), ?_⟩
   rw [Nat.cast_add, hr, interval_index d hn]
   simp only [neg_mul, Finset.sum_neg_distrib, ← Finset.mul_sum, sub_neg_eq_add]

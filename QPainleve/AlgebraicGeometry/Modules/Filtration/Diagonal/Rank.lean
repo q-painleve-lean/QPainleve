@@ -22,20 +22,6 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {Y : Scheme.{u}} {M : Y.Modules} {I : Type*}
     {r : ℕ} [Fintype I] {d : I → ℕ}
 
-namespace Filtration
-
-variable {P : I → ℤ → Subobject M} {l c : I → ℤ}
-
-/-- The direct product of the interval bundles between two cuts. -/
-theorem interval_product_rank (ha : ∀ i, Antitone (P i)) (h : l ≤ c)
-    (hg : ∀ i, ∀ n ∈ Finset.Ico (l i) (c i), isVectorBundleOfRank Y (d i)
-      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n)))))) :
-    isVectorBundleOfRank Y (∑ i, (c i - l i).toNat * d i)
-      (∏ᶜ fun i ↦ cokernel (ofLE _ _ (ha i (h i)))) :=
-  isVectorBundleOfRank_product fun i ↦ interval_rank (ha i) (d i) (hg i) (h i)
-
-end Filtration
-
 open Filtration
 
 /-- Lower a cut by possibly different distances in different filtrations.

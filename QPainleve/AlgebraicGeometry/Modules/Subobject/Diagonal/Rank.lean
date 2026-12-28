@@ -29,6 +29,12 @@ structure HasDiagonalRank [Finite I] (U : I → Subobject M) (r : ℕ) : Prop wh
   epi : Epi (quotientDiagonal U)
   rank : isVectorBundleOfRank Y r (⨅ i, U i : Subobject M)
 
+/-- At a fixed cut one may check epimorphy and the rank of the intersection separately. -/
+theorem hasDiagonalRank_iff [Finite I] :
+    HasDiagonalRank U r ↔ Epi (quotientDiagonal U) ∧
+      isVectorBundleOfRank Y r (⨅ i, U i : Subobject M) :=
+  ⟨fun h ↦ ⟨h.epi, h.rank⟩, fun h ↦ ⟨h.1, h.2⟩⟩
+
 variable [Fintype I] {d : I → ℕ}
 
 /-- The difference between the two intersections has the sum of the interval
