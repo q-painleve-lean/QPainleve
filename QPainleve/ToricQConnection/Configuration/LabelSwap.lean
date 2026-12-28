@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Configuration.Reflection
 public import QPainleve.Geometry.Toric.Period.LabelSwap
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
+import TauCeti.LinearAlgebra.Pi.Swap
 
 /-! # The collision locus of two centers on the same ray -/
 
@@ -88,13 +89,8 @@ theorem reflection_labelDifference_hom_eq_iff :
     apply (sectionCoordinates k o v d roots (op ((Over.map U.hom).obj T.unop))).injective
     apply Subtype.ext
     have he := centerTuple_reflection_labelDifference k o h hne hd hr A T.unop p
-    have swap : (z T.unop p).val ∘ Equiv.swap i j = (z T.unop p).val := by
-      funext a
-      by_cases hi : a = i
-      · simp [hi, eq T.unop p]
-      by_cases hj : a = j
-      · simp [hj, eq T.unop p]
-      simp [Equiv.swap_apply_of_ne_of_ne hi hj]
+    have swap : (z T.unop p).val ∘ Equiv.swap i j = (z T.unop p).val :=
+      TauCeti.comp_swap_eq_self_iff.mpr (eq T.unop p)
     rw [swap] at he
     erw [centerTuple_def, centerTuple_def] at he
     exact he

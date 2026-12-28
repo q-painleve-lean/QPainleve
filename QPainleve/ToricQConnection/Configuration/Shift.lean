@@ -149,12 +149,6 @@ local notation "A'" => Functor.obj (shiftConfiguration k o v d roots hd U) A
 @[simp] theorem shift_map_left {A C : TorsorWithMap Ω U} (f : A ⟶ C) :
     ((shiftConfiguration k o v d roots hd U).map f).left = f.left := rfl
 
-/-- Shifting then pulling back agrees with pulling back then shifting. -/
-theorem shift_overMapPullback {V : Over B} (a : V ⟶ U) :
-    shiftConfiguration k o v d roots hd U ⋙ TorsorWithMap.overMapPullback a =
-      TorsorWithMap.overMapPullback a ⋙ shiftConfiguration k o v d roots hd V := by
-  rfl
-
 local notation "P" => A.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward
 local notation "q" => normalPeriod k o v d roots A
 

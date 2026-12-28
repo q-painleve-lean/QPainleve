@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.RelationNorm.LabelDifference
 public import QPainleve.Geometry.Toric.RelationNorm.Reflection
+import TauCeti.LinearAlgebra.Pi.Swap
 
 /-! # A root on one ray acts by exchanging the two labels -/
 
@@ -35,13 +36,7 @@ when other labels lie on the same ray. -/
 theorem relationReflection_labelDifference_val [DecidableEq I] (x : K) :
     (s x).val = x.val ∘ Equiv.swap i j := by
   rw [relationReflection_labelDifference v h hne]
-  funext k
-  by_cases hi : k = i
-  · subst k
-    simp [hne]
-  by_cases hj : k = j
-  · subst k
-    simp [hne.symm]
-  simp [hi, hj, Equiv.swap_apply_of_ne_of_ne hi hj]
+  simp only [Submodule.coe_sub, Submodule.coe_smul_of_tower, labelDifference_val]
+  rw [← TauCeti.sub_comp_swap, sub_sub_cancel]
 
 end QPainleve.Toric

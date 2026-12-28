@@ -114,12 +114,6 @@ local notation "A'" => Functor.obj (periodShiftConfiguration k o v d roots w h p
 @[simp] theorem periodShift_map_left {A C : TorsorWithMap Ω U} (f : A ⟶ C) :
     ((periodShiftConfiguration k o v d roots w h pres U).map f).left = f.left := rfl
 
-/-- Shifting then pulling back agrees with pulling back then shifting. -/
-theorem periodShift_overMapPullback {V : Over B} (a : V ⟶ U) :
-    periodShiftConfiguration k o v d roots w h pres U ⋙ TorsorWithMap.overMapPullback a =
-      TorsorWithMap.overMapPullback a ⋙ periodShiftConfiguration k o v d roots w h pres V := by
-  rfl
-
 local notation "P" => A.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward
 local notation "q" => periods k o v d roots A (ofAdd w)
 
