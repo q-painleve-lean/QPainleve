@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Restriction
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.BaseChange
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Pullback
 import TauCeti.Algebra.Group.Units.Basic
 
 /-!
@@ -39,14 +39,16 @@ variable {L : D → Y.Modules} {K : D → T.Modules}
 include hp hq hc in
 /-- Surjectivity on each family of homogeneous elements suffices for base change. -/
 theorem Compatible.baseChange {X : Labelled I ℤ A} (hx : Compatible j w q c X) :
-    Compatible k w r b ((pullLabelled f ⋙ Labelled.restrict a).obj X) := by
+    Compatible k w r b (((pullback f).mapLabelled ⋙ Labelled.restrict a).obj X) := by
   refine (Compatible.restrict_iff (j := fun m ↦ (pullback f).map (j m))
     (c := fun i ↦ ε (pullback f) ≫ (pullback f).map (c i)) a p hp hc _).mpr ?_
   constructor
   · have := hx.quasi
     exact isQuasicoherent_pullback f X.W.X
-  · exact hx.universal.baseChange f
+  · rw [mapLabelled_step]
+    exact hx.universal.baseChange f
   · intro m i n
+    rw [mapLabelled_step]
     exact (Action.actionImage_map f X.W (j m) (X.step i n)).trans
       (congrArg (pulled f) (hx.homogeneous m i n))
   · intro i n
@@ -54,6 +56,7 @@ theorem Compatible.baseChange {X : Labelled I ℤ A} (hx : Compatible j w q c X)
       (U := X.step i n) (V := X.step i (n + 1)) (r := ↑(q ^ n))
       (hx.scalar i n)
     rw [Units.map_val_zpow hq] at h
+    rw [mapLabelled_step]
     exact h
 
 namespace Filtered
@@ -63,10 +66,13 @@ variable [Fintype I] {d : I → ℤ} {e : ℤ}
 /-- The induced functor between the two full subgroupoids.
 The step and window formulas compare subobjects of definitionally equal carrier sheaves. -/
 @[expose] def baseChange : Filtered j w q c d e ⥤ Filtered k w r b d e :=
-  (filteredAt k w r b d e).lift ((filteredAt j w q c d e).ι ⋙ pullLabelled f ⋙
+  (filteredAt k w r b d e).lift ((filteredAt j w q c d e).ι ⋙ (pullback f).mapLabelled ⋙
       Labelled.restrict a) fun X ↦ by
     obtain ⟨hx, hw⟩ := filteredAt_iff.mp X.property
-    exact filteredAt_iff.mpr ⟨hx.baseChange f a p hp hq hc, hw.baseChange f⟩
+    refine filteredAt_iff.mpr ⟨hx.baseChange f a p hp hq hc, ?_⟩
+    change AllWindows e d ((pullback f).mapLabelled.obj X.obj).step
+    rw [mapLabelled_step]
+    exact hw.baseChange f
 
 local notation "F" => baseChange (w := w) (d := d) (e := e) f a p hp hq hc
 
@@ -76,7 +82,8 @@ local notation "F" => baseChange (w := w) (d := d) (e := e) f a p hp hq hc
 
 /-- After any base change the steps are the images of their pullbacks. -/
 @[simp] theorem baseChange_step (X : Filtered j w q c d e) (i : I) (n : ℤ) :
-    ((F).obj X).obj.step i n = pulled f (X.obj.step i n) := by rfl
+    ((F).obj X).obj.step i n = pulled f (X.obj.step i n) :=
+  (pulled_eq_imageSubobject f (X.obj.step i n)).symm
 
 /-- Underlying maps are obtained by ordinary pullback. -/
 @[simp] theorem baseChange_map_hom {X Z : Filtered j w q c d e} (g : X ⟶ Z) :
@@ -86,7 +93,7 @@ local notation "F" => baseChange (w := w) (d := d) (e := e) f a p hp hq hc
 @[simp] theorem baseChange_window (X : Filtered j w q c d e) (t : I → ℤ) :
     window ((F).obj X) t = ⨅ i, pulled f (X.obj.step i (t i)) := by
   rw [window_eq_iInf]
-  rfl
+  exact iInf_congr fun i ↦ baseChange_step f a p hp hq hc X i (t i)
 
 /-- At nonzero Euler characteristic one can also pull back the original intersection. -/
 theorem baseChange_window_of_ne_zero (X : Filtered j w q c d e) (t : I → ℤ)

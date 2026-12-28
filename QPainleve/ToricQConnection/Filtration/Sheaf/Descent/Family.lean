@@ -62,7 +62,11 @@ theorem existsUnique_steps_iff :
     constructor
     · intro l
       rw [← show (fun i n ↦ pulled (f l) (U i n)) = V l from funext fun i ↦ funext (he l i)]
-      exact H l
+      have h := H l
+      change filteredAt (k l) w (r l) (b l) d e
+        ⟨(R l), ((pullback (f l)).mapLabelled.obj ⟨W, U⟩).step⟩ at h
+      rw [mapLabelled_step] at h
+      exact h
     · intro i n
       simp only [← he, pulled_eq_imageSubobject]
       exact subobjectsAgree_pulled f (U i n)
@@ -77,6 +81,9 @@ theorem existsUnique_steps_iff :
       intro l
       have hh := hv l
       rw [← show (fun i n ↦ pulled (f l) (U i n)) = V l from funext fun i ↦ funext (he l i)] at hh
+      change filteredAt (k l) w (r l) (b l) d e
+        ⟨R l, ((pullback (f l)).mapLabelled.obj ⟨W, U⟩).step⟩
+      rw [mapLabelled_step]
       exact hh
     · intro U' hU'
       funext i n

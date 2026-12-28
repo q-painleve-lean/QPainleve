@@ -71,9 +71,13 @@ theorem existsUnique_of_isos_iff :
         (hp l) (hq l) (hc l)).obj ⟨⟨W, U⟩, hU⟩) (g l)
   constructor
   · rintro ⟨hU, t⟩
-    exact ⟨hU, fun l i n ↦ ((H hU l).mp (t l) i n).symm⟩
+    refine ⟨hU, fun l i n ↦ ?_⟩
+    rw [← Filtered.baseChange_step (w := w) (d := d) (e := e) (f l) (a l) (p l)
+      (hp l) (hq l) (hc l) ⟨⟨W, U⟩, hU⟩ i n]
+    exact ((H hU l).mp (t l) i n).symm
   · rintro ⟨hU, h⟩
-    exact ⟨hU, fun l ↦ (H hU l).mpr fun i n ↦
-      (h l i n).symm⟩
+    refine ⟨hU, fun l ↦ (H hU l).mpr fun i n ↦ ?_⟩
+    rw [Filtered.baseChange_step]
+    exact (h l i n).symm
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

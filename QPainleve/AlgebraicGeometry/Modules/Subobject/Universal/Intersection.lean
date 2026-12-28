@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Universal.Family
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat
-import QPainleve.CategoryTheory.Subobject.Image
 
 /-!
 # Universal base change for intersections
