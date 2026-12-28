@@ -32,7 +32,7 @@ variable {B : Type*} [Category* B] {F : LocallyDiscrete B ⥤ᵖ Cat.{v, u}}
 
 /-- The identity comparison acts on the ambient object
 by the corresponding comparison of the underlying pseudofunctor. -/
-@[simp] theorem labelled_fullsubcategory_mapId_hom (M : P.Obj X) :
+@[simp↓] theorem labelled_fullsubcategory_mapId_hom (M : P.Obj X) :
     ((P.fullsubcategory.mapId X).hom.toNatTrans.app M).hom.iso.hom.hom =
       (F.mapId X).hom.toNatTrans.app M.obj.W.X := by
   have h := A.labelled_mapId_hom_app_iso (X := X) M.obj
@@ -40,7 +40,7 @@ by the corresponding comparison of the underlying pseudofunctor. -/
 
 /-- The composition comparison acts on the ambient object
 by the corresponding comparison of the underlying pseudofunctor. -/
-@[simp] theorem labelled_fullsubcategory_mapComp_hom (f : X ⟶ Y) (g : Y ⟶ Z) (M : P.Obj X) :
+@[simp↓] theorem labelled_fullsubcategory_mapComp_hom (f : X ⟶ Y) (g : Y ⟶ Z) (M : P.Obj X) :
     ((P.fullsubcategory.mapComp f g).hom.toNatTrans.app M).hom.iso.hom.hom =
       (F.mapComp f g).hom.toNatTrans.app M.obj.W.X := by
   have h := A.labelled_mapComp_hom_app_iso f g M.obj
@@ -48,7 +48,7 @@ by the corresponding comparison of the underlying pseudofunctor. -/
 
 /-- The inverse identity comparison acts on the ambient object
 by the corresponding comparison of the underlying pseudofunctor. -/
-@[simp] theorem labelled_fullsubcategory_mapId_inv (M : P.Obj X) :
+@[simp↓] theorem labelled_fullsubcategory_mapId_inv (M : P.Obj X) :
     ((P.fullsubcategory.mapId X).inv.toNatTrans.app M).hom.iso.hom.hom =
       (F.mapId X).inv.toNatTrans.app M.obj.W.X := by
   have h := A.labelled_mapId_inv_app_iso (X := X) M.obj
@@ -56,7 +56,7 @@ by the corresponding comparison of the underlying pseudofunctor. -/
 
 /-- The inverse composition comparison acts on the ambient object
 by the corresponding comparison of the underlying pseudofunctor. -/
-@[simp] theorem labelled_fullsubcategory_mapComp_inv (f : X ⟶ Y) (g : Y ⟶ Z) (M : P.Obj X) :
+@[simp↓] theorem labelled_fullsubcategory_mapComp_inv (f : X ⟶ Y) (g : Y ⟶ Z) (M : P.Obj X) :
     ((P.fullsubcategory.mapComp f g).inv.toNatTrans.app M).hom.iso.hom.hom =
       (F.mapComp f g).inv.toNatTrans.app M.obj.W.X := by
   have h := A.labelled_mapComp_inv_app_iso f g M.obj
