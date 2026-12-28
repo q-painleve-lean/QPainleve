@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.LinearAlgebra.Quotient.Simultaneous
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
@@ -30,7 +31,7 @@ def sections : Submodule R (M × M) :=
   ⨅ i, (H i).comap (z i • LinearMap.fst R M M + LinearMap.snd R M M)
 
 /-- Test the conditions one label at a time. -/
-theorem mem_sections_iff (p : M × M) :
+@[simp] theorem mem_sections_iff (p : M × M) :
     p ∈ sections H z ↔ ∀ i, z i • p.1 + p.2 ∈ H i := by
   simp [sections]
 
@@ -79,12 +80,6 @@ theorem injective_atInfinity_iff :
 @[simp] theorem kerAtInfinityEquiv_symm_apply (w : ↥(⨅ i, H i)) :
     ((kerAtInfinityEquiv H z).symm w).val.val = (0, w.val) := by rfl
 
-/-- The joint quotient map is injective exactly when there are no pure poles. -/
-theorem injective_quotients_iff :
-    Function.Injective (LinearMap.pi fun i ↦ (H i).mkQ) ↔ (⨅ i, H i) = ⊥ := by
-  rw [← LinearMap.ker_eq_bot, LinearMap.ker_pi]
-  simp
-
 /-- Joint surjectivity suffices to interpolate every prescribed value at infinity. -/
 theorem surjective_atInfinity
     (h : Function.Surjective (LinearMap.pi fun i ↦ (H i).mkQ)) :
@@ -110,10 +105,10 @@ theorem bijective_atInfinity_iff
     ⟨(injective_atInfinity_iff L x).mpr h, surjective_atInfinity L x ?_⟩⟩
   have hd' : finrank K V = finrank K (∀ i, V ⧸ L i) := by
     apply le_antisymm (LinearMap.finrank_le_finrank_of_injective
-      ((injective_quotients_iff L).mpr h))
+      ((Submodule.injective_quotients_iff L).mpr h))
     rwa [Module.finrank_pi_fintype]
   exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hd').mp
-    ((injective_quotients_iff L).mpr h)
+    ((Submodule.injective_quotients_iff L).mpr h)
 
 end Field
 

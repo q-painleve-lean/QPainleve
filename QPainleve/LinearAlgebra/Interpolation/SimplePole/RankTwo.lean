@@ -28,10 +28,22 @@ variable {R : Type*} [CommRing R] (C : Matrix (Fin 2) (Fin 2) R) (z : Fin 2 → 
 theorem adjugate_pencil_fin_two :
     (pencil C z x 1).adjugate =
       x • 1 + nodeMatrix C z - (nodeMatrix C z).trace • 1 := by
-  rw [Matrix.adjugate_fin_two_eq_trace_smul_one_sub, pencil, one_smul,
+  rw [Matrix.adjugate_fin_two_eq_trace_smul_one_sub, pencil_def, one_smul,
     Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin,
     smul_eq_mul, Nat.cast_ofNat, mul_two, sub_smul, add_smul]
   abel
+
+/-- The inverse gauge over a ring when the coordinate and both node differences are units. -/
+theorem inv_pencil_one_fin_two_of_units (hC : IsUnit C.det) (t : Rˣ)
+    (h : ∀ i, IsUnit ((t : R) - z i)) :
+    (pencil C z 1 ((t⁻¹ : Rˣ) : R))⁻¹ =
+      ((t : R) * Ring.inverse (((t : R) - z 0) * ((t : R) - z 1))) •
+        ((t : R) • 1 + nodeMatrix C z - (nodeMatrix C z).trace • 1) := by
+  apply Matrix.inv_eq_right_inv
+  apply t.isUnit.smul_left_cancel.mp
+  rw [← adjugate_pencil_fin_two, ← Matrix.smul_mul, smul_frame, Matrix.mul_smul,
+    Matrix.mul_adjugate, det_pencil z _ _ hC, Fin.prod_univ_two, one_mul, one_mul,
+    smul_smul, mul_assoc, Ring.inverse_mul_cancel _ ((h 0).mul (h 1)), mul_one]
 
 variable {K : Type*} [Field K] {B : Matrix (Fin 2) (Fin 2) K}
     (a : Fin 2 → K) (hB : IsUnit B.det) {t : K}
@@ -42,12 +54,8 @@ its denominator. The two nodes need not be distinct. -/
 theorem inv_pencil_one_fin_two (ht : t ≠ 0) (h : ∀ i, t ≠ a i) :
     (pencil B a 1 t⁻¹)⁻¹ = (t / ((t - a 0) * (t - a 1))) •
       (t • 1 + nodeMatrix B a - (nodeMatrix B a).trace • 1) := by
-  have he : pencil B a 1 t⁻¹ = t⁻¹ • pencil B a t 1 := by
-    rw [pencil, pencil, one_smul, one_smul, smul_sub, smul_smul, inv_mul_cancel₀ ht, one_smul]
-  apply Matrix.inv_eq_right_inv
-  rw [← adjugate_pencil_fin_two, he, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_adjugate,
-    det_pencil a t 1 hB, Fin.prod_univ_two, one_mul, one_mul, smul_smul, smul_smul, mul_assoc,
-    div_mul_cancel₀ _ (mul_ne_zero (sub_ne_zero.mpr (h 0)) (sub_ne_zero.mpr (h 1))),
-    inv_mul_cancel₀ ht, one_smul]
+  simpa only [Units.val_inv_eq_inv_val, Units.val_mk0, Ring.inverse_eq_inv, div_eq_mul_inv]
+    using inv_pencil_one_fin_two_of_units B a hB (Units.mk0 t ht)
+      (fun i ↦ isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr (h i)))
 
 end QPainleve.SimplePole

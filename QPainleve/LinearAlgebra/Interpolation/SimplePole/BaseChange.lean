@@ -44,7 +44,7 @@ theorem map_nodeMatrix :
 /-- Specializing the rows, nodes and spectral coordinates specializes the pencil. -/
 theorem map_pencil (x y : R) :
     φ.mapMatrix (pencil C z x y) = pencil (φ.mapMatrix C) (φ ∘ z) (φ x) (φ y) := by
-  rw [pencil, pencil, map_sub, ← map_nodeMatrix z φ hC]
+  rw [pencil_def, pencil_def, map_sub, ← map_nodeMatrix z φ hC]
   ext i j
   simp [Matrix.one_apply, apply_ite φ]
 

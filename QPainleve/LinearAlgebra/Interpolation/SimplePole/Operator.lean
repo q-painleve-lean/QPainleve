@@ -41,12 +41,15 @@ variable [DecidableEq I]
 /-- The operator acting on each one-dimensional quotient by its node. -/
 def nodeMatrix : Matrix I I R := C⁻¹ * diagonal z * C
 
+/-- The node operator is the diagonal node matrix conjugated by the defining rows. -/
+theorem nodeMatrix_def : nodeMatrix C z = C⁻¹ * diagonal z * C := (rfl)
+
 variable {C} (hC : IsUnit C.det)
 include hC
 
 /-- The rows of `C` are left eigenvectors with prescribed eigenvalues. -/
 theorem mul_nodeMatrix : C * nodeMatrix C z = diagonal z * C := by
-  rw [nodeMatrix, ← Matrix.mul_assoc, C.mul_nonsing_inv_cancel_left _ hC]
+  rw [nodeMatrix_def, ← Matrix.mul_assoc, C.mul_nonsing_inv_cancel_left _ hC]
 
 /-- The prescribed action on the quotients determines the matrix uniquely. -/
 theorem eq_nodeMatrix_iff (A : Matrix I I R) :
@@ -109,12 +112,12 @@ theorem nodeMatrix_diagonal_mul (a : I → Rˣ) :
   simpa only [mul_zero] using ((a i).isUnit.mul_right_inj (b := (C *ᵥ v) i) (c := 0))
 
 /-- The trace of the operator is the sum of the nodes. -/
-theorem trace_nodeMatrix : (nodeMatrix C z).trace = ∑ i, z i := by
-  rw [nodeMatrix, Matrix.trace_mul_comm, C.mul_nonsing_inv_cancel_left _ hC,
+@[simp] theorem trace_nodeMatrix : (nodeMatrix C z).trace = ∑ i, z i := by
+  rw [nodeMatrix_def, Matrix.trace_mul_comm, C.mul_nonsing_inv_cancel_left _ hC,
     Matrix.trace_diagonal]
 
 /-- The determinant of the operator is the product of the nodes. -/
-theorem det_nodeMatrix : (nodeMatrix C z).det = ∏ i, z i := by
+@[simp] theorem det_nodeMatrix : (nodeMatrix C z).det = ∏ i, z i := by
   apply hC.mul_right_inj.mp
   rw [← Matrix.det_mul, mul_nodeMatrix z hC, Matrix.det_mul, Matrix.det_diagonal, mul_comm]
 

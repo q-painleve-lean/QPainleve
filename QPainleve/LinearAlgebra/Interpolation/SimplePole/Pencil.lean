@@ -26,11 +26,19 @@ variable {R I : Type*} [CommRing R] [Fintype I] [DecidableEq I]
     (C : Matrix I I R) (z : I → R) (x y : R)
 
 /-- The homogeneous pencil of the simple pole interpolation problem. -/
-@[expose] def pencil : Matrix I I R := x • 1 - y • nodeMatrix C z
+def pencil : Matrix I I R := x • 1 - y • nodeMatrix C z
+
+/-- The pencil is the linear combination of the identity and the node operator. -/
+theorem pencil_def : pencil C z x y = x • 1 - y • nodeMatrix C z := (rfl)
 
 /-- At inverse coordinate `t` the pencil is the inverse gauge. -/
 @[simp] theorem pencil_one (t : R) :
-    pencil C z 1 t = 1 - t • nodeMatrix C z := by simp [pencil]
+    pencil C z 1 t = 1 - t • nodeMatrix C z := by simp [pencil_def]
+
+/-- Dehomogenizing the interpolating frame away from zero. -/
+theorem smul_frame (x : Rˣ) :
+    (x : R) • pencil C z 1 ((x⁻¹ : Rˣ) : R) = pencil C z (x : R) 1 := by
+  rw [pencil_one, smul_sub, smul_smul, Units.mul_inv, pencil_def, one_smul]
 
 variable {C} (hC : IsUnit C.det)
 include hC
@@ -38,13 +46,13 @@ include hC
 /-- Evaluation of the unique section specified by a value at infinity. -/
 theorem pencil_mulVec (v : I → R) :
     pencil C z x y *ᵥ v = x • v + y • ((atInfinityEquiv z hC).symm v).val.2 := by
-  rw [atInfinityEquiv_symm_apply, pencil, sub_mulVec, smul_mulVec, smul_mulVec,
+  rw [atInfinityEquiv_symm_apply, pencil_def, sub_mulVec, smul_mulVec, smul_mulVec,
     one_mulVec, sub_eq_add_neg, smul_neg]
 
 /-- In coordinates given by the defining rows the pencil is diagonal. -/
 theorem mul_pencil :
     C * pencil C z x y = diagonal (fun i ↦ x - y * z i) * C := by
-  rw [pencil, mul_sub, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one, mul_nodeMatrix z hC]
+  rw [pencil_def, mul_sub, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_one, mul_nodeMatrix z hC]
   have hh : diagonal (fun i ↦ x - y * z i) = x • (1 : Matrix I I R) - y • diagonal z := by
     rw [Matrix.smul_one_eq_diagonal, ← Matrix.diagonal_smul, ← Matrix.diagonal_sub]
     rfl
@@ -57,23 +65,21 @@ theorem pencil_mem_rowKernel (i : I) (v : I → R) :
     mulVec_diagonal]
   simp
 
+/-- The diagonalizing equations also characterize the pencil. -/
+theorem pencil_eq_nodeMatrix :
+    pencil C z x y = nodeMatrix C (fun i ↦ x - y * z i) :=
+  (eq_nodeMatrix_iff _ hC _).mpr (mul_pencil z x y hC)
+
 /-- Determinant of the pencil, with no restriction on coincidences of nodes. -/
 theorem det_pencil :
     (pencil C z x y).det = ∏ i, (x - y * z i) := by
-  apply hC.mul_right_inj.mp
-  rw [← Matrix.det_mul, mul_pencil z x y hC, Matrix.det_mul, Matrix.det_diagonal, mul_comm]
+  rw [pencil_eq_nodeMatrix z x y hC, det_nodeMatrix _ hC]
 
 /-- The pencil is invertible exactly where all the linear factors are units. -/
 theorem isUnit_pencil_iff :
     IsUnit (pencil C z x y) ↔ ∀ i, IsUnit (x - y * z i) := by
   rw [Matrix.isUnit_iff_isUnit_det, det_pencil z x y hC]
   simp only [IsUnit.prod_iff, Finset.mem_univ, forall_true_left]
-
-
-/-- The diagonalizing equations also characterize the pencil. -/
-theorem pencil_eq_nodeMatrix :
-    pencil C z x y = nodeMatrix C (fun i ↦ x - y * z i) :=
-  (eq_nodeMatrix_iff _ hC _).mpr (mul_pencil z x y hC)
 
 /-- On the invertible locus the inverse is obtained by inverting the node factors. -/
 theorem inv_pencil (hu : ∀ i, IsUnit (x - y * z i)) :

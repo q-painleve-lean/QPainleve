@@ -31,11 +31,6 @@ variable {R I : Type*} [CommRing R] [Fintype I] [DecidableEq I]
     {C : Matrix I I R} (z : I → R) (hC : IsUnit C.det)
     (q x : Rˣ) (A B : Matrix I I R)
 
-/-- Dehomogenizing the interpolating frame away from zero. -/
-theorem smul_frame :
-    (x : R) • pencil C z 1 ((x⁻¹ : Rˣ) : R) = pencil C z (x : R) 1 := by
-  rw [pencil_one, smul_sub, smul_smul, Units.mul_inv, pencil, one_smul]
-
 include hC
 
 /-- Away from the nodes the frame is invertible. -/
@@ -71,29 +66,5 @@ theorem mul_adjugate_eq_zero (r : R) (i : I) (h : ∀ j, IsUnit (r * z i - z j))
   rw [← Matrix.mul_assoc, he, Matrix.smul_mul, Matrix.mul_assoc, Matrix.mul_adjugate,
     det_pencil z _ _ hC, Finset.prod_eq_zero (Finset.mem_univ i) (by simp)]
   simp
-
-section RankTwo
-
-variable {E : Matrix (Fin 2) (Fin 2) R} (a : Fin 2 → R) (hE : IsUnit E.det)
-    (r : R) (M N : R → Matrix (Fin 2) (Fin 2) R)
-
-include hE in
-omit hC in
-/-- The two pole conditions in the rank-two coordinates. Here `M` and `N` are
-the old and new equations, and `a i = r * ζ`. It suffices to know the old
-incidence at `ζ` and the cleared horizontal equation at `a i`. -/
-theorem pole_conditions (i : Fin 2) (ζ : R) (ha : a i = r * ζ)
-    (hM : LinearMap.range (M ζ).mulVecLin ≤ rowKernel E i)
-    (h : ∀ j, IsUnit (r * a i - a j))
-    (he : pencil E a (r * a i) 1 * N (a i) = r • (M (a i) * pencil E a (a i) 1)) :
-    let T := (r * ζ) • (1 : Matrix (Fin 2) (Fin 2) R) +
-      nodeMatrix E a - (nodeMatrix E a).trace • 1
-    T * M ζ = 0 ∧ N (r * ζ) * T = 0 := by
-  dsimp only
-  rw [← ha, ← adjugate_pencil_fin_two]
-  exact ⟨adjugate_pencil_mul_eq_zero a hE i hM,
-    mul_adjugate_eq_zero a hE _ _ r i h he⟩
-
-end RankTwo
 
 end QPainleve.ToricQConnection.Schlesinger
