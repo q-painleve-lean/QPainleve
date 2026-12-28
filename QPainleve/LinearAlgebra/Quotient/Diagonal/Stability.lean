@@ -46,6 +46,27 @@ theorem isIndexStable_iff :
         LinearMap.range (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ)) ∧
       diagonalIndex P S ≤ 0 := by rfl
 
+/-- Both defects of the diagonal are finite on every nonzero proper
+invariant subspace. This condition makes no sign assertion. -/
+def HasFiniteDiagonalDefects (A : Λ → Module.End K M) (P : ι → Submodule K M) : Prop :=
+  ∀ S : Submodule K M, S ≠ ⊥ → S ≠ ⊤ → (∀ l, S ∈ (A l).invtSubmodule) →
+    FiniteDimensional K (ker (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ)) ∧
+    FiniteDimensional K ((∀ i, S ⧸ (P i).comap S.subtype) ⧸
+      LinearMap.range (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ))
+
+theorem hasFiniteDiagonalDefects_iff :
+    HasFiniteDiagonalDefects A P ↔
+      ∀ S : Submodule K M, S ≠ ⊥ → S ≠ ⊤ → (∀ l, S ∈ (A l).invtSubmodule) →
+        FiniteDimensional K (ker (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ)) ∧
+        FiniteDimensional K ((∀ i, S ⧸ (P i).comap S.subtype) ⧸
+          LinearMap.range (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ)) := by rfl
+
+/-- Stable inputs satisfy the finiteness hypothesis for computing changes. -/
+theorem IsIndexStable.finiteDefects (h : IsIndexStable A P) : HasFiniteDiagonalDefects A P := by
+  intro S hb ht hs
+  obtain ⟨hk, hc, -⟩ := isIndexStable_iff.mp h S hb ht hs
+  exact ⟨hk, hc⟩
+
 /-- The inequality extends to the zero subspace. -/
 theorem IsIndexStable.nonpos (hp : IsIndexStable A P) {S : Submodule K M}
     (ht : S ≠ ⊤) (hs : ∀ l, S ∈ (A l).invtSubmodule) : diagonalIndex P S ≤ 0 := by

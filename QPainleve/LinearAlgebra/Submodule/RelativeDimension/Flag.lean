@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Submodule.LengthIndex
+public import QPainleve.Algebra.Module.Lattice.LengthIndex
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import TauCeti.RingTheory.Length.Free
 

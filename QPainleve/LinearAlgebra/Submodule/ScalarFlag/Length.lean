@@ -7,7 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.Submodule.RelativeDimension.Flag
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
-import TauCeti.RingTheory.Length.Free
 
 /-! # Relative dimensions of flags with scalar factors -/
 
@@ -33,12 +32,13 @@ theorem commensurable : L.Commensurable P := by
 /-- The change in relative dimension through the whole flag depends
 only on the multiplicities of its factors. -/
 theorem lengthIndex_eq_sum : lengthIndex P L = ∑ i, (d i : ℤ) := by
-  rw [← h.first, ← h.last, lengthIndex_eq_sum_succ (F := F)
-    (fun i ↦ .of_le_of_finite (h.monotone (Fin.castSucc_le_succ i)) (h.finite i))]
+  have hs := lengthIndex_inf_eq_sum_finrank h.monotone h.finite ⊤
+  simp only [top_inf_eq] at hs
+  rw [← h.first, ← h.last, hs]
   apply Finset.sum_congr rfl
   intro i _
+  rw [top_inf_eq, top_inf_eq]
   have := h.finite i
-  rw [lengthIndex_of_le (h.monotone (Fin.castSucc_le_succ i)), toNat_length_eq_finrank]
   exact congrArg Nat.cast (by
     simpa only [rankAtStalk_eq_finrank_of_free, Pi.natCast_def, Nat.cast_id] using
       h.rank i (⊥ : PrimeSpectrum K))
