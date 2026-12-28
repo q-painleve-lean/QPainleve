@@ -120,17 +120,15 @@ theorem radical_condition :
   ⟨isPrimitive_def.mpr ⟨LinearMap.proj 0, rfl⟩, fun _ ↦ one_pos, radical_eq⟩
 
 /-- The relation subtracting the second horizontal label from the first. -/
-def root : K :=
-  ⟨Pi.single 0 1 - Pi.single 1 1,
-    (sub_single_root_of_eq b rays (chargeAngle b ∘ rays)
-      (show (0 : Fin 4) ≠ 1 by decide) rfl).1⟩
+def root : K := labelDifference rays (i := 0) (j := 1) rfl
 
 /-- The root has coefficients one and minus one on the repeated ray. -/
-@[simp] theorem root_val : root.val = Pi.single 0 1 - Pi.single 1 1 := by rfl
+@[simp] theorem root_val : root.val = Pi.single 0 1 - Pi.single 1 1 :=
+  labelDifference_val rays (i := 0) (j := 1) rfl
 
 /-- The displayed root already lies in the same-ray subset. -/
 theorem root_mem_sameRay : root ∈ sameRayRoots rays :=
-  (mem_sameRayRoots_iff rays root).mpr ⟨0, 1, by decide, rfl, rfl⟩
+  labelDifference_mem_sameRayRoots rays (i := 0) (j := 1) rfl (show (0 : Fin 4) ≠ 1 by decide)
 
 /-- The repeated direction supplies a genuine root. -/
 theorem root_mem : root ∈ relationRoots (hN := ⟨b⟩) rays :=
@@ -151,7 +149,7 @@ theorem centers_def : centers q = ![1, q, q⁻¹, q⁻¹] := by rfl
 
 /-- The same q occurs as the ratio of the two horizontal centers. -/
 @[simp high] theorem root_period : periodMap rays (centers q) (ofAdd root) = q := by
-  rw [root, periodMap_sub_single]
+  refine (periodMap_labelDifference rays (i := 0) (j := 1) rfl (centers q)).trans ?_
   simp [centers]
 
 /-- Without root exclusions, only the unit differences of positive powers are needed. -/

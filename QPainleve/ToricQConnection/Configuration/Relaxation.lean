@@ -223,18 +223,26 @@ theorem essImage_weaken_iff :
   · intro hE
     exact ⟨strengthen k o v d E hE, ⟨eqToIso (weaken_strengthen k o v d h E hE)⟩⟩
 
-/-- Orthogonal shifts preserve the inclusion of admissible tuples. -/
-theorem weakenAction_shift {l : I → ℤ} (hl : l ⬝ᵥ d.val = 0) :
-    shiftAction k o v d s hl ≫ weakenAction k o v d h =
-      weakenAction k o v d h ≫ shiftAction k o v d r hl := by
+variable (w : (Fintype.linearCombination ℤ v).ker) (l : I → ℤ)
+    (ps : ∀ {R : Type u} [CommRing R] (z : I → Rˣ),
+      Admissible d s (SplitTorus.periodMap v z) → Admissible d s (SplitTorus.periodMap v
+        (SplitTorus.shiftCenters (SplitTorus.periodMap v z (ofAdd w)) l z)))
+    (pr : ∀ {R : Type u} [CommRing R] (z : I → Rˣ),
+      Admissible d r (SplitTorus.periodMap v z) → Admissible d r (SplitTorus.periodMap v
+        (SplitTorus.shiftCenters (SplitTorus.periodMap v z (ofAdd w)) l z)))
+
+/-- A period shift preserving both admissibility conditions respects relaxation. -/
+theorem weakenAction_periodShift :
+    periodShiftAction k o v d s w l ps ≫ weakenAction k o v d h =
+      weakenAction k o v d h ≫ periodShiftAction k o v d r w l pr := by
   ext U x
   apply ((c) r U).injective
   apply Subtype.ext
-  let y := (shiftAction k o v d s hl).hom.hom.app U x
+  let y := (periodShiftAction k o v d s w l ps).hom.hom.app U x
   let z := (weakenAction k o v d h).hom.hom.app U x
   refine (sectionCoordinates_weaken k o v d h U y).trans ?_
-  refine (sectionCoordinates_shiftAction k o v d s hl U x).trans ?_
-  refine Eq.trans ?_ (sectionCoordinates_shiftAction k o v d r hl U z).symm
+  refine (sectionCoordinates_periodShiftAction k o v d s w l ps U x).trans ?_
+  refine Eq.trans ?_ (sectionCoordinates_periodShiftAction k o v d r w l pr U z).symm
   dsimp only [z]
   rw [sectionCoordinates_weaken]
 
@@ -262,12 +270,13 @@ theorem weakenAction_shift {l : I → ℤ} (hl : l ⬝ᵥ d.val = 0) :
     ((sectionCoordinates_weaken k o v d g U x).trans
       (sectionCoordinates_weaken k o v d (h.trans g) U x).symm)
 
-/-- Orthogonal shifts commute with relaxation on configurations. -/
-theorem weaken_shift {l : I → ℤ} (hl : l ⬝ᵥ d.val = 0) (U : Over B) :
-    shiftConfiguration k o v d s hl U ⋙ weaken k o v d h U =
-      weaken k o v d h U ⋙ shiftConfiguration k o v d r hl U := by
-  unfold shiftConfiguration weaken
-  rw [← TorsorWithMap.postcomp_comp, ← TorsorWithMap.postcomp_comp, weakenAction_shift]
+/-- Relaxation commutes with any period shift preserving both configuration loci. -/
+theorem weaken_periodShift (U : Over B) :
+    TorsorWithMap.postcomp (periodShiftAction k o v d s w l ps) U ⋙ weaken k o v d h U =
+      weaken k o v d h U ⋙ TorsorWithMap.postcomp (periodShiftAction k o v d r w l pr) U := by
+  unfold weaken
+  rw [← TorsorWithMap.postcomp_comp, ← TorsorWithMap.postcomp_comp,
+    weakenAction_periodShift k o v d h w l ps pr]
 
 /-- Relaxing the exclusions in two stages gives the same functor. -/
 @[simp] theorem weaken_comp (g : s ⊆ t) (U : Over B) :
