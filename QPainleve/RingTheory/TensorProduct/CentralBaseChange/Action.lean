@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.TensorProduct.CentralBaseChange.Basic
 import TauCeti.Algebra.Algebra.Tower
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # Extension and restriction of representations
@@ -51,13 +52,12 @@ theorem intertwines_baseChangeAction {M' : Type*} [AddCommMonoid M'] [Module R M
     (h : ∀ b, Function.Semiconj e (ρ b) (σ b)) :
     ∀ z, Function.Semiconj (e.baseChange S) (baseChangeAction R S ρ z)
       (baseChangeAction R S σ z) := by
-  intro z x
-  induction z with
-  | add z w hz hw => simp only [map_add, LinearMap.add_apply, hz, hw]
-  | tmul s b =>
-    induction x with
-    | add x y hx hy => simp only [map_add, hx, hy]
-    | tmul t y => simp only [baseChangeAction_tmul, LinearMap.baseChange_tmul, h b y]
+  have he : (baseChangeAction R S ρ).toLinearMap.compr₂ (e.baseChange S) =
+      (baseChangeAction R S σ).toLinearMap.compl₂ (e.baseChange S) := by
+    refine LinearMap.ext_one_tmul₂ fun b y ↦ ?_
+    simp only [LinearMap.compr₂_apply, LinearMap.compl₂_apply, AlgHom.toLinearMap_apply,
+      baseChangeAction_tmul, LinearMap.baseChange_tmul, h b y]
+  exact fun z x ↦ DFunLike.congr_fun (DFunLike.congr_fun he z) x
 
 variable [Algebra S B] [IsScalarTower R S B] [Module S M] [IsScalarTower R S M]
 
