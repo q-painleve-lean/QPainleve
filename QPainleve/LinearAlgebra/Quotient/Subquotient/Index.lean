@@ -11,7 +11,7 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 /-!
 # Index of a diagonal via a finite interval
 
-A finite interval compares the two indices through the quotient factors.
+Comparable diagonals detect the whole product of the intervening intervals.
 The full diagonal can have infinite-dimensional source and target.
 -/
 
@@ -19,7 +19,55 @@ public section
 
 namespace Submodule.Subquotient
 
-open LinearMap Module
+open LinearMap Module Function
+
+section
+
+variable {ι K M : Type*} [DivisionRing K] [AddCommGroup M] [Module K M]
+    {P Q : ι → Submodule K M} (h : P ≤ Q)
+
+local notation "D" => (LinearMap.pi fun i ↦ mkQ (P i))
+local notation "E" => (LinearMap.pi fun i ↦ mkQ (Q i))
+
+include h
+
+/-- A finite product of intervals has rank zero precisely when both families agree. -/
+theorem finrank_pi_eq_zero_iff [FiniteDimensional K (∀ i, (Q i).Subquotient (P i))] :
+    finrank K (∀ i, (Q i).Subquotient (P i)) = 0 ↔ P = Q := by
+  rw [Module.finrank_zero_iff]
+  refine ⟨fun _ ↦ le_antisymm h fun i ↦ Subquotient.subsingleton_iff.mp
+    (Function.surjective_eval (β := fun j ↦ (Q j).Subquotient (P j)) i).subsingleton, ?_⟩
+  rintro rfl
+  have : ∀ i, Subsingleton ((P i).Subquotient (P i)) :=
+    fun i ↦ Subquotient.subsingleton_iff.mpr le_rfl
+  infer_instance
+
+variable [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (Q i)))]
+    [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))]
+
+/-- Without a finiteness assumption on the index set, the index difference
+still measures the whole product of the intervals. -/
+theorem index_pi_mkQ_eq_add_finrank :
+    (E).index = (D).index + finrank K (∀ i, (Q i).Subquotient (P i)) := by
+  let p := LinearMap.piMap fun i ↦ factor (h i)
+  have hs : Surjective p := Surjective.piMap fun i ↦ factor_surjective (h i)
+  have he : p ∘ₗ D = E := piMap_factor_comp_pi_mkQ Q P h
+  have := finite_pi_of_le h
+  have := Module.Finite.equiv (kerPiFactorEquiv Q P h).symm
+  have : FiniteDimensional K (ker D) :=
+    Submodule.finiteDimensional_of_le (show ker D ≤ ker E from he ▸ ker_le_ker_comp D p)
+  have : FiniteDimensional K ((∀ i, M ⧸ Q i) ⧸ LinearMap.range p) := by
+    rw [range_eq_top.mpr hs]
+    infer_instance
+  rw [← he, index_comp, index_of_surjective hs, (kerPiFactorEquiv Q P h).finrank_eq, add_comm]
+
+/-- Equality of indices detects equality at every coordinate. -/
+theorem index_pi_mkQ_eq_iff :
+    (E).index = (D).index ↔ P = Q := by
+  have := finite_pi_of_le h
+  rw [index_pi_mkQ_eq_add_finrank h, add_eq_left, Nat.cast_eq_zero, finrank_pi_eq_zero_iff h]
+
+end
 
 variable {ι K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
     (A B : ι → Submodule K V)
@@ -31,20 +79,10 @@ theorem index_pi_mkQ_of_le [Fintype ι] (h : B ≤ A) (hl : Module.Finite K ↥(
     [∀ i, Module.Finite K ((A i).Subquotient (B i))] :
     (LinearMap.pi fun i ↦ (B i).mkQ).index = (LinearMap.pi fun i ↦ (A i).mkQ).index -
       ∑ i, (finrank K ((A i).Subquotient (B i)) : ℤ) := by
-  let p := LinearMap.piMap fun i ↦ factor (h i)
-  let f := LinearMap.pi fun i ↦ (B i).mkQ
-  have hs : Function.Surjective p := Function.Surjective.piMap fun i ↦ factor_surjective (h i)
-  let e := kerPiFactorEquiv A B h
-  have hp : Module.Finite K p.ker := Module.Finite.equiv e.symm
-  have hk : Module.Finite K (ker f) := by
-    rw [show ker f = ⨅ i, B i by rw [ker_pi, iInf_congr fun i ↦ ker_mkQ (B i)]]
-    exact Module.Finite.of_injective _ (inclusion_injective (iInf_mono h))
-  have hqp : Module.Finite K ((∀ i, V ⧸ A i) ⧸ LinearMap.range p) := by
-    rw [range_eq_top.mpr hs]
-    infer_instance
   have := finite_cokernel_pi_mkQ A B h hq
-  rw [← piMap_factor_comp_pi_mkQ A B h]
-  rw [index_comp, index_of_surjective hs, e.finrank_eq, finrank_pi_fintype, Nat.cast_sum]
-  omega
+  have : FiniteDimensional K (ker (LinearMap.pi fun i ↦ (A i).mkQ)) := by
+    rw [ker_pi, iInf_congr fun i ↦ ker_mkQ (A i)]
+    exact hl
+  rw [index_pi_mkQ_eq_add_finrank h, finrank_pi_fintype, Nat.cast_sum, add_sub_cancel_right]
 
 end Submodule.Subquotient

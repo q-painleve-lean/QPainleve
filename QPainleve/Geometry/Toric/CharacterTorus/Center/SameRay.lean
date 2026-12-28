@@ -87,11 +87,8 @@ theorem sameRaySeparated_of_admissible
   rw [admissible_iff_isUnit_sub] at h
   obtain ⟨hq, hr⟩ := h
   refine sameRaySeparated_of_isUnit_div v t z hq fun i j hij hv n ↦ ?_
-  have hk : Pi.single i (1 : ℤ) - Pi.single j 1 ∈ K := by
-    simp [LinearMap.mem_ker, hv]
-  rw [← periodMap_sub_single v t (i := i) (j := j) hk]
-  apply hr
-  exact (mem_sameRayRoots_iff v _).mpr ⟨i, j, hij, hv, rfl⟩
+  rw [← periodMap_labelDifference v hv t]
+  exact hr _ (labelDifference_mem_sameRayRoots v hv hij) n
 
 omit [AddCommGroup N] [Fintype I] in
 /-- Normalize the first translated site to recover the ratio test. -/
@@ -118,8 +115,8 @@ theorem admissible_sameRayRoots_iff_of_empty
   refine ⟨admissible_empty_iff.mp hq, ?_⟩
   intro x hx n
   obtain ⟨i, j, hij, hv, he⟩ := (mem_sameRayRoots_iff v x).mp hx
-  have hk : Pi.single i (1 : ℤ) - Pi.single j 1 ∈ K := he ▸ x.property
-  rw [show x = ⟨_, hk⟩ from Subtype.ext he, periodMap_sub_single v t hk]
+  rw [show x = labelDifference v hv from Subtype.ext (he.trans (labelDifference_val v hv).symm),
+    periodMap_labelDifference]
   exact h.isUnit_div_sub_zpow hv (Or.inl hij)
 
 /-- On a nonempty family the same-ray test detects all required exclusions,

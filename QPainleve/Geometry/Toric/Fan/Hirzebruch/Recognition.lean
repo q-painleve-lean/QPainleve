@@ -58,7 +58,7 @@ variable {D : (Φ.finiteFanScheme k₀).IdealSheafData} [AlgebraicGeometry.IsRed
 include hΦ hc hr hD in
 private theorem exists_eq_four_ruling_fibers [(Φ.finiteFanScheme k₀).IsProjectiveOver k₀]
     [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k₀) ↘ S)]
-    (hzero : D.boundaryComplexity = 0)
+    (hzero : D.HasBoundaryComplexity 0)
     (hK : LineBundleClass.mk hD.toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle k₀ X 2)) :
     ∃ a a' c d : S ⟶ L,
@@ -68,7 +68,7 @@ private theorem exists_eq_four_ruling_fibers [(Φ.finiteFanScheme k₀).IsProjec
       D = (a.ker.comap q₀) * (a'.ker.comap q₀) * (c.ker.comap q₁) * (d.ker.comap q₁) := by
   let := hΦ.uniqueFactorizationMonoid_stalk k₀
   obtain ⟨s, t, hst, hs, ht, hf, hdisj, -⟩ :=
-    Φ.exists_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero k₀ b 0 hΦ hc r hr
+    Φ.exists_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero k₀ b 0 hΦ hc r hr
       le_rfl hD hzero hK
   have hdeg (j : D.boundaryPrimes) (hj : Additive.ofMul
       (primeDivisorClass (D.boundaryPrimeEmbedding j)) = hirzebruchPicardBasis k₀ b 0 hΦ r hr 1) :
@@ -100,7 +100,7 @@ include hΦ hc hr hD in
 /-- A reduced anticanonical divisor of complexity zero on a complete regular
 Hirzebruch fan of index zero is carried to the toric boundary by an automorphism
 over `k₀`. The comparison identifies the full ideal sheaves. -/
-theorem exists_toric_of_quadric_boundary_complexity_zero (hzero : D.boundaryComplexity = 0) :
+theorem exists_toric_of_quadric_hasBoundaryComplexity_zero (hzero : D.HasBoundaryComplexity 0) :
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [finiteFanScheme_over]
       exact ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸

@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Pi.Map
+public import TauCeti.Algebra.Exact.Pi
+public import TauCeti.LinearAlgebra.Quotient.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 import TauCeti.LinearAlgebra.Submodule.Quotient
 import TauCeti.LinearAlgebra.Pi
@@ -24,6 +26,37 @@ namespace Submodule
 
 variable {R ι : Type*} [Ring R] {M : ι → Type*} [∀ i, AddCommGroup (M i)]
   [∀ i, Module R (M i)]
+
+section Maps
+
+open Function
+
+variable {L N : ι → Type*} [∀ i, AddCommGroup (L i)] [∀ i, Module R (L i)]
+    [∀ i, AddCommGroup (N i)] [∀ i, Module R (N i)]
+    (P : ∀ i, Submodule R (M i)) {f : ∀ i, L i →ₗ[R] M i} {g : ∀ i, M i →ₗ[R] N i}
+
+/-- Products of the quotient maps induced by pulling back submodules
+are injective, even if the original maps have kernels. -/
+theorem injective_piMap_mapQ_comap (f : ∀ i, L i →ₗ[R] M i) :
+    Injective (LinearMap.piMap fun i ↦ mapQ ((P i).comap (f i)) (P i) (f i) le_rfl) :=
+  Injective.piMap fun i ↦ (mapQ_injective_iff _ (P i) (f i) le_rfl).mpr le_rfl
+
+/-- A family of surjections induces a surjection on products of quotients
+by the given submodules and their images. -/
+theorem surjective_piMap_mapQ_map (hg : ∀ i, Surjective (g i)) :
+    Surjective (LinearMap.piMap fun i ↦
+      mapQ (P i) ((P i).map (g i)) (g i) (le_comap_map _ _)) :=
+  Surjective.piMap fun i ↦ mapQ_surjective (P i) _ (g i) (le_comap_map _ _) (hg i)
+
+/-- Given an exact pair in each coordinate, quotienting by the inverse image,
+the middle step and the direct image gives an exact pair on products. -/
+theorem exact_piMap_mapQ (he : ∀ i, Exact (f i) (g i)) :
+    Exact (LinearMap.piMap fun i ↦ mapQ ((P i).comap (f i)) (P i) (f i) le_rfl)
+      (LinearMap.piMap fun i ↦ mapQ (P i) ((P i).map (g i)) (g i) (le_comap_map _ _)) :=
+  LinearMap.exact_piMap_iff.mpr fun i ↦
+    ((he i).exact_mapQ_iff (q := P i) le_rfl (le_comap_map _ _)).mpr inf_le_right
+
+end Maps
 
 /-- Coordinatewise reduction identifies the quotient of a product by the product
 of submodules with the product of the quotients, for arbitrary left modules. -/

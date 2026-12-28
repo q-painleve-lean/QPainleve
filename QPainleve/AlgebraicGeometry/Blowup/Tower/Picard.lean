@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import TauCeti.AlgebraicGeometry.Blowup.Tower.Picard
 import Mathlib.Algebra.BigOperators.Fin
+import TauCeti.LinearAlgebra.Dimension.Prod
 import TauCeti.LinearAlgebra.FreeModule.PID
 
 /-!
@@ -126,6 +127,17 @@ def picardMarking : (Additive (LineBundleClass X) × (Fin n → ℤ)) ≃ₗ[ℤ
 @[simp]
 theorem picardMarking_apply (a : Additive (LineBundleClass X) × (Fin n → ℤ)) :
     T.picardMarking hT f a = T.picardHom a := (rfl)
+
+/-- Each point blowup contributes one independent Picard coordinate, with no
+finiteness or freeness assumption on the initial Picard group. -/
+theorem IsRegularPointTower.rank_picard [IsRegular X] {T : BlowupTower X n Y}
+    (hT : IsRegularPointTower X T) :
+    Module.rank ℤ (Additive (LineBundleClass Y)) =
+      Module.rank ℤ (Additive (LineBundleClass X)) + n := by
+  let e : ULift.{u + 1} (Fin n → ℤ) ≃ₗ[ℤ] (Fin n → ℤ) := ULift.moduleEquiv
+  rw [← hT.picardEquiv.toIntLinearEquiv.rank_eq,
+    ← ((LinearEquiv.refl ℤ (Additive (LineBundleClass X))).prodCongr e).rank_eq,
+    Module.rank_prod_of_hasRankNullity, rank_ulift, rank_fin_fun, Cardinal.lift_natCast]
 
 end Marking
 
