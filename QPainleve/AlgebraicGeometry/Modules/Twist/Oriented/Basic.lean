@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
-public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Transport
+public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Evaluation
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Family
-public import TauCeti.AlgebraicGeometry.LineBundle.FrameTorsor.Evaluation
 
 /-!
 # Integral quantum torus of a torsor
@@ -84,20 +83,10 @@ theorem normalized_local :
     (pullback T.hom).map (normalized o hN χ hJ hZ q P m ev) =
       globalSectionsSmul _ (ev.hom.frameValue T
         (characterFrameSection hZ (χ.character hJ (ofAdd m)) P T p))⁻¹ʳ ≫ Z m T p := by
-  let t := (unitsGlobalSectionsMulEquivAut ((pullback T.hom).obj (𝟙_ Y.Modules))).symm
-    (.of (χ.weightFrame hJ hZ (ofAdd m) P T p ≪≫ (pullback T.hom).mapIso ev))
-  have ht : globalSectionsSmul ((pullback T.hom).obj (𝟙_ Y.Modules)) (t : Γ(T.left, ⊤)) =
-      (χ.weightFrame hJ hZ (ofAdd m) P T p).hom ≫ (pullback T.hom).map ev.hom :=
-    globalSectionsSmul_unitsGlobalSectionsMulEquivAut_symm _ _
-  have hv := ev.hom.frameValue_eq_of_globalSectionsSmul_eq T
-    (characterFrameSection hZ (χ.character hJ (ofAdd m)) P T p) (↑t)
-    (by rw [frameSheafObjEquiv_characterFrameSection]; exact ht)
-  erw [hv, Ring.inverse_unit, normalized_def, monomial_def, CategoryTheory.Functor.map_comp,
-    ← Category.assoc]
-  congr 1
-  let frame := χ.weightFrame hJ hZ (ofAdd m) P T p
-  exact inv_eq_of_hom_eq_comp_globalSectionsSmul frame.symm ((pullback T.hom).mapIso ev)
-    t (frame.eq_inv_comp.mpr ht.symm)
+  erw [← χ.coe_evaluationEquiv_symm_app hJ hZ (ofAdd m) P ev T p, Ring.inverse_unit,
+    normalized_def, monomial_def, CategoryTheory.Functor.map_comp, ← Category.assoc]
+  exact congrArg (· ≫ (pullback T.hom).map (ι m))
+    (χ.pullback_map_evaluation_inv hJ hZ (ofAdd m) P ev T p)
 
 /-- The neutral weight gives the pulled-back unit, independently of the chosen origin. -/
 @[simp] theorem monomial_zero :

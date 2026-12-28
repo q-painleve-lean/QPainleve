@@ -91,9 +91,8 @@ def nodalCartierRatioUnit
     Γ(X.branchScheme k, ⊤)ˣ :=
   let u := hI.pullbackTrivializationOfComapEqTop i₀ hI₀
   let v := hJ.pullbackTrivializationOfComapEqTop i₀ hJ₀
-  (unitsGlobalSectionsMulEquivAut (𝟙_ (X.branchScheme k).Modules)).symm
-    (Aut.of ((CommSq.pullbackTrivialization sq u).symm ≪≫ (pullback j).mapIso normalizationIso ≪≫
-      CommSq.pullbackTrivialization sq v))
+  relativeUnit (CommSq.pullbackTrivialization sq u)
+    ((pullback j).mapIso normalizationIso ≪≫ CommSq.pullbackTrivialization sq v)
 
 omit [IsAlgClosed k] in
 /-- In the frames given by the inclusions, the pullback of the normalization isomorphism
@@ -101,8 +100,7 @@ is multiplication by the Cartier ratio unit. -/
 theorem nodalCartierRatioUnit_spec :
     Iso.hom left = Iso.hom right ≫ globalSectionsSmul (𝟙_ (X.branchScheme k).Modules)
       (nodalCartierRatioUnit (k := k) hI hJ hIn hJn a) := by
-  rw [nodalCartierRatioUnit, globalSectionsSmul_unitsGlobalSectionsMulEquivAut_symm]
-  simp only [Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id_assoc]
+  exact (comp_globalSectionsSmul_relativeUnit right left).symm
 
 /-- A branch value of the Cartier ratio is the scalar comparing the two frames on
 that branch's rational fiber. This permits computation using local equations on
