@@ -68,19 +68,8 @@ theorem eq_iSup_inf_range_of_mapsTo (hs : ∀ i, HasLatticeSlope R (F i) (s i))
     {S : Submodule R⸨X⸩ (∀ i, M i)} (hS : Set.MapsTo (fun (x : ∀ i, M i) i ↦ F i (x i)) S S) :
     S = ⨆ r : ℚ, S ⊓ LinearMap.range
       (TauCeti.restrictProj R⸨X⸩ (M := M) (fun i ↦ s i ∈ ({r} : Set ℚ))) := by
-  classical
-  let := Fintype.ofFinite ι
-  refine le_antisymm ?_ (iSup_le fun _ ↦ inf_le_left)
-  intro x hx
-  let e (r : ℚ) := TauCeti.restrictProj R⸨X⸩ (M := M) (fun i ↦ s i ∈ ({r} : Set ℚ))
-  have he : ∑ r ∈ Finset.univ.image s, e r x = x := by
-    funext i
-    simp only [Finset.sum_apply, e, TauCeti.restrictProj_apply, Set.mem_singleton_iff,
-      Finset.sum_ite_eq]
-    simp
-  rw [← he]
-  exact Submodule.sum_mem _ fun r _ ↦
-    Submodule.mem_iSup_of_mem r ⟨restrictProj_mem_of_mapsTo hs hS {r} hx, x, rfl⟩
+  exact eq_iSup_inf_range (F := fun i ↦ (F i).toAddMonoidHom) hs
+    (fun i ↦ (hs i).injective) (image_eq_self_of_mapsTo hs hS)
 
 /-- For semilinear operators of distinct slopes, forward invariance
 suffices to split a submodule into the product of its projections. -/

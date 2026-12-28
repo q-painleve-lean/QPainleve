@@ -127,6 +127,25 @@ theorem mapsTo_restrictProj (U : Set ℚ) [DecidablePred fun i ↦ s i ∈ U] :
   rw [e]
   exact hy
 
+/-- An invariant submodule is the sum of its intersections with the ranges of
+the slope projectors. All coordinates with the same slope stay together. -/
+theorem eq_iSup_inf_range :
+    S = ⨆ r : ℚ, S ⊓ LinearMap.range
+      (TauCeti.restrictProj R⸨X⸩ (M := M) (fun i ↦ s i ∈ ({r} : Set ℚ))) := by
+  classical
+  let := Fintype.ofFinite ι
+  refine le_antisymm ?_ (iSup_le fun _ ↦ inf_le_left)
+  intro x hx
+  let e (r : ℚ) := TauCeti.restrictProj R⸨X⸩ (M := M) (fun i ↦ s i ∈ ({r} : Set ℚ))
+  have he : ∑ r ∈ Finset.univ.image s, e r x = x := by
+    funext i
+    simp only [Finset.sum_apply, e, TauCeti.restrictProj_apply, Set.mem_singleton_iff,
+      Finset.sum_ite_eq]
+    simp
+  rw [← he]
+  exact Submodule.sum_mem _ fun r _ ↦
+    Submodule.mem_iSup_of_mem r ⟨mapsTo_restrictProj hs hi hS {r} hx, x, rfl⟩
+
 /-- Every invariant submodule of a finite product of distinct slopes is
 the product of its projections. -/
 theorem eq_pi_of_injective (hne : Injective s) :
