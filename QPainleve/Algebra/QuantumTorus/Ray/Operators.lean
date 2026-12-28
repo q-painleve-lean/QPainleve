@@ -51,13 +51,14 @@ local notation "P" => rayOperatorEquiv o h q hm
   rw [operators_F, AlgHom.comp_apply, AlgEquiv.toAlgHom_apply, ← hx, AlgEquiv.symm_apply_apply]
 
 /-- Every homogeneous monomial has the ordered expansion in these operators. -/
-theorem rayOperatorEquiv_symm_of (p : Operators q A) (n : Dual ℤ N) :
+@[simp] theorem rayOperatorEquiv_symm_of (p : Operators q A) (n : Dual ℤ N) :
     (P).symm p (of (ofAdd n)) =
       ((q ^ weight (n v, n (o.transverse h m)) : Rˣ) : R) •
         (↑(p.X ^ n v * p.F ^ n (o.transverse h m)) : A) := by
   rw [rayOperatorEquiv, Equiv.symm_trans_apply, operatorEquiv_symm_apply]
   change p.lift (e (of (ofAdd n))) = _
-  rw [coordinateEquiv_of, Operators.lift_Z, o.characterCoordinates_rayBasis h hm]
+  rw [coordinateEquiv_of, Operators.lift_Z]
+  simp only [Basis.characterCoordinates_apply, o.rayBasis_zero, o.rayBasis_one]
 
 theorem apply_of_eq_ordered (a : T →ₐ[R] A) (n : Dual ℤ N) :
     a (of (ofAdd n)) =

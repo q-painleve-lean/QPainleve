@@ -17,7 +17,7 @@ open Module Multiplicative TauCeti TwistedMonoidAlgebra
 namespace QPainleve.IntegralTorus
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {R M : Type*} [CommRing R] {q : Rˣ}
+    {h : finrank ℤ N = 2} {R M : Type*} [CommSemiring R] {q : Rˣ}
     [AddCommGroup M] [Module R M]
     {a : OrientedTorus o h q →ₐ[R] Module.End R M}
     {v : N} {m : Dual ℤ N} (hm : m v = 1)

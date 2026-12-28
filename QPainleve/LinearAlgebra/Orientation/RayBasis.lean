@@ -66,10 +66,6 @@ private theorem rayBasis_spec (hm : m v = 1) :
 @[simp] theorem rayBasis_one (hm : m v = 1) : o.rayBasis h hm 1 = o.transverse h m :=
   (o.rayBasis_spec h hm).2.2
 
-theorem characterCoordinates_rayBasis (hm : m v = 1) (n : Dual ℤ N) :
-    Basis.characterCoordinates (o.rayBasis h hm) n = (n v, n (o.transverse h m)) := by
-  rw [Basis.characterCoordinates_apply, (o.rayBasis_spec h hm).2.1, (o.rayBasis_spec h hm).2.2]
-
 theorem dual_decomposition (hm : m v = 1) (n : Dual ℤ N) :
     n = n v • m + n (o.transverse h m) • o.intersectionForm v := by
   apply (Basis.characterCoordinates (o.rayBasis h hm)).injective

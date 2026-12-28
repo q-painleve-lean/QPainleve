@@ -26,11 +26,6 @@ variable (a : OrientedTorus o h q →ₐ[R] A) {m' : Dual ℤ N} (hm' : m' v = 1
 local notation "P" => rayOperatorEquiv o h q hm a
 local notation "Q" => rayOperatorEquiv o h q hm' a
 
-/-- The boundary operator is independent of the degree-one character. -/
-theorem rayOperatorEquiv_F_eq : (Q).F = (P).F := by
-  apply Units.ext
-  rw [rayOperatorEquiv_F, rayOperatorEquiv_F]
-
 /-- In ordered coordinates the shear includes the q-power coming from
 the product of the boundary monomial with a degree-one monomial. -/
 theorem rayOperatorEquiv_X_eq_ordered (k : ℤ) (hk : m' = m + k • β) :
