@@ -65,7 +65,7 @@ theorem pairwise_siteIdeal {A : Type*} [CommRing A] [Algebra R A] (x : A)
   rintro ⟨i, m⟩ ⟨j, n⟩ h
   rw [siteIdeal_def, siteIdeal_def, Ideal.isCoprime_span_singleton_iff]
   simpa using
-    (Polynomial.isCoprime_X_sub_C_of_isUnit_sub (isUnit_sub_translate hq hξ h)).map
+    (Polynomial.isCoprime_X_sub_C_of_isUnit_sub (Units.isUnit_sub_translate hq hξ h)).map
       (Polynomial.aeval x).toRingHom
 
 variable {A V : Type*} [CommRing A] [Algebra R A] [AddCommMonoid V] [Module A V]

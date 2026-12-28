@@ -37,29 +37,17 @@ abbrev postcomp (U : C) : TorsorWithMap X U ⥤ TorsorWithMap Y U :=
 theorem postcomp_overMapPullback (a : V ⟶ U) :
     postcomp f U ⋙ overMapPullback a = overMapPullback a ⋙ postcomp f V := by rfl
 
-/-- Postcomposition preserves the underlying torsor. -/
-@[simp] theorem postcomp_obj_left (A : TorsorWithMap X U) :
-    ((postcomp f U).obj A).left = A.left := rfl
-
-/-- Postcomposition acts on the equivariant map by the restriction of `f`. -/
-@[simp] theorem postcomp_obj_hom (A : TorsorWithMap X U) :
-    ((postcomp f U).obj A).hom = A.hom ≫ (overFunctor U).map f := by rfl
-
-/-- Postcomposition preserves the underlying torsor morphism. -/
-@[simp] theorem postcomp_map_left {A B : TorsorWithMap X U} (a : A ⟶ B) :
-    ((postcomp f U).map a).left = a.left := by rfl
-
 /-- Postcomposition by the identity is the identity functor. -/
 @[simp] theorem postcomp_id (X : MulActionSheaf G) (U : C) :
     postcomp (𝟙 X) U = 𝟭 _ := by
-  unfold postcomp
+  unfold TorsorWithMap.postcomp
   rw [Functor.map_id]
   exact congrArg Cat.Hom.toFunctor ((CostructuredArrow.functor _).map_id _)
 
 /-- Postcomposition is functorial in the target. -/
 @[simp] theorem postcomp_comp {Z : MulActionSheaf G} (g : Y ⟶ Z) (U : C) :
     postcomp (f ≫ g) U = postcomp f U ⋙ postcomp g U := by
-  unfold postcomp
+  unfold TorsorWithMap.postcomp
   rw [Functor.map_comp]
   exact congrArg Cat.Hom.toFunctor ((CostructuredArrow.functor _).map_comp _ _)
 
@@ -89,15 +77,13 @@ open TorsorWithMap
     (fun _ _ ↦ by
       refine (Category.id_comp _).trans ?_
       apply CostructuredArrow.hom_ext
-      erw [postcomp_map_left f, torsorWithMapPseudofunctor_mapId_hom_app_left,
-        torsorWithMapPseudofunctor_mapId_hom_app_left]
-      rfl)
-    (fun _ g _ ↦ Category.comp_eq_comp_comp_of_eq_id rfl rfl
+      exact (torsorWithMapPseudofunctor_mapId_hom_app_left Y _ _).trans
+        (torsorWithMapPseudofunctor_mapId_hom_app_left X _ _).symm)
+    (fun a g x ↦ Category.comp_eq_comp_comp_of_eq_id rfl rfl
       ((TorsorWithMap.overMapPullback (X := Y) g.as.unop).map_id _) (by
         apply CostructuredArrow.hom_ext
-        erw [postcomp_map_left f, torsorWithMapPseudofunctor_mapComp_hom_app_left,
-          torsorWithMapPseudofunctor_mapComp_hom_app_left]
-        rfl))
+        exact (torsorWithMapPseudofunctor_mapComp_hom_app_left X a g x).trans
+          (torsorWithMapPseudofunctor_mapComp_hom_app_left Y a g ((postcomp f _).obj x)).symm))
 
 /-- Each component acts by postcomposition on its fibre. -/
 @[simp] theorem torsorWithMapPostcomp_app_toFunctor (U : LocallyDiscrete Cᵒᵖ) :

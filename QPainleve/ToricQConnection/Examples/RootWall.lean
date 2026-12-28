@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Configuration.Relaxation
 public import TauCeti.LinearAlgebra.QuadraticForm.Radical
+import TauCeti.GroupTheory.OrderOfElement.InfiniteOrder
 
 /-!
 # A root period equal to the normal period
@@ -125,7 +126,7 @@ def root : K :=
       (show (0 : Fin 4) ≠ 1 by decide) rfl).1⟩
 
 /-- The root has coefficients one and minus one on the repeated ray. -/
-theorem root_val : root.val = Pi.single 0 1 - Pi.single 1 1 := by rfl
+@[simp] theorem root_val : root.val = Pi.single 0 1 - Pi.single 1 1 := by rfl
 
 /-- The displayed root already lies in the same-ray subset. -/
 theorem root_mem_sameRay : root ∈ sameRayRoots rays :=
@@ -144,12 +145,12 @@ def centers : Fin 4 → Fˣ := ![1, q, q⁻¹, q⁻¹]
 theorem centers_def : centers q = ![1, q, q⁻¹, q⁻¹] := by rfl
 
 /-- At these centers the signed inverse normal period is q. -/
-theorem normal_period : periodMap rays (centers q) (ofAdd normal) = q := by
+@[simp high] theorem normal_period : periodMap rays (centers q) (ofAdd normal) = q := by
   rw [periodMap_apply, torusCharacter_def, Fin.prod_univ_four]
   simp [normal, centers]
 
 /-- The same q occurs as the ratio of the two horizontal centers. -/
-theorem root_period : periodMap rays (centers q) (ofAdd root) = q := by
+@[simp high] theorem root_period : periodMap rays (centers q) (ofAdd root) = q := by
   rw [root, periodMap_sub_single]
   simp [centers]
 
@@ -168,11 +169,11 @@ theorem not_admissible [Nontrivial F] {roots : Set K} (h : root ∈ roots) :
   exact not_isUnit_zero hn
 
 /-- The two horizontal centers are distinct, but a single q-translation identifies them. -/
-theorem centers_same_orbit (hq : ¬ IsOfFinOrder q) :
+theorem centers_same_orbit (hq : q ≠ 1) :
     centers q 0 ≠ centers q 1 ∧ centers q 1 = q * centers q 0 := by
   refine ⟨?_, by simp [centers]⟩
   change 1 ≠ q
-  exact fun h ↦ hq (h ▸ IsOfFinOrder.one)
+  exact hq.symm
 
 /-- A concrete multiplier in the rational field. -/
 def two : ℚˣ := Units.mk0 2 (by norm_num)
@@ -182,9 +183,8 @@ def two : ℚˣ := Units.mk0 2 (by norm_num)
 
 /-- The normal period can be taken to be the rational unit 2. -/
 theorem two_infinite : ¬ IsOfFinOrder two := by
-  intro h
-  have he := (Units.isOfFinOrder_val.mpr h).eq_one (by norm_num [two])
-  norm_num [two] at he
+  rw [← Units.isOfFinOrder_val, val_two]
+  exact TauCeti.not_isOfFinOrder_ofNat
 
 section Chart
 

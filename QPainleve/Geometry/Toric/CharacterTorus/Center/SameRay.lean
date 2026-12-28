@@ -63,7 +63,7 @@ theorem sameRaySeparated_of_isUnit_div
         exact hr b a (fun h ↦ hab (Subtype.ext h.symm)) (b.property.trans a.property.symm) l)
     rwa [zpow_zero, mul_one, mul_comm (ξ b)] at hu
   rw [mul_comm (t i), mul_comm (t j)]
-  apply FiniteOrbit.isUnit_sub_translate hq hξ
+  apply Units.isUnit_sub_translate hq hξ
     (i := ⟨i, rfl⟩) (j := ⟨j, hv.symm⟩) (m := m) (n := n)
   exact fun e ↦ hne (congrArg (fun pair ↦ (pair.1.val, pair.2)) e)
 

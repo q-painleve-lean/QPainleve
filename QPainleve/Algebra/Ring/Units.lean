@@ -53,7 +53,7 @@ theorem Units.isUnit_mul_zpow_sub_mul_zpow {S : Type*} [CommRing S]
     mul_left_comm (q ^ (n - m)), ← zpow_add, Int.sub_add_cancel] at he
   exact he
 
-namespace QPainleve.FiniteOrbit
+namespace Units
 
 variable {ι : Type*}
 
@@ -75,4 +75,4 @@ theorem isUnit_sub_translate
   · simp only [Units.val_mul]
     exact Units.isUnit_sub_of_orbit_separation (q := q) (fun l ↦ hξ i j hij l) m n
 
-end QPainleve.FiniteOrbit
+end Units
