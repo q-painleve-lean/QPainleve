@@ -41,14 +41,17 @@ variable {F G : C ⥤ D} [F.LaxMonoidal] [G.LaxMonoidal] (a : B ⟶ F.obj A) [Is
 
 /-- The action after base change consists of the scalar map, the tensor
 comparison and the image of the original action. -/
-@[reassoc] theorem baseChange_smul (M : Mod C A) :
+@[reassoc (attr := simp↓)] theorem baseChange_smul (M : Mod C A) :
     ModObj.smul (M := B) (X := ((baseChange F a).obj M).X) =
       a ▷ F.obj M.X ≫ μ F A M.X ≫ F.map (ModObj.smul (M := A) (X := M.X)) := by
   exact (scalarRestriction_smul a ((F.mapMod A).obj M).X).trans
     (congrArg (a ▷ F.obj M.X ≫ ·) (F.mapMod_obj_smul A M))
 
 omit [MonObj B] [IsMonHom a] [IsMonHom b] in
-private theorem intertwine (t : F ⟶ G) [NatTrans.IsMonoidal t] (h : a ≫ t.app A = b)
+/-- A monoidal transformation intertwines the transported actions after restriction
+of scalars whenever its component on the acting object identifies the scalar maps. -/
+theorem _root_.CategoryTheory.NatTrans.baseChange_intertwine
+    (t : F ⟶ G) [NatTrans.IsMonoidal t] (h : a ≫ t.app A = b)
     (M : Mod C A) :
     (a ▷ F.obj M.X ≫ μ F A M.X ≫ F.map (ModObj.smul (M := A) (X := M.X))) ≫ t.app M.X =
       B ◁ t.app M.X ≫ b ▷ G.obj M.X ≫ μ G A M.X ≫ G.map (ModObj.smul (M := A) (X := M.X)) := by
@@ -59,25 +62,47 @@ private theorem intertwine (t : F ⟶ G) [NatTrans.IsMonoidal t] (h : a ≫ t.ap
 
 variable (e : F ≅ G) [NatTrans.IsMonoidal e.hom] (h : a ≫ e.hom.app A = b)
 
-/-- A compatible monoidal isomorphism induces an isomorphism of base changes. -/
-def baseChangeIso : baseChange F a ≅ baseChange G b :=
-  NatIso.ofComponents (fun M ↦ Mod.mkIso (e.app M.X) (by
-    erw [baseChange_smul, baseChange_smul]
-    exact intertwine a b e.hom h M))
+section Lift
+
+variable {P Q : Mod C A ⥤ Mod D B}
+    (i : P ⋙ Mod.forget B ≅ Q ⋙ Mod.forget B)
+    (h : ∀ M, ModObj.smul (M := B) (X := (P.obj M).X) ≫ i.hom.app M =
+      B ◁ i.hom.app M ≫ ModObj.smul (M := B) (X := (Q.obj M).X))
+
+private def liftIso : P ≅ Q :=
+  NatIso.ofComponents (fun M ↦ Mod.mkIso (i.app M) (h M))
     (fun f ↦ hom_ext _ _ (by
       erw [comp_hom, comp_hom, mkIso_hom_hom, mkIso_hom_hom]
-      exact e.hom.naturality f.hom))
+      exact i.hom.naturality f))
+
+private theorem liftIso_hom_app_hom (M : Mod C A) :
+    ((liftIso i h).hom.app M).hom = i.hom.app M := by
+  simp only [liftIso, NatIso.ofComponents_hom_app]
+  erw [mkIso_hom_hom]
+  rfl
+
+private theorem liftIso_inv_app_hom (M : Mod C A) :
+    ((liftIso i h).inv.app M).hom = i.inv.app M := by
+  simp only [liftIso, NatIso.ofComponents_inv_app]
+  erw [mkIso_inv_hom]
+  rfl
+
+end Lift
+
+/-- A compatible monoidal isomorphism induces an isomorphism of base changes. -/
+def baseChangeIso : baseChange F a ≅ baseChange G b :=
+  liftIso (Functor.isoWhiskerLeft (Mod.forget A) e) (fun M ↦ by
+    erw [baseChange_smul, baseChange_smul]
+    exact NatTrans.baseChange_intertwine a b e.hom h M)
 
 @[simp] theorem baseChangeIso_hom_app_hom (M : Mod C A) :
     ((baseChangeIso a b e h).hom.app M).hom = e.hom.app M.X := by
-  simp only [baseChangeIso, NatIso.ofComponents_hom_app]
-  erw [mkIso_hom_hom]
+  erw [baseChangeIso, liftIso_hom_app_hom]
   rfl
 
 @[simp] theorem baseChangeIso_inv_app_hom (M : Mod C A) :
     ((baseChangeIso a b e h).inv.app M).hom = e.inv.app M.X := by
-  simp only [baseChangeIso, NatIso.ofComponents_inv_app]
-  erw [mkIso_inv_hom]
+  erw [baseChangeIso, liftIso_inv_app_hom]
   rfl
 
 end
@@ -89,24 +114,19 @@ variable {F : C ⥤ C} [F.LaxMonoidal] (a : A ⟶ F.obj A) [IsMonHom a]
 
 /-- A compatible comparison to the identity lifts to the identity on modules. -/
 def baseChangeId : baseChange F a ≅ 𝟭 (Mod C A) :=
-  NatIso.ofComponents (fun M ↦ Mod.mkIso (e.app M.X) (by
+  liftIso (Functor.isoWhiskerLeft (Mod.forget A) e) (fun M ↦ by
     erw [baseChange_smul]
-    have H := intertwine a (𝟙 A) e.hom h M
-    simpa only [Functor.id_obj, Functor.id_map, id_μ, id_whiskerRight, Category.id_comp] using! H))
-    (fun f ↦ hom_ext _ _ (by
-      erw [comp_hom, comp_hom, mkIso_hom_hom, mkIso_hom_hom]
-      exact e.hom.naturality f.hom))
+    have H := NatTrans.baseChange_intertwine a (𝟙 A) e.hom h M
+    simpa only [Functor.id_obj, Functor.id_map, id_μ, id_whiskerRight, Category.id_comp] using! H)
 
 @[simp] theorem baseChangeId_hom_app_hom (M : Mod C A) :
     ((baseChangeId a e h).hom.app M).hom = e.hom.app M.X := by
-  simp only [baseChangeId, NatIso.ofComponents_hom_app]
-  erw [mkIso_hom_hom]
+  erw [baseChangeId, liftIso_hom_app_hom]
   rfl
 
 @[simp] theorem baseChangeId_inv_app_hom (M : Mod C A) :
     ((baseChangeId a e h).inv.app M).hom = e.inv.app M.X := by
-  simp only [baseChangeId, NatIso.ofComponents_inv_app]
-  erw [mkIso_inv_hom]
+  erw [baseChangeId, liftIso_inv_app_hom]
   rfl
 
 end
@@ -121,28 +141,23 @@ variable {F : C ⥤ D} {G : D ⥤ E} {H : C ⥤ E}
 
 /-- A comparison to a composite lifts to the two successive base changes. -/
 def baseChangeComp : baseChange H c ≅ baseChange F a ⋙ baseChange G b :=
-  NatIso.ofComponents (fun M ↦ Mod.mkIso (e.app M.X) (by
+  liftIso (Functor.isoWhiskerLeft (Mod.forget A) e) (fun M ↦ by
     erw [baseChange_smul c, baseChange_smul b ((baseChange F a).obj M), baseChange_smul a]
-    have t := intertwine c (b ≫ G.map a) e.hom h M
+    have t := NatTrans.baseChange_intertwine c (b ≫ G.map a) e.hom h M
     change (c ▷ H.obj M.X ≫ μ H A M.X ≫ H.map (ModObj.smul (M := A) (X := M.X))) ≫
       e.hom.app M.X = R ◁ e.hom.app M.X ≫ b ▷ G.obj (F.obj M.X) ≫ μ G B (F.obj M.X) ≫
         G.map (a ▷ F.obj M.X ≫ μ F A M.X ≫ F.map (ModObj.smul (M := A) (X := M.X)))
     simpa only [comp_μ, Functor.comp_obj, Functor.comp_map, comp_whiskerRight,
-      Category.assoc, μ_natural_left_assoc, Functor.map_comp] using t))
-    (fun f ↦ hom_ext _ _ (by
-      erw [comp_hom, comp_hom, mkIso_hom_hom, mkIso_hom_hom]
-      exact e.hom.naturality f.hom))
+      Category.assoc, μ_natural_left_assoc, Functor.map_comp] using t)
 
 @[simp] theorem baseChangeComp_hom_app_hom (M : Mod C A) :
     ((baseChangeComp a b c e h).hom.app M).hom = e.hom.app M.X := by
-  simp only [baseChangeComp, NatIso.ofComponents_hom_app]
-  erw [mkIso_hom_hom]
+  erw [baseChangeComp, liftIso_hom_app_hom]
   rfl
 
 @[simp] theorem baseChangeComp_inv_app_hom (M : Mod C A) :
     ((baseChangeComp a b c e h).inv.app M).hom = e.inv.app M.X := by
-  simp only [baseChangeComp, NatIso.ofComponents_inv_app]
-  erw [mkIso_inv_hom]
+  erw [baseChangeComp, liftIso_inv_app_hom]
   rfl
 
 end

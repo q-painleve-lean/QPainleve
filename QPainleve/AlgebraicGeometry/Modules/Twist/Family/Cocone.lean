@@ -21,7 +21,7 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules.WeightDiagram
 
 variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{u}} (p : Cocone S)
-    {M : Type} [AddMonoid M] (L : Discrete M ⥤ p.pt.Modules) [L.LaxMonoidal]
+    {M : Type*} [AddMonoid M] (L : Discrete M ⥤ p.pt.Modules) [L.LaxMonoidal]
 
 /-- Pull a family of weights back along all legs of a cocone. The change of
 weights is induced by the commuting triangle of maps to the vertex. -/

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.BaseChange
-public import TauCeti.CategoryTheory.Bicategory.Functor.Cat.Monoidal
+public import QPainleve.CategoryTheory.Bicategory.Monoidal.Composition
 public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete
 public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.Pseudo
 import TauCeti.CategoryTheory.Bicategory.Functor.Cat
@@ -21,7 +21,7 @@ restriction of scalars even when the comparison is not invertible.
 
 public noncomputable section
 
-open CategoryTheory Bicategory MonoidalCategory Functor.LaxMonoidal
+open CategoryTheory Bicategory
 open scoped CategoryTheory.Obj
 
 namespace CategoryTheory.Pseudofunctor
@@ -46,9 +46,8 @@ class HasMonoidalComparisons : Prop where
 instance {H : LocallyDiscrete B ⥤ᵖ Cat.{v, u}} [∀ X, MonoidalCategory (H.obj X)]
     [∀ {X Y} (f : X ⟶ Y), (H.map f).toFunctor.Monoidal] [H.IsMonoidal] :
     H.HasMonoidalComparisons where
-  mapId X := ⟨IsMonoidal.ε_comp_mapId_hom_app X,
-    fun M N ↦ (IsMonoidal.μ_comp_mapId_hom_app M N).trans (Category.comp_id _).symm⟩
-  mapComp f g := ⟨IsMonoidal.ε_comp_mapComp_hom_app f g, IsMonoidal.μ_comp_mapComp_hom_app f g⟩
+  mapId := H.isMonoidal_mapId_hom
+  mapComp := H.isMonoidal_mapComp_hom
 
 /-- Monoid objects with compatible maps from the new scalars to the old
 scalars transported along each arrow. -/

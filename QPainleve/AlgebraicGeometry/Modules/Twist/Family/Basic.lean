@@ -28,7 +28,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {C : Type*} [Category* C] (S : C ⥤ Scheme.{u}) (M : Type) [AddMonoid M]
+variable {C : Type*} [Category* C] (S : C ⥤ Scheme.{u}) (M : Type*) [AddMonoid M]
 
 /-- Multiplicative families of weight spaces varying over a diagram of schemes.
 Neither the products nor the transitions need to be isomorphisms. -/
@@ -56,7 +56,7 @@ namespace WeightDiagram
 
 attribute [instance] lax monoidal
 
-variable {S M} [DecidableEq M] (D : WeightDiagram S M)
+variable {S} {M : Type} [AddMonoid M] [DecidableEq M] (D : WeightDiagram S M)
     (a : ∀ X, Multiplicative M → Multiplicative M → Γ(S.obj X, ⊤)ˣ)
     [∀ X, IsFactorSet (a X)]
     (h : ∀ {X Y : C} (f : X ⟶ Y) i j, (S.map f).appTop (a Y i j) = (a X i j : Γ(S.obj X, ⊤)))

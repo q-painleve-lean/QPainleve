@@ -84,7 +84,8 @@ theorem eq_twistedTotalBaseChange_iff
 
 /-- The action of a new weight is the old homogeneous action pulled back
 and precomposed with the map on that weight. -/
-@[reassoc] theorem ιTwistedTotal_baseChange_smul (m : M) (W : Mod Y.Modules (twistedTotal L a).X) :
+@[reassoc (attr := simp↓)]
+theorem ιTwistedTotal_baseChange_smul (m : M) (W : Mod Y.Modules (twistedTotal L a).X) :
     letI : IsMonHom (N := (pullback f).obj (twistedTotal L a).X)
       (twistedTotalBaseChange a b h τ).hom := (twistedTotalBaseChange a b h τ).isMonHom_hom
     let V := (Mod.baseChange (pullback f) (twistedTotalBaseChange a b h τ).hom).obj W
