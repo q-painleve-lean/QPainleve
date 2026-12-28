@@ -39,7 +39,7 @@ local notation "P" => dividedColumn f a w b c
   simp [dividedColumn]
 
 /-- Every intervening column is a shifted power. -/
-theorem dividedColumn_of_ne (i : Fin (n + 2)) (h : i ≠ 0) (h' : i ≠ Fin.last (n + 1)) :
+@[simp] theorem dividedColumn_of_ne (i : Fin (n + 2)) (h : i ≠ 0) (h' : i ≠ Fin.last (n + 1)) :
     P i = X ^ i.val - C (c i) := by simp [dividedColumn, h, h']
 
 variable {f} (hf : f.Monic) (hd : f.natDegree = n + 2)

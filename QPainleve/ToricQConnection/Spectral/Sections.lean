@@ -43,7 +43,7 @@ def pointSection (i : Fin (n + 2)) : Dual (AdjoinRoot f) (pointIdeal f ξ w) :=
   simp [pointSection]
 
 /-- Every intervening section is multiplication by a corrected power. -/
-theorem pointSection_of_ne (i : Fin (n + 2)) (h : i ≠ 0) (h' : i ≠ Fin.last (n + 1)) :
+@[simp] theorem pointSection_of_ne (i : Fin (n + 2)) (h : i ≠ 0) (h' : i ≠ Fin.last (n + 1)) :
     pointSection hf hp l μ γ i = (root f ^ i.val - of f (C (μ ^ i.val))) • incl := by
   simp [pointSection, h, h']
 
@@ -100,7 +100,7 @@ local notation "B" => pointBasis hf hd φ hξ hl w μ γ
   simp [pointBasis, polar_eq, map_divByMonic _ (monic_X_sub_C _)]
 
 /-- Between the first and last entries one has the shifted powers. -/
-theorem pointBasis_of_ne (i : Fin (n + 2)) (h : i ≠ 0) (h' : i ≠ Fin.last (n + 1)) :
+@[simp] theorem pointBasis_of_ne (i : Fin (n + 2)) (h : i ≠ 0) (h' : i ≠ Fin.last (n + 1)) :
     B i = root (f.map φ) ^ i.val - of (f.map φ) (φ (C (μ ^ i.val))) := by
   simp [pointBasis, dividedColumn_of_ne _ _ _ _ _ i h h', h']
 
