@@ -8,7 +8,6 @@ module
 public import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.Pseudofunctor
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Diagram
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Arrows
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.BaseChange
 
 /-!
 # Ordered filtrations over a diagram of schemes

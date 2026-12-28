@@ -83,20 +83,14 @@ theorem baseChange_grade_operator (u : Γ(T, ⊤))
   rw [(X.property.flags i).map_intervalOperator (presentation X i) f hz]
   have hf := (X.property.flags i).on_pulledPresentation (presentation X i) f hz
   let P := (presentation X i).pulledPresentation f hz
-  have e := mapsTo_baseChangeGradeIso f a hp hbt X i
-  by_cases hn : n i = 0
-  · exact (hf.isZero_interval P hn).eq_of_src _ _
-  have : NeZero (n i) := ⟨hn⟩
-  have h := (P.mapsTo_globalSectionsSmul u).comp ((hf.mapsTo_intervalOperator P).comp e)
-  refine h.unique ?_
-  have h' := e.comp ((((F).obj X).property.flags i).mapsTo_intervalOperator
-    (presentation ((F).obj X) i))
-  erw [Category.comp_id]
-  have hop := Action.operator_restrict (((pullback f).mapMod A).obj X.obj.W) a (c i)
-  rw [hb, Action.operator_smul, Action.operator_map] at hop
-  erw [Category.id_comp] at h'
-  erw [← hop]
-  exact h'
+  rw [← Category.assoc, ← hf.intervalOperator_smul P u]
+  refine (hf.smul u).intervalOperator_comp P (((F).obj X).property.flags i)
+    (mapsTo_baseChangeGradeIso f a hp hbt X i) ?_
+  erw [Category.comp_id, Category.id_comp]
+  symm
+  refine (Action.operator_restrict _ a _).trans ?_
+  erw [hb, Action.operator_smul, Action.operator_map f X.obj.W]
+  rfl
 
 /-- The grade comparison is natural in arrows of ordered diagrams. -/
 theorem baseChangeGradeIso_naturality {Z : Ordered j w b t d} (g : X ⟶ Z) :

@@ -62,7 +62,7 @@ instance faithful_forgetLabelsOfProperty_app (X : LocallyDiscrete B) :
 
 @[simp] theorem forgetLabelsOfProperty_naturality_hom_app (f : X ⟶ Y)
     (M : P.Obj X) :
-    (((forgetLabelsOfProperty.{u,v,w,w'} A P).naturality f).hom.toNatTrans.app M).hom =
+    ((forgetLabelsOfProperty.{u,v,w,w'} A P).naturality f).hom.toNatTrans.app M =
       eqToHom (by
         rw [Cat.Hom.comp_toFunctor, Cat.Hom.comp_toFunctor,
           forgetLabelsOfProperty_app_toFunctor.{u,v,w,w'},
@@ -73,11 +73,11 @@ instance faithful_forgetLabelsOfProperty_app (X : LocallyDiscrete B) :
   erw [forgetLabels_naturality_hom_app.{u,v,w,w'},
     show ((P.ι.naturality f).hom.toNatTrans.app M) = 𝟙 _ from rfl,
     Functor.map_id, Category.id_comp]
-  exact eqToHom_map (Mod.forget _) _
+  rfl
 
 @[simp] theorem forgetLabelsOfProperty_naturality_inv_app (f : X ⟶ Y)
     (M : P.Obj X) :
-    (((forgetLabelsOfProperty.{u,v,w,w'} A P).naturality f).inv.toNatTrans.app M).hom =
+    ((forgetLabelsOfProperty.{u,v,w,w'} A P).naturality f).inv.toNatTrans.app M =
       eqToHom (by
         rw [Cat.Hom.comp_toFunctor, Cat.Hom.comp_toFunctor,
           forgetLabelsOfProperty_app_toFunctor.{u,v,w,w'},
@@ -88,6 +88,6 @@ instance faithful_forgetLabelsOfProperty_app (X : LocallyDiscrete B) :
   erw [forgetLabels_naturality_inv_app.{u,v,w,w'},
     show ((P.ι.naturality f).inv.toNatTrans.app M) = 𝟙 _ from rfl,
     Functor.map_id, Category.comp_id]
-  exact eqToHom_map (Mod.forget _) _
+  rfl
 
 end CategoryTheory.Pseudofunctor.MonoidFamily

@@ -66,7 +66,7 @@ theorem forget_app_toFunctor (X : LocallyDiscrete Cᵒᵖ) :
   exact Functor.congr_hom (E.forget_app_toFunctor.{u,v} w d e (O X)) a
 
 @[simp] theorem forget_naturality_hom_app (f : X ⟶ Y) (M : F Y) :
-    (((E.forget.{u,v} w d e).naturality f.op.toLoc).hom.toNatTrans.app M).hom =
+    ((E.forget.{u,v} w d e).naturality f.op.toLoc).hom.toNatTrans.app M =
       eqToHom (by
         rw [Cat.Hom.comp_toFunctor, Cat.Hom.comp_toFunctor, forget_app_toFunctor.{u,v},
           forget_app_toFunctor.{u,v}]
@@ -75,7 +75,7 @@ theorem forget_app_toFunctor (X : LocallyDiscrete Cᵒᵖ) :
     max u v, v, 0} A (E.property w d e) f.op.toLoc M
 
 @[simp] theorem forget_naturality_inv_app (f : X ⟶ Y) (M : F Y) :
-    (((E.forget.{u,v} w d e).naturality f.op.toLoc).inv.toNatTrans.app M).hom =
+    ((E.forget.{u,v} w d e).naturality f.op.toLoc).inv.toNatTrans.app M =
       eqToHom (by
         rw [Cat.Hom.comp_toFunctor, Cat.Hom.comp_toFunctor, forget_app_toFunctor.{u,v},
           forget_app_toFunctor.{u,v}]

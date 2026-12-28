@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.BaseChange
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Basic
 import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
