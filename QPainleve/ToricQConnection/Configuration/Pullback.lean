@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Configuration.Reconstruction
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Pullback.Coherence
+public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Pullback.Evaluation
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Unit
 
 /-!
@@ -148,8 +149,7 @@ theorem boundaryEvaluation_overMapPullback :
   apply WeightEvaluation.EquivariantUnit.ext
   funext T p
   have H := congrFun (evaluationTuple_pullEvaluations k o v a A.left ev T p) i
-  erw [evaluationTuple_boundaryEvaluation, Sheaf.Torsor.mapOrigin_def,
-    evaluationTuple_apply] at H
+  erw [evaluationTuple_boundaryEvaluation, evaluationTuple_apply] at H
   erw [boundaryEvaluation_coordinate, centerUnit_app, centerTuple_overMapPullback]
   exact H.symm
 

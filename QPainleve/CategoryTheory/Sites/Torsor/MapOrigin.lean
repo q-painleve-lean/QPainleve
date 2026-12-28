@@ -32,6 +32,32 @@ def mapOrigin (T : Over V.left) (p : (P₂).sheaf.obj.obj (op T)) :
     (P₁).sheaf.obj.obj (op ((D).obj T)) :=
   P.sheaf.obj.map ((cmp).inv.app T).op p
 
+/-- The slice comparison identifies origins bijectively on each test object. -/
+def mapOriginEquiv (T : Over V.left) :
+    (P₂).sheaf.obj.obj (op T) ≃ (P₁).sheaf.obj.obj (op ((D).obj T)) :=
+  (P.sheaf.obj.mapIso ((cmp).app T).op).toEquiv.symm
+
+/-- The forward comparison evaluates by changing the origin. -/
+theorem mapOriginEquiv_apply (T : Over V.left) (p : (P₂).sheaf.obj.obj (op T)) :
+    mapOriginEquiv a P T p = mapOrigin a P T p := by rfl
+
+/-- The inverse comparison restricts along the forward map of iterated slices. -/
+theorem mapOriginEquiv_symm_apply (T : Over V.left)
+    (p : (P₁).sheaf.obj.obj (op ((D).obj T))) :
+    (mapOriginEquiv a P T).symm p = P.sheaf.obj.map ((cmp).hom.app T).op p := by rfl
+
+/-- Lift a changed origin back to the same test object. -/
+@[simp↓] theorem mapOriginEquiv_symm_mapOrigin (T : Over V.left)
+    (p : (P₂).sheaf.obj.obj (op T)) :
+    (mapOriginEquiv a P T).symm (mapOrigin a P T p) = p :=
+  (mapOriginEquiv a P T).symm_apply_apply p
+
+/-- Changing the origin of a lift recovers the original point. -/
+@[simp↓] theorem mapOrigin_mapOriginEquiv_symm (T : Over V.left)
+    (p : (P₁).sheaf.obj.obj (op ((D).obj T))) :
+    mapOrigin a P T ((mapOriginEquiv a P T).symm p) = p :=
+  (mapOriginEquiv a P T).apply_symm_apply p
+
 /-- The change of origin is restriction along the comparison of iterated slices. -/
 theorem mapOrigin_def (T : Over V.left) (p : (P₂).sheaf.obj.obj (op T)) :
     mapOrigin a P T p = P.sheaf.obj.map ((cmp).inv.app T).op p := by rfl

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Evaluation
 public import QPainleve.ToricQConnection.Configuration.Stack
+public import QPainleve.CategoryTheory.Sites.Torsor.MapOrigin
 
 /-!
 # Boundary evaluations on toric configurations
@@ -247,8 +248,8 @@ local notation "P'" => Sheaf.Torsor.restrict (fppfTopology.over V.left)
 at the same origin, identified through the equivalence of slice sites. -/
 theorem centerTuple_overMapPullback (T : Over V.left) (p : (P').sheaf.obj.obj (op T)) :
     centerTuple k o v d roots A' T p =
-      t ((Over.map a.left).obj T)
-        (A.left.sheaf.obj.map ((Over.iteratedSliceBackwardNaturalityIso a).inv.app T).op p) := by
+      t ((Over.map a.left).obj T) (Sheaf.Torsor.mapOrigin a A.left T p) := by
+  erw [Sheaf.Torsor.mapOrigin_def a A.left T p]
   apply Subtype.ext
   funext i
   unfold centerTuple
