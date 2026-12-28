@@ -39,6 +39,10 @@ abbrev StableOrdered := ObjectProperty.FullSubcategory (IsStableOrdered j w b t 
 
 variable {j w b t d}
 
+/-- Full inclusion into the ordered groupoid, keeping all the labels. -/
+abbrev StableOrdered.forget : StableOrdered j w b t d ⥤ Ordered j w b t d :=
+  ObjectProperty.ιOfLE (fun _ h ↦ h.toIsOrdered)
+
 /-- Both index conditions are intrinsic to the labelled module. -/
 instance : ObjectProperty.IsClosedUnderIsomorphisms (IsStableOrdered j w b t d) where
   of_iso {X Z} e h := by

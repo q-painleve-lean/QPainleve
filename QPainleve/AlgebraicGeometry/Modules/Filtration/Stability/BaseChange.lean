@@ -8,13 +8,13 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.Geometric
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.Comparison
 import QPainleve.AlgebraicGeometry.Modules.LocalSections
-import QPainleve.CategoryTheory.Monoidal.Functor.MonObj
+import TauCeti.CategoryTheory.Monoidal.Grp.OfMap
 
 /-! # Geometric index stability under arbitrary base change -/
 
 public noncomputable section
 
-open CategoryTheory MonoidalCategory
+open CategoryTheory MonoidalCategory MonObj
 open scoped CategoryTheory.Obj
 
 universe u
@@ -25,6 +25,12 @@ variable {Y T : Scheme.{u}} {A : Y.Modules} {B : T.Modules} [MonObj A] [MonObj B
     {I : Type*} {W : Mod Y.Modules A} {P : I → Subobject W.X}
     (f : T ⟶ Y) (a : B ⟶ (pullback f).obj A) [IsMonHom a]
 
+private theorem isMonHom_pullbackComp {S : Scheme.{u}} (x : S ⟶ T) :
+    IsMonHom (M := (pullback x).obj ((pullback f).obj A)) ((pullbackComp x f).hom.app A) :=
+  NatTrans.isMonHom_app (F := pullback f ⋙ pullback x) (G := pullback (x ≫ f)) (X := A)
+    (hF := Functor.monObjObj (F := pullback x) ((pullback f).obj A))
+    (one := η[A]) (mul := μ[A]) (pullbackComp x f).hom (by simp) (by simp) (by simp) (by simp)
+
 /-- Pullback preserves stability if the change of acting algebra is epi.
 On a geometric point every section then lifts, including sections that
 do not come from the original base. -/
@@ -33,7 +39,7 @@ theorem GeometricallyIndexStable.baseChange (h : GeometricallyIndexStable W P) [
       (fun i ↦ pulled f (P i)) := by
   erw [geometricallyIndexStable_iff] at h ⊢
   intro K _ _ x
-  have := NatTrans.isMonHom_app_of_comp (pullbackComp x f).hom A
+  have hcomp := isMonHom_pullbackComp (A := A) f x
   let c := (pullback x).map a ≫ (pullbackComp x f).hom.app A
   refine (isStableOn_pullback_baseChange_iff _ W P a x c rfl).mpr ?_
   apply (h (x ≫ f)).restrict c
@@ -52,7 +58,7 @@ theorem GeometricallyIndexStable.comp
     IsStableOn (K := K) (moduleSpecΓFunctor (R := .of K))
       (((pullback (x ≫ f)).mapMod A).obj W) (fun i ↦ pulled (x ≫ f) (P i)) := by
   erw [geometricallyIndexStable_iff] at h
-  have := NatTrans.isMonHom_app_of_comp (pullbackComp x f).hom A
+  have hcomp := isMonHom_pullbackComp (A := A) f x
   let c := (pullback x).map a ≫ (pullbackComp x f).hom.app A
   exact IsStableOn.of_restrict c ((isStableOn_pullback_baseChange_iff _ W P a x c rfl).mp (h x))
 

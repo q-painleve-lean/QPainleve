@@ -50,10 +50,6 @@ theorem IsStableOrdered.baseChange {X : RayDiagram n A} (h : IsStableOrdered j w
 
 namespace StableOrdered
 
-/-- Full inclusion into the ordered groupoid, keeping all the labels. -/
-abbrev forget : StableOrdered j w b t d ⥤ Ordered j w b t d :=
-  ObjectProperty.ιOfLE (fun _ h ↦ h.toIsOrdered)
-
 /-- Pullback of stable ordered diagrams. -/
 @[expose] def baseChange : StableOrdered j w b t d ⥤ StableOrdered k w c s d :=
   ObjectProperty.lift (IsStableOrdered k w c s d)
