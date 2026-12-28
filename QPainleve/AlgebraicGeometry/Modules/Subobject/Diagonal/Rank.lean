@@ -68,6 +68,15 @@ theorem HasDiagonalRank.of_le (hu : HasDiagonalRank U r) (h : U ≤ V)
       (TauCeti.cokernelSequence_shortExact (ofLE _ _ (iInf_mono h))) hu.rank
       (isVectorBundleOfRank_quotientIntersection h hg)⟩
 
+/-- At a smaller family of steps, epimorphy of the diagonal suffices
+to recover the rank from a known larger intersection and the intervals. -/
+theorem HasDiagonalRank.of_ge (hv : HasDiagonalRank V r) (h : U ≤ V) (hu : Epi (quotientDiagonal U))
+    (hg : ∀ i, isVectorBundleOfRank Y (d i) (cokernel (ofLE _ _ (h i)))) :
+    HasDiagonalRank U (r - ∑ i, d i) :=
+  ⟨hu, isVectorBundleOfRank_X₁_of_shortExact
+    (TauCeti.cokernelSequence_shortExact (ofLE _ _ (iInf_mono h))) hv.rank
+    (isVectorBundleOfRank_quotientIntersection h hg)⟩
+
 omit [Fintype I] in
 /-- For an epic diagonal the image of the kernel is the new kernel. Thus it
 suffices to check injectivity of this single inclusion for base change. -/
@@ -76,11 +85,8 @@ theorem HasDiagonalRank.baseChange [Finite I] (hu : HasDiagonalRank U r) (g : T 
     HasDiagonalRank (fun i ↦ pulled g (U i)) r := by
   have := hu.epi
   refine ⟨epi_quotientDiagonal_pulled U g, ?_⟩
-  have he : pulled g (⨅ i, U i) = ⨅ i, pulled g (U i) := by
-    simp only [pulled_eq_imageSubobject]
-    exact (preservesIntersection_iff U).mp
-      (preservesIntersection_of_epi_quotientDiagonal U) g
-  exact (isVectorBundleOfRank T r).prop_of_iso (pulledInfIso g he hm)
+  exact (isVectorBundleOfRank T r).prop_of_iso
+    (pulledInfIso g (pulled_iInf_of_epi_quotientDiagonal U g) hm)
     (isVectorBundleOfRank_pullback g hu.rank)
 
 omit [Fintype I] in
