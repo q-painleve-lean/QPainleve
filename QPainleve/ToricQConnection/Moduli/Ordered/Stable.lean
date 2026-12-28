@@ -18,7 +18,7 @@ open CategoryTheory AlgebraicGeometry Opposite MonoidalCategory Multiplicative
 open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme
 open AlgebraicGeometry.Scheme.Modules.Filtration RayDiagram
 open scoped CategoryTheory.Pseudofunctor.CoGrothendieck CategoryTheory.Obj
-open Function (FiberOrder fiberSize)
+open Function (FiberOrder occCount)
 
 namespace QPainleve.ToricQConnection.configurationStack
 
@@ -32,7 +32,7 @@ local notation "wt" => fun (m : Module.Dual ℤ N) (ρ : Set.range v) ↦ m ρ.v
 variable (s : FiberOrder v) (r : I → ℕ)
 
 local notation "D" => rayDiagram k o v d roots s
-local notation "rk" => fun (ρ : Set.range v) (l : Fin (fiberSize v ρ)) ↦ r (Subtype.val (s ρ l))
+local notation "rk" => fun (ρ : Set.range v) (l : Fin (occCount v ρ.val)) ↦ r (Subtype.val (s ρ l))
 
 open Bicategory CategoryTheory.Pseudofunctor.CoGrothendieck
 open CategoryTheory.Functor CategoryTheory.Pseudofunctor.StrongTrans
@@ -75,7 +75,7 @@ variable {U V : Over (Spec (CommRingCat.of k))}
 local notation "pair" => totalPair Ω x P M
 
 /-- Pullback of a stable pair pulls back every integer and flag step. -/
-theorem stablePair_pullback_step (i : RayIndex (fiberSize v)) :
+theorem stablePair_pullback_step (i : RayIndex (fun ρ : Set.range v ↦ occCount v ρ.val)) :
     (Fiber.fiberInclusion.obj (((W).map f.op.toLoc).toFunctor.obj pair)).fiber.obj.step i () =
       pulled f.left (M.obj.step i ()) :=
   (pulled_eq_imageSubobject f.left (M.obj.step i ())).symm

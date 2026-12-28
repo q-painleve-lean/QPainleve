@@ -21,7 +21,7 @@ open CategoryTheory AlgebraicGeometry Opposite MonoidalCategory Multiplicative
 open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme
 open AlgebraicGeometry.Scheme.Modules.Filtration RayDiagram
 open scoped CategoryTheory.Pseudofunctor.CoGrothendieck CategoryTheory.Obj
-open Function (FiberOrder fiberSize)
+open Function (FiberOrder occCount)
 
 namespace QPainleve.ToricQConnection.configurationStack
 
@@ -37,7 +37,7 @@ local notation "F" => chartFunctor k o v d ∅
 local notation "D" => rayDiagram k o v d ∅ s (fun _ ↦ Function.FiberOrder.first s)
 local notation "wt" => fun (m : Module.Dual ℤ N) (ρ : Set.range v) ↦ m ρ.val
 local notation "r" => fun i ↦ Int.toNat (d.val i)
-local notation "rk" => fun (ρ : Set.range v) (l : Fin (fiberSize v ρ)) ↦ r (Subtype.val (s ρ l))
+local notation "rk" => fun (ρ : Set.range v) (l : Fin (occCount v ρ.val)) ↦ r (Subtype.val (s ρ l))
 
 /-- The stable groupoids on the framed base with no root exclusion.
 For the positive radical relation the rank at label i is exactly dᵢ. -/
@@ -55,7 +55,7 @@ theorem framedStable_obj (U : Over B) :
 /-- All labels at once, including the inverse images of the ordered
 flags, pull back by taking the images of their pullbacks. -/
 theorem framedStable_map_step {U V : Over B} (f : U ⟶ V) (M : (P).obj ⟨op V⟩)
-    (i : RayIndex (fiberSize v)) :
+    (i : RayIndex (fun ρ : Set.range v ↦ occCount v ρ.val)) :
     (((P).map f.op.toLoc).toFunctor.obj M).obj.step i () =
       pulled f.left.left (M.obj.step i ()) :=
   (pulled_eq_imageSubobject f.left.left (M.obj.step i ())).symm

@@ -18,7 +18,7 @@ public noncomputable section
 open CategoryTheory AlgebraicGeometry Opposite MonoidalCategory Multiplicative
 open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme
 open scoped CategoryTheory.Pseudofunctor.CoGrothendieck CategoryTheory.Obj
-open Function (FiberOrder fiberSize)
+open Function (FiberOrder occCount)
 
 namespace QPainleve.ToricQConnection.configurationStack
 
@@ -32,21 +32,21 @@ variable (s : FiberOrder v) (X : ∫ᶜ (configurationStack k o v d roots))
     (a : ∀ ρ : Set.range v, {i // v i = ρ.val})
 
 /-- The eigenvalues relative to one marked evaluation on each ray. -/
-def rayScalar (ρ : Set.range v) (l : Fin (fiberSize v ρ)) : Γ(X.base.left, ⊤) :=
+def rayScalar (ρ : Set.range v) (l : Fin (occCount v ρ.val)) : Γ(X.base.left, ⊤) :=
   ↑(relativeUnit (E X.fiber ρ.val (a ρ).val (a ρ).property)
     (E X.fiber ρ.val (s ρ l).val (s ρ l).property))
 
 local notation "t" => rayScalar k o v d roots s
 
 /-- The eigenvalue is the ratio of the label evaluation to the chosen reference. -/
-theorem rayScalar_eq_relativeUnit (ρ : Set.range v) (l : Fin (fiberSize v ρ)) :
+theorem rayScalar_eq_relativeUnit (ρ : Set.range v) (l : Fin (occCount v ρ.val)) :
     t X a ρ l = ↑(relativeUnit (E X.fiber ρ.val (a ρ).val (a ρ).property)
       (E X.fiber ρ.val (s ρ l).val (s ρ l).property)) := by rfl
 
 /-- The scalar is the period of the difference from the reference label.
 The sign is fixed by the convention that the period is the ratio of
 the new coordinate to the reference coordinate. -/
-theorem rayScalar_eq_period (ρ : Set.range v) (l : Fin (fiberSize v ρ)) :
+theorem rayScalar_eq_period (ρ : Set.range v) (l : Fin (occCount v ρ.val)) :
     t X a ρ l = ↑(periods k o v d roots X.fiber
       (ofAdd (QPainleve.Toric.labelDifference v
         ((a ρ).property.trans (s ρ l).property.symm)))) := by
@@ -57,7 +57,7 @@ variable (b : ∀ ρ : Set.range v, {i // v i = ρ.val})
 
 /-- The factor relating two normalized lists is the same unit that
 relates the corresponding boundary operators. -/
-theorem rayScalar_change (ρ : Set.range v) (l : Fin (fiberSize v ρ)) :
+theorem rayScalar_change (ρ : Set.range v) (l : Fin (occCount v ρ.val)) :
     t X b ρ l = t X a ρ l *
       ↑(relativeUnit (E X.fiber ρ.val (b ρ).val (b ρ).property)
         (E X.fiber ρ.val (a ρ).val (a ρ).property)) := by
@@ -66,7 +66,7 @@ theorem rayScalar_change (ρ : Set.range v) (l : Fin (fiberSize v ρ)) :
 
 variable {X} {Y : ∫ᶜ (configurationStack k o v d roots)} (f : X ⟶ Y)
 
-@[simp↓] theorem rayScalar_map (ρ : Set.range v) (l : Fin (fiberSize v ρ)) :
+@[simp↓] theorem rayScalar_map (ρ : Set.range v) (l : Fin (occCount v ρ.val)) :
     f.base.left.appTop (t Y a ρ l) = t X a ρ l := by
   exact congrArg Units.val (rayEvaluation_ratio_map k o v d roots
     (a ρ).property (s ρ l).property f)

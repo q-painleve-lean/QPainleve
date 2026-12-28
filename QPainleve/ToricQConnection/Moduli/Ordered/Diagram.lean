@@ -17,7 +17,7 @@ open CategoryTheory AlgebraicGeometry Opposite MonoidalCategory Multiplicative
 open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme
 open AlgebraicGeometry.Scheme.Modules.Filtration RayDiagram
 open scoped CategoryTheory.Pseudofunctor.CoGrothendieck CategoryTheory.Obj
-open Function (FiberOrder fiberSize)
+open Function (FiberOrder occCount)
 
 namespace QPainleve.ToricQConnection.configurationStack
 
@@ -40,7 +40,7 @@ local notation "t" => rayScalar k o v d roots s
 
 /-- The ordered data with an arbitrary reference at each vertex.
 References need not be compatible with pullback. -/
-def rayDiagram : OrderedDiagram A (fiberSize v) (Module.Dual ℤ N) where
+def rayDiagram : OrderedDiagram A (fun ρ : Set.range v ↦ occCount v ρ.val) (Module.Dual ℤ N) where
   «L» X m := ((L ⟨ofAdd m⟩).obj X).fiber
   «j» := j
   sectionMap X ρ := 𝒞 X (a X ρ).val
@@ -77,7 +77,7 @@ variable (X : ∫ᶜ (configurationStack k o v d roots))
 @[simp] theorem rayDiagram_sectionMap (ρ : Set.range v) :
     (D a).sectionMap X ρ = 𝒞 X (a X ρ).val := by rfl
 
-@[simp] theorem rayDiagram_eigenvalue (ρ : Set.range v) (l : Fin (fiberSize v ρ)) :
+@[simp] theorem rayDiagram_eigenvalue (ρ : Set.range v) (l : Fin (occCount v ρ.val)) :
     (D a).eigenvalue X ρ l = t X (a X) ρ l := by rfl
 
 /-- The subobject of each weight is independent of every reference. -/
@@ -87,7 +87,8 @@ theorem rayDiagram_image (b : (∫ᶜ (configurationStack k o v d roots)) →
 
 /-- With any references, membership is equivalent to the equations
 of the full boundary lines, independent of all normalizations. -/
-theorem isOrdered_iff_evaluationFlag (r : I → ℕ) (Z : RayDiagram (fiberSize v) (𝓑 X)) :
+theorem isOrdered_iff_evaluationFlag (r : I → ℕ)
+    (Z : RayDiagram (fun ρ : Set.range v ↦ occCount v ρ.val) (𝓑 X)) :
     IsOrdered («A» := 𝓑 X) ((D a).j X) (fun m (ρ : Set.range v) ↦ m ρ.val)
       ((D a).sectionMap X) ((D a).eigenvalue X) (fun ρ l ↦ r (s ρ l).val) Z ↔
     Z.W.X.IsQuasicoherent ∧ ExhaustiveSteps (filtration Z) ∧

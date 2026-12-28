@@ -33,7 +33,8 @@ theorem multiplicity_eq_sum (r : I → ℕ) (ρ : Set.range v)
 theorem multiplicity_pos (r : I → ℕ) (h : ∀ i, 0 < r i) (ρ : Set.range v) :
     0 < s.multiplicity r ρ := by
   let := s.finiteFiber ρ
-  exact Finset.sum_pos (fun l _ ↦ h (s ρ l).val) ⟨⟨0, fiberSize_pos v ρ⟩, Finset.mem_univ _⟩
+  exact Finset.sum_pos (fun l _ ↦ h (s ρ l).val)
+    ⟨⟨0, (occCount_pos v ρ.val).2 ρ.property⟩, Finset.mem_univ _⟩
 
 variable [Fintype I] [Fintype (Set.range v)]
 

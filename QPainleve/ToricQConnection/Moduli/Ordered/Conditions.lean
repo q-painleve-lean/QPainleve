@@ -16,7 +16,7 @@ open CategoryTheory AlgebraicGeometry Opposite MonoidalCategory Multiplicative
 open AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme
 open AlgebraicGeometry.Scheme.Modules.Filtration RayDiagram
 open scoped CategoryTheory.Pseudofunctor.CoGrothendieck CategoryTheory.Obj
-open Function (FiberOrder fiberSize)
+open Function (FiberOrder occCount)
 
 namespace QPainleve.ToricQConnection.configurationStack
 
@@ -34,7 +34,7 @@ local notation "wt" => fun (m : Module.Dual ℤ N) (ρ : Set.range v) ↦ m ρ.v
 variable (s : FiberOrder v) (r : I → ℕ)
 
 local notation "D" => rayDiagram k o v d roots s
-local notation "rk" => fun (ρ : Set.range v) (l : Fin (fiberSize v ρ)) ↦ r (Subtype.val (s ρ l))
+local notation "rk" => fun (ρ : Set.range v) (l : Fin (occCount v ρ.val)) ↦ r (Subtype.val (s ρ l))
 
 variable [Fintype (Set.range v)]
 
@@ -42,7 +42,7 @@ variable [Fintype (Set.range v)]
 The diagonal bound uses the sums of the label ranks on each ray. -/
 theorem rayDiagram_stableProperty_iff
     (a : (∫ᶜ Ω) → ∀ ρ : Set.range v, {i // v i = ρ.val}) (X : ∫ᶜ Ω)
-    (Z : RayDiagram (fiberSize v) (𝓑 X)) :
+    (Z : RayDiagram (fun ρ : Set.range v ↦ occCount v ρ.val) (𝓑 X)) :
     ((D a).stableProperty (wt) (rk)).prop ⟨op X⟩ Z ↔
     (Z.W.X.IsQuasicoherent ∧ ExhaustiveSteps (filtration Z) ∧
       JointlySeparated (filtration Z) ∧
