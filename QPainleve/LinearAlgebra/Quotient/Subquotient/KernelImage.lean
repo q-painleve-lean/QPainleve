@@ -9,7 +9,6 @@ public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Intertwine
 public import Mathlib.LinearAlgebra.Dimension.RankNullity
 import TauCeti.LinearAlgebra.Exact
-import Mathlib.Algebra.Exact.Basic
 
 /-!
 # Restriction and projection of a subquotient
@@ -48,20 +47,13 @@ theorem shortExact_inf_ker_map (h : Q ≤ P) :
     fun _ hx ↦ hx.1
   have hπ : Q.comap P.subtype ≤ ((Q.map f).comap (P.map f).subtype).comap π :=
     fun _ hx ↦ mem_map_of_mem hx
-  have ei : map (p := P ⊓ ker f) (q := Q ⊓ ker f) (p' := P) (q' := Q)
-      LinearMap.id inf_le_left inf_le_left = mapQ _ _ i hi := by
-    ext x
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, mkQ_apply, map_mk, mapQ_apply]
-    rfl
-  have ep : map (p := P) (q := Q) (p' := P.map f) (q' := Q.map f)
-      f (le_comap_map ..) (le_comap_map ..) = mapQ _ _ π hπ := by
-    ext x
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, mkQ_apply, map_mk, mapQ_apply]
-    rfl
-  rw [ei, ep, hex.exact_mapQ_iff hi hπ]
-  dsimp only [π]
-  rw [LinearMap.map_restrict, map_comap_subtype, inf_eq_right.mpr h]
-  exact inf_le_right
+  have hm : π.range ⊓ (Q.map f).comap (P.map f).subtype ≤ (Q.comap P.subtype).map π := by
+    dsimp only [π]
+    rw [LinearMap.map_restrict, map_comap_subtype, inf_eq_right.mpr h]
+    exact inf_le_right
+  convert! (hex.exact_mapQ_iff hi hπ).mpr hm using 1 <;>
+    funext z <;> induction z using Submodule.Quotient.induction_on <;>
+    rw [map_mk, mapQ_apply] <;> rfl
 
 /-- Finiteness descends to both induced layers when the original layer is Noetherian. -/
 theorem finite_inf_ker_map (h : Q ≤ P)
