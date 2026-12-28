@@ -110,11 +110,8 @@ theorem projectionIso_inverse_comp_fiberInclusion (A : Fiber q U) :
     (φ : x ⟶ y) :
     fiberInclusion.map ((projectionIso p q A).functor.map φ) =
       eqToHom (projectionIso_functor_obj p q A x) ≫ fiberInclusion.map (fiberInclusion.map φ) ≫
-        eqToHom (projectionIso_functor_obj p q A y).symm := by
-  have h := (eqToHom (projectionIso_functor_comp_fiberInclusion p q A)).naturality φ
-  erw [eqToHom_app, eqToHom_app] at h
-  rw [← Category.assoc]
-  exact (comp_eqToHom_iff _ _ _).mp h
+        eqToHom (projectionIso_functor_obj p q A y).symm :=
+  Functor.congr_hom (projectionIso_functor_comp_fiberInclusion p q A) φ
 
 /-- The inverse regards an object over the intermediate point as an object over the base. -/
 @[simp] theorem projectionIso_inverse_obj (A : Fiber q U) (x : Fiber p (fiberInclusion.obj A)) :
@@ -125,10 +122,7 @@ theorem projectionIso_inverse_comp_fiberInclusion (A : Fiber q U) :
     (φ : x ⟶ y) :
     fiberInclusion.map (fiberInclusion.map ((projectionIso p q A).inverse.map φ)) =
       eqToHom (projectionIso_inverse_obj p q A x) ≫ fiberInclusion.map φ ≫
-        eqToHom (projectionIso_inverse_obj p q A y).symm := by
-  have h := (eqToHom (projectionIso_inverse_comp_fiberInclusion p q A)).naturality φ
-  erw [eqToHom_app, eqToHom_app] at h
-  rw [← Category.assoc]
-  exact (comp_eqToHom_iff _ _ _).mp h
+        eqToHom (projectionIso_inverse_obj p q A y).symm :=
+  Functor.congr_hom (projectionIso_inverse_comp_fiberInclusion p q A) φ
 
 end CategoryTheory.Functor.Fiber

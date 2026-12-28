@@ -109,15 +109,13 @@ private theorem mapLiftThrough [p.IsPreFibered] [(p ⋙ q).IsHomLift f φ]
   have hr' : (p ⋙ q).IsHomLift (𝟙 (q.obj (p.obj Z))) r := by
     rw [← q.map_id]
     exact IsHomLift.map_comp p q _ _
-  have hl' : (p ⋙ q).IsHomLift g (r ≫ l) := by
-    have h : (p ⋙ q).IsHomLift (𝟙 _ ≫ g) (r ≫ l) := inferInstance
-    rwa [Category.id_comp] at h
+  have hl' : (p ⋙ q).IsHomLift g (r ≫ l) :=
+    IsHomLift.comp_lift_id_left (p ⋙ q) g l r
   have hw'' : w = r ≫ l :=
     (H (w ≫ φ)).unique ⟨hw', rfl⟩ ⟨hl', by rw [Category.assoc, he, hr]⟩
   have hm : p.IsHomLift (p.map l) w := by
     rw [hw'']
-    have h : p.IsHomLift (𝟙 _ ≫ p.map l) (r ≫ l) := inferInstance
-    rwa [Category.id_comp] at h
+    exact IsHomLift.comp_lift_id_left p (p.map l) l r
   exact (IsHomLift.fac p k w).trans (IsHomLift.fac p (p.map l) w).symm
 
 /-- A prefibred first projection carries cartesian arrows over the base
