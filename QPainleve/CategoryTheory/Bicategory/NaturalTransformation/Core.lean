@@ -16,11 +16,6 @@ open scoped Pseudofunctor.StrongTrans
 
 universe v u
 
-/-- The hom categories in a locally discrete bicategory are discrete groupoids. -/
-instance CategoryTheory.LocallyDiscrete.instIsLocallyGroupoid (B : Type*) [Category* B] :
-    IsLocallyGroupoid (LocallyDiscrete B) :=
-  fun i j ↦ inferInstanceAs (IsGroupoid (Discrete (i.as ⟶ j.as)))
-
 namespace CategoryTheory.Pseudofunctor.StrongTrans
 
 variable {B : Type*} [Bicategory B] [IsLocallyGroupoid B] {F G : B ⥤ᵖ Cat.{v, u}} (η : F ⟶ G)

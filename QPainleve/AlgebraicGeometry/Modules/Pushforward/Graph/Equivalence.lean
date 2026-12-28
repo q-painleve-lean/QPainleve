@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Graph.Basic
 public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.EssentialImage
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Preimmersion.Line
 
 /-! # The relative equivalence for sheaves on the prescribed graph -/
 
@@ -31,7 +30,6 @@ theorem graphPushforward_essImage_iff
     (graphPushforward f).essImageObjectProperty.prop i M ↔
       IsIso ((pullbackPushforwardAdjunction ((Over.graph f).app i.as.unop)).unit.app M.of) ∧
         isInvertible i.as.unop.left ((pullback ((Over.graph f).app i.as.unop)).obj M.of) := by
-  have := isClosedImmersion_graph f i.as.unop
   rw [Pseudofunctor.StrongTrans.essImageObjectProperty_prop]
   exact mem_essImage_pushforward_line_iff _ M
 
@@ -43,8 +41,7 @@ def graphPushforwardInverseIso :
       pullback ((Over.graph f).app i.as.unop) ≅
     ((graphPushforward f).essImageEquivalence.inv.app i).toFunctor ⋙
       Core.inclusion (InvertibleSheaf i.as.unop.left) ⋙ (isInvertible i.as.unop.left).ι := by
-  have := isClosedImmersion_graph f i.as.unop
-  let e := ((graphPushforward f).toEssImage.app i).toFunctor.asEquivalence
+  let e := ((graphPushforward f).toEssImageObjectProperty.app i).toFunctor.asEquivalence
   let p := (Over.graph f).app i.as.unop
   let D := ((graphPushforward f).essImageObjectProperty.prop i).ι ⋙ Core.inclusion _ ⋙ pullback p
   let A := e.inverse ⋙ Core.inclusion (InvertibleSheaf i.as.unop.left) ⋙ (isInvertible _).ι
@@ -67,7 +64,6 @@ variable (M : (graphPushforward f).essImageObjectProperty.Obj i)
 
 @[simp] theorem graphPushforwardInverseIso_inv_app :
     (graphPushforwardInverseIso f i).inv.app M =
-      letI := isClosedImmersion_graph f i.as.unop
       (inv (pullbackPushforwardAdjunction ((Over.graph f).app i.as.unop)).counit).app
         (((graphPushforward f).essImageEquivalence.inv.app i).toFunctor.obj M).of.obj ≫
         (pullback ((Over.graph f).app i.as.unop)).map

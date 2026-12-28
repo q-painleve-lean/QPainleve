@@ -5,14 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Core
+public import QPainleve.CategoryTheory.Functor.Core
+public import QPainleve.CategoryTheory.Adjunction.EssentialImage
 public import TauCeti.AlgebraicGeometry.LineBundle.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Stalk.Pushforward
 import TauCeti.AlgebraicGeometry.Modules.Pushforward.Basic
+import TauCeti.CategoryTheory.Core
 
 /-! # Intrinsic test for a line pushed forward by a preimmersion -/
 
-public section
+public noncomputable section
 
 open CategoryTheory TauCeti.AlgebraicGeometry
 open TauCeti.AlgebraicGeometry.SheafOfModules (isInvertible)
@@ -21,6 +23,11 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
+/-- Direct image on the groupoids of lines is fully faithful along every preimmersion. -/
+def fullyFaithfulPushforwardLineCore {T U : Scheme.{u}} (p : T ⟶ U) [IsPreimmersion p] :
+    ((SheafOfModules.isInvertible T).ι ⋙ pushforward p).core.FullyFaithful :=
+  (Functor.FullyFaithful.ofFullyFaithful _).core
+
 /-- A module is the direct image of a line along a preimmersion exactly
 when restriction is invertible and the adjunction unit recovers the module. -/
 theorem mem_essImage_pushforward_line_iff {T Y : Scheme.{u}} (p : T ⟶ Y)
@@ -28,15 +35,7 @@ theorem mem_essImage_pushforward_line_iff {T Y : Scheme.{u}} (p : T ⟶ Y)
     ((isInvertible T).ι ⋙ pushforward p).core.essImage M ↔
       IsIso ((pullbackPushforwardAdjunction p).unit.app M.of) ∧
         isInvertible T ((pullback p).obj M.of) := by
-  constructor
-  · rintro ⟨L, ⟨e⟩⟩
-    let a : (pushforward p).obj L.of.obj ≅ M.of := e.hom.iso
-    refine ⟨(pullbackPushforwardAdjunction p).isIso_unit_app_iff_mem_essImage.mpr
-      ⟨L.of.obj, ⟨a⟩⟩, ?_⟩
-    let b := (pullback p).mapIso a.symm ≪≫
-      asIso ((pullbackPushforwardAdjunction p).counit.app L.of.obj)
-    exact (isInvertible T).prop_of_iso b.symm L.of.property
-  · rintro ⟨hu, hL⟩
-    exact ⟨⟨⟨_, hL⟩⟩, ⟨Core.isoMk (asIso ((pullbackPushforwardAdjunction p).unit.app M.of)).symm⟩⟩
+  rw [Functor.mem_essImage_core_iff]
+  exact (pullbackPushforwardAdjunction p).mem_essImage_ι_comp_iff (isInvertible T) M.of
 
 end AlgebraicGeometry.Scheme.Modules

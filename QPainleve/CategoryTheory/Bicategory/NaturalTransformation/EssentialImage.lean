@@ -21,30 +21,41 @@ namespace CategoryTheory.Pseudofunctor.StrongTrans
 
 variable {B : Type*} [Bicategory B] {F G : B ⥤ᵖ Cat.{v, u}} (η : F ⟶ G)
 
-/-- Factor a strong transformation through its fibrewise essential image. -/
-@[expose] def toEssImage : F ⟶ η.essImageObjectProperty.fullsubcategory :=
+/-- Factor a strong transformation through its fibrewise essential image.
+Tau Ceti's `toEssImage` targets a discrete presheaf. This factorization
+retains every morphism in the full subcategory of each target fibre. -/
+@[expose] def toEssImageObjectProperty : F ⟶ η.essImageObjectProperty.fullsubcategory :=
   η.essImageObjectProperty.lift η (fun i x ↦ by
     rw [essImageObjectProperty_prop]
     exact (η.app i).toFunctor.obj_mem_essImage x)
 
-@[simp] theorem toEssImage_app_obj_obj (i : B) (M : F.obj i) :
-    ((η.toEssImage.app i).toFunctor.obj M).obj = (η.app i).toFunctor.obj M := by rfl
+/-- The factorization followed by the inclusion recovers the original transformation. -/
+def toEssImageObjectPropertyCompιIso :
+    η.toEssImageObjectProperty ≫ Pseudofunctor.ObjectProperty.ι η.essImageObjectProperty ≅ η :=
+  η.essImageObjectProperty.liftCompιIso η fun i x ↦
+    ((η.toEssImageObjectProperty.app i).toFunctor.obj x).property
 
-@[simp] theorem toEssImage_app_map_hom (i : B) {M N : F.obj i} (φ : M ⟶ N) :
-    ((η.toEssImage.app i).toFunctor.map φ).hom = (η.app i).toFunctor.map φ := by rfl
+@[simp] theorem toEssImageObjectProperty_app_obj_obj (i : B) (M : F.obj i) :
+    ((η.toEssImageObjectProperty.app i).toFunctor.obj M).obj = (η.app i).toFunctor.obj M := by rfl
 
-@[simp] theorem toEssImage_naturality_hom_app_hom {i j : B} (a : i ⟶ j) (M : F.obj i) :
-    ((η.toEssImage.naturality a).hom.toNatTrans.app M).hom =
+@[simp] theorem toEssImageObjectProperty_app_map_hom (i : B)
+    {M N : F.obj i} (φ : M ⟶ N) :
+    ((η.toEssImageObjectProperty.app i).toFunctor.map φ).hom = (η.app i).toFunctor.map φ := by rfl
+
+@[simp] theorem toEssImageObjectProperty_naturality_hom_app_hom {i j : B}
+    (a : i ⟶ j) (M : F.obj i) :
+    ((η.toEssImageObjectProperty.naturality a).hom.toNatTrans.app M).hom =
       (η.naturality a).hom.toNatTrans.app M := by rfl
 
-@[simp] theorem toEssImage_naturality_inv_app_hom {i j : B} (a : i ⟶ j) (M : F.obj i) :
-    ((η.toEssImage.naturality a).inv.toNatTrans.app M).hom =
+@[simp] theorem toEssImageObjectProperty_naturality_inv_app_hom {i j : B}
+    (a : i ⟶ j) (M : F.obj i) :
+    ((η.toEssImageObjectProperty.naturality a).inv.toNatTrans.app M).hom =
       (η.naturality a).inv.toNatTrans.app M := by rfl
 
-instance isEquivalence_toEssImage_app (i : B)
+instance isEquivalence_toEssImageObjectProperty_app (i : B)
     [(η.app i).toFunctor.Full] [(η.app i).toFunctor.Faithful] :
-    (η.toEssImage.app i).toFunctor.IsEquivalence := by
-  unfold toEssImage
+    (η.toEssImageObjectProperty.app i).toFunctor.IsEquivalence := by
+  unfold toEssImageObjectProperty
   apply (CategoryTheory.ObjectProperty.isEquivalence_lift_iff
     (η.essImageObjectProperty.prop i) (η.app i).toFunctor _).mpr
   rw [essImageObjectProperty_prop, CategoryTheory.ObjectProperty.isoClosure_eq_self]
@@ -55,12 +66,13 @@ variable [∀ i, (η.app i).toFunctor.Full] [∀ i, (η.app i).toFunctor.Faithfu
 image, including all pullback comparisons for the inverse. -/
 @[expose] def essImageEquivalence :
     Bicategory.Equivalence F η.essImageObjectProperty.fullsubcategory :=
-  η.toEssImage.equivalenceOfIsEquivalence
+  η.toEssImageObjectProperty.equivalenceOfIsEquivalence
 
 @[simp] theorem essImageEquivalence_hom :
-    η.essImageEquivalence.hom = η.toEssImage := by rfl
+    η.essImageEquivalence.hom = η.toEssImageObjectProperty := by rfl
 
 @[simp] theorem essImageEquivalence_inv_app (i : B) :
-    η.essImageEquivalence.inv.app i = (η.toEssImage.app i).toFunctor.inv.toCatHom := by rfl
+    η.essImageEquivalence.inv.app i =
+      (η.toEssImageObjectProperty.app i).toFunctor.inv.toCatHom := by rfl
 
 end CategoryTheory.Pseudofunctor.StrongTrans
