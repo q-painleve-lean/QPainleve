@@ -94,32 +94,33 @@ variable [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (P i)))]
     (hm : ∀ i, (P i).map f ≤ Q i)
 include hp hq hi hf hc hm
 
-/-- A nonzero intertwiner preserving the steps is onto if the source
-has positive index. No comparison of the two ambient indices is needed. -/
-theorem surjective : Surjective f := by
+private theorem surjective_and_defect :
+    Surjective f ∧ diagonalIndex P (ker f) ≤ 0 ∧ ∃ n : ℕ,
+      diagonalIndex P (ker f) + diagonalIndex Q (LinearMap.range f) =
+        (LinearMap.pi fun i ↦ mkQ (P i)).index + n ∧ (n = 0 ↔ f.IsStrict P Q) := by
   have hk := hp.nonpos (mt ker_eq_top.mp hf) fun l ↦
     LinearMap.ker_le_comap_ker_of_apply_eq (LinearMap.congr_fun (hc l))
-  obtain ⟨_, he⟩ := diagonalIndex_ker_add_range P Q f hm
+  obtain ⟨hd, he⟩ := diagonalIndex_ker_add_range P Q f hm
+  refine ⟨?_, hk, _, he, finrank_image_defect_eq_zero_iff P Q f hm⟩
   rw [← range_eq_top]
   by_contra ht
   have hr := hq.nonpos ht fun l ↦
     LinearMap.range_le_comap_range_of_apply_eq (LinearMap.congr_fun (hc l))
   omega
 
+/-- A nonzero intertwiner preserving the steps is onto if the source
+has positive index. No comparison of the two ambient indices is needed. -/
+theorem surjective : Surjective f :=
+  (hp.surjective_and_defect hq hi hf hc hm).1
+
 /-- For equal positive indices there is no defect. Every step maps onto
 the corresponding target step, and the kernel has index zero. -/
 theorem map_eq (he : (LinearMap.pi fun i ↦ mkQ (P i)).index =
     (LinearMap.pi fun i ↦ mkQ (Q i)).index) :
     (∀ i, (P i).map f = Q i) ∧ diagonalIndex P (ker f) = 0 := by
-  have hs := range_eq_top.mpr (hp.surjective hq hi hf hc hm)
-  have hk := hp.nonpos (mt ker_eq_top.mp hf) fun l ↦
-    LinearMap.ker_le_comap_ker_of_apply_eq (LinearMap.congr_fun (hc l))
-  obtain ⟨_, hd⟩ := diagonalIndex_ker_add_range P Q f hm
-  rw [congrArg (diagonalIndex Q) hs, diagonalIndex_top, ← he] at hd
-  have hz : diagonalIndex P (ker f) = 0 := by omega
-  have eq := (diagonalIndex_ker_add_range_eq_iff P Q f hm).mp
-    (by rw [hs, diagonalIndex_top, hz, zero_add, he])
-  exact ⟨eq.map_eq_of_surjective (hp.surjective hq hi hf hc hm), hz⟩
+  obtain ⟨hs, hk, n, hd, hn⟩ := hp.surjective_and_defect hq hi hf hc hm
+  rw [range_eq_top.mpr hs, diagonalIndex_top, ← he] at hd
+  exact ⟨(hn.mp (by omega)).map_eq_of_surjective hs, by omega⟩
 
 end IsIndexStable
 

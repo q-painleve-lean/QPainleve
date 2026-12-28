@@ -9,6 +9,7 @@ public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.Algebra.Module.Filtration.Grade.Injective
 public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import TauCeti.LinearAlgebra.End.Basic
 
 /-!
 # Rigidity of maps between stable filtered modules
@@ -86,8 +87,8 @@ theorem exists_eq_smul_id
     simp only [g, sub_comp, comp_sub, smul_comp, comp_smul, hc l]
     rfl
   have hu (i : ι) : (P i 0).map g ≤ P i 0 :=
-    map_le_iff_le_comap.mpr fun _ hy ↦ (P i 0).sub_mem
-      (hm i (mem_map_of_mem hy)) ((P i 0).smul_mem c hy)
+    map_le_iff_le_comap.mpr (Submodule.le_comap_sub_algebraMap
+      (map_le_iff_le_comap.mp (hm i)) c)
   have hz : g x = 0 := sub_eq_zero.mpr (congrArg Subtype.val hx.apply_eq_smul)
   by_contra hne
   have H := hp.bijective_of_shifts hp hi rfl ha hex hs hf (fun _ _ ↦ rfl)

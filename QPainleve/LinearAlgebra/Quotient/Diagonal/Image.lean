@@ -26,11 +26,34 @@ local notation "T" => (LinearMap.pi fun i ↦
   mkQ (comap (Submodule.subtype (LinearMap.range f)) (Q i)))
 local notation "R" => (LinearMap.pi fun i ↦ mkQ (map (LinearMap.rangeRestrict f) (P i)))
 
+variable (h : ∀ i, (P i).map f ≤ Q i)
+include h
+
+private theorem image_steps_le :
+    (fun i ↦ (P i).map f.rangeRestrict) ≤
+      (fun i ↦ (Q i).comap (LinearMap.range f).subtype) :=
+  fun i ↦ map_le_iff_le_comap.mpr fun _ hx ↦ h i (mem_map_of_mem hx)
+
+/-- Strictness means that the finite product of the image defects has rank zero. -/
+theorem finrank_image_defect_eq_zero_iff
+    [FiniteDimensional K (∀ i, ((Q i).comap (LinearMap.range f).subtype).Subquotient
+      ((P i).map f.rangeRestrict))] :
+    finrank K (∀ i, ((Q i).comap (LinearMap.range f).subtype).Subquotient
+      ((P i).map f.rangeRestrict)) = 0 ↔ f.IsStrict P Q := by
+  let L := LinearMap.range f
+  have hi := image_steps_le P Q f h
+  rw [Subquotient.finrank_pi_eq_zero_iff hi,
+    LinearMap.isStrict_iff_range_inf_le (fun i ↦ map_le_iff_le_comap.mp (h i)),
+    le_antisymm_iff, and_iff_right hi, Pi.le_def]
+  apply forall_congr'
+  intro i
+  rw [← map_le_map_iff_of_injective L.injective_subtype, map_comap_eq,
+    range_subtype, ← Submodule.map_comp]
+  rfl
+
 variable [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (P i)))]
     [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))]
     [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (Q i)))]
-    (h : ∀ i, (P i).map f ≤ Q i)
-include h
 
 /-- The diagonal of the image with the induced steps can have a larger
 index than with the image steps. The discrepancy is finite even if neither
@@ -45,8 +68,7 @@ theorem diagonalIndex_ker_add_range :
   let b := f.rangeRestrict
   have he : Exact a b := by
     rw [LinearMap.exact_iff, ker_rangeRestrict, range_subtype]
-  have hi : (fun i ↦ (P i).map b) ≤ (fun i ↦ (Q i).comap (LinearMap.range f).subtype) :=
-    fun i ↦ map_le_iff_le_comap.mpr fun x hx ↦ h i (mem_map_of_mem hx)
+  have hi := image_steps_le P Q f h
   have ht : FiniteDimensional K (ker T) := by
     let j := (LinearMap.range f).subtype
     let g := LinearMap.piMap fun i ↦ mapQ ((Q i).comap j) (Q i) j le_rfl
@@ -70,16 +92,6 @@ theorem diagonalIndex_ker_add_range_eq_iff :
     diagonalIndex P (ker f) + diagonalIndex Q (LinearMap.range f) = (D).index ↔
       f.IsStrict P Q := by
   obtain ⟨hd, he⟩ := diagonalIndex_ker_add_range P Q f h
-  let L := LinearMap.range f
-  have hi : (fun i ↦ (P i).map f.rangeRestrict) ≤ (fun i ↦ (Q i).comap L.subtype) :=
-    fun i ↦ map_le_iff_le_comap.mpr fun x hx ↦ h i (mem_map_of_mem hx)
-  rw [he, add_eq_left, Nat.cast_eq_zero, Subquotient.finrank_pi_eq_zero_iff hi,
-    LinearMap.isStrict_iff_range_inf_le (fun i ↦ map_le_iff_le_comap.mp (h i))]
-  rw [le_antisymm_iff, and_iff_right hi, Pi.le_def]
-  apply forall_congr'
-  intro i
-  rw [← map_le_map_iff_of_injective L.injective_subtype, map_comap_eq,
-    range_subtype, ← Submodule.map_comp]
-  rfl
+  rw [he, add_eq_left, Nat.cast_eq_zero, finrank_image_defect_eq_zero_iff P Q f h]
 
 end Submodule
