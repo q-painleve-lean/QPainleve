@@ -21,6 +21,7 @@ a single slope differently.
 public section
 
 open scoped LaurentSeries PowerSeries
+open TauCeti (restrictProj)
 open Function LinearMap
 
 namespace QPainleve.LaurentSeries.HasLatticeSlope
@@ -49,13 +50,15 @@ include hs ht hf hg
 
 variable [Finite ι]
 
+open Classical in
 /-- Every horizontal map out of a finite product respects the projection
 onto any subset of slopes. -/
-theorem comp_piProject {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ j, N j)}
+theorem comp_restrictProj {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ j, N j)}
     (h : Semiconj f (fun x i ↦ F i (x i)) (fun y j ↦ G j (y j))) (U : Set ℚ) :
-    f ∘ₗ piProject R⸨X⸩ M (s ⁻¹' U) = piProject R⸨X⸩ N (t ⁻¹' U) ∘ₗ f := by
+    f ∘ₗ restrictProj (M := M) R⸨X⸩ (fun i ↦ i ∈ s ⁻¹' U) =
+      restrictProj (M := N) R⸨X⸩ (fun j ↦ j ∈ t ⁻¹' U) ∘ₗ f := by
   classical
-  refine (comp_piProject_eq_iff ..).mpr fun i j hij ↦
+  refine (comp_restrictProj_eq_iff ..).mpr fun i j hij ↦
     block_eq_zero hf (hs i) (ht j) (hg j) h (fun he ↦ hij ?_)
   simp only [Set.mem_preimage, he]
 
@@ -66,14 +69,16 @@ variable {V : Type*} [AddCommGroup V] [Module R⸨X⸩ V] {A : V → V}
 
 include he hd
 
+open Classical in
 /-- The projectors in the ambient module agree for any two decompositions
 of the operator, with the same or different indexing sets. -/
-theorem conj_piProject_eq (U : Set ℚ) :
-    e.conj (piProject R⸨X⸩ M (s ⁻¹' U)) = d.conj (piProject R⸨X⸩ N (t ⁻¹' U)) := by
+theorem conj_restrictProj_eq (U : Set ℚ) :
+    e.conj (restrictProj (M := M) R⸨X⸩ (fun i ↦ i ∈ s ⁻¹' U)) =
+      d.conj (restrictProj (M := N) R⸨X⸩ (fun j ↦ j ∈ t ⁻¹' U)) := by
   have hc : Semiconj (e.trans d.symm).toLinearMap
       (fun x i ↦ F i (x i)) (fun y j ↦ G j (y j)) := by
     exact he.trans (hd.inverse_left d.symm_apply_apply d.apply_symm_apply)
-  have h := comp_piProject hs ht hf hg hc U
+  have h := comp_restrictProj hs ht hf hg hc U
   apply LinearMap.ext
   intro x
   apply d.symm.injective
@@ -81,12 +86,13 @@ theorem conj_piProject_eq (U : Set ℚ) :
     LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply] using
     LinearMap.congr_fun h (e.symm x)
 
+open Classical in
 /-- In particular, if slopes occur without repetition, the image of
 each individual summand in the ambient module is unique. -/
 theorem range_single_eq [DecidableEq ι] [DecidableEq κ]
     (hi : Injective s) (hj : Injective t) {i : ι} {j : κ} (hij : s i = t j) :
     range (e.toLinearMap ∘ₗ single R⸨X⸩ M i) = range (d.toLinearMap ∘ₗ single R⸨X⸩ N j) := by
-  have h := congrArg LinearMap.range (conj_piProject_eq hs ht hf hg he hd {s i})
+  have h := congrArg LinearMap.range (conj_restrictProj_eq hs ht hf hg he hd {s i})
   have hs' : s ⁻¹' {s i} = {i} := by
     ext k
     exact hi.eq_iff
@@ -95,8 +101,9 @@ theorem range_single_eq [DecidableEq ι] [DecidableEq κ]
     ext k
     exact hj.eq_iff
   rw [hs', ht'] at h
-  simpa only [LinearEquiv.conj_apply, range_comp, LinearEquiv.range, Submodule.map_top,
-    range_piProject_eq_iSup _ _ (Set.finite_singleton _), Set.mem_singleton_iff,
-    iSup_iSup_eq_left] using h
+  simp only [LinearEquiv.conj_apply, range_comp, LinearEquiv.range, Submodule.map_top] at h
+  rw [range_restrictProj_eq_iSup _ _ (Set.finite_singleton i),
+    range_restrictProj_eq_iSup _ _ (Set.finite_singleton j)] at h
+  simpa only [range_comp, Set.mem_singleton_iff, iSup_iSup_eq_left] using h
 
 end QPainleve.LaurentSeries.HasLatticeSlope
