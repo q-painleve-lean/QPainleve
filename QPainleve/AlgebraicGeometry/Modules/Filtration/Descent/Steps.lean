@@ -35,11 +35,11 @@ include hf
 
 namespace Filtration
 
-/-- All step conditions can be tested on a flat fpqc family. -/
-theorem stepConditions_iff_forall_pulled (U : I → ℤ → Subobject M) :
-    StepConditions U ↔ ∀ j, StepConditions (fun i n ↦ pulled (f j) (U i n)) := by
+/-- Exhaustive steps can be tested on a flat fpqc family. -/
+theorem exhaustiveSteps_iff_forall_pulled (U : I → ℤ → Subobject M) :
+    ExhaustiveSteps U ↔ ∀ j, ExhaustiveSteps (fun i n ↦ pulled (f j) (U i n)) := by
   refine ⟨fun h j ↦ h.baseChange (f j), fun h ↦ ?_⟩
-  refine ⟨fun i n ↦ isQuasicoherent_of_pulled f hf _ fun j ↦ (h j).quasi i n, ?_, ?_, ?_, ?_⟩
+  refine ⟨fun i n ↦ isQuasicoherent_of_pulled f hf _ fun j ↦ (h j).quasi i n, ?_, ?_, ?_⟩
   · intro i n m hnm
     apply le_of_pulled_le f hf
     intro j
@@ -54,6 +54,13 @@ theorem stepConditions_iff_forall_pulled (U : I → ℤ → Subobject M) :
     apply (forall_iSup_pullback_eq_top_iff f hf (U i)).mpr _ g
     intro j Z b
     simpa only [pulled_eq_imageSubobject] using (h j).exhaustive b i
+
+/-- All step conditions can be tested on a flat fpqc family. -/
+theorem stepConditions_iff_forall_pulled (U : I → ℤ → Subobject M) :
+    StepConditions U ↔ ∀ j, StepConditions (fun i n ↦ pulled (f j) (U i n)) := by
+  refine ⟨fun h j ↦ h.baseChange (f j), fun h ↦ ?_⟩
+  refine ⟨(exhaustiveSteps_iff_forall_pulled f hf U).mpr
+    (fun j ↦ (h j).toExhaustiveSteps), ?_⟩
   · intro S g i
     simp only [pulled_eq_imageSubobject]
     apply (forall_iInf_pullback_eq_bot_iff f hf (U i)).mpr _ g

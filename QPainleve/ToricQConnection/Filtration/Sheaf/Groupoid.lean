@@ -144,12 +144,7 @@ theorem existsUnique_hom_iff {X Z : Filtered j w q c d e} (g : X.obj.W ≅ Z.obj
     (∃! a : X ⟶ Z, a.hom.iso = g) ↔
       ∀ i n, Subobject.mapIsoToOrderIso ((Mod.forget A).mapIso g)
         (X.obj.step i n) = Z.obj.step i n := by
-  rw [← Labelled.existsUnique_hom_iff (X := X.obj) (Z := Z.obj)]
-  constructor
-  · rintro ⟨a, ha, _⟩
-    exact ⟨a.hom, ha, fun _ h ↦ Labelled.hom_ext (h.trans ha.symm)⟩
-  · rintro ⟨a, ha, hu⟩
-    exact ⟨ObjectProperty.homMk a, ha, fun b h ↦ ObjectProperty.hom_ext _ (hu b.hom h)⟩
+  exact Labelled.existsUnique_hom_iff_fullSubcategory (filteredAt j w q c d e) g
 
 /-- The window of positive Euler characteristic has that rank. -/
 theorem window_rank (V : Filtered j w q c d e) {t : I → ℤ} (ht : 0 < e - t ⬝ᵥ d) :

@@ -1,0 +1,86 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.BaseChange
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Joint
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Steps
+import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Action
+import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Descent
+import TauCeti.AlgebraicGeometry.Sites.Fpqc
+
+/-! # Detecting ordered ray filtrations on a flat fpqc family -/
+
+public noncomputable section
+
+open CategoryTheory MonoidalCategory
+open CategoryTheory.Limits (imageSubobject)
+open CategoryTheory.Mod (Labelled)
+open CategoryTheory.Functor.LaxMonoidal
+open scoped CategoryTheory.Obj
+
+namespace AlgebraicGeometry.Scheme.Modules.Filtration
+
+open RayDiagram
+
+universe u
+
+variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
+    (f : ∀ l, T l ⟶ Y) [∀ l, Flat (f l)]
+    (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
+    {I D : Type*} {n : I → ℕ} {A : Y.Modules} [MonObj A]
+    {B : ∀ l, (T l).Modules} [∀ l, MonObj (B l)]
+    (a : ∀ l, B l ⟶ (pullback (f l)).obj A) [∀ l, IsMonHom (a l)]
+    {L : D → Y.Modules} {K : ∀ l, D → (T l).Modules}
+    {j : ∀ m, L m ⟶ A} {k : ∀ l m, K l m ⟶ B l}
+    {b : I → (𝟙_ Y.Modules ⟶ A)} {c : ∀ l, I → (𝟙_ (T l).Modules ⟶ B l)}
+    {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {s : ∀ l i, Fin (n i) → Γ(T l, ⊤)}
+    (hp : ∀ l m, imageSubobject (k l m ≫ a l) =
+      imageSubobject ((pullback (f l)).map (j m)))
+    (hb : ∀ l i, c l i ≫ a l = ε (pullback (f l)) ≫ (pullback (f l)).map (b i))
+    (ht : ∀ l i r, (f l).appTop (t i r) = s l i r)
+    (w : D → I → ℤ) (d : ∀ i, Fin (n i) → ℕ) (X : RayDiagram n A) [X.W.X.IsQuasicoherent]
+
+include hf hp hb ht
+
+/-- On a quasicoherent ambient module the entire ordered condition is local.
+Neither the integer steps nor the intermediate steps need to be known to be
+quasicoherent in advance. -/
+theorem isOrdered_iff_forall_baseChange :
+    IsOrdered j w b t d X ↔ ∀ l, IsOrdered (k l) w (c l) (s l) d
+      (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) := by
+  refine ⟨fun h l ↦ h.baseChange (f l) (a l) (hp l) (hb l) (ht l), fun h ↦ ?_⟩
+  have H (l : J) := (IsOrdered.restrict_iff (j := fun m ↦ (pullback (f l)).map (j m))
+    (b := fun i ↦ ε (pullback (f l)) ≫ (pullback (f l)).map (b i))
+    (w := w) (t := s l) (d := d) (a l) (hp l) (hb l)
+      ((pullback (f l)).mapLabelled.obj X)).mp (h l)
+  have he : ExhaustiveSteps (filtration X) := by
+    apply (exhaustiveSteps_iff_forall_pulled f hf _).mpr
+    intro l
+    rw [← filtration_mapLabelled]
+    exact (H l).steps
+  refine ⟨inferInstance, he, ?_, ?_, ?_⟩
+  · apply (jointlySeparated_iff_forall_pulled f
+      (TauCeti.AlgebraicGeometry.Scheme.jointlySurjective_of_mem_fpqcTopology hf) _).mpr
+    intro l
+    rw [← filtration_mapLabelled]
+    exact (H l).separated
+  · intro m i r
+    apply (Action.actionImage_iff_pulled f hf X.W (j m) _ _).mpr
+    intro l
+    have Hm := (H l).homogeneous m i r
+    rw [filtration_mapLabelled] at Hm
+    exact Hm
+  · intro i
+    have := he.quasi i 1
+    apply (isScalarFlag_iff_forall_pulled f hf _ _ _ _ _ _).mpr
+    intro l
+    have Hi := (H l).flags i
+    rw [filtration_mapLabelled, flag_mapLabelled, ← funext (ht l i)] at Hi
+    erw [Action.operator_map (f l) X.W] at Hi
+    exact Hi
+
+end AlgebraicGeometry.Scheme.Modules.Filtration

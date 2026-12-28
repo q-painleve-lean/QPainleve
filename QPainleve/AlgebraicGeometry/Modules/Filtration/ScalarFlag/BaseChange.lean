@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Rank
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Interval
 
 /-! # Base change of ordered scalar flags -/
 
@@ -44,6 +44,28 @@ theorem baseChange (h : IsScalarFlag b t d U V L) (f : T ⟶ Y)
 theorem pullback_flag (h : IsScalarFlag b t d ⊥ ⊤ L) (f : T ⟶ Y) :
     IsScalarFlag ((pullback f).map b) (fun i ↦ f.appTop (t i)) d ⊥ ⊤ (pulled f ∘ L) := by
   simpa only [pulled_bot, pulled_top] using h.baseChange f (by infer_instance)
+
+/-- The pulled flag viewed with the endpoints of the pulled presentation. -/
+theorem on_pulledPresentation (P : SubquotientPresentation M E)
+    (h : IsScalarFlag b t d P.B P.Z L) (f : T ⟶ Y)
+    (hz : Mono ((pullback f).map P.Z.arrow)) :
+    IsScalarFlag ((pullback f).map b) (fun i ↦ f.appTop (t i)) d
+      (P.pulledPresentation f hz).B (P.pulledPresentation f hz).Z (pulled f ∘ L) := by
+  rw [pulledPresentation_B, pulledPresentation_Z]
+  exact h.baseChange f hz
+
+/-- The interval action pulls back along every map retaining the top inclusion. -/
+theorem map_intervalOperator (P : SubquotientPresentation M E)
+    (h : IsScalarFlag b t d P.B P.Z L) (f : T ⟶ Y)
+    (hz : Mono ((pullback f).map P.Z.arrow)) :
+    (pullback f).map (h.intervalOperator P) =
+      (h.on_pulledPresentation P f hz).intervalOperator (P.pulledPresentation f hz) := by
+  have hf := h.on_pulledPresentation P f hz
+  by_cases hn : n = 0
+  · exact (hf.isZero_interval (P.pulledPresentation f hz) hn).eq_of_tgt _ _
+  have : NeZero n := ⟨hn⟩
+  exact ((h.mapsTo_intervalOperator P).pulledPresentation f hz hz).unique
+    (hf.mapsTo_intervalOperator (P.pulledPresentation f hz))
 
 end Filtration.IsScalarFlag
 

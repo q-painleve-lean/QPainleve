@@ -71,6 +71,16 @@ theorem existsUnique_hom_iff (g : X.W ≅ Z.W) :
   rintro ⟨a, rfl, _⟩
   exact a.map_step
 
+/-- Restricting to any full subcategory of labelled modules adds no conditions
+to the unique lifting criterion for an underlying isomorphism. -/
+theorem existsUnique_hom_iff_fullSubcategory (P : ObjectProperty (Labelled I G B))
+    {X Z : P.FullSubcategory} (g : X.obj.W ≅ Z.obj.W) :
+    (∃! a : X ⟶ Z, a.hom.iso = g) ↔ ∀ i n,
+      Subobject.mapIsoToOrderIso ((Mod.forget B).mapIso g)
+        (X.obj.step i n) = Z.obj.step i n := by
+  rw [← existsUnique_hom_iff (X := X.obj) (Z := Z.obj) g]
+  exact P.fullyFaithfulι.homEquiv.existsUnique_congr fun _ ↦ Iff.rfl
+
 /-- Transport the labelled steps to another module along an isomorphism. -/
 @[expose, simps! W step]
 def transport (X : Labelled I G B) {W : Mod C B} (g : X.W ≅ W) : Labelled I G B :=
