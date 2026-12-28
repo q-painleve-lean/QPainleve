@@ -43,7 +43,6 @@ theorem admissible_sameRay_iff_relativeUnit :
     Admissible d (sameRayRoots v) (periods k o v d roots A) ↔
       ∀ i j, i ≠ j → ∀ h : v j = v i, ∀ n : ℤ,
         IsUnit ((↑(relativeUnit (E (v i) i rfl) (E (v i) j h)) : Γ(U.left, ⊤)) - ↑(q ^ n)) := by
-  classical
   have hq := (admissible_iff_isUnit_sub.mp (periods_admissible k o v d roots A)).1
   rw [admissible_sameRayRoots_iff_period v d _ (admissible_empty_iff.mpr hq)]
   exact forall_congr' fun i ↦ forall_congr' fun j ↦ forall_congr' fun _ ↦
@@ -75,7 +74,6 @@ theorem admissible_sameRay_iff_translated_relativeUnit :
         b.val c.val (fun he ↦ hbc (Subtype.ext he)) (hc.trans hb.symm) z
       dsimp only [t]
       rw [div_eq_mul_inv, relativeUnit_inv, mul_comm, relativeUnit_mul]
-      classical
       rw [rayEvaluation_ratio_eq_period] at ht ⊢
       exact ht
     apply (sameRaySeparated_iff _ _ _).mp hs ⟨i, hi⟩ ⟨j, hj⟩ rfl m n

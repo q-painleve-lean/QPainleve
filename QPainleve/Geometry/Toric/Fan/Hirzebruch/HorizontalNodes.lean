@@ -219,7 +219,7 @@ theorem exists_hirzebruch_horizontal_node_or_boundary_cases
       D.IsNodeOfReducedBoundary (X ↘ S) (A.ambientNode j) ∧
       y ≫ (projectiveLine K ↘ S) = 𝟙 S ∧ A.ambientNode j ∈ (y.ker.comap ruling).support ∧
       ¬ (y.ker.comap ruling).support ≤ D.support) ∨
-    D.boundaryComplexity = 0 ∨ (n = 2 ∧ ∃ j : ZMod n, d[j] = 2) := by
+    D.HasBoundaryComplexity 0 ∨ (n = 2 ∧ ∃ j : ZMod n, d[j] = 2) := by
   rcases exists_horizontal_node_or_terminal_degrees K b e hΦ hc r hr A hD hK hOver with
     ⟨j, hj, hdeg⟩ | h₄ | h₂
   · obtain ⟨y, hy, hx, hf⟩ :=
@@ -228,7 +228,10 @@ theorem exists_hirzebruch_horizontal_node_or_boundary_cases
   · have hcard : D.boundaryPrimes.ncard = n := by
       rw [← Nat.card_coe_set_eq, ← Nat.card_congr (A.boundaryPrimeEquiv hD), Nat.card_zmod]
     refine Or.inr (Or.inl ?_)
-    rw [boundaryComplexity_def, finrank_eq_card_basis C, Fintype.card_fin, hcard, h₄]
+    have := Module.Finite.of_basis C
+    have hfin := Set.finite_coe_iff.mp (Finite.of_equiv _ (A.boundaryPrimeEquiv hD))
+    rw [hasBoundaryComplexity_iff_of_finite hfin, finrank_eq_card_basis C, Fintype.card_fin,
+      hcard, h₄]
     norm_num
   · exact Or.inr (Or.inr h₂)
 
@@ -238,7 +241,7 @@ positive complexity, a numbered node lies on a ruling fiber omitted by the
 boundary. The distinguished section rules out the bisection case. -/
 theorem exists_hirzebruch_node_on_omitted_fiber_of_section_mem_support
     (hOver : D.subscheme ↘ S = D.subschemeι ≫ X ↘ S)
-    (hpos : 0 < D.boundaryComplexity)
+    (hpos : ¬ D.HasBoundaryComplexity 0)
     (hsection : (Φ.rayGenericPoint K (r 0) : X) ∈ D.support) :
     ∃ (j : ZMod n) (y : S ⟶ projectiveLine K),
       IsClosed ({A.ambientNode j} : Set X) ∧
@@ -248,7 +251,7 @@ theorem exists_hirzebruch_node_on_omitted_fiber_of_section_mem_support
   rcases exists_hirzebruch_horizontal_node_or_boundary_cases K b e hΦ hc r hr A hD hK hOver
     with hnode | hzero | ⟨_, j, hj⟩
   · exact hnode
-  · exact (ne_of_gt hpos hzero).elim
+  · exact (hpos hzero).elim
   · let : IsReduced D.subscheme := (PrestableFamily.atWorstNodalOfRelativeDimensionOne
       (f := D.subscheme ↘ S)).isReduced
     exact (hirzebruch_section_notMem_boundary_support_of_bisection K b e hΦ hc r hr hD hK

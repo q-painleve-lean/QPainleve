@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.RelativeUnit
-public import QPainleve.ToricQConnection.Configuration.Period
+public import QPainleve.Geometry.Toric.CharacterTorus.Period.Map
+public import QPainleve.ToricQConnection.Configuration.Period.Basic
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
-import QPainleve.Geometry.Toric.CharacterTorus.Period.Map
 
 /-! # Comparing centers on a common ray
 
@@ -77,13 +77,13 @@ theorem rayEvaluation_ratio_spec (T : Over U.left) (p : (P).sheaf.obj.obj (op T)
 
 /-- The signed period character computes the relative units globally. This
 includes equal labels, and needs no exclusion of any root. -/
-theorem rayEvaluation_ratio_eq_period [DecidableEq I] :
+theorem rayEvaluation_ratio_eq_period :
     relativeUnit (E A w i hi) (E A w j hj) =
-      periods k o v d roots A (ofAdd ⟨Pi.single i 1 - Pi.single j 1, by
-        simp [LinearMap.mem_ker, hi, hj]⟩) := by
+      periods k o v d roots A (ofAdd (QPainleve.Toric.labelDifference v (hi.trans hj.symm))) := by
   refine units_ext_of_coversTop hJ (P).coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
   erw [rayEvaluation_ratio_spec k o v d roots A hi hj T p,
-    ← MonoidHom.comp_apply, periods_spec k o v d roots A T p, SplitTorus.periodMap_sub_single]
+    ← MonoidHom.comp_apply, periods_spec k o v d roots A T p,
+    QPainleve.Toric.periodMap_labelDifference]
 
 variable {X Y : ∫ᶜ (configurationStack k o v d roots)} (f : X ⟶ Y)
 
@@ -92,7 +92,6 @@ variable {X Y : ∫ᶜ (configurationStack k o v d roots)} (f : X ⟶ Y)
     Units.map (f.base.left.appTop.hom : _ →* _)
       (relativeUnit (E Y.fiber w i hi) (E Y.fiber w j hj)) =
       relativeUnit (E X.fiber w i hi) (E X.fiber w j hj) := by
-  classical
   erw [rayEvaluation_ratio_eq_period k o v d roots Y.fiber hi hj,
     rayEvaluation_ratio_eq_period k o v d roots X.fiber hi hj, periods_map k o v d roots f]
   rfl

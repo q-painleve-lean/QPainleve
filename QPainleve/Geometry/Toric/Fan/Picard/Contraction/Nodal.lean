@@ -157,7 +157,7 @@ theorem exists_transported_toric_contraction_of_numbered_nodal_tower
             let : LocallyOfFinitePresentation (G₀.subschemeι ≫ t) :=
               hN.syntomic.locallyOfFinitePresentation
             f.IsOver base ∧ IsModification f ∧ Function.Injective hL.baseCenter ∧
-            LineBundleClass.mk hG₀.toInvertibleSheaf = K(Z₀) ∧ G₀.boundaryComplexity = 0 ∧
+            LineBundleClass.mk hG₀.toInvertibleSheaf = K(Z₀) ∧ G₀.HasBoundaryComplexity 0 ∧
             G₀.comap f = G * (hL.ramificationIdealSheafToBase k).comap d.hom ∧
             (∀ j, ∃ x : G₀.subscheme, G₀.subschemeι x = hL.baseCenter j ∧
               x ∈ (G₀.subschemeι ≫ t).smoothLocus) ∧

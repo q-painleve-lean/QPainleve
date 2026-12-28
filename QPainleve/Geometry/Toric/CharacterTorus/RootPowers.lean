@@ -96,10 +96,9 @@ theorem avoidsRootPowers_iff_forall_field {R : Type u} [CommRing R] (t : ι → 
 theorem AvoidsRootPowers.isUnit_div_sub_zpow (h : AvoidsRootPowers b v t q)
     {i j : ι} (hij : i ≠ j) (hv : v i = v j) (n : ℤ) :
     IsUnit (((t j / t i : Rˣ) : R) - ↑(q ^ n : Rˣ)) := by
-  classical
-  obtain ⟨hk, hx⟩ := sub_single_root_of_eq b v (chargeAngle b ∘ v) hij hv
-  rw [← periodMap_sub_single v t hk]
-  exact h ⟨_, hk⟩ (by rw [relationNorm_apply]; exact hx) n
+  rw [← periodMap_labelDifference v hv t]
+  exact h _ ((mem_relationRoots_iff (hN := ⟨b⟩) v b _).mp
+    (sameRayRoots_subset (hN := ⟨b⟩) v (labelDifference_mem_sameRayRoots v hv hij))) n
 
 /-- On opposite rays the product differs from every power by a unit.
 Inverting both units preserves unit differences. -/

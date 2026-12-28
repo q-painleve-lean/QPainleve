@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Geometry.Toric.Algebraic.Surface.Period.Map
+public import QPainleve.Geometry.Toric.RelationNorm.Label.Difference
 
 /-!
 # Signed periods on pairs of labels
@@ -51,3 +52,21 @@ theorem periodMap_add_single {i j : ι}
     torusCharacter_single, zpow_one, zpow_one, neg_mul_neg, mul_inv]
 
 end TauCeti.SplitTorus
+
+namespace QPainleve.Toric
+
+open TauCeti.SplitTorus Multiplicative
+
+variable {N I : Type*} [AddCommGroup N] [Fintype I] (v : I → N) {i j : I}
+    (h : v i = v j) {R : Type*} [CommRing R] (z : I → Rˣ)
+
+/-- The signed period of a same-ray label difference is the ratio of the two centers. -/
+@[simp high] theorem periodMap_labelDifference :
+    periodMap v z (ofAdd (labelDifference v h)) = z j / z i := by
+  classical
+  have hk := (labelDifference v h).property
+  rw [labelDifference_val] at hk
+  rw [show labelDifference v h = ⟨_, hk⟩ from Subtype.ext (labelDifference_val v h)]
+  exact periodMap_sub_single v z hk
+
+end QPainleve.Toric

@@ -121,6 +121,23 @@ private theorem exists_anticanonical_coordinate_split
 
 end Coordinates
 
+universe u
+
+/-- A complexity-zero boundary on a regular Hirzebruch fan has four prime
+components, independently of the Hirzebruch index. -/
+theorem ncard_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero
+    (K : Type u) [CommRing K] [IsDomain K] [IsNoetherianRing K] [UniqueFactorizationMonoid K]
+    {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+    {i : N →+ V} {Φ : Fan i} (b : Basis (Fin 2) ℤ N) (e : ℤ)
+    (hΦ : Φ.IsRegular) (r : Fin 4 ≃ Φ.Ray)
+    (hr : (fun j ↦ (r j).primitiveGenerator) = ![b 0, b 1, -b 0, e • b 0 - b 1])
+    {D : (Φ.finiteFanScheme K).IdealSheafData} (hzero : D.HasBoundaryComplexity 0) :
+    D.boundaryPrimes.ncard = 4 := by
+  let : Nonempty Φ.cones := ⟨(r 0).toCone⟩
+  have h := hzero.eq
+  rw [finrank_eq_card_basis (Φ.hirzebruchPicardBasis K b e hΦ r hr), Fintype.card_fin] at h
+  omega
+
 variable (K : Type) [Field K] [IsAlgClosed K]
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
@@ -138,15 +155,6 @@ local notation "P" p:arg =>
 local notation "S₀" => Φ.rayGenericPoint K (r 0)
 local notation "canonicalClass" =>
   Additive.ofMul (LineBundleClass.mk (Scheme.canonicalBundle K X 2))
-
-omit [IsAlgClosed K] in
-include b e hΦ r hr in
-private theorem card_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero
-    {D : (X).IdealSheafData} [Fintype D.boundaryPrimes] (hzero : D.boundaryComplexity = 0) :
-    Fintype.card D.boundaryPrimes = 4 := by
-  rw [boundaryComplexity_def, finrank_eq_card_basis C, Fintype.card_fin,
-    Set.ncard_eq_toFinset_card', Set.toFinset_card] at hzero
-  omega
 
 variable [((Φ.finiteFanScheme K)).IsProjectiveOver K]
   [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme K) ↘ Spec (CommRingCat.of K))]
@@ -179,9 +187,9 @@ has two components of fiber class and two of classes S and S + eF, where S
 is the section of square -e and F is the fiber class. The latter two components
 are disjoint. For positive index e, the component of class S is the invariant
 negative section. -/
-theorem exists_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
+theorem exists_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero (he : 0 ≤ e)
     {D : (X).IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
-    (hzero : D.boundaryComplexity = 0) :
+    (hzero : D.HasBoundaryComplexity 0) :
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [finiteFanScheme_over K]
       exact ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
@@ -201,7 +209,9 @@ theorem exists_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ 
   let p := D.boundaryPrimeEmbedding
   let a (j : D.boundaryPrimes) := (C).repr (P (p j)) 0
   let d (j : D.boundaryPrimes) := (C).repr (P (p j)) 1
-  have hcard := card_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero K b e hΦ r hr hzero
+  have hcard : Fintype.card D.boundaryPrimes = 4 := by
+    rw [Set.fintypeCard_eq_ncard]
+    exact ncard_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ r hr hzero
   have hsums (j : Fin 2) := sum_hirzebruch_boundary_prime_coordinates K b e hΦ hc r hr hD hK j
   have hsection (j : D.boundaryPrimes) (hj : a j < e * d j) : p j = S₀ :=
     eq_section_of_hirzebruch_fiber_coeff_lt K b e hΦ r hr hc (p j) hj
@@ -241,7 +251,7 @@ include hc in
 their ideals are the pullbacks of two distinct rational point ideals on the ruling base. -/
 theorem exists_ruling_fiber_pair_of_hirzebruch_boundary
     {D : (X).IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
-    (hzero : D.boundaryComplexity = 0) {s t : D.boundaryPrimes} (hst : s ≠ t)
+    (hzero : D.HasBoundaryComplexity 0) {s t : D.boundaryPrimes} (hst : s ≠ t)
     (hf : ∀ j : D.boundaryPrimes, j ≠ s → j ≠ t → P (D.boundaryPrimeEmbedding j) = C 0) :
     ∃ y z : Spec (CommRingCat.of K) ⟶ projectiveLine K,
       y (IsLocalRing.closedPoint K) ≠ z (IsLocalRing.closedPoint K) ∧
@@ -252,7 +262,9 @@ theorem exists_ruling_fiber_pair_of_hirzebruch_boundary
   let := hΦ.uniqueFactorizationMonoid_stalk K
   let : Fintype D.boundaryPrimes := hD.finite_boundaryPrimes.fintype
   let p := D.boundaryPrimeEmbedding
-  have hcard := card_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero K b e hΦ r hr hzero
+  have hcard : Fintype.card D.boundaryPrimes = 4 := by
+    rw [Set.fintypeCard_eq_ncard]
+    exact ncard_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ r hr hzero
   let V : Finset D.boundaryPrimes := (Finset.univ.erase s).erase t
   have htV : t ∈ (Finset.univ.erase s : Finset D.boundaryPrimes) := by simp [hst.symm]
   have hV : V.card = 2 := by simp [V, Finset.card_erase_of_mem, htV, hcard]
@@ -302,9 +314,9 @@ include hΦ hc in
 is the sum of two disjoint sections and two distinct fibers of the character
 ruling. The sections map isomorphically to the projective line, and the
 decomposition holds for the ideal sheaves of the scheme-theoretic fibers. -/
-theorem exists_sections_and_fibers_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
+theorem exists_sections_and_fibers_of_hirzebruch_hasBoundaryComplexity_zero (he : 0 ≤ e)
     {D : (X).IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
-    (hzero : D.boundaryComplexity = 0) :
+    (hzero : D.HasBoundaryComplexity 0) :
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [finiteFanScheme_over K]
       exact ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
@@ -321,7 +333,7 @@ theorem exists_sections_and_fibers_of_hirzebruch_boundaryComplexity_zero (he : 0
   let := hSmooth
   let p := D.boundaryPrimeEmbedding
   obtain ⟨s, t, hst, hs, ht, hf, hdisj, -⟩ :=
-    Φ.exists_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero K b e hΦ hc r hr he hD hzero hK
+    Φ.exists_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ hc r hr he hD hzero hK
   refine ⟨s, t, isIso_hirzebruch_ruling_prime_of_degree_one K b e hΦ hc r hr (p s) ?_,
     isIso_hirzebruch_ruling_prime_of_degree_one K b e hΦ hc r hr (p t) ?_, hdisj,
     exists_ruling_fiber_pair_of_hirzebruch_boundary K b e hΦ hc r hr hD hzero hst hf⟩
