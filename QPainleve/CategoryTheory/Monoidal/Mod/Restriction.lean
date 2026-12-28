@@ -32,7 +32,7 @@ transfer it to the specified target object. -/
   let : IsMonHom (Iso.refl B).hom := inferInstanceAs (IsMonHom (𝟙 B))
   exact ModObj.ofIso (Iso.refl B) (show V.X ≅ X from e)
 
-@[reassoc] theorem restrictAction_smul (m : ModObj A W) :
+@[reassoc, simp] theorem restrictAction_smul (m : ModObj A W) :
     (restrictAction F a e m).smul =
       (a ⊗ₘ e.inv) ≫ Functor.LaxMonoidal.μ F A W ≫ F.map m.smul ≫ e.hom := by
   let V := (Mod.comap a).obj ((F.mapMod A).obj { X := W, mod := m })
