@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Algebra.Module.Filtration.Jump
+public import QPainleve.Algebra.Module.Filtration.Shift
 public import Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 /-!
@@ -162,19 +162,14 @@ theorem injective_sub_smul_of_one_sided_shift
     (hb : b ≠ 0) (u : Rˣ) :
     Function.Injective (fun x ↦ T x - (u : R) • x) := by
   intro x y he
-  by_contra hne
-  obtain ⟨n, hn⟩ := exists_hasFiltrationJump hF hex hsep (sub_ne_zero.mpr hne)
   have heq : T (x - y) = (u : R) • (x - y) := by
     rw [map_sub, smul_sub]
     exact sub_eq_sub_iff_sub_eq_sub.mp he
-  have hu := (hasFiltrationJump_smul_iff' u).mpr hn
-  rcases lt_or_gt_of_ne hb with h | h
-  · apply (hasFiltrationJump_iff.mp hn).2
-    exact hneg h (n + 1) _ (by rw [heq]; exact hF (by omega : n + 1 + b ≤ n) hu.mem)
-  · apply (hasFiltrationJump_iff.mp hu).2
-    change (u : R) • (x - y) ∈ _
-    rw [← heq]
-    exact hF (by omega : n + 1 ≤ n + b) (hpos h n _ hn.mem)
+  obtain ⟨n, hn⟩ := (Submodule.mem_iSup_of_directed _ hF.directed_le (x := x - y)).mp
+    (by rw [hex]; exact Submodule.mem_top)
+  apply sub_eq_zero.mp
+  rw [← Submodule.mem_bot (R := R), ← hsep, Submodule.mem_iInf]
+  exact Submodule.mem_of_one_sided_shift (T := T) hpos hneg hF hb hn u heq
 
 /-- At a nonvertical endpoint every difference from an invertible scalar
 is injective, for either sign of the nonzero shift. -/
