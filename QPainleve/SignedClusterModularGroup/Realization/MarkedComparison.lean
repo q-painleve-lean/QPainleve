@@ -126,10 +126,8 @@ theorem comp_evaluation_eq_of_marked_actions
     simpa only [f, Category.assoc, boundaryImageIso_hom_comp] using p.boundary_comp
   have hg : g ≫ Q.boundaryIdeal.subschemeι = (Model[b,s,d]).2.boundaryι ≫ q.projection := by
     simpa only [g, Category.assoc, boundaryImageIso_hom_comp] using q.boundary_comp
-  let x : P.boundaryIdeal.boundaryPrimes :=
-    ⟨P.boundaryPrime hp.cartier 0, P.boundaryPrime_mem_boundaryPrimes hp.cartier 0⟩
-  let y : Q.boundaryIdeal.boundaryPrimes :=
-    ⟨Q.boundaryPrime hq.cartier 0, Q.boundaryPrime_mem_boundaryPrimes hq.cartier 0⟩
+  let x := P.imageCycle.boundaryPrimeEquiv hp.cartier 0
+  let y := Q.imageCycle.boundaryPrimeEquiv hq.cartier 0
   rw [p.evaluation_eq, q.evaluation_eq]
   simpa only [heP, heQ] using
     (Fan.comp_contractedXEvaluation_eq_of_matching_markings k b s hΦ c d hA hB' eP eQ
@@ -151,11 +149,13 @@ theorem comp_evaluation_eq_of_marked_actions
           have hL : (Q.picardMarking a).toMul = L := congrArg Additive.toMul ha
           simpa only [heP, heQ, ← hL, hPic a] using
             (p.marked_pullback a).trans (q.marked_pullback a).symm) 0 hB x y
-        (by simpa only [x, P.coe_boundaryPrime] using (P.imageCycle_genericPoint 0).symm)
-        (by simpa only [y, Q.coe_boundaryPrime] using (Q.imageCycle_genericPoint 0).symm)
+        (by simp only [x, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val])
+        (by simp only [y, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val])
         (u origin)
-        (by simpa only [heP, x, P.coe_boundaryPrime] using p.projection_prime_origin u hvertices)
-        (by simpa only [heQ, y, Q.coe_boundaryPrime] using q.projection_prime_origin u hvertices))
+        (by simpa only [heP, x, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
+          P.imageCycle_genericPoint] using p.projection_prime_origin u hvertices)
+        (by simpa only [heQ, y, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
+          Q.imageCycle_genericPoint] using q.projection_prime_origin u hvertices))
 
 end ContractedToricFiber
 

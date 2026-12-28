@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
-public import QPainleve.SignedClusterModularGroup.Realization.Surface.Classes
+public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 
 import QPainleve.SignedClusterModularGroup.Boundary.Intersection
 
@@ -29,7 +29,7 @@ open Scheme Scheme.IdealSheafData LinearMap
 
 universe u
 
-namespace QPainleve.SignedClusterModularGroup.MarkedPair
+namespace QPainleve.MarkedPair
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type u}
   [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
@@ -122,4 +122,4 @@ theorem nonempty_cycleReversingInvolution
     (M.intersectionForm_boundaryClass hD hnef hsq) hprimitive
     (M.isCharacteristic_sum_boundaryClass hD hcan)
 
-end QPainleve.SignedClusterModularGroup.MarkedPair
+end QPainleve.MarkedPair

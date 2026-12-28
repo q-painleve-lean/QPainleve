@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Cluster.Word.Center
 public import QPainleve.Algebra.Cluster.Word.RationalMap
 public import QPainleve.SignedClusterModularGroup.Realization.Basic
+public import QPainleve.SignedClusterModularGroup.Realization.Inversion.Surface
 
 /-!
 # The geometric realization of signed X inversion

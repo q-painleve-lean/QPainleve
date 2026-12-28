@@ -57,13 +57,12 @@ namespace ContractedToricFiber
 
 /-- Each numbered component of a contracted boundary determines its surviving toric ray. -/
 def numberedBoundaryRays (hM : M.boundaryIdeal.IsEffectiveCartier) : ZMod n ↪ Φ.Ray :=
-  (M.numberedBoundaryPrimes hM).trans
-    p.boundaryRayEmbedding
+  (M.imageCycle.boundaryPrimeEquiv hM).toEmbedding.trans p.boundaryRayEmbedding
 
 /-- The ray at a numbered component is the strict transform of its boundary prime. -/
 theorem numberedBoundaryRays_apply (hM : M.boundaryIdeal.IsEffectiveCartier) (j : ZMod n) :
     p.numberedBoundaryRays hM j =
-      p.boundaryRayEmbedding (M.numberedBoundaryPrimes hM j) :=
+      p.boundaryRayEmbedding (M.imageCycle.boundaryPrimeEquiv hM j) :=
   (rfl)
 
 /-- The numbered rays are exactly the surviving rays of the contraction. -/
@@ -71,7 +70,7 @@ theorem range_numberedBoundaryRays (hM : M.boundaryIdeal.IsEffectiveCartier) :
     Set.range (p.numberedBoundaryRays hM) =
       Set.range p.boundaryRayEmbedding := by
   rw [numberedBoundaryRays, Function.Embedding.coe_trans,
-    (M.numberedBoundaryPrimes_surjective hM).range_comp]
+    Equiv.coe_toEmbedding, (M.imageCycle.boundaryPrimeEquiv hM).surjective.range_comp]
 
 /-- A ray occurs in the boundary numbering exactly when its strict prime
 projects to a boundary prime of the contracted surface. -/
@@ -93,7 +92,8 @@ theorem numberedBoundaryRays_eq_iff (hM : M.boundaryIdeal.IsEffectiveCartier)
     Fan.contractedBoundaryRayEmbedding_eq_iff, Fan.internalBlowupBoundaryPrime_val,
     Equiv.apply_symm_apply, ← T.componentGenericPoint_def,
     ← Scheme.Hom.comp_apply, ← p.boundary_comp, Scheme.Hom.comp_apply,
-    NumberedSurfacePair.numberedBoundaryPrimes_apply_val, NumberedSurfacePair.coe_boundaryPrime]
+    Equiv.toEmbedding_apply, Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
+    M.imageCycle_genericPoint]
   exact M.pair.hom.left.isClosedEmbedding.injective.eq_iff
 
 /-- The starting ray is determined by the toric numbering and the chosen origin,
@@ -175,9 +175,11 @@ theorem rayBoundaryOrders_tropical (j : ZMod n) :
   have hpoint := M.map_boundaryPrime hM hM' R.iso j
   rw [R.boundaryAction_eq] at hpoint
   have himage :
-      (SurfacePair.surfaceIso R.iso).hom (M.numberedBoundaryPrimes hM j).val =
-        (M'.numberedBoundaryPrimes hM' (cycleVertexPerm g j)).val := by
-    simpa only [NumberedSurfacePair.numberedBoundaryPrimes_apply_val,
+      (SurfacePair.surfaceIso R.iso).hom (M.imageCycle.boundaryPrimeEquiv hM j).val =
+        (M'.imageCycle.boundaryPrimeEquiv hM' (cycleVertexPerm g j)).val := by
+    simpa only [NumberedSurfacePair.coe_boundaryPrime,
+      Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
+      NumberedSurfacePair.imageCycle_genericPoint,
       CodimensionOnePoint.coe_mapOfIsOpenImmersion] using
       congrArg Subtype.val hpoint
   simpa only [ContractedToricFiber.numberedBoundaryRays_apply,

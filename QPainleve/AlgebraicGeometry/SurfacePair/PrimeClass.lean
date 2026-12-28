@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.SignedClusterModularGroup.Realization.Surface.Classes
-public import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
+public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
+public import QPainleve.AlgebraicGeometry.SurfacePair.Boundary
 
 /-!
 # Picard classes of a packaged numbered boundary
@@ -20,7 +20,7 @@ public section
 open AlgebraicGeometry TauCeti.AlgebraicGeometry
 open Scheme Scheme.IdealSheafData
 
-namespace QPainleve.SignedClusterModularGroup
+namespace QPainleve
 
 universe u
 
@@ -74,4 +74,4 @@ theorem MarkedPair.boundaryClass_ofBoundary (D : X.IdealSheafData)
     NumberedSurfacePair.boundaryPrime_ofBoundary D A hD j]
   exact (μ.apply_symm_apply _).symm
 
-end QPainleve.SignedClusterModularGroup
+end QPainleve

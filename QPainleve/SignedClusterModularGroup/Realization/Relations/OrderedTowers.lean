@@ -48,9 +48,7 @@ variable {X : Scheme} [X.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
 
 local notation "Pic" => Additive (LineBundleClass X)
 
-local notation "cartier[" M "]" =>
-  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
-    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
+local macro "cartier[" M:term "]" : term => `(($M).isEffectiveCartier_boundaryIdeal)
 
 /-- The reference contraction and boundary hypotheses for the integer comparison of signed
 loops. The chosen marked reference fiber supplies the seed, and the contraction supplies

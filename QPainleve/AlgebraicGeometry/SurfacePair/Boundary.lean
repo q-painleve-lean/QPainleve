@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.SignedClusterModularGroup.Realization.Surface
+public import QPainleve.AlgebraicGeometry.SurfacePair.Basic
 
 /-!
 # Constructing marked surfaces from a numbered boundary
@@ -19,7 +19,7 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory
 open TauCeti.AlgebraicGeometry
 
-namespace QPainleve.SignedClusterModularGroup
+namespace QPainleve
 
 universe u
 
@@ -54,6 +54,11 @@ theorem SurfacePair.ofBoundary_boundaryIdeal_class
   congrArg Inv.inv (LineBundleClass.mk_toInvertibleSheaf_congr _ _
     (SurfacePair.ofBoundary_boundaryIdeal (K := K) D))
 
+/-- Packaging a prestable closed boundary preserves its structure map over the field. -/
+instance SurfacePair.prestable_ofBoundary [PrestableFamily (D.subscheme ↘ Spec (.of K))] :
+    PrestableFamily ((SurfacePair.ofBoundary (K := K) D).boundary ↘ S) :=
+  inferInstanceAs (PrestableFamily (D.subscheme ↘ S))
+
 variable [IsSepClosed K] [PrestableFamily (D.subscheme ↘ Spec (.of K))]
   {n : ℕ} [NeZero n]
   (A : Scheme.NodalCycleNumbering (X := D.subscheme)
@@ -81,4 +86,4 @@ theorem MarkedPair.ofBoundary_picardMarking (x : L) :
   rw [MarkedPair.picardMarking_apply]
   rfl
 
-end QPainleve.SignedClusterModularGroup
+end QPainleve

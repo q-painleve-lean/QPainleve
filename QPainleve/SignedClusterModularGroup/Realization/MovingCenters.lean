@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.SurfacePair.Boundary
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
@@ -13,7 +14,6 @@ import QPainleve.Geometry.Toric.Fan.Boundary.Canonical
 import QPainleve.Geometry.Toric.Fan.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Fan.Picard.Contraction.Marking
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
 
 /-!
 # Marking a nodal contraction after moving the centers
@@ -75,9 +75,7 @@ variable {X Y : Scheme} [X.Over (Spec (.of k₀))] [IsIntegral X] [X.IsProjectiv
     (Fan.internalBlowupTower k₀ b Q.rays centers[k₀,d]).2.boundaryι.ker.support)
 
 local notation "proj" => (e.hom ≫ U.toBase)
-local notation "Pair" =>
-  Arrow.mk (Over.homMk (U := Over.mk (E.subscheme ↘ SpecC)) (V := Over.mk (X ↘ SpecC))
-    E.subschemeι (Eq.symm (Scheme.IdealSheafData.over_eq_subschemeι_comp (S := SpecC) E)))
+local notation "Pair" => SurfacePair.pair (SurfacePair.ofBoundary (K := k₀) E)
 local notation "μ[" c "]" => Fan.internalBlowupPicardMarking k₀ b Q.rays centers[k₀,c] Q.regular
 
 variable (p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[k₀,c] M)
@@ -155,7 +153,7 @@ private theorem exists_nodal_model_of_numbered_contraction
   let F : X ⤏ XTor[r] := Fan.contractedXEvaluation k₀ b Q.rays χ[k₀,d] Q.regular proj
   let P : MarkedSurface k₀ n H XTor[r] :=
     ⟨MarkedPair.ofBoundary E C g, F⟩
-  have hker : P.boundaryIdeal = E := ker_subschemeι E
+  have hker : P.boundaryIdeal = E := SurfacePair.ofBoundary_boundaryIdeal (K := k₀) E
   have hvOver : v.IsOver SpecC := ⟨by
     rw [E.over_eq_subschemeι_comp, reassoc_of% hv, he, WithBoundary.boundaryι_toBase_assoc,
       (Fan.boundaryIdealSheaf Q.fan k₀).over_eq_subschemeι_comp,
@@ -263,9 +261,7 @@ private theorem exists_anchored_numbering [PrestableFamily (E.subscheme ↘ Spec
       v.IsOrientedCycleSubdivision Q.cycle C' ∧
         v (Q.cycle.componentGenericPoint Q.origin) = C'.componentGenericPoint 0 := by
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ SpecC)
-  let : Smooth (X ↘ SpecC) := SmoothOfRelativeDimension.smooth 2 _
-  let : IsRegular X := IsRegular.of_smooth (X ↘ SpecC)
-  let : IsNormalScheme X := IsRegular.isNormal
+  let : IsNormalScheme X := (X ↘ SpecC).isNormalScheme_of_smoothOfRelativeDimension_two
   let : IsModification proj := Fan.isModification_orderedContraction k₀ Q.regular b Q.rays
     centers[k₀,d] hU e
   let re := Fan.contractedBoundaryRayEmbedding k₀ Q.regular b Q.rays centers[k₀,d] proj hE
@@ -291,8 +287,8 @@ private theorem exists_anchored_numbering [PrestableFamily (E.subscheme ↘ Spec
   have hsurvive : p.projection (prime[c,ρ]).val ∈ M.boundaryIdeal.boundaryPrimes := by
     rw [hpoint, ← Scheme.Hom.comp_apply, ← p.boundary_comp, Scheme.Hom.comp_apply]
     rw [p.component_zero]
-    simpa only [M.numberedBoundaryPrimes_apply_val, M.coe_boundaryPrime] using
-      (M.numberedBoundaryPrimes hD 0).property
+    simpa only [NodalCycleNumbering.boundaryPrimeEquiv_apply_val, M.imageCycle_genericPoint] using
+      (M.imageCycle.boundaryPrimeEquiv hD 0).property
   let x : E.boundaryPrimes := ⟨_, (hrays ρ).mpr hsurvive⟩
   obtain ⟨t, ht⟩ := (C.boundaryPrimeEquiv hCart).surjective x
   have ht' : v (Q.cycle.componentGenericPoint Q.origin) = C.componentGenericPoint t := by

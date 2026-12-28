@@ -62,9 +62,7 @@ private theorem exists_nodal_model_at_center
       P.boundaryIdeal.IsEffectiveCartier ∧ Q.HasNodalModel d P := by
   let : Scheme.IsRationalOver (M.surface ↘ S) := h.isRationalOver
   obtain ⟨p, _, _, T, a, hT, hp⟩ := (Q.hasNodalModel_iff c M).mp h
-  have hn : AtWorstNodalOfRelativeDimensionOne (M.boundaryIdeal.subschemeι ≫ M.surface ↘ S) := by
-    rw [← over_eq_subschemeι_comp]
-    exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
+  have hn := M.boundaryIdeal_nodal
   have hover :
       a.symm.hom ≫ T.toBase ≫ M.surface ↘ S =
         (Fan.internalBlowupTower k₀ b Q.rays centers[c]).2.toTower.toBase ≫

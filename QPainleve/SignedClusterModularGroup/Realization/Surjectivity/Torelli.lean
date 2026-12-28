@@ -10,7 +10,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.Perio
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.PairIso.Torelli
-import QPainleve.SignedClusterModularGroup.Realization.Surface.Numerics
+import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 
 /-!
 # Realizing signed Picard actions at generic centers
@@ -90,7 +90,7 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
             (LineBundleClass.pullback (surfaceIso e).hom ((M c₁).picardMarking z).toMul) := by
   let : IsRationalOver ((M c).surface ↘ S) := href.isRationalOver
   let : B.IsPerfPair := (M c).isPerfPair_of_isRationalOver
-  obtain ⟨c₀, c₁, hm₀, hm₁, hword, hroot₀, hroot₁, _, hg₁, hperiod⟩ :=
+  obtain ⟨c₀, c₁, hm₀, hm₁, hword, hroot₀, hroot₁, hg₀, hg₁, hperiod⟩ :=
     Q.exists_root_free_fibers_with_compatible_periods P hcharge hD hmark g hmodels
   have hnum (c' : Point Centers[r]) :=
     ((M c).primitive_nef_square_zero_iff_of_boundaryClass_eq
@@ -98,12 +98,13 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
       (fun j ↦ congrFun ((hmark c).trans (hmark c').symm) j)).mp ⟨hprim, hnef, hsq⟩
   obtain ⟨hprim₀, hnef₀, hsq₀⟩ := hnum c₀
   obtain ⟨_, hnef₁, hsq₁⟩ := hnum c₁
+  let := hm₀.isRationalOver
   let := hm₁.isRationalOver
   exact ⟨c₀, c₁, hm₀, hm₁, fun _ w ↦ hword w, hprim₀, hnef₀, hsq₀, hroot₀, hroot₁,
     MarkedPair.exists_pairIso_of_signed_boundary_isometry
       (P₀ := (M c₀).toMarkedPair) (P₁ := (M c₁).toMarkedPair)
-      hm₀.hasToricPresentation (hD c₀) (hD c₁) (hm₁.canonicalClass (hD c₁))
-      (hmark c₀) (hmark c₁) hnef₁ hsq₁ g hg₁
+      (hD c₀) (hD c₁) (hm₀.canonicalClass (hD c₀)) (hm₁.canonicalClass (hD c₁))
+      (hmark c₀) (hmark c₁) hnef₁ hsq₁ g hg₀ hg₁
       (fun z hz ↦ (hroot₀ z hz).elim) (fun z hz ↦ (hroot₁ z hz).elim) hperiod⟩
 
 end QPainleve.SignedClusterModularGroup.CompleteToricPresentation

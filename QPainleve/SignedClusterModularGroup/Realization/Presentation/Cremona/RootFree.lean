@@ -14,7 +14,7 @@ import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
 import QPainleve.SignedClusterModularGroup.Realization.Surjectivity.Periods
-import QPainleve.SignedClusterModularGroup.Realization.Surface.Numerics
+import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 
 /-!
 # Cremona comparison on a root-free fiber
@@ -48,8 +48,9 @@ local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "δ[" M "]" =>
   (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf
-    (NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
-    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M)))))⁻¹
+    (SurfacePair.isEffectiveCartier_boundaryIdeal
+      (NumberedSurfacePair.toSurfacePair (MarkedPair.toNumberedSurfacePair
+        (MarkedSurface.toMarkedPair M))))))⁻¹
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]

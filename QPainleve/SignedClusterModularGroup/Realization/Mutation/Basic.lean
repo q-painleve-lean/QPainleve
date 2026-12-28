@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Contracted.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Agreement
 
+import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 import QPainleve.Geometry.Toric.Fan.Mutation.CycleAction
 
 /-!
@@ -200,7 +201,7 @@ theorem FiberRealization.exists_mutate
       (by simpa only [← support_comap, ← comap_comp, hq₁, Iso.hom_inv_id_assoc] using
         congrArg (·.preimage e₁.hom.continuous) q.support_comap.symm)
       hD hD' M.boundaryIdeal_nodal N'.boundaryIdeal_nodal hconn hnef hnef' hsq hsq' E hE
-  obtain ⟨f, hf⟩ := M.exists_pairIso_of_boundaryIdeal N'.toSurfacePair g hover hker
+  obtain ⟨f, hf, _⟩ := M.existsUnique_pairIso_of_boundaryIdeal N'.toSurfacePair g hover hker
   have hcomm : p.projection ≫ (surfaceIso f).hom = e.hom ≫ q.projection := by
     simpa only [hp₀, hq₁, hf] using hg
   obtain ⟨j, hAction, hj⟩ :=

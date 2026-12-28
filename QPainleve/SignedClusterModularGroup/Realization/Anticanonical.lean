@@ -69,8 +69,6 @@ theorem hasToricPresentation (h : Q.HasNodalModel c M) :
 theorem canonicalClass (h : Q.HasNodalModel c M) (hD : (M.boundaryIdeal).IsEffectiveCartier) :
     LineBundleClass.mk hD.toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2) := by
-  exact h.hasToricPresentation.canonicalClass hD (by
-    rw [← over_eq_subschemeι_comp]
-    exact PrestableFamily.atWorstNodalOfRelativeDimensionOne)
+  exact h.hasToricPresentation.canonicalClass hD M.boundaryIdeal_nodal
 
 end QPainleve.SignedClusterModularGroup.CompleteToricPresentation.HasNodalModel

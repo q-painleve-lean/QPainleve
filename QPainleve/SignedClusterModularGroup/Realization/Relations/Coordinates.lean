@@ -42,9 +42,7 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
-local notation "cartier[" M "]" =>
-  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
-    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
+local macro "cartier[" M:term "]" : term => `(($M).isEffectiveCartier_boundaryIdeal)
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]

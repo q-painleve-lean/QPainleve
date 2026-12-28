@@ -18,7 +18,7 @@ import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Fan.Presentation.Genus
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
-import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
+import QPainleve.AlgebraicGeometry.SurfacePair.Boundary
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 

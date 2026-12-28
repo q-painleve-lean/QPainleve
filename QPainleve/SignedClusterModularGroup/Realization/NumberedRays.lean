@@ -228,7 +228,7 @@ theorem boundaryClass_eq_of_range_numberedBoundaryRays_eq
   apply hι
   have hclass := Fan.marked_pullback_prime_eq_of_contractedBoundaryRayEmbedding_eq k₀ hΦ b s
     (center c) hA e.symm hover hD (center d) hU f.symm hover' hD' hspan
-    (P.numberedBoundaryPrimes hp.cartier j) (Q.numberedBoundaryPrimes hq.cartier j)
+    (P.imageCycle.boundaryPrimeEquiv hp.cartier j) (Q.imageCycle.boundaryPrimeEquiv hq.cartier j)
     (by simpa only [Iso.symm_hom, he, hf, numberedBoundaryRays_apply,
       boundaryRayEmbedding_def] using congrArg (fun u : ZMod n ↪ Φ.Ray ↦ u j) hrays)
   dsimp only at hclass
@@ -239,7 +239,9 @@ theorem boundaryClass_eq_of_range_numberedBoundaryRays_eq
   all_goals
     apply congrArg LineBundleClass.primeDivisorClass
     apply Subtype.ext
-    simp only [NumberedSurfacePair.numberedBoundaryPrimes_apply_val]
+    simp only [NumberedSurfacePair.coe_boundaryPrime,
+      Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
+      NumberedSurfacePair.imageCycle_genericPoint]
 
 end ContractedToricFiber
 

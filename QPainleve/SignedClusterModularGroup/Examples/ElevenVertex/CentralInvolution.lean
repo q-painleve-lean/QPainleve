@@ -42,9 +42,7 @@ local notation "XTor" => scheme k₀ (Fin 11 →₀ ℤ)
 local notation "b" => Pi.basisFun ℤ (Fin 2)
 local notation "Φ" => Fan.projectiveSpace b (isIntegralLattice_intCast 2)
 local notation "planeLattice" => AddMonoidHom.compLeft (Int.castAddHom ℝ) (Fin 2)
-local notation "cartier[" M "]" =>
-  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
-    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
+local macro "cartier[" M:term "]" : term => `(($M).isEffectiveCartier_boundaryIdeal)
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "params[" c "]" => (fun j : Fin 11 ↦ χ[c] (ofAdd (Pi.single j 1)))

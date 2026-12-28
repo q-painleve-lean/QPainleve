@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Chow.Cremona
 public import QPainleve.LinearAlgebra.BilinearForm.Conjugation
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
-public import QPainleve.SignedClusterModularGroup.Realization.Surface.Classes
+public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Cremona.Comparison
 
 import QPainleve.SignedClusterModularGroup.Boundary.Conjugation
@@ -36,7 +36,7 @@ open QPainleve.SignedBoundaryIsometryGroup
 
 universe u
 
-namespace QPainleve.SignedClusterModularGroup.MarkedPair
+namespace QPainleve.MarkedPair
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type u}
   [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
@@ -153,11 +153,11 @@ theorem signedBoundaryIsometryEquivCremonaProd_apply (hn : n ≤ 2)
   simpa only [SignedBoundaryIsometryGroup.sign_apply] using
     congrArg Prod.snd (coe_congr M.marking.symm M.marking_symm_imageCycle_class g)
 
-end QPainleve.SignedClusterModularGroup.MarkedPair
+end QPainleve.MarkedPair
 
-namespace QPainleve.SignedClusterModularGroup.MarkedPair
+namespace QPainleve.MarkedPair
 
-open MulOpposite QPainleve.Cluster
+open MulOpposite QPainleve.Cluster QPainleve.SignedClusterModularGroup
 
 variable {K : Type u} [Field K] [IsAlgClosed K] {k : Type*} [Field k]
   {n : ℕ} [NeZero n] {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
@@ -217,4 +217,4 @@ theorem clusterCremonaComparison_sign_apply (x : Γs) :
   erw [ClusterCremonaComparison.ofPicardEquiv_sign_apply,
     SignedBoundaryIsometryGroup.sign_apply]
 
-end QPainleve.SignedClusterModularGroup.MarkedPair
+end QPainleve.MarkedPair

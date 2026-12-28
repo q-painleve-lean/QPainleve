@@ -45,9 +45,7 @@ variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "cartier(" M ")" =>
-  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
-    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
+local macro "cartier(" M:term ")" : term => `(($M).isEffectiveCartier_boundaryIdeal)
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "orth[" H "," d "]" =>
   LinearMap.BilinForm.orthogonal H (Submodule.span ℤ (Set.range d))
@@ -142,7 +140,8 @@ private theorem picard_total_boundary
   obtain ⟨c⟩ := nonempty_centerPoint C
   rw [map_sum]
   have h (j : ZMod n) : R.picard (d₁ j) = d₀ (cycleVertexPerm R.boundaryAction⁻¹ j) := by
-    simpa only [hmark₀, hmark₁] using R.picard_boundaryClass c (cartier(_)) (cartier(_)) j
+    simpa only [hmark₀, hmark₁] using R.picard_boundaryClass c
+      (cartier(M₀ (c ≫ C.domainSource))) (cartier(M₁ (c ≫ C.domainTarget))) j
   simp only [h]
   exact Equiv.sum_comp (cycleVertexPerm R.boundaryAction⁻¹) d₀
 
@@ -199,10 +198,12 @@ theorem exponentEquiv_totalBoundaryExponent
   let := Q₁.isPerfPair_auxiliaryPicardForm
   have hd₀ := funext (hmark₀ (src[C,c]))
   have hd₁ := funext (hmark₁ (dst[C,c]))
-  let e₀ := (models₀ c).chargeKernelEquiv (cartier(_)) hd₀
-  let e₁ := (models₁ c).chargeKernelEquiv (cartier(_)) hd₁
-  have he₀ := (models₀ c).chargeKernelEquiv_symm_apply (cartier(_)) hd₀
-  have he₁ := (models₁ c).chargeKernelEquiv_symm_apply (cartier(_)) hd₁
+  have hD₀ := cartier(M₀ (src[C,c]))
+  have hD₁ := cartier(M₁ (dst[C,c]))
+  let e₀ := (models₀ c).chargeKernelEquiv hD₀ hd₀
+  let e₁ := (models₁ c).chargeKernelEquiv hD₁ hd₁
+  have he₀ := (models₀ c).chargeKernelEquiv_symm_apply hD₀ hd₀
+  have he₁ := (models₁ c).chargeKernelEquiv_symm_apply hD₁ hd₁
   let t₁ : orth[H₁,d₁] := ⟨_, hδ₁⟩
   let t₀ := R.boundaryOrthogonalEquiv hmark₀ hmark₁ t₁
   have ht : t₀.val = total[d₀] :=

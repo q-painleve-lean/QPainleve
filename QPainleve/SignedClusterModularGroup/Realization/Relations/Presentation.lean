@@ -58,9 +58,7 @@ local notation "pointChar(" c ")" => pointsEquiv k₀ _
 local notation "classOf(" h ")" =>
   (LineBundleClass.mk (Scheme.IdealSheafData.IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
-local notation "cartier(" M ")" =>
-  NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
-    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M))
+local macro "cartier(" M:term ")" : term => `(($M).isEffectiveCartier_boundaryIdeal)
 local notation "fiber[" Q "," M "," c "]" =>
   ContractedToricFiber b (CompleteToricPresentation.rays Q) (CompleteToricPresentation.regular Q)
     (CompleteToricPresentation.cycle Q) (CompleteToricPresentation.origin Q)

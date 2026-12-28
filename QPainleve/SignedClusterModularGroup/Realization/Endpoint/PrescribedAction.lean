@@ -37,9 +37,10 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "XTor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
 local notation "boundaryClassOf[" M "]" =>
-  (LineBundleClass.mk
-    (IsEffectiveCartier.toInvertibleSheaf (NumberedSurfacePair.isEffectiveCartier_boundaryIdeal
-    (MarkedPair.toNumberedSurfacePair (MarkedSurface.toMarkedPair M)))))⁻¹
+  (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf
+    (SurfacePair.isEffectiveCartier_boundaryIdeal
+      (NumberedSurfacePair.toSurfacePair (MarkedPair.toNumberedSurfacePair
+        (MarkedSurface.toMarkedPair M))))))⁻¹
 local notation "Cw[" w "," P "]" => Path.centerPartialMap k₀ w P
 local notation "Cnil[" P "]" => Path.centerPartialMap k₀ Path.nil P
 local notation "src(" C "," c ")" =>

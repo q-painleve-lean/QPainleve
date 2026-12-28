@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.SignedClusterModularGroup.Realization.Surface.Classes
+public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
+public import TauCeti.Algebra.Module.Primitive.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.LinearAlgebra.BilinearForm.Primitive
@@ -27,7 +28,7 @@ public section
 open AlgebraicGeometry CategoryTheory
 open Scheme Scheme.IdealSheafData TauCeti TauCeti.AlgebraicGeometry
 
-namespace QPainleve.SignedClusterModularGroup.MarkedPair
+namespace QPainleve.MarkedPair
 
 universe u
 
@@ -106,4 +107,4 @@ theorem primitive_nef_square_zero_iff_of_isometry
   rw [M.primitive_nef_square_zero_iff hD, hprim]
   simp only [hnef, hsq]
 
-end QPainleve.SignedClusterModularGroup.MarkedPair
+end QPainleve.MarkedPair

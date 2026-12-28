@@ -70,6 +70,13 @@ def surfaceIso : X ≅ Y := (Arrow.rightFunc ⋙ Over.forget S(k)).mapIso e.pair
 def boundaryIso : D.subscheme ≅ E.subscheme :=
   (Arrow.leftFunc ⋙ Over.forget S(k)).mapIso e.pairIso
 
+/-- The ambient map is the right component of the underlying arrow isomorphism. -/
+theorem surfaceIso_hom : e.surfaceIso.hom = e.pairIso.hom.right.left := (rfl)
+
+/-- The boundary isomorphism is the left component of the underlying arrow isomorphism. -/
+theorem boundaryIso_eq_mapIso :
+    e.boundaryIso = (Arrow.leftFunc ⋙ Over.forget S(k)).mapIso e.pairIso := (rfl)
+
 section
 
 variable (a : X ≅ Y) [a.hom.IsOver S(k)] (b : D.subscheme ≅ E.subscheme) [b.hom.IsOver S(k)]

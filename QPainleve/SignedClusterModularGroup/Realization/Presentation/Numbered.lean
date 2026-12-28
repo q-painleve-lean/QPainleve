@@ -13,8 +13,8 @@ import QPainleve.Algebra.Cluster.Word.Reindex
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Group
-import QPainleve.SignedClusterModularGroup.Realization.Surface.Numerics
-import QPainleve.SignedClusterModularGroup.Realization.Surface.PrimeClass
+import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+import QPainleve.AlgebraicGeometry.SurfacePair.PrimeClass
 
 /-!
 # Signed loop substitutions in numbered Picard coordinates

@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.Refinement
 
 import QPainleve.SignedClusterModularGroup.Realization.Closing
-import QPainleve.SignedClusterModularGroup.Realization.Surface.Numerics
+import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 
 /-!
 # Signed words between marked toric presentations

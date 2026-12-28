@@ -1,0 +1,62 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Geometry.Toric.CharacterTorus.Scheme
+public import QPainleve.SignedClusterModularGroup.Realization.Surface
+
+/-!
+# Inversion of a marked surface
+
+Inversion reverses the numbering and inverts the evaluation coordinates.
+-/
+
+public noncomputable section
+
+open AlgebraicGeometry
+
+universe u
+
+namespace QPainleve.SignedClusterModularGroup
+
+variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
+  {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+
+namespace MarkedSurface
+
+variable {ι : Type u}
+  (M : MarkedSurface k n B (QPainleve.CharacterTorus.scheme k (ι →₀ ℤ)))
+
+local notation "invX" => QPainleve.CharacterTorus.map k
+  (AddEquiv.toAddMonoidHom (AddEquiv.neg (ι →₀ ℤ)))
+
+/-- Read the same marked pair with the opposite boundary orientation and all
+independent X coordinates inverted. The underlying pair is definitionally the
+same so its Picard classes and rational maps have the same source. -/
+@[expose]
+def invert : MarkedSurface k n B (QPainleve.CharacterTorus.scheme k (ι →₀ ℤ)) :=
+  { M.compEvaluation invX with cycle := M.cycle.reverse }
+
+@[simp]
+theorem invert_pair : M.invert.pair = M.pair := (rfl)
+
+@[simp]
+theorem invert_evaluation :
+    M.invert.evaluation = M.evaluation.compHom invX := (rfl)
+
+@[simp]
+theorem invert_picardMarking (a : L) :
+    M.invert.picardMarking a = M.picardMarking a := by
+  rw [MarkedPair.picardMarking_apply, MarkedPair.picardMarking_apply]
+  rfl
+
+@[simp]
+theorem invert_cycle :
+    M.invert.cycle = M.cycle.reverse := (rfl)
+
+end MarkedSurface
+
+end QPainleve.SignedClusterModularGroup

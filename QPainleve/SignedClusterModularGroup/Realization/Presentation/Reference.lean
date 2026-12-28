@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
-public import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
+public import QPainleve.AlgebraicGeometry.SurfacePair.Boundary
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
