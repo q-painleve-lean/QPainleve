@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Simultaneous
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
@@ -30,10 +29,14 @@ variable {R M I : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 def sections : Submodule R (M × M) :=
   ⨅ i, (H i).comap (z i • LinearMap.fst R M M + LinearMap.snd R M M)
 
+/-- The incidence submodule is the intersection of the individual inverse images. -/
+theorem sections_def :
+    sections H z = ⨅ i, (H i).comap (z i • LinearMap.fst R M M + LinearMap.snd R M M) := (rfl)
+
 /-- Test the conditions one label at a time. -/
 @[simp] theorem mem_sections_iff (p : M × M) :
     p ∈ sections H z ↔ ∀ i, z i • p.1 + p.2 ∈ H i := by
-  simp [sections]
+  simp [sections_def]
 
 /-- At invertible nodes, these are exactly the conditions on actual values. -/
 theorem mem_sections_iff_of_units (a : I → Rˣ) (p : M × M) :
@@ -103,12 +106,12 @@ theorem bijective_atInfinity_iff
     Function.Bijective (atInfinity L x) ↔ (⨅ i, L i) = ⊥ := by
   refine ⟨fun h ↦ (injective_atInfinity_iff L x).mp h.1, fun h ↦
     ⟨(injective_atInfinity_iff L x).mpr h, surjective_atInfinity L x ?_⟩⟩
+  have hi : Function.Injective (LinearMap.pi fun i ↦ (L i).mkQ) := by
+    simpa only [← LinearMap.ker_eq_bot, LinearMap.ker_pi, Submodule.ker_mkQ] using h
   have hd' : finrank K V = finrank K (∀ i, V ⧸ L i) := by
-    apply le_antisymm (LinearMap.finrank_le_finrank_of_injective
-      ((Submodule.injective_quotients_iff L).mpr h))
+    apply le_antisymm (LinearMap.finrank_le_finrank_of_injective hi)
     rwa [Module.finrank_pi_fintype]
-  exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hd').mp
-    ((Submodule.injective_quotients_iff L).mpr h)
+  exact (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hd').mp hi
 
 end Field
 

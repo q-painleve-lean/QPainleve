@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Interpolation.SimplePole.Sections
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import TauCeti.LinearAlgebra.Matrix.Diagonal
 
 /-!
 # Interpolation by the inverse gauge matrix
@@ -27,6 +28,10 @@ variable {R I : Type*} [CommRing R] [Fintype I] (C : Matrix I I R) (z : I → R)
 /-- The kernel of the equation in row `i`. -/
 def rowKernel (i : I) : Submodule R (I → R) :=
   LinearMap.ker (LinearMap.proj i ∘ₗ C.mulVecLin)
+
+/-- A row equation is the kernel of projection composed with matrix multiplication. -/
+theorem rowKernel_def (i : I) :
+    rowKernel C i = LinearMap.ker (LinearMap.proj i ∘ₗ C.mulVecLin) := (rfl)
 
 @[simp] theorem mem_rowKernel_iff (i : I) (v : I → R) :
     v ∈ rowKernel C i ↔ (C *ᵥ v) i = 0 := Iff.rfl
@@ -104,9 +109,8 @@ omit hC in
 does not change the interpolating operator. -/
 theorem nodeMatrix_diagonal_mul (a : I → Rˣ) :
     nodeMatrix (diagonal (fun i ↦ (a i : R)) * C) z = nodeMatrix C z := by
-  have hu : IsUnit (diagonal (fun i ↦ (a i : R))).det := by
-    rw [Matrix.det_diagonal]
-    exact IsUnit.prod_iff.mpr fun i _ ↦ (a i).isUnit
+  have hu : IsUnit (diagonal (fun i ↦ (a i : R))).det :=
+    Matrix.isUnit_det_diagonal_iff.mpr fun i ↦ (a i).isUnit
   rw [nodeMatrix_def, nodeMatrix_def, Matrix.mul_inv_rev,
     Matrix.mul_assoc _ (diagonal z),
     ← Matrix.mul_assoc (diagonal z), (Matrix.commute_diagonal _ _).eq,

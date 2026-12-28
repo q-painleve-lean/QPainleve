@@ -36,6 +36,9 @@ theorem pencil_def : pencil C z x y = x • 1 - y • nodeMatrix C z := (rfl)
 theorem pencil_one (t : R) :
     pencil C z 1 t = 1 - t • nodeMatrix C z := by simp [pencil_def]
 
+/-- The frame is normalized to the identity at infinity. -/
+@[simp] theorem pencil_one_zero : pencil C z 1 0 = 1 := by simp [pencil_one]
+
 /-- Dehomogenizing the interpolating frame away from zero. -/
 theorem smul_frame (x : Rˣ) :
     (x : R) • pencil C z 1 ((x⁻¹ : Rˣ) : R) = pencil C z (x : R) 1 := by

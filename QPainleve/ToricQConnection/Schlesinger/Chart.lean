@@ -50,11 +50,14 @@ theorem horizontal_iff (hx : ∀ i, IsUnit ((x : R) - z i))
 
 /-- At the new node the shifted equation kills the adjugate on the right.
 Only separation of the once more shifted point from the nodes is needed. -/
-theorem mul_adjugate_eq_zero (r : R) (i : I) (h : ∀ j, IsUnit (r * z i - z j))
+theorem mul_adjugate_eq_zero (r : R) (i : I) (h : ∀ j, IsLeftRegular (r * z i - z j))
     (he : pencil C z (r * z i) 1 * B = r • (A * pencil C z (z i) 1)) :
     B * (pencil C z (z i) 1).adjugate = 0 := by
-  have hu := (isUnit_pencil_iff z (r * z i) 1 hC).mpr (by simpa using h)
-  apply hu.mul_right_inj.mp
+  have hdet : IsLeftRegular (pencil C z (r * z i) 1).det := by
+    rw [det_pencil z _ _ hC]
+    exact IsLeftRegular.prod fun j _ ↦ by simpa using h j
+  apply (Matrix.isRegular_of_isLeftRegular_det hdet).left
+  dsimp only
   rw [← Matrix.mul_assoc, he, Matrix.smul_mul, Matrix.mul_assoc, Matrix.mul_adjugate,
     det_pencil z _ _ hC, Finset.prod_eq_zero (Finset.mem_univ i) (by simp)]
   simp

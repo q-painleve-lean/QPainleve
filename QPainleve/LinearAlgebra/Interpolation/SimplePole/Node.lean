@@ -58,21 +58,18 @@ theorem adjugate_pencil_mul_eq_zero {J : Type*} [Fintype J] {B : Matrix I J R}
   rw [zero_mulVec, ← mulVec_mulVec, adjugate_pencil_mulVec_eq_zero_iff z hC i,
     (mem_rowKernel_iff C i (B *ᵥ v)).mp (hB ⟨v, rfl⟩), mul_zero]
 
-variable (hsep : ∀ j, j ≠ i → IsUnit (z i - z j))
-include hsep
-
 /-- For a separated node the residue kernel is precisely the incidence hyperplane. -/
-theorem ker_adjugate_pencil :
+theorem ker_adjugate_pencil (hsep : ∀ j, j ≠ i → IsLeftRegular (z i - z j)) :
     LinearMap.ker (pencil C z (z i) 1).adjugate.mulVecLin = rowKernel C i := by
-  have hu : IsUnit (∏ j ∈ Finset.univ.erase i, (z i - z j)) :=
-    IsUnit.prod_iff.mpr fun j hj ↦ hsep j (Finset.mem_erase.mp hj).1
+  have hu : IsLeftRegular (∏ j ∈ Finset.univ.erase i, (z i - z j)) :=
+    IsLeftRegular.prod fun j hj ↦ hsep j (Finset.mem_erase.mp hj).1
   ext v
   rw [LinearMap.mem_ker, Matrix.coe_mulVecLin, adjugate_pencil_mulVec_eq_zero_iff z hC i,
     mem_rowKernel_iff]
-  simpa only [mul_zero] using (hu.mul_right_inj (b := (C *ᵥ v) i) (c := 0))
+  exact ⟨fun h ↦ hu (h.trans (mul_zero _).symm), fun h ↦ by rw [h, mul_zero]⟩
 
 /-- The pencil surjects onto the incidence hyperplane at a separated node. -/
-theorem range_pencil :
+theorem range_pencil (hsep : ∀ j, j ≠ i → IsUnit (z i - z j)) :
     LinearMap.range (pencil C z (z i) 1).mulVecLin = rowKernel C i := by
   apply le_antisymm
   · rintro _ ⟨v, rfl⟩
