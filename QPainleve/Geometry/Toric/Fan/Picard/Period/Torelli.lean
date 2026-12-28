@@ -7,9 +7,9 @@ module
 
 public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
-public import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
 public import QPainleve.AlgebraicGeometry.Chow.CurveCone
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
+public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Notation
 public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.PairIso
@@ -47,6 +47,8 @@ public section
 open AlgebraicGeometry CategoryTheory DihedralGroup Multiplicative QPainleve
 open TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry TauCeti.Toric
 open Scheme.IdealSheafData LineBundleClass
+
+open scoped QPainleve.RationalSurface
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
@@ -91,15 +93,6 @@ section RationalSurfaces
 local instance smoothRationalSurface (X : Scheme) [X.Over S]
     [SmoothOfRelativeDimension 2 overBase[k₀,X]] : Smooth overBase[k₀,X] :=
   SmoothOfRelativeDimension.smooth 2 _
-
-local macro "withRationalSurface[" k:term "," X:term "," body:term "]" : term =>
-  `(let f := $X ↘ Spec (CommRingCat.of $k)
-    letI : Smooth f := SmoothOfRelativeDimension.smooth 2 f
-    letI : IsIntegral $X := (inferInstance : Scheme.IsRationalOver f).isIntegral_of_smooth
-    letI : IsNoetherian $X := isNoetherian_of_finiteType f
-    letI : ∀ x : $X, UniqueFactorizationMonoid (($X).presheaf.stalk x) :=
-      f.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    $body)
 
 variable {X Y : Scheme} [X.Over (Spec (.of k₀))] [Y.Over (Spec (.of k₀))] [X.IsProjectiveOver k₀]
   [Y.IsProjectiveOver k₀]

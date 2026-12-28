@@ -40,6 +40,14 @@ def rotate (a : ZMod n) : NodalCycleNumbering p n where
       cycleVertexPerm_r_apply, A.endpoint_eq] using
       congrArg A.vertex (cycle_endpoint_cycleBranchPerm (.r a) j b)
 
+@[simp] theorem rotate_vertex (a : ZMod n) :
+    (A.rotate a).vertex = (Equiv.addRight a).trans A.vertex := (rfl)
+
+@[simp] theorem rotate_edge (a : ZMod n) :
+    (A.rotate a).edge = (Equiv.addRight a).trans A.edge := (rfl)
+
+@[simp] theorem rotate_order (a : ZMod n) : (A.rotate a).order = A.order := (rfl)
+
 /-- Precompose the numbering with a dihedral symmetry of the labelled cycle. -/
 def reindex : DihedralGroup n → NodalCycleNumbering p n
   | .r a => A.rotate a
