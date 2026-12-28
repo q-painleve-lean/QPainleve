@@ -24,7 +24,7 @@ A signed boundary isometry of a cyclic family `D` is an isometry together with a
 The positive-sign kernel consists of rotations. A reversing involution splits the sign
 extension, so Mathlib's `GroupExtension.Splitting.semidirectProductMulEquiv` gives the
 semidirect product with conjugation by that involution.
-For an injectively numbered boundary, `SignedBoundaryIsometryGroup.boundaryAction`
+For an aperiodic family of classes, `SignedBoundaryIsometryGroup.boundaryAction`
 reads the forward dihedral action from Picard pullback and the branch sign.
 For a unimodular symmetric cycle lattice with primitive characteristic total class,
 `SignedBoundaryIsometryGroup.CycleReversingInvolution` records the signed element and
@@ -140,18 +140,6 @@ theorem signedEquiv_apply (hD : ∀ i, Function.Periodic D i → i = 0)
     (g : dihedralBoundaryIsometryGroup B D) :
     signedEquiv B D hD g = toSigned B D g := (rfl)
 
-@[simp]
-theorem toSigned_signedEquiv_symm (hD : ∀ i, Function.Periodic D i → i = 0)
-    (g : (signedBoundaryIsometryGroup B D)ᵐᵒᵖ) :
-    toSigned B D ((signedEquiv B D hD).symm g) = g := by
-  rw [← signedEquiv_apply B D hD, MulEquiv.apply_symm_apply]
-
-@[simp]
-theorem signedEquiv_symm_toSigned (hD : ∀ i, Function.Periodic D i → i = 0)
-    (g : dihedralBoundaryIsometryGroup B D) :
-    (signedEquiv B D hD).symm (toSigned B D g) = g := by
-  rw [← signedEquiv_apply B D hD, MulEquiv.symm_apply_apply]
-
 end DihedralBoundaryIsometryGroup
 
 open DihedralBoundaryIsometryGroup
@@ -240,25 +228,26 @@ theorem exists_cycleAction_pullback (g : signedBoundaryIsometryGroup B D) :
   rw [sign_apply, toIsometry_apply]
   exact (mem_signedBoundaryIsometryGroup_iff_exists_dihedral B D).mp g.property
 
-/-- The forward dihedral action determined by Picard pullback on an injectively
-numbered boundary and by the specified orientation sign. The opposite group
-accounts for the reversal of composition under pullback. -/
-noncomputable def boundaryAction (hD : Function.Injective D) :
+/-- Picard pullback and the branch sign determine the forward dihedral action whenever
+the boundary classes have no nonzero period. The opposite group accounts for the
+reversal of composition under pullback. -/
+noncomputable def boundaryAction (hD : ∀ i, Function.Periodic D i → i = 0) :
     (signedBoundaryIsometryGroup B D)ᵐᵒᵖ →* DihedralGroup n :=
   ((MonoidHom.snd _ _).domRestrict _).comp
-    (signedEquiv B D (fun _ hi ↦ hD hi.eq)).symm.toMonoidHom
+    (signedEquiv B D hD).symm.toMonoidHom
 
 /-- Forgetting and then reconstructing the action returns the original branch permutation. -/
 @[simp]
-theorem boundaryAction_toSigned (hD : Function.Injective D)
+theorem boundaryAction_toSigned (hD : ∀ i, Function.Periodic D i → i = 0)
     (x : dihedralBoundaryIsometryGroup B D) :
     boundaryAction B D hD (toSigned B D x) = x.val.2 := by
-  rw [boundaryAction, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, signedEquiv_symm_toSigned]
+  rw [boundaryAction, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
+    ← signedEquiv_apply B D hD, MulEquiv.symm_apply_apply]
   rfl
 
 /-- A dihedral element gives the forward action exactly when its sign and
 its pullback on boundary classes agree with the signed isometry. -/
-theorem boundaryAction_eq_iff (hD : Function.Injective D)
+theorem boundaryAction_eq_iff (hD : ∀ i, Function.Periodic D i → i = 0)
     (g : signedBoundaryIsometryGroup B D) (a : DihedralGroup n) :
     boundaryAction B D hD (op g) = a ↔
       cycleOrientationSign a = sign B D g ∧
@@ -278,14 +267,14 @@ theorem boundaryAction_eq_iff (hD : Function.Injective D)
 /-- The forward boundary action retains the sign, even when the vertex
 permutation alone does not distinguish the two orientations. -/
 @[simp]
-theorem cycleOrientationSign_boundaryAction (hD : Function.Injective D)
+theorem cycleOrientationSign_boundaryAction (hD : ∀ i, Function.Periodic D i → i = 0)
     (g : signedBoundaryIsometryGroup B D) :
     cycleOrientationSign (boundaryAction B D hD (op g)) = sign B D g :=
   ((boundaryAction_eq_iff B D hD g _).mp rfl).1
 
 /-- The class at the forward image of a component pulls back to that component's class. -/
 @[simp↓] -- Simplify the pullback before unfolding `toIsometry`.
-theorem toIsometry_apply_boundaryAction (hD : Function.Injective D)
+theorem toIsometry_apply_boundaryAction (hD : ∀ i, Function.Periodic D i → i = 0)
     (g : signedBoundaryIsometryGroup B D) (j : ZMod n) :
     (toIsometry B D g).val (D (cycleVertexPerm (boundaryAction B D hD (op g)) j)) = D j :=
   ((boundaryAction_eq_iff B D hD g _).mp rfl).2 j
@@ -293,10 +282,10 @@ theorem toIsometry_apply_boundaryAction (hD : Function.Injective D)
 /-- The forward image of a boundary index can be read by pulling back its class. -/
 theorem cycleVertexPerm_boundaryAction_apply_eq_iff (hD : Function.Injective D)
     (g : signedBoundaryIsometryGroup B D) (j l : ZMod n) :
-    cycleVertexPerm (boundaryAction B D hD (op g)) j = l ↔
+    cycleVertexPerm (boundaryAction B D (fun _ hi ↦ hD hi.eq) (op g)) j = l ↔
       (toIsometry B D g).val (D l) = D j := by
-  rw [← toIsometry_apply_boundaryAction B D hD g j, (toIsometry B D g).val.injective.eq_iff,
-    hD.eq_iff, eq_comm]
+  rw [← toIsometry_apply_boundaryAction B D (fun _ hi ↦ hD hi.eq) g j,
+    (toIsometry B D g).val.injective.eq_iff, hD.eq_iff, eq_comm]
 
 /-- Include a boundary rotation with positive sign. -/
 def rotationInclusion : boundaryRotationGroup B D →* signedBoundaryIsometryGroup B D :=
@@ -502,9 +491,10 @@ determines the sign. -/
 theorem toIsometry_injective (hn : 3 ≤ n) (hD : Function.Injective D) :
     Function.Injective (toIsometry B D) := by
   intro g h he
-  have ha : boundaryAction B D hD (op g) = boundaryAction B D hD (op h) := by
+  have hperiod (i) (hi : Function.Periodic D i) : i = 0 := hD hi.eq
+  have ha : boundaryAction B D hperiod (op g) = boundaryAction B D hperiod (op h) := by
     refine cycleVertexPerm_injective hn (Equiv.ext fun j ↦ ?_)
-    rw [cycleVertexPerm_boundaryAction_apply_eq_iff, he, toIsometry_apply_boundaryAction]
+    rw [cycleVertexPerm_boundaryAction_apply_eq_iff B D hD, he, toIsometry_apply_boundaryAction]
   apply Subtype.ext
   rw [toIsometry_apply, toIsometry_apply] at he
   refine Prod.ext he ?_

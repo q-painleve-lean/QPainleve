@@ -129,10 +129,9 @@ even when distinct components have the same marked class. -/
 def toDihedralBoundaryIsometry : dihedralBoundaryIsometryGroup B₀ D := by
   refine ⟨(op (B₀.isometryGroupEquivIsometryEquiv.symm A.picard), A.boundaryAction),
     (mem_dihedralBoundaryIsometryGroup_iff B₀ D).mpr fun j ↦ ?_⟩
-  obtain ⟨c⟩ := nonempty_centerPoint C₀
-  have h := A.picard_boundaryClass c (cycleVertexPerm A.boundaryAction j)
-  rw [hmark, hmark, ← Equiv.Perm.mul_apply, ← map_mul, inv_mul_cancel, map_one,
-    Equiv.Perm.one_apply] at h
+  have h := A.picard_apply_boundaryClass D hmark (cycleVertexPerm A.boundaryAction j)
+  rw [A.orientation_def, A.boundaryPerm_def, ← cycleVertexPerm_inv_apply,
+    ← Equiv.Perm.mul_apply, ← map_mul, inv_mul_cancel, map_one, Equiv.Perm.one_apply] at h
   simpa only [unop_op, LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv_symm] using h
 
 @[simp]

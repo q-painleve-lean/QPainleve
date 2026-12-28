@@ -88,7 +88,8 @@ theorem signedLoopInvariants_comp_of_nodal_contraction
   obtain ⟨k, hk, hv⟩ := A.boundaryLabel_spec v
   obtain ⟨l, hl, hcomp⟩ := A.boundaryLabel_spec (w.comp v)
   have hD := M₀.boundaryClass_injective_of_nef_square_zero hnef hsq
-  let action := boundaryAction B d hD
+  have hrot (i) (hi : Function.Periodic d i) : i = 0 := hD hi.eq
+  let action := boundaryAction B d hrot
   have label_eq (u : Word E E) (a : Fin n)
       (ha : ∀ i, (toIsometry B d (Θ eval[u])).val (d i) =
         d (sign B d (Θ eval[u]) • (i - index a))) :
@@ -111,7 +112,7 @@ theorem signedLoopInvariants_comp_of_nodal_contraction
       _ = _ := by
         rw [cycleVertexPerm_apply, ← Units.smul_def, label_eq _ _ hv, hs]
         exact congrArg (fun η : ℤˣ ↦ η • index j + index k)
-          (cycleOrientationSign_boundaryAction B d hD _)
+          (cycleOrientationSign_boundaryAction B d hrot _)
   refine SignedLoopInvariants.ext ?_ ?_ ?_
   · simp only [invariant, Path.signedLoopInvariants_sign, Path.inversionCount_comp, pow_add]
     exact mul_comm _ _
