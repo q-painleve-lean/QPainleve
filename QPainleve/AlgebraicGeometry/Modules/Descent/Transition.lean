@@ -40,7 +40,7 @@ abbrev descentTransition :
   congrArg InducedCategory.Hom.hom (D.hom_self _ p rfl)
 
 /-- Transitions compose on triple overlaps. -/
-@[reassoc] theorem descentTransition_comp {k : J} {r : R ⟶ T k}
+@[reassoc (attr := simp)] theorem descentTransition_comp {k : J} {r : R ⟶ T k}
     (t : CommSq q r (f j) (f k)) :
     descentTransition D s ≫ descentTransition D t =
       descentTransition D (show CommSq p r (f i) (f k) from ⟨s.w.trans t.w⟩) := by
