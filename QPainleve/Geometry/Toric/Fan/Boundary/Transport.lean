@@ -9,6 +9,8 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Equiv
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Center
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
+
 /-!
 # Transport of ordered internal blowups along fan equivalences
 
@@ -113,8 +115,6 @@ theorem exists_iso_reindex_transport_internalBlowupTower
   refine ⟨f ≪≫ f', ?_, ?_, hstrict⟩
   · simpa only [← Category.assoc, hf, Iso.trans_hom, finiteFanSchemeIso_hom k] using
       congrArg (f.hom ≫ ·) hf'.hom_toBase
-  · have hk : (A.2.boundaryι ≫ (f ≪≫ f').hom).ker = B.2.boundaryι.ker := by
-      rw [hstrict, Scheme.Hom.ker_comp_of_isIso]
-    rw [← hk, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+  · exact Scheme.Hom.comap_ker_of_comp_eq hstrict
 
 end TauCeti.Toric.FanEquiv

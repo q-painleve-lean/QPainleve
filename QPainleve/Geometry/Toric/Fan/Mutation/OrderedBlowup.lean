@@ -12,7 +12,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
 /-!
@@ -64,8 +64,7 @@ theorem Ray.comap_strictBoundary_mutationBlowupIso_lift {n : ℕ}
       (alongBoundary (j₀) J).2.boundaryι.ker := by
   let u := ρ.mutationBoundaryIso b hOpp c
   have h := (he.alongBoundary u (ρ.mutationBoundaryIso_hom_comp_boundaryι b hOpp c).symm).2
-  rw [← Scheme.Hom.ker_comp_of_isIso u.hom, ← h,
-    Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+  exact Scheme.Hom.comap_ker_of_comp_eq h
 
 local notation "U₀" => mutationComplement Φ b (detCharacter_nonneg_or_nonpos Φ b hv hp hOpp)
   (Units.val c)

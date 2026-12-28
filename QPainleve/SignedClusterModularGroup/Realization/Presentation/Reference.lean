@@ -219,8 +219,9 @@ private theorem exists_boundary_subdivision (hD : D.IsEffectiveCartier)
   have hE : E = U.2.boundaryι.ker := by
     dsimp only [E, π]
     rw [← hker, comap_comp, radical_comap_of_isOpenImmersion (D.comap T.toBase) e.hom]
-  obtain ⟨a, ha⟩ := E.exists_iso_of_comap_eq_ker (Iso.refl _) U.2.boundaryι
-    (by simpa only [Iso.refl_hom, comap_id] using hE)
+  obtain ⟨a, ha⟩ := IsClosedImmersion.exists_iso_of_comap_ker (Iso.refl _) U.2.boundaryι
+    E.subschemeι
+    (by simpa only [E.ker_subschemeι, Iso.refl_hom, comap_id] using hE)
   rw [Iso.refl_hom, Category.comp_id] at ha
   let : a.hom.IsOver S := ⟨by
     rw [E.over_eq_subschemeι_comp, ← Category.assoc, ha]

@@ -82,8 +82,8 @@ theorem exists_ordered_toric_model_of_boundary_contraction [IsAlgClosed k]
         ∀ j, pullback e.hom (pullback d.hom (T.exceptionalClass j)) =
           M.2.toTower.exceptionalClass j := by
   let := hc.nonempty_cones
-  obtain ⟨u, hu⟩ := (B).exists_iso_of_comap_eq_ker a E.subschemeι
-    (hB.trans E.ker_subschemeι.symm)
+  obtain ⟨u, hu⟩ := IsClosedImmersion.exists_iso_of_comap_ker a E.subschemeι (B).subschemeι
+    (by rw [(B).ker_subschemeι]; exact (hB.trans E.ker_subschemeι.symm))
   let : IsReduced (B).subscheme := inferInstance
   let : IsReduced E.subscheme := isReduced_of_isOpenImmersion u.hom
   let eB := u.symm ≪≫ v.symm
@@ -116,10 +116,7 @@ theorem exists_ordered_toric_model_of_boundary_contraction [IsAlgClosed k]
       simp [e]
     exact hh.symm ▸ hg
   · rw [← Category.assoc, hproj, ← ha, ← reassoc_of% hg.hom_toBase, Iso.inv_hom_id_assoc]
-  · have hk :
-        ((internalBlowupTower k b (Prod.fst ∘ z) (Prod.snd ∘ z)).2.boundaryι ≫ e.hom).ker = D := by
-      rw [← heB, Scheme.Hom.ker_comp_of_isIso, D.ker_subschemeι]
-    rw [← hk, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+  · simpa only [D.ker_subschemeι] using Scheme.Hom.comap_ker_of_comp_eq heB.symm
   · rw [pullback_comp, hproj, ← hg.pullback_exceptionalClass j, pullback_comp,
       Iso.inv_hom_id, pullback_id]
 

@@ -12,8 +12,8 @@ public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import Mathlib.LinearAlgebra.PerfectPairing.Basic
 
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Arrow
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-!
 # Marked surfaces with numbered nodal boundary
@@ -77,7 +77,7 @@ abbrev boundary : Scheme := M.pair.left.left
 
 instance : M.surface.Over S := ⟨M.pair.right.hom⟩
 instance : M.boundary.Over S := ⟨M.pair.left.hom⟩
-attribute [instance] integral
+attribute [instance] integral closedImmersion
 instance : M.surface.IsSeparated := by
   let : M.surface.IsProjectiveOver k := M.projective
   rw [Scheme.isSeparated_iff, ← Limits.terminal.comp_from (M.surface ↘ S)]
@@ -182,14 +182,10 @@ theorem isPerfPair_of_isRationalOver [IsAlgClosed k] [Scheme.IsRationalOver (M.s
 theorem boundaryIdeal_nodal :
     AtWorstNodalOfRelativeDimensionOne
       (M.pair.hom.left.ker.subschemeι ≫ (M.surface ↘ S)) := by
-  have : IsClosedImmersion M.pair.hom.left := M.closedImmersion
-  have : PrestableFamily M.pair.left.hom := M.prestable
-  have hi : M.pair.hom.left.toImage ≫ M.pair.hom.left.ker.subschemeι = M.pair.hom.left :=
-    M.pair.hom.left.toImage_imageι
-  have hOver : M.pair.hom.left ≫ (M.surface ↘ S) = M.pair.left.hom := Over.w M.pair.hom
-  rw [← MorphismProperty.cancel_left_of_respectsIso (P := @AtWorstNodalOfRelativeDimensionOne)
-    M.pair.hom.left.toImage, ← Category.assoc, hi, hOver]
-  exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
+  rw [← Scheme.IdealSheafData.over_eq_subschemeι_comp]
+  exact (IsClosedImmersion.image_over_iff M.pair
+    (@AtWorstNodalOfRelativeDimensionOne)).mpr
+      (M.prestable.atWorstNodalOfRelativeDimensionOne)
 
 variable {M} {L' : Type u} [AddCommGroup L'] {B' : LinearMap.BilinForm ℤ L'} {X' : Scheme.{u}}
   {N : MarkedSurface k n B' X'}
@@ -201,29 +197,20 @@ def surfaceIso (e : M.pair ≅ N.pair) : M.surface ≅ N.surface :=
 
 variable (M N) in
 /-- A surface isomorphism over the ground field that pulls back the target boundary ideal to
-the source boundary ideal lifts to an isomorphism of pairs. -/
-theorem exists_pairIso_of_boundaryIdeal (g : M.surface ≅ N.surface)
+the source boundary ideal lifts to a unique isomorphism of pairs. -/
+theorem existsUnique_pairIso_of_boundaryIdeal (g : M.surface ≅ N.surface)
     (hover : g.hom ≫ (N.surface ↘ S) = M.surface ↘ S)
     (hker : N.pair.hom.left.ker.comap g.hom = M.pair.hom.left.ker) :
-    ∃ e : M.pair ≅ N.pair, (surfaceIso e).hom = g.hom := by
-  have : IsClosedImmersion M.pair.hom.left := M.closedImmersion
-  have : IsClosedImmersion N.pair.hom.left := N.closedImmersion
-  obtain ⟨d, hd⟩ := N.pair.hom.left.ker.exists_iso_of_comap_eq_ker g M.pair.hom.left hker
-  let d' := d ≪≫ (asIso N.pair.hom.left.toImage).symm
-  have hi : N.pair.hom.left.toImage ≫ N.pair.hom.left.ker.subschemeι = N.pair.hom.left :=
-    N.pair.hom.left.toImage_imageι
-  have hd' : d'.hom ≫ N.pair.hom.left = M.pair.hom.left ≫ g.hom := by
-    simpa only [d', Iso.trans_hom, Iso.symm_hom, ← hi, Category.assoc, asIso_inv,
-      IsIso.inv_hom_id_assoc] using hd
-  have hdOver : d'.hom ≫ N.pair.left.hom = M.pair.left.hom := by
-    have hover' : g.hom ≫ N.pair.right.hom = M.pair.right.hom := hover
-    rw [← Over.w N.pair.hom, ← Category.assoc, hd', Category.assoc, hover', Over.w M.pair.hom]
-  let e := Arrow.isoMk (Over.isoMk d' hdOver) (Over.isoMk g hover) (by ext1; exact hd')
-  exact ⟨e, rfl⟩
+    ∃! e : M.pair ≅ N.pair, (surfaceIso e).hom = g.hom :=
+  IsClosedImmersion.existsUnique_arrowIso_of_comap_ker M.pair N.pair g hover hker
 
 /-- The boundary isomorphism underlying an isomorphism of marked surface pairs. -/
 def boundaryIso (e : M.pair ≅ N.pair) : M.boundary ≅ N.boundary :=
   (Arrow.leftFunc ⋙ Over.forget S).mapIso e
+
+/-- The boundary isomorphism is the left component of the arrow isomorphism. -/
+theorem boundaryIso_eq_mapIso (e : M.pair ≅ N.pair) :
+    boundaryIso e = (Arrow.leftFunc ⋙ Over.forget S).mapIso e := (rfl)
 
 instance (e : M.pair ≅ N.pair) : (surfaceIso e).hom.IsOver S :=
   ⟨Over.w e.hom.right⟩
@@ -238,9 +225,8 @@ theorem boundaryIso_hom_comp (e : M.pair ≅ N.pair) :
 the ideal of the source boundary. -/
 @[simp]
 theorem comap_boundaryIdeal_surfaceIso (e : M.pair ≅ N.pair) :
-    N.pair.hom.left.ker.comap (surfaceIso e).hom = M.pair.hom.left.ker := by
-  rw [← Scheme.Hom.comap_ker_comp_of_isClosedImmersion M.pair.hom.left (surfaceIso e).hom,
-    ← boundaryIso_hom_comp, Scheme.Hom.ker_comp_of_isIso]
+    N.pair.hom.left.ker.comap (surfaceIso e).hom = M.pair.hom.left.ker :=
+  IsClosedImmersion.comap_ker_arrowIso e
 
 instance (e : M.pair ≅ N.pair) : (boundaryIso e).hom.IsOver S :=
   ⟨Over.w e.hom.left⟩

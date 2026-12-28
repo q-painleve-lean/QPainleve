@@ -203,8 +203,8 @@ theorem comp_contractedXEvaluation_eq_of_eq_center_character
   have : AlgebraicGeometry.IsRegular X' := AlgebraicGeometry.IsRegular.of_smooth (X' ↘ Spec (.of K))
   obtain ⟨u, hover, hcomap, ⟨t⟩⟩ :=
     exists_iso_of_eq_center_character K hΦ b s c d hT hU e e' hp hq hD hD' hkeep hcenters
-  obtain ⟨uB, hu⟩ := D'.exists_iso_of_comap_eq_ker u D.subschemeι
-    (hcomap.trans D.ker_subschemeι.symm)
+  obtain ⟨uB, hu⟩ := IsClosedImmersion.exists_iso_of_comap_ker u D.subschemeι D'.subschemeι
+    (by rw [D'.ker_subschemeι]; exact (hcomap.trans D.ker_subschemeι.symm))
   let : u.hom.IsOver S := ⟨hover⟩
   let : uB.hom.IsOver S := ⟨by
     rw [D'.over_eq_subschemeι_comp, reassoc_of% hu, hover, D.over_eq_subschemeι_comp]⟩

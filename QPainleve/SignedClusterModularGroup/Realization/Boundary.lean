@@ -163,26 +163,22 @@ variable (P : MarkedSurface k n B₀ X₀)
 
 /-- The specified closed boundary identifies with the subscheme cut out by its ideal. -/
 def boundaryImageIso : P.boundary ≅ D[P].subscheme :=
-  letI : IsClosedImmersion P.pair.hom.left := P.closedImmersion
-  asIso P.pair.hom.left.toImage
+  (Arrow.leftFunc ⋙ Over.forget S).mapIso (IsClosedImmersion.imageArrowIso P.pair)
 
 @[reassoc]
 theorem boundaryImageIso_hom_comp :
-    (boundaryImageIso P).hom ≫ D[P].subschemeι = P.pair.hom.left :=
-  P.pair.hom.left.toImage_imageι
+    (boundaryImageIso P).hom ≫ D[P].subschemeι = P.pair.hom.left := by
+  change (IsClosedImmersion.imageArrowIso P.pair).hom.left.left ≫ _ = _
+  rw [IsClosedImmersion.imageArrowIso_hom_left_left]
+  exact P.pair.hom.left.toImage_imageι
 
 instance :
-    (boundaryImageIso P).hom.IsOver (Spec (.of k)) := by
-  constructor
-  rw [over_eq_subschemeι_comp, boundaryImageIso_hom_comp_assoc]
-  exact Over.w P.pair.hom
+    (boundaryImageIso P).hom.IsOver (Spec (.of k)) :=
+  ⟨Over.w (IsClosedImmersion.imageArrowIso P.pair).hom.left⟩
 
 /-- The subscheme cut out by the ideal of a marked surface's boundary is prestable. -/
-theorem prestable_boundaryImage : PrestableFamily (D[P].subscheme ↘ Spec (.of k)) := by
-  have h : (boundaryImageIso P).hom ≫ (D[P].subscheme ↘ Spec (.of k)) =
-      (P.boundary ↘ Spec (.of k)) := HomIsOver.comp_over
-  exact (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily)
-    (boundaryImageIso P).hom _).mp (h.symm ▸ P.prestable)
+theorem prestable_boundaryImage : PrestableFamily (D[P].subscheme ↘ Spec (.of k)) :=
+  (IsClosedImmersion.image_over_iff P.pair (@PrestableFamily)).mpr P.prestable
 
 local instance : PrestableFamily (D[P].subscheme ↘ S) := P.prestable_boundaryImage
 
@@ -245,19 +241,31 @@ variable {P} {Q : MarkedSurface k n B₁ X₁}
 /-- A marked pair isomorphism induces an isomorphism of the subschemes cut out by the
 boundary ideals. -/
 def imagePairIso (e : P.pair ≅ Q.pair) : D[P].subscheme ≅ D[Q].subscheme :=
-  (boundaryImageIso P).symm ≪≫ (boundaryIso e ≪≫ boundaryImageIso Q)
+  (Arrow.leftFunc ⋙ Over.forget S).mapIso (IsClosedImmersion.mapImageArrowIso e)
+
+/-- The isomorphism of boundary images is the domain map of the image inclusion square. -/
+theorem imagePairIso_eq_mapIso (e : P.pair ≅ Q.pair) :
+    imagePairIso e = (Arrow.leftFunc ⋙ Over.forget S).mapIso
+      (IsClosedImmersion.mapImageArrowIso e) := (rfl)
 
 instance (e : P.pair ≅ Q.pair) : (imagePairIso e).hom.IsOver S :=
-  inferInstanceAs (((boundaryImageIso P).inv ≫ (boundaryIso e).hom ≫
-    (boundaryImageIso Q).hom).IsOver S)
+  ⟨Over.w (IsClosedImmersion.mapImageArrowIso e).hom.left⟩
 
 /-- The induced isomorphism commutes with the inclusions into the ambient surfaces. -/
 theorem imagePairIso_hom_comp (e : P.pair ≅ Q.pair) :
     (imagePairIso e).hom ≫ D[Q].subschemeι = D[P].subschemeι ≫ (surfaceIso e).hom := by
-  apply (cancel_epi (boundaryImageIso P).hom).mp
-  simpa only [imagePairIso, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.hom_inv_id_assoc,
-    boundaryImageIso_hom_comp_assoc, boundaryImageIso_hom_comp] using
-      MarkedSurface.boundaryIso_hom_comp e
+  have h := congrArg Over.Hom.left (Arrow.w (IsClosedImmersion.mapImageArrowIso e).hom)
+  rw [IsClosedImmersion.mapImageArrowIso_hom_right] at h
+  exact h
+
+/-- The comparison with the image is natural in pair isomorphisms. -/
+theorem boundaryImageIso_trans_imagePairIso (e : P.pair ≅ Q.pair) :
+    P.boundaryImageIso ≪≫ imagePairIso e = boundaryIso e ≪≫ Q.boundaryImageIso := by
+  rw [boundaryIso_eq_mapIso]
+  have h := congrArg (Arrow.leftFunc ⋙ Over.forget S).mapIso
+    (IsClosedImmersion.imageArrowIso_trans_mapImageArrowIso e)
+  rw [Functor.mapIso_trans, Functor.mapIso_trans] at h
+  exact h
 
 /-- Transport to the image subschemes preserves the entire action on the numbered branches. -/
 theorem imagePairIso_boundaryAction (e : P.pair ≅ Q.pair) :
@@ -267,19 +275,17 @@ theorem imagePairIso_boundaryAction (e : P.pair ≅ Q.pair) :
       (boundaryIso e).boundaryCycleAction P.cycle Q.cycle := by
   let : PrestableFamily (P.boundary ↘ S) := P.prestable
   let : PrestableFamily (Q.boundary ↘ S) := Q.prestable
-  let : (boundaryImageIso P).symm.hom.IsOver S :=
-    inferInstanceAs ((boundaryImageIso P).inv.IsOver S)
-  let : (boundaryIso e ≪≫ boundaryImageIso Q).hom.IsOver S :=
-    inferInstanceAs (((boundaryIso e).hom ≫ (boundaryImageIso Q).hom).IsOver S)
-  calc
-    _ = (boundaryIso e ≪≫ boundaryImageIso Q).boundaryCycleAction P.cycle (imageCycle Q) *
-          (boundaryImageIso P).symm.boundaryCycleAction (imageCycle P) P.cycle :=
-      Iso.boundaryCycleAction_trans _ _ _ _ _
-    _ = _ := by
-      have hinv := (boundaryImageIso P).boundaryCycleAction_symm P.cycle (imageCycle P)
-      rw [boundaryCycleAction_boundaryImageIso, inv_one] at hinv
-      rw [Iso.boundaryCycleAction_trans (boundaryIso e) P.cycle Q.cycle, hinv,
-        boundaryCycleAction_boundaryImageIso, one_mul, mul_one]
+  let : (P.boundaryImageIso ≪≫ imagePairIso e).hom.IsOver S :=
+    inferInstanceAs ((P.boundaryImageIso.hom ≫ (imagePairIso e).hom).IsOver S)
+  let : (boundaryIso e ≪≫ Q.boundaryImageIso).hom.IsOver S :=
+    inferInstanceAs (((boundaryIso e).hom ≫ Q.boundaryImageIso.hom).IsOver S)
+  have h := (P.boundaryImageIso ≪≫ imagePairIso e).boundaryCycleAction_congr
+    P.cycle Q.imageCycle _ (boundaryImageIso_trans_imagePairIso e)
+  rwa [Iso.boundaryCycleAction_trans P.boundaryImageIso P.cycle P.imageCycle
+      (imagePairIso e) Q.imageCycle,
+    Iso.boundaryCycleAction_trans (boundaryIso e) P.cycle Q.cycle Q.boundaryImageIso Q.imageCycle,
+    boundaryCycleAction_boundaryImageIso, boundaryCycleAction_boundaryImageIso, one_mul,
+    mul_one] at h
 
 /-- The numbering enumerates exactly the prime divisors supported on the boundary. -/
 theorem mem_range_boundaryPrime_iff (P : MarkedSurface k n B₀ X₀)

@@ -187,7 +187,8 @@ theorem exists_nodal_resolution_of_toric_change_of_boundary_comap_eq [IsAlgClose
   -- Internal blowups leave the boundary curve unchanged.
   let : Nonempty Ξ.cones := H.nonempty_cones_of_nonempty hcΦ.nonempty_cones
   let A := Ξ.internalBlowupTower k₀ b ρ c
-  obtain ⟨d, hd⟩ := D.exists_iso_of_comap_eq_ker e A.2.boundaryι hboundary
+  obtain ⟨d, hd⟩ := IsClosedImmersion.exists_iso_of_comap_ker e A.2.boundaryι D.subschemeι
+    (by rw [D.ker_subschemeι]; exact hboundary)
   have hdOver : d.hom ≫ D.subschemeι ≫ s(X) =
       (Ξ.boundaryIdealSheaf k₀).subschemeι ≫ s[Ξ] := by
     rw [reassoc_of% hd, ← hfOver, reassoc_of% he, WithBoundary.boundaryι_toBase_assoc,

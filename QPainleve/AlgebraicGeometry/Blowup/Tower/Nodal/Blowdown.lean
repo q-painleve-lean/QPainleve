@@ -78,7 +78,8 @@ private theorem nodal_blowdown_of_iso
   let : e.inv.IsOver S := ⟨by rw [← comp_over f S, ← Category.assoc, hπ]; rfl⟩
   let B' := B.comap e.inv
   have hB' : B'.IsEffectiveCartier := hB.comap e.inv
-  obtain ⟨d, hd⟩ := B.exists_iso_of_comap_eq_ker e.symm B'.subschemeι B'.ker_subschemeι.symm
+  obtain ⟨d, hd⟩ := IsClosedImmersion.exists_iso_of_comap_ker e.symm B'.subschemeι B.subschemeι
+    (by rw [B.ker_subschemeι]; exact B'.ker_subschemeι.symm)
   simp only [Iso.symm_hom] at hd
   have hN' := hN.comp_of_etale d.hom
   rw [← Category.assoc, hd, Category.assoc, comp_over e.inv S] at hN'

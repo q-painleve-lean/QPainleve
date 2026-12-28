@@ -94,8 +94,8 @@ theorem exists_numbered_toric_model_of_boundary_contraction
   let := hf
   have hDbase : D.subschemeι ≫ (d.hom ≫ T.toBase) ≫ (X ↘ S) = D.subscheme ↘ S := by
     rw [comp_over (d.hom ≫ T.toBase) S, D.over_eq_subschemeι_comp]
-  obtain ⟨z, hz⟩ := (I).exists_iso_of_comap_eq_ker a E.subschemeι
-    (hB.trans E.ker_subschemeι.symm)
+  obtain ⟨z, hz⟩ := IsClosedImmersion.exists_iso_of_comap_ker a E.subschemeι (I).subschemeι
+    (by rw [(I).ker_subschemeι]; exact (hB.trans E.ker_subschemeι.symm))
   let eB := z.symm ≪≫ v.symm
   have hBbase : eB.hom ≫ D.subschemeι ≫ d.hom ≫ T.toBase ≫ a.hom = (I).subschemeι := by
     simp only [eB, Iso.trans_hom, Iso.symm_hom, Category.assoc]

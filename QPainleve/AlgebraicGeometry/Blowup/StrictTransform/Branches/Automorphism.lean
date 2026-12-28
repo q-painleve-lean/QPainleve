@@ -152,10 +152,7 @@ theorem singularLocusBlowupIso_fixes_over_attachment [IsSepClosed k] [PerfectFie
       (hCOver ▸ hnodal) hD hc hpNode
   refine ⟨hN, ?_⟩
   have hDcomap : D.comap e.hom = D := by
-    calc
-      _ = (d.hom ≫ D.subschemeι).ker.comap e.hom := by
-        rw [Scheme.Hom.ker_comp_of_isIso, ker_subschemeι]
-      _ = D := by rw [hd, comap_ker_comp_of_isClosedImmersion, ker_subschemeι]
+    simpa only [ker_subschemeι] using Scheme.Hom.comap_ker_of_comp_eq hd.symm
   have hEcomap : (E).comap (l).hom = E := comap_blowupIso_hom _ _ he
   have hScomap : (S).comap (l).hom = S := by
     rw [comap_ker_blowupMap_subschemeι_blowupIso I D e he, hDcomap]

@@ -100,7 +100,8 @@ theorem exists_oriented_boundary_of_logarithmic_factorization
           ν[P.subscheme] ≫ P.subschemeι) = closure {((R (v j)).val : X)} := by
   let A := Ψ.internalBlowupTower K b ρ u
   intro hs R
-  obtain ⟨d, hd⟩ := P.exists_iso_of_comap_eq_ker e A.2.boundaryι hP
+  obtain ⟨d, hd⟩ := IsClosedImmersion.exists_iso_of_comap_ker e A.2.boundaryι P.subschemeι
+    (by rw [P.ker_subschemeι]; exact hP)
   have hdOver : d.hom.IsOver S := ⟨by
     simp only [over_eq_subschemeι_comp, reassoc_of% hd]
     rw [← comp_over f S, reassoc_of% he, WithBoundary.boundaryι_toBase_assoc, comp_over]⟩

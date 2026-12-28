@@ -114,8 +114,8 @@ theorem IsSubdivision.exists_isOrientedCycleSubdivision_boundaryMap
   have : NeZero (n + m) := ⟨by have := NeZero.ne n; omega⟩
   let marks : Empty → (D'.subscheme ↘ S).smoothLocus := Empty.elim
   obtain ⟨W, _, hW⟩ := hT'.exists_isOrientedCycleSubdivision_nodalBoundaryTower hD₀ A marks
-  obtain ⟨d, hd⟩ := D'.exists_iso_of_comap_eq_ker e (D[Ψ]).subschemeι
-    (hD.trans (ker_subschemeι _).symm)
+  obtain ⟨d, hd⟩ := IsClosedImmersion.exists_iso_of_comap_ker e (D[Ψ]).subschemeι D'.subschemeι
+    (by rw [D'.ker_subschemeι]; exact (hD.trans (ker_subschemeι _).symm))
   have hY : Y ↘ S = T.toBase ≫ (Φ.finiteFanScheme K) ↘ S := rfl
   have : d.hom.IsOver S := ⟨by
     rw [D'.over_eq_subschemeι_comp, reassoc_of% hd, hY, reassoc_of% he, comp_over,
