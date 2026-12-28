@@ -10,11 +10,10 @@ public import QPainleve.CategoryTheory.Adjunction.EssentialImage
 public import TauCeti.AlgebraicGeometry.LineBundle.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Stalk.Pushforward
 import TauCeti.AlgebraicGeometry.Modules.Pushforward.Basic
-import TauCeti.CategoryTheory.Core
 
 /-! # Intrinsic test for a line pushed forward by a preimmersion -/
 
-public noncomputable section
+public section
 
 open CategoryTheory TauCeti.AlgebraicGeometry
 open TauCeti.AlgebraicGeometry.SheafOfModules (isInvertible)
@@ -22,11 +21,6 @@ open TauCeti.AlgebraicGeometry.SheafOfModules (isInvertible)
 universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
-
-/-- Direct image on the groupoids of lines is fully faithful along every preimmersion. -/
-def fullyFaithfulPushforwardLineCore {T U : Scheme.{u}} (p : T ⟶ U) [IsPreimmersion p] :
-    ((SheafOfModules.isInvertible T).ι ⋙ pushforward p).core.FullyFaithful :=
-  (Functor.FullyFaithful.ofFullyFaithful _).core
 
 /-- A module is the direct image of a line along a preimmersion exactly
 when restriction is invertible and the adjunction unit recovers the module. -/

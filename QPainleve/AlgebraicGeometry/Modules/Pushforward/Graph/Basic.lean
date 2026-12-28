@@ -53,16 +53,13 @@ variable (i : LocallyDiscrete (Over X)ᵒᵖ)
 
 open TauCeti.AlgebraicGeometry
 
-/-- At each fixed graph, all isomorphisms of its direct images come
-uniquely from isomorphisms of the lines. -/
-def fullyFaithfulGraphPushforwardApp : ((graphPushforward f).app i).toFunctor.FullyFaithful :=
-  fullyFaithfulPushforwardLineCore ((Over.graph f).app i.as.unop)
+instance faithful_graphPushforward_app : ((graphPushforward f).app i).toFunctor.Faithful := by
+  rw [graphPushforward_app_toFunctor]
+  exact Functor.core_faithful _
 
-instance faithful_graphPushforward_app : ((graphPushforward f).app i).toFunctor.Faithful :=
-  (fullyFaithfulGraphPushforwardApp f i).faithful
-
-instance full_graphPushforward_app : ((graphPushforward f).app i).toFunctor.Full :=
-  (fullyFaithfulGraphPushforwardApp f i).full
+instance full_graphPushforward_app : ((graphPushforward f).app i).toFunctor.Full := by
+  rw [graphPushforward_app_toFunctor]
+  exact Functor.core_full _
 
 @[simp] theorem graphPushforward_app_map_iso_hom {M N : Core (InvertibleSheaf i.as.unop.left)}
     (a : M ⟶ N) :

@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.ObjectProperty
-import Mathlib.CategoryTheory.ObjectProperty.Equivalence
 
 /-! # Equivalence onto the fibrewise essential image -/
 
@@ -30,10 +29,24 @@ retains every morphism in the full subcategory of each target fibre. -/
     exact (η.app i).toFunctor.obj_mem_essImage x)
 
 /-- The factorization followed by the inclusion recovers the original transformation. -/
+-- Tau Ceti's liftCompιIso is opaque outside its defining module. Keep the identity
+-- components visible here for the two computation rules below.
 def toEssImageObjectPropertyCompιIso :
     η.toEssImageObjectProperty ≫ Pseudofunctor.ObjectProperty.ι η.essImageObjectProperty ≅ η :=
-  η.essImageObjectProperty.liftCompιIso η fun i x ↦
-    ((η.toEssImageObjectProperty.app i).toFunctor.obj x).property
+  StrongTrans.isoMk (fun i ↦ Iso.refl (η.app i)) fun f ↦ by
+    ext x
+    change 𝟙 _ ≫ (η.naturality f).hom.toNatTrans.app x =
+      (𝟙 _ ≫ (η.naturality f).hom.toNatTrans.app x ≫ 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _) ≫
+        (G.map f).toFunctor.map (𝟙 _)
+    simp
+
+@[simp] theorem toEssImageObjectPropertyCompιIso_hom_app_app (i : B) (M : F.obj i) :
+    (η.toEssImageObjectPropertyCompιIso.hom.as.app i).toNatTrans.app M =
+      𝟙 ((η.app i).toFunctor.obj M) := by rfl
+
+@[simp] theorem toEssImageObjectPropertyCompιIso_inv_app_app (i : B) (M : F.obj i) :
+    (η.toEssImageObjectPropertyCompιIso.inv.as.app i).toNatTrans.app M =
+      𝟙 ((η.app i).toFunctor.obj M) := by rfl
 
 @[simp] theorem toEssImageObjectProperty_app_obj_obj (i : B) (M : F.obj i) :
     ((η.toEssImageObjectProperty.app i).toFunctor.obj M).obj = (η.app i).toFunctor.obj M := by rfl
@@ -55,10 +68,13 @@ def toEssImageObjectPropertyCompιIso :
 instance isEquivalence_toEssImageObjectProperty_app (i : B)
     [(η.app i).toFunctor.Full] [(η.app i).toFunctor.Faithful] :
     (η.toEssImageObjectProperty.app i).toFunctor.IsEquivalence := by
-  unfold toEssImageObjectProperty
-  apply (CategoryTheory.ObjectProperty.isEquivalence_lift_iff
-    (η.essImageObjectProperty.prop i) (η.app i).toFunctor _).mpr
-  rw [essImageObjectProperty_prop, CategoryTheory.ObjectProperty.isoClosure_eq_self]
+  have hl (P : CategoryTheory.ObjectProperty (G.obj i))
+      (h : ∀ M, P ((η.app i).toFunctor.obj M)) (he : P = (η.app i).toFunctor.essImage) :
+      (P.lift (η.app i).toFunctor h).IsEquivalence := by
+    subst P
+    exact CategoryTheory.Equivalence.fullyFaithfulToEssImage (η.app i).toFunctor
+  exact hl _ (fun M ↦ ((η.toEssImageObjectProperty.app i).toFunctor.obj M).property)
+    (η.essImageObjectProperty_prop i)
 
 variable [∀ i, (η.app i).toFunctor.Full] [∀ i, (η.app i).toFunctor.Faithful]
 
