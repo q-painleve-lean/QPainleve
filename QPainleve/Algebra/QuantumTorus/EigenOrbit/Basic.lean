@@ -49,14 +49,6 @@ namespace eigenOrbit
 @[simp] theorem F_apply (x : ℤ →₀ R) (j : ℤ) :
     ((eigenOrbit q a).F • x) j = x (j - 1) := by rfl
 
-@[simp] theorem X_single (j : ℤ) (x : R) :
-    (eigenOrbit q a).X • single j x = (↑(q ^ (-j) * a) : R) • single j x := by
-  ext i
-  by_cases hi : j = i
-  · subst i
-    simp
-  · simp [hi]
-
 @[simp] theorem F_single (j : ℤ) (x : R) :
     (eigenOrbit q a).F • single j x = single (j + 1) x :=
   Finsupp.domLCongr_single (Equiv.addRight 1) j x
@@ -67,17 +59,58 @@ namespace eigenOrbit
 
 @[simp] theorem F_zpow_apply (n : ℤ) (x : ℤ →₀ R) (j : ℤ) :
     ((eigenOrbit q a).F ^ n • x) j = x (j - n) := by
-  induction n using Int.inductionOn' (b := 0) generalizing j with
+  induction x using Finsupp.induction_linear with
   | zero => simp
-  | succ k _ ih =>
-    rw [add_comm, zpow_one_add, mul_smul, F_apply, ih, sub_sub]
-  | pred k _ ih =>
-    have h := ih (j + 1)
-    rw [show (eigenOrbit q a).F ^ k = (eigenOrbit q a).F ^ (1 + (k - 1)) by
-      rw [← add_sub_assoc, add_comm, add_sub_cancel_right]] at h
-    rw [zpow_one_add, mul_smul, F_apply, add_sub_cancel_right] at h
-    convert h using 2
-    omega
+  | add y z hy hz => rw [smul_add, add_apply, hy, hz, add_apply]
+  | single i c => simp only [F_zpow_single, single_apply, sub_eq_iff_eq_add]
+
+@[simp] theorem X_zpow_apply (n : ℤ) (x : ℤ →₀ R) (j : ℤ) :
+    ((eigenOrbit q a).X ^ n • x) j = (↑((q ^ (-j) * a) ^ n) : R) * x j :=
+  TauCeti.apply_zpow_smul (f := fun y : ℤ →₀ R ↦ y j) (a := (eigenOrbit q a).X)
+    (b := q ^ (-j) * a) (fun _ ↦ rfl) n x
+
+@[simp] theorem X_zpow_single (n j : ℤ) (x : R) :
+    (eigenOrbit q a).X ^ n • single j x = (↑((q ^ (-j) * a) ^ n) : R) • single j x := by
+  ext i
+  simp only [X_zpow_apply, smul_apply, smul_eq_mul, single_apply]
+  split <;> simp_all
+
+@[simp] theorem F_zpow_inv_single (n j : ℤ) (x : R) :
+    ((eigenOrbit q a).F ^ n)⁻¹ • single j x = single (j - n) x := by
+  rw [← zpow_neg, F_zpow_single, sub_eq_add_neg]
+
+@[simp] theorem F_zpow_inv_apply (n : ℤ) (x : ℤ →₀ R) (j : ℤ) :
+    (((eigenOrbit q a).F ^ n)⁻¹ • x) j = x (j + n) := by
+  rw [← zpow_neg, F_zpow_apply, sub_neg_eq_add]
+
+@[simp] theorem X_zpow_inv_single (n j : ℤ) (x : R) :
+    ((eigenOrbit q a).X ^ n)⁻¹ • single j x =
+      (↑(((q ^ (-j) * a) ^ n)⁻¹) : R) • single j x := by
+  rw [← zpow_neg, X_zpow_single, zpow_neg]
+
+@[simp] theorem X_zpow_inv_apply (n : ℤ) (x : ℤ →₀ R) (j : ℤ) :
+    (((eigenOrbit q a).X ^ n)⁻¹ • x) j = (↑(((q ^ (-j) * a) ^ n)⁻¹) : R) * x j := by
+  rw [← zpow_neg, X_zpow_apply, zpow_neg]
+
+@[simp] theorem X_single (j : ℤ) (x : R) :
+    (eigenOrbit q a).X • single j x = (↑(q ^ (-j) * a) : R) • single j x := by
+  simpa only [zpow_one] using X_zpow_single q a 1 j x
+
+@[simp] theorem F_inv_single (j : ℤ) (x : R) :
+    (eigenOrbit q a).F⁻¹ • single j x = single (j - 1) x := by
+  simpa only [zpow_one] using F_zpow_inv_single q a 1 j x
+
+@[simp] theorem F_inv_apply (x : ℤ →₀ R) (j : ℤ) :
+    ((eigenOrbit q a).F⁻¹ • x) j = x (j + 1) := by
+  simpa only [zpow_one] using F_zpow_inv_apply q a 1 x j
+
+@[simp] theorem X_inv_single (j : ℤ) (x : R) :
+    (eigenOrbit q a).X⁻¹ • single j x = (↑((q ^ (-j) * a)⁻¹) : R) • single j x := by
+  simpa only [zpow_one] using X_zpow_inv_single q a 1 j x
+
+@[simp] theorem X_inv_apply (x : ℤ →₀ R) (j : ℤ) :
+    ((eigenOrbit q a).X⁻¹ • x) j = (↑((q ^ (-j) * a)⁻¹) : R) * x j := by
+  simpa only [zpow_one] using X_zpow_inv_apply q a 1 x j
 
 variable {q}
 

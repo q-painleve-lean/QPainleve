@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner
-import TauCeti.Algebra.Group.Action.Pow
+import QPainleve.Algebra.Group.Action.Pow
 
 /-! # Intertwiners of integral quantum torus actions -/
 
@@ -44,20 +44,6 @@ theorem semiconj_lift_iff (e : M →ₗ[R] N) :
     congr 1
     change e ((p.X ^ m.toAdd.1 * p.F ^ m.toAdd.2) • x) =
       (r.X ^ m.toAdd.1 * r.F ^ m.toAdd.2) • e x
-    rw [mul_smul, mul_smul, apply_zpow_smul hx, apply_zpow_smul hf]
-
-/-- Moving X to the left of the j-th translate of a vector. -/
-theorem F_zpow_X (j : ℤ) (x : M) :
-    p.F ^ j • p.X • x = (↑(q ^ j) : R) • p.X • p.F ^ j • x := by
-  have h := p.zpow_comm j 1
-  rw [zpow_one, mul_one] at h
-  rw [← mul_smul, h, mul_smul, mul_smul]
-  rfl
-
-/-- Moving X to the right of the j-th translate of a vector. -/
-theorem X_F_zpow (j : ℤ) (x : M) :
-    p.X • p.F ^ j • x = (↑(q ^ (-j)) : R) • p.F ^ j • p.X • x := by
-  rw [F_zpow_X, ← mul_smul (↑(q ^ (-j)) : R), ← Units.val_mul, zpow_neg,
-    inv_mul_cancel, Units.val_one, one_smul]
+    exact MulAction.apply_ordered_smul hx hf _ _ _
 
 end QPainleve.IntegralTorus.Operators

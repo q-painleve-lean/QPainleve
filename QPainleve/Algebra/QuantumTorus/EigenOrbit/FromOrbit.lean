@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.EigenOrbit.Basic
 public import QPainleve.Algebra.QuantumTorus.Intertwiner
+import QPainleve.Algebra.QuantumTorus.OperatorAction
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 import TauCeti.Algebra.Group.Action.Pow
 

@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.QuantumTorus.EigenOrbit.Filtration
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import QPainleve.LinearAlgebra.Dual.Eigenfunctional
-import QPainleve.LinearAlgebra.End.FinsuppSeparation
 
 /-! # The orbit quotient associated to a failed sum of two steps
 
@@ -20,49 +19,13 @@ respectively. The first bound allows the zeroth coordinate.
 
 public section
 
-open Module LinearMap Finsupp Set
+open LinearMap Finsupp Set
 
 namespace QPainleve.IntegralTorus.eigenOrbit
 
-/-- When orbit weights have pairwise unit differences, surjectivity of
-an equivariant map into an orbit is detected at position zero alone. -/
-theorem surjective_iff_surjective_eval_zero {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    {q a : Rˣ} {p : Operators q (Module.End R M)} {f : M →ₗ[R] (ℤ →₀ R)}
-    (hf : ∀ z, Function.Semiconj f (p.lift z) ((eigenOrbit q a).lift z))
-    (hq : Pairwise fun i j : ℤ ↦ IsUnit ((↑(q ^ (-i)) : R) - ↑(q ^ (-j)))) :
-    Function.Surjective f ↔ Function.Surjective fun x ↦ f x 0 := by
-  constructor
-  · exact fun hs ↦ (Finsupp.apply_surjective 0).comp hs
-  · intro hs
-    have he := ((Operators.semiconj_lift_iff _ _ _).mp hf).1
-    apply End.surjective_finsupp_of_separated (D := fun _ : Unit ↦ p.X.val)
-      (c := fun _ i ↦ (↑(q ^ (-i) * a) : R))
-    · intro _ j x
-      exact (congrArg (fun y : ℤ →₀ R ↦ y j) (he x)).trans (X_apply q a _ _)
-    · intro i k h
-      refine ⟨(), ?_⟩
-      rw [Units.val_mul, Units.val_mul, ← sub_mul]
-      exact (hq h.symm).mul a.isUnit
-    · intro i
-      simp only [apply_eq_translate_at_zero hf _ i]
-      exact hs.comp (MulAction.surjective (p.F ^ (-i)))
-
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {q a : Kˣ} {p : Operators q (Module.End K V)} {l : Dual K V}
-
-/-- A nonzero eigenfunctional with pointwise finite support gives a
-quotient orbit when q has infinite order. -/
-theorem surjective_toOrbit (h : HasFiniteTranslates p l) (hq : ¬ IsOfFinOrder q)
-    (hl : ∀ x, l (p.X • x) = (a : K) * l x) (hne : l ≠ 0) :
-    Function.Surjective (toOrbit h) := by
-  apply (surjective_iff_surjective_eval_zero (semiconj_toOrbit h hl) ?_).mpr
-  · simpa using (surjective_of_ne_zero_of_finrank_eq_one (finrank_self K) hne)
-  · intro i j hij
-    apply isUnit_iff_ne_zero.mpr
-    apply sub_ne_zero.mpr
-    simpa using (injective_weights 1 hq).ne hij
-
-variable {P Q : ℤ → Submodule K V} (ha : Antitone P) (hb : Antitone Q)
+    {q a : Kˣ} {p : Operators q (Module.End K V)}
+    {P Q : ℤ → Submodule K V} (ha : Antitone P) (hb : Antitone Q)
     (ep : ⨆ n, P n = ⊤) (eq : ⨆ n, Q n = ⊤)
     (hp : ∀ i x, p.F • x ∈ P (i + 1) ↔ x ∈ P i)
     (hn : ∀ i x, p.F • x ∈ Q (i + -1) ↔ x ∈ Q i)

@@ -7,6 +7,9 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.EigenOrbit.Basic
 public import QPainleve.Algebra.QuantumTorus.Intertwiner
+import QPainleve.Algebra.QuantumTorus.OperatorAction
+import QPainleve.LinearAlgebra.End.FinsuppSeparation
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import TauCeti.Algebra.Group.Action.Pow
 
 /-! # Maps into an orbit of eigenlines
@@ -103,5 +106,47 @@ def toOrbitEquiv (a : Rˣ) (p : Operators q (Module.End R M)) :
 
 @[simp] theorem toOrbitEquiv_symm_apply (l) :
     ((toOrbitEquiv a p).symm l).val = toOrbit l.prop.2 := by rfl
+
+section Surjectivity
+
+/-- When orbit weights have pairwise unit differences, surjectivity of
+an equivariant map into an orbit is detected at position zero alone. -/
+theorem surjective_iff_surjective_eval_zero {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    {q a : Rˣ} {p : Operators q (Module.End R M)} {f : M →ₗ[R] (ℤ →₀ R)}
+    (hf : ∀ z, Function.Semiconj f (p.lift z) ((eigenOrbit q a).lift z))
+    (hq : Pairwise fun i j : ℤ ↦ IsUnit ((↑(q ^ (-i)) : R) - ↑(q ^ (-j)))) :
+    Function.Surjective f ↔ Function.Surjective fun x ↦ f x 0 := by
+  constructor
+  · exact fun hs ↦ (Finsupp.apply_surjective 0).comp hs
+  · intro hs
+    have he := ((Operators.semiconj_lift_iff _ _ _).mp hf).1
+    apply End.surjective_finsupp_of_separated (D := fun _ : Unit ↦ p.X.val)
+      (c := fun _ i ↦ (↑(q ^ (-i) * a) : R))
+    · intro _ j x
+      exact (congrArg (fun y : ℤ →₀ R ↦ y j) (he x)).trans (X_apply q a _ _)
+    · intro i k h
+      refine ⟨(), ?_⟩
+      rw [Units.val_mul, Units.val_mul, ← sub_mul]
+      exact (hq h.symm).mul a.isUnit
+    · intro i
+      simp only [apply_eq_translate_at_zero hf _ i]
+      exact hs.comp (MulAction.surjective (p.F ^ (-i)))
+
+variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+    {q a : Kˣ} {p : Operators q (Module.End K V)} {l : Dual K V}
+
+/-- A nonzero eigenfunctional with pointwise finite support gives a
+quotient orbit when q has infinite order. -/
+theorem surjective_toOrbit (h : HasFiniteTranslates p l) (hq : ¬ IsOfFinOrder q)
+    (hl : ∀ x, l (p.X • x) = (a : K) * l x) (hne : l ≠ 0) :
+    Function.Surjective (toOrbit h) := by
+  apply (surjective_iff_surjective_eval_zero (semiconj_toOrbit h hl) ?_).mpr
+  · simpa using (surjective_of_ne_zero_of_finrank_eq_one (finrank_self K) hne)
+  · intro i j hij
+    apply isUnit_iff_ne_zero.mpr
+    apply sub_ne_zero.mpr
+    simpa using (injective_weights 1 hq).ne hij
+
+end Surjectivity
 
 end QPainleve.IntegralTorus.eigenOrbit
