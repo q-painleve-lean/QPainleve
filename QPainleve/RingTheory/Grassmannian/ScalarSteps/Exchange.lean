@@ -90,6 +90,14 @@ theorem exchange_eq_iff {Q : G(r, M; R)} :
   ⟨fun he ↦ he ▸ (h.exchange hd P).property, fun hq ↦
     (h.existsUnique hd P.property).unique (h.exchange hd P).property hq⟩
 
+/-- An admissible exchange of two equal labels of equal rank fixes
+the middle step. The labels can still be permuted. -/
+@[simp] theorem exchange_self (h : CanExchange T a a s s)
+    (hd : ∀ x, rankAtStalk (R := R) M x = s + s)
+    (P : {P : G(s, M; R) // P.HasScalarSteps T a a}) :
+    h.exchange hd P = P :=
+  Subtype.ext ((h.exchange_eq_iff hd P).mpr P.property)
+
 theorem exchange_eq_ker_of_range_eq (he : range (T - b • 1) = P.val.toSubmodule) :
     (h.exchange hd P).val.toSubmodule = ker (T - b • 1) := by
   have eq := HasScalarSteps.eq_of_ker (toSubmodule_ofRangeEq hd _ he).symm

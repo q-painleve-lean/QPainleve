@@ -5,62 +5,63 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Index
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Transition
-import QPainleve.Algebra.BigOperators.Finset.Int
-import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Local
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Presentation
+import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 
-/-! # Independence of the auxiliary cut in finite interval presentations -/
+/-! # Finite presentation of the obstruction at every diagonal cut -/
 
-public section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Subobject
 open CategoryTheory.Limits hiding pullback
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Modules.Filtration
+namespace AlgebraicGeometry.Scheme.Modules
 
-variable {Y : Scheme.{u}} {M : Y.Modules} {I : Type*} [Fintype I]
-    {P : I → ℤ → Subobject M} {d : I → ℕ} {e : ℤ}
+variable {Y T : Scheme.{u}} {M : Y.Modules} {I : Type*}
+
+namespace Filtration
+
+variable [Fintype I] {P : I → ℤ → Subobject M} {d : I → ℕ} {e : ℤ}
     (ha : ∀ i, Antitone (P i))
     (hg : ∀ i n, isVectorBundleOfRank Y (d i)
       (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
 
-local notation "cut" c:arg => fun i ↦ P i (c i)
-local notation "inc" a:arg b:arg p:arg =>
-  ((fun i ↦ ha i (p i)) : (cut b) ≤ (cut a))
-
 include ha hg
 
-/-- A single threshold works for every requested cut c. At each auxiliary
-lower bound l below the threshold and c, the interval computation is a map
-of bundles of the predicted rank difference. Enlarging the computation to
-any lower l' gives a bicartesian square even after arbitrary base change.
+/-- The obstruction at any cut is finitely presented. One bound is enough,
+and the cut need not be comparable with the initial witness. -/
+theorem HasDiagonalIndex.isFinitePresentation_cokernel (h : HasDiagonalIndex P d e)
+    (c : I → ℤ) :
+    (cokernel (quotientDiagonal (fun i ↦ P i (c i)))).IsFinitePresentation := by
+  obtain ⟨n, hn⟩ := h.exists_interval ha hg c
+  obtain ⟨r, s, hr, hs, -⟩ := hn _ (inf_le_left (b := fun _ ↦ -(n : ℤ))) inf_le_right
+  have := hr.epi
+  have hf := (isVectorBundleOfRank_iff.mp hr.rank).choose.2
+  exact isFinitePresentation_cokernel_quotientDiagonal_of_le
+    (V := fun i ↦ P i ((c ⊓ fun _ ↦ -(n : ℤ)) i)) (fun i ↦ ha i inf_le_left)
+    (by infer_instance) (isVectorBundleOfRank_iff.mp hs).choose.2
 
-Thus the induced maps on kernels and cokernels of the pulled differentials
-are isomorphisms. No flatness of either of these two cohomology objects
-and no exhaustiveness of the filtrations is assumed. -/
-theorem HasDiagonalIndex.exists_interval (h : HasDiagonalIndex P d e) :
-    ∃ n : ℕ, ∀ (c l : I → ℤ) (hl : l ≤ c), l ≤ (fun _ ↦ -(n : ℤ)) → ∃ r s : ℕ,
-      HasDiagonalRank (cut l) r ∧
-      isVectorBundleOfRank Y s (∏ᶜ fun i ↦ cokernel (ofLE _ _ (ha i (hl i)))) ∧
-      (r : ℤ) - s = e - ∑ i, c i * (d i : ℤ) ∧
-      ∀ (l' : I → ℤ) (hl' : l' ≤ l) {T : Scheme.{u}} (g : T ⟶ Y),
-        BicartesianSq ((Modules.pullback g).map (ofLE _ _ (iInf_mono (inc l' l hl'))))
-          ((Modules.pullback g).map (intervalRestriction (inc l c hl)))
-          ((Modules.pullback g).map (intervalRestriction (inc l' c (le_trans hl' hl))))
-          ((Modules.pullback g).map (intervalProductMap (inc l c hl) (inc l' c (le_trans hl' hl))
-            le_rfl (inc l' l hl'))) := by
-  obtain ⟨n, hn⟩ := h.exists_lower ha hg
-  refine ⟨n, fun c l hl hlow ↦ ?_⟩
-  obtain ⟨r, hr, er⟩ := hn l hlow
-  refine ⟨r, _, hr, interval_product_rank ha hl (d := d) (fun i j _ ↦ hg i j), ?_, ?_⟩
-  · rw [er, ← Finset.interval_index d hl, add_sub_cancel_right]
-  · intro l' hl' T g
-    have := hr.epi
-    exact bicartesianSq_map_intervalRestriction g (inc l c hl) (inc l' l hl') fun i ↦
-      isFlatOver_of_isFiniteLocallyFree (𝟙 Y) (isVectorBundleOfRank_iff.mp
-        (interval_rank (ha i) (d i) (fun j _ ↦ hg i j) (hl' i))).choose
+/-- Finite presentation is local even if no single lower bound works over the base. -/
+theorem HasLocalDiagonalIndex.isFinitePresentation_cokernel (h : HasLocalDiagonalIndex P d e)
+    (c : I → ℤ) :
+    (cokernel (quotientDiagonal (fun i ↦ P i (c i)))).IsFinitePresentation := by
+  refine isFinitePresentation_of_isFinitePresentation_restrict _
+    (fun U : Y.affineOpens ↦ U.val) (iSup_affineOpens_eq_top Y) fun U ↦ ?_
+  cases isEmpty_or_nonempty U.val.toScheme with
+  | inl he =>
+    exact (isVectorBundleOfRank_iff.mp (isVectorBundleOfRank_of_isEmpty (r := 0))).choose.2
+  | inr hne =>
+    have : IsAffine U.val.toScheme := U.property
+    have H := (hasLocalDiagonalIndex_iff.mp h U.val.ι).isFinitePresentation_cokernel
+      (fun i ↦ (pulled_mono U.val.ι).comp_antitone (ha i))
+      (fun i n ↦ isVectorBundleOfRank_pulledCokernel U.val.ι
+        (ha i (Int.le_add_one (le_refl n))) (by infer_instance) (hg i n)) c
+    exact (SheafOfModules.isFinitePresentation U.val.toScheme.ringCatSheaf).prop_of_iso
+      (((restrictFunctorIsoPullback U.val.ι).app _ ≪≫
+        pulledDiagonalCokernelIso (fun i ↦ P i (c i)) U.val.ι).symm) H
 
-end AlgebraicGeometry.Scheme.Modules.Filtration
+end Filtration
+end AlgebraicGeometry.Scheme.Modules

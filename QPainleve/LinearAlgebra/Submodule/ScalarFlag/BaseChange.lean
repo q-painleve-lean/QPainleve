@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intermediate
+public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Step
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.BaseChange
 public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 import QPainleve.LinearAlgebra.TensorProduct.Submodule
@@ -20,36 +21,41 @@ extension, both inside the module and in the recomputed subquotient.
 
 public section
 
-namespace Submodule.IsScalarFlag
+namespace Submodule
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
     {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ} {Q P : Submodule R M}
     (S : Type*) [CommRing S] [Algebra R S]
+
+/-- A scalar step extends over any algebra for which the upper submodule stays embedded. -/
+theorem IsScalarStep.baseChange {a : R} {r : ℕ} (f : IsScalarStep T a r Q P)
+    (hp : Function.Injective (P.subtype.lTensor S)) :
+    IsScalarStep (T.baseChange S) (algebraMap R S a) r (Q.baseChange S) (P.baseChange S) := by
+  have := f.finite
+  have := f.projective
+  let e := baseChangeSubquotientEquiv hp (Or.inl f.le)
+  refine ⟨baseChange_mono S f.le, Module.Finite.equiv e, Module.Projective.of_equiv e, ?_,
+    fun _ hx ↦ baseChange_apply_sub_smul_mem S a f.scalar hx⟩
+  intro p
+  rw [← Module.rankAtStalk_eq_of_equiv e, Module.rankAtStalk_baseChange]
+  exact f.rank _
+
+namespace IsScalarFlag
+
+/-- Tensor injectivity at the top of a scalar flag propagates to every stage. -/
+theorem injective_lTensor_subtype {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q P F)
+    {A : Type*} [AddCommGroup A] [Module R A] (hp : Function.Injective (P.subtype.lTensor A))
+    (j : Fin (n + 1)) : Function.Injective ((F j).subtype.lTensor A) :=
+  injective_lTensor_subtype_of_isPure_inclusion (H.isPure_inclusion j) hp
 
 /-- Extend an entire scalar flag by taking the images of the stages. -/
 theorem baseChange {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q P F)
     (hp : Function.Injective (P.subtype.lTensor S)) :
     IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i)) d
       (Q.baseChange S) (P.baseChange S) (fun j ↦ (F j).baseChange S) := by
-  have hi (j : Fin (n + 1)) : Function.Injective ((F j).subtype.lTensor S) := by
-    rw [← subtype_comp_inclusion _ _ (H.mem_Icc j).2, LinearMap.lTensor_comp]
-    exact hp.comp ((H.isPure_inclusion j).lTensor_injective S)
-  let e (i : Fin n) := baseChangeSubquotientEquiv (hi i.succ)
-    (Or.inl (H.monotone (Fin.castSucc_le_succ i)))
-  refine ⟨congrArg _ H.first, congrArg _ H.last, fun _ _ h ↦ baseChange_mono S (H.monotone h),
-    ?_, ?_, ?_, ?_⟩
-  · intro i
-    have := H.finite i
-    exact Module.Finite.equiv (e i)
-  · intro i
-    have := H.projective i
-    exact Module.Projective.of_equiv (e i)
-  · intro i p
-    have := H.finite i
-    have := H.projective i
-    rw [← Module.rankAtStalk_eq_of_equiv (e i), Module.rankAtStalk_baseChange]
-    exact H.rank i _
-  · exact fun i x hx ↦ baseChange_apply_sub_smul_mem S (c i) (H.scalar i) hx
+  refine isScalarFlag_iff_forall_step.mpr ⟨congrArg _ H.first, congrArg _ H.last, fun i ↦ ?_⟩
+  exact ((isScalarFlag_iff_forall_step.mp H).2.2 i).baseChange S
+    (H.injective_lTensor_subtype hp i.succ)
 
 open Subquotient
 
@@ -61,8 +67,8 @@ theorem baseChange_subquotient (h : Q ≤ P) (hp : P ≤ P.comap T) (hq : Q ≤ 
     (hP : Function.Injective (P.subtype.lTensor S)) :
     IsScalarFlag (Subquotient.map (T.baseChange S) (p := P.baseChange S) (q := Q.baseChange S)
       (p' := P.baseChange S) (q' := Q.baseChange S)
-      (fun _ hx ↦ baseChange_apply_mem_baseChange (f := T) (Q := P) (fun _ hx ↦ hp hx) hx)
-      (fun _ hx ↦ baseChange_apply_mem_baseChange (f := T) (Q := Q) (fun _ hx ↦ hq hx) hx))
+      (fun _ hx ↦ baseChange_apply_mem_baseChange (f := T) (Q := P) (fun _ hz ↦ hp hz) hx)
+      (fun _ hx ↦ baseChange_apply_mem_baseChange (f := T) (Q := Q) (fun _ hz ↦ hq hz) hx))
       (fun i ↦ algebraMap R S (c i)) d ⊥ ⊤
       (fun j ↦ ((A j).baseChange S).map
         (baseChangeSubquotientEquiv hP (Or.inl h)).toLinearMap) := by
@@ -70,4 +76,6 @@ theorem baseChange_subquotient (h : Q ≤ P) (hp : P ≤ P.comap T) (hq : Q ≤ 
   simp only [← baseChange_intermediate]
   exact ((isScalarFlag_intermediate_iff h T hp hq c d A).mpr H).baseChange S hP
 
-end Submodule.IsScalarFlag
+end IsScalarFlag
+
+end Submodule

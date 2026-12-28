@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Tensor
-public import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
+public import QPainleve.AlgebraicGeometry.LineBundle.RelativeUnit
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 
 import TauCeti.AlgebraicGeometry.Modules.Tensor.GlobalSections
@@ -86,8 +86,7 @@ private abbrev rightFrame {M : X.Modules} (d : (pullback i).obj M ≅ 𝟙_ Z.Mo
 /-- The unit taking the right trivialization to the left trivialization on the overlap. -/
 def lineGluingUnit {M : X.Modules} (e : (pullback f).obj M ≅ 𝟙_ Y.Modules)
     (d : (pullback i).obj M ≅ 𝟙_ Z.Modules) : Γ(P, ⊤)ˣ :=
-  (unitsGlobalSectionsMulEquivAut (𝟙_ P.Modules)).symm
-    (Aut.of ((h.rightFrame d).symm ≪≫ leftFrame (j := j) e))
+  relativeUnit (h.rightFrame d) (leftFrame (j := j) e)
 
 /-- A trivialization on one side of a commutative square induces a trivialization
 of the iterated pullback along the other side. -/
@@ -100,9 +99,8 @@ def pullbackTrivialization {M : X.Modules} (d : (pullback i).obj M ≅ 𝟙_ Z.M
 private theorem leftFrame_eq_rightFrame {M : X.Modules}
     (e : (pullback f).obj M ≅ 𝟙_ Y.Modules) (d : (pullback i).obj M ≅ 𝟙_ Z.Modules) :
     (leftFrame (j := j) e).hom =
-      (h.rightFrame d).hom ≫ globalSectionsSmul (𝟙_ P.Modules) (h.lineGluingUnit e d) := by
-  rw [lineGluingUnit, globalSectionsSmul_unitsGlobalSectionsMulEquivAut_symm]
-  exact ((h.rightFrame d).hom_inv_id_assoc (leftFrame (j := j) e).hom).symm
+      (h.rightFrame d).hom ≫ globalSectionsSmul (𝟙_ P.Modules) (h.lineGluingUnit e d) :=
+  (comp_globalSectionsSmul_relativeUnit (h.rightFrame d) (leftFrame (j := j) e)).symm
 
 /-- The left trivialization on the overlap is the right one followed by multiplication
 by the gluing unit. -/
@@ -430,11 +428,9 @@ namespace CategoryTheory.Iso
 theorem exists_eq_trivialization_rescaling {W : Scheme.{u}} {A B : W.Modules}
     (c : A ≅ B) (s : A ≅ 𝟙_ W.Modules) (t : B ≅ 𝟙_ W.Modules) :
     ∃ u : Γ(W, ⊤)ˣ, c = s ≪≫ (unitsGlobalSectionsMulEquivAut (𝟙_ W.Modules) u).asIso ≪≫ t.symm := by
-  let a : Aut (𝟙_ W.Modules) := Aut.of (s.symm ≪≫ c ≪≫ t)
-  refine ⟨(unitsGlobalSectionsMulEquivAut (𝟙_ W.Modules)).symm a, ?_⟩
-  simp only [MulEquiv.apply_symm_apply]
-  have ha : a.asIso = s.symm ≪≫ c ≪≫ t := rfl
-  rw [ha]
-  simp [Iso.trans_assoc]
+  refine ⟨relativeUnit s (c ≪≫ t), Iso.ext ?_⟩
+  rw [Iso.trans_hom, Iso.trans_hom, unitsGlobalSectionsMulEquivAut_apply_hom,
+    ← Category.assoc, comp_globalSectionsSmul_relativeUnit, Iso.trans_hom,
+    Category.assoc, Iso.symm_hom, Iso.hom_inv_id, Category.comp_id]
 
 end CategoryTheory.Iso

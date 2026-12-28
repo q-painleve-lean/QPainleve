@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Pseudofunctor
+import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.Full.Transitions
 
 /-!
 # Pullback on the filtered groupoids
@@ -55,8 +56,7 @@ local notation "P" => E.filtered w d e
 @[simp] theorem filtered_mapId_hom (M : F X) :
     (((P).mapId (O X)).hom.toNatTrans.app M).hom.iso.hom.hom =
       ((overDiagram S).mapId (O X)).hom.toNatTrans.app M.obj.W.X := by
-  have h := (A.labelled_mapId_hom_app_iso (X := O X) M.obj)
-  exact (congrArg (fun t ↦ t.hom.hom) h).trans (A.modules_mapId_hom_app_hom (X := O X) M.obj.W)
+  exact A.labelled_fullsubcategory_mapId_hom (E.property w d e) (X := O X) M
 
 variable {Z : C}
 
@@ -64,24 +64,19 @@ variable {Z : C}
 @[simp] theorem filtered_mapComp_hom (f : X ⟶ Y) (g : Y ⟶ Z) (M : F Z) :
     (((P).mapComp g.op.toLoc f.op.toLoc).hom.toNatTrans.app M).hom.iso.hom.hom =
       ((overDiagram S).mapComp g.op.toLoc f.op.toLoc).hom.toNatTrans.app M.obj.W.X := by
-  have h := A.labelled_mapComp_hom_app_iso g.op.toLoc f.op.toLoc M.obj
-  exact (congrArg (fun t ↦ t.hom.hom) h).trans
-    (A.modules_mapComp_hom_app_hom g.op.toLoc f.op.toLoc M.obj.W)
+  exact A.labelled_fullsubcategory_mapComp_hom (E.property w d e) g.op.toLoc f.op.toLoc M
 
 /-- The inverse identity comparison is induced by the comparison on sheaves. -/
 @[simp] theorem filtered_mapId_inv (M : F X) :
     (((P).mapId (O X)).inv.toNatTrans.app M).hom.iso.hom.hom =
       ((overDiagram S).mapId (O X)).inv.toNatTrans.app M.obj.W.X := by
-  have h := (A.labelled_mapId_inv_app_iso (X := O X) M.obj)
-  exact (congrArg (fun t ↦ t.hom.hom) h).trans (A.modules_mapId_inv_app_hom (X := O X) M.obj.W)
+  exact A.labelled_fullsubcategory_mapId_inv (E.property w d e) (X := O X) M
 
 /-- Inverse composition is computed by the comparison on sheaves. -/
 @[simp] theorem filtered_mapComp_inv (f : X ⟶ Y) (g : Y ⟶ Z) (M : F Z) :
     (((P).mapComp g.op.toLoc f.op.toLoc).inv.toNatTrans.app M).hom.iso.hom.hom =
       ((overDiagram S).mapComp g.op.toLoc f.op.toLoc).inv.toNatTrans.app M.obj.W.X := by
-  have h := A.labelled_mapComp_inv_app_iso g.op.toLoc f.op.toLoc M.obj
-  exact (congrArg (fun t ↦ t.hom.hom) h).trans
-    (A.modules_mapComp_inv_app_hom g.op.toLoc f.op.toLoc M.obj.W)
+  exact A.labelled_fullsubcategory_mapComp_inv (E.property w d e) g.op.toLoc f.op.toLoc M
 
 end Diagram
 

@@ -36,13 +36,14 @@ theorem map_quotientIntersectionIso_hom [Finite I] [Epi (quotientDiagonal U)]
     letI _epiV := epi_quotientDiagonal_of_le h
     letI _epiU := epi_quotientDiagonal_pulled U g
     (pullback g).map (quotientIntersectionIso h).hom ≫ (pulledIntervalProductIso g h ht).hom =
-      (pulledIntersectionQuotientIso g h (pulled_iInf_of_epi U g) (pulled_iInf_of_epi V g) hm).hom ≫
+      (pulledIntersectionQuotientIso g h (pulled_iInf_of_epi_quotientDiagonal U g)
+          (pulled_iInf_of_epi_quotientDiagonal V g) hm).hom ≫
         (quotientIntersectionIso (incl)).hom := by
   have epiV := epi_quotientDiagonal_of_le h
   have epiU := epi_quotientDiagonal_pulled U g
   rw [← cancel_epi ((pullback g).map (cokernel.π (ofLE _ _ (iInf_mono h)))),
     ← Category.assoc, ← Functor.map_comp, π_quotientIntersectionIso_hom,
-    map_intervalRestriction g (pulled_iInf_of_epi V g) hm h ht,
+    map_intervalRestriction g (pulled_iInf_of_epi_quotientDiagonal V g) hm h ht,
     map_π_pulledIntersectionQuotientIso_hom_assoc,
     π_quotientIntersectionIso_hom]
 
