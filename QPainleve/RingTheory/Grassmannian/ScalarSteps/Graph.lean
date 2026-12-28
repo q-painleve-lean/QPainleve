@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block
+public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block.Basic
 public import QPainleve.RingTheory.Grassmannian.Graph
 import Mathlib.RingTheory.Regular.IsSMulRegular
 import TauCeti.LinearAlgebra.Prod
