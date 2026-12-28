@@ -148,6 +148,26 @@ theorem injective_sum_zpow {s : Finset ℤ} {m : ℤ} (hm : m ∈ s)
 
 end LinearEquiv
 
+/-- For an eigenvector with unit eigenvalue one bound already implies every
+bound when the shift is nonzero. A positive shift only needs forward
+transport, and a negative shift only needs reflection of membership. -/
+theorem Submodule.mem_of_one_sided_shift {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
+    {F : ℤ → Submodule R M} {b : ℤ} {T : M → M}
+    (hpos : 0 < b → ∀ n x, x ∈ F n → T x ∈ F (n + b))
+    (hneg : b < 0 → ∀ n x, T x ∈ F (n + b) → x ∈ F n)
+    (hF : Antitone F) (hb : b ≠ 0) {x : M} {a : ℤ} (hx : x ∈ F a)
+    (u : Rˣ) (heq : T x = (u : R) • x) (m : ℤ) : x ∈ F m := by
+  by_contra hm
+  obtain ⟨n, _, _, hn⟩ := exists_hasFiltrationJump_of_mem_of_notMem hF hx hm
+  have hu := (hasFiltrationJump_smul_iff' u).mpr hn
+  rcases lt_or_gt_of_ne hb with h | h
+  · apply (hasFiltrationJump_iff.mp hn).2
+    exact hneg h (n + 1) _ (by rw [heq]; exact hF (by omega : n + 1 + b ≤ n) hu.mem)
+  · apply (hasFiltrationJump_iff.mp hu).2
+    change (u : R) • x ∈ _
+    rw [← heq]
+    exact hF (by omega : n + 1 ≤ n + b) (hpos h n _ hn.mem)
+
 namespace LinearMap
 
 variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
@@ -162,19 +182,14 @@ theorem injective_sub_smul_of_one_sided_shift
     (hb : b ≠ 0) (u : Rˣ) :
     Function.Injective (fun x ↦ T x - (u : R) • x) := by
   intro x y he
-  by_contra hne
-  obtain ⟨n, hn⟩ := exists_hasFiltrationJump hF hex hsep (sub_ne_zero.mpr hne)
   have heq : T (x - y) = (u : R) • (x - y) := by
     rw [map_sub, smul_sub]
     exact sub_eq_sub_iff_sub_eq_sub.mp he
-  have hu := (hasFiltrationJump_smul_iff' u).mpr hn
-  rcases lt_or_gt_of_ne hb with h | h
-  · apply (hasFiltrationJump_iff.mp hn).2
-    exact hneg h (n + 1) _ (by rw [heq]; exact hF (by omega : n + 1 + b ≤ n) hu.mem)
-  · apply (hasFiltrationJump_iff.mp hu).2
-    change (u : R) • (x - y) ∈ _
-    rw [← heq]
-    exact hF (by omega : n + 1 ≤ n + b) (hpos h n _ hn.mem)
+  obtain ⟨n, hn⟩ := (Submodule.mem_iSup_of_directed _ hF.directed_le (x := x - y)).mp
+    (by rw [hex]; exact Submodule.mem_top)
+  apply sub_eq_zero.mp
+  rw [← Submodule.mem_bot (R := R), ← hsep, Submodule.mem_iInf]
+  exact Submodule.mem_of_one_sided_shift (T := T) hpos hneg hF hb hn u heq
 
 /-- At a nonvertical endpoint every difference from an invertible scalar
 is injective, for either sign of the nonzero shift. -/

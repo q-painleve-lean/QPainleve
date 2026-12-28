@@ -1,0 +1,63 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair
+public import QPainleve.LinearAlgebra.Finsupp.Quotient
+
+/-! # Diagonals with two support conditions in a common coordinate system -/
+
+public noncomputable section
+
+open LinearMap Finsupp
+
+namespace Submodule
+
+variable {ι J R M V : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup V] [Module R V]
+    {P : ι → Submodule R M} {a b : ι} (hab : a ≠ b) (ht : ∀ i, i ≠ a → i ≠ b → P i = ⊤)
+    (e : M ≃ₗ[R] (J →₀ V)) {s t : Set J}
+    (ha : (P a).map e.toLinearMap = supported V R s)
+    (hb : (P b).map e.toLinearMap = supported V R t)
+
+local notation "D" => (LinearMap.pi fun i ↦ mkQ (P i))
+
+/-- The diagonal kernel consists of coefficients in the overlap.
+The two support conditions may even be on the same component. -/
+def kerPiMkQEquivSupported (ht : ∀ i, i ≠ a → i ≠ b → P i = ⊤)
+    (ha : (P a).map e.toLinearMap = supported V R s)
+    (hb : (P b).map e.toLinearMap = supported V R t) :
+    ker D ≃ₗ[R] ((s ∩ t : Set J) →₀ V) :=
+  e.ofSubmodules _ (supported V R (s ∩ t)) (by
+    rw [ker_pi_mkQ_of_pair P ht, map_inf _ e.injective, ha, hb, supported_inter]) ≪≫ₗ
+    supportedEquivFinsupp _
+
+@[simp] theorem kerPiMkQEquivSupported_apply (x : ker D) (j : (s ∩ t : Set J)) :
+    kerPiMkQEquivSupported e ht ha hb x j = e x j := by
+  rw [kerPiMkQEquivSupported, LinearEquiv.trans_apply]
+  exact congrArg (fun y : J →₀ V ↦ y j.val) (LinearEquiv.ofSubmodules_apply _ _ _)
+
+/-- The cokernel consists of the coordinates in the gap left uncovered by
+the two supports. The complement is specified as a set to allow direct
+use of a standard interval as the index type. -/
+def cokernelPiMkQEquivSupported (hab : a ≠ b) (ht : ∀ i, i ≠ a → i ≠ b → P i = ⊤)
+    (ha : (P a).map e.toLinearMap = supported V R s)
+    (hb : (P b).map e.toLinearMap = supported V R t) {u : Set J} (hu : IsCompl (s ∪ t) u) :
+    ((∀ i, M ⧸ P i) ⧸ LinearMap.range D) ≃ₗ[R] (u →₀ V) :=
+  cokernelPiMkQEquivOfPair P hab ht ≪≫ₗ
+    Quotient.equiv _ (supported V R (s ∪ t)) e (by rw [map_sup, ha, hb, supported_union]) ≪≫ₗ
+    quotientSupportedEquiv hu
+
+/-- At every missing coordinate the obstruction is second minus first. -/
+@[simp] theorem cokernelPiMkQEquivSupported_mk_apply {u : Set J} (hu : IsCompl (s ∪ t) u)
+    (x : ι → M) (j : u) :
+    cokernelPiMkQEquivSupported e hab ht ha hb hu
+      (Quotient.mk fun i ↦ Quotient.mk (x i)) j = e (x b) j - e (x a) j := by
+  rw [cokernelPiMkQEquivSupported, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+    cokernelPiMkQEquivOfPair_mk, Quotient.equiv_apply]
+  exact (quotientSupportedEquiv_mk_apply (R := R) hu (e (x b - x a)) j).trans
+    (by rw [map_sub]; rfl)
+
+end Submodule
