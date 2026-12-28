@@ -11,7 +11,7 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 /-!
 # Index of a diagonal via a finite interval
 
-A surjective diagonal at the lower bound identifies the two indices.
+A finite interval compares the two indices through the quotient factors.
 The full diagonal can have infinite-dimensional source and target.
 -/
 
@@ -21,24 +21,7 @@ namespace Submodule.Subquotient
 
 open LinearMap Module
 
-variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M] (P Q : ι → Submodule R M)
-
-local notation "L" => (⨅ i, P i)
-local notation "U" => (⨅ i, Q i)
-local notation "Δ" => (LinearMap.pi fun i ↦ mkQ (Q i))
-
-/-- The diagonal and the interval restriction have the same kernel and
-cokernel dimensions. This identity is numerical only when these dimensions
-are finite. -/
-theorem index_pi_mkQ_eq_restriction (h : Q ≤ P)
-    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ)) :
-    (Δ).index = (restriction P Q).index := by
-  rw [index_eq_finrank_sub, index_eq_finrank_sub, ker_restriction, ker_pi,
-    iInf_congr fun i ↦ ker_mkQ (Q i)]
-  rw [(comapSubtypeEquivOfLe (show U ≤ L from iInf_mono h)).finrank_eq,
-    (cokernelEquiv P Q h hs).finrank_eq]
-
-variable {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
+variable {ι K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
     (A B : ι → Submodule K V)
 
 /-- Finite coordinate intervals compare the diagonal indices even when
