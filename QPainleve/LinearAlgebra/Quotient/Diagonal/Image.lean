@@ -1,0 +1,84 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Exact
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
+
+/-! # Index defect of a map preserving a family of subspaces -/
+
+public section
+
+open LinearMap Module Function
+
+namespace Submodule
+
+variable {ι K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
+    (P : ι → Submodule K M) (Q : ι → Submodule K N) (f : M →ₗ[K] N)
+
+local notation "D" => (LinearMap.pi fun i ↦ mkQ (P i))
+local notation "T" => (LinearMap.pi fun i ↦
+  mkQ (comap (Submodule.subtype (LinearMap.range f)) (Q i)))
+local notation "R" => (LinearMap.pi fun i ↦ mkQ (map (LinearMap.rangeRestrict f) (P i)))
+
+variable [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (P i)))]
+    [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))]
+    [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (Q i)))]
+    (h : ∀ i, (P i).map f ≤ Q i)
+include h
+
+/-- The diagonal of the image with the induced steps can have a larger
+index than with the image steps. The discrepancy is finite even if neither
+ambient module nor the spaces of principal parts are finite. -/
+theorem diagonalIndex_ker_add_range :
+    FiniteDimensional K (∀ i, ((Q i).comap (LinearMap.range f).subtype).Subquotient
+        ((P i).map f.rangeRestrict)) ∧
+    diagonalIndex P (ker f) + diagonalIndex Q (LinearMap.range f) = (D).index +
+      finrank K (∀ i, ((Q i).comap (LinearMap.range f).subtype).Subquotient
+        ((P i).map f.rangeRestrict)) := by
+  let a := (ker f).subtype
+  let b := f.rangeRestrict
+  have he : Exact a b := by
+    rw [LinearMap.exact_iff, ker_rangeRestrict, range_subtype]
+  have hi : (fun i ↦ (P i).map b) ≤ (fun i ↦ (Q i).comap (LinearMap.range f).subtype) :=
+    fun i ↦ map_le_iff_le_comap.mpr fun x hx ↦ h i (mem_map_of_mem hx)
+  have ht : FiniteDimensional K (ker T) := by
+    let j := (LinearMap.range f).subtype
+    let g := LinearMap.piMap fun i ↦ mapQ ((Q i).comap j) (Q i) j le_rfl
+    exact finiteDimensional_ker₁_of_finiteDimensional_ker₂ (LinearMap.range f).injective_subtype
+      (show g ∘ₗ T = (LinearMap.pi fun i ↦ mkQ (Q i)) ∘ₗ j from rfl)
+  have hr : FiniteDimensional K (ker R) := by
+    apply Module.Finite.of_injective _ (inclusion_injective (show ker R ≤ ker T from ?_))
+    rw [← Subquotient.piMap_factor_comp_pi_mkQ _ _ hi]
+    exact ker_le_ker_comp _ _
+  obtain ⟨hl, hc, hq⟩ := finite_pi_mkQ_of_exact P he (ker f).injective_subtype
+    f.surjective_rangeRestrict
+  refine ⟨Subquotient.finite_pi_of_le hi, ?_⟩
+  rw [diagonalIndex_def, diagonalIndex_def,
+    index_pi_mkQ_of_exact P he (ker f).injective_subtype f.surjective_rangeRestrict,
+    Subquotient.index_pi_mkQ_eq_add_finrank hi, add_assoc]
+
+/-- The diagonal index is additive exactly when the map is strict
+on each step, i.e. every vector in the image lying in a target step has
+a preimage in the corresponding source step. -/
+theorem diagonalIndex_ker_add_range_eq_iff :
+    diagonalIndex P (ker f) + diagonalIndex Q (LinearMap.range f) = (D).index ↔
+      ∀ i, (P i).map f = Q i ⊓ LinearMap.range f := by
+  obtain ⟨hd, he⟩ := diagonalIndex_ker_add_range P Q f h
+  rw [he, add_eq_left, Nat.cast_eq_zero, Module.finrank_zero_iff]
+  let R' := LinearMap.range f
+  let V := fun i ↦ ((Q i).comap R'.subtype).Subquotient ((P i).map f.rangeRestrict)
+  have heq (i : ι) : Subsingleton (V i) ↔ (P i).map f = Q i ⊓ R' := by
+    rw [Subquotient.subsingleton_iff,
+      ← map_le_map_iff_of_injective R'.injective_subtype, map_comap_eq,
+      range_subtype, ← Submodule.map_comp, inf_comm]
+    exact ⟨fun hle ↦ le_antisymm (le_inf (h i) (map_le_range ..)) hle, Eq.ge⟩
+  refine ⟨fun ht i ↦ (heq i).mp (surjective_eval (β := V) i).subsingleton, fun ht ↦ ?_⟩
+  have : ∀ i, Subsingleton (V i) := fun i ↦ (heq i).mpr (ht i)
+  exact inferInstanceAs (Subsingleton (∀ i, V i))
+
+end Submodule

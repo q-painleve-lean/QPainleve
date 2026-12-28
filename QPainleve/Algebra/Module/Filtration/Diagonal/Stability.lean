@@ -1,0 +1,127 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Image
+import TauCeti.Algebra.Module.LinearMap.Index
+
+/-!
+# Stability for the index of the induced diagonal
+
+An invariant subspace carries the intersections with the given steps.
+Finiteness is included in the stability test so that a totalized finrank
+of an infinite dimensional space cannot certify stability.
+-/
+
+public section
+
+open LinearMap Module Function
+
+namespace Submodule
+
+variable {ι Λ K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
+
+/-- The diagonal index is defined and nonpositive on all nonzero proper
+subspaces invariant under the operators. For toric modules use the family
+of zero steps indexed by the distinct rays. -/
+def IsIndexStable (A : Λ → Module.End K M) (P : ι → Submodule K M) : Prop :=
+  ∀ S : Submodule K M, S ≠ ⊥ → S ≠ ⊤ → (∀ l, S ∈ (A l).invtSubmodule) →
+    FiniteDimensional K (ker (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ)) ∧
+    FiniteDimensional K ((∀ i, S ⧸ (P i).comap S.subtype) ⧸
+      LinearMap.range (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ)) ∧
+    diagonalIndex P S ≤ 0
+
+variable {A : Λ → Module.End K M} {B : Λ → Module.End K N}
+    {P : ι → Submodule K M} {Q : ι → Submodule K N}
+
+theorem isIndexStable_iff :
+    IsIndexStable A P ↔
+    ∀ S : Submodule K M, S ≠ ⊥ → S ≠ ⊤ → (∀ l, S ∈ (A l).invtSubmodule) →
+      FiniteDimensional K (ker (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ)) ∧
+      FiniteDimensional K ((∀ i, S ⧸ (P i).comap S.subtype) ⧸
+        LinearMap.range (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ)) ∧
+      diagonalIndex P S ≤ 0 := by rfl
+
+/-- Stability can equally be tested on nonzero proper quotients. The
+quotient uses the images of the steps. Its cokernel is automatically
+finite and one only has to check finiteness of the intersection.
+For ambient index one the bound says that every such quotient has
+strictly positive index. -/
+theorem isIndexStable_iff_quotient
+    [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (P i)))]
+    [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))] :
+    IsIndexStable A P ↔
+      ∀ S : Submodule K M, S ≠ ⊥ → S ≠ ⊤ → (∀ l, S ∈ (A l).invtSubmodule) →
+        FiniteDimensional K (ker (LinearMap.pi fun i ↦ ((P i).map S.mkQ).mkQ)) ∧
+        (LinearMap.pi fun i ↦ (P i).mkQ).index ≤
+          (LinearMap.pi fun i ↦ ((P i).map S.mkQ).mkQ).index := by
+  rw [isIndexStable_iff]
+  refine forall_congr' fun S ↦ imp_congr_right fun _ ↦ imp_congr_right fun _ ↦
+    imp_congr_right fun _ ↦ ?_
+  have he := LinearMap.exact_subtype_mkQ S
+  have ht := finite_cokernel_iff_finite_kernel_pi_mkQ P he S.mkQ_surjective
+  constructor
+  · rintro ⟨hl, hc, hp⟩
+    have := ht.mp hc
+    have hr := (finite_pi_mkQ_of_exact P he S.injective_subtype S.mkQ_surjective).2.2
+    refine ⟨this, ?_⟩
+    rw [index_pi_mkQ_of_exact P he S.injective_subtype S.mkQ_surjective]
+    exact add_le_of_nonpos_left (by rwa [← diagonalIndex_def])
+  · rintro ⟨hr, hq⟩
+    obtain ⟨hl, hc, ht'⟩ := finite_pi_mkQ_of_exact P he S.injective_subtype S.mkQ_surjective
+    rw [index_pi_mkQ_of_exact P he S.injective_subtype S.mkQ_surjective,
+      add_le_iff_nonpos_left, ← diagonalIndex_def] at hq
+    exact ⟨hl, hc, hq⟩
+
+namespace IsIndexStable
+
+/-- The inequality extends to the zero subspace. -/
+theorem nonpos (hp : IsIndexStable A P) {S : Submodule K M}
+    (ht : S ≠ ⊤) (hs : ∀ l, S ∈ (A l).invtSubmodule) : diagonalIndex P S ≤ 0 := by
+  by_cases hb : S = ⊥
+  · rw [hb, diagonalIndex_bot]
+  exact (hp S hb ht hs).2.2
+
+variable [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (P i)))]
+    [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))]
+    [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (Q i)))]
+    (hp : IsIndexStable A P) (hq : IsIndexStable B Q)
+    (hi : 0 < (LinearMap.pi fun i ↦ mkQ (P i)).index)
+    {f : M →ₗ[K] N} (hf : f ≠ 0) (hc : ∀ l, f ∘ₗ A l = B l ∘ₗ f)
+    (hm : ∀ i, (P i).map f ≤ Q i)
+include hp hq hi hf hc hm
+
+/-- A nonzero intertwiner preserving the steps is onto if the source
+has positive index. No comparison of the two ambient indices is needed. -/
+theorem surjective : Surjective f := by
+  have hk := hp.nonpos (mt ker_eq_top.mp hf) fun l ↦
+    LinearMap.ker_le_comap_ker_of_apply_eq (LinearMap.congr_fun (hc l))
+  obtain ⟨_, he⟩ := diagonalIndex_ker_add_range P Q f hm
+  rw [← range_eq_top]
+  by_contra ht
+  have hr := hq.nonpos ht fun l ↦
+    LinearMap.range_le_comap_range_of_apply_eq (LinearMap.congr_fun (hc l))
+  omega
+
+/-- For equal positive indices there is no defect. Every step maps onto
+the corresponding target step, and the kernel has index zero. -/
+theorem map_eq (he : (LinearMap.pi fun i ↦ mkQ (P i)).index =
+    (LinearMap.pi fun i ↦ mkQ (Q i)).index) :
+    (∀ i, (P i).map f = Q i) ∧ diagonalIndex P (ker f) = 0 := by
+  have hs := range_eq_top.mpr (hp.surjective hq hi hf hc hm)
+  have hk := hp.nonpos (mt ker_eq_top.mp hf) fun l ↦
+    LinearMap.ker_le_comap_ker_of_apply_eq (LinearMap.congr_fun (hc l))
+  obtain ⟨_, hd⟩ := diagonalIndex_ker_add_range P Q f hm
+  rw [congrArg (diagonalIndex Q) hs, diagonalIndex_top, ← he] at hd
+  have hz : diagonalIndex P (ker f) = 0 := by omega
+  refine ⟨fun i ↦ ?_, hz⟩
+  have eq := (diagonalIndex_ker_add_range_eq_iff P Q f hm).mp
+    (by rw [hs, diagonalIndex_top, hz, zero_add, he]) i
+  rwa [hs, inf_top_eq] at eq
+
+end IsIndexStable
+
+end Submodule
