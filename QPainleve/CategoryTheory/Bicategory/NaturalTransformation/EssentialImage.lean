@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.ObjectProperty
+import Mathlib.CategoryTheory.ObjectProperty.Equivalence
 
 /-! # Equivalence onto the fibrewise essential image -/
 
@@ -48,13 +49,9 @@ retains every morphism in the full subcategory of each target fibre. -/
 instance isEquivalence_toEssImageObjectProperty_app (i : B)
     [(η.app i).toFunctor.Full] [(η.app i).toFunctor.Faithful] :
     (η.toEssImageObjectProperty.app i).toFunctor.IsEquivalence := by
-  have hl (P : CategoryTheory.ObjectProperty (G.obj i))
-      (h : ∀ M, P ((η.app i).toFunctor.obj M)) (he : P = (η.app i).toFunctor.essImage) :
-      (P.lift (η.app i).toFunctor h).IsEquivalence := by
-    subst P
-    exact CategoryTheory.Equivalence.fullyFaithfulToEssImage (η.app i).toFunctor
-  exact hl _ (fun M ↦ ((η.toEssImageObjectProperty.app i).toFunctor.obj M).property)
-    (η.essImageObjectProperty_prop i)
+  exact (CategoryTheory.ObjectProperty.isEquivalence_lift_iff (η.essImageObjectProperty.prop i)
+    (η.app i).toFunctor (fun M ↦ ((η.toEssImageObjectProperty.app i).toFunctor.obj M).property)).2
+    (by rw [η.essImageObjectProperty_prop i, CategoryTheory.ObjectProperty.isoClosure_eq_self])
 
 variable [∀ i, (η.app i).toFunctor.Full] [∀ i, (η.app i).toFunctor.Faithful]
 
