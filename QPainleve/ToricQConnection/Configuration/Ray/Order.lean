@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Data.Finite.FiberOrder
-public import QPainleve.ToricQConnection.Configuration.Total.Algebra
+public import QPainleve.ToricQConnection.Configuration.Ray.Evaluation
 
 /-! # Relative scalars on marked rays
 

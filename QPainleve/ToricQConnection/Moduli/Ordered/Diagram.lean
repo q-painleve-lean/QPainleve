@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Evaluation
-public import QPainleve.ToricQConnection.Configuration.Total.Ray.Order
+public import QPainleve.ToricQConnection.Configuration.Ray.Order
+public import QPainleve.ToricQConnection.Configuration.Total.Algebra
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Basic
 
 /-! # The ordered diagram over the configuration stack -/
