@@ -83,17 +83,14 @@ theorem reflection_labelDifference_hom_eq_iff :
     exact he
   · intro eq
     apply CategoryTheory.Sheaf.MulActionSheaf.hom_ext
-    apply Sheaf.hom_ext
-    have : U.iteratedSliceBackward.IsEquivalence := U.iteratedSliceEquiv.isEquivalence_inverse
-    apply ((Functor.whiskeringLeft _ _ _).obj U.iteratedSliceBackward.op).map_injective
-    ext T p
-    apply (sectionCoordinates k o v d roots (op ((Over.map U.hom).obj T.unop))).injective
-    apply Subtype.ext
-    have he := centerTuple_reflection_labelDifference k o h hne hd hr A T.unop p
-    have swap : (z T.unop p).val ∘ Equiv.swap i j = (z T.unop p).val :=
-      TauCeti.comp_swap_eq_self_iff.mpr (eq T.unop p)
+    refine (Category.id_comp _).symm.trans ?_
+    apply hom_ext_of_centerTuple k o v d roots (A := A) (B := A') (𝟙 A.left)
+    intro T p
+    have he := centerTuple_reflection_labelDifference k o h hne hd hr A T p
+    have swap : (z T p).val ∘ Equiv.swap i j = (z T p).val :=
+      TauCeti.comp_swap_eq_self_iff.mpr (eq T p)
     rw [swap] at he
-    erw [centerTuple_def, centerTuple_def] at he
+    erw [Sheaf.Torsor.restrictMap_hom_hom_app]
     exact he
 
 end QPainleve.ToricQConnection.configurationStack

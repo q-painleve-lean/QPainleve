@@ -114,6 +114,30 @@ theorem centerTuple_def (T : Over U.left) (p : (P).sheaf.obj.obj (op T)) :
       sectionCoordinates k o v d roots (op ((Over.map U.hom).obj T))
         (A.hom.hom.hom.app (op (U.iteratedSliceBackward.obj T)) p) := by rfl
 
+section
+
+variable {A} {B : TorsorWithMap (configurationAction k o v d roots) U}
+
+/-- A torsor map intertwines the center maps if the tuples agree at all local origins. -/
+theorem hom_ext_of_centerTuple
+    (f : A.left ⟶ B.left)
+    (h : ∀ (T : Over U.left) (p : (P).sheaf.obj.obj (op T)),
+      (centerTuple k o v d roots B T ((Sheaf.Torsor.restrictMap
+        (fppfTopology.over U.left) U.iteratedSliceBackward f).hom.hom.app (op T) p)).val =
+        (centerTuple k o v d roots A T p).val) :
+    f.hom ≫ B.hom.hom = A.hom.hom := by
+  apply Sheaf.hom_ext
+  have : U.iteratedSliceBackward.IsEquivalence := U.iteratedSliceEquiv.isEquivalence_inverse
+  apply ((Functor.whiskeringLeft _ _ _).obj U.iteratedSliceBackward.op).map_injective
+  ext T p
+  apply (sectionCoordinates k o v d roots (op ((Over.map U.hom).obj T.unop))).injective
+  apply Subtype.ext
+  have he := h T.unop p
+  erw [centerTuple_def, centerTuple_def, Sheaf.Torsor.restrictMap_hom_hom_app] at he
+  exact he
+
+end
+
 /-- Each coordinate transforms by the boundary weight of its label. -/
 def centerUnit (i : I) : (χ).EquivariantUnit ((β) i) P where
   app T p := (centerTuple k o v d roots A T p).val i
@@ -218,18 +242,14 @@ theorem transport_boundaryEvaluation_iff :
       f.hom ≫ B.hom.hom = A.hom.hom := by
   constructor
   · intro h
-    apply Sheaf.hom_ext
-    have : U.iteratedSliceBackward.IsEquivalence := U.iteratedSliceEquiv.isEquivalence_inverse
-    apply ((Functor.whiskeringLeft _ _ _).obj U.iteratedSliceBackward.op).map_injective
-    ext T p
-    apply (sectionCoordinates k o v d roots (op ((Over.map U.hom).obj T.unop))).injective
-    apply Subtype.ext
+    apply hom_ext_of_centerTuple k o v d roots (A := A) (B := B) f
+    intro T p
     funext i
     have he := ((χ).transport_evaluation_iff hJ hZ ((β) i) φ
       (boundaryEvaluation k o v d roots A i) (boundaryEvaluation k o v d roots B i)).mp
-      (h i) T.unop p
+      (h i) T p
     erw [boundaryEvaluation_coordinate, boundaryEvaluation_coordinate, centerUnit_app,
-      centerUnit_app, centerTuple_def, centerTuple_def, Sheaf.Torsor.restrictMap_hom_hom_app] at he
+      centerUnit_app] at he
     exact he
   · intro h i
     exact transport_boundaryEvaluation k o v d roots

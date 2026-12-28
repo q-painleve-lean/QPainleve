@@ -44,6 +44,10 @@ local notation "t" => sectionCoordinates k o v d roots
 def shiftAction : Ω ⟶ Ω :=
   periodShiftAction k o v d roots d h (fun u ↦ (admissible_shiftCenters_iff hd u).mpr)
 
+theorem shiftAction_eq_periodShiftAction :
+    shiftAction k o v d roots hd =
+      periodShiftAction k o v d roots d h (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) := by rfl
+
 /-- The equivariant shift on sections multiplies coordinates by powers of their own period. -/
 @[simp] theorem sectionCoordinates_shiftAction (U : (Over B)ᵒᵖ) (x : (Ω).sheaf.obj.obj U) :
     (t U ((shiftAction k o v d roots hd).hom.hom.app U x)).val =
@@ -107,6 +111,11 @@ weight lines. -/
 def shiftConfiguration (U : Over B) : TorsorWithMap Ω U ⥤ TorsorWithMap Ω U :=
   TorsorWithMap.postcomp (shiftAction k o v d roots hd) U
 
+theorem shiftConfiguration_eq_periodShiftConfiguration (U : Over B) :
+    shiftConfiguration k o v d roots hd U =
+      periodShiftConfiguration k o v d roots d h
+        (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) U := by rfl
+
 /-- The shift is an equivalence with inverse obtained by negating the exponents. -/
 def shiftEquivalence (U : Over B) : TorsorWithMap Ω U ≌ TorsorWithMap Ω U :=
   CostructuredArrow.mapIso ((overFunctor U).mapIso (shiftActionIso k o v d roots hd))
@@ -138,7 +147,20 @@ theorem shiftConfiguration_add {l : I → ℤ} (ld : l ⬝ᵥ d.val = 0) (U : Ov
 
 local notation "A'" => Functor.obj (shiftConfiguration k o v d roots hd U) A
 
+/-- Shifting postcomposes the center map with the restricted shift action. -/
+@[simp] theorem shift_obj_hom :
+    (A').hom = A.hom ≫ (overFunctor U).map (shiftAction k o v d roots hd) := by rfl
+
+local notation "P" => A.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward
 local notation "q" => normalPeriod k o v d roots A
+
+/-- At every local origin the shift multiplies each coordinate by the indicated
+power of the normal period. -/
+theorem centerTuple_shift (T : Over U.left) (p : (P).sheaf.obj.obj (op T)) :
+    (centerTuple k o v d roots A' T p).val =
+      SplitTorus.shiftCenters (Units.map T.hom.appTop.hom.toMonoidHom q) h
+        (centerTuple k o v d roots A T p).val :=
+  centerTuple_periodShift k o v d roots d h (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) A T p
 
 /-- The period of a relation acquires the negative pairing with the shift. -/
 theorem periods_shift (x : (Fintype.linearCombination ℤ v).ker) :
