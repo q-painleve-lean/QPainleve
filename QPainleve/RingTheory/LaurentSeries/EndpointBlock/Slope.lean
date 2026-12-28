@@ -7,6 +7,8 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Basic
 public import QPainleve.RingTheory.LaurentSeries.EndpointBlock.Filtration
+import Mathlib.RingTheory.AdicCompletion.Completeness
+import TauCeti.RingTheory.AdicCompletion.Finite
 
 /-! # Lattice slope of the explicit cyclic endpoint block -/
 
@@ -21,17 +23,6 @@ namespace QPainleve.EndpointBlock
 variable {R : Type*} [CommRing R] {m : ℕ} [NeZero m]
 
 local notation "V" => (ZMod m → R⸨X⸩)
-
-/-- At the zero cutoff, all residue coordinates are ordinary power series. -/
-theorem mem_step_zero_iff (x : V) :
-    x ∈ vanishingStep (degreeCoeff R m) 0 ↔ ∀ i, x i ∈ lattice R R 0 := by
-  rw [LinearMap.mem_vanishingStep]
-  refine ⟨fun h i ↦ mem_lattice_iff.mpr fun k hk ↦ ?_, fun h n hn ↦
-    degreeCoeff_eq_zero_of_mem_lattice h (by simpa using hn)⟩
-  have hm : 0 < (m : ℤ) := by exact_mod_cast NeZero.pos m
-  have hi : (i.val : ℤ) < m := by exact_mod_cast i.val_lt
-  rw [← degreeCoeff_val_add_mul]
-  exact h _ (by have := mul_le_mul_of_nonneg_left (show k ≤ -1 by omega) hm.le; omega)
 
 /-- The explicit cyclic block has the claimed lattice slope. Its arrow
 weights need no separation and the translation is independent of the
@@ -65,7 +56,10 @@ theorem hasLatticeSlope_frobenius (p τ : Rˣ) (a ℓ n : ℤ) :
   let e := LinearEquiv.ofInjective L hi
   have := Module.Free.of_equiv e
   have := Module.Finite.of_surjective e.toLinearMap e.surjective
-  refine HasLatticeSlope.of_rescale (NeZero.pos m) hsp (frobenius_smul p τ a ℓ n) ?_
+  have hc := IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)})
+    (LinearMap.range L)
+  refine HasLatticeSlope.of_rescale (NeZero.pos m) (Module.Finite.iff_fg.mp inferInstance)
+    hc.toIsHausdorff hsp (frobenius_smul p τ a ℓ n) ?_
   change _ = (unitX : R⸨X⸩ˣ) ^ a • (LinearMap.range L : Set V)
   rw [he]
   let P (i : ℤ) := (vanishingStep (degreeCoeff R m) i : Set V)

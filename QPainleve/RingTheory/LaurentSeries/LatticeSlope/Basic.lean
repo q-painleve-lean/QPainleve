@@ -7,14 +7,13 @@ module
 
 public import QPainleve.RingTheory.Localization.Away.Translation
 public import QPainleve.RingTheory.LaurentSeries.Rescale.Lattice
-import Mathlib.RingTheory.AdicCompletion.Completeness
 import TauCeti.RingTheory.AdicCompletion.Finite
 
 /-!
 # Lattice slopes for arbitrary Laurent modules
 
 A slope is witnessed by a finite separated lattice and a translation
-of its chain. A rescaled operator on a finite projective lattice only
+of its chain. A rescaled operator on a finite separated lattice only
 needs to be checked on that lattice. Distinct slopes exclude all
 horizontal maps, also over coefficient rings with nilpotents.
 -/
@@ -51,20 +50,52 @@ theorem hasLatticeSlope_iff :
 
 namespace HasLatticeSlope
 
-/-- A single equality on a finite projective power series lattice gives
+/-- A single equality on a finite separated power series lattice gives
 the slope of an operator semilinear for rescaling by a unit. -/
-theorem of_rescale {P : Submodule R⟦X⟧ M} [Module.Finite R⟦X⟧ P]
-    [Module.Projective R⟦X⟧ P] {p : Rˣ} {m : ℕ} {a : ℤ} (hm : 0 < m)
+theorem of_rescale {P : Submodule R⟦X⟧ M} {p : Rˣ} {m : ℕ} {a : ℤ} (hm : 0 < m)
+    (hfg : P.FG) (hsep : IsHausdorff (Ideal.span {(PowerSeries.X : R⟦X⟧)}) P)
     (hP : span R⸨X⸩ (P : Set M) = ⊤)
     (hF : ∀ c : R⸨X⸩, ∀ x, F (c • x) = rescale p c • F x)
     (hp : F^[m] '' (P : Set M) = ↑((unitX : R⸨X⸩ˣ) ^ a • P)) :
     HasLatticeSlope R F ((a : ℚ) / m) := by
-  have hc := IsAdicComplete.of_finite_projective (Ideal.span {(PowerSeries.X : R⟦X⟧)}) P
-  exact ⟨P, m, a, hm, rfl, Module.Finite.iff_fg.mp inferInstance, hP,
-    hc.toIsHausdorff, image_iterate_unitX_zpow hF hp⟩
+  exact ⟨P, m, a, hm, rfl, hfg, hP, hsep, image_iterate_unitX_zpow hF hp⟩
 
 variable {N : Type*} [AddCommGroup N] [Module R⟦X⟧ N] [Module R⸨X⸩ N]
     [IsScalarTower R⟦X⟧ R⸨X⸩ N] {G : N → N} {t : ℚ}
+
+private theorem transport (e : M ≃ₗ[R⸨X⸩] N) (he : Semiconj e F G)
+    (h : HasLatticeSlope R F s) : HasLatticeSlope R G s := by
+  obtain ⟨P, m, a, hm, hs, hfg, hsp, hsep, ht⟩ := h
+  let f := e.toLinearMap.restrictScalars R⟦X⟧
+  let u := P.equivMapOfInjective f e.injective
+  refine ⟨P.map f, m, a, hm, hs, hfg.map f, ?_, ?_, ?_⟩
+  · change span R⸨X⸩ (e.toLinearMap '' (P : Set M)) = ⊤
+    rw [← map_span, hsp, Submodule.map_top, LinearEquiv.range]
+  · exact IsHausdorff.of_injective _ u.symm.toLinearMap u.symm.injective
+  · have hut (i : ℤ) : (↑((unitX : R⸨X⸩ˣ) ^ i • P.map f) : Set N) =
+        e '' (↑((unitX : R⸨X⸩ˣ) ^ i • P) : Set M) := by
+      ext y
+      obtain ⟨x, rfl⟩ := e.surjective y
+      have hl := mem_pointwise_smul_iff_inv_smul_mem
+        (g := (unitX : R⸨X⸩ˣ) ^ i) (N := P.map f) (x := e x)
+      have hr := mem_pointwise_smul_iff_inv_smul_mem
+        (g := (unitX : R⸨X⸩ˣ) ^ i) (N := P) (x := x)
+      simp only [Set.mem_image, SetLike.mem_coe, e.injective.eq_iff, exists_eq_right]
+      refine hl.trans (Iff.trans ?_ hr.symm)
+      rw [Units.smul_def, ← map_smul]
+      change f _ ∈ P.map f ↔ _
+      simp [mem_map, f, Units.smul_def, ← map_smul, e.injective.eq_iff]
+    intro i
+    rw [hut, hut, ← ht, Set.image_image, Set.image_image]
+    simp only [he.iterate_right m _]
+
+/-- A horizontal equivalence preserves and reflects lattice slopes. -/
+theorem congr (e : M ≃ₗ[R⸨X⸩] N) (he : Semiconj e F G) :
+    HasLatticeSlope R F s ↔ HasLatticeSlope R G s := by
+  refine ⟨transport e he, transport e.symm ?_⟩
+  intro x
+  apply e.injective
+  simp [he (e.symm x)]
 
 /-- A horizontal Laurent-linear map between unequal slopes is zero.
 Injectivity is required only of the operator on the target. -/

@@ -36,8 +36,22 @@ variable {R M} {s : Set ι} {i : ι}
 
 variable (R M)
 
+@[simp] theorem piProject_empty : piProject R M ∅ = 0 := by
+  ext x i
+  simp
+
+@[simp] theorem piProject_univ : piProject R M Set.univ = LinearMap.id := by
+  ext x i
+  simp
+
+/-- Complementary coordinate projections sum to the identity. -/
+theorem piProject_add_compl (s : Set ι) :
+    piProject R M s + piProject R M sᶜ = LinearMap.id := by
+  ext x i
+  by_cases hi : i ∈ s <;> simp [hi]
+
 /-- Composing two coordinate projections keeps their intersection. -/
-theorem piProject_comp (s t : Set ι) :
+@[simp] theorem piProject_comp (s t : Set ι) :
     piProject R M s ∘ₗ piProject R M t = piProject R M (s ∩ t) := by
   apply LinearMap.ext
   intro x
@@ -66,14 +80,14 @@ theorem range_piProject_eq_iSup [DecidableEq ι] (hs : s.Finite) :
 
 variable {R M} [DecidableEq ι]
 
-theorem piProject_single_of_mem (hi : i ∈ s) (x : M i) :
+@[simp] theorem piProject_single_of_mem (hi : i ∈ s) (x : M i) :
     piProject R M s (Pi.single i x) = Pi.single i x := by
   classical
   change (piProject R M s ∘ₗ single R M i) x = _
   rw [piProject, piMap_comp_single, ite_eq_left hi]
   rfl
 
-theorem piProject_single_of_notMem (hi : i ∉ s) (x : M i) :
+@[simp] theorem piProject_single_of_notMem (hi : i ∉ s) (x : M i) :
     piProject R M s (Pi.single i x) = 0 := by
   classical
   change (piProject R M s ∘ₗ single R M i) x = _
