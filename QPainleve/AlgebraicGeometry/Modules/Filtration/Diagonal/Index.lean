@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Rank
+import QPainleve.Algebra.BigOperators.Finset.Int
 import QPainleve.Order.Int
 
 /-! # The index condition on a system of decreasing filtrations
@@ -48,18 +49,6 @@ theorem HasDiagonalIndex.pullback {T : Scheme.{u}} (h : HasDiagonalIndex P d e)
   obtain ⟨n, r, hr, he⟩ := hasDiagonalIndex_iff.mp h
   exact hasDiagonalIndex_iff.mpr ⟨n, r, hr.baseChange g (by infer_instance), he⟩
 
-/-- Lowering a cut increases the kernel rank by the rank of the interval
-bundle. Equivalently, the signed difference for a presentation at `c` is
-independent of which lower cut `l` was used. -/
-theorem interval_index (d : I → ℕ) {l c : I → ℤ} (h : l ≤ c) (e : ℤ) :
-    e - (∑ i, c i * (d i : ℤ)) + ↑(∑ i, (c i - l i).toNat * d i) =
-      e - ∑ i, l i * (d i : ℤ) := by
-  suffices (∑ i, c i * (d i : ℤ)) - ↑(∑ i, (c i - l i).toNat * d i) =
-      ∑ i, l i * (d i : ℤ) by omega
-  rw [Nat.cast_sum, ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun i _ ↦ by
-    rw [Nat.cast_mul, Int.toNat_of_nonneg (sub_nonneg.mpr (h i)), sub_mul, sub_sub_cancel]
-
 include ha hg
 
 /-- An epic cut of the expected rank may be used in place of a uniform bound. -/
@@ -68,7 +57,7 @@ theorem hasDiagonalIndex_of_cut (c : I → ℤ) {r : ℕ}
     (hr : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) : HasDiagonalIndex P d e := by
   obtain ⟨n, hn⟩ := Int.exists_uniform_lower c
   refine ⟨n, _, hc.lower ha hn (d := d) (fun i j _ ↦ hg i j), ?_⟩
-  rw [Nat.cast_add, hr, interval_index d hn]
+  rw [Nat.cast_add, hr, Finset.interval_index d hn]
   simp only [neg_mul, Finset.sum_neg_distrib, ← Finset.mul_sum, sub_neg_eq_add]
 
 /-- A witness works at all sufficiently low *independent* bounds, with the
@@ -79,7 +68,7 @@ theorem HasDiagonalIndex.exists_lower (h : HasDiagonalIndex P d e) :
         (r : ℤ) = e - ∑ i, l i * (d i : ℤ) := by
   obtain ⟨n, r, hc, hr⟩ := h
   refine ⟨n, fun l hl ↦ ⟨_, hc.lower ha hl (d := d) (fun i j _ ↦ hg i j), ?_⟩⟩
-  rw [Nat.cast_add, ← interval_index d hl]
+  rw [Nat.cast_add, ← Finset.interval_index d hl]
   congr 1
   simp only [neg_mul, Finset.sum_neg_distrib, ← Finset.mul_sum, sub_neg_eq_add, hr]
 
@@ -123,6 +112,6 @@ theorem HasDiagonalIndex.exists_interval (h : HasDiagonalIndex P d e) (c : I →
   refine ⟨n, fun l hl hlow ↦ ?_⟩
   obtain ⟨r, hr, er⟩ := hn l hlow
   refine ⟨r, _, hr, interval_product_rank ha hl (d := d) (fun i j _ ↦ hg i j), ?_⟩
-  rw [er, ← interval_index d hl, add_sub_cancel_right]
+  rw [er, ← Finset.interval_index d hl, add_sub_cancel_right]
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
