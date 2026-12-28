@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Pure.BaseChange
+public import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
@@ -23,6 +24,27 @@ public section
 open TensorProduct
 
 namespace Submodule
+
+section
+
+variable {ι : Sort*} {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    (S : Type*) [Ring S] [Algebra R S] {P : ι → Submodule R M}
+
+local notation "L" => (⨅ i, P i)
+
+/-- The tensor of an embedded intersection is the recomputed intersection
+whenever the two image submodules agree. -/
+noncomputable def iInfEquivOfEq (he : (L).baseChange S = ⨅ i, (P i).baseChange S)
+    (hi : Function.Injective ((L).subtype.lTensor S)) :
+    S ⊗[R] ↥L ≃ₗ[S] ↥(⨅ i, (P i).baseChange S) :=
+  ((L).baseChangeEquivOfInjective hi).trans (LinearEquiv.ofEq _ _ he)
+
+@[simp] theorem iInfEquivOfEq_tmul (he : (L).baseChange S = ⨅ i, (P i).baseChange S)
+    (hi : Function.Injective ((L).subtype.lTensor S)) (s : S) (x : ↥L) :
+    (iInfEquivOfEq S he hi (s ⊗ₜ[R] x)).val = s ⊗ₜ[R] x.val := by
+  simp [iInfEquivOfEq]
+
+end
 
 section
 

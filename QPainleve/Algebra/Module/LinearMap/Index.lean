@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
 import TauCeti.LinearAlgebra.Exact
+import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-!
 # Index of a linear map on a binary product
@@ -20,6 +21,21 @@ public section
 open Function Module Submodule
 
 namespace LinearMap
+
+variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+
+/-- A surjective comparison with finite kernel transfers finiteness of
+the cokernel from the composite to the original map. -/
+theorem finite_cokernel_of_comp_surjective
+    {N W : Type*} [AddCommGroup N] [Module R N] [AddCommGroup W] [Module R W]
+    (f : M →ₗ[R] N) (p : N →ₗ[R] W) (hs : Function.Surjective p)
+    [Module.Finite R (ker p)] [Module.Finite R (W ⧸ LinearMap.range (p ∘ₗ f))] :
+    Module.Finite R (N ⧸ LinearMap.range f) := by
+  refine Module.Finite.of_exact (f.exact_kerToCoker_cokerToCokerComp p) ?_
+  have h : LinearMap.range f ≤ comap p (LinearMap.range (p ∘ₗ f)) := by
+    rw [← map_le_iff_le_comap, ← range_comp]
+  rw [show f.cokerToCokerComp p = (LinearMap.range f).mapQ _ p h by ext; simp]
+  exact mapQ_surjective _ _ p h hs
 
 section Ring
 

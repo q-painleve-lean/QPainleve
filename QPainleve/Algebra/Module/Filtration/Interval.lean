@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Subquotient
 public import Mathlib.Data.Int.Interval
 import Mathlib.Order.SuccPred.Int
-public import Mathlib.RingTheory.Noetherian.Basic
 
 /-! # Finite intervals of a decreasing filtration with finite grades -/
 

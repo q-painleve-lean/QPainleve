@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Intersection
-public import Mathlib.LinearAlgebra.Quotient.Basic
 
 /-! # The diagonal for simultaneous filtration bounds -/
 

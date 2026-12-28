@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.Algebra.Module.Filtration.Interval
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
-import Mathlib.RingTheory.Noetherian.Orzech
 
 /-! # Finiteness of diagonal kernels and cokernels -/
 

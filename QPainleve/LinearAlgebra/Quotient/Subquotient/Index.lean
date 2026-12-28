@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
-public import Mathlib.Algebra.Module.LinearMap.Index
+public import QPainleve.Algebra.Module.LinearMap.Index
 
 /-!
 # Index of a diagonal via a finite interval
@@ -50,5 +50,31 @@ theorem index_pi_mkQ [Fintype ι] (h : B ≤ A)
       (finrank K ↥(⨅ i, A i) : ℤ) - ∑ i, (finrank K ((A i).Subquotient (B i)) : ℤ) := by
   rw [index_pi_mkQ_eq_restriction A B h hs, index_eq_of_finiteDimensional,
     finrank_pi_fintype, Nat.cast_sum]
+
+/-- Finite coordinate intervals compare the diagonal indices even when
+the looser diagonal has nonzero cokernel. -/
+theorem index_pi_mkQ_of_le [Fintype ι] (h : B ≤ A) (hl : Module.Finite K ↥(⨅ i, A i))
+    (hq : Module.Finite K ((∀ i, V ⧸ A i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (A i).mkQ)))
+    [∀ i, Module.Finite K ((A i).Subquotient (B i))] :
+    (LinearMap.pi fun i ↦ (B i).mkQ).index = (LinearMap.pi fun i ↦ (A i).mkQ).index -
+      ∑ i, (finrank K ((A i).Subquotient (B i)) : ℤ) := by
+  let p := LinearMap.piMap fun i ↦ factor (h i)
+  let f := LinearMap.pi fun i ↦ (B i).mkQ
+  have hs : Function.Surjective p := Function.Surjective.piMap fun i ↦ factor_surjective (h i)
+  let e := kerPiFactorEquiv A B h
+  have hp : Module.Finite K p.ker := Module.Finite.equiv e.symm
+  have hk : Module.Finite K (ker f) := by
+    rw [show ker f = ⨅ i, B i by rw [ker_pi, iInf_congr fun i ↦ ker_mkQ (B i)]]
+    exact Module.Finite.of_injective _ (inclusion_injective (iInf_mono h))
+  have hqp : Module.Finite K ((∀ i, V ⧸ A i) ⧸ LinearMap.range p) := by
+    rw [range_eq_top.mpr hs]
+    infer_instance
+  have hu : Module.Finite K ((∀ i, V ⧸ A i) ⧸ LinearMap.range (p ∘ₗ f)) := by
+    change Module.Finite K ((∀ i, V ⧸ A i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (A i).mkQ))
+    infer_instance
+  have := finite_cokernel_of_comp_surjective f p hs
+  change f.index = (p ∘ₗ f).index - _
+  rw [index_comp, index_of_surjective hs, e.finrank_eq, finrank_pi_fintype, Nat.cast_sum]
+  omega
 
 end Submodule.Subquotient

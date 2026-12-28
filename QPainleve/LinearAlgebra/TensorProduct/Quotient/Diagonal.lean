@@ -5,12 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.Flat.Basic
-public import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import QPainleve.LinearAlgebra.TensorProduct.Submodule
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
-import TauCeti.LinearAlgebra.TensorProduct.Kernel
+public import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
 /-!
 # Scalar extension of a finite diagonal of quotients
@@ -95,23 +93,5 @@ theorem piMkQCokernelBaseChange_comp_mkQ :
       (LinearMap.range ΔS).mkQ ∘ₗ (piQuotientBaseChange S P).toLinearMap := by
   ext x
   simp
-
-variable {P}
-
-local notation "L" => (⨅ i, P i)
-
-omit [Finite ι] in
-/-- The tensor of an embedded intersection is the recomputed intersection
-whenever the two image submodules agree. -/
-def iInfEquivOfEq (he : (L).baseChange S = ⨅ i, (P i).baseChange S)
-    (hi : Function.Injective ((L).subtype.lTensor S)) :
-    S ⊗[R] ↥L ≃ₗ[S] ↥(⨅ i, (P i).baseChange S) :=
-  ((L).baseChangeEquivOfInjective hi).trans (LinearEquiv.ofEq _ _ he)
-
-omit [Finite ι] in
-@[simp] theorem iInfEquivOfEq_tmul (he : (L).baseChange S = ⨅ i, (P i).baseChange S)
-    (hi : Function.Injective ((L).subtype.lTensor S)) (s : S) (x : ↥L) :
-    (iInfEquivOfEq S he hi (s ⊗ₜ[R] x)).val = s ⊗ₜ[R] x.val := by
-  simp [iInfEquivOfEq]
 
 end Submodule

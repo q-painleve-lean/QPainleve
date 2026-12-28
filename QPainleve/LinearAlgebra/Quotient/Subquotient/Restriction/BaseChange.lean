@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
-public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal
+public import QPainleve.LinearAlgebra.TensorProduct.Intersection
+public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient
 
 /-!

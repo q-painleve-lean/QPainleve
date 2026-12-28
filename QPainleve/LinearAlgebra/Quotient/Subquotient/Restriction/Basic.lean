@@ -7,8 +7,8 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.IndependentLifts
 public import Mathlib.RingTheory.Noetherian.Defs
-public import Mathlib.RingTheory.Finiteness.Defs
-import Mathlib.RingTheory.Finiteness.Finsupp
+import TauCeti.LinearAlgebra.Submodule.Quotient
+import TauCeti.LinearAlgebra.Pi.Map
 import TauCeti.LinearAlgebra.Exact
 import TauCeti.LinearAlgebra.Quotient.Basic
 
@@ -46,45 +46,23 @@ local notation "U" => (⨅ i, Q i)
 local notation "Δ" => (LinearMap.pi fun i ↦ mkQ (Q i))
 local notation "J" => (LinearMap.piMap fun i ↦ toQuotient (P i) (Q i))
 
-/-- A surjective comparison with finite kernel transfers finiteness of
-the cokernel from the composite to the original map. -/
-theorem _root_.LinearMap.finite_cokernel_of_comp_surjective
-    {N W : Type*} [AddCommGroup N] [Module R N] [AddCommGroup W] [Module R W]
-    (f : M →ₗ[R] N) (p : N →ₗ[R] W) (hs : Function.Surjective p)
-    [Module.Finite R (ker p)] [Module.Finite R (W ⧸ LinearMap.range (p ∘ₗ f))] :
-    Module.Finite R (N ⧸ LinearMap.range f) := by
-  let j := (LinearMap.range f).mkQ ∘ₗ (ker p).subtype
-  let g := (LinearMap.range f).mapQ (LinearMap.range (p ∘ₗ f)) p
-    (by rw [range_comp]; exact le_comap_map p _)
-  have he : Function.Exact j g := by
-    rw [LinearMap.exact_iff]
-    simp [j, g, range_comp, ker_mapQ, comap_map_eq]
-  exact Module.Finite.of_exact he (by
-    rw [← range_eq_top]
-    simp [g, range_mapQ, range_eq_top.mpr hs])
-
 /-- The kernel of the product of quotient projections consists of the
 individual intervals. -/
 noncomputable def kerPiFactorEquiv (h : Q ≤ P) :
     ↥(ker (LinearMap.piMap fun i ↦ factor (h i))) ≃ₗ[R] ∀ i, (P i).Subquotient (Q i) := by
-  let f := LinearMap.piMap fun i ↦ factor (h i)
-  have he : LinearMap.range J = ker f := by
-    ext z
-    obtain ⟨x, rfl⟩ := Function.Surjective.piMap (fun i ↦ (Q i).mkQ_surjective) z
-    constructor
-    · rintro ⟨v, hv⟩
-      rw [mem_ker, ← hv]
-      ext i
-      obtain ⟨y, hy⟩ := Quotient.mk_surjective _ (v i)
-      change factor (h i) (toQuotient (P i) (Q i) (v i)) = 0
-      rw [← hy, toQuotient_mk]
-      exact (Quotient.mk_eq_zero _).mpr y.property
-    · intro hz
-      refine ⟨fun i ↦ Quotient.mk (⟨x i, ?_⟩ : P i), rfl⟩
-      exact (Quotient.mk_eq_zero _).mp (congrFun hz i)
-  exact (LinearEquiv.ofEq _ _ he.symm).trans
-    (LinearEquiv.ofInjective J (Function.Injective.piMap fun i ↦
-      toQuotient_injective (P i) (Q i))).symm
+  refine (kerPiMapEquiv _).trans (LinearEquiv.piCongrRight fun i ↦
+    (LinearEquiv.ofEq _ _ ?_).trans ((P i).quotientComapSubtypeEquivMapMkQ (Q i)).symm)
+  rw [factor, ker_mapQ, comap_id]
+
+@[simp] theorem toQuotient_kerPiFactorEquiv (h : Q ≤ P)
+    (x : ↥(ker (LinearMap.piMap fun i ↦ factor (h i)))) (i : ι) :
+    toQuotient (P i) (Q i) (kerPiFactorEquiv P Q h x i) = x.val i := by
+  let e := (P i).quotientComapSubtypeEquivMapMkQ (Q i)
+  have he (z : (P i).Subquotient (Q i)) : toQuotient (P i) (Q i) z = (e z).val := by
+    obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ z
+    exact (coe_quotientComapSubtypeEquivMapMkQ_mk _ _ y).symm
+  rw [he]
+  simp [kerPiFactorEquiv, e]
 
 /-- The diagonal on the common numerator, with values in the individual
 subquotients. Passing to the quotient by its kernel gives `simultaneous`. -/

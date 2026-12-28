@@ -9,7 +9,6 @@ public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import Mathlib.RingTheory.Finiteness.Defs
 import TauCeti.Algebra.Module.Submodule.Finite
 import Mathlib.Data.Fintype.Order
-import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Killing a finitely generated diagonal cokernel

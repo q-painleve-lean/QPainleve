@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
-public import QPainleve.Algebra.Module.Filtration.Intersection
 import QPainleve.Algebra.Module.Filtration.Diagonal.Exhaustive
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Finiteness
 
@@ -31,55 +30,41 @@ variable {ι K M : Type*} [DivisionRing K] [AddCommGroup M] [Module K M]
     (hf : ∀ i s, Module.Finite K ((F i s).Subquotient (F i (s + 1))))
     {d : ι → ℕ} (hd : ∀ i s, finrank K ((F i s).Subquotient (F i (s + 1))) = d i)
 
-open Subquotient
-
-include ha hf in
+include ha in
 /-- Moving to tighter bounds subtracts the dimensions of the intervening
 intervals. The reference diagonal can have a nonzero cokernel. -/
 theorem index_filtrationDiagonal_of_le [Fintype ι] {l c : ι → ℤ} (h : l ≤ c)
+    (ht : ∀ i, Module.Finite K ((F i (l i)).Subquotient (F i (c i))))
     (hl : Module.Finite K (intersectionStep F l))
     (hq : Module.Finite K ((∀ i, M ⧸ F i (l i)) ⧸ LinearMap.range (filtrationDiagonal F l))) :
     (filtrationDiagonal F c).index = (filtrationDiagonal F l).index -
       ∑ i, (finrank K ((F i (l i)).Subquotient (F i (c i))) : ℤ) := by
-  let p := LinearMap.piMap fun i ↦ factor (ha i (h i))
-  have he : p ∘ₗ filtrationDiagonal F c = filtrationDiagonal F l := by
-    rw [filtrationDiagonal_def, filtrationDiagonal_def]
-    rfl
-  have hs : Function.Surjective p :=
-    Function.Surjective.piMap fun i ↦ factor_surjective (ha i (h i))
-  have ht (i : ι) := finite_filtrationInterval (ha i) (hf i) (h i)
-  let e := kerPiFactorEquiv (fun i ↦ F i (l i)) (fun i ↦ F i (c i)) (fun i ↦ ha i (h i))
-  have hp : Module.Finite K p.ker := Module.Finite.equiv e.symm
-  have hk : Module.Finite K (ker (filtrationDiagonal F c)) := by
-    rw [ker_filtrationDiagonal]
-    exact Module.Finite.of_injective _ (inclusion_injective (antitone_intersectionStep F ha h))
-  have hqp : Module.Finite K ((∀ i, M ⧸ F i (l i)) ⧸ LinearMap.range p) := by
-    rw [range_eq_top.mpr hs]
-    infer_instance
-  have : Module.Finite K ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
-    rw [← he] at hq
-    exact finite_cokernel_of_comp_surjective _ p hs
-  rw [← he, index_comp, index_of_surjective hs, e.finrank_eq, finrank_pi_fintype, Nat.cast_sum]
-  omega
+  rw [intersectionStep_def] at hl
+  simp only [filtrationDiagonal_def]
+  exact index_pi_mkQ_of_le (fun i ↦ F i (l i)) (fun i ↦ F i (c i)) (fun i ↦ ha i (h i))
+    hl (by rw [← filtrationDiagonal_def]; exact hq)
 
 variable [Fintype ι] {e : ℤ}
 
-include ha hf in
+include ha in
 /-- Comparing two tuples through their pointwise minimum gives a signed
 sum of interval dimensions for varying grades. -/
 theorem index_filtrationDiagonal {b : ι → ℤ}
     (hb : Module.Finite K (intersectionStep F b))
     (hq : Module.Finite K ((∀ i, M ⧸ F i (b i)) ⧸ LinearMap.range (filtrationDiagonal F b)))
-    (c : ι → ℤ) :
+    (c : ι → ℤ)
+    (htb : ∀ i, Module.Finite K ((F i ((b ⊓ c) i)).Subquotient (F i (b i))))
+    (htc : ∀ i, Module.Finite K ((F i ((b ⊓ c) i)).Subquotient (F i (c i)))) :
     (filtrationDiagonal F c).index = (filtrationDiagonal F b).index +
       ∑ i, ((finrank K ((F i ((b ⊓ c) i)).Subquotient (F i (b i))) : ℤ) -
         finrank K ((F i ((b ⊓ c) i)).Subquotient (F i (c i)))) := by
   let l := b ⊓ c
   have hl : l ≤ b := inf_le_left
   have hc : l ≤ c := inf_le_right
-  have ht := finite_intersectionStep_of_le ha hl (fun i s ↦ by
-    have := hf i s
-    infer_instance) hb
+  have ht : Module.Finite K (intersectionStep F l) := by
+    rw [intersectionStep_def] at hb ⊢
+    exact finite_iInf_of_subquotient (fun i ↦ F i (l i)) (fun i ↦ F i (b i))
+      (fun i ↦ ha i (hl i))
   let p := LinearMap.piMap fun i ↦ factor (ha i (hl i))
   have he : p ∘ₗ filtrationDiagonal F b = filtrationDiagonal F l := by
     rw [filtrationDiagonal_def, filtrationDiagonal_def]
@@ -92,8 +77,8 @@ theorem index_filtrationDiagonal {b : ι → ℤ}
       rw [range_eq_top.mpr hs]
       infer_instance
     infer_instance
-  rw [index_filtrationDiagonal_of_le ha hf hc ht hu,
-    index_filtrationDiagonal_of_le ha hf hl ht hu, Finset.sum_sub_distrib]
+  rw [index_filtrationDiagonal_of_le ha hc htc ht hu,
+    index_filtrationDiagonal_of_le ha hl htb ht hu, Finset.sum_sub_distrib]
   exact (sub_add_sub_cancel _ _ _).symm
 
 include ha hf hd in
@@ -105,7 +90,9 @@ theorem index_filtrationDiagonal_weighted {b : ι → ℤ}
     (c : ι → ℤ) :
     (filtrationDiagonal F c).index = (filtrationDiagonal F b).index -
       ∑ i, (c i - b i) * (d i : ℤ) := by
-  rw [index_filtrationDiagonal ha hf hb hq, sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  have htb i := finite_filtrationInterval (ha i) (hf i) (show (b ⊓ c) i ≤ b i from inf_le_left)
+  have htc i := finite_filtrationInterval (ha i) (hf i) (show (b ⊓ c) i ≤ c i from inf_le_right)
+  rw [index_filtrationDiagonal ha hb hq c htb htc, sub_eq_add_neg, ← Finset.sum_neg_distrib]
   congr 1
   apply Finset.sum_congr rfl
   intro i _
