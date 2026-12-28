@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.PrincipalParts.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Interval
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.Subquotient
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Rank
 
 /-! # Flatness and pullback of a filtration with bundle grades -/
 
@@ -44,10 +44,8 @@ theorem grade_rank_pulled (g : T ⟶ Y) (n : ℤ) {k : ℕ}
       (cokernel (ofLE _ _ (ha (Int.le_add_one (le_refl n)))))) :
     isVectorBundleOfRank T k (cokernel (ofLE _ _
       (pulled_mono g (ha (Int.le_add_one (le_refl n)))))) :=
-  (isVectorBundleOfRank T k).prop_of_iso
-    (pulledCokernelIso g (ha (Int.le_add_one (le_refl n)))
-      (mono_pullback_of_isFlatOver_quotient hf g))
-    (isVectorBundleOfRank_pullback g hg)
+  isVectorBundleOfRank_pulledCokernel g (ha (Int.le_add_one (le_refl n)))
+    (mono_pullback_of_isFlatOver_quotient hf g) hg
 
 /-- Bundle grades through `n` ensure that the rank at `n` survives every pullback. -/
 theorem grade_rank_pulled_of_grade_rank (g : T ⟶ Y) (n : ℤ)

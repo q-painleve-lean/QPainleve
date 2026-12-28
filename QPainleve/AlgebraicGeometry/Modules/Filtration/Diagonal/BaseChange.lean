@@ -26,13 +26,14 @@ variable {Y T : Scheme.{u}} {M : Y.Modules} {I : Type*}
 /-- A chosen cut retains its kernel rank under arbitrary pullback.
 Only the grades below each component of the cut enter the flatness test. -/
 theorem HasDiagonalRank.baseChange_of_grade_rank [Finite I] {c : I → ℤ} {r : ℕ}
+    {ranks : I → ℤ → ℕ}
     (h : HasDiagonalRank (fun i ↦ P i (c i)) r) (g : T ⟶ Y)
     (ha : ∀ i, Antitone (P i)) (he : ∀ i, ⨆ n, P i n = ⊤)
-    (hg : ∀ i n, n < c i → isVectorBundleOfRank Y (d i)
+    (hg : ∀ i n, n < c i → isVectorBundleOfRank Y (ranks i n)
       (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n)))))) :
     HasDiagonalRank (fun i ↦ pulled g (P i (c i))) r :=
   h.baseChange_of_isFlatOver g fun i ↦
-    Filtration.isFlatOver_cokernel_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) (c i) (hg i)
+    Filtration.isFlatOver_cokernel_of_grade_rank (r := ranks i) (ha i) (he i) (c i) (hg i)
 
 namespace Filtration
 
@@ -58,7 +59,7 @@ theorem HasDiagonalIndex.baseChange (h : HasDiagonalIndex P d e) (g : T ⟶ Y) :
     HasDiagonalIndex (fun i n ↦ pulled g (P i n)) d e := by
   obtain ⟨n, r, hr, hnr⟩ := hasDiagonalIndex_iff.mp h
   exact hasDiagonalIndex_iff.mpr ⟨n, r,
-    hr.baseChange_of_grade_rank (d := d) g ha he (fun i j _ ↦ hg i j), hnr⟩
+    hr.baseChange_of_grade_rank (ranks := fun i _ ↦ d i) g ha he (fun i j _ ↦ hg i j), hnr⟩
 
 end Filtration
 

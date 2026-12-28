@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Index
-import QPainleve.AlgebraicGeometry.Modules.Subobject.Subquotient
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Rank
 import QPainleve.AlgebraicGeometry.Sites.Fpqc
 import TauCeti.AlgebraicGeometry.Sites.Fpqc
 
@@ -51,9 +51,8 @@ theorem exists_common_diagonal_rank [Finite J]
   obtain ⟨a, ha'⟩ := he
   choose n hn using fun j ↦ (hh j).eventually_uniform
     (fun i ↦ (pulled_mono (p j)).comp_antitone (ha i)) fun i k ↦
-      (isVectorBundleOfRank (S j) (d i)).prop_of_iso
-        (pulledCokernelIso (p j) (ha i (Int.le_add_one (le_refl k))) (by infer_instance))
-        (isVectorBundleOfRank_pullback (p j) (hg i k))
+      isVectorBundleOfRank_pulledCokernel (p j) (ha i (Int.le_add_one (le_refl k)))
+        (by infer_instance) (hg i k)
   obtain ⟨b, hb⟩ := (Set.finite_range n).bddAbove
   let m := max a b
   let r := (e + m * ∑ i, (d i : ℤ)).toNat

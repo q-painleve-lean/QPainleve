@@ -99,9 +99,8 @@ theorem HasLocalDiagonalIndex.unique [Nonempty Y] {e' : ℤ}
   have : Nonempty (Y.affineCover.X j) := ⟨x⟩
   exact (hasLocalDiagonalIndex_iff.mp h f).unique
     (fun i ↦ (pulled_mono f).comp_antitone (ha i))
-    (fun i n ↦ (isVectorBundleOfRank _ _).prop_of_iso
-      (pulledCokernelIso f (ha i (Int.le_add_one (le_refl n))) (by infer_instance))
-      (isVectorBundleOfRank_pullback f (hg i n)))
+    (fun i n ↦ isVectorBundleOfRank_pulledCokernel f (ha i (Int.le_add_one (le_refl n)))
+      (by infer_instance) (hg i n))
     (hasLocalDiagonalIndex_iff.mp h' f)
 
 include ha hg

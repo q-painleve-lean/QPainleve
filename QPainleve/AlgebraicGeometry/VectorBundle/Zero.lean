@@ -28,6 +28,7 @@ theorem isVectorBundleOfRank_of_isZero {Y : Scheme.{u}} {M : Y.Modules} (h : IsZ
     (hz.isoZero ≪≫ h.isoZero.symm) F.isVectorBundleOfRank_obj_obj
 
 /-- Over an empty scheme any sheaf satisfies every prescribed bundle rank. -/
+@[simp]
 theorem isVectorBundleOfRank_of_isEmpty {Y : Scheme.{u}} [IsEmpty Y] {M : Y.Modules} {r : ℕ} :
     isVectorBundleOfRank Y r M := by
   let F := FiniteLocallyFreeSheaf.FixedRank.free Y r
