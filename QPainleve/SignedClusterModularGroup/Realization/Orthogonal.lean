@@ -79,7 +79,8 @@ private theorem exists_markedBoundaryOrthogonalEquivChargeKernel (hp : p.IsNodal
         ((Fan.boundaryOrthogonalEquivChargeKernel k₀ hΦ s Btor).symm x).val := by
   classical
   let : (Chow.intersectionBilinForm k₀ P.surface).IsPerfPair := P.isPerfPair_intersectionForm
-  obtain ⟨l, Y, W, hW, u, hu⟩ := hp.exists_tower
+  obtain ⟨Y, l, W, u, hW, hu⟩ := hp
+  symm at hu
   have hproj : u.inv ≫ W.toBase ≫ (P.surface ↘ S) =
       Model.2.toTower.toBase ≫ (Φ.finiteFanSchemeToSpec k₀) := by
     rw [← Category.assoc, hu, p.projection_over]

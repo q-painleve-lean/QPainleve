@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Boundary.Period
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Restriction
@@ -53,10 +52,6 @@ local notation "hm" => (fun j ↦ Module.Basis.detDualEquiv_self b (Ray.primitiv
 local notation "hprim" => (fun j ↦ Ray.surjective_detCharacter (s j) b)
 local notation "J[" c "]" => (fun j ↦ Ray.internalCenter K b (s j) (c j))
 local notation "hJ[" c "]" => (fun j ↦ Ray.internalCenter_val K b (s j) (c j))
-local notation "ν[" k "," W "]" => IdealSheafData.blowupToBase (Scheme.singularLocus k W)
-local notation "P[" W "]" => MonoidHom.ker (LineBundleClass.pullbackHom ν[K,W])
-local notation "F[" k "," W "]" => Scheme.branchSchemeToBlowup k W
-local notation "nodes[" k "," W "]" => IdealSheafData.subscheme (Scheme.singularLocus k W)
 local notation "boundaryOf(" k "," φ ")" =>
   IdealSheafData.subscheme (Fan.boundaryIdealSheaf φ k)
 
@@ -95,22 +90,23 @@ variable [PrestableFamily (D.subscheme ↘ Spec (.of K))]
 
 /-- The period character written in the charge coordinates of an ordered toric presentation. -/
 def markedBoundaryPeriod : Multiplicative ChargeKernel →* Kˣ :=
-  (hCartier.boundaryPeriod hgenus A.endpoint_eq).comp
+  (hCartier.boundaryPeriod hgenus A).comp
     (markedBoundaryChargeEquiv K hΦ b s hT e he hD).symm.toAddMonoidHom.toMultiplicative
 
 /-- Evaluate the marked period on a charge relation by taking its inverse image in
 the boundary-orthogonal Picard lattice. -/
 theorem markedBoundaryPeriod_apply (x : ChargeKernel) :
     markedBoundaryPeriod K hΦ b s hT e he hD hCartier hgenus A (Multiplicative.ofAdd x) =
-      hCartier.boundaryPeriod hgenus A.endpoint_eq (Multiplicative.ofAdd (chargeClass x)) :=
+      hCartier.boundaryPeriod hgenus A (Multiplicative.ofAdd (chargeClass x)) :=
   (rfl)
 
 /-- Writing the boundary period in charge coordinates preserves and detects
 injectivity. -/
 theorem markedBoundaryPeriod_injective_iff :
     Function.Injective (markedBoundaryPeriod K hΦ b s hT e he hD hCartier hgenus A) ↔
-      Function.Injective (hCartier.boundaryPeriod hgenus A.endpoint_eq) :=
-  Function.Injective.of_comp_iff' _
+      Function.Injective (hCartier.restrictBoundaryOrthogonal hgenus) := by
+  rw [← hCartier.boundaryPeriod_injective_iff hgenus A]
+  exact Function.Injective.of_comp_iff' _
     (markedBoundaryChargeEquiv K hΦ b s hT e he hD).symm.toAddEquiv.toMultiplicative.bijective
 
 variable [PrestableFamily (boundaryOf(K,Φ) ↘ Spec (.of K))]
@@ -122,30 +118,21 @@ variable [PrestableFamily (boundaryOf(K,Φ) ↘ Spec (.of K))]
 same period as on the original boundary when the boundary projection is an oriented
 subdivision on the conductor. -/
 theorem exists_pullback_markedBoundaryPeriod
-    {gν : ((C).singularLocus K).blowup ⟶ (D.subscheme.singularLocus K).blowup}
-    (hν : CommSq ν[K,C] gν g ν[K,D.subscheme])
-    (hnodes : Set.MapsTo g ((C).singularLocus K).support (D.subscheme.singularLocus K).support)
-    (keep : (Scheme.singularLocus K D.subscheme).subscheme ↪ nodes[K,C])
-    (hkeep : ∀ z j,
-      gν (F[K,C] ((C).branchOrderOfDualGraph q B.order (keep z) j).val) =
-        F[K,D.subscheme] (D.subscheme.branchOrderOfDualGraph p A.order z j).val)
-    (hcollapse : ∀ z ∉ Set.range keep,
-      gν (F[K,C] ((C).branchOrderOfDualGraph q B.order z 1).val) =
-        gν (F[K,C] ((C).branchOrderOfDualGraph q B.order z 0).val))
+    (hsub : Scheme.Hom.IsOrientedCycleSubdivision g B A)
     (x : ChargeKernel) :
-    ∃ L : P[C],
+    ∃ L : Scheme.nodalPicardKernel K C,
       L.val = pullback g (pullback D.subschemeι ((charge).symm x).val.toMul) ∧
       (C).nodalPicardCycleMulEquiv B.endpoint_eq L =
         markedBoundaryPeriod K hΦ b s hT e he hD hCartier hgenus A (Multiplicative.ofAdd x) := by
   let := isOver_toricBoundaryToBase K (J[c]) e he hD
   let L := hCartier.restrictBoundaryOrthogonal hgenus (Multiplicative.ofAdd (chargeClass x))
-  obtain ⟨hL, hperiod⟩ := (g).nodalPicardCycleMulEquiv_pullback_of_subdivision
-    hν B.endpoint_eq A.endpoint_eq hnodes keep hkeep hcollapse L
-  refine ⟨⟨_, hL⟩, ?_, ?_⟩
-  · simp only [L, IsEffectiveCartier.restrictBoundaryOrthogonal_apply, toAdd_ofAdd,
+  obtain ⟨_, hL, hperiod⟩ := hsub.period_pullback
+  refine ⟨hL.picardKernelPullback L, ?_, ?_⟩
+  · simp only [L, CommSq.coe_picardKernelPullback,
+      IsEffectiveCartier.restrictBoundaryOrthogonal_apply, toAdd_ofAdd,
       coe_markedBoundaryChargeEquiv_symm]
   · rw [markedBoundaryPeriod_apply, IsEffectiveCartier.boundaryPeriod_apply]
-    exact hperiod
+    exact hperiod L
 
 end Presentation
 
@@ -211,42 +198,12 @@ variable [PrestableFamily (boundaryOf(K,Φ) ↘ Spec (.of K))]
       (Φ.distinguishedSection (R := K) σ) (IsLocalRing.closedPoint K))
 
 variable
-    {gν₀ : (boundaryOf(K,Φ).singularLocus K).blowup ⟶
-      (D₀.subscheme.singularLocus K).blowup}
-    {gν₁ : (boundaryOf(K,Φ).singularLocus K).blowup ⟶
-      (D₁.subscheme.singularLocus K).blowup}
-    (hν₀ : CommSq ν[K,boundaryOf(K,Φ)] gν₀
-      (toricBoundaryToBase K
-        (fun j ↦ (s j).internalCenter K b (c₀ j)) e₀ hD₀) ν[K,D₀.subscheme])
-    (hν₁ : CommSq ν[K,boundaryOf(K,Φ)] gν₁
-      (toricBoundaryToBase K
-        (fun j ↦ (s j).internalCenter K b (c₁ j)) e₁ hD₁) ν[K,D₁.subscheme])
-    (hnodes₀ : Set.MapsTo (toricBoundaryToBase K
-        (fun j ↦ (s j).internalCenter K b (c₀ j)) e₀ hD₀)
-      (boundaryOf(K,Φ).singularLocus K).support
-      (D₀.subscheme.singularLocus K).support)
-    (hnodes₁ : Set.MapsTo (toricBoundaryToBase K
-        (fun j ↦ (s j).internalCenter K b (c₁ j)) e₁ hD₁)
-      (boundaryOf(K,Φ).singularLocus K).support
-      (D₁.subscheme.singularLocus K).support)
-    (keep₀ : nodes[K,D₀.subscheme] ↪ nodes[K,boundaryOf(K,Φ)])
-    (keep₁ : nodes[K,D₁.subscheme] ↪ nodes[K,boundaryOf(K,Φ)])
-    (hkeep₀ : ∀ z j,
-      gν₀ (F[K,boundaryOf(K,Φ)]
-        (boundaryOf(K,Φ).branchOrderOfDualGraph q B.order (keep₀ z) j).val) =
-        F[K,D₀.subscheme] (D₀.subscheme.branchOrderOfDualGraph p₀ A₀.order z j).val)
-    (hkeep₁ : ∀ z j,
-      gν₁ (F[K,boundaryOf(K,Φ)]
-        (boundaryOf(K,Φ).branchOrderOfDualGraph q B.order (keep₁ z) j).val) =
-        F[K,D₁.subscheme] (D₁.subscheme.branchOrderOfDualGraph p₁ A₁.order z j).val)
-    (hcollapse₀ : ∀ z ∉ Set.range keep₀,
-      gν₀ (F[K,boundaryOf(K,Φ)] (boundaryOf(K,Φ).branchOrderOfDualGraph q B.order z 1).val) =
-      gν₀ (F[K,boundaryOf(K,Φ)] (boundaryOf(K,Φ).branchOrderOfDualGraph q B.order z 0).val))
-    (hcollapse₁ : ∀ z ∉ Set.range keep₁,
-      gν₁ (F[K,boundaryOf(K,Φ)] (boundaryOf(K,Φ).branchOrderOfDualGraph q B.order z 1).val) =
-      gν₁ (F[K,boundaryOf(K,Φ)] (boundaryOf(K,Φ).branchOrderOfDualGraph q B.order z 0).val))
+  (hsub₀ : Scheme.Hom.IsOrientedCycleSubdivision
+    (toricBoundaryToBase K (fun j ↦ (s j).internalCenter K b (c₀ j)) e₀ hD₀) B A₀)
+  (hsub₁ : Scheme.Hom.IsOrientedCycleSubdivision
+    (toricBoundaryToBase K (fun j ↦ (s j).internalCenter K b (c₁ j)) e₁ hD₁) B A₁)
 
-include hcomp hdet hnodes hν₀ hν₁ hnodes₀ hnodes₁ keep₀ keep₁ hkeep₀ hkeep₁ hcollapse₀ hcollapse₁
+include hcomp hdet hnodes hsub₀ hsub₁
 
 /-- The ratio of two marked periods in the same fan and charge coordinates is the
 inverse center ratio character. The two original boundary orders agree with the positive
@@ -256,9 +213,9 @@ theorem markedBoundaryPeriod_div
     period₀ (Multiplicative.ofAdd x) / period₁ (Multiplicative.ofAdd x) =
       ∏ j, (c₁ j / c₀ j) ^ (x : Fin n → ℤ) j := by
   obtain ⟨L₀, hL₀, hp₀⟩ := exists_pullback_markedBoundaryPeriod K hΦ b s hT₀ e₀ he₀ hD₀
-    hCartier₀ hgenus₀ A₀ B hν₀ hnodes₀ keep₀ hkeep₀ hcollapse₀ x
+    hCartier₀ hgenus₀ A₀ B hsub₀ x
   obtain ⟨L₁, hL₁, hp₁⟩ := exists_pullback_markedBoundaryPeriod K hΦ b s hT₁ e₁ he₁ hD₁
-    hCartier₁ hgenus₁ A₁ B hν₁ hnodes₁ keep₁ hkeep₁ hcollapse₁ x
+    hCartier₁ hgenus₁ A₁ B hsub₁ x
   obtain ⟨L, hL, hp⟩ :=
     exists_prod_internalCenterRatio_nodalPicardCycleMulEquiv K hΦ r B.endpoint_eq hcomp b
       hdet hnodes s c₀ c₁ (x : Fin n → ℤ)
@@ -281,7 +238,7 @@ theorem exists_translation_lift_of_eq_markedBoundaryPeriod (hperiod : period₀ 
   intro x hx
   have hr := markedBoundaryPeriod_div K hΦ b s hT₀ hT₁ e₀ e₁ he₀ he₁ hD₀ hD₁
     hCartier₀ hCartier₁ hgenus₀ hgenus₁ A₀ A₁ B r hcomp hdet hnodes
-    hν₀ hν₁ hnodes₀ hnodes₁ keep₀ keep₁ hkeep₀ hkeep₁ hcollapse₀ hcollapse₁ ⟨x, hx⟩
+    hsub₀ hsub₁ ⟨x, hx⟩
   rw [hperiod, div_self'] at hr
   have hcenters : (∏ j, c₁ j ^ x j) / (∏ j, c₀ j ^ x j) = 1 := by
     simpa only [div_zpow, Finset.prod_div_distrib] using hr.symm
@@ -315,7 +272,7 @@ theorem exists_iso_of_eq_markedBoundaryPeriod
   dsimp only
   obtain ⟨χ, g, hg⟩ := exists_translation_lift_of_eq_markedBoundaryPeriod K hΦ b s
     hT₀ hT₁ e₀ e₁ he₀ he₁ hD₀ hD₁ hCartier₀ hCartier₁ hgenus₀ hgenus₁ A₀ A₁ B r
-    hcomp hdet hnodes hν₀ hν₁ hnodes₀ hnodes₁ keep₀ keep₁ hkeep₀ hkeep₁ hcollapse₀ hcollapse₁
+    hcomp hdet hnodes hsub₀ hsub₁
     hperiod
   have hnodal₀ : AtWorstNodalOfRelativeDimensionOne (D₀.subschemeι ≫ (X₀ ↘ Spec (.of K))) := by
     rw [← D₀.over_eq_subschemeι_comp]

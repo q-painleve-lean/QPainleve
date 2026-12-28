@@ -10,10 +10,8 @@ public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import QPainleve.AlgebraicGeometry.Chow.CurveCone
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Notation
-public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
-public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.PairIso
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Restriction
+public import QPainleve.AlgebraicGeometry.SurfacePair.Torelli
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.Nef.EffectiveTransport
@@ -130,12 +128,13 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentatio
     (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
   (hperiod : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ (x : E.boundaryOrthogonal k₀)
     (y : D.boundaryOrthogonal k₀), G x.val = y.val →
-    hE.boundaryPeriod gE C.endpoint_eq (ofAdd x) =
-      hD.boundaryPeriod gD A.endpoint_eq (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
+    hE.boundaryPeriod gE C (ofAdd x) =
+      hD.boundaryPeriod gD A (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
     (hpres : D.HasToricPresentation overBase[k₀,X] b i)
     {H : LineBundleClass Y} (hH : H.IsAmple) (hGH : (G (Additive.ofMul H)).toMul.IsAmple) :
-    Nonempty (SignedTorelliPairIso (D := D) (E := E) A C
-      (fun L ↦ (G (Additive.ofMul L)).toMul) act) :=
+    withRationalSurface[k₀,X,withRationalSurface[k₀,Y,
+      Nonempty (SurfacePair.SignedTorelliPairIso (M := .ofBoundary D)
+        (N := .ofBoundary E) A C G act)]] :=
   withRationalSurface[k₀,X,withRationalSurface[k₀,Y,by
   -- The inverse of the prescribed pullback transports the source contraction.
   obtain ⟨Φ, hΦ, hc, r, s, c, m, W, T, hT, a, ha, hB, hdistinct, hcenters, v, hv⟩ :=
@@ -259,14 +258,15 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentatio
     (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
   (hperiod : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ (x : E.boundaryOrthogonal k₀)
     (y : D.boundaryOrthogonal k₀), G x.val = y.val →
-    hE.boundaryPeriod gE C.endpoint_eq (ofAdd x) =
-      hD.boundaryPeriod gD A.endpoint_eq (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
+    hE.boundaryPeriod gE C (ofAdd x) =
+      hD.boundaryPeriod gD A (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
     (hpres : D.HasToricPresentation overBase[k₀,X] b i)
     (hnefD : (canonical[k₀,X])⁻¹.IsNef k₀ overBase[k₀,X]) (hnefE :
       (canonical[k₀,Y])⁻¹.IsNef k₀ overBase[k₀,Y])
     (hsq : Chow.classIntersectionNumber k₀ Y (canonical[k₀,Y])⁻¹ (canonical[k₀,Y])⁻¹ = 0) :
-    Nonempty (SignedTorelliPairIso (D := D) (E := E) A C
-      (fun L ↦ (G (Additive.ofMul L)).toMul) act) :=
+    withRationalSurface[k₀,X,withRationalSurface[k₀,Y,
+      Nonempty (SurfacePair.SignedTorelliPairIso (M := .ofBoundary D)
+        (N := .ofBoundary E) A C G act)]] :=
   withRationalSurface[k₀,X,withRationalSurface[k₀,Y,by
   let : IsReduced D.subscheme :=
     (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := overBase[k₀,D.subscheme])).isReduced

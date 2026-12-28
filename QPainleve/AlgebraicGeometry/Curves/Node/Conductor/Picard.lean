@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.Node.Conductor
 public import TauCeti.AlgebraicGeometry.Curves.Node.Normalization.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Conductor.Basic
+public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Kernel
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Conductor.GluingUnit
 
 import TauCeti.AlgebraicGeometry.Curves.Node.FiniteEtale
@@ -53,9 +54,9 @@ private theorem inf_ker_pullback_singularLocus
     (hnodal : AtWorstNodalOfRelativeDimensionOne (X ↘ Spec (.of k))) :
     letI := hnodal.syntomic
     let I := X.singularLocus k
-    (LineBundleClass.pullbackHom I.blowupToBase).ker ⊓
+    X.nodalPicardKernel k ⊓
       (LineBundleClass.pullbackHom I.subschemeι).ker =
-        (LineBundleClass.pullbackHom I.blowupToBase).ker := by
+        X.nodalPicardKernel k := by
   let := hnodal.syntomic
   refine inf_eq_left.mpr fun a _ ↦ MonoidHom.mem_ker.mpr ?_
   rw [LineBundleClass.pullbackHom_apply]
@@ -67,7 +68,7 @@ theorem exists_trivialized_representative_of_mem_nodalPicardKernel
     (hnodal : AtWorstNodalOfRelativeDimensionOne (X ↘ Spec (.of k))) :
     letI := hnodal.syntomic
     let I := X.singularLocus k
-    ∀ a : (LineBundleClass.pullbackHom I.blowupToBase).ker,
+    ∀ a : X.nodalPicardKernel k,
       ∃ L : InvertibleSheaf X,
         Nonempty ((pullback I.blowupToBase).obj L.obj ≅ 𝟙_ _) ∧
         Nonempty ((pullback I.subschemeι).obj L.obj ≅ 𝟙_ _) ∧
@@ -84,7 +85,7 @@ multiplicatively to branch units modulo changes of the two conductor trivializat
 def nodalPicardKernelMulEquiv
     (hnodal : AtWorstNodalOfRelativeDimensionOne (X ↘ Spec (.of k))) :
     letI := hnodal.syntomic
-    (LineBundleClass.pullbackHom (X.singularLocus k).blowupToBase).ker ≃*
+    X.nodalPicardKernel k ≃*
       (Γ(X.branchScheme k, ⊤)ˣ ⧸
         ((X.branchSchemeToBlowup k).lineGluingCoboundary
           (X.branchSchemeToSingularLocus k)).range) := by
@@ -105,7 +106,7 @@ theorem nodalPicardKernelMulEquiv_apply
     (hnodal : AtWorstNodalOfRelativeDimensionOne (X ↘ Spec (.of k))) :
     letI := hnodal.syntomic
     let I := X.singularLocus k
-    ∀ (a : (LineBundleClass.pullbackHom I.blowupToBase).ker) (L : InvertibleSheaf X)
+    ∀ (a : X.nodalPicardKernel k) (L : InvertibleSheaf X)
       (e : (pullback I.blowupToBase).obj L.obj ≅ 𝟙_ _)
       (d : (pullback I.subschemeι).obj L.obj ≅ 𝟙_ _),
       LineBundleClass.mk L = a.val →

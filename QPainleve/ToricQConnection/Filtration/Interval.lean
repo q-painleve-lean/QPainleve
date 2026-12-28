@@ -22,9 +22,9 @@ open Module TensorProduct Submodule Submodule.IntersectionStep LinearMap
 namespace QPainleve.ToricQConnection.Filtration.HasExpectedFibers
 
 variable {ι R M : Type*} [Fintype ι] [CommRing R] [AddCommGroup M] [Module R M]
-  {F : ι → ℤ → Submodule R M} {d l r : ι → ℤ}
-  (hf : HasExpectedFibers F d) (ha : ∀ i, Antitone (F i))
-  (hd : 0 ≤ d) (ht : l ⬝ᵥ d < 1) (hr : r ⬝ᵥ d < 1) (hl : l ≤ r)
+  {F : ι → ℤ → Submodule R M} {d l r : ι → ℤ} {e : ℤ}
+  (hf : HasExpectedFibers F d e) (ha : ∀ i, Antitone (F i))
+  (hd : 0 ≤ d) (ht : l ⬝ᵥ d < e) (hr : r ⬝ᵥ d < e) (hl : l ≤ r)
 
 include hf ht hr in
 /-- In a positive interval the inclusion of intersections is split.

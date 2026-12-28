@@ -159,9 +159,9 @@ theorem exists_realize_signed_word_with_oriented_refinement
   let := Q₁.neZero
   let : IsRationalOver ((M₁ a₁).surface ↘ S) := hmodel.isRationalOver
   have hcan := congrArg Inv.inv (hmodel.canonicalClass)
-  obtain ⟨p, _, _, _, u, hu, hp⟩ := (Q₁.hasNodalModel_iff a₁ (M₁ a₁)).mp hmodel
+  obtain ⟨p, hp⟩ := hmodel.exists_isNodalContraction
   obtain ⟨f, ⟨hf, hdet⟩, huniq⟩ := p.existsUnique_rayChargeEquiv_of_equal_exchange_matrix
-    Q₁.complete hu u hp.symm hnef hsq hcan hprim hmat
+    Q₁.complete hp hnef hsq hcan hprim hmat
   have hf' (j : Fin r) : f.symm (Q'.rays j).primitiveGenerator = (Q₁.rays j).primitiveGenerator :=
     f.symm_apply_eq.mpr (hf j).symm
   have hdet' (x y : N) : b₁.detDualEquiv (f.symm x) (f.symm y) =

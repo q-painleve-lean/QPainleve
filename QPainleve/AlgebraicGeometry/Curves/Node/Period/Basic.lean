@@ -37,7 +37,6 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
 
 local notation "ν[" C "]" => IdealSheafData.blowupToBase (singularLocus k C)
 local notation "ι[" C "]" => IdealSheafData.subschemeι (singularLocus k C)
-local notation "P[" C "]" => MonoidHom.ker (LineBundleClass.pullbackHom (ν[C]))
 local notation "nodal" => PrestableFamily.atWorstNodalOfRelativeDimensionOne
 
 variable {e : ZMod n ≃ (X.dualGraph p).Edge}
@@ -49,12 +48,12 @@ variable {e : ZMod n ≃ (X.dualGraph p).Edge}
 /-- The period of a line bundle trivial on the normalization of an oriented nodal cycle,
 as a multiplicative equivalence. For rational components this domain is the subgroup of
 multidegree-zero line bundle classes. -/
-def nodalPicardCycleMulEquiv : P[X] ≃* kˣ :=
+def nodalPicardCycleMulEquiv : X.nodalPicardKernel k ≃* kˣ :=
   (nodalPicardKernelMulEquiv nodal).trans (X.nodalConductorCycleProductEquiv p e o w hw)
 
 /-- Compute the period of a Picard class from any representative and any trivializations
 of its pullbacks to the normalization and the singular subscheme. -/
-theorem nodalPicardCycleMulEquiv_apply (a : P[X]) (L : InvertibleSheaf X)
+theorem nodalPicardCycleMulEquiv_apply (a : X.nodalPicardKernel k) (L : InvertibleSheaf X)
     (t : (pullback (ν[X])).obj L.obj ≅ 𝟙_ _)
     (d : (pullback (ι[X])).obj L.obj ≅ 𝟙_ _) (hL : LineBundleClass.mk L = a.val) :
     nodalPicardCycleMulEquiv hw a =
@@ -62,34 +61,6 @@ theorem nodalPicardCycleMulEquiv_apply (a : P[X]) (L : InvertibleSheaf X)
         ((X.isPullback_branchScheme k).flip.toCommSq.lineGluingUnit t d) := by
   rw [nodalPicardCycleMulEquiv, MulEquiv.trans_apply,
     nodalPicardKernelMulEquiv_apply nodal a L t d hL, nodalConductorCycleProductEquiv_mk]
-
-/-- A change of initial component and node leaves the period unchanged. -/
-theorem nodalPicardCycleMulEquiv_rotate (j : ZMod n) (a : P[X]) :
-    nodalPicardCycleMulEquiv (e := (Equiv.addRight j).trans e) (o := o)
-      (w := (Equiv.addRight j).trans w) (by
-        intro i b
-        simp only [Equiv.trans_apply, Equiv.coe_addRight, hw]
-        apply congrArg w
-        by_cases hb : b = 0 <;> simp [hb, add_right_comm]) a =
-      nodalPicardCycleMulEquiv hw a := by
-  obtain ⟨L, ⟨t⟩, ⟨d⟩, hL⟩ := exists_trivialized_representative_of_mem_nodalPicardKernel nodal a
-  rw [nodalPicardCycleMulEquiv_apply _ a L t d hL, nodalPicardCycleMulEquiv_apply _ a L t d hL]
-  exact X.nodalConductorCycleProduct_rotate p e o j _
-
-/-- Reversing the cycle exchanges the two branches at every node and inverts the period. -/
-theorem nodalPicardCycleMulEquiv_reverse (j : ZMod n) (a : P[X]) :
-    nodalPicardCycleMulEquiv (e := (Equiv.subLeft j).trans e)
-      (o := fun q ↦ (Equiv.swap 0 1).trans (o q))
-      (w := (Equiv.subLeft (j + 1)).trans w) (by
-        intro i b
-        fin_cases b
-        · simpa [DualGraph.cycle, sub_add_eq_add_sub] using hw (j - i) 1
-        · have hj : j + 1 - (i + 1) = j - i := by abel
-          simpa [DualGraph.cycle, hj] using hw (j - i) 0)
-      a = (nodalPicardCycleMulEquiv hw a)⁻¹ := by
-  obtain ⟨L, ⟨t⟩, ⟨d⟩, hL⟩ := exists_trivialized_representative_of_mem_nodalPicardKernel nodal a
-  rw [nodalPicardCycleMulEquiv_apply _ a L t d hL, nodalPicardCycleMulEquiv_apply _ a L t d hL]
-  exact X.nodalConductorCycleProduct_reverse p e o j _
 
 end AlgebraicGeometry.Scheme
 
@@ -100,10 +71,7 @@ variable {k : Type u} [Field k] {X Y : Scheme.{u}}
   [Y.Over (Spec (.of k))] [PrestableFamily (Y ↘ Spec (.of k))]
   (f : X ≅ Y) [f.hom.IsOver (Spec (.of k))]
 
-local notation "ν[" C "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus k C)
-local notation "ι[" C "]" => Scheme.IdealSheafData.subschemeι (Scheme.singularLocus k C)
 local notation "N[" C "]" => Scheme.IdealSheafData.subscheme (Scheme.singularLocus k C)
-local notation "P[" C "]" => MonoidHom.ker (LineBundleClass.pullbackHom (ν[C]))
 local notation "nodal" => PrestableFamily.atWorstNodalOfRelativeDimensionOne
 
 variable [IsAlgClosed k] {n m : ℕ} [NeZero n] [NeZero m]
@@ -126,21 +94,18 @@ theorem nodalPicardCycleMulEquiv_pullback (swap : Bool)
       (f.branchSchemeIso (R := k)).hom (X.branchOrderOfDualGraph pX oX z b).val =
         (Y.branchOrderOfDualGraph pY oY ((f.singularLocusIso (R := k)).hom z)
           (if swap then b.rev else b)).val)
-    (a : P[Y]) :
+    (a : Y.nodalPicardKernel k) :
     Scheme.nodalPicardCycleMulEquiv hwX
-      ⟨LineBundleClass.pullback f.hom a.val,
-        f.pullback_mem_ker_pullback_blowupToBase_singularLocus a⟩ =
+      (f.nodalPicardKernelPullback a) =
       if swap then (Scheme.nodalPicardCycleMulEquiv hwY a)⁻¹
       else Scheme.nodalPicardCycleMulEquiv hwY a := by
   obtain ⟨L, ⟨t⟩, ⟨d⟩, hL⟩ :=
     Scheme.exists_trivialized_representative_of_mem_nodalPicardKernel nodal a
-  let t' := (CommSq.mk
-      (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) f (comp_over _ _)).symm)
-    |>.pullbackTrivialization t
+  let t' := (f.singularLocusBlowupCommSq (R := k)).pullbackTrivialization t
   let d' := (CommSq.mk (f.singularLocusIso_hom_subschemeι (R := k)).symm)
     |>.pullbackTrivialization d
   rw [Scheme.nodalPicardCycleMulEquiv_apply hwX _ ((InvertibleSheaf.pullback f.hom).obj L)
-      t' d' (by rw [← LineBundleClass.pullback_mk, hL]),
+      t' d' (by rw [← LineBundleClass.pullback_mk, hL, CommSq.coe_picardKernelPullback]),
     Scheme.nodalPicardCycleMulEquiv_apply hwY a L t d hL]
   simp only [Scheme.nodalConductorCycleProduct_eq_finprod]
   exact f.finprod_branchRatioHom_lineGluingUnit_pullback nodal nodal

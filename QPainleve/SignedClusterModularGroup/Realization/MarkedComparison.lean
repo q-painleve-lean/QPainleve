@@ -113,8 +113,12 @@ theorem comp_evaluation_eq_of_marked_actions
   have hv := imagePairIso_hom_comp e
   have hB : vB.boundaryCycleAction P.imageCycle Q.imageCycle = DihedralGroup.r 0 :=
     (imagePairIso_boundaryAction e).trans (hact.trans DihedralGroup.one_def)
-  obtain ⟨_, _, A, hA, eP, heP⟩ := hp.exists_tower
-  obtain ⟨_, _, B, hB', eQ, heQ⟩ := hq.exists_tower
+  have gP := hp.genus_zero
+  have gQ := hq.genus_zero
+  obtain ⟨_, _, A, eP, hA, heP⟩ := hp
+  symm at heP
+  obtain ⟨_, _, B, eQ, hB', heQ⟩ := hq
+  symm at heQ
   let f := p.boundaryMap ≫ P.boundaryImageIso.hom
   let g := q.boundaryMap ≫ Q.boundaryImageIso.hom
   have hf : f ≫ P.boundaryIdeal.subschemeι = (Model[b,s,c]).2.boundaryι ≫ p.projection := by
@@ -134,7 +138,7 @@ theorem comp_evaluation_eq_of_marked_actions
         (by rw [← comap_comp, heQ]; exact q.support_comap)
         u (fun j ↦ (T.component_apply j).symm.trans (hcomp j)) hdet hnodes
         P.isEffectiveCartier_boundaryIdeal Q.isEffectiveCartier_boundaryIdeal
-        hp.genus_zero hq.genus_zero f g
+        gP gQ f g
         (by simpa only [heP] using hf) (by simpa only [heQ] using hg)
         (isOrientedCycleSubdivision_comp_boundaryImage p)
         (isOrientedCycleSubdivision_comp_boundaryImage q)

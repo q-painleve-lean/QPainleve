@@ -49,31 +49,44 @@ include hf hp hq hc
 /-- Detect the module conditions independently of the numerical windows. -/
 theorem compatible_iff_forall_baseChange :
     Compatible j w q c X ↔ ∀ l,
-      Compatible (k l) w (r l) (b l) ((pullLabelled (f l) ⋙ Labelled.restrict (a l)).obj X) := by
+      Compatible (k l) w (r l) (b l)
+        (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) := by
   refine ⟨fun h l ↦ h.baseChange (f l) (a l) (p l) (hp l) (hq l) (hc l), fun h ↦ ?_⟩
   have H (l : J) := (Compatible.restrict_iff (j := fun m ↦ (pullback (f l)).map (j m))
     (c := fun i ↦ ε (pullback (f l)) ≫ (pullback (f l)).map (c i))
-    (w := w) (q := r l) (a l) (p l) (hp l) (hc l) ((pullLabelled (f l)).obj X)).mp (h l)
+    (w := w) (q := r l) (a l) (p l) (hp l) (hc l) (((pullback (f l)).mapLabelled).obj X)).mp (h l)
   refine ⟨inferInstance, (stepConditions_iff_forall_pulled f hf _).mpr
-    (fun l ↦ (H l).universal), ?_, ?_⟩
+    (fun l ↦ by
+      have h := (H l).universal
+      rw [mapLabelled_step] at h
+      exact h), ?_, ?_⟩
   · intro m i n
-    exact (Action.actionImage_iff_pulled f hf X.W (j m) _ _).mpr fun l ↦
-      (H l).homogeneous m i n
+    apply (Action.actionImage_iff_pulled f hf X.W (j m) _ _).mpr
+    intro l
+    have h := (H l).homogeneous m i n
+    rw [mapLabelled_step] at h
+    exact h
   · intro i n
     apply (Action.scalar_iff_pulled f hf X.W (c i) _ _ _).mpr
     intro l
     rw [Units.map_val_zpow (hq l)]
-    exact (H l).scalar i n
+    have h := (H l).scalar i n
+    rw [mapLabelled_step] at h
+    exact h
 
 /-- The entire subcategory predicate is local for an arbitrary Euler
 constant. The ambient module is assumed quasi-coherent. -/
 theorem filteredAt_iff_forall_baseChange [Fintype I] (d : I → ℤ) (e : ℤ) :
     filteredAt j w q c d e X ↔ ∀ l,
       filteredAt (k l) w (r l) (b l) d e
-        ((pullLabelled (f l) ⋙ Labelled.restrict (a l)).obj X) := by
+        (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) := by
   simp only [filteredAt_iff]
-  rw [compatible_iff_forall_baseChange f hf a p hp hq hc, allWindows_iff_forall_pulled f hf,
+  rw [compatible_iff_forall_baseChange f hf a p hp hq hc w X, allWindows_iff_forall_pulled f hf,
     ← forall_and]
+  refine forall_congr' fun l ↦ and_congr_right fun _ ↦ ?_
+  change AllWindows e d (fun i n ↦ pulled (f l) (X.step i n)) ↔
+    AllWindows e d ((pullback (f l)).mapLabelled.obj X).step
+  rw [mapLabelled_step]
   rfl
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Basic
+public import QPainleve.AlgebraicGeometry.Curves.Node.Reindex
 
 /-!
 # Pullback of periods on numbered nodal cycles
@@ -35,10 +35,9 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X Y : Scheme.{u}}
 /-- Pullback raises the period to the orientation sign of the induced action on
 the numbered boundary cycle. -/
 theorem nodalPicardCycleMulEquiv_pullback_boundaryCycleAction
-    (a : MonoidHom.ker (LineBundleClass.pullbackHom (Y.singularLocus k).blowupToBase)) :
+    (a : Y.nodalPicardKernel k) :
     Scheme.nodalPicardCycleMulEquiv C.endpoint_eq
-      ⟨LineBundleClass.pullback f.hom a.val,
-        f.pullback_mem_ker_pullback_blowupToBase_singularLocus a⟩ =
+      (f.nodalPicardKernelPullback a) =
       (Scheme.nodalPicardCycleMulEquiv D.endpoint_eq a) ^
         (cycleOrientationSign (f.boundaryCycleAction C D) : ℤ) := by
   let η := cycleOrientationSign (f.boundaryCycleAction C D)
@@ -62,19 +61,35 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [PrestableFamily (X ↘ Spec (.of k))]
   {ι : Type v} {p : ι → (X ↘ Spec (.of k)).smoothLocus} {n : ℕ} [NeZero n]
 
-/-- Reversing a numbered boundary with its initial component fixed inverts its Picard period. -/
-@[simp]
-theorem nodalPicardCycleMulEquiv_reverse (C : NodalCycleNumbering p n)
-    (a : MonoidHom.ker (LineBundleClass.pullbackHom (X.singularLocus k).blowupToBase)) :
-    Scheme.nodalPicardCycleMulEquiv C.reverse.endpoint_eq a =
-      (Scheme.nodalPicardCycleMulEquiv C.endpoint_eq a)⁻¹ := by
-  have horder : Fin.revPerm = Equiv.swap (0 : Fin 2) 1 := by
-    ext b
-    fin_cases b <;> decide
-  have hvertex : cycleVertexPerm (.sr (0 : ZMod n)) = Equiv.subLeft (-1 + 1) := by
-    ext j
-    simp [cycleVertexPerm_sr_apply]
-  simpa only [reverse, horder, hvertex] using
-    Scheme.nodalPicardCycleMulEquiv_reverse C.endpoint_eq (-1) a
+variable (C : NodalCycleNumbering p n)
+
+local instance : (Iso.refl X).hom.IsOver (Spec (.of k)) := by
+  rw [Iso.refl_hom]
+  infer_instance
+
+/-- A change of numbering affects the gluing product only by its orientation sign. -/
+@[simp] theorem nodalPicardCycleMulEquiv_reindex (g : DihedralGroup n)
+    (a : X.nodalPicardKernel k) :
+    X.nodalPicardCycleMulEquiv (C.reindex g).endpoint_eq a =
+      X.nodalPicardCycleMulEquiv C.endpoint_eq a ^ (cycleOrientationSign g : ℤ) := by
+  simpa only [Iso.nodalPicardKernelPullback_refl, boundaryCycleAction_refl_reindex] using
+    (Iso.refl X).nodalPicardCycleMulEquiv_pullback_boundaryCycleAction (C.reindex g) C a
+
+/-- Changing the initial component preserves the Picard period. -/
+@[simp] theorem nodalPicardCycleMulEquiv_rotate (j : ZMod n) (a : X.nodalPicardKernel k) :
+    X.nodalPicardCycleMulEquiv (C.rotate j).endpoint_eq a =
+      X.nodalPicardCycleMulEquiv C.endpoint_eq a := by
+  simpa only [reindex_r, cycleOrientationSign_r, Units.val_one, zpow_one] using
+    C.nodalPicardCycleMulEquiv_reindex (.r j) a
+
+/-- Reversing the orientation inverts the Picard period, also at a self-node. -/
+@[simp] theorem nodalPicardCycleMulEquiv_reverse (a : X.nodalPicardKernel k) :
+    X.nodalPicardCycleMulEquiv C.reverse.endpoint_eq a =
+      (X.nodalPicardCycleMulEquiv C.endpoint_eq a)⁻¹ := by
+  have hr : C.reindex (.sr 0) = C.reverse := by
+    ext j b
+    simp
+  simpa only [hr, cycleOrientationSign_sr, Units.val_neg, Units.val_one, zpow_neg_one] using
+    C.nodalPicardCycleMulEquiv_reindex (.sr 0) a
 
 end AlgebraicGeometry.Scheme.NodalCycleNumbering

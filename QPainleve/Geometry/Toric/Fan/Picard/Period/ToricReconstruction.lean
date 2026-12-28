@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.SurfacePair.Torelli
 public import QPainleve.Geometry.Toric.Fan.Picard.CommonPresentation
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.SignedReconstruction
 
@@ -151,15 +152,15 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
       (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
     (hOrth : ∀ x : E.boundaryOrthogonal k₀, G x.val ∈ D.boundaryOrthogonal k₀)
     (hperiod : ∀ x : E.boundaryOrthogonal k₀,
-      hCartierE.boundaryPeriod gE A'.endpoint_eq (ofAdd x) =
-        hCartierD.boundaryPeriod gD A.endpoint_eq (ofAdd ⟨G x.val, hOrth x⟩) ^
+      hCartierE.boundaryPeriod gE A' (ofAdd x) =
+        hCartierD.boundaryPeriod gD A (ofAdd ⟨G x.val, hOrth x⟩) ^
           (DihedralGroup.cycleOrientationSign act : ℤ))
     (j : ZMod m)
     (hj : f (C.componentGenericPoint j) = A.componentGenericPoint 0)
     (hj' : g (C'.componentGenericPoint j) =
       A'.componentGenericPoint (DihedralGroup.cycleVertexPerm act 0)) :
-    Nonempty (SignedTorelliPairIso (D := D) (E := E) A A'
-      (fun L ↦ (G (Additive.ofMul L)).toMul) act) := by
+    Nonempty (SurfacePair.SignedTorelliPairIso («M» := .ofBoundary D)
+      (N := .ofBoundary E) A A' G act) := by
   have hu j := And.intro (hdet j) ((hnodes j).imp fun _ h ↦ And.intro h.1 h.2.1)
   obtain ⟨F, ⟨hF, -, t, ht, htB, hmark⟩, -⟩ :=
     exists_common_toric_presentation_of_picard_isometry k₀ b b' s s' (center c) (center d)
@@ -205,9 +206,21 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
         (mark d).symm (Additive.ofMul (pullback q' L')) := by
     rw [heq, ← pullback_comp t.hom q]
     exact (congrArg (mark c).symm (hPic L').symm).trans (hmark (pullback q L'))
-  exact exists_iso_of_signed_boundary_period_of_matching_picard_markings k₀ hΦ b s c d e e'' A A' C
-    hc u (fun j ↦ by simpa only [NodalCycleNumbering.component_apply] using hC j)
-    hdet hnodes hT hU hp hq' hD hE' picardMap hL hmark'
-    hf hg' hfs act (hsub.comp hgs) hCartierD hCartierE gD gE hOrth hperiod (u j) hj₀ hj₁
+  obtain ⟨a, aB, hb, ha, comm, hG, hact⟩ :=
+    exists_iso_of_signed_boundary_period_of_matching_picard_markings k₀ hΦ b s c d e e'' A A' C
+      hc u (fun j ↦ by simpa only [NodalCycleNumbering.component_apply] using hC j)
+      hdet hnodes hT hU hp hq' hD hE' picardMap hL hmark'
+      hf hg' hfs act (hsub.comp hgs) hCartierD hCartierE gD gE hOrth hperiod (u j) hj₀ hj₁
+  let φ := Arrow.isoMk' (D.subschemeι.asOver S) (E.subschemeι.asOver S)
+    (Over.isoMk aB (comp_over aB.hom S)) (Over.isoMk a (comp_over a.hom S))
+    (Over.OverMorphism.ext comm)
+  refine ⟨φ, ?_⟩
+  erw [SurfacePair.torelliAction_eq_iff]
+  refine ⟨DFunLike.ext _ _ fun x ↦ ?_, ?_⟩
+  · erw [Chow.picardPullbackIsometry_apply, SurfacePair.surfaceIso_hom]
+    simpa only [picardMap, ofMul_toMul] using! congrArg Additive.ofMul (hG x.toMul)
+  · rw [← hact]
+    congr 1
+    exact Iso.ext (SurfacePair.boundaryIso_hom («M» := .ofBoundary D) (N := .ofBoundary E) φ)
 
 end TauCeti.Toric.Fan

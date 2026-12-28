@@ -72,7 +72,6 @@ variable [hΦ₀ : Nonempty Φ.cones] [hΨ₀ : Nonempty Ψ.cones]
 local notation "base" => Spec (CommRingCat.of K)
 local notation "D[" Φ "]" => Fan.boundaryIdealSheaf Φ K
 local notation "C[" Φ "]" => Scheme.IdealSheafData.subscheme (D[Φ])
-local notation "ν[" Φ "]" => Scheme.IdealSheafData.blowupToBase (Scheme.singularLocus K (C[Φ]))
 local notation "g" => e.boundaryIso K hΦ₀ hΨ₀
 local notation "gν" => Iso.hom (Scheme.singularLocusBlowupIso (R := K) g (comp_over _ _))
 
@@ -186,10 +185,9 @@ period when the lattice map reverses determinants. -/
 theorem nodalPicardCycleMulEquiv_pullback (swap : Bool)
     (hdet : ∀ x y, b'.detDualEquiv (e.latticeEquiv x) (e.latticeEquiv y) =
       if swap then -b.detDualEquiv x y else b.detDualEquiv x y)
-    (L : MonoidHom.ker (LineBundleClass.pullbackHom (ν[Ψ]))) :
+    (L : Scheme.nodalPicardKernel K C[Ψ]) :
     Scheme.nodalPicardCycleMulEquiv hw
-      ⟨LineBundleClass.pullback (g).hom L.val,
-        Iso.pullback_mem_ker_pullback_blowupToBase_singularLocus g L⟩ =
+      (Iso.nodalPicardKernelPullback g L) =
       if swap then (Scheme.nodalPicardCycleMulEquiv hw' L)⁻¹
       else Scheme.nodalPicardCycleMulEquiv hw' L := by
   exact Iso.nodalPicardCycleMulEquiv_pullback g hw hw' swap

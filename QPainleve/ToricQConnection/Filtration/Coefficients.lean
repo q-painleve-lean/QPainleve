@@ -20,9 +20,9 @@ open Module TensorProduct Submodule Submodule.IntersectionStep
 namespace QPainleve.ToricQConnection.Filtration
 
 variable {ι R M : Type*} [Fintype ι] [CommRing R] [AddCommGroup M] [Module R M]
-  {F : ι → ℤ → Submodule R M} {d l r : ι → ℤ}
-  (hf : HasExpectedFibers F d) (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-  (hd : 0 ≤ d) (hr : r ⬝ᵥ d < 1)
+  {F : ι → ℤ → Submodule R M} {d l r : ι → ℤ} {e : ℤ}
+  (hf : HasExpectedFibers F d e) (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
+  (hd : 0 ≤ d) (hr : r ⬝ᵥ d < e)
 
 variable {C : ι → Module.End R M} {c : ι → ℤ → R} (hl : l ≤ r)
   (hc : ∀ i, ∀ n < r i, ∀ x ∈ F i n, C i x - c i n • x ∈ F i (n + 1))
@@ -99,7 +99,7 @@ omit hr hc in
 /-- The natural map from a higher pair of bounds to a lower one
 retains the common coefficients and inserts zeros below the source interval. -/
 theorem coefficientEquiv_map {l' r' : ι → ℤ}
-    (hl' : l' ≤ r') (hr' : r' ⬝ᵥ d < 1) (hl₀ : l ≤ l') (hr₀ : r ≤ r')
+    (hl' : l' ≤ r') (hr' : r' ⬝ᵥ d < e) (hl₀ : l ≤ l') (hr₀ : r ≤ r')
     (hc' : ∀ i, ∀ n < r' i, ∀ x ∈ F i n, C i x - c i n • x ∈ F i (n + 1))
     (hs' : ∀ i, ∀ s ∈ Set.Ico (l' i) (r' i), ∀ n < s, IsUnit (c i s - c i n))
     (x : (intersectionStep F l').Subquotient (intersectionStep F r')) (i : ι)
@@ -133,7 +133,7 @@ omit hr hc in
 /-- Scalar extension of the bound-change map retains the shared coefficients
 and inserts zeros below the source interval, on arbitrary tensors. -/
 theorem coefficientEquivBaseChange_map {l' r' : ι → ℤ}
-    (hl' : l' ≤ r') (hr' : r' ⬝ᵥ d < 1) (hl₀ : l ≤ l') (hr₀ : r ≤ r')
+    (hl' : l' ≤ r') (hr' : r' ⬝ᵥ d < e) (hl₀ : l ≤ l') (hr₀ : r ≤ r')
     (hc' : ∀ i, ∀ n < r' i, ∀ x ∈ F i n, C i x - c i n • x ∈ F i (n + 1))
     (hs' : ∀ i, ∀ s ∈ Set.Ico (l' i) (r' i), ∀ n < s, IsUnit (c i s - c i n))
     (x : S ⊗[R] (intersectionStep F l').Subquotient (intersectionStep F r')) (i : ι)
@@ -166,7 +166,7 @@ omit hr hc in
 /-- Recomputing both windows after scalar extension gives the same rule for
 the map from the higher bounds, even over a nonflat coefficient algebra. -/
 theorem coefficientEquivRecomputed_map {l' r' : ι → ℤ}
-    (hl' : l' ≤ r') (hr' : r' ⬝ᵥ d < 1) (hl₀ : l ≤ l') (hr₀ : r ≤ r')
+    (hl' : l' ≤ r') (hr' : r' ⬝ᵥ d < e) (hl₀ : l ≤ l') (hr₀ : r ≤ r')
     (hc' : ∀ i, ∀ n < r' i, ∀ x ∈ F i n, C i x - c i n • x ∈ F i (n + 1))
     (hs' : ∀ i, ∀ s ∈ Set.Ico (l' i) (r' i), ∀ n < s, IsUnit (c i s - c i n))
     (x : (intersectionStep FS l').Subquotient (intersectionStep FS r')) (i : ι)

@@ -111,9 +111,7 @@ theorem isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one
     e.hom.IsOrientedCycleSubdivision A B := by
   let nodeIso := e.singularLocusIso (R := k)
   let retain := (Scheme.homeoOfIso nodeIso.symm).toEquiv
-  refine ⟨(Scheme.singularLocusBlowupIso (R := k) e (comp_over _ _)).hom,
-    ⟨(Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) e (comp_over _ _)).symm⟩, ?_,
-    retain.toEmbedding, ?_, ?_⟩
+  refine ⟨_, e.singularLocusBlowupCommSq (R := k), ?_, retain.toEmbedding, ?_, ?_⟩
   · exact fun {x} hx ↦ (e.hom.mem_support_singularLocus_image_iff x).mpr hx
   · intro z b
     rw [← Scheme.Hom.comp_apply, ← e.branchSchemeIso_hom_branchSchemeToBlowup,

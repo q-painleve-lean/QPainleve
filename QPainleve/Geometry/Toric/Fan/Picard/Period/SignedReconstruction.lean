@@ -107,8 +107,8 @@ theorem orderedBoundaryPeriod_eq_of_signed_boundaryPeriod
     (hOrth : ∀ x : E.boundaryOrthogonal k₀,
       Additive.ofMul (G x.val.toMul) ∈ D.boundaryOrthogonal k₀)
     (hperiod : ∀ x : E.boundaryOrthogonal k₀,
-      hCartierE.boundaryPeriod gE B.endpoint_eq (ofAdd x) =
-        hCartierD.boundaryPeriod gD A.endpoint_eq (ofAdd ⟨_, hOrth x⟩) ^
+      hCartierE.boundaryPeriod gE B (ofAdd x) =
+        hCartierD.boundaryPeriod gD A (ofAdd ⟨_, hOrth x⟩) ^
           (DihedralGroup.cycleOrientationSign act : ℤ))
     : orderedBoundaryPeriod k₀ hΦ b s C (center c) =
       orderedBoundaryPeriod k₀ hΦ b s C (center d) := by
@@ -146,12 +146,7 @@ theorem orderedBoundaryPeriod_eq_of_signed_boundaryPeriod
   rcases Int.units_eq_one_or (DihedralGroup.cycleOrientationSign act) with hsign | hsign
   · have hne : (1 : ℤˣ) ≠ -1 := by decide
     simpa only [B', hsign, ite_eq_right hne, Units.val_one, zpow_one] using h.symm
-  · have hr :
-        hCartierE.boundaryPeriod gE B.reverse.endpoint_eq (ofAdd xE) =
-          (hCartierE.boundaryPeriod gE B.endpoint_eq (ofAdd xE))⁻¹ := by
-      rw [IsEffectiveCartier.boundaryPeriod_apply, IsEffectiveCartier.boundaryPeriod_apply]
-      exact B.nodalPicardCycleMulEquiv_reverse
-        (hCartierE.restrictBoundaryOrthogonal gE (ofAdd xE))
+  · have hr := DFunLike.congr_fun (hCartierE.boundaryPeriod_reverse gE B) (ofAdd xE)
     simp only [hsign, Units.val_neg, Units.val_one, zpow_neg_one] at h
     simpa only [B', hsign, ite_true, inv_inv] using (hr.trans (congrArg Inv.inv h)).symm
 
@@ -188,14 +183,16 @@ theorem exists_iso_of_signed_boundary_period_of_matching_picard_markings
     (hOrth : ∀ x : E.boundaryOrthogonal k₀,
       Additive.ofMul (G x.val.toMul) ∈ D.boundaryOrthogonal k₀)
     (hperiod : ∀ x : E.boundaryOrthogonal k₀,
-      hCartierE.boundaryPeriod gE B.endpoint_eq (ofAdd x) =
-        hCartierD.boundaryPeriod gD A.endpoint_eq (ofAdd ⟨_, hOrth x⟩) ^
+      hCartierE.boundaryPeriod gE B (ofAdd x) =
+        hCartierD.boundaryPeriod gD A (ofAdd ⟨_, hOrth x⟩) ^
           (DihedralGroup.cycleOrientationSign act : ℤ))
     (ρ : Φ.Ray)
     (hρ : p (prime[c] ρ).val = D.subschemeι (A.componentGenericPoint 0))
     (hρ' : q (prime[d] ρ).val =
       E.subschemeι (B.componentGenericPoint (DihedralGroup.cycleVertexPerm act 0))) :
-    Nonempty (SignedTorelliPairIso (D := D) (E := E) A B G act) := by
+    ∃ (a : X ≅ Y) (aB : D.subscheme ≅ E.subscheme) (_ : aB.hom.IsOver S),
+      a.hom.IsOver S ∧ aB.hom ≫ E.subschemeι = D.subschemeι ≫ a.hom ∧
+      (∀ L, pullback a.hom L = G L) ∧ aB.boundaryCycleAction A B = act := by
   have hkeep := mem_boundaryPrimes_iff_of_matching_picard_markings k₀ hΦ b s
     (center c) hT e.symm hp hD (center d) hU e'.symm hq hE
     (LinearMap.IsPerfPair.separatingRight inferInstance) G hG hPic

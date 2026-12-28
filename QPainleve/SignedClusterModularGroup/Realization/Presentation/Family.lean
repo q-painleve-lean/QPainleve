@@ -62,7 +62,7 @@ private theorem exists_nodal_model_at_center
       Q.HasNodalModel d P := by
   have hD := M.isEffectiveCartier_boundaryIdeal
   let : Scheme.IsRationalOver (M.surface ↘ S) := h.isRationalOver
-  obtain ⟨p, _, _, T, a, hT, hp⟩ := (Q.hasNodalModel_iff c M).mp h
+  obtain ⟨p, _, _, T, a, hT, hp⟩ := h.exists_isNodalContraction
   have hn := M.boundaryIdeal_nodal
   have hover :
       a.symm.hom ≫ T.toBase ≫ M.surface ↘ S =

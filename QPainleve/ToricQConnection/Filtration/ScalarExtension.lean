@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Defs
-import QPainleve.LinearAlgebra.TensorProduct.Intersection
-import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
+public import QPainleve.LinearAlgebra.TensorProduct.Intersection
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 
@@ -37,13 +36,12 @@ computed from the extended steps. -/
 noncomputable def WindowCondition.comparisonEquiv {χ : ℤ} {U : ι → Submodule R M}
     (hs : WindowCondition S χ U) (h : 0 < χ) :
     (S ⊗[R] ↥(⨅ i, U i)) ≃ₗ[S] ↥(⨅ i, (U i).baseChange S) :=
-  ((⨅ i, U i).baseChangeEquivOfInjective ((hs.injective h).lTensor_injective S)).trans
-    (LinearEquiv.ofEq _ _ (hs.comparison h))
+  iInfEquivOfEq S (hs.comparison h) ((hs.injective h).lTensor_injective S)
 
 @[simp] theorem WindowCondition.comparisonEquiv_tmul {χ : ℤ} {U : ι → Submodule R M}
     (hs : WindowCondition S χ U) (h : 0 < χ) (s : S) (x : ↥(⨅ i, U i)) :
     (hs.comparisonEquiv h (s ⊗ₜ[R] x)).val = s ⊗ₜ[R] x.val := by
-  simp [comparisonEquiv]
+  exact iInfEquivOfEq_tmul S (hs.comparison h) ((hs.injective h).lTensor_injective S) s x
 
 /-- Two consecutive scalar extensions satisfy the same window conditions
 when both the first and the composite extensions do. -/
@@ -82,6 +80,17 @@ end Tower
 namespace QPainleve.ToricQConnection
 
 universe w
+
+/-- The universal separation test includes separation on the original module. -/
+theorem UniversalSteps.separated_self
+    {R : Type w} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
+    {ι : Type*} [Fintype ι] {d : ι → ℤ} {P : ι → ℤ → Submodule R M}
+    (H : UniversalSteps.{w} d P) (i : ι) : ⨅ n, P i n = ⊥ := by
+  refine eq_bot_iff.mpr fun x hx ↦ ?_
+  have he : (1 : R) ⊗ₜ[R] x ∈ ⨅ n, (P i n).baseChange R :=
+    (mem_iInf _).mpr fun n ↦ tmul_mem_baseChange_of_mem _ ((mem_iInf _).mp hx n)
+  rw [H.separated, Submodule.mem_bot] at he
+  simpa using congrArg (TensorProduct.lid R M) he
 
 variable [Fintype ι] {Λ : Type*} {A : Λ → Module.End R M} {wgt : Λ → ι → ℤ}
     {Z : ι → Module.End R M} {d : ι → ℤ} {q : Rˣ} {t : ι → Rˣ}

@@ -5,6 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Transition
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.CommSq
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Action.Gluing
 public import QPainleve.CategoryTheory.Monoidal.Functor.TensorComparison
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Fpqc
@@ -36,9 +38,6 @@ variable {Y : Scheme.{u}} {J : Type v} {T : J → Scheme.{u}}
     (a : ∀ j, B j ⟶ (pullback (f j)).obj A) [∀ j, IsMonHom (a j)] [∀ j, IsIso (a j)]
     (D : qcohPseudofunctor.DescentData f)
 
-/-- The underlying module of a component of a quasicoherent descent datum. -/
-abbrev descentComponent (j : J) : (T j).Modules := (D.obj j).obj
-
 variable (m : ∀ j, ModObj (B j) (descentComponent D j))
 
 /-- The module at a member of the cover, with the specified local action. -/
@@ -54,11 +53,6 @@ variable {R : Scheme.{u}} {i j : J} {p : R ⟶ T i} {q : R ⟶ T j}
     (s : CommSq p q (f i) (f j))
 
 local notation "θ" => Iso.hom (pullbackCompIsoOfCommSq s)
-/-- The transition of a quasicoherent descent datum on a commutative square. -/
-abbrev descentTransition :
-    (pullback p).obj (descentComponent D i) ⟶ (pullback q).obj (descentComponent D j) :=
-  (D.hom (p ≫ f i) p q rfl s.w.symm).hom
-
 local notation "d" => descentTransition D s
 
 /-- The transition of the sheaves intertwines the local actions via the
@@ -84,14 +78,8 @@ theorem actionsCommute_iff :
   have hj : IsIso ((pullback q).map (u[j]).hom) :=
     ((pullback q).mapIso (u[j])).isIso_hom
   have hx : (pullback p).map (u[i]).hom ≫ (θ).app W.obj =
-      d ≫ (pullback q).map (u[j]).hom := by
-    erw [Iso.symm_hom, Iso.symm_hom, qcohPullbackIsoOfToDescentDataIso_inv,
-      qcohPullbackIsoOfToDescentDataIso_inv]
-    have t := congrArg InducedCategory.Hom.hom (e.inv.comm _ p q rfl s.w.symm)
-    exact (congrArg₂ (· ≫ ·) (qcohPseudofunctor_map_toFunctor_map_hom p.op.toLoc
-      (e.inv.hom i)) (qcohPseudofunctor_toDescentData_obj_hom f s W)).symm.trans
-        (t.trans (congrArg (d ≫ ·) (qcohPseudofunctor_map_toFunctor_map_hom q.op.toLoc
-          (e.inv.hom j))))
+      d ≫ (pullback q).map (u[j]).hom :=
+    descentTransition_comm D s e
   have hμ : IsIso (μ (F[i] ⋙ pullback p) A W.obj) :=
     (Functor.Monoidal.μIso (F[i] ⋙ pullback p) A W.obj).isIso_hom
   refine (Functor.tensorHom_comp_map_iff (F[i]) (pullback p) (a i) (u[i]).hom (m i).smul k[i]
@@ -109,6 +97,47 @@ end Square
 /-- Equivariance needs to be checked only on the canonical pairwise fibre products. -/
 abbrev HasDescentActions : Prop :=
   ∀ i j, ActionsCommute a D m (i := i) (j := j) (IsPullback.of_hasPullback (f i) (f j)).toCommSq
+
+omit [MonObj A] [∀ j, IsMonHom (a j)] in
+/-- Pairwise equivariance implies equivariance on every overlap square. -/
+theorem HasDescentActions.actionsCommute (h : HasDescentActions a D m)
+    {R : Scheme.{u}} {i j : J} {p : R ⟶ T i} {q : R ⟶ T j}
+    (s : CommSq p q (f i) (f j)) : ActionsCommute a D m s := by
+  suffices ∀ {V : Scheme.{u}} {u : V ⟶ T i} {v : V ⟶ T j}
+      (t : CommSq u v (f i) (f j)), ActionsCommute a D m t →
+      ∀ (r : R ⟶ V), r ≫ u = p → r ≫ v = q → ActionsCommute a D m s from
+    this _ (h i j) (Limits.pullback.lift p q s.w) (by simp) (by simp)
+  intro V u v t ht r hu hv
+  subst p q
+  let c := (pullback u).map (a i) ≫ (pullbackCompIsoOfCommSq t).hom.app A ≫
+    (pullback v).map (inv (a j))
+  have hc : (pullback r).map c ≫ (pullbackComp r v).hom.app (B j) =
+      (pullbackComp r u).hom.app (B i) ≫ (pullback (r ≫ u)).map (a i) ≫
+        (pullbackCompIsoOfCommSq s).hom.app A ≫ (pullback (r ≫ v)).map (inv (a j)) := by
+    simp only [c, Functor.map_comp, Category.assoc]
+    erw [(pullbackComp r v).hom.naturality (inv (a j)),
+      pullbackCompIsoOfCommSq_pullback_assoc t r s A, ← (pullbackComp r u).hom.naturality_assoc]
+    rfl
+  have hd := descentTransition_pullback D t r s
+  apply (cancel_epi ((pullbackComp r u).hom.app (B i) ⊗ₘ
+    (pullbackComp r u).hom.app (descentComponent D i))).mp
+  have he' : (pullback r).map (μ (pullback u) (B i) (descentComponent D i) ≫
+      (pullback u).map (m i).smul) ≫ (pullbackComp r u).hom.app (descentComponent D i) ≫
+        descentTransition D s =
+      (pullback r).map (c ⊗ₘ descentTransition D t) ≫
+        (pullback r).map (μ (pullback v) (B j) (descentComponent D j) ≫
+          (pullback v).map (m j).smul) ≫ (pullbackComp r v).hom.app (descentComponent D j) := by
+    rw [← hd, ← (pullback r).map_comp_assoc, ← (pullback r).map_comp_assoc,
+      Category.assoc, ht]
+  have he'' := congrArg (μ (pullback r) ((pullback u).obj (B i))
+    ((pullback u).obj (descentComponent D i)) ≫ ·) he'
+  have hi := Functor.μ_comp_map_comp_app (pullbackComp r u).hom (m i).smul
+  have hj := Functor.μ_comp_map_comp_app (pullbackComp r v).hom (m j).smul
+  rw [comp_μ, Functor.comp_map, Category.assoc, ← Functor.map_comp_assoc] at hi hj
+  rw [reassoc_of% hi,
+    ← μ_natural_assoc (pullback r) c (descentTransition D t), hj,
+    tensorHom_comp_tensorHom_assoc, hc, hd, ← tensorHom_comp_tensorHom_assoc] at he''
+  exact he''
 
 variable (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 

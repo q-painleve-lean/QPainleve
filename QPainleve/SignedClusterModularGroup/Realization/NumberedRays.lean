@@ -248,8 +248,10 @@ theorem numberedBoundaryRays_eq_of_nodalContractions
     [SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k₀) ↘ S)]
     (hp : p.IsNodalContraction) (hq : q.IsNodalContraction) (hsep : (F).SeparatingRight) :
     p.numberedBoundaryRays = q.numberedBoundaryRays := by
-  obtain ⟨_, _, A, hA, e, he⟩ := hp.exists_tower
-  obtain ⟨_, _, U, hU, f, hf⟩ := hq.exists_tower
+  obtain ⟨_, _, A, e, hA, he⟩ := hp
+  symm at he
+  obtain ⟨_, _, U, f, hU, hf⟩ := hq
+  symm at hf
   let G (x : LineBundleClass Q.surface) :=
     (P.picardMarking (Q.picardMarking.symm (Additive.ofMul x))).toMul
   have hG : Function.Surjective G :=
@@ -279,8 +281,10 @@ theorem boundaryClass_eq_of_range_numberedBoundaryRays_eq
       Set.range (q.numberedBoundaryRays)) :
     P.boundaryClass = Q.boundaryClass := by
   classical
-  obtain ⟨_, _, A, hA, e, he⟩ := hp.exists_tower
-  obtain ⟨_, _, U, hU, f, hf⟩ := hq.exists_tower
+  obtain ⟨_, _, A, e, hA, he⟩ := hp
+  symm at he
+  obtain ⟨_, _, U, f, hU, hf⟩ := hq
+  symm at hf
   have hover := he.symm ▸ p.projection_over
   have hover' := hf.symm ▸ q.projection_over
   have hD := he.symm ▸ p.support_comap
