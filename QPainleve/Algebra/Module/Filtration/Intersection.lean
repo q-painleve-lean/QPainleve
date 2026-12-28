@@ -155,10 +155,10 @@ variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
   (F : ι → ℤ → Submodule R M)
 
 open LinearMap in
-/-- The diagonal and the inclusion of the simultaneous step are exact. -/
-theorem exact_subtype_pi_mkQ {F : ι → ℤ → Submodule R M} {b : ι → ℤ} :
-    Function.Exact (intersectionStep F b).subtype (LinearMap.pi fun i ↦ (F i (b i)).mkQ) := by
-  rw [LinearMap.exact_iff, ker_pi, range_subtype, intersectionStep_def]
+/-- The diagonal and the inclusion of the intersection are exact. -/
+theorem exact_subtype_pi_mkQ (H : ι → Submodule R M) :
+    Function.Exact (⨅ i, H i).subtype (LinearMap.pi fun i ↦ (H i).mkQ) := by
+  rw [LinearMap.exact_iff, ker_pi, range_subtype]
   simp only [ker_mkQ]
 
 namespace IntersectionStep
