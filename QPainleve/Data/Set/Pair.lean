@@ -26,4 +26,14 @@ variable {ι : Type*} {a b : ι}
 
 @[simp] theorem pairIndex_one (hab : a ≠ b) : (pairIndex hab 1).val = b := by rfl
 
+@[simp] theorem pairIndex_symm_left (hab : a ≠ b) (h : a ∈ ({a, b} : Set ι)) :
+    (pairIndex hab).symm ⟨a, h⟩ = 0 := by
+  apply (pairIndex hab).symm_apply_eq.mpr
+  exact Subtype.ext (pairIndex_zero hab).symm
+
+@[simp] theorem pairIndex_symm_right (hab : a ≠ b) (h : b ∈ ({a, b} : Set ι)) :
+    (pairIndex hab).symm ⟨b, h⟩ = 1 := by
+  apply (pairIndex hab).symm_apply_eq.mpr
+  exact Subtype.ext (pairIndex_one hab).symm
+
 end Set
