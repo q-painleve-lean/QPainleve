@@ -22,18 +22,14 @@ open Polynomial
 
 namespace QPainleve.ToricQConnection.Cubic
 
-variable {R S T : Type*} [CommRing R] [CommRing S] [CommRing T] (f : R →+* S)
+variable {R S T : Type*}
+
+section Semiring
+
+variable [Semiring R] [Semiring S] [Semiring T] (f : R →+* S)
 
 @[simp] theorem map_offset (k : R) : (offset k).map f = offset (f k) := by
   simp [offset_def]
-
-@[simp] theorem map_normFromRoots (k : R) {ι : Type*} [Fintype ι] (p : ι → R) :
-    (normFromRoots k p).map f = normFromRoots (f k) (f ∘ p) := by
-  simp [normFromRoots_def, ← Lagrange.nodal_eq, Function.comp_def]
-
-@[simp] theorem map_ordinate (k : R) (x y : Rˣ) :
-    f (ordinate k x y) = ordinate (f k) (Units.map f x) (Units.map f y) := by
-  simp [ordinate_def]
 
 namespace Equation
 
@@ -64,6 +60,24 @@ three coefficient vectors. -/
 @[simp] theorem map_value (x z : R) :
     f (P.value x z) = (P.map f).value (f x) (f z) := by
   rw [value_def, value_def, ← map_mapRingHom_evalEval, map_polynomial]
+
+end Equation
+
+end Semiring
+
+variable [CommRing R] [CommRing S] (f : R →+* S)
+
+@[simp] theorem map_normFromRoots (k : R) {ι : Type*} [Fintype ι] (p : ι → R) :
+    (normFromRoots k p).map f = normFromRoots (f k) (f ∘ p) := by
+  simp [normFromRoots_def, ← Lagrange.nodal_eq, Function.comp_def]
+
+@[simp] theorem map_ordinate (k : R) (x y : Rˣ) :
+    f (ordinate k x y) = ordinate (f k) (Units.map f x) (Units.map f y) := by
+  simp [ordinate_def]
+
+namespace Equation
+
+variable (P : Equation R)
 
 @[simp] theorem map_norm (k : R) :
     (P.norm k).map f = (P.map f).norm (f k) := by

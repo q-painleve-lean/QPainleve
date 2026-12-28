@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Cubic.Point
 public import Mathlib.Algebra.Polynomial.Derivative
-import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Ring

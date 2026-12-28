@@ -7,7 +7,6 @@ module
 
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.Algebra.Polynomial.Div
 import TauCeti.RingTheory.Polynomial.Resultant.Basic
 import Mathlib.Tactic.Ring
 

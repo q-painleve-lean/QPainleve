@@ -34,15 +34,16 @@ namespace QPainleve.ToricQConnection.Cubic
   /-- Coefficients of the constant term in the second variable. -/
   c : Fin 4 → R
 
-variable {R : Type*} [CommRing R]
+variable {R : Type*}
+
+section Semiring
+
+variable [Semiring R]
 
 /-- The constant part of the shifted spectral coordinate. -/
 def offset (k : R) : R[X] := 1 + C k * X ^ 3
 
 theorem offset_def (k : R) : offset k = 1 + C k * X ^ 3 := by rfl
-
-@[simp] theorem eval_offset (k x : R) : (offset k).eval x = 1 + k * x ^ 3 := by
-  simp [offset_def]
 
 namespace Equation
 
@@ -60,18 +61,6 @@ theorem polynomial_eq_toPoly : P.polynomial =
 
 /-- Evaluation of the cubic at a pair of scalars. -/
 def value : R := P.polynomial.evalEval x z
-
-/-- Norm of multiplication by `η₀ + X Z` on the monic cubic. -/
-def norm : R[X] :=
-  offset k ^ 3 - X * ((degreeLTEquiv R 2).symm P.a).val * offset k ^ 2 +
-    X ^ 2 * ((degreeLTEquiv R 3).symm P.b).val * offset k -
-    X ^ 3 * ((degreeLTEquiv R 4).symm P.c).val
-
-/-- Expand the norm. -/
-theorem norm_def : P.norm k =
-  offset k ^ 3 - X * ((degreeLTEquiv R 2).symm P.a).val * offset k ^ 2 +
-    X ^ 2 * ((degreeLTEquiv R 3).symm P.b).val * offset k -
-    X ^ 3 * ((degreeLTEquiv R 4).symm P.c).val := by rfl
 
 /-- Expand the polynomial. -/
 theorem polynomial_def : P.polynomial =
@@ -96,6 +85,16 @@ theorem polynomial_injective : Function.Injective (polynomial (R := R)) := by
 /-- The evaluation is the iterated evaluation of the two-variable equation. -/
 theorem value_def : P.value x z = P.polynomial.evalEval x z := by rfl
 
+end Equation
+
+end Semiring
+
+@[simp] theorem eval_offset [CommSemiring R] (k x : R) : (offset k).eval x = 1 + k * x ^ 3 := by
+  simp [offset_def]
+
+namespace Equation
+
+variable [CommSemiring R] (P : Equation R) (x z : R) in
 /-- Evaluate via the nine scalar coefficients. -/
 theorem value_eq :
     P.value x z = z ^ 3 + (P.a 0 + P.a 1 * x) * z ^ 2 +
@@ -103,6 +102,20 @@ theorem value_eq :
       (P.c 0 + P.c 1 * x + P.c 2 * x ^ 2 + P.c 3 * x ^ 3) := by
   simp [value_def, evalEval, polynomial_def, degreeLTEquiv, Fin.sum_univ_succ]
   ring
+
+variable [CommRing R] (P : Equation R) (k x z : R)
+
+/-- Norm of multiplication by `η₀ + X Z` on the monic cubic. -/
+def norm : R[X] :=
+  offset k ^ 3 - X * ((degreeLTEquiv R 2).symm P.a).val * offset k ^ 2 +
+    X ^ 2 * ((degreeLTEquiv R 3).symm P.b).val * offset k -
+    X ^ 3 * ((degreeLTEquiv R 4).symm P.c).val
+
+/-- Expand the norm. -/
+theorem norm_def : P.norm k =
+  offset k ^ 3 - X * ((degreeLTEquiv R 2).symm P.a).val * offset k ^ 2 +
+    X ^ 2 * ((degreeLTEquiv R 3).symm P.b).val * offset k -
+    X ^ 3 * ((degreeLTEquiv R 4).symm P.c).val := by rfl
 
 /-- At a zero of the linear form, the norm evaluates to the cleared cubic value. -/
 theorem eval_norm_of_mul_add_eq_zero (h : x * z + (offset k).eval x = 0) :
