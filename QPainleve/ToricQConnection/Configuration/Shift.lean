@@ -5,10 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Sites.Torsor.Postcomp
-public import QPainleve.ToricQConnection.Configuration.Period
+public import QPainleve.ToricQConnection.Configuration.PeriodAction
 public import QPainleve.Geometry.Toric.CharacterTorus.Period.Shift
-import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 
 /-!
 # Integral shifts of periodic configurations
@@ -42,51 +40,16 @@ section Sheaf
 
 local notation "t" => sectionCoordinates k o v d roots
 
-private def shiftSection (U : (Over B)ᵒᵖ) (x : (Ω).sheaf.obj.obj U) : (Ω).sheaf.obj.obj U :=
-  (t U).symm ⟨SplitTorus.shiftCenters (SplitTorus.periodMap v (t U x).val (ofAdd d)) h (t U x).val,
-    (admissible_shiftCenters_iff hd _).mpr (t U x).property⟩
-
-private theorem tuple_shiftSection (U : (Over B)ᵒᵖ) (x : (Ω).sheaf.obj.obj U) :
-    (t U (shiftSection k o v d roots hd U x)).val =
-      SplitTorus.shiftCenters (SplitTorus.periodMap v (t U x).val (ofAdd d)) h (t U x).val := by
-  rw [shiftSection, Equiv.apply_symm_apply]
-
 /-- The shift is a morphism of sheaves equivariant for the configuration torus. -/
-def shiftAction : Ω ⟶ Ω where
-  hom := ⟨{
-    app U := ↾(shiftSection k o v d roots hd U)
-    naturality {U V} f := by
-      ext x
-      apply (t V).injective
-      apply Subtype.ext
-      have e : (t V ((Ω).sheaf.obj.map f x)).val = fun i ↦
-          Units.map f.unop.left.appTop.hom.toMonoidHom ((t U x).val i) :=
-        funext (sectionCoordinates_map k o v d roots f x)
-      funext i
-      change (t V (shiftSection k o v d roots hd V ((Ω).sheaf.obj.map f x))).val i =
-        (t V ((Ω).sheaf.obj.map f (shiftSection k o v d roots hd U x))).val i
-      erw [sectionCoordinates_map, tuple_shiftSection, tuple_shiftSection, e,
-        SplitTorus.periodMap_map v (t U x).val f.unop.left.appTop.hom,
-        MonoidHom.comp_apply]
-      exact congrFun (SplitTorus.map_shiftCenters (Units.map f.unop.left.appTop.hom.toMonoidHom)
-        (SplitTorus.periodMap v (t U x).val (ofAdd d)) (t U x).val h).symm i
-    }⟩
-  map_smul U g x := by
-    apply (t U).injective
-    apply Subtype.ext
-    funext i
-    change (t U (shiftSection k o v d roots hd U (g • x))).val i =
-      (t U (g • shiftSection k o v d roots hd U x)).val i
-    rw [sectionCoordinates_smul, tuple_shiftSection, tuple_shiftSection,
-      periodMap_sectionCoordinates_smul,
-      SplitTorus.shiftCenters_apply, SplitTorus.shiftCenters_apply, sectionCoordinates_smul,
-      mul_left_comm]
+def shiftAction : Ω ⟶ Ω :=
+  periodShiftAction k o v d roots d h (fun u ↦ (admissible_shiftCenters_iff hd u).mpr)
 
 /-- The equivariant shift on sections multiplies coordinates by powers of their own period. -/
 @[simp] theorem sectionCoordinates_shiftAction (U : (Over B)ᵒᵖ) (x : (Ω).sheaf.obj.obj U) :
     (t U ((shiftAction k o v d roots hd).hom.hom.app U x)).val =
       SplitTorus.shiftCenters (SplitTorus.periodMap v (t U x).val (ofAdd d)) h (t U x).val :=
-  tuple_shiftSection k o v d roots hd U x
+  sectionCoordinates_periodShiftAction k o v d roots d h
+    (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) U x
 
 /-- Shifting by zero acts as the identity on the configuration sheaf. -/
 @[simp] theorem shiftAction_zero :
@@ -94,8 +57,8 @@ def shiftAction : Ω ⟶ Ω where
   ext U x
   apply (t U).injective
   apply Subtype.ext
-  change (t U (shiftSection k o v d roots (h := 0) (by simp) U x)).val = (t U x).val
-  rw [tuple_shiftSection, SplitTorus.shiftCenters_zero]
+  change (t U ((shiftAction k o v d roots (h := 0) (by simp)).hom.hom.app U x)).val = (t U x).val
+  rw [sectionCoordinates_shiftAction, SplitTorus.shiftCenters_zero]
 
 /-- Successive shifts of the configuration sheaf add their exponents. -/
 theorem shiftAction_add {l : I → ℤ} (ld : l ⬝ᵥ d.val = 0) :
@@ -104,11 +67,12 @@ theorem shiftAction_add {l : I → ℤ} (ld : l ⬝ᵥ d.val = 0) :
   ext U x
   apply (t U).injective
   apply Subtype.ext
-  change (t U (shiftSection k o v d roots ld U (shiftSection k o v d roots hd U x))).val =
-    (t U (shiftSection k o v d roots
-      (h := h + l) (by simp [add_dotProduct, hd, ld]) U x)).val
-  rw [tuple_shiftSection, tuple_shiftSection, tuple_shiftSection,
-    SplitTorus.periodMap_shiftCenters_of_orthogonal _ _ _ _ _ hd,
+  change (t U ((shiftAction k o v d roots ld).hom.hom.app U
+    ((shiftAction k o v d roots hd).hom.hom.app U x))).val =
+    (t U ((shiftAction k o v d roots
+      (h := h + l) (by simp [add_dotProduct, hd, ld])).hom.hom.app U x)).val
+  rw [sectionCoordinates_shiftAction, sectionCoordinates_shiftAction,
+    sectionCoordinates_shiftAction, SplitTorus.periodMap_shiftCenters_of_orthogonal _ _ _ _ _ hd,
     SplitTorus.shiftCenters_add, add_comm l h]
 
 /-- The inverse equivariant shift uses the opposite exponents. -/
@@ -199,23 +163,14 @@ power of the normal period. -/
 theorem centerTuple_shift (T : Over U.left) (p : (P).sheaf.obj.obj (op T)) :
     (centerTuple k o v d roots A' T p).val =
       SplitTorus.shiftCenters (Units.map T.hom.appTop.hom.toMonoidHom q) h
-        (centerTuple k o v d roots A T p).val := by
-  have e : Units.map T.hom.appTop.hom.toMonoidHom q =
-      SplitTorus.periodMap v (centerTuple k o v d roots A T p).val (ofAdd d) :=
-    DFunLike.congr_fun (periods_spec k o v d roots A T p) (ofAdd d)
-  erw [e, centerTuple_def k o v d roots A' T p, centerTuple_def]
-  exact sectionCoordinates_shiftAction k o v d roots hd (op ((Over.map U.hom).obj T))
-    (A.hom.hom.hom.app (op (U.iteratedSliceBackward.obj T)) p)
+        (centerTuple k o v d roots A T p).val :=
+  centerTuple_periodShift k o v d roots d h (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) A T p
 
 /-- The period of a relation acquires the negative pairing with the shift. -/
 theorem periods_shift (x : (Fintype.linearCombination ℤ v).ker) :
     periods k o v d roots A' (ofAdd x) =
-      periods k o v d roots A (ofAdd x) * q ^ (-(h ⬝ᵥ x.val)) := by
-  refine units_ext_of_coversTop fppfTopology_le_fpqcTopology (P).coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
-  rw [map_mul, map_zpow]
-  refine (DFunLike.congr_fun (periods_spec k o v d roots A' T p) (ofAdd x)).trans ?_
-  rw [centerTuple_shift, SplitTorus.shiftCenters_def, SplitTorus.periodMap_zpow_mul]
-  exact congrArg (· * _) (DFunLike.congr_fun (periods_spec k o v d roots A T p).symm (ofAdd x))
+      periods k o v d roots A (ofAdd x) * q ^ (-(h ⬝ᵥ x.val)) :=
+  periods_periodShift k o v d roots d h (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) A x
 
 /-- The normal period survives a shift orthogonal to the normal class. -/
 @[simp] theorem normalPeriod_shift : normalPeriod k o v d roots A' = q := by
@@ -228,16 +183,9 @@ the original normal period. -/
 theorem boundaryEvaluation_shift (i : I) :
     (boundaryEvaluation k o v d roots A' i).hom =
       (boundaryEvaluation k o v d roots A i).hom ≫
-        globalSectionsSmul (𝟙_ U.left.Modules) ↑(q ^ h i) := by
-  let χ := (diagonalizableWeightEvaluation fppfTopology k (configurationCharacters N)).overScheme U
-  let β := ofAdd (o.intersectionForm (v i))
-  refine characterLine_hom_ext zariskiTopology_le_fppfTopology
-    (χ.character fppfTopology_le_fpqcTopology β) P _ _ fun T p ↦ ?_
-  erw [Functor.map_comp, ← Category.assoc, frame_boundaryEvaluation k o v d roots A i T p,
-    frame_boundaryEvaluation k o v d roots A' i T p, pullback_map_globalSectionsSmul,
-    ← globalSectionsSmul_mul, centerTuple_shift, SplitTorus.shiftCenters_apply,
-    Units.val_mul, ← map_zpow]
-  rfl
+        globalSectionsSmul (𝟙_ U.left.Modules) ↑(q ^ h i) :=
+  boundaryEvaluation_periodShift k o v d roots d h
+    (fun u ↦ (admissible_shiftCenters_iff hd u).mpr) A i
 
 /-- The normalized section scales by the inverse power of the normal period. -/
 @[reassoc]
