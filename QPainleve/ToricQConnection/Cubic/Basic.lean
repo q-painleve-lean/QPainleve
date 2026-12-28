@@ -89,8 +89,8 @@ end Equation
 
 end Semiring
 
-@[simp] theorem eval_offset [CommSemiring R] (k x : R) : (offset k).eval x = 1 + k * x ^ 3 := by
-  simp [offset_def]
+@[simp] theorem eval_offset [Semiring R] (k x : R) : (offset k).eval x = 1 + k * x ^ 3 := by
+  rw [offset_def, eval_add, eval_one, eval_C_mul, eval_X_pow]
 
 namespace Equation
 

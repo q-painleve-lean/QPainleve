@@ -20,7 +20,11 @@ open Polynomial
 
 namespace QPainleve.ToricQConnection.Cubic
 
-variable {R : Type*} [CommRing R] (k : R) (x y : Rˣ)
+variable {R : Type*}
+
+section Ring
+
+variable [Ring R] (k : R) (x y : Rˣ)
 
 /-- The coordinate `Z = (y⁻¹ - η₀(x)) / x` on the monic model. -/
 def ordinate : R := ((↑y⁻¹ : R) - (offset k).eval (x : R)) * (↑x⁻¹ : R)
@@ -28,13 +32,16 @@ def ordinate : R := ((↑y⁻¹ : R) - (offset k).eval (x : R)) * (↑x⁻¹ : R
 theorem ordinate_def :
     ordinate k x y = ((↑y⁻¹ : R) - (offset k).eval (x : R)) * (↑x⁻¹ : R) := by rfl
 
+end Ring
+
+variable [CommRing R] (k : R) (x y : Rˣ) in
 @[simp] theorem mul_ordinate_add :
     (x : R) * ordinate k x y + (1 + k * (x : R) ^ 3) = (↑y⁻¹ : R) := by
   rw [← eval_offset, ordinate_def, mul_comm, mul_assoc, Units.inv_mul, mul_one, sub_add_cancel]
 
 namespace Equation
 
-variable (k : Rˣ) (N : R[X]) (x y : Rˣ)
+variable [CommRing R] (k : Rˣ) (N : R[X]) (x y : Rˣ)
 
 /-- The member through the chosen point. The coefficient of `XZ` cancels
 the evaluation of the member with that coefficient zero. -/

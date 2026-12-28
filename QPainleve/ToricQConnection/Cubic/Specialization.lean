@@ -65,15 +65,16 @@ end Equation
 
 end Semiring
 
+variable [Ring R] [Ring S] (f : R →+* S) in
+@[simp] theorem map_ordinate (k : R) (x y : Rˣ) :
+    f (ordinate k x y) = ordinate (f k) (Units.map f x) (Units.map f y) := by
+  simp [ordinate_def]
+
 variable [CommRing R] [CommRing S] (f : R →+* S)
 
 @[simp] theorem map_normFromRoots (k : R) {ι : Type*} [Fintype ι] (p : ι → R) :
     (normFromRoots k p).map f = normFromRoots (f k) (f ∘ p) := by
   simp [normFromRoots_def, ← Lagrange.nodal_eq, Function.comp_def]
-
-@[simp] theorem map_ordinate (k : R) (x y : Rˣ) :
-    f (ordinate k x y) = ordinate (f k) (Units.map f x) (Units.map f y) := by
-  simp [ordinate_def]
 
 namespace Equation
 
