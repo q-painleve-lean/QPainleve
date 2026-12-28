@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Monoidal.Discrete
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Multiplication
 import QPainleve.AlgebraicGeometry.LineBundle.Frame.Coherence
 
@@ -85,6 +84,12 @@ instance : (W).Monoidal := Functor.CoreMonoidal.toMonoidal {
 
 @[simp] theorem weightFunctor_obj (m : Discrete M) :
     (W).obj m = χ.weightLine hJ hZ m.as P := rfl
+
+/-- Evaluating the weight functor at any character gives an invertible sheaf. -/
+theorem isInvertible_weightFunctor_obj (m : Discrete M) :
+    TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible S ((W).obj m) :=
+  inferInstanceAs (TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible S
+    (χ.weightLine hJ hZ m.as P))
 
 @[simp] theorem weightFunctor_μ (m n : Discrete M) :
     Functor.LaxMonoidal.μ (W) m n = (χ.mulIso hJ hZ P m.as n.as).hom := by rfl

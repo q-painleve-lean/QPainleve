@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Invertible
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Basic
 import QPainleve.CategoryTheory.Monoidal.Mod.WeightAction
+import TauCeti.CategoryTheory.Subobject.Basic
 
 /-! # Products of homogeneous families act on subobjects -/
 
@@ -28,10 +29,6 @@ namespace Filtration.Action
 
 variable {A : Y.Modules} [MonObj A] (W : Mod Y.Modules A) (j : L ⟶ A)
 
-theorem actionImage_eq_imageSubobject (U : Subobject W.X) :
-    actionImage W j U = imageSubobject (L ◁ U.arrow ≫ weightAction W j) := by
-  rw [actionImage_def, tensorHom_def', Category.assoc]
-
 /-- Composition of subobject actions needs no invertibility assumption. -/
 theorem actionImage_mul {K : Y.Modules} (k : K ⟶ A) (U : Subobject W.X) :
     actionImage W ((j ⊗ₘ k) ≫ MonObj.mul (X := A)) U =
@@ -52,6 +49,13 @@ theorem actionImage_section (c : 𝟙_ Y.Modules ⟶ A) (U : Subobject W.X) :
     actionImage W c U = (Subobject.exists (operator W c)).obj U := by
   rw [actionImage_eq_imageSubobject, Subobject.exists_eq_imageSubobject, operator_def,
     leftUnitor_inv_naturality_assoc, imageSubobject_comp_eq_of_epi (λ_ _).inv]
+
+/-- The unit of the algebra fixes each subobject. -/
+@[simp] theorem actionImage_one (U : Subobject W.X) :
+    actionImage W (MonObj.one (X := A)) U = U := by
+  rw [actionImage_section, operator_def]
+  rw [ModObj.one_smul_self A W.X, Iso.inv_hom_id]
+  exact Subobject.exists_id U
 
 end Filtration.Action
 

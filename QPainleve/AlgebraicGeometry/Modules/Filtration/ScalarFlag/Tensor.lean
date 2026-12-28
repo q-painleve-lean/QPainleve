@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.Quotient.Functor
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Basic
+public import QPainleve.AlgebraicGeometry.VectorBundle.Tensor
 import TauCeti.AlgebraicGeometry.Modules.Tensor.GlobalSections
 
 /-! # Tensors of ordered scalar flags with a vector bundle -/
@@ -24,16 +25,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {Y : Scheme.{u}} {L M : Y.Modules}
-
-/-- Tensoring vector bundles multiplies their prescribed ranks. -/
-theorem isVectorBundleOfRank_tensor {r s : ℕ} (hL : isVectorBundleOfRank Y r L)
-    (hM : isVectorBundleOfRank Y s M) : isVectorBundleOfRank Y (r * s) (L ⊗ M) := by
-  obtain ⟨hl, hr⟩ := isVectorBundleOfRank_iff.mp hL
-  obtain ⟨hm, hs⟩ := isVectorBundleOfRank_iff.mp hM
-  let A : FiniteLocallyFreeSheaf.FixedRank Y r := ⟨⟨L, hl⟩, hr⟩
-  let B : FiniteLocallyFreeSheaf.FixedRank Y s := ⟨⟨M, hm⟩, hs⟩
-  simpa only [FiniteLocallyFreeSheaf.FixedRank.tensor_obj_obj] using
-    (A.tensor B).isVectorBundleOfRank_obj_obj
 
 namespace Filtration.IsScalarFlag
 

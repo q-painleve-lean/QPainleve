@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Basic
 
 /-! # Rescaling the section acting on a scalar flag -/
 

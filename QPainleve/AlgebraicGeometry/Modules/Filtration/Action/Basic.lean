@@ -40,6 +40,10 @@ namespace Action
 
 variable {A : Y.Modules} [MonObj A] (W : Mod Y.Modules A)
 
+/-- The action of a family of sections before taking any image. -/
+abbrev weightAction {L : Y.Modules} (j : L ⟶ A) : L ⊗ W.X ⟶ W.X :=
+  j ▷ W.X ≫ ModObj.smul (M := A) (X := W.X)
+
 /-- The endomorphism defined by an algebra section acting on the module. -/
 def operator (c : 𝟙_ Y.Modules ⟶ A) : W.X ⟶ W.X :=
   (λ_ W.X).inv ≫ (c ▷ W.X) ≫ ModObj.smul (M := A) (X := W.X)
@@ -53,6 +57,10 @@ theorem operator_def (c : 𝟙_ Y.Modules ⟶ A) :
 
 theorem actionImage_def {L : Y.Modules} (j : L ⟶ A) (U : Subobject W.X) :
     actionImage W j U = imageSubobject ((j ⊗ₘ U.arrow) ≫ ModObj.smul (M := A) (X := W.X)) := by rfl
+
+theorem actionImage_eq_imageSubobject {L : Y.Modules} (j : L ⟶ A) (U : Subobject W.X) :
+    actionImage W j U = imageSubobject (L ◁ U.arrow ≫ weightAction W j) := by
+  rw [actionImage_def, tensorHom_def', Category.assoc]
 
 local notation "F" => pullback f
 local notation "W'" => Functor.obj (Functor.mapMod (pullback f) A) W

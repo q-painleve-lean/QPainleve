@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 import TauCeti.CategoryTheory.Subobject.Equivalence
 
@@ -28,9 +28,6 @@ variable {Y : Scheme.{u}} {L M : Y.Modules}
 namespace Filtration.Action
 
 variable {A : Y.Modules} [MonObj A] (W : Mod Y.Modules A) (j : L ⟶ A)
-
-/-- The action of a family of sections before taking any image. -/
-abbrev weightAction : L ⊗ W.X ⟶ W.X := j ▷ W.X ≫ ModObj.smul (M := A) (X := W.X)
 
 variable [SheafOfModules.isInvertible Y L] [IsIso (weightAction W j)]
 

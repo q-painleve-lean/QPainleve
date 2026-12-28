@@ -63,6 +63,14 @@ end RayDiagram
 namespace Ordered
 
 variable (X : Ordered j w b t d) (i : I) (m : D)
+@[simp] theorem shiftedFlag_zero :
+    X.obj.shiftedFlag i (j m) 0 = filtration X.obj i (w m i + 1) := by
+  rw [shiftedFlag_apply, (X.property.flags i).first, X.property.homogeneous, add_comm]
+
+@[simp] theorem shiftedFlag_last :
+    X.obj.shiftedFlag i (j m) (Fin.last (n i)) = filtration X.obj i (w m i) := by
+  rw [shiftedFlag_apply, (X.property.flags i).last, X.property.homogeneous, zero_add]
+
 variable [SheafOfModules.isInvertible Y (L m)] [IsIso (weightAction X.obj.W (j m))]
 
 /-- A homogeneous family of degree `k` transports the flag to the interval

@@ -43,12 +43,6 @@ variable {I : Type*} {n : I → ℕ} {v : I → N} {b : I → (𝟙_ Y.Modules �
     (X : Ordered (ιTwistedTotal (Functor.onAdditiveWeights (χ.weightFunctor hJ hZ P))
       (orientedFactor o hN q)) (fun m i ↦ m (v i)) b t d) (i : I)
 
-omit [Module.Free ℤ N] in
-private theorem weight_invertible (m : Dual ℤ N) :
-    SheafOfModules.isInvertible Y
-      ((Functor.onAdditiveWeights (χ.weightFunctor hJ hZ P)).obj (Discrete.mk m)) :=
-  inferInstanceAs (SheafOfModules.isInvertible Y (χ.weightLine hJ hZ (ofAdd m) P))
-
 /-- The rank hypothesis for descent of the diagonal condition follows
 from primitivity alone on a ray of an ordered module. -/
 theorem ordered_grade_rank (hv : IsPrimitive (v i)) (k : ℤ) :
@@ -56,7 +50,9 @@ theorem ordered_grade_rank (hv : IsPrimitive (v i)) (k : ℤ) :
       (X.property.steps.antitone i (Int.le_add_one (le_refl k))))) := by
   obtain ⟨m, hm⟩ := isPrimitive_def.mp hv
   have := isIso_weightAction o hN χ hJ hZ q P X.obj.W (k • m)
-  have := weight_invertible χ hJ hZ P (k • m)
+  have hL : SheafOfModules.isInvertible Y
+      ((Functor.onAdditiveWeights (χ.weightFunctor hJ hZ P)).obj (Discrete.mk (k • m))) :=
+    χ.isInvertible_weightFunctor_obj hJ hZ P (.mk (ofAdd (k • m)))
   exact X.grade_rank_of_weight i (k • m) k (by simp [hm])
 
 /-- The factor on the translated flag is `q ^ k` times the original
@@ -69,7 +65,9 @@ theorem ordered_shiftedFlag_scalar
         (X.obj.shiftedFlag i (ιTwistedTotal (Functor.onAdditiveWeights (χ.weightFunctor hJ hZ P))
           (orientedFactor o hN q) m)) := by
   have := isIso_weightAction o hN χ hJ hZ q P X.obj.W m
-  have := weight_invertible χ hJ hZ P m
+  have hL : SheafOfModules.isInvertible Y
+      ((Functor.onAdditiveWeights (χ.weightFunctor hJ hZ P)).obj (Discrete.mk m)) :=
+    χ.isInvertible_weightFunctor_obj hJ hZ P (.mk (ofAdd m))
   apply X.shiftedFlag_scalar
   rw [hb]
   exact boundary_operator o hN χ hJ hZ q P X.obj.W (v i) ev m

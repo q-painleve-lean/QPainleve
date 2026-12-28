@@ -63,18 +63,14 @@ theorem boundary_fixes_flag
 /-- Any two weights of the same degree give equal flags, including all
 intermediate stages in a repeated eigenspace. -/
 theorem shiftedFlag_eq (hv : IsPrimitive (v i))
-    (ev : χ.weightLine hJ hZ (ofAdd (o.intersectionForm (v i))) P ≅ 𝟙_ Y.Modules)
-    (hb : b i = normalized o hN χ hJ hZ q P _ ev)
+    (hb : Limits.imageSubobject (b i) = Limits.imageSubobject (ι (o.intersectionForm (v i))))
     (ht : ∀ s, IsUnit (t i s)) (m m' : Dual ℤ N) (hm : m (v i) = m' (v i)) :
     X.obj.shiftedFlag i (ι m) = X.obj.shiftedFlag i (ι m') := by
   obtain ⟨l, hl⟩ := isPrimitive_def.mp hv
   obtain ⟨k, rfl, _⟩ := o.existsUnique_boundary_shift hN hl m m' hm
   funext s
   rw [shiftedFlag_apply, shiftedFlag_apply]
-  have hi : Limits.imageSubobject (b i) = Limits.imageSubobject (ι (o.intersectionForm (v i))) := by
-    rw [hb, normalized_def]
-    exact imageSubobject_comp_eq_of_epi ev.inv _
   exact (actionImage_add_zsmul F X.obj.W
-    (boundary_fixes_flag o hN χ hJ hZ q P X i hi ht s) m k).symm
+    (boundary_fixes_flag o hN χ hJ hZ q P X i hb ht s) m k).symm
 
 end QPainleve.IntegralTorus

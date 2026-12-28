@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Grade
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Quotient
-import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Tensor
+import QPainleve.AlgebraicGeometry.VectorBundle.Tensor
 
 /-! # The rank of a grade in the orbit of degree zero -/
 
@@ -40,6 +40,15 @@ def gradeShiftIso (k : ℤ) (hk : w m i = k) :
       (X.property.steps.antitone i (Int.le_add_one (le_refl k)))) :=
   actionIntervalIso X.obj.W (j m) (one_le_zero X i) _
     (by rw [X.property.homogeneous, hk, add_comm]) (by rw [X.property.homogeneous, hk, zero_add])
+
+/-- On the quotient projections the grade shift is the homogeneous
+action restricted to the degree-zero stage. -/
+@[reassoc (attr := simp)] theorem whiskerLeft_π_gradeShiftIso_hom (k : ℤ) (hk : w m i = k) :
+    L m ◁ cokernel.π (ofLE _ _ (one_le_zero X i)) ≫ (gradeShiftIso X i m k hk).hom =
+      (filtration X.obj i k).factorThru _ (factors_weightAction X.obj.W (j m)
+        (V := filtration X.obj i 0) (by rw [X.property.homogeneous, hk, zero_add])) ≫
+          cokernel.π (ofLE _ _ (X.property.steps.antitone i (Int.le_add_one (le_refl k)))) := by
+  rw [gradeShiftIso, whiskerLeft_π_actionIntervalIso_hom]
 
 /-- No commutation relation with the boundary operator is needed to
 control the rank. It suffices that the step lies in the orbit of zero. -/

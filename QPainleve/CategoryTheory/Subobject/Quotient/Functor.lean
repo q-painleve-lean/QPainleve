@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Abelian.Exact
+public import Mathlib.CategoryTheory.Subobject.Basic
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 
 /-! # Mapping a quotient between subobjects -/
 

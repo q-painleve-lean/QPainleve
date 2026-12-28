@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Invertible
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Basic
 import QPainleve.CategoryTheory.Monoidal.Mod.WeightAction
 
 /-! # Twisted commutation on the action of a weight space -/
@@ -57,9 +57,7 @@ theorem weightAction_operator_of_mul_comm (r : Γ(Y, ⊤))
   simp only [comp_whiskerRight, Category.assoc, globalSectionsSmul_whiskerRight,
     globalSectionsSmul_naturality_assoc]
   rw [← Category.assoc ((λ_ L).inv ▷ W.X), ← comp_whiskerRight,
-    show (λ_ L).inv ≫ (β_ (𝟙_ Y.Modules) L).hom = (ρ_ L).inv by
-      rw [← cancel_mono (ρ_ L).hom, Category.assoc, braiding_rightUnitor,
-        Iso.inv_hom_id, Iso.inv_hom_id]]
+    leftUnitor_inv_braiding]
 
 /-- Commutation against an entire weight space specializes to any section. -/
 theorem weightAction_operator_of_family {B : Y.Modules} (e : 𝟙_ Y.Modules ⟶ B) (k : B ⟶ A)
