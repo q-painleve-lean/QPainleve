@@ -119,6 +119,13 @@ theorem radical_relationNorm :
   ext x
   simp [LinearMap.mem_ker, LinearMap.ext_iff]
 
+/-- Every relation is orthogonal to the polar radical of the norm. -/
+theorem relationIntersectionForm_eq_zero_of_mem_radical (x : K) {d : K}
+    (hd : d ∈ (relationNorm b v).radical) : relationIntersectionForm b v x d = 0 :=
+  (LinearMap.BilinForm.isSymm_iff.mp
+    (isSymm_relationIntersectionForm b v)).isRefl.apply_eq_zero_of_mem_ker x
+      (radical_relationNorm b v ▸ hd)
+
 /-- Relabeling the charges gives an isometry through the induced kernel equivalence. -/
 theorem relationIntersectionForm_reindex {κ : Type*} [Fintype κ] (e : κ ≃ ι) :
     BilinForm.congr (Fintype.kerLinearCombinationCompEquiv ℤ e v)
@@ -175,9 +182,7 @@ variable {v b} (hl : IsCorootLift v b α l)
 
 include hl in
 theorem orthogonal (hd : d ∈ (relationNorm b v).radical) : l ⬝ᵥ d.val = 0 := by
-  rw [radical_relationNorm, LinearMap.mem_ker] at hd
-  rw [hl, (isSymm_relationIntersectionForm b v).eq, hd]
-  rfl
+  rw [hl, relationIntersectionForm_eq_zero_of_mem_radical b v _ hd, neg_zero]
 
 end IsCorootLift
 

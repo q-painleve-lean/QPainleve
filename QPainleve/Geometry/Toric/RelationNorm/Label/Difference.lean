@@ -52,11 +52,9 @@ theorem polarBilin_labelDifference (h : v i = v j) (x : K) :
 /-- Every radical relation is constant on the fibres of the label map. -/
 theorem eq_of_mem_radical_of_eq (h : v i = v j) {d : K} (hd : d ∈ (relationNorm b v).radical) :
     d.val i = d.val j := by
-  rw [radical_relationNorm, LinearMap.mem_ker] at hd
   apply sub_eq_zero.mp
-  rw [← relationIntersectionForm_labelDifference v b h.symm,
-    (isSymm_relationIntersectionForm b v).eq, hd]
-  rfl
+  rw [← relationIntersectionForm_labelDifference v b h.symm]
+  exact relationIntersectionForm_eq_zero_of_mem_radical b v _ hd
 
 theorem isCorootLift_labelDifference (h : v i = v j) :
     IsCorootLift v b (labelDifference v h) (labelDifference v h).val := by

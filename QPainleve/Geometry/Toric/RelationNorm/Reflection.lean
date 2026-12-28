@@ -70,16 +70,16 @@ theorem relationReflection_apply (x : K) :
     (LinearMap.BilinForm.isSymm_iff.mp (isSymm_relationIntersectionForm (Classical.choice hN) v))
     x y
 
-theorem relationNorm_reflection (x : K) : relationNorm b v (s x) = relationNorm b v x := by
+@[simp high] theorem relationNorm_reflection (x : K) :
+    relationNorm b v (s x) = relationNorm b v x := by
   simpa only [relationIntersectionForm_self, neg_inj] using
     relationIntersectionForm_reflection v hα b x x
 
 include b in
 theorem relationReflection_of_mem_radical {d : K} (hd : d ∈ (relationNorm b v).radical) :
     s d = d := by
-  rw [radical_relationNorm, LinearMap.mem_ker] at hd
-  rw [relationReflection_apply v hα b, (isSymm_relationIntersectionForm b v).eq, hd]
-  simp
+  rw [relationReflection_apply v hα b,
+    relationIntersectionForm_eq_zero_of_mem_radical b v _ hd, zero_smul, add_zero]
 
 @[simp] theorem relationReflection_mem_roots_iff (x : K) :
     s x ∈ relationRoots v ↔ x ∈ relationRoots v := by
