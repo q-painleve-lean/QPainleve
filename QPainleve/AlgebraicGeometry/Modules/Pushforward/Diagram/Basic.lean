@@ -41,27 +41,6 @@ variable {J : Type*} [Category* J] {X Y : J ⥤ Scheme.{u}} (p : X ⟶ Y)
     (M : P.Obj i) :
     (diagramPushforwardIso p P h a).inv.app M = @inv _ _ _ _ _ (h a M) := by rfl
 
-/-- The subcategory pullback constraints commute with the comparison. -/
-theorem diagramPushforwardIso_comp {i j k : LocallyDiscrete Jᵒᵖ}
-    (a : i ⟶ j) (b : j ⟶ k) (M : P.fullsubcategory.obj i) :
-    (diagramPushforwardIso p P h (a ≫ b)).hom.app M ≫
-        ((P.prop k).ι ⋙ pushforward (p.app k.as.unop)).map
-          ((P.fullsubcategory.mapComp a b).hom.toNatTrans.app M) =
-      ((overDiagram Y).mapComp a b).hom.toNatTrans.app
-        (((P.prop i).ι ⋙ pushforward (p.app i.as.unop)).obj M) ≫
-        ((overDiagram Y).map b).toFunctor.map ((diagramPushforwardIso p P h a).hom.app M) ≫
-          (diagramPushforwardIso p P h b).hom.app ((P.fullsubcategory.map a).toFunctor.obj M) := by
-  exact diagramBaseChange_comp p a b M.obj
-
-/-- The identity comparison on the chosen full subcategory. -/
-theorem diagramPushforwardIso_id (i : LocallyDiscrete Jᵒᵖ) (M : P.fullsubcategory.obj i) :
-    (diagramPushforwardIso p P h (𝟙 i)).hom.app M ≫
-        ((P.prop i).ι ⋙ pushforward (p.app i.as.unop)).map
-          ((P.fullsubcategory.mapId i).hom.toNatTrans.app M) =
-      ((overDiagram Y).mapId i).hom.toNatTrans.app
-        (((P.prop i).ι ⋙ pushforward (p.app i.as.unop)).obj M) := by
-  exact diagramBaseChange_id p i M.obj
-
 /-- Direct image on any pullback-stable class of modules on which all the
 canonical base change maps are isomorphisms. No hypothesis on the other
 modules or on the ambient morphisms is required. -/
@@ -71,8 +50,9 @@ modules or on the ambient morphisms is required. -/
     (F := P.fullsubcategory) (G := overDiagram Y)
     (fun i ↦ ((P.prop i).ι ⋙ pushforward (p.app i.as.unop)))
     (fun a ↦ diagramPushforwardIso p P h a)
-    (diagramPushforwardIso_id p P h)
-    (@diagramPushforwardIso_comp _ _ _ _ p P _ h)
+    (fun i M ↦ by with_unfolding_all exact diagramBaseChange_id p i M.obj)
+    (fun a b M ↦ by
+      with_unfolding_all exact diagramBaseChange_comp p a b M.obj)
 
 @[simp] theorem diagramPushforward_app_toFunctor (i : LocallyDiscrete Jᵒᵖ) :
     ((diagramPushforward p P h).app i).toFunctor =

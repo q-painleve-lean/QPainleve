@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Diagram.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Diagram.Invertible
 public import QPainleve.AlgebraicGeometry.Morphisms.Separated.Graph
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Preimmersion.Line
-public import QPainleve.CategoryTheory.Bicategory.LocallyDiscrete
+public import Mathlib.CategoryTheory.Groupoid.Discrete
 public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Core
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.BaseChange
 
