@@ -5,14 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Algebra.Homology.ShortComplex.ShortExact
+public import QPainleve.CategoryTheory.Subobject.Quotient.Interval
 import TauCeti.CategoryTheory.Subobject.Image
 
 /-! # The image of an intermediate subobject in a quotient -/
 
 public noncomputable section
 
-open CategoryTheory.Limits TauCeti
+open CategoryTheory.Limits
 
 namespace CategoryTheory.Subobject
 
@@ -26,11 +26,9 @@ private abbrev quotientMap :=
   cokernel.desc (ofLE U V h) (a) (by rw [← Category.assoc, ofLE_arrow, cokernel.condition])
 
 private theorem mono_quotientMap : Mono (quotientMap h) := by
-  have hm := (cokernelCompSequence_shortExact (ofLE U V h) V.arrow).mono_f
-  let i := cokernelIsoOfEq (ofLE_arrow h)
-  have he : quotientMap h = (cokernelCompSequence (ofLE U V h) V.arrow).f ≫ i.hom := by
+  have he : quotientMap h = (intervalKernelIso h).hom ≫ kernel.ι (quotientProjection h) := by
     apply (cancel_epi (cokernel.π (ofLE U V h))).mp
-    simp [quotientMap, i]
+    simp [quotientMap]
   rw [he]
   infer_instance
 
