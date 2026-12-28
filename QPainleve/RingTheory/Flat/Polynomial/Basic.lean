@@ -37,9 +37,9 @@ theorem Module.flat_iff_isSMulRegular_of_equiv_polynomial [IsAlgClosed K]
     obtain ⟨p, rfl⟩ := e.surjective a
     by_cases hn : p = 0
     · exact .inl (by simp [hn])
-    have hi := ((IsAlgClosed.splits p).isSMulRegular_iff (M := M) (isUnit_iff_ne_zero.mpr
-      (leadingCoeff_ne_zero.mpr hn)) e.toMonoidHom).mpr
-      (fun c _ ↦ h c)
+    have hu := isUnit_C.mpr (isUnit_iff_ne_zero.mpr (leadingCoeff_ne_zero.mpr hn))
+    have hi := ((IsAlgClosed.splits p).isSMulRegular_iff e.toMonoidHom
+      ((hu.map e.toMonoidHom).isSMulRegular M)).mpr (fun c _ ↦ h c)
     exact .inr (hi (hx.trans (smul_zero _).symm))
 
 /-- Flatness on the scalar extension of an affine line can be checked
