@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.Word.Basic
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.Transport
 import QPainleve.Geometry.Toric.Fan.Logarithmic.Reframe
 
@@ -95,10 +96,8 @@ theorem exists_reframe_of_latticeEquiv (U : OrderedToricModel A m)
       simpa only [w, Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id_assoc, hB, U.hom_def,
         Category.assoc] using hbase.symm)
   have pole : D.comap w.hom = T.2.boundaryι.ker := by
-    have hker : T.2.boundaryι.ker.comap g.hom = U.tower.2.boundaryι.ker := by
-      rw [← Scheme.Hom.ker_comp_of_isIso (f :=
-        (f.boundaryIso k₀ inferInstance B.isComplete.nonempty_cones).hom) (g := T.2.boundaryι),
-        ← hgB, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+    have hker : T.2.boundaryι.ker.comap g.hom = U.tower.2.boundaryι.ker :=
+      Scheme.Hom.comap_ker_of_comp_eq hgB
     simp only [w, Iso.trans_hom, Iso.symm_hom]
     rw [comap_comp, U.pole_eq, ← hker, ← comap_comp, Iso.inv_hom_id, comap_id]
   let W : OrderedToricModel B m :=

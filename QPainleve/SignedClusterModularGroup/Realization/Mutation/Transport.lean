@@ -7,6 +7,7 @@ module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Mutation.Basic
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Mutation.CycleAction
 
 /-!
@@ -152,8 +153,8 @@ private def transportMutation (e : (A).1 ≅ (B).1)
       component_zero := ?_
       marked_pullback := ?_
       evaluation_eq := MarkedSurface.withEvaluation_evaluation _ _ }
-  · have ht : (ιA).ker.comap e.inv = (ιB).ker := by
-      rw [← (ιB).comap_ker_comp_of_isClosedImmersion e.inv, hboundary, Scheme.Hom.ker_comp_of_isIso]
+  · have ht : (ιA).ker.comap e.inv = (ιB).ker :=
+      Scheme.Hom.comap_ker_of_comp_eq hboundary
     have h := congrArg (·.preimage e.inv.continuous) p.support_comap
     rwa [← support_comap, ← support_comap, ht, ← comap_comp] at h
   · have h := (u).apply_componentGenericPoint T₀ T₁ o₀

@@ -13,6 +13,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.Prime
 public import QPainleve.Geometry.Toric.Fan.Picard.BoundaryQuotient
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
@@ -327,9 +328,7 @@ theorem pullback_numbered_boundaryPrime_eq_strictRayBoundaryClass
     Additive.ofMul (pullback e.hom (primeDivisorClass (D.boundaryPrimeEmbedding
       (A.boundaryPrimeEquiv hD j')))) = strictRayBoundaryClass k hΦ rankTwo J hJ ρ := by
   have he : D.comap e.hom = (ι).ker := by
-    have hk : ((ι) ≫ e.hom).ker = D := by
-      rw [← heB, Scheme.Hom.ker_comp_of_isIso, D.ker_subschemeι]
-    rw [← hk, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+    simpa only [D.ker_subschemeι] using Scheme.Hom.comap_ker_of_comp_eq heB.symm
   have hpoint : (internalBlowupBoundaryPrimeEquiv k hΦ b s c ρ).val =
       (ι) (C.componentGenericPoint j) := by
     rw [internalBlowupBoundaryPrime_val, Scheme.NodalCycleNumbering.componentGenericPoint_def, hρ]

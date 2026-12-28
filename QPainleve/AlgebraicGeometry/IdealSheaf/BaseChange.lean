@@ -5,11 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 public import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.SubschemeMap
+import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
 
 /-!
 # Closed subschemes under base change
@@ -44,6 +46,14 @@ theorem map_hom_eq_comap_inv {X Y : Scheme.{u}} (I : X.IdealSheafData) (e : X �
     I.map e.hom = I.comap e.inv := by
   conv_rhs =>
     rw [← I.comap_map_of_isClosedImmersion_comp e.hom, ← comap_comp, e.inv_hom_id, comap_id]
+
+/-- In a commuting square, pulling the target kernel back along a closed immersion
+recovers the source kernel if the map of domains is scheme-theoretically dominant. -/
+theorem _root_.AlgebraicGeometry.Scheme.Hom.comap_ker_of_comp_eq
+    {W X Y Z : Scheme.{u}} {j : W ⟶ X} {d : W ⟶ Y} {g : X ⟶ Z} {i : Y ⟶ Z}
+    [IsClosedImmersion g] [IsSchemeTheoreticallyDominant d] (h : j ≫ g = d ≫ i) :
+    i.ker.comap g = j.ker := by
+  rw [← j.comap_ker_comp_of_isClosedImmersion g, h, Hom.ker_comp_of_isSchemeTheoreticallyDominant]
 
 /-- An isomorphism identifying the defining ideals of two closed immersions
 restricts to an isomorphism of their sources. -/

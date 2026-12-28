@@ -13,7 +13,7 @@ import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 import QPainleve.AlgebraicGeometry.RelativeProj.CoordinateFibers
 import QPainleve.AlgebraicGeometry.RelativeProj.DisjointSections.Geometric
 import QPainleve.AlgebraicGeometry.RelativeProj.Ruling.Isomorphism
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 
 /-!
@@ -220,14 +220,11 @@ theorem exists_iso_split_relativeProj_of_disjoint_sections_and_fibers
     simp only [i, Iso.trans_hom, Iso.symm_hom, ← h₀, Category.assoc, Iso.hom_inv_id_assoc, hs']
   have hti : t ≫ i.hom = g.hom ≫ σ[a,b;1] := by
     simp only [i, Iso.trans_hom, Iso.symm_hom, ← h₁, Category.assoc, Iso.hom_inv_id_assoc, ht']
-  have hker (s' : P ⟶ X) (t' : P ⟶ A[B[a,b]].relativeProj) (h : s' ≫ i.hom = g.hom ≫ t') :
-      t'.ker.comap i.hom = s'.ker := by
-    rw [← s'.comap_ker_comp_of_isClosedImmersion i.hom, h, ker_comp_of_isIso]
   have hyi : (c[0].ker.comap π[a,b]).comap i.hom = y.ker.comap f := by
     rw [hu', comap_comp, hy', ← comap_comp, hπ]
   have hzi : (c[1].ker.comap π[a,b]).comap i.hom = z.ker.comap f := by
     rw [hu', comap_comp, hz', ← comap_comp, hπ]
   refine ⟨a, b, g, i, hg, hi, hsi, hti, ?_⟩
-  simp only [comap_mul, hker s _ hsi, hker t _ hti, hyi, hzi]
+  simp only [comap_mul, comap_ker_of_comp_eq hsi, comap_ker_of_comp_eq hti, hyi, hzi]
 
 end AlgebraicGeometry.Scheme.Hom

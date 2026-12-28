@@ -99,7 +99,7 @@ theorem comap_ker_arrowIso (e : A ≅ B) :
   have hw : d.hom ≫ B.hom.left = A.hom.left ≫ g.hom :=
     congrArg Over.Hom.left (Arrow.w e.hom)
   change B.hom.left.ker.comap g.hom = _
-  rw [← A.hom.left.comap_ker_comp_of_isClosedImmersion g.hom, ← hw, Scheme.Hom.ker_comp_of_isIso]
+  exact Scheme.Hom.comap_ker_of_comp_eq hw.symm
 
 /-- Isomorphisms of closed immersions correspond to isomorphisms of their image
 inclusions over the base. -/

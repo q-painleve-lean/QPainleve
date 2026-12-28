@@ -11,6 +11,7 @@ public import QPainleve.Geometry.Toric.Fan.Logarithmic.StarFactorization
 public import QPainleve.Geometry.Toric.Fan.Mutation.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Mutation.TargetModel
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 
 /-!
@@ -133,8 +134,7 @@ theorem exists_ordered_toric_mutation_model_of_factorization
     refine ⟨n, rfl, k, hk, hu, hfirst, g, ?_, ?_, hq.trans ?_, hb, hpic⟩
     · rw [htarget]
       exact g.inv_hom_id_assoc _
-    · have hker := (Scheme.Hom.comap_ker_comp_of_isClosedImmersion U.2.boundaryι g.hom).symm
-      rw [hb, Scheme.Hom.ker_comp_of_isIso] at hker
+    · have hker := (Scheme.Hom.comap_ker_of_comp_eq hb).symm
       have htargetBoundary := congrArg (fun I ↦ I.comap g.inv) (hP.trans hker)
       rw [← comap_comp, ← comap_comp, Iso.inv_hom_id, comap_id] at htargetBoundary
       exact htargetBoundary

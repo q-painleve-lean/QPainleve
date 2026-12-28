@@ -116,10 +116,7 @@ theorem exists_ordered_toric_model_of_boundary_contraction [IsAlgClosed k]
       simp [e]
     exact hh.symm ▸ hg
   · rw [← Category.assoc, hproj, ← ha, ← reassoc_of% hg.hom_toBase, Iso.inv_hom_id_assoc]
-  · have hk :
-        ((internalBlowupTower k b (Prod.fst ∘ z) (Prod.snd ∘ z)).2.boundaryι ≫ e.hom).ker = D := by
-      rw [← heB, Scheme.Hom.ker_comp_of_isIso, D.ker_subschemeι]
-    rw [← hk, Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+  · simpa only [D.ker_subschemeι] using Scheme.Hom.comap_ker_of_comp_eq heB.symm
   · rw [pullback_comp, hproj, ← hg.pullback_exceptionalClass j, pullback_comp,
       Iso.inv_hom_id, pullback_id]
 
