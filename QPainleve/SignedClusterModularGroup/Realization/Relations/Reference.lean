@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Cluster.Word.LoopComparison.List
-public import QPainleve.SignedClusterModularGroup.Realization.Presentation
+public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Reference
 public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
@@ -169,3 +169,28 @@ theorem compareSignedLoopLists_eq_some_iff_xPullback_eq {p₀ : fiber[M₀,c₀]
 end IsSignedLoopComparisonInput
 
 end QPainleve.SignedClusterModularGroup.CompleteToricPresentation
+
+namespace QPainleve.SignedClusterModularGroup.MarkedReferenceFiber
+
+variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
+variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
+  {X : Scheme} [X.Over (Spec (.of k₀))] [IsIntegral X] [X.IsProjectiveOver k₀]
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] {D : X.IdealSheafData}
+  [PrestableFamily (D.subscheme ↘ Spec (.of k₀))]
+  {L : Type} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+  {A : Scheme.NodalCycleNumbering (X := D.subscheme)
+    (Empty.elim : Empty → (D.subscheme ↘ Spec (.of k₀)).smoothLocus) n}
+  {μ : B.IsometryEquiv (Chow.intersectionBilinForm k₀ X)}
+  (R : MarkedReferenceFiber k₀ i b r A μ)
+
+/-- The reference contraction certifies its seed and order table for signed loop comparison. -/
+theorem comparisonInput :
+    letI := R.presentation.complete.nonempty_cones
+    letI := R.presentation.prestable
+    letI := R.presentation.neZero
+    R.presentation.IsSignedLoopComparisonInput R.contraction R.exchangeMatrix
+      R.contraction.numberedBoundaryOrders :=
+  ⟨Fan.rayExchangeMatrix_matrix b R.presentation.rays, rfl⟩
+
+end QPainleve.SignedClusterModularGroup.MarkedReferenceFiber

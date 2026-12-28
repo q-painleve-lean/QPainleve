@@ -43,6 +43,25 @@ theorem rayChargeMap_eq_linearCombination [Fintype ι] (s : ι → Φ.Ray) :
   ext j
   simp
 
+section
+
+variable [Fintype ι] (s : ι → Φ.Ray)
+
+local notation "W" =>
+  LinearMap.ker (Fintype.linearCombination ℤ (Ray.primitiveGenerator (Phi := Φ) ∘ s))
+
+/-- The charge kernel of a fan marking is the relation module on the same labels. -/
+def rayChargeKernelEquiv : (rayChargeMap s).ker ≃ₗ[ℤ] W :=
+  LinearEquiv.ofEq _ _ (congrArg LinearMap.ker (rayChargeMap_eq_linearCombination s))
+
+@[simp] theorem rayChargeKernelEquiv_apply (x : (rayChargeMap s).ker) :
+    (rayChargeKernelEquiv s x).val = x.val := (rfl)
+
+@[simp] theorem rayChargeKernelEquiv_symm_apply (x : W) :
+    ((rayChargeKernelEquiv s).symm x).val = x.val := (rfl)
+
+end
+
 /-- Lifting the labeled rays through a subdivision leaves their charges unchanged. -/
 @[simp]
 theorem IsSubdivision.rayChargeMap_liftRay [Finite ι] {Ω : Fan i} (h : Ω.IsSubdivision Φ)

@@ -6,19 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Orthogonal
-public import QPainleve.Geometry.Toric.Fan.Picard.ChargeKernel
 public import QPainleve.Geometry.Toric.Fan.Picard.NodalDescent
-public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
+public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Relation
 
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Fin.Tuple.Reflection
-import QPainleve.Algebra.Cluster.ChargeKernel.Index
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Numerical
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
-import QPainleve.Geometry.Toric.Fan.Picard.Norm.Congruence
-import QPainleve.LinearAlgebra.BilinearForm.Prod
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
-import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 
 /-!
 # The boundary orthogonal lattice of a toric presentation
@@ -350,38 +344,6 @@ theorem chargeKernelIntersectionForm_eq_internal (x y : (rayChargeMap s).ker) :
     map_zero, add_zero]
 
 include hJ hT he hD in
-/-- In charge coordinates on the original surface, the norm is the negative sum of the
-squared coordinates minus the determinant sum in clockwise order on the presenting fan.
-The orders are read from any positive cyclic ray numbering. -/
-theorem chargeKernelIntersectionForm_norm_eq_sum_det (b : Module.Basis (Fin 2) ℤ N)
-    (hc : Φ.IsComplete) {r : ℕ} [NeZero r] (u : ZMod r ≃ Φ.Ray)
-    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
-      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
-    (x : (rayChargeMap s).ker) :
-    chargeKernelIntersectionForm k hΦ hdim s m hm hprim c J hJ hT e he hD x x =
-      -(∑ k, x.val k ^ 2) - ∑ k, ∑ l with (u.symm (s l)).val < (u.symm (s k)).val,
-        b.detDualEquiv (s k).primitiveGenerator (s l).primitiveGenerator * x.val k * x.val l := by
-  let := isPerfPair_internal_markedForm k hΦ hdim s m hm hprim c J hJ hT e he
-  let y := (boundaryOrthogonalEquivChargeKernel k hΦ s B₁).symm x
-  have h := boundary_orthogonal_norm_eq_sum_det k b hΦ hc u hu s y
-  rw [chargeKernelIntersectionForm_eq_internal k hΦ hdim s m hm hprim c J hJ hT e he hD x x]
-  simpa only [y, boundaryOrthogonalEquivChargeKernel_symm_snd, Pi.neg_apply, neg_sq, mul_neg,
-    neg_mul, neg_neg] using h
-
-include hJ hT he hD in
-/-- The square of a charge relation on the original surface is congruent to the
-negative sum of its coordinate squares modulo every common divisor of the charge
-determinants. The congruence survives the nodal contractions. -/
-theorem chargeKernelIntersectionForm_norm_modEq (b : Module.Basis (Fin 2) ℤ N)
-    (hc : Φ.IsComplete) (x : (rayChargeMap s).ker) {a : ℤ}
-    (ha : ∀ j k, a ∣ b.detDualEquiv (s j).primitiveGenerator (s k).primitiveGenerator) :
-    chargeKernelIntersectionForm k hΦ hdim s m hm hprim c J hJ hT e he hD x x ≡
-      -∑ j, x.val j ^ 2 [ZMOD a] := by
-  rw [chargeKernelIntersectionForm_eq_internal k hΦ hdim s m hm hprim c J hJ hT e he hD x x]
-  let := isPerfPair_internal_markedForm k hΦ hdim s m hm hprim c J hJ hT e he
-  exact boundaryOrthogonalEquivChargeKernel_symm_norm_modEq k b hΦ hc s x ha
-
-include hJ hT he hD in
 /-- In the internal model, the charge pairing is the intersection of the toric coordinates
 minus the dot product of the charge vectors. The same comparison applies to self-intersections. -/
 theorem chargeKernelIntersectionForm_eq_classIntersectionNumber_sub_dotProduct
@@ -410,56 +372,51 @@ theorem chargeKernelIntersectionForm_eq_classIntersectionNumber_sub_dotProduct
     Pi.neg_apply, neg_mul_neg, Pi.zero_apply, zero_mul, Finset.sum_const_zero, neg_zero,
     add_zero, sub_eq_add_neg, chargeKernelIntersectionForm_apply] using hp.symm
 
-section Isotropic
+open QPainleve.Toric
 
-variable (hc : Φ.IsComplete)
+local notation "a" => (Ray.primitiveGenerator (Phi := Φ) ∘ s)
 
-local notation "v" => rayChargeMap s
-local notation "Q" => chargeKernelIntersectionForm k hΦ hdim s m hm hprim c J hJ hT e he hD
+omit [Nonempty Φ.cones] [(Φ.finiteFanScheme k).IsProjectiveOver k] in
+include hJ hT he hD in
+/-- The pairing transported from the original surface agrees on all pairs of
+relations with the form of the labeled charges. The comparison uses the identity
+on label coordinates and requires no choice of cyclic ray numbering. -/
+theorem chargeKernelIntersectionForm_eq_relationIntersectionForm
+    (b : Module.Basis (Fin 2) ℤ N) (hc : Φ.IsComplete) :
+    letI := hc.nonempty_cones
+    letI := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+    LinearMap.BilinForm.congr (rayChargeKernelEquiv s)
+      (chargeKernelIntersectionForm k hΦ hdim s m hm hprim c J hJ hT e he hD) =
+      relationIntersectionForm b a := by
+  let := hc.nonempty_cones
+  let := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+  let := isPerfPair_internal_markedForm k hΦ hdim s m hm hprim c J hJ hT e he
+  ext x y
+  rw [LinearMap.BilinForm.congr_apply, chargeKernelIntersectionForm_eq_internal]
+  exact LinearMap.congr_fun₂
+    (boundaryOrthogonalEquivChargeKernel_symm_intersection k b hΦ hc s) x y
 
-include hΦ hc hJ hT he hD in
-/-- The sum of the squared coordinates of an isotropic charge relation is divisible by the
-charge index. For infinite index, whose index is zero, the sum itself vanishes. -/
-theorem chargeIndex_dvd_sum_sq_of_isotropic (x : (v).ker) (hx : Q x x = 0) :
-    ((v).range.toAddSubgroup.index : ℤ) ∣ ∑ j, x.val j ^ 2 := by
-  have := Φ.lattice.free
-  have := Φ.lattice.finite
-  let b := Module.finBasisOfFinrankEq ℤ N hdim
-  let ω : LinearMap.BilinForm ℤ N := b.detDualEquiv.toLinearMap
-  have hω : ω.IsAlt := b.detDualEquiv_self
-  have hb : ω (b 0) (b 1) = 1 := b.detDualEquiv_apply_basis_zero_one
-  have hindex := (v).index_range_eq_gcd_chargeExchangeMatrix b hω hb
-  have hd (j k : Fin n) :
-      ((v).range.toAddSubgroup.index : ℤ) ∣
-        b.detDualEquiv (s j).primitiveGenerator (s k).primitiveGenerator := by
-    rw [← Int.natAbs_dvd_natAbs, Int.natAbs_natCast, hindex]
-    simpa only [QPainleve.Cluster.chargeExchangeMatrix_apply, rayChargeMap_single, ω,
-      LinearEquiv.coe_toLinearMap] using
-      (Finset.gcd_dvd (f := fun jk : Fin n × Fin n ↦
-        (QPainleve.Cluster.chargeExchangeMatrix ω v jk.1 jk.2).natAbs)
-        (Finset.mem_univ (j, k)))
-  have hnorm := chargeKernelIntersectionForm_norm_modEq k hΦ hdim s m hm hprim c J hJ
-    hT e he hD b hc x hd
-  rw [hx, Int.modEq_comm, Int.modEq_zero_iff_dvd, dvd_neg] at hnorm
-  exact hnorm
-
-include hΦ hc hJ hT he hD in
-/-- A nonzero isotropic class in the transported Picard form forces the charge image to
-have rank two. This applies without assuming that the boundary classes form a cycle. -/
-theorem finrank_rayChargeMap_range_of_isotropic {x : (v).ker} (hx : x ≠ 0) (hxx : Q x x = 0) :
-    Module.finrank ℤ (v).range = 2 := by
-  have := Φ.lattice.free
-  have := Φ.lattice.finite
-  have hindex : (v).range.toAddSubgroup.index ≠ 0 := by
-    intro hz
-    have hs := chargeIndex_dvd_sum_sq_of_isotropic k hΦ hdim s m hm hprim c J hJ hT e he hD hc x hxx
-    rw [hz, Nat.cast_zero, zero_dvd_iff] at hs
-    exact hx (Subtype.ext (funext fun j ↦
-      (Finset.sum_sq_eq_zero_iff _ _).mp hs j (Finset.mem_univ j)))
-  have hfinite := AddSubgroup.index_ne_zero_iff_finite.mp hindex
-  exact ((v).range.finiteQuotient_iff.mp hfinite).trans hdim
-
-end Isotropic
+omit [Nonempty Φ.cones] [(Φ.finiteFanScheme k).IsProjectiveOver k] in
+include hJ hT he hD in
+/-- The square of a relation lifted to the original surface is the negative sum of
+squares modulo every common divisor of the determinants on its support. -/
+theorem markedChargeKernelLift_square_modEq
+    (b : Module.Basis (Fin 2) ℤ N) (hc : Φ.IsComplete)
+    (x : LinearMap.ker (Fintype.linearCombination ℤ a)) {l : ℤ}
+    (hl : ∀ i j, x.val i ≠ 0 → x.val j ≠ 0 → l ∣ b.detDualEquiv (a i) (a j)) :
+    letI := hc.nonempty_cones
+    letI := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+    let y := (q).symm ((rayChargeKernelEquiv s).symm x)
+    A₀ y.val y.val ≡ -(∑ i, x.val i ^ 2) [ZMOD l] := by
+  intro y
+  have H := LinearMap.congr_fun₂
+    (chargeKernelIntersectionForm_eq_relationIntersectionForm k hΦ hdim s m hm hprim c
+      J hJ hT e he hD b hc) x x
+  rw [LinearMap.BilinForm.congr_apply, chargeKernelIntersectionForm_apply,
+    relationIntersectionForm_self, relationNorm_apply] at H
+  rw [H]
+  apply Int.ModEq.neg
+  exact Int.modEq_iff_dvd.mpr (dvd_sum_sq_sub_chargeNorm b a _ x.val fun i j _ ↦ hl i j)
 
 end TauCeti.Toric.Fan
 

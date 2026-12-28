@@ -8,13 +8,10 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
-public import QPainleve.Geometry.Toric.Fan.Picard.Norm.Relation
 public import QPainleve.Geometry.Toric.Fan.Rationality
-public import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
 import QPainleve.LinearAlgebra.BilinearForm.Radical.Basic
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
-import TauCeti.LinearAlgebra.QuadraticForm.Radical
 
 /-!
 # The primitive relation marked by a boundary cycle
@@ -66,7 +63,6 @@ local notation "fX" => (X ↘ Spec (CommRingCat.of F))
 
 local notation "M" =>
   Scheme.Opens.primeDivisorSpanCompl (Closeds.compl (Scheme.IdealSheafData.support D))
-local notation "v" => rayChargeMap s
 local notation "q" =>
   picardBoundaryOrthogonalEquivChargeKernel F hΦ rankTwo s m hm hprim c J hJ hT e he hD
 
@@ -86,24 +82,6 @@ local notation "hRat" =>
   IsClosedPointTower.isRationalOver_of_common_resolution
     (isClosedPointTower_alongBoundary_binomialCenters F rankTwo s m hm hprim c J hJ)
     (IsPointTowerWith.isClosedPointTower hT) (s := fZ) (t := fX) e he
-
-include hΦ b hc hJ hT he hD in
-/-- The diagonal of the transported charge pairing is the negative of the relation
-norm in the chosen orientation. A compatible numbering of all rays exists even if
-the labeled rays do not meet every cone. -/
-theorem chargeKernelIntersectionForm_eq_neg_relationNorm
-    (y : (v).ker) :
-    let : SmoothOfRelativeDimension 2 fZ := smoothZ
-    let : Scheme.IsRationalOver fX := hRat
-    let : LinearMap.IsPerfPair A := Chow.isPerfPair_intersectionBilinForm_of_isRationalOver F X
-    let : (Φ.finiteFanScheme F).IsProjectiveOver F := hproj
-    chargeKernelIntersectionForm F hΦ rankTwo s m hm hprim c J hJ hT e he hD y y =
-      -relationNorm b a ⟨y.val, by rw [← rayChargeMap_eq_linearCombination]; exact y.property⟩ := by
-  intro hSmooth hRational hPair hProjective
-  obtain ⟨n, hn, u, hu⟩ := exists_cyclicRayNumbering b hΦ hc
-  rw [chargeKernelIntersectionForm_eq_internal F hΦ rankTwo s m hm hprim c J hJ hT e he hD y y]
-  let := isPerfPair_internal_markedForm F hΦ rankTwo s m hm hprim c J hJ hT e he
-  exact boundaryOrthogonalEquivChargeKernel_symm_norm F b hΦ hc u hu s y
 
 variable {k : ℕ} [NeZero k] (C : ZMod k → Pic(X))
   (hGram : ∀ j l : ZMod k, Chow.intersectionBilinForm F X (C j) (C l) =
@@ -139,17 +117,14 @@ theorem exists_primitive_radical_relation_of_cycle
   let : Module.Finite ℤ (Pic(X)) := X.finite_picard_of_isRationalOver F
   let hperfect : LinearMap.IsPerfPair A :=
     Chow.isPerfPair_intersectionBilinForm_of_isRationalOver F X
-  let j : (v).ker ≃ₗ[ℤ] K :=
-    LinearEquiv.ofEq _ _ (congrArg LinearMap.ker (rayChargeMap_eq_linearCombination s))
   let : (Φ.finiteFanScheme F).IsProjectiveOver F := hproj
-  let p := (q).trans j
+  let p := (q).trans (rayChargeKernelEquiv s)
   have hnorm (x : K) :
       (-relationNorm b a) x = A (p.symm x).val (p.symm x).val := by
-    let y := j.symm x
-    have hh := chargeKernelIntersectionForm_eq_neg_relationNorm
-      F hΦ b hc s m hm hprim c J hJ hT e he hD y
-    dsimp only at hh
-    rw [chargeKernelIntersectionForm_apply] at hh
+    have hh := LinearMap.congr_fun₂ (chargeKernelIntersectionForm_eq_relationIntersectionForm
+      F hΦ rankTwo s m hm hprim c J hJ hT e he hD b hc) x x
+    rw [LinearMap.BilinForm.congr_apply, chargeKernelIntersectionForm_apply,
+      relationIntersectionForm_self] at hh
     exact hh.symm
   have hB := Chow.isSymm_intersectionBilinForm F X
   have hrad : M ⊓ (A).orthogonal M = ℤ ∙ δ := by
@@ -165,6 +140,7 @@ theorem exists_primitive_radical_relation_of_cycle
     apply hp.map_of_saturated (f := (K).subtype.toAddMonoidHom) Subtype.val_injective
     rw [← LinearMap.range_toAddSubgroup, Submodule.range_subtype, LinearMap.ker_toAddSubgroup]
     exact AddSubmonoid.ker_saturated _
-  · exact congrArg Subtype.val (p.apply_symm_apply d)
+  · simpa only [p, LinearEquiv.trans_apply, rayChargeKernelEquiv_apply] using
+      congrArg Subtype.val (p.apply_symm_apply d)
 
 end TauCeti.Toric.Fan

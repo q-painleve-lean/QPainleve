@@ -6,11 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
+public import TauCeti.AlgebraicGeometry.Morphisms.Contraction.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import TauCeti.AlgebraicGeometry.Descent.Contraction.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Epi
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 
 /-!
 # Descent along towers of closed point blowups
@@ -31,12 +33,33 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+namespace TauCeti.AlgebraicGeometry.BlowupTower
+
+variable {X Y Z S : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
+
+namespace IsRegularPointTower
+
+variable [IsLocallyNoetherian X] (hT : IsRegularPointTower X T)
+
+include hT
+
+/-- A tower of blowups at regular closed points of local dimension two is a contraction. -/
+theorem isContraction_toBase : IsContraction T.toBase where
+  toIsProper := T.isProper_toBase
+  isIso_app := hT.isIso_app_toBase
+
+/-- Integrality descends from the top of a regular point tower by schematic dominance. -/
+theorem isIntegral_base [IsIntegral Y] : IsIntegral X := by
+  have := hT.isContraction_toBase
+  exact T.toBase.isIntegral_of_isSchemeTheoreticallyDominant
+
+end IsRegularPointTower
+
+namespace IsClosedPointTower
 
 open QPainleve
 
 variable {k : Type u} [Field k]
-variable {X Y Z S : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
 variable (hT : IsClosedPointTower X T) (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f]
 
 include hT f
@@ -44,8 +67,13 @@ include hT f
 private theorem isContraction_toBase : IsContraction T.toBase := by
   have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
   have := LocallyOfFiniteType.isLocallyNoetherian f
-  exact { toIsProper := T.isProper_toBase,
-          isIso_app := (hT.isRegularPointTower f).isIso_app_toBase }
+  exact (hT.isRegularPointTower f).isContraction_toBase
+
+/-- A smooth surface is integral if a tower of blowups at closed points over it is integral. -/
+theorem isIntegral_base [IsIntegral Y] : IsIntegral X := by
+  have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
+  have := LocallyOfFiniteType.isLocallyNoetherian f
+  exact (hT.isRegularPointTower f).isIntegral_base
 
 /-- The projection of a closed point blowup tower of a smooth surface is an epimorphism. -/
 theorem epi_toBase : Epi T.toBase := by
@@ -79,4 +107,6 @@ theorem existsUnique_comp_eq_toBase_over (g : Y ⟶ Z) (p : X ⟶ S) (q : Z ⟶ 
   refine ⟨h, ⟨hh, (cancel_epi T.toBase).mp ?_⟩, fun h' hh' ↦ huniq h' hh'.1⟩
   rwa [← Category.assoc, hh]
 
-end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+end IsClosedPointTower
+
+end TauCeti.AlgebraicGeometry.BlowupTower

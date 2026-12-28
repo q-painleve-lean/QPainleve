@@ -132,6 +132,32 @@ theorem markedBoundary_orthogonal_fst_pairing
     dotProductBilin_apply_apply, dotProduct, neg_mul, Finset.sum_neg_distrib, neg_neg] at hz
   simpa only [mul_neg, Finset.sum_neg_distrib] using eq_neg_of_add_eq_zero_left hz
 
+private theorem markedBoundary_orthogonal_neg_snd_mem_ker (y : (A.prod negDot).orthogonal M) :
+    -y.val.2 ∈ (rayChargeMap s).ker := by
+  rw [LinearMap.mem_ker, rayChargeMap_eq_linearCombination]
+  apply charge_dual_eval_injective Φ
+  ext m
+  have h := markedBoundary_orthogonal_fst_pairing R hΦ s A y
+    (Φ.characterToRayDivisor m.toAddMonoidHom)
+  rw [(Φ.exact_characterToRayDivisor_rayChartDivisorToPicard R hΦ).apply_apply_eq_zero,
+    map_zero, LinearMap.zero_apply] at h
+  simpa [Fintype.linearCombination_apply, map_sum, mul_comm] using h.symm
+
+local notation "W" =>
+  LinearMap.ker (Fintype.linearCombination ℤ (Ray.primitiveGenerator (Phi := Φ) ∘ s))
+
+/-- The negative exceptional coefficients of a boundary-orthogonal class form a
+charge relation, even without perfectness of the ambient pairing. -/
+def boundaryOrthogonalToRelation : (A.prod negDot).orthogonal M →ₗ[ℤ] W :=
+  (rayChargeKernelEquiv s).toLinearMap.comp
+    (((-LinearMap.snd ℤ _ _).comp ((A.prod negDot).orthogonal M).subtype).codRestrict
+      (rayChargeMap s).ker (markedBoundary_orthogonal_neg_snd_mem_ker R hΦ s A))
+
+/-- The charge coordinates are the negatives of the exceptional coefficients. -/
+@[simp] theorem boundaryOrthogonalToRelation_apply (y : (A.prod negDot).orthogonal M) :
+    (boundaryOrthogonalToRelation R hΦ s A y).val = -y.val.2 :=
+  rayChargeKernelEquiv_apply s _
+
 /-- The toric part of the inverse pairs with each toric boundary class by the sum of the kernel
 coordinates at its centers. The identity is linear in the coefficients of the toric divisor. -/
 theorem boundaryOrthogonalEquivChargeKernel_symm_fst_pairing

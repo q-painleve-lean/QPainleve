@@ -91,15 +91,14 @@ theorem nonempty_planePicardIdentification (u : Fin 11 → k₀ˣ) :
   let B := Chow.intersectionBilinForm k₀ W
   let e := (Module.finBasis ℤ (Additive (LineBundleClass W))).equivFun.symm
   let μ := (B.isometryEquivOfCompLinearEquiv e).symm
-  obtain ⟨A'', ⟨Q, c, f, hm⟩, _, hparams, hrays⟩ :=
+  obtain ⟨A'', ⟨Q, c, f, p, hp⟩, _, hparams, _, hrays⟩ :=
     exists_marked_reference_fiber_of_ordered_towers_fixed_basis
       (isRegular_projectiveSpace b (isIntegralLattice_intCast 2))
       (isComplete_projectiveSpace b (isIntegralLattice_intCast 2))
-      planeCenterRay u hR a hbase hker hD A' μ
+      planeCenterRay u hR a hbase hker A' μ
   let M := MarkedSurface.mk (MarkedPair.ofBoundary D A'' μ) f
   have hclass : M.boundaryLineBundleClass = classOf(hD) :=
     SurfacePair.ofBoundary_boundaryIdeal_class (K := k₀) D M.isEffectiveCartier_boundaryIdeal hD
-  obtain ⟨p, hp⟩ := hm.exists_isNodalContraction
   have hE : exchangeMatrix.matrix =
       chargeExchangeMatrix (b).detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays) := by
     obtain ⟨hfan, hr⟩ := hrays
