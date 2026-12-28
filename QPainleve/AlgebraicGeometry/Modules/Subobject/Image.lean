@@ -119,9 +119,8 @@ restriction on the Euler characteristic. -/
 def pulledIdInfIso (U : I → Subobject M) :
     Subobject.underlying.obj (⨅ i, pulled (𝟙 Y) (U i)) ≅
       (⨅ i, U i : Subobject M) :=
-  Subobject.isoOfMkEq ((⨅ i, pulled (𝟙 Y) (U i)).arrow ≫ ((pullbackId Y).app M).hom) _ (by
-    rw [← Subobject.map_mk, Subobject.mk_arrow, ← Subobject.mapIsoToOrderIso_apply,
-      OrderIso.map_iInf]
+  Subobject.mapIsoToOrderIsoObjIso ((pullbackId Y).app M) _ ≪≫ Subobject.isoOfEq _ _ (by
+    rw [OrderIso.map_iInf]
     exact iInf_congr fun i ↦ pulled_id (U i))
 
 /-- The restricted unitor agrees with the ambient unitor on inclusions. -/
@@ -129,24 +128,26 @@ def pulledIdInfIso (U : I → Subobject M) :
 theorem pulledIdInfIso_hom_arrow (U : I → Subobject M) :
     (pulledIdInfIso U).hom ≫ (⨅ i, U i).arrow =
       (⨅ i, pulled (𝟙 Y) (U i)).arrow ≫ ((pullbackId Y).app M).hom := by
-  apply Subobject.ofMkLE_arrow
+  unfold pulledIdInfIso
+  rw [Iso.trans_hom, Category.assoc]
+  simp only [Subobject.isoOfEq, Subobject.ofLE_arrow, Subobject.mapIsoToOrderIsoObjIso_hom_arrow]
 
 /-- The comparison for composite pullback restricts to the intersections of the
 images, including those recomputed at Euler characteristic zero. -/
 def pulledCompInfIso (g : S ⟶ T) (f : T ⟶ Y) (U : I → Subobject M) :
     Subobject.underlying.obj (⨅ i, pulled g (pulled f (U i))) ≅
       (⨅ i, pulled (g ≫ f) (U i) : Subobject ((pullback (g ≫ f)).obj M)) :=
-  Subobject.isoOfMkEq
-    ((⨅ i, pulled g (pulled f (U i))).arrow ≫ ((pullbackComp g f).app M).hom) _ (by
-      rw [← Subobject.map_mk, Subobject.mk_arrow]
-      exact pulled_comp_iInf g f U)
+  Subobject.mapIsoToOrderIsoObjIso ((pullbackComp g f).app M) _ ≪≫
+    Subobject.isoOfEq _ _ (pulled_comp_iInf g f U)
 
 /-- The restricted composition comparison agrees with the ambient one on inclusions. -/
 @[reassoc (attr := simp)]
 theorem pulledCompInfIso_hom_arrow (g : S ⟶ T) (f : T ⟶ Y) (U : I → Subobject M) :
     (pulledCompInfIso g f U).hom ≫ (⨅ i, pulled (g ≫ f) (U i)).arrow =
       (⨅ i, pulled g (pulled f (U i))).arrow ≫ ((pullbackComp g f).app M).hom := by
-  apply Subobject.ofMkLE_arrow
+  unfold pulledCompInfIso
+  rw [Iso.trans_hom, Category.assoc]
+  simp only [Subobject.isoOfEq, Subobject.ofLE_arrow, Subobject.mapIsoToOrderIsoObjIso_hom_arrow]
 
 /-- Whenever the inclusion remains monic, the pullback of its domain identifies
 canonically with the underlying module of the pulled subobject. -/

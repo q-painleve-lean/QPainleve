@@ -36,17 +36,18 @@ namespace CategoryTheory
 
 /-- A natural isomorphism transports the images of corresponding morphisms. -/
 theorem Subobject.map_imageSubobject_of_natIso {C D : Type*} [Category* C] [Category* D]
-    [HasImages D] [HasEqualizers D]
-    {F G : C ⥤ D} (e : F ≅ G) {A B : C} (a : A ⟶ B) :
+    {F G : C ⥤ D} (e : F ≅ G) {A B : C} (a : A ⟶ B)
+    [HasImage (F.map a)] [HasImage (G.map a)] :
     Subobject.mapIsoToOrderIso (e.app B) (imageSubobject (F.map a)) =
       imageSubobject (G.map a) := by
-  have h : Subobject.mk ((imageSubobject (F.map a)).arrow ≫ e.hom.app B) =
-      imageSubobject (F.map a ≫ e.hom.app B) := by
-    refine Subobject.mk_eq_of_comm _ (imageSubobjectCompIso _ _).symm ?_
-    exact imageSubobjectCompIso_inv_arrow _ _
-  rw [Subobject.mapIsoToOrderIso_apply, ← Subobject.mk_arrow (imageSubobject (F.map a)),
-    Subobject.map_mk]
-  refine h.trans ?_
-  simp only [e.hom.naturality, imageSubobject_iso_comp]
+  let E := Arrow.isoMk' (F.map a) (G.map a) (e.app A) (e.app B) (e.hom.naturality a).symm
+  apply le_antisymm
+  · rw [Subobject.mapIsoToOrderIso_apply, ← Subobject.mk_arrow (imageSubobject (F.map a)),
+      Subobject.map_mk]
+    exact Subobject.mk_le_of_comm (imageSubobjectMap E.hom) (imageSubobjectMap_arrow E.hom)
+  · apply (Subobject.mapIsoToOrderIso (e.app B)).symm_apply_le.mp
+    change (Subobject.map (e.app B).inv).obj (imageSubobject (G.map a)) ≤ _
+    rw [← Subobject.mk_arrow (imageSubobject (G.map a)), Subobject.map_mk]
+    exact Subobject.mk_le_of_comm (imageSubobjectMap E.inv) (imageSubobjectMap_arrow E.inv)
 
 end CategoryTheory

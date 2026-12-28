@@ -167,6 +167,12 @@ private theorem liftComparison_hom_app_hom (X : C) :
     ((liftComparison o hN χ hJ hZ q d k (p := p) E hx hi hs).hom.app X).hom.iso.hom.hom =
       eqToHom (hx X) := hi X
 
+private theorem liftComparison_inv_app_hom (X : C) :
+    ((liftComparison o hN χ hJ hZ q d k (p := p) E hx hi hs).inv.app X).hom.iso.hom.hom =
+      eqToHom (hx X).symm := by
+  have he : (Mod.forget _).mapIso (E.val X) = eqToIso (hx X) := Iso.ext (hi X)
+  exact congrArg Iso.inv he
+
 end
 
 /-- Transport along an identity torsor isomorphism is naturally the identity. -/
@@ -195,12 +201,9 @@ def transportReflIso :
 @[simp] theorem transportReflIso_inv_app_hom (X : FP) :
     ((transportReflIso o hN χ hJ hZ q d k (p := p)).inv.app X).hom.iso.hom.hom =
       𝟙 X.obj.W.X := by
-  have H := (transportReflIso o hN χ hJ hZ q d k (p := p)).hom_inv_id_app X
-  apply_fun Filtration.Filtered.underlying.map at H
-  erw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id,
-    Filtration.Filtered.underlying_map, Filtration.Filtered.underlying_map,
-    transportReflIso_hom_app_hom, Category.id_comp] at H
-  exact H
+  dsimp only [transportReflIso]
+  erw [liftComparison_inv_app_hom]
+  rfl
 
 local notation "R'" => transport o hN χ hJ hZ q e' d k h'
 
@@ -233,11 +236,8 @@ def transportTransIso :
 @[simp] theorem transportTransIso_inv_app_hom (X : FS) :
     ((transportTransIso o hN χ hJ hZ q e d k h e' h').inv.app X).hom.iso.hom.hom =
       𝟙 X.obj.W.X := by
-  have H := (transportTransIso o hN χ hJ hZ q e d k h e' h').hom_inv_id_app X
-  apply_fun Filtration.Filtered.underlying.map at H
-  erw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id,
-    Filtration.Filtered.underlying_map, Filtration.Filtered.underlying_map,
-    transportTransIso_hom_app_hom, Category.id_comp] at H
-  exact H
+  dsimp only [transportTransIso]
+  erw [liftComparison_inv_app_hom]
+  rfl
 
 end QPainleve.ToricQConnection.FilteredFibre
