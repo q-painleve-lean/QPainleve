@@ -12,6 +12,8 @@ import QPainleve.CategoryTheory.EqToHom
 
 public noncomputable section
 
+open CategoryTheory.Mod.Labelled.Restricted
+
 open CategoryTheory Bicategory Opposite AlgebraicGeometry
 open AlgebraicGeometry.Scheme.Modules
 open scoped CategoryTheory.Obj Pseudofunctor.StrongTrans
@@ -65,7 +67,8 @@ private theorem windowComp (f : X ⟶ Y) (g : Y ⟶ Z) (M : E.Fibre w d e Z)
 comparison of the filtered diagram. -/
 @[reassoc] theorem windowNaturality_id (M : E.Fibre w d e X) :
     (T (𝟙 X) M).hom ≫ ((H).mapId ⟨op X⟩).hom.toNatTrans.app (window M t : (S.obj X).Modules) =
-      (Mod.Labelled.windowIso (A := (algebraAt A X).X) t
+      (@Mod.Labelled.windowIso (S.obj X).Modules _ (Scheme.Modules.instMonoidalCategory _)
+        _ _ _ _ (algebraAt A X).X _ _ _ t
         (((Dg).mapId ⟨op X⟩).hom.toNatTrans.app M).hom).hom := by
   exact windowId E w d e t ht M
     ((H).mapId ⟨op X⟩).hom.toNatTrans (((Dg).mapId ⟨op X⟩).hom.toNatTrans.app M)
@@ -76,7 +79,8 @@ with the composition comparisons of the filtered and ambient diagrams. -/
 @[reassoc] theorem windowNaturality_comp (f : X ⟶ Y) (g : Y ⟶ Z) (M : E.Fibre w d e Z) :
     (T (f ≫ g) M).hom ≫
         ((H).mapComp g.op.toLoc f.op.toLoc).hom.toNatTrans.app (window M t : (S.obj Z).Modules) =
-      (Mod.Labelled.windowIso (A := (algebraAt A X).X) t
+      (@Mod.Labelled.windowIso (S.obj X).Modules _ (Scheme.Modules.instMonoidalCategory _)
+        _ _ _ _ (algebraAt A X).X _ _ _ t
         (((Dg).mapComp g.op.toLoc f.op.toLoc).hom.toNatTrans.app M).hom).hom ≫
         (T f ((B g).obj M)).hom ≫ (pullback (S.map f)).map ((T g M).hom) := by
   exact windowComp E w d e t ht f g M

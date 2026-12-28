@@ -5,28 +5,29 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Basic
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Window.Basic
 import QPainleve.CategoryTheory.Subobject.MapIso
 
-/-! # Evaluation of a filtered module at one window -/
+/-! # Evaluation of a labelled module at one window -/
 
 public noncomputable section
 
-open CategoryTheory AlgebraicGeometry MonoidalCategory
-open AlgebraicGeometry.Scheme.Modules
+open CategoryTheory MonoidalCategory
 
-universe u
+universe v
 
 namespace CategoryTheory.Mod.Labelled
 
-variable {Y : Scheme.{u}} {I G : Type*} {A : Y.Modules} [MonObj A]
+variable {C : Type*} [Category.{v} C] [MonoidalCategory C]
+    [WellPowered.{v} C] [Limits.HasWidePullbacks.{v} C]
+    {I G : Type*} {A : C} [MonObj A]
 
 variable {V W : Mod.Labelled I G A} (t : I → G)
 
 local notation "F" => Mod.Labelled I G A
 
 /-- An isomorphism of labelled modules restricts to their intersections. -/
-def windowIso (a : V ⟶ W) : (window V t : Y.Modules) ≅ (window W t : Y.Modules) :=
+def windowIso (a : V ⟶ W) : (window V t : C) ≅ (window W t : C) :=
   Subobject.mapIsoToOrderIsoObjIso ((Mod.forget A).mapIso a.iso) (window V t) ≪≫
     Subobject.isoOfEq _ _ (map_window a t)
 
@@ -57,26 +58,27 @@ theorem windowIso_comp {Z : F} (a : V ⟶ W) (b : W ⟶ Z) :
   rfl
 
 /-- The window as a functor on the groupoid of labelled modules. -/
-def windowFunctor : F ⥤ Y.Modules where
+def windowFunctor : F ⥤ C where
   obj V := window V t
   map a := (windowIso t a).hom
   map_id V := windowIso_id t V
   map_comp a b := windowIso_comp t a b
 
 @[simp] theorem windowFunctor_obj (X : F) :
-    (windowFunctor t).obj X = (window X t : Y.Modules) := by rfl
+    (windowFunctor t).obj X = (window X t : C) := by rfl
 
 @[simp] theorem windowFunctor_map (a : V ⟶ W) :
     (windowFunctor t).map a = eqToHom (windowFunctor_obj t V) ≫
       (windowIso t a).hom ≫ eqToHom (windowFunctor_obj t W).symm := by
-  simp [windowFunctor]
-  rfl
+  simp only [windowFunctor]
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
 
-/-- The natural inclusion in the underlying sheaf of modules. -/
+/-- The natural inclusion in the underlying object. -/
 def windowInclusion : windowFunctor t ⟶ (Mod.Labelled.forget ⋙ Mod.forget A) where
   app X := eqToHom (windowFunctor_obj t X) ≫ (window X t).arrow
   naturality V W a := by
     simp only [windowFunctor]
+    erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.id_comp]
     exact windowIso_hom_arrow t a
 
 @[simp] theorem windowInclusion_app (X : F) :
@@ -84,16 +86,18 @@ def windowInclusion : windowFunctor t ⟶ (Mod.Labelled.forget ⋙ Mod.forget A)
 
 end CategoryTheory.Mod.Labelled
 
-namespace AlgebraicGeometry.Scheme.Modules.Filtration.Filtered
+namespace CategoryTheory.Mod.Labelled.Restricted
 
-variable {Y : Scheme.{u}} {I G : Type*} {A : Y.Modules} [MonObj A]
+variable {C : Type*} [Category.{v} C] [MonoidalCategory C]
+    [WellPowered.{v} C] [Limits.HasWidePullbacks.{v} C]
+    {I G : Type*} {A : C} [MonObj A]
     {P : ObjectProperty (Mod.Labelled I G A)} {V W : P.FullSubcategory} (t : I → G)
 
 /-- Restrict window evaluation to a full subgroupoid of labelled modules. -/
-def windowFunctor : P.FullSubcategory ⥤ Y.Modules := P.ι ⋙ Mod.Labelled.windowFunctor t
+def windowFunctor : P.FullSubcategory ⥤ C := P.ι ⋙ Mod.Labelled.windowFunctor t
 
 @[simp] theorem windowFunctor_obj (X : P.FullSubcategory) :
-    (windowFunctor t).obj X = (window X t : Y.Modules) :=
+    (windowFunctor t).obj X = (window X t : C) :=
   Mod.Labelled.windowFunctor_obj t X.obj
 
 @[simp] theorem windowFunctor_map (a : V ⟶ W) :
@@ -101,4 +105,4 @@ def windowFunctor : P.FullSubcategory ⥤ Y.Modules := P.ι ⋙ Mod.Labelled.win
       (Mod.Labelled.windowIso t a.hom).hom ≫ eqToHom (windowFunctor_obj t W).symm :=
   Mod.Labelled.windowFunctor_map t a.hom
 
-end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered
+end CategoryTheory.Mod.Labelled.Restricted

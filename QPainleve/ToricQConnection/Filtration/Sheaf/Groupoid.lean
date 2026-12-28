@@ -7,9 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Step
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Basic
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Window.Basic
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Basic
-public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
 
 /-!
 # Filtered modules over a sheaf of algebras
@@ -83,6 +82,8 @@ theorem filteredAt_iff : filteredAt j w q c d e X ↔
     Compatible j w q c X ∧ AllWindows e d X.step := Iff.rfl
 
 namespace Filtered
+
+export Mod.Labelled.Restricted (window window_eq_iInf)
 
 /-- The faithful projection to the underlying sheaf of modules.
 The map equation compares arrows whose domains and codomains must agree definitionally. -/

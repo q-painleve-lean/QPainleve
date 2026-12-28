@@ -6,24 +6,26 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
-public import TauCeti.AlgebraicGeometry.Modules.Tensor.GlobalSections
+public import Mathlib.CategoryTheory.Subobject.Lattice
+import Mathlib.Order.Bounds.OrderIso
 
 /-! # Evaluation of labelled modules at one window -/
 
 public noncomputable section
 
-open CategoryTheory MonoidalCategory AlgebraicGeometry
+open CategoryTheory MonoidalCategory
 
-universe u
+universe v
 
 namespace CategoryTheory.Mod.Labelled
 
-variable {Y : Scheme.{u}} {I G : Type*} {A : Y.Modules} [MonObj A]
+variable {C : Type*} [Category.{v} C] [MonoidalCategory C]
+    [WellPowered.{v} C] [Limits.HasWidePullbacks.{v} C]
+    {I G : Type*} {A : C} [MonObj A]
 
 local notation "F" => Mod.Labelled I G A
 
-/-- The intersection at any index, including Euler characteristic zero. -/
+/-- The intersection of the subobjects selected by one index at each label. -/
 def window (V : F) (t : I → G) : Subobject V.W.X :=
   ⨅ i, V.step i (t i)
 
@@ -34,14 +36,21 @@ theorem window_eq_iInf (V : F) (t : I → G) :
 theorem map_window {V W : F} (f : V ⟶ W) (t : I → G) :
     Subobject.mapIsoToOrderIso ((Mod.forget _).mapIso f.iso) (window V t) =
       window W t := by
-  erw [window, window, OrderIso.map_iInf]
-  exact iInf_congr fun i ↦ f.map_step i (t i)
+  let e := Subobject.mapIsoToOrderIso ((Mod.forget A).mapIso f.iso)
+  have h := e.isGLB_image'.mpr ((Subobject.completeSemilatticeInf.{v} (B := V.W.X)).isGLB_sInf
+    (Set.range fun i ↦ V.step i (t i)))
+  have he : e ∘ (fun i ↦ V.step i (t i)) = fun i ↦ W.step i (t i) :=
+    funext fun i ↦ f.map_step i (t i)
+  erw [← Set.range_comp, he] at h
+  exact h.unique ((Subobject.completeSemilatticeInf.{v} (B := W.W.X)).isGLB_sInf _)
 
 end CategoryTheory.Mod.Labelled
 
-namespace AlgebraicGeometry.Scheme.Modules.Filtration.Filtered
+namespace CategoryTheory.Mod.Labelled.Restricted
 
-variable {Y : Scheme.{u}} {I G : Type*} {A : Y.Modules} [MonObj A]
+variable {C : Type*} [Category.{v} C] [MonoidalCategory C]
+    [WellPowered.{v} C] [Limits.HasWidePullbacks.{v} C]
+    {I G : Type*} {A : C} [MonObj A]
     {P : ObjectProperty (Mod.Labelled I G A)}
 
 /-- Evaluate a labelled window after forgetting the filtering conditions. -/
@@ -52,4 +61,4 @@ theorem window_eq_iInf (V : P.FullSubcategory) (t : I → G) :
     window V t = ⨅ i, V.obj.step i (t i) :=
   Mod.Labelled.window_eq_iInf V.obj t
 
-end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered
+end CategoryTheory.Mod.Labelled.Restricted

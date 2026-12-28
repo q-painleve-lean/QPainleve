@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.Tensor.GlobalSections
+public import TauCeti.AlgebraicGeometry.Modules.GlobalSections
 
 /-! # Scalar units preserve subobjects -/
 

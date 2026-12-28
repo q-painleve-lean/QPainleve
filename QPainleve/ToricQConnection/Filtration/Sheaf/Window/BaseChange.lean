@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.BaseChange
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Functor
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Window.Functor
 
 /-! # Evaluation of a window under a single change of base -/
 
@@ -47,23 +47,17 @@ theorem mono_window (M : M₀) (h : e - t ⬝ᵥ d ≠ 0) : Mono ((pullback f).m
 
 /-- Recomputing the intersection after base change gives the pullback of a nonzero window. -/
 def windowBaseChange (M : M₀) :
-    (window ((F).obj M) t : T.Modules) ≅ (pullback f).obj (window M t) := by
-  have h := allWindows_iff.mp (filteredAt_iff.mp M.property).2 t
-  exact Subobject.isoOfEq _ _ (baseChange_window f a p hp hq hc M t) ≪≫
-    (h.comparisonIso ht f).symm ≪≫
-      (pullback f).mapIso (Subobject.isoOfEq _ _ (window_eq_iInf M t).symm)
+    (window ((F).obj M) t : T.Modules) ≅ (pullback f).obj (window M t) :=
+  Subobject.isoOfEq _ _ (baseChange_window_of_ne_zero f a p hp hq hc M t ht) ≪≫
+    (pulledIso f (window M t) (mono_window f t M ht)).symm
 
 local notation "T₀" => windowBaseChange (w := w) (d := d) (e := e) f a p hp hq hc t ht
 
 @[reassoc (attr := simp)]
 theorem windowBaseChange_inv_arrow (M : M₀) :
     (T₀ M).inv ≫ (window ((F).obj M) t).arrow = (pullback f).map (window M t).arrow := by
-  have cmp := allWindows_iff.mp (filteredAt_iff.mp M.property).2 t
-  have he := baseChange_window f a p hp hq hc M t
-  have h₁ := Subobject.ofLE_arrow (show _ ≤ _ from le_of_eq he.symm)
-  have h₂ := Subobject.ofLE_arrow (show _ ≤ _ from le_of_eq (window_eq_iInf M t))
-  erw [windowBaseChange, Iso.trans_inv, Iso.trans_inv, Category.assoc, Category.assoc, h₁,
-    Iso.symm_inv, cmp.comparisonIso_hom_arrow ht f, Functor.mapIso_inv, ← Functor.map_comp, h₂]
+  erw [windowBaseChange, Iso.trans_inv, Category.assoc, Subobject.isoOfEq, Subobject.ofLE_arrow,
+    Iso.symm_inv, pulledIso_hom_arrow]
 
 @[reassoc (attr := simp)]
 theorem windowBaseChange_hom_arrow (M : M₀) :

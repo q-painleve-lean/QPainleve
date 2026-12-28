@@ -5,13 +5,15 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Functor
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Window.Functor
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar
 public import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
 
 /-! # Scalar automorphisms and the character on a rank-one window -/
 
 public noncomputable section
+
+open CategoryTheory.Mod.Labelled.Restricted
 
 open CategoryTheory AlgebraicGeometry MonoidalCategory
 open AlgebraicGeometry.Scheme.Modules

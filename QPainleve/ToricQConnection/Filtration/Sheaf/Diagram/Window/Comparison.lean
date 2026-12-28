@@ -12,6 +12,8 @@ public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Transitions
 
 public noncomputable section
 
+open CategoryTheory.Mod.Labelled.Restricted
+
 open CategoryTheory Bicategory Opposite AlgebraicGeometry
 open AlgebraicGeometry.Scheme.Modules
 open scoped CategoryTheory.Obj Pseudofunctor.StrongTrans
