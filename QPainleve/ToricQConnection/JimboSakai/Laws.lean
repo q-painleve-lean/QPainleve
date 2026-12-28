@@ -52,16 +52,20 @@ theorem b₄_def : p.b₄ = 1 / p.κ₂ := by rfl
 variable {p} {E L : Matrix (Fin 2) (Fin 2) K} {c d : Coordinates K}
 
 /-- The auxiliary constraint, including the factor of `q` from the last label. -/
-theorem Balanced.ratio (hb : p.Balanced)
+theorem Balanced.ratio (hb : p.Balanced) (hq : p.q ≠ 0)
     (ht : p.θ₁ * p.θ₂ ≠ 0) :
     p.b₁ * p.b₂ / (p.b₃ * p.b₄) = p.q * p.a₁ * p.a₂ / (p.a₃ * p.a₄) := by
   rw [balanced_iff] at hb
   obtain ⟨h₁, h₂⟩ := mul_ne_zero_iff.mp ht
-  have ha := (mul_ne_zero_iff.mp (hb ▸ ht : p.κ₁ * p.κ₂ * (p.a₁ * p.a₂) * (p.a₃ * p.a₄) ≠ 0)).2
-  obtain ⟨ha₃, ha₄⟩ := mul_ne_zero_iff.mp ha
-  simp only [b₁, b₂, b₃, b₄, one_div, ← mul_inv, div_inv_eq_mul]
+  have hu := ht
+  rw [← hb] at hu
+  obtain ⟨hu₁, ha⟩ := mul_ne_zero_iff.mp hu
+  have hk := (mul_ne_zero_iff.mp hu₁).1
+  obtain ⟨hk₁, hk₂⟩ := mul_ne_zero_iff.mp hk
+  rw [b₁, b₂, b₃, b₄, one_div, one_div, ← mul_inv,
+    div_eq_div_iff (inv_ne_zero (mul_ne_zero (mul_ne_zero hq hk₁) hk₂)) ha]
   field_simp
-  linear_combination p.q * p.a₁ * p.a₂ * hb
+  linear_combination p.a₁ * p.a₂ * hb
 
 variable (h : p.Spectrum E L) (hc : p.Presents (before p.κ₁ p.κ₂ E L) c)
     (hd : p.shift.Presents (after p.q p.κ₁ p.κ₂ E L) d)
@@ -69,11 +73,14 @@ variable (h : p.Spectrum E L) (hc : p.Presents (before p.κ₁ p.κ₂ E L) c)
 
 include h hc ht in
 /-- The second-coordinate evolution. -/
-theorem Spectrum.second_equation (hw : p.κ₂ * c.W ≠ 0) (hy : p.fixed c.Y ≠ 0) :
+theorem Spectrum.second_equation (hw : p.κ₂ * c.W ≠ 0) (hq : p.q * p.κ₁ ≠ 0)
+    (hy : p.fixed c.Y ≠ 0) :
     c.Z * d.Z / (p.b₃ * p.b₄) = p.moving c.Y / p.fixed c.Y := by
   have he := mul_left_cancel₀ (hc.right_ne_zero ht hw) (h.second_product hc ht)
-  rw [b₃, b₄, one_div, one_div, ← mul_inv, div_inv_eq_mul, eq_div_iff hy, ← he]
-  ring
+  have hk := mul_ne_zero hq (mul_ne_zero_iff.mp hw).1
+  rw [b₃, b₄, one_div, one_div, ← mul_inv, div_eq_div_iff (inv_ne_zero hk) hy, ← he,
+    mul_comm _ (_⁻¹)]
+  simp only [← mul_assoc, inv_mul_cancel₀ hk, one_mul]
 
 include hc hd ht in
 /-- The gauge evolves using the new value of the second coordinate. -/

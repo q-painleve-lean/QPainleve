@@ -71,8 +71,10 @@ theorem evolution {w : K} (hw : w ≠ 0) (hm : p.moving w ≠ 0)
   rw [ha'] at hd
   have HZ := H.time_coordinate hd (hy'.imp (fun h ↦ h.isUnit.isRegular.right)
     (fun h ↦ (mul_ne_zero hq (mul_ne_zero hk h)).isUnit.isRegular.right))
-  exact ⟨H.first_equation hc hd HZ hb hslope hq hθ hz', H.second_equation hc HZ hslope hy,
-    hc.gauge_equation hd HZ hslope (mul_ne_zero hq (mul_ne_zero_iff.mp hk).1)
+  have hqκ := mul_ne_zero hq (mul_ne_zero_iff.mp hk).1
+  exact ⟨H.first_equation hc hd HZ hb hslope hq hθ hz',
+    H.second_equation hc HZ hslope hqκ hy,
+    hc.gauge_equation hd HZ hslope hqκ
       (mul_ne_zero_iff.mp hz').2⟩
 
 end QPainleve.ToricQConnection.JimboSakai.Parameters
