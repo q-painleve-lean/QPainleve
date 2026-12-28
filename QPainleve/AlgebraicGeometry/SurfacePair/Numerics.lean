@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 public import TauCeti.Algebra.Module.Primitive.Basic
 
-import QPainleve.AlgebraicGeometry.Chow.BoundaryCycle
+import QPainleve.AlgebraicGeometry.Chow.Boundary.Cycle
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.LinearAlgebra.BilinearForm.Primitive
 

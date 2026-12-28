@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Cluster.ChargeKernel.Basic
-public import QPainleve.AlgebraicGeometry.Chow.BoundaryCycle
+public import QPainleve.AlgebraicGeometry.Chow.Boundary.Cycle
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Picard.CycleNumerics
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic

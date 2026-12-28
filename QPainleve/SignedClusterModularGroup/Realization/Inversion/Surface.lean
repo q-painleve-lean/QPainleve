@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 public import QPainleve.Geometry.Toric.CharacterTorus.Scheme
 public import QPainleve.SignedClusterModularGroup.Realization.Surface
 
@@ -56,6 +57,21 @@ theorem invert_picardMarking (a : L) :
 @[simp]
 theorem invert_cycle :
     M.invert.cycle = M.cycle.reverse := (rfl)
+
+/-- Reversal fixes the origin and negates the label of each boundary prime. -/
+@[simp] theorem invert_boundaryPrime (j : ZMod n) :
+    M.invert.boundaryPrime j = M.boundaryPrime (-j) := by
+  apply Subtype.ext
+  rw [M.invert.coe_boundaryPrime, M.coe_boundaryPrime]
+  exact congrArg M.pair.hom.left (M.cycle.reverse_componentGenericPoint j)
+
+/-- Inversion reindexes the marked classes by the same reflection as the primes. -/
+@[simp] theorem invert_boundaryClass (j : ZMod n) :
+    M.invert.boundaryClass j = M.boundaryClass (-j) := by
+  apply M.picardMarking.injective
+  rw [← M.invert_picardMarking, M.invert.picardMarking_boundaryClass,
+    M.picardMarking_boundaryClass, M.invert_boundaryPrime]
+  rfl
 
 /-- Reversing the cycle and inverting the evaluation twice restores the marked surface. -/
 @[simp] theorem invert_invert : M.invert.invert = M := by
