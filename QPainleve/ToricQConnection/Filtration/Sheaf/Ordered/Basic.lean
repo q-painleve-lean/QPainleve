@@ -58,6 +58,15 @@ def ofFamilies (W : Mod Y.Modules A) (P : I → ℤ → Subobject W.X)
     (L : ∀ i, Fin (n i + 1) → Subobject W.X) : RayDiagram n A :=
   ⟨W, fun s _ ↦ Sum.elim (Function.uncurry P) (fun z ↦ L z.1 z.2) s⟩
 
+/-- The filtration and flag recover every label of the diagram. -/
+@[simp] theorem ofFamilies_eta :
+    ofFamilies X.W (filtration X) (flag X) = X := by
+  obtain ⟨W, step⟩ := X
+  refine congrArg (Labelled.mk W) ?_
+  funext s r
+  cases r
+  rcases s with (⟨i, k⟩ | ⟨i, r⟩) <;> rfl
+
 section
 variable (W : Mod Y.Modules A) (P : I → ℤ → Subobject W.X)
     (L : ∀ i, Fin (n i + 1) → Subobject W.X)

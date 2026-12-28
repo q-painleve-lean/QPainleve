@@ -57,12 +57,19 @@ theorem JointlySeparated.shift (h : JointlySeparated P) (a : I → ℤ) :
   simp only [shiftSteps_apply]
   exact Equiv.iInf_comp (g := fun n ↦ pulled x (P i n)) (Equiv.addRight (a i))
 
+/-- Separation on a single ray at every geometric point suffices for
+separation of the entire family. -/
+theorem jointlySeparated_of_ray (i : I)
+    (hi : ∀ {K : Type u} [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ Y),
+      (⨅ n, pulled x (P i n)) = ⊥) : JointlySeparated P := by
+  intro K _ _ x
+  exact bot_unique (iInf_le_of_le i (hi x).le)
+
 /-- Individual universal separation implies joint geometric separation
 for a nonempty family. -/
 theorem StepConditions.jointlySeparated [Nonempty I] (h : StepConditions P) :
     JointlySeparated P := by
-  intro K _ _ x
   obtain ⟨i⟩ := ‹Nonempty I›
-  exact bot_unique (iInf_le_of_le i (h.separated x i).le)
+  exact jointlySeparated_of_ray i (fun x ↦ h.separated x i)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
