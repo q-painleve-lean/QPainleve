@@ -10,6 +10,7 @@ public import TauCeti.Algebra.Module.Primitive.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
 import QPainleve.LinearAlgebra.BilinearForm.Primitive
+import QPainleve.SignedClusterModularGroup.Boundary.Intersection
 
 /-!
 # Numerical tests for marked boundaries
@@ -31,6 +32,30 @@ open Scheme Scheme.IdealSheafData TauCeti TauCeti.AlgebraicGeometry
 namespace QPainleve.MarkedPair
 
 universe u v
+
+section
+
+variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type v}
+  [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+  (M : MarkedPair k n B)
+
+/-- The Gram matrix of a marked nef square-zero cycle is the negative cycle Laplacian.
+The two nodes of a two-component boundary contribute separately. -/
+theorem intersectionForm_boundaryClass
+    (hnef : M.boundaryLineBundleClass.IsNef k (M.surface ↘ Spec (.of k)))
+    (hsq : Chow.classIntersectionNumber k M.surface
+      M.boundaryLineBundleClass M.boundaryLineBundleClass = 0)
+    (i j : ZMod n) :
+    B (M.boundaryClass i) (M.boundaryClass j) =
+      (-2 : ℤ) * (if i = j then 1 else 0) +
+        (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0) := by
+  rw [← M.intersectionBilinForm_picardMarking, M.picardMarking_boundaryClass,
+    M.picardMarking_boundaryClass, ← M.boundaryPrimeEmbedding_imageCycle,
+    ← M.boundaryPrimeEmbedding_imageCycle]
+  exact M.imageCycle.intersectionBilinForm_numberedPrime M.isEffectiveCartier_boundaryIdeal
+    hnef hsq i j
+
+end
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
   {L : Type v} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}

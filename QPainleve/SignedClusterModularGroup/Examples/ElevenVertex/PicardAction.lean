@@ -9,6 +9,7 @@ public import QPainleve.SignedClusterModularGroup.Examples.ElevenVertex.Relation
 public import QPainleve.SignedClusterModularGroup.Realization.Relations.PicardAction
 
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
+import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 
 /-!

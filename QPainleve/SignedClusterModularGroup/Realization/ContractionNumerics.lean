@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 public import QPainleve.Geometry.Toric.Fan.Picard.Endpoint
 public import QPainleve.SignedClusterModularGroup.Realization.Agreement
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
-import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 import QPainleve.SignedClusterModularGroup.Realization.Boundary
 
 /-!

@@ -148,11 +148,8 @@ theorem boundaryPrime_injective : Function.Injective P.boundaryPrime :=
 
 /-- The numbering enumerates exactly the prime divisors supported on the boundary. -/
 theorem mem_range_boundaryPrime_iff (x : CodimensionOnePoint P.surface) :
-    x ∈ Set.range P.boundaryPrime ↔ (x : P.surface) ∈ P.boundaryIdeal.support := by
-  let e := P.imageCycle.boundaryPrimeEquiv P.isEffectiveCartier_boundaryIdeal
-  change x ∈ Set.range (P.boundaryIdeal.boundaryPrimeEmbedding ∘ e) ↔ _
-  rw [e.surjective.range_comp, range_boundaryPrimeEmbedding]
-  exact Iff.rfl
+    x ∈ Set.range P.boundaryPrime ↔ (x : P.surface) ∈ P.boundaryIdeal.support :=
+  (P.imageCycle.mem_support_iff_mem_range_numberedPrime P.isEffectiveCartier_boundaryIdeal x).symm
 
 /-- The two numbered prime divisors meet exactly at the nodes joining their labels. -/
 theorem closure_boundaryPrime_inter_of_ne {a b : ZMod n} (hab : a ≠ b) :

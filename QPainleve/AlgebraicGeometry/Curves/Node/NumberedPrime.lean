@@ -111,6 +111,13 @@ def boundaryPrimeEquiv (hD : D.IsEffectiveCartier) : ZMod n ≃ D.boundaryPrimes
     exact ⟨j, Subtype.ext (by
       simpa only [f, componentGenericPoint_def, coe_boundaryPrimeEmbedding] using hv)⟩
 
+/-- The numbered ambient primes are exactly the codimension-one points in the support. -/
+theorem mem_support_iff_mem_range_numberedPrime (hD : D.IsEffectiveCartier)
+    (r : CodimensionOnePoint X) :
+    (r : X) ∈ D.support ↔ r ∈ Set.range (D.boundaryPrimeEmbedding ∘ A.boundaryPrimeEquiv hD) := by
+  rw [(A.boundaryPrimeEquiv hD).surjective.range_comp, range_boundaryPrimeEmbedding]
+  rfl
+
 /-- The ambient prime is the image of the numbered component's generic point. -/
 @[simp]
 theorem boundaryPrimeEquiv_apply_val (hD : D.IsEffectiveCartier) (j : ZMod n) :

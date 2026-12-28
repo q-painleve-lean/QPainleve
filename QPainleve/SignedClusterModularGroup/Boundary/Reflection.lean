@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.SurfacePair.RationalSurface
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
 
 import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
-import QPainleve.SignedClusterModularGroup.Boundary.Intersection
 
 /-!
 # Reversing involutions of marked anticanonical cycles

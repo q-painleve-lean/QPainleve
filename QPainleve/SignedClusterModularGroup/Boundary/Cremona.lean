@@ -7,6 +7,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Chow.Cremona
+public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 public import QPainleve.LinearAlgebra.BilinearForm.Conjugation
 public import QPainleve.SignedClusterModularGroup.Boundary.Intersection
 public import QPainleve.SignedClusterModularGroup.Boundary.Isometry
@@ -231,13 +232,6 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
 local notation "primes" =>
   Function.Embedding.trans (Equiv.toEmbedding (A.boundaryPrimeEquiv hD)) D.boundaryPrimeEmbedding
 
-private theorem mem_support_iff_mem_range_numberedPrime (r : CodimensionOnePoint X) :
-    (r : X) ∈ D.support ↔ r ∈ Set.range primes := by
-  have hprimes : Set.range primes = Set.range D.boundaryPrimeEmbedding :=
-    (A.boundaryPrimeEquiv hD).surjective.range_comp _
-  rw [hprimes, range_boundaryPrimeEmbedding]
-  rfl
-
 variable [X.IsProjectiveOver k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
@@ -252,19 +246,6 @@ local notation "d" =>
   (fun j ↦ Additive.ofMul (P (D.boundaryPrimeEmbedding (A.boundaryPrimeEquiv hD j))))
 local notation "G" => signedBoundaryIsometryGroup B(k, X) d
 local notation "Rot" => boundaryRotationGroup B(k, X) d
-
-include hnef hsq in
-private theorem intersectionBilinForm_numberedPrime (i j : ZMod n) :
-    B(k, X) (d i) (d j) = (-2 : ℤ) * (if i = j then 1 else 0) +
-      (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0) := by
-  have hN : AtWorstNodalOfRelativeDimensionOne (D.subscheme ↘ Spec (.of k)) :=
-    PrestableFamily.atWorstNodalOfRelativeDimensionOne
-  exact intersectionBilinForm_eq_of_nodal_cycle hD hN hnef hsq primes
-    ⟨A.ambientNode, A.ambientNode_injective⟩ (A.mem_support_iff_mem_range_numberedPrime hD)
-    (fun _ _ hij ↦ by
-      simpa only [Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
-        coe_boundaryPrimeEmbedding, Function.Embedding.coeFn_mk] using
-        A.closure_boundaryPrime_inter_of_ne hD hij) i j
 
 variable [Scheme.IsRationalOver (X ↘ Spec (.of k))]
 

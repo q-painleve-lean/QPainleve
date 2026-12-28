@@ -7,11 +7,11 @@ module
 
 public import QPainleve.AlgebraicGeometry.Chow.NodalIntersection
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
-public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
+
+import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.Curves.DualGraph.Cycle.Basic
 import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
-import TauCeti.AlgebraicGeometry.Scheme.DiscreteValuationStalk
 
 /-!
 # Intersection form of a nef square-zero boundary cycle
@@ -28,7 +28,7 @@ public section
 open AlgebraicGeometry CategoryTheory TopologicalSpace TauCeti TauCeti.AlgebraicGeometry
 open Scheme.IdealSheafData LinearMap
 
-universe u v
+universe u
 
 namespace QPainleve.BoundaryCycle
 
@@ -110,38 +110,45 @@ theorem intersectionBilinForm_eq_of_nodal_cycle {I : X.IdealSheafData}
 
 end QPainleve.BoundaryCycle
 
-open Scheme LineBundleClass
+namespace AlgebraicGeometry.Scheme.NodalCycleNumbering
 
-namespace QPainleve.MarkedPair
+open QPainleve.BoundaryCycle
 
-variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type v}
-  [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
-  (M : MarkedPair k n B)
+variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
+  [X.Over (Spec (.of k))] {D : X.IdealSheafData}
+  [PrestableFamily (D.subscheme ↘ Spec (.of k))]
+  {ι : Type*} {marks : ι → (D.subscheme ↘ Spec (.of k)).smoothLocus} {n : ℕ} [NeZero n]
+  (A : NodalCycleNumbering marks n) (hD : D.IsEffectiveCartier)
 
-local notation "S" => Spec (CommRingCat.of k)
-local notation "f" => (M.surface ↘ S)
-local notation "D" => M.boundaryIdeal
+local notation "primes" =>
+  Function.Embedding.trans (Equiv.toEmbedding (A.boundaryPrimeEquiv hD)) D.boundaryPrimeEmbedding
 
-/-- The Gram matrix of a marked nef square-zero cycle is the negative cycle Laplacian.
-The two nodes of a two-component boundary contribute separately. -/
-theorem intersectionForm_boundaryClass
-    (hnef : M.boundaryLineBundleClass.IsNef k f)
-    (hsq : Chow.classIntersectionNumber k M.surface
-      M.boundaryLineBundleClass M.boundaryLineBundleClass = 0)
+variable [X.IsProjectiveOver k] [IsIntegral X]
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
+
+local notation "d(" j ")" =>
+  Additive.ofMul (LineBundleClass.primeDivisorClass (D.boundaryPrimeEmbedding
+    (A.boundaryPrimeEquiv hD j)))
+
+/-- The intersection matrix of the numbered components of a nef square-zero
+prestable boundary is the negative cycle Laplacian, including cycles of length one or two. -/
+theorem intersectionBilinForm_numberedPrime
+    (hnef : (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹.IsNef k (X ↘ Spec (.of k)))
+    (hsq : let a := (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹
+      Chow.classIntersectionNumber k X a a = 0)
     (i j : ZMod n) :
-    B (M.boundaryClass i) (M.boundaryClass j) =
-      (-2 : ℤ) * (if i = j then 1 else 0) +
-        (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0) := by
-  let A := M.imageCycle
-  let p : ZMod n ↪ CodimensionOnePoint M.surface :=
-    ⟨M.boundaryPrime, M.boundaryPrime_injective⟩
-  have hsupport (q : CodimensionOnePoint M.surface) : (q : M.surface) ∈ (D).support ↔
-      q ∈ Set.range p := (M.mem_range_boundaryPrime_iff q).symm
-  rw [← M.intersectionBilinForm_picardMarking, M.picardMarking_boundaryClass,
-    M.picardMarking_boundaryClass]
-  exact BoundaryCycle.intersectionBilinForm_eq_of_nodal_cycle M.isEffectiveCartier_boundaryIdeal
-    PrestableFamily.atWorstNodalOfRelativeDimensionOne hnef hsq p
-    ⟨A.ambientNode, A.ambientNode_injective⟩ hsupport
-    (fun _ _ h ↦ M.closure_boundaryPrime_inter_of_ne h) i j
+    letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+    letI := (X ↘ Spec (.of k)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
+    Chow.intersectionBilinForm k X d(i) d(j) = (-2 : ℤ) * (if i = j then 1 else 0) +
+      (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0) := by
+  let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+  have hN : AtWorstNodalOfRelativeDimensionOne (D.subscheme ↘ Spec (.of k)) :=
+    PrestableFamily.atWorstNodalOfRelativeDimensionOne
+  exact intersectionBilinForm_eq_of_nodal_cycle hD hN hnef hsq primes
+    ⟨A.ambientNode, A.ambientNode_injective⟩ (A.mem_support_iff_mem_range_numberedPrime hD)
+    (fun _ _ hij ↦ by
+      simpa only [Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
+        coe_boundaryPrimeEmbedding, Function.Embedding.coeFn_mk] using
+        A.closure_boundaryPrime_inter_of_ne hD hij) i j
 
-end QPainleve.MarkedPair
+end AlgebraicGeometry.Scheme.NodalCycleNumbering

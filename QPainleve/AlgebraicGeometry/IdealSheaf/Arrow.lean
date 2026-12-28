@@ -61,6 +61,14 @@ theorem imageArrowIso_hom_left_left :
 theorem imageArrowIso_hom_right :
     (imageArrowIso C).hom.right = 𝟙 C.right := (rfl)
 
+@[simp]
+theorem imageArrowIso_inv_left_left :
+    (imageArrowIso C).inv.left.left = inv C.hom.left.toImage := (rfl)
+
+@[simp]
+theorem imageArrowIso_inv_right :
+    (imageArrowIso C).inv.right = 𝟙 C.right := (rfl)
+
 /-- An isomorphism of the two image subschemes as arrows determines a unique
 isomorphism of the given closed immersions with the same ambient map. -/
 theorem existsUnique_arrowIso_of_image
