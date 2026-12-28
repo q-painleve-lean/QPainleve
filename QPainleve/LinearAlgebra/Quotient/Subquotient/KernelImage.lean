@@ -76,15 +76,15 @@ theorem Submodule.finrank_subquotient_smul_eq_add
     {R G H N : Type*} {M : Type v} [Ring R] [StrongRankCondition R] [HasRankNullity.{v} R]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     [Monoid G] [DistribMulAction G M] [SMulCommClass G R M]
-    [Monoid H] [DistribMulAction H N] [IsLeftCancelSMul H N] [SMulCommClass H R N]
+    [Monoid H] [DistribMulAction H N] [SMulCommClass H R N]
     {T : G} {T' : H} {f : M →ₗ[R] N} {P : Submodule R M} (ht : T • P ≤ P)
-    (he : ∀ x, f (T • x) = T' • f x) [Module.Finite R (P.Subquotient (T • P))] :
+    (he : ∀ x, f (T • x) = T' • f x) (hi : ∀ y : N, T' • y = 0 → y = 0)
+    [Module.Finite R (P.Subquotient (T • P))] :
     finrank R (P.Subquotient (T • P)) =
       finrank R ((P ⊓ ker f).Subquotient (T • (P ⊓ ker f))) +
         finrank R ((P.map f).Subquotient (T' • P.map f)) := by
-  obtain ⟨hex, hi, hs⟩ := Subquotient.shortExact_inf_ker_map f ht
+  obtain ⟨hex, h₁, hs⟩ := Subquotient.shortExact_inf_ker_map f ht
   have hm : T' • P.map f = (T • P).map f :=
     Submodule.smul_map_restrictScalars_of_forall f T' T (fun x ↦ (he x).symm) P
-  rw [LinearMap.smul_inf_ker_of_intertwines he
-    (fun _ hx ↦ IsLeftCancelSMul.left_cancel T' _ _ (hx.trans (smul_zero _).symm)), hm]
-  exact hex.finrank_eq_add hi hs
+  rw [LinearMap.smul_inf_ker_of_intertwines he hi, hm]
+  exact hex.finrank_eq_add h₁ hs

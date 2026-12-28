@@ -55,7 +55,7 @@ theorem finrank_period [StrongRankCondition R]
     finrank R (P.Subquotient (z • P)) =
       m * finrank R (P.Subquotient ((z ^ u * F ^ v) • P)) := by
   rw [← c.period hz hf h hp]
-  exact finrank_subquotient_pow_smul c.step m
+  exact finrank_subquotient_pow_smul c.step (MulAction.injective _).injOn m
 
 end
 

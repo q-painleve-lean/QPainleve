@@ -54,25 +54,25 @@ namespace Submodule
 
 section
 
-variable {G : Type*} [Monoid G] [DistribMulAction G M] [IsLeftCancelSMul G M]
+variable {G : Type*} [Monoid G] [DistribMulAction G M]
     [SMulCommClass G R M]
     {T : G} {P : Submodule R M}
 
 /-- The quotient by a power of an injective shift preserving a submodule
 has rank equal to the period times the one-step rank. -/
-theorem finrank_subquotient_pow_smul (ht : T • P ≤ P)
+theorem finrank_subquotient_pow_smul (ht : T • P ≤ P) (hi : Set.InjOn (T • · : M → M) P)
     [Module.Free R (P.Subquotient (T • P))] (m : ℕ) :
     finrank R (P.Subquotient (T ^ m • P)) = m * finrank R (P.Subquotient (T • P)) := by
   let U := DistribMulAction.toModuleEnd R M (S := G)
   have he : ∀ x ∈ P, U T x ∈ P :=
     fun x hx ↦ ht (smul_mem_pointwise_smul x T P hx)
-  have hi : Function.Injective ((U T).restrict he) := fun x y h ↦
-    Subtype.ext (IsLeftCancelSMul.left_cancel T _ _ (congrArg Subtype.val h))
+  have hi' : Function.Injective ((U T).restrict he) := fun x y h ↦
+    Subtype.ext (hi x.property y.property (congrArg Subtype.val h))
   change finrank R (P.Subquotient (P.map (U (T ^ m)))) = _
   rw [map_pow]
   have : Module.Free R (P.Subquotient (P.map (U T))) :=
     inferInstanceAs (Module.Free R (P.Subquotient (T • P)))
-  exact finrank_subquotient_map_pow he hi m
+  exact finrank_subquotient_map_pow he hi' m
 
 end
 

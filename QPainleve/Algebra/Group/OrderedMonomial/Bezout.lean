@@ -43,16 +43,6 @@ theorem ordered_shift (a m i j t : ℤ) :
   ring_nf
   simp [sub_eq_add_neg, add_comm]
 
-/-- Shearing the difference operator by a power of the variable changes
-the corresponding ordered monomial by the displayed central factor. -/
-theorem ordered_shear (i j k : ℤ) :
-    z ^ (i - k * j) * (z ^ k * F) ^ j =
-      p ^ (k * (j * (j - 1) / 2)) * (z ^ i * F ^ j) := by
-  have he := hz.ordered_zpow hf h k 1 j
-  rw [zpow_one, one_mul, one_mul] at he
-  rw [he, ← mul_assoc, (hz.zpow_zpow _ _).symm.eq, mul_assoc,
-    ← mul_assoc (z ^ _), ← zpow_add, sub_add_cancel]
-
 variable (hb : m * u + a * v = 1)
 
 include hb
@@ -80,15 +70,7 @@ theorem parameter_mul_turn (i j : ℤ) :
     (z ^ u * F ^ v) ^ r * (z ^ (-a) * F ^ m) ^ s =
       p ^ (v * u * (r * (r - 1) / 2) + m * -a * (s * (s - 1) / 2) + v * r * (-a * s)) *
         (z ^ i * F ^ j) := by
-  have H := Module.Basis.det_vecCons_fin_two_smul_eq_sub
-    (Module.Basis.finTwoProd ℤ) (u, v) (-a, m) (i, j)
-  simp only [Module.Basis.det_finTwoProd_apply, mul_neg, sub_neg_eq_add, mul_comm u m,
-    mul_comm v a, hb, one_smul, Prod.ext_iff, Prod.fst_sub, Prod.snd_sub, Prod.smul_fst,
-    Prod.smul_snd, smul_eq_mul] at H
-  have hi : u * (m * i + a * j) + -a * (u * j - v * i) = i := by
-    linear_combination -H.1
-  have hj : v * (m * i + a * j) + m * (u * j - v * i) = j := by
-    linear_combination -H.2
+  obtain ⟨hi, hj⟩ := recover_exponents hb i j
   dsimp only
   rw [hz.ordered_zpow_mul hf h, hi, hj]
 

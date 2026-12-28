@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Group.OrderedMonomial.Action
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Intertwine
+import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.Algebra.Group.MonomialFiber
 
 /-!

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Group.OrderedMonomial.Bezout
+public import QPainleve.Algebra.Group.OrderedMonomial.Basic
 import Mathlib.Tactic.LinearCombination
 
 /-!

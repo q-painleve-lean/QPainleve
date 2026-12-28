@@ -61,3 +61,22 @@ theorem ordered_zpow_mul (i j k l r s : ℤ) :
     hz.ordered_mul hf h, ← mul_assoc, ← zpow_add, ← zpow_add]
 
 end Commute
+
+namespace MonomialFiber
+
+variable {H : Type*} [Group H] {p z F : H}
+    (hz : Commute p z) (hf : Commute p F) (h : F * z = p * z * F)
+
+include hz hf h
+
+/-- Shearing the difference operator by a power of the variable changes
+the corresponding ordered monomial by the displayed central factor. -/
+theorem ordered_shear (i j k : ℤ) :
+    z ^ (i - k * j) * (z ^ k * F) ^ j =
+      p ^ (k * (j * (j - 1) / 2)) * (z ^ i * F ^ j) := by
+  have he := hz.ordered_zpow hf h k 1 j
+  rw [zpow_one, one_mul, one_mul] at he
+  rw [he, ← mul_assoc, (hz.zpow_zpow _ _).symm.eq, mul_assoc,
+    ← mul_assoc (z ^ _), ← zpow_add, sub_add_cancel]
+
+end MonomialFiber
