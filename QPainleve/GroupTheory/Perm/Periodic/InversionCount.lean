@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.GroupTheory.Perm.Periodic.Crossing
+public import QPainleve.Algebra.Ring.Periodic.Inversions
 
 /-! # Removing one orbit from the inversions -/
 

@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.GroupTheory.Perm.Periodic.Swap
-public import QPainleve.Algebra.Ring.Periodic.Inversions
 
 /-! # The pairs crossed by a periodic adjacent swap -/
 
@@ -36,7 +35,7 @@ theorem periodicSwap_cross_iff (hm : 1 < m) (hxy : p x = p y + 1) (hst : p t < p
       omega
   · rintro ⟨d, hd, rfl, rfl⟩
     rw [AddConstMapClass.map_add_of_dvd p _ hd, AddConstMapClass.map_add_of_dvd p _ hd]
-    exact ⟨Int.modEq_iff_dvd.mpr (by simpa using hd.neg_right), by omega⟩
+    exact ⟨Int.add_modEq_left_iff.mpr hd, by omega⟩
 
 /-- Resolving a descent removes its whole orbit from the inversions
 and preserves all other pairs. -/
