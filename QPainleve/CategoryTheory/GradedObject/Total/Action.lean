@@ -35,18 +35,6 @@ local notation "deg" => (fun i : M ↦ Discrete.mk i)
 
 variable [IsIso (ε F)]
 
-/-- The product of two complementary weight spaces factors through
-the unit by an isomorphism whenever their structure map is invertible. -/
-theorem exists_iso_ιTotalMon_mul {i j : M} (h : i + j = 0)
-    [IsIso (μ F (deg i) (deg j))] :
-    ∃ e : F.obj (deg i) ⊗ F.obj (deg j) ≅ 𝟙_ C,
-      (F.ιTotalMon i ⊗ₘ F.ιTotalMon j) ≫ MonObj.mul (X := F.totalMon.X) =
-        e.hom ≫ MonObj.one (X := F.totalMon.X) := by
-  let e : deg (i + j) ≅ deg 0 := Discrete.eqToIso h
-  refine ⟨asIso (μ F (deg i) (deg j)) ≪≫ F.mapIso e ≪≫ (asIso (ε F)).symm, ?_⟩
-  rw [ιTotalMon_tensorHom_ιTotalMon_mul, totalMon_one]
-  simp [e]
-
 /-- On every module over the total monoid, a homogeneous family acts
 invertibly when it admits a complementary degree with invertible
 products in both orders. -/

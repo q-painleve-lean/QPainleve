@@ -49,14 +49,12 @@ without changing its translate. This also covers negative powers. -/
 theorem actionImage_add_zsmul {n : D} {U : Subobject W.X}
     (h : actionImage W (F.ιTotalMon n) U = U) (m : D) (k : ℤ) :
     actionImage W (F.ιTotalMon (m + k • n)) U = actionImage W (F.ιTotalMon m) U := by
-  have step (i : ℤ) : actionImage W (F.ιTotalMon (m + (i + 1) • n)) U =
-      actionImage W (F.ιTotalMon (m + i • n)) U := by
-    rw [add_zsmul, one_zsmul, ← add_assoc, actionImage_add F W _ n, h]
-  induction k using Int.inductionOn' (b := 0) with
-  | zero => rw [zero_zsmul, add_zero]
-  | succ k _ ih => exact (step k).trans ih
-  | pred k _ ih =>
-    rw [← step, sub_add_cancel]
-    exact ih
+  let _ : MulAction (Multiplicative D) (Subobject W.X) := {
+    smul a := actionImage W (F.ιTotalMon a.toAdd)
+    one_smul := actionImage_zero F W
+    mul_smul a b := actionImage_add F W a.toAdd b.toAdd }
+  have hn : U ∈ MulAction.fixedBy (Subobject W.X) (Multiplicative.ofAdd n) := h
+  have hk : actionImage W (F.ιTotalMon (k • n)) U = U := MulAction.mem_fixedBy_zpow hn k
+  rw [actionImage_add, hk]
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Action

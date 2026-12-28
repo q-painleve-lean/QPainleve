@@ -31,13 +31,9 @@ variable {A : Y.Modules} [MonObj A] (W : Mod Y.Modules A) (j : L ⟶ A)
 
 open TauCeti.SubquotientPresentation
 
-/-- The action factors through the translated stage. -/
-theorem factors_weightAction {V V' : Subobject W.X} (hv : actionImage W j V = V') :
-    V'.Factors (L ◁ V.arrow ≫ weightAction W j) :=
-  (imageSubobject_le_iff_factors _ _).mp ((actionImage_eq_imageSubobject W j V).symm.trans hv).le
-
-variable [SheafOfModules.isInvertible Y L] [IsIso (weightAction W j)]
+variable [IsIso (weightAction W j)]
     {U V U' V' : Subobject W.X} (h : U ≤ V) (h' : U' ≤ V')
+    [Mono ((tensorLeft L).map U.arrow)] [Mono ((tensorLeft L).map V.arrow)]
     (hu : actionImage W j U = U') (hv : actionImage W j V = V')
 
 /-- The quotient between two translated subobjects is the old quotient
@@ -45,7 +41,10 @@ tensored by the weight line. The identifications of the two ends are
 parameters, so the target can be given in the original filtration. -/
 def actionIntervalIso :
     L ⊗ cokernel (ofLE U V h) ≅ cokernel (ofLE U' V' h') :=
-  (tensorLeft L).mapCokernelOfLEIso h ≪≫
+  (tensorLeft L).mapCokernelOfLEIso h ((tensorLeft L).subobjectMk_map_arrow_le h)
+    (underlyingIso ((tensorLeft L).map U.arrow)).inv
+    (underlyingIso ((tensorLeft L).map V.arrow)).symm
+    (underlyingIso_arrow _) (underlyingIso_arrow _) ≪≫
     (quotient _ _ ((tensorLeft L).subobjectMk_map_arrow_le h)).isoInduced
       (quotient _ _ h') (asIso (weightAction W j))
       ((actionImage_eq_mapIso W j V).symm.trans hv)

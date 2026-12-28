@@ -43,7 +43,7 @@ theorem isScalarFlag_actionImage {n : ℕ} {t : Fin n → Γ(Y, ⊤)} {d : Fin n
   have hl : isVectorBundleOfRank Y 1 L := by
     rw [isVectorBundleOfRank_one]
     infer_instance
-  have h' := (h.tensor hl (fun _ ↦ inferInstance)).smul r
+  have h' := (h.tensor hl).smul r
   have ht := h'.mapIso (b := _) (c := b') (asIso (weightAction W j))
     (by rw [Category.assoc]; exact he)
   simpa only [one_mul, actionImage_eq_mapIso, Function.comp_def] using ht

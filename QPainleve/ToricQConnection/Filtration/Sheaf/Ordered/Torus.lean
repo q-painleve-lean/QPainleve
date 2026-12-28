@@ -46,30 +46,32 @@ variable {I : Type*} {n : I → ℕ} {v : I → N} {b : I → (𝟙_ Y.Modules �
 /-- The rank hypothesis for descent of the diagonal condition follows
 from primitivity alone on a ray of an ordered module. -/
 theorem ordered_grade_rank (hv : IsPrimitive (v i)) (k : ℤ) :
-    isVectorBundleOfRank Y (∑ z, d i z) (Limits.cokernel (Subobject.ofLE _ _
-      (X.property.steps.antitone i (Int.le_add_one (le_refl k))))) := by
+    isVectorBundleOfRank Y (∑ z, d i z) (Ordered.grade X i k) := by
   obtain ⟨m, hm⟩ := isPrimitive_def.mp hv
   have := isIso_weightAction o hN χ hJ hZ q P X.obj.W (k • m)
   have hL : SheafOfModules.isInvertible Y
-      ((Functor.onAdditiveWeights (χ.weightFunctor hJ hZ P)).obj (Discrete.mk (k • m))) :=
-    χ.isInvertible_weightFunctor_obj hJ hZ P (.mk (ofAdd (k • m)))
+      ((Functor.onAdditiveWeights (χ.weightFunctor hJ hZ P)).obj (Discrete.mk (k • m))) := by
+    rw [Functor.onAdditiveWeights_obj, WeightEvaluation.weightFunctor_obj]
+    infer_instance
   exact X.grade_rank_of_weight i (k • m) k (by simp [hm])
 
 /-- The factor on the translated flag is `q ^ k` times the original
 scalar. This also applies to repeated labels and negative degrees. -/
 theorem ordered_shiftedFlag_scalar
-    (ev : χ.weightLine hJ hZ (ofAdd (o.intersectionForm (v i))) P ≅ 𝟙_ Y.Modules)
-    (hb : b i = normalized o hN χ hJ hZ q P _ ev) (m : Dual ℤ N) :
+    (e : 𝟙_ Y.Modules ⟶ χ.weightLine hJ hZ (ofAdd (o.intersectionForm (v i))) P)
+    (hb : b i = e ≫ ιTwistedTotal (Functor.onAdditiveWeights (χ.weightFunctor hJ hZ P))
+      (orientedFactor o hN q) (o.intersectionForm (v i))) (m : Dual ℤ N) :
     IsScalarFlag (operator X.obj.W (b i)) (fun s ↦ t i s * ↑(q ^ m (v i))) (d i)
       (filtration X.obj i (m (v i) + 1)) (filtration X.obj i (m (v i)))
         (X.obj.shiftedFlag i (ιTwistedTotal (Functor.onAdditiveWeights (χ.weightFunctor hJ hZ P))
           (orientedFactor o hN q) m)) := by
   have := isIso_weightAction o hN χ hJ hZ q P X.obj.W m
   have hL : SheafOfModules.isInvertible Y
-      ((Functor.onAdditiveWeights (χ.weightFunctor hJ hZ P)).obj (Discrete.mk m)) :=
-    χ.isInvertible_weightFunctor_obj hJ hZ P (.mk (ofAdd m))
+      ((Functor.onAdditiveWeights (χ.weightFunctor hJ hZ P)).obj (Discrete.mk m)) := by
+    rw [Functor.onAdditiveWeights_obj, WeightEvaluation.weightFunctor_obj]
+    infer_instance
   apply X.shiftedFlag_scalar
   rw [hb]
-  exact boundary_operator o hN χ hJ hZ q P X.obj.W (v i) ev m
+  exact boundary_operator o hN χ hJ hZ q P X.obj.W (v i) e m
 
 end QPainleve.IntegralTorus

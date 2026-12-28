@@ -41,17 +41,16 @@ theorem isIso_weightAction (Z : Mod Y.Modules A) (m : Dual ℤ N) :
     IsIso (Action.weightAction Z (ι m)) :=
   (Scheme.Modules.twist ((W) P) a).isIso_ιTotalMon_smul Z (add_neg_cancel m) (neg_add_cancel m)
 
-/-- The normalized boundary operator multiplies by the same power of `q`
+/-- The operator of any boundary section multiplies by the same power of `q`
 across the entire weight line, even in the absence of a local frame. -/
 theorem boundary_operator (Z : Mod Y.Modules A) (v : N)
-    (ev : χ.weightLine hJ hZ (ofAdd (o.intersectionForm v)) P ≅ 𝟙_ Y.Modules)
+    (e : 𝟙_ Y.Modules ⟶ χ.weightLine hJ hZ (ofAdd (o.intersectionForm v)) P)
     (m : Dual ℤ N) :
-    let b := Action.operator Z (normalized o hN χ hJ hZ q P _ ev)
+    let b := Action.operator Z (e ≫ ι (o.intersectionForm v))
     let L := χ.weightLine hJ hZ (ofAdd m) P
     (L ⊗ Z.X).globalSectionsSmul ↑(q ^ m v) ≫ L ◁ b ≫ Action.weightAction Z (ι m) =
       Action.weightAction Z (ι m) ≫ b := by
-  rw [normalized_def]
-  exact Action.weightAction_operator_of_family Z (ι m) ev.inv (ι (o.intersectionForm v)) _
+  exact Action.weightAction_operator_of_family Z (ι m) e (ι (o.intersectionForm v)) _
     (boundary o hN χ hJ hZ q P v m)
 
 end QPainleve.IntegralTorus

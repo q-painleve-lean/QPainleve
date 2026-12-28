@@ -6,16 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Grade
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Quotient
 import QPainleve.AlgebraicGeometry.VectorBundle.Tensor
 
 /-! # The rank of a grade in the orbit of degree zero -/
 
 public noncomputable section
 
-open CategoryTheory MonoidalCategory Subobject
-open CategoryTheory.Limits hiding pullback
-open TauCeti SubquotientPresentation TauCeti.AlgebraicGeometry
+open CategoryTheory MonoidalCategory
+open TauCeti.AlgebraicGeometry
 
 universe u
 
@@ -33,28 +31,10 @@ variable (X : Ordered j w b t d) (i : I) (m : D)
 
 variable [SheafOfModules.isInvertible Y (L m)] [IsIso (weightAction X.obj.W (j m))]
 
-/-- Comparison from the degree-zero piece tensored with a homogeneous line
-to the grade at its degree. -/
-def gradeShiftIso (k : ℤ) (hk : w m i = k) :
-    L m ⊗ grade X i ≅ cokernel (ofLE _ _
-      (X.property.steps.antitone i (Int.le_add_one (le_refl k)))) :=
-  actionIntervalIso X.obj.W (j m) (one_le_zero X i) _
-    (by rw [X.property.homogeneous, hk, add_comm]) (by rw [X.property.homogeneous, hk, zero_add])
-
-/-- On the quotient projections the grade shift is the homogeneous
-action restricted to the degree-zero stage. -/
-@[reassoc (attr := simp)] theorem whiskerLeft_π_gradeShiftIso_hom (k : ℤ) (hk : w m i = k) :
-    L m ◁ cokernel.π (ofLE _ _ (one_le_zero X i)) ≫ (gradeShiftIso X i m k hk).hom =
-      (filtration X.obj i k).factorThru _ (factors_weightAction X.obj.W (j m)
-        (V := filtration X.obj i 0) (by rw [X.property.homogeneous, hk, zero_add])) ≫
-          cokernel.π (ofLE _ _ (X.property.steps.antitone i (Int.le_add_one (le_refl k)))) := by
-  rw [gradeShiftIso, whiskerLeft_π_actionIntervalIso_hom]
-
 /-- No commutation relation with the boundary operator is needed to
 control the rank. It suffices that the step lies in the orbit of zero. -/
 theorem grade_rank_of_weight (k : ℤ) (hk : w m i = k) :
-    isVectorBundleOfRank Y (∑ z, d i z)
-      (cokernel (ofLE _ _ (X.property.steps.antitone i (Int.le_add_one (le_refl k))))) := by
+    isVectorBundleOfRank Y (∑ z, d i z) (grade X i k) := by
   have hl : isVectorBundleOfRank Y 1 (L m) := by
     rw [isVectorBundleOfRank_one]
     infer_instance

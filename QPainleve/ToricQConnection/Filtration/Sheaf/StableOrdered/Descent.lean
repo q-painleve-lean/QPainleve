@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.BaseChange
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.Descent
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Grade
 import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Descent
 
 /-! # Descent of the stable ordered conditions -/
@@ -47,7 +48,7 @@ sieve. The grade rank hypothesis is used only to descend a common
 diagonal bound. It is required only once the ordered conditions hold. -/
 theorem isStableOrdered_iff_forall_baseChange (X : RayDiagram n A) [X.W.X.IsQuasicoherent]
     (hg : ∀ h : IsOrdered j w b t d X, ∀ i r, isVectorBundleOfRank Y (∑ z, d i z)
-      (Limits.cokernel (Subobject.ofLE _ _ (h.steps.antitone i (Int.le_add_one (le_refl r)))))) :
+      (Ordered.grade (⟨X, h⟩ : Ordered j w b t d) i r)) :
     IsStableOrdered j w b t d X ↔ ∀ l, IsStableOrdered (k l) w (c l) (s l) d
       (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) := by
   refine ⟨fun h l ↦ h.baseChange (f l) (a l) (hp l) (hb l) (ht l), fun h ↦ ?_⟩

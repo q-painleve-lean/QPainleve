@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Torus
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Shift
+public import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented.Basic
 import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Graded
 import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Invariant
 import QPainleve.LinearAlgebra.Orientation.RayBasis

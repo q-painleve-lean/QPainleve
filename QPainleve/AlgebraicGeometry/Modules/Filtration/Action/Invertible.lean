@@ -29,14 +29,16 @@ namespace Filtration.Action
 
 variable {A : Y.Modules} [MonObj A] (W : Mod Y.Modules A) (j : L ⟶ A)
 
-variable [SheafOfModules.isInvertible Y L] [IsIso (weightAction W j)]
+variable [IsIso (weightAction W j)]
 
 /-- First tensor the inclusion, then use the action isomorphism. -/
-theorem actionImage_eq_mapIso (U : Subobject W.X) :
+theorem actionImage_eq_mapIso (U : Subobject W.X) [Mono ((tensorLeft L).map U.arrow)] :
     actionImage W j U = mapIsoToOrderIso (asIso (weightAction W j))
       (Subobject.mk ((tensorLeft L).map U.arrow)) := by
   rw [actionImage_def, mapIsoToOrderIso_apply, map_mk, tensorHom_def', Category.assoc]
   exact imageSubobject_mono ((tensorLeft L).map U.arrow ≫ weightAction W j)
+
+variable [SheafOfModules.isInvertible Y L]
 
 /-- The subobject action of an invertible weight gives an order
 automorphism, without trivializing its line bundle. -/

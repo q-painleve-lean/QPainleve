@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Subobject.Quotient.Functor
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Basic
 public import QPainleve.AlgebraicGeometry.VectorBundle.Tensor
 import TauCeti.AlgebraicGeometry.Modules.Tensor.GlobalSections
@@ -31,25 +30,30 @@ namespace Filtration.IsScalarFlag
 variable {n : ℕ} {b : M ⟶ M} {t : Fin n → Γ(Y, ⊤)} {d : Fin n → ℕ}
     {U V : Subobject M} {F : Fin (n + 1) → Subobject M}
 
-/-- Tensor the stages and the scalar identities. Only the displayed
-inclusions have to remain monic. -/
-theorem tensor {r : ℕ} (h : IsScalarFlag b t d U V F) (hL : isVectorBundleOfRank Y r L)
-    (hm : ∀ i, Mono ((tensorLeft L).map (F i).arrow)) :
-    letI : Mono ((tensorLeft L).map U.arrow) := h.first ▸ hm 0
-    letI : Mono ((tensorLeft L).map V.arrow) := h.last ▸ hm _
+/-- Tensoring by a vector bundle preserves the stages and the scalar
+identities, multiplying every grade rank by its rank. -/
+theorem tensor {r : ℕ} (h : IsScalarFlag b t d U V F) (hL : isVectorBundleOfRank Y r L) :
+    letI : PreservesLimits (tensorLeft L) :=
+      SheafOfModules.preservesLimits_tensorLeft_of_isFiniteLocallyFree L
+        (isVectorBundleOfRank_iff.mp hL).choose
     IsScalarFlag (L ◁ b) t (fun i ↦ r * d i)
       (Subobject.mk ((tensorLeft L).map U.arrow))
       (Subobject.mk ((tensorLeft L).map V.arrow))
       (fun i ↦ Subobject.mk ((tensorLeft L).map (F i).arrow)) := by
-  have hU : Mono ((tensorLeft L).map U.arrow) := h.first ▸ hm 0
-  have hV : Mono ((tensorLeft L).map V.arrow) := h.last ▸ hm _
   let T := tensorLeft L
+  have hlim : PreservesLimits T :=
+    SheafOfModules.preservesLimits_tensorLeft_of_isFiniteLocallyFree L
+      (isVectorBundleOfRank_iff.mp hL).choose
   have he {A B : Subobject M} [Mono (T.map A.arrow)] [Mono (T.map B.arrow)] (e : A = B) :
       Subobject.mk (T.map A.arrow) = Subobject.mk (T.map B.arrow) := by subst B; rfl
   refine ⟨he h.first, he h.last, fun _ _ hab ↦ T.subobjectMk_map_arrow_le (h.mono hab),
     fun i ↦ ?_, fun i ↦ ?_⟩
-  · exact (isVectorBundleOfRank Y _).prop_of_iso
-      (T.mapCokernelOfLEIso (h.mono i.castSucc_le_succ))
+  · have hi := h.mono i.castSucc_le_succ
+    exact (isVectorBundleOfRank Y _).prop_of_iso
+      (T.mapCokernelOfLEIso hi (T.subobjectMk_map_arrow_le hi)
+        (underlyingIso (T.map (F i.castSucc).arrow)).inv
+        (underlyingIso (T.map (F i.succ).arrow)).symm
+        (underlyingIso_arrow _) (underlyingIso_arrow _))
       (isVectorBundleOfRank_tensor hL (h.rank i))
   · let f := b - M.globalSectionsSmul (t i)
     let A := F i.succ

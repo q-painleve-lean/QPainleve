@@ -18,34 +18,38 @@ namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
     {X : C} {U V : Subobject X} (h : U ≤ V)
-    [Mono (F.map U.arrow)] [Mono (F.map V.arrow)]
 
 include h in
 /-- Order is preserved as soon as both inclusions stay monic. -/
-theorem subobjectMk_map_arrow_le :
+theorem subobjectMk_map_arrow_le [Mono (F.map U.arrow)] [Mono (F.map V.arrow)] :
     Subobject.mk (F.map U.arrow) ≤ Subobject.mk (F.map V.arrow) :=
   mk_le_mk_of_comm (F.map (ofLE U V h)) (by rw [← F.map_comp, ofLE_arrow])
 
-variable [HasZeroMorphisms C] [HasZeroMorphisms D] [F.PreservesZeroMorphisms]
+variable {U' V' : Subobject (F.obj X)} (k : U' ≤ V')
+    (e : F.obj (U : C) ⟶ U') [Epi e] (i : F.obj (V : C) ≅ V')
+    (he : e ≫ U'.arrow = F.map U.arrow) (hi : i.hom ≫ V'.arrow = F.map V.arrow)
+    [HasZeroMorphisms C] [HasZeroMorphisms D] [F.PreservesZeroMorphisms]
     [HasCokernel (ofLE U V h)] [PreservesColimit (parallelPair (ofLE U V h) 0) F]
-    [HasCokernel (ofLE _ _ (F.subobjectMk_map_arrow_le h))]
+    [HasCokernel (ofLE U' V' k)]
 
-/-- A functor preserving the two inclusions and the interval cokernel
-identifies the image of the interval quotient with the quotient of
-the corresponding subobjects. -/
+include he hi
+
+/-- A functor preserving the interval cokernel identifies it with
+the new quotient if the lower comparison is epic and the upper
+comparison is an isomorphism. -/
 def mapCokernelOfLEIso :
-    F.obj (cokernel (ofLE U V h)) ≅ cokernel (ofLE _ _ (F.subobjectMk_map_arrow_le h)) :=
-  PreservesCokernel.iso F _ ≪≫ cokernel.mapIso _ _
-    (underlyingIso (F.map U.arrow)).symm (underlyingIso (F.map V.arrow)).symm (by
-      apply (cancel_mono (Subobject.mk (F.map V.arrow)).arrow).mp
-      rw [Category.assoc, Iso.symm_hom, underlyingIso_arrow, ← F.map_comp, ofLE_arrow,
-        Category.assoc, ofLE_arrow, Iso.symm_hom, underlyingIso_arrow])
+    F.obj (cokernel (ofLE U V h)) ≅ cokernel (ofLE U' V' k) :=
+  PreservesCokernel.iso F _ ≪≫ cokernel.mapIso _ (e ≫ ofLE _ _ k)
+    (Iso.refl _) i (by
+      apply (cancel_mono V'.arrow).mp
+      rw [Category.assoc, hi, ← F.map_comp, ofLE_arrow, Iso.refl_hom, Category.id_comp,
+        Category.assoc, ofLE_arrow, he]) ≪≫ cokernelEpiComp (ofLE _ _ k) e
 
 @[reassoc (attr := simp)] theorem map_π_mapCokernelOfLEIso_hom :
-    F.map (cokernel.π (ofLE U V h)) ≫ (F.mapCokernelOfLEIso h).hom =
-      (underlyingIso (F.map V.arrow)).inv ≫
-        cokernel.π (ofLE _ _ (F.subobjectMk_map_arrow_le h)) := by
+    F.map (cokernel.π (ofLE U V h)) ≫ (F.mapCokernelOfLEIso h k e i he hi).hom =
+      i.hom ≫ cokernel.π (ofLE U' V' k) := by
   rw [mapCokernelOfLEIso, Iso.trans_hom, PreservesCokernel.π_iso_hom_assoc,
-    cokernel.mapIso_hom, cokernel.π_desc, Iso.symm_hom]
+    Iso.trans_hom, cokernel.mapIso_hom, cokernel.π_desc_assoc, cokernelEpiComp_hom,
+    Category.assoc, cokernel.π_desc]
 
 end CategoryTheory.Functor

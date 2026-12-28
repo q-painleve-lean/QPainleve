@@ -86,6 +86,19 @@ theorem shiftedFlag_scalar (r : Γ(Y, ⊤))
     show 1 + w m i = w m i + 1 from add_comm _ _] using
     isScalarFlag_actionImage X.obj.W (j m) (X.property.flags i) r h
 
+/-- The ordered pullback functor transports each translated stage. -/
+@[simp] theorem baseChange_shiftedFlag {T : Scheme.{u}} (f : T ⟶ Y)
+    {B : T.Modules} [MonObj B] (a : B ⟶ (pullback f).obj A) [IsMonHom a]
+    {K : D → T.Modules} {k : ∀ m, K m ⟶ B} {c : I → (𝟙_ T.Modules ⟶ B)}
+    {s : ∀ i, Fin (n i) → Γ(T, ⊤)}
+    (hp : ∀ m, imageSubobject (k m ≫ a) = imageSubobject ((pullback f).map (j m)))
+    (hb : ∀ i, c i ≫ a = Functor.LaxMonoidal.ε (pullback f) ≫ (pullback f).map (b i))
+    (ht : ∀ i r, f.appTop (t i r) = s i r)
+    (X : Ordered j w b t d) (i : I) (m : D) (r : Fin (n i + 1)) :
+    shiftedFlag ((baseChange (w := w) (d := d) f a hp hb ht).obj X).obj i (k m) r =
+      pulled f (shiftedFlag X.obj i (j m) r) :=
+  congrFun (RayDiagram.shiftedFlag_baseChange X.obj i (j m) f a (k m) (hp m)) r
+
 end Ordered
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
