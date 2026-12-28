@@ -24,9 +24,9 @@ variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
     (hu : Pairwise fun i j ↦ IsUnit (a i - a j)) (hn : ∀ i, IsNilpotent (c i - a (b i)))
 
 include hu hn
-variable (ht : Q ≤ Q.comap T) (hQ : (⨆ i, Q ⊓ T.maxGenEigenspace (a i)) = Q)
+variable (hQ : (⨆ i, Q ⊓ T.maxGenEigenspace (a i)) = Q)
 
-include ht hQ
+include hQ
 
 namespace IsScalarFlag
 
@@ -39,7 +39,8 @@ of every intermediate flag step to a primary component. -/
 theorem baseChange_inf_primary (j : ι) (k : Fin (n + 1)) :
     (F k ⊓ T.maxGenEigenspace (a j)).baseChange S =
       (F k).baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)) := by
-  refine baseChange_inf_maxGenEigenspace S ?_ (H.iSup_inf_maxGenEigenspace hu hn ht hQ k) j
+  refine baseChange_inf_maxGenEigenspace S ?_
+    (iSup_inf_maxGenEigenspace hu hn hQ H.first H.monotone H.scalar k) j
   intro _ _ h
   rw [← map_sub]
   exact (hu h).map _
@@ -54,10 +55,9 @@ theorem primary_baseChange [DecidableEq ι] (j : ι)
       (P.baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)))
       (fun k ↦ (F k).baseChange S ⊓
         maxGenEigenspace (T.baseChange S) (algebraMap R S (a j))) := by
-  have H' := H.primary hn j (fun _ h ↦ hu h)
-    (le_map_sup_of_iSup_inf_maxGenEigenspace j (fun _ h ↦ hu h) ht hQ)
+  have H' := H.primary_of_split hn hQ j (fun _ h ↦ hu h)
   have H'' := H'.baseChange S hp
-  simpa only [← H.first, ← H.last, H.baseChange_inf_primary hu hn ht hQ S j] using H''
+  simpa only [← H.first, ← H.last, H.baseChange_inf_primary hu hn hQ S j] using H''
 
 end IsScalarFlag
 

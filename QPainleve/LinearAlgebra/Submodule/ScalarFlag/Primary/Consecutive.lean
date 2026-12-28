@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Eigenspace.ScalarStep
-public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
+public import TauCeti.LinearAlgebra.Quotient.Subquotient
 
 /-! # Consecutive occurrences of a scalar in a flag -/
 
@@ -17,17 +17,16 @@ namespace Submodule
 open Module.End
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    {T : Module.End R M} {μ : R} {Q P : Submodule R M}
+    {T : Module.End R M} {μ : R}
 
 local notation "D" => T - μ • (1 : Module.End R M)
 local notation "E" => T.maxGenEigenspace μ
 
-namespace IsScalarFlag
+variable {n : ℕ} {c : Fin n → R} {F : Fin (n + 1) → Submodule R M}
+    (hm : Monotone F)
+    (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
 
-variable {n : ℕ} {c : Fin n → R} {d : Fin n → ℕ} {F : Fin (n + 1) → Submodule R M}
-    (H : IsScalarFlag T c d Q P F)
-
-include H
+include hm hs
 
 /-- An interval of factors separated from a scalar by units is
 stationary after intersection with its generalized eigenspace. -/
@@ -40,10 +39,11 @@ theorem inf_maxGenEigenspace_eq_of_gap {k l : Fin (n + 1)} (hle : k ≤ l)
     rcases hle.eq_or_lt with rfl | hlt
     · rfl
     have hk : k ≤ i.castSucc := Fin.le_castSucc_iff.mpr hlt
-    rw [inf_maxGenEigenspace_eq_of_scalar (H.monotone (Fin.castSucc_le_succ i))
-      (H.scalar i) (hu i hk le_rfl)]
+    rw [inf_maxGenEigenspace_eq_of_scalar (hm (Fin.castSucc_le_succ i))
+      (hs i) (hu i hk le_rfl)]
     exact ih hk (fun t ht hl ↦ hu t ht (hl.trans (Fin.castSucc_le_succ i)))
 
+omit hm in
 /-- The shifted endomorphism lowers a step with scalar `μ` on
 the primary part. -/
 theorem primary_le_comap {i : Fin n} (hi : c i = μ) :
@@ -51,7 +51,7 @@ theorem primary_le_comap {i : Fin n} (hi : c i = μ) :
   rintro x ⟨hx, hx'⟩
   refine ⟨?_, mapsTo_maxGenEigenspace_of_comm (Algebra.mul_sub_algebraMap_commutes T μ) μ hx'⟩
   change T x - μ • x ∈ F i.castSucc
-  simpa only [hi] using H.scalar i x hx
+  simpa only [hi] using hs i x hx
 
 variable {i j : Fin n} (hi : c i = μ) (hj : c j = μ) (hlt : i < j)
     (hu : ∀ k, i < k → k < j → IsUnit (c k - μ))
@@ -60,7 +60,7 @@ include hlt hu in
 /-- Between two consecutive occurrences the primary flag has a
 single intermediate submodule. -/
 theorem primary_gap : F j.castSucc ⊓ E = F i.succ ⊓ E :=
-  H.inf_maxGenEigenspace_eq_of_gap (Fin.succ_le_castSucc_iff.mpr hlt) fun k hk hl ↦
+  inf_maxGenEigenspace_eq_of_gap hm hs (Fin.succ_le_castSucc_iff.mpr hlt) fun k hk hl ↦
     hu k (Fin.succ_le_castSucc_iff.mp hk) (Fin.succ_le_castSucc_iff.mp hl)
 
 /-- The shifted operator from the later primary grade to the
@@ -69,22 +69,20 @@ noncomputable def primaryLink (hi : c i = μ) (hj : c j = μ) (hlt : i < j)
     (hu : ∀ k, i < k → k < j → IsUnit (c k - μ)) :
     (F j.succ ⊓ E).Subquotient (F j.castSucc ⊓ E) →ₗ[R]
       (F i.succ ⊓ E).Subquotient (F i.castSucc ⊓ E) :=
-  Subquotient.map (D) (by rw [← H.primary_gap hlt hu]; exact H.primary_le_comap hj)
-    (by rw [H.primary_gap hlt hu]; exact H.primary_le_comap hi)
+  Subquotient.map (D) (by rw [← primary_gap hm hs hlt hu]; exact primary_le_comap hs hj)
+    (by rw [primary_gap hm hs hlt hu]; exact primary_le_comap hs hi)
 
 include hi hj hlt hu
 
-theorem primaryLink_eq : H.primaryLink hi hj hlt hu =
-    Subquotient.map (D) (by rw [← H.primary_gap hlt hu]; exact H.primary_le_comap hj)
-      (by rw [H.primary_gap hlt hu]; exact H.primary_le_comap hi) := by rfl
+theorem primaryLink_eq : primaryLink hm hs hi hj hlt hu =
+    Subquotient.map (D) (by rw [← primary_gap hm hs hlt hu]; exact primary_le_comap hs hj)
+      (by rw [primary_gap hm hs hlt hu]; exact primary_le_comap hs hi) := by rfl
 
 @[simp] theorem primaryLink_mk (x : ↥(F j.succ ⊓ E)) :
-    H.primaryLink hi hj hlt hu (Quotient.mk x) =
+    primaryLink hm hs hi hj hlt hu (Quotient.mk x) =
       Quotient.mk (⟨(D) x, by
-        rw [← H.primary_gap hlt hu]
-        exact H.primary_le_comap hj x.property⟩ : ↥(F i.succ ⊓ E)) := by
+        rw [← primary_gap hm hs hlt hu]
+        exact primary_le_comap hs hj x.property⟩ : ↥(F i.succ ⊓ E)) := by
   rw [primaryLink_eq, Subquotient.map_mk]
-
-end IsScalarFlag
 
 end Submodule

@@ -40,14 +40,21 @@ theorem primary [DecidableEq ι] (j : ι)
   rintro i rfl
   exact hn i
 
+end IsScalarFlag
+
+variable (h₀ : F 0 = Q) (hm : Monotone F)
+    (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
+
+include h₀ hm hs
+
 /-- At each step the new vectors can be lifted from the indicated
 primary component. -/
 theorem le_sup_primary (i : Fin n) (hn : ∀ t, t ≤ i → IsNilpotent (c t - a (b t)))
     (hu : ∀ k, k < i → b k ≠ b i → IsUnit (a (b k) - a (b i)))
     (hQ : Q ≤ Q.map (T - a (b i) • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a (b i))) :
     F i.succ ≤ F i.castSucc ⊔ T.maxGenEigenspace (a (b i)) := by
-  apply le_sup_maxGenEigenspace_of_scalar (H.monotone (Fin.castSucc_le_succ i)) (H.scalar i)
-    (H.le_map_sup_maxGenEigenspace hQ i.castSucc _) (hn i le_rfl)
+  apply le_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i)) (hs i)
+    (le_map_sup_maxGenEigenspace h₀ hm hs hQ i.castSucc _) (hn i le_rfl)
   intro k hki
   have hlt := Fin.succ_le_castSucc_iff.mp hki
   have hk' := hn k hlt.le
@@ -64,12 +71,12 @@ theorem eq_sup_iSup_inf_maxGenEigenspace (k : Fin (n + 1))
     (hQ : ∀ i : Fin n, i.succ ≤ k →
       Q ≤ Q.map (T - a (b i) • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a (b i))) :
     F k = Q ⊔ ⨆ j, F k ⊓ T.maxGenEigenspace (a j) := by
-  refine le_antisymm ?_ (sup_le (H.mem_Icc k).1 (iSup_le fun _ ↦ inf_le_left))
+  refine le_antisymm ?_ (sup_le (h₀ ▸ hm (Fin.zero_le k)) (iSup_le fun _ ↦ inf_le_left))
   induction k using Fin.induction with
-  | zero => rw [H.first]; exact le_sup_left
+  | zero => rw [h₀]; exact le_sup_left
   | succ i ih =>
-    have h := H.monotone (Fin.castSucc_le_succ i)
-    have he := H.le_sup_primary i (fun t ht ↦ hn t (Fin.succ_le_succ_iff.mpr ht))
+    have h := hm (Fin.castSucc_le_succ i)
+    have he := le_sup_primary h₀ hm hs i (fun t ht ↦ hn t (Fin.succ_le_succ_iff.mpr ht))
       (hu i le_rfl) (hQ i le_rfl)
     have ih' := ih (fun t ht ↦ hn t (ht.trans (Fin.castSucc_le_succ i)))
       (fun t ht ↦ hu t (ht.trans (Fin.castSucc_le_succ i)))
@@ -79,7 +86,5 @@ theorem eq_sup_iSup_inf_maxGenEigenspace (k : Fin (n + 1))
     refine hh.le.trans (sup_le (ih'.trans (sup_le_sup le_rfl
       (iSup_mono fun j ↦ inf_le_inf_right _ h))) ?_)
     exact le_sup_of_le_right (le_iSup (fun j ↦ F i.succ ⊓ T.maxGenEigenspace (a j)) (b i))
-
-end IsScalarFlag
 
 end Submodule
