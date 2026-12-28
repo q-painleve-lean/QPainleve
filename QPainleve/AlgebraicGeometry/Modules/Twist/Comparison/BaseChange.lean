@@ -38,18 +38,28 @@ variable {M : Type} [AddMonoid M] [DecidableEq M] {X Y : Scheme.{u}}
     (τ : K ⟶ L ⋙ pullback f) [NatTrans.IsMonoidal τ]
 
 include h in
+private theorem pullback_coboundary :
+    (pullbackTwistedTotalIso L a f a' ha).inv ≫
+      (pullback f).mapMon.map (twistedTotalIsoOfCoboundary L a b c hc).hom =
+      (twistedTotalIsoOfCoboundary (L ⋙ pullback f) a' b' c' hc').hom ≫
+        (pullbackTwistedTotalIso L b f b' hb).inv := by
+  ext1
+  apply GradedObject.total_hom_ext (X := (twist (L ⋙ pullback f) a').gradedMon.X)
+  intro i
+  erw [Mon.comp_hom, Mon.comp_hom, ιTwistedTotal_pullbackTwistedTotalIso_inv_assoc,
+    ιTwistedTotal_isoOfCoboundary_hom_assoc, ιTwistedTotal_pullbackTwistedTotalIso_inv,
+    ← (pullback f).map_comp, ιTwistedTotal_isoOfCoboundary_hom,
+    Functor.map_comp, pullback_map_globalSectionsSmul, h]
+  rfl
+
+include h in
 /-- The algebra square for a change of weights, base and factor set. -/
 @[reassoc] theorem twistedTotalIsoOfCoboundary_baseChange :
     twistedTotalBaseChange a a' ha τ ≫
       (pullback f).mapMon.map (twistedTotalIsoOfCoboundary L a b c hc).hom =
       (twistedTotalIsoOfCoboundary K a' b' c' hc').hom ≫ twistedTotalBaseChange b b' hb τ := by
-  ext1
-  apply GradedObject.total_hom_ext (X := (twist K a').gradedMon.X)
-  intro i
-  erw [Mon.comp_hom, Mon.comp_hom, ιTwistedTotal_baseChange_assoc,
-    ιTwistedTotal_isoOfCoboundary_hom_assoc, ιTwistedTotal_baseChange,
-    ← (pullback f).map_comp, ιTwistedTotal_isoOfCoboundary_hom,
-    Functor.map_comp, pullback_map_globalSectionsSmul, h, globalSectionsSmul_naturality_assoc]
-  rfl
+  rw [twistedTotalBaseChange_eq, twistedTotalBaseChange_eq, Category.assoc,
+    pullback_coboundary a b a' b' c c' hc hc' ha hb h, ← Category.assoc,
+    twistedTotalIsoOfCoboundary_naturality, Category.assoc]
 
 end AlgebraicGeometry.Scheme.Modules

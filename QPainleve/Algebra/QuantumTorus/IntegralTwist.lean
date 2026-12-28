@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Group.Parity
 public import TauCeti.Algebra.QuantumTorus.Basic
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.BaseChange
+import QPainleve.Algebra.MonoidAlgebra.Twisted.Character
 import QPainleve.Algebra.Group.Commute
 import QPainleve.RingTheory.Coprime.Lemmas
 import Mathlib.Algebra.Divisibility.Prod
@@ -349,8 +350,8 @@ def squareEquiv (u : Rˣ) (hu : q = u ^ 2) :
 @[simp] theorem squareEquiv_symm_monomial (u : Rˣ) (hu : q = u ^ 2) (m : ℤ × ℤ) :
     (squareEquiv q u hu).symm (QuantumTorus.monomial u skew m) =
       ((u ^ ε m : Rˣ) : R) • Z q m := by
-  apply (squareEquiv q u hu).injective
-  simp [smul_smul, ← Units.val_mul]
+  simp only [squareEquiv, Z, QuantumTorus.monomial_def,
+    TwistedMonoidAlgebra.equivOfCoboundary_symm_of, toAdd_ofAdd, zpow_neg, inv_inv]
 
 /-- Ring maps from the integral torus agree if they agree on scalars and characters. -/
 theorem ringHom_ext {B : Type*} [Semiring B] {f g : Torus q →+* B}

@@ -51,6 +51,48 @@ def coboundaryEquivalence : Src ≌ Dst := by
 
 local notation "E" => coboundaryEquivalence F a b c hc p r hr w q d e
 
+@[simp] theorem coboundaryEquivalence_module (V : Src) :
+    ((E).functor.obj V).obj.W = (Mod.comap (φ).hom.hom).obj V.obj.W := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  exact restrictEquivalence_module s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr V
+
+@[simp] theorem coboundaryEquivalence_map_iso {V W : Src} (f : V ⟶ W) :
+    ((E).functor.map f).hom.iso =
+      eqToIso (coboundaryEquivalence_module F a b c hc p r hr w q d e V) ≪≫
+        (Mod.comap (φ).hom.hom).mapIso f.hom.iso ≪≫
+        (eqToIso (coboundaryEquivalence_module F a b c hc p r hr w q d e W)).symm := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  unfold coboundaryEquivalence
+  erw [eqToIso_refl, Iso.refl_trans, eqToIso_refl, Iso.refl_symm, Iso.trans_refl]
+  exact restrictEquivalence_map_iso s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr f
+
+@[simp] theorem coboundaryEquivalence_inverse_module (V : Dst) :
+    ((E).inverse.obj V).obj.W = (Mod.comap (φ).inv.hom).obj V.obj.W := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  exact restrictEquivalence_inverse_module s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr V
+
+@[simp] theorem coboundaryEquivalence_inverse_map_iso {V W : Dst} (f : V ⟶ W) :
+    ((E).inverse.map f).hom.iso =
+      eqToIso (coboundaryEquivalence_inverse_module F a b c hc p r hr w q d e V) ≪≫
+        (Mod.comap (φ).inv.hom).mapIso f.hom.iso ≪≫
+        (eqToIso (coboundaryEquivalence_inverse_module F a b c hc p r hr w q d e W)).symm := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  unfold coboundaryEquivalence
+  erw [eqToIso_refl, Iso.refl_trans, eqToIso_refl, Iso.refl_symm, Iso.trans_refl]
+  exact restrictEquivalence_inverse_map_iso s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr f
+
 @[simp] theorem coboundaryEquivalence_steps (V : Src) :
     underlyingSteps ((E).functor.obj V) = underlyingSteps V := by
   let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
@@ -59,12 +101,6 @@ local notation "E" => coboundaryEquivalence F a b c hc p r hr w q d e
     (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
     (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr V
 
-@[simp] theorem coboundaryEquivalence_window (V : Src) (t : I → ℤ) :
-    (⟨((E).functor.obj V).obj.W.X, window ((E).functor.obj V) t⟩ :
-      Σ T : X.Modules, Subobject T) = ⟨V.obj.W.X, window V t⟩ := by
-  apply window_of_underlyingSteps
-  apply coboundaryEquivalence_steps
-
 @[simp] theorem coboundaryEquivalence_inverse_steps (V : Dst) :
     underlyingSteps ((E).inverse.obj V) = underlyingSteps V := by
   let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
@@ -72,11 +108,5 @@ local notation "E" => coboundaryEquivalence F a b c hc p r hr w q d e
   exact restrictEquivalence_inverse_underlyingSteps s
     (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
     (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr V
-
-@[simp] theorem coboundaryEquivalence_inverse_window (V : Dst) (t : I → ℤ) :
-    (⟨((E).inverse.obj V).obj.W.X, window ((E).inverse.obj V) t⟩ :
-      Σ T : X.Modules, Subobject T) = ⟨V.obj.W.X, window V t⟩ := by
-  apply window_of_underlyingSteps
-  apply coboundaryEquivalence_inverse_steps
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered

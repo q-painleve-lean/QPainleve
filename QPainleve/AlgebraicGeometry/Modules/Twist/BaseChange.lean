@@ -38,6 +38,10 @@ def twistedTotalBaseChange :
     twistedTotal K b ⟶ (pullback f).mapMon.obj (twistedTotal L a) :=
   twistedTotalMap b τ ≫ (pullbackTwistedTotalIso L a f b h).inv
 
+theorem twistedTotalBaseChange_eq :
+    twistedTotalBaseChange a b h τ =
+      twistedTotalMap b τ ≫ (pullbackTwistedTotalIso L a f b h).inv := by rfl
+
 instance [IsIso τ] : IsIso (twistedTotalBaseChange a b h τ) := by
   unfold twistedTotalBaseChange
   infer_instance

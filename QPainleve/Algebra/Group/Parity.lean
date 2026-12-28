@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Group.Even
 public import Mathlib.Algebra.Group.Equiv.TypeTags
 public import Mathlib.Algebra.Group.Units.Equiv
-public import Mathlib.Algebra.Group.Int.Defs
 
 /-!
 # Integer parity indicator on additive types
@@ -41,6 +40,9 @@ theorem parity_eq {M : Type*} [Add M] (m : M) [Decidable (Even m)] :
 /-- The parity is one exactly outside the doubles. -/
 @[simp] theorem parity_eq_one_iff {M : Type*} [Add M] (m : M) : parity m = 1 ↔ ¬ Even m := by
   by_cases hm : Even m <;> simp [hm]
+
+@[simp high] theorem parity_zero {M : Type*} [AddZeroClass M] : parity (0 : M) = 0 :=
+  parity_of_even Even.zero
 
 @[simp] theorem parity_map {M N : Type*} [AddZeroClass M] [AddZeroClass N] (e : M ≃+ N) (m : M) :
     parity (e m) = parity m := by

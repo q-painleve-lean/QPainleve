@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
+import QPainleve.Algebra.MonoidAlgebra.Twisted.Character
 
 /-!
 # Comparing the oriented integral twist with the alternating torus
@@ -55,7 +56,7 @@ def orientedSquareEquiv :
 @[simp] theorem orientedSquareEquiv_symm_monomial (m : Dual ℤ N) :
     (orientedSquareEquiv o h q u hu).symm (QuantumTorus.monomial u (dualSkew o h) m) =
       ((u ^ parity m : Rˣ) : R) • TwistedMonoidAlgebra.of (ofAdd m) := by
-  apply (orientedSquareEquiv o h q u hu).injective
-  simp [smul_smul, ← Units.val_mul]
+  simp only [orientedSquareEquiv, QuantumTorus.monomial_def,
+    TwistedMonoidAlgebra.equivOfCoboundary_symm_of, toAdd_ofAdd, zpow_neg, inv_inv]
 
 end QPainleve.IntegralTorus
