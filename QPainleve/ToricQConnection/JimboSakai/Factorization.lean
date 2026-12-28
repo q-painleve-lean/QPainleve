@@ -43,10 +43,6 @@ private theorem pole_remainder {L S : Matrix (Fin 2) (Fin 2) R} {x : R}
     zero_add] at hpole
   exact hpole
 
-private theorem cancel_smul {x : R} (hx : IsLeftRegular x) (h : x • E = x • M) : E = M := by
-  ext i j
-  exact hx (congrArg (fun A : Matrix (Fin 2) (Fin 2) R ↦ A i j) h)
-
 /-- Two separated moving roots and the two old pole equations suffice to
 factor the entire quadratic matrix. The leading diagonal may be singular. -/
 theorem eq_before_of_poles {u v : R} (huv : IsLeftRegular (u - v))
@@ -60,7 +56,7 @@ theorem eq_before_of_poles {u v : R} (huv : IsLeftRegular (u - v))
   rw [← sub_mul, ← adjugateFinTwoLinearMap_apply, ← adjugateFinTwoLinearMap_apply,
     ← map_sub, sub_sub_sub_cancel_right, ← sub_smul, map_smul,
     adjugateFinTwoLinearMap_apply, adjugate_one, Matrix.smul_mul, one_mul] at he
-  have hz := cancel_smul huv (he.trans (smul_zero (u - v)).symm)
+  have hz := huv.matrix (he.trans (smul_zero (u - v)).symm)
   funext x
   rw [hA, remainder E, hz, add_zero]
 
@@ -76,7 +72,7 @@ private theorem linear_vanish {x : R} (hx : IsLeftRegular x) (h₀ : E * N = 0)
     (h : (x • 1 - E) * (x • M + N) = 0) : x • M + N = E * M := by
   rw [sub_mul, Matrix.smul_mul, one_mul, mul_add E, h₀, add_zero, Matrix.mul_smul,
     sub_eq_zero] at h
-  exact cancel_smul hx h
+  exact hx.matrix h
 
 /-- Among quadratic equations with the same leading coefficient, the
 horizontal equation forces the reversed product. The two test points and their difference
@@ -97,7 +93,7 @@ theorem eq_after_of_horizontal {u v q : R} {L : Matrix (Fin 2) (Fin 2) R}
   have h₂ := linear_vanish hv h₀ (hz v)
   have hU := sub_eq_zero.mpr (add_right_cancel (h₁.trans h₂.symm))
   rw [← sub_smul] at hU
-  have hU' := cancel_smul huv (hU.trans (smul_zero (u - v)).symm)
+  have hU' := huv.matrix (hU.trans (smul_zero (u - v)).symm)
   rw [hU', smul_zero, zero_add, mul_zero] at h₁
   funext x
   rw [← sub_eq_zero, he, hU', h₁, smul_zero, zero_add]
