@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.IntegralTwist
+public import QPainleve.Algebra.QuantumTorus.OperatorAction
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
 import QPainleve.RingTheory.Noetherian.Semilinear
 
@@ -20,37 +20,6 @@ namespace QPainleve.IntegralTorus.Operators
 
 variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M] {q : Rˣ}
     (p : Operators q (Module.End R M))
-
-/-- Torus invariance can be checked on the two families of pure powers.
-The integral normalization uses only units, so this also works over rings. -/
-theorem mapsTo_lift_iff (P : Submodule R M) :
-    (∀ a, Set.MapsTo (p.lift a) P P) ↔
-      (∀ i : ℤ, Set.MapsTo (p.X ^ i).val P P) ∧
-      (∀ j : ℤ, Set.MapsTo (p.F ^ j).val P P) := by
-  have h (m : ℤ × ℤ) (x : M) : p.lift (Z q m) x ∈ P ↔
-      (p.X ^ m.1).val ((p.F ^ m.2).val x) ∈ P := by
-    rw [lift_Z, LinearMap.smul_apply, P.smul_mem_iff_of_isUnit (q ^ weight m).isUnit]
-    rfl
-  constructor
-  · intro hp
-    constructor
-    · intro i x hx
-      simpa using (h (i, 0) x).mp (hp _ hx)
-    · intro j x hx
-      simpa using (h (0, j) x).mp (hp _ hx)
-  · rintro ⟨hu, hv⟩ a x hx
-    change p.lift a x ∈ P
-    have ha : a ∈ Submodule.span R (Set.range (basis q)) := by
-      rw [(basis q).span_eq]
-      exact Submodule.mem_top
-    induction ha using Submodule.span_induction with
-    | mem a ha =>
-      obtain ⟨m, rfl⟩ := ha
-      rw [basis_apply]
-      exact (h m x).mpr (hu _ (hv _ hx))
-    | zero => simp
-    | add a b _ _ ha hb => simpa only [map_add, LinearMap.add_apply] using P.add_mem ha hb
-    | smul c a _ ha => simpa only [map_smul, LinearMap.smul_apply] using P.smul_mem c ha
 
 variable [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M]
     (hx : Algebra.lsmul R R M (T 1 : R[T;T⁻¹]) = p.X.val)
@@ -132,6 +101,12 @@ def laurentOrderIso :
 theorem laurentOrderIso_apply
     (P : {P : Submodule R M // ∀ a, Set.MapsTo (p.lift a) P P}) :
     (p.laurentOrderIso hx P).val.restrictScalars R = P.val := by rfl
+
+@[simp]
+theorem mem_laurentOrderIso
+    (P : {P : Submodule R M // ∀ a, Set.MapsTo (p.lift a) P P}) {x : M} :
+    x ∈ (p.laurentOrderIso hx P).val ↔ x ∈ P.val := by
+  rw [← Submodule.restrictScalars_mem R, laurentOrderIso_apply]
 
 @[simp]
 theorem laurentOrderIso_symm_apply

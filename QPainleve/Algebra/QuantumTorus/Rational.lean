@@ -28,13 +28,6 @@ variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M] {q : Kˣ}
     {f : M →ₗ[K[T;T⁻¹]] N} [IsLocalizedModule K[T;T⁻¹]⁰ f]
     {τ : L →+* L} {G : N →ₛₗ[τ] N} (he : Function.Semiconj f p.F.val G)
 
-omit [Module.Finite K[T;T⁻¹] M] [Algebra K[T;T⁻¹] L] [IsFractionRing K[T;T⁻¹] L]
-    [IsScalarTower K[T;T⁻¹] L N] [IsLocalizedModule K[T;T⁻¹]⁰ f] in
-private theorem semiconj_laurentShift (he : Function.Semiconj f p.F.val G) :
-    Function.Semiconj f (p.laurentShift hx) G := by
-  intro x
-  rw [laurentShift_apply, he x]
-
 /-- All torus submodules correspond to the rational invariant subspaces by
 localization and inverse image. The rational model can be any realization
 of the localized module carrying the extension of the shift. -/
@@ -42,7 +35,7 @@ def rationalOrderIso :
     {P : Submodule K M // ∀ a, Set.MapsTo (p.lift a) P P} ≃o
       {V : Submodule L N // Set.MapsTo G V V} :=
   (p.laurentOrderIso hx).trans (invariantLocalizedOrderIso K[T;T⁻¹]⁰
-    (p.semiconj_laurentShift hx he)
+    (f := f) (F := p.laurentShift hx) (G := G) (fun x ↦ by rw [laurentShift_apply, he x])
     (isClosed_saturation_of_mapsTo hq (p.laurentShift_bijective hx).2))
 
 /-- The forward map is the rational span of the given subspace. -/
@@ -50,7 +43,7 @@ def rationalOrderIso :
 theorem rationalOrderIso_apply
     (P : {P : Submodule K M // ∀ a, Set.MapsTo (p.lift a) P P}) :
     (p.rationalOrderIso hx hq he P).val = span L (f '' P.val) := by
-  rw [rationalOrderIso, OrderIso.trans_apply, invariantLocalizedOrderIso_apply,
+  erw [rationalOrderIso, OrderIso.trans_apply, invariantLocalizedOrderIso_apply,
     localized'_eq_span, ← coe_restrictScalars K, laurentOrderIso_apply]
 
 /-- The inverse map takes the full preimage in the original representation. -/
@@ -58,7 +51,7 @@ theorem rationalOrderIso_apply
 theorem rationalOrderIso_symm_apply (V : {V : Submodule L N // Set.MapsTo G V V}) :
     ((p.rationalOrderIso hx hq he).symm V).val =
       ((V.val.restrictScalars K[T;T⁻¹]).comap f).restrictScalars K := by
-  rw [rationalOrderIso, OrderIso.symm_trans_apply, laurentOrderIso_symm_apply,
+  erw [rationalOrderIso, OrderIso.symm_trans_apply, laurentOrderIso_symm_apply,
     invariantLocalizedOrderIso_symm_apply]
 
 /-- The dimension of a rational invariant subspace is the Laurent rank of the
@@ -67,7 +60,7 @@ theorem finrank_rationalOrderIso
     (P : {P : Submodule K M // ∀ a, Set.MapsTo (p.lift a) P P}) :
     finrank L (p.rationalOrderIso hx hq he P).val =
       finrank K[T;T⁻¹] (p.laurentOrderIso hx P).val := by
-  rw [rationalOrderIso, OrderIso.trans_apply, invariantLocalizedOrderIso_apply]
+  erw [rationalOrderIso, OrderIso.trans_apply, invariantLocalizedOrderIso_apply]
   exact finrank_localized' L le_rfl f _
 
 /-- Rationalization detects the zero torus submodule. -/
