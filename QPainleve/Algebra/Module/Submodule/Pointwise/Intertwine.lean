@@ -19,7 +19,7 @@ variable {R M N G H : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] {f : M →ₗ[R] N}
 
 variable [Monoid G] [DistribMulAction G M] [SMulCommClass G R M]
-    [Monoid H] [DistribMulAction H N] {g : G} {h : H} (he : ∀ x, f (g • x) = h • f x)
+    [SMulZeroClass H N] {g : G} {h : H} (he : ∀ x, f (g • x) = h • f x)
 
 include he
 
