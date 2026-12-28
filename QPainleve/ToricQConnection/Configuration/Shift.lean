@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.Sites.Torsor.Postcomp
 public import QPainleve.ToricQConnection.Configuration.Period
 public import QPainleve.Geometry.Toric.CharacterTorus.Period.Shift
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
@@ -140,7 +141,7 @@ The definition is exposed so that the old and new evaluations have definitionall
 weight lines. -/
 @[expose]
 def shiftConfiguration (U : Over B) : TorsorWithMap Ω U ⥤ TorsorWithMap Ω U :=
-  CostructuredArrow.map ((overFunctor U).map (shiftAction k o v d roots hd))
+  TorsorWithMap.postcomp (shiftAction k o v d roots hd) U
 
 /-- The shift is an equivalence with inverse obtained by negating the exponents. -/
 def shiftEquivalence (U : Over B) : TorsorWithMap Ω U ≌ TorsorWithMap Ω U :=
@@ -161,8 +162,7 @@ def shiftEquivalence (U : Over B) : TorsorWithMap Ω U ≌ TorsorWithMap Ω U :=
 @[simp] theorem shiftConfiguration_zero (U : Over B) :
     shiftConfiguration k o v d roots (h := 0) (by simp) U = 𝟭 _ := by
   unfold shiftConfiguration
-  rw [shiftAction_zero, CategoryTheory.Functor.map_id]
-  exact congrArg Cat.Hom.toFunctor ((CostructuredArrow.functor _).map_id _)
+  rw [shiftAction_zero, TorsorWithMap.postcomp_id]
 
 /-- Composition of shifts of configurations agrees with addition of exponents. -/
 theorem shiftConfiguration_add {l : I → ℤ} (ld : l ⬝ᵥ d.val = 0) (U : Over B) :
@@ -170,8 +170,7 @@ theorem shiftConfiguration_add {l : I → ℤ} (ld : l ⬝ᵥ d.val = 0) (U : Ov
       shiftConfiguration k o v d roots (h := h + l)
         (by rw [add_dotProduct, hd, ld, add_zero]) U := by
   unfold shiftConfiguration
-  rw [← shiftAction_add k o v d roots hd ld, Functor.map_comp]
-  exact congrArg Cat.Hom.toFunctor ((CostructuredArrow.functor _).map_comp _ _).symm
+  rw [← shiftAction_add k o v d roots hd ld, TorsorWithMap.postcomp_comp]
 
 local notation "A'" => Functor.obj (shiftConfiguration k o v d roots hd U) A
 

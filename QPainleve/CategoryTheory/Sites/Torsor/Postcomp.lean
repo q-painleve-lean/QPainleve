@@ -1,0 +1,90 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.Torsor.WithMap.Basic
+
+/-!
+# Changing the target of an equivariant map
+
+An equivariant map induces a morphism of quotient stacks by postcomposition.
+-/
+
+public noncomputable section
+
+open CategoryTheory CategoryTheory.Bicategory Opposite
+open scoped CategoryTheory.Pseudofunctor.StrongTrans
+
+namespace CategoryTheory.Sheaf.MulActionSheaf
+
+universe u
+
+variable {C : Type*} [Category* C] {J : GrothendieckTopology C} {G : Sheaf J GrpCat.{u}}
+    {X Y : MulActionSheaf G} (f : X ⟶ Y) {U V : C}
+
+namespace TorsorWithMap
+
+/-- Postcomposition changes only the map to the target of the action. -/
+abbrev postcomp (U : C) : TorsorWithMap X U ⥤ TorsorWithMap Y U :=
+  CostructuredArrow.map ((overFunctor U).map f)
+
+/-- Postcomposition and pullback commute strictly. -/
+theorem postcomp_overMapPullback (a : V ⟶ U) :
+    postcomp f U ⋙ overMapPullback a = overMapPullback a ⋙ postcomp f V := by rfl
+
+/-- Postcomposition by the identity is the identity functor. -/
+@[simp] theorem postcomp_id (X : MulActionSheaf G) (U : C) :
+    postcomp (𝟙 X) U = 𝟭 _ := by
+  unfold TorsorWithMap.postcomp
+  rw [Functor.map_id]
+  exact congrArg Cat.Hom.toFunctor ((CostructuredArrow.functor _).map_id _)
+
+/-- Postcomposition is functorial in the target. -/
+@[simp] theorem postcomp_comp {Z : MulActionSheaf G} (g : Y ⟶ Z) (U : C) :
+    postcomp (f ≫ g) U = postcomp f U ⋙ postcomp g U := by
+  unfold TorsorWithMap.postcomp
+  rw [Functor.map_comp]
+  exact congrArg Cat.Hom.toFunctor ((CostructuredArrow.functor _).map_comp _ _)
+
+end TorsorWithMap
+
+open TorsorWithMap
+
+/-- An equivariant map of targets induces a morphism of quotient stacks. -/
+-- The naturality components have dependent endpoints. The formulas below require
+-- the component functor to reduce to postcomposition, as in `torsorWithMapForget`.
+@[expose] def torsorWithMapPostcomp : torsorWithMapPseudofunctor X ⟶ torsorWithMapPseudofunctor Y :=
+  Pseudofunctor.StrongTrans.ofComponents (F := torsorWithMapPseudofunctor X)
+    (H := torsorWithMapPseudofunctor Y) (fun U ↦ postcomp f U.as.unop)
+    (fun _ ↦ Iso.refl _)
+    (fun _ _ ↦ by
+      refine (Category.id_comp _).trans ?_
+      apply CostructuredArrow.hom_ext
+      exact (torsorWithMapPseudofunctor_mapId_hom_app_left Y _ _).trans
+        (torsorWithMapPseudofunctor_mapId_hom_app_left X _ _).symm)
+    (fun a g x ↦ Category.comp_eq_comp_comp_of_eq_id rfl rfl
+      ((TorsorWithMap.overMapPullback (X := Y) g.as.unop).map_id _) (by
+        apply CostructuredArrow.hom_ext
+        exact (torsorWithMapPseudofunctor_mapComp_hom_app_left X a g x).trans
+          (torsorWithMapPseudofunctor_mapComp_hom_app_left Y a g ((postcomp f _).obj x)).symm))
+
+/-- Each component acts by postcomposition on its fibre. -/
+@[simp] theorem torsorWithMapPostcomp_app_toFunctor (U : LocallyDiscrete Cᵒᵖ) :
+    ((torsorWithMapPostcomp f).app U).toFunctor = postcomp f U.as.unop := by rfl
+
+/-- The pullback comparison is the identity. -/
+@[simp] theorem torsorWithMapPostcomp_naturality_hom_app {U V : LocallyDiscrete Cᵒᵖ}
+    (a : U ⟶ V) (A : TorsorWithMap X U.as.unop) :
+    ((torsorWithMapPostcomp f).naturality a).hom.toNatTrans.app A =
+      𝟙 ((postcomp f V.as.unop).obj ((TorsorWithMap.overMapPullback a.as.unop).obj A)) := by rfl
+
+/-- The inverse pullback comparison is the identity. -/
+@[simp] theorem torsorWithMapPostcomp_naturality_inv_app {U V : LocallyDiscrete Cᵒᵖ}
+    (a : U ⟶ V) (A : TorsorWithMap X U.as.unop) :
+    ((torsorWithMapPostcomp f).naturality a).inv.toNatTrans.app A =
+      𝟙 ((postcomp f V.as.unop).obj ((TorsorWithMap.overMapPullback a.as.unop).obj A)) := by rfl
+
+end CategoryTheory.Sheaf.MulActionSheaf

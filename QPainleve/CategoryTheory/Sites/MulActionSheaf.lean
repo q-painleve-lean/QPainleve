@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.MulActionSheaf
+import Mathlib.CategoryTheory.Sites.LocallyInjective
 
 /-!
 # Restricting equivariant maps to a dense subsite
@@ -48,5 +49,22 @@ def restrictHomEquiv :
 /-- The forward equivalence is restriction of equivariant maps. -/
 @[simp] theorem restrictHomEquiv_apply (f : X ⟶ Y) :
     restrictHomEquiv J F X Y f = (restrictFunctor J F G).map f := by rfl
+
+section Monomorphisms
+
+variable {J : GrothendieckTopology C} {H : Sheaf J GrpCat.{w}} {A B : MulActionSheaf H}
+    (f : A ⟶ B)
+
+/-- An equivariant map injective on sections is a monomorphism. -/
+theorem mono_of_injective (hf : ∀ T, Function.Injective (f.hom.hom.app T)) : Mono f := by
+  have := Sheaf.mono_of_injective f.hom hf
+  exact ⟨fun a b h ↦ hom_ext ((cancel_mono f.hom).mp (congrArg Hom.hom h))⟩
+
+/-- Componentwise injectivity gives a monomorphism on every slice. -/
+theorem mono_over_of_injective (U : C) (hf : ∀ T, Function.Injective (f.hom.hom.app T)) :
+    Mono ((overFunctor U).map f) :=
+  mono_of_injective ((overFunctor U).map f) fun T ↦ hf (op T.unop.left)
+
+end Monomorphisms
 
 end CategoryTheory.Sheaf.MulActionSheaf
