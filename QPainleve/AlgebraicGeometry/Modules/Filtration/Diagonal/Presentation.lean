@@ -36,8 +36,8 @@ and the cut need not be comparable with the initial witness. -/
 theorem HasDiagonalIndex.isFinitePresentation_cokernel (h : HasDiagonalIndex P d e)
     (c : I → ℤ) :
     (cokernel (quotientDiagonal (fun i ↦ P i (c i)))).IsFinitePresentation := by
-  obtain ⟨n, hn⟩ := h.exists_interval ha hg c
-  obtain ⟨r, s, hr, hs, -⟩ := hn _ (inf_le_left (b := fun _ ↦ -(n : ℤ))) inf_le_right
+  obtain ⟨n, hn⟩ := h.exists_uniform_interval ha hg
+  obtain ⟨r, s, hr, hs, -⟩ := hn c _ (inf_le_left (b := fun _ ↦ -(n : ℤ))) inf_le_right
   have := hr.epi
   have hf := (isVectorBundleOfRank_iff.mp hr.rank).choose.2
   exact isFinitePresentation_cokernel_quotientDiagonal_of_le

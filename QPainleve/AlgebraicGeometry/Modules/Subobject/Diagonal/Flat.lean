@@ -35,10 +35,9 @@ theorem mono_pullback_ofLE_iInf_of_flat_stalk [HasProductsOfShape I Y.Modules]
     (hf : ∀ x : T, Module.Flat (Y.presheaf.stalk (g x))
       ((∏ᶜ fun i ↦ cokernel (ofLE _ _ (h i))).presheaf.stalk (g x))) :
     Mono ((pullback g).map (ofLE _ _ (iInf_mono h))) := by
-  have hm : Mono ((pullback g).map (kernel.ι (intervalRestriction h))) :=
-    (shortExact_map_pullback_of_flat_X₃ g
-      (TauCeti.kernelSequence_shortExact (intervalRestriction h)) hf).mono_f
-  rw [← intervalRestrictionKernelIso_hom_ι h, Functor.map_comp]
+  have := mono_pullback_kernelSubobject_of_flat (intervalRestriction h) g hf
+  rw [← intervalRestrictionKernelIso_hom_ι h, ← kernelSubobject_arrow',
+    Functor.map_comp, Functor.map_comp]
   infer_instance
 
 variable [Finite I]
