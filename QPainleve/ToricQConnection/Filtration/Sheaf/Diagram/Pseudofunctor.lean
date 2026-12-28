@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Basic
-import QPainleve.AlgebraicGeometry.Modules.Filtration.Labelled
 
 /-!
 # The pseudofunctor of filtered modules over a diagram
@@ -43,17 +42,15 @@ local notation "F" => E.Fibre w d e
 abbrev baseChange (f : X ⟶ Y) : F Y ⥤ F X :=
   letI : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraMap A f).hom :=
     (algebraMap A f).isMonHom_hom
-  Filtered.baseChange (S.map f) (algebraMap A f).hom (E.transition f)
-    (E.map_j f) (E.map_q f) (E.map_section f)
+  let t := fun m ↦ (E.exists_transition f m).choose
+  letI : ∀ m, Epi (t m) := fun m ↦ (E.exists_transition f m).choose_spec.1
+  Filtered.baseChange (S.map f) (algebraMap A f).hom t
+    (fun m ↦ (E.exists_transition f m).choose_spec.2) (E.map_q f) (E.map_section f)
 
 /-- Reindexing before imposing the conditions gives the underlying labelled object
 of the filtered base change. -/
 theorem obj_eq (f : X ⟶ Y) (M : F Y) :
-    (A.labelledMap I ℤ f.op.toLoc).obj M.obj = ((E.baseChange w d e f).obj M).obj := by
-  let _ : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraMap A f).hom :=
-    (algebraMap A f).isMonHom_hom
-  exact congrArg (Labelled.restrict (algebraMap A f).hom).obj
-    (mapLabelled_pullback_obj (S.map f) M.obj)
+    (A.labelledMap I ℤ f.op.toLoc).obj M.obj = ((E.baseChange w d e f).obj M).obj := by rfl
 
 instance : (E.property w d e).IsClosedUnderMapObj where
   map_obj {X Y M} hM f := by

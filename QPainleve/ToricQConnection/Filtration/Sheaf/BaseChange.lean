@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Restriction
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.BaseChange
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Image
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 import TauCeti.Algebra.Group.Units.Basic
 
 /-!
@@ -39,7 +40,7 @@ variable {L : D → Y.Modules} {K : D → T.Modules}
 include hp hq hc in
 /-- Surjectivity on each family of homogeneous elements suffices for base change. -/
 theorem Compatible.baseChange {X : Labelled I ℤ A} (hx : Compatible j w q c X) :
-    Compatible k w r b ((pullLabelled f ⋙ Labelled.restrict a).obj X) := by
+    Compatible k w r b (((pullback f).mapLabelled ⋙ Labelled.restrict a).obj X) := by
   refine (Compatible.restrict_iff (j := fun m ↦ (pullback f).map (j m))
     (c := fun i ↦ ε (pullback f) ≫ (pullback f).map (c i)) a p hp hc _).mpr ?_
   constructor
@@ -63,7 +64,7 @@ variable [Fintype I] {d : I → ℤ} {e : ℤ}
 /-- The induced functor between the two full subgroupoids.
 The step and window formulas compare subobjects of definitionally equal carrier sheaves. -/
 @[expose] def baseChange : Filtered j w q c d e ⥤ Filtered k w r b d e :=
-  (filteredAt k w r b d e).lift ((filteredAt j w q c d e).ι ⋙ pullLabelled f ⋙
+  (filteredAt k w r b d e).lift ((filteredAt j w q c d e).ι ⋙ (pullback f).mapLabelled ⋙
       Labelled.restrict a) fun X ↦ by
     obtain ⟨hx, hw⟩ := filteredAt_iff.mp X.property
     exact filteredAt_iff.mpr ⟨hx.baseChange f a p hp hq hc, hw.baseChange f⟩

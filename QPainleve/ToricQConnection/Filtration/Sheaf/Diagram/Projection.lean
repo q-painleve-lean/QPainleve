@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Pseudofunctor
+public import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.Forget
 
 /-!
 # Projection of the filtered groupoids to the modules with action
@@ -52,6 +53,14 @@ local notation "P" => E.filtered w d e
 @[simp] theorem forget_app_map {M N : F X} (a : M ⟶ N) :
     ((E.forget.{u,v} w d e).app (O X)).toFunctor.map a = a.hom.iso.hom := by
   rfl
+
+@[simp] theorem forget_naturality_hom_app (f : X ⟶ Y) (M : F Y) :
+    (((E.forget.{u,v} w d e).naturality f.op.toLoc).hom.toNatTrans.app M).hom =
+      𝟙 ((pullback (S.map f)).obj M.obj.W.X) := by rfl
+
+@[simp] theorem forget_naturality_inv_app (f : X ⟶ Y) (M : F Y) :
+    (((E.forget.{u,v} w d e).naturality f.op.toLoc).inv.toNatTrans.app M).hom =
+      𝟙 ((pullback (S.map f)).obj M.obj.W.X) := by rfl
 
 instance (X : LocallyDiscrete Cᵒᵖ) : ((E.forget.{u,v} w d e).app X).toFunctor.Faithful where
   map_injective h := by

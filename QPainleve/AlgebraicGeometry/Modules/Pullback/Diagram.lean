@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Monoidal
+import TauCeti.AlgebraicGeometry.Modules.Sheaf
 
 /-!
 # Pullback of modules along a diagram of schemes
@@ -24,6 +25,19 @@ variable {C : Type*} [Category* C] (S : C ⥤ Scheme.{u}) {X Y Z : C}
 /-- Modules on the members of a diagram of schemes with their pullbacks. -/
 abbrev overDiagram : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{u, u + 1} :=
   S.op.toPseudofunctor.comp modulesPseudofunctor
+
+instance (X : LocallyDiscrete Cᵒᵖ) : Balanced ((overDiagram S).obj X) :=
+  inferInstanceAs (Balanced (S.obj X.as.unop).Modules)
+
+instance (X : LocallyDiscrete Cᵒᵖ) : Limits.HasImages ((overDiagram S).obj X) :=
+  inferInstanceAs (Limits.HasImages (S.obj X.as.unop).Modules)
+
+instance (X : LocallyDiscrete Cᵒᵖ) : Limits.HasEqualizers ((overDiagram S).obj X) :=
+  inferInstanceAs (Limits.HasEqualizers (S.obj X.as.unop).Modules)
+
+instance {X Y : LocallyDiscrete Cᵒᵖ} (f : X ⟶ Y) :
+    ((overDiagram S).map f).toFunctor.PreservesEpimorphisms :=
+  inferInstanceAs (pullback (S.map f.as.unop)).PreservesEpimorphisms
 
 /-- Unit comparison at any representative of the identity map. -/
 theorem _root_.TauCeti.AlgebraicGeometry.Descent.modulesPseudofunctor_mapId'_hom_app

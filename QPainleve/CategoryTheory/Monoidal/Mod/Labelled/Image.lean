@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Subobject.MapIso
+public import QPainleve.CategoryTheory.Subobject.Image
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
 public import TauCeti.CategoryTheory.Monoidal.Mod.Map
 
@@ -26,19 +26,6 @@ namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] [HasImages D]
     (F : C ⥤ D)
-
-/-- Transport along an isomorphism commutes with forming the image of
-the mapped subobject. -/
-theorem imageSubobject_map_mapIsoToOrderIso {M N : C} (e : M ≅ N) (U : Subobject M) :
-    imageSubobject (F.map (Subobject.mapIsoToOrderIso e U).arrow) =
-      Subobject.mapIsoToOrderIso (F.mapIso e) (imageSubobject (F.map U.arrow)) := by
-  symm
-  apply Subobject.map_imageSubobject_of_iso (F.mapIso (Subobject.mapIsoToOrderIsoObjIso e U))
-  rw [mapIso_hom, mapIso_hom, ← map_comp, Subobject.mapIsoToOrderIsoObjIso_hom_arrow, map_comp]
-
-/-- Image of a subobject after applying a functor. -/
-abbrev imageStep {M : C} (U : Subobject M) : Subobject (F.obj M) :=
-  imageSubobject (F.map U.arrow)
 
 variable [MonoidalCategory C] [MonoidalCategory D] [F.LaxMonoidal]
     {A : C} [MonObj A] {I G : Type*}

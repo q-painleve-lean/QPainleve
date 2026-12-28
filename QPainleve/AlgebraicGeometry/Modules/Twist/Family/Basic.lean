@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Twist.BaseChange
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Diagram
-public import QPainleve.CategoryTheory.Bicategory.MonoidFamily
+public import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Basic
 public import QPainleve.CategoryTheory.Bicategory.Monoidal.Composition
 
 /-!

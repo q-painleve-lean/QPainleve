@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.Forget
+public import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.Pseudofunctor
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Diagram
 public import QPainleve.ToricQConnection.Filtration.Sheaf.BaseChange
 public import Mathlib.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
@@ -34,19 +34,6 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{u}}
 
 local notation "O" X:arg => LocallyDiscrete.mk (op X)
 
-instance (X : LocallyDiscrete Cᵒᵖ) : Balanced ((overDiagram S).obj X) :=
-  inferInstanceAs (Balanced (S.obj X.as.unop).Modules)
-
-instance (X : LocallyDiscrete Cᵒᵖ) : Limits.HasImages ((overDiagram S).obj X) :=
-  inferInstanceAs (Limits.HasImages (S.obj X.as.unop).Modules)
-
-instance (X : LocallyDiscrete Cᵒᵖ) : Limits.HasEqualizers ((overDiagram S).obj X) :=
-  inferInstanceAs (Limits.HasEqualizers (S.obj X.as.unop).Modules)
-
-instance {X Y : LocallyDiscrete Cᵒᵖ} (f : X ⟶ Y) :
-    ((overDiagram S).map f).toFunctor.PreservesEpimorphisms :=
-  inferInstanceAs (pullback (S.map f.as.unop)).PreservesEpimorphisms
-
 /-- The algebra of scalars over a scheme of the diagram. -/
 abbrev algebraAt (X : C) : Mon (S.obj X).Modules := A.obj (O X)
 
@@ -55,7 +42,7 @@ abbrev algebraMap (f : X ⟶ Y) : algebraAt A X ⟶ (pullback (S.map f)).mapMon.
   A.map f.op.toLoc
 
 /-- Generator families and boundary sections varying with the base. -/
-structure Diagram (I D : Type*) where
+@[ext] structure Diagram (I D : Type*) where
   /-- Family of generators in each degree. -/
   L : ∀ X, D → (S.obj X).Modules
   /-- The maps into the algebra. -/
@@ -64,13 +51,10 @@ structure Diagram (I D : Type*) where
   q : ∀ X, Γ(S.obj X, ⊤)ˣ
   /-- The distinguished sections. -/
   sectionMap : ∀ X, I → (𝟙_ (S.obj X).Modules ⟶ (algebraAt A X).X)
-  /-- The generator comparison over each morphism. -/
-  transition : ∀ {X Y : C} (f : X ⟶ Y) (m : D), L X m ⟶ (pullback (S.map f)).obj (L Y m)
-  /-- Surjectivity suffices. -/
-  [epi : ∀ {X Y : C} (f : X ⟶ Y) (m : D), Epi (transition f m)]
-  /-- Compatibility with the maps into the algebra. -/
-  map_j : ∀ {X Y : C} (f : X ⟶ Y) m, j X m ≫ (algebraMap A f).hom =
-    transition f m ≫ (pullback (S.map f)).map (j Y m)
+  /-- Each generator inclusion factors through a surjective transition. -/
+  exists_transition : ∀ {X Y : C} (f : X ⟶ Y) m,
+    ∃ t : L X m ⟶ (pullback (S.map f)).obj (L Y m),
+      Epi t ∧ j X m ≫ (algebraMap A f).hom = t ≫ (pullback (S.map f)).map (j Y m)
   /-- The parameters pull back. -/
   map_q : ∀ {X Y : C} (f : X ⟶ Y), (S.map f).appTop ↑(q Y) = ↑(q X)
   /-- Compatibility with the distinguished sections. -/
@@ -79,14 +63,16 @@ structure Diagram (I D : Type*) where
 
 namespace Diagram
 
-attribute [instance] epi
-
 variable {A} (E : Diagram A I D) (w : D → I → ℤ) [Fintype I] (d : I → ℤ) (e : ℤ)
 
 /-- The conditions on each fibre of the diagram. -/
 @[expose] def property : (A.labelled I ℤ).ObjectProperty where
   prop X := filteredAt (A := (algebraAt A X.as.unop).X)
     (E.j X.as.unop) w (E.q X.as.unop) (E.sectionMap X.as.unop) d e
+
+@[simp] theorem property_iff (X : C) (M : Labelled I ℤ (algebraAt A X).X) :
+    (E.property w d e).prop (O X) M ↔
+      filteredAt (A := (algebraAt A X).X) (E.j X) w (E.q X) (E.sectionMap X) d e M := Iff.rfl
 
 instance : (E.property w d e).IsClosedUnderIsomorphisms where
   isClosedUnderIsomorphisms X := inferInstanceAs

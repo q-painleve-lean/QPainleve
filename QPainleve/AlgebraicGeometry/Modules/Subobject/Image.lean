@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Subobject.MapIso
+public import QPainleve.CategoryTheory.Subobject.Image
 public import TauCeti.AlgebraicGeometry.Modules.Sheaf
 import TauCeti.CategoryTheory.Subobject.Limits
 
@@ -25,8 +25,8 @@ universe u v
 variable {Y : Scheme.{u}}
 
 /-- The image of the pulled back inclusion, even when it ceases to be monic. -/
-def pulled {T : Scheme.{u}} (f : T ⟶ Y) {M : Y.Modules} (U : Subobject M) :
-    Subobject ((pullback f).obj M) := Limits.imageSubobject ((pullback f).map U.arrow)
+@[expose] def pulled {T : Scheme.{u}} (f : T ⟶ Y) {M : Y.Modules} (U : Subobject M) :
+    Subobject ((pullback f).obj M) := (pullback f).imageStep U
 
 variable {T S : Scheme.{u}} {M : Y.Modules} {I : Type v}
 
@@ -53,9 +53,7 @@ by the pulled back isomorphism. -/
 theorem pulled_mapIso (f : T ⟶ Y) {N : Y.Modules} (e : M ≅ N) (U : Subobject M) :
     pulled f (Subobject.mapIsoToOrderIso e U) =
       Subobject.mapIsoToOrderIso ((pullback f).mapIso e) (pulled f U) := by
-  rw [Subobject.mapIsoToOrderIso_apply, Subobject.mapIsoToOrderIso_apply,
-    ← Subobject.exists_iso_map, ← Subobject.exists_iso_map]
-  exact pulled_exists f e.hom U
+  exact (pullback f).imageSubobject_map_mapIsoToOrderIso e U
 
 /-- Pullback by the identity recovers the original subobject under the canonical unitor. -/
 @[simp] theorem pulled_id (U : Subobject M) :

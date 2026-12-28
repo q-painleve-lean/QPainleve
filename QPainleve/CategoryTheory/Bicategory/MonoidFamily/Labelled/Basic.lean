@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Image
-import QPainleve.CategoryTheory.Subobject.Image
-public import QPainleve.CategoryTheory.Bicategory.MonoidFamily
+public import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Basic
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Comap
 
 /-!
