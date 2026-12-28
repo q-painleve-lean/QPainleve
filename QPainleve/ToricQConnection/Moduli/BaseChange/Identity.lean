@@ -8,7 +8,6 @@ module
 public import QPainleve.ToricQConnection.Moduli.BaseChange.Parameters
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner
 import TauCeti.LinearAlgebra.TensorProduct.Tower
-import TauCeti.LinearAlgebra.TensorProduct.Basic
 
 /-!
 # Scalar extension of filtered modules along the identity
