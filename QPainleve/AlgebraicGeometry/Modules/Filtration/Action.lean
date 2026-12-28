@@ -28,6 +28,14 @@ universe u
 
 variable {Y T : Scheme.{u}} (f : T ⟶ Y)
 
+/-- A lowering equation for any endomorphism scales with its prescribed scalar. -/
+theorem factors_scalar_smul {M : Y.Modules} {b : M ⟶ M} {r : Γ(Y, ⊤)} {U V : Subobject M}
+    (h : V.Factors (U.arrow ≫ (b - M.globalSectionsSmul r))) (s : Γ(Y, ⊤)) :
+    V.Factors (U.arrow ≫ (M.globalSectionsSmul s ≫ b - M.globalSectionsSmul (r * s))) := by
+  rw [globalSectionsSmul_mul, ← Preadditive.comp_sub, ← Category.assoc,
+    ← globalSectionsSmul_naturality, Category.assoc]
+  exact Subobject.factors_of_factors_right _ h
+
 namespace Action
 
 variable {A : Y.Modules} [MonObj A] (W : Mod Y.Modules A)
@@ -119,9 +127,8 @@ theorem scalar_smul {c : 𝟙_ Y.Modules ⟶ A} {r : Γ(Y, ⊤)} {U V : Subobjec
     (s : Γ(Y, ⊤)) :
     V.Factors (U.arrow ≫
       (operator W (globalSectionsSmul _ s ≫ c) - W.X.globalSectionsSmul (r * s))) := by
-  rw [operator_smul, globalSectionsSmul_mul, ← Preadditive.comp_sub, ← Category.assoc,
-    ← globalSectionsSmul_naturality, Category.assoc]
-  exact Subobject.factors_of_factors_right _ h
+  rw [operator_smul]
+  exact factors_scalar_smul h s
 
 variable {W Z : Mod Y.Modules A} (a : W ≅ Z)
 local notation "φ" => id (α := W.X ≅ Z.X) (Functor.mapIso (Mod.forget A) a)

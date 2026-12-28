@@ -57,14 +57,14 @@ theorem gradeFlag_apply (r : Fin (n i + 1)) :
 
 /-- The induced boundary operator acts by the ordered scalars on the factors. -/
 theorem gradeFlag_scalar [NeZero (n i)] :
-    IsScalarFlag ((X.property.flags i).intervalOperator (one_le_zero X i)) (t i) (d i)
+    IsScalarFlag ((X.property.flags i).intervalOperator (presentation X i)) (t i) (d i)
       ⊥ ⊤ (gradeFlag X i) :=
-  (X.property.flags i).on_quotient (one_le_zero X i)
+  (X.property.flags i).on_quotient (presentation X i)
 
 /-- Total multiplicity on the ray, without any condition on the scalar differences. -/
 theorem grade_rank :
     isVectorBundleOfRank Y (∑ r, d i r) (grade X i) :=
-  (X.property.flags i).interval_rank (one_le_zero X i)
+  (X.property.flags i).interval_rank (presentation X i)
 
 variable {X} {Z : Ordered j w b t d} (g : X.obj.W ≅ Z.obj.W)
 
@@ -77,16 +77,16 @@ theorem grade_operator_naturality [NeZero (n i)]
       (filtration X.obj i 1) = filtration Z.obj i 1) :
     let e := (presentation X i).isoInduced (presentation Z i)
       ((Mod.forget A).mapIso g) hp₀ hp₁
-    (X.property.flags i).intervalOperator (one_le_zero X i) ≫ e.hom =
-      e.hom ≫ (Z.property.flags i).intervalOperator (one_le_zero Z i) := by
+    (X.property.flags i).intervalOperator (presentation X i) ≫ e.hom =
+      e.hom ≫ (Z.property.flags i).intervalOperator (presentation Z i) := by
   have he := (presentation X i).mapsTo_isoInduced (presentation Z i)
     ((Mod.forget A).mapIso g) hp₀ hp₁
-  have h := ((X.property.flags i).mapsTo_intervalOperator (one_le_zero X i)).comp he
+  have h := ((X.property.flags i).mapsTo_intervalOperator (presentation X i)).comp he
   have hg : Action.operator X.obj.W (b i) ≫ ((Mod.forget A).mapIso g).hom =
       ((Mod.forget A).mapIso g).hom ≫ Action.operator Z.obj.W (b i) :=
     Action.operator_hom g.hom (b i)
   erw [hg] at h
-  exact h.unique (he.comp ((Z.property.flags i).mapsTo_intervalOperator (one_le_zero Z i)))
+  exact h.unique (he.comp ((Z.property.flags i).mapsTo_intervalOperator (presentation Z i)))
 
 variable (hp : ∀ i k, mapIsoToOrderIso ((Mod.forget A).mapIso g)
       (filtration X.obj i k) = filtration Z.obj i k)

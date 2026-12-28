@@ -18,7 +18,7 @@ the respective eigenvalues coincide.
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Subobject CategoryTheory.Limits
-open TauCeti.SubquotientPresentation
+open TauCeti SubquotientPresentation
 open TauCeti.AlgebraicGeometry
 
 universe u
@@ -28,12 +28,9 @@ namespace AlgebraicGeometry.Scheme.Modules.Filtration.IsScalarFlag
 variable {Y : Scheme.{u}} {M : Y.Modules} {n : ℕ} [NeZero n]
     {b : M ⟶ M} {t : Fin n → Γ(Y, ⊤)} {d : Fin n → ℕ}
     {U V : Subobject M} {L : Fin (n + 1) → Subobject M}
-    (h : IsScalarFlag b t d U V L)
-
-include h
 
 /-- The operator respects both endpoints of the interval. -/
-theorem stable :
+theorem stable (h : IsScalarFlag b t d U V L) :
     (Subobject.exists b).obj U ≤ U ∧ (Subobject.exists b).obj V ≤ V := by
   constructor
   · apply (existsPullbackAdj b).gc.le_iff_le.mpr
@@ -45,41 +42,41 @@ theorem stable :
     rw [← e]
     exact (h.graded_action i).Z_le_pullback
 
-variable (hu : U ≤ V)
+variable {E : Y.Modules} (P : SubquotientPresentation M E)
+    (h : IsScalarFlag b t d P.B P.Z L)
 
-/-- The action induced on the full graded piece. -/
-def intervalOperator (h : IsScalarFlag b t d U V L) (hu : U ≤ V) :
-    cokernel (ofLE U V hu) ⟶ cokernel (ofLE U V hu) :=
-  let P := quotient U V hu
+include h
+
+/-- The action induced on the presented interval. -/
+def intervalOperator : E ⟶ E :=
   P.mapInduced P b h.stable.2 h.stable.1
 
 theorem intervalOperator_eq_mapInduced :
-    let P := quotient U V hu
-    h.intervalOperator hu = P.mapInduced P b h.stable.2 h.stable.1 := by rfl
+    h.intervalOperator P = P.mapInduced P b h.stable.2 h.stable.1 := by rfl
 
-theorem mapsTo_intervalOperator :
-    let P := quotient U V hu
-    P.MapsTo P b (h.intervalOperator hu) :=
-  mapsTo_mapInduced (quotient U V hu) (quotient U V hu) b h.stable.2 h.stable.1
+theorem mapsTo_intervalOperator : P.MapsTo P b (h.intervalOperator P) :=
+  mapsTo_mapInduced P P b h.stable.2 h.stable.1
 
-/-- The actual flag on the full quotient. -/
+/-- The actual flag on the presented quotient. -/
 theorem on_quotient :
-    IsScalarFlag (h.intervalOperator hu) t d ⊥ ⊤ ((quotient U V hu).image ∘ L) := by
-  have hf := (((h.mapsTo_intervalOperator hu).scalarFlagEquiv t d).symm ⟨L, h⟩).property
+    IsScalarFlag (h.intervalOperator P) t d ⊥ ⊤ (P.image ∘ L) := by
+  have hf := (((h.mapsTo_intervalOperator P).scalarFlagEquiv t d).symm ⟨L, h⟩).property
   convert hf using 1
-  exact funext fun i ↦ ((h.mapsTo_intervalOperator hu).scalarFlagEquiv_symm_apply t d ⟨L, h⟩ i).symm
+  exact funext fun i ↦ ((h.mapsTo_intervalOperator P).scalarFlagEquiv_symm_apply t d ⟨L, h⟩ i).symm
 
 omit [NeZero n] in
 /-- The rank of the full quotient is the sum of the factor ranks, even for an empty flag. -/
-theorem interval_rank :
-    isVectorBundleOfRank Y (∑ i, d i) (cokernel (ofLE U V hu)) := by
+theorem interval_rank : isVectorBundleOfRank Y (∑ i, d i) E := by
   by_cases hn : n = 0
   · subst n
-    have e : U = V := h.first.symm.trans h.last
-    subst V
+    have e : P.B = P.Z := h.first.symm.trans h.last
+    obtain ⟨B, Z, le, iso⟩ := P
+    change B = Z at e
+    subst Z
+    refine (isVectorBundleOfRank Y _).prop_of_iso iso ?_
     rw [ofLE_refl, Fin.sum_univ_zero]
     exact isVectorBundleOfRank_zero_of_isZero (isZero_cokernel_of_epi (𝟙 _))
   · have : NeZero n := ⟨hn⟩
-    exact (h.on_quotient hu).total_rank
+    exact (h.on_quotient P).total_rank
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.IsScalarFlag

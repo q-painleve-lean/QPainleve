@@ -35,9 +35,10 @@ subcategory when the scalar values are changed in the same normalization. -/
 theorem isOrdered_rescale_iff (s : I → Γ(Y, ⊤)ˣ) :
     IsOrdered j w (fun i ↦ globalSectionsSmul _ ↑(s i) ≫ b i)
       (fun i r ↦ t i r * ↑(s i)) d X ↔ IsOrdered j w b t d X := by
-  refine ⟨fun h ↦ ?_, fun h ↦ h.rescale (fun i ↦ ↑(s i))⟩
-  simpa only [← Category.assoc, ← globalSectionsSmul_mul, mul_assoc,
-    Units.mul_inv, globalSectionsSmul_one, Category.id_comp, mul_one] using
-    h.rescale (fun i ↦ ↑(s i)⁻¹)
+  refine ⟨fun h ↦ { h with flags := ?_ }, fun h ↦ h.rescale (fun i ↦ ↑(s i))⟩
+  intro i
+  apply (isScalarFlag_smul_iff (s i)).mp
+  rw [← Action.operator_smul]
+  exact h.flags i
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

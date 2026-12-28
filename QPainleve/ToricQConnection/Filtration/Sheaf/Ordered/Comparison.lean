@@ -71,12 +71,12 @@ a nonflat base and with repeated scalar values. -/
 
 /-- Pullback also intertwines the induced boundary operators. -/
 theorem baseChange_grade_operator [NeZero (n i)] :
-    (pullback f).map ((X.property.flags i).intervalOperator (one_le_zero X i)) ≫
+    (pullback f).map ((X.property.flags i).intervalOperator (presentation X i)) ≫
         (baseChangeGradeIso f a p hp hb ht X i).hom =
       (baseChangeGradeIso f a p hp hb ht X i).hom ≫
-        (((F).obj X).property.flags i).intervalOperator (one_le_zero ((F).obj X) i) := by
+        (((F).obj X).property.flags i).intervalOperator (presentation ((F).obj X) i) := by
   have he := mapsTo_baseChangeGradeIso f a p hp hb ht X i
-  have h := (((X.property.flags i).mapsTo_intervalOperator (one_le_zero X i)).pulledPresentation
+  have h := (((X.property.flags i).mapsTo_intervalOperator (presentation X i)).pulledPresentation
     f (X.property.steps.injective f i 0) (X.property.steps.injective f i 0)).comp he
   have hg : Action.operator ((F).obj X).obj.W (c i) =
       (pullback f).map (Action.operator X.obj.W (b i)) := by
@@ -84,7 +84,7 @@ theorem baseChange_grade_operator [NeZero (n i)] :
     rw [hb]
     exact Action.operator_map f X.obj.W (b i)
   have h' := he.comp ((((F).obj X).property.flags i).mapsTo_intervalOperator
-    (one_le_zero ((F).obj X) i))
+    (presentation ((F).obj X) i))
   erw [Category.comp_id, ← hg] at h
   erw [Category.id_comp] at h'
   exact h.unique h'
