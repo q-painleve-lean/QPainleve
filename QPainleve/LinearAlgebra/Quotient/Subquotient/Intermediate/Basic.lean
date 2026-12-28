@@ -28,6 +28,16 @@ abbrev intermediate (P Q : Submodule R M) (A : Submodule R (P.Subquotient Q)) :
     Submodule R M :=
   (A.comap (Q.comap P.subtype).mkQ).map P.subtype
 
+theorem intermediate_def (A : Submodule R (P.Subquotient Q)) :
+    intermediate P Q A = (A.comap (Q.comap P.subtype).mkQ).map P.subtype := by rfl
+
+/-- An ambient element belongs to the stage if it belongs to the numerator and its class
+lies in the specified submodule. -/
+theorem mem_intermediate_iff {x : M} {A : Submodule R (P.Subquotient Q)} :
+    x ∈ intermediate P Q A ↔ ∃ hx : x ∈ P, Quotient.mk (⟨x, hx⟩ : P) ∈ A := by
+  rw [intermediate_def, mem_map]
+  exact ⟨fun ⟨y, hy, he⟩ ↦ he ▸ ⟨y.property, hy⟩, fun ⟨hx, h⟩ ↦ ⟨⟨x, hx⟩, h, rfl⟩⟩
+
 /-- Membership of an element of the numerator is tested on its class. -/
 theorem coe_mem_intermediate (A : Submodule R (P.Subquotient Q)) (x : P) :
     (x : M) ∈ intermediate P Q A ↔ Quotient.mk x ∈ A := by
@@ -61,16 +71,16 @@ theorem intermediate_le_comap_iff (f : M →ₗ[R] N)
     (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f)
     (A : Submodule R (P.Subquotient Q)) (B : Submodule R (P'.Subquotient Q')) :
     intermediate P Q A ≤ (intermediate P' Q' B).comap f ↔ A ≤ B.comap (map f hp hq) := by
-  constructor
-  · intro h x hx
-    obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ x
-    rw [mem_comap, map_mk, ← coe_mem_intermediate]
-    exact h ((coe_mem_intermediate A x).mpr hx)
-  · intro h x hx
-    let y : P := ⟨x, map_subtype_le P (A.comap (Q.comap P.subtype).mkQ) hx⟩
-    have H := h ((coe_mem_intermediate A y).mp hx)
-    rw [mem_comap, map_mk, ← coe_mem_intermediate] at H
-    exact H
+  have he : f ∘ₗ P.subtype = P'.subtype ∘ₗ f.restrict hp := by rfl
+  rw [intermediate_def, map_le_iff_le_comap, ← comap_comp, he, comap_comp, intermediate_def,
+    comap_map_eq_of_injective P'.subtype_injective,
+    ← comap_le_comap_iff_of_surjective (Q.comap P.subtype).mkQ_surjective,
+    ← comap_comp, ← comap_comp]
+  have hm : (Q'.comap P'.subtype).mkQ ∘ₗ f.restrict hp = map f hp hq ∘ₗ
+      (Q.comap P.subtype).mkQ := by
+    ext x
+    exact (map_mk f hp hq x).symm
+  rw [hm]
 
 /-- An isomorphism carries one intermediate submodule onto another
 exactly when the induced isomorphism carries the specified stages onto
@@ -102,12 +112,9 @@ theorem scalar_intermediate_iff (T : Module.End R M)
       map T hp hq (Quotient.mk x) - c • Quotient.mk x ∈ A := by
     rw [map_mk, ← Quotient.mk_smul, ← Quotient.mk_sub, ← coe_mem_intermediate]
     rfl
-  constructor
-  · intro h y hy
-    obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ y
-    exact (he x).mp (h x ((coe_mem_intermediate B x).mpr hy))
-  · intro h x hx
-    let y : P := ⟨x, map_subtype_le P (B.comap (Q.comap P.subtype).mkQ) hx⟩
-    exact (he y).mpr (h _ ((coe_mem_intermediate B y).mp hx))
+  change (∀ x ∈ (intermediate P Q B : Set M), T x - c • x ∈ intermediate P Q A) ↔ _
+  rw [intermediate_def B, Submodule.map_coe, Set.forall_mem_image,
+    (Q.comap P.subtype).mkQ_surjective.forall]
+  exact forall_congr' fun x ↦ forall_congr' fun _ ↦ he x
 
 end Submodule.Subquotient

@@ -33,7 +33,7 @@ variable {n : ℕ} {c : Fin n → R} {d : Fin n → ℕ} {q : Rˣ}
 
 include hu in
 /-- Translate a flag on the degree-zero quotient to any integer degree. -/
-theorem isScalarFlag_map_zpow {B : Module.End R M} (hP : Antitone P)
+theorem isScalarFlag_map_zpow {B : Module.End R M}
     (hb : ∀ i, P i ≤ (P i).comap B) (h : ∀ x, B (U x) = (q : R) • U (B x))
     (H : IsScalarFlag (map B (hb 0) (hb 1)) c d ⊥ ⊤ A) (l : ℤ) :
     IsScalarFlag (map B (hb (l + 0)) (hb (l + 1))) (fun i ↦ (↑(q ^ l) : R) * c i) d ⊥ ⊤
@@ -44,35 +44,34 @@ theorem isScalarFlag_map_zpow {B : Module.End R M} (hP : Antitone P)
   have hl (x : M) : B ((U ^ l) x) = (↑(q ^ l) : R) • (U ^ l) (B x) := by
     rw [LinearEquiv.zpow_apply_eq_smul_of_apply_eq_smul hw, inv_zpow,
       smul_smul, Units.mul_inv, one_smul]
-  have H' := ((isScalarFlag_intermediate_iff (hP (show (0 : ℤ) ≤ 1 by decide))
-    B (hb 0) (hb 1) c d A).mpr H).map (U ^ l) hl
-  rw [map_zpow_eq_add hu, map_zpow_eq_add hu] at H'
-  apply (isScalarFlag_intermediate_iff (hP (by omega)) B _ _ _ _ _).mp
-  have he (j : Fin (n + 1)) := (map_intermediate_eq_iff (U ^ l)
-    (map_zpow_eq_add hu l 0) (map_zpow_eq_add hu l 1) (A j) _).mpr rfl
-  simp only [← he]
-  exact H'
+  have hm := H.map (T' := map B (hb (l + 0)) (hb (l + 1)))
+    (congr (U ^ l) (map_zpow_eq_add hu l 0) (map_zpow_eq_add hu l 1)) (u := (↑(q ^ l) : R))
+    (by
+      intro y
+      obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ y
+      rw [congr_mk, map_mk, map_mk, congr_mk, ← Quotient.mk_smul]
+      exact congrArg Quotient.mk (Subtype.ext (hl x)))
+  rwa [Submodule.map_bot, Submodule.map_top, LinearEquiv.range] at hm
 
 include hu in
 /-- A unit times the translating operator composed with an integer power of
 the grade-preserving operator yields exactly the same flags in every degree. -/
-theorem map_zpow_eq_of_twist {B V : M ≃ₗ[R] M} (hP : Antitone P)
+theorem map_zpow_eq_of_twist {B V : M ≃ₗ[R] M}
     (hb : ∀ i, (P i).map B.toLinearMap = P i) (h : ∀ x, B (U x) = (q : R) • U (B x))
     (H : IsScalarFlag (congr B (hb 0) (hb 1)).toLinearMap c d ⊥ ⊤ A)
     (hc : ∀ i, IsUnit (c i))
     {r : R} (hr : IsUnit r) {k : ℤ} (he : ∀ x, V x = r • U ((B ^ k) x))
     (l : ℤ) (j : Fin (n + 1)) :
     (A j).map (congr (V ^ l)
-        (map_zpow_eq_add_of_twist hu hb q.isUnit h hr he l 0)
-        (map_zpow_eq_add_of_twist hu hb q.isUnit h hr he l 1)).toLinearMap =
+        (map_zpow_eq_add_of_twist hu hb hr he l 0)
+        (map_zpow_eq_add_of_twist hu hb hr he l 1)).toLinearMap =
       (A j).map (congr (U ^ l) (map_zpow_eq_add hu l 0) (map_zpow_eq_add hu l 1)).toLinearMap := by
-  rw [coe_congr] at H
-  have H' := (isScalarFlag_intermediate_iff (hP (show (0 : ℤ) ≤ 1 by decide))
-    B.toLinearMap _ _ c d A).mpr H
-  have hv := map_zpow_eq_add_of_twist hu hb q.isUnit h hr he l
+  have hA := H.map_eq_self (by rw [Submodule.map_bot]) hc j
+  have hB := (map_intermediate_eq_iff B (hb 0) (hb 1) (A j) (A j)).mpr hA
+  have hv := map_zpow_eq_add_of_twist hu hb hr he l
   apply (map_intermediate_eq_iff (V ^ l) (hv 0) (hv 1) (A j) _).mp
   exact (zpow_smul_eq_of_twist q.isUnit h hr he (P := intermediate _ _ (A j))
-    (H'.map_eq_self (hb 1) hc j) l).trans ((map_intermediate_eq_iff (U ^ l)
+    hB l).trans ((map_intermediate_eq_iff (U ^ l)
       (map_zpow_eq_add hu l 0) (map_zpow_eq_add hu l 1) (A j) _).mpr rfl)
 
 end Subquotient

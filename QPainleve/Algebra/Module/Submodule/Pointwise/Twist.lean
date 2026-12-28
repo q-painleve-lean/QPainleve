@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 import TauCeti.Algebra.Group.Action.Pow
+import TauCeti.Algebra.Module.LinearMap.UnitSMul
 import Mathlib.GroupTheory.GroupAction.FixedPoints
 
 /-! # Changes of a translating automorphism on invariant submodules -/
@@ -18,14 +19,15 @@ namespace Submodule
 
 open scoped Pointwise
 
-variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+/-- Multiplication by a target unit preserves the image of a semilinear map. -/
+theorem map_smul_of_isUnit {R S M N : Type*} [Semiring R] [CommSemiring S]
+    [AddCommMonoid M] [AddCommMonoid N] [Module R M] [Module S N]
+    {σ : R →+* S} [RingHomSurjective σ] (P : Submodule R M) (f : M →ₛₗ[σ] N)
+    {r : S} (hr : IsUnit r) : P.map (r • f) = P.map f := by
+  rw [← LinearMap.range_domRestrict, ← LinearMap.range_domRestrict]
+  exact LinearMap.range_smul_of_isUnit (f.domRestrict P) hr
 
-/-- Unit multiples induce the same map of submodules. -/
-theorem map_smul_of_isUnit (P : Submodule R M) {N : Type*} [AddCommMonoid N] [Module R N]
-    (f : M →ₗ[R] N) {r : R} (hr : IsUnit r) : P.map (r • f) = P.map f := by
-  refine le_antisymm (map_smul_le_map _ _ _) ?_
-  rintro _ ⟨x, hx, rfl⟩
-  exact (smul_mem_iff_of_isUnit _ hr).mp (mem_map_of_mem hx)
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
 
 /-- Suppose B and U commute up to a unit. If B maps a submodule onto
 itself, replacing U by r U Bᵏ for any scalar unit r gives the same
@@ -60,12 +62,17 @@ theorem map_zpow_eq_add {P : ℤ → Submodule R M} {U : M ≃ₗ[R] M}
     TauCeti.zpow_smul_eq_add_zsmul (g := U) (c := P) (t := 1) hu l i
 
 /-- The modified automorphism has the same degree on every stage. -/
-theorem map_zpow_eq_add_of_twist {B U V : M ≃ₗ[R] M} {P : ℤ → Submodule R M} {q r : R}
+theorem map_zpow_eq_add_of_twist {B U V : M ≃ₗ[R] M} {P : ℤ → Submodule R M} {r : R}
     (hu : ∀ i, (P i).map U.toLinearMap = P (i + 1))
-    (hb : ∀ i, (P i).map B.toLinearMap = P i) (hq : IsUnit q)
-    (h : ∀ x, B (U x) = q • U (B x)) (hr : IsUnit r) {k : ℤ}
+    (hb : ∀ i, (P i).map B.toLinearMap = P i) (hr : IsUnit r) {k : ℤ}
     (hv : ∀ x, V x = r • U ((B ^ k) x)) (l i : ℤ) :
-    (P i).map (V ^ l).toLinearMap = P (l + i) :=
-  (zpow_smul_eq_of_twist hq h hr hv (P := P i) (hb i) l).trans (map_zpow_eq_add hu l i)
+    (P i).map (V ^ l).toLinearMap = P (l + i) := by
+  apply map_zpow_eq_add (U := V) _ l i
+  intro j
+  have hk : (B ^ k) • P j = P j :=
+    MulAction.mem_fixedBy_zpow (g := B) (a := P j) (hb j) k
+  rw [show V.toLinearMap = r • (U.toLinearMap ∘ₗ (B ^ k).toLinearMap)
+    from LinearMap.ext hv, map_smul_of_isUnit _ _ hr, map_comp]
+  exact (congrArg (fun L : Submodule R M ↦ L.map U.toLinearMap) hk).trans (hu j)
 
 end Submodule

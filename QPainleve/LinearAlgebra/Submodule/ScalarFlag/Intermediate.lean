@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Basic
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 
 /-!

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 import QPainleve.LinearAlgebra.TensorProduct.Preimage
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
@@ -48,11 +48,11 @@ theorem baseChange_intermediate (hi : Function.Injective (P.subtype.lTensor S))
     ← comap_comp, ← comap_comp]
   congr 2
   ext x
+  obtain ⟨y, rfl⟩ := (P.baseChangeEquivOfInjective hi).surjective x
   rw [comp_apply, comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
-    mkQ_apply, baseChangeSubquotientEquiv_symm_mk]
-  exact ((congrArg (baseChangeSubquotientMap hi Q)
-    ((P.baseChangeEquivOfInjective hi).apply_symm_apply x).symm).trans
-      (baseChangeSubquotientMap_baseChangeEquivOfInjective hi Q _)).symm
+    mkQ_apply, baseChangeSubquotientEquiv_symm_mk,
+    LinearEquiv.symm_apply_apply, baseChangeSubquotientMap_baseChangeEquivOfInjective]
+  rfl
 
 end Subquotient
 
