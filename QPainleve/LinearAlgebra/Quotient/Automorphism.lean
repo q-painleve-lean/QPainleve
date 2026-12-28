@@ -56,6 +56,11 @@ theorem quotientAut_unique (u : (M ⧸ P) ≃ₗ[R] (M ⧸ P))
     P.quotientAut g⁻¹ (inv_smul_eq_iff.mpr hg.symm) = (P.quotientAut g hg)⁻¹ := by
   simpa only [zpow_neg_one] using P.quotientAut_zpow g hg (-1)
 
+@[simp] theorem quotientAut_symm_mk (x : M) :
+    (P.quotientAut g hg).symm (Quotient.mk x) = Quotient.mk (g.symm x) := by
+  change (P.quotientAut g hg)⁻¹ (Quotient.mk x) = Quotient.mk (g⁻¹ x)
+  rw [← quotientAut_inv, quotientAut_mk]
+
 variable (h : M ≃ₗ[R] M) (hh : h • P.restrictScalars R = P.restrictScalars R)
 
 /-- Inducing automorphisms on the quotient preserves multiplication. -/

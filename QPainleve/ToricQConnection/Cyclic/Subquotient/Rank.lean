@@ -9,7 +9,6 @@ public import QPainleve.ToricQConnection.Cyclic.Subquotient.Step
 public import QPainleve.ToricQConnection.Cyclic.Rank
 public import TauCeti.Algebra.Module.Lattice
 import TauCeti.Algebra.Module.LocalizedModule.Submodule
-import Mathlib.RingTheory.PowerSeries.Ideal
 
 /-! # Multiplicities on invariant generic subspaces and quotients -/
 
@@ -61,10 +60,7 @@ theorem finrank_invariant [L.IsFullLattice D] :
   let U := L ⊓ V.restrictScalars K⟦X⟧
   have hU : U.restrictScalars K = L.restrictScalars K ⊓ V.restrictScalars K := by
     simp only [U, restrictScalars_inf, restrictScalars_restrictScalars]
-  have : Module.Finite K⟦X⟧ L := IsLattice.finite D L
-  have : U.IsLattice D :=
-    IsLattice.mono_of_fg D (show U ≤ L from inf_le_left)
-      (isNoetherian_submodule.mp (inferInstance : IsNoetherian K⟦X⟧ L) _ inf_le_left)
+  have : U.IsLattice D := IsLattice.inf_left D L (V.restrictScalars K⟦X⟧)
   have hc : HasCyclicStep z F m a u v (U.restrictScalars K) := by
     rw [hU]
     exact c.inf_restrictScalars V (variable_stable hx V) hF

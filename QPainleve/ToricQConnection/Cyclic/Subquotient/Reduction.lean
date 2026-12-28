@@ -41,9 +41,6 @@ theorem finite_step_of_finite [Module.Finite K⟦X⟧ L] (hm : 0 < m) :
     Module.Finite K
       ((L.restrictScalars K).Subquotient ((z ^ u * F ^ v) • L.restrictScalars K)) := by
   let I := Ideal.span {(PowerSeries.X : K⟦X⟧)}
-  let E := (PowerSeries.quotientSpanXAlgEquiv K K).toLinearEquiv
-  have : Module.Finite K (K⟦X⟧ ⧸ I) :=
-    Module.Finite.of_surjective E.symm.toLinearMap E.symm.surjective
   have h := finite_restrictScalars_subquotient_smul (K := K) L I
   unfold I at h
   rw [ideal_span_singleton_smul, ← hx] at h
