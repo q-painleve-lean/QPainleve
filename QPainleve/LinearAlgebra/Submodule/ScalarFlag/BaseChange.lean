@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intermediate
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.BaseChange
 public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
+import QPainleve.LinearAlgebra.TensorProduct.Submodule
 
 /-!
 # Scalar flags after change of base
@@ -31,14 +32,8 @@ theorem baseChange {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q
     IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i)) d
       (Q.baseChange S) (P.baseChange S) (fun j ↦ (F j).baseChange S) := by
   have hi (j : Fin (n + 1)) : Function.Injective ((F j).subtype.lTensor S) := by
-    induction j using Fin.reverseInduction with
-    | last => rwa [H.last]
-    | cast i ih =>
-      have h := H.monotone (Fin.castSucc_le_succ i)
-      have := H.projective i
-      rw [show (F i.castSucc).subtype = (F i.succ).subtype ∘ₗ inclusion h from rfl,
-        LinearMap.lTensor_comp]
-      exact ih.comp ((isPure_inclusion_of_flat_subquotient h).lTensor_injective S)
+    rw [← subtype_comp_inclusion _ _ (H.mem_Icc j).2, LinearMap.lTensor_comp]
+    exact hp.comp ((H.isPure_inclusion j).lTensor_injective S)
   let e (i : Fin n) := baseChangeSubquotientEquiv (hi i.succ)
     (Or.inl (H.monotone (Fin.castSucc_le_succ i)))
   refine ⟨congrArg _ H.first, congrArg _ H.last, fun _ _ h ↦ baseChange_mono S (H.monotone h),
@@ -54,12 +49,7 @@ theorem baseChange {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q
     have := H.projective i
     rw [← Module.rankAtStalk_eq_of_equiv (e i), Module.rankAtStalk_baseChange]
     exact H.rank i _
-  · intro i x hx
-    have hs := baseChange_apply_mem_baseChange (f := T - c i • LinearMap.id)
-      (Q := F i.castSucc) (H.scalar i) hx
-    rw [LinearMap.baseChange_sub, LinearMap.baseChange_smul, LinearMap.baseChange_id] at hs
-    rw [algebraMap_smul]
-    exact hs
+  · exact fun i x hx ↦ baseChange_apply_sub_smul_mem S (c i) (H.scalar i) hx
 
 open Subquotient
 

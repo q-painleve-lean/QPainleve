@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
-import TauCeti.Algebra.Module.Submodule.Quotient.Basic
+public import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-!
 # Intermediate submodules of a subquotient
@@ -62,31 +62,14 @@ theorem intermediate_injective (P Q : Submodule R M) : Function.Injective (inter
     intermediate P Q ⊤ = P := by
   rw [intermediate, comap_top, map_top, range_subtype]
 
-/-- The order correspondence for nested endpoints. -/
-noncomputable def intermediateOrderIso (h : Q ≤ P) :
-    Submodule R (P.Subquotient Q) ≃o Set.Icc Q P :=
-  (iccOrderIsoQuotientOfMapEq (Q.comap P.subtype)
-    (by rw [map_comap_subtype, inf_eq_right.mpr h])).symm
-
-@[simp] theorem coe_intermediateOrderIso (h : Q ≤ P) (A : Submodule R (P.Subquotient Q)) :
-    (intermediateOrderIso h A).val = intermediate P Q A := by
-  rw [← inf_eq_right.mpr (intermediateOrderIso h A).property.2, ← map_comap_subtype]
-  rw [intermediate_def]
-  congr 1
-  ext x
-  exact mem_iccOrderIsoQuotientOfMapEq_symm_apply_iff _ _ A x
-
-@[simp] theorem mk_mem_intermediateOrderIso_symm_iff (h : Q ≤ P) (L : Set.Icc Q P) (x : P) :
-    Quotient.mk x ∈ (intermediateOrderIso h).symm L ↔ (x : M) ∈ L.val := by
-  rw [← coe_mem_intermediate, ← coe_intermediateOrderIso h, OrderIso.apply_symm_apply]
-
 /-- Testing compatibility of a linear map with two intermediate stages
 amounts to testing its induced map on the two subquotients. -/
 theorem intermediate_le_comap_iff (f : M →ₗ[R] N)
     (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f)
     (A : Submodule R (P.Subquotient Q)) (B : Submodule R (P'.Subquotient Q')) :
     intermediate P Q A ≤ (intermediate P' Q' B).comap f ↔ A ≤ B.comap (map f hp hq) := by
-  have he : f ∘ₗ P.subtype = P'.subtype ∘ₗ f.restrict hp := by rfl
+  have he : f ∘ₗ P.subtype = P'.subtype ∘ₗ f.restrict hp :=
+    (LinearMap.subtype_comp_restrict (f := f) (p := P) (q := P') (fun _ hx ↦ hp hx)).symm
   rw [intermediate_def, map_le_iff_le_comap, ← comap_comp, he, comap_comp, intermediate_def,
     comap_map_eq_of_injective P'.subtype_injective,
     ← comap_le_comap_iff_of_surjective (Q.comap P.subtype).mkQ_surjective,

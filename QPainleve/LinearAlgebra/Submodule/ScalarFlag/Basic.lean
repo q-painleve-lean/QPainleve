@@ -63,14 +63,22 @@ theorem map_eq_smul_id (hQ : Q ≤ Q.comap T) (i : Fin n) :
     Subquotient.map T (H.invariant hQ i.succ) (H.invariant hQ i.castSucc) = c i • LinearMap.id :=
   (Subquotient.map_eq_smul_id_iff _ _ _).mpr (H.scalar i)
 
+/-- Each stage is pure inside the last stage, even when the latter
+is not pure in the ambient module. -/
+theorem isPure_inclusion (j : Fin (n + 1)) : (inclusion (H.mem_Icc j).2).IsPure := by
+  induction j using Fin.reverseInduction with
+  | last =>
+    suffices ∀ h : F (Fin.last n) ≤ P, (inclusion h).IsPure from this _
+    rw [H.last]
+    exact fun _ ↦ LinearMap.isPure_id R P
+  | cast i ih =>
+    have := H.projective i
+    exact ih.comp (isPure_inclusion_of_flat_subquotient (H.monotone (Fin.castSucc_le_succ i)))
+
 /-- If the top endpoint remains embedded after tensoring, every
 intermediate stage does as well. -/
 theorem isPure (hp : P.subtype.IsPure) (j : Fin (n + 1)) : (F j).subtype.IsPure := by
-  induction j using Fin.reverseInduction with
-  | last => rwa [H.last]
-  | cast i ih =>
-    have := H.projective i
-    exact isPure_subtype_of_flat_subquotient (H.monotone (Fin.castSucc_le_succ i)) ih
+  exact hp.comp (H.isPure_inclusion j)
 
 /-- Transport the bundle and rank tests along equivalences of the
 successive quotients. The scalar identities can be checked directly on
