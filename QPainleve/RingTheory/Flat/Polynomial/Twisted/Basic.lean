@@ -7,8 +7,8 @@ module
 
 public import QPainleve.RingTheory.Flat.Polynomial.Localization
 public import TauCeti.RingTheory.Pure.Basic
-import QPainleve.LinearAlgebra.End.TwistedCommute.FiberEigenvalue
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import QPainleve.LinearAlgebra.End.TwistedCommute.Fiber.Eigenvalue
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import QPainleve.Algebra.Ring.Units
 import QPainleve.RingTheory.Pure.Polynomial
@@ -34,11 +34,11 @@ local notation "z" => (algebraMap R[X] B X)
 
 include S
 
-/-- On a field fibre with an injective shift and parameter of infinite order,
-flatness reduces to injectivity of the coordinate, even over a field that
-is not algebraically closed. -/
-theorem flat_fiber_iff_of_twisted_commute [Module.Finite B M]
-    {K : Type*} [Field K] [Algebra R K]
+/-- At a field fibre with injective shift and parameter of infinite order,
+flatness reduces to injectivity of the coordinate. Finite generation is
+required only on the chosen geometric fibre. -/
+theorem flat_fiber_iff_of_twisted_commute {K : Type*} [Field K] [Algebra R K]
+    [Module.Finite (B ⊗[R] AlgebraicClosure K) ((B ⊗[R] AlgebraicClosure K) ⊗[B] M)]
     (hq : ¬ IsOfFinOrder (algebraMap R K (q : R)))
     (h : ∀ x, F (z • x) = (q : R) • z • F x)
     (hf : Function.Injective (F.baseChange K)) :
