@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Relation
 public import TauCeti.LinearAlgebra.Pi.RestrictProj
+import QPainleve.Algebra.Module.Submodule.Pi
 
 /-! # Invariant submodules split by distinct Laurent slopes
 
@@ -21,22 +22,6 @@ open scoped LaurentSeries PowerSeries
 open Function Submodule LinearMap
 
 namespace QPainleve.LaurentSeries.HasLatticeSlope
-
-private theorem image_inf_ker_proj {K₀ ι : Type*} [Semiring K₀] {M : ι → Type*}
-    [∀ i, AddCommMonoid (M i)] [∀ i, Module K₀ (M i)]
-    {F : ∀ i, M i →+ M i} (hi : ∀ i, Injective (F i))
-    {S : Submodule K₀ (∀ i, M i)} (hS : (fun x i ↦ F i (x i)) '' (S : Set (∀ i, M i)) = S)
-    (i : ι) :
-    (fun x k ↦ F k (x k)) '' (↑(S ⊓ ker (proj i)) : Set (∀ k, M k)) = ↑(S ⊓ ker (proj i)) := by
-  let T := fun (y : ∀ k, M k) k ↦ F k (y k)
-  let K := ker (proj i : (∀ k, M k) →ₗ[K₀] M i)
-  have he : T ⁻¹' (K : Set (∀ k, M k)) = K := by
-    ext x
-    change F i (x i) = 0 ↔ x i = 0
-    exact map_eq_zero_iff (F i) (hi i)
-  change T '' ((S : Set (∀ k, M k)) ∩ K) = (S : Set (∀ k, M k)) ∩ K
-  conv_lhs => rw [← he, Set.image_inter_preimage]
-  exact congrArg (· ∩ (K : Set (∀ k, M k))) hS
 
 variable {R : Type*} [CommRing R] [IsNoetherianRing R] {ι : Type*} {M : ι → Type*}
     [∀ i, AddCommGroup (M i)] [∀ i, Module R⟦X⟧ (M i)] [∀ i, Module R⸨X⸩ (M i)]
@@ -64,7 +49,7 @@ theorem exists_eq_zero_of_ne (j : ι) (I : Finset ι) (hne : ∀ i ∈ I, s i �
     let p (k : ι) := (proj k : (∀ i, M i) →ₗ[R⸨X⸩] M k) ∘ₗ S.subtype
     have hp (k : ι) : Semiconj (p k) A (F k) := fun _ ↦ rfl
     have he := (hs i).map_ker_eq_range (G := F j) (hs j)
-      (hne i (Finset.mem_insert_self ..)) (map_zero _) (hi i) (hi j) ha (hp i) (hp j)
+      (hne i (Finset.mem_insert_self ..)) (hi i) (hi j) ha (hp i) (hp j)
     have hmem : x j ∈ (ker (p i)).map (p j) := by
       rw [he]
       exact ⟨⟨x, hx⟩, rfl⟩

@@ -32,7 +32,7 @@ variable {R : Type*} [CommRing R] [IsNoetherianRing R] {M N D : Type*}
 first coordinate without changing the second. The operator on the source
 need only be surjective. -/
 theorem map_ker_eq_range (hF : HasLatticeSlope R F s) (hG : HasLatticeSlope R G t)
-    (hne : s ≠ t) (h₀ : F 0 = 0) (hi : Injective F) (hj : Injective G) (hs : Surjective A)
+    (hne : s ≠ t) (hi : Injective F) (hj : Injective G) (hs : Surjective A)
     {f : D →ₗ[R⸨X⸩] M} {g : D →ₗ[R⸨X⸩] N} (hf : Semiconj f A F) (hg : Semiconj g A G) :
     (ker f).map g = range g := by
   let U := range f
@@ -52,12 +52,14 @@ theorem map_ker_eq_range (hF : HasLatticeSlope R F s) (hG : HasLatticeSlope R G 
     change G x ∈ (ker f).map g ↔ x ∈ (ker f).map g
     constructor
     · rintro ⟨y, hy, he⟩
-      obtain ⟨z, rfl⟩ := hs y
-      change f (A z) = 0 at hy
-      rw [hf z, ← h₀, hi.eq_iff] at hy
-      exact ⟨z, mem_ker.mpr hy, hj ((hg z).symm.trans he)⟩
+      obtain ⟨z, hz⟩ := hs (y + A 0)
+      refine ⟨z, mem_ker.mpr (hi ?_), hj ?_⟩
+      · rw [← hf z, hz, map_add, mem_ker.mp hy, zero_add, hf 0, map_zero]
+      · rw [← hg z, hz, map_add, he, hg 0, map_zero, map_zero, add_zero]
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨A y, mem_ker.mpr ((hf y).trans ((congrArg F (mem_ker.mp hy)).trans h₀)), hg y⟩
+      refine ⟨A y - A 0, mem_ker.mpr ?_, ?_⟩
+      · rw [map_sub, hf y, hf 0, mem_ker.mp hy, map_zero, sub_self]
+      · rw [map_sub, hg y, hg 0, map_zero, map_zero, sub_zero]
   let C : (N ⧸ V) → N ⧸ V := QuotientAddGroup.map V.toAddSubgroup V.toAddSubgroup G hV.ge
   have hc : Injective C := (QuotientAddGroup.map_injective_iff _ _ _ hV.ge).mpr hV.le
   have hC := hG.of_surjective V.mkQ_surjective (show Semiconj V.mkQ G C from fun _ ↦ rfl)
