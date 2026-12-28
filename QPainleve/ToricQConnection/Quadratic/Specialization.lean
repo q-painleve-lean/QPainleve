@@ -55,9 +55,9 @@ theorem map_map (ψ : S →+* T) : (P.map φ).map ψ = P.map (ψ.comp φ) := by
       ofRoots (φ l) (φ ∘ t) (φ θ₁) (φ θ₂) (φ κ₁) (φ κ₂) (Units.map φ ξ) (Units.map φ w) := by
   apply Data.ext
   · rw [map_a, ofRoots_a, ofRoots_a, map_quadraticThrough]
-    simp only [map_sub, map_mul, map_neg, map_add, ← eval_map_apply, map_quartic]
+    simp only [map_sub, map_mul, map_neg, map_add, ← eval_map_apply, map_markedNorm]
     rfl
-  · rw [map_b, ofRoots_b, ofRoots_b, map_quartic, map_mul]
+  · rw [map_b, ofRoots_b, ofRoots_b, map_markedNorm, map_mul]
   all_goals simp
 
 /-- Monic division at the spectral point commutes with specialization. -/
