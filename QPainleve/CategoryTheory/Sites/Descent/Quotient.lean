@@ -92,13 +92,6 @@ def toQuotient : D ⟶ D.quotient π ht where
 @[simp] theorem toQuotient_hom (i : ι) :
     (D.toQuotient π ht).hom i = π i := by rfl
 
-/-- The quotient projections intertwine the original and descended transitions. -/
-@[reassoc] theorem quotient_hom {Y : C} (q : Y ⟶ S) {i j : ι} (a : Y ⟶ X i) (b : Y ⟶ X j)
-    (ha : a ≫ f i = q) (hb : b ≫ f j = q) :
-    (F.map a.op.toLoc).toFunctor.map (π i) ≫ (D.quotient π ht).hom q a b ha hb =
-      D.hom q a b ha hb ≫ (F.map b.op.toLoc).toFunctor.map (π j) :=
-  (ht q a b ha hb).choose_spec
-
 end DescentData
 
 variable {M : F.obj (.mk (op S))}

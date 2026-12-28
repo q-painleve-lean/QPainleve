@@ -96,11 +96,11 @@ theorem iSup_subobjectDescent_symm_eq_top
   apply top_unique
   apply le_of_pulled_le f hf
   intro i
-  refine le_trans (le_top.trans (h i).ge) (iSup_le fun s ↦ ?_)
-  rw [← subobjectDescent_symm_apply f hf M (U s) i]
-  simp only [imageSubobject_mono, ← Functor.subobjectInfTopHom_apply]
-  exact OrderHomClass.mono ((pullback (f i)).subobjectInfTopHom M)
-    (le_iSup (fun t ↦ ((E).symm (U t)).val) s)
+  refine le_trans (le_top.trans (h i).ge) ?_
+  simpa only [Functor.subobjectInfTopHom_apply, imageSubobject_mono,
+    ← subobjectDescent_symm_apply f hf M (U _) i] using
+    (OrderHomClass.mono ((pullback (f i)).subobjectInfTopHom M)).le_map_iSup
+      (s := fun s ↦ ((E).symm (U s)).val)
 
 /-- Separation descends without assuming preservation of the infinite intersection. -/
 theorem iInf_subobjectDescent_symm_eq_bot
@@ -109,11 +109,11 @@ theorem iInf_subobjectDescent_symm_eq_bot
   apply bot_unique
   apply le_of_pulled_le f hf
   intro i
-  refine le_trans (le_iInf fun s ↦ ?_) ((h i).le.trans bot_le)
-  rw [← subobjectDescent_symm_apply f hf M (U s) i]
-  simp only [imageSubobject_mono, ← Functor.subobjectInfTopHom_apply]
-  exact OrderHomClass.mono ((pullback (f i)).subobjectInfTopHom M)
-    (iInf_le (fun t ↦ ((E).symm (U t)).val) s)
+  refine le_trans ?_ ((h i).le.trans bot_le)
+  simpa only [Functor.subobjectInfTopHom_apply, imageSubobject_mono,
+    ← subobjectDescent_symm_apply f hf M (U _) i] using
+    (OrderHomClass.mono ((pullback (f i)).subobjectInfTopHom M)).map_iInf_le
+      (s := fun s ↦ ((E).symm (U s)).val)
 
 /-- A finite intersection of descended steps has prescribed rank precisely when
 each intersection formed on the cover has that rank. -/
