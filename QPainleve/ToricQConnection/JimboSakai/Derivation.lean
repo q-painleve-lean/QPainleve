@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.JimboSakai.Laws
-public import QPainleve.ToricQConnection.JimboSakai.Factorization
+public import QPainleve.LinearAlgebra.Matrix.Pencil.Factorization
 public import QPainleve.ToricQConnection.JimboSakai.Recovery
 
 /-!
