@@ -282,7 +282,7 @@ theorem IsClosedPointTower.isNodalBoundaryTower_of_hasBoundaryComplexity_zero
     {B : Y.IdealSheafData} (hB : B.IsEffectiveCartier)
     (hnodal : AtWorstNodalOfRelativeDimensionOne (B.subschemeι ≫ T.toBase ≫ g[X]))
     (hzero : B.HasBoundaryComplexity 0)
-    (hnonneg : ∃ q : ℕ, (B.map T.toBase).HasBoundaryComplexity q) :
+    (hnonneg : ∀ q : ℤ, (B.map T.toBase).HasBoundaryComplexity q → 0 ≤ q) :
     let : Y.Over S := ⟨T.toBase ≫ g[X]⟩
     let : SmoothOfRelativeDimension 2 g[Y] := hT.smoothOfRelativeDimension g[X]
     mk hB.toInvertibleSheaf = K(Y) →
@@ -293,10 +293,11 @@ theorem IsClosedPointTower.isNodalBoundaryTower_of_hasBoundaryComplexity_zero
   have : Smooth g[X] := SmoothOfRelativeDimension.smooth 2 _
   have : IsNoetherian X := isNoetherian_of_finiteType g[X]
   let : IsReduced B.subscheme := hnodal.isReduced
-  obtain ⟨m, hm⟩ := hnonneg
-  have := hzero.unique ((hT.hasBoundaryComplexity_iff_of_internalBlowupIndices k hB hcan m).mpr hm)
+  have hm := (hT.hasBoundaryComplexity_iff_of_internalBlowupIndices k hB hcan
+    (-(T.internalBlowupIndices B).card : ℤ)).mp (by simpa using hzero)
+  have := hnonneg _ hm
   have hempty : T.internalBlowupIndices B = ∅ := Finset.card_eq_zero.mp (by omega)
-  exact ⟨(show (m : ℤ) = 0 by omega) ▸ hm,
+  exact ⟨by simpa [hempty] using hm,
     hT.isNodalBoundaryTower_of_internalBlowupIndices_eq_empty k hB hnodal hempty hcan⟩
 
 end TauCeti.AlgebraicGeometry.BlowupTower

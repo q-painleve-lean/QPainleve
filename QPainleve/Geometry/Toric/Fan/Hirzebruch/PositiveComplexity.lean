@@ -220,8 +220,7 @@ theorem exists_hirzebruch_positive_complexity_reduction (he : 0 ≤ e)
   let : Smooth (P₁ ↘ S) := SmoothOfRelativeDimension.smooth 1 _
   rcases exists_omitted_fiber_or_hirzebruch_one_bisection k₀ b hΦ hc r hr hD hK A he hpos with
     ⟨f, hf, hd, hfib, j, hF⟩ | ⟨heq, t, ht⟩
-  · let : Module.Finite ℤ (Additive (LineBundleClass X)) := Module.Finite.of_basis C
-    let x := A.ambientNode j
+  · let x := A.ambientNode j
     obtain ⟨Y, s, g, y, f', hSmooth, hY, hproj, -, -, hg, -, hf', -, -, hflat, hfib',
       hy, ⟨u, hu⟩, homit, -, -, hE, hK', -, hcomplexity, hpre, hnumber⟩ :=
       f.exists_elementary_transform_of_numbered_nodal_fiber hfib hD hK A j hF
