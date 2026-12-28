@@ -132,8 +132,8 @@ The upper-right entry determines the root and slope, and either diagonal equatio
 then determines the second coordinate. -/
 theorem Presents.unique [IsDomain R] {p : Parameters R} {A : R → Matrix (Fin 2) (Fin 2) R}
     {c d : Coordinates R} (hc : p.Presents A c) (hd : p.Presents A d)
-    (hw : p.κ₂ * c.W ≠ 0) (hq : p.q * p.κ₁ ≠ 0)
-    (hy : p.moving c.Y ≠ 0 ∨ p.fixed c.Y ≠ 0) : c = d := by
+    (hw : p.κ₂ * c.W ≠ 0)
+    (hy : p.moving c.Y ≠ 0 ∨ p.q * (p.κ₁ * p.κ₂ * p.fixed c.Y) ≠ 0) : c = d := by
   have he := (hc.upper d.Y).symm.trans (hd.upper d.Y)
   rw [sub_self, mul_zero] at he
   have hY := sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_left hw)
@@ -145,10 +145,11 @@ theorem Presents.unique [IsDomain R] {p : Parameters R} {A : R → Matrix (Fin 2
   · have h := hd.first
     rw [hY, ← hc.first] at h
     have hu := mul_ne_zero_iff.mp (hc.first.symm ▸ hm : p.q * c.Z * A c.Y 0 0 ≠ 0)
-    exact mul_left_cancel₀ (mul_ne_zero_iff.mp hq).1 (mul_right_cancel₀ hu.2 h.symm)
+    exact mul_left_cancel₀ (mul_ne_zero_iff.mp hu.1).1 (mul_right_cancel₀ hu.2 h.symm)
   · have h := hd.second
     rw [hY, hc.second] at h
-    exact mul_left_cancel₀ (mul_ne_zero hq hk) (mul_right_cancel₀ hf h)
+    apply mul_left_cancel₀ hf
+    linear_combination h
 
 /-- Spectra of the factors and trace of the old equation at zero. -/
 structure Spectrum (E L : Matrix (Fin 2) (Fin 2) R) : Prop where

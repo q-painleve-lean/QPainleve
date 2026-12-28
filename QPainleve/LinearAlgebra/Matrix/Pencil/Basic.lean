@@ -36,10 +36,9 @@ theorem quadratic_eq_mul_add_remainder (E : Matrix n n R) (K M N : Matrix n m R)
 
 /-- At a singular matrix, the adjugate kills the product with any quotient,
 so the pole condition passes to the remainder. -/
-theorem adjugate_mul_remainder_eq_zero {Q S : Matrix n m R} {x : R}
-    (hdet : (x • 1 - E).det = 0)
-    (hpole : Matrix.adjugate (x • 1 - E) * ((x • 1 - E) * Q + S) = 0) :
-    Matrix.adjugate (x • 1 - E) * S = 0 := by
+theorem adjugate_mul_remainder_eq_zero {P : Matrix n n R} {Q S : Matrix n m R}
+    (hdet : P.det = 0) (hpole : P.adjugate * (P * Q + S) = 0) :
+    P.adjugate * S = 0 := by
   rw [Matrix.mul_add, ← Matrix.mul_assoc, adjugate_mul, hdet, zero_smul, Matrix.zero_mul,
     zero_add] at hpole
   exact hpole
