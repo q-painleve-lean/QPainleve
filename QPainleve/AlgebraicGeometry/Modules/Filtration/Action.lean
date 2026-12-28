@@ -102,16 +102,36 @@ theorem operator_restrict (b : 𝟙_ Y.Modules ⟶ B) :
   rw [comp_whiskerRight, Category.assoc]
   rfl
 
+/-- The subobject of parameters determines the image of its action. -/
+theorem actionImage_imageSubobject {L : Y.Modules} (j : L ⟶ A) (U : Subobject W.X) :
+    actionImage W (imageSubobject j).arrow U = actionImage W j U := by
+  unfold actionImage
+  rw [← imageSubobject_comp_eq_of_epi (factorThruImageSubobject j ▷ (U : Y.Modules)),
+    whiskerRight_comp_tensorHom_assoc, imageSubobject_arrow_comp]
+
+/-- Two presentations of the same generator image give the same action image. -/
+theorem actionImage_congr {L K : Y.Modules} {j : L ⟶ A} {i : K ⟶ A}
+    (h : imageSubobject i = imageSubobject j) (U : Subobject W.X) :
+    actionImage W i U = actionImage W j U := by
+  rw [← actionImage_imageSubobject W i, ← actionImage_imageSubobject W j, h]
+
+/-- Restricting scalars preserves the step when the generator images agree. -/
+theorem actionImage_restrict_of_image {L K : Y.Modules} {j : L ⟶ A} {i : K ⟶ B}
+    (hp : imageSubobject (i ≫ a) = imageSubobject j) (U : Subobject W.X) :
+    actionImage ((Mod.comap a).obj W) i U = actionImage W j U := by
+  refine Eq.trans ?_ (actionImage_congr W hp U)
+  unfold actionImage
+  refine (congrArg (fun z ↦ imageSubobject ((i ⊗ₘ U.arrow) ≫ z))
+    (Mod.comap_obj_smul a W)).trans ?_
+  erw [tensorHom_comp_whiskerRight_assoc]
+  rfl
+
 /-- A surjection on the parameter sheaves preserves the complete action image. -/
 theorem actionImage_restrict {L K : Y.Modules} {j : L ⟶ A} {i : K ⟶ B}
     (p : K ⟶ L) [Epi p] (hp : i ≫ a = p ≫ j) (U : Subobject W.X) :
     actionImage ((Mod.comap a).obj W) i U = actionImage W j U := by
-  unfold actionImage
-  refine (congrArg (fun z ↦ imageSubobject ((i ⊗ₘ U.arrow) ≫ z))
-    (Mod.comap_obj_smul a W)).trans ?_
-  erw [tensorHom_comp_whiskerRight_assoc, hp, ← whiskerRight_comp_tensorHom_assoc,
-    imageSubobject_comp_eq_of_epi]
-  rfl
+  apply actionImage_restrict_of_image
+  rw [hp, imageSubobject_comp_eq_of_epi]
 
 end
 

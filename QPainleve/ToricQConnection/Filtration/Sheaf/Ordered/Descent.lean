@@ -17,6 +17,7 @@ import TauCeti.AlgebraicGeometry.Sites.Fpqc
 public noncomputable section
 
 open CategoryTheory MonoidalCategory
+open CategoryTheory.Limits (imageSubobject)
 open CategoryTheory.Mod (Labelled)
 open CategoryTheory.Functor.LaxMonoidal
 open scoped CategoryTheory.Obj
@@ -37,8 +38,8 @@ variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
     {j : ∀ m, L m ⟶ A} {k : ∀ l m, K l m ⟶ B l}
     {b : I → (𝟙_ Y.Modules ⟶ A)} {c : ∀ l, I → (𝟙_ (T l).Modules ⟶ B l)}
     {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {s : ∀ l i, Fin (n i) → Γ(T l, ⊤)}
-    (p : ∀ l m, K l m ⟶ (pullback (f l)).obj (L m)) [∀ l m, Epi (p l m)]
-    (hp : ∀ l m, k l m ≫ a l = p l m ≫ (pullback (f l)).map (j m))
+    (hp : ∀ l m, imageSubobject (k l m ≫ a l) =
+      imageSubobject ((pullback (f l)).map (j m)))
     (hb : ∀ l i, c l i ≫ a l = ε (pullback (f l)) ≫ (pullback (f l)).map (b i))
     (ht : ∀ l i r, (f l).appTop (t i r) = s l i r)
     (w : D → I → ℤ) (d : ∀ i, Fin (n i) → ℕ) (X : RayDiagram n A) [X.W.X.IsQuasicoherent]
@@ -51,10 +52,10 @@ quasicoherent in advance. -/
 theorem isOrdered_iff_forall_baseChange :
     IsOrdered j w b t d X ↔ ∀ l, IsOrdered (k l) w (c l) (s l) d
       (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) := by
-  refine ⟨fun h l ↦ h.baseChange (f l) (a l) (p l) (hp l) (hb l) (ht l), fun h ↦ ?_⟩
+  refine ⟨fun h l ↦ h.baseChange (f l) (a l) (hp l) (hb l) (ht l), fun h ↦ ?_⟩
   have H (l : J) := (IsOrdered.restrict_iff (j := fun m ↦ (pullback (f l)).map (j m))
     (b := fun i ↦ ε (pullback (f l)) ≫ (pullback (f l)).map (b i))
-    (w := w) (t := s l) (d := d) (a l) (p l) (hp l) (hb l)
+    (w := w) (t := s l) (d := d) (a l) (hp l) (hb l)
       ((pullback (f l)).mapLabelled.obj X)).mp (h l)
   have he : ExhaustiveSteps (filtration X) := by
     apply (exhaustiveSteps_iff_forall_pulled f hf _).mpr

@@ -15,6 +15,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Pullback
 public noncomputable section
 
 open CategoryTheory MonoidalCategory
+open CategoryTheory.Limits (imageSubobject)
 open scoped CategoryTheory.Obj
 open CategoryTheory.Mod (Labelled)
 open CategoryTheory.Functor.LaxMonoidal
@@ -32,8 +33,7 @@ variable {Y : Scheme.{u}} {I D : Type*} {n : I → ℕ}
     {L K : D → Y.Modules} {j : ∀ m, L m ⟶ A} {k : ∀ m, K m ⟶ B} {w : D → I → ℤ}
     {b : I → (𝟙_ Y.Modules ⟶ A)} {c : I → (𝟙_ Y.Modules ⟶ B)}
     {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {d : ∀ i, Fin (n i) → ℕ}
-    (p : ∀ m, K m ⟶ L m) [∀ m, Epi (p m)]
-    (hp : ∀ m, k m ≫ a = p m ≫ j m) (hb : ∀ i, c i ≫ a = b i)
+    (hp : ∀ m, imageSubobject (k m ≫ a) = imageSubobject (j m)) (hb : ∀ i, c i ≫ a = b i)
 
 /-- Restriction of scalars keeps each integer filtration on the underlying module. -/
 @[simp] theorem RayDiagram.filtration_restrict (X : RayDiagram n A) :
@@ -50,14 +50,14 @@ variable {Y : Scheme.{u}} {I D : Type*} {n : I → ℕ}
   rfl
 
 include hp hb in
-/-- Surjective comparisons on homogeneous parameters and matching boundary
+/-- Equal images of the homogeneous generators and matching boundary
 sections suffice to preserve and reflect compatibility with the action. -/
 theorem IsOrdered.restrict_iff (X : RayDiagram n A) :
     IsOrdered k w c t d ((Labelled.restrict a).obj X) ↔ IsOrdered j w b t d X := by
   let W := (Mod.comap a).obj X.W
   have hm (m : D) (U : Subobject X.W.X) :
       Action.actionImage W (k m) U = Action.actionImage X.W (j m) U :=
-    Action.actionImage_restrict X.W a (p m) (hp m) U
+    Action.actionImage_restrict_of_image X.W a (hp m) U
   have hs (i : I) : Action.operator W (c i) = Action.operator X.W (b i) :=
     (Action.operator_restrict X.W a (c i)).trans (congrArg (Action.operator X.W) (hb i))
   rw [isOrdered_iff, isOrdered_iff, filtration_restrict, flag_restrict]
@@ -79,8 +79,7 @@ variable {Y T : Scheme.{u}} {I D : Type*} {n : I → ℕ}
     {b : I → (𝟙_ Y.Modules ⟶ A)} {c : I → (𝟙_ T.Modules ⟶ B)}
     {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {s : ∀ i, Fin (n i) → Γ(T, ⊤)}
     {d : ∀ i, Fin (n i) → ℕ}
-    (p : ∀ m, K m ⟶ (pullback f).obj (L m)) [∀ m, Epi (p m)]
-    (hp : ∀ m, k m ≫ a = p m ≫ (pullback f).map (j m))
+    (hp : ∀ m, imageSubobject (k m ≫ a) = imageSubobject ((pullback f).map (j m)))
     (hb : ∀ i, c i ≫ a = ε (pullback f) ≫ (pullback f).map (b i))
     (ht : ∀ i r, f.appTop (t i r) = s i r)
 
@@ -96,11 +95,11 @@ variable {Y T : Scheme.{u}} {I D : Type*} {n : I → ℕ}
 
 include hp hb ht in
 /-- Pullback and restriction of scalars preserve the ordered conditions.
-It suffices that the comparison on each homogeneous parameter sheaf is epic. -/
+Only the images of the homogeneous generators need to agree. -/
 theorem IsOrdered.baseChange {X : RayDiagram n A} (h : IsOrdered j w b t d X) :
     IsOrdered k w c s d (((pullback f).mapLabelled ⋙ Labelled.restrict a).obj X) := by
   refine (IsOrdered.restrict_iff (j := fun m ↦ (pullback f).map (j m))
-    (b := fun i ↦ ε (pullback f) ≫ (pullback f).map (b i)) a p hp hb _).mpr ?_
+    (b := fun i ↦ ε (pullback f) ≫ (pullback f).map (b i)) a hp hb _).mpr ?_
   constructor
   · have := h.quasi
     exact isQuasicoherent_pullback f X.W.X
@@ -122,9 +121,9 @@ namespace Ordered
 /-- The pullback functor on the full groupoids, including over nonflat maps. -/
 @[expose] def baseChange : Ordered j w b t d ⥤ Ordered k w c s d :=
   ObjectProperty.lift (IsOrdered k w c s d) (ObjectProperty.ι (IsOrdered j w b t d) ⋙
-    (pullback f).mapLabelled ⋙ Labelled.restrict a) fun X ↦ X.property.baseChange f a p hp hb ht
+    (pullback f).mapLabelled ⋙ Labelled.restrict a) fun X ↦ X.property.baseChange f a hp hb ht
 
-local notation "F" => baseChange (w := w) (d := d) f a p hp hb ht
+local notation "F" => baseChange (w := w) (d := d) f a hp hb ht
 
 @[simp] theorem baseChange_module (X : Ordered j w b t d) :
     ((F).obj X).obj.W = (Mod.comap a).obj (((pullback f).mapMod A).obj X.obj.W) := by rfl

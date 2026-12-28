@@ -56,10 +56,16 @@ theorem gradeFlag_apply (r : Fin (n i + 1)) :
   exact (presentation X i).preimage_image hr.1 hr.2
 
 /-- The induced boundary operator acts by the ordered scalars on the factors. -/
-theorem gradeFlag_scalar [NeZero (n i)] :
+theorem gradeFlag_scalar :
     IsScalarFlag ((X.property.flags i).intervalOperator (presentation X i)) (t i) (d i)
       ⊥ ⊤ (gradeFlag X i) :=
   (X.property.flags i).on_quotient (presentation X i)
+
+@[simp] theorem gradeFlag_zero : gradeFlag X i 0 = ⊥ :=
+  (gradeFlag_scalar X i).first
+
+@[simp] theorem gradeFlag_last : gradeFlag X i (Fin.last (n i)) = ⊤ :=
+  (gradeFlag_scalar X i).last
 
 /-- Total multiplicity on the ray, without any condition on the scalar differences. -/
 theorem grade_rank :
@@ -70,7 +76,7 @@ variable {X} {Z : Ordered j w b t d} (g : X.obj.W ≅ Z.obj.W)
 
 /-- The comparison on the quotients intertwines the boundary operators,
 even before requiring that the flags correspond. -/
-theorem grade_operator_naturality [NeZero (n i)]
+theorem grade_operator_naturality
     (hp₀ : mapIsoToOrderIso ((Mod.forget A).mapIso g)
       (filtration X.obj i 0) = filtration Z.obj i 0)
     (hp₁ : mapIsoToOrderIso ((Mod.forget A).mapIso g)
@@ -79,6 +85,9 @@ theorem grade_operator_naturality [NeZero (n i)]
       ((Mod.forget A).mapIso g) hp₀ hp₁
     (X.property.flags i).intervalOperator (presentation X i) ≫ e.hom =
       e.hom ≫ (Z.property.flags i).intervalOperator (presentation Z i) := by
+  by_cases hn : n i = 0
+  · exact ((Z.property.flags i).isZero_interval (presentation Z i) hn).eq_of_tgt _ _
+  have : NeZero (n i) := ⟨hn⟩
   have he := (presentation X i).mapsTo_isoInduced (presentation Z i)
     ((Mod.forget A).mapIso g) hp₀ hp₁
   have h := ((X.property.flags i).mapsTo_intervalOperator (presentation X i)).comp he
@@ -87,6 +96,36 @@ theorem grade_operator_naturality [NeZero (n i)]
     Action.operator_hom g.hom (b i)
   erw [hg] at h
   exact h.unique (he.comp ((Z.property.flags i).mapsTo_intervalOperator (presentation Z i)))
+
+/-- The arrow on the degree-zero quotients induced by an ordered isomorphism. -/
+def gradeIso (f : X ⟶ Z) (i : I) : grade X i ≅ grade Z i :=
+  (presentation X i).isoInduced (presentation Z i) ((Mod.forget A).mapIso f.hom.iso)
+    (map_filtration f.hom i 0) (map_filtration f.hom i 1)
+
+theorem mapsTo_gradeIso (f : X ⟶ Z) :
+    (presentation X i).MapsTo (presentation Z i) ((Mod.forget A).mapIso f.hom.iso).hom
+      (gradeIso f i).hom :=
+  (presentation X i).mapsTo_isoInduced (presentation Z i) ((Mod.forget A).mapIso f.hom.iso)
+    (map_filtration f.hom i 0) (map_filtration f.hom i 1)
+
+@[simp] theorem gradeIso_id (X : Ordered j w b t d) :
+    gradeIso (𝟙 X) i = Iso.refl (grade X i) := by
+  apply Iso.ext
+  exact (mapsTo_gradeIso i (𝟙 X)).unique (presentation X i).mapsTo_id
+
+@[simp] theorem gradeIso_comp {W : Ordered j w b t d} (f : X ⟶ Z) (g' : Z ⟶ W) :
+    gradeIso (f ≫ g') i = gradeIso f i ≪≫ gradeIso g' i := by
+  apply Iso.ext
+  exact (mapsTo_gradeIso i (f ≫ g')).unique
+    ((mapsTo_gradeIso i f).comp (mapsTo_gradeIso i g'))
+
+@[simp] theorem map_gradeFlag (f : X ⟶ Z) (r : Fin (n i + 1)) :
+    (Subobject.map (gradeIso f i).hom).obj (gradeFlag X i r) = gradeFlag Z i r := by
+  apply ((presentation X i).mapIso_preimage_eq_iff (presentation Z i)
+    ((Mod.forget A).mapIso f.hom.iso) (map_filtration f.hom i 0) (map_filtration f.hom i 1)
+    (gradeFlag X i r) (gradeFlag Z i r)).mp
+  rw [preimage_gradeFlag, preimage_gradeFlag]
+  exact map_flag f.hom i r
 
 variable (hp : ∀ i k, mapIsoToOrderIso ((Mod.forget A).mapIso g)
       (filtration X.obj i k) = filtration Z.obj i k)

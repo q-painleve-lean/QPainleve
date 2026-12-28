@@ -13,6 +13,7 @@ public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.BaseChange
 public noncomputable section
 
 open CategoryTheory MonoidalCategory Subobject
+open CategoryTheory.Limits (imageSubobject)
 open CategoryTheory.Functor.LaxMonoidal
 open scoped CategoryTheory.Obj
 open TauCeti.SubquotientPresentation
@@ -29,12 +30,11 @@ variable {Y T : Scheme.{u}} {I D : Type*} {n : I → ℕ}
     {b : I → (𝟙_ Y.Modules ⟶ A)} {c : I → (𝟙_ T.Modules ⟶ B)}
     {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {s : ∀ i, Fin (n i) → Γ(T, ⊤)}
     {d : ∀ i, Fin (n i) → ℕ}
-    (p : ∀ m, K m ⟶ (pullback f).obj (L m)) [∀ m, Epi (p m)]
-    (hp : ∀ m, k m ≫ a = p m ≫ (pullback f).map (j m))
+    (hp : ∀ m, imageSubobject (k m ≫ a) = imageSubobject ((pullback f).map (j m)))
     (hb : ∀ i, c i ≫ a = ε (pullback f) ≫ (pullback f).map (b i))
     (ht : ∀ i r, f.appTop (t i r) = s i r)
 
-local notation "F" => baseChange (w := w) (d := d) f a p hp hb ht
+local notation "F" => baseChange (w := w) (d := d) f a hp hb ht
 
 variable (X : Ordered j w b t d) (i : I)
 
@@ -44,13 +44,13 @@ def baseChangeGradeIso : (pullback f).obj (grade X i) ≅ grade ((F).obj X) i :=
   ((presentation X i).pulledPresentation f (X.property.steps.injective f i 0)).isoInduced
     (presentation ((F).obj X) i) (Iso.refl _)
     ((Subobject.map_id _).trans (((presentation X i).pulledPresentation_Z f _).trans
-      (baseChange_filtration f a p hp hb ht X i 0).symm))
+      (baseChange_filtration f a hp hb ht X i 0).symm))
     ((Subobject.map_id _).trans (((presentation X i).pulledPresentation_B f _).trans
-      (baseChange_filtration f a p hp hb ht X i 1).symm))
+      (baseChange_filtration f a hp hb ht X i 1).symm))
 
 theorem mapsTo_baseChangeGradeIso :
     ((presentation X i).pulledPresentation f (X.property.steps.injective f i 0)).MapsTo
-      (presentation ((F).obj X) i) (𝟙 _) (baseChangeGradeIso f a p hp hb ht X i).hom := by
+      (presentation ((F).obj X) i) (𝟙 _) (baseChangeGradeIso f a hp hb ht X i).hom := by
   unfold baseChangeGradeIso
   let P := (presentation X i).pulledPresentation f (X.property.steps.injective f i 0)
   exact P.mapsTo_isoInduced
@@ -59,7 +59,7 @@ theorem mapsTo_baseChangeGradeIso :
 /-- The comparison carries the pulled-back flag to the new flag, even over
 a nonflat base and with repeated scalar values. -/
 @[simp] theorem baseChange_gradeFlag (r : Fin (n i + 1)) :
-    (Subobject.map (baseChangeGradeIso f a p hp hb ht X i).hom).obj (pulled f (gradeFlag X i r)) =
+    (Subobject.map (baseChangeGradeIso f a hp hb ht X i).hom).obj (pulled f (gradeFlag X i r)) =
       gradeFlag ((F).obj X) i r := by
   rw [← Subobject.mapIsoToOrderIso_apply]
   unfold baseChangeGradeIso
@@ -70,12 +70,16 @@ a nonflat base and with repeated scalar values. -/
   erw [← pulled_preimage, preimage_gradeFlag, preimage_gradeFlag, baseChange_flag]
 
 /-- Pullback also intertwines the induced boundary operators. -/
-theorem baseChange_grade_operator [NeZero (n i)] :
+theorem baseChange_grade_operator :
     (pullback f).map ((X.property.flags i).intervalOperator (presentation X i)) ≫
-        (baseChangeGradeIso f a p hp hb ht X i).hom =
-      (baseChangeGradeIso f a p hp hb ht X i).hom ≫
+        (baseChangeGradeIso f a hp hb ht X i).hom =
+      (baseChangeGradeIso f a hp hb ht X i).hom ≫
         (((F).obj X).property.flags i).intervalOperator (presentation ((F).obj X) i) := by
-  have he := mapsTo_baseChangeGradeIso f a p hp hb ht X i
+  by_cases hn : n i = 0
+  · exact ((((F).obj X).property.flags i).isZero_interval
+      (presentation ((F).obj X) i) hn).eq_of_tgt _ _
+  have : NeZero (n i) := ⟨hn⟩
+  have he := mapsTo_baseChangeGradeIso f a hp hb ht X i
   have h := (((X.property.flags i).mapsTo_intervalOperator (presentation X i)).pulledPresentation
     f (X.property.steps.injective f i 0) (X.property.steps.injective f i 0)).comp he
   have hg : Action.operator ((F).obj X).obj.W (c i) =
@@ -86,6 +90,18 @@ theorem baseChange_grade_operator [NeZero (n i)] :
   have h' := he.comp ((((F).obj X).property.flags i).mapsTo_intervalOperator
     (presentation ((F).obj X) i))
   erw [Category.comp_id, ← hg] at h
+  erw [Category.id_comp] at h'
+  exact h.unique h'
+
+/-- The grade comparison is natural in arrows of ordered diagrams. -/
+theorem baseChangeGradeIso_naturality {Z : Ordered j w b t d} (g : X ⟶ Z) :
+    (pullback f).map (gradeIso g i).hom ≫ (baseChangeGradeIso f a hp hb ht Z i).hom =
+      (baseChangeGradeIso f a hp hb ht X i).hom ≫ (gradeIso ((F).map g) i).hom := by
+  have h := ((mapsTo_gradeIso i g).pulledPresentation f
+    (X.property.steps.injective f i 0) (Z.property.steps.injective f i 0)).comp
+      (mapsTo_baseChangeGradeIso f a hp hb ht Z i)
+  have h' := (mapsTo_baseChangeGradeIso f a hp hb ht X i).comp (mapsTo_gradeIso i ((F).map g))
+  erw [Category.comp_id] at h
   erw [Category.id_comp] at h'
   exact h.unique h'
 
