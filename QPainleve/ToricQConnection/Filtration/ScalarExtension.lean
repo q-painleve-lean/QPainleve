@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Defs
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection
 import TauCeti.LinearAlgebra.TensorProduct.Tower
-import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
+import QPainleve.LinearAlgebra.TensorProduct.Submodule
 
 /-!
 # Arbitrary base change of toric filtrations
@@ -123,13 +123,7 @@ theorem HasToricFiltration.baseChange (hp : HasToricFiltration.{w} A wgt Z d q t
   __ := hp.toUniversalSteps.baseChange S
   homogeneous l i n := by rw [← baseChange_map, hp.homogeneous]
   scalar i n x hx := by
-    have hs := baseChange_apply_mem_baseChange
-      (f := Z i - (↑(t i * q ^ n) : R) • LinearMap.id)
-      (Q := P i (n + 1)) (hp.scalar i n) hx
-    rw [LinearMap.baseChange_sub, LinearMap.baseChange_smul, LinearMap.baseChange_id,
-      LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply] at hs
     rw [← map_zpow, ← map_mul, Units.coe_map]
-    erw [algebraMap_smul S]
-    exact hs
+    exact baseChange_apply_sub_smul_mem S _ (hp.scalar i n) hx
 
 end QPainleve.ToricQConnection
