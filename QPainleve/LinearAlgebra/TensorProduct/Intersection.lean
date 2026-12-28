@@ -27,8 +27,8 @@ namespace Submodule
 
 section
 
-variable {ι : Sort*} {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    (S : Type*) [Ring S] [Algebra R S] {P : ι → Submodule R M}
+variable {ι : Sort*} {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    (S : Type*) [Semiring S] [Algebra R S] {P : ι → Submodule R M}
 
 local notation "L" => (⨅ i, P i)
 

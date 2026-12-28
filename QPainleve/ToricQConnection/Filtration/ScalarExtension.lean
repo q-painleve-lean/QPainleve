@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Defs
-import QPainleve.LinearAlgebra.TensorProduct.Intersection
-import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
+public import QPainleve.LinearAlgebra.TensorProduct.Intersection
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 
@@ -37,13 +36,12 @@ computed from the extended steps. -/
 noncomputable def WindowCondition.comparisonEquiv {χ : ℤ} {U : ι → Submodule R M}
     (hs : WindowCondition S χ U) (h : 0 < χ) :
     (S ⊗[R] ↥(⨅ i, U i)) ≃ₗ[S] ↥(⨅ i, (U i).baseChange S) :=
-  ((⨅ i, U i).baseChangeEquivOfInjective ((hs.injective h).lTensor_injective S)).trans
-    (LinearEquiv.ofEq _ _ (hs.comparison h))
+  iInfEquivOfEq S (hs.comparison h) ((hs.injective h).lTensor_injective S)
 
 @[simp] theorem WindowCondition.comparisonEquiv_tmul {χ : ℤ} {U : ι → Submodule R M}
     (hs : WindowCondition S χ U) (h : 0 < χ) (s : S) (x : ↥(⨅ i, U i)) :
     (hs.comparisonEquiv h (s ⊗ₜ[R] x)).val = s ⊗ₜ[R] x.val := by
-  simp [comparisonEquiv]
+  exact iInfEquivOfEq_tmul S (hs.comparison h) ((hs.injective h).lTensor_injective S) s x
 
 /-- Two consecutive scalar extensions satisfy the same window conditions
 when both the first and the composite extensions do. -/
