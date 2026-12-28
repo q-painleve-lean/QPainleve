@@ -30,10 +30,8 @@ theorem Polynomial.Splits.isSMulRegular_iff [CommRing K] [IsDomain K] [Monoid A]
   · intro h
     rw [hp.eq_prod_roots, map_mul]
     refine (((isUnit_C.mpr hu).map f).isSMulRegular M).mul ?_
-    generalize p.roots = s at h ⊢
-    induction s using Multiset.induction_on with
-    | empty => simp
-    | cons c s ih =>
-      rw [Multiset.map_cons, Multiset.prod_cons, map_mul]
-      exact (h c (Multiset.mem_cons_self ..)).mul
-        (ih fun a ha ↦ h a (Multiset.mem_cons_of_mem ha))
+    refine Multiset.prod_induction (fun q ↦ IsSMulRegular M (f q)) _ ?_ (by simp) ?_
+    · intro u v hu' hv'
+      rw [map_mul]
+      exact hu'.mul hv'
+    · exact Multiset.forall_mem_map_iff.mpr h
