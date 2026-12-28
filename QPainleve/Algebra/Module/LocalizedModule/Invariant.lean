@@ -25,27 +25,28 @@ variable (hs : ∀ P : Submodule R M, Set.MapsTo F P P → (saturation p).IsClos
 identify the two orders of invariant submodules. -/
 noncomputable def invariantLocalizedOrderIso :
     {P : Submodule R M // Set.MapsTo F P P} ≃o {V : Submodule S N // Set.MapsTo G V V} where
-  toFun P := ⟨P.val.localized' S p f, by
-    rw [localized'_eq_span]
-    exact mapsTo_span (he.mapsTo_image P.prop)⟩
-  invFun V := ⟨(V.val.restrictScalars R).comap f, he.mapsTo_preimage V.prop⟩
-  left_inv P := Subtype.ext ((comap_localized' S p f P.val).trans
-    ((saturation p).isClosed_iff.mp (hs P.val P.prop)))
-  right_inv V := Subtype.ext ((localized'gi S p f).l_u_eq V.val)
-  map_rel_iff' := by
-    intro P Q
-    change P.val.localized' S p f ≤ Q.val.localized' S p f ↔ P.val ≤ Q.val
-    rw [(localized'gi S p f).gc]
-    have hc : saturation p Q.val = Q.val := (saturation p).isClosed_iff.mp (hs _ Q.prop)
-    simp only [comap_localized', hc]
+  toFun P := ⟨(saturatedOrderIso S p f).symm ⟨P.val, hs _ P.property⟩, by
+    rw [saturatedOrderIso_symm_apply, localized'_eq_span]
+    exact mapsTo_span (he.mapsTo_image P.property)⟩
+  invFun V := ⟨(saturatedOrderIso S p f V.val).val, by
+    rw [coe_saturatedOrderIso_apply]
+    exact he.mapsTo_preimage V.property⟩
+  left_inv P := Subtype.ext (congrArg
+    (fun Q : (saturation p : ClosureOperator (Submodule R M)).Closeds ↦ Q.val)
+    ((saturatedOrderIso S p f).apply_symm_apply ⟨P.val, hs _ P.property⟩))
+  right_inv V := Subtype.ext ((saturatedOrderIso S p f).symm_apply_apply V.val)
+  map_rel_iff' {P Q} := (saturatedOrderIso S p f).symm.le_iff_le
+    (x := ⟨P.val, hs _ P.property⟩) (y := ⟨Q.val, hs _ Q.property⟩)
 
 @[simp]
 theorem invariantLocalizedOrderIso_apply (P : {P : Submodule R M // Set.MapsTo F P P}) :
-    (invariantLocalizedOrderIso p he hs P).val = P.val.localized' S p f := by rfl
+    (invariantLocalizedOrderIso p he hs P).val = P.val.localized' S p f :=
+  saturatedOrderIso_symm_apply S p f ⟨P.val, hs _ P.property⟩
 
 @[simp]
 theorem invariantLocalizedOrderIso_symm_apply (V : {V : Submodule S N // Set.MapsTo G V V}) :
     ((invariantLocalizedOrderIso p he hs).symm V).val =
-      (V.val.restrictScalars R).comap f := by rfl
+      (V.val.restrictScalars R).comap f :=
+  coe_saturatedOrderIso_apply S p f V.val
 
 end Submodule

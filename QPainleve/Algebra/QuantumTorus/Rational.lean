@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.LocalizedModule.Invariant
 public import QPainleve.Algebra.QuantumTorus.Laurent
 public import QPainleve.Algebra.Polynomial.Laurent.Invariant.Submodule
 public import TauCeti.Algebra.Polynomial.Laurent.PrincipalIdealRing
