@@ -33,6 +33,7 @@ variable (f : X ⟶ Y)
 
 local notation "j" => inclusion k o v d roots
 local notation "L" => weight k o v d roots
+local notation "E" => rayEvaluation k o v d roots
 
 /-- The normalized boundary operator on the reindexed module. -/
 @[simp] theorem operator_boundarySection_reindex
@@ -45,21 +46,21 @@ local notation "L" => weight k o v d roots
   exact Action.operator_baseChange f.base.left W a.hom (boundarySection_map k o v d roots f i)
 
 /-- Reindex the entire weight-line equation, on a presentation of the new step. -/
-theorem evaluationDifference_reindex
-    (W : CategoryTheory.Mod Y.base.left.Modules (𝓑 Y)) (i : I) (U : Subobject W.X) :
+theorem evaluationDifference_reindex {w : N} {i : I} (hi : v i = w)
+    (W : CategoryTheory.Mod Y.base.left.Modules (𝓑 Y)) (U : Subobject W.X) :
     (𝟙 _ ⊗ₘ pulledEpi f.base.left U) ≫
       Action.evaluationDifference (A := 𝓑 X) ((R f.op.toLoc).obj W)
-        (j X (o.intersectionForm (v i)))
-        (pulled f.base.left U) (boundaryEvaluation k o v d roots X.fiber i).hom =
-      ((L ⟨ofAdd (o.intersectionForm (v i))⟩).map f).fiber ▷
+        (j X (o.intersectionForm w))
+        (pulled f.base.left U) (E X.fiber w i hi).hom =
+      ((L ⟨ofAdd (o.intersectionForm w)⟩).map f).fiber ▷
         (pullback f.base.left).obj (U : Y.base.left.Modules) ≫
         Functor.LaxMonoidal.μ (pullback f.base.left) _ _ ≫ (pullback f.base.left).map
-          (Action.evaluationDifference W (j Y (o.intersectionForm (v i))) U
-            (boundaryEvaluation k o v d roots Y.fiber i).hom) := by
+          (Action.evaluationDifference W (j Y (o.intersectionForm w)) U
+            (E Y.fiber w i hi).hom) := by
   let a := (𝒜).map f.op.toLoc
   let ha : IsMonHom (N := (pullback f.base.left).obj (𝓑 Y)) (M := 𝓑 X) a.hom :=
     a.isMonHom_hom
-  exact Action.evaluationDifference_baseChange f.base.left W (j Y (o.intersectionForm (v i))) U
-    a.hom _ (inclusion_map k o v d roots f _) (weight_map_boundaryEvaluation k o v d roots f i)
+  exact Action.evaluationDifference_baseChange f.base.left W (j Y (o.intersectionForm w)) U
+    a.hom _ (inclusion_map k o v d roots f _) (weight_map_rayEvaluation k o v d roots f hi)
 
 end QPainleve.ToricQConnection.configurationStack

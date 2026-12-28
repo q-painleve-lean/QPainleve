@@ -139,6 +139,15 @@ theorem boundarySection_isSplitMono (X : ∫ᶜ (configurationStack k o v d root
 
 local notation "E" => rayEvaluation k o v d roots
 
+/-- Trivializations on the common weight line of a ray commute with reindexing. -/
+@[reassoc] theorem weight_map_rayEvaluation {w : N} {i : I} (hi : v i = w) :
+    ((L ⟨ofAdd (o.intersectionForm w)⟩).map f).fiber ≫
+      (pullback f.base.left).map (E Y.fiber w i hi).hom =
+      (E X.fiber w i hi).hom ≫ Functor.LaxMonoidal.ε (pullback f.base.left) := by
+  subst w
+  erw [rayEvaluation_rfl, rayEvaluation_rfl]
+  exact weight_map_boundaryEvaluation k o v d roots f i
+
 section
 
 variable (X : ∫ᶜ (configurationStack k o v d roots))
