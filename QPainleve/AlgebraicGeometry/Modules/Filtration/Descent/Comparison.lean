@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Hom
-public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Basic
 
 /-!
 # Uniqueness of labelled descent up to unique compatible isomorphism

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Descent.LabelledRestriction
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Restriction
 
 /-! # Effective descent of local conditions on labelled modules
 
@@ -74,6 +74,28 @@ theorem hasDescentStructure_iff_full_lifts
   intro X
   rw [← exists_prop]
   exact exists_congr fun hX ↦ eq_restrictDescentStructure_iff_full_lifts a u X Z Q P pres hX hZ
+
+include hf in
+/-- Effective descent for labelled structures whose property is detected on every
+realization. The ambient sheaf exists and the labelled structure and lifts on
+this realization are unique. -/
+theorem HasDescentStructure.effective_of_property
+    (pres : ∀ l (M : P.FullSubcategory), Q l ((F[l]).obj M.obj))
+    (Z : LocalStructures I G B Δ) (hZ : ∀ l, Q l (Z l).labelled)
+    (hq : ∀ l i n, ((Z l).2 i n : (T l).Modules).IsQuasicoherent)
+    (h : HasDescentStructure a Z)
+    (detect : ∀ (M : QuasicoherentSheaf Y) (v : (qcohPseudofunctor.toDescentData f).obj M ≅ Δ)
+      (X : OnObject I G A (M.obj : Y.Modules)),
+      (∀ l, Q l (restrictDescentStructure a v X l).labelled) → P X.labelled) :
+    ∃ (M : QuasicoherentSheaf Y) (v : (qcohPseudofunctor.toDescentData f).obj M ≅ Δ),
+      ∃! X : OnObject I G A (M.obj : Y.Modules), ∃ hX : P X.labelled, ∀ l,
+        ∃! t : (⟨(Z l).labelled, hZ l⟩ : (Q l).FullSubcategory) ⟶
+          ((Q l).lift (P.ι ⋙ F[l]) (pres l)).obj ⟨X.labelled, hX⟩,
+            t.hom.iso.hom.hom = (qcohPullbackIsoOfToDescentDataIso v l).inv := by
+  have := Pseudofunctor.isEquivalence_toDescentData qcohPseudofunctor f hf
+  let v := (qcohPseudofunctor.toDescentData f).objObjPreimageIso Δ
+  exact ⟨_, v, (hasDescentStructure_iff_full_lifts a v hf P Q (detect _ v)
+    pres Z hZ hq).mp h⟩
 
 variable (loc : ∀ X : OnObject I G A (W.obj : Y.Modules),
       P X.labelled ↔ ∀ l, Q l (restrictDescentStructure a u X l).labelled)

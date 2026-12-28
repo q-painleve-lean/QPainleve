@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Pullback
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Comap
 

@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Descent.LabelledRestriction
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Restriction
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Descent
 import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Arrows
-import QPainleve.AlgebraicGeometry.Modules.Descent.LabelledProperty
+import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Property
 
 /-!
 # Effective fpqc descent of ordered ray filtrations
@@ -125,8 +125,9 @@ theorem effective (Z : LocalStructures (RayIndex n) Unit B Δ)
         ∃! t : (⟨(Z l).labelled, hZ l⟩ : Ordered (k l) w (c l) (s l) d) ⟶
           (F[l]).obj ⟨X.labelled, hX⟩,
             t.hom.iso.hom.hom = (qcohPullbackIsoOfToDescentDataIso v l).inv := by
-  have := Pseudofunctor.isEquivalence_toDescentData qcohPseudofunctor f hf
-  let v := (qcohPseudofunctor.toDescentData f).objObjPreimageIso Δ
-  exact ⟨_, v, (hasDescentStructure_iff_lifts a hp hb ht w d v hf Z hZ).mp h⟩
+  exact HasDescentStructure.effective_of_property a hf P (fun l ↦ Q[l])
+    (fun l M ↦ ((F[l]).obj M).property) Z hZ
+    (fun l ↦ (hZ l).quasi_label) h
+    (fun _ v X ↦ (isOrdered_iff_restrictDescentStructure a hp hb ht w d v hf X).mpr)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Ordered

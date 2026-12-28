@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Descent.LabelledRestriction
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Restriction
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Descent.Compatible
 
 /-!

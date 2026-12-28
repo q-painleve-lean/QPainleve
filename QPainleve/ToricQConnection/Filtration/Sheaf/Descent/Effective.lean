@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Descent.Realization
-import QPainleve.AlgebraicGeometry.Modules.Descent.LabelledProperty
+import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Property
 
 /-!
 # Effective fpqc descent of filtered modules
@@ -111,8 +111,9 @@ theorem effective_filtered (Z : LocalStructures I ℤ B Δ)
         ∃! t : (⟨(Z l).labelled, hZ l⟩ : Filtered (k l) w (r l) (b l) d e) ⟶
           (F[l]).obj ⟨X.labelled, hX⟩,
             t.hom.iso.hom.hom = (qcohPullbackIsoOfToDescentDataIso v l).inv := by
-  have := Pseudofunctor.isEquivalence_toDescentData qcohPseudofunctor f hf
-  let v := (qcohPseudofunctor.toDescentData f).objObjPreimageIso Δ
-  exact ⟨_, v, (hasDescentStructure_iff_filtered_lifts a p hp hq hc w d e v hf Z hZ).mp h⟩
+  exact HasDescentStructure.effective_of_property a hf P (fun l ↦ Q[l])
+    (fun l M ↦ ((F[l]).obj M).property) Z hZ
+    (fun l ↦ (filteredAt_iff.mp (hZ l)).1.universal.quasi) h
+    (fun _ v X ↦ (filteredAt_iff_restrictDescentStructure a p hp hq hc w d e v X hf).mpr)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
