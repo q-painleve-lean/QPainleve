@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Weight.Basic
 public import QPainleve.RingTheory.Pure.BaseChange
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import QPainleve.ToricQConnection.Filtration.ScalarExtension
 import QPainleve.ToricQConnection.Filtration.Descent
 

@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.Lift
 public import Mathlib.LinearAlgebra.Dual.BaseChange
 import TauCeti.Algebra.Module.Equiv.SpanSingleton
 
