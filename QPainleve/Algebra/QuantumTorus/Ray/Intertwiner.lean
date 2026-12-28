@@ -62,10 +62,7 @@ theorem IsRayEquivariant.map (hp : IsRayEquivariant a v P)
   rw [isRayEquivariant_def] at hp ⊢
   intro n i
   rw [← hp n i]
-  change ((P i).map e).map (b (of (ofAdd n))) = ((P i).map (a (of (ofAdd n)))).map e
-  rw [← Submodule.map_comp, ← Submodule.map_comp,
-    show b (of (ofAdd n)) ∘ₗ e = e ∘ₗ a (of (ofAdd n)) from LinearMap.ext fun x ↦
-      (he (of (ofAdd n)) x).symm]
+  exact SetLike.coe_injective ((he (of (ofAdd n))).set_image (P i)).symm
 
 include hm in
 /-- For equivariant families, equality of all images reduces to equality at zero. -/
