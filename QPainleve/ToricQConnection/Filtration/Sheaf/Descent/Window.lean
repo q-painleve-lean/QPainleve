@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Window
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Universal.Rank
 
 /-!

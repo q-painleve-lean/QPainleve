@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Groupoid
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window
+import QPainleve.CategoryTheory.Subobject.MapIso
 
 /-! # Evaluation of a filtered module at one window -/
 
@@ -18,16 +19,14 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules.Filtration.Filtered
 
-variable {Y : Scheme.{u}} {I D : Type*} [Fintype I] {A : Y.Modules} [MonObj A]
-    {L : D → Y.Modules} {j : ∀ m, L m ⟶ A} {w : D → I → ℤ}
-    {q : Γ(Y, ⊤)ˣ} {c : I → (𝟙_ Y.Modules ⟶ A)} {d : I → ℤ} {e : ℤ}
+variable {Y : Scheme.{u}} {I G : Type*} {A : Y.Modules} [MonObj A]
+    {P : ObjectProperty (Mod.Labelled I G A)}
 
-local notation "F" => Filtered j w q c d e
+local notation "F" => P.FullSubcategory
 
-variable {V W : Filtered j w q c d e} (t : I → ℤ)
+variable {V W : P.FullSubcategory} (t : I → G)
 
-/-- An isomorphism of filtered modules restricts to the intersection even at
-Euler characteristic zero. -/
+/-- An isomorphism of labelled modules restricts to their intersections. -/
 def windowIso (a : V ⟶ W) : (window V t : Y.Modules) ≅ (window W t : Y.Modules) :=
   Subobject.mapIsoToOrderIsoObjIso ((Mod.forget A).mapIso a.hom.iso) (window V t) ≪≫
     Subobject.isoOfEq _ _ (map_window a t)
@@ -45,7 +44,7 @@ theorem windowIso_comp {Z : F} (a : V ⟶ W) (b : W ⟶ Z) :
   rw [windowIso_hom_arrow, Category.assoc, windowIso_hom_arrow, windowIso_hom_arrow_assoc]
   rfl
 
-/-- The window as a functor on the filtered groupoid. -/
+/-- The window as a functor on the full subgroupoid of labelled modules. -/
 def windowFunctor : F ⥤ Y.Modules where
   obj V := window V t
   map a := (windowIso t a).hom
@@ -65,7 +64,7 @@ def windowFunctor : F ⥤ Y.Modules where
   rfl
 
 /-- The natural inclusion in the underlying sheaf of modules. -/
-def windowInclusion : windowFunctor t ⟶ (underlying : F ⥤ Y.Modules) where
+def windowInclusion : windowFunctor t ⟶ (P.ι ⋙ Mod.Labelled.forget ⋙ Mod.forget A) where
   app X := eqToHom (windowFunctor_obj t X) ≫ (window X t).arrow
   naturality V W a := by
     simp only [windowFunctor]

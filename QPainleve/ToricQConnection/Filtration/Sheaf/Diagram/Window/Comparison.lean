@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Functor
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.BaseChange
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Transitions
 
 /-! # Naturality of nonzero windows under a change of base -/
@@ -33,43 +33,43 @@ local notation "B" => E.baseChange w d e
 after any transition in the diagram. -/
 theorem mono_window (M : E.Fibre w d e Y) (f : X ⟶ Y) (h : e - t ⬝ᵥ d ≠ 0) :
     Mono ((pullback (S.map f)).map (window M t).arrow) := by
-  rw [window_eq_iInf]
-  exact (allWindows_iff.mp (filteredAt_iff.mp M.property).2 t).injective_of_ne_zero h _
+  exact Filtered.mono_window (S.map f) t M h
 
 /-- Identify a nonzero window recomputed after base change with the
 pullback of the window on the original scheme. -/
 def windowBaseChange (f : X ⟶ Y) (M : E.Fibre w d e Y) :
     (window ((B f).obj M) t : (S.obj X).Modules) ≅
       (pullback (S.map f)).obj (window M t) := by
-  refine Subobject.isoOfEq (window ((B f).obj M) t) (pulled (S.map f) (window M t)) ?_ ≪≫
-    (pulledIso (S.map f) (window M t) (E.mono_window w d e t M f ht)).symm
   let hmon : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
     (algebraAtMap A f).isMonHom_hom
   let hepi : ∀ m, Epi (E.exists_transition f m).choose :=
     fun m ↦ (E.exists_transition f m).choose_spec.1
-  exact Filtered.baseChange_window_of_ne_zero (S.map f) (algebraAtMap A f).hom
+  exact Filtered.windowBaseChange (S.map f) (algebraAtMap A f).hom
     (fun m ↦ (E.exists_transition f m).choose)
-    (fun m ↦ (E.exists_transition f m).choose_spec.2) (E.map_q f) (E.map_section f) M t ht
+    (fun m ↦ (E.exists_transition f m).choose_spec.2) (E.map_q f) (E.map_section f) t ht M
 
 @[reassoc (attr := simp)]
 theorem windowBaseChange_hom_arrow (f : X ⟶ Y) (M : E.Fibre w d e Y) :
     (E.windowBaseChange w d e t ht f M).hom ≫ (pullback (S.map f)).map (window M t).arrow =
       (window ((B f).obj M) t).arrow := by
-  erw [windowBaseChange, Iso.trans_hom, Category.assoc, Iso.symm_hom,
-    ← pulledIso_hom_arrow (S.map f) (window M t) (E.mono_window w d e t M f ht),
-    Iso.inv_hom_id_assoc, Subobject.isoOfEq, Subobject.ofLE_arrow]
-  rfl
-
+  let hmon : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
+    (algebraAtMap A f).isMonHom_hom
+  let hepi : ∀ m, Epi (E.exists_transition f m).choose :=
+    fun m ↦ (E.exists_transition f m).choose_spec.1
+  exact Filtered.windowBaseChange_hom_arrow (S.map f) (algebraAtMap A f).hom
+    (fun m ↦ (E.exists_transition f m).choose)
+    (fun m ↦ (E.exists_transition f m).choose_spec.2) (E.map_q f) (E.map_section f) t ht M
 
 @[reassoc] theorem windowBaseChange_naturality (f : X ⟶ Y) {M N : E.Fibre w d e Y} (a : M ⟶ N) :
     (windowIso t ((B f).map a)).hom ≫ (E.windowBaseChange w d e t ht f N).hom =
       (E.windowBaseChange w d e t ht f M).hom ≫ (pullback (S.map f)).map (windowIso t a).hom := by
-  let _ := E.mono_window w d e t N f ht
-  apply (cancel_mono ((pullback (S.map f)).map (window N t).arrow)).mp
-  erw [Category.assoc, windowBaseChange_hom_arrow, windowIso_hom_arrow,
-    Category.assoc, ← Functor.map_comp, windowIso_hom_arrow, Functor.map_comp,
-    windowBaseChange_hom_arrow_assoc]
-  rfl
+  let hmon : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
+    (algebraAtMap A f).isMonHom_hom
+  let hepi : ∀ m, Epi (E.exists_transition f m).choose :=
+    fun m ↦ (E.exists_transition f m).choose_spec.1
+  exact Filtered.windowBaseChange_naturality (S.map f) (algebraAtMap A f).hom
+    (fun m ↦ (E.exists_transition f m).choose)
+    (fun m ↦ (E.exists_transition f m).choose_spec.2) (E.map_q f) (E.map_section f) t ht a
 
 /-- The window comparison is natural in isomorphisms of filtered modules. -/
 def windowNaturality (f : X ⟶ Y) :

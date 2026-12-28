@@ -31,24 +31,6 @@ structure Window {M : Y.Modules} (k : ℤ) (U : I → Subobject M) : Prop where
     pulled f (⨅ i, U i) = ⨅ i, pulled f (U i)
   vanish : k < 0 → ∀ {T : Scheme.{u}} (f : T ⟶ Y), (⨅ i, pulled f (U i)) = ⊥
 
-/-- The window conditions at variable Euler constant. -/
-def AllWindows [Fintype I] {M : Y.Modules} (e : ℤ) (d : I → ℤ)
-    (U : I → ℤ → Subobject M) : Prop :=
-  ∀ t : I → ℤ, Window (e - t ⬝ᵥ d) (fun i ↦ U i (t i))
-
-/-- The window test at each multi-index characterizes the numerical conditions. -/
-theorem allWindows_iff [Fintype I] {M : Y.Modules} {e : ℤ} {d : I → ℤ}
-    {U : I → ℤ → Subobject M} :
-    AllWindows e d U ↔ ∀ t : I → ℤ, Window (e - t ⬝ᵥ d) (fun i ↦ U i (t i)) := Iff.rfl
-
-theorem AllWindows.shift_iff [Fintype I] {M : Y.Modules} {U : I → ℤ → Subobject M}
-    {d : I → ℤ} {e : ℤ} (h : I → ℤ) :
-    AllWindows (e - h ⬝ᵥ d) d (shiftSteps h U) ↔ AllWindows e d U := by
-  rw [allWindows_iff, allWindows_iff]
-  refine Iff.trans ?_ (Equiv.addRight h).surjective.forall.symm
-  simp only [Equiv.coe_addRight, shiftSteps_apply, Pi.add_apply, add_dotProduct, sub_sub,
-    add_comm (h ⬝ᵥ d)]
-
 section
 
 variable {M : Y.Modules}
@@ -139,11 +121,6 @@ theorem comparisonIso_comp (h : Window k U) (hk : k ≠ 0) (g : S ⟶ T) (f : T 
   exact (pullbackComp g f).hom.naturality (⨅ i, U i).arrow
 
 end Window
-
-/-- Base change preserves all the rank conditions at once. -/
-theorem AllWindows.baseChange [Fintype I] {e : ℤ} {d : I → ℤ} {U : I → ℤ → Subobject M}
-    (h : AllWindows e d U) (f : T ⟶ Y) : AllWindows e d (fun i n ↦ pulled f (U i n)) :=
-  allWindows_iff.mpr fun t ↦ (allWindows_iff.mp h t).baseChange f
 
 end
 

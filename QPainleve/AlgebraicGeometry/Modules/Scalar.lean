@@ -30,14 +30,18 @@ def moduleScalar (r : Γ(Y, ⊤)) : V ⟶ V :=
 @[simp] theorem moduleScalar_hom (r : Γ(Y, ⊤)) :
     (moduleScalar V r).hom = V.X.globalSectionsSmul r := by rfl
 
-/-- Scalar units preserve every subobject. -/
-theorem scalar_preserves {M : Y.Modules} (U : Subobject M) (g : M ≅ M)
-    (u : Γ(Y, ⊤)ˣ) (hu : g.hom = M.globalSectionsSmul u) :
-    Subobject.mapIsoToOrderIso g U = U := by
-  rw [Subobject.mapIsoToOrderIso_apply, ← Subobject.mk_arrow U, Subobject.map_mk,
-    Subobject.mk_arrow]
-  refine Subobject.mk_eq_of_comm _ (asIso ((U : Y.Modules).globalSectionsSmul u)) ?_
-  rw [hu]
-  exact globalSectionsSmul_naturality U.arrow _
+@[simp] theorem moduleScalar_one : moduleScalar V 1 = 𝟙 V := by
+  apply Mod.hom_ext
+  exact globalSectionsSmul_one _
+
+theorem moduleScalar_mul (r s : Γ(Y, ⊤)) :
+    moduleScalar V (r * s) = moduleScalar V s ≫ moduleScalar V r := by
+  apply Mod.hom_ext
+  exact globalSectionsSmul_mul _ _ _
+
+@[reassoc] theorem moduleScalar_naturality {V W : Mod Y.Modules A} (f : V ⟶ W) (r : Γ(Y, ⊤)) :
+    moduleScalar V r ≫ f = f ≫ moduleScalar W r := by
+  apply Mod.hom_ext
+  exact globalSectionsSmul_naturality _ _
 
 end AlgebraicGeometry.Scheme.Modules

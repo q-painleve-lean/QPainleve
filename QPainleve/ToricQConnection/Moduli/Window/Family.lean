@@ -65,22 +65,69 @@ variable (f : U ⟶ V) (x : TorsorWithMap (configurationAction k o v d roots) V)
     (M : Filtration.Diagram.Fibre (windowDiagram k o v d roots)
       (fun m i ↦ m (v i)) d.val e ⟨V, x⟩)
 
+/-- The window projection is the first coordinate in the scheme fibre. -/
+def windowProjectionToFiberIso (V : S) :
+    ((windowProjection k o v d roots e).app ⟨op V⟩).toFunctor ⋙
+      Fiber.inducedFunctor (comp_const Ω V) ≅ Fiber.projection (forget P) (forget Ω) V :=
+  totalProjectionToFiberIso.{1, 0, 2, 1, 1, 0} Ω P V
+
+/-- Keeping the configuration fixed recovers the groupoid of filtered modules over it. -/
+def windowFiberEquivalence :
+    Fiber (Fiber.projection (forget P) (forget Ω) V)
+      (Fiber.mk (p := forget Ω) (a := ⟨V, x⟩) rfl) ≌ (E).Fibre (wt) d.val e ⟨V, x⟩ :=
+  towerFiberEquivalence Ω P (Fiber.mk (p := forget Ω) (a := ⟨V, x⟩) rfl)
+
 /-- Form a pair over the original test scheme. -/
 abbrev windowPair : (W).obj ⟨op V⟩ :=
   Fiber.mk (p := towerForget Ω P) (a := ⟨⟨V, x⟩, M⟩) rfl
 
 local notation "pair" => windowPair k o v d roots e x M
 
+/-- On a pair the projected torsor is canonically identified with its configuration. -/
+def windowProjectionPairIso :
+    (Fiber.inducedFunctor (comp_const Ω V)).obj
+        (((windowProjection k o v d roots e).app ⟨op V⟩).toFunctor.obj pair) ≅
+      (Fiber.projection (forget P) (forget Ω) V).obj pair :=
+  (windowProjectionToFiberIso k o v d roots e V).app pair
+
+/-- The configuration component of a pair is the original point and its torsor. -/
+theorem windowPair_configuration :
+    Fiber.fiberInclusion.obj ((Fiber.projection (forget P) (forget Ω) V).obj pair) =
+      (⟨V, x⟩ : ∫ᶜ Ω) := by rfl
+
+/-- The arrow in the configuration fibre is the base component of the original
+arrow. The comparison with the stack projection is natural by
+`windowProjectionToFiberIso`. -/
+@[simp] theorem windowProjection_map (a b : (W).obj ⟨op V⟩) (g : a ⟶ b) :
+    Fiber.fiberInclusion.map ((Fiber.projection (forget P) (forget Ω) V).map g) =
+      (Fiber.fiberInclusion.map g).base := by rfl
+
 /-- The pullback retains the pullback of the entire configuration. -/
 theorem windowPair_pullback_base :
     (Fiber.fiberInclusion.obj (((W).map f.op.toLoc).toFunctor.obj pair)).base =
-      (⟨U, (TorsorWithMap.overMapPullback f).obj x⟩ : ∫ᶜ Ω) := by rfl
+      (⟨U, (TorsorWithMap.overMapPullback f).obj x⟩ : ∫ᶜ Ω) := by
+  exact congrArg (fun Z ↦ Z.base) (totalFamily_map_obj Ω f x P M)
 
 /-- Every step of the new filtration is the image of the corresponding
 pulled-back step. No flatness assumption is imposed on the base map. -/
 theorem windowPair_pullback_step (i : I) (n : ℤ) :
     (Fiber.fiberInclusion.obj (((W).map f.op.toLoc).toFunctor.obj pair)).fiber.obj.step i n =
-      pulled f.left (M.obj.step i n) :=
-  (pulled_eq_imageSubobject f.left _).symm
+      pulled f.left (M.obj.step i n) := by
+  have hl := totalFamily_map_obj Ω f x P M
+  have hm := (E).filtered_map_toFunctor (wt) d.val e (cartesianLift (F := Ω) x f)
+  refine eq_of_heq ((congr_arg_heq (fun Z ↦ Z.fiber.obj.step i n) hl).trans ?_)
+  refine (congr_arg_heq (fun K ↦ (K.obj M).obj.step i n) hm).trans ?_
+  let g := cartesianLift (F := Ω) x f
+  let hmon : IsMonHom (N := (pullback ((baseScheme k o v d roots).map g)).obj
+      (algebraAt (integralAlgebra k o v d roots) _).X)
+      (algebraAtMap (integralAlgebra k o v d roots) g).hom :=
+    (algebraAtMap (integralAlgebra k o v d roots) g).isMonHom_hom
+  let hepi : ∀ m, Epi ((E).exists_transition g m).choose :=
+    fun m ↦ ((E).exists_transition g m).choose_spec.1
+  exact heq_of_eq (Filtration.Filtered.baseChange_step ((baseScheme k o v d roots).map g)
+    (algebraAtMap (integralAlgebra k o v d roots) g).hom
+    (fun m ↦ ((E).exists_transition g m).choose)
+    (fun m ↦ ((E).exists_transition g m).choose_spec.2) ((E).map_q g)
+    ((E).map_section g) M i n)
 
 end QPainleve.ToricQConnection.configurationStack
