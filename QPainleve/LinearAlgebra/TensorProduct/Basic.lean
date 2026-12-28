@@ -34,10 +34,4 @@ theorem baseChange_eval_smul {R M A S : Type*} [CommSemiring R] [AddCommMonoid M
   rw [map_smul, baseChange_tmul, hev, ← Algebra.TensorProduct.one_def,
     Algebra.algebraMap_eq_smul_one]
 
-/-- Shifting an endomorphism by a scalar commutes with extension of scalars. -/
-theorem baseChange_shift {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    (S : Type*) [Ring S] [Algebra R S] (T : Module.End R M) (a : R) :
-    (T - a • 1).baseChange S = T.baseChange S - a • 1 := by
-  rw [LinearMap.baseChange_sub, LinearMap.baseChange_smul, LinearMap.baseChange_one]
-
 end LinearMap

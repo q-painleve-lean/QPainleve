@@ -7,7 +7,7 @@ module
 
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Exchange
 public import TauCeti.RingTheory.Grassmannian.BaseChange
-import QPainleve.LinearAlgebra.TensorProduct.Basic
+import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-! # Base change of the exchange correspondence and its unique solutions -/
 
@@ -27,8 +27,9 @@ variable (S : Type*) [CommRing S] [Algebra R S]
 theorem HasScalarSteps.baseChange {P : G(s, M; R)} (hp : P.HasScalarSteps T a b) :
     (P.baseChange S).HasScalarSteps (T.baseChange S) (algebraMap R S a) (algebraMap R S b) := by
   rw [iff_range_ker] at hp ⊢
-  rw [algebraMap_smul, algebraMap_smul, ← baseChange_shift, ← baseChange_shift,
-    toSubmodule_baseChange, range_baseChange]
+  simp only [algebraMap_smul, ← LinearMap.baseChange_one, ← LinearMap.baseChange_smul,
+    ← LinearMap.baseChange_sub]
+  rw [toSubmodule_baseChange, range_baseChange]
   refine ⟨Submodule.baseChange_mono _ hp.1, ?_⟩
   rw [le_ker_iff_map, ← Submodule.baseChange_map,
     le_ker_iff_map.mp hp.2, Submodule.baseChange_bot]
@@ -43,9 +44,11 @@ theorem baseChange (h : CanExchange T a b r s) :
   rcases h with hu | ⟨P, he⟩ | ⟨Q, he⟩
   · exact of_isUnit (map_sub (algebraMap R S) a b ▸ hu.map (algebraMap R S))
   · exact of_range_eq (P := P.baseChange S) (by
-      rw [algebraMap_smul, ← baseChange_shift, range_baseChange, he, toSubmodule_baseChange])
+      rw [algebraMap_smul, ← LinearMap.baseChange_one, ← LinearMap.baseChange_smul,
+        ← LinearMap.baseChange_sub, range_baseChange, he, toSubmodule_baseChange])
   · exact of_range_eq_left (Q := Q.baseChange S) (by
-      rw [algebraMap_smul, ← baseChange_shift, range_baseChange, he, toSubmodule_baseChange])
+      rw [algebraMap_smul, ← LinearMap.baseChange_one, ← LinearMap.baseChange_smul,
+        ← LinearMap.baseChange_sub, range_baseChange, he, toSubmodule_baseChange])
 
 variable [Module.Finite R M] [Module.Projective R M]
     (hd : ∀ p, rankAtStalk (R := R) M p = s + r) (h : CanExchange T a b r s)
