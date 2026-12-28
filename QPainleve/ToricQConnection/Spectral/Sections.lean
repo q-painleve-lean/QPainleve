@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Spectral.Point
-public import QPainleve.RingTheory.AdjoinRoot.DividedBasis
+public import QPainleve.ToricQConnection.Spectral.DividedBasis
 import TauCeti.LinearAlgebra.LinearIndependent.Smul
 import TauCeti.RingTheory.AdjoinRoot.Basic
 
@@ -80,38 +80,51 @@ theorem existsUnique_pointSection_vanish (ho : f.eval₂ (evalRingHom l) μ = 0)
 
 section Basis
 
-variable [Nontrivial S] (hd : f.natDegree = n + 2) (φ : R[X] →+* S)
+variable (hd : f.natDegree = n + 2) (φ : R[X] →+* S)
     (hξ : IsUnit (φ (X - C ξ))) (hl : IsUnit (φ (X - C l))) (w μ γ : R)
 
 /-- The basis after pulling back to the open where both base differences
 are units. No incidence is needed for the triangular change of basis. -/
 def pointBasis : Basis (Fin (n + 2)) S (AdjoinRoot (f.map φ)) :=
-  dividedBasis _ (φ (C w)) _
-    (fun i : Fin (n + 1) ↦ if i = Fin.last n then φ (C γ) else φ (C (μ ^ i.succ.val)))
-    hl (hξ.unit⁻¹).isUnit (hf.map φ) ((hf.natDegree_map φ).trans hd)
+  open scoped Classical in
+  if hS : Nontrivial S then
+    dividedBasis _ (φ (C w)) _
+      (fun i : Fin (n + 1) ↦ if i = Fin.last n then φ (C γ) else φ (C (μ ^ i.succ.val)))
+      hl (hξ.unit⁻¹).isUnit (hf.map φ) ((hf.natDegree_map φ).trans hd)
+  else
+    letI := not_nontrivial_iff_subsingleton.mp hS
+    default
 
 local notation "B" => pointBasis hf hd φ hξ hl w μ γ
 
 @[simp] theorem pointBasis_zero :
     B 0 = of (f.map φ) (φ (X - C l)) := by
-  simp [pointBasis]
+  rcases subsingleton_or_nontrivial S with hS | hS
+  · let := Module.subsingleton S (AdjoinRoot (f.map φ))
+    exact Subsingleton.elim _ _
+  simp [pointBasis, dite_eq_left hS]
 
 @[simp] theorem pointBasis_last :
     B (Fin.last (n + 1)) = of (f.map φ) (↑hξ.unit⁻¹) * mk (f.map φ) ((polar f w).map φ) -
       of (f.map φ) (φ (C γ)) := by
-  simp [pointBasis, polar_eq, map_divByMonic _ (monic_X_sub_C _)]
+  rcases subsingleton_or_nontrivial S with hS | hS
+  · let := Module.subsingleton S (AdjoinRoot (f.map φ))
+    exact Subsingleton.elim _ _
+  simp [pointBasis, dite_eq_left hS, polar_eq, map_divByMonic _ (monic_X_sub_C _)]
 
 /-- Between the first and last entries one has the shifted powers. -/
 @[simp] theorem pointBasis_of_ne (i : Fin (n + 2)) (h : i ≠ 0) (h' : i ≠ Fin.last (n + 1)) :
     B i = root (f.map φ) ^ i.val - of (f.map φ) (φ (C (μ ^ i.val))) := by
+  rcases subsingleton_or_nontrivial S with hS | hS
+  · let := Module.subsingleton S (AdjoinRoot (f.map φ))
+    exact Subsingleton.elim _ _
   have hh : i.pred h ≠ Fin.last n := fun he ↦ h' (by rw [← Fin.succ_pred i h, he, Fin.succ_last])
-  simp [pointBasis, dividedColumn_of_ne _ _ _ _ _ i h h', hh,
+  simp [pointBasis, dite_eq_left hS, dividedColumn_of_ne _ _ _ _ _ i h h', hh,
     Nat.sub_add_cancel (show 1 ≤ i.val from Fin.pos_of_ne_zero h)]
 
 local notation "ψ" => RingHom.comp (of (Polynomial.map φ f)) φ
 local notation "ζ" => root (Polynomial.map φ f)
 
-omit [Nontrivial S] in
 /-- Away from the base coordinate of the point, the polar divided by
 the base difference represents the pole at the universal root. -/
 theorem poleValue_root (hp : (f.eval (C w)).eval ξ = 0) :
@@ -156,6 +169,8 @@ theorem exists_basis_lift_pointSection_iff (hp : (f.eval (C w)).eval ξ = 0) :
     exact T.linearIndependent.isUnit_of_eq_smul_of_mem_span (T.mem_span y) hy
   constructor
   · rintro ⟨T, ht⟩
+    rcases subsingleton_or_nontrivial S with hS | hS
+    · exact ⟨isUnit_of_subsingleton _, isUnit_of_subsingleton _⟩
     let U := dividedBasis 1 (φ (C w)) 1 (fun _ : Fin (n + 1) ↦ 0)
       isUnit_one isUnit_one (hf.map φ) ((hf.natDegree_map φ).trans hd)
     have hU : U (Fin.last (n + 1)) = mk (f.map φ) ((polar f w).map φ) := by
