@@ -60,10 +60,15 @@ theorem existsUnique_hom_of_cover (t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z)
       (fun l ↦ (t l).hom.iso.hom.hom)) :
     ∃! g : X ⟶ Z, ∀ l, (F[l]).map g = t l := by
   let : Z.obj.W.X.IsQuasicoherent := (filteredAt_iff.mp Z.property).1.quasi
-  obtain ⟨g, hg, hu⟩ := Filtration.existsUnique_hom_of_cover a (X := X.obj) (Z := Z.obj)
-    hf (fun l ↦ (t l).hom) ht
-  exact ⟨ObjectProperty.homMk g, fun l ↦ ObjectProperty.hom_ext _ (hg l),
-    fun b hb ↦ ObjectProperty.hom_ext _ (hu b.hom fun l ↦ congrArg (fun z ↦ z.hom) (hb l))⟩
+  refine ((filteredAt j w q c d e).fullyFaithfulι.homEquiv
+    (X := X) (Y := Z)).existsUnique_congr
+      (q := fun g ↦ ∀ l, ((pullLabelled (f l) ⋙ Mod.Labelled.restrict (a l)).map g) =
+        (t l).hom) ?_ |>.mpr ?_
+  · intro g
+    exact forall_congr' fun l ↦ ⟨fun h ↦ congrArg (fun z ↦ z.hom) h,
+      fun h ↦ ObjectProperty.hom_ext _ h⟩
+  · exact Filtration.existsUnique_hom_of_cover a (X := X.obj) (Z := Z.obj)
+      hf (fun l ↦ (t l).hom) ht
 
 /-- The hom set of the global groupoid as the set of compatible families. -/
 def homDescentEquiv (X Z : Filtered j w q c d e) :

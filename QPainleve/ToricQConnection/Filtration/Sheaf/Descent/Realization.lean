@@ -62,14 +62,9 @@ theorem eq_restrictDescentStructure_iff_filtered_lifts
     Filtered.baseChange_step _ _ _ _ _ _ _ _ _
   have hs := funext fun i ↦ funext (h i)
   erw [← hs]
-  constructor
-  · rintro ⟨t, ht, _⟩
-    refine ⟨⟨t⟩, ht, fun g hg ↦ ?_⟩
-    apply Filtered.underlying.map_injective
-    exact hg.trans ht.symm
-  · rintro ⟨t, ht, _⟩
-    exact ⟨t.hom, ht, fun g hg ↦ Labelled.hom_ext (Iso.ext (Mod.hom_ext _ _
-      (hg.trans ht.symm)))⟩
+  exact ((Q[l]).fullyFaithfulι.homEquiv
+    (X := ⟨(Z l).labelled, hZ l⟩) (Y := (F[l]).obj ⟨X.labelled, hX⟩)).existsUnique_congr
+      (fun _ ↦ Iff.rfl) |>.symm
 
 variable [∀ l, Flat (f l)] (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 

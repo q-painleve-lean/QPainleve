@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Transition
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.CommSq
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Action.Gluing
 public import QPainleve.CategoryTheory.Monoidal.Functor.TensorComparison
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Fpqc
