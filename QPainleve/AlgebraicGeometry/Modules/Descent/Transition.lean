@@ -43,6 +43,14 @@ abbrev descentTransitionIso :
 @[simp] theorem descentTransitionIso_hom :
     (descentTransitionIso D s).hom = descentTransition D s := rfl
 
+@[simp] theorem descentTransitionIso_inv :
+    (descentTransitionIso D s).inv = descentTransition D s.flip := by
+  have h (z : R ⟶ Y) (hq : q ≫ f j = z) (hp : p ≫ f i = z) :
+      (D.hom z q p hq hp).hom = descentTransition D s.flip := by
+    subst z
+    rfl
+  exact h _ s.w.symm rfl
+
 /-- Pulling a transition along an arrow into the overlap gives the transition
 on the composite square. -/
 theorem descentTransition_pullback {S : Scheme.{u}} (r : S ⟶ R)
