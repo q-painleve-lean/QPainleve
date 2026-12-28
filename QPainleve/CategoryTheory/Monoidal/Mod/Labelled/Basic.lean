@@ -72,12 +72,19 @@ theorem existsUnique_hom_iff (g : X.W ≅ Z.W) :
   exact a.map_step
 
 /-- Transport the labelled steps to another module along an isomorphism. -/
-@[expose] def transport (X : Labelled I G B) {W : Mod C B} (g : X.W ≅ W) : Labelled I G B :=
+@[expose, simps! W step]
+def transport (X : Labelled I G B) {W : Mod C B} (g : X.W ≅ W) : Labelled I G B :=
   ⟨W, fun i n ↦ Subobject.mapIsoToOrderIso ((Mod.forget B).mapIso g) (X.step i n)⟩
 
 /-- The transporting module isomorphism identifies the labelled objects. -/
 def transportIso (X : Labelled I G B) {W : Mod C B} (g : X.W ≅ W) : X ≅ X.transport g :=
   (Groupoid.isoEquivHom _ _).symm ⟨g, fun _ _ ↦ rfl⟩
+
+@[simp] theorem transportIso_hom_iso (X : Labelled I G B) {W : Mod C B} (g : X.W ≅ W) :
+    (X.transportIso g).hom.iso = g := by rfl
+
+@[simp] theorem transportIso_inv_iso (X : Labelled I G B) {W : Mod C B} (g : X.W ≅ W) :
+    (X.transportIso g).inv.iso = g.symm := by rfl
 
 @[simp] theorem id_iso (X : Labelled I G B) : (𝟙 X : X ⟶ X).iso = Iso.refl _ := by rfl
 
