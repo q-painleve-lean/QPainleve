@@ -44,20 +44,15 @@ theorem vanishingStep_degreeCoeff_eq_weightedLattice (R : Type*) [Semiring R]
 /-- At multiples of the period every coordinate has the same lattice cutoff. -/
 theorem mem_step_mul_iff (N : ℤ) (x : V) :
     x ∈ vanishingStep (degreeCoeff R m) (m * N) ↔ ∀ i, x i ∈ lattice R R N := by
-  rw [LinearMap.mem_vanishingStep]
-  refine ⟨fun h i ↦ mem_lattice_iff.mpr fun k hk ↦ ?_, fun h n hn ↦
-    degreeCoeff_eq_zero_of_mem_lattice h hn⟩
-  have hm : 0 < (m : ℤ) := by exact_mod_cast NeZero.pos m
-  have hi : (i.val : ℤ) < m := by exact_mod_cast i.val_lt
-  rw [← degreeCoeff_val_add_mul]
-  have hk' := mul_le_mul_of_nonneg_left (show k + 1 ≤ N by omega) hm.le
-  rw [mul_add, mul_one] at hk'
-  exact h _ (by omega)
-
-/-- At the zero cutoff all coordinates are power series. -/
-theorem mem_step_zero_iff (x : V) :
-    x ∈ vanishingStep (degreeCoeff R m) 0 ↔ ∀ i, x i ∈ lattice R R 0 := by
-  simpa only [mul_zero] using mem_step_mul_iff 0 x
+  rw [vanishingStep_degreeCoeff_eq_weightedLattice, mem_weightedLattice_iff_forall_mem_lattice]
+  apply forall_congr' fun i ↦ ?_
+  have hm : 0 < (m : ℚ) := by exact_mod_cast NeZero.pos m
+  have hi : (i.val : ℚ) / m < 1 := by
+    rw [div_lt_one hm]
+    exact_mod_cast i.val_lt
+  have hl : 0 ≤ (i.val : ℚ) / m := by positivity
+  rw [Int.cast_mul, Int.cast_natCast, mul_div_cancel_left₀ _ hm.ne']
+  rw [show ⌈(N : ℚ) - i.val / m⌉ = N from Int.ceil_eq_iff.mpr ⟨by linarith, by linarith⟩]
 
 /-- The signed coordinate power translates the full filtration. -/
 theorem unitX_smul_mem_step_iff (s k : ℤ) (x : V) :

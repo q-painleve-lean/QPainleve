@@ -72,10 +72,7 @@ theorem conj_piProject_eq (U : Set ℚ) :
     e.conj (piProject R⸨X⸩ M (s ⁻¹' U)) = d.conj (piProject R⸨X⸩ N (t ⁻¹' U)) := by
   have hc : Semiconj (e.trans d.symm).toLinearMap
       (fun x i ↦ F i (x i)) (fun y j ↦ G j (y j)) := by
-    intro x
-    apply d.injective
-    simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
-      he x, hd _, d.apply_symm_apply]
+    exact he.trans (hd.inverse_left d.symm_apply_apply d.apply_symm_apply)
   have h := comp_piProject hs ht hf hg hc U
   apply LinearMap.ext
   intro x

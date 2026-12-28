@@ -9,6 +9,7 @@ public import Mathlib.Data.Set.Function
 public import Mathlib.Order.Bounds.Defs
 public import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.Algebra.Order.Ring.Int
+import Mathlib.Algebra.Group.Action.Defs
 
 /-!
 # Comparing periodic translations through an intertwiner
@@ -26,11 +27,11 @@ open Set Function
 theorem Set.image_iterate_of_shift {X : Type*} {P : ℤ → Set X} {F : X → X}
     {m : ℕ} {a : ℤ} (h : ∀ i, F^[m] '' P i = P (i + a)) (k : ℕ) (i : ℤ) :
     F^[m * k] '' P i = P (i + k * a) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Nat.mul_succ, Nat.add_comm, iterate_add, image_comp, ih, h, Nat.cast_succ,
-      add_mul, one_mul, add_assoc]
+  have he : Semiconj P (a +ᵥ ·) (Set.image (F^[m])) := by
+    intro j
+    exact (congrArg P (add_comm a j)).trans (h j).symm
+  rw [iterate_mul, Set.image_iterate_eq, ← he.iterate_right k i,
+    vadd_iterate_apply, vadd_eq_add, nsmul_eq_mul, add_comm]
 
 namespace Function.Semiconj
 

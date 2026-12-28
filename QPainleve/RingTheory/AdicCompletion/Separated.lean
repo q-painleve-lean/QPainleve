@@ -32,18 +32,14 @@ include hz in
 chain of translates inside the ambient module. -/
 theorem iInf_zpow_smul_eq_bot (h : IsHausdorff (Ideal.span {r}) Q) :
     ⨅ n : ℤ, z ^ n • Q = ⊥ := by
-  refine eq_bot_iff.mpr fun x hx ↦ ?_
-  have hmem := (mem_iInf _).mp hx
-  have hxQ : x ∈ Q := by simpa using hmem 0
-  have hx' : (⟨x, hxQ⟩ : Q) ∈ ⨅ n : ℕ, (r ^ n • ⊤ : Submodule R Q) := by
-    refine (mem_iInf _).mpr fun n ↦ ?_
-    have hn := hmem (n : ℤ)
-    rw [zpow_natCast, units_smul_eq_smul_of_val_eq (c := r ^ n)
-      (by rw [Units.val_pow_eq_pow_val, hz, map_pow])] at hn
-    obtain ⟨y, hy, he⟩ := (mem_smul_pointwise_iff_exists ..).mp hn
-    exact (mem_smul_pointwise_iff_exists ..).mpr ⟨⟨y, hy⟩, mem_top, Subtype.ext he⟩
-  rw [h.iInf_pow_smul_top_eq_bot_of_span_singleton, mem_bot] at hx'
-  exact (mem_bot _).mpr (congrArg Subtype.val hx')
+  have he := congrArg (Submodule.map Q.subtype) h.iInf_pow_smul_top_eq_bot_of_span_singleton
+  rw [map_iInf _ Q.subtype_injective, map_bot] at he
+  simp only [map_pointwise_smul, map_subtype_top] at he
+  refine eq_bot_iff.mpr ?_
+  rw [← he]
+  refine le_iInf fun n ↦ (iInf_le _ (n : ℤ)).trans ?_
+  rw [zpow_natCast, units_smul_eq_smul_of_val_eq (c := r ^ n)
+    (by rw [Units.val_pow_eq_pow_val, hz, map_pow])]
 
 end
 

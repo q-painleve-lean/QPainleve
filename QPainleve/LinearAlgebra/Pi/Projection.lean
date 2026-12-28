@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Pi
 import TauCeti.LinearAlgebra.Pi.Map
+import TauCeti.LinearAlgebra.Pi.Blocks
 
 /-! # Projections onto selected factors of a dependent product -/
 
@@ -61,17 +62,13 @@ variable (R M)
 /-- The selected coordinates are characterized by vanishing off the set. -/
 theorem range_piProject (s : Set ι) :
     range (piProject R M s) = ⨅ i ∈ sᶜ, ker (proj i : (∀ i, M i) →ₗ[R] M i) := by
+  classical
+  rw [piProject, range_piMap]
   ext x
-  simp only [Submodule.mem_iInf, mem_ker, proj_apply, Set.mem_compl_iff]
-  constructor
-  · rintro ⟨y, rfl⟩ i hi
-    exact piProject_apply_of_notMem hi y
-  · intro h
-    refine ⟨x, ?_⟩
-    funext i
-    by_cases hi : i ∈ s
-    · exact piProject_apply_of_mem hi x
-    · exact (piProject_apply_of_notMem hi x).trans (h i hi).symm
+  simp only [Submodule.mem_pi, Set.mem_univ, forall_true_left, Submodule.mem_iInf, mem_ker,
+    proj_apply, Set.mem_compl_iff]
+  apply forall_congr' fun i ↦ ?_
+  by_cases hi : i ∈ s <;> simp [hi]
 
 /-- For a finite set the range is the sum of the selected summands. -/
 theorem range_piProject_eq_iSup [DecidableEq ι] (hs : s.Finite) :
@@ -102,24 +99,13 @@ theorem comp_piProject_eq_iff [Finite ι] (f : (∀ i, M i) →ₗ[R] (∀ j, N 
     (s : Set ι) (t : Set κ) :
     f ∘ₗ piProject R M s = piProject R N t ∘ₗ f ↔
       ∀ i j, ¬ (i ∈ s ↔ j ∈ t) → proj j ∘ₗ f ∘ₗ single R M i = 0 := by
-  rw [LinearMap.pi_ext_iff]
-  constructor
-  · intro h i j hij
-    apply LinearMap.ext
-    intro x
-    have e := congrFun (h i x) j
-    by_cases hi : i ∈ s <;> by_cases hj : j ∈ t <;> simp [hi, hj] at hij
-    · simpa [piProject_single_of_mem hi, hj] using e
-    · simpa [piProject_single_of_notMem hi, hj] using e.symm
-  · intro h i x
-    funext j
-    by_cases hi : i ∈ s <;> by_cases hj : j ∈ t
-    · simp [piProject_single_of_mem hi, hj]
-    · rw [comp_apply, piProject_single_of_mem hi, comp_apply, piProject_apply_of_notMem hj]
-      exact LinearMap.congr_fun (h i j (by simp [hi, hj])) x
-    · rw [comp_apply, piProject_single_of_notMem hi, map_zero, Pi.zero_apply, comp_apply,
-        piProject_apply_of_mem hj]
-      exact (LinearMap.congr_fun (h i j (by simp [hi, hj])) x).symm
-    · simp [piProject_single_of_notMem hi, hj]
+  classical
+  let := Fintype.ofFinite ι
+  rw [← ofBlocks_proj_comp_comp_single f, piProject, piProject, ofBlocks_comp_piMap,
+    piMap_comp_ofBlocks, ofBlocks_injective.eq_iff, funext_iff]
+  apply forall_congr' fun i ↦ ?_
+  rw [funext_iff]
+  apply forall_congr' fun j ↦ ?_
+  by_cases hi : i ∈ s <;> by_cases hj : j ∈ t <;> simp [hi, hj, eq_comm]
 
 end LinearMap

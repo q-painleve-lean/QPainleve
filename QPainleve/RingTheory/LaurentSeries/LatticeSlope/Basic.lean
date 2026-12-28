@@ -83,10 +83,8 @@ private theorem transport (e : M ≃ₗ[R⸨X⸩] N) (he : Semiconj e F G)
 /-- A horizontal equivalence preserves and reflects lattice slopes. -/
 theorem congr (e : M ≃ₗ[R⸨X⸩] N) (he : Semiconj e F G) :
     HasLatticeSlope R F s ↔ HasLatticeSlope R G s := by
-  refine ⟨transport e he, transport e.symm ?_⟩
-  intro x
-  apply e.injective
-  simp [he (e.symm x)]
+  exact ⟨transport e he, transport e.symm
+    (he.inverse_left e.symm_apply_apply e.apply_symm_apply)⟩
 
 /-- A horizontal Laurent-linear map between unequal slopes is zero.
 Injectivity is required only of the operator on the target. -/
