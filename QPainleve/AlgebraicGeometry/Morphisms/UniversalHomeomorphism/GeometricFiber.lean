@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Morphisms.UniversalHomeomorphism
-public import TauCeti.AlgebraicGeometry.ResidueField
-import TauCeti.AlgebraicGeometry.Pullback.Carrier
+import TauCeti.AlgebraicGeometry.Descent.GeometricFibers
 
 /-! # Detecting universal homeomorphisms on geometric fibres -/
 
@@ -33,17 +32,14 @@ theorem universallyInjective_iff_subsingleton_geometric_fiber :
     exact hi.subsingleton
   intro h
   constructor
-  intro Y T p g q H y y' e
-  let t := T.fromSpecAlgebraicClosure (q y)
-  have he : Set.range t = {q y} := T.range_fromSpecAlgebraicClosure _
+  intro Y T p g q H
+  apply (q.factorsThrough_iff_forall_isAlgClosed_subsingleton_range (𝟙 Y)).mpr
+  intro K _ _ t
   have P := (IsPullback.of_hasPullback q t).paste_horiz H.flip
   have : Subsingleton ↥(pullback q t : Scheme.{u}) := by
     have := h _ (t ≫ g)
     exact P.isoPullback.hom.injective.subsingleton
-  have hs : (q ⁻¹' {q y}).Subsingleton := by
-    rw [← he, ← Scheme.Pullback.range_fst_of_isPullback (IsPullback.of_hasPullback q t)]
-    exact Set.subsingleton_range _
-  exact hs (show y ∈ q ⁻¹' {q y} from rfl) (show y' ∈ q ⁻¹' {q y} from e.symm)
+  exact Set.subsingleton_range _
 
 /-- Surjectivity is detected by nonempty geometric fibres, with no
 finiteness hypotheses on the morphism. -/
