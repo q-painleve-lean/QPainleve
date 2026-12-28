@@ -37,3 +37,15 @@ theorem sub_smul_mem_of_scalar {R M : Type*} [CommRing R] [AddCommGroup M] [Modu
   exact ha x hx
 
 end Module.End
+
+/-- The first scalar step of a nonempty monotone filtration makes the
+bottom submodule invariant under the endomorphism. -/
+theorem Submodule.first_le_comap_of_scalar {R M : Type*} [Semiring R] [AddCommGroup M]
+    [Module R M] {T : Module.End R M} {n : ℕ} {c : Fin n → R} {Q : Submodule R M}
+    {F : Fin (n + 1) → Submodule R M} (h₀ : F 0 = Q) (hm : Monotone F)
+    (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
+    (hn : 0 < n) : Q ≤ Q.comap T := by
+  rw [← h₀]
+  let i : Fin n := ⟨0, hn⟩
+  exact T.le_comap_of_scalar le_rfl (c i) fun x hx ↦
+    hs i x (hm (Fin.castSucc_le_succ i) hx)

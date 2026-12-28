@@ -25,14 +25,6 @@ variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
 
 variable (hQ : (⨆ i, Q ⊓ T.maxGenEigenspace (a i)) = Q)
 
-private theorem first_le_comap_of_scalar (h₀ : F 0 = Q) (hm : Monotone F)
-    (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
-    (hn : 0 < n) : Q ≤ Q.comap T := by
-  rw [← h₀]
-  let i : Fin n := ⟨0, hn⟩
-  exact T.le_comap_of_scalar le_rfl (c i) fun x hx ↦
-    hs i x (hm (Fin.castSucc_le_succ i) hx)
-
 include hu hn hQ
 
 /-- If the lower endpoint splits into primary parts, so does each
