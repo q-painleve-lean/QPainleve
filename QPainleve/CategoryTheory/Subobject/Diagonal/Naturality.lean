@@ -42,7 +42,7 @@ theorem intervalRestrictionKernelIso_hom_map :
   simp
 
 /-- On cokernels it is induced by projecting the simultaneous quotients. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem cokernelMap_intervalRestriction_comp [Epi (quotientDiagonal V)]
     [Epi (quotientDiagonal V')] :
     cokernel.map _ _ _ _ (intervalRestriction_naturality h h' u v) ≫

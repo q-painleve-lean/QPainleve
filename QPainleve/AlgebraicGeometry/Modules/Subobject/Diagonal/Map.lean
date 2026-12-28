@@ -22,31 +22,6 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {Y T : Scheme.{u}} {M : Y.Modules} (g : T ⟶ Y)
 
-section
-
-variable {S L S' L' : Subobject M} (h : S ≤ L) (h' : S' ≤ L') (u : S ≤ S') (v : L ≤ L')
-    (hl : Mono ((pullback g).map L.arrow)) (hl' : Mono ((pullback g).map L'.arrow))
-
-@[reassoc (attr := simp)]
-theorem map_ofLE_pulledIso_hom :
-    (pullback g).map (ofLE _ _ v) ≫ (pulledIso g L' hl').hom =
-      (pulledIso g L hl).hom ≫ ofLE _ _ (pulled_mono g v) := by
-  rw [← cancel_mono (pulled g L').arrow, Category.assoc, pulledIso_hom_arrow,
-    ← Functor.map_comp, ofLE_arrow, Category.assoc, ofLE_arrow, pulledIso_hom_arrow]
-
-/-- Pullback of a map on subquotients. No monicity is needed for either denominator. -/
-@[reassoc (attr := simp)]
-theorem map_intervalMap :
-    (pullback g).map (intervalMap h h' u v) ≫ (pulledCokernelIso g h' hl').hom =
-      (pulledCokernelIso g h hl).hom ≫ intervalMap (pulled_mono g h) (pulled_mono g h')
-        (pulled_mono g u) (pulled_mono g v) := by
-  rw [← cancel_epi ((pullback g).map (cokernel.π (ofLE _ _ h))), ← Category.assoc,
-    ← Functor.map_comp, π_intervalMap, Functor.map_comp, Category.assoc,
-    map_π_pulledCokernelIso_hom, map_ofLE_pulledIso_hom_assoc g v hl hl']
-  simp
-
-end
-
 variable {I : Type*} [Finite I] {U V U' V' : I → Subobject M}
     (h : U ≤ V) (h' : U' ≤ V') (u : U ≤ U') (v : V ≤ V')
     (hv : ∀ i, Mono ((pullback g).map (V i).arrow))
@@ -54,7 +29,7 @@ variable {I : Type*} [Finite I] {U V U' V' : I → Subobject M}
 
 /-- The transition on the target of an interval computation is the
 transition between the recomputed finite products. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem map_intervalProductMap :
     (pullback g).map (intervalProductMap h h' u v) ≫ (pulledIntervalProductIso g h' hv').hom =
       (pulledIntervalProductIso g h hv).hom ≫

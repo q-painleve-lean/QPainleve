@@ -42,6 +42,10 @@ theorem intervalMap_comp (h'' : S'' ≤ T'') (u' : S' ≤ S'') (v' : T' ≤ T'')
   rw [← cancel_epi (cokernel.π _)]
   simp
 
+/-- An interval maps to zero in the immediately following interval. -/
+@[simp] theorem intervalMap_zero (h : S ≤ T) (k : T ≤ T') : intervalMap h k h k = 0 := by
+  rw [← cancel_epi (cokernel.π _), π_intervalMap, cokernel.condition, comp_zero]
+
 /-- Compatibility with the inclusions into the quotients by the lower endpoints. -/
 @[reassoc (attr := simp)]
 theorem intervalMap_comp_intervalKernelIso_hom_ι :

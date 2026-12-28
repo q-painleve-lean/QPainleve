@@ -53,6 +53,14 @@ theorem preservesIntersection_of_epi_quotientDiagonal [Epi (quotientDiagonal U)]
   rw [preservesIntersection_iff]
   exact fun _ ↦ Functor.imageSubobject_map_iInf_arrow_of_epi (pullback _) U
 
+/-- An epic diagonal ensures that pullback preserves the intersection
+as an image, even if the inclusion ceases to be monic. -/
+theorem pulled_iInf_of_epi [Epi (quotientDiagonal U)] :
+    pulled g (⨅ i, U i) = ⨅ i, pulled g (U i) := by
+  simp only [pulled_eq_imageSubobject]
+  exact (preservesIntersection_iff U).mp
+    (preservesIntersection_of_epi_quotientDiagonal U) g
+
 section Descent
 
 variable {J : Type*} {S : J → Scheme.{u}} (p : ∀ j, S j ⟶ Y)

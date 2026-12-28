@@ -7,8 +7,8 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Restriction
 import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
-import QPainleve.CategoryTheory.Limits.Pullback.Kernel
 import QPainleve.CategoryTheory.Abelian.Pushout
+import TauCeti.CategoryTheory.Limits.Shapes.Pullback.Kernel
 
 /-! # The interval computation as a pullback of the diagonal -/
 
@@ -32,8 +32,7 @@ local notation "j" => Iso.hom (intervalProductIso h) ≫ kernel.ι (quotientProd
 quotient product. -/
 def intervalProductIsKernel :
     IsLimit (KernelFork.ofι (j) (show (j) ≫ quotientProductProjection h = 0 by simp)) :=
-  KernelFork.IsLimit.ofι' _ _ fun x hx ↦
-    ⟨kernel.lift _ x hx ≫ (intervalProductIso h).inv, by simp⟩
+  kernel.isoKernel _ _ (intervalProductIso h) rfl
 
 /-- The diagonal at U pulls back along the inclusion of interval products
 to the differential computing the finite interval. -/
@@ -45,11 +44,12 @@ theorem isPullback_quotientDiagonal :
   have hw : (⨅ i, V i : Subobject M).arrow ≫ quotientDiagonal U ≫
       quotientProductProjection h = 0 := by
     rw [← he, kernelSubobject_arrow_comp]
-  refine IsPullback.of_isLimitKernelFork_comp ⟨(intervalRestriction_comp h).symm⟩
-    (quotientProductProjection h) (by simp) (ht := hw) ?_
-  refine KernelFork.IsLimit.ofι' _ _ fun x hx ↦ ⟨factorThru _ x ?_, factorThru_arrow _ _ _⟩
-  rw [← he, kernelSubobject_factors_iff]
-  exact hx
+  have ht : IsLimit (KernelFork.ofι (⨅ i, V i : Subobject M).arrow hw) := by
+    refine KernelFork.IsLimit.ofι' _ _ fun x hx ↦ ⟨factorThru _ x ?_, factorThru_arrow _ _ _⟩
+    rw [← he, kernelSubobject_factors_iff]
+    exact hx
+  exact IsPullback.of_bot (by simpa using IsPullback.of_isLimit_kernelFork ht)
+    (intervalRestriction_comp h).symm (IsPullback.of_isLimit_kernelFork (intervalProductIsKernel h))
 
 /-- The square is also a pushout precisely when the larger cut is epic. -/
 theorem isPushout_quotientDiagonal_iff [Epi (quotientProductProjection h)] :

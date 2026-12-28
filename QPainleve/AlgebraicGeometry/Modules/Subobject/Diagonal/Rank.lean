@@ -65,11 +65,7 @@ theorem HasDiagonalRank.baseChange [Finite I] (hu : HasDiagonalRank U r) (g : T 
     HasDiagonalRank (fun i ↦ pulled g (U i)) r := by
   have := hu.epi
   refine ⟨epi_quotientDiagonal_pulled U g, ?_⟩
-  have he : pulled g (⨅ i, U i) = ⨅ i, pulled g (U i) := by
-    simp only [pulled_eq_imageSubobject]
-    exact (preservesIntersection_iff U).mp
-      (preservesIntersection_of_epi_quotientDiagonal U) g
-  exact (isVectorBundleOfRank T r).prop_of_iso (pulledInfIso g he hm)
+  exact (isVectorBundleOfRank T r).prop_of_iso (pulledInfIso g (pulled_iInf_of_epi U g) hm)
     (isVectorBundleOfRank_pullback g hu.rank)
 
 omit [Fintype I] in

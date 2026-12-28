@@ -54,10 +54,8 @@ theorem intervalProductMap_comp_intervalProductIso_hom_ι :
   simp
 
 instance mono_intervalProductMap (h' : U ≤ V') :
-    Mono (intervalProductMap h h' le_rfl v) := by
-  have he := intervalProductMap_comp_intervalProductIso_hom_ι h h' le_rfl v
-  rw [quotientProductProjection_refl, Category.comp_id] at he
-  exact mono_of_mono_fac he
+    Mono (intervalProductMap h h' le_rfl v) :=
+  Pi.map_mono (fun i ↦ intervalMap (h i) (h' i) le_rfl (v i))
 
 instance epi_intervalProductMap [Finite I] (h' : U' ≤ V) :
     Epi (intervalProductMap h h' u le_rfl) := by

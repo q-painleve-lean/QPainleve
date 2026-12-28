@@ -25,7 +25,7 @@ local notation "b" => intervalProductMap (le_trans h k) k h le_rfl
 
 @[simp]
 theorem intervalProductMap_zero : intervalProductMap h k h k = 0 := by
-  rw [← cancel_mono ((intervalProductIso k).hom ≫ kernel.ι _)]
+  ext i
   simp
 
 /-- The product of V/U is the kernel of the projection from the product

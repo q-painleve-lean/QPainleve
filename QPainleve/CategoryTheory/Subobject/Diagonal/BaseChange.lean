@@ -28,6 +28,29 @@ local notation "img" U:arg =>
 
 section
 
+variable {U U' : I → Subobject M} (u : U ≤ U')
+
+local notation "p" =>
+  ((fun i ↦ Functor.monotone_imageSubobject_map_arrow F M (u i)) : (img U) ≤ (img U'))
+
+/-- Transition on the product of principal parts after right exact base change. -/
+@[reassoc]
+theorem map_quotientProductProjection :
+    F.map (quotientProductProjection u) ≫ (F.mapQuotientProductIso U').hom =
+      (F.mapQuotientProductIso U).hom ≫ quotientProductProjection (p) := by
+  apply Pi.hom_ext
+  intro i
+  rw [Category.assoc, mapQuotientProductIso_hom_π, ← Category.assoc, ← map_comp,
+    quotientProductProjection_π, map_comp, Category.assoc, Category.assoc,
+    quotientProductProjection_π, mapQuotientProductIso_hom_π_assoc]
+  congr 1
+  rw [← cancel_epi (F.map (cokernel.π (U i).arrow)), ← Category.assoc, ← map_comp]
+  simp
+
+end
+
+section
+
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
     [HasCoproducts.{w} C] [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]
     [HasCoproducts.{w'} D]

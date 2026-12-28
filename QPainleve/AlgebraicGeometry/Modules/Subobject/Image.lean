@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Image
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Basic
 import TauCeti.CategoryTheory.Subobject.Limits
 
@@ -196,7 +195,17 @@ section
 
 open CategoryTheory.Subobject hiding pullback
 
-variable (g : T ⟶ Y) {V : I → Subobject M}
+variable (g : T ⟶ Y) {L L' : Subobject M} (v : L ≤ L')
+    (hl : Mono ((pullback g).map L.arrow)) (hl' : Mono ((pullback g).map L'.arrow))
+
+@[reassoc (attr := simp)]
+theorem map_ofLE_pulledIso_hom :
+    (pullback g).map (ofLE _ _ v) ≫ (pulledIso g L' hl').hom =
+      (pulledIso g L hl).hom ≫ ofLE _ _ (pulled_mono g v) := by
+  rw [← cancel_mono (pulled g L').arrow, Category.assoc, pulledIso_hom_arrow,
+    ← Functor.map_comp, ofLE_arrow, Category.assoc, ofLE_arrow, pulledIso_hom_arrow]
+
+variable {V : I → Subobject M}
     (he : pulled g (⨅ i, V i : Subobject M) = ⨅ i, pulled g (V i))
     (hm : Mono ((pullback g).map (⨅ i, V i : Subobject M).arrow))
 
@@ -212,6 +221,29 @@ theorem pulledInfIso_hom_arrow :
       (pullback g).map (⨅ i, V i : Subobject M).arrow := by
   simp only [pulledInfIso, Iso.trans_hom, Category.assoc, Subobject.isoOfEq, ofLE_arrow,
     pulledIso_hom_arrow]
+
+end
+
+section
+
+open CategoryTheory.Subobject hiding pullback
+
+variable (g : T ⟶ Y) {U V : I → Subobject M} (h : U ≤ V)
+    (hu : pulled g (⨅ i, U i : Subobject M) = ⨅ i, pulled g (U i))
+    (hv : pulled g (⨅ i, V i : Subobject M) = ⨅ i, pulled g (V i))
+    (hm : Mono ((pullback g).map (⨅ i, V i : Subobject M).arrow))
+
+local notation "incl" =>
+  ((fun i ↦ pulled_mono g (h i)) : (fun i ↦ pulled g (U i)) ≤ (fun i ↦ pulled g (V i)))
+
+/-- Naturality of pullback for inclusions of intersections. -/
+@[reassoc]
+theorem map_ofLE_pulledInfIso_hom
+    (hn : Mono ((pullback g).map (⨅ i, U i : Subobject M).arrow)) :
+    (pullback g).map (ofLE _ _ (iInf_mono h)) ≫ (pulledInfIso g hv hm).hom =
+      (pulledInfIso g hu hn).hom ≫ ofLE _ _ (iInf_mono (incl)) := by
+  simp only [pulledInfIso, Iso.trans_hom, map_ofLE_pulledIso_hom_assoc g (iInf_mono h) hn hm,
+    Subobject.isoOfEq, Category.assoc, ofLE_comp_ofLE]
 
 end
 
