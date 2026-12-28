@@ -28,11 +28,6 @@ variable {S : Scheme.{u}} {J : GrothendieckTopology Scheme.{u}}
     {U V W : Over S} {P : Sheaf.Torsor (G.over U)} {Q : Sheaf.Torsor (G.over V)}
     {R : Sheaf.Torsor (G.over W)}
 
-/-- All the weights of a torsor over the slice of a scheme. -/
-abbrev weights (P : Sheaf.Torsor (G.over U)) : Discrete M ⥤ U.left.Modules :=
-  (χ.overScheme U).weightFunctor hJ hZ
-    (Sheaf.Torsor.restrict (J.over U.left) U.iteratedSliceBackward P)
-
 variable (a : V ⟶ U) (f : Q ⟶ (Sheaf.Torsor.overMapPullback a).obj P)
 
 local notation "r " φ:arg => restrictMap (J.over V.left) V.iteratedSliceBackward φ

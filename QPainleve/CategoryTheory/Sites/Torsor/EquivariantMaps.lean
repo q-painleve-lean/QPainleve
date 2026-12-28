@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.Torsor.WithMap.Basic
-public import Mathlib.CategoryTheory.Bicategory.Grothendieck
+public import QPainleve.CategoryTheory.Sites.Torsor.Projection
 
 /-!
 # Equivariant maps as a presheaf on the category of torsors
@@ -75,14 +74,6 @@ theorem restrictAlong_def (f : P ⟶ Q) (t : X.Maps Q) :
 section Total
 
 variable {A B : ∫ᶜ (torsorWithMapPseudofunctor X)}
-
-/-- On total categories the projection keeps exactly the underlying torsor map. -/
-@[simp↓] theorem map_torsorWithMapForget_fiber (f : A ⟶ B) :
-    ((Pseudofunctor.CoGrothendieck.map (torsorWithMapForget X)).map f).fiber =
-      f.fiber.left := by
-  erw [Pseudofunctor.CoGrothendieck.map_map_fiber,
-    torsorWithMapForget_naturality_hom_toNatTrans_app X f.base.op.toLoc B.fiber]
-  exact Category.comp_id _
 
 local notation "π₀" => Pseudofunctor.CoGrothendieck.map (torsorWithMapForget X)
 

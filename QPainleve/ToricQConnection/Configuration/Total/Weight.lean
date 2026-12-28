@@ -6,16 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Configuration.Pullback
-public import QPainleve.CategoryTheory.Sites.Torsor.EquivariantMaps
+public import QPainleve.CategoryTheory.Sites.Torsor.Projection
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Total
-public import QPainleve.ToricQConnection.Configuration.Period
 
 /-!
-# Weight lines and period characters on the total category of configurations
+# Weight lines on the total category of configurations
 
 The weight attached to a boundary label comes with a trivialization.
-The normalized section and the period character are compatible with
-every arrow over a change of base.
+The normalized section is compatible with every arrow over a change of base.
 -/
 
 public noncomputable section
@@ -70,14 +68,6 @@ theorem weight_isStronglyCartesian :
     Functor.IsStronglyCartesian (Pseudofunctor.CoGrothendieck.forget modulesPseudofunctor)
       f.base.left ((L m).map f) :=
   (χ).totalWeight_isStronglyCartesian hJ hZ m ((π₀).map f)
-
-include f in
-/-- Period characters are compatible with the map on global units. -/
-theorem periods_map :
-    periods k o v d roots X.fiber =
-      (Units.map f.base.left.appTop.hom.toMonoidHom).comp (periods k o v d roots Y.fiber) :=
-  (periods_eq_of_hom k o v d roots f.fiber).trans
-    (periods_overMapPullback k o v d roots Y.fiber f.base)
 
 /-- Boundary evaluations trivialize the corresponding weight functors compatibly
 with all pullbacks. -/

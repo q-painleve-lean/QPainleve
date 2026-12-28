@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Configuration.Evaluation
+public import Mathlib.CategoryTheory.Bicategory.Grothendieck
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 import QPainleve.Geometry.Toric.CharacterTorus.Center.Period
 
@@ -164,6 +165,18 @@ theorem periods_overMapPullback :
     (Sheaf.Torsor.mapOrigin a A.left T p)).symm) r
 
 end BaseChange
+
+open scoped CategoryTheory.Pseudofunctor.CoGrothendieck
+
+variable {X Y : ∫ᶜ (configurationStack k o v d roots)} (f : X ⟶ Y)
+
+include f in
+/-- Period characters are compatible with the map on global units. -/
+theorem periods_map :
+    periods k o v d roots X.fiber =
+      (Units.map f.base.left.appTop.hom.toMonoidHom).comp (periods k o v d roots Y.fiber) :=
+  (periods_eq_of_hom k o v d roots f.fiber).trans
+    (periods_overMapPullback k o v d roots Y.fiber f.base)
 
 /-- On the chart the global character is the signed inverse period map. -/
 @[simp] theorem periods_chart (x : U ⟶ centerScheme k v d roots) :
