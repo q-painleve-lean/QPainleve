@@ -32,8 +32,9 @@ include ht hQ
 so does every stage, including the upper endpoint. -/
 theorem IsScalarFlag.iSup_inf_maxGenEigenspace (H : IsScalarFlag T c d Q P F)
     (k : Fin (n + 1)) : (⨆ j, F k ⊓ T.maxGenEigenspace (a j)) = F k := by
-  have he := H.eq_sup_iSup_inf_maxGenEigenspace hu hn
-    (le_map_sup_of_iSup_inf_maxGenEigenspace hu ht hQ) k
+  have he := H.eq_sup_iSup_inf_maxGenEigenspace k (fun i _ ↦ hn i)
+    (fun _ _ _ _ h ↦ hu h)
+    (fun i _ ↦ le_map_sup_of_iSup_inf_maxGenEigenspace (b i) (fun _ h ↦ hu h) ht hQ)
   have hl : Q ≤ ⨆ j, F k ⊓ T.maxGenEigenspace (a j) :=
     hQ.ge.trans (iSup_mono fun j ↦ inf_le_inf_right _ (H.mem_Icc k).1)
   exact (sup_eq_right.mpr hl).symm.trans he.symm
@@ -48,7 +49,7 @@ def scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
       ∀ j, {G // IsScalarFlag T c (fun i ↦ if b i = j then d i else 0)
         (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j)) G} where
   toFun F j := ⟨_, F.property.primary hn j (fun _ h ↦ hu h)
-    (le_map_sup_of_iSup_inf_maxGenEigenspace hu ht hQ j)⟩
+    (le_map_sup_of_iSup_inf_maxGenEigenspace j (fun _ h ↦ hu h) ht hQ)⟩
   invFun G := ⟨fun k ↦ ⨆ j, (G j).val k, by
     have H := IsScalarFlag.iSup (fun j ↦ (G j).property)
       ((T.iSupIndep_maxGenEigenspace_of_isUnit_sub hu).mono fun _ ↦ inf_le_right)

@@ -34,19 +34,15 @@ theorem Module.End.baseChange_genEigenspace_le (S : Type*) [CommRing S] [Algebra
     ← LinearMap.baseChange_sub, ← LinearMap.baseChange_pow, LinearMap.baseChange_tmul,
     hx, tmul_zero]
 
-/-- On a sum of primary parts with pairwise unit differences, taking
-the specified part commutes with arbitrary scalar extension. This
-assertion about images needs no tensor injectivity. -/
+/-- On a sum of primary parts, restriction to a component commutes
+with scalar extension if the differences become units in the target.
+This assertion about images needs no tensor injectivity. -/
 theorem Submodule.baseChange_inf_maxGenEigenspace (S : Type*) [CommRing S] [Algebra R S]
-    (hu : Pairwise fun i j ↦ IsUnit (a i - a j))
+    (hu : Pairwise fun i j ↦ IsUnit (algebraMap R S (a i) - algebraMap R S (a j)))
     (he : (⨆ i, P ⊓ T.maxGenEigenspace (a i)) = P) (j : ι) :
     (P ⊓ T.maxGenEigenspace (a j)).baseChange S =
-      P.baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)) := by
-  have hi : Pairwise fun i j ↦ IsUnit (algebraMap R S (a i) - algebraMap R S (a j)) := by
-    intro i j h
-    rw [← map_sub]
-    exact (hu h).map _
-  exact (baseChange_gc R M S).l_inf_of_iSupIndep
+      P.baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)) :=
+  (baseChange_gc R M S).l_inf_of_iSupIndep
     (iSupIndep_maxGenEigenspace_of_isUnit_sub (T.baseChange S)
-      (a := fun i ↦ algebraMap R S (a i)) hi) he
-    (fun i ↦ T.baseChange_genEigenspace_le S _ ⊤) j
+      (a := fun i ↦ algebraMap R S (a i)) hu) he
+    (fun i ↦ T.baseChange_genEigenspace_le S (a i) ⊤) j

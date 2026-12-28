@@ -18,7 +18,7 @@ variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
     {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ} {P Q : Submodule R M}
     {F : Fin (n + 1) → Submodule R M}
     {a : ι → R} {b : Fin n → ι}
-    (hu : Pairwise fun i j ↦ IsUnit (a i - a j)) (hn : ∀ i, IsNilpotent (c i - a (b i)))
+    (hn : ∀ i, IsNilpotent (c i - a (b i)))
 
 namespace IsScalarFlag
 
@@ -56,24 +56,27 @@ theorem le_sup_primary (i : Fin n) (hn : ∀ t, t ≤ i → IsNilpotent (c t - a
     exact .inl hk'
   · exact .inr (hk'.isUnit_sub_of_isUnit_sub (hu k hlt hk))
 
-variable
-    (hQ : ∀ j, Q ≤ Q.map (T - a j • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a j))
-
-include hu hn hQ
-
 /-- Recover every stage of a scalar flag from the intersections with
 its primary components, together with the original bottom submodule. -/
-theorem eq_sup_iSup_inf_maxGenEigenspace (k : Fin (n + 1)) :
+theorem eq_sup_iSup_inf_maxGenEigenspace (k : Fin (n + 1))
+    (hn : ∀ i : Fin n, i.succ ≤ k → IsNilpotent (c i - a (b i)))
+    (hu : ∀ i : Fin n, i.succ ≤ k → ∀ t, t < i → b t ≠ b i → IsUnit (a (b t) - a (b i)))
+    (hQ : ∀ i : Fin n, i.succ ≤ k →
+      Q ≤ Q.map (T - a (b i) • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a (b i))) :
     F k = Q ⊔ ⨆ j, F k ⊓ T.maxGenEigenspace (a j) := by
   refine le_antisymm ?_ (sup_le (H.mem_Icc k).1 (iSup_le fun _ ↦ inf_le_left))
   induction k using Fin.induction with
   | zero => rw [H.first]; exact le_sup_left
   | succ i ih =>
     have h := H.monotone (Fin.castSucc_le_succ i)
-    have he := H.le_sup_primary i (fun t _ ↦ hn t) (fun _ _ h ↦ hu h) (hQ (b i))
+    have he := H.le_sup_primary i (fun t ht ↦ hn t (Fin.succ_le_succ_iff.mpr ht))
+      (hu i le_rfl) (hQ i le_rfl)
+    have ih' := ih (fun t ht ↦ hn t (ht.trans (Fin.castSucc_le_succ i)))
+      (fun t ht ↦ hu t (ht.trans (Fin.castSucc_le_succ i)))
+      (fun t ht ↦ hQ t (ht.trans (Fin.castSucc_le_succ i)))
     have hh : F i.succ = F i.castSucc ⊔ (F i.succ ⊓ T.maxGenEigenspace (a (b i))) := by
       rw [inf_comm, ← sup_inf_assoc_of_le _ h, inf_eq_right.mpr he]
-    refine hh.le.trans (sup_le (ih.trans (sup_le_sup le_rfl
+    refine hh.le.trans (sup_le (ih'.trans (sup_le_sup le_rfl
       (iSup_mono fun j ↦ inf_le_inf_right _ h))) ?_)
     exact le_sup_of_le_right (le_iSup (fun j ↦ F i.succ ⊓ T.maxGenEigenspace (a j)) (b i))
 

@@ -39,16 +39,16 @@ theorem inf_maxGenEigenspace_le_map_of_isUnit (hQ : Q ≤ Q.comap T) (hu : IsUni
   obtain ⟨y, hy⟩ := genEigenspace_le_of_range_le le_rfl hu ⊤ ht
   exact ⟨y, y.property, congrArg Subtype.val hy⟩
 
-/-- A stable sum of primary parts satisfies the lifting condition for
-each centre of the decomposition. -/
+/-- A stable sum of primary parts satisfies the lifting condition at
+a centre separated by a unit from the other centres. -/
 theorem le_map_sup_of_iSup_inf_maxGenEigenspace {ι : Type*} {r : ι → R}
-    (hu : Pairwise fun i j ↦ IsUnit (r i - r j)) (hQ : Q ≤ Q.comap T)
-    (he : (⨆ i, Q ⊓ T.maxGenEigenspace (r i)) = Q) (j : ι) :
+    (j : ι) (hu : ∀ i, i ≠ j → IsUnit (r i - r j)) (hQ : Q ≤ Q.comap T)
+    (he : (⨆ i, Q ⊓ T.maxGenEigenspace (r i)) = Q) :
     Q ≤ Q.map (T - r j • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (r j) := by
   refine he.ge.trans (iSup_le fun i ↦ ?_)
   by_cases hij : i = j
   · subst i
     exact le_sup_of_le_right inf_le_right
-  · exact le_sup_of_le_left (inf_maxGenEigenspace_le_map_of_isUnit hQ (hu hij))
+  · exact le_sup_of_le_left (inf_maxGenEigenspace_le_map_of_isUnit hQ (hu i hij))
 
 end Submodule
