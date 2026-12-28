@@ -35,7 +35,7 @@ variable {Y T : Scheme.{u}} {I D : Type*} {n : I → ℕ}
       c i ≫ a = globalSectionsSmul _ u ≫ ε (pullback f) ≫ (pullback f).map (b i) ∧
         ∀ r, s i r = f.appTop (t i r) * u)
 
-local notation "F" => baseChange (w := w) (d := d) f a hp hbt
+local notation "F" => rescaledBaseChange (w := w) (d := d) f a hp hbt
 
 variable (X : Ordered j w b t d) (i : I)
 
@@ -45,9 +45,9 @@ def baseChangeGradeIso : (pullback f).obj (grade X i) ≅ grade ((F).obj X) i :=
   ((presentation X i).pulledPresentation f (X.property.steps.injective f i 0)).isoInduced
     (presentation ((F).obj X) i) (Iso.refl _)
     ((Subobject.map_id _).trans (((presentation X i).pulledPresentation_Z f _).trans
-      (baseChange_filtration f a hp hbt X i 0).symm))
+      (rescaledBaseChange_filtration f a hp hbt X i 0).symm))
     ((Subobject.map_id _).trans (((presentation X i).pulledPresentation_B f _).trans
-      (baseChange_filtration f a hp hbt X i 1).symm))
+      (rescaledBaseChange_filtration f a hp hbt X i 1).symm))
 
 theorem mapsTo_baseChangeGradeIso :
     ((presentation X i).pulledPresentation f (X.property.steps.injective f i 0)).MapsTo
@@ -68,7 +68,7 @@ a nonflat base and with repeated scalar values. -/
   apply (P.mapIso_preimage_eq_iff
     (presentation ((F).obj X) i) (Iso.refl _) _ _ _ _).mp
   refine (Subobject.map_id _).trans ?_
-  erw [← pulled_preimage, preimage_gradeFlag, preimage_gradeFlag, baseChange_flag]
+  erw [← pulled_preimage, preimage_gradeFlag, preimage_gradeFlag, rescaledBaseChange_flag]
 
 /-- If the operator on one ray is scaled by a section, the induced action
 on the degree-zero quotient is scaled by the same section. -/

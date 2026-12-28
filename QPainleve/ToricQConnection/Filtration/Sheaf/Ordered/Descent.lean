@@ -44,6 +44,8 @@ variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
     (hbt : ∀ l i, ∃ u : Γ(T l, ⊤)ˣ,
       c l i ≫ a l = globalSectionsSmul _ ↑u ≫ ε (pullback (f l)) ≫ (pullback (f l)).map (b i) ∧
         ∀ r, s l i r = (f l).appTop (t i r) * ↑u)
+    (hb : ∀ l i, c l i ≫ a l = ε (pullback (f l)) ≫ (pullback (f l)).map (b i))
+    (ht : ∀ l i r, (f l).appTop (t i r) = s l i r)
     (w : D → I → ℤ) (d : ∀ i, Fin (n i) → ℕ) (X : RayDiagram n A) [X.W.X.IsQuasicoherent]
 
 include hf in
@@ -80,11 +82,10 @@ theorem isOrdered_iff_forall_mapLabelled :
     erw [Action.operator_map (f l) X.W] at Hi
     exact Hi
 
-include hf hp hbt
-
+include hf hp hbt in
 /-- Flat fpqc detection allows different boundary normalizations on
 each member of the cover. The units are only required to exist. -/
-theorem isOrdered_iff_forall_baseChange :
+theorem isOrdered_iff_forall_baseChange_rescale :
     IsOrdered j w b t d X ↔ ∀ l, IsOrdered (k l) w (c l) (s l) d
       (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) := by
   rw [isOrdered_iff_forall_mapLabelled f hf]
@@ -93,5 +94,15 @@ theorem isOrdered_iff_forall_baseChange :
   refine (IsOrdered.restrict_iff (j := fun m ↦ k l m ≫ a l)
     (b := fun i ↦ c l i ≫ a l) (a l) (fun _ ↦ rfl) (fun _ ↦ rfl) _).trans ?_
   exact isOrdered_iff_of_normalization (hp l) (hbt l)
+
+include hf hp hb ht in
+/-- Detect ordered conditions with the strict comparisons used by descent
+of labelled modules. The comparison unit on every ray is one. -/
+theorem isOrdered_iff_forall_baseChange :
+    IsOrdered j w b t d X ↔ ∀ l, IsOrdered (k l) w (c l) (s l) d
+      (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) :=
+  isOrdered_iff_forall_baseChange_rescale f hf a hp (fun l i ↦
+    ⟨1, by rw [Units.val_one, globalSectionsSmul_one, Category.id_comp, hb],
+      fun r ↦ by rw [Units.val_one, mul_one, ht]⟩) w d X
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
