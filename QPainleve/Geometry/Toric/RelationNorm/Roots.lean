@@ -33,6 +33,14 @@ theorem mem_sameRayRoots_iff [DecidableEq I] (x : K) :
   rw [sameRayRoots, Set.mem_ofPred_eq]
   congr!
 
+/-- A difference of distinct labels has a nonzero coefficient at its first label. -/
+@[simp] theorem zero_notMem_sameRayRoots : 0 ∉ sameRayRoots v := by
+  classical
+  intro h
+  obtain ⟨i, j, hij, _, e⟩ := (mem_sameRayRoots_iff v _).mp h
+  have he := congrFun e i
+  simp [hij] at he
+
 variable [hN : Nonempty (Module.Basis (Fin 2) ℤ N)]
 
 /-- Relations of norm two. The auxiliary basis is immaterial by `mem_relationRoots_iff`. -/

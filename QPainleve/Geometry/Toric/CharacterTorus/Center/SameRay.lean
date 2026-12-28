@@ -28,7 +28,9 @@ variable {N I : Type*} [AddCommGroup N] [Fintype I] (v : I → N)
 
 local notation "K" => LinearMap.ker (Fintype.linearCombination ℤ v)
 
-variable {R : Type*} [CommRing R] (t : I → Rˣ) (q : Rˣ)
+section Separation
+
+variable {R : Type*} [Ring R] (t : I → Rˣ) (q : Rˣ)
 
 /-- The translates of centers on the same ray are pairwise disjoint, including
 the translates of a single center by different powers. -/
@@ -42,6 +44,21 @@ theorem sameRaySeparated_iff :
     SameRaySeparated v t q ↔
       ∀ i j, v i = v j → ∀ m n : ℤ, (i, m) ≠ (j, n) →
         IsUnit ((↑(t i * q ^ m) : R) - ↑(t j * q ^ n)) := Iff.rfl
+
+omit [AddCommGroup N] [Fintype I] in
+/-- Separation persists under a homomorphism of base rings. -/
+theorem SameRaySeparated.map {v : I → N} {t : I → Rˣ} {q : Rˣ} (hs : SameRaySeparated v t q)
+    {S : Type*} [Ring S] (f : R →+* S) :
+    SameRaySeparated v (fun i ↦ Units.map f.toMonoidHom (t i)) (Units.map f.toMonoidHom q) := by
+  intro i j hv m n hne
+  have h := (hs i j hv m n hne).map f
+  rw [map_sub] at h
+  rw [← map_zpow, ← map_zpow, ← map_mul, ← map_mul]
+  exact h
+
+end Separation
+
+variable {R : Type*} [CommRing R] (t : I → Rˣ) (q : Rˣ)
 
 variable (d : (Fintype.linearCombination ℤ v).ker)
 local notation "z" => (SplitTorus.periodMap v t (ofAdd d))
@@ -94,17 +111,6 @@ theorem SameRaySeparated.isUnit_div_sub_zpow {v : I → N} {t : I → Rˣ} {q : 
   rw [zpow_zero, mul_one, sub_mul, ← Units.val_mul, ← Units.val_mul,
     mul_comm (t i), mul_assoc, mul_inv_cancel, mul_one, ← div_eq_mul_inv] at he
   exact he
-
-omit [AddCommGroup N] [Fintype I] in
-/-- Separation persists under a homomorphism of base rings. -/
-theorem SameRaySeparated.map {v : I → N} {t : I → Rˣ} {q : Rˣ} (hs : SameRaySeparated v t q)
-    {S : Type*} [CommRing S] (f : R →+* S) :
-    SameRaySeparated v (fun i ↦ Units.map f.toMonoidHom (t i)) (Units.map f.toMonoidHom q) := by
-  intro i j hv m n hne
-  have h := (hs i j hv m n hne).map f
-  rw [map_sub] at h
-  rw [← map_zpow, ← map_zpow, ← map_mul, ← map_mul]
-  exact h
 
 /-- With the normal-period condition in force, same-ray exclusions are
 equivalent to separation, even for an empty family. -/

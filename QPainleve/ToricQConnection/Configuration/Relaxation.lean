@@ -310,21 +310,9 @@ theorem essImage_weaken_iff_geometric :
           Subgroup.zpowers (Units.map f.toMonoidHom (normalPeriod k o v d r E)) := by
   rw [essImage_weaken_iff, admissible_iff_geometric]
   refine forall_congr' fun L ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun f ↦ ?_
-  have h₀ := (admissible_iff _).mp ((periods_admissible k o v d r E).map f)
-  rw [admissible_iff, and_iff_right h₀.1]
-  refine ⟨fun hs α hα ↦ hs α hα.1, fun hs α hα ↦ ?_⟩
-  by_cases hm : α ∈ r
-  · exact h₀.2 α hm
-  · exact hs α ⟨hα, hm⟩
-
-/-- Over the base allowing all root walls, the periodic problem is recovered
-by imposing the geometric root conditions alone. -/
-theorem essImage_periodic_iff (A : TorsorWithMap ((Ω) ∅) U) :
-    (weaken k o v d (Set.empty_subset (relationRoots v)) U).essImage A ↔
-      ∀ (L : Type u) [Field L] [IsAlgClosed L] (f : Γ(U.left, ⊤) →+* L),
-        ∀ α ∈ relationRoots v, Units.map f.toMonoidHom (periods k o v d ∅ A (ofAdd α)) ∉
-          Subgroup.zpowers (Units.map f.toMonoidHom (normalPeriod k o v d ∅ A)) := by
-  simpa only [Set.sdiff_empty] using
-    essImage_weaken_iff_geometric k o v d (Set.empty_subset (relationRoots v)) A
+  rw [admissible_iff_of_additional_roots ((periods_admissible k o v d r E).map f)]
+  simp only [isUnit_iff_ne_zero, sub_ne_zero, ne_eq, Units.val_inj, Subgroup.mem_zpowers_iff,
+    not_exists, MonoidHom.comp_apply, normalPeriod]
+  exact forall_congr' fun α ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ne_comm
 
 end QPainleve.ToricQConnection.configurationStack
