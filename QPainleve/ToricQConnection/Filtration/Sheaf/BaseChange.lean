@@ -39,7 +39,7 @@ variable {L : D → Y.Modules} {K : D → T.Modules}
 /-- Pullback carries a family of steps to the family of pullback images. -/
 theorem mapLabelled_step {G : Type*} (X : Labelled I G A) :
     ((pullback f).mapLabelled.obj X).step = fun i n ↦ pulled f (X.step i n) :=
-  funext fun i ↦ funext fun n ↦ pullback_imageStep f (X.step i n)
+  funext fun i ↦ funext fun n ↦ (pulled_eq_imageSubobject f (X.step i n)).symm
 
 include hp hq hc in
 /-- Surjectivity on each family of homogeneous elements suffices for base change. -/
@@ -88,7 +88,7 @@ local notation "F" => baseChange (w := w) (d := d) (e := e) f a p hp hq hc
 /-- After any base change the steps are the images of their pullbacks. -/
 @[simp] theorem baseChange_step (X : Filtered j w q c d e) (i : I) (n : ℤ) :
     ((F).obj X).obj.step i n = pulled f (X.obj.step i n) :=
-  pullback_imageStep f (X.obj.step i n)
+  (pulled_eq_imageSubobject f (X.obj.step i n)).symm
 
 /-- Underlying maps are obtained by ordinary pullback. -/
 @[simp] theorem baseChange_map_hom {X Z : Filtered j w q c d e} (g : X ⟶ Z) :

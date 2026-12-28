@@ -45,7 +45,8 @@ variable {I G}
     ((A.labelledMap I G f).obj M).W = (A.reindex f).obj M.W := by rfl
 
 @[simp] theorem labelledMap_obj_step (f : X ⟶ Y) (M : Labelled I G (A.obj X).X) (i : I) (n : G) :
-    ((A.labelledMap I G f).obj M).step i n = (F.map f).toFunctor.imageStep (M.step i n) := by rfl
+    ((A.labelledMap I G f).obj M).step i n =
+      imageSubobject ((F.map f).toFunctor.map (M.step i n).arrow) := by rfl
 
 @[simp] theorem labelledMap_map_iso (f : X ⟶ Y) {M N : Labelled I G (A.obj X).X} (g : M ⟶ N) :
     ((A.labelledMap I G f).map g).iso = (A.reindex f).mapIso g.iso := by rfl

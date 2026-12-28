@@ -33,10 +33,13 @@ variable [MonoidalCategory C] [MonoidalCategory D] [F.LaxMonoidal]
 /-- Transport a module by the lax monoidal functor and its steps by images. -/
 @[expose, simps! obj_W obj_step map_iso]
 def mapLabelled : Mod.Labelled I G A ⥤ Mod.Labelled I G (F.obj A) where
-  obj M := ⟨(F.mapMod A).obj M.W, fun i n ↦ F.imageStep (M.step i n)⟩
+  obj M :=
+    let step : I → G → Subobject (F.obj M.W.X) := fun i n ↦
+      imageSubobject (F.map (M.step i n).arrow)
+    ⟨(F.mapMod A).obj M.W, step⟩
   map g := ⟨(F.mapMod A).mapIso g.iso,
     fun i n ↦ (F.imageSubobject_map_mapIsoToOrderIso ((Mod.forget A).mapIso g.iso) _).symm.trans
-      (congrArg (fun U ↦ F.imageStep U) (g.map_step i n))⟩
+      (congrArg (fun U : Subobject _ ↦ imageSubobject (F.map U.arrow)) (g.map_step i n))⟩
   map_id X := Mod.Labelled.Arrow.ext (Iso.ext (Mod.hom_ext _ _ (F.map_id X.W.X)))
   map_comp g h := Mod.Labelled.Arrow.ext (Iso.ext (Mod.hom_ext _ _
     (F.map_comp g.iso.hom.hom h.iso.hom.hom)))

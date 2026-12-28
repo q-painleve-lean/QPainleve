@@ -45,17 +45,19 @@ theorem existsUnique_hom_iff_forall_pullLabelled {G : Type*} {X Z : Labelled I G
   · intro h l
     apply (he l).mpr
     intro i n
-    change Subobject.mapIsoToOrderIso _ ((pullback (f l)).imageStep (X.step i n)) =
-      (pullback (f l)).imageStep (Z.step i n)
-    rw [pullback_imageStep, pullback_imageStep]
+    change Subobject.mapIsoToOrderIso _
+        (Limits.imageSubobject ((pullback (f l)).map (X.step i n).arrow)) =
+      Limits.imageSubobject ((pullback (f l)).map (Z.step i n).arrow)
+    rw [← pulled_eq_imageSubobject, ← pulled_eq_imageSubobject]
     exact (mapIso_iff_pulled f hf _ _ _).mp (h i n) l
   · intro h i n
     apply (mapIso_iff_pulled f hf _ _ _).mpr
     intro l
     have H := (he l).mp (h l) i n
-    change Subobject.mapIsoToOrderIso _ ((pullback (f l)).imageStep (X.step i n)) =
-      (pullback (f l)).imageStep (Z.step i n) at H
-    rw [pullback_imageStep, pullback_imageStep] at H
+    change Subobject.mapIsoToOrderIso _
+        (Limits.imageSubobject ((pullback (f l)).map (X.step i n).arrow)) =
+      Limits.imageSubobject ((pullback (f l)).map (Z.step i n).arrow) at H
+    rw [← pulled_eq_imageSubobject, ← pulled_eq_imageSubobject] at H
     exact H
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

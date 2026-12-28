@@ -29,10 +29,6 @@ theorem imageSubobject_map_mapIsoToOrderIso {M N : C} (e : M ≅ N) (U : Subobje
   apply Subobject.map_imageSubobject_of_iso (F.mapIso (Subobject.mapIsoToOrderIsoObjIso e U))
   rw [mapIso_hom, mapIso_hom, ← map_comp, Subobject.mapIsoToOrderIsoObjIso_hom_arrow, map_comp]
 
-/-- Image of a subobject after applying a functor. -/
-abbrev imageStep {M : C} (U : Subobject M) [HasImage (F.map U.arrow)] : Subobject (F.obj M) :=
-  imageSubobject (F.map U.arrow)
-
 /-- Compute the image of the mapped inclusion using its original representative. -/
 @[simp] theorem imageSubobject_map_mk_arrow [HasImages D] [HasEqualizers D]
     {A M : C} (m : A ⟶ M) [Mono m] :
