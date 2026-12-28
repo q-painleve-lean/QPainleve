@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Pullback.Basic
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Evaluation
-import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 
 /-! # Evaluation of weight lines under pullback -/
 
