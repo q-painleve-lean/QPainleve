@@ -80,16 +80,6 @@ theorem isUnit_eval_derivative_iff (i : ι) :
   classical
   simp [eval_derivative_normFromRoots, IsUnit.mul_iff, IsUnit.prod_iff]
 
-variable {n : ℕ} (r : Fin n → R) (l : R)
-
-/-- Pull out the marked linear factor. -/
-theorem normFromRoots_snoc :
-    normFromRoots k (Fin.snoc r l) =
-      C (k ^ 3) * ((X - C l) * ∏ i, (X - C (r i))) := by
-  rw [normFromRoots_def, Fin.prod_univ_castSucc]
-  rw [Fin.snoc_last, mul_comm (X - C l)]
-  simp only [Fin.snoc_castSucc]
-
 end Roots
 
 /-- Existence and uniqueness for the factorized norm are equivalent to
