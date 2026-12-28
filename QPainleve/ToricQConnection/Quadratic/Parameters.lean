@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Quadratic.Degree
 public import QPainleve.Algebra.Polynomial.QuadraticThrough
-import TauCeti.Algebra.Polynomial.BigOperators
 import Mathlib.Algebra.Polynomial.Roots
 import TauCeti.Algebra.Polynomial.LinearFactor.Basic
 
@@ -32,6 +31,11 @@ def quartic : R[X] := C k * ((X - C l) * ∏ i, (X - C (t i)))
 
 /-- Factorized form of the norm. -/
 theorem quartic_def : quartic k l t = C k * ((X - C l) * ∏ i, (X - C (t i))) := by rfl
+
+/-- Specialization keeps the distinguished factor and maps each of the other roots. -/
+@[simp] theorem map_quartic {S : Type*} [CommRing S] (φ : R →+* S) :
+    (quartic k l t).map φ = quartic (φ k) (φ l) (φ ∘ t) := by
+  simp [quartic_def, Polynomial.map_prod, Function.comp_def]
 
 @[simp] theorem eval_quartic_mark : (quartic k l t).eval l = 0 := by
   simp [quartic_def, eval_prod]

@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Polynomial.Degree.Lemmas
 public import Mathlib.Algebra.Polynomial.OfFn
-import TauCeti.Algebra.Polynomial.OfFn
 import TauCeti.Algebra.Polynomial.Eval.Degree
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.FinCases
@@ -50,6 +49,12 @@ theorem natDegree_quadraticThrough_le : (quadraticThrough a b u z).natDegree ≤
   rw [quadraticThrough, ofFn_coeff_eq_val_of_lt _ (by decide)]
   rfl
 
+@[simp] theorem coeff_one_quadraticThrough :
+    (quadraticThrough a b u z).coeff 1 = (z - a - b * (u : R) ^ 2) * (↑u⁻¹ : R) := by
+  classical
+  rw [quadraticThrough, ofFn_coeff_eq_val_of_lt _ (by decide)]
+  rfl
+
 @[simp] theorem coeff_two_quadraticThrough : (quadraticThrough a b u z).coeff 2 = b := by
   classical
   rw [quadraticThrough, ofFn_coeff_eq_val_of_lt _ (by decide)]
@@ -59,6 +64,16 @@ theorem natDegree_quadraticThrough_le : (quadraticThrough a b u z).natDegree ≤
   simp only [quadraticThrough_def, eval_add, eval_mul, eval_C, eval_pow, eval_X]
   rw [mul_assoc, Units.inv_mul, mul_one]
   ring
+
+/-- Specializing the data commutes with interpolation at a unit. -/
+@[simp] theorem map_quadraticThrough {S : Type*} [CommRing S] (φ : R →+* S) :
+    (quadraticThrough a b u z).map φ =
+      quadraticThrough (φ a) (φ b) (Units.map φ u) (φ z) := by
+  rw [quadraticThrough_def, quadraticThrough_def]
+  simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X,
+    Polynomial.map_C]
+  simp only [map_sub, map_mul, map_pow]
+  rfl
 
 /-- Uniqueness with the prescribed data. -/
 theorem eq_quadraticThrough_iff (p : R[X]) :

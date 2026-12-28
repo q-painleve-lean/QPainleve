@@ -40,7 +40,8 @@ theorem modified_def :
 
 /-- The diagonal loses one degree before rescaling, and the second row has degree at most one. -/
 theorem natDegree_modified (ha : P.a.natDegree ≤ 2) (hb : P.b.natDegree ≤ 4) (i j : Fin 2) :
-    (P.modified t i j).natDegree ≤ t.natDegree + if i = 0 ∧ j = 1 then 2 else 1 := by
+    (P.modified t i j).natDegree ≤
+      (if i = 0 then t.natDegree else 0) + if i = 0 ∧ j = 1 then 2 else 1 := by
   nontriviality R
   rw [modified_def]
   fin_cases i <;> fin_cases j
@@ -50,9 +51,9 @@ theorem natDegree_modified (ha : P.a.natDegree ≤ 2) (hb : P.b.natDegree ≤ 4)
     exact Nat.sub_le_iff_le_add.mpr (P.natDegree_diagonalEntry ha (by decide))
   · exact natDegree_mul_le.trans
       (Nat.add_le_add_left (P.natDegree_upper (ha.trans (by decide)) hb) _)
-  · change (X - C P.ξ).natDegree ≤ t.natDegree + 1
+  · change (X - C P.ξ).natDegree ≤ 1
     simp
-  · change (C (P.w : R) - C P.correction * (X - C P.ξ)).natDegree ≤ t.natDegree + 1
+  · change (C (P.w : R) - C P.correction * (X - C P.ξ)).natDegree ≤ 1
     exact (natDegree_sub_le _ _).trans (max_le (by simp) ((natDegree_C_mul_le _ _).trans (by simp)))
 
 /-- Cleared change of frame, valid at the marked root itself. -/
