@@ -39,7 +39,7 @@ instance [IsIso e] : IsIso (compareFrame f g e) := by
   infer_instance
 
 /-- The identity frame corresponds to the pullback of the unit map. -/
-theorem compareFrame_id :
+@[simp] theorem compareFrame_id :
     compareFrame f g (𝟙 ((pullback (g ≫ f)).obj (𝟙_ X.Modules))) =
       (pullback g).map (ε (pullback f)) := by
   rw [compareFrame_def, Category.id_comp, Category.assoc, NatTrans.IsMonoidal.unit, comp_ε,

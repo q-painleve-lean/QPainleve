@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Evaluation
-public import QPainleve.CategoryTheory.Sites.Torsor.MapOrigin
 public import QPainleve.AlgebraicGeometry.LineBundle.Frame.Pullback
-import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 
 /-!
 # Pullback of weight lines
@@ -41,7 +39,6 @@ local notation "χ₂" => χ.overScheme V
 local notation "P₁" => P.restrict (J.over U.left) U.iteratedSliceBackward
 local notation "P₂" => Sheaf.Torsor.restrict (J.over V.left) V.iteratedSliceBackward
   (Functor.obj (Sheaf.Torsor.overMapPullback a) P)
-local notation "cmp" => Over.iteratedSliceBackwardNaturalityIso a
 local notation "D" => Over.map a.left
 
 local notation "L" => WeightEvaluation.weightLine χ₁ hJ hZ
@@ -67,32 +64,8 @@ private theorem pulledFrame_map {T T' : Over V.left} (b : T ⟶ T')
     characterFrame_map_hom, pullHom_compareFrame]
   rfl
 
-local notation "G₁" => Functor.obj (U.iteratedSliceBackward.sheafPushforwardContinuous
-  GrpCat (J.over U.left) (GrothendieckTopology.over (J.over S) U)) (G.over U)
 local notation "G₂" => Functor.obj (V.iteratedSliceBackward.sheafPushforwardContinuous
   GrpCat (J.over V.left) (GrothendieckTopology.over (J.over S) V)) (G.over V)
-
-/-- Restricting the acting group along the slice comparison preserves weights. -/
-theorem eval_mapOrigin (T : Over V.left) (g : (G₂).obj.obj (op T)) :
-    (χ₁).eval ((D).obj T) ((G.over U).obj.map ((cmp).inv.app T).op g) m =
-      (χ₂).eval T g m := by
-  erw [overScheme_eval, overScheme_eval]
-  refine (χ.naturality ((cmp).inv.app T).left g m).trans ?_
-  erw [Over.iteratedSliceBackwardNaturalityIso_inv_app_left_left, Hom.id_appTop]
-  rfl
-
-/-- Pull a unit of a given weight back to the torsor on the new base. -/
-def pullUnit (t : (χ₁).EquivariantUnit m P₁) : (χ₂).EquivariantUnit m P₂ where
-  app T p := t.app ((D).obj T) (mapOrigin a P T p)
-  naturality b p := by
-    rw [mapOrigin_map, t.naturality]
-    rfl
-  smul T g p := by rw [mapOrigin_smul, t.smul, eval_mapOrigin]
-
-/-- Pullback evaluates on the same test scheme at the corresponding origin. -/
-@[simp] theorem pullUnit_app (t : (χ₁).EquivariantUnit m P₁) (T : Over V.left)
-    (p : (P₂).sheaf.obj.obj (op T)) :
-    (χ.pullUnit a P m t).app T p = t.app ((D).obj T) (mapOrigin a P T p) := by rfl
 
 private theorem pulledFrame_smul (T : Over V.left) (g : (G₂).obj.obj (op T))
     (p : (P₂).sheaf.obj.obj (op T)) :
@@ -228,7 +201,10 @@ theorem evaluation_weightPullbackIso_iff
     have H := ((χ₂).evaluationEquiv hJ hZ m P₂).injective (Iso.ext h)
     rw [← H, pullUnit_app]
   · intro h
-    rw [show s = χ.pullUnit a P m t from EquivariantUnit.ext (funext fun T ↦ funext (h T))]
+    rw [show s = χ.pullUnit a P m t by
+      apply EquivariantUnit.ext
+      funext T p
+      rw [pullUnit_app, h]]
 
 section Naturality
 
@@ -236,15 +212,6 @@ variable {P} {Q : Sheaf.Torsor (G.over U)} (f : P ⟶ Q)
 local notation "f₁" => Sheaf.Torsor.restrictMap (J.over U.left) U.iteratedSliceBackward f
 local notation "f₂" => Sheaf.Torsor.restrictMap (J.over V.left) V.iteratedSliceBackward
   (CategoryTheory.Functor.map (Sheaf.Torsor.overMapPullback a) f)
-
-/-- Pulling a unit back and precomposing with a torsor map commute. -/
-theorem pullUnit_comp (t : (χ₁).EquivariantUnit m
-    (Q.restrict (J.over U.left) U.iteratedSliceBackward)) :
-    χ.pullUnit a P m (t.comp f₁) = (χ.pullUnit a Q m t).comp f₂ := by
-  apply EquivariantUnit.ext
-  funext T p
-  rw [pullUnit_app, EquivariantUnit.comp_app, EquivariantUnit.comp_app, pullUnit_app,
-    mapOrigin_naturality]
 
 /-- The pullback comparison is natural in morphisms of torsors. -/
 @[reassoc]
@@ -258,13 +225,5 @@ theorem weightPullbackIso_naturality :
   rfl
 
 end Naturality
-
-/-- Descent of a unit of neutral weight commutes with arbitrary base change. -/
-theorem invariantUnit_pullUnit (t : (χ₁).EquivariantUnit 1 P₁) :
-    (χ₂).invariantUnit hJ hZ P₂ (χ.pullUnit a P 1 t) =
-      Units.map a.left.appTop.hom.toMonoidHom ((χ₁).invariantUnit hJ hZ P₁ t) := by
-  refine units_ext_of_coversTop hJ (P₂).coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
-  rw [(χ₂).invariantUnit_spec hJ hZ P₂ _ T p, pullUnit_app]
-  exact ((χ₁).invariantUnit_spec hJ hZ P₁ t ((D).obj T) (mapOrigin a P T p)).symm
 
 end AlgebraicGeometry.Scheme.Modules.WeightEvaluation

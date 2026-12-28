@@ -88,6 +88,30 @@ theorem pullEvaluations_comp {W : Over (Spec (CommRingCat.of k))} (b : W ⟶ V) 
     Iso.hom_inv_id_app_assoc, Functor.map_comp, Category.assoc]
   rfl
 
+section Naturality
+
+variable {P} {Q : Sheaf.Torsor ((configurationGroupSheaf k N).over U)}
+    (f : P ⟶ Q) (g : BoundaryEvaluations k o v Q)
+
+local notation "f₁" => Sheaf.Torsor.restrictMap (fppfTopology.over U.left)
+  U.iteratedSliceBackward f
+local notation "f₂" => Sheaf.Torsor.restrictMap (fppfTopology.over V.left)
+  V.iteratedSliceBackward (CategoryTheory.Functor.map (Sheaf.Torsor.overMapPullback a) f)
+
+omit [Fintype I] in
+/-- Pullback carries an evaluation-preserving torsor map to an evaluation-preserving map. -/
+theorem pullEvaluations_naturality
+    (h : ∀ i, (((WeightEvaluation.overScheme χ U).transport hJ hZ).map f₁).app (.mk ((β) i)) ≫
+      (g i).hom = (e i).hom) (i : I) :
+    (((WeightEvaluation.overScheme χ V).transport hJ hZ).map f₂).app (.mk ((β) i)) ≫
+        (pullEvaluations k o v a Q g i).hom = (pullEvaluations k o v a P e i).hom := by
+  simp only [pullEvaluations_apply, Iso.trans_hom, Functor.mapIso_hom]
+  erw [← Category.assoc, WeightEvaluation.weightPullbackIso_naturality, Category.assoc,
+    ← Functor.map_comp_assoc, h i]
+  rfl
+
+end Naturality
+
 omit [Fintype I] in
 /-- On a test scheme the tuple after base change is read at the corresponding origin. -/
 @[simp] theorem evaluationTuple_pullEvaluations (T : Over V.left)
@@ -139,11 +163,20 @@ theorem boundaryEvaluation_overMapPullback :
   rfl
 
 /-- The comparison takes the new normalized section to the pullback of the old one. -/
-@[reassoc, simp] theorem boundaryEvaluation_inv_weightPullbackIso (i : I) :
+@[simp] theorem boundaryEvaluation_inv_weightPullbackIso (i : I) :
     (ev' i).inv ≫ ((χ).weightPullbackIso hJ hZ a A.left ((β) i)).hom =
       ε F ≫ (F).map (ev i).inv := by
   erw [boundaryEvaluation_overMapPullback, pullEvaluations_apply, Iso.trans_inv,
     Iso.trans_inv, Functor.mapIso_inv, Category.assoc, Iso.inv_hom_id, Category.comp_id, pullback_ε]
+
+/-- Simplify the normalized section comparison inside a right-associated composite. -/
+@[simp] theorem boundaryEvaluation_inv_weightPullbackIso_assoc (i : I)
+    {Z : V.left.Modules}
+    (h : (F).obj (((χ).overScheme U).weightLine hJ hZ ((β) i)
+      (A.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward)) ⟶ Z) :
+    (ev' i).inv ≫ ((χ).weightPullbackIso hJ hZ a A.left ((β) i)).hom ≫ h =
+      ε F ≫ (F).map (ev i).inv ≫ h := by
+  erw [← Category.assoc, boundaryEvaluation_inv_weightPullbackIso, Category.assoc]
 
 section Arrows
 

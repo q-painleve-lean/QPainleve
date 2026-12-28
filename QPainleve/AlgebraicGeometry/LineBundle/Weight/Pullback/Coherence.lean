@@ -49,16 +49,15 @@ private instance {Z : Scheme.{u}} (s : Z ⟶ U.left) (p : (P₁).sheaf.obj.obj (
   infer_instance
 
 private theorem basisAt_congr {Z : Scheme.{u}} {s s' : Z ⟶ U.left} (h : s = s')
-    {X : Over U}
-    (i : U.iteratedSliceBackward.obj (Over.mk s) ⟶ X)
-    (j : U.iteratedSliceBackward.obj (Over.mk s') ⟶ X) (hij : i.left.left = j.left.left)
-    (p : P.sheaf.obj.obj (op X)) :
-    basisAt χ hJ hZ P m s (P.sheaf.obj.map i.op p) ≫
+    (i : Over.mk s ⟶ Over.mk s') (hi : i.left = 𝟙 Z)
+    (p : (P₁).sheaf.obj.obj (op (Over.mk s'))) :
+    basisAt χ hJ hZ P m s ((P₁).sheaf.obj.map i.op p) ≫
       eqToHom (congrArg (fun r ↦ (pullback r).obj L) h) =
-        basisAt χ hJ hZ P m s' (P.sheaf.obj.map j.op p) := by
+        basisAt χ hJ hZ P m s' p := by
   subst s'
-  have e : i = j := Over.OverMorphism.ext (Over.OverMorphism.ext hij)
-  rw [e, eqToHom_refl, Category.comp_id]
+  rw [show i = 𝟙 _ from Over.OverMorphism.ext hi, op_id, CategoryTheory.Functor.map_id,
+    eqToHom_refl, Category.comp_id]
+  rfl
 
 private theorem basisAt_transport {Q : Sheaf.Torsor (G.over U)} (f : P ⟶ Q)
     {Z : Scheme.{u}} (s : Z ⟶ U.left) (p : (P₁).sheaf.obj.obj (op (Over.mk s))) :
@@ -81,46 +80,20 @@ private theorem basisAt_pullback {Z : Scheme.{u}} (s : Z ⟶ V.left)
   simp only [compareFrame_def, Over.mk_hom, Category.assoc, Functor.Monoidal.ε_η_assoc]
   rfl
 
-private theorem unitAt_congr (t : (χ.overScheme U).EquivariantUnit m P₁)
-    {Z : Scheme.{u}} {s s' : Z ⟶ U.left} (h : s = s') {X : Over U}
-    (i : U.iteratedSliceBackward.obj (Over.mk s) ⟶ X)
-    (j : U.iteratedSliceBackward.obj (Over.mk s') ⟶ X) (hij : i.left.left = j.left.left)
-    (p : P.sheaf.obj.obj (op X)) :
-    t.app (Over.mk s) (P.sheaf.obj.map i.op p) =
-      t.app (Over.mk s') (P.sheaf.obj.map j.op p) := by
-  subst s'
-  rw [show i = j from Over.OverMorphism.ext (Over.OverMorphism.ext hij)]
-
 section Identity
 
 local notation "P₀" => Sheaf.Torsor.restrict (J.over U.left) U.iteratedSliceBackward
   (Functor.obj (overMapPullback (𝟙 U)) P)
 local notation "τ" => NatTrans.app (Iso.hom (overMapPullbackId G U)) P
 
-/-- Restriction of a unit along the identity uses the identity comparison of torsors. -/
-theorem pullUnit_id (t : (χ.overScheme U).EquivariantUnit m P₁) :
-    χ.pullUnit (𝟙 U) P m t = t.comp (restrictMap (J.over U.left) U.iteratedSliceBackward τ) := by
-  apply EquivariantUnit.ext
-  funext T p
-  erw [pullUnit_app, EquivariantUnit.comp_app, restrictMap_hom_hom_app,
-    overMapPullbackId_hom_app_hom_hom_app, mapOrigin_def]
-  refine unitAt_congr χ P m t (Category.comp_id T.hom)
-    ((Over.iteratedSliceBackwardNaturalityIso (𝟙 U)).inv.app T)
-    ((Over.mapId U).inv.app (U.iteratedSliceBackward.obj T)) ?_ p
-  rw [Over.iteratedSliceBackwardNaturalityIso_inv_app_left_left]
-  rfl
-
 private theorem basisAt_id {Z : Scheme.{u}} (s : Z ⟶ U.left)
     (p : (P₀).sheaf.obj.obj (op (Over.mk s))) :
     basisAt χ hJ hZ P m (s ≫ 𝟙 U.left) (mapOrigin (𝟙 U) P (Over.mk s) p) ≫
       eqToHom (congrArg (fun r ↦ (pullback r).obj L) (Category.comp_id s)) =
       basisAt χ hJ hZ P m s ((τ).hom.hom.app (op (U.iteratedSliceBackward.obj (Over.mk s))) p) := by
-  erw [overMapPullbackId_hom_app_hom_hom_app, mapOrigin_def]
-  refine basisAt_congr χ hJ hZ P m (Category.comp_id s)
-    ((Over.iteratedSliceBackwardNaturalityIso (𝟙 U)).inv.app (Over.mk s))
-    ((Over.mapId U).inv.app (U.iteratedSliceBackward.obj (Over.mk s))) ?_ p
-  rw [Over.iteratedSliceBackwardNaturalityIso_inv_app_left_left]
-  rfl
+  erw [mapOrigin_id]
+  exact basisAt_congr χ hJ hZ P m (Category.comp_id s)
+    (Over.homMk (𝟙 Z) (by simp)) rfl _
 
 /-- Pullback over the identity induces transport along the identity comparison of torsors. -/
 @[reassoc]
@@ -144,31 +117,6 @@ local notation "P₃" => Sheaf.Torsor.restrict (J.over W.left) W.iteratedSliceBa
   (Functor.obj (overMapPullback (b ≫ a)) P)
 local notation "ρ" => NatTrans.app (Iso.hom (overMapPullbackCompSymm G a b (b ≫ a) rfl)) P
 
-/-- Two successive restrictions of a unit agree with restriction along the composite
-after transport by the composition comparison of torsors. -/
-theorem pullUnit_comp_base (t : (χ.overScheme U).EquivariantUnit m P₁) :
-    (χ.pullUnit b ((overMapPullback a).obj P) m (χ.pullUnit a P m t)).comp
-      (restrictMap (J.over W.left) W.iteratedSliceBackward ρ) =
-        χ.pullUnit (b ≫ a) P m t := by
-  apply EquivariantUnit.ext
-  funext T p
-  erw [EquivariantUnit.comp_app, restrictMap_hom_hom_app, pullUnit_app, pullUnit_app, pullUnit_app]
-  let X := W.iteratedSliceBackward.obj T
-  let c : (Over.map a).obj ((Over.map b).obj X) ⟶ (Over.map (b ≫ a)).obj X :=
-    Over.homMk (𝟙 X.left) (by simp)
-  let i := (Over.iteratedSliceBackwardNaturalityIso a).inv.app (Over.mk (T.hom ≫ b.left))
-  let j := (Over.iteratedSliceBackwardNaturalityIso b).inv.app T
-  let k := (Over.iteratedSliceBackwardNaturalityIso (b ≫ a)).inv.app T
-  have he : (i ≫ (Over.map a).map j ≫ c).left.left = k.left.left := by
-    simp [i, j, k, c]
-    rfl
-  have h := unitAt_congr χ P m t (Category.assoc T.hom b.left a.left)
-    (i ≫ (Over.map a).map j ≫ c) k he p
-  simp only [op_comp, Functor.map_comp] at h
-  erw [overMapPullbackCompSymm_hom_app_hom_hom_app, mapOrigin_def, mapOrigin_def,
-    mapOrigin_def]
-  exact h
-
 private theorem basisAt_comp {Z : Scheme.{u}} (s : Z ⟶ W.left)
     (p : (P₃).sheaf.obj.obj (op (Over.mk s))) :
     basisAt χ hJ hZ P m ((s ≫ b.left) ≫ a.left)
@@ -177,21 +125,9 @@ private theorem basisAt_comp {Z : Scheme.{u}} (s : Z ⟶ W.left)
             ((ρ).hom.hom.app (op (W.iteratedSliceBackward.obj (Over.mk s))) p))) ≫
       eqToHom (congrArg (fun r ↦ (pullback r).obj L) (Category.assoc s b.left a.left)) =
       basisAt χ hJ hZ P m (s ≫ b.left ≫ a.left) (mapOrigin (b ≫ a) P (Over.mk s) p) := by
-  let X := W.iteratedSliceBackward.obj (Over.mk s)
-  let c : (Over.map a).obj ((Over.map b).obj X) ⟶ (Over.map (b ≫ a)).obj X :=
-    Over.homMk (𝟙 X.left) (by simp)
-  let i := (Over.iteratedSliceBackwardNaturalityIso a).inv.app (Over.mk (s ≫ b.left))
-  let j := (Over.iteratedSliceBackwardNaturalityIso b).inv.app (Over.mk s)
-  let k := (Over.iteratedSliceBackwardNaturalityIso (b ≫ a)).inv.app (Over.mk s)
-  have he : (i ≫ (Over.map a).map j ≫ c).left.left = k.left.left := by
-    simp [i, j, k, c]
-    rfl
-  have h := basisAt_congr χ hJ hZ P m (Category.assoc s b.left a.left)
-    (i ≫ (Over.map a).map j ≫ c) k he p
-  simp only [op_comp, Functor.map_comp] at h
-  erw [overMapPullbackCompSymm_hom_app_hom_hom_app, mapOrigin_def, mapOrigin_def,
-    mapOrigin_def]
-  exact h
+  erw [mapOrigin_comp a P b (Over.mk s) p]
+  exact basisAt_congr χ hJ hZ P m (Category.assoc s b.left a.left)
+    (Over.homMk (𝟙 Z) (by simp)) rfl _
 
 /-- Comparison for a composite agrees with transport to the iterated pullback of
 the torsor followed by the two individual weight comparisons. -/

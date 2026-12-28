@@ -7,6 +7,7 @@ module
 
 public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.Torsor.Over
 public import TauCeti.CategoryTheory.Comma.Over.IteratedSlice
+
 /-! # Origins of torsors on iterated slices -/
 
 public section
@@ -57,6 +58,69 @@ theorem mapOrigin_smul (T : Over V.left) (g : (G₂).obj.obj (op T))
       (show (G₁).obj.obj (op ((D).obj T)) from (G.over U).obj.map ((cmp).inv.app T).op g) •
         mapOrigin a P T p :=
   P.map_smul ((cmp).inv.app T).op g p
+
+section Identity
+
+local notation "P₀" => restrict (J.over U.left) U.iteratedSliceBackward
+  (Functor.obj (overMapPullback (𝟙 U)) P)
+
+/-- Over the identity, changing origins is the torsor comparison followed by
+restriction along the identity comparison of test objects. -/
+theorem mapOrigin_id (T : Over U.left) (p : (P₀).sheaf.obj.obj (op T)) :
+    mapOrigin (𝟙 U) P T p =
+      (P₁).sheaf.obj.map (Over.homMk (𝟙 T.left) (by simp) :
+        (Over.map (𝟙 U.left)).obj T ⟶ T).op
+        (((overMapPullbackId G U).hom.app P).hom.hom.app (op (U.iteratedSliceBackward.obj T))
+          p) := by
+  let i := (Over.iteratedSliceBackwardNaturalityIso (𝟙 U)).inv.app T
+  let j := (Over.mapId U).inv.app (U.iteratedSliceBackward.obj T)
+  let c : (Over.map (𝟙 U.left)).obj T ⟶ T := Over.homMk (𝟙 T.left) (by simp)
+  have he : i = U.iteratedSliceBackward.map c ≫ j := by
+    apply Over.OverMorphism.ext
+    apply Over.OverMorphism.ext
+    simp [i, j, c]
+  have h := congrArg (fun z ↦ P.sheaf.obj.map z.op p) he
+  simp only [op_comp, Functor.map_comp] at h
+  erw [overMapPullbackId_hom_app_hom_hom_app, mapOrigin_def]
+  exact h
+
+end Identity
+
+section Composition
+
+variable {W : Over S} (b : W ⟶ V)
+local notation "P₃" => restrict (J.over W.left) W.iteratedSliceBackward
+  (Functor.obj (overMapPullback (b ≫ a)) P)
+local notation "ρ" => NatTrans.app (Iso.hom (overMapPullbackCompSymm G a b (b ≫ a) rfl)) P
+
+/-- Two successive changes of origin agree with the composite after transporting
+the torsor and rebracketing the composite test arrow. -/
+theorem mapOrigin_comp (T : Over W.left) (p : (P₃).sheaf.obj.obj (op T)) :
+    mapOrigin a P ((Over.map b.left).obj T)
+      (mapOrigin b ((overMapPullback a).obj P) T
+        ((ρ).hom.hom.app (op (W.iteratedSliceBackward.obj T)) p)) =
+      (P₁).sheaf.obj.map (Over.homMk (𝟙 T.left) (by simp) :
+        (Over.map a.left).obj ((Over.map b.left).obj T) ⟶ (Over.map (b ≫ a).left).obj T).op
+          (mapOrigin (b ≫ a) P T p) := by
+  let X := W.iteratedSliceBackward.obj T
+  let c : (Over.map a).obj ((Over.map b).obj X) ⟶ (Over.map (b ≫ a)).obj X :=
+    Over.homMk (𝟙 X.left) (by simp)
+  let d : (Over.map a.left).obj ((Over.map b.left).obj T) ⟶ (Over.map (b ≫ a).left).obj T :=
+    Over.homMk (𝟙 T.left) (by simp)
+  let i := (Over.iteratedSliceBackwardNaturalityIso a).inv.app ((Over.map b.left).obj T)
+  let j := (Over.iteratedSliceBackwardNaturalityIso b).inv.app T
+  let k := (Over.iteratedSliceBackwardNaturalityIso (b ≫ a)).inv.app T
+  have he : i ≫ (Over.map a).map j ≫ c = U.iteratedSliceBackward.map d ≫ k := by
+    apply Over.OverMorphism.ext
+    apply Over.OverMorphism.ext
+    simp [i, j, k, c, d]
+    rfl
+  have h := congrArg (fun z ↦ P.sheaf.obj.map z.op p) he
+  simp only [op_comp, Functor.map_comp] at h
+  erw [overMapPullbackCompSymm_hom_app_hom_hom_app, mapOrigin_def, mapOrigin_def, mapOrigin_def]
+  exact h
+
+end Composition
 
 variable {P} {Q : Sheaf.Torsor (G.over U)} (f : P ⟶ Q)
 local notation "f₁" => Sheaf.Torsor.restrictMap (J.over U.left) U.iteratedSliceBackward f
