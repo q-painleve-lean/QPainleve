@@ -22,7 +22,9 @@ open LinearMap Module Function
 
 namespace Submodule
 
-variable {ι Λ K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
+section DivisionRing
+
+variable {ι Λ K M : Type*} [DivisionRing K] [AddCommGroup M] [Module K M]
 
 /-- The diagonal index is defined and nonpositive on all nonzero proper
 subspaces invariant under the operators. For toric modules use the family
@@ -34,8 +36,7 @@ def IsIndexStable (A : Λ → Module.End K M) (P : ι → Submodule K M) : Prop 
       LinearMap.range (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ)) ∧
     diagonalIndex P S ≤ 0
 
-variable {A : Λ → Module.End K M} {B : Λ → Module.End K N}
-    {P : ι → Submodule K M} {Q : ι → Submodule K N}
+variable {A : Λ → Module.End K M} {P : ι → Submodule K M}
 
 theorem isIndexStable_iff :
     IsIndexStable A P ↔
@@ -44,6 +45,20 @@ theorem isIndexStable_iff :
       FiniteDimensional K ((∀ i, S ⧸ (P i).comap S.subtype) ⧸
         LinearMap.range (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ)) ∧
       diagonalIndex P S ≤ 0 := by rfl
+
+/-- The inequality extends to the zero subspace. -/
+theorem IsIndexStable.nonpos (hp : IsIndexStable A P) {S : Submodule K M}
+    (ht : S ≠ ⊤) (hs : ∀ l, S ∈ (A l).invtSubmodule) : diagonalIndex P S ≤ 0 := by
+  by_cases hb : S = ⊥
+  · rw [hb, diagonalIndex_bot]
+  exact (hp S hb ht hs).2.2
+
+end DivisionRing
+
+variable {ι Λ K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
+
+variable {A : Λ → Module.End K M} {B : Λ → Module.End K N}
+    {P : ι → Submodule K M} {Q : ι → Submodule K N}
 
 /-- Stability can equally be tested on nonzero proper quotients. The
 quotient uses the images of the steps. Its cokernel is automatically
@@ -77,13 +92,6 @@ theorem isIndexStable_iff_quotient
     exact ⟨hl, hc, hq⟩
 
 namespace IsIndexStable
-
-/-- The inequality extends to the zero subspace. -/
-theorem nonpos (hp : IsIndexStable A P) {S : Submodule K M}
-    (ht : S ≠ ⊤) (hs : ∀ l, S ∈ (A l).invtSubmodule) : diagonalIndex P S ≤ 0 := by
-  by_cases hb : S = ⊥
-  · rw [hb, diagonalIndex_bot]
-  exact (hp S hb ht hs).2.2
 
 variable [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))]
     (hp : IsIndexStable A P) (hq : IsIndexStable B Q)

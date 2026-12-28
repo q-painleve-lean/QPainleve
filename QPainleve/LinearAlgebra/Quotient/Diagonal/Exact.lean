@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Module.SnakeLemma
-import TauCeti.Algebra.Exact.Pi
+public import QPainleve.LinearAlgebra.Quotient.Pi
 
 /-!
 # Additivity of the diagonal index
@@ -38,16 +38,13 @@ theorem finiteDimensional_ker_pi_mkQ_comap (hf : Injective f)
     (show (LinearMap.piMap fun i ↦ mapQ ((P i).comap f) (P i) f le_rfl) ∘ₗ
       (LinearMap.pi fun i ↦ mkQ ((P i).comap f)) = (LinearMap.pi fun i ↦ mkQ (P i)) ∘ₗ f from rfl)
 
-private theorem surjective_piMap_mapQ (hg : Surjective g) :
-    Surjective (LinearMap.piMap fun i ↦ mapQ (P i) ((P i).map g) g (le_comap_map _ _)) :=
-  Surjective.piMap fun i ↦ mapQ_surjective (P i) _ g (le_comap_map _ _) hg
-
 /-- Pushing a family along a surjection preserves finiteness of the diagonal cokernel. -/
 theorem finiteDimensional_coker_pi_mkQ_map (hg : Surjective g)
     [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))] :
     FiniteDimensional K ((∀ i, N ⧸ (P i).map g) ⧸
       LinearMap.range (LinearMap.pi fun i ↦ mkQ ((P i).map g))) := by
-  exact finiteDimensional_coker₃_of_finiteDimensional_coker₂ (surjective_piMap_mapQ P hg)
+  exact finiteDimensional_coker₃_of_finiteDimensional_coker₂
+    (surjective_piMap_mapQ_map P (fun _ ↦ hg))
     (show (LinearMap.piMap fun i ↦ mapQ (P i) ((P i).map g) g (le_comap_map _ _)) ∘ₗ
       (LinearMap.pi fun i ↦ mkQ (P i)) = (LinearMap.pi fun i ↦ mkQ ((P i).map g)) ∘ₗ g from rfl)
 
@@ -68,11 +65,8 @@ private theorem quotientRows (he : Exact f g) (hg : Surjective g) :
       Exact a b ∧ Injective a ∧ Surjective b ∧ a ∘ₗ A = D ∘ₗ f ∧ b ∘ₗ D = B ∘ₗ g := by
   let a := LinearMap.piMap fun i ↦ mapQ ((P i).comap f) (P i) f le_rfl
   let b := LinearMap.piMap fun i ↦ mapQ (P i) ((P i).map g) g (le_comap_map _ _)
-  have h : Exact a b := Exact.piMap fun i ↦
-    (he.exact_mapQ_iff (q := P i) le_rfl (le_comap_map _ _)).mpr inf_le_right
-  have ha : Injective a := Injective.piMap fun i ↦
-    (mapQ_injective_iff _ (P i) f le_rfl).mpr le_rfl
-  exact ⟨a, b, h, ha, surjective_piMap_mapQ P hg, rfl, rfl⟩
+  exact ⟨a, b, exact_piMap_mapQ P (fun _ ↦ he), injective_piMap_mapQ_comap P (fun _ ↦ f),
+    surjective_piMap_mapQ_map P (fun _ ↦ hg), rfl, rfl⟩
 
 /-- On a short exact sequence there is no index correction for the induced
 families. The two outer diagonals may have infinite dimensional targets. -/
