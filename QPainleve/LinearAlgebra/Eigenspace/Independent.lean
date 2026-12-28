@@ -7,7 +7,6 @@ module
 
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import QPainleve.Algebra.Module.Torsion.PrimaryComponent
-import TauCeti.Algebra.Module.Submodule.RestrictScalars
 
 /-! # Independence of primary components for unit differences -/
 
