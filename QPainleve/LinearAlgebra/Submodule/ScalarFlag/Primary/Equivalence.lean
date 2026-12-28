@@ -72,7 +72,8 @@ def scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
   toFun F j := ⟨_, F.property.primary_of_split hn hQ j (fun _ h ↦ hu h)⟩
   invFun G := ⟨fun k ↦ ⨆ j, (G j).val k, by
     have H := IsScalarFlag.iSup (fun j ↦ (G j).property)
-      (fun i ↦ (T.iSupIndep_maxGenEigenspace_of_isUnit_sub hu).mono (fun _ ↦ inf_le_right) (b i))
+      (fun i _ ↦ (T.iSupIndep_maxGenEigenspace_of_isUnit_sub hu).mono
+        (fun j ↦ ((G j).property.mem_Icc i.succ).2.trans inf_le_right) (b i))
     rwa [hQ, hP] at H⟩
   left_inv F := Subtype.ext (funext fun k ↦
     iSup_inf_maxGenEigenspace hQ F.property.first F.property.monotone F.property.scalar k

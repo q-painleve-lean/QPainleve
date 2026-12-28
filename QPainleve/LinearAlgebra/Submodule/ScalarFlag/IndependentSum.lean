@@ -24,16 +24,23 @@ variable [DecidableEq ι] {b : Fin n → ι}
 include H
 
 private noncomputable def grade (i : Fin n)
-    (hi : Disjoint (B (b i)) (⨆ j, ⨆ _ : j ≠ b i, B j)) :
+    (hi : d i ≠ 0 →
+      Disjoint (G (b i) i.succ) (⨆ j, ⨆ _ : j ≠ b i, G j i.succ)) :
     (⨆ j, G j i.succ).Subquotient (⨆ j, G j i.castSucc) ≃ₗ[R]
-      (G (b i) i.succ).Subquotient (G (b i) i.castSucc) :=
-  iSupGradeEquiv (b i) (fun j ↦ (H j).monotone (Fin.castSucc_le_succ i))
-    (fun j hj ↦ (H j).eq_of_rank_eq_zero (i := i) (ite_eq_right (Ne.symm hj)))
-    (fun j ↦ ((H j).mem_Icc i.succ).2) hi
-
-/-- Assemble the stages by taking sums. At each step only the active
-summand must be disjoint from the other summands. -/
-theorem iSup (hi : ∀ i : Fin n, Disjoint (B (b i)) (⨆ j, ⨆ _ : j ≠ b i, B j)) :
+      (G (b i) i.succ).Subquotient (G (b i) i.castSucc) := by
+  by_cases hz : d i = 0
+  · have h (j : ι) := (H j).eq_of_rank_eq_zero (i := i) (by simp [hz])
+    have hsum : (⨆ j, G j i.succ) = ⨆ j, G j i.castSucc := iSup_congr h
+    have total := Subquotient.subsingleton_iff.mpr hsum.le
+    have active := Subquotient.subsingleton_iff.mpr (h (b i)).le
+    exact LinearEquiv.ofSubsingleton _ _
+  · exact iSupGradeEquiv (b i) (fun j ↦ (H j).monotone (Fin.castSucc_le_succ i))
+      (fun j hj ↦ (H j).eq_of_rank_eq_zero (i := i) (ite_eq_right (Ne.symm hj)))
+      (fun _ ↦ le_rfl) (hi hz)
+/-- Assemble the stages by taking sums. Only a step of positive rank
+requires its active stage to be disjoint from the other stages. -/
+theorem iSup (hi : ∀ i : Fin n, d i ≠ 0 →
+      Disjoint (G (b i) i.succ) (⨆ j, ⨆ _ : j ≠ b i, G j i.succ)) :
     IsScalarFlag T c d (⨆ j, A j) (⨆ j, B j) (fun k ↦ ⨆ j, G j k) where
   first := by simp only [fun j ↦ (H j).first]
   last := by simp only [fun j ↦ (H j).last]
