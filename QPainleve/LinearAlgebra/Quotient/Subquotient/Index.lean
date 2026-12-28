@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 public import Mathlib.Algebra.Module.LinearMap.Index
-import Mathlib.RingTheory.Finiteness.Finsupp
 
 /-!
 # Index of a diagonal via a finite interval
@@ -38,24 +37,6 @@ theorem index_pi_mkQ_eq_restriction (h : Q ≤ P)
     iInf_congr fun i ↦ ker_mkQ (Q i)]
   rw [(comapSubtypeEquivOfLe (show U ≤ L from iInf_mono h)).finrank_eq,
     (cokernelEquiv P Q h hs).finrank_eq]
-
-/-- Finiteness of the interval target suffices for finiteness of the
-diagonal cokernel. -/
-theorem finite_cokernel_pi_mkQ (h : Q ≤ P)
-    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
-    [Module.Finite R (∀ i, (P i).Subquotient (Q i))] :
-    Module.Finite R ((∀ i, M ⧸ Q i) ⧸ LinearMap.range Δ) :=
-  Module.Finite.equiv (cokernelEquiv P Q h hs)
-
-/-- If the intersection at the tighter bound and the interval target
-are respectively finite and Noetherian then the looser intersection is finite. -/
-theorem finite_iInf_of_subquotient (h : Q ≤ P) [Module.Finite R ↥(⨅ i, Q i)]
-    [IsNoetherian R (∀ i, (P i).Subquotient (Q i))] :
-    Module.Finite R ↥(⨅ i, P i) := by
-  have := Module.Finite.of_injective _ (simultaneous_injective P Q)
-  have := Module.Finite.equiv
-    (comapSubtypeEquivOfLe (show (⨅ i, Q i) ≤ ⨅ i, P i from iInf_mono h)).symm
-  exact Module.Finite.of_submodule_quotient ((⨅ i, Q i).comap (⨅ i, P i).subtype)
 
 variable {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
     (A B : ι → Submodule K V)

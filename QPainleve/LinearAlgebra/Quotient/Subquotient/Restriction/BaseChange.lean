@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient
-public import TauCeti.RingTheory.Pure.Basic
 
 /-!
 # Recomputing the finite interval after scalar extension
@@ -26,31 +25,9 @@ open TensorProduct LinearMap
 namespace Submodule
 
 variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    {P Q : ι → Submodule R M} (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
-
-include hs in
-/-- Surjectivity with flat target makes the intersection a pure submodule. -/
-theorem isPure_iInf_of_surjective_pi_mkQ [Module.Flat R (∀ i, M ⧸ P i)] :
-    (⨅ i, P i).subtype.IsPure := by
-  refine isPure_of_exact_of_flat (injective_subtype _) ?_ hs
-  rw [LinearMap.exact_iff, ker_pi, range_subtype]
-  exact iInf_congr fun _ ↦ ker_mkQ _
-
-variable [Finite ι] (S : Type*) [Ring S] [Algebra R S]
+    {P Q : ι → Submodule R M} [Finite ι] (S : Type*) [Ring S] [Algebra R S]
 
 local notation "L" => (⨅ i, P i)
-
-/-- The tensor of the lower intersection is the recomputed intersection
-as soon as this tensor embeds and the diagonal is surjective. -/
-def iInfEquivOfSurjective (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
-    (hi : Function.Injective ((L).subtype.lTensor S)) :
-    S ⊗[R] ↥L ≃ₗ[S] ↥(⨅ i, (P i).baseChange S) :=
-  ((L).baseChangeEquivOfInjective hi).trans
-    (LinearEquiv.ofEq _ _ (baseChange_iInf_of_surjective_pi_mkQ S P hs))
-
-@[simp] theorem iInfEquivOfSurjective_tmul (hi : Function.Injective ((L).subtype.lTensor S))
-    (s : S) (x : ↥L) : (iInfEquivOfSurjective S hs hi (s ⊗ₜ[R] x)).val = s ⊗ₜ[R] x.val := by
-  simp [iInfEquivOfSurjective]
 
 namespace Subquotient
 
@@ -70,10 +47,12 @@ def piBaseChangeEquiv (h : Q ≤ P) (hp : ∀ i, Function.Injective ((P i).subty
   simp [piBaseChangeEquiv]
 
 /-- The extended interval map is the restriction on the recomputed steps. -/
-theorem piBaseChangeEquiv_comp_restriction (hi : Function.Injective ((L).subtype.lTensor S)) :
+theorem piBaseChangeEquiv_comp_restriction
+    (he : (L).baseChange S = ⨅ i, (P i).baseChange S)
+    (hi : Function.Injective ((L).subtype.lTensor S)) :
     (piBaseChangeEquiv S h hp).toLinearMap ∘ₗ (restriction P Q).baseChange S =
       restriction (fun i ↦ (P i).baseChange S) (fun i ↦ (Q i).baseChange S) ∘ₗ
-        (iInfEquivOfSurjective S hs hi).toLinearMap := by
+        (iInfEquivOfEq S he hi).toLinearMap := by
   apply LinearMap.ext
   intro x
   induction x using TensorProduct.inductionOn with
