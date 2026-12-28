@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Monoidal.Mod
 public import Mathlib.CategoryTheory.IsoCat
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import Mathlib.CategoryTheory.Subobject.Basic
 public import QPainleve.Algebra.Module.Filtration.Shift
 
@@ -81,6 +82,47 @@ def forget : Labelled I G B ⥤ Mod C B where
 
 instance : (forget (B := B) (I := I) (G := G)).Faithful where
   map_injective h := Arrow.ext (Iso.ext h)
+
+section
+
+variable {D : Type*} [Category* D] {P : ObjectProperty (Labelled I G B)}
+    {F H : D ⥤ P.FullSubcategory}
+    (E : {α : ∀ X, (F.obj X).obj.W ≅ (H.obj X).obj.W //
+      ∀ {X Z} (f : X ⟶ Z), (F.map f).hom.iso.hom ≫ (α Z).hom =
+        (α X).hom ≫ (H.map f).hom.iso.hom})
+    (hx : ∀ X, (F.obj X).obj.W.X = (H.obj X).obj.W.X)
+    (hi : ∀ X, (E.val X).hom.hom = eqToHom (hx X))
+    (hs : ∀ X (i : I) (n : G), Subobject.mapIsoToOrderIso (eqToIso (hx X))
+      ((F.obj X).obj.step i n) = (H.obj X).obj.step i n)
+
+include E hx hi hs in
+/-- A natural comparison of the modules lifts to a full subcategory of labelled modules
+when its maps identify the carriers by equality and retain the labelled steps. -/
+def liftComparison : F ≅ H := by
+  refine NatIso.ofComponents (fun X ↦ ?_) ?_
+  · refine ObjectProperty.isoMk _ ((Groupoid.isoEquivHom (F.obj X).obj (H.obj X).obj).symm
+      ⟨E.val X, fun i n ↦ ?_⟩)
+    have he : (Mod.forget _).mapIso (E.val X) = eqToIso (hx X) := Iso.ext (hi X)
+    exact (congrArg (fun z ↦ Subobject.mapIsoToOrderIso z ((F.obj X).obj.step i n))
+      he).trans (hs X i n)
+  · intro X Z f
+    apply ObjectProperty.hom_ext
+    apply hom_ext
+    exact Iso.ext (E.property f)
+
+/-- The lifted comparison acts on carriers by the given equality. -/
+theorem liftComparison_hom_app_hom (X : D) :
+    ((liftComparison E hx hi hs).hom.app X).hom.iso.hom.hom =
+      eqToHom (hx X) := hi X
+
+/-- The inverse comparison acts by the reverse equality. -/
+theorem liftComparison_inv_app_hom (X : D) :
+    ((liftComparison E hx hi hs).inv.app X).hom.iso.hom.hom =
+      eqToHom (hx X).symm := by
+  have he : (Mod.forget _).mapIso (E.val X) = eqToIso (hx X) := Iso.ext (hi X)
+  exact congrArg Iso.inv he
+
+end
 
 /-- Reindex the steps independently at each label. -/
 @[simps! obj_W obj_step map_iso, expose]

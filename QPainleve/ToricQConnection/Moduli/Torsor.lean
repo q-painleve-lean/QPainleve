@@ -15,6 +15,7 @@ public import QPainleve.ToricQConnection.Filtration.Sheaf.Restriction
 public noncomputable section
 
 open CategoryTheory MonoidalCategory AlgebraicGeometry
+open CategoryTheory.Mod (Labelled)
 open AlgebraicGeometry.Scheme.Modules Multiplicative Module QPainleve.IntegralTorus
 
 namespace QPainleve.ToricQConnection.FilteredFibre
@@ -138,43 +139,6 @@ variable {S : Sheaf.Torsor G} (e' : Q ≅ S)
 
 local notation "FS" => FilteredFibre o hN χ hJ hZ q S v s d k
 
-section
-
-variable {C : Type*} [Category* C]
-    {F H : C ⥤ FilteredFibre o hN χ hJ hZ q P v p d k}
-    (E : {α : ∀ X, (F.obj X).obj.W ≅ (H.obj X).obj.W //
-      ∀ {X Z} (f : X ⟶ Z), (F.map f).hom.iso.hom ≫ (α Z).hom =
-        (α X).hom ≫ (H.map f).hom.iso.hom})
-    (hx : ∀ X, (F.obj X).obj.W.X = (H.obj X).obj.W.X)
-    (hi : ∀ X, (E.val X).hom.hom = eqToHom (hx X))
-    (hs : ∀ X (i : I) (n : ℤ), Subobject.mapIsoToOrderIso (eqToIso (hx X))
-      ((F.obj X).obj.step i n) = (H.obj X).obj.step i n)
-
-include E hx hi hs in
-private def liftComparison : F ≅ H := by
-  refine NatIso.ofComponents (fun X ↦ ?_) ?_
-  · refine ObjectProperty.isoMk _ ((Groupoid.isoEquivHom (F.obj X).obj (H.obj X).obj).symm
-      ⟨E.val X, fun i n ↦ ?_⟩)
-    have he : (Mod.forget _).mapIso (E.val X) = eqToIso (hx X) := Iso.ext (hi X)
-    exact (congrArg (fun z ↦ Subobject.mapIsoToOrderIso z ((F.obj X).obj.step i n))
-      he).trans (hs X i n)
-  · intro X Z f
-    apply ObjectProperty.hom_ext
-    apply CategoryTheory.Mod.Labelled.hom_ext
-    exact Iso.ext (E.property f)
-
-private theorem liftComparison_hom_app_hom (X : C) :
-    ((liftComparison o hN χ hJ hZ q d k (p := p) E hx hi hs).hom.app X).hom.iso.hom.hom =
-      eqToHom (hx X) := hi X
-
-private theorem liftComparison_inv_app_hom (X : C) :
-    ((liftComparison o hN χ hJ hZ q d k (p := p) E hx hi hs).inv.app X).hom.iso.hom.hom =
-      eqToHom (hx X).symm := by
-  have he : (Mod.forget _).mapIso (E.val X) = eqToIso (hx X) := Iso.ext (hi X)
-  exact congrArg Iso.inv he
-
-end
-
 /-- Transport along an identity torsor isomorphism is naturally the identity. -/
 def transportReflIso :
     (transport o hN χ hJ hZ q (Iso.refl P) d k (p := p) (r := p)
@@ -183,7 +147,7 @@ def transportReflIso :
   have : IsMonHom a := ((Fam).map (𝟙 P)).isMonHom_hom
   have ha : a = 𝟙 ((Fam).obj P).X := by unfold a; rw [CategoryTheory.Functor.map_id]; rfl
   let E := Mod.comapCongr (D := Y.Modules) ha ≪≫ Mod.comapId _
-  refine liftComparison o hN χ hJ hZ q d k (p := p)
+  refine Labelled.liftComparison
     ⟨fun X ↦ E.app X.obj.W, fun f ↦ E.hom.naturality f.hom.iso.hom⟩
     (fun X ↦ rfl) (fun X ↦ ?_) (fun X i n ↦ Subobject.map_id _)
   change (E.hom.app X.obj.W).hom = 𝟙 X.obj.W.X
@@ -195,14 +159,14 @@ def transportReflIso :
     ((transportReflIso o hN χ hJ hZ q d k (p := p)).hom.app X).hom.iso.hom.hom =
       𝟙 X.obj.W.X := by
   dsimp only [transportReflIso]
-  erw [liftComparison_hom_app_hom]
+  erw [Labelled.liftComparison_hom_app_hom]
   rfl
 
 @[simp] theorem transportReflIso_inv_app_hom (X : FP) :
     ((transportReflIso o hN χ hJ hZ q d k (p := p)).inv.app X).hom.iso.hom.hom =
       𝟙 X.obj.W.X := by
   dsimp only [transportReflIso]
-  erw [liftComparison_inv_app_hom]
+  erw [Labelled.liftComparison_inv_app_hom]
   rfl
 
 local notation "R'" => transport o hN χ hJ hZ q e' d k h'
@@ -218,7 +182,7 @@ def transportTransIso :
     rw [CategoryTheory.Functor.map_comp]
     rfl
   let E := Mod.comapCongr (D := Y.Modules) ha ≪≫ Mod.comapComp _ _
-  refine liftComparison o hN χ hJ hZ q d k (p := p)
+  refine Labelled.liftComparison
     ⟨fun X ↦ E.app X.obj.W, fun f ↦ E.hom.naturality f.hom.iso.hom⟩
     (fun X ↦ rfl) (fun X ↦ ?_) (fun X i n ↦ Subobject.map_id _)
   change (E.hom.app X.obj.W).hom = 𝟙 X.obj.W.X
@@ -230,14 +194,12 @@ def transportTransIso :
     ((transportTransIso o hN χ hJ hZ q e d k h e' h').hom.app X).hom.iso.hom.hom =
       𝟙 X.obj.W.X := by
   dsimp only [transportTransIso]
-  erw [liftComparison_hom_app_hom]
-  rfl
+  exact Labelled.liftComparison_hom_app_hom _ _ _ _ X
 
 @[simp] theorem transportTransIso_inv_app_hom (X : FS) :
     ((transportTransIso o hN χ hJ hZ q e d k h e' h').inv.app X).hom.iso.hom.hom =
       𝟙 X.obj.W.X := by
   dsimp only [transportTransIso]
-  erw [liftComparison_inv_app_hom]
-  rfl
+  exact Labelled.liftComparison_inv_app_hom _ _ _ _ X
 
 end QPainleve.ToricQConnection.FilteredFibre
