@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Pi
-public import QPainleve.LinearAlgebra.TensorProduct.Submodule
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
@@ -78,7 +77,8 @@ local instance extendedGroup : AddCommGroup (S ⊗[R] M) := TensorProduct.addCom
 def piMkQCokernelBaseChange :
     S ⊗[R] ((∀ i, M ⧸ P i) ⧸ LinearMap.range Δ) ≃ₗ[S]
       (∀ i, (S ⊗[R] M) ⧸ (P i).baseChange S) ⧸ LinearMap.range ΔS :=
-  (cokernelBaseChangeEquivOfRange S Δ _ rfl).trans
+  ((baseChangeQuotientEquiv S (LinearMap.range Δ)).trans
+    (quotEquivOfEq _ _ (LinearMap.range_baseChange Δ).symm)).trans
     (Quotient.equiv _ _ (piQuotientBaseChange S P) (by
       rw [← range_comp, piQuotientBaseChange_comp]))
 

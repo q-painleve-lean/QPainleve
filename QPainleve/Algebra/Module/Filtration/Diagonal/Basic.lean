@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Intersection
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 
 /-! # The diagonal for simultaneous filtration bounds -/
 
@@ -34,6 +35,13 @@ theorem filtrationDiagonal_def (c : ι → ℤ) :
     ker (filtrationDiagonal F c) = intersectionStep F c := by
   rw [filtrationDiagonal, ker_pi, intersectionStep_def]
   exact iInf_congr fun _ ↦ ker_mkQ _
+
+@[simp] theorem piMap_factor_comp_filtrationDiagonal (ha : ∀ i, Antitone (F i))
+    {l c : ι → ℤ} (h : l ≤ c) :
+    (LinearMap.piMap fun i ↦ factor (ha i (h i))) ∘ₗ filtrationDiagonal F c =
+      filtrationDiagonal F l := by
+  rw [filtrationDiagonal_def, filtrationDiagonal_def]
+  exact Subquotient.piMap_factor_comp_pi_mkQ _ _ (fun i ↦ ha i (h i))
 
 end
 

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
+public import QPainleve.LinearAlgebra.TensorProduct.Pi
 
 /-! # Module structures on subquotients after scalar extension -/
 
@@ -21,5 +22,23 @@ occur in a dependent product. -/
 scoped instance recomputedGradeModule (P Q : Submodule R M) :
     Module S ((P.baseChange S).Subquotient (Q.baseChange S)) :=
   Submodule.Quotient.module _
+
+open TensorProduct
+
+variable {ι : Type*} [Finite ι] {P Q : ι → Submodule R M}
+    (h : Q ≤ P) (hp : ∀ i, Function.Injective ((P i).subtype.lTensor S))
+
+/-- The tensor of a finite product of intervals is the product of the
+recomputed intervals. -/
+def piBaseChangeEquiv (h : Q ≤ P) (hp : ∀ i, Function.Injective ((P i).subtype.lTensor S)) :
+    S ⊗[R] (∀ i, (P i).Subquotient (Q i)) ≃ₗ[S]
+      ∀ i, ((P i).baseChange S).Subquotient ((Q i).baseChange S) :=
+  (piRightBaseChange R S _).trans
+    (LinearEquiv.piCongrRight fun i ↦ baseChangeSubquotientEquiv (hp i) (Or.inl (h i)))
+
+@[simp] theorem piBaseChangeEquiv_tmul (s : S) (x : ∀ i, (P i).Subquotient (Q i)) (i : ι) :
+    piBaseChangeEquiv S h hp (s ⊗ₜ[R] x) i =
+      baseChangeSubquotientEquiv (hp i) (Or.inl (h i)) (s ⊗ₜ[R] x i) := by
+  simp [piBaseChangeEquiv]
 
 end Submodule.Subquotient

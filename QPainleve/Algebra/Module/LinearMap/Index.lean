@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
 import TauCeti.LinearAlgebra.Exact
-import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-!
 # Index of a linear map on a binary product
@@ -32,10 +31,11 @@ theorem finite_cokernel_of_comp_surjective
     [Module.Finite R (ker p)] [Module.Finite R (W ⧸ LinearMap.range (p ∘ₗ f))] :
     Module.Finite R (N ⧸ LinearMap.range f) := by
   refine Module.Finite.of_exact (f.exact_kerToCoker_cokerToCokerComp p) ?_
-  have h : LinearMap.range f ≤ comap p (LinearMap.range (p ∘ₗ f)) := by
-    rw [← map_le_iff_le_comap, ← range_comp]
-  rw [show f.cokerToCokerComp p = (LinearMap.range f).mapQ _ p h by ext; simp]
-  exact mapQ_surjective _ _ p h hs
+  have : Subsingleton (W ⧸ LinearMap.range p) := by
+    rw [range_eq_top.mpr hs]
+    infer_instance
+  rw [← range_eq_top, ← (f.exact_cokerToCokerComp_factor p).linearMap_ker_eq]
+  exact ker_eq_top.mpr (Subsingleton.elim _ _)
 
 section Ring
 

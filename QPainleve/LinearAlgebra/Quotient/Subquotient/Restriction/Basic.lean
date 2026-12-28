@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.IndependentLifts
+public import QPainleve.Algebra.Module.LinearMap.Index
 public import Mathlib.RingTheory.Noetherian.Defs
 import TauCeti.LinearAlgebra.Submodule.Quotient
 import TauCeti.LinearAlgebra.Pi.Map
@@ -127,6 +128,11 @@ def cokernelEquiv (h : Q ≤ P)
     cokernelEquiv P Q h hs (Quotient.mk y) = Quotient.mk (fun i ↦ toQuotient (P i) (Q i) (y i)) :=
   Function.Exact.quotientRangeLinearEquiv_mk _ _ _
 
+/-- Relaxing each quotient condition gives the looser diagonal. -/
+@[simp] theorem piMap_factor_comp_pi_mkQ (h : Q ≤ P) :
+    (LinearMap.piMap fun i ↦ factor (h i)) ∘ₗ Δ = LinearMap.pi fun i ↦ (P i).mkQ := by
+  rfl
+
 /-- Relaxing the conditions preserves surjectivity of the diagonal. -/
 theorem surjective_pi_mkQ_of_le (h : Q ≤ P) (hs : Function.Surjective Δ) :
     Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ) := by
@@ -158,13 +164,19 @@ theorem cokernelEquiv_comp_mkQ (h : Q ≤ P)
   ext y
   exact cokernelEquiv_mk P Q h hs y
 
-/-- Finiteness of the interval target suffices for finiteness of the
-diagonal cokernel. -/
+/-- A finite cokernel and finite coordinate intervals give a finite
+cokernel for the tighter family. -/
 theorem finite_cokernel_pi_mkQ (h : Q ≤ P)
-    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
+    (hq : Module.Finite R ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (P i).mkQ)))
     [Module.Finite R (∀ i, (P i).Subquotient (Q i))] :
-    Module.Finite R ((∀ i, M ⧸ Q i) ⧸ LinearMap.range Δ) :=
-  Module.Finite.equiv (cokernelEquiv P Q h hs)
+    Module.Finite R ((∀ i, M ⧸ Q i) ⧸ LinearMap.range Δ) := by
+  let p := LinearMap.piMap fun i ↦ factor (h i)
+  have : Module.Finite R p.ker := Module.Finite.equiv (kerPiFactorEquiv P Q h).symm
+  have hc : Module.Finite R ((∀ i, M ⧸ P i) ⧸ LinearMap.range (p ∘ₗ Δ)) := by
+    rw [piMap_factor_comp_pi_mkQ P Q h]
+    exact hq
+  exact finite_cokernel_of_comp_surjective _ p
+    (Function.Surjective.piMap fun i ↦ factor_surjective (h i))
 
 /-- If the intersection at the tighter bound and the interval target
 are respectively finite and Noetherian then the looser intersection is finite. -/

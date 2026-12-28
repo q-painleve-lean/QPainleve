@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
-public import QPainleve.Algebra.Module.LinearMap.Index
 
 /-!
 # Index of a diagonal via a finite interval
@@ -69,11 +68,8 @@ theorem index_pi_mkQ_of_le [Fintype ι] (h : B ≤ A) (hl : Module.Finite K ↥(
   have hqp : Module.Finite K ((∀ i, V ⧸ A i) ⧸ LinearMap.range p) := by
     rw [range_eq_top.mpr hs]
     infer_instance
-  have hu : Module.Finite K ((∀ i, V ⧸ A i) ⧸ LinearMap.range (p ∘ₗ f)) := by
-    change Module.Finite K ((∀ i, V ⧸ A i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (A i).mkQ))
-    infer_instance
-  have := finite_cokernel_of_comp_surjective f p hs
-  change f.index = (p ∘ₗ f).index - _
+  have := finite_cokernel_pi_mkQ A B h hq
+  rw [← piMap_factor_comp_pi_mkQ A B h]
   rw [index_comp, index_of_surjective hs, e.finrank_eq, finrank_pi_fintype, Nat.cast_sum]
   omega
 

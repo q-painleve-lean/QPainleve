@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.Algebra.Module.Filtration.Interval
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 
 /-! # Finiteness of diagonal kernels and cokernels -/
 
@@ -25,14 +24,14 @@ variable {ι K M : Type*} [Ring K] [AddCommGroup M] [Module K M]
 include ha hf in
 /-- Finite generation propagates to all tighter bounds. -/
 theorem finite_filtrationDiagonal_of_le [Finite ι] {l c : ι → ℤ} (h : l ≤ c)
-    (hs : Function.Surjective (filtrationDiagonal F l))
+    (hq : Module.Finite K ((∀ i, M ⧸ F i (l i)) ⧸ LinearMap.range (filtrationDiagonal F l)))
     (hl : IsNoetherian K (intersectionStep F l)) :
     Module.Finite K (intersectionStep F c) ∧
       Module.Finite K ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
   have ht (i : ι) := finite_filtrationInterval (ha i) (hf i) (h i)
-  rw [filtrationDiagonal_def] at hs ⊢
+  rw [filtrationDiagonal_def] at hq ⊢
   exact ⟨Module.Finite.of_injective _ (inclusion_injective (antitone_intersectionStep F ha h)),
-    finite_cokernel_pi_mkQ (fun i ↦ F i (l i)) (fun i ↦ F i (c i)) (fun i ↦ ha i (h i)) hs⟩
+    finite_cokernel_pi_mkQ (fun i ↦ F i (l i)) (fun i ↦ F i (c i)) (fun i ↦ ha i (h i)) hq⟩
 
 include ha in
 /-- Moving to looser bounds preserves finite generation of the kernel.

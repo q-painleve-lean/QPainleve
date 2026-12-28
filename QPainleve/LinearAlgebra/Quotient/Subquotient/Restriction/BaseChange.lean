@@ -7,8 +7,8 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection
-public import QPainleve.LinearAlgebra.TensorProduct.Pi
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 
 /-!
 # Recomputing the finite interval after scalar extension
@@ -34,19 +34,6 @@ namespace Subquotient
 
 variable (h : Q ≤ P) (hp : ∀ i, Function.Injective ((P i).subtype.lTensor S))
 
-/-- The tensor of a finite product of intervals is the product of the
-recomputed intervals. -/
-def piBaseChangeEquiv (h : Q ≤ P) (hp : ∀ i, Function.Injective ((P i).subtype.lTensor S)) :
-    S ⊗[R] (∀ i, (P i).Subquotient (Q i)) ≃ₗ[S]
-      ∀ i, ((P i).baseChange S).Subquotient ((Q i).baseChange S) :=
-  (piRightBaseChange R S _).trans
-    (LinearEquiv.piCongrRight fun i ↦ baseChangeSubquotientEquiv (hp i) (Or.inl (h i)))
-
-@[simp] theorem piBaseChangeEquiv_tmul (s : S) (x : ∀ i, (P i).Subquotient (Q i)) (i : ι) :
-    piBaseChangeEquiv S h hp (s ⊗ₜ[R] x) i =
-      baseChangeSubquotientEquiv (hp i) (Or.inl (h i)) (s ⊗ₜ[R] x i) := by
-  simp [piBaseChangeEquiv]
-
 /-- The extended interval map is the restriction on the recomputed steps. -/
 theorem piBaseChangeEquiv_comp_restriction
     (he : (L).baseChange S = ⨅ i, (P i).baseChange S)
@@ -54,13 +41,10 @@ theorem piBaseChangeEquiv_comp_restriction
     (piBaseChangeEquiv S h hp).toLinearMap ∘ₗ (restriction P Q).baseChange S =
       restriction (fun i ↦ (P i).baseChange S) (fun i ↦ (Q i).baseChange S) ∘ₗ
         (iInfEquivOfEq S he hi).toLinearMap := by
-  apply LinearMap.ext
+  apply LinearMap.ext_one_tmul
   intro x
-  induction x using TensorProduct.inductionOn with
-  | add x y hx hy => rw [_root_.map_add, _root_.map_add, hx, hy]
-  | tmul a x =>
-    funext i
-    simp [baseChangeSubquotientEquiv_tmul_mk]
+  funext i
+  simp [baseChangeSubquotientEquiv_tmul_mk]
 
 end Subquotient
 

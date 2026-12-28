@@ -67,8 +67,7 @@ theorem index_filtrationDiagonal {b : ι → ℤ}
       (fun i ↦ ha i (hl i))
   let p := LinearMap.piMap fun i ↦ factor (ha i (hl i))
   have he : p ∘ₗ filtrationDiagonal F b = filtrationDiagonal F l := by
-    rw [filtrationDiagonal_def, filtrationDiagonal_def]
-    rfl
+    exact piMap_factor_comp_filtrationDiagonal F ha hl
   have hu : Module.Finite K ((∀ i, M ⧸ F i (l i)) ⧸ LinearMap.range (filtrationDiagonal F l)) := by
     rw [← he, range_comp]
     have hs : Function.Surjective p :=
@@ -132,8 +131,12 @@ theorem index_filtrationDiagonal_zero_iff (hex : ∀ i, ⨆ j, F i j = ⊤) :
       (fun i s ↦ by have := hf i s; infer_instance) h0
     exact ⟨n, hs, hn, (he n hs hn).mp hi⟩
   · rintro ⟨n, hs, hn, hi⟩
+    have hq : Module.Finite K ((∀ i, M ⧸ F i (-(n : ℤ))) ⧸
+        LinearMap.range (filtrationDiagonal F (fun _ ↦ -(n : ℤ)))) := by
+      rw [range_eq_top.mpr hs]
+      infer_instance
     obtain ⟨h0, hc⟩ := finite_filtrationDiagonal_of_le ha hf
-      (show (fun _ ↦ -(n : ℤ)) ≤ (0 : ι → ℤ) from fun _ ↦ by simp) hs (by infer_instance)
+      (show (fun _ ↦ -(n : ℤ)) ≤ (0 : ι → ℤ) from fun _ ↦ by simp) hq (by infer_instance)
     exact ⟨h0, hc, (he n hs hn).mpr hi⟩
 
 end Submodule
