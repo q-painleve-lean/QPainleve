@@ -42,6 +42,17 @@ variable [MonoidalCategory C]
 instance [AddMonoid M] [F.LaxMonoidal] : F.onAdditiveWeights.LaxMonoidal :=
   inferInstanceAs F.LaxMonoidal
 
+open LaxMonoidal
+
+/-- Additive reindexing keeps the unit comparison. -/
+@[reassoc (attr := simp)] theorem onAdditiveWeights_ε [AddMonoid M] [F.LaxMonoidal] :
+    ε F.onAdditiveWeights = ε F := rfl
+
+/-- The tensor comparison uses the same pair of weights written multiplicatively. -/
+@[reassoc (attr := simp)] theorem onAdditiveWeights_μ [AddMonoid M] [F.LaxMonoidal]
+    (i j : Discrete M) :
+    μ F.onAdditiveWeights i j = μ F ⟨ofAdd i.as⟩ ⟨ofAdd j.as⟩ := rfl
+
 instance [AddMonoid M] [F.Monoidal] : F.onAdditiveWeights.Monoidal :=
   inferInstanceAs F.Monoidal
 

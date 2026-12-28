@@ -126,14 +126,15 @@ local notation "Fam" => family o hN χ hJ hZ q
 local notation "φ" => Mon.Hom.hom (CategoryTheory.Functor.map Fam f)
 
 /-- The algebra map acts on each homogeneous summand by line transport. -/
-theorem ι_family_map (m : Dual ℤ N) :
+@[reassoc (attr := simp↓)] theorem ι_family_map (m : Dual ℤ N) :
     ιTwistedTotal ((F) P) α m ≫ φ =
       ((Lines).map f).app ⟨ofAdd m⟩ ≫ ιTwistedTotal ((F) Q) α m := by
   rw [gradedFamily_map]
   exact ιTwistedTotal_twistedTotalMap_hom α (Functor.onAdditiveWeightsMap ((Lines).map f)) m
 
-/-- Evaluation-preserving transport takes the normalized section to its counterpart. -/
-theorem normalized_family_map (m : Dual ℤ N)
+/-- Evaluation-preserving transport takes the normalized section to its counterpart.
+Supply the target evaluation explicitly since it does not occur on the left-hand side. -/
+@[reassoc] theorem normalized_family_map (m : Dual ℤ N)
     (p : χ.weightLine hJ hZ (ofAdd m) P ≅ 𝟙_ Y.Modules)
     (r : χ.weightLine hJ hZ (ofAdd m) Q ≅ 𝟙_ Y.Modules)
     (h : ((Lines).map f).app ⟨ofAdd m⟩ ≫ r.hom = p.hom) :
@@ -146,7 +147,7 @@ theorem normalized_family_map (m : Dual ℤ N)
   rfl
 
 /-- The local monomial for a transported origin is the image of the original monomial. -/
-theorem monomial_family_map (m : Dual ℤ N) (T : Over Y)
+@[reassoc (attr := simp↓)] theorem monomial_family_map (m : Dual ℤ N) (T : Over Y)
     (p : P.sheaf.obj.obj (Opposite.op T)) :
     monomial o hN χ hJ hZ q P m T p ≫ (pullback T.hom).map φ =
       monomial o hN χ hJ hZ q Q m T (f.hom.hom.app (Opposite.op T) p) := by
