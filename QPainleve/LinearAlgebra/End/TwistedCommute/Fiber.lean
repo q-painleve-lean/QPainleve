@@ -24,7 +24,9 @@ namespace LinearMap
 
 open Module TensorProduct
 
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+section
+
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     {B U : Module.End R M} {q : R}
 
 /-- Surjective twisted operators give a rank obstruction after extending
@@ -37,6 +39,11 @@ theorem pow_finrank_fiber_eq_one_of_twisted_commute
     (B := B.baseChange K) (U := U.baseChange K) ?_ (twisted_commute_baseChange K h)
   exact (IsRegular.of_ne_zero fun he ↦ (range_lt_top_of_det_eq_zero he).ne
     (range_eq_top.mpr ((baseChange_surjective _ hu).comp (baseChange_surjective _ hb)))).right
+
+end
+
+variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    {B U : Module.End R M} {q : R}
 
 variable [Module.Finite R M]
 

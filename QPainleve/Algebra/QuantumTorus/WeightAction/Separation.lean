@@ -27,6 +27,8 @@ namespace QPainleve.IntegralTorus
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     {hN : finrank ℤ N = 2}
 
+section
+
 variable {ι R M : Type*} [CommRing R] {q : Rˣ} [AddCommGroup M] [Module R M]
     (ρ : OrientedTorus o hN q →ₐ[R] Module.End R M)
     {F : ι → ℤ → Submodule R M} {v : ι → N}
@@ -57,6 +59,12 @@ theorem iInf_iInf_eq_bot
   exact iInf_iInf_eq_bot_of_twisted_shifts (b := fun i ↦ a (v i)) (u := fun i ↦ b (v i))
     hq (hm a) (hm b)
     (fun x _ ↦ DFunLike.congr_fun hab x) (he a) (he b) l
+
+end
+
+variable {ι R M : Type*} [CommSemiring R] {q : Rˣ} [AddCommMonoid M] [Module R M]
+    (ρ : OrientedTorus o hN q →ₐ[R] Module.End R M)
+    {F : ι → ℤ → Submodule R M} {v : ι → N}
 
 /-- Joint separation at a field-valued point with parameter of infinite
 order and a finite-dimensional intersection at one tuple of bounds.

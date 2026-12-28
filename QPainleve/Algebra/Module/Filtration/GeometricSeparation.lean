@@ -43,7 +43,7 @@ theorem iInf_iInf_eq_bot_of_injective_twisted_shifts
 
 /-- Test separation directly on the extended filtrations at any field-valued point. -/
 theorem iInf_iInf_baseChange_eq_bot_of_twisted_shifts
-    {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Algebra R K]
+    {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M] [Algebra R K]
     {F : ι → ℤ → Submodule R M} {B U : Module.End R M} {q : R} {b u : ι → ℤ}
     (hq : ¬ IsOfFinOrder (algebraMap R K q))
     (hb : Set.InjOn (B.baseChange K) ↑(⨅ i, ⨅ j, (F i j).baseChange K))

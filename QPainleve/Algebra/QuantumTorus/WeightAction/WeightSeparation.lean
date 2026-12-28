@@ -33,7 +33,7 @@ variable {ι K M : Type*} [Field K] {q : Kˣ} [AddCommGroup M] [Module K M]
 /-- The intrinsic weight action gives joint separation over a field.
 Only the boundary commutation law, the identity in opposite products
 and the forward action on steps are needed from the torus. -/
-theorem iInf_iInf_eq_bot_of_weight_lines (hN : finrank ℤ N = 2) (hq : ¬ IsOfFinOrder q)
+theorem iInf_iInf_eq_bot_of_weight_lines (hq : ¬ IsOfFinOrder q)
     (hd : ∀ m, finrank K (L m) = 1)
     (hi : ∀ m, 1 ∈ (A (-m)).range * (A m).range)
     (hc : ∀ w m (x : L (o.intersectionForm w)) (y : L m),
@@ -51,7 +51,10 @@ theorem iInf_iInf_eq_bot_of_weight_lines (hN : finrank ℤ N = 2) (hq : ¬ IsOfF
     refine ⟨z, LinearMap.injective_of_comp_eq_id _ _ hB, fun i j ↦ ?_⟩
     rw [← map₂_span_singleton_eq_map, he]
     exact hF m i j
-  have := Module.nontrivial_of_finrank_eq_succ hN
+  have : Nontrivial N := by
+    induction o using Module.Ray.ind with | h f hf =>
+    by_contra! hs
+    exact hf (AlternatingMap.ext fun v ↦ by simp [Subsingleton.elim v 0])
   obtain ⟨w, m, hm⟩ := Basis.exists_dual_eval_one ℤ N
   obtain ⟨x, hx, hX⟩ := step (o.intersectionForm w)
   obtain ⟨y, hy, hY⟩ := step m
