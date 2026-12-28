@@ -155,6 +155,7 @@ theorem fromMapElements_comp_forget :
 
 /-- A torsor with an equivariant map is equivalently an element of the presheaf
 of equivariant maps, contravariantly in the underlying torsor. -/
+@[expose, simps functor inverse]
 def mapElementsEquivalence :
     ∫ᶜ (torsorWithMapPseudofunctor X) ≌ X.mapsPresheaf.Elementsᵒᵖ where
   functor := X.toMapElements
@@ -177,12 +178,6 @@ def mapElementsEquivalence :
   functor_unitIso_comp A := by
     change X.toMapElements.map (𝟙 A) ≫ 𝟙 _ = 𝟙 _
     rw [Functor.map_id, Category.id_comp]
-
-@[simp] theorem mapElementsEquivalence_functor :
-    X.mapElementsEquivalence.functor = X.toMapElements := by rfl
-
-@[simp] theorem mapElementsEquivalence_inverse :
-    X.mapElementsEquivalence.inverse = X.fromMapElements := by rfl
 
 end Total
 

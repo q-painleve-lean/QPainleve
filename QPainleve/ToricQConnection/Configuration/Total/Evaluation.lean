@@ -66,9 +66,7 @@ local notation "D" => evaluationPresheaf k o v d roots
 category of elements of the presheaf of admissible boundary evaluations. -/
 @[expose] def totalEquivalence :
     ∫ᶜ (configurationStack k o v d roots) ≌ (D).Elementsᵒᵖ :=
-  let comparison := (Ω).mapElementsEquivalence
-  let reindexed := comparison.changeFunctor (eqToIso (Ω).mapElementsEquivalence_functor)
-  (reindexed.changeInverse (eqToIso (Ω).mapElementsEquivalence_inverse)).trans
+  (Ω).mapElementsEquivalence.trans
     (Functor.Elements.equivalenceOfIso (evaluationPresheafIso k o v d roots)).op
 
 variable {P Q : ∫ᶜ (Sheaf.torsorPseudofunctor (configurationGroupSheaf k N))}
@@ -141,8 +139,7 @@ local notation "π₀" => Pseudofunctor.CoGrothendieck.map (torsorWithMapForget 
 
 /-- The equivalence is over torsors, including the map of schemes. -/
 theorem totalEquivalence_functor_comp_π :
-    (T).functor ⋙ (Functor.Elements.π D).leftOp = π₀ := by
-  rfl
+    (T).functor ⋙ (Functor.Elements.π D).leftOp = π₀ := by rfl
 
 /-- The inverse equivalence also commutes with the projection to torsors. -/
 theorem totalEquivalence_inverse_comp_forget :
@@ -166,12 +163,10 @@ theorem totalEquivalence_inverse_comp_forget :
 /-- The morphism between elements is the underlying map of torsors. -/
 @[simp] theorem totalEquivalence_functor_map_hom
     {X Y : ∫ᶜ (configurationStack k o v d roots)} (f : X ⟶ Y) :
-    ((T).functor.map f).unop.hom = ((π₀).map f).op := by
-  rfl
+    ((T).functor.map f).unop.hom = ((π₀).map f).op := by rfl
 
 /-- Reconstructing an arrow retains its map of torsors in the fibre. -/
 @[simp] theorem totalEquivalence_inverse_map_left {X Y : (D).Elementsᵒᵖ} (f : X ⟶ Y) :
-    ((T).inverse.map f).fiber.left = f.unop.hom.unop.fiber := by
-  rfl
+    ((T).inverse.map f).fiber.left = f.unop.hom.unop.fiber := by rfl
 
 end QPainleve.ToricQConnection.configurationStack
