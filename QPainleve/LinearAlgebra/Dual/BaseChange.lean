@@ -43,4 +43,11 @@ theorem isUnit_eval_one {R S : Type*} [CommSemiring R] [CommSemiring S] [Algebra
   ((e.trans (LinearEquiv.baseChange R S _ _ p)).trans
     (AlgebraTensorModule.rid R S S)).isUnit_apply_one
 
+/-- Extending an invertible linear evaluation gives an invertible evaluation. -/
+theorem bijective_baseChange {R V : Type*} [CommSemiring R]
+    [AddCommMonoid V] [Module R V] {p : Module.Dual R V} (hp : Function.Bijective p)
+    (S : Type*) [CommSemiring S] [Algebra R S] :
+    Function.Bijective (Module.Dual.baseChange S p) :=
+  ((LinearEquiv.ofBijective p hp).baseChange R S V R ≪≫ₗ AlgebraTensorModule.rid R S S).bijective
+
 end Module.Dual

@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.Units.Basic
-public import Mathlib.Algebra.Ring.Basic
+public import Mathlib.Algebra.Group.Units.Hom
+public import Mathlib.Algebra.Ring.Hom.Defs
 import Mathlib.Algebra.Ring.Units
 
 /-!
@@ -16,6 +16,12 @@ import Mathlib.Algebra.Ring.Units
 public section
 
 variable {R : Type*}
+
+/-- Separation of all positive powers from one persists under ring maps. -/
+theorem Units.isUnit_pow_sub_one_map {S : Type*} [Ring R] [Ring S] {q : Rˣ}
+    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1)) (f : R →+* S) (n : ℕ) (hn : 0 < n) :
+    IsUnit ((↑(Units.map f.toMonoidHom q) : S) ^ n - 1) := by
+  simpa only [map_sub, map_pow, map_one, Units.coe_map] using! (hq n hn).map f
 
 /-- Inverting all positive differences from one separates any two ordered integral
 powers, including negative degrees. -/
