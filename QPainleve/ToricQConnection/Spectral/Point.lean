@@ -104,15 +104,19 @@ def pole (hf : f.Monic) (hp : (f.eval (C w)).eval ξ = 0) :
   rw [← Ideal.dualEquivColon_apply (baseGenerator f ξ w) (regular_baseGenerator hf ξ w),
     LinearEquiv.apply_symm_apply]
 
+/-- Multiplication by the base difference clears the pole on the entire point ideal. -/
+theorem mul_pole (t : pointIdeal f ξ w) :
+    u * pole hf hp t = D * t.val := by
+  unfold pole
+  exact Ideal.mul_dualEquivColon_symm_apply (baseGenerator f ξ w)
+    (regular_baseGenerator hf ξ w) _ t
+
 /-- The complementary quotient relation in the dual ideal. -/
 @[simp] theorem pole_fiber :
     pole hf hp (fiberGenerator f ξ w) = -of f (baseQuotient f ξ w) := by
   apply regular_baseGenerator hf ξ w
   dsimp only
-  unfold pole
-  refine (Ideal.mul_dualEquivColon_symm_apply (baseGenerator f ξ w)
-    (regular_baseGenerator hf ξ w) _ _).trans ?_
-  rw [Subtype.coe_mk, coe_fiberGenerator, coe_baseGenerator, mul_neg,
+  rw [coe_baseGenerator, mul_pole, coe_fiberGenerator, mul_neg,
     ← map_mul, mul_baseQuotient f ξ w hp, mul_comm]
   have h := congrArg (mk f) (mul_polar f w)
   simpa only [map_mul, map_sub, mk_C, mk_X, mk_self, zero_sub] using h

@@ -85,7 +85,7 @@ variable [Nontrivial S] (hd : f.natDegree = n + 2) (φ : R[X] →+* S)
 are units. No incidence is needed for the triangular change of basis. -/
 def pointBasis : Basis (Fin (n + 2)) S (AdjoinRoot (f.map φ)) :=
   dividedBasis _ (φ (C w)) _
-    (fun i : Fin (n + 2) ↦ if i = Fin.last (n + 1) then φ (C γ) else φ (C (μ ^ i.val)))
+    (fun i : Fin (n + 1) ↦ if i = Fin.last n then φ (C γ) else φ (C (μ ^ i.succ.val)))
     hl (hξ.unit⁻¹).isUnit (hf.map φ) ((hf.natDegree_map φ).trans hd)
 
 local notation "B" => pointBasis hf hd φ hξ hl w μ γ
@@ -102,7 +102,9 @@ local notation "B" => pointBasis hf hd φ hξ hl w μ γ
 /-- Between the first and last entries one has the shifted powers. -/
 @[simp] theorem pointBasis_of_ne (i : Fin (n + 2)) (h : i ≠ 0) (h' : i ≠ Fin.last (n + 1)) :
     B i = root (f.map φ) ^ i.val - of (f.map φ) (φ (C (μ ^ i.val))) := by
-  simp [pointBasis, dividedColumn_of_ne _ _ _ _ _ i h h', h']
+  have hh : i.pred h ≠ Fin.last n := fun he ↦ h' (by rw [← Fin.succ_pred i h, he, Fin.succ_last])
+  simp [pointBasis, dividedColumn_of_ne _ _ _ _ _ i h h', hh,
+    Nat.sub_add_cancel (show 1 ≤ i.val from Fin.pos_of_ne_zero h)]
 
 local notation "ψ" => RingHom.comp (of (Polynomial.map φ f)) φ
 local notation "ζ" => root (Polynomial.map φ f)
@@ -136,6 +138,48 @@ theorem lift_pointSection (hp : (f.eval (C w)).eval ξ = 0)
   rw [pointSection_of_ne _ _ _ _ _ i hi hj, pointBasis_of_ne _ _ _ _ _ _ _ _ i hi hj]
   rw [LinearMap.smul_apply, Submodule.subtype_apply, smul_eq_mul, map_mul, map_sub, map_pow,
     lift_root, lift_of, RingHom.comp_apply, mul_comm]
+
+include hd hf in
+/-- A basis representing all the pulled-back point sections exists precisely when
+both base differences become invertible. -/
+theorem exists_basis_lift_pointSection_iff (hp : (f.eval (C w)).eval ξ = 0) :
+    (∃ b : Basis (Fin (n + 2)) S (AdjoinRoot (f.map φ)),
+      ∀ (i : Fin (n + 2)) (t : pointIdeal f ξ w),
+        lift ψ ζ (by rw [← eval₂_map, eval₂_root]) (pointSection hf hp l μ γ i t) =
+          lift ψ ζ (by rw [← eval₂_map, eval₂_root]) t.val * b i) ↔
+      IsUnit (φ (X - C ξ)) ∧ IsUnit (φ (X - C l)) := by
+  have unit_of_smul (T : Basis (Fin (n + 2)) S (AdjoinRoot (f.map φ))) (i : Fin (n + 2))
+      (s : S) (y : AdjoinRoot (f.map φ)) (hy : T i = of (f.map φ) s * y) : IsUnit s := by
+    apply isUnit_of_dvd_one
+    refine ⟨T.repr y i, ?_⟩
+    rw [← AdjoinRoot.algebraMap_eq, ← Algebra.smul_def] at hy
+    simpa only [Basis.repr_self, map_smul, Finsupp.single_eq_same, smul_apply,
+      smul_eq_mul] using congrArg (fun z ↦ T.repr z i) hy
+  constructor
+  · rintro ⟨T, ht⟩
+    let U := dividedBasis 1 (φ (C w)) 1 (fun _ : Fin (n + 1) ↦ 0)
+      isUnit_one isUnit_one (hf.map φ) ((hf.natDegree_map φ).trans hd)
+    have hU : U (Fin.last (n + 1)) = mk (f.map φ) ((polar f w).map φ) := by
+      simp [U, dividedBasis_apply, polar_eq, map_divByMonic _ (monic_X_sub_C _)]
+    have hb := ht (Fin.last (n + 1)) (baseGenerator f ξ w)
+    rw [pointSection_last, LinearMap.sub_apply, LinearMap.smul_apply, Submodule.subtype_apply,
+      smul_eq_mul, pole_base, coe_baseGenerator, map_sub, map_mul, lift_of, lift_of,
+      RingHom.comp_apply, RingHom.comp_apply] at hb
+    have hu : IsUnit (φ (X - C ξ)) := by
+      apply unit_of_smul U (Fin.last (n + 1)) _ (T (Fin.last (n + 1)) + ψ (C γ))
+      have hD : lift ψ ζ (by rw [← eval₂_map, eval₂_root]) (mk f (polar f w)) =
+          mk (f.map φ) ((polar f w).map φ) := by
+        rw [lift_mk, ← eval₂_map, ← AdjoinRoot.algebraMap_eq, ← aeval_def, AdjoinRoot.aeval_eq]
+      rw [hU, mul_add, add_comm, ← sub_eq_iff_eq_add', ← hD, ← hb, mul_comm _ (ψ (C γ))]
+      rfl
+    have h₀ := ht 0 (baseGenerator f ξ w)
+    rw [pointSection_zero, LinearMap.smul_apply, Submodule.subtype_apply, smul_eq_mul,
+      coe_baseGenerator, map_mul, lift_of, lift_of, RingHom.comp_apply, RingHom.comp_apply] at h₀
+    exact ⟨hu, unit_of_smul T 0 _ 1 (by
+      rw [mul_one]
+      exact (hu.map (of (f.map φ))).mul_right_inj.mp ((mul_comm _ _).trans h₀).symm)⟩
+  · rintro ⟨h₁, h₂⟩
+    exact ⟨pointBasis hf hd φ h₁ h₂ w μ γ, lift_pointSection hf hd φ h₁ h₂ w μ γ hp⟩
 
 end Basis
 

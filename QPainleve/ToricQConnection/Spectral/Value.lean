@@ -37,6 +37,16 @@ theorem baseQuotient_eq : baseQuotient f ξ w = f.eval (C w) /ₘ (X - C ξ) := 
 
 theorem polar_eq : polar f w = f /ₘ (X - C (C w)) := by rfl
 
+/-- The divided difference in the base variable evaluates to the derivative at its centre. -/
+@[simp] theorem eval_baseQuotient :
+    (baseQuotient f ξ w).eval ξ = (f.eval (C w)).derivative.eval ξ := by
+  simp [baseQuotient_eq]
+
+/-- At the centre of the fibre difference the polar is the fibre derivative. -/
+@[simp] theorem eval_polar :
+    (polar f w).eval (C w) = f.derivative.eval (C w) := by
+  simp [polar_eq]
+
 /-- The polar relation is polynomial even on the fibre `Z = w`. -/
 theorem mul_polar : (X - C (C w)) * polar f w = f - C (f.eval (C w)) := by
   rw [polar_eq, X_sub_C_mul_divByMonic_eq_sub_modByMonic, modByMonic_X_sub_C_eq_C_eval]
@@ -111,15 +121,15 @@ theorem poleValue_same_base_iff (hp : (f.eval (C w)).eval ξ = 0)
 
 /-- At the identical point both equations lose their multiplier.
 They hold for every proposed value precisely when both partial derivatives vanish. -/
-theorem poleValue_self_iff (g : R) :
+@[simp] theorem poleValue_self_iff (g : R) :
     IsPoleValue f ξ w (evalRingHom ξ) w g ↔
       (f.derivative.eval (C w)).eval ξ = 0 ∧ (f.eval (C w)).derivative.eval ξ = 0 := by
   have he : (polar f w).eval₂ (evalRingHom ξ) w = (f.derivative.eval (C w)).eval ξ := by
-    simpa [polar_eq] using (eval₂_at_apply (p := polar f w) (evalRingHom ξ) (C w))
+    simpa using (eval₂_at_apply (p := polar f w) (evalRingHom ξ) (C w))
   constructor
   · intro h
-    exact ⟨by simpa [he] using h.base.symm, by simpa [baseQuotient_eq] using h.fiber.symm⟩
+    exact ⟨by simpa [he] using h.base.symm, by simpa using h.fiber.symm⟩
   · rintro ⟨hx, hy⟩
-    exact ⟨by simp [he, hx], by simp [baseQuotient_eq, hy]⟩
+    exact ⟨by simp [he, hx], by simp [hy]⟩
 
 end QPainleve.ToricQConnection.Spectral

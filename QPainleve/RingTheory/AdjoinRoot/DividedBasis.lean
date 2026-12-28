@@ -21,26 +21,26 @@ open Polynomial Module
 
 namespace AdjoinRoot
 
-variable {R : Type*} [CommRing R] {n : ℕ} (f : R[X]) (a w b : R) (c : Fin (n + 2) → R)
+variable {R : Type*} [CommRing R] {n : ℕ} (f : R[X]) (a w b : R) (c : Fin (n + 1) → R)
 
 /-- Polynomial representatives in ascending degree. The first column is a
 constant and the last uses the divided difference of the defining equation. -/
 def dividedColumn (i : Fin (n + 2)) : R[X] :=
-  if i = 0 then C a
-  else if i = Fin.last (n + 1) then C b * (f /ₘ (X - C w)) - C (c i)
-  else X ^ i.val - C (c i)
+  if hi : i = 0 then C a
+  else if i = Fin.last (n + 1) then C b * (f /ₘ (X - C w)) - C (c (i.pred hi))
+  else X ^ i.val - C (c (i.pred hi))
 
 local notation "P" => dividedColumn f a w b c
 
 @[simp] theorem dividedColumn_zero : P 0 = C a := by simp [dividedColumn]
 
 @[simp] theorem dividedColumn_last :
-    P (Fin.last (n + 1)) = C b * (f /ₘ (X - C w)) - C (c (Fin.last (n + 1))) := by
-  simp [dividedColumn]
+    P (Fin.last (n + 1)) = C b * (f /ₘ (X - C w)) - C (c (Fin.last n)) := by
+  simp [dividedColumn, Fin.pred_last]
 
 /-- Every intervening column is a shifted power. -/
 @[simp] theorem dividedColumn_of_ne (i : Fin (n + 2)) (h : i ≠ 0) (h' : i ≠ Fin.last (n + 1)) :
-    P i = X ^ i.val - C (c i) := by simp [dividedColumn, h, h']
+    P i = X ^ i.val - C (c (i.pred h)) := by simp [dividedColumn, h, h']
 
 variable {f} (hf : f.Monic) (hd : f.natDegree = n + 2)
 
