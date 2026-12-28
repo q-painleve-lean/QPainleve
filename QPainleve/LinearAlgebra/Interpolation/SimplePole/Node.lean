@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Interpolation.SimplePole.Pencil
+import TauCeti.LinearAlgebra.Matrix.Range
 
 /-!
 # Image and residue conditions at interpolation nodes
@@ -53,10 +54,10 @@ theorem adjugate_pencil_eq_zero_of_collision {j : I} (hne : j ≠ i) (h : z i = 
 theorem adjugate_pencil_mul_eq_zero {J : Type*} [Fintype J] {B : Matrix I J R}
     (hB : LinearMap.range B.mulVecLin ≤ rowKernel C i) :
     (pencil C z (z i) 1).adjugate * B = 0 := by
-  apply Matrix.ext_iff_mulVec.mpr
-  intro v
-  rw [zero_mulVec, ← mulVec_mulVec, adjugate_pencil_mulVec_eq_zero_iff z hC i,
-    (mem_rowKernel_iff C i (B *ᵥ v)).mp (hB ⟨v, rfl⟩), mul_zero]
+  rw [Matrix.mul_eq_zero_iff_range_mulVecLin_le_ker]
+  refine hB.trans fun v hv ↦ ?_
+  rw [LinearMap.mem_ker, Matrix.coe_mulVecLin, adjugate_pencil_mulVec_eq_zero_iff z hC i,
+    (mem_rowKernel_iff _ _ _).mp hv, mul_zero]
 
 /-- For a separated node the residue kernel is precisely the incidence hyperplane. -/
 theorem ker_adjugate_pencil (hsep : ∀ j, j ≠ i → IsLeftRegular (z i - z j)) :
@@ -76,19 +77,20 @@ theorem mem_range_pencil_iff (x y : R) (h : ∀ j, x - y * z j ≠ 0 → IsUnit 
     (v : I → R) :
     v ∈ LinearMap.range (pencil C z x y).mulVecLin ↔
       ∀ j, x - y * z j = 0 → v ∈ rowKernel C j := by
+  let V := C.nonsingInvUnit hC
+  rw [pencil_eq_nodeMatrix z x y hC]
+  change v ∈ LinearMap.range (nodeMatrix V.val (fun j ↦ x - y * z j)).mulVecLin ↔ _
+  rw [nodeMatrix_gl V, Matrix.GeneralLinearGroup.mem_range_mulVecLin_conj_iff]
   constructor
-  · rintro ⟨w, rfl⟩ j hj
-    rw [mem_rowKernel_iff, Matrix.coe_mulVecLin, mulVec_mulVec, mul_pencil z _ _ hC,
-      ← mulVec_mulVec, mulVec_diagonal, hj, zero_mul]
+  · rintro ⟨w, hw⟩ j hj
+    rw [mem_rowKernel_iff]
+    change (V.val *ᵥ v) j = 0
+    rw [← hw, Matrix.coe_mulVecLin, mulVec_diagonal, hj, zero_mul]
   intro hv
-  let w := fun j ↦ Ring.inverse (x - y * z j) * (C *ᵥ v) j
-  refine ⟨C⁻¹ *ᵥ w, ?_⟩
-  apply Matrix.mulVec_injective_of_isUnit (C.isUnit_iff_isUnit_det.mpr hC)
-  rw [Matrix.coe_mulVecLin, mulVec_mulVec, mul_pencil z _ _ hC, ← mulVec_mulVec,
-    mulVec_mulVec w C C⁻¹, C.mul_nonsing_inv hC, one_mulVec]
+  refine ⟨fun j ↦ Ring.inverse (x - y * z j) * (C *ᵥ v) j, ?_⟩
   ext j
-  rw [mulVec_diagonal]
-  change (x - y * z j) * (Ring.inverse _ * _) = _
+  rw [Matrix.coe_mulVecLin, mulVec_diagonal]
+  change (x - y * z j) * (Ring.inverse _ * _) = (C *ᵥ v) j
   by_cases hj : x - y * z j = 0
   · rw [hj, zero_mul, (mem_rowKernel_iff _ _ _).mp (hv j hj)]
   · rw [← mul_assoc, Ring.mul_inverse_cancel _ (h j hj), one_mul]

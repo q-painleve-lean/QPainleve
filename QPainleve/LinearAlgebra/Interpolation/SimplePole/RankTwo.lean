@@ -45,8 +45,8 @@ theorem inv_pencil_one_fin_two_of_units (hC : IsUnit C.det) (t : Rˣ) :
       ((t : R) * Ring.inverse (((t : R) - z 0) * ((t : R) - z 1))) •
         ((t : R) • 1 + nodeMatrix C z - (nodeMatrix C z).trace • 1) := by
   have ht : ((t : R) • (1 : Matrix (Fin 2) (Fin 2) R))⁻¹ = ((t⁻¹ : Rˣ) : R) • 1 := by
-    apply Matrix.inv_eq_right_inv
-    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, Units.mul_inv, one_smul, one_mul]
+    simpa only [Units.smul_def, inv_one] using
+      Matrix.inv_smul' (A := (1 : Matrix (Fin 2) (Fin 2) R)) t (by simp)
   have hi := inv_pencil_fin_two C z hC (t : R) 1
   rw [← smul_frame, ← Matrix.one_mul (pencil C z 1 _), ← Matrix.smul_mul, Matrix.mul_inv_rev,
     ht, Matrix.mul_smul, Matrix.mul_one] at hi
