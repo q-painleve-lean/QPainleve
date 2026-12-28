@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-import QPainleve.LinearAlgebra.TensorProduct.KoszulDiff
+import QPainleve.LinearAlgebra.TensorProduct.Koszul.Diff
 import TauCeti.RingTheory.Finiteness.Projective
 import Mathlib.LinearAlgebra.TensorProduct.Projective
 public import TauCeti.Algebra.Module.Submodule.Modification.Basic

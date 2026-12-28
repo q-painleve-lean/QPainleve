@@ -10,6 +10,7 @@ public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import Mathlib.RingTheory.Noetherian.Basic
 import TauCeti.Algebra.Group.Action.Pow
 import QPainleve.Order.CompleteLattice
+import QPainleve.Algebra.Module.Submodule.Directed
 
 /-!
 # Simultaneous lower bounds on decreasing filtrations
@@ -48,6 +49,51 @@ theorem le_intersectionStep_iff {h : ι → ℤ} {N : Submodule R M} :
 theorem antitone_intersectionStep (ha : ∀ i, Antitone (F i)) :
     Antitone (intersectionStep F) :=
   fun _ _ h ↦ iInf_mono fun i ↦ ha i (h i)
+
+section Weighted
+
+variable {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
+
+/-- Each antitone filtration increases along its nonpositive weight. -/
+theorem monotone_steps_add_nsmul (ha : ∀ i, Antitone (F i))
+    (hb : ∀ i, b i ≤ 0) (l : ι → ℤ) :
+    Monotone fun k : ℕ ↦ fun i ↦ F i (l i + k • b i) := by
+  refine monotone_nat_of_le_succ fun k i ↦ ha i ?_
+  rw [succ_nsmul, ← add_assoc]
+  exact add_le_of_nonpos_right (hb i)
+
+/-- Nonpositive weights define an increasing sequence of simultaneous steps. -/
+theorem monotone_intersectionStep_add_nsmul (ha : ∀ i, Antitone (F i))
+    (hb : ∀ i, b i ≤ 0) (l : ι → ℤ) :
+    Monotone fun k : ℕ ↦ intersectionStep F (l + k • b) :=
+  fun _ _ h ↦ iInf_mono (monotone_steps_add_nsmul ha hb l h)
+
+/-- Along strictly negative weights the simultaneous bounds exhaust the
+intersection of the individual unions. The rows need not be exhaustive. -/
+theorem iSup_intersectionStep_add_nsmul [Finite ι] (ha : ∀ i, Antitone (F i))
+    (hb : ∀ i, b i < 0) (l : ι → ℤ) :
+    (⨆ k : ℕ, intersectionStep F (l + k • b)) = ⨅ i, ⨆ n, F i n := by
+  simp only [intersectionStep_def, Pi.add_apply, Pi.smul_apply]
+  have hm := monotone_steps_add_nsmul ha (fun i ↦ (hb i).le) l
+  rw [iSup_iInf_eq_iInf_iSup_of_monotone hm]
+  refine iInf_congr fun i ↦ le_antisymm (iSup_comp_le (F i) _) (iSup_mono' fun n ↦ ?_)
+  refine ⟨(l i - n).toNat, ha i ?_⟩
+  have he : b i ≤ -1 := by have := hb i; omega
+  have h := nsmul_le_nsmul_right he (l i - n).toNat
+  rw [smul_neg, nsmul_one] at h
+  omega
+
+/-- A shift of weight `b` reflects membership between consecutive weighted
+bounds. No invertibility or sign condition is required here. -/
+theorem mem_intersectionStep_add_succ_nsmul_iff {T : M → M}
+    (hs : ∀ i n x, T x ∈ F i (n + b i) ↔ x ∈ F i n)
+    (l : ι → ℤ) (k : ℕ) (x : M) :
+    T x ∈ intersectionStep F (l + (k + 1) • b) ↔
+      x ∈ intersectionStep F (l + k • b) := by
+  rw [succ_nsmul, ← add_assoc]
+  simp only [mem_intersectionStep, Pi.add_apply, hs]
+
+end Weighted
 
 /-- Translating every individual bound translates the intersection, including
 the empty intersection. -/
