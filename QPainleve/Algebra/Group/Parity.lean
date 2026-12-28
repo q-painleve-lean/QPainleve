@@ -6,16 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Group.Even
-public import Mathlib.Algebra.Group.Equiv.TypeTags
-public import Mathlib.Algebra.Group.Units.Equiv
+public import Mathlib.Algebra.Group.Equiv.Defs
 
 /-!
 # Integer parity indicator on additive types
 -/
 
 public noncomputable section
-
-open Multiplicative
 
 namespace QPainleve.IntegralTorus
 
@@ -44,14 +41,20 @@ theorem parity_eq {M : Type*} [Add M] (m : M) [Decidable (Even m)] :
 @[simp high] theorem parity_zero {M : Type*} [AddZeroClass M] : parity (0 : M) = 0 :=
   parity_of_even Even.zero
 
-@[simp] theorem parity_map {M N : Type*} [AddZeroClass M] [AddZeroClass N] (e : M ≃+ N) (m : M) :
+@[simp] theorem parity_map {M N : Type*} [Add M] [Add N] (e : M ≃+ N) (m : M) :
     parity (e m) = parity m := by
+  have he : Even (e m) ↔ Even m := by
+    constructor
+    · rintro ⟨x, hx⟩
+      exact ⟨e.symm x, by simpa using congrArg e.symm hx⟩
+    · rintro ⟨x, rfl⟩
+      exact ⟨e x, map_add e x x⟩
   classical
-  have he : Even (e m) ↔ Even m :=
-    IsSquare.map_iff (a := ofAdd m) (AddEquiv.toMultiplicative e)
   rw [parity_eq, parity_eq m, he]
 
-@[simp] theorem parity_neg {M : Type*} [AddCommGroup M] (m : M) : parity (-m) = parity m :=
-  parity_map (AddEquiv.neg _) m
+@[simp] theorem parity_neg {M : Type*} [SubtractionMonoid M] (m : M) :
+    parity (-m) = parity m := by
+  classical
+  rw [parity_eq, parity_eq m, even_neg]
 
 end QPainleve.IntegralTorus
