@@ -99,6 +99,13 @@ theorem normalized_local :
   exact inv_eq_of_hom_eq_comp_globalSectionsSmul frame.symm ((pullback T.hom).mapIso ev)
     t (frame.eq_inv_comp.mpr ht.symm)
 
+/-- The neutral weight gives the pulled-back unit, independently of the chosen origin. -/
+@[simp] theorem monomial_zero :
+    Z 0 T p = (pullback T.hom).map (MonObj.one (X := A)) := by
+  erw [monomial_def, twistedTotal_one, CategoryTheory.Functor.map_comp,
+    WeightEvaluation.weightFunctor_ε, χ.frame_one hJ hZ P T p]
+  rfl
+
 /-- Translating the origin multiplies the monomial by the corresponding character. -/
 theorem monomial_smul (g : G.obj.obj (op T)) :
     Z m T (g • p) = globalSectionsSmul _ (χ.eval T g (ofAdd m)) ≫ Z m T p := by
