@@ -92,18 +92,8 @@ end Sheaf
 variable {U : Over (Spec (CommRingCat.of k))}
     (A : TorsorWithMap (configurationAction k o v d roots) U)
 
-/-- Shift the center map of a configuration, leaving the torsor and its morphisms unchanged. -/
-def periodShiftConfiguration (U : Over B) : TorsorWithMap Ω U ⥤ TorsorWithMap Ω U :=
-  TorsorWithMap.postcomp (periodShiftAction k o v d roots w h pres) U
-
-/-- Express the configuration shift by postcomposition for use with the general torsor API. -/
-theorem periodShiftConfiguration_eq_postcomp (U : Over B) :
-    periodShiftConfiguration k o v d roots w h pres U =
-      TorsorWithMap.postcomp (periodShiftAction k o v d roots w h pres) U := by rfl
-
-local notation "F" => periodShiftConfiguration k o v d roots w h pres
-local notation "A'" => Functor.obj
-  (TorsorWithMap.postcomp (periodShiftAction k o v d roots w h pres) U) A
+local notation "F" => TorsorWithMap.postcomp (periodShiftAction k o v d roots w h pres)
+local notation "A'" => Functor.obj (F U) A
 
 local notation "P" => A.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward
 local notation "q" => periods k o v d roots A (ofAdd w)
@@ -123,9 +113,8 @@ theorem centerTuple_periodShift (T : Over U.left) (p : (P).sheaf.obj.obj (op T))
 
 /-- The period of a relation acquires the negative pairing with the shift. -/
 theorem periods_periodShift (x : (Fintype.linearCombination ℤ v).ker) :
-    periods k o v d roots ((F U).obj A) (ofAdd x) =
+    periods k o v d roots A' (ofAdd x) =
       periods k o v d roots A (ofAdd x) * q ^ (-(h ⬝ᵥ x.val)) := by
-  rw [periodShiftConfiguration_eq_postcomp]
   refine units_ext_of_coversTop fppfTopology_le_fpqcTopology (P).coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
   rw [map_mul, map_zpow]
   refine (DFunLike.congr_fun (periods_spec k o v d roots A' T p) (ofAdd x)).trans ?_

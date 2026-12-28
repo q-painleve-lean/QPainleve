@@ -74,14 +74,10 @@ def reflectionEquivalence (U : Over B) : TorsorWithMap Ω U ≌ TorsorWithMap Ω
 local notation "E" => reflectionEquivalence k o hα hd hl hr
 
 @[simp] theorem reflectionEquivalence_functor (U : Over B) :
-    (E U).functor = periodShiftConfiguration k o v d roots α l (pres) U := by
-  rw [periodShiftConfiguration_eq_postcomp]
-  rfl
+    (E U).functor = TorsorWithMap.postcomp (f) U := by rfl
 
 @[simp] theorem reflectionEquivalence_inverse (U : Over B) :
-    (E U).inverse = periodShiftConfiguration k o v d roots α l (pres) U := by
-  rw [periodShiftConfiguration_eq_postcomp]
-  rfl
+    (E U).inverse = TorsorWithMap.postcomp (f) U := by rfl
 
 variable {U : Over (Spec (CommRingCat.of k))}
     (A : TorsorWithMap (configurationAction k o v d roots) U)

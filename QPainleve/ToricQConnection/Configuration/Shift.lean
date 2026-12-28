@@ -37,7 +37,6 @@ local notation "B" => Spec (CommRingCat.of k)
 local notation "Ω" => configurationAction k o v d roots
 
 local notation "a" => periodShiftAction k o v d roots d
-local notation "F" => periodShiftConfiguration k o v d roots d
 local notation "pres" hp:arg => (fun u ↦ Iff.mpr (admissible_shiftCenters_iff hp u))
 
 section Sheaf
@@ -101,31 +100,22 @@ def shiftEquivalence (U : Over B) : TorsorWithMap Ω U ≌ TorsorWithMap Ω U :=
 
 /-- The forward functor in the equivalence is the specified shift. -/
 @[simp] theorem shiftEquivalence_functor :
-    (shiftEquivalence k o v d roots hd U).functor = F h (pres hd) U := by
-  rw [periodShiftConfiguration_eq_postcomp]
-  rfl
+    (shiftEquivalence k o v d roots hd U).functor =
+      TorsorWithMap.postcomp (a h (pres hd)) U := by rfl
 
 /-- The inverse functor shifts by the negative vector. -/
 @[simp] theorem shiftEquivalence_inverse :
     (shiftEquivalence k o v d roots hd U).inverse =
-      F (-h) (pres (by rw [neg_dotProduct, hd, neg_zero])) U := by
-  rw [periodShiftConfiguration_eq_postcomp]
-  rfl
-
-/-- The zero shift fixes the configuration category. -/
-@[simp] theorem shiftConfiguration_zero (U : Over B) :
-    F 0 (pres (show (0 : I → ℤ) ⬝ᵥ d.val = 0 by simp)) U = 𝟭 _ := by
-  rw [periodShiftConfiguration_eq_postcomp, shiftAction_zero,
-    TorsorWithMap.postcomp_id]
+      TorsorWithMap.postcomp (a (-h) (pres (by rw [neg_dotProduct, hd, neg_zero]))) U := by rfl
 
 /-- Composition of shifts of configurations agrees with addition of exponents. -/
 theorem shiftConfiguration_add {l : I → ℤ} (ld : l ⬝ᵥ d.val = 0) (U : Over B) :
-    F h (pres hd) U ⋙ F l (pres ld) U =
-      F (h + l) (pres (by rw [add_dotProduct, hd, ld, add_zero])) U := by
-  simp only [periodShiftConfiguration_eq_postcomp]
+    TorsorWithMap.postcomp (a h (pres hd)) U ⋙
+      TorsorWithMap.postcomp (a l (pres ld)) U =
+      TorsorWithMap.postcomp (a (h + l) (pres (by rw [add_dotProduct, hd, ld, add_zero]))) U := by
   rw [← shiftAction_add k o v d roots hd ld, TorsorWithMap.postcomp_comp]
 
-local notation "A'" => Functor.obj (F h (pres hd) U) A
+local notation "A'" => Functor.obj (TorsorWithMap.postcomp (a h (pres hd)) U) A
 
 local notation "q" => normalPeriod k o v d roots A
 
