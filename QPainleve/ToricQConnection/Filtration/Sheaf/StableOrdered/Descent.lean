@@ -37,11 +37,12 @@ variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
     {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {s : ∀ l i, Fin (n i) → Γ(T l, ⊤)}
     (hp : ∀ l m, imageSubobject (k l m ≫ a l) =
       imageSubobject ((pullback (f l)).map (j m)))
-    (hb : ∀ l i, c l i ≫ a l = ε (pullback (f l)) ≫ (pullback (f l)).map (b i))
-    (ht : ∀ l i r, (f l).appTop (t i r) = s l i r)
+    (hbt : ∀ l i, ∃ u : Γ(T l, ⊤)ˣ,
+      c l i ≫ a l = globalSectionsSmul _ ↑u ≫ ε (pullback (f l)) ≫ (pullback (f l)).map (b i) ∧
+        ∀ r, s l i r = (f l).appTop (t i r) * ↑u)
     (w : D → I → ℤ) (d : ∀ i, Fin (n i) → ℕ)
 
-include hf hp hb ht in
+include hf hp hbt in
 /-- Detect all conditions on a flat family generating an fppf covering
 sieve. The grade rank hypothesis is used only to descend a common
 diagonal bound. It is required only once the ordered conditions hold. -/
@@ -50,10 +51,10 @@ theorem isStableOrdered_iff_forall_baseChange (X : RayDiagram n A) [X.W.X.IsQuas
       (Limits.cokernel (Subobject.ofLE _ _ (h.steps.antitone i (Int.le_add_one (le_refl r)))))) :
     IsStableOrdered j w b t d X ↔ ∀ l, IsStableOrdered (k l) w (c l) (s l) d
       (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) := by
-  refine ⟨fun h l ↦ h.baseChange (f l) (a l) (hp l) (hb l) (ht l), fun h ↦ ?_⟩
+  refine ⟨fun h l ↦ h.baseChange (f l) (a l) (hp l)
+    (fun i ↦ ⟨(hbt l i).choose.val, (hbt l i).choose_spec⟩), fun h ↦ ?_⟩
   have hc := Scheme.fppfTopology_le_fpqcTopology _ hf
-  have ho := (isOrdered_iff_forall_baseChange f hc a hp
-    (fun l i ↦ ⟨1, rayComparison_one (f l) (a l) (hb l) (ht l) i⟩) w d X).mpr
+  have ho := (isOrdered_iff_forall_baseChange f hc a hp hbt w d X).mpr
     (fun l ↦ (h l).toIsOrdered)
   refine ⟨ho, ?_, ?_⟩
   · have he (i) : (⨆ r, filtration X i r) = ⊤ := by
