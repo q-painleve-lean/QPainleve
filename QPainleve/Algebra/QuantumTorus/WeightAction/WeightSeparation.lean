@@ -51,7 +51,8 @@ theorem iInf_iInf_eq_bot_of_weight_lines (hN : finrank ℤ N = 2) (hq : ¬ IsOfF
     refine ⟨z, LinearMap.injective_of_comp_eq_id _ _ hB, fun i j ↦ ?_⟩
     rw [← map₂_span_singleton_eq_map, he]
     exact hF m i j
-  obtain ⟨w, m, hm⟩ := Basis.exists_dual_eval_one hN
+  have := Module.nontrivial_of_finrank_eq_succ hN
+  obtain ⟨w, m, hm⟩ := Basis.exists_dual_eval_one ℤ N
   obtain ⟨x, hx, hX⟩ := step (o.intersectionForm w)
   obtain ⟨y, hy, hY⟩ := step m
   have he := hc w m x y

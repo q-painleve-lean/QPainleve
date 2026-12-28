@@ -181,7 +181,8 @@ theorem exists_twisted_monomials {A : Type*} [Semiring A] [Algebra R A]
     (ρ : OrientedTorus o hN q →ₐ[R] A) :
     ∃ a b : Dual ℤ N, ρ (of (ofAdd a)) * ρ (of (ofAdd b)) =
       (q : R) • (ρ (of (ofAdd b)) * ρ (of (ofAdd a))) := by
-  obtain ⟨w, m, hm⟩ := Basis.exists_dual_eval_one hN
+  have := Module.nontrivial_of_finrank_eq_succ hN
+  obtain ⟨w, m, hm⟩ := Basis.exists_dual_eval_one ℤ N
   refine ⟨o.intersectionForm w, m, ?_⟩
   rw [← map_mul, oriented_boundary_mul, map_smul, map_mul, hm, zpow_one]
 
