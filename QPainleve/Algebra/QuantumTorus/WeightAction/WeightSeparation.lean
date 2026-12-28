@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Oriented
+public import QPainleve.LinearAlgebra.Orientation.IntersectionForm
 public import Mathlib.Algebra.Algebra.Operations
 public import QPainleve.Algebra.Module.Filtration.GeometricSeparation
 
@@ -24,18 +24,16 @@ open Module TauCeti Submodule
 namespace QPainleve.IntegralTorus
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {hN : finrank ℤ N = 2}
 
 variable {ι K M : Type*} [Field K] {q : Kˣ} [AddCommGroup M] [Module K M]
     {F : ι → ℤ → Submodule K M} {v : ι → N}
     {L : Dual ℤ N → Type*} [∀ m, AddCommGroup (L m)] [∀ m, Module K (L m)]
     (A : ∀ m, L m →ₗ[K] Module.End K M)
 
-include hN in
 /-- The intrinsic weight action gives joint separation over a field.
 Only the boundary commutation law, the identity in opposite products
 and the forward action on steps are needed from the torus. -/
-theorem iInf_iInf_eq_bot_of_weight_lines (hq : ¬ IsOfFinOrder q)
+theorem iInf_iInf_eq_bot_of_weight_lines (hN : finrank ℤ N = 2) (hq : ¬ IsOfFinOrder q)
     (hd : ∀ m, finrank K (L m) = 1)
     (hi : ∀ m, 1 ∈ (A (-m)).range * (A m).range)
     (hc : ∀ w m (x : L (o.intersectionForm w)) (y : L m),
@@ -53,7 +51,7 @@ theorem iInf_iInf_eq_bot_of_weight_lines (hq : ¬ IsOfFinOrder q)
     refine ⟨z, LinearMap.injective_of_comp_eq_id _ _ hB, fun i j ↦ ?_⟩
     rw [← map₂_span_singleton_eq_map, he]
     exact hF m i j
-  obtain ⟨w, m, hm⟩ := exists_dual_eval_one hN
+  obtain ⟨w, m, hm⟩ := Basis.exists_dual_eval_one hN
   obtain ⟨x, hx, hX⟩ := step (o.intersectionForm w)
   obtain ⟨y, hy, hY⟩ := step m
   have he := hc w m x y
@@ -61,6 +59,6 @@ theorem iInf_iInf_eq_bot_of_weight_lines (hq : ¬ IsOfFinOrder q)
   exact iInf_iInf_eq_bot_of_injective_twisted_shifts
     (b := fun i ↦ o.intersectionForm w (v i)) (u := fun i ↦ m (v i))
     (Units.isOfFinOrder_val.not.mpr hq) hx.injOn hy.injOn
-    (fun z ↦ DFunLike.congr_fun he z) hX hY l
+    (fun z _ ↦ DFunLike.congr_fun he z) hX hY l
 
 end QPainleve.IntegralTorus

@@ -173,13 +173,7 @@ theorem oriented_boundary_mul (v : N) (m : Dual ℤ N) :
       ((q ^ m v : Rˣ) : R) • (of (ofAdd m) * of (ofAdd (o.intersectionForm v))) := by
   rw [oriented_comm, Orientation.intersectionFormEquiv_symm_intersectionForm]
 
-variable {o h q}
-
-/-- A rank-two lattice has a vector and a character pairing to one. -/
-theorem exists_dual_eval_one (hN : finrank ℤ N = 2) : ∃ w : N, ∃ m : Dual ℤ N, m w = 1 := by
-  have := Module.finite_of_finrank_eq_succ hN
-  let e := finBasisOfFinrankEq ℤ N hN
-  exact ⟨e 0, e.coord 0, by simp only [Basis.coord_apply, Basis.repr_self, Finsupp.single_eq_same]⟩
+variable {o q} {hN : finrank ℤ N = 2}
 
 /-- Some pair of monomials commutes up to exactly the given unit, in
 every algebra receiving the quantum torus. -/
@@ -187,7 +181,7 @@ theorem exists_twisted_monomials {A : Type*} [Semiring A] [Algebra R A]
     (ρ : OrientedTorus o hN q →ₐ[R] A) :
     ∃ a b : Dual ℤ N, ρ (of (ofAdd a)) * ρ (of (ofAdd b)) =
       (q : R) • (ρ (of (ofAdd b)) * ρ (of (ofAdd a))) := by
-  obtain ⟨w, m, hm⟩ := exists_dual_eval_one hN
+  obtain ⟨w, m, hm⟩ := Basis.exists_dual_eval_one hN
   refine ⟨o.intersectionForm w, m, ?_⟩
   rw [← map_mul, oriented_boundary_mul, map_smul, map_mul, hm, zpow_one]
 

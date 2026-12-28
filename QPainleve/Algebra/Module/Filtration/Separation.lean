@@ -29,12 +29,12 @@ and two twisted commuting translations. -/
 theorem iInf_iInf_eq_bot_of_twisted_shifts
     (hq : ∀ (m : Ideal R) [m.IsMaximal], ¬ IsOfFinOrder (algebraMap R m.ResidueField q))
     (hb : Function.Bijective B) (hu : Function.Bijective U)
-    (h : ∀ x, B (U x) = q • U (B x))
+    (h : ∀ x ∈ ⨅ i, ⨅ j, F i j, B (U x) = q • U (B x))
     (hB : ∀ i j, (F i j).map B = F i (j + b i))
     (hU : ∀ i j, (F i j).map U = F i (j + u i))
     (l : ι → ℤ) [IsNoetherian R (intersectionStep F l)] :
     (⨅ i, ⨅ j, F i j) = ⊥ := by
-  have := finite_iInf_iInf_of_intersectionStep (F := F) l
+  have := isNoetherian_iInf_iInf_of_intersectionStep (F := F) l
   exact eq_bot_of_twisted_surjections hq (map_iInf_iInf_eq_of_shift hb hB)
     (map_iInf_iInf_eq_of_shift hu hU) h
 

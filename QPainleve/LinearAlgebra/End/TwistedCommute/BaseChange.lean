@@ -15,11 +15,11 @@ namespace LinearMap
 
 open Module TensorProduct
 
-variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     {B U : Module.End R M} {q : R}
 
 /-- Twisted commutation persists on the whole extended module. -/
-theorem twisted_commute_baseChange (S : Type*) [Ring S] [Algebra R S]
+theorem twisted_commute_baseChange (S : Type*) [Semiring S] [Algebra R S]
     (h : ∀ x, B (U x) = q • U (B x)) (x : S ⊗[R] M) :
     B.baseChange S (U.baseChange S x) = algebraMap R S q • U.baseChange S (B.baseChange S x) := by
   rw [algebraMap_smul, ← comp_apply, ← comp_apply, ← baseChange_comp, ← baseChange_comp,

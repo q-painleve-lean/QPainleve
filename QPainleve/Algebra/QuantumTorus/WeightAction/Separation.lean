@@ -56,7 +56,7 @@ theorem iInf_iInf_eq_bot
     exact (show ((c⁻¹ : Rˣ) : R) * c.val = 1 from c.inv_val).symm ▸ one_smul R x
   exact iInf_iInf_eq_bot_of_twisted_shifts (b := fun i ↦ a (v i)) (u := fun i ↦ b (v i))
     hq (hm a) (hm b)
-    (fun x ↦ DFunLike.congr_fun hab x) (he a) (he b) l
+    (fun x _ ↦ DFunLike.congr_fun hab x) (he a) (he b) l
 
 /-- Joint separation at a field-valued point with parameter of infinite
 order and a finite-dimensional intersection at one tuple of bounds.

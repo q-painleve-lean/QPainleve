@@ -66,12 +66,12 @@ theorem map_action {V : Type*} [AddCommGroup V] [Module R V]
     {P' Q' : Submodule R V} (σ : A →ₐ[R] Module.End R V)
     (hp' : ∀ a, P' ≤ P'.comap (σ a)) (hq' : ∀ a, P' ⊓ Q' ≤ Q'.comap (σ a))
     (f : M →ₗ[R] V) (hP : P ≤ P'.comap f) (hQ : Q ≤ Q'.comap f)
-    (hf : ∀ a x, f (ρ a x) = σ a (f x)) (a : A) :
+    (a : A) (hf : ∀ x ∈ P, f (ρ a x) = σ a (f x)) :
     map f hP hQ ∘ₗ action ρ hp hq a = action σ hp' hq' a ∘ₗ map f hP hQ := by
   apply LinearMap.ext
   intro z
   induction z using Submodule.Quotient.induction_on with | _ x
   rw [LinearMap.comp_apply, LinearMap.comp_apply, action_mk, map_mk, map_mk, action_mk]
-  exact congrArg Quotient.mk (Subtype.ext (hf a x))
+  exact congrArg Quotient.mk (Subtype.ext (hf x x.property))
 
 end Submodule.Subquotient

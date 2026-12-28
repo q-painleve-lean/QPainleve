@@ -32,12 +32,12 @@ theorem iInf_iInf_eq_bot_of_injective_twisted_shifts
     (hq : ¬ IsOfFinOrder q)
     (hb : Set.InjOn B (↑(⨅ i, ⨅ j, F i j) : Set V))
     (hu : Set.InjOn U (↑(⨅ i, ⨅ j, F i j) : Set V))
-    (h : ∀ x, B (U x) = q • U (B x))
+    (h : ∀ x ∈ ⨅ i, ⨅ j, F i j, B (U x) = q • U (B x))
     (hB : ∀ i j, (F i j).map B ≤ F i (j + b i))
     (hU : ∀ i j, (F i j).map U ≤ F i (j + u i))
     (l : ι → ℤ) [Module.Finite K (intersectionStep F l)] :
     (⨅ i, ⨅ j, F i j) = ⊥ := by
-  have := finite_iInf_iInf_of_intersectionStep (F := F) l
+  have := isNoetherian_iInf_iInf_of_intersectionStep (F := F) l
   exact LinearMap.eq_bot_of_twisted_commute hb hu h
     (iInf_iInf_le_comap_of_shift hB) (iInf_iInf_le_comap_of_shift hU) hq
 
@@ -57,7 +57,7 @@ theorem iInf_iInf_baseChange_eq_bot_of_twisted_shifts
     (F := fun i j ↦ (F i j).baseChange K) (B := B.baseChange K) (U := U.baseChange K)
     (b := b) (u := u) hq
     hb hu
-    (LinearMap.twisted_commute_baseChange K h) ?_ ?_ l
+    (fun x _ ↦ LinearMap.twisted_commute_baseChange K h x) ?_ ?_ l
   · intro i j
     rw [← baseChange_map]
     exact baseChange_mono _ (hB i j)

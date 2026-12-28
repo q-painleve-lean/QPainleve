@@ -318,12 +318,12 @@ theorem iInf_iInf_le_comap_of_shift (h : ∀ i j, (F i j).map T ≤ F i (j + d i
   rw [sub_add_cancel] at H
   exact le_trans (map_mono (iInf_le_of_le i (iInf_le _ (j - d i)))) H
 
-/-- A single Noetherian bound suffices for finiteness of the common tail. -/
-theorem finite_iInf_iInf_of_intersectionStep (l : ι → ℤ)
-    [IsNoetherian R (intersectionStep F l)] : Module.Finite R ↥(⨅ i, ⨅ j, F i j) := by
+/-- A single Noetherian bound makes the common tail Noetherian. -/
+theorem isNoetherian_iInf_iInf_of_intersectionStep (l : ι → ℤ)
+    [IsNoetherian R (intersectionStep F l)] : IsNoetherian R ↥(⨅ i, ⨅ j, F i j) := by
   have hl : (⨅ i, ⨅ j, F i j) ≤ intersectionStep F l :=
     le_intersectionStep_iff F |>.mpr fun i ↦ iInf_le_of_le i (iInf_le _ (l i))
-  exact Module.Finite.of_injective _ (inclusion_injective hl)
+  exact isNoetherian_of_injective _ (inclusion_injective hl)
 
 end Translation
 
