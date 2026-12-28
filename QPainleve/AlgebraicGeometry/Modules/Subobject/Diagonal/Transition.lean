@@ -33,7 +33,7 @@ variable {I : Type*} [Finite I] {U V W : I → Subobject M} (h : U ≤ V) (k : V
 /-- Even a nonflat pullback preserves the cartesian and cocartesian
 comparison when the added pieces are flat. This statement concerns the
 maps of the original sheaves and requires no exhaustiveness assumption. -/
-theorem bicartesianSq_map_intervalRestriction [Epi (quotientDiagonal V)]
+theorem bicartesianSq_map_intervalRestriction [Epi (intervalRestriction k)]
     (hg : ∀ i, IsFlatOver (cokernel (ofLE _ _ (k i))) (𝟙 Y)) :
     BicartesianSq ((pullback g).map (ofLE _ _ (iInf_mono k)))
       ((pullback g).map (intervalRestriction h))

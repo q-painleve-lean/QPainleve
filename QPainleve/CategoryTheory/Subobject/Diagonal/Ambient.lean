@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Restriction
-import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 import QPainleve.CategoryTheory.Abelian.Pushout
 import TauCeti.CategoryTheory.Limits.Shapes.Pullback.Kernel
 

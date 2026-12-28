@@ -10,7 +10,7 @@ import QPainleve.AlgebraicGeometry.Modules.Flat.Extensions
 import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Rank
 import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
-import QPainleve.CategoryTheory.Subobject.Diagonal.Restriction
+public import QPainleve.CategoryTheory.Subobject.Diagonal.Restriction
 
 /-! # Universal injectivity at an epic diagonal -/
 
@@ -27,17 +27,19 @@ variable {Y T : Scheme.{u}} {M : Y.Modules}
 
 variable {I : Type*} [Finite I]
 
-/-- At an epic cut, flat interval quotients suffice for universal
-injectivity of the inclusion of intersections. The two inclusions
-into the ambient sheaf may cease to be monic after pullback. -/
-theorem mono_pullback_ofLE_iInf_of_epi {U V : I → Subobject M} [Epi (quotientDiagonal U)]
-    (h : U ≤ V)
+/-- When the interval restriction is epic, flat interval quotients
+suffice for universal injectivity of the inclusion of intersections.
+The two inclusions into the ambient sheaf may cease to be monic after pullback. -/
+theorem mono_pullback_ofLE_iInf_of_epi {U V : I → Subobject M} (h : U ≤ V)
+    [Epi (intervalRestriction h)]
     (hg : ∀ i, IsFlatOver (cokernel (ofLE _ _ (h i))) (𝟙 Y)) (g : T ⟶ Y) :
     Mono ((pullback g).map (ofLE _ _ (iInf_mono h))) := by
-  have hf := IsFlatOver.of_iso (quotientIntersectionIso h).symm
-    ((flatOver (𝟙 Y)).prop_product hg)
-  exact (shortExact_map_pullback_of_flat_X₃ g
-    (TauCeti.cokernelSequence_shortExact _) (fun x ↦ isFlatOver_id_iff.mp hf (g x))).mono_f
+  have hm : Mono ((pullback g).map (kernel.ι (intervalRestriction h))) :=
+    (shortExact_map_pullback_of_flat_X₃ g
+      (TauCeti.kernelSequence_shortExact (intervalRestriction h))
+      (fun x ↦ isFlatOver_id_iff.mp ((flatOver _).prop_product hg) (g x))).mono_f
+  rw [← intervalRestrictionKernelIso_hom_ι h, Functor.map_comp]
+  infer_instance
 
 /-- An epic diagonal with a bundle kernel and flat principal parts makes
 the ambient sheaf flat over every base over which its scheme is flat. -/
