@@ -25,7 +25,7 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 /-- The extension of a filtration coefficient is characterized on tensors
 by the projection on the step and equivariance for the original operator.
 Only the numerator needs to stay embedded. -/
-theorem eq_baseChange_filtrationCoeff {S : Type*} [CommRing S] [Algebra R S]
+theorem eq_baseChange_filtrationCoeff {S : Type*} [Ring S] [Algebra R S]
     (hi : Function.Injective ((F m).subtype.lTensor S))
     (g : S ⊗[R] M →ₗ[S] ((F m).baseChange S).Subquotient ((F (m + 1)).baseChange S))
     (hg : ∀ (x : F m), g (1 ⊗ₜ[R] x.val) =

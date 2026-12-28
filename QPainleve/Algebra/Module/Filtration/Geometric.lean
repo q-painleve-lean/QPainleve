@@ -53,31 +53,8 @@ theorem filtrationCoeff_shift_iff (hsep : ⨅ n, F n = ⊥) (T : Module.End R M)
         g ∘ₗ filtrationCoeff hF hex (fun n _ ↦ hc n) (sep s)) ↔
       (∀ n, F n ≤ (F (n + k)).comap T) ∧
         ∀ x, C (T x) = (↑(q ^ k) : R) • T (C x) := by
-  let coeff := fun s ↦ filtrationCoeff hF hex (fun n _ ↦ hc n) (sep s)
-  constructor
-  · intro h
-    constructor
-    · intro n x hx
-      rw [Submodule.mem_comap, mem_iff_filtrationCoeff_eq_zero hF hex
-        (fun n _ ↦ hc n) (fun n _ ↦ sep n)]
-      intro t ht
-      obtain ⟨s, rfl⟩ : ∃ s, s + k = t := ⟨t - k, sub_add_cancel ..⟩
-      obtain ⟨g, hg, _⟩ := h s
-      rw [← LinearMap.comp_apply, hg, LinearMap.comp_apply,
-        (mem_iff_filtrationCoeff_eq_zero hF hex (s := n)
-          (fun n _ ↦ hc n) (fun n _ ↦ sep n) x).mp hx s (by omega), map_zero]
-    · intro x
-      apply ext_of_filtrationCoeff hF hex hc sep hsep
-      intro t
-      obtain ⟨s, rfl⟩ : ∃ s, s + k = t := ⟨t - k, sub_add_cancel ..⟩
-      obtain ⟨g, hg, _⟩ := h s
-      have he (z : M) : coeff (s + k) (T z) =
-          g (coeff s z) := DFunLike.congr_fun hg z
-      rw [filtrationCoeff_apply_end, he, map_smul, he, filtrationCoeff_apply_end,
-        map_smul, zpow_add, Units.val_mul, ← mul_smul, mul_comm]
-  · rintro ⟨hf, ht⟩ s
-    refine ⟨_, filtrationCoeff_shift hF hex hc hq T k ht hf s, fun g hg ↦ ?_⟩
-    exact LinearMap.cancel_right (surjective_filtrationCoeff hF hex (fun n _ ↦ hc n) (sep s)) |>.mp
-      (hg.symm.trans (filtrationCoeff_shift hF hex hc hq T k ht hf s))
+  apply filtrationCoeff_intertwine_iff hF hex hc sep hF hex hc sep hsep T k (q ^ k)
+  intro s
+  rw [add_comm, zpow_add, Units.val_mul]
 
 end Module.End

@@ -58,27 +58,26 @@ theorem bijective_lift_of_pairing [Nonempty ι] (l l' : Λ) [Module.Projective R
   obtain ⟨b', rfl⟩ := hB φ
   exact ⟨a l' b', hm b'⟩
 
-variable (l : Λ) (hi : Function.Injective (TensorProduct.lift (a l))) (i : ι)
+variable (l : Λ) (i : ι) (s : ℤ)
+    (hi : Function.Injective (TensorProduct.lift (a l) ∘ₗ (P i s).subtype.lTensor (L l)))
 
 /-- The action of the entire weight module identifies the tensor product of
 an interval with the translated interval. Its length is arbitrary. -/
-def intervalEquiv (s : ℤ) {r : ℤ} (hr : 0 ≤ r) :
+def intervalEquiv {r : ℤ} (hr : 0 ≤ r) :
     L l ⊗[R] (P i s).Subquotient (P i (s + r)) ≃ₗ[R]
       (P i (s + wgt l i)).Subquotient (P i (s + wgt l i + r)) := by
-  letI : AddCommGroup (L l) := Module.addCommMonoidToAddCommGroup R
   exact Subquotient.tensorImageEquiv (a l)
-    (hi.comp ((H.injective i s).lTensor_injective _)) (H.homogeneous l i s)
+    hi (H.homogeneous l i s)
     (by rw [H.homogeneous, add_right_comm s r]) (H.antitone i (le_add_of_nonneg_right hr))
 
 /-- On a pure tensor the equivalence acts by the corresponding section. -/
-@[simp] theorem intervalEquiv_tmul (s : ℤ) {r : ℤ} (hr : 0 ≤ r) (b : L l)
+@[simp] theorem intervalEquiv_tmul {r : ℤ} (hr : 0 ≤ r) (b : L l)
     (x : (P i s).Subquotient (P i (s + r))) :
-    H.intervalEquiv l hi i s hr (b ⊗ₜ[R] x) =
+    H.intervalEquiv l i s hi hr (b ⊗ₜ[R] x) =
       Subquotient.map (a l b) (H.le_comap_action b i s)
         (show P i (s + r) ≤ (P i (s + wgt l i + r)).comap (a l b) by
           rw [add_right_comm s (wgt l i) r]
           exact H.le_comap_action b i _) x := by
-  let : AddCommGroup (L l) := Module.addCommMonoidToAddCommGroup R
   rw [intervalEquiv, Subquotient.tensorImageEquiv_tmul]
 
 end QPainleve.ToricQConnection.HasWeightFiltration

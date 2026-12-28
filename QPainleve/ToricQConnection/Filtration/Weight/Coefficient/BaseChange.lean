@@ -34,7 +34,7 @@ variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
 is its scalar extension followed by the canonical equivalence on grades. -/
 theorem coefficient_baseChange (S : Type w) [CommRing S] [Algebra R S] (s : ℤ) :
     (H.baseChange S).coefficient i (Module.Dual.bijective_baseChange hp S)
-        (Units.isUnit_pow_sub_one_map hq (algebraMap R S)) s =
+        (fun n hn ↦ Units.isUnit_pow_sub_one_map (q := q) n (hq n hn) (algebraMap R S)) s =
       (baseChangeSubquotientEquiv ((H.injective i s).lTensor_injective S)
         (.inl (H.antitone i (show s ≤ s + 1 by omega)))).toLinearMap ∘ₗ
           (H.coefficient i hp hq s).baseChange S := by
@@ -47,7 +47,8 @@ theorem coefficient_baseChange (S : Type w) [CommRing S] [Algebra R S] (s : ℤ)
     let b := (LinearEquiv.ofBijective (p i) hp).symm 1
     have hb : p i b = 1 := (LinearEquiv.ofBijective (p i) hp).apply_symm_apply _
     have he := (H.baseChange S).coefficient_apply_boundary i
-      (Module.Dual.bijective_baseChange hp S) (Units.isUnit_pow_sub_one_map hq (algebraMap R S))
+      (Module.Dual.bijective_baseChange hp S)
+      (fun n hn ↦ Units.isUnit_pow_sub_one_map (q := q) n (hq n hn) (algebraMap R S))
       s (1 ⊗ₜ[R] b) (1 ⊗ₜ[R] x)
     simpa only [LinearMap.baseChange₂_tmul_tmul, one_mul, Module.Dual.baseChange_apply_tmul,
       hb, one_smul, ← map_zpow, Units.coe_map] using! he

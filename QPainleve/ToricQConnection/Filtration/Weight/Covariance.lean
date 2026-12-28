@@ -38,14 +38,13 @@ variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
 commutation factor at the boundary. -/
 theorem coefficient_shift (T : Module.End R M) (k : ℤ)
     (ht : ∀ b : L (β i), ∀ x, a (β i) b (T x) = (↑(q ^ k) : R) • T (a (β i) b x))
-    (hf : ∀ n, P i n ≤ (P i (n + k)).comap T) (s : ℤ) :
+    (s : ℤ) (h₀ : P i s ≤ (P i (s + k)).comap T)
+    (h₁ : P i (s + 1) ≤ (P i (s + k + 1)).comap T) :
     H.coefficient i hp hq (s + k) ∘ₗ T =
-      Subquotient.map T (hf s) (show P i (s + 1) ≤ (P i (s + k + 1)).comap T by
-        rw [add_right_comm s k 1]
-        exact hf _) ∘ₗ H.coefficient i hp hq s := by
+      Subquotient.map T h₀ h₁ ∘ₗ H.coefficient i hp hq s := by
   rw [coefficient_def, coefficient_def]
-  exact filtrationCoeff_shift (H.antitone i) (H.exhaustive i)
-    (H.normalized_scalar i hp) hq T k (ht _) hf s
+  apply filtrationCoeff_intertwine _ _ _ _ _ _ _ _ T h₀ h₁ (q ^ k) _ (ht _)
+  rw [add_comm, zpow_add, Units.val_mul]
 
 /-- On a separated filtration, coefficientwise action with a fixed shift
 is equivalent to a filtration bound and the boundary commutation law.
@@ -66,30 +65,32 @@ theorem coefficient_shift_iff (hsep : ⨅ n, P i n = ⊥) (T : Module.End R M) (
 
 /-- The action intertwines all coefficients with the tensor action on
 grades. The equality is between maps on the full tensor product. -/
-theorem coefficient_comp_lift (l : Λ) (hi : Function.Injective (lift (a l)))
+theorem coefficient_comp_lift (l : Λ) (s : ℤ)
+    (hi : Function.Injective (lift (a l) ∘ₗ (P i s).subtype.lTensor (L l)))
     (ht : ∀ b : L l, ∀ c : L (β i), ∀ x, a (β i) c (a l b x) =
-      (↑(q ^ wgt l i) : R) • a l b (a (β i) c x)) (s : ℤ) :
+      (↑(q ^ wgt l i) : R) • a l b (a (β i) c x)) :
     H.coefficient i hp hq (s + wgt l i) ∘ₗ lift (a l) =
-      (H.intervalEquiv l hi i s zero_le_one).toLinearMap ∘ₗ
+      (H.intervalEquiv l i s hi zero_le_one).toLinearMap ∘ₗ
         (H.coefficient i hp hq s).lTensor (L l) := by
   apply TensorProduct.ext'
   intro b x
   rw [LinearMap.comp_apply, lift.tmul, LinearMap.comp_apply, LinearMap.lTensor_tmul,
     LinearEquiv.coe_toLinearMap, intervalEquiv_tmul]
   exact DFunLike.congr_fun
-    (H.coefficient_shift i hp hq (a l b) _ (ht b) (H.le_comap_action b i) s) x
+    (H.coefficient_shift i hp hq (a l b) _ (ht b) s (H.le_comap_action b i s)
+      (by rw [add_right_comm s (wgt l i) 1]; exact H.le_comap_action b i _)) x
 
 /-- Conversely, on a separated filtration the tensor identities force
 the boundary commutation law for every section. -/
 theorem commutation_of_coefficient_comp_lift (hsep : ⨅ n, P i n = ⊥)
-    (l : Λ) (hi : Function.Injective (lift (a l)))
+    (l : Λ) (hi : ∀ s, Function.Injective (lift (a l) ∘ₗ (P i s).subtype.lTensor (L l)))
     (ht : ∀ s : ℤ, H.coefficient i hp hq (s + wgt l i) ∘ₗ lift (a l) =
-      (H.intervalEquiv l hi i s zero_le_one).toLinearMap ∘ₗ
+      (H.intervalEquiv l i s (hi s) zero_le_one).toLinearMap ∘ₗ
         (H.coefficient i hp hq s).lTensor (L l)) (b : L l) (c : L (β i)) (x : M) :
     a (β i) c (a l b x) = (↑(q ^ wgt l i) : R) • a l b (a (β i) c x) := by
   refine ((H.coefficient_shift_iff i hp hq hsep (a l b) (wgt l i)).mp ?_).2 c x
   intro s
-  let g := (H.intervalEquiv l hi i s zero_le_one).toLinearMap ∘ₗ TensorProduct.mk R _ _ b
+  let g := (H.intervalEquiv l i s (hi s) zero_le_one).toLinearMap ∘ₗ TensorProduct.mk R _ _ b
   have he : H.coefficient i hp hq (s + wgt l i) ∘ₗ a l b = g ∘ₗ H.coefficient i hp hq s := by
     ext y
     simpa [g] using DFunLike.congr_fun (ht s) (b ⊗ₜ[R] y)

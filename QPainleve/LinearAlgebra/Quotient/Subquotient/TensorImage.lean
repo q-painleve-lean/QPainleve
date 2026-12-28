@@ -24,7 +24,7 @@ open TensorProduct LinearMap
 
 namespace Submodule.Subquotient
 
-variable {R L M N : Type*} [CommRing R] [AddCommGroup L] [Module R L]
+variable {R L M N : Type*} [CommRing R] [AddCommMonoid L] [Module R L]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (a : L →ₗ[R] M →ₗ[R] N)
     {P Q : Submodule R M} {P' Q' : Submodule R N}
@@ -47,13 +47,15 @@ private theorem imageEquiv_denominator :
 /-- The subquotient of two bilinear images as the tensor product of the
 source subquotient. Only injectivity on the tensor of the numerator is used. -/
 def tensorImageEquiv :
-    L ⊗[R] P.Subquotient Q ≃ₗ[R] P'.Subquotient Q' :=
-  tensorQuotientEquiv L (Q.comap P.subtype) ≪≫ₗ
+    L ⊗[R] P.Subquotient Q ≃ₗ[R] P'.Subquotient Q' := by
+  letI : AddCommGroup L := Module.addCommMonoidToAddCommGroup R
+  exact tensorQuotientEquiv L (Q.comap P.subtype) ≪≫ₗ
     Submodule.Quotient.equiv _ _ (imageEquiv a hi hp) (imageEquiv_denominator a hi hp hq h)
 
 @[simp] theorem tensorImageEquiv_tmul_mk (l : L) (x : P) :
     tensorImageEquiv a hi hp hq h (l ⊗ₜ[R] Quotient.mk x) =
       Quotient.mk (⟨a l x, map₂_le.mp hp.le l trivial x x.property⟩ : P') := by
+  let : AddCommGroup L := Module.addCommMonoidToAddCommGroup R
   rw [tensorImageEquiv, LinearEquiv.trans_apply, tensorQuotientEquiv_apply_mk_tmul]
   change Quotient.mk (imageEquiv a hi hp (l ⊗ₜ[R] x)) = _
   rw [imageEquiv_tmul]

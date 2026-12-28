@@ -17,11 +17,11 @@ public section
 
 variable {R : Type*}
 
-/-- Separation of all positive powers from one persists under ring maps. -/
+/-- Separation of a power from one persists under ring maps. -/
 theorem Units.isUnit_pow_sub_one_map {S : Type*} [Ring R] [Ring S] {q : Rˣ}
-    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1)) (f : R →+* S) (n : ℕ) (hn : 0 < n) :
+    (n : ℕ) (h : IsUnit ((q : R) ^ n - 1)) (f : R →+* S) :
     IsUnit ((↑(Units.map f.toMonoidHom q) : S) ^ n - 1) := by
-  simpa only [map_sub, map_pow, map_one, Units.coe_map] using! (hq n hn).map f
+  simpa only [map_sub, map_pow, map_one, Units.coe_map] using! h.map f
 
 /-- Inverting all positive differences from one separates any two ordered integral
 powers, including negative degrees. -/
