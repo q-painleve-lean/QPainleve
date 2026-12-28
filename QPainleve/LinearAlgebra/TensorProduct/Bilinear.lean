@@ -113,6 +113,16 @@ theorem Submodule.baseChange_scalarDefect_le_iff (B : Type*) [CommRing B] [Algeb
     LinearMap.baseChange₂_smulRight, LinearMap.baseChange_smul, LinearMap.baseChange_id,
     algebraMap_smul]
 
+/-- The scalar condition on all sections persists after arbitrary extension. -/
+theorem Submodule.scalarDefect_le_baseChange (B : Type*) [CommRing B] [Algebra A B]
+    (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) (P Q : Submodule A V)
+    (h : ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q) :
+    ∀ x ∈ P.baseChange B, ∀ b : B ⊗[A] U,
+      a.baseChange₂ B b x - (Module.Dual.baseChange B p b * algebraMap A B c) • x ∈
+        Q.baseChange B := by
+  rw [← baseChange_scalarDefect_le_iff]
+  exact baseChange_mono B ((scalarDefect_le_iff _ _ _ _ _).mpr h)
+
 /-- A generator over a chart suffices for the scalar test. Even a general
 linear evaluation is allowed in this version. -/
 theorem Submodule.scalar_iff_generator

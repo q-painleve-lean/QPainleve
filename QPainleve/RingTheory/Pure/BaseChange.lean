@@ -77,23 +77,6 @@ variable [Module.FaithfullyFlat R S]
 
 namespace Submodule
 
-section Scalar
-
-variable {A : Type*} [CommSemiring A] (B : Type*) [CommRing B] [Algebra A B]
-    {U V : Type*} [AddCommMonoid U] [Module A U] [AddCommGroup V] [Module A V]
-
-/-- The scalar condition on all sections persists after arbitrary extension. -/
-theorem scalarDefect_le_baseChange
-    (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) (P Q : Submodule A V)
-    (h : ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q) :
-    ∀ x ∈ P.baseChange B, ∀ b : B ⊗[A] U,
-      a.baseChange₂ B b x - (Module.Dual.baseChange B p b * algebraMap A B c) • x ∈
-        Q.baseChange B := by
-  rw [← baseChange_scalarDefect_le_iff]
-  exact baseChange_mono B ((scalarDefect_le_iff _ _ _ _ _).mpr h)
-
-end Scalar
-
 variable {A : Type*} [CommRing A] (B : Type*) [CommRing B] [Algebra A B]
     {U V : Type*} [AddCommMonoid U] [Module A U] [AddCommGroup V] [Module A V]
 
