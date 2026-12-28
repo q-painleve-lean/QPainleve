@@ -8,6 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Rank
 import QPainleve.Algebra.BigOperators.Finset.Int
 import QPainleve.Order.Int
+import QPainleve.AlgebraicGeometry.VectorBundle.Zero
+import TauCeti.AlgebraicGeometry.Modules.Sheaf
 
 /-! # The index condition on a system of decreasing filtrations
 
@@ -41,6 +43,16 @@ variable {P : I → ℤ → Subobject M} {d : I → ℕ} {e : ℤ}
 theorem hasDiagonalIndex_iff :
     HasDiagonalIndex P d e ↔ ∃ n r : ℕ, HasDiagonalRank (fun i ↦ P i (-(n : ℤ))) r ∧
       (r : ℤ) = e + n * ∑ i, (d i : ℤ) := by rfl
+
+/-- On the empty scheme every cut has every rank. The numerical
+constraint on a global witness is the only remaining condition. -/
+theorem hasDiagonalIndex_iff_of_isEmpty [IsEmpty Y] :
+    HasDiagonalIndex P d e ↔ ∃ n : ℕ, 0 ≤ e + n * ∑ i, (d i : ℤ) := by
+  rw [hasDiagonalIndex_iff]
+  refine exists_congr fun n ↦ ⟨fun ⟨r, _, hr⟩ ↦ hr ▸ Int.natCast_nonneg r, fun hn ↦ ?_⟩
+  refine ⟨_, ?_, Int.toNat_of_nonneg hn⟩
+  refine ⟨(isZero_of_isEmpty _).epi _, ?_⟩
+  exact isVectorBundleOfRank_of_isEmpty
 
 /-- Any flat base change preserves a witness to the index condition. -/
 theorem HasDiagonalIndex.pullback {T : Scheme.{u}} (h : HasDiagonalIndex P d e)

@@ -48,20 +48,34 @@ theorem exists_finite_flat_affineCover_of_mem_fpqcTopology [CompactSpace X]
     (show R (𝒰.forgetQc.f (φ.s₀ i)) from H) (φ.h₀ i)
   rwa [φ.w₀] at hg
 
-/-- Over an affine scheme one may refine an fpqc sieve by a finite flat
+/-- Over a quasi-compact scheme one may refine an fpqc sieve by a finite flat
 family of affine schemes that itself generates a covering sieve. -/
-theorem exists_affine_refinement_of_mem_fpqcTopology [IsAffine X]
+theorem exists_affine_refinement_of_mem_fpqcTopology [CompactSpace X]
     {R : Sieve X} (H : R ∈ fpqcTopology X) :
     ∃ (I : Type u) (T : I → Scheme.{u}) (g : ∀ i, T i ⟶ X), Finite I ∧
       (∀ i, IsAffine (T i)) ∧ (∀ i, Flat (g i)) ∧ Sieve.ofArrows T g ∈ fpqcTopology X ∧
       ∀ i, R (g i) := by
+  let 𝒰 := X.affineCover.finiteSubcover
   let P : MorphismProperty Scheme.{u} := @Flat
-  have hh : ∃ 𝒱 : AffineCover.{u} P X, Finite 𝒱.I₀ ∧ ∀ i, R (𝒱.cover.f i) :=
-    exists_finite_flat_affineCover_of_mem_fpqcTopology H
-  obtain ⟨𝒱, h𝒱, h⟩ := hh
-  have : Finite 𝒱.cover.I₀ := h𝒱
-  exact ⟨_, _, 𝒱.cover.f, this, fun i ↦ by change IsAffine (Spec (𝒱.X i)); infer_instance,
-    fun i ↦ 𝒱.map_prop i, Cover.mem_propQCTopology 𝒱.cover, h⟩
+  have ref (i) : ∃ 𝒱 : AffineCover.{u} P (𝒰.X i), Finite 𝒱.I₀ ∧
+      ∀ j, R (𝒱.cover.f j ≫ 𝒰.f i) :=
+    exists_finite_flat_affineCover_of_mem_fpqcTopology (fpqcTopology.pullback_stable (𝒰.f i) H)
+  choose 𝒱 h𝒱 h using ref
+  refine ⟨Σ i, (𝒱 i).I₀, fun p ↦ (𝒱 p.1).cover.X p.2,
+    fun p ↦ (𝒱 p.1).cover.f p.2 ≫ 𝒰.f p.1, inferInstance, ?_, ?_, ?_, fun p ↦ h p.1 p.2⟩
+  · intro p
+    change IsAffine (Spec ((𝒱 p.1).X p.2))
+    infer_instance
+  · intro p
+    have : Flat ((𝒱 p.1).cover.f p.2) := (𝒱 p.1).map_prop p.2
+    exact Flat.comp ((𝒱 p.1).cover.f p.2) (𝒰.f p.1)
+  · have hc (i) : Sieve.ofArrows (𝒱 i).cover.X (𝒱 i).cover.f ∈ fpqcTopology (𝒰.X i) := by
+      have : Finite (𝒱 i).I₀ := h𝒱 i
+      exact Cover.mem_propQCTopology (𝒱 i).cover
+    have hc' := fpqcTopology.bindOfArrows
+      (zariskiTopology_le_fpqcTopology _ 𝒰.mem_grothendieckTopology) hc
+    rw [Presieve.bindOfArrows_ofArrows] at hc'
+    exact hc'
 
 include hp
 

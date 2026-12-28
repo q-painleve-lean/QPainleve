@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Index
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Subquotient
 import QPainleve.AlgebraicGeometry.Sites.Fpqc
+import TauCeti.AlgebraicGeometry.Sites.Fpqc
 
 /-! # Descent of the index condition
 
@@ -63,6 +64,20 @@ theorem hasDiagonalIndex_of_forall_pulled [Finite J]
   have : s = r := Int.ofNat_inj.mp (hs'.trans hr.symm)
   subst s
   exact hasDiagonalRank_iff.mp hs
+
+/-- On a nonempty scheme, a finite flat fpqc family only needs to
+provide index witnesses on its nonempty members. -/
+theorem hasDiagonalIndex_of_forall_pulled_nonempty [Nonempty Y] [Finite J]
+    (h : ∀ j, Nonempty (S j) → HasDiagonalIndex (fun i n ↦ pulled (p j) (P i n)) d e) :
+    HasDiagonalIndex P d e := by
+  obtain ⟨x⟩ := ‹Nonempty Y›
+  obtain ⟨j, y, -⟩ := TauCeti.AlgebraicGeometry.Scheme.jointlySurjective_of_mem_fpqcTopology hp x
+  obtain ⟨n, r, -, hr⟩ := hasDiagonalIndex_iff.mp (h j ⟨y⟩)
+  have hn : ∃ n : ℕ, 0 ≤ e + n * ∑ i, (d i : ℤ) := ⟨n, hr ▸ Int.natCast_nonneg r⟩
+  refine hasDiagonalIndex_of_forall_pulled ha hg p hp hn fun k ↦ ?_
+  cases isEmpty_or_nonempty (S k) with
+  | inl h₀ => exact hasDiagonalIndex_iff_of_isEmpty.mpr hn
+  | inr h₁ => exact h k h₁
 
 /-- Over a quasi-compact base one may test the index on a flat fpqc family
 of arbitrary size, in particular on an fppf cover. -/

@@ -30,13 +30,19 @@ def quotientProductIso :
     (mapIsoToOrderIsoObjIso e (U i) ≪≫ isoOfEq _ _ (h i)) e (by simp)
 
 @[reassoc (attr := simp)]
+theorem quotientProductIso_hom_π (i : I) :
+    (quotientProductIso e h).hom ≫ Pi.π _ i =
+      Pi.π (fun j ↦ cokernel (U j).arrow) i ≫
+        cokernel.map _ _ (mapIsoToOrderIsoObjIso e (U i) ≪≫ isoOfEq _ _ (h i)).hom e.hom
+          (by simp) := by
+  rw [quotientProductIso, Pi.mapIso_hom_π, cokernel.mapIso_hom]
+
+@[reassoc (attr := simp)]
 theorem quotientDiagonal_quotientProductIso_hom :
     quotientDiagonal U ≫ (quotientProductIso e h).hom = e.hom ≫ quotientDiagonal V := by
   apply Pi.hom_ext
   intro i
-  rw [quotientProductIso, Category.assoc, Pi.mapIso_hom_π, ← Category.assoc,
-    quotientDiagonal_π, Category.assoc, quotientDiagonal_π]
-  simp [cokernel.mapIso]
+  simp
 
 include h in
 /-- Surjectivity of the diagonal depends only on the family up to isomorphism. -/

@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Iso
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.BaseChange
 import QPainleve.AlgebraicGeometry.Sites.Fpqc
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Sup
-import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Descent
 
 /-! # The local diagonal index on arbitrary schemes
@@ -66,35 +65,9 @@ bound suffices for the local condition. -/
 theorem HasDiagonalIndex.local (h : HasDiagonalIndex P d e) : HasLocalDiagonalIndex P d e :=
   fun _ _ _ f ↦ h.baseChange ha he hg f
 
-/-- On the empty scheme every cut has every rank. The numerical
-constraint on a global witness is the only remaining condition. -/
-theorem hasDiagonalIndex_iff_of_isEmpty [IsEmpty Y] :
-    HasDiagonalIndex P d e ↔ ∃ n : ℕ, 0 ≤ e + n * ∑ i, (d i : ℤ) := by
-  rw [hasDiagonalIndex_iff]
-  refine exists_congr fun n ↦ ⟨fun ⟨r, _, hr⟩ ↦ hr ▸ Int.natCast_nonneg r, fun hn ↦ ?_⟩
-  refine ⟨_, ?_, Int.toNat_of_nonneg hn⟩
-  refine ⟨(isZero_of_isEmpty _).epi _, ?_⟩
-  exact isVectorBundleOfRank_of_isEmpty
-
 variable [M.IsQuasicoherent]
 
 include ha hg
-
-/-- On a nonempty scheme, a finite flat fpqc family only needs to
-provide index witnesses on its nonempty members. -/
-theorem hasDiagonalIndex_of_forall_pulled_nonempty [Nonempty Y] {J : Type*} [Finite J]
-    {S : J → Scheme.{u}} (p : ∀ j, S j ⟶ Y) [∀ j, Flat (p j)]
-    (hp : Sieve.ofArrows S p ∈ Scheme.fpqcTopology Y)
-    (h : ∀ j, Nonempty (S j) → HasDiagonalIndex (fun i n ↦ pulled (p j) (P i n)) d e) :
-    HasDiagonalIndex P d e := by
-  obtain ⟨x⟩ := ‹Nonempty Y›
-  obtain ⟨j, y, -⟩ := TauCeti.AlgebraicGeometry.Scheme.jointlySurjective_of_mem_fpqcTopology hp x
-  obtain ⟨n, r, -, hr⟩ := hasDiagonalIndex_iff.mp (h j ⟨y⟩)
-  have hn : ∃ n : ℕ, 0 ≤ e + n * ∑ i, (d i : ℤ) := ⟨n, hr ▸ Int.natCast_nonneg r⟩
-  refine hasDiagonalIndex_of_forall_pulled ha hg p hp hn fun k ↦ ?_
-  cases isEmpty_or_nonempty (S k) with
-  | inl h₀ => exact hasDiagonalIndex_iff_of_isEmpty.mpr hn
-  | inr h₁ => exact h k h₁
 
 /-- On a nonempty quasi-compact scheme the local condition supplies
 a single global bound. -/
@@ -119,7 +92,7 @@ theorem hasLocalDiagonalIndex_iff_of_mem_fpqcTopology {R : Sieve Y}
       (Scheme.fpqcTopology.pullback_stable f hR)
   refine hasDiagonalIndex_of_forall_pulled_nonempty
     (fun i ↦ (pulled_mono f).comp_antitone (ha i))
-    (fun i ↦ grade_rank_pulled (r := fun _ ↦ d i) (ha i) (he i) (hg i) f)
+    (fun i n ↦ grade_rank_pulled (r := fun _ ↦ d i) (ha i) (he i) f n (fun j _ ↦ hg i j))
     p hc fun j hj ↦ ?_
   exact (hasDiagonalIndex_pulled_comp (p j) f).mpr (h _ (hr j))
 
@@ -145,7 +118,8 @@ theorem hasLocalDiagonalIndex_iff_forall_of_compactSpace {J : Type*} {Z : J → 
   rw [hasLocalDiagonalIndex_iff_forall_pulled ha he hg p hp]
   refine forall_congr' fun j ↦ ?_
   have ha' := fun i ↦ (pulled_mono (p j)).comp_antitone (ha i)
-  have hg' := fun i ↦ grade_rank_pulled (r := fun _ ↦ d i) (ha i) (he i) (hg i) (p j)
+  have hg' := fun i n ↦
+    grade_rank_pulled (r := fun _ ↦ d i) (ha i) (he i) (p j) n (fun k _ ↦ hg i k)
   refine ⟨fun h _ ↦ h.global ha' hg', fun h ↦ ?_⟩
   cases isEmpty_or_nonempty (Z j) with
   | inl h₀ =>

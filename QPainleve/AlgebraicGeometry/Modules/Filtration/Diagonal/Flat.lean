@@ -42,7 +42,7 @@ theorem HasLocalDiagonalIndex.isFlatOver (h : HasLocalDiagonalIndex P d e)
       exact (hasLocalDiagonalIndex_iff.mp h f).isFlatOver
         (fun i ↦ (pulled_mono f).comp_antitone (ha i))
         (fun i ↦ by simp only [Function.comp_apply, ← pulled_iSup, he, pulled_top])
-        (fun i ↦ grade_rank_pulled (r := fun _ ↦ d i) (ha i) (he i) (hg i) f) _
+        (fun i n ↦ grade_rank_pulled (r := fun _ ↦ d i) (ha i) (he i) f n (fun k _ ↦ hg i k)) _
   have := isFlatOver_id_iff.mp hf
   exact IsFlatOver.of_flat π
 
@@ -57,7 +57,7 @@ theorem HasLocalDiagonalIndex.unique [Nonempty Y] {e' : ℤ}
   have : Nonempty (Y.affineCover.X j) := ⟨x⟩
   exact (hasLocalDiagonalIndex_iff.mp h f).unique
     (fun i ↦ (pulled_mono f).comp_antitone (ha i))
-    (fun i ↦ grade_rank_pulled (r := fun _ ↦ d i) (ha i) (he i) (hg i) f)
+    (fun i n ↦ grade_rank_pulled (r := fun _ ↦ d i) (ha i) (he i) f n (fun k _ ↦ hg i k))
     (hasLocalDiagonalIndex_iff.mp h' f)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
