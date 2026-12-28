@@ -69,7 +69,9 @@ theorem ker_adjugate_pencil (hsep : ∀ j, j ≠ i → IsLeftRegular (z i - z j)
   exact ⟨fun h ↦ hu (h.trans (mul_zero _).symm), fun h ↦ by rw [h, mul_zero]⟩
 
 /-- The image is cut out by all the rows at vanishing factors, including repeated
-nodes, provided all other factors are units. -/
+nodes, provided all other factors are units. This extends the field calculation
+`Matrix.GeneralLinearGroup.mem_range_mulVecLin_rightFactorGauge_conj_diagonal_iff`
+to rings and homogeneous coordinates. -/
 theorem mem_range_pencil_iff (x y : R) (h : ∀ j, x - y * z j ≠ 0 → IsUnit (x - y * z j))
     (v : I → R) :
     v ∈ LinearMap.range (pencil C z x y).mulVecLin ↔
@@ -108,20 +110,5 @@ theorem range_pencil (hsep : ∀ j, j ≠ i → IsUnit (z i - z j)) :
     rw [hj] at hu
     rw [mem_rowKernel_iff]
     exact (hu.mul_right_inj.mp (by rw [zero_mul, zero_mul]) : (C *ᵥ v) j = 0)
-
-omit hC in
-/-- In the right factor gauge coordinates this recovers
-`Matrix.GeneralLinearGroup.mem_range_mulVecLin_rightFactorGauge_conj_diagonal_iff`
-for nonzero points, including collisions. -/
-theorem mem_range_rightFactorGauge_iff {K : Type*} [Field K] (V : GL I K)
-    (a : I → K) (u : Kˣ) (v : I → K) :
-    v ∈ LinearMap.range (Matrix.rightFactorGauge (u : K) (nodeMatrix V.val a)).mulVecLin ↔
-      ∀ i, a i = u → v ∈ rowKernel V.val i := by
-  rw [← pencil_eq_rightFactorGauge,
-    mem_range_pencil_iff a (V.val.isUnit_iff_isUnit_det.mp V.isUnit) _ _
-      (fun _ h ↦ isUnit_iff_ne_zero.mpr h)]
-  have he (j : I) : 1 - (u : K)⁻¹ * a j = 0 ↔ a j = u := by
-    rw [sub_eq_zero, eq_comm, inv_mul_eq_iff_eq_mul₀ u.ne_zero, mul_one]
-  simp only [he]
 
 end QPainleve.SimplePole
