@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.Locus
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Primes
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 
+import Mathlib.AlgebraicGeometry.Sites.EtalePoint
 import QPainleve.AlgebraicGeometry.Curves.Node.BoundaryRestriction
 import QPainleve.AlgebraicGeometry.Curves.Node.PointBlowup
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
@@ -57,6 +58,22 @@ theorem isClosed_ambientNode (j : ZMod n) : IsClosed ({A.ambientNode j} : Set X)
   rw [ambientNode_def, ← Set.image_singleton]
   exact (D.subschemeι).isClosedMap _ ((C).isClosed_singleton_of_mem_singularLocus
     PrestableFamily.atWorstNodalOfRelativeDimensionOne ((J).range_subschemeι.le ⟨_, rfl⟩))
+
+/-- The singular scheme is étale over the separably closed ground field, so each
+numbered node has residue degree one on the ambient scheme. -/
+theorem residueDegree_ambientNode [X.Over (Spec (.of k))] (j : ZMod n)
+    (hOver : C ↘ Spec (.of k) = D.subschemeι ≫ X ↘ Spec (.of k)) :
+    (X ↘ Spec (.of k)).residueDegree (A.ambientNode j) = 1 := by
+  let f := (J).subschemeι ≫ C ↘ Spec (.of k)
+  have : Etale f := (C).etale_singularLocus_subschemeι_comp
+    PrestableFamily.atWorstNodalOfRelativeDimensionOne
+  obtain ⟨s, hs, hj⟩ := Scheme.exists_fac_of_etale_of_isSepClosed f (𝟙 (Spec (.of k)))
+    (A.node j) (Subsingleton.elim _ _)
+  have h : (s ≫ (J).subschemeι ≫ D.subschemeι) ≫ X ↘ Spec (.of k) = 𝟙 _ := by
+    rw [Category.assoc, Category.assoc, ← hOver]
+    exact hs
+  rw [ambientNode_def, ← hj]
+  exact residueDegree_eq_one_of_section h default
 
 /-- The numbered point is a node of the reduced boundary in the ambient scheme. -/
 theorem isNodeOfReducedBoundary_ambientNode [X.Over (Spec (.of k))] (j : ZMod n)
@@ -110,6 +127,13 @@ def boundaryPrimeEquiv (hD : D.IsEffectiveCartier) : ZMod n ≃ D.boundaryPrimes
     obtain ⟨j, rfl⟩ := A.component.surjective v
     exact ⟨j, Subtype.ext (by
       simpa only [f, componentGenericPoint_def, coe_boundaryPrimeEmbedding] using hv)⟩
+
+/-- The numbered ambient primes are exactly the codimension-one points in the support. -/
+theorem mem_support_iff_mem_range_numberedPrime (hD : D.IsEffectiveCartier)
+    (r : CodimensionOnePoint X) :
+    (r : X) ∈ D.support ↔ r ∈ Set.range (D.boundaryPrimeEmbedding ∘ A.boundaryPrimeEquiv hD) := by
+  rw [(A.boundaryPrimeEquiv hD).surjective.range_comp, range_boundaryPrimeEmbedding]
+  rfl
 
 /-- The ambient prime is the image of the numbered component's generic point. -/
 @[simp]

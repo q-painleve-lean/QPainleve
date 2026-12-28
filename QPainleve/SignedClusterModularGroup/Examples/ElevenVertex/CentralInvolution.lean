@@ -42,7 +42,6 @@ local notation "XTor" => scheme k₀ (Fin 11 →₀ ℤ)
 local notation "b" => Pi.basisFun ℤ (Fin 2)
 local notation "Φ" => Fan.projectiveSpace b (isIntegralLattice_intCast 2)
 local notation "planeLattice" => AddMonoidHom.compLeft (Int.castAddHom ℝ) (Fin 2)
-local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 local notation "χ[" c "]" => pointsEquiv k₀ _ (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "params[" c "]" => (fun j : Fin 11 ↦ χ[c] (ofAdd (Pi.single j 1)))
@@ -97,9 +96,9 @@ theorem nonempty_planePicardIdentification (u : Fin 11 → k₀ˣ) :
       (isRegular_projectiveSpace b (isIntegralLattice_intCast 2))
       (isComplete_projectiveSpace b (isIntegralLattice_intCast 2))
       planeCenterRay u hR a hbase hker A' μ
-  let M := MarkedSurface.ofBoundary D A'' μ f
-  have hclass : classOf(cartier[M]) = classOf(hD) :=
-    MarkedSurface.ofBoundary_boundaryIdeal_class D A'' μ f cartier[M] hD
+  let M := MarkedSurface.mk (MarkedPair.ofBoundary D A'' μ) f
+  have hclass : M.boundaryLineBundleClass = classOf(hD) :=
+    SurfacePair.ofBoundary_boundaryIdeal_class (K := k₀) D M.isEffectiveCartier_boundaryIdeal hD
   have hE : exchangeMatrix.matrix =
       chargeExchangeMatrix (b).detDualEquiv.toLinearMap (Fan.rayChargeMap Q.rays) := by
     obtain ⟨hfan, hr⟩ := hrays

@@ -82,7 +82,6 @@ local notation "XTor" => scheme k (Fin r →₀ ℤ)
 local notation "χ(" c ")" => pointsEquiv k A
   (Subtype.mk (CommaMorphism.left (c : Point Centers)) (Over.w (c : Point Centers)))
 local notation "centers(" a ")" => fun j : Fin r ↦ (a) (ofAdd (Pi.single j 1))
-local notation "Dₘ(" M ")" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 attribute [local instance] hasUniqueDiv_of_free_int
 
@@ -95,7 +94,7 @@ def CompleteToricPresentation.HasNodalModel (Q : CompleteToricPresentation k i b
   ∃ (p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ(c) M)
     (Y : Scheme) (d : ℕ) (W : BlowupTower M.surface d Y)
     (e : Y ≅ (internalBlowupTower k b Q.rays centers(χ(c))).1),
-    IsNodalBoundaryTower Dₘ(M) (M.surface ↘ S) (𝟙 _) W ∧ p.projection = e.inv ≫ W.toBase
+    IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) W ∧ p.projection = e.inv ≫ W.toBase
 
 /-- A nodal model exposes the ordered toric contraction and a nodal tower
 whose projection agrees with that contraction. -/
@@ -108,7 +107,8 @@ theorem CompleteToricPresentation.hasNodalModel_iff (Q : CompleteToricPresentati
       ∃ (p : ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ(c) M)
         (Y : Scheme) (d : ℕ) (W : BlowupTower M.surface d Y)
         (e : Y ≅ (internalBlowupTower k b Q.rays centers(χ(c))).1),
-        IsNodalBoundaryTower Dₘ(M) (M.surface ↘ S) (𝟙 _) W ∧ p.projection = e.inv ≫ W.toBase :=
+        IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) W ∧
+          p.projection = e.inv ≫ W.toBase :=
   (Iff.rfl)
 
 namespace CompleteToricPresentation
@@ -221,11 +221,7 @@ theorem inclusion_injective (Q : CompleteToricPresentation k i b r L γ)
   let := Q.prestable
   let := Q.neZero
   obtain ⟨p, _, _, W, e, hW, hp⟩ := (Q.hasNodalModel_iff c M).mp h
-  let : IsIntegral M.surface := M.integral
-  let : M.surface.IsProjectiveOver k := M.projective
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   let : Smooth (M.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  let : IsNoetherian M.surface := isNoetherian_of_finiteType (M.surface ↘ S)
   intro x y hxy
   rw [← p.marked_pullback x, ← p.marked_pullback y] at hxy
   apply M.picardMarking.injective

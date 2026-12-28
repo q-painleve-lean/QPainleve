@@ -35,13 +35,12 @@ namespace QPainleve.SignedClusterModularGroup
 
 variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀]
 
-open MarkedSurface (surfaceIso)
+open SurfacePair (surfaceIso)
 open GeometricRealization (Point)
 
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "X[" coeff "," r "]" => scheme coeff (Fin r →₀ ℤ)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "ToricBoundary[" coeff "," Φ "]" =>
   Scheme.IdealSheafData.subscheme (Fan.boundaryIdealSheaf Φ coeff)
 local notation "R[" D "," π "]" => radical (comap D π)
@@ -69,16 +68,14 @@ private theorem exists_ordered_model
     {Y : Scheme} [Y.Over S] [SmoothOfRelativeDimension 2 (Y ↘ S)] [IsIntegral Y]
     (e : Y ≅ (model).1) (π : Y ⟶ M.surface) [IsModification π]
     (hp : p.projection = e.inv ≫ π) (hπ : π ≫ M.surface ↘ S = Y ↘ S) :
-    let : IsIntegral M.surface := M.integral
-    ∃ (A : Fan.LogarithmicProjection k₀ i R[D[M],π]) (W : OrderedToricModel A r),
+    ∃ (A : Fan.LogarithmicProjection k₀ i R[M.boundaryIdeal,π]) (W : OrderedToricModel A r),
       A.fan = Φ ∧ A.hom ≍ e.hom ≫ q ∧ IsModification A.hom ∧
       W.exchangeMatrix.matrix = E[b,s] ∧ W.xEvaluation = π.toRationalMap.comp M.evaluation := by
-  let : IsIntegral M.surface := M.integral
   have he : e.hom ≫ p.projection = π := by simp only [hp, Iso.hom_inv_id_assoc]
   have hover : e.hom ≫ q ≫ (Φ.finiteFanSchemeToSpec k₀) = Y ↘ S := by
     rw [← p.projection_over, ← Category.assoc, he, hπ]
-  have hP : (D[M].comap π).support = ((model).2.boundaryι.ker.comap e.hom).support := by
-    rw [← he, comap_comp, Scheme.IdealSheafData.support_comap (D[M].comap p.projection),
+  have hP : (M.boundaryIdeal.comap π).support = ((model).2.boundaryι.ker.comap e.hom).support := by
+    rw [← he, comap_comp, Scheme.IdealSheafData.support_comap (M.boundaryIdeal.comap p.projection),
       p.support_comap, ← Scheme.IdealSheafData.support_comap]
   obtain ⟨A, W, hfan, hhom, hmod, hmat, hx⟩ :=
     Fan.exists_orderedToricModel_of_internalBlowupTower hc hΦ b s c e hover hP
@@ -100,16 +97,11 @@ model over the original toric fan. The model gives the original exchange
 matrix and the pullback of the marked surface's X evaluation. -/
 theorem exists_ordered_model_on_nodal_extension
     (p : ContractedToricFiber b s hΦ C origin ι c M) (hc : Φ.IsComplete)
-    (hD : D[M].IsEffectiveCartier)
     {k l : ℕ} {Y Z : Scheme} {T : BlowupTower M.surface k Y} {U : BlowupTower Y l Z}
-    (hT : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 _) T)
-    (hU : IsNodalBoundaryTower D[M] (M.surface ↘ S) T.toBase U)
+    (hT : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) T)
+    (hU : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) T.toBase U)
     (e : Y ≅ (model).1) (hp : p.projection = e.inv ≫ T.toBase) :
-    let : IsIntegral M.surface := M.integral
-    let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
     let : Smooth (M.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-    let : M.surface.IsProjectiveOver k₀ := M.projective
-    let : IsNoetherian M.surface := isNoetherian_of_finiteType (M.surface ↘ S)
     let : Y.Over S := ⟨T.toBase ≫ M.surface ↘ S⟩
     let : Z.Over S := ⟨U.toBase ≫ Y ↘ S⟩
     let : SmoothOfRelativeDimension 2 (Y ↘ S) :=
@@ -125,16 +117,12 @@ theorem exists_ordered_model_on_nodal_extension
       let : IsModification U.toBase :=
         hU.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (Y ↘ S)
       exact IsModification.comp _ _
-    ∃ (A : Fan.LogarithmicProjection k₀ i R[D[M],U.toBase ≫ T.toBase])
+    ∃ (A : Fan.LogarithmicProjection k₀ i R[M.boundaryIdeal,U.toBase ≫ T.toBase])
       (W : OrderedToricModel A r),
       A.fan = Φ ∧ A.hom ≍ U.toBase ≫ e.hom ≫ q ∧ IsModification A.hom ∧
       W.exchangeMatrix = Fan.rayExchangeMatrix b s ∧
       W.xEvaluation = (U.toBase ≫ T.toBase).toRationalMap.comp M.evaluation := by
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
   let : Smooth (M.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  let : IsIntegral M.surface := M.integral
-  let : M.surface.IsProjectiveOver k₀ := M.projective
-  let : IsNoetherian M.surface := isNoetherian_of_finiteType (M.surface ↘ S)
   let : Y.Over S := ⟨T.toBase ≫ M.surface ↘ S⟩
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.isClosedPointTower.smoothOfRelativeDimension _
   let := hT.isClosedPointTower.isIntegral (M.surface ↘ S)
@@ -143,17 +131,18 @@ theorem exists_ordered_model_on_nodal_extension
   let : IsProper (Y ↘ S) := inferInstanceAs (IsProper (T.toBase ≫ M.surface ↘ S))
   let : IsNoetherian Y := isNoetherian_of_finiteType (Y ↘ S)
   let := hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (M.surface ↘ S)
-  let P := R[D[M],T.toBase]
+  let P := R[M.boundaryIdeal,T.toBase]
   obtain ⟨A, W, hfan, hhom, hmod, hmat, hxe⟩ :=
     p.exists_ordered_model hc e T.toBase hp rfl
   let := hmod
   have hu : IsNodalBoundaryTower P (Y ↘ S) (𝟙 Y) U :=
     hU.congr (by rw [Category.id_comp]; rfl) (by rw [comap_id, support_radical])
-  obtain ⟨hCartier, hNodal⟩ := hT.radical_comap_toBase hD M.boundaryIdeal_nodal
+  obtain ⟨hCartier, hNodal⟩ := hT.radical_comap_toBase M.isEffectiveCartier_boundaryIdeal
+    M.boundaryIdeal_nodal
   obtain ⟨Ψ, hΨ, J, d, hd, hE, _, hmat', hEval, _⟩ :=
     W.exists_refinement_on_nodalTower hCartier hNodal hu
   -- Both forms of the pole ideal are the reduced pullback to the same surface.
-  have hrad : R[P,U.toBase] = R[D[M],U.toBase ≫ T.toBase] := by
+  have hrad : R[P,U.toBase] = R[M.boundaryIdeal,U.toBase ≫ T.toBase] := by
     rw [radical_comap_radical, comap_comp]
   let := hU.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (Y ↘ S)
   let : Z.Over S := ⟨U.toBase ≫ Y ↘ S⟩
@@ -199,7 +188,7 @@ structure CommonOrderedModels (Q : CompleteToricPresentation k₀ i b r L γ)
   /-- The blowup tower from the source surface to the common refinement. -/
   tower : BlowupTower M.surface length surface
   /-- The centers of the tower are nodes of the reduced boundary at each stage. -/
-  isNodal : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 _) tower
+  isNodal : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) tower
   /-- The projection of the tower, used to index the reduced pullback. -/
   projection : surface ⟶ M.surface
   /-- The projection is the composite of the blowup maps. -/
@@ -215,11 +204,11 @@ structure CommonOrderedModels (Q : CompleteToricPresentation k₀ i b r L γ)
   /-- The projection to the source marked surface is a modification. -/
   [isModification_projection : IsModification projection]
   /-- The reduced pullback of the boundary is an effective Cartier divisor. -/
-  isEffectiveCartier : R[D[M],projection].IsEffectiveCartier
+  isEffectiveCartier : R[M.boundaryIdeal,projection].IsEffectiveCartier
   /-- The logarithmic projection to the source toric model. -/
-  sourceProjection : Fan.LogarithmicProjection k₀ i R[D[M],projection]
+  sourceProjection : Fan.LogarithmicProjection k₀ i R[M.boundaryIdeal,projection]
   /-- The logarithmic projection to the target toric model. -/
-  targetProjection : Fan.LogarithmicProjection k₀ i' R[D[M],projection]
+  targetProjection : Fan.LogarithmicProjection k₀ i' R[M.boundaryIdeal,projection]
   /-- The ordered toric model at the source endpoint. -/
   sourceModel : OrderedToricModel sourceProjection r
   /-- The ordered toric model at the target endpoint. -/
@@ -258,7 +247,7 @@ theorem nonempty_commonOrderedModels_of_pair_iso
     (Q' : CompleteToricPresentation k₀ i' b' r' L' γ')
     {c : Point Centers[r]} {d : Point Centers[r']}
     (hM : Q.HasNodalModel c M) (hP : Q'.HasNodalModel d P)
-    (e : M.pair ≅ P.pair) (hD : D[M].IsEffectiveCartier) (hE : D[P].IsEffectiveCartier) :
+    (e : M.pair ≅ P.pair) :
     Nonempty (CommonOrderedModels Q Q' e) := by
   let := Q.complete.nonempty_cones
   let := Q.prestable
@@ -266,26 +255,18 @@ theorem nonempty_commonOrderedModels_of_pair_iso
   let := Q'.complete.nonempty_cones
   let := Q'.prestable
   let := Q'.neZero
-  let : IsIntegral M.surface := M.integral
-  let : IsIntegral P.surface := P.integral
-  let : SmoothOfRelativeDimension 2 (M.surface ↘ S) := M.smooth
-  let : SmoothOfRelativeDimension 2 (P.surface ↘ S) := P.smooth
   let : Smooth (M.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   let : Smooth (P.surface ↘ S) := SmoothOfRelativeDimension.smooth 2 _
-  let : M.surface.IsProjectiveOver k₀ := M.projective
-  let : P.surface.IsProjectiveOver k₀ := P.projective
-  let : IsNoetherian M.surface := isNoetherian_of_finiteType (M.surface ↘ S)
-  let : IsNoetherian P.surface := isNoetherian_of_finiteType (P.surface ↘ S)
   obtain ⟨p, Y, k, T, a, hT, ha⟩ := (Q.hasNodalModel_iff c M).mp hM
   obtain ⟨q, Z, l, U, a', hU, hb⟩ := (Q'.hasNodalModel_iff d P).mp hP
-  have he := MarkedSurface.comap_boundaryIdeal_surfaceIso e
+  have he := SurfacePair.comap_boundaryIdeal_surfaceIso e
   -- Refine the two towers so their maps to the marked surfaces recover the specified isomorphism.
   obtain ⟨j, t, W, W', J, K, f, _, _, hJ, hK, hf⟩ :=
     hT.exists_common_refinement_of_pair_iso hU (surfaceIso e) (comp_over (surfaceIso e).hom S)
       (congrArg Scheme.IdealSheafData.support he)
-  have hTJ : IsNodalBoundaryTower D[M] (M.surface ↘ S) (𝟙 _) (T.append J) :=
+  have hTJ : IsNodalBoundaryTower M.boundaryIdeal (M.surface ↘ S) (𝟙 _) (T.append J) :=
     hT.append (hJ.congr (by rw [Category.comp_id]) (by rw [Category.comp_id]))
-  have hUK : IsNodalBoundaryTower D[P] (P.surface ↘ S) (𝟙 _) (U.append K) :=
+  have hUK : IsNodalBoundaryTower P.boundaryIdeal (P.surface ↘ S) (𝟙 _) (U.append K) :=
     hU.append (hK.congr (by rw [Category.comp_id]) (by rw [Category.comp_id]))
   let : Y.Over S := ⟨T.toBase ≫ M.surface ↘ S⟩
   let : Z.Over S := ⟨U.toBase ≫ P.surface ↘ S⟩
@@ -313,18 +294,19 @@ theorem nonempty_commonOrderedModels_of_pair_iso
   let : f.hom.IsOver S := ⟨hfOver⟩
   let : IsModification (K.toBase ≫ U.toBase) := (toBase_append U K) ▸
     hUK.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (P.surface ↘ S)
-  have hPole : R[D[P],K.toBase ≫ U.toBase].comap f.hom = R[D[M],π] := by
+  have hPole : R[P.boundaryIdeal,K.toBase ≫ U.toBase].comap f.hom = R[M.boundaryIdeal,π] := by
     rw [← radical_comap_of_isOpenImmersion, ← comap_comp, hf', comap_comp, he]
   -- Keep both prescribed projections and evaluations, transporting the target through the lift.
   obtain ⟨A, A', hAf, _, hmodA, hmatA, hEvalA⟩ :=
-    p.exists_ordered_model_on_nodal_extension Q.complete hD hT hJ a ha
+    p.exists_ordered_model_on_nodal_extension Q.complete hT hJ a ha
   obtain ⟨B, B', hBf, _, hmodB, hmatB, hEvalB⟩ :=
-    q.exists_ordered_model_on_nodal_extension Q'.complete hE hU hK a' hb
+    q.exists_ordered_model_on_nodal_extension Q'.complete hU hK a' hb
   let := hmodB
   obtain ⟨C, C', hCf, _, hmodC, hmatC, hEvalC⟩ := B'.exists_precomposeIso f hPole
-  have hR : R[D[M],π].IsEffectiveCartier := by
+  have hR : R[M.boundaryIdeal,π].IsEffectiveCartier := by
     rw [hπ]
-    exact (hTJ.radical_comap_toBase hD M.boundaryIdeal_nodal).1
+    exact (hTJ.radical_comap_toBase M.isEffectiveCartier_boundaryIdeal
+    M.boundaryIdeal_nodal).1
   let : IsModification π := hπmod
   refine ⟨{
     length := k + j, surface := W, tower := T.append J, isNodal := hTJ

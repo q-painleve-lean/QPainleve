@@ -79,6 +79,14 @@ theorem compHom_id (f : X ⤏ Y) : f.compHom (𝟙 Y) = f := by
   obtain ⟨p, rfl⟩ := f.exists_rep
   rw [← compHom_toRationalMap, PartialMap.compHom_id]
 
+/-- Successive postcompositions act by the composite morphism. -/
+@[simp]
+theorem compHom_compHom {W : Scheme.{u}} (f : X ⤏ Y) (g : Y ⟶ Z) (h : Z ⟶ W) :
+    (f.compHom g).compHom h = f.compHom (g ≫ h) := by
+  obtain ⟨p, rfl⟩ := f.exists_rep
+  simp only [← compHom_toRationalMap]
+  congr 1
+
 variable (f : X ⤏ Y) (i : Y ⟶ Z)
 
 /-- Postcomposition by a morphism is defined at every point where the rational map is defined. -/

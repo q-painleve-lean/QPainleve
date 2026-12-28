@@ -6,14 +6,15 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Cluster.ChargeKernel.Basic
+public import QPainleve.AlgebraicGeometry.Chow.Boundary.Cycle
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup
 public import QPainleve.Geometry.Toric.Fan.Picard.CycleNumerics
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
-public import QPainleve.SignedClusterModularGroup.Boundary.Intersection
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.SignedClusterModularGroup.Endpoint
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
+import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
 
 /-!
 # Endpoint charges of toric presentations
@@ -138,6 +139,7 @@ theorem chargeIndex_bounds_of_nodal_anticanonical_cycle
     simpa only [U, ← SetLike.mem_coe, Closeds.coe_compl, Set.mem_compl_iff, not_not] using hp q
   have hGram := QPainleve.BoundaryCycle.intersectionBilinForm_eq_of_nodal_cycle
     hCart hnodal hnef hsq p node hp hinc
+    (fun _ _ _ _ _ hx ↦ (fX).residueDegree_eq_one_of_isClosed hx)
   let : IsReduced D.subscheme := hnodal.isReduced
   have hsum : Additive.ofMul divClass(hCart) = ∑ j, C j :=
     hCart.ofMul_inv_toInvertibleSheaf_eq_sum_primeDivisorClass p hp

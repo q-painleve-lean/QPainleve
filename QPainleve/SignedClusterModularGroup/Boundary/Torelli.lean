@@ -1,0 +1,127 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Anticanonical
+public import QPainleve.SignedClusterModularGroup.Boundary.Restriction
+public import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
+
+import QPainleve.AlgebraicGeometry.Curves.Node.Period.Torelli
+
+/-!
+# Signed Torelli for marked surface pairs
+
+For root-free marked pairs a signed isometry respecting the periods lifts to
+an isomorphism with the prescribed Picard pullback and branch action. The proof
+uses the root-free form of [Gross, Hacking and Keel's Torelli theorem][GHK].
+
+[GHK]: https://arxiv.org/html/1211.6367v5#S2
+-/
+
+public section
+
+open AlgebraicGeometry CategoryTheory DihedralGroup MulOpposite Multiplicative
+open TauCeti TauCeti.AlgebraicGeometry
+open Scheme Scheme.IdealSheafData LineBundleClass
+
+namespace QPainleve
+
+open SurfacePair (surfaceIso boundaryIso)
+open SignedBoundaryIsometryGroup
+
+variable {k₀ : Type} [Field k₀] [IsAlgClosed k₀] [NeZero (2 : k₀)]
+
+local notation "S" => Spec (CommRingCat.of k₀)
+
+variable {n : ℕ} [NeZero n]
+  {L : Type*} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L}
+  {d : ZMod n → L}
+
+variable {P₀ P₁ : MarkedPair k₀ n H}
+
+local notation "hD" => P₀.isEffectiveCartier_boundaryIdeal
+local notation "hE" => P₁.isEffectiveCartier_boundaryIdeal
+
+/-- A signed boundary isometry respecting the periods of two root-free marked
+rational surfaces with nef anticanonical boundaries and square-zero target
+boundary lifts to an isomorphism. Its action on ordered branches is specified
+even for one and two boundary components. -/
+theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
+    [IsRationalOver (P₀.surface ↘ S)] [IsRationalOver (P₁.surface ↘ S)]
+    (hk₀ : LineBundleClass.mk (hD).toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle k₀ P₀.surface 2))
+    (hk₁ : LineBundleClass.mk (hE).toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle k₀ P₁.surface 2))
+    (hP : P₀.boundaryClass = d) (hQ : P₁.boundaryClass = d)
+    (hn₁ : P₁.boundaryLineBundleClass.IsNef k₀ (P₁.surface ↘ S))
+    (hsq : Chow.classIntersectionNumber k₀ P₁.surface
+      P₁.boundaryLineBundleClass P₁.boundaryLineBundleClass = 0)
+    (g : signedBoundaryIsometryGroup H d)
+    (hroot₀ : ∀ z : CodimensionOnePoint P₀.surface,
+      Disjoint (closure {(z : P₀.surface)}) P₀.boundaryIdeal.support →
+      Chow.classIntersectionNumber k₀ P₀.surface (primeDivisorClass z) (primeDivisorClass z) ≠ -2)
+    (hroot₁ : ∀ z : CodimensionOnePoint P₁.surface,
+      Disjoint (closure {(z : P₁.surface)}) P₁.boundaryIdeal.support →
+      Chow.classIntersectionNumber k₀ P₁.surface (primeDivisorClass z) (primeDivisorClass z) ≠ -2)
+    (hper : ∀ x : H.orthogonal (Submodule.span ℤ (Set.range d)),
+      (hE).anticanonicalBoundaryPeriod P₁.imageCycle hk₁
+        (ofAdd (P₁.boundaryOrthogonalMarking hQ x)) =
+      (hD).anticanonicalBoundaryPeriod P₀.imageCycle hk₀
+        (ofAdd (P₀.boundaryOrthogonalMarking hP ((signedOrthogonalRestriction H d g).val x)))) :
+    let hd := hQ ▸ P₁.boundaryClass_injective_of_nef_square_zero hn₁ hsq
+    ∃ a : P₀.pair ≅ P₁.pair,
+      ((boundaryIso a).boundaryCycleAction P₀.cycle P₁.cycle = boundaryAction H d hd (op g)) ∧
+      ∀ z, P₀.picardMarking ((toIsometry H d g).val z) =
+        Additive.ofMul (pullback (surfaceIso a).hom (P₁.picardMarking z).toMul) := by
+  intro hd
+  have hn₀ : P₀.boundaryLineBundleClass.IsNef k₀ (P₀.surface ↘ S) := by
+    rwa [P₀.isNef_iff_nonneg_boundaryClass, hP, ← hQ, ← P₁.isNef_iff_nonneg_boundaryClass]
+  let act := boundaryAction H d hd (op g)
+  have hact : cycleOrientationSign act = sign H d g :=
+    cycleOrientationSign_boundaryAction H d hd g
+  let G := (P₁.marking.symm.trans
+    (H.isometryGroupEquivIsometryEquiv (toIsometry H d g))).trans P₀.marking
+  have hG (z : L) : G (P₁.picardMarking z) = P₀.picardMarking ((toIsometry H d g).val z) := by
+    simp only [G, MarkedPair.picardMarking_apply, LinearMap.BilinForm.IsometryEquiv.trans_apply,
+      LinearMap.BilinForm.IsometryEquiv.symm_apply_apply,
+      LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv]
+  have hclass j : G (Additive.ofMul (primeDivisorClass
+      (P₁.boundaryIdeal.boundaryPrimeEmbedding
+        (P₁.imageCycle.boundaryPrimeEquiv hE (cycleVertexPerm act j))))) =
+      Additive.ofMul (primeDivisorClass
+        (P₀.boundaryIdeal.boundaryPrimeEmbedding (P₀.imageCycle.boundaryPrimeEquiv hD j))) := by
+    rw [P₀.boundaryPrimeEmbedding_imageCycle, P₁.boundaryPrimeEmbedding_imageCycle,
+      ← P₀.picardMarking_boundaryClass, ← P₁.picardMarking_boundaryClass, hG, hP, hQ,
+      toIsometry_apply_boundaryAction H d hd g]
+  have hperiod (x : P₁.boundaryIdeal.boundaryOrthogonal k₀)
+      (y : P₀.boundaryIdeal.boundaryOrthogonal k₀)
+      (hxy : G x.val = y.val) :
+      (hE).anticanonicalBoundaryPeriod P₁.imageCycle hk₁ (ofAdd x) =
+      (hD).anticanonicalBoundaryPeriod P₀.imageCycle hk₀ (ofAdd y) ^
+        (cycleOrientationSign act : ℤ) := by
+    obtain ⟨z, rfl⟩ := (P₁.boundaryOrthogonalMarking hQ).surjective x
+    rw [P₁.coe_boundaryOrthogonalMarking_apply, hG] at hxy
+    have hy : P₀.boundaryOrthogonalMarking hP ((signedOrthogonalRestriction H d g).val z) =
+        (sign H d g : ℤ) • y := by
+      apply Subtype.ext
+      rw [P₀.coe_boundaryOrthogonalMarking_apply, coe_signedOrthogonalRestriction_apply,
+        Units.smul_def, map_zsmul, hxy, Submodule.coe_smul]
+    rw [hper, hy, ofAdd_zsmul, map_zpow, hact]
+  obtain ⟨e⟩ := P₀.boundaryIdeal.exists_pair_iso_of_root_free_signed_boundary_period_of_nef
+    P₀.imageCycle P₁.imageCycle hD hE act G hclass hk₀ hk₁ hroot₀ hroot₁ hperiod
+    (by simpa only [← hk₀] using hn₀) (by simpa only [← hk₁] using hn₁)
+    (by simpa only [← hk₁] using hsq)
+  obtain ⟨f, ⟨hf, hfB⟩, _⟩ := P₀.existsUnique_pairIso_of_image P₁.toSurfacePair e.pairIso
+  rw [← e.surfaceIso_hom] at hf
+  rw [← e.boundaryIso_eq_mapIso] at hfB
+  refine ⟨f, ?_, fun z ↦ ?_⟩
+  · rw [← NumberedSurfacePair.imagePairIso_boundaryAction]
+    exact ((SurfacePair.imagePairIso f).boundaryCycleAction_congr
+      P₀.imageCycle P₁.imageCycle e.boundaryIso hfB).trans e.boundaryCycleAction_eq
+  · rw [hf, e.pullback_eq]
+    simp only [ofMul_toMul, hG]
+
+end QPainleve

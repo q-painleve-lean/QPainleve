@@ -49,7 +49,7 @@ structure NodalPicardGroupIdentification (Q : CompleteToricPresentation k₀ i b
   hasNodalModel (z : Point Centers[r]) : Q.HasNodalModel z (family z)
   /-- The numbered boundary classes are constant in the moving marking. -/
   boundaryClass_eq (z : Point Centers[r]) (j : ZMod n) :
-    (family z).boundaryClass (family z).isEffectiveCartier_boundaryIdeal j = d j
+    (family z).boundaryClass j = d j
   /-- Picard pullback identifies opposite signed X maps with signed boundary isometries. -/
   signedEquiv : (SignedClusterModularGroup k E)ᵐᵒᵖ ≃* signedBoundaryIsometryGroup B d
   /-- The Picard sign of a loop is its inversion parity. -/
@@ -69,8 +69,7 @@ structure NodalPicardGroupIdentification (Q : CompleteToricPresentation k₀ i b
         (hΦ := Q.regular) (T := Q.cycle) (origin := Q.origin) (ι := Q.inclusion) (P₁ := family)
         (fun z : Point Centers[r] ↦ χ[z]) C →
       signedEquiv (op (signedClusterModularGroupMap k E (End.of w))) =
-        R.toSignedBoundaryIsometry d (fun z ↦ (family z).isEffectiveCartier_boundaryIdeal)
-          boundaryClass_eq
+        R.toSignedBoundaryIsometry d boundaryClass_eq
   /-- The sign kernel on point maps is the image of the unsigned group. -/
   sign_ker_unop : ((sign B d).comp signedEquiv.toMonoidHom).ker.unop =
     (clusterModularGroupInclusion k E).range
