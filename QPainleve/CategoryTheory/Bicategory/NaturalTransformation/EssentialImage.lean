@@ -29,24 +29,10 @@ retains every morphism in the full subcategory of each target fibre. -/
     exact (η.app i).toFunctor.obj_mem_essImage x)
 
 /-- The factorization followed by the inclusion recovers the original transformation. -/
--- Tau Ceti's liftCompιIso is opaque outside its defining module. Keep the identity
--- components visible here for the two computation rules below.
 def toEssImageObjectPropertyCompιIso :
     η.toEssImageObjectProperty ≫ Pseudofunctor.ObjectProperty.ι η.essImageObjectProperty ≅ η :=
-  StrongTrans.isoMk (fun i ↦ Iso.refl (η.app i)) fun f ↦ by
-    ext x
-    change 𝟙 _ ≫ (η.naturality f).hom.toNatTrans.app x =
-      (𝟙 _ ≫ (η.naturality f).hom.toNatTrans.app x ≫ 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _) ≫
-        (G.map f).toFunctor.map (𝟙 _)
-    simp
-
-@[simp] theorem toEssImageObjectPropertyCompιIso_hom_app_app (i : B) (M : F.obj i) :
-    (η.toEssImageObjectPropertyCompιIso.hom.as.app i).toNatTrans.app M =
-      𝟙 ((η.app i).toFunctor.obj M) := by rfl
-
-@[simp] theorem toEssImageObjectPropertyCompιIso_inv_app_app (i : B) (M : F.obj i) :
-    (η.toEssImageObjectPropertyCompιIso.inv.as.app i).toNatTrans.app M =
-      𝟙 ((η.app i).toFunctor.obj M) := by rfl
+  η.essImageObjectProperty.liftCompιIso η fun i x ↦
+    ((η.toEssImageObjectProperty.app i).toFunctor.obj x).property
 
 @[simp] theorem toEssImageObjectProperty_app_obj_obj (i : B) (M : F.obj i) :
     ((η.toEssImageObjectProperty.app i).toFunctor.obj M).obj = (η.app i).toFunctor.obj M := by rfl
