@@ -63,14 +63,17 @@ theorem primaryLink_surjective_iff :
   exact (le_inf h inf_le_right).trans (sup_inf_le_assoc_of_le _ hA)
 
 /-- A flag-preserving intertwiner gives a commuting square on the
-two primary grades, without a choice of splitting of the flag. -/
+two primary grades. The scalar labels in the two flags may differ
+away from the two endpoints. -/
 theorem primaryLink_naturality {N : Type*} [AddCommGroup N] [Module R N]
     {U : Module.End R N} {A B : Submodule R N} {G : Fin (n + 1) → Submodule R N}
-    {d' : Fin n → ℕ} (H' : IsScalarFlag U c d' A B G) (f : M →ₗ[R] N)
+    {c' : Fin n → R} {d' : Fin n → ℕ} (H' : IsScalarFlag U c' d' A B G)
+    (hi' : c' i = μ) (hj' : c' j = μ) (hu' : ∀ k, i < k → k < j → IsUnit (c' k - μ))
+    (f : M →ₗ[R] N)
     (hf : U.comp f = f.comp T) (h : ∀ k, F k ≤ (G k).comap f) :
     let h' : ∀ k, F k ⊓ E ≤ (G k ⊓ U.maxGenEigenspace μ).comap f :=
       fun k _ hx ↦ ⟨h k hx.1, mapsTo_genEigenspace_of_comp f hf μ ⊤ hx.2⟩
-    (H'.primaryLink hi hj hlt hu).comp (Subquotient.map f (h' j.succ) (h' j.castSucc)) =
+    (H'.primaryLink hi' hj' hlt hu').comp (Subquotient.map f (h' j.succ) (h' j.castSucc)) =
       (Subquotient.map f (h' i.succ) (h' i.castSucc)).comp (H.primaryLink hi hj hlt hu) := by
   intro h'
   rw [primaryLink_eq, primaryLink_eq, ← Subquotient.map_comp, ← Subquotient.map_comp]
