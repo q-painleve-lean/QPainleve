@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
 import QPainleve.AlgebraicGeometry.CartierDivisor.LocalEquation
-import QPainleve.AlgebraicGeometry.LineBundle.Frame
+import QPainleve.AlgebraicGeometry.LineBundle.Frame.Basic
 
 /-!
 # Double points in linear systems

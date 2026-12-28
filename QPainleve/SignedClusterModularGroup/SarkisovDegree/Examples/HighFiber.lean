@@ -383,15 +383,17 @@ theorem other_cornerOrders :
 
 /-- The positive-section rule selects the first two order-two stages. -/
 theorem select_first_two :
-    IsPositiveSectionSelection Finset.univ sectionOrder 2 ({0, 1} : Finset (Fin 6)) := by
+    positiveSectionSelection Finset.univ sectionOrder 2 = {0, 1} := by
+  symm
+  apply IsPositiveSectionSelection.iff_eq.mp
   rw [sectionOrder_eq]
   exact ⟨by decide, by decide, by decide, by decide⟩
 
 /-- The section orders have total nine, and the orders selected by the
 positive-section rule have total four. -/
 theorem sum_sectionOrder : (∑ j, sectionOrder j) = 9 ∧
-    (∑ j ∈ ({0, 1} : Finset (Fin 6)), sectionOrder j) = 4 := by
-  rw [sectionOrder_eq]
+    (∑ j ∈ positiveSectionSelection Finset.univ sectionOrder 2, sectionOrder j) = 4 := by
+  rw [select_first_two, sectionOrder_eq]
   exact ⟨by decide, by decide⟩
 
 /-- The two open-fiber orders together with the six corner orders account
@@ -417,12 +419,12 @@ theorem quadric_homaloidal_sums :
 coefficient six on the quadric. The retained orders five and three then
 satisfy the strict two-center bound and give exit fiber degree three. -/
 theorem selected_orders_degree_drop :
-    let a := (10 : ℤ) - ∑ j ∈ ({0, 1} : Finset (Fin 6)), sectionOrder j
+    let a := preparedFiberCoefficient Finset.univ sectionOrder 2 10
     let b := (5 : ℤ)
     a = 6 ∧ a < 5 + 3 ∧ a + b - 5 - 3 = 3 ∧
       ∀ M, hirzebruchSarkisovBidegree (a + b - 5 - 3).toNat M <
         hirzebruchSarkisovBidegree b.toNat 17 := by
-  simp only [sum_sectionOrder.2]
+  simp only [preparedFiberCoefficient_def, sum_sectionOrder.2]
   refine ⟨rfl, by decide, rfl, fun M ↦ ?_⟩
   simp only [Prod.Lex.lt_iff, ofLex_hirzebruchSarkisovBidegree]
   exact Or.inl (by decide)

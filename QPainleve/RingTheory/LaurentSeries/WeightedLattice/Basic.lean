@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
+import QPainleve.RingTheory.LaurentSeries.Lattice
 public import Mathlib.Data.Matrix.Mul
+public import TauCeti.Data.Matrix.Basic
 public import QPainleve.LinearAlgebra.Quotient.Pi
 import all TauCeti.RingTheory.LaurentSeries.WeightedLattice
 import TauCeti.LinearAlgebra.Dimension.Pi
@@ -65,24 +67,6 @@ theorem bijective_weightedLattice_of_diagonal {ι : Type*} (w : ι → Γ) (c : 
     rcases lt_or_ge (k + w i) c with hk | hk
     · simp [(mem_weightedLattice_iff ..).mp y.property i k hk]
     rw [← mul_smul, Ring.mul_inverse_cancel _ (hd i k hk), one_smul]
-
-/-- A rectangular product adds the weight cutoffs. The intermediate offset
-cancels even when the row and column offsets are arbitrary. -/
-theorem mul_mem_weightedLattice {S ι κ μ : Type*} [Semiring S] [Fintype κ]
-    {Γ : Type*} [Ring Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ] [FloorRing Γ]
-    (u : ι → Γ) (v : κ → Γ) (w : μ → Γ) {c d : Γ}
-    {X : Matrix ι κ S⸨X⸩} {Y : Matrix κ μ S⸨X⸩}
-    (hx : Function.uncurry X ∈ weightedLattice S S (fun p ↦ u p.1 - v p.2) c)
-    (hy : Function.uncurry Y ∈ weightedLattice S S (fun p ↦ v p.1 - w p.2) d) :
-    Function.uncurry (X * Y) ∈ weightedLattice S S (fun p ↦ u p.1 - w p.2) (c + d) := by
-  simp only [mem_weightedLattice_iff_forall_mem_lattice] at hx hy ⊢
-  rintro ⟨i, j⟩
-  simp only [Function.uncurry, Matrix.mul_apply]
-  apply Submodule.sum_mem
-  intro t _
-  apply lattice_antitone _ (mul_mem_lattice (hx (i, t)) (hy (t, j)))
-  rw [show c + d - (u i - w j) = (c - (u i - v t)) + (d - (v t - w j)) by abel]
-  exact Int.ceil_add_le ..
 
 /-- The order bound on a single row adds to the common order bound on a vector.
 Other rows may have unrelated bounds. -/
@@ -187,5 +171,90 @@ theorem finrank_weightedLatticeQuotient [Fintype ι] [StrongRankCondition R] [Mo
   simp only [Fintype.card_coe, Int.card_Ico]
 
 end Quotient
+
+section Matrix
+
+noncomputable section
+
+variable {Γ : Type*} [Ring Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ] [FloorRing Γ]
+  {ι κ : Type*} (R V : Type*) [Semiring R] [AddCommMonoid V] [Module R V]
+
+/-- Matrix lattice for an arbitrary table of entry weights. -/
+def weightedMatrixLattice (w : ι × κ → Γ) (c : Γ) :
+    Submodule R (Matrix ι κ (HahnSeries ℤ V)) :=
+  (weightedLattice R V w c).comap (curryMatrixLinearEquiv R ι κ).symm.toLinearMap
+
+omit [IsOrderedAddMonoid Γ] in
+/-- The matrix lattice is the preimage of the product lattice under uncurrying. -/
+theorem weightedMatrixLattice_def (w : ι × κ → Γ) (c : Γ) :
+    weightedMatrixLattice R V w c =
+      (weightedLattice R V w c).comap (curryMatrixLinearEquiv R ι κ).symm.toLinearMap := by rfl
+
+variable {R V}
+
+omit [IsOrderedAddMonoid Γ] in
+theorem mem_weightedMatrixLattice_iff_uncurry {w : ι × κ → Γ} {c : Γ}
+    {X : Matrix ι κ (HahnSeries ℤ V)} :
+    X ∈ weightedMatrixLattice R V w c ↔ Function.uncurry X ∈ weightedLattice R V w c := by
+  rw [weightedMatrixLattice_def, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
+    curryMatrixLinearEquiv_symm_apply]
+
+theorem mem_weightedMatrixLattice_iff {w : ι × κ → Γ} {c : Γ}
+    {X : Matrix ι κ (HahnSeries ℤ V)} :
+    X ∈ weightedMatrixLattice R V w c ↔
+      ∀ i j (k : ℤ), (k : Γ) + w (i, j) < c → (X i j).coeff k = 0 := by
+  rw [mem_weightedMatrixLattice_iff_uncurry, mem_weightedLattice_iff, Prod.forall]
+  rfl
+
+omit [IsOrderedAddMonoid Γ] in
+theorem mem_weightedMatrixLattice_iff_forall_mem_lattice {w : ι × κ → Γ} {c : Γ}
+    {X : Matrix ι κ (HahnSeries ℤ V)} :
+    X ∈ weightedMatrixLattice R V w c ↔ ∀ i j, X i j ∈ lattice R V ⌈c - w (i, j)⌉ := by
+  rw [mem_weightedMatrixLattice_iff_uncurry, mem_weightedLattice_iff_forall_mem_lattice,
+    Prod.forall]
+  rfl
+
+omit [IsOrderedAddMonoid Γ] in
+/-- Comparison allowing simultaneous changes of weights and threshold. -/
+theorem weightedLattice_le {w w' : ι → Γ} {c d : Γ}
+    (h : ∀ i, d - w' i ≤ c - w i) :
+    weightedLattice R V w c ≤ weightedLattice R V w' d := by
+  rw [weightedLattice_eq_pi, weightedLattice_eq_pi]
+  exact Submodule.pi_mono fun i _ ↦ lattice_antitone (Int.ceil_le_ceil (h i))
+
+omit [IsOrderedAddMonoid Γ] in
+/-- Comparison for matrices with independently varying entry bounds. -/
+theorem weightedMatrixLattice_le {w w' : ι × κ → Γ} {c d : Γ}
+    (h : ∀ i, d - w' i ≤ c - w i) :
+    weightedMatrixLattice R V w c ≤ weightedMatrixLattice R V w' d :=
+  Submodule.comap_mono (weightedLattice_le h)
+
+variable {R V : Type*} [Ring R] [AddCommGroup V] [Module R V]
+
+/-- Completeness along any increasing arithmetic progression of thresholds. -/
+theorem isCompleteFiltration_weightedMatrixLattice [Archimedean Γ] {d : Γ} (hd : 0 < d)
+    (w : ι × κ → Γ) (c : Γ) :
+    IsCompleteFiltration fun n ↦ weightedMatrixLattice R V w (c + n * d) :=
+  (isCompleteFiltration_weightedLattice hd w c).comap_linearEquiv
+    (curryMatrixLinearEquiv R ι κ).symm
+
+/-- Each path through an intermediate index must meet the requested output
+cutoff. The three weight tables need not be differences of offsets. -/
+theorem mul_mem_weightedMatrixLattice {S μ : Type*} [Semiring S] [Fintype κ]
+    {u : ι × κ → Γ} {v : κ × μ → Γ} {w : ι × μ → Γ} {c d e : Γ}
+    {X : Matrix ι κ S⸨X⸩} {Y : Matrix κ μ S⸨X⸩}
+    (hx : X ∈ weightedMatrixLattice S S u c) (hy : Y ∈ weightedMatrixLattice S S v d)
+    (h : ∀ i j t, e - w (i, j) ≤ (c - u (i, t)) + (d - v (t, j))) :
+    X * Y ∈ weightedMatrixLattice S S w e := by
+  rw [mem_weightedMatrixLattice_iff_forall_mem_lattice] at hx hy ⊢
+  intro i j
+  rw [Matrix.mul_apply]
+  apply Submodule.sum_mem
+  intro t _
+  exact lattice_antitone (Int.ceil_le_ceil (h i j t)) (mul_mem_lattice_ceil (hx i t) (hy t j))
+
+end
+
+end Matrix
 
 end TauCeti.LaurentSeries

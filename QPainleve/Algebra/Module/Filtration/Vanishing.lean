@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Coefficient
+public import QPainleve.Algebra.Module.Filtration.Coefficient.Basic
 import QPainleve.LinearAlgebra.Quotient.Coefficients
 import Mathlib.Order.SuccPred.Int
 import TauCeti.Algebra.Module.Submodule.Map

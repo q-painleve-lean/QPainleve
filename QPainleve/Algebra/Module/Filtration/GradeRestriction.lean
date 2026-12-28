@@ -9,7 +9,7 @@ public import QPainleve.Algebra.Module.Filtration.Intersection
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import TauCeti.LinearAlgebra.Pi
 import QPainleve.Algebra.Module.Filtration.Approximation
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous
+import QPainleve.LinearAlgebra.Quotient.Subquotient.IndependentLifts
 
 /-!
 # Comparing simultaneous bounds one step apart

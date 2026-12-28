@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.RingTheory.LocalProperties.Fiber.Exhaustion
-public import Mathlib.LinearAlgebra.Matrix.DotProduct
+import QPainleve.LinearAlgebra.TensorProduct.Submodule
 
 /-!
 # Grade ranks of toric filtrations
@@ -22,20 +22,22 @@ open Module TensorProduct LinearMap Submodule Submodule.IntersectionStep
 
 namespace QPainleve.ToricQConnection.Filtration
 
-variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+variable {R M ι : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
   {F : ι → ℤ → Submodule R M} {j : ι} {s : ℤ} {h : ι → ℤ}
 variable [Fintype ι] {d : ι → ℤ}
 
-/-- Bounds for which both consecutive intersections have positive expected rank. -/
-abbrev Bounds (d : ι → ℤ) (j : ι) (s : ℤ) :=
-  {h : ι → ℤ // h j = s ∧ h ⬝ᵥ d + d j < 1}
+/-- Tuples fixing the step at `j` that retain positive expected rank after a degree
+shift of `δ`. The default `δ = d j` tests the next intersection as needed for a
+grade. Use `δ = 0` for an individual step. -/
+abbrev Bounds (d : ι → ℤ) (j : ι) (s : ℤ) (δ : ℤ := d j) :=
+  {h : ι → ℤ // h j = s ∧ h ⬝ᵥ d + δ < 1}
 
 /-- A second positive weight lets us lower the degree while keeping one bound fixed. -/
-theorem exists_bounds_le (hk : ∃ k, k ≠ j ∧ 0 < d k) (hj : h j = s) :
-    ∃ b : Bounds d j s, b.val ≤ h := by
+theorem exists_bounds_le (hk : ∃ k, k ≠ j ∧ 0 < d k) (hj : h j = s)
+    (δ : ℤ := d j) : ∃ b : Bounds d j s δ, b.val ≤ h := by
   classical
   obtain ⟨k, hkj, hk⟩ := hk
-  obtain ⟨n, hn⟩ := exists_lt_nsmul hk (h ⬝ᵥ d + d j)
+  obtain ⟨n, hn⟩ := exists_lt_nsmul hk (h ⬝ᵥ d + δ)
   rw [nsmul_eq_mul] at hn
   refine ⟨⟨h - Pi.single k (n : ℤ), ?_, ?_⟩, sub_le_self _ ?_⟩
   · simp [Ne.symm hkj, hj]
@@ -43,44 +45,65 @@ theorem exists_bounds_le (hk : ∃ k, k ≠ j ∧ 0 < d k) (hj : h j = s) :
     omega
   · exact Pi.single_nonneg.mpr (Int.natCast_nonneg _)
 
-/-- The admissible bounds admit common refinements by lowering coordinates. -/
-theorem directed_bounds (hd : 0 ≤ d) :
-    Directed (· ≥ ·) (fun b : Bounds d j s ↦ b.val) := by
+variable {δ : ℤ}
+
+/-- When all other weights are nonnegative, one admissible bound suffices
+to refine every tuple at the chosen step. Its own weight is unrestricted. -/
+theorem exists_bounds_le_of_nonempty (hd : ∀ i, i ≠ j → 0 ≤ d i)
+    (hb : Nonempty (Bounds d j s δ))
+    (hj : h j = s) : ∃ b : Bounds d j s δ, b.val ≤ h := by
+  obtain ⟨b⟩ := hb
+  have he : (b.val ⊓ h) j = s := by simp [b.property.1, hj]
+  have hl : (b.val ⊓ h) ⬝ᵥ d ≤ b.val ⬝ᵥ d := by
+    refine Finset.sum_le_sum fun i _ ↦ ?_
+    by_cases hi : i = j
+    · simp [hi, he, b.property.1]
+    · exact mul_le_mul_of_nonneg_right inf_le_left (hd i hi)
+  exact ⟨⟨_, he, lt_of_le_of_lt (add_le_add_left hl _) b.property.2⟩, inf_le_right⟩
+
+/-- Admissible bounds admit common refinements by lowering coordinates. -/
+theorem directed_bounds
+    (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s δ, b.val ≤ a) :
+    Directed (· ≥ ·) (fun b : Bounds d j s δ ↦ b.val) := by
   intro b c
-  have he : (b.val ⊓ c.val) j = s := by simp [b.property.1, c.property.1]
-  have hl := dotProduct_le_dotProduct_of_nonneg_right
-    (show b.val ⊓ c.val ≤ b.val from inf_le_left) hd
-  exact ⟨⟨_, he, lt_of_le_of_lt (add_le_add_left hl _) b.property.2⟩,
-    inf_le_left, inf_le_right⟩
+  obtain ⟨e, he⟩ := href _
+    (show (b.val ⊓ c.val) j = s by simp [b.property.1, c.property.1])
+  exact ⟨e, he.trans inf_le_left, he.trans inf_le_right⟩
 
 /-- Each element of a fixed step lies in a positive intersection at that step. -/
 theorem exists_mem_intersectionStep (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (hk : ∃ k, k ≠ j ∧ 0 < d k) {x : M} (hx : x ∈ F j s) :
-    ∃ b : Bounds d j s, x ∈ intersectionStep F b.val := by
+    (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s δ, b.val ≤ a)
+    {x : M} (hx : x ∈ F j s) :
+    ∃ b : Bounds d j s δ, x ∈ intersectionStep F b.val := by
   classical
   obtain ⟨a, ha'⟩ := exists_mem_intersectionStep_of_iSup_eq_top ha hex x
   rw [mem_intersectionStep] at ha'
-  obtain ⟨b, hb⟩ := exists_bounds_le hk (Function.update_self j s a)
+  obtain ⟨b, hb⟩ := href _ (Function.update_self j s a)
   refine ⟨b, ?_⟩
   apply antitone_intersectionStep F ha hb
   rw [mem_intersectionStep]
   exact (Function.forall_update_iff a (fun i n ↦ x ∈ F i n)).2 ⟨hx, fun i _ ↦ ha' i⟩
 
-/-- Pointwise minima give upper bounds for pairs of images in the grade. -/
-theorem directed_range_toGrade (ha : ∀ i, Antitone (F i)) (hd : 0 ≤ d) :
+variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+  {F : ι → ℤ → Submodule R M}
+
+/-- Common refinements give upper bounds for pairs of images in the grade. -/
+theorem directed_range_toGrade (ha : ∀ i, Antitone (F i))
+    (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s, b.val ≤ a) :
     Directed (· ≤ ·) fun b : Bounds d j s ↦ range (toGrade F b.property.1) := by
   intro b c
-  obtain ⟨e, hb, hc⟩ := directed_bounds hd b c
+  obtain ⟨e, hb, hc⟩ := directed_bounds href b c
   exact ⟨e, range_toGrade_mono ha _ _ hb, range_toGrade_mono ha _ _ hc⟩
 
-/-- Every grade class can be represented inside some positive intersection. -/
+/-- Every grade class has a representative in a positive intersection whenever
+admissible bounds refine all tuples fixing this step, even for signed weights. -/
 theorem iSup_range_toGrade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (hk : ∃ k, k ≠ j ∧ 0 < d k) (s : ℤ) :
+    (s : ℤ) (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s, b.val ≤ a) :
     ⨆ b : Bounds d j s, range (toGrade F b.property.1) = ⊤ := by
   rw [eq_top_iff]
   intro y _
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-  obtain ⟨b, hb⟩ := exists_mem_intersectionStep ha hex hk x.property
+  obtain ⟨b, hb⟩ := exists_mem_intersectionStep ha hex href x.property
   refine le_iSup (fun c : Bounds d j s ↦ range (toGrade F c.property.1)) b
     (show Submodule.Quotient.mk x ∈ range (toGrade F b.property.1) from
       ⟨⟨x.val, hb⟩, by rw [toGrade_apply]⟩)
@@ -106,7 +129,8 @@ structure HasExpectedFibers (F : ι → ℤ → Submodule R M) (d : ι → ℤ) 
 positive intersections at this grade presents it. No finiteness is imposed on
 individual filtration steps, their quotients, or the ambient module. -/
 theorem finite_projective_grade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n, F i n = ⊤)
-    (hd : 0 ≤ d) (hk : ∃ k, k ≠ j ∧ 0 < d k) (hr : HasExpectedFibers F d) (s : ℤ) :
+    (hj : 0 ≤ d j) (hr : HasExpectedFibers F d) (s : ℤ)
+    (href : ∀ a : ι → ℤ, a j = s → ∃ b : Bounds d j s, b.val ≤ a) :
     Module.Finite R ((F j s).Subquotient (F j (s + 1))) ∧
     Module.Projective R ((F j s).Subquotient (F j (s + 1))) ∧
     (∀ p : PrimeSpectrum R, finrank p.asIdeal.ResidueField
@@ -114,27 +138,24 @@ theorem finite_projective_grade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n
     ∀ b : Bounds d j s, Function.Surjective (toGrade F b.property.1) := by
   classical
   let I := Bounds d j s
-  have hj : 0 ≤ d j := hd j
   have hp (b : I) : b.val ⬝ᵥ d < 1 := by have := b.property.2; omega
   have hn (b : I) : (b.val + Pi.single j 1) ⬝ᵥ d < 1 := by
     simpa [add_dotProduct, single_dotProduct] using b.property.2
-  obtain ⟨i, _⟩ := exists_bounds_le hk (h := fun _ ↦ s) rfl
+  obtain ⟨i, _⟩ := href (fun _ ↦ s) rfl
   have : ∀ b : I, Module.Finite R (intersectionStep F b.val) := fun b ↦ hr.finite _ (hp b)
   have := hr.projective _ (hp i)
   have := hr.finite _ (hn i)
   let f (b : I) := nextInclusion (ha j) b.val
   let g (b : I) := toGrade F b.property.1
   have he (b : I) := exact_toGrade (ha j) b.property.1
-  have hc (b : I) : (intersectionStep F b.val).subtype ∘ₗ f b =
-      (intersectionStep F (b.val + Pi.single j 1)).subtype := by
-    ext x
-    simp [f]
   have hi (b : I) (p : Ideal R) [p.IsMaximal] :
       Function.Injective ((f b).lTensor p.ResidueField) := by
-    apply Function.Injective.of_comp
-      (f := (intersectionStep F b.val).subtype.lTensor p.ResidueField)
-    rw [← coe_comp, ← lTensor_comp, hc]
-    exact (hr.injective _ (hn b) p)
+    have hle : intersectionStep F (b.val + Pi.single j 1) ≤ intersectionStep F b.val := by
+      rw [add_single_eq_inf (ha j)]
+      exact inf_le_left
+    have heq : f b = inclusion hle := by ext x; simp [f]
+    rw [heq]
+    exact injective_lTensor_inclusion hle (hr.injective _ (hn b) p)
   have hf (b : I) (p : Ideal R) [p.IsMaximal] :
       Function.Exact ((f b).lTensor p.ResidueField)
         ((g b).lTensor p.ResidueField) := by
@@ -155,8 +176,8 @@ theorem finite_projective_grade (ha : ∀ i, Antitone (F i)) (hex : ∀ i, ⨆ n
       add_dotProduct, single_dotProduct, one_mul]
     have := b.property.2
     omega
-  have hd' := directed_range_toGrade (j := j) (s := s) ha hd
-  have hex' := iSup_range_toGrade ha hex hk s
+  have hd' := directed_range_toGrade ha href
+  have hex' := iSup_range_toGrade ha hex s href
   obtain ⟨hfin, hproj, hdim⟩ := finite_projective_of_directed_range_of_exact_fibers
     (d := fun _ ↦ (d j).toNat) f g hd' hex' he hi hf (fun b m hm ↦ dim b ⟨m, hm.isPrime⟩) i (dim i)
   exact ⟨hfin, hproj, hdim, surjective_of_directed_range_of_exact_fibers

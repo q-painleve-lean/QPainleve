@@ -172,7 +172,7 @@ private theorem exists_markedPicardEquiv :
     simpa only [Module.finrank_pi, Fintype.card_fin] using
       hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k₀
   let I := picardCoordinateIsometry k₀ hΦ v hv hc hnext
-  obtain ⟨Q, P, M, hD, _, _, _, _, hι, hform, hcharge, hindex, horders, hnodes, hfiber⟩ :=
+  obtain ⟨Q, P, M, hD, _, _, _, _, hι, hform, hcharge, hindex, horders, hfiber⟩ :=
     exists_four_vertex_marked_presentation hΦ hc v hv hnext I
   have hmark c j : (M c).boundaryClass (hD c) j = boundaryClass j := by
     rw [(hfiber c).2.2 j, ← picardCoordinateIsometry_boundaryClass k₀ hΦ v hv hc hnext,
@@ -207,8 +207,7 @@ private theorem exists_markedPicardEquiv :
     hρ.apply_of_realization w R (fun x ↦ ⟨p _⟩)
   refine ⟨hρ.sign_apply_word w, ?_, ?_⟩
   · have h := chargeKernelAction_eq_signedOrthogonalRestriction Q.rayOrder
-      (fun j ↦ (Q.cycle.component_apply j).symm.trans (Q.component_eq j))
-      (fun j ↦ (Q.positive j).1) hnodes boundaryClass hD hmark w R
+      Q.component_eq Q.det_succ Q.exists_cone_of_numbered_node boundaryClass hD hmark w R
       (w.centerPartialMap_hom (K := k₀) P) P hcharge hker e he
       (U := Set.univ) (fun _ ↦ ⟨Set.mem_univ _, Set.mem_univ _⟩)
       (fun c _ ↦ (hnodal c).genus_zero) (fun c _ ↦ ⟨p c⟩)
