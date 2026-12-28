@@ -100,7 +100,8 @@ theorem on_quotient :
       fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i⟩
     · exact (P.preimage_image (h.mem_Icc 0).1 (h.mem_Icc 0).2).trans h.first
     · exact (P.preimage_image (h.mem_Icc _).1 (h.mem_Icc _).2).trans h.last
-    · exact Subsingleton.monotone (P.image ∘ L)
+    · have h₀ : Subsingleton (Fin (0 + 1)) := inferInstanceAs (Subsingleton (Fin 1))
+      exact Subsingleton.monotone (P.image ∘ L)
   have : NeZero n := ⟨hn⟩
   have hf := (((h.mapsTo_intervalOperator P).scalarFlagEquiv t d).symm ⟨L, h⟩).property
   convert hf using 1
