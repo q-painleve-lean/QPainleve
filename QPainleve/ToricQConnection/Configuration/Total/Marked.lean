@@ -43,9 +43,9 @@ attribute [local instance] QPainleve.IntegralTorus.dualDecidableEq
 local notation "q" => normalPeriod k o v d roots
 local notation "ev" => boundaryEvaluation k o v d roots
 
-local instance : Module.Free ℤ N := Module.Free.of_nonempty_basis (Fin 2)
-local notation "hRank" =>
-  Eq.trans (finrank_eq_card_of_nonempty_basis (Fin 2) (R := ℤ) (M := N)) (Fintype.card_fin _)
+local notation "bN" => Nonempty.some (inferInstance : Nonempty (Module.Basis (Fin 2) ℤ N))
+local instance : Module.Free ℤ N := Module.Free.of_basis bN
+local notation "hRank" => Module.Basis.finrank_eq_of_fin bN
 
 variable (a : V ⟶ U)
 

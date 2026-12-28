@@ -75,11 +75,8 @@ instance : IsIso c := by
     (F).map (ιTwistedTotal L α m) ≫ (inv c).hom =
       (χ.weightsMap hJ hZ a t).inv.app ⟨ofAdd m⟩ ≫ ιTwistedTotal K δ m := by
   unfold comparison
-  erw [map_ιTwistedTotal_baseChange_inv]
-  let e := Functor.onAdditiveWeightsIso (χ.weightsMap hJ hZ a t)
-  exact congrArg (· ≫ ιTwistedTotal K δ m)
-    ((IsIso.inv_eq_of_hom_inv_id (e.hom_inv_id_app ⟨m⟩)).trans
-      (Functor.onAdditiveWeightsIso_inv_app _ _))
+  erw [map_ιTwistedTotal_baseChange_inv, NatIso.inv_hom_app, Functor.onAdditiveWeightsIso_inv_app]
+  rfl
 
 local notation "P₀" => Sheaf.Torsor.restrict (J.over U.left) U.iteratedSliceBackward P
 local notation "Q₀" => Sheaf.Torsor.restrict (J.over V.left) V.iteratedSliceBackward Q

@@ -10,6 +10,7 @@ public import QPainleve.ToricQConnection.Configuration.Period
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented.Comparison
 import TauCeti.Algebra.Group.Units.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Family.Integral
+public import TauCeti.LinearAlgebra.Basis.Fin
 
 /-!
 # Integral quantum algebras on the total category of configurations
@@ -47,9 +48,9 @@ local notation "q" => normalPeriod k o v d roots
 local notation "ev" => boundaryEvaluation k o v d roots
 local notation "L" => weight k o v d roots
 
-local instance : Module.Free ℤ N := Module.Free.of_nonempty_basis (Fin 2)
-local notation "hRank" =>
-  Eq.trans (finrank_eq_card_of_nonempty_basis (Fin 2) (R := ℤ) (M := N)) (Fintype.card_fin _)
+local notation "bN" => Nonempty.some (inferInstance : Nonempty (Module.Basis (Fin 2) ℤ N))
+local instance : Module.Free ℤ N := Module.Free.of_basis bN
+local notation "hRank" => Module.Basis.finrank_eq_of_fin bN
 
 /-- The integral quantum algebra of the universal torsor, twisted by the
 normal period. Its algebra maps define restriction of scalars on actions. -/
