@@ -59,6 +59,14 @@ summand to its class in the whole step. -/
     LinearEquiv.symm_symm, infSubquotientEquivOfLeSup_apply_mk]
   rfl
 
+/-- The class of a vector from the active summand maps to its class
+in that summand's successive quotient. -/
+@[simp] theorem iSupGradeEquiv_mk (hi : iSupIndep B) (i : Fin n)
+    (x : G (b i) i.succ) :
+    iSupGradeEquiv H hi i (Quotient.mk (inclusion (le_iSup (fun j ↦ G j i.succ) (b i)) x)) =
+      Quotient.mk x := by
+  rw [← iSupGradeEquiv_symm_mk H hi i, LinearEquiv.apply_symm_apply]
+
 /-- Sum independent flags with one specified summand contributing each
 step. The scalar identities hold on the sum without independence. -/
 theorem iSup (hi : iSupIndep B) :
