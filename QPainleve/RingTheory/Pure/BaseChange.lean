@@ -82,31 +82,14 @@ section Scalar
 variable {A : Type*} [CommSemiring A] (B : Type*) [CommRing B] [Algebra A B]
     {U V : Type*} [AddCommMonoid U] [Module A U] [AddCommGroup V] [Module A V]
 
-/-- Difference between the action of a section and its evaluated scalar action. -/
-private noncomputable def scalarDefect (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) :
-    U →ₗ[A] Module.End A V :=
-  a - p.smulRight (c • LinearMap.id)
-
-private theorem scalarDefect_apply (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A)
-    (u : U) (v : V) :
-    scalarDefect a p c u v = a u v - (p u * c) • v := by
-  simp [scalarDefect, mul_smul]
-
-/-- The bilinear difference with the scalar action commutes with extension of scalars. -/
-private theorem scalarDefect_baseChange (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) :
-    (scalarDefect a p c).baseChange₂ B =
-      scalarDefect (a.baseChange₂ B) (Module.Dual.baseChange B p) (algebraMap A B c) := by
-  unfold scalarDefect
-  rw [LinearMap.baseChange₂_sub, LinearMap.baseChange₂_smulRight, LinearMap.baseChange_smul,
-    LinearMap.baseChange_id, algebraMap_smul]
-
 /-- Express a scalar condition as containment of the image of a bilinear map. -/
 private theorem scalarDefect_le_iff (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A)
     (P Q : Submodule A V) :
-    map₂ (scalarDefect a p c) ⊤ P ≤ Q ↔
+    map₂ (a - p.smulRight (c • LinearMap.id)) ⊤ P ≤ Q ↔
       ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q := by
   rw [map₂_le]
-  simp only [mem_top, forall_true_left, scalarDefect_apply]
+  simp only [mem_top, forall_true_left, LinearMap.sub_apply, LinearMap.smulRight_apply,
+    LinearMap.smul_apply, LinearMap.id_apply, mul_smul]
   exact ⟨fun h x hx b ↦ h b x hx, fun h b x hx ↦ h x hx b⟩
 
 /-- The scalar condition on all sections persists after arbitrary extension. -/
@@ -116,7 +99,7 @@ theorem scalarDefect_le_baseChange
     ∀ x ∈ P.baseChange B, ∀ b : B ⊗[A] U,
       a.baseChange₂ B b x - (Module.Dual.baseChange B p b * algebraMap A B c) • x ∈
         Q.baseChange B := by
-  rw [← scalarDefect_le_iff, ← scalarDefect_baseChange,
+  rw [← scalarDefect_le_iff, ← LinearMap.baseChange₂_sub_smulRight_id,
     ← baseChange_top (A := B) (R := A) (M := U), ← baseChange_map₂]
   exact baseChange_mono B ((scalarDefect_le_iff _ _ _ _ _).mpr h)
 
@@ -132,7 +115,7 @@ theorem scalarDefect_le_baseChange_iff (hp : (Algebra.linearMap A B).IsPure)
       a.baseChange₂ B b x - (Module.Dual.baseChange B p b * algebraMap A B c) • x ∈
         Q.baseChange B) ↔
     ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q := by
-  rw [← scalarDefect_le_iff, ← scalarDefect_le_iff, ← scalarDefect_baseChange,
+  rw [← scalarDefect_le_iff, ← scalarDefect_le_iff, ← LinearMap.baseChange₂_sub_smulRight_id,
     ← baseChange_top (A := B) (R := A) (M := U), ← baseChange_map₂]
   exact baseChange_le_iff_of_isPure hp
 

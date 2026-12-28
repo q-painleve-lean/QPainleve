@@ -27,6 +27,14 @@ variable {R S G : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S] [Monoid
 def baseChangeAction : twistedMonoidAlgebra S G β →ₐ[S] Module.End S (S ⊗[R] M) :=
   (CentralBaseChange.baseChangeAction R S ρ).comp (baseChange α β hr).symm.toAlgHom
 
+/-- Mapping the coefficients of any algebra element extends its action on the module. -/
+@[simp] theorem baseChangeAction_mapRingHom (x : twistedMonoidAlgebra R G α) :
+    baseChangeAction hr ρ (mapRingHom α β (algebraMap R S) hr x) = (ρ x).baseChange S := by
+  have hx := baseChange_tmul α β hr (1 : S) x
+  rw [one_smul] at hx
+  rw [← hx, baseChangeAction, AlgHom.comp_apply, AlgEquiv.toAlgHom_apply,
+    AlgEquiv.symm_apply_apply, CentralBaseChange.baseChangeAction_tmul_eq_smul, one_smul]
+
 /-- The basis monomials act by extending the original operators. -/
 @[simp] theorem baseChangeAction_of (m : G) :
     baseChangeAction hr ρ (of m) = (ρ (of m)).baseChange S := by

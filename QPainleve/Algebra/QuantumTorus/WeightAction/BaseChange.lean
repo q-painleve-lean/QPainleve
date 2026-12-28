@@ -36,6 +36,15 @@ def baseChangeAction : OrientedTorus o hN qS →ₐ[S] Module.End S (S ⊗[R] M)
       rw [orientedFactor_apply, orientedFactor_apply, ← map_zpow]
       rfl) ρ
 
+/-- Transporting a torus element along the coefficient map extends its operator. -/
+@[simp] theorem baseChangeAction_mapRingHom (x : OrientedTorus o hN q) :
+    baseChangeAction ρ S (TwistedMonoidAlgebra.mapRingHom (orientedFactor o hN q)
+      (orientedFactor o hN qS) (algebraMap R S) (fun a b ↦ by
+        rw [orientedFactor_apply, orientedFactor_apply, ← map_zpow]
+        rfl) x) = (ρ x).baseChange S := by
+  unfold baseChangeAction
+  exact TwistedMonoidAlgebra.baseChangeAction_mapRingHom _ _ _
+
 /-- The basis monomials act by extending the original operators. -/
 @[simp] theorem baseChangeAction_of (m : Multiplicative (Dual ℤ N)) :
     baseChangeAction ρ S (of m) = (ρ (of m)).baseChange S := by
