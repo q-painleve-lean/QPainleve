@@ -54,11 +54,10 @@ theorem isVectorBundleOfRank_pushforward_of_finite_support [M.IsQuasicoherent]
         ((pullback (Limits.pullback.fst f g)).obj M))) :
     isVectorBundleOfRank S r ((pushforward f).obj M) := by
   have := M.isFiniteType_of_finite_sections fun U hU ↦ hM ⟨U, hU⟩
-  let I := M.annihilator hM
-  have := isIso_unit_app_of_ker_ideal_le_annihilator I.subschemeι M fun U ↦
-    (I.ker_subschemeι.le U).trans_eq (M.annihilator_ideal hM U)
-  let e : M ≅ (pushforward I.subschemeι).obj ((pullback I.subschemeι).obj M) :=
-    asIso ((pullbackPushforwardAdjunction I.subschemeι).unit.app M)
-  exact isVectorBundleOfRank_pushforward_of_finite_model f I.subschemeι e hf h
+  let i := (M.annihilator hM).subschemeι
+  have := M.isIso_unit_app_subschemeι_annihilator hM
+  let e : M ≅ (pushforward i).obj ((pullback i).obj M) :=
+    asIso ((pullbackPushforwardAdjunction i).unit.app M)
+  exact isVectorBundleOfRank_pushforward_of_finite_model f i e hf h
 
 end AlgebraicGeometry.Scheme.Modules

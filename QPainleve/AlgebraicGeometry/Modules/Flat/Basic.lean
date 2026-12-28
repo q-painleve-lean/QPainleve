@@ -36,9 +36,7 @@ theorem IsFlatOver.flat_sections_id (h : M.IsFlatOver (𝟙 X)) {U : X.Opens}
   have H := isFlatOver_iff_flat_sections.mp h ⟨U, hU⟩ ⟨U, hU⟩ le_rfl
   change @Module.Flat Γ(X, U) Γ(M, U) _ _
     (Module.compHom _ ((𝟙 X : X ⟶ X).appLE U U le_rfl).hom) at H
-  have he : (𝟙 X : X ⟶ X).appLE U U le_rfl = 𝟙 _ :=
-    (Hom.app_eq_appLE (𝟙 X) (U := U)).symm.trans (Scheme.Hom.id_app U)
-  rw [he] at H
+  rw [Scheme.Hom.appLE_eq_id_of_eq_id rfl U le_rfl] at H
   exact H
 
 end AlgebraicGeometry.Scheme.Modules

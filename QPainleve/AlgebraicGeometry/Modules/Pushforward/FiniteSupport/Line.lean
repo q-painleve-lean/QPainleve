@@ -26,17 +26,6 @@ variable (f : X ⟶ S) (M : X.Modules) [M.IsQuasicoherent]
 
 include hM
 
-/-- An invertible direct image is equivalent to relative flatness and
-one-dimensional geometric fibre direct images on finite support. -/
-theorem isInvertible_pushforward_iff :
-    isInvertible S ((pushforward f).obj M) ↔
-      M.IsFlatOver f ∧
-        ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
-          isInvertible _ ((pushforward (Limits.pullback.snd f g)).obj
-            ((pullback (Limits.pullback.fst f g)).obj M)) := by
-  simpa only [isVectorBundleOfRank_one] using
-    (isVectorBundleOfRank_pushforward_iff f M hM 1)
-
 /-- For a family with geometric fibres given by lines on sections,
 relative flatness is exactly the missing condition for the direct
 image to be a line bundle. No choice of a global section is needed. -/
@@ -46,13 +35,14 @@ theorem isInvertible_pushforward_iff_flat_of_geometric_graph_lines
         Nonempty ((pullback (Limits.pullback.fst f g)).obj M ≅
           (pushforward σ.section_).obj L.obj)) :
     isInvertible S ((pushforward f).obj M) ↔ M.IsFlatOver f := by
-  rw [isInvertible_pushforward_iff f M hM]
+  rw [← isVectorBundleOfRank_one, isVectorBundleOfRank_pushforward_iff f M hM 1]
   refine and_iff_left ?_
   intro K _ _ g
   obtain ⟨σ, L, ⟨e⟩⟩ := h K g
   let e' := (pushforward (Limits.pullback.snd f g)).mapIso e ≪≫
     (pushforwardComp σ.section_ (Limits.pullback.snd f g)).app L.obj ≪≫
     (pushforwardCongr σ.id).app L.obj ≪≫ (pushforwardId _).app L.obj
+  rw [isVectorBundleOfRank_one]
   exact (isInvertible _).prop_of_iso e'.symm L.property
 
 end AlgebraicGeometry.Scheme.Modules

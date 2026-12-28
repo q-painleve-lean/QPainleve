@@ -60,11 +60,10 @@ theorem isFlatOver_iff_pushforward_of_affine_support
     (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
     [IsAffineHom ((M.annihilator hM).subschemeι ≫ f)] :
     M.IsFlatOver f ↔ ((pushforward f).obj M).IsFlatOver (𝟙 S) := by
-  let I := M.annihilator hM
-  have := isIso_unit_app_of_ker_ideal_le_annihilator I.subschemeι M fun U ↦
-    (I.ker_subschemeι.le U).trans_eq (M.annihilator_ideal hM U)
-  let e : M ≅ (pushforward I.subschemeι).obj ((pullback I.subschemeι).obj M) :=
-    asIso ((pullbackPushforwardAdjunction I.subschemeι).unit.app M)
-  rw [isFlatOver_pushforward_iff_of_iso_pushforward f I.subschemeι e, Category.comp_id]
+  let i := (M.annihilator hM).subschemeι
+  have := M.isIso_unit_app_subschemeι_annihilator hM
+  let e : M ≅ (pushforward i).obj ((pullback i).obj M) :=
+    asIso ((pullbackPushforwardAdjunction i).unit.app M)
+  rw [isFlatOver_pushforward_iff_of_iso_pushforward f i e, Category.comp_id]
 
 end AlgebraicGeometry.Scheme.Modules

@@ -38,12 +38,11 @@ theorem isVectorBundleOfRank_of_flat_of_geometric (hf : M.IsFlatOver (𝟙 X)) {
     have := M.finite_sections_of_isAffineOpen _ U.property
     exact M.rankAtStalk_sections_of_geometric_isVectorBundleOfRank h U.property p
   have hfree : isFiniteLocallyFree X M := by
-    refine M.isFiniteLocallyFree_of_finite_projective_sections _ (fun U ↦ U.property)
-      (iSup_affineOpens_eq_top X) fun U ↦ ?_
-    have := hf.flat_sections_id U.property
-    have := M.finite_sections_of_isAffineOpen _ U.property
+    refine M.isFiniteLocallyFree_iff_forall_isAffineOpen.mpr fun U hU ↦ ?_
+    have := hf.flat_sections_id hU
+    have := M.finite_sections_of_isAffineOpen _ hU
     refine ⟨this, (Module.projective_iff_isLocallyConstant_rankAtStalk _ _).mpr ?_⟩
-    rw [funext (hr U)]
+    rw [funext (hr ⟨U, hU⟩)]
     exact IsLocallyConstant.const r
   let E : FiniteLocallyFreeSheaf X := ⟨M, hfree⟩
   have he : ∀ x, E.rank x = r :=

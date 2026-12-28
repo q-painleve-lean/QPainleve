@@ -30,25 +30,36 @@ theorem pushforwardBaseChange_vert_comp (u : CommSq p i' i q) (w : CommSq q f' f
     (pushforwardBaseChange w).app ((pushforward i).obj N) ≫
       (pushforward f').map ((pushforwardBaseChange u).app N) ≫
         (pushforwardComp i' f').hom.app ((pullback p).obj N) := by
-  apply ((pullbackPushforwardAdjunction g).homEquiv _ _).injective
-  simp only [Adjunction.homEquiv_unit, Functor.map_comp, Functor.comp_obj]
-  rw [← Category.assoc, (pullbackPushforwardAdjunction g).unit_naturality,
-    Category.assoc, unit_comp_pushforward_map_pushforwardBaseChange_app,
-    unit_comp_pushforward_map_pushforwardBaseChange_app_assoc]
-  have hx := ((pushforwardComp q f).hom ≫ (pushforwardCongr w.w).hom ≫
-    (pushforwardComp f' g).inv).naturality_assoc ((pushforwardBaseChange u).app N)
-      ((pushforward g).map ((pushforwardComp i' f').hom.app ((pullback p).obj N)))
-  dsimp only [Functor.comp_map, Functor.comp_obj] at hx
-  rw [← hx, ← (pushforward f).map_comp_assoc,
-    unit_comp_pushforward_map_pushforwardBaseChange_app]
-  refine hom_ext _ _ fun U ↦ ?_
-  simp only [Functor.comp_obj, pushforward_obj_obj, Scheme.Hom.comp_base,
-    TopologicalSpace.Opens.map_comp_obj, Functor.map_comp, Category.assoc, Hom.comp_app,
-    pushforward_map_app, NatTrans.comp_app, pushforwardComp_hom_app_app,
-    pushforwardComp_inv_app_app, pushforwardCongr_hom_app_app, Category.id_comp,
-    Category.comp_id, pushforward_obj_presheaf_map]
-  rw [← Functor.map_comp]
-  congr 2
+  let α : TwoSquare (pullback g) (pullback f) (pullback f') (pullback q) :=
+    (pullbackCompIsoOfCommSq w).inv
+  let β : TwoSquare (pullback q) (pullback i) (pullback i') (pullback p) :=
+    (pullbackCompIsoOfCommSq u).inv
+  let δ : TwoSquare (pullback g) (pullback (i ≫ f)) (pullback (i' ≫ f')) (pullback p) :=
+    (pullbackCompIsoOfCommSq (u.vert_comp w)).inv
+  have he : δ.whiskerLeft (pullbackComp i f).inv =
+      (α.vComp β).whiskerRight (pullbackComp i' f').inv := by
+    apply NatTrans.ext
+    funext M
+    apply (cancel_epi ((pullback p).map ((pullbackComp i f).hom.app M) ≫
+      (pullbackCompIsoOfCommSq (u.vert_comp w)).hom.app M)).mp
+    simp only [TwoSquare.whiskerLeft_app, TwoSquare.whiskerRight_app, TwoSquare.vComp_app,
+      α, β, δ, Category.assoc]
+    rw [Iso.hom_inv_id_app_assoc, ← Functor.map_comp, Iso.hom_inv_id_app,
+      CategoryTheory.Functor.map_id, pullbackCompIsoOfCommSq_vert_comp_hom_app_assoc u w,
+      Iso.hom_inv_id_app_assoc, ← Category.assoc ((pullback i').map _), ← Functor.map_comp,
+      Iso.hom_inv_id_app]
+    erw [CategoryTheory.Functor.map_id, Category.id_comp, Iso.hom_inv_id_app]
+    rfl
+  have h := congrArg (mateEquiv (G := pullback g) (H := pullback p)
+    ((pullbackPushforwardAdjunction f).comp (pullbackPushforwardAdjunction i))
+    (pullbackPushforwardAdjunction (i' ≫ f'))) he
+  rw [conjugateEquiv_mateEquiv_vcomp _ (pullbackPushforwardAdjunction (i ≫ f)),
+    mateEquiv_conjugateEquiv_vcomp _
+      ((pullbackPushforwardAdjunction f').comp (pullbackPushforwardAdjunction i')), mateEquiv_hcomp,
+    conjugateEquiv_pullbackComp_inv, conjugateEquiv_pullbackComp_inv] at h
+  rw [pushforwardBaseChange_eq_mate, pushforwardBaseChange_eq_mate, pushforwardBaseChange_eq_mate]
+  simpa only [TwoSquare.whiskerTop_app, TwoSquare.whiskerBottom_app, TwoSquare.hComp_app,
+    Category.assoc, α, β, δ] using NatTrans.congr_app h N
 
 /-- When base change holds along the first map, base change for the
 composite is equivalent to base change along the second on the direct image. -/
