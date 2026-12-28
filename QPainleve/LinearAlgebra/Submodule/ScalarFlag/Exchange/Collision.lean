@@ -46,15 +46,6 @@ theorem canExchange_iff_bijective :
   exact Subquotient.canExchange_iff_bijective g.le f.le hv hu
     (fun _ hx ↦ g.scalar _ hx) (fun _ hx ↦ f.scalar _ hx) f.rank g.rank
 
-/-- An admissible crossing at a repeated label of the same rank
-leaves the actual filtration unchanged. -/
-theorem exchangeStep_eq
-    (h : CanExchange (Subquotient.map T hv hu) (c i) (c j) (d i) (d j)) :
-    exchangeStep T (c i) (c j) (d i) (d j) (F i.castSucc) (F j.succ) = F i.succ := by
-  obtain ⟨f, g⟩ := H.adjacent hij
-  rw [← hc, ← hd] at g h ⊢
-  exact f.exchangeStep_reverse g hv hu h
-
 end IsScalarFlag
 
 end Submodule

@@ -56,14 +56,6 @@ theorem exchange_eq_range (hsr : s ≤ r) :
   (((h.exchange hd P).property.canExchange_iff_range_eq
     (by simpa only [add_comm r s] using hd) hsr).mp h.symm).symm
 
-/-- An admissible exchange of two equal labels of equal rank fixes
-the middle step. The labels can still be permuted. -/
-@[simp] theorem exchange_self (h : CanExchange T a a s s)
-    (hd : ∀ x, rankAtStalk (R := R) M x = s + s)
-    (P : {P : G(s, M; R) // P.HasScalarSteps T a a}) :
-    h.exchange hd P = P :=
-  Subtype.ext ((h.exchange_eq_iff hd P).mpr P.property)
-
 end CanExchange
 
 end Module.Grassmannian

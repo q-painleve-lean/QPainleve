@@ -37,8 +37,7 @@ theorem hasScalarSteps_of_comp :
   constructor
   · rw [LinearMap.exact_iff.mp h]
     exact range_comp_le_range _ _
-  · intro x hx
-    rw [mem_ker, LinearMap.comp_apply, LinearMap.comp_apply, mem_ker.mp hx, map_zero, map_zero]
+  · exact ker_le_ker_comp p (i ∘ₗ C)
 
 variable [Module.Finite R V] [Projective R V] (hr : ∀ x, rankAtStalk (R := R) V x = r)
 
@@ -77,6 +76,6 @@ theorem canExchange_iff_bijective (he : r = s) :
   have he' := h.canExchange_iff_surjective hi hp ht hs hr he.le
   refine ⟨fun hx ↦ ⟨?_, he'.mp hx⟩, fun hc ↦ he'.mpr hc.2⟩
   obtain ⟨g, hg⟩ := (h.canExchange_iff_exists_leftInverse hi hp ht hs hr he.ge).mp hx
-  exact LeftInverse.injective (g := g) (fun x ↦ DFunLike.congr_fun hg x)
+  exact LinearMap.injective_of_comp_eq_id C g hg
 
 end Function.Exact

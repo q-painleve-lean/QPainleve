@@ -16,7 +16,7 @@ public section
 namespace Submodule
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-    {U V : Submodule R M} {U' V' : Submodule R N} (S : Type*) [CommRing S] [Algebra R S]
+    {U V : Submodule R M} {U' V' : Submodule R N} (S : Type*) [Ring S] [Algebra R S]
 
 /-- Scalar extension of an induced map is the map on recomputed
 subquotients if both numerators stay embedded. -/
