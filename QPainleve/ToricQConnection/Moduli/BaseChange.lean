@@ -56,6 +56,10 @@ def baseChange : FilteredModule.{w, u} o hN v d q t ⥤
   map_id X := by exact Arrow.ext (LinearEquiv.baseChange_refl R S X.carrier)
   map_comp f g := by exact Arrow.ext (LinearEquiv.baseChange_trans R S _ _ f.equiv g.equiv)
 
+/-- The underlying module of scalar extension is the tensor product. -/
+@[simp] theorem baseChange_carrier (X : FilteredModule.{w, u} o hN v d q t) :
+    ((baseChange S).obj X).carrier = ModuleCat.of S (S ⊗[R] X.carrier) := (rfl)
+
 @[simp] theorem baseChange_action (X : FilteredModule.{w, u} o hN v d q t) :
     ((baseChange S).obj X).action = baseChangeAction X.action S := (rfl)
 

@@ -77,15 +77,6 @@ variable {A : Type*} [AddCommGroup A] [Module R A]
   ext
   simp [TensorProduct.tmul_sub]
 
-/-- Subtracting an evaluated scalar action commutes with extending the bilinear action. -/
-theorem baseChange₂_sub_smulRight_id (a : L →ₗ[R] Module.End R A) (p : Module.Dual R L)
-    (c : R) :
-    letI : AddCommGroup (Module.End B (B ⊗[R] A)) := inferInstance
-    (a - p.smulRight (c • LinearMap.id)).baseChange₂ B =
-      a.baseChange₂ B - (Module.Dual.baseChange B p).smulRight
-        (algebraMap R B c • (LinearMap.id : Module.End B (B ⊗[R] A))) := by
-  rw [baseChange₂_sub, baseChange₂_smulRight, baseChange_smul, baseChange_id, algebraMap_smul]
-
 end Sub
 
 end LinearMap
@@ -109,6 +100,18 @@ theorem Submodule.scalarDefect_le_iff (a : U →ₗ[A] Module.End A V) (p : Modu
   simp only [mem_top, forall_true_left, LinearMap.sub_apply, LinearMap.smulRight_apply,
     LinearMap.smul_apply, LinearMap.id_apply, mul_smul]
   exact ⟨fun h x hx b ↦ h b x hx, fun h b x hx ↦ h x hx b⟩
+
+/-- After extending scalars, the image of the difference from a scalar action
+detects the scalar condition on all extended sections. -/
+theorem Submodule.baseChange_scalarDefect_le_iff (B : Type*) [CommRing B] [Algebra A B]
+    (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) (P : Submodule A V)
+    (Q : Submodule B (B ⊗[A] V)) :
+    (map₂ (a - p.smulRight (c • LinearMap.id)) ⊤ P).baseChange B ≤ Q ↔
+      ∀ x ∈ P.baseChange B, ∀ b : B ⊗[A] U,
+        a.baseChange₂ B b x - (Module.Dual.baseChange B p b * algebraMap A B c) • x ∈ Q := by
+  rw [← scalarDefect_le_iff, baseChange_map₂, baseChange_top, LinearMap.baseChange₂_sub,
+    LinearMap.baseChange₂_smulRight, LinearMap.baseChange_smul, LinearMap.baseChange_id,
+    algebraMap_smul]
 
 /-- A generator over a chart suffices for the scalar test. Even a general
 linear evaluation is allowed in this version. -/

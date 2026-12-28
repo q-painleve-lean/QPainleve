@@ -89,8 +89,7 @@ theorem scalarDefect_le_baseChange
     ∀ x ∈ P.baseChange B, ∀ b : B ⊗[A] U,
       a.baseChange₂ B b x - (Module.Dual.baseChange B p b * algebraMap A B c) • x ∈
         Q.baseChange B := by
-  rw [← scalarDefect_le_iff, ← LinearMap.baseChange₂_sub_smulRight_id,
-    ← baseChange_top (A := B) (R := A) (M := U), ← baseChange_map₂]
+  rw [← baseChange_scalarDefect_le_iff]
   exact baseChange_mono B ((scalarDefect_le_iff _ _ _ _ _).mpr h)
 
 end Scalar
@@ -105,8 +104,7 @@ theorem scalarDefect_le_baseChange_iff (hp : (Algebra.linearMap A B).IsPure)
       a.baseChange₂ B b x - (Module.Dual.baseChange B p b * algebraMap A B c) • x ∈
         Q.baseChange B) ↔
     ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q := by
-  rw [← scalarDefect_le_iff, ← scalarDefect_le_iff, ← LinearMap.baseChange₂_sub_smulRight_id,
-    ← baseChange_top (A := B) (R := A) (M := U), ← baseChange_map₂]
+  rw [← baseChange_scalarDefect_le_iff, ← scalarDefect_le_iff]
   exact baseChange_le_iff_of_isPure hp
 
 end Submodule
