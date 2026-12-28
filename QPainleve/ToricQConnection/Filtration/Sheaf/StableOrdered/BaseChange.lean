@@ -42,7 +42,8 @@ include hp hb ht in
 nonflat morphisms and without any assumption on differences of scalars. -/
 theorem IsStableOrdered.baseChange {X : RayDiagram n A} (h : IsStableOrdered j w b t d X) :
     IsStableOrdered k w c s d (((pullback f).mapLabelled ⋙ Labelled.restrict a).obj X) := by
-  refine ⟨h.toIsOrdered.baseChange f a hp hb ht, ?_, ?_⟩
+  refine ⟨h.toIsOrdered.baseChange f a hp
+    (fun i ↦ ⟨1, rayComparison_one f a hb ht i⟩), ?_, ?_⟩
   · rw [Functor.comp_obj, filtration_restrict, filtration_mapLabelled]
     exact h.index.baseChange f
   · simp only [Functor.comp_obj, filtration_restrict, filtration_mapLabelled]
@@ -53,13 +54,14 @@ namespace StableOrdered
 /-- Pullback of stable ordered diagrams. -/
 def baseChange : StableOrdered j w b t d ⥤ StableOrdered k w c s d :=
   ObjectProperty.lift (IsStableOrdered k w c s d)
-    (forget ⋙ Ordered.baseChange f a hp hb ht ⋙ ObjectProperty.ι (IsOrdered k w c s d))
+    (forget ⋙ Ordered.baseChange f a hp (fun i ↦ ⟨1, rayComparison_one f a hb ht i⟩) ⋙
+      ObjectProperty.ι (IsOrdered k w c s d))
     (fun X ↦ X.property.baseChange f a hp hb ht)
 
 /-- Forgetting the two index conditions commutes with base change. -/
 theorem baseChange_comp_forget :
     baseChange (w := w) (d := d) f a hp hb ht ⋙ forget =
-      forget ⋙ Ordered.baseChange f a hp hb ht := by rfl
+      forget ⋙ Ordered.baseChange f a hp (fun i ↦ ⟨1, rayComparison_one f a hb ht i⟩) := by rfl
 
 local notation "F" => baseChange (w := w) (d := d) f a hp hb ht
 
@@ -76,12 +78,14 @@ theorem baseChange_module (X : StableOrdered j w b t d) :
 @[simp] theorem baseChange_filtration (X : StableOrdered j w b t d) (i : I) (r : ℤ) :
     (Subobject.map (eqToHom (congrArg Mod.X (baseChange_module f a hp hb ht X)))).obj
       (filtration ((F).obj X).obj i r) = pulled f (filtration X.obj i r) :=
-  (Subobject.map_id _).trans (Ordered.baseChange_filtration f a hp hb ht (forget.obj X) i r)
+  (Subobject.map_id _).trans (Ordered.baseChange_filtration f a hp
+    (fun i ↦ ⟨1, rayComparison_one f a hb ht i⟩) (forget.obj X) i r)
 
 @[simp] theorem baseChange_flag (X : StableOrdered j w b t d) (i : I) (r : Fin (n i + 1)) :
     (Subobject.map (eqToHom (congrArg Mod.X (baseChange_module f a hp hb ht X)))).obj
       (flag ((F).obj X).obj i r) = pulled f (flag X.obj i r) :=
-  (Subobject.map_id _).trans (Ordered.baseChange_flag f a hp hb ht (forget.obj X) i r)
+  (Subobject.map_id _).trans (Ordered.baseChange_flag f a hp
+    (fun i ↦ ⟨1, rayComparison_one f a hb ht i⟩) (forget.obj X) i r)
 
 @[simp] theorem baseChange_map_hom {X Z : StableOrdered j w b t d} (g : X ⟶ Z) :
     ((F).map g).hom.iso.hom.hom =
