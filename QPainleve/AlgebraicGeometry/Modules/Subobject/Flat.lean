@@ -6,10 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Inf
+import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public import QPainleve.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
 import TauCeti.CategoryTheory.ObjectProperty.Extensions
-import TauCeti.CategoryTheory.Subobject.Limits
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.WeakSerre
 
 /-!
@@ -45,10 +45,10 @@ theorem isQuasicoherent_iInf_subobject [M.IsQuasicoherent] [Finite I]
   have hQ : ∀ i, (Q i).IsQuasicoherent := fun i ↦ isQuasicoherent_cokernel (U i).arrow
   have hp : (∏ᶜ Q).IsQuasicoherent :=
     (Scheme.Modules.isQuasicoherent Y).prop_product (f := Q) hQ
-  rw [isGLB_iInf.unique (Subobject.isGLB_kernelSubobject_piLift_of_isNormalMonoCategory U)]
-  let φ := Pi.lift fun i ↦ cokernel.π (U i).arrow
+  rw [← Subobject.kernelSubobject_quotientDiagonal U]
   exact (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
-    (kernelSubobjectIso φ).symm (isQuasicoherent_kernel φ)
+    (kernelSubobjectIso (Subobject.quotientDiagonal U)).symm
+    (isQuasicoherent_kernel (Subobject.quotientDiagonal U))
 
 /-- The rank of a quasi-coherent subobject is detected on its images on an fpqc
 cover when the covering maps preserve the inclusion as a monomorphism. -/
