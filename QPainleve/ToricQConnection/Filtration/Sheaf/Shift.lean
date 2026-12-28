@@ -78,9 +78,7 @@ This compares groupoids with the same algebra and period.
 The step and arrow formulas require definitional equality of the source and shifted modules. -/
 @[expose] def shiftEquivalence :
     Filtered j w q c d e ≌ Filtered j w q c' d e' :=
-  let E := Labelled.shiftEquivalence (B := A) h
-  let F := E.changeFunctor (eqToIso (Labelled.shiftEquivalence_functor h))
-  (F.changeInverse (eqToIso (Labelled.shiftEquivalence_inverse h))).congrFullSubcategory (by
+  (Labelled.shiftEquivalence h).congrFullSubcategory (by
     subst e'
     funext X
     exact propext (filteredAt_shift_iff hc))
@@ -125,6 +123,22 @@ local notation "S" => shiftEquivalence (j := j) (w := w) hc he
     window ((S).inverse.obj X) t = window X (t - h) := by
   simp only [window_eq_iInf, shift_inverse_step, Pi.sub_apply]
   rfl
+
+@[simp] theorem shift_unitIso_hom_app_hom (X : Filtered j w q c d e) :
+    ((S).unitIso.hom.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  Labelled.shiftEquivalence_unitIso_hom_app_hom h X.obj
+
+@[simp] theorem shift_unitIso_inv_app_hom (X : Filtered j w q c d e) :
+    ((S).unitIso.inv.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  Labelled.shiftEquivalence_unitIso_inv_app_hom h X.obj
+
+@[simp] theorem shift_counitIso_hom_app_hom (X : Filtered j w q c' d e') :
+    ((S).counitIso.hom.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  Labelled.shiftEquivalence_counitIso_hom_app_hom h X.obj
+
+@[simp] theorem shift_counitIso_inv_app_hom (X : Filtered j w q c' d e') :
+    ((S).counitIso.inv.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  Labelled.shiftEquivalence_counitIso_inv_app_hom h X.obj
 
 end Filtered
 

@@ -35,7 +35,7 @@ variable (a : B ≅ A) [IsMonHom a.hom]
 local notation "E" => Mod.comapEquivalence (D := C) a
 
 /-- An isomorphism of algebras gives an equivalence even with all steps retained. -/
-def restrictEquivalence : Labelled I G A ≌ Labelled I G B where
+@[expose] def restrictEquivalence : Labelled I G A ≌ Labelled I G B where
   functor := restrict a.hom
   inverse := restrict a.inv
   unitIso := NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
@@ -55,5 +55,21 @@ def restrictEquivalence : Labelled I G A ≌ Labelled I G B where
 
 @[simp] theorem restrictEquivalence_inverse :
     (restrictEquivalence (I := I) (G := G) a).inverse = restrict a.inv := by rfl
+
+@[simp] theorem restrictEquivalence_unitIso_hom_app_hom (X : Labelled I G A) :
+    ((restrictEquivalence a).unitIso.hom.app X).iso.hom.hom = 𝟙 X.W.X :=
+  Mod.comapEquivalence_unitIso_hom_app_hom a X.W
+
+@[simp] theorem restrictEquivalence_unitIso_inv_app_hom (X : Labelled I G A) :
+    ((restrictEquivalence a).unitIso.inv.app X).iso.hom.hom = 𝟙 X.W.X :=
+  Mod.comapEquivalence_unitIso_inv_app_hom a X.W
+
+@[simp] theorem restrictEquivalence_counitIso_hom_app_hom (X : Labelled I G B) :
+    ((restrictEquivalence a).counitIso.hom.app X).iso.hom.hom = 𝟙 X.W.X :=
+  Mod.comapEquivalence_counitIso_hom_app_hom a X.W
+
+@[simp] theorem restrictEquivalence_counitIso_inv_app_hom (X : Labelled I G B) :
+    ((restrictEquivalence a).counitIso.inv.app X).iso.hom.hom = 𝟙 X.W.X :=
+  Mod.comapEquivalence_counitIso_inv_app_hom a X.W
 
 end CategoryTheory.Mod.Labelled

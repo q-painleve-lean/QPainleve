@@ -107,4 +107,28 @@ local notation "R" => transport o hN χ hJ hZ q e d k h
   simp only [Filtration.Filtered.window_eq_iInf, transport_inverse_step]
   rfl
 
+@[simp] theorem transport_unitIso_hom_app_hom (X : FQ) :
+    ((R).unitIso.hom.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  by
+    dsimp only [transport]
+    erw [Filtration.Filtered.restrictEquivalence_unitIso_hom_app_hom]
+
+@[simp] theorem transport_unitIso_inv_app_hom (X : FQ) :
+    ((R).unitIso.inv.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  by
+    dsimp only [transport]
+    erw [Filtration.Filtered.restrictEquivalence_unitIso_inv_app_hom]
+
+@[simp] theorem transport_counitIso_hom_app_hom (X : FP) :
+    ((R).counitIso.hom.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  by
+    dsimp only [transport]
+    erw [Filtration.Filtered.restrictEquivalence_counitIso_hom_app_hom]
+
+@[simp] theorem transport_counitIso_inv_app_hom (X : FP) :
+    ((R).counitIso.inv.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  by
+    dsimp only [transport]
+    erw [Filtration.Filtered.restrictEquivalence_counitIso_inv_app_hom]
+
 end QPainleve.ToricQConnection.FilteredFibre

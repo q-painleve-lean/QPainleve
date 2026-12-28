@@ -91,7 +91,7 @@ def shift [Add G] (h : I → G) : Labelled I G B ⥤ Labelled I G B where
   map_comp _ _ := Arrow.ext rfl
 
 /-- Reindexing by the opposite family is inverse to reindexing. -/
-def shiftEquivalence [AddGroup G] (h : I → G) : Labelled I G B ≌ Labelled I G B where
+@[expose] def shiftEquivalence [AddGroup G] (h : I → G) : Labelled I G B ≌ Labelled I G B where
   functor := shift h
   inverse := shift (-h)
   unitIso := NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
@@ -117,6 +117,24 @@ def shiftEquivalence [AddGroup G] (h : I → G) : Labelled I G B ≌ Labelled I 
 
 @[simp] theorem shiftEquivalence_inverse [AddGroup G] (h : I → G) :
     (shiftEquivalence (B := B) h).inverse = shift (-h) := by rfl
+
+@[simp] theorem shiftEquivalence_unitIso_hom_app_hom [AddGroup G] (h : I → G) (X : Labelled I G B) :
+    ((shiftEquivalence h).unitIso.hom.app X).iso.hom.hom = 𝟙 X.W.X :=
+  by rfl
+
+@[simp] theorem shiftEquivalence_unitIso_inv_app_hom [AddGroup G] (h : I → G) (X : Labelled I G B) :
+    ((shiftEquivalence h).unitIso.inv.app X).iso.hom.hom = 𝟙 X.W.X :=
+  by rfl
+
+@[simp] theorem shiftEquivalence_counitIso_hom_app_hom [AddGroup G] (h : I → G)
+    (X : Labelled I G B) :
+    ((shiftEquivalence h).counitIso.hom.app X).iso.hom.hom = 𝟙 X.W.X :=
+  by rfl
+
+@[simp] theorem shiftEquivalence_counitIso_inv_app_hom [AddGroup G] (h : I → G)
+    (X : Labelled I G B) :
+    ((shiftEquivalence h).counitIso.inv.app X).iso.hom.hom = 𝟙 X.W.X :=
+  by rfl
 
 end Labelled
 

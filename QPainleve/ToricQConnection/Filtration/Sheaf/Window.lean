@@ -94,7 +94,8 @@ theorem baseChange (h : Window k U) (f : T ⟶ Y) :
     exact mono_pulled_arrow g f _ (h.injective hk (g ≫ f))
   comparison hk _ g := by
     apply (Subobject.mapIsoToOrderIso ((pullbackComp g f).app M)).injective
-    rw [← h.comparison hk f, pulled_comp, pulled_comp_iInf, h.comparison hk]
+    rw [← h.comparison hk f, pulled_comp_iInf]
+    exact (pulled_comp g f _).trans (h.comparison hk _)
   vanish hk _ g := by
     apply (Subobject.mapIsoToOrderIso ((pullbackComp g f).app M)).injective
     rw [pulled_comp_iInf, OrderIso.map_bot, h.vanish hk]

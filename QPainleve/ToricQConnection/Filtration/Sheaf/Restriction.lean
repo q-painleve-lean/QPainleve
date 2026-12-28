@@ -64,9 +64,7 @@ variable [Fintype I] {d : I → ℤ} {e : ℤ}
 Both step and arrow equalities below need the module projections to reduce. -/
 @[expose] def Filtered.restrictEquivalence :
     Filtered j w q c d e ≌ Filtered k w q b d e :=
-  let E := Labelled.restrictEquivalence (I := I) (G := ℤ) a
-  let F := E.changeFunctor (eqToIso (Labelled.restrictEquivalence_functor a))
-  (F.changeInverse (eqToIso (Labelled.restrictEquivalence_inverse a))).congrFullSubcategory (by
+  (Labelled.restrictEquivalence a).congrFullSubcategory (by
     funext X
     apply propext
     change filteredAt k w q b d e ((Labelled.restrict a.hom).obj X) ↔ _
@@ -112,6 +110,22 @@ namespace Filtered
     window ((R).inverse.obj X) t = window X t := by
   simp only [window_eq_iInf, restrictEquivalence_inverse_step]
   rfl
+
+@[simp] theorem restrictEquivalence_unitIso_hom_app_hom (X : Filtered j w q c d e) :
+    ((R).unitIso.hom.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  Labelled.restrictEquivalence_unitIso_hom_app_hom a X.obj
+
+@[simp] theorem restrictEquivalence_unitIso_inv_app_hom (X : Filtered j w q c d e) :
+    ((R).unitIso.inv.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  Labelled.restrictEquivalence_unitIso_inv_app_hom a X.obj
+
+@[simp] theorem restrictEquivalence_counitIso_hom_app_hom (X : Filtered k w q b d e) :
+    ((R).counitIso.hom.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  Labelled.restrictEquivalence_counitIso_hom_app_hom a X.obj
+
+@[simp] theorem restrictEquivalence_counitIso_inv_app_hom (X : Filtered k w q b d e) :
+    ((R).counitIso.inv.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  Labelled.restrictEquivalence_counitIso_inv_app_hom a X.obj
 
 end Filtered
 

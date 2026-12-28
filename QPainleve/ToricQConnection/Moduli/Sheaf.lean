@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented
-import QPainleve.AlgebraicGeometry.Modules.Tensor.GlobalSections
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Shift
 
 /-!

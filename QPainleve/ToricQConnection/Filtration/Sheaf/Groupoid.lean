@@ -122,7 +122,8 @@ theorem window_eq_bot (V : Filtered j w q c d e) {t : I → ℤ} (ht : e - t ⬝
     window V t = ⊥ := by
   have h := (allWindows_iff.mp V.property.2 t).vanish ht (𝟙 Y)
   apply_fun Subobject.mapIsoToOrderIso ((pullbackId Y).app V.obj.W.X) at h
-  simpa only [OrderIso.map_iInf, pulled_id, OrderIso.map_bot, window_eq_iInf] using h
+  rw [OrderIso.map_iInf, OrderIso.map_bot] at h
+  simpa only [Subobject.mapIsoToOrderIso_apply, Iso.app_hom, pulled_id, window_eq_iInf] using h
 
 end Filtered
 

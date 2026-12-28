@@ -95,9 +95,9 @@ theorem normalized_local :
   erw [hv, Ring.inverse_unit, normalized_def, monomial_def, CategoryTheory.Functor.map_comp,
     ← Category.assoc]
   congr 1
-  apply (cancel_mono ((pullback T.hom).map ev.hom)).mp
-  erw [Category.assoc, ← ht, globalSectionsSmul_units_inv_comp,
-    ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id, CategoryTheory.Functor.map_id]
+  let frame := χ.weightFrame hJ hZ (ofAdd m) P T p
+  exact inv_eq_of_hom_eq_comp_globalSectionsSmul frame.symm ((pullback T.hom).mapIso ev)
+    t (frame.eq_inv_comp.mpr ht.symm)
 
 /-- Translating the origin multiplies the monomial by the corresponding character. -/
 theorem monomial_smul (g : G.obj.obj (op T)) :
