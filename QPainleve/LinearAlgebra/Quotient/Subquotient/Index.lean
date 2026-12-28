@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Module.LinearMap.Index
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 
 /-!

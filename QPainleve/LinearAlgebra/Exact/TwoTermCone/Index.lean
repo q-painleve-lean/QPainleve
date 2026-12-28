@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Exact.TwoTermCone.Basic
 public import QPainleve.Algebra.Module.LinearMap.Index
+import TauCeti.LinearAlgebra.Exact
 import TauCeti.LinearAlgebra.Prod.Ker
 
 /-!

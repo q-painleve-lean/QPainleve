@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.IndependentLifts
-public import QPainleve.Algebra.Module.LinearMap.Index
+public import QPainleve.LinearAlgebra.Exact.Finiteness
 public import QPainleve.LinearAlgebra.Quotient.Pi
-import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-!
 # Comparing simultaneous quotient conditions
@@ -147,11 +146,9 @@ theorem finite_cokernel_pi_mkQ (h : Q ≤ P)
   have hs : Function.Surjective p := Function.Surjective.piMap fun i ↦ factor_surjective (h i)
   have he : LinearMap.range ((Δ).cokerToCokerComp p) = ⊤ := by
     apply range_eq_top.mpr
-    have hl : LinearMap.range Δ ≤ comap p (LinearMap.range (p ∘ₗ Δ)) := by
-      rw [← map_le_iff_le_comap, ← range_comp]
-    rw [← mapQ_eq_of_mkQ_apply_eq (c := (Δ).cokerToCokerComp p)
-      (fun x ↦ ((Δ).cokerToCokerComp_mk p x).symm) hl]
-    exact mapQ_surjective _ _ p hl hs
+    refine Function.Surjective.of_comp (g := (LinearMap.range (Δ)).mkQ) ?_
+    simpa only [Function.comp_def, mkQ_apply, cokerToCokerComp_mk] using
+      ((LinearMap.range (p ∘ₗ Δ)).mkQ_surjective.comp hs)
   have : Module.Finite R (LinearMap.range ((Δ).cokerToCokerComp p)) := by
     rw [he]
     infer_instance

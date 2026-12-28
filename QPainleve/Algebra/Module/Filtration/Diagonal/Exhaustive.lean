@@ -31,6 +31,23 @@ variable [Semiring R] [AddCommMonoid M] [Module R M]
     {F : ι → ℤ → Submodule R M} (ha : ∀ i, Antitone (F i))
     (hex : ∀ i, ⨆ j, F i j = ⊤)
 
+/-- Finite products commute with increasing unions of submodules, including
+the empty product. -/
+theorem iSup_pi_of_monotone {J : Type*} [LinearOrder J] [Nonempty J]
+    {V : ι → Type*} [∀ i, AddCommMonoid (V i)] [∀ i, Module R (V i)]
+    (G : ∀ i, J → Submodule R (V i)) (hm : ∀ i, Monotone (G i)) :
+    (⨆ j, Submodule.pi Set.univ fun i ↦ G i j) =
+      Submodule.pi Set.univ fun i ↦ ⨆ j, G i j := by
+  have hd : Monotone fun j ↦ Submodule.pi Set.univ fun i ↦ G i j :=
+    fun _ _ h ↦ pi_mono fun i _ ↦ hm i h
+  apply SetLike.coe_injective
+  rw [coe_iSup_of_directed _ hd.directed_le]
+  change (⋃ j, Set.univ.pi fun i ↦ (G i j : Set (V i))) =
+    Set.univ.pi fun i ↦ (↑(⨆ j, G i j) : Set (V i))
+  rw [Set.iUnion_univ_pi_of_monotone (s := fun i j ↦ (G i j : Set (V i)))
+    fun i a b h ↦ hm i h]
+  simp only [coe_iSup_of_directed _ (hm _).directed_le]
+
 include ha hex in
 /-- Tuples of sections admit a common lower bound in the respective
 filtrations, including when the indexing type is empty. -/
@@ -47,18 +64,9 @@ theorem iSup_pi_neg_nat_eq_top :
             omega⟩
     rw [hi]
     exact hex i
-  have hd : Monotone fun n : ℕ ↦ Submodule.pi Set.univ fun i ↦ F i (-(n : ℤ)) :=
-    fun _ _ h ↦ pi_mono fun i _ ↦ hm i h
-  apply SetLike.coe_injective
-  rw [coe_iSup_of_directed _ hd.directed_le]
-  change (⋃ n : ℕ, Set.univ.pi fun i ↦ (F i (-(n : ℤ)) : Set M)) = Set.univ
-  rw [Set.iUnion_univ_pi_of_monotone (s := fun i (n : ℕ) ↦ (F i (-(n : ℤ)) : Set M))
-    fun i a b h ↦ hm i h]
-  have hi (i : ι) : (⋃ n : ℕ, (F i (-(n : ℤ)) : Set M)) = Set.univ := by
-    rw [← coe_iSup_of_directed _ (hm i).directed_le, he]
-    rfl
-  simp only [hi]
-  exact Set.ext fun x ↦ ⟨fun _ ↦ trivial, fun _ _ _ ↦ trivial⟩
+  rw [iSup_pi_of_monotone _ hm]
+  simp only [he]
+  exact pi_top Set.univ
 
 end
 

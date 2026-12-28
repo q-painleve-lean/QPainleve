@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
-public import TauCeti.LinearAlgebra.Exact
+import TauCeti.LinearAlgebra.Exact
 
 /-!
 # Index of a linear map on a binary product
@@ -20,18 +20,6 @@ public section
 open Function Module Submodule
 
 namespace LinearMap
-
-variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
-
-/-- The cokernel is finite when both the comparison kernel and the image
-of the induced map on cokernels are finite. -/
-theorem finite_cokernel_of_comp
-    {N W : Type*} [AddCommGroup N] [Module R N] [AddCommGroup W] [Module R W]
-    (f : M →ₗ[R] N) (p : N →ₗ[R] W)
-    [Module.Finite R (ker p)] [Module.Finite R (LinearMap.range (f.cokerToCokerComp p))] :
-    Module.Finite R (N ⧸ LinearMap.range f) := by
-  exact Module.Finite.of_exact (f.exact_kerToCoker_cokerToCokerComp p).rangeRestrict
-    (surjective_rangeRestrict _)
 
 section Ring
 

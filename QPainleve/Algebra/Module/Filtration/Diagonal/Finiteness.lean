@@ -15,7 +15,9 @@ namespace Submodule
 
 open Subquotient
 
-variable {ι K M : Type*} [Ring K] [AddCommGroup M] [Module K M]
+section
+
+variable {ι K M : Type*} [Semiring K] [AddCommMonoid M] [Module K M]
     {F : ι → ℤ → Submodule K M}
     (ha : ∀ i, Antitone (F i))
 
@@ -24,6 +26,12 @@ include ha in
 theorem finite_intersectionStep_of_ge {l c : ι → ℤ} (h : l ≤ c)
     [IsNoetherian K (intersectionStep F l)] : Module.Finite K (intersectionStep F c) :=
   Module.Finite.of_injective _ (inclusion_injective (antitone_intersectionStep F ha h))
+
+end
+
+variable {ι K M : Type*} [Ring K] [AddCommGroup M] [Module K M]
+    {F : ι → ℤ → Submodule K M}
+    (ha : ∀ i, Antitone (F i))
 
 include ha in
 /-- Finite cokernel propagates to tighter bounds with finite coordinate intervals. -/
