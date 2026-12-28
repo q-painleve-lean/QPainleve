@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.LinearAlgebra.Pi.Basic
 import TauCeti.Algebra.Module.Submodule.Finite
-import Mathlib.Data.Fintype.Order
+import QPainleve.Order.Int
 
 /-!
 # Killing a finitely generated diagonal cokernel
@@ -59,11 +59,12 @@ variable [Ring R] [AddCommGroup M] [Module R M] {F : ι → ℤ → Submodule R 
 
 include ha hex in
 /-- Finite generation of the cokernel at one tuple of bounds suffices
-for surjectivity at a common lower bound. -/
+for surjectivity at a common bound below the given tuple. -/
 theorem exists_surjective_pi_mkQ (c : ι → ℤ)
     [Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸
       LinearMap.range (filtrationDiagonal F c))] :
-    ∃ n : ℕ, Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))) := by
+    ∃ n : ℕ, (fun _ ↦ -(n : ℤ)) ≤ c ∧
+      Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))) := by
   simp only [filtrationDiagonal_def] at *
   let Q i := F i (c i)
   let D := filtrationDiagonal F c
@@ -78,11 +79,12 @@ theorem exists_surjective_pi_mkQ (c : ι → ℤ)
   have hfg : (⊤ : Submodule R ((∀ i, M ⧸ Q i) ⧸ LinearMap.range D)).FG := Module.Finite.fg_top
   obtain ⟨n, hn⟩ := hfg.exists_le_of_le_iSup
     (show Monotone (fun n ↦ (A n).map f) from fun _ _ h ↦ map_mono (hm h)).directed_le he.ge
-  obtain ⟨l, hl⟩ := Finite.bddBelow_range c
-  let m := max n (-l).toNat
-  have hle (i : ι) : Q i ≤ F i (-(m : ℤ)) :=
-    ha i ((show -(m : ℤ) ≤ l by dsimp [m]; omega).trans (hl (Set.mem_range_self i)))
-  refine ⟨m, fun y ↦ ?_⟩
+  obtain ⟨b, hb⟩ := Int.exists_uniform_lower c
+  let m := max n b
+  have hmc : (fun _ ↦ -(m : ℤ)) ≤ c :=
+    fun i ↦ le_trans (by dsimp [m]; omega) (hb i)
+  have hle (i : ι) : Q i ≤ F i (-(m : ℤ)) := ha i (hmc i)
+  refine ⟨m, hmc, fun y ↦ ?_⟩
   choose z hz using fun i ↦ Quotient.mk_surjective _ (y i)
   obtain ⟨w, hw, hwe⟩ := hn (mem_top (x := f z))
   have hd : (fun i ↦ (Q i).mkQ (z i)) - (fun i ↦ (Q i).mkQ (w i)) ∈ LinearMap.range D :=
@@ -94,7 +96,7 @@ theorem exists_surjective_pi_mkQ (c : ι → ℤ)
     rw [Quotient.mk_sub]
     exact (filtrationDiagonal_apply F c x i).symm.trans (congrFun hx i)
   rw [← hz, pi_apply, mkQ_apply, Quotient.eq]
-  have hwi := mem_pi.mp (hm (le_max_left n (-l).toNat) hw) i (Set.mem_univ _)
+  have hwi := mem_pi.mp (hm (le_max_left n b) hw) i (Set.mem_univ _)
   rw [sub_sub_eq_add_sub, add_sub_right_comm] at hxi
   exact ((F i (-(m : ℤ))).add_mem_iff_left hwi).mp (hle i hxi)
 
