@@ -10,9 +10,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.Algebra.Cluster.Word.Monomial
 import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
-import QPainleve.Geometry.Toric.Fan.Presentation.Genus
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.Endpoint.ConnectingWord
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
@@ -91,13 +89,6 @@ private theorem HasNodalModel.coe_chargeKernelEquiv_apply_eq_totalBoundaryExpone
     (hd : M.boundaryClass = d) (x : orth[H,d]) (hx : x.val = total[d]) :
     (h.chargeKernelEquiv hd x : Fin r → ℤ) = Q.totalBoundaryExponent d := by
   rw [h.coe_chargeKernelEquiv_apply, hx, Q.totalBoundaryExponent_def]
-
-private theorem HasNodalModel.genus_eq_zero_at_boundary_normalization
-    {c : GeometricRealization.Point Centers[r]} {M : MarkedSurface k₀ n H XTor[r]}
-    (h : Q.HasNodalModel c M) :
-    ∀ v : irreducibleComponents (M.boundaryIdeal.subscheme.singularLocus k₀).blowup,
-      (M.boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0 := by
-  exact h.hasToricPresentation.genus_blowupComponent_eq_zero M.isEffectiveCartier_boundaryIdeal
 
 /-- The total boundary exponent is a charge relation whenever the total class is
 orthogonal to the boundary. -/
@@ -202,10 +193,12 @@ theorem exponentEquiv_totalBoundaryExponent
   have h := R.exponentEquiv_eq_signed_picard_pullback hmark₀ hmark₁ e₀ e₁ he₀ he₁ hC
     Q₀.rayOrder Q₀.component_eq Q₀.det_succ Q₀.exists_cone_of_numbered_node
     Q₁.rayOrder Q₁.component_eq Q₁.det_succ Q₁.exists_cone_of_numbered_node
-    (fun c ↦ ⟨(models₀ c).nonempty_contractedToricFiber,
-      (models₀ c).genus_eq_zero_at_boundary_normalization Q₀⟩)
-    (fun c ↦ ⟨(models₁ c).nonempty_contractedToricFiber,
-      (models₁ c).genus_eq_zero_at_boundary_normalization Q₁⟩) t₁
+    (fun c ↦ by
+      obtain ⟨p, hp⟩ := (models₀ c).exists_isNodalContraction
+      exact ⟨⟨p⟩, hp.genus_zero⟩)
+    (fun c ↦ by
+      obtain ⟨p, hp⟩ := (models₁ c).exists_isNodalContraction
+      exact ⟨⟨p⟩, hp.genus_zero⟩) t₁
   simpa only [t₀, Units.smul_def, map_smul, Submodule.coe_smul] using h
 
 local notation "Cw[" w "," P "]" => Path.centerPartialMap k₀ w P

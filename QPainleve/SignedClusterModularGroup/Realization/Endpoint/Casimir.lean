@@ -10,9 +10,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.SelfReali
 
 import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
-import QPainleve.Geometry.Toric.Fan.Presentation.Genus
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
@@ -168,9 +166,9 @@ theorem existsUnique_exchangeKernelEquiv_of_presentation
         (U := {c : Point Centers[r] | c.left (default : S) ∈ U₀[P]})
         (word.centerPoint_endpoints_mem_noncollision P hker)
         (fun c hc ↦ by
-          exact (models c hc).hasToricPresentation.genus_blowupComponent_eq_zero
-            (M c).isEffectiveCartier_boundaryIdeal)
-        (fun c hc ↦ ⟨((Q.hasNodalModel_iff c (M c)).mp (models c hc)).choose⟩)
+          obtain ⟨_, hp⟩ := (models c hc).exists_isNodalContraction
+          exact hp.genus_zero)
+        (fun c hc ↦ (models c hc).nonempty_contractedToricFiber)
       have hw : (End.of word : Loops[E]) = w := End.ext rfl
       apply (LinearEquiv.autCongr j).injective
       simpa only [hw, chargeKernelAction_apply, he', j, ← LinearEquiv.autCongr_trans,

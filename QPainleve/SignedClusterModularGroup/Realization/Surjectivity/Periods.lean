@@ -11,9 +11,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
 public import QPainleve.SignedClusterModularGroup.Realization.Period
 
 import QPainleve.AlgebraicGeometry.Curves.Node.Period.Roots
-import QPainleve.Geometry.Toric.Fan.Presentation.Genus
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
 import TauCeti.AlgebraicGeometry.RationalPoint.Image
@@ -146,12 +144,10 @@ theorem exists_root_free_fibers_with_compatible_periods
   obtain ⟨c₀, c₁, hi₀, hi₁, hperiod, hword⟩ := Q.exists_compatible_ordered_periods P hcharge action
   have hm₀ := hmodels c₀ (hword Path.nil).1
   have hm₁ := hmodels c₁ (hword Path.nil).2
-  obtain ⟨p₀, _⟩ := (Q.hasNodalModel_iff c₀ (M c₀)).mp hm₀
-  obtain ⟨p₁, _⟩ := (Q.hasNodalModel_iff c₁ (M c₁)).mp hm₁
-  have hg₀ := hm₀.hasToricPresentation.genus_blowupComponent_eq_zero
-    (M c₀).isEffectiveCartier_boundaryIdeal
-  have hg₁ := hm₁.hasToricPresentation.genus_blowupComponent_eq_zero
-    (M c₁).isEffectiveCartier_boundaryIdeal
+  obtain ⟨p₀, hp₀⟩ := hm₀.exists_isNodalContraction
+  obtain ⟨p₁, hp₁⟩ := hm₁.exists_isNodalContraction
+  have hg₀ := hp₀.genus_zero
+  have hg₁ := hp₁.genus_zero
   refine ⟨c₀, c₁, hm₀, hm₁, fun _ w ↦ hword w, ?_, ?_, hg₀, hg₁, ?_⟩
   · have h := (M c₀).isEffectiveCartier_boundaryIdeal
     exact h.not_disjoint_primeDivisor_of_boundaryPeriod_injective

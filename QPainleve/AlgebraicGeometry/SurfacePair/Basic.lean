@@ -226,7 +226,7 @@ theorem existsUnique_pairIso_of_image (M N : SurfacePair k)
       imagePairIso f = (Arrow.leftFunc ⋙ Over.forget S).mapIso e := by
   obtain ⟨f, ⟨hf, hi⟩, _⟩ := existsUnique_arrowIso_of_image M.pair N.pair e
   refine ⟨f, ⟨congrArg Over.Hom.left hf, ?_⟩,
-    fun _ h ↦ Iso.ext (Arrow.right_left_injective (h.1.trans (congrArg Over.Hom.left hf).symm))⟩
+    fun _ h ↦ surfaceIso_injective (Iso.ext (h.1.trans (congrArg Over.Hom.left hf).symm))⟩
   rw [imagePairIso, hi]
 
 open Scheme Scheme.IdealSheafData
