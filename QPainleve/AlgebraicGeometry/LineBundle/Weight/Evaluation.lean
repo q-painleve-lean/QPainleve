@@ -5,9 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.LineBundle.RelativeUnit
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Transport
 public import QPainleve.CategoryTheory.Sites.Torsor.MapOrigin
-import TauCeti.AlgebraicGeometry.LineBundle.FrameTorsor.Evaluation
+public import TauCeti.AlgebraicGeometry.LineBundle.FrameTorsor.Evaluation
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 
 /-!
@@ -90,13 +91,13 @@ section Coordinates
 variable (ev : χ.weightLine hJ hZ m P ≅ 𝟙_ S.Modules)
 
 private def value (T : Over S) (p : P.sheaf.obj.obj (op T)) : Γ(T.left, ⊤)ˣ :=
-  (unitsGlobalSectionsMulEquivAut ((pullback T.hom).obj (𝟙_ S.Modules))).symm
-    (.of (χ.weightFrame hJ hZ m P T p ≪≫ (pullback T.hom).mapIso ev))
+  relativeUnit (χ.weightFrame hJ hZ m P T p).symm ((pullback T.hom).mapIso ev)
 
 private theorem value_spec (T : Over S) (p : P.sheaf.obj.obj (op T)) :
     globalSectionsSmul ((pullback T.hom).obj (𝟙_ S.Modules)) ↑(value χ hJ hZ m P ev T p) =
       (χ.weightFrame hJ hZ m P T p).hom ≫ (pullback T.hom).map ev.hom :=
-  globalSectionsSmul_unitsGlobalSectionsMulEquivAut_symm _ _
+  (χ.weightFrame hJ hZ m P T p).symm.eq_inv_comp.mpr
+    (comp_globalSectionsSmul_relativeUnit _ ((pullback T.hom).mapIso ev))
 
 private theorem coe_value (T : Over S) (p : P.sheaf.obj.obj (op T)) :
     (value χ hJ hZ m P ev T p : Γ(T.left, ⊤)) =
@@ -147,8 +148,14 @@ theorem frame_evaluationEquiv (t : χ.EquivariantUnit m P)
 theorem evaluationEquiv_symm_app (ev : χ.weightLine hJ hZ m P ≅ 𝟙_ S.Modules)
     (T : Over S) (p : P.sheaf.obj.obj (op T)) :
     ((χ.evaluationEquiv hJ hZ m P).symm ev).app T p =
-      (unitsGlobalSectionsMulEquivAut ((pullback T.hom).obj (𝟙_ S.Modules))).symm
-        (.of (χ.weightFrame hJ hZ m P T p ≪≫ (pullback T.hom).mapIso ev)) := by rfl
+      relativeUnit (χ.weightFrame hJ hZ m P T p).symm ((pullback T.hom).mapIso ev) := by rfl
+
+/-- The coordinate extracted from an evaluation reads the value of the character frame. -/
+theorem coe_evaluationEquiv_symm_app (ev : χ.weightLine hJ hZ m P ≅ 𝟙_ S.Modules)
+    (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    (((χ.evaluationEquiv hJ hZ m P).symm ev).app T p : Γ(T.left, ⊤)) =
+      ev.hom.frameValue T (characterFrameSection hZ (χ.character hJ m) P T p) :=
+  coe_value χ hJ hZ m P ev T p
 
 /-- The section evaluating to one has local coefficient the reciprocal of the coordinate. -/
 theorem pullback_map_evaluation_inv (ev : χ.weightLine hJ hZ m P ≅ 𝟙_ S.Modules)
@@ -221,8 +228,7 @@ section Invariants
 
 /-- An invariant unit on the torsor descends along the unit isomorphism of the weight functor. -/
 def invariantUnit (t : χ.EquivariantUnit 1 P) : Γ(S, ⊤)ˣ :=
-  (unitsGlobalSectionsMulEquivAut (𝟙_ S.Modules)).symm
-    (.of (χ.unitIso hJ hZ P ≪≫ χ.evaluationEquiv hJ hZ 1 P t))
+  relativeUnit (χ.unitIso hJ hZ P).symm (χ.evaluationEquiv hJ hZ 1 P t)
 
 /-- The descended unit restricts to the given function at every origin. -/
 theorem invariantUnit_spec (t : χ.EquivariantUnit 1 P) (T : Over S)
@@ -232,10 +238,10 @@ theorem invariantUnit_spec (t : χ.EquivariantUnit 1 P) (T : Over S)
   apply globalSectionsSmul_injective ((pullback T.hom).obj (𝟙_ S.Modules))
   refine (pullback_map_globalSectionsSmul T.hom (𝟙_ S.Modules)
     ↑(χ.invariantUnit hJ hZ P t)).symm.trans ?_
-  unfold invariantUnit
-  rw [globalSectionsSmul_unitsGlobalSectionsMulEquivAut_symm]
-  change (pullback T.hom).map ((χ.unitIso hJ hZ P).hom ≫ (χ.evaluationEquiv hJ hZ 1 P t).hom) = _
-  rw [Functor.map_comp, χ.frame_one hJ hZ P T p, frame_evaluationEquiv]
+  have hu := (χ.unitIso hJ hZ P).symm.eq_inv_comp.mpr
+    (comp_globalSectionsSmul_relativeUnit (χ.unitIso hJ hZ P).symm (χ.evaluationEquiv hJ hZ 1 P t))
+  rw [invariantUnit, hu, Iso.symm_inv, Functor.map_comp, χ.frame_one hJ hZ P T p,
+    frame_evaluationEquiv]
 
 end Invariants
 

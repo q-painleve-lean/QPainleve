@@ -5,9 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.LineBundle.RelativeUnit
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
+public import QPainleve.CategoryTheory.Monoidal.Mod.BaseChange
 public import TauCeti.AlgebraicGeometry.Modules.Tensor.GlobalSections
-public import TauCeti.CategoryTheory.Monoidal.Mod.Map
 public import TauCeti.CategoryTheory.Subobject.FactorThru
 
 /-!
@@ -143,6 +144,8 @@ theorem scalar_smul {c : 𝟙_ Y.Modules ⟶ A} {r : Γ(Y, ⊤)} {U V : Subobjec
   rw [operator_smul]
   exact factors_scalar_smul h s
 
+section
+
 variable {W Z : Mod Y.Modules A} (a : W ≅ Z)
 local notation "φ" => id (α := W.X ≅ Z.X) (Functor.mapIso (Mod.forget A) a)
 local notation "L" => Subobject.mapIsoToOrderIso φ
@@ -179,6 +182,84 @@ theorem scalar_iso {c : 𝟙_ Y.Modules ⟶ A} {r : Γ(Y, ⊤)} {U V : Subobject
   rw [← operator_hom, ← globalSectionsSmul_naturality, ← Preadditive.sub_comp, Category.assoc,
     hi, Category.comp_id]
   exact h
+
+end
+
+/-- A compatible section acts on the changed module by the transported endomorphism. -/
+theorem operator_baseChange {B : T.Modules} [MonObj B]
+    (a : B ⟶ (F).obj A) [IsMonHom a] {x : 𝟙_ T.Modules ⟶ B} {y : 𝟙_ Y.Modules ⟶ A}
+    (h : x ≫ a = ε F ≫ (F).map y) :
+    operator ((Mod.baseChange (F) a).obj W) x = (F).map (operator W y) := by
+  exact (operator_restrict (((pullback f).mapMod A).obj W) a x).trans
+    (by rw [h]; exact operator_map f W y)
+
+variable {L : Y.Modules} (j : L ⟶ A) (s : 𝟙_ Y.Modules ⟶ L) (e : L ≅ 𝟙_ Y.Modules)
+
+variable (U V : Subobject W.X)
+
+/-- Difference between the action of the whole line on a step and the map
+given by its evaluation. Vanishing modulo the previous step is the flag equation. -/
+def evaluationDifference (b : L ⟶ 𝟙_ Y.Modules) : L ⊗ (U : Y.Modules) ⟶ W.X :=
+  (j ⊗ₘ U.arrow) ≫ ModObj.smul (M := A) (X := W.X) - (b ⊗ₘ U.arrow) ≫ (λ_ W.X).hom
+
+theorem evaluationDifference_def (b : L ⟶ 𝟙_ Y.Modules) :
+    evaluationDifference W j U b =
+      (j ⊗ₘ U.arrow) ≫ ModObj.smul (M := A) (X := W.X) -
+        (b ⊗ₘ U.arrow) ≫ (λ_ W.X).hom := by rfl
+
+/-- Evaluate the difference of the two maps along any section of the line on a step.
+The scalar is arbitrary and can vanish. -/
+theorem evaluation_difference (b : L ⟶ 𝟙_ Y.Modules) (r : Γ(Y, ⊤))
+    (hr : s ≫ b = globalSectionsSmul _ r) :
+    ((λ_ (U : Y.Modules)).inv ≫ (s ▷ (U : Y.Modules))) ≫
+      evaluationDifference W j U b =
+      U.arrow ≫ (operator W (s ≫ j) - W.X.globalSectionsSmul r) := by
+  rw [evaluationDifference_def, Preadditive.comp_sub, Preadditive.comp_sub,
+    Category.assoc, Category.assoc,
+    whiskerRight_comp_tensorHom_assoc, whiskerRight_comp_tensorHom_assoc, hr,
+    tensorHom_def', tensorHom_def', Category.assoc, Category.assoc,
+    ← leftUnitor_inv_naturality_assoc, ← leftUnitor_inv_naturality_assoc, operator_def,
+    globalSectionsSmul_whiskerRight, globalSectionsSmul_naturality,
+    Iso.inv_hom_id_assoc]
+
+/-- The intrinsic lowering condition agrees with the scalar relation for
+one normalized section. The maps of steps need not remain monic on pullback. -/
+theorem factors_evaluation_iff (b : L ⟶ 𝟙_ Y.Modules) (r : Γ(Y, ⊤))
+    (hr : e.inv ≫ b = globalSectionsSmul _ r) :
+    V.Factors (evaluationDifference W j U b) ↔
+    V.Factors (U.arrow ≫ (operator W (e.inv ≫ j) - W.X.globalSectionsSmul r)) := by
+  rw [← evaluation_difference W j e.inv U b r hr, Subobject.factors_comp_iff_of_isSplitEpi]
+
+/-- Compare a labeled evaluation with any reference evaluation. -/
+theorem factors_relativeUnit_iff (b : L ≅ 𝟙_ Y.Modules) :
+    V.Factors (U.arrow ≫
+      (operator W (e.inv ≫ j) - W.X.globalSectionsSmul ↑(relativeUnit e b))) ↔
+    V.Factors (evaluationDifference W j U b.hom) :=
+  (factors_evaluation_iff W j e U V b.hom _ (by
+    rw [← comp_globalSectionsSmul_relativeUnit e b, Iso.inv_hom_id_assoc])).symm
+
+/-- The intrinsic difference on a pulled step is determined on its epimorphic
+presentation, even if the original inclusion ceases to be monic. -/
+theorem evaluationDifference_baseChange {B K : T.Modules} [MonObj B]
+    (a : B ⟶ (F).obj A) [IsMonHom a] (τ : K ⟶ (F).obj L)
+    {i : K ⟶ B} {b : L ⟶ 𝟙_ Y.Modules} {c : K ⟶ 𝟙_ T.Modules}
+    (hi : i ≫ a = τ ≫ (F).map j) (hc : τ ≫ (F).map b = c ≫ ε F) :
+    ((𝟙 K) ⊗ₘ pulledEpi f U) ≫
+      evaluationDifference ((Mod.baseChange (F) a).obj W) i (pulled f U) c =
+      (τ ▷ (F).obj (U : Y.Modules)) ≫ μ F L (U : Y.Modules) ≫
+        (F).map (evaluationDifference W j U b) := by
+  erw [evaluationDifference_def, evaluationDifference_def, Functor.map_sub,
+    Preadditive.comp_sub, Preadditive.comp_sub, Preadditive.comp_sub]
+  congr 1
+  · erw [Mod.baseChange_smul, tensorHom_comp_tensorHom_assoc,
+      Category.id_comp, pulledEpi_arrow, tensorHom_comp_whiskerRight_assoc, hi,
+      ← whiskerRight_comp_tensorHom_assoc, μ_natural_assoc, ← Functor.map_comp]
+    rfl
+  · erw [tensorHom_comp_tensorHom_assoc, Category.id_comp, pulledEpi_arrow, Functor.map_comp,
+      ← μ_natural_assoc, whiskerRight_comp_tensorHom_assoc, hc,
+      ← whiskerRight_comp_tensorHom_assoc c (ε F), tensorHom_def' (ε F),
+      Category.assoc _ (ε F ▷ (F).obj W.X), ← left_unitality, tensorHom_def c,
+      Category.assoc]
 
 end Action
 
