@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Pullback.Morphism
-public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Basic
 public import TauCeti.CategoryTheory.FiberedCategory.CoGrothendieck.Map
 
 /-!

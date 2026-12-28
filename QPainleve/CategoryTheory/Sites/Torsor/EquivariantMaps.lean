@@ -7,7 +7,6 @@ module
 
 public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.Torsor.WithMap.Basic
 public import Mathlib.CategoryTheory.Bicategory.Grothendieck
-public import Mathlib.CategoryTheory.Elements
 
 /-!
 # Equivariant maps as a presheaf on the category of torsors
