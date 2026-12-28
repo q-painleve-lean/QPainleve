@@ -9,7 +9,6 @@ public import QPainleve.Algebra.QuantumTorus.EigenOrbit.Basic
 public import QPainleve.Algebra.QuantumTorus.Intertwiner
 import QPainleve.Algebra.QuantumTorus.OperatorAction
 import QPainleve.LinearAlgebra.End.FinsuppSeparation
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import TauCeti.Algebra.Group.Action.Pow
 
 /-! # Maps into an orbit of eigenlines

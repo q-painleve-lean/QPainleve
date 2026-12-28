@@ -45,6 +45,14 @@ theorem X_F_zpow (j : ℤ) (x : M) :
   rw [F_zpow_X, ← mul_smul (↑(q ^ (-j)) : R), ← Units.val_mul, zpow_neg,
     inv_mul_cancel, Units.val_one, one_smul]
 
+/-- Each translate is an eigenvector at the corresponding weight. -/
+theorem X_translate {p : Operators q (Module.End R M)} {a : Rˣ} {v : M}
+    (hv : p.X • v = (a : R) • v) (j : ℤ) :
+    p.X • p.F ^ j • v = (↑(q ^ (-j) * a) : R) • p.F ^ j • v := by
+  rw [p.X_F_zpow, hv, Units.smul_def (p.F ^ j), Module.End.smul_def, map_smul,
+    Units.val_mul, mul_smul]
+  rfl
+
 end Operators
 
 end QPainleve.IntegralTorus

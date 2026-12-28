@@ -32,13 +32,6 @@ def fromOrbit (v : M) : (ℤ →₀ R) →ₗ[R] M :=
 
 variable {a p}
 
-/-- Each translate is an eigenvector at the corresponding weight. -/
-theorem X_translate {v : M} (hv : p.X • v = (a : R) • v) (j : ℤ) :
-    p.X • p.F ^ j • v = (↑(q ^ (-j) * a) : R) • p.F ^ j • v := by
-  rw [p.X_F_zpow, hv, Units.smul_def (p.F ^ j), End.smul_def, map_smul,
-    Units.val_mul, mul_smul]
-  rfl
-
 /-- The extension of an eigenvector intertwines the full torus actions. -/
 theorem semiconj_fromOrbit {v : M} (hv : p.X • v = (a : R) • v) :
     ∀ z, Function.Semiconj (fromOrbit p v) ((eigenOrbit q a).lift z) (p.lift z) := by
@@ -50,7 +43,7 @@ theorem semiconj_fromOrbit {v : M} (hv : p.X • v = (a : R) • v) :
     intro i c
     simp only [LinearMap.comp_apply]
     change fromOrbit p v ((eigenOrbit q a).X • single i c) = p.X • fromOrbit p v (single i c)
-    rw [X_single, map_smul, fromOrbit_single, smul_comm, ← X_translate hv,
+    rw [X_single, map_smul, fromOrbit_single, smul_comm, ← p.X_translate hv,
       Units.smul_def p.X, End.smul_def]
     exact (map_smul p.X.val c _).symm
   · suffices he : fromOrbit p v ∘ₗ (eigenOrbit q a).F.val = p.F.val ∘ₗ fromOrbit p v from
@@ -98,7 +91,7 @@ theorem injective_fromOrbit (hr : ¬ IsOfFinOrder r) {v : V}
     (hv : s.X • v = (b : K) • v) (hne : v ≠ 0) : Function.Injective (fromOrbit s v) := by
   rw [fromOrbit, ← linearIndependent_iff_injective_finsuppLinearCombination]
   refine End.eigenvectors_linearIndependent' s.X.val _ (injective_weights b hr) _
-    fun j ↦ ⟨End.mem_eigenspace_iff.mpr (X_translate hv j), ?_⟩
+    fun j ↦ ⟨End.mem_eigenspace_iff.mpr (s.X_translate hv j), ?_⟩
   exact (smul_ne_zero_iff_ne (s.F ^ j)).mpr hne
 
 end QPainleve.IntegralTorus.eigenOrbit
