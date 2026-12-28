@@ -90,9 +90,11 @@ variable (hg : ∀ i n, isVectorBundleOfRank Y (d i)
       (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
 
 include ha hg in
-/-- On a nonempty scheme one nonempty affine test determines the index. -/
-theorem HasLocalDiagonalIndex.unique [Nonempty Y] {e' : ℤ}
-    (h : HasLocalDiagonalIndex P d e) (h' : HasLocalDiagonalIndex P d e') : e = e' := by
+/-- For uniqueness, the second index only needs to work on flat affine tests. -/
+theorem HasLocalDiagonalIndex.eq_of_forall_flat [Nonempty Y] {e' : ℤ}
+    (h : HasLocalDiagonalIndex P d e)
+    (h' : ∀ ⦃S : Scheme.{u}⦄ [IsAffine S] [Nonempty S] (f : S ⟶ Y) [Flat f],
+      HasDiagonalIndex (fun i n ↦ pulled f (P i n)) d e') : e = e' := by
   obtain ⟨y⟩ := ‹Nonempty Y›
   let j := Y.affineCover.idx y
   let f := Y.affineCover.f j
@@ -102,7 +104,13 @@ theorem HasLocalDiagonalIndex.unique [Nonempty Y] {e' : ℤ}
     (fun i ↦ (pulled_mono f).comp_antitone (ha i))
     (fun i n ↦ isVectorBundleOfRank_pulledCokernel f (ha i (Int.le_add_one (le_refl n)))
       (by infer_instance) (hg i n))
-    (hasLocalDiagonalIndex_iff.mp h' f)
+    (h' f)
+
+include ha hg in
+/-- On a nonempty scheme one nonempty affine test determines the index. -/
+theorem HasLocalDiagonalIndex.unique [Nonempty Y] {e' : ℤ}
+    (h : HasLocalDiagonalIndex P d e) (h' : HasLocalDiagonalIndex P d e') : e = e' :=
+  h.eq_of_forall_flat ha hg fun _ _ _ f _ ↦ hasLocalDiagonalIndex_iff.mp h' f
 
 include ha hg
 

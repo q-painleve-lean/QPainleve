@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Flat.Affine
 public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.Finite
-import TauCeti.Algebra.Category.ModuleCat.Sheaf.FiniteType
 
 /-! # Direct image and relative flatness on finite support -/
 
@@ -61,7 +60,6 @@ theorem isFlatOver_pushforward_iff_of_affine_support
     [IsAffineHom ((M.annihilator hM).subschemeι ≫ f)] (π : S ⟶ T) :
     ((pushforward f).obj M).IsFlatOver π ↔ M.IsFlatOver (f ≫ π) := by
   let i := (M.annihilator hM).subschemeι
-  have := M.isIso_unit_app_subschemeι_annihilator hM
   let e : M ≅ (pushforward i).obj ((pullback i).obj M) :=
     asIso ((pullbackPushforwardAdjunction i).unit.app M)
   exact isFlatOver_pushforward_iff_of_iso_pushforward f i e π

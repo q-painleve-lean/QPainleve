@@ -41,7 +41,7 @@ variable (X : Ordered j w b t d) (i : I)
 
 /-- Pulling back the grade agrees with forming the grade of the pulled-back
 filtration. The ambient comparison is the identity. -/
-def baseChangeGradeIso : (pullback f).obj (grade X i) ≅ grade ((F).obj X) i :=
+def baseChangeGradeIso : (pullback f).obj (grade X i 0) ≅ grade ((F).obj X) i 0 :=
   ((presentation X i).pulledPresentation f (X.property.steps.injective f i 0)).isoInduced
     (presentation ((F).obj X) i) (Iso.refl _)
     ((Subobject.map_id _).trans (((presentation X i).pulledPresentation_Z f _).trans

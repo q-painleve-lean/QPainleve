@@ -44,7 +44,6 @@ theorem isIso_pushforwardBaseChange_app_of_affine_support
     [IsAffineHom ((M.annihilator hM).subschemeι ≫ f)] :
     IsIso ((pushforwardBaseChange H.toCommSq).app M) := by
   let i := (M.annihilator hM).subschemeι
-  have := M.isIso_unit_app_subschemeι_annihilator hM
   let e : M ≅ (pushforward i).obj ((pullback i).obj M) :=
     asIso ((pullbackPushforwardAdjunction i).unit.app M)
   exact isIso_pushforwardBaseChange_app_of_iso_pushforward H i e

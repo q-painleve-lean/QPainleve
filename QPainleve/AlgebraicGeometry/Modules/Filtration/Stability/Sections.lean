@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Transport
 public import QPainleve.Algebra.Category.ModuleCat.Subobject
 

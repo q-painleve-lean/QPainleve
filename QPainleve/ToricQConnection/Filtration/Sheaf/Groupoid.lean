@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Step
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Window.Basic
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Basic

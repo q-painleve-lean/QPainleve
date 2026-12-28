@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Basic
 
 /-! # Flag equations for the action of a line of algebra elements

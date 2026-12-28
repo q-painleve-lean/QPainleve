@@ -6,10 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
+public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.FiniteType
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
-/-! # The adjunction unit on the scheme-theoretic support -/
+/-! # Faithfulness on the scheme-theoretic support -/
 
-public section
+public noncomputable section
 
 open CategoryTheory
 
@@ -17,15 +19,46 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X : Scheme.{u}}
+variable {X Z : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent]
+    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M, U))
 
-/-- On the scheme-theoretic support, the unit identifies the sheaf with
-the direct image of its canonical restriction. -/
-theorem isIso_unit_app_subschemeι_annihilator (M : X.Modules) [M.IsQuasicoherent]
-    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val)) :
+/-- The direct image of the restriction to the scheme-theoretic support
+recovers the sheaf by the adjunction unit. -/
+instance isIso_unit_app_subschemeι_annihilator :
     IsIso ((pullbackPushforwardAdjunction (M.annihilator hM).subschemeι).unit.app M) := by
-  obtain ⟨N, ⟨e⟩⟩ := M.exists_iso_pushforward_subschemeι_annihilator hM
-  rw [NatTrans.isIso_app_iff_of_iso _ e]
-  infer_instance
+  apply isIso_unit_app_of_ker_ideal_le_annihilator
+  intro U
+  rw [IdealSheafData.ker_subschemeι, annihilator_ideal]
+
+/-- If a closed immersion realizes the full scheme-theoretic support,
+the module represented on it has zero annihilator. -/
+theorem annihilator_eq_bot_of_iso_pushforward (i : Z ⟶ X) [IsClosedImmersion i]
+    (hi : i.ker = M.annihilator hM) {N : Z.Modules} [N.IsQuasicoherent]
+    (hN : ∀ U : Z.affineOpens, Module.Finite Γ(Z, U) Γ(N, U))
+    (e : M ≅ (pushforward i).obj N) : N.annihilator hN = ⊥ := by
+  let j := (N.annihilator hN).subschemeι
+  obtain ⟨P, ⟨a⟩⟩ := exists_iso_pushforward_subschemeι_annihilator N hN
+  have h : (j ≫ i).ker ≤ i.ker := by
+    rw [hi]
+    exact ker_le_annihilator_of_iso_pushforward hM _ <|
+      e ≪≫ (pushforward i).mapIso a ≪≫ (pushforwardComp j i).app P
+  simpa only [j, pow_one, IdealSheafData.ker_subschemeι] using
+    Scheme.Hom.ker_pow_eq_bot_of_ker_comp_pow_le j i (m := 1) (by simpa only [pow_one] using h)
+
+/-- On every affine open of its scheme-theoretic support, the sections
+of the restricted module have faithful scalar action. -/
+theorem faithfulSMul_on_support (U : (M.annihilator hM).subscheme.affineOpens) :
+    FaithfulSMul Γ((M.annihilator hM).subscheme, U)
+      Γ((pullback (M.annihilator hM).subschemeι).obj M, U) := by
+  have := isFiniteType_of_finite_sections M (fun U hU ↦ hM ⟨U, hU⟩)
+  let i := (M.annihilator hM).subschemeι
+  let N := (pullback i).obj M
+  have hN (V : (M.annihilator hM).subscheme.affineOpens) :
+      Module.Finite Γ((M.annihilator hM).subscheme, V) Γ(N, V) :=
+    N.finite_sections_of_isAffineOpen _ V.property
+  have h := annihilator_eq_bot_of_iso_pushforward M hM i
+    (IdealSheafData.ker_subschemeι _) hN (asIso ((pullbackPushforwardAdjunction i).unit.app M))
+  rw [← Module.annihilator_eq_bot, ← N.annihilator_ideal hN U, h]
+  rfl
 
 end AlgebraicGeometry.Scheme.Modules
