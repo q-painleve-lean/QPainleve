@@ -23,10 +23,4 @@ theorem isPure_inclusion_of_flat_subquotient {P Q : Submodule R M} (h : Q ≤ P)
     rw [LinearMap.exact_iff, ker_mkQ, range_inclusion]
   exact LinearMap.isPure_of_exact_of_flat (inclusion_injective h) he (mkQ_surjective _)
 
-/-- A pure ambient inclusion stays pure upon taking a submodule
-with flat quotient. -/
-theorem isPure_subtype_of_flat_subquotient {P Q : Submodule R M} (h : Q ≤ P)
-    (hp : P.subtype.IsPure) [Module.Flat R (P.Subquotient Q)] : Q.subtype.IsPure := by
-  exact hp.comp (isPure_inclusion_of_flat_subquotient h)
-
 end Submodule

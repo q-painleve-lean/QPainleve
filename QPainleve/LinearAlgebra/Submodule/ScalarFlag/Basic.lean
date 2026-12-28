@@ -75,11 +75,6 @@ theorem isPure_inclusion (j : Fin (n + 1)) : (inclusion (H.mem_Icc j).2).IsPure 
     have := H.projective i
     exact ih.comp (isPure_inclusion_of_flat_subquotient (H.monotone (Fin.castSucc_le_succ i)))
 
-/-- If the top endpoint remains embedded after tensoring, every
-intermediate stage does as well. -/
-theorem isPure (hp : P.subtype.IsPure) (j : Fin (n + 1)) : (F j).subtype.IsPure := by
-  exact hp.comp (H.isPure_inclusion j)
-
 /-- Transport the bundle and rank tests along equivalences of the
 successive quotients. The scalar identities can be checked directly on
 representatives in the target. -/
