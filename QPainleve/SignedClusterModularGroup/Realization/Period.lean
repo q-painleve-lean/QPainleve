@@ -184,7 +184,7 @@ theorem orderedBoundaryPeriod_apply_of_pullback
     (NumberedSurfacePair.imagePairIso_boundaryAction R.iso).trans R.boundaryAction_eq
   let a := (cartier).boundaryOrthogonalPullback gp Q'.isEffectiveCartier_boundaryIdeal gq
     (SurfacePair.surfaceIso R.iso).hom (SurfacePair.imagePairIso_hom_comp R.iso).symm
-    (e.singularLocusBlowupCommSq (k := k₀)) ⟨Q'.picardMarking z, hz⟩
+    (e.singularLocusBlowupCommSq (R := k₀)) ⟨Q'.picardMarking z, hz⟩
   have ha : a.val = P.picardMarking (I z) := by
     rw [← ofMul_toMul a.val, IsEffectiveCartier.coe_boundaryOrthogonalPullback]
     exact (R.picard_eq z).symm

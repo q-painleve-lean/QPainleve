@@ -43,8 +43,7 @@ local notation "branchIso" => Iso.hom (branchSchemeIso (R := k) e)
 local notation "conductorSq[" C "]" =>
   IsPullback.toCommSq (IsPullback.flip (Scheme.isPullback_branchScheme k C))
 
-local notation "normalizationSq" =>
-  CommSq.mk (Eq.symm (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) e (comp_over _ _)))
+local notation "normalizationSq" => singularLocusBlowupCommSq (R := k) e
 local notation "singularLocusSq" =>
   CommSq.mk (Eq.symm (singularLocusIso_hom_subschemeι (R := k) e))
 

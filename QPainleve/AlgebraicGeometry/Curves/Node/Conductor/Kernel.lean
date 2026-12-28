@@ -40,17 +40,10 @@ variable [Flat (X ↘ Spec (.of k))] [LocallyOfFinitePresentation (X ↘ Spec (.
   [Flat (Y ↘ Spec (.of k))] [LocallyOfFinitePresentation (Y ↘ Spec (.of k))]
   [PureRelativeDimension 1 (Y ↘ Spec (.of k))]
 
-/-- An isomorphism of curves lifts to the blowups of their singular loci. -/
-theorem singularLocusBlowupCommSq :
-    CommSq (X.singularLocus k).blowupToBase
-      (Scheme.singularLocusBlowupIso (R := k) e (comp_over _ _)).hom e.hom
-      (Y.singularLocus k).blowupToBase :=
-  ⟨(Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) e (comp_over _ _)).symm⟩
-
 /-- Pullback along a curve isomorphism as a homomorphism of the Picard kernels
 of the singular-locus blowups. -/
 abbrev nodalPicardKernelPullback : Y.nodalPicardKernel k →* X.nodalPicardKernel k :=
-  (e.singularLocusBlowupCommSq (k := k)).picardKernelPullback
+  (e.singularLocusBlowupCommSq (R := k)).picardKernelPullback
 
 @[simp] theorem nodalPicardKernelPullback_refl (a : X.nodalPicardKernel k) :
     letI : (Iso.refl X).hom.IsOver (Spec (.of k)) := by

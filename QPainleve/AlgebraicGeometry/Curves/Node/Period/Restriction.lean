@@ -112,7 +112,7 @@ theorem boundaryPeriod_pullback (f : X ⟶ Y) (g : C ≅ C') [g.hom.IsOver (Spec
     (hcomm : D.subschemeι ≫ f = g.hom ≫ E.subschemeι) (a : K[Y,E]) :
     hD.boundaryPeriod hgenus A (Multiplicative.ofAdd
       (hD.boundaryOrthogonalPullback hgenus hE hgenus' f hcomm
-        (g.singularLocusBlowupCommSq (k := k)) a)) =
+        (g.singularLocusBlowupCommSq (R := k)) a)) =
       hE.boundaryPeriod hgenus' B (Multiplicative.ofAdd a) ^
         (DihedralGroup.cycleOrientationSign (g.boundaryCycleAction A B) : ℤ) := by
   rw [boundaryPeriod_apply, restrictBoundaryOrthogonal_pullback, boundaryPeriod_apply]

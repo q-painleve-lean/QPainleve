@@ -120,7 +120,7 @@ theorem markedBoundaryPeriod_eq_of_pullback_marking
   intro x
   let z := (kE).symm x.toAdd
   have hperiod := hD.boundaryPeriod_pullback gD A hE gE B f g hcomm z
-  have hν := g.singularLocusBlowupCommSq (k := K)
+  have hν := g.singularLocusBlowupCommSq (R := K)
   have heq : hD.boundaryOrthogonalPullback gD hE gE f hcomm hν z = (kD).symm x.toAdd := by
     apply Subtype.ext
     rw [← ofMul_toMul (hD.boundaryOrthogonalPullback gD hE gE f hcomm hν z).val,

@@ -101,9 +101,7 @@ theorem nodalPicardCycleMulEquiv_pullback (swap : Bool)
       else Scheme.nodalPicardCycleMulEquiv hwY a := by
   obtain ⟨L, ⟨t⟩, ⟨d⟩, hL⟩ :=
     Scheme.exists_trivialized_representative_of_mem_nodalPicardKernel nodal a
-  let t' := (CommSq.mk
-      (Scheme.singularLocusBlowupIso_hom_blowupToBase (R := k) f (comp_over _ _)).symm)
-    |>.pullbackTrivialization t
+  let t' := (f.singularLocusBlowupCommSq (R := k)).pullbackTrivialization t
   let d' := (CommSq.mk (f.singularLocusIso_hom_subschemeι (R := k)).symm)
     |>.pullbackTrivialization d
   rw [Scheme.nodalPicardCycleMulEquiv_apply hwX _ ((InvertibleSheaf.pullback f.hom).obj L)
