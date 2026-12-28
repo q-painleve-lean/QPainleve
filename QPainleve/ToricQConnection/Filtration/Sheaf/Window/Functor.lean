@@ -39,31 +39,39 @@ theorem windowIso_hom_arrow (a : V ⟶ W) :
     Subobject.mapIsoToOrderIsoObjIso_hom_arrow]
   rfl
 
+theorem windowIso_comp {Z : F} (a : V ⟶ W) (b : W ⟶ Z) :
+    (windowIso t (a ≫ b)).hom = (windowIso t a).hom ≫ (windowIso t b).hom := by
+  apply (cancel_mono (window Z t).arrow).mp
+  rw [windowIso_hom_arrow, Category.assoc, windowIso_hom_arrow, windowIso_hom_arrow_assoc]
+  rfl
+
 /-- The window as a functor on the filtered groupoid. -/
-@[expose] def windowFunctor : F ⥤ Y.Modules where
+def windowFunctor : F ⥤ Y.Modules where
   obj V := window V t
   map a := (windowIso t a).hom
   map_id V := by
     apply (cancel_mono (window V t).arrow).mp
     rw [windowIso_hom_arrow, Category.id_comp]
     exact Category.comp_id _
-  map_comp {V W Z} a b := by
-    apply (cancel_mono (window Z t).arrow).mp
-    rw [windowIso_hom_arrow, Category.assoc, windowIso_hom_arrow, windowIso_hom_arrow_assoc]
-    rfl
+  map_comp a b := windowIso_comp t a b
 
 @[simp] theorem windowFunctor_obj (X : F) :
     (windowFunctor t).obj X = (window X t : Y.Modules) := by rfl
 
 @[simp] theorem windowFunctor_map (a : V ⟶ W) :
-    (windowFunctor t).map a = (windowIso t a).hom := by rfl
+    (windowFunctor t).map a = eqToHom (windowFunctor_obj t V) ≫
+      (windowIso t a).hom ≫ eqToHom (windowFunctor_obj t W).symm := by
+  simp [windowFunctor]
+  rfl
 
 /-- The natural inclusion in the underlying sheaf of modules. -/
 def windowInclusion : windowFunctor t ⟶ (underlying : F ⥤ Y.Modules) where
-  app V := (window V t).arrow
-  naturality _ _ a := windowIso_hom_arrow t a
+  app X := eqToHom (windowFunctor_obj t X) ≫ (window X t).arrow
+  naturality V W a := by
+    simp only [windowFunctor]
+    exact windowIso_hom_arrow t a
 
 @[simp] theorem windowInclusion_app (X : F) :
-    (windowInclusion t).app X = (window X t).arrow := by rfl
+    (windowInclusion t).app X = eqToHom (windowFunctor_obj t X) ≫ (window X t).arrow := by rfl
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered

@@ -50,14 +50,13 @@ theorem window_invertible :
 def windowCharacter : Aut V →* Γ(Y, ⊤)ˣ :=
   letI := window_invertible V t ht
   (unitsGlobalSectionsMulEquivAut (window V t : Y.Modules)).symm.toMonoidHom.comp
-    ((windowFunctor t).mapAut V)
+    ((Iso.conjAut (eqToIso (windowFunctor_obj t V))).toMonoidHom.comp ((windowFunctor t).mapAut V))
 
 theorem windowCharacter_spec (a : Aut V) :
     (window V t : Y.Modules).globalSectionsSmul (windowCharacter V t ht a) =
-      (windowFunctor t).map a.asIso.hom := by
+      (windowIso t a.asIso.hom).hom := by
   let _ := window_invertible V t ht
-  exact globalSectionsSmul_unitsGlobalSectionsMulEquivAut_symm
-    (window V t : Y.Modules) ((windowFunctor t).mapAut V a)
+  simp [windowCharacter, Iso.conjAut]
 
 /-- The scalar subgroup is split by any window of Euler characteristic one. -/
 @[simp] theorem windowCharacter_scalar (u : Γ(Y, ⊤)ˣ) :
@@ -65,17 +64,16 @@ theorem windowCharacter_spec (a : Aut V) :
   let _ := window_invertible V t ht
   apply Units.ext
   apply globalSectionsSmul_injective (window V t : Y.Modules)
-  rw [windowCharacter_spec, windowFunctor_map, windowIso_hom_scalar]
+  rw [windowCharacter_spec, windowIso_hom_scalar]
 
 include ht in
 /-- Each scalar orbit of isomorphisms contains a unique representative
 inducing a prescribed identification of the window lines. -/
 theorem existsUnique_scalar_normalization {W : Filtered j w q c d e} (a : W ⟶ V)
     (b : (window W t : Y.Modules) ≅ (window V t : Y.Modules)) :
-    ∃! u : Γ(Y, ⊤)ˣ, (windowFunctor t).map (a ≫ (s u).asIso.hom) = b.hom := by
+    ∃! u : Γ(Y, ⊤)ˣ, (windowIso t (a ≫ (s u).asIso.hom)).hom = b.hom := by
   let _ := window_invertible V t ht
-  simp only [Functor.map_comp]
-  simp only [windowFunctor_map, windowIso_hom_scalar]
+  simp only [windowIso_comp, windowIso_hom_scalar]
   exact existsUnique_comp_globalSectionsSmul_eq _ (windowIso t a) b
 
 include ht in
@@ -93,7 +91,6 @@ theorem windowCharacter_eq_of_intertwines {W : Filtered j w q c d e}
   apply globalSectionsSmul_injective (window V t : Y.Modules)
   apply (cancel_mono (windowIso t a).hom).mp
   rw [windowCharacter_spec, globalSectionsSmul_naturality, windowCharacter_spec]
-  exact ((windowFunctor t).map_comp x.asIso.hom a).symm.trans
-    ((congrArg (windowFunctor t).map h).trans ((windowFunctor t).map_comp a y.asIso.hom))
+  rw [← windowIso_comp, h, windowIso_comp]
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered

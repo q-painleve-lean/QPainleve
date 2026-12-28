@@ -68,16 +68,19 @@ theorem comparison_of_ne_zero (h : Window k U) (hk : k ≠ 0) (f : T ⟶ Y) :
     exact bot_le
   · exact h.comparison hp f
 
+/-- The window intersection on the base vanishes in negative degree. -/
+theorem iInf_eq_bot (h : Window k U) (hn : k < 0) : (⨅ i, U i) = ⊥ := by
+  have hb := h.vanish hn (𝟙 Y)
+  apply_fun Subobject.mapIsoToOrderIso ((pullbackId Y).app M) at hb
+  rw [OrderIso.map_iInf, OrderIso.map_bot] at hb
+  simpa only [Subobject.mapIsoToOrderIso_apply, Iso.app_hom, pulled_id] using hb
+
 /-- The window inclusion of nonzero Euler characteristic remains monic
 under arbitrary pullbacks. The negative window vanishes already on the base. -/
 theorem injective_of_ne_zero (h : Window k U) (hk : k ≠ 0) (f : T ⟶ Y) :
     Mono ((pullback f).map (⨅ i, U i).arrow) := by
   rcases hk.lt_or_gt with hn | hp
-  · have hb := h.vanish hn (𝟙 Y)
-    apply_fun Subobject.mapIsoToOrderIso ((pullbackId Y).app M) at hb
-    rw [OrderIso.map_iInf, OrderIso.map_bot] at hb
-    simp only [Subobject.mapIsoToOrderIso_apply, Iso.app_hom, pulled_id] at hb
-    rw [hb]
+  · rw [h.iInf_eq_bot hn]
     exact Limits.mono_of_source_iso_zero _
       ((pullback f).mapIso Subobject.botCoeIsoZero ≪≫ Functor.mapZeroObject _)
   · exact h.injective hp f

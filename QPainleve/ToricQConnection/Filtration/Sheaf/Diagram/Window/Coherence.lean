@@ -30,15 +30,15 @@ local notation "P" => E.filtered w d e
 local notation "B" => E.baseChange w d e
 
 local notation "H" => overDiagram S
-local notation "T" => E.windowNaturality w d e t ht
+local notation "T" => E.windowBaseChange w d e t ht
 
 include ht in
 private theorem windowId (M : E.Fibre w d e X)
     (α : pullback (S.map (𝟙 X)) ⟶ 𝟭 (S.obj X).Modules)
     (a : (B (𝟙 X)).obj M ⟶ M) (ha : a.hom.iso.hom.hom = α.app M.obj.W.X) :
-    (T (𝟙 X)).hom.app M ≫ α.app (window M t) = (windowIso t a).hom := by
+    (T (𝟙 X) M).hom ≫ α.app (window M t) = (windowIso t a).hom := by
   apply (cancel_mono (window M t).arrow).mp
-  erw [Category.assoc, ← α.naturality (window M t).arrow, windowNaturality_hom_app,
+  erw [Category.assoc, ← α.naturality (window M t).arrow,
     windowBaseChange_hom_arrow_assoc, windowIso_hom_arrow, ha]
   rfl
 
@@ -47,23 +47,23 @@ private theorem windowComp (f : X ⟶ Y) (g : Y ⟶ Z) (M : E.Fibre w d e Z)
     (α : pullback (S.map (f ≫ g)) ≅ pullback (S.map g) ⋙ pullback (S.map f))
     (a : (B (f ≫ g)).obj M ⟶ (B f).obj ((B g).obj M))
     (ha : a.hom.iso.hom.hom = α.hom.app M.obj.W.X) :
-    (T (f ≫ g)).hom.app M ≫ α.hom.app (window M t) =
-      (windowIso t a).hom ≫ (T f).hom.app ((B g).obj M) ≫
-        (pullback (S.map f)).map ((T g).hom.app M) := by
+    (T (f ≫ g) M).hom ≫ α.hom.app (window M t) =
+      (windowIso t a).hom ≫ (T f ((B g).obj M)).hom ≫
+        (pullback (S.map f)).map ((T g M).hom) := by
   let _ := E.mono_window w d e t M (f ≫ g) ht
   have hm : Mono ((pullback (S.map f)).map ((pullback (S.map g)).map (window M t).arrow)) :=
     mono_of_mono_fac (α.inv.naturality (window M t).arrow)
   apply (cancel_mono ((pullback (S.map f)).map ((pullback (S.map g)).map (window M t).arrow))).mp
-  erw [Category.assoc, ← α.hom.naturality (window M t).arrow, windowNaturality_hom_app,
+  erw [Category.assoc, ← α.hom.naturality (window M t).arrow,
     windowBaseChange_hom_arrow_assoc, Category.assoc, Category.assoc, ← Functor.map_comp,
-    windowNaturality_hom_app, windowNaturality_hom_app, windowBaseChange_hom_arrow,
+    windowBaseChange_hom_arrow,
     windowBaseChange_hom_arrow, windowIso_hom_arrow, ha]
   rfl
 
 /-- The window comparison at the identity agrees with the unit
 comparison of the filtered diagram. -/
 theorem windowNaturality_id (M : E.Fibre w d e X) :
-    (T (𝟙 X)).hom.app M ≫ ((H).mapId ⟨op X⟩).hom.toNatTrans.app (window M t : (S.obj X).Modules) =
+    (T (𝟙 X) M).hom ≫ ((H).mapId ⟨op X⟩).hom.toNatTrans.app (window M t : (S.obj X).Modules) =
       (windowIso t (((P).mapId ⟨op X⟩).hom.toNatTrans.app M)).hom := by
   exact windowId E w d e t ht M
     ((H).mapId ⟨op X⟩).hom.toNatTrans (((P).mapId ⟨op X⟩).hom.toNatTrans.app M)
@@ -72,10 +72,10 @@ theorem windowNaturality_id (M : E.Fibre w d e X) :
 /-- Recomputing a nonzero window along two successive maps is compatible
 with the composition comparisons of the filtered and ambient diagrams. -/
 theorem windowNaturality_comp (f : X ⟶ Y) (g : Y ⟶ Z) (M : E.Fibre w d e Z) :
-    (T (f ≫ g)).hom.app M ≫
+    (T (f ≫ g) M).hom ≫
         ((H).mapComp g.op.toLoc f.op.toLoc).hom.toNatTrans.app (window M t : (S.obj Z).Modules) =
       (windowIso t (((P).mapComp g.op.toLoc f.op.toLoc).hom.toNatTrans.app M)).hom ≫
-        (T f).hom.app ((B g).obj M) ≫ (pullback (S.map f)).map ((T g).hom.app M) := by
+        (T f ((B g).obj M)).hom ≫ (pullback (S.map f)).map ((T g M).hom) := by
   exact windowComp E w d e t ht f g M
     (Cat.Hom.toNatIso ((H).mapComp g.op.toLoc f.op.toLoc))
     (((P).mapComp g.op.toLoc f.op.toLoc).hom.toNatTrans.app M)

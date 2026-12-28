@@ -55,6 +55,10 @@ instance (U : LocallyDiscrete Sᵒᵖ) : IsGroupoid ((W).obj U) := by
 def windowProjection : W ⟶ Ω :=
   totalProjection.{1, 0, 2, 1, 1, 0} Ω P
 
+/-- The window projection is the canonical projection of the two-level family. -/
+theorem windowProjection_eq :
+    windowProjection k o v d roots e = totalProjection.{1, 0, 2, 1, 1, 0} Ω P := by rfl
+
 variable {U V : Over (Spec (CommRingCat.of k))}
 
 variable (f : U ⟶ V) (x : TorsorWithMap (configurationAction k o v d roots) V)

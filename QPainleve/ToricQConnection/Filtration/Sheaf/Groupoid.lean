@@ -133,10 +133,8 @@ theorem window_rank (V : Filtered j w q c d e) {t : I → ℤ} (ht : 0 < e - t �
 /-- Any intersection with negative Euler characteristic vanishes. -/
 theorem window_eq_bot (V : Filtered j w q c d e) {t : I → ℤ} (ht : e - t ⬝ᵥ d < 0) :
     window V t = ⊥ := by
-  have h := (allWindows_iff.mp V.property.2 t).vanish ht (𝟙 Y)
-  apply_fun Subobject.mapIsoToOrderIso ((pullbackId Y).app V.obj.W.X) at h
-  rw [OrderIso.map_iInf, OrderIso.map_bot] at h
-  simpa only [Subobject.mapIsoToOrderIso_apply, Iso.app_hom, pulled_id, window_eq_iInf] using h
+  rw [window_eq_iInf]
+  exact (allWindows_iff.mp V.property.2 t).iInf_eq_bot ht
 
 end Filtered
 

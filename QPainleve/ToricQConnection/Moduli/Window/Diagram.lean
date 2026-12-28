@@ -38,7 +38,7 @@ local notation "D" => weights k o v d roots
 
 /-- The generating lines and normalized boundary operators of the integral algebra
 on the total category of the configuration stack. -/
-@[expose] def windowDiagram : Filtration.Diagram A I (Dual ℤ N) where
+def windowDiagram : Filtration.Diagram A I (Dual ℤ N) where
   «L» X m := ((L ⟨ofAdd m⟩).obj X).fiber
   «j» := j
   «q» X := q X.fiber
@@ -56,7 +56,9 @@ local notation "E" => windowDiagram k o v d roots
     (E).L X m = ((L ⟨ofAdd m⟩).obj X).fiber := by rfl
 
 @[simp] theorem windowDiagram_j (X : ∫ᶜ (configurationStack k o v d roots)) (m : Dual ℤ N) :
-    (E).j X m = j X m := by rfl
+    (E).j X m = eqToHom (windowDiagram_L k o v d roots X m) ≫ j X m := by
+  simp [windowDiagram]
+  rfl
 
 @[simp] theorem windowDiagram_q (X : ∫ᶜ (configurationStack k o v d roots)) :
     (E).q X = q X.fiber := by rfl
