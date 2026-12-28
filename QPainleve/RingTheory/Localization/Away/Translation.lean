@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.Localization.Away.LatticeOrder
 public import QPainleve.Dynamics.PeriodicTranslation
+import QPainleve.Algebra.Module.Submodule.Pointwise
 
 /-! # Vanishing for unequal rates of translation in a localization -/
 
@@ -21,16 +22,6 @@ variable {R S M N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
     [AddCommGroup N] [Module R N] [Module S N] [IsScalarTower R S N]
     {P : Submodule R M} {Q : Submodule R N} {f : M →ₗ[S] N}
-
-/-- Simultaneous scaling of both lattices does not affect the order bound. -/
-theorem image_zpow_smul_subset_iff (z : Sˣ) (i j : ℤ) :
-    f '' (↑(z ^ i • P) : Set M) ⊆ (↑(z ^ (i + j) • Q) : Set N) ↔
-      f '' (P : Set M) ⊆ (↑(z ^ j • Q) : Set N) := by
-  change f '' (z ^ i • (P : Set M)) ⊆ z ^ (i + j) • (Q : Set N) ↔
-    f '' (P : Set M) ⊆ z ^ j • (Q : Set N)
-  rw [zpow_add, mul_smul, Set.image_smul_comm f (z ^ i) _
-    (fun x ↦ by rw [Units.smul_def, Units.smul_def, map_smul]),
-    Set.smul_set_subset_smul_set_iff]
 
 /-- At unequal rates a horizontal map vanishes on the source lattice.
 It suffices that its image lie in the localized span of the target lattice. -/
@@ -51,7 +42,7 @@ theorem map_eq_bot_of_shift_ne {r : R} [IsLocalization.Away r S] {z : Sˣ}
     (P := fun i ↦ ↑(z ^ i • P)) (Q := fun i ↦ ↑(z ^ i • Q))
     hF hG (fun i j ↦ ?_) (c := c) ?_
   · rw [zpow_zero, one_smul]
-    exact image_zpow_smul_subset_iff z i j
+    exact image_zpow_smul_subset_iff (P := (P : Set M)) (Q := (Q : Set N)) (f := f) z i j
   · rw [zpow_zero, one_smul]
     exact hc
 

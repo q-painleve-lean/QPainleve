@@ -34,15 +34,18 @@ variable {R : Type*} [CommRing R] {ι κ : Type*} {M : ι → Type*} {N : κ →
     (hs : ∀ i, HasLatticeSlope R (F i) (s i)) (ht : ∀ j, HasLatticeSlope R (G j) (t j))
     (hf : ∀ i, F i 0 = 0) (hg : ∀ j, Injective (G j))
 
-include hs ht hf hg
-
+include hf in
 /-- An individual off-slope block of a horizontal map vanishes,
 with no finiteness assumptions on the indexing sets. -/
-theorem block_eq_zero [DecidableEq ι] {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ j, N j)}
+theorem block_eq_zero [DecidableEq ι] {i : ι} {j : κ} {a b : ℚ}
+    (hi : HasLatticeSlope R (F i) a) (hj : HasLatticeSlope R (G j) b)
+    (hinj : Injective (G j)) {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ j, N j)}
     (h : Semiconj f (fun x i ↦ F i (x i)) (fun y j ↦ G j (y j)))
-    {i : ι} {j : κ} (hne : s i ≠ t j) :
+    (hne : a ≠ b) :
     proj j ∘ₗ f ∘ₗ single R⸨X⸩ M i = 0 :=
-  (hs i).eq_zero_of_ne (ht j) (hg j) (h.block hf j i) hne
+  hi.eq_zero_of_ne hj hinj (h.block hf j i) hne
+
+include hs ht hf hg
 
 variable [Finite ι]
 
@@ -53,7 +56,7 @@ theorem comp_piProject {f : (∀ i, M i) →ₗ[R⸨X⸩] (∀ j, N j)}
     f ∘ₗ piProject R⸨X⸩ M (s ⁻¹' U) = piProject R⸨X⸩ N (t ⁻¹' U) ∘ₗ f := by
   classical
   refine (comp_piProject_eq_iff ..).mpr fun i j hij ↦
-    block_eq_zero hs ht hf hg h (fun he ↦ hij ?_)
+    block_eq_zero hf (hs i) (ht j) (hg j) h (fun he ↦ hij ?_)
   simp only [Set.mem_preimage, he]
 
 variable {V : Type*} [AddCommGroup V] [Module R⸨X⸩ V] {A : V → V}

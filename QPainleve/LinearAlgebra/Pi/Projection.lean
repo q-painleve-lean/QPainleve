@@ -45,7 +45,7 @@ variable (R M)
   simp
 
 /-- Complementary coordinate projections sum to the identity. -/
-theorem piProject_add_compl (s : Set ι) :
+@[simp] theorem piProject_add_compl (s : Set ι) :
     piProject R M s + piProject R M sᶜ = LinearMap.id := by
   ext x i
   by_cases hi : i ∈ s <;> simp [hi]

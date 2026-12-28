@@ -6,10 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Module.Submodule.Pointwise
-public import Mathlib.RingTheory.AdicCompletion.Basic
+public import QPainleve.RingTheory.AdicCompletion.Separated
 public import Mathlib.RingTheory.Localization.Away.Basic
 import TauCeti.Algebra.Module.LocalizedModule.Submodule
-import TauCeti.RingTheory.AdicCompletion.Basic
 import Mathlib.Order.Int.LeastGreatest
 
 /-!
@@ -32,23 +31,6 @@ variable {R S V : Type*} [CommRing R] [CommRing S] [Algebra R S]
     {P Q : Submodule R V}
 
 include hz
-
-/-- Separatedness of the lattice implies separatedness of the entire
-chain of translates inside the ambient module. -/
-theorem iInf_zpow_smul_eq_bot (h : IsHausdorff (Ideal.span {r}) Q) :
-    ⨅ n : ℤ, z ^ n • Q = ⊥ := by
-  refine eq_bot_iff.mpr fun x hx ↦ ?_
-  have hmem := (mem_iInf _).mp hx
-  have hxQ : x ∈ Q := by simpa using hmem 0
-  have hx' : (⟨x, hxQ⟩ : Q) ∈ ⨅ n : ℕ, (r ^ n • ⊤ : Submodule R Q) := by
-    refine (mem_iInf _).mpr fun n ↦ ?_
-    have hn := hmem (n : ℤ)
-    rw [zpow_natCast, units_smul_eq_smul_of_val_eq (c := r ^ n)
-      (by rw [Units.val_pow_eq_pow_val, hz, map_pow])] at hn
-    obtain ⟨y, hy, he⟩ := (mem_smul_pointwise_iff_exists ..).mp hn
-    exact (mem_smul_pointwise_iff_exists ..).mpr ⟨⟨y, hy⟩, mem_top, Subtype.ext he⟩
-  rw [h.iInf_pow_smul_top_eq_bot_of_span_singleton, mem_bot] at hx'
-  exact (mem_bot _).mpr (congrArg Subtype.val hx')
 
 /-- Uniformly clear denominators on a finitely generated submodule
 contained in the localized span of the target. -/
