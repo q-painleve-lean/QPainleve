@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Flat.Pullback
 import QPainleve.AlgebraicGeometry.Modules.Flat.Extensions
+import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Rank
 import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 
@@ -24,6 +25,21 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {Y T : Scheme.{u}} {M : Y.Modules}
 
 variable {I : Type*} [Finite I]
+
+/-- An epic diagonal with a bundle kernel and flat principal parts makes
+the ambient sheaf flat over every base over which its scheme is flat. -/
+theorem HasDiagonalRank.isFlatOver {U : I → Subobject M} {r : ℕ} (h : HasDiagonalRank U r)
+    (hf : ∀ i, IsFlatOver (cokernel (U i).arrow) (𝟙 Y)) (π : Y ⟶ T) [Flat π] :
+    M.IsFlatOver π := by
+  have := h.epi
+  have hk := (isVectorBundleOfRank_iff.mp h.rank).choose
+  rw [← kernelSubobject_quotientDiagonal] at hk
+  have hk' := IsFlatOver.of_iso (kernelSubobjectIso (quotientDiagonal U))
+    (isFlatOver_of_isFiniteLocallyFree (𝟙 Y) hk)
+  have hm : M.IsFlatOver (𝟙 Y) := (flatOver _).prop_X₂_of_shortExact
+    (TauCeti.kernelSequence_shortExact (quotientDiagonal U)) hk' ((flatOver _).prop_product hf)
+  have := isFlatOver_id_iff.mp hm
+  exact IsFlatOver.of_flat π
 
 /-- At an epic cut, flatness of the principal parts makes the intersection a
 universal subobject of the ambient sheaf. -/
