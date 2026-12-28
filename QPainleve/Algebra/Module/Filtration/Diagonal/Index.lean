@@ -88,10 +88,10 @@ theorem index_filtrationDiagonal_weighted {b : ι → ℤ}
     (c : ι → ℤ) :
     (filtrationDiagonal F c).index = (filtrationDiagonal F b).index -
       ∑ i, (c i - b i) * (d i : ℤ) := by
-  have htb i := finite_filtrationInterval (ha i) (fun j _ ↦ hf i j)
-    (show (b ⊓ c) i ≤ b i from inf_le_left)
-  have htc i := finite_filtrationInterval (ha i) (fun j _ ↦ hf i j)
-    (show (b ⊓ c) i ≤ c i from inf_le_right)
+  have htb i := finite_filtrationInterval (F := F i) (fun _ _ _ ↦ ha i (by omega))
+    (show (b ⊓ c) i ≤ b i from inf_le_left) (fun j _ _ ↦ hf i j)
+  have htc i := finite_filtrationInterval (F := F i) (fun _ _ _ ↦ ha i (by omega))
+    (show (b ⊓ c) i ≤ c i from inf_le_right) (fun j _ _ ↦ hf i j)
   rw [index_filtrationDiagonal ha hb hq c htb htc, sub_eq_add_neg, ← Finset.sum_neg_distrib]
   congr 1
   apply Finset.sum_congr rfl
@@ -127,7 +127,8 @@ theorem index_filtrationDiagonal_zero_iff (hex : ∀ i, ⨆ j, F i j = ⊤) :
       ker_filtrationDiagonal, sub_eq_iff_eq_add, Finset.mul_sum]
     simp
   have ht (n : ℕ) (i : ι) :=
-    finite_filtrationInterval (ha i) (fun j _ ↦ hf i j) (show -(n : ℤ) ≤ 0 by simp)
+    finite_filtrationInterval (F := F i) (fun _ _ _ ↦ ha i (by omega))
+      (show -(n : ℤ) ≤ 0 by simp) (fun j _ _ ↦ hf i j)
   constructor
   · rintro ⟨h0, hc, hi⟩
     obtain ⟨n, hs⟩ := exists_surjective_pi_mkQ ha hex 0
