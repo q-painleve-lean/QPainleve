@@ -178,8 +178,7 @@ theorem boundarySection_eq_smul_iff
       (hs : IsSplitMono s) : Mono s := by infer_instance
   have hm : Mono (C X a) := H _ _ (boundarySection_isSplitMono k o v d roots X a)
   erw [boundarySection_eq_ratio k o v d roots X hi ha, cancel_mono (C X a)]
-  exact ⟨fun h ↦ globalSectionsSmul_injective _ h,
-    fun h ↦ congrArg (globalSectionsSmul (𝟙_ X.base.left.Modules)) h⟩
+  exact (globalSectionsSmul_injective (𝟙_ X.base.left.Modules)).eq_iff
 
 /-- Two sections on one ray coincide precisely when their evaluations agree. -/
 theorem boundarySection_eq_iff :

@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.LineBundle.RelativeUnit
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Transport
 public import QPainleve.CategoryTheory.Sites.Torsor.MapOrigin
-import TauCeti.AlgebraicGeometry.LineBundle.FrameTorsor.Evaluation
+public import TauCeti.AlgebraicGeometry.LineBundle.FrameTorsor.Evaluation
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 
 /-!
@@ -149,6 +149,13 @@ theorem evaluationEquiv_symm_app (ev : χ.weightLine hJ hZ m P ≅ 𝟙_ S.Modul
     (T : Over S) (p : P.sheaf.obj.obj (op T)) :
     ((χ.evaluationEquiv hJ hZ m P).symm ev).app T p =
       relativeUnit (χ.weightFrame hJ hZ m P T p).symm ((pullback T.hom).mapIso ev) := by rfl
+
+/-- The coordinate extracted from an evaluation reads the value of the character frame. -/
+theorem coe_evaluationEquiv_symm_app (ev : χ.weightLine hJ hZ m P ≅ 𝟙_ S.Modules)
+    (T : Over S) (p : P.sheaf.obj.obj (op T)) :
+    (((χ.evaluationEquiv hJ hZ m P).symm ev).app T p : Γ(T.left, ⊤)) =
+      ev.hom.frameValue T (characterFrameSection hZ (χ.character hJ m) P T p) :=
+  coe_value χ hJ hZ m P ev T p
 
 /-- The section evaluating to one has local coefficient the reciprocal of the coordinate. -/
 theorem pullback_map_evaluation_inv (ev : χ.weightLine hJ hZ m P ≅ 𝟙_ S.Modules)

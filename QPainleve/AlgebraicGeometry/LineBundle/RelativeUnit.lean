@@ -43,7 +43,7 @@ theorem relativeUnit_eq_iff (u : Γ(X, ⊤)ˣ) :
 
 @[simp] theorem relativeUnit_eq_one_iff : relativeUnit a b = 1 ↔ a = b := by
   rw [relativeUnit_eq_iff, Units.val_one, globalSectionsSmul_one, Category.comp_id]
-  exact ⟨fun h ↦ Iso.ext h, fun h ↦ h ▸ rfl⟩
+  exact Iso.ext_iff.symm
 
 @[simp] theorem relativeUnit_self : relativeUnit a a = 1 :=
   (relativeUnit_eq_one_iff a a).mpr rfl
