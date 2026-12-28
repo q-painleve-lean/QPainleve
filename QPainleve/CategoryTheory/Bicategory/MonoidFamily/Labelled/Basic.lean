@@ -76,9 +76,7 @@ private theorem id_step (M : Labelled I G (A.obj X).X) (i : I) (n : G) :
   have he : (Mod.forget _).mapIso ((A.reindexId X).app M.W) = e.app M.W.X :=
     Iso.ext (A.reindexId_hom_app_hom M.W)
   rw [he, labelledMap_obj_step]
-  refine (Subobject.map_imageSubobject_of_natIso e (M.step i n).arrow).trans ?_
-  change Limits.imageSubobject (M.step i n).arrow = _
-  rw [Limits.imageSubobject_mono, Subobject.mk_arrow]
+  exact Subobject.map_imageSubobject_of_isoId e (M.step i n)
 
 variable (I G)
 

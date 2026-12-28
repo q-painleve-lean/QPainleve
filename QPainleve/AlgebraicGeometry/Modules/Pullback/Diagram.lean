@@ -7,7 +7,6 @@ module
 
 public import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Basic
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Monoidal
-import TauCeti.AlgebraicGeometry.Modules.Sheaf
 
 /-!
 # Pullback of modules along a diagram of schemes

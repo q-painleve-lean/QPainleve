@@ -41,6 +41,14 @@ theorem Subobject.map_imageSubobject_of_natIso {C D : Type*} [Category* C] [Cate
       imageSubobject (G.map a) := by
   exact Subobject.map_imageSubobject_of_iso (e.app A) (e.app B) (e.hom.naturality a).symm
 
+/-- A functor identified with the identity transports each mapped image back to its subobject. -/
+theorem Subobject.map_imageSubobject_of_isoId {C : Type*} [Category* C] {F : C ⥤ C}
+    (e : F ≅ 𝟭 C) {M : C} (U : Subobject M) [HasImage (F.map U.arrow)] :
+    Subobject.mapIsoToOrderIso (e.app M) (imageSubobject (F.map U.arrow)) = U := by
+  refine (Subobject.map_imageSubobject_of_natIso e U.arrow).trans ?_
+  change imageSubobject U.arrow = _
+  rw [imageSubobject_mono, Subobject.mk_arrow]
+
 end CategoryTheory
 
 namespace CategoryTheory.Functor

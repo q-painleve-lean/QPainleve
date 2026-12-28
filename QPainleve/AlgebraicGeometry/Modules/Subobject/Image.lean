@@ -57,8 +57,8 @@ theorem pulled_mapIso (f : T ⟶ Y) {N : Y.Modules} (e : M ≅ N) (U : Subobject
 /-- Pullback by the identity recovers the original subobject under the canonical unitor. -/
 @[simp] theorem pulled_id (U : Subobject M) :
     (Subobject.map ((pullbackId Y).hom.app M)).obj (pulled (𝟙 Y) U) = U := by
-  refine (Subobject.map_imageSubobject_of_natIso (pullbackId Y) U.arrow).trans ?_
-  rw [Functor.id_map, imageSubobject_mono, Subobject.mk_arrow]
+  rw [pulled_eq_imageSubobject]
+  exact Subobject.map_imageSubobject_of_isoId (pullbackId Y) U
 
 /-- The canonical composition isomorphism identifies iterated and composite images
 of any subobject, even when the first pullback fails to preserve its inclusion. -/
