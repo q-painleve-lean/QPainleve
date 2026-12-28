@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Cubic.Roots
+public import QPainleve.ToricQConnection.Cubic.Point
 import TauCeti.RingTheory.Polynomial.DegreeLT
 
 /-!
