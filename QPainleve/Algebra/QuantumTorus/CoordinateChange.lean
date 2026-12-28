@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.MonoidAlgebra.Twisted.Character
+public import QPainleve.Algebra.MonoidAlgebra.Twisted.Character.Basic
 public import QPainleve.Algebra.QuantumTorus.IntegralTwist
 import TauCeti.LinearAlgebra.Determinant.Basic
 public import TauCeti.Algebra.QuantumTorus.Map

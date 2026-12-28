@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Oriented
+public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
 public import QPainleve.LinearAlgebra.End.TwistedCommute.Fiber
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Action
 

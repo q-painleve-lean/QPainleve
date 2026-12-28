@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Oriented
+public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
 public import QPainleve.Algebra.Module.Filtration.Separation
 public import QPainleve.Algebra.Module.Filtration.GeometricSeparation
 
