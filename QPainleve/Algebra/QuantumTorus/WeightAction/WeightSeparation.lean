@@ -51,9 +51,8 @@ theorem iInf_iInf_eq_bot_of_weight_lines (hq : ¬ IsOfFinOrder q)
     rw [← map₂_span_singleton_eq_map, he]
     exact hF m i j
   have : Nontrivial N := by
-    induction o using Module.Ray.ind with | h f hf =>
     by_contra! hs
-    exact hf (AlternatingMap.ext fun v ↦ by simp [Subsingleton.elim v 0])
+    exact Module.Ray.ne_neg_self o (Subsingleton.elim o (-o))
   obtain ⟨w, m, hm⟩ := Basis.exists_dual_eval_one ℤ N
   obtain ⟨x, hx, hX⟩ := step (o.intersectionForm w)
   obtain ⟨y, hy, hY⟩ := step m
