@@ -38,13 +38,9 @@ theorem ker_blockTriangular_sub_right :
 theorem range_blockTriangular_sub_right_of_row
     (hs : Function.Surjective (((a - b) • LinearMap.id).coprod C)) :
     range (T - b • 1) = ker (snd R V W) := by
-  apply le_antisymm
-  · rintro _ ⟨x, rfl⟩
-    simp
-  · rintro ⟨x, y⟩ hy
-    change y = 0 at hy
-    obtain ⟨z, rfl⟩ := hs x
-    exact ⟨z, by ext <;> simp [hy, sub_smul, sub_add_eq_add_sub]⟩
+  have he : T - b • 1 = inl R V W ∘ₗ (((a - b) • LinearMap.id).coprod C) := by
+    ext x <;> simp [sub_smul]
+  rw [he, range_comp_of_range_eq_top _ (range_eq_top.mpr hs), range_inl, ker_snd]
 
 end End
 

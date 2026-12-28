@@ -52,16 +52,6 @@ theorem eq_graphRight_of_regular (hh : IsSMulRegular V (b - a)) (he : C = (b - a
     (LinearMap.surjective_coprod_of_surjective_left (-D) Function.surjective_id)
   exact (e.isSMulRegular_congr (b - a)).mpr hh
 
-/-- At the scalar matrix all graphs are allowed. Thus the same special
-input admits distinct outputs as soon as two graph maps differ. -/
-theorem graphRight_collision (E : W →ₗ[R] V) (hne : D ≠ E) :
-    let T₀ := End.blockTriangular (a • (1 : End R V)) (a • (1 : End R W)) 0
-    (graphRight hv D).HasScalarSteps T₀ a a ∧
-      (graphRight hv E).HasScalarSteps T₀ a a ∧ graphRight hv D ≠ graphRight hv E := by
-  exact ⟨(graphRight_hasScalarSteps_iff a a 0 hv D).mpr (by simp),
-    (graphRight_hasScalarSteps_iff a a 0 hv E).mpr (by simp),
-    (graphRight_injective hv).ne hne⟩
-
 end Grassmannian
 
 end Module

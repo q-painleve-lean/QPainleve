@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Exchange
 public import QPainleve.LinearAlgebra.Prod.BlockTriangular
+import TauCeti.LinearAlgebra.Prod
 
 /-! # Adjacent scalar factors in a splitting of the ambient module -/
 
@@ -58,9 +59,7 @@ include hw in
 theorem CanExchange.of_surjective (hc : Function.Surjective C) (r : ℕ) :
     CanExchange T a b r s := by
   apply CanExchange.of_row a b C hw
-  intro x
-  obtain ⟨w, rfl⟩ := hc x
-  exact ⟨(0, w), by simp⟩
+  rw [LinearMap.surjective_coprod_iff, LinearMap.range_eq_top.mpr hc, sup_top_eq]
 
 end Grassmannian
 
