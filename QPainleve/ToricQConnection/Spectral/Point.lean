@@ -113,7 +113,10 @@ def pole (hf : f.Monic) (hp : (f.eval (C w)).eval ξ = 0) :
     pole hf hp (fiberGenerator f ξ w) = -of f (baseQuotient f ξ w) := by
   apply regular_baseGenerator hf ξ w
   dsimp only
-  rw [Ideal.mul_dual_apply, pole_base, coe_fiberGenerator, coe_baseGenerator, mul_neg,
+  have hh := (pointIdeal f ξ w).smul_linearMap_apply (pole hf hp)
+    (baseGenerator f ξ w).property (fiberGenerator f ξ w)
+  rw [smul_eq_mul, smul_eq_mul, mul_comm (fiberGenerator f ξ w : AdjoinRoot f)] at hh
+  rw [hh, pole_base, coe_fiberGenerator, coe_baseGenerator, mul_neg,
     ← map_mul, mul_baseQuotient f ξ w hp, mul_comm]
   have h := congrArg (mk f) (mul_polar f w)
   simpa only [map_mul, map_sub, mk_C, mk_X, mk_self, zero_sub] using h
