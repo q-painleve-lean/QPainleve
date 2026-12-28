@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
-import QPainleve.AlgebraicGeometry.LineBundle.RelativeUnit
+import QPainleve.AlgebraicGeometry.LineBundle.Weight.Evaluation
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Transport
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Family
 public import TauCeti.AlgebraicGeometry.LineBundle.FrameTorsor.Evaluation
@@ -85,17 +85,16 @@ theorem normalized_local :
     (pullback T.hom).map (normalized o hN χ hJ hZ q P m ev) =
       globalSectionsSmul _ (ev.hom.frameValue T
         (characterFrameSection hZ (χ.character hJ (ofAdd m)) P T p))⁻¹ʳ ≫ Z m T p := by
-  let frame := χ.weightFrame hJ hZ (ofAdd m) P T p
-  let t := relativeUnit frame.symm ((pullback T.hom).mapIso ev)
-  have ht := comp_globalSectionsSmul_relativeUnit frame.symm ((pullback T.hom).mapIso ev)
+  let t := (χ.evaluationEquiv hJ hZ (ofAdd m) P).symm ev
+  have ht := χ.frame_evaluationEquiv hJ hZ (ofAdd m) P t T p
+  rw [show χ.evaluationEquiv hJ hZ (ofAdd m) P t = ev from Equiv.apply_symm_apply _ _] at ht
   have hv := ev.hom.frameValue_eq_of_globalSectionsSmul_eq T
-    (characterFrameSection hZ (χ.character hJ (ofAdd m)) P T p) (↑t)
-    (by rw [frameSheafObjEquiv_characterFrameSection]; exact frame.symm.eq_inv_comp.mpr ht)
+    (characterFrameSection hZ (χ.character hJ (ofAdd m)) P T p) ↑(t.app T p)
+    (by rw [frameSheafObjEquiv_characterFrameSection]; exact ht.symm)
   erw [hv, Ring.inverse_unit, normalized_def, monomial_def, CategoryTheory.Functor.map_comp,
     ← Category.assoc]
-  congr 1
-  rw [show t⁻¹ = _ from relativeUnit_inv frame.symm ((pullback T.hom).mapIso ev)]
-  exact (globalSectionsSmul_relativeUnit_comp_inv ((pullback T.hom).mapIso ev) frame.symm).symm
+  exact congrArg (· ≫ (pullback T.hom).map (ι m))
+    (χ.pullback_map_evaluation_inv hJ hZ (ofAdd m) P ev T p)
 
 /-- The neutral weight gives the pulled-back unit, independently of the chosen origin. -/
 @[simp] theorem monomial_zero :

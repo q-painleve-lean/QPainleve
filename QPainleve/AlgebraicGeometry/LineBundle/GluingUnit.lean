@@ -428,11 +428,9 @@ namespace CategoryTheory.Iso
 theorem exists_eq_trivialization_rescaling {W : Scheme.{u}} {A B : W.Modules}
     (c : A ≅ B) (s : A ≅ 𝟙_ W.Modules) (t : B ≅ 𝟙_ W.Modules) :
     ∃ u : Γ(W, ⊤)ˣ, c = s ≪≫ (unitsGlobalSectionsMulEquivAut (𝟙_ W.Modules) u).asIso ≪≫ t.symm := by
-  let a : Aut (𝟙_ W.Modules) := Aut.of (s.symm ≪≫ c ≪≫ t)
-  refine ⟨(unitsGlobalSectionsMulEquivAut (𝟙_ W.Modules)).symm a, ?_⟩
-  simp only [MulEquiv.apply_symm_apply]
-  have ha : a.asIso = s.symm ≪≫ c ≪≫ t := rfl
-  rw [ha]
-  simp [Iso.trans_assoc]
+  refine ⟨relativeUnit s (c ≪≫ t), Iso.ext ?_⟩
+  rw [Iso.trans_hom, Iso.trans_hom, unitsGlobalSectionsMulEquivAut_apply_hom,
+    ← Category.assoc, comp_globalSectionsSmul_relativeUnit, Iso.trans_hom,
+    Category.assoc, Iso.symm_hom, Iso.hom_inv_id, Category.comp_id]
 
 end CategoryTheory.Iso
