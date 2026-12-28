@@ -59,9 +59,9 @@ instance weightsMap_isMonoidal : NatTrans.IsMonoidal (χ.weightsMap hJ hZ a f).h
       (χ.weightPullbackIso hJ hZ a P m.as).inv ≫
         ((t).map (r (inv f))).app m := by
   have he := χ.weightPullback_inv_app hJ hZ a P m
-  have hi : inv (r f) = r (inv f) := by
-    apply IsIso.inv_eq_of_hom_inv_id
-    rw [← restrictMap_comp, IsIso.hom_inv_id, restrictMap_id]
+  have hi : inv (r f) = r (inv f) :=
+    ((Sheaf.Torsor.restrictFunctor (J.over V.left) V.iteratedSliceBackward
+      (G.over V)).map_inv f).symm
   refine Eq.trans (congrArg (· ≫ ((t).map (inv (r f))).app m) he) ?_
   exact congrArg (fun u ↦ _ ≫ ((t).map u).app m) hi
 
