@@ -87,6 +87,18 @@ def periodShiftAction : Ω ⟶ Ω where
       SplitTorus.shiftCenters (SplitTorus.periodMap v (t U x).val (ofAdd w)) h (t U x).val :=
   congrArg Subtype.val ((t U).apply_symm_apply _)
 
+/-- A zero exponent fixes the configuration for any choice of period. -/
+@[simp] theorem periodShiftAction_zero
+    (p : ∀ {R : Type u} [CommRing R] (z : I → Rˣ),
+      Admissible d roots (SplitTorus.periodMap v z) → Admissible d roots (SplitTorus.periodMap v
+        (SplitTorus.shiftCenters (SplitTorus.periodMap v z (ofAdd w)) 0 z))) :
+    periodShiftAction k o v d roots w 0 p = 𝟙 Ω := by
+  ext U x
+  apply (t U).injective
+  apply Subtype.ext
+  change (t U ((periodShiftAction k o v d roots w 0 p).hom.hom.app U x)).val = (t U x).val
+  rw [sectionCoordinates_periodShiftAction, SplitTorus.shiftCenters_zero]
+
 end Sheaf
 
 variable {U : Over (Spec (CommRingCat.of k))}
@@ -120,6 +132,12 @@ theorem periods_periodShift (x : (Fintype.linearCombination ℤ v).ker) :
   refine (DFunLike.congr_fun (periods_spec k o v d roots A' T p) (ofAdd x)).trans ?_
   rw [centerTuple_periodShift, SplitTorus.shiftCenters_def, SplitTorus.periodMap_zpow_mul]
   exact congrArg (· * _) (DFunLike.congr_fun (periods_spec k o v d roots A T p).symm (ofAdd x))
+
+/-- An orthogonal exponent preserves the normal period for any shifting period. -/
+@[simp] theorem normalPeriod_periodShift (hd : h ⬝ᵥ d.val = 0) :
+    normalPeriod k o v d roots A' = normalPeriod k o v d roots A := by
+  unfold normalPeriod
+  rw [periods_periodShift, hd, neg_zero, zpow_zero, mul_one]
 
 /-- Shifting multiplies the evaluation at a label by the corresponding power of
 the original period of w. -/

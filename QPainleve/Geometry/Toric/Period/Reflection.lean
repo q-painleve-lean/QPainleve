@@ -18,7 +18,7 @@ open Multiplicative TauCeti.SplitTorus QPainleve.CharacterTorus.Period
 namespace QPainleve.Toric
 
 variable {N I : Type*} [AddCommGroup N] [Fintype I] (v : I → N)
-    (b : Module.Basis (Fin 2) ℤ N)
+    [hN : Nonempty (Module.Basis (Fin 2) ℤ N)]
 
 local notation "K" => LinearMap.ker (Fintype.linearCombination ℤ v)
 
@@ -26,10 +26,11 @@ variable {α d : LinearMap.ker (Fintype.linearCombination ℤ v)} {l : I → ℤ
 
 namespace IsCorootLift
 
-variable {v b} (hl : IsCorootLift v b α l)
-variable [Nonempty (Module.Basis (Fin 2) ℤ N)] (hα : α ∈ relationRoots v)
+variable {v} (hl : IsCorootLift v α l)
+variable (hα : α ∈ relationRoots v)
     {R : Type*} [CommRing R] (t : I → Rˣ)
 
+local notation "b₀" => Classical.choice hN
 local notation "s" => relationReflection v hα
 local notation "zα" => periodMap v t (ofAdd α)
 local notation "t'" => shiftCenters (zα) l t
@@ -38,16 +39,16 @@ include hl
 
 theorem periodMap_shift (x : K) :
     periodMap v (t') (ofAdd x) = periodMap v t (ofAdd (s x)) := by
-  rw [shiftCenters_def, periodMap_zpow_mul, (isCorootLift_iff v b).mp hl,
+  rw [shiftCenters_def, periodMap_zpow_mul, (isCorootLift_iff v b₀).mp hl,
     neg_neg,
-    relationReflection_apply v hα b, ofAdd_add, map_mul, ofAdd_zsmul, map_zpow]
+    relationReflection_apply v hα b₀, ofAdd_add, map_mul, ofAdd_zsmul, map_zpow]
 
 include hα in
 theorem involutive :
     Function.Involutive (fun u : I → Rˣ ↦ shiftCenters (periodMap v u (ofAdd α)) l u) := by
   apply involutive_shiftCenters_periodMap
-  rw [(isCorootLift_iff v b).mp hl, relationIntersectionForm_self, neg_neg,
-    (mem_relationRoots_iff v b α).mp hα]
+  rw [(isCorootLift_iff v b₀).mp hl, relationIntersectionForm_self, neg_neg,
+    (mem_relationRoots_iff v b₀ α).mp hα]
 
 theorem admissible_iff (hd : s d = d) {r : Set K} :
     Admissible d r (periodMap v (t')) ↔ Admissible d (s '' r) (periodMap v t) := by

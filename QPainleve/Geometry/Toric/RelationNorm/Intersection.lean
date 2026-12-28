@@ -146,27 +146,26 @@ theorem relationIntersectionForm_reindex {κ : Type*} [Fintype κ] (e : κ ≃ �
 
 end Pairing
 
-variable {N ι : Type*} [AddCommGroup N] [Fintype ι] (v : ι → N) (b : Module.Basis (Fin 2) ℤ N)
+variable {N ι : Type*} [AddCommGroup N] [Fintype ι] (v : ι → N)
+    [hN : Nonempty (Module.Basis (Fin 2) ℤ N)]
 
 local notation "K" => LinearMap.ker (Fintype.linearCombination ℤ v)
 
 /-- An integral lift of the negative intersection functional to label
 coordinates. Such a lift is auxiliary and need not be unique. -/
 def IsCorootLift (α : K) (l : ι → ℤ) : Prop :=
-  ∀ x : K, l ⬝ᵥ x.val = -relationIntersectionForm b v α x
+  ∀ x : K, l ⬝ᵥ x.val = -relationIntersectionForm (Classical.choice hN) v α x
 
 variable {α d : LinearMap.ker (Fintype.linearCombination ℤ v)} {l : ι → ℤ}
 
-theorem isCorootLift_iff :
-    IsCorootLift v b α l ↔ ∀ x : K, l ⬝ᵥ x.val = -relationIntersectionForm b v α x := by rfl
-
-theorem isCorootLift_iff_of_basis (c : Module.Basis (Fin 2) ℤ N) :
-    IsCorootLift v b α l ↔ IsCorootLift v c α l := by
-  simp only [isCorootLift_iff, relationIntersectionForm_eq b v c]
+theorem isCorootLift_iff (b : Module.Basis (Fin 2) ℤ N) :
+    IsCorootLift v α l ↔ ∀ x : K, l ⬝ᵥ x.val = -relationIntersectionForm b v α x := by
+  rw [IsCorootLift, relationIntersectionForm_eq (Classical.choice hN) v b]
 
 open scoped Matrix in
 /-- The transpose of the ordered pairing sends a relation to a coroot lift. -/
-theorem exists_isCorootLift (α : K) : ∃ l, IsCorootLift v b α l := by
+theorem exists_isCorootLift (α : K) : ∃ l, IsCorootLift v α l := by
+  let b := Classical.choice hN
   let := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
   let M := BilinForm.orderedFormMatrix (-b.detDualEquiv.toLinearMap) v
   refine ⟨Mᵀ *ᵥ α.val, fun x ↦ ?_⟩
@@ -178,11 +177,12 @@ theorem exists_isCorootLift (α : K) : ∃ l, IsCorootLift v b α l := by
 
 namespace IsCorootLift
 
-variable {v b} (hl : IsCorootLift v b α l)
+variable {v} {b : Module.Basis (Fin 2) ℤ N} (hl : IsCorootLift v α l)
 
 include hl in
 theorem orthogonal (hd : d ∈ (relationNorm b v).radical) : l ⬝ᵥ d.val = 0 := by
-  rw [hl, relationIntersectionForm_eq_zero_of_mem_radical b v _ hd, neg_zero]
+  rw [(isCorootLift_iff v b).mp hl,
+    relationIntersectionForm_eq_zero_of_mem_radical b v _ hd, neg_zero]
 
 end IsCorootLift
 

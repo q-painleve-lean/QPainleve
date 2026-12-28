@@ -56,10 +56,11 @@ theorem eq_of_mem_radical_of_eq (h : v i = v j) {d : K} (hd : d ∈ (relationNor
   rw [← relationIntersectionForm_labelDifference v b h.symm]
   exact relationIntersectionForm_eq_zero_of_mem_radical b v _ hd
 
-theorem isCorootLift_labelDifference (h : v i = v j) :
-    IsCorootLift v b (labelDifference v h) (labelDifference v h).val := by
+theorem isCorootLift_labelDifference [hN : Nonempty (Module.Basis (Fin 2) ℤ N)]
+    (h : v i = v j) :
+    IsCorootLift v (labelDifference v h) (labelDifference v h).val := by
   classical
-  apply (isCorootLift_iff v b).mpr
+  apply (isCorootLift_iff v (Classical.choice hN)).mpr
   intro x
   rw [relationIntersectionForm_labelDifference, labelDifference_val,
     sub_dotProduct, single_dotProduct, single_dotProduct, one_mul, one_mul, neg_sub]

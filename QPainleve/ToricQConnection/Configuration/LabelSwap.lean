@@ -36,7 +36,7 @@ local notation "α" => labelDifference v h
 local notation "hα" => labelDifference_mem_relationRoots v h hne
 local notation "pres" => admissible_reflection hα
   (relationReflection_labelDifference_of_eq v h hne hd)
-  (isCorootLift_labelDifference v (Classical.choice ‹Nonempty (Module.Basis (Fin 2) ℤ N)›) h) hr
+  (isCorootLift_labelDifference v h) hr
 local notation "A'" => Functor.obj
   (TorsorWithMap.postcomp (periodShiftAction k o v d roots α (Subtype.val α) (pres)) U) A
 local notation "P" => A.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward

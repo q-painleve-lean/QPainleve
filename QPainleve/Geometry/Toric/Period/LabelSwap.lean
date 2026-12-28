@@ -42,13 +42,13 @@ theorem shiftCenters_labelDifference :
     simp [hi]
   simp [hi, hj, Equiv.swap_apply_of_ne_of_ne hi hj]
 
-variable [hN : Nonempty (Module.Basis (Fin 2) ℤ N)] (hne : i ≠ j)
+variable [Nonempty (Module.Basis (Fin 2) ℤ N)] (hne : i ≠ j)
 
 theorem periodMap_swap (x : (Fintype.linearCombination ℤ v).ker) :
     periodMap v (z ∘ Equiv.swap i j) (ofAdd x) =
       periodMap v z (ofAdd
         (relationReflection v (labelDifference_mem_relationRoots v h hne) x)) := by
   rw [← shiftCenters_labelDifference v h]
-  exact (isCorootLift_labelDifference v (Classical.choice hN) h).periodMap_shift _ z x
+  exact (isCorootLift_labelDifference v h).periodMap_shift _ z x
 
 end QPainleve.Toric

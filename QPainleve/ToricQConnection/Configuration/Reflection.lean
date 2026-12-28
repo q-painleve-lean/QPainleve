@@ -29,9 +29,9 @@ namespace QPainleve.ToricQConnection.configurationStack
 variable (k : Type u) [CommRing k] {I N : Type u} [Fintype I] [AddCommGroup N]
     [Nonempty (Module.Basis (Fin 2) ℤ N)] (o : Orientation ℤ N (Fin 2)) {v : I → N}
     {d α : (Fintype.linearCombination ℤ v).ker} {roots : Set (Fintype.linearCombination ℤ v).ker}
-    {b : Module.Basis (Fin 2) ℤ N} {l : I → ℤ}
+    {l : I → ℤ}
     (hα : α ∈ relationRoots v) (hd : relationReflection v hα d = d)
-    (hl : IsCorootLift v b α l) (hr : relationReflection v hα '' roots = roots)
+    (hl : IsCorootLift v α l) (hr : relationReflection v hα '' roots = roots)
 
 local notation "B" => Spec (CommRingCat.of k)
 local notation "Ω" => configurationAction k o v d roots
@@ -82,18 +82,28 @@ local notation "E" => reflectionEquivalence k o hα hd hl hr
 variable {U : Over (Spec (CommRingCat.of k))}
     (A : TorsorWithMap (configurationAction k o v d roots) U)
 
+variable (p : ∀ {R : Type u} [CommRing R] (z : I → Rˣ),
+    Admissible d roots (periodMap v z) → Admissible d roots (periodMap v
+      (shiftCenters (periodMap v z (ofAdd α)) l z)))
+
+local notation "A'" => Functor.obj
+  (TorsorWithMap.postcomp (periodShiftAction k o v d roots α l p) U) A
+
+include hl in
 /-- Signed periods transform by the reflection of relations itself,
 regardless of the choice of lift. -/
 theorem periods_reflection (x : (Fintype.linearCombination ℤ v).ker) :
-    periods k o v d roots ((E U).functor.obj A) (ofAdd x) =
+    periods k o v d roots A' (ofAdd x) =
       periods k o v d roots A (ofAdd (relationReflection v hα x)) := by
-  rw [reflectionEquivalence_functor, periods_periodShift,
-    (isCorootLift_iff v b).mp hl, neg_neg, relationReflection_apply v hα b,
+  let b := Classical.choice ‹Nonempty (Module.Basis (Fin 2) ℤ N)›
+  rw [periods_periodShift, (isCorootLift_iff v b).mp hl, neg_neg, relationReflection_apply v hα b,
     ofAdd_add, map_mul, ofAdd_zsmul, map_zpow]
 
-@[simp↓] theorem normalPeriod_reflection :
-    normalPeriod k o v d roots ((E U).functor.obj A) = normalPeriod k o v d roots A := by
+/-- Reflection of a configuration preserves the period of a fixed relation. -/
+@[simp] theorem normalPeriod_reflection :
+    normalPeriod k o v d roots ((TorsorWithMap.postcomp (f) U).obj A) =
+      normalPeriod k o v d roots A := by
   unfold normalPeriod
-  rw [periods_reflection, hd]
+  rw [periods_reflection k o hα hl A (pres), hd]
 
 end QPainleve.ToricQConnection.configurationStack

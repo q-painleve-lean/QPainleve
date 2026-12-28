@@ -43,16 +43,6 @@ section Sheaf
 
 local notation "t" => sectionCoordinates k o v d roots
 
-/-- Shifting by zero acts as the identity on the configuration sheaf. -/
-@[simp] theorem shiftAction_zero :
-    a 0 (pres (show (0 : I → ℤ) ⬝ᵥ d.val = 0 by simp)) = 𝟙 Ω := by
-  ext U x
-  apply (t U).injective
-  apply Subtype.ext
-  change (t U ((a 0 (pres (show (0 : I → ℤ) ⬝ᵥ d.val = 0 by simp))).hom.hom.app U x)).val =
-    (t U x).val
-  rw [sectionCoordinates_periodShiftAction, SplitTorus.shiftCenters_zero]
-
 /-- Successive shifts of the configuration sheaf add their exponents. -/
 theorem shiftAction_add {l : I → ℤ} (ld : l ⬝ᵥ d.val = 0) :
     a h (pres hd) ≫ a l (pres ld) =
@@ -92,7 +82,6 @@ def shiftActionIso : Ω ≅ Ω where
 end Sheaf
 
 variable {U : Over (Spec (CommRingCat.of k))}
-    (A : TorsorWithMap (configurationAction k o v d roots) U)
 
 /-- The shift is an equivalence with inverse obtained by negating the exponents. -/
 def shiftEquivalence (U : Over B) : TorsorWithMap Ω U ≌ TorsorWithMap Ω U :=
@@ -114,14 +103,5 @@ theorem shiftConfiguration_add {l : I → ℤ} (ld : l ⬝ᵥ d.val = 0) (U : Ov
       TorsorWithMap.postcomp (a l (pres ld)) U =
       TorsorWithMap.postcomp (a (h + l) (pres (by rw [add_dotProduct, hd, ld, add_zero]))) U := by
   rw [← shiftAction_add k o v d roots hd ld, TorsorWithMap.postcomp_comp]
-
-local notation "A'" => Functor.obj (TorsorWithMap.postcomp (a h (pres hd)) U) A
-
-local notation "q" => normalPeriod k o v d roots A
-
-/-- The normal period survives a shift orthogonal to the normal class. -/
-@[simp] theorem normalPeriod_shift : normalPeriod k o v d roots A' = q := by
-  unfold normalPeriod
-  rw [periods_periodShift, hd, neg_zero, zpow_zero, mul_one]
 
 end QPainleve.ToricQConnection.configurationStack
