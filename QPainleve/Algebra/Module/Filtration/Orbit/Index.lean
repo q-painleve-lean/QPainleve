@@ -30,7 +30,8 @@ filtration shifted by a nonzero degree is the whole module. -/
 theorem eq_top_of_diagonal_shift_step {J R : Type*} [Semiring R]
     {T : (J →₀ R) → (J →₀ R)} {F : ℤ → Submodule R (J →₀ R)} {b : ℤ}
     (hT : ∀ j, ∃ u : Rˣ, T (single j 1) = (u : R) • single j 1)
-    (ht : ∀ n x, T x ∈ F (n + b) ↔ x ∈ F n)
+    (hpos : 0 < b → ∀ n x, x ∈ F n → T x ∈ F (n + b))
+    (hneg : b < 0 → ∀ n x, T x ∈ F (n + b) → x ∈ F n)
     (ha : Antitone F) (hex : ⨆ n, F n = ⊤) (hb : b ≠ 0) (m : ℤ) :
     F m = ⊤ := by
   apply eq_top_iff.mpr
@@ -39,8 +40,7 @@ theorem eq_top_of_diagonal_shift_step {J R : Type*} [Semiring R]
   obtain ⟨n, hn⟩ := (mem_iSup_of_directed _ ha.directed_le (x := single j 1)).mp
     (by rw [hex]; exact mem_top)
   obtain ⟨u, hu⟩ := hT j
-  exact mem_of_one_sided_shift (T := T) (fun _ n x ↦ (ht n x).mpr)
-    (fun _ n x ↦ (ht n x).mp) ha hb hn u hu m
+  exact mem_of_one_sided_shift (T := T) hpos hneg ha hb hn u hu m
 
 variable {ι K M : Type*} [Field K] [AddCommGroup M] [Module K M]
     (e : M ≃ₗ[K] (ℤ →₀ K))

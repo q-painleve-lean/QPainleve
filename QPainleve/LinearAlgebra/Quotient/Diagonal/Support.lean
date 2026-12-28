@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair
 public import QPainleve.LinearAlgebra.Finsupp.Quotient
+public import QPainleve.LinearAlgebra.Finsupp.Finite
 
 /-! # Diagonals with two support conditions in a common coordinate system -/
 
@@ -59,5 +60,19 @@ def cokernelPiMkQEquivSupported (hab : a ≠ b) (ht : ∀ i, i ≠ a → i ≠ b
     cokernelPiMkQEquivOfPair_mk, Quotient.equiv_apply]
   exact (quotientSupportedEquiv_mk_apply (R := R) hu (e (x b - x a)) j).trans
     (by rw [map_sub]; rfl)
+
+include ht ha hb
+
+/-- For nonzero finite coefficients, finite generation of the intersection
+is exactly finiteness of the overlap, ruling out a whole infinite tail. -/
+theorem finite_ker_pi_mkQ_iff_of_supported [Nontrivial V] [Module.Finite R V] :
+    Module.Finite R (ker D) ↔ (s ∩ t).Finite :=
+  (kerPiMkQEquivSupported e ht ha hb).finite_iff_of_finsupp
+
+include hab in
+/-- The analogous test for finite cokernel uses the uncovered positions. -/
+theorem finite_cokernel_pi_mkQ_iff_of_supported [Nontrivial V] [Module.Finite R V] :
+    Module.Finite R ((∀ i, M ⧸ P i) ⧸ LinearMap.range D) ↔ (s ∪ t)ᶜ.Finite :=
+  (cokernelPiMkQEquivSupported e hab ht ha hb isCompl_compl).finite_iff_of_finsupp
 
 end Submodule
