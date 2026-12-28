@@ -23,6 +23,17 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {Y T : Scheme.{u}} {M : Y.Modules} {I : Type*}
     {P : I → ℤ → Subobject M} {d : I → ℕ} {e : ℤ}
 
+/-- Flat grades strictly below a cut preserve its kernel rank under base change,
+without any rank assumption on the grades. -/
+theorem HasDiagonalRank.baseChange_of_flat_grades [Finite I] {c : I → ℤ} {r : ℕ}
+    (h : HasDiagonalRank (fun i ↦ P i (c i)) r) (g : T ⟶ Y)
+    (ha : ∀ i, Antitone (P i)) (he : ∀ i, ⨆ n, P i n = ⊤)
+    (hf : ∀ i n, n < c i → IsFlatOver
+      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))) (𝟙 Y)) :
+    HasDiagonalRank (fun i ↦ pulled g (P i (c i))) r :=
+  h.baseChange_of_isFlatOver g fun i ↦
+    Filtration.isFlatOver_cokernel_of_int_grades (ha i) (he i) (c i) (hf i)
+
 /-- A chosen cut retains its kernel rank under arbitrary pullback.
 Only the grades below each component of the cut enter the flatness test. -/
 theorem HasDiagonalRank.baseChange_of_grade_rank [Finite I] {c : I → ℤ} {r : ℕ}
@@ -32,8 +43,8 @@ theorem HasDiagonalRank.baseChange_of_grade_rank [Finite I] {c : I → ℤ} {r :
     (hg : ∀ i n, n < c i → isVectorBundleOfRank Y (ranks i n)
       (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n)))))) :
     HasDiagonalRank (fun i ↦ pulled g (P i (c i))) r :=
-  h.baseChange_of_isFlatOver g fun i ↦
-    Filtration.isFlatOver_cokernel_of_grade_rank (r := ranks i) (ha i) (he i) (c i) (hg i)
+  h.baseChange_of_flat_grades g ha he fun i n hn ↦
+    isFlatOver_of_isFiniteLocallyFree (𝟙 Y) (isVectorBundleOfRank_iff.mp (hg i n hn)).choose
 
 namespace Filtration
 

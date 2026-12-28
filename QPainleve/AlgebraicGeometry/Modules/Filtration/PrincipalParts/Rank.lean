@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.PrincipalParts.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Interval
+public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Rank
 
 /-! # Flatness and pullback of a filtration with bundle grades -/
@@ -30,10 +30,8 @@ theorem isFlatOver_cokernel_of_grade_rank (c : ℤ)
     (hg : ∀ i, i < c → isVectorBundleOfRank Y (r i)
       (cokernel (ofLE _ _ (ha (Int.le_add_one (le_refl i)))))) :
     IsFlatOver (cokernel (U c).arrow) (𝟙 Y) :=
-  isFlatOver_cokernel_of_intervals ha he c fun _ h ↦
-    isFlatOver_of_isFiniteLocallyFree (𝟙 Y)
-      (isVectorBundleOfRank_iff.mp
-        (interval_rank_eq_sum ha r (fun i hi ↦ hg i (Finset.mem_Ico.mp hi).2) h)).choose
+  isFlatOver_cokernel_of_int_grades ha he c fun i hi ↦
+    isFlatOver_of_isFiniteLocallyFree (𝟙 Y) (isVectorBundleOfRank_iff.mp (hg i hi)).choose
 
 omit he in
 /-- The rank of one grade survives any pullback if the principal parts at
@@ -46,6 +44,17 @@ theorem grade_rank_pulled (g : T ⟶ Y) (n : ℤ) {k : ℕ}
       (pulled_mono g (ha (Int.le_add_one (le_refl n)))))) :=
   isVectorBundleOfRank_pulledCokernel g (ha (Int.le_add_one (le_refl n)))
     (mono_pullback_of_isFlatOver_quotient hf g) hg
+
+/-- With flat grades strictly below `n`, only the rank at `n` is needed
+to compute the rank of the pulled grade. -/
+theorem grade_rank_pulled_of_flat_grades (g : T ⟶ Y) (n : ℤ) {k : ℕ}
+    (hf : ∀ i, i < n → IsFlatOver
+      (cokernel (ofLE _ _ (ha (Int.le_add_one (le_refl i))))) (𝟙 Y))
+    (hg : isVectorBundleOfRank Y k
+      (cokernel (ofLE _ _ (ha (Int.le_add_one (le_refl n)))))) :
+    isVectorBundleOfRank T k (cokernel (ofLE _ _
+      (pulled_mono g (ha (Int.le_add_one (le_refl n)))))) :=
+  grade_rank_pulled ha g n (isFlatOver_cokernel_of_int_grades ha he n hf) hg
 
 /-- Bundle grades through `n` ensure that the rank at `n` survives every pullback. -/
 theorem grade_rank_pulled_of_grade_rank (g : T ⟶ Y) (n : ℤ)
