@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Algebra.Units
+public import Mathlib.Algebra.Algebra.Tower
+public import TauCeti.Algebra.Algebra.Hom
 public import QPainleve.ToricQConnection.Moduli.BaseChange.Parameters
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner
 import TauCeti.LinearAlgebra.TensorProduct.Tower
@@ -38,8 +39,12 @@ variable {p : Sˣ} {s : ι → Sˣ}
 
 local notation "F" => baseChangeTo hp hs
 local notation "G" => baseChangeTo hr hb
-local notation "H" => baseChangeTo (Units.map_algebraMap_trans hp hr)
-  (Units.map_algebraMap_comp_trans hs hb)
+local notation "H" => baseChangeTo
+  (Eq.trans (Eq.symm (AlgHom.units_map_units_map_algebraMap (IsScalarTower.toAlgHom R S T) q))
+    (Eq.trans (congrArg (Units.map (algebraMap S T : S →* T)) hp) hr))
+  (funext fun i ↦ Eq.trans
+    (Eq.symm (AlgHom.units_map_units_map_algebraMap (IsScalarTower.toAlgHom R S T) (t i)))
+    (Eq.trans (congrArg (Units.map (algebraMap S T : S →* T)) (congrFun hs i)) (congrFun hb i)))
 
 /-- The tensor tower equivalence intertwines the full torus actions and
 carries each twice-extended step onto the corresponding direct extension. -/

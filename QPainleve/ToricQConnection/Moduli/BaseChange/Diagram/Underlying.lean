@@ -41,8 +41,8 @@ theorem extendComp_hom_app_underlying (X : fibre.{w, w} o hN v d A) :
         (extendScalarsComp f.hom.hom g.hom.hom).hom.app X.carrier := by
   apply ExtendScalars.hom_ext
   intro x
-  have h := extendComp_hom_app_includeVector o hN v d f g X _ rfl x
-  simp only [includeVector_def] at h
+  have h := extendComp_hom_app_oneTmul o hN v d f g X _ rfl x
+  simp only [ExtendScalars.oneTmul_apply] at h
   exact h.trans
     (extendScalarsComp_hom_app_one_tmul f.hom.hom g.hom.hom X.carrier x).symm
 
@@ -53,8 +53,8 @@ theorem extendId_hom_app_underlying (X : fibre.{w, w} o hN v d A) :
         (extendScalarsId A.obj).hom.app X.carrier := by
   apply ExtendScalars.hom_ext
   intro x
-  have h := extendId_hom_app_includeVector o hN v d X x
-  rw [includeVector_def] at h
+  have h := extendId_hom_app_oneTmul o hN v d X x
+  rw [ExtendScalars.oneTmul_apply] at h
   exact h.trans
     (extendScalarsId_hom_app_one_tmul X.carrier x).symm
 

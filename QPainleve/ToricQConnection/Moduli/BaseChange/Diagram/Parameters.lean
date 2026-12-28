@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Moduli.BaseChange.Identity
 public import QPainleve.ToricQConnection.Moduli.BaseChange.Tower
 import TauCeti.LinearAlgebra.TensorProduct.Tower
+public import TauCeti.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Category.Ring.Basic
 public import Mathlib.CategoryTheory.Elements
 
@@ -22,7 +23,7 @@ or any root exclusions.
 
 public noncomputable section
 
-open CategoryTheory Module TensorProduct
+open CategoryTheory Module TensorProduct ModuleCat.ExtendScalars
 
 universe w u
 
@@ -86,39 +87,16 @@ section
 variable (f : A ⟶ B) (g : B ⟶ C)
     (X : fibre.{w, u} o hN v d A)
 
-/-- The natural map into the extended module, used to test equalities of arrows. -/
-def includeVector (x : X.carrier) : ((extend o hN v d f).obj X).carrier :=
-  letI := f.hom.hom.toAlgebra
-  (1 : B.obj) ⊗ₜ[A.obj] x
-
-/-- On the underlying tensor product this is the usual insertion of the unit. -/
-theorem includeVector_def (x : X.carrier) :
-    letI := f.hom.hom.toAlgebra
-    includeVector o hN v d f X x = (1 : B.obj) ⊗ₜ[A.obj] x := (rfl)
-
 /-- The original vectors generate the entire scalar extension. -/
 theorem extend_hom_ext {Y : fibre.{w, u} o hN v d B}
     {a b : (extend o hN v d f).obj X ⟶ Y}
-    (h : ∀ x, a.equiv (includeVector o hN v d f X x) =
-      b.equiv (includeVector o hN v d f X x)) : a = b := by
+    (h : ∀ x, a.equiv (oneTmul f.hom.hom X.carrier x) =
+      b.equiv (oneTmul f.hom.hom X.carrier x)) : a = b := by
   let := f.hom.hom.toAlgebra
   apply FilteredModule.Arrow.ext
   apply LinearEquiv.toLinearMap_injective
+  simp only [oneTmul_apply] at h
   exact LinearMap.ext_one_tmul h
-
-variable {X} {Y : fibre.{w, u} o hN v d A}
-
-@[simp] theorem extend_map_includeVector (a : X ⟶ Y) (x : X.carrier) :
-    ((extend o hN v d f).map a).equiv (includeVector o hN v d f X x) =
-      includeVector o hN v d f Y (a.equiv x) := (rfl)
-
-variable (X)
-
-/-- The tensor unit constraint recovers each original vector. -/
-@[simp] theorem lid_includeVector (x : X.carrier) :
-    TensorProduct.lid A.obj X.carrier (includeVector o hN v d (𝟙 A) X x) = x := by
-  change TensorProduct.lid A.obj X.carrier ((1 : A.obj) ⊗ₜ[A.obj] x) = x
-  simp
 
 /-- The identity comparison is the usual tensor unit constraint. -/
 @[simp↓] theorem extendId_hom_app_equiv_apply (z : A.obj ⊗[A.obj] X.carrier) :
@@ -126,29 +104,36 @@ variable (X)
   baseChangeId_hom_app_equiv_apply X z
 
 @[simp↓] theorem extendId_inv_app_equiv_apply (x : X.carrier) :
-    ((extendId o hN v d A).inv.app X).equiv x = includeVector o hN v d (𝟙 A) X x :=
-  baseChangeId_inv_app_equiv_apply X x
+    ((extendId o hN v d A).inv.app X).equiv x =
+      oneTmul (RingHom.id A.obj) X.carrier x := by
+  rw [oneTmul_apply]
+  exact baseChangeId_inv_app_equiv_apply X x
 
 variable (k : A ⟶ C) (hk : f ≫ g = k)
 
 /-- The composite comparison inserts a unit into the middle tensor factor. -/
-@[simp↓] theorem extendComp_hom_app_includeVector (x : X.carrier) :
-    ((extendComp o hN v d f g k hk).hom.app X).equiv (includeVector o hN v d k X x) =
-      includeVector o hN v d g _ (includeVector o hN v d f X x) := by
+@[simp↓] theorem extendComp_hom_app_oneTmul (x : X.carrier) :
+    ((extendComp o hN v d f g k hk).hom.app X).equiv (oneTmul k.hom.hom X.carrier x) =
+      oneTmul g.hom.hom ((extend o hN v d f).obj X).carrier
+        (oneTmul f.hom.hom X.carrier x) := by
   subst k
   let := f.hom.hom.toAlgebra
   let := g.hom.hom.toAlgebra
   let := (f ≫ g).hom.hom.toAlgebra
   let : IsScalarTower A.obj B.obj C.obj := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  simp only [oneTmul_apply]
   exact baseChangeComp_inv_app_equiv_apply (map_period f) (map_centers f)
     (map_period g) (map_centers g) X ((1 : C.obj) ⊗ₜ[A.obj] x)
 
-@[simp↓] theorem extendComp_inv_app_includeVector (x : X.carrier) :
+@[simp↓] theorem extendComp_inv_app_oneTmul (x : X.carrier) :
     ((extendComp o hN v d f g k hk).inv.app X).equiv
-      (includeVector o hN v d g _ (includeVector o hN v d f X x)) =
-        includeVector o hN v d k X x := by
-  rw [← extendComp_hom_app_includeVector o hN v d f g X k hk, ← comp_equiv_apply,
-    Iso.hom_inv_id_app, id_equiv_apply]
+      (oneTmul g.hom.hom ((extend o hN v d f).obj X).carrier
+        (oneTmul f.hom.hom X.carrier x)) =
+        oneTmul k.hom.hom X.carrier x := by
+  let y := oneTmul k.hom.hom X.carrier x
+  have H := extendComp_hom_app_oneTmul o hN v d f g X k hk x
+  rw [← H]
+  exact congrArg (fun z ↦ z.equiv y) (Iso.hom_inv_id_app (extendComp o hN v d f g k hk) X)
 
 end
 

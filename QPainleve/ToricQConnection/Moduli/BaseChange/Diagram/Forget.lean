@@ -49,22 +49,4 @@ the usual module pseudofunctor, pulled back along the parameter projection. -/
       erw [Pseudofunctor.comp_mapComp_eq_mapComp', Pseudofunctor.mapComp'_eq_mapComp]
       exact extendForget_comp o hN v d f.as g.as X)
 
-variable {A B : LocallyDiscrete (affineParameters.{w} ι).Elements}
-
-@[simp] theorem forgetModules_app_toFunctor
-    (A : LocallyDiscrete (affineParameters.{w} ι).Elements) :
-    ((forgetModules o hN v d).app A).toFunctor =
-      FilteredModule.forget (q := A.as.val.1) (t := A.as.val.2)
-        (o := o) (hN := hN) (v := v) (d := d) := (rfl)
-
-@[simp] theorem forgetModules_naturality_hom_app (f : A ⟶ B)
-    (X : fibre.{w, w} o hN v d A.as) :
-    ((forgetModules o hN v d).naturality f).hom.toNatTrans.app X =
-      (extendForget o hN v d f.as).hom.app X := (rfl)
-
-@[simp] theorem forgetModules_naturality_inv_app (f : A ⟶ B)
-    (X : fibre.{w, w} o hN v d A.as) :
-    ((forgetModules o hN v d).naturality f).inv.toNatTrans.app X =
-      (extendForget o hN v d f.as).inv.app X := (rfl)
-
 end QPainleve.ToricQConnection.affineParameters
