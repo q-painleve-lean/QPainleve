@@ -49,4 +49,25 @@ def restrictHomEquiv :
 @[simp] theorem restrictHomEquiv_apply (f : X ⟶ Y) :
     restrictHomEquiv J F X Y f = (restrictFunctor J F G).map f := by rfl
 
+section Monomorphisms
+
+variable {J : GrothendieckTopology C} {H : Sheaf J GrpCat.{w}} {A B : MulActionSheaf H}
+    (f : A ⟶ B)
+
+/-- An equivariant map injective on sections is a monomorphism. -/
+theorem mono_of_injective (hf : ∀ T, Function.Injective (f.hom.hom.app T)) : Mono f where
+  right_cancellation {Z} a b hab := by
+    apply hom_ext
+    apply Sheaf.hom_ext
+    ext T p
+    apply hf T
+    exact congrArg (fun z ↦ z.hom.hom.app T p) hab
+
+/-- Componentwise injectivity gives a monomorphism on every slice. -/
+theorem mono_over_of_injective (U : C) (hf : ∀ T, Function.Injective (f.hom.hom.app T)) :
+    Mono ((overFunctor U).map f) :=
+  mono_of_injective ((overFunctor U).map f) fun T ↦ hf (op T.unop.left)
+
+end Monomorphisms
+
 end CategoryTheory.Sheaf.MulActionSheaf

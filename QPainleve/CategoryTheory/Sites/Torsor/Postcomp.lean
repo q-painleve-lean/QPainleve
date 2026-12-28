@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.Comma.StructuredArrow
 public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.Torsor.WithMap.Basic
 
 /-!
@@ -19,36 +20,12 @@ public noncomputable section
 open CategoryTheory CategoryTheory.Bicategory Opposite
 open scoped CategoryTheory.Pseudofunctor.StrongTrans
 
-/-- Postcomposition by a mono induces a fully faithful functor on costructured arrows. -/
-def CategoryTheory.CostructuredArrow.mapFullyFaithful {C D : Type*} [Category* C] [Category* D]
-    {S : C ⥤ D} {T T' : D} (m : T ⟶ T') [Mono m] :
-    (CostructuredArrow.map (S := S) m).FullyFaithful where
-  preimage {A B} g := CostructuredArrow.homMk g.left ((cancel_mono m).mp (by
-    erw [Category.assoc]
-    exact CostructuredArrow.w g))
-  map_preimage _ := rfl
-  preimage_map _ := rfl
-
 namespace CategoryTheory.Sheaf.MulActionSheaf
 
 universe u
 
 variable {C : Type*} [Category* C] {J : GrothendieckTopology C} {G : Sheaf J GrpCat.{u}}
     {X Y : MulActionSheaf G} (f : X ⟶ Y) {U V : C}
-
-/-- An equivariant map injective on sections is a monomorphism. -/
-theorem mono_of_injective (hf : ∀ T, Function.Injective (f.hom.hom.app T)) : Mono f where
-  right_cancellation {Z} a b hab := by
-    apply hom_ext
-    apply Sheaf.hom_ext
-    ext T p
-    apply hf T
-    exact congrArg (fun z ↦ z.hom.hom.app T p) hab
-
-/-- Componentwise injectivity gives a monomorphism on every slice. -/
-theorem mono_over_of_injective (U : C) (hf : ∀ T, Function.Injective (f.hom.hom.app T)) :
-    Mono ((overFunctor U).map f) :=
-  mono_of_injective ((overFunctor U).map f) fun T ↦ hf (op T.unop.left)
 
 namespace TorsorWithMap
 
@@ -95,7 +72,8 @@ def postcompFullyFaithful (U : C) [Mono ((overFunctor U).map f)] :
 /-- The preimage of an arrow under postcomposition has the same torsor map. -/
 @[simp] theorem postcompFullyFaithful_preimage_left [Mono ((overFunctor U).map f)]
     {A B : TorsorWithMap X U} (g : (postcomp f U).obj A ⟶ (postcomp f U).obj B) :
-    ((postcompFullyFaithful f U).preimage g).left = g.left := by rfl
+    ((postcompFullyFaithful f U).preimage g).left = g.left :=
+  CostructuredArrow.mapFullyFaithful_preimage_left ((overFunctor U).map f) g
 
 end TorsorWithMap
 

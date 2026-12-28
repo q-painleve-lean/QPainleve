@@ -105,14 +105,35 @@ theorem periods_spec (T : Over U.left) (p : (P).sheaf.obj.obj (op T)) :
       SplitTorus.periodMap v (t T p).val :=
   MonoidHom.ext (periodValue_spec k o v d roots A T p)
 
-/-- The descended period character satisfies all period exclusions over the base ring. -/
-theorem periods_admissible : Admissible d roots (periods k o v d roots A) := by
+/-- Conditions on any set of roots descend from center tuples at all local origins. -/
+theorem periods_admissible_of_centerTuple {s : Set (Fintype.linearCombination ℤ v).ker}
+    (h : ∀ (T : Over U.left) (p : (P).sheaf.obj.obj (op T)),
+      Admissible d s (SplitTorus.periodMap v (t T p).val)) :
+    Admissible d s (periods k o v d roots A) := by
   rw [admissible_def]
   intro r hr
   refine isUnit_of_coversTop hJ (P).coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
-  have hu := (admissible_def _ _ _).mp (t T p).property r hr
+  have hu := (admissible_def _ _ _).mp (h T p) r hr
   erw [← periods_spec k o v d roots A T p, binomial_map _ T.hom.appTop.hom] at hu
   exact hu
+
+/-- The descended period character satisfies all period exclusions over the base ring. -/
+theorem periods_admissible : Admissible d roots (periods k o v d roots A) :=
+  periods_admissible_of_centerTuple k o v d roots A fun T p ↦ (t T p).property
+
+/-- Two equivariant maps on the same torsor with equal local centers descend to
+the same character, even if they impose different exclusions. -/
+theorem periods_eq_of_centerTuple_eq (s : Set (Fintype.linearCombination ℤ v).ker)
+    (g : (Sheaf.Torsor.toMulActionSheaf ((configurationGroupSheaf k N).over U)).obj A.left ⟶
+      (configurationAction k o v d s).over U)
+    (h : ∀ (T : Over U.left) (p : (P).sheaf.obj.obj (op T)),
+      (centerTuple k o v d s (CostructuredArrow.mk (Y := A.left) g) T p).val = (t T p).val) :
+    periods k o v d s (CostructuredArrow.mk (Y := A.left) g) = periods k o v d roots A := by
+  refine MonoidHom.ext fun x ↦ ?_
+  refine units_ext_of_coversTop hJ (P).coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
+  refine (DFunLike.congr_fun (periods_spec k o v d s _ T p) x).trans ?_
+  rw [h T p]
+  exact DFunLike.congr_fun (periods_spec k o v d roots A T p).symm x
 
 /-- The normal period of the configuration. -/
 abbrev normalPeriod : Γ(U.left, ⊤)ˣ := periods k o v d roots A (ofAdd d)

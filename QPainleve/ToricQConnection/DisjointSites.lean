@@ -27,32 +27,6 @@ open Submodule
 
 variable {ι R : Type*}
 
-section Ring
-
-variable [Ring R] {q : Rˣ} {ξ : ι → Rˣ}
-
-/-- Geometric separation of the centres and aperiodicity of the multiplier, in
-the form of unit tests over the base ring, separate any two labelled sites by a unit. -/
-theorem isUnit_sub_translate
-    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
-    (hξ : ∀ i j, i ≠ j → ∀ n : ℤ, IsUnit ((ξ i : R) - ↑(q ^ n * ξ j)))
-    {i j : ι} {m n : ℤ} (hne : (i, m) ≠ (j, n)) :
-    IsUnit (↑(q ^ m * ξ i) - (↑(q ^ n * ξ j) : R)) := by
-  by_cases hij : i = j
-  · subst j
-    have hu (k l : ℤ) (hkl : l < k) :
-        IsUnit (↑(q ^ k * ξ i) - (↑(q ^ l * ξ i) : R)) := by
-      rw [Units.val_mul, Units.val_mul, ← sub_mul]
-      exact (Units.isUnit_mul_units _ _).mpr (Units.isUnit_zpow_sub_zpow_of_lt hq k l hkl)
-    rcases lt_or_gt_of_ne (show m ≠ n by rintro rfl; contradiction) with h | h
-    · exact IsUnit.sub_iff.mpr (hu n m h)
-    · exact hu m n h
-  · have hu := (Units.isUnit_units_mul (q ^ m) _).mpr (hξ i j hij (n - m))
-    rwa [mul_sub, ← Units.val_mul, ← Units.val_mul, ← mul_assoc, ← zpow_add,
-      add_sub_cancel] at hu
-
-end Ring
-
 variable [CommRing R] {q : Rˣ} {ξ : ι → Rˣ}
 
 /-- The section ideals at finite positions of the given toric chart. -/

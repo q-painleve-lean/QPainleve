@@ -54,13 +54,18 @@ theorem sameRaySeparated_of_isUnit_div
       IsUnit (((t j / t i : Rˣ) : R) - ↑(q ^ n : Rˣ))) :
     SameRaySeparated v t q := by
   intro i j hv m n hne
-  by_cases hij : i = j
-  · subst j
-    rw [mul_comm (t i), mul_comm (t i)]
-    rcases lt_or_gt_of_ne (show m ≠ n from fun h ↦ hne (by rw [h])) with hl|hl
-    · simpa only [neg_sub] using (Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (t i) n m hl).neg
-    · exact Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (t i) m n hl
-  · exact Units.isUnit_mul_zpow_sub_mul_zpow (hr j i (Ne.symm hij) hv.symm (n - m))
+  let ξ := fun a : {j // v j = v i} ↦ t a.val
+  have hξ (a b : {j // v j = v i}) (hab : a ≠ b) (l : ℤ) :
+      IsUnit ((ξ a : R) - ↑(q ^ l * ξ b)) := by
+    have hu := Units.isUnit_mul_zpow_sub_mul_zpow (m := 0) (n := l) (x := ξ a) (y := ξ b)
+      (q := q) (by
+        rw [sub_zero]
+        exact hr b a (fun h ↦ hab (Subtype.ext h.symm)) (b.property.trans a.property.symm) l)
+    rwa [zpow_zero, mul_one, mul_comm (ξ b)] at hu
+  rw [mul_comm (t i), mul_comm (t j)]
+  apply FiniteOrbit.isUnit_sub_translate hq hξ
+    (i := ⟨i, rfl⟩) (j := ⟨j, hv.symm⟩) (m := m) (n := n)
+  exact fun e ↦ hne (congrArg (fun pair ↦ (pair.1.val, pair.2)) e)
 
 /-- Excluding label differences suffices to separate every pair of sites. -/
 theorem sameRaySeparated_of_admissible

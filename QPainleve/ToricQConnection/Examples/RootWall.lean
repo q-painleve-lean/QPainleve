@@ -135,7 +135,7 @@ theorem root_mem_sameRay : root ∈ sameRayRoots rays :=
 theorem root_mem : root ∈ relationRoots (hN := ⟨b⟩) rays :=
   sameRayRoots_subset (hN := ⟨b⟩) rays root_mem_sameRay
 
-variable {F : Type*} [Field F] (q : Fˣ)
+variable {F : Type*} [CommRing F] (q : Fˣ)
 
 /-- The repeated horizontal direction has centers 1 and q. -/
 def centers : Fin 4 → Fˣ := ![1, q, q⁻¹, q⁻¹]
@@ -154,18 +154,18 @@ theorem root_period : periodMap rays (centers q) (ofAdd root) = q := by
   simp [centers]
 
 /-- Removing the root exclusions admits this tuple for every multiplier of infinite order. -/
-theorem admissible_empty (hq : ¬ IsOfFinOrder q) :
+theorem admissible_empty {L : Type*} [Field L] (q : Lˣ) (hq : ¬ IsOfFinOrder q) :
     Admissible normal ∅ (periodMap rays (centers q)) := by
   rw [admissible_iff, normal_period]
   exact ⟨hq, fun _ h ↦ False.elim h⟩
 
 /-- Even the exclusion for the one displayed root rules out this tuple. -/
-theorem not_admissible {roots : Set K} (h : root ∈ roots) :
+theorem not_admissible [Nontrivial F] {roots : Set K} (h : root ∈ roots) :
     ¬ Admissible normal roots (periodMap rays (centers q)) := by
   intro ha
-  have hn := ((admissible_iff _).mp ha).2 root h
-  rw [root_period, normal_period] at hn
-  exact hn (Subgroup.mem_zpowers q)
+  have hn := (admissible_iff_isUnit_sub.mp ha).2 root h 1
+  rw [root_period, normal_period, zpow_one, sub_self] at hn
+  exact not_isUnit_zero hn
 
 /-- The two horizontal centers are distinct, but a single q-translation identifies them. -/
 theorem centers_same_orbit (hq : ¬ IsOfFinOrder q) :

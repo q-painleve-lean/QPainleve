@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Group.Units.Basic
 public import Mathlib.Algebra.Ring.Basic
+import Mathlib.Algebra.Ring.Units
 
 /-!
 # Differences of integral powers of a unit
@@ -51,3 +52,27 @@ theorem Units.isUnit_mul_zpow_sub_mul_zpow {S : Type*} [CommRing S]
   rw [sub_mul, ← Units.val_mul, ← Units.val_mul, ← mul_assoc, div_mul_cancel,
     mul_left_comm (q ^ (n - m)), ← zpow_add, Int.sub_add_cancel] at he
   exact he
+
+namespace QPainleve.FiniteOrbit
+
+variable {ι : Type*}
+
+variable [Ring R] {q : Rˣ} {ξ : ι → Rˣ}
+
+/-- Geometric separation of the centres and aperiodicity of the multiplier, in
+the form of unit tests over the base ring, separate any two labelled sites by a unit. -/
+theorem isUnit_sub_translate
+    (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
+    (hξ : ∀ i j, i ≠ j → ∀ n : ℤ, IsUnit ((ξ i : R) - ↑(q ^ n * ξ j)))
+    {i j : ι} {m n : ℤ} (hne : (i, m) ≠ (j, n)) :
+    IsUnit (↑(q ^ m * ξ i) - (↑(q ^ n * ξ j) : R)) := by
+  by_cases hij : i = j
+  · subst j
+    have h : m ≠ n := by rintro rfl; contradiction
+    rcases (show m < n ∨ n < m by omega) with h | h
+    · exact IsUnit.sub_iff.mpr (Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (ξ i) n m h)
+    · exact Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (ξ i) m n h
+  · simp only [Units.val_mul]
+    exact Units.isUnit_sub_of_orbit_separation (q := q) (fun l ↦ hξ i j hij l) m n
+
+end QPainleve.FiniteOrbit

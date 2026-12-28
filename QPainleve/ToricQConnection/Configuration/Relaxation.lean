@@ -8,8 +8,7 @@ module
 public import QPainleve.ToricQConnection.Configuration.Reconstruction
 public import QPainleve.ToricQConnection.Configuration.Shift
 public import QPainleve.Geometry.Toric.CharacterTorus.Center.SameRay
-public import QPainleve.CategoryTheory.Sites.Torsor.Postcomp
-import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
+import QPainleve.CategoryTheory.Sites.MulActionSheaf
 
 /-!
 # Changing the set of excluded relations
@@ -98,11 +97,7 @@ local notation "P" => A.left.restrict (fppfTopology.over U.left) U.iteratedSlice
 
 /-- The descended period character is independent of the exclusions. -/
 @[simp] theorem periods_weaken : periods k o v d r A' = periods k o v d s A := by
-  refine MonoidHom.ext fun x ↦ ?_
-  refine units_ext_of_coversTop fppfTopology_le_fpqcTopology (P).coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
-  refine (DFunLike.congr_fun (periods_spec k o v d r A' T p) x).trans ?_
-  rw [centerTuple_weaken]
-  exact DFunLike.congr_fun (periods_spec k o v d s A T p).symm x
+  exact periods_eq_of_centerTuple_eq k o v d s A r (A').hom (centerTuple_weaken k o v d h A)
 
 /-- Relaxation preserves the normal period. -/
 @[simp] theorem normalPeriod_weaken : normalPeriod k o v d r A' = normalPeriod k o v d s A :=
@@ -141,14 +136,10 @@ theorem admissible_evaluations_iff :
   rw [evaluationsAdmissible_def]
   constructor
   · intro he
-    let P₀ := E.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward
-    rw [admissible_def]
-    intro x hx
-    refine isUnit_of_coversTop fppfTopology_le_fpqcTopology P₀.coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
-    have hT := (admissible_def _ _ _).mp (he T p) x hx
-    erw [evaluationTuple_boundaryEvaluation, ← periods_spec k o v d r E T p,
-      binomial_map _ T.hom.appTop.hom] at hT
-    exact hT
+    apply periods_admissible_of_centerTuple k o v d r E
+    intro T p
+    rw [← evaluationTuple_boundaryEvaluation]
+    exact he T p
   · intro he T p
     rw [evaluationTuple_boundaryEvaluation, ← periods_spec k o v d r E T p]
     exact he.map T.hom.appTop.hom
@@ -187,12 +178,7 @@ local notation "D" => strengthen k o v d E he
 
 /-- Restoring exclusions preserves the descended period character. -/
 @[simp] theorem periods_strengthen : periods k o v d s D = periods k o v d r E := by
-  refine MonoidHom.ext fun x ↦ ?_
-  let P₀ := E.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward
-  refine units_ext_of_coversTop fppfTopology_le_fpqcTopology P₀.coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
-  refine (DFunLike.congr_fun (periods_spec k o v d s D T p) x).trans ?_
-  rw [centerTuple_strengthen]
-  exact DFunLike.congr_fun (periods_spec k o v d r E T p).symm x
+  exact periods_eq_of_centerTuple_eq k o v d r E s (D).hom (centerTuple_strengthen k o v d E he)
 
 /-- Restoring exclusions preserves the normal period. -/
 @[simp] theorem normalPeriod_strengthen :
@@ -266,7 +252,7 @@ theorem weakenAction_shift {l : I → ℤ} (hl : l ⬝ᵥ d.val = 0) :
   rw [weakenAction_refl, TorsorWithMap.postcomp_id]
 
 /-- Successive relaxations agree with the direct inclusion. -/
-theorem weakenAction_comp (g : s ⊆ t) :
+@[simp] theorem weakenAction_comp (g : s ⊆ t) :
     weakenAction k o v d g ≫ weakenAction k o v d h = weakenAction k o v d (h.trans g) := by
   ext U x
   apply ((c) r U).injective
@@ -283,7 +269,7 @@ theorem weaken_shift {l : I → ℤ} (hl : l ⬝ᵥ d.val = 0) (U : Over B) :
   rw [← TorsorWithMap.postcomp_comp, ← TorsorWithMap.postcomp_comp, weakenAction_shift]
 
 /-- Relaxing the exclusions in two stages gives the same functor. -/
-theorem weaken_comp (g : s ⊆ t) (U : Over B) :
+@[simp] theorem weaken_comp (g : s ⊆ t) (U : Over B) :
     weaken k o v d g U ⋙ weaken k o v d h U = weaken k o v d (h.trans g) U := by
   unfold weaken
   rw [← TorsorWithMap.postcomp_comp, weakenAction_comp]
