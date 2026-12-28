@@ -30,7 +30,8 @@ include he
 theorem HasScalarSteps.congr {P : G(s, M; R)} (hp : P.HasScalarSteps T a b) :
     (e.grassmannianCongr P).HasScalarSteps U a b := by
   rw [iff_range_ker] at hp ⊢
-  rw [LinearEquiv.toSubmodule_grassmannianCongr_apply, e.range_shift_of_semiconj he,
+  rw [LinearEquiv.toSubmodule_grassmannianCongr_apply,
+    LinearMap.range_shift_of_semiconj e.toLinearMap e.surjective (T := T) (U := U) he,
     ← e.map_ker_of_intertwine e (T - a • 1) (U - a • 1) (fun x ↦ by simp [he x])]
   exact ⟨Submodule.map_mono hp.1, Submodule.map_mono hp.2⟩
 
@@ -41,9 +42,11 @@ theorem congr (h : CanExchange T a b r s) : CanExchange U a b r s := by
   rcases h with hu | ⟨P, heq⟩ | ⟨Q, heq⟩
   · exact Or.inl hu
   · exact Or.inr (Or.inl ⟨e.grassmannianCongr P, by
-      rw [e.range_shift_of_semiconj he, heq, LinearEquiv.toSubmodule_grassmannianCongr_apply]⟩)
+      rw [LinearMap.range_shift_of_semiconj e.toLinearMap e.surjective (T := T) (U := U) he,
+        heq, LinearEquiv.toSubmodule_grassmannianCongr_apply]⟩)
   · exact Or.inr (Or.inr ⟨e.grassmannianCongr Q, by
-      rw [e.range_shift_of_semiconj he, heq, LinearEquiv.toSubmodule_grassmannianCongr_apply]⟩)
+      rw [LinearMap.range_shift_of_semiconj e.toLinearMap e.surjective (T := T) (U := U) he,
+        heq, LinearEquiv.toSubmodule_grassmannianCongr_apply]⟩)
 
 variable [Module.Finite R M] [Module.Projective R M]
     (hd : ∀ p, rankAtStalk (R := R) M p = s + r) (h : CanExchange T a b r s)

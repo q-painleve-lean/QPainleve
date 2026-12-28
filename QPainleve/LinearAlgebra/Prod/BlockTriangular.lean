@@ -35,15 +35,23 @@ theorem ker_blockTriangular_sub_right :
   ext x
   simp [Prod.ext_iff, sub_smul, sub_add_eq_add_sub]
 
-theorem range_blockTriangular_sub_right (hc : Function.Surjective C) :
+theorem range_blockTriangular_sub_right_of_row
+    (hs : Function.Surjective (((a - b) • LinearMap.id).coprod C)) :
     range (T - b • 1) = ker (snd R V W) := by
   apply le_antisymm
   · rintro _ ⟨x, rfl⟩
     simp
   · rintro ⟨x, y⟩ hy
     change y = 0 at hy
-    obtain ⟨w, hw⟩ := hc x
-    exact ⟨(0, w), by simp [hy, hw]⟩
+    obtain ⟨z, rfl⟩ := hs x
+    exact ⟨z, by ext <;> simp [hy, sub_smul, sub_add_eq_add_sub]⟩
+
+theorem range_blockTriangular_sub_right (hc : Function.Surjective C) :
+    range (T - b • 1) = ker (snd R V W) := by
+  apply range_blockTriangular_sub_right_of_row
+  intro x
+  obtain ⟨w, rfl⟩ := hc x
+  exact ⟨(0, w), by simp⟩
 
 end End
 

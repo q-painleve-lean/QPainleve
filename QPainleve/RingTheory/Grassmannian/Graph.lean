@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.Grassmannian.BaseChange
-public import Mathlib.LinearAlgebra.TensorProduct.Prod
+import TauCeti.LinearAlgebra.TensorProduct.Prod
 import TauCeti.Algebra.Module.Equiv.Basic
 import TauCeti.LinearAlgebra.Prod
 
@@ -45,6 +45,10 @@ theorem graphRight_injective :
   rw [he, mem_graphRight] at hx
   exact hx
 
+@[simp] theorem graphRight_inj {E : W →ₗ[R] V} :
+    graphRight hv D = graphRight hv E ↔ D = E :=
+  (graphRight_injective hv).eq_iff
+
 theorem toSubmodule_graphRight_eq_range :
     (graphRight hv D).toSubmodule = range (D.prod LinearMap.id) := by
   ext x
@@ -60,9 +64,6 @@ theorem graphRight_baseChange (S : Type*) [CommRing S] [Algebra R S] :
     toSubmodule_graphRight_eq_range, toSubmodule_graphRight_eq_range, ← range_baseChange]
   apply (LinearEquiv.refl S (S ⊗[R] W)).map_range_of_intertwine
   intro x
-  induction x using TensorProduct.inductionOn
-  · simp
-  · rename_i x y hx hy
-    rw [map_add, map_add, map_add, map_add, hx, hy]
+  simp [baseChange_eq_lTensor, TensorProduct.prodRight_lTensor_prod]
 
 end Module.Grassmannian

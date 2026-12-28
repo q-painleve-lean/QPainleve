@@ -46,12 +46,21 @@ theorem HasScalarSteps.blockTriangular : (P).HasScalarSteps T a b := by
   simp [Prod.ext_iff]
 
 include hw in
-/-- Surjectivity of the off-diagonal block gives the kernel formula on
-the exchange locus, without dividing by the eigenvalue difference. -/
-theorem CanExchange.of_surjective (hc : Function.Surjective C) (r : ℕ) :
+/-- The row of the shifted matrix can be surjective even when the off-diagonal
+block alone does not span the first factor. -/
+theorem CanExchange.of_row (hs : Function.Surjective (((a - b) • LinearMap.id).coprod C)) (r : ℕ) :
     CanExchange T a b r s :=
   CanExchange.iff_isUnit_or_range.mpr (Or.inr (Or.inl ⟨P, by
-    rw [toSubmodule_ofSurjective, End.range_blockTriangular_sub_right a b C hc]⟩))
+    rw [toSubmodule_ofSurjective, End.range_blockTriangular_sub_right_of_row a b C hs]⟩))
+
+include hw in
+/-- Surjectivity of the off-diagonal block suffices even at a collision. -/
+theorem CanExchange.of_surjective (hc : Function.Surjective C) (r : ℕ) :
+    CanExchange T a b r s := by
+  apply CanExchange.of_row a b C hw
+  intro x
+  obtain ⟨w, rfl⟩ := hc x
+  exact ⟨(0, w), by simp⟩
 
 end Grassmannian
 

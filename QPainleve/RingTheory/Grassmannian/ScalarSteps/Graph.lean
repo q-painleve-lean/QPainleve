@@ -31,7 +31,7 @@ variable {r : ℕ} [Module.Finite R V] [Module.Projective R V]
 
 /-- An exchanged graph exists exactly when the off-diagonal map is
 divisible by the eigenvalue difference, with this specific quotient. -/
-theorem graphRight_hasScalarSteps_iff :
+@[simp] theorem graphRight_hasScalarSteps_iff :
     (graphRight hv D).HasScalarSteps T b a ↔ C = (b - a) • D := by
   rw [HasScalarSteps.iff_blockTriangular]
   constructor

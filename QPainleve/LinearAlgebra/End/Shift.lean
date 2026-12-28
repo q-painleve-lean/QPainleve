@@ -5,25 +5,28 @@ Authors: The QPainleve contributors
 -/
 module
 
-import TauCeti.Algebra.Module.Equiv.Basic
 public import Mathlib.Algebra.Module.Submodule.Equiv
 
-/-! # Shifted images under intertwining equivalences -/
+/-! # Shifted images under surjective intertwiners -/
 
 public section
 
 open LinearMap
 
-namespace LinearEquiv
+namespace LinearMap
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N]
-    [Module R N] {T : Module.End R M} {U : Module.End R N} (e : M ≃ₗ[R] N)
+    [Module R N] {T : Module.End R M} {U : Module.End R N}
+    (e : M →ₗ[R] N) (hs : Function.Surjective e)
     (he : Function.Semiconj e T U)
 
-include he in
-/-- Conjugate endomorphisms have corresponding images after any common scalar shift. -/
+include hs he in
+/-- A surjective intertwiner maps each shifted image onto the corresponding shifted image. -/
 theorem range_shift_of_semiconj (c : R) :
-    range (U - c • 1) = (range (T - c • 1)).map e.toLinearMap := by
-  exact (e.map_range_of_intertwine e (T - c • 1) (U - c • 1) (fun x ↦ by simp [he x])).symm
+    range (U - c • 1) = (range (T - c • 1)).map e := by
+  have hc : e ∘ₗ (T - c • 1) = (U - c • 1) ∘ₗ e := by
+    ext x
+    simp [he x]
+  rw [← range_comp, hc, range_comp_of_range_eq_top _ (range_eq_top.mpr hs)]
 
-end LinearEquiv
+end LinearMap
