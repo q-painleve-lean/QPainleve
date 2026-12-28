@@ -46,8 +46,10 @@ theorem index_pi_mkQ_comap_equiv (e : N ≃ₗ[K] M) :
   rw [diagonalIndex_def]
   exact index_pi_mkQ_comap_equiv P topEquiv
 
-@[simp] theorem diagonalIndex_bot [Nontrivial K] : diagonalIndex P ⊥ = 0 := by
-  rw [diagonalIndex_def, index_eq_finrank_sub, finrank_zero_of_subsingleton,
+@[simp] theorem diagonalIndex_bot : diagonalIndex P ⊥ = 0 := by
+  rw [diagonalIndex_def]
+  nontriviality K
+  rw [index_eq_finrank_sub, finrank_zero_of_subsingleton,
     finrank_zero_of_subsingleton, sub_self]
 
 end Submodule

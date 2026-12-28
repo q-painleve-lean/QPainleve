@@ -17,26 +17,26 @@ open Submodule Module Function
 
 namespace LinearMap
 
-variable {ι R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-    {P : ι → ℤ → Submodule R M} {Q : ι → ℤ → Submodule R N}
+variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+    {P : ℤ → Submodule R M} {Q : ℤ → Submodule R N}
     (f : M →ₗ[R] N)
 
 /-- If every grade map is injective, then a kernel element lies in all
 steps. Only the source has to be exhaustive and decreasing. -/
-theorem ker_le_iInf_of_injective_grades (ha : ∀ i, Antitone (P i))
-    (hex : ∀ i, ⨆ n, P i n = ⊤)
-    (h : ∀ i n, P i n ≤ (Q i n).comap f)
-    (hg : ∀ i n, Injective (Subquotient.map f (h i n) (h i (n + 1)))) :
-    ker f ≤ ⨅ i, ⨅ n, P i n := by
-  refine le_iInf fun i ↦ le_iInf fun n x hx ↦ ?_
+theorem ker_le_iInf_of_injective_grades (ha : Antitone P)
+    (hex : ⨆ n, P n = ⊤)
+    (h : ∀ n, P n ≤ (Q n).comap f)
+    (hg : ∀ n, Injective (Subquotient.map f (h n) (h (n + 1)))) :
+    ker f ≤ ⨅ n, P n := by
+  refine le_iInf fun n x hx ↦ ?_
   by_contra hn
-  obtain ⟨m, hm⟩ := (mem_iSup_of_directed _ (ha i).directed_le (x := x)).mp
+  obtain ⟨m, hm⟩ := (mem_iSup_of_directed _ ha.directed_le (x := x)).mp
     (by rw [hex]; exact mem_top)
-  obtain ⟨j, _, _, hj⟩ := TauCeti.exists_hasFiltrationJump_of_mem_of_notMem (ha i) hm hn
-  exact hj.notMem_add_one ((Subquotient.map_injective_iff ..).mp (hg i j)
-    ⟨hj.mem, show f x ∈ Q i (j + 1) by rw [mem_ker.mp hx]; exact zero_mem _⟩)
+  obtain ⟨j, _, _, hj⟩ := TauCeti.exists_hasFiltrationJump_of_mem_of_notMem ha hm hn
+  exact hj.notMem_add_one ((Subquotient.map_injective_iff ..).mp (hg j)
+    ⟨hj.mem, show f x ∈ Q (j + 1) by rw [mem_ker.mp hx]; exact zero_mem _⟩)
 
-variable {K V W : Type*} [DivisionRing K] [AddCommGroup V] [Module K V] [AddCommGroup W]
+variable {ι K V W : Type*} [DivisionRing K] [AddCommGroup V] [Module K V] [AddCommGroup W]
     [Module K W] {F : ι → ℤ → Submodule K V} {G : ι → ℤ → Submodule K W}
 
 /-- Joint separation suffices to promote surjectivity on each step
@@ -49,8 +49,9 @@ theorem injective_of_map_steps_eq (g : V →ₗ[K] W) (ha : ∀ i, Antitone (F i
       finrank K ((G i n).Subquotient (G i (n + 1)))) : Injective g := by
   have h (i : ι) (n : ℤ) := map_le_iff_le_comap.mp (hm i n).le
   rw [← ker_eq_bot]
-  refine eq_bot_iff.mpr ((g.ker_le_iInf_of_injective_grades ha hex h ?_).trans hs.le)
-  intro i n
+  refine eq_bot_iff.mpr (le_trans ?_ hs.le)
+  refine le_iInf fun i ↦ g.ker_le_iInf_of_injective_grades (ha i) (hex i) (h i) ?_
+  intro n
   have hsur : Surjective (Subquotient.map g (h i n) (h i (n + 1))) := by
     rw [Subquotient.map_surjective_iff, hm]
     exact le_sup_left

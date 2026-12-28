@@ -66,7 +66,7 @@ theorem isIndexStable_iff_quotient
   constructor
   · rintro ⟨hl, hc, hp⟩
     have := ht.mp hc
-    have hr := (finite_pi_mkQ_of_exact P he S.injective_subtype S.mkQ_surjective).2.2
+    have hr := finiteDimensional_coker_pi_mkQ_map P S.mkQ_surjective
     refine ⟨this, ?_⟩
     rw [index_pi_mkQ_of_exact P he S.injective_subtype S.mkQ_surjective]
     exact add_le_of_nonpos_left (by rwa [← diagonalIndex_def])
@@ -100,7 +100,8 @@ private theorem surjective_and_defect :
         (LinearMap.pi fun i ↦ mkQ (P i)).index + n ∧ (n = 0 ↔ f.IsStrict P Q) := by
   have hk := hp.nonpos (mt ker_eq_top.mp hf) fun l ↦
     LinearMap.ker_le_comap_ker_of_apply_eq (LinearMap.congr_fun (hc l))
-  obtain ⟨hd, he⟩ := diagonalIndex_ker_add_range P Q f hm
+  have hd := finite_image_defect P Q f hm
+  have he := diagonalIndex_ker_add_range P Q f hm
   refine ⟨?_, hk, _, he, finrank_image_defect_eq_zero_iff P Q f hm⟩
   rw [← range_eq_top]
   by_contra ht
@@ -113,14 +114,23 @@ has positive index. No comparison of the two ambient indices is needed. -/
 theorem surjective : Surjective f :=
   (hp.surjective_and_defect hq hi hf hc hm).1
 
-/-- For equal positive indices there is no defect. Every step maps onto
-the corresponding target step, and the kernel has index zero. -/
-theorem map_eq (he : (LinearMap.pi fun i ↦ mkQ (P i)).index =
-    (LinearMap.pi fun i ↦ mkQ (Q i)).index) :
+variable (he : (LinearMap.pi fun i ↦ mkQ (P i)).index =
+    (LinearMap.pi fun i ↦ mkQ (Q i)).index)
+include he
+
+private theorem map_eq_and_index :
     (∀ i, (P i).map f = Q i) ∧ diagonalIndex P (ker f) = 0 := by
   obtain ⟨hs, hk, n, hd, hn⟩ := hp.surjective_and_defect hq hi hf hc hm
   rw [range_eq_top.mpr hs, diagonalIndex_top, ← he] at hd
   exact ⟨(hn.mp (by omega)).map_eq_of_surjective hs, by omega⟩
+
+/-- At equal positive indices every step maps onto the corresponding target step. -/
+theorem map_eq (i : ι) : (P i).map f = Q i :=
+  (hp.map_eq_and_index hq hi hf hc hm he).1 i
+
+/-- At equal positive indices the kernel has index zero. -/
+theorem diagonalIndex_ker_eq_zero : diagonalIndex P (ker f) = 0 :=
+  (hp.map_eq_and_index hq hi hf hc hm he).2
 
 end IsIndexStable
 

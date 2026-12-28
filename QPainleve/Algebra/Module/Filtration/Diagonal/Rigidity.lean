@@ -50,7 +50,7 @@ theorem bijective_of_shifts
     Bijective f ∧ ∀ i n, (P i n).map f = Q i n := by
   rw [filtrationDiagonal_def] at hkP hcP hkQ hi
   rw [filtrationDiagonal_def, filtrationDiagonal_def] at he
-  have hz := (hp.map_eq hq hi hne hc hm he).1
+  have hz := hp.map_eq hq hi hne hc hm he
   have h (i : ι) (n : ℤ) : (P i n).map f = Q i n := by
     obtain ⟨l, u, v⟩ := ht i n
     rw [← u, ← v, ← Submodule.map_comp, hc, Submodule.map_comp, hz]

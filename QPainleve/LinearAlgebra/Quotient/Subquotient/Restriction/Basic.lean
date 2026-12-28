@@ -134,9 +134,9 @@ theorem cokernelEquiv_comp_mkQ (h : Q ≤ P)
 
 /-- Finiteness of the larger intersection and of the smaller diagonal's
 cokernel already forces the full product of intervals to be finite. -/
-theorem finite_pi_of_le [IsNoetherianRing R] {P Q : ι → Submodule R M} (h : P ≤ Q)
+theorem finite_pi_of_le {P Q : ι → Submodule R M} (h : P ≤ Q)
     [Module.Finite R (ker (LinearMap.pi fun i ↦ mkQ (Q i)))]
-    [Module.Finite R ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))] :
+    [IsNoetherian R ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))] :
     Module.Finite R (∀ i, (Q i).Subquotient (P i)) := by
   let D := LinearMap.pi fun i ↦ mkQ (P i)
   let p := LinearMap.piMap fun i ↦ factor (h i)
