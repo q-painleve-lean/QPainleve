@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Criterion
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Local
-import QPainleve.AlgebraicGeometry.Modules.Subobject.Sup
 
 /-! # The two diagonal defects and the index on every field-valued fibre -/
 
@@ -41,12 +40,10 @@ theorem HasLocalDiagonalIndex.section_index (h : HasLocalDiagonalIndex P d e)
       LinearMap.range (filtrationDiagonal (F K x) c)) ∧
     (filtrationDiagonal (F K x) c).index = e - ∑ i, c i * (d i : ℤ) := by
   rw [Submodule.ker_filtrationDiagonal]
-  refine (hasDiagonalIndex_iff_section_index (P := fun i n ↦ pulled x (P i n))
-    (fun i ↦ (pulled_mono x).comp_antitone (ha i)) ?_ ?_ c).mp (hasLocalDiagonalIndex_iff.mp h x)
-  · intro i n
-    exact grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (hex i) x n
-      (fun j _ ↦ hg i j)
-  · intro i
-    rw [← pulled_iSup, hex, pulled_top]
+  refine (hasLocalDiagonalIndex_iff.mp h x).section_index
+    (fun i ↦ (pulled_mono x).comp_antitone (ha i)) ?_ c
+  intro i n
+  exact grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (hex i) x n
+    (fun j _ ↦ hg i j)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

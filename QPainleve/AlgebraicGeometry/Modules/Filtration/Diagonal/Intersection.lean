@@ -33,15 +33,15 @@ local notation "F" => fun i n ↦
 variable (ha : ∀ i, Antitone (P i)) (hg : ∀ i n, isVectorBundleOfRank (Spec (.of K)) (d i)
     (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
 
-variable (hex : ∀ i, ⨆ n, P i n = ⊤) (h : HasDiagonalIndex P d e)
+variable (h : HasDiagonalIndex P d e)
 
-include ha hg hex h
+include ha hg h
 
 /-- At every cut of positive expected index, the intersection is nonzero.
 No surjectivity at the specified cut is needed. -/
 theorem HasDiagonalIndex.iInf_ne_bot (c : I → ℤ)
     (hc : 0 < e - ∑ i, c i * (d i : ℤ)) : (⨅ i, P i (c i)) ≠ ⊥ := by
-  have hi := ((hasDiagonalIndex_iff_section_index ha hg hex c).mp h).2.2
+  have hi := (h.section_index ha hg c).2.2
   rw [← hi, Submodule.filtrationDiagonal_def] at hc
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
   intro he
@@ -56,7 +56,7 @@ theorem HasDiagonalIndex.epi_iff_rank (c : I → ℤ) {r : ℕ}
     (hr : (r : ℤ) = e - ∑ i, c i * (d i : ℤ)) :
     Epi (quotientDiagonal (fun i ↦ P i (c i))) ↔
       isVectorBundleOfRank (Spec (.of K)) r (⨅ i, P i (c i) : Subobject M) := by
-  obtain ⟨hk, hq, hi⟩ := (hasDiagonalIndex_iff_section_index ha hg hex c).mp h
+  obtain ⟨hk, hq, hi⟩ := h.section_index ha hg c
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
   have := isQuasicoherent_of_subsingleton_spec (R := .of K)
     ((⨅ i, P i (c i) : Subobject M) : (Spec (.of K)).Modules)

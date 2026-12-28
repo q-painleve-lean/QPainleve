@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Local
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
+import QPainleve.Algebra.Module.Filtration.Intersection
 import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
 
 /-! # The common intersection on field fibres
@@ -43,9 +44,10 @@ theorem HasLocalDiagonalIndex.finite_joint_sections (h : HasLocalDiagonalIndex P
   obtain ⟨n, r, hr, -⟩ := hasDiagonalIndex_iff.mp (hasLocalDiagonalIndex_iff.mp h x)
   rw [hasDiagonalRank_iff_moduleSpecΓ] at hr
   have := hr.finite
-  exact Module.Finite.of_injective _ (Submodule.inclusion_injective
-    (show (J K x) ≤ ⨅ i, (F K x) i (-(n : ℤ)) from
-      iInf_mono fun i ↦ iInf_le _ (-(n : ℤ))))
+  rw [← Submodule.intersectionStep_def (F K x) (fun _ ↦ -(n : ℤ))] at this
+  have : _root_.IsNoetherian K ↥(J K x) :=
+    Submodule.isNoetherian_iInf_iInf_of_intersectionStep (fun _ ↦ -(n : ℤ))
+  infer_instance
 
 /-- Two injective operators on the common intersection with an
 infinite-order commutation factor force joint separation. It suffices
