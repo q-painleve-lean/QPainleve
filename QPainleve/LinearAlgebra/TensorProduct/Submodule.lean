@@ -43,7 +43,7 @@ theorem Submodule.mkQ_lTensor_eq_zero_iff {R M S : Type*} [CommRing R]
 
 /-- A scalar identity modulo a smaller submodule extends to the images of both submodules. -/
 theorem Submodule.baseChange_apply_sub_smul_mem {R M : Type*} [CommRing R] [AddCommGroup M]
-    [Module R M] {P Q : Submodule R M} {f : Module.End R M} (S : Type*) [CommRing S]
+    [Module R M] {P Q : Submodule R M} {f : Module.End R M} (S : Type*) [Ring S]
     [Algebra R S] (c : R) (h : ∀ x ∈ P, f x - c • x ∈ Q) {x : S ⊗[R] M}
     (hx : x ∈ P.baseChange S) :
     f.baseChange S x - algebraMap R S c • x ∈ Q.baseChange S := by

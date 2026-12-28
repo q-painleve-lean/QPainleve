@@ -52,16 +52,6 @@ theorem isScalarFlag_intermediate_iff (A : Fin (n + 1) → Submodule R (P.Subquo
     · rw [H.last, intermediate_top]
     · exact fun i ↦ (scalar_intermediate_iff T hp hq (c i) _ _).mpr (H.scalar i)
 
-private theorem coe_interval_symm (h : Q ≤ P) (A : Submodule R (P.Subquotient Q)) :
-    ((iccOrderIsoQuotientOfMapEq (Q.comap P.subtype)
-      (by rw [map_comap_subtype, inf_eq_right.mpr h])).symm A).val = intermediate P Q A := by
-  let e := iccOrderIsoQuotientOfMapEq (Q.comap P.subtype)
-    (show (Q.comap P.subtype).map P.subtype = Q by rw [map_comap_subtype, inf_eq_right.mpr h])
-  rw [← inf_eq_right.mpr (e.symm A).property.2, ← map_comap_subtype, intermediate_def]
-  congr 1
-  ext x
-  exact mem_iccOrderIsoQuotientOfMapEq_symm_apply_iff _ _ A x
-
 /-- Scalar flags on the quotient correspond to scalar flags between
 the given endpoints, with the actual intermediate submodules retained. -/
 def scalarFlagEquiv (h : Q ≤ P) :
@@ -77,13 +67,13 @@ def scalarFlagEquiv (h : Q ≤ P) :
   intro A
   have he : (g A).val = fun i ↦ intermediate P Q (A i) := by
     funext j
-    exact coe_interval_symm h (A j)
+    exact coe_iccOrderIsoQuotientOfMapEq_symm h (A j)
   rw [he, isScalarFlag_intermediate_iff h]
 
 @[simp] theorem scalarFlagEquiv_apply (A : {A // IsScalarFlag (map T hp hq) c d ⊥ ⊤ A})
     (j : Fin (n + 1)) :
     (scalarFlagEquiv T hp hq c d h A).val j = intermediate P Q (A.val j) :=
-  coe_interval_symm h (A.val j)
+  coe_iccOrderIsoQuotientOfMapEq_symm h (A.val j)
 
 @[simp] theorem scalarFlagEquiv_symm_apply (F : {F // IsScalarFlag T c d Q P F})
     (j : Fin (n + 1)) :

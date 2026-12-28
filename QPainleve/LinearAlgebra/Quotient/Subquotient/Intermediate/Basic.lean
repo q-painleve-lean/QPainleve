@@ -62,6 +62,19 @@ theorem intermediate_injective (P Q : Submodule R M) : Function.Injective (inter
     intermediate P Q ⊤ = P := by
   rw [intermediate, comap_top, map_top, range_subtype]
 
+/-- The submodule corresponding to a quotient stage has the prescribed intermediate carrier. -/
+@[simp] theorem coe_iccOrderIsoQuotientOfMapEq_symm (h : Q ≤ P)
+    (A : Submodule R (P.Subquotient Q)) :
+    ((iccOrderIsoQuotientOfMapEq (Q.comap P.subtype)
+      (show (Q.comap P.subtype).map P.subtype = Q by
+        rw [map_comap_subtype, inf_eq_right.mpr h])).symm A).val = intermediate P Q A := by
+  let e := iccOrderIsoQuotientOfMapEq (Q.comap P.subtype)
+    (show (Q.comap P.subtype).map P.subtype = Q by rw [map_comap_subtype, inf_eq_right.mpr h])
+  rw [← inf_eq_right.mpr (e.symm A).property.2, ← map_comap_subtype, intermediate_def]
+  congr 1
+  ext x
+  exact mem_iccOrderIsoQuotientOfMapEq_symm_apply_iff _ _ A x
+
 /-- Testing compatibility of a linear map with two intermediate stages
 amounts to testing its induced map on the two subquotients. -/
 theorem intermediate_le_comap_iff (f : M →ₗ[R] N)
