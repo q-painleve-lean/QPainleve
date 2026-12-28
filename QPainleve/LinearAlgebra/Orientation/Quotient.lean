@@ -40,4 +40,11 @@ def quotientEquivZMod :
         ZMod (Finset.univ.gcd (o.intersectionForm (v i) ∘ v)).natAbs) := by
   erw [quotientEquivZMod, LinearMap.quotientEquivZModOfKerLE_mk]
 
+/-- The class of an integer lifts to that multiple of the oriented complement. -/
+@[simp] theorem quotientEquivZMod_symm_intCast (z : ℤ) :
+    (o.quotientEquivZMod v i hw).symm (z :
+      ZMod (Finset.univ.gcd (o.intersectionForm (v i) ∘ v)).natAbs) =
+      Submodule.Quotient.mk (z • w) := by
+  rw [LinearEquiv.symm_apply_eq, quotientEquivZMod_mk, map_smul, hw, smul_eq_mul, mul_one]
+
 end Orientation

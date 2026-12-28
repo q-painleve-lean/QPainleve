@@ -37,14 +37,6 @@ local notation "Ω" => configurationAction k o v d roots
 local notation "β" i:arg => ofAdd (Orientation.intersectionForm o (v i))
 local notation "φ" i:arg => WeightEvaluation.character D fppfTopology_le_fpqcTopology (β i)
 
-omit [Fintype I] in
-private theorem character_eq_one_iff (i : I) (g : (G).obj.obj (op U)) :
-    (φ i).hom.app (op U) g = 1 ↔ (D).eval U g (β i) = 1 := by
-  erw [WeightEvaluation.character_apply]
-  change ULift.up (GmGrpObjEquiv (hJ := fppfTopology_le_fpqcTopology) U
-    ((D).eval U g (β i))⁻¹) = ULift.up 1 ↔ _
-  rw [ULift.up.injEq, map_inv, inv_eq_one, map_eq_one_iff _ (MulEquiv.injective _)]
-
 private theorem smul_eq_iff (T : (Over B)ᵒᵖ) (g : (G).obj.obj T)
     (x : (Ω).sheaf.obj.obj T) :
     g • x = x ↔ ∀ i, (φ i).hom.app T g = 1 := by
@@ -52,10 +44,8 @@ private theorem smul_eq_iff (T : (Over B)ᵒᵖ) (g : (G).obj.obj T)
   rw [← (sectionCoordinates k o v d roots (op T)).injective.eq_iff, Subtype.ext_iff,
     funext_iff]
   exact forall_congr' fun i ↦ by
-    rw [sectionCoordinates_smul, mul_eq_right, character_eq_one_iff]
-
-local instance : Module.Free ℤ N :=
-  Module.Free.of_basis (Classical.choice ‹Nonempty (Module.Basis (Fin 2) ℤ N)›)
+    rw [sectionCoordinates_smul, mul_eq_right]
+    exact (WeightEvaluation.character_eq_one_iff _ _ _ _ _).symm
 
 private theorem rank_two : Module.finrank ℤ N = 2 := by
   obtain ⟨b⟩ := ‹Nonempty (Module.Basis (Fin 2) ℤ N)›
@@ -65,12 +55,16 @@ private theorem rank_two : Module.finrank ℤ N = 2 := by
 the determinant pairing, without a choice of basis. -/
 def determinantCoordinates (U : Over B) :
     (G).obj.obj (op U) ≃* (Multiplicative N →* Γ(U.left, ⊤)ˣ) :=
+  letI : Module.Free ℤ N :=
+    Module.Free.of_basis (Classical.choice ‹Nonempty (Module.Basis (Fin 2) ℤ N)›)
   ((uliftYonedaGrpObjEquiv (J := fppfTopology.over B) (configurationTorus k N) (op U)).trans
     (schemePointsAlgΓMulEquiv (configurationCharacters N) U)).trans
     (o.intersectionFormEquiv rank_two).symm.toAddEquiv.toMultiplicative.monoidHomCongrLeft
 
 @[simp] theorem determinantCoordinates_apply (g : (G).obj.obj (op U)) (n : N) :
     determinantCoordinates k o U g (ofAdd n) = (D).eval U g (ofAdd (o.intersectionForm n)) := by
+  let : Module.Free ℤ N :=
+    Module.Free.of_basis (Classical.choice ‹Nonempty (Module.Basis (Fin 2) ℤ N)›)
   rw [diagonalizableWeightEvaluation_eval]
   erw [← Orientation.intersectionFormEquiv_apply o rank_two n]
   rfl
@@ -84,12 +78,14 @@ abbrev boundaryKernel (U : Over B) : Subgroup ((G).obj.obj (op U)) :=
 local notation "K" T:arg => boundaryKernel k o v T
 
 omit [Fintype I] in
-private theorem mem_kernel (g : (G).obj.obj (op U)) :
+/-- Membership in the boundary kernel means that every labelled ray has
+trivial determinant coordinate. -/
+theorem mem_boundaryKernel_iff (g : (G).obj.obj (op U)) :
     g ∈ K U ↔ ∀ i, determinantCoordinates k o U g (ofAdd (v i)) = 1 := by
   rw [boundaryKernel, Subgroup.mem_iInf]
   refine forall_congr' fun i ↦ ?_
   rw [determinantCoordinates_apply]
-  exact character_eq_one_iff k o v i g
+  exact WeightEvaluation.character_eq_one_iff _ _ _ _ _
 
 /-- Character group of the diagonalizable group fixing a configuration. -/
 abbrev inertiaCharacters : FGCommGrpCat.{u} :=
@@ -106,7 +102,7 @@ kernel of the characters by which the torus acts on the centers. -/
 def inertiaPointsEquiv (U : Over B) : (U ⟶ (inertiaGroup k v).X) ≃* K U :=
   (schemePointsAlgΓMulEquiv (inertiaCharacters v) U).trans
     (CharacterTorus.stabilizerEquiv v (determinantCoordinates k o U) (K U)
-      (mem_kernel k o v)).symm
+      (mem_boundaryKernel_iff k o v)).symm
 
 /-- Evaluation on a lattice vector is evaluation of the inertia point
 at its class in the quotient. -/
@@ -116,7 +112,7 @@ at its class in the quotient. -/
         (ofAdd (Submodule.Quotient.mk n : Q)) := by
   rw [← determinantCoordinates_apply]
   exact CharacterTorus.stabilizerEquiv_symm_apply v (determinantCoordinates k o U) (K U)
-    (mem_kernel k o v) _ n
+    (mem_boundaryKernel_iff k o v) _ n
 
 variable {V : Over (Spec (CommRingCat.of k))}
 

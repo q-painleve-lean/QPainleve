@@ -48,12 +48,35 @@ theorem inertiaRootEquiv_apply (a : Aut A) :
         ((inertiaEquiv k o v d roots A).symm a)
         (ofAdd (Submodule.Quotient.mk w : Q)) := by
   have he : (o.quotientEquivZMod v i hw).symm 1 = (Submodule.Quotient.mk w : Q) := by
-    apply (o.quotientEquivZMod v i hw).symm_apply_eq.mpr
-    rw [Orientation.quotientEquivZMod_mk, hw, Int.cast_one]
+    simpa only [Int.cast_one, one_smul] using o.quotientEquivZMod_symm_intCast v i hw 1
   apply Units.ext
   rw [inertiaRootEquiv, MulEquiv.trans_apply, RootsOfUnityGroup.characterMulEquivRootsOfUnity_apply,
     ← he]
   rfl
+
+/-- Evaluation on a lattice vector raises the root coordinate to its determinant degree. -/
+theorem inertiaRootEquiv_eval (a : Aut A) (x : N) :
+    schemePointsAlgΓMulEquiv (inertiaCharacters v) U
+      ((inertiaEquiv k o v d roots A).symm a) (ofAdd (Submodule.Quotient.mk x : Q)) =
+      (inertiaRootEquiv k o v d roots A i hw a : Γ(U.left, ⊤)ˣ) ^ o.intersectionForm (v i) x := by
+  have he := o.quotientEquivZMod_symm_intCast v i hw (o.intersectionForm (v i) x)
+  rw [← o.quotientEquivZMod_mk v i hw x, LinearEquiv.symm_apply_apply] at he
+  have hs : ofAdd (Submodule.Quotient.mk x : Q) =
+      ofAdd (Submodule.Quotient.mk w : Q) ^ o.intersectionForm (v i) x := by
+    rw [← ofAdd_zsmul, he]
+    rfl
+  rw [inertiaRootEquiv_apply]
+  erw [hs, map_zpow]
+  rfl
+
+/-- The automorphism attached to a root acts on each lattice vector by its
+determinant power, including over a nonreduced base. -/
+theorem inertiaRootEquiv_symm_eval (ζ : rootsOfUnity n Γ(U.left, ⊤)) (x : N) :
+    schemePointsAlgΓMulEquiv (inertiaCharacters v) U
+      ((inertiaEquiv k o v d roots A).symm ((inertiaRootEquiv k o v d roots A i hw).symm ζ))
+      (ofAdd (Submodule.Quotient.mk x : Q)) =
+      (ζ : Γ(U.left, ⊤)ˣ) ^ o.intersectionForm (v i) x := by
+  rw [inertiaRootEquiv_eval k o v d roots A i hw, MulEquiv.apply_symm_apply]
 
 /-- Different complements give the same isomorphism. -/
 theorem inertiaRootEquiv_eq {w' : N} (hw' : o.intersectionForm (v i) w' = 1) :

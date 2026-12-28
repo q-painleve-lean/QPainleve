@@ -117,6 +117,13 @@ theorem character_one (T : Over S) (g : G.obj.obj (op T)) :
   simp only [character_apply, map_one, inv_one]
   rfl
 
+/-- A character is trivial at a section exactly when its weight evaluates to one. -/
+theorem character_eq_one_iff (m : M) (T : Over S) (g : G.obj.obj (op T)) :
+    (χ.character hJ m).hom.app (op T) g = 1 ↔ χ.eval T g m = 1 := by
+  rw [character_apply]
+  change ULift.up (GmGrpObjEquiv (hJ := hJ) T (χ.eval T g m)⁻¹) = ULift.up 1 ↔ _
+  rw [ULift.up.injEq, map_inv, inv_eq_one, map_eq_one_iff _ (MulEquiv.injective _)]
+
 variable (hZ : zariskiTopology ≤ J) (m : M) (P : Sheaf.Torsor G)
 
 /-- The line of weight `m` associated to the torsor, without a choice of origin. -/

@@ -59,4 +59,10 @@ def quotientEquivZModOfKerLE :
     LinearMap.quotKerEquivOfSurjective_apply_mk]
   rfl
 
+/-- The inverse sends a reduced functional value to the class of its argument. -/
+@[simp] theorem quotientEquivZModOfKerLE_symm_intCast (x : N) :
+    (quotientEquivZModOfKerLE f v hf hk).symm (f x : ZMod (g).natAbs) =
+      Submodule.Quotient.mk x := by
+  rw [LinearEquiv.symm_apply_eq, quotientEquivZModOfKerLE_mk]
+
 end LinearMap
