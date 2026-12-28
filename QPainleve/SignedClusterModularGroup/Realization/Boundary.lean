@@ -17,8 +17,8 @@ public import QPainleve.AlgebraicGeometry.SurfacePair.Classes
 The generic points of a numbered nodal Cartier boundary give prime divisor classes
 in the marked Picard lattice. A pair isomorphism acts forward on those points and
 pulls their classes back along the inverse permutation. Thus a geometric realization
-between fibers of a fixed boundary marking gives a signed boundary isometry, or a
-boundary rotation when the action preserves orientation.
+between fibers of a fixed boundary marking gives a dihedral boundary isometry.
+Forgetting the rotation gives its signed action.
 
 The pullback calculation uses `LineBundleClass.pullback_primeDivisorClass_mapOfIsOpenImmersion`
 on the ambient surface isomorphism. The pullback along a toric contraction gives
@@ -121,54 +121,87 @@ theorem picard_apply_boundaryClass (j : ZMod n) :
   have h := A.picard_boundaryClass c j
   rwa [hmark, hmark, cycleVertexPerm_inv_apply, ← A.orientation_def, ← A.boundaryPerm_def] at h
 
+open MulOpposite DihedralBoundaryIsometryGroup
+
 include hmark in
-/-- For a fixed marked boundary, the Picard pullback together with the branch orientation
-of a geometric self-realization belongs to the signed boundary isometry group. -/
-theorem picard_mem_signedBoundaryIsometryGroup :
-    (B₀.isometryGroupEquivIsometryEquiv.symm A.picard, A.orientation) ∈
-      signedBoundaryIsometryGroup B₀ D := by
-  refine (mem_signedBoundaryIsometryGroup_iff B₀ D).2
-    ⟨-(A.orientation • A.boundaryPerm 0), fun j ↦ ?_⟩
-  simpa only [LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv_symm, sub_eq_add_neg,
-    smul_add, smul_neg] using A.picard_apply_boundaryClass D hmark j
+/-- The full action of a self-realization keeps the permutation of ordered branches
+even when distinct components have the same marked class. -/
+def toDihedralBoundaryIsometry : dihedralBoundaryIsometryGroup B₀ D := by
+  refine ⟨(op (B₀.isometryGroupEquivIsometryEquiv.symm A.picard), A.boundaryAction),
+    (mem_dihedralBoundaryIsometryGroup_iff B₀ D).mpr fun j ↦ ?_⟩
+  obtain ⟨c⟩ := nonempty_centerPoint C₀
+  have h := A.picard_boundaryClass c (cycleVertexPerm A.boundaryAction j)
+  rw [hmark, hmark, ← Equiv.Perm.mul_apply, ← map_mul, inv_mul_cancel, map_one,
+    Equiv.Perm.one_apply] at h
+  simpa only [unop_op, LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv_symm] using h
+
+@[simp]
+theorem coe_toDihedralBoundaryIsometry :
+    (A.toDihedralBoundaryIsometry D hmark).val =
+      (op (B₀.isometryGroupEquivIsometryEquiv.symm A.picard), A.boundaryAction) := (rfl)
+
+include hmark in
+/-- Forgetting the rotation recovers the signed Picard action of a self-realization. -/
+def toSignedBoundaryIsometry : signedBoundaryIsometryGroup B₀ D :=
+  (toSigned B₀ D (A.toDihedralBoundaryIsometry D hmark)).unop
+
+/-- The signed action is the image of the numbered action under the orientation character. -/
+theorem op_toSignedBoundaryIsometry :
+    op (A.toSignedBoundaryIsometry D hmark) =
+      toSigned B₀ D (A.toDihedralBoundaryIsometry D hmark) := (rfl)
+
+@[simp]
+theorem coe_toSignedBoundaryIsometry :
+    (↑(A.toSignedBoundaryIsometry D hmark) : B₀.isometryGroup × ℤˣ) =
+      (B₀.isometryGroupEquivIsometryEquiv.symm A.picard, A.orientation) := by
+  rw [toSignedBoundaryIsometry, coe_toSigned, coe_toDihedralBoundaryIsometry, A.orientation_def]
+  rfl
 
 include hmark in
 /-- An orientation-preserving geometric self-realization of a fixed marked boundary
 acts by a boundary rotation on the Picard lattice. -/
 theorem picard_mem_boundaryRotationGroup (hpos : A.orientation = 1) :
     B₀.isometryGroupEquivIsometryEquiv.symm A.picard ∈ boundaryRotationGroup B₀ D := by
-  have h := A.picard_mem_signedBoundaryIsometryGroup D hmark
-  rw [hpos] at h
+  have h := (A.toSignedBoundaryIsometry D hmark).property
+  rw [coe_toSignedBoundaryIsometry, hpos] at h
   simpa only [mem_boundaryRotationGroup_iff, mem_signedBoundaryIsometryGroup_iff, one_smul] using h
 
 include hmark in
-/-- The signed Picard action of a geometric self-realization in a fixed boundary marking. -/
-def toSignedBoundaryIsometry : signedBoundaryIsometryGroup B₀ D :=
-  ⟨(B₀.isometryGroupEquivIsometryEquiv.symm A.picard, A.orientation),
-    A.picard_mem_signedBoundaryIsometryGroup D hmark⟩
-
 @[simp]
-theorem coe_toSignedBoundaryIsometry :
-    (↑(A.toSignedBoundaryIsometry D hmark) : B₀.isometryGroup × ℤˣ) =
-      (B₀.isometryGroupEquivIsometryEquiv.symm A.picard, A.orientation) :=
-  (rfl)
+theorem toDihedralBoundaryIsometry_refl :
+    (GeometricRealization.refl P).toDihedralBoundaryIsometry D hmark = 1 := by
+  apply Subtype.ext
+  rw [coe_toDihedralBoundaryIsometry, Subgroup.coe_one]
+  refine Prod.ext (unop_injective ?_) (refl_boundaryAction P)
+  apply Subtype.ext
+  refine LinearEquiv.ext fun a ↦ ?_
+  simp only [unop_op, refl_picard, LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv_symm]
+  rfl
 
 include hmark in
 @[simp]
 theorem toSignedBoundaryIsometry_refl :
     (GeometricRealization.refl P).toSignedBoundaryIsometry D hmark = 1 := by
-  apply Subtype.ext
-  rw [coe_toSignedBoundaryIsometry, Subgroup.coe_one]
-  refine Prod.ext ?_ ?_
-  · apply Subtype.ext
-    refine LinearEquiv.ext fun a ↦ ?_
-    simp only [refl_picard, LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv_symm]
-    rfl
-  · simp [orientation_def]
+  rw [toSignedBoundaryIsometry, toDihedralBoundaryIsometry_refl, map_one, unop_one]
 
 variable [PreirreducibleSpace T₀.left]
   {C₁ : T₀.left.PartialMap T₀.left} [IsDominant C₁.hom] [C₁.IsOver T₀.hom T₀.hom]
   {F₁ : X₀ ⤏ X₀} [F₁.IsDominant]
+
+include hmark in
+/-- Dihedral actions compose in the order of the forward maps. -/
+@[simp]
+theorem toDihedralBoundaryIsometry_comp (A' : GeometricRealization P P C₁ F₁) :
+    (A.comp A').toDihedralBoundaryIsometry D hmark =
+      A'.toDihedralBoundaryIsometry D hmark * A.toDihedralBoundaryIsometry D hmark := by
+  apply Subtype.ext
+  simp only [coe_toDihedralBoundaryIsometry, Subgroup.coe_mul, Prod.mk_mul_mk]
+  refine Prod.ext (unop_injective ?_) (A.comp_boundaryAction A')
+  apply Subtype.ext
+  refine LinearEquiv.ext fun a ↦ ?_
+  simp only [unop_mul, unop_op, comp_picard, Subgroup.coe_mul, mul_apply_eq_comp,
+    LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv_symm]
+  rfl
 
 include hmark in
 /-- Signed Picard actions compose by pullback, with the first geometric map's action
@@ -177,14 +210,7 @@ on the left of the product. -/
 theorem toSignedBoundaryIsometry_comp (A' : GeometricRealization P P C₁ F₁) :
     (A.comp A').toSignedBoundaryIsometry D hmark =
       A.toSignedBoundaryIsometry D hmark * A'.toSignedBoundaryIsometry D hmark := by
-  apply Subtype.ext
-  simp only [coe_toSignedBoundaryIsometry, Subgroup.coe_mul, Prod.mk_mul_mk]
-  refine Prod.ext ?_ ((A.comp_orientation A').trans (mul_comm _ _))
-  apply Subtype.ext
-  refine LinearEquiv.ext fun a ↦ ?_
-  simp only [comp_picard, Subgroup.coe_mul, mul_apply_eq_comp,
-    LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv_symm]
-  rfl
+  simp only [toSignedBoundaryIsometry, toDihedralBoundaryIsometry_comp, map_mul, unop_mul]
 
 end GeometricRealization
 

@@ -16,8 +16,9 @@ import QPainleve.SignedClusterModularGroup.Realization.SignedWord
 # Descent of the Picard action of cluster loops
 
 For a fixed marked toric presentation, geometric realizations of cluster loops induce
-a homomorphism from the opposite point-map group to the signed boundary isometry group.
-The action on a representative is computed by any geometric realization. For
+a homomorphism on point maps retaining the full dihedral action, including rotations
+invisible on repeated boundary classes. Its projection to the signed boundary isometry
+group acts on the opposite group of point maps by Picard pullback. For
 orientation-preserving realizations the action takes values in the boundary rotations.
 A signed Picard equivalence whose sign kernel is the unsigned subgroup restricts to
 the Picard equivalence with the boundary rotations.
@@ -161,66 +162,88 @@ local notation "asIsometry[" B "]" =>
 open SignedBoundaryIsometryGroup
 
 include hmark hc hι hindex in
-private theorem signedAction_eq_of_xMap_eq
+private theorem dihedralAction_eq_of_xMap_eq
     {C C' : T₀.left.PartialMap T₀.left} [IsDominant C.hom] [IsDominant C'.hom]
     [C.IsOver T₀.hom T₀.hom] [C'.IsOver T₀.hom T₀.hom]
     {F F' : X[k₀,r] ⤏ X[k₀,r]} [F.IsDominant] [F'.IsDominant]
     (R : GeometricRealization P P C F) (R' : GeometricRealization P P C' F') (h : F = F')
     (hC : Models[C]) (hC' : Models[C']) :
-    R.toSignedBoundaryIsometry D hmark = R'.toSignedBoundaryIsometry D hmark := by
+    R.toDihedralBoundaryIsometry D hmark = R'.toDihedralBoundaryIsometry D hmark := by
   obtain ⟨hpic, hbranch⟩ := R.marked_actions_eq_of_xMap_eq R' h hc hι hindex centers hC hC'
   apply Subtype.ext
-  simp only [coe_toSignedBoundaryIsometry, hpic, orientation_def, hbranch]
+  simp only [coe_toDihedralBoundaryIsometry, hpic, hbranch]
 
 variable [PreirreducibleSpace T₀.left]
 
 section LoopMap
 
-variable {M : Type} [Monoid M]
+variable {M : Type*} [Monoid M]
+  (toLoop : M →* End (Prefunctor.obj (Paths.of (SkewExchangeMatrix (Fin r))) E))
+  (C : M → T₀.left.PartialMap T₀.left)
+  [∀ w : M, IsDominant (C w).hom] [∀ w : M, (C w).IsOver T₀.hom T₀.hom]
+  (R : ∀ w : M, GeometricRealization P P (C w)
+    (Quiver.Path.xRationalMap (B := E) (C := E) k₀ (word(toLoop w))))
+  (hC : ∀ w, HasToricTargetModels (b := b) (s := s) (hΦ := hΦ) (T := T) (origin := origin)
+    (ι := ι) (P₁ := P) centers (C w))
 
-private noncomputable def loopSignedAction
-    (toLoop : M →* Loops[E]) (C : M → T₀.left.PartialMap T₀.left)
-    [∀ w : M, IsDominant (C w).hom] [∀ w : M, (C w).IsOver T₀.hom T₀.hom]
-    (R : ∀ w : M, GeometricRealization P P (C w) xMap[E,toLoop w])
-    (hC : ∀ w, Models[C w]) :
-    Mᵐᵒᵖ →* signedBoundaryIsometryGroup B D :=
-  MonoidHom.mk' (fun w ↦ (R w.unop).toSignedBoundaryIsometry D hmark) fun w v ↦ by
-    -- Opposite loop multiplication executes the left word first.
-    have h : xMap[E,toLoop (v.unop * w.unop)] =
-        (xMap[E,toLoop w.unop]).comp (xMap[E,toLoop v.unop]) := by
+private noncomputable def loopDihedralAction :
+    M →* dihedralBoundaryIsometryGroup B D :=
+  MonoidHom.mk' (fun w ↦ (R w).toDihedralBoundaryIsometry D hmark) fun v w ↦ by
+    -- Loop multiplication executes the right word first.
+    have h : xMap[E,toLoop (v * w)] =
+        (xMap[E,toLoop w]).comp (xMap[E,toLoop v]) := by
       rw [map_mul toLoop]
       exact Quiver.Path.xRationalMap_comp k₀ _ _
-    exact (signedAction_eq_of_xMap_eq D hmark hc hι hindex
-      (R (v.unop * w.unop)) ((R w.unop).comp (R v.unop)) h
-        (hC (v.unop * w.unop)) ((hC v.unop).comp (C w.unop))).trans
-      ((R w.unop).toSignedBoundaryIsometry_comp D hmark (R v.unop))
+    exact (dihedralAction_eq_of_xMap_eq D hmark hc hι hindex
+      (R (v * w)) ((R w).comp (R v)) h
+        (hC (v * w)) ((hC v).comp (C w))).trans
+      ((R w).toDihedralBoundaryIsometry_comp D hmark (R v))
 
-include hmark hc hι hindex in
-private theorem exists_signedAction_of_loopMap {G : Type} [Monoid G]
-    (toLoop : M →* Loops[E]) (C : M → T₀.left.PartialMap T₀.left)
-    [∀ w : M, IsDominant (C w).hom] [∀ w : M, (C w).IsOver T₀.hom T₀.hom]
-    (R : ∀ w : M, GeometricRealization P P (C w) xMap[E,toLoop w])
-    (hC : ∀ w, Models[C w]) (eval : M →* G) (heval : Function.Surjective eval)
-    (hmap : ∀ w v, eval w = eval v → xMap[E,toLoop w] = xMap[E,toLoop v]) :
+variable {G : Type*} [Monoid G] (eval : M →* G) (heval : Function.Surjective eval)
+  (hmap : ∀ w v, eval w = eval v →
+    Quiver.Path.xRationalMap (B := E) (C := E) k₀ (word(toLoop w)) =
+      Quiver.Path.xRationalMap (B := E) (C := E) k₀ (word(toLoop v)))
+
+include hmark hc hι hindex R hC heval hmap
+
+/-- Realized loops descend uniquely to their point maps with both Picard pullback
+and the entire forward dihedral action. The evaluation may be any monoid quotient
+of the loops for which equal values induce equal rational maps. No injectivity of
+the numbered boundary classes or prescribed orientation character is required. -/
+theorem existsUnique_dihedralAction_of_loopMap :
+    ∃! ρ : G →* dihedralBoundaryIsometryGroup B D, ∀ (w : M),
+      ∀ {C' : T₀.left.PartialMap T₀.left} [IsDominant C'.hom] [C'.IsOver T₀.hom T₀.hom]
+        (R' : GeometricRealization P P C' xMap[E,toLoop w]), Models[C'] →
+        ρ (eval w) = R'.toDihedralBoundaryIsometry D hmark := by
+  let f := loopDihedralAction D hmark hc hι hindex toLoop C R hC
+  have hker : Con.ker eval ≤ Con.ker f := by
+    intro w v hwv
+    exact (Con.ker_rel f).mpr (dihedralAction_eq_of_xMap_eq D hmark hc hι hindex
+      (R w) (R v) (hmap w v ((Con.ker_rel eval).mp hwv)) (hC w) (hC v))
+  let e := Con.quotientKerEquivOfSurjective eval heval
+  let ρ := ((Con.ker eval).lift f hker).comp e.symm.toMonoidHom
+  have hρ (w : M) : ρ (eval w) = (R w).toDihedralBoundaryIsometry D hmark := by
+    have he : e (w : (Con.ker eval).Quotient) = eval w := Con.kerLift_mk (f := eval) w
+    rw [← he, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
+      MulEquiv.symm_apply_apply, Con.lift_coe]
+    rfl
+  refine ⟨ρ, fun w _ _ _ R' hC' ↦ (hρ w).trans ?_, fun ρ' hρ' ↦ MonoidHom.ext fun g ↦ ?_⟩
+  · exact dihedralAction_eq_of_xMap_eq D hmark hc hι hindex (R w) R' rfl (hC w) hC'
+  · obtain ⟨w, rfl⟩ := heval g
+    exact (hρ' w (R w) (hC w)).trans (hρ w).symm
+
+private theorem exists_signedAction_of_loopMap :
     ∃ ρ : Gᵐᵒᵖ →* signedBoundaryIsometryGroup B D, ∀ (w : M),
       ∀ {C' : T₀.left.PartialMap T₀.left} [IsDominant C'.hom] [C'.IsOver T₀.hom T₀.hom]
         (R' : GeometricRealization P P C' xMap[E,toLoop w]), Models[C'] →
         ρ (op (eval w)) = R'.toSignedBoundaryIsometry D hmark := by
-  let f := loopSignedAction D hmark hc hι hindex toLoop C R hC
-  let q := eval.op
-  have hq : Function.Surjective q := op_surjective.comp (heval.comp unop_surjective)
-  have hker : Con.ker q ≤ Con.ker f := by
-    intro w v hwv
-    have he := congrArg unop ((Con.ker_rel q).mp hwv)
-    exact (Con.ker_rel f).mpr (signedAction_eq_of_xMap_eq D hmark hc hι hindex
-      (R w.unop) (R v.unop) (hmap w.unop v.unop he) (hC w.unop) (hC v.unop))
-  let e := Con.quotientKerEquivOfSurjective q hq
-  refine ⟨((Con.ker q).lift f hker).comp e.symm.toMonoidHom, fun w C' _ _ R' hC' ↦ ?_⟩
-  have he : e (op w : (Con.ker q).Quotient) = op (eval w) :=
-    Con.kerLift_mk (f := q) (op w)
-  rw [MonoidHom.comp_apply, ← he, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply,
-    Con.lift_coe]
-  exact signedAction_eq_of_xMap_eq D hmark hc hι hindex (R w) R' rfl (hC w) hC'
+  obtain ⟨ρ, hρ, _⟩ := existsUnique_dihedralAction_of_loopMap D hmark hc hι hindex toLoop C R hC
+    eval heval hmap
+  let ψ := (DihedralBoundaryIsometryGroup.toSigned B D).comp ρ
+  refine ⟨(MulEquiv.opOp _).symm.toMonoidHom.comp ψ.op, fun w _ _ _ R' hC' ↦ ?_⟩
+  apply op_injective
+  change DihedralBoundaryIsometryGroup.toSigned B D (ρ (eval w)) = _
+  rw [hρ w R' hC', op_toSignedBoundaryIsometry]
 
 end LoopMap
 
