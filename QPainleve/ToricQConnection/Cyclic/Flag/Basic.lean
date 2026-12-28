@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Step
+public import QPainleve.Algebra.Module.Submodule.Pointwise.Scalar
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 
 /-! # Ordered scalar flags at one cyclic end

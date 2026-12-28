@@ -76,17 +76,14 @@ whole flag and multiplies each boundary value by the same power of p. -/
 theorem shift (n : ℤ) :
     HasCyclicFlag p z F m a u v (fun i ↦ (↑(p ^ n) : R) * t i) d
       ((T) ^ n • L) (fun l ↦ (T) ^ n • C l) := by
-  refine ⟨h.relation, ⟨h.cyclic.bezout, ?_, ?_⟩, ?_⟩
-  · exact turn_smul_parameter (smulOfUnit_commute p z) (smulOfUnit_commute p F)
-      h.relation (smulOfUnit_smul p _) h.cyclic.bezout h.cyclic.turn n
-  · rw [← mul_smul, ← zpow_one_add]
-    exact h.cyclic.antitone (show n ≤ 1 + n by omega)
-  · have e : (m : ℤ) * (u * n) + a * (v * n) = n := by
-      rw [← mul_assoc, ← mul_assoc, ← add_mul, h.cyclic.bezout, one_mul]
-    have H := h.translate (u * n) (v * n)
-    simp only [h.translate_eq, e, add_comm n κ, zpow_add _ κ, Units.val_mul, mul_assoc] at H
-    rw [← mul_smul, ← zpow_one_add, add_comm 1 n]
-    exact H
+  refine ⟨h.relation, h.cyclic.shift (smulOfUnit_commute p z) (smulOfUnit_commute p F)
+    h.relation (smulOfUnit_smul p _) n, ?_⟩
+  have e : (m : ℤ) * (u * n) + a * (v * n) = n := by
+    rw [← mul_assoc, ← mul_assoc, ← add_mul, h.cyclic.bezout, one_mul]
+  have H := h.translate (u * n) (v * n)
+  simp only [h.translate_eq, e, add_comm n κ, zpow_add _ κ, Units.val_mul, mul_assoc] at H
+  rw [← mul_smul, ← zpow_one_add, add_comm 1 n]
+  exact H
 
 end HasCyclicFlag
 

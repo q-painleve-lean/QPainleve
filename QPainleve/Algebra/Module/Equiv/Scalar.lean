@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Module.Equiv.Basic
+import QPainleve.Algebra.Group.OrderedMonomial.Basic
 
 /-! # Scalar automorphisms in products of linear equivalences -/
 
@@ -34,8 +35,7 @@ theorem smulOfUnit_mul (a b : Rˣ) :
 theorem smulOfUnit_ordered (a b : Rˣ) (e g : M ≃ₗ[R] M) (i j : ℤ) :
     (smulOfUnit a * e) ^ i * (smulOfUnit b * g) ^ j =
       smulOfUnit (a ^ i * b ^ j) * (e ^ i * g ^ j) := by
-  rw [(smulOfUnit_commute a e).mul_zpow, (smulOfUnit_commute b g).mul_zpow,
-    smulOfUnit_zpow, smulOfUnit_zpow, smulOfUnit_mul, mul_assoc,
-    ← mul_assoc (e ^ i), (smulOfUnit_commute (b ^ j) (e ^ i)).symm.eq, mul_assoc, mul_assoc]
+  simpa only [smulOfUnit_zpow, smulOfUnit_mul] using
+    (smulOfUnit_commute a e).ordered_rescale (smulOfUnit_commute b g) (smulOfUnit_commute b e) i j
 
 end LinearEquiv

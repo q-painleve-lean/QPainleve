@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Group.OrderedMonomial.Action
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Intertwine
-public import QPainleve.Algebra.Module.Submodule.Pointwise.Scalar
 import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.Algebra.Group.MonomialFiber
 
@@ -40,6 +39,17 @@ structure HasCyclicStep (z F : G) (m : ℕ) (a u v : ℤ) (L : X) : Prop where
   /-- The parameter takes the lattice into itself. -/
   step : (z ^ u * F ^ v) • L ≤ L
 
+/-- Changing the frames of the two operators leaves the cyclic lattice
+conditions unchanged when each factor fixes the lattice. -/
+theorem hasCyclicStep_rescale_iff {b c z F : G} {m : ℕ} {a u v : ℤ} {L : X}
+    (hbz : Commute b z) (hbF : Commute b F) (hcz : Commute c z) (hcF : Commute c F)
+    (hb : b • L = L) (hc : c • L = L) :
+    HasCyclicStep (b * z) (c * F) m a u v L ↔ HasCyclicStep z F m a u v L := by
+  have e (i j : ℤ) : ((b * z) ^ i * (c * F) ^ j) • L = (z ^ i * F ^ j) • L := by
+    simpa only [zpow_one] using ordered_rescale_zpow_smul hbz hbF hcz hcF hb hc i j 1
+  exact ⟨fun h ↦ ⟨h.bezout, (e _ _).symm.trans h.turn, (e _ _).ge.trans h.step⟩,
+    fun h ↦ ⟨h.bezout, (e _ _).trans h.turn, (e _ _).le.trans h.step⟩⟩
+
 namespace HasCyclicStep
 
 variable {p z F : G} {m : ℕ} {a u v : ℤ} {L : X} (c : HasCyclicStep z F m a u v L)
@@ -64,6 +74,15 @@ include hz hf h hp
 theorem turn_parameter :
     (z ^ (-a) * F ^ (m : ℤ)) • ((z ^ u * F ^ v) • L) = (z ^ u * F ^ v) • L := by
   simpa only [zpow_one] using turn_smul_parameter hz hf h hp c.bezout c.turn 1
+
+/-- Starting at any translate of the parameter chain gives another cyclic step. -/
+theorem shift [CovariantClass G X HSMul.hSMul LE.le] (n : ℤ) :
+    HasCyclicStep z F m a u v ((z ^ u * F ^ v) ^ n • L) where
+  bezout := c.bezout
+  turn := turn_smul_parameter hz hf h hp c.bezout c.turn n
+  step := by
+    rw [← mul_smul, ← zpow_one_add]
+    exact c.antitone (show n ≤ 1 + n by omega)
 
 /-- The period is the image by the variable, even though the operators
 themselves differ by a unit and a power of the turn. -/
@@ -157,18 +176,5 @@ theorem inf_ker : HasCyclicStep z F m a u v (P ⊓ LinearMap.ker f) :=
       (fun _ hx ↦ MulAction.injective F' (hx.trans (smul_zero _).symm)) S).symm)
 
 end HasCyclicStep
-
-open LinearEquiv Submodule in
-/-- Changing the frames of the two operators leaves the cyclic lattice
-conditions unchanged, without requiring the commutation relation. -/
-theorem hasCyclicStep_rescale_iff {S N : Type*} [CommSemiring S] [AddCommMonoid N] [Module S N]
-    {z F : N ≃ₗ[S] N} {m : ℕ} {a u v : ℤ} {L : Submodule S N} (b c : Sˣ) :
-    HasCyclicStep (smulOfUnit b * z) (smulOfUnit c * F) m a u v L ↔
-      HasCyclicStep z F m a u v L := by
-  have e (i j : ℤ) :
-      ((smulOfUnit b * z) ^ i * (smulOfUnit c * F) ^ j) • L = (z ^ i * F ^ j) • L := by
-    simpa only [zpow_one] using ordered_smulOfUnit_zpow_smul b c z F i j 1 L
-  exact ⟨fun h ↦ ⟨h.bezout, (e _ _).symm.trans h.turn, (e _ _).ge.trans h.step⟩,
-    fun h ↦ ⟨h.bezout, (e _ _).trans h.turn, (e _ _).le.trans h.step⟩⟩
 
 end QPainleve.ToricQConnection

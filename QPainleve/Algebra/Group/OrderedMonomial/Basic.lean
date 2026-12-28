@@ -16,6 +16,13 @@ open scoped commutatorElement
 
 namespace Commute
 
+/-- Rescaling both generators factors their powers out of an ordered monomial.
+The two scaling elements need not commute with each other. -/
+theorem ordered_rescale {G : Type*} [Group G] {b c z F : G}
+    (hbz : Commute b z) (hcF : Commute c F) (hcz : Commute c z) (i j : ℤ) :
+    (b * z) ^ i * (c * F) ^ j = (b ^ i * c ^ j) * (z ^ i * F ^ j) := by
+  rw [hbz.mul_zpow, hcF.mul_zpow, (hcz.zpow_zpow j i).symm.mul_mul_mul_comm]
+
 variable {G : Type*} [Group G] {p z F : G}
     (hz : Commute p z) (hf : Commute p F) (h : F * z = p * z * F)
 

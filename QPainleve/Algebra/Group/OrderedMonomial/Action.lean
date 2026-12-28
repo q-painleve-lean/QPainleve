@@ -26,6 +26,20 @@ variable {H X : Type*} [Group H] [MulAction H X] {p z F : H} {L : X}
     (hz : Commute p z) (hf : Commute p F) (h : F * z = p * z * F)
     (hp : p • L = L)
 
+/-- Rescaling the generators by commuting symmetries of a point preserves
+all its translates by powers of ordered monomials. -/
+theorem ordered_rescale_zpow_smul {b c : H} (hbz : Commute b z) (hbF : Commute b F)
+    (hcz : Commute c z) (hcF : Commute c F) (hb : b • L = L) (hc : c • L = L)
+    (i j n : ℤ) :
+    ((b * z) ^ i * (c * F) ^ j) ^ n • L = (z ^ i * F ^ j) ^ n • L := by
+  have he := ((hbz.zpow_zpow i i).mul_right (hbF.zpow_zpow i j)).mul_left
+    ((hcz.zpow_zpow j i).mul_right (hcF.zpow_zpow j j))
+  have hs : (b ^ i * c ^ j) • L = L := by
+    rw [mul_smul, mem_fixedBy.mp (mem_fixedBy_zpow (mem_fixedBy.mpr hc) j),
+      mem_fixedBy.mp (mem_fixedBy_zpow (mem_fixedBy.mpr hb) i)]
+  rw [hbz.ordered_rescale hcF hcz, he.mul_zpow, (he.zpow_zpow n n).eq, mul_smul,
+    mem_fixedBy.mp (mem_fixedBy_zpow (mem_fixedBy.mpr hs) n)]
+
 include hz hf hp in
 /-- Central corrections on the orbit of the lattice may be removed
 without assuming a trivial action on the whole space. -/

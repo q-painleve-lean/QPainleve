@@ -55,7 +55,10 @@ values by the character of the turn, with the same intermediate steps. -/
 theorem rescale (b c : Rˣ) :
     HasCyclicFlag p (smulOfUnit b * z) (smulOfUnit c * F) m a u v
       (fun i ↦ (↑(b ^ (-a) * c ^ (m : ℤ)) : R) * t i) d L C := by
-  refine ⟨?_, (hasCyclicStep_rescale_iff b c).mpr h.cyclic, ?_⟩
+  have hs := (hasCyclicStep_rescale_iff (smulOfUnit_commute b z) (smulOfUnit_commute b F)
+    (smulOfUnit_commute c z) (smulOfUnit_commute c F)
+    (smulOfUnit_smul b L) (smulOfUnit_smul c L)).mpr h.cyclic
+  refine ⟨?_, hs, ?_⟩
   · ext x
     have H := DFunLike.congr_fun h.relation x
     change F (z x) = (p : R) • z (F x) at H
