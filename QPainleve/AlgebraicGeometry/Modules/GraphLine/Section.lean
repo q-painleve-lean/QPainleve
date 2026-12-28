@@ -21,7 +21,7 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X S : Scheme.{u}} {f : X ⟶ S} (s t : SplitEpi f)
 
-variable [IsSeparated f]
+variable [IsAffineHom s.section_] [IsClosedImmersion t.section_]
 
 /-- An isomorphism between the direct image of a line on a section
 and any module pushed forward from another section forces equality
@@ -29,8 +29,6 @@ of the sections over the original base. -/
 theorem eq_of_iso_pushforward_line (L : InvertibleSheaf S) {M : S.Modules}
     (e : (pushforward s.section_).obj L.obj ≅ (pushforward t.section_).obj M) :
     s = t := by
-  have := s.section_.isClosedImmersion_of_comp_eq_id s.id
-  have := t.section_.isClosedImmersion_of_comp_eq_id t.id
   ext
   exact ((t.section_.ker_le_ker_iff_of_comp_eq_id s.section_ t.id s.id).mp
     (s.section_.ker_le_of_iso_pushforward_line L t.section_ e)).symm

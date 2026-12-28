@@ -64,10 +64,10 @@ def graphLinePushforwardIso :
   rfl
 
 instance graphLine_faithful : (graphLine f).Faithful := by
-  have sndFaithful :
-      (CategoryTheory.Prod.snd (Discrete (SplitEpi f)) (Core (InvertibleSheaf S))).Faithful :=
-    ⟨fun h ↦ Prod.hom_ext (Subsingleton.elim _ _) h⟩
-  exact Functor.Faithful.of_comp_iso (graphLinePushforwardIso f)
+  have (s : SplitEpi f) : IsImmersion s.section_ :=
+    s.section_.isImmersion_of_comp_eq_id s.id
+  unfold graphLine
+  infer_instance
 
 variable [IsSeparated f]
 

@@ -30,7 +30,7 @@ theorem isIso_app_of_invertible_pushforward (M : X.Modules) (U : S.Opens)
   let : Algebra Γ(S, U) Γ(X, f ⁻¹ᵁ U) := (f.app U).hom.toAlgebra
   let : Module Γ(S, U) Γ(M, f ⁻¹ᵁ U) := Module.compHom _ (f.app U).hom
   have : IsScalarTower Γ(S, U) Γ(X, f ⁻¹ᵁ U) Γ(M, f ⁻¹ᵁ U) :=
-    ⟨fun r s m ↦ mul_smul ((f.app U).hom r) s m⟩
+    IsScalarTower.of_compHom _ _ _
   have : Module.Invertible Γ(S, U) Γ(M, f ⁻¹ᵁ U) := h
   exact (ConcreteCategory.isIso_iff_bijective _).mpr
     (Module.Invertible.bijective_algebraMap_of_faithfulSMul Γ(S, U) Γ(X, f ⁻¹ᵁ U) Γ(M, f ⁻¹ᵁ U))
