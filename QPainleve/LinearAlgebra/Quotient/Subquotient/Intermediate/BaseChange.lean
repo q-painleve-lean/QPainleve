@@ -42,9 +42,9 @@ theorem baseChange_intermediate (hi : Function.Injective (P.subtype.lTensor S))
       (P.baseChange S).subtype ∘ₗ (P.baseChangeEquivOfInjective hi).toLinearMap := by
     ext x
     simp [baseChangeEquivOfInjective_apply]
-  rw [intermediate, baseChange_map, baseChange_comap_of_surjective_mkQ_comp _ _ _
+  rw [intermediate_def, baseChange_map, baseChange_comap_of_surjective_mkQ_comp _ _ _
     (A.mkQ_surjective.comp (Q.comap P.subtype).mkQ_surjective), he, Submodule.map_comp,
-    intermediate, map_equiv_eq_comap_symm, map_equiv_eq_comap_symm,
+    intermediate_def, map_equiv_eq_comap_symm, map_equiv_eq_comap_symm,
     ← comap_comp, ← comap_comp]
   congr 2
   ext x

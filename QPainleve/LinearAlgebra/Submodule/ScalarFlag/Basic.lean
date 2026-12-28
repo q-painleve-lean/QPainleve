@@ -36,6 +36,14 @@ structure IsScalarFlag (T : Module.End R M) (c : Fin n → R) (d : Fin n → ℕ
     Module.rankAtStalk ((F i.succ).Subquotient (F i.castSucc)) p = d i
   scalar : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc
 
+/-- A scalar identity on a subquotient can be checked on its representatives. -/
+theorem Subquotient.map_eq_smul_id_iff {T : Module.End R M} {P Q : Submodule R M}
+    (hp : P ≤ P.comap T) (hq : Q ≤ Q.comap T) (a : R) :
+    Subquotient.map T hp hq = a • LinearMap.id ↔ ∀ x ∈ P, T x - a • x ∈ Q := by
+  rw [LinearMap.ext_iff, (Q.comap P.subtype).mkQ_surjective.forall]
+  simp only [mkQ_apply, Subquotient.map_mk, LinearMap.smul_apply, LinearMap.id_apply,
+    ← Quotient.mk_smul, Subquotient.mk_eq_mk_iff, Submodule.coe_smul_of_tower, Subtype.forall]
+
 namespace IsScalarFlag
 
 variable {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ} {Q P : Submodule R M}
@@ -56,6 +64,11 @@ theorem invariant (hQ : Q ≤ Q.comap T) (j : Fin (n + 1)) : F j ≤ (F j).comap
     have hl := H.monotone (Fin.castSucc_le_succ i)
     exact (F i.succ).sub_mem_iff_left ((F i.succ).smul_mem (c i) hx) |>.mp
       (hl (H.scalar i x hx))
+
+/-- The induced action on each graded piece is the specified scalar. -/
+theorem map_eq_smul_id (hQ : Q ≤ Q.comap T) (i : Fin n) :
+    Subquotient.map T (H.invariant hQ i.succ) (H.invariant hQ i.castSucc) = c i • LinearMap.id :=
+  (Subquotient.map_eq_smul_id_iff _ _ _).mpr (H.scalar i)
 
 /-- If the top endpoint remains embedded after tensoring, every
 intermediate stage does as well. -/

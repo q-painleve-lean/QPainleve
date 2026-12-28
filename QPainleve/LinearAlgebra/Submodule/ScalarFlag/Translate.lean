@@ -36,16 +36,18 @@ include hu in
 theorem isScalarFlag_map_zpow {B : Module.End R M}
     (hb : ∀ i, P i ≤ (P i).comap B) (h : ∀ x, B (U x) = (q : R) • U (B x))
     (H : IsScalarFlag (map B (hb 0) (hb 1)) c d ⊥ ⊤ A) (l : ℤ) :
-    IsScalarFlag (map B (hb (l + 0)) (hb (l + 1))) (fun i ↦ (↑(q ^ l) : R) * c i) d ⊥ ⊤
-      (fun j ↦ (A j).map (congr (U ^ l) (map_zpow_eq_add hu l 0)
+    IsScalarFlag (map B (hb l) (hb (l + 1))) (fun i ↦ (↑(q ^ l) : R) * c i) d ⊥ ⊤
+      (fun j ↦ (A j).map (congr (U ^ l)
+        ((map_zpow_eq_add hu l 0).trans (congrArg P (add_zero l)))
         (map_zpow_eq_add hu l 1)).toLinearMap) := by
+  have hu₀ := (map_zpow_eq_add hu l 0).trans (congrArg P (add_zero l))
   have hw (x : M) : U (B x) = (↑q⁻¹ : R) • B (U x) := by
     rw [h, smul_smul, Units.inv_mul, one_smul]
   have hl (x : M) : B ((U ^ l) x) = (↑(q ^ l) : R) • (U ^ l) (B x) := by
     rw [LinearEquiv.zpow_apply_eq_smul_of_apply_eq_smul hw, inv_zpow,
       smul_smul, Units.mul_inv, one_smul]
-  have hm := H.map (T' := map B (hb (l + 0)) (hb (l + 1)))
-    (congr (U ^ l) (map_zpow_eq_add hu l 0) (map_zpow_eq_add hu l 1)) (u := (↑(q ^ l) : R))
+  have hm := H.map (T' := map B (hb l) (hb (l + 1)))
+    (congr (U ^ l) hu₀ (map_zpow_eq_add hu l 1)) (u := (↑(q ^ l) : R))
     (by
       intro y
       obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ y
@@ -63,16 +65,20 @@ theorem map_zpow_eq_of_twist {B V : M ≃ₗ[R] M}
     {r : R} (hr : IsUnit r) {k : ℤ} (he : ∀ x, V x = r • U ((B ^ k) x))
     (l : ℤ) (j : Fin (n + 1)) :
     (A j).map (congr (V ^ l)
-        (map_zpow_eq_add_of_twist hu hb hr he l 0)
+        ((map_zpow_eq_add_of_twist hu hb hr he l 0).trans (congrArg P (add_zero l)))
         (map_zpow_eq_add_of_twist hu hb hr he l 1)).toLinearMap =
-      (A j).map (congr (U ^ l) (map_zpow_eq_add hu l 0) (map_zpow_eq_add hu l 1)).toLinearMap := by
+      (A j).map (congr (U ^ l)
+        ((map_zpow_eq_add hu l 0).trans (congrArg P (add_zero l)))
+        (map_zpow_eq_add hu l 1)).toLinearMap := by
   have hA := H.map_eq_self (by rw [Submodule.map_bot]) hc j
   have hB := (map_intermediate_eq_iff B (hb 0) (hb 1) (A j) (A j)).mpr hA
   have hv := map_zpow_eq_add_of_twist hu hb hr he l
-  apply (map_intermediate_eq_iff (V ^ l) (hv 0) (hv 1) (A j) _).mp
+  have hu₀ := (map_zpow_eq_add hu l 0).trans (congrArg P (add_zero l))
+  apply (map_intermediate_eq_iff (V ^ l) ((hv 0).trans (congrArg P (add_zero l)))
+    (hv 1) (A j) _).mp
   exact (zpow_smul_eq_of_twist q.isUnit h hr he (P := intermediate _ _ (A j))
     hB l).trans ((map_intermediate_eq_iff (U ^ l)
-      (map_zpow_eq_add hu l 0) (map_zpow_eq_add hu l 1) (A j) _).mpr rfl)
+      hu₀ (map_zpow_eq_add hu l 1) (A j) _).mpr rfl)
 
 end Subquotient
 

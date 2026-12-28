@@ -12,8 +12,8 @@ import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 # Intermediate submodules of a subquotient
 
 Read a submodule of P / Q as an intermediate submodule of the ambient
-module. The expression is transparent so that the usual subquotient
-equivalence applies directly to any two intermediate stages.
+module. The graded pieces are identified by sending representatives
+to their classes in the numerator modulo the denominator.
 -/
 
 public section
@@ -24,7 +24,7 @@ variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N]
     {P Q : Submodule R M} {P' Q' : Submodule R N}
 
 /-- The inverse image of a submodule of P / Q viewed inside the ambient module. -/
-abbrev intermediate (P Q : Submodule R M) (A : Submodule R (P.Subquotient Q)) :
+def intermediate (P Q : Submodule R M) (A : Submodule R (P.Subquotient Q)) :
     Submodule R M :=
   (A.comap (Q.comap P.subtype).mkQ).map P.subtype
 
@@ -39,9 +39,9 @@ theorem mem_intermediate_iff {x : M} {A : Submodule R (P.Subquotient Q)} :
   exact ⟨fun ⟨y, hy, he⟩ ↦ he ▸ ⟨y.property, hy⟩, fun ⟨hx, h⟩ ↦ ⟨⟨x, hx⟩, h, rfl⟩⟩
 
 /-- Membership of an element of the numerator is tested on its class. -/
-theorem coe_mem_intermediate (A : Submodule R (P.Subquotient Q)) (x : P) :
+@[simp] theorem coe_mem_intermediate (A : Submodule R (P.Subquotient Q)) (x : P) :
     (x : M) ∈ intermediate P Q A ↔ Quotient.mk x ∈ A := by
-  simp
+  simp [intermediate_def]
 
 @[simp] theorem intermediate_le_intermediate_iff {A B : Submodule R (P.Subquotient Q)} :
     intermediate P Q A ≤ intermediate P Q B ↔ A ≤ B := by
@@ -60,6 +60,19 @@ theorem intermediate_injective (P Q : Submodule R M) : Function.Injective (inter
     intermediate P Q ⊤ = P := by
   rw [intermediate, comap_top, map_top, range_subtype]
 
+/-- The subquotient of two intermediate stages is the corresponding
+subquotient of the original stages in the quotient. -/
+noncomputable def intermediateSubquotientEquiv (A B : Submodule R (P.Subquotient Q)) :
+    (intermediate P Q B).Subquotient (intermediate P Q A) ≃ₗ[R] B.Subquotient A :=
+  quotientSubquotientEquiv A B
+
+@[simp] theorem intermediateSubquotientEquiv_mk (A B : Submodule R (P.Subquotient Q))
+    (x : P) (hx : Quotient.mk x ∈ B) :
+    intermediateSubquotientEquiv A B
+      (Quotient.mk ⟨x, (coe_mem_intermediate B x).mpr hx⟩) =
+        Quotient.mk (⟨Quotient.mk x, hx⟩ : B) :=
+  quotientSubquotientEquiv_mk A B ⟨x, hx⟩
+
 /-- The order correspondence for nested endpoints. -/
 noncomputable def intermediateOrderIso (h : Q ≤ P) :
     Submodule R (P.Subquotient Q) ≃o Set.Icc Q P :=
@@ -69,7 +82,7 @@ noncomputable def intermediateOrderIso (h : Q ≤ P) :
 @[simp] theorem coe_intermediateOrderIso (h : Q ≤ P) (A : Submodule R (P.Subquotient Q)) :
     (intermediateOrderIso h A).val = intermediate P Q A := by
   rw [← inf_eq_right.mpr (intermediateOrderIso h A).property.2, ← map_comap_subtype]
-  unfold intermediate
+  rw [intermediate_def]
   congr 1
   ext x
   exact mem_iccOrderIsoQuotientOfMapEq_symm_apply_iff _ _ A x
