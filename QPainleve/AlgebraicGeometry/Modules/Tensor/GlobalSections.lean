@@ -31,4 +31,11 @@ multiplication by the given global section on every module. -/
   change (ρ_ L).inv ≫ L ◁ globalSectionsSmul _ r ≫ _ = _
   rw [whiskerLeft_globalSectionsSmul, globalSectionsSmul_naturality, Iso.inv_hom_id_assoc]
 
+/-- Rescaling an evaluation by a unit rescales its inverse by the inverse unit. -/
+theorem inv_eq_of_hom_eq_comp_globalSectionsSmul {L K : X.Modules} (e e' : L ≅ K)
+    (u : Γ(X, ⊤)ˣ) (h : e'.hom = e.hom ≫ globalSectionsSmul _ ↑u) :
+    e'.inv = globalSectionsSmul _ ↑u⁻¹ ≫ e.inv := by
+  apply (cancel_mono e'.hom).mp
+  rw [Iso.inv_hom_id, h, Category.assoc, Iso.inv_hom_id_assoc, globalSectionsSmul_units_inv_comp]
+
 end AlgebraicGeometry.Scheme.Modules
