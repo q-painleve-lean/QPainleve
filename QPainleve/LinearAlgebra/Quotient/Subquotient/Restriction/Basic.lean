@@ -132,6 +132,20 @@ theorem cokernelEquiv_comp_mkQ (h : Q ≤ P)
   ext y
   exact cokernelEquiv_mk P Q h hs y
 
+/-- Finiteness of the larger intersection and of the smaller diagonal's
+cokernel already forces the full product of intervals to be finite. -/
+theorem finite_pi_of_le {P Q : ι → Submodule R M} (h : P ≤ Q)
+    [Module.Finite R (ker (LinearMap.pi fun i ↦ mkQ (Q i)))]
+    [IsNoetherian R ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))] :
+    Module.Finite R (∀ i, (Q i).Subquotient (P i)) := by
+  let D := LinearMap.pi fun i ↦ mkQ (P i)
+  let p := LinearMap.piMap fun i ↦ factor (h i)
+  have : Module.Finite R (ker (p ∘ₗ D)) := by
+    rw [show p ∘ₗ D = (LinearMap.pi fun i ↦ mkQ (Q i)) from piMap_factor_comp_pi_mkQ Q P h]
+    infer_instance
+  have := ((D).exact_kerCompToKer_kerToCoker p).moduleFinite
+  exact Module.Finite.equiv (kerPiFactorEquiv Q P h)
+
 /-- A finite cokernel and finite coordinate intervals give a finite
 cokernel for the tighter family. -/
 theorem finite_cokernel_pi_mkQ (h : Q ≤ P)
