@@ -142,13 +142,9 @@ theorem subobjectsAgree_iff :
 theorem subobjectsAgree_pulled (V : Subobject M) :
     SubobjectsAgree f (fun i ↦ img(f i, V)) := by
   intro i j
-  let e := pullbackCompIsoOfCommSq ((H) i j).toCommSq
-  change Subobject.mapIsoToOrderIso (e.app M)
-    (img((p₁) i j, imageSubobject ((pullback (f i)).map V.arrow))) =
-      img((p₂) i j, imageSubobject ((pullback (f j)).map V.arrow))
-  exact (Functor.imageSubobject_map_comp_of_iso e V.arrow).trans
-    (Functor.imageSubobject_map_imageSubobject_arrow (pullback ((p₂) i j))
-      ((pullback (f j)).map V.arrow)).symm
+  have h := pulled_commSq V ((H) i j).toCommSq
+  simp only [pulled_eq_imageSubobject] at h
+  exact h
 
 /-- To match the recomputed intersections it suffices to compare them
 on both projections of every overlap. -/

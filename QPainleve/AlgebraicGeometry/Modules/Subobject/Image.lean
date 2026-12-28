@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Image
-public import TauCeti.AlgebraicGeometry.Modules.Sheaf
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 import TauCeti.CategoryTheory.Subobject.Limits
 
 /-!
@@ -67,6 +67,18 @@ of any subobject, even when the first pullback fails to preserve its inclusion. 
       pulled (g ≫ f) U := by
   rw [pulled_eq_imageSubobject, pulled_eq_imageSubobject, pulled_eq_imageSubobject]
   exact Functor.imageSubobject_map_comp_of_iso (pullbackComp g f) U.arrow
+
+/-- Pulling a subobject around either side of a commutative square gives the same
+subobject under the canonical pullback comparison, without a flatness assumption. -/
+theorem pulled_commSq {Y T U V : Scheme.{u}} {M : Y.Modules} (W : Subobject M)
+    {p : T ⟶ U} {q : T ⟶ V} {g : U ⟶ Y} {h : V ⟶ Y} (s : CommSq p q g h) :
+    Subobject.mapIsoToOrderIso ((pullbackCompIsoOfCommSq s).app M) (pulled p (pulled g W)) =
+      pulled q (pulled h W) := by
+  rw [pulled_eq_imageSubobject g W, pulled_eq_imageSubobject h W,
+    pulled_eq_imageSubobject p, pulled_eq_imageSubobject q]
+  exact (Functor.imageSubobject_map_comp_of_iso (pullbackCompIsoOfCommSq s) W.arrow).trans
+    (Functor.imageSubobject_map_imageSubobject_arrow (pullback q)
+      ((pullback h).map W.arrow)).symm
 
 /-- Base change by image is monotone. -/
 theorem pulled_mono (f : T ⟶ Y) : Monotone (pulled f (M := M)) := by
