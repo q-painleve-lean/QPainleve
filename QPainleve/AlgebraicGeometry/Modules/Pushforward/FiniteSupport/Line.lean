@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.FiniteSupport.Criterion
-public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.One
 
 /-! # The direct image line of a family of point sheaves -/
 
@@ -35,8 +34,8 @@ theorem isInvertible_pushforward_iff :
         ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
           isInvertible _ ((pushforward (Limits.pullback.snd f g)).obj
             ((pullback (Limits.pullback.fst f g)).obj M)) := by
-  simpa only [exists_fixedRank_one_iff_isInvertible] using
-    (exists_fixedRank_pushforward_iff f M hM 1)
+  simpa only [isVectorBundleOfRank_one] using
+    (isVectorBundleOfRank_pushforward_iff f M hM 1)
 
 /-- For a family with geometric fibres given by lines on sections,
 relative flatness is exactly the missing condition for the direct

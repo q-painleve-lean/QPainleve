@@ -39,16 +39,16 @@ theorem rankAtStalk_pullback_sections (g : Y ⟶ X) {U : X.Opens} (hU : IsAffine
 
 /-- A fixed rank after every geometric pullback computes the rank at
 every prime of an affine chart. -/
-theorem rankAtStalk_sections_of_geometric {r : ℕ}
+theorem rankAtStalk_sections_of_geometric_isVectorBundleOfRank {r : ℕ}
     (h : ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ X),
-      ∃ E : FiniteLocallyFreeSheaf.FixedRank (Spec (.of K)) r,
-        Nonempty (E.obj.obj ≅ (pullback g).obj M))
+      isVectorBundleOfRank (Spec (.of K)) r ((pullback g).obj M))
     {U : X.Opens} (hU : IsAffineOpen U) [Module.Flat Γ(X, U) Γ(M, U)]
     [Module.Finite Γ(X, U) Γ(M, U)] (p : PrimeSpectrum Γ(X, U)) :
     Module.rankAtStalk Γ(M, U) p = r := by
   let x := hU.fromSpec p
   let g := X.fromSpecAlgebraicClosure x
-  obtain ⟨E, ⟨e⟩⟩ := h _ g
+  obtain ⟨hfree, hrank⟩ := isVectorBundleOfRank_iff.mp (h _ g)
+  let E : FiniteLocallyFreeSheaf _ := ⟨(pullback g).obj M, hfree⟩
   have htop : ⊤ ≤ g ⁻¹ᵁ U := fun y _ ↦ by
     rw [Hom.mem_preimage, Scheme.fromSpecAlgebraicClosure_apply]
     exact hU.fromSpec_mem p
@@ -57,8 +57,7 @@ theorem rankAtStalk_sections_of_geometric {r : ℕ}
   have he : hU.primeIdealOf ⟨g y, htop (show y ∈ ⊤ from trivial)⟩ = p := by
     exact (congrArg hU.primeIdealOf (Subtype.ext hy)).trans
       (hU.primeIdealOf_fromSpec p (hU.fromSpec_mem p))
-  rw [he, ← Module.rankAtStalk_eq_of_equiv (sectionsLinearEquiv e ⊤),
-    E.obj.rankAtStalk_sections_primeIdealOf, E.rank_apply] at hr
+  rw [he, E.rankAtStalk_sections_primeIdealOf, (E.isConstantRank_iff r).mp hrank] at hr
   exact hr.symm
 
 end AlgebraicGeometry.Scheme.Modules
