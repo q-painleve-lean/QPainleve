@@ -80,8 +80,8 @@ theorem sameRaySeparated_of_isUnit_div
   rwa [zpow_zero, mul_one, mul_comm (t j)] at hu
 
 /-- Test the same-ray locus on a period character by evaluating the label differences. -/
-theorem admissible_sameRayRoots_iff_period (χ : Multiplicative K →* Rˣ)
-    (hq : Admissible d ∅ χ) :
+theorem admissible_sameRayRoots_iff_period {R : Type*} [Ring R]
+    (χ : Multiplicative K →* Rˣ) (hq : Admissible d ∅ χ) :
     Admissible d (sameRayRoots v) χ ↔
       ∀ i j, i ≠ j → ∀ h : v i = v j, ∀ n : ℤ,
         IsUnit ((χ (ofAdd (labelDifference v h)) : R) - ↑(χ (ofAdd d) ^ n)) := by
