@@ -76,12 +76,15 @@ theorem hasBoundaryComplexity_internalBlowupTower (hc : Φ.IsComplete) :
   let : Module.Finite ℤ (Additive (LineBundleClass (Φ.finiteFanScheme K))) :=
     Module.Finite.of_surjective (Φ.rayChartDivisorToPicard K hΦ).toIntLinearMap
       (Φ.rayChartDivisorToPicard_surjective K hΦ)
-  have := Module.Finite.equiv ((P).2.toTower.picardMarking
-    (isClosedPointTower_internalBlowupTower K b s c) ((Φ.finiteFanScheme K) ↘ Spec (.of K)))
+  have : Smooth ((Φ.finiteFanScheme K) ↘ Spec (.of K)) := SmoothOfRelativeDimension.smooth 2 _
+  have := TauCeti.AlgebraicGeometry.IsRegular.of_smooth ((Φ.finiteFanScheme K) ↘ Spec (.of K))
+  have hT := (isClosedPointTower_internalBlowupTower K b s c).isRegularPointTower
+    ((Φ.finiteFanScheme K) ↘ Spec (.of K))
+  have := hT.moduleFinite_picard
   have hfin := Set.finite_coe_iff.mp (Finite.of_equiv _
     (internalBlowupBoundaryPrimeEquiv K hΦ b s c))
   rw [hasBoundaryComplexity_iff_of_finite hfin, ncard_boundaryPrimes_internalBlowupTower K hΦ b s c,
-    finrank_picard K (isClosedPointTower_internalBlowupTower K b s c), ← h]
+    hT.finrank_picard, ← h]
   push_cast
   ring
 
