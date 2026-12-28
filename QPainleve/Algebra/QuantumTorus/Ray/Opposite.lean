@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
+import TauCeti.Algebra.Module.Submodule.Pointwise
 
 /-! # Extending equivariant rows and translating opposite cuts -/
 
@@ -38,9 +39,7 @@ theorem isRayEquivariant_extend (u : N) : IsRayEquivariant a u (F u) := by
   rw [Pi.top_apply, Pi.top_apply]
   obtain ⟨b, hb⟩ := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).map a
   rw [← hb]
-  apply SetLike.coe_injective
-  rw [Submodule.coe_pointwise_smul, Submodule.top_coe]
-  exact Set.smul_set_univ (a := b)
+  exact top_unique ((Submodule.le_pointwise_smul_iff (g := b)).mpr le_top)
 
 /-- Opposite cuts translate together under a monomial, even if a ray is absent. -/
 theorem smul_inf_opposite (u : N) (m : Dual ℤ N) (r s : ℤ) :
