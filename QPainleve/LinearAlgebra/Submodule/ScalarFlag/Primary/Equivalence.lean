@@ -1,0 +1,75 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Primary.Recovery
+public import QPainleve.LinearAlgebra.Eigenspace.Independent
+public import QPainleve.LinearAlgebra.Eigenspace.Range
+public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.IndependentSum
+import TauCeti.Order.SupIndep
+
+/-! # Ordered scalar flags as families of primary flags -/
+
+public section
+
+namespace Submodule
+
+variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
+    {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ} {P Q : Submodule R M}
+    {F : Fin (n + 1) → Submodule R M}
+    {a : ι → R} {b : Fin n → ι}
+    (hu : Pairwise fun i j ↦ IsUnit (a i - a j)) (hn : ∀ i, IsNilpotent (c i - a (b i)))
+
+include hu hn
+variable (ht : Q ≤ Q.comap T) (hQ : (⨆ i, Q ⊓ T.maxGenEigenspace (a i)) = Q)
+
+include ht hQ
+
+/-- If the lower endpoint splits into primary parts and is invariant,
+so does every stage, including the upper endpoint. -/
+theorem IsScalarFlag.iSup_inf_maxGenEigenspace (H : IsScalarFlag T c d Q P F)
+    (k : Fin (n + 1)) : (⨆ j, F k ⊓ T.maxGenEigenspace (a j)) = F k := by
+  have he := H.eq_sup_iSup_inf_maxGenEigenspace hu hn
+    (le_map_sup_of_iSup_inf_maxGenEigenspace hu ht hQ) k
+  have hl : Q ≤ ⨆ j, F k ⊓ T.maxGenEigenspace (a j) :=
+    hQ.ge.trans (iSup_mono fun j ↦ inf_le_inf_right _ (H.mem_Icc k).1)
+  exact (sup_eq_right.mpr hl).symm.trans he.symm
+
+variable [DecidableEq ι] (hP : (⨆ i, P ⊓ T.maxGenEigenspace (a i)) = P)
+
+/-- Ordered flags split into independent flags on the primary parts.
+All flags use the original index set, with rank zero when the label
+belongs to another component. The inverse takes the sum at each stage. -/
+def scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
+    {F // IsScalarFlag T c d Q P F} ≃
+      ∀ j, {G // IsScalarFlag T c (fun i ↦ if b i = j then d i else 0)
+        (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j)) G} where
+  toFun F j := ⟨_, F.property.primary hu hn
+    (le_map_sup_of_iSup_inf_maxGenEigenspace hu ht hQ) j⟩
+  invFun G := ⟨fun k ↦ ⨆ j, (G j).val k, by
+    have H := IsScalarFlag.iSup (fun j ↦ (G j).property)
+      ((T.iSupIndep_maxGenEigenspace_of_isUnit_sub hu).mono fun _ ↦ inf_le_right)
+    rwa [hQ, hP] at H⟩
+  left_inv F := Subtype.ext (funext (F.property.iSup_inf_maxGenEigenspace hu hn ht hQ))
+  right_inv G := by
+    funext j
+    refine Subtype.ext (funext fun k ↦ ?_)
+    exact (T.iSupIndep_maxGenEigenspace_of_isUnit_sub hu).iSup_inf_eq_of_le
+      (f := fun i ↦ (G i).val k) (fun i ↦ ((G i).property.mem_Icc k).2.trans inf_le_right) j
+
+include hP
+
+@[simp] theorem scalarFlagPrimaryEquiv_apply (L : {F // IsScalarFlag T c d Q P F})
+    (j : ι) (k : Fin (n + 1)) :
+    (scalarFlagPrimaryEquiv hu hn ht hQ hP d L j).val k =
+      L.val k ⊓ T.maxGenEigenspace (a j) := by rfl
+
+@[simp] theorem scalarFlagPrimaryEquiv_symm_apply
+    (G : ∀ j, {G // IsScalarFlag T c (fun i ↦ if b i = j then d i else 0)
+      (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j)) G}) (k : Fin (n + 1)) :
+    ((scalarFlagPrimaryEquiv hu hn ht hQ hP d).symm G).val k = ⨆ j, (G j).val k := by rfl
+
+end Submodule
