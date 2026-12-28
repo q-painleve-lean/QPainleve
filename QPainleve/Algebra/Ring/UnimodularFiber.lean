@@ -7,9 +7,7 @@ module
 
 public import TauCeti.LinearAlgebra.Determinant.Cons
 public import TauCeti.LinearAlgebra.Determinant.Prod
-public import Mathlib.Basic.ExistsUnique
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-! # Fibres of a unimodular linear form in two variables -/
 

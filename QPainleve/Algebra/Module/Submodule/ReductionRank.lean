@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.LinearAlgebra.TensorProduct.Quotient
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
@@ -26,11 +27,19 @@ variable {K O V : Type*} [CommRing K] [CommRing O] [Algebra K O]
 /-- Reducing a free lattice modulo an ideal multiplies its rank by the
 dimension of the residue algebra. The ambient module need not be finite. -/
 theorem finrank_restrictScalars_subquotient_smul (L : Submodule O V)
-    [Module.Free O L] (I : Ideal O) [Nontrivial (O ⧸ I)]
+    [Module.Free O L] (I : Ideal O) [Nontrivial K]
     [Module.Free K (O ⧸ I)] :
     finrank K ((L.restrictScalars K).Subquotient ((I • L).restrictScalars K)) =
       finrank K (O ⧸ I) * finrank O L := by
-  have : Nontrivial K := (algebraMap K (O ⧸ I)).domain_nontrivial
+  by_cases hI : I = ⊤
+  · subst I
+    have : Subsingleton (O ⧸ (⊤ : Ideal O)) :=
+      not_nontrivial_iff_subsingleton.mp (fun h ↦ Ideal.Quotient.nontrivial_iff.mp h rfl)
+    rw [finrank_zero_of_subsingleton (R := K) (M := O ⧸ (⊤ : Ideal O)),
+      zero_mul, top_smul]
+    have := Subquotient.subsingleton_iff.mpr (le_refl (L.restrictScalars K))
+    exact finrank_zero_of_subsingleton
+  have : Nontrivial (O ⧸ I) := Ideal.Quotient.nontrivial_iff.mpr hI
   have : Nontrivial O := (Ideal.Quotient.mk I).domain_nontrivial
   change finrank K (L ⧸ (I • L).comap L.subtype) = _
   rw [comap_smul'' (injective_subtype L) (by simp), comap_subtype_self,

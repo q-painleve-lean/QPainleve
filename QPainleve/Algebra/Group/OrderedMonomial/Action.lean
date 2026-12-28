@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Group.OrderedMonomial.Bezout
-import Mathlib.GroupTheory.GroupAction.FixedPoints
 
 /-!
 # Transport along the cyclic lattice chain

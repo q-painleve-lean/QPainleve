@@ -9,6 +9,7 @@ public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Intertwine
 public import Mathlib.LinearAlgebra.Dimension.RankNullity
 import TauCeti.LinearAlgebra.Exact
+import Mathlib.Algebra.Exact.Basic
 
 /-!
 # Restriction and projection of a subquotient
@@ -36,25 +37,31 @@ theorem shortExact_inf_ker_map (h : Q ≤ P) :
     Function.Exact i π ∧ Function.Injective i ∧ Function.Surjective π := by
   refine ⟨?_, (map_injective_iff ..).mpr (le_inf inf_le_right (inf_le_of_left_le inf_le_right)),
     (map_surjective_iff ..).mpr le_sup_left⟩
-  intro z
-  obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ z
-  rw [map_mk, mk_eq_zero_iff]
-  constructor
-  · rintro ⟨y, hy, he⟩
-    have hc : x.val - y ∈ P ⊓ ker f :=
-      ⟨P.sub_mem x.property (h hy), mem_ker.mpr (by rw [map_sub, he, sub_self])⟩
-    refine ⟨Quotient.mk ⟨_, hc⟩, ?_⟩
-    rw [map_mk, mk_eq_mk_iff]
-    change x.val - y - x.val ∈ Q
-    rw [sub_right_comm, sub_self, zero_sub]
-    exact Q.neg_mem hy
-  · rintro ⟨w, hw⟩
-    obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ w
-    rw [map_mk, mk_eq_mk_iff] at hw
-    refine ⟨x.val - y.val, ?_, ?_⟩
-    · rw [← neg_sub]
-      exact Q.neg_mem hw
-    · rw [map_sub, mem_ker.mp y.property.2, sub_zero]
+  let i := (LinearMap.id : M →ₗ[R] M).restrict (p := P ⊓ ker f) (q := P)
+    fun _ hx ↦ hx.1
+  let π := f.restrict (p := P) (q := P.map f) fun _ hx ↦ mem_map_of_mem hx
+  have hex : Function.Exact i π := by
+    rw [LinearMap.exact_iff]
+    simp only [i, π, ker_restrict, range_restrict, Submodule.map_id, comap_inf, comap_subtype_self,
+      top_inf_eq]
+  have hi : (Q ⊓ ker f).comap (P ⊓ ker f).subtype ≤ (Q.comap P.subtype).comap i :=
+    fun _ hx ↦ hx.1
+  have hπ : Q.comap P.subtype ≤ ((Q.map f).comap (P.map f).subtype).comap π :=
+    fun _ hx ↦ mem_map_of_mem hx
+  have ei : map (p := P ⊓ ker f) (q := Q ⊓ ker f) (p' := P) (q' := Q)
+      LinearMap.id inf_le_left inf_le_left = mapQ _ _ i hi := by
+    ext x
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, mkQ_apply, map_mk, mapQ_apply]
+    rfl
+  have ep : map (p := P) (q := Q) (p' := P.map f) (q' := Q.map f)
+      f (le_comap_map ..) (le_comap_map ..) = mapQ _ _ π hπ := by
+    ext x
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, mkQ_apply, map_mk, mapQ_apply]
+    rfl
+  rw [ei, ep, hex.exact_mapQ_iff hi hπ]
+  dsimp only [π]
+  rw [LinearMap.map_restrict, map_comap_subtype, inf_eq_right.mpr h]
+  exact inf_le_right
 
 /-- Finiteness descends to both induced layers when the original layer is Noetherian. -/
 theorem finite_inf_ker_map (h : Q ≤ P)
