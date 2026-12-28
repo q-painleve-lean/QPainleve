@@ -51,7 +51,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {M : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
   {d : ZMod n → L} {hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier}
-  {hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j}
+  {hmark : ∀ c j, (M c).boundaryClass j = d j}
 
 local instance instNonemptyCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance instPrestableBoundary :
@@ -79,7 +79,7 @@ theorem nonempty_picardLoopRealization_of_pair_iso
     (hgeneric : ∀ w : Word E E, c₀.left (default : S) ∈ w.centerOpen k₀ P)
     (ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup B d)
     (hρ : ∀ (w : Word E E) (R : GeometricRealization M M Cw[w,P] (w.xRationalMap k₀)),
-      Models[Cw[w,P]] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hD hmark)
+      Models[Cw[w,P]] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hmark)
     {g : signedBoundaryIsometryGroup B d}
     (e : SignedPicardPairIso (M c₀).toMarkedPair (M c₁).toMarkedPair g) :
     Nonempty (PicardLoopRealization ρ g (M c₀).evaluation

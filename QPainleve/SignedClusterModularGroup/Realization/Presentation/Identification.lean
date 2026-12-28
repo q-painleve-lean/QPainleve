@@ -64,7 +64,7 @@ theorem FiniteMarkedReferenceFiber.nonempty_picardGroupIdentification [IsIntegra
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   let := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   let d := classes[A,hD]
-  have hd : M₀.boundaryClass M₀.isEffectiveCartier_boundaryIdeal = R.marking.symm ∘ d :=
+  have hd : M₀.boundaryClass = R.marking.symm ∘ d :=
     funext (MarkedPair.boundaryClass_ofBoundary D A R.marking hD)
   have hgroups := R.reference.presentation.exists_picardGroupEquivs_of_nodal_model (M₀ := M₀)
     R.reference.hasNodalModel hE (by rwa [hδ]) (by rwa [hδ]) (by rwa [hδ])

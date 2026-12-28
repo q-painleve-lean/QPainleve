@@ -30,27 +30,27 @@ open Scheme Scheme.IdealSheafData TauCeti TauCeti.AlgebraicGeometry
 
 namespace QPainleve.MarkedPair
 
-universe u
+universe u v
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
-  (M : MarkedPair k n B) (hD : M.boundaryIdeal.IsEffectiveCartier)
+  {L : Type v} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+  (M : MarkedPair k n B)
 
 local notation "S" => Spec (CommRingCat.of k)
-local notation "δ" => (LineBundleClass.mk hD.toInvertibleSheaf)⁻¹
-local notation "d" => M.boundaryClass hD
+local notation "δ" => (LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹
+local notation "d" => M.boundaryClass
 
 /-- The total class of a marked boundary is nef exactly when it pairs
 nonnegatively with every numbered component in the Picard marking. -/
 theorem isNef_iff_nonneg_boundaryClass :
     LineBundleClass.IsNef k (M.surface ↘ S) δ ↔ ∀ j, 0 ≤ B (∑ i, d i) (d j) := by
   have hpair (j : ZMod n) : B (∑ i, d i) (d j) = Chow.classIntersectionNumber k M.surface δ
-      (LineBundleClass.primeDivisorClass (M.boundaryPrime hD j)) := by
+      (LineBundleClass.primeDivisorClass (M.boundaryPrime j)) := by
     rw [← M.classIntersectionNumber_picardMarking, M.picardMarking_sum_boundaryClass,
       M.picardMarking_boundaryClass, toMul_ofMul, toMul_ofMul]
-  rw [hD.isNef_inv_mk_toInvertibleSheaf_iff
+  rw [M.isEffectiveCartier_boundaryIdeal.isNef_inv_mk_toInvertibleSheaf_iff
     (topologicalKrullDim_eq_of_smoothOfRelativeDimension (M.surface ↘ S) (n := 2))]
-  simp only [← M.mem_range_boundaryPrime_iff hD, Set.forall_mem_range, hpair]
+  simp only [← M.mem_range_boundaryPrime_iff, Set.forall_mem_range, hpair]
 
 /-- The total reduced boundary is primitive, nef and square zero exactly when
 the sum of the numbered classes satisfies the corresponding Picard lattice tests. -/
@@ -61,25 +61,24 @@ theorem primitive_nef_square_zero_iff :
       B (∑ j, d j) (∑ j, d j) = 0 := by
   have hsq := M.classIntersectionNumber_picardMarking (∑ j, d j) (∑ j, d j)
   rw [M.picardMarking_sum_boundaryClass, toMul_ofMul] at hsq
-  rw [M.isNef_iff_nonneg_boundaryClass hD, hsq, ← M.picardMarking_sum_boundaryClass hD,
+  rw [M.isNef_iff_nonneg_boundaryClass, hsq, ← M.picardMarking_sum_boundaryClass,
     M.picardMarking.isPrimitive_iff]
 
-local notation "classOf(" h ")" =>
-  (LineBundleClass.mk (Scheme.IdealSheafData.IsEffectiveCartier.toInvertibleSheaf h))⁻¹
+local macro "total(" P:term ")" : term =>
+  `((LineBundleClass.mk ($P).isEffectiveCartier_boundaryIdeal.toInvertibleSheaf)⁻¹)
 
 /-- Equal numbered classes in a common Picard marking transport primitivity,
 nefness and square zero of the total reduced boundary class. -/
 theorem primitive_nef_square_zero_iff_of_boundaryClass_eq
     (M : MarkedPair k n B) (N : MarkedPair k n B)
-    (hD : M.boundaryIdeal.IsEffectiveCartier) (hE : N.boundaryIdeal.IsEffectiveCartier)
-    (hclass : ∀ j, M.boundaryClass hD j = N.boundaryClass hE j) :
-    (TauCeti.IsPrimitive (Additive.ofMul classOf(hD)) ∧
-      LineBundleClass.IsNef k (M.surface ↘ S) classOf(hD) ∧
-      Chow.classIntersectionNumber k M.surface classOf(hD) classOf(hD) = 0) ↔
-    (TauCeti.IsPrimitive (Additive.ofMul classOf(hE)) ∧
-      LineBundleClass.IsNef k (N.surface ↘ S) classOf(hE) ∧
-      Chow.classIntersectionNumber k N.surface classOf(hE) classOf(hE) = 0) := by
-  rw [M.primitive_nef_square_zero_iff hD, N.primitive_nef_square_zero_iff hE, funext hclass]
+    (hclass : ∀ j, M.boundaryClass j = N.boundaryClass j) :
+    (TauCeti.IsPrimitive (Additive.ofMul total(M)) ∧
+      LineBundleClass.IsNef k (M.surface ↘ S) total(M) ∧
+      Chow.classIntersectionNumber k M.surface total(M) total(M) = 0) ↔
+    (TauCeti.IsPrimitive (Additive.ofMul total(N)) ∧
+      LineBundleClass.IsNef k (N.surface ↘ S) total(N) ∧
+      Chow.classIntersectionNumber k N.surface total(N) total(N) = 0) := by
+  rw [M.primitive_nef_square_zero_iff, N.primitive_nef_square_zero_iff, funext hclass]
 
 /-- Given an isometry into an ambient bilinear space and a surjective
 bilinear presentation of that space, the target conditions for the reduced
@@ -104,7 +103,7 @@ theorem primitive_nef_square_zero_iff_of_isometry
     rw [← q.map_app, hsum, ha, e.map_app]
   have hsq : F (∑ j, a j) (∑ j, a j) = B (∑ j, d j) (∑ j, d j) := by
     rw [← q.map_app, hsum, e.map_app]
-  rw [M.primitive_nef_square_zero_iff hD, hprim]
+  rw [M.primitive_nef_square_zero_iff, hprim]
   simp only [hnef, hsq]
 
 end QPainleve.MarkedPair

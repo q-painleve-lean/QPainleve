@@ -63,7 +63,7 @@ local notation "fiber[" M "," c "]" =>
   ContractedToricFiber b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[c] M
 local notation "K" => E.matrix.mulVecLin.ker
 local notation "classes[" M "]" =>
-  MarkedPair.boundaryClass (MarkedSurface.toMarkedPair M) cartier[M]
+  MarkedPair.boundaryClass (MarkedSurface.toMarkedPair M)
 
 /-- The signed Picard and Casimir identifications for a specified reference fiber,
 together with the forward tropical boundary search and its Picard pullback formula. -/
@@ -193,7 +193,7 @@ theorem nonempty_signedLoopPicardComparison_of_nodal_contraction
     exists_realize_signed_loop_with_boundary_label Q P hform hcharge M p₀ hnodal₀
       (fun c _ ↦ p c) (fun c _ ↦ hp c) hnef hsq hprim hmark w
   have hR : G.signedEquiv eval[w] =
-      R.toSignedBoundaryIsometry classes[M c₀] (fun c ↦ cartier[M c]) hmark :=
+      R.toSignedBoundaryIsometry classes[M c₀] hmark :=
     G.signedEquiv_apply_word w R (fun _ ↦ ⟨p _⟩)
   refine ⟨j, hlabel, fun l ↦ ?_⟩
   simpa only [← hR, SignedBoundaryIsometryGroup.sign_apply, G.sign_signedEquiv_apply_word]

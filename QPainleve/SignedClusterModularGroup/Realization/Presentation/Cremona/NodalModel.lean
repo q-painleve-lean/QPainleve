@@ -65,7 +65,7 @@ local notation "Models[" M "," C "]" =>
     (fun z : Point Centers[r] ↦ χ[z]) C
 
 local notation "Cr" => Chow.cremonaIsometryGroup k₀ M₀.surface
-local notation "d" => M₀.boundaryClass M₀.isEffectiveCartier_boundaryIdeal
+local notation "d" => M₀.boundaryClass
 
 /-- Picard pullback identifies the Cremona isometries of a marked reference fiber
 without internal `(-2)` curves as a quotient of the opposite signed cluster modular
@@ -84,7 +84,7 @@ theorem exists_cluster_cremona_equivs_of_nodal_model
         let p := primeDivisorClass x
         Chow.classIntersectionNumber k₀ M₀.surface p p ≠ -2) :
     ∃ (M : Point Centers[r] → MarkedSurface k₀ n B XTor[r])
-      (hmark : ∀ z j, (M z).boundaryClass (M z).isEffectiveCartier_boundaryIdeal j = d j)
+      (hmark : ∀ z j, (M z).boundaryClass j = d j)
       (P : ClusterCremonaComparison (k := k₀) E n Cr),
       M c = M₀ ∧ (∀ z, Q.HasNodalModel z (M z)) ∧
       ∀ (w : Word E E),
@@ -94,8 +94,7 @@ theorem exists_cluster_cremona_equivs_of_nodal_model
           [C.IsOver Centers[r].hom Centers[r].hom]
           (R : GeometricRealization M M C (w.xRationalMap k₀)), Models[M,C] →
           (P.projection x).val = M₀.marking.isometryGroupCongr
-            (toIsometry B d (R.toSignedBoundaryIsometry d
-              (fun z ↦ (M z).isEffectiveCartier_boundaryIdeal) hmark)) := by
+            (toIsometry B d (R.toSignedBoundaryIsometry d hmark)) := by
   obtain ⟨G, hGc⟩ :=
     Q.exists_picardGroupEquivs_of_nodal_model href hE hprim hnef hsq
   let : IsRationalOver (M₀.surface ↘ S) := href.isRationalOver

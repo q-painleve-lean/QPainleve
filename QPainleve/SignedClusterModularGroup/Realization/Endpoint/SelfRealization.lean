@@ -60,7 +60,7 @@ theorem exists_realize_signed_loop
     (hnef : (classOf(hD c₀)).IsNef k₀ ((M c₀).surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0)
     (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))
-    (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j) :
+    (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass j = d j) :
     ∃ R : GeometricRealization (T₀ := Centers[r]) (T₁ := Centers[r])
         M M Cw[w,P] (w.xRationalMap k₀),
       R.orientation = (-1 : ℤˣ) ^ w.inversionCount ∧ R.picard (d (R.boundaryPerm 0)) = d 0 ∧

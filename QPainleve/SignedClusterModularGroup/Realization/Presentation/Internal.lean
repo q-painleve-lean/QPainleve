@@ -120,7 +120,7 @@ theorem exists_nodal_model_of_internalBlowup
       Q.HasNodalModel c M ∧ IsIso p.projection ∧ p.IsNodalContraction ∧
         ∃ hD : M.boundaryIdeal.IsEffectiveCartier, ∀ j,
           p.numberedBoundaryRays hD j = Q.rayOrder (j + Q.origin) ∧
-            M.boundaryClass hD j =
+            M.boundaryClass j =
               e.symm (Q.fan.markedBoundaryMap k₀ Q.regular Q.rays
                 (Pi.single (Q.rayOrder (j + Q.origin)) 1)) := by
   classical
@@ -219,7 +219,7 @@ theorem exists_nodal_model_of_internalBlowup
   · -- Compare the marked class with the strict ray prime on the same surface.
     apply M.picardMarking.injective
     rw [M.picardMarking_boundaryClass]
-    have hprime : M.boundaryPrime hM j =
+    have hprime : M.boundaryPrime j =
         (D).boundaryPrimeEmbedding (Fan.internalBlowupBoundaryPrimeEquiv k₀ Q.regular b
           Q.rays param[c] (Q.rayOrder (j + Q.origin))) := by
       apply Subtype.ext

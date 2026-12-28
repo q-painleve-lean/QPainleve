@@ -21,7 +21,7 @@ public section
 open AlgebraicGeometry CategoryTheory DihedralGroup TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme
 
-universe u
+universe u v
 
 namespace QPainleve.SignedClusterModularGroup
 
@@ -29,7 +29,7 @@ open SurfacePair (boundaryIso surfaceIso)
 open SignedBoundaryIsometryGroup (sign toIsometry)
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L} {d : ZMod n → L}
+  {L : Type v} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L} {d : ZMod n → L}
 
 /-- An isomorphism of marked pairs inducing a specified Picard pullback and branch sign.
 The ordered-branch action distinguishes both signs even for one or two components. -/

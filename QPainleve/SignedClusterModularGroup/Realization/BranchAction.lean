@@ -47,10 +47,8 @@ with one or two components. -/
 theorem exists_of_fiber_boundary_actions
     (I : B₁.IsometryEquiv B₀) (η : ℤˣ) (d₀ : L₀) (d₁ : ZMod n → L₁)
     (hinj : Function.Injective d₁)
-    (h₀ : ∀ c : CenterPoint C, (P₀ (c ≫ C.domainSource)).boundaryIdeal.IsEffectiveCartier)
-    (h₁ : ∀ c : CenterPoint C, (P₁ (c ≫ C.domainTarget)).boundaryIdeal.IsEffectiveCartier)
-    (hmark₀ : ∀ c, (P₀ (c ≫ C.domainSource)).boundaryClass (h₀ c) 0 = d₀)
-    (hmark₁ : ∀ c j, (P₁ (c ≫ C.domainTarget)).boundaryClass (h₁ c) j = d₁ j)
+    (hmark₀ : ∀ c, (P₀ (c ≫ C.domainSource)).boundaryClass 0 = d₀)
+    (hmark₁ : ∀ c j, (P₁ (c ≫ C.domainTarget)).boundaryClass j = d₁ j)
     (hf : ∀ c : CenterPoint C, ∃ g : DihedralGroup n, cycleOrientationSign g = η ∧ Nonempty
       (FiberRealization (P₀ (c ≫ C.domainSource)) (P₁ (c ≫ C.domainTarget)) F I g)) :
     ∃ R : GeometricRealization P₀ P₁ C F,
@@ -58,7 +56,7 @@ theorem exists_of_fiber_boundary_actions
   have hclass (c : CenterPoint C) (g : DihedralGroup n)
       (R : FiberRealization (P₀ (c ≫ C.domainSource)) (P₁ (c ≫ C.domainTarget)) F I g) :
       I (d₁ (cycleVertexPerm g 0)) = d₀ := by
-    have h := R.picard_boundaryClass (h₀ c) (h₁ c) (cycleVertexPerm g 0)
+    have h := R.picard_boundaryClass (cycleVertexPerm g 0)
     rw [← Equiv.Perm.mul_apply, ← map_mul, inv_mul_cancel, map_one,
       Equiv.Perm.one_apply, hmark₀, hmark₁] at h
     exact h
@@ -90,15 +88,13 @@ variable {k : Type u} [Field k] [IsSepClosed k] [Infinite k] {n : ℕ} [NeZero n
   {F G : X₀ ⤏ X₁} [F.IsDominant] [G.IsDominant]
   (R : GeometricRealization P₀ P₁ C F) (R' : GeometricRealization P₀ P₁ C' G)
   {D₀ : ZMod n → L₀} {D₁ : ZMod n → L₁}
-  {h₀ : ∀ c, (P₀ c).boundaryIdeal.IsEffectiveCartier}
-  {h₁ : ∀ c, (P₁ c).boundaryIdeal.IsEffectiveCartier}
 
 omit [Infinite k] in
 /-- Equal Picard pullbacks give the same component permutation when the boundary
 classes are constant in the markings and the source classes distinguish the components. -/
 theorem cycleVertexPerm_eq_of_picard_eq
-    (hmark₀ : ∀ c j, (P₀ c).boundaryClass (h₀ c) j = D₀ j)
-    (hmark₁ : ∀ c j, (P₁ c).boundaryClass (h₁ c) j = D₁ j)
+    (hmark₀ : ∀ c j, (P₀ c).boundaryClass j = D₀ j)
+    (hmark₁ : ∀ c j, (P₁ c).boundaryClass j = D₁ j)
     (hinj : Function.Injective D₀) (hI : R.picard = R'.picard) :
     cycleVertexPerm R.boundaryAction = cycleVertexPerm R'.boundaryAction := by
   obtain ⟨c⟩ := nonempty_centerPoint C
@@ -108,8 +104,8 @@ theorem cycleVertexPerm_eq_of_picard_eq
     apply Equiv.ext
     intro j
     apply hinj
-    have h := R.picard_boundaryClass c (h₀ _) (h₁ _) j
-    have h' := R'.picard_boundaryClass c' (h₀ _) (h₁ _) j
+    have h := R.picard_boundaryClass c j
+    have h' := R'.picard_boundaryClass c' j
     rw [hmark₁, hmark₀, hI] at h
     rw [hmark₁, hmark₀] at h'
     exact h.symm.trans h'
@@ -120,8 +116,8 @@ omit [Infinite k] in
 branches, provided the boundary classes are constant in the markings and the source
 classes distinguish the components. -/
 theorem boundaryAction_eq_of_picard_eq_of_orientation_eq
-    (hmark₀ : ∀ c j, (P₀ c).boundaryClass (h₀ c) j = D₀ j)
-    (hmark₁ : ∀ c j, (P₁ c).boundaryClass (h₁ c) j = D₁ j)
+    (hmark₀ : ∀ c j, (P₀ c).boundaryClass j = D₀ j)
+    (hmark₁ : ∀ c j, (P₁ c).boundaryClass j = D₁ j)
     (hinj : Function.Injective D₀) (hI : R.picard = R'.picard)
     (horient : R.orientation = R'.orientation) : R.boundaryAction = R'.boundaryAction :=
   eq_of_cycleVertexPerm_eq_of_cycleOrientationSign_eq

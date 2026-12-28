@@ -53,7 +53,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {M : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
   {d : ZMod n → L} {hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier}
-  {hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j}
+  {hmark : ∀ c j, (M c).boundaryClass j = d j}
 
 local instance instSurjectivityNonemptyCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
 local instance instSurjectivityPrestableBoundary :
@@ -85,7 +85,7 @@ theorem nonempty_presentationPicardLoopRealization
     (ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup B d)
     (hρ : ∀ (w : Word E E)
       (R : GeometricRealization M M (w.centerPartialMap k₀ P) (w.xRationalMap k₀)),
-      Models[w.centerPartialMap k₀ P] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hD hmark)
+      Models[w.centerPartialMap k₀ P] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hmark)
     (g : signedBoundaryIsometryGroup B d) :
     Nonempty (PresentationPicardLoopRealization M P ρ g) := by
   have hK : P.charge.ker ≤ (Fan.rayChargeMap Q.rays).ker :=
@@ -117,7 +117,7 @@ theorem existsUnique_signedPicardEquiv_of_presentation
     (hnef : (classOf(hD c)).IsNef k₀ ((M c).surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ (M c).surface classOf(hD c) classOf(hD c) = 0) :
     ∃! Θ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ ≃* signedBoundaryIsometryGroup B d,
-      IsSignedPicardAction Q M hD hmark Θ.toMonoidHom := by
+      IsSignedPicardAction Q M hmark Θ.toMonoidHom := by
   obtain ⟨ρ, ⟨hρ, hker⟩, huniq⟩ := existsUnique_faithful_signedPicardHom_of_presentation
     Q P hform hcharge M models href hD hnef hsq hprim d hmark
   have hinj := ρ.ker_eq_bot_iff.mp hker

@@ -153,10 +153,8 @@ variable {P₀ : Point (Over.mk (structureMap k₀ (Fin r → ℤ))) →
   {P₁ : Point (Over.mk (structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n B₁ (Spec (CommRingCat.of (LaurentRing k₀ (Fin r))))}
   {d₀ : ZMod n → L₀} {d₁ : ZMod n → L₁}
-  {hD₀ : ∀ c, (P₀ c).boundaryIdeal.IsEffectiveCartier}
-  {hD₁ : ∀ c, (P₁ c).boundaryIdeal.IsEffectiveCartier}
-  (hmark₀ : ∀ c j, (P₀ c).boundaryClass (hD₀ c) j = d₀ j)
-  (hmark₁ : ∀ c j, (P₁ c).boundaryClass (hD₁ c) j = d₁ j)
+  (hmark₀ : ∀ c j, (P₀ c).boundaryClass j = d₀ j)
+  (hmark₁ : ∀ c j, (P₁ c).boundaryClass j = d₁ j)
 
 local notation "Orth₁" => B₁.orthogonal (Submodule.span ℤ (Set.range d₁))
 local notation "fiber₀[" c "]" =>
@@ -195,7 +193,7 @@ private theorem period_eq_of_signedPicard (p : DomainPoint)
   let y := e₀ (η • R.boundaryOrthogonalEquiv hmark₀ hmark₁ x)
   have ht : (P₁ (dst[p])).picardMarking t.val
       ∈ (P₁ (dst[p])).boundaryIdeal.boundaryOrthogonal k₀ := by
-    rw [(P₁ (dst[p])).picardMarking_mem_boundaryOrthogonal_iff (hD₁ _), funext (hmark₁ _)]
+    rw [(P₁ (dst[p])).picardMarking_mem_boundaryOrthogonal_iff, funext (hmark₁ _)]
     exact t.property
   have hin := he₁ (e₁ t)
   rw [LinearEquiv.symm_apply_apply] at hin
@@ -205,7 +203,9 @@ private theorem period_eq_of_signedPicard (p : DomainPoint)
     rw [← hout]
     simp only [t, map_smul, Units.smul_def, Submodule.coe_smul,
       coe_boundaryOrthogonalEquiv_apply]
-  have h := M.orderedBoundaryPeriod_apply_of_pullback N (hD₀ _) (hD₁ _) gM gN
+  have h := M.orderedBoundaryPeriod_apply_of_pullback N
+    (P₀ (src[p])).isEffectiveCartier_boundaryIdeal (P₁ (dst[p])).isEffectiveCartier_boundaryIdeal
+    gM gN
     (R.fiber p) t.val ht (e₁ t) y hin hout'
   have hsq : (R.orientation : ℤ) * (R.orientation : ℤ) = 1 :=
     congrArg Units.val (Int.units_mul_self R.orientation)

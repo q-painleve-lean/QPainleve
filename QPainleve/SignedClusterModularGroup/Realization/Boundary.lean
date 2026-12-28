@@ -50,11 +50,10 @@ variable [IsIntegral X₀] [X₀.IsSeparated] [X₁.IsSeparated]
 /-- Picard pullback along a fiber realization sends a numbered boundary class to the
 class at the inverse image of its component under the forward dihedral action. -/
 theorem picard_boundaryClass (R : FiberRealization M N F I g)
-    (hM : M.boundaryIdeal.IsEffectiveCartier) (hN : N.boundaryIdeal.IsEffectiveCartier)
     (j : ZMod n) :
-    I (N.boundaryClass hN j) = M.boundaryClass hM (cycleVertexPerm g⁻¹ j) := by
+    I (N.boundaryClass j) = M.boundaryClass (cycleVertexPerm g⁻¹ j) := by
   simpa only [R.boundaryAction_eq] using
-    M.toMarkedPair.picard_boundaryClass (N := N.toMarkedPair) (I := I) R.iso R.picard_eq hM hN j
+    M.toMarkedPair.picard_boundaryClass (N := N.toMarkedPair) (I := I) R.iso R.picard_eq j
 
 end FiberRealization
 
@@ -70,20 +69,16 @@ variable [IsIntegral X₀] [X₀.IsSeparated] [X₁.IsSeparated]
 /-- The constant Picard pullback takes the target boundary classes to the source classes
 indexed by the inverse dihedral action. The classes can be read at any center in the domain. -/
 theorem picard_boundaryClass (c : CenterPoint C)
-    (h₀ : (P₀ (c ≫ C.domainSource)).boundaryIdeal.IsEffectiveCartier)
-    (h₁ : (P₁ (c ≫ C.domainTarget)).boundaryIdeal.IsEffectiveCartier)
     (j : ZMod n) :
-    R.picard ((P₁ (c ≫ C.domainTarget)).boundaryClass h₁ j) =
-      (P₀ (c ≫ C.domainSource)).boundaryClass h₀ (cycleVertexPerm R.boundaryAction⁻¹ j) :=
-  (R.fiber c).picard_boundaryClass h₀ h₁ j
+    R.picard ((P₁ (c ≫ C.domainTarget)).boundaryClass j) =
+      (P₀ (c ≫ C.domainSource)).boundaryClass (cycleVertexPerm R.boundaryAction⁻¹ j) :=
+  (R.fiber c).picard_boundaryClass j
 
 section BoundaryOrthogonal
 
 variable {d₀ : ZMod n → L₀} {d₁ : ZMod n → L₁}
-  {h₀ : ∀ c, (P₀ c).boundaryIdeal.IsEffectiveCartier}
-  {h₁ : ∀ c, (P₁ c).boundaryIdeal.IsEffectiveCartier}
-  (hd₀ : ∀ c j, (P₀ c).boundaryClass (h₀ c) j = d₀ j)
-  (hd₁ : ∀ c j, (P₁ c).boundaryClass (h₁ c) j = d₁ j)
+  (hd₀ : ∀ c j, (P₀ c).boundaryClass j = d₀ j)
+  (hd₁ : ∀ c j, (P₁ c).boundaryClass j = d₁ j)
 
 local notation "K₀" => B₀.orthogonal (Submodule.span ℤ (Set.range d₀))
 local notation "K₁" => B₁.orthogonal (Submodule.span ℤ (Set.range d₁))
@@ -95,7 +90,7 @@ def boundaryOrthogonalEquiv : K₁ ≃ₗ[ℤ] K₀ := by
       Submodule.span ℤ (Set.range d₀) := by
     obtain ⟨c⟩ := nonempty_centerPoint C
     have h (j : ZMod n) : R.picard (d₁ j) = d₀ (cycleVertexPerm R.boundaryAction⁻¹ j) := by
-      simpa only [hd₀, hd₁] using R.picard_boundaryClass c (h₀ _) (h₁ _) j
+      simpa only [hd₀, hd₁] using R.picard_boundaryClass c j
     simp only [Submodule.map_span, LinearEquiv.coe_toLinearMap,
       LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv, ← Set.range_comp', funext h]
     exact congrArg (Submodule.span ℤ) (EquivLike.range_comp d₀ (cycleVertexPerm R.boundaryAction⁻¹))
@@ -113,8 +108,8 @@ end BoundaryOrthogonal
 variable {P : Point T₀ → MarkedSurface k n B₀ X₀}
   {C₀ : T₀.left.PartialMap T₀.left} [IsDominant C₀.hom] [C₀.IsOver T₀.hom T₀.hom]
   {F₀ : X₀ ⤏ X₀} [F₀.IsDominant] (A : GeometricRealization P P C₀ F₀)
-  (D : ZMod n → L₀) (hD : ∀ c, (P c).boundaryIdeal.IsEffectiveCartier)
-  (hmark : ∀ c j, (P c).boundaryClass (hD c) j = D j)
+  (D : ZMod n → L₀)
+  (hmark : ∀ c j, (P c).boundaryClass j = D j)
 
 include hmark in
 /-- Pullback in the common marking subtracts the forward boundary shift before
@@ -122,7 +117,7 @@ applying the branch sign to the index. -/
 theorem picard_apply_boundaryClass (j : ZMod n) :
     A.picard (D j) = D (A.orientation • (j - A.boundaryPerm 0)) := by
   obtain ⟨c⟩ := nonempty_centerPoint C₀
-  have h := A.picard_boundaryClass c (hD _) (hD _) j
+  have h := A.picard_boundaryClass c j
   rwa [hmark, hmark, cycleVertexPerm_inv_apply, ← A.orientation_def, ← A.boundaryPerm_def] at h
 
 include hmark in
@@ -134,14 +129,14 @@ theorem picard_mem_signedBoundaryIsometryGroup :
   refine (mem_signedBoundaryIsometryGroup_iff B₀ D).2
     ⟨-(A.orientation • A.boundaryPerm 0), fun j ↦ ?_⟩
   simpa only [LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv_symm, sub_eq_add_neg,
-    smul_add, smul_neg] using A.picard_apply_boundaryClass D hD hmark j
+    smul_add, smul_neg] using A.picard_apply_boundaryClass D hmark j
 
 include hmark in
 /-- An orientation-preserving geometric self-realization of a fixed marked boundary
 acts by a boundary rotation on the Picard lattice. -/
 theorem picard_mem_boundaryRotationGroup (hpos : A.orientation = 1) :
     B₀.isometryGroupEquivIsometryEquiv.symm A.picard ∈ boundaryRotationGroup B₀ D := by
-  have h := A.picard_mem_signedBoundaryIsometryGroup D hD hmark
+  have h := A.picard_mem_signedBoundaryIsometryGroup D hmark
   rw [hpos] at h
   simpa only [mem_boundaryRotationGroup_iff, mem_signedBoundaryIsometryGroup_iff, one_smul] using h
 
@@ -149,18 +144,18 @@ include hmark in
 /-- The signed Picard action of a geometric self-realization in a fixed boundary marking. -/
 def toSignedBoundaryIsometry : signedBoundaryIsometryGroup B₀ D :=
   ⟨(B₀.isometryGroupEquivIsometryEquiv.symm A.picard, A.orientation),
-    A.picard_mem_signedBoundaryIsometryGroup D hD hmark⟩
+    A.picard_mem_signedBoundaryIsometryGroup D hmark⟩
 
 @[simp]
 theorem coe_toSignedBoundaryIsometry :
-    (↑(A.toSignedBoundaryIsometry D hD hmark) : B₀.isometryGroup × ℤˣ) =
+    (↑(A.toSignedBoundaryIsometry D hmark) : B₀.isometryGroup × ℤˣ) =
       (B₀.isometryGroupEquivIsometryEquiv.symm A.picard, A.orientation) :=
   (rfl)
 
 include hmark in
 @[simp]
 theorem toSignedBoundaryIsometry_refl :
-    (GeometricRealization.refl P).toSignedBoundaryIsometry D hD hmark = 1 := by
+    (GeometricRealization.refl P).toSignedBoundaryIsometry D hmark = 1 := by
   apply Subtype.ext
   rw [coe_toSignedBoundaryIsometry, Subgroup.coe_one]
   refine Prod.ext ?_ ?_
@@ -179,8 +174,8 @@ include hmark in
 on the left of the product. -/
 @[simp]
 theorem toSignedBoundaryIsometry_comp (A' : GeometricRealization P P C₁ F₁) :
-    (A.comp A').toSignedBoundaryIsometry D hD hmark =
-      A.toSignedBoundaryIsometry D hD hmark * A'.toSignedBoundaryIsometry D hD hmark := by
+    (A.comp A').toSignedBoundaryIsometry D hmark =
+      A.toSignedBoundaryIsometry D hmark * A'.toSignedBoundaryIsometry D hmark := by
   apply Subtype.ext
   simp only [coe_toSignedBoundaryIsometry, Subgroup.coe_mul, Prod.mk_mul_mk]
   refine Prod.ext ?_ ((A.comp_orientation A').trans (mul_comm _ _))
@@ -238,7 +233,7 @@ theorem totalBoundaryRayMultiplicity_pos (hD : M.boundaryIdeal.IsEffectiveCartie
 /-- The marked inclusion sends the total boundary class to the weighted strict boundary
 class with its actual pullback multiplicities. -/
 theorem inclusion_sum_boundaryClass (hD : M.boundaryIdeal.IsEffectiveCartier) :
-    ι (∑ j, M.boundaryClass hD j) =
+    ι (∑ j, M.boundaryClass j) =
       Fan.markedBoundaryMap k hΦ s (p.totalBoundaryRayMultiplicity hD) := by
   let := Fan.isIntegral_internalBlowupTower k b s center hΦ
   have hPullback := hD.comap_of_isDominant p.projection

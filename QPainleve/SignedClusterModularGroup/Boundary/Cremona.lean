@@ -37,7 +37,7 @@ public noncomputable section
 open AlgebraicGeometry CategoryTheory TauCeti TauCeti.AlgebraicGeometry
 open LineBundleClass Scheme.IdealSheafData
 
-universe u
+universe u v
 
 local notation "B(" k ", " X ")" => Chow.intersectionBilinForm k X
 local notation "K(" k ", " X ")" => LineBundleClass.mk (Scheme.canonicalBundle k X 2)
@@ -355,13 +355,13 @@ open Scheme LinearMap QPainleve.SignedBoundaryIsometryGroup
 
 namespace QPainleve.MarkedPair
 
-variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type u}
+variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type v}
   [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
   (M : MarkedPair k n B)
 
 local notation "D" => M.boundaryIdeal
 local notation "hD" => M.isEffectiveCartier_boundaryIdeal
-local notation "d" => M.boundaryClass hD
+local notation "d" => M.boundaryClass
 local notation "Cr" => Chow.cremonaIsometryGroup k M.surface
 
 variable [IsRationalOver (M.surface ↘ Spec (CommRingCat.of k))]
@@ -385,9 +385,9 @@ omit [IsRationalOver (M.surface ↘ Spec (.of k))] in
 private theorem marking_symm_imageCycle_class :
     ∀ j : ZMod n, M.marking.symm (a j) = d ((1 : ℤˣ) • j + 0) := by
   intro j
-  simp only [M.boundaryPrimeEmbedding_imageCycle hD, one_smul, add_zero]
-  have hj : M.marking (d j) = Additive.ofMul (primeDivisorClass (M.boundaryPrime hD j)) :=
-    (M.picardMarking_apply (d j)).symm.trans (M.picardMarking_boundaryClass hD j)
+  simp only [M.boundaryPrimeEmbedding_imageCycle, one_smul, add_zero]
+  have hj : M.marking (d j) = Additive.ofMul (primeDivisorClass (M.boundaryPrime j)) :=
+    (M.picardMarking_apply (d j)).symm.trans (M.picardMarking_boundaryClass j)
   exact (congrArg M.marking.symm hj.symm).trans (M.marking.symm_apply_apply _)
 
 local notation "markingCongr" =>

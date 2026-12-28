@@ -151,7 +151,7 @@ theorem nonempty_casimirActionComparison_of_nodal_model [NeZero n]
     (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(M.isEffectiveCartier_boundaryIdeal)
       classOf(M.isEffectiveCartier_boundaryIdeal) = 0) :
     Nonempty (Q.CasimirActionComparison E B
-      (M.boundaryClass M.isEffectiveCartier_boundaryIdeal)) := by
+      (M.boundaryClass)) := by
   obtain ⟨G, hGc⟩ := Q.exists_picardGroupEquivs_of_nodal_model href hE hprim hnef hsq
   obtain ⟨A, _⟩ := G.exists_casimirActionComparison hE
     (hGc.symm ▸ hprim) (hGc.symm ▸ hnef) (hGc.symm ▸ hsq)
@@ -287,7 +287,7 @@ theorem nonempty_casimirReflection_of_nodal_model [NeZero n]
     (hnef : (classOf(M.isEffectiveCartier_boundaryIdeal)).IsNef k₀ (M.surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(M.isEffectiveCartier_boundaryIdeal)
       classOf(M.isEffectiveCartier_boundaryIdeal) = 0) :
-    Nonempty (Q.CasimirReflection E B (M.boundaryClass M.isEffectiveCartier_boundaryIdeal)) := by
+    Nonempty (Q.CasimirReflection E B (M.boundaryClass)) := by
   obtain ⟨A⟩ := Q.nonempty_casimirActionComparison_of_nodal_model href hE hprim hnef hsq
   let : Scheme.IsRationalOver (M.surface ↘ S) := href.isRationalOver
   let : Module.Free ℤ (Additive (LineBundleClass M.surface)) :=
@@ -297,13 +297,13 @@ theorem nonempty_casimirReflection_of_nodal_model [NeZero n]
   let hD := M.isEffectiveCartier_boundaryIdeal
   obtain ⟨s⟩ := M.nonempty_cycleReversingInvolution
     (congrArg Inv.inv (href.canonicalClass hD)) hnef hsq hprim
-  have hPrimitive : IsPrimitive (total[M.boundaryClass hD]) :=
+  have hPrimitive : IsPrimitive (total[M.boundaryClass]) :=
     M.picardMarking.isPrimitive_iff.mp (by rwa [M.picardMarking_sum_boundaryClass])
   exact ⟨{
     comparison := A
     involution := s
     total_mem_orthogonal := BoundaryCycle.sum_mem_orthogonal
-      (M.intersectionForm_boundaryClass hD hnef hsq)
+      (M.intersectionForm_boundaryClass hnef hsq)
     isPrimitive_total := hPrimitive
     isSymm := M.isSymm
     isAddTorsionFree := inferInstance }⟩

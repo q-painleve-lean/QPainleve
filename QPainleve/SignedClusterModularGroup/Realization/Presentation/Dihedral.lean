@@ -72,10 +72,9 @@ theorem exists_picardIsometryEquiv_of_nodal_model
     (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(M₀.isEffectiveCartier_boundaryIdeal)
       classOf(M₀.isEffectiveCartier_boundaryIdeal) = 0)
     (hn : 3 ≤ n) :
-    let d := M₀.boundaryClass M₀.isEffectiveCartier_boundaryIdeal
+    let d := M₀.boundaryClass
     ∃ (M : Point Centers[r] → MarkedSurface k₀ n B XTor[r])
-      (hD : ∀ z, (M z).boundaryIdeal.IsEffectiveCartier)
-      (hmark : ∀ z j, (M z).boundaryClass (hD z) j = d j)
+      (hmark : ∀ z j, (M z).boundaryClass j = d j)
       (Ψ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ ≃* (toIsometry B d).range),
       M c = M₀ ∧ (∀ z, Q.HasNodalModel z (M z)) ∧
       ∀ w : Word E E,
@@ -83,14 +82,14 @@ theorem exists_picardIsometryEquiv_of_nodal_model
         (∀ {C : Centers[r].left.PartialMap Centers[r].left} [IsDominant C.hom]
           [C.IsOver Centers[r].hom Centers[r].hom]
           (R : GeometricRealization M M C (w.xRationalMap k₀)),
-          Models[M,C] → (Ψ x).val = toIsometry B d (R.toSignedBoundaryIsometry d hD hmark)) ∧
+          Models[M,C] → (Ψ x).val = toIsometry B d (R.toSignedBoundaryIsometry d hmark)) ∧
         ∃ a : DihedralGroup n, DihedralGroup.cycleOrientationSign a =
           (-1 : ℤˣ) ^ w.inversionCount ∧
           ∀ a' : DihedralGroup n,
             (∀ j, (Ψ x).val.val (d (DihedralGroup.cycleVertexPerm a' j)) = d j) ↔ a' = a := by
   obtain ⟨P, hP⟩ := Q.exists_picardGroupEquivs_of_nodal_model href hE hprim hnef hsq
-  have hd := M₀.boundaryClass_injective_of_nef_square_zero _ hnef hsq
-  refine ⟨P.family, fun z ↦ (P.family z).isEffectiveCartier_boundaryIdeal, P.boundaryClass_eq,
+  have hd := M₀.boundaryClass_injective_of_nef_square_zero hnef hsq
+  refine ⟨P.family, P.boundaryClass_eq,
     P.signedEquiv.trans (MonoidHom.ofInjective (toIsometry_injective B _ hn hd)), hP,
     P.hasNodalModel, fun w ↦ ?_⟩
   simp only [MulEquiv.trans_apply, MonoidHom.ofInjective_apply]

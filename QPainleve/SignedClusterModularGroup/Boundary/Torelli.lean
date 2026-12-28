@@ -39,22 +39,25 @@ local notation "S" => Spec (CommRingCat.of k₀)
 local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInvertibleSheaf h))⁻¹
 
 variable {n : ℕ} [NeZero n]
-  {L : Type} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L}
+  {L : Type*} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L}
   {d : ZMod n → L}
+
+variable {P₀ P₁ : MarkedPair k₀ n H}
+
+local notation "hD" => P₀.isEffectiveCartier_boundaryIdeal
+local notation "hE" => P₁.isEffectiveCartier_boundaryIdeal
 
 /-- A signed boundary isometry respecting the periods of two root-free marked
 rational surfaces with nef anticanonical boundaries and square-zero target
 boundary lifts to an isomorphism. Its action on ordered branches is specified
 even for one and two boundary components. -/
 theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
-    {P₀ P₁ : MarkedPair k₀ n H}
     [IsRationalOver (P₀.surface ↘ S)] [IsRationalOver (P₁.surface ↘ S)]
-    (hD : P₀.boundaryIdeal.IsEffectiveCartier) (hE : P₁.boundaryIdeal.IsEffectiveCartier)
-    (hk₀ : LineBundleClass.mk hD.toInvertibleSheaf =
+    (hk₀ : LineBundleClass.mk (hD).toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle k₀ P₀.surface 2))
-    (hk₁ : LineBundleClass.mk hE.toInvertibleSheaf =
+    (hk₁ : LineBundleClass.mk (hE).toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle k₀ P₁.surface 2))
-    (hP : P₀.boundaryClass hD = d) (hQ : P₁.boundaryClass hE = d)
+    (hP : P₀.boundaryClass = d) (hQ : P₁.boundaryClass = d)
     (hn₁ : (classOf(hE)).IsNef k₀ (P₁.surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ P₁.surface (classOf(hE)) (classOf(hE)) = 0)
     (g : signedBoundaryIsometryGroup H d)
@@ -67,17 +70,17 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
     (hper : ∀ x : P₁.boundaryIdeal.boundaryOrthogonal k₀,
       let y := P₀.picardMarking ((toIsometry H d g).val (P₁.picardMarking.symm x.val))
       ∃ hy : y ∈ P₀.boundaryIdeal.boundaryOrthogonal k₀,
-        hE.anticanonicalBoundaryPeriod P₁.imageCycle hk₁ (ofAdd x) =
-          hD.anticanonicalBoundaryPeriod P₀.imageCycle hk₀ (ofAdd ⟨y, hy⟩) ^
+        (hE).anticanonicalBoundaryPeriod P₁.imageCycle hk₁ (ofAdd x) =
+          (hD).anticanonicalBoundaryPeriod P₀.imageCycle hk₀ (ofAdd ⟨y, hy⟩) ^
             (sign H d g : ℤ)) :
-    let hd := hQ ▸ P₁.boundaryClass_injective_of_nef_square_zero hE hn₁ hsq
+    let hd := hQ ▸ P₁.boundaryClass_injective_of_nef_square_zero hn₁ hsq
     ∃ a : P₀.pair ≅ P₁.pair,
       ((boundaryIso a).boundaryCycleAction P₀.cycle P₁.cycle = boundaryAction H d hd (op g)) ∧
       ∀ z, P₀.picardMarking ((toIsometry H d g).val z) =
         Additive.ofMul (pullback (surfaceIso a).hom (P₁.picardMarking z).toMul) := by
   intro hd
   have hn₀ : (classOf(hD)).IsNef k₀ (P₀.surface ↘ S) := by
-    rwa [P₀.isNef_iff_nonneg_boundaryClass hD, hP, ← hQ, ← P₁.isNef_iff_nonneg_boundaryClass hE]
+    rwa [P₀.isNef_iff_nonneg_boundaryClass, hP, ← hQ, ← P₁.isNef_iff_nonneg_boundaryClass]
   let act := boundaryAction H d hd (op g)
   have hact : cycleOrientationSign act = sign H d g :=
     cycleOrientationSign_boundaryAction H d hd g
@@ -98,8 +101,8 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
   have hperiod (x : P₁.boundaryIdeal.boundaryOrthogonal k₀)
       (y : P₀.boundaryIdeal.boundaryOrthogonal k₀)
       (hxy : G x.val = y.val) :
-      hE.anticanonicalBoundaryPeriod P₁.imageCycle hk₁ (ofAdd x) =
-      hD.anticanonicalBoundaryPeriod P₀.imageCycle hk₀ (ofAdd y) ^
+      (hE).anticanonicalBoundaryPeriod P₁.imageCycle hk₁ (ofAdd x) =
+      (hD).anticanonicalBoundaryPeriod P₀.imageCycle hk₀ (ofAdd y) ^
         (cycleOrientationSign act : ℤ) := by
     obtain ⟨hy, hy'⟩ := hper x
     have hval : G x.val =

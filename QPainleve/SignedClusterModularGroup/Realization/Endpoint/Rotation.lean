@@ -79,7 +79,7 @@ theorem existsUnique_picardHom_of_presentation
     (hnef : (classOf(hD c₀)).IsNef k₀ ((M c₀).surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0)
     (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))
-    (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j) :
+    (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass j = d j) :
     letI := Q.complete.nonempty_cones
     letI := Q.prestable
     letI := Q.neZero
@@ -90,7 +90,7 @@ theorem existsUnique_picardHom_of_presentation
         (R : GeometricRealization M M C LoopX[w]),
         Models[M,C] →
         rotationInclusion H d (f (op (clusterModularGroupMap k₀ E w))) =
-          R.toSignedBoundaryIsometry d hD hmark) ∧ f.ker = ⊥ := by
+          R.toSignedBoundaryIsometry d hmark) ∧ f.ker = ⊥ := by
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
@@ -102,7 +102,7 @@ theorem existsUnique_picardHom_of_presentation
       [C.IsOver Centers[r].hom Centers[r].hom] (R : GeometricRealization M M C LoopX[w])
       (hR : Models[M,C]) :
       rotationInclusion H d (f (op (clusterModularGroupMap k₀ E w))) =
-        R.toSignedBoundaryIsometry d hD hmark := by
+        R.toSignedBoundaryIsometry d hmark := by
     have hw : End.of (End.asHom w.val) = w.val := End.ext rfl
     simp only [f, rotationInclusion_picardRotationHom_apply, MonoidHom.op_apply_apply,
       Function.comp_apply, unop_op, clusterModularGroupInclusion_clusterModularGroupMap]

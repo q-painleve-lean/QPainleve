@@ -84,7 +84,7 @@ theorem exists_four_vertex_marked_presentation
            p.IsNodalContraction ∧ ∀ j : Fin 8,
              p.numberedBoundaryRays (hD c) (ZMod.finEquiv 8 j) =
                Q.rayOrder (j.val : ZMod Q.length)) ∧
-         ∀ j : ZMod 8, (M c).boundaryClass (hD c) j =
+         ∀ j : ZMod 8, (M c).boundaryClass j =
            e.symm (Φ.markedBoundaryMap k₀ hΦ (diagonalRay v) (Pi.single (v j) 1))) := by
   intro L _ H e
   classical

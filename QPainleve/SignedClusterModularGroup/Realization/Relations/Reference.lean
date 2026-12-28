@@ -107,8 +107,8 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {p₀ : fiber[M₀,c₀]}
   let : Module.Finite ℤ L := Module.Finite.of_surjective _ M₀.picardMarking.symm.surjective
   have heq := (A.signedEquiv_apply_word_eq_iff_signedLoopInvariants_eq M₀.isSymm
     M₀.isPerfPair_of_isRationalOver.nondegenerate
-    (M₀.intersectionForm_boundaryClass cartier[M₀] hnef hsq)
-    (M₀.boundaryClass_injective_of_nef_square_zero cartier[M₀] hnef hsq) w v β).mpr hinvariants
+    (M₀.intersectionForm_boundaryClass hnef hsq)
+    (M₀.boundaryClass_injective_of_nef_square_zero hnef hsq) w v β).mpr hinvariants
   exact (signedClusterModularGroupMap_eq_iff k₀ E (End.of w) (End.of v)).mp
     (op_injective (A.identification.signedEquiv.injective heq))
 

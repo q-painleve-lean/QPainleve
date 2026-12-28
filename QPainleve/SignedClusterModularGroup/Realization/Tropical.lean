@@ -172,7 +172,7 @@ theorem rayBoundaryOrders_tropical (j : ZMod n) :
       trop[w] (Fan.rayBoundaryOrders b s (p.numberedBoundaryRays hM j)) := by
   have heval := R.evaluation_eq
   rw [p.evaluation_eq, q.evaluation_eq] at heval
-  have hpoint := M.map_boundaryPrime hM hM' R.iso j
+  have hpoint := M.map_boundaryPrime R.iso j
   rw [R.boundaryAction_eq] at hpoint
   have himage :
       (SurfacePair.surfaceIso R.iso).hom (M.imageCycle.boundaryPrimeEquiv hM j).val =

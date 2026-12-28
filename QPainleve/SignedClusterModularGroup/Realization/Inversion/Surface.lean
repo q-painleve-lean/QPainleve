@@ -18,12 +18,12 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory
 
-universe u
+universe u v
 
 namespace QPainleve.SignedClusterModularGroup
 
 variable {k : Type u} [Field k] [IsSepClosed k] {n : ℕ} [NeZero n]
-  {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+  {L : Type v} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
 
 namespace MarkedSurface
 

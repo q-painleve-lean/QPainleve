@@ -22,14 +22,14 @@ open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
 open Scheme Scheme.IdealSheafData LineBundleClass LinearMap
 open QPainleve.SignedBoundaryIsometryGroup
 
-universe u
+universe u v
 
 namespace QPainleve.MarkedPair
 
 open MulOpposite QPainleve.Cluster QPainleve.SignedClusterModularGroup
 
 variable {K : Type u} [Field K] [IsAlgClosed K] {k : Type*} [Field k]
-  {n : ℕ} [NeZero n] {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+  {n : ℕ} [NeZero n] {L : Type v} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
   {ι : Type*} [DecidableEq ι] {E : SkewExchangeMatrix ι}
   (M : MarkedPair K n B)
 
@@ -46,7 +46,7 @@ variable [IsRationalOver (M.surface ↘ Spec (CommRingCat.of K))]
   (hroot : ∀ p : CodimensionOnePoint M.surface, Disjoint (closure {(p : M.surface)})
     M.boundaryIdeal.support →
     Chow.classIntersectionNumber K M.surface (primeDivisorClass p) (primeDivisorClass p) ≠ -2)
-  {d' : ZMod n → L} (hd : M.boundaryClass M.isEffectiveCartier_boundaryIdeal = d')
+  {d' : ZMod n → L} (hd : M.boundaryClass = d')
   (Θ : (SignedClusterModularGroup k E)ᵐᵒᵖ ≃* signedBoundaryIsometryGroup B d')
   (hΘ : ((sign B d').comp Θ.toMonoidHom).ker.unop = (clusterModularGroupInclusion k E).range)
 

@@ -57,9 +57,10 @@ local instance : PrestableFamily ((Q.fan.boundaryIdealSheaf k₀).subscheme ↘ 
 
 variable [NeZero (2 : k₀)] in
 private theorem exists_nodal_model_at_center
-    (h : Q.HasNodalModel c M) (hD : M.boundaryIdeal.IsEffectiveCartier) (d : Point Centers[r]) :
+    (h : Q.HasNodalModel c M) (d : Point Centers[r]) :
     ∃ (P : MarkedSurface k₀ n H XTor[r]),
-      P.boundaryIdeal.IsEffectiveCartier ∧ Q.HasNodalModel d P := by
+      Q.HasNodalModel d P := by
+  have hD := M.isEffectiveCartier_boundaryIdeal
   let : Scheme.IsRationalOver (M.surface ↘ S) := h.isRationalOver
   obtain ⟨p, _, _, T, a, hT, hp⟩ := (Q.hasNodalModel_iff c M).mp h
   have hn := M.boundaryIdeal_nodal
@@ -79,31 +80,30 @@ private theorem exists_nodal_model_at_center
   let : PrestableFamily (D'.subscheme ↘ S) := hprestable
   have hsupport := congrArg Scheme.IdealSheafData.support hred
   rw [support_radical] at hsupport
-  obtain ⟨P, _, hP, hm, -⟩ :=
+  obtain ⟨P, _, -, hm, -⟩ :=
     Q.exists_nodal_model_of_same_contracted_rays hU e hbase hsupport p hT a hp hCart hD
       (fun ρ ↦ by simpa only [Iso.symm_hom, ← hp] using (hrays ρ).symm)
-  exact ⟨P, hP, hm⟩
+  exact ⟨P, hm⟩
 
 variable [NeZero (2 : k₀)] in
 /-- Extend a marked nodal model to every choice of the ordered internal centers,
 keeping the given model at the reference center. The Cartier boundary components
 have constant classes in the common Picard lattice. -/
 theorem exists_marked_family_of_nodal_model
-    (h : Q.HasNodalModel c M) (hD : M.boundaryIdeal.IsEffectiveCartier) :
-    ∃ (P : Point Centers[r] → MarkedSurface k₀ n H XTor[r])
-      (hP : ∀ d, (P d).boundaryIdeal.IsEffectiveCartier),
-      P c = M ∧ ∀ d, Q.HasNodalModel d (P d) ∧ (P d).boundaryClass (hP d) = M.boundaryClass hD := by
+    (h : Q.HasNodalModel c M) :
+    ∃ (P : Point Centers[r] → MarkedSurface k₀ n H XTor[r]),
+      P c = M ∧ ∀ d, Q.HasNodalModel d (P d) ∧ (P d).boundaryClass = M.boundaryClass := by
   classical
   have hex (d : Point Centers[r]) :
       ∃ P : MarkedSurface k₀ n H XTor[r],
-        P.boundaryIdeal.IsEffectiveCartier ∧ Q.HasNodalModel d P ∧ (d = c → P = M) := by
+        Q.HasNodalModel d P ∧ (d = c → P = M) := by
     by_cases hd : d = c
     · subst d
-      exact ⟨M, hD, h, fun _ ↦ rfl⟩
-    · obtain ⟨P, hP, hm⟩ := Q.exists_nodal_model_at_center h hD d
-      exact ⟨P, hP, hm, fun hh ↦ (hd hh).elim⟩
-  choose P hP hm href using hex
-  exact ⟨P, hP, href c rfl,
-    fun d ↦ ⟨hm d, Q.boundaryClass_eq_of_matching_nodal_models (hm d) h (hP d) hD⟩⟩
+      exact ⟨M, h, fun _ ↦ rfl⟩
+    · obtain ⟨P, hm⟩ := Q.exists_nodal_model_at_center h d
+      exact ⟨P, hm, fun hh ↦ (hd hh).elim⟩
+  choose P hm href using hex
+  exact ⟨P, href c rfl,
+    fun d ↦ ⟨hm d, Q.boundaryClass_eq_of_matching_nodal_models (hm d) h⟩⟩
 
 end QPainleve.SignedClusterModularGroup.CompleteToricPresentation

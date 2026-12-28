@@ -198,7 +198,7 @@ theorem boundaryClass_eq_of_range_numberedBoundaryRays_eq
     (hp : p.IsNodalContraction) (hq : q.IsNodalContraction) (hι : Function.Injective ι)
     (hrange : Set.range (p.numberedBoundaryRays hp.cartier) =
       Set.range (q.numberedBoundaryRays hq.cartier)) :
-    P.boundaryClass hp.cartier = Q.boundaryClass hq.cartier := by
+    P.boundaryClass = Q.boundaryClass := by
   classical
   obtain ⟨_, _, A, hA, e, he⟩ := hp.exists_tower
   obtain ⟨_, _, U, hU, f, hf⟩ := hq.exists_tower

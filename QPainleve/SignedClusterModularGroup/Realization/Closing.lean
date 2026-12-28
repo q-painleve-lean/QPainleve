@@ -65,10 +65,8 @@ local notation "dst(" c ")" => (c) ≫ domainTarget (X := Centers[m]) (Y := Cent
 private theorem exists_comp_fiber_rotations
     (R : GeometricRealization P₀ P₁ C F)
     (d₀ : L₀) (d : ZMod n → L₂) (hd : Function.Injective d)
-    (hcart₀ : ∀ c : PointC, (P₀ (src(c))).boundaryIdeal.IsEffectiveCartier)
-    (hcart₂ : ∀ c : PointC, (P₂ (dst(c))).boundaryIdeal.IsEffectiveCartier)
-    (hmark₀ : ∀ c : PointC, (P₀ (src(c))).boundaryClass (hcart₀ c) 0 = d₀)
-    (hmark₂ : ∀ (c : PointC) j, (P₂ (dst(c))).boundaryClass (hcart₂ c) j = d j)
+    (hmark₀ : ∀ c : PointC, (P₀ (src(c))).boundaryClass 0 = d₀)
+    (hmark₂ : ∀ (c : PointC) j, (P₂ (dst(c))).boundaryClass j = d j)
     (compare : L₁ → L₂ → Prop)
     (h : ∀ c : PointC, ∃ (I : B₂.IsometryEquiv B₁) (j : ZMod n),
       Nonempty (FiberRealization (P₁ (dst(c))) (P₂ (dst(c))) (RationalMap.id XTor)
@@ -90,7 +88,7 @@ private theorem exists_comp_fiber_rotations
       (I := R.picard) (J := I) (g := R.boundaryAction) (h := DihedralGroup.r l) (R.fiber c) T
   obtain ⟨U, hpic, hsign, hfirst⟩ :=
     exists_of_fiber_boundary_actions (I.trans R.picard) R.orientation
-      d₀ d hd hcart₀ hcart₂ hmark₀ hmark₂ hf
+      d₀ d hd hmark₀ hmark₂ hf
   exact ⟨I, U, hpic, hsign, hI, hpic.symm ▸ hfirst⟩
 
 variable {N N' V V' : Type} [AddCommGroup N] [AddCommGroup N']
@@ -148,8 +146,8 @@ theorem exists_comp_marked_toric_endpoint_comparison
     (hsq₂ : ∀ c : PointC, Chow.classIntersectionNumber k₀ (P₂ (dst(c))).surface
       classOf(hcart₂ c) classOf(hcart₂ c) = 0)
     (d₀ : L₀) (d : ZMod n → L₂) (hd : Function.Injective d)
-    (hmark₀ : ∀ c : PointC, (P₀ (src(c))).boundaryClass (hcart₀ c) 0 = d₀)
-    (hmark₂ : ∀ (c : PointC) j, (P₂ (dst(c))).boundaryClass (hcart₂ c) j = d j) :
+    (hmark₀ : ∀ c : PointC, (P₀ (src(c))).boundaryClass 0 = d₀)
+    (hmark₂ : ∀ (c : PointC) j, (P₂ (dst(c))).boundaryClass j = d j) :
     ∃ (I : B₂.IsometryEquiv B₁) (T : GeometricRealization P₀ P₂ C F),
       T.picard = I.trans R.picard ∧ T.orientation = R.orientation ∧
       (∀ (x : L₁) (y : L₂), I y = x ↔
@@ -165,7 +163,7 @@ theorem exists_comp_marked_toric_endpoint_comparison
   let : PrestableFamily (Dtor[Q'.fan] ↘ S) := Q'.prestable
   let : NeZero Q.length := Q.neZero
   let : NeZero Q'.length := Q'.neZero
-  refine exists_comp_fiber_rotations R d₀ d hd hcart₀ hcart₂ hmark₀ hmark₂ _ fun c ↦ ?_
+  refine exists_comp_fiber_rotations R d₀ d hd hmark₀ hmark₂ _ fun c ↦ ?_
   obtain ⟨p, _, _, _, u, hp, hpu⟩ := (Q.hasNodalModel_iff _ _).mp (hmodel₁ c)
   obtain ⟨q, _, _, _, v, hq, hqv⟩ := (Q'.hasNodalModel_iff _ _).mp (hmodel₂ c)
   obtain ⟨hcart₁, hnef₁, hsq₁⟩ := SurfacePair.exists_nef_square_zero_boundary_of_pairIso

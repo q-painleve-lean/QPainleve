@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
-import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.CategoryTheory.Arrow
 
 /-!
@@ -36,16 +36,10 @@ theorem existsUnique_arrowIso_of_comap_ker (g : A.right.left ≅ B.right.left)
     (hover : g.hom ≫ B.right.hom = A.right.hom)
     (hker : B.hom.left.ker.comap g.hom = A.hom.left.ker) :
     ∃! e : A ≅ B, e.hom.right.left = g.hom := by
-  have he : B.hom.left.ker = (A.hom.left ≫ g.hom).ker := by
-    have h := congrArg (fun I : A.right.left.IdealSheafData ↦ I.comap g.inv)
-      (hker.trans (A.hom.left.comap_ker_comp_of_isClosedImmersion g.hom).symm)
-    simpa only [← comap_comp, Iso.inv_hom_id, comap_id] using h
-  let d := lift B.hom.left (A.hom.left ≫ g.hom) he.le
-  let : IsIso d := isIso_lift _ _ he
-  have hd : d ≫ B.hom.left = A.hom.left ≫ g.hom := lift_fac _ _ _
-  have hov : d ≫ B.left.hom = A.left.hom := by
+  obtain ⟨d, hd⟩ := exists_iso_of_comap_ker g A.hom.left B.hom.left hker
+  have hov : d.hom ≫ B.left.hom = A.left.hom := by
     rw [← Over.w B.hom, ← Category.assoc, hd, Category.assoc, hover, Over.w A.hom]
-  let e := Arrow.isoMk (Over.isoMk (asIso d) hov) (Over.isoMk g hover) (by ext1; exact hd)
+  let e := Arrow.isoMk (Over.isoMk d hov) (Over.isoMk g hover) (by ext1; exact hd)
   exact ⟨e, rfl, fun _ h ↦ Iso.ext (Arrow.right_left_injective h)⟩
 
 private noncomputable def imageArrowIso (C : Arrow (Over S))

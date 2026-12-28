@@ -26,11 +26,11 @@ open AlgebraicGeometry CategoryTheory TopologicalSpace
 open TauCeti TauCeti.AlgebraicGeometry LineBundleClass
 open Scheme Scheme.IdealSheafData LinearMap
 
-universe u
+universe u v
 
 namespace QPainleve.MarkedPair
 
-variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type u}
+variable {k : Type u} [Field k] [IsAlgClosed k] {n : ℕ} [NeZero n] {L : Type v}
   [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
   (M : MarkedPair k n B)
 
@@ -41,8 +41,7 @@ local notation "K" => LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2)
 
 variable [Scheme.IsRationalOver (M.surface ↘ Spec (CommRingCat.of k))]
 
-local notation "d[" h "]" => M.boundaryClass h
-local notation "δ[" h "]" => ∑ j, d[h] j
+local notation "δ" => ∑ j, M.boundaryClass j
 
 open SignedBoundaryIsometryGroup
 
@@ -56,8 +55,7 @@ theorem nonempty_cycleReversingInvolution
     (hcan : classOf(cartier) = K⁻¹) (hnef : (classOf(cartier)).IsNef k f)
     (hsq : Chow.classIntersectionNumber k M.surface classOf(cartier) classOf(cartier) = 0)
     (hprim : IsPrimitive (Additive.ofMul classOf(cartier))) :
-    Nonempty (CycleReversingInvolution B d[cartier]) := by
-  let hD := cartier
+    Nonempty (CycleReversingInvolution B M.boundaryClass) := by
   let : B.IsPerfPair := M.isPerfPair_of_isRationalOver
   let : Module.Free ℤ (Additive (LineBundleClass M.surface)) :=
     M.surface.free_picard_of_isRationalOver k
@@ -65,10 +63,10 @@ theorem nonempty_cycleReversingInvolution
     M.surface.finite_picard_of_isRationalOver k
   let : Module.Free ℤ L := Module.Free.of_equiv M.picardMarking.symm
   let : Module.Finite ℤ L := Module.Finite.of_surjective _ M.picardMarking.symm.surjective
-  have hprimitive : IsPrimitive (δ[hD]) :=
+  have hprimitive : IsPrimitive δ :=
     M.picardMarking.isPrimitive_iff.mp (by rwa [M.picardMarking_sum_boundaryClass])
-  exact SignedBoundaryIsometryGroup.nonempty_cycleReversingInvolution B d[hD] M.isSymm
-    (M.intersectionForm_boundaryClass hD hnef hsq) hprimitive
-    (M.isCharacteristic_sum_boundaryClass hD hcan)
+  exact SignedBoundaryIsometryGroup.nonempty_cycleReversingInvolution B M.boundaryClass M.isSymm
+    (M.intersectionForm_boundaryClass hnef hsq) hprimitive
+    (M.isCharacteristic_sum_boundaryClass hcan)
 
 end QPainleve.MarkedPair

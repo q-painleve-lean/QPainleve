@@ -82,8 +82,8 @@ theorem exists_realize_signed_word_with_pair_iso_action
       boundaryClassOf[M₀ c₀] boundaryClassOf[M₀ c₀] = 0)
     (hprim₀ : IsPrimitive (Additive.ofMul boundaryClassOf[M₀ c₀]))
     (d₀ : ZMod n → L₀) (d₁ : ZMod n → L₁)
-    (hmark₀ : ∀ c j, (M₀ c).boundaryClass (M₀ c).isEffectiveCartier_boundaryIdeal j = d₀ j)
-    (hmark₁ : ∀ c j, (M₁ c).boundaryClass (M₁ c).isEffectiveCartier_boundaryIdeal j = d₁ j)
+    (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
+    (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j)
     (hcenter : c₀.left (default : S) ∈ w.centerOpen k₀ P₀)
     (e : (M₀ c₀).pair ≅ (M₁ c₁).pair)
     (heval : ∃ h, (M₀ c₀).evaluation.compOfDefined (w.xRationalMap k₀) h =

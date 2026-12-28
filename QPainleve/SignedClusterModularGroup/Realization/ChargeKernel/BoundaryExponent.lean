@@ -79,7 +79,7 @@ theorem totalBoundaryExponent_eq_totalBoundaryRayMultiplicity
     {c : GeometricRealization.Point Centers[r]} {M : MarkedSurface k₀ n H XTor[r]}
     (p : ContractedToricFiber (h₀ := Q.complete.nonempty_cones)
       b Q.rays Q.regular Q.cycle Q.origin Q.inclusion χ[c] M)
-    (d : ZMod n → L) (hd : M.boundaryClass (cartier(M)) = d) :
+    (d : ZMod n → L) (hd : M.boundaryClass = d) :
     Q.totalBoundaryExponent d = fun j ↦
       p.totalBoundaryRayMultiplicity (h₀ := Q.complete.nonempty_cones) (cartier(M)) (Q.rays j) := by
   rw [← hd, Q.totalBoundaryExponent_def, p.inclusion_sum_boundaryClass (cartier(M)),
@@ -90,7 +90,7 @@ theorem totalBoundaryExponent_eq_totalBoundaryRayMultiplicity
 private theorem HasNodalModel.coe_chargeKernelEquiv_apply_eq_totalBoundaryExponent
     {c : GeometricRealization.Point Centers[r]} {M : MarkedSurface k₀ n H XTor[r]}
     (h : Q.HasNodalModel c M) {d : ZMod n → L}
-    (hd : M.boundaryClass (cartier(M)) = d) (x : orth[H,d]) (hx : x.val = total[d]) :
+    (hd : M.boundaryClass = d) (x : orth[H,d]) (hx : x.val = total[d]) :
     (h.chargeKernelEquiv (cartier(M)) hd x : Fin r → ℤ) = Q.totalBoundaryExponent d := by
   rw [h.coe_chargeKernelEquiv_apply, hx, Q.totalBoundaryExponent_def]
 
@@ -106,7 +106,7 @@ orthogonal to the boundary. -/
 theorem HasNodalModel.totalBoundaryExponent_mem_chargeKernel
     {c : GeometricRealization.Point Centers[r]} {M : MarkedSurface k₀ n H XTor[r]}
     (h : Q.HasNodalModel c M) {d : ZMod n → L}
-    (hd : M.boundaryClass (cartier(M)) = d) (hδ : total[d] ∈ orth[H,d]) :
+    (hd : M.boundaryClass = d) (hδ : total[d] ∈ orth[H,d]) :
     Q.totalBoundaryExponent d ∈ (Fan.rayChargeMap Q.rays).ker := by
   rw [← h.coe_chargeKernelEquiv_apply_eq_totalBoundaryExponent Q hd ⟨total[d], hδ⟩ rfl]
   exact (h.chargeKernelEquiv (cartier(M)) hd ⟨total[d], hδ⟩).property
@@ -115,12 +115,12 @@ end CompleteToricPresentation
 
 private theorem mem_orthogonal_total_boundary
     {r n : ℕ} [NeZero n] {L : Type} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L} {d : ZMod n → L}
-    (M : MarkedSurface k₀ n H XTor[r]) (hd : M.boundaryClass (cartier(M)) = d)
+    (M : MarkedSurface k₀ n H XTor[r]) (hd : M.boundaryClass = d)
     (hnef : classOf(cartier(M)).IsNef k₀ (M.surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(cartier(M)) classOf(cartier(M)) = 0) :
     total[d] ∈ orth[H,d] := by
-  rw [← hd, ← M.picardMarking_mem_boundaryOrthogonal_iff (cartier(M)),
-    M.picardMarking_sum_boundaryClass (cartier(M))]
+  rw [← hd, ← M.picardMarking_mem_boundaryOrthogonal_iff,
+    M.picardMarking_sum_boundaryClass]
   exact ((cartier(M)).effectiveCartierClass_mem_boundaryOrthogonal_iff_of_isNef hnef).mpr hsq
 
 namespace GeometricRealization
@@ -134,14 +134,13 @@ private theorem picard_total_boundary
     {C : Centers[r].left.PartialMap Centers[r].left} [IsDominant C.hom]
     [C.IsOver Centers[r].hom Centers[r].hom] {F : XTor[r] ⤏ XTor[r]} [F.IsDominant]
     (R : GeometricRealization M₀ M₁ C F)
-    (hmark₀ : ∀ c j, (M₀ c).boundaryClass (cartier(M₀ c)) j = d₀ j)
-    (hmark₁ : ∀ c j, (M₁ c).boundaryClass (cartier(M₁ c)) j = d₁ j) :
+    (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
+    (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j) :
     R.picard (total[d₁]) = total[d₀] := by
   obtain ⟨c⟩ := nonempty_centerPoint C
   rw [map_sum]
   have h (j : ZMod n) : R.picard (d₁ j) = d₀ (cycleVertexPerm R.boundaryAction⁻¹ j) := by
-    simpa only [hmark₀, hmark₁] using R.picard_boundaryClass c
-      (cartier(M₀ (c ≫ C.domainSource))) (cartier(M₁ (c ≫ C.domainTarget))) j
+    simpa only [hmark₀, hmark₁] using R.picard_boundaryClass c j
   simp only [h]
   exact Equiv.sum_comp (cycleVertexPerm R.boundaryAction⁻¹) d₀
 
@@ -174,8 +173,8 @@ theorem exponentEquiv_totalBoundaryExponent
     [C.IsOver Centers[r].hom Centers[r].hom]
     (R : GeometricRealization M₀ M₁ C (w.xRationalMap k₀))
     (hC : C.hom = C.domain.ι ≫ (w.centerIso k₀).hom)
-    (hmark₀ : ∀ c j, (M₀ c).boundaryClass (cartier(M₀ c)) j = d₀ j)
-    (hmark₁ : ∀ c j, (M₁ c).boundaryClass (cartier(M₁ c)) j = d₁ j)
+    (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
+    (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j)
     (models₀ : ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) C,
       Q₀.HasNodalModel (src[C,c]) (M₀ (src[C,c])))
     (models₁ : ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) C,
@@ -245,8 +244,8 @@ theorem xPullback_totalBoundaryExponent_of_presentations
     (models₁ : ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cnil[P₁],
       Q₁.HasNodalModel (dst[Cnil[P₁],c]) (M₁ (dst[Cnil[P₁],c])))
     {a₀ a₁ : Point Centers[r]} (ref₁ : Q₁.HasNodalModel a₁ (M₁ a₁))
-    (hmark₀ : ∀ c j, (M₀ c).boundaryClass (cartier(M₀ c)) j = d₀ j)
-    (hmark₁ : ∀ c j, (M₁ c).boundaryClass (cartier(M₁ c)) j = d₁ j)
+    (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
+    (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j)
     (hprim₀ : IsPrimitive (Additive.ofMul classOf(cartier(M₀ a₀))))
     (hprim₁ : IsPrimitive (Additive.ofMul classOf(cartier(M₁ a₁))))
     (hnef₀ : classOf(cartier(M₀ a₀)).IsNef k₀ ((M₀ a₀).surface ↘ S))

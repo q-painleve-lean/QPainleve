@@ -107,19 +107,19 @@ theorem orderedBoundaryPeriod_injective_iff
     (hD : P.boundaryIdeal.IsEffectiveCartier)
     (hgenus : ∀ v : irreducibleComponents (P.boundaryIdeal.subscheme.singularLocus k₀).blowup,
       (P.boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
-    {d : ZMod n → L} (hd : P.boundaryClass hD = d)
+    {d : ZMod n → L} (hd : P.boundaryClass = d)
     (e : B.orthogonal (Submodule.span ℤ (Set.range d)) ≃ₗ[ℤ] ChargeKernel)
     (he : ∀ x : ChargeKernel, ι (e.symm x).val = (aux x).val) :
     Function.Injective (period[c]) ↔
       Function.Injective (hD.boundaryPeriod hgenus P.imageCycle.endpoint_eq) := by
   let f := (e.symm.trans ((LinearEquiv.ofEq _ _ (by rw [hd])).trans
-    (P.boundaryOrthogonalMarking hD))).toAddEquiv.toMultiplicative
+    (P.boundaryOrthogonalMarking))).toAddEquiv.toMultiplicative
   have h (x : Multiplicative ChargeKernel) :
       period[c] x =
         hD.boundaryPeriod hgenus P.imageCycle.endpoint_eq (f x) := by
     let z := e.symm x.toAdd
     have hz : P.picardMarking z.val ∈ P.boundaryIdeal.boundaryOrthogonal k₀ := by
-      rw [P.picardMarking_mem_boundaryOrthogonal_iff hD, hd]
+      rw [P.picardMarking_mem_boundaryOrthogonal_iff, hd]
       exact z.property
     have hf : f x = ofAdd ⟨P.picardMarking z.val, hz⟩ := by
       apply toAdd.injective
@@ -211,7 +211,7 @@ theorem boundaryPeriod_eq_of_orderedBoundaryPeriod_eq
       (P.boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
     (gq : ∀ v : irreducibleComponents (Q.boundaryIdeal.subscheme.singularLocus k₀).blowup,
       (Q.boundaryIdeal.subscheme.blowupComponent (K := k₀) v).toScheme.genus k₀ = 0)
-    {D : ZMod n → L} (hP : P.boundaryClass hp = D) (hQ : Q.boundaryClass hq = D)
+    {D : ZMod n → L} (hP : P.boundaryClass = D) (hQ : Q.boundaryClass = D)
     (e : B.orthogonal (Submodule.span ℤ (Set.range D)) ≃ₗ[ℤ] ChargeKernel)
     (he : ∀ x, ι (e.symm x).val = (aux x).val)
     (g : signedBoundaryIsometryGroup B D)
@@ -224,7 +224,7 @@ theorem boundaryPeriod_eq_of_orderedBoundaryPeriod_eq
         (hp.boundaryPeriod gp P.imageCycle.endpoint_eq (ofAdd ⟨y, hy⟩)) ^ (sign B D g : ℤ) := by
   let z := Q.picardMarking.symm x.val
   have hz : z ∈ B.orthogonal (Submodule.span ℤ (Set.range D)) := by
-    rw [← hQ, ← Q.picardMarking_mem_boundaryOrthogonal_iff hq, LinearEquiv.apply_symm_apply]
+    rw [← hQ, ← Q.picardMarking_mem_boundaryOrthogonal_iff, LinearEquiv.apply_symm_apply]
     exact x.property
   let z' : B.orthogonal (Submodule.span ℤ (Set.range D)) := ⟨z, hz⟩
   let t := (signedOrthogonalRestriction B D g).val z'
@@ -235,7 +235,7 @@ theorem boundaryPeriod_eq_of_orderedBoundaryPeriod_eq
       coe_signedOrthogonalRestriction_apply, smul_smul, ← Units.val_mul,
       Int.units_mul_self, Units.val_one, one_smul, z']
   have hvP : P.picardMarking v.val ∈ P.boundaryIdeal.boundaryOrthogonal k₀ := by
-    rw [P.picardMarking_mem_boundaryOrthogonal_iff hp, hP]
+    rw [P.picardMarking_mem_boundaryOrthogonal_iff, hP]
     exact v.property
   have hzQ : Q.picardMarking z = x.val := Q.picardMarking.apply_symm_apply _
   have hQz : Q.picardMarking z ∈ Q.boundaryIdeal.boundaryOrthogonal k₀ := hzQ ▸ x.property

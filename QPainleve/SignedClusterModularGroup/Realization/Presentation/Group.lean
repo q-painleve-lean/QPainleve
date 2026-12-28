@@ -65,10 +65,9 @@ theorem exists_picardGroupEquivs_of_nodal_model
     (hsq : Chow.classIntersectionNumber k₀ M₀.surface classOf(M₀.isEffectiveCartier_boundaryIdeal)
       classOf(M₀.isEffectiveCartier_boundaryIdeal) = 0) :
     ∃ P : NodalPicardGroupIdentification (B := B) Q k₀ E
-        (M₀.boundaryClass M₀.isEffectiveCartier_boundaryIdeal),
+        (M₀.boundaryClass),
       P.family c = M₀ := by
-  obtain ⟨M, hD, hM, hfamily⟩ :=
-    Q.exists_marked_family_of_nodal_model href M₀.isEffectiveCartier_boundaryIdeal
+  obtain ⟨M, hM, hfamily⟩ := Q.exists_marked_family_of_nodal_model href
   let := Q.complete.nonempty_cones
   let := Q.prestable
   let := Q.neZero
@@ -77,7 +76,7 @@ theorem exists_picardGroupEquivs_of_nodal_model
   have hmark (z : Point Centers[r]) (j : ZMod n) :=
     congrFun (hfamily z).2 j
   obtain ⟨Θ, hΘ, -⟩ := existsUnique_signedPicardEquiv_of_presentation
-    (Q := Q) (hD := hD) (hmark := hmark) P
+    (Q := Q) (hD := fun z ↦ (M z).isEffectiveCartier_boundaryIdeal) (hmark := hmark) P
     (Fan.rayChargeSeed_form _ _ _) (Fan.rayChargeSeed_charge _ _ _)
     (fun z _ ↦ (hfamily z).1) (hfamily c).1 hprim hnef hsq
   exact ⟨{ family := M

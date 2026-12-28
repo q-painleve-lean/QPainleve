@@ -66,7 +66,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {M : Point (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ))) →
     MarkedSurface k₀ n B (QPainleve.CharacterTorus.scheme k₀ (Fin r →₀ ℤ))}
   {d : ZMod n → L} {hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier}
-  {hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j}
+  {hmark : ∀ c j, (M c).boundaryClass j = d j}
   {Q : CompleteToricPresentation k₀ i b r L γ}
 
 local instance instNonemptySurjectivityCones : Nonempty Q.fan.cones := Q.complete.nonempty_cones
@@ -94,7 +94,7 @@ theorem signedPicardHom_apply_of_pair_iso_on_resolution
     {C : Centers[r].left.PartialMap Centers[r].left} [IsDominant C.hom]
     [C.IsOver Centers[r].hom Centers[r].hom]
     (R : GeometricRealization M M C (w.xRationalMap k₀))
-    (hρ : ρ eval[E,w] = R.toSignedBoundaryIsometry d hD hmark)
+    (hρ : ρ eval[E,w] = R.toSignedBoundaryIsometry d hmark)
     (x : CenterPoint (U := Centers[r]) (V := Centers[r]) C)
     {c₁ : Point Centers[r]} (p : Model[dst[C,x]]) (q : Model[c₁])
     (hι : Function.Injective Q.inclusion)
@@ -125,7 +125,7 @@ represents the isomorphism's signed Picard action. When that action has positive
 there is an inversion-free representative with the same X pullback. -/
 theorem exists_picardLoopRealization_of_pair_iso_on_resolution
     (P : ChargeSeed E N) (R : GeometricRealization M M Cw[w,P] (w.xRationalMap k₀))
-    (hρ : ρ eval[E,w] = R.toSignedBoundaryIsometry d hD hmark)
+    (hρ : ρ eval[E,w] = R.toSignedBoundaryIsometry d hmark)
     (hparity : sign B d (ρ eval[E,w]) = (-1 : ℤˣ) ^ w.inversionCount)
     {c₀ c₁ : Point Centers[r]} (hc₀ : c₀.left (default : S) ∈ w.centerOpen k₀ P)
     (hp : Models[Cw[w,P]])
@@ -181,7 +181,7 @@ theorem nonempty_picardLoopRealization_of_resolved_sarkisov_path
     (hreal : ∀ v : Word E E, Nonempty (GeometricRealization M M Cw[v,P] (v.xRationalMap k₀)) ∧
       Models[Cw[v,P]])
     (hρ : ∀ (v : Word E E) (R : GeometricRealization M M Cw[v,P] (v.xRationalMap k₀)),
-      Models[Cw[v,P]] → ρ eval[E,v] = R.toSignedBoundaryIsometry d hD hmark)
+      Models[Cw[v,P]] → ρ eval[E,v] = R.toSignedBoundaryIsometry d hmark)
     (hparity : ∀ v : Word E E, sign B d (ρ eval[E,v]) = (-1 : ℤˣ) ^ v.inversionCount)
     (e : SignedPicardPairIso (M c₀).toMarkedPair (M c₁).toMarkedPair g)
     (π : Z ⤏ (M c₀).surface) [π.IsDominant]
@@ -223,7 +223,7 @@ theorem nonempty_picardLoopRealization_of_comp_evaluation_eq
     (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))
     (ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup B d)
     (hρ : ∀ (w : Word E E) (R : GeometricRealization M M Cw[w,P] (w.xRationalMap k₀)),
-      Models[Cw[w,P]] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hD hmark)
+      Models[Cw[w,P]] → ρ eval[E,w] = R.toSignedBoundaryIsometry d hmark)
     (e : SignedPicardPairIso (M c₀).toMarkedPair (M c₁).toMarkedPair g) (w : Word E E)
     (hc₀ : c₀.left (default : S) ∈ w.centerOpen k₀ P)
     (heval : ∃ h, (M c₀).evaluation.compOfDefined (w.xRationalMap k₀) h =

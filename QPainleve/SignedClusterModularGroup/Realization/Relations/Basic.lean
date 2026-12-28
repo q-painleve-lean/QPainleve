@@ -47,7 +47,7 @@ local notation "η[" w "]" => ((-1 : ℤˣ) ^ (Path.inversionCount w))
 variable {P : Point (Over.mk (structureMap k₀ (Fin l → ℤ))) →
     MarkedSurface k₀ n B (Spec (CommRingCat.of (LaurentRing k₀ (Fin l))))}
   (D : ZMod n → L) (hD : ∀ c, (P c).boundaryIdeal.IsEffectiveCartier)
-  (hmark : ∀ c j, (P c).boundaryClass (hD c) j = D j)
+  (hmark : ∀ c j, (P c).boundaryClass j = D j)
 
 local notation "M" => Submodule.span ℤ (Set.range D)
 local notation "Orth" => B.orthogonal M
@@ -63,7 +63,7 @@ variable {C C' : (scheme k₀ (Fin l → ℤ)).PartialMap (scheme k₀ (Fin l �
   (R : GeometricRealization P P C (w.xRationalMap k₀))
   (R' : GeometricRealization P P C' (v.xRationalMap k₀))
 
-local notation "sPic" R:arg => (GeometricRealization.toSignedBoundaryIsometry R D hD hmark)
+local notation "sPic" R:arg => (GeometricRealization.toSignedBoundaryIsometry R D hmark)
 local notation "res[" g "]" => Subtype.val (signedOrthogonalRestriction B D g)
 
 private theorem marked_actions_eq_of_restriction_eq
@@ -84,7 +84,7 @@ private theorem marked_actions_eq_of_restriction_eq
     rw [hj]
   have hpic : R.picard = R'.picard := by
     refine boundary_isometry_ext hSymm hsep hspan (fun j ↦ ?_) (fun x hx ↦ ?_)
-    · rw [R.picard_apply_boundaryClass D hD hmark, R'.picard_apply_boundaryClass D hD hmark,
+    · rw [R.picard_apply_boundaryClass D hmark, R'.picard_apply_boundaryClass D hmark,
         hη, hj]
     · have h := congrArg (fun e : Orth ≃ₗ[ℤ] Orth ↦ (e ⟨x, hx⟩ : L)) hK
       simp only [coe_signedOrthogonalRestriction_apply, SignedBoundaryIsometryGroup.sign_apply,
@@ -172,10 +172,10 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {k : Type*} [Field k] [CharZero
   have hdet := Fan.det_succ_of_nodalCycleNumbering k₀ b hΦ hcΦ τ hcomp hfirst
   have hnodes := Fan.exists_cone_of_numbered_node k₀ b hΦ hcΦ τ hcomp
   have hcharge₁ := chargeKernelAction_eq_signedOrthogonalRestriction u hcomp hdet hnodes
-    D hD hmark w R hC Q hcharge hker e he hU (fun t ht ↦ (hnodal t ht).genus_zero)
+    D hmark w R hC Q hcharge hker e he hU (fun t ht ↦ (hnodal t ht).genus_zero)
     (fun t ht ↦ ⟨p t ht⟩)
   have hcharge₂ := chargeKernelAction_eq_signedOrthogonalRestriction u hcomp hdet hnodes
-    D hD hmark v R' hC' Q hcharge hker e he hU' (fun t ht ↦ (hnodal t ht).genus_zero)
+    D hmark v R' hC' Q hcharge hker e he hU' (fun t ht ↦ (hnodal t ht).genus_zero)
     (fun t ht ↦ ⟨p t ht⟩)
   -- Read the geometric boundary permutations from the same integer table.
   obtain ⟨x⟩ := nonempty_centerPoint (T₀ := T) (T₁ := T) C
@@ -192,7 +192,7 @@ theorem xPullback_eq_iff_signedLoopInvariants_eq {k : Type*} [Field k] [CharZero
   have hres := hcharge₁.symm.trans hcharge₂
   have horient := hηw.trans (hη.trans hηv.symm)
   have hB : B.Nondegenerate := LinearMap.IsPerfPair.nondegenerate inferInstance
-  obtain ⟨hpic, hboundary⟩ := marked_actions_eq_of_restriction_eq D hD hmark R R'
+  obtain ⟨hpic, hboundary⟩ := marked_actions_eq_of_restriction_eq D hmark R R'
     hSymm hB.1 (BoundaryCycle.span_sup_orthogonal_rat hGram hSymm hB)
     horient ((LinearEquiv.autCongr e).injective hres) hj
   exact (Path.xRationalMap_eq_iff k₀ w v).mp

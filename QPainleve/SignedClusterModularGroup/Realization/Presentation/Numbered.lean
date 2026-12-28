@@ -82,10 +82,9 @@ theorem nonempty_signedLoopSubstitutions_mulEquiv_of_isometry
   let M := R.markedSurface
   let : Scheme.IsRationalOver (M.surface ↘ S) := R.hasNodalModel.isRationalOver
   let : B.IsPerfPair := M.isPerfPair_of_isRationalOver
-  let hM := M.isEffectiveCartier_boundaryIdeal
-  have hclass : M.boundaryClass hM = d :=
+  have hclass : M.boundaryClass = d :=
     funext (MarkedPair.boundaryClass_ofBoundary D A μ hD)
-  obtain ⟨hp, hn, hs⟩ := (M.primitive_nef_square_zero_iff_of_isometry hM e q hq a
+  obtain ⟨hp, hn, hs⟩ := (M.primitive_nef_square_zero_iff_of_isometry e q hq a
     (fun j ↦ (ha j).trans (congrArg e (congrFun hclass j).symm))).mpr ⟨hprim, hnef, hsq⟩
   obtain ⟨P, _⟩ := R.presentation.exists_picardGroupEquivs_of_nodal_model
     R.hasNodalModel (Fan.rayExchangeMatrix_matrix b R.presentation.rays) hp hn hs

@@ -96,20 +96,16 @@ theorem chargeIndex_bounds_of_anticanonical_cycle
       ∃ x : (Fan.rayChargeMap s).ker, TauCeti.IsPrimitive x ∧
         ((Fan.rayChargeMap s).range.toAddSubgroup.index : ℤ) ∣ ∑ j, x.val j ^ 2 := by
   let D := M.imageCycle
-  let P := (D.boundaryPrimeEquiv hD).toEmbedding.trans (M.boundaryIdeal).boundaryPrimeEmbedding
+  let P : ZMod n ↪ CodimensionOnePoint M.surface :=
+    ⟨M.boundaryPrime, M.boundaryPrime_injective⟩
   let Q : ZMod n ↪ M.surface := ⟨D.ambientNode, D.ambientNode_injective⟩
   have hp (x : CodimensionOnePoint M.surface) :
       (x : M.surface) ∈ M.boundaryIdeal.support ↔ x ∈ Set.range P := by
-    have h : (P : ZMod n → CodimensionOnePoint M.surface) = M.boundaryPrime hD :=
-      funext (M.boundaryPrimeEmbedding_imageCycle hD)
-    rw [h]
-    exact (M.mem_range_boundaryPrime_iff hD x).symm
+    exact (M.mem_range_boundaryPrime_iff x).symm
   have hinc (i j : ZMod n) (hij : i ≠ j) :
       closure {(P i : M.surface)} ∩ closure {(P j : M.surface)} =
         Q '' {a | (a = i ∧ j = i + 1) ∨ (a = j ∧ i = j + 1)} := by
-    simpa only [P, Q, Function.Embedding.trans_apply, Equiv.toEmbedding_apply,
-      Function.Embedding.coeFn_mk, coe_boundaryPrimeEmbedding] using
-      D.closure_boundaryPrime_inter_of_ne hD hij
+    exact M.closure_boundaryPrime_inter_of_ne hij
   have hnodal : AtWorstNodalOfRelativeDimensionOne (M.boundaryIdeal.subscheme ↘ S) :=
     PrestableFamily.atWorstNodalOfRelativeDimensionOne
   have hprojective : (Φ.finiteFanScheme k).IsProjectiveOver k :=

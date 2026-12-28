@@ -65,10 +65,10 @@ local notation "eK" => boundaryOrthogonalEquivExchangeKernel
 
 private theorem markedBoundaryNumerics (M : MarkedSurface k₀ 8 H XTor)
     (hD : M.boundaryIdeal.IsEffectiveCartier)
-    (hmark : ∀ j, M.boundaryClass hD j = boundaryClass j) :
+    (hmark : ∀ j, M.boundaryClass j = boundaryClass j) :
     IsPrimitive (Additive.ofMul classOf(hD)) ∧ classOf(hD).IsNef k₀ (M.surface ↘ S) ∧
       Chow.classIntersectionNumber k₀ M.surface classOf(hD) classOf(hD) = 0 := by
-  rw [M.primitive_nef_square_zero_iff hD, funext hmark]
+  rw [M.primitive_nef_square_zero_iff, funext hmark]
   have horth (j : ZMod 8) : H δ (boundaryClass j) = 0 :=
     (intersectionForm_isSymm.eq _ _).trans
       (Submodule.mem_orthogonalBilin_span.mp sum_boundaryClass_mem_orthogonal
@@ -127,7 +127,7 @@ private theorem exchangeKernel_action
 private theorem boundary_pullback
     (M : Point Centers → MarkedSurface k₀ 8 H XTor)
     (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
-    (hmark : ∀ c j, (M c).boundaryClass (hD c) j = boundaryClass j)
+    (hmark : ∀ c j, (M c).boundaryClass j = boundaryClass j)
     (p : ∀ c, fiber[M,c])
     (horders : ∀ c (j : Fin 8), Fan.rayBoundaryOrders b₂ Q.rays
       ((p c).numberedBoundaryRays (hD c) (ZMod.finEquiv 8 j)) = boundaryOrders j)
@@ -137,7 +137,7 @@ private theorem boundary_pullback
     (R : GeometricRealization M M (Path.centerPartialMap k₀ w P) (w.xRationalMap k₀))
     (hR : R.picard (boundaryClass (R.boundaryPerm 0)) = boundaryClass 0) :
     ∃ j : Fin 8, boundaryOrders j = trop[w] (boundaryOrders 0) ∧
-      (toIsometry H boundaryClass (R.toSignedBoundaryIsometry boundaryClass hD hmark)).val
+      (toIsometry H boundaryClass (R.toSignedBoundaryIsometry boundaryClass hmark)).val
         (boundaryClass (ZMod.finEquiv 8 j)) = boundaryClass 0 := by
   obtain ⟨x⟩ := nonempty_centerPoint (T₀ := Centers) (T₁ := Centers) (Path.centerPartialMap k₀ w P)
   let c₀ := x ≫ (Path.centerPartialMap k₀ w P).domainSource (X := Centers) (Y := Centers)
@@ -175,7 +175,7 @@ private theorem exists_markedPicardEquiv :
   let I := picardCoordinateIsometry k₀ hΦ v hv hc hnext
   obtain ⟨Q, P, M, hD, _, _, _, _, hι, hform, hcharge, hindex, horders, hfiber⟩ :=
     exists_four_vertex_marked_presentation hΦ hc v hv hnext I
-  have hmark c j : (M c).boundaryClass (hD c) j = boundaryClass j := by
+  have hmark c j : (M c).boundaryClass j = boundaryClass j := by
     rw [(hfiber c).2.2 j, ← picardCoordinateIsometry_boundaryClass k₀ hΦ v hv hc hnext,
       LinearMap.BilinForm.IsometryEquiv.symm_apply_apply]
   have hcoords (x : Orth) : -(Q.inclusion x.val).2 = (eK x : Exponents) := by
@@ -204,11 +204,11 @@ private theorem exists_markedPicardEquiv :
     hker'.trans (congrArg LinearMap.ker hcharge).symm
   obtain ⟨R, _, hR₀, _⟩ := exists_realize_signed_loop w P Q
     hform hcharge M (fun x ↦ (hfiber _).1) hmodel hD hnef hsq hprim boundaryClass hmark
-  have hR : ρ eval[w] = R.toSignedBoundaryIsometry boundaryClass hD hmark :=
+  have hR : ρ eval[w] = R.toSignedBoundaryIsometry boundaryClass hmark :=
     hρ.apply_of_realization w R (fun x ↦ ⟨p _⟩)
   refine ⟨hρ.sign_apply_word w, ?_, ?_⟩
   · have h := chargeKernelAction_eq_signedOrthogonalRestriction Q.rayOrder
-      Q.component_eq Q.det_succ Q.exists_cone_of_numbered_node boundaryClass hD hmark w R
+      Q.component_eq Q.det_succ Q.exists_cone_of_numbered_node boundaryClass hmark w R
       (w.centerPartialMap_hom (K := k₀) P) P hcharge hker e he
       (U := Set.univ) (fun _ ↦ ⟨Set.mem_univ _, Set.mem_univ _⟩)
       (fun c _ ↦ (hnodal c).genus_zero) (fun c _ ↦ ⟨p c⟩)

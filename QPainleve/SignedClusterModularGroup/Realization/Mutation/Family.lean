@@ -175,8 +175,8 @@ theorem exists_mutate
       IsNodalBoundaryTower (M′(c)).boundaryIdeal ((M′(c)).surface ↘ S) (𝟙 _) T ∧
         q.projection = e.inv ≫ T.toBase)
     (D₀ : L₀) (D₁ : ZMod m → L₁)
-    (hmark₀ : ∀ c, (M(c)).boundaryClass (hD₀ c) 0 = D₀)
-    (hmark₁ : ∀ c j, (M′(c)).boundaryClass (hD₁ c) j = D₁ j)
+    (hmark₀ : ∀ c, (M(c)).boundaryClass 0 = D₀)
+    (hmark₁ : ∀ c j, (M′(c)).boundaryClass j = D₁ j)
     (hD₁inj : Function.Injective D₁) :
     ∃ (R : GeometricRealization (T₀ := Centers) (T₁ := Centers) P₀ P₁ C F) (j : ZMod m),
       R.picard = I ∧ R.boundaryAction = DihedralGroup.r j ∧ I (D₁ j) = D₀ := by
@@ -195,7 +195,7 @@ theorem exists_mutate
       (fun j ↦ congrFun (congrFun hE j) k)
     exact ⟨DihedralGroup.r j, DihedralGroup.cycleOrientationSign_r j, ⟨R⟩⟩
   obtain ⟨R, hpic, hsign, hfirst⟩ :=
-    exists_of_fiber_boundary_actions I 1 D₀ D₁ hD₁inj hD₀ hD₁ hmark₀ hmark₁ hf
+    exists_of_fiber_boundary_actions I 1 D₀ D₁ hD₁inj hmark₀ hmark₁ hf
   rw [R.orientation_def] at hsign
   exact ⟨R, R.boundaryPerm 0, hpic,
     (DihedralGroup.eq_r_iff_cycleVertexPerm_zero_eq hsign).mpr (by rw [R.boundaryPerm_def]),

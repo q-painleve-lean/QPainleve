@@ -83,7 +83,7 @@ theorem NodalPicardGroupIdentification.exists_root_free_cremonaComparison
           (P.projection x).val = M.marking.isometryGroupCongr (toIsometry B d (G.signedEquiv x)) ∧
           P.sign x = (G.signedEquiv x).val.2 := by
   let hD (a : Point Centers[r]) := (G.family a).isEffectiveCartier_boundaryIdeal
-  have hmark (z : Point Centers[r]) : (G.family z).boundaryClass (hD z) = d :=
+  have hmark (z : Point Centers[r]) : (G.family z).boundaryClass = d :=
     funext (G.boundaryClass_eq z)
   let P := Fan.rayChargeSeed b Q.rays hE
   have hcharge : P.charge.ker ≤ (Fan.rayChargeMap Q.rays).ker := by
@@ -95,7 +95,7 @@ theorem NodalPicardGroupIdentification.exists_root_free_cremonaComparison
   let : IsRationalOver (M.surface ↘ S) := ha.isRationalOver
   obtain ⟨hprim', hnef', hsq'⟩ :=
     ((G.family c).primitive_nef_square_zero_iff_of_boundaryClass_eq
-      M.toMarkedPair (hD c) (hD a)
+      M.toMarkedPair
       (congrFun ((hmark c).trans (hmark a).symm))).mp
       ⟨hprim, hnef, hsq⟩
   let C := M.clusterCremonaComparison (congrArg Inv.inv (ha.canonicalClass (hD a)))
@@ -116,7 +116,7 @@ theorem exists_cluster_cremona_comparison_of_root_free_fiber
     (hnef : δ[M₀].IsNef k₀ (M₀.surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ M₀.surface δ[M₀] δ[M₀] = 0) :
     ∃ G : NodalPicardGroupIdentification (B := B) Q k₀ E
-        (M₀.boundaryClass M₀.isEffectiveCartier_boundaryIdeal),
+        (M₀.boundaryClass),
       G.family c = M₀ ∧
       ∃ a : Point Centers[r],
         let M := G.family a

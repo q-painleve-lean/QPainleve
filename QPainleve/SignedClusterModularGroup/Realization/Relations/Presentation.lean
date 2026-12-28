@@ -63,7 +63,7 @@ local notation "fiber[" Q "," M "," c "]" =>
     (CompleteToricPresentation.cycle Q) (CompleteToricPresentation.origin Q)
     (CompleteToricPresentation.inclusion Q) (pointChar(c)) (M c)
 local notation "boundaryClasses[" M "," c₀ "]" =>
-  MarkedPair.boundaryClass (MarkedSurface.toMarkedPair (M c₀)) (cartier(M c₀))
+  MarkedPair.boundaryClass (MarkedSurface.toMarkedPair (M c₀))
 
 /-- In a marked toric presentation of a primitive nef square-zero anticanonical
 cycle, the boundary search succeeds for every signed loop. If it returns the
@@ -81,7 +81,7 @@ theorem exists_realize_signed_loop_with_boundary_label
     (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface
       classOf(cartier(M c₀)) classOf(cartier(M c₀)) = 0)
     (hprim : IsPrimitive (Additive.ofMul classOf(cartier(M c₀))))
-    (hmark : ∀ c j, (M c).boundaryClass (cartier(M c)) j = boundaryClasses[M,c₀] j)
+    (hmark : ∀ c j, (M c).boundaryClass j = boundaryClasses[M,c₀] j)
     (w : Word E E) :
     let C := w.centerPartialMap k₀ P
     let orders := p₀.numberedBoundaryOrders (cartier(M c₀))
@@ -95,7 +95,7 @@ theorem exists_realize_signed_loop_with_boundary_label
       ∃ j : Fin n,
         w.tropicalBoundaryLabel orders (orders 0) = some j ∧
         ∀ l, (SignedBoundaryIsometryGroup.toIsometry H d
-          (R.toSignedBoundaryIsometry d (fun c ↦ cartier(M c)) hmark)).val (d l) =
+          (R.toSignedBoundaryIsometry d hmark)).val (d l) =
             d (η • (l - (ZMod.finEquiv n).toEquiv j)) := by
   dsimp only
   have hreference := Q.hasNodalModel_of_contraction hnodal₀
@@ -122,6 +122,6 @@ theorem exists_realize_signed_loop_with_boundary_label
   rw [Equiv.apply_symm_apply, ← hη]
   simpa only [SignedBoundaryIsometryGroup.toIsometry_apply, coe_toSignedBoundaryIsometry,
     LinearMap.BilinForm.coe_isometryGroupEquivIsometryEquiv_symm] using
-    R.picard_apply_boundaryClass boundaryClasses[M,c₀] (fun c ↦ cartier(M c)) hmark l
+    R.picard_apply_boundaryClass boundaryClasses[M,c₀] hmark l
 
 end QPainleve.SignedClusterModularGroup.GeometricRealization

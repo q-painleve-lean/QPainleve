@@ -62,7 +62,7 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
     (Q : CompleteToricPresentation k₀ i b r L γ) {E : SkewExchangeMatrix (Fin r)}
     (P : ChargeSeed E N) (hcharge : P.charge.ker ≤ (Fan.rayChargeMap Q.rays).ker)
     (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
-    {d : ZMod n → L} (hmark : ∀ c, (M c).boundaryClass (hD c) = d)
+    {d : ZMod n → L} (hmark : ∀ c, (M c).boundaryClass = d)
     {c : Point Centers[r]} (href : Q.HasNodalModel c (M c))
     (hprim : IsPrimitive (Additive.ofMul classOf(hD c)))
     (hnef : (classOf(hD c)).IsNef k₀ ((M c).surface ↘ S))
@@ -70,7 +70,7 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
     (hmodels : ∀ c' : Point Centers[r],
       c'.left (default : S) ∈ (Path.nil : Word E E).centerOpen k₀ P → Q.HasNodalModel c' (M c'))
     (g : signedBoundaryIsometryGroup B d) :
-    let hd := hmark c ▸ (M c).boundaryClass_injective_of_nef_square_zero (hD c) hnef hsq
+    let hd := hmark c ▸ (M c).boundaryClass_injective_of_nef_square_zero hnef hsq
     ∃ c₀ c₁ : Point Centers[r], Q.HasNodalModel c₀ (M c₀) ∧ Q.HasNodalModel c₁ (M c₁) ∧
       (∀ ⦃C : SkewExchangeMatrix (Fin r)⦄ (w : Word E C),
         c₀.left (default : S) ∈ w.centerOpen k₀ P ∧ c₁.left (default : S) ∈ w.centerOpen k₀ P) ∧
@@ -95,7 +95,7 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
     Q.exists_root_free_fibers_with_compatible_periods P hcharge hD hmark g hmodels
   have hnum (c' : Point Centers[r]) :=
     ((M c).primitive_nef_square_zero_iff_of_boundaryClass_eq
-      (M c').toMarkedPair (hD c) (hD c')
+      (M c').toMarkedPair
       (fun j ↦ congrFun ((hmark c).trans (hmark c').symm) j)).mp ⟨hprim, hnef, hsq⟩
   obtain ⟨hprim₀, hnef₀, hsq₀⟩ := hnum c₀
   obtain ⟨_, hnef₁, hsq₁⟩ := hnum c₁
@@ -104,7 +104,7 @@ theorem exists_root_free_pair_iso_of_signed_boundary_isometry
   refine ⟨c₀, c₁, hm₀, hm₁, fun _ w ↦ hword w, hprim₀, hnef₀, hsq₀, hroot₀, hroot₁,
     MarkedPair.exists_pairIso_of_signed_boundary_isometry
       (P₀ := (M c₀).toMarkedPair) (P₁ := (M c₁).toMarkedPair)
-      (hD c₀) (hD c₁) (hm₀.canonicalClass (hD c₀)) (hm₁.canonicalClass (hD c₁))
+      (hm₀.canonicalClass (hD c₀)) (hm₁.canonicalClass (hD c₁))
       (hmark c₀) (hmark c₁) hnef₁ hsq₁ g
       (fun z hz ↦ (hroot₀ z hz).elim) (fun z hz ↦ (hroot₁ z hz).elim) ?_⟩
   rw [(hD c₁).anticanonicalBoundaryPeriod_eq_boundaryPeriod _ _ hg₁,

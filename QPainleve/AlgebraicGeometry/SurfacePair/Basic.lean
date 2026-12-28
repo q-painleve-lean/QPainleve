@@ -26,7 +26,7 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
 
-universe u
+universe u v
 
 namespace QPainleve
 
@@ -132,7 +132,7 @@ variable (P : SurfacePair k)
 def boundaryImageIso : P.boundary ≅ P.boundaryIdeal.subscheme :=
   asIso P.pair.hom.left.toImage
 
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem boundaryImageIso_hom_comp :
     P.boundaryImageIso.hom ≫ P.boundaryIdeal.subschemeι = P.pair.hom.left :=
   P.pair.hom.left.toImage_imageι
@@ -155,6 +155,7 @@ instance (e : P.pair ≅ Q.pair) : (imagePairIso e).hom.IsOver S :=
     Q.boundaryImageIso.hom).IsOver S)
 
 /-- The induced isomorphism commutes with the inclusions into the ambient surfaces. -/
+@[reassoc]
 theorem imagePairIso_hom_comp (e : P.pair ≅ Q.pair) :
     (imagePairIso e).hom ≫ Q.boundaryIdeal.subschemeι
       = P.boundaryIdeal.subschemeι ≫ (surfaceIso e).hom := by
@@ -233,7 +234,7 @@ end SurfacePair
 open SurfacePair
 
 variable [IsSepClosed k] (n : ℕ) [NeZero n]
-  {L : Type u} [AddCommGroup L] (B : LinearMap.BilinForm ℤ L)
+  {L : Type v} [AddCommGroup L] (B : LinearMap.BilinForm ℤ L)
 
 /-- A surface pair whose nodal boundary has numbered components and branches. -/
 structure NumberedSurfacePair extends SurfacePair k where

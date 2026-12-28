@@ -53,7 +53,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(M.isEffectiveCartier_boundaryIdeal)
     classOf(M.isEffectiveCartier_boundaryIdeal) = 0)
 
-local notation "D" => M.boundaryClass M.isEffectiveCartier_boundaryIdeal
+local notation "D" => M.boundaryClass
 local notation "Γ" => (SignedClusterModularGroup k₀ E)ᵐᵒᵖ
 local notation "act" => exchangeKernelAction k₀ E
 local notation "orth" => B.orthogonal (Submodule.span ℤ (Set.range D))

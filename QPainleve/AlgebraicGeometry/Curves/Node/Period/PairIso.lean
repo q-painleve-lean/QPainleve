@@ -11,6 +11,8 @@ public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
+import QPainleve.CategoryTheory.Arrow
+
 /-!
 # Pair isomorphisms with prescribed Picard and branch actions
 
@@ -136,11 +138,9 @@ target boundary immersion. -/
 @[ext]
 theorem ext {e' : SignedTorelliPairIso (D := D) (E := E) A C G act}
     (h : e.surfaceIso.hom = e'.surfaceIso.hom) : e = e' := by
-  have hb : e.boundaryIso.hom = e'.boundaryIso.hom :=
-    (cancel_mono E.subschemeι).mp (e.boundaryIso_hom_comp.trans
-      ((congrArg (D.subschemeι ≫ ·) h).trans e'.boundaryIso_hom_comp.symm))
-  have he : e.pairIso = e'.pairIso := Iso.ext (Arrow.hom_ext _ _
-    (Over.OverMorphism.ext hb) (Over.OverMorphism.ext h))
+  let : Mono (Arrow.mk (E.subschemeι.asOver (Spec (.of k)))).hom.left :=
+    inferInstanceAs (Mono E.subschemeι)
+  have he : e.pairIso = e'.pairIso := Iso.ext (Arrow.right_left_injective h)
   cases e
   cases e'
   cases he

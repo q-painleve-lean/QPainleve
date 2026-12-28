@@ -22,7 +22,7 @@ open Scheme Scheme.IdealSheafData
 
 namespace QPainleve
 
-universe u
+universe u v
 
 variable {K : Type u} [Field K] [IsSepClosed K]
 
@@ -31,7 +31,7 @@ local notation "S" => Spec (CommRingCat.of K)
 variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))] [IsIntegral X]
   [X.IsProjectiveOver K] [SmoothOfRelativeDimension 2 (X ↘ Spec (CommRingCat.of K))]
   {n : ℕ} [NeZero n]
-  {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+  {L : Type v} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
 
 /-- Packaging a numbered Cartier boundary preserves each ambient prime. -/
 @[simp] theorem NumberedSurfacePair.boundaryPrime_ofBoundary (D : X.IdealSheafData)
@@ -41,7 +41,7 @@ variable {X : Scheme.{u}} [X.Over (Spec (CommRingCat.of K))] [IsIntegral X]
     (hD : D.IsEffectiveCartier) (j : ZMod n) :
     letI : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
     let M := NumberedSurfacePair.ofBoundary D A
-    M.boundaryPrime M.isEffectiveCartier_boundaryIdeal j =
+    M.boundaryPrime j =
       D.boundaryPrimeEmbedding (A.boundaryPrimeEquiv hD j) := by
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   intro M
@@ -63,7 +63,7 @@ theorem MarkedPair.boundaryClass_ofBoundary (D : X.IdealSheafData)
     letI : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
     letI := (X ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     let M := ofBoundary D A μ
-    M.boundaryClass M.isEffectiveCartier_boundaryIdeal j =
+    M.boundaryClass j =
       μ.symm (Additive.ofMul (LineBundleClass.primeDivisorClass
         (D.boundaryPrimeEmbedding (A.boundaryPrimeEquiv hD j)))) := by
   let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)

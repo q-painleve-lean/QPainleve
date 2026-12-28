@@ -58,8 +58,8 @@ variable {r n : ℕ} [NeZero n] {E₀ E₁ : SkewExchangeMatrix (Fin r)}
   {d₀ : ZMod n → L₀} {d₁ : ZMod n → L₁}
   {hD₀ : ∀ c, (M₀ c).boundaryIdeal.IsEffectiveCartier}
   {hD₁ : ∀ c, (M₁ c).boundaryIdeal.IsEffectiveCartier}
-  {hmark₀ : ∀ c j, (M₀ c).boundaryClass (hD₀ c) j = d₀ j}
-  {hmark₁ : ∀ c j, (M₁ c).boundaryClass (hD₁ c) j = d₁ j}
+  {hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j}
+  {hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j}
 
 local notation "TargetModels[" basis "," Q "," M "," C "]" =>
   HasToricTargetModels (T₀ := Centers[r]) (T₁ := Centers[r]) (b := basis)
@@ -86,20 +86,20 @@ private theorem exists_realize_loop_with_picard_eq
     (hnef : (classOf(hD a)).IsNef k₀ ((M a).surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ (M a).surface classOf(hD a) classOf(hD a) = 0)
     (hprim : IsPrimitive (Additive.ofMul classOf(hD a)))
-    (hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j)
+    (hmark : ∀ c j, (M c).boundaryClass j = d j)
     (Θ : Maps[E] ≃* signedBoundaryIsometryGroup H d)
     (hΘ :
       letI := Q.complete.nonempty_cones
       letI := Q.prestable
       letI := Q.neZero
       ∀ (v : Word E E) (A : GeometricRealization M M Cw[v,P] (v.xRationalMap k₀)),
-        TargetModels[b,Q,M,Cw[v,P]] → Θ eval[E,v] = A.toSignedBoundaryIsometry d hD hmark)
+        TargetModels[b,Q,M,Cw[v,P]] → Θ eval[E,v] = A.toSignedBoundaryIsometry d hmark)
     (v : Word E E) :
     letI := Q.complete.nonempty_cones
     letI := Q.prestable
     letI := Q.neZero
     ∃ A : GeometricRealization M M Cw[v,P] (v.xRationalMap k₀),
-      TargetModels[b,Q,M,Cw[v,P]] ∧ Θ eval[E,v] = A.toSignedBoundaryIsometry d hD hmark := by
+      TargetModels[b,Q,M,Cw[v,P]] ∧ Θ eval[E,v] = A.toSignedBoundaryIsometry d hmark := by
   obtain ⟨A, -, -, hA⟩ := exists_realize_signed_loop v P Q
     hform hcharge M models href hD hnef hsq hprim d hmark
   let := Q.complete.nonempty_cones
@@ -145,14 +145,14 @@ theorem nonempty_picardBaseChange_of_presentations
       letI := Q₀.neZero
       ∀ (v : Word E₀ E₀) (A : GeometricRealization M₀ M₀ Cw[v,P₀] (v.xRationalMap k₀)),
         TargetModels[b₀,Q₀,M₀,Cw[v,P₀]] →
-          Θ₀ eval[E₀,v] = A.toSignedBoundaryIsometry d₀ hD₀ hmark₀)
+          Θ₀ eval[E₀,v] = A.toSignedBoundaryIsometry d₀ hmark₀)
     (hΘ₁ :
       letI := Q₁.complete.nonempty_cones
       letI := Q₁.prestable
       letI := Q₁.neZero
       ∀ (v : Word E₁ E₁) (A : GeometricRealization M₁ M₁ Cw[v,P₁] (v.xRationalMap k₀)),
         TargetModels[b₁,Q₁,M₁,Cw[v,P₁]] →
-          Θ₁ eval[E₁,v] = A.toSignedBoundaryIsometry d₁ hD₁ hmark₁) :
+          Θ₁ eval[E₁,v] = A.toSignedBoundaryIsometry d₁ hmark₁) :
     Nonempty (PicardBaseChange (M₀ := M₀) (M₁ := M₁) w Cw[w,P₀] hmark₀ hmark₁ Θ₀ Θ₁) := by
   obtain ⟨R, hsign, -, hmodels⟩ := exists_realize_signed_word_to_presentation w P₀ P₁ Q₀ Q₁
     hform₀ hcharge₀ hform₁ hcharge₁ M₀ M₁ models₀ models₁ href₁ hD₀ hD₁

@@ -57,7 +57,7 @@ local instance (Q : CompleteToricPresentation k₀ i b 11 L γ) :
   Q.prestable
 
 local notation "classes[" M "]" =>
-  MarkedPair.boundaryClass (MarkedSurface.toMarkedPair M) cartier[M]
+  MarkedPair.boundaryClass (MarkedSurface.toMarkedPair M)
 
 /-- The signed Picard equivalence in a marked one-component model of the
 eleven-vertex seed, with its geometric loop formulas and central sign involution. -/
@@ -86,7 +86,7 @@ structure InvolutionPicardIdentification (Q : CompleteToricPresentation k₀ i b
       [C.IsOver (Centers).hom (Centers).hom]
       (R : GeometricRealization family family C (w.xRationalMap k₀)) :
     signedEquiv eval[w] =
-      R.toSignedBoundaryIsometry classes[M₀] (fun c ↦ cartier[family c]) boundaryClass_eq
+      R.toSignedBoundaryIsometry classes[M₀] boundaryClass_eq
 
 attribute [simp] InvolutionPicardIdentification.family_center
   InvolutionPicardIdentification.boundaryClass_eq
@@ -129,7 +129,7 @@ theorem nonempty_involutionPicardIdentification_of_nodal_contraction
     simpa only [e, LinearEquiv.autCongr_apply_apply, LinearEquiv.symm_apply_apply, map_neg,
       involutionWord_exchangeKernelEquiv_apply] using DFunLike.congr_fun hact.symm (e x)
   have hz := eq_centralSign_of_signedOrthogonalRestriction M₀.isSymm
-    M₀.isPerfPair_of_isRationalOver.nondegenerate (M₀.intersectionForm_boundaryClass _ hnef hsq)
+    M₀.isPerfPair_of_isRationalOver.nondegenerate (M₀.intersectionForm_boundaryClass hnef hsq)
     _ hsign hneg
   exact ⟨⟨G.family, A.family_center, G.hasNodalModel, G.boundaryClass_eq, G.signedEquiv, hz,
     G.sign_signedEquiv_apply_word, fun w {C} _ _ R ↦

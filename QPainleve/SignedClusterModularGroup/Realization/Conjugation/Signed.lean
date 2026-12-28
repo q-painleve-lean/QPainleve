@@ -43,10 +43,8 @@ variable {r : ℕ} {E₀ E₁ : SkewExchangeMatrix (Fin r)}
   {P₀ : Point T₀ → MarkedSurface k₀ n B₀ X[k₀,r]} {P₁ : Point T₁ → MarkedSurface k₀ n B₁ X[k₀,r]}
   {C : T₀.left.PartialMap T₁.left} [IsDominant C.hom] [C.IsOver T₀.hom T₁.hom]
   {w : Word E₀ E₁} (R : GeometricRealization P₀ P₁ C (w.xRationalMap k₀))
-  {h₀ : ∀ c, (P₀ c).boundaryIdeal.IsEffectiveCartier}
-  {h₁ : ∀ c, (P₁ c).boundaryIdeal.IsEffectiveCartier}
-  (hd₀ : ∀ c j, (P₀ c).boundaryClass (h₀ c) j = d₀ j)
-  (hd₁ : ∀ c j, (P₁ c).boundaryClass (h₁ c) j = d₁ j)
+  (hd₀ : ∀ c j, (P₀ c).boundaryClass j = d₀ j)
+  (hd₁ : ∀ c j, (P₁ c).boundaryClass j = d₁ j)
 
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i} [hΦ₀ : Nonempty Φ.cones]
@@ -75,13 +73,13 @@ theorem signedPicardHom_base_change
       letI := hD
       letI := hDO
       ∃ A : GeometricRealization P₀ P₀ D (v.xRationalMap k₀),
-        ρ₀ eval[E₀,v] = A.toSignedBoundaryIsometry d₀ h₀ hd₀)
+        ρ₀ eval[E₀,v] = A.toSignedBoundaryIsometry d₀ hd₀)
     (hreal₁ : ∀ v : Word E₁ E₁, ∃ (J : T₁.left.PartialMap T₁.left)
       (hJ : IsDominant J.hom) (hJO : J.IsOver T₁.hom T₁.hom),
       letI := hJ
       letI := hJO
       ∃ B : GeometricRealization P₁ P₁ J (v.xRationalMap k₀),
-        Models[J] ∧ ρ₁ eval[E₁,v] = B.toSignedBoundaryIsometry d₁ h₁ hd₁) :
+        Models[J] ∧ ρ₁ eval[E₁,v] = B.toSignedBoundaryIsometry d₁ hd₁) :
     ρ₁.comp (MulEquiv.op (signedClusterModularGroupCongr k₀ w)).toMonoidHom =
       (R.signedBoundaryIsometryGroupCongr hd₀ hd₁).toMonoidHom.comp ρ₀ := by
   apply MonoidHom.ext

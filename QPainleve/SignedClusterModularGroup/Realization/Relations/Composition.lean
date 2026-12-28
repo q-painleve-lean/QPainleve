@@ -81,14 +81,14 @@ theorem signedLoopInvariants_comp_of_nodal_contraction
           let k ← (invariant v).boundaryLabel
           pure (index.symm ((invariant v).sign • index j + index k))⟩ := by
   intro index orders invariant
-  let d := M₀.boundaryClass cartier[M₀]
+  let d := M₀.boundaryClass
   obtain ⟨A⟩ := Q.nonempty_signedLoopPicardComparison_of_nodal_contraction
     p₀ hnodal₀ hE hprim hnef hsq
   let Θ := A.identification.signedEquiv
   obtain ⟨j, hj, hw⟩ := A.boundaryLabel_spec w
   obtain ⟨k, hk, hv⟩ := A.boundaryLabel_spec v
   obtain ⟨l, hl, hcomp⟩ := A.boundaryLabel_spec (w.comp v)
-  have hD := M₀.boundaryClass_injective_of_nef_square_zero cartier[M₀] hnef hsq
+  have hD := M₀.boundaryClass_injective_of_nef_square_zero hnef hsq
   let action := boundaryAction B d hD
   have label_eq (u : Word E E) (a : Fin n)
       (ha : ∀ i, (toIsometry B d (Θ eval[u])).val (d i) =

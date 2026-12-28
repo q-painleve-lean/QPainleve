@@ -71,7 +71,7 @@ private theorem sign_eq_one_of_mem_ker_signedOrthogonalRestriction
     (hD : P.boundaryIdeal.IsEffectiveCartier) (hnef : (classOf(hD)).IsNef k₀ (P.surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ P.surface classOf(hD) classOf(hD) = 0)
     (hprim : IsPrimitive (Additive.ofMul classOf(hD)))
-    {d : ZMod n → L} (hd : P.boundaryClass hD = d)
+    {d : ZMod n → L} (hd : P.boundaryClass = d)
     {g : signedBoundaryIsometryGroup H d} (hg : g ∈ (signedOrthogonalRestriction H d).ker) :
     sign H d g = 1 := by
   let : Module.Free ℤ (Additive (LineBundleClass P.surface)) :=
@@ -80,13 +80,13 @@ private theorem sign_eq_one_of_mem_ker_signedOrthogonalRestriction
   let : IsAddTorsionFree L := P.picardMarking.injective.isAddTorsionFree
     P.picardMarking.toAddEquiv.toAddMonoidHom
   have hδ : (∑ j, d j) ∈ orth[H,d] := by
-    rw [← hd, ← P.picardMarking_mem_boundaryOrthogonal_iff hD,
-      P.picardMarking_sum_boundaryClass hD]
+    rw [← hd, ← P.picardMarking_mem_boundaryOrthogonal_iff,
+      P.picardMarking_sum_boundaryClass]
     exact (hD.effectiveCartierClass_mem_boundaryOrthogonal_iff_of_isNef hnef).mpr hsq
   have hδ₀ : (∑ j, d j) ≠ 0 := by
     rw [← hd]
     intro hzero
-    exact hprim.ne_zero (by rw [← P.picardMarking_sum_boundaryClass hD, hzero, map_zero])
+    exact hprim.ne_zero (by rw [← P.picardMarking_sum_boundaryClass, hzero, map_zero])
   exact MonoidHom.mem_ker.mp (ker_signedOrthogonalRestriction_le_ker_sign hδ hδ₀ hg)
 
 /-- The signed Picard homomorphism characterized by the marked pullbacks of
@@ -104,7 +104,7 @@ theorem existsUnique_exchangeKernelEquiv_of_presentation
     (hnef : (classOf(hD c₀)).IsNef k₀ ((M c₀).surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ (M c₀).surface classOf(hD c₀) classOf(hD c₀) = 0)
     (hprim : IsPrimitive (Additive.ofMul classOf(hD c₀)))
-    (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass (hD c) j = d j)
+    (d : ZMod n → L) (hmark : ∀ c j, (M c).boundaryClass j = d j)
     (ρ : (SignedClusterModularGroup k₀ E)ᵐᵒᵖ →* signedBoundaryIsometryGroup H d)
     (hρ : ∀ (w : Loops[E]) {C : Centers[r].left.PartialMap Centers[r].left}
       [IsDominant C.hom] [C.IsOver Centers[r].hom Centers[r].hom],
@@ -114,7 +114,7 @@ theorem existsUnique_exchangeKernelEquiv_of_presentation
       letI := Q.prestable
       letI := Q.neZero
       ∀ (R : GeometricRealization M M C ((End.asHom w).xRationalMap k₀)),
-        TargetModels[M,C] → ρ eval[w] = R.toSignedBoundaryIsometry d hD hmark) :
+        TargetModels[M,C] → ρ eval[w] = R.toSignedBoundaryIsometry d hmark) :
     ∃! e : orth[H,d] ≃ₗ[ℤ] E.matrix.mulVecLin.ker,
       (∀ x, (Q.inclusion x.val).2 = -(e x : Fin r → ℤ)) ∧
       exchangeKernelAction k₀ E =
@@ -165,7 +165,7 @@ theorem existsUnique_exchangeKernelEquiv_of_presentation
     rw [hρ w (C := Cw[word,P]) R hmodels]
     refine ⟨?_, ?_⟩
     · have h := chargeKernelAction_eq_signedOrthogonalRestriction Q.rayOrder
-        Q.component_eq Q.det_succ Q.exists_cone_of_numbered_node d hD hmark word R
+        Q.component_eq Q.det_succ Q.exists_cone_of_numbered_node d hmark word R
         (word.centerPartialMap_hom (K := k₀) P) P hcharge hker e he
         (U := {c : Point Centers[r] | c.left (default : S) ∈ U₀[P]})
         (word.centerPoint_endpoints_mem_noncollision P hker)
@@ -177,7 +177,7 @@ theorem existsUnique_exchangeKernelEquiv_of_presentation
       simpa only [hw, chargeKernelAction_apply, he', j, ← LinearEquiv.autCongr_trans,
         MulEquiv.trans_apply, ← LinearEquiv.autCongr_symm, MulEquiv.apply_symm_apply] using! h
     · exact (SignedBoundaryIsometryGroup.sign_apply H d _).trans
-        ((congrArg Prod.snd (coe_toSignedBoundaryIsometry R d hD hmark)).trans hsign)
+        ((congrArg Prod.snd (coe_toSignedBoundaryIsometry R d hmark)).trans hsign)
   refine ⟨e', ⟨hcoordinates, ?_, ?_⟩, fun f hf ↦ ?_⟩
   · apply MonoidHom.ext
     intro g

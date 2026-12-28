@@ -79,8 +79,8 @@ theorem exists_realize_signed_word_to_presentation
     (hprim₀ : IsPrimitive (Additive.ofMul classOf(hD₀ a₀)))
     (hprim₁ : IsPrimitive (Additive.ofMul classOf(hD₁ a₁)))
     (d₀ : ZMod n → L₀) (d₁ : ZMod n → L₁)
-    (hmark₀ : ∀ c j, (M₀ c).boundaryClass (hD₀ c) j = d₀ j)
-    (hmark₁ : ∀ c j, (M₁ c).boundaryClass (hD₁ c) j = d₁ j) :
+    (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
+    (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j) :
     ∃ R : GeometricRealization (T₀ := Centers[r]) (T₁ := Centers[r])
         M₀ M₁ Cw[w,P₀] (w.xRationalMap k₀),
       R.orientation = (-1 : ℤˣ) ^ w.inversionCount ∧ R.picard (d₁ (R.boundaryPerm 0)) = d₀ 0 ∧
@@ -94,14 +94,14 @@ theorem exists_realize_signed_word_to_presentation
   let := hlen
   have hd₁ : Function.Injective d₁ := by
     rw [← funext (hmark₁ a₁)]
-    exact (M₁ a₁).boundaryClass_injective_of_nef_square_zero (hD₁ a₁) hnef₁ hsq₁
+    exact (M₁ a₁).boundaryClass_injective_of_nef_square_zero hnef₁ hsq₁
   have hprop₀ (c : Point Centers[r]) :=
     ((M₀ a₀).primitive_nef_square_zero_iff_of_boundaryClass_eq
-      (M₀ c).toMarkedPair (hD₀ a₀) (hD₀ c)
+      (M₀ c).toMarkedPair
       (fun j ↦ (hmark₀ a₀ j).trans (hmark₀ c j).symm)).mp ⟨hprim₀, hnef₀, hsq₀⟩
   have hprop₁ (c : Point Centers[r]) :=
     ((M₁ a₁).primitive_nef_square_zero_iff_of_boundaryClass_eq
-      (M₁ c).toMarkedPair (hD₁ a₁) (hD₁ c)
+      (M₁ c).toMarkedPair
       (fun j ↦ (hmark₁ a₁ j).trans (hmark₁ c j).symm)).mp ⟨hprim₁, hnef₁, hsq₁⟩
   obtain ⟨_, R, -, hsign, -, hclass⟩ := exists_comp_marked_toric_endpoint_comparison
     Q Q₁ e hΔQ hΔΩ A hΔ hcharges hdet U hleft hright

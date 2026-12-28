@@ -61,7 +61,7 @@ variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   (hsq : Chow.classIntersectionNumber k₀ M.surface classOf(M.isEffectiveCartier_boundaryIdeal)
     classOf(M.isEffectiveCartier_boundaryIdeal) = 0)
 
-local notation "D" => M.boundaryClass M.isEffectiveCartier_boundaryIdeal
+local notation "D" => M.boundaryClass
 
 include href hE hprim hnef hsq in
 /-- Over any coefficient field the order of the signed Casimir kernel divides the
@@ -93,7 +93,7 @@ theorem card_ker_exchangeKernelAction_dvd_boundaryTorsion (k : Type*) [Field k] 
     MulEquiv.toMonoidHom_eq_coe, MonoidHom.ker_comp_mulEquiv,
     Subgroup.card_map_of_injective A.picardEquiv.symm.injective]
   exact card_ker_signedOrthogonalRestriction_dvd M.isSymm
-    (M.intersectionForm_boundaryClass M.isEffectiveCartier_boundaryIdeal hnef hsq) hδ
+    (M.intersectionForm_boundaryClass hnef hsq) hδ
 
 include href hE hprim hnef hsq in
 /-- A saturated marked boundary span gives a faithful action on the integral
@@ -130,7 +130,7 @@ private theorem card_boundaryTorsion_eq_one_of_squarefree (hn : Squarefree n) :
   have hδ : IsPrimitive (∑ j, D j) :=
     M.picardMarking.isPrimitive_iff.mp (by rwa [M.picardMarking_sum_boundaryClass])
   have hd := BoundaryCycle.natCard_torsion_quotient_sq_dvd
-    (M.intersectionForm_boundaryClass M.isEffectiveCartier_boundaryIdeal hnef hsq) hδ
+    (M.intersectionForm_boundaryClass hnef hsq) hδ
   exact Nat.isUnit_iff.mp (hn _ (by simpa only [pow_two] using hd))
 
 include href hE hprim hnef hsq in

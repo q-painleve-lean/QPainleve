@@ -138,7 +138,7 @@ theorem exists_signedPicardSplitting_of_nodal_model
     (hprim : IsPrimitive (Additive.ofMul δ))
     (hnef : (δ).IsNef k₀ (M.surface ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ M.surface δ δ = 0) :
-    ∃ P : SignedPicardSplitting (B := B) Q k E (M.boundaryClass M.isEffectiveCartier_boundaryIdeal),
+    ∃ P : SignedPicardSplitting (B := B) Q k E (M.boundaryClass),
       P.identification.family c = M := by
   obtain ⟨G, hGc⟩ := Q.exists_picardGroupEquivs_over_field_of_nodal_model k href hE hprim hnef hsq
   let : IsRationalOver (M.surface ↘ S) := href.isRationalOver

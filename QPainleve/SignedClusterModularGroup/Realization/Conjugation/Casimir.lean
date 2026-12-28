@@ -93,8 +93,8 @@ variable {N₀ N₁ V₀ V₁ : Type} [AddCommGroup N₀] [AddCommGroup N₁]
     ℤ)))) (T₁ := (Over.mk (QPainleve.CharacterTorus.structureMap k₀ (Fin r → ℤ)))) M₀ M₁ C
       (w.xRationalMap k₀))
   {d₀ : ZMod n → L₀} {d₁ : ZMod n → L₁}
-  (hmark₀ : ∀ c j, (M₀ c).boundaryClass (M₀ c).isEffectiveCartier_boundaryIdeal j = d₀ j)
-  (hmark₁ : ∀ c j, (M₁ c).boundaryClass (M₁ c).isEffectiveCartier_boundaryIdeal j = d₁ j)
+  (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
+  (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j)
 
 variable (Q₀ : CompleteToricPresentation k₀ i₀ b₀ r L₀ γ₀)
   (Q₁ : CompleteToricPresentation k₀ i₁ b₁ r L₁ γ₁)

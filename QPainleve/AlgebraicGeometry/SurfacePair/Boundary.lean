@@ -21,7 +21,7 @@ open TauCeti.AlgebraicGeometry
 
 namespace QPainleve
 
-universe u
+universe u v
 
 variable {K : Type u} [Field K]
 
@@ -71,7 +71,7 @@ abbrev NumberedSurfacePair.ofBoundary : NumberedSurfacePair K n where
   prestable := inferInstanceAs (PrestableFamily (D.subscheme ↘ S))
   cycle := A
 
-variable {L : Type u} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
+variable {L : Type v} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
   (μ : B.IsometryEquiv (Chow.intersectionBilinForm K X))
 
 /-- Mark the Picard lattice of a numbered boundary without choosing an evaluation. -/

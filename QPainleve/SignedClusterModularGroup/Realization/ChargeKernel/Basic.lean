@@ -75,8 +75,8 @@ variable (u : ZMod m ≃ Φ.Ray)
 
 variable {P : Point (Over.mk (structureMap k₀ (Fin r → ℤ))) →
   MarkedSurface k₀ n B (Spec (CommRingCat.of (LaurentRing k₀ (Fin r))))}
-  (D : ZMod n → L) (hD : ∀ c, (P c).boundaryIdeal.IsEffectiveCartier)
-  (hmark : ∀ c j, (P c).boundaryClass (hD c) j = D j)
+  (D : ZMod n → L)
+  (hmark : ∀ c j, (P c).boundaryClass j = D j)
 
 local notation "Orth" => LinearMap.BilinForm.orthogonal B (Submodule.span ℤ (Set.range D))
 local notation "ρ" => signedOrthogonalRestriction B D
@@ -103,8 +103,8 @@ theorem chargeKernelAction_eq_signedOrthogonalRestriction
     LinearEquiv.autCongr
       (LinearEquiv.ofEq Q.charge.ker ChargeKernel (congrArg LinearMap.ker hcharge))
       (chargeKernelAction k₀ Q hker (op (signedClusterModularGroupMap k₀ E (End.of w)))) =
-      LinearEquiv.autCongr e (ρ (R.toSignedBoundaryIsometry D hD hmark)).val := by
-  let v := (ρ (R.toSignedBoundaryIsometry D hD hmark)).val
+      LinearEquiv.autCongr e (ρ (R.toSignedBoundaryIsometry D hmark)).val := by
+  let v := (ρ (R.toSignedBoundaryIsometry D hmark)).val
   apply LinearEquiv.ext
   intro x
   have hv : v (e.symm x) = R.orientation • R.boundaryOrthogonalEquiv hmark hmark (e.symm x) := by

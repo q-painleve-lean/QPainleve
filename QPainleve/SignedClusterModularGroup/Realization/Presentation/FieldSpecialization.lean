@@ -135,7 +135,7 @@ theorem exists_picardGroupEquivs_over_field_of_nodal_model
     (hprim : IsPrimitive (Additive.ofMul δ))
     (hnef : LineBundleClass.IsNef k₀ (M₀.surface ↘ S) δ)
     (hsq : Chow.classIntersectionNumber k₀ M₀.surface δ δ = 0) :
-    ∃ P : NodalPicardGroupIdentification (B := B) Q k E (M₀.boundaryClass cartier),
+    ∃ P : NodalPicardGroupIdentification (B := B) Q k E (M₀.boundaryClass),
       P.family c = M₀ := by
   obtain ⟨P, hP⟩ := Q.exists_picardGroupEquivs_of_nodal_model href hE hprim hnef hsq
   let e := Q.signedSpecializationEquiv k₀ k href hE hprim hnef hsq

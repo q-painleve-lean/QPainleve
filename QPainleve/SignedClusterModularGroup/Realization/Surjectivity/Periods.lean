@@ -106,7 +106,7 @@ only on the noncollision open of the empty word. -/
 theorem exists_root_free_fibers_with_compatible_periods
     {E : SkewExchangeMatrix (Fin r)} (P : ChargeSeed E N) (hcharge : P.charge.ker ≤ ChargeKernel)
     (hD : ∀ c, (M c).boundaryIdeal.IsEffectiveCartier)
-    {d : ZMod n → L} (hmark : ∀ c, (M c).boundaryClass (hD c) = d)
+    {d : ZMod n → L} (hmark : ∀ c, (M c).boundaryClass = d)
     (g : signedBoundaryIsometryGroup B d)
     (hmodels : ∀ c : GeometricRealization.Point Centers[r],
       c.left (default : S) ∈ (Path.nil : Word E E).centerOpen k₀ P → Q.HasNodalModel c (M c)) :
