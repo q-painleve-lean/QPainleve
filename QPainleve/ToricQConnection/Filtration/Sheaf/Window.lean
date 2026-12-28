@@ -68,16 +68,31 @@ theorem comparison_of_ne_zero (h : Window k U) (hk : k ≠ 0) (f : T ⟶ Y) :
     exact bot_le
   · exact h.comparison hp f
 
-/-- For positive Euler characteristic, identify the pulled back module of sections
+/-- The window inclusion of nonzero Euler characteristic remains monic
+under arbitrary pullbacks. The negative window vanishes already on the base. -/
+theorem injective_of_ne_zero (h : Window k U) (hk : k ≠ 0) (f : T ⟶ Y) :
+    Mono ((pullback f).map (⨅ i, U i).arrow) := by
+  rcases hk.lt_or_gt with hn | hp
+  · have hb := h.vanish hn (𝟙 Y)
+    apply_fun Subobject.mapIsoToOrderIso ((pullbackId Y).app M) at hb
+    rw [OrderIso.map_iInf, OrderIso.map_bot] at hb
+    simp only [Subobject.mapIsoToOrderIso_apply, Iso.app_hom, pulled_id] at hb
+    rw [hb]
+    exact Limits.mono_of_source_iso_zero _
+      ((pullback f).mapIso Subobject.botCoeIsoZero ≪≫ Functor.mapZeroObject _)
+  · exact h.injective hp f
+
+/-- For nonzero Euler characteristic, identify the pulled back module of sections
 with the intersection recomputed on the new base. -/
-def comparisonIso (h : Window k U) (hk : 0 < k) (f : T ⟶ Y) :
+def comparisonIso (h : Window k U) (hk : k ≠ 0) (f : T ⟶ Y) :
     (pullback f).obj (⨅ i, U i : Subobject M) ≅
       (⨅ i, pulled f (U i) : Subobject ((pullback f).obj M)) :=
-  pulledIso f _ (h.injective hk f) ≪≫ Subobject.isoOfEq _ _ (h.comparison hk f)
+  pulledIso f _ (h.injective_of_ne_zero hk f) ≪≫
+    Subobject.isoOfEq _ _ (h.comparison_of_ne_zero hk f)
 
 /-- The comparison of modules of sections respects the ambient inclusion. -/
 @[reassoc (attr := simp)]
-theorem comparisonIso_hom_arrow (h : Window k U) (hk : 0 < k) (f : T ⟶ Y) :
+theorem comparisonIso_hom_arrow (h : Window k U) (hk : k ≠ 0) (f : T ⟶ Y) :
     (h.comparisonIso hk f).hom ≫ (⨅ i, pulled f (U i)).arrow =
       (pullback f).map (⨅ i, U i).arrow := by
   simp [comparisonIso]
@@ -87,7 +102,7 @@ zero the new window is defined by the new intersection alone. -/
 theorem baseChange (h : Window k U) (f : T ⟶ Y) :
     Window k (fun i ↦ pulled f (U i)) where
   fixedRank hk :=
-    (isVectorBundleOfRank T k.toNat).prop_of_iso (h.comparisonIso hk f)
+    (isVectorBundleOfRank T k.toNat).prop_of_iso (h.comparisonIso hk.ne' f)
       (isVectorBundleOfRank_pullback f (M := (⨅ i, U i : Subobject M)) (h.fixedRank hk))
   injective hk _ g := by
     rw [← h.comparison hk f]
@@ -100,16 +115,16 @@ theorem baseChange (h : Window k U) (f : T ⟶ Y) :
     apply (Subobject.mapIsoToOrderIso ((pullbackComp g f).app M)).injective
     rw [pulled_comp_iInf, OrderIso.map_bot, h.vanish hk]
 
-/-- The comparison of positive windows is unital. -/
-theorem comparisonIso_id (h : Window k U) (hk : 0 < k) :
+/-- The comparison of nonzero windows is unital. -/
+theorem comparisonIso_id (h : Window k U) (hk : k ≠ 0) :
     h.comparisonIso hk (𝟙 Y) ≪≫ pulledIdInfIso U = (pullbackId Y).app (⨅ i, U i : Subobject M) := by
   apply Iso.ext
   apply (cancel_mono (⨅ i, U i).arrow).mp
   rw [Iso.trans_hom, Category.assoc, pulledIdInfIso_hom_arrow, comparisonIso_hom_arrow_assoc]
   exact (pullbackId Y).hom.naturality (⨅ i, U i).arrow
 
-/-- Comparing positive windows in two stages agrees with comparing along the composite. -/
-theorem comparisonIso_comp (h : Window k U) (hk : 0 < k) (g : S ⟶ T) (f : T ⟶ Y) :
+/-- Comparing nonzero windows in two stages agrees with comparing along the composite. -/
+theorem comparisonIso_comp (h : Window k U) (hk : k ≠ 0) (g : S ⟶ T) (f : T ⟶ Y) :
     (pullback g).mapIso (h.comparisonIso hk f) ≪≫
       (h.baseChange f).comparisonIso hk g ≪≫ pulledCompInfIso g f U =
         (pullbackComp g f).app (⨅ i, U i : Subobject M) ≪≫ h.comparisonIso hk (g ≫ f) := by

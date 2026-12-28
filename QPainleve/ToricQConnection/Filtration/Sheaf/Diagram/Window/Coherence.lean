@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.WindowComparison
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Window.Comparison
 
-/-! # The pseudonatural family of positive windows -/
+/-! # The pseudonatural family of nonzero windows -/
 
 public noncomputable section
 
@@ -24,7 +24,7 @@ open Filtered
 variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{u}}
     {A : Pseudofunctor.MonoidFamily (overDiagram S)} {I : Type*} {D : Type*} [Fintype I]
     (E : Diagram A I D) (w : D → I → ℤ) (d : I → ℤ) (e : ℤ)
-    (t : I → ℤ) (ht : 0 < e - t ⬝ᵥ d) {X Y Z : C}
+    (t : I → ℤ) (ht : e - t ⬝ᵥ d ≠ 0) {X Y Z : C}
 
 local notation "P" => E.filtered w d e
 local notation "B" => E.baseChange w d e
@@ -69,7 +69,7 @@ theorem windowNaturality_id (M : E.Fibre w d e X) :
     ((H).mapId ⟨op X⟩).hom.toNatTrans (((P).mapId ⟨op X⟩).hom.toNatTrans.app M)
     (E.filtered_mapId_hom w d e M)
 
-/-- Recomputing a positive window along two successive maps is compatible
+/-- Recomputing a nonzero window along two successive maps is compatible
 with the composition comparisons of the filtered and ambient diagrams. -/
 theorem windowNaturality_comp (f : X ⟶ Y) (g : Y ⟶ Z) (M : E.Fibre w d e Z) :
     (T (f ≫ g)).hom.app M ≫

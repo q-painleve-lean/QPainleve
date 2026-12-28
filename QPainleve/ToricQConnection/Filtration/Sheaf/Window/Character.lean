@@ -29,8 +29,8 @@ local notation "s" => labelledScalars (filteredAt j w q c d e) V
 
 /-- Scalar automorphisms have weight one on every window, without an
 Euler characteristic condition. -/
-@[simp] theorem windowFunctor_map_scalar (u : Γ(Y, ⊤)ˣ) :
-    (windowFunctor t).map ((s u).asIso.hom) = (window V t : Y.Modules).globalSectionsSmul u := by
+@[simp] theorem windowIso_hom_scalar (u : Γ(Y, ⊤)ˣ) :
+    (windowIso t (s u).asIso.hom).hom = (window V t : Y.Modules).globalSectionsSmul u := by
   apply (cancel_mono (window V t).arrow).mp
   exact (windowIso_hom_arrow t (s u).asIso.hom).trans
     ((congrArg ((window V t).arrow ≫ ·) (labelledScalars_hom _ _ u)).trans
@@ -65,7 +65,7 @@ theorem windowCharacter_spec (a : Aut V) :
   let _ := window_invertible V t ht
   apply Units.ext
   apply globalSectionsSmul_injective (window V t : Y.Modules)
-  rw [windowCharacter_spec, windowFunctor_map_scalar]
+  rw [windowCharacter_spec, windowFunctor_map, windowIso_hom_scalar]
 
 include ht in
 /-- Each scalar orbit of isomorphisms contains a unique representative
@@ -74,7 +74,8 @@ theorem existsUnique_scalar_normalization {W : Filtered j w q c d e} (a : W ⟶ 
     (b : (window W t : Y.Modules) ≅ (window V t : Y.Modules)) :
     ∃! u : Γ(Y, ⊤)ˣ, (windowFunctor t).map (a ≫ (s u).asIso.hom) = b.hom := by
   let _ := window_invertible V t ht
-  simp only [Functor.map_comp, windowFunctor_map_scalar]
+  simp only [Functor.map_comp]
+  simp only [windowFunctor_map, windowIso_hom_scalar]
   exact existsUnique_comp_globalSectionsSmul_eq _ (windowIso t a) b
 
 include ht in

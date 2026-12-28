@@ -57,20 +57,6 @@ def windowProjection : W ⟶ Ω :=
 
 variable {U V : Over (Spec (CommRingCat.of k))}
 
-/-- The fixed-configuration fibre of the projection to the intermediate
-category is the original groupoid defined by the labelled conditions. -/
-def windowFibreEquivalence (A : Fiber (forget Ω) U) :
-    Fiber (Fiber.projection (forget P) (forget Ω) U) A ≌
-      (E).Fibre (wt) d.val e (Fiber.fiberInclusion.obj A) :=
-  towerFiberEquivalence Ω P A
-
-/-- After identifying a configuration with its object over the given base,
-the strong projection is naturally isomorphic to the intermediate projection. -/
-def windowProjectionIso (U : Over (Spec (CommRingCat.of k))) :
-    ((windowProjection k o v d roots e).app ⟨op U⟩).toFunctor ⋙
-      Fiber.inducedFunctor (comp_const Ω U) ≅ Fiber.projection (forget P) (forget Ω) U :=
-  totalProjectionToFiberIso.{1, 0, 2, 1, 1, 0} Ω P U
-
 variable (f : U ⟶ V) (x : TorsorWithMap (configurationAction k o v d roots) V)
     (M : Filtration.Diagram.Fibre (windowDiagram k o v d roots)
       (fun m i ↦ m (v i)) d.val e ⟨V, x⟩)

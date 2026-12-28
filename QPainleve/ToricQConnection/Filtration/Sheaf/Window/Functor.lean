@@ -52,9 +52,18 @@ theorem windowIso_hom_arrow (a : V ⟶ W) :
     rw [windowIso_hom_arrow, Category.assoc, windowIso_hom_arrow, windowIso_hom_arrow_assoc]
     rfl
 
+@[simp] theorem windowFunctor_obj (X : F) :
+    (windowFunctor t).obj X = (window X t : Y.Modules) := by rfl
+
+@[simp] theorem windowFunctor_map (a : V ⟶ W) :
+    (windowFunctor t).map a = (windowIso t a).hom := by rfl
+
 /-- The natural inclusion in the underlying sheaf of modules. -/
-@[expose] def windowInclusion : windowFunctor t ⟶ (underlying : F ⥤ Y.Modules) where
+def windowInclusion : windowFunctor t ⟶ (underlying : F ⥤ Y.Modules) where
   app V := (window V t).arrow
   naturality _ _ a := windowIso_hom_arrow t a
+
+@[simp] theorem windowInclusion_app (X : F) :
+    (windowInclusion t).app X = (window X t).arrow := by rfl
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered

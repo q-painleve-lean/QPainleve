@@ -50,4 +50,18 @@ on the total category of the configuration stack. -/
   map_q f := normalPeriod_map k o v d roots f
   map_section f := boundarySection_map k o v d roots f
 
+local notation "E" => windowDiagram k o v d roots
+
+@[simp] theorem windowDiagram_L (X : ∫ᶜ (configurationStack k o v d roots)) (m : Dual ℤ N) :
+    (E).L X m = ((L ⟨ofAdd m⟩).obj X).fiber := by rfl
+
+@[simp] theorem windowDiagram_j (X : ∫ᶜ (configurationStack k o v d roots)) (m : Dual ℤ N) :
+    (E).j X m = j X m := by rfl
+
+@[simp] theorem windowDiagram_q (X : ∫ᶜ (configurationStack k o v d roots)) :
+    (E).q X = q X.fiber := by rfl
+
+@[simp] theorem windowDiagram_sectionMap (X : ∫ᶜ (configurationStack k o v d roots)) (i : I) :
+    (E).sectionMap X i = C X i := by rfl
+
 end QPainleve.ToricQConnection.configurationStack

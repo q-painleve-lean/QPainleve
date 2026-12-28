@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Functor
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Transitions
 
-/-! # Naturality of positive windows under a change of base -/
+/-! # Naturality of nonzero windows under a change of base -/
 
 public noncomputable section
 
@@ -25,39 +25,39 @@ open Filtered
 variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{u}}
     {A : Pseudofunctor.MonoidFamily (overDiagram S)} {I : Type*} {D : Type*} [Fintype I]
     (E : Diagram A I D) (w : D → I → ℤ) (d : I → ℤ) (e : ℤ)
-    (t : I → ℤ) (ht : 0 < e - t ⬝ᵥ d) {X Y : C}
+    (t : I → ℤ) (ht : e - t ⬝ᵥ d ≠ 0) {X Y : C}
 
 local notation "B" => E.baseChange w d e
 
-/-- The window inclusion of positive Euler characteristic remains injective
+/-- The window inclusion of nonzero Euler characteristic remains injective
 after any transition in the diagram. -/
-theorem mono_window (M : E.Fibre w d e Y) (f : X ⟶ Y) (h : 0 < e - t ⬝ᵥ d) :
+theorem mono_window (M : E.Fibre w d e Y) (f : X ⟶ Y) (h : e - t ⬝ᵥ d ≠ 0) :
     Mono ((pullback (S.map f)).map (window M t).arrow) := by
   rw [window_eq_iInf]
-  exact (allWindows_iff.mp (filteredAt_iff.mp M.property).2 t).injective h _
+  exact (allWindows_iff.mp (filteredAt_iff.mp M.property).2 t).injective_of_ne_zero h _
 
-/-- Identify a positive window recomputed after base change with the
+/-- Identify a nonzero window recomputed after base change with the
 pullback of the window on the original scheme. -/
 def windowBaseChange (f : X ⟶ Y) (M : E.Fibre w d e Y) :
     (window ((B f).obj M) t : (S.obj X).Modules) ≅
       (pullback (S.map f)).obj (window M t) := by
-  refine Subobject.isoOfEq (window ((B f).obj M) t) (pulled (S.map f) (window M t)) ?_ ≪≫
-    (pulledIso (S.map f) (window M t) (E.mono_window w d e t M f ht)).symm
-  let _ : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
-    (algebraAtMap A f).isMonHom_hom
-  let _ : ∀ m, Epi (E.exists_transition f m).choose :=
-    fun m ↦ (E.exists_transition f m).choose_spec.1
-  exact Filtered.baseChange_window_of_ne_zero (S.map f) (algebraAtMap A f).hom
-    (fun m ↦ (E.exists_transition f m).choose)
-    (fun m ↦ (E.exists_transition f m).choose_spec.2) (E.map_q f) (E.map_section f) M t ht.ne'
+  let h := allWindows_iff.mp (filteredAt_iff.mp M.property).2 t
+  exact Subobject.isoOfEq _ _ (by
+      rw [window_eq_iInf]
+      exact iInf_congr fun i ↦ (pulled_eq_imageSubobject (S.map f) _).symm) ≪≫
+    (h.comparisonIso ht (S.map f)).symm ≪≫
+    (pullback (S.map f)).mapIso (Subobject.isoOfEq _ _ (window_eq_iInf M t).symm)
 
 @[reassoc (attr := simp)]
 theorem windowBaseChange_hom_arrow (f : X ⟶ Y) (M : E.Fibre w d e Y) :
     (E.windowBaseChange w d e t ht f M).hom ≫ (pullback (S.map f)).map (window M t).arrow =
       (window ((B f).obj M) t).arrow := by
-  erw [windowBaseChange, Iso.trans_hom, Category.assoc, Iso.symm_hom,
-    ← pulledIso_hom_arrow (S.map f) (window M t) (E.mono_window w d e t M f ht),
-    Iso.inv_hom_id_assoc, Subobject.isoOfEq, Subobject.ofLE_arrow]
+  erw [windowBaseChange, Iso.trans_hom, Iso.trans_hom, Category.assoc, Category.assoc,
+    Functor.mapIso_hom (pullback (S.map f)), ← Functor.map_comp, Subobject.isoOfEq,
+    Subobject.ofLE_arrow]
+  rw [Iso.symm_hom, ← Window.comparisonIso_hom_arrow
+    (allWindows_iff.mp (filteredAt_iff.mp M.property).2 t) ht (S.map f)]
+  erw [Iso.inv_hom_id_assoc, Subobject.ofLE_arrow]
   rfl
 
 /-- The window comparison is natural in isomorphisms of filtered modules. -/

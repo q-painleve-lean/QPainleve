@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Character
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.WindowComparison
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Window.Comparison
 
 /-! # Base change of the character on a window line -/
 
@@ -36,7 +36,7 @@ theorem windowCharacter_map (f : X ⟶ Y) (V : E.Fibre w d e Y) (a : Aut V) :
     windowCharacter ((B f).obj V) t ht ((B f).mapAut V a) =
       Units.map (S.map f).appTop.hom.toMonoidHom (windowCharacter V t ht a) := by
   let _ := window_invertible ((B f).obj V) t ht
-  let h : 0 < e - t ⬝ᵥ d := by omega
+  let h : e - t ⬝ᵥ d ≠ 0 := by omega
   let α := E.windowNaturality w d e t h f
   apply Units.ext
   apply globalSectionsSmul_injective (window ((B f).obj V) t : (S.obj X).Modules)
