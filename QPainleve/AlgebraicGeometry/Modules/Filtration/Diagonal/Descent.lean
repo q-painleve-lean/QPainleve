@@ -69,17 +69,23 @@ variable (hp : Sieve.ofArrows S p ∈ Scheme.fpqcTopology Y) [M.IsQuasicoherent]
 
 include hp
 
+private theorem descend_common_diagonal_rank [Finite J]
+    (he : ∃ n : ℕ, 0 ≤ e + n * ∑ i, (d i : ℤ))
+    (h : ∀ j, Nonempty (S j) → HasDiagonalIndex (fun i n ↦ pulled (p j) (P i n)) d e) :
+    HasDiagonalIndex P d e := by
+  obtain ⟨n, r, hr, hnr⟩ :=
+    exists_common_diagonal_rank ha hg p he h
+  exact hasDiagonalIndex_iff.mpr ⟨n, r, (hasDiagonalRank_iff.mpr
+    ((epi_quotientDiagonal_rank_iff _ p hp r).mpr fun j ↦ hasDiagonalRank_iff.mp (hr j))), hnr⟩
+
 /-- Descend over a finite flat fpqc family, with no compactness condition on
 the base. The numerical hypothesis only matters for the empty family: there
 must exist at least one nonnegative candidate rank. -/
 theorem hasDiagonalIndex_of_forall_pulled [Finite J]
     (he : ∃ n : ℕ, 0 ≤ e + n * ∑ i, (d i : ℤ))
     (h : ∀ j, HasDiagonalIndex (fun i n ↦ pulled (p j) (P i n)) d e) :
-    HasDiagonalIndex P d e := by
-  obtain ⟨n, r, hr, hnr⟩ :=
-    exists_common_diagonal_rank ha hg p he (fun j _ ↦ h j)
-  exact hasDiagonalIndex_iff.mpr ⟨n, r, (hasDiagonalRank_iff.mpr
-    ((epi_quotientDiagonal_rank_iff _ p hp r).mpr fun j ↦ hasDiagonalRank_iff.mp (hr j))), hnr⟩
+    HasDiagonalIndex P d e :=
+  descend_common_diagonal_rank ha hg p hp he fun j _ ↦ h j
 
 /-- On a nonempty scheme, a finite flat fpqc family only needs to
 provide index witnesses on its nonempty members. -/
@@ -90,10 +96,7 @@ theorem hasDiagonalIndex_of_forall_pulled_nonempty [Nonempty Y] [Finite J]
   obtain ⟨j, y, -⟩ := TauCeti.AlgebraicGeometry.Scheme.jointlySurjective_of_mem_fpqcTopology hp x
   obtain ⟨n, r, -, hr⟩ := hasDiagonalIndex_iff.mp (h j ⟨y⟩)
   have hn : ∃ n : ℕ, 0 ≤ e + n * ∑ i, (d i : ℤ) := ⟨n, hr ▸ Int.natCast_nonneg r⟩
-  refine hasDiagonalIndex_of_forall_pulled ha hg p hp hn fun k ↦ ?_
-  cases isEmpty_or_nonempty (S k) with
-  | inl h₀ => exact hasDiagonalIndex_iff_of_isEmpty.mpr hn
-  | inr h₁ => exact h k h₁
+  exact descend_common_diagonal_rank ha hg p hp hn h
 
 /-- Over a quasi-compact base one may test the index on a flat fpqc family
 of arbitrary size, in particular on an fppf cover. -/
