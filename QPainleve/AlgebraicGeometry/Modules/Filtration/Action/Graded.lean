@@ -13,6 +13,7 @@ public import QPainleve.CategoryTheory.GradedObject.Monoidal
 public section
 
 open CategoryTheory MonoidalCategory CategoryTheory.Limits
+open CategoryTheory.Functor.LaxMonoidal
 
 universe u
 
@@ -23,17 +24,17 @@ variable {Y : Scheme.{u}}
 section
 
 variable {D : Type} [AddMonoid D] [DecidableEq D]
-    (F : Discrete D ⥤ Y.Modules) [F.Monoidal] (W : Mod Y.Modules F.totalMon.X)
+    (F : Discrete D ⥤ Y.Modules) [F.LaxMonoidal] (W : Mod Y.Modules F.totalMon.X)
 
 /-- The degree-zero weight acts trivially on subobjects. -/
-@[simp] theorem actionImage_zero (U : Subobject W.X) :
+@[simp] theorem actionImage_zero [Epi (ε F)] (U : Subobject W.X) :
     actionImage W (F.ιTotalMon 0) U = U := by
   refine (actionImage_congr W (j := MonObj.one (X := F.totalMon.X)) ?_ U).trans
     (actionImage_one W U)
   rw [Functor.totalMon_one, imageSubobject_comp_eq_of_epi]
 
 /-- Multiplying weights composes the two corresponding subobject actions. -/
-theorem actionImage_add (m n : D) (U : Subobject W.X) :
+theorem actionImage_add (m n : D) [Epi (μ F (.mk m) (.mk n))] (U : Subobject W.X) :
     actionImage W (F.ιTotalMon (m + n)) U =
       actionImage W (F.ιTotalMon m) (actionImage W (F.ιTotalMon n) U) := by
   rw [← actionImage_mul, Functor.ιTotalMon_tensorHom_ιTotalMon_mul]
@@ -42,11 +43,12 @@ theorem actionImage_add (m n : D) (U : Subobject W.X) :
 end
 
 variable {D : Type} [AddGroup D] [DecidableEq D]
-    (F : Discrete D ⥤ Y.Modules) [F.Monoidal] (W : Mod Y.Modules F.totalMon.X)
+    (F : Discrete D ⥤ Y.Modules) [F.LaxMonoidal] (W : Mod Y.Modules F.totalMon.X)
 
 /-- A weight fixing a step may be added any integral number of times
 without changing its translate. This also covers negative powers. -/
-theorem actionImage_add_zsmul {n : D} {U : Subobject W.X}
+theorem actionImage_add_zsmul [Epi (ε F)] [∀ m n : D, Epi (μ F (.mk m) (.mk n))]
+    {n : D} {U : Subobject W.X}
     (h : actionImage W (F.ιTotalMon n) U = U) (m : D) (k : ℤ) :
     actionImage W (F.ιTotalMon (m + k • n)) U = actionImage W (F.ιTotalMon m) U := by
   let _ : MulAction (Multiplicative D) (Subobject W.X) := {
