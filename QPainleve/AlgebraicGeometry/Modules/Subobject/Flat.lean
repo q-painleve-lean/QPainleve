@@ -7,7 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.Inf
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
-public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
+public import QPainleve.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
 import TauCeti.CategoryTheory.Subobject.Limits
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Kernels
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
@@ -63,6 +63,13 @@ theorem pulledInfIsoOfFlat_hom_arrow :
   unfold pulledInfIsoOfFlat
   apply Subobject.ofMkLE_arrow
 
+/-- The inverse comparison identifies the two inclusions into the pullback. -/
+@[reassoc (attr := simp)]
+theorem pulledInfIsoOfFlat_inv_arrow :
+    (pulledInfIsoOfFlat f U).inv ≫ (pullback f).map (⨅ i, U i).arrow =
+      (⨅ i, img f (U i)).arrow :=
+  ((pulledInfIsoOfFlat f U).eq_inv_comp.mpr (pulledInfIsoOfFlat_hom_arrow f U)).symm
+
 end Flat
 
 section Quasicoherent
@@ -83,22 +90,6 @@ theorem isQuasicoherent_iInf_subobject [M.IsQuasicoherent] [Finite I]
   let φ := Pi.lift fun i ↦ cokernel.π (U i).arrow
   exact (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
     (kernelSubobjectIso φ).symm (isQuasicoherent_kernel φ)
-
-/-- A quasi-coherent module is a vector bundle of rank `n` if and only if it is so on
-each member of an fpqc covering family. -/
-theorem isVectorBundleOfRank_iff_forall_pullback_of_mem_fpqcTopology
-    {S : I → Scheme.{u}} (p : ∀ i, S i ⟶ Y)
-    (hp : Sieve.ofArrows S p ∈ Scheme.fpqcTopology Y) (M : Y.Modules)
-    [M.IsQuasicoherent] (n : ℕ) :
-    isVectorBundleOfRank Y n M ↔
-      ∀ i, isVectorBundleOfRank (S i) n ((pullback (p i)).obj M) := by
-  refine ⟨fun h i ↦ isVectorBundleOfRank_pullback (p i) h,
-    fun h ↦ isVectorBundleOfRank_of_mem_fpqcTopology M hp ?_⟩
-  intro T f hf
-  rw [← Sieve.ofArrows.fac hf]
-  exact (isVectorBundleOfRank T n).prop_of_iso
-    ((pullbackComp (Sieve.ofArrows.h hf) (p (Sieve.ofArrows.i hf))).app M)
-    (isVectorBundleOfRank_pullback _ (h (Sieve.ofArrows.i hf)))
 
 end Quasicoherent
 

@@ -57,10 +57,7 @@ theorem le_of_pulled_le (h : ∀ j, imageSubobject ((pullback (f j)).map U.arrow
   have hz : (img (f j) V).arrow ≫ (pullback (f j)).map (cokernel.π V.arrow) = 0 :=
     imageSubobject_arrow_comp_eq_zero (by rw [← Functor.map_comp, cokernel.condition,
       Functor.map_zero])
-  have hu : (img (f j) U).arrow ≫ (pullback (f j)).map (cokernel.π V.arrow) = 0 := by
-    rw [← Subobject.ofLE_arrow (h j), Category.assoc, hz, comp_zero]
-  rw [← imageSubobject_arrow_comp ((pullback (f j)).map U.arrow), Category.assoc]
-  exact (congrArg (factorThruImageSubobject _ ≫ ·) hu).trans comp_zero
+  exact comp_eq_zero_of_imageSubobject_le (h j) hz
 
 /-- Subobjects agree if their images agree fpqc locally. -/
 theorem eq_of_pulled_eq (h : ∀ j, imageSubobject ((pullback (f j)).map U.arrow) =
