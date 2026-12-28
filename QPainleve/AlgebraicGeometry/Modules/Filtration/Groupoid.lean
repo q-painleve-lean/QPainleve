@@ -48,7 +48,7 @@ variable {j w q c} {X Z : Labelled I ℤ A}
 
 /-- Compatibility is invariant under isomorphisms of labelled modules. -/
 theorem Compatible.map (hx : Compatible j w q c X) (f : X ⟶ Z) : Compatible j w q c Z := by
-  let g := Action.underlyingIso f.iso
+  let g := (Mod.forget _).mapIso f.iso
   have hu : Z.step = fun i n ↦ Subobject.mapIsoToOrderIso g (X.step i n) :=
     funext fun i ↦ funext fun n ↦ (f.map_step i n).symm
   refine ⟨(SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso g hx.quasi,
@@ -66,7 +66,7 @@ variable [Fintype I] {d : I → ℤ} {e : ℤ}
 instance : (filteredAt j w q c d e).IsClosedUnderIsomorphisms where
   of_iso {X Z} f hx := by
     refine ⟨hx.1.map f.hom, fun t ↦ ?_⟩
-    have hu : Z.step = fun i n ↦ Subobject.mapIsoToOrderIso (Action.underlyingIso f.hom.iso)
+    have hu : Z.step = fun i n ↦ Subobject.mapIsoToOrderIso ((Mod.forget _).mapIso f.hom.iso)
         (X.step i n) := funext fun i ↦ funext fun n ↦ (f.hom.map_step i n).symm
     rw [hu]
     exact (hx.2 t).mapIso _
@@ -98,8 +98,9 @@ theorem window_eq_iInf (V : Filtered j w q c d e) (t : I → ℤ) :
 
 /-- Morphisms carry recomputed intersections onto the corresponding intersections. -/
 theorem map_window {V W : Filtered j w q c d e} (f : V ⟶ W) (t : I → ℤ) :
-    Subobject.mapIsoToOrderIso (Action.underlyingIso f.hom.iso) (window V t) = window W t := by
-  rw [window, window, OrderIso.map_iInf]
+    Subobject.mapIsoToOrderIso ((Mod.forget _).mapIso f.hom.iso) (window V t) =
+      window W t := by
+  erw [window, window, OrderIso.map_iInf]
   exact iInf_congr fun i ↦ f.hom.map_step i (t i)
 
 /-- The window of positive Euler characteristic has that rank. -/

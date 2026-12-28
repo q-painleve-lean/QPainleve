@@ -137,16 +137,6 @@ theorem scalar_comap {c : 𝟙_ Y.Modules ⟶ A} {r : Γ(Y, ⊤)} {U V : Subobje
   rw [operator_comap f W a hb, ← operator_map]
   exact scalar f W h
 
-/-- A module isomorphism carrying a step onto another does so after pulling
-back the action and restricting scalars. -/
-theorem mapIso_step {Z : Mod Y.Modules A} (e : W ≅ Z)
-    {U : Subobject W.X} {V : Subobject Z.X}
-    (h : Subobject.mapIsoToOrderIso ((Mod.forget A).mapIso e) U = V) :
-    Subobject.mapIsoToOrderIso
-      ((Mod.forget B).mapIso ((Mod.comap a).mapIso (((F).mapMod A).mapIso e))) (pulled f U) =
-        pulled f V :=
-  (pulled_mapIso f ((Mod.forget A).mapIso e) U).symm.trans (congrArg (pulled f) h)
-
 /-- Rescaling a section rescales its action. -/
 theorem operator_smul (c : 𝟙_ Y.Modules ⟶ A) (r : Γ(Y, ⊤)) :
     operator W (globalSectionsSmul _ r ≫ c) = W.X.globalSectionsSmul r ≫ operator W c := by
@@ -164,9 +154,7 @@ theorem scalar_smul {c : 𝟙_ Y.Modules ⟶ A} {r : Γ(Y, ⊤)} {U V : Subobjec
   exact Subobject.factors_of_factors_right _ h
 
 variable {W Z : Mod Y.Modules A} (a : W ≅ Z)
-/-- The isomorphism of underlying sheaves of modules. -/
-abbrev underlyingIso : W.X ≅ Z.X := (Mod.forget A).mapIso a
-local notation "φ" => underlyingIso a
+local notation "φ" => id (α := W.X ≅ Z.X) (Functor.mapIso (Mod.forget A) a)
 local notation "L" => Subobject.mapIsoToOrderIso φ
 
 /-- Homogeneous images are carried along module isomorphisms. -/

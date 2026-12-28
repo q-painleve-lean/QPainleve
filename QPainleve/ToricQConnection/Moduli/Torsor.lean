@@ -37,19 +37,17 @@ variable {I : Type*} [Fintype I] {v : I → N} (d : I → ℤ) (k : ℤ)
     (h : ∀ i, ((χ.transport hJ hZ).map e.hom).app ⟨ofAdd (o.intersectionForm (v i))⟩ ≫
       (r i).hom = (p i).hom)
 
-local notation "alg" => Iso.mk (Mon.Hom.hom (Iso.hom Φ)) (Mon.Hom.hom (Iso.inv Φ))
-  (Iso.hom_inv_id (Functor.mapIso (Mon.forget _) Φ))
-  (Iso.inv_hom_id (Functor.mapIso (Mon.forget _) Φ))
-
 local notation "FP" => FilteredFibre o hN χ hJ hZ q P v p d k
 local notation "FQ" => FilteredFibre o hN χ hJ hZ q Q v r d k
 
 /-- An evaluation-preserving isomorphism induces an equivalence of the filtered
 fibres, contravariantly in the torsor. -/
-@[expose] def transport : FQ ≌ FP :=
-  Filtration.Filtered.restrictEquivalence (A := ((Fam).obj Q).X) (B := ((Fam).obj P).X)
+@[expose] def transport : FQ ≌ FP := by
+  let a : ((Fam).obj P).X ≅ ((Fam).obj Q).X := (Mon.forget _).mapIso (Φ)
+  haveI : IsMonHom a.hom := (Φ).hom.isMonHom_hom
+  exact Filtration.Filtered.restrictEquivalence (A := ((Fam).obj Q).X) (B := ((Fam).obj P).X)
     (K := fun m : Dual ℤ N ↦ ((Lines).obj P).obj ⟨ofAdd m⟩)
-    (L := fun m : Dual ℤ N ↦ ((Lines).obj Q).obj ⟨ofAdd m⟩) (alg)
+    (L := fun m : Dual ℤ N ↦ ((Lines).obj Q).obj ⟨ofAdd m⟩) a
     (fun m ↦ (((Lines).mapIso e).app ⟨ofAdd m⟩).hom)
     (ι_family_map o hN χ hJ hZ q e.hom)
     (fun i ↦ normalized_family_map o hN χ hJ hZ q e.hom _ (p i) (r i) (h i))

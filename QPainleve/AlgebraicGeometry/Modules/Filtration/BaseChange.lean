@@ -31,7 +31,8 @@ variable {Y T : Scheme.{u}} {I D : Type*} {A : Y.Modules} [MonObj A] {B : T.Modu
   obj X := ⟨(Mod.comap a).obj (((pullback f).mapMod A).obj X.W),
     fun i n ↦ pulled f (X.step i n)⟩
   map g := ⟨(Mod.comap a).mapIso (((pullback f).mapMod A).mapIso g.iso),
-    fun i n ↦ Action.mapIso_step f _ a g.iso (g.map_step i n)⟩
+    fun i n ↦ (pulled_mapIso f ((Mod.forget A).mapIso g.iso) _).symm.trans
+      (congrArg (pulled f) (g.map_step i n))⟩
   map_id X := Labelled.Arrow.ext (Iso.ext (Mod.hom_ext _ _ ((pullback f).map_id X.W.X)))
   map_comp g h := Labelled.Arrow.ext (Iso.ext (Mod.hom_ext _ _
     ((pullback f).map_comp g.iso.hom.hom h.iso.hom.hom)))
