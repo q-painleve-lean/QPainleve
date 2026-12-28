@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.End.TwistedCommute.Fiber
+public import QPainleve.LinearAlgebra.End.TwistedCommute.Fiber.Basic
 public import QPainleve.Algebra.Module.Filtration.Intersection
 
 /-!
