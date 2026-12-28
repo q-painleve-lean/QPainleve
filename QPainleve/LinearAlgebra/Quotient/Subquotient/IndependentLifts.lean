@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.LinearAlgebra.Quotient.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Subquotient
 
 /-!
 # Simultaneous restriction to a family of subquotients
@@ -50,6 +50,18 @@ def simultaneous :
 theorem simultaneous_injective : Function.Injective (simultaneous P Q) := by
   rw [injective_iff_map_eq_zero, (mkQ_surjective _).forall]
   simp [funext_iff, mem_iInf]
+
+/-- Finite generation of the common intersection and Noetherianity of the
+comparison intervals give finite generation of the numerator intersection. -/
+theorem finite_iInf_of_subquotient (h : Module.Finite R ↥((⨅ i, P i) ⊓ ⨅ i, Q i))
+    [IsNoetherian R (∀ i, (P i).Subquotient (Q i))] :
+    Module.Finite R ↥(⨅ i, P i) := by
+  have := Module.Finite.of_injective _ (simultaneous_injective P Q)
+  rw [← map_comap_subtype] at h
+  have := Module.Finite.equiv
+    (equivMapOfInjective _ (⨅ i, P i).subtype_injective
+      ((⨅ i, Q i).comap (⨅ i, P i).subtype)).symm
+  exact Module.Finite.of_submodule_quotient ((⨅ i, Q i).comap (⨅ i, P i).subtype)
 
 /-- A preimage of a tuple supported at one index gives an isolated lift. -/
 theorem independentLifts_of_surjective (hs : Function.Surjective (simultaneous P Q)) :

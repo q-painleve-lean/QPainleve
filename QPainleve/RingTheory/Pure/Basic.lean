@@ -39,3 +39,20 @@ theorem Submodule.isPure_subtype_baseChange (S : Type*) [CommRing S] [Algebra R 
     {U : Submodule R M} (h : U.subtype.IsPure) :
     (U.baseChange S).subtype.IsPure (M := ↥(U.baseChange S)) :=
   (h.baseChange S).range_subtype
+
+namespace Submodule
+
+variable {ι : Type*} {P : ι → Submodule R M}
+    (hs : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
+
+open LinearMap
+
+include hs in
+/-- Surjectivity with flat target makes the intersection a pure submodule. -/
+theorem isPure_iInf_of_surjective_pi_mkQ [Module.Flat R (∀ i, M ⧸ P i)] :
+    (⨅ i, P i).subtype.IsPure := by
+  refine isPure_of_exact_of_flat (injective_subtype _) ?_ hs
+  rw [LinearMap.exact_iff, ker_pi, range_subtype]
+  exact iInf_congr fun _ ↦ ker_mkQ _
+
+end Submodule
