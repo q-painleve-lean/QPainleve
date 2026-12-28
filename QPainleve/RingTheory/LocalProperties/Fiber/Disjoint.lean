@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Coprod
 public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
+import QPainleve.LinearAlgebra.Prod.Disjoint
 import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
 import Mathlib.RingTheory.Finiteness.Prod
 

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Interval
+public import TauCeti.RingTheory.Pure.Basic
 import QPainleve.ToricQConnection.Filtration.Universal
 import QPainleve.LinearAlgebra.TensorProduct.Directed
 import QPainleve.LinearAlgebra.TensorProduct.Submodule
@@ -69,6 +70,15 @@ theorem injective_lTensor_step_of_le (A : Type*) [AddCommMonoid A] [Module R A]
     rw [add_zero]
     exact lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right inf_le_left hd) hr
   exact fun _ ↦ exists_bounds_le_of_nonempty (fun i _ ↦ hd i) hb
+
+omit hr in
+/-- A second positive weight ensures purity at every step of the chosen label. -/
+theorem isPure_step {j : ι} (hk : ∃ k, k ≠ j ∧ 0 < d k) (s : ℤ) :
+    (F j s).subtype.IsPure := by
+  rw [LinearMap.isPure_iff]
+  intro A _ _
+  exact injective_lTensor_step ha hex (fun _ h ↦
+    hf.injective_lTensor_intersectionStep ha hex hd h A) s fun _ h ↦ exists_bounds_le hk h 0 e
 
 variable (S : Type*) [Ring S] [Algebra R S]
 

@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.ToricQConnection.Filtration.Windows
 import QPainleve.RingTheory.LocalProperties.Fiber.Disjoint
 import QPainleve.ToricQConnection.Filtration.Universal
@@ -32,19 +31,6 @@ variable {ι : Type*} [Fintype ι] {R : Type u} [CommRing R] {M : Type*} [AddCom
     [Module R M] {F : ι → ℤ → Submodule R M} {d : ι → ℤ} {e : ℤ}
 
 namespace Filtration
-
-/-- Two distinct positive weights suffice to write any tuple as the
-pointwise maximum of two tuples of degree below a given threshold. -/
-theorem exists_sup_of_lt (h₂ : ∃ j k, j ≠ k ∧ 0 < d j ∧ 0 < d k) (h : ι → ℤ) (e : ℤ) :
-    ∃ a b, a ⬝ᵥ d < e ∧ b ⬝ᵥ d < e ∧ a ⊔ b = h := by
-  obtain ⟨j, k, hjk, hj, hk⟩ := h₂
-  obtain ⟨a, ha, ha', ea⟩ := exists_lower_bound hj h e
-  obtain ⟨b, hb, hb', eb⟩ := exists_lower_bound hk h e
-  refine ⟨a, b, ha', hb', le_antisymm (sup_le ha hb) fun i ↦ ?_⟩
-  by_cases hi : i = j
-  · subst i
-    exact (eb j hjk).symm.le.trans le_sup_right
-  · exact (ea i hi).symm.le.trans le_sup_left
 
 namespace HasExpectedFibers
 
@@ -92,15 +78,6 @@ theorem vanish {h : ι → ℤ} (hv : ∀ p : Ideal R, [p.IsMaximal] →
     (⨅ i, (F i (h i)).baseChange S) = ⊥ := by
   obtain ⟨a, b, ha', hb', rfl⟩ := exists_sup_of_lt h₂ h e
   exact hf.vanish_sup ha hex hd ha' hb' hv S
-
-include hf ha hex hd in
-/-- A second positive weight ensures purity at every step of the chosen label. -/
-theorem isPure_step {j : ι} (hk : ∃ k, k ≠ j ∧ 0 < d k) (s : ℤ) :
-    (F j s).subtype.IsPure := by
-  rw [LinearMap.isPure_iff]
-  intro A _ _
-  exact injective_lTensor_step ha hex (fun _ h ↦
-    hf.injective_lTensor_intersectionStep ha hex hd h A) s fun _ h ↦ exists_bounds_le hk h 0 e
 
 include ha hex hd h₂ in
 /-- For arbitrary Euler constant, the positive fibre tests and closed-fibre

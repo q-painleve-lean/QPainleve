@@ -22,23 +22,6 @@ namespace LinearMap
 
 variable {R A B M : Type*}
 
-section
-
-variable [Semiring R] [AddCommMonoid A] [Module R A] [AddCommMonoid B] [Module R B]
-    [AddCommMonoid M] [Module R M] (f : A →ₗ[R] M) (g : B →ₗ[R] M)
-
-/-- Injectivity of a copairing implies that its two images are disjoint. -/
-theorem disjoint_range_of_injective_coprod (h : Function.Injective (f.coprod g)) :
-    Disjoint (range f) (range g) := by
-  rw [Submodule.disjoint_def]
-  rintro x ⟨a, rfl⟩ ⟨b, hb⟩
-  have H : (a, (0 : B)) = (0, b) := h (by simp [hb])
-  simpa using congrArg (fun p ↦ f p.1) H
-
-end
-
-section
-
 variable [CommSemiring R] [AddCommMonoid A] [Module R A] [AddCommMonoid B] [Module R B]
     [AddCommMonoid M] [Module R M] (f : A →ₗ[R] M) (g : B →ₗ[R] M)
     (T : Type*) [AddCommMonoid T] [Module R T]
@@ -58,7 +41,5 @@ theorem injective_lTensor_coprod_iff :
   rw [lTensor_coprod]
   exact ⟨fun h ↦ Function.Injective.of_comp_right h (prodRight R R T A B).surjective,
     fun h ↦ h.comp (prodRight R R T A B).injective⟩
-
-end
 
 end LinearMap

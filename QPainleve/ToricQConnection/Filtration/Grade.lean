@@ -51,6 +51,19 @@ theorem exists_bounds_le (hk : ∃ k, k ≠ j ∧ 0 < d k) (hj : h j = s)
   obtain ⟨b, hb, hl, he⟩ := exists_lower_bound hk h (e - δ)
   exact ⟨⟨b, (he j hkj.symm).trans hj, by omega⟩, hb⟩
 
+/-- Two distinct positive weights suffice to write any tuple as the
+pointwise maximum of two tuples of degree below a given threshold. -/
+theorem exists_sup_of_lt (h₂ : ∃ j k, j ≠ k ∧ 0 < d j ∧ 0 < d k) (h : ι → ℤ) (e : ℤ) :
+    ∃ a b, a ⬝ᵥ d < e ∧ b ⬝ᵥ d < e ∧ a ⊔ b = h := by
+  obtain ⟨j, k, hjk, hj, hk⟩ := h₂
+  obtain ⟨a, ha, ha', ea⟩ := exists_lower_bound hj h e
+  obtain ⟨b, hb, hb', eb⟩ := exists_lower_bound hk h e
+  refine ⟨a, b, ha', hb', le_antisymm (sup_le ha hb) fun i ↦ ?_⟩
+  by_cases hi : i = j
+  · subst i
+    exact (eb j hjk).symm.le.trans le_sup_right
+  · exact (ea i hi).symm.le.trans le_sup_left
+
 variable {δ e : ℤ}
 
 /-- When all other weights are nonnegative, one admissible bound suffices
