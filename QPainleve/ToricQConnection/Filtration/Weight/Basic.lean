@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Defs
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+public import QPainleve.LinearAlgebra.Submodule.ScalarDefect
 
 /-!
 # Affine filtrations by weight modules
