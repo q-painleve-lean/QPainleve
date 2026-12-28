@@ -54,7 +54,6 @@ theorem of_eq_ordered_of_boundary_shift (k : ℤ) (hk : m' = m + k • β) :
   have he := congrArg Units.val (rayOperatorEquiv_X_eq_ordered o h q hm a (by simp [hk, hm]) k hk)
   rw [Units.val_mul, Units.val_mul, rayOperatorEquiv_X, rayOperatorEquiv_X, Units.coe_map,
     MonoidHom.coe_ofClass, ← Algebra.smul_def, smul_comm, smul_mul_assoc, smul_mul_assoc] at he
-  have hi := congrArg (fun x : A ↦ (↑q⁻¹ : R) • x) he
-  simpa only [smul_smul, ← mul_assoc, Units.inv_mul, one_mul, one_smul] using hi
+  exact q.isUnit.smul_left_cancel.mp he
 
 end QPainleve.IntegralTorus
