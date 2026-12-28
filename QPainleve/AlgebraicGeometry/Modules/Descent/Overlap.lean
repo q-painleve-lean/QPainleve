@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Prestack
-import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.PullHom
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Fpqc
 
 /-!
@@ -58,41 +57,20 @@ theorem existsUnique_pullback_map_eq_of_ofArrows_mem_fpqcTopology [N.IsQuasicohe
         rw [modulesPseudofunctor_toDescentData_obj_hom,
           modulesPseudofunctor_toDescentData_obj_hom]
         exact h i j
-  have agree (i j : J) (Z : Over Y) (a : Z ⟶ Over.mk (f i)) (c : Z ⟶ Over.mk (f j)) :
-      modulesPullHom (b i) a.left Z.hom Z.hom (Over.w a) (Over.w a) =
-        modulesPullHom (b j) c.left Z.hom Z.hom (Over.w c) (Over.w c) := by
-    have hu := Pseudofunctor.DescentData.pullHom_hom_eq_pullHom_hom g Z.hom a.left c.left
-      (Over.w a) (Over.w c)
-    rw [modulesPullHom_eq_pullHom, modulesPullHom_eq_pullHom]
-    have hg (j : J) : g.hom j = b j :=
-      Pseudofunctor.DescentData.homMkOfIsPullback_hom _ _ _ j
-    rw [hg, hg] at hu
-    exact hu
+  have hb := ((Pseudofunctor.DescentData.subtypeCompatibleHomEquiv
+    modulesPseudofunctor f).symm g).property
   let π : ∀ i, Over.mk (f i) ⟶ Over.mk (𝟙 Y) := fun i ↦ Over.homMk (f i) (by simp)
   have hR : Sieve.ofArrows _ π ∈ (Scheme.fpqcTopology.over Y) (Over.mk (𝟙 Y)) := by
     rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
     exact hf
-  have hfac (Z : Over Y) (g : Z ⟶ Over.mk (𝟙 Y)) (hg : Sieve.ofArrows _ π g) :
-      ∃ i, ∃ a : Z ⟶ Over.mk (f i), g = a ≫ π i := (Sieve.mem_ofArrows_iff _ _ _).mp hg
-  choose i a _ using hfac
-  let m (Z : Over Y) (g : Z ⟶ Over.mk (𝟙 Y)) (hg : Sieve.ofArrows _ π g) :=
-    modulesPullHom (b (i Z g hg)) (a Z g hg).left Z.hom Z.hom (Over.w _) (Over.w _)
-  obtain ⟨g, hg, _⟩ := existsUnique_pullback_map_eq_of_mem_fpqcTopology (M := M) (N := N) hR
-    m (by
-      intro Z Z' l c hc
-      refine (agree _ (i Z c hc) Z' _ (l ≫ a Z c hc)).trans ?_
-      rw [modulesPullHom_eq_pullHom]
-      unfold m
-      rw [modulesPullHom_eq_pullHom]
-      exact (pullHom_pullHom (F := modulesPseudofunctor) (M₁ := M) (M₂ := N)
-        (f₁ := f (i Z c hc)) (f₂ := f (i Z c hc)) _ (a Z c hc).left Z.hom Z.hom l.left
-        Z'.hom Z'.hom (Over.w _) (Over.w _) (Over.w l) (Over.w l)).symm)
-  have hg' (j : J) : (pullback (f j)).map g = b j := by
-    refine (hg (π j) (Sieve.ofArrows_mk _ _ j)).trans ?_
-    refine (agree _ j (Over.mk (f j)) _ (𝟙 _)).trans ?_
-    rw [modulesPullHom_eq_pullHom]
-    exact pullHom_id (F := modulesPseudofunctor) (M₁ := M) (M₂ := N)
-      (f₁ := f j) (f₂ := f j) (b j)
-  exact ⟨g, hg', fun g' hg'' ↦ Hom.ext_of_fpqc _ _ f hf fun i ↦ (hg'' i).trans (hg' i).symm⟩
+  obtain ⟨c, hc, _⟩ := existsUnique_pullback_map_eq_of_mem_fpqcTopology (M := M) (N := N) hR
+    hb.familyOfElements.sieveExtend (fun _ _ l g hg ↦
+      hb.familyOfElements_compatible.sieveExtend.to_sieveCompatible g l hg)
+  have hc' (j : J) : (pullback (f j)).map c = b j := by
+    refine (hc (π j) (Sieve.ofArrows_mk _ _ j)).trans ?_
+    rw [Presieve.extend_agrees hb.familyOfElements_compatible (Presieve.ofArrows.mk j),
+      hb.familyOfElements_ofArrows_mk]
+    exact Pseudofunctor.DescentData.homMkOfIsPullback_hom _ _ _ j
+  exact ⟨c, hc', fun c' hc'' ↦ Hom.ext_of_fpqc _ _ f hf fun i ↦ (hc'' i).trans (hc' i).symm⟩
 
 end AlgebraicGeometry.Scheme.Modules
