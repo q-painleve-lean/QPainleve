@@ -79,23 +79,19 @@ theorem actionsCommute_iff :
     ActionsCommute a D m s ↔
       (pullback p).map k[i] ≫ (θ).app W.obj =
         (θ).app (A ⊗ W.obj) ≫ (pullback q).map k[j] := by
-  have hi : IsIso ((pullback p).map (qcohPullbackIsoOfToDescentDataIso e i).hom) :=
-    ((pullback p).mapIso (qcohPullbackIsoOfToDescentDataIso e i)).isIso_hom
   have hi' : IsIso ((pullback p).map (u[i]).hom) :=
     ((pullback p).mapIso (u[i])).isIso_hom
   have hj : IsIso ((pullback q).map (u[j]).hom) :=
     ((pullback q).mapIso (u[j])).isIso_hom
   have hx : (pullback p).map (u[i]).hom ≫ (θ).app W.obj =
       d ≫ (pullback q).map (u[j]).hom := by
-    have t := (qcohPseudofunctor_toDescentData_obj_hom_comp_iff f s W (e.hom.hom i)
-      (e.hom.hom j) (D.hom (p ≫ f i) p q rfl s.w.symm)).mp
-        (e.hom.comm _ p q rfl s.w.symm)
-    rw [← qcohPullbackIsoOfToDescentDataIso_hom,
-      ← qcohPullbackIsoOfToDescentDataIso_hom] at t
-    erw [← cancel_epi ((pullback p).map (qcohPullbackIsoOfToDescentDataIso e i).hom),
-      ← Category.assoc, ← (pullback p).map_comp, Iso.symm_hom, Iso.hom_inv_id,
-      (pullback p).map_id, Category.id_comp, ← Category.assoc, t, Category.assoc,
-      ← (pullback q).map_comp, Iso.symm_hom, Iso.hom_inv_id, (pullback q).map_id, Category.comp_id]
+    erw [Iso.symm_hom, Iso.symm_hom, qcohPullbackIsoOfToDescentDataIso_inv,
+      qcohPullbackIsoOfToDescentDataIso_inv]
+    have t := congrArg InducedCategory.Hom.hom (e.inv.comm _ p q rfl s.w.symm)
+    exact (congrArg₂ (· ≫ ·) (qcohPseudofunctor_map_toFunctor_map_hom p.op.toLoc
+      (e.inv.hom i)) (qcohPseudofunctor_toDescentData_obj_hom f s W)).symm.trans
+        (t.trans (congrArg (d ≫ ·) (qcohPseudofunctor_map_toFunctor_map_hom q.op.toLoc
+          (e.inv.hom j))))
   have hμ : IsIso (μ (F[i] ⋙ pullback p) A W.obj) :=
     (Functor.Monoidal.μIso (F[i] ⋙ pullback p) A W.obj).isIso_hom
   refine (Functor.tensorHom_comp_map_iff (F[i]) (pullback p) (a i) (u[i]).hom (m i).smul k[i]

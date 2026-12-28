@@ -76,14 +76,10 @@ theorem hasDescentActions_iff_existsUnique_restriction (m : L) :
 def descentActionEquiv : G ≃ {m : L // HasDescentActions a D m} :=
   Equiv.ofBijective (fun r ↦ ⟨restrictDescentAction a e r, hasDescentActions_restrict a e r⟩)
     (by
-      constructor
-      · intro r s h
-        have u := (hasDescentActions_iff_existsUnique_restriction a e hf _).mp
-          (hasDescentActions_restrict a e r)
-        exact u.unique rfl (congrArg Subtype.val h)
-      · rintro ⟨m, hm⟩
-        obtain ⟨r, hr, _⟩ := (hasDescentActions_iff_existsUnique_restriction a e hf m).mp hm
-        exact ⟨r, Subtype.ext hr.symm⟩)
+      apply (Function.bijective_iff_existsUnique _).mpr
+      rintro ⟨m, hm⟩
+      simpa only [Subtype.ext_iff, eq_comm (a := m)] using
+        (hasDescentActions_iff_existsUnique_restriction a e hf m).mp hm)
 
 @[simp] theorem descentActionEquiv_apply (r : G) :
     (descentActionEquiv a e hf r).val = restrictDescentAction a e r := by rfl

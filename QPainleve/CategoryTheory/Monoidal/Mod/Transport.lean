@@ -50,24 +50,6 @@ theorem isModHom_iff_exists_iso {X Y : Mod D B} (e : X.X ≅ Y.X) :
 
 end
 
-section
-
-variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
-    [MonoidalCategory D] {A : C} [MonObj A] (W : C)
-    (F : C ⥤ D) [F.LaxMonoidal] {B : D} [MonObj B] (a : B ⟶ F.obj A) [IsMonHom a] [IsIso a]
-    (X : Mod D B) (e : X.X ≅ F.obj W)
-
-/-- Transport the local action to the images of the given algebra and object. -/
-@[instance_reducible] def transportAction : ModObj (F.obj A) (F.obj W) :=
-  ModObj.ofIso (asIso a) e
-
-/-- The transported action first returns both factors to their original objects. -/
-@[reassoc] theorem transportAction_smul :
-    (transportAction W F a X e).smul =
-      (inv a ⊗ₘ e.inv) ≫ γ[B, X.X] ≫ e.hom := by rfl
-
-end
-
 variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
     [MonoidalCategory D] {A : C} [MonObj A] (W : C)
     (F : C ⥤ D) [F.Monoidal] {B : D} [MonObj B] (a : B ⟶ F.obj A) [IsMonHom a] [IsIso a]
@@ -75,12 +57,12 @@ variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
 
 /-- The local action written as a map between objects in the image of `F`. -/
 def transportActionMap : F.obj (A ⊗ W) ⟶ F.obj W :=
-  Functor.OplaxMonoidal.δ F A W ≫ (transportAction W F a X e).smul
+  Functor.OplaxMonoidal.δ F A W ≫ (ModObj.ofIso (asIso a) e).smul
 
 /-- The transported map is obtained by splitting the tensor product before acting. -/
 @[reassoc] theorem transportActionMap_def :
     transportActionMap W F a X e =
-      Functor.OplaxMonoidal.δ F A W ≫ (transportAction W F a X e).smul := by
+      Functor.OplaxMonoidal.δ F A W ≫ (ModObj.ofIso (asIso a) e).smul := by
   rfl
 
 /-- The tensor comparison turns the transported map back into the action. -/

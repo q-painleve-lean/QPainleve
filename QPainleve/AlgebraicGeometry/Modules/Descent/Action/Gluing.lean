@@ -56,11 +56,11 @@ theorem existsUnique_modObj [W.IsQuasicoherent]
     existsUnique_pullback_map_eq_of_ofArrows_mem_fpqcTopology f hf _ h
   have h₁ : η[A] ▷ W ≫ b = (λ_ W).hom := by
     refine Scheme.Modules.Hom.ext_of_fpqc _ _ f hf fun j ↦ ?_
-    let := transportAction W (pullback (f j)) (a j) (X j) (e j)
+    let := ModObj.ofIso (asIso (a j)) (e j)
     exact (pullback (f j)).map_one_smul ((hb j).trans (transportActionMap_def ..))
   have h₂ : μ[A] ▷ W ≫ b = (α_ A A W).hom ≫ A ◁ b ≫ b := by
     refine Scheme.Modules.Hom.ext_of_fpqc _ _ f hf fun j ↦ ?_
-    let := transportAction W (pullback (f j)) (a j) (X j) (e j)
+    let := ModObj.ofIso (asIso (a j)) (e j)
     exact (pullback (f j)).map_mul_smul ((hb j).trans (transportActionMap_def ..))
   exact ⟨⟨b, h₁, h₂⟩, hb, fun m hm ↦ ModObj.ext _ _ (hu m.smul hm)⟩
 

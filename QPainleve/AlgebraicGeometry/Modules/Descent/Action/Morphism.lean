@@ -58,12 +58,11 @@ theorem existsUnique_modHom_of_cover
     (g : ∀ j, (R[j]).obj W ⟶ (R[j]).obj Z)
     (hg : MapsAgreeOnOverlaps f (M := W.X) (N := Z.X) (fun j ↦ (g j).hom)) :
     ∃! b : W ⟶ Z, ∀ j, (R[j]).map b = g j := by
-  obtain ⟨b, hb, _⟩ :=
+  obtain ⟨b, hb, hu⟩ :=
     existsUnique_pullback_map_eq_of_ofArrows_mem_fpqcTopology f hf _ hg
   have h := (isModHom_iff_exists_local f hf a (W := W) (Z := Z) b).mpr fun j ↦ ⟨g j, hb j⟩
   refine ⟨Mod.Hom.mk' b h.smul_hom, fun j ↦ Mod.hom_ext _ _ (hb j), fun d hd ↦ ?_⟩
-  exact Mod.hom_ext _ _ (Scheme.Modules.Hom.ext_of_fpqc _ _ f hf fun j ↦
-    (congrArg Mod.Hom.hom (hd j)).trans (hb j).symm)
+  exact Mod.hom_ext _ _ (hu d.hom fun j ↦ congrArg Mod.Hom.hom (hd j))
 
 /-- Local isomorphisms glue from the overlap equation for their forward maps alone. -/
 theorem existsUnique_modIso_of_cover
