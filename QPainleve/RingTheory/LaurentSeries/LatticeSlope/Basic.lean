@@ -74,17 +74,8 @@ private theorem transport (e : M ≃ₗ[R⸨X⸩] N) (he : Semiconj e F G)
   · exact IsHausdorff.of_injective _ u.symm.toLinearMap u.symm.injective
   · have hut (i : ℤ) : (↑((unitX : R⸨X⸩ˣ) ^ i • P.map f) : Set N) =
         e '' (↑((unitX : R⸨X⸩ˣ) ^ i • P) : Set M) := by
-      ext y
-      obtain ⟨x, rfl⟩ := e.surjective y
-      have hl := mem_pointwise_smul_iff_inv_smul_mem
-        (g := (unitX : R⸨X⸩ˣ) ^ i) (N := P.map f) (x := e x)
-      have hr := mem_pointwise_smul_iff_inv_smul_mem
-        (g := (unitX : R⸨X⸩ˣ) ^ i) (N := P) (x := x)
-      simp only [Set.mem_image, SetLike.mem_coe, e.injective.eq_iff, exists_eq_right]
-      refine hl.trans (Iff.trans ?_ hr.symm)
-      rw [Units.smul_def, ← map_smul]
-      change f _ ∈ P.map f ↔ _
-      simp [mem_map, f, Units.smul_def, ← map_smul, e.injective.eq_iff]
+      exact (Set.image_smul_comm e ((unitX : R⸨X⸩ˣ) ^ i) (P : Set M)
+        (fun x ↦ by rw [Units.smul_def, Units.smul_def, map_smul])).symm
     intro i
     rw [hut, hut, ← ht, Set.image_image, Set.image_image]
     simp only [he.iterate_right m _]
