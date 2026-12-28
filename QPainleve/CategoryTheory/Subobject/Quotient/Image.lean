@@ -39,8 +39,8 @@ def cokernelOfLEImageIso :
     cokernel (ofLE U V h) ≅ (imageSubobject (V.arrow ≫ cokernel.π U.arrow) : C) := by
   have := mono_quotientMap h
   refine isoOfMkEq (quotientMap h) _ ?_
-  rw [← imageSubobject_mono (quotientMap h),
-    ← imageSubobject_comp_eq_of_epi (cokernel.π (ofLE U V h)), quotientMap, cokernel.π_desc]
+  exact Subobject.mk_eq_imageSubobject_of_mono (cokernel.π (ofLE U V h)) (quotientMap h)
+    (by simp [quotientMap])
 
 @[reassoc (attr := simp)]
 theorem cokernelOfLEImageIso_hom_arrow :
