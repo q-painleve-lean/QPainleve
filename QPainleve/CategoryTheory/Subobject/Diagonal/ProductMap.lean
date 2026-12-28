@@ -57,6 +57,10 @@ theorem intervalProductMap_zero {W : I → Subobject M} (h : U ≤ V) (k : V ≤
   ext i
   simp
 
+instance epi_intervalProductMap [HasFiniteBiproducts C] [Finite I] (h' : U' ≤ V) :
+    Epi (intervalProductMap h h' u le_rfl) :=
+  Pi.map_epi (fun i ↦ intervalMap (h i) (h' i) (u i) le_rfl)
+
 end
 
 variable {C : Type*} [Category* C] [Abelian C] {M : C}
@@ -74,10 +78,5 @@ theorem intervalProductMap_comp_intervalProductIso_hom_ι :
 instance mono_intervalProductMap (h' : U ≤ V') :
     Mono (intervalProductMap h h' le_rfl v) :=
   Pi.map_mono (fun i ↦ intervalMap (h i) (h' i) le_rfl (v i))
-
-instance epi_intervalProductMap [Finite I] (h' : U' ≤ V) :
-    Epi (intervalProductMap h h' u le_rfl) := by
-  let : HasFiniteBiproducts C := Abelian.hasFiniteBiproducts
-  exact Pi.map_epi (fun i ↦ intervalMap (h i) (h' i) (u i) le_rfl)
 
 end CategoryTheory.Subobject
