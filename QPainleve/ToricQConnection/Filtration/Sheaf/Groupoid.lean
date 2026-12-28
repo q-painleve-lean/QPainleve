@@ -82,13 +82,18 @@ theorem filteredAt_iff : filteredAt j w q c d e X ↔
 
 namespace Filtered
 
-/-- The faithful projection to the underlying sheaf of modules. -/
+/-- The faithful projection to the underlying sheaf of modules.
+The map equation compares arrows whose domains and codomains must agree definitionally. -/
 @[expose] def underlying : Filtered j w q c d e ⥤ Y.Modules :=
   (filteredAt j w q c d e).ι ⋙ Labelled.forget ⋙ Mod.forget A
 
 instance : (underlying (j := j) (w := w) (q := q) (c := c) (d := d) (e := e)).Faithful := by
   unfold underlying
   infer_instance
+
+/-- The projection takes each filtered object to the carrier of its module. -/
+@[simp] theorem underlying_obj (X : Filtered j w q c d e) :
+    underlying.obj X = X.obj.W.X := by rfl
 
 @[simp] theorem underlying_map {V W : Filtered j w q c d e} (f : V ⟶ W) :
     underlying.map f = f.hom.iso.hom.hom := by rfl

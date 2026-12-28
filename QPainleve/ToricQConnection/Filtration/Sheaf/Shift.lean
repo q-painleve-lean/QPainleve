@@ -74,7 +74,8 @@ namespace Filtered
 variable {e' : ℤ} (he : e' = e - h ⬝ᵥ d)
 
 /-- Shifting every label defines an equivalence with the indicated Euler constant.
-This compares groupoids with the same algebra and period. -/
+This compares groupoids with the same algebra and period.
+The step and arrow formulas require definitional equality of the source and shifted modules. -/
 @[expose] def shiftEquivalence :
     Filtered j w q c d e ≌ Filtered j w q c' d e' :=
   let E := Labelled.shiftEquivalence (B := A) h

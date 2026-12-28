@@ -7,7 +7,6 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.MapIso
 public import TauCeti.AlgebraicGeometry.Modules.Sheaf
-public import TauCeti.CategoryTheory.Subobject.Image
 import TauCeti.CategoryTheory.Subobject.Limits
 
 /-!
@@ -105,8 +104,7 @@ theorem mono_pulled_arrow (g : S ⟶ T) (f : T ⟶ Y) (U : Subobject M)
     rw [← Functor.map_comp, imageSubobject_arrow_comp]
   have : Mono a := mono_of_mono_fac ha
   have : IsIso a := isIso_of_mono_of_epi a
-  exact (congrArg Mono ((IsIso.inv_comp_eq a).mpr ha.symm)).mp
-    (mono_comp (inv a) ((pullback g).map ((pullback f).map U.arrow)))
+  exact (mono_comp_iff_of_isIso a _).mp (ha.symm ▸ hm)
 
 /-- For every family, the comparison for a composite identifies the intersections
 recomputed after base change. No commutation of pullback with intersections is needed. -/

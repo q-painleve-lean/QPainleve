@@ -60,7 +60,8 @@ variable [Fintype I] {d : I → ℤ} {e : ℤ}
     (a : B ≅ A) [IsMonHom a.hom] (p : ∀ m, K m ⟶ L m) [∀ m, Epi (p m)]
     (hp : ∀ m, k m ≫ a.hom = p m ≫ j m) (hc : ∀ i, b i ≫ a.hom = c i)
 
-/-- Transport along an algebra isomorphism by restricting the labelled objects. -/
+/-- Transport along an algebra isomorphism by restricting the labelled objects.
+Both step and arrow equalities below need the module projections to reduce. -/
 @[expose] def Filtered.restrictEquivalence :
     Filtered j w q c d e ≌ Filtered k w q b d e :=
   let E := Labelled.restrictEquivalence (I := I) (G := ℤ) a

@@ -41,7 +41,8 @@ local notation "FP" => FilteredFibre o hN χ hJ hZ q P v p d k
 local notation "FQ" => FilteredFibre o hN χ hJ hZ q Q v r d k
 
 /-- An evaluation-preserving isomorphism induces an equivalence of the filtered
-fibres, contravariantly in the torsor. -/
+fibres, contravariantly in the torsor.
+The step and arrow formulas use definitional equality of the two carrier sheaves. -/
 @[expose] def transport : FQ ≌ FP := by
   let a : ((Fam).obj P).X ≅ ((Fam).obj Q).X := (Mon.forget _).mapIso (Φ)
   haveI : IsMonHom a.hom := (Φ).hom.isMonHom_hom
@@ -54,20 +55,44 @@ fibres, contravariantly in the torsor. -/
 
 local notation "R" => transport o hN χ hJ hZ q e d k h
 
+/-- Transport restricts the module action along the induced map of algebras. -/
+@[simp] theorem transport_module (X : FQ) :
+    ((R).functor.obj X).obj.W = (Mod.comap (Φ).hom.hom).obj X.obj.W := by
+  dsimp only [transport]
+  erw [Filtration.Filtered.restrictEquivalence_module]
+  rfl
+
 /-- Transport fixes each step of the filtration. -/
 @[simp] theorem transport_step (X : FQ) (i : I) (n : ℤ) :
-    ((R).functor.obj X).obj.step i n = X.obj.step i n := by rfl
+    ((R).functor.obj X).obj.step i n = X.obj.step i n := by
+  dsimp only [transport]
+  erw [Filtration.Filtered.restrictEquivalence_step]
 
 /-- The underlying sheaf map of an isomorphism does not change. -/
 @[simp] theorem transport_map_hom {X Z : FQ} (f : X ⟶ Z) :
-    ((R).functor.map f).hom.iso.hom.hom = f.hom.iso.hom.hom := by rfl
+    ((R).functor.map f).hom.iso.hom.hom = f.hom.iso.hom.hom := by
+  dsimp only [transport]
+  erw [Filtration.Filtered.restrictEquivalence_map_iso]
+  rfl
+
+/-- The inverse transport uses the inverse map of algebras. -/
+@[simp] theorem transport_inverse_module (X : FP) :
+    ((R).inverse.obj X).obj.W = (Mod.comap (Φ).inv.hom).obj X.obj.W := by
+  dsimp only [transport]
+  erw [Filtration.Filtered.restrictEquivalence_inverse_module]
+  rfl
 
 /-- The inverse equivalence likewise keeps every step. -/
 @[simp] theorem transport_inverse_step (X : FP) (i : I) (n : ℤ) :
-    ((R).inverse.obj X).obj.step i n = X.obj.step i n := by rfl
+    ((R).inverse.obj X).obj.step i n = X.obj.step i n := by
+  dsimp only [transport]
+  erw [Filtration.Filtered.restrictEquivalence_inverse_step]
 
 /-- On the way back the underlying maps are also unchanged. -/
 @[simp] theorem transport_inverse_map_hom {X Z : FP} (f : X ⟶ Z) :
-    ((R).inverse.map f).hom.iso.hom.hom = f.hom.iso.hom.hom := by rfl
+    ((R).inverse.map f).hom.iso.hom.hom = f.hom.iso.hom.hom := by
+  dsimp only [transport]
+  erw [Filtration.Filtered.restrictEquivalence_inverse_map_iso]
+  rfl
 
 end QPainleve.ToricQConnection.FilteredFibre

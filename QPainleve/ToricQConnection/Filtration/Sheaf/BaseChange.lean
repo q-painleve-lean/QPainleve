@@ -58,7 +58,8 @@ namespace Filtered
 
 variable [Fintype I] {d : I → ℤ} {e : ℤ}
 
-/-- The induced functor between the two full subgroupoids. -/
+/-- The induced functor between the two full subgroupoids.
+The step and window formulas compare subobjects of definitionally equal carrier sheaves. -/
 @[expose] def baseChange : Filtered j w q c d e ⥤ Filtered k w r b d e :=
   (filteredAt k w r b d e).lift ((filteredAt j w q c d e).ι ⋙ pullLabelled f a) fun X ↦ by
     obtain ⟨hx, hw⟩ := filteredAt_iff.mp X.property
@@ -66,9 +67,13 @@ variable [Fintype I] {d : I → ℤ} {e : ℤ}
 
 local notation "F" => baseChange (w := w) (d := d) (e := e) f a p hp hq hc
 
+/-- The pulled-back action is restricted along the comparison of algebras. -/
+@[simp] theorem baseChange_module (X : Filtered j w q c d e) :
+    ((F).obj X).obj.W = (Mod.comap a).obj (((pullback f).mapMod A).obj X.obj.W) := by rfl
+
 /-- The carrier sheaf after pullback and restriction of scalars. -/
-@[simp] theorem baseChange_X (X : Filtered j w q c d e) :
-    ((F).obj X).obj.W.X = (pullback f).obj X.obj.W.X := by rfl
+theorem baseChange_X (X : Filtered j w q c d e) :
+    ((F).obj X).obj.W.X = (pullback f).obj X.obj.W.X := by simp
 
 /-- After any base change the steps are the images of their pullbacks. -/
 @[simp] theorem baseChange_step (X : Filtered j w q c d e) (i : I) (n : ℤ) :
