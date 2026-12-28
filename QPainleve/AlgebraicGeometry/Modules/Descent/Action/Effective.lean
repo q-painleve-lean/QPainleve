@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Transition
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Action.Gluing
 public import QPainleve.CategoryTheory.Monoidal.Functor.TensorComparison
 public import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Fpqc
@@ -36,9 +37,6 @@ variable {Y : Scheme.{u}} {J : Type v} {T : J → Scheme.{u}}
     (a : ∀ j, B j ⟶ (pullback (f j)).obj A) [∀ j, IsMonHom (a j)] [∀ j, IsIso (a j)]
     (D : qcohPseudofunctor.DescentData f)
 
-/-- The underlying module of a component of a quasicoherent descent datum. -/
-abbrev descentComponent (j : J) : (T j).Modules := (D.obj j).obj
-
 variable (m : ∀ j, ModObj (B j) (descentComponent D j))
 
 /-- The module at a member of the cover, with the specified local action. -/
@@ -54,11 +52,6 @@ variable {R : Scheme.{u}} {i j : J} {p : R ⟶ T i} {q : R ⟶ T j}
     (s : CommSq p q (f i) (f j))
 
 local notation "θ" => Iso.hom (pullbackCompIsoOfCommSq s)
-/-- The transition of a quasicoherent descent datum on a commutative square. -/
-abbrev descentTransition :
-    (pullback p).obj (descentComponent D i) ⟶ (pullback q).obj (descentComponent D j) :=
-  (D.hom (p ≫ f i) p q rfl s.w.symm).hom
-
 local notation "d" => descentTransition D s
 
 /-- The transition of the sheaves intertwines the local actions via the
@@ -84,14 +77,8 @@ theorem actionsCommute_iff :
   have hj : IsIso ((pullback q).map (u[j]).hom) :=
     ((pullback q).mapIso (u[j])).isIso_hom
   have hx : (pullback p).map (u[i]).hom ≫ (θ).app W.obj =
-      d ≫ (pullback q).map (u[j]).hom := by
-    erw [Iso.symm_hom, Iso.symm_hom, qcohPullbackIsoOfToDescentDataIso_inv,
-      qcohPullbackIsoOfToDescentDataIso_inv]
-    have t := congrArg InducedCategory.Hom.hom (e.inv.comm _ p q rfl s.w.symm)
-    exact (congrArg₂ (· ≫ ·) (qcohPseudofunctor_map_toFunctor_map_hom p.op.toLoc
-      (e.inv.hom i)) (qcohPseudofunctor_toDescentData_obj_hom f s W)).symm.trans
-        (t.trans (congrArg (d ≫ ·) (qcohPseudofunctor_map_toFunctor_map_hom q.op.toLoc
-          (e.inv.hom j))))
+      d ≫ (pullback q).map (u[j]).hom :=
+    descentTransition_comm D s e
   have hμ : IsIso (μ (F[i] ⋙ pullback p) A W.obj) :=
     (Functor.Monoidal.μIso (F[i] ⋙ pullback p) A W.obj).isIso_hom
   refine (Functor.tensorHom_comp_map_iff (F[i]) (pullback p) (a i) (u[i]).hom (m i).smul k[i]
