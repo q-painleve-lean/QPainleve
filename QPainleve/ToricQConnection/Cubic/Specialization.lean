@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cubic.Roots
-import TauCeti.LinearAlgebra.Lagrange
 import TauCeti.RingTheory.Polynomial.DegreeLT
 
 /-!
@@ -71,10 +70,6 @@ variable [Ring R] [Ring S] (f : R →+* S) in
   simp [ordinate_def]
 
 variable [CommRing R] [CommRing S] (f : R →+* S)
-
-@[simp] theorem map_normFromRoots (a : R) {ι : Type*} [Fintype ι] (p : ι → R) :
-    (normFromRoots a p).map f = normFromRoots (f a) (f ∘ p) := by
-  simp [normFromRoots_def, ← Lagrange.nodal_eq, Function.comp_def]
 
 namespace Equation
 

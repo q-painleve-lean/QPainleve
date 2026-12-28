@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cubic.Basic
-public import Mathlib.RingTheory.Norm.Basic
-import QPainleve.RingTheory.Polynomial.Resultant.Linear
-import Mathlib.Algebra.Polynomial.Degree.SmallDegree
+public import QPainleve.RingTheory.Polynomial.Resultant.AdjoinRoot
 import TauCeti.RingTheory.Polynomial.Resultant.AdjoinRoot
 
 /-!
@@ -22,15 +20,6 @@ coefficient computation also applies to singular or nonreduced cubics.
 public noncomputable section
 
 open Polynomial
-
-/-- The norm of an arbitrary linear form on a monic polynomial quotient is
-homogeneous evaluation, with no invertibility requirement on its coefficients. -/
-theorem AdjoinRoot.norm_mk_C_mul_X_add_C {S : Type*} [CommRing S] {g : S[X]}
-    (hg : g.Monic) (u v : S) :
-    Algebra.norm S (AdjoinRoot.mk g (C u * X + C v)) =
-      ∑ i ∈ Finset.range (g.natDegree + 1), g.coeff i * (-u) ^ (g.natDegree - i) * v ^ i := by
-  rw [AdjoinRoot.norm_mk_eq_resultant_of_natDegree_le hg (n := 1) natDegree_linear_le,
-    resultant_C_mul_X_add_C_right]
 
 namespace QPainleve.ToricQConnection.Cubic.Equation
 
