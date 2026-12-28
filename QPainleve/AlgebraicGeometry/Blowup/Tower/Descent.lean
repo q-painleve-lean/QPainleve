@@ -49,11 +49,11 @@ private theorem isContraction_toBase : IsContraction T.toBase := by
           isIso_app := (hT.isRegularPointTower f).isIso_app_toBase }
 
 /-- A smooth surface is integral if a closed point blowup tower over it has
-an integral model. The projection is scheme-theoretically dominant even before
+an integral top surface. The projection is scheme-theoretically dominant even before
 irreducibility of the base is known. -/
-theorem isIntegral_base_of_iso {W : Scheme.{u}} [IsIntegral W] (e : W ≅ Y) : IsIntegral X := by
+theorem isIntegral_base [IsIntegral Y] : IsIntegral X := by
   have := hT.isContraction_toBase f
-  exact (e.hom ≫ T.toBase).isIntegral_of_isSchemeTheoreticallyDominant
+  exact T.toBase.isIntegral_of_isSchemeTheoreticallyDominant
 
 /-- The projection of a closed point blowup tower of a smooth surface is an epimorphism. -/
 theorem epi_toBase : Epi T.toBase := by

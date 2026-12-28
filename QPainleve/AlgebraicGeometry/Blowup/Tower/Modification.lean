@@ -128,7 +128,8 @@ theorem isRationalOver_of_common_resolution {m : ℕ} {W : Scheme.{u}} {U : Blow
   have : Smooth s := SmoothOfRelativeDimension.smooth 2 s
   have : IsIntegral X := hRat.isIntegral_of_smooth
   have : IsIntegral Y := hT.isIntegral s
-  have : IsIntegral Z := hU.isIntegral_base_of_iso t e.symm
+  have : IsIntegral W := IsIntegral.of_isIso e.inv
+  have : IsIntegral Z := hU.isIntegral_base t
   have : IsModification U.toBase := hU.isModification_of_smoothOfRelativeDimension_two t
   have : IsModification (e.inv ≫ U.toBase) := inferInstance
   have : Scheme.IsRationalOver ((e.inv ≫ U.toBase) ≫ t) := by

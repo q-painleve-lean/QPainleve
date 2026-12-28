@@ -286,12 +286,13 @@ theorem exists_marked_reference_fiber_of_numbered_model
     (hpos : let u := Φ.rayEquivOfNodalCycleNumbering k₀ C
       b.detDualEquiv (u 0).primitiveGenerator (u 1).primitiveGenerator = 1) :
     let := Fan.isIntegral_internalBlowupTower k₀ b s param[c] hΦ
-    let := hT.isClosedPointTower.isIntegral_base_of_iso (X ↘ S) e
+    let := IsIntegral.of_isIso e.hom
+    let := hT.isClosedPointTower.isIntegral_base (X ↘ S)
     ∀ ν : B.IsometryEquiv (Chow.intersectionBilinForm k₀ X),
     ∃ R : MarkedReferenceFiber k₀ i b r A ν,
       R.center = c ∧ Arrow.mk R.projection = Arrow.mk (e.hom ≫ T.toBase) ∧
         ∃ hfan : R.presentation.fan = Φ, hfan ▸ R.presentation.rays = s := by
-  intro _ _ ν
+  intro _ _ _ ν
   let π := e.hom ≫ T.toBase
   have : IsModification T.toBase :=
     hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (X ↘ S)
@@ -485,7 +486,8 @@ reverse, so that the fan has positive cyclic order in that basis. -/
 theorem exists_marked_reference_fiber_of_ordered_towers_fixed_basis :
     let := hc.nonempty_cones
     let := Fan.isIntegral_internalBlowupTower k₀ b s u hΦ
-    let := hT.isClosedPointTower.isIntegral_base_of_iso (X ↘ S) e
+    let := IsIntegral.of_isIso e.hom
+    let := hT.isClosedPointTower.isIntegral_base (X ↘ S)
     ∀ ν : B.IsometryEquiv (Chow.intersectionBilinForm k₀ X),
     ∃ (A' : Scheme.NodalCycleNumbering (X := D.subscheme)
         (Empty.elim : Empty → (D.subscheme ↘ Spec (.of k₀)).smoothLocus) n)
@@ -493,7 +495,7 @@ theorem exists_marked_reference_fiber_of_ordered_towers_fixed_basis :
       (A' = A ∨ A' = A.reverse) ∧ param[R.center] = u ∧
         Arrow.mk R.projection = Arrow.mk (e.hom ≫ T.toBase) ∧
         (∃ hfan : R.presentation.fan = Φ, hfan ▸ R.presentation.rays = s) := by
-  intro _ _ _ ν
+  intro _ _ _ _ ν
   exact (exists_marked_reference_fibers hΦ hc s u hT e hbase hker A ν).2
 
 end OrderedTowers
