@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Step
 public import QPainleve.AlgebraicGeometry.Modules.Point
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
-import QPainleve.Algebra.Category.ModuleCat.Functor.Subobject
+import TauCeti.Algebra.Category.ModuleCat.Equivalence
 
 /-! # Joint separation on geometric fibres
 
@@ -39,20 +39,21 @@ theorem jointlySeparated_iff : JointlySeparated P ↔
     ∀ {K : Type u} [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ Y),
       (⨅ i, ⨅ n, pulled x (P i n)) = ⊥ := by rfl
 
+local notation "G" K:arg => moduleSpecΓFunctor (R := CommRingCat.of K)
+
 /-- Test geometric joint separation in the same section spaces as stability.
 One must first pull back the individual steps. -/
 theorem jointlySeparated_iff_sections :
     JointlySeparated P ↔
       ∀ {K : Type u} [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ Y),
         (⨅ i, ⨅ n, LinearMap.range (ModuleCat.Hom.hom (CategoryTheory.Functor.map
-          (moduleSpecΓFunctor (R := CommRingCat.of K)) (pulled x (P i n)).arrow))) = ⊥ := by
+          (G K) (pulled x (P i n)).arrow))) = ⊥ := by
   rw [jointlySeparated_iff]
   refine forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun x ↦ ?_
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
-  rw [← ((moduleSpecΓFunctor (R := CommRingCat.of K)).subobjectRangeOrderIso
-    ((pullback x).obj M)).injective.eq_iff]
-  simp only [OrderIso.map_iInf, OrderIso.map_bot,
-    CategoryTheory.Functor.subobjectRangeOrderIso_apply]
+  rw [← ((G K).asEquivalence.symm.subobjectOrderIsoSubmodule ((pullback x).obj M)).injective.eq_iff]
+  simp only [OrderIso.map_iInf, OrderIso.map_bot, Equivalence.subobjectOrderIsoSubmodule_apply]
+  rfl
 
 theorem JointlySeparated.baseChange (h : JointlySeparated P) (f : T ⟶ Y) :
     JointlySeparated (fun i n ↦ pulled f (P i n)) := by

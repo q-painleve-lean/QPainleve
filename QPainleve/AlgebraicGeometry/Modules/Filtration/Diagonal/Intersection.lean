@@ -10,6 +10,7 @@ import QPainleve.AlgebraicGeometry.VectorBundle.Affine
 import QPainleve.Algebra.Category.ModuleCat.Functor.Intersection
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Intersection
 import TauCeti.Algebra.Module.LinearMap.Index
+import TauCeti.Algebra.Category.ModuleCat.Equivalence
 
 /-! # The size of an intersection at a field point -/
 
@@ -45,8 +46,9 @@ theorem HasDiagonalIndex.iInf_ne_bot (c : I → ℤ)
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
   intro he
   apply Submodule.iInf_ne_bot_of_index_pos hc
-  simpa only [OrderIso.map_iInf, CategoryTheory.Functor.subobjectRangeOrderIso_apply,
-    OrderIso.map_bot] using congrArg ((G).subobjectRangeOrderIso M) he
+  simpa only [OrderIso.map_iInf, OrderIso.map_bot,
+    Equivalence.subobjectOrderIsoSubmodule_apply] using!
+    congrArg ((G).asEquivalence.symm.subobjectOrderIsoSubmodule M) he
 
 /-- The expected bundle rank of the intersection detects surjectivity
 at that cut. A larger dimension records a nonzero cokernel. -/

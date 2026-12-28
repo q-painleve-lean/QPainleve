@@ -9,8 +9,6 @@ public import QPainleve.Algebra.Category.ModuleCat.Functor.Limits
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import Mathlib.CategoryTheory.Subobject.Basic
 import TauCeti.Algebra.Category.ModuleCat.Range
-import TauCeti.Algebra.Category.ModuleCat.Subobject
-import TauCeti.CategoryTheory.Subobject.Equivalence
 
 /-! # Subobjects and intervals evaluated in modules -/
 
@@ -23,24 +21,8 @@ universe v
 namespace CategoryTheory.Functor
 
 variable {C : Type*} [Category* C] {R : Type*} [Ring R]
-    (G : C ⥤ ModuleCat.{v} R) {M : C}
-
-/-- An equivalence with modules identifies the subobject lattice with
-the lattice of ranges of the mapped inclusions. -/
-def subobjectRangeOrderIso [G.IsEquivalence] (M : C) :
-    Subobject M ≃o Submodule R (G.obj M) :=
-  (G.asEquivalence.subobjectOrderIso M).trans (G.obj M).subobjectModule
-
-@[simp] theorem subobjectRangeOrderIso_apply [G.IsEquivalence] (U : Subobject M) :
-    G.subobjectRangeOrderIso M U = LinearMap.range (G.map U.arrow).hom := by
-  unfold subobjectRangeOrderIso
-  conv_lhs => rw [← mk_arrow U]
-  rw [OrderIso.trans_apply, Equivalence.subobjectOrderIso_mk, ModuleCat.subobjectModule_mk]
-  rfl
-
-variable {U V : Subobject M} (h : U ≤ V)
-
-variable [Mono (G.map V.arrow)] [HasZeroMorphisms C] [G.PreservesZeroMorphisms]
+    (G : C ⥤ ModuleCat.{v} R) {M : C} {U V : Subobject M} (h : U ≤ V)
+    [Mono (G.map V.arrow)] [HasZeroMorphisms C] [G.PreservesZeroMorphisms]
     [HasCokernel (ofLE _ _ h)] [PreservesColimit (parallelPair (ofLE _ _ h) 0) G]
 
 /-- An interval of subobjects evaluates to a linear subquotient.

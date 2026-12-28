@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Index
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Index
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Field
-import QPainleve.Algebra.Category.ModuleCat.Functor.Subobject
+import TauCeti.Algebra.Category.ModuleCat.Equivalence
 import QPainleve.Order.Int
 
 /-! # The sheaf index condition over a field in terms of any single cut -/
@@ -47,11 +47,12 @@ theorem hasDiagonalIndex_iff_section_index (hex : ∀ i, ⨆ n, P i n = ⊤) (c 
       (filtrationDiagonal (F) c).index = e - ∑ i, c i * (d i : ℤ) := by
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
   have hF (i : I) : Antitone ((F) i) := by
-    simpa only [Function.comp_def, CategoryTheory.Functor.subobjectRangeOrderIso_apply] using
-      ((G).subobjectRangeOrderIso M).monotone.comp_antitone (ha i)
+    simpa only [Function.comp_def, Equivalence.subobjectOrderIsoSubmodule_apply] using!
+      ((G).asEquivalence.symm.subobjectOrderIsoSubmodule M).monotone.comp_antitone (ha i)
   have ht (i : I) : ⨆ n, (F) i n = ⊤ := by
-    simpa only [OrderIso.map_iSup, CategoryTheory.Functor.subobjectRangeOrderIso_apply,
-      OrderIso.map_top] using congrArg ((G).subobjectRangeOrderIso M) (hex i)
+    simpa only [OrderIso.map_iSup, OrderIso.map_top,
+      Equivalence.subobjectOrderIsoSubmodule_apply] using!
+      congrArg ((G).asEquivalence.symm.subobjectOrderIsoSubmodule M) (hex i)
   have hd i n := (isVectorBundleOfRank_interval_iff _ _).mp (hg i n)
   rw [Submodule.index_filtrationDiagonal_iff hF (fun i n ↦ (hd i n).1)
     (d := d) (fun i n ↦ (hd i n).2) ht c]

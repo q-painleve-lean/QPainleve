@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Category.ModuleCat.Functor.Subobject
+public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.CategoryTheory.Subobject.Lattice
+import TauCeti.Algebra.Category.ModuleCat.Equivalence
 
 /-! # Intersections evaluated by an equivalence with modules -/
 
@@ -31,7 +32,8 @@ def iInfLinearEquiv :
   (LinearEquiv.ofInjective (G.map (⨅ i, P i : Subobject M).arrow).hom
     ((ModuleCat.mono_iff_injective (G.map (⨅ i, P i : Subobject M).arrow)).mp
       inferInstance)).trans (LinearEquiv.ofEq _ _ (by
-        simpa only [subobjectRangeOrderIso_apply] using (G.subobjectRangeOrderIso M).map_iInf P))
+        simpa only [Equivalence.subobjectOrderIsoSubmodule_apply] using!
+          (G.asEquivalence.symm.subobjectOrderIsoSubmodule M).map_iInf P))
 
 @[simp] theorem iInfLinearEquiv_apply (x : G.obj (⨅ i, P i : Subobject M)) :
     (G.iInfLinearEquiv P x : G.obj M) = G.map (⨅ i, P i : Subobject M).arrow x := by
