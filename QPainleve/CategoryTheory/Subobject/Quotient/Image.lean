@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Abelian.Basic
-public import Mathlib.CategoryTheory.Subobject.Limits
+public import TauCeti.CategoryTheory.Abelian.SubquotientPresentation
 import TauCeti.CategoryTheory.Subobject.Pullback
 import TauCeti.CategoryTheory.Subobject.Limits
 
@@ -14,7 +13,7 @@ import TauCeti.CategoryTheory.Subobject.Limits
 
 public noncomputable section
 
-open CategoryTheory.Limits
+open CategoryTheory.Limits TauCeti
 
 namespace CategoryTheory.Subobject
 
@@ -32,21 +31,29 @@ private theorem eq_pullback :
     rw [← mk_arrow U, ← kernelSubobject_cokernel_π_of_isNormalMonoCategory,
       pullback_kernelSubobject]
 
-private def intervalIsCokernel :
-    IsColimit (CokernelCofork.ofπ (factorThruImageSubobject (a))
-      (ofLE_comp_eq_zero_of_kernelSubobject_eq h _ eq_pullback)) :=
-  Abelian.epiIsCokernelOfKernel _ (isLimitKernelForkOfLE h _ eq_pullback)
-
 /-- The quotient V/U is the image of V in M/U. -/
 def cokernelOfLEImageIso :
     cokernel (ofLE U V h) ≅ (imageSubobject (V.arrow ≫ cokernel.π U.arrow) : C) :=
-  (cokernelIsCokernel _).coconePointUniqueUpToIso (intervalIsCokernel h)
+  (SubquotientPresentation.ofEpi h (factorThruImageSubobject (a)) eq_pullback).iso
 
 @[reassoc (attr := simp)]
 theorem π_cokernelOfLEImageIso_hom :
     cokernel.π (ofLE U V h) ≫ (cokernelOfLEImageIso h).hom =
       factorThruImageSubobject (V.arrow ≫ cokernel.π U.arrow) :=
-  (cokernelIsCokernel _).comp_coconePointUniqueUpToIso_hom
-    (intervalIsCokernel h) WalkingParallelPair.one
+  (SubquotientPresentation.cokernel_π_iso_hom _).trans
+    (SubquotientPresentation.π_ofEpi h _ eq_pullback)
+
+@[reassoc (attr := simp)]
+theorem cokernelOfLEImageIso_hom_arrow :
+    (cokernelOfLEImageIso h).hom ≫ (imageSubobject (a)).arrow =
+      cokernel.desc (ofLE U V h) (a)
+        (by rw [← Category.assoc, ofLE_arrow, cokernel.condition]) := by
+  apply (cancel_epi (cokernel.π (ofLE U V h))).mp
+  rw [π_cokernelOfLEImageIso_hom_assoc, imageSubobject_arrow_comp, cokernel.π_desc]
+
+@[reassoc (attr := simp)]
+theorem factorThruImageSubobject_cokernelOfLEImageIso_inv :
+    factorThruImageSubobject (a) ≫ (cokernelOfLEImageIso h).inv = cokernel.π (ofLE U V h) := by
+  rw [← π_cokernelOfLEImageIso_hom h, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 end CategoryTheory.Subobject

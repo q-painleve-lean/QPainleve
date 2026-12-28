@@ -30,7 +30,7 @@ variable {C D : Type*} [Category* C] [Category* D]
 
 /-- Images of subobjects commute with a join if the corresponding coproduct
 and the epimorphism onto the join are preserved. -/
-theorem imageSubobject_map_iSup_arrow
+@[simp] theorem imageSubobject_map_iSup_arrow
     [Epi (F.map (factorThruImageSubobject (Sigma.desc fun i ↦ (U i).arrow)))] :
     imageSubobject (F.map (⨆ i, U i).arrow) = ⨆ i, imageSubobject (F.map (U i).arrow) := by
   rw [isLUB_iSup.unique (Subobject.isLUB_imageSubobject_sigmaDesc U),

@@ -5,9 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.FlatUnion
+public import QPainleve.AlgebraicGeometry.Modules.Flat.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat.Union
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
-import QPainleve.CategoryTheory.Subobject.QuotientImage
+import QPainleve.CategoryTheory.Subobject.Quotient.Image
 import TauCeti.CategoryTheory.Subobject.Image
 
 /-! # Flatness of principal parts and universal injectivity of steps -/
@@ -38,15 +39,6 @@ theorem IsFlatOver.quotient_of_intervals {U : Subobject M} {V : J → Subobject 
   · intro j
     rw [exists_eq_imageSubobject]
     exact IsFlatOver.of_iso (cokernelOfLEImageIso (h j)) (hf j)
-
-/-- Flatness over the identity is stalkwise flatness over the local rings. -/
-theorem isFlatOver_id_iff :
-    M.IsFlatOver (𝟙 X) ↔ ∀ x : X, Module.Flat (X.presheaf.stalk x) (M.presheaf.stalk x) := by
-  rw [isFlatOver_iff]
-  apply forall_congr'
-  intro x
-  rw [Scheme.Hom.stalkMap_id]
-  rfl
 
 /-- A subsheaf with flat quotient stays a subobject after any pullback. -/
 theorem mono_pullback_of_isFlatOver_quotient {U : Subobject M}

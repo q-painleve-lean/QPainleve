@@ -31,6 +31,20 @@ def stalkSubmodule : Submodule (X.presheaf.stalk x) (M.presheaf.stalk x) :=
 
 theorem stalkSubmodule_eq_range : stalkSubmodule x U = LinearMap.range (U.arrow.stalkₗ x) := by rfl
 
+/-- A germ belongs to the stage precisely when it lifts to the stalk of its source. -/
+theorem mem_stalkSubmodule_iff {m : M.presheaf.stalk x} :
+    m ∈ stalkSubmodule x U ↔ ∃ n, U.arrow.stalkₗ x n = m := by
+  rw [stalkSubmodule_eq_range, LinearMap.mem_range]
+
+@[simp] theorem stalkSubmodule_bot : stalkSubmodule x (⊥ : Subobject M) = ⊥ := by
+  rw [stalkSubmodule_eq_range, Subobject.bot_arrow, Hom.stalkₗ_zero, LinearMap.range_zero]
+
+@[simp] theorem stalkSubmodule_mk {N : X.Modules} (f : N ⟶ M) [Mono f] :
+    stalkSubmodule x (Subobject.mk f) = LinearMap.range (f.stalkₗ x) := by
+  rw [stalkSubmodule_eq_range, ← Subobject.underlyingIso_hom_comp_eq_mk, Hom.stalkₗ_comp,
+    LinearMap.range_comp]
+  rw [LinearMap.range_eq_top.mpr (Hom.stalkₗ_surjective_of_epi _ _), Submodule.map_top]
+
 /-- Identify the stalk of a subsheaf with its image in the ambient stalk. -/
 def stalkSubmoduleEquiv :
     (U : X.Modules).presheaf.stalk x ≃ₗ[X.presheaf.stalk x] stalkSubmodule x U :=
@@ -97,7 +111,7 @@ private theorem stalkSubmodule_iSup_small [Small.{u} I] :
 
 /-- The stalk of a sum of subsheaves is the sum of their stalks.
 Reindexing by the range removes any size condition on the index type. -/
-theorem stalkSubmodule_iSup :
+@[simp] theorem stalkSubmodule_iSup :
     stalkSubmodule x (⨆ i, P i) = ⨆ i, stalkSubmodule x (P i) := by
   have e : Function.Surjective (Set.rangeFactorization P) := Set.rangeFactorization_surjective
   have h := stalkSubmodule_iSup_small x (fun p : Set.range P ↦ p.val)
@@ -106,7 +120,7 @@ theorem stalkSubmodule_iSup :
   exact h
 
 /-- A finite intersection commutes with stalks. -/
-theorem stalkSubmodule_iInf [Finite I] :
+@[simp] theorem stalkSubmodule_iInf [Finite I] :
     stalkSubmodule x (⨅ i, P i) = ⨅ i, stalkSubmodule x (P i) := by
   let : CompleteLattice (Subobject ((F).obj M)) := Subobject.instCompleteLattice.{u}
   rw [eq_image, CategoryTheory.Functor.imageSubobject_map_iInf_arrow.{u,u} (F) P,

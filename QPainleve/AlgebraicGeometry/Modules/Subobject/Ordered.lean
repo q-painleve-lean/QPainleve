@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Descent
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat.Basic
 
 /-!
 # Ordered families of quasi-coherent subobjects under flat descent

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.FlatQuotient
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat.Quotient
 public import QPainleve.AlgebraicGeometry.Modules.Flat.Extensions
 public import QPainleve.CategoryTheory.Subobject.Interval
 
