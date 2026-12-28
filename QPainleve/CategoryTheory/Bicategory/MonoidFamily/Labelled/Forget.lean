@@ -33,7 +33,7 @@ variable {B : Type*} [Category* B] {F : LocallyDiscrete B ⥤ᵖ Cat.{v, max u w
     (A : MonoidFamily F) (I : Type w) (G : Type w') {X Y : LocallyDiscrete B}
 
 /-- Forget the labelled steps, keeping the whole action. -/
-@[expose] def forgetLabels : A.labelled I G ⟶ A.modules :=
+def forgetLabels : A.labelled I G ⟶ A.modules :=
   StrongTrans.ofComponents (F := A.labelled I G) (H := A.modules)
     (fun _ ↦ Labelled.forget) (fun _ ↦ Iso.refl _)
     (fun _ M ↦ (Category.id_comp _).trans

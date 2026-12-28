@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.MapIso
-public import TauCeti.CategoryTheory.Subobject.Image
 
 /-!
 # Images of subobjects under functors
@@ -20,13 +19,10 @@ namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
 
-section
-
-variable [HasImages D]
-
 /-- Transport along an isomorphism commutes with forming the image of
 the mapped subobject. -/
-theorem imageSubobject_map_mapIsoToOrderIso {M N : C} (e : M ≅ N) (U : Subobject M) :
+theorem imageSubobject_map_mapIsoToOrderIso {M N : C} (e : M ≅ N) (U : Subobject M)
+    [HasImage (F.map U.arrow)] [HasImage (F.map (Subobject.mapIsoToOrderIso e U).arrow)] :
     imageSubobject (F.map (Subobject.mapIsoToOrderIso e U).arrow) =
       Subobject.mapIsoToOrderIso (F.mapIso e) (imageSubobject (F.map U.arrow)) := by
   symm
@@ -34,10 +30,8 @@ theorem imageSubobject_map_mapIsoToOrderIso {M N : C} (e : M ≅ N) (U : Subobje
   rw [mapIso_hom, mapIso_hom, ← map_comp, Subobject.mapIsoToOrderIsoObjIso_hom_arrow, map_comp]
 
 /-- Image of a subobject after applying a functor. -/
-abbrev imageStep {M : C} (U : Subobject M) : Subobject (F.obj M) :=
+abbrev imageStep {M : C} (U : Subobject M) [HasImage (F.map U.arrow)] : Subobject (F.obj M) :=
   imageSubobject (F.map U.arrow)
-
-end
 
 /-- Compute the image of the mapped inclusion using its original representative. -/
 @[simp] theorem imageSubobject_map_mk_arrow [HasImages D] [HasEqualizers D]

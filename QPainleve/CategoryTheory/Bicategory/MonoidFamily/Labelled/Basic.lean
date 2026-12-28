@@ -91,9 +91,8 @@ private theorem comp_step (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g
   have he : (Mod.forget _).mapIso ((A.reindexComp f g k w).app M.W) = e.app M.W.X :=
     Iso.ext (A.reindexComp_hom_app_hom f g k w M.W)
   rw [he, labelledMap_obj_step, labelledMap_obj_step, labelledMap_obj_step]
-  refine (Subobject.map_imageSubobject_of_natIso e (M.step i n).arrow).trans ?_
-  exact ((F.map g).toFunctor.imageSubobject_map_imageSubobject_arrow
-    ((F.map f).toFunctor.map (M.step i n).arrow)).symm
+  exact (Subobject.mapIsoToOrderIso (e.app M.W.X)).eq_symm_apply.mp
+    (Functor.imageSubobject_map_comp_of_iso e.symm (M.step i n).arrow).symm
 
 variable (I G)
 

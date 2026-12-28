@@ -66,7 +66,7 @@ theorem filtered_map_obj (f : X ⟶ Y) (M : F Y) :
 @[simp] theorem filtered_map_step (f : X ⟶ Y) (M : F Y) (i : I) (n : ℤ) :
     (((P).map f.op.toLoc).toFunctor.obj M).obj.step i n =
       pulled (S.map f) (M.obj.step i n) :=
-  by rfl
+  pullback_imageStep (S.map f) (M.obj.step i n)
 
 @[simp] theorem filtered_map_hom (f : X ⟶ Y) {M N : F Y} (a : M ⟶ N) :
     (((P).map f.op.toLoc).toFunctor.map a).hom.iso.hom.hom =

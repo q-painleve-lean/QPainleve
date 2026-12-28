@@ -31,27 +31,9 @@ variable {B : Type*} [Category* B] {F : LocallyDiscrete B ⥤ᵖ Cat.{v, u}}
     [∀ X, HasImages (F.obj X)]
     (A : MonoidFamily F) (I G : Type*) {X Y Z : LocallyDiscrete B}
 
-private theorem map_hom (f : X ⟶ Y) {M N : Labelled I G (A.obj X).X} (g : M ⟶ N) :
-    ((A.labelledMap I G f).map g).iso.hom.hom =
-      (F.map f).toFunctor.map g.iso.hom.hom := by rfl
-
 variable [F.HasMonoidalComparisons]
-
-private theorem id_hom (M : Labelled I G (A.obj X).X) :
-    ((A.labelledId I G X).hom.app M).iso.hom.hom =
-      (F.mapId X).hom.toNatTrans.app M.W.X := by
-  rw [labelledId_hom_app_iso]
-  exact A.reindexId_hom_app_hom M.W
-
-variable [∀ X, Balanced (F.obj X)] [∀ X, HasEqualizers (F.obj X)]
+    [∀ X, Balanced (F.obj X)] [∀ X, HasEqualizers (F.obj X)]
     [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.PreservesEpimorphisms]
-
-private theorem comp_hom (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g = k)
-    (M : Labelled I G (A.obj X).X) :
-    ((A.labelledComp I G f g k w).hom.app M).iso.hom.hom =
-      (F.mapComp' f g k w).hom.toNatTrans.app M.W.X := by
-  rw [labelledComp_hom_app_iso]
-  exact A.reindexComp_hom_app_hom f g k w M.W
 
 /-- Modules with an indexed family of subobjects and isomorphisms carrying
 each subobject to the corresponding one, contravariant for diagrams on an opposite. -/
@@ -66,13 +48,26 @@ each subobject to the corresponding one, contravariant for diagrams on an opposi
       apply Iso.ext
       apply Mod.hom_ext
       erw [Labelled.comp_iso, Labelled.comp_iso, Iso.trans_hom, Iso.trans_hom,
-        Mod.comp_hom, Mod.comp_hom, map_hom, comp_hom, comp_hom, comp_hom, comp_hom]
+        Mod.comp_hom, Mod.comp_hom,
+        labelledMap_map_iso, Functor.mapIso_hom,
+        labelledComp_hom_app_iso, labelledComp_hom_app_iso,
+        labelledComp_hom_app_iso, labelledComp_hom_app_iso]
+      let : IsMonHom (N := (F.map h.toLoc).toFunctor.obj (A.obj _).X) (A.map h.toLoc).hom :=
+        (A.map h.toLoc).isMonHom_hom
+      erw [Functor.comp_map, Mod.comap_map_hom (A.map h.toLoc).hom, Functor.mapMod_map_hom]
+      simp only [Iso.app_hom, reindexComp_hom_app_hom]
       exact F.compIso_hom_comp_map_compIso_hom f g h fg gh fgh hfg hgh hfgh M.W.X)
     (fun f M ↦ by
       apply Labelled.hom_ext
       apply Iso.ext
       apply Mod.hom_ext
-      erw [Labelled.comp_iso, Iso.trans_hom, Mod.comp_hom, map_hom, comp_hom, id_hom]
+      erw [Labelled.comp_iso, Iso.trans_hom, Mod.comp_hom,
+        labelledMap_map_iso, Functor.mapIso_hom,
+        labelledComp_hom_app_iso, labelledId_hom_app_iso]
+      let : IsMonHom (N := (F.map f.toLoc).toFunctor.obj (A.obj _).X) (A.map f.toLoc).hom :=
+        (A.map f.toLoc).isMonHom_hom
+      erw [Functor.comp_map, Mod.comap_map_hom (A.map f.toLoc).hom, Functor.mapMod_map_hom]
+      simp only [Iso.app_hom, reindexComp_hom_app_hom, reindexId_hom_app_hom]
       have h := F.mapComp'_hom_app_comp_map_mapId'_hom_app (𝟙 _) rfl f.toLoc M.W.X
       rw [mapId'_eq_mapId] at h
       exact h)
@@ -80,7 +75,9 @@ each subobject to the corresponding one, contravariant for diagrams on an opposi
       apply Labelled.hom_ext
       apply Iso.ext
       apply Mod.hom_ext
-      erw [Labelled.comp_iso, Iso.trans_hom, Mod.comp_hom, comp_hom, id_hom]
+      erw [Labelled.comp_iso, Iso.trans_hom, Mod.comp_hom,
+        labelledComp_hom_app_iso, labelledId_hom_app_iso]
+      simp only [Iso.app_hom, reindexComp_hom_app_hom, reindexId_hom_app_hom]
       have h := F.mapComp'_hom_app_comp_mapId'_hom_app (𝟙 _) rfl f.toLoc M.W.X
       rw [mapId'_eq_mapId] at h
       exact h)

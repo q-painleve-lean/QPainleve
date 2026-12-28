@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.BaseChange
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Image
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Comap
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Descent
 
@@ -33,10 +34,10 @@ restriction of scalars on a covering family. -/
 theorem existsUnique_hom_iff_forall_pullLabelled {G : Type*} {X Z : Labelled I G A}
     (g : X.W ≅ Z.W) :
     (∃! t : X ⟶ Z, t.iso = g) ↔
-      ∀ l, ∃! t : (pullLabelled (f l) ⋙ Labelled.restrict (a l)).obj X ⟶
-        (pullLabelled (f l) ⋙ Labelled.restrict (a l)).obj Z,
+      ∀ l, ∃! t : ((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X ⟶
+        ((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj Z,
         t.iso = ((pullback (f l)).mapMod A ⋙ Mod.comap (a l)).mapIso g := by
-  let F (l : J) := pullLabelled (I := I) (G := G) (f l) ⋙ Labelled.restrict (a l)
+  let F (l : J) := (pullback (f l)).mapLabelled (I := I) (G := G) ⋙ Labelled.restrict (a l)
   have he (l : J) := Labelled.existsUnique_hom_iff (X := (F l).obj X) (Z := (F l).obj Z)
     (((pullback (f l)).mapMod A ⋙ Mod.comap (a l)).mapIso g)
   rw [Labelled.existsUnique_hom_iff]
@@ -44,8 +45,17 @@ theorem existsUnique_hom_iff_forall_pullLabelled {G : Type*} {X Z : Labelled I G
   · intro h l
     apply (he l).mpr
     intro i n
+    change Subobject.mapIsoToOrderIso _ ((pullback (f l)).imageStep (X.step i n)) =
+      (pullback (f l)).imageStep (Z.step i n)
+    rw [pullback_imageStep, pullback_imageStep]
     exact (mapIso_iff_pulled f hf _ _ _).mp (h i n) l
   · intro h i n
-    exact (mapIso_iff_pulled f hf _ _ _).mpr fun l ↦ (he l).mp (h l) i n
+    apply (mapIso_iff_pulled f hf _ _ _).mpr
+    intro l
+    have H := (he l).mp (h l) i n
+    change Subobject.mapIsoToOrderIso _ ((pullback (f l)).imageStep (X.step i n)) =
+      (pullback (f l)).imageStep (Z.step i n) at H
+    rw [pullback_imageStep, pullback_imageStep] at H
+    exact H
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

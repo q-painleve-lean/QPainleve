@@ -25,7 +25,7 @@ universe u v
 variable {Y : Scheme.{u}}
 
 /-- The image of the pulled back inclusion, even when it ceases to be monic. -/
-@[expose] def pulled {T : Scheme.{u}} (f : T ⟶ Y) {M : Y.Modules} (U : Subobject M) :
+def pulled {T : Scheme.{u}} (f : T ⟶ Y) {M : Y.Modules} (U : Subobject M) :
     Subobject ((pullback f).obj M) := (pullback f).imageStep U
 
 variable {T S : Scheme.{u}} {M : Y.Modules} {I : Type v}
@@ -33,6 +33,10 @@ variable {T S : Scheme.{u}} {M : Y.Modules} {I : Type v}
 /-- The pullback subobject is computed as an image of the pulled back inclusion. -/
 theorem pulled_eq_imageSubobject (f : T ⟶ Y) (U : Subobject M) :
     pulled f U = imageSubobject ((pullback f).map U.arrow) := by rfl
+
+/-- Image steps for module pullback are the pulled subobjects. -/
+theorem pullback_imageStep (f : T ⟶ Y) (U : Subobject M) :
+    (pullback f).imageStep U = pulled f U := (pulled_eq_imageSubobject f U).symm
 
 /-- Pulling back an image subobject gives the image of the pulled back map. -/
 theorem pulled_imageSubobject (f : T ⟶ Y) {N : Y.Modules} (a : N ⟶ M) :

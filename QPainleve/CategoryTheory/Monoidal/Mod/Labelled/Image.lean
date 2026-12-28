@@ -36,7 +36,7 @@ def mapLabelled : Mod.Labelled I G A ⥤ Mod.Labelled I G (F.obj A) where
   obj M := ⟨(F.mapMod A).obj M.W, fun i n ↦ F.imageStep (M.step i n)⟩
   map g := ⟨(F.mapMod A).mapIso g.iso,
     fun i n ↦ (F.imageSubobject_map_mapIsoToOrderIso ((Mod.forget A).mapIso g.iso) _).symm.trans
-      (congrArg F.imageStep (g.map_step i n))⟩
+      (congrArg (fun U ↦ F.imageStep U) (g.map_step i n))⟩
   map_id X := Mod.Labelled.Arrow.ext (Iso.ext (Mod.hom_ext _ _ (F.map_id X.W.X)))
   map_comp g h := Mod.Labelled.Arrow.ext (Iso.ext (Mod.hom_ext _ _
     (F.map_comp g.iso.hom.hom h.iso.hom.hom)))
