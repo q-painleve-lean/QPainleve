@@ -52,7 +52,7 @@ theorem nodeMatrix_def : nodeMatrix C z = C⁻¹ * diagonal z * C := (rfl)
 
 /-- With an invertible frame the node operator is the conjugate used by
 `Matrix.GeneralLinearGroup.forall_mulVec_rightFactorGauge_mulVec_apply_eq_zero_iff`. -/
-theorem nodeMatrix_gl {K : Type*} [Field K] (V : GL I K) (a : I → K) :
+theorem nodeMatrix_gl (V : GL I R) (a : I → R) :
     nodeMatrix V.val a = V⁻¹.val * diagonal a * V.val := by
   rw [nodeMatrix_def, Matrix.coe_units_inv]
 
