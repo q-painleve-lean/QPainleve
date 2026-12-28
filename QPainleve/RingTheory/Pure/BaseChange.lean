@@ -7,7 +7,6 @@ module
 
 public import QPainleve.RingTheory.Flat.FaithfullyFlat.Noncommutative
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
-public import Mathlib.LinearAlgebra.Dual.BaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
 /-!
@@ -98,10 +97,8 @@ private theorem scalarDefect_baseChange (a : U →ₗ[A] Module.End A V) (p : Mo
     (scalarDefect a p c).baseChange₂ B =
       scalarDefect (a.baseChange₂ B) (Module.Dual.baseChange B p) (algebraMap A B c) := by
   unfold scalarDefect
-  rw [LinearMap.baseChange₂_sub]
-  congr 1
-  ext u v
-  simp [Module.Dual.baseChange_apply_tmul, algebraMap_smul]
+  rw [LinearMap.baseChange₂_sub, LinearMap.baseChange₂_smulRight, LinearMap.baseChange_smul,
+    LinearMap.baseChange_id, algebraMap_smul]
 
 /-- Express a scalar condition as containment of the image of a bilinear map. -/
 private theorem scalarDefect_le_iff (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A)

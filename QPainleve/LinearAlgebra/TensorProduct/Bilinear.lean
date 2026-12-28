@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.TensorProduct.Lift
+public import Mathlib.LinearAlgebra.Dual.BaseChange
 
 /-!
 # Scalar extension of bilinear maps with distinct source modules
@@ -55,6 +56,13 @@ def baseChange₂ (f : L →ₗ[R] M →ₗ[R] N) :
     (r • f).baseChange₂ S = r • f.baseChange₂ S := by
   ext
   simp
+
+/-- A bilinear map obtained by scaling a fixed linear map extends by
+extending the functional and the linear map separately. -/
+@[simp] theorem baseChange₂_smulRight (p : Module.Dual R L) (f : M →ₗ[R] N) :
+    (p.smulRight f).baseChange₂ S = (Module.Dual.baseChange S p).smulRight (f.baseChange S) := by
+  ext u v
+  simp [Module.Dual.baseChange_apply_tmul]
 
 section Sub
 

@@ -61,15 +61,22 @@ theorem weightFiltration :
 def normalized (i : ι) : Module.End R X.carrier :=
   weightAction X.action (o.intersectionForm (v i)) ((Units.mulRightLinearEquiv R (t i)).symm 1)
 
+/-- The normalized operator is the weight action at the inverse image of one. -/
+theorem normalized_def (i : ι) :
+    X.normalized i = weightAction X.action (o.intersectionForm (v i))
+      ((Units.mulRightLinearEquiv R (t i)).symm 1) := by rfl
+
 /-- The chosen origin gives the inverse centre coordinate as the normalizing factor. -/
 theorem normalized_eq_smul (i : ι) :
     X.normalized i = ((t i)⁻¹ : Rˣ).val • X.action (of (ofAdd (o.intersectionForm (v i)))) := by
-  rw [normalized, Units.symm_mulRightLinearEquiv_apply, one_mul, weightAction_eq_smul]
+  rw [normalized_def, Units.symm_mulRightLinearEquiv_apply, one_mul, weightAction_eq_smul]
 
 /-- On the successive quotient the normalized action is the degree power of `q`. -/
 theorem normalized_sub_mem (i : ι) (n : ℤ) {x : X.carrier} (hx : x ∈ X.step i n) :
-    X.normalized i x - (q ^ n : Rˣ).val • x ∈ X.step i (n + 1) :=
-  (HasWeightFiltration.scalar_iff_normalized _ (Units.mulRightLinearEquiv R (t i)) _ _ _).mp
+    X.normalized i x - (q ^ n : Rˣ).val • x ∈ X.step i (n + 1) := by
+  rw [normalized_def]
+  exact (HasWeightFiltration.scalar_iff_normalized _
+    (Units.mulRightLinearEquiv R (t i)) _ _ _).mp
     (X.weightFiltration.scalar i n x hx)
 
 /-- Normalized boundary operators commute past homogeneous sections with
@@ -101,8 +108,9 @@ theorem Arrow.intertwine_weightAction (f : X ⟶ Y) (m : Dual ℤ N) (b : R) :
 
 /-- The normalized operators are natural in filtered intertwiners. -/
 theorem Arrow.intertwine_normalized (f : X ⟶ Y) (i : ι) :
-    Function.Semiconj f.equiv (X.normalized i) (Y.normalized i) :=
-  f.intertwine_weightAction _ _
+    Function.Semiconj f.equiv (X.normalized i) (Y.normalized i) := by
+  rw [normalized_def, normalized_def]
+  exact f.intertwine_weightAction _ _
 
 end FilteredModule
 end QPainleve.ToricQConnection
