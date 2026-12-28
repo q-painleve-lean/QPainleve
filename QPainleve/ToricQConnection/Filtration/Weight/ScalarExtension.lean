@@ -6,10 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Weight.Basic
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
-public import Mathlib.LinearAlgebra.Dual.BaseChange
+public import QPainleve.RingTheory.Pure.BaseChange
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-import QPainleve.RingTheory.Pure.BaseChange
 import QPainleve.ToricQConnection.Filtration.ScalarExtension
 import QPainleve.ToricQConnection.Filtration.Descent
 
@@ -29,56 +27,6 @@ namespace HasWeightFiltration
 
 universe w z
 
-section Scalar
-
-variable {A : Type*} [CommSemiring A] (B : Type*) [CommRing B] [Algebra A B]
-    {U V : Type*} [AddCommMonoid U] [Module A U] [AddCommGroup V] [Module A V]
-
-/-- Difference between the action of a section and its evaluated scalar action. -/
-private def scalarDefect (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) :
-    U →ₗ[A] Module.End A V :=
-  a - p.smulRight (c • LinearMap.id)
-
-private theorem scalarDefect_apply (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A)
-    (u : U) (v : V) :
-    scalarDefect a p c u v = a u v - (p u * c) • v := by
-  simp [scalarDefect, mul_smul]
-
-/-- The bilinear difference with the scalar action commutes with extension of scalars. -/
-private theorem scalarDefect_baseChange (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) :
-    (scalarDefect a p c).baseChange₂ B =
-      scalarDefect (a.baseChange₂ B) (Module.Dual.baseChange B p) (algebraMap A B c) := by
-  unfold scalarDefect
-  rw [LinearMap.baseChange₂_sub]
-  congr 1
-  ext u v
-  simp [Module.Dual.baseChange_apply_tmul, algebraMap_smul]
-
-/-- Express a scalar condition as containment of the image of a bilinear map. -/
-private theorem scalarDefect_le_iff (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A)
-    (P Q : Submodule A V) :
-    map₂ (scalarDefect a p c) ⊤ P ≤ Q ↔
-      ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q := by
-  rw [map₂_le]
-  simp only [mem_top, forall_true_left, scalarDefect_apply]
-  exact ⟨fun h x hx b ↦ h b x hx, fun h b x hx ↦ h x hx b⟩
-
-end Scalar
-
-variable {A : Type*} [CommRing A] (B : Type*) [CommRing B] [Algebra A B]
-    {U V : Type*} [AddCommMonoid U] [Module A U] [AddCommGroup V] [Module A V]
-
-/-- A pure extension detects the scalar condition on all sections. -/
-private theorem scalarDefect_le_baseChange_iff (hp : (Algebra.linearMap A B).IsPure)
-    (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) (P Q : Submodule A V) :
-    (∀ x ∈ P.baseChange B, ∀ b : B ⊗[A] U,
-      a.baseChange₂ B b x - (Module.Dual.baseChange B p b * algebraMap A B c) • x ∈
-        Q.baseChange B) ↔
-    ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q := by
-  rw [← scalarDefect_le_iff, ← scalarDefect_le_iff, ← scalarDefect_baseChange,
-    ← baseChange_top (A := B) (R := A) (M := U), ← baseChange_map₂]
-  exact baseChange_le_iff_of_isPure hp
-
 variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
     {ι Λ : Type*} [Fintype ι] {L : Λ → Type*}
     [∀ l, AddCommMonoid (L l)] [∀ l, Module R (L l)]
@@ -96,10 +44,9 @@ theorem baseChange (hp : HasWeightFiltration.{w} a wgt β p d q P)
   homogeneous l i n := by
     rw [← baseChange_top (A := S) (R := R) (M := L l), ← baseChange_map₂, hp.homogeneous]
   scalar i n := by
-    rw [← map_zpow, Units.coe_map, ← scalarDefect_le_iff]
-    erw [← scalarDefect_baseChange S (a (β i)) (p i) (q ^ n : Rˣ),
-      ← baseChange_top (A := S) (R := R) (M := L (β i)), ← baseChange_map₂]
-    exact baseChange_mono S ((scalarDefect_le_iff _ _ _ _ _).mpr (hp.scalar i n))
+    simpa only [← map_zpow, Units.coe_map] using!
+      scalarDefect_le_baseChange S (a (β i)) (p i) (q ^ n : Rˣ)
+        (P i n) (P i (n + 1)) (hp.scalar i n)
 
 /-- Test the conditions over a faithfully flat extension without a choice of frames. -/
 theorem of_baseChange {S : Type z} [CommRing S] [Algebra R S]
