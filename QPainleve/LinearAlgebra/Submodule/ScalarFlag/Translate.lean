@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Twist
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Transport
-import QPainleve.LinearAlgebra.End.TwistedCommute
+import QPainleve.LinearAlgebra.End.TwistedCommute.Basic
 public import TauCeti.Algebra.Group.Action.Pow
 
 /-!

@@ -8,7 +8,7 @@ module
 public import TauCeti.LinearAlgebra.Pi.Map
 public import TauCeti.Algebra.Exact.Pi
 public import TauCeti.LinearAlgebra.Quotient.Basic
-public import QPainleve.LinearAlgebra.Quotient.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 import TauCeti.LinearAlgebra.Submodule.Quotient
 import TauCeti.LinearAlgebra.Pi
 

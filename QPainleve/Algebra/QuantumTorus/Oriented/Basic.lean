@@ -165,4 +165,22 @@ theorem oriented_boundary_mul (v : N) (m : Dual ℤ N) :
       ((q ^ m v : Rˣ) : R) • (of (ofAdd m) * of (ofAdd (o.intersectionForm v))) := by
   rw [oriented_comm, dualSkew_apply, Orientation.intersectionFormEquiv_symm_intersectionForm]
 
+variable {o q} {hN : finrank ℤ N = 2}
+
+/-- Every character acts by a unit in any algebra representation of the oriented torus. -/
+@[simp] theorem isUnit_map_ofAdd {A : Type*} [Semiring A] [Algebra R A]
+    (ρ : OrientedTorus o hN q →ₐ[R] A) (m : Dual ℤ N) : IsUnit (ρ (of (ofAdd m))) :=
+  (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o hN q) (ofAdd m)).map ρ
+
+/-- Some pair of monomials commutes up to exactly the given unit, in
+every algebra receiving the quantum torus. -/
+theorem exists_twisted_monomials {A : Type*} [Semiring A] [Algebra R A]
+    (ρ : OrientedTorus o hN q →ₐ[R] A) :
+    ∃ a b : Dual ℤ N, ρ (of (ofAdd a)) * ρ (of (ofAdd b)) =
+      (q : R) • (ρ (of (ofAdd b)) * ρ (of (ofAdd a))) := by
+  have := Module.nontrivial_of_finrank_eq_succ hN
+  obtain ⟨w, m, hm⟩ := Basis.exists_dual_eval_one ℤ N
+  refine ⟨o.intersectionForm w, m, ?_⟩
+  rw [← map_mul, oriented_boundary_mul, map_smul, map_mul, hm, zpow_one]
+
 end QPainleve.IntegralTorus

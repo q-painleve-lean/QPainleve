@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 public import QPainleve.RingTheory.Pure.Subquotient
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 import TauCeti.LinearAlgebra.Submodule.Filtration

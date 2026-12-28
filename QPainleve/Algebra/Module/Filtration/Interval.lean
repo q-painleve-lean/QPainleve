@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 public import Mathlib.Data.Int.Interval
 import Mathlib.Order.SuccPred.Int
 

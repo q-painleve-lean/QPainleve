@@ -12,7 +12,7 @@ public import TauCeti.Algebra.Module.Submodule.Modification.Basic
 import TauCeti.Algebra.Module.Projective.Regular
 import TauCeti.Algebra.Module.Submodule.ChainDenominator
 import TauCeti.Algebra.Module.Torsion.Basic
-public import QPainleve.LinearAlgebra.Quotient.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 
 /-!
 # Lattice modification by section quotients

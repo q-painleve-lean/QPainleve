@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 import QPainleve.Order.DescendingInterval
 
 /-! # Projectivity and flatness over a base ring on finite intervals -/
