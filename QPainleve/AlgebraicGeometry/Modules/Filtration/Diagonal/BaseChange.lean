@@ -59,18 +59,19 @@ theorem hasDiagonalIndex_baseChange_of_isFlatOver {n r : ℕ}
   hasDiagonalIndex_iff.mpr ⟨n, r, hr.baseChange_of_isFlatOver g hf, hnr⟩
 
 variable (ha : ∀ i, Antitone (P i)) (he : ∀ i, ⨆ n, P i n = ⊤)
-    (hg : ∀ i n, isVectorBundleOfRank Y (d i)
-      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
+    (hf : ∀ i n, n < 0 → IsFlatOver
+      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))) (𝟙 Y))
 
-include ha he hg
+include ha he hf
 
-/-- A common index bound survives every base change. Only its epicity
-and flatness of principal parts are used to preserve the intersection. -/
+/-- Flatness of the negative grades suffices to preserve a witnessing cut
+under every base change. -/
 theorem HasDiagonalIndex.baseChange (h : HasDiagonalIndex P d e) (g : T ⟶ Y) :
     HasDiagonalIndex (fun i n ↦ pulled g (P i n)) d e := by
   obtain ⟨n, r, hr, hnr⟩ := hasDiagonalIndex_iff.mp h
   exact hasDiagonalIndex_iff.mpr ⟨n, r,
-    hr.baseChange_of_grade_rank (ranks := fun i _ ↦ d i) g ha he (fun i j _ ↦ hg i j), hnr⟩
+    hr.baseChange_of_flat_grades g ha he
+      (fun i j hj ↦ hf i j (hj.trans_le (neg_nonpos.mpr (Int.natCast_nonneg n)))), hnr⟩
 
 end Filtration
 

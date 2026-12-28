@@ -77,16 +77,17 @@ theorem hasLocalDiagonalIndex_of_isFlatOver {n r : ℕ}
   fun _ _ _ f ↦ hasDiagonalIndex_baseChange_of_isFlatOver hr hnr hf f
 
 variable (ha : ∀ i, Antitone (P i)) (he : ∀ i, ⨆ n, P i n = ⊤)
-    (hg : ∀ i n, isVectorBundleOfRank Y (d i)
-      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
 
-include ha he hg in
-/-- For exhaustive filtrations by bundle grades, one common index
-bound suffices for the local condition. -/
-theorem HasDiagonalIndex.local (h : HasDiagonalIndex P d e) : HasLocalDiagonalIndex P d e := by
-  obtain ⟨n, r, hr, hnr⟩ := hasDiagonalIndex_iff.mp h
-  exact hasLocalDiagonalIndex_of_isFlatOver hr hnr fun i ↦
-    isFlatOver_cokernel_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) _ (fun j _ ↦ hg i j)
+include ha he in
+/-- A common index bound suffices for the local condition when the grades
+below zero are flat. -/
+theorem HasDiagonalIndex.local (hf : ∀ i n, n < 0 → IsFlatOver
+    (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))) (𝟙 Y))
+    (h : HasDiagonalIndex P d e) : HasLocalDiagonalIndex P d e :=
+  fun _ _ _ f ↦ h.baseChange ha he hf f
+
+variable (hg : ∀ i n, isVectorBundleOfRank Y (d i)
+      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
 
 include ha hg in
 /-- On a nonempty scheme one nonempty affine test determines the index. -/
@@ -168,6 +169,7 @@ theorem hasLocalDiagonalIndex_iff_forall_of_compactSpace {J : Type*} {Z : J → 
   cases isEmpty_or_nonempty (Z j) with
   | inl h₀ => exact hasLocalDiagonalIndex_of_isEmpty
   | inr h₁ =>
-    exact (h h₁).local ha' (fun i ↦ by rw [← pulled_iSup, he, pulled_top]) hg'
+    exact (h h₁).local ha' (fun i ↦ by rw [← pulled_iSup, he, pulled_top]) fun i n _ ↦
+      isFlatOver_of_isFiniteLocallyFree (𝟙 (Z j)) (isVectorBundleOfRank_iff.mp (hg' i n)).choose
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
