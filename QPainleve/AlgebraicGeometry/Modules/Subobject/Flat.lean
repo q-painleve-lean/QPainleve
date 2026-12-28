@@ -50,6 +50,19 @@ theorem isQuasicoherent_iInf_subobject [M.IsQuasicoherent] [Finite I]
   exact (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
     (kernelSubobjectIso φ).symm (isQuasicoherent_kernel φ)
 
+/-- The rank of a quasi-coherent subobject is detected on its images on an fpqc
+cover when the covering maps preserve the inclusion as a monomorphism. -/
+theorem isVectorBundleOfRank_iff_forall_imageSubobject {J : Type*} {T : J → Scheme.{u}}
+    (f : ∀ j, T j ⟶ Y) (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
+    (V : Subobject M) [(V : Y.Modules).IsQuasicoherent]
+    [∀ j, Mono ((pullback (f j)).map V.arrow)] (n : ℕ) :
+    isVectorBundleOfRank Y n V ↔ ∀ j, isVectorBundleOfRank (T j) n (img (f j) V : Subobject _) := by
+  rw [isVectorBundleOfRank_iff_forall_pullback_of_mem_fpqcTopology f hf]
+  refine forall_congr' fun j ↦ ?_
+  rw [imageSubobject_mono]
+  exact (isVectorBundleOfRank (T j) n).prop_iff_of_iso
+    (Subobject.underlyingIso ((pullback (f j)).map V.arrow)).symm
+
 end Quasicoherent
 
 variable {Y : Scheme.{u}} {M : Y.Modules} {I : Type v} [Finite I]
@@ -74,9 +87,7 @@ theorem isVectorBundleOfRank_iInf_iff [((⨅ i, U i : Subobject M) : Y.Modules).
     (n : ℕ) :
     isVectorBundleOfRank Y n (⨅ i, U i : Subobject M) ↔
       ∀ j, isVectorBundleOfRank (S j) n (⨅ i, img (p j) (U i) : Subobject _) := by
-  rw [isVectorBundleOfRank_iff_forall_pullback_of_mem_fpqcTopology p hp]
-  simp only [imageSubobject_mono]
-  exact forall_congr' fun j ↦
-    (isVectorBundleOfRank (S j) n).prop_iff_of_iso ((pullback (p j)).mapInfIso U)
+  rw [isVectorBundleOfRank_iff_forall_imageSubobject p hp]
+  exact forall_congr' fun j ↦ by rw [Functor.imageSubobject_map_iInf_arrow]
 
 end AlgebraicGeometry.Scheme.Modules

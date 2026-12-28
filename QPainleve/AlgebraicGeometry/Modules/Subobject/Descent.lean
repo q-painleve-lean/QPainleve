@@ -34,7 +34,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-local notation "img" f:arg U:arg =>
+local notation "img(" f ", " U ")" =>
   imageSubobject (CategoryTheory.Functor.map (pullback f) (Subobject.arrow U))
 
 section Detection
@@ -53,7 +53,7 @@ theorem le_of_pulled_le (h : ∀ j, imageSubobject ((pullback (f j)).map U.arrow
     simpa using le_kernelSubobject _ _ he
   refine Scheme.Modules.Hom.ext_of_fpqc _ _ f hf fun j ↦ ?_
   rw [Functor.map_comp, Functor.map_zero]
-  have hz : (img (f j) V).arrow ≫ (pullback (f j)).map (cokernel.π V.arrow) = 0 :=
+  have hz : (img(f j, V)).arrow ≫ (pullback (f j)).map (cokernel.π V.arrow) = 0 :=
     imageSubobject_arrow_comp_eq_zero (by rw [← Functor.map_comp, cokernel.condition,
       Functor.map_zero])
   exact comp_eq_zero_of_imageSubobject_le (h j) hz
@@ -73,14 +73,24 @@ theorem iSup_eq_top_of_pulled_eq_top {D : Type*} (V : D → Subobject M)
   exact (le_top.trans (h j).ge).trans
     (((pullback (f j)).monotone_imageSubobject_map_arrow M).le_map_iSup (s := V))
 
+/-- A specified subobject is the intersection if its images are the
+intersections of the corresponding images on the covering family. -/
+theorem eq_iInf_of_pulled_eq_iInf {L : Type*} (A : L → Subobject M)
+    (W : Subobject M)
+    (h : ∀ j, img(f j, W) = ⨅ i, img(f j, A i)) : W = ⨅ i, A i := by
+  apply le_antisymm
+  · exact le_iInf fun i ↦ le_of_pulled_le f hf fun j ↦
+      (h j).le.trans (iInf_le _ i)
+  · apply le_of_pulled_le f hf
+    intro j
+    rw [h]
+    exact ((pullback (f j)).monotone_imageSubobject_map_arrow M).map_iInf_le
+
 /-- A family of subobjects is separated if its images are separated on an fpqc cover. -/
 theorem iInf_eq_bot_of_pulled_eq_bot {D : Type*} (V : D → Subobject M)
     (h : ∀ j, (⨅ s, imageSubobject ((pullback (f j)).map (V s).arrow)) = ⊥) : (⨅ s, V s) = ⊥ := by
-  apply bot_unique
-  apply le_of_pulled_le f hf
-  intro j
-  exact ((pullback (f j)).monotone_imageSubobject_map_arrow M).map_iInf_le (s := V) |>.trans
-    ((h j).le.trans bot_le)
+  refine (eq_iInf_of_pulled_eq_iInf f hf V ⊥ fun j ↦ ?_).symm
+  simpa only [Subobject.bot_arrow, Functor.map_zero, imageSubobject_zero] using (h j).symm
 
 end Detection
 
@@ -96,29 +106,37 @@ local notation "H" => fun i j ↦ IsPullback.of_hasPullback (f i) (f j)
 of the two pullbacks of the ambient module. -/
 def SubobjectsAgree : Prop :=
   ∀ i j, Subobject.mapIsoToOrderIso
-    ((pullbackCompIsoOfCommSq ((H) i j).toCommSq).app M) (img ((p₁) i j) (U i)) =
-      img ((p₂) i j) (U j)
+    ((pullbackCompIsoOfCommSq ((H) i j).toCommSq).app M) (img((p₁) i j, U i)) =
+      img((p₂) i j, U j)
 
 /-- The overlap criterion uses the pullback comparison on each fibre product. -/
 theorem subobjectsAgree_iff :
     SubobjectsAgree f U ↔ ∀ i j, Subobject.mapIsoToOrderIso
-      ((pullbackCompIsoOfCommSq ((H) i j).toCommSq).app M) (img ((p₁) i j) (U i)) =
-        img ((p₂) i j) (U j) := Iff.rfl
+      ((pullbackCompIsoOfCommSq ((H) i j).toCommSq).app M) (img((p₁) i j, U i)) =
+        img((p₂) i j, U j) := Iff.rfl
 
 /-- Images of a global subobject agree on every overlap, even without flatness. -/
 theorem subobjectsAgree_pulled (V : Subobject M) :
-    SubobjectsAgree f (fun i ↦ img (f i) V) := by
+    SubobjectsAgree f (fun i ↦ img(f i, V)) := by
   intro i j
   let e := pullbackCompIsoOfCommSq ((H) i j).toCommSq
   change Subobject.mapIsoToOrderIso (e.app M)
-    (img ((p₁) i j) (imageSubobject ((pullback (f i)).map V.arrow))) =
-      img ((p₂) i j) (imageSubobject ((pullback (f j)).map V.arrow))
-  simp only [Functor.imageSubobject_map_imageSubobject_arrow]
-  change Subobject.mapIsoToOrderIso (e.app M)
-    (imageSubobject ((pullback (f i) ⋙ pullback ((p₁) i j)).map V.arrow)) =
-      imageSubobject ((pullback (f j) ⋙ pullback ((p₂) i j)).map V.arrow)
-  rw [Subobject.mapIsoToOrderIso_apply, ← Subobject.exists_iso_map,
-    Subobject.exists_obj_imageSubobject, Iso.app_hom, e.hom.naturality, imageSubobject_iso_comp]
+    (img((p₁) i j, imageSubobject ((pullback (f i)).map V.arrow))) =
+      img((p₂) i j, imageSubobject ((pullback (f j)).map V.arrow))
+  exact (Functor.imageSubobject_map_comp_of_iso e V.arrow).trans
+    (Functor.imageSubobject_map_imageSubobject_arrow (pullback ((p₂) i j))
+      ((pullback (f j)).map V.arrow)).symm
+
+/-- To match the recomputed intersections it suffices to compare them
+on both projections of every overlap. -/
+theorem subobjectsAgree_iInf_of_comparison {L : Type*} (A : L → Subobject M)
+    (hl : ∀ j k, img((p₁) j k, ⨅ i, img(f j, A i)) = ⨅ i, img((p₁) j k, img(f j, A i)))
+    (hr : ∀ j k, img((p₂) j k, ⨅ i, img(f k, A i)) = ⨅ i, img((p₂) j k, img(f k, A i))) :
+    SubobjectsAgree f (M := M) (fun j ↦ ⨅ i, img(f j, A i)) := by
+  rw [subobjectsAgree_iff]
+  intro j k
+  rw [hl, hr, OrderIso.map_iInf]
+  exact iInf_congr fun i ↦ (subobjectsAgree_iff f _).mp (subobjectsAgree_pulled f (A i)) j k
 
 include hf
 
@@ -161,9 +179,9 @@ theorem exists_step_quotient [M.IsQuasicoherent] (hu : ∀ i, (U i : (T i).Modul
 family glues to a unique quasi-coherent subobject of the ambient module. -/
 theorem existsUnique_subobject_of_subobjectsAgree [M.IsQuasicoherent] [∀ i, Flat (f i)]
     (hu : ∀ i, (U i : (T i).Modules).IsQuasicoherent) (h : SubobjectsAgree f U) :
-    ∃! V : Subobject M, (V : Y.Modules).IsQuasicoherent ∧ ∀ i, img (f i) V = U i := by
+    ∃! V : Subobject M, (V : Y.Modules).IsQuasicoherent ∧ ∀ i, img(f i, V) = U i := by
   obtain ⟨N, hN, g, hg⟩ := exists_step_quotient f hf U hu h
-  have hc : ∀ i, img (f i) (kernelSubobject g) = U i := by
+  have hc : ∀ i, img(f i, kernelSubobject g) = U i := by
     intro i
     obtain ⟨e, he⟩ := hg i
     rw [imageSubobject_mono, Functor.mk_map_kernelSubobject, ← kernelSubobject_comp_mono _ e.hom]
@@ -174,11 +192,23 @@ theorem existsUnique_subobject_of_subobjectsAgree [M.IsQuasicoherent] [∀ i, Fl
   exact (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
     (kernelSubobjectIso g).symm (isQuasicoherent_kernel g)
 
+/-- Matching quasi-coherent intersections give the global intersection,
+without any finiteness assumption on the number of subobjects. -/
+theorem iInf_of_subobjectsAgree [M.IsQuasicoherent] [∀ j, Flat (f j)]
+    {L : Type*} (A : L → Subobject M)
+    (hq : ∀ j, ((⨅ i, img(f j, A i) : Subobject _) : (T j).Modules).IsQuasicoherent)
+    (h : SubobjectsAgree f (M := M) (fun j ↦ ⨅ i, img(f j, A i))) :
+    ((⨅ i, A i : Subobject M) : Y.Modules).IsQuasicoherent ∧
+      ∀ j, img(f j, ⨅ i, A i) = ⨅ i, img(f j, A i) := by
+  obtain ⟨W, hw, _⟩ := existsUnique_subobject_of_subobjectsAgree f hf _ hq h
+  rw [← eq_iInf_of_pulled_eq_iInf f hf A W hw.2]
+  exact hw
+
 /-- A family of quasi-coherent steps comes from a global quasi-coherent step exactly
 when its images coincide over the pairwise overlaps of a flat fpqc covering family. -/
 theorem existsUnique_subobject_iff [M.IsQuasicoherent] [∀ i, Flat (f i)]
     (hu : ∀ i, (U i : (T i).Modules).IsQuasicoherent) :
-    (∃! V : Subobject M, (V : Y.Modules).IsQuasicoherent ∧ ∀ i, img (f i) V = U i) ↔
+    (∃! V : Subobject M, (V : Y.Modules).IsQuasicoherent ∧ ∀ i, img(f i, V) = U i) ↔
       SubobjectsAgree f U := by
   refine ⟨?_, existsUnique_subobject_of_subobjectsAgree f hf U hu⟩
   rintro ⟨V, ⟨_, hV⟩, _⟩

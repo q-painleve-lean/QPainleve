@@ -1,0 +1,47 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Fpqc
+import QPainleve.CategoryTheory.Sites.UniversalTest
+
+/-!
+# Detecting universal monicity over an fpqc cover
+-/
+
+public noncomputable section
+
+open CategoryTheory
+open CategoryTheory.Limits hiding pullback
+
+universe u
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
+    (f : ∀ j, T j ⟶ Y) (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
+    {M N : Y.Modules}
+
+include hf
+
+/-- All base changes of a map are monomorphisms exactly when this holds over the cover. -/
+theorem forall_mono_pullback_iff (m : M ⟶ N) :
+    (∀ {S : Scheme.{u}} (g : S ⟶ Y), Mono ((pullback g).map m)) ↔
+      ∀ j {Z : Scheme.{u}} (b : Z ⟶ T j), Mono ((pullback b).map ((pullback (f j)).map m)) := by
+  have comp {S Z : Scheme.{u}} (g : S ⟶ Y) (b : Z ⟶ S) :
+      Mono ((pullback (b ≫ g)).map m) ↔ Mono ((pullback b).map ((pullback g).map m)) :=
+    ((MorphismProperty.monomorphisms _).arrow_mk_iso_iff
+      (Arrow.isoOfNatIso (pullbackComp b g) (Arrow.mk m))).symm
+  refine (Scheme.fpqcTopology.forall_iff_forall_comp_of_local f hf
+    (fun g ↦ Mono ((pullback g).map m)) ?_).trans ?_
+  · intro S g hc h
+    have hmono (j : J) : Mono ((pullback (Limits.pullback.fst g (f j))).map
+        ((pullback g).map m)) := (comp g _).mp (h j)
+    exact (jointlyFaithful_pullback_of_mem_fpqcTopology _
+      hc).jointlyReflectMonomorphisms.mono _
+  · exact forall_congr' fun j ↦ forall_congr' fun _ ↦ forall_congr' fun b ↦ comp (f j) b
+
+end AlgebraicGeometry.Scheme.Modules

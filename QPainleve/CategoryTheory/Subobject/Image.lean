@@ -42,4 +42,27 @@ theorem imageSubobject_map_imageSubobject_arrow [Balanced D] [HasImages D] [HasE
     imageSubobject (F.map (imageSubobject g).arrow) = imageSubobject (F.map g) := by
   conv_rhs => rw [← imageSubobject_arrow_comp g, Functor.map_comp, imageSubobject_comp_eq_of_epi]
 
+variable {E : Type*} [Category* E] {F} {G : D ⥤ E} {H : C ⥤ E}
+
+/-- An iterated image agrees with the direct image via a comparison
+of functors, provided the second functor preserves the relevant epi. -/
+theorem imageSubobject_map_comp_of_iso [Balanced E] [HasImages E] [HasEqualizers E]
+    (e : F ⋙ G ≅ H) {A M : C}
+    (m : A ⟶ M) [HasImage (F.map m)] [Epi (G.map (factorThruImageSubobject (F.map m)))] :
+    Subobject.mapIsoToOrderIso (e.app M)
+      (imageSubobject (G.map (imageSubobject (F.map m)).arrow)) =
+        imageSubobject (H.map m) := by
+  rw [imageSubobject_map_imageSubobject_arrow]
+  change Subobject.mapIsoToOrderIso (e.app M)
+    (imageSubobject ((F ⋙ G).map m)) = imageSubobject (H.map m)
+  rw [Subobject.mapIsoToOrderIso_apply, ← Subobject.exists_iso_map,
+    Subobject.exists_obj_imageSubobject, Iso.app_hom, e.hom.naturality, imageSubobject_iso_comp]
+
+/-- A functor maps a mono and its image inclusion to monomorphisms simultaneously. -/
+@[simp] theorem mono_map_imageSubobject_arrow_iff (G : D ⥤ E) {M N : D} (m : M ⟶ N) [Mono m] :
+    Mono (G.map (imageSubobject m).arrow) ↔ Mono (G.map m) := by
+  rw [imageSubobject_mono, ← Subobject.underlyingIso_hom_comp_eq_mk m,
+    Functor.map_comp]
+  simp
+
 end CategoryTheory.Functor
