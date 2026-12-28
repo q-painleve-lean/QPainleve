@@ -27,7 +27,7 @@ map on arbitrary elements of the integral torus. -/
 theorem orientedSquareEquiv_coordinate :
     (orientedSquareEquiv o h q u hu).trans (QuantumTorus.mapLatticeEquiv u
       (characterCoordinates b).toAddEquiv
-      (fun m n ↦ (skew_characterCoordinates o h hb m n).trans (dualSkew_apply o h m n).symm)) =
+      (skew_characterCoordinates o h hb)) =
       (coordinateEquiv o h q hb).trans (squareEquiv q u hu) := by
   classical
   apply AlgEquiv.coe_toAlgHom_injective

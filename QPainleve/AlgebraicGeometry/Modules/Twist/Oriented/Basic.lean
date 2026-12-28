@@ -58,7 +58,7 @@ theorem boundary (v : N) (m : Dual ℤ N) :
   apply ιTwistedTotal_mul_comm
   rw [orientedFactor_apply, orientedFactor_apply, toAdd_ofAdd, toAdd_ofAdd,
     orientedTwist_comm o hN (o.intersectionForm v), zpow_add,
-    Orientation.intersectionFormEquiv_symm_intersectionForm]
+    dualSkew_apply, Orientation.intersectionFormEquiv_symm_intersectionForm]
 
 variable (m : Dual ℤ N) (ev : χ.weightLine hJ hZ (ofAdd m) P ≅ 𝟙_ Y.Modules)
   (T : Over Y) (p : P.sheaf.obj.obj (op T))

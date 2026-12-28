@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.Group.Parity
 public import TauCeti.Algebra.QuantumTorus.Basic
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.BaseChange
-import QPainleve.Algebra.MonoidAlgebra.Twisted.Character
+import QPainleve.Algebra.MonoidAlgebra.Twisted.Coboundary.Basic
 import QPainleve.Algebra.Group.Commute
 import QPainleve.RingTheory.Coprime.Lemmas
 import Mathlib.Algebra.Divisibility.Prod

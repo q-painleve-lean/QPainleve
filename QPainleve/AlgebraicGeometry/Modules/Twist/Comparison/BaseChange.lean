@@ -38,7 +38,8 @@ variable {M : Type} [AddMonoid M] [DecidableEq M] {X Y : Scheme.{u}}
     (τ : K ⟶ L ⋙ pullback f) [NatTrans.IsMonoidal τ]
 
 include h in
-private theorem pullback_coboundary :
+/-- The rescaling square for the canonical pullback comparison. -/
+@[reassoc] theorem twistedTotalIsoOfCoboundary_pullback :
     (pullbackTwistedTotalIso L a f a' ha).inv ≫
       (pullback f).mapMon.map (twistedTotalIsoOfCoboundary L a b c hc).hom =
       (twistedTotalIsoOfCoboundary (L ⋙ pullback f) a' b' c' hc').hom ≫
@@ -58,8 +59,9 @@ include h in
     twistedTotalBaseChange a a' ha τ ≫
       (pullback f).mapMon.map (twistedTotalIsoOfCoboundary L a b c hc).hom =
       (twistedTotalIsoOfCoboundary K a' b' c' hc').hom ≫ twistedTotalBaseChange b b' hb τ := by
-  rw [twistedTotalBaseChange_eq, twistedTotalBaseChange_eq, Category.assoc,
-    pullback_coboundary a b a' b' c c' hc hc' ha hb h, ← Category.assoc,
-    twistedTotalIsoOfCoboundary_naturality, Category.assoc]
+  rw [twistedTotalBaseChange_eq, twistedTotalBaseChange_eq]
+  have hτ := CommSq.mk (twistedTotalIsoOfCoboundary_naturality K a' b' c' hc' τ)
+  have hp := CommSq.mk (twistedTotalIsoOfCoboundary_pullback (L := L) a b a' b' c c' hc hc' ha hb h)
+  exact (hτ.horiz_comp hp).w
 
 end AlgebraicGeometry.Scheme.Modules

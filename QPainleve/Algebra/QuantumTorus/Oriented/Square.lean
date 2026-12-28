@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
-import QPainleve.Algebra.MonoidAlgebra.Twisted.Character
+import QPainleve.Algebra.MonoidAlgebra.Twisted.Coboundary.Basic
 
 /-!
 # Comparing the oriented integral twist with the alternating torus
@@ -36,7 +36,7 @@ theorem oriented_square_coboundary (m n : Multiplicative (Dual ℤ N)) :
   have := Module.finite_of_finrank_eq_succ h
   obtain ⟨b, hb⟩ := o.exists_basis_orientation_eq ⟨finBasisOfFinrankEq ℤ N h⟩
   rw [orientedFactor_eq o h q hb]
-  simpa only [QuantumTorus.factorSet_apply, toAdd_mul, toAdd_ofAdd, dualSkew_apply, ← map_add,
+  simpa only [QuantumTorus.factorSet_apply, toAdd_mul, toAdd_ofAdd, ← map_add,
     skew_characterCoordinates o h hb, ε_characterCoordinates] using
       square_coboundary q u hu (ofAdd (Basis.characterCoordinates b m.toAdd))
         (ofAdd (Basis.characterCoordinates b n.toAdd))

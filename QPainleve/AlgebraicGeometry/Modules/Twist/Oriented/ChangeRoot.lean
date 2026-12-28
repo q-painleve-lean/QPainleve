@@ -96,14 +96,11 @@ including when the base map is nonflat. -/
         twistedTotalBaseChange (b v) (b v') (f := f) (fun i j ↦ by
           rw [QuantumTorus.factorSet_apply, QuantumTorus.factorSet_apply]
           exact Units.map_val_zpow hv _) τ := by
-  apply (cancel_epi (orientedSquareIso o h K _ u' rfl).hom).mp
-  have H := congrArg Iso.hom (orientedSquareIso_changeRoot o h F huv _ rfl)
-  have H' := congrArg Iso.hom (orientedSquareIso_changeRoot o h K huv' _ rfl)
-  rw [Iso.trans_hom] at H H'
-  erw [← Category.assoc, ← Category.assoc, H',
-    ← orientedSquareIso_baseChange o h F _ u rfl _ u' rfl hu τ,
-    Category.assoc, ← Functor.map_comp, H]
-  exact orientedSquareIso_baseChange o h F _ v huv _ v' huv' hv τ
+  have A := CommSq.mk (orientedSquareIso_baseChange o h F _ u rfl _ u' rfl hu τ)
+  have B := CommSq.mk (orientedSquareIso_baseChange o h F _ v huv _ v' huv' hv τ)
+  rw [changeRoot, changeRoot, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, Iso.symm_hom,
+    Functor.map_comp, ← Functor.mapIso_inv]
+  exact (A.vert_inv.vert_comp B).w
 
 end BaseChange
 

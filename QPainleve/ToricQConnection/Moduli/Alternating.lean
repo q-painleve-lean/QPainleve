@@ -124,4 +124,36 @@ local notation "φ" => orientedSquareIso o hN F q u hu
   unfold squareEquivalence
   apply coboundaryEquivalence_inverse_steps
 
+@[simp] theorem squareEquivalence_unitIso_hom_app_hom (V : Src) :
+    ((E).unitIso.hom.app V).hom.iso.hom.hom = eqToHom (by
+      simp only [Functor.id_obj, Functor.comp_obj, squareEquivalence_module,
+        squareEquivalence_inverse_module,
+        Mod.comap_obj_X]) := by
+  unfold squareEquivalence
+  apply coboundaryEquivalence_unitIso_hom_app_hom
+
+@[simp] theorem squareEquivalence_unitIso_inv_app_hom (V : Src) :
+    ((E).unitIso.inv.app V).hom.iso.hom.hom = eqToHom (by
+      simp only [Functor.id_obj, Functor.comp_obj, squareEquivalence_module,
+        squareEquivalence_inverse_module,
+        Mod.comap_obj_X]) := by
+  unfold squareEquivalence
+  apply coboundaryEquivalence_unitIso_inv_app_hom
+
+@[simp] theorem squareEquivalence_counitIso_hom_app_hom (V : Dst) :
+    ((E).counitIso.hom.app V).hom.iso.hom.hom = eqToHom (by
+      simp only [Functor.id_obj, Functor.comp_obj, squareEquivalence_module,
+        squareEquivalence_inverse_module,
+        Mod.comap_obj_X]) := by
+  unfold squareEquivalence
+  apply coboundaryEquivalence_counitIso_hom_app_hom
+
+@[simp] theorem squareEquivalence_counitIso_inv_app_hom (V : Dst) :
+    ((E).counitIso.inv.app V).hom.iso.hom.hom = eqToHom (by
+      simp only [Functor.id_obj, Functor.comp_obj, squareEquivalence_module,
+        squareEquivalence_inverse_module,
+        Mod.comap_obj_X]) := by
+  unfold squareEquivalence
+  apply coboundaryEquivalence_counitIso_inv_app_hom
+
 end QPainleve.ToricQConnection.FilteredFibre

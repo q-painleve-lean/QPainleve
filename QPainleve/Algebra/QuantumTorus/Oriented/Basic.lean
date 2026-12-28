@@ -43,7 +43,7 @@ variable {b : Basis (Fin 2) ℤ N}
 
 /-- The integral exponent of the product on the character lattice. -/
 def orientedTwist (m n : Dual ℤ N) : ℤ :=
-  (n ((o.intersectionFormEquiv h).symm m) - parity m - parity n + parity (m + n)) / 2
+  (dualSkew o h m n - parity m - parity n + parity (m + n)) / 2
 
 omit [Free ℤ N] in
 theorem ε_characterCoordinates (b : Basis (Fin 2) ℤ N) (m : Dual ℤ N) :
@@ -55,7 +55,8 @@ theorem ε_characterCoordinates (b : Basis (Fin 2) ℤ N) (m : Dual ℤ N) :
 on the inverse image of the first under the boundary pairing. -/
 theorem skew_characterCoordinates (hb : b.orientation = o) (m n : Dual ℤ N) :
     skew (characterCoordinates b m) (characterCoordinates b n) =
-      n ((o.intersectionFormEquiv h).symm m) := by
+      dualSkew o h m n := by
+  rw [dualSkew_apply]
   obtain ⟨v, rfl⟩ := (o.intersectionFormEquiv h).surjective m
   rw [LinearEquiv.symm_apply_apply, Orientation.intersectionFormEquiv_apply,
     characterCoordinates_boundary hb,
@@ -71,7 +72,7 @@ theorem orientedTwist_eq (hb : b.orientation = o) (m n : Dual ℤ N) :
 
 /-- Swapping two weights changes the oriented exponent by the intersection pairing. -/
 theorem orientedTwist_comm (m n : Dual ℤ N) :
-    orientedTwist o h m n = n ((o.intersectionFormEquiv h).symm m) + orientedTwist o h n m := by
+    orientedTwist o h m n = dualSkew o h m n + orientedTwist o h n m := by
   have := Module.finite_of_finrank_eq_succ h
   obtain ⟨e, he⟩ := o.exists_basis_orientation_eq ⟨finBasisOfFinrankEq ℤ N h⟩
   rw [orientedTwist_eq o h he, orientedTwist_eq o h he, twist_comm,
@@ -79,7 +80,7 @@ theorem orientedTwist_comm (m n : Dual ℤ N) :
 
 /-- The parity correction makes the numerator exactly divisible by two. -/
 theorem twice_orientedTwist (m n : Dual ℤ N) :
-    2 * orientedTwist o h m n = n ((o.intersectionFormEquiv h).symm m) -
+    2 * orientedTwist o h m n = dualSkew o h m n -
       parity m - parity n + parity (m + n) := by
   have := Module.finite_of_finrank_eq_succ h
   obtain ⟨e, he⟩ := o.exists_basis_orientation_eq ⟨finBasisOfFinrankEq ℤ N h⟩
@@ -153,7 +154,7 @@ open TwistedMonoidAlgebra
 /-- Commutation of two characters expressed through the oriented pairing. -/
 theorem oriented_comm (m n : Dual ℤ N) :
     (of (ofAdd m) : OrientedTorus o h q) * of (ofAdd n) =
-      ((q ^ n ((o.intersectionFormEquiv h).symm m) : Rˣ) : R) •
+      ((q ^ dualSkew o h m n : Rˣ) : R) •
         (of (ofAdd n) * of (ofAdd m)) := by
   rw [of_mul_of, of_mul_of, orientedFactor_apply, orientedFactor_apply, toAdd_ofAdd, toAdd_ofAdd,
     orientedTwist_comm o h m n, zpow_add, Units.val_mul, mul_smul, mul_comm (ofAdd m)]
@@ -162,6 +163,6 @@ theorem oriented_comm (m n : Dual ℤ N) :
 theorem oriented_boundary_mul (v : N) (m : Dual ℤ N) :
     (of (ofAdd (o.intersectionForm v)) : OrientedTorus o h q) * of (ofAdd m) =
       ((q ^ m v : Rˣ) : R) • (of (ofAdd m) * of (ofAdd (o.intersectionForm v))) := by
-  rw [oriented_comm, Orientation.intersectionFormEquiv_symm_intersectionForm]
+  rw [oriented_comm, dualSkew_apply, Orientation.intersectionFormEquiv_symm_intersectionForm]
 
 end QPainleve.IntegralTorus

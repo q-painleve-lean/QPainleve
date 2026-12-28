@@ -71,4 +71,7 @@ theorem dualSkew_isAlt : (dualSkew o h).IsAlt := by
   simpa only [Orientation.intersectionForm_intersectionFormEquiv_symm] using
     o.intersectionForm_self ((o.intersectionFormEquiv h).symm m)
 
+@[simp high] theorem dualSkew_self (m : Dual ℤ N) : dualSkew o h m m = 0 :=
+  dualSkew_isAlt o h m
+
 end QPainleve.IntegralTorus

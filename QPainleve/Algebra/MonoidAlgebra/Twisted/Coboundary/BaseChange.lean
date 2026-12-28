@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.ActionBaseChange
+public import QPainleve.Algebra.MonoidAlgebra.Twisted.Coboundary.Basic
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.Character
 
 /-!
