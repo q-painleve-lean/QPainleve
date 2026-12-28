@@ -74,24 +74,15 @@ variable (φ : R[X] →+* S)
 
 /-- The quadratic point basis after extension of the base. -/
 def basis : Basis (Fin 2) S (AdjoinRoot ((F).map φ)) :=
-  open scoped Classical in
-  if hS : Nontrivial S then
-    pointBasis P.matrix.charpoly_monic (n := 0)
-      (by
-        let : Nontrivial R[X] := φ.domain_nontrivial
-        rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin])
-      φ hξ hl P.w 0 P.correction
-  else
-    letI := not_nontrivial_iff_subsingleton.mp hS
-    default
+  pointBasis P.matrix.charpoly_monic (n := 0)
+    (fun hS ↦ by
+      let : Nontrivial R[X] := φ.domain_nontrivial
+      rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin])
+    φ hξ hl P.w 0 P.correction
 
 /-- The first basis vector is the marked linear factor. -/
 @[simp] theorem basis_zero :
     P.basis φ hξ hl 0 = of ((F).map φ) (φ (X - C P.mark)) := by
-  rcases subsingleton_or_nontrivial S with hS | hS
-  · let := Module.subsingleton S (AdjoinRoot ((F).map φ))
-    exact Subsingleton.elim _ _
-  rw [basis, dite_eq_left hS]
   exact pointBasis_zero ..
 
 /-- The second basis vector is the rescaled linear polar minus the correction. -/
@@ -99,10 +90,6 @@ def basis : Basis (Fin 2) S (AdjoinRoot ((F).map φ)) :=
     P.basis φ hξ hl 1 = of ((F).map φ) (↑hξ.unit⁻¹) *
       AdjoinRoot.mk ((F).map φ) ((X + C (C (P.w : R)) + C P.a).map φ) -
       of ((F).map φ) (φ (C P.correction)) := by
-  rcases subsingleton_or_nontrivial S with hS | hS
-  · let := Module.subsingleton S (AdjoinRoot ((F).map φ))
-    exact Subsingleton.elim _ _
-  rw [basis, dite_eq_left hS]
   rw [← P.polar_charpoly]
   exact pointBasis_last ..
 

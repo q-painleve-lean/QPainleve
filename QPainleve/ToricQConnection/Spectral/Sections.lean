@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Spectral.Point
-public import QPainleve.ToricQConnection.Spectral.DividedBasis
+public import QPainleve.RingTheory.AdjoinRoot.DividedBasis
 import TauCeti.LinearAlgebra.LinearIndependent.Smul
-import TauCeti.RingTheory.AdjoinRoot.Basic
 
 /-!
 # Sections vanishing at a marked point and their ordered basis
@@ -80,7 +79,7 @@ theorem existsUnique_pointSection_vanish (ho : f.eval₂ (evalRingHom l) μ = 0)
 
 section Basis
 
-variable (hd : f.natDegree = n + 2) (φ : R[X] →+* S)
+variable (hd : Nontrivial S → f.natDegree = n + 2) (φ : R[X] →+* S)
     (hξ : IsUnit (φ (X - C ξ))) (hl : IsUnit (φ (X - C l))) (w μ γ : R)
 
 /-- The basis after pulling back to the open where both base differences
@@ -90,7 +89,7 @@ def pointBasis : Basis (Fin (n + 2)) S (AdjoinRoot (f.map φ)) :=
   if hS : Nontrivial S then
     dividedBasis _ (φ (C w)) _
       (fun i : Fin (n + 1) ↦ if i = Fin.last n then φ (C γ) else φ (C (μ ^ i.succ.val)))
-      hl (hξ.unit⁻¹).isUnit (hf.map φ) ((hf.natDegree_map φ).trans hd)
+      hl (hξ.unit⁻¹).isUnit (hf.map φ) ((hf.natDegree_map φ).trans (hd hS))
   else
     letI := not_nontrivial_iff_subsingleton.mp hS
     default
@@ -172,7 +171,7 @@ theorem exists_basis_lift_pointSection_iff (hp : (f.eval (C w)).eval ξ = 0) :
     rcases subsingleton_or_nontrivial S with hS | hS
     · exact ⟨isUnit_of_subsingleton _, isUnit_of_subsingleton _⟩
     let U := dividedBasis 1 (φ (C w)) 1 (fun _ : Fin (n + 1) ↦ 0)
-      isUnit_one isUnit_one (hf.map φ) ((hf.natDegree_map φ).trans hd)
+      isUnit_one isUnit_one (hf.map φ) ((hf.natDegree_map φ).trans (hd hS))
     have hU : U (Fin.last (n + 1)) = mk (f.map φ) ((polar f w).map φ) := by
       simp [U, dividedBasis_apply, polar_eq, map_divByMonic _ (monic_X_sub_C _)]
     have hb := ht (Fin.last (n + 1)) (baseGenerator f ξ w)

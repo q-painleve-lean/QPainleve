@@ -17,9 +17,9 @@ The criterion also works in larger rank, with arbitrary shifts of the powers.
 
 public noncomputable section
 
-open Polynomial Module AdjoinRoot
+open Polynomial Module
 
-namespace QPainleve.ToricQConnection.Spectral
+namespace AdjoinRoot
 
 variable {R : Type*} [CommRing R] {n : ℕ} (f : R[X]) (a w b : R) (c : Fin (n + 1) → R)
 
@@ -104,4 +104,4 @@ def dividedBasis (ha : IsUnit a) (hb : IsUnit b) (hf : f.Monic) (hd : f.natDegre
   unfold dividedBasis
   exact Basis.mk_apply _ _ _
 
-end QPainleve.ToricQConnection.Spectral
+end AdjoinRoot
