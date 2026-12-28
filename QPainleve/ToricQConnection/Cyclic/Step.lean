@@ -39,6 +39,17 @@ structure HasCyclicStep (z F : G) (m : ℕ) (a u v : ℤ) (L : X) : Prop where
   /-- The parameter takes the lattice into itself. -/
   step : (z ^ u * F ^ v) • L ≤ L
 
+/-- Changing the frames of the two operators leaves the cyclic lattice
+conditions unchanged when each factor fixes the lattice. -/
+theorem hasCyclicStep_rescale_iff {b c z F : G} {m : ℕ} {a u v : ℤ} {L : X}
+    (hbz : Commute b z) (hbF : Commute b F) (hcz : Commute c z) (hcF : Commute c F)
+    (hb : b • L = L) (hc : c • L = L) :
+    HasCyclicStep (b * z) (c * F) m a u v L ↔ HasCyclicStep z F m a u v L := by
+  have e (i j : ℤ) : ((b * z) ^ i * (c * F) ^ j) • L = (z ^ i * F ^ j) • L := by
+    simpa only [zpow_one] using ordered_rescale_zpow_smul hbz hbF hcz hcF hb hc i j 1
+  exact ⟨fun h ↦ ⟨h.bezout, (e _ _).symm.trans h.turn, (e _ _).ge.trans h.step⟩,
+    fun h ↦ ⟨h.bezout, (e _ _).trans h.turn, (e _ _).le.trans h.step⟩⟩
+
 namespace HasCyclicStep
 
 variable {p z F : G} {m : ℕ} {a u v : ℤ} {L : X} (c : HasCyclicStep z F m a u v L)
@@ -59,20 +70,37 @@ section
 
 include hz hf h hp
 
+/-- The parameter lattice is stable under the turn in both directions. -/
+theorem turn_parameter :
+    (z ^ (-a) * F ^ (m : ℤ)) • ((z ^ u * F ^ v) • L) = (z ^ u * F ^ v) • L := by
+  simpa only [zpow_one] using turn_smul_parameter hz hf h hp c.bezout c.turn 1
+
+/-- Starting at any translate of the parameter chain gives another cyclic step. -/
+theorem shift [CovariantClass G X HSMul.hSMul LE.le] (n : ℤ) :
+    HasCyclicStep z F m a u v ((z ^ u * F ^ v) ^ n • L) where
+  bezout := c.bezout
+  turn := turn_smul_parameter hz hf h hp c.bezout c.turn n
+  step := by
+    rw [← mul_smul, ← zpow_one_add]
+    exact c.antitone (show n ≤ 1 + n by omega)
+
 /-- The period is the image by the variable, even though the operators
 themselves differ by a unit and a power of the turn. -/
 theorem period : (z ^ u * F ^ v) ^ m • L = z • L := by
   simpa using (variable_smul_parameter hz hf h hp c.bezout c.turn 0).symm
+
+/-- The subobject defining the first quotient is independent of the
+choice of Bézout solution. -/
+theorem parameter_eq {u' v' : ℤ} (hb : (m : ℤ) * u' + a * v' = 1) :
+    (z ^ u' * F ^ v') • L = (z ^ u * F ^ v) • L := by
+  simpa only [zpow_one] using parameter_zpow_smul_eq hz hf h hp c.bezout c.turn hb 1
 
 /-- The cyclic conditions are independent of the chosen Bézout solution. -/
 theorem change {u' v' : ℤ} (hb : (m : ℤ) * u' + a * v' = 1) :
     HasCyclicStep z F m a u' v' L where
   bezout := hb
   turn := c.turn
-  step := by
-    have e := parameter_zpow_smul_eq hz hf h hp c.bezout c.turn hb 1
-    rw [zpow_one, zpow_one] at e
-    exact e.le.trans c.step
+  step := (c.parameter_eq hz hf h hp hb).le.trans c.step
 
 /-- A shear of the complementary coordinate preserves both lattice conditions. -/
 theorem shear (k : ℤ) :
@@ -103,7 +131,7 @@ omit c
 variable {H R M N : Type*} [Group H] [Semiring R] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] [DistribMulAction G M] [SMulCommClass G R M]
     [DistribMulAction H N] {z' F' : H} {P : Submodule R M} {f : M →ₗ[R] N}
-    (d : HasCyclicStep z F m a u v P)
+    (d : HasCyclicStep z F m a u v P) (hP : p • P = P)
     (ez : ∀ x, f (z • x) = z' • f x) (eF : ∀ x, f (F • x) = F' • f x)
 
 include d ez eF
@@ -116,6 +144,28 @@ theorem map [SMulCommClass H R N] :
       (fun x ↦ (ez x).symm) S).symm)
     (fun S ↦ (Submodule.smul_map_restrictScalars_of_forall f F' F
       (fun x ↦ (eF x).symm) S).symm)
+
+section
+
+variable [SMulCommClass H R N] {u' v' : ℤ} {Q : Submodule R N}
+
+include hz hf h hP
+
+/-- An intertwiner takes the parameter lattice to the parameter translate
+of the image even if the two parameters use different Bézout solutions. -/
+theorem map_parameter_eq (hb : (m : ℤ) * u' + a * v' = 1) :
+    ((z ^ u * F ^ v) • P).map f = (z' ^ u' * F' ^ v') • P.map f := by
+  rw [← d.parameter_eq hz hf h hP hb]
+  exact (Submodule.smul_map_restrictScalars_of_forall f (z' ^ u' * F' ^ v') (z ^ u' * F ^ v')
+    (fun x ↦ (MulAction.apply_ordered_smul ez eF u' v' x).symm) P).symm
+
+/-- Preservation of the numerator implies preservation of the denominator. -/
+theorem le_comap_parameter (hb : (m : ℤ) * u' + a * v' = 1) (hP' : P ≤ Q.comap f) :
+    (z ^ u * F ^ v) • P ≤ ((z' ^ u' * F' ^ v') • Q).comap f := by
+  rw [← Submodule.map_le_iff_le_comap, d.map_parameter_eq hz hf h hP ez eF hb]
+  exact smul_mono_right _ (Submodule.map_le_iff_le_comap.mpr hP')
+
+end
 
 /-- Intersecting with the kernel of an intertwiner preserves the cyclic step. -/
 theorem inf_ker : HasCyclicStep z F m a u v (P ⊓ LinearMap.ker f) :=
