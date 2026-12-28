@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.FittingIdeal.BaseChange
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+import TauCeti.RingTheory.FittingIdeal.Projective.Basic
 import TauCeti.RingTheory.LocalProperties.Fiber.Splitting
 
 /-! # Minors and split maps on modules of constant rank -/
@@ -48,15 +49,15 @@ theorem minorsIdeal_top_eq_top_iff_forall_rankAtStalk_le [Module.Finite R M] :
     (⊤ : Submodule R M).minorsIdeal k = ⊤ ↔ ∀ p, k ≤ rankAtStalk (R := R) M p := by
   constructor
   · intro h p
-    have hh := (minorsIdeal_le_prime_iff (k := k) (⊤ : Submodule R M) p.asIdeal).not
-    rw [h, top_le_iff, baseChange_top, finrank_top, not_lt] at hh
-    rw [rankAtStalk_eq]
-    exact hh.mp p.isPrime.ne_top
+    have := map_minorsIdeal_top_atPrime_eq_ite (M := M) (k := k) p
+    by_contra! hlt
+    rw [ite_eq_left hlt, h, Ideal.map_top] at this
+    exact top_ne_bot this
   · intro h
-    rw [minorsIdeal_eq_top_iff]
+    apply Ideal.eq_of_localization_maximal
     intro m hm
-    rw [baseChange_top, finrank_top]
-    simpa only [rankAtStalk_eq] using h ⟨m, hm.isPrime⟩
+    rw [map_minorsIdeal_top_atPrime_eq_ite ⟨m, hm.isPrime⟩,
+      ite_eq_right (h _).not_gt, Ideal.map_top]
 
 end Submodule
 

@@ -30,7 +30,7 @@ theorem minorsIdeal_range_le_dualMap (k : ℕ) :
 
 /-- Reflexivity of the source suffices for equality of all determinantal
 ideals with those of the dual map. -/
-theorem minorsIdeal_range_dualMap [IsReflexive R M] (k : ℕ) :
+@[simp] theorem minorsIdeal_range_dualMap [IsReflexive R M] (k : ℕ) :
     (range f.dualMap).minorsIdeal k = (range f).minorsIdeal k := by
   refine le_antisymm ?_ (f.minorsIdeal_range_le_dualMap k)
   refine minorsIdeal_le_iff.mpr fun g v hv ↦ ?_

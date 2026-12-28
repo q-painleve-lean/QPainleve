@@ -21,6 +21,19 @@ namespace LinearMap
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] (f : M →ₗ[R] N) (c : R) {k : ℕ}
 
+/-- The augmented column has the same minors modulo c. -/
+theorem minorsIdeal_range_prod_smul_id_sup (k : ℕ) :
+    (range (f.prod (c • id))).minorsIdeal k ⊔ Ideal.span {c} =
+      (range f).minorsIdeal k ⊔ Ideal.span {c} := by
+  have hh (x : M) : (f.prod (c • id)) x - (inl R N M ∘ₗ f) x ∈
+      (Ideal.span {c} : Ideal R) • (⊤ : Submodule R (N × M)) := by
+    have he : (f.prod (c • id)) x - (inl R N M ∘ₗ f) x = c • ((0, x) : N × M) := by
+      ext <;> simp
+    rw [he]
+    exact smul_mem_smul (Ideal.subset_span (Set.mem_singleton _)) mem_top
+  rw [minorsIdeal_range_sup_eq _ _ hh, range_comp,
+    minorsIdeal_map_of_leftInverse (ψ := fst R N M) (fun _ ↦ rfl)]
+
 /-- The row minors are the smaller minors of f weighted by complementary powers. -/
 theorem minorsIdeal_range_coprod_smul_id [Module.Finite R N] [Projective R N]
     (hk : ∀ p, k ≤ rankAtStalk (R := R) N p) :

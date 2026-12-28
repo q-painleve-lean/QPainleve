@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
+import TauCeti.RingTheory.Length
 
 /-! # Duality and ranges for linear maps with scalar blocks -/
 
@@ -27,11 +28,10 @@ theorem dualMap_prod_comp_dualProdDualEquivDual {R M N P : Type*} [CommSemiring 
 variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] (f : M →ₗ[R] N) (c : R)
 
-/-- The range of the scalar endomorphism is the corresponding ideal multiple. -/
-theorem range_smul_id :
+private theorem range_smul_id :
     range (c • (id : M →ₗ[R] M)) = (Ideal.span {c} : Ideal R) • (⊤ : Submodule R M) := by
-  rw [ideal_span_singleton_smul, range_eq_map]
-  rfl
+  change range (lsmul R M c) = _
+  exact (TauCeti.range_lsmul_eq_smul_top c).trans (ideal_span_singleton_smul c ⊤).symm
 
 /-- Adding a scalar identity block to the row adds c times the target. -/
 theorem range_coprod_smul_id :
