@@ -21,30 +21,21 @@ variable {C : Type*} [Category* C] [Abelian C] {M : C}
 local notation "p" => cokernel.π (Subobject.arrow U)
 local notation "a" => Subobject.arrow V ≫ p
 
-private abbrev quotientMap :=
-  cokernel.desc (ofLE U V h) (a) (by rw [← Category.assoc, ofLE_arrow, cokernel.condition])
-
-private theorem mono_quotientMap : Mono (quotientMap h) := by
-  have he : quotientMap h = (intervalKernelIso h).hom ≫ kernel.ι (quotientProjection h) := by
-    apply (cancel_epi (cokernel.π (ofLE U V h))).mp
-    simp [quotientMap]
-  rw [he]
-  infer_instance
-
 /-- The quotient V/U is the image of V in M/U. -/
 def cokernelOfLEImageIso :
     cokernel (ofLE U V h) ≅ (imageSubobject (V.arrow ≫ cokernel.π U.arrow) : C) := by
-  have := mono_quotientMap h
-  refine isoOfMkEq (quotientMap h) _ ?_
-  exact Subobject.mk_eq_imageSubobject_of_mono (cokernel.π (ofLE U V h)) (quotientMap h)
-    (by simp [quotientMap])
+  let m := (intervalKernelIso h).hom ≫ kernel.ι (quotientProjection h)
+  exact isoOfMkEq m _ (Subobject.mk_eq_imageSubobject_of_mono (cokernel.π (ofLE U V h)) m
+    (π_intervalKernelIso_hom_ι h))
 
 @[reassoc (attr := simp)]
 theorem cokernelOfLEImageIso_hom_arrow :
     (cokernelOfLEImageIso h).hom ≫ (imageSubobject (a)).arrow =
       cokernel.desc (ofLE U V h) (a)
         (by rw [← Category.assoc, ofLE_arrow, cokernel.condition]) := by
-  simp only [cokernelOfLEImageIso, isoOfMkEq_hom, ofMkLE_arrow]
+  apply (cancel_epi (cokernel.π (ofLE U V h))).mp
+  simp only [cokernelOfLEImageIso, isoOfMkEq_hom, ofMkLE_arrow, π_intervalKernelIso_hom_ι,
+    cokernel.π_desc]
 
 @[reassoc (attr := simp)]
 theorem π_cokernelOfLEImageIso_hom :

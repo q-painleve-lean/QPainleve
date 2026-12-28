@@ -44,23 +44,16 @@ private abbrev linearStalk (x : X) : X.Modules ⥤ ModuleCat.{u} (X.presheaf.sta
 
 local notation "F" => linearStalk x
 
-private instance linearStalk_finite : PreservesFiniteLimits (linearStalk x) :=
-  SheafOfModules.preservesFiniteLimits_stalkFunctor X.sheaf x
-
-private instance linearStalk_colimits {J : Type*} [Category* J]
-    [HasColimitsOfShape J AddCommGrpCat.{u}] : PreservesColimitsOfShape J (linearStalk x) :=
-  SheafOfModules.preservesColimitsOfShape_stalkFunctor X.sheaf x
-
 private theorem eq_image :
     stalkSubmodule x U = ModuleCat.subobjectModule ((F).obj M)
       (imageSubobject ((F).map U.arrow)) := by
-  rw [imageSubobject_mono, ModuleCat.subobjectModule_mk, stalkSubmodule_eq_range,
+  rw [ModuleCat.subobjectModule_imageSubobject, stalkSubmodule_eq_range,
     Hom.stalkₗ_eq_stalkMapCommRing]
   rfl
 
 @[simp] theorem stalkSubmodule_mk {N : X.Modules} (f : N ⟶ M) [Mono f] :
     stalkSubmodule x (Subobject.mk f) = LinearMap.range (f.stalkₗ x) := by
-  rw [eq_image, CategoryTheory.Functor.imageSubobject_map_mk_arrow,
+  rw [eq_image, CategoryTheory.Functor.imageSubobject_map_mk_arrow (F) f,
     ModuleCat.subobjectModule_imageSubobject, Hom.stalkₗ_eq_stalkMapCommRing]
   rfl
 
@@ -104,6 +97,10 @@ private theorem stalkSubmodule_iSup_small [Small.{u} I] :
   let : HasCoproductsOfShape I X.Modules := hasCoproductsOfShape_of_small _ _
   let : HasCoproductsOfShape I AddCommGrpCat.{u} := hasCoproductsOfShape_of_small _ _
   let : CompleteLattice (Subobject ((F).obj M)) := Subobject.instCompleteLattice.{u}
+  have : PreservesColimitsOfShape (Discrete I) (F) :=
+    SheafOfModules.preservesColimitsOfShape_stalkFunctor X.sheaf x
+  have : PreservesFiniteColimits (F) :=
+    ⟨fun _ _ _ ↦ SheafOfModules.preservesColimitsOfShape_stalkFunctor X.sheaf x⟩
   rw [eq_image, CategoryTheory.Functor.imageSubobject_map_iSup_arrow.{u,u} (F) P,
     OrderIso.map_iSup]
   exact iSup_congr fun _ ↦ (eq_image _ _).symm
@@ -119,6 +116,7 @@ Reindexing by the range removes any size condition on the index type. -/
 @[simp] theorem stalkSubmodule_iInf [Finite I] :
     stalkSubmodule x (⨅ i, P i) = ⨅ i, stalkSubmodule x (P i) := by
   let : CompleteLattice (Subobject ((F).obj M)) := Subobject.instCompleteLattice.{u}
+  have : PreservesFiniteLimits (F) := SheafOfModules.preservesFiniteLimits_stalkFunctor X.sheaf x
   rw [eq_image, CategoryTheory.Functor.imageSubobject_map_iInf_arrow.{u,u} (F) P,
     OrderIso.map_iInf]
   exact iInf_congr fun _ ↦ (eq_image _ _).symm
