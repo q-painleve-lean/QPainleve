@@ -35,7 +35,7 @@ coordinate data, deduce both scalar equations and the gauge ratio.
 The extra test point `w` is used only to recover the fixed determinant
 from a pointwise identity over a possibly finite field. -/
 theorem evolution {w : K} (hw : w ≠ 0) (hm : p.moving w ≠ 0)
-    (hq : p.q ≠ 0) (hz : p.moving 0 ≠ 0)
+    (hq : p.q ≠ 0)
     (hθ : p.θ₁ * p.θ₂ ≠ 0) (hsep : p.s * p.a₁ ≠ p.s * p.a₂)
     (ht : E.trace = p.s * (p.a₁ + p.a₂)) (he : E.det = p.s ^ 2 * (p.a₁ * p.a₂))
     (hA : ∀ x, A x = x ^ 2 • diagonal ![p.κ₁, p.κ₂] + x • M + N)
@@ -54,10 +54,17 @@ theorem evolution {w : K} (hw : w ≠ 0) (hm : p.moving w ≠ 0)
       (d.Z - p.s * p.b₁) * (d.Z - p.s * p.b₂) / ((d.Z - p.b₃) * (d.Z - p.b₄)) ∧
     c.Z * d.Z / (p.b₃ * p.b₄) = p.moving c.Y / p.fixed c.Y ∧
     d.W / c.W = p.b₄ / p.b₃ * ((d.Z - p.b₃) / (d.Z - p.b₄)) := by
-  have hz₀ := hz
-  rw [moving_def, zero_sub, zero_sub, neg_mul_neg, mul_ne_zero_iff] at hz₀
-  have hb := balanced_of_det (mul_ne_zero_iff.mp hz₀.1).1.isUnit.isRegular.left hdet h₀'
-  have hk := mul_ne_zero_iff.mpr (hb.factors_ne_zero hθ).1.1
+  have hs₀ : p.s ≠ 0 := by
+    intro h
+    exact hsep (by rw [h, zero_mul, zero_mul])
+  have hb := balanced_of_det hs₀.isUnit.isRegular.left hdet h₀'
+  obtain ⟨⟨hk₀, ha₁, ha₂⟩, _⟩ := hb.factors_ne_zero hθ
+  have hk := mul_ne_zero_iff.mpr hk₀
+  have hu := mul_ne_zero hs₀ ha₁
+  have hv := mul_ne_zero hs₀ ha₂
+  have hz : p.moving 0 ≠ 0 := by
+    rw [moving_def, zero_sub, zero_sub, neg_mul_neg]
+    exact mul_ne_zero hu hv
   have hs := (sub_ne_zero.mpr hsep).isUnit.isRegular.left
   let L := M + E * diagonal ![p.κ₁, p.κ₂]
   have ha : A = before p.κ₁ p.κ₂ E L := by
@@ -71,7 +78,7 @@ theorem evolution {w : K} (hw : w ≠ 0) (hm : p.moving w ≠ 0)
   rw [ha] at hc hhor
   have ha' : B = after p.q p.κ₁ p.κ₂ E L := by
     simp only [before_def, factor_def] at hhor
-    rw [eq_after_of_horizontal (L := L) hz₀.1.isUnit.isRegular.left hz₀.2.isUnit.isRegular.left
+    rw [eq_after_of_horizontal (L := L) hu.isUnit.isRegular.left hv.isUnit.isRegular.left
       hs hB hhor]
     funext x
     rw [after_def, factor_def]
