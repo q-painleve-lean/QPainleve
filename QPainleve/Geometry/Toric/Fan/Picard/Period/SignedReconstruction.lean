@@ -190,7 +190,9 @@ theorem exists_iso_of_signed_boundary_period_of_matching_picard_markings
     (hρ : p (prime[c] ρ).val = D.subschemeι (A.componentGenericPoint 0))
     (hρ' : q (prime[d] ρ).val =
       E.subschemeι (B.componentGenericPoint (DihedralGroup.cycleVertexPerm act 0))) :
-    Nonempty (SignedTorelliPairIso (D := D) (E := E) A B G act) := by
+    ∃ (a : X ≅ Y) (aB : D.subscheme ≅ E.subscheme) (_ : aB.hom.IsOver S),
+      a.hom.IsOver S ∧ aB.hom ≫ E.subschemeι = D.subschemeι ≫ a.hom ∧
+      (∀ L, pullback a.hom L = G L) ∧ aB.boundaryCycleAction A B = act := by
   have hkeep := mem_boundaryPrimes_iff_of_matching_picard_markings k₀ hΦ b s
     (center c) hT e.symm hp hD (center d) hU e'.symm hq hE
     (LinearMap.IsPerfPair.separatingRight inferInstance) G hG hPic

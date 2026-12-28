@@ -114,14 +114,11 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
     P₀.imageCycle P₁.imageCycle hD hE act G hclass hk₀ hk₁ hroot₀ hroot₁ hperiod
     (by simpa only [← hk₀] using hn₀) (by simpa only [← hk₁] using hn₁)
     (by simpa only [← hk₁] using hsq)
-  obtain ⟨f, ⟨hf, hfB⟩, _⟩ := P₀.existsUnique_pairIso_of_image P₁.toSurfacePair e.pairIso
-  rw [← e.surfaceIso_hom] at hf
-  rw [← e.boundaryIso_eq_mapIso] at hfB
+  obtain ⟨f, hf⟩ := (NumberedSurfacePair.signedTorelliPairIsoEquivImage
+    P₀.toNumberedSurfacePair P₁.toNumberedSurfacePair G act).symm e
   refine ⟨f, ?_, fun z ↦ ?_⟩
-  · rw [← NumberedSurfacePair.imagePairIso_boundaryAction]
-    exact ((SurfacePair.imagePairIso f).boundaryCycleAction_congr
-      P₀.imageCycle P₁.imageCycle e.boundaryIso hfB).trans e.boundaryCycleAction_eq
-  · rw [hf, e.pullback_eq]
-    simp only [ofMul_toMul, hG]
+  · exact (SurfacePair.torelliAction_snd _ _ f).symm.trans (congrArg Prod.snd hf)
+  · have h := DFunLike.congr_fun (congrArg Prod.fst hf) (P₁.picardMarking z)
+    simpa only [SurfacePair.torelliAction_fst, Chow.picardPullbackIsometry_apply, hG] using h.symm
 
 end QPainleve
