@@ -17,9 +17,10 @@ pullback is equivalent to missing the support, so the test works without
 flatness of the family, including over a nonreduced base.
 -/
 
-public section
+public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits
+open CategoryTheory
+open CategoryTheory.Limits hiding pullback
 
 universe u
 
@@ -51,28 +52,57 @@ theorem fittingIdeal_zero_eq_top_iff (M : X.Modules) [M.IsQuasicoherent] [M.IsFi
       TauCeti.fittingIdeal_zero_eq_top_iff]
     exact (isZero_iff_subsingleton_sections M).mp h _
 
-variable {M N : X.Modules} [M.IsQuasicoherent] [N.IsQuasicoherent] [N.IsFiniteType]
+variable {Y T : Scheme.{u}} {M N : Y.Modules} (φ : M ⟶ N)
+    [(cokernel φ).IsQuasicoherent] [(cokernel φ).IsFiniteType]
 
 /-- The cokernel's zeroth Fitting ideal detects surjectivity of a sheaf map. -/
 @[simp high]
-theorem Hom.fittingIdeal_cokernel_zero_eq_top_iff (φ : M ⟶ N) :
+theorem Hom.fittingIdeal_cokernel_zero_eq_top_iff :
     (cokernel φ).fittingIdeal (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0 =
       ⊤ ↔ Epi φ :=
   (fittingIdeal_zero_eq_top_iff _).trans (Preadditive.epi_iff_isZero_cokernel φ).symm
 
-/-- Generation of a finite-type quasi-coherent sheaf can be tested after
-any jointly surjective family of pullbacks. Neither flatness nor finiteness
-of the cover is needed. -/
-theorem Hom.epi_of_forall_epi_pullback_of_jointlySurjective (φ : M ⟶ N)
-    {ι : Type*} {Y : ι → Scheme.{u}} (p : ∀ i, Y i ⟶ X)
-    (hp : ∀ x : X, ∃ i, ∃ y : Y i, p i y = x)
+/-- The open where a map is epic. Only the cokernel must be quasicoherent
+of finite type. Neither term of the map has to be finite. -/
+def Hom.epiLocus : Y.Opens :=
+  ((cokernel φ).fittingIdeal
+    (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0).support.compl
+
+/-- Any presentation of the pulled obstruction defines the same open.
+The maps presenting it may have different sources and targets. -/
+theorem Hom.epiLocus_eq_preimage (g : T ⟶ Y) {M' N' : T.Modules} (ψ : M' ⟶ N')
+    [(cokernel ψ).IsQuasicoherent] [(cokernel ψ).IsFiniteType]
+    (e : (pullback g).obj (cokernel φ) ≅ cokernel ψ) :
+    ψ.epiLocus = g ⁻¹ᵁ φ.epiLocus := by
+  rw [epiLocus, epiLocus, ← IdealSheafData.compl_support_comap, ← fittingIdeal_pullback]
+  exact congrArg (fun I : T.IdealSheafData ↦ I.support.compl)
+    (fittingIdeal_congr (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) e 0).symm
+
+/-- An arbitrary test scheme lands in the open exactly when the
+pullback of the map is surjective. -/
+theorem Hom.epi_pullback_iff (g : T ⟶ Y) :
+    Epi ((pullback g).map φ) ↔ Set.range g ⊆ φ.epiLocus := by
+  rw [Preadditive.epi_iff_isZero_cokernel, ← (PreservesCokernel.iso (pullback g) φ).isZero_iff,
+    ← fittingIdeal_zero_eq_top_iff, fittingIdeal_pullback, IdealSheafData.comap_eq_top_iff,
+    Scheme.Hom.preimage_eq_top_iff_range_subset]
+  rfl
+
+/-- The locus is the whole scheme precisely when the original map is epic. -/
+@[simp] theorem Hom.epiLocus_eq_top_iff : φ.epiLocus = ⊤ ↔ Epi φ := by
+  rw [epiLocus, ← fittingIdeal_cokernel_zero_eq_top_iff,
+    ← IdealSheafData.support_eq_bot_iff, ← TopologicalSpace.Closeds.coe_eq_empty,
+    ← TopologicalSpace.Opens.coe_eq_univ]
+  simp [TopologicalSpace.Closeds.compl]
+
+/-- A jointly surjective family detects epimorphy when the cokernel
+is quasicoherent of finite type. The testing maps need not be flat. -/
+theorem Hom.epi_of_forall_epi_pullback_of_jointlySurjective
+    {ι : Type*} {Z : ι → Scheme.{u}} (p : ∀ i, Z i ⟶ Y)
+    (hp : ∀ y : Y, ∃ i, ∃ z : Z i, p i z = y)
     (h : ∀ i, Epi ((pullback (p i)).map φ)) : Epi φ := by
-  rw [← φ.fittingIdeal_cokernel_zero_eq_top_iff, ← IdealSheafData.support_eq_bot_iff]
-  apply bot_unique
-  intro x hx
-  obtain ⟨i, y, rfl⟩ := hp x
-  have he := (Hom.fittingIdeal_cokernel_zero_eq_top_iff _).mpr (h i)
-  rw [fittingIdeal_cokernel_pullback, IdealSheafData.comap_eq_top_iff] at he
-  exact (show _ from (congrArg (fun U : (Y i).Opens ↦ y ∈ U) he).mpr trivial) hx
+  rw [← epiLocus_eq_top_iff]
+  refine top_le_iff.mp fun y _ ↦ ?_
+  obtain ⟨i, z, rfl⟩ := hp y
+  exact (epi_pullback_iff φ (p i)).mp (h i) ⟨z, rfl⟩
 
 end AlgebraicGeometry.Scheme.Modules

@@ -34,18 +34,43 @@ private theorem pulled_family_eq :
       (fun i ↦ imageSubobject ((pullback g).map (U i).arrow)) :=
   funext fun i ↦ pulled_eq_imageSubobject g (U i)
 
-private theorem epi_quotientDiagonal_pulled_iff :
+/-- Pullback carries the obstruction to simultaneous lifting to the
+obstruction for the pullback images. No flatness is required. -/
+def pulledDiagonalCokernelIso :
+    (pullback g).obj (cokernel (quotientDiagonal U)) ≅
+      cokernel (quotientDiagonal (fun i ↦ pulled g (U i))) :=
+  (pullback g).mapDiagonalCokernelIso U ≪≫ eqToIso (congrArg
+    (fun V : I → Subobject ((pullback g).obj M) ↦ cokernel (quotientDiagonal V))
+    (pulled_family_eq U g).symm)
+
+/-- The comparison intertwines the projections from the quotient products. -/
+@[reassoc (attr := simp)] theorem map_π_pulledDiagonalCokernelIso_hom :
+    (pullback g).map (cokernel.π (quotientDiagonal U)) ≫ (pulledDiagonalCokernelIso U g).hom =
+      ((pullback g).mapQuotientProductIso U).hom ≫ eqToHom (congrArg
+        (fun V : I → Subobject ((pullback g).obj M) ↦ ∏ᶜ fun i ↦ cokernel (V i).arrow)
+        (funext fun i ↦ (pulled_eq_imageSubobject g (U i)).symm)) ≫
+        cokernel.π (quotientDiagonal (fun i ↦ pulled g (U i))) := by
+  rw [pulledDiagonalCokernelIso, Iso.trans_hom, Functor.map_π_mapDiagonalCokernelIso_hom_assoc]
+  congr 1
+  exact eqToHom_naturality
+    (fun V : I → Subobject ((pullback g).obj M) ↦ cokernel.π (quotientDiagonal V))
+    (pulled_family_eq U g).symm
+
+/-- Recomputing the simultaneous quotient with pullback images
+tests epimorphy of the pulled map, for arbitrary change of base. -/
+theorem epi_quotientDiagonal_pulled_iff :
     Epi (quotientDiagonal (fun i ↦ pulled g (U i))) ↔
-      Epi (quotientDiagonal fun i ↦ imageSubobject ((pullback g).map (U i).arrow)) :=
-  iff_of_eq (congrArg (fun V : I → Subobject ((pullback g).obj M) ↦
-    Epi (quotientDiagonal V)) (pulled_family_eq U g))
+      Epi ((pullback g).map (quotientDiagonal U)) :=
+  (iff_of_eq (congrArg (fun V : I → Subobject ((pullback g).obj M) ↦
+    Epi (quotientDiagonal V)) (pulled_family_eq U g))).trans
+      ((pullback g).epi_map_quotientDiagonal_iff U).symm
 
 /-- An epic diagonal stays epic for all base changes, even when the pulled
 subobject inclusions have to be replaced by their images. -/
 theorem epi_quotientDiagonal_pulled [Epi (quotientDiagonal U)] :
     Epi (quotientDiagonal (fun i ↦ pulled g (U i))) := by
   rw [epi_quotientDiagonal_pulled_iff]
-  exact ((pullback g).epi_map_quotientDiagonal_iff U).mp (by infer_instance)
+  infer_instance
 
 /-- All base changes preserve the intersection as an image at a surjective bound. -/
 theorem preservesIntersection_of_epi_quotientDiagonal [Epi (quotientDiagonal U)] :
@@ -64,9 +89,7 @@ include hp
 theorem epi_quotientDiagonal_iff_forall_pulled :
     Epi (quotientDiagonal U) ↔ ∀ j, Epi (quotientDiagonal (fun i ↦ pulled (p j) (U i))) := by
   rw [(jointlyFaithful_pullback_of_mem_fpqcTopology p hp).jointlyReflectEpimorphisms.epi_iff]
-  refine forall_congr' fun j ↦ ?_
-  rw [epi_quotientDiagonal_pulled_iff]
-  exact (pullback (p j)).epi_map_quotientDiagonal_iff U
+  exact forall_congr' fun j ↦ (epi_quotientDiagonal_pulled_iff U (p j)).symm
 
 /-- The diagonal being epic with kernel a vector bundle of prescribed rank can
 be checked on a flat fpqc family. No quasi-coherence of the individual steps
