@@ -22,7 +22,9 @@ open Module LinearMap
 
 namespace QPainleve.SimplePole
 
-variable {R M I : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+section Semiring
+
+variable {R M I : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     (H : I → Submodule R M) (z : I → R)
 
 /-- Pairs satisfying the cleared incidence conditions. -/
@@ -87,13 +89,6 @@ def kerAtInfinityEquiv :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- The value at infinity determines a section precisely when the intersection vanishes. -/
-theorem injective_atInfinity_iff :
-    Function.Injective (atInfinity H z) ↔ (⨅ i, H i) = ⊥ := by
-  rw [← LinearMap.ker_eq_bot, ← Submodule.subsingleton_iff_eq_bot,
-    ← Submodule.subsingleton_iff_eq_bot]
-  exact (kerAtInfinityEquiv H z).toEquiv.subsingleton_congr
-
 /-- The polar coefficient is the coordinate on the kernel of evaluation. -/
 @[simp] theorem kerAtInfinityEquiv_apply (p : LinearMap.ker (atInfinity H z)) :
     (kerAtInfinityEquiv H z p).val = p.val.val.2 := by rfl
@@ -101,6 +96,18 @@ theorem injective_atInfinity_iff :
 /-- A common vector gives the pure pole with that numerator. -/
 @[simp] theorem kerAtInfinityEquiv_symm_apply (w : ↥(⨅ i, H i)) :
     ((kerAtInfinityEquiv H z).symm w).val.val = (0, w.val) := by rfl
+
+end Semiring
+
+variable {R M I : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    (H : I → Submodule R M) (z : I → R)
+
+/-- The value at infinity determines a section precisely when the intersection vanishes. -/
+theorem injective_atInfinity_iff :
+    Function.Injective (atInfinity H z) ↔ (⨅ i, H i) = ⊥ := by
+  rw [← LinearMap.ker_eq_bot, ← Submodule.subsingleton_iff_eq_bot,
+    ← Submodule.subsingleton_iff_eq_bot]
+  exact (kerAtInfinityEquiv H z).toEquiv.subsingleton_congr
 
 /-- Joint surjectivity suffices to interpolate every prescribed value at infinity. -/
 theorem surjective_atInfinity

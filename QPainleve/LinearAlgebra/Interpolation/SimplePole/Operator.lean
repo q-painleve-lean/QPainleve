@@ -24,17 +24,19 @@ open scoped Matrix
 
 namespace QPainleve.SimplePole
 
-variable {R I : Type*} [CommRing R] [Fintype I] (C : Matrix I I R) (z : I → R)
+section Rows
+
+variable {R I J : Type*} [CommSemiring R] [Fintype J] (C : Matrix I J R)
 
 /-- The kernel of the equation in row `i`. -/
-def rowKernel (i : I) : Submodule R (I → R) :=
+def rowKernel (i : I) : Submodule R (J → R) :=
   LinearMap.ker (LinearMap.proj i ∘ₗ C.mulVecLin)
 
 /-- A row equation is the kernel of projection composed with matrix multiplication. -/
 theorem rowKernel_def (i : I) :
     rowKernel C i = LinearMap.ker (LinearMap.proj i ∘ₗ C.mulVecLin) := (rfl)
 
-@[simp] theorem mem_rowKernel_iff (i : I) (v : I → R) :
+@[simp] theorem mem_rowKernel_iff (i : I) (v : J → R) :
     v ∈ rowKernel C i ↔ (C *ᵥ v) i = 0 := Iff.rfl
 
 /-- The common intersection consists precisely of vectors killed by the matrix. -/
@@ -42,7 +44,10 @@ theorem iInf_rowKernel : (⨅ i, rowKernel C i) = LinearMap.ker C.mulVecLin := b
   ext v
   simp [funext_iff]
 
-variable [DecidableEq I]
+end Rows
+
+variable {R I : Type*} [CommRing R] [Fintype I] [DecidableEq I]
+    (C : Matrix I I R) (z : I → R)
 
 /-- The operator acting on each one-dimensional quotient by its node. -/
 def nodeMatrix : Matrix I I R := C⁻¹ * diagonal z * C
