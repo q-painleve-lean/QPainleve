@@ -76,7 +76,7 @@ vanishes universally, including after nonflat base changes. -/
 theorem vanish {h : ι → ℤ} (hv : ∀ p : Ideal R, [p.IsMaximal] →
     (⨅ i, (F i (h i)).baseChange p.ResidueField) = ⊥) (S : Type*) [Ring S] [Algebra R S] :
     (⨅ i, (F i (h i)).baseChange S) = ⊥ := by
-  obtain ⟨a, b, ha', hb', rfl⟩ := exists_sup_of_lt h₂ h e
+  obtain ⟨a, b, ha', hb', rfl⟩ := DotProduct.exists_sup_of_lt h₂ h e
   exact hf.vanish_sup ha hex hd ha' hb' hv S
 
 include ha hex hd h₂ in
