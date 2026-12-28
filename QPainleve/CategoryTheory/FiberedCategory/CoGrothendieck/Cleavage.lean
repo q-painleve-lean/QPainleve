@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.CategoryTheory.FiberedCategory.CoGrothendieck.Pseudofunctor
-public import TauCeti.CategoryTheory.FiberedCategory.Grothendieck
+public import TauCeti.CategoryTheory.FiberedCategory.Cleavage
+public import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
 
 /-!
 # The canonical cleavage of a Grothendieck construction
@@ -21,13 +21,6 @@ open CategoryTheory.Functor Fiber Opposite Bicategory
 universe u v u₁ v₁
 
 variable {S : Type u} [Category.{v} S] (F : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{v₁, u₁})
-
-/-- The projection is fibred in groupoids precisely when every original
-value is a groupoid. -/
-theorem isFiberedInGroupoids_forget_iff :
-    (forget F).IsFiberedInGroupoids ↔ ∀ U : S, IsGroupoid (F.obj ⟨op U⟩) := by
-  refine ⟨fun h U ↦ ?_, fun _ ↦ inferInstance⟩
-  exact isGroupoid_of_reflects_iso (Fiber.inducedFunctor (comp_const F U))
 
 /-- The cleavage choosing the given pseudofunctor action for each pullback.
 Its source objects reduce on pairs, as needed for the lift formula. -/

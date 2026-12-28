@@ -8,6 +8,7 @@ module
 public import QPainleve.CategoryTheory.FiberedCategory.Tower.Projection
 public import TauCeti.CategoryTheory.FiberedCategory.CoGrothendieck.Map
 public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Cleavage
+public import QPainleve.CategoryTheory.FiberedCategory.Grothendieck
 
 /-!
 # Iterated Grothendieck constructions
@@ -83,7 +84,7 @@ move the parameter by any vertical arrow. -/
 abbrev totalFamily := (towerCleavage F G).pseudofunctor
 
 /-- Computation of reindexing all the way from the pseudofunctor to the total category. -/
-theorem totalFamily_map_obj :
+@[simp↓] theorem totalFamily_map_obj :
     fiberInclusion.obj (((totalFamily F G).map f.op.toLoc).toFunctor.obj (pair x y)) =
       ⟨⟨U, (F.map f.op.toLoc).toFunctor.obj x⟩,
         (G.map (cartesianLift x f).op.toLoc).toFunctor.obj y⟩ := by rfl
