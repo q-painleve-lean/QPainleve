@@ -38,10 +38,10 @@ theorem projective_iff_flat_of_twisted_commute {B : Type*} [CommRing B]
     (h : ∀ x, F (algebraMap R[X] B X • x) = q • algebraMap R[X] B X • F x) :
     Projective B N ↔ Flat R N := by
   rw [projective_iff_of_twisted_commute S hq hf h, and_iff_left_iff_imp]
-  intro _
+  intro _ K _ _ _
   obtain ⟨u, he⟩ := hu
   rw [← he]
-  exact ((LinearEquiv.smulOfUnit (M := N) u).restrictScalars R).isPure
+  exact ((LinearEquiv.smulOfUnit (M := N) u).restrictScalars R).isPure.lTensor_injective K
 
 variable [AddCommGroup M] [Module R M] [Module R[X] M] [IsScalarTower R R[X] M]
     [Module R[X] N] [IsScalarTower R R[X] N]

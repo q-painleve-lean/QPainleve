@@ -6,13 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Flat.Polynomial.Localization
-public import TauCeti.RingTheory.Pure.Basic
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import QPainleve.LinearAlgebra.End.TwistedCommute.Fiber.Eigenvalue
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import QPainleve.Algebra.Ring.Units
-import QPainleve.RingTheory.Pure.Polynomial
-import QPainleve.RingTheory.Pure.ScalarAction
 
 /-! # Projectivity for a twisted shift on a localized affine line -/
 
@@ -73,29 +70,26 @@ theorem flat_fiber_iff_of_twisted_commute {K : Type*} [Field K] [Algebra R K]
 
 /-- A finitely presented module with a fibrewise injective shift is
 projective exactly when it is base flat and multiplication by the
-coordinate is universally injective over the base. The shift need not
+coordinate is injective on each geometric fibre. The shift need not
 extend to any ring endomorphism of the chosen localization. -/
 theorem projective_iff_of_twisted_commute [FinitePresentation B M]
     (hq : ∀ n : ℕ, 0 < n → IsUnit (q ^ n - 1))
     (hf : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K],
       Function.Injective (F.baseChange K))
     (h : ∀ x, F (z • x) = q • z • F x) :
-    Projective B M ↔ Flat R M ∧ (Algebra.lsmul R R M z).IsPure := by
+    Projective B M ↔ Flat R M ∧ ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K],
+      Function.Injective ((Algebra.lsmul R R M z).baseChange K) := by
   constructor
   · intro hm
-    refine ⟨((projective_localization_polynomial_iff S).mp hm).1, ?_⟩
-    have : Flat R[X] B := IsLocalization.flat B S
-    have hp := (isPure_lsmul_iff_contentIdeal_eq_top (X : R[X])).mpr contentIdeal_X
-    have he : Algebra.lsmul R R B z = Algebra.lsmul R R B (X : R[X]) :=
-      LinearMap.ext fun _ ↦ IsScalarTower.algebraMap_smul B _ _
-    apply LinearMap.IsPure.lsmul_of_flat
-    rw [he]
-    exact hp.lsmul_of_flat
+    obtain ⟨hb, hg⟩ := (projective_localization_polynomial_iff S).mp hm
+    refine ⟨hb, fun K _ _ _ ↦ ?_⟩
+    rw [injective_iff_map_eq_zero]
+    exact fun x hx ↦ hg K 0 x (hx.trans (zero_smul _ x).symm)
   · rintro ⟨hm, hz⟩
     have : Flat B M := by
       apply Flat.of_flat_geometricFiber (R := R)
       intro K _ _ _
-      refine (flat_fiber_iff_of_twisted_commute S ?_ h (hf K)).mpr (hz.lTensor_injective K)
+      refine (flat_fiber_iff_of_twisted_commute S ?_ h (hf K)).mpr (hz K)
       intro hk
       obtain ⟨n, hn, he⟩ := hk.exists_pow_eq_one
       exact (Units.isUnit_pow_sub_one_map n (hq n hn) (algebraMap R K)).ne_zero (sub_eq_zero.mpr he)

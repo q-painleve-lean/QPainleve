@@ -54,7 +54,8 @@ theorem projective_laurent_quotient_iff [Flat R M] [FinitePresentation R[T;T⁻�
     Projective R[T;T⁻¹] (M ⧸ P) ↔ P.FG ∧ (P.restrictScalars R).subtype.IsPure := by
   let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R M p.F
   refine Submodule.projective_quotient_iff_of_twisted_commute
-    (F := e) (Submonoid.powers (Polynomial.X : R[X])) hq (IsLocalization.Away.algebraMap_isUnit _)
+    (F := p.F.val) (Submonoid.powers (Polynomial.X : R[X])) hq
+    (fun K _ _ _ ↦ e.isPure.lTensor_injective K) (IsLocalization.Away.algebraMap_isUnit _)
     (p.shift_algebraMap hx) ?_
   have hi := ((p.mapsTo_lift_iff (P.restrictScalars R)).mp hp).2
   apply le_antisymm
