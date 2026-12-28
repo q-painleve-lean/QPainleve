@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.CoordinateChange
-public import QPainleve.AlgebraicGeometry.Modules.Twist.Comparison
+public import QPainleve.AlgebraicGeometry.Modules.Twist.Comparison.Basic
 
 /-!
 # Integral quantum multiplication on a family of sheaves

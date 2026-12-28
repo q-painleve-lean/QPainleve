@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Twist.Comparison
+public import QPainleve.AlgebraicGeometry.Modules.Twist.Comparison.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Twist.BaseChange
 
 /-!

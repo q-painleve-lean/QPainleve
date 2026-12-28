@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Oriented
+public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Transport
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Family
 public import TauCeti.AlgebraicGeometry.LineBundle.FrameTorsor.Evaluation

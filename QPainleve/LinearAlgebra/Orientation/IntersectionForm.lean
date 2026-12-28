@@ -51,3 +51,24 @@ theorem characterCoordinates_boundary (hb : b.orientation = o) (v : N) :
   simp [o.intersectionForm_apply_of_orientation_eq hb]
 
 end Module.Basis
+
+namespace QPainleve.IntegralTorus
+
+variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
+    (h : finrank ℤ N = 2)
+
+/-- The negative determinant on the dual lattice. -/
+def dualSkew : LinearMap.BilinForm ℤ (Dual ℤ N) :=
+  (Dual.eval ℤ N).comp (o.intersectionFormEquiv h).symm.toLinearMap
+
+@[simp] theorem dualSkew_apply (m n : Dual ℤ N) :
+    dualSkew o h m n = n ((o.intersectionFormEquiv h).symm m) := by rfl
+
+/-- This form is alternating on characters. -/
+theorem dualSkew_isAlt : (dualSkew o h).IsAlt := by
+  intro m
+  rw [dualSkew_apply]
+  simpa only [Orientation.intersectionForm_intersectionFormEquiv_symm] using
+    o.intersectionForm_self ((o.intersectionFormEquiv h).symm m)
+
+end QPainleve.IntegralTorus

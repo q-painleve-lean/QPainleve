@@ -51,17 +51,47 @@ abbrev Alternating :=
   Filtration.Filtered (ιTwistedTotal F b) (fun m i ↦ m (v i)) q
     (fun i ↦ B (o.intersectionForm (v i)) (ev i)) d e
 
-local notation "φ" => orientedSquareIso o hN F q u hu
+local notation "C" => normalized o hN χ hJ hZ q P
 
 /-- The alternating presentation gives exactly the groupoid of integral actions. -/
-abbrev squareEquivalence :
+def squareEquivalence :
     Alternating o hN χ hJ hZ q u P v ev d e ≌ FilteredFibre o hN χ hJ hZ q P v ev d e :=
-  Filtration.Filtered.restrictEquivalence
-    (show (twistedTotal F a).X ≅ (twistedTotal F b).X from
-      ⟨(φ).hom.hom, (φ).inv.hom, congrArg Mon.Hom.hom (φ).hom_inv_id,
-        congrArg Mon.Hom.hom (φ).inv_hom_id⟩)
-    (fun m ↦ ((F).obj ⟨m⟩).globalSectionsSmul ↑(u ^ (-parity m)))
-    (ι_orientedSquareIso_hom o hN F q u hu)
-    (fun i ↦ normalized_orientedSquareIso o hN χ hJ hZ q u hu P _ (ev i))
+  Filtration.Filtered.coboundaryEquivalence F a b (fun m ↦ u ^ (-parity m.toAdd))
+    (oriented_square_coboundary o hN q u hu)
+    (fun i ↦ C (o.intersectionForm (v i)) (ev i)) (fun i ↦ B (o.intersectionForm (v i)) (ev i))
+    (fun i ↦ by
+      have h := normalized_orientedSquareIso o hN χ hJ hZ q u hu P _ (ev i)
+      rw [orientedSquareIso_eq] at h
+      exact h)
+    (fun m i ↦ m (v i)) q d e
+
+open Filtration.Filtered
+
+local notation "E" => squareEquivalence o hN χ hJ hZ q u hu P v ev d e
+
+local notation "Src" => Alternating o hN χ hJ hZ q u P v ev d e
+local notation "Dst" => FilteredFibre o hN χ hJ hZ q P v ev d e
+
+@[simp] theorem squareEquivalence_steps (V : Src) :
+    underlyingSteps ((E).functor.obj V) = underlyingSteps V := by
+  unfold squareEquivalence
+  apply coboundaryEquivalence_steps
+
+@[simp] theorem squareEquivalence_window (V : Src) (t : I → ℤ) :
+    (⟨((E).functor.obj V).obj.W.X, window ((E).functor.obj V) t⟩ :
+      Σ T : Y.Modules, Subobject T) = ⟨V.obj.W.X, window V t⟩ := by
+  apply window_of_underlyingSteps
+  apply squareEquivalence_steps
+
+@[simp] theorem squareEquivalence_inverse_steps (V : Dst) :
+    underlyingSteps ((E).inverse.obj V) = underlyingSteps V := by
+  unfold squareEquivalence
+  apply coboundaryEquivalence_inverse_steps
+
+@[simp] theorem squareEquivalence_inverse_window (V : Dst) (t : I → ℤ) :
+    (⟨((E).inverse.obj V).obj.W.X, window ((E).inverse.obj V) t⟩ :
+      Σ T : Y.Modules, Subobject T) = ⟨V.obj.W.X, window V t⟩ := by
+  apply window_of_underlyingSteps
+  apply squareEquivalence_inverse_steps
 
 end QPainleve.ToricQConnection.FilteredFibre

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Restriction
-public import QPainleve.AlgebraicGeometry.Modules.Twist.Comparison
+public import QPainleve.AlgebraicGeometry.Modules.Twist.Comparison.Basic
 
 /-!
 # Rescaling filtered actions of a twisted sum
@@ -43,12 +43,40 @@ local notation "Dst" => Filtered (ιTwistedTotal F a) w q p d e
 
 /-- Restricting along the rescaling gives an equivalence whenever it
 identifies the distinguished sections. -/
-abbrev coboundaryEquivalence : Src ≌ Dst :=
-  restrictEquivalence
-    (show (twistedTotal F a).X ≅ (twistedTotal F b).X from
-      ⟨(φ).hom.hom, (φ).inv.hom, congrArg Mon.Hom.hom (φ).hom_inv_id,
-        congrArg Mon.Hom.hom (φ).inv_hom_id⟩)
-    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+def coboundaryEquivalence : Src ≌ Dst := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  haveI : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  exact restrictEquivalence s (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
     (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr
+
+local notation "E" => coboundaryEquivalence F a b c hc p r hr w q d e
+
+@[simp] theorem coboundaryEquivalence_steps (V : Src) :
+    underlyingSteps ((E).functor.obj V) = underlyingSteps V := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  exact restrictEquivalence_underlyingSteps s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr V
+
+@[simp] theorem coboundaryEquivalence_window (V : Src) (t : I → ℤ) :
+    (⟨((E).functor.obj V).obj.W.X, window ((E).functor.obj V) t⟩ :
+      Σ T : X.Modules, Subobject T) = ⟨V.obj.W.X, window V t⟩ := by
+  apply window_of_underlyingSteps
+  apply coboundaryEquivalence_steps
+
+@[simp] theorem coboundaryEquivalence_inverse_steps (V : Dst) :
+    underlyingSteps ((E).inverse.obj V) = underlyingSteps V := by
+  let s : (twistedTotal F a).X ≅ (twistedTotal F b).X := (Mon.forget _).mapIso φ
+  have : IsMonHom s.hom := (φ).hom.isMonHom_hom
+  exact restrictEquivalence_inverse_underlyingSteps s
+    (fun m ↦ globalSectionsSmul (F.obj ⟨m⟩) ↑(c (ofAdd m)))
+    (ιTwistedTotal_isoOfCoboundary_hom F a b c hc) hr V
+
+@[simp] theorem coboundaryEquivalence_inverse_window (V : Dst) (t : I → ℤ) :
+    (⟨((E).inverse.obj V).obj.W.X, window ((E).inverse.obj V) t⟩ :
+      Σ T : X.Modules, Subobject T) = ⟨V.obj.W.X, window V t⟩ := by
+  apply window_of_underlyingSteps
+  apply coboundaryEquivalence_inverse_steps
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered

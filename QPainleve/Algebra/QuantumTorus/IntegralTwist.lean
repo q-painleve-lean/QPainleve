@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Group.Parity
 public import TauCeti.Algebra.QuantumTorus.Basic
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.BaseChange
 import QPainleve.Algebra.Group.Commute
@@ -27,35 +28,6 @@ open TauCeti Multiplicative
 
 namespace QPainleve.IntegralTorus
 
-open Classical in
-/-- The correction is supported on weights that are nonzero modulo two. -/
-def parity {M : Type*} [Add M] (m : M) : ℤ := if Even m then 0 else 1
-
-/-- Compute parity with any decision procedure for divisibility by two. -/
-theorem parity_eq {M : Type*} [Add M] (m : M) [Decidable (Even m)] :
-    parity m = if Even m then 0 else 1 := by unfold parity; split_ifs <;> rfl
-
-@[simp] theorem parity_of_even {M : Type*} [Add M] {m : M} (hm : Even m) :
-    parity m = 0 := by simp [parity, hm]
-
-@[simp] theorem parity_of_not_even {M : Type*} [Add M] {m : M} (hm : ¬ Even m) :
-    parity m = 1 := by simp [parity, hm]
-
-/-- The parity vanishes exactly on doubles. -/
-theorem parity_eq_zero_iff {M : Type*} [Add M] (m : M) : parity m = 0 ↔ Even m := by
-  by_cases hm : Even m <;> simp [hm]
-
-@[simp] theorem parity_map {M N : Type*} [Add M] [Add N] (e : M ≃+ N) (m : M) :
-    parity (e m) = parity m := by
-  classical
-  have he : Even (e m) ↔ Even m :=
-    ⟨fun ⟨x, h⟩ ↦ ⟨e.symm x, by simpa using congrArg e.symm h⟩,
-      fun ⟨x, h⟩ ↦ ⟨e x, by rw [h, map_add]⟩⟩
-  rw [parity_eq, parity_eq m, he]
-
-@[simp] theorem parity_neg {M : Type*} [AddCommGroup M] (m : M) : parity (-m) = parity m :=
-  parity_map (AddEquiv.neg _) m
-
 /-- The parity correction, zero precisely on twice the lattice. -/
 def ε (m : ℤ × ℤ) : ℤ := if m.1 % 2 = 0 ∧ m.2 % 2 = 0 then 0 else 1
 
@@ -70,16 +42,6 @@ theorem ε_eq_zero_iff (m : ℤ × ℤ) : ε m = 0 ↔ Even m := by
 
 @[simp] theorem ε_zero : ε 0 = 0 := by decide
 
-@[simp] theorem ε_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (m : ℤ × ℤ) : ε (e m) = ε m := by
-  have h : ε (e m) = 0 ↔ ε m = 0 := by
-    rw [ε_eq_zero_iff, ε_eq_zero_iff]
-    exact IsSquare.map_iff (a := ofAdd m) (AddEquiv.toMultiplicative e)
-  rw [ε_def, ε_def] at h ⊢
-  split_ifs at * <;> omega
-
-@[simp] theorem ε_neg (m : ℤ × ℤ) : ε (-m) = ε m :=
-  ε_map (AddEquiv.neg _) m
-
 /-- The parity correction is one outside the doubled lattice. -/
 theorem ε_of_not_even {v : ℤ × ℤ} (h : ¬ Even v) : ε v = 1 := by
   rw [← ε_eq_zero_iff, ε_def] at h
@@ -91,6 +53,12 @@ theorem ε_eq_parity (m : ℤ × ℤ) : ε m = parity m := by
   · rw [parity_of_even hm, ε_eq_zero_iff]
     exact hm
   · rw [parity_of_not_even hm, ε_of_not_even hm]
+
+@[simp] theorem ε_map (e : (ℤ × ℤ) ≃+ (ℤ × ℤ)) (m : ℤ × ℤ) : ε (e m) = ε m := by
+  simpa only [ε_eq_parity] using parity_map e m
+
+@[simp] theorem ε_neg (m : ℤ × ℤ) : ε (-m) = ε m :=
+  ε_map (AddEquiv.neg _) m
 
 /-- The parity correction is one on a primitive character. -/
 theorem ε_of_isCoprime {a m : ℤ} (h : IsCoprime a m) : ε (a, m) = 1 :=

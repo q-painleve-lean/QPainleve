@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Oriented
+public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
 
 /-!
 # Comparing the oriented integral twist with the alternating torus
@@ -24,20 +24,6 @@ namespace QPainleve.IntegralTorus
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2))
     (h : finrank ℤ N = 2)
 
-/-- The negative determinant on the dual lattice. -/
-def dualSkew : LinearMap.BilinForm ℤ (Dual ℤ N) :=
-  (Dual.eval ℤ N).comp (o.intersectionFormEquiv h).symm.toLinearMap
-
-@[simp] theorem dualSkew_apply (m n : Dual ℤ N) :
-    dualSkew o h m n = n ((o.intersectionFormEquiv h).symm m) := by rfl
-
-/-- This form is alternating on characters. -/
-theorem dualSkew_isAlt : (dualSkew o h).IsAlt := by
-  intro m
-  have he := orientedTwist_comm o h m m
-  rw [dualSkew_apply]
-  omega
-
 variable {R : Type*} [CommSemiring R] (q u : Rˣ) (hu : q = u ^ 2)
 include hu in
 /-- The factor on the dual lattice differs from the alternating factor
@@ -46,10 +32,13 @@ theorem oriented_square_coboundary (m n : Multiplicative (Dual ℤ N)) :
     orientedFactor o h q m n * u ^ (-parity (m * n).toAdd) =
       QuantumTorus.factorSet u (dualSkew o h) m n *
         (u ^ (-parity m.toAdd) * u ^ (-parity n.toAdd)) := by
-  simp only [orientedFactor_apply, QuantumTorus.factorSet_apply, dualSkew_apply, toAdd_mul,
-    show q = u ^ (2 : ℤ) by simpa using hu, ← zpow_mul, ← zpow_add, twice_orientedTwist]
-  congr 1
-  omega
+  have := Module.finite_of_finrank_eq_succ h
+  obtain ⟨b, hb⟩ := o.exists_basis_orientation_eq ⟨finBasisOfFinrankEq ℤ N h⟩
+  rw [orientedFactor_eq o h q hb]
+  simpa only [QuantumTorus.factorSet_apply, toAdd_mul, toAdd_ofAdd, dualSkew_apply, ← map_add,
+    skew_characterCoordinates o h hb, ε_characterCoordinates] using
+      square_coboundary q u hu (ofAdd (Basis.characterCoordinates b m.toAdd))
+        (ofAdd (Basis.characterCoordinates b n.toAdd))
 
 /-- The comparison does not require the coordinates of a positive basis. -/
 def orientedSquareEquiv :
