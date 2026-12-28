@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.Orthogonal
 
+import QPainleve.LinearAlgebra.BilinearForm.Orthogonal
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
 
 /-!
