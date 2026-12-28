@@ -19,7 +19,6 @@ variable {R G : Type*} [CommSemiring R] [Monoid G] (α : G → G → Rˣ) [IsFac
 @[simp] theorem equivOfCoboundary_symm_of (β : G → G → Rˣ) [IsFactorSet β] (c : G → Rˣ)
     (hc : ∀ g h, β g h * c (g * h) = α g h * (c g * c h)) (g : G) :
     (equivOfCoboundary α β c hc).symm (of g) = ((c g)⁻¹ : Rˣ).val • of g := by
-  rw [AlgEquiv.symm_apply_eq, map_smul, equivOfCoboundary_of, smul_smul, ← Units.val_mul,
-    inv_mul_cancel, Units.val_one, one_smul]
+  simp [AlgEquiv.symm_apply_eq, smul_smul, ← Units.val_mul]
 
 end TauCeti.TwistedMonoidAlgebra

@@ -94,24 +94,24 @@ local notation "E" => coboundaryEquivalence F a b c hc p r hr w q d e
     ((E).unitIso.hom.app V).hom.iso.hom.hom = eqToHom (by
       simp only [Functor.id_obj, Functor.comp_obj, coboundaryEquivalence_module,
         coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
-  exact restrictEquivalence_unit_hom_of_eq sφ pφ hφ hr V E rfl _
+  exact restrictEquivalence_unit_hom_eqToHom sφ pφ hφ hr V _
 
 @[simp] theorem coboundaryEquivalence_unitIso_inv_app_hom (V : Src) :
     ((E).unitIso.inv.app V).hom.iso.hom.hom = eqToHom (by
       simp only [Functor.id_obj, Functor.comp_obj, coboundaryEquivalence_module,
         coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
-  exact restrictEquivalence_unit_inv_of_eq sφ pφ hφ hr V E rfl _
+  exact restrictEquivalence_unit_inv_eqToHom sφ pφ hφ hr V _
 
 @[simp] theorem coboundaryEquivalence_counitIso_hom_app_hom (V : Dst) :
     ((E).counitIso.hom.app V).hom.iso.hom.hom = eqToHom (by
       simp only [Functor.id_obj, Functor.comp_obj, coboundaryEquivalence_module,
         coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
-  exact restrictEquivalence_counit_hom_of_eq sφ pφ hφ hr V E rfl _
+  exact restrictEquivalence_counit_hom_eqToHom sφ pφ hφ hr V _
 
 @[simp] theorem coboundaryEquivalence_counitIso_inv_app_hom (V : Dst) :
     ((E).counitIso.inv.app V).hom.iso.hom.hom = eqToHom (by
       simp only [Functor.id_obj, Functor.comp_obj, coboundaryEquivalence_module,
         coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
-  exact restrictEquivalence_counit_inv_of_eq sφ pφ hφ hr V E rfl _
+  exact restrictEquivalence_counit_inv_eqToHom sφ pφ hφ hr V _
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered
