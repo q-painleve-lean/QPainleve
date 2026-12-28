@@ -1,0 +1,142 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.ToricQConnection.Spectral.Point
+public import QPainleve.RingTheory.AdjoinRoot.DividedBasis
+
+/-!
+# Sections vanishing at a marked point and their ordered basis
+
+The finite-chart sections lie in the dual of the point ideal. The last
+one vanishes at the mark exactly when its correction solves both pole equations.
+After the base differences become units their images form an ordered
+basis, without any separability or irreducibility condition.
+-/
+
+public noncomputable section
+
+open Polynomial AdjoinRoot Module
+
+namespace QPainleve.ToricQConnection.Spectral
+
+variable {R S : Type*} [CommRing R] [CommRing S] {f : R[X][X]} {ξ w : R}
+    (hf : f.Monic) (hp : (f.eval (C w)).eval ξ = 0) (l μ γ : R) {n : ℕ}
+
+local notation "incl" => Submodule.subtype (pointIdeal f ξ w)
+
+/-- The corrected sections, in the order of the point basis. -/
+def pointSection (i : Fin (n + 2)) : Dual (AdjoinRoot f) (pointIdeal f ξ w) :=
+  if i = 0 then of f (X - C l) • incl
+  else if i = Fin.last (n + 1) then pole hf hp - of f (C γ) • incl
+  else (root f ^ i.val - of f (C (μ ^ i.val))) • incl
+
+@[simp] theorem pointSection_zero :
+    pointSection hf hp l μ γ (0 : Fin (n + 2)) = of f (X - C l) • incl := by
+  simp [pointSection]
+
+@[simp] theorem pointSection_last :
+    pointSection hf hp l μ γ (Fin.last (n + 1)) = pole hf hp - of f (C γ) • incl := by
+  simp [pointSection]
+
+/-- Every intervening section is multiplication by a corrected power. -/
+theorem pointSection_of_ne (i : Fin (n + 2)) (h : i ≠ 0) (h' : i ≠ Fin.last (n + 1)) :
+    pointSection hf hp l μ γ i = (root f ^ i.val - of f (C (μ ^ i.val))) • incl := by
+  simp [pointSection, h, h']
+
+variable {l μ γ}
+
+/-- The pole equations are exactly the condition for all corrected sections
+to take values in the ideal of the marked point. -/
+theorem pointSection_vanish_iff (ho : f.eval₂ (evalRingHom l) μ = 0) (n : ℕ) :
+    (∀ i : Fin (n + 2), ∀ t, lift (evalRingHom l) μ ho (pointSection hf hp l μ γ i t) = 0) ↔
+      IsPoleValue f ξ w (evalRingHom l) μ γ := by
+  rw [isPoleValue_iff_lift hp hf ho]
+  constructor
+  · intro h t
+    have H := h (Fin.last (n + 1)) t
+    simpa [sub_eq_zero, mul_comm γ] using H
+  · intro h i t
+    by_cases hi : i = 0
+    · simp [hi]
+    by_cases hj : i = Fin.last (n + 1)
+    · simp [hj, h, mul_comm γ]
+    rw [pointSection_of_ne _ _ _ _ _ i hi hj]
+    simp
+
+/-- Two disjoint sections of the finite chart determine the correction
+uniquely, even when their base coordinates agree. -/
+theorem existsUnique_pointSection_vanish (ho : f.eval₂ (evalRingHom l) μ = 0)
+    (h : IsCoprime (l - ξ) (μ - w)) (n : ℕ) :
+    ∃! γ, ∀ i : Fin (n + 2), ∀ t,
+      lift (evalRingHom l) μ ho (pointSection hf hp l μ γ i t) = 0 := by
+  simp_rw [pointSection_vanish_iff hf hp ho]
+  exact (existsUnique_poleValue_iff hp (by simpa using h)).mpr ho
+
+section Basis
+
+variable [Nontrivial S] (hd : f.natDegree = n + 2) (φ : R[X] →+* S)
+    (hξ : IsUnit (φ (X - C ξ))) (hl : IsUnit (φ (X - C l))) (w μ γ : R)
+
+/-- The basis after pulling back to the open where both base differences
+are units. No incidence is needed for the triangular change of basis. -/
+def pointBasis : Basis (Fin (n + 2)) S (AdjoinRoot (f.map φ)) :=
+  dividedBasis _ (φ (C w)) _
+    (fun i : Fin (n + 2) ↦ if i = Fin.last (n + 1) then φ (C γ) else φ (C (μ ^ i.val)))
+    hl (hξ.unit⁻¹).isUnit (hf.map φ) ((hf.natDegree_map φ).trans hd)
+
+local notation "B" => pointBasis hf hd φ hξ hl w μ γ
+
+@[simp] theorem pointBasis_zero :
+    B 0 = of (f.map φ) (φ (X - C l)) := by
+  simp [pointBasis]
+
+@[simp] theorem pointBasis_last :
+    B (Fin.last (n + 1)) = of (f.map φ) (↑hξ.unit⁻¹) * mk (f.map φ) ((polar f w).map φ) -
+      of (f.map φ) (φ (C γ)) := by
+  simp [pointBasis, polar_eq, map_divByMonic _ (monic_X_sub_C _)]
+
+/-- Between the first and last entries one has the shifted powers. -/
+theorem pointBasis_of_ne (i : Fin (n + 2)) (h : i ≠ 0) (h' : i ≠ Fin.last (n + 1)) :
+    B i = root (f.map φ) ^ i.val - of (f.map φ) (φ (C (μ ^ i.val))) := by
+  simp [pointBasis, dividedColumn_of_ne _ _ _ _ _ i h h', h']
+
+local notation "ψ" => RingHom.comp (of (Polynomial.map φ f)) φ
+local notation "ζ" => root (Polynomial.map φ f)
+
+omit [Nontrivial S] in
+/-- Away from the base coordinate of the point, the polar divided by
+the base difference represents the pole at the universal root. -/
+theorem poleValue_root (hp : (f.eval (C w)).eval ξ = 0) :
+    IsPoleValue f ξ w ψ ζ
+      (of (f.map φ) (↑hξ.unit⁻¹) * mk (f.map φ) ((polar f w).map φ)) := by
+  rw [poleValue_iff_base hp (by rw [← eval₂_map, eval₂_root])
+    (hξ.map (of (f.map φ))), RingHom.comp_apply, ← mul_assoc, ← map_mul,
+    IsUnit.mul_val_inv, map_one, one_mul, ← eval₂_map, ← AdjoinRoot.algebraMap_eq, ← aeval_def,
+    AdjoinRoot.aeval_eq]
+
+/-- Pulling the sections to the base where both differences are invertible
+gives exactly the ordered basis, via multiplication on the point ideal. -/
+theorem lift_pointSection (hp : (f.eval (C w)).eval ξ = 0)
+    (i : Fin (n + 2)) (t : pointIdeal f ξ w) :
+    lift ψ ζ (by rw [← eval₂_map, eval₂_root]) (pointSection hf hp l μ γ i t) =
+      lift ψ ζ (by rw [← eval₂_map, eval₂_root]) t.val * B i := by
+  by_cases hi : i = 0
+  · simp [hi, mul_comm]
+  by_cases hj : i = Fin.last (n + 1)
+  · have H := (isPoleValue_iff_lift (φ := ψ) (z := ζ) hp hf
+      (by rw [← eval₂_map, eval₂_root]) _).mp
+      (poleValue_root φ hξ w hp) t
+    rw [hj, pointSection_last, pointBasis_last, LinearMap.sub_apply, LinearMap.smul_apply,
+      Submodule.subtype_apply, smul_eq_mul, map_sub, H, map_mul, lift_of, RingHom.comp_apply,
+      mul_sub, mul_comm _ (lift _ _ _ t.val)]
+  rw [pointSection_of_ne _ _ _ _ _ i hi hj, pointBasis_of_ne _ _ _ _ _ _ _ _ i hi hj]
+  rw [LinearMap.smul_apply, Submodule.subtype_apply, smul_eq_mul, map_mul, map_sub, map_pow,
+    lift_root, lift_of, RingHom.comp_apply, mul_comm]
+
+end Basis
+
+end QPainleve.ToricQConnection.Spectral
