@@ -82,16 +82,6 @@ section Scalar
 variable {A : Type*} [CommSemiring A] (B : Type*) [CommRing B] [Algebra A B]
     {U V : Type*} [AddCommMonoid U] [Module A U] [AddCommGroup V] [Module A V]
 
-/-- Express a scalar condition as containment of the image of a bilinear map. -/
-private theorem scalarDefect_le_iff (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A)
-    (P Q : Submodule A V) :
-    map₂ (a - p.smulRight (c • LinearMap.id)) ⊤ P ≤ Q ↔
-      ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q := by
-  rw [map₂_le]
-  simp only [mem_top, forall_true_left, LinearMap.sub_apply, LinearMap.smulRight_apply,
-    LinearMap.smul_apply, LinearMap.id_apply, mul_smul]
-  exact ⟨fun h x hx b ↦ h b x hx, fun h b x hx ↦ h x hx b⟩
-
 /-- The scalar condition on all sections persists after arbitrary extension. -/
 theorem scalarDefect_le_baseChange
     (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) (P Q : Submodule A V)

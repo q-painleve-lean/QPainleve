@@ -95,3 +95,16 @@ theorem Submodule.baseChange_map₂ (f : L →ₗ[R] M →ₗ[R] N) (P : Submodu
     (map₂ f P Q).baseChange S = map₂ (f.baseChange₂ S) (P.baseChange S) (Q.baseChange S) := by
   rw [map₂_eq_span_image2, baseChange_span, baseChange_eq_span, baseChange_eq_span, map₂_span_span]
   exact congrArg (span S) (Set.image_image2_distrib (fun x y ↦ by simp))
+
+variable {A : Type*} [CommSemiring A] {U V : Type*} [AddCommMonoid U] [Module A U]
+    [AddCommGroup V] [Module A V]
+
+/-- Express a scalar condition as containment of the image of a bilinear map. -/
+theorem Submodule.scalarDefect_le_iff (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A)
+    (P Q : Submodule A V) :
+    map₂ (a - p.smulRight (c • LinearMap.id)) ⊤ P ≤ Q ↔
+      ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q := by
+  rw [map₂_le]
+  simp only [mem_top, forall_true_left, LinearMap.sub_apply, LinearMap.smulRight_apply,
+    LinearMap.smul_apply, LinearMap.id_apply, mul_smul]
+  exact ⟨fun h x hx b ↦ h b x hx, fun h b x hx ↦ h x hx b⟩
