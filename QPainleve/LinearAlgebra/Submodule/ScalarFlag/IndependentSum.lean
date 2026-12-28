@@ -23,28 +23,29 @@ variable [DecidableEq ι] {b : Fin n → ι}
 
 include H
 
-private noncomputable def grade (hi : iSupIndep B) (i : Fin n) :
+private noncomputable def grade (i : Fin n)
+    (hi : Disjoint (B (b i)) (⨆ j, ⨆ _ : j ≠ b i, B j)) :
     (⨆ j, G j i.succ).Subquotient (⨆ j, G j i.castSucc) ≃ₗ[R]
       (G (b i) i.succ).Subquotient (G (b i) i.castSucc) :=
   iSupGradeEquiv (b i) (fun j ↦ (H j).monotone (Fin.castSucc_le_succ i))
     (fun j hj ↦ (H j).eq_of_rank_eq_zero (i := i) (ite_eq_right (Ne.symm hj)))
-    (fun j ↦ ((H j).mem_Icc i.succ).2) (hi (b i))
+    (fun j ↦ ((H j).mem_Icc i.succ).2) hi
 
-/-- Sum independent flags with one specified summand contributing each
-step. The scalar identities hold on the sum without independence. -/
-theorem iSup (hi : iSupIndep B) :
+/-- Assemble the stages by taking sums. At each step only the active
+summand must be disjoint from the other summands. -/
+theorem iSup (hi : ∀ i : Fin n, Disjoint (B (b i)) (⨆ j, ⨆ _ : j ≠ b i, B j)) :
     IsScalarFlag T c d (⨆ j, A j) (⨆ j, B j) (fun k ↦ ⨆ j, G j k) where
   first := by simp only [fun j ↦ (H j).first]
   last := by simp only [fun j ↦ (H j).last]
   monotone _ _ h := iSup_mono fun j ↦ (H j).monotone h
   finite i := by
     have := (H (b i)).finite i
-    exact .equiv (grade H hi i).symm
+    exact .equiv (grade H i (hi i)).symm
   projective i := by
     have := (H (b i)).projective i
-    exact .of_equiv' (grade H hi i).symm
+    exact .of_equiv' (grade H i (hi i)).symm
   rank i p := by
-    rw [Module.rankAtStalk_eq_of_equiv (grade H hi i), (H (b i)).rank, ite_eq_left rfl]
+    rw [Module.rankAtStalk_eq_of_equiv (grade H i (hi i)), (H (b i)).rank, ite_eq_left rfl]
   scalar i := by
     suffices h : (⨆ j, G j i.succ) ≤ (⨆ j, G j i.castSucc).comap (T - c i • 1) from
       fun _ hx ↦ h hx
