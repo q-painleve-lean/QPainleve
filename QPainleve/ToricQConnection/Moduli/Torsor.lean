@@ -131,4 +131,106 @@ local notation "R" => transport o hN χ hJ hZ q e d k h
     dsimp only [transport]
     erw [Filtration.Filtered.restrictEquivalence_counitIso_inv_app_hom]
 
+variable {S : Sheaf.Torsor G} (e' : Q ≅ S)
+    {s : ∀ i, χ.weightLine hJ hZ (ofAdd (o.intersectionForm (v i))) S ≅ 𝟙_ Y.Modules}
+    (h' : ∀ i, ((χ.transport hJ hZ).map e'.hom).app ⟨ofAdd (o.intersectionForm (v i))⟩ ≫
+      (s i).hom = (r i).hom)
+
+local notation "FS" => FilteredFibre o hN χ hJ hZ q S v s d k
+
+/-- Transport along an identity torsor isomorphism is naturally the identity. -/
+def transportReflIso :
+    (transport o hN χ hJ hZ q (Iso.refl P) d k (p := p) (r := p)
+      (by intro i; simp)).functor ≅ 𝟭 FP := by
+  let a := ((Fam).map (𝟙 P)).hom
+  have : IsMonHom a := ((Fam).map (𝟙 P)).isMonHom_hom
+  have ha : a = 𝟙 ((Fam).obj P).X := by unfold a; rw [CategoryTheory.Functor.map_id]; rfl
+  let E := Mod.comapCongr (D := Y.Modules) ha ≪≫ Mod.comapId _
+  refine NatIso.ofComponents (fun X ↦ ObjectProperty.isoMk _
+    ((Groupoid.isoEquivHom _ _).symm ⟨E.app X.obj.W, fun i n ↦ ?_⟩)) ?_
+  · have hi : (Mod.forget _).mapIso (E.app X.obj.W) = Iso.refl X.obj.W.X := by
+      apply Iso.ext
+      change (E.hom.app X.obj.W).hom = 𝟙 X.obj.W.X
+      dsimp only [E, Iso.trans_hom]
+      erw [NatTrans.comp_app, Mod.comp_hom, Mod.comapCongr_hom_app_hom,
+        Mod.comapId_hom_app_hom, Category.id_comp]
+    exact (congrArg (fun z : X.obj.W.X ≅ X.obj.W.X ↦ Subobject.mapIsoToOrderIso z
+      (X.obj.step i n)) hi).trans (Subobject.map_id _)
+  · intro X Z f
+    apply ObjectProperty.hom_ext
+    apply CategoryTheory.Mod.Labelled.hom_ext
+    exact Iso.ext (E.hom.naturality f.hom.iso.hom)
+
+local notation "R'" => transport o hN χ hJ hZ q e' d k h'
+
+@[simp] theorem transportReflIso_hom_app_hom (X : FP) :
+    ((transportReflIso o hN χ hJ hZ q d k (p := p)).hom.app X).hom.iso.hom.hom =
+      𝟙 X.obj.W.X := by
+  let a := ((Fam).map (𝟙 P)).hom
+  have : IsMonHom a := ((Fam).map (𝟙 P)).isMonHom_hom
+  have ha : a = 𝟙 ((Fam).obj P).X := by unfold a; rw [CategoryTheory.Functor.map_id]; rfl
+  change (((Mod.comapCongr (D := Y.Modules) ha ≪≫ Mod.comapId _).hom.app X.obj.W).hom) =
+    𝟙 X.obj.W.X
+  erw [Iso.trans_hom, NatTrans.comp_app, Mod.comp_hom, Mod.comapCongr_hom_app_hom,
+    Mod.comapId_hom_app_hom, Category.id_comp]
+
+@[simp] theorem transportReflIso_inv_app_hom (X : FP) :
+    ((transportReflIso o hN χ hJ hZ q d k (p := p)).inv.app X).hom.iso.hom.hom =
+      𝟙 X.obj.W.X := by
+  let a := ((Fam).map (𝟙 P)).hom
+  have : IsMonHom a := ((Fam).map (𝟙 P)).isMonHom_hom
+  have ha : a = 𝟙 ((Fam).obj P).X := by unfold a; rw [CategoryTheory.Functor.map_id]; rfl
+  change (((Mod.comapCongr (D := Y.Modules) ha ≪≫ Mod.comapId _).inv.app X.obj.W).hom) =
+    𝟙 X.obj.W.X
+  erw [Iso.trans_inv, NatTrans.comp_app, Mod.comp_hom, Mod.comapCongr_inv_app_hom,
+    Mod.comapId_inv_app_hom, Category.id_comp]
+
+/-- Pulling back along a composite agrees with the two successive transports. -/
+def transportTransIso :
+    (transport o hN χ hJ hZ q (e ≪≫ e') d k (p := p) (r := s) (by
+      intro i
+      erw [Iso.trans_hom, CategoryTheory.Functor.map_comp, NatTrans.comp_app,
+        Category.assoc, h', h])).functor ≅
+      (R').functor ⋙ (R).functor := by
+  have ha : ((Fam).map (e.hom ≫ e'.hom)).hom = (Φ).hom.hom ≫ ((Fam).map e'.hom).hom := by
+    rw [CategoryTheory.Functor.map_comp]
+    rfl
+  let E := Mod.comapCongr (D := Y.Modules) ha ≪≫ Mod.comapComp _ _
+  refine NatIso.ofComponents (fun X ↦ ObjectProperty.isoMk _
+    ((Groupoid.isoEquivHom _ _).symm ⟨E.app X.obj.W, fun i n ↦ ?_⟩)) ?_
+  · have hi : (Mod.forget _).mapIso (E.app X.obj.W) = Iso.refl X.obj.W.X := by
+      apply Iso.ext
+      change (E.hom.app X.obj.W).hom = 𝟙 X.obj.W.X
+      dsimp only [E, Iso.trans_hom]
+      erw [NatTrans.comp_app, Mod.comp_hom, Mod.comapCongr_hom_app_hom,
+        Mod.comapComp_hom_app_hom, Category.id_comp]
+    exact (congrArg (fun z : X.obj.W.X ≅ X.obj.W.X ↦ Subobject.mapIsoToOrderIso z
+      (X.obj.step i n)) hi).trans (Subobject.map_id _)
+  · intro X Z f
+    apply ObjectProperty.hom_ext
+    apply CategoryTheory.Mod.Labelled.hom_ext
+    exact Iso.ext (E.hom.naturality f.hom.iso.hom)
+
+@[simp] theorem transportTransIso_hom_app_hom (X : FS) :
+    ((transportTransIso o hN χ hJ hZ q e d k h e' h').hom.app X).hom.iso.hom.hom =
+      𝟙 X.obj.W.X := by
+  have ha : ((Fam).map (e.hom ≫ e'.hom)).hom = (Φ).hom.hom ≫ ((Fam).map e'.hom).hom := by
+    rw [CategoryTheory.Functor.map_comp]
+    rfl
+  change (((Mod.comapCongr (D := Y.Modules) ha ≪≫ Mod.comapComp _ _).hom.app X.obj.W).hom) =
+    𝟙 X.obj.W.X
+  erw [Iso.trans_hom, NatTrans.comp_app, Mod.comp_hom, Mod.comapCongr_hom_app_hom,
+    Mod.comapComp_hom_app_hom, Category.id_comp]
+
+@[simp] theorem transportTransIso_inv_app_hom (X : FS) :
+    ((transportTransIso o hN χ hJ hZ q e d k h e' h').inv.app X).hom.iso.hom.hom =
+      𝟙 X.obj.W.X := by
+  have ha : ((Fam).map (e.hom ≫ e'.hom)).hom = (Φ).hom.hom ≫ ((Fam).map e'.hom).hom := by
+    rw [CategoryTheory.Functor.map_comp]
+    rfl
+  change (((Mod.comapCongr (D := Y.Modules) ha ≪≫ Mod.comapComp _ _).inv.app X.obj.W).hom) =
+    𝟙 X.obj.W.X
+  erw [Iso.trans_inv, NatTrans.comp_app, Mod.comp_hom, Mod.comapCongr_inv_app_hom,
+    Mod.comapComp_inv_app_hom, Category.id_comp]
+
 end QPainleve.ToricQConnection.FilteredFibre

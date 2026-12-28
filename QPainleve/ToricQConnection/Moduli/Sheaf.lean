@@ -68,21 +68,29 @@ variable [Fintype I] {d : I → ℤ}
 local notation "Src" => FilteredFibre o hN χ hJ hZ q P v ev d
 local notation "Dst" => FilteredFibre o hN χ hJ hZ q P v ev' d
 
-/-- The orthogonal shifts preserve the original Euler constant. -/
-abbrev shiftEquivalence (hh : h ⬝ᵥ d = 0) : Src ≌ Dst :=
-  Filtration.Filtered.shiftEquivalence (shift_normalized he) (by rw [hh, sub_zero])
+/-- A translation changes the Euler constant by the pairing with the degree vector. -/
+abbrev shiftEquivalence {e e' : ℤ} (hh : e' = e - h ⬝ᵥ d) :
+    FilteredFibre o hN χ hJ hZ q P v ev d e ≌ FilteredFibre o hN χ hJ hZ q P v ev' d e' :=
+  Filtration.Filtered.shiftEquivalence (shift_normalized he) hh
+
+/-- A shift orthogonal to the degree vector preserves the Euler-one fibre. -/
+abbrev orthogonalShiftEquivalence (hh : h ⬝ᵥ d = 0) : Src ≌ Dst :=
+  shiftEquivalence he (by rw [hh, sub_zero])
 
 /-- A zero change of evaluation acts by the identity on the fibre. -/
-def shiftZeroIso :
+def shiftZeroIso {e : ℤ} :
     (shiftEquivalence (hN := hN) (ev := ev) (ev' := ev) (h := 0) (d := d) (q := q)
-      (by intro i; simp) (by simp)).functor ≅ 𝟭 Src :=
+      (by intro i; simp) (show e = e - (0 : I → ℤ) ⬝ᵥ d by simp)).functor ≅
+      𝟭 (FilteredFibre o hN χ hJ hZ q P v ev d e) :=
   Filtration.Filtered.shiftZeroIso
 
-/-- Two orthogonal translations compare naturally with translation by their sum. -/
-def shiftCompIso {k : I → ℤ}
+variable {k : I → ℤ}
     {ev'' : ∀ i, χ.weightLine hJ hZ (ofAdd (o.intersectionForm (v i))) P ≅ 𝟙_ Y.Modules}
     (hk : ∀ i, (ev'' i).hom = (ev' i).hom ≫ globalSectionsSmul _ ↑(q ^ k i))
-    (hh : h ⬝ᵥ d = 0) (hkd : k ⬝ᵥ d = 0) :
+    {e e' e'' : ℤ} (hh : e' = e - h ⬝ᵥ d) (hkd : e'' = e' - k ⬝ᵥ d)
+
+/-- Two translations compare naturally with translation by their sum. -/
+def shiftCompIso :
     (shiftEquivalence (hN := hN) he hh).functor ⋙
       (shiftEquivalence (hN := hN) hk hkd).functor ≅
       (shiftEquivalence (hN := hN) (ev := ev) (ev' := ev'') (q := q)
@@ -90,9 +98,29 @@ def shiftCompIso {k : I → ℤ}
           intro i
           rw [hk, he, Category.assoc, ← globalSectionsSmul_mul, ← Units.val_mul,
             ← zpow_add, Pi.add_apply, add_comm])
-        (by rw [add_dotProduct, hh, hkd, zero_add])).functor :=
-  Filtration.Filtered.shiftCompIso (shift_normalized he) (by rw [hh, sub_zero])
-    (shift_normalized hk) (by rw [hkd, sub_zero])
+        (show e'' = e - (k + h) ⬝ᵥ d by
+          rw [hkd, hh, add_dotProduct, sub_sub, add_comm (k ⬝ᵥ d)])).functor :=
+  Filtration.Filtered.shiftCompIso (shift_normalized he) hh (shift_normalized hk) hkd
+
+@[simp] theorem shiftZeroIso_hom_app_hom
+    (X : FilteredFibre o hN χ hJ hZ q P v ev d e) :
+    ((shiftZeroIso (hN := hN) (ev := ev) (q := q)).hom.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  Filtration.Filtered.shiftZeroIso_hom_app_hom X
+
+@[simp] theorem shiftZeroIso_inv_app_hom
+    (X : FilteredFibre o hN χ hJ hZ q P v ev d e) :
+    ((shiftZeroIso (hN := hN) (ev := ev) (q := q)).inv.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  Filtration.Filtered.shiftZeroIso_inv_app_hom X
+
+@[simp] theorem shiftCompIso_hom_app_hom
+    (X : FilteredFibre o hN χ hJ hZ q P v ev d e) :
+    ((shiftCompIso (hN := hN) he hk hh hkd).hom.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  Filtration.Filtered.shiftCompIso_hom_app_hom (shift_normalized he) hh (shift_normalized hk) hkd X
+
+@[simp] theorem shiftCompIso_inv_app_hom
+    (X : FilteredFibre o hN χ hJ hZ q P v ev d e) :
+    ((shiftCompIso (hN := hN) he hk hh hkd).inv.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
+  Filtration.Filtered.shiftCompIso_inv_app_hom (shift_normalized he) hh (shift_normalized hk) hkd X
 
 end FilteredFibre
 
