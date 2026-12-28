@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
-public import TauCeti.AlgebraicGeometry.Fibers.SubsetOpen
 
 /-! # The locus where a family is supported inside an open -/
 
@@ -34,21 +33,20 @@ theorem subset_supportInside_iff (U : X.Opens) (V : Set S) :
   change f x ∈ V
   rwa [show f x = s from hx.1]
 
-/-- Compute the locus on any universally closed model of the support. -/
-theorem supportInside_eq (i : Z ⟶ X) [UniversallyClosed (i ≫ f)]
-    (h : Set.range i = M.stalkSupport) (U : X.Opens) :
-    M.supportInside f U = (i ≫ f).fiberSubsetOpen (i ⁻¹ᵁ U) := by
+/-- The locus consists of points whose full inverse image on the support model
+lies over the prescribed open. -/
+theorem supportInside_eq (i : Z ⟶ X) (h : Set.range i = M.stalkSupport) (U : X.Opens) :
+    M.supportInside f U = Set.kernImage (i ≫ f) (i ⁻¹ᵁ U) := by
   ext s
   rw [mem_supportInside, ← h, ← Set.image_preimage_eq_inter_range, Set.image_subset_iff]
-  rw [SetLike.mem_coe, Hom.mem_fiberSubsetOpen]
-  exact ⟨fun h z hz ↦ h hz, fun h z hz ↦ h z hz⟩
+  rfl
 
-/-- The locus is open whenever a model of the support is universally closed over the base. -/
-theorem isOpen_supportInside (i : Z ⟶ X) [UniversallyClosed (i ≫ f)]
-    (h : Set.range i = M.stalkSupport) (U : X.Opens) :
+/-- A support model closed over the base makes the containment locus open. -/
+theorem isOpen_supportInside (i : Z ⟶ X) (h : Set.range i = M.stalkSupport)
+    (hi : IsClosedMap (i ≫ f)) (U : X.Opens) :
     IsOpen (M.supportInside f U) := by
   rw [M.supportInside_eq f i h]
-  exact TopologicalSpace.Opens.isOpen _
+  exact isClosedMap_iff_kernImage.mp hi (i ⁻¹ᵁ U).isOpen
 
 variable [M.IsQuasicoherent] [M.IsFiniteType]
 
@@ -74,11 +72,13 @@ theorem supportInside_of_isPullback {p : Y ⟶ X} {q : Y ⟶ T}
 support of the test family through the prescribed open. This also applies
 when the annihilator subscheme acquires new equations. -/
 theorem range_subset_supportInside_iff_lift {p : Y ⟶ X} {q : Y ⟶ T}
-    {g : T ⟶ S} (H : IsPullback p q f g) (U : X.Opens)
-    (hN : ∀ V : Y.affineOpens, Module.Finite Γ(Y, V.val) Γ((pullback p).obj M, V.val)) :
+    {g : T ⟶ S} (H : IsPullback p q f g) (U : X.Opens) :
+    let hN := fun V : Y.affineOpens ↦
+      ((pullback p).obj M).finite_sections_of_isAffineOpen _ V.property
     Set.range g ⊆ M.supportInside f U ↔
       ∃! l : (((pullback p).obj M).annihilator hN).subscheme ⟶ U.toScheme,
         l ≫ U.ι = (((pullback p).obj M).annihilator hN).subschemeι ≫ p := by
+  intro hN
   let i := (((pullback p).obj M).annihilator hN).subschemeι
   have hr : Set.range (i ≫ p) = p '' ((pullback p).obj M).stalkSupport := by
     rw [← range_subschemeι_annihilator _ hN, Hom.comp_base, TopCat.coe_comp, Set.range_comp]

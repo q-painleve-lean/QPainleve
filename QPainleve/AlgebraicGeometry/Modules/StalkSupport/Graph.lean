@@ -40,11 +40,11 @@ theorem supportInside_eq_of_stalkSupport_eq_range (σ : SplitEpi f)
   have : t = s := (hs t).symm.trans ht
   exact this.symm ▸ h
 
-variable (M f) [M.IsQuasicoherent] [M.IsFiniteType]
+variable (M f) [M.IsQuasicoherent]
 
 /-- If the pulled support is the image of a section, its comparison
 locus tests whether the section lands in the prescribed open. -/
-theorem range_subset_supportInside_iff_graph {p : Y ⟶ X} {q : Y ⟶ T}
+theorem range_subset_supportInside_iff_graph [M.IsFiniteType] {p : Y ⟶ X} {q : Y ⟶ T}
     {g : T ⟶ S} (H : IsPullback p q f g) (σ : SplitEpi q)
     (hσ : ((pullback p).obj M).stalkSupport = Set.range σ.section_) (U : X.Opens) :
     Set.range g ⊆ M.supportInside f U ↔ Set.range (σ.section_ ≫ p) ⊆ U := by
@@ -52,7 +52,6 @@ theorem range_subset_supportInside_iff_graph {p : Y ⟶ X} {q : Y ⟶ T}
     Set.range_subset_iff, Set.range_subset_iff]
   rfl
 
-omit [M.IsFiniteType] in
 /-- To compute the support point at a test point it suffices that the
 section meet the support there. -/
 theorem supportPoint_eq_of_section_mem {p : Y ⟶ X} {q : Y ⟶ T}
@@ -77,6 +76,7 @@ theorem finite_support_of_geometric_graph_lines
           (pushforward σ.section_).obj L.obj)) :
     IsFinite ((M.annihilator hM).subschemeι ≫ f) ∧
       IsUniversalHomeomorphism ((M.annihilator hM).subschemeι ≫ f) := by
+  have := isFiniteType_of_finite_sections M fun U hU ↦ hM ⟨U, hU⟩
   rw [M.isFinite_annihilator_comp_iff_geometric f hM,
     M.isUniversalHomeomorphism_iff_singleton_stalkSupport f _
       (M.range_subschemeι_annihilator hM)]

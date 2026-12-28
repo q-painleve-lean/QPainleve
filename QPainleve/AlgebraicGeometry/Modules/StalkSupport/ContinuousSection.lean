@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Containment
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.BaseChange
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.FiniteType
+public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.FiniteType
 
 /-! # The continuous section carried by a family with singleton fibre support
 
@@ -92,7 +92,7 @@ theorem exists_affine_supportInside {s : S} {U : X.Opens}
   rw [M.supportInside_eq_preimage f hM, Set.mem_preimage] at hs
   obtain ⟨V, hV, hsV, hVU⟩ := exists_isAffineOpen_mem_and_subset hs
   let B : S.Opens := ⟨M.supportInside f V, M.isOpen_supportInside f _
-    (M.range_subschemeι_annihilator hM) V⟩
+    (M.range_subschemeι_annihilator hM) (ι ≫ f).isClosedMap V⟩
   have hsB : s ∈ B := by
     change s ∈ M.supportInside f V
     rw [M.supportInside_eq_preimage f hM]
@@ -113,15 +113,15 @@ theorem supportPoint_eq_of_pullback_mem {p : Y ⟶ X} {q : Y ⟶ T}
 
 /-- The continuous section is compatible with every change of base, even
 when the annihilator subscheme itself changes under pullback. -/
-theorem supportPoint_of_isPullback [M.IsFiniteType] {p : Y ⟶ X} {q : Y ⟶ T}
-    {g : T ⟶ S} (H : IsPullback p q f g)
-    (hN : ∀ U : Y.affineOpens, Module.Finite Γ(Y, U.val) Γ((pullback p).obj M, U.val))
-    (t : T) :
-    letI := M.isUniversalHomeomorphism_support_of_isPullback f H _
+theorem supportPoint_of_isPullback {p : Y ⟶ X} {q : Y ⟶ T}
+    {g : T ⟶ S} (H : IsPullback p q f g) (t : T) :
+    let _hft := isFiniteType_of_finite_sections M fun U hU ↦ hM ⟨U, hU⟩
+    let hN := fun V : Y.affineOpens ↦
+      ((pullback p).obj M).finite_sections_of_isAffineOpen _ V.property
+    let _hu := M.isUniversalHomeomorphism_support_of_isPullback f H _
       (M.range_subschemeι_annihilator hM) _ (range_subschemeι_annihilator _ hN)
     M.supportPoint f hM (g t) = p (((pullback p).obj M).supportPoint q hN t) := by
-  have := M.isUniversalHomeomorphism_support_of_isPullback f H _
-    (M.range_subschemeι_annihilator hM) _ (range_subschemeι_annihilator _ hN)
+  intro _hft hN _hu
   simpa only [apply_supportPoint] using
     M.supportPoint_eq_of_pullback_mem f hM H _ (((pullback p).obj M).supportPoint_mem q hN t)
 
