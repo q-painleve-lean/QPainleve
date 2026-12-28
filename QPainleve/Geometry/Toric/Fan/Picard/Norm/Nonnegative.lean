@@ -8,12 +8,10 @@ module
 public import QPainleve.Geometry.Toric.RelationNorm
 import QPainleve.Geometry.Toric.Fan.Picard.Norm.Relation
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.RayInsertion
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Basic
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.HodgeIndex
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
-import TauCeti.LinearAlgebra.Matrix.Dual.Basic
 import Mathlib.Algebra.Field.ULift
 
 /-!
@@ -46,11 +44,6 @@ private theorem nonneg_of_rays (K : Type u) [Field K] [IsAlgClosed K]
   intro v hr x
   have hN : Module.finrank ℤ N = 2 := by simpa using finrank_eq_card_basis b
   let : Nonempty Φ.cones := hc.nonempty_cones
-  let : Nontrivial N := ⟨b 0, 0, b.ne_zero _⟩
-  have : Nonempty Φ.Ray := Φ.nonempty_ray_of_isComplete hc
-  have : NeZero (Nat.card Φ.Ray) := ⟨Nat.card_pos.ne'⟩
-  obtain ⟨u, ⟨_, hu⟩, _⟩ := Fan.existsUnique_cyclicRayNumbering b hΦ hc
-    (Classical.arbitrary Φ.Ray)
   let X := Φ.finiteFanScheme K
   let : X.IsProjectiveOver K := Φ.isProjectiveOver_finiteFanScheme_of_isComplete K hΦ hc b
   let : SmoothOfRelativeDimension 2 (X ↘ Spec (.of K)) := by
@@ -61,38 +54,31 @@ private theorem nonneg_of_rays (K : Type u) [Field K] [IsAlgClosed K]
   let Q := B.prod (-E)
   let : LinearMap.IsPerfPair B := isPerfPair_intersectionBilinForm_of_isRationalOver K X
   let : LinearMap.IsPerfPair Q := inferInstance
-  -- Compare the marked square with the charge pairing using the same ordered labels.
-  let e := (Fan.boundaryOrthogonalEquivChargeKernel K hΦ s Q).symm
-  let W := (Fintype.linearCombination ℤ v).ker
-  let f : W ≃ₗ[ℤ] (Fan.rayChargeMap s).ker :=
-    LinearEquiv.ofEq _ _ (by rw [Fan.rayChargeMap_eq_linearCombination])
-  let L := e.toLinearMap.comp f.toLinearMap
-  have hL (z : W) : B (L z).val.1 (L z).val.1 - z.val ⬝ᵥ z.val = -relationNorm b v z := by
-    have hh := Fan.boundaryOrthogonalEquivChargeKernel_symm_norm K b hΦ hc u hu s (f z)
-    simpa only [LinearMap.BilinForm.prod_apply, LinearMap.BilinForm.neg_apply,
-      dotProductBilin_apply_apply, Fan.boundaryOrthogonalEquivChargeKernel_symm_snd,
-      neg_dotProduct, dotProduct_neg, neg_neg, sub_eq_add_neg] using! hh
+  let L := (Fan.rayChargeKernelEquiv s).symm.trans
+    (Fan.boundaryOrthogonalEquivChargeKernel K hΦ s Q).symm
+  have hL (z w : (Fintype.linearCombination ℤ v).ker) :
+      B (L z).val.1 (L w).val.1 - z.val ⬝ᵥ w.val = relationIntersectionForm b v z w := by
+    have hh := LinearMap.congr_fun₂
+      (Fan.boundaryOrthogonalEquivChargeKernel_symm_intersection K b hΦ hc s) z w
+    change Q (L z).val (L w).val = relationIntersectionForm b v z w at hh
+    have hs (x : (Fintype.linearCombination ℤ v).ker) : (L x).val.2 = -x.val :=
+      (Fan.boundaryOrthogonalEquivChargeKernel_symm_snd K hΦ s B _).trans
+        (congrArg Neg.neg (Fan.rayChargeKernelEquiv_symm_apply s x))
+    simpa only [Q, E, LinearMap.BilinForm.prod_apply, LinearMap.BilinForm.neg_apply, hs,
+      dotProductBilin_apply_apply, neg_dotProduct, dotProduct_neg, neg_neg, sub_eq_add_neg] using hh
+  rw [radical_relationNorm] at hr
   obtain ⟨d, hd, hdne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hr
-  obtain ⟨hd₀, hdx⟩ := QuadraticMap.mem_radical_iff'.mp hd
-  have hdpos : B (L d).val.1 (L d).val.1 = d.val ⬝ᵥ d.val := by
-    rw [← sub_eq_zero, hL, hd₀, neg_zero]
-  -- Polarize the square formula on the charge kernel.
-  have horth : B (L d).val.1 (L x).val.1 = d.val ⬝ᵥ x.val := by
-    have hh := hL (d + x)
-    have hsym : B.IsSymm := isSymm_intersectionBilinForm K X
-    rw [hdx, ← hL x, map_add, Submodule.coe_add, Prod.fst_add, Submodule.coe_add,
-      hsym.apply_add_self, hdpos] at hh
-    have hs := isSymm_dotProductBilin.apply_add_self d.val x.val
-    simp only [dotProductBilin_apply_apply] at hs
-    omega
+  have horth (z : (Fintype.linearCombination ℤ v).ker) :
+      B (L d).val.1 (L z).val.1 = d.val ⬝ᵥ z.val := by
+    rw [← sub_eq_zero, hL, LinearMap.mem_ker.mp hd, LinearMap.zero_apply]
   have hne : d.val ≠ 0 := fun he ↦ hdne (Subtype.ext he)
   have hpos := Matrix.dotProduct_self_pos_iff.mpr hne
   have hindex := intersectionBilinForm_mul_apply_le_sq_of_isRationalOver K X
-    (L d).val.1 (L x).val.1 (hdpos.symm ▸ hpos.le)
-  rw [hdpos, horth] at hindex
+    (L d).val.1 (L x).val.1 ((horth d).symm ▸ hpos.le)
+  rw [horth, horth] at hindex
   have hle := (mul_le_mul_iff_right₀ hpos).mp
     (hindex.trans (Matrix.dotProduct_sq_le_dotProduct_self_mul_dotProduct_self d.val x.val))
-  rw [← sub_nonpos, hL] at hle
+  rw [← sub_nonpos, hL, relationIntersectionForm_self] at hle
   exact neg_nonpos.mp hle
 
 /-- For any finite family of primitive rank-two charges, a nonzero radical
