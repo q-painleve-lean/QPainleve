@@ -42,6 +42,30 @@ transfer it to the specified target object. -/
     id_tensorHom, tensorHom_def'_assoc]
   rfl
 
+/-- A target action agrees with restriction exactly when the prescribed identification
+lifts to a linear isomorphism after scalar restriction. -/
+theorem eq_restrictAction_iff_exists_iso (m : ModObj A W) (n : ModObj B X) :
+    n = restrictAction F a e m ↔
+      ∃ t : ({ X := X, mod := n } : Mod D B) ≅
+        (Mod.comap a).obj ((F.mapMod A).obj { X := W, mod := m }), t.hom.hom = e.inv := by
+  have h : n = restrictAction F a e m ↔ n.smul ≫ e.inv =
+      (a ⊗ₘ e.inv) ≫ Functor.LaxMonoidal.μ F A W ≫ F.map m.smul := by
+    rw [Iso.comp_inv_eq, Category.assoc, Category.assoc, ← restrictAction_smul]
+    exact ⟨fun h ↦ congrArg (fun t : ModObj B X ↦ t.smul) h, fun h ↦ ModObj.ext _ _ h⟩
+  rw [h]
+  constructor
+  · intro hn
+    refine ⟨Mod.mkIso e.symm ?_, ?_⟩
+    · erw [scalarRestriction_smul, Functor.mapMod_obj_smul, ← tensorHom_def'_assoc]
+      exact hn
+    · erw [Mod.mkIso_hom_hom]
+      rfl
+  · rintro ⟨t, ht⟩
+    have hu := t.hom.isModHom.smul_hom
+    erw [scalarRestriction_smul, Functor.mapMod_obj_smul] at hu
+    rw [tensorHom_def'_assoc, ← ht]
+    exact hu
+
 end
 
 variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]

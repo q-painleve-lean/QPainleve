@@ -25,7 +25,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {Y : Scheme.{u}} {J : Type v} {T : J → Scheme.{u}}
     {f : ∀ j, T j ⟶ Y} {A : Y.Modules} [MonObj A]
     {B : ∀ j, (T j).Modules} [∀ j, MonObj (B j)]
-    (a : ∀ j, B j ⟶ (pullback (f j)).obj A) [∀ j, IsMonHom (a j)] [∀ j, IsIso (a j)]
+    (a : ∀ j, B j ⟶ (pullback (f j)).obj A) [∀ j, IsMonHom (a j)]
     {D : qcohPseudofunctor.DescentData f}
     {W : QuasicoherentSheaf Y} (e : (qcohPseudofunctor.toDescentData f).obj W ≅ D)
 
@@ -48,10 +48,9 @@ theorem eq_restrictDescentAction_iff (m : L) (r : G) :
       ∃ t : descentModule D m j ≅ (Mod.comap (a j)).obj
         (((F[j]).mapMod A).obj { X := W.obj, mod := r }), t.hom.hom = (u[j]).inv := by
   rw [funext_iff]
-  refine forall_congr' fun j ↦ ?_
-  exact (Mod.eq_restrictAction_iff (F[j]) (a j) (u[j]) r (m j)).trans
-    (Mod.transportActionMap_iff_lift (C := Y.Modules) W.obj (F[j]) (a j)
-      (descentModule D m j) (u[j]).symm r)
+  exact forall_congr' fun j ↦ Mod.eq_restrictAction_iff_exists_iso (F[j]) (a j) (u[j]) r (m j)
+
+variable [∀ j, IsIso (a j)]
 
 /-- Global actions give compatible families along any family of base changes. -/
 theorem hasDescentActions_restrict (r : G) :
