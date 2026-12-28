@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.MonoidAlgebra.Twisted.Character
+public import QPainleve.Algebra.MonoidAlgebra.Twisted.Character.Basic
 public import QPainleve.ToricQConnection.Moduli.Affine
 
 /-!

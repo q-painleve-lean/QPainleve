@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Universal.Family
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat.Basic
 
 /-!
 # Universal base change for intersections

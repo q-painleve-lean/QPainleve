@@ -6,8 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Cyclic.Step
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Reduction.Finite
 public import QPainleve.LinearAlgebra.End.QuotientRangePow.Rank
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.ReductionRank
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Reduction.Rank
 public import Mathlib.Algebra.Module.Lattice.Basic
 public import Mathlib.RingTheory.PowerSeries.Inverse
 import TauCeti.Algebra.Module.Lattice.ValuationRing
@@ -56,6 +57,29 @@ theorem finrank_period [StrongRankCondition R]
       m * finrank R (P.Subquotient ((z ^ u * F ^ v) • P)) := by
   rw [← c.period hz hf h hp]
   exact finrank_subquotient_pow_smul c.step (MulAction.injective _).injOn m
+
+end
+
+section
+
+variable {K : Type*} [CommRing K] [Module K M] [SMulCommClass G K M]
+    [Module K⟦X⟧ M] [IsScalarTower K K⟦X⟧ M] {L : Submodule K⟦X⟧ M}
+    (c : HasCyclicStep z F m a u v (L.restrictScalars K))
+    (cpz : Commute p z) (cpF : Commute p F) (e : F * z = p * z * F)
+    (hp : p • L.restrictScalars K = L.restrictScalars K)
+    (hx : z • L.restrictScalars K = ((PowerSeries.X : K⟦X⟧) • L).restrictScalars K)
+
+include c cpz cpF e hp hx in
+/-- One step is finite over the coefficients as soon as the lattice is finite
+over the power series ring. The lattice need not be free. -/
+theorem finite_step_of_finite [Module.Finite K⟦X⟧ L] (hm : 0 < m) :
+    Module.Finite K
+      ((L.restrictScalars K).Subquotient ((z ^ u * F ^ v) • L.restrictScalars K)) := by
+  let I := Ideal.span {(PowerSeries.X : K⟦X⟧)}
+  have h := finite_restrictScalars_subquotient_smul (K := K) L I
+  unfold I at h
+  rw [ideal_span_singleton_smul, ← hx] at h
+  exact c.finite_step cpz cpF e hp hm
 
 end
 

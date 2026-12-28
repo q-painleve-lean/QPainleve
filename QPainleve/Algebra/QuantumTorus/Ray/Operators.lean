@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Orientation.RayBasis
-public import QPainleve.Algebra.QuantumTorus.Oriented
+public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
 
 /-! # Operators of the oriented torus in coordinates adapted to a ray
 
