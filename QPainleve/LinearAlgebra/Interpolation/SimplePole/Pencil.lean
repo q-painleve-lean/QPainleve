@@ -75,7 +75,7 @@ theorem pencil_eq_nodeMatrix :
   (eq_nodeMatrix_iff _ hC _).mpr (mul_pencil z x y hC)
 
 /-- Determinant of the pencil, with no restriction on coincidences of nodes. -/
-theorem det_pencil :
+@[simp] theorem det_pencil :
     (pencil C z x y).det = ∏ i, (x - y * z i) := by
   rw [pencil_eq_nodeMatrix z x y hC, det_nodeMatrix _ hC]
 
@@ -85,12 +85,11 @@ theorem isUnit_pencil_iff :
   rw [Matrix.isUnit_iff_isUnit_det, det_pencil z x y hC]
   simp only [IsUnit.prod_iff, Finset.mem_univ, forall_true_left]
 
-/-- Away from the nodes the frame is invertible. -/
-theorem isUnit_frame (x : Rˣ) (h : ∀ i, IsUnit ((x : R) - z i)) :
-    IsUnit (pencil C z 1 ((x⁻¹ : Rˣ) : R)) := by
-  apply (isUnit_pencil_iff z _ _ hC).mpr
-  intro i
-  simpa only [mul_sub, Units.inv_mul] using (x⁻¹ : Rˣ).isUnit.mul (h i)
+/-- The frame is invertible exactly when the coordinate differs from each node by a unit. -/
+theorem isUnit_frame_iff (x : Rˣ) :
+    IsUnit (pencil C z 1 ((x⁻¹ : Rˣ) : R)) ↔ ∀ i, IsUnit ((x : R) - z i) := by
+  rw [← isUnit_smul_iff x, Units.smul_def, smul_frame, isUnit_pencil_iff z _ _ hC]
+  simp only [one_mul]
 
 /-- On the invertible locus the inverse is obtained by inverting the node factors. -/
 theorem inv_pencil (hu : ∀ i, IsUnit (x - y * z i)) :

@@ -39,8 +39,8 @@ theorem horizontal_iff (hx : ∀ i, IsUnit ((x : R) - z i))
     B * (pencil C z 1 ((x⁻¹ : Rˣ) : R))⁻¹ =
       (pencil C z 1 (((q * x)⁻¹ : Rˣ) : R))⁻¹ * A ↔
     pencil C z ((q * x : Rˣ) : R) 1 * B = (q : R) • (A * pencil C z (x : R) 1) := by
-  have hu := isUnit_frame z hC x hx
-  have hv := isUnit_frame z hC (q * x) hqx
+  have hu := (isUnit_frame_iff z hC x).mpr hx
+  have hv := (isUnit_frame_iff z hC (q * x)).mpr hqx
   rw [← hu.mul_left_inj, Matrix.nonsing_inv_mul_cancel_right _ _
       ((Matrix.isUnit_iff_isUnit_det _).mp hu),
     Matrix.mul_assoc, ← hv.mul_right_inj, Matrix.mul_nonsing_inv_cancel_left _ _

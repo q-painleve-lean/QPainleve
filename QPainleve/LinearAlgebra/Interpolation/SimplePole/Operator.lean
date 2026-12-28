@@ -83,6 +83,9 @@ def atInfinityEquiv :
     rw [atInfinity_apply, ← (mem_sections_rowKernel_iff z hC _).mp p.property]
   right_inv v := atInfinity_apply _ _ _
 
+@[simp] theorem atInfinityEquiv_toLinearMap :
+    (atInfinityEquiv z hC).toLinearMap = atInfinity (rowKernel C) z := (rfl)
+
 @[simp] theorem atInfinityEquiv_apply (p : sections (rowKernel C) z) :
     atInfinityEquiv z hC p = p.val.1 := atInfinity_apply _ _ p
 
@@ -107,10 +110,10 @@ theorem nodeMatrix_eq_of_rowKernel_eq {B : Matrix I I R} (hB : IsUnit B.det)
 omit hC in
 /-- Independently changing the units used to write the row equations
 does not change the interpolating operator. -/
-theorem nodeMatrix_diagonal_mul (a : I → Rˣ) :
-    nodeMatrix (diagonal (fun i ↦ (a i : R)) * C) z = nodeMatrix C z := by
-  have hu : IsUnit (diagonal (fun i ↦ (a i : R))).det :=
-    Matrix.isUnit_det_diagonal_iff.mpr fun i ↦ (a i).isUnit
+theorem nodeMatrix_diagonal_mul (a : I → R) (ha : ∀ i, IsUnit (a i)) :
+    nodeMatrix (diagonal a * C) z = nodeMatrix C z := by
+  have hu : IsUnit (diagonal a).det :=
+    Matrix.isUnit_det_diagonal_iff.mpr ha
   rw [nodeMatrix_def, nodeMatrix_def, Matrix.mul_inv_rev,
     Matrix.mul_assoc _ (diagonal z),
     ← Matrix.mul_assoc (diagonal z), (Matrix.commute_diagonal _ _).eq,
