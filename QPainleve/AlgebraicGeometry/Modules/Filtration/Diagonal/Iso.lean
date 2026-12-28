@@ -40,8 +40,13 @@ theorem hasDiagonalIndex_iff_of_commSq {S T Z : Scheme.{u}} {f : S ⟶ T}
       HasDiagonalIndex (fun i n ↦ pulled g (pulled q (P i n))) d e :=
   hasDiagonalIndex_iff_of_iso _ fun i n ↦ pulled_commSq (P i n) s
 
+/-- The identity pullback leaves the diagonal index unchanged. -/
+@[simp] theorem hasDiagonalIndex_pulled_id :
+    HasDiagonalIndex (fun i n ↦ pulled (𝟙 Y) (P i n)) d e ↔ HasDiagonalIndex P d e :=
+  hasDiagonalIndex_iff_of_iso ((pullbackId Y).app M) fun i n ↦ pulled_id (P i n)
+
 /-- Iterated base change gives the same index test as the composite. -/
-theorem hasDiagonalIndex_pulled_comp {S T : Scheme.{u}} (g : S ⟶ T) (f : T ⟶ Y) :
+@[simp] theorem hasDiagonalIndex_pulled_comp {S T : Scheme.{u}} (g : S ⟶ T) (f : T ⟶ Y) :
     HasDiagonalIndex (fun i n ↦ pulled g (pulled f (P i n))) d e ↔
       HasDiagonalIndex (fun i n ↦ pulled (g ≫ f) (P i n)) d e :=
   hasDiagonalIndex_iff_of_iso ((pullbackComp g f).app M) fun i n ↦ pulled_comp g f (P i n)

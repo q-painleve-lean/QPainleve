@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.PrincipalParts
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.PrincipalParts.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Interval
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Subquotient
 
@@ -35,17 +35,27 @@ theorem isFlatOver_cokernel_of_grade_rank (c : ℤ)
       (isVectorBundleOfRank_iff.mp
         (interval_rank_eq_sum ha r (fun i hi ↦ hg i (Finset.mem_Ico.mp hi).2) h)).choose
 
-/-- Grades up to and including `n` suffice to preserve the rank at `n`
-under arbitrary pullback. -/
-theorem grade_rank_pulled (g : T ⟶ Y) (n : ℤ)
+omit he in
+/-- The rank of one grade survives any pullback if the principal parts at
+its lower endpoint are flat. -/
+theorem grade_rank_pulled (g : T ⟶ Y) (n : ℤ) {k : ℕ}
+    (hf : IsFlatOver (cokernel (U n).arrow) (𝟙 Y))
+    (hg : isVectorBundleOfRank Y k
+      (cokernel (ofLE _ _ (ha (Int.le_add_one (le_refl n)))))) :
+    isVectorBundleOfRank T k (cokernel (ofLE _ _
+      (pulled_mono g (ha (Int.le_add_one (le_refl n)))))) :=
+  (isVectorBundleOfRank T k).prop_of_iso
+    (pulledCokernelIso g (ha (Int.le_add_one (le_refl n)))
+      (mono_pullback_of_isFlatOver_quotient hf g))
+    (isVectorBundleOfRank_pullback g hg)
+
+/-- Bundle grades through `n` ensure that the rank at `n` survives every pullback. -/
+theorem grade_rank_pulled_of_grade_rank (g : T ⟶ Y) (n : ℤ)
     (hg : ∀ i, i ≤ n → isVectorBundleOfRank Y (r i)
       (cokernel (ofLE _ _ (ha (Int.le_add_one (le_refl i)))))) :
     isVectorBundleOfRank T (r n) (cokernel (ofLE _ _
       (pulled_mono g (ha (Int.le_add_one (le_refl n)))))) :=
-  (isVectorBundleOfRank T (r n)).prop_of_iso
-    (pulledCokernelIso g (ha (Int.le_add_one (le_refl n)))
-      (mono_pullback_of_isFlatOver_quotient
-        (isFlatOver_cokernel_of_grade_rank (r := r) ha he n (fun i hi ↦ hg i hi.le)) g))
-    (isVectorBundleOfRank_pullback g (hg n le_rfl))
+  grade_rank_pulled ha g n
+    (isFlatOver_cokernel_of_grade_rank (r := r) ha he n (fun i hi ↦ hg i hi.le)) (hg n le_rfl)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

@@ -55,6 +55,27 @@ theorem hasLocalDiagonalIndex_iff_of_iso {N : Y.Modules} (a : M ≅ N)
   exact hasDiagonalIndex_iff_of_iso ((pullback f).mapIso a) fun i n ↦ by
     rw [← pulled_mapIso, h]
 
+@[simp] theorem hasLocalDiagonalIndex_pulled_id :
+    HasLocalDiagonalIndex (fun i n ↦ pulled (𝟙 Y) (P i n)) d e ↔ HasLocalDiagonalIndex P d e :=
+  hasLocalDiagonalIndex_iff_of_iso ((pullbackId Y).app M) fun i n ↦ pulled_id (P i n)
+
+@[simp] theorem hasLocalDiagonalIndex_pulled_comp {S : Scheme.{u}} (g : S ⟶ T) (f : T ⟶ Y) :
+    HasLocalDiagonalIndex (fun i n ↦ pulled g (pulled f (P i n))) d e ↔
+      HasLocalDiagonalIndex (fun i n ↦ pulled (g ≫ f) (P i n)) d e :=
+  hasLocalDiagonalIndex_iff_of_iso ((pullbackComp g f).app M) fun i n ↦ pulled_comp g f (P i n)
+
+/-- An empty scheme has no nonempty affine tests. -/
+@[simp] theorem hasLocalDiagonalIndex_of_isEmpty [IsEmpty Y] : HasLocalDiagonalIndex P d e :=
+  fun _ _ h f ↦ isEmptyElim (f h.some)
+
+/-- One epic witness with flat principal parts suffices for every affine test. -/
+theorem hasLocalDiagonalIndex_of_isFlatOver {n r : ℕ}
+    (hr : HasDiagonalRank (fun i ↦ P i (-(n : ℤ))) r)
+    (hnr : (r : ℤ) = e + n * ∑ i, (d i : ℤ))
+    (hf : ∀ i, IsFlatOver (cokernel (P i (-(n : ℤ))).arrow) (𝟙 Y)) :
+    HasLocalDiagonalIndex P d e :=
+  fun _ _ _ f ↦ hasDiagonalIndex_baseChange_of_isFlatOver hr hnr hf f
+
 variable (ha : ∀ i, Antitone (P i)) (he : ∀ i, ⨆ n, P i n = ⊤)
     (hg : ∀ i n, isVectorBundleOfRank Y (d i)
       (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
@@ -62,10 +83,26 @@ variable (ha : ∀ i, Antitone (P i)) (he : ∀ i, ⨆ n, P i n = ⊤)
 include ha he hg in
 /-- For exhaustive filtrations by bundle grades, one common index
 bound suffices for the local condition. -/
-theorem HasDiagonalIndex.local (h : HasDiagonalIndex P d e) : HasLocalDiagonalIndex P d e :=
-  fun _ _ _ f ↦ h.baseChange ha he hg f
+theorem HasDiagonalIndex.local (h : HasDiagonalIndex P d e) : HasLocalDiagonalIndex P d e := by
+  obtain ⟨n, r, hr, hnr⟩ := hasDiagonalIndex_iff.mp h
+  exact hasLocalDiagonalIndex_of_isFlatOver hr hnr fun i ↦
+    isFlatOver_cokernel_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) _ (fun j _ ↦ hg i j)
 
-variable [M.IsQuasicoherent]
+include ha hg in
+/-- On a nonempty scheme one nonempty affine test determines the index. -/
+theorem HasLocalDiagonalIndex.unique [Nonempty Y] {e' : ℤ}
+    (h : HasLocalDiagonalIndex P d e) (h' : HasLocalDiagonalIndex P d e') : e = e' := by
+  obtain ⟨y⟩ := ‹Nonempty Y›
+  let j := Y.affineCover.idx y
+  let f := Y.affineCover.f j
+  obtain ⟨x, -⟩ := Y.affineCover.covers y
+  have : Nonempty (Y.affineCover.X j) := ⟨x⟩
+  exact (hasLocalDiagonalIndex_iff.mp h f).unique
+    (fun i ↦ (pulled_mono f).comp_antitone (ha i))
+    (fun i n ↦ (isVectorBundleOfRank _ _).prop_of_iso
+      (pulledCokernelIso f (ha i (Int.le_add_one (le_refl n))) (by infer_instance))
+      (isVectorBundleOfRank_pullback f (hg i n)))
+    (hasLocalDiagonalIndex_iff.mp h' f)
 
 include ha hg
 
@@ -74,9 +111,16 @@ a single global bound. -/
 theorem HasLocalDiagonalIndex.global [CompactSpace Y] [Nonempty Y]
     (h : HasLocalDiagonalIndex P d e) : HasDiagonalIndex P d e := by
   let 𝒰 := Y.affineCover.finiteSubcover
-  exact hasDiagonalIndex_of_forall_pulled_nonempty ha hg 𝒰.f
-    (Scheme.zariskiTopology_le_fpqcTopology _ 𝒰.mem_grothendieckTopology)
-    fun j _ ↦ h (𝒰.f j)
+  obtain ⟨y⟩ := ‹Nonempty Y›
+  obtain ⟨x, -⟩ := 𝒰.covers y
+  have : Nonempty (𝒰.X (𝒰.idx y)) := ⟨x⟩
+  obtain ⟨a, s, -, hs⟩ := hasDiagonalIndex_iff.mp (h (𝒰.f (𝒰.idx y)))
+  obtain ⟨n, r, hr, hnr⟩ := exists_common_diagonal_rank ha hg 𝒰.f
+    (e := e) ⟨a, hs ▸ Int.natCast_nonneg s⟩ (fun j _ ↦ h (𝒰.f j))
+  exact hasDiagonalIndex_iff.mpr
+    ⟨n, r, (hasDiagonalRank_iff_forall_openCover 𝒰).mpr hr, hnr⟩
+
+variable [M.IsQuasicoherent]
 
 include he
 
@@ -92,7 +136,8 @@ theorem hasLocalDiagonalIndex_iff_of_mem_fpqcTopology {R : Sieve Y}
       (Scheme.fpqcTopology.pullback_stable f hR)
   refine hasDiagonalIndex_of_forall_pulled_nonempty
     (fun i ↦ (pulled_mono f).comp_antitone (ha i))
-    (fun i n ↦ grade_rank_pulled (r := fun _ ↦ d i) (ha i) (he i) f n (fun j _ ↦ hg i j))
+    (fun i n ↦
+      grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) f n (fun j _ ↦ hg i j))
     p hc fun j hj ↦ ?_
   exact (hasDiagonalIndex_pulled_comp (p j) f).mpr (h _ (hr j))
 
@@ -119,12 +164,10 @@ theorem hasLocalDiagonalIndex_iff_forall_of_compactSpace {J : Type*} {Z : J → 
   refine forall_congr' fun j ↦ ?_
   have ha' := fun i ↦ (pulled_mono (p j)).comp_antitone (ha i)
   have hg' := fun i n ↦
-    grade_rank_pulled (r := fun _ ↦ d i) (ha i) (he i) (p j) n (fun k _ ↦ hg i k)
+    grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) (p j) n (fun k _ ↦ hg i k)
   refine ⟨fun h _ ↦ h.global ha' hg', fun h ↦ ?_⟩
   cases isEmpty_or_nonempty (Z j) with
-  | inl h₀ =>
-    intro S _ hs f
-    exact isEmptyElim (f hs.some)
+  | inl h₀ => exact hasLocalDiagonalIndex_of_isEmpty
   | inr h₁ =>
     exact (h h₁).local ha' (fun i ↦ by rw [← pulled_iSup, he, pulled_top]) hg'
 

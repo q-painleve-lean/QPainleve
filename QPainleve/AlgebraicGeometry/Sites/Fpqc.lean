@@ -79,8 +79,8 @@ theorem exists_affine_refinement_of_mem_fpqcTopology [CompactSpace X]
 
 include hp
 
-/-- A finite subfamily of the original arrows suffices after pullback to an affine scheme. -/
-theorem exists_finset_pullback_of_isAffine [IsAffine Y] (f : Y ⟶ X) :
+/-- A finite subfamily of the original arrows suffices after pullback to a quasi-compact scheme. -/
+theorem exists_finset_pullback_of_compactSpace [CompactSpace Y] (f : Y ⟶ X) :
     ∃ t : Finset J, (Sieve.ofArrows (fun j : t ↦ S j) (fun j ↦ p j)).pullback f ∈
       fpqcTopology Y := by
   classical
@@ -98,20 +98,7 @@ has a finite subfamily that still generates a covering sieve. Even the
 original arrows need not themselves be flat. -/
 theorem exists_finset_of_mem_fpqcTopology [CompactSpace X] :
     ∃ t : Finset J, Sieve.ofArrows (fun j : t ↦ S j) (fun j ↦ p j) ∈ fpqcTopology X := by
-  classical
-  let 𝒰 := X.affineCover.finiteSubcover
-  choose t ht using fun i ↦ exists_finset_pullback_of_isAffine p hp (𝒰.f i)
-  let s := Finset.univ.biUnion t
-  refine ⟨s, fpqcTopology.transitive
-    (zariskiTopology_le_fpqcTopology _ 𝒰.mem_grothendieckTopology) _ ?_⟩
-  intro T f hf
-  obtain ⟨i, g, rfl⟩ := Sieve.ofArrows.exists hf
-  rw [Sieve.pullback_comp]
-  apply fpqcTopology.pullback_stable
-  refine fpqcTopology.superset_covering (Sieve.pullback_monotone _ ?_) (ht i)
-  rw [Sieve.ofArrows, Sieve.generate_le_iff]
-  rintro _ _ ⟨j⟩
-  exact Sieve.ofArrows_mk (fun j : s ↦ S j) (fun j ↦ p j)
-    ⟨j.val, Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, j.property⟩⟩
+  obtain ⟨t, ht⟩ := exists_finset_pullback_of_compactSpace p hp (𝟙 X)
+  exact ⟨t, by simpa only [Sieve.pullback_id] using ht⟩
 
 end AlgebraicGeometry.Scheme

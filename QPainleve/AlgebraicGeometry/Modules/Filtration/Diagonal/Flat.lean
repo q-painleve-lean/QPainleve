@@ -6,9 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Local
+import QPainleve.AlgebraicGeometry.Modules.Flat.Descent
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Sup
 
-/-! # Flatness and uniqueness for the local diagonal index -/
+/-! # Ambient flatness from a global or local diagonal index -/
 
 public section
 
@@ -27,6 +28,19 @@ variable {Y T : Scheme.{u}} {M : Y.Modules} {I : Type*} [Fintype I]
 
 include ha he hg
 
+/-- A witness to the index yields flatness of the ambient sheaf, even
+over a further base over which the original scheme is flat. -/
+theorem HasDiagonalIndex.isFlatOver (h : HasDiagonalIndex P d e) (π : Y ⟶ T) [Flat π] :
+    M.IsFlatOver π := by
+  obtain ⟨n, hn⟩ := h.eventually_uniform ha hg
+  refine isFlatOver_of_coinitial_isFiniteLocallyFree (c := fun m : ℕ ↦
+    fun _ ↦ -((n + m : ℕ) : ℤ)) ha he (fun _ _ hij _ ↦
+      neg_le_neg (Int.ofNat_le.mpr (Nat.add_le_add_left hij n)))
+      (fun i l ↦ ⟨(-l).toNat, by omega⟩) π ?_
+  intro m
+  obtain ⟨_, hr, -⟩ := hn (n + m) (Nat.le_add_right ..)
+  exact (isVectorBundleOfRank_iff.mp hr.rank).choose
+
 /-- A local index forces flatness of the ambient sheaf, with no global
 bound or quasi-coherence assumption on that sheaf. -/
 theorem HasLocalDiagonalIndex.isFlatOver (h : HasLocalDiagonalIndex P d e)
@@ -42,22 +56,9 @@ theorem HasLocalDiagonalIndex.isFlatOver (h : HasLocalDiagonalIndex P d e)
       exact (hasLocalDiagonalIndex_iff.mp h f).isFlatOver
         (fun i ↦ (pulled_mono f).comp_antitone (ha i))
         (fun i ↦ by simp only [Function.comp_apply, ← pulled_iSup, he, pulled_top])
-        (fun i n ↦ grade_rank_pulled (r := fun _ ↦ d i) (ha i) (he i) f n (fun k _ ↦ hg i k)) _
+        (fun i n ↦
+          grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) f n (fun k _ ↦ hg i k)) _
   have := isFlatOver_id_iff.mp hf
   exact IsFlatOver.of_flat π
-
-/-- On a nonempty scheme any single nonempty affine test determines the
-index. -/
-theorem HasLocalDiagonalIndex.unique [Nonempty Y] {e' : ℤ}
-    (h : HasLocalDiagonalIndex P d e) (h' : HasLocalDiagonalIndex P d e') : e = e' := by
-  obtain ⟨y⟩ := ‹Nonempty Y›
-  let j := Y.affineCover.idx y
-  let f := Y.affineCover.f j
-  obtain ⟨x, -⟩ := Y.affineCover.covers y
-  have : Nonempty (Y.affineCover.X j) := ⟨x⟩
-  exact (hasLocalDiagonalIndex_iff.mp h f).unique
-    (fun i ↦ (pulled_mono f).comp_antitone (ha i))
-    (fun i n ↦ grade_rank_pulled (r := fun _ ↦ d i) (ha i) (he i) f n (fun k _ ↦ hg i k))
-    (hasLocalDiagonalIndex_iff.mp h' f)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

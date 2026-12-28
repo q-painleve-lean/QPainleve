@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Flat.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 import TauCeti.AlgebraicGeometry.Morphisms.Flat.Basic
-public import TauCeti.AlgebraicGeometry.Sites.Fpqc
 
 /-! # Stalkwise detection of flatness by pullback -/
 
@@ -52,19 +51,6 @@ theorem flat_stalk_pullback_iff (hf : (f.stalkMap x).hom.Flat) :
 theorem IsFlatOver.pullback_id {M : Y.Modules} (h : M.IsFlatOver (𝟙 Y)) :
     ((pullback f).obj M).IsFlatOver (𝟙 X) :=
   isFlatOver_id_iff.mpr fun x ↦ flat_stalk_pullback M f x (isFlatOver_id_iff.mp h _)
-
-/-- Flatness over the local rings can be checked on any fpqc covering
-family, including families whose arrows need not all be flat. -/
-theorem isFlatOver_id_iff_of_mem_fpqcTopology {J : Type*} {Z : J → Scheme.{u}}
-    (p : ∀ j, Z j ⟶ Y) (hp : Sieve.ofArrows Z p ∈ Scheme.fpqcTopology Y) :
-    M.IsFlatOver (𝟙 Y) ↔ ∀ j, ((pullback (p j)).obj M).IsFlatOver (𝟙 (Z j)) := by
-  refine ⟨fun h j ↦ h.pullback_id (p j), fun h ↦ isFlatOver_id_iff.mpr fun y ↦ ?_⟩
-  obtain ⟨T, g, hg, hr, z, rfl⟩ :=
-    TauCeti.AlgebraicGeometry.Scheme.exists_flat_mem_range_of_mem_fpqcTopology hp y
-  apply (flat_stalk_pullback_iff M g z (Flat.stalkMap g z)).mp
-  obtain ⟨j, a, rfl⟩ := Sieve.ofArrows.exists hr
-  exact isFlatOver_id_iff.mp (IsFlatOver.of_iso ((pullbackComp a (p j)).app M)
-    ((h j).pullback_id a)) z
 
 /-- The kernel inclusion of a surjection remains monic after base change
 when its target is flat at the image points. -/

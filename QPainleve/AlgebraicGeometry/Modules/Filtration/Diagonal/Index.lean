@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Rank
 import QPainleve.Algebra.BigOperators.Finset.Int
 import QPainleve.Order.Int
 import QPainleve.AlgebraicGeometry.VectorBundle.Zero
-import TauCeti.AlgebraicGeometry.Modules.Sheaf
 
 /-! # The index condition on a system of decreasing filtrations
 
