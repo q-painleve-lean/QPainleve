@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Descent
 import TauCeti.AlgebraicGeometry.Sites.Fpqc
+import TauCeti.AlgebraicGeometry.ResidueField
 
 /-! # Joint separation is local for jointly surjective families -/
 
@@ -36,9 +37,7 @@ theorem jointlySeparated_iff_forall_pulled (hf : ∀ y : Y, ∃ j, y ∈ Set.ran
   obtain ⟨j, v, hv⟩ := hf (x u)
   obtain ⟨z, -⟩ := Scheme.Pullback.exists_preimage_pullback u v hv.symm
   let Z := Limits.pullback x (f j)
-  let L := AlgebraicClosure (Z.residueField z)
-  let a : Spec (.of L) ⟶ Z :=
-    Spec.map (CommRingCat.ofHom (algebraMap (Z.residueField z) L)) ≫ Z.fromSpecResidueField z
+  let a := Z.fromSpecAlgebraicClosure z
   let p := a ≫ pullback.fst x (f j)
   let q := a ≫ pullback.snd x (f j)
   have sq : CommSq p q x (f j) :=

@@ -58,9 +58,10 @@ theorem mapsTo_baseChangeGradeIso :
 
 /-- The comparison carries the pulled-back flag to the new flag, even over
 a nonflat base and with repeated scalar values. -/
-theorem baseChange_gradeFlag (r : Fin (n i + 1)) :
-    mapIsoToOrderIso (baseChangeGradeIso f a p hp hb ht X i) (pulled f (gradeFlag X i r)) =
+@[simp] theorem baseChange_gradeFlag (r : Fin (n i + 1)) :
+    (Subobject.map (baseChangeGradeIso f a p hp hb ht X i).hom).obj (pulled f (gradeFlag X i r)) =
       gradeFlag ((F).obj X) i r := by
+  rw [← Subobject.mapIsoToOrderIso_apply]
   unfold baseChangeGradeIso
   let P := (presentation X i).pulledPresentation f (X.property.steps.injective f i 0)
   apply (P.mapIso_preimage_eq_iff

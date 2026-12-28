@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Rank
+import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 
 /-! # The whole interval of a scalar flag
 
@@ -40,9 +41,8 @@ theorem stable :
     exact (h.graded_action 0).B_le_pullback
   · apply (existsPullbackAdj b).gc.le_iff_le.mpr
     rw [← h.last]
-    let i : Fin n := ⟨n - 1, by have := NeZero.pos n; omega⟩
-    have e : Fin.last n = i.succ := by ext; simp [i]; have := NeZero.pos n; omega
-    rw [e]
+    obtain ⟨i, e⟩ := Fin.exists_succ_eq_of_ne_zero (Fin.last_pos' (n := n)).ne'
+    rw [← e]
     exact (h.graded_action i).Z_le_pullback
 
 variable (hu : U ≤ V)
@@ -78,11 +78,7 @@ theorem interval_rank :
     have e : U = V := h.first.symm.trans h.last
     subst V
     rw [ofLE_refl, Fin.sum_univ_zero]
-    let F := FiniteLocallyFreeSheaf.FixedRank.free Y 0
-    have hz := F.obj.isZero_obj_iff_forall_rank_eq_zero.mpr F.rank_apply
-    exact (isVectorBundleOfRank Y 0).prop_of_iso
-      (hz.isoZero ≪≫ (isZero_cokernel_of_epi (𝟙 _)).isoZero.symm)
-      F.isVectorBundleOfRank_obj_obj
+    exact isVectorBundleOfRank_zero_of_isZero (isZero_cokernel_of_epi (𝟙 _))
   · have : NeZero n := ⟨hn⟩
     exact (h.on_quotient hu).total_rank
 

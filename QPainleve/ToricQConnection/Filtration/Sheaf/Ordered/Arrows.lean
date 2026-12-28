@@ -29,12 +29,12 @@ namespace RayDiagram
 
 variable {X Z : RayDiagram n A} (f : X ⟶ Z)
 
-theorem map_filtration (i : I) (k : ℤ) :
+@[simp] theorem map_filtration (i : I) (k : ℤ) :
     mapIsoToOrderIso ((Mod.forget A).mapIso f.iso) (filtration X i k) = filtration Z i k := by
   rw [filtration_def, filtration_def]
   exact f.map_step _ _
 
-theorem map_flag (i : I) (r : Fin (n i + 1)) :
+@[simp] theorem map_flag (i : I) (r : Fin (n i + 1)) :
     mapIsoToOrderIso ((Mod.forget A).mapIso f.iso) (flag X i r) = flag Z i r := by
   rw [flag_def, flag_def]
   exact f.map_step _ _

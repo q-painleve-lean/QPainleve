@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Arrows
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Interval
 
 /-! # The flag on the degree-zero quotient and its isomorphisms -/
 
@@ -66,24 +67,29 @@ theorem grade_rank :
   (X.property.flags i).interval_rank (one_le_zero X i)
 
 variable {X} {Z : Ordered j w b t d} (g : X.obj.W ≅ Z.obj.W)
-    (hp : ∀ i k, mapIsoToOrderIso ((Mod.forget A).mapIso g)
-      (filtration X.obj i k) = filtration Z.obj i k)
 
 /-- The comparison on the quotients intertwines the boundary operators,
 even before requiring that the flags correspond. -/
-theorem grade_operator_naturality [NeZero (n i)] :
+theorem grade_operator_naturality [NeZero (n i)]
+    (hp₀ : mapIsoToOrderIso ((Mod.forget A).mapIso g)
+      (filtration X.obj i 0) = filtration Z.obj i 0)
+    (hp₁ : mapIsoToOrderIso ((Mod.forget A).mapIso g)
+      (filtration X.obj i 1) = filtration Z.obj i 1) :
     let e := (presentation X i).isoInduced (presentation Z i)
-      ((Mod.forget A).mapIso g) (hp i 0) (hp i 1)
+      ((Mod.forget A).mapIso g) hp₀ hp₁
     (X.property.flags i).intervalOperator (one_le_zero X i) ≫ e.hom =
       e.hom ≫ (Z.property.flags i).intervalOperator (one_le_zero Z i) := by
   have he := (presentation X i).mapsTo_isoInduced (presentation Z i)
-    ((Mod.forget A).mapIso g) (hp i 0) (hp i 1)
+    ((Mod.forget A).mapIso g) hp₀ hp₁
   have h := ((X.property.flags i).mapsTo_intervalOperator (one_le_zero X i)).comp he
   have hg : Action.operator X.obj.W (b i) ≫ ((Mod.forget A).mapIso g).hom =
       ((Mod.forget A).mapIso g).hom ≫ Action.operator Z.obj.W (b i) :=
     Action.operator_hom g.hom (b i)
   erw [hg] at h
   exact h.unique (he.comp ((Z.property.flags i).mapsTo_intervalOperator (one_le_zero Z i)))
+
+variable (hp : ∀ i k, mapIsoToOrderIso ((Mod.forget A).mapIso g)
+      (filtration X.obj i k) = filtration Z.obj i k)
 
 /-- For an isomorphism identifying the integer filtrations, preservation of
 the flags on the quotients is exactly the condition for a unique lift. -/

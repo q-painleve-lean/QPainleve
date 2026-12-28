@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Arrows
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.BaseChange
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Comap
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Pullback
@@ -78,12 +78,12 @@ variable {Y T : Scheme.{u}} {I D : Type*} {n : I → ℕ}
     (hb : ∀ i, c i ≫ a = ε (pullback f) ≫ (pullback f).map (b i))
     (ht : ∀ i r, f.appTop (t i r) = s i r)
 
-theorem RayDiagram.filtration_mapLabelled (X : RayDiagram n A) :
+@[simp] theorem RayDiagram.filtration_mapLabelled (X : RayDiagram n A) :
     filtration ((pullback f).mapLabelled.obj X) = fun i r ↦ pulled f (filtration X i r) := by
   funext i r
   rw [filtration_def, filtration_def, mapLabelled_step]
 
-theorem RayDiagram.flag_mapLabelled (X : RayDiagram n A) (i : I) :
+@[simp] theorem RayDiagram.flag_mapLabelled (X : RayDiagram n A) (i : I) :
     flag ((pullback f).mapLabelled.obj X) i = pulled f ∘ flag X i := by
   funext r
   rw [Function.comp_apply, flag_def, flag_def, mapLabelled_step]
