@@ -73,8 +73,8 @@ dimension obstruction, even in an infinite-dimensional ambient module. -/
 theorem pow_finrank_eq_one_of_invariant : q ^ finrank R P = 1 :=
   pow_finrank_eq_one_of_twisted_commute (M := P)
     (B := B.restrict (fun _ hx ↦ hB hx)) (U := U.restrict (fun _ hx ↦ hU hx))
-    (fun x y he ↦ Subtype.ext (hb x.property y.property (congrArg Subtype.val he)))
-    (fun x y he ↦ Subtype.ext (hu x.property y.property (congrArg Subtype.val he)))
+    (Set.MapsTo.restrict_inj (show Set.MapsTo B P P from fun _ hx ↦ hB hx)).mpr hb
+    (Set.MapsTo.restrict_inj (show Set.MapsTo U P P from fun _ hx ↦ hU hx)).mpr hu
     (fun x ↦ Subtype.ext (h x x.property))
 
 /-- At a scalar of infinite order, such a submodule must vanish. -/

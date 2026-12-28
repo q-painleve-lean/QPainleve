@@ -330,7 +330,7 @@ theorem isNoetherian_iInf_iInf_of_intersectionStep (l : ι → ℤ)
     [IsNoetherian R (intersectionStep F l)] : IsNoetherian R ↥(⨅ i, ⨅ j, F i j) := by
   have hl : (⨅ i, ⨅ j, F i j) ≤ intersectionStep F l :=
     le_intersectionStep_iff F |>.mpr fun i ↦ iInf_le_of_le i (iInf_le _ (l i))
-  exact isNoetherian_of_injective _ (inclusion_injective hl)
+  exact isNoetherian_of_le hl
 
 end Translation
 

@@ -9,6 +9,7 @@ public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.LinearAlgebra.Exact
 public import TauCeti.RingTheory.Flat.Extensions
 import QPainleve.Order.Sequence
+import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-!
 # Finiteness, projectivity and flatness of successive subquotients
@@ -24,6 +25,20 @@ namespace Submodule
 open Subquotient
 
 variable {A M : Type*} [Ring A] [AddCommGroup M] [Module A M] {L N : Submodule A M}
+
+namespace Subquotient
+
+/-- View the class of an element of P modulo Q inside M / Q. -/
+noncomputable def toQuotient (P Q : Submodule A M) : P.Subquotient Q →ₗ[A] M ⧸ Q :=
+  mapQ _ _ P.subtype le_rfl
+
+@[simp] theorem toQuotient_mk (P Q : Submodule A M) (x : P) :
+    toQuotient P Q (Quotient.mk x) = Quotient.mk x.val := by rfl
+
+theorem toQuotient_injective (P Q : Submodule A M) : Function.Injective (toQuotient P Q) :=
+  (mapQ_injective_iff _ Q P.subtype le_rfl).mpr le_rfl
+
+end Subquotient
 
 /-- For a chain `N ≤ L ≤ U`, the canonical maps `L/N → U/N → U/L` form a short
 exact sequence after restriction of scalars. -/

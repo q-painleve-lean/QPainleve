@@ -41,6 +41,19 @@ theorem vanishingStep_degreeCoeff_eq_weightedLattice (R : Type*) [Semiring R]
     rw [ZMod.val_intCast, Int.emod_add_mul_ediv]
   simpa only [he] using hx (j : ZMod m) (j / m) (by rwa [he])
 
+/-- At multiples of the period every coordinate has the same lattice cutoff. -/
+theorem mem_step_mul_iff (N : ℤ) (x : V) :
+    x ∈ vanishingStep (degreeCoeff R m) (m * N) ↔ ∀ i, x i ∈ lattice R R N := by
+  rw [vanishingStep_degreeCoeff_eq_weightedLattice, mem_weightedLattice_iff_forall_mem_lattice]
+  apply forall_congr' fun i ↦ ?_
+  have hm : 0 < (m : ℚ) := by exact_mod_cast NeZero.pos m
+  have hi : (i.val : ℚ) / m < 1 := by
+    rw [div_lt_one hm]
+    exact_mod_cast i.val_lt
+  have hl : 0 ≤ (i.val : ℚ) / m := by positivity
+  rw [Int.cast_mul, Int.cast_natCast, mul_div_cancel_left₀ _ hm.ne']
+  rw [show ⌈(N : ℚ) - i.val / m⌉ = N from Int.ceil_eq_iff.mpr ⟨by linarith, by linarith⟩]
+
 /-- The signed coordinate power translates the full filtration. -/
 theorem unitX_smul_mem_step_iff (s k : ℤ) (x : V) :
     (unitX ^ k : R⸨X⸩ˣ) • x ∈ vanishingStep (degreeCoeff R m) (s + m * k) ↔

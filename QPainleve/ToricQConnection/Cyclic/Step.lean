@@ -1,0 +1,130 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Algebra.Group.OrderedMonomial.Action
+public import QPainleve.Algebra.Module.Submodule.Pointwise.Intertwine
+import QPainleve.Algebra.Group.Action.Pow
+import QPainleve.Algebra.Group.MonomialFiber
+
+/-!
+# Cyclic steps at one end
+
+The operator conditions are imposed on a lattice in the punctured
+space. They concern its images under the turn and the parameter.
+The commutation relation is a separate condition on the operators.
+In particular the cyclic steps can be transported without choosing
+a scalar presentation on the receiving space.
+-/
+
+public section
+
+open MonomialFiber
+open scoped Pointwise
+
+namespace QPainleve.ToricQConnection
+
+variable {G X : Type*} [Group G] [Preorder X] [MulAction G X]
+
+/-- The two lattice conditions for the cyclic step at slope `a/m`,
+with integral exponents for the chosen parameter. -/
+structure HasCyclicStep (z F : G) (m : ℕ) (a u v : ℤ) (L : X) : Prop where
+  /-- The parameter has degree one. -/
+  bezout : (m : ℤ) * u + a * v = 1
+  /-- The degree-zero operator preserves the lattice in both directions. -/
+  turn : (z ^ (-a) * F ^ (m : ℤ)) • L = L
+  /-- The parameter takes the lattice into itself. -/
+  step : (z ^ u * F ^ v) • L ≤ L
+
+namespace HasCyclicStep
+
+variable {p z F : G} {m : ℕ} {a u v : ℤ} {L : X} (c : HasCyclicStep z F m a u v L)
+
+include c
+
+/-- The full chain of parameter translates is decreasing. -/
+theorem antitone [CovariantClass G X HSMul.hSMul LE.le] :
+    Antitone (fun n : ℤ ↦ (z ^ u * F ^ v) ^ n • L) := by
+  apply antitone_int_of_succ_le
+  intro n
+  rw [zpow_add, zpow_one, mul_smul]
+  exact smul_mono_right _ c.step
+
+variable (hz : Commute p z) (hf : Commute p F) (h : F * z = p * z * F) (hp : p • L = L)
+
+section
+
+include hz hf h hp
+
+/-- The period is the image by the variable, even though the operators
+themselves differ by a unit and a power of the turn. -/
+theorem period : (z ^ u * F ^ v) ^ m • L = z • L := by
+  simpa using (variable_smul_parameter hz hf h hp c.bezout c.turn 0).symm
+
+/-- The cyclic conditions are independent of the chosen Bézout solution. -/
+theorem change {u' v' : ℤ} (hb : (m : ℤ) * u' + a * v' = 1) :
+    HasCyclicStep z F m a u' v' L where
+  bezout := hb
+  turn := c.turn
+  step := by
+    have e := parameter_zpow_smul_eq hz hf h hp c.bezout c.turn hb 1
+    rw [zpow_one, zpow_one] at e
+    exact e.le.trans c.step
+
+/-- A shear of the complementary coordinate preserves both lattice conditions. -/
+theorem shear (k : ℤ) :
+    HasCyclicStep z (z ^ k * F) m (a + k * m) (u - k * v) v L where
+  bezout := shear_bezout c.bezout k
+  turn := by
+    have e := ordered_shear_zpow_smul hz hf h hp (-a) (m : ℤ) k 1
+    rw [zpow_one, zpow_one, c.turn] at e
+    rwa [neg_add, ← sub_eq_add_neg]
+  step := by
+    have e := ordered_shear_zpow_smul hz hf h hp u v k 1
+    rw [zpow_one, zpow_one] at e
+    exact e.le.trans c.step
+
+end
+
+/-- A monotone map intertwining the two generators transports cyclic steps. -/
+theorem transport {H Y : Type*} [Group H] [Preorder Y] [MulAction H Y]
+    {z' F' : H} {f : X → Y} (hmono : Monotone f)
+    (ez : ∀ x, f (z • x) = z' • f x) (eF : ∀ x, f (F • x) = F' • f x) :
+    HasCyclicStep z' F' m a u v (f L) where
+  bezout := c.bezout
+  turn := by rw [← MulAction.apply_ordered_smul ez eF, c.turn]
+  step := by rw [← MulAction.apply_ordered_smul ez eF]; exact hmono c.step
+
+omit c
+
+variable {H R M N : Type*} [Group H] [Semiring R] [AddCommMonoid M] [Module R M]
+    [AddCommMonoid N] [Module R N] [DistribMulAction G M] [SMulCommClass G R M]
+    [DistribMulAction H N] {z' F' : H} {P : Submodule R M} {f : M →ₗ[R] N}
+    (d : HasCyclicStep z F m a u v P)
+    (ez : ∀ x, f (z • x) = z' • f x) (eF : ∀ x, f (F • x) = F' • f x)
+
+include d ez eF
+
+/-- The image lattice inherits the cyclic step under any intertwiner. -/
+theorem map [SMulCommClass H R N] :
+    HasCyclicStep z' F' m a u v (P.map f) :=
+  d.transport (f := fun S ↦ S.map f) (fun _ _ hle ↦ Submodule.map_mono hle)
+    (fun S ↦ (Submodule.smul_map_restrictScalars_of_forall f z' z
+      (fun x ↦ (ez x).symm) S).symm)
+    (fun S ↦ (Submodule.smul_map_restrictScalars_of_forall f F' F
+      (fun x ↦ (eF x).symm) S).symm)
+
+/-- Intersecting with the kernel of an intertwiner preserves the cyclic step. -/
+theorem inf_ker : HasCyclicStep z F m a u v (P ⊓ LinearMap.ker f) :=
+  d.transport (f := fun S ↦ S ⊓ LinearMap.ker f) (fun _ _ hle ↦ inf_le_inf hle le_rfl)
+    (fun S ↦ (LinearMap.smul_inf_ker_of_intertwines ez
+      (fun _ hx ↦ MulAction.injective z' (hx.trans (smul_zero _).symm)) S).symm)
+    (fun S ↦ (LinearMap.smul_inf_ker_of_intertwines eF
+      (fun _ hx ↦ MulAction.injective F' (hx.trans (smul_zero _).symm)) S).symm)
+
+end HasCyclicStep
+
+end QPainleve.ToricQConnection

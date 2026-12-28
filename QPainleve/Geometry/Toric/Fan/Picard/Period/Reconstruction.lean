@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Period.PairIso
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.Alignment
 public import QPainleve.Geometry.Toric.Fan.TorusAction.Orientation.Basic
 
@@ -114,7 +113,9 @@ theorem exists_iso_of_eq_period_of_matching_picard_markings
     (hρ : p (prime[c] ρ).val = D.subschemeι (A.componentGenericPoint 0))
     (hρ' : q (prime[d] ρ).val =
       E.subschemeι (B.componentGenericPoint (DihedralGroup.cycleVertexPerm act 0))) :
-    Nonempty (SignedTorelliPairIso (D := D) (E := E) A B G act) := by
+    ∃ (a : X ≅ Y) (aB : D.subscheme ≅ E.subscheme) (_ : aB.hom.IsOver S),
+      a.hom.IsOver S ∧ aB.hom ≫ E.subschemeι = D.subschemeι ≫ a.hom ∧
+      (∀ L, pullback a.hom L = G L) ∧ aB.boundaryCycleAction A B = act := by
   have : IsReduced D.subscheme :=
     (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := D.subscheme ↘ S)).isReduced
   have : IsReduced E.subscheme :=
@@ -136,8 +137,7 @@ theorem exists_iso_of_eq_period_of_matching_picard_markings
   let : a.hom.IsOver S := ⟨haOver⟩
   let hover : aB.hom.IsOver S := ⟨by
     rw [E.over_eq_subschemeι_comp, reassoc_of% haB, haOver, D.over_eq_subschemeι_comp]⟩
-  suffices hAction : aB.boundaryCycleAction A B = act from
-    ⟨SignedTorelliPairIso.ofIsos a aB haB haPic hAction⟩
+  refine ⟨a, aB, hover, inferInstance, haB, haPic, ?_⟩
   cases act with
   | r j =>
     have hsign : (1 : ℤˣ) ≠ -1 := by decide
