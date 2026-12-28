@@ -45,15 +45,6 @@ theorem mem_intermediate_iff {x : M} {A : Submodule R (P.Subquotient Q)} :
     (x : M) ∈ intermediate P Q A ↔ Quotient.mk x ∈ A := by
   simp [intermediate_def]
 
-@[simp] theorem intermediate_le_intermediate_iff {A B : Submodule R (P.Subquotient Q)} :
-    intermediate P Q A ≤ intermediate P Q B ↔ A ≤ B := by
-  rw [intermediate_def, intermediate_def, map_le_map_iff_of_injective P.subtype_injective,
-    comap_le_comap_iff_of_surjective (Q.comap P.subtype).mkQ_surjective]
-
-theorem intermediate_injective (P Q : Submodule R M) : Function.Injective (intermediate P Q) :=
-  fun _ _ he ↦ le_antisymm (intermediate_le_intermediate_iff.mp he.le)
-    (intermediate_le_intermediate_iff.mp he.ge)
-
 @[simp] theorem intermediate_bot (P Q : Submodule R M) :
     intermediate P Q ⊥ = P ⊓ Q := by
   rw [intermediate, comap_bot, ker_mkQ, map_comap_subtype]

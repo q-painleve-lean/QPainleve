@@ -64,14 +64,24 @@ theorem map_eq_smul_id (hQ : Q ≤ Q.comap T) (i : Fin n) :
 /-- Each stage is pure inside the last stage, even when the latter
 is not pure in the ambient module. -/
 theorem isPure_inclusion (j : Fin (n + 1)) : (inclusion (H.mem_Icc j).2).IsPure := by
-  induction j using Fin.reverseInduction with
-  | last =>
-    suffices ∀ h : F (Fin.last n) ≤ P, (inclusion h).IsPure from this _
-    rw [H.last]
-    exact fun _ ↦ LinearMap.isPure_id R P
-  | cast i ih =>
-    have := H.projective i
-    exact ih.comp (isPure_inclusion_of_flat_subquotient (H.monotone (Fin.castSucc_le_succ i)))
+  let L (k : ℕ) := F ⟨n - k, by omega⟩
+  have hs (i : ℕ) (hi : i < n - j.val) :
+      L i = F (Fin.succ ⟨n - (i + 1), by omega⟩) :=
+    congrArg F (Fin.ext (by simp; omega))
+  have hf := flat_subquotient_flag (R := R) L (n - j.val)
+    (fun i hi ↦ H.monotone (show (⟨n - (i + 1), by omega⟩ : Fin (n + 1)) ≤
+      ⟨n - i, by omega⟩ from Fin.mk_le_mk.mpr (by omega))) (by
+        intro i hi
+        rw [hs i hi]
+        have := H.projective ⟨n - (i + 1), by omega⟩
+        exact inferInstanceAs (Module.Flat R
+          ((F (Fin.succ ⟨n - (i + 1), by omega⟩)).Subquotient
+            (F (Fin.castSucc ⟨n - (i + 1), by omega⟩)))))
+  have h₀ : L 0 = P := H.last
+  have hj : L (n - j.val) = F j := congrArg F (Fin.ext (by simp; omega))
+  rw [h₀, hj] at hf
+  have := hf.2
+  exact isPure_inclusion_of_flat_subquotient _
 
 /-- Transport the bundle and rank tests along equivalences of the
 successive quotients. The scalar identities can be checked directly on

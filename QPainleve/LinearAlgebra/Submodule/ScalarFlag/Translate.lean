@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Twist
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Transport
 import QPainleve.LinearAlgebra.End.TwistedCommute
+public import TauCeti.Algebra.Group.Action.Pow
 
 /-!
 # Translating scalar flags along a filtration
@@ -25,7 +26,11 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {P : ℤ → Submodule R M} {U : M ≃ₗ[R] M}
     (hu : ∀ i, (P i).map U.toLinearMap = P (i + 1))
 
+open scoped Pointwise
+
 namespace Subquotient
+
+local notation "shift" => TauCeti.zpow_smul_eq_add_zsmul (g := U) (c := P) (t := 1) hu
 
 variable {n : ℕ} {c : Fin n → R} {d : Fin n → ℕ} {q : Rˣ}
     {A : Fin (n + 1) → Submodule R ((P 0).Subquotient (P 1))}
@@ -37,20 +42,20 @@ theorem isScalarFlag_map_zpow {B : Module.End R M}
     (H : IsScalarFlag (map B (hb 0) (hb 1)) c d ⊥ ⊤ A) (l : ℤ) :
     IsScalarFlag (map B (hb l) (hb (l + 1))) (fun i ↦ (↑(q ^ l) : R) * c i) d ⊥ ⊤
       (fun j ↦ (A j).map (congr (U ^ l)
-        ((map_zpow_eq_add hu l 0).trans (congrArg P (add_zero l)))
-        (map_zpow_eq_add hu l 1)).toLinearMap) := by
-  have hu₀ := (map_zpow_eq_add hu l 0).trans (congrArg P (add_zero l))
+        (by simpa using! shift l 0)
+        (by simpa [add_comm] using! shift l 1)).toLinearMap) := by
+  have hu₀ : (P 0).map (U ^ l).toLinearMap = P l := by simpa using! shift l 0
   have hw (x : M) : U (B x) = (↑q⁻¹ : R) • B (U x) := by
     rw [h, smul_smul, Units.inv_mul, one_smul]
   have hl (x : M) : B ((U ^ l) x) = (↑(q ^ l) : R) • (U ^ l) (B x) := by
     rw [LinearEquiv.zpow_apply_eq_smul_of_apply_eq_smul hw, inv_zpow,
       smul_smul, Units.mul_inv, one_smul]
   have hm := H.map (T' := map B (hb l) (hb (l + 1)))
-    (congr (U ^ l) hu₀ (map_zpow_eq_add hu l 1)) (u := (↑(q ^ l) : R))
+    (congr (U ^ l) hu₀ (by simpa [add_comm] using! shift l 1)) (u := (↑(q ^ l) : R))
     (by
       intro y
       obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ y
-      rw [congr_mk, map_mk, map_mk, congr_mk, ← Quotient.mk_smul]
+      erw [congr_mk, map_mk, map_mk, congr_mk, ← Quotient.mk_smul]
       exact congrArg Quotient.mk (Subtype.ext (hl x)))
   rwa [Submodule.map_bot, Submodule.map_top, LinearEquiv.range] at hm
 
@@ -67,8 +72,8 @@ theorem map_zpow_eq_of_twist {B V : M ≃ₗ[R] M}
         ((map_zpow_eq_add_of_twist hu hb hr he l 0).trans (congrArg P (add_zero l)))
         (map_zpow_eq_add_of_twist hu hb hr he l 1)).toLinearMap =
       (A j).map (congr (U ^ l)
-        ((map_zpow_eq_add hu l 0).trans (congrArg P (add_zero l)))
-        (map_zpow_eq_add hu l 1)).toLinearMap := by
+        (by simpa using! shift l 0)
+        (by simpa [add_comm] using! shift l 1)).toLinearMap := by
   exact map_congr_zpow_eq_of_twist q.isUnit h hr he (hb 0) (hb 1) _ _ _ _
     (H.map_eq_self (by rw [Submodule.map_bot]) hc j)
 

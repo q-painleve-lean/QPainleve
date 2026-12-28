@@ -47,21 +47,16 @@ theorem zpow_smul_eq_of_twist {B U V : M ≃ₗ[R] M} {q r : R} (hq : IsUnit q)
     exact smul_eq_of_twist hr hv hi
   simpa using TauCeti.zpow_smul_eq_add_zsmul (c := fun i : ℤ ↦ U ^ i • P) hs l 0
 
-/-- An automorphism shifting a family by one translates it under all integer powers. -/
-theorem map_zpow_eq_add {P : ℤ → Submodule R M} {U : M ≃ₗ[R] M}
-    (hu : ∀ i, (P i).map U.toLinearMap = P (i + 1)) (l i : ℤ) :
-    (P i).map (U ^ l).toLinearMap = P (l + i) := by
-  change U ^ l • P i = _
-  simpa only [smul_eq_mul, mul_one, add_comm i] using
-    TauCeti.zpow_smul_eq_add_zsmul (g := U) (c := P) (t := 1) hu l i
-
 /-- The modified automorphism has the same degree on every stage. -/
 theorem map_zpow_eq_add_of_twist {B U V : M ≃ₗ[R] M} {P : ℤ → Submodule R M} {r : R}
     (hu : ∀ i, (P i).map U.toLinearMap = P (i + 1))
     (hb : ∀ i, (P i).map B.toLinearMap = P i) (hr : IsUnit r) {k : ℤ}
     (hv : ∀ x, V x = r • U ((B ^ k) x)) (l i : ℤ) :
     (P i).map (V ^ l).toLinearMap = P (l + i) := by
-  apply map_zpow_eq_add (U := V) _ l i
+  change V ^ l • P i = _
+  suffices hs : ∀ j, V • P j = P (j + 1) by
+    simpa only [smul_eq_mul, mul_one, add_comm i] using
+      TauCeti.zpow_smul_eq_add_zsmul (g := V) (c := P) (t := 1) hs l i
   intro j
   exact (smul_eq_of_twist (B := B) (V := V) (U := U) (k := k) (L := P j) hr hv (hb j)).trans (hu j)
 
