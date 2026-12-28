@@ -273,7 +273,7 @@ theorem weaken_shift {l : I → ℤ} (hl : l ⬝ᵥ d.val = 0) (U : Over B) :
       (fun u ↦ (admissible_shiftCenters_iff hl u).mpr) U ⋙ weaken k o v d h U =
       weaken k o v d h U ⋙ periodShiftConfiguration k o v d r d l
       (fun u ↦ (admissible_shiftCenters_iff hl u).mpr) U := by
-  unfold periodShiftConfiguration weaken
+  simp only [periodShiftConfiguration_eq_postcomp, weaken]
   rw [← TorsorWithMap.postcomp_comp, ← TorsorWithMap.postcomp_comp,
     weakenAction_shift k o v d h hl]
 

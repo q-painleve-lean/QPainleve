@@ -38,7 +38,7 @@ local notation "pres" => admissible_reflection hα
   (relationReflection_labelDifference_of_eq v h hne hd)
   (isCorootLift_labelDifference v (Classical.choice ‹Nonempty (Module.Basis (Fin 2) ℤ N)›) h) hr
 local notation "A'" => Functor.obj
-  (periodShiftConfiguration k o v d roots α (Subtype.val α) (pres) U) A
+  (TorsorWithMap.postcomp (periodShiftAction k o v d roots α (Subtype.val α) (pres)) U) A
 local notation "P" => A.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward
 local notation "z" => centerTuple k o v d roots A
 

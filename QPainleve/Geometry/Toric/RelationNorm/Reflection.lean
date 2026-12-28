@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.RelationNorm.Intersection
 public import QPainleve.Geometry.Toric.RelationNorm.Roots
 public import Mathlib.LinearAlgebra.Reflection
+import Mathlib.LinearAlgebra.RootSystem.OfBilinear
 
 /-! # Integral reflections on the lattice of relations -/
 
@@ -49,11 +50,25 @@ theorem relationReflection_apply (x : K) :
 
 @[simp] theorem relationIntersectionForm_reflection (x y : K) :
     relationIntersectionForm b v (s x) (s y) = relationIntersectionForm b v x y := by
-  rw [relationReflection_apply v hα b, relationReflection_apply v hα b]
-  simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
-    relationIntersectionForm_self, (mem_relationRoots_iff v b _).mp hα,
-    (isSymm_relationIntersectionForm b v).eq x α]
-  ring
+  rw [relationIntersectionForm_eq (Classical.choice hN) v b]
+  have he : B α α = -2 := by
+    rw [relationIntersectionForm_self, (mem_relationRoots_iff v _ _).mp hα]
+  have hr := LinearMap.IsReflective.of_dvd_two (B) (x := α) (by rw [he]; simp)
+  have hc : LinearMap.IsReflective.coroot (B) hr = -(B) α := by
+    ext z
+    have h := LinearMap.IsReflective.apply_self_mul_coroot_apply (B) hr (y := z)
+    rw [he] at h
+    rw [LinearMap.neg_apply]
+    omega
+  have hs : Module.reflection (LinearMap.IsReflective.coroot_apply_self (B) hr) = s := by
+    apply LinearEquiv.ext
+    intro z
+    rw [Module.reflection_apply, hc, LinearMap.neg_apply, neg_smul, sub_neg_eq_add,
+      relationReflection_apply v hα (Classical.choice hN)]
+  rw [← hs]
+  exact LinearMap.IsReflective.isOrthogonal_reflection (B) hr
+    (LinearMap.BilinForm.isSymm_iff.mp (isSymm_relationIntersectionForm (Classical.choice hN) v))
+    x y
 
 theorem relationNorm_reflection (x : K) : relationNorm b v (s x) = relationNorm b v x := by
   simpa only [relationIntersectionForm_self, neg_inj] using
