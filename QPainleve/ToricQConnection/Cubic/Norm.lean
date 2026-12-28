@@ -35,7 +35,7 @@ theorem algebra_norm (k : R) :
   rw [AdjoinRoot.norm_mk_eq_resultant_of_natDegree_le P.monic_polynomial
       (n := 1) natDegree_linear_le, natDegree_polynomial, norm_def]
   rw [resultant_C_mul_X_add_C_right]
-  simp [Finset.sum_range_succ]
+  simp [Finset.sum_range_succ, polynomial_eq_toPoly]
   ring
 
 end QPainleve.ToricQConnection.Cubic.Equation

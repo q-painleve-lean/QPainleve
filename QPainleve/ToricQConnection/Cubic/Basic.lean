@@ -85,22 +85,6 @@ theorem monic_polynomial : P.polynomial.Monic := Cubic.monic_of_a_eq_one'
 @[simp] theorem natDegree_polynomial [Nontrivial R] : P.polynomial.natDegree = 3 :=
   Cubic.natDegree_of_a_ne_zero' one_ne_zero
 
-@[simp] theorem coeff_zero_polynomial :
-    P.polynomial.coeff 0 = ((degreeLTEquiv R 4).symm P.c).val :=
-  Cubic.coeff_eq_d
-
-@[simp] theorem coeff_one_polynomial :
-    P.polynomial.coeff 1 = ((degreeLTEquiv R 3).symm P.b).val :=
-  Cubic.coeff_eq_c
-
-@[simp] theorem coeff_two_polynomial :
-    P.polynomial.coeff 2 = ((degreeLTEquiv R 2).symm P.a).val :=
-  Cubic.coeff_eq_b
-
-@[simp] theorem coeff_three_polynomial :
-    P.polynomial.coeff 3 = 1 :=
-  Cubic.coeff_eq_a
-
 /-- The spectral equation can be recovered from its polynomial. -/
 theorem polynomial_injective : Function.Injective (polynomial (R := R)) := by
   intro P Q h
