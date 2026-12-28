@@ -7,50 +7,14 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 
-/-! # Membership in a translated step -/
+/-! # Extending equivariant rows and translating opposite cuts -/
 
 public section
 
 open scoped Pointwise
 open Module Multiplicative TauCeti TwistedMonoidAlgebra
 
-namespace QPainleve.IntegralTorus.IsRayEquivariant
-
-variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {R A M : Type*} [CommSemiring R] {q : Rˣ}
-    [Semiring A] [Algebra R A] [AddCommMonoid M] [Module R M] [Module A M]
-    [IsScalarTower R A M] {a : OrientedTorus o h q →ₐ[R] A} {v : N}
-    {P : ℤ → Submodule R M} (hp : IsRayEquivariant a v P)
-
-include hp
-
-/-- A monomial reflects membership in the step it translates. -/
-theorem smul_mem_iff (m : Dual ℤ N) (n : ℤ) (x : M) :
-    a (of (ofAdd m)) • x ∈ P (n + m v) ↔ x ∈ P n := by
-  rw [← (isRayEquivariant_def _ _ _).mp hp m n]
-  rw [← SetLike.mem_coe, Submodule.coe_pointwise_smul, ← SetLike.mem_coe (p := P n)]
-  have hu := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).map a
-  exact Function.Injective.mem_set_image (hu.isSMulRegular M)
-
-/-- Every monomial preserves the intersection of a row. -/
-theorem smul_mem_iInf (m : Dual ℤ N) {x : M} (hx : x ∈ ⨅ n, P n) :
-    a (of (ofAdd m)) • x ∈ ⨅ n, P n := by
-  refine (Submodule.mem_iInf _).mpr fun n ↦ ?_
-  simpa only [sub_add_cancel] using (hp.smul_mem_iff m (n - m v) x).mpr
-    ((Submodule.mem_iInf _).mp hx _)
-
-end QPainleve.IntegralTorus.IsRayEquivariant
-
 namespace QPainleve.IntegralTorus
-
-/-- For an endomorphism action, the image of a step is its translate. -/
-theorem IsRayEquivariant.map_eq {N : Type*} [AddCommGroup N] [Free ℤ N]
-    {o : Orientation ℤ N (Fin 2)} {h : finrank ℤ N = 2}
-    {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M] {q : Rˣ}
-    {a : OrientedTorus o h q →ₐ[R] Module.End R M} {u : N} {L : ℤ → Submodule R M}
-    (hp : IsRayEquivariant a u L) (m : Dual ℤ N) (r : ℤ) :
-    (L r).map (a (of (ofAdd m))) = L (r + m u) :=
-  (isRayEquivariant_def _ _ _).mp hp m r
 
 variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     {h : finrank ℤ N = 2} {R A M : Type*} [CommSemiring R] {q : Rˣ}

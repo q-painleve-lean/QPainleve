@@ -44,8 +44,8 @@ theorem sup_opposite_eq_top
     by_cases hn : ∃ j, v j = -v i
     · obtain ⟨j, hj⟩ := hn
       rw [← hj, hv.extend_apply]
-      apply hs.eq_top_of_forall_basis_map_le hi (TwistedMonoidAlgebra.basis K _
-        (orientedFactor o h q))
+      apply hs.eq_top_of_span_eq_top_of_forall_map_le hi (TwistedMonoidAlgebra.basis K _
+        (orientedFactor o h q)).span_eq
       intro m
       rw [TwistedMonoidAlgebra.basis_apply, ← ofAdd_toAdd m]
       by_cases hm : r ≤ m.toAdd (v i)

@@ -12,7 +12,7 @@ import TauCeti.Algebra.Module.Submodule.GroupAction
 
 public section
 
-open LinearMap Module
+open LinearMap
 
 namespace Submodule.IsIndexStable
 
@@ -20,13 +20,14 @@ variable {ι β K B M : Type*} [Field K] [Semiring B] [Algebra K B]
     [AddCommGroup M] [Module K M] {A : B →ₐ[K] Module.End K M}
     {P : ι → Submodule K M}
 
-/-- Suppose each member of an algebra basis sends at least one step into
+/-- Suppose each member of a spanning family of the algebra sends at least one step into
 a fixed subspace. At positive index the subspace must be the whole space.
-Different basis elements can use different steps. -/
-theorem eq_top_of_forall_basis_map_le
+Different generators can use different steps. -/
+theorem eq_top_of_span_eq_top_of_forall_map_le
     [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ mkQ (P i)))]
     (hp : IsIndexStable (fun a ↦ A a) P)
-    (hi : 0 < (LinearMap.pi fun i ↦ mkQ (P i)).index) (b : Basis β K B)
+    (hi : 0 < (LinearMap.pi fun i ↦ mkQ (P i)).index)
+    {b : β → B} (hb : span K (Set.range b) = ⊤)
     {V : Submodule K M} (h : ∀ j, ∃ i, (P i).map (A (b j)) ≤ V) : V = ⊤ := by
   let : Module B M := Module.compHom M A.toRingHom
   have : SMulCommClass B K M := ⟨fun a c x ↦ map_smul (A a) c x⟩
@@ -43,8 +44,8 @@ theorem eq_top_of_forall_basis_map_le
   rw [mem_invariantCore]
   let L : B →ₗ[K] M := A.toLinearMap.flip x
   suffices V.comap L = ⊤ from fun a ↦ show a ∈ V.comap L from this.symm ▸ mem_top
-  rw [eq_top_iff_forall_basis_mem b]
-  intro j
+  rw [eq_top_iff, ← hb, span_le]
+  rintro _ ⟨j, rfl⟩
   obtain ⟨i, hi⟩ := h j
   obtain ⟨y, hy, he⟩ := (mem_iInf _).mp hmem i
   have hxy : x - y ∈ S := by

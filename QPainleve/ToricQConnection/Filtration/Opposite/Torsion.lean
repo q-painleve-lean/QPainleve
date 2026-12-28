@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Opposite.Orbit
 public import QPainleve.LinearAlgebra.Orientation.Primitive
-public import QPainleve.Algebra.Module.Filtration.Orbit.LocallyFinite
+public import QPainleve.Algebra.QuantumTorus.Ray.LocallyFinite
 
 /-! # Torsion freeness of the vertical intersections -/
 
@@ -27,14 +27,6 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
     (hs : IsIndexStable (fun c ↦ a c) (fun i ↦ P i 0))
 
 local notation "F" => Function.extend v P (fun _ ↦ ⊤)
-
-/-- Polynomial torsion for a monomial of nonzero degree belongs to
-the intersection of the entire row. -/
-theorem IsRayEquivariant.locallyFiniteSubmodule_le_iInf {u : N} {L : ℤ → Submodule K M}
-    (hp : IsRayEquivariant a u L) (hl : Antitone L) (hex : ⨆ n, L n = ⊤)
-    {x : Dual ℤ N} (hx : x u ≠ 0) :
-    (a (of (ofAdd x))).locallyFiniteSubmodule ≤ ⨅ n, L n :=
-  Module.End.locallyFiniteSubmodule_le_iInf_of_shift hl hex (hp.smul_mem_iff x) hx
 
 variable [Finite ι] {x : Dual ℤ N} {w : N}
 

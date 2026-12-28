@@ -53,8 +53,9 @@ theorem surjective_orbit_of_mem_opposite
       have hz := mem_map_of_mem (f := a (of (ofAdd m))) (h0 i)
       rw [(he i).map_eq, zero_add] at hz
       exact hi (ha i h hz)
-  refine hs.surjective_of_forall_basis_mem
-    (TwistedMonoidAlgebra.basis K _ (orientedFactor o h q)) ((mem_iInf _).mpr h0) hne ?_
+  refine hs.surjective_of_span_eq_top_of_forall_mem
+    (TwistedMonoidAlgebra.basis K _ (orientedFactor o h q)).span_eq
+    ((mem_iInf _).mpr h0) hne ?_
   intro m i
   rw [TwistedMonoidAlgebra.basis_apply]
   refine or_iff_not_imp_left.mpr fun hi j hji ↦ ?_

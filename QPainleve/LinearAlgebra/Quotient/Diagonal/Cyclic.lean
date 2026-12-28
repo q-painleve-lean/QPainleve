@@ -7,12 +7,13 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Intersection
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Independent
+import TauCeti.LinearAlgebra.Span.Basic
 
 /-! # Cyclic vectors forced by index stability -/
 
 public section
 
-open LinearMap Module
+open LinearMap
 
 namespace Submodule.IsIndexStable
 
@@ -21,9 +22,10 @@ variable {ι β K B M : Type*} [Field K] [Semiring B] [Algebra K B]
     {P : ι → Submodule K M} [Finite ι]
 
 /-- A nonzero vector common to all steps is cyclic if every translate
-by an algebra basis vector lies in all but at most one step. -/
-theorem surjective_of_forall_basis_mem
-    (hp : IsIndexStable (fun a ↦ A a) P) (b : Basis β K B) {x : M}
+by a member of a spanning family lies in all but at most one step. -/
+theorem surjective_of_span_eq_top_of_forall_mem
+    (hp : IsIndexStable (fun a ↦ A a) P)
+    {b : β → B} (hb : span K (Set.range b) = ⊤) {x : M}
     (hx : x ∈ ⨅ i, P i) (hn : x ≠ 0)
     (h : ∀ k i, A (b k) x ∈ P i ∨ ∀ j, j ≠ i → A (b k) x ∈ P j) :
     Function.Surjective fun a ↦ A a x := by
@@ -38,6 +40,8 @@ theorem surjective_of_forall_basis_mem
   have he : x ∈ range L := ⟨1, by simp [L]⟩
   refine range_eq_top.mp (hp.eq_top_of_surjective_pi_mkQ hs
     ((Submodule.ne_bot_iff _).mpr ⟨x, ⟨he, hx⟩, hn⟩) ?_)
-  exact surjective_pi_mkQ_of_basis _ b L.surjective_rangeRestrict h
+  refine surjective_pi_mkQ_of_span_eq_top _ (x := L.rangeRestrict ∘ b) ?_ h
+  rw [Set.range_comp]
+  exact span_image_eq_top_of_surjective hb L.surjective_rangeRestrict
 
 end Submodule.IsIndexStable
