@@ -59,11 +59,12 @@ variable [Ring R] [AddCommGroup M] [Module R M] {F : ι → ℤ → Submodule R 
 
 include ha hex in
 /-- Finite generation of the cokernel at one tuple of bounds suffices
-for surjectivity at a common lower bound. -/
+for surjectivity at a common bound below the given tuple. -/
 theorem exists_surjective_pi_mkQ (c : ι → ℤ)
     [Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸
       LinearMap.range (filtrationDiagonal F c))] :
-    ∃ n : ℕ, Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))) := by
+    ∃ n : ℕ, (fun _ ↦ -(n : ℤ)) ≤ c ∧
+      Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))) := by
   simp only [filtrationDiagonal_def] at *
   let Q i := F i (c i)
   let D := filtrationDiagonal F c
@@ -80,9 +81,10 @@ theorem exists_surjective_pi_mkQ (c : ι → ℤ)
     (show Monotone (fun n ↦ (A n).map f) from fun _ _ h ↦ map_mono (hm h)).directed_le he.ge
   obtain ⟨l, hl⟩ := Finite.bddBelow_range c
   let m := max n (-l).toNat
-  have hle (i : ι) : Q i ≤ F i (-(m : ℤ)) :=
-    ha i ((show -(m : ℤ) ≤ l by dsimp [m]; omega).trans (hl (Set.mem_range_self i)))
-  refine ⟨m, fun y ↦ ?_⟩
+  have hmc : (fun _ ↦ -(m : ℤ)) ≤ c :=
+    fun i ↦ (show -(m : ℤ) ≤ l by dsimp [m]; omega).trans (hl (Set.mem_range_self i))
+  have hle (i : ι) : Q i ≤ F i (-(m : ℤ)) := ha i (hmc i)
+  refine ⟨m, hmc, fun y ↦ ?_⟩
   choose z hz using fun i ↦ Quotient.mk_surjective _ (y i)
   obtain ⟨w, hw, hwe⟩ := hn (mem_top (x := f z))
   have hd : (fun i ↦ (Q i).mkQ (z i)) - (fun i ↦ (Q i).mkQ (w i)) ∈ LinearMap.range D :=

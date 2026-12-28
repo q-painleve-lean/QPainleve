@@ -14,10 +14,10 @@ public import QPainleve.Algebra.Module.Filtration.Interval
 # Index of the diagonal of a family of filtrations
 
 For exhaustive decreasing filtrations with finite grades of constant
-dimension, the kernel and cokernel at zero are finite-dimensional with
-index e exactly when some common lower bound gives a surjective diagonal
-with the predicted kernel dimension. This computes the index at every
-tuple, including bounds at which both cohomology groups are nonzero.
+dimension, the kernel and cokernel at a cut c are finite-dimensional with
+index e minus the weighted sum of the bounds exactly when some common
+lower bound gives a surjective diagonal with the predicted kernel dimension.
+This includes bounds at which both cohomology groups are nonzero.
 -/
 
 public section
@@ -104,46 +104,46 @@ theorem index_filtrationDiagonal_weighted {b : ι → ℤ}
   ring
 
 include ha hf hd in
-/-- Field criterion at the zero tuple, with arbitrary prescribed index.
+/-- Field criterion at any cut, with arbitrary prescribed index.
 The reverse implication only uses the common lower bound. -/
-theorem index_filtrationDiagonal_zero_iff (hex : ∀ i, ⨆ j, F i j = ⊤) :
-    (Module.Finite K (intersectionStep F 0) ∧
-      Module.Finite K ((∀ i, M ⧸ F i 0) ⧸ LinearMap.range (filtrationDiagonal F 0)) ∧
-      (filtrationDiagonal F 0).index = e) ↔
-    ∃ n : ℕ, Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))) ∧
+theorem index_filtrationDiagonal_iff (hex : ∀ i, ⨆ j, F i j = ⊤) (c : ι → ℤ) :
+    (Module.Finite K (intersectionStep F c) ∧
+      Module.Finite K ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) ∧
+      (filtrationDiagonal F c).index = e - ∑ i, c i * (d i : ℤ)) ↔
+    ∃ n : ℕ, (fun _ ↦ -(n : ℤ)) ≤ c ∧
+      Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))) ∧
       Module.Finite K (intersectionStep F (fun _ ↦ -(n : ℤ))) ∧
       (finrank K (intersectionStep F (fun _ ↦ -(n : ℤ))) : ℤ) =
         e + n * ∑ i, (d i : ℤ) := by
   have he (n : ℕ) (hs : Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))))
       (hn : Module.Finite K (intersectionStep F (fun _ ↦ -(n : ℤ)))) :
-      (filtrationDiagonal F 0).index = e ↔
+      (filtrationDiagonal F c).index = e - (∑ i, c i * (d i : ℤ)) ↔
         (finrank K (intersectionStep F (fun _ ↦ -(n : ℤ))) : ℤ) =
           e + n * ∑ i, (d i : ℤ) := by
     have hq : Module.Finite K ((∀ i, M ⧸ F i (-(n : ℤ))) ⧸
         LinearMap.range (filtrationDiagonal F (fun _ ↦ -(n : ℤ)))) := by
       rw [range_eq_top.mpr hs]
       infer_instance
-    rw [index_filtrationDiagonal_weighted ha hf hd hn hq 0, index_of_surjective hs,
-      ker_filtrationDiagonal, sub_eq_iff_eq_add, Finset.mul_sum]
-    simp
-  have ht (n : ℕ) (i : ι) :=
+    rw [index_filtrationDiagonal_weighted ha hf hd hn hq c, index_of_surjective hs,
+      ker_filtrationDiagonal, Finset.mul_sum]
+    simp only [sub_neg_eq_add, add_mul, Finset.sum_add_distrib]
+    omega
+  have ht (n : ℕ) (hle : (fun _ ↦ -(n : ℤ)) ≤ c) (i : ι) :=
     finite_filtrationInterval (F := F i) (fun _ _ _ ↦ ha i (by omega))
-      (show -(n : ℤ) ≤ 0 by simp) (fun j _ _ ↦ hf i j)
+      (hle i) (fun j _ _ ↦ hf i j)
   constructor
-  · rintro ⟨h0, hc, hi⟩
-    obtain ⟨n, hs⟩ := exists_surjective_pi_mkQ ha hex 0
-    have hn := finite_intersectionStep_of_le ha
-      (show (fun _ ↦ -(n : ℤ)) ≤ (0 : ι → ℤ) from fun _ ↦ by simp)
-      (fun i ↦ by have := ht n i; infer_instance) h0
-    exact ⟨n, hs, hn, (he n hs hn).mp hi⟩
-  · rintro ⟨n, hs, hn, hi⟩
+  · rintro ⟨hb, hc, hi⟩
+    obtain ⟨n, hle, hs⟩ := exists_surjective_pi_mkQ ha hex c
+    have hn := finite_intersectionStep_of_le ha hle
+      (fun i ↦ by have := ht n hle i; infer_instance) hb
+    exact ⟨n, hle, hs, hn, (he n hs hn).mp hi⟩
+  · rintro ⟨n, hle, hs, hn, hi⟩
     have hq : Module.Finite K ((∀ i, M ⧸ F i (-(n : ℤ))) ⧸
         LinearMap.range (filtrationDiagonal F (fun _ ↦ -(n : ℤ)))) := by
       rw [range_eq_top.mpr hs]
       infer_instance
-    have hle : (fun _ ↦ -(n : ℤ)) ≤ (0 : ι → ℤ) := fun _ ↦ by simp
-    have h0 := finite_intersectionStep_of_ge ha hle
-    have hc := finite_cokernel_filtrationDiagonal_of_le ha hle (ht n) hq
-    exact ⟨h0, hc, (he n hs hn).mpr hi⟩
+    have hb := finite_intersectionStep_of_ge ha hle
+    have hc := finite_cokernel_filtrationDiagonal_of_le ha hle (ht n hle) hq
+    exact ⟨hb, hc, (he n hs hn).mpr hi⟩
 
 end Submodule

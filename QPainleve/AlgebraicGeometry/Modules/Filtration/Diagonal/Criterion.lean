@@ -1,0 +1,73 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Index
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Index
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Field
+import QPainleve.Algebra.Category.ModuleCat.Functor.Subobject
+import QPainleve.Order.Int
+
+/-! # The sheaf index condition over a field in terms of any single cut -/
+
+public noncomputable section
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Subobject
+open Submodule (filtrationDiagonal intersectionStep)
+
+universe u
+
+namespace AlgebraicGeometry.Scheme.Modules.Filtration
+
+variable {K : Type u} [Field K] {M : (Spec (.of K)).Modules}
+    {I : Type*} [Fintype I] {P : I → ℤ → Subobject M} {d : I → ℕ} {e : ℤ}
+
+local notation "G" => moduleSpecΓFunctor (R := CommRingCat.of K)
+local notation "F" => fun i n ↦
+  LinearMap.range (ModuleCat.Hom.hom (CategoryTheory.Functor.map G (Subobject.arrow (P i n))))
+
+variable (ha : ∀ i, Antitone (P i)) (hg : ∀ i n, isVectorBundleOfRank (Spec (.of K)) (d i)
+    (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
+
+include ha hg
+
+/-- At a field point the sheaf condition on the common lower bound
+is equivalent to a linear finite-defect condition at any specified cut.
+In particular the zero cut computes the given index, whether or not its
+own diagonal is surjective. -/
+theorem hasDiagonalIndex_iff_section_index (hex : ∀ i, ⨆ n, P i n = ⊤) (c : I → ℤ) :
+    HasDiagonalIndex P d e ↔
+      Module.Finite K (intersectionStep (F) c) ∧
+      Module.Finite K ((∀ i, (G).obj M ⧸ (F) i (c i)) ⧸
+        LinearMap.range (filtrationDiagonal (F) c)) ∧
+      (filtrationDiagonal (F) c).index = e - ∑ i, c i * (d i : ℤ) := by
+  have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
+  have hF (i : I) : Antitone ((F) i) := by
+    simpa only [Function.comp_def, CategoryTheory.Functor.subobjectRangeOrderIso_apply] using
+      ((G).subobjectRangeOrderIso M).monotone.comp_antitone (ha i)
+  have ht (i : I) : ⨆ n, (F) i n = ⊤ := by
+    simpa only [OrderIso.map_iSup, CategoryTheory.Functor.subobjectRangeOrderIso_apply,
+      OrderIso.map_top] using congrArg ((G).subobjectRangeOrderIso M) (hex i)
+  have hd i n := (isVectorBundleOfRank_interval_iff _ _).mp (hg i n)
+  rw [Submodule.index_filtrationDiagonal_iff hF (fun i n ↦ (hd i n).1)
+    (d := d) (fun i n ↦ (hd i n).2) ht c]
+  simp only [Submodule.filtrationDiagonal_def]
+  constructor
+  · intro h
+    obtain ⟨a, ha'⟩ := h.eventually_uniform ha hg
+    obtain ⟨b, hb⟩ := Int.exists_uniform_lower c
+    obtain ⟨r, hr, hir⟩ := ha' (max a b) (le_max_left _ _)
+    rw [hasDiagonalRank_iff_moduleSpecΓ, Submodule.hasDiagonalRank_iff_finrank,
+      ← Submodule.intersectionStep_def (F) (fun _ ↦ -((max a b : ℕ) : ℤ))] at hr
+    exact ⟨max a b, fun i ↦ le_trans (by dsimp; omega) (hb i), hr.1, hr.2.1, hr.2.2.symm ▸ hir⟩
+  · rintro ⟨n, -, hs, hf, he⟩
+    refine hasDiagonalIndex_iff.mpr ⟨n, _, ?_, he⟩
+    rw [hasDiagonalRank_iff_moduleSpecΓ, Submodule.hasDiagonalRank_iff_finrank,
+      ← Submodule.intersectionStep_def (F) (fun _ ↦ -(n : ℤ))]
+    exact ⟨hs, hf, rfl⟩
+
+end AlgebraicGeometry.Scheme.Modules.Filtration
