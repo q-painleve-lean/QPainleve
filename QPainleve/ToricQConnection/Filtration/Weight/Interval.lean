@@ -32,12 +32,6 @@ variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
     (H : HasWeightFiltration.{w} a wgt β p d q P)
 
 include H in
-/-- Each section acts with the prescribed degree at each label. -/
-theorem le_comap_action {l : Λ} (b : L l) (i : ι) (n : ℤ) :
-    P i n ≤ (P i (n + wgt l i)).comap (a l b) :=
-  fun _ hx ↦ map₂_le.mp (H.homogeneous l i n).le b trivial _ hx
-
-include H in
 /-- Exhaustiveness at one label and the full image condition already give
 surjectivity on the ambient module. -/
 theorem surjective_lift [Nonempty ι] (l : Λ) : Function.Surjective (TensorProduct.lift (a l)) := by

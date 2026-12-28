@@ -64,12 +64,10 @@ its evaluation times the prescribed power of q. -/
 @[simp] theorem coefficient_apply_boundary (s : ℤ) (b : L (β i)) (x : M) :
     H.coefficient i hp hq s (a (β i) b x) =
       (p i b * ↑(q ^ s)) • H.coefficient i hp hq s x := by
-  have he : b = p i b • unitSection := by
-    apply (ev).injective
-    rw [map_smul, LinearEquiv.apply_symm_apply, smul_eq_mul, mul_one]
-    rfl
+  have he : b = (ev) b • (ev).symm 1 := by simp [← map_smul]
   conv_lhs => rw [he]
   rw [map_smul, LinearMap.smul_apply, map_smul, mul_smul, coefficient, filtrationCoeff_apply_end]
+  rfl
 
 /-- The projection on the given step and equivariance for boundary
 sections characterize the coefficient on the entire module. -/
@@ -93,30 +91,21 @@ theorem eq_coefficient_iff (s : ℤ) (f : M →ₗ[R] (P i s).Subquotient (P i (
 whole module. No lower bound needs to be supplied. -/
 theorem mem_iff_coefficient_eq_zero (s : ℤ) (x : M) :
     x ∈ P i s ↔ ∀ n < s, H.coefficient i hp hq n x = 0 := by
-  constructor
-  · intro hx n hn
-    rw [coefficient, filtrationCoeff_eq_zero_iff _ _ _ _ (H.antitone i hn.le hx)]
-    exact H.antitone i (Int.add_one_le_of_lt hn) hx
-  · intro hz
-    obtain ⟨l, hl⟩ := (Submodule.mem_iSup_of_directed _ (H.antitone i).directed_le).mp
-      (show x ∈ ⨆ n, P i n by rw [H.exhaustive]; trivial)
-    exact (mem_iff_forall_filtrationCoeff_eq_zero (H.antitone i) (H.exhaustive i)
-      (fun n _ ↦ H.normalized_scalar i hp n) (fun n _ ↦ sep n) hl).mpr fun n hn ↦ hz n hn.2
+  simp only [coefficient_def]
+  exact mem_iff_filtrationCoeff_eq_zero (H.antitone i) (H.exhaustive i)
+    (H.normalized_scalar i hp) sep s x
 
 /-- Each coefficient is onto, already on its defining step. -/
 theorem coefficient_surjective (s : ℤ) : Function.Surjective (H.coefficient i hp hq s) := by
-  intro y
-  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
-  exact ⟨x, H.coefficient_apply_coe i hp hq s x⟩
+  rw [coefficient_def]
+  exact surjective_filtrationCoeff _ _ _ _
 
 /-- At a separated label, equality of all coefficients detects equality
 in the ambient module. -/
 theorem ext_of_coefficient (hsep : ⨅ n, P i n = ⊥)
     {x y : M} (h : ∀ s, H.coefficient i hp hq s x = H.coefficient i hp hq s y) : x = y := by
-  rw [← sub_eq_zero, ← Submodule.mem_bot (R := R), ← hsep, mem_iInf]
-  intro s
-  rw [H.mem_iff_coefficient_eq_zero i hp hq]
-  intro n _
-  rw [map_sub, h, sub_self]
+  simp only [coefficient_def] at h
+  exact ext_of_filtrationCoeff (H.antitone i) (H.exhaustive i)
+    (H.normalized_scalar i hp) sep hsep h
 
 end QPainleve.ToricQConnection.HasWeightFiltration

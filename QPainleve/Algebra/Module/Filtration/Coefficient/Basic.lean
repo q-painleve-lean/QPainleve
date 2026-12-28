@@ -149,6 +149,12 @@ theorem filtrationCoeff_intertwine {V : Type*} [AddCommGroup V] [Module R V]
       Submodule.Subquotient.map_mk]
     exact filtrationCoeff_apply_coe hG hexG hd hv ⟨T x, h₀ hx⟩
 
+/-- Every coefficient is onto, already on its defining step. -/
+theorem surjective_filtrationCoeff : Function.Surjective (filtrationCoeff hF hex hc hu) := by
+  intro y
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ y
+  exact ⟨x, filtrationCoeff_apply_coe _ _ _ _ x⟩
+
 omit hu hc
 variable {l r : ℤ} (hact : ∀ i < r, ∀ x ∈ F i, f x - c i • x ∈ F (i + 1))
 variable (hs : ∀ j ∈ Set.Ico l r, ∀ i < j, IsUnit (c j - c i))
@@ -170,6 +176,34 @@ theorem mem_iff_forall_filtrationCoeff_eq_zero
     exact hj.notMem_add_one
       ((filtrationCoeff_eq_zero_iff hF hex (fun k hk ↦ hact k (hk.trans_lt hjr))
           (hs j ⟨hlj, hjr⟩) hj.mem).mp (hz j ⟨hlj, hjr⟩))
+
+section
+
+variable (ha : ∀ n, ∀ x ∈ F n, f x - c n • x ∈ F (n + 1))
+    (hu' : ∀ j, ∀ i < j, IsUnit (c j - c i))
+
+/-- On an exhaustive filtration, all lower coefficients detect membership in a step. -/
+theorem mem_iff_filtrationCoeff_eq_zero (s : ℤ) (x : M) :
+    x ∈ F s ↔ ∀ n < s, filtrationCoeff hF hex (fun n _ ↦ ha n) (hu' n) x = 0 := by
+  obtain ⟨l, hl⟩ := (Submodule.mem_iSup_of_directed _ hF.directed_le).mp
+    (show x ∈ ⨆ n, F n by rw [hex]; trivial)
+  refine ⟨fun hx n hn ↦ ?_, fun hz ↦ ?_⟩
+  · exact (filtrationCoeff_eq_zero_iff _ _ _ _ (hF hn.le hx)).mpr
+      (hF (Int.add_one_le_of_lt hn) hx)
+  · exact (mem_iff_forall_filtrationCoeff_eq_zero hF hex
+      (fun n _ ↦ ha n) (fun n _ ↦ hu' n) hl).mpr fun n hn ↦ hz n hn.2
+
+/-- All coefficients together separate points on a separated filtration. -/
+theorem ext_of_filtrationCoeff (hsep : ⨅ n, F n = ⊥) {x y : M}
+    (h : ∀ n, filtrationCoeff hF hex (fun n _ ↦ ha n) (hu' n) x =
+      filtrationCoeff hF hex (fun n _ ↦ ha n) (hu' n) y) : x = y := by
+  rw [← sub_eq_zero, ← Submodule.mem_bot (R := R), ← hsep, Submodule.mem_iInf]
+  intro s
+  rw [mem_iff_filtrationCoeff_eq_zero hF hex ha hu']
+  intro n _
+  rw [map_sub, h, sub_self]
+
+end
 
 /-- Collect the coefficients of a finite interval, retaining the lower bound on
 the input. The output is a finite product, equivalently a finite direct sum. -/

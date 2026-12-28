@@ -59,7 +59,7 @@ def tensorImageEquiv :
   rw [imageEquiv_tmul]
 
 /-- Fixing the first argument recovers the induced linear map of subquotients. -/
-theorem tensorImageEquiv_tmul (l : L) (x : P.Subquotient Q) :
+@[simp low] theorem tensorImageEquiv_tmul (l : L) (x : P.Subquotient Q) :
     tensorImageEquiv a hi hp hq h (l ⊗ₜ[R] x) =
       Subquotient.map (a l) (fun _ hx ↦ map₂_le.mp hp.le l trivial _ hx)
         (fun _ hx ↦ map₂_le.mp hq.le l trivial _ hx) x := by

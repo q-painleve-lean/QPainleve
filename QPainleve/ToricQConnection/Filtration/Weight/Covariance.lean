@@ -61,10 +61,7 @@ theorem coefficient_shift_iff (hsep : ⨅ n, P i n = ⊥) (T : Module.End R M) (
     (H.normalized_scalar i hp) hq hsep]
   refine and_congr_right fun _ ↦ ⟨fun ht b x ↦ ?_, fun ht ↦ ht _⟩
   let ev := LinearEquiv.ofBijective (p i) hp
-  have he : b = p i b • ev.symm 1 := by
-    apply ev.injective
-    rw [map_smul, LinearEquiv.apply_symm_apply, smul_eq_mul, mul_one]
-    rfl
+  have he : b = ev b • ev.symm 1 := by simp [← map_smul]
   rw [he, map_smul, LinearMap.smul_apply, LinearMap.smul_apply, map_smul, ht, smul_comm]
 
 /-- The action intertwines all coefficients with the tensor action on
