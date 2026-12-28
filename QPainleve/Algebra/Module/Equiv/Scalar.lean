@@ -22,10 +22,6 @@ theorem smulOfUnit_commute (a : Rˣ) (e : M ≃ₗ[R] M) :
 @[simp] theorem smulOfUnit_one : (smulOfUnit (1 : Rˣ) : M ≃ₗ[R] M) = 1 :=
   map_one (DistribMulAction.toModuleAut R M)
 
-@[simp] theorem smulOfUnit_pow (a : Rˣ) (j : ℕ) :
-    (smulOfUnit a : M ≃ₗ[R] M) ^ j = smulOfUnit (a ^ j) :=
-  (map_pow (DistribMulAction.toModuleAut R M) a j).symm
-
 @[simp] theorem smulOfUnit_zpow (a : Rˣ) (j : ℤ) :
     (smulOfUnit a : M ≃ₗ[R] M) ^ j = smulOfUnit (a ^ j) :=
   (map_zpow (DistribMulAction.toModuleAut R M) a j).symm
