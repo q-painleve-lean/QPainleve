@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.LinearAlgebra.Exact
 import TauCeti.Algebra.Group.Action.Pow
 import QPainleve.Order.CompleteLattice
 
@@ -153,6 +154,13 @@ end
 
 variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
   (F : ι → ℤ → Submodule R M)
+
+open LinearMap in
+/-- The diagonal and the inclusion of the simultaneous step are exact. -/
+theorem exact_subtype_pi_mkQ {F : ι → ℤ → Submodule R M} {b : ι → ℤ} :
+    Function.Exact (intersectionStep F b).subtype (LinearMap.pi fun i ↦ (F i (b i)).mkQ) := by
+  rw [LinearMap.exact_iff, ker_pi, range_subtype, intersectionStep_def]
+  simp only [ker_mkQ]
 
 namespace IntersectionStep
 

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Flat.Directed
-public import QPainleve.Algebra.Module.Filtration.GradeInterval
+public import QPainleve.Algebra.Module.Filtration.Grade.Interval
 public import TauCeti.RingTheory.Pure.Basic
 
 /-!

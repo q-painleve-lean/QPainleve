@@ -9,7 +9,6 @@ public import QPainleve.Algebra.Module.Filtration.PrincipalParts.Projective
 public import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
 import TauCeti.RingTheory.Flat.Pi
-import TauCeti.LinearAlgebra.Exact
 
 /-!
 # Splitting the diagonal of principal parts
@@ -34,12 +33,6 @@ variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 
 local notation "I" => intersectionStep F b
 local notation "D" => (LinearMap.pi fun i ↦ mkQ (F i (b i)))
-
-/-- The diagonal and the inclusion of the simultaneous step are exact. -/
-theorem exact_subtype_pi_mkQ :
-    Function.Exact (I).subtype D := by
-  rw [LinearMap.exact_iff, ker_pi, range_subtype, intersectionStep_def]
-  simp only [ker_mkQ]
 
 include ha hex hp in
 /-- The module of principal parts at a tuple of levels is projective
