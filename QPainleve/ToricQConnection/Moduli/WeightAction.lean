@@ -115,14 +115,34 @@ by the same character, leaving the normalized operator unchanged. -/
 
 end Translation
 
+section Shift
+
+variable {h : ι → ℤ} {s : ι → Rˣ} (hh : h ⬝ᵥ d = 0) (hs : SplitTorus.shiftCenters q h t = s)
+
 /-- Shifting each step by its label's index rescales the normalized operator
 by the inverse power of the quantum parameter. -/
-@[simp] theorem shift_obj_normalized {h : ι → ℤ} {s : ι → Rˣ}
-    (hh : h ⬝ᵥ d = 0) (hs : SplitTorus.shiftCenters q h t = s) (i : ι) :
+@[simp] theorem shift_obj_normalized (i : ι) :
     ((shift hh hs).obj X).normalized i = (q ^ (-h i) : Rˣ).val • X.normalized i := by
   subst s
   rw [normalized_eq_smul, shift_obj_action, normalized_eq_smul, SplitTorus.shiftCenters_apply,
     mul_inv, Units.val_mul, mul_smul, zpow_neg]
+
+/-- The forward shift rescales the normalized operator on the original carrier. -/
+@[simp↓] theorem shiftEquivalence_functor_obj_normalized (i : ι) :
+    ((shiftEquivalence hh hs).functor.obj X).normalized i =
+      (q ^ (-h i) : Rˣ).val • X.normalized i :=
+  X.shift_obj_normalized hh hs i
+
+/-- The inverse shift rescales the normalized operator by the opposite power. -/
+@[simp↓] theorem shiftEquivalence_inverse_obj_normalized
+    (Y : FilteredModule.{w, u} o hN v d q s) (i : ι) :
+    ((shiftEquivalence hh hs).inverse.obj Y).normalized i =
+      (q ^ h i : Rˣ).val • Y.normalized i := by
+  simpa only [Pi.neg_apply, neg_neg] using! Y.shift_obj_normalized (h := -h)
+    (by rw [neg_dotProduct, hh, neg_zero])
+    (by rw [← hs, SplitTorus.shiftCenters_add, neg_add_cancel, SplitTorus.shiftCenters_zero]) i
+
+end Shift
 
 variable {X} {Y : FilteredModule.{w, u} o hN v d q t}
 
