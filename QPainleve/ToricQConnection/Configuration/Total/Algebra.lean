@@ -118,4 +118,23 @@ theorem boundarySection_eq (X : ∫ᶜ (configurationStack k o v d roots)) (i : 
     ← Category.assoc, boundaryEvaluation_inv_weight_map, Category.assoc, Functor.map_comp]
   rfl
 
+/-- The algebra of a configuration as a monoid in modules on its base scheme. -/
+abbrev integralAlgebraAt (Z : ∫ᶜ (configurationStack k o v d roots)) : Mon Z.base.left.Modules :=
+  (integralAlgebra k o v d roots).obj (.mk (op Z))
+
+/-- Reindex an integral module along an arrow of configurations. -/
+abbrev reindexModule :
+    CategoryTheory.Mod Y.base.left.Modules (integralAlgebraAt k o v d roots Y).X ⥤
+      CategoryTheory.Mod X.base.left.Modules (integralAlgebraAt k o v d roots X).X :=
+  (integralAlgebra k o v d roots).reindex f.op.toLoc
+
+/-- A normalized section is a split inclusion into the weight sum. -/
+theorem boundarySection_isSplitMono (X : ∫ᶜ (configurationStack k o v d roots))
+    (a : I) : IsSplitMono (C X a) := by
+  rw [boundarySection_eq]
+  have H (B D₀ : X.base.left.Modules) (e : B ≅ 𝟙_ X.base.left.Modules)
+      (g : B ⟶ D₀) (hg : IsSplitMono g) : IsSplitMono (e.inv ≫ g) := by infer_instance
+  exact H _ _ (boundaryEvaluation k o v d roots X.fiber a) (j X (o.intersectionForm (v a)))
+    (Limits.isSplitMono_sigma_ι («C» := X.base.left.Modules) _ _)
+
 end QPainleve.ToricQConnection.configurationStack
