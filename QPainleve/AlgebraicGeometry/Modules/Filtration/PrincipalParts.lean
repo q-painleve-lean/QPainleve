@@ -54,26 +54,28 @@ variable [PartialOrder L] [IsCodirectedOrder L] [LocallyFiniteOrder L]
 
 /-- Flatness of principal parts follows from that of the consecutive grades. -/
 theorem isFlatOver_cokernel_of_grades {P : L → Subobject M} (ha : Antitone P)
-    (he : ⨆ l, P l = ⊤) (hg : ∀ i j (h : i ⋖ j), IsFlatOver (cokernel (ofLE _ _ (ha h.le))) π)
-    (c : L) : IsFlatOver (cokernel (P c).arrow) π :=
+    (he : ⨆ l, P l = ⊤) (c : L)
+    (hg : ∀ i j, j ≤ c → ∀ h : i ⋖ j, IsFlatOver (cokernel (ofLE _ _ (ha h.le))) π) :
+    IsFlatOver (cokernel (P c).arrow) π :=
   isFlatOver_cokernel_of_intervals ha he c fun _ h ↦
-    (flatOver π).prop_cokernel_ofLE_of_covBy ha hg h
+    (flatOver π).prop_cokernel_ofLE_of_covBy ha (fun i j _ ↦ hg i j) h
 
 /-- Flat grades suffice for the target of the filtration diagonal to be flat.
 No surjectivity of the diagonal is required. -/
 theorem isFlatOver_product_of_grades {I : Type*} [Finite I] {P : I → L → Subobject M}
     (ha : ∀ i, Antitone (P i)) (he : ∀ i, ⨆ l, P i l = ⊤)
-    (hg : ∀ i l k (h : l ⋖ k), IsFlatOver (cokernel (ofLE _ _ (ha i h.le))) π)
-    (c : I → L) : IsFlatOver (∏ᶜ fun i ↦ cokernel (P i (c i)).arrow) π :=
-  (flatOver π).prop_product fun i ↦ isFlatOver_cokernel_of_grades (ha i) (he i) (hg i) (c i)
+    (c : I → L)
+    (hg : ∀ i l k, k ≤ c i → ∀ h : l ⋖ k, IsFlatOver (cokernel (ofLE _ _ (ha i h.le))) π) :
+    IsFlatOver (∏ᶜ fun i ↦ cokernel (P i (c i)).arrow) π :=
+  (flatOver π).prop_product fun i ↦ isFlatOver_cokernel_of_grades (ha i) (he i) (c i) (hg i)
 
 /-- Every step remains a subobject after any base change if the grades
 are flat over the local rings of the original scheme. -/
 theorem mono_pullback_of_flat_grades {P : L → Subobject M} (ha : Antitone P)
-    (he : ⨆ l, P l = ⊤)
-    (hg : ∀ i j (h : i ⋖ j), IsFlatOver (cokernel (ofLE _ _ (ha h.le))) (𝟙 X))
-    (c : L) {Y : Scheme.{u}} (g : Y ⟶ X) :
+    (he : ⨆ l, P l = ⊤) (c : L)
+    (hg : ∀ i j, j ≤ c → ∀ h : i ⋖ j, IsFlatOver (cokernel (ofLE _ _ (ha h.le))) (𝟙 X))
+    {Y : Scheme.{u}} (g : Y ⟶ X) :
     Mono ((Scheme.Modules.pullback g).map (P c).arrow) :=
-  mono_pullback_of_isFlatOver_quotient (isFlatOver_cokernel_of_grades ha he hg c) g
+  mono_pullback_of_isFlatOver_quotient (isFlatOver_cokernel_of_grades ha he c hg) g
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

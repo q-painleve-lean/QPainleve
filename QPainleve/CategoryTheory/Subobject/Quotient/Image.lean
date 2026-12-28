@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Quotient.Interval
-import TauCeti.CategoryTheory.Subobject.Image
 
 /-! # The image of an intermediate subobject in a quotient -/
 

@@ -26,8 +26,8 @@ variable {C : Type*} [Category* C] [Abelian C] (Q : ObjectProperty C)
 subquotients of a decreasing filtration to all its finite intervals. -/
 theorem prop_cokernel_ofLE_of_covBy {M : C} {L : Type*} [PartialOrder L] [LocallyFiniteOrder L]
     {P : L → Subobject M} (ha : Antitone P)
-    (hg : ∀ i j (h : i ⋖ j), Q (cokernel (ofLE _ _ (ha h.le))))
-    {l c : L} (h : l ≤ c) : Q (cokernel (ofLE _ _ (ha h))) := by
+    {l c : L} (hg : ∀ i j, l ≤ i → j ≤ c → ∀ h : i ⋖ j, Q (cokernel (ofLE _ _ (ha h.le))))
+    (h : l ≤ c) : Q (cokernel (ofLE _ _ (ha h))) := by
   have hc := le_iff_reflTransGen_covBy.mp h
   induction hc with
   | refl =>
@@ -38,6 +38,6 @@ theorem prop_cokernel_ofLE_of_covBy {M : C} {L : Type*} [PartialOrder L] [Locall
     have hli := le_iff_reflTransGen_covBy.mpr hi
     rw [← ofLE_comp_ofLE _ (P i) _ (ha hij.le) (ha hli)]
     exact Q.prop_X₂_of_shortExact (TauCeti.cokernelCompSequence_shortExact _ _)
-      (hg i j hij) (ih hli)
+      (hg i j hli le_rfl hij) (ih (fun u v hu hv ↦ hg u v hu (hv.trans hij.le)) hli)
 
 end CategoryTheory.ObjectProperty
