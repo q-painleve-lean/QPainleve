@@ -53,14 +53,19 @@ section Weighted
 
 variable {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
 
-/-- Negative or stationary bounds define an increasing sequence. -/
+/-- Each antitone filtration increases along its nonpositive weight. -/
+theorem monotone_steps_add_nsmul (ha : ∀ i, Antitone (F i))
+    (hb : ∀ i, b i ≤ 0) (l : ι → ℤ) :
+    Monotone fun k : ℕ ↦ fun i ↦ F i (l i + k • b i) := by
+  refine monotone_nat_of_le_succ fun k i ↦ ha i ?_
+  rw [succ_nsmul, ← add_assoc]
+  exact add_le_of_nonpos_right (hb i)
+
+/-- Nonpositive weights define an increasing sequence of simultaneous steps. -/
 theorem monotone_intersectionStep_add_nsmul (ha : ∀ i, Antitone (F i))
     (hb : ∀ i, b i ≤ 0) (l : ι → ℤ) :
-    Monotone fun k : ℕ ↦ intersectionStep F (l + k • b) := by
-  refine monotone_nat_of_le_succ fun k ↦ antitone_intersectionStep F ha ?_
-  rw [succ_nsmul, ← add_assoc]
-  intro i
-  exact add_le_of_nonpos_right (hb i)
+    Monotone fun k : ℕ ↦ intersectionStep F (l + k • b) :=
+  fun _ _ h ↦ iInf_mono (monotone_steps_add_nsmul ha hb l h)
 
 /-- Along strictly negative weights the simultaneous bounds exhaust the
 intersection of the individual unions. The rows need not be exhaustive. -/
@@ -68,10 +73,7 @@ theorem iSup_intersectionStep_add_nsmul [Finite ι] (ha : ∀ i, Antitone (F i))
     (hb : ∀ i, b i < 0) (l : ι → ℤ) :
     (⨆ k : ℕ, intersectionStep F (l + k • b)) = ⨅ i, ⨆ n, F i n := by
   simp only [intersectionStep_def, Pi.add_apply, Pi.smul_apply]
-  have hm : Monotone fun k : ℕ ↦ fun i ↦ F i (l i + k • b i) := by
-    refine monotone_nat_of_le_succ fun k i ↦ ha i ?_
-    rw [succ_nsmul, ← add_assoc]
-    exact add_le_of_nonpos_right (hb i).le
+  have hm := monotone_steps_add_nsmul ha (fun i ↦ (hb i).le) l
   rw [iSup_iInf_eq_iInf_iSup_of_monotone hm]
   refine iInf_congr fun i ↦ le_antisymm (iSup_comp_le (F i) _) (iSup_mono' fun n ↦ ?_)
   refine ⟨(l i - n).toNat, ha i ?_⟩

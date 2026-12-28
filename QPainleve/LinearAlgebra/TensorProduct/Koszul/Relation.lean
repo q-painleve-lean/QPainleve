@@ -27,11 +27,19 @@ def koszulRelation : A ⊗[R] V →ₗ[A] A ⊗[R] U :=
   z • (inclusion hv).baseChange A -
     ((Algebra.lsmul R R M z).restrict (p := V) (q := U) (fun _ hx ↦ hz hx)).baseChange A
 
+/-- On arbitrary tensors the restricted relation is the difference of the
+base changes of inclusion (scaled by `z`) and multiplication by `z`. -/
+theorem koszulRelation_def :
+    koszulRelation z hv hz =
+      z • (inclusion hv).baseChange A -
+        ((Algebra.lsmul R R M z).restrict (p := V) (q := U) (fun _ hx ↦ hz hx)).baseChange A := by
+  rfl
+
 @[simp]
 theorem koszulRelation_tmul (a : A) (x : V) :
     koszulRelation z hv hz (a ⊗ₜ x) =
       (z * a) ⊗ₜ (inclusion hv x) - a ⊗ₜ (⟨z • x.val, hz x.prop⟩ : U) := by
-  simp [koszulRelation, smul_tmul']
+  simp [koszulRelation_def, smul_tmul']
   rfl
 
 /-- The relation map is the restriction of the ambient Koszul differential. -/
