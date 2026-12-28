@@ -21,12 +21,12 @@ variable {R M I J : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 The same upper bound works for every factor of the intersection. -/
 theorem iSup_iInf_eq_iInf_iSup_of_monotone {P : J → I → Submodule R M} (h : Monotone P) :
     (⨆ j, ⨅ i, P j i) = ⨅ i, ⨆ j, P j i := by
-  refine le_antisymm (iSup_iInf_le_iInf_iSup P) fun x hx ↦ ?_
-  have he (i : I) : ∃ j, x ∈ P j i :=
-    (mem_iSup_of_directed _ (show Monotone fun j ↦ P j i from fun _ _ e ↦ h e i).directed_le).mp
-      ((mem_iInf _).mp hx i)
-  choose j hj using he
-  obtain ⟨b, hb⟩ := (Set.finite_range j).bddAbove
-  exact mem_iSup_of_mem b ((mem_iInf _).mpr fun i ↦ h (hb (Set.mem_range_self i)) i (hj i))
+  apply SetLike.coe_injective
+  rw [coe_iSup_of_directed _
+    (show Monotone fun j ↦ ⨅ i, P j i from fun _ _ e ↦ iInf_mono (h e)).directed_le]
+  have hi (i : I) := coe_iSup_of_directed _
+    (show Monotone fun j ↦ P j i from fun _ _ e ↦ h e i).directed_le
+  simp only [coe_iInf, hi]
+  exact Set.iUnion_iInter_of_monotone (s := fun i j ↦ (P j i : Set M)) fun i _ _ e ↦ h e i
 
 end Submodule
