@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Cubic.Basic
 public import QPainleve.RingTheory.Polynomial.Resultant.AdjoinRoot
-import TauCeti.RingTheory.Polynomial.Resultant.AdjoinRoot
 
 /-!
 # The norm on the cubic quotient
