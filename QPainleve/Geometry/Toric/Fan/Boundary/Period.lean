@@ -268,7 +268,7 @@ the period is `d / c`. If the outgoing branch is its pole, the period is `c / d`
 theorem Ray.exists_binomialCenterRatio_nodalPicardCycleMulEquiv (c d : kˣ) (b : Fin 2)
     (hout : q[flag[t₀,0]] = p[b] ≫ (U[ρ]).ι)
     (hin : q[flag[t₀ - 1,1]] = p[b.rev] ≫ (U[ρ]).ι) :
-    ∃ x : (LineBundleClass.pullbackHom ν).ker,
+    ∃ x : Scheme.nodalPicardKernel k C,
       x.val = LineBundleClass.mk (cartier[c]).toInvertibleSheaf /
         LineBundleClass.mk (cartier[d]).toInvertibleSheaf ∧
       Scheme.nodalPicardCycleMulEquiv hw x = if b = 0 then c / d else d / c := by
@@ -344,7 +344,7 @@ theorem exists_internalCenterRatio_nodalPicardCycleMulEquiv
       (D).subschemeι ((C).dualGraphEdgeEquiv ps (e t)).val =
         Φ.distinguishedSection (R := k) σ point)
     (ρ : Φ.Ray) (c d : kˣ) :
-    ∃ x : (LineBundleClass.pullbackHom ν).ker,
+    ∃ x : Scheme.nodalPicardKernel k C,
       x.val = LineBundleClass.mk (ρ.internalCenter k b c).property.toInvertibleSheaf /
         LineBundleClass.mk (ρ.internalCenter k b d).property.toInvertibleSheaf ∧
       Scheme.nodalPicardCycleMulEquiv hw x = d / c := by
@@ -390,7 +390,7 @@ theorem exists_prod_internalCenterRatio_nodalPicardCycleMulEquiv
     {κ : Type*} [Fintype κ] (s : κ → Φ.Ray) (c d : κ → kˣ) (x : κ → ℤ) :
     let I (u : κ → kˣ) (label : κ) :=
       LineBundleClass.mk ((s label).internalCenter k b (u label)).property.toInvertibleSheaf
-    ∃ ratios : (LineBundleClass.pullbackHom ν).ker,
+    ∃ ratios : Scheme.nodalPicardKernel k C,
       ratios.val = (∏ label, I c label ^ x label) / (∏ label, I d label ^ x label) ∧
       Scheme.nodalPicardCycleMulEquiv hw ratios = ∏ label, (d label / c label) ^ x label := by
   dsimp only
@@ -401,7 +401,7 @@ theorem exists_prod_internalCenterRatio_nodalPicardCycleMulEquiv
   · calc
       (↑(∏ label, ratios label ^ x label) : LineBundleClass C) =
           ∏ label, (↑(ratios label ^ x label) : LineBundleClass C) :=
-        map_prod (LineBundleClass.pullbackHom ν).ker.subtype _ _
+        map_prod (Scheme.nodalPicardKernel k C).subtype _ _
       _ = _ := by simp only [Subgroup.coe_zpow, hL, div_zpow, Finset.prod_div_distrib]
   · simp only [map_prod, map_zpow, hperiod]
 
@@ -419,7 +419,7 @@ theorem exists_toric_boundary_period_of_cyclicRayNumbering (hc : Φ.IsComplete)
         w ((TauCeti.DualGraph.cycle n).endpoint t a)),
       (∀ t, (C).dualGraphVertexEquiv ps (w t) =
         Φ.boundaryNormalizationComponentEquiv k (r t)) ∧
-      ∀ (ρ : Φ.Ray) (c d : kˣ), ∃ x : (LineBundleClass.pullbackHom ν).ker,
+      ∀ (ρ : Φ.Ray) (c d : kˣ), ∃ x : Scheme.nodalPicardKernel k C,
         x.val = LineBundleClass.mk (ρ.internalCenter k b c).property.toInvertibleSheaf /
           LineBundleClass.mk (ρ.internalCenter k b d).property.toInvertibleSheaf ∧
         Scheme.nodalPicardCycleMulEquiv hw x = d / c := by

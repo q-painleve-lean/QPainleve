@@ -76,6 +76,9 @@ theorem filteredAt_iff_restrictDescentStructure :
   let : X.labelled.W.X.IsQuasicoherent := W.property
   refine (filteredAt_iff_forall_baseChange f hf a p hp hq hc w X.labelled d e).trans ?_
   refine forall_congr' fun l ↦ ?_
+  change Q[l] ⟨(Mod.comap (a l)).obj (((pullback (f l)).mapMod A).obj X.labelled.W),
+    ((pullback (f l)).mapLabelled.obj X.labelled).step⟩ ↔ _
+  rw [mapLabelled_step]
   obtain ⟨t, _, _⟩ := (eq_restrictDescentStructure_iff_lifts a u _ X).mp rfl l
   let g := (Groupoid.isoEquivHom _ _).symm t
   exact ⟨(Q[l]).prop_of_iso g.symm, (Q[l]).prop_of_iso g⟩

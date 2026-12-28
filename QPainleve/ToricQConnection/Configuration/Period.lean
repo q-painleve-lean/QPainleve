@@ -199,6 +199,15 @@ theorem periods_map :
   (periods_eq_of_hom k o v d roots f.fiber).trans
     (periods_overMapPullback k o v d roots Y.fiber f.base)
 
+local notation "q" => normalPeriod k o v d roots
+
+/-- Pullback carries the normal period to the normal period. -/
+@[simp] theorem normalPeriod_map :
+    f.base.left.appTop ↑(q Y.fiber) = ↑(q X.fiber) := by
+  unfold normalPeriod
+  rw [periods_map k o v d roots f]
+  rfl
+
 /-- On the chart the global character is the signed inverse period map. -/
 @[simp] theorem periods_chart (x : U ⟶ centerScheme k v d roots) :
     periods k o v d roots (chart k o v d roots x) =

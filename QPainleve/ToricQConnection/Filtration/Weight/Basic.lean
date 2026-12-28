@@ -44,6 +44,12 @@ namespace HasWeightFiltration
 
 variable {a wgt β p d q P}
 
+/-- Each section acts with the prescribed degree at each label. -/
+theorem le_comap_action (H : HasWeightFiltration.{w} a wgt β p d q P)
+    {l : Λ} (b : L l) (i : ι) (n : ℤ) :
+    P i n ≤ (P i (n + wgt l i)).comap (a l b) :=
+  fun _ hx ↦ map₂_le.mp (H.homogeneous l i n).le b trivial _ hx
+
 /-- This comparison is applied on a chart carrying generators z. The
 global predicate has no such argument and requires no chosen origin. -/
 theorem iff_chart (z : ∀ l, L l) (hz : ∀ l, span R {z l} = ⊤)

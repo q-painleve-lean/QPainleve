@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Subdivision
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.CenterVariation
 public import TauCeti.LinearAlgebra.Basis.DiagonalTorus.Basic
 
@@ -47,9 +46,7 @@ local notation "S" => Spec (CommRingCat.of F)
 local notation "Z" => (Φ.finiteFanScheme F)
 local notation "D" => Fan.boundaryIdealSheaf Φ F
 local notation "C" => IdealSheafData.subscheme D
-local notation "ν" => IdealSheafData.blowupToBase (Scheme.singularLocus F C)
 local notation "K" => LinearMap.ker (rayChargeMap s)
-local notation "PicZero" => MonoidHom.ker (pullbackHom ν)
 local notation "hdim" => (Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2))
 local notation "J[" c "]" => (fun j ↦ Ray.internalCenter F b (s j) (c j))
 local notation "model[" c "]" => alongBoundary (subschemeι D) (J[c])
@@ -100,7 +97,7 @@ private theorem orderedRestriction_apply (c : Fin n → Fˣ) (x : K) :
   simp only [Pi.neg_apply, neg_neg]
 
 private theorem orderedRestriction_mem_ker (c : Fin n → Fˣ) (x : K) :
-    orderedRestriction F hΦ b s c (Multiplicative.ofAdd x) ∈ PicZero := by
+    orderedRestriction F hΦ b s c (Multiplicative.ofAdd x) ∈ Scheme.nodalPicardKernel F C := by
   classical
   rw [MonoidHom.mem_ker, pullbackHom_apply, (C).pullback_blowupToBase_singularLocus_eq_one_iff
       (boundaryNormalizationComponent_genus_eq_zero F hΦ b), orderedRestriction_apply]
@@ -159,8 +156,9 @@ variable {α : Type*}
 
 /-- Restriction of marked charge classes on the ordered internal blowup to the fixed
 toric boundary, with values in the kernel of pullback to the normalization. -/
-def orderedBoundaryRestriction (c : Fin n → Fˣ) : Multiplicative K →* PicZero :=
-  (orderedRestriction F hΦ b s c).codRestrict PicZero fun x ↦
+def orderedBoundaryRestriction (c : Fin n → Fˣ) :
+    Multiplicative K →* Scheme.nodalPicardKernel F C :=
+  (orderedRestriction F hΦ b s c).codRestrict (Scheme.nodalPicardKernel F C) fun x ↦
     orderedRestriction_mem_ker F hΦ b s c x.toAdd
 
 /-- The marked restriction pulls back the line-bundle class in the ordered Picard
@@ -373,12 +371,11 @@ theorem markedBoundaryPeriod_eq_orderedBoundaryPeriod
     (hsub : Scheme.Hom.IsOrientedCycleSubdivision g B B₀) :
     markedBoundaryPeriod F hΦ b s hT e he hD hCartier hgenus B₀ =
       orderedBoundaryPeriod F hΦ b s B c := by
-  obtain ⟨_, hν, hnode, keep, hkeep, hcollapse⟩ := hsub
   apply MonoidHom.ext
   intro x
   rw [← ofAdd_toAdd x, orderedBoundaryPeriod_apply]
   obtain ⟨L, hL, hperiod⟩ := exists_pullback_markedBoundaryPeriod F hΦ b s hT e he hD
-    hCartier hgenus B₀ B hν hnode keep hkeep hcollapse x.toAdd
+    hCartier hgenus B₀ B hsub x.toAdd
   rw [← hperiod]
   apply congrArg ((C).nodalPicardCycleMulEquiv B.endpoint_eq)
   apply Subtype.ext

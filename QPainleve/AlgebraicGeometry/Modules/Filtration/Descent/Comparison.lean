@@ -30,7 +30,8 @@ variable {Y : Scheme.{u}} {J : Type v} {T : J → Scheme.{u}} {f : ∀ l, T l �
     {Δ : qcohPseudofunctor.DescentData f} {W : QuasicoherentSheaf Y}
     {W' : QuasicoherentSheaf Y}
 
-local notation "F[" l "]" => pullLabelled (I := I) (G := G) (f l) ⋙ Mod.Labelled.restrict (a l)
+local notation "F[" l "]" =>
+  Functor.mapLabelled (pullback (f l)) (I := I) (G := G) ⋙ Mod.Labelled.restrict (a l)
 
 variable [∀ l, Epi (a l)] (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 

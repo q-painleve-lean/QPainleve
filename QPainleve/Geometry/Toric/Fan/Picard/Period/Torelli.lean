@@ -10,8 +10,6 @@ public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import QPainleve.AlgebraicGeometry.Chow.CurveCone
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Notation
-public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
-public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.PairIso
 public import QPainleve.AlgebraicGeometry.Curves.Node.Period.Restriction
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
@@ -130,8 +128,8 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentatio
     (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
   (hperiod : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ (x : E.boundaryOrthogonal k₀)
     (y : D.boundaryOrthogonal k₀), G x.val = y.val →
-    hE.boundaryPeriod gE C.endpoint_eq (ofAdd x) =
-      hD.boundaryPeriod gD A.endpoint_eq (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
+    hE.boundaryPeriod gE C (ofAdd x) =
+      hD.boundaryPeriod gD A (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
     (hpres : D.HasToricPresentation overBase[k₀,X] b i)
     {H : LineBundleClass Y} (hH : H.IsAmple) (hGH : (G (Additive.ofMul H)).toMul.IsAmple) :
     Nonempty (SignedTorelliPairIso (D := D) (E := E) A C
@@ -259,8 +257,8 @@ theorem exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentatio
     (E.subscheme.blowupComponent (K := k₀) w).toScheme.genus k₀ = 0)
   (hperiod : withRationalSurface[k₀,X,withRationalSurface[k₀,Y,∀ (x : E.boundaryOrthogonal k₀)
     (y : D.boundaryOrthogonal k₀), G x.val = y.val →
-    hE.boundaryPeriod gE C.endpoint_eq (ofAdd x) =
-      hD.boundaryPeriod gD A.endpoint_eq (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
+    hE.boundaryPeriod gE C (ofAdd x) =
+      hD.boundaryPeriod gD A (ofAdd y) ^ (cycleOrientationSign act : ℤ)]])
     (hpres : D.HasToricPresentation overBase[k₀,X] b i)
     (hnefD : (canonical[k₀,X])⁻¹.IsNef k₀ overBase[k₀,X]) (hnefE :
       (canonical[k₀,Y])⁻¹.IsNef k₀ overBase[k₀,Y])

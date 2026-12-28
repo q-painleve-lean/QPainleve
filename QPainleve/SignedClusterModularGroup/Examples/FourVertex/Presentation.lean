@@ -36,7 +36,6 @@ local notation "b₂" => Pi.basisFun ℤ (Fin 2)
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers" => Over.mk (structureMap k₀ (Fin 4 → ℤ))
 local notation "XTor" => scheme k₀ (Fin 4 →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 
 variable {Φ : Fan i₂} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
 
@@ -66,8 +65,7 @@ theorem exists_four_vertex_marked_presentation
       (e : H.IsometryEquiv (Aux)),
     ∃ (Q : CompleteToricPresentation k₀ i₂ b₂ 4 L Empty)
       (P : ChargeSeed exchangeMatrix N)
-      (M : GeometricRealization.Point Centers → MarkedSurface k₀ 8 H XTor)
-      (hD : ∀ c, D[M c].IsEffectiveCartier),
+      (M : GeometricRealization.Point Centers → MarkedSurface k₀ 8 H XTor),
       Q.length = 8 ∧ Q.origin = 0 ∧
       (∀ j : ZMod Q.length, (Q.rayOrder j).primitiveGenerator = octagonGenerator (j.val : ZMod 8)) ∧
       (∃ hfan : Q.fan = Φ, hfan ▸ Q.rays = diagonalRay v) ∧
@@ -83,9 +81,9 @@ theorem exists_four_vertex_marked_presentation
          (∃ p : ContractedToricFiber b₂ Q.rays Q.regular Q.cycle Q.origin Q.inclusion
            (pointsEquiv k₀ _ ⟨Over.Hom.left c, Over.w c⟩) (M c),
            p.IsNodalContraction ∧ ∀ j : Fin 8,
-             p.numberedBoundaryRays (hD c) (ZMod.finEquiv 8 j) =
+             p.numberedBoundaryRays (ZMod.finEquiv 8 j) =
                Q.rayOrder (j.val : ZMod Q.length)) ∧
-         ∀ j : ZMod 8, (M c).boundaryClass (hD c) j =
+         ∀ j : ZMod 8, (M c).boundaryClass j =
            e.symm (Φ.markedBoundaryMap k₀ hΦ (diagonalRay v) (Pi.single (v j) 1))) := by
   intro L _ H e
   classical
@@ -121,10 +119,10 @@ theorem exists_four_vertex_marked_presentation
       charge := Fan.rayChargeMap (diagonalRay v)
       isAlt := (b₂).detDualEquiv_self
       matrix_eq := chargeExchangeMatrix_diagonalRay v hv }
-  choose M p hmodel _ hnodal hD hclass using fun c : GeometricRealization.Point Centers ↦
+  choose M p hmodel _ hnodal hclass using fun c : GeometricRealization.Point Centers ↦
     Q.exists_nodal_model_of_internalBlowup c e rfl
   have hcast : ∀ j : Fin 8, (j.val : ZMod 8) = ZMod.finEquiv 8 j := by decide
-  refine ⟨Q, P, M, hD, rfl, rfl, ?_, ⟨rfl, rfl⟩, fun _ ↦ rfl, rfl, rfl,
+  refine ⟨Q, P, M, rfl, rfl, ?_, ⟨rfl, rfl⟩, fun _ ↦ rfl, rfl, rfl,
     chargeIndex_diagonalRay v hv, ?_, ?_⟩
   · intro j
     rw [horder]

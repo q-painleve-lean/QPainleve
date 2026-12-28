@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 import QPainleve.CategoryTheory.Sites.Descent.Quotient
-import QPainleve.CategoryTheory.Subobject.Image
 import QPainleve.CategoryTheory.Subobject.Quotient
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat

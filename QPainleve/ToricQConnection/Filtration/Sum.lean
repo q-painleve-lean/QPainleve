@@ -24,19 +24,19 @@ open Module Submodule LinearMap
 namespace QPainleve.ToricQConnection.Filtration.HasExpectedFibers
 
 variable {ι R M : Type*} [Fintype ι] [CommRing R] [AddCommGroup M] [Module R M]
-  {F : ι → ℤ → Submodule R M} {d h g : ι → ℤ}
+  {F : ι → ℤ → Submodule R M} {d h g : ι → ℤ} {e : ℤ}
 
-private theorem finrank_image (hr : HasExpectedFibers F d) (p : Ideal R) [p.IsMaximal]
-    (hh : h ⬝ᵥ d < 1) :
+private theorem finrank_image (hr : HasExpectedFibers F d e) (p : Ideal R) [p.IsMaximal]
+    (hh : h ⬝ᵥ d < e) :
     finrank p.ResidueField ((intersectionStep F h).baseChange p.ResidueField) =
-      (1 - h ⬝ᵥ d).toNat := by
+      (e - h ⬝ᵥ d).toNat := by
   have hi : Function.Injective ((intersectionStep F h).subtype.baseChange p.ResidueField) :=
     hr.injective h hh p
   exact (finrank_range_of_inj hi).trans (hr.rank h hh ⟨p, inferInstance⟩)
 
-private theorem inf_image (hr : HasExpectedFibers F d) (ha : ∀ i, Antitone (F i))
-    (p : Ideal R) [p.IsMaximal] (hh : h ⬝ᵥ d < 1) (hg : g ⬝ᵥ d < 1)
-    (hs : (h ⊔ g) ⬝ᵥ d < 1) :
+private theorem inf_image (hr : HasExpectedFibers F d e) (ha : ∀ i, Antitone (F i))
+    (p : Ideal R) [p.IsMaximal] (hh : h ⬝ᵥ d < e) (hg : g ⬝ᵥ d < e)
+    (hs : (h ⊔ g) ⬝ᵥ d < e) :
     (intersectionStep F h).baseChange p.ResidueField ⊓
       (intersectionStep F g).baseChange p.ResidueField =
       (intersectionStep F (h ⊔ g)).baseChange p.ResidueField := by
@@ -51,8 +51,8 @@ private theorem inf_image (hr : HasExpectedFibers F d) (ha : ∀ i, Antitone (F 
   exact congrArg (Submodule.restrictScalars R) (hm.map_sup (h i) (g i)).symm
 
 /-- At positive common refinement the pointwise minimum computes the sum. -/
-theorem sup_intersectionStep (hr : HasExpectedFibers F d) (ha : ∀ i, Antitone (F i))
-    (hd : 0 ≤ d) (hs : (h ⊔ g) ⬝ᵥ d < 1) :
+theorem sup_intersectionStep (hr : HasExpectedFibers F d e) (ha : ∀ i, Antitone (F i))
+    (hd : 0 ≤ d) (hs : (h ⊔ g) ⬝ᵥ d < e) :
     intersectionStep F h ⊔ intersectionStep F g = intersectionStep F (h ⊓ g) := by
   have hp {b : ι → ℤ} (hb : b ≤ h ⊔ g) :=
     lt_of_le_of_lt (dotProduct_le_dotProduct_of_nonneg_right hb hd) hs

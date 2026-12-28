@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Subobject.MapIso
+public import QPainleve.CategoryTheory.Subobject.Image
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
-import QPainleve.CategoryTheory.Subobject.Image
 import TauCeti.CategoryTheory.Subobject.Limits
 
 /-!
@@ -27,7 +26,7 @@ variable {Y : Scheme.{u}}
 
 /-- The image of the pulled back inclusion, even when it ceases to be monic. -/
 def pulled {T : Scheme.{u}} (f : T ⟶ Y) {M : Y.Modules} (U : Subobject M) :
-    Subobject ((pullback f).obj M) := Limits.imageSubobject ((pullback f).map U.arrow)
+    Subobject ((pullback f).obj M) := imageSubobject ((pullback f).map U.arrow)
 
 variable {T S : Scheme.{u}} {M : Y.Modules} {I : Type v}
 
@@ -38,9 +37,8 @@ theorem pulled_eq_imageSubobject (f : T ⟶ Y) (U : Subobject M) :
 /-- Pulling back an image subobject gives the image of the pulled back map. -/
 theorem pulled_imageSubobject (f : T ⟶ Y) {N : Y.Modules} (a : N ⟶ M) :
     pulled f (imageSubobject a) = imageSubobject ((pullback f).map a) := by
-  rw [pulled_eq_imageSubobject,
-    ← imageSubobject_comp_eq_of_epi ((pullback f).map (factorThruImageSubobject a)),
-    ← Functor.map_comp, imageSubobject_arrow_comp]
+  rw [pulled_eq_imageSubobject]
+  exact (pullback f).imageSubobject_map_imageSubobject_arrow a
 
 /-- Base change commutes with the direct image of a subobject along a module map. -/
 theorem pulled_exists (f : T ⟶ Y) {N : Y.Modules} (a : M ⟶ N) (U : Subobject M) :
@@ -54,24 +52,21 @@ by the pulled back isomorphism. -/
 theorem pulled_mapIso (f : T ⟶ Y) {N : Y.Modules} (e : M ≅ N) (U : Subobject M) :
     pulled f (Subobject.mapIsoToOrderIso e U) =
       Subobject.mapIsoToOrderIso ((pullback f).mapIso e) (pulled f U) := by
-  rw [Subobject.mapIsoToOrderIso_apply, Subobject.mapIsoToOrderIso_apply,
-    ← Subobject.exists_iso_map, ← Subobject.exists_iso_map]
-  exact pulled_exists f e.hom U
+  exact (pullback f).imageSubobject_map_mapIsoToOrderIso e U
 
 /-- Pullback by the identity recovers the original subobject under the canonical unitor. -/
 @[simp] theorem pulled_id (U : Subobject M) :
     (Subobject.map ((pullbackId Y).hom.app M)).obj (pulled (𝟙 Y) U) = U := by
-  refine (Subobject.map_imageSubobject_of_natIso (pullbackId Y) U.arrow).trans ?_
-  rw [Functor.id_map, imageSubobject_mono, Subobject.mk_arrow]
+  rw [pulled_eq_imageSubobject]
+  exact Subobject.map_imageSubobject_of_isoId (pullbackId Y) U
 
 /-- The canonical composition isomorphism identifies iterated and composite images
 of any subobject, even when the first pullback fails to preserve its inclusion. -/
 @[simp] theorem pulled_comp (g : S ⟶ T) (f : T ⟶ Y) (U : Subobject M) :
     (Subobject.map ((pullbackComp g f).hom.app M)).obj (pulled g (pulled f U)) =
       pulled (g ≫ f) U := by
-  refine (congrArg (Subobject.mapIsoToOrderIso ((pullbackComp g f).app M))
-    (pulled_imageSubobject g ((pullback f).map U.arrow))).trans ?_
-  exact Subobject.map_imageSubobject_of_natIso (pullbackComp g f) U.arrow
+  rw [pulled_eq_imageSubobject, pulled_eq_imageSubobject, pulled_eq_imageSubobject]
+  exact Functor.imageSubobject_map_comp_of_iso (pullbackComp g f) U.arrow
 
 /-- Pulling a subobject around either side of a commutative square gives the same
 subobject under the canonical pullback comparison, without a flatness assumption. -/
@@ -89,9 +84,7 @@ theorem pulled_commSq {Y T U V : Scheme.{u}} {M : Y.Modules} (W : Subobject M)
 theorem pulled_mono (f : T ⟶ Y) : Monotone (pulled f (M := M)) := by
   intro U V h
   rw [pulled_eq_imageSubobject, pulled_eq_imageSubobject]
-  refine le_trans ?_ (imageSubobject_comp_le ((pullback f).map (Subobject.ofLE _ _ h))
-    ((pullback f).map V.arrow))
-  rw [← Functor.map_comp, Subobject.ofLE_arrow]
+  exact (pullback f).monotone_imageSubobject_map_arrow M h
 
 /-- A map taking one subobject into another takes their pullback images into
 one another, even when the pulled back inclusions cease to be monic. -/

@@ -55,7 +55,7 @@ theorem existsUnique_hom_of_cover (t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z)
   let : Z.obj.W.X.IsQuasicoherent := (filteredAt_iff.mp Z.property).1.quasi
   refine ((filteredAt j w q c d e).fullyFaithfulι.homEquiv
     (X := X) (Y := Z)).existsUnique_congr
-      (q := fun g ↦ ∀ l, ((pullLabelled (f l) ⋙ Mod.Labelled.restrict (a l)).map g) =
+      (q := fun g ↦ ∀ l, (((pullback (f l)).mapLabelled ⋙ Mod.Labelled.restrict (a l)).map g) =
         (t l).hom) ?_ |>.mpr ?_
   · intro g
     exact forall_congr' fun l ↦ ⟨fun h ↦ congrArg (fun z ↦ z.hom) h,

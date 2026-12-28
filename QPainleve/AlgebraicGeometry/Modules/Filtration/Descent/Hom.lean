@@ -32,7 +32,8 @@ variable {Y : Scheme.{u}} {J : Type v} {T : J → Scheme.{u}} {f : ∀ l, T l �
     (a : ∀ l, B l ⟶ (pullback (f l)).obj A) [∀ l, IsMonHom (a l)]
     {X Z : Labelled I G A}
 
-local notation "F[" l "]" => pullLabelled (I := I) (G := G) (f l) ⋙ Mod.Labelled.restrict (a l)
+local notation "F[" l "]" =>
+  Functor.mapLabelled (pullback (f l)) (I := I) (G := G) ⋙ Mod.Labelled.restrict (a l)
 
 variable [∀ l, Epi (a l)] (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 
@@ -45,7 +46,7 @@ theorem existsUnique_hom_of_cover [Z.W.X.IsQuasicoherent] (t : ∀ l, (F[l]).obj
     ∃! g : X ⟶ Z, ∀ l, (F[l]).map g = t l := by
   obtain ⟨b, hb, hu⟩ := existsUnique_modIso_of_cover f hf a (W := X.W) (Z := Z.W)
     (fun l ↦ (t l).iso) ht
-  have H := (existsUnique_hom_iff_forall_pullLabelled f hf a (X := X) (Z := Z) b).mpr
+  have H := (existsUnique_hom_iff_forall_mapLabelled f hf a (X := X) (Z := Z) b).mpr
     fun l ↦ ⟨t l, (hb l).symm, fun t' ht' ↦ Mod.Labelled.hom_ext (ht'.trans (hb l))⟩
   obtain ⟨g, hg, hg'⟩ := H
   refine ⟨g, fun l ↦ ?_, fun g' h ↦ hg' g' (hu g'.iso fun l ↦ ?_)⟩
@@ -73,11 +74,11 @@ local notation "Φ" => homDescentEquiv a hf X Z
 @[simp] theorem homDescentEquiv_apply (g : X ⟶ Z) (l : J) :
     (Φ g).val l = (F[l]).map g := by rfl
 
-@[simp] theorem pullLabelled_homDescentEquiv_symm
+@[simp] theorem mapLabelled_homDescentEquiv_symm
     (t : {t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z //
       MapsAgreeOnOverlaps f (M := X.W.X) (N := Z.W.X)
         (fun l ↦ (t l).iso.hom.hom)}) (l : J) :
-    (Mod.Labelled.restrict (a l)).map ((pullLabelled (f l)).map ((Φ).symm t)) = t.val l :=
+    (Mod.Labelled.restrict (a l)).map (((pullback (f l)).mapLabelled).map ((Φ).symm t)) = t.val l :=
   congrFun (congrArg Subtype.val ((Φ).apply_symm_apply t)) l
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

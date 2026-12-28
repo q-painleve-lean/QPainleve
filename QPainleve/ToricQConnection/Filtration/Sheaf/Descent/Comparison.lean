@@ -66,7 +66,8 @@ theorem existsUnique_comparison
       ∀ l, x l ≫ (F[l]).map g = y l := by
   refine ((P).fullyFaithfulι.homEquiv
     (X := ⟨X.labelled, hX⟩) (Y := ⟨Y'.labelled, hY⟩)).existsUnique_congr
-      (q := fun g ↦ ∀ l, (x l).hom ≫ (pullLabelled (f l) ⋙ Mod.Labelled.restrict (a l)).map g =
+      (q := fun g ↦ ∀ l, (x l).hom ≫
+        ((pullback (f l)).mapLabelled ⋙ Mod.Labelled.restrict (a l)).map g =
         (y l).hom) ?_ |>.mpr ?_
   · intro g
     exact forall_congr' fun l ↦ ⟨fun h ↦ congrArg (fun z ↦ z.hom) h,

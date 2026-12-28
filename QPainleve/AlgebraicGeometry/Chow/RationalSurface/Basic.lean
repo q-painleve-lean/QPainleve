@@ -204,12 +204,8 @@ theorem isPerfPair_classIntersectionForm_of_isRationalOver :
 is a perfect pairing. -/
 theorem isPerfPair_intersectionBilinForm_of_isRationalOver [IsIntegral X] :
     (intersectionBilinForm k X).IsPerfPair := by
-  let : IsNoetherian X := isNoetherian_of_finiteType f
-  let := (f).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  have hform : intersectionBilinForm k X = classIntersectionForm k (dim₂).le := by
-    ext x y
-    simp only [intersectionBilinForm_apply, classIntersectionForm_apply]
-  exact hform ▸ isPerfPair_classIntersectionForm_of_isRationalOver k X
+  rw [intersectionBilinForm_def]
+  exact isPerfPair_classIntersectionForm_of_isRationalOver k X
 
 /-- The canonical class of a smooth projective rational surface is characteristic for
 the integral Picard form. -/

@@ -126,8 +126,7 @@ theorem stalkOrder_prime_eq_branch_count [IsLocallyNoetherian X]
   have hmem (a : ZMod n) : A.ambientNode j ∈ closure {(e a : X)} ↔ a = j ∨ a = j + 1 := by
     simpa [e, Fin.exists_fin_two, eq_comm] using A.ambientNode_mem_closure_boundaryPrime_iff hB j a
   have hsupp (q : CodimensionOnePoint X) : (q : X) ∈ B.support ↔ q ∈ Set.range e := by
-    rw [Set.range_comp, Equiv.range_eq_univ, Set.image_univ, range_boundaryPrimeEmbedding]
-    exact Iff.rfl
+    exact A.mem_support_iff_mem_range_numberedPrime hB q
   have hother :
       (∃ q : CodimensionOnePoint X, q ≠ e l ∧ (q : X) ∈ B.support ∧
         A.ambientNode j ∈ closure {(q : X)}) ↔ l ≠ j ∨ l ≠ j + 1 := by

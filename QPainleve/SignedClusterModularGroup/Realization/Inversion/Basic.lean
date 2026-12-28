@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Cluster.Word.Center
 public import QPainleve.Algebra.Cluster.Word.RationalMap
 public import QPainleve.SignedClusterModularGroup.Realization.Basic
+public import QPainleve.SignedClusterModularGroup.Realization.Inversion.Surface
 
 /-!
 # The geometric realization of signed X inversion
@@ -29,12 +30,12 @@ open QPainleve.CharacterTorus QPainleve.Cluster
 open TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme AlgebraicGeometry.Scheme.PartialMap
 
-universe u
+universe u v₀
 
 namespace QPainleve.SignedClusterModularGroup
 
 variable {k : Type u} [Field k] [IsSepClosed k]
-  {ι : Type u} {n : ℕ} [NeZero n] {L : Type u} [AddCommGroup L]
+  {ι : Type u} {n : ℕ} [NeZero n] {L : Type v₀} [AddCommGroup L]
   {B : LinearMap.BilinForm ℤ L}
 
 local notation "A" => (ι → ℤ)
@@ -51,20 +52,21 @@ on the numbered branches is the reflection fixing component zero. -/
 def invert (M : MarkedSurface k n B XTor) (E : SkewExchangeMatrix ι) :
     FiberRealization M M.invert
       ((Generator.invert.toStep E).toPath.xRationalMap k) (.refl B) (.sr 0) :=
-  have hIso : MarkedSurface.surfaceIso (M := M) (N := M.invert) (Iso.refl M.pair) =
-      Iso.refl M.surface := MarkedSurface.surfaceIso_refl (M := M)
   { iso := Iso.refl M.pair
     picard_eq a := by
-      have ha : LinearMap.BilinForm.IsometryEquiv.refl B a = a := rfl
-      rw [ha, hIso, Iso.refl_hom, MarkedSurface.invert_picardMarking]
-      exact congrArg Additive.ofMul (LineBundleClass.pullback_id (M.picardMarking a).toMul).symm
-    boundaryAction_eq := M.boundaryCycleAction_invert_refl
+      have h := (compEvaluation M invX).picard_eq a
+      rw [compEvaluation_iso] at h
+      rw [MarkedSurface.invert_picardMarking]
+      exact h
+    boundaryAction_eq := by
+      change (SurfacePair.boundaryIso (Iso.refl M.pair)).boundaryCycleAction
+        M.cycle M.cycle.reverse = DihedralGroup.sr 0
+      simp
     evaluation_eq := by
       rw [Quiver.Path.xRationalMap_invert]
-      obtain ⟨h, he⟩ := M.evaluation.compOfDefined_toRationalMap invX
-      refine ⟨h, he.trans ?_⟩
-      simp only [hIso, Iso.refl_hom, MarkedSurface.invert_evaluation]
-      exact (RationalMap.id_comp (M.evaluation.compHom invX)).symm }
+      have h := (compEvaluation M invX).evaluation_eq
+      rw [compEvaluation_iso] at h
+      exact h }
 
 @[simp]
 theorem invert_iso (M : MarkedSurface k n B XTor) (E : SkewExchangeMatrix ι) :

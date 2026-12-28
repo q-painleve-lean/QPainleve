@@ -10,10 +10,8 @@ public import QPainleve.SignedClusterModularGroup.Boundary.Restriction
 public import QPainleve.SignedClusterModularGroup.Realization.Orthogonal
 public import QPainleve.SignedClusterModularGroup.Realization.Period
 
-import QPainleve.AlgebraicGeometry.Curves.Node.Period.Roots
-import QPainleve.Geometry.Toric.Fan.Presentation.Genus
+import QPainleve.AlgebraicGeometry.Curves.Node.InternalCurve
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
 import QPainleve.SignedClusterModularGroup.Realization.NodalFiber
 import QPainleve.SignedClusterModularGroup.Realization.Presentation.Boundary
 import TauCeti.AlgebraicGeometry.RationalPoint.Image
@@ -47,7 +45,6 @@ open SignedBoundaryIsometryGroup
 local notation "S" => Spec (CommRingCat.of k₀)
 local notation "Centers[" r "]" => Over.mk (structureMap k₀ (Fin r → ℤ))
 local notation "Xtor[" r "]" => scheme k₀ (Fin r →₀ ℤ)
-local notation "D[" M "]" => Scheme.Hom.ker (Over.Hom.left (Arrow.hom (MarkedSurface.pair M)))
 local notation "χ[" c "]" => pointsEquiv k₀ _
   (Subtype.mk (Over.Hom.left c) (Over.w c))
 local notation "center[" c "]" => (fun j ↦ c (ofAdd (Pi.single j 1)))
@@ -55,18 +52,6 @@ local notation "center[" c "]" => (fun j ↦ c (ofAdd (Pi.single j 1)))
 variable {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r n : ℕ} [NeZero n]
   {L γ : Type} [AddCommGroup L] {B : LinearMap.BilinForm ℤ L}
-
-local instance periodFiberPrestable (M : MarkedSurface k₀ n B Xtor[r]) :
-    PrestableFamily (D[M].subscheme ↘ S) :=
-  M.prestable_boundaryImage
-
-local instance periodFiberSmooth (M : MarkedSurface k₀ n B Xtor[r]) :
-    SmoothOfRelativeDimension 2 (M.surface ↘ S) :=
-  M.smooth
-
-local instance periodFiberProjective (M : MarkedSurface k₀ n B Xtor[r]) :
-    M.surface.IsProjectiveOver k₀ :=
-  M.projective
 
 namespace CompleteToricPresentation
 
@@ -118,8 +103,7 @@ normalized components of the selected fibers. The surface models are required
 only on the noncollision open of the empty word. -/
 theorem exists_root_free_fibers_with_compatible_periods
     {E : SkewExchangeMatrix (Fin r)} (P : ChargeSeed E N) (hcharge : P.charge.ker ≤ ChargeKernel)
-    (hD : ∀ c, D[M c].IsEffectiveCartier)
-    {d : ZMod n → L} (hmark : ∀ c, (M c).boundaryClass (hD c) = d)
+    {d : ZMod n → L} (hmark : ∀ c, (M c).boundaryClass = d)
     (g : signedBoundaryIsometryGroup B d)
     (hmodels : ∀ c : GeometricRealization.Point Centers[r],
       c.left (default : S) ∈ (Path.nil : Word E E).centerOpen k₀ P → Q.HasNodalModel c (M c)) :
@@ -128,20 +112,19 @@ theorem exists_root_free_fibers_with_compatible_periods
       (∀ ⦃C : SkewExchangeMatrix (Fin r)⦄ (w : Word E C),
         c₀.left (default : S) ∈ w.centerOpen k₀ P ∧ c₁.left (default : S) ∈ w.centerOpen k₀ P) ∧
       (∀ z : CodimensionOnePoint (M c₀).surface, ¬Disjoint (closure {(z : (M c₀).surface)})
-        (D[M c₀].support : Set (M c₀).surface)) ∧
+        ((M c₀).boundaryIdeal.support : Set (M c₀).surface)) ∧
       (∀ z : CodimensionOnePoint (M c₁).surface, ¬Disjoint (closure {(z : (M c₁).surface)})
-        (D[M c₁].support : Set (M c₁).surface)) ∧
-      ∃ (hg₀ : ∀ v : irreducibleComponents (D[M c₀].subscheme.singularLocus k₀).blowup,
-          (D[M c₀].subscheme.blowupComponent v).toScheme.genus k₀ = 0)
-        (hg₁ : ∀ v : irreducibleComponents (D[M c₁].subscheme.singularLocus k₀).blowup,
-          (D[M c₁].subscheme.blowupComponent v).toScheme.genus k₀ = 0),
-        ∀ x : D[M c₁].boundaryOrthogonal k₀,
-          let y := (M c₀).picardMarking
-            ((toIsometry B d g).val ((M c₁).picardMarking.symm x.val))
-          ∃ hy : y ∈ D[M c₀].boundaryOrthogonal k₀,
-            (hD c₁).boundaryPeriod hg₁ (M c₁).imageCycle.endpoint_eq (ofAdd x) =
-              ((hD c₀).boundaryPeriod hg₀ (M c₀).imageCycle.endpoint_eq
-                (ofAdd ⟨y, hy⟩)) ^ (sign B d g : ℤ) := by
+        ((M c₁).boundaryIdeal.support : Set (M c₁).surface)) ∧
+      ∃ (hg₀ : ∀ v : irreducibleComponents ((M c₀).boundaryIdeal.subscheme.singularLocus k₀).blowup,
+          ((M c₀).boundaryIdeal.subscheme.blowupComponent v).toScheme.genus k₀ = 0)
+        (hg₁ : ∀ v : irreducibleComponents ((M c₁).boundaryIdeal.subscheme.singularLocus k₀).blowup,
+          ((M c₁).boundaryIdeal.subscheme.blowupComponent v).toScheme.genus k₀ = 0),
+        ∀ x : B.orthogonal (Submodule.span ℤ (Set.range d)),
+          (M c₁).isEffectiveCartier_boundaryIdeal.boundaryPeriod hg₁ (M c₁).imageCycle
+            (ofAdd ((M c₁).boundaryOrthogonalMarking (hmark c₁) x)) =
+          (M c₀).isEffectiveCartier_boundaryIdeal.boundaryPeriod hg₀ (M c₀).imageCycle
+            (ofAdd ((M c₀).boundaryOrthogonalMarking (hmark c₀)
+              ((signedOrthogonalRestriction B d g).val x))) := by
   classical
   let : (Q.fan.finiteFanScheme k₀).IsProjectiveOver k₀ :=
     Q.fan.isProjectiveOver_finiteFanScheme_of_isComplete k₀ Q.regular Q.complete b
@@ -154,27 +137,25 @@ theorem exists_root_free_fibers_with_compatible_periods
     rw [Subsingleton.elim (default : S) (IsLocalRing.closedPoint k₀)]
     exact hzU
   let := Q.isPerfPair_auxiliaryPicardForm
-  let e := (hmodels c hc).chargeKernelEquiv (hD c) (hmark c)
-  have he := (hmodels c hc).chargeKernelEquiv_symm_apply (hD c) (hmark c)
+  let e := (hmodels c hc).chargeKernelEquiv (hmark c)
+  have he := (hmodels c hc).chargeKernelEquiv_symm_apply (hmark c)
   -- The charge action already incorporates the boundary sign.
   let action := (e.symm.trans (signedOrthogonalRestriction B d g).val).trans e
   obtain ⟨c₀, c₁, hi₀, hi₁, hperiod, hword⟩ := Q.exists_compatible_ordered_periods P hcharge action
   have hm₀ := hmodels c₀ (hword Path.nil).1
   have hm₁ := hmodels c₁ (hword Path.nil).2
-  obtain ⟨p₀, _⟩ := (Q.hasNodalModel_iff c₀ (M c₀)).mp hm₀
-  obtain ⟨p₁, _⟩ := (Q.hasNodalModel_iff c₁ (M c₁)).mp hm₁
-  let : IsIntegral (M c₀).surface := (M c₀).integral
-  let : IsIntegral (M c₁).surface := (M c₁).integral
-  have hg₀ := hm₀.hasToricPresentation.genus_blowupComponent_eq_zero (hD c₀)
-  have hg₁ := hm₁.hasToricPresentation.genus_blowupComponent_eq_zero (hD c₁)
+  obtain ⟨p₀, hp₀⟩ := hm₀.exists_isNodalContraction
+  obtain ⟨p₁, hp₁⟩ := hm₁.exists_isNodalContraction
+  have hg₀ := hp₀.genus_zero
+  have hg₁ := hp₁.genus_zero
   refine ⟨c₀, c₁, hm₀, hm₁, fun _ w ↦ hword w, ?_, ?_, hg₀, hg₁, ?_⟩
-  · exact (hD c₀).not_disjoint_primeDivisor_of_boundaryPeriod_injective
-      hg₀ (M c₀).imageCycle.endpoint_eq
-      ((p₀.orderedBoundaryPeriod_injective_iff (hD c₀) hg₀ (hmark c₀) e he).mp hi₀)
-  · exact (hD c₁).not_disjoint_primeDivisor_of_boundaryPeriod_injective
-      hg₁ (M c₁).imageCycle.endpoint_eq
-      ((p₁.orderedBoundaryPeriod_injective_iff (hD c₁) hg₁ (hmark c₁) e he).mp hi₁)
-  · exact p₀.boundaryPeriod_eq_of_orderedBoundaryPeriod_eq p₁ (hD c₀) (hD c₁)
+  · have h := (M c₀).isEffectiveCartier_boundaryIdeal
+    exact h.not_disjoint_primeDivisor_of_restrictBoundaryOrthogonal_injective hg₀
+      ((p₀.orderedBoundaryPeriod_injective_iff hg₀ (hmark c₀) e he).mp hi₀)
+  · have h := (M c₁).isEffectiveCartier_boundaryIdeal
+    exact h.not_disjoint_primeDivisor_of_restrictBoundaryOrthogonal_injective hg₁
+      ((p₁.orderedBoundaryPeriod_injective_iff hg₁ (hmark c₁) e he).mp hi₁)
+  · exact p₀.boundaryPeriod_eq_of_orderedBoundaryPeriod_eq p₁
       hg₀ hg₁ (hmark c₀) (hmark c₁) e he g (fun x ↦ hperiod x)
 
 end CompleteToricPresentation
