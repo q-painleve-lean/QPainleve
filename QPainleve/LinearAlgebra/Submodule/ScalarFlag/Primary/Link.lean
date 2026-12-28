@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Primary.Consecutive
+import TauCeti.LinearAlgebra.End.Basic
 
 /-! # Kernel and image tests for the map between consecutive primary grades -/
 
@@ -56,12 +57,10 @@ theorem primaryLink_surjective_iff :
     Function.Surjective (H.primaryLink hi hj hlt hu) ↔
       F i.succ ⊓ E ≤ (F j.succ ⊓ E).map D ⊔ F i.castSucc := by
   rw [primaryLink_eq, Subquotient.map_surjective_iff]
-  refine ⟨fun h ↦ h.trans (sup_le_sup le_rfl inf_le_left), fun h x hx ↦ ?_⟩
-  obtain ⟨_, ⟨y, hy, rfl⟩, z, hz, he⟩ := mem_sup.mp (h hx)
-  have hy' : (D) y ∈ E := (H.primary_le_comap hj hy).2
-  exact mem_sup.mpr ⟨_, mem_map_of_mem hy, z, ⟨hz, by
-    rw [← he] at hx
-    exact ((E).add_mem_iff_right hy').mp hx.2⟩, he⟩
+  refine ⟨fun h ↦ h.trans (sup_le_sup le_rfl inf_le_left), fun h ↦ ?_⟩
+  have hA : (F j.succ ⊓ E).map D ≤ E :=
+    map_le_iff_le_comap.mpr ((H.primary_le_comap hj).trans (comap_mono inf_le_right))
+  exact (le_inf h inf_le_right).trans (sup_inf_le_assoc_of_le _ hA)
 
 /-- A flag-preserving intertwiner gives a commuting square on the
 two primary grades, without a choice of splitting of the flag. -/
@@ -76,10 +75,8 @@ theorem primaryLink_naturality {N : Type*} [AddCommGroup N] [Module R N]
   intro h'
   rw [primaryLink_eq, primaryLink_eq, ← Subquotient.map_comp, ← Subquotient.map_comp]
   have he : (U - μ • (1 : Module.End R N)).comp f = f.comp (D) := by
-    ext x
-    simp only [LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.smul_apply,
-      one_apply_eq_self, map_sub, map_smul]
-    rw [show U (f x) = f (T x) from LinearMap.congr_fun hf x]
+    simpa only [Algebra.algebraMap_eq_smul_one] using
+      Module.End.sub_algebraMap_comp_eq_comp_sub_algebraMap hf μ
   congr 1
 
 end IsScalarFlag

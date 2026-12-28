@@ -45,6 +45,15 @@ variable {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ} {Q P : Submo
 
 include H
 
+/-- A rank-zero step of a scalar flag is stationary. -/
+theorem eq_of_rank_eq_zero {i : Fin n} (hi : d i = 0) : F i.succ = F i.castSucc := by
+  have := H.finite i
+  have := H.projective i
+  refine le_antisymm (Subquotient.subsingleton_iff.mp
+    ((Module.rankAtStalk_eq_zero_iff_subsingleton (R := R)).mp ?_))
+    (H.monotone (Fin.castSucc_le_succ i))
+  exact funext fun p ↦ (H.rank i p).trans hi
+
 /-- Every stage is between the specified endpoints. -/
 theorem mem_Icc (j : Fin (n + 1)) : F j ∈ Set.Icc Q P :=
   ⟨H.first ▸ H.monotone (Fin.zero_le j), H.last ▸ H.monotone (Fin.le_last j)⟩
