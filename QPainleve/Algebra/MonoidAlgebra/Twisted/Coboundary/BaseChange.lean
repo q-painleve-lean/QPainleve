@@ -6,15 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.ActionBaseChange
-public import QPainleve.Algebra.MonoidAlgebra.Twisted.Coboundary.Basic
-public import QPainleve.Algebra.MonoidAlgebra.Twisted.Character
 
 /-!
 # Scalar extension of changes of homogeneous generators
 
 A cochain relating two twists transports along the coefficient map. Both the
 coefficient homomorphism and extension of representations respect this change
-of generators. For a character the factor set is unchanged.
+of generators.
 -/
 
 public noncomputable section
@@ -77,12 +75,5 @@ theorem baseChangeAction_comp_equivOfCoboundary (c : G → Rˣ)
     map_smul, LinearMap.baseChange_smul, AlgHom.comp_apply, AlgEquiv.toAlgHom_apply,
     equivOfCoboundary_of, map_smul, baseChangeAction_of, Function.comp_apply, Units.coe_map]
   exact (algebraMap_smul S (c m : R) _).symm
-
-/-- Scalar extension commutes with twisting a representation by a character. -/
-theorem baseChangeAction_comp_characterAction (γ : G →* Rˣ) :
-    baseChangeAction ha (ρ.comp (characterAction α γ).toAlgHom) =
-      (baseChangeAction ha ρ).comp (characterAction α' ((φ).comp γ)).toAlgHom := by
-  rw [characterAction_eq_equivOfCoboundary, characterAction_eq_equivOfCoboundary]
-  exact baseChangeAction_comp_equivOfCoboundary ha ha ρ γ (fun g h ↦ by rw [map_mul γ])
 
 end TauCeti.TwistedMonoidAlgebra

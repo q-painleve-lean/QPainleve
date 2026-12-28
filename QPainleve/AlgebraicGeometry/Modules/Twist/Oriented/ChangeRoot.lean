@@ -50,12 +50,9 @@ for any presentation of the common square. -/
 
 @[simp] theorem changeRoot_trans :
     changeRoot o h F huv ≪≫ changeRoot o h F hvw = changeRoot o h F (huv.trans hvw) := by
-  apply Iso.ext
-  apply (cancel_epi (orientedSquareIso o h F _ u rfl).hom).mp
-  have H := fun {x y : Γ(X, ⊤)ˣ} (e : x ^ 2 = y ^ 2) (q : Γ(X, ⊤)ˣ) (hx : q = x ^ 2) ↦
-    congrArg Iso.hom (orientedSquareIso_changeRoot o h F e q hx)
-  simp only [Iso.trans_hom] at H
-  erw [Iso.trans_hom, ← Category.assoc, H huv _ rfl, H hvw _ huv, H (huv.trans hvw) _ rfl]
+  conv_lhs => lhs; unfold changeRoot
+  rw [Iso.trans_assoc, orientedSquareIso_changeRoot]
+  rfl
 
 @[simp] theorem changeRoot_symm :
     (changeRoot o h F huv).symm = changeRoot o h F huv.symm := by

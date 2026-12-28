@@ -63,4 +63,20 @@ normalized operator for the new root, including in characteristic two. -/
   erw [← normalized_orientedSquareIso o hN χ hJ hZ _ u rfl, Category.assoc, H,
     normalized_orientedSquareIso]
 
+/-- The inverse comparison recovers the integral section. -/
+@[reassoc (attr := simp)] theorem alternatingSection_orientedSquareIso_inv (m : Dual ℤ N)
+    (p : χ.weightLine hJ hZ (ofAdd m) P ≅ 𝟙_ Y.Modules) :
+    B m p ≫ (orientedSquareIso o hN F q u hu).inv.hom = C m p := by
+  rw [← normalized_orientedSquareIso o hN χ hJ hZ q u hu]
+  let ψ := (Mon.forget _).mapIso (orientedSquareIso o hN F q u hu)
+  exact (Category.assoc _ ψ.hom ψ.inv).trans
+    ((congrArg (C m p ≫ ·) ψ.hom_inv_id).trans (Category.comp_id _))
+
+/-- The inverse transition recovers the section for the preceding root. -/
+@[reassoc (attr := simp)] theorem alternatingSection_changeRoot_inv (v : Γ(Y, ⊤)ˣ)
+    (huv : u ^ 2 = v ^ 2) (m : Dual ℤ N)
+    (p : χ.weightLine hJ hZ (ofAdd m) P ≅ 𝟙_ Y.Modules) :
+    alternatingSection o hN χ hJ hZ v P m p ≫ (changeRoot o hN F huv).inv.hom = B m p := by
+  rw [← Iso.symm_hom, changeRoot_symm, alternatingSection_changeRoot]
+
 end QPainleve.IntegralTorus

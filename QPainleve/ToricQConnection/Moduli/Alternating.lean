@@ -156,4 +156,16 @@ local notation "φ" => orientedSquareIso o hN F q u hu
   unfold squareEquivalence
   apply coboundaryEquivalence_counitIso_inv_app_hom
 
+@[simp] theorem squareEquivalence_window (V : Src) (t : I → ℤ) :
+    (⟨((E).functor.obj V).obj.W.X, window ((E).functor.obj V) t⟩ :
+      Σ T : Y.Modules, Subobject T) = ⟨V.obj.W.X, window V t⟩ := by
+  apply window_of_underlyingSteps
+  apply squareEquivalence_steps
+
+@[simp] theorem squareEquivalence_inverse_window (V : Dst) (t : I → ℤ) :
+    (⟨((E).inverse.obj V).obj.W.X, window ((E).inverse.obj V) t⟩ :
+      Σ T : Y.Modules, Subobject T) = ⟨V.obj.W.X, window V t⟩ := by
+  apply window_of_underlyingSteps
+  apply squareEquivalence_inverse_steps
+
 end QPainleve.ToricQConnection.FilteredFibre

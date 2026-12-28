@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Moduli.BaseChange.Basic
 public import QPainleve.ToricQConnection.Moduli.Scalar
-import QPainleve.Algebra.MonoidAlgebra.Twisted.Coboundary.BaseChange
+import QPainleve.Algebra.MonoidAlgebra.Twisted.Character.BaseChange
 
 /-!
 # Scalar extension of changes of origin and integral shifts

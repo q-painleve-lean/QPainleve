@@ -156,4 +156,16 @@ local notation "E" => coboundaryEquivalence F a b c hc p r hr w q d e
         coboundaryEquivalence_inverse_module, Mod.comap_obj_X]) := by
   exact counit_inv_of_restrict sφ pφ hφ hr V E rfl _
 
+@[simp] theorem coboundaryEquivalence_window (V : Src) (t : I → ℤ) :
+    (⟨((E).functor.obj V).obj.W.X, window ((E).functor.obj V) t⟩ :
+      Σ T : X.Modules, Subobject T) = ⟨V.obj.W.X, window V t⟩ := by
+  apply window_of_underlyingSteps
+  apply coboundaryEquivalence_steps
+
+@[simp] theorem coboundaryEquivalence_inverse_window (V : Dst) (t : I → ℤ) :
+    (⟨((E).inverse.obj V).obj.W.X, window ((E).inverse.obj V) t⟩ :
+      Σ T : X.Modules, Subobject T) = ⟨V.obj.W.X, window V t⟩ := by
+  apply window_of_underlyingSteps
+  apply coboundaryEquivalence_inverse_steps
+
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered
