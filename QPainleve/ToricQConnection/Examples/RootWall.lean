@@ -27,6 +27,9 @@ local notation "b" => Pi.basisFun ℤ (Fin 2)
 /-- The horizontal ray is labeled twice. -/
 def rays : Fin 4 → Fin 2 → ℤ := ![![1, 0], ![1, 0], ![-1, 2], ![-1, -2]]
 
+/-- Coordinates of the four labeled rays. -/
+theorem rays_def : rays = ![![1, 0], ![1, 0], ![-1, 2], ![-1, -2]] := by rfl
+
 local notation "K" => LinearMap.ker (Fintype.linearCombination ℤ rays)
 
 /-- All four vectors are primitive. -/
@@ -43,6 +46,9 @@ def normal : K := ⟨fun _ ↦ 1, by
   rw [LinearMap.mem_ker, Fintype.linearCombination_apply, Fin.sum_univ_four]
   ext i
   fin_cases i <;> norm_num [rays]⟩
+
+/-- Every label has multiplicity one. -/
+@[simp] theorem normal_val (i : Fin 4) : normal.val i = 1 := by rfl
 
 private theorem relations (x : K) :
     x.val 3 = x.val 2 ∧ x.val 1 = 2 * x.val 2 - x.val 0 := by
@@ -118,18 +124,24 @@ def root : K :=
     (sub_single_root_of_eq b rays (chargeAngle b ∘ rays)
       (show (0 : Fin 4) ≠ 1 by decide) rfl).1⟩
 
+/-- The root has coefficients one and minus one on the repeated ray. -/
+theorem root_val : root.val = Pi.single 0 1 - Pi.single 1 1 := by rfl
+
 /-- The displayed root already lies in the same-ray subset. -/
 theorem root_mem_sameRay : root ∈ sameRayRoots rays :=
   (mem_sameRayRoots_iff rays root).mpr ⟨0, 1, by decide, rfl, rfl⟩
 
 /-- The repeated direction supplies a genuine root. -/
 theorem root_mem : root ∈ relationRoots (hN := ⟨b⟩) rays :=
-  sameRayRoots_subset (h := ⟨b⟩) rays root_mem_sameRay
+  sameRayRoots_subset (hN := ⟨b⟩) rays root_mem_sameRay
 
 variable {F : Type*} [Field F] (q : Fˣ)
 
 /-- The repeated horizontal direction has centers 1 and q. -/
 def centers : Fin 4 → Fˣ := ![1, q, q⁻¹, q⁻¹]
+
+/-- The four coordinates as a function of the normal multiplier. -/
+theorem centers_def : centers q = ![1, q, q⁻¹, q⁻¹] := by rfl
 
 /-- At these centers the signed inverse normal period is q. -/
 theorem normal_period : periodMap rays (centers q) (ofAdd normal) = q := by
@@ -165,13 +177,14 @@ theorem centers_same_orbit (hq : ¬ IsOfFinOrder q) :
 /-- A concrete multiplier in the rational field. -/
 def two : ℚˣ := Units.mk0 2 (by norm_num)
 
+/-- The chosen rational unit has value two. -/
+@[simp] theorem val_two : (two : ℚ) = 2 := by rfl
+
 /-- The normal period can be taken to be the rational unit 2. -/
 theorem two_infinite : ¬ IsOfFinOrder two := by
   intro h
-  obtain ⟨n, hn, he⟩ := h.exists_pow_eq_one
-  have hp := congrArg Units.val he
-  rw [Units.val_pow_eq_pow_val, Units.val_one] at hp
-  exact (one_lt_pow₀ (show (1 : ℚ) < two.val by norm_num [two]) hn.ne').ne' hp
+  have he := (Units.isOfFinOrder_val.mpr h).eq_one (by norm_num [two])
+  norm_num [two] at he
 
 section Chart
 
@@ -185,25 +198,26 @@ local notation "σ" => Scheme.ΓSpecIso (CommRingCat.of ℚ)
 local notation "ι" => Units.map (RingHom.toMonoidHom (CommRingCat.Hom.hom (Iso.inv σ)))
 local notation "π" => Units.map (RingHom.toMonoidHom (CommRingCat.Hom.hom (Iso.hom σ)))
 
-private theorem map_period :
-    periodMap rays (fun i ↦ ι (centers two i)) = (ι).comp (periodMap rays (centers two)) :=
-  MonoidHom.ext fun x ↦ (map_periodMap rays (centers two) (σ).inv.hom x).symm
-
 variable (o : Orientation ℤ (Fin 2 → ℤ) (Fin 2))
 
 /-- The rational point of the chart retaining just the normal-period condition. -/
 def rationalPoint : U ⟶ centerScheme ℚ rays normal ∅ :=
   (coordinatesEquiv ℚ rays normal ∅ U).symm ⟨fun i ↦ ι (centers two i), by
-    erw [map_period]
+    erw [periodMap_map rays (centers two) (σ).inv.hom]
     exact (admissible_empty two two_infinite).map (σ).inv.hom⟩
+
+/-- Recover the four prescribed centers as functions on the rational point. -/
+@[simp] theorem coordinatesEquiv_rationalPoint :
+    (coordinatesEquiv ℚ rays normal ∅ U rationalPoint).val = fun i ↦ ι (centers two i) := by
+  rw [rationalPoint, Equiv.apply_symm_apply]
 
 local notation "A" => chart ℚ o rays normal ∅ rationalPoint
 local notation "a" => periods ℚ o rays normal ∅ A
 
 /-- Evaluating the chart periods in the rational field recovers the given period character. -/
 theorem chart_periods : (π).comp a = periodMap rays (centers two) := by
-  rw [periods_chart, rationalPoint, Equiv.apply_symm_apply]
-  erw [map_period]
+  rw [periods_chart, coordinatesEquiv_rationalPoint]
+  erw [periodMap_map rays (centers two) (σ).inv.hom]
   apply MonoidHom.ext
   intro x
   exact Units.ext ((σ).inv_hom_id_apply _)

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.RelationNorm.Roots
 public import QPainleve.Geometry.Toric.CharacterTorus.Period.Map
-public import QPainleve.Geometry.Toric.CharacterTorus.Period.Exclusions
+public import QPainleve.Geometry.Toric.CharacterTorus.Period.Localization
 import QPainleve.Algebra.Ring.Units
 
 /-!
@@ -28,27 +28,6 @@ variable {N I : Type*} [AddCommGroup N] [Fintype I] (v : I → N)
 
 local notation "K" => LinearMap.ker (Fintype.linearCombination ℤ v)
 
-open Classical in
-/-- Differences of two distinct labels attached to the same vector. -/
-def sameRayRoots : Set K :=
-  {x | ∃ i j, i ≠ j ∧ v i = v j ∧ x.val = Pi.single i 1 - Pi.single j 1}
-
-/-- Characterization of the subset using any decision procedure for the label equality. -/
-theorem mem_sameRayRoots_iff [DecidableEq I] (x : K) :
-    x ∈ sameRayRoots v ↔ ∃ i j, i ≠ j ∧ v i = v j ∧ x.val = Pi.single i 1 - Pi.single j 1 := by
-  rw [sameRayRoots, Set.mem_ofPred_eq]
-  congr!
-
-/-- Every label difference on a common ray has norm two. -/
-theorem sameRayRoots_subset [h : Nonempty (Module.Basis (Fin 2) ℤ N)] :
-    sameRayRoots v ⊆ relationRoots v := by
-  classical
-  let b := Classical.choice h
-  intro x hx
-  obtain ⟨i, j, hij, hv, he⟩ := (mem_sameRayRoots_iff v x).mp hx
-  rw [mem_relationRoots_iff v b, relationNorm_apply, he]
-  exact (sub_single_root_of_eq b v (chargeAngle b ∘ v) hij hv).2
-
 variable {R : Type*} [CommRing R] (t : I → Rˣ) (q : Rˣ)
 
 /-- The translates of centers on the same ray are pairwise disjoint, including
@@ -68,7 +47,8 @@ variable (d : (Fintype.linearCombination ℤ v).ker)
 local notation "z" => (SplitTorus.periodMap v t (ofAdd d))
 
 omit [Fintype I] [AddCommGroup N] in
-private theorem separate_orbits
+/-- Unit differences of all translated ratios suffice for same-ray separation. -/
+theorem sameRaySeparated_of_isUnit_div
     (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
     (hr : ∀ i j, i ≠ j → v i = v j → ∀ n : ℤ,
       IsUnit (((t j / t i : Rˣ) : R) - ↑(q ^ n : Rˣ))) :
@@ -89,7 +69,7 @@ theorem sameRaySeparated_of_admissible
   classical
   rw [admissible_iff_isUnit_sub] at h
   obtain ⟨hq, hr⟩ := h
-  refine separate_orbits v t z hq fun i j hij hv n ↦ ?_
+  refine sameRaySeparated_of_isUnit_div v t z hq fun i j hij hv n ↦ ?_
   have hk : Pi.single i (1 : ℤ) - Pi.single j 1 ∈ K := by
     simp [LinearMap.mem_ker, hv]
   rw [← periodMap_sub_single v t (i := i) (j := j) hk]
@@ -98,7 +78,8 @@ theorem sameRaySeparated_of_admissible
 
 omit [AddCommGroup N] [Fintype I] in
 /-- Normalize the first translated site to recover the ratio test. -/
-theorem SameRaySeparated.isUnit_div_sub_zpow (hs : SameRaySeparated v t q) {i j : I}
+theorem SameRaySeparated.isUnit_div_sub_zpow {v : I → N} {t : I → Rˣ} {q : Rˣ}
+    (hs : SameRaySeparated v t q) {i j : I}
     (hv : v i = v j) {n : ℤ} (hne : i ≠ j ∨ n ≠ 0) :
     IsUnit (((t j / t i : Rˣ) : R) - ↑(q ^ n : Rˣ)) := by
   have he := (hs j i hv.symm 0 n (by
@@ -108,6 +89,17 @@ theorem SameRaySeparated.isUnit_div_sub_zpow (hs : SameRaySeparated v t q) {i j 
   rw [zpow_zero, mul_one, sub_mul, ← Units.val_mul, ← Units.val_mul,
     mul_comm (t i), mul_assoc, mul_inv_cancel, mul_one, ← div_eq_mul_inv] at he
   exact he
+
+omit [AddCommGroup N] [Fintype I] in
+/-- Separation persists under a homomorphism of base rings. -/
+theorem SameRaySeparated.map {v : I → N} {t : I → Rˣ} {q : Rˣ} (hs : SameRaySeparated v t q)
+    {S : Type*} [CommRing S] (f : R →+* S) :
+    SameRaySeparated v (fun i ↦ Units.map f.toMonoidHom (t i)) (Units.map f.toMonoidHom q) := by
+  intro i j hv m n hne
+  have h := (hs i j hv m n hne).map f
+  rw [map_sub] at h
+  rw [← map_zpow, ← map_zpow, ← map_mul, ← map_mul]
+  exact h
 
 /-- With the normal-period condition in force, same-ray exclusions are
 equivalent to separation, even for an empty family. -/
@@ -122,7 +114,7 @@ theorem admissible_sameRayRoots_iff_of_empty
   obtain ⟨i, j, hij, hv, he⟩ := (mem_sameRayRoots_iff v x).mp hx
   have hk : Pi.single i (1 : ℤ) - Pi.single j 1 ∈ K := he ▸ x.property
   rw [show x = ⟨_, hk⟩ from Subtype.ext he, periodMap_sub_single v t hk]
-  exact h.isUnit_div_sub_zpow v t z hv (Or.inl hij)
+  exact h.isUnit_div_sub_zpow hv (Or.inl hij)
 
 /-- On a nonempty family the same-ray test detects all required exclusions,
 including the positive multiples of the null class. -/
@@ -133,7 +125,7 @@ theorem admissible_sameRayRoots_iff [Nonempty I] :
   rw [admissible_empty_iff]
   intro n hn
   obtain ⟨i⟩ := ‹Nonempty I›
-  have H := h.isUnit_div_sub_zpow v t z (i := i) (j := i) rfl (n := (n : ℤ))
+  have H := h.isUnit_div_sub_zpow (i := i) (j := i) rfl (n := (n : ℤ))
     (Or.inr (by omega))
   simpa only [div_self', Units.val_one, zpow_natCast, Units.val_pow_eq_pow_val, neg_sub]
     using H.neg

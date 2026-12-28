@@ -43,10 +43,6 @@ private def weakenSection (U : (Over B)ᵒᵖ) (x : ((Ω) s).sheaf.obj.obj U) :
     ((Ω) r).sheaf.obj.obj U :=
   ((c) r U).symm ⟨((c) s U x).val, ((c) s U x).property.mono h⟩
 
-private theorem tuple_weaken (U : (Over B)ᵒᵖ) (x : ((Ω) s).sheaf.obj.obj U) :
-    ((c) r U (weakenSection k o v d h U x)).val = ((c) s U x).val := by
-  rw [weakenSection, Equiv.apply_symm_apply]
-
 /-- Relax the exclusions, retaining the centers and the torus action. -/
 def weakenAction : (Ω) s ⟶ (Ω) r where
   hom := ⟨{
@@ -58,7 +54,8 @@ def weakenAction : (Ω) s ⟶ (Ω) r where
       funext i
       change ((c) r V (weakenSection k o v d h V (((Ω) s).sheaf.obj.map f x))).val i =
         ((c) r V (((Ω) r).sheaf.obj.map f (weakenSection k o v d h U x))).val i
-      rw [tuple_weaken, sectionCoordinates_map, sectionCoordinates_map, tuple_weaken]
+      rw [weakenSection, Equiv.apply_symm_apply, sectionCoordinates_map, sectionCoordinates_map,
+        weakenSection, Equiv.apply_symm_apply]
     }⟩
   map_smul U g x := by
     apply ((c) r U).injective
@@ -66,7 +63,14 @@ def weakenAction : (Ω) s ⟶ (Ω) r where
     funext i
     change ((c) r U (weakenSection k o v d h U (g • x))).val i =
       ((c) r U (g • weakenSection k o v d h U x)).val i
-    rw [tuple_weaken, sectionCoordinates_smul, sectionCoordinates_smul, tuple_weaken]
+    rw [weakenSection, Equiv.apply_symm_apply, sectionCoordinates_smul, sectionCoordinates_smul,
+      weakenSection, Equiv.apply_symm_apply]
+
+/-- Relaxation preserves every coordinate of the tuple. -/
+@[simp] theorem sectionCoordinates_weaken (U : (Over B)ᵒᵖ) (x : ((Ω) s).sheaf.obj.obj U) :
+    ((c) r U ((weakenAction k o v d h).hom.hom.app U x)).val = ((c) s U x).val := by
+  change ((c) r U (weakenSection k o v d h U x)).val = _
+  rw [weakenSection, Equiv.apply_symm_apply]
 
 /-- The inclusion from the more restrictive problem acts by postcomposition. -/
 abbrev weaken (U : Over B) : TorsorWithMap ((Ω) s) U ⥤ TorsorWithMap ((Ω) r) U :=
@@ -89,7 +93,7 @@ local notation "P" => A.left.restrict (fppfTopology.over U.left) U.iteratedSlice
 @[simp] theorem centerTuple_weaken (T : Over U.left) (p : (P).sheaf.obj.obj (op T)) :
     (centerTuple k o v d r A' T p).val = (centerTuple k o v d s A T p).val := by
   erw [centerTuple_def, centerTuple_def]
-  exact tuple_weaken k o v d h (op ((Over.map U.hom).obj T))
+  exact sectionCoordinates_weaken k o v d h (op ((Over.map U.hom).obj T))
     (A.hom.hom.hom.app (op (U.iteratedSliceBackward.obj T)) p)
 
 /-- The descended period character is independent of the exclusions. -/
@@ -110,7 +114,7 @@ instance mono_over_weakenAction (U : Over B) :
     intro T x y e
     apply ((c) s T).injective
     apply Subtype.ext
-    erw [← tuple_weaken k o v d h T x, ← tuple_weaken k o v d h T y]
+    erw [← sectionCoordinates_weaken k o v d h T x, ← sectionCoordinates_weaken k o v d h T y]
     exact congrArg (fun z ↦ ((c) r T z).val) e)
 
 /-- Relaxation induces a bijection on arrows between any two configurations. -/
@@ -167,6 +171,34 @@ local notation "D" => strengthen k o v d E he
     (D).hom = centerMapOfEvaluations k o v d s E.left (boundaryEvaluation k o v d r E)
       ((admissible_evaluations_iff k o v d E).mpr he) := by rfl
 
+/-- Restoring exclusions preserves the center tuple at each local origin. -/
+@[simp] theorem centerTuple_strengthen (T : Over U.left)
+    (p : (E.left.restrict (fppfTopology.over U.left)
+      U.iteratedSliceBackward).sheaf.obj.obj (op T)) :
+    (centerTuple k o v d s D T p).val = (centerTuple k o v d r E T p).val :=
+  (centerTuple_ofEvaluations k o v d s E.left _ ((admissible_evaluations_iff k o v d E).mpr he)
+    T p).trans (evaluationTuple_boundaryEvaluation k o v d r E T p)
+
+/-- Recover the given boundary evaluations after restoring exclusions. -/
+@[simp] theorem boundaryEvaluation_strengthen (i : I) :
+    boundaryEvaluation k o v d s D i = boundaryEvaluation k o v d r E i :=
+  boundaryEvaluation_ofEvaluations k o v d s E.left _
+    ((admissible_evaluations_iff k o v d E).mpr he) i
+
+/-- Restoring exclusions preserves the descended period character. -/
+@[simp] theorem periods_strengthen : periods k o v d s D = periods k o v d r E := by
+  refine MonoidHom.ext fun x ↦ ?_
+  let P₀ := E.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward
+  refine units_ext_of_coversTop fppfTopology_le_fpqcTopology P₀.coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
+  refine (DFunLike.congr_fun (periods_spec k o v d s D T p) x).trans ?_
+  rw [centerTuple_strengthen]
+  exact DFunLike.congr_fun (periods_spec k o v d r E T p).symm x
+
+/-- Restoring exclusions preserves the normal period. -/
+@[simp] theorem normalPeriod_strengthen :
+    normalPeriod k o v d s D = normalPeriod k o v d r E :=
+  DFunLike.congr_fun (periods_strengthen k o v d E he) _
+
 /-- Relaxation commutes with reconstructing the configuration from evaluations. -/
 theorem weaken_ofEvaluations (P₀ : Sheaf.Torsor ((configurationGroupSheaf k N).over U))
     (e : BoundaryEvaluations k o v P₀)
@@ -203,11 +235,6 @@ theorem essImage_weaken_iff :
     exact periods_admissible k o v d s A
   · intro hE
     exact ⟨strengthen k o v d E hE, ⟨eqToIso (weaken_strengthen k o v d h E hE)⟩⟩
-
-/-- Relaxation preserves every coordinate of the tuple. -/
-@[simp] theorem sectionCoordinates_weaken (U : (Over B)ᵒᵖ) (x : ((Ω) s).sheaf.obj.obj U) :
-    ((c) r U ((weakenAction k o v d h).hom.hom.app U x)).val = ((c) s U x).val :=
-  tuple_weaken k o v d h U x
 
 /-- Orthogonal shifts preserve the inclusion of admissible tuples. -/
 theorem weakenAction_shift {l : I → ℤ} (hl : l ⬝ᵥ d.val = 0) :
@@ -252,9 +279,7 @@ theorem weakenAction_comp (g : s ⊆ t) :
 theorem weaken_shift {l : I → ℤ} (hl : l ⬝ᵥ d.val = 0) (U : Over B) :
     shiftConfiguration k o v d s hl U ⋙ weaken k o v d h U =
       weaken k o v d h U ⋙ shiftConfiguration k o v d r hl U := by
-  change TorsorWithMap.postcomp (shiftAction k o v d s hl) U ⋙
-    TorsorWithMap.postcomp (weakenAction k o v d h) U = TorsorWithMap.postcomp _ U ⋙
-    TorsorWithMap.postcomp (shiftAction k o v d r hl) U
+  unfold shiftConfiguration weaken
   rw [← TorsorWithMap.postcomp_comp, ← TorsorWithMap.postcomp_comp, weakenAction_shift]
 
 /-- Relaxing the exclusions in two stages gives the same functor. -/
@@ -277,20 +302,34 @@ theorem essImage_weaken_pullback_iff (a : V ⟶ U) :
 
 open QPainleve.Toric
 
-/-- On the base allowing all root walls, the image of the same-ray problem is
-exactly the locus where all translated sites on each ray are separated. -/
-theorem essImage_sameRay_iff (A : TorsorWithMap ((Ω) ∅) U) :
-    (weaken k o v d (Set.empty_subset (sameRayRoots v)) U).essImage A ↔
-      ∀ (T : Over U.left) (p : (A.left.restrict (fppfTopology.over U.left)
+/-- The same-ray exclusions are detected by separation on each ray. -/
+theorem essImage_sameRay_iff (hr : r ⊆ sameRayRoots v) :
+    (weaken k o v d hr U).essImage E ↔
+      ∀ (T : Over U.left) (p : (E.left.restrict (fppfTopology.over U.left)
         U.iteratedSliceBackward).sheaf.obj.obj (op T)),
-        SameRaySeparated v (centerTuple k o v d ∅ A T p).val
-          (Units.map T.hom.appTop.hom.toMonoidHom (normalPeriod k o v d ∅ A)) := by
+        SameRaySeparated v (centerTuple k o v d r E T p).val
+          (Units.map T.hom.appTop.hom.toMonoidHom (normalPeriod k o v d r E)) := by
   rw [essImage_weaken_iff, ← admissible_evaluations_iff, evaluationsAdmissible_def]
   refine forall_congr' fun T ↦ forall_congr' fun p ↦ ?_
   rw [evaluationTuple_boundaryEvaluation, admissible_sameRayRoots_iff_of_empty v _ d
-    (centerTuple k o v d ∅ A T p).property]
+    ((centerTuple k o v d r E T p).property.mono (Set.empty_subset r))]
   exact (congrArg (SameRaySeparated v _) (DFunLike.congr_fun
-    (periods_spec k o v d ∅ A T p).symm (ofAdd d))).to_iff
+    (periods_spec k o v d r E T p).symm (ofAdd d))).to_iff
+
+/-- Over geometric fields one need only check the additional root exclusions. -/
+theorem essImage_weaken_iff_geometric :
+    ((W) U).essImage E ↔
+      ∀ (L : Type u) [Field L] [IsAlgClosed L] (f : Γ(U.left, ⊤) →+* L),
+        ∀ α ∈ s \ r, Units.map f.toMonoidHom (periods k o v d r E (ofAdd α)) ∉
+          Subgroup.zpowers (Units.map f.toMonoidHom (normalPeriod k o v d r E)) := by
+  rw [essImage_weaken_iff, admissible_iff_geometric]
+  refine forall_congr' fun L ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun f ↦ ?_
+  have h₀ := (admissible_iff _).mp ((periods_admissible k o v d r E).map f)
+  rw [admissible_iff, and_iff_right h₀.1]
+  refine ⟨fun hs α hα ↦ hs α hα.1, fun hs α hα ↦ ?_⟩
+  by_cases hm : α ∈ r
+  · exact h₀.2 α hm
+  · exact hs α ⟨hα, hm⟩
 
 /-- Over the base allowing all root walls, the periodic problem is recovered
 by imposing the geometric root conditions alone. -/
@@ -299,10 +338,7 @@ theorem essImage_periodic_iff (A : TorsorWithMap ((Ω) ∅) U) :
       ∀ (L : Type u) [Field L] [IsAlgClosed L] (f : Γ(U.left, ⊤) →+* L),
         ∀ α ∈ relationRoots v, Units.map f.toMonoidHom (periods k o v d ∅ A (ofAdd α)) ∉
           Subgroup.zpowers (Units.map f.toMonoidHom (normalPeriod k o v d ∅ A)) := by
-  rw [essImage_weaken_iff, admissible_iff_geometric]
-  refine forall_congr' fun L ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun f ↦ ?_
-  rw [admissible_iff, and_iff_right (((admissible_iff _).mp
-    ((periods_admissible k o v d ∅ A).map f)).1)]
-  rfl
+  simpa only [Set.sdiff_empty] using
+    essImage_weaken_iff_geometric k o v d (Set.empty_subset (relationRoots v)) A
 
 end QPainleve.ToricQConnection.configurationStack

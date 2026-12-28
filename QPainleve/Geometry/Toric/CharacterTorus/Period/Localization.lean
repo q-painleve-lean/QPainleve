@@ -178,6 +178,29 @@ theorem admissible_iff_isUnit (f : R →+* A) :
     exact hl y.property
   · exact fun h _ hx ↦ h ⟨_, binomial_mem_denominators d roots a hx⟩
 
+variable {r s : Set K}
+
+/-- Forget only the exclusions not required by the smaller set. -/
+theorem Admissible.mono (ha : Admissible d s a) (h : r ⊆ s) : Admissible d r a := by
+  rw [admissible_iff_isUnit_sub] at ha ⊢
+  exact ⟨ha.1, fun α hα ↦ ha.2 α (h hα)⟩
+
+/-- Without root exclusions the normal period still has infinite order in
+every geometric fibre. -/
+theorem admissible_empty_iff :
+    Admissible d ∅ a ↔ ∀ n : ℕ, 0 < n → IsUnit ((a (ofAdd d) : R) ^ n - 1) := by
+  simp [admissible_iff_isUnit_sub]
+
+/-- Passing between two sets of exclusions only tests the new roots. -/
+theorem admissible_iff_of_additional_roots (ha : Admissible d r a) :
+    Admissible d s a ↔
+      ∀ α ∈ s \ r, ∀ n : ℤ, IsUnit ((a (ofAdd α) : R) - ↑(a (ofAdd d) ^ n)) := by
+  rw [admissible_iff_isUnit_sub] at ha ⊢
+  refine ⟨fun hs α hα ↦ hs.2 α hα.1, fun hr ↦ ⟨ha.1, fun α hα ↦ ?_⟩⟩
+  by_cases hm : α ∈ r
+  · exact ha.2 α hm
+  · exact hr α ⟨hα, hm⟩
+
 end Conditions
 
 variable {R : Type u} [CommRing R] {A : Type*} [CommRing A] {d roots} {a : Multiplicative K →* Rˣ}
