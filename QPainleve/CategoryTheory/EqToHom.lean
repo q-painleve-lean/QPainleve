@@ -1,0 +1,35 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import Mathlib.CategoryTheory.EqToHom
+
+/-! # Transport of a composition constraint -/
+
+public section
+
+namespace CategoryTheory
+
+/-- A square comparing a single functor to a composite remains commutative
+after transporting its objects along equalities, including the middle object
+in the intermediate category. -/
+theorem NatTrans.eqToHom_comp_map_conjugate {C₀ C₁ C₂ : Type*} [Category* C₀] [Category* C₁]
+    [Category* C₂] (F : C₀ ⥤ C₁) (G : C₁ ⥤ C₂) {K : C₀ ⥤ C₂}
+    (δ : K ⟶ F ⋙ G) {U U' : C₀} {V V' : C₁} {X X' Y Y' : C₂}
+    (i : U' = U) (j : V' = V) (l : X' = X) (m : Y' = Y)
+    (a : X ⟶ Y) (b : X ⟶ K.obj U) (c : Y ⟶ G.obj V) (d : V ⟶ F.obj U)
+    (h : b ≫ δ.app U = a ≫ c ≫ G.map d) :
+    (eqToHom l ≫ b ≫ K.map (eqToHom i.symm)) ≫ δ.app U' =
+      (eqToHom l ≫ a ≫ eqToHom m.symm) ≫
+        (eqToHom m ≫ c ≫ G.map (eqToHom j.symm)) ≫
+          G.map (eqToHom j ≫ d ≫ F.map (eqToHom i.symm)) := by
+  subst U' V' X' Y'
+  simp only [eqToHom_refl]
+  rw [K.map_id, G.map_id, F.map_id, Category.comp_id, Category.comp_id, Category.comp_id]
+  erw [Category.id_comp, Category.id_comp, Category.id_comp, Category.id_comp, Category.comp_id]
+  exact h
+
+end CategoryTheory
