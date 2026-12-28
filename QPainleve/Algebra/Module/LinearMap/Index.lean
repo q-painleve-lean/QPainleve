@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Module.LinearMap.Index
 import TauCeti.LinearAlgebra.Exact
 
 /-!
-# Index of a linear map on a binary product
+# Kernels and indices of linear maps
 
 A finite extra family of variables can change both kernel and cokernel.
 Its effect on the index is independent of its map into the equations.
@@ -20,6 +20,14 @@ public section
 open Function Module Submodule
 
 namespace LinearMap
+
+/-- A positive index forces the kernel to have positive finite rank,
+even with the totalized dimension convention for the cokernel. -/
+theorem finrank_ker_pos_of_index_pos {R M N : Type*} [Ring R]
+    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+    {f : M →ₗ[R] N} (h : 0 < f.index) : 0 < finrank R f.ker := by
+  rw [index_eq_finrank_sub] at h
+  omega
 
 section Ring
 

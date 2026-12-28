@@ -85,34 +85,35 @@ theorem nonpos (hp : IsIndexStable A P) {S : Submodule K M}
   · rw [hb, diagonalIndex_bot]
   exact (hp S hb ht hs).2.2
 
-variable [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (P i)))]
-    [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))]
-    [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (Q i)))]
+variable [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))]
     (hp : IsIndexStable A P) (hq : IsIndexStable B Q)
     (hi : 0 < (LinearMap.pi fun i ↦ mkQ (P i)).index)
     {f : M →ₗ[K] N} (hf : f ≠ 0) (hc : ∀ l, f ∘ₗ A l = B l ∘ₗ f)
     (hm : ∀ i, (P i).map f ≤ Q i)
 include hp hq hi hf hc hm
 
-private theorem surjective_and_defect :
-    Surjective f ∧ diagonalIndex P (ker f) ≤ 0 ∧ ∃ n : ℕ,
+omit hq in
+private theorem kernel_nonpos_and_defect
+    [FiniteDimensional K (ker (LinearMap.pi fun i ↦
+      mkQ ((Q i).comap (LinearMap.range f).subtype)))] :
+    diagonalIndex P (ker f) ≤ 0 ∧ ∃ n : ℕ,
       diagonalIndex P (ker f) + diagonalIndex Q (LinearMap.range f) =
         (LinearMap.pi fun i ↦ mkQ (P i)).index + n ∧ (n = 0 ↔ f.IsStrict P Q) := by
-  have hk := hp.nonpos (mt ker_eq_top.mp hf) fun l ↦
-    LinearMap.ker_le_comap_ker_of_apply_eq (LinearMap.congr_fun (hc l))
-  have hd := finite_image_defect P Q f hm
-  have he := diagonalIndex_ker_add_range P Q f hm
-  refine ⟨?_, hk, _, he, finrank_image_defect_eq_zero_iff P Q f hm⟩
-  rw [← range_eq_top]
-  by_contra ht
-  have hr := hq.nonpos ht fun l ↦
-    LinearMap.range_le_comap_range_of_apply_eq (LinearMap.congr_fun (hc l))
-  omega
+  have := Module.finite_of_finrank_pos (finrank_ker_pos_of_index_pos hi)
+  have := finite_image_defect P Q f hm
+  exact ⟨hp.nonpos (mt ker_eq_top.mp hf) (fun l ↦
+    LinearMap.ker_le_comap_ker_of_apply_eq (LinearMap.congr_fun (hc l))),
+    _, diagonalIndex_ker_add_range P Q f hm, finrank_image_defect_eq_zero_iff P Q f hm⟩
 
 /-- A nonzero intertwiner preserving the steps is onto if the source
-has positive index. No comparison of the two ambient indices is needed. -/
-theorem surjective : Surjective f :=
-  (hp.surjective_and_defect hq hi hf hc hm).1
+has positive index. Stability supplies finiteness on a proper image. -/
+theorem surjective : Surjective f := by
+  rw [← range_eq_top]
+  by_contra ht
+  obtain ⟨hr, _, hn⟩ := hq (LinearMap.range f) (mt range_eq_bot.mp hf) ht fun l ↦
+    LinearMap.range_le_comap_range_of_apply_eq (LinearMap.congr_fun (hc l))
+  obtain ⟨hk, n, hd, _⟩ := hp.kernel_nonpos_and_defect hi hf hc hm
+  omega
 
 variable (he : (LinearMap.pi fun i ↦ mkQ (P i)).index =
     (LinearMap.pi fun i ↦ mkQ (Q i)).index)
@@ -120,7 +121,10 @@ include he
 
 private theorem map_eq_and_index :
     (∀ i, (P i).map f = Q i) ∧ diagonalIndex P (ker f) = 0 := by
-  obtain ⟨hs, hk, n, hd, hn⟩ := hp.surjective_and_defect hq hi hf hc hm
+  have hs := hp.surjective hq hi hf hc hm
+  have := Module.finite_of_finrank_pos (finrank_ker_pos_of_index_pos (hi.trans_eq he))
+  have := finiteDimensional_ker_pi_mkQ_comap Q (LinearMap.range f).injective_subtype
+  obtain ⟨hk, n, hd, hn⟩ := hp.kernel_nonpos_and_defect hi hf hc hm
   rw [range_eq_top.mpr hs, diagonalIndex_top, ← he] at hd
   exact ⟨(hn.mp (by omega)).map_eq_of_surjective hs, by omega⟩
 

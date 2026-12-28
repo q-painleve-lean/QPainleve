@@ -45,14 +45,15 @@ theorem finrank_image_defect_eq_zero_iff (P : ι → Submodule K M) (Q : ι → 
   rfl
 
 /-- The product of image defects is finite dimensional as soon as the
-source diagonal has finite cokernel and the target has finite kernel. -/
+source diagonal has finite cokernel and the target steps restricted to
+the range have finite intersection. -/
 theorem finite_image_defect (P : ι → Submodule K M) (Q : ι → Submodule K N)
     (f : M →ₗ[K] N) (h : ∀ i, (P i).map f ≤ Q i)
     [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))]
-    [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (Q i)))] :
+    [FiniteDimensional K (ker (LinearMap.pi fun i ↦
+      mkQ ((Q i).comap (LinearMap.range f).subtype)))] :
     FiniteDimensional K (∀ i, ((Q i).comap (LinearMap.range f).subtype).Subquotient
       ((P i).map f.rangeRestrict)) := by
-  have := finiteDimensional_ker_pi_mkQ_comap Q (LinearMap.range f).injective_subtype
   have := finiteDimensional_coker_pi_mkQ_map P f.surjective_rangeRestrict
   exact Subquotient.finite_pi_of_le
     (P := fun i ↦ (P i).map f.rangeRestrict)
@@ -66,7 +67,8 @@ variable {ι K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGrou
     (h : ∀ i, (P i).map f ≤ Q i)
     [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (P i)))]
     [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))]
-    [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (Q i)))]
+    [FiniteDimensional K (ker (LinearMap.pi fun i ↦
+      mkQ ((Q i).comap (LinearMap.range f).subtype)))]
 
 local notation "D" => (LinearMap.pi fun i ↦ mkQ (P i))
 local notation "T" => (LinearMap.pi fun i ↦
@@ -89,7 +91,6 @@ theorem diagonalIndex_ker_add_range :
   have hi : (fun i ↦ (P i).map f.rangeRestrict) ≤
       (fun i ↦ (Q i).comap (LinearMap.range f).subtype) :=
     fun i ↦ f.map_rangeRestrict_le_comap_subtype_iff.mpr (h i)
-  have ht := finiteDimensional_ker_pi_mkQ_comap Q (LinearMap.range f).injective_subtype
   have hr : FiniteDimensional K (ker R) := by
     apply Submodule.finiteDimensional_of_le (show ker R ≤ ker T from ?_)
     rw [← Subquotient.piMap_factor_comp_pi_mkQ _ _ hi]

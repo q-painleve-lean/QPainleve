@@ -33,9 +33,7 @@ variable {ι Λ K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommG
 index and grade dimensions is a filtered isomorphism as soon as it
 respects the zero steps. Joint separation is used only on the source. -/
 theorem bijective_of_shifts
-    [hkP : FiniteDimensional K (ker (filtrationDiagonal P 0))]
     [hcP : FiniteDimensional K ((∀ i, M ⧸ P i 0) ⧸ LinearMap.range (filtrationDiagonal P 0))]
-    [hkQ : FiniteDimensional K (ker (filtrationDiagonal Q 0))]
     (hp : IsIndexStable A (fun i ↦ P i 0)) (hq : IsIndexStable B (fun i ↦ Q i 0))
     (hi : 0 < (filtrationDiagonal P 0).index)
     (he : (filtrationDiagonal P 0).index = (filtrationDiagonal Q 0).index)
@@ -48,7 +46,7 @@ theorem bijective_of_shifts
     {f : M →ₗ[K] N} (hne : f ≠ 0) (hc : ∀ l, f ∘ₗ A l = B l ∘ₗ f)
     (hm : ∀ i, (P i 0).map f ≤ Q i 0) :
     Bijective f ∧ ∀ i n, (P i n).map f = Q i n := by
-  rw [filtrationDiagonal_def] at hkP hcP hkQ hi
+  rw [filtrationDiagonal_def] at hcP hi
   rw [filtrationDiagonal_def, filtrationDiagonal_def] at he
   have hz := hp.map_eq hq hi hne hc hm he
   have h (i : ι) (n : ℤ) : (P i n).map f = Q i n := by
@@ -62,7 +60,6 @@ variable [IsAlgClosed K]
 index has only scalar endomorphisms. An eigenvector can be found on the
 finite intersection even when the module itself is infinite dimensional. -/
 theorem exists_eq_smul_id
-    [FiniteDimensional K (ker (filtrationDiagonal P 0))]
     [FiniteDimensional K ((∀ i, M ⧸ P i 0) ⧸ LinearMap.range (filtrationDiagonal P 0))]
     (hp : IsIndexStable A (fun i ↦ P i 0)) (hi : 0 < (filtrationDiagonal P 0).index)
     (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ n, P i n = ⊤)
@@ -72,10 +69,9 @@ theorem exists_eq_smul_id
     (f : Module.End K M) (hc : ∀ l, f ∘ₗ A l = A l ∘ₗ f)
     (hm : ∀ i, (P i 0).map f ≤ P i 0) :
     ∃ c : K, f = c • LinearMap.id := by
-  have hn : Nontrivial (ker (filtrationDiagonal P 0)) := by
-    rw [index_eq_finrank_sub] at hi
-    have hpos : 0 < finrank K (ker (filtrationDiagonal P 0)) := by omega
-    exact Module.finrank_pos_iff.mp hpos
+  have hpos := finrank_ker_pos_of_index_pos hi
+  have := Module.finite_of_finrank_pos hpos
+  have hn := Module.finrank_pos_iff.mp hpos
   have hk : ∀ x ∈ ker (filtrationDiagonal P 0), f x ∈ ker (filtrationDiagonal P 0) := by
     simp only [ker_filtrationDiagonal, intersectionStep_def, mem_iInf]
     exact fun _ hx i ↦ hm i (mem_map_of_mem (hx i))
@@ -100,9 +96,7 @@ respecting the zero steps. Adding more homogeneous linear constraints,
 for instance preservation of intermediate flag steps, cannot increase
 the dimension. -/
 theorem existsUnique_eq_smul
-    [FiniteDimensional K (ker (filtrationDiagonal P 0))]
     [FiniteDimensional K ((∀ i, M ⧸ P i 0) ⧸ LinearMap.range (filtrationDiagonal P 0))]
-    [FiniteDimensional K (ker (filtrationDiagonal Q 0))]
     (hp : IsIndexStable A (fun i ↦ P i 0)) (hq : IsIndexStable B (fun i ↦ Q i 0))
     (hi : 0 < (filtrationDiagonal P 0).index)
     (he : (filtrationDiagonal P 0).index = (filtrationDiagonal Q 0).index)
