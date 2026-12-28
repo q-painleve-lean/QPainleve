@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Stalk
-import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Pushforward
 
 /-! # Stalk support of a line on a closed subscheme -/
@@ -21,13 +20,6 @@ open CategoryTheory TauCeti.AlgebraicGeometry
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X Y : Scheme.{u}}
-
-/-- Isomorphic modules have the same stalk support. -/
-theorem stalkSupport_eq_of_iso {M N : X.Modules} (e : M ≅ N) :
-    M.stalkSupport = N.stalkSupport :=
-  Set.ext fun _ ↦ mem_stalkSupport.trans <|
-    (Iff.intro (fun h ↦ e.hom.setOf_nontrivial_stalk_subset_of_mono h)
-      (fun h ↦ e.hom.setOf_nontrivial_stalk_subset_of_epi h)).trans mem_stalkSupport.symm
 
 /-- For a closed embedding of the underlying spaces, direct image
 takes the support of any module to its set-theoretic image. -/

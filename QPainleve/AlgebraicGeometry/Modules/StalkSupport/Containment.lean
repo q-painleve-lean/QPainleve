@@ -27,6 +27,13 @@ def supportInside (U : X.Opens) : Set S :=
 @[simp] theorem mem_supportInside {U : X.Opens} {s : S} :
     s ∈ M.supportInside f U ↔ f ⁻¹' {s} ∩ M.stalkSupport ⊆ U := Iff.rfl
 
+/-- A base set lies in the locus exactly when the support over it lies in the open. -/
+theorem subset_supportInside_iff (U : X.Opens) (V : Set S) :
+    V ⊆ M.supportInside f U ↔ f ⁻¹' V ∩ M.stalkSupport ⊆ U := by
+  refine ⟨fun h x hx ↦ h hx.1 ⟨rfl, hx.2⟩, fun h s hs x hx ↦ h ⟨?_, hx.2⟩⟩
+  change f x ∈ V
+  rwa [show f x = s from hx.1]
+
 /-- Compute the locus on any universally closed model of the support. -/
 theorem supportInside_eq (i : Z ⟶ X) [UniversallyClosed (i ≫ f)]
     (h : Set.range i = M.stalkSupport) (U : X.Opens) :
@@ -52,10 +59,8 @@ support lies inside the pulled back open. -/
 theorem range_subset_supportInside_iff {p : Y ⟶ X} {q : Y ⟶ T}
     {g : T ⟶ S} (H : IsPullback p q f g) (U : X.Opens) :
     Set.range g ⊆ M.supportInside f U ↔ ((pullback p).obj M).stalkSupport ⊆ p ⁻¹ᵁ U := by
-  rw [Hom.coe_preimage, ← Set.image_subset_iff, image_stalkSupport_of_isPullback M f H]
-  refine ⟨fun h x hx ↦ h hx.1 ⟨rfl, hx.2⟩, fun h s hs x hx ↦ h ⟨?_, hx.2⟩⟩
-  change f x ∈ Set.range g
-  rwa [show f x = s from hx.1]
+  rw [subset_supportInside_iff, Hom.coe_preimage, ← Set.image_subset_iff,
+    image_stalkSupport_of_isPullback M f H]
 
 /-- The containment loci commute with arbitrary change of base. -/
 theorem supportInside_of_isPullback {p : Y ⟶ X} {q : Y ⟶ T}

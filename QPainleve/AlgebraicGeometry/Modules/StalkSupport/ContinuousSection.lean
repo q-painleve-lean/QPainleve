@@ -44,6 +44,11 @@ theorem supportPoint_mem (s : S) : M.supportPoint f hM s ∈ M.stalkSupport := b
   rw [← M.range_subschemeι_annihilator hM]
   exact ⟨(e).symm s, rfl⟩
 
+/-- The stalk at the distinguished point of a fibre is nonzero. -/
+@[simp] theorem nontrivial_stalk_supportPoint (s : S) :
+    Nontrivial (M.presheaf.stalk (M.supportPoint f hM s)) :=
+  mem_stalkSupport.mp (M.supportPoint_mem f hM s)
+
 /-- The support point is the unique point of the support over the given
 base point. -/
 theorem supportPoint_eq_iff (s : S) (x : X) :

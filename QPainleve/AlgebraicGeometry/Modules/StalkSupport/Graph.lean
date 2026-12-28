@@ -30,10 +30,10 @@ variable {X S Y T : Scheme.{u}} {M : X.Modules} {f : X ⟶ S}
 
 /-- On a graph the containment locus is exactly the inverse image of
 the open along the section. -/
-theorem supportInside_eq_of_iso_pushforward_line [IsSeparated f] (σ : SplitEpi f)
+theorem supportInside_eq_of_iso_pushforward_line (σ : SplitEpi f)
+    [IsClosedImmersion σ.section_]
     (L : InvertibleSheaf S) (e : M ≅ (pushforward σ.section_).obj L.obj) (U : X.Opens) :
     M.supportInside f U = σ.section_ ⁻¹' (U : Set X) := by
-  have := σ.section_.isClosedImmersion_of_comp_eq_id σ.id
   have hs (s : S) : f (σ.section_ s) = s := by rw [← Hom.comp_apply, σ.id]; rfl
   ext s
   rw [mem_supportInside, stalkSupport_eq_range σ.section_ L e, Set.mem_preimage]
@@ -48,11 +48,11 @@ variable (M f) [M.IsQuasicoherent] [M.IsFiniteType]
 line, factoring the test map through the comparison locus is equivalent
 to factoring the graph through the chosen open. -/
 theorem range_subset_supportInside_iff_graph {p : Y ⟶ X} {q : Y ⟶ T}
-    {g : T ⟶ S} (H : IsPullback p q f g) [IsSeparated q] (σ : SplitEpi q)
+    {g : T ⟶ S} (H : IsPullback p q f g) (σ : SplitEpi q)
+    [IsClosedImmersion σ.section_]
     (L : InvertibleSheaf T) (e : (pullback p).obj M ≅ (pushforward σ.section_).obj L.obj)
     (U : X.Opens) :
     Set.range g ⊆ M.supportInside f U ↔ Set.range (σ.section_ ≫ p) ⊆ U := by
-  have := σ.section_.isClosedImmersion_of_comp_eq_id σ.id
   rw [M.range_subset_supportInside_iff f H, stalkSupport_eq_range σ.section_ L e,
     Set.range_subset_iff, Set.range_subset_iff]
   rfl
@@ -60,12 +60,12 @@ theorem range_subset_supportInside_iff_graph {p : Y ⟶ X} {q : Y ⟶ T}
 /-- A graph presentation after base change computes the original
 continuous section at every point of the test scheme. -/
 theorem supportPoint_eq_of_iso_pushforward_line {p : Y ⟶ X} {q : Y ⟶ T}
-    {g : T ⟶ S} (H : IsPullback p q f g) [IsSeparated q] (σ : SplitEpi q)
+    {g : T ⟶ S} (H : IsPullback p q f g) (σ : SplitEpi q)
+    [IsClosedImmersion σ.section_]
     (L : InvertibleSheaf T) (e : (pullback p).obj M ≅ (pushforward σ.section_).obj L.obj)
     (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
     [IsUniversalHomeomorphism ((M.annihilator hM).subschemeι ≫ f)] (t : T) :
     M.supportPoint f hM (g t) = p (σ.section_ t) := by
-  have := σ.section_.isClosedImmersion_of_comp_eq_id σ.id
   rw [supportPoint_eq_iff, ← Hom.comp_apply, H.w, Hom.comp_apply, ← Hom.comp_apply σ.section_ q,
     σ.id]
   refine ⟨rfl, ?_⟩

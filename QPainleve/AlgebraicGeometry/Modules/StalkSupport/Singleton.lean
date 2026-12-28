@@ -22,10 +22,10 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X S Z T : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
     (f : X ⟶ S)
 
-/-- A closed subscheme supported on exactly the stalk support is
+/-- A universally injective model with image the stalk support is
 one-pointed after base change if and only if the pulled back module is.
 No comparison of the defining ideals under base change is needed. -/
-theorem unique_pullback_iff (i : Z ⟶ X) [IsClosedImmersion i]
+theorem unique_pullback_iff (i : Z ⟶ X) [UniversallyInjective i]
     (hi : Set.range i = M.stalkSupport) (g : T ⟶ S) :
     Nonempty (Unique ↥(Limits.pullback (i ≫ f) g : Scheme.{u})) ↔
       ∃ x, ((pullback (Limits.pullback.fst f g)).obj M).stalkSupport = {x} := by
@@ -33,7 +33,8 @@ theorem unique_pullback_iff (i : Z ⟶ X) [IsClosedImmersion i]
   let j := Limits.pullback.snd i p
   have H := IsPullback.of_hasPullback i p
   have h := H.paste_vert (IsPullback.of_hasPullback f g)
-  let e := h.isoPullback.inv.homeomorph.toEquiv.trans (Equiv.ofInjective j j.isEmbedding.injective)
+  have hj : Function.Injective j := UniversallyInjective.universally_injective _ _ _ H.flip
+  let e := h.isoPullback.inv.homeomorph.toEquiv.trans (Equiv.ofInjective j hj)
   have he : Set.range j = ((pullback p).obj M).stalkSupport := by
     rw [stalkSupport_pullback, ← hi]
     exact Scheme.Pullback.range_snd_of_isPullback H
@@ -44,7 +45,7 @@ theorem unique_pullback_iff (i : Z ⟶ X) [IsClosedImmersion i]
 over the base amounts to having singleton support on every geometric
 fibre. Nilpotent structure may remain on the support. -/
 theorem isUniversalHomeomorphism_iff_singleton_stalkSupport
-    (i : Z ⟶ X) [IsClosedImmersion i] [UniversallyClosed (i ≫ f)]
+    (i : Z ⟶ X) [UniversallyInjective i] [UniversallyClosed (i ≫ f)]
     (hi : Set.range i = M.stalkSupport) :
     IsUniversalHomeomorphism (i ≫ f) ↔
       ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),

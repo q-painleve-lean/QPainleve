@@ -39,14 +39,14 @@ theorem finiteSupportLocus_eq (i : Z ⟶ X) [IsProper (i ≫ f)]
   ext s
   rw [mem_finiteSupportLocus, SetLike.mem_coe, Hom.mem_finiteLocus, ← h,
     ← Set.image_preimage_eq_inter_range]
-  exact ⟨fun hfin ↦ hfin.of_finite_image hi.injOn, fun hfin ↦ hfin.image i⟩
+  exact Set.finite_image_iff hi.injOn
 
 variable [M.IsQuasicoherent] [M.IsFiniteType]
 
 /-- Pullback of the finite support locus. We need properness only on a
-closed subscheme with the prescribed underlying support. -/
+universally injective model of the underlying support. -/
 theorem finiteSupportLocus_of_isPullback {p : Y ⟶ X} {q : Y ⟶ T}
-    {g : T ⟶ S} (H : IsPullback p q f g) (i : Z ⟶ X) [IsClosedImmersion i]
+    {g : T ⟶ S} (H : IsPullback p q f g) (i : Z ⟶ X) [UniversallyInjective i]
     [IsProper (i ≫ f)] (h : Set.range i = M.stalkSupport) :
     ((pullback p).obj M).finiteSupportLocus q = g ⁻¹' M.finiteSupportLocus f := by
   let j := Limits.pullback.snd i p
@@ -56,8 +56,9 @@ theorem finiteSupportLocus_of_isPullback {p : Y ⟶ X} {q : Y ⟶ T}
   have hj : Set.range j = ((pullback p).obj M).stalkSupport := by
     rw [stalkSupport_pullback, ← h]
     exact Scheme.Pullback.range_snd_of_isPullback H'
-  rw [finiteSupportLocus_eq _ q j j.isEmbedding.injective hj,
-    M.finiteSupportLocus_eq f i i.isEmbedding.injective h,
+  have hinj : Function.Injective j := UniversallyInjective.universally_injective _ _ _ H'.flip
+  rw [finiteSupportLocus_eq _ q j hinj hj,
+    M.finiteSupportLocus_eq f i i.injective h,
     Hom.finiteLocus_of_isPullback _ hsq]
   rfl
 
@@ -67,7 +68,7 @@ omit [M.IsFiniteType] in
 /-- Finite support is an open condition when the support is proper. -/
 theorem isOpen_finiteSupportLocus [IsProper ((M.annihilator hM).subschemeι ≫ f)] :
     IsOpen (M.finiteSupportLocus f) := by
-  rw [M.finiteSupportLocus_eq f _ (M.annihilator hM).subschemeι.isEmbedding.injective
+  rw [M.finiteSupportLocus_eq f _ (M.annihilator hM).subschemeι.injective
     (M.range_subschemeι_annihilator hM)]
   exact TopologicalSpace.Opens.isOpen _
 
@@ -75,7 +76,7 @@ omit [M.IsFiniteType] in
 /-- Finiteness of the scheme-theoretic support, including nilpotents. -/
 theorem isFinite_annihilator_comp_iff [IsProper ((M.annihilator hM).subschemeι ≫ f)] :
     IsFinite ((M.annihilator hM).subschemeι ≫ f) ↔ M.finiteSupportLocus f = Set.univ := by
-  rw [M.finiteSupportLocus_eq f _ (M.annihilator hM).subschemeι.isEmbedding.injective
+  rw [M.finiteSupportLocus_eq f _ (M.annihilator hM).subschemeι.injective
     (M.range_subschemeι_annihilator hM), ← Hom.finiteLocus_eq_top_iff]
   exact SetLike.coe_injective.eq_iff.symm
 

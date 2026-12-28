@@ -26,11 +26,12 @@ namespace Modules
 variable (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType] (f : X ⟶ S)
 
 /-- If a model of the support is a universal homeomorphism over
-the base, the same holds for any closed model after any base change. -/
+the base, the same holds for any universally closed, universally
+injective model after base change. -/
 theorem isUniversalHomeomorphism_support_of_isPullback {p : Y ⟶ X} {q : Y ⟶ T}
     {g : T ⟶ S} (H : IsPullback p q f g) (i : Z ⟶ X)
     [IsUniversalHomeomorphism (i ≫ f)] (hi : Set.range i = M.stalkSupport)
-    (j : W ⟶ Y) [IsClosedImmersion j]
+    (j : W ⟶ Y) [UniversallyClosed j] [UniversallyInjective j]
     (hj : Set.range j = ((pullback p).obj M).stalkSupport) :
     IsUniversalHomeomorphism (j ≫ q) := by
   have H' := IsPullback.of_hasPullback i p

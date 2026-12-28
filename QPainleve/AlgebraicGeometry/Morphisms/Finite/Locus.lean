@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+import TauCeti.AlgebraicGeometry.Morphisms.Finite.TargetLocal
 
 /-! # The finite locus of a proper morphism -/
 
@@ -48,8 +49,10 @@ def finiteLocus : S.Opens where
 /-- The open is maximal among those on which the morphism is finite. -/
 theorem le_finiteLocus_iff (V : S.Opens) : V ≤ f.finiteLocus ↔ IsFinite (f ∣_ V) := by
   refine ⟨fun h ↦ ?_, fun _ _ ↦ f.finite_preimage_singleton_of_isFinite_morphismRestrict V⟩
-  refine (IsFinite.iff_isProper_and_locallyQuasiFinite _).mpr ⟨inferInstance, ?_⟩
-  refine LocallyQuasiFinite.of_finite_preimage_singleton _ fun s ↦ ?_
+  rw [IsFinite.iff_isProper_and_locallyQuasiFinite,
+    and_iff_right (inferInstance : IsProper (f ∣_ V)),
+    locallyQuasiFinite_iff_finite_preimage_singleton]
+  intro s
   have hfin : (f ⁻¹' {V.ι s}).Finite := h s.property
   refine Set.Finite.of_finite_image (f := (f ⁻¹ᵁ V).ι) ?_
     (f ⁻¹ᵁ V).ι.isOpenEmbedding.injective.injOn
@@ -57,10 +60,9 @@ theorem le_finiteLocus_iff (V : S.Opens) : V ≤ f.finiteLocus ↔ IsFinite (f �
     Set.image_singleton]
 
 theorem finiteLocus_eq_top_iff : f.finiteLocus = ⊤ ↔ IsFinite f := by
-  rw [eq_top_iff]
-  refine ⟨fun h ↦ ?_, fun _ s _ ↦ f.finite_preimage_singleton s⟩
-  refine (IsFinite.iff_isProper_and_locallyQuasiFinite _).mpr ⟨inferInstance, ?_⟩
-  exact LocallyQuasiFinite.of_finite_preimage_singleton f fun _ ↦ h trivial
+  rw [eq_top_iff, le_finiteLocus_iff]
+  refine ⟨fun h ↦ ?_, fun _ ↦ inferInstance⟩
+  exact IsZariskiLocalAtTarget.of_iSup_eq_top (fun _ : Unit ↦ ⊤) (by simp) fun _ ↦ h
 
 /-- Finiteness of a proper fibre is unchanged by any extension of the base. -/
 theorem finiteLocus_of_isPullback {p : Y ⟶ X} {q : Y ⟶ T}

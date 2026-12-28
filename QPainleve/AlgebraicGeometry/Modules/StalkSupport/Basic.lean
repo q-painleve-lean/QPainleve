@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 public import TauCeti.AlgebraicGeometry.Modules.FittingIdeal.Pullback
+import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 import TauCeti.AlgebraicGeometry.Pullback.Carrier
 
 /-! # Support of a finite type quasi-coherent module under arbitrary base change -/
@@ -27,8 +28,12 @@ def stalkSupport (N : Y.Modules) : Set Y := {y | Nontrivial (N.presheaf.stalk y)
 @[simp] theorem mem_stalkSupport {N : Y.Modules} {y : Y} :
     y ∈ N.stalkSupport ↔ Nontrivial (N.presheaf.stalk y) := Iff.rfl
 
-theorem isClosed_stalkSupport : IsClosed M.stalkSupport :=
-  M.isClosed_setOf_nontrivial_stalk (fun U ↦ M.finite_sections_of_isAffineOpen _ U.property)
+/-- Isomorphic modules have the same stalk support. -/
+theorem stalkSupport_eq_of_iso {M N : X.Modules} (e : M ≅ N) :
+    M.stalkSupport = N.stalkSupport :=
+  Set.ext fun _ ↦ mem_stalkSupport.trans <|
+    (Iff.intro (fun h ↦ e.hom.setOf_nontrivial_stalk_subset_of_mono h)
+      (fun h ↦ e.hom.setOf_nontrivial_stalk_subset_of_epi h)).trans mem_stalkSupport.symm
 
 omit [M.IsFiniteType] in
 /-- The underlying set of the scheme-theoretic support is the stalk support. -/
