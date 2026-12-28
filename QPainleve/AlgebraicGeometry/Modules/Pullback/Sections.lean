@@ -48,3 +48,28 @@ theorem unitHomEquivTop_pullback {X Y : Scheme.{u}} (f : X ⟶ Y)
       (M.unitHomEquivTop.symm_apply_apply s)))).symm
 
 end AlgebraicGeometry.Scheme.Hom
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+/-- Compose two comparisons of pulled-back sections after transporting the first section
+and identifying the two parenthesizations of the composite. -/
+theorem pullback_step {A B C D : Scheme.{u}} (s : A ⟶ B) (g : B ⟶ C)
+    (f : C ⟶ D) (N : D.Modules) {R Q : B.Modules} {K : C.Modules}
+    {t : R ⟶ Q} {u : Q ⟶ (pullback g).obj K} {v : K ⟶ (pullback f).obj N}
+    {r : 𝟙_ A.Modules ⟶ (pullback s).obj R} {q : 𝟙_ A.Modules ⟶ (pullback s).obj Q}
+    {k : 𝟙_ A.Modules ⟶ (pullback (s ≫ g)).obj K}
+    {l : 𝟙_ A.Modules ⟶ (pullback ((s ≫ g) ≫ f)).obj N}
+    {l' : 𝟙_ A.Modules ⟶ (pullback (s ≫ g ≫ f)).obj N}
+    (ht : r ≫ (pullback s).map t = q)
+    (hu : q ≫ (pullback s).map u = k ≫ (pullbackComp s g).inv.app K)
+    (hv : k ≫ (pullback (s ≫ g)).map v = l ≫ (pullbackComp (s ≫ g) f).inv.app N)
+    (hl : l ≫ eqToHom (congrArg (fun z ↦ (pullback z).obj N) (Category.assoc s g f)) = l') :
+    r ≫ (pullback s).map (t ≫ u ≫ (pullback g).map v ≫ (pullbackComp g f).hom.app N) =
+      l' ≫ (pullbackComp s (g ≫ f)).inv.app N := by
+  simp only [Functor.map_comp]
+  rw [← Category.assoc, ht, ← Category.assoc, hu, Category.assoc]
+  erw [← (pullbackComp s g).inv.naturality_assoc v,
+    pullbackComp_inv_app_comp_pullback_map_pullbackComp_hom_app]
+  rw [← Category.assoc, hv, Category.assoc, Iso.inv_hom_id_app_assoc, ← Category.assoc, hl]
+
+end AlgebraicGeometry.Scheme.Modules

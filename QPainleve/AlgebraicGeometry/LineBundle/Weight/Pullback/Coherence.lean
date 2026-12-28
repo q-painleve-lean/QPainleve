@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Pullback.Basic
+import QPainleve.AlgebraicGeometry.Modules.Pullback.Sections
 
 /-!
 # Coherence of pullback for weight lines
@@ -77,7 +78,7 @@ private theorem basisAt_pullback {Z : Scheme.{u}} (s : Z ⟶ V.left)
         (pullbackComp s a.left).inv.app L := by
   unfold basisAt
   erw [Category.assoc, frame_weightPullbackIso]
-  simp only [Over.mk_hom, Category.assoc, Functor.Monoidal.ε_η_assoc]
+  simp only [compareFrame_def, Over.mk_hom, Category.assoc, Functor.Monoidal.ε_η_assoc]
   rfl
 
 private theorem unitAt_congr (t : (χ.overScheme U).EquivariantUnit m P₁)
@@ -191,25 +192,6 @@ private theorem basisAt_comp {Z : Scheme.{u}} (s : Z ⟶ W.left)
   erw [overMapPullbackCompSymm_hom_app_hom_hom_app, mapOrigin_def, mapOrigin_def,
     mapOrigin_def]
   exact h
-
-private theorem pullback_step {A B C D : Scheme.{u}} (s : A ⟶ B) (g : B ⟶ C)
-    (f : C ⟶ D) (N : D.Modules) {R Q : B.Modules} {K : C.Modules}
-    {t : R ⟶ Q} {u : Q ⟶ (pullback g).obj K} {v : K ⟶ (pullback f).obj N}
-    {r : 𝟙_ A.Modules ⟶ (pullback s).obj R} {q : 𝟙_ A.Modules ⟶ (pullback s).obj Q}
-    {k : 𝟙_ A.Modules ⟶ (pullback (s ≫ g)).obj K}
-    {l : 𝟙_ A.Modules ⟶ (pullback ((s ≫ g) ≫ f)).obj N}
-    {l' : 𝟙_ A.Modules ⟶ (pullback (s ≫ g ≫ f)).obj N}
-    (ht : r ≫ (pullback s).map t = q)
-    (hu : q ≫ (pullback s).map u = k ≫ (pullbackComp s g).inv.app K)
-    (hv : k ≫ (pullback (s ≫ g)).map v = l ≫ (pullbackComp (s ≫ g) f).inv.app N)
-    (hl : l ≫ eqToHom (congrArg (fun z ↦ (pullback z).obj N) (Category.assoc s g f)) = l') :
-    r ≫ (pullback s).map (t ≫ u ≫ (pullback g).map v ≫ (pullbackComp g f).hom.app N) =
-      l' ≫ (pullbackComp s (g ≫ f)).inv.app N := by
-  simp only [Functor.map_comp]
-  rw [← Category.assoc, ht, ← Category.assoc, hu, Category.assoc]
-  erw [← (pullbackComp s g).inv.naturality_assoc v,
-    pullbackComp_inv_app_comp_pullback_map_pullbackComp_hom_app]
-  rw [← Category.assoc, hv, Category.assoc, Iso.inv_hom_id_app_assoc, ← Category.assoc, hl]
 
 /-- Comparison for a composite agrees with transport to the iterated pullback of
 the torsor followed by the two individual weight comparisons. -/

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Evaluation
 public import QPainleve.CategoryTheory.Sites.Torsor.MapOrigin
-import QPainleve.AlgebraicGeometry.LineBundle.Frame.Coherence
+public import QPainleve.AlgebraicGeometry.LineBundle.Frame.Pullback
 import QPainleve.AlgebraicGeometry.Sites.GlobalUnits
 
 /-!
@@ -29,79 +29,6 @@ open Pseudofunctor.LocallyDiscreteOpToCat
 universe u
 
 namespace AlgebraicGeometry.Scheme.Modules.WeightEvaluation
-
-section Frames
-
-variable {X Y Z : Scheme.{u}} (f : Y ⟶ X) (g : Z ⟶ Y)
-    {L M : X.Modules} (e : (pullback (g ≫ f)).obj (𝟙_ X.Modules) ⟶ (pullback (g ≫ f)).obj L)
-
-private def compareFrame :
-    (pullback g).obj (𝟙_ Y.Modules) ⟶ (pullback g).obj ((pullback f).obj L) :=
-  (η (pullback g) ≫ ε (pullback (g ≫ f))) ≫ e ≫ (pullbackComp g f).inv.app L
-
-private instance [IsIso e] : IsIso (compareFrame f g e) := by
-  unfold compareFrame
-  infer_instance
-
-private theorem compareFrame_id :
-    compareFrame f g (𝟙 ((pullback (g ≫ f)).obj (𝟙_ X.Modules))) =
-      (pullback g).map (ε (pullback f)) := by
-  rw [compareFrame, Category.id_comp, Category.assoc, NatTrans.IsMonoidal.unit, comp_ε,
-    Functor.Monoidal.η_ε_assoc]
-
-private theorem compareFrame_comp (h : L ⟶ M) :
-    compareFrame f g (e ≫ (pullback (g ≫ f)).map h) =
-      compareFrame f g e ≫ (pullback g).map ((pullback f).map h) := by
-  simp only [compareFrame, Category.assoc, NatTrans.naturality, Functor.comp_map]
-
-private theorem compareFrame_smul (r : Γ(Z, ⊤)) :
-    compareFrame f g (globalSectionsSmul _ r ≫ e) =
-      globalSectionsSmul _ r ≫ compareFrame f g e := by
-  rw [compareFrame, compareFrame, globalSectionsSmul_naturality_assoc, Category.assoc _ e]
-
-private theorem compareFrame_tensor
-    (e' : (pullback (g ≫ f)).obj (𝟙_ X.Modules) ⟶ (pullback (g ≫ f)).obj M) :
-    compareFrame f g (frameTensor (g ≫ f) e e') =
-      frameTensor g (compareFrame f g e) (compareFrame f g e') ≫
-        (pullback g).map (μ (pullback f) L M) := by
-  simp only [compareFrame, frameTensor_eq, Category.assoc, Functor.Monoidal.ε_η_assoc]
-  rw [NatTrans.IsMonoidal.tensor, comp_μ, tensorHom_comp_tensorHom_assoc,
-    Category.assoc, Category.assoc]
-
-private theorem compareFrame_tensor_comp {N : X.Modules}
-    (e' : (pullback (g ≫ f)).obj (𝟙_ X.Modules) ⟶ (pullback (g ≫ f)).obj M)
-    (h : L ⊗ M ⟶ N) :
-    frameTensor g (compareFrame f g e) (compareFrame f g e') ≫
-      (pullback g).map (μ (pullback f) L M) ≫ (pullback g).map ((pullback f).map h) =
-      compareFrame f g (frameTensor (g ≫ f) e e' ≫ (pullback (g ≫ f)).map h) := by
-  rw [← Category.assoc, ← compareFrame_tensor, compareFrame_comp]
-
-variable {Z' : Scheme.{u}} (b : Z' ⟶ Z) (g' : Z' ⟶ Y) (w : b ≫ g = g')
-
-private theorem pullHom_compareFrame :
-    pullHom (F := modulesPseudofunctor) (M₁ := 𝟙_ Y.Modules) (M₂ := (pullback f).obj L)
-        (f₁ := g) (f₂ := g) (compareFrame f g e) b g' g' w w =
-      compareFrame f g' (pullHom (F := modulesPseudofunctor) (M₁ := 𝟙_ X.Modules) (M₂ := L)
-        (f₁ := g ≫ f) (f₂ := g ≫ f) e b (g' ≫ f) (g' ≫ f) (by rw [← w, Category.assoc])
-        (by rw [← w, Category.assoc])) := by
-  have v : b ≫ g ≫ f = g' ≫ f := by rw [← w, Category.assoc]
-  refine (Pseudofunctor.pullHom_comp (F := modulesPseudofunctor)
-    (M₁ := 𝟙_ Y.Modules) (M₂ := 𝟙_ X.Modules) (M₃ := (pullback f).obj L)
-    (f₁ := g) (f₂ := g ≫ f) (f₃ := g) _ _ b g' (g' ≫ f) g' w v w).trans ?_
-  unfold compareFrame
-  simp only [pullback_η, pullback_ε]
-  refine congrArg₂ (· ≫ ·) (pullHom_pullbackObjUnitIso g (g ≫ f) b g' (g' ≫ f) w v) ?_
-  refine (Pseudofunctor.pullHom_comp (F := modulesPseudofunctor)
-    (M₁ := 𝟙_ X.Modules) (M₂ := L) (M₃ := (pullback f).obj L)
-    (f₁ := g ≫ f) (f₂ := g ≫ f) (f₃ := g) e _ b (g' ≫ f) (g' ≫ f) g' v v w).trans ?_
-  refine congrArg (_ ≫ ·) ?_
-  have h := Pseudofunctor.pullHom_mapComp'_hom (F := modulesPseudofunctor)
-    f L g (g ≫ f) rfl b g' (g' ≫ f) w v
-  simpa only [modulesPseudofunctor_mapComp'_hom_toNatTrans_app f g _ rfl,
-    modulesPseudofunctor_mapComp'_hom_toNatTrans_app f g' _ rfl,
-    pullbackCongr, eqToIso_refl, Iso.refl_inv, NatTrans.id_app, Category.id_comp] using! h
-
-end Frames
 
 variable {S : Scheme.{u}} {J : GrothendieckTopology Scheme.{u}}
     {G : Sheaf (J.over S) GrpCat.{u + 1}} {M : Type*} [Monoid M]
@@ -184,7 +111,9 @@ def weightPullbackIso : L' m P₂ ≅ (F).obj (L m P₁) :=
   characterLineIsoOfFrames hZ ((χ₂).character hJ m) P₂ (pulledFrame χ hJ hZ a P m)
     (fun b p ↦ pulledFrame_map χ hJ hZ a P m b p) (pulledFrame_smul χ hJ hZ a P m)
 
-private theorem frame_comparison (T : Over V.left) (p : (P₂).sheaf.obj.obj (op T)) :
+/-- On corresponding origins the weight comparison is the frame comparison. -/
+@[reassoc (attr := simp)]
+theorem frame_weightPullbackIso (T : Over V.left) (p : (P₂).sheaf.obj.obj (op T)) :
     (b₂ m P₂ T p).hom ≫ (pullback T.hom).map (weightPullbackIso χ hJ hZ a P m).hom =
       compareFrame a.left T.hom (b₁ m P₁ ((D).obj T) (mapOrigin a P T p)).hom := by
   have h := characterFrame_comp_isoOfFrames hZ ((χ₂).character hJ m) P₂
@@ -192,16 +121,6 @@ private theorem frame_comparison (T : Over V.left) (p : (P₂).sheaf.obj.obj (op
     (pulledFrame_smul χ hJ hZ a P m) T p
   rw [pulledFrame, Equiv.apply_symm_apply] at h
   exact congrArg Iso.hom h
-
-/-- In corresponding origins the comparison is just the canonical identification
-of the two pullbacks, with the unit comparisons on the source. -/
-@[reassoc (attr := simp)]
-theorem frame_weightPullbackIso (T : Over V.left) (p : (P₂).sheaf.obj.obj (op T)) :
-    (b₂ m P₂ T p).hom ≫ (pullback T.hom).map (weightPullbackIso χ hJ hZ a P m).hom =
-      (η (pullback T.hom) ≫ ε (pullback (T.hom ≫ a.left))) ≫
-        (b₁ m P₁ ((D).obj T) (mapOrigin a P T p)).hom ≫
-          (pullbackComp T.hom a.left).inv.app (L m P₁) :=
-  frame_comparison χ hJ hZ a P m T p
 
 local notation "W₁" => WeightEvaluation.weightFunctor χ₁ hJ hZ P₁
 local notation "W₂" => WeightEvaluation.weightFunctor χ₂ hJ hZ P₂
@@ -235,15 +154,15 @@ private theorem comparison_mul (n : M) :
   refine Hom.ext_of_coversTop hJ _ _ (P₂).coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
   apply (cancel_epi (frameTensor T.hom (b₂ m P₂ T p).hom (b₂ n P₂ T p).hom)).mp
   simp only [Functor.map_comp]
-  rw [← Category.assoc, frame_mul, frame_comparison, ← Category.assoc,
-    ← frameTensor_comp_pullback_map, frame_comparison, frame_comparison]
+  rw [← Category.assoc, frame_mul, frame_weightPullbackIso, ← Category.assoc,
+    ← frameTensor_comp_pullback_map, frame_weightPullbackIso, frame_weightPullbackIso]
   exact (compareFrame_mul χ hJ hZ a P m n T p).symm
 
 instance : NatTrans.IsMonoidal (weightPullback χ hJ hZ a P).hom where
   unit := by
     refine Hom.ext_of_coversTop hJ _ _ (P₂).coversTop fun ⟨T, ⟨p⟩⟩ ↦ ?_
     erw [weightPullback_hom_app, comp_ε, weightFunctor_ε, weightFunctor_ε,
-      Functor.map_comp, Functor.map_comp, (χ₂).frame_one hJ hZ P₂ T p, frame_comparison,
+      Functor.map_comp, Functor.map_comp, (χ₂).frame_one hJ hZ P₂ T p, frame_weightPullbackIso,
       ← (χ₁).frame_one hJ hZ P₁ ((D).obj T) (mapOrigin a P T p), ← compareFrame_id,
       ← compareFrame_comp, Category.id_comp]
     rfl
@@ -270,7 +189,7 @@ theorem evaluation_inv_weightPullbackIso
     have h₂ := (χ₂).frame_evaluationEquiv hJ hZ m P₂
       (((χ₂).evaluationEquiv hJ hZ m P₂).symm e') T p
     rw [Equiv.apply_symm_apply] at h₁ h₂
-    erw [Functor.map_comp, Functor.map_comp, ← Category.assoc, frame_comparison,
+    erw [Functor.map_comp, Functor.map_comp, ← Category.assoc, frame_weightPullbackIso,
       ← compareFrame_comp, h₁, ← h T p, ← Category.assoc, h₂]
     erw [← Category.comp_id (globalSectionsSmul _ _), compareFrame_smul, compareFrame_id]
   apply (cancel_mono ((F).map e.hom)).mp
@@ -334,7 +253,7 @@ theorem weightPullbackIso_naturality :
       (c m).hom ≫ (F).map ((((χ₁).transport hJ hZ).map f₁).app (.mk m)) := by
   refine characterLine_hom_ext hZ ((χ₂).character hJ m) P₂ _ _ fun T p ↦ ?_
   erw [Functor.map_comp, Functor.map_comp, ← Category.assoc, frame_transport_mk,
-    frame_comparison, ← Category.assoc, frame_comparison, ← compareFrame_comp,
+    frame_weightPullbackIso, ← Category.assoc, frame_weightPullbackIso, ← compareFrame_comp,
     frame_transport_mk, mapOrigin_naturality]
   rfl
 
