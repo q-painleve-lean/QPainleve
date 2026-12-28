@@ -39,20 +39,6 @@ theorem mem_stalkSubmodule_iff {m : M.presheaf.stalk x} :
 @[simp] theorem stalkSubmodule_bot : stalkSubmodule x (⊥ : Subobject M) = ⊥ := by
   rw [stalkSubmodule_eq_range, Subobject.bot_arrow, Hom.stalkₗ_zero, LinearMap.range_zero]
 
-@[simp] theorem stalkSubmodule_mk {N : X.Modules} (f : N ⟶ M) [Mono f] :
-    stalkSubmodule x (Subobject.mk f) = LinearMap.range (f.stalkₗ x) := by
-  rw [stalkSubmodule_eq_range, ← Subobject.underlyingIso_hom_comp_eq_mk, Hom.stalkₗ_comp,
-    LinearMap.range_comp_of_range_eq_top _
-      (LinearMap.range_eq_top.mpr (Hom.stalkₗ_surjective_of_epi _ _))]
-
-/-- Identify the stalk of a subsheaf with its image in the ambient stalk. -/
-def stalkSubmoduleEquiv :
-    (U : X.Modules).presheaf.stalk x ≃ₗ[X.presheaf.stalk x] stalkSubmodule x U :=
-  LinearEquiv.ofInjective _ (U.arrow.stalkₗ_injective_of_mono x)
-
-@[simp] theorem stalkSubmoduleEquiv_apply (m : (U : X.Modules).presheaf.stalk x) :
-    (stalkSubmoduleEquiv x U m).val = U.arrow.stalkₗ x m := by rfl
-
 private abbrev linearStalk (x : X) : X.Modules ⥤ ModuleCat.{u} (X.presheaf.stalk x) :=
   SheafOfModules.stalkFunctor X.sheaf x
 
@@ -72,6 +58,20 @@ private theorem eq_image :
     Hom.stalkₗ_eq_stalkMapCommRing]
   rfl
 
+@[simp] theorem stalkSubmodule_mk {N : X.Modules} (f : N ⟶ M) [Mono f] :
+    stalkSubmodule x (Subobject.mk f) = LinearMap.range (f.stalkₗ x) := by
+  rw [eq_image, CategoryTheory.Functor.imageSubobject_map_mk_arrow,
+    ModuleCat.subobjectModule_imageSubobject, Hom.stalkₗ_eq_stalkMapCommRing]
+  rfl
+
+/-- Identify the stalk of a subsheaf with its image in the ambient stalk. -/
+def stalkSubmoduleEquiv :
+    (U : X.Modules).presheaf.stalk x ≃ₗ[X.presheaf.stalk x] stalkSubmodule x U :=
+  LinearEquiv.ofInjective _ (U.arrow.stalkₗ_injective_of_mono x)
+
+@[simp] theorem stalkSubmoduleEquiv_apply (m : (U : X.Modules).presheaf.stalk x) :
+    (stalkSubmoduleEquiv x U m).val = U.arrow.stalkₗ x m := by rfl
+
 @[simp] theorem stalkSubmodule_top :
     stalkSubmodule x (⊤ : Subobject M) = ⊤ := by
   rw [stalkSubmodule_eq_range, LinearMap.range_eq_top]
@@ -79,8 +79,8 @@ private theorem eq_image :
 
 theorem monotone_stalkSubmodule : Monotone (stalkSubmodule x (M := M)) := by
   intro U V h
-  rw [stalkSubmodule_eq_range, stalkSubmodule_eq_range, ← Subobject.ofLE_arrow h, Hom.stalkₗ_comp]
-  exact LinearMap.range_comp_le_range _ _
+  rw [eq_image, eq_image]
+  exact (ModuleCat.subobjectModule ((F).obj M)).monotone ((F).monotone_imageSubobject_map_arrow M h)
 
 /-- Stalks detect inclusion, without quasi-coherence. -/
 theorem le_iff_stalkSubmodule {U V : Subobject M} :
