@@ -10,7 +10,7 @@ import TauCeti.Algebra.BigOperators.Associated
 import Mathlib.Algebra.Regular.Pow
 
 /-!
-# Roots of polynomials and power equations on units
+# Polynomial roots, products of linear factors and power equations on units
 
 A nonzero integer power of a unit gives a polynomial equation in the unit's
 value, after inverting the target when the exponent is negative.
@@ -50,3 +50,52 @@ theorem Polynomial.prod_X_sub_C_dvd_of_regular {R ι : Type*} [CommRing R] {s : 
     IsRegular.prod fun j hj ↦ he hi (Finset.mem_of_mem_erase hj) (Finset.ne_of_mem_erase hj).symm
   apply hr.left
   simpa using h
+
+noncomputable section
+
+namespace Polynomial
+
+variable {R : Type*} [CommRing R] (k l : R) {ι : Type*} [Fintype ι] (t : ι → R)
+
+/-- A scaled product of linear factors with one distinguished root. -/
+def quartic : R[X] := C k * ((X - C l) * ∏ i, (X - C (t i)))
+
+/-- Factorized form of the norm. -/
+theorem quartic_def : quartic k l t = C k * ((X - C l) * ∏ i, (X - C (t i))) := by rfl
+
+/-- Specialization keeps the distinguished factor and maps each of the other roots. -/
+@[simp] theorem map_quartic {S : Type*} [CommRing S] (φ : R →+* S) :
+    (quartic k l t).map φ = quartic (φ k) (φ l) (φ ∘ t) := by
+  simp [quartic_def, Polynomial.map_prod, Function.comp_def]
+
+@[simp] theorem eval_quartic_mark : (quartic k l t).eval l = 0 := by
+  simp [quartic_def, eval_prod]
+
+@[simp] theorem eval_quartic_zero : (quartic k l t).eval 0 = k * (-l * ∏ i, -t i) := by
+  simp [quartic_def, eval_prod]
+
+/-- Adjoining the distinguished root gives a single product indexed by a disjoint sum. -/
+theorem X_sub_C_mul_prod_X_sub_C_eq_prod_sum (l : R) (t : ι → R) :
+    (X - C l) * ∏ i, (X - C (t i)) =
+      ∏ i, (X - C (Sum.elim (fun _ : Unit ↦ l) t i)) := by
+  rw [Fintype.prod_sum_type]
+  simp
+
+/-- The degree is bounded by the number of linear factors even if the scalar vanishes. -/
+theorem natDegree_quartic_le : (quartic k l t).natDegree ≤ 1 + Fintype.card ι := by
+  nontriviality R
+  rw [quartic_def, X_sub_C_mul_prod_X_sub_C_eq_prod_sum]
+  apply (natDegree_C_mul_le _ _).trans
+  rw [natDegree_finsetProd_X_sub_C_eq_card]
+  simp
+
+/-- The coefficient at the number of roots equals the scalar. -/
+@[simp] theorem coeff_quartic : (quartic k l t).coeff (1 + Fintype.card ι) = k := by
+  nontriviality R
+  rw [quartic_def, X_sub_C_mul_prod_X_sub_C_eq_prod_sum, coeff_C_mul]
+  have h := (monic_prod_X_sub_C (Sum.elim (fun _ : Unit ↦ l) t) Finset.univ).coeff_natDegree
+  rw [natDegree_finsetProd_X_sub_C_eq_card, Finset.card_univ, Fintype.card_sum,
+    Fintype.card_unit] at h
+  rw [h, mul_one]
+
+end Polynomial

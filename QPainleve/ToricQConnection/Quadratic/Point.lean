@@ -8,7 +8,6 @@ module
 public import QPainleve.ToricQConnection.Quadratic.Gauge
 public import QPainleve.LinearAlgebra.Matrix.RowImage
 public import QPainleve.RingTheory.Ideal.Section
-public import Mathlib.Algebra.Polynomial.AlgebraMap
 import TauCeti.Data.Fin.Tuple.Basic
 
 /-!

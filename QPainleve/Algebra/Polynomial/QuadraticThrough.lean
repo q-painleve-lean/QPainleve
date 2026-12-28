@@ -5,11 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.Degree.Lemmas
 public import Mathlib.Algebra.Polynomial.OfFn
 import TauCeti.Algebra.Polynomial.Eval.Degree
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.FinCases
 import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fin.VecNotation
 

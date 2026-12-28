@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Quadratic.Degree
-public import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 import TauCeti.Algebra.Polynomial.Derivative
 
@@ -50,7 +49,7 @@ theorem natDegree_modified (ha : P.a.natDegree ≤ 2) (hb : P.b.natDegree ≤ 4)
     rw [natDegree_divByMonic _ (monic_X_sub_C _), natDegree_X_sub_C]
     exact Nat.sub_le_iff_le_add.mpr (P.natDegree_diagonalEntry ha (by decide))
   · exact natDegree_mul_le.trans
-      (Nat.add_le_add_left (P.natDegree_upper (ha.trans (by decide)) hb) _)
+      (Nat.add_le_add_left (P.natDegree_upper (n := 2) (ha.trans (by decide)) hb) _)
   · change (X - C P.ξ).natDegree ≤ 1
     simp
   · change (C (P.w : R) - C P.correction * (X - C P.ξ)).natDegree ≤ 1

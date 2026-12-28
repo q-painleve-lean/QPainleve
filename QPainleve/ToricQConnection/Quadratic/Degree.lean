@@ -35,29 +35,29 @@ theorem natDegree_diagonalEntry {n : ℕ} (ha : P.a.natDegree ≤ n) (hn : 1 ≤
   apply (natDegree_sub_le _ _).trans
   exact max_le ((natDegree_mul_C_le _ _).trans (by simpa using hn)) (by simp)
 
-/-- The first monic division gives a polynomial of degree at most three. -/
-theorem natDegree_quotient (ha : P.a.natDegree ≤ 4) (hb : P.b.natDegree ≤ 4) :
-    P.quotient.natDegree ≤ 3 := by
+/-- An upper bound on the spectral coefficients drops by one after monic division. -/
+theorem natDegree_quotient {n : ℕ} (ha : P.a.natDegree ≤ n + 1) (hb : P.b.natDegree ≤ n + 1) :
+    P.quotient.natDegree ≤ n := by
   nontriviality R
   rw [quotient_def, natDegree_divByMonic _ (monic_X_sub_C _), natDegree_X_sub_C]
   apply Nat.sub_le_iff_le_add.mpr
   apply (natDegree_add_le _ _).trans
   refine max_le ((natDegree_add_le _ _).trans (max_le ?_ ?_)) hb
   · rw [← map_pow, natDegree_C]
-    decide
+    exact Nat.zero_le _
   · exact (natDegree_mul_C_le _ _).trans ha
 
-/-- The second monic division brings the upper-right entry back to degree two. -/
-theorem natDegree_upper (ha : P.a.natDegree ≤ 3) (hb : P.b.natDegree ≤ 4) :
-    P.upper.natDegree ≤ 2 := by
+/-- The second monic division lowers the bound for the upper-right entry once more. -/
+theorem natDegree_upper {n : ℕ} (ha : P.a.natDegree ≤ n + 1) (hb : P.b.natDegree ≤ n + 2) :
+    P.upper.natDegree ≤ n := by
   nontriviality R
   rw [upper_def, natDegree_divByMonic _ (monic_X_sub_C _), natDegree_X_sub_C]
   apply Nat.sub_le_iff_le_add.mpr
   apply (natDegree_sub_le _ _).trans
   refine max_le ((natDegree_C_mul_le _ _).trans ((natDegree_sub_le _ _).trans ?_))
-    (P.natDegree_quotient (ha.trans (by decide)) hb)
+    (P.natDegree_quotient (ha.trans (Nat.le_succ _)) hb)
   rw [natDegree_C]
-  exact max_le (by decide) (P.natDegree_diagonalEntry ha (by decide))
+  exact max_le (Nat.zero_le _) (P.natDegree_diagonalEntry ha (Nat.succ_pos _))
 
 variable (ha : P.a.natDegree ≤ 2) (hb : P.b.natDegree ≤ 4)
 include ha hb
@@ -68,7 +68,7 @@ theorem natDegree_matrix (i j : Fin 2) : (P.matrix i j).natDegree ≤ 2 := by
   rw [matrix_def]
   fin_cases i <;> fin_cases j
   · exact P.natDegree_diagonalEntry ha (by decide)
-  · exact P.natDegree_upper (ha.trans (by decide)) hb
+  · exact P.natDegree_upper (n := 2) (ha.trans (by decide)) hb
   · change ((X - C P.mark) * (X - C P.ξ)).natDegree ≤ 2
     exact natDegree_mul_le.trans (by simp)
   · change (C (P.w : R) - C P.correction * (X - C P.ξ)).natDegree ≤ 2
