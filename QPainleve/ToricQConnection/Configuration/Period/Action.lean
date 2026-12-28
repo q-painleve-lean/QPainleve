@@ -105,24 +105,6 @@ local notation "F" => periodShiftConfiguration k o v d roots w h pres
 local notation "A'" => Functor.obj
   (TorsorWithMap.postcomp (periodShiftAction k o v d roots w h pres) U) A
 
-/-- The shift leaves the underlying torsor unchanged. -/
-@[simp] theorem periodShift_obj_left :
-    ((F U).obj A).left = A.left := by
-  rw [periodShiftConfiguration_eq_postcomp]
-  rfl
-
-/-- Shifting postcomposes the center map with the restricted shift action. -/
-@[simp] theorem periodShift_obj_hom :
-    (A').hom = A.hom ≫ (overFunctor U).map (periodShiftAction k o v d roots w h pres) := by rfl
-
-/-- The shift does not change the underlying map of torsors. -/
-@[simp] theorem periodShift_map_left {A C : TorsorWithMap Ω U} (f : A ⟶ C) :
-    ((F U).map f).left = eqToHom (periodShift_obj_left k o v d roots w h pres A) ≫
-      f.left ≫ eqToHom (periodShift_obj_left k o v d roots w h pres C).symm := by
-  unfold periodShiftConfiguration
-  change f.left = 𝟙 A.left ≫ f.left ≫ 𝟙 C.left
-  simp
-
 local notation "P" => A.left.restrict (fppfTopology.over U.left) U.iteratedSliceBackward
 local notation "q" => periods k o v d roots A (ofAdd w)
 

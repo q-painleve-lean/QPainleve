@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Period.Reflection
 public import QPainleve.Geometry.Toric.RelationNorm.Label.Swap
-import QPainleve.Geometry.Toric.CharacterTorus.Period.Map
+public import QPainleve.Geometry.Toric.CharacterTorus.Period.Map
 
 /-! # The lift of a label difference which swaps the two centers -/
 
@@ -23,13 +23,6 @@ variable {N I : Type*} [AddCommGroup N] [Fintype I] (v : I → N)
 variable {R : Type*} [CommRing R] (z : I → Rˣ)
 
 local notation "α" => labelDifference v h
-
-@[simp high] theorem periodMap_labelDifference : periodMap v z (ofAdd α) = z j / z i := by
-  classical
-  have hm : Pi.single i (1 : ℤ) - Pi.single j 1 ∈ (Fintype.linearCombination ℤ v).ker := by
-    simp [LinearMap.mem_ker, h]
-  rw [show α = ⟨_, hm⟩ from Subtype.ext (labelDifference_val v h)]
-  exact periodMap_sub_single v z hm
 
 variable [DecidableEq I]
 

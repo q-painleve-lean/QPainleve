@@ -157,15 +157,17 @@ theorem isCorootLift_iff_of_basis (c : Module.Basis (Fin 2) ℤ N) :
     IsCorootLift v b α l ↔ IsCorootLift v c α l := by
   simp only [isCorootLift_iff, relationIntersectionForm_eq b v c]
 
-/-- The determinant row formula is an explicit integral lift. -/
+open scoped Matrix in
+/-- The transpose of the ordered pairing sends a relation to a coroot lift. -/
 theorem exists_isCorootLift (α : K) : ∃ l, IsCorootLift v b α l := by
-  classical
-  refine ⟨fun j ↦ α.val j - ∑ i with chargeAngle b (v i) < chargeAngle b (v j),
-    b.detDualEquiv (v i) (v j) * α.val i, fun x ↦ ?_⟩
-  rw [relationIntersectionForm_apply, dotProduct, neg_add, neg_neg, ← sub_eq_add_neg]
-  simp only [sub_mul, Finset.sum_mul, Finset.sum_sub_distrib, Finset.sum_filter, ite_mul, zero_mul]
-  rw [Finset.sum_comm (f := fun i j ↦ if chargeAngle b (v i) < chargeAngle b (v j)
-    then b.detDualEquiv (v i) (v j) * α.val i * x.val j else 0)]
+  let := TauCeti.refineLinearOrder (chargeAngle b ∘ v)
+  let M := BilinForm.orderedFormMatrix (-b.detDualEquiv.toLinearMap) v
+  refine ⟨Mᵀ *ᵥ α.val, fun x ↦ ?_⟩
+  have he := relationIntersectionForm_def b v
+  rw [he, LinearMap.neg_apply, LinearMap.neg_apply, neg_neg]
+  change Mᵀ *ᵥ α.val ⬝ᵥ x.val = BilinForm.orderedForm (-b.detDualEquiv.toLinearMap) v α.val x.val
+  rw [BilinForm.orderedForm_def, Matrix.toBilin'_apply', dotProduct_comm,
+    Matrix.dotProduct_transpose_mulVec]
 
 namespace IsCorootLift
 
