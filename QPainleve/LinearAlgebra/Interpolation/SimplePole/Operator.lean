@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Interpolation.SimplePole.Sections
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import TauCeti.LinearAlgebra.Matrix.Diagonal
 
@@ -49,6 +50,12 @@ def nodeMatrix : Matrix I I R := C⁻¹ * diagonal z * C
 /-- The node operator is the diagonal node matrix conjugated by the defining rows. -/
 theorem nodeMatrix_def : nodeMatrix C z = C⁻¹ * diagonal z * C := (rfl)
 
+/-- With an invertible frame the node operator is the conjugate used by
+`Matrix.GeneralLinearGroup.forall_mulVec_rightFactorGauge_mulVec_apply_eq_zero_iff`. -/
+theorem nodeMatrix_gl {K : Type*} [Field K] (V : GL I K) (a : I → K) :
+    nodeMatrix V.val a = V⁻¹.val * diagonal a * V.val := by
+  rw [nodeMatrix_def, Matrix.coe_units_inv]
+
 variable {C} (hC : IsUnit C.det)
 include hC
 
@@ -63,7 +70,9 @@ theorem eq_nodeMatrix_iff (A : Matrix I I R) :
   exact (IsUnit.mul_right_inj (C.isUnit_iff_isUnit_det.mpr hC)).symm
 
 /-- For every constant term, the negative of the node operator applied to it
-is the unique polar term satisfying all the incidence conditions. -/
+is the unique polar term satisfying all the incidence conditions. For unit nodes over a field
+this is the interpolation in
+`Matrix.GeneralLinearGroup.forall_mulVec_rightFactorGauge_mulVec_apply_eq_zero_iff`. -/
 theorem mem_sections_rowKernel_iff (p : (I → R) × (I → R)) :
     p ∈ sections (rowKernel C) z ↔ p.2 = -(nodeMatrix C z *ᵥ p.1) := by
   have h := Matrix.mulVec_injective_of_isUnit (C.isUnit_iff_isUnit_det.mpr hC)
@@ -129,14 +138,16 @@ theorem nodeMatrix_diagonal_mul (a : I → R) (ha : ∀ i, IsUnit (a i)) :
   rw [nodeMatrix_def, Matrix.det_conj' (C.isUnit_iff_isUnit_det.mpr hC), Matrix.det_diagonal]
 
 omit hC in
-/-- Over an Artinian ring the joint vanishing test on rows detects invertibility. -/
+/-- Over an Artinian ring the joint vanishing test on rows detects invertibility.
+The field case is `Matrix.isUnit_iff_iInf_eq_bot_of_mulVec_apply_eq_zero`. -/
 theorem iInf_rowKernel_eq_bot_iff [IsArtinianRing R] :
     (⨅ i, rowKernel C i) = ⊥ ↔ IsUnit C.det := by
   rw [iInf_rowKernel, LinearMap.ker_eq_bot, Matrix.coe_mulVecLin,
     Matrix.mulVec_injective_iff, Matrix.linearIndependent_col_iff_isUnit, C.isUnit_iff_isUnit_det]
 
 omit hC [DecidableEq I] in
-/-- The common chart criterion for a square matrix of equations. -/
+/-- The common chart criterion for a square matrix of equations. This extends
+`Matrix.forall_existsUnique_sub_inv_smul_mem_iff_iInf_eq_bot` to Artinian rings. -/
 theorem bijective_atInfinity_rowKernel_iff [IsArtinianRing R] :
     Function.Bijective (atInfinity (rowKernel C) z) ↔ (⨅ i, rowKernel C i) = ⊥ := by
   refine ⟨fun h ↦ (injective_atInfinity_iff _ _).mp h.1, fun h ↦ ?_⟩

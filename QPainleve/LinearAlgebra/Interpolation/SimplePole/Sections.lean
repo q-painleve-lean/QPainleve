@@ -53,6 +53,25 @@ def atInfinity : sections H z →ₗ[R] M :=
 @[simp] theorem atInfinity_apply (p : sections H z) :
     atInfinity H z p = p.val.1 := by rfl
 
+/-- Bijectivity means precisely that each constant term has one compatible polar term.
+For unit nodes, negating this term recovers the interpolation problem in
+`TauCeti.forall_existsUnique_sub_inv_smul_mem_iff_iInf_eq_bot_of_finrank_quotient_eq_one`. -/
+theorem bijective_atInfinity_iff_forall_existsUnique :
+    Function.Bijective (atInfinity H z) ↔ ∀ v, ∃! w, ∀ i, z i • v + w ∈ H i := by
+  rw [Function.bijective_iff_existsUnique]
+  constructor
+  · intro h v
+    obtain ⟨p, hp, he⟩ := h v
+    subst v
+    refine ⟨p.val.2, (mem_sections_iff H z _).mp p.property, fun w hw ↦ ?_⟩
+    exact congrArg (fun q ↦ q.val.2) (he ⟨(p.val.1, w), (mem_sections_iff H z _).mpr hw⟩ rfl)
+  · intro h v
+    obtain ⟨w, hw, he⟩ := h v
+    refine ⟨⟨(v, w), (mem_sections_iff H z _).mpr hw⟩, rfl, fun p hp ↦ ?_⟩
+    change p.val.1 = v at hp
+    subst v
+    exact Subtype.ext (Prod.ext rfl (he _ ((mem_sections_iff H z _).mp p.property)))
+
 /-- The polar coefficient identifies the kernel with the common intersection. -/
 def kerAtInfinityEquiv :
     LinearMap.ker (atInfinity H z) ≃ₗ[R] ↥(⨅ i, H i) where
@@ -100,7 +119,8 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] [Fintype I] (L : I → Submodule K V) (x : I → K)
 
 /-- When the sum of codimensions is at most the ambient dimension, the common
-intersection is the sole obstruction to interpolation at infinity. -/
+intersection is the sole obstruction to interpolation at infinity. The hyperplane case is
+`TauCeti.forall_existsUnique_sub_inv_smul_mem_iff_iInf_eq_bot_of_finrank_quotient_eq_one`. -/
 theorem bijective_atInfinity_iff
     (hd : ∑ i, finrank K (V ⧸ L i) ≤ finrank K V) :
     Function.Bijective (atInfinity L x) ↔ (⨅ i, L i) = ⊥ := by

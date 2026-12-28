@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Interpolation.SimplePole.Pencil
+import TauCeti.LinearAlgebra.Matrix.Polynomial.GaugeShift.Interpolation
 
 /-!
 # Image and residue conditions at interpolation nodes
@@ -87,5 +88,16 @@ theorem range_pencil (hsep : ∀ j, j ≠ i → IsUnit (z i - z j)) :
   · subst j
     rw [sub_self, zero_mul, (mem_rowKernel_iff _ _ _).mp hv]
   · rw [← mul_assoc, Ring.mul_inverse_cancel _ (hsep j hj), one_mul]
+
+omit hC in
+/-- Over a field the image at a nonzero coordinate satisfies all incidence conditions
+there, even at collisions, by
+`Matrix.GeneralLinearGroup.mem_range_mulVecLin_rightFactorGauge_conj_diagonal_iff`. -/
+theorem mem_range_pencil_iff {K : Type*} [Field K] (V : GL I K) (a : I → K) (u : Kˣ) (v : I → K) :
+    v ∈ LinearMap.range (pencil V.val a 1 (u : K)⁻¹).mulVecLin ↔
+      ∀ i, a i = u → v ∈ rowKernel V.val i := by
+  rw [pencil_eq_rightFactorGauge, nodeMatrix_gl,
+    Matrix.GeneralLinearGroup.mem_range_mulVecLin_rightFactorGauge_conj_diagonal_iff]
+  simp only [mem_rowKernel_iff]
 
 end QPainleve.SimplePole

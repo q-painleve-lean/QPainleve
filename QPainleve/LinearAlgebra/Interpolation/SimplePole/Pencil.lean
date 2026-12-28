@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Interpolation.SimplePole.Operator
 import TauCeti.LinearAlgebra.Matrix.Adjugate.Basic
+public import TauCeti.LinearAlgebra.Matrix.Polynomial.GaugeShift.Basic
 
 /-!
 # The matrix pencil of interpolating sections
@@ -32,9 +33,15 @@ def pencil : Matrix I I R := x • 1 - y • nodeMatrix C z
 /-- The pencil is the linear combination of the identity and the node operator. -/
 theorem pencil_def : pencil C z x y = x • 1 - y • nodeMatrix C z := (rfl)
 
-/-- At inverse coordinate `t` the pencil is the inverse gauge. -/
+/-- At inverse coordinate `t` the pencil is the inverse of the time gauge. -/
 theorem pencil_one (t : R) :
     pencil C z 1 t = 1 - t • nodeMatrix C z := by simp [pencil_def]
+
+/-- Over fields the dehomogenized pencil is the right factor gauge of the node operator. -/
+theorem pencil_eq_rightFactorGauge {K : Type*} [Field K]
+    (B : Matrix I I K) (a : I → K) (t : K) :
+    pencil B a 1 t⁻¹ = Matrix.rightFactorGauge t (nodeMatrix B a) := by
+  rw [pencil_one, Matrix.rightFactorGauge_def]
 
 /-- The frame is normalized to the identity at infinity. -/
 @[simp] theorem pencil_one_zero : pencil C z 1 0 = 1 := by simp [pencil_one]

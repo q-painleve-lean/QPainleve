@@ -39,7 +39,7 @@ theorem inv_pencil_fin_two (hC : IsUnit C.det) (x y : R) :
       (x • 1 + y • nodeMatrix C z - (y * (nodeMatrix C z).trace) • 1) := by
   rw [Matrix.inv_def, det_pencil z _ _ hC, Fin.prod_univ_two, adjugate_pencil_fin_two]
 
-/-- At a unit coordinate the inverse gauge has the two node differences as its factors. -/
+/-- At a unit coordinate the time gauge has the two node differences as its factors. -/
 theorem inv_pencil_one_fin_two_of_units (hC : IsUnit C.det) (t : Rˣ) :
     (pencil C z 1 ((t⁻¹ : Rˣ) : R))⁻¹ =
       ((t : R) * Ring.inverse (((t : R) - z 0) * ((t : R) - z 1))) •
@@ -57,12 +57,13 @@ variable {K : Type*} [Field K] {B : Matrix (Fin 2) (Fin 2) K}
     (a : Fin 2 → K) (hB : IsUnit B.det) {t : K}
 include hB
 
-/-- In rank two the inverse gauge has the two specified linear factors in
+/-- In rank two the time gauge has the two specified linear factors in
 its denominator. The two nodes need not be distinct. -/
 theorem inv_pencil_one_fin_two (ht : t ≠ 0) :
-    (pencil B a 1 t⁻¹)⁻¹ = (t / ((t - a 0) * (t - a 1))) •
+    (Matrix.rightFactorGauge t (nodeMatrix B a))⁻¹ = (t / ((t - a 0) * (t - a 1))) •
       (t • 1 + nodeMatrix B a - (nodeMatrix B a).trace • 1) := by
-  simpa only [Units.val_inv_eq_inv_val, Units.val_mk0, Ring.inverse_eq_inv, div_eq_mul_inv]
+  simpa only [Units.val_inv_eq_inv_val, Units.val_mk0, Ring.inverse_eq_inv,
+    div_eq_mul_inv, pencil_eq_rightFactorGauge]
     using inv_pencil_one_fin_two_of_units B a hB (Units.mk0 t ht)
 
 end QPainleve.SimplePole
