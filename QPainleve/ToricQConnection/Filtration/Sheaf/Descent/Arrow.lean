@@ -54,7 +54,7 @@ theorem Filtered.existsUnique_hom_iff_forall_baseChange (g : X.obj.W ≅ Z.obj.W
         (baseChange (w := w) (d := d) (e := e) (f l) (a l) (p l) (hp l) (hq l) (hc l)).obj Z,
       t.hom.iso = ((pullback (f l)).mapMod A ⋙ Mod.comap (a l)).mapIso g := by
   rw [existsUnique_hom_iff, ← Labelled.existsUnique_hom_iff (X := X.obj) (Z := Z.obj),
-    existsUnique_hom_iff_forall_pullLabelled f hf a]
+    existsUnique_hom_iff_forall_mapLabelled f hf a]
   refine forall_congr' fun l ↦ ?_
   let F := baseChange (w := w) (d := d) (e := e) (f l) (a l) (p l) (hp l) (hq l) (hc l)
   let t := ((pullback (f l)).mapMod A ⋙ Mod.comap (a l)).mapIso g

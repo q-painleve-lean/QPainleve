@@ -46,11 +46,11 @@ local notation "O" X:arg => LocallyDiscrete.mk (op X)
   /-- Each generator inclusion factors through a surjective transition. -/
   exists_transition : ∀ {X Y : C} (f : X ⟶ Y) m,
     ∃ t : L X m ⟶ (pullback (S.map f)).obj (L Y m),
-      Epi t ∧ j X m ≫ (algebraMap A f).hom = t ≫ (pullback (S.map f)).map (j Y m)
+      Epi t ∧ j X m ≫ (algebraAtMap A f).hom = t ≫ (pullback (S.map f)).map (j Y m)
   /-- The parameters pull back. -/
   map_q : ∀ {X Y : C} (f : X ⟶ Y), (S.map f).appTop ↑(q Y) = ↑(q X)
   /-- Compatibility with the distinguished sections. -/
-  map_section : ∀ {X Y : C} (f : X ⟶ Y) i, sectionMap X i ≫ (algebraMap A f).hom =
+  map_section : ∀ {X Y : C} (f : X ⟶ Y) i, sectionMap X i ≫ (algebraAtMap A f).hom =
     ε (pullback (S.map f)) ≫ (pullback (S.map f)).map (sectionMap Y i)
 
 namespace Diagram

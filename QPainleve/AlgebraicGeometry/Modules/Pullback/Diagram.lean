@@ -105,7 +105,7 @@ local notation "O" X:arg => LocallyDiscrete.mk (op X)
 abbrev algebraAt (X : C) : Mon (S.obj X).Modules := A.obj (O X)
 
 /-- The comparison of scalars for a morphism in the diagram. -/
-abbrev algebraMap (f : X ⟶ Y) : algebraAt A X ⟶ (pullback (S.map f)).mapMon.obj (algebraAt A Y) :=
+abbrev algebraAtMap (f : X ⟶ Y) : algebraAt A X ⟶ (pullback (S.map f)).mapMon.obj (algebraAt A Y) :=
   A.map f.op.toLoc
 
 end

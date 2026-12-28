@@ -30,7 +30,7 @@ variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
 include hf in
 /-- Lifting an isomorphism of labelled modules can be tested after pullback and
 restriction of scalars on a covering family. -/
-theorem existsUnique_hom_iff_forall_pullLabelled {G : Type*} {X Z : Labelled I G A}
+theorem existsUnique_hom_iff_forall_mapLabelled {G : Type*} {X Z : Labelled I G A}
     (g : X.W ≅ Z.W) :
     (∃! t : X ⟶ Z, t.iso = g) ↔
       ∀ l, ∃! t : ((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X ⟶
