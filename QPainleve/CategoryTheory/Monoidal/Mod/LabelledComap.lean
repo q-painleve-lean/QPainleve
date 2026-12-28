@@ -1,0 +1,55 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled
+public import TauCeti.CategoryTheory.Monoidal.Mod.Comap
+
+/-!
+# Restriction of scalars on labelled modules
+-/
+
+public noncomputable section
+
+open CategoryTheory
+
+namespace CategoryTheory.Mod.Labelled
+
+variable {C : Type*} [Category* C] [MonoidalCategory C]
+    {A B : C} [MonObj A] [MonObj B] {I G : Type*}
+
+/-- Restriction of scalars does not change the underlying object or any of its subobjects. -/
+@[expose] def restrict (f : B ⟶ A) [IsMonHom f] : Labelled I G A ⥤ Labelled I G B where
+  obj X := ⟨(Mod.comap f).obj X.W, X.step⟩
+  map g := ⟨(Mod.comap f).mapIso g.iso, g.map_step⟩
+  map_id _ := Arrow.ext (Iso.ext (Mod.hom_ext _ _ rfl))
+  map_comp _ _ := Arrow.ext (Iso.ext (Mod.hom_ext _ _ rfl))
+
+variable (a : B ≅ A) [IsMonHom a.hom]
+
+omit [MonoidalCategory C] in
+private theorem map_step_of_id {M : C} (e : M ≅ M) (h : e.hom = 𝟙 M) (U : Subobject M) :
+    Subobject.mapIsoToOrderIso e U = U := by
+  rw [show e = Iso.refl M from Iso.ext h]
+  exact Subobject.map_id U
+
+local notation "E" => Mod.comapEquivalence (D := C) a
+
+/-- An isomorphism of algebras gives an equivalence even with all steps retained. -/
+@[expose] def restrictEquivalence : Labelled I G A ≌ Labelled I G B where
+  functor := restrict a.hom
+  inverse := restrict a.inv
+  unitIso := NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
+    ⟨(E).unitIso.app X.W, fun i n ↦ by
+      exact map_step_of_id _ (Mod.comapEquivalence_unitIso_hom_app_hom a X.W) _⟩)
+    (fun f ↦ Arrow.ext (Iso.ext ((E).unitIso.hom.naturality f.iso.hom)))
+  counitIso := NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
+    ⟨(E).counitIso.app X.W, fun i n ↦ by
+      exact map_step_of_id _ (Mod.comapEquivalence_counitIso_hom_app_hom a X.W) _⟩)
+    (fun f ↦ Arrow.ext (Iso.ext ((E).counitIso.hom.naturality f.iso.hom)))
+  functor_unitIso_comp X := Arrow.ext (Iso.ext ((E).functor_unitIso_comp X.W))
+
+end CategoryTheory.Mod.Labelled

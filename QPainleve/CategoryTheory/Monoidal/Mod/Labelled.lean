@@ -1,0 +1,103 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import Mathlib.CategoryTheory.Monoidal.Mod
+public import Mathlib.CategoryTheory.Subobject.Basic
+public import QPainleve.Algebra.Module.Filtration.Shift
+
+/-!
+# Modules with labelled families of subobjects
+-/
+
+@[expose] public noncomputable section
+
+open QPainleve
+
+namespace CategoryTheory.Mod
+
+variable {C : Type*} [Category* C] [MonoidalCategory C]
+
+/-- A module and labelled subobjects. -/
+structure Labelled (I G : Type*) (B : C) [MonObj B] where
+  /-- The module with its action. -/
+  W : Mod C B
+  /-- A subobject at each label and index. -/
+  step : I → G → Subobject W.X
+
+namespace Labelled
+variable {B : C} [MonObj B] {I G : Type*}
+
+/-- Module isomorphisms carrying every step onto its counterpart. -/
+@[ext] structure Arrow (X Z : Labelled I G B) where
+  /-- The isomorphism intertwining the two actions. -/
+  iso : X.W ≅ Z.W
+  map_step : ∀ i n, Subobject.mapIsoToOrderIso ((Mod.forget B).mapIso iso)
+    (X.step i n) = Z.step i n
+
+instance : Groupoid (Labelled I G B) where
+  Hom := Arrow
+  id X := ⟨Iso.refl _, fun i n ↦ Subobject.map_id _⟩
+  comp f g := ⟨f.iso ≪≫ g.iso, fun i n ↦ by
+    refine (Subobject.map_comp ((Mod.forget B).mapIso f.iso).hom
+      ((Mod.forget B).mapIso g.iso).hom _).trans ?_
+    exact (congrArg (Subobject.mapIsoToOrderIso ((Mod.forget B).mapIso g.iso))
+      (f.map_step i n)).trans (g.map_step i n)⟩
+  id_comp f := Arrow.ext (by simp)
+  comp_id f := Arrow.ext (by simp)
+  assoc f g h := Arrow.ext (by simp)
+  inv f := ⟨f.iso.symm, fun i n ↦ by
+    rw [← f.map_step i n]
+    exact (Subobject.mapIsoToOrderIso
+      ((Mod.forget B).mapIso f.iso)).symm_apply_apply _⟩
+  inv_comp f := Arrow.ext (by simp)
+  comp_inv f := Arrow.ext (by simp)
+
+/-- Forget all steps and retain the underlying module. -/
+@[simps! obj map]
+def forget : Labelled I G B ⥤ Mod C B where
+  obj X := X.W
+  map f := f.iso.hom
+  map_id _ := rfl
+  map_comp _ _ := rfl
+
+instance : (forget (B := B) (I := I) (G := G)).Faithful where
+  map_injective h := Arrow.ext (Iso.ext h)
+
+/-- Reindex the steps independently at each label. -/
+@[simps! obj_W obj_step map_iso]
+def shift [Add G] (h : I → G) : Labelled I G B ⥤ Labelled I G B where
+  obj X := ⟨X.W, shiftSteps h X.step⟩
+  map f := ⟨f.iso, fun i n ↦ by
+    simpa only [shiftSteps_apply] using f.map_step i (n + h i)⟩
+  map_id _ := Arrow.ext rfl
+  map_comp _ _ := Arrow.ext rfl
+
+/-- Reindexing by the opposite family is inverse to reindexing. -/
+def shiftEquivalence [AddGroup G] (h : I → G) : Labelled I G B ≌ Labelled I G B where
+  functor := shift h
+  inverse := shift (-h)
+  unitIso := NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
+    ⟨Iso.refl X.W, fun i n ↦ (Subobject.map_id _).trans (by
+      change X.step i n = shiftSteps (-h) (shiftSteps h X.step) i n
+      simp)⟩)
+    (fun f ↦ Arrow.ext (Iso.ext ((Category.comp_id f.iso.hom).trans
+      (Category.id_comp _).symm)))
+  counitIso := NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
+    ⟨Iso.refl X.W, fun i n ↦ (Subobject.map_id _).trans (by
+      change shiftSteps h (shiftSteps (-h) X.step) i n = X.step i n
+      simp)⟩)
+    (fun f ↦ Arrow.ext (Iso.ext ((Category.comp_id f.iso.hom).trans
+      (Category.id_comp _).symm)))
+  functor_unitIso_comp X := by
+    apply Arrow.ext
+    apply Iso.ext
+    change 𝟙 X.W ≫ 𝟙 X.W = 𝟙 X.W
+    simp
+
+end Labelled
+
+end CategoryTheory.Mod

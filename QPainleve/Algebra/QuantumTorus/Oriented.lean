@@ -75,6 +75,14 @@ theorem orientedTwist_eq (hb : b.orientation = o) (m n : Dual ℤ N) :
   rw [orientedTwist, twist_eq, ← map_add, skew_characterCoordinates o h hb,
     ε_characterCoordinates, ε_characterCoordinates, ε_characterCoordinates]
 
+/-- Swapping two weights changes the oriented exponent by the intersection pairing. -/
+theorem orientedTwist_comm (m n : Dual ℤ N) :
+    orientedTwist o h m n = n ((o.intersectionFormEquiv h).symm m) + orientedTwist o h n m := by
+  have := Module.finite_of_finrank_eq_succ h
+  obtain ⟨e, he⟩ := o.exists_basis_orientation_eq ⟨finBasisOfFinrankEq ℤ N h⟩
+  rw [orientedTwist_eq o h he, orientedTwist_eq o h he, twist_comm,
+    skew_characterCoordinates o h he]
+
 open Classical in
 /-- The parity correction makes the numerator exactly divisible by two. -/
 theorem twice_orientedTwist (m n : Dual ℤ N) :
@@ -156,11 +164,8 @@ theorem oriented_comm (m n : Dual ℤ N) :
     (of (ofAdd m) : OrientedTorus o h q) * of (ofAdd n) =
       ((q ^ n ((o.intersectionFormEquiv h).symm m) : Rˣ) : R) •
         (of (ofAdd n) * of (ofAdd m)) := by
-  have := Module.finite_of_finrank_eq_succ h
-  obtain ⟨e, he⟩ := o.exists_basis_orientation_eq ⟨finBasisOfFinrankEq ℤ N h⟩
-  apply (coordinateEquiv o h q he).injective
-  rw [map_mul, map_smul, map_mul, coordinateEquiv_of, coordinateEquiv_of, Z_comm,
-    skew_characterCoordinates o h he]
+  rw [of_mul_of, of_mul_of, orientedFactor_apply, orientedFactor_apply, toAdd_ofAdd, toAdd_ofAdd,
+    orientedTwist_comm o h m n, zpow_add, Units.val_mul, mul_smul, mul_comm (ofAdd m)]
 
 /-- The boundary character acts with commutation exponent given by evaluation on the ray. -/
 theorem oriented_boundary_mul (v : N) (m : Dual ℤ N) :

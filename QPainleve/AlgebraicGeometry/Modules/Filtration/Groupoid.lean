@@ -1,0 +1,112 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled
+
+/-!
+# Filtered modules over a sheaf of algebras
+
+The algebra has specified families of homogeneous elements and distinguished
+sections. The action conditions do not use the numerical constraints on intersections.
+Both conditions cut out full subgroupoids of modules with labelled steps.
+-/
+
+public noncomputable section
+
+open CategoryTheory MonoidalCategory
+open CategoryTheory.Mod (Labelled)
+
+namespace AlgebraicGeometry.Scheme.Modules.Filtration
+
+universe u
+
+variable {Y : Scheme.{u}} {I D : Type*} {A : Y.Modules} [MonObj A]
+    {L : D → Y.Modules} (j : ∀ m, L m ⟶ A) (w : D → I → ℤ)
+    (q : Γ(Y, ⊤)ˣ) (c : I → (𝟙_ Y.Modules ⟶ A))
+
+/-- The action of a homogeneous family has the specified image on each step.
+The distinguished sections act on the successive quotients by powers of q. -/
+structure Compatible (X : Labelled I ℤ A) : Prop where
+  quasi : X.W.X.IsQuasicoherent
+  universal : StepConditions X.step
+  homogeneous : ∀ m i n, Action.actionImage X.W (j m) (X.step i n) = X.step i (n + w m i)
+  scalar : ∀ i (n : ℤ), (X.step i (n + 1)).Factors ((X.step i n).arrow ≫
+    (Action.operator X.W (c i) - X.W.X.globalSectionsSmul ↑(q ^ n)))
+
+/-- The Euler constant and the normal class enter only through the conditions
+on intersections. -/
+def filteredAt [Fintype I] (d : I → ℤ) (e : ℤ) : ObjectProperty (Labelled I ℤ A) :=
+  fun X ↦ Compatible j w q c X ∧ AllWindows e d X.step
+
+variable {j w q c} {X Z : Labelled I ℤ A}
+
+/-- Compatibility is invariant under isomorphisms of labelled modules. -/
+theorem Compatible.map (hx : Compatible j w q c X) (f : X ⟶ Z) : Compatible j w q c Z := by
+  let g := Action.underlyingIso f.iso
+  have hu : Z.step = fun i n ↦ Subobject.mapIsoToOrderIso g (X.step i n) :=
+    funext fun i ↦ funext fun n ↦ (f.map_step i n).symm
+  refine ⟨(SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso g hx.quasi,
+    hu.symm ▸ hx.universal.mapIso g, ?_, ?_⟩
+  · intro m i n
+    rw [hu]
+    exact (Action.actionImage_iso f.iso (j m) _).trans
+      (congrArg (Subobject.mapIsoToOrderIso g) (hx.homogeneous m i n))
+  · intro i n
+    rw [hu]
+    exact Action.scalar_iso f.iso (hx.scalar i n)
+
+variable [Fintype I] {d : I → ℤ} {e : ℤ}
+
+instance : (filteredAt j w q c d e).IsClosedUnderIsomorphisms where
+  of_iso {X Z} f hx := by
+    refine ⟨hx.1.map f.hom, fun t ↦ ?_⟩
+    have hu : Z.step = fun i n ↦ Subobject.mapIsoToOrderIso (Action.underlyingIso f.hom.iso)
+        (X.step i n) := funext fun i ↦ funext fun n ↦ (f.hom.map_step i n).symm
+    rw [hu]
+    exact (hx.2 t).mapIso _
+
+/-- The groupoid at Euler constant e. -/
+abbrev Filtered (j : ∀ m, L m ⟶ A) (w : D → I → ℤ)
+    (q : Γ(Y, ⊤)ˣ) (c : I → (𝟙_ Y.Modules ⟶ A)) (d : I → ℤ) (e : ℤ) :=
+  (filteredAt j w q c d e).FullSubcategory
+
+/-- The two conditions defining a filtered object. -/
+theorem filteredAt_iff : filteredAt j w q c d e X ↔
+    Compatible j w q c X ∧ AllWindows e d X.step := Iff.rfl
+
+namespace Filtered
+
+/-- The faithful projection to the underlying sheaf of modules. -/
+abbrev underlying : Filtered j w q c d e ⥤ Y.Modules :=
+  (filteredAt j w q c d e).ι ⋙ Labelled.forget ⋙ Mod.forget A
+
+theorem underlying_map {V W : Filtered j w q c d e} (f : V ⟶ W) :
+    underlying.map f = f.hom.iso.hom.hom := by rfl
+
+/-- The intersection at any index, including Euler characteristic zero. -/
+def window (V : Filtered j w q c d e) (t : I → ℤ) : Subobject V.obj.W.X :=
+  ⨅ i, V.obj.step i (t i)
+
+theorem window_eq_iInf (V : Filtered j w q c d e) (t : I → ℤ) :
+    window V t = ⨅ i, V.obj.step i (t i) := by rfl
+
+/-- Morphisms carry recomputed intersections onto the corresponding intersections. -/
+theorem map_window {V W : Filtered j w q c d e} (f : V ⟶ W) (t : I → ℤ) :
+    Subobject.mapIsoToOrderIso (Action.underlyingIso f.hom.iso) (window V t) = window W t := by
+  rw [window, window, OrderIso.map_iInf]
+  exact iInf_congr fun i ↦ f.hom.map_step i (t i)
+
+/-- The window of positive Euler characteristic has that rank. -/
+theorem window_rank (V : Filtered j w q c d e) {t : I → ℤ} (ht : 0 < e - t ⬝ᵥ d) :
+    isVectorBundleOfRank Y (e - t ⬝ᵥ d).toNat (window V t : Y.Modules) :=
+  (V.property.2 t).fixedRank ht
+
+end Filtered
+
+end AlgebraicGeometry.Scheme.Modules.Filtration
