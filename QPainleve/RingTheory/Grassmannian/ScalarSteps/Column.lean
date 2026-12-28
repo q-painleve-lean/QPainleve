@@ -35,8 +35,7 @@ theorem CanExchange.of_column {g : V × W →ₗ[R] W}
     CanExchange T a b r s := by
   have hd (p : PrimeSpectrum R) : rankAtStalk (R := R) (V × W) p = s + r := by
     rw [rankAtStalk_prod, Pi.add_apply, hv, hw, add_comm]
-  apply CanExchange.iff_isUnit_or_range.mpr
-  refine Or.inr (Or.inr ⟨ofLeftInverse hd hw _ g hg, ?_⟩)
+  apply CanExchange.of_range_eq_left (Q := ofLeftInverse hd hw _ g hg)
   rw [End.range_blockTriangular_sub_left, toSubmodule_ofLeftInverse]
 
 include hv hw in

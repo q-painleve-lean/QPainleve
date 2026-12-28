@@ -39,13 +39,13 @@ namespace CanExchange
 kernels do not. This makes the exchange criterion stable under pullback. -/
 theorem baseChange (h : CanExchange T a b r s) :
     CanExchange (T.baseChange S) (algebraMap R S a) (algebraMap R S b) r s := by
-  rw [iff_isUnit_or_range] at h ⊢
+  rw [iff_isUnit_or_range] at h
   rcases h with hu | ⟨P, he⟩ | ⟨Q, he⟩
-  · exact Or.inl (map_sub (algebraMap R S) a b ▸ hu.map (algebraMap R S))
-  · exact Or.inr (Or.inl ⟨P.baseChange S, by
-      rw [algebraMap_smul, ← baseChange_shift, range_baseChange, he, toSubmodule_baseChange]⟩)
-  · exact Or.inr (Or.inr ⟨Q.baseChange S, by
-      rw [algebraMap_smul, ← baseChange_shift, range_baseChange, he, toSubmodule_baseChange]⟩)
+  · exact of_isUnit (map_sub (algebraMap R S) a b ▸ hu.map (algebraMap R S))
+  · exact of_range_eq (P := P.baseChange S) (by
+      rw [algebraMap_smul, ← baseChange_shift, range_baseChange, he, toSubmodule_baseChange])
+  · exact of_range_eq_left (Q := Q.baseChange S) (by
+      rw [algebraMap_smul, ← baseChange_shift, range_baseChange, he, toSubmodule_baseChange])
 
 variable [Module.Finite R M] [Module.Projective R M]
     (hd : ∀ p, rankAtStalk (R := R) M p = s + r) (h : CanExchange T a b r s)
@@ -55,10 +55,8 @@ theorem exchange_baseChange (P : {P : G(s, M; R) // P.HasScalarSteps T a b}) :
     (h.exchange hd P).val.baseChange S =
       ((h.baseChange S).exchange (fun p ↦ (rankAtStalk_baseChange p).trans (hd _))
         ⟨P.val.baseChange S, P.property.baseChange S⟩).val := by
-  have hd' := fun p ↦ (rankAtStalk_baseChange (M := M) (S := S) p).trans (hd _)
-  exact ((h.baseChange S).existsUnique hd' (P.property.baseChange S)).unique
-    ((h.exchange hd P).property.baseChange S) ((h.baseChange S).exchange hd'
-      ⟨P.val.baseChange S, P.property.baseChange S⟩).property
+  rw [eq_comm, exchange_eq_iff]
+  exact (h.exchange hd P).property.baseChange S
 
 end CanExchange
 

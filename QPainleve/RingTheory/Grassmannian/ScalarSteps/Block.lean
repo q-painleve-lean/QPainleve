@@ -38,10 +38,10 @@ theorem HasScalarSteps.iff_blockTriangular {Q : G(r, V × W; R)} :
 
 variable [Module.Finite R W] [Module.Projective R W] (hw : ∀ p, rankAtStalk (R := R) W p = s)
 
-local notation "P" => ofSurjective (snd R V W) snd_surjective hw
+local notation "P₀" => ofSurjective (snd R V W) snd_surjective hw
 
 /-- The original middle step is the first summand. -/
-theorem HasScalarSteps.blockTriangular : (P).HasScalarSteps T a b := by
+theorem HasScalarSteps.blockTriangular : (P₀).HasScalarSteps T a b := by
   rw [iff_apply, toSubmodule_ofSurjective]
   simp [Prod.ext_iff]
 
@@ -50,8 +50,8 @@ include hw in
 block alone does not span the first factor. -/
 theorem CanExchange.of_row (hs : Function.Surjective (((a - b) • LinearMap.id).coprod C)) (r : ℕ) :
     CanExchange T a b r s :=
-  CanExchange.iff_isUnit_or_range.mpr (Or.inr (Or.inl ⟨P, by
-    rw [toSubmodule_ofSurjective, End.range_blockTriangular_sub_right_of_row a b C hs]⟩))
+  CanExchange.of_range_eq (P := P₀) (by
+    rw [toSubmodule_ofSurjective, End.range_blockTriangular_sub_right_of_row a b C hs])
 
 include hw in
 /-- Surjectivity of the off-diagonal block suffices even at a collision. -/

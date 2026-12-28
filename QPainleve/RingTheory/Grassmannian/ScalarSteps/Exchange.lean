@@ -33,6 +33,20 @@ theorem iff_isUnit_or_range :
       (∃ P : G(s, M; R), range (T - b • 1) = P.toSubmodule) ∨
       ∃ Q : G(r, M; R), range (T - a • 1) = Q.toSubmodule := by rfl
 
+/-- Distinct scalars with invertible difference admit exchange. -/
+theorem of_isUnit (hu : IsUnit (a - b)) : CanExchange T a b r s :=
+  Or.inl hu
+
+/-- The shifted image at b is a step of quotient rank s. -/
+theorem of_range_eq {P : G(s, M; R)} (hp : range (T - b • 1) = P.toSubmodule) :
+    CanExchange T a b r s :=
+  Or.inr (Or.inl ⟨P, hp⟩)
+
+/-- The shifted image at a is a step of quotient rank r. -/
+theorem of_range_eq_left {Q : G(r, M; R)} (hq : range (T - a • 1) = Q.toSubmodule) :
+    CanExchange T a b r s :=
+  Or.inr (Or.inr ⟨Q, hq⟩)
+
 theorem symm (h : CanExchange T a b r s) : CanExchange T b a s r := by
   simpa only [CanExchange, IsUnit.sub_iff (x := b) (y := a), or_comm] using h
 
@@ -69,6 +83,12 @@ def exchange :
     (h.exchange hd).symm = h.symm.exchange (by simpa [add_comm] using hd) := by rfl
 
 variable (P : {P : G(s, M; R) // P.HasScalarSteps T a b})
+
+/-- The exchanged step is characterized by the reversed incidence equations. -/
+theorem exchange_eq_iff {Q : G(r, M; R)} :
+    (h.exchange hd P).val = Q ↔ Q.HasScalarSteps T b a :=
+  ⟨fun he ↦ he ▸ (h.exchange hd P).property, fun hq ↦
+    (h.existsUnique hd P.property).unique (h.exchange hd P).property hq⟩
 
 theorem exchange_eq_ker_of_range_eq (he : range (T - b • 1) = P.val.toSubmodule) :
     (h.exchange hd P).val.toSubmodule = ker (T - b • 1) := by

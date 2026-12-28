@@ -7,7 +7,6 @@ module
 
 import TauCeti.Algebra.Module.Equiv.Basic
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Exchange
-import QPainleve.LinearAlgebra.End.Shift
 
 /-! # Transport of adjacent scalar steps along isomorphisms -/
 
@@ -31,22 +30,22 @@ theorem HasScalarSteps.congr {P : G(s, M; R)} (hp : P.HasScalarSteps T a b) :
     (e.grassmannianCongr P).HasScalarSteps U a b := by
   rw [iff_range_ker] at hp ⊢
   rw [LinearEquiv.toSubmodule_grassmannianCongr_apply,
-    LinearMap.range_shift_of_semiconj e.toLinearMap e.surjective (T := T) (U := U) he,
+    ← e.map_range_of_intertwine e (T - b • 1) (U - b • 1) (fun x ↦ by simp [he x]),
     ← e.map_ker_of_intertwine e (T - a • 1) (U - a • 1) (fun x ↦ by simp [he x])]
   exact ⟨Submodule.map_mono hp.1, Submodule.map_mono hp.2⟩
 
 namespace CanExchange
 
 theorem congr (h : CanExchange T a b r s) : CanExchange U a b r s := by
-  rw [iff_isUnit_or_range] at h ⊢
+  rw [iff_isUnit_or_range] at h
   rcases h with hu | ⟨P, heq⟩ | ⟨Q, heq⟩
-  · exact Or.inl hu
-  · exact Or.inr (Or.inl ⟨e.grassmannianCongr P, by
-      rw [LinearMap.range_shift_of_semiconj e.toLinearMap e.surjective (T := T) (U := U) he,
-        heq, LinearEquiv.toSubmodule_grassmannianCongr_apply]⟩)
-  · exact Or.inr (Or.inr ⟨e.grassmannianCongr Q, by
-      rw [LinearMap.range_shift_of_semiconj e.toLinearMap e.surjective (T := T) (U := U) he,
-        heq, LinearEquiv.toSubmodule_grassmannianCongr_apply]⟩)
+  · exact of_isUnit hu
+  · exact of_range_eq (P := e.grassmannianCongr P) (by
+      rw [← e.map_range_of_intertwine e (T - b • 1) (U - b • 1) (fun x ↦ by simp [he x]),
+        heq, LinearEquiv.toSubmodule_grassmannianCongr_apply])
+  · exact of_range_eq_left (Q := e.grassmannianCongr Q) (by
+      rw [← e.map_range_of_intertwine e (T - a • 1) (U - a • 1) (fun x ↦ by simp [he x]),
+        heq, LinearEquiv.toSubmodule_grassmannianCongr_apply])
 
 variable [Module.Finite R M] [Module.Projective R M]
     (hd : ∀ p, rankAtStalk (R := R) M p = s + r) (h : CanExchange T a b r s)
@@ -60,12 +59,8 @@ theorem exchange_congr (P : {P : G(s, M; R) // P.HasScalarSteps T a b}) :
         ⟨e.grassmannianCongr P.val, P.property.congr e he⟩).val := by
   let := Module.Finite.equiv e
   let := Module.Projective.of_equiv e
-  have hd' : ∀ p, rankAtStalk (R := R) N p = s + r := by
-    rw [← rankAtStalk_eq_of_equiv e]
-    exact hd
-  exact ((h.congr e he).existsUnique hd' (P.property.congr e he)).unique
-    ((h.exchange hd P).property.congr e he)
-    ((h.congr e he).exchange hd' ⟨_, P.property.congr e he⟩).property
+  rw [eq_comm, exchange_eq_iff]
+  exact (h.exchange hd P).property.congr e he
 
 end CanExchange
 

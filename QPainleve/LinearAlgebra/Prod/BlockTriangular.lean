@@ -46,13 +46,6 @@ theorem range_blockTriangular_sub_right_of_row
     obtain ⟨z, rfl⟩ := hs x
     exact ⟨z, by ext <;> simp [hy, sub_smul, sub_add_eq_add_sub]⟩
 
-theorem range_blockTriangular_sub_right (hc : Function.Surjective C) :
-    range (T - b • 1) = ker (snd R V W) := by
-  apply range_blockTriangular_sub_right_of_row
-  intro x
-  obtain ⟨w, rfl⟩ := hc x
-  exact ⟨(0, w), by simp⟩
-
 end End
 
 end Module
