@@ -5,12 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Step
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
-public import QPainleve.Algebra.Module.Filtration.Shift
 
 /-!
-# Universal filtrations and intersections of prescribed rank
+# Intersections of prescribed rank
 -/
 
 public noncomputable section
@@ -32,41 +31,20 @@ structure Window {M : Y.Modules} (k : ℤ) (U : I → Subobject M) : Prop where
     pulled f (⨅ i, U i) = ⨅ i, pulled f (U i)
   vanish : k < 0 → ∀ {T : Scheme.{u}} (f : T ⟶ Y), (⨅ i, pulled f (U i)) = ⊥
 
-/-- Decreasing quasicoherent steps with universally injective inclusions and
-exhaustiveness and separation after every pullback. -/
-structure StepConditions {M : Y.Modules} (U : I → ℤ → Subobject M) : Prop where
-  quasi : ∀ i n, (U i n : Y.Modules).IsQuasicoherent
-  antitone : ∀ i, Antitone (U i)
-  injective : ∀ {T : Scheme.{u}} (f : T ⟶ Y) i n, Mono ((pullback f).map (U i n).arrow)
-  exhaustive : ∀ {T : Scheme.{u}} (f : T ⟶ Y) i, (⨆ n, pulled f (U i n)) = ⊤
-  separated : ∀ {T : Scheme.{u}} (f : T ⟶ Y) i, (⨅ n, pulled f (U i n)) = ⊥
-
 /-- The window conditions at variable Euler constant. -/
-@[expose] def AllWindows [Fintype I] {M : Y.Modules} (e : ℤ) (d : I → ℤ)
+def AllWindows [Fintype I] {M : Y.Modules} (e : ℤ) (d : I → ℤ)
     (U : I → ℤ → Subobject M) : Prop :=
   ∀ t : I → ℤ, Window (e - t ⬝ᵥ d) (fun i ↦ U i (t i))
 
-theorem StepConditions.shift {M : Y.Modules} {U : I → ℤ → Subobject M}
-    (hu : StepConditions U) (h : I → ℤ) : StepConditions (shiftSteps h U) where
-  quasi i n := by simpa only [shiftSteps_apply] using hu.quasi i (n + h i)
-  antitone i j k he := by
-    simpa only [shiftSteps_apply] using hu.antitone i (add_le_add_left he (h i))
-  injective f i n := by
-    rw [shiftSteps_apply]
-    exact hu.injective f i (n + h i)
-  exhaustive f i := by
-    simp only [shiftSteps_apply]
-    refine (Equiv.iSup_comp (g := fun n ↦ pulled f (U i n)) (Equiv.addRight (h i))).trans ?_
-    exact hu.exhaustive f i
-  separated f i := by
-    simp only [shiftSteps_apply]
-    refine (Equiv.iInf_comp (g := fun n ↦ pulled f (U i n)) (Equiv.addRight (h i))).trans ?_
-    exact hu.separated f i
+/-- The window test at each multi-index characterizes the numerical conditions. -/
+theorem allWindows_iff [Fintype I] {M : Y.Modules} {e : ℤ} {d : I → ℤ}
+    {U : I → ℤ → Subobject M} :
+    AllWindows e d U ↔ ∀ t : I → ℤ, Window (e - t ⬝ᵥ d) (fun i ↦ U i (t i)) := Iff.rfl
 
 theorem AllWindows.shift_iff [Fintype I] {M : Y.Modules} {U : I → ℤ → Subobject M}
     {d : I → ℤ} {e : ℤ} (h : I → ℤ) :
     AllWindows (e - h ⬝ᵥ d) d (shiftSteps h U) ↔ AllWindows e d U := by
-  unfold AllWindows
+  rw [allWindows_iff, allWindows_iff]
   refine Iff.trans ?_ (Equiv.addRight h).surjective.forall.symm
   simp only [Equiv.coe_addRight, shiftSteps_apply, Pi.add_apply, add_dotProduct, sub_sub,
     add_comm (h ⬝ᵥ d)]
@@ -143,44 +121,12 @@ theorem comparisonIso_comp (h : Window k U) (hk : 0 < k) (g : S ⟶ T) (f : T �
 
 end Window
 
-/-- Universal filtrations remain universal over any new base. The arbitrary unions
-and intersections in exhaustiveness and separatedness are computed after both changes. -/
-theorem StepConditions.baseChange {U : I → ℤ → Subobject M}
-    (h : StepConditions U) (f : T ⟶ Y) : StepConditions (fun i n ↦ pulled f (U i n)) where
-  quasi i n := by
-    have hq := h.quasi i n
-    have hm := h.injective f i n
-    exact (SheafOfModules.isQuasicoherent T.ringCatSheaf).prop_of_iso
-      (pulledIso f _ hm)
-      (isQuasicoherent_pullback f _)
-  antitone i := (pulled_mono f).comp_antitone (h.antitone i)
-  injective g i n := mono_pulled_arrow g f _ (h.injective (g ≫ f) i n)
-  exhaustive g i := by
-    apply (Subobject.mapIsoToOrderIso ((pullbackComp g f).app M)).injective
-    rw [OrderIso.map_iSup, OrderIso.map_top, ← h.exhaustive (g ≫ f) i]
-    exact iSup_congr fun n ↦ pulled_comp g f (U i n)
-  separated g i := by
-    apply (Subobject.mapIsoToOrderIso ((pullbackComp g f).app M)).injective
-    rw [pulled_comp_iInf, OrderIso.map_bot, h.separated]
-
 /-- Base change preserves all the rank conditions at once. -/
 theorem AllWindows.baseChange [Fintype I] {e : ℤ} {d : I → ℤ} {U : I → ℤ → Subobject M}
     (h : AllWindows e d U) (f : T ⟶ Y) : AllWindows e d (fun i n ↦ pulled f (U i n)) :=
-  fun t ↦ (h t).baseChange f
+  allWindows_iff.mpr fun t ↦ (allWindows_iff.mp h t).baseChange f
 
 end
-
-theorem StepConditions.mapIso {M N : Y.Modules} (e : M ≅ N) {V : I → ℤ → Subobject M}
-    (h : StepConditions V) : StepConditions (fun i n ↦ Subobject.mapIsoToOrderIso e (V i n)) where
-  quasi i n := (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
-      (Subobject.mapIsoToOrderIsoObjIso e _)
-    (h.quasi i n)
-  antitone i := (Subobject.mapIsoToOrderIso e).monotone.comp_antitone (h.antitone i)
-  injective f i n := mono_stepIso e _ f (h.injective f i n)
-  exhaustive f i := by
-    simp only [pulled_mapIso, ← OrderIso.map_iSup, h.exhaustive, map_top]
-  separated f i := by
-    simp only [pulled_mapIso, ← OrderIso.map_iInf, h.separated, map_bot]
 
 variable {M N : Y.Modules} (e : M ≅ N)
 local notation "E" => Subobject.mapIsoToOrderIso e

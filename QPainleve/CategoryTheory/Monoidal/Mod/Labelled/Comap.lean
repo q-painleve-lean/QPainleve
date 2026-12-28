@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
+public import QPainleve.CategoryTheory.Subobject.MapIso
 public import TauCeti.CategoryTheory.Monoidal.Mod.Comap
 
 /-!
@@ -22,7 +23,8 @@ variable {C : Type*} [Category* C] [MonoidalCategory C]
     {A B : C} [MonObj A] [MonObj B] {I G : Type*}
 
 /-- Restriction of scalars does not change the underlying object or any of its subobjects. -/
-@[expose] def restrict (f : B ⟶ A) [IsMonHom f] : Labelled I G A ⥤ Labelled I G B where
+@[expose, simps! obj_W obj_step map_iso]
+def restrict (f : B ⟶ A) [IsMonHom f] : Labelled I G A ⥤ Labelled I G B where
   obj X := ⟨(Mod.comap f).obj X.W, X.step⟩
   map g := ⟨(Mod.comap f).mapIso g.iso, g.map_step⟩
   map_id _ := Arrow.ext (Iso.ext (Mod.hom_ext _ _ rfl))
@@ -30,26 +32,28 @@ variable {C : Type*} [Category* C] [MonoidalCategory C]
 
 variable (a : B ≅ A) [IsMonHom a.hom]
 
-omit [MonoidalCategory C] in
-private theorem map_step_of_id {M : C} (e : M ≅ M) (h : e.hom = 𝟙 M) (U : Subobject M) :
-    Subobject.mapIsoToOrderIso e U = U := by
-  rw [show e = Iso.refl M from Iso.ext h]
-  exact Subobject.map_id U
-
 local notation "E" => Mod.comapEquivalence (D := C) a
 
 /-- An isomorphism of algebras gives an equivalence even with all steps retained. -/
-@[expose] def restrictEquivalence : Labelled I G A ≌ Labelled I G B where
+def restrictEquivalence : Labelled I G A ≌ Labelled I G B where
   functor := restrict a.hom
   inverse := restrict a.inv
   unitIso := NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
     ⟨(E).unitIso.app X.W, fun i n ↦ by
-      exact map_step_of_id _ (Mod.comapEquivalence_unitIso_hom_app_hom a X.W) _⟩)
+      exact Subobject.mapIsoToOrderIso_of_hom_eq_id _
+        (Mod.comapEquivalence_unitIso_hom_app_hom a X.W) _⟩)
     (fun f ↦ Arrow.ext (Iso.ext ((E).unitIso.hom.naturality f.iso.hom)))
   counitIso := NatIso.ofComponents (fun X ↦ (Groupoid.isoEquivHom _ _).symm
     ⟨(E).counitIso.app X.W, fun i n ↦ by
-      exact map_step_of_id _ (Mod.comapEquivalence_counitIso_hom_app_hom a X.W) _⟩)
+      exact Subobject.mapIsoToOrderIso_of_hom_eq_id _
+        (Mod.comapEquivalence_counitIso_hom_app_hom a X.W) _⟩)
     (fun f ↦ Arrow.ext (Iso.ext ((E).counitIso.hom.naturality f.iso.hom)))
   functor_unitIso_comp X := Arrow.ext (Iso.ext ((E).functor_unitIso_comp X.W))
+
+@[simp] theorem restrictEquivalence_functor :
+    (restrictEquivalence (I := I) (G := G) a).functor = restrict a.hom := by rfl
+
+@[simp] theorem restrictEquivalence_inverse :
+    (restrictEquivalence (I := I) (G := G) a).inverse = restrict a.inv := by rfl
 
 end CategoryTheory.Mod.Labelled

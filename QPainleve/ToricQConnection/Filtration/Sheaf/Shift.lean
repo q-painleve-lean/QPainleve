@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Groupoid
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Groupoid
 
 /-!
 # Integral shifts of the filtered groupoid
@@ -77,7 +77,9 @@ variable {e' : ℤ} (he : e' = e - h ⬝ᵥ d)
 This compares groupoids with the same algebra and period. -/
 @[expose] def shiftEquivalence :
     Filtered j w q c d e ≌ Filtered j w q c' d e' :=
-  (Labelled.shiftEquivalence h).congrFullSubcategory (by
+  let E := Labelled.shiftEquivalence (B := A) h
+  let F := E.changeFunctor (eqToIso (Labelled.shiftEquivalence_functor h))
+  (F.changeInverse (eqToIso (Labelled.shiftEquivalence_inverse h))).congrFullSubcategory (by
     subst e'
     funext X
     exact propext (filteredAt_shift_iff hc))
@@ -97,13 +99,6 @@ local notation "S" => shiftEquivalence (j := j) (w := w) hc he
 @[simp] theorem shift_map_iso {X Z : Filtered j w q c d e} (g : X ⟶ Z) :
     ((S).functor.map g).hom.iso = g.hom.iso := by rfl
 
-/-- The window after a shift is computed at the sum of the two multi-indices. -/
-theorem shift_window (X : Filtered j w q c d e) (t : I → ℤ) :
-    window ((S).functor.obj X) t = window X (t + h) := by
-  rw [window_eq_iInf, window_eq_iInf]
-  change (⨅ i, shiftSteps h X.obj.step i (t i)) = ⨅ i, X.obj.step i ((t + h) i)
-  simp
-
 /-- The inverse functor subtracts the translation at each label. -/
 @[simp] theorem shift_inverse_step (X : Filtered j w q c' d e') (i : I) (n : ℤ) :
     ((S).inverse.obj X).obj.step i n = X.obj.step i (n - h i) := by
@@ -117,13 +112,6 @@ theorem shift_window (X : Filtered j w q c d e) (t : I → ℤ) :
 /-- The inverse preserves the underlying isomorphism. -/
 @[simp] theorem shift_inverse_map_iso {X Z : Filtered j w q c' d e'} (g : X ⟶ Z) :
     ((S).inverse.map g).hom.iso = g.hom.iso := by rfl
-
-/-- Intersections under the inverse shift are indexed by the difference. -/
-theorem shift_inverse_window (X : Filtered j w q c' d e') (t : I → ℤ) :
-    window ((S).inverse.obj X) t = window X (t - h) := by
-  rw [window_eq_iInf, window_eq_iInf]
-  change (⨅ i, shiftSteps (-h) X.obj.step i (t i)) = ⨅ i, X.obj.step i ((t - h) i)
-  simp [sub_eq_add_neg]
 
 end Filtered
 

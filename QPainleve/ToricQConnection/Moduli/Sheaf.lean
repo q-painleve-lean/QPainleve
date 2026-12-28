@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Shift
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Shift
 
 /-!
 # The groupoid of filtered actions on a torsor
@@ -78,13 +78,6 @@ local notation "Dst" => FilteredFibre o hN χ hJ hZ q P v ev' d
 /-- The orthogonal shifts preserve the original Euler constant. -/
 abbrev shiftEquivalence (hh : h ⬝ᵥ d = 0) : Src ≌ Dst :=
   Filtration.Filtered.shiftEquivalence (shift_normalized he) (by rw [hh, sub_zero])
-
-/-- At every multi-index the shifted intersection is the original one
-at the translated index. This includes the case of zero Euler characteristic. -/
-theorem shift_window (hh : h ⬝ᵥ d = 0) (X : Src) (t : I → ℤ) :
-    Filtration.Filtered.window ((shiftEquivalence he hh).functor.obj X) t =
-      Filtration.Filtered.window X (t + h) :=
-  Filtration.Filtered.shift_window (shift_normalized he) (by rw [hh, sub_zero]) X t
 
 end FilteredFibre
 

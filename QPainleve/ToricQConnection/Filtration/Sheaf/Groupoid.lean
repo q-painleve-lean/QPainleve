@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window
-public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Window
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
 
 /-!
 # Filtered modules over a sheaf of algebras
@@ -65,11 +65,11 @@ variable [Fintype I] {d : I → ℤ} {e : ℤ}
 
 instance : (filteredAt j w q c d e).IsClosedUnderIsomorphisms where
   of_iso {X Z} f hx := by
-    refine ⟨hx.1.map f.hom, fun t ↦ ?_⟩
+    refine ⟨hx.1.map f.hom, allWindows_iff.mpr fun t ↦ ?_⟩
     have hu : Z.step = fun i n ↦ Subobject.mapIsoToOrderIso ((Mod.forget _).mapIso f.hom.iso)
         (X.step i n) := funext fun i ↦ funext fun n ↦ (f.hom.map_step i n).symm
     rw [hu]
-    exact (hx.2 t).mapIso _
+    exact (allWindows_iff.mp hx.2 t).mapIso _
 
 /-- The groupoid at Euler constant e. -/
 abbrev Filtered (j : ∀ m, L m ⟶ A) (w : D → I → ℤ)
@@ -83,10 +83,14 @@ theorem filteredAt_iff : filteredAt j w q c d e X ↔
 namespace Filtered
 
 /-- The faithful projection to the underlying sheaf of modules. -/
-abbrev underlying : Filtered j w q c d e ⥤ Y.Modules :=
+@[expose] def underlying : Filtered j w q c d e ⥤ Y.Modules :=
   (filteredAt j w q c d e).ι ⋙ Labelled.forget ⋙ Mod.forget A
 
-theorem underlying_map {V W : Filtered j w q c d e} (f : V ⟶ W) :
+instance : (underlying (j := j) (w := w) (q := q) (c := c) (d := d) (e := e)).Faithful := by
+  unfold underlying
+  infer_instance
+
+@[simp] theorem underlying_map {V W : Filtered j w q c d e} (f : V ⟶ W) :
     underlying.map f = f.hom.iso.hom.hom := by rfl
 
 /-- The intersection at any index, including Euler characteristic zero. -/
@@ -106,7 +110,7 @@ theorem map_window {V W : Filtered j w q c d e} (f : V ⟶ W) (t : I → ℤ) :
 /-- The window of positive Euler characteristic has that rank. -/
 theorem window_rank (V : Filtered j w q c d e) {t : I → ℤ} (ht : 0 < e - t ⬝ᵥ d) :
     isVectorBundleOfRank Y (e - t ⬝ᵥ d).toNat (window V t : Y.Modules) :=
-  (V.property.2 t).fixedRank ht
+  (allWindows_iff.mp V.property.2 t).fixedRank ht
 
 end Filtered
 

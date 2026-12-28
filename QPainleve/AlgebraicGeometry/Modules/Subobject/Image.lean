@@ -21,35 +21,33 @@ open CategoryTheory.Limits hiding pullback
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-universe u v w w'
+universe u v
 
 variable {Y : Scheme.{u}}
 
 /-- The image of the pulled back inclusion, even when it ceases to be monic. -/
-@[expose] def pulled {T : Scheme.{u}} (f : T ⟶ Y) {M : Y.Modules} (U : Subobject M) :
+def pulled {T : Scheme.{u}} (f : T ⟶ Y) {M : Y.Modules} (U : Subobject M) :
     Subobject ((pullback f).obj M) := Limits.imageSubobject ((pullback f).map U.arrow)
 
 variable {T S : Scheme.{u}} {M : Y.Modules} {I : Type v}
 
-private theorem map_imageSubobject_of_natIso {C : Type w} [Category.{w'} C]
-    {F G : C ⥤ T.Modules} (e : F ≅ G) {A B : C} (a : A ⟶ B) :
-    Subobject.mapIsoToOrderIso (e.app B) (imageSubobject (F.map a)) =
-      imageSubobject (G.map a) := by
-  rw [Subobject.mapIsoToOrderIso_apply, ← Subobject.exists_iso_map,
-    Subobject.exists_obj_imageSubobject, Iso.app_hom, e.hom.naturality, imageSubobject_iso_comp]
+/-- The pullback subobject is computed as an image of the pulled back inclusion. -/
+theorem pulled_eq_imageSubobject (f : T ⟶ Y) (U : Subobject M) :
+    pulled f U = imageSubobject ((pullback f).map U.arrow) := by rfl
 
 /-- Pulling back an image subobject gives the image of the pulled back map. -/
 theorem pulled_imageSubobject (f : T ⟶ Y) {N : Y.Modules} (a : N ⟶ M) :
     pulled f (imageSubobject a) = imageSubobject ((pullback f).map a) := by
-  rw [pulled, ← imageSubobject_comp_eq_of_epi ((pullback f).map (factorThruImageSubobject a)),
+  rw [pulled_eq_imageSubobject,
+    ← imageSubobject_comp_eq_of_epi ((pullback f).map (factorThruImageSubobject a)),
     ← Functor.map_comp, imageSubobject_arrow_comp]
 
 /-- Base change commutes with the direct image of a subobject along a module map. -/
 theorem pulled_exists (f : T ⟶ Y) {N : Y.Modules} (a : M ⟶ N) (U : Subobject M) :
     pulled f ((Subobject.exists a).obj U) =
       (Subobject.exists ((pullback f).map a)).obj (pulled f U) := by
-  rw [Subobject.exists_eq_imageSubobject, pulled_imageSubobject, Functor.map_comp, pulled,
-    Subobject.exists_obj_imageSubobject]
+  rw [Subobject.exists_eq_imageSubobject, pulled_imageSubobject, Functor.map_comp,
+    pulled_eq_imageSubobject, Subobject.exists_obj_imageSubobject]
 
 /-- Pulling back a subobject transported by an isomorphism transports its image
 by the pulled back isomorphism. -/
@@ -63,7 +61,7 @@ theorem pulled_mapIso (f : T ⟶ Y) {N : Y.Modules} (e : M ≅ N) (U : Subobject
 /-- Pullback by the identity recovers the original subobject under the canonical unitor. -/
 theorem pulled_id (U : Subobject M) :
     Subobject.mapIsoToOrderIso ((pullbackId Y).app M) (pulled (𝟙 Y) U) = U := by
-  refine (map_imageSubobject_of_natIso (pullbackId Y) U.arrow).trans ?_
+  refine (Subobject.map_imageSubobject_of_natIso (pullbackId Y) U.arrow).trans ?_
   rw [Functor.id_map, imageSubobject_mono, Subobject.mk_arrow]
 
 /-- The canonical composition isomorphism identifies iterated and composite images
@@ -73,15 +71,15 @@ theorem pulled_comp (g : S ⟶ T) (f : T ⟶ Y) (U : Subobject M) :
       pulled (g ≫ f) U := by
   refine (congrArg (Subobject.mapIsoToOrderIso ((pullbackComp g f).app M))
     (pulled_imageSubobject g ((pullback f).map U.arrow))).trans ?_
-  exact map_imageSubobject_of_natIso (pullbackComp g f) U.arrow
+  exact Subobject.map_imageSubobject_of_natIso (pullbackComp g f) U.arrow
 
 /-- Base change by image is monotone. -/
 theorem pulled_mono (f : T ⟶ Y) : Monotone (pulled f (M := M)) := by
   intro U V h
+  rw [pulled_eq_imageSubobject, pulled_eq_imageSubobject]
   refine le_trans ?_ (imageSubobject_comp_le ((pullback f).map (Subobject.ofLE _ _ h))
     ((pullback f).map V.arrow))
   rw [← Functor.map_comp, Subobject.ofLE_arrow]
-  exact le_rfl
 
 /-- A map taking one subobject into another takes their pullback images into
 one another, even when the pulled back inclusions cease to be monic. -/
@@ -99,10 +97,11 @@ theorem mono_pulled_arrow (g : S ⟶ T) (f : T ⟶ Y) (U : Subobject M)
     Mono ((pullback g).map (pulled f U).arrow) := by
   have hm : Mono ((pullback g).map ((pullback f).map U.arrow)) :=
     mono_of_mono_fac ((pullbackComp g f).hom.naturality U.arrow)
+  rw [pulled_eq_imageSubobject]
   let a := (pullback g).map (factorThruImageSubobject ((pullback f).map U.arrow))
-  have ha : a ≫ (pullback g).map (pulled f U).arrow =
+  have ha : a ≫ (pullback g).map (imageSubobject ((pullback f).map U.arrow)).arrow =
       (pullback g).map ((pullback f).map U.arrow) := by
-    unfold a pulled
+    unfold a
     rw [← Functor.map_comp, imageSubobject_arrow_comp]
   have : Mono a := mono_of_mono_fac ha
   have : IsIso a := isIso_of_mono_of_epi a
@@ -155,14 +154,14 @@ theorem pulledCompInfIso_hom_arrow (g : S ⟶ T) (f : T ⟶ Y) (U : I → Subobj
 canonically with the underlying module of the pulled subobject. -/
 def pulledIso (f : T ⟶ Y) (U : Subobject M) (h : Mono ((pullback f).map U.arrow)) :
     (pullback f).obj (U : Y.Modules) ≅ (pulled f U : T.Modules) := by
-  unfold pulled
-  exact asIso (factorThruImageSubobject ((pullback f).map U.arrow))
+  exact asIso (factorThruImageSubobject ((pullback f).map U.arrow)) ≪≫
+    Subobject.isoOfEq _ _ (pulled_eq_imageSubobject f U).symm
 
 /-- The pullback identification is compatible with the original inclusion. -/
 @[reassoc (attr := simp)]
 theorem pulledIso_hom_arrow (f : T ⟶ Y) (U : Subobject M) (h : Mono ((pullback f).map U.arrow)) :
-    (pulledIso f U h).hom ≫ (pulled f U).arrow = (pullback f).map U.arrow :=
-  imageSubobject_arrow_comp ((pullback f).map U.arrow)
+    (pulledIso f U h).hom ≫ (pulled f U).arrow = (pullback f).map U.arrow := by
+  simp [pulledIso]
 
 /-- Universal injectivity is invariant under ambient isomorphisms. -/
 theorem mono_stepIso {N : Y.Modules} (e : M ≅ N) (U : Subobject M) (f : T ⟶ Y)

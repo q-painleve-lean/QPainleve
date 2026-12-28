@@ -13,7 +13,7 @@ public import QPainleve.Algebra.Module.Filtration.Shift
 # Modules with labelled families of subobjects
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open QPainleve
 
@@ -57,7 +57,7 @@ instance : Groupoid (Labelled I G B) where
   comp_inv f := Arrow.ext (by simp)
 
 /-- Forget all steps and retain the underlying module. -/
-@[simps! obj map]
+@[expose, simps! obj map]
 def forget : Labelled I G B ⥤ Mod C B where
   obj X := X.W
   map f := f.iso.hom
@@ -68,7 +68,7 @@ instance : (forget (B := B) (I := I) (G := G)).Faithful where
   map_injective h := Arrow.ext (Iso.ext h)
 
 /-- Reindex the steps independently at each label. -/
-@[simps! obj_W obj_step map_iso]
+@[simps! obj_W obj_step map_iso, expose]
 def shift [Add G] (h : I → G) : Labelled I G B ⥤ Labelled I G B where
   obj X := ⟨X.W, shiftSteps h X.step⟩
   map f := ⟨f.iso, fun i n ↦ by
@@ -97,6 +97,12 @@ def shiftEquivalence [AddGroup G] (h : I → G) : Labelled I G B ≌ Labelled I 
     apply Iso.ext
     change 𝟙 X.W ≫ 𝟙 X.W = 𝟙 X.W
     simp
+
+@[simp] theorem shiftEquivalence_functor [AddGroup G] (h : I → G) :
+    (shiftEquivalence (B := B) h).functor = shift h := by rfl
+
+@[simp] theorem shiftEquivalence_inverse [AddGroup G] (h : I → G) :
+    (shiftEquivalence (B := B) h).inverse = shift (-h) := by rfl
 
 end Labelled
 

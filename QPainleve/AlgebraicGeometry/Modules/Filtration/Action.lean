@@ -68,7 +68,7 @@ theorem actionImage_map {L : Y.Modules} (j : L ⟶ A) (U : Subobject W.X) :
     ((F).mapMod_obj_smul A W)).trans ?_
   change imageSubobject (((F).map j ⊗ₘ (pulled f U).arrow) ≫
     μ F A W.X ≫ (F).map (ModObj.smul (M := A) (X := W.X))) = _
-  rw [pulled_imageSubobject, pulled, ← imageSubobject_comp_eq_of_epi
+  rw [pulled_imageSubobject, pulled_eq_imageSubobject, ← imageSubobject_comp_eq_of_epi
       ((F).obj L ◁ factorThruImageSubobject ((F).map U.arrow)),
     whiskerLeft_comp_tensorHom_assoc, imageSubobject_arrow_comp,
     μ_natural_assoc, imageSubobject_iso_comp, ← Functor.map_comp]
@@ -111,13 +111,6 @@ variable {B : T.Modules} [MonObj B] (a : B ⟶ (pullback f).obj A) [IsMonHom a]
 
 local notation "R" => Functor.obj (Mod.comap a) W'
 
-/-- Restricting along an algebra comparison carries a compatible section to the
-pullback of the original operator. -/
-theorem operator_comap {c : 𝟙_ Y.Modules ⟶ A} {b : 𝟙_ T.Modules ⟶ B}
-    (hb : b ≫ a = ε F ≫ (F).map c) :
-    operator R b = (F).map (operator W c) := by
-  rw [operator_restrict, hb, operator_map]
-
 /-- After pullback and restriction of scalars, the homogeneous image is the
 prescribed step whenever the new weight sheaf maps onto the pulled back one. -/
 theorem homogeneous_comap {L : Y.Modules} {j : L ⟶ A} {U V : Subobject W.X}
@@ -134,7 +127,7 @@ theorem scalar_comap {c : 𝟙_ Y.Modules ⟶ A} {r : Γ(Y, ⊤)} {U V : Subobje
     {b : 𝟙_ T.Modules ⟶ B} (hb : b ≫ a = ε F ≫ (F).map c) :
     (pulled f V).Factors ((pulled f U).arrow ≫
       (operator R b - (R).X.globalSectionsSmul (f.appTop r))) := by
-  rw [operator_comap f W a hb, ← operator_map]
+  rw [operator_restrict, hb]
   exact scalar f W h
 
 /-- Rescaling a section rescales its action. -/

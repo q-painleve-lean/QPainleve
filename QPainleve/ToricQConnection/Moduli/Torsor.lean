@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Moduli.Sheaf
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Restriction
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Restriction
 
 /-!
 # Transport along an isomorphism of torsors
@@ -62,12 +62,6 @@ local notation "R" => transport o hN χ hJ hZ q e d k h
 @[simp] theorem transport_map_hom {X Z : FQ} (f : X ⟶ Z) :
     ((R).functor.map f).hom.iso.hom.hom = f.hom.iso.hom.hom := by rfl
 
-/-- Transport fixes every intersection, including those of Euler characteristic zero. -/
-theorem transport_window (X : FQ) (t : I → ℤ) :
-    Filtration.Filtered.window ((R).functor.obj X) t = Filtration.Filtered.window X t := by
-  rw [Filtration.Filtered.window_eq_iInf, Filtration.Filtered.window_eq_iInf]
-  rfl
-
 /-- The inverse equivalence likewise keeps every step. -/
 @[simp] theorem transport_inverse_step (X : FP) (i : I) (n : ℤ) :
     ((R).inverse.obj X).obj.step i n = X.obj.step i n := by rfl
@@ -75,11 +69,5 @@ theorem transport_window (X : FQ) (t : I → ℤ) :
 /-- On the way back the underlying maps are also unchanged. -/
 @[simp] theorem transport_inverse_map_hom {X Z : FP} (f : X ⟶ Z) :
     ((R).inverse.map f).hom.iso.hom.hom = f.hom.iso.hom.hom := by rfl
-
-/-- Restricting along the inverse isomorphism preserves all intersections. -/
-theorem transport_inverse_window (X : FP) (t : I → ℤ) :
-    Filtration.Filtered.window ((R).inverse.obj X) t = Filtration.Filtered.window X t := by
-  rw [Filtration.Filtered.window_eq_iInf, Filtration.Filtered.window_eq_iInf]
-  rfl
 
 end QPainleve.ToricQConnection.FilteredFibre

@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Groupoid
-public import QPainleve.CategoryTheory.Monoidal.Mod.LabelledComap
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Groupoid
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Comap
 
 /-!
 # Restriction of scalars with the same homogeneous images
@@ -63,11 +63,43 @@ variable [Fintype I] {d : I → ℤ} {e : ℤ}
 /-- Transport along an algebra isomorphism by restricting the labelled objects. -/
 @[expose] def Filtered.restrictEquivalence :
     Filtered j w q c d e ≌ Filtered k w q b d e :=
-  (Labelled.restrictEquivalence a).congrFullSubcategory (by
+  let E := Labelled.restrictEquivalence (I := I) (G := ℤ) a
+  let F := E.changeFunctor (eqToIso (Labelled.restrictEquivalence_functor a))
+  (F.changeInverse (eqToIso (Labelled.restrictEquivalence_inverse a))).congrFullSubcategory (by
     funext X
     apply propext
     change filteredAt k w q b d e ((Labelled.restrict a.hom).obj X) ↔ _
     rw [filteredAt_iff, filteredAt_iff]
     exact and_congr (Compatible.restrict_iff a.hom p hp hc X) Iff.rfl)
+
+local notation "R" => Filtered.restrictEquivalence (w := w) (d := d) (e := e) (q := q) a p hp hc
+
+namespace Filtered
+
+/-- The forward action is obtained by restriction along the algebra map. -/
+@[simp] theorem restrictEquivalence_module (X : Filtered j w q c d e) :
+    ((R).functor.obj X).obj.W = (Mod.comap a.hom).obj X.obj.W := by rfl
+
+/-- Restriction of scalars keeps each step. -/
+@[simp] theorem restrictEquivalence_step (X : Filtered j w q c d e) (i : I) (n : ℤ) :
+    ((R).functor.obj X).obj.step i n = X.obj.step i n := by rfl
+
+/-- The forward functor restricts module isomorphisms. -/
+@[simp] theorem restrictEquivalence_map_iso {X Z : Filtered j w q c d e} (f : X ⟶ Z) :
+    ((R).functor.map f).hom.iso = (Mod.comap a.hom).mapIso f.hom.iso := by rfl
+
+/-- The inverse restricts the action along the inverse algebra map. -/
+@[simp] theorem restrictEquivalence_inverse_module (X : Filtered k w q b d e) :
+    ((R).inverse.obj X).obj.W = (Mod.comap a.inv).obj X.obj.W := by rfl
+
+/-- The inverse functor keeps each step. -/
+@[simp] theorem restrictEquivalence_inverse_step (X : Filtered k w q b d e) (i : I) (n : ℤ) :
+    ((R).inverse.obj X).obj.step i n = X.obj.step i n := by rfl
+
+/-- The inverse functor restricts isomorphisms along the inverse algebra map. -/
+@[simp] theorem restrictEquivalence_inverse_map_iso {X Z : Filtered k w q b d e} (f : X ⟶ Z) :
+    ((R).inverse.map f).hom.iso = (Mod.comap a.inv).mapIso f.hom.iso := by rfl
+
+end Filtered
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
