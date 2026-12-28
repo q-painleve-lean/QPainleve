@@ -87,12 +87,19 @@ theorem Hom.epi_pullback_iff (g : T ⟶ Y) :
     Scheme.Hom.preimage_eq_top_iff_range_subset]
   rfl
 
+/-- At a point, membership is equivalent to surjectivity on the residue field fibre. -/
+theorem Hom.mem_epiLocus_iff (y : Y) :
+    y ∈ φ.epiLocus ↔ Epi ((pullback (Y.fromSpecResidueField y)).map φ) := by
+  rw [epi_pullback_iff, Scheme.range_fromSpecResidueField, Set.singleton_subset_iff]
+  rfl
+
 /-- The locus is the whole scheme precisely when the original map is epic. -/
 @[simp] theorem Hom.epiLocus_eq_top_iff : φ.epiLocus = ⊤ ↔ Epi φ := by
-  rw [epiLocus, ← fittingIdeal_cokernel_zero_eq_top_iff,
-    ← IdealSheafData.support_eq_bot_iff, ← TopologicalSpace.Closeds.coe_eq_empty,
-    ← TopologicalSpace.Opens.coe_eq_univ]
-  simp [TopologicalSpace.Closeds.compl]
+  let I := (cokernel φ).fittingIdeal
+    (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0
+  have h := I.comap_eq_top_iff (𝟙 Y)
+  rw [IdealSheafData.comap_id, Scheme.Hom.id_preimage] at h
+  exact h.symm.trans (Hom.fittingIdeal_cokernel_zero_eq_top_iff φ)
 
 /-- A jointly surjective family detects epimorphy when the cokernel
 is quasicoherent of finite type. The testing maps need not be flat. -/

@@ -48,6 +48,18 @@ theorem epi_pulled_iff (g : T ⟶ Y) :
   have := h.isFinitePresentation_cokernel ha hg c
   exact (epi_quotientDiagonal_pulled_iff _ _).trans (Hom.epi_pullback_iff Δ g)
 
+/-- A point belongs to the locus precisely when the diagonal on its residue fibre is epic. -/
+theorem mem_epiLocus_iff (y : Y) :
+    y ∈ h.epiLocus ha hg c ↔
+      Epi (quotientDiagonal (fun i ↦ pulled (Y.fromSpecResidueField y) (P i (c i)))) := by
+  have := h.isFinitePresentation_cokernel ha hg c
+  exact (Hom.mem_epiLocus_iff Δ y).trans (epi_quotientDiagonal_pulled_iff _ _).symm
+
+/-- The open is the whole base exactly when the diagonal at the cut is epic. -/
+@[simp] theorem epiLocus_eq_top_iff : h.epiLocus ha hg c = ⊤ ↔ Epi Δ := by
+  have := h.isFinitePresentation_cokernel ha hg c
+  exact Hom.epiLocus_eq_top_iff Δ
+
 /-- The open pulls back to the open on the new base. It suffices that
 the new filtration itself has the required grade ranks. -/
 theorem epiLocus_baseChange (g : T ⟶ Y)
