@@ -85,17 +85,9 @@ theorem grade_operator_naturality
       ((Mod.forget A).mapIso g) hp₀ hp₁
     (X.property.flags i).intervalOperator (presentation X i) ≫ e.hom =
       e.hom ≫ (Z.property.flags i).intervalOperator (presentation Z i) := by
-  by_cases hn : n i = 0
-  · exact ((Z.property.flags i).isZero_interval (presentation Z i) hn).eq_of_tgt _ _
-  have : NeZero (n i) := ⟨hn⟩
-  have he := (presentation X i).mapsTo_isoInduced (presentation Z i)
-    ((Mod.forget A).mapIso g) hp₀ hp₁
-  have h := ((X.property.flags i).mapsTo_intervalOperator (presentation X i)).comp he
-  have hg : Action.operator X.obj.W (b i) ≫ ((Mod.forget A).mapIso g).hom =
-      ((Mod.forget A).mapIso g).hom ≫ Action.operator Z.obj.W (b i) :=
-    Action.operator_hom g.hom (b i)
-  erw [hg] at h
-  exact h.unique (he.comp ((Z.property.flags i).mapsTo_intervalOperator (presentation Z i)))
+  exact (X.property.flags i).intervalOperator_comp (presentation X i) (Z.property.flags i)
+    ((presentation X i).mapsTo_isoInduced (presentation Z i)
+      ((Mod.forget A).mapIso g) hp₀ hp₁) (Action.operator_hom g.hom (b i))
 
 /-- The arrow on the degree-zero quotients induced by an ordered isomorphism. -/
 def gradeIso (f : X ⟶ Z) (i : I) : grade X i ≅ grade Z i :=

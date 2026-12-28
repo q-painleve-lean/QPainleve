@@ -75,23 +75,17 @@ theorem baseChange_grade_operator :
         (baseChangeGradeIso f a hp hb ht X i).hom =
       (baseChangeGradeIso f a hp hb ht X i).hom ≫
         (((F).obj X).property.flags i).intervalOperator (presentation ((F).obj X) i) := by
-  by_cases hn : n i = 0
-  · exact ((((F).obj X).property.flags i).isZero_interval
-      (presentation ((F).obj X) i) hn).eq_of_tgt _ _
-  have : NeZero (n i) := ⟨hn⟩
-  have he := mapsTo_baseChangeGradeIso f a hp hb ht X i
-  have h := (((X.property.flags i).mapsTo_intervalOperator (presentation X i)).pulledPresentation
-    f (X.property.steps.injective f i 0) (X.property.steps.injective f i 0)).comp he
-  have hg : Action.operator ((F).obj X).obj.W (c i) =
-      (pullback f).map (Action.operator X.obj.W (b i)) := by
-    refine (Action.operator_restrict _ a _).trans ?_
-    rw [hb]
-    exact Action.operator_map f X.obj.W (b i)
-  have h' := he.comp ((((F).obj X).property.flags i).mapsTo_intervalOperator
-    (presentation ((F).obj X) i))
-  erw [Category.comp_id, ← hg] at h
-  erw [Category.id_comp] at h'
-  exact h.unique h'
+  have hz := X.property.steps.injective f i 0
+  rw [(X.property.flags i).map_intervalOperator (presentation X i) f hz]
+  have hf := (X.property.flags i).on_pulledPresentation (presentation X i) f hz
+  refine hf.intervalOperator_comp
+    ((presentation X i).pulledPresentation f hz) (((F).obj X).property.flags i)
+    (mapsTo_baseChangeGradeIso f a hp hb ht X i) ?_
+  erw [Category.comp_id, Category.id_comp]
+  symm
+  refine (Action.operator_restrict _ a _).trans ?_
+  rw [hb]
+  exact Action.operator_map f X.obj.W (b i)
 
 /-- The grade comparison is natural in arrows of ordered diagrams. -/
 theorem baseChangeGradeIso_naturality {Z : Ordered j w b t d} (g : X ⟶ Z) :

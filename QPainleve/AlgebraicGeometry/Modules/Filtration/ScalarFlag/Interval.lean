@@ -73,6 +73,24 @@ theorem mapsTo_intervalOperator : P.MapsTo P b (h.intervalOperator P) := by
   exact mapsTo_mapInduced P P b h.stable.2 h.stable.1
 
 omit [NeZero n] in
+/-- A map of presentations intertwines the interval actions whenever the
+ambient map intertwines the original operators. The two flags can have different lengths. -/
+theorem intervalOperator_comp {M' E' : Y.Modules} {n' : ℕ} {b' : M' ⟶ M'}
+    {t' : Fin n' → Γ(Y, ⊤)} {d' : Fin n' → ℕ} {L' : Fin (n' + 1) → Subobject M'}
+    {Q : SubquotientPresentation M' E'} (h' : IsScalarFlag b' t' d' Q.B Q.Z L')
+    {φ : M ⟶ M'} {ψ : E ⟶ E'} (hPQ : P.MapsTo Q φ ψ) (hb : b ≫ φ = φ ≫ b') :
+    h.intervalOperator P ≫ ψ = ψ ≫ h'.intervalOperator Q := by
+  by_cases hn : n = 0
+  · exact (h.isZero_interval P hn).eq_of_src _ _
+  by_cases hn' : n' = 0
+  · exact (h'.isZero_interval Q hn').eq_of_tgt _ _
+  have : NeZero n := ⟨hn⟩
+  have : NeZero n' := ⟨hn'⟩
+  have he := (h.mapsTo_intervalOperator P).comp hPQ
+  rw [hb] at he
+  exact he.unique (hPQ.comp (h'.mapsTo_intervalOperator Q))
+
+omit [NeZero n] in
 /-- The actual flag on the presented quotient. -/
 theorem on_quotient :
     IsScalarFlag (h.intervalOperator P) t d ⊥ ⊤ (P.image ∘ L) := by
