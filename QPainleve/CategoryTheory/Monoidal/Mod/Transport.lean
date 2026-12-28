@@ -100,19 +100,21 @@ private theorem isModHom_of_transportActionMap (m : ModObj A W)
 
 /-- The prescribed local isomorphism lifts to a module isomorphism as soon
 as the action map has the specified pullback. -/
-def liftIso (m : ModObj A W) (h : F.map m.smul = transportActionMap W F a X e) :
+def isoOfTransportActionMap (m : ModObj A W) (h : F.map m.smul = transportActionMap W F a X e) :
     X ≅ (Mod.comap a).obj ((F.mapMod A).obj { X := W, mod := m }) := by
   let := isModHom_of_transportActionMap W F a X e m h
   exact Mod.mkIso' e
 
-@[simp] theorem liftIso_hom_hom (m : ModObj A W) (h : F.map m.smul = transportActionMap W F a X e) :
-    (liftIso W F a X e m h).hom.hom = e.hom := by
-  unfold liftIso
+@[simp] theorem isoOfTransportActionMap_hom_hom (m : ModObj A W)
+    (h : F.map m.smul = transportActionMap W F a X e) :
+    (isoOfTransportActionMap W F a X e m h).hom.hom = e.hom := by
+  unfold isoOfTransportActionMap
   erw [Mod.mkIso'_hom_hom]
 
-@[simp] theorem liftIso_inv_hom (m : ModObj A W) (h : F.map m.smul = transportActionMap W F a X e) :
-    (liftIso W F a X e m h).inv.hom = e.inv := by
-  unfold liftIso
+@[simp] theorem isoOfTransportActionMap_inv_hom (m : ModObj A W)
+    (h : F.map m.smul = transportActionMap W F a X e) :
+    (isoOfTransportActionMap W F a X e m h).inv.hom = e.inv := by
+  unfold isoOfTransportActionMap
   erw [Mod.mkIso'_inv_hom]
 
 /-- A local isomorphism lifts precisely when the image action agrees
