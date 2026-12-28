@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Interpolation.SimplePole.Node
-public import QPainleve.LinearAlgebra.Interpolation.SimplePole.RankTwo
+public import QPainleve.LinearAlgebra.Interpolation.SimplePole.Pencil
 
 /-!
 # Horizontal change of common frame
@@ -32,13 +31,6 @@ variable {R I : Type*} [CommRing R] [Fintype I] [DecidableEq I]
     (q x : Rˣ) (A B : Matrix I I R)
 
 include hC
-
-/-- Away from the nodes the frame is invertible. -/
-theorem isUnit_frame (h : ∀ i, IsUnit ((x : R) - z i)) :
-    IsUnit (pencil C z 1 ((x⁻¹ : Rˣ) : R)) := by
-  apply (isUnit_pencil_iff z _ _ hC).mpr
-  intro i
-  simpa only [mul_sub, Units.inv_mul] using (x⁻¹ : Rˣ).isUnit.mul (h i)
 
 /-- The rational horizontal equation is equivalent on its domain to the
 cleared equation. The latter can be imposed even at the poles. -/

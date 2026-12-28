@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Interpolation.SimplePole.Operator
+import TauCeti.LinearAlgebra.Matrix.Adjugate.Basic
 
 /-!
 # The matrix pencil of interpolating sections
@@ -32,7 +33,7 @@ def pencil : Matrix I I R := x • 1 - y • nodeMatrix C z
 theorem pencil_def : pencil C z x y = x • 1 - y • nodeMatrix C z := (rfl)
 
 /-- At inverse coordinate `t` the pencil is the inverse gauge. -/
-@[simp] theorem pencil_one (t : R) :
+theorem pencil_one (t : R) :
     pencil C z 1 t = 1 - t • nodeMatrix C z := by simp [pencil_def]
 
 /-- Dehomogenizing the interpolating frame away from zero. -/
@@ -81,6 +82,13 @@ theorem isUnit_pencil_iff :
   rw [Matrix.isUnit_iff_isUnit_det, det_pencil z x y hC]
   simp only [IsUnit.prod_iff, Finset.mem_univ, forall_true_left]
 
+/-- Away from the nodes the frame is invertible. -/
+theorem isUnit_frame (x : Rˣ) (h : ∀ i, IsUnit ((x : R) - z i)) :
+    IsUnit (pencil C z 1 ((x⁻¹ : Rˣ) : R)) := by
+  apply (isUnit_pencil_iff z _ _ hC).mpr
+  intro i
+  simpa only [mul_sub, Units.inv_mul] using (x⁻¹ : Rˣ).isUnit.mul (h i)
+
 /-- On the invertible locus the inverse is obtained by inverting the node factors. -/
 theorem inv_pencil (hu : ∀ i, IsUnit (x - y * z i)) :
     (pencil C z x y)⁻¹ = nodeMatrix C (fun i ↦ Ring.inverse (x - y * z i)) := by
@@ -94,14 +102,8 @@ theorem inv_pencil (hu : ∀ i, IsUnit (x - y * z i)) :
 theorem mul_adjugate_pencil :
     C * (pencil C z x y).adjugate =
       diagonal (fun i ↦ ∏ j ∈ Finset.univ.erase i, (x - y * z j)) * C := by
-  have he := congrArg Matrix.adjugate (mul_pencil z x y hC)
-  rw [Matrix.adjugate_mul_distrib, Matrix.adjugate_mul_distrib,
-    Matrix.adjugate_diagonal] at he
-  have hu : IsUnit C.adjugate := by
-    rw [Matrix.isUnit_iff_isUnit_det, det_adjugate]
-    exact hC.pow _
-  apply hu.mul_left_inj.mp
-  rw [Matrix.mul_assoc, he, ← Matrix.mul_assoc, Matrix.mul_adjugate, Matrix.mul_assoc,
-    Matrix.mul_adjugate, Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one]
+  rw [pencil_eq_nodeMatrix z x y hC, nodeMatrix_def,
+    Matrix.adjugate_mul_mul_of_mul_eq_one (C.nonsing_inv_mul hC), Matrix.adjugate_diagonal,
+    ← nodeMatrix_def, mul_nodeMatrix _ hC]
 
 end QPainleve.SimplePole

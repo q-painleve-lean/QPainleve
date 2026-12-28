@@ -99,27 +99,27 @@ theorem nodeMatrix_eq_of_rowKernel_eq {B : Matrix I I R} (hB : IsUnit B.det)
   rw [h] at he
   exact neg_injective ((mem_sections_rowKernel_iff z hB _).mp he)
 
+omit hC in
 /-- Independently changing the units used to write the row equations
 does not change the interpolating operator. -/
 theorem nodeMatrix_diagonal_mul (a : I → Rˣ) :
     nodeMatrix (diagonal (fun i ↦ (a i : R)) * C) z = nodeMatrix C z := by
-  have ha : IsUnit (diagonal (fun i ↦ (a i : R)) * C).det := by
-    rw [Matrix.det_mul, Matrix.det_diagonal]
-    exact (IsUnit.prod_iff.mpr fun i _ ↦ (a i).isUnit).mul hC
-  apply nodeMatrix_eq_of_rowKernel_eq z ha hC
-  ext i v
-  rw [mem_rowKernel_iff, mem_rowKernel_iff, ← mulVec_mulVec, mulVec_diagonal]
-  simpa only [mul_zero] using ((a i).isUnit.mul_right_inj (b := (C *ᵥ v) i) (c := 0))
+  have hu : IsUnit (diagonal (fun i ↦ (a i : R))).det := by
+    rw [Matrix.det_diagonal]
+    exact IsUnit.prod_iff.mpr fun i _ ↦ (a i).isUnit
+  rw [nodeMatrix_def, nodeMatrix_def, Matrix.mul_inv_rev,
+    Matrix.mul_assoc _ (diagonal z),
+    ← Matrix.mul_assoc (diagonal z), (Matrix.commute_diagonal _ _).eq,
+    Matrix.mul_assoc, Matrix.mul_assoc, Matrix.nonsing_inv_mul_cancel_left _ _ hu, Matrix.mul_assoc]
 
 /-- The trace of the operator is the sum of the nodes. -/
 @[simp] theorem trace_nodeMatrix : (nodeMatrix C z).trace = ∑ i, z i := by
-  rw [nodeMatrix_def, Matrix.trace_mul_comm, C.mul_nonsing_inv_cancel_left _ hC,
+  rw [nodeMatrix_def, Matrix.trace_conj' (C.isUnit_iff_isUnit_det.mpr hC),
     Matrix.trace_diagonal]
 
 /-- The determinant of the operator is the product of the nodes. -/
 @[simp] theorem det_nodeMatrix : (nodeMatrix C z).det = ∏ i, z i := by
-  apply hC.mul_right_inj.mp
-  rw [← Matrix.det_mul, mul_nodeMatrix z hC, Matrix.det_mul, Matrix.det_diagonal, mul_comm]
+  rw [nodeMatrix_def, Matrix.det_conj' (C.isUnit_iff_isUnit_det.mpr hC), Matrix.det_diagonal]
 
 omit hC in
 /-- Over an Artinian ring the joint vanishing test on rows detects invertibility. -/
