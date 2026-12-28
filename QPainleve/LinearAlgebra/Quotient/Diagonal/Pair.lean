@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Diagonal.Product
+public import QPainleve.LinearAlgebra.Quotient.Prod
 import QPainleve.LinearAlgebra.Pi.Projection
 
 /-! # Diagonals with at most two nontrivial components -/
@@ -54,5 +54,18 @@ def cokernelPiMkQEquivOfPair (hab : a ≠ b) (ht : ∀ i, i ≠ a → i ≠ b �
   rw [cokernelPiMkQEquivOfPair, LinearEquiv.trans_apply, Quotient.equiv_apply]
   rw [mapQ_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.piPairOfSubsingleton_apply]
   exact cokernelProdMkQEquiv_mk (P a) (P b) (x a) (x b)
+
+/-- Represent a common obstruction by putting its lift in the second coordinate. -/
+@[simp] theorem cokernelPiMkQEquivOfPair_symm_mk [DecidableEq ι] (x : M) :
+    (cokernelPiMkQEquivOfPair P hab ht).symm (Quotient.mk x) =
+      Quotient.mk (fun i ↦ (P i).mkQ ((Pi.single b x : ι → M) i)) := by
+  apply (cokernelPiMkQEquivOfPair P hab ht).symm_apply_eq.mpr
+  simp [hab]
+
+include hab ht in
+/-- With two remaining steps, their sum determines surjectivity of the diagonal. -/
+theorem surjective_pi_mkQ_iff_of_pair : Function.Surjective D ↔ P a ⊔ P b = ⊤ := by
+  rw [← range_eq_top, ← Quotient.subsingleton_iff,
+    (cokernelPiMkQEquivOfPair P hab ht).toEquiv.subsingleton_congr, Quotient.subsingleton_iff]
 
 end Submodule

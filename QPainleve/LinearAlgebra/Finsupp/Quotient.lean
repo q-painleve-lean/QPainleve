@@ -43,4 +43,11 @@ def quotientSupportedEquiv (h : IsCompl s t) :
   have hz := (mem_supported' R _).mp he i.val (fun hi ↦ Set.disjoint_left.mp h.disjoint hi i.prop)
   exact sub_eq_zero.mp hz
 
+@[simp] theorem quotientSupportedEquiv_symm_apply (h : IsCompl s t) [DecidablePred (· ∈ t)]
+    (x : t →₀ M) :
+    (quotientSupportedEquiv (R := R) h).symm x = Submodule.Quotient.mk x.extendDomain := by
+  apply (quotientSupportedEquiv (R := R) h).symm_apply_eq.mpr
+  ext i
+  rw [quotientSupportedEquiv_mk_apply, extendDomain_apply, dite_eq_left i.property]
+
 end Finsupp

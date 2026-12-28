@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Support
 public import Mathlib.Algebra.Module.LinearMap.Index
 public import Mathlib.Data.Int.Interval
-import QPainleve.Order.Interval
 
 /-!
 # Index of two opposite tails
@@ -34,6 +33,10 @@ variable (e : M ≃ₗ[R] (ℤ →₀ V)) {p q : ℤ}
     (hp : (P a).map e.toLinearMap = supported V R (Ici p))
     (hq : (P b).map e.toLinearMap = supported V R (Iic q))
 
+private theorem compl_tails (p q : ℤ) : IsCompl (Ici p ∪ Iic q) (Ioo q p) := by
+  rw [← Ioi_inter_Iio, inter_comm, ← compl_Ici, ← compl_Iic, ← compl_union]
+  exact isCompl_compl
+
 include ht hp hq
 
 /-- Both cohomology modules are finite even when the tail spaces are not. -/
@@ -42,15 +45,15 @@ theorem finite_pi_mkQ_of_tails (hab : a ≠ b) [Module.Finite R V] :
   have : Finite (Ici p ∩ Iic q : Set ℤ) := by rw [Ici_inter_Iic]; infer_instance
   exact ⟨Module.Finite.equiv (kerPiMkQEquivSupported e ht hp hq).symm,
     Module.Finite.equiv
-      (cokernelPiMkQEquivSupported e hab ht hp hq (isCompl_Ici_union_Iic p q)).symm⟩
+      (cokernelPiMkQEquivSupported e hab ht hp hq (compl_tails p q)).symm⟩
 
 variable [StrongRankCondition R] [Module.Free R V]
 
 /-- The kernel counts positions in the closed interval. -/
 theorem finrank_ker_pi_mkQ_of_tails :
     finrank R (ker D) = (q + 1 - p).toNat * finrank R V := by
-  rw [(kerPiMkQEquivSupported e ht hp hq).finrank_eq, Ici_inter_Iic,
-    Module.finrank_finsupp_eq_natCard_mul, Nat.card_eq_fintype_card, Fintype.card_Icc, Int.card_Icc]
+  rw [(kerPiMkQEquivSupported e ht hp hq).finrank_eq, Ici_inter_Iic]
+  simp [Module.finrank, rank_finsupp, Int.card_Icc]
 
 include hab
 
@@ -58,8 +61,8 @@ include hab
 theorem finrank_cokernel_pi_mkQ_of_tails :
     finrank R ((∀ i, M ⧸ P i) ⧸ LinearMap.range D) =
       (p - q - 1).toNat * finrank R V := by
-  rw [(cokernelPiMkQEquivSupported e hab ht hp hq (isCompl_Ici_union_Iic p q)).finrank_eq,
-    Module.finrank_finsupp_eq_natCard_mul, Nat.card_eq_fintype_card, Fintype.card_Ioo, Int.card_Ioo]
+  rw [(cokernelPiMkQEquivSupported e hab ht hp hq (compl_tails p q)).finrank_eq]
+  simp [Module.finrank, rank_finsupp, Int.card_Ioo]
 
 /-- Signed length formula, including a gap between the tails. -/
 theorem index_pi_mkQ_of_tails :

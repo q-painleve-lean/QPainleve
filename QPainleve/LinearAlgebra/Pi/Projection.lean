@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Pi.RestrictProj
+import TauCeti.LinearAlgebra.Pi
 import TauCeti.LinearAlgebra.Pi.Map
 import TauCeti.LinearAlgebra.Pi.Blocks
 
@@ -117,27 +118,59 @@ variable (R : Type*) [Semiring R] {ι : Type*} (M : ι → Type*) [∀ i, AddCom
     [∀ i, Module R (M i)] {a b : ι} (hab : a ≠ b)
     (ht : ∀ i, i ≠ a → i ≠ b → Subsingleton (M i))
 
+/-- Restriction to selected coordinates when every omitted factor is subsingleton. -/
+def piRestrictSetOfSubsingleton {s : Set ι} (hs : ∀ i ∉ s, Subsingleton (M i)) :
+    (∀ i, M i) ≃ₗ[R] (∀ i : s, M i) :=
+  (piCongrLeft R M (Equiv.Set.univ ι)).symm ≪≫ₗ
+    piRestrictOfSubsingleton R M (Set.subset_univ s) fun i _ hi ↦ hs i hi
+
+@[simp] theorem piRestrictSetOfSubsingleton_apply {s : Set ι}
+    (hs : ∀ i ∉ s, Subsingleton (M i)) (x : ∀ i, M i) (i : s) :
+    piRestrictSetOfSubsingleton R M hs x i = x i := by
+  erw [piRestrictSetOfSubsingleton, trans_apply, piRestrictOfSubsingleton_apply,
+    piCongrLeft_symm_apply]
+  rfl
+
+@[simp] theorem piRestrictSetOfSubsingleton_symm_apply {s : Set ι}
+    (hs : ∀ i ∉ s, Subsingleton (M i)) [DecidablePred (· ∈ s)]
+    (x : ∀ i : s, M i) (i : ι) :
+    (piRestrictSetOfSubsingleton R M hs).symm x i = if hi : i ∈ s then x ⟨i, hi⟩ else 0 := by
+  by_cases hi : i ∈ s
+  · rw [dite_eq_left hi]
+    simpa only [piRestrictSetOfSubsingleton_apply] using
+      congrFun ((piRestrictSetOfSubsingleton R M hs).apply_symm_apply x) ⟨i, hi⟩
+  · exact (hs i hi).elim _ _
+
+private def pairIndex {ι : Type*} {a b : ι} (hab : a ≠ b) : Fin 2 ≃ ({a, b} : Set ι) :=
+  Equiv.ofBijective (fun i ↦ if i = 0 then ⟨a, by simp⟩ else ⟨b, by simp⟩) (by
+    constructor
+    · intro i j
+      fin_cases i <;> fin_cases j <;> simp [hab, Ne.symm hab, Subtype.ext_iff]
+    · rintro ⟨i, hi⟩
+      rcases Set.mem_insert_iff.mp hi with rfl | h
+      · exact ⟨0, rfl⟩
+      · exact ⟨1, Subtype.ext (Set.mem_singleton_iff.mp h).symm⟩)
+
 /-- Projection to two distinct coordinates is an equivalence if every omitted
 factor is subsingleton. -/
 def piPairOfSubsingleton (hab : a ≠ b) (ht : ∀ i, i ≠ a → i ≠ b → Subsingleton (M i)) :
     (∀ i, M i) ≃ₗ[R] M a × M b :=
-  LinearEquiv.ofBijective ((LinearMap.proj a).prod (LinearMap.proj b)) (by
-    classical
-    constructor
-    · intro x y he
-      funext i
-      by_cases ha : i = a
-      · subst i
-        exact congrArg Prod.fst he
-      by_cases hb : i = b
-      · subst i
-        exact congrArg Prod.snd he
-      exact (ht i ha hb).elim _ _
-    · rintro ⟨x, y⟩
-      refine ⟨Pi.single a x + Pi.single b y, ?_⟩
-      simp [hab, Ne.symm hab])
+  piRestrictSetOfSubsingleton R M (s := {a, b})
+      (fun i hi ↦ ht i (fun h ↦ hi (by simp [h])) (fun h ↦ hi (by simp [h]))) ≪≫ₗ
+    (piCongrLeft R (fun i : ({a, b} : Set ι) ↦ M i) (pairIndex hab)).symm ≪≫ₗ
+      piFinTwo R _
 
 @[simp] theorem piPairOfSubsingleton_apply (x : ∀ i, M i) :
-    piPairOfSubsingleton R M hab ht x = (x a, x b) := by rfl
+    piPairOfSubsingleton R M hab ht x = (x a, x b) := by
+  erw [piPairOfSubsingleton, trans_apply, trans_apply, piFinTwo_apply]
+  dsimp only
+  erw [piCongrLeft_symm_apply,
+    piCongrLeft_symm_apply, piRestrictSetOfSubsingleton_apply, piRestrictSetOfSubsingleton_apply]
+  rfl
+
+@[simp] theorem piPairOfSubsingleton_symm_apply [DecidableEq ι] (y : M a × M b) :
+    (piPairOfSubsingleton R M hab ht).symm y = Pi.single a y.1 + Pi.single b y.2 := by
+  apply (piPairOfSubsingleton R M hab ht).symm_apply_eq.mpr
+  simp [hab, Ne.symm hab]
 
 end LinearEquiv

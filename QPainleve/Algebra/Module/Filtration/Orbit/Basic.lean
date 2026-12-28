@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Algebra.Module.Filtration.Jump
+public import QPainleve.Algebra.Module.Filtration.Shift
 public import Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 /-!
@@ -147,26 +147,6 @@ theorem injective_sum_zpow {s : Finset ℤ} {m : ℤ} (hm : m ∈ s)
   simp only [map_sub, smul_sub, Finset.sum_sub_distrib, he, sub_self]
 
 end LinearEquiv
-
-/-- For an eigenvector with unit eigenvalue one bound already implies every
-bound when the shift is nonzero. A positive shift only needs forward
-transport, and a negative shift only needs reflection of membership. -/
-theorem Submodule.mem_of_one_sided_shift {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
-    {F : ℤ → Submodule R M} {b : ℤ} {T : M → M}
-    (hpos : 0 < b → ∀ n x, x ∈ F n → T x ∈ F (n + b))
-    (hneg : b < 0 → ∀ n x, T x ∈ F (n + b) → x ∈ F n)
-    (hF : Antitone F) (hb : b ≠ 0) {x : M} {a : ℤ} (hx : x ∈ F a)
-    (u : Rˣ) (heq : T x = (u : R) • x) (m : ℤ) : x ∈ F m := by
-  by_contra hm
-  obtain ⟨n, _, _, hn⟩ := exists_hasFiltrationJump_of_mem_of_notMem hF hx hm
-  have hu := (hasFiltrationJump_smul_iff' u).mpr hn
-  rcases lt_or_gt_of_ne hb with h | h
-  · apply (hasFiltrationJump_iff.mp hn).2
-    exact hneg h (n + 1) _ (by rw [heq]; exact hF (by omega : n + 1 + b ≤ n) hu.mem)
-  · apply (hasFiltrationJump_iff.mp hu).2
-    change (u : R) • x ∈ _
-    rw [← heq]
-    exact hF (by omega : n + 1 ≤ n + b) (hpos h n _ hn.mem)
 
 namespace LinearMap
 

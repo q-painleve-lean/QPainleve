@@ -26,7 +26,7 @@ variable {ι K M : Type*} [Field K] [AddCommGroup M] [Module K M]
     (e : M ≃ₗ[K] (ℤ →₀ K))
     {X : Module.End K (ℤ →₀ K)} {u : ℤ → K} (hu : Function.Injective u)
     (hX : ∀ j, X (single j 1) = u j • single j 1)
-    {F : (ℤ →₀ K) → (ℤ →₀ K)} (hF : ∀ j, F (single j 1) = single (j + 1) 1)
+    {F : (ℤ →₀ K) → (ℤ →₀ K)} (hF : ∀ j, ∃ u : Kˣ, F (single j 1) = (u : K) • single (j + 1) 1)
     {P : ι → Submodule K M} {a b : ι} (hab : a ≠ b)
     (ht : ∀ i, i ≠ a → i ≠ b → P i = ⊤)
 

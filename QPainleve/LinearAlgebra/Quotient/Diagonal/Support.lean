@@ -40,6 +40,13 @@ def kerPiMkQEquivSupported (ht : ∀ i, i ≠ a → i ≠ b → P i = ⊤)
   rw [kerPiMkQEquivSupported, LinearEquiv.trans_apply]
   exact congrArg (fun y : J →₀ V ↦ y j.val) (LinearEquiv.ofSubmodules_apply _ _ _)
 
+/-- Lift overlap coordinates by extending by zero and returning to the given module. -/
+@[simp] theorem kerPiMkQEquivSupported_symm_apply [DecidablePred (· ∈ s ∩ t)]
+    (x : (s ∩ t : Set J) →₀ V) :
+    ((kerPiMkQEquivSupported e ht ha hb).symm x).val = e.symm x.extendDomain := by
+  rw [kerPiMkQEquivSupported, LinearEquiv.symm_trans_apply, LinearEquiv.ofSubmodules_symm_apply,
+    supportedEquivFinsupp_symm_apply_coe]
+
 /-- The cokernel consists of the coordinates in the gap left uncovered by
 the two supports. The complement is specified as a set to allow direct
 use of a standard interval as the index type. -/
@@ -60,6 +67,16 @@ def cokernelPiMkQEquivSupported (hab : a ≠ b) (ht : ∀ i, i ≠ a → i ≠ b
     cokernelPiMkQEquivOfPair_mk, Quotient.equiv_apply]
   exact (quotientSupportedEquiv_mk_apply (R := R) hu (e (x b - x a)) j).trans
     (by rw [map_sub]; rfl)
+
+/-- Lift a gap class by zero extension and place it in the second residue. -/
+@[simp] theorem cokernelPiMkQEquivSupported_symm_apply [DecidableEq ι] {u : Set J}
+    (hu : IsCompl (s ∪ t) u) [DecidablePred (· ∈ u)] (x : u →₀ V) :
+    (cokernelPiMkQEquivSupported e hab ht ha hb hu).symm x =
+      Quotient.mk (fun i ↦ (Quotient.mk ((Pi.single b (e.symm x.extendDomain) : ι → M) i))) := by
+  apply (cokernelPiMkQEquivSupported e hab ht ha hb hu).symm_apply_eq.mpr
+  ext j
+  rw [cokernelPiMkQEquivSupported_mk_apply]
+  simp [hab, Finsupp.extendDomain_apply, j.property]
 
 include ht ha hb
 

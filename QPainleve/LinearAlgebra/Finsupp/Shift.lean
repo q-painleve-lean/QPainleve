@@ -19,7 +19,7 @@ namespace Submodule
 section
 
 variable {K : Type*} [Semiring K]
-    {F : (ℤ →₀ K) → (ℤ →₀ K)} (hF : ∀ j, F (single j 1) = single (j + 1) 1)
+    {F : (ℤ →₀ K) → (ℤ →₀ K)} (hF : ∀ j, ∃ u : Kˣ, F (single j 1) = (u : K) • single (j + 1) 1)
     {P : Submodule K (ℤ →₀ K)}
 
 include hF in
@@ -28,7 +28,8 @@ theorem isUpperSet_single_mem_of_shift (hp : MapsTo F P P) :
     IsUpperSet {j | single j 1 ∈ P} := by
   refine isUpperSet_setOfPred.mpr (monotone_int_of_le_succ fun j ↦ ?_)
   intro h
-  rw [← hF]
+  obtain ⟨u, hu⟩ := hF j
+  rw [← P.smul_mem_iff_of_isUnit u.isUnit, ← hu]
   exact hp h
 
 include hF in
@@ -37,8 +38,9 @@ theorem isLowerSet_single_mem_of_shift (hp : ∀ x, F x ∈ P → x ∈ P) :
     IsLowerSet {j | single j 1 ∈ P} := by
   refine isLowerSet_setOfPred.mpr (antitone_int_of_succ_le fun j ↦ ?_)
   intro h
+  obtain ⟨u, hu⟩ := hF j
   apply hp
-  rw [hF]
+  rw [hu, P.smul_mem_iff_of_isUnit u.isUnit]
   exact h
 
 end
@@ -46,7 +48,7 @@ end
 variable {K : Type*} [Field K]
     {X : Module.End K (ℤ →₀ K)} {u : ℤ → K} (hu : Function.Injective u)
     (hX : ∀ j, X (single j 1) = u j • single j 1)
-    {F : (ℤ →₀ K) → (ℤ →₀ K)} (hF : ∀ j, F (single j 1) = single (j + 1) 1)
+    {F : (ℤ →₀ K) → (ℤ →₀ K)} (hF : ∀ j, ∃ u : Kˣ, F (single j 1) = (u : K) • single (j + 1) 1)
     {P : Submodule K (ℤ →₀ K)}
 
 include hu hX hF in
