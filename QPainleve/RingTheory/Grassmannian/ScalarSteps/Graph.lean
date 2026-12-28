@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block
+public import QPainleve.RingTheory.Grassmannian.Graph
+import TauCeti.LinearAlgebra.Prod
 
 /-! # Graphs specializing to different exchanged steps at a scalar collision -/
 
@@ -26,24 +28,6 @@ namespace Grassmannian
 variable {r : ℕ} [Module.Finite R V] [Module.Projective R V]
     (hv : ∀ p, rankAtStalk (R := R) V p = r) (D : W →ₗ[R] V)
 
-/-- The graph x = D y, in the order V × W, as a subbundle of corank r. -/
-def graphRight : G(r, V × W; R) :=
-  ofSurjective (LinearMap.id.coprod (-D))
-    (by rw [← range_eq_top, range_coprod, range_id, top_sup_eq]) hv
-
-@[simp] theorem mem_graphRight (x : V × W) :
-    x ∈ (graphRight hv D).toSubmodule ↔ x.1 = D x.2 := by
-  rw [graphRight, toSubmodule_ofSurjective, mem_ker]
-  simp [← sub_eq_add_neg, sub_eq_zero]
-
-theorem graphRight_injective :
-    Function.Injective (graphRight (W := W) hv) := by
-  intro D E he
-  ext y
-  have hx : (D y, y) ∈ (graphRight hv D).toSubmodule := by simp
-  rw [he, mem_graphRight] at hx
-  exact hx
-
 /-- An exchanged graph exists exactly when the off-diagonal map is
 divisible by the eigenvalue difference, with this specific quotient. -/
 theorem graphRight_hasScalarSteps_iff :
@@ -61,12 +45,14 @@ theorem graphRight_hasScalarSteps_iff :
 possible extension, even among steps not assumed to be graphs. -/
 theorem eq_graphRight_of_regular (hh : IsSMulRegular V (b - a)) (he : C = (b - a) • D)
     {Q : G(r, V × W; R)} (hq : Q.HasScalarSteps T b a) : Q = graphRight hv D := by
-  apply eq_of_le
-  intro x hx
-  rw [mem_graphRight]
-  have h := ((HasScalarSteps.iff_blockTriangular a b C).mp hq).2 x hx
-  rw [he, LinearMap.smul_apply] at h
-  exact hh h.symm
+  apply hq.eq_of_isSMulRegular _ ((graphRight_hasScalarSteps_iff a b C hv D).mpr he)
+  rw [toSubmodule_graphRight]
+  let e := (LinearMap.id.coprod (-D)).quotKerEquivOfSurjective
+    (LinearMap.surjective_coprod_of_surjective_left (-D) Function.surjective_id)
+  intro x y hxy
+  apply e.injective
+  apply hh
+  simpa only [map_smul] using congrArg e hxy
 
 /-- At the scalar matrix all graphs are allowed. Thus the same special
 input admits distinct outputs as soon as two graph maps differ. -/

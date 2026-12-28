@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.Grassmannian.Basic
 import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.Regular.IsSMulRegular
 
 /-! # Two adjacent scalar quotients of an endomorphism
 
@@ -74,19 +75,22 @@ theorem eq_ker_of_isSMulRegular (hab : IsSMulRegular (M ⧸ P.toSubmodule) (a - 
   have hy : (a - b) • x ∈ P.toSubmodule := by
     rw [sub_smul, ← he]
     exact (iff_apply.mp h).2 x
-  apply (Submodule.Quotient.mk_eq_zero P.toSubmodule).mp
-  apply hab
-  dsimp only
-  rw [smul_zero, ← Submodule.Quotient.mk_smul]
-  exact (Submodule.Quotient.mk_eq_zero P.toSubmodule).mpr hy
+  exact mem_of_isSMulRegular_quotient_of_smul_mem hab hy
+
+/-- Injectivity of the eigenvalue difference on just the proposed target
+quotient forces it to be the unique extension. -/
+theorem eq_of_isSMulRegular {P' : G(s, M; R)}
+    (hab : IsSMulRegular (M ⧸ P'.toSubmodule) (a - b)) (h' : P'.HasScalarSteps T a b) :
+    P = P' := by
+  apply eq_of_le
+  rw [h'.eq_ker_of_isSMulRegular hab]
+  exact (iff_range_ker.mp h).2
 
 /-- If the eigenvalue difference is regular on the base, an extension
 is unique whenever it exists, without assuming constant rank of T − b. -/
 theorem eq_of_isRegular (hab : IsRegular (a - b)) {P' : G(s, M; R)}
     (h' : P'.HasScalarSteps T a b) : P = P' := by
-  apply eq_of_le
-  rw [h'.eq_ker_of_isSMulRegular hab.isSMulRegular]
-  exact (iff_range_ker.mp h).2
+  exact h.eq_of_isSMulRegular hab.isSMulRegular h'
 
 end HasScalarSteps
 

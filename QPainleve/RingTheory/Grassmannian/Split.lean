@@ -35,16 +35,13 @@ def ofRangeEq (f : N →ₗ[R] M) (he : range f = P.toSubmodule) : G(r, N; R) :=
 
 /-- A complement to a point of quotient rank s has quotient rank r. -/
 def ofIsCompl (P : G(s, M; R)) (L : Submodule R M) (hc : IsCompl L P.toSubmodule) :
-    G(r, M; R) where
-  toSubmodule := L
-  finite_quotient := Module.Finite.equiv (L.quotientEquivOfIsCompl _ hc).symm
-  projective_quotient := Module.Projective.of_equiv (L.quotientEquivOfIsCompl _ hc).symm
-  rankAtStalk_eq p := by
-    rw [rankAtStalk_eq_of_equiv (L.quotientEquivOfIsCompl _ hc)]
-    exact P.rankAtStalk_toSubmodule hd p
+    G(r, M; R) :=
+  ofSurjective (P.toSubmodule.projectionOnto L hc.symm)
+    (Submodule.projectionOnto_surjective hc.symm) (P.rankAtStalk_toSubmodule hd)
 
 @[simp] theorem toSubmodule_ofIsCompl (P : G(s, M; R)) (L : Submodule R M)
-    (hc : IsCompl L P.toSubmodule) : (ofIsCompl hd P L hc).toSubmodule = L := by rfl
+    (hc : IsCompl L P.toSubmodule) : (ofIsCompl hd P L hc).toSubmodule = L := by
+  rw [ofIsCompl, toSubmodule_ofSurjective, Submodule.ker_projectionOnto]
 
 variable [Module.Finite R N] [Module.Projective R N] (hn : ∀ p, rankAtStalk (R := R) N p = s)
     (f : N →ₗ[R] M) (g : M →ₗ[R] N) (hg : Function.LeftInverse g f)

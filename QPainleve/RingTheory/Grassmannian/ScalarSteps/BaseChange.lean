@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Exchange
 public import TauCeti.RingTheory.Grassmannian.BaseChange
+import QPainleve.LinearAlgebra.TensorProduct.Basic
 
 /-! # Base change of the exchange correspondence and its unique solutions -/
 
@@ -21,11 +22,6 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {s r : ℕ}
     {T : End R M} {a b : R}
 
 variable (S : Type*) [CommRing S] [Algebra R S]
-
-private theorem baseChange_shift (T : End R M) (a : R) :
-    (T - a • 1).baseChange S = T.baseChange S - algebraMap R S a • 1 := by
-  rw [LinearMap.baseChange_sub, LinearMap.baseChange_smul, LinearMap.baseChange_one,
-    algebraMap_smul]
 
 /-- Every solution of the incidence conditions survives arbitrary base change. -/
 theorem HasScalarSteps.baseChange {P : G(s, M; R)} (hp : P.HasScalarSteps T a b) :

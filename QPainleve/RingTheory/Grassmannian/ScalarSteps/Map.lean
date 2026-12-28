@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Exchange
+import QPainleve.LinearAlgebra.End.Shift
 
 /-! # Transport of adjacent scalar steps along isomorphisms -/
 
@@ -39,30 +40,27 @@ theorem HasScalarSteps.congr {P : G(s, M; R)} (hp : P.HasScalarSteps T a b) :
 
 namespace CanExchange
 
-private theorem range_congr (c : R) :
-    range (U - c • 1) = (range (T - c • 1)).map e.toLinearMap := by
-  have hc : e.toLinearMap ∘ₗ (T - c • 1) = (U - c • 1) ∘ₗ e.toLinearMap :=
-    LinearMap.ext fun x ↦ by simp [he x]
-  rw [← range_comp, hc, range_comp, LinearEquiv.range, Submodule.map_top]
-
 theorem congr (h : CanExchange T a b r s) : CanExchange U a b r s := by
   rw [iff_isUnit_or_range] at h ⊢
   rcases h with hu | ⟨P, heq⟩ | ⟨Q, heq⟩
   · exact Or.inl hu
   · exact Or.inr (Or.inl ⟨e.grassmannianCongr P, by
-      rw [range_congr e he, heq, LinearEquiv.toSubmodule_grassmannianCongr_apply]⟩)
+      rw [e.range_shift_of_semiconj he, heq, LinearEquiv.toSubmodule_grassmannianCongr_apply]⟩)
   · exact Or.inr (Or.inr ⟨e.grassmannianCongr Q, by
-      rw [range_congr e he, heq, LinearEquiv.toSubmodule_grassmannianCongr_apply]⟩)
+      rw [e.range_shift_of_semiconj he, heq, LinearEquiv.toSubmodule_grassmannianCongr_apply]⟩)
 
 variable [Module.Finite R M] [Module.Projective R M]
-    [Module.Finite R N] [Module.Projective R N]
     (hd : ∀ p, rankAtStalk (R := R) M p = s + r) (h : CanExchange T a b r s)
 
 /-- Exchanging factors commutes with every isomorphism of the two-step interval. -/
 theorem exchange_congr (P : {P : G(s, M; R) // P.HasScalarSteps T a b}) :
+    letI := Module.Finite.equiv e
+    letI := Module.Projective.of_equiv e
     e.grassmannianCongr (h.exchange hd P).val =
       ((h.congr e he).exchange (by rw [← rankAtStalk_eq_of_equiv e]; exact hd)
         ⟨e.grassmannianCongr P.val, P.property.congr e he⟩).val := by
+  let := Module.Finite.equiv e
+  let := Module.Projective.of_equiv e
   have hd' : ∀ p, rankAtStalk (R := R) N p = s + r := by
     rw [← rankAtStalk_eq_of_equiv e]
     exact hd
