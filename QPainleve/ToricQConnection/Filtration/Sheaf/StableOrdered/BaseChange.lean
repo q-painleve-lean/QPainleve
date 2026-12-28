@@ -52,7 +52,7 @@ theorem IsStableOrdered.baseChange {X : RayDiagram n A} (h : IsStableOrdered j w
 namespace StableOrdered
 
 /-- Pullback of stable ordered diagrams. -/
-def baseChange : StableOrdered j w b t d ⥤ StableOrdered k w c s d :=
+@[expose] def baseChange : StableOrdered j w b t d ⥤ StableOrdered k w c s d :=
   ObjectProperty.lift (IsStableOrdered k w c s d)
     (forget ⋙ Ordered.baseChange f a hp hbt ⋙
       ObjectProperty.ι (IsOrdered k w c s d))

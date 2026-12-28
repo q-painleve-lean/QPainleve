@@ -73,10 +73,8 @@ theorem first_def (ρ : Set.range v) :
 
 /-- Recover all labels without making a global ordering choice. -/
 def sigmaEquiv : (Σ ρ, Fin (fiberSize v ρ)) ≃ I :=
-  (Equiv.sigmaCongrRight fun ρ ↦ (s ρ).trans
-    (Equiv.subtypeEquivRight fun i ↦ (Subtype.ext_iff (a1 := Set.rangeFactorization v i)
-      (a2 := ρ)).symm)).trans
-      (Equiv.sigmaFiberEquiv (Set.rangeFactorization v))
+  (Equiv.sigmaCongrRight s).trans
+    (Equiv.sigmaSubtypeFiberEquiv v (· ∈ Set.range v) Set.mem_range_self)
 
 @[simp] theorem sigmaEquiv_apply (ρ : Set.range v) (j : Fin (fiberSize v ρ)) :
     s.sigmaEquiv ⟨ρ, j⟩ = (s ρ j).val := by rfl

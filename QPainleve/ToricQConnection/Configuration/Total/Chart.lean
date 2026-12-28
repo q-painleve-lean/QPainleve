@@ -35,7 +35,7 @@ local notation "α" => configurationAction k o v d roots
 /-- The framed chart over the entire parameter scheme. Its arrows
 retain the given framing under change of test scheme. -/
 abbrev chartFunctor : Over B ⥤ ∫ᶜ Ω :=
-  sectionOver Ω (fun x ↦ c x) (fun f x ↦ e f x)
+  sectionOver Ω (fun x ↦ c x) (fun f x ↦ (e f x).hom)
     (fun x ↦ chartOverMapPullbackIso_id k o v d roots x)
     (fun g f x ↦ chartOverMapPullbackIso_comp k o v d roots g f x)
 
