@@ -13,7 +13,7 @@ public section
 
 namespace Submodule
 
-variable {R A M ι : Type*} [Ring R] [Ring A] [SMul R A]
+variable {R A M ι : Type*} [Semiring R] [Ring A] [SMul R A]
     [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
 
 open LinearMap
