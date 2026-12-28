@@ -114,6 +114,18 @@ local notation "S" => shiftEquivalence (j := j) (w := w) hc he
 @[simp] theorem shift_inverse_map_iso {X Z : Filtered j w q c' d e'} (g : X ⟶ Z) :
     ((S).inverse.map g).hom.iso = g.hom.iso := by rfl
 
+/-- A translated intersection uses the sum of indices at every Euler characteristic. -/
+@[simp] theorem shift_window (X : Filtered j w q c d e) (t : I → ℤ) :
+    window ((S).functor.obj X) t = window X (t + h) := by
+  simp only [window_eq_iInf, shift_step, Pi.add_apply]
+  rfl
+
+/-- The inverse translation subtracts the shift from the intersection index. -/
+@[simp] theorem shift_inverse_window (X : Filtered j w q c' d e') (t : I → ℤ) :
+    window ((S).inverse.obj X) t = window X (t - h) := by
+  simp only [window_eq_iInf, shift_inverse_step, Pi.sub_apply]
+  rfl
+
 end Filtered
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

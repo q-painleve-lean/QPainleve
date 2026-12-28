@@ -128,8 +128,9 @@ local notation "φ" => Mon.Hom.hom (CategoryTheory.Functor.map Fam f)
 /-- The algebra map acts on each homogeneous summand by line transport. -/
 theorem ι_family_map (m : Dual ℤ N) :
     ιTwistedTotal ((F) P) α m ≫ φ =
-      ((Lines).map f).app ⟨ofAdd m⟩ ≫ ιTwistedTotal ((F) Q) α m :=
-  ιTwistedTotal_gradedFamily_map_hom Lines α f m
+      ((Lines).map f).app ⟨ofAdd m⟩ ≫ ιTwistedTotal ((F) Q) α m := by
+  rw [gradedFamily_map]
+  exact ιTwistedTotal_twistedTotalMap_hom α (Functor.onAdditiveWeightsMap ((Lines).map f)) m
 
 /-- Evaluation-preserving transport takes the normalized section to its counterpart. -/
 theorem normalized_family_map (m : Dual ℤ N)

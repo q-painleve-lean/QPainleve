@@ -41,10 +41,4 @@ variable {Y : Scheme.{u}} {B : Type*} [Category B] {D : Type} [AddMonoid D] [Dec
 @[simp] theorem gradedFamily_map {P Q : B} (f : P ⟶ Q) :
     (gradedFamily L b).map f = twistedTotalMap b (Functor.onAdditiveWeightsMap (L.map f)) := by rfl
 
-/-- Transport in a twisted family restricts on each summand to the original weight map. -/
-@[reassoc] theorem ιTwistedTotal_gradedFamily_map_hom {P Q : B} (f : P ⟶ Q) (m : D) :
-    ιTwistedTotal (L.obj P).onAdditiveWeights b m ≫ ((gradedFamily L b).map f).hom =
-      (L.map f).app ⟨Multiplicative.ofAdd m⟩ ≫ ιTwistedTotal (L.obj Q).onAdditiveWeights b m :=
-  ιTwistedTotal_twistedTotalMap_hom b (Functor.onAdditiveWeightsMap (L.map f)) m
-
 end AlgebraicGeometry.Scheme.Modules

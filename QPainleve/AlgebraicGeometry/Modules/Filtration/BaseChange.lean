@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import TauCeti.CategoryTheory.Monoidal.Mod.Map
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Monoidal.Basic
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
 
 /-!

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Oriented
+import QPainleve.AlgebraicGeometry.Modules.Tensor.GlobalSections
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Shift
 
 /-!
@@ -55,20 +56,13 @@ variable {o hN χ hJ hZ q P v ev} {h : I → ℤ}
     {ev' : ∀ i, χ.weightLine hJ hZ (ofAdd (o.intersectionForm (v i))) P ≅ 𝟙_ Y.Modules}
     (he : ∀ i, (ev' i).hom = (ev i).hom ≫ globalSectionsSmul _ ↑(q ^ h i))
 
-omit [Module.Free ℤ N] in
-include he in
-private theorem shift_inv (i : I) :
-    (ev' i).inv = globalSectionsSmul _ ↑(q ^ (-h i)) ≫ (ev i).inv := by
-  apply (cancel_mono (ev' i).hom).mp
-  rw [Iso.inv_hom_id, he, Category.assoc, Iso.inv_hom_id_assoc, zpow_neg,
-    globalSectionsSmul_units_inv_comp]
-
 include he in
 /-- Increasing the evaluation exponent lowers the exponent of the normalized section. -/
 theorem shift_normalized (i : I) :
     C (o.intersectionForm (v i)) (ev' i) =
       globalSectionsSmul _ ↑(q ^ (-h i)) ≫ C (o.intersectionForm (v i)) (ev i) := by
-  erw [normalized_def, normalized_def, shift_inv he, Category.assoc]
+  have hi := inv_eq_of_hom_eq_comp_globalSectionsSmul (ev i) (ev' i) (q ^ h i) (he i)
+  erw [normalized_def, normalized_def, hi, Category.assoc, zpow_neg]
 
 variable [Fintype I] {d : I → ℤ}
 

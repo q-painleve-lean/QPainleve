@@ -71,10 +71,6 @@ local notation "F" => baseChange (w := w) (d := d) (e := e) f a p hp hq hc
 @[simp] theorem baseChange_module (X : Filtered j w q c d e) :
     ((F).obj X).obj.W = (Mod.comap a).obj (((pullback f).mapMod A).obj X.obj.W) := by rfl
 
-/-- The carrier sheaf after pullback and restriction of scalars. -/
-theorem baseChange_X (X : Filtered j w q c d e) :
-    ((F).obj X).obj.W.X = (pullback f).obj X.obj.W.X := by simp
-
 /-- After any base change the steps are the images of their pullbacks. -/
 @[simp] theorem baseChange_step (X : Filtered j w q c d e) (i : I) (n : ℤ) :
     ((F).obj X).obj.step i n = pulled f (X.obj.step i n) := by rfl
