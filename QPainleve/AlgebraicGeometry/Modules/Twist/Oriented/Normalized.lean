@@ -67,10 +67,8 @@ normalized operator for the new root, including in characteristic two. -/
 @[reassoc (attr := simp)] theorem alternatingSection_orientedSquareIso_inv (m : Dual ℤ N)
     (p : χ.weightLine hJ hZ (ofAdd m) P ≅ 𝟙_ Y.Modules) :
     B m p ≫ (orientedSquareIso o hN F q u hu).inv.hom = C m p := by
-  rw [← normalized_orientedSquareIso o hN χ hJ hZ q u hu]
   let ψ := (Mon.forget _).mapIso (orientedSquareIso o hN F q u hu)
-  exact (Category.assoc _ ψ.hom ψ.inv).trans
-    ((congrArg (C m p ≫ ·) ψ.hom_inv_id).trans (Category.comp_id _))
+  exact (Iso.comp_inv_eq ψ).2 (normalized_orientedSquareIso o hN χ hJ hZ q u hu P m p).symm
 
 /-- The inverse transition recovers the section for the preceding root. -/
 @[reassoc (attr := simp)] theorem alternatingSection_changeRoot_inv (v : Γ(Y, ⊤)ˣ)

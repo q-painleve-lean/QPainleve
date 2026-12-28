@@ -140,49 +140,19 @@ namespace Filtered
     ((R).counitIso.inv.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
   Labelled.restrictEquivalence_counitIso_inv_app_hom a X.obj
 
-section
+/-- Restriction takes the unit to the canonical isomorphism of carrier sheaves. -/
+theorem underlying_restrictEquivalence_unitIso (X : Filtered j w q c d e)
+    (hX : X.obj.W.X = ((R).inverse.obj ((R).functor.obj X)).obj.W.X) :
+    underlying.mapIso ((R).unitIso.app X) = eqToIso hX := by
+  apply Iso.ext
+  exact (restrictEquivalence_unitIso_hom_app_hom a p hp hc X).trans (eqToHom_refl _ hX).symm
 
-variable {D : Type*} {A B : Y.Modules} [MonObj A] [MonObj B]
-    {L K : D → Y.Modules} {j : ∀ m, L m ⟶ A} {k : ∀ m, K m ⟶ B} {w : D → I → ℤ}
-    {q : Γ(Y, ⊤)ˣ} {c : I → (𝟙_ Y.Modules ⟶ A)} {b : I → (𝟙_ Y.Modules ⟶ B)}
-    {d : I → ℤ} {e : ℤ} (s : B ≅ A) [IsMonHom s.hom] (p : ∀ m, K m ⟶ L m)
-    [∀ m, Epi (p m)] (hp : ∀ m, k m ≫ s.hom = p m ≫ j m) (hc : ∀ i, b i ≫ s.hom = c i)
-
-local notation "Tφ" => restrictEquivalence (w := w) (d := d) (e := e) (q := q) s p hp hc
-
-/-- The hom component of the unit of a restriction equivalence
-is the identity after transport along the carrier equality. -/
-theorem restrictEquivalence_unit_hom_eqToHom (V : Filtered j w q c d e)
-    (hV : V.obj.W.X = ((Tφ).inverse.obj ((Tφ).functor.obj V)).obj.W.X) :
-    ((Tφ).unitIso.hom.app V).hom.iso.hom.hom = eqToHom hV := by
-  rw [restrictEquivalence_unitIso_hom_app_hom]
-  rfl
-
-/-- The inv component of the unit of a restriction equivalence
-is the identity after transport along the carrier equality. -/
-theorem restrictEquivalence_unit_inv_eqToHom (V : Filtered j w q c d e)
-    (hV : ((Tφ).inverse.obj ((Tφ).functor.obj V)).obj.W.X = V.obj.W.X) :
-    ((Tφ).unitIso.inv.app V).hom.iso.hom.hom = eqToHom hV := by
-  rw [restrictEquivalence_unitIso_inv_app_hom]
-  rfl
-
-/-- The hom component of the counit of a restriction equivalence
-is the identity after transport along the carrier equality. -/
-theorem restrictEquivalence_counit_hom_eqToHom (V : Filtered k w q b d e)
-    (hV : ((Tφ).functor.obj ((Tφ).inverse.obj V)).obj.W.X = V.obj.W.X) :
-    ((Tφ).counitIso.hom.app V).hom.iso.hom.hom = eqToHom hV := by
-  rw [restrictEquivalence_counitIso_hom_app_hom]
-  rfl
-
-/-- The inv component of the counit of a restriction equivalence
-is the identity after transport along the carrier equality. -/
-theorem restrictEquivalence_counit_inv_eqToHom (V : Filtered k w q b d e)
-    (hV : V.obj.W.X = ((Tφ).functor.obj ((Tφ).inverse.obj V)).obj.W.X) :
-    ((Tφ).counitIso.inv.app V).hom.iso.hom.hom = eqToHom hV := by
-  rw [restrictEquivalence_counitIso_inv_app_hom]
-  rfl
-
-end
+/-- Restriction takes the counit to the canonical isomorphism of carrier sheaves. -/
+theorem underlying_restrictEquivalence_counitIso (X : Filtered k w q b d e)
+    (hX : ((R).functor.obj ((R).inverse.obj X)).obj.W.X = X.obj.W.X) :
+    underlying.mapIso ((R).counitIso.app X) = eqToIso hX := by
+  apply Iso.ext
+  exact (restrictEquivalence_counitIso_hom_app_hom a p hp hc X).trans (eqToHom_refl _ hX).symm
 
 end Filtered
 
