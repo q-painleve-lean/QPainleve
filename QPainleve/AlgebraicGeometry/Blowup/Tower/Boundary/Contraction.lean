@@ -213,7 +213,6 @@ boundary of the original surface to its schematic image. The projection identifi
 the two boundary schemes, the images of the centers are smooth, and the total
 transform and complexity are computed in the specified tower. -/
 theorem internalBlowdown_tower_of_anticanonical_of_iso
-    (hr : Module.rank ℤ (Additive (LineBundleClass X)) < Cardinal.aleph0)
     (hT : IsClosedPointTower X T) (hinj : Function.Injective hT.baseCenter)
     {Z : Scheme.{u}} [Z.Over S] [SmoothOfRelativeDimension 2 (Z ↘ S)]
     (a : Z ≅ Y) (ha : (a.hom ≫ T.toBase).IsOver S)
@@ -231,7 +230,7 @@ theorem internalBlowdown_tower_of_anticanonical_of_iso
           hN.syntomic.locallyOfFinitePresentation
          ∀ j, ∃ q : D.subscheme, D.subschemeι q = hT.baseCenter j ∧
            q ∈ (D.subschemeι ≫ s).smoothLocus) ∧
-        (∃ q, D.HasBoundaryComplexity q ∧ B.HasBoundaryComplexity (q + n)) ∧
+        (∀ q, B.HasBoundaryComplexity (q + n) ↔ D.HasBoundaryComplexity q) ∧
         ∃ e : B.subscheme ≅ D.subscheme, e.hom ≫ D.subschemeι = B.subschemeι ≫ f := by
   let : Y.Over S := ⟨T.toBase ≫ s⟩
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension s
@@ -258,7 +257,7 @@ theorem internalBlowdown_tower_of_anticanonical_of_iso
     rw [← Category.assoc, hd', Category.assoc]
   have hmap : B'.map T.toBase = B.map (a.hom ≫ T.toBase) := by
     rw [map, ← Scheme.Hom.ker_comp_of_isIso d.inv, hπ, map]
-  have hq := hT.exists_hasBoundaryComplexity_of_subschemeIso k hr hD hB' e he
+  have hq := hT.hasBoundaryComplexity_iff_of_subschemeIso k hD hB' e he
   dsimp only
   rw [← hmap]
   rw [show B'.HasBoundaryComplexity = _ from hasBoundaryComplexity_comap_iso a.symm B] at hq

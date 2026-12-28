@@ -108,7 +108,6 @@ variable (k : Type u) [Field k] [X.Over (Spec (.of k))]
 local notation "S" => Spec (CommRingCat.of k)
 local notation "g[" X "]" => (X ↘ S)
 local notation "K(" X ")" => mk (Scheme.canonicalBundle k X 2)
-local notation "Pic(" X ")" => Additive (LineBundleClass X)
 
 variable [PerfectField k] in
 private theorem canonicalBundle_snoc {U : BlowupTower X n Y} {I : Y.IdealSheafData}
@@ -173,21 +172,21 @@ theorem IsClosedPointTower.ncard_boundaryPrimes_add_card_internalBlowupIndices
 /-- The complexity of a reduced anticanonical boundary exceeds the complexity
 of its schematic image by the number of internal steps, even when internal
 and boundary blowups are interleaved. -/
-theorem IsClosedPointTower.exists_hasBoundaryComplexity_of_internalBlowupIndices
-    (hr : Module.rank ℤ (Pic(X)) < Cardinal.aleph0)
+theorem IsClosedPointTower.hasBoundaryComplexity_iff_of_internalBlowupIndices
     {T : BlowupTower X n Y} (hT : IsClosedPointTower X T)
     {B : Y.IdealSheafData} [IsReduced B.subscheme] (hB : B.IsEffectiveCartier) :
     let : Y.Over S := ⟨T.toBase ≫ g[X]⟩
     let : SmoothOfRelativeDimension 2 g[Y] := hT.smoothOfRelativeDimension g[X]
     mk hB.toInvertibleSheaf = K(Y) →
-    ∃ q, (B.map T.toBase).HasBoundaryComplexity q ∧
-      B.HasBoundaryComplexity (q + (T.internalBlowupIndices B).card) := by
+    ∀ q, B.HasBoundaryComplexity (q + (T.internalBlowupIndices B).card) ↔
+      (B.map T.toBase).HasBoundaryComplexity q := by
   intro _ _ hcan
   have : IsNoetherian Y := T.isNoetherian
   have : IsIntegral Y := hT.isIntegral g[X]
   obtain ⟨hD, hcount⟩ := hT.ncard_boundaryPrimes_add_card_internalBlowupIndices k hB hcan
-  exact hT.exists_hasBoundaryComplexity_of_ncard k hr hD.finite_boundaryPrimes
-    hB.finite_boundaryPrimes hcount
+  apply hT.hasBoundaryComplexity_iff_of_encard g[X]
+  rw [← hD.finite_boundaryPrimes.cast_ncard_eq, ← hB.finite_boundaryPrimes.cast_ncard_eq,
+    ← Nat.cast_add, ← Nat.cast_add, hcount]
 
 end Complexity
 
@@ -276,7 +275,7 @@ theorem IsClosedPointTower.isNodalBoundaryTower_of_ncard_boundaryPrimes_eq_add
 closed-point tower to a complexity-zero boundary, provided the image has
 nonnegative complexity. Every step is a nodal blowup of that image, and the
 original boundary is its reduced total transform. -/
-theorem IsClosedPointTower.isNodalBoundaryTower_of_boundaryComplexity_eq_zero
+theorem IsClosedPointTower.isNodalBoundaryTower_of_hasBoundaryComplexity_zero
     {T : BlowupTower X n Y} (hT : IsClosedPointTower X T)
     {B : Y.IdealSheafData} (hB : B.IsEffectiveCartier)
     (hnodal : AtWorstNodalOfRelativeDimensionOne (B.subschemeι ≫ T.toBase ≫ g[X]))
@@ -293,12 +292,9 @@ theorem IsClosedPointTower.isNodalBoundaryTower_of_boundaryComplexity_eq_zero
   have : IsNoetherian X := isNoetherian_of_finiteType g[X]
   let : IsReduced B.subscheme := hnodal.isReduced
   obtain ⟨m, hm⟩ := hnonneg
-  have hr := (hasBoundaryComplexity_iff.mp hm).1
-  obtain ⟨q, hq, hBq⟩ := hT.exists_hasBoundaryComplexity_of_internalBlowupIndices k hr hB hcan
-  have := hm.unique hq
-  have := hzero.unique hBq
+  have := hzero.unique ((hT.hasBoundaryComplexity_iff_of_internalBlowupIndices k hB hcan m).mpr hm)
   have hempty : T.internalBlowupIndices B = ∅ := Finset.card_eq_zero.mp (by omega)
-  exact ⟨(show q = 0 by omega) ▸ hq,
+  exact ⟨(show (m : ℤ) = 0 by omega) ▸ hm,
     hT.isNodalBoundaryTower_of_internalBlowupIndices_eq_empty k hB hnodal hempty hcan⟩
 
 end TauCeti.AlgebraicGeometry.BlowupTower

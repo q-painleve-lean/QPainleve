@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
 
 import QPainleve.AlgebraicGeometry.Blowup.Point.BoundaryPrimes
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Complexity
 
 /-!
 # Boundary complexity under nodal blowups
@@ -61,13 +62,7 @@ theorem hasBoundaryComplexity_comap {f : X ⟶ Spec (.of k)} [SmoothOfRelativeDi
     (hT : IsNodalBoundaryTower D f (𝟙 X) T) :
     (D.comap T.toBase).HasBoundaryComplexity = D.HasBoundaryComplexity := by
   ext q
-  simp only [hasBoundaryComplexity_iff, ← Set.encard_lt_top_iff, Set.ncard_def, Module.finrank,
-    hT.isClosedPointTower.rank_picard f, hT.encard_boundaryPrimes_comap f,
-    Cardinal.add_lt_aleph0_iff, Cardinal.natCast_lt_aleph0, ENat.add_lt_top, ENat.natCast_lt_top,
-    and_true]
-  refine and_congr_right fun hr ↦ and_congr_right fun hn ↦ ?_
-  rw [Cardinal.toNat_add hr Cardinal.natCast_lt_aleph0, Cardinal.toNat_natCast,
-    ENat.toNat_add hn.ne (ENat.natCast_ne_top n), ENat.toNat_natCast]
-  omega
+  simpa using hT.isClosedPointTower.hasBoundaryComplexity_iff_of_encard f
+    (D := D) (B := D.comap T.toBase) (r := 0) (by simpa using hT.encard_boundaryPrimes_comap f) q
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

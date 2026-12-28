@@ -66,18 +66,14 @@ local notation "St[" I "," D "]" => Scheme.Hom.ker (blowupMap I (subschemeι D))
 local instance : SmoothOfRelativeDimension 2 (Plane ↘ S) :=
   Proj.smoothOfRelativeDimension_toSpecCoeff k₀ 2
 
-open TauCeti.SymmetricAlgebra in
 private theorem complexity_drop_of_bisection_replacement
     {X : Scheme} {D : X.IdealSheafData} {A : (Plane).IdealSheafData} {p q : Plane}
     (a : X ≅ (I[p]).blowup) (u : D.subscheme ≅ A.subscheme)
     (hu : u.hom ≫ A.subschemeι = D.subschemeι ≫ a.hom ≫ π[p])
     (hp : IsClosed ({p} : Set Plane)) (hA : A.IsEffectiveCartier) (hD : D.IsEffectiveCartier)
     (hT : IsNodalBoundaryTower A (Plane ↘ S) (𝟙 Plane) T[q]) :
-    ∃ z, (R[A,q]).HasBoundaryComplexity z ∧ D.HasBoundaryComplexity (z + 1) := by
+    ∀ z, D.HasBoundaryComplexity (z + 1) ↔ (R[A,q]).HasBoundaryComplexity z := by
   let : IsNoetherian Plane := isNoetherian_of_finiteType (Plane ↘ S)
-  let : Module.Finite ℤ (Additive (LineBundleClass Plane)) :=
-    Module.Finite.equiv ((LineBundleClass.pullbackEquiv
-      (Pi.basisFun k₀ (Fin 3)).polynomialProjIso).toAdditive.toIntLinearEquiv)
   let hP : IsClosedPointTower Plane T[p] := .snoc .nil p hp rfl
   let B := D.comap a.inv
   obtain ⟨v, hv⟩ := IsClosedImmersion.exists_iso_of_comap_ker a.symm B.subschemeι D.subschemeι
@@ -85,8 +81,7 @@ private theorem complexity_drop_of_bisection_replacement
   have hproj : (v ≪≫ u).hom ≫ A.subschemeι = B.subschemeι ≫ T[p].toBase := by
     rw [Iso.trans_hom, Category.assoc, hu, reassoc_of% hv, Iso.symm_hom,
       Iso.inv_hom_id_assoc, toBase_snoc, toBase_nil, Category.comp_id]
-  have hdrop := hP.exists_hasBoundaryComplexity_of_subschemeIso k₀ (Module.rank_lt_aleph0 _ _)
-    hA (hD.comap a.inv) (v ≪≫ u) hproj
+  have hdrop := hP.hasBoundaryComplexity_iff_of_subschemeIso k₀ hA (hD.comap a.inv) (v ≪≫ u) hproj
   have hkeep := hT.hasBoundaryComplexity_comap
   simp only [toBase_snoc, toBase_nil, Category.comp_id] at hkeep
   rw [hasBoundaryComplexity_radical, hkeep]
@@ -364,7 +359,7 @@ theorem exists_hirzebruch_one_nodal_replacement_of_bisection
       IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T[x] ∧
       IsPullback (π[x]) (e.hom ≫ π[y]) (a.hom ≫ π[p]) (f.hom ≫ π[q]) ∧
       (St[I[y],E]).comap e.hom = R[D,x] ∧
-      (∃ q, E.HasBoundaryComplexity q ∧ D.HasBoundaryComplexity (q + 1)) ∧
+      (∀ q, D.HasBoundaryComplexity (q + 1) ↔ E.HasBoundaryComplexity q) ∧
       ∃ (hE : E.IsEffectiveCartier) (hPre : PrestableFamily (E.subscheme ↘ S)),
         letI := hPre
         LineBundleClass.mk hE.toInvertibleSheaf =

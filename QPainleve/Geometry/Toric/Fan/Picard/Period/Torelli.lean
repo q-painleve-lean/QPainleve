@@ -83,7 +83,7 @@ private theorem exists_toric_iso_of_contracted_boundary
     (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily) v.hom _).mp
       (hover ▸ inferInstanceAs (PrestableFamily overBase[k₀,E.subscheme]))
   let q : PEmpty.{1} → overBase[k₀,F.subscheme].smoothLocus := PEmpty.elim
-  exact F.exists_toric_iso_of_boundaryComplexity_zero k₀ (v.mapNodalCycleNumbering A (q := q))
+  exact F.exists_toric_iso_of_hasBoundaryComplexity_zero k₀ (v.mapNodalCycleNumbering A (q := q))
     b hi hF hcan hzero
 
 section RationalSurfaces

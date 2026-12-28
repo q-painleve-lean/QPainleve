@@ -80,7 +80,7 @@ include hc in
 fan becomes the two summand sections and the two coordinate fibers of a split bundle.
 The isomorphism identifies the boundary ideal and lies over a projective-line
 automorphism over the coefficient field. -/
-theorem exists_split_relativeProj_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
+theorem exists_split_relativeProj_of_hirzebruch_hasBoundaryComplexity_zero (he : 0 ≤ e)
     {D : (X).IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
     (hzero : D.HasBoundaryComplexity 0) :
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
@@ -107,7 +107,8 @@ theorem exists_split_relativeProj_of_hirzebruch_boundaryComplexity_zero (he : 0 
     rw [hdeg, hM, ofMul_toMul, Basis.repr_self]
     simp
   obtain ⟨j, k, hj, hk, hd, y, z, hyz, hy, hz, hB⟩ :=
-    exists_sections_and_fibers_of_hirzebruch_boundaryComplexity_zero K b e hΦ hc r hr he hD hzero hK
+    exists_sections_and_fibers_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ hc r hr
+      he hD hzero hK
   obtain ⟨s, hs, hsK, hrS⟩ := section_of_prime_of_isIso K b e r hr j hj
   obtain ⟨t, ht, htK, hrT⟩ := section_of_prime_of_isIso K b e r hr k hk
   have hDis : Disjoint (Set.range s) (Set.range t) := by
@@ -121,7 +122,7 @@ theorem exists_split_relativeProj_of_hirzebruch_boundaryComplexity_zero (he : 0 
 include hc r hr in
 /-- A reduced anticanonical divisor of complexity zero on a complete regular
 Hirzebruch surface gives a toric pair over the coefficient field, with its actual boundary ideal. -/
-theorem exists_toric_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
+theorem exists_toric_of_hirzebruch_hasBoundaryComplexity_zero (he : 0 ≤ e)
     {D : (X).IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
     (hzero : D.HasBoundaryComplexity 0) :
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
@@ -134,7 +135,8 @@ theorem exists_toric_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
       D.comap f.hom = Ψ.boundaryIdealSheaf K := by
   intro _ hK
   obtain ⟨a, d, g, u, hg, hu, hDu⟩ :=
-    exists_split_relativeProj_of_hirzebruch_boundaryComplexity_zero K b e hΦ hc r hr he hD hzero hK
+    exists_split_relativeProj_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ hc r hr
+      he hD hzero hK
   obtain ⟨Ψ, hΨ, hΨc, _, _, v, hv, hDv⟩ :=
     exists_hirzebruch_model_of_split_twisting K b Φ.lattice a d
   have hfield : u.inv ≫ X ↘ S = π[a,d] ≫ P ↘ S := by

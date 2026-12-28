@@ -206,7 +206,7 @@ theorem exists_hirzebruch_positive_complexity_reduction (he : 0 ≤ e)
           ∃ a : P₁ ≅ f.fiber z, a.hom ≫ f.fiberι z ≫ s = P₁ ↘ S) ∧
         ∃ hE : E.IsEffectiveCartier,
           LineBundleClass.mk hE.toInvertibleSheaf = K[Y] ∧
-          (∃ q, E.HasBoundaryComplexity q ∧ D.HasBoundaryComplexity (q + 1)) ∧
+          (∀ q, D.HasBoundaryComplexity (q + 1) ↔ E.HasBoundaryComplexity q) ∧
           ∃ _ : PrestableFamily (E.subscheme ↘ S),
             Nonempty (Scheme.NodalCycleNumbering
               (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus) (n + 1)) := by

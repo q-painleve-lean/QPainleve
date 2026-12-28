@@ -98,7 +98,7 @@ theorem exists_ordered_anticanonical_contraction_of_nefCone_isometry {n : ℕ}
             hNC.syntomic.locallyOfFinitePresentation
           f.IsOver S ∧ IsModification f ∧ Function.Injective hT.baseCenter ∧
           mk hC.toInvertibleSheaf = K(Z) ∧
-          (∃ q, C.HasBoundaryComplexity q ∧ D.HasBoundaryComplexity (q + n)) ∧
+          (∀ q, D.HasBoundaryComplexity (q + n) ↔ C.HasBoundaryComplexity q) ∧
           C.comap f = F * (hT.ramificationIdealSheafToBase k).comap a.hom ∧
           (∀ j, ∃ q : C.subscheme, C.subschemeι q = hT.baseCenter j ∧
             q ∈ (C.subschemeι ≫ t).smoothLocus) ∧
@@ -120,10 +120,8 @@ theorem exists_ordered_anticanonical_contraction_of_nefCone_isometry {n : ℕ}
   let : SmoothOfRelativeDimension 2 (Z ↘ S) := hsm
   let : Z.IsProjectiveOver k := hproj
   have : IsNoetherian Z := isNoetherian_of_finiteType (Z ↘ S)
-  have : Module.Finite ℤ Pic(Z) := Z.finite_picard_of_isRationalOver k (rational := hrat)
   obtain ⟨hC, hKC, hNC, ht, hp, hq', d, hd⟩ :=
-    hT.internalBlowdown_tower_of_anticanonical_of_iso k (Module.rank_lt_aleph0 _ _) hinj a hover
-      hF homit hN hcanF
+    hT.internalBlowdown_tower_of_anticanonical_of_iso k hinj a hover hF homit hN hcanF
   exact ⟨Z, t, W, T, a, hT, hZ, hproj, hsm, hrat, hC, hNC, hover, hmod, hinj, hKC,
     hq.symm ▸ hq', ht, hp, ⟨d, hd⟩, he⟩
 

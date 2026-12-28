@@ -107,9 +107,10 @@ theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
     Module.Finite.equiv (LineBundleClass.pullbackEquiv e.symm).toAdditive.toIntLinearEquiv
   by_cases hzero : D.HasBoundaryComplexity 0
   · obtain ⟨a, ha, hDa⟩ :=
-      exists_toric_of_projectivePlane_boundaryComplexity_zero K b hi e rfl A hD hcan hzero
+      exists_toric_of_projectivePlane_hasBoundaryComplexity_zero K b hi e rfl A hD hcan hzero
     exact Or.inl ⟨hzero, a, ⟨ha.trans (finiteFanScheme_over K (Φ := Π)).symm⟩, hDa⟩
-  obtain ⟨z, hz⟩ := D.boundaryComplexity_nonneg_of_nodalCycleNumbering hD A
+  obtain ⟨z, hz⟩ :=
+    D.exists_nat_hasBoundaryComplexity_of_nodalCycleNumbering (Module.rank_lt_aleph0 _ _) hD A
   have hne : (z : ℤ) ≠ 0 := fun h ↦ hzero (h ▸ hz)
   refine Or.inr ⟨⟨z, hz, by omega⟩, ?_⟩
   let a₀ := projectivePlaneIso K b hi ≪≫ (Pi.basisFun K (Fin 3)).polynomialProjIso

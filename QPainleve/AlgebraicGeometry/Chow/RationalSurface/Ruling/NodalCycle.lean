@@ -116,7 +116,7 @@ private theorem finite_picard_and_complexity_of_nodal_elementary_transform
     (hR : (R[p,D]).IsEffectiveCartier)
     (hd : d.hom ≫ D'.subschemeι = (R[p,D]).subschemeι ≫ e.hom ≫ (J[q]).blowupToBase) :
     Module.Finite ℤ (Additive (LineBundleClass Y)) ∧
-      (∃ q, D'.HasBoundaryComplexity q ∧ D.HasBoundaryComplexity (q + 1)) := by
+      (∀ q, D.HasBoundaryComplexity (q + 1) ↔ D'.HasBoundaryComplexity q) := by
   have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   have : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have : IsNoetherian Y := isNoetherian_of_finiteType (Y ↘ S)
@@ -134,8 +134,7 @@ private theorem finite_picard_and_complexity_of_nodal_elementary_transform
   have hcomp : (hb ≪≫ d).hom ≫ D'.subschemeι = B.subschemeι ≫ U.toBase := by
     rw [Iso.trans_hom, Category.assoc, hd, ← Category.assoc hb.hom, hbi]
     simp [U, toBase_snoc, toBase_nil, Category.assoc]
-  have hcomplex := hU.exists_hasBoundaryComplexity_of_subschemeIso k (Module.rank_lt_aleph0 _ _)
-    hD' hB (hb ≪≫ d) hcomp
+  have hcomplex := hU.hasBoundaryComplexity_iff_of_subschemeIso k hD' hB (hb ≪≫ d) hcomp
   have hnodal := hT.hasBoundaryComplexity_comap
   simp only [B, ← Iso.symm_hom e, hasBoundaryComplexity_comap_iso, hasBoundaryComplexity_radical]
     at hcomplex
@@ -239,7 +238,7 @@ theorem exists_elementary_transform_of_numbered_nodal_fiber
       ∃ hD' : D'.IsEffectiveCartier,
         LineBundleClass.mk hD'.toInvertibleSheaf = K[Y] ∧
         Module.Finite ℤ (Additive (LineBundleClass Y)) ∧
-        (∃ q, D'.HasBoundaryComplexity q ∧ D.HasBoundaryComplexity (q + 1)) ∧
+        (∀ q, D.HasBoundaryComplexity (q + 1) ↔ D'.HasBoundaryComplexity q) ∧
         ∃ _ : PrestableFamily (D'.subscheme ↘ S),
           Nonempty (Scheme.NodalCycleNumbering
             (Empty.elim : Empty → (D'.subscheme ↘ S).smoothLocus) (n + 1)) := by

@@ -343,8 +343,8 @@ theorem exists_toric_base_of_nodal_tower [IsAlgClosed k] (b : Basis (Fin 2) ℤ 
 
 /-- A pair of boundary complexity zero with a specified toric presentation is itself toric.
 The isomorphism is over the coefficient field and identifies the reduced boundary ideals. -/
-theorem exists_toric_of_boundaryComplexity_zero [IsAlgClosed k] [Nonempty Φ.cones]
-    {X Y : Scheme} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsNoetherian X] [IsIntegral X]
+theorem exists_toric_of_hasBoundaryComplexity_zero [IsAlgClosed k]
+    {X Y : Scheme} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
     {D : X.IdealSheafData} (hzero : D.HasBoundaryComplexity 0)
     {m n : ℕ} {T : BlowupTower X m Y} (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
@@ -357,7 +357,9 @@ theorem exists_toric_of_boundaryComplexity_zero [IsAlgClosed k] [Nonempty Φ.con
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (g : (Ψ.finiteFanScheme k) ≅ X),
       g.hom ≫ X ↘ S = s[Ψ] ∧
         (D.comap g.hom).radical = Ψ.boundaryIdealSheaf k := by
-  have hlen := boundaryComplexity_eq_length_of_toricPresentation k hΦ b s c hc hT e hD
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
+  have hlen := hasBoundaryComplexity_length_of_toricPresentation k hΦ b s c hc hT e hD
   have hn : n = 0 := by exact_mod_cast hlen.unique hzero
   subst n
   revert hD he e

@@ -34,12 +34,12 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 /-- A numbered nodal Cartier cycle on a smooth integral projective surface over an
 algebraically closed field has nonnegative complexity when its Picard group
-is finitely generated. -/
-theorem boundaryComplexity_nonneg_of_nodalCycleNumbering
+has finite rank. -/
+theorem exists_nat_hasBoundaryComplexity_of_nodalCycleNumbering
     {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}}
     [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
-    [Module.Finite ℤ (Additive (LineBundleClass X))]
+    (hr : Module.rank ℤ (Additive (LineBundleClass X)) < Cardinal.aleph0)
     (D : X.IdealSheafData) (hD : D.IsEffectiveCartier)
     [PrestableFamily (D.subscheme ↘ Spec (.of k))]
     {ι : Type v} {p : ι → (D.subscheme ↘ Spec (.of k)).smoothLocus}
@@ -60,13 +60,16 @@ theorem boundaryComplexity_nonneg_of_nodalCycleNumbering
     LinearMap.BilinForm.hasCyclePairings_iff.mpr fun _ _ hij ↦
       A.intersectionBilinForm_boundaryPrime_of_ne hD hij
   have hli := (Chow.intersectionBilinForm k X).linearIndependent_cycle_segment c hpair
-  have hrank := hli.fintype_card_le_finrank
-  rw [Fintype.card_fin] at hrank
+  have hrank := hli.cardinal_lift_le_rank
+  rw [Cardinal.mk_fintype, Fintype.card_fin, Cardinal.lift_natCast,
+    ← Cardinal.cast_toNat_of_lt_aleph0 hr, Cardinal.lift_natCast, Nat.cast_le] at hrank
   have hcard : D.boundaryPrimes.ncard = n := by
     rw [← Nat.card_coe_set_eq, ← Nat.card_congr u, Nat.card_zmod]
   have hfin := Set.finite_coe_iff.mp (Finite.of_equiv _ u)
   refine ⟨Module.finrank ℤ (Additive (LineBundleClass X)) + 2 - n, ?_⟩
-  rw [hasBoundaryComplexity_iff_of_finite hfin, hcard]
+  rw [hasBoundaryComplexity_iff, hcard]
+  refine ⟨hr, hfin, ?_⟩
+  unfold Module.finrank
   omega
 
 end AlgebraicGeometry.Scheme.IdealSheafData

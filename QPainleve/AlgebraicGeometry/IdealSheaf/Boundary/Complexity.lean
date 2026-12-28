@@ -88,19 +88,17 @@ theorem hasBoundaryComplexity_radical (D : X.IdealSheafData) :
 
 universe u v
 
-private theorem eq_natCast_iff_of_lift_eq {a : Cardinal.{u}} {b : Cardinal.{v}}
-    (h : lift.{v} a = lift.{u} b) (n : ℕ) : a = n ↔ b = n := by
-  rw [← lift_eq_natCast_iff.{u, v}, h, lift_eq_natCast_iff]
-
 /-- A Picard equivalence and a bijection of boundary components preserve complexity. -/
-theorem hasBoundaryComplexity_eq_of_picardEquiv (D : X.IdealSheafData) {E : Y.IdealSheafData}
+theorem hasBoundaryComplexity_eq_of_picardEquiv {X : Scheme.{u}} {Y : Scheme.{v}}
+    (D : X.IdealSheafData) {E : Y.IdealSheafData}
     (e : Additive (LineBundleClass X) ≃ₗ[ℤ] Additive (LineBundleClass Y))
     (σ : D.boundaryPrimes ≃ E.boundaryPrimes) :
     D.HasBoundaryComplexity = E.HasBoundaryComplexity := by
-  funext q
+  ext q
   unfold HasBoundaryComplexity
-  simp only [eq_natCast_iff_of_lift_eq e.lift_rank_eq,
-    eq_natCast_iff_of_lift_eq (lift_mk_eq'.mpr ⟨σ⟩)]
+  refine exists_congr fun r ↦ exists_congr fun n ↦ ?_
+  rw [← lift_eq_natCast_iff.{u + 1, v + 1}, e.lift_rank_eq, lift_eq_natCast_iff,
+    ← lift_eq_natCast_iff.{u, v}, lift_mk_eq'.mpr ⟨σ⟩, lift_eq_natCast_iff]
 
 /-- Pullback along a scheme isomorphism preserves complexity. -/
 @[simp]

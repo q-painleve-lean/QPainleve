@@ -42,13 +42,13 @@ local notation "S" => Spec (CommRingCat.of k)
 local notation "K[" X "]" => mk (Scheme.canonicalBundle k X 2)
 
 variable {X : Scheme.{u}} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
-  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] [Module.Finite ℤ (Additive (LineBundleClass X))]
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
 /-- A complexity-zero anticanonical cycle descends along a specified closed-point
 tower to a numbered anticanonical cycle of complexity zero. Every step of the
 tower is nodal for the image boundary, and its reduced total transform is the
 given boundary under the comparison isomorphism. -/
-theorem exists_numbering_of_boundaryComplexity_eq_zero_of_iso
+theorem exists_numbering_of_hasBoundaryComplexity_zero_of_iso
     {Y Z : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y} (hT : IsClosedPointTower X T)
     [Z.Over S] [SmoothOfRelativeDimension 2 (Z ↘ S)]
     (e : Z ≅ Y) {f : Z ⟶ X} [f.IsOver S] (he : e.hom ≫ T.toBase = f)
@@ -70,7 +70,6 @@ theorem exists_numbering_of_boundaryComplexity_eq_zero_of_iso
     hT.exists_numbering_of_anticanonical_boundary_tower_blowdown_of_iso e he hB A hcan
   let := hpre
   let := hl
-  have hnonneg := (B.map f).boundaryComplexity_nonneg_of_nodalCycleNumbering hD C
   let : Y.Over S := ⟨T.toBase ≫ X ↘ S⟩
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension (X ↘ S)
   have hover : e.inv ≫ Z ↘ S = T.toBase ≫ X ↘ S := by
@@ -92,8 +91,13 @@ theorem exists_numbering_of_boundaryComplexity_eq_zero_of_iso
   rw [hover] at hN'
   have hzero' : B'.HasBoundaryComplexity 0 :=
     (hasBoundaryComplexity_comap_iso e.symm B).symm ▸ hzero
+  have : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
+  have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
+  have hr := (hasBoundaryComplexity_iff.mp hzero').1
+  rw [hT.rank_picard (X ↘ S), Cardinal.add_lt_aleph0_iff] at hr
+  have hnonneg := (B.map f).exists_nat_hasBoundaryComplexity_of_nodalCycleNumbering hr.1 hD C
   obtain ⟨hz, hnodal, htotal⟩ :=
-    hT.isNodalBoundaryTower_of_boundaryComplexity_eq_zero k hB' hN' hzero'
+    hT.isNodalBoundaryTower_of_hasBoundaryComplexity_zero k hB' hN' hzero'
       (hmap.symm ▸ hnonneg) hcan'
   rw [hmap] at hz hnodal htotal
   refine ⟨hnodal, ?_, hz, hD, hpre, hcanD, l, hl, C, g, hg, hsub⟩

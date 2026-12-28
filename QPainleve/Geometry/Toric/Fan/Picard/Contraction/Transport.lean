@@ -125,7 +125,7 @@ theorem exists_transported_toric_contraction_of_nefCone_isometry
   have hcomplex : D.HasBoundaryComplexity n := by
     rw [← hasBoundaryComplexity_comap_iso a.symm, Iso.symm_hom,
       hasBoundaryComplexity_eq_of_support_eq hbound]
-    exact boundaryComplexity_internalBlowupTower k hΦ b s c hc
+    exact hasBoundaryComplexity_internalBlowupTower k hΦ b s c hc
   -- The model identification and its boundary comparison depend on the tower.
   revert a ha hbound
   rw [internalBlowupTower_eq_alongBoundary]
@@ -148,9 +148,7 @@ theorem exists_transported_toric_contraction_of_nefCone_isometry
       hcanD hcanF hN _ hE hdis hinternal σ e hnef hσ
   refine ⟨Z, t, W, U, d, hU, hZ, hproj, hsm, hrat, hC, hNC, hover, hmod, hinj, hK, ?_,
     hpole, hcenters, hboundary, fun j ↦ ?_⟩
-  · obtain ⟨q, hCq, hDq⟩ := hq
-    have := hcomplex.unique hDq
-    exact (show q = 0 by omega) ▸ hCq
+  · exact (hq 0).mp (by simpa using hcomplex)
   · simpa only [hclass j] using he j
 
 end TauCeti.Toric.Fan

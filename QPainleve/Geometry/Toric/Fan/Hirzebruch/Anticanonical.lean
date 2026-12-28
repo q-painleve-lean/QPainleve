@@ -141,7 +141,7 @@ local notation "canonicalClass" =>
 
 omit [IsAlgClosed K] in
 include b e hΦ r hr in
-private theorem card_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero
+private theorem card_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero
     {D : (X).IdealSheafData} [Fintype D.boundaryPrimes] (hzero : D.HasBoundaryComplexity 0) :
     Fintype.card D.boundaryPrimes = 4 := by
   have hzero := hzero.eq
@@ -180,7 +180,7 @@ has two components of fiber class and two of classes S and S + eF, where S
 is the section of square -e and F is the fiber class. The latter two components
 are disjoint. For positive index e, the component of class S is the invariant
 negative section. -/
-theorem exists_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
+theorem exists_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero (he : 0 ≤ e)
     {D : (X).IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
     (hzero : D.HasBoundaryComplexity 0) :
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
@@ -202,7 +202,7 @@ theorem exists_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ 
   let p := D.boundaryPrimeEmbedding
   let a (j : D.boundaryPrimes) := (C).repr (P (p j)) 0
   let d (j : D.boundaryPrimes) := (C).repr (P (p j)) 1
-  have hcard := card_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero K b e hΦ r hr hzero
+  have hcard := card_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ r hr hzero
   have hsums (j : Fin 2) := sum_hirzebruch_boundary_prime_coordinates K b e hΦ hc r hr hD hK j
   have hsection (j : D.boundaryPrimes) (hj : a j < e * d j) : p j = S₀ :=
     eq_section_of_hirzebruch_fiber_coeff_lt K b e hΦ r hr hc (p j) hj
@@ -253,7 +253,7 @@ theorem exists_ruling_fiber_pair_of_hirzebruch_boundary
   let := hΦ.uniqueFactorizationMonoid_stalk K
   let : Fintype D.boundaryPrimes := hD.finite_boundaryPrimes.fintype
   let p := D.boundaryPrimeEmbedding
-  have hcard := card_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero K b e hΦ r hr hzero
+  have hcard := card_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ r hr hzero
   let V : Finset D.boundaryPrimes := (Finset.univ.erase s).erase t
   have htV : t ∈ (Finset.univ.erase s : Finset D.boundaryPrimes) := by simp [hst.symm]
   have hV : V.card = 2 := by simp [V, Finset.card_erase_of_mem, htV, hcard]
@@ -303,7 +303,7 @@ include hΦ hc in
 is the sum of two disjoint sections and two distinct fibers of the character
 ruling. The sections map isomorphically to the projective line, and the
 decomposition holds for the ideal sheaves of the scheme-theoretic fibers. -/
-theorem exists_sections_and_fibers_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
+theorem exists_sections_and_fibers_of_hirzebruch_hasBoundaryComplexity_zero (he : 0 ≤ e)
     {D : (X).IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
     (hzero : D.HasBoundaryComplexity 0) :
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
@@ -322,7 +322,7 @@ theorem exists_sections_and_fibers_of_hirzebruch_boundaryComplexity_zero (he : 0
   let := hSmooth
   let p := D.boundaryPrimeEmbedding
   obtain ⟨s, t, hst, hs, ht, hf, hdisj, -⟩ :=
-    Φ.exists_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero K b e hΦ hc r hr he hD hzero hK
+    Φ.exists_boundaryPrimes_of_hirzebruch_hasBoundaryComplexity_zero K b e hΦ hc r hr he hD hzero hK
   refine ⟨s, t, isIso_hirzebruch_ruling_prime_of_degree_one K b e hΦ hc r hr (p s) ?_,
     isIso_hirzebruch_ruling_prime_of_degree_one K b e hΦ hc r hr (p t) ?_, hdisj,
     exists_ruling_fiber_pair_of_hirzebruch_boundary K b e hΦ hc r hr hD hzero hst hf⟩

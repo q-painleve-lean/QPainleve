@@ -124,14 +124,14 @@ private theorem hasToricPresentation_of_hirzebruch
     let : IsIntegral X[Φ] := hRat.isIntegral_of_smooth
     let : Module.Finite ℤ (Additive (LineBundleClass X[Φ])) :=
       Module.Finite.of_basis (Φ.hirzebruchPicardBasis k₀ d (k : ℤ) hΦ r hr)
-    exact D.boundaryComplexity_nonneg_of_nodalCycleNumbering hD A
+    exact D.exists_nat_hasBoundaryComplexity_of_nodalCycleNumbering (Module.rank_lt_aleph0 _ _) hD A
   induction l generalizing Φ d k n ι with
   | zero =>
     have hzero : D.HasBoundaryComplexity 0 := by simpa using hl
     let : IsReduced D.subscheme :=
       (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := D.subscheme ↘ S)).isReduced
     obtain ⟨Ψ, hΨ, hcΨ, e, he, hE⟩ :=
-      exists_toric_of_hirzebruch_boundaryComplexity_zero k₀ d (k : ℤ) hΦ hc r hr
+      exists_toric_of_hirzebruch_hasBoundaryComplexity_zero k₀ d (k : ℤ) hΦ hc r hr
         (Int.natCast_nonneg k) hD hzero hK
     exact hasToricPresentation_of_toric_boundary b hΨ hcΨ e
       (he.trans (finiteFanScheme_over k₀ (Φ := Ψ))) hE
@@ -168,11 +168,9 @@ private theorem hasToricPresentation_of_hirzebruch
     let : NeZero m := hm
     have hover : e.hom ≫ Y ↘ S = X[Ψ] ↘ S := he.trans (finiteFanScheme_over k₀ (Φ := Ψ)).symm
     -- Complexity is unchanged by the new model and drops strictly under the link.
-    obtain ⟨z, hz, hz'⟩ := hdrop
     have hnext : (E.comap e.hom).HasBoundaryComplexity l := by
-      have := hl.unique hz'
-      rw [hasBoundaryComplexity_comap_iso, show (l : ℤ) = z by omega]
-      exact hz
+      rw [hasBoundaryComplexity_comap_iso]
+      exact (hdrop l).mp (by simpa using hl)
     let : SmoothOfRelativeDimension 2 (X[Ψ] ↘ S) := smoothOfRelativeDimension_two k₀ hΨ b
     have hEp := (ih hΨ hcΨ b k' r' hr' C hE' hK' hnext).of_comap_iso
       (e := e.symm) (by rw [Iso.symm_hom, ← hover, Iso.inv_hom_id_assoc])

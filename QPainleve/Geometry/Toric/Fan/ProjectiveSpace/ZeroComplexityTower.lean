@@ -55,7 +55,7 @@ closed-point tower with projective-plane base is toric. The base comparison
 identifies the schematic image with the coordinate triangle. The comparison
 at the top identifies the boundary ideal, and the entire projection is the
 morphism of the resulting fan subdivision. -/
-theorem exists_toric_of_projectivePlane_tower_boundaryComplexity_zero
+theorem exists_toric_of_projectivePlane_tower_hasBoundaryComplexity_zero
     (p : X ≅ Proj 𝒜) (hp : p.hom ≫ Proj.toSpecCoeff 𝒜 = X ↘ S)
     (hT : IsClosedPointTower X T) (e : Z ≅ Y) {f : Z ⟶ X} [f.IsOver S]
     (he : e.hom ≫ T.toBase = f) (hB : B.IsEffectiveCartier)
@@ -85,15 +85,13 @@ theorem exists_toric_of_projectivePlane_tower_boundaryComplexity_zero
       (smoothOfRelativeDimension_isStableUnderBaseChange 2).respectsIso
     rw [← hd, MorphismProperty.cancel_left_of_respectsIso (@SmoothOfRelativeDimension 2)]
     infer_instance
-  let : Module.Finite ℤ (Additive (LineBundleClass X)) :=
-    Module.Finite.of_surjective _ (pullbackEquiv d).toAdditive.toIntLinearEquiv.surjective
   obtain ⟨hU, htotal, hzeroD, hD, hpre, hcanD, l, hl, C, -, -, -⟩ :=
-    hT.exists_numbering_of_boundaryComplexity_eq_zero_of_iso e he hB A hcan hzero
+    hT.exists_numbering_of_hasBoundaryComplexity_zero_of_iso e he hB A hcan hzero
   let := hpre
   let := hl
   let Φ := projectiveSpace b hi
   let hc := isComplete_projectiveSpace b hi
-  obtain ⟨q, hq, hBq⟩ := exists_toric_of_projectivePlane_boundaryComplexity_zero k
+  obtain ⟨q, hq, hBq⟩ := exists_toric_of_projectivePlane_hasBoundaryComplexity_zero k
     b hi d.symm (B.map f).over_eq_subschemeι_comp C hD hcanD hzeroD
   have hsupport := congrArg Scheme.IdealSheafData.support hBq
   obtain ⟨Ψ, hreg, hc', H, t, ht, htD⟩ :=

@@ -168,7 +168,7 @@ private theorem planeCycle_support
   simp only [Finset.prod_map, coe_support_prod, coe_support_vanishingIdeal, Closeds.coe_mk,
     p, Function.Embedding.trans_apply, Equiv.toEmbedding_apply, coe_boundaryPrimeEmbedding]
 
-private theorem exists_toric_of_standardPlane_boundaryComplexity_zero
+private theorem exists_toric_of_standardPlane_hasBoundaryComplexity_zero
     {N W : Type} [AddCommGroup N] [AddCommGroup W] [Module ℝ W]
     {i : N →+ W} (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
     {n : ℕ} [NeZero n] (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme) a n)
@@ -228,7 +228,7 @@ private theorem exists_toric_of_standardPlane_boundaryComplexity_zero
 /-- A complexity-zero anticanonical cycle on a surface isomorphic to the
 projective plane is the boundary of the projective-space fan. The returned
 isomorphism is over the ground field and identifies the boundary ideals. -/
-theorem exists_toric_of_projectivePlane_boundaryComplexity_zero
+theorem exists_toric_of_projectivePlane_hasBoundaryComplexity_zero
     {N W : Type} [AddCommGroup N] [AddCommGroup W] [Module ℝ W]
     {i : N →+ W} (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
     {X : Scheme} [X.Over S] [SmoothOfRelativeDimension 2 (X ↘ S)]
@@ -266,7 +266,7 @@ theorem exists_toric_of_projectivePlane_boundaryComplexity_zero
     rw [← hE.pullback_mk_toInvertibleSheaf hF, hcan, pullback_mk, mk_pullback_canonicalBundle]
   have hzeroF : F.HasBoundaryComplexity 0 := (hasBoundaryComplexity_comap_iso e E).symm ▸ hzero
   obtain ⟨f, hf, hFf⟩ :=
-    exists_toric_of_standardPlane_boundaryComplexity_zero k b hi B hF hcanF hzeroF
+    exists_toric_of_standardPlane_hasBoundaryComplexity_zero k b hi B hF hcanF hzeroF
   refine ⟨f ≪≫ e, ?_, ?_⟩
   · rw [Iso.trans_hom, Category.assoc, CategoryTheory.comp_over e.hom S, hf]
   · rw [Iso.trans_hom, comap_comp]
