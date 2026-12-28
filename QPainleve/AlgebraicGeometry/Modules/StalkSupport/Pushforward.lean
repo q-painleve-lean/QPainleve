@@ -47,11 +47,13 @@ absence of a global trivialization. -/
   rw [mem_stalkSupport]
   exact (nonempty_linearEquiv_stalk_of_isInvertible M x).some.injective.nontrivial
 
-/-- The support of a line on a closed subscheme is its entire image. -/
-theorem stalkSupport_eq_range {M : Y.Modules} (i : X ⟶ Y) [IsClosedImmersion i]
-    (L : InvertibleSheaf X) (e : M ≅ (pushforward i).obj L.obj) :
+/-- Pushing a line along a closed embedding of underlying spaces
+gives a module supported on its entire image. -/
+theorem stalkSupport_eq_range {M : Y.Modules} (i : X ⟶ Y)
+    (hi : Topology.IsClosedEmbedding i) (L : InvertibleSheaf X)
+    (e : M ≅ (pushforward i).obj L.obj) :
     M.stalkSupport = Set.range i := by
-  rw [stalkSupport_eq_of_iso e, stalkSupport_pushforward i i.isClosedEmbedding,
+  rw [stalkSupport_eq_of_iso e, stalkSupport_pushforward i hi,
     stalkSupport_eq_univ_of_isInvertible, Set.image_univ]
 
 end AlgebraicGeometry.Scheme.Modules

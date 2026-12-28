@@ -89,7 +89,8 @@ theorem finite_support_of_geometric_graph_lines
   intro K _ _ g
   obtain ⟨σ, L, ⟨e⟩⟩ := h K g
   have := isClosedImmersion_of_comp_eq_id _ σ.section_ σ.id
-  rw [stalkSupport_eq_range σ.section_ L e, Set.exists_eq_singleton_iff_nonempty_subsingleton]
+  rw [stalkSupport_eq_range σ.section_ σ.section_.isClosedEmbedding L e,
+    Set.exists_eq_singleton_iff_nonempty_subsingleton]
   exact ⟨Set.range_nonempty _, Set.subsingleton_range _⟩
 
 end AlgebraicGeometry.Scheme.Modules
