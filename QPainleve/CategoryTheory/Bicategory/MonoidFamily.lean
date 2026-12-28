@@ -9,6 +9,7 @@ public import QPainleve.CategoryTheory.Monoidal.Mod.BaseChange
 public import TauCeti.CategoryTheory.Bicategory.Functor.Cat.Monoidal
 public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete
 public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.Pseudo
+import TauCeti.CategoryTheory.Bicategory.Functor.Cat
 
 /-!
 # Modules over a family of monoid objects
@@ -71,6 +72,8 @@ variable {F} (A : MonoidFamily F)
 
 /-- Pull a module along a base arrow, using the specified map on scalars. -/
 abbrev reindex (f : X ⟶ Y) : Mod (F.obj X) (A.obj X).X ⥤ Mod (F.obj Y) (A.obj Y).X :=
+  letI : IsMonHom (N := (F.map f).toFunctor.obj (A.obj X).X) (A.map f).hom :=
+    (A.map f).isMonHom_hom
   Mod.baseChange (F.map f).toFunctor (A.map f).hom
 
 /-- Composition with any specified representative of the composite. -/
@@ -86,6 +89,8 @@ variable [F.HasMonoidalComparisons]
 def reindexId (X : LocallyDiscrete B) : A.reindex (𝟙 X) ≅ 𝟭 _ := by
   let e : (F.map (𝟙 X)).toFunctor ≅ 𝟭 (F.obj X) := Cat.Hom.toNatIso (F.mapId X)
   letI : NatTrans.IsMonoidal e.hom := HasMonoidalComparisons.mapId (F := F) X
+  letI : IsMonHom (N := (F.map (𝟙 X)).toFunctor.obj (A.obj X).X) (A.map (𝟙 X)).hom :=
+    (A.map (𝟙 X)).isMonHom_hom
   exact Mod.baseChangeId (A.map (𝟙 X)).hom e (A.map_id X)
 
 /-- The composition comparison is induced by that of the underlying objects. -/
@@ -99,6 +104,12 @@ def reindexComp (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g = k) :
     subst k
     rw [mapComp'_eq_mapComp]
     exact HasMonoidalComparisons.mapComp (F := F) f g
+  letI : IsMonHom (N := (F.map f).toFunctor.obj (A.obj X).X) (A.map f).hom :=
+    (A.map f).isMonHom_hom
+  letI : IsMonHom (N := (F.map g).toFunctor.obj (A.obj Y).X) (A.map g).hom :=
+    (A.map g).isMonHom_hom
+  letI : IsMonHom (N := (F.map k).toFunctor.obj (A.obj X).X) (A.map k).hom :=
+    (A.map k).isMonHom_hom
   exact Mod.baseChangeComp (A.map f).hom (A.map g).hom (A.map k).hom e (A.map_comp' f g k w)
 
 @[simp] theorem reindexId_hom_app_hom (M : Mod (F.obj X) (A.obj X).X) :
@@ -146,12 +157,16 @@ transition functors reduce to internal modules and restriction of scalars. -/
       erw [Mod.comp_hom, reindexComp_hom_app_hom, Mod.id_hom]
       change (F.compIso (𝟙 _) f f (Category.id_comp f) M.X).hom ≫
         (F.map f.toLoc).toFunctor.map ((A.reindexId _).hom.app M).hom = 𝟙 _
-      rw [reindexId_hom_app_hom, compIso_id_comp_hom, ← idIso_hom, ← Functor.map_comp,
-        Iso.inv_hom_id, Functor.map_id])
+      rw [reindexId_hom_app_hom]
+      have h := F.mapComp'_hom_app_comp_map_mapId'_hom_app (𝟙 _) rfl f.toLoc M.X
+      rw [mapId'_eq_mapId] at h
+      exact h)
     (fun f M ↦ by
       apply Mod.hom_ext
       erw [Mod.comp_hom, reindexComp_hom_app_hom, reindexId_hom_app_hom, Mod.id_hom]
-      exact (congrArg (· ≫ _) (F.compIso_comp_id_hom f M.X)).trans (Iso.inv_hom_id _))
+      have h := F.mapComp'_hom_app_comp_mapId'_hom_app (𝟙 _) rfl f.toLoc M.X
+      rw [mapId'_eq_mapId] at h
+      exact h)
 
 /-- The fibre is the category of all internal left modules. -/
 @[simp] theorem modules_obj (X : LocallyDiscrete B) :

@@ -66,7 +66,7 @@ theorem twistedTotalBaseChange_id (X : C) :
     (twistedTotalBaseChange (a X) (a X) (h (𝟙 X)) (D.map (𝟙 X))).hom ≫
       ((overDiagram S).mapId (.mk (op X))).hom.toNatTrans.app (twistedTotal (D.weight X) (a X)).X =
         𝟙 _ := by
-  apply twistedTotal_hom_ext (L := D.weight X) (a X)
+  apply GradedObject.total_hom_ext (X := (twist (D.weight X) (a X)).gradedMon.X)
   intro m
   erw [overDiagram_mapId_hom_app,
     ιTwistedTotal_baseChange_assoc (a X) (a X) (h (𝟙 X)) (D.map (𝟙 X)),
@@ -81,7 +81,7 @@ theorem twistedTotalBaseChange_comp {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) :
         (twistedTotal (D.weight Z) (a Z)).X =
       (twistedTotalBaseChange (a Y) (a X) (h f) (D.map f)).hom ≫
         (pullback (S.map f)).map (twistedTotalBaseChange (a Z) (a Y) (h g) (D.map g)).hom := by
-  apply twistedTotal_hom_ext (L := D.weight X) (a X)
+  apply GradedObject.total_hom_ext (X := (twist (D.weight X) (a X)).gradedMon.X)
   intro m
   erw [overDiagram_mapComp_hom_app,
     ιTwistedTotal_baseChange_assoc (a Z) (a X) (h (f ≫ g)) (D.map (f ≫ g)),

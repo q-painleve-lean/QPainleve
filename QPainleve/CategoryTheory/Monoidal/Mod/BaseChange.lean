@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.CategoryTheory.Monoidal.Mod.Map
+import TauCeti.CategoryTheory.Monoidal.Mod.OfMap
 
 /-!
 # Comparing base changes of internal modules
@@ -20,14 +21,6 @@ public noncomputable section
 
 open CategoryTheory MonoidalCategory Functor.LaxMonoidal
 open scoped CategoryTheory.Obj
-
-/-- A bundled map to a transported monoid gives a scalar map to the
-underlying transported object, with its induced monoid structure. -/
-instance CategoryTheory.Mon.Hom.isMonHom_mapMon {C D : Type*} [Category* C] [Category* D]
-    [MonoidalCategory C] [MonoidalCategory D] {F : C ⥤ D} [F.LaxMonoidal]
-    {A : Mon C} {B : Mon D} (a : B ⟶ F.mapMon.obj A) :
-    IsMonHom (N := F.obj A.X) a.hom :=
-  a.isMonHom_hom
 
 namespace CategoryTheory.Mod
 
@@ -54,13 +47,15 @@ comparison and the image of the original action. -/
   exact (scalarRestriction_smul a ((F.mapMod A).obj M).X).trans
     (congrArg (a ▷ F.obj M.X ≫ ·) (F.mapMod_obj_smul A M))
 
-omit [MonObj A] [MonObj B] [IsMonHom a] [IsMonHom b] in
+omit [MonObj B] [IsMonHom a] [IsMonHom b] in
 private theorem intertwine (t : F ⟶ G) [NatTrans.IsMonoidal t] (h : a ≫ t.app A = b)
-    {X : C} (w : A ⊗ X ⟶ X) :
-    (a ▷ F.obj X ≫ μ F A X ≫ F.map w) ≫ t.app X =
-      B ◁ t.app X ≫ b ▷ G.obj X ≫ μ G A X ≫ G.map w := by
-  rw [Category.assoc, Category.assoc, t.naturality, NatTrans.IsMonoidal.tensor_assoc,
-    whiskerRight_comp_tensorHom_assoc, h, tensorHom_def', Category.assoc]
+    (M : Mod C A) :
+    (a ▷ F.obj M.X ≫ μ F A M.X ≫ F.map (ModObj.smul (M := A) (X := M.X))) ≫ t.app M.X =
+      B ◁ t.app M.X ≫ b ▷ G.obj M.X ≫ μ G A M.X ≫ G.map (ModObj.smul (M := A) (X := M.X)) := by
+  have ht := t.tensorHom_app_comp_smul (hFX := F.modObjObj A M.X) (hGX := G.modObjObj A M.X)
+    (F.mapMod_obj_smul A M) (G.mapMod_obj_smul A M)
+  erw [Functor.mapMod_obj_smul, Functor.mapMod_obj_smul] at ht
+  rw [Category.assoc, ← ht, whiskerRight_comp_tensorHom_assoc, h, tensorHom_def', Category.assoc]
 
 variable (e : F ≅ G) [NatTrans.IsMonoidal e.hom] (h : a ≫ e.hom.app A = b)
 
@@ -68,7 +63,7 @@ variable (e : F ≅ G) [NatTrans.IsMonoidal e.hom] (h : a ≫ e.hom.app A = b)
 def baseChangeIso : baseChange F a ≅ baseChange G b :=
   NatIso.ofComponents (fun M ↦ Mod.mkIso (e.app M.X) (by
     erw [baseChange_smul, baseChange_smul]
-    exact intertwine a b e.hom h (ModObj.smul (M := A) (X := M.X))))
+    exact intertwine a b e.hom h M))
     (fun f ↦ hom_ext _ _ (by
       erw [comp_hom, comp_hom, mkIso_hom_hom, mkIso_hom_hom]
       exact e.hom.naturality f.hom))
@@ -96,7 +91,7 @@ variable {F : C ⥤ C} [F.LaxMonoidal] (a : A ⟶ F.obj A) [IsMonHom a]
 def baseChangeId : baseChange F a ≅ 𝟭 (Mod C A) :=
   NatIso.ofComponents (fun M ↦ Mod.mkIso (e.app M.X) (by
     erw [baseChange_smul]
-    have H := intertwine a (𝟙 A) e.hom h (ModObj.smul (M := A) (X := M.X))
+    have H := intertwine a (𝟙 A) e.hom h M
     simpa only [Functor.id_obj, Functor.id_map, id_μ, id_whiskerRight, Category.id_comp] using! H))
     (fun f ↦ hom_ext _ _ (by
       erw [comp_hom, comp_hom, mkIso_hom_hom, mkIso_hom_hom]
@@ -128,7 +123,7 @@ variable {F : C ⥤ D} {G : D ⥤ E} {H : C ⥤ E}
 def baseChangeComp : baseChange H c ≅ baseChange F a ⋙ baseChange G b :=
   NatIso.ofComponents (fun M ↦ Mod.mkIso (e.app M.X) (by
     erw [baseChange_smul c, baseChange_smul b ((baseChange F a).obj M), baseChange_smul a]
-    have t := intertwine c (b ≫ G.map a) e.hom h (ModObj.smul (M := A) (X := M.X))
+    have t := intertwine c (b ≫ G.map a) e.hom h M
     change (c ▷ H.obj M.X ≫ μ H A M.X ≫ H.map (ModObj.smul (M := A) (X := M.X))) ≫
       e.hom.app M.X = R ◁ e.hom.app M.X ≫ b ▷ G.obj (F.obj M.X) ≫ μ G B (F.obj M.X) ≫
         G.map (a ▷ F.obj M.X ≫ μ F A M.X ≫ F.map (ModObj.smul (M := A) (X := M.X)))

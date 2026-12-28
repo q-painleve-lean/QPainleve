@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Family.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Pullback.Triangle
+import TauCeti.CategoryTheory.Bicategory.Functor.Cat
 
 /-!
 # Varying the base of a fixed family of weight spaces
@@ -14,7 +14,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Pullback.Triangle
 
 public noncomputable section
 
-open CategoryTheory Limits TauCeti
+open CategoryTheory Limits Opposite TauCeti TauCeti.AlgebraicGeometry.Descent
 
 universe u
 
@@ -33,12 +33,23 @@ weights is induced by the commuting triangle of maps to the vertex. -/
   monoidal _ := by infer_instance
   map_id X m := by
     simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.associator_inv_app,
-      Category.comp_id]
-    exact pullbackTriangle_id (S.map_id X) (p.w (𝟙 X)) _
-  map_comp f g m := by
+      Functor.comp_obj, Category.comp_id]
+    have H := modulesPseudofunctor.mapComp'_hom_app_comp_mapId'_hom_app
+      (S.map (𝟙 X)).op.toLoc (by rw [S.map_id]; rfl) (p.ι.app X).op.toLoc (L.obj ⟨m⟩)
+    exact (congrArg₂ (· ≫ ·)
+      (modulesPseudofunctor_mapComp'_hom_toNatTrans_app (p.ι.app X) (S.map (𝟙 X))
+        (p.ι.app X) (p.w (𝟙 X)) (L.obj ⟨m⟩))
+      (modulesPseudofunctor_mapId'_hom_app (S.map (𝟙 X)) (S.map_id X)
+        ((pullback (p.ι.app X)).obj (L.obj ⟨m⟩)))).symm.trans H
+  map_comp {X Y Z} f g m := by
     simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.associator_inv_app,
-      Category.comp_id]
-    exact pullbackTriangle_comp (S.map_comp f g).symm (p.w f) (p.w g) (p.w (f ≫ g)) _
+      Functor.comp_obj, Category.comp_id]
+    generalize_proofs
+    generalize S.map (f ≫ g) = k, p.ι.app X = r, p.ι.app Y = q at *
+    subst k r q
+    simp only [pullbackCongr, eqToIso_refl, Iso.refl_inv, NatTrans.id_app, Category.id_comp,
+      pullbackComp_inv_app_comp_pullback_map_pullbackComp_inv_app, Category.assoc]
+    simp
 
 @[simp] theorem ofCocone_weight (X : C) :
     (ofCocone p L).weight X = L ⋙ pullback (p.ι.app X) := rfl

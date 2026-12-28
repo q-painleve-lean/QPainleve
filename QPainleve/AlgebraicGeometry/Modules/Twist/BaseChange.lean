@@ -33,11 +33,6 @@ variable {M : Type} [AddMonoid M] [DecidableEq M] {X Y : Scheme.{u}}
     {f : X ⟶ Y} (h : ∀ i j, f.appTop (a i j) = (b i j : Γ(X, ⊤)))
     (τ : K ⟶ L ⋙ pullback f) [NatTrans.IsMonoidal τ]
 
-/-- Maps out of a twisted direct sum are determined by their homogeneous parts. -/
-theorem twistedTotal_hom_ext {Z : Y.Modules} {p q : (twistedTotal L a).X ⟶ Z}
-    (w : ∀ m, ιTwistedTotal L a m ≫ p = ιTwistedTotal L a m ≫ q) : p = q :=
-  GradedObject.total_hom_ext (X := (twist L a).gradedMon.X) w
-
 /-- The algebra map to the pulled-back algebra induced by a change of weights. -/
 def twistedTotalBaseChange :
     twistedTotal K b ⟶ (pullback f).mapMon.obj (twistedTotal L a) :=
@@ -68,7 +63,8 @@ theorem eq_twistedTotalBaseChange_iff
       τ.app ⟨m⟩ ≫ (pullback f).map (ιTwistedTotal L a m) := by
   refine ⟨fun hp m ↦ hp.symm ▸ ιTwistedTotal_baseChange a b h τ m, fun hp ↦ ?_⟩
   ext1
-  exact twistedTotal_hom_ext b fun m ↦ (hp m).trans (ιTwistedTotal_baseChange a b h τ m).symm
+  exact GradedObject.total_hom_ext (X := (twist K b).gradedMon.X) fun m ↦
+    (hp m).trans (ιTwistedTotal_baseChange a b h τ m).symm
 
 /-- The inverse on a pulled-back weight is the inverse weight map. -/
 @[simp] theorem map_ιTwistedTotal_baseChange_inv [IsIso τ] (m : M) :
@@ -89,6 +85,8 @@ theorem eq_twistedTotalBaseChange_iff
 /-- The action of a new weight is the old homogeneous action pulled back
 and precomposed with the map on that weight. -/
 @[reassoc] theorem ιTwistedTotal_baseChange_smul (m : M) (W : Mod Y.Modules (twistedTotal L a).X) :
+    letI : IsMonHom (N := (pullback f).obj (twistedTotal L a).X)
+      (twistedTotalBaseChange a b h τ).hom := (twistedTotalBaseChange a b h τ).isMonHom_hom
     let V := (Mod.baseChange (pullback f) (twistedTotalBaseChange a b h τ).hom).obj W
     ιTwistedTotal K b m ▷ V.X ≫ ModObj.smul (M := (twistedTotal K b).X) (X := V.X) =
       τ.app ⟨m⟩ ▷ (pullback f).obj W.X ≫ μ (pullback f) (L.obj ⟨m⟩) W.X ≫
