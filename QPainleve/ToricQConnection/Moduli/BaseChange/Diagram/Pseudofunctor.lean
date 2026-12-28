@@ -81,6 +81,16 @@ its period and labelled centre coordinates. -/
     (fun f X ↦ extend_id_comp o hN v d f X)
     (fun f X ↦ extend_comp_id o hN v d f X)
 
+/-- The affine diagram is computed by the locally discrete pseudofunctor constructor. -/
+@[simp] theorem pseudofunctor_def :
+    pseudofunctor.{w, u} o hN v d =
+      LocallyDiscrete.mkCatPseudofunctor (obj := fun A ↦ Cat.of (fibre.{w, u} o hN v d A))
+        (fun f ↦ F f) (fun A ↦ e A) (fun f g k hk ↦ c f g k hk)
+        (fun f g h fg gh fgh hfg hgh hfgh X ↦
+          extend_assoc o hN v d f g h X fg gh fgh hfg hgh hfgh)
+        (fun f X ↦ extend_id_comp o hN v d f X)
+        (fun f X ↦ extend_comp_id o hN v d f X) := by rfl
+
 instance (U : LocallyDiscrete (affineParameters.{w} ι).Elements) :
     IsGroupoid ((pseudofunctor.{w, u} o hN v d).obj U) :=
   inferInstanceAs (IsGroupoid (fibre.{w, u} o hN v d U.as))

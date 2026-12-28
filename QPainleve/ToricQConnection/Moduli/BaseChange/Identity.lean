@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Moduli.BaseChange.Parameters
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner
 import TauCeti.LinearAlgebra.TensorProduct.Tower
+import TauCeti.LinearAlgebra.TensorProduct.Basic
 
 /-!
 # Scalar extension of filtered modules along the identity
@@ -40,8 +41,7 @@ def baseChangeId :
         intro m
         erw [baseChangeTo_action_of]
         intro z
-        obtain ⟨x, rfl⟩ := (TensorProduct.lid R X.carrier).symm.surjective z
-        simp,
+        exact LinearMap.lid_lTensor_apply (X.action (of m)) z,
         fun i n ↦ by
           erw [baseChangeTo_step, Submodule.map_baseChange_self _ LinearMap.id (by simp),
             Submodule.map_id]⟩))
@@ -51,8 +51,7 @@ def baseChangeId :
       intro z
       change TensorProduct.lid R Y.carrier (f.equiv.toLinearMap.baseChange R z) =
         f.equiv (TensorProduct.lid R X.carrier z)
-      obtain ⟨x, rfl⟩ := (TensorProduct.lid R X.carrier).symm.surjective z
-      simp)
+      exact LinearMap.lid_lTensor_apply f.equiv.toLinearMap z)
 
 variable (X : FilteredModule.{w, max w u} o hN v d q t)
 

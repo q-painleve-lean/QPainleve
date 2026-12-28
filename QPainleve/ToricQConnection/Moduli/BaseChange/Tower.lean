@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Algebra.Tower
 public import TauCeti.Algebra.Algebra.Hom
 public import QPainleve.ToricQConnection.Moduli.BaseChange.Parameters
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Intertwiner

@@ -33,7 +33,7 @@ abbrev underlyingModules (ι : Type w) :=
 
 /-- Forgetting the action and all the steps defines a strong transformation to
 the usual module pseudofunctor, pulled back along the parameter projection. -/
-@[expose] def forgetModules :
+def forgetModules :
     pseudofunctor.{w, w} o hN v d ⟶ underlyingModules ι :=
   Pseudofunctor.StrongTrans.ofComponents (F := pseudofunctor.{w, w} o hN v d)
     (H := underlyingModules ι)
@@ -48,5 +48,22 @@ the usual module pseudofunctor, pulled back along the parameter projection. -/
       unfold underlyingModules
       erw [Pseudofunctor.comp_mapComp_eq_mapComp', Pseudofunctor.mapComp'_eq_mapComp]
       exact extendForget_comp o hN v d f.as g.as X)
+
+/-- The component and arrow computations reduce to the strong transformation constructor. -/
+@[simp] theorem forgetModules_def :
+    forgetModules o hN v d =
+      Pseudofunctor.StrongTrans.ofComponents (F := pseudofunctor.{w, w} o hN v d)
+        (H := underlyingModules ι)
+        (fun A ↦ FilteredModule.forget (q := A.as.val.1) (t := A.as.val.2)
+          (o := o) (hN := hN) (v := v) (d := d))
+        (fun f ↦ extendForget o hN v d f.as)
+        (fun A X ↦ by
+          unfold underlyingModules
+          erw [Pseudofunctor.comp_mapId_eq_mapId', Pseudofunctor.mapId'_eq_mapId]
+          exact extendForget_id o hN v d X)
+        (fun f g X ↦ by
+          unfold underlyingModules
+          erw [Pseudofunctor.comp_mapComp_eq_mapComp', Pseudofunctor.mapComp'_eq_mapComp]
+          exact extendForget_comp o hN v d f.as g.as X) := by rfl
 
 end QPainleve.ToricQConnection.affineParameters
