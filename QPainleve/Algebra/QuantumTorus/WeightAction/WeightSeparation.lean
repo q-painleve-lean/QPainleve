@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Orientation.IntersectionForm
-public import Mathlib.Algebra.Algebra.Operations
 public import QPainleve.Algebra.Module.Filtration.GeometricSeparation
 
 /-!

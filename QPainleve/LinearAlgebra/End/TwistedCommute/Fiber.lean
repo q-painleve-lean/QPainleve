@@ -7,7 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
 public import QPainleve.LinearAlgebra.End.TwistedCommute.BaseChange
-public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
 public import TauCeti.RingTheory.LocalProperties.Fiber
 public import TauCeti.RingTheory.Ideal.Operations
 
@@ -59,10 +58,8 @@ theorem subsingleton_of_twisted_commute
   · intro m hm
     exact ⟨⟨m, hm⟩, Ideal.smul_top_ne_top_of_le_ker_algebraMap m.ker_algebraMap_residueField.ge⟩
   · rintro ⟨m, hm⟩
-    exact subsingleton_of_twisted_commute_of_free (hq m)
-      (LinearMap.injective_iff_surjective.mpr (baseChange_surjective _ hb))
-      (LinearMap.injective_iff_surjective.mpr (baseChange_surjective _ hu))
-      (twisted_commute_baseChange _ h)
+    exact Module.subsingleton_of_pow_finrank_eq_one (hq m)
+      (pow_finrank_fiber_eq_one_of_twisted_commute hb hu h m.ResidueField)
 
 end LinearMap
 
