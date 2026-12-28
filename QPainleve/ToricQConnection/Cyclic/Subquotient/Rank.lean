@@ -40,11 +40,8 @@ theorem variable_stable : z • V.restrictScalars K = V.restrictScalars K := by
     ((map_ne_zero_iff _ (IsFractionRing.injective K⟦X⟧ D)).mpr PowerSeries.X_ne_zero)
   calc
     _ = (x • V).restrictScalars K := by
-      ext y
-      simp only [mem_smul_pointwise_iff_exists, restrictScalars_mem]
-      exact exists_congr fun t ↦ and_congr_right fun _ ↦ by
-        change z t = y ↔ x • t = y
-        rw [hx, show x • t = _ from IsScalarTower.algebraMap_smul D PowerSeries.X t]
+      exact smul_restrictScalars_of_forall z x
+        (fun t ↦ (hx t).trans (IsScalarTower.algebraMap_smul D PowerSeries.X t).symm) V
     _ = _ := by rw [smul_eq_self_of_isUnit hx']
 
 omit [IsScalarTower K K⟦X⟧ M] in
@@ -53,15 +50,6 @@ include e hx hF in
 theorem commutator_stable : p • V.restrictScalars K = V.restrictScalars K := by
   have h := congrArg (fun g : M ≃ₗ[K] M ↦ g • V.restrictScalars K) e
   simpa only [mul_smul, variable_stable hx V, hF] using h.symm
-
-include hx in
-private theorem variable_image (P : Submodule K⟦X⟧ M) :
-    z • P.restrictScalars K = ((PowerSeries.X : K⟦X⟧) • P).restrictScalars K := by
-  ext x
-  simp only [mem_smul_pointwise_iff_exists, restrictScalars_mem]
-  exact exists_congr fun t ↦ and_congr_right fun _ ↦ by
-    change z t = x ↔ _
-    rw [hx]
 
 include c cpz cpF e hp hx hF
 
@@ -86,7 +74,8 @@ theorem finrank_invariant [L.IsFullLattice D] :
     have hm := Submodule.map_inf (p := L.restrictScalars K) (q := V.restrictScalars K)
       (DistribSMul.toLinearMap K M p) p.injective
     exact hm.trans (congrArg₂ (· ⊓ ·) hp hs)
-  have hr := hc.finrank_span D cpz cpF e hpp (variable_image hx U)
+  have hr := hc.finrank_span D cpz cpF e hpp
+    (smul_restrictScalars_of_forall z (PowerSeries.X : K⟦X⟧) hx U)
   have hs : span D (U : Set M) = V := by
     unfold U
     rw [span_inf_restrictScalars_of_isLocalization L K⟦X⟧⁰ V,
@@ -119,16 +108,12 @@ theorem finrank_quotient [L.IsFullLattice D] :
     obtain ⟨y, rfl⟩ := V.mkQ_surjective x
     rw [mkQ_apply, quotientAut_mk, hx]
     exact (V.mkQ.restrictScalars K⟦X⟧).map_smul _ _
-  have hcomm (g : M ≃ₗ[K] M) (hg : g • V.restrictScalars K = V.restrictScalars K)
-      (hpg : Commute p g) : Commute (V.quotientAut p hs) (V.quotientAut g hg) := by
-    change _ * _ = _ * _
-    rw [← quotientAut_mul, ← quotientAut_mul]
-    exact V.quotientAut_congr _ _ _ _ hpg.eq
   have he : V.quotientAut F hF * V.quotientAut z hz =
       V.quotientAut p hs * V.quotientAut z hz * V.quotientAut F hF := by
     rw [← quotientAut_mul, ← quotientAut_mul, ← quotientAut_mul]
     exact V.quotientAut_congr _ _ _ _ e
-  have hr := hc.finrank_span D (hcomm z hz cpz) (hcomm F hF cpF) he hpp (variable_image hxx U)
+  have hr := hc.finrank_span D (cpz.quotientAut V hs hz) (cpF.quotientAut V hs hF) he hpp
+    (smul_restrictScalars_of_forall (V.quotientAut z hz) (PowerSeries.X : K⟦X⟧) hxx U)
   rwa [IsFullLattice.span_eq_top, finrank_top, hU] at hr
 
 end QPainleve.ToricQConnection.HasCyclicStep

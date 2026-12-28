@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Step
 public import QPainleve.LinearAlgebra.End.QuotientRangePow.Rank
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.ReductionRank
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Reduction.Rank
 public import Mathlib.Algebra.Module.Lattice.Basic
 public import Mathlib.RingTheory.PowerSeries.Inverse
 import TauCeti.Algebra.Module.Lattice.ValuationRing

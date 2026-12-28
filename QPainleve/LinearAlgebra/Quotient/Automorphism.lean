@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.GroupTheory.GroupAction.FixedPoints
+import TauCeti.Algebra.Group.Action.Pow
 
 /-! # Quotient automorphisms preserving a submodule after restriction of scalars -/
 
@@ -34,6 +36,26 @@ theorem quotientAut_unique (u : (M ⧸ P) ≃ₗ[R] (M ⧸ P))
   obtain ⟨y, rfl⟩ := P.mkQ_surjective x
   rw [hu, mkQ_apply, mkQ_apply, quotientAut_mk]
 
+/-- The identity on the ambient module induces the identity on the quotient. -/
+@[simp] theorem quotientAut_one :
+    P.quotientAut (1 : M ≃ₗ[R] M) (one_smul _ _) = 1 :=
+  (P.quotientAut_unique _ _ _ (fun _ ↦ rfl)).symm
+
+/-- An integral power induces the corresponding power on the quotient. -/
+@[simp] theorem quotientAut_zpow (n : ℤ) :
+    P.quotientAut (g ^ n) (MulAction.mem_fixedBy_zpow (g := g)
+      (a := P.restrictScalars R) hg n) = P.quotientAut g hg ^ n := by
+  symm
+  apply quotientAut_unique
+  intro x
+  exact (TauCeti.apply_zpow_smul (f := P.mkQ) (a := g) (b := P.quotientAut g hg)
+    (fun y ↦ (P.quotientAut_mk g hg y).symm) n x).symm
+
+/-- Passing to the quotient preserves inverses. -/
+@[simp] theorem quotientAut_inv :
+    P.quotientAut g⁻¹ (inv_smul_eq_iff.mpr hg.symm) = (P.quotientAut g hg)⁻¹ := by
+  simpa only [zpow_neg_one] using P.quotientAut_zpow g hg (-1)
+
 variable (h : M ≃ₗ[R] M) (hh : h • P.restrictScalars R = P.restrictScalars R)
 
 /-- Inducing automorphisms on the quotient preserves multiplication. -/
@@ -51,3 +73,14 @@ theorem quotientAut_congr (e : g = h) : P.quotientAut g hg = P.quotientAut h hh 
   rfl
 
 end Submodule
+
+/-- Commuting automorphisms induce commuting actions on any common stable quotient. -/
+theorem Commute.quotientAut {R S M : Type*} [Ring R] [Ring S] [SMul R S] [AddCommGroup M]
+    [Module R M] [Module S M] [IsScalarTower R S M]
+    {g h : M ≃ₗ[R] M} (e : Commute g h) (P : Submodule S M)
+    (hg : g • P.restrictScalars R = P.restrictScalars R)
+    (hh : h • P.restrictScalars R = P.restrictScalars R) :
+    Commute (P.quotientAut g hg) (P.quotientAut h hh) := by
+  change _ * _ = _ * _
+  rw [← Submodule.quotientAut_mul, ← Submodule.quotientAut_mul]
+  exact P.quotientAut_congr _ _ _ _ e.eq

@@ -40,6 +40,16 @@ theorem smul_map_restrictScalars_of_forall {N α β : Type*} [AddCommMonoid N] [
     x • (L.restrictScalars R).map ι = ((z • L).restrictScalars R).map ι := by
   exact SetLike.coe_injective (Set.image_comm h)
 
+/-- Pointwise actions agreeing on the ambient module give the same translate
+before and after restriction of scalars. -/
+theorem smul_restrictScalars_of_forall {α β : Type*} [Monoid α] [Monoid β]
+    [DistribMulAction α M] [DistribMulAction β M] [SMulCommClass α R M]
+    [SMulCommClass β S M] (g : α) (s : β) (h : ∀ x : M, g • x = s • x)
+    (P : Submodule S M) :
+    g • P.restrictScalars R = (s • P).restrictScalars R := by
+  simpa only [Submodule.map_id] using
+    smul_map_restrictScalars_of_forall (LinearMap.id : M →ₗ[R] M) g s h P
+
 section Algebra
 
 variable {K : Type*} [CommSemiring K] [Semiring A] [Algebra K A]

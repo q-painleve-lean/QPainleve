@@ -17,19 +17,6 @@ public section
 open scoped Pointwise
 open Submodule LinearMap
 
-private theorem shortExact_of_eq {R M N : Type*} [Ring R]
-    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-    (f : M →ₗ[R] N) {A B I J : Submodule R M} {C D : Submodule R N}
-    (h : B ≤ A) (hi : I = A ⊓ ker f) (hj : J = B ⊓ ker f)
-    (hc : C = A.map f) (hd : D = B.map f) :
-    let ι := Subquotient.map (p := I) (q := J) (p' := A) (q' := B)
-      LinearMap.id (hi.le.trans inf_le_left) (hj.le.trans inf_le_left)
-    let π := Subquotient.map (p := A) (q := B) (p' := C) (q' := D)
-      f (map_le_iff_le_comap.mp hc.symm.le) (map_le_iff_le_comap.mp hd.symm.le)
-    Function.Exact ι π ∧ Function.Injective ι ∧ Function.Surjective π := by
-  subst I J C D
-  exact Subquotient.shortExact_inf_ker_map f h
-
 namespace QPainleve.ToricQConnection.HasCyclicStep
 
 variable {R S M : Type*} [Ring R] [Ring S] [SMul R S] [AddCommGroup M]
@@ -106,7 +93,8 @@ theorem shortExact_interval {i j : ℤ} (h : i ≤ j) :
       (z ^ u * F ^ v) ^ n • (P ⊓ V.restrictScalars R) =
         (z ^ u * F ^ v) ^ n • P ⊓ ker (V.mkQ.restrictScalars R) := by
     rw [ker_restrictScalars, ker_mkQ, parameter_inf V hz hf]
-  exact shortExact_of_eq (V.mkQ.restrictScalars R) (c.antitone h) (hi i) (hi j)
+  exact Subquotient.shortExact_of_eq_inf_ker_map (V.mkQ.restrictScalars R)
+    (c.antitone h) (hi i) (hi j)
     (parameter_map V hz hf P u v i) (parameter_map V hz hf P u v j)
 
 end QPainleve.ToricQConnection.HasCyclicStep
