@@ -10,7 +10,7 @@ import TauCeti.Algebra.BigOperators.Associated
 import Mathlib.Algebra.Regular.Pow
 
 /-!
-# Roots of polynomials and power equations on units
+# Polynomial roots, products of linear factors and power equations on units
 
 A nonzero integer power of a unit gives a polynomial equation in the unit's
 value, after inverting the target when the exponent is negative.
@@ -50,3 +50,16 @@ theorem Polynomial.prod_X_sub_C_dvd_of_regular {R ι : Type*} [CommRing R] {s : 
     IsRegular.prod fun j hj ↦ he hi (Finset.mem_of_mem_erase hj) (Finset.ne_of_mem_erase hj).symm
   apply hr.left
   simpa using h
+
+namespace Polynomial
+
+variable {R : Type*} [CommRing R] {ι : Type*} [Fintype ι]
+
+/-- Adjoining the distinguished root gives a single product indexed by a disjoint sum. -/
+theorem X_sub_C_mul_prod_X_sub_C_eq_prod_sum (l : R) (t : ι → R) :
+    (X - C l) * ∏ i, (X - C (t i)) =
+      ∏ i, (X - C (Sum.elim (fun _ : Unit ↦ l) t i)) := by
+  rw [Fintype.prod_sum_type]
+  simp
+
+end Polynomial
