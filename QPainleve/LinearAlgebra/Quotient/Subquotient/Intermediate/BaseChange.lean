@@ -8,7 +8,6 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 import QPainleve.LinearAlgebra.TensorProduct.Preimage
-import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-!
 # Scalar extension of intermediate submodules

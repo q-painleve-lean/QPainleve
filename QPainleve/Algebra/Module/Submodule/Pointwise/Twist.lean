@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Submodule.Pointwise
-public import Mathlib.Algebra.Module.Equiv.Basic
 import TauCeti.Algebra.Group.Action.Pow
 import Mathlib.GroupTheory.GroupAction.FixedPoints
 
