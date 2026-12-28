@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Descent.Hom
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Comparison
-import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # Uniqueness of filtered descent up to unique compatible isomorphism
