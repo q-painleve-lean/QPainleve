@@ -38,8 +38,7 @@ theorem mem_sameRayRoots_iff [DecidableEq I] (x : K) :
   classical
   intro h
   obtain ⟨i, j, hij, _, e⟩ := (mem_sameRayRoots_iff v _).mp h
-  have he := congrFun e i
-  simp [hij] at he
+  exact sub_ne_zero.mpr ((Pi.single_left_injective one_ne_zero).ne hij) e.symm
 
 variable [hN : Nonempty (Module.Basis (Fin 2) ℤ N)]
 

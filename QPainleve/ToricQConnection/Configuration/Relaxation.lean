@@ -114,7 +114,7 @@ instance mono_over_weakenAction (U : Over B) :
 
 /-- Relaxation induces a bijection on arrows between any two configurations. -/
 abbrev weakenFullyFaithful (U : Over B) : ((W) U).FullyFaithful :=
-  TorsorWithMap.postcompFullyFaithful (weakenAction k o v d h) U
+  CostructuredArrow.mapFullyFaithful ((overFunctor U).map (weakenAction k o v d h))
 
 /-- Relaxing the exclusions leaves the boundary evaluations unchanged. -/
 @[simp] theorem boundaryEvaluation_weaken (i : I) :

@@ -154,11 +154,11 @@ theorem centers_def : centers q = ![1, q, q⁻¹, q⁻¹] := by rfl
   rw [root, periodMap_sub_single]
   simp [centers]
 
-/-- Removing the root exclusions admits this tuple for every multiplier of infinite order. -/
-theorem admissible_empty {L : Type*} [Field L] (q : Lˣ) (hq : ¬ IsOfFinOrder q) :
+/-- Without root exclusions, only the unit differences of positive powers are needed. -/
+theorem admissible_empty (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : F) ^ n - 1)) :
     Admissible normal ∅ (periodMap rays (centers q)) := by
-  rw [admissible_iff, normal_period]
-  exact ⟨hq, fun _ h ↦ False.elim h⟩
+  rw [admissible_empty_iff, normal_period]
+  exact hq
 
 /-- Even the exclusion for the one displayed root rules out this tuple. -/
 theorem not_admissible [Nontrivial F] {roots : Set K} (h : root ∈ roots) :
@@ -204,7 +204,9 @@ variable (o : Orientation ℤ (Fin 2 → ℤ) (Fin 2))
 def rationalPoint : U ⟶ centerScheme ℚ rays normal ∅ :=
   (coordinatesEquiv ℚ rays normal ∅ U).symm ⟨fun i ↦ ι (centers two i), by
     erw [periodMap_map rays (centers two) (σ).inv.hom]
-    exact (admissible_empty two two_infinite).map (σ).inv.hom⟩
+    apply Admissible.map _ (σ).inv.hom
+    rw [admissible_iff, normal_period]
+    exact ⟨two_infinite, fun _ h ↦ False.elim h⟩⟩
 
 /-- Recover the four prescribed centers as functions on the rational point. -/
 @[simp] theorem coordinatesEquiv_rationalPoint :

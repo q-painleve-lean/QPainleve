@@ -51,18 +51,6 @@ theorem postcomp_overMapPullback (a : V ⟶ U) :
   rw [Functor.map_comp]
   exact congrArg Cat.Hom.toFunctor ((CostructuredArrow.functor _).map_comp _ _)
 
-/-- Postcomposition by an inclusion preserves and reflects arrows. -/
-def postcompFullyFaithful (U : C) [Mono ((overFunctor U).map f)] :
-    (postcomp f U).FullyFaithful :=
-  CostructuredArrow.mapFullyFaithful ((overFunctor U).map f)
-
-
-/-- The preimage of an arrow under postcomposition has the same torsor map. -/
-@[simp] theorem postcompFullyFaithful_preimage_left [Mono ((overFunctor U).map f)]
-    {A B : TorsorWithMap X U} (g : (postcomp f U).obj A ⟶ (postcomp f U).obj B) :
-    ((postcompFullyFaithful f U).preimage g).left = g.left :=
-  CostructuredArrow.mapFullyFaithful_preimage_left ((overFunctor U).map f) g
-
 end TorsorWithMap
 
 open TorsorWithMap
