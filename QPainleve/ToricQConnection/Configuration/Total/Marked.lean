@@ -70,7 +70,6 @@ theorem boundarySection_comparison_iff
 
 /-- The arrows over a fixed map of schemes, given solely by a torsor
 arrow, equality of normal periods and the normalized section equations. -/
-@[expose, simps! apply_coe symm_apply_left]
 def markedHomEquiv :
     (B ⟶ (TorsorWithMap.overMapPullback a).obj A) ≃
       { g : B.left ⟶ (Sheaf.Torsor.overMapPullback a).obj A.left //
@@ -87,5 +86,16 @@ def markedHomEquiv :
       B A a g.val h).mp hg))
   left_inv _ := CostructuredArrow.hom_ext _ _ rfl
   right_inv _ := Subtype.ext rfl
+
+@[simp] theorem markedHomEquiv_apply_coe
+    (g : B ⟶ (TorsorWithMap.overMapPullback a).obj A) :
+    (markedHomEquiv k o v d roots B A a g).val = g.left := by
+  rw [markedHomEquiv]
+  rfl
+
+@[simp] theorem markedHomEquiv_symm_apply_left (g) :
+    ((markedHomEquiv k o v d roots B A a).symm g).left = g.val := by
+  rw [markedHomEquiv]
+  rfl
 
 end QPainleve.ToricQConnection.configurationStack

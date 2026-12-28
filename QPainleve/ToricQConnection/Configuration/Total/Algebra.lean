@@ -87,7 +87,7 @@ abbrev inclusion (X : ∫ᶜ (configurationStack k o v d roots)) (m : Dual ℤ N
 local notation "j" => inclusion k o v d roots
 
 /-- Compatibility of all homogeneous inclusions, including at a change of torsor. -/
-@[reassoc] theorem inclusion_map (m : Dual ℤ N) :
+@[reassoc (attr := simp↓)] theorem inclusion_map (m : Dual ℤ N) :
     j X m ≫ ((A).map f.op.toLoc).hom =
       ((L ⟨ofAdd m⟩).map f).fiber ≫ (pullback f.base.left).map (j Y m) := by
   erw [integralAlgebra_map, weight_map_fiber]
@@ -110,7 +110,7 @@ theorem boundarySection_eq (X : ∫ᶜ (configurationStack k o v d roots)) (i : 
   rfl
 
 /-- The normalized sections commute with all configuration arrows. -/
-@[reassoc] theorem boundarySection_map (i : I) :
+@[reassoc (attr := simp↓)] theorem boundarySection_map (i : I) :
     C X i ≫ ((A).map f.op.toLoc).hom =
       Functor.LaxMonoidal.ε (pullback f.base.left) ≫ (pullback f.base.left).map (C Y i) := by
   erw [boundarySection_eq, boundarySection_eq, Category.assoc, inclusion_map,
