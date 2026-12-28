@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.CategoryTheory.Sites.NonabelianCohomology.MulActionSheaf
+import Mathlib.CategoryTheory.Sites.LocallyInjective
 
 /-!
 # Restricting equivariant maps to a dense subsite
@@ -55,13 +56,9 @@ variable {J : GrothendieckTopology C} {H : Sheaf J GrpCat.{w}} {A B : MulActionS
     (f : A ⟶ B)
 
 /-- An equivariant map injective on sections is a monomorphism. -/
-theorem mono_of_injective (hf : ∀ T, Function.Injective (f.hom.hom.app T)) : Mono f where
-  right_cancellation {Z} a b hab := by
-    apply hom_ext
-    apply Sheaf.hom_ext
-    ext T p
-    apply hf T
-    exact congrArg (fun z ↦ z.hom.hom.app T p) hab
+theorem mono_of_injective (hf : ∀ T, Function.Injective (f.hom.hom.app T)) : Mono f := by
+  have := Sheaf.mono_of_injective f.hom hf
+  exact ⟨fun a b h ↦ hom_ext ((cancel_mono f.hom).mp (congrArg Hom.hom h))⟩
 
 /-- Componentwise injectivity gives a monomorphism on every slice. -/
 theorem mono_over_of_injective (U : C) (hf : ∀ T, Function.Injective (f.hom.hom.app T)) :

@@ -63,8 +63,8 @@ variable [Ring R] {q : Rˣ} {ξ : ι → Rˣ}
 the form of unit tests over the base ring, separate any two labelled sites by a unit. -/
 theorem isUnit_sub_translate
     (hq : ∀ n : ℕ, 0 < n → IsUnit ((q : R) ^ n - 1))
-    (hξ : ∀ i j, i ≠ j → ∀ n : ℤ, IsUnit ((ξ i : R) - ↑(q ^ n * ξ j)))
-    {i j : ι} {m n : ℤ} (hne : (i, m) ≠ (j, n)) :
+    {i j : ι} {m n : ℤ} (hξ : i ≠ j → ∀ l : ℤ, IsUnit ((ξ i : R) - ↑(q ^ l * ξ j)))
+    (hne : (i, m) ≠ (j, n)) :
     IsUnit (↑(q ^ m * ξ i) - (↑(q ^ n * ξ j) : R)) := by
   by_cases hij : i = j
   · subst j
@@ -73,6 +73,6 @@ theorem isUnit_sub_translate
     · exact IsUnit.sub_iff.mpr (Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (ξ i) n m h)
     · exact Units.isUnit_zpow_mul_sub_zpow_mul_of_lt hq (ξ i) m n h
   · simp only [Units.val_mul]
-    exact Units.isUnit_sub_of_orbit_separation (q := q) (fun l ↦ hξ i j hij l) m n
+    exact Units.isUnit_sub_of_orbit_separation (q := q) (hξ hij) m n
 
 end Units
