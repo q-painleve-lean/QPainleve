@@ -39,53 +39,9 @@ theorem mapsAgreeOnOverlaps_map {M N : Y.Modules} (b : M ⟶ N) :
   fun i j ↦ (pullbackCompIsoOfCommSq
     (IsPullback.of_hasPullback (f i) (f j)).toCommSq).hom.naturality b
 
-variable {M N : Y.Modules} {b : ∀ j, (pullback (f j)).obj M ⟶ (pullback (f j)).obj N}
+variable {M N : Y.Modules}
 
 open Pseudofunctor.LocallyDiscreteOpToCat
-
-private theorem mapsAgreeOnOverlaps_pair (h : MapsAgreeOnOverlaps f b) (i j : J) :
-    let p := pullback.fst (f i) (f j)
-    let r := pullback.snd (f i) (f j)
-    modulesPullHom (b i) p _ _ rfl rfl = modulesPullHom (b j) r _ _
-      pullback.condition.symm pullback.condition.symm := by
-  intro p r
-  have he : r ≫ f j = p ≫ f i := pullback.condition.symm
-  have hu := h i j
-  rw [pullbackCompIsoOfCommSq_hom_app, pullbackCompIsoOfCommSq_hom_app] at hu
-  rw [modulesPullHom_eq_iff, modulesPullHom_eq_pullHom, modulesPseudofunctor_pullHom]
-  have hw := congrArg (· ≫ (pullbackComp r (f j)).hom.app N ≫ (pullbackCongr he).hom.app N) hu
-  simpa [p, r, pullbackCongr] using hw
-
-private theorem restrict_comp {Z L : Scheme.{u}} {j : J}
-    (p : L ⟶ T j) (q : L ⟶ Y) (hp : p ≫ f j = q) (l : Z ⟶ L) (a : Z ⟶ T j)
-    (w : Z ⟶ Y) (ha : a ≫ f j = w) (hl : l ≫ q = w) (e : l ≫ p = a) :
-    modulesPullHom (modulesPullHom (b j) p q q hp hp) l w w hl hl =
-      modulesPullHom (b j) a w w ha ha := by
-  subst a
-  rw [modulesPullHom_eq_pullHom, modulesPullHom_eq_pullHom, modulesPullHom_eq_pullHom]
-  exact pullHom_pullHom (F := modulesPseudofunctor) (M₁ := M) (M₂ := N)
-    (f₁ := f j) (f₂ := f j) (b j) p q q l w w hp hp hl hl
-
-private theorem mapsAgreeOnOverlaps_restrict (h : MapsAgreeOnOverlaps f b) (i j : J)
-    (Z : Over Y) (a : Z ⟶ Over.mk (f i)) (c : Z ⟶ Over.mk (f j)) :
-    modulesPullHom (b i) a.left Z.hom Z.hom (Over.w a) (Over.w a) =
-      modulesPullHom (b j) c.left Z.hom Z.hom (Over.w c) (Over.w c) := by
-  let p := pullback.fst (f i) (f j)
-  let r := pullback.snd (f i) (f j)
-  have he : r ≫ f j = p ≫ f i := pullback.condition.symm
-  have hh := mapsAgreeOnOverlaps_pair f h i j
-  change modulesPullHom (b i) p _ _ rfl rfl = modulesPullHom (b j) r _ _ he he at hh
-  have ha : a.left ≫ f i = Z.hom := Over.w a
-  have hc : c.left ≫ f j = Z.hom := Over.w c
-  let l := pullback.lift a.left c.left (ha.trans hc.symm)
-  have hl : l ≫ p ≫ f i = Z.hom := by
-    rw [← Category.assoc]
-    dsimp only [l, p]
-    rw [pullback.lift_fst]
-    exact ha
-  refine (restrict_comp f (b := b) p _ rfl l a.left _ ha hl (pullback.lift_fst _ _ _)).symm.trans ?_
-  rw [hh]
-  exact restrict_comp f (b := b) r _ he l c.left _ hc hl (pullback.lift_snd _ _ _)
 
 /-- Glue maps into a quasi-coherent sheaf along a covering family.
 The source is arbitrary because the sieve gluing theorem only uses the target
@@ -95,6 +51,23 @@ theorem existsUnique_pullback_map_eq_of_ofArrows_mem_fpqcTopology [N.IsQuasicohe
     (b : ∀ j, (pullback (f j)).obj M ⟶ (pullback (f j)).obj N)
     (h : MapsAgreeOnOverlaps f b) :
     ∃! c : M ⟶ N, ∀ j, (pullback (f j)).map c = b j := by
+  let g : (modulesPseudofunctor.toDescentData f).obj M ⟶
+      (modulesPseudofunctor.toDescentData f).obj N :=
+    Pseudofunctor.DescentData.homMkOfIsPullback b
+      (fun i j ↦ IsPullback.of_hasPullback (f i) (f j)) fun i j ↦ by
+        rw [modulesPseudofunctor_toDescentData_obj_hom,
+          modulesPseudofunctor_toDescentData_obj_hom]
+        exact h i j
+  have agree (i j : J) (Z : Over Y) (a : Z ⟶ Over.mk (f i)) (c : Z ⟶ Over.mk (f j)) :
+      modulesPullHom (b i) a.left Z.hom Z.hom (Over.w a) (Over.w a) =
+        modulesPullHom (b j) c.left Z.hom Z.hom (Over.w c) (Over.w c) := by
+    have hu := Pseudofunctor.DescentData.pullHom_hom_eq_pullHom_hom g Z.hom a.left c.left
+      (Over.w a) (Over.w c)
+    rw [modulesPullHom_eq_pullHom, modulesPullHom_eq_pullHom]
+    have hg (j : J) : g.hom j = b j :=
+      Pseudofunctor.DescentData.homMkOfIsPullback_hom _ _ _ j
+    rw [hg, hg] at hu
+    exact hu
   let π : ∀ i, Over.mk (f i) ⟶ Over.mk (𝟙 Y) := fun i ↦ Over.homMk (f i) (by simp)
   have hR : Sieve.ofArrows _ π ∈ (Scheme.fpqcTopology.over Y) (Over.mk (𝟙 Y)) := by
     rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
@@ -107,13 +80,16 @@ theorem existsUnique_pullback_map_eq_of_ofArrows_mem_fpqcTopology [N.IsQuasicohe
   obtain ⟨g, hg, _⟩ := existsUnique_pullback_map_eq_of_mem_fpqcTopology (M := M) (N := N) hR
     m (by
       intro Z Z' l c hc
-      refine (mapsAgreeOnOverlaps_restrict f h _ (i Z c hc) Z' _ (l ≫ a Z c hc)).trans ?_
-      rw [← modulesPullHom_eq_pullHom]
-      exact (restrict_comp f (b := b) (a Z c hc).left Z.hom (Over.w _) l.left _
-        Z'.hom (Over.w (l ≫ a Z c hc)) (Over.w l) rfl).symm)
+      refine (agree _ (i Z c hc) Z' _ (l ≫ a Z c hc)).trans ?_
+      rw [modulesPullHom_eq_pullHom]
+      unfold m
+      rw [modulesPullHom_eq_pullHom]
+      exact (pullHom_pullHom (F := modulesPseudofunctor) (M₁ := M) (M₂ := N)
+        (f₁ := f (i Z c hc)) (f₂ := f (i Z c hc)) _ (a Z c hc).left Z.hom Z.hom l.left
+        Z'.hom Z'.hom (Over.w _) (Over.w _) (Over.w l) (Over.w l)).symm)
   have hg' (j : J) : (pullback (f j)).map g = b j := by
     refine (hg (π j) (Sieve.ofArrows_mk _ _ j)).trans ?_
-    refine (mapsAgreeOnOverlaps_restrict f h _ j (Over.mk (f j)) _ (𝟙 _)).trans ?_
+    refine (agree _ j (Over.mk (f j)) _ (𝟙 _)).trans ?_
     rw [modulesPullHom_eq_pullHom]
     exact pullHom_id (F := modulesPseudofunctor) (M₁ := M) (M₂ := N)
       (f₁ := f j) (f₂ := f j) (b j)

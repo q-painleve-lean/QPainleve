@@ -35,7 +35,7 @@ variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
 when its forward morphism is linear. -/
 theorem isModHom_iff_exists_iso {X Y : Mod D B} (e : X.X ≅ Y.X) :
     IsModHom B e.hom ↔ ∃ t : X ≅ Y, t.hom.hom = e.hom := by
-  refine ⟨fun h ↦ ⟨{ hom := ⟨e.hom⟩, inv := ⟨e.inv⟩ }, rfl⟩, ?_⟩
+  refine ⟨fun h ↦ ⟨Mod.mkIso' e, Mod.mkIso'_hom_hom e⟩, ?_⟩
   rintro ⟨t, ht⟩
   rw [← ht]
   exact t.hom.isModHom
@@ -60,6 +60,11 @@ variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
 /-- Transport the local action to the images of the given algebra and object. -/
 @[instance_reducible] def transportAction : ModObj (F.obj A) (F.obj W) :=
   ModObj.ofIso (asIso a) e
+
+/-- The transported action first returns both factors to their original objects. -/
+@[reassoc] theorem transportAction_smul :
+    (transportAction W F a X e).smul =
+      (inv a ⊗ₘ e.inv) ≫ γ[B, X.X] ≫ e.hom := by rfl
 
 end
 
