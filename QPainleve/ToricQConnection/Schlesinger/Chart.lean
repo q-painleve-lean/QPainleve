@@ -1,0 +1,65 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.LinearAlgebra.Interpolation.SimplePole.Pencil
+
+/-!
+# Horizontal change of common frame
+
+Write `z i = q * ζ i` for the moving nodes. The matrix of the interpolating
+frame is `P(x)/x`, with `P(x) = x I - D`. The polynomial horizontal
+equation is `P(qx) A' = q A P(x)`. At a node it forces a pole condition
+on the new matrix. On the old side the condition follows directly from
+the image of the old matrix, even if nodes coincide.
+-/
+
+public noncomputable section
+
+open Matrix
+open scoped Matrix
+
+namespace QPainleve.ToricQConnection.Schlesinger
+
+open SimplePole
+
+variable {R I : Type*} [CommRing R] [Fintype I] [DecidableEq I]
+    {C : Matrix I I R} (z : I → R) (hC : IsUnit C.det)
+    (q x : Rˣ) (A B : Matrix I I R)
+
+include hC
+
+/-- The rational horizontal equation is equivalent on its domain to the
+cleared equation. The latter can be imposed even at the poles. -/
+theorem horizontal_iff (hx : ∀ i, IsUnit ((x : R) - z i))
+    (hqx : ∀ i, IsUnit (((q * x : Rˣ) : R) - z i)) :
+    B * (pencil C z 1 ((x⁻¹ : Rˣ) : R))⁻¹ =
+      (pencil C z 1 (((q * x)⁻¹ : Rˣ) : R))⁻¹ * A ↔
+    pencil C z ((q * x : Rˣ) : R) 1 * B = (q : R) • (A * pencil C z (x : R) 1) := by
+  have hu := (isUnit_frame_iff z hC x).mpr hx
+  have hv := (isUnit_frame_iff z hC (q * x)).mpr hqx
+  rw [← hu.mul_left_inj, Matrix.nonsing_inv_mul_cancel_right _ _
+      ((Matrix.isUnit_iff_isUnit_det _).mp hu),
+    Matrix.mul_assoc, ← hv.mul_right_inj, Matrix.mul_nonsing_inv_cancel_left _ _
+      ((Matrix.isUnit_iff_isUnit_det _).mp hv),
+    ← smul_frame, ← smul_frame, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
+    ← Units.val_mul, (q * x).isUnit.smul_left_cancel]
+
+/-- At the new node the shifted equation kills the adjugate on the right.
+Only separation of the once more shifted point from the nodes is needed. -/
+theorem mul_adjugate_eq_zero (r : R) (i : I) (h : ∀ j, IsLeftRegular (r * z i - z j))
+    (he : pencil C z (r * z i) 1 * B = r • (A * pencil C z (z i) 1)) :
+    B * (pencil C z (z i) 1).adjugate = 0 := by
+  have hdet : IsLeftRegular (pencil C z (r * z i) 1).det := by
+    rw [det_pencil z _ _ hC]
+    exact IsLeftRegular.prod fun j _ ↦ by simpa using h j
+  apply (Matrix.isRegular_of_isLeftRegular_det hdet).left
+  dsimp only
+  rw [← Matrix.mul_assoc, he, Matrix.smul_mul, Matrix.mul_assoc, Matrix.mul_adjugate,
+    det_pencil z _ _ hC, Finset.prod_eq_zero (Finset.mem_univ i) (by simp)]
+  simp
+
+end QPainleve.ToricQConnection.Schlesinger

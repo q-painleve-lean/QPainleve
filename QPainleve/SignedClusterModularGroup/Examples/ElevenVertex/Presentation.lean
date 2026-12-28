@@ -113,7 +113,9 @@ private theorem exists_nodal_tower_for_triangle {Z W : Scheme} [W.Over S]
     rw [← comap_comp, Iso.inv_hom_id, comap_id] at h
     rw [← ha, map_comp, h]
   let hB' := hB.comap a.inv
-  obtain ⟨v, hv⟩ := B[c].exists_iso_of_comap_eq_ker a.symm B'.subschemeι B'.ker_subschemeι.symm
+  obtain ⟨v, hv⟩ := IsClosedImmersion.exists_iso_of_comap_ker a.symm B'.subschemeι
+    B[c].subschemeι
+    (by rw [B[c].ker_subschemeι]; exact B'.ker_subschemeι.symm)
   have hn := hpre.atWorstNodalOfRelativeDimensionOne.comp_of_etale v.hom
   rw [B[c].over_eq_subschemeι_comp, ← Category.assoc, hv, Category.assoc, Iso.symm_hom, ha'] at hn
   have hcan : mk hB'.toInvertibleSheaf = K[U] := by

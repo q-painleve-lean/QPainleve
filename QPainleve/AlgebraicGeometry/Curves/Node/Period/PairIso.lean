@@ -9,7 +9,8 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 
-import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+import QPainleve.AlgebraicGeometry.IdealSheaf.Arrow
+import QPainleve.CategoryTheory.Arrow
 
 /-!
 # Pair isomorphisms with prescribed Picard and branch actions
@@ -70,6 +71,13 @@ def surfaceIso : X ≅ Y := (Arrow.rightFunc ⋙ Over.forget S(k)).mapIso e.pair
 def boundaryIso : D.subscheme ≅ E.subscheme :=
   (Arrow.leftFunc ⋙ Over.forget S(k)).mapIso e.pairIso
 
+/-- The ambient map is the right component of the underlying arrow isomorphism. -/
+theorem surfaceIso_hom : e.surfaceIso.hom = e.pairIso.hom.right.left := (rfl)
+
+/-- The boundary isomorphism is the left component of the underlying arrow isomorphism. -/
+theorem boundaryIso_eq_mapIso :
+    e.boundaryIso = (Arrow.leftFunc ⋙ Over.forget S(k)).mapIso e.pairIso := (rfl)
+
 section
 
 variable (a : X ≅ Y) [a.hom.IsOver S(k)] (b : D.subscheme ≅ E.subscheme) [b.hom.IsOver S(k)]
@@ -117,23 +125,18 @@ theorem boundaryIso_hom_comp :
 /-- The ambient isomorphism pulls back the target boundary ideal to the source boundary ideal. -/
 @[simp]
 theorem comap_surfaceIso_hom : E.comap e.surfaceIso.hom = D := by
-  calc
-    E.comap e.surfaceIso.hom = (e.boundaryIso.hom ≫ E.subschemeι).ker.comap e.surfaceIso.hom :=
-      congrArg (·.comap e.surfaceIso.hom)
-        ((Scheme.Hom.ker_comp_of_isIso _ _).trans E.ker_subschemeι).symm
-    _ = D := by rw [e.boundaryIso_hom_comp, Scheme.Hom.comap_ker_comp_of_isClosedImmersion,
-      D.ker_subschemeι]
+  have h := IsClosedImmersion.comap_ker_arrowIso e.pairIso
+  change E.subschemeι.ker.comap e.surfaceIso.hom = D.subschemeι.ker at h
+  rwa [E.ker_subschemeι, D.ker_subschemeι] at h
 
 /-- The ambient isomorphism determines the pair isomorphism by monicity of the
 target boundary immersion. -/
 @[ext]
 theorem ext {e' : SignedTorelliPairIso (D := D) (E := E) A C G act}
     (h : e.surfaceIso.hom = e'.surfaceIso.hom) : e = e' := by
-  have hb : e.boundaryIso.hom = e'.boundaryIso.hom :=
-    (cancel_mono E.subschemeι).mp (e.boundaryIso_hom_comp.trans
-      ((congrArg (D.subschemeι ≫ ·) h).trans e'.boundaryIso_hom_comp.symm))
-  have he : e.pairIso = e'.pairIso := Iso.ext (Arrow.hom_ext _ _
-    (Over.OverMorphism.ext hb) (Over.OverMorphism.ext h))
+  let : Mono (Arrow.mk (E.subschemeι.asOver (Spec (.of k)))).hom.left :=
+    inferInstanceAs (Mono E.subschemeι)
+  have he : e.pairIso = e'.pairIso := Iso.ext (Arrow.right_left_injective h)
   cases e
   cases e'
   cases he

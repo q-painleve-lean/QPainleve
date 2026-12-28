@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Picard.CommonPresentation
 public import QPainleve.Geometry.Toric.Fan.Picard.Period.SignedReconstruction
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.CycleAction
 import QPainleve.Geometry.Toric.Fan.Boundary.NumberedPrime
 import QPainleve.Geometry.Toric.Fan.Equiv
@@ -172,9 +173,8 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
     rw [heq, Category.assoc, hq, ht.hom_toBase_assoc, FanEquiv.finiteFanSchemeIso_hom,
       FanHom.finiteFanSchemeHom_comp_finiteFanSchemeToSpec]
   have hE' : (E.comap q').support = (ι d).ker.support := by
-    have htker : (ι').ker.comap t.hom = (ι d).ker := by
-      rw [← Scheme.Hom.ker_comp_of_isIso boundaryIso.hom, ← htB,
-        Scheme.Hom.comap_ker_comp_of_isClosedImmersion]
+    have htker : (ι').ker.comap t.hom = (ι d).ker :=
+      Scheme.Hom.comap_ker_of_comp_eq htB
     rw [heq, comap_comp, support_comap, hE, ← support_comap, htker]
   have hg' : g' ≫ E.subschemeι = ι d ≫ q' := by
     dsimp only [g', boundaryIso]

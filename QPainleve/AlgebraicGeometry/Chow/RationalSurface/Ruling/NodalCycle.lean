@@ -128,8 +128,9 @@ private theorem finite_picard_and_complexity_of_nodal_elementary_transform
     (finite_picard_iff_of_common_resolution k hT.isClosedPointTower hU e.symm).mp inferInstance
   let B := (R[p,D]).comap e.inv
   have hB : B.IsEffectiveCartier := hR.comap e.inv
-  obtain ⟨hb, hbi⟩ := (R[p,D]).exists_iso_of_comap_eq_ker e.symm B.subschemeι
-    (ker_subschemeι B).symm
+  obtain ⟨hb, hbi⟩ := IsClosedImmersion.exists_iso_of_comap_ker e.symm B.subschemeι
+    (R[p,D]).subschemeι
+    (by rw [(R[p,D]).ker_subschemeι]; exact (ker_subschemeι B).symm)
   have hcomp : (hb ≪≫ d).hom ≫ D'.subschemeι = B.subschemeι ≫ U.toBase := by
     rw [Iso.trans_hom, Category.assoc, hd, ← Category.assoc hb.hom, hbi]
     simp [U, toBase_snoc, toBase_nil, Category.assoc]

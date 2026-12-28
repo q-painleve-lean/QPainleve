@@ -52,14 +52,16 @@ local notation "C[" U "]" => Scheme.IdealSheafData.subscheme
 /-- The strict boundary of an ordered model is identified with the pole boundary
 on the resolving surface. -/
 def boundaryIso (U : OrderedToricModel A m) : C[U] ≅ D.subscheme :=
-  (D.exists_iso_of_comap_eq_ker U.iso U.tower.2.boundaryι U.pole_eq).choose
+  (IsClosedImmersion.exists_iso_of_comap_ker U.iso U.tower.2.boundaryι D.subschemeι
+    (by rw [D.ker_subschemeι]; exact U.pole_eq)).choose
 
 omit [IsAlgClosed k₀] in
 /-- The strict boundary identification commutes with the embedding into the resolving surface. -/
 @[reassoc]
 theorem boundaryIso_hom_subschemeι (U : OrderedToricModel A m) :
     U.boundaryIso.hom ≫ D.subschemeι = U.tower.2.boundaryι ≫ U.iso.hom :=
-  (D.exists_iso_of_comap_eq_ker U.iso U.tower.2.boundaryι U.pole_eq).choose_spec
+  (IsClosedImmersion.exists_iso_of_comap_ker U.iso U.tower.2.boundaryι D.subschemeι
+    (by rw [D.ker_subschemeι]; exact U.pole_eq)).choose_spec
 
 omit [IsAlgClosed k₀] in
 /-- The strict boundary identification is inverse to the refined projection on the boundary. -/

@@ -182,7 +182,8 @@ theorem exists_toric_contraction_of_root_free_presentation
   · intro j
     obtain ⟨p, hp, hs⟩ := hcenters j
     exact ⟨p, hp, Scheme.Hom.mem_smoothLocus.mpr hs⟩
-  · obtain ⟨v, hv⟩ := E.exists_iso_of_comap_eq_ker e M.2.boundaryι hB
+  · obtain ⟨v, hv⟩ := IsClosedImmersion.exists_iso_of_comap_ker e M.2.boundaryι E.subschemeι
+      (by rw [E.ker_subschemeι]; exact hB)
     refine ⟨v.symm, (cancel_epi v.hom).mp ?_⟩
     rw [Iso.symm_hom, Iso.hom_inv_id_assoc, ← Category.assoc v.hom, hv,
       Category.assoc, Iso.symm_hom, Iso.hom_inv_id_assoc, WithBoundary.boundaryι_toBase]

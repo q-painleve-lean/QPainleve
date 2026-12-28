@@ -241,7 +241,8 @@ theorem internalBlowdown_tower_of_anticanonical_of_iso
   have : a.inv.IsOver S := ⟨hover⟩
   let B' := B.comap a.inv
   have hB' : B'.IsEffectiveCartier := hB.comap a.inv
-  obtain ⟨d, hd⟩ := B.exists_iso_of_comap_eq_ker a.symm B'.subschemeι B'.ker_subschemeι.symm
+  obtain ⟨d, hd⟩ := IsClosedImmersion.exists_iso_of_comap_ker a.symm B'.subschemeι B.subschemeι
+    (by rw [B.ker_subschemeι]; exact B'.ker_subschemeι.symm)
   simp only [Iso.symm_hom] at hd
   have hN' := hnodal.comp_of_etale d.hom
   rw [← Category.assoc, hd, Category.assoc, hover] at hN'

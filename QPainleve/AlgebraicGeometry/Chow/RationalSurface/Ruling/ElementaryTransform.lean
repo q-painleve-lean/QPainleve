@@ -314,9 +314,10 @@ private theorem exists_iso_exceptional_transformed_fiber
     refine le_inf ?_ (comap_map_le _ _)
     exact (le_map_iff_comap_le).mp
       (exceptional_image_le_strictTransform_fiber_image f hp hy hpy a g hq hgF hExc)
-  obtain ⟨v, hv⟩ := (F[f',y]).exists_iso_of_comap_eq_ker (Iso.refl Y)
-    ((E[p]).subschemeι ≫ g)
-    (by simpa only [Iso.refl_hom, comap_id, IdealSheafData.map] using hEq.symm)
+  obtain ⟨v, hv⟩ := IsClosedImmersion.exists_iso_of_comap_ker
+    (Iso.refl Y) ((E[p]).subschemeι ≫ g) (F[f',y]).subschemeι
+    (by simpa only [(F[f',y]).ker_subschemeι, Iso.refl_hom, comap_id, IdealSheafData.map] using
+      hEq.symm)
   exact ⟨hd', hEq, v, by simpa only [Iso.refl_hom, Category.comp_id] using hv⟩
 
 omit [C.Over S] [IsIntegral X] [X.IsProjectiveOver k]

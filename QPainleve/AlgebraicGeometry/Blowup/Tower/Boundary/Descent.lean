@@ -132,7 +132,7 @@ theorem exists_boundary_iso_of_picardIsometryCongr_of_orientedCycleSubdivisions
     simpa only [ker_subschemeι] using (ker_eq_comap_of_isPullback (E').subschemeι hpb).symm
   obtain ⟨a, ⟨ha, haOver, hb, haPic⟩, -⟩ :=
     hT.existsUnique_boundary_iso_of_picardIsometryCongr hU I e hover hH hI hpic hboundary
-  obtain ⟨d, hd⟩ := E.exists_iso_of_comap_eq_ker a D.subschemeι
+  obtain ⟨d, hd⟩ := IsClosedImmersion.exists_iso_of_comap_ker a D.subschemeι E.subschemeι
     (by simpa only [ker_subschemeι] using hb)
   have hdOver : d.hom.IsOver S := ⟨by
     rw [E.over_eq_subschemeι_comp, reassoc_of% hd, haOver, ← D.over_eq_subschemeι_comp]⟩

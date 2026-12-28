@@ -166,7 +166,7 @@ theorem toricPresentationCharacterHom_range_eq_picardNodalBoundaryAut :
     have hred : IsReduced D.subscheme := hN.isReduced
     have hD := hCartier.comap_radical_eq_of_fixes_components _ hfix
     rw [D.isReduced_subscheme_iff_radical_eq.mp hred] at hD
-    obtain ⟨d, hd⟩ := D.exists_iso_of_comap_eq_ker _ D.subschemeι
+    obtain ⟨d, hd⟩ := IsClosedImmersion.exists_iso_of_comap_ker _ D.subschemeι D.subschemeι
       (by simpa only [ker_subschemeι] using hD)
     exact ⟨hover, hPic, hfix, d, hd,
       toricPresentationCharacterHom_fixes_branches K b s c hΦ hc e he hB hCartier hN hT

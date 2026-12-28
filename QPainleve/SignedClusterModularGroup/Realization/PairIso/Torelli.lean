@@ -82,10 +82,12 @@ private theorem exists_marked_pair_iso_of_torelli
     (e : SignedTorelliPairIso (D := D[P₀]) (E := D[P₁]) P₀.imageCycle P₁.imageCycle G act) :
     ∃ f : P₀.pair ≅ P₁.pair,
       (surfaceIso f).hom = e.surfaceIso.hom ∧ MarkedSurface.imagePairIso f = e.boundaryIso := by
-  obtain ⟨f, hf⟩ := P₀.exists_pairIso_of_boundaryIdeal P₁ e.surfaceIso
-    (comp_over e.surfaceIso.hom S) e.comap_surfaceIso_hom
-  refine ⟨f, hf, Iso.ext ((cancel_mono D[P₁].subschemeι).mp ?_)⟩
-  rw [MarkedSurface.imagePairIso_hom_comp, e.boundaryIso_hom_comp, hf]
+  obtain ⟨f, ⟨hf, hi⟩, _⟩ :=
+    IsClosedImmersion.existsUnique_arrowIso_of_image P₀.pair P₁.pair e.pairIso
+  refine ⟨f, ?_, ?_⟩
+  · rw [e.surfaceIso_hom]
+    exact congrArg Over.Hom.left hf
+  · rw [e.boundaryIso_eq_mapIso, MarkedSurface.imagePairIso_eq_mapIso, hi]
 
 /-- For two marked fibers of the same ordered toric presentation, a specified
 signed boundary isometry is induced by a pair isomorphism when the boundaries

@@ -72,7 +72,8 @@ private theorem exists_center_of_internalBlowup
       (r.internalCenter K b a).val.map (j) = (I).comap f := by
   let P := (D.comap f).radical
   let g := subschemeMap P D f (le_map_iff_comap_le.mpr (le_radical _))
-  obtain ⟨e, he⟩ := P.exists_iso_of_comap_eq_ker (Iso.refl _) (j) (by simpa using hD)
+  obtain ⟨e, he⟩ := IsClosedImmersion.exists_iso_of_comap_ker (Iso.refl _) (j) P.subschemeι
+    (by rw [P.ker_subschemeι]; simpa using hD)
   simp only [Iso.refl_hom, Category.comp_id] at he
   let d := e.hom ≫ g
   have hd : d ≫ D.subschemeι = (j) ≫ f := by

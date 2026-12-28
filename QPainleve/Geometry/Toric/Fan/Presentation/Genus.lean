@@ -64,7 +64,8 @@ theorem HasToricPresentation.genus_blowupComponent_eq_zero
     infer_instance
   have hrank : finrank ℤ N = 2 := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   let : PrestableFamily (B.subscheme ↘ S) := Φ.prestableFamily_boundary K hΦ hc hrank
-  obtain ⟨d, hd⟩ := R.exists_iso_of_comap_eq_ker e A.2.boundaryι hB
+  obtain ⟨d, hd⟩ := IsClosedImmersion.exists_iso_of_comap_ker e A.2.boundaryι R.subschemeι
+    (by rw [R.ker_subschemeι]; exact hB)
   have hY : Y ↘ S = T.toBase ≫ X ↘ S := rfl
   have hover : d.hom ≫ R.subscheme ↘ S = B.subscheme ↘ S := by
     rw [R.over_eq_subschemeι_comp, B.over_eq_subschemeι_comp, (Φ.finiteFanScheme_over K), hY,

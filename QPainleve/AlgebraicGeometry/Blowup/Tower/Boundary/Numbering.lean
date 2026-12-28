@@ -217,7 +217,8 @@ theorem exists_numbering_of_anticanonical_boundary_tower_blowdown_of_iso
     rfl⟩
   let B' := B.comap e.inv
   have hB' : B'.IsEffectiveCartier := hB.comap e.inv
-  obtain ⟨d, hd⟩ := B.exists_iso_of_comap_eq_ker e.symm B'.subschemeι B'.ker_subschemeι.symm
+  obtain ⟨d, hd⟩ := IsClosedImmersion.exists_iso_of_comap_ker e.symm B'.subschemeι B.subschemeι
+    (by rw [B.ker_subschemeι]; exact B'.ker_subschemeι.symm)
   simp only [Iso.symm_hom] at hd
   have hd' : d.hom ≫ B.subschemeι ≫ f = B'.subschemeι ≫ T.toBase := by
     rw [reassoc_of% hd, ← he, Iso.inv_hom_id_assoc]

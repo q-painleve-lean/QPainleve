@@ -211,7 +211,7 @@ theorem nonempty_markedToricEndpointComparison
       (by rw [← hq, comap_comp, Scheme.IdealSheafData.support_comap,
         Scheme.IdealSheafData.support_comap, q.support_comap])
       hD hE M.boundaryIdeal_nodal M'.boundaryIdeal_nodal hconn hnefD hnefE hsqD hsqE
-  obtain ⟨f', hf'⟩ := M.exists_pairIso_of_boundaryIdeal M' f hf hideal
+  obtain ⟨f', hf', _⟩ := M.existsUnique_pairIso_of_boundaryIdeal M' f hf hideal
   have he : f = MarkedSurface.surfaceIso f' := Iso.ext hf'.symm
   subst f
   have : IsClosedImmersion M'.pair.hom.left := M'.closedImmersion

@@ -12,6 +12,8 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Descent
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Ordered
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
+import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
+
 /-!
 # The marked elementary transformation on contracted toric pairs
 
@@ -137,8 +139,8 @@ theorem exists_iso_ordered_nodal_mutation
     exists_iso_ordered_mutation_picard_marking k₀ b hΦ s χ k hOpp hsame hopp
   have hbdy : (ιA) ≫ e.hom = (u).hom ≫ (ιB) :=
     boundaryι_comp_of_ordered_mutation k₀ b ρ hOpp c s (d) (t) (d′) hf he
-  have hstrict : (ιB).ker.comap e.hom = (ιA).ker := by
-    rw [← (ιA).comap_ker_comp_of_isClosedImmersion e.hom, hbdy, Scheme.Hom.ker_comp_of_isIso]
+  have hstrict : (ιB).ker.comap e.hom = (ιA).ker :=
+    Scheme.Hom.comap_ker_of_comp_eq hbdy
   let e' := a ≪≫ e ≪≫ a'.symm
   have hstructure : P.toBase ≫ s₀ = e'.hom ≫ Q.toBase ≫ s₁ := by
     simp only [e', Iso.trans_hom, Iso.symm_hom, Category.assoc, ← ha', Iso.inv_hom_id_assoc,
