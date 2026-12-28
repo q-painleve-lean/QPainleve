@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.CategoryTheory.Abelian.SubquotientPresentation
-import TauCeti.CategoryTheory.Subobject.Image
+public import QPainleve.CategoryTheory.Subobject.MapIso
 
 /-! # Intertwining maps and intermediate subobjects -/
 
@@ -43,32 +43,17 @@ theorem MapsTo.factors_preimage_iff {f : A ⟶ A'} {g : X ⟶ X'} (h : P.MapsTo 
   exact ⟨fun a ↦ factors_of_exists_le (e.mp (exists_le_of_factors a)),
     fun a ↦ factors_of_exists_le (e.mpr (exists_le_of_factors a))⟩
 
-/-- Projecting an intermediate step and taking its preimage recovers that step. -/
-theorem preimage_imageSubobject_ofLE (P : SubquotientPresentation A X)
-    {S : Subobject A} (hB : P.B ≤ S) (hZ : S ≤ P.Z) :
-    P.preimage (imageSubobject (ofLE S P.Z hZ ≫ P.π)) = S := by
-  obtain ⟨K, rfl⟩ : ∃ K, P.preimage K = S := ⟨_, P.preimage_image hB hZ⟩
-  rw [← P.preimageπ_arrow, imageSubobject_comp_eq_of_epi, imageSubobject_mono, mk_arrow]
-
 section
 
 variable (P Q) (e : A ≅ A') (hZ : mapIsoToOrderIso e P.Z = Q.Z)
     (hB : mapIsoToOrderIso e P.B = Q.B)
 
-private theorem exists_le {S : Subobject A} {T : Subobject A'}
-    (h : mapIsoToOrderIso e S = T) : (Subobject.exists e.hom).obj S ≤ T := by
-  rw [exists_iso_map]
-  exact h.le
-
-omit [Abelian C] in
-private theorem inv_eq {S : Subobject A} {T : Subobject A'}
-    (h : mapIsoToOrderIso e S = T) : mapIsoToOrderIso e.symm T = S :=
-  (mapIsoToOrderIso e).symm_apply_eq.mpr h.symm
-
 include hZ hB in
 private theorem roundtrip :
-    P.mapInduced Q e.hom (exists_le e hZ) (exists_le e hB) ≫
-      Q.mapInduced P e.inv (exists_le e.symm (inv_eq e hZ)) (exists_le e.symm (inv_eq e hB)) =
+    P.mapInduced Q e.hom (exists_le_of_mapIso_eq e hZ) (exists_le_of_mapIso_eq e hB) ≫
+      Q.mapInduced P e.inv
+        (exists_le_of_mapIso_eq e.symm (inv_eq_of_mapIso_eq e hZ))
+        (exists_le_of_mapIso_eq e.symm (inv_eq_of_mapIso_eq e hB)) =
         𝟙 X := by
   rw [← mapInduced_comp]
   simp
@@ -76,10 +61,12 @@ private theorem roundtrip :
 /-- The isomorphism on subquotients induced by an isomorphism identifying
 the two ends of their presenting intervals. -/
 def isoInduced : X ≅ X' where
-  hom := P.mapInduced Q e.hom (exists_le e hZ) (exists_le e hB)
-  inv := Q.mapInduced P e.inv (exists_le e.symm (inv_eq e hZ)) (exists_le e.symm (inv_eq e hB))
+  hom := P.mapInduced Q e.hom (exists_le_of_mapIso_eq e hZ) (exists_le_of_mapIso_eq e hB)
+  inv := Q.mapInduced P e.inv
+      (exists_le_of_mapIso_eq e.symm (inv_eq_of_mapIso_eq e hZ))
+      (exists_le_of_mapIso_eq e.symm (inv_eq_of_mapIso_eq e hB))
   hom_inv_id := roundtrip P Q e hZ hB
-  inv_hom_id := roundtrip Q P e.symm (inv_eq e hZ) (inv_eq e hB)
+  inv_hom_id := roundtrip Q P e.symm (inv_eq_of_mapIso_eq e hZ) (inv_eq_of_mapIso_eq e hB)
 
 /-- The induced isomorphism intertwines the quotient projections. -/
 theorem mapsTo_isoInduced : P.MapsTo Q e.hom (P.isoInduced Q e hZ hB).hom :=
@@ -110,22 +97,18 @@ theorem isoInduced_trans {A'' X'' : C} (R : SubquotientPresentation A'' X'')
   exact (P.mapsTo_isoInduced P _ hz hb).unique
     (mapsTo_iff.mpr ⟨𝟙 _, by simp, by simp⟩)
 
-private theorem mapIso_eq_iff {D D' : C} (a : D ≅ D') {U : Subobject D} {V : Subobject D'} :
-    mapIsoToOrderIso a U = V ↔ (Subobject.exists a.hom).obj U ≤ V ∧
-      (Subobject.exists a.inv).obj V ≤ U := by
-  rw [exists_iso_map, exists_iso_map]
-  exact le_antisymm_iff.trans (and_congr_right fun _ ↦
-    (mapIsoToOrderIso a).symm_apply_le.symm)
-
 /-- An isomorphism respecting the endpoints identifies intermediate steps
 exactly when its induced isomorphism identifies the given subobjects. -/
 theorem mapIso_preimage_eq_iff (S : Subobject X) (T : Subobject X') :
     mapIsoToOrderIso e (P.preimage S) = Q.preimage T ↔
       mapIsoToOrderIso (P.isoInduced Q e hZ hB) S = T := by
   rw [mapIso_eq_iff e, mapIso_eq_iff (P.isoInduced Q e hZ hB),
-    P.exists_preimage_le_preimage_iff Q e.hom (exists_le e hZ) (exists_le e hB),
-    Q.exists_preimage_le_preimage_iff P e.inv (exists_le e.symm (inv_eq e hZ))
-      (exists_le e.symm (inv_eq e hB))]
+    P.exists_preimage_le_preimage_iff Q e.hom
+      (exists_le_of_mapIso_eq e hZ)
+      (exists_le_of_mapIso_eq e hB),
+    Q.exists_preimage_le_preimage_iff P e.inv
+      (exists_le_of_mapIso_eq e.symm (inv_eq_of_mapIso_eq e hZ))
+      (exists_le_of_mapIso_eq e.symm (inv_eq_of_mapIso_eq e hB))]
   rfl
 
 end

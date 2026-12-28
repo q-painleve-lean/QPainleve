@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Basic
-import TauCeti.AlgebraicGeometry.VectorBundle.ShortExact
+import QPainleve.AlgebraicGeometry.VectorBundle.ShortExact
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.WeakSerre
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 
@@ -53,17 +53,6 @@ theorem mono_pullback (h : IsScalarFlag b t d U V L) (f : T ⟶ Y)
     rw [← ofLE_arrow (h.mono i.castSucc_le_succ), Functor.map_comp]
     exact mono_comp ((pullback f).map j) _
 
-/-- Adding the rank of the new quotient computes the new step rank. -/
-private theorem add_rank {A B : Y.Modules} (j : A ⟶ B) [Mono j] {r s : ℕ}
-    (hr : isVectorBundleOfRank Y r A) (hs : isVectorBundleOfRank Y s (cokernel j)) :
-    isVectorBundleOfRank Y (r + s) B := by
-  obtain ⟨ha, ha'⟩ := isVectorBundleOfRank_iff.mp hr
-  obtain ⟨hc, hc'⟩ := isVectorBundleOfRank_iff.mp hs
-  exact (FiniteLocallyFreeSheaf.FixedRank.ofShortExact
-    (E := ⟨⟨A, ha⟩, ha'⟩) (G := ⟨⟨_, hc⟩, hc'⟩) (M := B)
-    (f := j) (g := cokernel.π j) (hz := cokernel.condition j)
-    (TauCeti.cokernelSequence_shortExact j)).isVectorBundleOfRank_obj_obj
-
 /-- Ranks of the individual subbundles in a flag starting at zero. -/
 theorem step_rank (h : IsScalarFlag b t d ⊥ V L) (i : Fin (n + 1)) :
     isVectorBundleOfRank Y (∑ j : Fin i.val, d (Fin.castLE (Nat.le_of_lt_succ i.isLt) j))
@@ -77,7 +66,7 @@ theorem step_rank (h : IsScalarFlag b t d ⊥ V L) (i : Fin (n + 1)) :
       (hz.isoZero ≪≫ botCoeIsoZero.symm) F.isVectorBundleOfRank_obj_obj
   | succ i ih =>
     erw [Fin.sum_univ_castSucc (n := i.val)]
-    exact add_rank (ofLE _ _ (h.mono i.castSucc_le_succ)) ih (h.rank i)
+    exact isVectorBundleOfRank_add_of_mono (ofLE _ _ (h.mono i.castSucc_le_succ)) ih (h.rank i)
 
 /-- The rank of the ambient sheaf follows from the ordered factor ranks. -/
 theorem total_rank (h : IsScalarFlag b t d ⊥ ⊤ L) :

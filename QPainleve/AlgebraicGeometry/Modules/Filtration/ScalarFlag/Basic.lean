@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Abelian.SubquotientPresentation
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Subquotient
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 
 /-!
@@ -24,41 +24,6 @@ open TauCeti SubquotientPresentation
 universe u
 
 variable {Y : Scheme.{u}} {M E : Y.Modules} {n : ℕ}
-
-namespace TauCeti.SubquotientPresentation
-
-/-- A scalar action on a presented quotient is exactly a lowering condition
-on the difference in the ambient module. -/
-theorem mapsTo_globalSectionsSmul_iff (P : SubquotientPresentation M E)
-    (b : M ⟶ M) (r : Γ(Y, ⊤)) :
-    P.MapsTo P b (E.globalSectionsSmul r) ↔
-      P.B.Factors (P.Z.arrow ≫ (b - M.globalSectionsSmul r)) := by
-  rw [mapsTo_iff]
-  constructor
-  · rintro ⟨a, ha, hp⟩
-    rw [Preadditive.comp_sub, ← ha, ← globalSectionsSmul_naturality,
-      ← Preadditive.sub_comp, P.factors_B_iff, Preadditive.sub_comp,
-      globalSectionsSmul_naturality, hp, sub_self]
-  · intro h
-    let a := P.B.factorThru _ h
-    refine ⟨a ≫ ofLE _ _ P.le + globalSectionsSmul _ r, ?_, ?_⟩
-    · rw [Preadditive.add_comp, Category.assoc, ofLE_arrow, globalSectionsSmul_naturality]
-      dsimp only [a]
-      rw [factorThru_arrow, Preadditive.comp_sub, sub_add_cancel]
-    · rw [Preadditive.add_comp, Category.assoc, ofLE_π, comp_zero, zero_add,
-        globalSectionsSmul_naturality]
-
-/-- Subtracting a scalar on both sides preserves the induced action. -/
-theorem MapsTo.sub_globalSectionsSmul {P : SubquotientPresentation M E}
-    {b : M ⟶ M} {a : E ⟶ E} (h : P.MapsTo P b a) (r : Γ(Y, ⊤)) :
-    P.MapsTo P (b - M.globalSectionsSmul r) (a - E.globalSectionsSmul r) := by
-  apply mapsTo_iff.mpr
-  obtain ⟨c, hc, hp⟩ := mapsTo_iff.mp h
-  exact ⟨c - globalSectionsSmul _ r, by rw [Preadditive.sub_comp, hc,
-    globalSectionsSmul_naturality, Preadditive.comp_sub], by rw [Preadditive.sub_comp, hp,
-    globalSectionsSmul_naturality, Preadditive.comp_sub]⟩
-
-end TauCeti.SubquotientPresentation
 
 namespace AlgebraicGeometry.Scheme.Modules.Filtration
 

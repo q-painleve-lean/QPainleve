@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.MapIso
 public import TauCeti.AlgebraicGeometry.Modules.Sheaf
+public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Basic
 import TauCeti.CategoryTheory.Subobject.Limits
 
 /-!
@@ -33,6 +34,13 @@ variable {T S : Scheme.{u}} {M : Y.Modules} {I : Type v}
 /-- The pullback subobject is computed as an image of the pulled back inclusion. -/
 theorem pulled_eq_imageSubobject (f : T ⟶ Y) (U : Subobject M) :
     pulled f U = imageSubobject ((pullback f).map U.arrow) := by rfl
+
+@[simp] theorem pulled_bot (f : T ⟶ Y) : pulled f (⊥ : Subobject M) = ⊥ := by
+  simp [pulled_eq_imageSubobject]
+
+@[simp] theorem pulled_top (f : T ⟶ Y) : pulled f (⊤ : Subobject M) = ⊤ := by
+  rw [pulled_eq_imageSubobject, imageSubobject_eq_top_iff_epi]
+  infer_instance
 
 /-- Pulling back an image subobject gives the image of the pulled back map. -/
 theorem pulled_imageSubobject (f : T ⟶ Y) {N : Y.Modules} (a : N ⟶ M) :
@@ -170,5 +178,12 @@ theorem mono_stepIso {N : Y.Modules} (e : M ≅ N) (U : Subobject M) (f : T ⟶ 
     (Subobject.mapIsoToOrderIsoObjIso_hom_arrow e U)
   rw [he, Functor.map_comp, Functor.map_comp]
   infer_instance
+
+/-- A quasicoherent subobject stays quasicoherent when pullback
+preserves its inclusion. -/
+theorem isQuasicoherent_pulled (f : T ⟶ Y) (U : Subobject M) [(U : Y.Modules).IsQuasicoherent]
+    (h : Mono ((pullback f).map U.arrow)) : (pulled f U : T.Modules).IsQuasicoherent :=
+  (SheafOfModules.isQuasicoherent T.ringCatSheaf).prop_of_iso
+    (pulledIso f U h) (isQuasicoherent_pullback f _)
 
 end AlgebraicGeometry.Scheme.Modules

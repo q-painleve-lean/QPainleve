@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Rank
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.Subquotient
 
 /-! # Base change of ordered scalar flags -/
 
@@ -25,13 +24,6 @@ variable {Y T : Scheme.{u}} {M E : Y.Modules} {n : ℕ}
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-@[simp] theorem pulled_bot (f : T ⟶ Y) : pulled f (⊥ : Subobject M) = ⊥ := by
-  simp [pulled_eq_imageSubobject]
-
-@[simp] theorem pulled_top (f : T ⟶ Y) : pulled f (⊤ : Subobject M) = ⊤ := by
-  rw [pulled_eq_imageSubobject, imageSubobject_eq_top_iff_epi]
-  infer_instance
-
 namespace Filtration.IsScalarFlag
 
 /-- Pull back a flag, assuming only that the top step retains its inclusion.
@@ -44,8 +36,8 @@ theorem baseChange (h : IsScalarFlag b t d U V L) (f : T ⟶ Y)
   last := congrArg (pulled f) h.last
   mono := (pulled_mono f).comp h.mono
   rank i := (isVectorBundleOfRank T (d i)).prop_of_iso
-    (pulledCokernelIso f (h.mono i.castSucc_le_succ) (h.mono_pullback f hv _)
-      (h.mono_pullback f hv _)) (isVectorBundleOfRank_pullback f (h.rank i))
+    (pulledCokernelIso f (h.mono i.castSucc_le_succ) (h.mono_pullback f hv _))
+    (isVectorBundleOfRank_pullback f (h.rank i))
   scalar i := by
     have H := pulled_factors f (h.scalar i)
     rw [Functor.map_sub, pullback_map_globalSectionsSmul] at H
@@ -69,13 +61,13 @@ variable {P : SubquotientPresentation M E} {a : E ⟶ E}
 /-- The correspondence commutes with pulling back flags. Both sides live
 in the ambient module on the new base. -/
 theorem MapsTo.pulled_scalarFlagEquiv (h : P.MapsTo P b a) (f : T ⟶ Y)
-    (hb : Mono ((pullback f).map P.B.arrow)) (hz : Mono ((pullback f).map P.Z.arrow))
+    (hz : Mono ((pullback f).map P.Z.arrow))
     (F : {F // IsScalarFlag a t d ⊥ ⊤ F}) :
     pulled f ∘ (h.scalarFlagEquiv t d F).val =
-      ((h.pulledPresentation f hb hz hb hz).scalarFlagEquiv (fun i ↦ f.appTop (t i)) d
+      ((h.pulledPresentation f hz hz).scalarFlagEquiv (fun i ↦ f.appTop (t i)) d
         ⟨_, F.property.pullback_flag f⟩).val := by
   funext i
   rw [Function.comp_apply, MapsTo.scalarFlagEquiv_apply, MapsTo.scalarFlagEquiv_apply]
-  exact P.pulled_preimage f hb hz (F.val i)
+  exact P.pulled_preimage f hz (F.val i)
 
 end TauCeti.SubquotientPresentation

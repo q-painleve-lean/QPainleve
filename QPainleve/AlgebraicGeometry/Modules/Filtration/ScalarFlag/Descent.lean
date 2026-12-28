@@ -27,11 +27,6 @@ variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
     (b : M ⟶ M) (t : Fin n → Γ(Y, ⊤)) (d : Fin n → ℕ)
     (U V : Subobject M) [(U : Y.Modules).IsQuasicoherent]
 
-omit [M.IsQuasicoherent] in
-private theorem quasi_pulled (j : J) : (pulled (f j) U : (T j).Modules).IsQuasicoherent :=
-  (SheafOfModules.isQuasicoherent (T j).ringCatSheaf).prop_of_iso
-    (pulledIso (f j) U inferInstance) (isQuasicoherent_pullback (f j) _)
-
 include hf
 
 /-- Detect a scalar flag on a flat fpqc family. Only the bottom step needs
@@ -42,7 +37,8 @@ theorem isScalarFlag_iff_forall_pulled (L : Fin (n + 1) → Subobject M) :
       (pulled (f j) ∘ L) := by
   refine ⟨fun h j ↦ h.baseChange (f j) inferInstance, fun h ↦ ?_⟩
   have hq (i) : (L i : Y.Modules).IsQuasicoherent :=
-    isQuasicoherent_of_pulled f hf _ fun j ↦ (h j).quasi (quasi_pulled f U j) i
+    isQuasicoherent_of_pulled f hf _ fun j ↦ (h j).quasi
+      (isQuasicoherent_pulled (f j) U inferInstance) i
   have hm : Monotone L := by
     intro i k e
     apply le_of_pulled_le f hf
@@ -59,7 +55,7 @@ theorem isScalarFlag_iff_forall_pulled (L : Fin (n + 1) → Subobject M) :
     apply (isVectorBundleOfRank_iff_forall_pullback_of_mem_fpqcTopology f hf _ _).mpr
     intro j
     exact (isVectorBundleOfRank (T j) (d i)).prop_of_iso
-      (pulledCokernelIso (f j) (hm i.castSucc_le_succ) inferInstance inferInstance).symm
+      (pulledCokernelIso (f j) (hm i.castSucc_le_succ) inferInstance).symm
       ((h j).rank i)
   · intro i
     rw [factors_iff_pulled f hf]
@@ -81,7 +77,7 @@ theorem existsUnique_scalarFlag_iff
     exact subobjectsAgree_pulled f (L i)
   · intro h
     let R : Fin (n + 1) → MatchingSubobjects f M := fun i ↦
-      ⟨fun j ↦ K j i, fun j ↦ (hK j).quasi (quasi_pulled f U j) i, h i⟩
+      ⟨fun j ↦ K j i, fun j ↦ (hK j).quasi (isQuasicoherent_pulled (f j) U inferInstance) i, h i⟩
     let L := fun i ↦ ((subobjectDescent f hf M).symm (R i)).val
     have he (j) : pulled (f j) ∘ L = K j := by
       funext i
