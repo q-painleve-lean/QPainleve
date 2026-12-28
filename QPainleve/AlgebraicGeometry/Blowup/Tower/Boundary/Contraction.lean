@@ -213,7 +213,7 @@ boundary of the original surface to its schematic image. The projection identifi
 the two boundary schemes, the images of the centers are smooth, and the total
 transform and complexity are computed in the specified tower. -/
 theorem internalBlowdown_tower_of_anticanonical_of_iso
-    [Module.Finite ℤ (Additive (LineBundleClass X))]
+    (hr : Module.rank ℤ (Additive (LineBundleClass X)) < Cardinal.aleph0)
     (hT : IsClosedPointTower X T) (hinj : Function.Injective hT.baseCenter)
     {Z : Scheme.{u}} [Z.Over S] [SmoothOfRelativeDimension 2 (Z ↘ S)]
     (a : Z ≅ Y) (ha : (a.hom ≫ T.toBase).IsOver S)
@@ -231,7 +231,7 @@ theorem internalBlowdown_tower_of_anticanonical_of_iso
           hN.syntomic.locallyOfFinitePresentation
          ∀ j, ∃ q : D.subscheme, D.subschemeι q = hT.baseCenter j ∧
            q ∈ (D.subschemeι ≫ s).smoothLocus) ∧
-        B.boundaryComplexity = D.boundaryComplexity + n ∧
+        (∃ q, D.HasBoundaryComplexity q ∧ B.HasBoundaryComplexity (q + n)) ∧
         ∃ e : B.subscheme ≅ D.subscheme, e.hom ≫ D.subschemeι = B.subschemeι ≫ f := by
   let : Y.Over S := ⟨T.toBase ≫ s⟩
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension s
@@ -258,11 +258,11 @@ theorem internalBlowdown_tower_of_anticanonical_of_iso
     rw [← Category.assoc, hd', Category.assoc]
   have hmap : B'.map T.toBase = B.map (a.hom ≫ T.toBase) := by
     rw [map, ← Scheme.Hom.ker_comp_of_isIso d.inv, hπ, map]
-  have hq := hT.boundaryComplexity_eq_add_length_of_subschemeIso k hD hB' e he
+  have hq := hT.exists_hasBoundaryComplexity_of_subschemeIso k hr hD hB' e he
   dsimp only
   rw [← hmap]
-  refine ⟨hD, hK, hN, ?_, hp, (boundaryComplexity_comap_iso a.symm B).symm.trans hq,
-    d.symm ≪≫ e, ?_⟩
+  rw [show B'.HasBoundaryComplexity = _ from hasBoundaryComplexity_comap_iso a.symm B] at hq
+  refine ⟨hD, hK, hN, ?_, hp, hq, d.symm ≪≫ e, ?_⟩
   · simpa only [comap_mul, ← comap_comp, B', Iso.hom_inv_id, comap_id] using
       congrArg (·.comap a.hom) ht
   · rw [Iso.trans_hom, Iso.symm_hom, Category.assoc, he, hπ]

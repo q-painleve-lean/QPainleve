@@ -70,7 +70,7 @@ private theorem exists_toric_iso_of_contracted_boundary
     (f : W ⟶ Q) [f.IsOver S] (v : E.subscheme ≅ F.subscheme)
     (hv : v.hom ≫ F.subschemeι = E.subschemeι ≫ f)
     (hF : F.IsEffectiveCartier) (hcan : LineBundleClass.mk hF.toInvertibleSheaf = canonical[k₀,Q])
-    (hzero : F.boundaryComplexity = 0) :
+    (hzero : F.HasBoundaryComplexity 0) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular)
       (_ : Ψ.IsComplete) (e : (Ψ.finiteFanScheme k₀) ≅ Q),
       e.hom ≫ overBase[k₀,Q] = (Ψ.finiteFanSchemeToSpec k₀) ∧

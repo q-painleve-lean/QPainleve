@@ -107,7 +107,7 @@ private theorem numberedCycle_of_transformedBoundary
 
 private theorem finite_picard_and_complexity_of_nodal_elementary_transform
     [Module.Finite ℤ (Additive (LineBundleClass X))]
-    {D : X.IdealSheafData} (hD : D.IsEffectiveCartier) {p : X}
+    {D : X.IdealSheafData} {p : X}
     (hp : IsClosed ({p} : Set X)) (hn : D.IsNodeOfReducedBoundary (X ↘ S) p)
     {Y : Scheme.{u}} [Y.Over S] [IsIntegral Y] [Y.IsProjectiveOver k]
     [SmoothOfRelativeDimension 2 (Y ↘ S)] {q : Y} (hq : IsClosed ({q} : Set Y))
@@ -116,7 +116,7 @@ private theorem finite_picard_and_complexity_of_nodal_elementary_transform
     (hR : (R[p,D]).IsEffectiveCartier)
     (hd : d.hom ≫ D'.subschemeι = (R[p,D]).subschemeι ≫ e.hom ≫ (J[q]).blowupToBase) :
     Module.Finite ℤ (Additive (LineBundleClass Y)) ∧
-      D'.boundaryComplexity + 1 = D.boundaryComplexity := by
+      (∃ q, D'.HasBoundaryComplexity q ∧ D.HasBoundaryComplexity (q + 1)) := by
   have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   have : Smooth (Y ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have : IsNoetherian Y := isNoetherian_of_finiteType (Y ↘ S)
@@ -134,13 +134,15 @@ private theorem finite_picard_and_complexity_of_nodal_elementary_transform
   have hcomp : (hb ≪≫ d).hom ≫ D'.subschemeι = B.subschemeι ≫ U.toBase := by
     rw [Iso.trans_hom, Category.assoc, hd, ← Category.assoc hb.hom, hbi]
     simp [U, toBase_snoc, toBase_nil, Category.assoc]
-  have hcomplex := hU.boundaryComplexity_eq_add_length_of_subschemeIso k hD' hB (hb ≪≫ d) hcomp
-  have hnodal := hT.boundaryComplexity_comap hD
-  simp only [B, ← Iso.symm_hom e, boundaryComplexity_comap_iso, boundaryComplexity_radical]
+  have hcomplex := hU.exists_hasBoundaryComplexity_of_subschemeIso k (Module.rank_lt_aleph0 _ _)
+    hD' hB (hb ≪≫ d) hcomp
+  have hnodal := hT.hasBoundaryComplexity_comap
+  simp only [B, ← Iso.symm_hom e, hasBoundaryComplexity_comap_iso, hasBoundaryComplexity_radical]
     at hcomplex
   have hπ : T.toBase = π[p] := by simp [T, toBase_snoc, toBase_nil]
   rw [hπ] at hnodal
-  exact ⟨inferInstance, hcomplex.symm.trans hnodal⟩
+  rw [hnodal] at hcomplex
+  exact ⟨inferInstance, by simpa using hcomplex⟩
 
 omit [IsIntegral X] [X.IsProjectiveOver k] in
 private theorem exists_projectiveLine_iso_fiber_of_elementary_transform
@@ -237,7 +239,7 @@ theorem exists_elementary_transform_of_numbered_nodal_fiber
       ∃ hD' : D'.IsEffectiveCartier,
         LineBundleClass.mk hD'.toInvertibleSheaf = K[Y] ∧
         Module.Finite ℤ (Additive (LineBundleClass Y)) ∧
-        D'.boundaryComplexity + 1 = D.boundaryComplexity ∧
+        (∃ q, D'.HasBoundaryComplexity q ∧ D.HasBoundaryComplexity (q + 1)) ∧
         ∃ _ : PrestableFamily (D'.subscheme ↘ S),
           Nonempty (Scheme.NodalCycleNumbering
             (Empty.elim : Empty → (D'.subscheme ↘ S).smoothLocus) (n + 1)) := by
@@ -286,7 +288,7 @@ theorem exists_elementary_transform_of_numbered_nodal_fiber
     have hR := hD.radical_comap_blowupToBase_of_closedPoint (X ↘ S) hp
       (mem_support_of_isNodeOfReducedBoundary hn)
     obtain ⟨hfinite, hcomplexity⟩ :=
-      finite_picard_and_complexity_of_nodal_elementary_transform hD hp hn hq hD' e d hR
+      finite_picard_and_complexity_of_nodal_elementary_transform hp hn hq hD' e d hR
         (by rwa [he])
     exact ⟨hfinite, hcomplexity, numberedCycle_of_transformedBoundary hD A j g hg.comp_over d hd⟩
 

@@ -109,7 +109,7 @@ theorem exists_transported_toric_contraction_of_nefCone_isometry
           let : LocallyOfFinitePresentation (C.subschemeι ≫ t) :=
             hNC.syntomic.locallyOfFinitePresentation
           f.IsOver S ∧ IsModification f ∧ Function.Injective hU.baseCenter ∧
-          LineBundleClass.mk hC.toInvertibleSheaf = K(Z) ∧ C.boundaryComplexity = 0 ∧
+          LineBundleClass.mk hC.toInvertibleSheaf = K(Z) ∧ C.HasBoundaryComplexity 0 ∧
           C.comap f = F * (hU.ramificationIdealSheafToBase k).comap d.hom ∧
           (∀ j, ∃ q : C.subscheme, C.subschemeι q = hU.baseCenter j ∧
             q ∈ (C.subschemeι ≫ t).smoothLocus) ∧
@@ -122,10 +122,10 @@ theorem exists_transported_toric_contraction_of_nefCone_isometry
   let : SmoothOfRelativeDimension 2 ((Φ.finiteFanScheme k) ↘ S) := by
     rw [finiteFanScheme_over k]
     exact rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
-  have hcomplex : D.boundaryComplexity = n := calc
-    _ = (D.comap a.inv).boundaryComplexity := (boundaryComplexity_comap_iso a.symm D).symm
-    _ = (ι).ker.boundaryComplexity := boundaryComplexity_eq_of_support_eq hbound
-    _ = _ := boundaryComplexity_internalBlowupTower k hΦ b s c hc
+  have hcomplex : D.HasBoundaryComplexity n := by
+    rw [← hasBoundaryComplexity_comap_iso a.symm, Iso.symm_hom,
+      hasBoundaryComplexity_eq_of_support_eq hbound]
+    exact boundaryComplexity_internalBlowupTower k hΦ b s c hc
   -- The model identification and its boundary comparison depend on the tower.
   revert a ha hbound
   rw [internalBlowupTower_eq_alongBoundary]
@@ -148,8 +148,9 @@ theorem exists_transported_toric_contraction_of_nefCone_isometry
       hcanD hcanF hN _ hE hdis hinternal σ e hnef hσ
   refine ⟨Z, t, W, U, d, hU, hZ, hproj, hsm, hrat, hC, hNC, hover, hmod, hinj, hK, ?_,
     hpole, hcenters, hboundary, fun j ↦ ?_⟩
-  · rw [hcomplex] at hq
-    omega
+  · obtain ⟨q, hCq, hDq⟩ := hq
+    have := hcomplex.unique hDq
+    exact (show q = 0 by omega) ▸ hCq
   · simpa only [hclass j] using he j
 
 end TauCeti.Toric.Fan

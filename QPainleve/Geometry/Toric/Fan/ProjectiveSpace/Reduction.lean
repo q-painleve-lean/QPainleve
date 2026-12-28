@@ -70,10 +70,10 @@ theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
     (hcan : LineBundleClass.mk hD.toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle K X 2))
     (j : ZMod n) :
-    (D.boundaryComplexity = 0 ∧
+    (D.HasBoundaryComplexity 0 ∧
       ∃ a : X[Π] ≅ X, a.hom.IsOver S ∧
         D.comap a.hom = (Π).boundaryIdealSheaf K) ∨
-    (0 < D.boundaryComplexity ∧
+    ((∃ q : ℤ, D.HasBoundaryComplexity q ∧ 0 < q) ∧
       let I := (X.fromSpecResidueField (A.ambientNode j)).ker
       ∃ (Φ : Fan i) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (d : Basis (Fin 2) ℤ N)
         (r : Fin 4 ≃ Φ.Ray) (f : X[Φ] ≅ I.blowup)
@@ -89,7 +89,7 @@ theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
         let q := Φ.characterRuling K (LinearMap.toAddMonoidHom (d.coord 1))
           (nonneg_or_nonpos_hirzebruch_ruling_character d 1 r hr)
         π.IsOver S ∧ I.comap π = Φ.rayIdealSheaf K (r 0) ∧
-        E ≤ Φ.rayIdealSheaf K (r 0) ∧ E.boundaryComplexity = D.boundaryComplexity ∧
+        E ≤ Φ.rayIdealSheaf K (r 0) ∧ E.HasBoundaryComplexity = D.HasBoundaryComplexity ∧
         ∃ (hE : E.IsEffectiveCartier) (hpre : PrestableFamily (E.subscheme ↘ S)),
           letI := hpre
           LineBundleClass.mk hE.toInvertibleSheaf =
@@ -105,13 +105,13 @@ theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
   let : IsIntegral X := IsIntegral.of_isIso e.hom
   let : Module.Finite ℤ (Additive (LineBundleClass X)) :=
     Module.Finite.equiv (LineBundleClass.pullbackEquiv e.symm).toAdditive.toIntLinearEquiv
-  by_cases hzero : D.boundaryComplexity = 0
+  by_cases hzero : D.HasBoundaryComplexity 0
   · obtain ⟨a, ha, hDa⟩ :=
       exists_toric_of_projectivePlane_boundaryComplexity_zero K b hi e rfl A hD hcan hzero
     exact Or.inl ⟨hzero, a, ⟨ha.trans (finiteFanScheme_over K (Φ := Π)).symm⟩, hDa⟩
-  have hpos := lt_of_le_of_ne (D.boundaryComplexity_nonneg_of_nodalCycleNumbering hD A)
-    (Ne.symm hzero)
-  refine Or.inr ⟨hpos, ?_⟩
+  obtain ⟨z, hz⟩ := D.boundaryComplexity_nonneg_of_nodalCycleNumbering hD A
+  have hne : (z : ℤ) ≠ 0 := fun h ↦ hzero (h ▸ hz)
+  refine Or.inr ⟨⟨z, hz, by omega⟩, ?_⟩
   let a₀ := projectivePlaneIso K b hi ≪≫ (Pi.basisFun K (Fin 3)).polynomialProjIso
   let : a₀.hom.IsOver S := projectivePlaneIso_trans_polynomialProjIso_hom_isOver K b hi _
   let a := a₀ ≪≫ e
@@ -133,9 +133,10 @@ theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
   let π := f.hom ≫ I.blowupToBase
   let E := (D.comap π).radical
   have hproj : f.hom ≫ (BlowupTower.nil.snoc I).toBase = π := by simp [π]
-  have hEq : E.boundaryComplexity = D.boundaryComplexity := by
-    simpa only [E, ← hproj, boundaryComplexity_radical, comap_comp, boundaryComplexity_comap_iso]
-      using hT.boundaryComplexity_comap hD
+  have hEq : E.HasBoundaryComplexity = D.HasBoundaryComplexity := by
+    simpa only [E, ← hproj, hasBoundaryComplexity_radical, comap_comp,
+      hasBoundaryComplexity_comap_iso]
+      using hT.hasBoundaryComplexity_comap
   obtain ⟨hpre, hnumber⟩ :=
     hT.exists_isOrientedCycleSubdivision_nodalBoundaryTower_of_iso hD A f hproj hπ
   obtain ⟨B, hBover, hB⟩ := hnumber (Empty.elim : Empty → (E.subscheme ↘ S).smoothLocus)
@@ -153,7 +154,7 @@ theorem exists_toric_or_hirzebruch_one_of_numbered_plane_boundary
         coe_support_vanishingIdeal]
       exact subset_closure (Set.mem_singleton _))
   obtain ⟨k, y, hy⟩ := exists_hirzebruch_node_on_omitted_fiber_of_section_mem_support
-    K d 1 hΦ hc r hr B hE hK rfl (hEq.symm ▸ hpos) hsection
+    K d 1 hΦ hc r hr B hE hK rfl (hEq.symm ▸ hzero) hsection
   exact ⟨Φ, hΦ, hc, d, r, f, hr, hπ, hr₀.symm ▸ hI, hle', hEq, hE, hpre, hK,
     B, k, y, hBover, hB, hy⟩
 

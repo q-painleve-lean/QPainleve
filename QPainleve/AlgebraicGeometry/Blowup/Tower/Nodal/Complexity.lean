@@ -10,7 +10,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
 
 import QPainleve.AlgebraicGeometry.Blowup.Point.BoundaryPrimes
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.BoundaryPrimes
 
 /-!
 # Boundary complexity under nodal blowups
@@ -55,22 +54,20 @@ theorem encard_boundaryPrimes_comap (hT : IsNodalBoundaryTower D f (𝟙 X) T) :
     push_cast
     rw [add_assoc]
 
-/-- The complexity is unchanged by a tower of nodal blowups. The reduced total boundary
-has the same support as the ideal pulled back along the tower. -/
-theorem boundaryComplexity_comap [IsIntegral X] [X.Over (Spec (.of k))]
-    [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
-    [Module.Finite ℤ (Additive (LineBundleClass X))] (hD : D.IsEffectiveCartier)
-    (hT : IsNodalBoundaryTower D (X ↘ Spec (.of k)) (𝟙 X) T) :
-    (D.comap T.toBase).boundaryComplexity = D.boundaryComplexity := by
-  have hcount := hT.encard_boundaryPrimes_comap _
-  have hfinite := hD.finite_boundaryPrimes
-  have hncard := congrArg ENat.toNat hcount
-  have hcard : (D.comap T.toBase).boundaryPrimes.ncard = D.boundaryPrimes.ncard + n := by
-    simpa only [Set.ncard_def, ENat.toNat_add hfinite.encard_lt_top.ne
-      (ENat.natCast_ne_top n), ENat.toNat_natCast] using hncard
-  rw [boundaryComplexity_def, boundaryComplexity_def,
-    finrank_picard k hT.isClosedPointTower, hcard]
-  push_cast
-  ring
+/-- A nodal tower preserves the domain and value of complexity. Both the Picard
+rank and the number of boundary primes increase by the length of the tower. -/
+theorem hasBoundaryComplexity_comap {f : X ⟶ Spec (.of k)} [SmoothOfRelativeDimension 2 f]
+    [IsIntegral X]
+    (hT : IsNodalBoundaryTower D f (𝟙 X) T) :
+    (D.comap T.toBase).HasBoundaryComplexity = D.HasBoundaryComplexity := by
+  ext q
+  simp only [hasBoundaryComplexity_iff, ← Set.encard_lt_top_iff, Set.ncard_def, Module.finrank,
+    hT.isClosedPointTower.rank_picard f, hT.encard_boundaryPrimes_comap f,
+    Cardinal.add_lt_aleph0_iff, Cardinal.natCast_lt_aleph0, ENat.add_lt_top, ENat.natCast_lt_top,
+    and_true]
+  refine and_congr_right fun hr ↦ and_congr_right fun hn ↦ ?_
+  rw [Cardinal.toNat_add hr Cardinal.natCast_lt_aleph0, Cardinal.toNat_natCast,
+    ENat.toNat_add hn.ne (ENat.natCast_ne_top n), ENat.toNat_natCast]
+  omega
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

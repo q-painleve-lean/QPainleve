@@ -82,7 +82,7 @@ The isomorphism identifies the boundary ideal and lies over a projective-line
 automorphism over the coefficient field. -/
 theorem exists_split_relativeProj_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
     {D : (X).IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
-    (hzero : D.boundaryComplexity = 0) :
+    (hzero : D.HasBoundaryComplexity 0) :
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [finiteFanScheme_over K]
       exact ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
@@ -123,7 +123,7 @@ include hc r hr in
 Hirzebruch surface gives a toric pair over the coefficient field, with its actual boundary ideal. -/
 theorem exists_toric_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
     {D : (X).IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
-    (hzero : D.boundaryComplexity = 0) :
+    (hzero : D.HasBoundaryComplexity 0) :
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [finiteFanScheme_over K]
       exact ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸

@@ -142,9 +142,10 @@ local notation "canonicalClass" =>
 omit [IsAlgClosed K] in
 include b e hΦ r hr in
 private theorem card_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero
-    {D : (X).IdealSheafData} [Fintype D.boundaryPrimes] (hzero : D.boundaryComplexity = 0) :
+    {D : (X).IdealSheafData} [Fintype D.boundaryPrimes] (hzero : D.HasBoundaryComplexity 0) :
     Fintype.card D.boundaryPrimes = 4 := by
-  rw [boundaryComplexity_def, finrank_eq_card_basis C, Fintype.card_fin,
+  have hzero := hzero.eq
+  rw [finrank_eq_card_basis C, Fintype.card_fin,
     Set.ncard_eq_toFinset_card', Set.toFinset_card] at hzero
   omega
 
@@ -181,7 +182,7 @@ are disjoint. For positive index e, the component of class S is the invariant
 negative section. -/
 theorem exists_boundaryPrimes_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
     {D : (X).IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
-    (hzero : D.boundaryComplexity = 0) :
+    (hzero : D.HasBoundaryComplexity 0) :
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [finiteFanScheme_over K]
       exact ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
@@ -241,7 +242,7 @@ include hc in
 their ideals are the pullbacks of two distinct rational point ideals on the ruling base. -/
 theorem exists_ruling_fiber_pair_of_hirzebruch_boundary
     {D : (X).IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
-    (hzero : D.boundaryComplexity = 0) {s t : D.boundaryPrimes} (hst : s ≠ t)
+    (hzero : D.HasBoundaryComplexity 0) {s t : D.boundaryPrimes} (hst : s ≠ t)
     (hf : ∀ j : D.boundaryPrimes, j ≠ s → j ≠ t → P (D.boundaryPrimeEmbedding j) = C 0) :
     ∃ y z : Spec (CommRingCat.of K) ⟶ projectiveLine K,
       y (IsLocalRing.closedPoint K) ≠ z (IsLocalRing.closedPoint K) ∧
@@ -304,7 +305,7 @@ ruling. The sections map isomorphically to the projective line, and the
 decomposition holds for the ideal sheaves of the scheme-theoretic fibers. -/
 theorem exists_sections_and_fibers_of_hirzebruch_boundaryComplexity_zero (he : 0 ≤ e)
     {D : (X).IdealSheafData} [IsReduced D.subscheme] (hD : D.IsEffectiveCartier)
-    (hzero : D.boundaryComplexity = 0) :
+    (hzero : D.HasBoundaryComplexity 0) :
     let : SmoothOfRelativeDimension 2 (X ↘ S) := by
       rw [finiteFanScheme_over K]
       exact ((finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸

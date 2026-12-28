@@ -61,7 +61,7 @@ theorem exists_toric_of_projectivePlane_tower_boundaryComplexity_zero
     (he : e.hom ≫ T.toBase = f) (hB : B.IsEffectiveCartier)
     (A : Scheme.NodalCycleNumbering (k := k) (X := B.subscheme) a m)
     (hcan : LineBundleClass.mk hB.toInvertibleSheaf = K[Z])
-    (hzero : B.boundaryComplexity = 0) :
+    (hzero : B.HasBoundaryComplexity 0) :
     let Φ := projectiveSpace b hi
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (H : Ψ.IsSubdivision Φ)
       (q : Φ.finiteFanScheme k ≅ X) (r : Ψ.finiteFanScheme k ≅ Z),

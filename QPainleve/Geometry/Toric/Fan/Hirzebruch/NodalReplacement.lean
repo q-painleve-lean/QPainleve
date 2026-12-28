@@ -73,7 +73,7 @@ private theorem complexity_drop_of_bisection_replacement
     (hu : u.hom ≫ A.subschemeι = D.subschemeι ≫ a.hom ≫ π[p])
     (hp : IsClosed ({p} : Set Plane)) (hA : A.IsEffectiveCartier) (hD : D.IsEffectiveCartier)
     (hT : IsNodalBoundaryTower A (Plane ↘ S) (𝟙 Plane) T[q]) :
-    (R[A,q]).boundaryComplexity + 1 = D.boundaryComplexity := by
+    ∃ z, (R[A,q]).HasBoundaryComplexity z ∧ D.HasBoundaryComplexity (z + 1) := by
   let : IsNoetherian Plane := isNoetherian_of_finiteType (Plane ↘ S)
   let : Module.Finite ℤ (Additive (LineBundleClass Plane)) :=
     Module.Finite.equiv ((LineBundleClass.pullbackEquiv
@@ -85,14 +85,13 @@ private theorem complexity_drop_of_bisection_replacement
   have hproj : (v ≪≫ u).hom ≫ A.subschemeι = B.subschemeι ≫ T[p].toBase := by
     rw [Iso.trans_hom, Category.assoc, hu, reassoc_of% hv, Iso.symm_hom,
       Iso.inv_hom_id_assoc, toBase_snoc, toBase_nil, Category.comp_id]
-  have hdrop := hP.boundaryComplexity_eq_add_length_of_subschemeIso k₀ hA (hD.comap a.inv)
-    (v ≪≫ u) hproj
-  have hdrop' : D.boundaryComplexity = A.boundaryComplexity + 1 := by
-    simpa only [Nat.zero_add, Nat.cast_one] using
-      ((boundaryComplexity_comap_iso a.symm D).symm.trans hdrop)
-  have hkeep := hT.boundaryComplexity_comap hA
-  simpa only [toBase_snoc, toBase_nil, Category.comp_id, boundaryComplexity_radical] using
-    (congrArg (· + 1) hkeep).trans hdrop'.symm
+  have hdrop := hP.exists_hasBoundaryComplexity_of_subschemeIso k₀ (Module.rank_lt_aleph0 _ _)
+    hA (hD.comap a.inv) (v ≪≫ u) hproj
+  have hkeep := hT.hasBoundaryComplexity_comap
+  simp only [toBase_snoc, toBase_nil, Category.comp_id] at hkeep
+  rw [hasBoundaryComplexity_radical, hkeep]
+  simpa only [← Iso.symm_hom a, hasBoundaryComplexity_comap_iso, Nat.zero_add,
+    Nat.cast_one] using hdrop
 
 omit [IsAlgClosed k₀] in
 private theorem bisection_replacement_square
@@ -365,7 +364,7 @@ theorem exists_hirzebruch_one_nodal_replacement_of_bisection
       IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T[x] ∧
       IsPullback (π[x]) (e.hom ≫ π[y]) (a.hom ≫ π[p]) (f.hom ≫ π[q]) ∧
       (St[I[y],E]).comap e.hom = R[D,x] ∧
-      E.boundaryComplexity + 1 = D.boundaryComplexity ∧
+      (∃ q, E.HasBoundaryComplexity q ∧ D.HasBoundaryComplexity (q + 1)) ∧
       ∃ (hE : E.IsEffectiveCartier) (hPre : PrestableFamily (E.subscheme ↘ S)),
         letI := hPre
         LineBundleClass.mk hE.toInvertibleSheaf =
@@ -410,6 +409,6 @@ theorem exists_hirzebruch_one_nodal_replacement_of_bisection
     hy', ?_, hyD', isNodalBoundaryTower_numbered_node B j, hpb', hcomp', ?_,
     hE, hPreE, hEK, hnum⟩
   · rwa [Scheme.Hom.comp_apply, hyy]
-  · simpa only [boundaryComplexity_comap_iso f, hToBase] using hdrop
+  · simpa only [hasBoundaryComplexity_comap_iso f, hToBase] using hdrop
 
 end TauCeti.Toric.Fan

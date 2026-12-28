@@ -44,7 +44,7 @@ theorem boundaryComplexity_nonneg_of_nodalCycleNumbering
     [PrestableFamily (D.subscheme ↘ Spec (.of k))]
     {ι : Type v} {p : ι → (D.subscheme ↘ Spec (.of k)).smoothLocus}
     {n : ℕ} [NeZero n] (A : NodalCycleNumbering p n) :
-    0 ≤ D.boundaryComplexity := by
+    ∃ q : ℕ, D.HasBoundaryComplexity q := by
   let : Smooth (X ↘ Spec (.of k)) := SmoothOfRelativeDimension.smooth 2 _
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   let : ∀ x : X, IsDomain (X.presheaf.stalk x) := fun x ↦
@@ -64,7 +64,9 @@ theorem boundaryComplexity_nonneg_of_nodalCycleNumbering
   rw [Fintype.card_fin] at hrank
   have hcard : D.boundaryPrimes.ncard = n := by
     rw [← Nat.card_coe_set_eq, ← Nat.card_congr u, Nat.card_zmod]
-  rw [D.boundaryComplexity_def, hcard]
+  have hfin := Set.finite_coe_iff.mp (Finite.of_equiv _ u)
+  refine ⟨Module.finrank ℤ (Additive (LineBundleClass X)) + 2 - n, ?_⟩
+  rw [hasBoundaryComplexity_iff_of_finite hfin, hcard]
   omega
 
 end AlgebraicGeometry.Scheme.IdealSheafData

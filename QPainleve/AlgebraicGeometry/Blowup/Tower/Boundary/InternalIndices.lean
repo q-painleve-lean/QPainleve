@@ -7,11 +7,11 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Branches.NodalContraction
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Complexity
 
 import QPainleve.AlgebraicGeometry.Blowup.Point.BoundaryPrimes
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
+import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.BoundaryPrimes
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
@@ -125,51 +125,21 @@ private theorem canonicalBundle_snoc {U : BlowupTower X n Y} {I : Y.IdealSheafDa
 
 section Complexity
 
-variable [PerfectField k] [IsIntegral X] [IsNoetherian X] [Module.Finite ℤ (Pic(X))]
+variable [PerfectField k] [IsIntegral X] [IsNoetherian X]
 
-open Classical in
-include k in
-private theorem pointBlowup_complexity_step {T : BlowupTower X n Y}
-    (hT : IsClosedPointTower X T) {p : Y} (hp : IsClosed ({p} : Set Y))
-    {I : Y.IdealSheafData} (hI : I = (Y.fromSpecResidueField p).ker)
-    {B : I.blowup.IdealSheafData} (hB : B.IsEffectiveCartier)
-    (hD : (B.map I.blowupToBase).IsEffectiveCartier)
-    (hpD : p ∈ (B.map I.blowupToBase).support)
-    (htotal : (B.map I.blowupToBase).comap I.blowupToBase = B * I.comap I.blowupToBase) :
-    B.boundaryComplexity = (B.map I.blowupToBase).boundaryComplexity +
-      if (I.comap I.blowupToBase).support ≤ B.support then 0 else 1 := by
-  subst I
-  let I := (Y.fromSpecResidueField p).ker
-  let : IsNoetherian Y := T.isNoetherian
-  let : IsIntegral Y := hT.isIntegral (g[X])
-  let : SmoothOfRelativeDimension 2 (T.toBase ≫ g[X]) := hT.smoothOfRelativeDimension g[X]
-  have hrank : Module.finrank ℤ (Pic(I.blowup)) = Module.finrank ℤ (Pic(Y)) + 1 := by
-    rw [finrank_picard k (hT.snoc p hp rfl), finrank_picard k hT]
-    omega
-  have hcount := (B.map I.blowupToBase).ncard_boundaryPrimes_of_totalTransform
-    (T.toBase ≫ g[X]) hp hpD hD hB htotal
-  rw [boundaryComplexity_def, boundaryComplexity_def, hrank]
-  dsimp only [I] at hcount ⊢
-  by_cases h : (I.comap I.blowupToBase).support ≤ B.support
-  · rw [ite_eq_left h] at hcount ⊢
-    omega
-  · rw [ite_eq_right h] at hcount ⊢
-    omega
-
-/-- The complexity of a reduced anticanonical boundary equals the complexity
-of its schematic image plus the number of internal steps of the specified
-closed-point blowup tower. This applies to towers that interleave internal
-and boundary blowups. -/
-theorem IsClosedPointTower.boundaryComplexity_eq_add_card_internalBlowupIndices
+/-- For a reduced anticanonical boundary, every step contributes either a new
+boundary prime or an internal index. The schematic image remains Cartier. -/
+theorem IsClosedPointTower.ncard_boundaryPrimes_add_card_internalBlowupIndices
     {T : BlowupTower X n Y} (hT : IsClosedPointTower X T)
     {B : Y.IdealSheafData} [IsReduced B.subscheme] (hB : B.IsEffectiveCartier) :
     let : Y.Over S := ⟨T.toBase ≫ g[X]⟩
     let : SmoothOfRelativeDimension 2 g[Y] := hT.smoothOfRelativeDimension g[X]
     mk hB.toInvertibleSheaf = K(Y) →
-    B.boundaryComplexity =
-      (B.map T.toBase).boundaryComplexity + (T.internalBlowupIndices B).card := by
+    (B.map T.toBase).IsEffectiveCartier ∧
+      B.boundaryPrimes.ncard + (T.internalBlowupIndices B).card =
+        (B.map T.toBase).boundaryPrimes.ncard + n := by
   induction hT with
-  | nil => simp
+  | nil => simp [hB]
   | @snoc m W U I hU p hp hI ih =>
     have hcenter := hI.trans (W.ker_fromSpecResidueField_eq_vanishingIdeal p)
     subst hcenter
@@ -191,10 +161,33 @@ theorem IsClosedPointTower.boundaryComplexity_eq_add_card_internalBlowupIndices
         · exact h.ge
         · exact one_le_two.trans h.ge)
     let : IsReduced D.subscheme := hred
-    have hprev := ih hD hcanD
-    have hq := pointBlowup_complexity_step k hU hp hI hB hD hpD htotal
-    rw [toBase_snoc, map_comp, card_internalBlowupIndices_snoc, hq, hprev, Nat.cast_add, add_assoc]
-    split <;> simp
+    obtain ⟨himage, hprev⟩ := ih hD hcanD
+    have hstep := (D.ncard_boundaryPrimes_of_totalTransform g[W] hp hpD hD (B := ·))
+    rw [← hI] at hstep
+    have hcount := hstep B hB htotal
+    rw [toBase_snoc, map_comp, card_internalBlowupIndices_snoc]
+    refine ⟨himage, ?_⟩
+    rw [add_comm (U.internalBlowupIndices _).card, ← add_assoc, hcount, add_right_comm,
+      hprev, add_assoc]
+
+/-- The complexity of a reduced anticanonical boundary exceeds the complexity
+of its schematic image by the number of internal steps, even when internal
+and boundary blowups are interleaved. -/
+theorem IsClosedPointTower.exists_hasBoundaryComplexity_of_internalBlowupIndices
+    (hr : Module.rank ℤ (Pic(X)) < Cardinal.aleph0)
+    {T : BlowupTower X n Y} (hT : IsClosedPointTower X T)
+    {B : Y.IdealSheafData} [IsReduced B.subscheme] (hB : B.IsEffectiveCartier) :
+    let : Y.Over S := ⟨T.toBase ≫ g[X]⟩
+    let : SmoothOfRelativeDimension 2 g[Y] := hT.smoothOfRelativeDimension g[X]
+    mk hB.toInvertibleSheaf = K(Y) →
+    ∃ q, (B.map T.toBase).HasBoundaryComplexity q ∧
+      B.HasBoundaryComplexity (q + (T.internalBlowupIndices B).card) := by
+  intro _ _ hcan
+  have : IsNoetherian Y := T.isNoetherian
+  have : IsIntegral Y := hT.isIntegral g[X]
+  obtain ⟨hD, hcount⟩ := hT.ncard_boundaryPrimes_add_card_internalBlowupIndices k hB hcan
+  exact hT.exists_hasBoundaryComplexity_of_ncard k hr hD.finite_boundaryPrimes
+    hB.finite_boundaryPrimes hcount
 
 end Complexity
 
@@ -258,7 +251,6 @@ theorem IsClosedPointTower.isNodalBoundaryTower_of_internalBlowupIndices_eq_empt
         hD', ← support_comap, htotal, support_mul, sup_eq_left.mpr hE, vanishingIdeal_support]
       exact B.isReduced_subscheme_iff_radical_eq.mp hnodal.isReduced
 
-variable [Module.Finite ℤ (Pic(X))] in
 /-- If the number of boundary primes increases by the length of a closed-point
 tower, every blowup is nodal and the boundary upstairs is the reduced total
 transform of its schematic image. -/
@@ -276,12 +268,10 @@ theorem IsClosedPointTower.isNodalBoundaryTower_of_ncard_boundaryPrimes_eq_add
   have : Smooth g[X] := SmoothOfRelativeDimension.smooth 2 _
   have : IsNoetherian X := isNoetherian_of_finiteType g[X]
   let : IsReduced B.subscheme := hnodal.isReduced
-  have hq := hT.boundaryComplexity_eq_add_card_internalBlowupIndices k hB hcan
-  rw [boundaryComplexity_def, boundaryComplexity_def, finrank_picard k hT, hcard] at hq
+  have hq := (hT.ncard_boundaryPrimes_add_card_internalBlowupIndices k hB hcan).2
   have hempty : T.internalBlowupIndices B = ∅ := Finset.card_eq_zero.mp (by omega)
   exact hT.isNodalBoundaryTower_of_internalBlowupIndices_eq_empty k hB hnodal hempty hcan
 
-variable [Module.Finite ℤ (Pic(X))] in
 /-- A complexity-zero nodal anticanonical boundary descends along a specified
 closed-point tower to a complexity-zero boundary, provided the image has
 nonnegative complexity. Every step is a nodal blowup of that image, and the
@@ -290,22 +280,25 @@ theorem IsClosedPointTower.isNodalBoundaryTower_of_boundaryComplexity_eq_zero
     {T : BlowupTower X n Y} (hT : IsClosedPointTower X T)
     {B : Y.IdealSheafData} (hB : B.IsEffectiveCartier)
     (hnodal : AtWorstNodalOfRelativeDimensionOne (B.subschemeι ≫ T.toBase ≫ g[X]))
-    (hzero : B.boundaryComplexity = 0)
-    (hnonneg : 0 ≤ (B.map T.toBase).boundaryComplexity) :
+    (hzero : B.HasBoundaryComplexity 0)
+    (hnonneg : ∃ q : ℕ, (B.map T.toBase).HasBoundaryComplexity q) :
     let : Y.Over S := ⟨T.toBase ≫ g[X]⟩
     let : SmoothOfRelativeDimension 2 g[Y] := hT.smoothOfRelativeDimension g[X]
     mk hB.toInvertibleSheaf = K(Y) →
-    (B.map T.toBase).boundaryComplexity = 0 ∧
+    (B.map T.toBase).HasBoundaryComplexity 0 ∧
       IsNodalBoundaryTower (B.map T.toBase) g[X] (𝟙 X) T ∧
       ((B.map T.toBase).comap T.toBase).radical = B := by
   intro _ _ hcan
   have : Smooth g[X] := SmoothOfRelativeDimension.smooth 2 _
   have : IsNoetherian X := isNoetherian_of_finiteType g[X]
   let : IsReduced B.subscheme := hnodal.isReduced
-  have hq := hT.boundaryComplexity_eq_add_card_internalBlowupIndices k hB hcan
-  rw [hzero] at hq
+  obtain ⟨m, hm⟩ := hnonneg
+  have hr := (hasBoundaryComplexity_iff.mp hm).1
+  obtain ⟨q, hq, hBq⟩ := hT.exists_hasBoundaryComplexity_of_internalBlowupIndices k hr hB hcan
+  have := hm.unique hq
+  have := hzero.unique hBq
   have hempty : T.internalBlowupIndices B = ∅ := Finset.card_eq_zero.mp (by omega)
-  exact ⟨by omega,
+  exact ⟨(show q = 0 by omega) ▸ hq,
     hT.isNodalBoundaryTower_of_internalBlowupIndices_eq_empty k hB hnodal hempty hcan⟩
 
 end TauCeti.AlgebraicGeometry.BlowupTower

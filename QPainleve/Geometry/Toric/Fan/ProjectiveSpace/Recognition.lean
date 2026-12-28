@@ -63,11 +63,12 @@ variable {D : (Proj (TauCeti.SymmetricAlgebra.homogeneousSubmodule k (Fin 3 → 
 
 private theorem planeCycle_length {n : ℕ} [NeZero n]
     (A : Scheme.NodalCycleNumbering (k := k) (X := D.subscheme) a n)
-    (hD : D.IsEffectiveCartier) (hzero : D.boundaryComplexity = 0) : n = 3 := by
+    (hD : D.IsEffectiveCartier) (hzero : D.HasBoundaryComplexity 0) : n = 3 := by
   have hn := (Nat.card_congr (A.boundaryPrimeEquiv hD)).symm
   rw [Nat.card_zmod] at hn
   have hn' : D.boundaryPrimes.ncard = n := hn
-  rw [boundaryComplexity_def, finrank_projectivePlane, hn'] at hzero
+  have hzero := hzero.eq
+  rw [finrank_projectivePlane, hn'] at hzero
   omega
 
 private theorem planeCycle_primeDegree
@@ -174,7 +175,7 @@ private theorem exists_toric_of_standardPlane_boundaryComplexity_zero
     (hD : D.IsEffectiveCartier)
     (hcan : LineBundleClass.mk hD.toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle k P 2))
-    (hzero : D.boundaryComplexity = 0) :
+    (hzero : D.HasBoundaryComplexity 0) :
     ∃ e : (projectiveSpace b hi).finiteFanScheme k ≅ P,
       e.hom ≫ P ↘ S = (projectiveSpace b hi).finiteFanSchemeToSpec k ∧
       D.comap e.hom = (projectiveSpace b hi).boundaryIdealSheaf k := by
@@ -239,7 +240,7 @@ theorem exists_toric_of_projectivePlane_boundaryComplexity_zero
     (hE : E.IsEffectiveCartier)
     (hcan : LineBundleClass.mk hE.toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle k X 2))
-    (hzero : E.boundaryComplexity = 0) :
+    (hzero : E.HasBoundaryComplexity 0) :
     ∃ f : (projectiveSpace b hi).finiteFanScheme k ≅ X,
       f.hom ≫ X ↘ S = (projectiveSpace b hi).finiteFanSchemeToSpec k ∧
       E.comap f.hom = (projectiveSpace b hi).boundaryIdealSheaf k := by
@@ -263,7 +264,7 @@ theorem exists_toric_of_projectivePlane_boundaryComplexity_zero
       LineBundleClass.mk hF.toInvertibleSheaf =
         LineBundleClass.mk (Scheme.canonicalBundle k P 2) := by
     rw [← hE.pullback_mk_toInvertibleSheaf hF, hcan, pullback_mk, mk_pullback_canonicalBundle]
-  have hzeroF : F.boundaryComplexity = 0 := (boundaryComplexity_comap_iso e E).trans hzero
+  have hzeroF : F.HasBoundaryComplexity 0 := (hasBoundaryComplexity_comap_iso e E).symm ▸ hzero
   obtain ⟨f, hf, hFf⟩ :=
     exists_toric_of_standardPlane_boundaryComplexity_zero k b hi B hF hcanF hzeroF
   refine ⟨f ≪≫ e, ?_, ?_⟩

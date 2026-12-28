@@ -59,7 +59,7 @@ private theorem exists_toric_iso_of_hirzebruch_model
     (e : (Φ.finiteFanScheme K) ≅ Y) (he : e.hom ≫ g(Y) = (Φ.finiteFanSchemeToSpec K))
     {D : Y.IdealSheafData} [PrestableFamily g(D.subscheme)] (hD : D.IsEffectiveCartier)
     (hcan : LineBundleClass.mk hD.toInvertibleSheaf = canonicalClass(Y))
-    (hzero : D.boundaryComplexity = 0) :
+    (hzero : D.HasBoundaryComplexity 0) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (a : (Ψ.finiteFanScheme K) ≅ Y),
       a.hom ≫ g(Y) = (Ψ.finiteFanSchemeToSpec K) ∧
         D.comap a.hom = Ψ.boundaryIdealSheaf K := by
@@ -72,7 +72,7 @@ private theorem exists_toric_iso_of_hirzebruch_model
   let hE : E.IsEffectiveCartier := hD.comap e.hom
   have hcanE : LineBundleClass.mk hE.toInvertibleSheaf = canonicalClass((Φ.finiteFanScheme K)) := by
     rw [← hD.pullback_mk_toInvertibleSheaf hE, hcan, pullback_mk, mk_pullback_canonicalBundle]
-  have hzeroE : E.boundaryComplexity = 0 := (boundaryComplexity_comap_iso e D).trans hzero
+  have hzeroE : E.HasBoundaryComplexity 0 := (hasBoundaryComplexity_comap_iso e D).symm ▸ hzero
   let : IsReduced D.subscheme :=
     (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := g(D.subscheme))).isReduced
   let : IsReduced E.subscheme := (isReduced_subscheme_iff_radical_eq _).mpr (by
@@ -98,7 +98,7 @@ theorem exists_toric_iso_of_boundaryComplexity_zero [NeZero (2 : K)]
     (hD : D.IsEffectiveCartier)
     (hcan : LineBundleClass.mk hD.toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle K X 2))
-    (hzero : D.boundaryComplexity = 0) :
+    (hzero : D.HasBoundaryComplexity 0) :
     ∃ (Φ : Fan i) (_ : Φ.IsRegular) (_ : Φ.IsComplete) (e : (Φ.finiteFanScheme K) ≅ X),
       e.hom ≫ X ↘ S = (Φ.finiteFanSchemeToSpec K) ∧
         D.comap e.hom = Φ.boundaryIdealSheaf K := by

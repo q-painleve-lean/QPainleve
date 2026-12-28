@@ -55,10 +55,10 @@ theorem exists_numbering_of_boundaryComplexity_eq_zero_of_iso
     {B : Z.IdealSheafData} (hB : B.IsEffectiveCartier) [PrestableFamily (B.subscheme ↘ S)]
     {m : ℕ} [NeZero m] {ι : Type v} {a : ι → (B.subscheme ↘ S).smoothLocus}
     (A : Scheme.NodalCycleNumbering a m) (hcan : mk hB.toInvertibleSheaf = K[Z])
-    (hzero : B.boundaryComplexity = 0) :
+    (hzero : B.HasBoundaryComplexity 0) :
     let D := B.map f
     IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T ∧ (D.comap f).radical = B ∧
-      D.boundaryComplexity = 0 ∧
+      D.HasBoundaryComplexity 0 ∧
       ∃ (hD : D.IsEffectiveCartier) (_ : PrestableFamily (D.subscheme ↘ S)),
         mk hD.toInvertibleSheaf = K[X] ∧
         ∃ (l : ℕ) (_ : NeZero l)
@@ -90,8 +90,8 @@ theorem exists_numbering_of_boundaryComplexity_eq_zero_of_iso
     exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
   have hN' := hN.comap_of_etale e.inv
   rw [hover] at hN'
-  have hzero' : B'.boundaryComplexity = 0 :=
-    (boundaryComplexity_comap_iso e.symm B).trans hzero
+  have hzero' : B'.HasBoundaryComplexity 0 :=
+    (hasBoundaryComplexity_comap_iso e.symm B).symm ▸ hzero
   obtain ⟨hz, hnodal, htotal⟩ :=
     hT.isNodalBoundaryTower_of_boundaryComplexity_eq_zero k hB' hN' hzero'
       (hmap.symm ▸ hnonneg) hcan'

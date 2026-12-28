@@ -346,8 +346,7 @@ The isomorphism is over the coefficient field and identifies the reduced boundar
 theorem exists_toric_of_boundaryComplexity_zero [IsAlgClosed k] [Nonempty Φ.cones]
     {X Y : Scheme} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsNoetherian X] [IsIntegral X]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
-    [Module.Finite ℤ (Additive (LineBundleClass X))]
-    {D : X.IdealSheafData} (hCartier : D.IsEffectiveCartier) (hzero : D.boundaryComplexity = 0)
+    {D : X.IdealSheafData} (hzero : D.HasBoundaryComplexity 0)
     {m n : ℕ} {T : BlowupTower X m Y} (hT : IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T)
     (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (s : Fin n → Φ.Ray) (c : Fin n → kˣ) (e : Y ≅ (internalBlowupTower k b s c).1)
@@ -358,8 +357,8 @@ theorem exists_toric_of_boundaryComplexity_zero [IsAlgClosed k] [Nonempty Φ.con
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (g : (Ψ.finiteFanScheme k) ≅ X),
       g.hom ≫ X ↘ S = s[Ψ] ∧
         (D.comap g.hom).radical = Ψ.boundaryIdealSheaf k := by
-  have hlen := boundaryComplexity_eq_length_of_toricPresentation k hΦ b s c hc hCartier hT e hD
-  have hn : n = 0 := by omega
+  have hlen := boundaryComplexity_eq_length_of_toricPresentation k hΦ b s c hc hT e hD
+  have hn : n = 0 := by exact_mod_cast hlen.unique hzero
   subst n
   revert hD he e
   rw [internalBlowupTower_zero]
