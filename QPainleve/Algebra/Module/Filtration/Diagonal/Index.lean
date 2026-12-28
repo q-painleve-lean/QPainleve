@@ -140,9 +140,9 @@ theorem index_filtrationDiagonal_zero_iff (hex : ∀ i, ⨆ j, F i j = ⊤) :
         LinearMap.range (filtrationDiagonal F (fun _ ↦ -(n : ℤ)))) := by
       rw [range_eq_top.mpr hs]
       infer_instance
-    obtain ⟨h0, hc⟩ := finite_filtrationDiagonal_of_le ha
-      (show (fun _ ↦ -(n : ℤ)) ≤ (0 : ι → ℤ) from fun _ ↦ by simp) (ht n) hq
-      (by infer_instance)
+    have hle : (fun _ ↦ -(n : ℤ)) ≤ (0 : ι → ℤ) := fun _ ↦ by simp
+    have h0 := finite_intersectionStep_of_ge ha hle
+    have hc := finite_cokernel_filtrationDiagonal_of_le ha hle (ht n) hq
     exact ⟨h0, hc, (he n hs hn).mpr hi⟩
 
 end Submodule

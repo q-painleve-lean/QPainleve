@@ -20,16 +20,19 @@ variable {ι K M : Type*} [Ring K] [AddCommGroup M] [Module K M]
     (ha : ∀ i, Antitone (F i))
 
 include ha in
-/-- Finite generation propagates to all tighter bounds. -/
-theorem finite_filtrationDiagonal_of_le [Finite ι] {l c : ι → ℤ} (h : l ≤ c)
+/-- A Noetherian reference intersection has finitely generated tighter intersections. -/
+theorem finite_intersectionStep_of_ge {l c : ι → ℤ} (h : l ≤ c)
+    [IsNoetherian K (intersectionStep F l)] : Module.Finite K (intersectionStep F c) :=
+  Module.Finite.of_injective _ (inclusion_injective (antitone_intersectionStep F ha h))
+
+include ha in
+/-- Finite cokernel propagates to tighter bounds with finite coordinate intervals. -/
+theorem finite_cokernel_filtrationDiagonal_of_le [Finite ι] {l c : ι → ℤ} (h : l ≤ c)
     (ht : ∀ i, Module.Finite K ((F i (l i)).Subquotient (F i (c i))))
-    (hq : Module.Finite K ((∀ i, M ⧸ F i (l i)) ⧸ LinearMap.range (filtrationDiagonal F l)))
-    (hl : IsNoetherian K (intersectionStep F l)) :
-    Module.Finite K (intersectionStep F c) ∧
-      Module.Finite K ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
+    (hq : Module.Finite K ((∀ i, M ⧸ F i (l i)) ⧸ LinearMap.range (filtrationDiagonal F l))) :
+    Module.Finite K ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
   rw [filtrationDiagonal_def] at hq ⊢
-  exact ⟨Module.Finite.of_injective _ (inclusion_injective (antitone_intersectionStep F ha h)),
-    finite_cokernel_pi_mkQ (fun i ↦ F i (l i)) (fun i ↦ F i (c i)) (fun i ↦ ha i (h i)) hq⟩
+  exact finite_cokernel_pi_mkQ (fun i ↦ F i (l i)) (fun i ↦ F i (c i)) (fun i ↦ ha i (h i)) hq
 
 include ha in
 /-- Moving to looser bounds preserves finite generation of the kernel

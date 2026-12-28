@@ -40,16 +40,6 @@ theorem index_pi_mkQ_eq_restriction (h : Q ≤ P)
 variable {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
     (A B : ι → Submodule K V)
 
-/-- A finite-dimensional interval presents the index as a difference of
-the source dimension and the sum of the individual interval dimensions. -/
-theorem index_pi_mkQ [Fintype ι] (h : B ≤ A)
-    (hs : Function.Surjective (LinearMap.pi fun i ↦ (A i).mkQ))
-    [Module.Finite K ↥(⨅ i, A i)] [∀ i, Module.Finite K ((A i).Subquotient (B i))] :
-    (LinearMap.pi fun i ↦ (B i).mkQ).index =
-      (finrank K ↥(⨅ i, A i) : ℤ) - ∑ i, (finrank K ((A i).Subquotient (B i)) : ℤ) := by
-  rw [index_pi_mkQ_eq_restriction A B h hs, index_eq_of_finiteDimensional,
-    finrank_pi_fintype, Nat.cast_sum]
-
 /-- Finite coordinate intervals compare the diagonal indices even when
 the looser diagonal has nonzero cokernel. -/
 theorem index_pi_mkQ_of_le [Fintype ι] (h : B ≤ A) (hl : Module.Finite K ↥(⨅ i, A i))
