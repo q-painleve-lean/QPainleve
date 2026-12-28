@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Ideal.Operations
-import Mathlib.LinearAlgebra.BilinearMap
 import TauCeti.RingTheory.Length
 
 /-! # The image of a scalar endomorphism as an ideal multiple -/

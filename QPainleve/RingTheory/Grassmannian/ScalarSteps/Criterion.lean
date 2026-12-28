@@ -8,7 +8,6 @@ module
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block.Minors
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block.Presentation
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Map
-import QPainleve.RingTheory.Grassmannian.Split
 import QPainleve.RingTheory.FittingIdeal.BlockTriangular
 import QPainleve.RingTheory.FittingIdeal.FullRank
 import TauCeti.Algebra.Module.Projective.Complement
