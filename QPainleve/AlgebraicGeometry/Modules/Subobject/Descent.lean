@@ -39,7 +39,6 @@ local notation "img" f:arg U:arg =>
 
 section Detection
 
-
 variable {Y : Scheme.{u}} {M : Y.Modules} {J : Type*} {T : J → Scheme.{u}}
     (f : ∀ j, T j ⟶ Y) (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
     {U V : Subobject M}
@@ -64,6 +63,29 @@ theorem eq_of_pulled_eq (h : ∀ j, imageSubobject ((pullback (f j)).map U.arrow
     imageSubobject ((pullback (f j)).map V.arrow)) : U = V :=
   le_antisymm (le_of_pulled_le f hf fun j ↦ (h j).le)
     (le_of_pulled_le f hf fun j ↦ (h j).ge)
+
+omit hf in
+private theorem pulled_mono (j : J) : Monotone (fun W : Subobject M ↦ img (f j) W) := by
+  intro A B h
+  change img (f j) A ≤ img (f j) B
+  rw [← Subobject.ofLE_arrow h, Functor.map_comp]
+  exact imageSubobject_comp_le _ _
+
+/-- A family of subobjects is exhaustive if its images are exhaustive on an fpqc cover. -/
+theorem iSup_eq_top_of_pulled_eq_top {D : Type*} (V : D → Subobject M)
+    (h : ∀ j, (⨆ s, imageSubobject ((pullback (f j)).map (V s).arrow)) = ⊤) : (⨆ s, V s) = ⊤ := by
+  apply top_unique
+  apply le_of_pulled_le f hf
+  intro j
+  exact (le_top.trans (h j).ge).trans ((pulled_mono (M := M) f j).le_map_iSup (s := V))
+
+/-- A family of subobjects is separated if its images are separated on an fpqc cover. -/
+theorem iInf_eq_bot_of_pulled_eq_bot {D : Type*} (V : D → Subobject M)
+    (h : ∀ j, (⨅ s, imageSubobject ((pullback (f j)).map (V s).arrow)) = ⊥) : (⨅ s, V s) = ⊥ := by
+  apply bot_unique
+  apply le_of_pulled_le f hf
+  intro j
+  exact ((pulled_mono (M := M) f j).map_iInf_le (s := V)).trans ((h j).le.trans bot_le)
 
 end Detection
 

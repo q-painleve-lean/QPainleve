@@ -93,27 +93,15 @@ This does not require the covering pullbacks to preserve arbitrary suprema. -/
 theorem iSup_subobjectDescent_symm_eq_top
     (h : ∀ i, (⨆ s, (U s).val i) = ⊤) :
     (⨆ s, ((E).symm (U s)).val) = ⊤ := by
-  apply top_unique
-  apply le_of_pulled_le f hf
-  intro i
-  refine le_trans (le_top.trans (h i).ge) ?_
-  simpa only [Functor.subobjectInfTopHom_apply, imageSubobject_mono,
-    ← subobjectDescent_symm_apply f hf M (U _) i] using
-    (OrderHomClass.mono ((pullback (f i)).subobjectInfTopHom M)).le_map_iSup
-      (s := fun s ↦ ((E).symm (U s)).val)
+  apply iSup_eq_top_of_pulled_eq_top f hf
+  simpa only [subobjectDescent_symm_apply] using h
 
 /-- Separation descends without assuming preservation of the infinite intersection. -/
 theorem iInf_subobjectDescent_symm_eq_bot
     (h : ∀ i, (⨅ s, (U s).val i) = ⊥) :
     (⨅ s, ((E).symm (U s)).val) = ⊥ := by
-  apply bot_unique
-  apply le_of_pulled_le f hf
-  intro i
-  refine le_trans ?_ ((h i).le.trans bot_le)
-  simpa only [Functor.subobjectInfTopHom_apply, imageSubobject_mono,
-    ← subobjectDescent_symm_apply f hf M (U _) i] using
-    (OrderHomClass.mono ((pullback (f i)).subobjectInfTopHom M)).map_iInf_le
-      (s := fun s ↦ ((E).symm (U s)).val)
+  apply iInf_eq_bot_of_pulled_eq_bot f hf
+  simpa only [subobjectDescent_symm_apply] using h
 
 /-- A finite intersection of descended steps has prescribed rank precisely when
 each intersection formed on the cover has that rank. -/

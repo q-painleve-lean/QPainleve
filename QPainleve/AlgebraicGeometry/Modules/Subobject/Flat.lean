@@ -8,10 +8,9 @@ module
 public import QPainleve.CategoryTheory.Subobject.Inf
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public import QPainleve.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
+import TauCeti.CategoryTheory.ObjectProperty.Extensions
 import TauCeti.CategoryTheory.Subobject.Limits
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Kernels
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Colimits
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.WeakSerre
 
 /-!
 # Finite intersections of filtration steps under flat base change
@@ -41,27 +40,21 @@ variable {Y T : Scheme.{u}} {M : Y.Modules} {I : Type v} [Finite I]
 /-- Flat base change preserves finite intersections, including the empty one. -/
 theorem pulled_iInf_of_flat :
     img f (⨅ i, U i) = ⨅ i, img f (U i) := by
-  let := Fintype.ofFinite I
-  have h := map_finset_inf ((pullback f).subobjectInfTopHom M) Finset.univ U
-  rw [Finset.inf_univ_eq_iInf, Finset.inf_univ_eq_iInf] at h
-  simpa only [imageSubobject_mono, Functor.subobjectInfTopHom_apply,
-    Function.comp_def] using h
+  simpa only [imageSubobject_mono] using (pullback f).mk_map_iInf_arrow U
 
 /-- Identify the pulled back intersection with the recomputed intersection under
 flat base change. -/
 def pulledInfIsoOfFlat :
     (pullback f).obj (⨅ i, U i : Subobject M) ≅
       (⨅ i, img f (U i) : Subobject ((pullback f).obj M)) :=
-  Subobject.isoOfMkEq ((pullback f).map (⨅ i, U i).arrow) _ (by
-    rw [← pulled_iInf_of_flat, imageSubobject_mono])
+  (pullback f).mapInfIso U ≪≫ Subobject.isoOfEq _ _ (by simp only [imageSubobject_mono])
 
 /-- The comparison induces the original inclusion under base change. -/
 @[reassoc (attr := simp)]
 theorem pulledInfIsoOfFlat_hom_arrow :
     (pulledInfIsoOfFlat f U).hom ≫ (⨅ i, img f (U i)).arrow =
       (pullback f).map (⨅ i, U i).arrow := by
-  unfold pulledInfIsoOfFlat
-  apply Subobject.ofMkLE_arrow
+  simp [pulledInfIsoOfFlat, Subobject.isoOfEq]
 
 /-- The inverse comparison identifies the two inclusions into the pullback. -/
 @[reassoc (attr := simp)]
@@ -84,8 +77,7 @@ theorem isQuasicoherent_iInf_subobject [M.IsQuasicoherent] [Finite I]
   let Q := fun i ↦ cokernel (U i).arrow
   have hQ : ∀ i, (Q i).IsQuasicoherent := fun i ↦ isQuasicoherent_cokernel (U i).arrow
   have hp : (∏ᶜ Q).IsQuasicoherent :=
-    (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
-      ((biproduct.isoCoproduct Q).symm ≪≫ biproduct.isoProduct Q) (isQuasicoherent_sigma Q)
+    (Scheme.Modules.isQuasicoherent Y).prop_product (f := Q) hQ
   rw [isGLB_iInf.unique (Subobject.isGLB_kernelSubobject_piLift_of_isNormalMonoCategory U)]
   let φ := Pi.lift fun i ↦ cokernel.π (U i).arrow
   exact (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso

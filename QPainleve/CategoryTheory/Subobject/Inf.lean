@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Subobject.Lattice
 public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
+import Mathlib.Data.Fintype.Lattice
 
 /-!
 # Finite meets of subobjects under functors preserving pullbacks
@@ -15,6 +16,8 @@ public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
 public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+
+universe w w'
 
 namespace CategoryTheory.Functor
 
@@ -43,5 +46,39 @@ noncomputable def subobjectInfTopHom : InfTopHom (Subobject X) (Subobject (F.obj
 
 @[simp] theorem subobjectInfTopHom_apply (U : Subobject X) :
     F.subobjectInfTopHom X U = Subobject.mk (F.map U.arrow) := by rfl
+
+variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
+    [HasImages C] [HasCoproducts.{w} C] [InitialMonoClass C]
+    [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]
+    [HasImages D] [HasCoproducts.{w'} D] [InitialMonoClass D]
+    {I : Type*} [Finite I] {M : C} (U : I → Subobject M)
+
+/-- A pullback-preserving functor preserves finite intersections of subobjects. -/
+theorem mk_map_iInf_arrow :
+    Subobject.mk (F.map (⨅ i, U i).arrow) = ⨅ i, Subobject.mk (F.map (U i).arrow) := by
+  let := Fintype.ofFinite I
+  have h := map_finset_inf (F.subobjectInfTopHom M) Finset.univ U
+  rw [Finset.inf_univ_eq_iInf, Finset.inf_univ_eq_iInf] at h
+  simpa only [subobjectInfTopHom_apply, Function.comp_def] using h
+
+/-- Identify the image of the intersection object with the intersection of its images. -/
+def mapInfIso : F.obj (⨅ i, U i : Subobject M) ≅
+    (⨅ i, Subobject.mk (F.map (U i).arrow) : Subobject (F.obj M)) :=
+  Subobject.isoOfMkEq _ _ (F.mk_map_iInf_arrow U)
+
+/-- The comparison respects the inclusions into the ambient object. -/
+@[reassoc (attr := simp)]
+theorem mapInfIso_hom_arrow :
+    (F.mapInfIso U).hom ≫ (⨅ i, Subobject.mk (F.map (U i).arrow)).arrow =
+      F.map (⨅ i, U i).arrow := by
+  unfold mapInfIso
+  apply Subobject.ofMkLE_arrow
+
+/-- The inverse comparison respects the inclusions into the ambient object. -/
+@[reassoc (attr := simp)]
+theorem mapInfIso_inv_arrow :
+    (F.mapInfIso U).inv ≫ F.map (⨅ i, U i).arrow =
+      (⨅ i, Subobject.mk (F.map (U i).arrow)).arrow :=
+  ((F.mapInfIso U).eq_inv_comp.mpr (F.mapInfIso_hom_arrow U)).symm
 
 end CategoryTheory.Functor
