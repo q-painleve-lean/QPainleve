@@ -103,11 +103,14 @@ theorem index_filtrationDiagonal_weighted {b : ι → ℤ}
       (min_le_right (b i) (c i))]
   ring
 
-include ha hf hd in
+include ha in
 /-- A surjective diagonal at a lower cut with finite kernel determines
 both defects and the index at a higher cut. The filtrations may have
 proper union in the ambient module. -/
 theorem index_filtrationDiagonal_iff_of_surjective {l c : ι → ℤ} (hle : l ≤ c)
+    (hf : ∀ i, ∀ j ∈ Finset.Ico (l i) (c i), Module.Finite K ((F i j).Subquotient (F i (j + 1))))
+    (hd : ∀ i, ∀ j ∈ Finset.Ico (l i) (c i),
+      finrank K ((F i j).Subquotient (F i (j + 1))) = d i)
     (hs : Function.Surjective (filtrationDiagonal F l))
     (hl : Module.Finite K (intersectionStep F l)) :
     (Module.Finite K (intersectionStep F c) ∧
@@ -119,12 +122,13 @@ theorem index_filtrationDiagonal_iff_of_surjective {l c : ι → ℤ} (hle : l �
     rw [range_eq_top.mpr hs]
     infer_instance
   have hb := finite_intersectionStep_of_ge ha hle
-  have hc := finite_cokernel_filtrationDiagonal_of_le ha hle (fun i ↦
-    finite_filtrationInterval (F := F i) (fun _ _ _ ↦ ha i (by omega))
-      (hle i) (fun j _ _ ↦ hf i j)) hq
-  rw [and_iff_right hb, and_iff_right hc, index_filtrationDiagonal_weighted ha hf hd hl hq c,
+  have ht i := finite_filtrationInterval (F := F i) (fun _ _ _ ↦ ha i (by omega))
+    (hle i) (fun j hj hj' ↦ hf i j (Finset.mem_Ico.mpr ⟨hj, hj'⟩))
+  have hc := finite_cokernel_filtrationDiagonal_of_le ha hle ht hq
+  rw [and_iff_right hb, and_iff_right hc, index_filtrationDiagonal_of_le ha hle ht hl hq,
     index_of_surjective hs, ker_filtrationDiagonal]
-  simp only [sub_mul, Finset.sum_sub_distrib]
+  simp only [finrank_filtrationInterval (ha _) (hf _) (d _) (hd _) (hle _),
+    sub_mul, Finset.sum_sub_distrib]
   omega
 
 include ha hf hd in
@@ -142,7 +146,8 @@ theorem index_filtrationDiagonal_iff (hex : ∀ i, ⨆ j, F i j = ⊤) (c : ι �
   have he (n : ℕ) (hle : (fun _ ↦ -(n : ℤ)) ≤ c)
       (hs : Function.Surjective (filtrationDiagonal F (fun _ ↦ -(n : ℤ))))
       (hn : Module.Finite K (intersectionStep F (fun _ ↦ -(n : ℤ)))) :=
-    index_filtrationDiagonal_iff_of_surjective ha hf hd (e := e) hle hs hn
+    index_filtrationDiagonal_iff_of_surjective ha (d := d) (e := e) hle
+      (fun i j _ ↦ hf i j) (fun i j _ ↦ hd i j) hs hn
   simp only [neg_mul, Finset.sum_neg_distrib, ← Finset.mul_sum, sub_neg_eq_add] at he
   constructor
   · rintro ⟨hb, hc, hi⟩

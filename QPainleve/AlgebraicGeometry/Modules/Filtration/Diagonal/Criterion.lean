@@ -57,9 +57,9 @@ theorem HasDiagonalIndex.section_index (h : HasDiagonalIndex P d e) (c : I → �
   obtain ⟨r, hr, hir⟩ := hn l inf_le_right
   rw [hasDiagonalRank_iff_moduleSpecΓ, Submodule.hasDiagonalRank_iff_finrank,
     ← Submodule.intersectionStep_def (F) l, ← Submodule.filtrationDiagonal_def (F) l] at hr
-  exact (Submodule.index_filtrationDiagonal_iff_of_surjective hF (fun i n ↦ (hd i n).1)
-    (d := d) (fun i n ↦ (hd i n).2) (e := e) (l := l) (c := c) inf_le_left hr.1 hr.2.1).mpr
-      (hr.2.2.symm ▸ hir)
+  exact (Submodule.index_filtrationDiagonal_iff_of_surjective hF (d := d) (e := e)
+    (l := l) (c := c) inf_le_left (fun i n _ ↦ (hd i n).1) (fun i n _ ↦ (hd i n).2)
+    hr.1 hr.2.1).mpr (hr.2.2.symm ▸ hir)
 
 /-- At a field point the sheaf condition on the common lower bound
 is equivalent to a linear finite-defect condition at any specified cut.
