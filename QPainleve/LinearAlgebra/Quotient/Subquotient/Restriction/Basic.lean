@@ -7,7 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.IndependentLifts
 public import QPainleve.Algebra.Module.LinearMap.Index
-public import Mathlib.RingTheory.Noetherian.Defs
 import TauCeti.LinearAlgebra.Submodule.Quotient
 import TauCeti.LinearAlgebra.Pi.Map
 import TauCeti.LinearAlgebra.Exact

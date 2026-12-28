@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
-public import Mathlib.RingTheory.Finiteness.Defs
 import TauCeti.Algebra.Module.Submodule.Finite
 import Mathlib.Data.Fintype.Order
 

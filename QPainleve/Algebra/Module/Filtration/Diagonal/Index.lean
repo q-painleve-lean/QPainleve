@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
 import QPainleve.Algebra.Module.Filtration.Diagonal.Exhaustive
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Finiteness
+public import QPainleve.Algebra.Module.Filtration.Interval
 
 /-!
 # Index of the diagonal of a family of filtrations
@@ -89,15 +90,19 @@ theorem index_filtrationDiagonal_weighted {b : ι → ℤ}
     (c : ι → ℤ) :
     (filtrationDiagonal F c).index = (filtrationDiagonal F b).index -
       ∑ i, (c i - b i) * (d i : ℤ) := by
-  have htb i := finite_filtrationInterval (ha i) (hf i) (show (b ⊓ c) i ≤ b i from inf_le_left)
-  have htc i := finite_filtrationInterval (ha i) (hf i) (show (b ⊓ c) i ≤ c i from inf_le_right)
+  have htb i := finite_filtrationInterval (ha i) (fun j _ ↦ hf i j)
+    (show (b ⊓ c) i ≤ b i from inf_le_left)
+  have htc i := finite_filtrationInterval (ha i) (fun j _ ↦ hf i j)
+    (show (b ⊓ c) i ≤ c i from inf_le_right)
   rw [index_filtrationDiagonal ha hb hq c htb htc, sub_eq_add_neg, ← Finset.sum_neg_distrib]
   congr 1
   apply Finset.sum_congr rfl
   intro i _
   simp only [Pi.inf_apply]
-  rw [finrank_filtrationInterval (ha i) (hf i) (d i) (hd i) (min_le_left (b i) (c i)),
-    finrank_filtrationInterval (ha i) (hf i) (d i) (hd i) (min_le_right (b i) (c i))]
+  rw [finrank_filtrationInterval (ha i) (fun j _ ↦ hf i j) (d i) (fun j _ ↦ hd i j)
+      (min_le_left (b i) (c i)),
+    finrank_filtrationInterval (ha i) (fun j _ ↦ hf i j) (d i) (fun j _ ↦ hd i j)
+      (min_le_right (b i) (c i))]
   ring
 
 include ha hf hd in
@@ -123,20 +128,23 @@ theorem index_filtrationDiagonal_zero_iff (hex : ∀ i, ⨆ j, F i j = ⊤) :
     rw [index_filtrationDiagonal_weighted ha hf hd hn hq 0, index_of_surjective hs,
       ker_filtrationDiagonal, sub_eq_iff_eq_add, Finset.mul_sum]
     simp
+  have ht (n : ℕ) (i : ι) :=
+    finite_filtrationInterval (ha i) (fun j _ ↦ hf i j) (show -(n : ℤ) ≤ 0 by simp)
   constructor
   · rintro ⟨h0, hc, hi⟩
     obtain ⟨n, hs⟩ := exists_surjective_pi_mkQ ha hex 0
     have hn := finite_intersectionStep_of_le ha
       (show (fun _ ↦ -(n : ℤ)) ≤ (0 : ι → ℤ) from fun _ ↦ by simp)
-      (fun i s ↦ by have := hf i s; infer_instance) h0
+      (fun i ↦ by have := ht n i; infer_instance) h0
     exact ⟨n, hs, hn, (he n hs hn).mp hi⟩
   · rintro ⟨n, hs, hn, hi⟩
     have hq : Module.Finite K ((∀ i, M ⧸ F i (-(n : ℤ))) ⧸
         LinearMap.range (filtrationDiagonal F (fun _ ↦ -(n : ℤ)))) := by
       rw [range_eq_top.mpr hs]
       infer_instance
-    obtain ⟨h0, hc⟩ := finite_filtrationDiagonal_of_le ha hf
-      (show (fun _ ↦ -(n : ℤ)) ≤ (0 : ι → ℤ) from fun _ ↦ by simp) hq (by infer_instance)
+    obtain ⟨h0, hc⟩ := finite_filtrationDiagonal_of_le ha
+      (show (fun _ ↦ -(n : ℤ)) ≤ (0 : ι → ℤ) from fun _ ↦ by simp) (ht n) hq
+      (by infer_instance)
     exact ⟨h0, hc, (he n hs hn).mpr hi⟩
 
 end Submodule
