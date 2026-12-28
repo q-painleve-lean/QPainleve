@@ -97,7 +97,8 @@ theorem exists_ordered_anticanonical_contraction_of_nefCone_isometry {n : ℕ}
           let : LocallyOfFinitePresentation (C.subschemeι ≫ t) :=
             hNC.syntomic.locallyOfFinitePresentation
           f.IsOver S ∧ IsModification f ∧ Function.Injective hT.baseCenter ∧
-          mk hC.toInvertibleSheaf = K(Z) ∧ C.boundaryComplexity + n = D.boundaryComplexity ∧
+          mk hC.toInvertibleSheaf = K(Z) ∧
+          (∀ q, D.HasBoundaryComplexity (q + n) ↔ C.HasBoundaryComplexity q) ∧
           C.comap f = F * (hT.ramificationIdealSheafToBase k).comap a.hom ∧
           (∀ j, ∃ q : C.subscheme, C.subschemeι q = hT.baseCenter j ∧
             q ∈ (C.subschemeι ≫ t).smoothLocus) ∧
@@ -111,7 +112,7 @@ theorem exists_ordered_anticanonical_contraction_of_nefCone_isometry {n : ℕ}
     simpa only [LinearMap.toAddMonoidHom_coe, LinearEquiv.coe_toLinearMap,
       LinearMap.BilinForm.IsometryEquiv.coe_toLinearEquiv, hcanD, hcanF, ofMul_inv,
       map_neg, neg_inj] using hK
-  have hq := D.boundaryComplexity_eq_of_picardEquiv e.toLinearEquiv σ
+  have hq := D.hasBoundaryComplexity_eq_of_picardEquiv e.toLinearEquiv σ
   obtain ⟨Z, t, W, T, a, hT, hZ, hproj, hsm, hrat, hover, hmod, hinj, -, homit, he⟩ :=
     exists_ordered_internal_contraction_of_nefCone_isometry k E hE hdis hinternal e hK' hnef
       (fun p ↦ ⟨σ.symm p, by rw [hσ, σ.apply_symm_apply]⟩)
@@ -119,10 +120,9 @@ theorem exists_ordered_anticanonical_contraction_of_nefCone_isometry {n : ℕ}
   let : SmoothOfRelativeDimension 2 (Z ↘ S) := hsm
   let : Z.IsProjectiveOver k := hproj
   have : IsNoetherian Z := isNoetherian_of_finiteType (Z ↘ S)
-  have : Module.Finite ℤ Pic(Z) := Z.finite_picard_of_isRationalOver k (rational := hrat)
   obtain ⟨hC, hKC, hNC, ht, hp, hq', d, hd⟩ :=
     hT.internalBlowdown_tower_of_anticanonical_of_iso k hinj a hover hF homit hN hcanF
   exact ⟨Z, t, W, T, a, hT, hZ, hproj, hsm, hrat, hC, hNC, hover, hmod, hinj, hKC,
-    hq'.symm.trans hq.symm, ht, hp, ⟨d, hd⟩, he⟩
+    hq.symm ▸ hq', ht, hp, ⟨d, hd⟩, he⟩
 
 end TauCeti.AlgebraicGeometry.Chow

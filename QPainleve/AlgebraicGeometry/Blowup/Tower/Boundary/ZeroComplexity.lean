@@ -42,23 +42,23 @@ local notation "S" => Spec (CommRingCat.of k)
 local notation "K[" X "]" => mk (Scheme.canonicalBundle k X 2)
 
 variable {X : Scheme.{u}} [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
-  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] [Module.Finite ℤ (Additive (LineBundleClass X))]
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
 /-- A complexity-zero anticanonical cycle descends along a specified closed-point
 tower to a numbered anticanonical cycle of complexity zero. Every step of the
 tower is nodal for the image boundary, and its reduced total transform is the
 given boundary under the comparison isomorphism. -/
-theorem exists_numbering_of_boundaryComplexity_eq_zero_of_iso
+theorem exists_numbering_of_hasBoundaryComplexity_zero_of_iso
     {Y Z : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y} (hT : IsClosedPointTower X T)
     [Z.Over S] [SmoothOfRelativeDimension 2 (Z ↘ S)]
     (e : Z ≅ Y) {f : Z ⟶ X} [f.IsOver S] (he : e.hom ≫ T.toBase = f)
     {B : Z.IdealSheafData} (hB : B.IsEffectiveCartier) [PrestableFamily (B.subscheme ↘ S)]
     {m : ℕ} [NeZero m] {ι : Type v} {a : ι → (B.subscheme ↘ S).smoothLocus}
     (A : Scheme.NodalCycleNumbering a m) (hcan : mk hB.toInvertibleSheaf = K[Z])
-    (hzero : B.boundaryComplexity = 0) :
+    (hzero : B.HasBoundaryComplexity 0) :
     let D := B.map f
     IsNodalBoundaryTower D (X ↘ S) (𝟙 X) T ∧ (D.comap f).radical = B ∧
-      D.boundaryComplexity = 0 ∧
+      D.HasBoundaryComplexity 0 ∧
       ∃ (hD : D.IsEffectiveCartier) (_ : PrestableFamily (D.subscheme ↘ S)),
         mk hD.toInvertibleSheaf = K[X] ∧
         ∃ (l : ℕ) (_ : NeZero l)
@@ -70,7 +70,6 @@ theorem exists_numbering_of_boundaryComplexity_eq_zero_of_iso
     hT.exists_numbering_of_anticanonical_boundary_tower_blowdown_of_iso e he hB A hcan
   let := hpre
   let := hl
-  have hnonneg := (B.map f).boundaryComplexity_nonneg_of_nodalCycleNumbering hD C
   let : Y.Over S := ⟨T.toBase ≫ X ↘ S⟩
   let : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension (X ↘ S)
   have hover : e.inv ≫ Z ↘ S = T.toBase ≫ X ↘ S := by
@@ -90,10 +89,15 @@ theorem exists_numbering_of_boundaryComplexity_eq_zero_of_iso
     exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
   have hN' := hN.comap_of_etale e.inv
   rw [hover] at hN'
-  have hzero' : B'.boundaryComplexity = 0 :=
-    (boundaryComplexity_comap_iso e.symm B).trans hzero
+  have hzero' : B'.HasBoundaryComplexity 0 :=
+    (hasBoundaryComplexity_comap_iso e.symm B).symm ▸ hzero
+  have hnonneg (q : ℤ) (hq : (B.map f).HasBoundaryComplexity q) : 0 ≤ q := by
+    obtain ⟨m, hm⟩ := (B.map f).exists_nat_hasBoundaryComplexity_of_nodalCycleNumbering
+      (hasBoundaryComplexity_iff.mp hq).1 hD C
+    rw [hq.unique hm]
+    exact Int.natCast_nonneg m
   obtain ⟨hz, hnodal, htotal⟩ :=
-    hT.isNodalBoundaryTower_of_boundaryComplexity_eq_zero k hB' hN' hzero'
+    hT.isNodalBoundaryTower_of_hasBoundaryComplexity_zero k hB' hN' hzero'
       (hmap.symm ▸ hnonneg) hcan'
   rw [hmap] at hz hnodal htotal
   refine ⟨hnodal, ?_, hz, hD, hpre, hcanD, l, hl, C, g, hg, hsub⟩

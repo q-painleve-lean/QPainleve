@@ -10,7 +10,6 @@ public import QPainleve.SignedClusterModularGroup.Examples.ElevenVertex.Contract
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.InternalIndices
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
@@ -75,7 +74,6 @@ local instance : IsLocallyNoetherian (Y[c]) := by
 
 private theorem exists_nodal_tower_for_triangle {Z W : Scheme} [W.Over S]
     [IsIntegral W] [W.IsProjectiveOver k₀] [SmoothOfRelativeDimension 2 (W ↘ S)]
-    [Scheme.IsRationalOver (W ↘ S)]
     {f : Y[c] ⟶ Z} {g : Z ⟶ W} [(f ≫ g).IsOver S] {p : Z} {q : W}
     (hp : IsClosed ({p} : Set Z)) (hq : IsClosed ({q} : Set W))
     (e : Y[c] ≅ (J[p]).blowup) (e' : Z ≅ (J[q]).blowup)
@@ -121,7 +119,6 @@ private theorem exists_nodal_tower_for_triangle {Z W : Scheme} [W.Over S]
   have hcan : mk hB'.toInvertibleSheaf = K[U] := by
     rw [← hB.pullback_mk_toInvertibleSheaf hB', mk_toInvertibleSheaf_planeBlowup_boundary c hB,
       pullback_mk, mk_pullback_canonicalBundle]
-  let : Module.Finite ℤ (Additive (LineBundleClass W)) := W.finite_picard_of_isRationalOver k₀
   obtain ⟨hN, hred⟩ := hR.isNodalBoundaryTower_of_ncard_boundaryPrimes_eq_add k₀ hB' hn
     ((ncard_boundaryPrimes_eq_of_iso a.symm (B[c])).trans (hcard.trans (by rw [hmap]))) hcan
   refine ⟨U, R, a, hmap ▸ hN, ha, ?_⟩
@@ -167,7 +164,6 @@ theorem exists_eleven_vertex_toric_presentation :
   let : IsLocallyNoetherian W := LocallyOfFiniteType.isLocallyNoetherian (W ↘ S)
   let : IsIntegral W := hW
   let : W.IsProjectiveOver k₀ := hproj
-  let : Scheme.IsRationalOver (W ↘ S) := hrat
   let : f.IsOver S := hf
   let : g.IsOver S := hg
   let : PrestableFamily (B[c].subscheme ↘ S) := hpreB

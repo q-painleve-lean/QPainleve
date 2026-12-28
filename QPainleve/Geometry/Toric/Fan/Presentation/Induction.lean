@@ -115,9 +115,7 @@ private theorem hasToricPresentation_of_hirzebruch
     (A : Scheme.NodalCycleNumbering p n) (hD : D.IsEffectiveCartier)
     (hK : LineBundleClass.mk hD.toInvertibleSheaf = K[X[Φ]]) :
     D.HasToricPresentation (X[Φ] ↘ S) b i := by
-  generalize hl : D.boundaryComplexity.toNat = l
-  induction l using Nat.strong_induction_on generalizing Φ d k n ι with
-  | ind l ih =>
+  obtain ⟨l, hl⟩ : ∃ l : ℕ, D.HasBoundaryComplexity l := by
     let : Nonempty Φ.cones := hc.nonempty_cones
     let : X[Φ].IsProjectiveOver k₀ := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc d
     let : Smooth (X[Φ] ↘ S) := SmoothOfRelativeDimension.smooth 2 _
@@ -126,16 +124,23 @@ private theorem hasToricPresentation_of_hirzebruch
     let : IsIntegral X[Φ] := hRat.isIntegral_of_smooth
     let : Module.Finite ℤ (Additive (LineBundleClass X[Φ])) :=
       Module.Finite.of_basis (Φ.hirzebruchPicardBasis k₀ d (k : ℤ) hΦ r hr)
-    by_cases hzero : D.boundaryComplexity = 0
-    · let : IsReduced D.subscheme :=
-        (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := D.subscheme ↘ S)).isReduced
-      obtain ⟨Ψ, hΨ, hcΨ, e, he, hE⟩ :=
-        exists_toric_of_hirzebruch_boundaryComplexity_zero k₀ d (k : ℤ) hΦ hc r hr
-          (Int.natCast_nonneg k) hD hzero hK
-      exact hasToricPresentation_of_toric_boundary b hΨ hcΨ e
-        (he.trans (finiteFanScheme_over k₀ (Φ := Ψ))) hE
-    have hq := D.boundaryComplexity_nonneg_of_nodalCycleNumbering hD A
-    have hpos := lt_of_le_of_ne hq (Ne.symm hzero)
+    exact D.exists_nat_hasBoundaryComplexity_of_nodalCycleNumbering (Module.rank_lt_aleph0 _ _) hD A
+  induction l generalizing Φ d k n ι with
+  | zero =>
+    have hzero : D.HasBoundaryComplexity 0 := by simpa using hl
+    let : IsReduced D.subscheme :=
+      (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := D.subscheme ↘ S)).isReduced
+    obtain ⟨Ψ, hΨ, hcΨ, e, he, hE⟩ :=
+      exists_toric_of_hirzebruch_hasBoundaryComplexity_zero k₀ d (k : ℤ) hΦ hc r hr
+        (Int.natCast_nonneg k) hD hzero hK
+    exact hasToricPresentation_of_toric_boundary b hΨ hcΨ e
+      (he.trans (finiteFanScheme_over k₀ (Φ := Ψ))) hE
+  | succ l ih =>
+    let : Nonempty Φ.cones := hc.nonempty_cones
+    let : X[Φ].IsProjectiveOver k₀ := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k₀ hΦ hc d
+    have hpos : ¬ D.HasBoundaryComplexity 0 := fun h ↦ by
+      have := hl.unique h
+      omega
     obtain ⟨j, Y, s, y, u, f, hSm, hT, hInt, hProj, hy, hg, hOmit, hfOver, hfFlat, hfiber,
       hE, hKE, hdrop, hpre, ⟨B⟩⟩ :=
       exists_hirzebruch_positive_complexity_reduction k₀ d hΦ hc r hr hD hK A
@@ -163,12 +168,11 @@ private theorem hasToricPresentation_of_hirzebruch
     let : NeZero m := hm
     have hover : e.hom ≫ Y ↘ S = X[Ψ] ↘ S := he.trans (finiteFanScheme_over k₀ (Φ := Ψ)).symm
     -- Complexity is unchanged by the new model and drops strictly under the link.
-    have hlt : (E.comap e.hom).boundaryComplexity.toNat < l := by
-      have hdrop' : E.boundaryComplexity + 1 = D.boundaryComplexity := hdrop
-      rw [boundaryComplexity_comap_iso, ← hl]
-      omega
+    have hnext : (E.comap e.hom).HasBoundaryComplexity l := by
+      rw [hasBoundaryComplexity_comap_iso]
+      exact (hdrop l).mp (by simpa using hl)
     let : SmoothOfRelativeDimension 2 (X[Ψ] ↘ S) := smoothOfRelativeDimension_two k₀ hΨ b
-    have hEp := (ih _ hlt hΨ hcΨ b k' r' hr' C hE' hK' rfl).of_comap_iso
+    have hEp := (ih hΨ hcΨ b k' r' hr' C hE' hK' hnext).of_comap_iso
       (e := e.symm) (by rw [Iso.symm_hom, ← hover, Iso.inv_hom_id_assoc])
     exact hasToricPresentation_of_nodal_blowup_and_internal_contraction k₀
       b hD hK hT hy u hg hOmit hEp

@@ -12,7 +12,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.MinimalModel
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
 import QPainleve.Geometry.Toric.Fan.Hirzebruch.BoundarySplit
@@ -59,7 +58,7 @@ private theorem exists_toric_iso_of_hirzebruch_model
     (e : (Φ.finiteFanScheme K) ≅ Y) (he : e.hom ≫ g(Y) = (Φ.finiteFanSchemeToSpec K))
     {D : Y.IdealSheafData} [PrestableFamily g(D.subscheme)] (hD : D.IsEffectiveCartier)
     (hcan : LineBundleClass.mk hD.toInvertibleSheaf = canonicalClass(Y))
-    (hzero : D.boundaryComplexity = 0) :
+    (hzero : D.HasBoundaryComplexity 0) :
     ∃ (Ψ : Fan i) (_ : Ψ.IsRegular) (_ : Ψ.IsComplete) (a : (Ψ.finiteFanScheme K) ≅ Y),
       a.hom ≫ g(Y) = (Ψ.finiteFanSchemeToSpec K) ∧
         D.comap a.hom = Ψ.boundaryIdealSheaf K := by
@@ -72,13 +71,13 @@ private theorem exists_toric_iso_of_hirzebruch_model
   let hE : E.IsEffectiveCartier := hD.comap e.hom
   have hcanE : LineBundleClass.mk hE.toInvertibleSheaf = canonicalClass((Φ.finiteFanScheme K)) := by
     rw [← hD.pullback_mk_toInvertibleSheaf hE, hcan, pullback_mk, mk_pullback_canonicalBundle]
-  have hzeroE : E.boundaryComplexity = 0 := (boundaryComplexity_comap_iso e D).trans hzero
+  have hzeroE : E.HasBoundaryComplexity 0 := (hasBoundaryComplexity_comap_iso e D).symm ▸ hzero
   let : IsReduced D.subscheme :=
     (PrestableFamily.atWorstNodalOfRelativeDimensionOne (f := g(D.subscheme))).isReduced
   let : IsReduced E.subscheme := (isReduced_subscheme_iff_radical_eq _).mpr (by
     simp only [E, radical_comap_of_isOpenImmersion,
       (isReduced_subscheme_iff_radical_eq D).mp inferInstance])
-  obtain ⟨Ψ, hΨ, hcΨ, a, ha, hBa⟩ := Fan.exists_toric_of_hirzebruch_boundaryComplexity_zero
+  obtain ⟨Ψ, hΨ, hcΨ, a, ha, hBa⟩ := Fan.exists_toric_of_hirzebruch_hasBoundaryComplexity_zero
     K b k hΦ hc r hr (Int.natCast_nonneg k) hE hzeroE hcanE
   refine ⟨Ψ, hΨ, hcΨ, a ≪≫ e, ?_, ?_⟩
   · rw [Iso.trans_hom, Category.assoc, he, ← Fan.finiteFanScheme_over K, ha,
@@ -89,7 +88,7 @@ variable {b}
 
 /-- A numbered anticanonical cycle of complexity zero on a smooth projective rational
 surface is a toric pair. The isomorphism identifies the boundary ideal itself. -/
-theorem exists_toric_iso_of_boundaryComplexity_zero [NeZero (2 : K)]
+theorem exists_toric_iso_of_hasBoundaryComplexity_zero [NeZero (2 : K)]
     {X : Scheme} [X.Over S] [X.IsProjectiveOver K] [SmoothOfRelativeDimension 2 g(X)]
     [Scheme.IsRationalOver g(X)] (D : X.IdealSheafData)
     [PrestableFamily g(D.subscheme)] {n : ℕ} [NeZero n] {ι : Type*}
@@ -98,7 +97,7 @@ theorem exists_toric_iso_of_boundaryComplexity_zero [NeZero (2 : K)]
     (hD : D.IsEffectiveCartier)
     (hcan : LineBundleClass.mk hD.toInvertibleSheaf =
       LineBundleClass.mk (Scheme.canonicalBundle K X 2))
-    (hzero : D.boundaryComplexity = 0) :
+    (hzero : D.HasBoundaryComplexity 0) :
     ∃ (Φ : Fan i) (_ : Φ.IsRegular) (_ : Φ.IsComplete) (e : (Φ.finiteFanScheme K) ≅ X),
       e.hom ≫ X ↘ S = (Φ.finiteFanSchemeToSpec K) ∧
         D.comap e.hom = Φ.boundaryIdealSheaf K := by
@@ -113,14 +112,13 @@ theorem exists_toric_iso_of_boundaryComplexity_zero [NeZero (2 : K)]
   rcases Y.exists_iso_projectivePlane_or_hirzebruch K b hi hmin with
     ⟨a, ha⟩ | ⟨Φ, hΦ, hc, k, r, a, -, hr, ha⟩
   · obtain ⟨Ψ, hΨ, hcΨ, -, -, u, -, -, -, hu, hU⟩ :=
-      Fan.exists_toric_of_projectivePlane_tower_boundaryComplexity_zero
+      Fan.exists_toric_of_projectivePlane_tower_hasBoundaryComplexity_zero
         K b hi a ha hT e (f := f) rfl hD A hcan hzero
     exact ⟨Ψ, hΨ, hcΨ, u, hu, hU⟩
   let : Smooth s := hSmooth.smooth 2 s
   let : IsIntegral Y := hRat.isIntegral_of_smooth
-  let : Module.Finite ℤ (Additive (LineBundleClass Y)) := Y.finite_picard_of_isRationalOver K
   obtain ⟨hU, htotal, hzeroF, hF, hpre, hcanF, -⟩ :=
-    hT.exists_numbering_of_boundaryComplexity_eq_zero_of_iso e (f := f) rfl hD A hcan hzero
+    hT.exists_numbering_of_hasBoundaryComplexity_zero_of_iso e (f := f) rfl hD A hcan hzero
   let : PrestableFamily g((D.map f).subscheme) := hpre
   obtain ⟨Ω, hΩ, hcΩ, w, hw, hBw⟩ :=
     exists_toric_iso_of_hirzebruch_model K b hΦ hc k r hr a ha hF hcanF hzeroF
