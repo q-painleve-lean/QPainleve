@@ -50,6 +50,25 @@ theorem isModHom_iff_exists_iso {X Y : Mod D B} (e : X.X ≅ Y.X) :
 
 end
 
+/-- Linearity into an image with restricted scalars, expressed using the lax tensorator. -/
+theorem isModHom_comap_mapMod_iff {C D : Type*} [Category* C] [Category* D]
+    [MonoidalCategory C] [MonoidalCategory D] {A : C} [MonObj A] {W : C}
+    (F : C ⥤ D) [F.LaxMonoidal] {B : D} [MonObj B] (a : B ⟶ F.obj A) [IsMonHom a]
+    (X : Mod D B) (m : ModObj A W) (x : X.X ⟶ F.obj W) :
+    IsModHom B (show X.X ⟶ ((Mod.comap a).obj ((F.mapMod A).obj
+      { X := W, mod := m })).X from x) ↔
+      γ[B, X.X] ≫ x = (a ⊗ₘ x) ≫ Functor.LaxMonoidal.μ F A W ≫ F.map m.smul := by
+  constructor
+  · intro h
+    have hu := h.smul_hom
+    erw [scalarRestriction_smul, Functor.mapMod_obj_smul] at hu
+    rw [tensorHom_def'_assoc]
+    exact hu
+  · intro h
+    constructor
+    erw [scalarRestriction_smul, Functor.mapMod_obj_smul, ← tensorHom_def'_assoc]
+    exact h
+
 variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
     [MonoidalCategory D] {A : C} [MonObj A] (W : C)
     (F : C ⥤ D) [F.Monoidal] {B : D} [MonObj B] (a : B ⟶ F.obj A) [IsMonHom a] [IsIso a]
@@ -75,11 +94,8 @@ private theorem isModHom_of_transportActionMap (m : ModObj A W)
     (h : F.map m.smul = transportActionMap W F a X e) :
     IsModHom B (show X.X ⟶ ((Mod.comap a).obj ((F.mapMod A).obj
       { X := W, mod := m })).X from e.hom) := by
-  constructor
-  erw [scalarRestriction_smul, Functor.mapMod_obj_smul]
-  change γ[B, X.X] ≫ e.hom = B ◁ e.hom ≫ a ▷ F.obj W ≫
-    Functor.LaxMonoidal.μ F A W ≫ F.map m.smul
-  rw [h, tensorator_transportActionMap, ← tensorHom_def'_assoc]
+  apply (isModHom_comap_mapMod_iff F a X m e.hom).mpr
+  rw [h, tensorator_transportActionMap]
   exact ofIso_smul_comm (asIso a) e
 
 /-- The prescribed local isomorphism lifts to a module isomorphism as soon
@@ -110,9 +126,7 @@ theorem transportActionMap_iff_lift (m : ModObj A W) :
   apply (cancel_epi (Functor.LaxMonoidal.μ F A W)).mp
   rw [tensorator_transportActionMap]
   apply (cancel_epi (a ⊗ₘ e.hom)).mp
-  erw [← ofIso_smul_comm (asIso a) e, tensorHom_def'_assoc]
-  have hu := h.smul_hom.symm
-  erw [scalarRestriction_smul, Functor.mapMod_obj_smul] at hu
-  exact hu
+  erw [← ofIso_smul_comm (asIso a) e]
+  exact ((isModHom_comap_mapMod_iff F a X m e.hom).mp h).symm
 
 end CategoryTheory.Mod

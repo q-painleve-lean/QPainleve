@@ -55,16 +55,7 @@ theorem eq_restrictAction_iff_exists_iso (m : ModObj A W) (n : ModObj B X) :
   rw [h]
   erw [← isModHom_iff_exists_iso (X := { X := X, mod := n })
     (Y := (Mod.comap a).obj ((F.mapMod A).obj { X := W, mod := m })) e.symm]
-  constructor
-  · intro hn
-    constructor
-    erw [scalarRestriction_smul, Functor.mapMod_obj_smul, ← tensorHom_def'_assoc]
-    exact hn
-  · intro ht
-    have hu := ht.smul_hom
-    erw [scalarRestriction_smul, Functor.mapMod_obj_smul] at hu
-    rw [tensorHom_def'_assoc]
-    exact hu
+  exact (isModHom_comap_mapMod_iff F a { X := X, mod := n } m e.inv).symm
 
 end
 
