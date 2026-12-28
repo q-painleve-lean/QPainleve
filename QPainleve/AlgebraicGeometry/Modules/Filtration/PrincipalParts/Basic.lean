@@ -9,6 +9,8 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat.Quotient
 public import QPainleve.AlgebraicGeometry.Modules.Flat.Extensions
 public import QPainleve.CategoryTheory.Subobject.Interval
+public import Mathlib.Data.Int.Interval
+import Mathlib.Order.SuccPred.Int
 
 /-! # Flat principal parts and universal injectivity from flat grades
 
@@ -59,6 +61,17 @@ theorem isFlatOver_cokernel_of_grades {P : L → Subobject M} (ha : Antitone P)
     IsFlatOver (cokernel (P c).arrow) π :=
   isFlatOver_cokernel_of_intervals ha he c fun _ h ↦
     (flatOver π).prop_cokernel_ofLE_of_covBy ha (fun i j _ ↦ hg i j) h
+
+/-- For an integer filtration it suffices to check the individual steps
+strictly below the cut. The ranks of those steps need not be prescribed. -/
+theorem isFlatOver_cokernel_of_int_grades {U : ℤ → Subobject M} (ha : Antitone U)
+    (he : ⨆ n, U n = ⊤) (c : ℤ)
+    (hg : ∀ i, i < c → IsFlatOver
+      (cokernel (ofLE _ _ (ha (Int.le_add_one (le_refl i))))) π) :
+    IsFlatOver (cokernel (U c).arrow) π := by
+  refine isFlatOver_cokernel_of_grades ha he c fun i j hj h ↦ ?_
+  obtain rfl := Order.covBy_iff_add_one_eq.mp h
+  exact hg i (h.lt.trans_le hj)
 
 /-- Flat grades suffice for the target of the filtration diagonal to be flat.
 No surjectivity of the diagonal is required. -/
