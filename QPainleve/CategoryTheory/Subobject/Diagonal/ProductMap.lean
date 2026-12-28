@@ -51,6 +51,12 @@ theorem intervalProductMap_comp (h'' : U'' ≤ V'') (u' : U' ≤ U'') (v' : V' �
   ext i
   simp
 
+@[simp]
+theorem intervalProductMap_zero {W : I → Subobject M} (h : U ≤ V) (k : V ≤ W) :
+    intervalProductMap h k h k = 0 := by
+  ext i
+  simp
+
 end
 
 variable {C : Type*} [Category* C] [Abelian C] {M : C}

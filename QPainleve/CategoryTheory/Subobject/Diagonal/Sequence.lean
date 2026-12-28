@@ -23,11 +23,6 @@ variable {I : Type*} [HasProductsOfShape I C] {U V W : I → Subobject M}
 local notation "a" => intervalProductMap h (le_trans h k) le_rfl k
 local notation "b" => intervalProductMap (le_trans h k) k h le_rfl
 
-@[simp]
-theorem intervalProductMap_zero : intervalProductMap h k h k = 0 := by
-  ext i
-  simp
-
 /-- The product of V/U is the kernel of the projection from the product
 of W/U to the product of W/V. This holds even for infinite families. -/
 def intervalProductMapIsKernel :
