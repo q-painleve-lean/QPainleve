@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Configuration.Total.Algebra
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Basic
 
 /-! # Base change of boundary operators and intrinsic evaluations -/
 
