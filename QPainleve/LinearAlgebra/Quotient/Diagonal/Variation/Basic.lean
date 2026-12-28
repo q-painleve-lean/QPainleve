@@ -9,6 +9,7 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Defects
 public import TauCeti.Algebra.Module.Lattice.LengthIndex
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
+import TauCeti.RingTheory.Length.Free
 
 /-! # Relative dimensions and the variation of the diagonal index -/
 
@@ -70,20 +71,18 @@ theorem index_pi_mkQ_eq_add_sum_lengthIndex [Fintype ι]
     (E).index = (D).index + ∑ i, lengthIndex (Q i) (P i) := by
   let L := P ⊓ Q
   have hP (i) : (L i).Commensurable (P i) := (Commensurable.refl _).inf_left (h i).symm
+  have hQ (i) : (L i).Commensurable (Q i) := (h i).inf_left (.refl _)
   have := (finite_cokernel_pi_mkQ_iff_of_commensurable hP).mpr inferInstance
   have := (finite_ker_pi_mkQ_iff_of_commensurable h).mp inferInstance
   have hp := Subquotient.index_pi_mkQ_eq_add_finrank (show L ≤ P from inf_le_left)
   have hq := Subquotient.index_pi_mkQ_eq_add_finrank (show L ≤ Q from inf_le_right)
-  have hpq (i) : Module.Finite K ((P i).Subquotient (Q i)) := (commensurable_iff_finite.mp (h i)).1
-  have hqp (i) : Module.Finite K ((Q i).Subquotient (P i)) := (commensurable_iff_finite.mp (h i)).2
-  have hleft : (∀ i, (P i).Subquotient (L i)) ≃ₗ[K] (∀ i, (P i).Subquotient (Q i)) :=
-    LinearEquiv.piCongrRight fun i ↦ quotEquivOfEq _ _ (by
-      simp only [L, Pi.inf_apply, comap_inf, comap_subtype_self, top_inf_eq])
-  have hright : (∀ i, (Q i).Subquotient (L i)) ≃ₗ[K] (∀ i, (Q i).Subquotient (P i)) :=
-    LinearEquiv.piCongrRight fun i ↦ quotEquivOfEq _ _ (by
-      simp only [L, Pi.inf_apply, comap_inf, comap_subtype_self, inf_top_eq])
-  simp only [hp, hq, hleft.finrank_eq, hright.finrank_eq, lengthIndex_eq_finrank_sub,
-    finrank_pi_fintype, Nat.cast_sum, Finset.sum_sub_distrib]
+  have : ∀ i, Module.Finite K ((P i).Subquotient (L i)) :=
+    fun i ↦ (commensurable_iff_finite.mp (hP i)).2
+  have : ∀ i, Module.Finite K ((Q i).Subquotient (L i)) :=
+    fun i ↦ (commensurable_iff_finite.mp (hQ i)).2
+  simp only [hp, hq, finrank_pi_fintype, Nat.cast_sum,
+    fun i ↦ (hQ i).lengthIndex_eq_sub (hP i) inf_le_right inf_le_left,
+    toNat_length_eq_finrank, Finset.sum_sub_distrib]
   abel
 
 variable [Fintype ι]

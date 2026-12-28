@@ -35,20 +35,18 @@ theorem HasFiniteDiagonalDefects.isIndexStable_iff_of_flags
           ((∑ r : Fin (m i), (finrank K ((S ⊓ G i r.succ).Subquotient (S ⊓ G i r.castSucc)) : ℤ)) -
             ∑ r : Fin (n i), (finrank K ((S ⊓ F i r.succ).Subquotient (S ⊓ F i r.castSucc)) : ℤ)))
           ≤ 0 := by
-  have hp (i) := Commensurable.of_succ (F := F i) (fun r ↦
-    .of_le_of_finite (hm i (Fin.castSucc_le_succ r)) (hf i r)) (Fin.last _)
+  have hp (i) := Commensurable.of_flag (hm i) (hf i)
   have hq (i) : (F i 0).Commensurable (G i (Fin.last _)) := by
     rw [he]
-    exact Commensurable.of_succ (F := G i) (fun r ↦
-      .of_le_of_finite (hm' i (Fin.castSucc_le_succ r)) (hg i r)) (Fin.last _)
+    exact Commensurable.of_flag (hm' i) (hg i)
   rw [h.isIndexStable_iff (fun i ↦ (hp i).symm.trans (hq i))]
   refine forall_congr' fun S ↦ ?_
   have hi (i) : lengthIndex (S ⊓ G i (Fin.last _)) (S ⊓ F i (Fin.last _)) =
       lengthIndex (S ⊓ G i (Fin.last _)) (S ⊓ G i 0) -
         lengthIndex (S ⊓ F i (Fin.last _)) (S ⊓ F i 0) := by
     rw [sub_eq_add_neg, neg_lengthIndex, ← he]
-    exact (((Commensurable.refl S).inf (hq i).symm).lengthIndex_add_lengthIndex
-      ((Commensurable.refl _).inf (hp i))).symm
+    simpa only [inf_comm S] using
+      ((hq i).symm.lengthIndex_inf_add_lengthIndex_inf (hp i) S).symm
   simp_rw [hi, fun i ↦ lengthIndex_inf_eq_sum_finrank (hm i) (hf i) S,
     fun i ↦ lengthIndex_inf_eq_sum_finrank (hm' i) (hg i) S]
 
