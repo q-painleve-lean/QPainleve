@@ -40,8 +40,7 @@ theorem iInf_iInf_eq_bot
     (hF : ∀ (m : Dual ℤ N) i j, (F i j).map (ρ (of (ofAdd m))) ≤ F i (j + m (v i)))
     (l : ι → ℤ) [IsNoetherian R (intersectionStep F l)] :
     (⨅ i, ⨅ j, F i j) = ⊥ := by
-  have hm (m : Dual ℤ N) := (Module.End.isUnit_iff _).mp
-    ((TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o hN q) (ofAdd m)).map ρ)
+  have hm (m : Dual ℤ N) := (Module.End.isUnit_iff _).mp (isUnit_map_ofAdd ρ m)
   obtain ⟨a, b, hab⟩ := exists_twisted_monomials ρ
   have he (m : Dual ℤ N) (i : ι) (j : ℤ) :
       (F i j).map (ρ (of (ofAdd m))) = F i (j + m (v i)) := by
@@ -74,8 +73,7 @@ theorem iInf_iInf_baseChange_eq_bot {K : Type*} [Field K] [Algebra R K]
     (hF : ∀ (m : Dual ℤ N) i j, (F i j).map (ρ (of (ofAdd m))) ≤ F i (j + m (v i)))
     (l : ι → ℤ) [Module.Finite K (intersectionStep (fun i j ↦ (F i j).baseChange K) l)] :
     (⨅ i, ⨅ j, (F i j).baseChange K) = ⊥ := by
-  have hm (m : Dual ℤ N) := (Module.End.isUnit_iff _).mp
-    ((TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o hN q) (ofAdd m)).map ρ)
+  have hm (m : Dual ℤ N) := (Module.End.isUnit_iff _).mp (isUnit_map_ofAdd ρ m)
   obtain ⟨a, b, hab⟩ := exists_twisted_monomials ρ
   exact iInf_iInf_baseChange_eq_bot_of_twisted_shifts
     (b := fun i ↦ a (v i)) (u := fun i ↦ b (v i))

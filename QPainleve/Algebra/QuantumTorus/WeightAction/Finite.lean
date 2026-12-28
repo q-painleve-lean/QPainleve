@@ -39,10 +39,9 @@ theorem pow_finrank_eq_one [Module.Free R M] :
   rw [Units.val_pow_eq_pow_val, Units.val_one]
   refine LinearMap.pow_finrank_eq_one_of_twisted_commute_of_regular
     (B := ρ (of (ofAdd a))) (U := ρ (of (ofAdd b))) ?_ (fun x ↦ DFunLike.congr_fun hab x)
-  have hm (m : Dual ℤ N) := (TwistedMonoidAlgebra.isUnit_of
-    (α := orientedFactor o hN q) (ofAdd m)).map ρ
   rw [LinearMap.det_comp]
-  exact ((LinearMap.isUnit_det _ (hm b)).mul (LinearMap.isUnit_det _ (hm a))).isRegular.right
+  exact ((LinearMap.isUnit_det _ (isUnit_map_ofAdd ρ b)).mul
+    (LinearMap.isUnit_det _ (isUnit_map_ofAdd ρ a))).isRegular.right
 
 include ρ in
 /-- A finite representation is zero when the parameter has infinite
@@ -51,8 +50,7 @@ theorem subsingleton_of_finite [Module.Finite R M]
     (hq : ∀ (m : Ideal R) [m.IsMaximal], ¬ IsOfFinOrder (algebraMap R m.ResidueField (q : R))) :
     Subsingleton M := by
   obtain ⟨a, b, hab⟩ := exists_twisted_monomials ρ
-  have hm (m : Dual ℤ N) := (Module.End.isUnit_iff _).mp
-    ((TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o hN q) (ofAdd m)).map ρ)
+  have hm (m : Dual ℤ N) := (Module.End.isUnit_iff _).mp (isUnit_map_ofAdd ρ m)
   exact LinearMap.subsingleton_of_twisted_commute hq (hm a).surjective
     (hm b).surjective (fun x ↦ DFunLike.congr_fun hab x)
 

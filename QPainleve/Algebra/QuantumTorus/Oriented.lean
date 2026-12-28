@@ -175,6 +175,11 @@ theorem oriented_boundary_mul (v : N) (m : Dual ℤ N) :
 
 variable {o q} {hN : finrank ℤ N = 2}
 
+/-- Every character acts by a unit in any algebra representation of the oriented torus. -/
+@[simp] theorem isUnit_map_ofAdd {A : Type*} [Semiring A] [Algebra R A]
+    (ρ : OrientedTorus o hN q →ₐ[R] A) (m : Dual ℤ N) : IsUnit (ρ (of (ofAdd m))) :=
+  (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o hN q) (ofAdd m)).map ρ
+
 /-- Some pair of monomials commutes up to exactly the given unit, in
 every algebra receiving the quantum torus. -/
 theorem exists_twisted_monomials {A : Type*} [Semiring A] [Algebra R A]
