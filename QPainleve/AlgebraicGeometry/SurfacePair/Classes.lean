@@ -100,6 +100,13 @@ theorem coe_boundaryPrime (j : ZMod n) :
   rw [boundaryPrime, coe_boundaryPrimeEmbedding,
     NodalCycleNumbering.boundaryPrimeEquiv_apply_val, M.imageCycle_genericPoint]
 
+/-- Reversal negates the label of each boundary prime. -/
+@[simp] theorem reverse_boundaryPrime (j : ZMod n) :
+    M.reverse.boundaryPrime j = M.boundaryPrime (-j) := by
+  apply Subtype.ext
+  rw [M.reverse.coe_boundaryPrime, M.coe_boundaryPrime]
+  exact congrArg M.pair.hom.left (M.cycle.reverse_componentGenericPoint j)
+
 /-- Under a pair isomorphism, the ambient prime follows the forward dihedral action. -/
 theorem map_boundaryPrime (e : M.pair ≅ N.pair) (j : ZMod n) :
     CodimensionOnePoint.mapOfIsOpenImmersion (surfaceIso e).hom (M.boundaryPrime j) =
@@ -153,6 +160,13 @@ theorem picardMarking_boundaryClass (j : ZMod n) :
     M.picardMarking (M.boundaryClass j) =
       Additive.ofMul (LineBundleClass.primeDivisorClass (M.boundaryPrime j)) := by
   simp [boundaryClass]
+
+/-- Reversal reindexes the marked classes by the same reflection as the primes. -/
+@[simp] theorem reverse_boundaryClass (j : ZMod n) :
+    M.reverse.boundaryClass j = M.boundaryClass (-j) := by
+  rw [boundaryClass, reverse_picardMarking]
+  exact congrArg (fun q ↦ M.picardMarking.symm (Additive.ofMul
+    (LineBundleClass.primeDivisorClass q))) (M.toNumberedSurfacePair.reverse_boundaryPrime j)
 
 /-- A marked Picard pullback takes each numbered boundary class to the class
 at the inverse image of that component under the induced action on branches. -/

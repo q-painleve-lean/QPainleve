@@ -11,7 +11,6 @@ public import QPainleve.LinearAlgebra.BilinearForm.Cycle.Basic
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
-import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
 
 /-!
 # Intersection form of a nef square-zero boundary cycle
@@ -97,9 +96,9 @@ theorem intersectionBilinForm_eq_of_cycle_pairings {I : X.IdealSheafData}
 /-- In a nef, square-zero nodal Cartier divisor with cyclically labelled components
 and nodes, the Picard intersection form on the component classes is the negative
 cycle Laplacian. For distinct components, the incidence condition specifies the
-actual points common to their supports. The two cyclic incidences are counted
-separately, so the formula also holds for one component or two components. -/
-theorem intersectionBilinForm_eq_of_nodal_cycle [IsAlgClosed k] {I : X.IdealSheafData}
+actual points common to their supports, assumed to have residue degree one.
+Counting both incidences gives the formula even for one or two components. -/
+theorem intersectionBilinForm_eq_of_nodal_cycle {I : X.IdealSheafData}
     (hI : I.IsEffectiveCartier)
     (hnodal : AtWorstNodalOfRelativeDimensionOne (I.subscheme ↘ Spec (.of k)))
     (hnef : ((LineBundleClass.mk hI.toInvertibleSheaf)⁻¹).IsNef k (X ↘ Spec (.of k)))
@@ -109,7 +108,9 @@ theorem intersectionBilinForm_eq_of_nodal_cycle [IsAlgClosed k] {I : X.IdealShea
     (hp : ∀ q : CodimensionOnePoint X, (q : X) ∈ I.support ↔ q ∈ Set.range p)
     (hinc : ∀ i j, i ≠ j →
       closure {(p i : X)} ∩ closure {(p j : X)} =
-        node '' {e | (e = i ∧ j = i + 1) ∨ (e = j ∧ i = j + 1)}) :
+        node '' {e | (e = i ∧ j = i + 1) ∨ (e = j ∧ i = j + 1)})
+    (hdeg : ∀ i j, i ≠ j → ∀ x ∈ closure {(p i : X)} ∩ closure {(p j : X)},
+      IsClosed ({x} : Set X) → (X ↘ Spec (.of k)).residueDegree x = 1) :
     let : IsNoetherian X := isNoetherian_of_finiteType (X ↘ Spec (.of k))
     let : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x) :=
       (X ↘ Spec (.of k)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
@@ -122,7 +123,7 @@ theorem intersectionBilinForm_eq_of_nodal_cycle [IsAlgClosed k] {I : X.IdealShea
   intro i j hij
   exact Chow.intersectionBilinForm_of_nodal_incidence hI hnodal hij (p.injective.ne hij)
     ((hp _).mpr (Set.mem_range_self i)) ((hp _).mpr (Set.mem_range_self j)) node
-    (hinc i j hij) (fun _ _ hx ↦ (X ↘ Spec (.of k)).residueDegree_eq_one_of_isClosed hx)
+    (hinc i j hij) (hdeg i j hij)
 
 end QPainleve.BoundaryCycle
 

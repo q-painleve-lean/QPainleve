@@ -20,6 +20,7 @@ import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
 import QPainleve.SignedClusterModularGroup.BoundaryCycle
 import TauCeti.Algebra.Group.Prod
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
+import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
 
 /-!
 # Cremona isometries of anticanonical cycles
@@ -215,7 +216,8 @@ theorem range_toIsometry_eq_cremonaIsometryGroup {D : X.IdealSheafData}
   let : IsReduced D.subscheme := hnodal.isReduced
   exact range_toIsometry_eq_cremonaIsometryGroup_of_cycle_gram k hD p hp hK hnef hsq
     (intersectionBilinForm_eq_of_nodal_cycle hD hnodal (hK.symm ▸ hnef)
-      (hK.symm ▸ hsq) p node hp hinc) hroot
+      (hK.symm ▸ hsq) p node hp hinc
+      (fun _ _ _ _ _ hx ↦ (X ↘ Spec (.of k)).residueDegree_eq_one_of_isClosed hx)) hroot
 
 end QPainleve.BoundaryCycle
 

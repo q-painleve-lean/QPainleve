@@ -42,6 +42,13 @@ open Scheme
 
 variable {k n} (P : NumberedSurfacePair k n)
 
+/-- Reverse the boundary orientation, keeping component zero fixed. -/
+@[expose, simps toSurfacePair cycle]
+def reverse : NumberedSurfacePair k n := { P with cycle := P.cycle.reverse }
+
+@[simp] theorem reverse_reverse : P.reverse.reverse = P :=
+  congrArg (fun c ↦ { P with cycle := c }) P.cycle.reverse_reverse
+
 /-- The cycle numbering transported to the subscheme cut out by the boundary ideal. -/
 def imageCycle :
     NodalCycleNumbering (Empty.elim : Empty → (P.boundaryIdeal.subscheme ↘ S).smoothLocus) n :=

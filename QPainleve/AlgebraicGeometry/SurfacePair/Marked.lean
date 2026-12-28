@@ -40,9 +40,18 @@ namespace MarkedPair
 
 variable {k n B} (M : MarkedPair k n B)
 
+/-- Reverse the boundary orientation while retaining the same Picard marking. -/
+@[expose, simps toNumberedSurfacePair marking]
+def reverse : MarkedPair k n B := ⟨M.toNumberedSurfacePair.reverse, M.marking⟩
+
+@[simp] theorem reverse_reverse : M.reverse.reverse = M :=
+  congrArg (fun c ↦ { M with cycle := c }) M.cycle.reverse_reverse
+
 /-- The underlying Picard marking, with tensor product written additively. -/
 def picardMarking : L ≃ₗ[ℤ] Additive (LineBundleClass M.surface) :=
   M.marking.toLinearEquiv
+
+@[simp] theorem reverse_picardMarking : M.reverse.picardMarking = M.picardMarking := (rfl)
 
 /-- The underlying Picard marking evaluates to the same class as the intersection marking. -/
 theorem picardMarking_apply (a : L) :
