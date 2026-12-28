@@ -82,10 +82,11 @@ local notation "Φ" => homDescentEquiv a p hp hq hc hf X Z
 @[simp] theorem homDescentEquiv_apply (g : X ⟶ Z) (l : J) :
     (Φ g).val l = (F[l]).map g := by rfl
 
-@[simp] theorem baseChange_homDescentEquiv_symm (t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z)
-    (ht : MapsAgreeOnOverlaps f (M := X.obj.W.X) (N := Z.obj.W.X)
-      (fun l ↦ (t l).hom.iso.hom.hom)) (l : J) :
-    (F[l]).map ((Φ).symm ⟨t, ht⟩) = t l :=
-  congrFun (congrArg Subtype.val ((Φ).apply_symm_apply ⟨t, ht⟩)) l
+@[simp] theorem baseChange_homDescentEquiv_symm
+    (t : {t : ∀ l, (F[l]).obj X ⟶ (F[l]).obj Z //
+      MapsAgreeOnOverlaps f (M := X.obj.W.X) (N := Z.obj.W.X)
+        (fun l ↦ (t l).hom.iso.hom.hom)}) (l : J) :
+    (F[l]).map ((Φ).symm t) = t.val l :=
+  congrFun (congrArg Subtype.val ((Φ).apply_symm_apply t)) l
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered

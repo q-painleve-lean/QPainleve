@@ -137,7 +137,8 @@ variable [∀ l, Flat (f l)]
 No order or rank conditions on the family of subobjects are imposed here. -/
 theorem hasDescentStructure_iff_existsUnique
     (hZ : ∀ l i n, ((Z l).2 i n : (T l).Modules).IsQuasicoherent) :
-    HasDescentStructure a Z ↔ ∃! X : S, Z = restrictDescentStructure a u X := by
+    HasDescentStructure a Z ↔ ∃! X : S,
+      (∀ i n, (X.2 i n : Y.Modules).IsQuasicoherent) ∧ Z = restrictDescentStructure a u X := by
   constructor
   · intro h
     obtain ⟨r, hr, _⟩ :=
@@ -147,8 +148,9 @@ theorem hasDescentStructure_iff_existsUnique
     choose U hU using fun i n ↦ (H i n).exists
     have he := (eq_restrictDescentStructure_iff a u Z (r, U)).mpr
       ⟨hr, fun i n ↦ (hU i n).2⟩
-    exact ⟨(r, U), he, fun _ ht ↦ restrictDescentStructure_injective a u hf (ht.symm.trans he)⟩
-  · rintro ⟨X, rfl, _⟩
+    exact ⟨(r, U), ⟨fun i n ↦ (hU i n).1, he⟩,
+      fun _ ht ↦ restrictDescentStructure_injective a u hf (ht.2.symm.trans he)⟩
+  · rintro ⟨X, ⟨_, rfl⟩, _⟩
     exact hasDescentStructure_restrict a u X
 
 end AlgebraicGeometry.Scheme.Modules

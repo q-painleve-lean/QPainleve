@@ -65,11 +65,13 @@ theorem hasDescentStructure_iff_existsUnique_filtered (Z : LocalStructures I ℤ
     (fun l ↦ (filteredAt_iff.mp (hZ l)).1.universal.quasi)).trans ?_
   apply existsUnique_congr
   intro X
-  refine (and_iff_right_of_imp ?_).symm
+  apply and_congr_left
   intro h
-  apply (filteredAt_iff_restrictDescentStructure a p hp hq hc w d e u X hf).mpr
-  rw [← h]
-  exact hZ
+  have ht : P X.labelled := by
+    apply (filteredAt_iff_restrictDescentStructure a p hp hq hc w d e u X hf).mpr
+    rw [← h]
+    exact hZ
+  exact ⟨fun _ ↦ ht, fun _ ↦ (filteredAt_iff.mp ht).1.universal.quasi⟩
 
 /-- For a fixed realization, global filtered structures correspond bijectively
 to compatible local filtered structures. -/

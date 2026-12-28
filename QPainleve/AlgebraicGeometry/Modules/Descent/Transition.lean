@@ -35,6 +35,23 @@ abbrev descentTransition :
     (pullback p).obj (descentComponent D i) ⟶ (pullback q).obj (descentComponent D j) :=
   (D.hom (p ≫ f i) p q rfl s.w.symm).hom
 
+@[simp] theorem descentTransition_self (s : CommSq p p (f i) (f i)) :
+    descentTransition D s = 𝟙 _ :=
+  congrArg InducedCategory.Hom.hom (D.hom_self _ p rfl)
+
+/-- Transitions compose on triple overlaps. -/
+@[reassoc] theorem descentTransition_comp {k : J} {r : R ⟶ T k}
+    (t : CommSq q r (f j) (f k)) :
+    descentTransition D s ≫ descentTransition D t =
+      descentTransition D (show CommSq p r (f i) (f k) from ⟨s.w.trans t.w⟩) := by
+  have h (z : R ⟶ Y) (hq : q ≫ f j = z) (hr : r ≫ f k = z) :
+      (D.hom z q r hq hr).hom = descentTransition D t := by
+    subst z
+    rfl
+  rw [← h _ s.w.symm (s.w.trans t.w).symm]
+  exact congrArg InducedCategory.Hom.hom
+    (D.hom_comp _ p q r rfl s.w.symm (s.w.trans t.w).symm)
+
 /-- The transition as an isomorphism of the underlying modules. -/
 abbrev descentTransitionIso :
     (pullback p).obj (descentComponent D i) ≅ (pullback q).obj (descentComponent D j) :=
@@ -67,21 +84,32 @@ theorem descentTransition_pullback {S : Scheme.{u}} (r : S ⟶ R)
   rfl
 
 /-- Naturality of the canonical comparison along an arrow into an overlap. -/
-@[reassoc] theorem pullbackCompIsoOfCommSq_pullback {S : Scheme.{u}} (r : S ⟶ R)
-    (t : CommSq (r ≫ p) (r ≫ q) (f i) (f j)) (A : Y.Modules) :
+@[reassoc] theorem pullbackCompIsoOfCommSq_pullback {X Z : Scheme.{u}}
+    {p : R ⟶ X} {q : R ⟶ Z} {g : X ⟶ Y} {h : Z ⟶ Y} (s : CommSq p q g h)
+    {S : Scheme.{u}} (r : S ⟶ R)
+    (t : CommSq (r ≫ p) (r ≫ q) g h) (A : Y.Modules) :
     (pullback r).map ((pullbackCompIsoOfCommSq s).hom.app A) ≫
-      (pullbackComp r q).hom.app ((pullback (f j)).obj A) =
-      (pullbackComp r p).hom.app ((pullback (f i)).obj A) ≫
+      (pullbackComp r q).hom.app ((pullback h).obj A) =
+      (pullbackComp r p).hom.app ((pullback g).obj A) ≫
         (pullbackCompIsoOfCommSq t).hom.app A := by
-  let E := (modulesPseudofunctor.toDescentData f).obj A
-  have h := modulesPseudofunctor_pullHom (E.hom _ p q rfl s.w.symm) r _ _ rfl rfl
-  erw [E.pullHom_hom r (p ≫ f i) ((r ≫ p) ≫ f i) (Category.assoc _ _ _).symm
-    p q rfl s.w.symm (r ≫ p) (r ≫ q) rfl rfl] at h
-  simp only [E, modulesPseudofunctor_toDescentData_obj_hom, pullbackCongr, eqToIso_refl,
-    Iso.refl_hom, Iso.refl_inv] at h
-  erw [h, NatTrans.id_app, NatTrans.id_app, Category.id_comp, Category.comp_id,
-    Iso.hom_inv_id_app_assoc]
-  rfl
+  let e : CommSq r (r ≫ q) q (𝟙 Z) := ⟨(Category.comp_id _).symm⟩
+  have he := pullbackComp_hom_app_comp_pullbackCompIsoOfCommSq_horiz_comp_hom_app e s A
+  have hid (M : Z.Modules) : (pullbackCompIsoOfCommSq e).hom.app M =
+      (pullbackComp r q).hom.app M ≫ (pullback (r ≫ q)).map ((pullbackId Z).inv.app M) := by
+    erw [← cancel_mono ((pullback (r ≫ q)).map ((pullbackId Z).hom.app M)), Category.assoc,
+      ← Functor.map_comp, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.comp_id,
+      ← pullbackComp_id_hom, pullbackCompIsoOfCommSq_hom_app]
+    simp only [Category.assoc, Iso.inv_hom_id_app_assoc, pullbackCongr, eqToIso.hom,
+      eqToHom_app, eqToHom_trans, eqToHom_refl, Category.comp_id]
+  have hh : (pullbackId Z).inv.app ((pullback h).obj A) ≫ (pullbackComp (𝟙 Z) h).hom.app A =
+      eqToHom (by simp) := by
+    rw [← cancel_mono ((pullbackComp (𝟙 Z) h).inv.app A ≫
+      (pullbackId Z).hom.app ((pullback h).obj A)), Category.assoc, Iso.hom_inv_id_app_assoc,
+      Iso.inv_hom_id_app, pseudofunctor_right_unitality_app, eqToHom_trans, eqToHom_refl]
+  rw [hid, Category.assoc, ← (pullback (r ≫ q)).map_comp, hh] at he
+  simp only [pullbackCompIsoOfCommSq_hom_app, Functor.map_comp, Category.assoc,
+    pullbackCongr, eqToIso.hom, eqToHom_app, eqToHom_map] at he ⊢
+  exact he.symm
 
 variable {W : QuasicoherentSheaf Y} (e : (qcohPseudofunctor.toDescentData f).obj W ≅ D)
 

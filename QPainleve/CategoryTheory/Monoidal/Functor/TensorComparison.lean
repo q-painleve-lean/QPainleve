@@ -23,14 +23,12 @@ variable {C D E T : Type*} [Category* C] [Category* D] [Category* E] [Category* 
     {A W : C} {B X : D} (a : B ⟶ F.obj A) (x : X ⟶ F.obj W)
     (m : B ⊗ X ⟶ X) (k : F.obj (A ⊗ W) ⟶ F.obj W)
 
-/-- Transport the pulled binary operation through a monoidal comparison. -/
-@[reassoc] theorem map_μ_comp_map_comp_app
-    {G : C ⥤ T} [G.LaxMonoidal] (τ : F ⋙ P ⟶ G) [NatTrans.IsMonoidal τ]
-    (k : A ⊗ W ⟶ W) :
-    μ P (F.obj A) (F.obj W) ≫ P.map (μ F A W ≫ F.map k) ≫ τ.app W =
-      (τ.app A ⊗ₘ τ.app W) ≫ μ G A W ≫ G.map k := by
-  rw [P.map_comp, Category.assoc, ← Category.assoc, ← comp_μ]
-  exact (congrArg (μ (F ⋙ P) A W ≫ ·) (τ.naturality k)).trans
+/-- A monoidal transformation transports a binary operation to the target functor. -/
+@[reassoc] theorem μ_comp_map_comp_app
+    {H G : C ⥤ T} [H.LaxMonoidal] [G.LaxMonoidal] (τ : H ⟶ G) [NatTrans.IsMonoidal τ]
+    {Z : C} (k : A ⊗ W ⟶ Z) :
+    μ H A W ≫ H.map k ≫ τ.app Z = (τ.app A ⊗ₘ τ.app W) ≫ μ G A W ≫ G.map k :=
+  (congrArg (μ H A W ≫ ·) (τ.naturality k)).trans
     (NatTrans.IsMonoidal.tensor_assoc (τ := τ) A W (G.map k))
 
 /-- The equation comparing two binary operations is preserved by a further

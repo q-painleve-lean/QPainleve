@@ -130,11 +130,12 @@ theorem HasDescentActions.actionsCommute (h : HasDescentActions a D m)
       Category.assoc, ht]
   have he'' := congrArg (μ (pullback r) ((pullback u).obj (B i))
     ((pullback u).obj (descentComponent D i)) ≫ ·) he'
-  rw [Functor.map_μ_comp_map_comp_app_assoc (pullback u) (pullback r) (pullbackComp r u).hom,
-    ← μ_natural_assoc (pullback r) c (descentTransition D t),
-    Functor.map_μ_comp_map_comp_app (pullback v) (pullback r)
-      (pullbackComp r v).hom, tensorHom_comp_tensorHom_assoc, hc, hd,
-    ← tensorHom_comp_tensorHom_assoc] at he''
+  have hi := Functor.μ_comp_map_comp_app (pullbackComp r u).hom (m i).smul
+  have hj := Functor.μ_comp_map_comp_app (pullbackComp r v).hom (m j).smul
+  rw [comp_μ, Functor.comp_map, Category.assoc, ← Functor.map_comp_assoc] at hi hj
+  rw [reassoc_of% hi,
+    ← μ_natural_assoc (pullback r) c (descentTransition D t), hj,
+    tensorHom_comp_tensorHom_assoc, hc, hd, ← tensorHom_comp_tensorHom_assoc] at he''
   exact he''
 
 variable (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
