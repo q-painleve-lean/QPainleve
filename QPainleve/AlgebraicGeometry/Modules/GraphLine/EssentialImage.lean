@@ -49,6 +49,12 @@ theorem graphLineIdeal_eq (M : f.graphLineProperty.FullSubcategory)
     (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M.obj.of, U)) :
     f.graphLineIdeal M = M.obj.of.annihilator hM := by rfl
 
+theorem exists_closed_section_graphLineIdeal (M : f.graphLineProperty.FullSubcategory) :
+    ∃ s : SplitEpi f, IsClosedImmersion s.section_ ∧ f.graphLineIdeal M = s.section_.ker := by
+  obtain ⟨hQ, hM, hA, hL⟩ := (f.graphLineProperty_iff M.obj).mp M.property
+  obtain ⟨s, hs, he, -⟩ := f.exists_section_of_invertible_pushforward M.obj.of hM hL
+  exact ⟨s, hs, (f.graphLineIdeal_eq M hM).trans he.symm⟩
+
 /-- Without separatedness the intrinsic groupoid consists exactly of
 the sheaves carried by *closed* sections. -/
 theorem graphLineProperty_iff_exists_closed (M : Core X.Modules) :

@@ -18,15 +18,16 @@ variable {I C : Type*} [Category* C] {X Y : Discrete I × C}
 
 /-- A morphism in a product with a discrete category amounts to a proof
 of the equality criterion on indices and a morphism in the other factor. -/
-def prodHomEquiv : (X ⟶ Y) ≃ PLift P × (X.2 ⟶ Y.2) where
+def prodHomEquiv : ((X.1 ⟶ Y.1) × (X.2 ⟶ Y.2)) ≃ PLift P × (X.2 ⟶ Y.2) where
   toFun a := ⟨⟨h.mpr (eq_of_hom a.1)⟩, a.2⟩
   invFun a := ⟨Discrete.Hom.mk (h.mp a.1.down), a.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
-theorem prodHomEquiv_snd (a : X ⟶ Y) : (prodHomEquiv h a).2 = a.2 := by rfl
+@[simp] theorem prodHomEquiv_snd (a : (X.1 ⟶ Y.1) × (X.2 ⟶ Y.2)) :
+    (prodHomEquiv h a).2 = a.2 := by rfl
 
-theorem prodHomEquiv_symm_snd (a : PLift P × (X.2 ⟶ Y.2)) :
+@[simp] theorem prodHomEquiv_symm_snd (a : PLift P × (X.2 ⟶ Y.2)) :
     ((prodHomEquiv h).symm a).2 = a.2 := by rfl
 
 end CategoryTheory.Discrete

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.BaseChange.Section
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Equivalence
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-! # Base change of the reconstruction equivalence -/
 
@@ -46,6 +47,25 @@ theorem graphLineProperty_pullback {M : Core X.Modules} (h : f.graphLineProperty
 @[simp] theorem graphLinePullback_map_hom {M N : f.graphLineProperty.FullSubcategory}
     (a : M ⟶ N) :
     (H.graphLinePullback.map a).hom = (pullback p).core.map a.hom := rfl
+
+/-- The scheme-theoretic support of a graph line commutes with arbitrary
+pullback, with no flatness hypothesis on the change of base. -/
+@[simp] theorem graphLineIdeal_pullback (M : f.graphLineProperty.FullSubcategory) :
+    q.graphLineIdeal (H.graphLinePullback.obj M) = (f.graphLineIdeal M).comap p := by
+  obtain ⟨hQ, hM, -⟩ := (f.graphLineProperty_iff M.obj).mp M.property
+  obtain ⟨hR, hN, -⟩ := (q.graphLineProperty_iff _).mp
+    (H.graphLinePullback.obj M).property
+  rw [f.graphLineIdeal_eq M hM, q.graphLineIdeal_eq _ hN]
+  obtain ⟨s, hs, L, ⟨e⟩⟩ := (f.graphLineProperty_iff_exists_closed M.obj).mp M.property
+  have ht : IsClosedImmersion (H.baseChangeSection s).section_ :=
+    MorphismProperty.of_isPullback (H.isPullback_baseChangeSection s).flip hs
+  rw [s.section_.annihilator_eq_ker_of_iso_pushforward_line L hM e,
+    (H.baseChangeSection s).section_.annihilator_eq_ker_of_iso_pushforward_line
+      ((InvertibleSheaf.pullback g).obj L) hN (eqToIso (congrArg Core.of
+        (H.graphLinePullback_obj_obj M)) ≪≫ (pullback p).mapIso e ≪≫
+          (H.isPullback_baseChangeSection s).flip.pushforwardLineIso.app L)]
+  exact Scheme.IdealSheafData.ker_eq_comap_of_isPullback s.section_
+    (H.isPullback_baseChangeSection s)
 
 variable [IsSeparated f] [IsSeparated q]
 
@@ -88,6 +108,19 @@ theorem graphLineInverseIso_hom_app (M : f.graphLineProperty.FullSubcategory) :
             (f.graphLineEquiv.inverse.obj M)) ≫
       q.graphLineEquiv.inverse.map (H.graphLinePullback.map
         (f.graphLineEquiv.counitIso.hom.app M)) := by
+  simp [graphLineInverseIso]
+
+theorem graphLineInverseIso_inv_app (M : f.graphLineProperty.FullSubcategory) :
+    letI := H.graphLineSquare
+    H.graphLineInverseIso.inv.app M =
+      q.graphLineEquiv.inverse.map (H.graphLinePullback.map
+        (f.graphLineEquiv.counitIso.inv.app M)) ≫
+      q.graphLineEquiv.inverse.map
+        ((CatCommSq.iso f.graphLineEquiv.functor H.sectionLinePullback
+          H.graphLinePullback q.graphLineEquiv.functor).hom.app
+            (f.graphLineEquiv.inverse.obj M)) ≫
+      q.graphLineEquiv.unitIso.inv.app (H.sectionLinePullback.obj
+        (f.graphLineEquiv.inverse.obj M)) := by
   simp [graphLineInverseIso]
 
 /-- Reconstructing the section after pullback gives precisely the

@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Algebra.Hom.SectionIdeal
 public import QPainleve.AlgebraicGeometry.IdealSheaf.SectionIntersection
+public import QPainleve.RingTheory.Ideal.Section
 public import TauCeti.AlgebraicGeometry.Scheme.SpecOver
 
 /-! # Equations for coincidence of sections over an affine base -/

@@ -61,6 +61,18 @@ theorem graphLineHomEquiv_snd [IsSeparated q]
     Iso.homCongr_apply, graphLineInverseSndIso_hom_app, graphLineInverseSndIso_inv_app]
   rfl
 
+/-- Recovering an arrow transports the given line isomorphism through the
+inverse base-change comparison. -/
+theorem graphLineHomEquiv_symm_snd [IsSeparated q]
+    (x : PLift (f.graphCoincidenceIdeal M N ≤ g.ker) ×
+      ((InvertibleSheaf.pullback g).core.obj (f.graphLineEquiv.inverse.obj M).2 ⟶
+        (InvertibleSheaf.pullback g).core.obj (f.graphLineEquiv.inverse.obj N).2)) :
+    (q.graphLineEquiv.inverse.map ((H.graphLineHomEquiv M N).symm x)).2 =
+      H.graphLineInverseSndIso.inv.app M ≫ x.2 ≫ H.graphLineInverseSndIso.hom.app N := by
+  rw [← (H.graphLineHomEquiv M N).apply_symm_apply x, graphLineHomEquiv_snd]
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app, Equiv.apply_symm_apply]
+  erw [Category.comp_id]
+
 /-- Classification respects the identity on the pulled-back line. -/
 @[simp] theorem graphLineHomEquiv_id :
     (H.graphLineHomEquiv M M (𝟙 _)).2 = 𝟙 _ := by

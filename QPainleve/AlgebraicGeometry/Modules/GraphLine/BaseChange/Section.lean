@@ -43,10 +43,11 @@ variable [IsSeparated f]
 /-- Forming graph lines commutes naturally with every change of base. -/
 def graphLineIso :
     f.graphLine ⋙ (pullback p).core ≅ H.sectionLinePullback ⋙ q.graphLine := by
-  unfold Scheme.Hom.graphLine
-  refine Functor.uncurryDiscreteCompIso _ _ _ fun s ↦ ?_
+  refine f.graphLineCompIso _ _ fun s ↦ ?_
   have := s.section_.isClosedImmersion_of_comp_eq_id s.id
-  exact (H.isPullback_baseChangeSection s).flip.pushforwardLineIso.core
+  exact (H.isPullback_baseChangeSection s).flip.pushforwardLineIso.core ≪≫
+    Functor.isoWhiskerLeft (InvertibleSheaf.pullback g).core
+      (q.graphLineSectionIso (H.baseChangeSection s))
 
 @[simp] theorem graphLineIso_hom_app_iso
     (x : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
@@ -54,10 +55,15 @@ def graphLineIso :
       (pullback p).map (eqToHom (f.graphLine_obj_of x)) ≫
         (pushforwardBaseChange (H.isPullback_baseChangeSection x.1.as).flip.toCommSq).app
           x.2.of.obj ≫ eqToHom (q.graphLine_obj_of (H.sectionLinePullback.obj x)).symm := by
-  simp only [graphLineIso, id]
-  erw [Functor.uncurryDiscreteCompIso_hom_app, eqToHom_refl, eqToHom_refl,
-    Functor.map_id, Category.id_comp, Category.comp_id]
+  simp only [graphLineIso, Scheme.Hom.graphLineCompIso_hom_app]
   have := x.1.as.section_.isClosedImmersion_of_comp_eq_id x.1.as.id
-  exact (H.isPullback_baseChangeSection x.1.as).flip.pushforwardLineIso_hom_app x.2.of
+  erw [coreCategory_comp_iso, Iso.trans_hom, Functor.core_map_iso_hom]
+  rw [← Core.inclusion_map, eqToHom_map]
+  rw [← (H.isPullback_baseChangeSection x.1.as).flip.pushforwardLineIso_hom_app x.2.of]
+  refine congrArg ((pullback p).map (eqToHom (f.graphLine_obj_of x)) ≫ ·) ?_
+  refine congrArg (((H.isPullback_baseChangeSection x.1.as).flip.pushforwardLineIso.hom.app
+    x.2.of) ≫ ·) ?_
+  exact congrArg Iso.hom (q.graphLineSectionIso_hom_app_iso (H.baseChangeSection x.1.as)
+    ((InvertibleSheaf.pullback g).core.obj x.2))
 
 end CategoryTheory.IsPullback
