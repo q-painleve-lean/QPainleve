@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Defs
 import QPainleve.LinearAlgebra.TensorProduct.Intersection
-import QPainleve.RingTheory.Pure.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
@@ -88,13 +87,10 @@ variable [Fintype ι] {Λ : Type*} {A : Λ → Module.End R M} {wgt : Λ → ι 
     {Z : ι → Module.End R M} {d : ι → ℤ} {q : Rˣ} {t : ι → Rˣ}
     {P : ι → ℤ → Submodule R M}
 
-/-- Extend all operators and steps along an arbitrary map of coefficient rings.
-The conditions are universal in further extensions of the new base. -/
-theorem HasToricFiltration.baseChange (hp : HasToricFiltration.{w} A wgt Z d q t P)
+/-- The window and step conditions are preserved over every coefficient algebra. -/
+theorem UniversalSteps.baseChange (hp : UniversalSteps.{w} d P)
     (S : Type w) [CommRing S] [Algebra R S] :
-    HasToricFiltration.{w} (fun l ↦ (A l).baseChange S) wgt (fun i ↦ (Z i).baseChange S) d
-      (Units.map (algebraMap R S) q) (fun i ↦ Units.map (algebraMap R S) (t i))
-      (fun i n ↦ (P i n).baseChange S) where
+    UniversalSteps.{w} d (fun i n ↦ (P i n).baseChange S) where
   antitone i _ _ h := baseChange_mono S (hp.antitone i h)
   injective i n := isPure_subtype_baseChange S (hp.injective i n)
   exhaustive i := by rw [← baseChange_iSup, hp.exhaustive, baseChange_top]
@@ -103,6 +99,19 @@ theorem HasToricFiltration.baseChange (hp : HasToricFiltration.{w} A wgt Z d q t
     have : IsScalarTower R S T := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
     apply map_injective_of_injective (AlgebraTensorModule.cancelBaseChange R S T T M).injective
     rw [Submodule.map_bot, map_cancelBaseChange_iInf_baseChange, hp.separated]
+  windows T _ _ u := by
+    let : Algebra R T := ((algebraMap S T).comp (algebraMap R S)).toAlgebra
+    have : IsScalarTower R S T := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+    exact (hp.windows S u).baseChange (hp.windows T u)
+
+/-- Extend all operators and steps along an arbitrary map of coefficient rings.
+The conditions are universal in further extensions of the new base. -/
+theorem HasToricFiltration.baseChange (hp : HasToricFiltration.{w} A wgt Z d q t P)
+    (S : Type w) [CommRing S] [Algebra R S] :
+    HasToricFiltration.{w} (fun l ↦ (A l).baseChange S) wgt (fun i ↦ (Z i).baseChange S) d
+      (Units.map (algebraMap R S) q) (fun i ↦ Units.map (algebraMap R S) (t i))
+      (fun i n ↦ (P i n).baseChange S) where
+  __ := hp.toUniversalSteps.baseChange S
   homogeneous l i n := by rw [← baseChange_map, hp.homogeneous]
   scalar i n x hx := by
     have hs := baseChange_apply_mem_baseChange
@@ -113,9 +122,5 @@ theorem HasToricFiltration.baseChange (hp : HasToricFiltration.{w} A wgt Z d q t
     rw [← map_zpow, ← map_mul, Units.coe_map]
     erw [algebraMap_smul S]
     exact hs
-  windows T _ _ u := by
-    let : Algebra R T := ((algebraMap S T).comp (algebraMap R S)).toAlgebra
-    have : IsScalarTower R S T := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-    exact (hp.windows S u).baseChange (hp.windows T u)
 
 end QPainleve.ToricQConnection

@@ -71,14 +71,12 @@ variable [Fintype ι] {Λ : Type*} {A : Λ → Module.End R M} {wgt : Λ → ι 
     {Z : ι → Module.End R M} {d : ι → ℤ} {q : Rˣ} {t : ι → Rˣ}
     {P : ι → ℤ → Submodule R M}
 
-/-- The filtration conditions can be checked after one faithfully flat extension.
-The module, operators and filtration steps are given over the original ring. -/
-theorem HasToricFiltration.of_baseChange {S : Type z} [CommRing S] [Algebra R S]
+/-- A faithfully flat extension detects the step and window conditions, including
+the intersection recomputed over every further base. -/
+theorem UniversalSteps.of_baseChange {S : Type z} [CommRing S] [Algebra R S]
     [Module.FaithfullyFlat R S]
-    (hp : HasToricFiltration.{max w z} (fun l ↦ (A l).baseChange S) wgt
-      (fun i ↦ (Z i).baseChange S) d (Units.map (algebraMap R S) q)
-      (fun i ↦ Units.map (algebraMap R S) (t i)) (fun i n ↦ (P i n).baseChange S)) :
-    HasToricFiltration.{w} A wgt Z d q t P where
+    (hp : UniversalSteps.{max w z} d (fun i n ↦ (P i n).baseChange S)) :
+    UniversalSteps.{w} d P where
   antitone i _ _ h := (baseChange_le_iff (A := S)).mp (hp.antitone i h)
   injective i n := (isPure_subtype_baseChange_iff (S := S)).mp (hp.injective i n)
   exhaustive i := by
@@ -89,6 +87,20 @@ theorem HasToricFiltration.of_baseChange {S : Type z} [CommRing S] [Algebra R S]
     apply iInf_baseChange_eq_bot_of_tower
       (Module.FaithfullyFlat.isPure_linearMap T (T ⊗[R] S))
     rw [← map_cancelBaseChange_iInf_baseChange (S := S), hp.separated, Submodule.map_bot]
+  windows T _ _ u := by
+    let : Algebra S (T ⊗[R] S) := Algebra.TensorProduct.rightAlgebra
+    exact WindowCondition.of_baseChange (Module.FaithfullyFlat.isPure_linearMap T (T ⊗[R] S))
+      (hp.windows (T ⊗[R] S) u)
+
+/-- The filtration conditions can be checked after one faithfully flat extension.
+The module, operators and filtration steps are given over the original ring. -/
+theorem HasToricFiltration.of_baseChange {S : Type z} [CommRing S] [Algebra R S]
+    [Module.FaithfullyFlat R S]
+    (hp : HasToricFiltration.{max w z} (fun l ↦ (A l).baseChange S) wgt
+      (fun i ↦ (Z i).baseChange S) d (Units.map (algebraMap R S) q)
+      (fun i ↦ Units.map (algebraMap R S) (t i)) (fun i n ↦ (P i n).baseChange S)) :
+    HasToricFiltration.{w} A wgt Z d q t P where
+  __ := UniversalSteps.of_baseChange (S := S) hp.toUniversalSteps
   homogeneous l i n := by
     apply baseChange_injective (A := S)
     rw [baseChange_map, hp.homogeneous]
@@ -99,9 +111,5 @@ theorem HasToricFiltration.of_baseChange {S : Type z} [CommRing S] [Algebra R S]
     rw [← map_zpow, ← map_mul, Units.coe_map, LinearMap.baseChange_tmul] at hs
     erw [algebraMap_smul S] at hs
     rwa [tmul_sub, tmul_smul]
-  windows T _ _ u := by
-    let : Algebra S (T ⊗[R] S) := Algebra.TensorProduct.rightAlgebra
-    exact WindowCondition.of_baseChange (Module.FaithfullyFlat.isPure_linearMap T (T ⊗[R] S))
-      (hp.windows (T ⊗[R] S) u)
 
 end QPainleve.ToricQConnection

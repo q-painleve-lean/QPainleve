@@ -6,9 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Dual.BaseChange
+import TauCeti.Algebra.Module.LinearMap.End
 
 /-!
-# Lifting linear forms after a surjective base change
+# Base change of linear forms
 -/
 
 public section
@@ -30,5 +31,16 @@ theorem baseChange_surjective_of_surjective {R S M : Type*} [CommSemiring R] [Co
   rw [← hg]
   ext x
   simp [Algebra.smul_def]
+
+open TensorProduct
+
+/-- An isomorphism to the base ring evaluates to a unit on the generator of
+any frame after extension of scalars. -/
+theorem isUnit_eval_one {R S : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
+    {V : Type*} [AddCommMonoid V] [Module R V]
+    (e : S ≃ₗ[S] S ⊗[R] V) (p : V ≃ₗ[R] R) :
+    IsUnit (baseChange S p.toLinearMap (e 1)) :=
+  ((e.trans (LinearEquiv.baseChange R S _ _ p)).trans
+    (AlgebraTensorModule.rid R S S)).isUnit_apply_one
 
 end Module.Dual

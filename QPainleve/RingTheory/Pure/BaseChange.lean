@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Flat.FaithfullyFlat.Noncommutative
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
 /-!
@@ -54,6 +55,13 @@ theorem Submodule.one_tmul_mem_baseChange_iff_of_isPure {A : Type*} [Ring A] [Al
   · exact (injective_iff_map_eq_zero _).mp (hp.mk_one (M := M ⧸ U)).injective _ h
   · rw [mkQ_apply, (Quotient.mk_eq_zero U).mpr h, tmul_zero]
 
+/-- Extension along a pure ring map reflects containment of submodules. -/
+theorem Submodule.baseChange_le_iff_of_isPure {A : Type*} [Ring A] [Algebra R A]
+    (hp : (Algebra.linearMap R A).IsPure) {P Q : Submodule R M} :
+    P.baseChange A ≤ Q.baseChange A ↔ P ≤ Q :=
+  ⟨fun h x hx ↦ (one_tmul_mem_baseChange_iff_of_isPure hp Q x).mp
+    (h (tmul_mem_baseChange_of_mem 1 hx)), baseChange_mono A⟩
+
 variable [Module.FaithfullyFlat R S]
 
 /-- A linear map is pure if and only if its faithfully flat base change is pure. -/
@@ -66,3 +74,20 @@ variable [Module.FaithfullyFlat R S]
     (U.baseChange S).subtype.IsPure (M := ↥(U.baseChange S)) ↔ U.subtype.IsPure :=
   ⟨fun h ↦ (LinearMap.isPure_baseChange_iff (S := S)).mp
     (h.comp (Submodule.toBaseChange.toLinearEquiv S U).isPure), isPure_subtype_baseChange S⟩
+
+namespace Submodule
+
+variable {A : Type*} [CommRing A] (B : Type*) [CommRing B] [Algebra A B]
+    {U V : Type*} [AddCommMonoid U] [Module A U] [AddCommGroup V] [Module A V]
+
+/-- A pure extension detects the scalar condition on all sections. -/
+theorem scalarDefect_le_baseChange_iff (hp : (Algebra.linearMap A B).IsPure)
+    (a : U →ₗ[A] Module.End A V) (p : Module.Dual A U) (c : A) (P Q : Submodule A V) :
+    (∀ x ∈ P.baseChange B, ∀ b : B ⊗[A] U,
+      a.baseChange₂ B b x - (Module.Dual.baseChange B p b * algebraMap A B c) • x ∈
+        Q.baseChange B) ↔
+    ∀ x ∈ P, ∀ b : U, a b x - (p b * c) • x ∈ Q := by
+  rw [← baseChange_scalarDefect_le_iff, ← scalarDefect_le_iff]
+  exact baseChange_le_iff_of_isPure hp
+
+end Submodule
