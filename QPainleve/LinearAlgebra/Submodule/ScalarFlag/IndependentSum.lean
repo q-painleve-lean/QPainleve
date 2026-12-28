@@ -34,9 +34,10 @@ private noncomputable def grade (i : Fin n)
     have total := Subquotient.subsingleton_iff.mpr hsum.le
     have active := Subquotient.subsingleton_iff.mpr (h (b i)).le
     exact LinearEquiv.ofSubsingleton _ _
-  · exact iSupGradeEquiv (b i) (fun j ↦ (H j).monotone (Fin.castSucc_le_succ i))
+  · exact iSupGradeEquiv (b i) ((H (b i)).monotone (Fin.castSucc_le_succ i))
       (fun j hj ↦ (H j).eq_of_rank_eq_zero (i := i) (ite_eq_right (Ne.symm hj)))
-      (fun _ ↦ le_rfl) (hi hz)
+      (hi hz)
+
 /-- Assemble the stages by taking sums. Only a step of positive rank
 requires its active stage to be disjoint from the other stages. -/
 theorem iSup (hi : ∀ i : Fin n, d i ≠ 0 →

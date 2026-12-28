@@ -37,13 +37,14 @@ theorem Module.End.baseChange_genEigenspace_le (S : Type*) [CommRing S] [Algebra
 /-- On a sum of primary parts, restriction to one component commutes
 with scalar extension if that centre is separated from the others in the
 target ring. No tensor injectivity is needed for this image statement. -/
-theorem Submodule.baseChange_inf_maxGenEigenspace (S : Type*) [CommRing S] [Algebra R S]
-    (he : (⨆ i, P ⊓ T.maxGenEigenspace (a i)) = P) (j : ι)
+theorem Submodule.baseChange_inf_genEigenspace (S : Type*) [CommRing S] [Algebra R S]
+    (n : ℕ∞)
+    (he : (⨆ i, P ⊓ T.genEigenspace (a i) n) = P) (j : ι)
     (hu : ∀ i, i ≠ j → IsUnit (algebraMap R S (a i) - algebraMap R S (a j))) :
-    (P ⊓ T.maxGenEigenspace (a j)).baseChange S =
-      P.baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)) :=
+    (P ⊓ T.genEigenspace (a j) n).baseChange S =
+      P.baseChange S ⊓ genEigenspace (T.baseChange S) (algebraMap R S (a j)) n :=
   (baseChange_gc R M S).l_inf_of_disjoint he
-    (B := fun i ↦ maxGenEigenspace (T.baseChange S) (algebraMap R S (a i)))
-    (fun i ↦ (baseChange_mono S inf_le_right).trans (T.baseChange_genEigenspace_le S (a i) ⊤)) j
-    (disjoint_maxGenEigenspace_iSup_of_isUnit_sub (T.baseChange S)
+    (B := fun i ↦ genEigenspace (T.baseChange S) (algebraMap R S (a i)) n)
+    (fun i ↦ (baseChange_mono S inf_le_right).trans (T.baseChange_genEigenspace_le S (a i) n)) j
+    (disjoint_genEigenspace_iSup_of_isUnit_sub (T.baseChange S) n
       (a := fun i ↦ algebraMap R S (a i)) j hu)

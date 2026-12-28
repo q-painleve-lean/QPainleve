@@ -92,7 +92,7 @@ theorem baseChange_inf_primary_of_split (h₀ : F 0 = Q) (hm : Monotone F)
     (hd : ∀ i : Fin n, i.succ ≤ k → IsNilpotent (c i - a j) ∨ IsUnit (c i - a j)) :
     (F k ⊓ T.maxGenEigenspace (a j)).baseChange S =
       (F k).baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)) := by
-  have hb := baseChange_inf_maxGenEigenspace S hQ j (fun i hi ↦ by
+  have hb := baseChange_inf_genEigenspace S ⊤ hQ j (fun i hi ↦ by
     rw [← map_sub]
     exact (hu i hi).map _)
   cases n with

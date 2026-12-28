@@ -22,12 +22,16 @@ theorem Disjoint.iSup_inf_eq_of_le [IsModularLattice L] {A B : ι → L} {j : ι
     (hd.mono_right (iSup₂_mono fun i _ ↦ h i)).eq_bot, sup_bot_eq]
 
 /-- Increasing just one member adjoins its new value to the old supremum. -/
-theorem iSup_eq_sup_of_eq_off {A B : ι → L} (j : ι) (h : ∀ i, A i ≤ B i)
+theorem iSup_eq_sup_of_eq_off {A B : ι → L} (j : ι) (h : A j ≤ B j)
     (he : ∀ i, i ≠ j → B i = A i) : (⨆ i, B i) = (⨆ i, A i) ⊔ B j := by
-  refine le_antisymm (iSup_le fun i ↦ ?_) (sup_le (iSup_mono h) (le_iSup B j))
-  by_cases hij : i = j
-  · exact hij ▸ le_sup_right
-  · exact (he i hij).le.trans ((le_iSup A i).trans le_sup_left)
+  refine le_antisymm (iSup_le fun i ↦ ?_) (sup_le (iSup_mono ?_) (le_iSup B j))
+  · by_cases hij : i = j
+    · exact hij ▸ le_sup_right
+    · exact (he i hij).le.trans ((le_iSup A i).trans le_sup_left)
+  · intro i
+    by_cases hij : i = j
+    · exact hij ▸ h
+    · exact (he i hij).ge
 
 namespace GaloisConnection
 

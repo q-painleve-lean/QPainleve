@@ -61,21 +61,22 @@ theorem primaryLink_surjective_iff :
     map_le_iff_le_comap.mpr ((primary_le_comap hs hj).trans (comap_mono inf_le_right))
   exact (le_inf h inf_le_right).trans (sup_inf_le_assoc_of_le _ hA)
 
-/-- A flag-preserving intertwiner gives a commuting square on the
-two primary grades. The scalar labels in the two flags may differ
-away from the two endpoints. -/
+/-- An intertwiner induces a commutative square on the two primary grades
+when it respects their four endpoints. The flags can have different lengths
+and the two occurrences can have different indices. -/
 theorem primaryLink_naturality {N : Type*} [AddCommGroup N] [Module R N]
-    {U : Module.End R N} {G : Fin (n + 1) → Submodule R N}
-    {c' : Fin n → R} (hm' : Monotone G)
-    (hs' : ∀ (i : Fin n) (x : N), x ∈ G i.succ → U x - c' i • x ∈ G i.castSucc)
-    (hi' : c' i = μ) (hj' : c' j = μ) (hu' : ∀ k, i < k → k < j → IsUnit (c' k - μ))
-    (f : M →ₗ[R] N)
-    (hf : U.comp f = f.comp T) (h : ∀ k, F k ≤ (G k).comap f) :
-    let h' : ∀ k, F k ⊓ E ≤ (G k ⊓ U.maxGenEigenspace μ).comap f :=
-      fun k _ hx ↦ ⟨h k hx.1, mapsTo_genEigenspace_of_comp f hf μ ⊤ hx.2⟩
-    (primaryLink hm' hs' hi' hj' hlt hu').comp (Subquotient.map f (h' j.succ) (h' j.castSucc)) =
-      (Subquotient.map f (h' i.succ) (h' i.castSucc)).comp (primaryLink hm hs hi hj hlt hu) := by
-  intro h'
+    {U : Module.End R N} {m : ℕ} {G : Fin (m + 1) → Submodule R N}
+    {c' : Fin m → R} (hm' : Monotone G)
+    (hs' : ∀ (k : Fin m) (x : N), x ∈ G k.succ → U x - c' k • x ∈ G k.castSucc)
+    {i' j' : Fin m} (hi' : c' i' = μ) (hj' : c' j' = μ)
+    (hlt' : i' < j') (hu' : ∀ k, i' < k → k < j' → IsUnit (c' k - μ))
+    (f : M →ₗ[R] N) (hf : U.comp f = f.comp T)
+    (hjs : F j.succ ⊓ E ≤ (G j'.succ ⊓ U.maxGenEigenspace μ).comap f)
+    (hjc : F j.castSucc ⊓ E ≤ (G j'.castSucc ⊓ U.maxGenEigenspace μ).comap f)
+    (his : F i.succ ⊓ E ≤ (G i'.succ ⊓ U.maxGenEigenspace μ).comap f)
+    (hic : F i.castSucc ⊓ E ≤ (G i'.castSucc ⊓ U.maxGenEigenspace μ).comap f) :
+    (primaryLink hm' hs' hi' hj' hlt' hu').comp (Subquotient.map f hjs hjc) =
+      (Subquotient.map f his hic).comp (primaryLink hm hs hi hj hlt hu) := by
   rw [primaryLink_eq, primaryLink_eq, ← Subquotient.map_comp, ← Subquotient.map_comp]
   have he : (U - μ • (1 : Module.End R N)).comp f = f.comp (D) := by
     simpa only [Algebra.algebraMap_eq_smul_one] using
