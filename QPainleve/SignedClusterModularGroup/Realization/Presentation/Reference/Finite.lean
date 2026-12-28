@@ -7,8 +7,6 @@ module
 
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation.Reference
 
-import QPainleve.Geometry.Toric.Fan.Presentation.Rationality
-
 /-!
 # Reference fibers with finite Picard coordinates
 
@@ -52,14 +50,17 @@ structure FiniteMarkedReferenceFiber (i : N →+ V) (r : ℕ)
 
 variable {i : N →+ V} {b : Basis (Fin 2) ℤ N} {r : ℕ}
 
-/-- A specified toric presentation on a surface with finite free Picard group admits a
+omit [IsIntegral X] in
+/-- A specified toric presentation admits a
 reference fiber marked by a finite coordinate lattice. It keeps the projection, fan and ray labels.
 The reference center parameters are inverted if the lattice basis is transposed. -/
 theorem exists_fin_marked_reference_fiber_of_toric_presentation
     (P : D.ToricPresentation (X ↘ S) b i r)
     (A : Scheme.NodalCycleNumbering (X := D.subscheme)
       (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n) :
+    let := P.isIntegral
     ∃ R : FiniteMarkedReferenceFiber i r A, R.reference.HasToricData P := by
+  intro _
   let := P.isRationalOver
   let : Module.Free ℤ Pic := X.free_picard_of_isRationalOver k₀
   let : Module.Finite ℤ Pic := X.finite_picard_of_isRationalOver k₀

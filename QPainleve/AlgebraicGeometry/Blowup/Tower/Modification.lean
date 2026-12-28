@@ -12,6 +12,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Basic
 
 import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
 import QPainleve.AlgebraicGeometry.Blowup.Modification
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Descent
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
@@ -117,13 +118,17 @@ theorem isRationalOver (hT : IsClosedPointTower X T)
   exact (hT.isRegularPointTower f).isRationalOver f
 
 /-- Rationality descends across an identification of closed point blowup towers
-over a field, provided the target surface is integral. -/
+on smooth surfaces over a field. -/
 theorem isRationalOver_of_common_resolution {m : ℕ} {W : Scheme.{u}} {U : BlowupTower Z m W}
     (hT : IsClosedPointTower X T) (hU : IsClosedPointTower Z U)
     {k : Type u} [Field k] {s : X ⟶ Spec (.of k)} {t : Z ⟶ Spec (.of k)}
     [SmoothOfRelativeDimension 2 s] [SmoothOfRelativeDimension 2 t]
-    [Scheme.IsRationalOver s] [IsIntegral Z] (e : W ≅ Y)
+    [hRat : Scheme.IsRationalOver s] (e : W ≅ Y)
     (he : e.inv ≫ U.toBase ≫ t = T.toBase ≫ s) : Scheme.IsRationalOver t := by
+  have : Smooth s := SmoothOfRelativeDimension.smooth 2 s
+  have : IsIntegral X := hRat.isIntegral_of_smooth
+  have : IsIntegral Y := hT.isIntegral s
+  have : IsIntegral Z := hU.isIntegral_base_of_iso t e.symm
   have : IsModification U.toBase := hU.isModification_of_smoothOfRelativeDimension_two t
   have : IsModification (e.inv ≫ U.toBase) := inferInstance
   have : Scheme.IsRationalOver ((e.inv ≫ U.toBase) ≫ t) := by

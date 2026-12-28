@@ -11,6 +11,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Descent
 import TauCeti.AlgebraicGeometry.Descent.Contraction.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Epi
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
+import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 
 /-!
 # Descent along towers of closed point blowups
@@ -46,6 +47,13 @@ private theorem isContraction_toBase : IsContraction T.toBase := by
   have := LocallyOfFiniteType.isLocallyNoetherian f
   exact { toIsProper := T.isProper_toBase,
           isIso_app := (hT.isRegularPointTower f).isIso_app_toBase }
+
+/-- A smooth surface is integral if a closed point blowup tower over it has
+an integral model. The projection is scheme-theoretically dominant even before
+irreducibility of the base is known. -/
+theorem isIntegral_base_of_iso {W : Scheme.{u}} [IsIntegral W] (e : W ≅ Y) : IsIntegral X := by
+  have := hT.isContraction_toBase f
+  exact (e.hom ≫ T.toBase).isIntegral_of_isSchemeTheoreticallyDominant
 
 /-- The projection of a closed point blowup tower of a smooth surface is an epimorphism. -/
 theorem epi_toBase : Epi T.toBase := by

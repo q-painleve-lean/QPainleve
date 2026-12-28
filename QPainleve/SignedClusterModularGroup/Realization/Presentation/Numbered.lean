@@ -229,7 +229,7 @@ theorem exists_signedLoopSubstitutions_mulEquiv_of_numbered_contraction
     ⟨centerPoint u, centerPoint_parameters u⟩
   subst u
   obtain ⟨P₀, _, _, hfan, hrays⟩ :=
-    exists_marked_reference_fiber_of_numbered_model A μ hΦ s z hc hT e he hker C g hg hsub hv
+    exists_marked_reference_fiber_of_numbered_model A hΦ s z hc hT e he hker C g hg hsub hv μ
   have hmat := hE.trans (eq_rayExchangeMatrix_of_reference_rays A P₀ s hfan hrays).symm
   let : (Chow.intersectionBilinForm k₀ X).IsPerfPair :=
     Chow.isPerfPair_intersectionBilinForm_of_isRationalOver k₀ X

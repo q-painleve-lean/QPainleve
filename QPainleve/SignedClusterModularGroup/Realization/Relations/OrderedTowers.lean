@@ -37,18 +37,16 @@ local notation "classOf(" h ")" => (LineBundleClass.mk (IsEffectiveCartier.toInv
 
 local notation "cartier[" M "]" => MarkedSurface.isEffectiveCartier_boundaryIdeal M
 
-/-- Numerical hypotheses on the boundary for the integer comparison of signed loops.
-The reference fiber already fixes the projection and the numbered boundary orders. -/
-structure OrderedToricRelationCriterion [IsSepClosed k₀] {L : Type} [AddCommGroup L]
-    {B : LinearMap.BilinForm ℤ L} {Y : Scheme} (M : MarkedSurface k₀ n B Y) : Prop where
+/-- The numerical hypotheses on a divisor class for the integer comparison of signed
+loops. They can be checked on the original surface before choosing a marking. -/
+structure OrderedToricRelationCriterion (k₀ : Type) [Field k₀]
+    {X : Scheme} [X.Over (Spec (.of k₀))] (δ : LineBundleClass X) : Prop where
   /-- The total boundary class is primitive. -/
-  boundary_primitive : IsPrimitive (Additive.ofMul classOf(cartier[M]))
+  boundary_primitive : IsPrimitive (Additive.ofMul δ)
   /-- The total boundary class is nef. -/
-  boundary_nef : (classOf(cartier[M])).IsNef k₀ (M.surface ↘ S)
+  boundary_nef : δ.IsNef k₀ (X ↘ Spec (.of k₀))
   /-- The total boundary class has self-intersection zero. -/
-  boundary_square_zero :
-    let δ := classOf(cartier[M])
-    Chow.classIntersectionNumber k₀ M.surface δ δ = 0
+  boundary_square_zero : Chow.classIntersectionNumber k₀ X δ δ = 0
 
 variable [IsAlgClosed k₀] {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
 
@@ -73,7 +71,7 @@ local instance : NeZero (Q).length := (Q).neZero
 
 namespace OrderedToricRelationCriterion
 
-variable (C : OrderedToricRelationCriterion R.markedSurface)
+variable (C : OrderedToricRelationCriterion k₀ classOf(cartier[R.markedSurface]))
 
 local notation "rayAt" => Fan.rayFinEquivOfNodalCycleNumbering k₀
   (Φ := CompleteToricPresentation.fan Q)
@@ -188,21 +186,9 @@ theorem compareSignedLoopListsFromRays_reindex_eq_some_iff_qsf_eval_eq
 
 end OrderedToricRelationCriterion
 
-/-- A reference fiber of a primitive nef square-zero anticanonical cycle
-satisfies the numerical hypotheses for the integer relation criterion. -/
-theorem MarkedReferenceFiber.orderedToricRelationCriterion (hD : D.IsEffectiveCartier)
-    (hprim : IsPrimitive (Additive.ofMul classOf(hD))) (hnef : classOf(hD).IsNef k₀ (X ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ X classOf(hD) classOf(hD) = 0) :
-    OrderedToricRelationCriterion R.markedSurface := by
-  let hD' := cartier[R.markedSurface]
-  have hδ : classOf(hD') = classOf(hD) :=
-    MarkedSurface.ofBoundary_boundaryIdeal_class D A μ R.evaluation hD' hD
-  exact ⟨by rwa [hδ], by rwa [hδ], by rwa [hδ]⟩
-
 end Comparison
 
 variable {i : N →+ V} {b : Basis (Fin 2) ℤ N} {r : ℕ}
-variable [IsIntegral X]
 
 /-- A specified toric presentation supplies a reference contraction and the certified
 input to the complete integer criterion over every field. The original projection,
@@ -213,12 +199,17 @@ theorem exists_ordered_toric_relation_criterion
     (A : Scheme.NodalCycleNumbering (X := D.subscheme)
       (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
     (hD : D.IsEffectiveCartier)
-    (hprim : IsPrimitive (Additive.ofMul classOf(hD))) (hnef : classOf(hD).IsNef k₀ (X ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ X classOf(hD) classOf(hD) = 0) :
+    (hC : OrderedToricRelationCriterion k₀ classOf(hD)) :
+    let := P.isIntegral
     ∃ R : FiniteMarkedReferenceFiber i r A,
-      R.reference.HasToricData P ∧ OrderedToricRelationCriterion R.reference.markedSurface := by
+      R.reference.HasToricData P ∧
+        OrderedToricRelationCriterion k₀ classOf(cartier[R.reference.markedSurface]) := by
+  intro _
   obtain ⟨R, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P A
-  exact ⟨R, hR, R.reference.orderedToricRelationCriterion hD hprim hnef hsq⟩
+  refine ⟨R, hR, ?_⟩
+  have hδ : classOf(cartier[R.reference.markedSurface]) = classOf(hD) :=
+    MarkedSurface.ofBoundary_boundaryIdeal_class D A R.marking R.reference.evaluation _ hD
+  rwa [hδ]
 
 /-- An ordered toric presentation of a primitive nef square-zero anticanonical cycle
 supplies cyclic integer ray coordinates and ordered center offsets for the executable
@@ -230,8 +221,8 @@ theorem exists_ordered_toric_relation_comparison_from_rays
     (A : Scheme.NodalCycleNumbering (X := D.subscheme)
       (Empty.elim : Empty → (D.subscheme ↘ S).smoothLocus) n)
     (hD : D.IsEffectiveCartier)
-    (hprim : IsPrimitive (Additive.ofMul classOf(hD))) (hnef : classOf(hD).IsNef k₀ (X ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ X classOf(hD) classOf(hD) = 0) :
+    (hC : OrderedToricRelationCriterion k₀ classOf(hD)) :
+    let := P.isIntegral
     ∃ R : FiniteMarkedReferenceFiber i r A,
       R.reference.HasToricData P ∧
       let Q := R.reference.presentation
@@ -247,7 +238,8 @@ theorem exists_ordered_toric_relation_comparison_from_rays
             ∃ w v : Word R.reference.exchangeMatrix R.reference.exchangeMatrix,
               w.generators = gs ∧ v.generators = hs ∧
                 (result = true ↔ w.xPullback k = v.xPullback k) := by
-  obtain ⟨R, hR, C⟩ := exists_ordered_toric_relation_criterion P A hD hprim hnef hsq
+  intro _
+  obtain ⟨R, hR, C⟩ := exists_ordered_toric_relation_criterion P A hD hC
   let Q := R.reference.presentation
   let := Q.complete.nonempty_cones
   let := Q.prestable

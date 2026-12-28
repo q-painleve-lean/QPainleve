@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 
+import QPainleve.AlgebraicGeometry.AffineSpace.Dimension
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.Geometry.Toric.Fan.Rationality
 
@@ -20,16 +22,18 @@ public section
 
 open CategoryTheory TauCeti.Toric
 
-namespace AlgebraicGeometry.Scheme.IdealSheafData.ToricPresentation
+namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 universe u
 
-/-- An integral smooth surface admitting a toric presentation is rational. -/
-theorem isRationalOver {K : Type u} [Field K] {N : Type u} {V : Type*}
-    [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-    {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r : ℕ}
-    {X : Scheme.{u}} [IsIntegral X] {D : X.IdealSheafData}
-    {s : X ⟶ Spec (.of K)} [SmoothOfRelativeDimension 2 s]
+variable {K : Type u} [Field K] {N : Type u} {V : Type*}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N} {r : ℕ}
+  {X : Scheme.{u}} {D : X.IdealSheafData}
+  {s : X ⟶ Spec (.of K)} [SmoothOfRelativeDimension 2 s]
+
+/-- A smooth surface admitting a toric presentation is rational. -/
+theorem ToricPresentation.isRationalOver
     (P : D.ToricPresentation s b i r) : Scheme.IsRationalOver s := by
   let := P.complete.nonempty_cones
   let : Scheme.IsRationalOver (P.fan.finiteFanSchemeToSpec K) :=
@@ -42,4 +46,14 @@ theorem isRationalOver {K : Type u} [Field K] {N : Type u} {V : Type*}
   exact h.isRationalOver_of_common_resolution P.isNodal.isClosedPointTower
       (s := P.fan.finiteFanSchemeToSpec K) P.iso.symm P.iso_over
 
-end AlgebraicGeometry.Scheme.IdealSheafData.ToricPresentation
+/-- The common resolution forces the original smooth surface to be integral. -/
+theorem ToricPresentation.isIntegral (P : D.ToricPresentation s b i r) : IsIntegral X := by
+  let : Smooth s := SmoothOfRelativeDimension.smooth 2 s
+  exact P.isRationalOver.isIntegral_of_smooth
+
+/-- Integrality does not require the choice of a particular toric presentation. -/
+theorem HasToricPresentation.isIntegral (h : D.HasToricPresentation s b i) : IsIntegral X := by
+  obtain ⟨_, ⟨P⟩⟩ := (hasToricPresentation_iff ..).mp h
+  exact P.isIntegral
+
+end AlgebraicGeometry.Scheme.IdealSheafData

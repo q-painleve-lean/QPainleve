@@ -72,7 +72,6 @@ theorem FiniteMarkedReferenceFiber.nonempty_picardGroupIdentification [IsIntegra
   obtain ⟨identification, hM⟩ := hgroups
   exact ⟨⟨identification, hM⟩⟩
 
-variable [IsIntegral X]
 
 /-- For a specified ordered toric presentation of a primitive nef square-zero
 anticanonical cycle, the signed and unsigned opposite cluster modular groups
@@ -88,8 +87,10 @@ theorem exists_picardGroupEquivs_of_toric_presentation
     (hD : D.IsEffectiveCartier)
     (hprim : IsPrimitive (Additive.ofMul δ[hD])) (hnef : δ[hD].IsNef k₀ (X ↘ S))
     (hsq : Chow.classIntersectionNumber k₀ X δ[hD] δ[hD] = 0) :
+    let := P.isIntegral
     ∃ R : FiniteMarkedReferenceFiber i r A,
       R.reference.HasToricData P ∧ Nonempty (PicardGroupIdentification R hD) := by
+  intro _
   obtain ⟨R, hR⟩ := exists_fin_marked_reference_fiber_of_toric_presentation P A
   exact ⟨R, hR, R.nonempty_picardGroupIdentification hD hprim hnef hsq⟩
 

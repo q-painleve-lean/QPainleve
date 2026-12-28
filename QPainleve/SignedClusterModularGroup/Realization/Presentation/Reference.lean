@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.ExchangeMatrix
-public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
+public import QPainleve.Geometry.Toric.Fan.Presentation.Rationality
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Descent
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 public import QPainleve.SignedClusterModularGroup.Realization.Surface.Boundary
 
@@ -293,6 +294,7 @@ private theorem exists_boundary_origin [PrestableFamily (TorBoundary ↘ S)] [Ne
     rwa [← Scheme.Hom.comp_apply, hg, Scheme.Hom.comp_apply]⟩
   exact A.exists_componentGenericPoint_over C g 0
 
+omit [IsIntegral X] in
 include hΦ in
 /-- Choose the reference fiber in a specified frame and boundary numbering when the
 given oriented subdivision already has positive cyclic ray order in that frame. -/
@@ -310,9 +312,13 @@ theorem exists_marked_reference_fiber_of_numbered_model
     (hpos : ∀ j, let u := Φ.rayEquivOfNodalCycleNumbering k₀ C
       b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
         ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
-    ∃ R : MarkedReferenceFiber k₀ i b r A μ,
+    let := Fan.isIntegral_internalBlowupTower k₀ b s param[c] hΦ
+    let := hT.isClosedPointTower.isIntegral_base_of_iso (X ↘ S) e
+    ∀ ν : B.IsometryEquiv (Chow.intersectionBilinForm k₀ X),
+    ∃ R : MarkedReferenceFiber k₀ i b r A ν,
       R.center = c ∧ Arrow.mk R.projection = Arrow.mk (e.hom ≫ T.toBase) ∧
         ∃ hfan : R.presentation.fan = Φ, hfan ▸ R.presentation.rays = s := by
+  intro _ _ ν
   let π := e.hom ≫ T.toBase
   have : IsModification T.toBase :=
     hT.isClosedPointTower.isModification_of_smoothOfRelativeDimension_two (X ↘ S)
@@ -324,7 +330,7 @@ theorem exists_marked_reference_fiber_of_numbered_model
     (hg.trans (Category.assoc _ _ _).symm)
   -- The reference inclusion is the actual pullback in the ordered blowup coordinates.
   let ι := (Fan.internalBlowupPicardMarking k₀ b s param[c] hΦ).symm.toLinearMap.comp
-    (((LineBundleClass.pullbackHom π).toAdditive.toIntLinearMap).comp μ.toLinearEquiv.toLinearMap)
+    (((LineBundleClass.pullbackHom π).toAdditive.toIntLinearMap).comp ν.toLinearEquiv.toLinearMap)
   let Q : CompleteToricPresentation k₀ i b r L Empty := {
     fan := Φ, complete := hc, regular := hΦ, rays := s
     prestable := inferInstance
@@ -339,7 +345,7 @@ theorem exists_marked_reference_fiber_of_numbered_model
       (Fan.boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ C j).symm
     positive := hpos }
   let f := Fan.contractedXEvaluation k₀ b s χ[c] hΦ π
-  let M := MarkedSurface.ofBoundary D A μ f
+  let M := MarkedSurface.ofBoundary D A ν f
   let p : ContractedToricFiber b s hΦ C o ι χ[c] M := {
     projection := π
     modification := hπ
@@ -414,8 +420,8 @@ private theorem exists_reference_with_swapped_basis
     simp only [Iso.trans_hom, Category.assoc]
     exact hg.trans ((reassoc_of% hboundary) _).symm
   obtain ⟨R, hcenter, hπ, hrays⟩ :=
-    exists_marked_reference_fiber_of_numbered_model A μ hΦ s c' hc hT (v ≪≫ e) hb' hker'
-      C g hg' hsub hpositive
+    exists_marked_reference_fiber_of_numbered_model A hΦ s c' hc hT (v ≪≫ e) hb' hker'
+      C g hg' hsub hpositive μ
   refine ⟨R, hcenter ▸ hc', hπ.trans ?_, hrays⟩
   rw [Iso.trans_hom, Category.assoc]
   exact Arrow.arrow_mk_eqToHom_comp _ h
@@ -484,8 +490,8 @@ private theorem exists_marked_reference_fibers :
   rcases ha with ha | ha
   · subst a
     obtain ⟨R, hcenter, hπ, hrays⟩ :=
-      exists_marked_reference_fiber_of_numbered_model A μ hΦ s c hc hT e hbase hker
-        C g hg hsub hpositive
+      exists_marked_reference_fiber_of_numbered_model A hΦ s c hc hT e hbase hker
+        C g hg hsub hpositive μ
     refine ⟨⟨b, R, Or.inl ⟨rfl, ?_⟩, hπ, hrays⟩,
       ⟨A, R, Or.inl rfl, ?_, hπ, hrays⟩⟩ <;> rw [hcenter]
   · subst a
@@ -508,25 +514,32 @@ private theorem exists_marked_reference_fibers :
     obtain ⟨R, hparam, hπ, hrays⟩ :=
       exists_reference_with_swapped_basis A μ hΦ s c hc hT e hbase hker C g hg hsub hpositive
     obtain ⟨R', hcenter', hπ', hrays'⟩ :=
-      exists_marked_reference_fiber_of_numbered_model A.reverse μ hΦ s c hc hT e hbase hker
-        C.reverse g hg hsub.reverse hpositive'
+      exists_marked_reference_fiber_of_numbered_model A.reverse hΦ s c hc hT e hbase hker
+        C.reverse g hg hsub.reverse hpositive' μ
     exact ⟨⟨_, R, Or.inr ⟨rfl, hparam⟩, hπ, hrays⟩,
       ⟨_, R', Or.inr rfl, by rw [hcenter'], hπ', hrays'⟩⟩
 
+omit [IsIntegral X] in
 /-- Mark the specified ordered toric and nodal towers in the original lattice basis.
 The boundary numbering downstairs is chosen from the supplied numbering and its
 reverse, so that the fan has positive cyclic order in that basis. -/
 theorem exists_marked_reference_fiber_of_ordered_towers_fixed_basis :
+    let := hc.nonempty_cones
+    let := Fan.isIntegral_internalBlowupTower k₀ b s u hΦ
+    let := hT.isClosedPointTower.isIntegral_base_of_iso (X ↘ S) e
+    ∀ ν : B.IsometryEquiv (Chow.intersectionBilinForm k₀ X),
     ∃ (A' : Scheme.NodalCycleNumbering (X := D.subscheme)
         (Empty.elim : Empty → (D.subscheme ↘ Spec (.of k₀)).smoothLocus) n)
-      (R : MarkedReferenceFiber k₀ i b r A' μ),
+      (R : MarkedReferenceFiber k₀ i b r A' ν),
       (A' = A ∨ A' = A.reverse) ∧ param[R.center] = u ∧
         Arrow.mk R.projection = Arrow.mk (e.hom ≫ T.toBase) ∧
-        (∃ hfan : R.presentation.fan = Φ, hfan ▸ R.presentation.rays = s) :=
-  (exists_marked_reference_fibers hΦ hc s u hT e hbase hker A μ).2
+        (∃ hfan : R.presentation.fan = Φ, hfan ▸ R.presentation.rays = s) := by
+  intro _ _ _ ν
+  exact (exists_marked_reference_fibers hΦ hc s u hT e hbase hker A ν).2
 
 end OrderedTowers
 
+omit [IsIntegral X] in
 /-- A specified toric presentation supplies a reference fiber with the given numbering
 and Picard marking. The contraction is the given projection in either frame.
 Transposing the lattice frame to agree with the numbering inverts all center parameters. -/
@@ -534,15 +547,18 @@ theorem
     _root_.AlgebraicGeometry.Scheme.IdealSheafData.ToricPresentation.exists_marked_reference_fiber
     {r : ℕ} (P : D.ToricPresentation (X ↘ S) b i r)
     (A : Scheme.NodalCycleNumbering (X := D.subscheme)
-      (Empty.elim : Empty → (D.subscheme ↘ Spec (.of k₀)).smoothLocus) n)
-    (μ : B.IsometryEquiv (Chow.intersectionBilinForm k₀ X)) :
+      (Empty.elim : Empty → (D.subscheme ↘ Spec (.of k₀)).smoothLocus) n) :
+    let := P.isIntegral
+    ∀ μ : B.IsometryEquiv (Chow.intersectionBilinForm k₀ X),
     ∃ (b' : Module.Basis (Fin 2) ℤ N) (R : MarkedReferenceFiber k₀ i b' r A μ),
       R.HasToricData P := by
+  intro _ μ
   obtain ⟨b', R, hframe, hπ, hfan, hrays⟩ :=
     (exists_marked_reference_fibers P.regular P.complete P.rays P.parameters
       P.isNodal P.iso P.iso_over P.iso_boundary A μ).1
   exact ⟨b', R, hframe, hfan, hrays, hπ⟩
 
+omit [IsIntegral X] in
 /-- A toric presentation of a numbered Cartier boundary gives a complete marked
 presentation with a reference fiber on the same surface. The given numbering and
 Picard marking are retained. The construction permits repeated internal centers
@@ -550,10 +566,12 @@ and their corresponding infinitely near blowups. -/
 theorem exists_marked_reference_fiber_of_toric_presentation
     (hP : D.HasToricPresentation (X ↘ S) b i)
     (A : Scheme.NodalCycleNumbering (X := D.subscheme)
-      (Empty.elim : Empty → (D.subscheme ↘ Spec (.of k₀)).smoothLocus) n)
-    (μ : B.IsometryEquiv (Chow.intersectionBilinForm k₀ X)) :
+      (Empty.elim : Empty → (D.subscheme ↘ Spec (.of k₀)).smoothLocus) n) :
+    let := hP.isIntegral
+    ∀ μ : B.IsometryEquiv (Chow.intersectionBilinForm k₀ X),
     ∃ (b' : Module.Basis (Fin 2) ℤ N) (r : ℕ) (_ : MarkedReferenceFiber k₀ i b' r A μ),
       b' = b ∨ b' = b.reindex (Equiv.swap 0 1) := by
+  intro _ μ
   obtain ⟨r, ⟨P⟩⟩ := (hasToricPresentation_iff ..).mp hP
   obtain ⟨b', R, hR⟩ := P.exists_marked_reference_fiber A μ
   exact ⟨b', r, R, hR.basis_parameters.imp And.left And.left⟩
