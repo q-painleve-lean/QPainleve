@@ -63,6 +63,16 @@ end Submodule
 
 namespace LinearMap
 
+/-- A split injection on the left and a surjection on the right preserve
+all determinantal ideals of a linear map, even between unrelated modules. -/
+theorem minorsIdeal_range_comp_eq {R V M N W : Type*} [CommRing R]
+    [AddCommGroup V] [Module R V] [AddCommGroup M] [Module R M] [AddCommMonoid N] [Module R N]
+    [AddCommMonoid W] [Module R W] {i : V →ₗ[R] M} {g : M →ₗ[R] V} {p : N →ₗ[R] W}
+    (hg : LeftInverse g i) (hp : Surjective p) (C : W →ₗ[R] V) (k : ℕ) :
+    (range (i ∘ₗ C ∘ₗ p)).minorsIdeal k = (range C).minorsIdeal k := by
+  rw [range_comp, range_comp_of_range_eq_top C (range_eq_top.mpr hp),
+    Submodule.minorsIdeal_map_of_leftInverse hg]
+
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N]
     [Module R N] [Projective R N] (f : M →ₗ[R] N) {k : ℕ}
 

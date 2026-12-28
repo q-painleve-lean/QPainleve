@@ -13,13 +13,18 @@ public section
 
 open LinearMap Module
 
-namespace Submodule
+namespace Submodule.Subquotient
 
-variable {R M S : Type*} [Ring R] [AddCommGroup M] [Module R M] [Semiring S] [SMul S R]
-    [Module S M] [IsScalarTower S R M] [SMulCommClass R S M] {T : End R M}
+/-- Restrict a distributive scalar action to the numerator to obtain
+the induced action on a subquotient. -/
+scoped instance (priority := low) distribSMulOfTower {R M S : Type*} [Semiring R]
+    [AddCommMonoid M] [Module R M] [SMul S R] [DistribSMul S M] [IsScalarTower S R M]
+    (V : Submodule R M) : DistribSMul S V :=
+  Function.Injective.distribSMul V.subtype.toAddMonoidHom V.subtype_injective fun _ _ ↦ rfl
+
+variable {R M S : Type*} [Ring R] [AddCommGroup M] [Module R M] [SMul S R]
+    [DistribSMul S M] [IsScalarTower S R M] [SMulCommClass R S M] {T : End R M}
     {U V : Submodule R M} (hv : V ≤ V.comap T) (hu : U ≤ U.comap T) (a : S)
-
-namespace Subquotient
 
 /-- The shifted endomorphism induces the shift of the induced endomorphism. -/
 theorem map_sub_smul_one :
@@ -34,6 +39,4 @@ theorem map_sub_smul_one :
     map_mk, ← Quotient.mk_smul, ← Quotient.mk_sub]
   rfl
 
-end Subquotient
-
-end Submodule
+end Submodule.Subquotient

@@ -21,7 +21,7 @@ namespace Submodule.Subquotient
 section Shift
 
 variable {R M S : Type*} [Ring R] [AddCommGroup M] [Module R M]
-    [Semiring S] [SMul S R] [Module S M] [IsScalarTower S R M] [SMulCommClass R S M]
+    [SMul S R] [DistribSMul S M] [IsScalarTower S R M] [SMulCommClass R S M]
     {U L V : Submodule R M} (hl : L ≤ V) (hu : U ≤ L)
 
 local notation "j" => Subquotient.map (p := L) (q := U) (p' := V) (q' := U)

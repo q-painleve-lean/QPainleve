@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Criterion
-public import QPainleve.RingTheory.FittingIdeal.Exact
+public import TauCeti.LinearAlgebra.Exact
 
 /-! # Exchange at a repeated eigenvalue on a short exact sequence -/
 
@@ -14,8 +14,6 @@ public section
 
 open LinearMap Module Function
 open scoped Module.Grassmannian
-
-namespace Function.Exact
 
 variable {R V M W : Type*} [CommRing R] [AddCommGroup V] [Module R V]
     [AddCommGroup M] [Module R M] [AddCommGroup W] [Module R W]
@@ -28,16 +26,16 @@ variable {T : End R M} {a : R} {C : W →ₗ[R] V}
     {r s : ℕ} [Module.Finite R W] [Projective R W]
     (hs : ∀ x, rankAtStalk (R := R) W x = s)
 
-include h ht in
+include ht in
 /-- The factorization of the shifted operator through the outer terms
 realizes the middle step as a point with two equal scalar factors. -/
-theorem hasScalarSteps_of_comp :
+theorem Module.Grassmannian.HasScalarSteps.of_comp (hzero : p ∘ₗ i = 0) :
     (ofSurjective p hp hs).HasScalarSteps T a a := by
   rw [HasScalarSteps.iff_range_ker, toSubmodule_ofSurjective, ht]
-  constructor
-  · rw [LinearMap.exact_iff.mp h]
-    exact range_comp_le_range _ _
-  · exact ker_le_ker_comp p (i ∘ₗ C)
+  exact ⟨(range_comp_le_range _ _).trans (range_le_ker_iff.mpr hzero),
+    ker_le_ker_comp p (i ∘ₗ C)⟩
+
+namespace Function.Exact
 
 variable [Module.Finite R V] [Projective R V] (hr : ∀ x, rankAtStalk (R := R) V x = r)
 
@@ -47,13 +45,16 @@ include h hi hp ht hs hr
 exchange intrinsically. Its maximal minors suffice over any base ring. -/
 theorem canExchange_iff_minorsIdeal :
     CanExchange T a a r s ↔ (range C).minorsIdeal (min r s) = ⊤ := by
-  obtain ⟨e, -, -⟩ := h.exists_linearEquiv_prod_of_projective hi hp
+  obtain ⟨e, he, -⟩ := h.exists_linearEquiv_prod_of_projective hi hp
+  have hg : LeftInverse (fst R V W ∘ₗ e.toLinearMap) i := by
+    intro x
+    simp [he]
   have := Module.Finite.equiv e.symm
   have := Projective.of_equiv e.symm
   have hd (x) : rankAtStalk (R := R) M x = s + r := by
     rw [rankAtStalk_eq_of_equiv e, rankAtStalk_prod, Pi.add_apply, hr, hs, add_comm]
-  rw [(h.hasScalarSteps_of_comp hp ht hs).canExchange_iff_minorsIdeal_eq_top hd,
-    ht, h.minorsIdeal_range_comp_eq hi hp]
+  have hP := HasScalarSteps.of_comp hp ht hs h.linearMap_comp_eq_zero
+  rw [hP.canExchange_iff_minorsIdeal_eq_top hd, ht, LinearMap.minorsIdeal_range_comp_eq hg hp]
 
 /-- When the first factor is smaller, the exchange condition asks
 for surjectivity onto that factor. -/
