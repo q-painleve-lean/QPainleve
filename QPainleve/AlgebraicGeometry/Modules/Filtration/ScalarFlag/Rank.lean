@@ -17,7 +17,6 @@ public noncomputable section
 
 open CategoryTheory Subobject
 open CategoryTheory.Limits hiding pullback
-open TauCeti.AlgebraicGeometry
 
 namespace AlgebraicGeometry.Scheme.Modules.Filtration.IsScalarFlag
 
@@ -61,7 +60,7 @@ theorem step_rank (h : IsScalarFlag b t d ⊥ V L) (i : Fin (n + 1)) :
   induction i using Fin.induction with
   | zero =>
     rw [h.first]
-    exact isVectorBundleOfRank_zero_of_isZero ((isZero_zero _).of_iso botCoeIsoZero)
+    exact isVectorBundleOfRank_of_isZero (IsZero.of_iso (isZero_zero _) botCoeIsoZero)
   | succ i ih =>
     erw [Fin.sum_univ_castSucc (n := i.val)]
     exact isVectorBundleOfRank_X₂_of_shortExact

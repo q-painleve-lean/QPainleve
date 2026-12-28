@@ -108,14 +108,14 @@ theorem mapsTo_gradeIso (f : X ⟶ Z) :
 
 @[simp] theorem gradeIso_id (X : Ordered j w b t d) :
     gradeIso (𝟙 X) i = Iso.refl (grade X i) := by
-  apply Iso.ext
-  exact (mapsTo_gradeIso i (𝟙 X)).unique (presentation X i).mapsTo_id
+  exact (presentation X i).isoInduced_refl
 
 @[simp] theorem gradeIso_comp {W : Ordered j w b t d} (f : X ⟶ Z) (g' : Z ⟶ W) :
     gradeIso (f ≫ g') i = gradeIso f i ≪≫ gradeIso g' i := by
-  apply Iso.ext
-  exact (mapsTo_gradeIso i (f ≫ g')).unique
-    ((mapsTo_gradeIso i f).comp (mapsTo_gradeIso i g'))
+  exact ((presentation X i).isoInduced_trans (presentation Z i)
+    ((Mod.forget A).mapIso f.hom.iso) (map_filtration f.hom i 0) (map_filtration f.hom i 1)
+    (presentation W i) ((Mod.forget A).mapIso g'.hom.iso)
+    (map_filtration g'.hom i 0) (map_filtration g'.hom i 1)).symm
 
 @[simp] theorem map_gradeFlag (f : X ⟶ Z) (r : Fin (n i + 1)) :
     (Subobject.map (gradeIso f i).hom).obj (gradeFlag X i r) = gradeFlag Z i r := by

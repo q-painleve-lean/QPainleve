@@ -84,6 +84,12 @@ namespace Filtered
 @[simp] theorem restrictEquivalence_step (X : Filtered j w q c d e) (i : I) (n : ℤ) :
     ((R).functor.obj X).obj.step i n = X.obj.step i n := by rfl
 
+/-- Restriction preserves the full system of steps with its carrier. -/
+@[simp] theorem restrictEquivalence_underlyingSteps (V : Filtered j w q c d e) :
+    underlyingSteps ((R).functor.obj V) = underlyingSteps V := by
+  rw [underlyingSteps_eq, underlyingSteps_eq]
+  rfl
+
 /-- The forward functor restricts module isomorphisms. -/
 @[simp] theorem restrictEquivalence_map_iso {X Z : Filtered j w q c d e} (f : X ⟶ Z) :
     ((R).functor.map f).hom.iso = (Mod.comap a.hom).mapIso f.hom.iso := by rfl
@@ -101,6 +107,13 @@ namespace Filtered
 /-- The inverse functor keeps each step. -/
 @[simp] theorem restrictEquivalence_inverse_step (X : Filtered k w q b d e) (i : I) (n : ℤ) :
     ((R).inverse.obj X).obj.step i n = X.obj.step i n := by rfl
+
+/-- So does restriction along the inverse. -/
+@[simp] theorem restrictEquivalence_inverse_underlyingSteps (V : Filtered k w q b d e) :
+    underlyingSteps ((R).inverse.obj V) = underlyingSteps V := by
+  rw [underlyingSteps_eq, underlyingSteps_eq]
+  rfl
+
 
 /-- The inverse functor restricts isomorphisms along the inverse algebra map. -/
 @[simp] theorem restrictEquivalence_inverse_map_iso {X Z : Filtered k w q b d e} (f : X ⟶ Z) :
@@ -127,6 +140,20 @@ namespace Filtered
 @[simp] theorem restrictEquivalence_counitIso_inv_app_hom (X : Filtered k w q b d e) :
     ((R).counitIso.inv.app X).hom.iso.hom.hom = 𝟙 X.obj.W.X :=
   Labelled.restrictEquivalence_counitIso_inv_app_hom a X.obj
+
+/-- Restriction takes the unit to the canonical isomorphism of carrier sheaves. -/
+theorem underlying_restrictEquivalence_unitIso (X : Filtered j w q c d e)
+    (hX : X.obj.W.X = ((R).inverse.obj ((R).functor.obj X)).obj.W.X) :
+    underlying.mapIso ((R).unitIso.app X) = eqToIso hX := by
+  apply Iso.ext
+  exact (restrictEquivalence_unitIso_hom_app_hom a p hp hc X).trans (eqToHom_refl _ hX).symm
+
+/-- Restriction takes the counit to the canonical isomorphism of carrier sheaves. -/
+theorem underlying_restrictEquivalence_counitIso (X : Filtered k w q b d e)
+    (hX : ((R).functor.obj ((R).inverse.obj X)).obj.W.X = X.obj.W.X) :
+    underlying.mapIso ((R).counitIso.app X) = eqToIso hX := by
+  apply Iso.ext
+  exact (restrictEquivalence_counitIso_hom_app_hom a p hp hc X).trans (eqToHom_refl _ hX).symm
 
 end Filtered
 

@@ -28,6 +28,22 @@ theorem LinearMap.image_zpow_smul_subset_iff {S M N : Type*} [Semiring S]
 
 namespace Submodule
 
+/-- Semilinear maps which differ pointwise by a unit have the same image.
+The multiplier need not commute with the ground scalars. -/
+theorem map_eq_of_apply_eq_smul {R S M N C : Type*} [Semiring R] [Semiring S]
+    [AddCommMonoid M] [AddCommMonoid N] [Module R M] [Module S N]
+    {σ : R →+* S} [RingHomSurjective σ] (P : Submodule R M) {f g : M →ₛₗ[σ] N}
+    [Monoid C] [MulAction C N] [SMul C S] [IsScalarTower C S N]
+    {r : C} (hr : IsUnit r) (h : ∀ x, g x = r • f x) : P.map g = P.map f := by
+  obtain ⟨u, rfl⟩ := hr
+  apply le_antisymm
+  · rintro _ ⟨x, hx, rfl⟩
+    rw [h]
+    exact (P.map f).smul_of_tower_mem _ (mem_map_of_mem hx)
+  · rintro _ ⟨x, hx, rfl⟩
+    rw [← (P.map g).smul_mem_iff' u, Units.smul_def, ← h]
+    exact mem_map_of_mem hx
+
 variable {R S A M : Type*} [Semiring R] [Semiring S] [AddCommMonoid M]
     [Module R M] [Module S M] [SMul R S] [IsScalarTower R S M]
 
@@ -39,6 +55,16 @@ theorem smul_map_restrictScalars_of_forall {N α β : Type*} [AddCommMonoid N] [
     (x : α) (z : β) (h : ∀ m : M, x • ι m = ι (z • m)) (L : Submodule S M) :
     x • (L.restrictScalars R).map ι = ((z • L).restrictScalars R).map ι := by
   exact SetLike.coe_injective (Set.image_comm h)
+
+/-- Pointwise actions agreeing on the ambient module give the same translate
+before and after restriction of scalars. -/
+theorem smul_restrictScalars_of_forall {α β : Type*} [Monoid α] [Monoid β]
+    [DistribMulAction α M] [DistribMulAction β M] [SMulCommClass α R M]
+    [SMulCommClass β S M] (g : α) (s : β) (h : ∀ x : M, g • x = s • x)
+    (P : Submodule S M) :
+    g • P.restrictScalars R = (s • P).restrictScalars R := by
+  simpa only [Submodule.map_id] using
+    smul_map_restrictScalars_of_forall (LinearMap.id : M →ₗ[R] M) g s h P
 
 section Algebra
 

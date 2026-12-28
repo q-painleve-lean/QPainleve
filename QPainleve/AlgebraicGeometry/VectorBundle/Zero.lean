@@ -11,19 +11,19 @@ public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 
 public section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open CategoryTheory CategoryTheory.Limits
 open TauCeti.AlgebraicGeometry
-
-namespace AlgebraicGeometry.Scheme.Modules
 
 universe u
 
-/-- A zero sheaf of modules is a vector bundle of rank zero. -/
-theorem isVectorBundleOfRank_zero_of_isZero {Y : Scheme.{u}} {M : Y.Modules} (hM : IsZero M) :
+namespace AlgebraicGeometry.Scheme.Modules
+
+/-- Every zero sheaf is a bundle of rank zero. -/
+theorem isVectorBundleOfRank_of_isZero {Y : Scheme.{u}} {M : Y.Modules} (h : IsZero M) :
     isVectorBundleOfRank Y 0 M := by
   let F := FiniteLocallyFreeSheaf.FixedRank.free Y 0
   have hz := F.obj.isZero_obj_iff_forall_rank_eq_zero.mpr F.rank_apply
   exact (isVectorBundleOfRank Y 0).prop_of_iso
-    (hz.isoZero ≪≫ hM.isoZero.symm) F.isVectorBundleOfRank_obj_obj
+    (hz.isoZero ≪≫ h.isoZero.symm) F.isVectorBundleOfRank_obj_obj
 
 end AlgebraicGeometry.Scheme.Modules

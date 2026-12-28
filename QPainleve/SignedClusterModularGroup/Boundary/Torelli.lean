@@ -73,15 +73,17 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
         (ofAdd (P₀.boundaryOrthogonalMarking hP ((signedOrthogonalRestriction H d g).val x)))) :
     let hd := hQ ▸ P₁.boundaryClass_injective_of_nef_square_zero hn₁ hsq
     ∃ a : P₀.pair ≅ P₁.pair,
-      ((boundaryIso a).boundaryCycleAction P₀.cycle P₁.cycle = boundaryAction H d hd (op g)) ∧
+      ((boundaryIso a).boundaryCycleAction P₀.cycle P₁.cycle =
+        boundaryAction H d (fun _ hi ↦ hd hi.eq) (op g)) ∧
       ∀ z, P₀.picardMarking ((toIsometry H d g).val z) =
         Additive.ofMul (pullback (surfaceIso a).hom (P₁.picardMarking z).toMul) := by
   intro hd
   have hn₀ : P₀.boundaryLineBundleClass.IsNef k₀ (P₀.surface ↘ S) := by
     rwa [P₀.isNef_iff_nonneg_boundaryClass, hP, ← hQ, ← P₁.isNef_iff_nonneg_boundaryClass]
-  let act := boundaryAction H d hd (op g)
+  have hrot (i) (hi : Function.Periodic d i) : i = 0 := hd hi.eq
+  let act := boundaryAction H d hrot (op g)
   have hact : cycleOrientationSign act = sign H d g :=
-    cycleOrientationSign_boundaryAction H d hd g
+    cycleOrientationSign_boundaryAction H d hrot g
   let G := (P₁.marking.symm.trans
     (H.isometryGroupEquivIsometryEquiv (toIsometry H d g))).trans P₀.marking
   have hG (z : L) : G (P₁.picardMarking z) = P₀.picardMarking ((toIsometry H d g).val z) := by
@@ -95,7 +97,7 @@ theorem MarkedPair.exists_pairIso_of_signed_boundary_isometry
         (P₀.boundaryIdeal.boundaryPrimeEmbedding (P₀.imageCycle.boundaryPrimeEquiv hD j))) := by
     rw [P₀.boundaryPrimeEmbedding_imageCycle, P₁.boundaryPrimeEmbedding_imageCycle,
       ← P₀.picardMarking_boundaryClass, ← P₁.picardMarking_boundaryClass, hG, hP, hQ,
-      toIsometry_apply_boundaryAction H d hd g]
+      toIsometry_apply_boundaryAction H d hrot g]
   have hperiod (x : P₁.boundaryIdeal.boundaryOrthogonal k₀)
       (y : P₀.boundaryIdeal.boundaryOrthogonal k₀)
       (hxy : G x.val = y.val) :

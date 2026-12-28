@@ -7,7 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Quotient.Defs
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
-import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 
 /-! # Tensoring submodule inclusions and cyclic submodules -/
 
@@ -39,6 +39,17 @@ theorem Submodule.mkQ_lTensor_eq_zero_iff {R M S : Type*} [CommRing R]
       range_subtype, map_comap_subtype, inf_eq_right.mpr h]
   rw [← LinearMap.mem_ker, lTensor_mkQ, ← hr, LinearMap.range_comp, ← mem_comap,
     comap_map_eq_of_injective hi]
+
+/-- A scalar identity modulo a smaller submodule extends to the images of both submodules. -/
+theorem Submodule.baseChange_apply_sub_smul_mem {R M : Type*} [CommRing R] [AddCommGroup M]
+    [Module R M] {P Q : Submodule R M} {f : Module.End R M} (S : Type*) [Ring S]
+    [Algebra R S] (c : R) (h : ∀ x ∈ P, f x - c • x ∈ Q) {x : S ⊗[R] M}
+    (hx : x ∈ P.baseChange S) :
+    f.baseChange S x - algebraMap R S c • x ∈ Q.baseChange S := by
+  have hs := baseChange_apply_mem_baseChange (f := f - c • LinearMap.id) (Q := Q) h hx
+  rw [LinearMap.baseChange_sub, LinearMap.baseChange_smul, LinearMap.baseChange_id] at hs
+  rw [algebraMap_smul]
+  exact hs
 
 variable {R M : Type*} (A : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
   [AddCommMonoid M] [Module R M]

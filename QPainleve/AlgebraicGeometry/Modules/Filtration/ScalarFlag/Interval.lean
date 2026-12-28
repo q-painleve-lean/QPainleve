@@ -100,7 +100,7 @@ theorem on_quotient :
       fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i⟩
     · exact (P.preimage_image (h.mem_Icc 0).1 (h.mem_Icc 0).2).trans h.first
     · exact (P.preimage_image (h.mem_Icc _).1 (h.mem_Icc _).2).trans h.last
-    · exact fun i j _ ↦ le_of_eq (congrArg (P.image ∘ L) (Fin.ext (by omega)))
+    · exact Subsingleton.monotone (P.image ∘ L)
   have : NeZero n := ⟨hn⟩
   have hf := (((h.mapsTo_intervalOperator P).scalarFlagEquiv t d).symm ⟨L, h⟩).property
   convert hf using 1
