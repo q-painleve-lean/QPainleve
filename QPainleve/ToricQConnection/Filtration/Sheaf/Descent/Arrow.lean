@@ -27,33 +27,34 @@ namespace AlgebraicGeometry.Scheme.Modules.Filtration
 
 universe u
 
-namespace Filtered
-
-variable {Y : Scheme.{u}} {A : Y.Modules} [MonObj A] {I D : Type*} [Fintype I]
-    {L : D → Y.Modules} {j : ∀ m, L m ⟶ A} {w : D → I → ℤ}
-    {q : Γ(Y, ⊤)ˣ} {c : I → (𝟙_ Y.Modules ⟶ A)} {d : I → ℤ} {e : ℤ}
-    {X Z : Filtered j w q c d e}
-
-/-- An isomorphism lifts exactly when it carries every step onto the corresponding step. -/
-theorem existsUnique_hom_iff (g : X.obj.W ≅ Z.obj.W) :
-    (∃! a : X ⟶ Z, a.hom.iso = g) ↔
-      ∀ i n, Subobject.mapIsoToOrderIso ((Mod.forget A).mapIso g)
-        (X.obj.step i n) = Z.obj.step i n := by
-  constructor
-  · rintro ⟨a, rfl, _⟩
-    exact a.hom.map_step
-  · intro h
-    exact ⟨ObjectProperty.homMk ⟨g, h⟩, rfl,
-      fun _ he ↦ by apply ObjectProperty.hom_ext; apply Labelled.hom_ext; exact he⟩
-
-end Filtered
-
 variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
     (f : ∀ l, T l ⟶ Y)
     (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
     {I D : Type*} {A : Y.Modules} [MonObj A] {B : ∀ l, (T l).Modules} [∀ l, MonObj (B l)]
     (a : ∀ l, B l ⟶ (pullback (f l)).obj A) [∀ l, IsMonHom (a l)]
-    {L : D → Y.Modules} {K : ∀ l, D → (T l).Modules}
+
+include hf in
+/-- Lifting an isomorphism of labelled modules can be tested after pullback and
+restriction of scalars on a covering family. -/
+theorem existsUnique_hom_iff_forall_pullLabelled {G : Type*} {X Z : Labelled I G A}
+    (g : X.W ≅ Z.W) :
+    (∃! t : X ⟶ Z, t.iso = g) ↔
+      ∀ l, ∃! t : (pullLabelled (f l) ⋙ Labelled.restrict (a l)).obj X ⟶
+        (pullLabelled (f l) ⋙ Labelled.restrict (a l)).obj Z,
+        t.iso = ((pullback (f l)).mapMod A ⋙ Mod.comap (a l)).mapIso g := by
+  let F (l : J) := pullLabelled (I := I) (G := G) (f l) ⋙ Labelled.restrict (a l)
+  have he (l : J) := Labelled.existsUnique_hom_iff (X := (F l).obj X) (Z := (F l).obj Z)
+    (((pullback (f l)).mapMod A ⋙ Mod.comap (a l)).mapIso g)
+  rw [Labelled.existsUnique_hom_iff]
+  constructor
+  · intro h l
+    apply (he l).mpr
+    intro i n
+    exact (mapIso_iff_pulled f hf _ _ _).mp (h i n) l
+  · intro h i n
+    exact (mapIso_iff_pulled f hf _ _ _).mpr fun l ↦ (he l).mp (h l) i n
+
+variable {L : D → Y.Modules} {K : ∀ l, D → (T l).Modules}
     {j : ∀ m, L m ⟶ A} {k : ∀ l m, K l m ⟶ B l}
     {q : Γ(Y, ⊤)ˣ} {r : ∀ l, Γ(T l, ⊤)ˣ}
     {c : I → (𝟙_ Y.Modules ⟶ A)} {b : ∀ l, I → (𝟙_ (T l).Modules ⟶ B l)}
@@ -74,16 +75,12 @@ theorem Filtered.existsUnique_hom_iff_forall_baseChange (g : X.obj.W ≅ Z.obj.W
         (baseChange (w := w) (d := d) (e := e) (f l) (a l) (p l) (hp l) (hq l) (hc l)).obj X ⟶
         (baseChange (w := w) (d := d) (e := e) (f l) (a l) (p l) (hp l) (hq l) (hc l)).obj Z,
       t.hom.iso = ((pullback (f l)).mapMod A ⋙ Mod.comap (a l)).mapIso g := by
-  let F (l : J) := baseChange (w := w) (d := d) (e := e) (f l) (a l) (p l) (hp l) (hq l) (hc l)
-  have he (l : J) := existsUnique_hom_iff (X := (F l).obj X) (Z := (F l).obj Z)
-    (((pullback (f l)).mapMod A ⋙ Mod.comap (a l)).mapIso g)
-  rw [existsUnique_hom_iff]
-  constructor
-  · intro h l
-    apply (he l).mpr
-    intro i n
-    exact (mapIso_iff_pulled f hf _ _ _).mp (h i n) l
-  · intro h i n
-    exact (mapIso_iff_pulled f hf _ _ _).mpr fun l ↦ (he l).mp (h l) i n
+  rw [existsUnique_hom_iff, ← Labelled.existsUnique_hom_iff (X := X.obj) (Z := Z.obj),
+    existsUnique_hom_iff_forall_pullLabelled f hf a]
+  refine forall_congr' fun l ↦ ?_
+  let F := baseChange (w := w) (d := d) (e := e) (f l) (a l) (p l) (hp l) (hq l) (hc l)
+  let t := ((pullback (f l)).mapMod A ⋙ Mod.comap (a l)).mapIso g
+  exact (Labelled.existsUnique_hom_iff (X := (F.obj X).obj) (Z := (F.obj Z).obj) t).trans
+    (existsUnique_hom_iff (X := F.obj X) (Z := F.obj Z) t).symm
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

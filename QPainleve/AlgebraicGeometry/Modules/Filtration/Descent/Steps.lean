@@ -33,15 +33,6 @@ variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
 
 include hf
 
-/-- Detect quasi-coherence of a subobject inside a quasi-coherent sheaf. -/
-theorem isQuasicoherent_of_pulled (U : Subobject M)
-    (h : ∀ j, (pulled (f j) U : (T j).Modules).IsQuasicoherent) :
-    (U : Y.Modules).IsQuasicoherent := by
-  simp only [pulled_eq_imageSubobject] at h
-  obtain ⟨V, ⟨hv, he⟩, _⟩ := existsUnique_subobject_of_subobjectsAgree f hf _ h
-    (subobjectsAgree_pulled f U)
-  rwa [eq_of_pulled_eq f hf he] at hv
-
 namespace Filtration
 
 /-- All step conditions can be tested on a flat fpqc family. -/

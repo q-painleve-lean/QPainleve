@@ -43,28 +43,10 @@ variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
     [Fintype I] (d : I → ℤ) (e : ℤ)
     (W : Mod Y.Modules A)
 
-local notation "R" l:arg => Functor.obj (Mod.comap (a l))
-  (Functor.obj (Functor.mapMod (pullback (f l)) A) W)
-
 variable (X : ∀ l, Filtered (k l) w (r l) (b l) d e)
     (g : ∀ l, (X l).obj.W ≅ (Mod.comap (a l)).obj (((pullback (f l)).mapMod A).obj W))
 
-/-- Transport the local steps to the restrictions of the fixed global module. -/
-def transportedStep (l : J) (i : I) (n : ℤ) : Subobject ((pullback (f l)).obj W.X) :=
-  Subobject.mapIsoToOrderIso ((Mod.forget _).mapIso (g l)) ((X l).obj.step i n)
-
-theorem transportedStep_def (l : J) (i : I) (n : ℤ) :
-    transportedStep f a w d e W X g l i n =
-      Subobject.mapIsoToOrderIso ((Mod.forget _).mapIso (g l)) ((X l).obj.step i n) := by rfl
-
-local notation "V" => transportedStep f a w d e W X g
-
-/-- Transport along a chosen module isomorphism preserves all conditions. -/
-theorem filteredAt_transportedStep (l : J) :
-    filteredAt (k l) w (r l) (b l) d e ⟨R l, V l⟩ := by
-  apply (filteredAt _ _ _ _ _ _).prop_of_iso _ (X l).property
-  exact (Groupoid.isoEquivHom _ _).symm ⟨g l, fun i n ↦
-    (transportedStep_def f a w d e W X g l i n).symm⟩
+local notation "V " l:arg => Labelled.transport (ObjectProperty.FullSubcategory.obj (X l)) (g l)
 
 variable [∀ l, Flat (f l)] [W.X.IsQuasicoherent]
 
@@ -76,10 +58,11 @@ theorem existsUnique_of_isos_iff :
       ∀ l, ∃! t : X l ⟶
         (Filtered.baseChange (w := w) (d := d) (e := e) (f l) (a l) (p l)
           (hp l) (hq l) (hc l)).obj ⟨⟨W, U⟩, hU⟩, t.hom.iso = g l) ↔
-      ∀ i n, SubobjectsAgree f (M := W.X) (fun l ↦ V l i n) := by
-  have ht := existsUnique_steps_iff f hf a p hp hq hc w d e W V
-  rw [and_iff_right (filteredAt_transportedStep f a w d e W X g)] at ht
-  rw [← ht]
+      ∀ i n, SubobjectsAgree f (M := W.X) (fun l ↦ (V l).step i n) := by
+  have ht := existsUnique_steps_iff f hf a p hp hq hc w d e W (fun l ↦ (V l).step)
+  have hv (l : J) : filteredAt (k l) w (r l) (b l) d e (V l) :=
+    (filteredAt _ _ _ _ _ _).prop_of_iso ((X l).obj.transportIso (g l)) (X l).property
+  refine Iff.trans ?_ (ht.trans (and_iff_right hv))
   apply existsUnique_congr
   intro U
   have H (hU : filteredAt j w q c d e ⟨W, U⟩) (l : J) :=
@@ -88,10 +71,9 @@ theorem existsUnique_of_isos_iff :
         (hp l) (hq l) (hc l)).obj ⟨⟨W, U⟩, hU⟩) (g l)
   constructor
   · rintro ⟨hU, t⟩
-    exact ⟨hU, fun l i n ↦ ((H hU l).mp (t l) i n).symm.trans
-      (transportedStep_def f a w d e W X g l i n).symm⟩
+    exact ⟨hU, fun l i n ↦ ((H hU l).mp (t l) i n).symm⟩
   · rintro ⟨hU, h⟩
     exact ⟨hU, fun l ↦ (H hU l).mpr fun i n ↦
-      (transportedStep_def f a w d e W X g l i n).symm.trans (h l i n).symm⟩
+      (h l i n).symm⟩
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

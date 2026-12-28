@@ -112,6 +112,19 @@ theorem map_window {V W : Filtered j w q c d e} (f : V ⟶ W) (t : I → ℤ) :
   erw [window, window, OrderIso.map_iInf]
   exact iInf_congr fun i ↦ f.hom.map_step i (t i)
 
+/-- A module isomorphism lifts uniquely to the filtered groupoid precisely when
+it carries every step onto the corresponding step. -/
+theorem existsUnique_hom_iff {X Z : Filtered j w q c d e} (g : X.obj.W ≅ Z.obj.W) :
+    (∃! a : X ⟶ Z, a.hom.iso = g) ↔
+      ∀ i n, Subobject.mapIsoToOrderIso ((Mod.forget A).mapIso g)
+        (X.obj.step i n) = Z.obj.step i n := by
+  rw [← Labelled.existsUnique_hom_iff (X := X.obj) (Z := Z.obj)]
+  constructor
+  · rintro ⟨a, ha, _⟩
+    exact ⟨a.hom, ha, fun _ h ↦ Labelled.hom_ext (h.trans ha.symm)⟩
+  · rintro ⟨a, ha, hu⟩
+    exact ⟨ObjectProperty.homMk a, ha, fun b h ↦ ObjectProperty.hom_ext _ (hu b.hom h)⟩
+
 /-- The window of positive Euler characteristic has that rank. -/
 theorem window_rank (V : Filtered j w q c d e) {t : I → ℤ} (ht : 0 < e - t ⬝ᵥ d) :
     isVectorBundleOfRank Y (e - t ⬝ᵥ d).toNat (window V t : Y.Modules) :=

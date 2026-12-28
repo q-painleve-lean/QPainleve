@@ -7,6 +7,7 @@ module
 
 import QPainleve.CategoryTheory.Sites.Descent.Quotient
 import QPainleve.CategoryTheory.Subobject.Quotient
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Fpqc
 public import TauCeti.CategoryTheory.Subobject.Limits
@@ -91,6 +92,29 @@ theorem iInf_eq_bot_of_pulled_eq_bot {D : Type*} (V : D → Subobject M)
     (h : ∀ j, (⨅ s, imageSubobject ((pullback (f j)).map (V s).arrow)) = ⊥) : (⨅ s, V s) = ⊥ := by
   refine (eq_iInf_of_pulled_eq_iInf f hf V ⊥ fun j ↦ ?_).symm
   simpa only [Subobject.bot_arrow, Functor.map_zero, imageSubobject_zero] using (h j).symm
+
+/-- A map carries one subobject into another exactly when it does so on
+the images over a cover. -/
+theorem factors_iff_pulled {N : Y.Modules} {U : Subobject M} {V : Subobject N} (a : M ⟶ N) :
+    V.Factors (U.arrow ≫ a) ↔
+      ∀ j, (pulled (f j) V).Factors ((pulled (f j) U).arrow ≫ (pullback (f j)).map a) := by
+  refine ⟨fun h j ↦ pulled_factors (f j) h, fun h ↦ ?_⟩
+  rw [← imageSubobject_le_iff_factors, ← Subobject.exists_eq_imageSubobject]
+  apply le_of_pulled_le f hf
+  intro j
+  rw [← pulled_eq_imageSubobject, ← pulled_eq_imageSubobject, pulled_exists,
+    Subobject.exists_eq_imageSubobject, imageSubobject_le_iff_factors]
+  exact h j
+
+/-- Equality after transport by an isomorphism can be tested locally. -/
+theorem mapIso_iff_pulled {N : Y.Modules} (e : M ≅ N)
+    (U : Subobject M) (V : Subobject N) :
+    Subobject.mapIsoToOrderIso e U = V ↔ ∀ j,
+      Subobject.mapIsoToOrderIso ((pullback (f j)).mapIso e) (pulled (f j) U) =
+        pulled (f j) V := by
+  simp only [← pulled_mapIso]
+  simp only [pulled_eq_imageSubobject]
+  exact ⟨fun h j ↦ by rw [h], eq_of_pulled_eq f hf⟩
 
 end Detection
 
@@ -191,6 +215,15 @@ theorem existsUnique_subobject_of_subobjectsAgree [M.IsQuasicoherent] [∀ i, Fl
     (hV.2 i).trans (hc i).symm⟩
   exact (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
     (kernelSubobjectIso g).symm (isQuasicoherent_kernel g)
+
+/-- Detect quasi-coherence of a subobject inside a quasi-coherent sheaf. -/
+theorem isQuasicoherent_of_pulled [M.IsQuasicoherent] [∀ i, Flat (f i)] (V : Subobject M)
+    (h : ∀ i, (pulled (f i) V : (T i).Modules).IsQuasicoherent) :
+    (V : Y.Modules).IsQuasicoherent := by
+  simp only [pulled_eq_imageSubobject] at h
+  obtain ⟨_, ⟨hv, he⟩, _⟩ := existsUnique_subobject_of_subobjectsAgree f hf _ h
+    (subobjectsAgree_pulled f V)
+  rwa [eq_of_pulled_eq f hf he] at hv
 
 /-- Matching quasi-coherent intersections give the global intersection,
 without any finiteness assumption on the number of subobjects. -/

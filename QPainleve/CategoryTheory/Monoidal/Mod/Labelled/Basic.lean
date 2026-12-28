@@ -63,6 +63,22 @@ variable {X Z V : Labelled I G B}
 /-- Two arrows agree when they induce the same module isomorphism. -/
 @[ext] theorem hom_ext {f g : X ⟶ Z} (h : f.iso = g.iso) : f = g := Arrow.ext h
 
+/-- A module isomorphism lifts uniquely if and only if it identifies every pair of steps. -/
+theorem existsUnique_hom_iff (g : X.W ≅ Z.W) :
+    (∃! a : X ⟶ Z, a.iso = g) ↔ ∀ i n,
+      Subobject.mapIsoToOrderIso ((Mod.forget B).mapIso g) (X.step i n) = Z.step i n := by
+  refine ⟨?_, fun h ↦ ⟨⟨g, h⟩, rfl, fun _ he ↦ hom_ext he⟩⟩
+  rintro ⟨a, rfl, _⟩
+  exact a.map_step
+
+/-- Transport the labelled steps to another module along an isomorphism. -/
+@[expose] def transport (X : Labelled I G B) {W : Mod C B} (g : X.W ≅ W) : Labelled I G B :=
+  ⟨W, fun i n ↦ Subobject.mapIsoToOrderIso ((Mod.forget B).mapIso g) (X.step i n)⟩
+
+/-- The transporting module isomorphism identifies the labelled objects. -/
+def transportIso (X : Labelled I G B) {W : Mod C B} (g : X.W ≅ W) : X ≅ X.transport g :=
+  (Groupoid.isoEquivHom _ _).symm ⟨g, fun _ _ ↦ rfl⟩
+
 @[simp] theorem id_iso (X : Labelled I G B) : (𝟙 X : X ⟶ X).iso = Iso.refl _ := by rfl
 
 @[simp] theorem comp_iso (f : X ⟶ Z) (g : Z ⟶ V) :
