@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Group.Even
-public import Mathlib.Algebra.Group.Equiv.Defs
 
 /-!
 # Integer parity indicator on additive types
