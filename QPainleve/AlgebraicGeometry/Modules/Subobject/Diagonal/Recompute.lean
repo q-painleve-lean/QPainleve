@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Map
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Quotient
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Naturality
 import QPainleve.CategoryTheory.Subobject.Diagonal.Transition
 

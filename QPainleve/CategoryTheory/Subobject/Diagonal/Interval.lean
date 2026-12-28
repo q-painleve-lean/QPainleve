@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Basic
+public import QPainleve.CategoryTheory.Subobject.Image
 public import QPainleve.CategoryTheory.Subobject.Quotient.Interval
 public import QPainleve.CategoryTheory.Limits.PiKernel
 
@@ -78,3 +79,41 @@ theorem intervalProductIso_hom_ι_π (i : I) :
   rw [Pi.map_π_assoc]
 
 end CategoryTheory.Subobject
+
+namespace CategoryTheory.Functor
+
+open CategoryTheory.Subobject
+
+variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
+    {M : C} {I : Type*} [HasProductsOfShape I C] [HasProductsOfShape I D]
+    (F : C ⥤ D) [F.PreservesZeroMorphisms]
+
+local notation "img" U:arg =>
+  fun i ↦ imageSubobject (CategoryTheory.Functor.map F (Subobject.arrow (U i)))
+
+variable {U U' : I → Subobject M} (u : U ≤ U')
+    [∀ i, PreservesColimit (parallelPair (U i).arrow 0) F]
+    [∀ i, PreservesColimit (parallelPair (U' i).arrow 0) F]
+    [PreservesLimit (Discrete.functor fun i ↦ cokernel (U i).arrow) F]
+    [PreservesLimit (Discrete.functor fun i ↦ cokernel (U' i).arrow) F]
+
+local notation "p" =>
+  ((fun i ↦ Functor.monotone_imageSubobject_map_arrow F M (u i)) : (img U) ≤ (img U'))
+
+/-- Transition on the product of principal parts under preservation of its presentations. -/
+@[reassoc]
+theorem map_quotientProductProjection :
+    F.map (quotientProductProjection u) ≫ (F.mapQuotientProductIso U').hom =
+      (F.mapQuotientProductIso U).hom ≫ quotientProductProjection (p) := by
+  apply Pi.hom_ext
+  intro i
+  rw [Category.assoc, mapQuotientProductIso_hom_π, ← Category.assoc, ← map_comp,
+    quotientProductProjection_π, map_comp, Category.assoc, Category.assoc,
+    quotientProductProjection_π, mapQuotientProductIso_hom_π_assoc]
+  congr 1
+  have he : Epi (F.map (cokernel.π (U i).arrow)) :=
+    Cofork.IsColimit.epi (isColimitOfHasCokernelOfPreservesColimit F (U i).arrow)
+  rw [← cancel_epi (F.map (cokernel.π (U i).arrow)), ← Category.assoc, ← map_comp]
+  simp
+
+end CategoryTheory.Functor

@@ -52,12 +52,15 @@ theorem isPushout_intervalRestriction_iff [Epi (b)] :
     (intervalProductMapIsKernel h k), ← intervalRestriction_naturality (h.trans k) k h le_rfl]
   simp
 
-/-- Beyond an epic cut the square is bicartesian. In particular the
-induced maps on kernels and cokernels are both isomorphisms. -/
-theorem bicartesianSq_intervalRestriction [Epi (b)] [Epi (quotientDiagonal V)] :
+/-- An epic differential on the added interval makes the transition
+bicartesian, with no finiteness assumption on the product. -/
+theorem bicartesianSq_intervalRestriction [Epi (intervalRestriction k)] :
     BicartesianSq (ofLE _ _ (iInf_mono k)) (intervalRestriction h)
-      (intervalRestriction (h.trans k)) (a) :=
-  BicartesianSq.of_isPullback_isPushout (isPullback_intervalRestriction h k)
+      (intervalRestriction (h.trans k)) (a) := by
+  have he : intervalRestriction (h.trans k) ≫ (b) = intervalRestriction k := by
+    simpa using (intervalRestriction_naturality (h.trans k) k h le_rfl).symm
+  have hb : Epi (b) := epi_of_epi_fac he
+  exact BicartesianSq.of_isPullback_isPushout (isPullback_intervalRestriction h k)
     ((isPushout_intervalRestriction_iff h k).mpr inferInstance)
 
 end CategoryTheory.Subobject
