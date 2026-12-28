@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Descent.Hom
+public import QPainleve.ToricQConnection.Filtration.Sheaf.BaseChange
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Comparison
 
 /-!
