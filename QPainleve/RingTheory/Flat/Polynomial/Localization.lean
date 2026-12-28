@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.Flat.Polynomial
+public import QPainleve.RingTheory.Flat.Polynomial.Basic
 public import QPainleve.RingTheory.Flat.GeometricFiber
 import QPainleve.RingTheory.TensorProduct.ScalarAction
-import Mathlib.Algebra.Polynomial.Basis
 
 /-! # The eigenvalue test on arbitrary localizations of a relative affine line -/
 

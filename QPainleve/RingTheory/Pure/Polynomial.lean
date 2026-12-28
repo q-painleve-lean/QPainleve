@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.Pure.Basic
-public import Mathlib.RingTheory.Polynomial.ContentIdeal
+public import TauCeti.RingTheory.Polynomial.ContentIdeal
 import TauCeti.Algebra.Polynomial.Module.Regular
 import Mathlib.Algebra.Polynomial.Module.TensorProduct
 
@@ -50,11 +50,8 @@ theorem isPure_lsmul_iff_contentIdeal_eq_top :
     intro M _ _
     apply (injective_lTensor_lsmul_iff p M).mpr
     intro x hx
-    have hle : p.contentIdeal ≤ LinearMap.ker (LinearMap.toSpanSingleton R M x) := by
-      rw [contentIdeal_def, Ideal.span_le]
-      intro a ha
-      obtain ⟨i, _, rfl⟩ := mem_coeffs_iff.mp ha
-      exact hx i
+    have hle : p.contentIdeal ≤ LinearMap.ker (LinearMap.toSpanSingleton R M x) :=
+      contentIdeal_le_iff.mpr hx
     have h1 : (1 : R) ∈ p.contentIdeal := by rw [h]; exact Submodule.mem_top
     simpa using show (1 : R) • x = 0 from hle h1
 

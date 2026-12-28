@@ -9,6 +9,7 @@ public import TauCeti.RingTheory.Flat.Fiber.Basic
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import TauCeti.RingTheory.RingHom.FaithfullyFlat
 
 /-! # Testing flatness on geometric fibres -/
 
@@ -22,13 +23,6 @@ variable {R : Type u} {B M S T : Type*} [CommRing R] [CommRing B] [Algebra R B]
     [CommRing S] [Algebra R S] [CommRing T] [Algebra R T] [Algebra S T] [IsScalarTower R S T]
     [AddCommGroup M] [Module B M]
 
-/-- Faithful flatness of one leg of a pushout gives faithful flatness of
-the opposite leg. -/
-theorem Module.FaithfullyFlat.of_isPushout [Algebra B T] [IsScalarTower R B T]
-    [Algebra.IsPushout R B S T] [Module.FaithfullyFlat R S] :
-    Module.FaithfullyFlat B T :=
-  .of_linearEquiv _ _ (Algebra.IsPushout.equiv R B S T).symm.toLinearEquiv
-
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
 /-- Faithfully flat extension of the coefficient algebra detects flatness of
@@ -41,17 +35,9 @@ theorem Module.Flat.iff_flat_tensorProduct_map [Module.FaithfullyFlat S T] :
   let ψ : F →ₐ[B] G := Algebra.TensorProduct.map (AlgHom.id B B) (IsScalarTower.toAlgHom R S T)
   let : Algebra F G := ψ.toAlgebra
   have : IsScalarTower B F G := .of_algebraMap_eq fun b ↦ (ψ.commutes b).symm
-  let : Algebra S G := .compHom G (algebraMap S T)
-  have : IsScalarTower S T G := .of_algebraMap_eq' rfl
-  have : IsScalarTower S F G := .of_algebraMap_eq fun s ↦ by
-    change (1 ⊗ₜ[R] algebraMap S T s : G) = ψ (1 ⊗ₜ[R] s)
-    unfold ψ
-    rw [Algebra.TensorProduct.map_tmul]
-    rfl
-  have : IsScalarTower R F G := .to₁₃₄ _ B _ _
-  have : Algebra.IsPushout S T F G := (Algebra.IsPushout.comp_iff R S B F).mp inferInstance
-  have : Algebra.IsPushout S F T G := .symm inferInstance
-  have : Module.FaithfullyFlat F G := FaithfullyFlat.of_isPushout (R := S) (S := T)
+  have : Module.FaithfullyFlat F G :=
+    RingHom.FaithfullyFlat.lTensor (S := B) B (f := IsScalarTower.toAlgHom R S T)
+      (RingHom.faithfullyFlat_algebraMap_iff.mpr inferInstance)
   exact (equiv_iff (AlgebraTensorModule.cancelBaseChange B F G G M).symm).trans
     (iff_flat_tensorProduct F _ G)
 

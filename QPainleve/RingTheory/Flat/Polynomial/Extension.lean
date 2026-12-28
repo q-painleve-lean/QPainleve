@@ -9,7 +9,6 @@ public import QPainleve.RingTheory.Flat.Polynomial.Localization
 public import TauCeti.RingTheory.Pure.Basic
 import QPainleve.RingTheory.Pure.Localization
 import QPainleve.RingTheory.Pure.ScalarAction
-import Mathlib.Algebra.Polynomial.Basis
 import Mathlib.RingTheory.LocalProperties.Projective
 
 /-! # Extending projectivity across a missing divisor of the affine line -/
