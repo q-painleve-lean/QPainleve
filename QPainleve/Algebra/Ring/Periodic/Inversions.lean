@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.AddConstMap.Basic
+public import QPainleve.Algebra.AddConstMap.Int
 public import Mathlib.Algebra.Field.Periodic
 public import Mathlib.Data.Int.Interval
 
@@ -28,13 +28,6 @@ theorem Int.normalized_pair_iff {m x y : ℤ} {s t : ℤ} (hs : s ∈ Ico 0 m) :
   · rintro h
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
     exact ⟨x % m - x, Int.modEq_iff_dvd.mp (by simp [Int.ModEq]), by omega, rfl⟩
-
-/-- A map commuting with one integer translation commutes with every
-translation by a multiple of that period. -/
-theorem AddConstMapClass.map_add_of_dvd {m d : ℤ} {F : Type*} [FunLike F ℤ ℤ]
-    [AddConstMapClass F ℤ ℤ m m] (g : F) (z : ℤ) (hd : m ∣ d) : g (z + d) = g z + d := by
-  obtain ⟨k, rfl⟩ := hd
-  simpa only [mul_comm m k, zsmul_eq_mul, Int.cast_id] using AddConstMapClass.map_add_zsmul g z k
 
 namespace Function
 

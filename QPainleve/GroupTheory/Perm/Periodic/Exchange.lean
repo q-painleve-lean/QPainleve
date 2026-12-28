@@ -75,6 +75,17 @@ theorem lt_of_mem {l : List (ℤ ≃+c[m, m] ℤ)}
   exact lt_of_le_of_ne (le_of_not_gt fun hv ↦ hn (he.rel hu hv))
     ((EquivLike.injective v).ne (ne_of_apply_ne u hu.ne))
 
+/-- A forbidden crossing also propagates an order constraint backwards
+from the last numbering to every intermediate one. -/
+theorem lt_of_mem_of_getLast {l : List (ℤ ≃+c[m, m] ℤ)}
+    (h : (p :: l).IsChain (PeriodicExchange m R)) (hq : q ∈ p :: l) {x y : ℤ}
+    (ht : (p :: l).getLast (by simp) x < (p :: l).getLast (by simp) y)
+    (hn : ¬ R x y) : q x < q y := by
+  refine h.backwards_induction (fun z ↦ z x < z y) _ ?_ (fun _ ↦ ht) _ hq
+  intro u v he hv
+  exact lt_of_le_of_ne (le_of_not_gt fun hu ↦ hn (he.rel hu hv))
+    ((EquivLike.injective u).ne (ne_of_apply_ne v hv.ne))
+
 /-- Any pair changing order over the sequence must cross at some exchange. -/
 theorem rel_of_chain {l : List (ℤ ≃+c[m, m] ℤ)}
     (h : (p :: l).IsChain (PeriodicExchange m R)) {x y : ℤ}

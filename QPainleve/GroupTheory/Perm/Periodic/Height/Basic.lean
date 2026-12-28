@@ -36,19 +36,19 @@ def heightShift (hh : Periodic h m) : ℤ ≃+c[m, m] ℤ where
 
 variable (hh : Periodic h m)
 
-theorem heightShift_apply (i : ℤ) : heightShift hh i = i + h i * m := by rfl
+@[simp] theorem heightShift_apply (i : ℤ) : heightShift hh i = i + h i * m := by rfl
 
-theorem heightShift_symm_apply (i : ℤ) : (heightShift hh).symm i = i - h i * m := by rfl
+@[simp] theorem heightShift_symm_apply (i : ℤ) : (heightShift hh).symm i = i - h i * m := by rfl
 
 theorem heightShift_symm :
     (heightShift hh).symm = heightShift (h := -h) (hh.comp Neg.neg) := by
   ext i
-  simp [heightShift_apply, heightShift_symm_apply, sub_eq_add_neg]
+  simp [sub_eq_add_neg]
 
 @[simp] theorem heightShift_zero (m : ℤ) :
     heightShift (show Periodic (0 : ℤ → ℤ) m from fun _ ↦ rfl) = .refl m := by
   ext i
-  simp [heightShift_apply]
+  simp
 
 @[simp] theorem heightShift_trans (hg : Periodic g m) :
     (heightShift hh).trans (heightShift hg) = heightShift (hh.add hg) := by

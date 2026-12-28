@@ -17,15 +17,6 @@ namespace AddConstEquiv.PeriodicExchange
 
 variable {m : ℤ} {p q : ℤ ≃+c[m, m] ℤ} {l : List (ℤ ≃+c[m, m] ℤ)} {R : ℤ → ℤ → Prop}
 
-private theorem lt_of_mem_of_getLast (h : (p :: l).IsChain (PeriodicExchange m R))
-    (hq : q ∈ p :: l) {x y : ℤ}
-    (ht : (p :: l).getLast (by simp) x < (p :: l).getLast (by simp) y)
-    (hn : ¬ R x y) : q x < q y := by
-  refine h.backwards_induction (fun z ↦ z x < z y) _ ?_ (fun _ ↦ ht) _ hq
-  intro u v he hv
-  exact lt_of_le_of_ne (le_of_not_gt fun hu ↦ hn (he.rel hu hv))
-    ((EquivLike.injective u).ne (ne_of_apply_ne v hv.ne))
-
 /-- On a chain of crossings allowed by an asymmetric relation, every
 pair crosses at most once. Permission is therefore determined by the
 pairs whose order differs between the two endpoints. -/

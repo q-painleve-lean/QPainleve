@@ -58,6 +58,11 @@ theorem periodicSwap_apply (x : ℤ) :
   rw [periodicSwap_apply, ite_eq_right (periodicSwap_not_consecutive hm a h),
     add_sub_cancel_right, ite_eq_left h]
 
+/-- The swap fixes positions outside both moved residue classes. -/
+@[simp] theorem periodicSwap_of_not_modEq {x : ℤ} (h : ¬ x ≡ a [ZMOD m])
+    (h' : ¬ x - 1 ≡ a [ZMOD m]) : periodicSwap hm a x = x := by
+  rw [periodicSwap_apply, ite_eq_right h, ite_eq_right h']
+
 /-- Choice of representative does not affect a simultaneous swap. -/
 theorem periodicSwap_congr {b : ℤ} (h : a ≡ b [ZMOD m]) :
     periodicSwap hm a = periodicSwap hm b := by

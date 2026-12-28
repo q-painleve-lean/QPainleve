@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.GroupTheory.Perm.Periodic.Exchange
-public import QPainleve.Algebra.Ring.Periodic.Inversions
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Data.Int.Interval
+import QPainleve.Algebra.AddConstMap.Int
 
 /-! # The sum of the positions over one period -/
 
@@ -19,21 +21,6 @@ open scoped AddConstMap
 namespace AddConstEquiv
 
 variable {m : ℤ} {p q : ℤ ≃+c[m, m] ℤ} {R : ℤ → ℤ → Prop}
-
-/-- Equivariance for translation by the period also transports congruences. -/
-theorem modEq_apply_iff (p : ℤ ≃+c[m, m] ℤ) (x y : ℤ) :
-    p x ≡ y [ZMOD m] ↔ x ≡ p.symm y [ZMOD m] := by
-  have aux (e : ℤ ≃+c[m, m] ℤ) {a b : ℤ}
-      (h : a ≡ b [ZMOD m]) : e a ≡ e b [ZMOD m] := by
-    have ht := AddConstMapClass.map_add_of_dvd e a h.dvd
-    rw [add_sub_cancel] at ht
-    rw [ht]
-    exact Int.modEq_iff_dvd.mpr (by rw [add_sub_cancel_left]; exact h.dvd)
-  constructor
-  · intro h
-    simpa using aux p.symm h
-  · intro h
-    simpa using aux p h
 
 private theorem sum_residue (hm : 0 < m) (p : ℤ ≃+c[m, m] ℤ) (a : ℤ) :
     ∑ i ∈ Ico 0 m, (if p i ≡ a [ZMOD m] then (1 : ℤ) else 0) = 1 := by

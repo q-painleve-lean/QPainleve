@@ -57,7 +57,7 @@ theorem heightShift_lt_iff_forall_mem
     {x y : ℤ} (hxy : x < y) :
     heightShift hh x < heightShift hh y ↔
       ∀ p ∈ (heightShift hh).symm :: l, p (heightShift hh x) < p (heightShift hh y) :=
-  PeriodicExchange.lt_iff_forall_mem hl hs (by simpa using hxy)
+  PeriodicExchange.lt_iff_forall_mem hl hs (by simpa only [symm_apply_apply] using hxy)
 
 /-- A single shortest sequence transports the new height order.
 It is independent of the cuts to be tested. The last numbering
