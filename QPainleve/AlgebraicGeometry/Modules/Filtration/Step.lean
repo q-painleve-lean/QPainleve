@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 public import QPainleve.Algebra.Module.Filtration.Shift
 
 /-!
@@ -24,16 +23,15 @@ universe u
 variable {Y T : Scheme.{u}} {I : Type*}
 
 /-- Decreasing quasicoherent steps with universally injective inclusions and
-exhaustiveness and separation after every pullback. -/
-structure StepConditions {M : Y.Modules} (U : I → ℤ → Subobject M) : Prop where
+exhaustion after every pullback. -/
+structure ExhaustiveSteps {M : Y.Modules} (U : I → ℤ → Subobject M) : Prop where
   quasi : ∀ i n, (U i n : Y.Modules).IsQuasicoherent
   antitone : ∀ i, Antitone (U i)
   injective : ∀ {T : Scheme.{u}} (f : T ⟶ Y) i n, Mono ((pullback f).map (U i n).arrow)
   exhaustive : ∀ {T : Scheme.{u}} (f : T ⟶ Y) i, (⨆ n, pulled f (U i n)) = ⊤
-  separated : ∀ {T : Scheme.{u}} (f : T ⟶ Y) i, (⨅ n, pulled f (U i n)) = ⊥
 
-theorem StepConditions.shift {M : Y.Modules} {U : I → ℤ → Subobject M}
-    (hu : StepConditions U) (h : I → ℤ) : StepConditions (shiftSteps h U) where
+theorem ExhaustiveSteps.shift {M : Y.Modules} {U : I → ℤ → Subobject M}
+    (hu : ExhaustiveSteps U) (h : I → ℤ) : ExhaustiveSteps (shiftSteps h U) where
   quasi i n := by simpa only [shiftSteps_apply] using hu.quasi i (n + h i)
   antitone i j k he := by
     simpa only [shiftSteps_apply] using hu.antitone i (add_le_add_left he (h i))
@@ -44,17 +42,12 @@ theorem StepConditions.shift {M : Y.Modules} {U : I → ℤ → Subobject M}
     simp only [shiftSteps_apply]
     refine (Equiv.iSup_comp (g := fun n ↦ pulled f (U i n)) (Equiv.addRight (h i))).trans ?_
     exact hu.exhaustive f i
-  separated f i := by
-    simp only [shiftSteps_apply]
-    refine (Equiv.iInf_comp (g := fun n ↦ pulled f (U i n)) (Equiv.addRight (h i))).trans ?_
-    exact hu.separated f i
 
 variable {M : Y.Modules}
 
-/-- Universal filtrations remain universal over any new base. The arbitrary unions
-and intersections in exhaustiveness and separatedness are computed after both changes. -/
-theorem StepConditions.baseChange {U : I → ℤ → Subobject M}
-    (h : StepConditions U) (f : T ⟶ Y) : StepConditions (fun i n ↦ pulled f (U i n)) where
+/-- The steps remain exhaustive and universally injective after base change. -/
+theorem ExhaustiveSteps.baseChange {U : I → ℤ → Subobject M}
+    (h : ExhaustiveSteps U) (f : T ⟶ Y) : ExhaustiveSteps (fun i n ↦ pulled f (U i n)) where
   quasi i n := by
     have hq := h.quasi i n
     exact isQuasicoherent_pulled f _ (h.injective f i n)
@@ -64,12 +57,9 @@ theorem StepConditions.baseChange {U : I → ℤ → Subobject M}
     apply (Subobject.mapIsoToOrderIso ((pullbackComp g f).app M)).injective
     rw [OrderIso.map_iSup, OrderIso.map_top, ← h.exhaustive (g ≫ f) i]
     exact iSup_congr fun n ↦ pulled_comp g f (U i n)
-  separated g i := by
-    apply (Subobject.mapIsoToOrderIso ((pullbackComp g f).app M)).injective
-    rw [pulled_comp_iInf, OrderIso.map_bot, h.separated]
 
-theorem StepConditions.mapIso {M N : Y.Modules} (e : M ≅ N) {V : I → ℤ → Subobject M}
-    (h : StepConditions V) : StepConditions (fun i n ↦ Subobject.mapIsoToOrderIso e (V i n)) where
+theorem ExhaustiveSteps.mapIso {M N : Y.Modules} (e : M ≅ N) {V : I → ℤ → Subobject M}
+    (h : ExhaustiveSteps V) : ExhaustiveSteps (fun i n ↦ Subobject.mapIsoToOrderIso e (V i n)) where
   quasi i n := (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
       (Subobject.mapIsoToOrderIsoObjIso e _)
     (h.quasi i n)
@@ -77,6 +67,33 @@ theorem StepConditions.mapIso {M N : Y.Modules} (e : M ≅ N) {V : I → ℤ →
   injective f i n := mono_stepIso e _ f (h.injective f i n)
   exhaustive f i := by
     simp only [pulled_mapIso, ← OrderIso.map_iSup, h.exhaustive, map_top]
+
+/-- Decreasing quasicoherent steps with universally injective inclusions and
+exhaustiveness and separation after every pullback. -/
+structure StepConditions {M : Y.Modules} (U : I → ℤ → Subobject M) : Prop
+    extends ExhaustiveSteps U where
+  separated : ∀ {T : Scheme.{u}} (f : T ⟶ Y) i, (⨅ n, pulled f (U i n)) = ⊥
+
+theorem StepConditions.shift {M : Y.Modules} {U : I → ℤ → Subobject M}
+    (hu : StepConditions U) (h : I → ℤ) : StepConditions (shiftSteps h U) where
+  __ := hu.toExhaustiveSteps.shift h
+  separated f i := by
+    simp only [shiftSteps_apply]
+    refine (Equiv.iInf_comp (g := fun n ↦ pulled f (U i n)) (Equiv.addRight (h i))).trans ?_
+    exact hu.separated f i
+
+/-- Universal filtrations remain universal over any new base. The arbitrary unions
+and intersections in exhaustiveness and separatedness are computed after both changes. -/
+theorem StepConditions.baseChange {U : I → ℤ → Subobject M}
+    (h : StepConditions U) (f : T ⟶ Y) : StepConditions (fun i n ↦ pulled f (U i n)) where
+  __ := h.toExhaustiveSteps.baseChange f
+  separated g i := by
+    apply (Subobject.mapIsoToOrderIso ((pullbackComp g f).app M)).injective
+    rw [pulled_comp_iInf, OrderIso.map_bot, h.separated]
+
+theorem StepConditions.mapIso {M N : Y.Modules} (e : M ≅ N) {V : I → ℤ → Subobject M}
+    (h : StepConditions V) : StepConditions (fun i n ↦ Subobject.mapIsoToOrderIso e (V i n)) where
+  __ := h.toExhaustiveSteps.mapIso e
   separated f i := by
     simp only [pulled_mapIso, ← OrderIso.map_iInf, h.separated, map_bot]
 
