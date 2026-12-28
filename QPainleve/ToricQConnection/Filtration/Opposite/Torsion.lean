@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Opposite.Orbit
 public import QPainleve.LinearAlgebra.Orientation.Primitive
-public import QPainleve.Algebra.QuantumTorus.Ray.LocallyFinite
+public import QPainleve.Algebra.Module.Filtration.Orbit.LocallyFinite
 
 /-! # Torsion freeness of the vertical intersections -/
 
@@ -56,7 +56,8 @@ theorem disjoint_inf_opposite_locallyFiniteSubmodule
     have hne : x (v i) ≠ 0 := fun h0 ↦
       (o.eq_transverse_or_neg_of_apply_eq_zero h hw (hprim i h0) h0).elim hi hi'
     exact (he i).smul_mem_iInf m
-      ((he i).locallyFiniteSubmodule_le_iInf (ha i) (hex i hne) hne ht)
+      (Module.End.locallyFiniteSubmodule_le_iInf_of_shift (ha i) (hex i hne)
+        ((he i).smul_mem_iff x) hne ht)
   · obtain ⟨i, hi, hn⟩ := hp
     exact ⟨i, fun e ↦ hi (by simp [e, u]), fun e ↦ hi (by simp [e, u]), hn⟩
 

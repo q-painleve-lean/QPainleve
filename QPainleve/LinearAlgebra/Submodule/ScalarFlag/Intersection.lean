@@ -64,15 +64,21 @@ def scalarFlagInfEquiv (h : Q ≤ P) (hs : S ≤ S.comap T)
   left_inv F := by
     ext1
     funext j
+    have hj := F.property.mem_Icc j
+    have e := (infIccOrderIsoIccSup S Q).apply_symm_apply
+      ⟨F.val j, hj.1, hj.2.trans (hp.trans_eq (sup_comm Q S))⟩
     change Q ⊔ (F.val j ⊓ S) = F.val j
-    rw [inf_comm, ← sup_inf_assoc_of_le _ (F.property.mem_Icc j).1,
-      inf_eq_right.mpr ((F.property.mem_Icc j).2.trans hp)]
+    rw [sup_comm, inf_comm]
+    exact congrArg Subtype.val e
   right_inv G := by
     ext1
     funext j
+    have hj := G.property.mem_Icc j
+    have e := (infIccOrderIsoIccSup S Q).symm_apply_apply
+      ⟨G.val j, (inf_comm S Q).le.trans hj.1, hj.2.trans inf_le_right⟩
     change (Q ⊔ G.val j) ⊓ S = G.val j
-    rw [sup_comm, sup_inf_assoc_of_le _ ((G.property.mem_Icc j).2.trans inf_le_right),
-      sup_eq_left.mpr (G.property.mem_Icc j).1]
+    rw [inf_comm, sup_comm]
+    exact congrArg Subtype.val e
 
 variable (h : Q ≤ P) (hs : S ≤ S.comap T) (hq : Q ≤ Q.comap T) (hp : P ≤ Q ⊔ S)
 

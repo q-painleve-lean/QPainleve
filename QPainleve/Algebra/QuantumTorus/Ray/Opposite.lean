@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
-import TauCeti.Algebra.Module.Submodule.Pointwise
 
 /-! # Extending equivariant rows and translating opposite cuts -/
 
@@ -39,7 +38,9 @@ theorem isRayEquivariant_extend (u : N) : IsRayEquivariant a u (F u) := by
   rw [Pi.top_apply, Pi.top_apply]
   obtain ⟨b, hb⟩ := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).map a
   rw [← hb]
-  exact top_unique ((Submodule.le_pointwise_smul_iff (g := b)).mpr le_top)
+  have unitsMono : CovariantClass Aˣ (Submodule R M) HSMul.hSMul LE.le :=
+    ⟨fun u _ _ hle ↦ smul_mono_right (u : A) hle⟩
+  exact smul_top b
 
 /-- Opposite cuts translate together under a monomial, even if a ray is absent. -/
 theorem smul_inf_opposite (u : N) (m : Dual ℤ N) (r s : ℤ) :
@@ -48,9 +49,8 @@ theorem smul_inf_opposite (u : N) (m : Dual ℤ N) (r s : ℤ) :
   rw [sub_eq_add_neg, ← map_neg, ← (isRayEquivariant_def _ _ _).mp
     (isRayEquivariant_extend he u) m r, ← (isRayEquivariant_def _ _ _).mp
     (isRayEquivariant_extend he (-u)) m s]
-  apply SetLike.coe_injective
-  simp only [Submodule.coe_pointwise_smul, Submodule.coe_inf]
   have hu := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).map a
-  exact (hu.isSMulRegular M).smul_set_inter
+  rw [Submodule.pointwise_smul_def]
+  exact Submodule.map_inf (DistribSMul.toLinearMap R M (a (of (ofAdd m)))) (hu.isSMulRegular M)
 
 end QPainleve.IntegralTorus

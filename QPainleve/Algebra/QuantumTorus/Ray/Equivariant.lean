@@ -56,13 +56,6 @@ theorem IsRayEquivariant.smul_mem_iInf (m : Dual ℤ N) {x : M} (hx : x ∈ ⨅ 
 
 end
 
-/-- For an endomorphism action, the image of a step is its translate. -/
-theorem IsRayEquivariant.map_eq
-    {a : OrientedTorus o h q →ₐ[R] Module.End R M} {u : N} {L : ℤ → Submodule R M}
-    (hp : IsRayEquivariant a u L) (m : Dual ℤ N) (r : ℤ) :
-    (L r).map (a (of (ofAdd m))) = L (r + m u) :=
-  (isRayEquivariant_def _ _ _).mp hp m r
-
 local notation "p" => rayOperatorEquiv o h q hm a
 local notation "β" => o.intersectionForm v
 

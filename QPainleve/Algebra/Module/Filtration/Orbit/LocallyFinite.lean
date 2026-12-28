@@ -29,12 +29,13 @@ theorem linearIndependent_iterate_of_shift (ha : Antitone F)
     fun _ _ he ↦ Int.ofNat_inj.mp (mul_right_cancel₀ hb (add_left_cancel he))
   refine HasFiltrationJump.linearIndependent_of_injective ha hd fun n a h ↦
     (hasFiltrationJump_smul_iff h).mpr ?_
-  induction n with
-  | zero => simpa
-  | succ n ih =>
-    rw [Function.iterate_succ_apply', Nat.cast_succ, add_mul, one_mul, ← add_assoc,
-      hasFiltrationJump_iff, add_right_comm _ b, ht, ht]
-    exact hasFiltrationJump_iff.mp ih
+  have step : ∀ p : ℤ × V, HasFiltrationJump F (T p.2) (p.1 + b) ↔
+      HasFiltrationJump F p.2 p.1 := by
+    intro p
+    rw [hasFiltrationJump_iff, add_right_comm _ b, ht, ht, hasFiltrationJump_iff]
+  simpa only [Prod.map_iterate, Prod.map_apply, add_right_iterate, nsmul_eq_mul] using
+    (Function.iterate_iff (P := fun p : ℤ × V ↦ HasFiltrationJump F p.2 p.1)
+      (f := Prod.map (· + b) T) step n (l, x)).mpr hx
 
 /-- On an exhaustive row of nonzero shift, polynomial torsion is contained
 in every step, even when the row has a nonzero intersection. -/
@@ -48,7 +49,7 @@ theorem locallyFiniteSubmodule_le_iInf_of_shift (ha : Antitone F) (he : ⨆ n, F
   by_contra hn
   obtain ⟨_, -, -, hj⟩ := exists_hasFiltrationJump_of_mem_of_notMem ha hl hn
   have := (mem_locallyFiniteSubmodule T x).mp hx
-  have := (linearIndependent_span (linearIndependent_iterate_of_shift ha ht hb hj)).finite
-  exact not_finite ℕ
+  exact Module.Finite.not_linearIndependent_of_infinite _
+    (linearIndependent_span (linearIndependent_iterate_of_shift ha ht hb hj))
 
 end Module.End

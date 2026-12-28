@@ -50,10 +50,12 @@ theorem sup_opposite_eq_top
       rw [TwistedMonoidAlgebra.basis_apply, ← ofAdd_toAdd m]
       by_cases hm : r ≤ m.toAdd (v i)
       · refine ⟨i, ?_⟩
-        rw [(he i).map_eq m.toAdd, zero_add]
+        refine ((isRayEquivariant_def _ _ _).mp (he i) m.toAdd 0).le.trans ?_
+        rw [zero_add]
         exact (ha i hm).trans le_sup_left
       · refine ⟨j, ?_⟩
-        rw [(he j).map_eq m.toAdd, zero_add, hj, map_neg]
+        refine ((isRayEquivariant_def _ _ _).mp (he j) m.toAdd 0).le.trans ?_
+        rw [zero_add, hj, map_neg]
         exact (ha j (by omega)).trans le_sup_right
     · rw [extend_apply' _ _ _ hn, Pi.top_apply, sup_top_eq]
   · rw [extend_apply' _ _ _ hu, Pi.top_apply, top_sup_eq]

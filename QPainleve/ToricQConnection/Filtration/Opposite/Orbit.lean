@@ -50,8 +50,8 @@ theorem surjective_orbit_of_mem_opposite
     · by_contra! h
       exact hi ((mem_iInf _).mp ((he i).smul_mem_iInf m (hd i h.1 h.2)) 0)
     · by_contra! h
-      have hz := mem_map_of_mem (f := a (of (ofAdd m))) (h0 i)
-      rw [(he i).map_eq, zero_add] at hz
+      have hz := ((he i).smul_mem_iff m 0 z).mpr (h0 i)
+      rw [zero_add] at hz
       exact hi (ha i h hz)
   refine hs.surjective_of_span_eq_top_of_forall_mem
     (TwistedMonoidAlgebra.basis K _ (orientedFactor o h q)).span_eq

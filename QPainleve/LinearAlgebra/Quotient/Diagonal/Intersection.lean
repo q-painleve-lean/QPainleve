@@ -70,12 +70,9 @@ theorem eq_top_of_surjective_pi_mkQ
   obtain ⟨hf, _, hi⟩ := isIndexStable_iff.mp hp S hb ht hs
   rw [diagonalIndex_def, index_of_surjective hu] at hi
   have hk : ker (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ) ≠ ⊥ := by
-    intro he
-    rw [ker_pi] at he
-    simp only [ker_mkQ, ← comap_iInf] at he
-    have := congrArg (map S.subtype) he
-    rw [map_comap_eq, range_subtype, map_bot] at this
-    exact hn this
+    rw [ker_pi]
+    simp only [ker_mkQ, ← comap_iInf]
+    exact fun he ↦ hn (disjoint_iff.mp (disjoint_iff_comap_eq_bot.mpr he))
   have := Submodule.nontrivial_iff_ne_bot.mpr hk
   exact (not_lt.mpr hi) (by exact_mod_cast finrank_pos)
 
