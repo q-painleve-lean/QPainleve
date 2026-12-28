@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.BaseChange
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.WeightAction
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
-import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Action
+public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Action
 
 /-! # Scalar extension of representations across compatible factor sets -/
 
@@ -27,18 +27,24 @@ variable {R S G : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S] [Monoid
 def baseChangeAction : twistedMonoidAlgebra S G β →ₐ[S] Module.End S (S ⊗[R] M) :=
   (CentralBaseChange.baseChangeAction R S ρ).comp (baseChange α β hr).symm.toAlgHom
 
+/-- The extended action is the central extension pulled back along the algebra comparison. -/
+theorem baseChangeAction_def :
+    baseChangeAction hr ρ =
+      (CentralBaseChange.baseChangeAction R S ρ).comp (baseChange α β hr).symm.toAlgHom :=
+  (rfl)
+
 /-- Mapping the coefficients of any algebra element extends its action on the module. -/
 @[simp] theorem baseChangeAction_mapRingHom (x : twistedMonoidAlgebra R G α) :
     baseChangeAction hr ρ (mapRingHom α β (algebraMap R S) hr x) = (ρ x).baseChange S := by
   have hx := baseChange_tmul α β hr (1 : S) x
   rw [one_smul] at hx
-  rw [← hx, baseChangeAction, AlgHom.comp_apply, AlgEquiv.toAlgHom_apply,
+  rw [← hx, baseChangeAction_def, AlgHom.comp_apply, AlgEquiv.toAlgHom_apply,
     AlgEquiv.symm_apply_apply, CentralBaseChange.baseChangeAction_tmul_eq_smul, one_smul]
 
 /-- The basis monomials act by extending the original operators. -/
 @[simp] theorem baseChangeAction_of (m : G) :
     baseChangeAction hr ρ (of m) = (ρ (of m)).baseChange S := by
-  simp only [baseChangeAction, AlgEquiv.toAlgHom_apply, AlgHom.comp_apply,
+  simp only [baseChangeAction_def, AlgEquiv.toAlgHom_apply, AlgHom.comp_apply,
     TwistedMonoidAlgebra.baseChange_symm_of, CentralBaseChange.baseChangeAction_tmul_eq_smul,
     one_smul]
 
@@ -58,7 +64,7 @@ theorem intertwines_baseChangeAction {M' : Type*} [AddCommMonoid M'] [Module R M
     ∀ z, Function.Semiconj (e.baseChange S) (baseChangeAction hr ρ z)
       (baseChangeAction hr σ z) := by
   intro z
-  simp only [baseChangeAction, AlgHom.comp_apply]
+  simp only [baseChangeAction_def, AlgHom.comp_apply]
   exact CentralBaseChange.intertwines_baseChangeAction R S ρ σ e h _
 
 end TauCeti.TwistedMonoidAlgebra
