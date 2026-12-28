@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Bound
 public import Mathlib.RingTheory.QuotSMulTop
 import TauCeti.RingTheory.Length
 
@@ -29,27 +29,15 @@ intersection spans the product together with its multiples by `z`. -/
 theorem surjective_restriction_smul_iff :
     Function.Surjective (restriction P (fun i ↦ z • P i)) ↔
       LinearMap.range D ⊔ z • (⊤ : Submodule R (∀ i, P i)) = ⊤ := by
-  constructor
-  · intro hs
-    refine eq_top_iff'.mpr fun y ↦ ?_
-    obtain ⟨x, hx⟩ := hs (fun i ↦ Quotient.mk (y i))
-    have h (i : ι) : ∃ t : P i, z • t = y i - D x i := by
-      have hi := congrFun hx.symm i
-      rw [restriction_apply, mk_eq_mk_iff] at hi
-      obtain ⟨t, ht, he⟩ := (mem_smul_pointwise_iff_exists _ z (P i)).mp hi
-      exact ⟨⟨t, ht⟩, Subtype.ext he⟩
-    choose t ht using h
-    exact mem_sup.mpr ⟨D x, ⟨x, rfl⟩, z • t, smul_mem_pointwise_smul _ _ _ mem_top,
-      funext fun i ↦ by rw [Pi.add_apply, Pi.smul_apply, ht, add_sub_cancel]⟩
-  · intro hs y
-    choose t ht using fun i ↦ Quotient.mk_surjective _ (y i)
-    obtain ⟨_, ⟨x, rfl⟩, w, hw, heq⟩ := mem_sup.mp (eq_top_iff'.mp hs t)
-    obtain ⟨u, _, rfl⟩ := (mem_smul_pointwise_iff_exists _ z _).mp hw
-    refine ⟨x, funext fun i ↦ ?_⟩
-    rw [restriction_apply, ← ht, eq_comm, mk_eq_mk_iff, ← heq, Pi.add_apply, Pi.smul_apply]
-    change ((D x i + z • u i - D x i : P i) : M) ∈ z • P i
-    rw [add_sub_cancel_left]
-    exact smul_mem_pointwise_smul _ _ _ (u i).prop
+  have h := surjective_restriction_comp_subtype_iff_sup P (fun i ↦ z • P i)
+    (⊤ : Submodule R M)
+  rw [← range_eq_top] at h ⊢
+  simp only [comap_top, range_comp, range_subtype, Submodule.map_top,
+    LinearMap.restrictScalars_self, Submodule.restrictScalars_self, ← map_lsmul_eq_smul,
+    TauCeti.comap_subtype_map_lsmul] at h
+  rw [← LinearMap.range_piMap] at h
+  rw [← TauCeti.range_lsmul_eq_smul_top]
+  exact h
 
 /-- Simultaneous lifting to first order suffices at every order, even for
 an infinite family of submodules and a zero divisor. -/

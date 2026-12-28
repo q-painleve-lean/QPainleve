@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Polynomial.Koszul
-public import QPainleve.LinearAlgebra.TensorProduct.KoszulRelation
+public import QPainleve.LinearAlgebra.TensorProduct.Koszul.Relation
 import Mathlib.RingTheory.Finiteness.Descent
 
 /-! # Presentations from a submodule reflecting membership under the variable -/

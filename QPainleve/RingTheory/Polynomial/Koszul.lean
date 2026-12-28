@@ -22,20 +22,20 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Module R[X] M
 
 /-- The constant coefficient of the Koszul differential comes entirely
 from multiplication by the variable on the coefficient module. -/
-theorem koszulDiff_coeff_zero (z : R[X] ⊗[R] M) :
+@[simp] theorem koszulDiff_coeff_zero (z : R[X] ⊗[R] M) :
     equivFinsuppOfBasisLeft (basisMonomials R) (koszulDiff R (X : R[X]) M z) 0 =
       -(X : R[X]) • equivFinsuppOfBasisLeft (basisMonomials R) z 0 := by
   induction z with
-  | tmul p m => simp [basisMonomials_repr_apply, smul_comm (X : R[X])]
+  | tmul p m => simp [smul_comm (X : R[X])]
   | add x y hx hy => simp [hx, hy, smul_add]
 
 /-- In positive degrees the polynomial factor contributes the previous coefficient. -/
-theorem koszulDiff_coeff_succ (z : R[X] ⊗[R] M) (n : ℕ) :
+@[simp] theorem koszulDiff_coeff_succ (z : R[X] ⊗[R] M) (n : ℕ) :
     equivFinsuppOfBasisLeft (basisMonomials R) (koszulDiff R (X : R[X]) M z) (n + 1) =
       equivFinsuppOfBasisLeft (basisMonomials R) z n -
         (X : R[X]) • equivFinsuppOfBasisLeft (basisMonomials R) z (n + 1) := by
   induction z with
-  | tmul p m => simp [basisMonomials_repr_apply, smul_comm (X : R[X])]
+  | tmul p m => simp [smul_comm (X : R[X])]
   | add x y hx hy => simp [hx, hy, smul_add, add_sub_add_comm]
 
 /-- If membership in `U` is reflected by multiplication by `X`, then a Koszul
@@ -54,7 +54,7 @@ theorem comap_koszulDiff_baseChange {U : Submodule R M}
   · intro h n
     change (X : R[X]) • equivFinsuppOfBasisLeft (basisMonomials R) x n ∈ U
     induction n with
-    | zero => simpa [koszulDiff_coeff_zero] using h 0
+    | zero => simpa using h 0
     | succ n ih =>
       have he := h (n + 1)
       rw [koszulDiff_coeff_succ] at he

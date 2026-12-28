@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Module.Filtration.ExhaustiveShift
 public import QPainleve.RingTheory.Polynomial.Presentation
 import QPainleve.RingTheory.Polynomial.ModuleBasis
+import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-! # Polynomial presentations from an exhaustive shift filtration -/
 
@@ -34,8 +35,11 @@ theorem span_polynomial_eq_top_of_exhaustive_shift : span R[X] (W 0 : Set M) = �
   have hr : Set.range (fun x : W 0 ↦ x.val) = (W 0 : Set M) := Subtype.range_coe
   rw [hr] at hp
   have h : W 0 ≤ (span R[X] (W 0 : Set M)).restrictScalars R := fun _ hx ↦ subset_span hx
+  have hl : (W 0).map f = ⊤ := by
+    rw [← range_subtype (W 0), ← range_comp, range_eq_top]
+    exact hf
   exact hp h fun i ↦
-    (sup_map_eq_of_exact (hw (Nat.zero_le _)) (hs i) he hf).ge.trans
+    (sup_map_eq_of_exact (hw (Nat.zero_le _)) (hs i) he (le_top.trans hl.ge)).ge.trans
     (sup_le_sup_right h _)
 
 /-- For a finitely presented initial step, the polynomial module is finitely
@@ -47,7 +51,7 @@ theorem finitePresentation_iff_of_exhaustive_shift [Module.FinitePresentation R 
   let T := Algebra.lsmul R R M (X : R[X])
   have hu : (W 0).comap T ≤ W 0 := (comap_mono (hw (Nat.zero_le 1))).trans (hs 0).le
   let d := T.restrict (p := (W 0).comap T) (q := W 0) fun _ hx ↦ hx
-  have hd : Function.Injective d := fun _ _ h ↦ Subtype.ext (hi (congrArg Subtype.val h))
+  have hd : Function.Injective d := LinearMap.injective_restrict hi _
   have hker : LinearMap.ker (f.comp (W 0).subtype) = LinearMap.range d :=
     (he.restrict_of_comap_eq (Q := W 0) rfl).linearMap_ker_eq
   rw [finitePresentation_polynomial_iff hu

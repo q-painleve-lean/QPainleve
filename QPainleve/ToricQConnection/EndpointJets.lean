@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.PolynomialShift
+public import QPainleve.Algebra.Module.Filtration.Polynomial.Shift
 public import QPainleve.LinearAlgebra.Quotient.Separated
 public import QPainleve.Algebra.Module.Filtration.Intersection
 import Mathlib.Data.Fintype.Order

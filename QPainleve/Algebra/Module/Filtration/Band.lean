@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Powers
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Bound
-public import QPainleve.Algebra.Module.Filtration.PolynomialPresentation
+public import QPainleve.Algebra.Module.Filtration.Polynomial.Presentation
 import QPainleve.Algebra.Module.Submodule.Directed
+import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-! # Presentations and flatness from a single band of simultaneous lifts
 
@@ -50,7 +50,9 @@ theorem flat_iInf_of_band [Module.Flat R ↥((V 0).comap ((E).subtype.restrictSc
   · rw [← comap_iSup_of_directed _ hv.directed_le]
     exact eq_top_iff'.mpr fun x ↦ hex x.prop
   · exact fun i ↦ Submodule.ext fun x ↦ hs i x.val
-  · exact fun _ _ h ↦ Subtype.ext (hz (congrArg Subtype.val h))
+  · exact LinearMap.injective_restrict (p := (E).restrictScalars R)
+      (q := (E).restrictScalars R) (f := Algebra.lsmul R R M z) hz
+      (fun _ hx ↦ (E).smul_mem z hx)
   · exact Subquotient.exact_smul_restriction P z hz he
   · exact (surjective_restriction_comp_subtype_iff P _ _
       (fun _ ↦ smul_le_self_of_tower _ _)).mpr hl
@@ -84,7 +86,9 @@ theorem finitePresentation_iInf_iff_of_band
   · exact Subquotient.exact_smul_restriction P X hz he
   · exact (surjective_restriction_comp_subtype_iff P _ _
       (fun _ ↦ smul_le_self_of_tower _ _)).mpr hl
-  · exact fun _ _ h ↦ Subtype.ext (hz (congrArg Subtype.val h))
+  · exact LinearMap.injective_restrict (p := (L).restrictScalars R)
+      (q := (L).restrictScalars R) (f := Algebra.lsmul R R M (X : R[X])) hz
+      (fun _ hx ↦ (L).smul_mem (X : R[X]) hx)
 
 end Polynomial
 

@@ -14,5 +14,5 @@ public section
 open Polynomial
 
 /-- Coordinates in the standard monomial basis are the polynomial coefficients. -/
-theorem Polynomial.basisMonomials_repr_apply {R : Type*} [Semiring R] (p : R[X]) (n : ℕ) :
+@[simp] theorem Polynomial.basisMonomials_repr_apply {R : Type*} [Semiring R] (p : R[X]) (n : ℕ) :
     (basisMonomials R).repr p n = p.coeff n := by rfl
