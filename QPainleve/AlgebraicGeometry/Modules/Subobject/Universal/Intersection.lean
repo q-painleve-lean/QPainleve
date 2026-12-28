@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Universal.Family
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Flat
+import QPainleve.CategoryTheory.Subobject.Image
 
 /-!
 # Universal base change for intersections
@@ -42,6 +43,17 @@ def PreservesIntersection : Prop :=
 theorem preservesIntersection_iff :
     PreservesIntersection U ↔
       ∀ {S : Scheme.{u}} (g : S ⟶ Y), img(g, ⨅ i, U i) = ⨅ i, img(g, U i) := Iff.rfl
+
+/-- If every base change preserves an intersection then the recomputed
+intersection after any base change has the same property. -/
+theorem PreservesIntersection.pullback {U : I → Subobject M} (h : PreservesIntersection U)
+    {S : Scheme.{u}} (g : S ⟶ Y) : PreservesIntersection (fun i ↦ img(g, U i)) := by
+  rw [preservesIntersection_iff] at h ⊢
+  intro Z b
+  rw [← h g]
+  apply (Subobject.mapIsoToOrderIso ((Scheme.Modules.pullbackComp b g).app M)).injective
+  simp only [OrderIso.map_iInf, Functor.imageSubobject_map_comp_of_iso]
+  exact h (b ≫ g)
 
 local notation "V " j:arg => fun i ↦ img(f j, U i)
 

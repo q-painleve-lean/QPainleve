@@ -55,11 +55,8 @@ theorem isVectorBundleOfRank_iInf_iff_of_pulled_eq
     (h : ∀ j, img(f j, W) = ⨅ i, (V j) i) (n : ℕ) :
     isVectorBundleOfRank Y n W ↔
       ∀ j, isVectorBundleOfRank (T j) n (⨅ i, (V j) i : Subobject _) := by
-  rw [isVectorBundleOfRank_iff_forall_pullback_of_mem_fpqcTopology f hf]
-  refine forall_congr' fun j ↦ ?_
-  rw [← h, imageSubobject_mono]
-  exact (isVectorBundleOfRank (T j) n).prop_iff_of_iso
-    (Subobject.underlyingIso ((pullback (f j)).map (W).arrow)).symm
+  rw [isVectorBundleOfRank_iff_forall_imageSubobject f hf (W) n]
+  exact forall_congr' fun j ↦ by rw [h]
 
 /-- Universal comparison with injective inclusion and prescribed rank descends
 along any flat fpqc family. No finiteness of the index, flatness of the ambient

@@ -73,15 +73,6 @@ theorem iSup_eq_top_of_pulled_eq_top {D : Type*} (V : D → Subobject M)
   exact (le_top.trans (h j).ge).trans
     (((pullback (f j)).monotone_imageSubobject_map_arrow M).le_map_iSup (s := V))
 
-/-- A family of subobjects is separated if its images are separated on an fpqc cover. -/
-theorem iInf_eq_bot_of_pulled_eq_bot {D : Type*} (V : D → Subobject M)
-    (h : ∀ j, (⨅ s, imageSubobject ((pullback (f j)).map (V s).arrow)) = ⊥) : (⨅ s, V s) = ⊥ := by
-  apply bot_unique
-  apply le_of_pulled_le f hf
-  intro j
-  exact ((pullback (f j)).monotone_imageSubobject_map_arrow M).map_iInf_le (s := V) |>.trans
-    ((h j).le.trans bot_le)
-
 /-- A specified subobject is the intersection if its images are the
 intersections of the corresponding images on the covering family. -/
 theorem eq_iInf_of_pulled_eq_iInf {L : Type*} (A : L → Subobject M)
@@ -94,6 +85,12 @@ theorem eq_iInf_of_pulled_eq_iInf {L : Type*} (A : L → Subobject M)
     intro j
     rw [h]
     exact ((pullback (f j)).monotone_imageSubobject_map_arrow M).map_iInf_le
+
+/-- A family of subobjects is separated if its images are separated on an fpqc cover. -/
+theorem iInf_eq_bot_of_pulled_eq_bot {D : Type*} (V : D → Subobject M)
+    (h : ∀ j, (⨅ s, imageSubobject ((pullback (f j)).map (V s).arrow)) = ⊥) : (⨅ s, V s) = ⊥ := by
+  refine (eq_iInf_of_pulled_eq_iInf f hf V ⊥ fun j ↦ ?_).symm
+  simpa only [Subobject.bot_arrow, Functor.map_zero, imageSubobject_zero] using (h j).symm
 
 end Detection
 
@@ -126,12 +123,9 @@ theorem subobjectsAgree_pulled (V : Subobject M) :
   change Subobject.mapIsoToOrderIso (e.app M)
     (img((p₁) i j, imageSubobject ((pullback (f i)).map V.arrow))) =
       img((p₂) i j, imageSubobject ((pullback (f j)).map V.arrow))
-  simp only [Functor.imageSubobject_map_imageSubobject_arrow]
-  change Subobject.mapIsoToOrderIso (e.app M)
-    (imageSubobject ((pullback (f i) ⋙ pullback ((p₁) i j)).map V.arrow)) =
-      imageSubobject ((pullback (f j) ⋙ pullback ((p₂) i j)).map V.arrow)
-  rw [Subobject.mapIsoToOrderIso_apply, ← Subobject.exists_iso_map,
-    Subobject.exists_obj_imageSubobject, Iso.app_hom, e.hom.naturality, imageSubobject_iso_comp]
+  exact (Functor.imageSubobject_map_comp_of_iso e V.arrow).trans
+    (Functor.imageSubobject_map_imageSubobject_arrow (pullback ((p₂) i j))
+      ((pullback (f j)).map V.arrow)).symm
 
 /-- To match the recomputed intersections it suffices to compare them
 on both projections of every overlap. -/
