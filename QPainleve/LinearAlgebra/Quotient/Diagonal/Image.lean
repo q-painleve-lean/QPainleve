@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Algebra.Module.Filtration.Basic
+public import QPainleve.Algebra.Module.Filtration.Strict
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Exact
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
@@ -18,30 +18,20 @@ open LinearMap Module Function
 
 namespace Submodule
 
-variable {ι K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
-    (P : ι → Submodule K M) (Q : ι → Submodule K N) (f : M →ₗ[K] N)
+section DivisionRing
 
-local notation "D" => (LinearMap.pi fun i ↦ mkQ (P i))
-local notation "T" => (LinearMap.pi fun i ↦
-  mkQ (comap (Submodule.subtype (LinearMap.range f)) (Q i)))
-local notation "R" => (LinearMap.pi fun i ↦ mkQ (map (LinearMap.rangeRestrict f) (P i)))
-
-variable (h : ∀ i, (P i).map f ≤ Q i)
-include h
-
-private theorem image_steps_le :
-    (fun i ↦ (P i).map f.rangeRestrict) ≤
-      (fun i ↦ (Q i).comap (LinearMap.range f).subtype) :=
-  fun i ↦ map_le_iff_le_comap.mpr fun _ hx ↦ h i (mem_map_of_mem hx)
+variable {ι K M N : Type*} [DivisionRing K] [AddCommGroup M] [Module K M] [AddCommGroup N]
+    [Module K N]
 
 /-- Strictness means that the finite product of the image defects has rank zero. -/
-theorem finrank_image_defect_eq_zero_iff
+theorem finrank_image_defect_eq_zero_iff (P : ι → Submodule K M) (Q : ι → Submodule K N)
+    (f : M →ₗ[K] N) (h : ∀ i, (P i).map f ≤ Q i)
     [FiniteDimensional K (∀ i, ((Q i).comap (LinearMap.range f).subtype).Subquotient
       ((P i).map f.rangeRestrict))] :
     finrank K (∀ i, ((Q i).comap (LinearMap.range f).subtype).Subquotient
       ((P i).map f.rangeRestrict)) = 0 ↔ f.IsStrict P Q := by
   let L := LinearMap.range f
-  have hi := image_steps_le P Q f h
+  have hi := f.map_rangeRestrict_le_comap_subtype h
   rw [Subquotient.finrank_pi_eq_zero_iff hi,
     LinearMap.isStrict_iff_range_inf_le (fun i ↦ map_le_iff_le_comap.mp (h i)),
     le_antisymm_iff, and_iff_right hi, Pi.le_def]
@@ -51,9 +41,21 @@ theorem finrank_image_defect_eq_zero_iff
     range_subtype, ← Submodule.map_comp]
   rfl
 
-variable [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (P i)))]
+end DivisionRing
+
+variable {ι K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
+    (P : ι → Submodule K M) (Q : ι → Submodule K N) (f : M →ₗ[K] N)
+    (h : ∀ i, (P i).map f ≤ Q i)
+    [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (P i)))]
     [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))]
     [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (Q i)))]
+
+local notation "D" => (LinearMap.pi fun i ↦ mkQ (P i))
+local notation "T" => (LinearMap.pi fun i ↦
+  mkQ (comap (Submodule.subtype (LinearMap.range f)) (Q i)))
+local notation "R" => (LinearMap.pi fun i ↦ mkQ (map (LinearMap.rangeRestrict f) (P i)))
+
+include h
 
 /-- The diagonal of the image with the induced steps can have a larger
 index than with the image steps. The discrepancy is finite even if neither
@@ -68,7 +70,7 @@ theorem diagonalIndex_ker_add_range :
   let b := f.rangeRestrict
   have he : Exact a b := by
     rw [LinearMap.exact_iff, ker_rangeRestrict, range_subtype]
-  have hi := image_steps_le P Q f h
+  have hi := f.map_rangeRestrict_le_comap_subtype h
   have ht : FiniteDimensional K (ker T) := by
     let j := (LinearMap.range f).subtype
     let g := LinearMap.piMap fun i ↦ mapQ ((Q i).comap j) (Q i) j le_rfl
