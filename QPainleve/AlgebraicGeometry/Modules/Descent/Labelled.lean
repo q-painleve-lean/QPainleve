@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Subobject
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Action.Equiv
+import QPainleve.AlgebraicGeometry.Modules.Descent.Action.Morphism
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.OnObject
 
 /-!
@@ -93,6 +94,36 @@ theorem eq_restrictDescentStructure_iff_lifts :
 
 end
 
+/-- After fixing the ambient realization, restriction is injective even on
+structures whose steps need not be quasicoherent. Epimorphisms of coefficient
+algebras suffice because linearity of the ambient identity can be checked locally. -/
+theorem restrictDescentStructure_injective [∀ l, Epi (a l)]
+    (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y) :
+    Function.Injective (restrictDescentStructure (I := I) (G := G) a u) := by
+  intro X X' h
+  obtain ⟨hm, hU⟩ := (eq_restrictDescentStructure_iff a u _ X').mp h
+  apply Prod.ext
+  · have hlin := (isModHom_iff_exists_local f hf a (W := X.labelled.W)
+        (Z := X'.labelled.W) (𝟙 W.obj)).mpr fun l ↦ by
+      obtain ⟨g, hg⟩ := (eq_restrictDescentAction_iff a u _ X.1).mp rfl l
+      obtain ⟨g', hg'⟩ := (eq_restrictDescentAction_iff a u _ X'.1).mp hm l
+      refine ⟨g.inv ≫ g'.hom, ?_⟩
+      have he : (Mod.forget (B l)).mapIso g = (E[l]).symm := Iso.ext hg
+      exact ((pullback (f l)).map_id _).trans (by
+        change 𝟙 _ = ((Mod.forget (B l)).mapIso g).inv ≫ g'.hom.hom
+        erw [he, hg', Iso.symm_inv, Iso.hom_inv_id])
+    apply ModObj.ext
+    have he := hlin.smul_hom
+    erw [Category.comp_id, MonoidalLeftAction.actionHomRight_id, Category.id_comp] at he
+    exact he
+  · funext i n
+    apply eq_of_pulled_eq f hf
+    intro l
+    have H := (eq_restrictDescentSubobject_iff _ u (X'.2 i n)).mp (hU i n) l
+    have H' := (eq_restrictDescentSubobject_iff _ u (X.2 i n)).mp rfl l
+    exact (pulled_eq_imageSubobject (f l) _).symm.trans
+      ((H'.trans H.symm).trans (pulled_eq_imageSubobject (f l) _))
+
 variable [∀ l, IsIso (a l)]
 
 /-- Transitions preserve both the module structures and every labelled step. -/
@@ -111,25 +142,6 @@ theorem hasDescentStructure_restrict (X : S) :
 variable (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
 
 include hf
-
-/-- After fixing the ambient realization, restriction is injective even on
-structures for which no quasicoherence of the steps is assumed. -/
-theorem restrictDescentStructure_injective :
-    Function.Injective (restrictDescentStructure (I := I) (G := G) a u) := by
-  intro X X' h
-  obtain ⟨hm, hU⟩ := (eq_restrictDescentStructure_iff a u _ X').mp h
-  apply Prod.ext
-  · apply (descentActionEquiv a u hf).injective
-    apply Subtype.ext
-    rw [descentActionEquiv_apply, descentActionEquiv_apply]
-    exact hm
-  · funext i n
-    apply eq_of_pulled_eq f hf
-    intro l
-    have H := (eq_restrictDescentSubobject_iff _ u (X'.2 i n)).mp (hU i n) l
-    have H' := (eq_restrictDescentSubobject_iff _ u (X.2 i n)).mp rfl l
-    exact (pulled_eq_imageSubobject (f l) _).symm.trans
-      ((H'.trans H.symm).trans (pulled_eq_imageSubobject (f l) _))
 
 variable [∀ l, Flat (f l)]
 
