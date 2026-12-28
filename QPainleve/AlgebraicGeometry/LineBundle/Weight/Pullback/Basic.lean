@@ -34,6 +34,11 @@ variable {S : Scheme.{u}} {J : GrothendieckTopology Scheme.{u}}
     (χ : WeightEvaluation G M) (hJ : J ≤ fpqcTopology) (hZ : zariskiTopology ≤ J)
     {U V : Over S} (a : V ⟶ U) (P : Sheaf.Torsor (G.over U))
 
+/-- All the weights of a torsor over the slice of a scheme. -/
+abbrev weights (P : Sheaf.Torsor (G.over U)) : Discrete M ⥤ U.left.Modules :=
+  (χ.overScheme U).weightFunctor hJ hZ
+    (Sheaf.Torsor.restrict (J.over U.left) U.iteratedSliceBackward P)
+
 local notation "F" => pullback a.left
 local notation "χ₁" => χ.overScheme U
 local notation "χ₂" => χ.overScheme V
@@ -96,8 +101,8 @@ theorem frame_weightPullbackIso (T : Over V.left) (p : (P₂).sheaf.obj.obj (op 
   rw [pulledFrame, Equiv.apply_symm_apply] at h
   exact congrArg Iso.hom h
 
-local notation "W₁" => WeightEvaluation.weightFunctor χ₁ hJ hZ P₁
-local notation "W₂" => WeightEvaluation.weightFunctor χ₂ hJ hZ P₂
+local notation "W₁" => χ.weights hJ hZ P
+local notation "W₂" => χ.weights hJ hZ (Functor.obj (Sheaf.Torsor.overMapPullback a) P)
 local notation "c" => weightPullbackIso χ hJ hZ a P
 
 /-- The weight comparisons form a natural isomorphism of the two functors on weights. -/
