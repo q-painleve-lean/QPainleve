@@ -60,7 +60,7 @@ variable (ht : ∀ ⦃Y : C⦄ (q : Y ⟶ S) ⦃i j : ι⦄ (a : Y ⟶ X i) (b :
 
 /-- Descent data on a family of quotients, with compatibility of all lifts
 forced by cancellation of the local quotient maps. -/
-@[expose] def quotient : F.DescentData f where
+def quotient : F.DescentData f where
   obj := Q
   hom _ q _ _ a b ha hb := (ht q a b ha hb).choose
   hom_self _ q i a ha := by
@@ -84,13 +84,28 @@ def toQuotient : D ⟶ D.quotient π ht where
   hom := π
   comm _ q _ _ a b ha hb := (ht q a b ha hb).choose_spec
 
-/-- The descended quotient is given by the prescribed objects. -/
-@[simp] theorem quotient_obj (i : ι) :
-    (D.quotient π ht).obj i = Q i := by rfl
+/-- Identify a component of the quotient datum with the prescribed local quotient. -/
+def quotientObjIso (i : ι) : (D.quotient π ht).obj i ≅ Q i := Iso.refl _
 
-/-- The quotient map has exactly the given components. -/
-@[simp] theorem toQuotient_hom (i : ι) :
-    (D.toQuotient π ht).hom i = π i := by rfl
+/-- The projections recover the given local maps under the component identifications. -/
+@[reassoc (attr := simp)]
+theorem toQuotient_hom (i : ι) :
+    (D.toQuotient π ht).hom i ≫ (D.quotientObjIso π ht i).hom = π i :=
+  Category.comp_id _
+
+/-- On overlaps, the transition transported to the prescribed quotients
+intertwines their projections. -/
+theorem quotient_transition {Y : C} (q : Y ⟶ S) {i j : ι} (a : Y ⟶ X i) (b : Y ⟶ X j)
+    (ha : a ≫ f i = q) (hb : b ≫ f j = q) :
+    (F.map a.op.toLoc).toFunctor.map (π i) ≫
+      (F.map a.op.toLoc).toFunctor.map (D.quotientObjIso π ht i).inv ≫
+      (D.quotient π ht).hom q a b ha hb ≫
+      (F.map b.op.toLoc).toFunctor.map (D.quotientObjIso π ht j).hom =
+      D.hom q a b ha hb ≫ (F.map b.op.toLoc).toFunctor.map (π j) := by
+  rw [← D.toQuotient_hom π ht i, ← Functor.map_comp_assoc, Category.assoc, Iso.hom_inv_id,
+    Category.comp_id, (D.toQuotient π ht).comm_assoc q a b ha hb,
+    ← Functor.map_comp,
+    D.toQuotient_hom]
 
 end DescentData
 
@@ -114,10 +129,13 @@ theorem exists_glue_quotients [(F.toDescentData f).IsEquivalence]
     D.exists_quotient_transition p (H i j) (h i j) q
   obtain ⟨N, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage (F.toDescentData f) (D.quotient p (he := he) ht)
   obtain ⟨g, hg⟩ := (F.toDescentData f).map_surjective (D.toQuotient p (he := he) ht ≫ e.inv)
-  refine ⟨N, g, fun i ↦ ⟨DescentData.isoApp e i, ?_⟩⟩
+  refine ⟨N, g, fun i ↦ ⟨DescentData.isoApp e i ≪≫ D.quotientObjIso p (he := he) ht i, ?_⟩⟩
   have hc : (F.toDescentData f).map g ≫ e.hom = D.toQuotient p (he := he) ht := by
     rw [hg, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [DescentData.isoApp_hom]
-  exact congrArg (fun z ↦ z.hom i) hc
+  have hi := congrArg (fun z ↦ z.hom i) hc
+  rw [DescentData.comp_hom, ← DescentData.isoApp_hom] at hi
+  exact (Category.assoc _ _ _).symm.trans <|
+    (congrArg (· ≫ (D.quotientObjIso p (he := he) ht i).hom) hi).trans
+      (D.toQuotient_hom p (he := he) ht i)
 
 end CategoryTheory.Pseudofunctor

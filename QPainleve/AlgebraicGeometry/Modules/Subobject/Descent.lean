@@ -10,7 +10,7 @@ import QPainleve.CategoryTheory.Subobject.Quotient
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Fpqc
 public import TauCeti.CategoryTheory.Subobject.Limits
-import TauCeti.CategoryTheory.Subobject.Image
+import QPainleve.CategoryTheory.Subobject.Image
 import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Fpqc
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Kernels
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
@@ -64,20 +64,14 @@ theorem eq_of_pulled_eq (h : ∀ j, imageSubobject ((pullback (f j)).map U.arrow
   le_antisymm (le_of_pulled_le f hf fun j ↦ (h j).le)
     (le_of_pulled_le f hf fun j ↦ (h j).ge)
 
-omit hf in
-private theorem pulled_mono (j : J) : Monotone (fun W : Subobject M ↦ img (f j) W) := by
-  intro A B h
-  change img (f j) A ≤ img (f j) B
-  rw [← Subobject.ofLE_arrow h, Functor.map_comp]
-  exact imageSubobject_comp_le _ _
-
 /-- A family of subobjects is exhaustive if its images are exhaustive on an fpqc cover. -/
 theorem iSup_eq_top_of_pulled_eq_top {D : Type*} (V : D → Subobject M)
     (h : ∀ j, (⨆ s, imageSubobject ((pullback (f j)).map (V s).arrow)) = ⊤) : (⨆ s, V s) = ⊤ := by
   apply top_unique
   apply le_of_pulled_le f hf
   intro j
-  exact (le_top.trans (h j).ge).trans ((pulled_mono (M := M) f j).le_map_iSup (s := V))
+  exact (le_top.trans (h j).ge).trans
+    (((pullback (f j)).monotone_imageSubobject_map_arrow M).le_map_iSup (s := V))
 
 /-- A family of subobjects is separated if its images are separated on an fpqc cover. -/
 theorem iInf_eq_bot_of_pulled_eq_bot {D : Type*} (V : D → Subobject M)
@@ -85,7 +79,8 @@ theorem iInf_eq_bot_of_pulled_eq_bot {D : Type*} (V : D → Subobject M)
   apply bot_unique
   apply le_of_pulled_le f hf
   intro j
-  exact ((pulled_mono (M := M) f j).map_iInf_le (s := V)).trans ((h j).le.trans bot_le)
+  exact ((pullback (f j)).monotone_imageSubobject_map_arrow M).map_iInf_le (s := V) |>.trans
+    ((h j).le.trans bot_le)
 
 end Detection
 
@@ -118,10 +113,7 @@ theorem subobjectsAgree_pulled (V : Subobject M) :
   change Subobject.mapIsoToOrderIso (e.app M)
     (img ((p₁) i j) (imageSubobject ((pullback (f i)).map V.arrow))) =
       img ((p₂) i j) (imageSubobject ((pullback (f j)).map V.arrow))
-  have hi {X : Scheme.{u}} {M N : X.Modules} (g : M ⟶ N) {Z : Scheme.{u}} (p : Z ⟶ X) :
-      img p (imageSubobject g) = imageSubobject ((pullback p).map g) := by
-    conv_rhs => rw [← imageSubobject_arrow_comp g, Functor.map_comp, imageSubobject_comp_eq_of_epi]
-  rw [hi, hi]
+  simp only [Functor.imageSubobject_map_imageSubobject_arrow]
   change Subobject.mapIsoToOrderIso (e.app M)
     (imageSubobject ((pullback (f i) ⋙ pullback ((p₁) i j)).map V.arrow)) =
       imageSubobject ((pullback (f j) ⋙ pullback ((p₂) i j)).map V.arrow)

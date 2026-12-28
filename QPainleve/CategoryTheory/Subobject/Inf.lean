@@ -7,7 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Subobject.Lattice
 public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
-import Mathlib.Data.Fintype.Lattice
+import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Finite meets of subobjects under functors preserving pullbacks
@@ -56,10 +56,7 @@ variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
 /-- A pullback-preserving functor preserves finite intersections of subobjects. -/
 theorem mk_map_iInf_arrow :
     Subobject.mk (F.map (⨅ i, U i).arrow) = ⨅ i, Subobject.mk (F.map (U i).arrow) := by
-  let := Fintype.ofFinite I
-  have h := map_finset_inf (F.subobjectInfTopHom M) Finset.univ U
-  rw [Finset.inf_univ_eq_iInf, Finset.inf_univ_eq_iInf] at h
-  simpa only [subobjectInfTopHom_apply, Function.comp_def] using h
+  exact Set.map_finite_iInf (F.subobjectInfTopHom M) U
 
 /-- Identify the image of the intersection object with the intersection of its images. -/
 def mapInfIso : F.obj (⨅ i, U i : Subobject M) ≅
