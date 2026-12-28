@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block
+public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block.Basic
 import Mathlib.RingTheory.Finiteness.Prod
 
 /-! # Exchange on the locus of a split injective column -/

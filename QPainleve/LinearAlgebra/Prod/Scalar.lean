@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
-import TauCeti.RingTheory.Length
+public import QPainleve.LinearAlgebra.End.Scalar
 
 /-! # Duality and ranges for linear maps with scalar blocks -/
 
@@ -27,11 +27,6 @@ theorem dualMap_prod_comp_dualProdDualEquivDual {R M N P : Type*} [CommSemiring 
 
 variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] (f : M →ₗ[R] N) (c : R)
-
-private theorem range_smul_id :
-    range (c • (id : M →ₗ[R] M)) = (Ideal.span {c} : Ideal R) • (⊤ : Submodule R M) := by
-  change range (lsmul R M c) = _
-  exact (TauCeti.range_lsmul_eq_smul_top c).trans (ideal_span_singleton_smul c ⊤).symm
 
 /-- Adding a scalar identity block to the row adds c times the target. -/
 theorem range_coprod_smul_id :

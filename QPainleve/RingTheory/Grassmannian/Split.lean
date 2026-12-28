@@ -20,6 +20,14 @@ namespace Module.Grassmannian
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {s r : ℕ}
     {P : G(s, M; R)}
 
+/-- Every complement to a quotient Grassmannian point of rank s is finite
+projective of constant rank s, by the projection to the given quotient. -/
+theorem complement_rank {Q : Submodule R M} (hQ : IsCompl P.toSubmodule Q) :
+    Module.Finite R Q ∧ Projective R Q ∧ ∀ p, rankAtStalk (R := R) Q p = s := by
+  let e := Submodule.quotientEquivOfIsCompl _ _ hQ
+  refine ⟨Module.Finite.equiv e, Module.Projective.of_equiv e, fun p ↦ ?_⟩
+  rw [← rankAtStalk_eq_of_equiv e, P.rankAtStalk_eq]
+
 variable {N : Type*} [AddCommGroup N] [Module R N] [Module.Finite R M] [Module.Projective R M]
     (hd : ∀ p, rankAtStalk (R := R) M p = s + r)
 

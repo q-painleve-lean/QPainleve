@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block
+public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block.Basic
 
 /-! # Triangular presentation of a two-step interval -/
 

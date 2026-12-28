@@ -5,9 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.Grassmannian.ScalarSteps.BlockMinors
+public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Block.Minors
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Presentation
 public import QPainleve.RingTheory.Grassmannian.ScalarSteps.Map
+import QPainleve.RingTheory.Grassmannian.Split
 import QPainleve.RingTheory.FittingIdeal.BlockTriangular
 import QPainleve.RingTheory.FittingIdeal.FullRank
 import TauCeti.Algebra.Module.Projective.Complement
@@ -25,12 +26,6 @@ namespace Grassmannian.HasScalarSteps
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {r s : ℕ} {P : G(s, M; R)} {T : End R M} {a b : R} (hp : P.HasScalarSteps T a b)
-
-private theorem complement_rank {Q : Submodule R M} (hQ : IsCompl P.toSubmodule Q) :
-    Module.Finite R Q ∧ Projective R Q ∧ ∀ p, rankAtStalk (R := R) Q p = s := by
-  let e := quotientEquivOfIsCompl _ _ hQ
-  refine ⟨Module.Finite.equiv e, Module.Projective.of_equiv e, fun p ↦ ?_⟩
-  rw [← rankAtStalk_eq_of_equiv e, P.rankAtStalk_eq]
 
 include hp
 
