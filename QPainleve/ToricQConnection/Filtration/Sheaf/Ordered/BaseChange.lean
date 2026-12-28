@@ -57,7 +57,7 @@ theorem IsOrdered.restrict_iff (X : RayDiagram n A) :
   let W := (Mod.comap a).obj X.W
   have hm (m : D) (U : Subobject X.W.X) :
       Action.actionImage W (k m) U = Action.actionImage X.W (j m) U :=
-    Action.actionImage_restrict_of_image X.W a (hp m) U
+    Action.actionImage_restrict X.W a (hp m) U
   have hs (i : I) : Action.operator W (c i) = Action.operator X.W (b i) :=
     (Action.operator_restrict X.W a (c i)).trans (congrArg (Action.operator X.W) (hb i))
   rw [isOrdered_iff, isOrdered_iff, filtration_restrict, flag_restrict]

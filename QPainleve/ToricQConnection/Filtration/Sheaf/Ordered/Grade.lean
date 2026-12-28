@@ -102,6 +102,12 @@ def gradeIso (f : X ⟶ Z) (i : I) : grade X i ≅ grade Z i :=
   (presentation X i).isoInduced (presentation Z i) ((Mod.forget A).mapIso f.hom.iso)
     (map_filtration f.hom i 0) (map_filtration f.hom i 1)
 
+/-- The arrow induced by an ordered isomorphism respects the boundary action. -/
+@[reassoc] theorem intervalOperator_gradeIso_hom (f : X ⟶ Z) :
+    (X.property.flags i).intervalOperator (presentation X i) ≫ (gradeIso f i).hom =
+      (gradeIso f i).hom ≫ (Z.property.flags i).intervalOperator (presentation Z i) :=
+  grade_operator_naturality i f.hom.iso (map_filtration f.hom i 0) (map_filtration f.hom i 1)
+
 theorem mapsTo_gradeIso (f : X ⟶ Z) :
     (presentation X i).MapsTo (presentation Z i) ((Mod.forget A).mapIso f.hom.iso).hom
       (gradeIso f i).hom :=

@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Rank
-import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 
 /-! # The whole interval of a scalar flag
 
@@ -51,13 +50,7 @@ omit [NeZero n] in
 /-- An empty flag presents the zero object. -/
 theorem isZero_interval (hn : n = 0) : IsZero E := by
   subst n
-  have e : P.B = P.Z := h.first.symm.trans h.last
-  obtain ⟨B, Z, le, iso⟩ := P
-  change B = Z at e
-  subst Z
-  apply IsZero.of_iso _ iso.symm
-  rw [ofLE_refl]
-  exact isZero_cokernel_of_epi (𝟙 _)
+  exact P.isZero_iff_B_eq_Z.mpr (h.first.symm.trans h.last)
 
 omit [NeZero n] in
 /-- The action induced on the presented interval, uniquely zero for an empty flag. -/
@@ -66,6 +59,10 @@ def intervalOperator (P : SubquotientPresentation M E)
   if hn : n = 0 then 0 else
     letI : NeZero n := ⟨hn⟩
     P.mapInduced P b h.stable.2 h.stable.1
+
+omit [NeZero n] in
+@[simp] theorem intervalOperator_eq_zero (hn : n = 0) : h.intervalOperator P = 0 := by
+  rw [intervalOperator, dite_eq_left hn]
 
 theorem intervalOperator_eq_mapInduced :
     h.intervalOperator P = P.mapInduced P b h.stable.2 h.stable.1 := by
@@ -93,12 +90,7 @@ theorem on_quotient :
 
 omit [NeZero n] in
 /-- The rank of the full quotient is the sum of the factor ranks, even for an empty flag. -/
-theorem interval_rank : isVectorBundleOfRank Y (∑ i, d i) E := by
-  by_cases hn : n = 0
-  · subst n
-    rw [Fin.sum_univ_zero]
-    exact isVectorBundleOfRank_zero_of_isZero (h.isZero_interval P rfl)
-  · have : NeZero n := ⟨hn⟩
-    exact (h.on_quotient P).total_rank
+theorem interval_rank : isVectorBundleOfRank Y (∑ i, d i) E :=
+  (h.on_quotient P).total_rank
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.IsScalarFlag

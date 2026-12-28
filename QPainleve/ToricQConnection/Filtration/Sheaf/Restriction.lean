@@ -38,7 +38,8 @@ theorem Compatible.restrict_iff (X : Labelled I ℤ A) :
   let W := (Mod.comap a).obj X.W
   have hm (m : D) (U : Subobject X.W.X) :
       Action.actionImage W (k m) U = Action.actionImage X.W (j m) U :=
-    Action.actionImage_restrict X.W a (p m) (hp m) U
+    Action.actionImage_restrict X.W a (j := j m) (by
+      rw [hp m, imageSubobject_comp_eq_of_epi]) U
   have hs (i : I) : Action.operator W (b i) = Action.operator X.W (c i) :=
     (Action.operator_restrict X.W a (b i)).trans (congrArg (Action.operator X.W) (hc i))
   constructor

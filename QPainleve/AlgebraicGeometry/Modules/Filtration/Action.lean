@@ -116,7 +116,7 @@ theorem actionImage_congr {L K : Y.Modules} {j : L ⟶ A} {i : K ⟶ A}
   rw [← actionImage_imageSubobject W i, ← actionImage_imageSubobject W j, h]
 
 /-- Restricting scalars preserves the step when the generator images agree. -/
-theorem actionImage_restrict_of_image {L K : Y.Modules} {j : L ⟶ A} {i : K ⟶ B}
+theorem actionImage_restrict {L K : Y.Modules} {j : L ⟶ A} {i : K ⟶ B}
     (hp : imageSubobject (i ≫ a) = imageSubobject j) (U : Subobject W.X) :
     actionImage ((Mod.comap a).obj W) i U = actionImage W j U := by
   refine Eq.trans ?_ (actionImage_congr W hp U)
@@ -125,13 +125,6 @@ theorem actionImage_restrict_of_image {L K : Y.Modules} {j : L ⟶ A} {i : K ⟶
     (Mod.comap_obj_smul a W)).trans ?_
   erw [tensorHom_comp_whiskerRight_assoc]
   rfl
-
-/-- A surjection on the parameter sheaves preserves the complete action image. -/
-theorem actionImage_restrict {L K : Y.Modules} {j : L ⟶ A} {i : K ⟶ B}
-    (p : K ⟶ L) [Epi p] (hp : i ≫ a = p ≫ j) (U : Subobject W.X) :
-    actionImage ((Mod.comap a).obj W) i U = actionImage W j U := by
-  apply actionImage_restrict_of_image
-  rw [hp, imageSubobject_comp_eq_of_epi]
 
 end
 
