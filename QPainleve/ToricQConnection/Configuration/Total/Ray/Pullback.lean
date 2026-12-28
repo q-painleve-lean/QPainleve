@@ -28,10 +28,7 @@ variable (k : Type) [CommRing k] {I N : Type} [Fintype I] [AddCommGroup N]
 local notation "E" => rayEvaluation k o v d roots
 local notation "𝒞" => boundarySection k o v d roots
 local notation "𝒜" => integralAlgebra k o v d roots
-local notation "𝓑 " Z:arg =>
-  @Mon.X (Scheme.Modules (Over.left (Pseudofunctor.CoGrothendieck.base Z)))
-    Modules.instCategory (instMonoidalCategory (Over.left (Pseudofunctor.CoGrothendieck.base Z)))
-    (Pseudofunctor.MonoidFamily.obj 𝒜 (LocallyDiscrete.mk (Opposite.op Z)))
+local notation "𝓑" => integralAlgebraObject k o v d roots
 local notation "R" => CategoryTheory.Pseudofunctor.MonoidFamily.reindex 𝒜
 
 variable (f : X ⟶ Y)

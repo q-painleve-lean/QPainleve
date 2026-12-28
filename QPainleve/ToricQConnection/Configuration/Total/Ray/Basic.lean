@@ -36,11 +36,7 @@ local notation "j" => inclusion k o v d roots
 
 variable {w : N} {i a : I} (hi : v i = w) (ha : v a = w)
 
-local notation "𝒜" => integralAlgebra k o v d roots
-local notation "𝓑 " Z:arg =>
-  @Mon.X (Scheme.Modules (Over.left (Pseudofunctor.CoGrothendieck.base Z)))
-    Modules.instCategory (instMonoidalCategory (Over.left (Pseudofunctor.CoGrothendieck.base Z)))
-    (Pseudofunctor.MonoidFamily.obj 𝒜 (LocallyDiscrete.mk (Opposite.op Z)))
+local notation "𝓑" => integralAlgebraObject k o v d roots
 
 /-- The scalar relation for one label in a chosen normalization is precisely
 the lowering equation on the entire weight line. -/

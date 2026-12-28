@@ -59,9 +59,14 @@ abbrev integralAlgebra : Pseudofunctor.MonoidFamily (overDiagram (baseScheme k o
     (fun f ↦ normalPeriod_map k o v d roots f)
 
 local notation "A" => integralAlgebra k o v d roots
+
+/-- The underlying sheaf of the family algebra, in the module category of the base scheme. -/
+abbrev integralAlgebraObject (X : ∫ᶜ (configurationStack k o v d roots)) :
+    X.base.left.Modules := ((A).obj (.mk (op X))).X
+
 /-- The family algebra acts in the module category of the underlying scheme. -/
 scoped instance integralAlgebraMonObj (X : ∫ᶜ (configurationStack k o v d roots)) :
-    MonObj (@Mon.X X.base.left.Modules _ _ ((A).obj (.mk (op X)))) :=
+    MonObj (integralAlgebraObject k o v d roots X) :=
   ((A).obj (.mk (op X))).mon
 
 local notation "P " X:arg => Sheaf.Torsor.restrict (fppfTopology.over

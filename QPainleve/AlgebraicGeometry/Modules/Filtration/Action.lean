@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.LineBundle.RelativeUnit
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import QPainleve.CategoryTheory.Monoidal.Mod.BaseChange
 public import TauCeti.AlgebraicGeometry.Modules.Tensor.GlobalSections
-public import TauCeti.CategoryTheory.Monoidal.Mod.Map
 public import TauCeti.CategoryTheory.Subobject.FactorThru
 
 /-!
@@ -174,7 +173,7 @@ theorem operator_baseChange {B : T.Modules} [MonObj B]
   exact (operator_restrict (((pullback f).mapMod A).obj W) a x).trans
     (by rw [h]; exact operator_map f W y)
 
-variable {L : Y.Modules} (j : L ⟶ A) (e : L ≅ 𝟙_ Y.Modules)
+variable {L : Y.Modules} (j : L ⟶ A) (s : 𝟙_ Y.Modules ⟶ L) (e : L ≅ 𝟙_ Y.Modules)
 
 variable (U V : Subobject W.X)
 
@@ -188,13 +187,13 @@ theorem evaluationDifference_def (b : L ⟶ 𝟙_ Y.Modules) :
       (j ⊗ₘ U.arrow) ≫ ModObj.smul (M := A) (X := W.X) -
         (b ⊗ₘ U.arrow) ≫ (λ_ W.X).hom := by rfl
 
-/-- Evaluate the difference of the two maps from the line tensored with a
-step. The scalar is arbitrary and can vanish. -/
+/-- Evaluate the difference of the two maps along any section of the line on a step.
+The scalar is arbitrary and can vanish. -/
 theorem evaluation_difference (b : L ⟶ 𝟙_ Y.Modules) (r : Γ(Y, ⊤))
-    (hr : e.inv ≫ b = globalSectionsSmul _ r) :
-    ((λ_ (U : Y.Modules)).inv ≫ (e.inv ▷ (U : Y.Modules))) ≫
+    (hr : s ≫ b = globalSectionsSmul _ r) :
+    ((λ_ (U : Y.Modules)).inv ≫ (s ▷ (U : Y.Modules))) ≫
       evaluationDifference W j U b =
-      U.arrow ≫ (operator W (e.inv ≫ j) - W.X.globalSectionsSmul r) := by
+      U.arrow ≫ (operator W (s ≫ j) - W.X.globalSectionsSmul r) := by
   rw [evaluationDifference_def, Preadditive.comp_sub, Preadditive.comp_sub,
     Category.assoc, Category.assoc,
     whiskerRight_comp_tensorHom_assoc, whiskerRight_comp_tensorHom_assoc, hr,
@@ -209,7 +208,7 @@ theorem factors_evaluation_iff (b : L ⟶ 𝟙_ Y.Modules) (r : Γ(Y, ⊤))
     (hr : e.inv ≫ b = globalSectionsSmul _ r) :
     V.Factors (evaluationDifference W j U b) ↔
     V.Factors (U.arrow ≫ (operator W (e.inv ≫ j) - W.X.globalSectionsSmul r)) := by
-  rw [← evaluation_difference W j e U b r hr, Subobject.factors_comp_iff_of_isSplitEpi]
+  rw [← evaluation_difference W j e.inv U b r hr, Subobject.factors_comp_iff_of_isSplitEpi]
 
 /-- Compare a labeled evaluation with any reference evaluation. -/
 theorem factors_relativeUnit_iff (b : L ≅ 𝟙_ Y.Modules) :
@@ -232,7 +231,7 @@ theorem evaluationDifference_baseChange {B K : T.Modules} [MonObj B]
   erw [evaluationDifference_def, evaluationDifference_def, Functor.map_sub,
     Preadditive.comp_sub, Preadditive.comp_sub, Preadditive.comp_sub]
   congr 1
-  · erw [Mod.comap_obj_smul, Functor.mapMod_obj_smul, tensorHom_comp_tensorHom_assoc,
+  · erw [Mod.baseChange_smul, tensorHom_comp_tensorHom_assoc,
       Category.id_comp, pulledEpi_arrow, tensorHom_comp_whiskerRight_assoc, hi,
       ← whiskerRight_comp_tensorHom_assoc, μ_natural_assoc, ← Functor.map_comp]
     rfl
