@@ -62,7 +62,9 @@ theorem hasBoundaryComplexity_comap {f : X ⟶ Spec (.of k)} [SmoothOfRelativeDi
     (hT : IsNodalBoundaryTower D f (𝟙 X) T) :
     (D.comap T.toBase).HasBoundaryComplexity = D.HasBoundaryComplexity := by
   ext q
-  simpa using hT.isClosedPointTower.hasBoundaryComplexity_iff_of_encard f
+  have : Smooth f := SmoothOfRelativeDimension.smooth 2 f
+  have : IsRegular X := IsRegular.of_smooth f
+  simpa using (hT.isClosedPointTower.isRegularPointTower f).hasBoundaryComplexity_iff_of_encard
     (D := D) (B := D.comap T.toBase) (r := 0) (by simpa using hT.encard_boundaryPrimes_comap f) q
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsNodalBoundaryTower

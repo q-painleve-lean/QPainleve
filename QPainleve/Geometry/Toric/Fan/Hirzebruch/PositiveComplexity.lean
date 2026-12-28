@@ -95,7 +95,6 @@ local notation "d[" j "]" => (Basis.repr C) P[prime[j]] (1 : Fin 2)
 
 include hc hD hK A in
 private theorem exists_omitted_fiber_of_quadric_bisection (he : e = 0) (hn : n = 2)
-    (hpos : ¬ D.HasBoundaryComplexity 0)
     (s : ZMod n) (hs : d[s] = 2) :
     let b' := b.reindex (Equiv.swap 0 1)
     let r' := ((Equiv.swap (0 : Fin 4) 1).trans (Equiv.swap 2 3)).trans r
@@ -143,7 +142,12 @@ private theorem exists_omitted_fiber_of_quadric_bisection (he : e = 0) (hn : n =
   · have : IsClosedImmersion y := y.isClosedImmersion_of_comp_eq_id hy
     rw [support_comap] at hx
     exact ⟨j, by simpa only [y.ker_eq_ker_fromSpecResidueField_of_mem_support hx] using hF⟩
-  · exact (hpos hzero).elim
+  · have hcard : D.boundaryPrimes.ncard = 2 := by
+      rw [← Nat.card_coe_set_eq, ← Nat.card_congr (A.boundaryPrimeEquiv hD), Nat.card_zmod, hn]
+    have h := hzero.eq
+    rw [finrank_eq_card_basis (Φ.hirzebruchPicardBasis k₀ b 0 hΦ r hr), Fintype.card_fin,
+      hcard] at h
+    omega
   · rcases hall j with rfl | rfl <;> omega
 
 include hc hD hK A in
@@ -176,7 +180,7 @@ private theorem exists_omitted_fiber_or_hirzebruch_one_bisection (he : 0 ≤ e)
       let r' := ((Equiv.swap (0 : Fin 4) 1).trans (Equiv.swap 2 3)).trans r
       let hr' := quadric_swapped_generators b r hr
       obtain ⟨j, hj⟩ := exists_omitted_fiber_of_quadric_bisection k₀ b hΦ hc r hr hD hK A
-        rfl hn hpos s hs
+        rfl hn s hs
       obtain ⟨hdom, hfiber⟩ := characterRuling_closed_fibers k₀ b' 0 hΦ hc r' hr'
       exact Or.inl ⟨f[b', 0, r', hr'], inferInstance, hdom, hfiber, j, hj⟩
     · exact Or.inr ⟨by omega, s, hs⟩

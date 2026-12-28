@@ -42,11 +42,13 @@ theorem HasBoundaryComplexity.eq {D : X.IdealSheafData} {q : ℤ}
   rw [Module.finrank_eq_of_rank_eq hr, ← Nat.card_coe_set_eq, ← toNat_mk, hn, toNat_natCast]
 
 /-- The complexity, when defined, is unique. -/
+@[grind →]
 theorem HasBoundaryComplexity.unique {D : X.IdealSheafData} {q q' : ℤ}
     (h : D.HasBoundaryComplexity q) (h' : D.HasBoundaryComplexity q') : q = q' :=
   h.eq.trans h'.eq.symm
 
 /-- The exact domain of the numerical invariant. -/
+@[simp]
 theorem exists_hasBoundaryComplexity_iff (D : X.IdealSheafData) :
     (∃ q, D.HasBoundaryComplexity q) ↔
       Module.rank ℤ (Additive (LineBundleClass X)) < ℵ₀ ∧ D.boundaryPrimes.Finite := by

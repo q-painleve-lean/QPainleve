@@ -134,7 +134,9 @@ private theorem finite_picard_and_complexity_of_nodal_elementary_transform
   have hcomp : (hb ≪≫ d).hom ≫ D'.subschemeι = B.subschemeι ≫ U.toBase := by
     rw [Iso.trans_hom, Category.assoc, hd, ← Category.assoc hb.hom, hbi]
     simp [U, toBase_snoc, toBase_nil, Category.assoc]
-  have hcomplex := hU.hasBoundaryComplexity_iff_of_subschemeIso k hD' hB (hb ≪≫ d) hcomp
+  have : IsRegular Y := IsRegular.of_smooth (Y ↘ S)
+  have hcomplex := (hU.isRegularPointTower (Y ↘ S)).hasBoundaryComplexity_iff_of_subschemeIso
+    hD' hB (hb ≪≫ d) hcomp
   have hnodal := hT.hasBoundaryComplexity_comap
   simp only [B, ← Iso.symm_hom e, hasBoundaryComplexity_comap_iso, hasBoundaryComplexity_radical]
     at hcomplex

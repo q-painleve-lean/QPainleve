@@ -257,7 +257,9 @@ theorem internalBlowdown_tower_of_anticanonical_of_iso
     rw [← Category.assoc, hd', Category.assoc]
   have hmap : B'.map T.toBase = B.map (a.hom ≫ T.toBase) := by
     rw [map, ← Scheme.Hom.ker_comp_of_isIso d.inv, hπ, map]
-  have hq := hT.hasBoundaryComplexity_iff_of_subschemeIso k hD hB' e he
+  have : Smooth s := SmoothOfRelativeDimension.smooth 2 _
+  have : IsRegular X := IsRegular.of_smooth s
+  have hq := (hT.isRegularPointTower s).hasBoundaryComplexity_iff_of_subschemeIso hD hB' e he
   dsimp only
   rw [← hmap]
   rw [show B'.HasBoundaryComplexity = _ from hasBoundaryComplexity_comap_iso a.symm B] at hq

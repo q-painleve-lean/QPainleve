@@ -184,7 +184,9 @@ theorem IsClosedPointTower.hasBoundaryComplexity_iff_of_internalBlowupIndices
   have : IsNoetherian Y := T.isNoetherian
   have : IsIntegral Y := hT.isIntegral g[X]
   obtain ⟨hD, hcount⟩ := hT.ncard_boundaryPrimes_add_card_internalBlowupIndices k hB hcan
-  apply hT.hasBoundaryComplexity_iff_of_encard g[X]
+  have : Smooth g[X] := SmoothOfRelativeDimension.smooth 2 _
+  have : IsRegular X := IsRegular.of_smooth g[X]
+  apply (hT.isRegularPointTower g[X]).hasBoundaryComplexity_iff_of_encard
   rw [← hD.finite_boundaryPrimes.cast_ncard_eq, ← hB.finite_boundaryPrimes.cast_ncard_eq,
     ← Nat.cast_add, ← Nat.cast_add, hcount]
 

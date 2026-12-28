@@ -130,12 +130,12 @@ theorem picardMarking_apply (a : Additive (LineBundleClass X) × (Fin n → ℤ)
 
 /-- Each point blowup contributes one independent Picard coordinate, with no
 finiteness or freeness assumption on the initial Picard group. -/
-theorem IsClosedPointTower.rank_picard {T : BlowupTower X n Y} (hT : IsClosedPointTower X T)
-    (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f] :
+theorem IsRegularPointTower.rank_picard [IsRegular X] {T : BlowupTower X n Y}
+    (hT : IsRegularPointTower X T) :
     Module.rank ℤ (Additive (LineBundleClass Y)) =
       Module.rank ℤ (Additive (LineBundleClass X)) + n := by
   let e : ULift.{u + 1} (Fin n → ℤ) ≃ₗ[ℤ] (Fin n → ℤ) := ULift.moduleEquiv
-  rw [← (T.picardMarking hT f).rank_eq,
+  rw [← hT.picardEquiv.toIntLinearEquiv.rank_eq,
     ← ((LinearEquiv.refl ℤ (Additive (LineBundleClass X))).prodCongr e).rank_eq,
     Module.rank_prod_of_hasRankNullity, rank_ulift, rank_fin_fun, Cardinal.lift_natCast]
 

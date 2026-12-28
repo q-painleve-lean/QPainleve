@@ -94,7 +94,8 @@ theorem exists_numbering_of_hasBoundaryComplexity_zero_of_iso
   have : Smooth (X ↘ S) := SmoothOfRelativeDimension.smooth 2 _
   have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ S)
   have hr := (hasBoundaryComplexity_iff.mp hzero').1
-  rw [hT.rank_picard (X ↘ S), Cardinal.add_lt_aleph0_iff] at hr
+  have : IsRegular X := IsRegular.of_smooth (X ↘ S)
+  rw [(hT.isRegularPointTower (X ↘ S)).rank_picard, Cardinal.add_lt_aleph0_iff] at hr
   have hnonneg := (B.map f).exists_nat_hasBoundaryComplexity_of_nodalCycleNumbering hr.1 hD C
   obtain ⟨hz, hnodal, htotal⟩ :=
     hT.isNodalBoundaryTower_of_hasBoundaryComplexity_zero k hB' hN' hzero'

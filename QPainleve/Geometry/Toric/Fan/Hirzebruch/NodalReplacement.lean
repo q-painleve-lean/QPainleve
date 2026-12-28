@@ -81,7 +81,10 @@ private theorem complexity_drop_of_bisection_replacement
   have hproj : (v ≪≫ u).hom ≫ A.subschemeι = B.subschemeι ≫ T[p].toBase := by
     rw [Iso.trans_hom, Category.assoc, hu, reassoc_of% hv, Iso.symm_hom,
       Iso.inv_hom_id_assoc, toBase_snoc, toBase_nil, Category.comp_id]
-  have hdrop := hP.hasBoundaryComplexity_iff_of_subschemeIso k₀ hA (hD.comap a.inv) (v ≪≫ u) hproj
+  have : Smooth (Plane ↘ S) := SmoothOfRelativeDimension.smooth 2 _
+  have := TauCeti.AlgebraicGeometry.IsRegular.of_smooth (Plane ↘ S)
+  have hdrop := (hP.isRegularPointTower (Plane ↘ S)).hasBoundaryComplexity_iff_of_subschemeIso
+    hA (hD.comap a.inv) (v ≪≫ u) hproj
   have hkeep := hT.hasBoundaryComplexity_comap
   simp only [toBase_snoc, toBase_nil, Category.comp_id] at hkeep
   rw [hasBoundaryComplexity_radical, hkeep]
