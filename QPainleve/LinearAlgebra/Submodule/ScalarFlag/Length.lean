@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Submodule.RelativeDimension.Flag
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
+import TauCeti.RingTheory.Spectrum.Prime.FreeLocus
 
-/-! # Relative dimensions of flags with scalar factors -/
+/-! # Dimensions of successive scalar factors -/
 
 public section
 
@@ -22,23 +22,9 @@ variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M] {n : ℕ}
 
 include h
 
-/-- The two endpoints are commensurable even for an infinite-dimensional
-ambient space and repeated scalar values. -/
-theorem commensurable : L.Commensurable P := by
-  rw [← h.first, ← h.last]
-  exact Commensurable.of_flag h.monotone h.finite
-
 /-- The dimension of a scalar factor over a field is its prescribed rank. -/
 theorem finrank_subquotient (i : Fin n) :
-    finrank K ((F i.succ).Subquotient (F i.castSucc)) = d i := by
-  have := h.finite i
-  simpa only [rankAtStalk_eq_finrank_of_free, Pi.natCast_def, Nat.cast_id] using
-    h.rank i (⊥ : PrimeSpectrum K)
-
-/-- The change in relative dimension through the whole flag depends
-only on the multiplicities of its factors. -/
-theorem lengthIndex_eq_sum : lengthIndex P L = ∑ i, (d i : ℤ) := by
-  rw [← h.first, ← h.last, lengthIndex_eq_sum_finrank h.monotone h.finite]
-  simp_rw [h.finrank_subquotient]
+    finrank K ((F i.succ).Subquotient (F i.castSucc)) = d i :=
+  TauCeti.Module.finrank_eq_of_rankAtStalk_eq (funext (h.rank i))
 
 end Submodule.IsScalarFlag
