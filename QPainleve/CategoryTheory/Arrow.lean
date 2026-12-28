@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Comma.Over.Basic
-public import Mathlib.CategoryTheory.Comma.Arrow
 
 import TauCeti.CategoryTheory.Comma.Arrow.Hom
 

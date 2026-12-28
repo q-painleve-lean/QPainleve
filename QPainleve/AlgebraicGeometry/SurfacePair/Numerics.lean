@@ -52,6 +52,25 @@ theorem isNef_iff_nonneg_boundaryClass :
     (topologicalKrullDim_eq_of_smoothOfRelativeDimension (M.surface ↘ S) (n := 2))]
   simp only [← M.mem_range_boundaryPrime_iff, Set.forall_mem_range, hpair]
 
+/-- The total boundary is nef and square zero precisely when its marked sum pairs
+nonnegatively with every component and has square zero. -/
+theorem nef_square_zero_iff :
+    (LineBundleClass.IsNef k (M.surface ↘ S) δ ∧
+      Chow.classIntersectionNumber k M.surface δ δ = 0) ↔
+    (∀ j, 0 ≤ B (∑ i, d i) (d j)) ∧ B (∑ j, d j) (∑ j, d j) = 0 := by
+  have hsq := M.classIntersectionNumber_picardMarking (∑ j, d j) (∑ j, d j)
+  rw [M.picardMarking_sum_boundaryClass, toMul_ofMul] at hsq
+  rw [M.isNef_iff_nonneg_boundaryClass, hsq]
+
+/-- A nef boundary of square zero is orthogonal to all its components in the marking. -/
+theorem sum_boundaryClass_mem_orthogonal
+    (hnef : LineBundleClass.IsNef k (M.surface ↘ S) δ)
+    (hsq : Chow.classIntersectionNumber k M.surface δ δ = 0) :
+    (∑ j, d j) ∈ B.orthogonal (Submodule.span ℤ (Set.range d)) := by
+  rw [← M.picardMarking_mem_boundaryOrthogonal_iff, M.picardMarking_sum_boundaryClass]
+  have h := M.isEffectiveCartier_boundaryIdeal
+  exact (h.effectiveCartierClass_mem_boundaryOrthogonal_iff_of_isNef hnef).mpr hsq
+
 /-- The total reduced boundary is primitive, nef and square zero exactly when
 the sum of the numbered classes satisfies the corresponding Picard lattice tests. -/
 theorem primitive_nef_square_zero_iff :
@@ -59,10 +78,7 @@ theorem primitive_nef_square_zero_iff :
       Chow.classIntersectionNumber k M.surface δ δ = 0) ↔
     IsPrimitive (∑ j, d j) ∧ (∀ j, 0 ≤ B (∑ i, d i) (d j)) ∧
       B (∑ j, d j) (∑ j, d j) = 0 := by
-  have hsq := M.classIntersectionNumber_picardMarking (∑ j, d j) (∑ j, d j)
-  rw [M.picardMarking_sum_boundaryClass, toMul_ofMul] at hsq
-  rw [M.isNef_iff_nonneg_boundaryClass, hsq, ← M.picardMarking_sum_boundaryClass,
-    M.picardMarking.isPrimitive_iff]
+  rw [M.nef_square_zero_iff, ← M.picardMarking_sum_boundaryClass, M.picardMarking.isPrimitive_iff]
 
 /-- Equal numbered classes in a common Picard marking transport primitivity,
 nefness and square zero of the total reduced boundary class. -/

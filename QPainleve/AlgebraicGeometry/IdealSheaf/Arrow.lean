@@ -42,12 +42,24 @@ theorem existsUnique_arrowIso_of_comap_ker (g : A.right.left ≅ B.right.left)
   let e := Arrow.isoMk (Over.isoMk d hov) (Over.isoMk g hover) (by ext1; exact hd)
   exact ⟨e, rfl, fun _ h ↦ Iso.ext (Arrow.right_left_injective h)⟩
 
-private noncomputable def imageArrowIso (C : Arrow (Over S))
+/-- A closed immersion is canonically isomorphic over its ambient scheme to the inclusion
+of the closed subscheme defined by its kernel. -/
+noncomputable def imageArrowIso (C : Arrow (Over S))
     [IsClosedImmersion C.hom.left] :
     C ≅ Arrow.mk (C.hom.left.ker.subschemeι.asOver S) := by
   let i := asIso C.hom.left.toImage
   exact Arrow.isoMk (Over.isoMk i (comp_over C.hom.left.toImage S))
     (Iso.refl _) (by ext1; exact C.hom.left.toImage_imageι.trans (Category.comp_id _).symm)
+
+variable (C : Arrow (Over S)) [IsClosedImmersion C.hom.left]
+
+@[simp]
+theorem imageArrowIso_hom_left_left :
+    (imageArrowIso C).hom.left.left = C.hom.left.toImage := (rfl)
+
+@[simp]
+theorem imageArrowIso_hom_right :
+    (imageArrowIso C).hom.right = 𝟙 C.right := (rfl)
 
 /-- An isomorphism of the two image subschemes as arrows determines a unique
 isomorphism of the given closed immersions with the same ambient map. -/

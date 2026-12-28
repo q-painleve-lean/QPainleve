@@ -10,7 +10,6 @@ public import TauCeti.LinearAlgebra.BilinearForm.Isometry.Basic
 public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.LinearAlgebra.PerfectPairing.Basic
-public import Mathlib.Algebra.Module.Submodule.Equiv
 import Mathlib.Tactic.LinearCombination
 
 /-!

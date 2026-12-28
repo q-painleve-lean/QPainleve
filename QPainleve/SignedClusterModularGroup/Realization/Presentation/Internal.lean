@@ -13,7 +13,6 @@ public import QPainleve.SignedClusterModularGroup.Realization.Tropical
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Curves.Node.Reindex
-import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalBlowup
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Fan.Presentation.Genus

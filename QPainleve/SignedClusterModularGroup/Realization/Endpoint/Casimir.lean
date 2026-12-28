@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.ChargeKernel.Basic
 public import QPainleve.SignedClusterModularGroup.Realization.Endpoint.SelfRealization
 
-import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
+import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.Geometry.Toric.Fan.Presentation.Genus
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
@@ -79,11 +79,8 @@ private theorem sign_eq_one_of_mem_ker_signedOrthogonalRestriction
   let : HasUniqueDiv (Additive (LineBundleClass P.surface)) := .of_isTorsionFree ℤ _
   let : IsAddTorsionFree L := P.picardMarking.injective.isAddTorsionFree
     P.picardMarking.toAddEquiv.toAddMonoidHom
-  have hδ : (∑ j, d j) ∈ orth[H,d] := by
-    rw [← hd, ← P.picardMarking_mem_boundaryOrthogonal_iff,
-      P.picardMarking_sum_boundaryClass]
-    have h := P.isEffectiveCartier_boundaryIdeal
-    exact (h.effectiveCartierClass_mem_boundaryOrthogonal_iff_of_isNef hnef).mpr hsq
+  have hδ := P.sum_boundaryClass_mem_orthogonal hnef hsq
+  rw [hd] at hδ
   have hδ₀ : (∑ j, d j) ≠ 0 := by
     rw [← hd]
     intro hzero

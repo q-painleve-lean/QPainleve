@@ -87,25 +87,12 @@ theorem isEffectiveCartier_boundaryIdeal : P.boundaryIdeal.IsEffectiveCartier :=
 abbrev boundaryLineBundleClass : LineBundleClass P.surface :=
   classOf(P.isEffectiveCartier_boundaryIdeal)
 
-/-- The subscheme cut out by the ideal of a prestable boundary is prestable. -/
-instance prestable_boundaryImage : PrestableFamily (P.boundaryIdeal.subscheme ↘ Spec (.of k)) := by
-  have h : P.boundaryImageIso.hom ≫ (P.boundaryIdeal.subscheme ↘ Spec (.of k)) =
-      (P.boundary ↘ Spec (.of k)) := HomIsOver.comp_over
-  exact (MorphismProperty.cancel_left_of_respectsIso (P := @PrestableFamily)
-    P.boundaryImageIso.hom _).mp (by rw [h]; infer_instance)
-
 /-- The support of a prestable boundary is connected. -/
 theorem isConnected_support_boundaryIdeal :
     _root_.IsConnected (P.boundaryIdeal.support : Set P.surface) := by
   let : ConnectedSpace P.boundaryIdeal.subscheme :=
     GeometricallyConnected.connectedSpace_of_subsingleton (P.boundaryIdeal.subscheme ↘ S)
   simpa only [range_subschemeι] using isConnected_range P.boundaryIdeal.subschemeι.continuous
-
-/-- The subscheme of a prestable boundary is at worst nodal over the ground field. -/
-theorem boundaryIdeal_nodal :
-    AtWorstNodalOfRelativeDimensionOne (P.boundaryIdeal.subschemeι ≫ (P.surface ↘ S)) := by
-  rw [← over_eq_subschemeι_comp]
-  exact PrestableFamily.atWorstNodalOfRelativeDimensionOne
 
 end SurfacePair
 
@@ -118,17 +105,6 @@ open SurfacePair
 variable (M : NumberedSurfacePair k n) {N : NumberedSurfacePair k n}
 
 variable (P : NumberedSurfacePair k n)
-
-/-- The cycle numbering transported to the subscheme cut out by the boundary ideal. -/
-def imageCycle :
-    NodalCycleNumbering (Empty.elim : Empty → (P.boundaryIdeal.subscheme ↘ S).smoothLocus) n :=
-  P.boundaryImageIso.mapNodalCycleNumbering P.cycle
-
-/-- Transport to the boundary subscheme preserves the numbered branches. -/
-@[simp]
-theorem boundaryCycleAction_boundaryImageIso :
-    P.boundaryImageIso.boundaryCycleAction P.cycle (imageCycle P) = 1 := by
-  exact P.boundaryImageIso.boundaryCycleAction_mapNodalCycleNumbering P.cycle
 
 /-- The transported component has the same generic point in the ambient surface. -/
 theorem imageCycle_genericPoint (j : ZMod n) :
@@ -188,24 +164,6 @@ theorem closure_boundaryPrime_inter_of_ne {a b : ZMod n} (hab : a ≠ b) :
       P.imageCycle.ambientNode '' {e | (e = a ∧ b = a + 1) ∨ (e = b ∧ a = b + 1)} := by
   simpa only [boundaryPrime, coe_boundaryPrimeEmbedding] using
     P.imageCycle.closure_boundaryPrime_inter_of_ne P.isEffectiveCartier_boundaryIdeal hab
-
-variable {P} {Q : NumberedSurfacePair k n}
-
-/-- Transport to the image subschemes preserves the entire action on the numbered branches. -/
-@[simp]
-theorem imagePairIso_boundaryAction (e : P.pair ≅ Q.pair) :
-    (imagePairIso e).boundaryCycleAction P.imageCycle Q.imageCycle =
-      (boundaryIso e).boundaryCycleAction P.cycle Q.cycle := by
-  let : (P.boundaryImageIso ≪≫ imagePairIso e).hom.IsOver S :=
-    inferInstanceAs ((P.boundaryImageIso.hom ≫ (imagePairIso e).hom).IsOver S)
-  let : (boundaryIso e ≪≫ Q.boundaryImageIso).hom.IsOver S :=
-    inferInstanceAs (((boundaryIso e).hom ≫ Q.boundaryImageIso.hom).IsOver S)
-  have h := (P.boundaryImageIso ≪≫ imagePairIso e).boundaryCycleAction_congr
-    P.cycle Q.imageCycle _ (boundaryImageIso_trans_imagePairIso e)
-  rwa [Iso.boundaryCycleAction_trans _ _ P.imageCycle,
-    Iso.boundaryCycleAction_trans (boundaryIso e) _ Q.cycle,
-    boundaryCycleAction_boundaryImageIso, boundaryCycleAction_boundaryImageIso, one_mul,
-    mul_one] at h
 
 end NumberedSurfacePair
 

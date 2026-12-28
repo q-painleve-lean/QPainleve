@@ -9,7 +9,7 @@ public import QPainleve.SignedClusterModularGroup.Realization.ChargeKernel.Trans
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
 import QPainleve.Algebra.Cluster.Word.Monomial
-import QPainleve.AlgebraicGeometry.Chow.Nef.Boundary
+import QPainleve.AlgebraicGeometry.SurfacePair.Numerics
 import QPainleve.Geometry.Toric.Fan.Presentation.Genus
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import QPainleve.SignedClusterModularGroup.Realization.Anticanonical
@@ -110,18 +110,6 @@ theorem HasNodalModel.totalBoundaryExponent_mem_chargeKernel
   exact (h.chargeKernelEquiv hd ⟨total[d], hδ⟩).property
 
 end CompleteToricPresentation
-
-private theorem mem_orthogonal_total_boundary
-    {r n : ℕ} [NeZero n] {L : Type} [AddCommGroup L] {H : LinearMap.BilinForm ℤ L} {d : ZMod n → L}
-    (M : MarkedSurface k₀ n H XTor[r]) (hd : M.boundaryClass = d)
-    (hnef : M.boundaryLineBundleClass.IsNef k₀ (M.surface ↘ S))
-    (hsq : Chow.classIntersectionNumber k₀ M.surface
-      M.boundaryLineBundleClass M.boundaryLineBundleClass = 0) :
-    total[d] ∈ orth[H,d] := by
-  rw [← hd, ← M.picardMarking_mem_boundaryOrthogonal_iff,
-    M.picardMarking_sum_boundaryClass]
-  have h := M.isEffectiveCartier_boundaryIdeal
-  exact (h.effectiveCartierClass_mem_boundaryOrthogonal_iff_of_isNef hnef).mpr hsq
 
 namespace GeometricRealization
 
@@ -225,9 +213,9 @@ local notation "Cnil[" P "]" => Path.centerPartialMap k₀ Path.nil P
 local notation "mon[" k "," v "]" =>
   CharacterTorus.monomial k (ofAdd (Finsupp.equivFunOnFinite.symm v))
 
-/-- In two marked toric presentations of primitive nef square-zero anticanonical
-cycles, a connecting word pulls back the target total boundary monomial to the
-source total boundary monomial raised to the inversion sign. Both exponents are
+/-- In two marked toric presentations of nef square-zero anticanonical cycles
+with primitive target boundary, a connecting word pulls the target boundary monomial
+back to the source boundary monomial raised to the inversion sign. Both exponents are
 read from the given presentations, and the formula holds in the independent
 X coordinates over every coefficient field. -/
 theorem xPullback_totalBoundaryExponent_of_presentations
@@ -244,7 +232,6 @@ theorem xPullback_totalBoundaryExponent_of_presentations
     {a₀ a₁ : Point Centers[r]} (ref₁ : Q₁.HasNodalModel a₁ (M₁ a₁))
     (hmark₀ : ∀ c j, (M₀ c).boundaryClass j = d₀ j)
     (hmark₁ : ∀ c j, (M₁ c).boundaryClass j = d₁ j)
-    (hprim₀ : IsPrimitive (Additive.ofMul (M₀ a₀).boundaryLineBundleClass))
     (hprim₁ : IsPrimitive (Additive.ofMul (M₁ a₁).boundaryLineBundleClass))
     (hnef₀ : (M₀ a₀).boundaryLineBundleClass.IsNef k₀ ((M₀ a₀).surface ↘ S))
     (hnef₁ : (M₁ a₁).boundaryLineBundleClass.IsNef k₀ ((M₁ a₁).surface ↘ S))
@@ -256,7 +243,7 @@ theorem xPullback_totalBoundaryExponent_of_presentations
       (mon[k,Q₀.totalBoundaryExponent d₀]) ^ ((-1 : ℤˣ) ^ w.inversionCount : ℤ) := by
   obtain ⟨R, hsign, -, hmodels₁⟩ := exists_realize_signed_word_to_presentation
     w P₀ P₁ Q₀ Q₁ hform₀ hcharge₀ hform₁ hcharge₁ M₀ M₁ models₀ models₁ ref₁
-    hnef₀ hnef₁ hsq₀ hsq₁ hprim₀ hprim₁
+    hnef₀ hnef₁ hsq₀ hsq₁ hprim₁
     d₀ d₁ hmark₀ hmark₁
   have hmodels₀ (c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cw[w,P₀]) :
       Q₀.HasNodalModel (src[Cw[w,P₀],c]) (M₀ (src[Cw[w,P₀],c])) := by
@@ -272,7 +259,8 @@ theorem xPullback_totalBoundaryExponent_of_presentations
       simp only [Scheme.PartialMap.domainTarget_left, Scheme.PartialMap.domainSource_left,
         Path.centerPartialMap_hom, Path.centerIso_nil, Iso.refl_hom, Category.comp_id]
     simpa only [hn, hv] using models₀ v
-  have hδ₁ := mem_orthogonal_total_boundary (M₁ a₁) (funext (hmark₁ a₁)) hnef₁ hsq₁
+  have hδ₁ := (M₁ a₁).sum_boundaryClass_mem_orthogonal hnef₁ hsq₁
+  rw [funext (hmark₁ a₁)] at hδ₁
   have h := R.exponentEquiv_totalBoundaryExponent (w.centerPartialMap_hom (K := k₀) P₀)
     hmark₀ hmark₁ hmodels₀ hmodels₁ hδ₁
   have hx := ref₁.totalBoundaryExponent_mem_chargeKernel Q₁ (funext (hmark₁ a₁)) hδ₁

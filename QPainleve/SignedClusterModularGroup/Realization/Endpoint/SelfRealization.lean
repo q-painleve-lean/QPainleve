@@ -66,6 +66,6 @@ theorem exists_realize_signed_loop
       ∀ c : CenterPoint (U := Centers[r]) (V := Centers[r]) Cw[w,P],
         Q.HasNodalModel (dst(Cw[w,P],c)) (M (dst(Cw[w,P],c))) :=
   exists_realize_signed_word_to_presentation w P P Q Q hform hcharge hform hcharge
-    M M models models hmodel hnef hnef hsq hsq hprim hprim d d hmark hmark
+    M M models models hmodel hnef hnef hsq hsq hprim d d hmark hmark
 
 end QPainleve.SignedClusterModularGroup.GeometricRealization

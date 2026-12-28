@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Data.ZMod.Basic
 public import QPainleve.AlgebraicGeometry.Chow.NodalIntersection
 public import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 public import QPainleve.AlgebraicGeometry.SurfacePair.Classes

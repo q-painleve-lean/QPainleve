@@ -155,7 +155,7 @@ theorem nonempty_picardBaseChange_of_presentations
     Nonempty (PicardBaseChange (M₀ := M₀) (M₁ := M₁) w Cw[w,P₀] hmark₀ hmark₁ Θ₀ Θ₁) := by
   obtain ⟨R, hsign, -, hmodels⟩ := exists_realize_signed_word_to_presentation w P₀ P₁ Q₀ Q₁
     hform₀ hcharge₀ hform₁ hcharge₁ M₀ M₁ models₀ models₁ href₁
-    hnef₀ hnef₁ hsq₀ hsq₁ hprim₀ hprim₁ d₀ d₁ hmark₀ hmark₁
+    hnef₀ hnef₁ hsq₀ hsq₁ hprim₁ d₀ d₁ hmark₀ hmark₁
   let := Q₁.complete.nonempty_cones
   let := Q₁.prestable
   let := Q₁.neZero

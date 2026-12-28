@@ -235,13 +235,10 @@ theorem boundaryClass_eq_of_range_numberedBoundaryRays_eq
   rw [Iso.symm_hom, Iso.symm_hom, he, hf] at hclass
   rw [← p.marked_pullback, ← q.marked_pullback, P.picardMarking_boundaryClass,
     Q.picardMarking_boundaryClass]
-  convert hclass using 4 <;> simp only [toMul_ofMul]
-  all_goals
-    apply congrArg LineBundleClass.primeDivisorClass
-    apply Subtype.ext
-    simp only [NumberedSurfacePair.coe_boundaryPrime,
-      Scheme.NodalCycleNumbering.boundaryPrimeEquiv_apply_val,
-      NumberedSurfacePair.imageCycle_genericPoint]
+  rw [← P.boundaryPrimeEmbedding_imageCycle, ← Q.boundaryPrimeEmbedding_imageCycle,
+    toMul_ofMul, toMul_ofMul]
+  convert hclass using 4 <;> exact congrArg LineBundleClass.primeDivisorClass
+    (Subtype.ext (Scheme.IdealSheafData.coe_boundaryPrimeEmbedding _ _))
 
 end ContractedToricFiber
 

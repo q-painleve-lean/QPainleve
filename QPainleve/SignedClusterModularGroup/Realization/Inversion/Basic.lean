@@ -54,9 +54,9 @@ def invert (M : MarkedSurface k n B XTor) (E : SkewExchangeMatrix ι) :
       ((Generator.invert.toStep E).toPath.xRationalMap k) (.refl B) (.sr 0) :=
   { iso := Iso.refl M.pair
     picard_eq a := by
+      have h := (compEvaluation M invX).picard_eq a
+      rw [compEvaluation_iso] at h
       rw [MarkedSurface.invert_picardMarking]
-      have h := (refl M).picard_eq a
-      rw [refl_iso] at h
       exact h
     boundaryAction_eq := by
       change (SurfacePair.boundaryIso (Iso.refl M.pair)).boundaryCycleAction
@@ -64,10 +64,9 @@ def invert (M : MarkedSurface k n B XTor) (E : SkewExchangeMatrix ι) :
       simp
     evaluation_eq := by
       rw [Quiver.Path.xRationalMap_invert]
-      obtain ⟨h, he⟩ := M.evaluation.compOfDefined_toRationalMap invX
-      refine ⟨h, he.trans ?_⟩
-      erw [SurfacePair.surfaceIso_refl (M := M.toSurfacePair)]
-      exact (RationalMap.id_comp (M.evaluation.compHom invX)).symm }
+      have h := (compEvaluation M invX).evaluation_eq
+      rw [compEvaluation_iso] at h
+      exact h }
 
 @[simp]
 theorem invert_iso (M : MarkedSurface k n B XTor) (E : SkewExchangeMatrix ι) :
