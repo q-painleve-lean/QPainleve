@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Evaluation
 public import QPainleve.AlgebraicGeometry.Modules.Twist.Family
+import TauCeti.CategoryTheory.Subobject.Image
 
 /-!
 # Integral quantum torus of a torsor
@@ -67,6 +68,12 @@ def normalized : 𝟙_ Y.Modules ⟶ A := ev.inv ≫ ι m
 
 /-- Normalization includes the section evaluating to one in its homogeneous summand. -/
 theorem normalized_def : normalized o hN χ hJ hZ q P m ev = ev.inv ≫ ι m := by rfl
+
+/-- Normalization preserves the image of the homogeneous summand. -/
+@[simp] theorem imageSubobject_normalized :
+    Limits.imageSubobject (normalized o hN χ hJ hZ q P m ev) = Limits.imageSubobject (ι m) := by
+  rw [normalized_def]
+  exact CategoryTheory.imageSubobject_comp_eq_of_epi ev.inv _
 
 /-- The local monomial in the frame given by the chosen origin. -/
 def monomial : (pullback T.hom).obj (𝟙_ Y.Modules) ⟶ (pullback T.hom).obj A :=

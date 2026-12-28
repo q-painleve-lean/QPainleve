@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Monoidal.Discrete
 public import QPainleve.AlgebraicGeometry.LineBundle.Weight.Multiplication
 import QPainleve.AlgebraicGeometry.LineBundle.Frame.Coherence
 

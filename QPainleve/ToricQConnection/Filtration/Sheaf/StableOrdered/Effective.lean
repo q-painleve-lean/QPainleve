@@ -52,8 +52,7 @@ stability. The lifts of the given identifications are unique on the
 chosen realization of the quasicoherent sheaf. -/
 theorem effective
     (hg : ∀ X : Ordered j w b t d, ∀ i r, isVectorBundleOfRank Y (∑ z, d i z)
-      (Limits.cokernel (Subobject.ofLE _ _
-        (X.property.steps.antitone i (Int.le_add_one (le_refl r))))))
+      (Ordered.grade X i r))
     (Z : LocalStructures (RayIndex n) Unit B Δ)
     (hZ : ∀ l, Q[l] (Z l).labelled) (h : HasDescentStructure a Z) :
     ∃ (M : QuasicoherentSheaf Y) (v : (qcohPseudofunctor.toDescentData f).obj M ≅ Δ),
