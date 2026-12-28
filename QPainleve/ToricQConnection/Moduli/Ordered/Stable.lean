@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Diagram.Projection
-public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Diagram.Transitions
+public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Diagram.Normalization
 public import QPainleve.ToricQConnection.Moduli.Ordered.Normalization
 public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Tower
 
