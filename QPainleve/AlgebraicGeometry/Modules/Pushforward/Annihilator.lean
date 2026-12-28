@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward
 public import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 public import TauCeti.AlgebraicGeometry.LineBundle.Affine.Basic
 
@@ -27,13 +28,14 @@ annihilator on each affine open recovers the full kernel ideal. -/
 theorem annihilator_sections_pushforward_eq_ker (U : Y.affineOpens)
     [FaithfulSMul Γ(X, f ⁻¹ᵁ U.val) Γ(M, f ⁻¹ᵁ U.val)] :
     Module.annihilator Γ(Y, U) Γ((pushforward f).obj M, U) = f.ker.ideal U := by
-  refine le_antisymm ?_ (f.ker_ideal_le_annihilator_pushforward M U)
-  rw [f.ker_apply]
-  intro r hr
-  apply RingHom.mem_ker.mpr
-  refine FaithfulSMul.eq_of_smul_eq_smul (α := Γ(M, f ⁻¹ᵁ U.val)) fun x ↦ ?_
-  rw [zero_smul]
-  exact Module.mem_annihilator.mp hr x
+  let alg := (f.app U.val).hom.toAlgebra
+  let mod := Module.compHom Γ(M, f ⁻¹ᵁ U.val) (f.app U.val).hom
+  have tower : IsScalarTower Γ(Y, U) Γ(X, f ⁻¹ᵁ U.val) Γ(M, f ⁻¹ᵁ U.val) :=
+    IsScalarTower.of_compHom _ _ _
+  change Module.annihilator Γ(Y, U) Γ(M, f ⁻¹ᵁ U.val) = f.ker.ideal U
+  rw [f.ker_apply, ← Module.comap_annihilator (R := Γ(X, f ⁻¹ᵁ U.val)),
+    Module.annihilator_eq_bot.mpr inferInstance, RingHom.ker_eq_comap_bot]
+  rfl
 
 /-- An isomorphism to a second direct image forces containment of
 scheme-theoretic images. Only the first module needs faithful sections. -/
@@ -67,5 +69,18 @@ theorem ker_le_of_iso_pushforward_line (f : X ⟶ Y) [IsAffineHom f]
   refine f.ker_le_of_iso_pushforward L.obj g (fun U ↦ ?_) e
   have := L.invertible_sections_of_isAffineOpen (U.property.preimage f)
   infer_instance
+
+/-- When a module is supported on a closed section, its representing
+module there can be taken to be its direct image on the base. -/
+theorem exists_iso_pushforward_section_iff {S : Scheme.{u}} (f : X ⟶ S)
+    (s : SplitEpi f) [IsClosedImmersion s.section_]
+    (M : X.Modules) [M.IsQuasicoherent]
+    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M, U)) :
+    Nonempty (M ≅ (pushforward s.section_).obj ((pushforward f).obj M)) ↔
+      s.section_.ker ≤ M.annihilator hM := by
+  refine ⟨fun ⟨e⟩ ↦ ker_le_annihilator_of_iso_pushforward hM _ e, fun h ↦ ?_⟩
+  obtain ⟨N, ⟨e⟩⟩ := (exists_iso_pushforward_iff_ker_le_annihilator hM s.section_).mpr h
+  let d := (pushforward f).mapIso e ≪≫ (pushforwardSectionIso f s).app N
+  exact ⟨e ≪≫ (pushforward s.section_).mapIso d.symm⟩
 
 end AlgebraicGeometry.Scheme.Hom

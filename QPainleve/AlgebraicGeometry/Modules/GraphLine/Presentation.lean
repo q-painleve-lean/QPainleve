@@ -21,18 +21,6 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- When a module is supported on a closed section, its representing
-module there can be taken to be its direct image on the base. -/
-theorem exists_iso_pushforward_section_iff (s : SplitEpi f) [IsClosedImmersion s.section_]
-    (M : X.Modules) [M.IsQuasicoherent]
-    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M, U)) :
-    Nonempty (M ≅ (pushforward s.section_).obj ((pushforward f).obj M)) ↔
-      s.section_.ker ≤ M.annihilator hM := by
-  refine ⟨fun ⟨e⟩ ↦ ker_le_annihilator_of_iso_pushforward hM _ e, fun h ↦ ?_⟩
-  obtain ⟨N, ⟨e⟩⟩ := (exists_iso_pushforward_iff_ker_le_annihilator hM s.section_).mpr h
-  let d := (pushforward f).mapIso e ≪≫ (pushforwardSectionIso f s).app N
-  exact ⟨e ≪≫ (pushforward s.section_).mapIso d.symm⟩
-
 /-- Canonical section associated to an invertible direct image with
 affine scheme-theoretic support, together with the recovery of the sheaf. -/
 theorem exists_section_of_invertible_pushforward (M : X.Modules) [M.IsQuasicoherent]

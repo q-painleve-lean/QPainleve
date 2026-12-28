@@ -30,6 +30,14 @@ def graphLineProperty : ObjectProperty (Core X.Modules) := fun M ↦
     IsAffineHom ((M.of.annihilator hM).subschemeι ≫ f) ∧
       SheafOfModules.isInvertible S ((pushforward f).obj M.of)
 
+/-- Membership is equivalent to finite type quasi-coherence, affine support
+over the base and invertibility of the direct image. -/
+theorem graphLineProperty_iff (M : Core X.Modules) : f.graphLineProperty M ↔
+    ∃ (_ : M.of.IsQuasicoherent)
+      (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M.of, U)),
+      IsAffineHom ((M.of.annihilator hM).subschemeι ≫ f) ∧
+        SheafOfModules.isInvertible S ((pushforward f).obj M.of) := by rfl
+
 /-- From affine support and a line on the base one recovers a graph
 presentation, even without separatedness of the ambient morphism. -/
 theorem graphLineProperty_le_essImage : f.graphLineProperty ≤ f.graphLine.essImage := by

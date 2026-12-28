@@ -54,15 +54,19 @@ def graphLineEquivInverseSndIso :
 
 /-- The first coordinate of the inverse has exactly the annihilator
 of the given sheaf as its ideal. -/
-theorem graphLineEquiv_inverse_ker (M : f.graphLineProperty.FullSubcategory)
-    [M.obj.of.IsQuasicoherent]
-    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M.obj.of, U)) :
-    (f.graphLineEquiv.inverse.obj M).1.as.section_.ker = M.obj.of.annihilator hM := by
+theorem graphLineEquiv_inverse_ker (M : f.graphLineProperty.FullSubcategory) :
+    let h := (f.graphLineProperty_iff M.obj).mp M.property
+    letI _hQ := h.choose
+    (f.graphLineEquiv.inverse.obj M).1.as.section_.ker =
+      M.obj.of.annihilator h.choose_spec.choose := by
+  let h := (f.graphLineProperty_iff M.obj).mp M.property
+  have hQ := h.choose
   let p := f.graphLineEquiv.inverse.obj M
   let e : (pushforward p.1.as.section_).obj p.2.of.obj ≅ M.obj.of :=
     (eqToIso (graphLine_obj_of f p)).symm ≪≫
       (f.graphLineEquiv.counitIso.hom.app M).hom.iso
   have := p.1.as.section_.isClosedImmersion_of_comp_eq_id p.1.as.id
-  exact (p.1.as.section_.annihilator_eq_ker_of_iso_pushforward_line p.2.of hM e.symm).symm
+  exact (p.1.as.section_.annihilator_eq_ker_of_iso_pushforward_line
+    p.2.of h.choose_spec.choose e.symm).symm
 
 end AlgebraicGeometry.Scheme.Hom

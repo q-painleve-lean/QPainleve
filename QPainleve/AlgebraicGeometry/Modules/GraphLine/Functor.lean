@@ -43,21 +43,14 @@ def graphLine : Discrete (SplitEpi f) × Core (InvertibleSheaf S) ⥤ Core X.Mod
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl
 
-/-- Projection splits the direct image along a section. -/
-def pushforwardSectionIso (s : SplitEpi f) :
-    pushforward s.section_ ⋙ pushforward f ≅ 𝟭 S.Modules :=
-  pushforwardComp s.section_ f ≪≫ pushforwardCongr s.id ≪≫ pushforwardId S
-
 /-- On graph lines, projection recovers the line functorially. -/
 def graphLinePushforwardIso :
     graphLine f ⋙ (pushforward f).core ≅
       CategoryTheory.Prod.snd _ _ ⋙ (SheafOfModules.isInvertible S).ι.core := by
   unfold graphLine
   refine Functor.uncurryDiscreteCompIso _ _ _ fun s ↦ ?_
-  refine NatIso.ofComponents (fun L ↦ Core.isoMk ((pushforwardSectionIso f s).app L.of.obj)) ?_
-  intro L N a
-  apply Core.hom_ext
-  exact (pushforwardSectionIso f s).hom.naturality a.iso.hom.hom
+  exact (Functor.isoWhiskerLeft (SheafOfModules.isInvertible S).ι
+    (pushforwardSectionIso f s)).core
 
 @[simp] theorem graphLinePushforwardIso_hom_app_iso
     (p : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
@@ -70,13 +63,13 @@ def graphLinePushforwardIso :
   simp only [graphLinePushforwardIso, id, Functor.uncurryDiscreteCompIso_hom_app]
   rfl
 
-variable [IsSeparated f]
-
 instance graphLine_faithful : (graphLine f).Faithful := by
-  have (s : SplitEpi f) : IsClosedImmersion s.section_ :=
-    s.section_.isClosedImmersion_of_comp_eq_id s.id
-  unfold graphLine
-  infer_instance
+  have sndFaithful :
+      (CategoryTheory.Prod.snd (Discrete (SplitEpi f)) (Core (InvertibleSheaf S))).Faithful :=
+    ⟨fun h ↦ Prod.hom_ext (Subsingleton.elim _ _) h⟩
+  exact Functor.Faithful.of_comp_iso (graphLinePushforwardIso f)
+
+variable [IsSeparated f]
 
 instance graphLine_full : (graphLine f).Full := by
   have (s : SplitEpi f) : IsClosedImmersion s.section_ :=

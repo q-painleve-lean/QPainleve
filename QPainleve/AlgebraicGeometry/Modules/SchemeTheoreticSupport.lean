@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.FiniteType
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-! # Faithfulness on the scheme-theoretic support -/
 
@@ -41,13 +42,8 @@ theorem annihilator_eq_bot_of_iso_pushforward (i : Z ⟶ X) [IsClosedImmersion i
     rw [hi]
     exact ker_le_annihilator_of_iso_pushforward hM _ <|
       e ≪≫ (pushforward i).mapIso a ≪≫ (pushforwardComp j i).app P
-  let l := IsClosedImmersion.lift (j ≫ i) i h
-  have hl : l ≫ j = 𝟙 Z := by
-    rw [← cancel_mono i, Category.assoc, Category.id_comp]
-    exact IsClosedImmersion.lift_fac _ _ _
-  have : IsIso j := ⟨l, by rw [← cancel_mono j, Category.assoc, hl, Category.comp_id,
-    Category.id_comp], hl⟩
-  exact (IdealSheafData.ker_subschemeι _).symm.trans j.ker_eq_bot_of_isIso
+  simpa only [j, pow_one, IdealSheafData.ker_subschemeι] using
+    Scheme.Hom.ker_pow_eq_bot_of_ker_comp_pow_le j i (m := 1) (by simpa only [pow_one] using h)
 
 /-- On every affine open of its scheme-theoretic support, the sections
 of the restricted module have faithful scalar action. -/
