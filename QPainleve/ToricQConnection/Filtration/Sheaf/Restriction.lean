@@ -89,6 +89,12 @@ namespace Filtered
 @[simp] theorem restrictEquivalence_map_iso {X Z : Filtered j w q c d e} (f : X ⟶ Z) :
     ((R).functor.map f).hom.iso = (Mod.comap a.hom).mapIso f.hom.iso := by rfl
 
+/-- Keeping every step also keeps its intersection at every multi-index. -/
+@[simp] theorem restrictEquivalence_window (X : Filtered j w q c d e) (t : I → ℤ) :
+    window ((R).functor.obj X) t = window X t := by
+  simp only [window_eq_iInf, restrictEquivalence_step]
+  rfl
+
 /-- The inverse restricts the action along the inverse algebra map. -/
 @[simp] theorem restrictEquivalence_inverse_module (X : Filtered k w q b d e) :
     ((R).inverse.obj X).obj.W = (Mod.comap a.inv).obj X.obj.W := by rfl
@@ -100,6 +106,12 @@ namespace Filtered
 /-- The inverse functor restricts isomorphisms along the inverse algebra map. -/
 @[simp] theorem restrictEquivalence_inverse_map_iso {X Z : Filtered k w q b d e} (f : X ⟶ Z) :
     ((R).inverse.map f).hom.iso = (Mod.comap a.inv).mapIso f.hom.iso := by rfl
+
+/-- Keeping every step also keeps its intersection at every multi-index. -/
+@[simp] theorem restrictEquivalence_inverse_window (X : Filtered k w q b d e) (t : I → ℤ) :
+    window ((R).inverse.obj X) t = window X t := by
+  simp only [window_eq_iInf, restrictEquivalence_inverse_step]
+  rfl
 
 end Filtered
 

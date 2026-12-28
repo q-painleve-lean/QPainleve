@@ -56,6 +56,20 @@ instance : Groupoid (Labelled I G B) where
   inv_comp f := Arrow.ext (by simp)
   comp_inv f := Arrow.ext (by simp)
 
+variable {X Z V : Labelled I G B}
+
+/-- Two arrows agree when they induce the same module isomorphism. -/
+@[ext] theorem hom_ext {f g : X ⟶ Z} (h : f.iso = g.iso) : f = g := Arrow.ext h
+
+@[simp] theorem id_iso (X : Labelled I G B) : (𝟙 X : X ⟶ X).iso = Iso.refl _ := by rfl
+
+@[simp] theorem comp_iso (f : X ⟶ Z) (g : Z ⟶ V) :
+    (f ≫ g).iso = f.iso ≪≫ g.iso := by rfl
+
+@[simp] theorem inv_iso (f : X ⟶ Z) : (CategoryTheory.inv f).iso = f.iso.symm := by
+  rw [← Groupoid.inv_eq_inv]
+  rfl
+
 /-- Forget all steps and retain the underlying module. -/
 @[expose, simps! obj map]
 def forget : Labelled I G B ⥤ Mod C B where

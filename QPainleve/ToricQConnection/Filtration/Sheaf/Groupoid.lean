@@ -117,6 +117,13 @@ theorem window_rank (V : Filtered j w q c d e) {t : I → ℤ} (ht : 0 < e - t �
     isVectorBundleOfRank Y (e - t ⬝ᵥ d).toNat (window V t : Y.Modules) :=
   (allWindows_iff.mp V.property.2 t).fixedRank ht
 
+/-- Any intersection with negative Euler characteristic vanishes. -/
+theorem window_eq_bot (V : Filtered j w q c d e) {t : I → ℤ} (ht : e - t ⬝ᵥ d < 0) :
+    window V t = ⊥ := by
+  have h := (allWindows_iff.mp V.property.2 t).vanish ht (𝟙 Y)
+  apply_fun Subobject.mapIsoToOrderIso ((pullbackId Y).app V.obj.W.X) at h
+  simpa only [OrderIso.map_iInf, pulled_id, OrderIso.map_bot, window_eq_iInf] using h
+
 end Filtered
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

@@ -107,29 +107,6 @@ theorem actionImage_restrict {L K : Y.Modules} {j : L ⟶ A} {i : K ⟶ B}
 
 end
 
-variable {B : T.Modules} [MonObj B] (a : B ⟶ (pullback f).obj A) [IsMonHom a]
-
-local notation "R" => Functor.obj (Mod.comap a) W'
-
-/-- After pullback and restriction of scalars, the homogeneous image is the
-prescribed step whenever the new weight sheaf maps onto the pulled back one. -/
-theorem homogeneous_comap {L : Y.Modules} {j : L ⟶ A} {U V : Subobject W.X}
-    (h : actionImage W j U = V) {K : T.Modules} {i : K ⟶ B}
-    (p : K ⟶ (F).obj L) [Epi p] (hp : i ≫ a = p ≫ (F).map j) :
-    actionImage R i (pulled f U) = pulled f V := by
-  exact (actionImage_restrict (W') a p hp (pulled f U)).trans
-    ((actionImage_map f W j U).trans (congrArg (pulled f) h))
-
-/-- Restriction of scalars preserves the pulled back scalar condition when
-the new distinguished section corresponds to the old one. -/
-theorem scalar_comap {c : 𝟙_ Y.Modules ⟶ A} {r : Γ(Y, ⊤)} {U V : Subobject W.X}
-    (h : V.Factors (U.arrow ≫ (operator W c - W.X.globalSectionsSmul r)))
-    {b : 𝟙_ T.Modules ⟶ B} (hb : b ≫ a = ε F ≫ (F).map c) :
-    (pulled f V).Factors ((pulled f U).arrow ≫
-      (operator R b - (R).X.globalSectionsSmul (f.appTop r))) := by
-  rw [operator_restrict, hb]
-  exact scalar f W h
-
 /-- Rescaling a section rescales its action. -/
 theorem operator_smul (c : 𝟙_ Y.Modules ⟶ A) (r : Γ(Y, ⊤)) :
     operator W (globalSectionsSmul _ r ≫ c) = W.X.globalSectionsSmul r ≫ operator W c := by

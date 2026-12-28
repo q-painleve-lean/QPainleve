@@ -75,6 +75,12 @@ local notation "R" => transport o hN χ hJ hZ q e d k h
   erw [Filtration.Filtered.restrictEquivalence_map_iso]
   rfl
 
+/-- Keeping every step also keeps its intersection at every multi-index. -/
+@[simp] theorem transport_window (X : FQ) (t : I → ℤ) :
+    Filtration.Filtered.window ((R).functor.obj X) t = Filtration.Filtered.window X t := by
+  simp only [Filtration.Filtered.window_eq_iInf, transport_step]
+  rfl
+
 /-- The inverse transport uses the inverse map of algebras. -/
 @[simp] theorem transport_inverse_module (X : FP) :
     ((R).inverse.obj X).obj.W = (Mod.comap (Φ).inv.hom).obj X.obj.W := by
@@ -93,6 +99,12 @@ local notation "R" => transport o hN χ hJ hZ q e d k h
     ((R).inverse.map f).hom.iso.hom.hom = f.hom.iso.hom.hom := by
   dsimp only [transport]
   erw [Filtration.Filtered.restrictEquivalence_inverse_map_iso]
+  rfl
+
+/-- Keeping every step also keeps its intersection at every multi-index. -/
+@[simp] theorem transport_inverse_window (X : FP) (t : I → ℤ) :
+    Filtration.Filtered.window ((R).inverse.obj X) t = Filtration.Filtered.window X t := by
+  simp only [Filtration.Filtered.window_eq_iInf, transport_inverse_step]
   rfl
 
 end QPainleve.ToricQConnection.FilteredFibre

@@ -24,15 +24,15 @@ namespace AlgebraicGeometry.Scheme.Modules.Filtration
 
 universe u
 
-variable {Y T : Scheme.{u}} {I : Type*} {A : Y.Modules} [MonObj A] {B : T.Modules} [MonObj B]
-    (f : T ⟶ Y) (a : B ⟶ (pullback f).obj A) [IsMonHom a]
+variable {Y T : Scheme.{u}} {I : Type*} {A : Y.Modules} [MonObj A]
+    (f : T ⟶ Y)
 
-/-- Pull back a module with its labelled steps, then restrict scalars. -/
+/-- Pull back a module with its labelled steps. -/
 @[expose, simps! obj_W obj_step map_iso]
-def pullLabelled {G : Type*} : Labelled I G A ⥤ Labelled I G B where
-  obj X := ⟨(Mod.comap a).obj (((pullback f).mapMod A).obj X.W),
+def pullLabelled {G : Type*} : Labelled I G A ⥤ Labelled I G ((pullback f).obj A) where
+  obj X := ⟨((pullback f).mapMod A).obj X.W,
     fun i n ↦ pulled f (X.step i n)⟩
-  map g := ⟨(Mod.comap a).mapIso (((pullback f).mapMod A).mapIso g.iso),
+  map g := ⟨((pullback f).mapMod A).mapIso g.iso,
     fun i n ↦ (pulled_mapIso f ((Mod.forget A).mapIso g.iso) _).symm.trans
       (congrArg (pulled f) (g.map_step i n))⟩
   map_id X := Labelled.Arrow.ext (Iso.ext (Mod.hom_ext _ _ ((pullback f).map_id X.W.X)))
