@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Image
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Comap
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Descent
 

@@ -8,7 +8,6 @@ module
 public import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.Pseudofunctor
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Diagram
 public import QPainleve.ToricQConnection.Filtration.Sheaf.BaseChange
-public import Mathlib.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
 
 /-!
 # Filtered modules over a diagram of schemes
@@ -33,13 +32,6 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{u}}
     (A : Pseudofunctor.MonoidFamily (overDiagram S)) {I D : Type*} {X Y : C}
 
 local notation "O" X:arg => LocallyDiscrete.mk (op X)
-
-/-- The algebra of scalars over a scheme of the diagram. -/
-abbrev algebraAt (X : C) : Mon (S.obj X).Modules := A.obj (O X)
-
-/-- The comparison of scalars for a morphism in the diagram. -/
-abbrev algebraMap (f : X ⟶ Y) : algebraAt A X ⟶ (pullback (S.map f)).mapMon.obj (algebraAt A Y) :=
-  A.map f.op.toLoc
 
 /-- Generator families and boundary sections varying with the base. -/
 @[ext] structure Diagram (I D : Type*) where

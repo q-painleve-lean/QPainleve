@@ -64,9 +64,7 @@ theorem forget_app_toFunctor (X : LocallyDiscrete Cᵒᵖ) :
     ((E.forget.{u,v} w d e).app (O X)).toFunctor.map a =
       eqToHom (E.forget_app_obj.{u,v} w d e M) ≫ a.hom.iso.hom ≫
         eqToHom (E.forget_app_obj.{u,v} w d e N).symm := by
-  have h := (eqToHom (E.forget_app_toFunctor.{u,v} w d e (O X))).naturality a
-  erw [eqToHom_app, eqToHom_app] at h
-  exact (comp_eqToHom_iff _ _ _).mp h
+  exact Functor.congr_hom (E.forget_app_toFunctor.{u,v} w d e (O X)) a
 
 @[simp] theorem forget_naturality_hom_app (f : X ⟶ Y) (M : F Y) :
     (((E.forget.{u,v} w d e).naturality f.op.toLoc).hom.toNatTrans.app M).hom =

@@ -29,8 +29,11 @@ namespace CategoryTheory.Pseudofunctor.MonoidFamily
 variable {B : Type*} [Category* B] {F : LocallyDiscrete B ⥤ᵖ Cat.{v, u}}
     [∀ X, MonoidalCategory (F.obj X)]
     [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.LaxMonoidal]
-    [∀ X, HasImages (F.obj X)]
     (A : MonoidFamily F) (I G : Type*) {X Y Z : LocallyDiscrete B}
+
+section
+
+variable [HasImages (F.obj Y)]
 
 /-- Reindex modules and carry all labelled subobjects to pullback images. -/
 @[expose] def labelledMap (f : X ⟶ Y) :
@@ -51,7 +54,13 @@ variable {I G}
 @[simp] theorem labelledMap_map_iso (f : X ⟶ Y) {M N : Labelled I G (A.obj X).X} (g : M ⟶ N) :
     ((A.labelledMap I G f).map g).iso = (A.reindex f).mapIso g.iso := by rfl
 
+end
+
 variable [F.HasMonoidalComparisons]
+
+section
+
+variable {I G} [HasImages (F.obj X)]
 
 private theorem id_step (M : Labelled I G (A.obj X).X) (i : I) (n : G) :
     Subobject.mapIsoToOrderIso ((Mod.forget _).mapIso ((A.reindexId X).app M.W))
@@ -67,7 +76,7 @@ private theorem id_step (M : Labelled I G (A.obj X).X) (i : I) (n : G) :
 variable (I G)
 
 /-- The unit comparison of reindexing lifts to the labelled groupoids. -/
-def labelledId (X : LocallyDiscrete B) : A.labelledMap I G (𝟙 X) ≅ 𝟭 _ :=
+def labelledId (X : LocallyDiscrete B) [HasImages (F.obj X)] : A.labelledMap I G (𝟙 X) ≅ 𝟭 _ :=
   NatIso.ofComponents (fun M ↦ (Groupoid.isoEquivHom _ _).symm
     ⟨(A.reindexId X).app M.W, A.id_step M⟩)
     (fun f ↦ Labelled.Arrow.ext (Iso.ext ((A.reindexId X).hom.naturality f.iso.hom)))
@@ -80,10 +89,13 @@ variable {I G}
 @[simp] theorem labelledId_inv_app_iso (M : Labelled I G (A.obj X).X) :
     ((A.labelledId I G X).inv.app M).iso = ((A.reindexId X).app M.W).symm := by rfl
 
-variable [∀ X, Balanced (F.obj X)] [∀ X, HasEqualizers (F.obj X)]
-    [∀ {X Y} (f : X ⟶ Y), (F.map f).toFunctor.PreservesEpimorphisms]
+end
 
-private theorem comp_step (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g = k)
+variable {I G} [HasImages (F.obj Y)] [HasImages (F.obj Z)]
+    [HasEqualizers (F.obj Y)] [HasEqualizers (F.obj Z)] [Balanced (F.obj Z)]
+
+private theorem comp_step (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
+    (w : f ≫ g = k) [(F.map g).toFunctor.PreservesEpimorphisms]
     (M : Labelled I G (A.obj X).X) (i : I) (n : G) :
     Subobject.mapIsoToOrderIso ((Mod.forget _).mapIso ((A.reindexComp f g k w).app M.W))
       (((A.labelledMap I G k).obj M).step i n) =
@@ -98,7 +110,8 @@ private theorem comp_step (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g
 variable (I G)
 
 /-- The composition comparison lifts to all labelled steps. -/
-def labelledComp (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g = k) :
+def labelledComp (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
+    (w : f ≫ g = k) [(F.map g).toFunctor.PreservesEpimorphisms] :
     A.labelledMap I G k ≅ A.labelledMap I G f ⋙ A.labelledMap I G g :=
   NatIso.ofComponents (fun M ↦ (Groupoid.isoEquivHom _ _).symm
     ⟨(A.reindexComp f g k w).app M.W, A.comp_step f g k w M⟩)
@@ -107,11 +120,13 @@ def labelledComp (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g = k) :
 variable {I G}
 
 @[simp] theorem labelledComp_hom_app_iso (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
-    (w : f ≫ g = k) (M : Labelled I G (A.obj X).X) :
+    (w : f ≫ g = k) [(F.map g).toFunctor.PreservesEpimorphisms]
+    (M : Labelled I G (A.obj X).X) :
     ((A.labelledComp I G f g k w).hom.app M).iso = (A.reindexComp f g k w).app M.W := by rfl
 
 @[simp] theorem labelledComp_inv_app_iso (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z)
-    (w : f ≫ g = k) (M : Labelled I G (A.obj X).X) :
+    (w : f ≫ g = k) [(F.map g).toFunctor.PreservesEpimorphisms]
+    (M : Labelled I G (A.obj X).X) :
     ((A.labelledComp I G f g k w).inv.app M).iso =
       ((A.reindexComp f g k w).app M.W).symm := by rfl
 

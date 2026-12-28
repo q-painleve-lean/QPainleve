@@ -79,15 +79,13 @@ constant. The ambient module is assumed quasi-coherent. -/
 theorem filteredAt_iff_forall_baseChange [Fintype I] (d : I → ℤ) (e : ℤ) :
     filteredAt j w q c d e X ↔ ∀ l,
       filteredAt (k l) w (r l) (b l) d e
-        ⟨(Mod.comap (a l)).obj (((pullback (f l)).mapMod A).obj X.W),
-          fun i n ↦ pulled (f l) (X.step i n)⟩ := by
+        (((pullback (f l)).mapLabelled ⋙ Labelled.restrict (a l)).obj X) := by
   simp only [filteredAt_iff]
   rw [compatible_iff_forall_baseChange f hf a p hp hq hc w X, allWindows_iff_forall_pulled f hf,
     ← forall_and]
-  refine forall_congr' fun l ↦ ?_
-  change Compatible (k l) w (r l) (b l)
-    ⟨(Mod.comap (a l)).obj (((pullback (f l)).mapMod A).obj X.W),
-      ((pullback (f l)).mapLabelled.obj X).step⟩ ∧ _ ↔ _
+  refine forall_congr' fun l ↦ and_congr_right fun _ ↦ ?_
+  change AllWindows e d (fun i n ↦ pulled (f l) (X.step i n)) ↔
+    AllWindows e d ((pullback (f l)).mapLabelled.obj X).step
   rw [mapLabelled_step]
   rfl
 

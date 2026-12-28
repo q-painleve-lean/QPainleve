@@ -11,7 +11,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Fpqc
 public import TauCeti.CategoryTheory.Subobject.Limits
-import QPainleve.CategoryTheory.Subobject.Image
 import TauCeti.AlgebraicGeometry.Descent.QuasicoherentSheaf.Fpqc
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Kernels
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.MapIso
+public import TauCeti.CategoryTheory.Subobject.Image
 
 /-!
 # Images of subobjects under functors
@@ -13,7 +14,34 @@ public import QPainleve.CategoryTheory.Subobject.MapIso
 
 public noncomputable section
 
-open CategoryTheory.Limits
+open CategoryTheory CategoryTheory.Limits
+
+namespace CategoryTheory
+
+/-- Isomorphic arrows have corresponding images under the codomain isomorphism. -/
+theorem Subobject.map_imageSubobject_of_iso {C : Type*} [Category* C] {A B X Y : C}
+    {f : A ⟶ X} {g : B ⟶ Y} [HasImage f] [HasImage g] (d : A ≅ B) (e : X ≅ Y)
+    (h : d.hom ≫ g = f ≫ e.hom) :
+    Subobject.mapIsoToOrderIso e (imageSubobject f) = imageSubobject g := by
+  let E := Arrow.isoMk' f g d e h
+  apply le_antisymm
+  · rw [Subobject.mapIsoToOrderIso_apply, ← Subobject.mk_arrow (imageSubobject f),
+      Subobject.map_mk]
+    exact Subobject.mk_le_of_comm (imageSubobjectMap E.hom) (imageSubobjectMap_arrow E.hom)
+  · apply (Subobject.mapIsoToOrderIso e).symm_apply_le.mp
+    change (Subobject.map e.inv).obj (imageSubobject g) ≤ _
+    rw [← Subobject.mk_arrow (imageSubobject g), Subobject.map_mk]
+    exact Subobject.mk_le_of_comm (imageSubobjectMap E.inv) (imageSubobjectMap_arrow E.inv)
+
+/-- A natural isomorphism transports the images of corresponding morphisms. -/
+theorem Subobject.map_imageSubobject_of_natIso {C D : Type*} [Category* C] [Category* D]
+    {F G : C ⥤ D} (e : F ≅ G) {A B : C} (a : A ⟶ B)
+    [HasImage (F.map a)] [HasImage (G.map a)] :
+    Subobject.mapIsoToOrderIso (e.app B) (imageSubobject (F.map a)) =
+      imageSubobject (G.map a) := by
+  exact Subobject.map_imageSubobject_of_iso (e.app A) (e.app B) (e.hom.naturality a).symm
+
+end CategoryTheory
 
 namespace CategoryTheory.Functor
 
@@ -21,7 +49,7 @@ variable {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
 
 /-- Transport along an isomorphism commutes with forming the image of
 the mapped subobject. -/
-theorem imageSubobject_map_mapIsoToOrderIso {M N : C} (e : M ≅ N) (U : Subobject M)
+@[simp] theorem imageSubobject_map_mapIsoToOrderIso {M N : C} (e : M ≅ N) (U : Subobject M)
     [HasImage (F.map U.arrow)] [HasImage (F.map (Subobject.mapIsoToOrderIso e U).arrow)] :
     imageSubobject (F.map (Subobject.mapIsoToOrderIso e U).arrow) =
       Subobject.mapIsoToOrderIso (F.mapIso e) (imageSubobject (F.map U.arrow)) := by
@@ -63,10 +91,7 @@ theorem imageSubobject_map_comp_of_iso [Balanced E] [HasImages E] [HasEqualizers
       (imageSubobject (G.map (imageSubobject (F.map m)).arrow)) =
         imageSubobject (H.map m) := by
   rw [imageSubobject_map_imageSubobject_arrow]
-  change Subobject.mapIsoToOrderIso (e.app M)
-    (imageSubobject ((F ⋙ G).map m)) = imageSubobject (H.map m)
-  rw [Subobject.mapIsoToOrderIso_apply, ← Subobject.exists_iso_map,
-    Subobject.exists_obj_imageSubobject, Iso.app_hom, e.hom.naturality, imageSubobject_iso_comp]
+  exact Subobject.map_imageSubobject_of_natIso e m
 
 /-- A functor maps a mono and its image inclusion to monomorphisms simultaneously. -/
 @[simp] theorem mono_map_imageSubobject_arrow_iff (G : D ⥤ E) {M N : D} (m : M ⟶ N) [Mono m] :

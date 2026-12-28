@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Restriction
-public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Image
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Pullback
 import TauCeti.Algebra.Group.Units.Basic
 
 /-!
@@ -35,11 +35,6 @@ variable {L : D → Y.Modules} {K : D → T.Modules}
     (hp : ∀ m, k m ≫ a = p m ≫ (pullback f).map (j m))
     (hq : f.appTop ↑q = ↑r)
     (hc : ∀ i, b i ≫ a = ε (pullback f) ≫ (pullback f).map (c i))
-
-/-- Pullback carries a family of steps to the family of pullback images. -/
-theorem mapLabelled_step {G : Type*} (X : Labelled I G A) :
-    ((pullback f).mapLabelled.obj X).step = fun i n ↦ pulled f (X.step i n) :=
-  funext fun i ↦ funext fun n ↦ (pulled_eq_imageSubobject f (X.step i n)).symm
 
 include hp hq hc in
 /-- Surjectivity on each family of homogeneous elements suffices for base change. -/

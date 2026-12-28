@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Basic
+import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # The pseudofunctor of filtered modules over a diagram
@@ -60,6 +61,9 @@ instance : (E.property w d e).IsClosedUnderMapObj where
 /-- The filtered groupoids form a full subpseudofunctor, retaining all
 isomorphisms which carry each step onto its counterpart. -/
 @[expose] def filtered := (E.property w d e).fullsubcategory
+
+instance (X : LocallyDiscrete Cᵒᵖ) : IsGroupoid ((E.filtered w d e).obj X) :=
+  inferInstanceAs (IsGroupoid (E.Fibre w d e X.as.unop))
 
 end Diagram
 

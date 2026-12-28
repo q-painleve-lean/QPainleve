@@ -37,9 +37,8 @@ theorem pulled_eq_imageSubobject (f : T ⟶ Y) (U : Subobject M) :
 /-- Pulling back an image subobject gives the image of the pulled back map. -/
 theorem pulled_imageSubobject (f : T ⟶ Y) {N : Y.Modules} (a : N ⟶ M) :
     pulled f (imageSubobject a) = imageSubobject ((pullback f).map a) := by
-  rw [pulled_eq_imageSubobject,
-    ← imageSubobject_comp_eq_of_epi ((pullback f).map (factorThruImageSubobject a)),
-    ← Functor.map_comp, imageSubobject_arrow_comp]
+  rw [pulled_eq_imageSubobject]
+  exact (pullback f).imageSubobject_map_imageSubobject_arrow a
 
 /-- Base change commutes with the direct image of a subobject along a module map. -/
 theorem pulled_exists (f : T ⟶ Y) {N : Y.Modules} (a : M ⟶ N) (U : Subobject M) :
@@ -66,17 +65,14 @@ of any subobject, even when the first pullback fails to preserve its inclusion. 
 @[simp] theorem pulled_comp (g : S ⟶ T) (f : T ⟶ Y) (U : Subobject M) :
     (Subobject.map ((pullbackComp g f).hom.app M)).obj (pulled g (pulled f U)) =
       pulled (g ≫ f) U := by
-  refine (congrArg (Subobject.mapIsoToOrderIso ((pullbackComp g f).app M))
-    (pulled_imageSubobject g ((pullback f).map U.arrow))).trans ?_
-  exact Subobject.map_imageSubobject_of_natIso (pullbackComp g f) U.arrow
+  rw [pulled_eq_imageSubobject, pulled_eq_imageSubobject, pulled_eq_imageSubobject]
+  exact Functor.imageSubobject_map_comp_of_iso (pullbackComp g f) U.arrow
 
 /-- Base change by image is monotone. -/
 theorem pulled_mono (f : T ⟶ Y) : Monotone (pulled f (M := M)) := by
   intro U V h
   rw [pulled_eq_imageSubobject, pulled_eq_imageSubobject]
-  refine le_trans ?_ (imageSubobject_comp_le ((pullback f).map (Subobject.ofLE _ _ h))
-    ((pullback f).map V.arrow))
-  rw [← Functor.map_comp, Subobject.ofLE_arrow]
+  exact (pullback f).monotone_imageSubobject_map_arrow M h
 
 /-- A map taking one subobject into another takes their pullback images into
 one another, even when the pulled back inclusions cease to be monic. -/

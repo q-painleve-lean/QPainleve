@@ -41,36 +41,9 @@ local notation "P" => E.filtered w d e
 /-- The diagram has the prescribed filtered module groupoid at each vertex. -/
 @[simp] theorem filtered_obj (X : C) : (P).obj (O X) = Cat.of (F X) := by rfl
 
-/-- Reindexing filtered modules agrees naturally with filtered base change. -/
-def filteredMapIso (f : X ⟶ Y) :
-    ((P).map f.op.toLoc).toFunctor ≅ E.baseChange w d e f :=
-  Iso.refl _
-
-@[simp] theorem filteredMapIso_hom_app (f : X ⟶ Y) (M : F Y) :
-    ((E.filteredMapIso w d e f).hom.app M).hom.iso.hom.hom =
-      𝟙 ((pullback (S.map f)).obj M.obj.W.X) := by rfl
-
-@[simp] theorem filteredMapIso_inv_app (f : X ⟶ Y) (M : F Y) :
-    ((E.filteredMapIso w d e f).inv.app M).hom.iso.hom.hom =
-      𝟙 ((pullback (S.map f)).obj M.obj.W.X) := by rfl
-
-/-- The transition functor takes the same objects as filtered base change. -/
-theorem filtered_map_obj (f : X ⟶ Y) (M : F Y) :
-    ((P).map f.op.toLoc).toFunctor.obj M = (E.baseChange w d e f).obj M := by
-  apply ObjectProperty.FullSubcategory.ext
-  exact E.obj_eq w d e f M
-
-@[simp] theorem filtered_map_module (f : X ⟶ Y) (M : F Y) :
-    (((P).map f.op.toLoc).toFunctor.obj M).obj.W = (A.reindex f.op.toLoc).obj M.obj.W := by rfl
-
-@[simp] theorem filtered_map_step (f : X ⟶ Y) (M : F Y) (i : I) (n : ℤ) :
-    (((P).map f.op.toLoc).toFunctor.obj M).obj.step i n =
-      pulled (S.map f) (M.obj.step i n) :=
-  (pulled_eq_imageSubobject (S.map f) (M.obj.step i n)).symm
-
-@[simp] theorem filtered_map_hom (f : X ⟶ Y) {M N : F Y} (a : M ⟶ N) :
-    (((P).map f.op.toLoc).toFunctor.map a).hom.iso.hom.hom =
-      (pullback (S.map f)).map a.hom.iso.hom.hom := by rfl
+/-- Reindexing filtered modules is the filtered base change functor. -/
+@[simp] theorem filtered_map_toFunctor (f : X ⟶ Y) :
+    ((P).map f.op.toLoc).toFunctor = E.baseChange w d e f := by rfl
 
 /-- The identity comparison is induced by the comparison on sheaves. -/
 @[simp] theorem filtered_mapId_hom (M : F X) :
