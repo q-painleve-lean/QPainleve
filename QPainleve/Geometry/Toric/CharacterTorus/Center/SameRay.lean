@@ -79,19 +79,32 @@ theorem sameRaySeparated_of_isUnit_div
       exact hr j i hij.symm hv.symm l)
   rwa [zpow_zero, mul_one, mul_comm (t j)] at hu
 
+/-- Test the same-ray locus on a period character by evaluating the label differences. -/
+theorem admissible_sameRayRoots_iff_period [DecidableEq I] (χ : Multiplicative K →* Rˣ)
+    (hq : Admissible d ∅ χ) :
+    Admissible d (sameRayRoots v) χ ↔
+      ∀ i j, i ≠ j → ∀ h : v i = v j, ∀ n : ℤ,
+        IsUnit ((χ (ofAdd ⟨Pi.single i 1 - Pi.single j 1, by
+          simp [LinearMap.mem_ker, h]⟩) : R) - ↑(χ (ofAdd d) ^ n)) := by
+  rw [admissible_iff_isUnit_sub]
+  refine ⟨fun H i j hij h n ↦
+    H.2 _ ((mem_sameRayRoots_iff v _).mpr ⟨i, j, hij, h, rfl⟩) n,
+    fun H ↦ ⟨admissible_empty_iff.mp hq, ?_⟩⟩
+  intro x hx n
+  obtain ⟨i, j, hij, h, he⟩ := (mem_sameRayRoots_iff v x).mp hx
+  have hk : Pi.single i (1 : ℤ) - Pi.single j 1 ∈ K := he ▸ x.property
+  rw [show x = ⟨_, hk⟩ from Subtype.ext he]
+  exact H i j hij h n
+
 /-- Excluding label differences suffices to separate every pair of sites. -/
 theorem sameRaySeparated_of_admissible
     (h : Admissible d (sameRayRoots v) (SplitTorus.periodMap v t)) :
     SameRaySeparated v t z := by
   classical
-  rw [admissible_iff_isUnit_sub] at h
-  obtain ⟨hq, hr⟩ := h
+  have hq := (admissible_iff_isUnit_sub.mp h).1
+  have hr := (admissible_sameRayRoots_iff_period v d _ (admissible_empty_iff.mpr hq)).mp h
   refine sameRaySeparated_of_isUnit_div v t z hq fun i j hij hv n ↦ ?_
-  have hk : Pi.single i (1 : ℤ) - Pi.single j 1 ∈ K := by
-    simp [LinearMap.mem_ker, hv]
-  rw [← periodMap_sub_single v t (i := i) (j := j) hk]
-  apply hr
-  exact (mem_sameRayRoots_iff v _).mpr ⟨i, j, hij, hv, rfl⟩
+  simpa only [periodMap_sub_single] using hr i j hij hv n
 
 omit [AddCommGroup N] [Fintype I] in
 /-- Normalize the first translated site to recover the ratio test. -/
@@ -114,12 +127,9 @@ theorem admissible_sameRayRoots_iff_of_empty
     Admissible d (sameRayRoots v) (SplitTorus.periodMap v t) ↔ SameRaySeparated v t z := by
   classical
   refine ⟨sameRaySeparated_of_admissible v t d, fun h ↦ ?_⟩
-  rw [admissible_iff_isUnit_sub]
-  refine ⟨admissible_empty_iff.mp hq, ?_⟩
-  intro x hx n
-  obtain ⟨i, j, hij, hv, he⟩ := (mem_sameRayRoots_iff v x).mp hx
-  have hk : Pi.single i (1 : ℤ) - Pi.single j 1 ∈ K := he ▸ x.property
-  rw [show x = ⟨_, hk⟩ from Subtype.ext he, periodMap_sub_single v t hk]
+  apply (admissible_sameRayRoots_iff_period v d _ hq).mpr
+  intro i j hij hv n
+  rw [periodMap_sub_single]
   exact h.isUnit_div_sub_zpow hv (Or.inl hij)
 
 /-- On a nonempty family the same-ray test detects all required exclusions,

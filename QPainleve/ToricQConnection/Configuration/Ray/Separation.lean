@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Configuration.Ray.Evaluation
-public import QPainleve.ToricQConnection.Configuration.Relaxation
+public import QPainleve.Geometry.Toric.CharacterTorus.Center.SameRay
 
 /-! # Same-ray exclusions in the normalized coordinates of the flags
 
@@ -44,21 +44,14 @@ theorem admissible_sameRay_iff_relativeUnit :
       ∀ i j, i ≠ j → ∀ h : v j = v i, ∀ n : ℤ,
         IsUnit ((↑(relativeUnit (E (v i) i rfl) (E (v i) j h)) : Γ(U.left, ⊤)) - ↑(q ^ n)) := by
   classical
-  rw [admissible_iff_isUnit_sub]
-  constructor
-  · intro H i j hij h n
-    rw [rayEvaluation_ratio_eq_period]
-    exact H.2 _ ((mem_sameRayRoots_iff v _).mpr ⟨i, j, hij, h.symm, rfl⟩) n
-  · intro H
-    refine ⟨(admissible_iff_isUnit_sub.mp (periods_admissible k o v d roots A)).1, ?_⟩
-    intro x hx n
-    obtain ⟨i, j, hij, h, hval⟩ := (mem_sameRayRoots_iff v x).mp hx
-    have hu := H i j hij h.symm n
-    rw [rayEvaluation_ratio_eq_period] at hu
-    have hk : Pi.single i 1 - Pi.single j 1 ∈ (Fintype.linearCombination ℤ v).ker :=
-      hval ▸ x.property
-    rw [show x = ⟨_, hk⟩ from Subtype.ext hval]
-    exact hu
+  have hq := (admissible_iff_isUnit_sub.mp (periods_admissible k o v d roots A)).1
+  rw [admissible_sameRayRoots_iff_period v d _ (admissible_empty_iff.mpr hq)]
+  exact forall_congr' fun i ↦ forall_congr' fun j ↦ forall_congr' fun _ ↦
+    ⟨fun H h n ↦ by rw [rayEvaluation_ratio_eq_period]; exact H h.symm n,
+      fun H h n ↦ by
+        have hu := H h.symm n
+        rw [rayEvaluation_ratio_eq_period] at hu
+        exact hu⟩
 
 /-- The extra exclusions are exactly disjointness of all the translated
 normalized values in each ray, computed with any reference label.
@@ -92,14 +85,5 @@ theorem admissible_sameRay_iff_translated_relativeUnit :
     intro i j hij h n
     simpa only [relativeUnit_self, one_mul, zpow_zero, mul_one] using
       H (v i) i j i rfl h rfl 0 n (fun he ↦ hij (Prod.mk.inj he).1.symm)
-
-/-- The same translated-coefficient test describes the essential image of weakening. -/
-theorem essImage_sameRay_iff_relativeUnit (hr : roots ⊆ sameRayRoots v) :
-    (weaken k o v d hr U).essImage A ↔
-      ∀ (w : N) (a i j : I) (ha : v a = w) (hi : v i = w) (hj : v j = w)
-        (m n : ℤ), (i, m) ≠ (j, n) →
-        IsUnit ((↑(relativeUnit (E w a ha) (E w i hi) * q ^ m) : Γ(U.left, ⊤)) -
-          ↑(relativeUnit (E w a ha) (E w j hj) * q ^ n)) := by
-  rw [essImage_weaken_iff, admissible_sameRay_iff_translated_relativeUnit]
 
 end QPainleve.ToricQConnection.configurationStack

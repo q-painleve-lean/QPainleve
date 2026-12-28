@@ -29,17 +29,22 @@ variable {X Y : Scheme.{u}} {P Q : X.Modules}
 
 /-- The unit by which the second identification differs from the first. -/
 def relativeUnit : Γ(X, ⊤)ˣ :=
-  (existsUnique_comp_globalSectionsSmul_eq Q a b).choose
+  (unitsGlobalSectionsMulEquivAut Q).symm (Aut.of (a.symm ≪≫ b))
 
 @[reassoc (attr := simp)]
 theorem comp_globalSectionsSmul_relativeUnit :
     a.hom ≫ globalSectionsSmul Q ↑(relativeUnit a b) = b.hom :=
-  (existsUnique_comp_globalSectionsSmul_eq Q a b).choose_spec.1
+  by
+    rw [relativeUnit, globalSectionsSmul_unitsGlobalSectionsMulEquivAut_symm]
+    exact (a.hom_inv_id_assoc b.hom)
 
 /-- Characterization by the two maps, without choosing local frames. -/
 theorem relativeUnit_eq_iff (u : Γ(X, ⊤)ˣ) :
     relativeUnit a b = u ↔ a.hom ≫ globalSectionsSmul Q ↑u = b.hom := by
-  exact (existsUnique_comp_globalSectionsSmul_eq Q a b).choose_eq_iff (a := u)
+  refine ⟨fun h ↦ h ▸ comp_globalSectionsSmul_relativeUnit a b, fun h ↦ ?_⟩
+  apply Units.ext
+  apply globalSectionsSmul_injective Q
+  rw [← cancel_epi a.hom, comp_globalSectionsSmul_relativeUnit, h]
 
 @[simp] theorem relativeUnit_eq_one_iff : relativeUnit a b = 1 ↔ a = b := by
   rw [relativeUnit_eq_iff, Units.val_one, globalSectionsSmul_one, Category.comp_id]
