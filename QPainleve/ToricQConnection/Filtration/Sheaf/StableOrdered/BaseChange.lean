@@ -1,0 +1,70 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.BaseChange
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.BaseChange
+
+/-! # Pullback on the stable ordered groupoids -/
+
+public noncomputable section
+
+open CategoryTheory MonoidalCategory
+open CategoryTheory.Limits (imageSubobject)
+open CategoryTheory.Mod (Labelled)
+open CategoryTheory.Functor.LaxMonoidal
+open scoped CategoryTheory.Obj
+
+universe u
+
+namespace AlgebraicGeometry.Scheme.Modules.Filtration
+
+open RayDiagram
+
+variable {Y T : Scheme.{u}} {I D : Type*} [Fintype I] {n : I → ℕ}
+    {A : Y.Modules} [MonObj A] {B : T.Modules} [MonObj B]
+    (f : T ⟶ Y) (a : B ⟶ (pullback f).obj A) [IsMonHom a] [Epi a]
+    {L : D → Y.Modules} {K : D → T.Modules}
+    {j : ∀ m, L m ⟶ A} {k : ∀ m, K m ⟶ B} {w : D → I → ℤ}
+    {b : I → (𝟙_ Y.Modules ⟶ A)} {c : I → (𝟙_ T.Modules ⟶ B)}
+    {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {s : ∀ i, Fin (n i) → Γ(T, ⊤)}
+    {d : ∀ i, Fin (n i) → ℕ}
+    (hp : ∀ m, imageSubobject (k m ≫ a) = imageSubobject ((pullback f).map (j m)))
+    (hb : ∀ i, c i ≫ a = ε (pullback f) ≫ (pullback f).map (b i))
+    (ht : ∀ i r, f.appTop (t i r) = s i r)
+
+include hp hb ht in
+/-- Pullback preserves all the stable ordered conditions, also for
+nonflat morphisms and without any assumption on differences of scalars. -/
+theorem IsStableOrdered.baseChange {X : RayDiagram n A} (h : IsStableOrdered j w b t d X) :
+    IsStableOrdered k w c s d (((pullback f).mapLabelled ⋙ Labelled.restrict a).obj X) := by
+  refine ⟨h.toIsOrdered.baseChange f a hp hb ht, ?_, ?_⟩
+  · rw [Functor.comp_obj, filtration_restrict, filtration_mapLabelled]
+    exact h.index.baseChange f
+  · simp only [Functor.comp_obj, filtration_restrict, filtration_mapLabelled]
+    exact h.stable.baseChange f a
+
+namespace StableOrdered
+
+/-- Full inclusion into the ordered groupoid, keeping all the labels. -/
+abbrev forget : StableOrdered j w b t d ⥤ Ordered j w b t d :=
+  ObjectProperty.ιOfLE (fun _ h ↦ h.toIsOrdered)
+
+/-- Pullback of stable ordered diagrams. -/
+@[expose] def baseChange : StableOrdered j w b t d ⥤ StableOrdered k w c s d :=
+  ObjectProperty.lift (IsStableOrdered k w c s d)
+    (forget ⋙ Ordered.baseChange f a hp hb ht ⋙ ObjectProperty.ι (IsOrdered k w c s d))
+    (fun X ↦ X.property.baseChange f a hp hb ht)
+
+/-- Forgetting the two index conditions commutes with base change. -/
+theorem baseChange_comp_forget :
+    baseChange (w := w) (d := d) f a hp hb ht ⋙ forget =
+      forget ⋙ Ordered.baseChange f a hp hb ht := by rfl
+
+end StableOrdered
+
+end AlgebraicGeometry.Scheme.Modules.Filtration
