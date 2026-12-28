@@ -76,9 +76,9 @@ noncomputable def characterCoordinates (b : Basis (Fin 2) R N) : Dual R N ≃ₗ
   simpa only [characterCoordinates_apply] using
     congrArg Prod.snd ((characterCoordinates b).apply_symm_apply p)
 
-/-- A nontrivial free module has a vector and a linear form pairing to one. -/
-theorem exists_dual_eval_one (R N : Type*) [CommRing R]
-    [AddCommGroup N] [Module R N] [Free R N] [Nontrivial N] :
+/-- A nontrivial free semimodule has a vector and a linear form pairing to one. -/
+theorem exists_dual_eval_one (R N : Type*) [CommSemiring R]
+    [AddCommMonoid N] [Module R N] [Free R N] [Nontrivial N] :
     ∃ w : N, ∃ m : Dual R N, m w = 1 := by
   let e := Free.chooseBasis R N
   obtain ⟨i⟩ := e.index_nonempty

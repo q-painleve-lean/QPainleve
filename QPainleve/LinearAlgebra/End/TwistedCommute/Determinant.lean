@@ -70,11 +70,8 @@ theorem pow_finrank_eq_one_of_invariant : q ^ finrank R P = 1 :=
 
 /-- At a scalar of infinite order, such a submodule must vanish. -/
 theorem eq_bot_of_twisted_commute [Module.Finite R P] (hq : ¬ IsOfFinOrder q) : P = ⊥ := by
-  rw [← Submodule.subsingleton_iff_eq_bot]
-  exact subsingleton_of_twisted_commute_of_free (M := P)
-    (B := B.restrict (fun _ hx ↦ hB hx)) (U := U.restrict (fun _ hx ↦ hU hx)) hq
-    (fun x y he ↦ Subtype.ext (hb x.property y.property (congrArg Subtype.val he)))
-    (fun x y he ↦ Subtype.ext (hu x.property y.property (congrArg Subtype.val he)))
-    (fun x ↦ Subtype.ext (h x x.property))
+  rw [← Submodule.subsingleton_iff_eq_bot, ← finrank_eq_zero_iff_of_free R]
+  exact Nat.eq_zero_of_not_pos fun hp ↦ hq (isOfFinOrder_iff_pow_eq_one.mpr
+    ⟨_, hp, pow_finrank_eq_one_of_invariant hb hu h hB hU⟩)
 
 end LinearMap
