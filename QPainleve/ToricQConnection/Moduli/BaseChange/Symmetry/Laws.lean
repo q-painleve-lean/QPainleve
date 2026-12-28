@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Moduli.BaseChange.Symmetry
+public import QPainleve.ToricQConnection.Moduli.BaseChange.Symmetry.Basic
 
 /-!
 # Compatibility of affine base change with the symmetry laws

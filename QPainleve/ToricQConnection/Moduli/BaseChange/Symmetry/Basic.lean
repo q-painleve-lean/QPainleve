@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Moduli.BaseChange
+public import QPainleve.ToricQConnection.Moduli.BaseChange.Basic
 public import QPainleve.ToricQConnection.Moduli.Scalar
 import QPainleve.Algebra.MonoidAlgebra.Twisted.CoboundaryBaseChange
 
@@ -47,7 +47,7 @@ local notation "φ" => Units.map (algebraMap R S : R →* S)
   rw [algebraMap_smul, TensorProduct.tmul_smul]
 
 /-- Two scalar automorphisms agree after extension precisely when their units do. -/
-theorem baseChange_map_scalar_eq_iff (X : FilteredModule.{w, u} o hN v d q t) {a b : Rˣ} :
+@[simp↓] theorem baseChange_map_scalar_eq_iff (X : FilteredModule.{w, u} o hN v d q t) {a b : Rˣ} :
     (baseChange S).map (X.scalar a).asIso.hom = (baseChange S).map (X.scalar b).asIso.hom ↔
       φ a = φ b := by
   rw [baseChange_map_scalar, baseChange_map_scalar]
@@ -106,7 +106,9 @@ section Shift
 
 variable {h : ι → ℤ} (hh : h ⬝ᵥ d = 0) (hs : shiftCenters q h t = s)
 
-/-- Reindexing before or after extension gives the same filtered representation. -/
+/-- Reindexing before or after extension gives the same filtered representation.
+The two step families agree by `shift_obj_step` and `baseChange_step`. The component
+uses the identity linear map so its action on tensors computes definitionally. -/
 def shiftBaseChange :
     shift.{w, u} (o := o) (v := v) (hN := hN) hh hs ⋙ baseChange S ≅
       baseChange S ⋙ shift (s := φ ∘ s) hh ((map_shiftCenters φ q t h).symm.trans
