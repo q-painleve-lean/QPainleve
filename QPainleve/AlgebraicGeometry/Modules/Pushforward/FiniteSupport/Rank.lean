@@ -7,7 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.FiniteFlat
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.AffineSupport
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.FiniteType
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.BaseChange.AffineSupport
+import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 
 /-! # Fibrewise ranks and the direct image on finite support -/
 
@@ -19,45 +20,61 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X Y S : Scheme.{u}} (f : X ⟶ S) {M : X.Modules}
+variable {X Y S X' S' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'} {q : X' ⟶ X}
+    {g : S' ⟶ S} (M : X.Modules)
 
-/-- A direct image from a finite model of a flat family is a vector
-bundle of rank r as soon as the geometric fibre direct images have rank r.
-This includes non-Noetherian bases and non-flat finite morphisms. -/
-theorem isVectorBundleOfRank_pushforward_of_finite_model
+/-- If the comparison is invertible, a direct image of fixed rank
+retains that rank on the new base. -/
+theorem isVectorBundleOfRank_pushforward_of_isIso_pushforwardBaseChange
+    (w : CommSq q f' f g) [IsIso ((pushforwardBaseChange w).app M)] {r : ℕ}
+    (h : isVectorBundleOfRank S r ((pushforward f).obj M)) :
+    isVectorBundleOfRank S' r ((pushforward f').obj ((pullback q).obj M)) :=
+  (isVectorBundleOfRank S' r).prop_of_iso (asIso ((pushforwardBaseChange w).app M))
+    (isVectorBundleOfRank_pullback g h)
+
+variable [M.IsQuasicoherent]
+    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
+
+/-- Fixed rank of the direct image is preserved under pullback via the
+canonical comparison map. Only affineness of the support is used here. -/
+theorem isVectorBundleOfRank_pushforward_of_isPullback (H : IsPullback q f' f g)
+    [IsAffineHom ((M.annihilator hM).subschemeι ≫ f)]
+    {r : ℕ} (h : isVectorBundleOfRank S r ((pushforward f).obj M)) :
+    isVectorBundleOfRank S' r ((pushforward f').obj ((pullback q).obj M)) := by
+  have := isIso_pushforwardBaseChange_app_of_affine_support H M hM
+  exact M.isVectorBundleOfRank_pushforward_of_isIso_pushforwardBaseChange H.toCommSq h
+
+variable (f) {M : X.Modules}
+
+/-- For an affine direct image from a scheme finite over the base, the
+pushforward has fixed rank precisely when the family is flat over the
+base and the geometric fibre direct images have that rank. -/
+theorem isVectorBundleOfRank_pushforward_iff_of_finite_model
     (i : Y ⟶ X) [IsAffineHom i] [IsFinite (i ≫ f)]
     {N : Y.Modules} [N.IsQuasicoherent] [N.IsFiniteType] (e : M ≅ (pushforward i).obj N)
-    (hf : M.IsFlatOver f) {r : ℕ}
-    (h : ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
-      isVectorBundleOfRank (Spec (.of K)) r ((pushforward (Limits.pullback.snd f g)).obj
-        ((pullback (Limits.pullback.fst f g)).obj M))) :
-    isVectorBundleOfRank S r ((pushforward f).obj M) := by
+    (r : ℕ) :
+    isVectorBundleOfRank S r ((pushforward f).obj M) ↔
+    M.IsFlatOver f ∧
+      ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
+        isVectorBundleOfRank (Spec (.of K)) r ((pushforward (Limits.pullback.snd f g)).obj
+          ((pullback (Limits.pullback.fst f g)).obj M)) := by
+  have hflat := isFlatOver_pushforward_iff_of_iso_pushforward f i e (𝟙 S)
+  rw [Category.comp_id] at hflat
+  constructor
+  · intro h
+    obtain ⟨hfree, _⟩ := isVectorBundleOfRank_iff.mp h
+    refine ⟨hflat.mp (isFlatOver_of_isFiniteLocallyFree (𝟙 S) hfree), fun _ _ _ g ↦ ?_⟩
+    let H := IsPullback.of_hasPullback f g
+    have := isIso_pushforwardBaseChange_app_of_iso_pushforward H i e
+    exact M.isVectorBundleOfRank_pushforward_of_isIso_pushforwardBaseChange H.toCommSq h
+  rintro ⟨hf, h⟩
   have := isQuasicoherent_pushforward_of_iso_pushforward f i e
   have := isFiniteType_pushforward_of_iso_pushforward f i e
-  have hflat := (isFlatOver_pushforward_iff_of_iso_pushforward f i e (𝟙 S)).mpr
-    (by rwa [Category.comp_id])
-  apply isVectorBundleOfRank_of_flat_of_geometric hflat
+  apply isVectorBundleOfRank_of_flat_of_geometric (hflat.mpr hf)
   intro K _ _ g
   let H := IsPullback.of_hasPullback f g
   have := isIso_pushforwardBaseChange_app_of_iso_pushforward H i e
   exact (isVectorBundleOfRank _ r).prop_of_iso
     (asIso ((pushforwardBaseChange H.toCommSq).app M)).symm (h K g)
-
-/-- The criterion on the scheme-theoretic support needs no choice of a
-finite presentation, on the ambient scheme or on the support. -/
-theorem isVectorBundleOfRank_pushforward_of_finite_support [M.IsQuasicoherent]
-    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
-    [IsFinite ((M.annihilator hM).subschemeι ≫ f)]
-    (hf : M.IsFlatOver f) {r : ℕ}
-    (h : ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
-      isVectorBundleOfRank (Spec (.of K)) r ((pushforward (Limits.pullback.snd f g)).obj
-        ((pullback (Limits.pullback.fst f g)).obj M))) :
-    isVectorBundleOfRank S r ((pushforward f).obj M) := by
-  have := M.isFiniteType_of_finite_sections fun U hU ↦ hM ⟨U, hU⟩
-  let i := (M.annihilator hM).subschemeι
-  have := M.isIso_unit_app_subschemeι_annihilator hM
-  let e : M ≅ (pushforward i).obj ((pullback i).obj M) :=
-    asIso ((pullbackPushforwardAdjunction i).unit.app M)
-  exact isVectorBundleOfRank_pushforward_of_finite_model f i e hf h
 
 end AlgebraicGeometry.Scheme.Modules

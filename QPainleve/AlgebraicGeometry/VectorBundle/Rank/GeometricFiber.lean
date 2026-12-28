@@ -8,7 +8,6 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.BaseChange
 public import TauCeti.AlgebraicGeometry.VectorBundle.Stalk
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
-public import TauCeti.AlgebraicGeometry.ResidueField
 import TauCeti.AlgebraicGeometry.AffineScheme.Basic
 
 /-! # Fibre ranks of a quasi-coherent module on affine charts -/
@@ -37,24 +36,20 @@ theorem rankAtStalk_pullback_sections (g : Y ⟶ X) {U : X.Opens} (hU : IsAffine
   rw [Module.rankAtStalk_isBaseChange h, RingHom.algebraMap_toAlgebra,
     IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU y.property]
 
-/-- A fixed rank after every geometric pullback computes the rank at
-every prime of an affine chart. -/
-theorem rankAtStalk_sections_of_geometric_isVectorBundleOfRank {r : ℕ}
-    (h : ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ X),
-      isVectorBundleOfRank (Spec (.of K)) r ((pullback g).obj M))
-    {U : X.Opens} (hU : IsAffineOpen U) [Module.Flat Γ(X, U) Γ(M, U)]
-    [Module.Finite Γ(X, U) Γ(M, U)] (p : PrimeSpectrum Γ(X, U)) :
+/-- A rank computation after a single pullback through the point of
+interest determines the stalk rank on the original chart. -/
+theorem rankAtStalk_sections_of_isVectorBundleOfRank_pullback {r : ℕ}
+    (g : Y ⟶ X) {U : X.Opens} (hU : IsAffineOpen U) [Module.Flat Γ(X, U) Γ(M, U)]
+    [Module.Finite Γ(X, U) Γ(M, U)] (p : PrimeSpectrum Γ(X, U))
+    (y : Y) (hy : g y = hU.fromSpec p)
+    (h : isVectorBundleOfRank Y r ((pullback g).obj M)) :
     Module.rankAtStalk Γ(M, U) p = r := by
-  let x := hU.fromSpec p
-  let g := X.fromSpecAlgebraicClosure x
-  obtain ⟨hfree, hrank⟩ := isVectorBundleOfRank_iff.mp (h _ g)
-  let E : FiniteLocallyFreeSheaf _ := ⟨(pullback g).obj M, hfree⟩
-  have htop : ⊤ ≤ g ⁻¹ᵁ U := fun y _ ↦ by
-    rw [Hom.mem_preimage, Scheme.fromSpecAlgebraicClosure_apply]
-    exact hU.fromSpec_mem p
-  obtain ⟨y, hy⟩ : x ∈ Set.range g := by rw [X.range_fromSpecAlgebraicClosure]; rfl
-  have hr := M.rankAtStalk_pullback_sections g hU (isAffineOpen_top _) htop ⟨y, trivial⟩
-  have he : hU.primeIdealOf ⟨g y, htop (show y ∈ ⊤ from trivial)⟩ = p := by
+  obtain ⟨hfree, hrank⟩ := isVectorBundleOfRank_iff.mp h
+  let E : FiniteLocallyFreeSheaf Y := ⟨(pullback g).obj M, hfree⟩
+  have hym : g y ∈ U := hy.symm ▸ hU.fromSpec_mem p
+  obtain ⟨V, hV, hyV, hVU⟩ := exists_isAffineOpen_mem_and_subset (U := g ⁻¹ᵁ U) hym
+  have hr := M.rankAtStalk_pullback_sections g hU hV hVU ⟨y, hyV⟩
+  have he : hU.primeIdealOf ⟨g y, hVU hyV⟩ = p := by
     exact (congrArg hU.primeIdealOf (Subtype.ext hy)).trans
       (hU.primeIdealOf_fromSpec p (hU.fromSpec_mem p))
   rw [he, E.rankAtStalk_sections_primeIdealOf, (E.isConstantRank_iff r).mp hrank] at hr

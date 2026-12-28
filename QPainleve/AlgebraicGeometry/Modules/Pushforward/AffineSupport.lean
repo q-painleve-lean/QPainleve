@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Flat.Affine
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.BaseChange.AffineSupport
+public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.Finite
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.FiniteType
 
@@ -54,16 +54,16 @@ theorem isFlatOver_pushforward_iff_of_iso_pushforward
   exact ⟨.of_iso e', .of_iso e'.symm⟩
 
 /-- On affine support the direct image both preserves and reflects
-flatness over the base, even for an arbitrary ambient morphism. -/
-theorem isFlatOver_iff_pushforward_of_affine_support
+flatness over any further base. -/
+theorem isFlatOver_pushforward_iff_of_affine_support
     (M : X.Modules) [M.IsQuasicoherent]
     (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
-    [IsAffineHom ((M.annihilator hM).subschemeι ≫ f)] :
-    M.IsFlatOver f ↔ ((pushforward f).obj M).IsFlatOver (𝟙 S) := by
+    [IsAffineHom ((M.annihilator hM).subschemeι ≫ f)] (π : S ⟶ T) :
+    ((pushforward f).obj M).IsFlatOver π ↔ M.IsFlatOver (f ≫ π) := by
   let i := (M.annihilator hM).subschemeι
   have := M.isIso_unit_app_subschemeι_annihilator hM
   let e : M ≅ (pushforward i).obj ((pullback i).obj M) :=
     asIso ((pullbackPushforwardAdjunction i).unit.app M)
-  rw [isFlatOver_pushforward_iff_of_iso_pushforward f i e, Category.comp_id]
+  exact isFlatOver_pushforward_iff_of_iso_pushforward f i e π
 
 end AlgebraicGeometry.Scheme.Modules
