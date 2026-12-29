@@ -90,8 +90,7 @@ truncation has positive weight if nonzero and the upper truncation has
 nonnegative weight, with the Euler and effectivity conditions at weight zero.
 Then the complex is a graph line exactly when its `derivedTorsionClass` vanishes, its
 `derivedLengthEulerChar` is one, and it passes the test on subobjects in the heart. -/
-theorem
-    derivedGraphLineProperty_iff_torsionClass_eq_zero_and_lengthEulerChar_eq_one_and_passesEulerTest
+theorem derivedGraphLineProperty_iff_of_isIntermediate
     (hK : homologyIn (coherentTorsion X) K.obj.obj)
     (hd : 0 < d)
     (hl : let L := (h.truncation.obj K).X₁.obj.obj

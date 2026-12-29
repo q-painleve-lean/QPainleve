@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.TStructure.Intermediate.Basic
-public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
+public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Truncation
 public import TauCeti.CategoryTheory.Triangulated.TStructure.Induced
 import TauCeti.CategoryTheory.Triangulated.TStructure.TExact
 
@@ -39,13 +39,9 @@ theorem nonempty_iso_truncation_X₁_singleFunctor :
     Nonempty ((h.truncation.obj K).X₁.obj.obj ≅
       (singleFunctor C (n - 1)).obj ((homologyFunctor C (n - 1)).obj K.obj.obj)) := by
   have := h.isGE_obj_obj K
-  let e := (D.ι.truncLECompIso (D.tStructure t) t (n - 1)).app K.obj
-  let A := (t.truncLT (n - 1 + 1)).obj K.obj.obj
-  have ha : A.IsGE (n - 1) := t.isGE_truncLT_obj K.obj.obj (n - 1) (n - 1 + 1)
-  have hi := (t.isGE_iff_isIso_truncGEπ_app (n - 1) A).mp ha
-  let ea : A ≅ (t.truncGE (n - 1)).obj A := asIso ((t.truncGEπ (n - 1)).app A)
   exact ⟨D.ι.mapIso (((D.tStructure t).truncLEIsoTruncLT (n - 1) n (by lia)).symm.app K.obj) ≪≫
-    e ≪≫ ea ≪≫ truncGETruncLTIsoSingleFunctor K.obj.obj (n - 1)⟩
+    (D.ι.truncLECompIso (D.tStructure t) t (n - 1)).app K.obj ≪≫
+      truncLTIsoSingleFunctor K.obj.obj (n - 1)⟩
 
 /-- The quotient in the truncation sequence is the upper cohomology
 sheaf placed in degree `n`. -/
@@ -53,10 +49,7 @@ theorem nonempty_iso_truncation_X₃_singleFunctor :
     Nonempty ((h.truncation.obj K).X₃.obj.obj ≅
       (singleFunctor C n).obj ((homologyFunctor C n).obj K.obj.obj)) := by
   have := h.isLE_obj_obj K
-  have := isIso_homologyFunctor_map_truncGEπ_app K.obj.obj (le_refl n)
   exact ⟨(D.ι.truncGECompIso (D.tStructure t) t n).app K.obj ≪≫
-    isoSingleFunctorHomology ((t.truncGE n).obj K.obj.obj) n ≪≫
-      (singleFunctor C n).mapIso
-        (asIso ((homologyFunctor C n).map ((t.truncGEπ n).app K.obj.obj))).symm⟩
+    truncGEIsoSingleFunctor K.obj.obj n⟩
 
 end CategoryTheory.Triangulated.TStructure.IsIntermediate
