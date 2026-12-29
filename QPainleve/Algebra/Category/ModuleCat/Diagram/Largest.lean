@@ -1,0 +1,79 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import Mathlib.Algebra.Category.ModuleCat.EpiMono
+
+/-!
+# Largest subdiagram subject to a bound at one vertex
+
+Intersect the inverse images of the bound along all arrows to the chosen vertex.
+Composition makes the resulting submodules into a diagram.
+-/
+
+public section
+
+universe u
+
+namespace CategoryTheory.Functor
+
+variable {J : Type*} [Category* J] {R : Type*} [Ring R]
+
+/-- A bound on the image at one vertex pulls back along every arrow into it. -/
+theorem range_app_le_iInf_comap {X Z : J ⥤ ModuleCat.{u} R} (g : Z ⟶ X)
+    {w : J} {S : Submodule R (X.obj w)} (hg : LinearMap.range (g.app w).hom ≤ S) (j : J) :
+    LinearMap.range (g.app j).hom ≤ ⨅ f : j ⟶ w, S.comap (X.map f).hom := by
+  refine le_iInf fun f ↦ ?_
+  rintro _ ⟨x, rfl⟩
+  exact hg ⟨Z.map f x, g.naturality_apply f x⟩
+
+/-- The largest subdiagram whose image at `w` lies in `S`. A map factors through
+its inclusion exactly when its image at `w` lies in `S`. -/
+theorem exists_largest_subdiagram (X : J ⥤ ModuleCat.{u} R) (w : J)
+    (S : Submodule R (X.obj w)) :
+    ∃ (Y : J ⥤ ModuleCat.{u} R) (i : Y ⟶ X), Mono i ∧
+      (∀ j, LinearMap.range (i.app j).hom = ⨅ f : j ⟶ w, S.comap (X.map f).hom) ∧
+      (∀ (Z : J ⥤ ModuleCat.{u} R) (g : Z ⟶ X),
+        (∃ h : Z ⟶ Y, h ≫ i = g) ↔ LinearMap.range (g.app w).hom ≤ S) := by
+  let P (j : J) := ⨅ f : j ⟶ w, S.comap (X.map f).hom
+  have stable {j k : J} (a : j ⟶ k) (x : X.obj j) (hx : x ∈ P j) :
+      X.map a x ∈ P k := by
+    refine (Submodule.mem_iInf _).mpr fun f ↦ ?_
+    have h : X.map (a ≫ f) x ∈ S := (Submodule.mem_iInf _).mp hx (a ≫ f)
+    rw [X.map_comp] at h
+    exact h
+  let Y : J ⥤ ModuleCat.{u} R :=
+    { obj := fun j ↦ ModuleCat.of R (P j)
+      map := fun a ↦ ModuleCat.ofHom ((X.map a).hom.restrict (stable a))
+      map_id := by
+        intro j
+        ext x
+        exact ConcreteCategory.congr_hom (X.map_id j) x.val
+      map_comp := by
+        intro j k l a b
+        ext x
+        exact ConcreteCategory.congr_hom (X.map_comp a b) x.val }
+  let i : Y ⟶ X :=
+    { app := fun j ↦ ModuleCat.ofHom (P j).subtype
+      naturality := by intros; rfl }
+  have (j : J) : Mono (i.app j) :=
+    (ModuleCat.mono_iff_injective _).mpr (P j).subtype_injective
+  refine ⟨Y, i, NatTrans.mono_of_mono_app i, fun j ↦ (P j).range_subtype, fun Z g ↦ ?_⟩
+  constructor
+  · rintro ⟨h, rfl⟩ _ ⟨x, rfl⟩
+    have hx : X.map (𝟙 w) (i.app w (h.app w x)) ∈ S :=
+      (Submodule.mem_iInf _).mp (h.app w x).property (𝟙 w)
+    rw [X.map_id] at hx
+    exact hx
+  · intro hg
+    refine ⟨{ app := fun j ↦ ModuleCat.ofHom ((g.app j).hom.codRestrict (P j) fun x ↦
+                range_app_le_iInf_comap g hg j (LinearMap.mem_range_self _ x))
+              naturality := ?_ }, rfl⟩
+    intro j k a
+    ext x
+    exact g.naturality_apply a x
+
+end CategoryTheory.Functor
