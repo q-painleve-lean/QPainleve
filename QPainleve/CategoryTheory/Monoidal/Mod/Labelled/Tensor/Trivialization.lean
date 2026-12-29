@@ -35,4 +35,7 @@ def mapLabelledUntwist {I G : Type*} (M : Mod.Labelled I G A) :
 @[simp] theorem mapLabelledUntwist_hom_iso {I G : Type*} (M : Mod.Labelled I G A) :
     (F.mapLabelledUntwist e M).hom.iso = F.mapModUntwist e M.W := by rfl
 
+@[simp] theorem mapLabelledUntwist_inv_iso {I G : Type*} (M : Mod.Labelled I G A) :
+    (F.mapLabelledUntwist e M).inv.iso = (F.mapModUntwist e M.W).symm := by rfl
+
 end CategoryTheory.Functor

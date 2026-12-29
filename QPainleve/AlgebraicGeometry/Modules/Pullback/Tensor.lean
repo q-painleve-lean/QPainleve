@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
+public import TauCeti.AlgebraicGeometry.LineBundle.Pullback
 
 /-!
 # Tensor products of pullback trivializations
@@ -16,7 +16,7 @@ It is compatible with pulling back the tensor of two morphisms to the structure 
 
 public noncomputable section
 
-open CategoryTheory MonoidalCategory
+open CategoryTheory MonoidalCategory TauCeti.AlgebraicGeometry
 
 universe u
 
@@ -123,5 +123,32 @@ theorem pullbackTensorRightTrivialization_congr_hom {f f' : Y ⟶ X} (h : f = f'
   simp [pullbackCongr]
 
 end RightTrivialization
+
+section
+
+variable (L : InvertibleSheaf Y) {T : Scheme.{u}} (g : T ⟶ Y)
+
+open Functor.OplaxMonoidal
+
+local notation "K" => InvertibleSheaf.pullback g
+
+/-- The pullback comparison with the tensor product of the pulled module
+and the pulled line, keeping the latter bundled. -/
+def pullbackTensorLineIso :
+    tensorRight L.obj ⋙ pullback g ≅ pullback g ⋙ tensorRight ((K).obj L).obj :=
+  (Functor.Monoidal.commTensorRight (pullback g) L.obj).symm ≪≫
+    Functor.isoWhiskerLeft (pullback g) ((tensoringRight T.Modules).mapIso
+      (eqToIso (InvertibleSheaf.pullback_obj_obj g L).symm))
+
+@[simp] theorem pullbackTensorLineIso_hom_app (N : Y.Modules) :
+    (pullbackTensorLineIso L g).hom.app N = δ (pullback g) N L.obj ≫
+      (pullback g).obj N ◁ eqToHom (InvertibleSheaf.pullback_obj_obj g L).symm := by rfl
+
+@[simp] theorem pullbackTensorLineIso_inv_app (N : Y.Modules) :
+    (pullbackTensorLineIso L g).inv.app N =
+      (pullback g).obj N ◁ eqToHom (InvertibleSheaf.pullback_obj_obj g L) ≫
+        Functor.LaxMonoidal.μ (pullback g) N L.obj := by rfl
+
+end
 
 end AlgebraicGeometry.Scheme.Modules

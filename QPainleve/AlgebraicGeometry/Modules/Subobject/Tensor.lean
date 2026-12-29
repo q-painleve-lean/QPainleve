@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
-public import TauCeti.AlgebraicGeometry.LineBundle.Pullback
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Monoidal.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.Tensor
 
 /-! # Recomputing tensor twists of steps after base change -/
 
@@ -24,26 +23,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {Y : Scheme.{u}} (L : InvertibleSheaf Y) {M : Y.Modules} {T : Scheme.{u}} (g : T ⟶ Y)
 
-open Functor.OplaxMonoidal
-
 local notation "K" => InvertibleSheaf.pullback g
-
-/-- The pullback comparison with the tensor product of the pulled module
-and the pulled line, keeping the latter bundled. -/
-def pullbackTensorLineIso :
-    tensorRight L.obj ⋙ pullback g ≅ pullback g ⋙ tensorRight ((K).obj L).obj :=
-  (Functor.Monoidal.commTensorRight (pullback g) L.obj).symm ≪≫
-    Functor.isoWhiskerLeft (pullback g) ((tensoringRight T.Modules).mapIso
-      (eqToIso (InvertibleSheaf.pullback_obj_obj g L).symm))
-
-@[simp] theorem pullbackTensorLineIso_hom_app (N : Y.Modules) :
-    (pullbackTensorLineIso L g).hom.app N = δ (pullback g) N L.obj ≫
-      (pullback g).obj N ◁ eqToHom (InvertibleSheaf.pullback_obj_obj g L).symm := by rfl
-
-@[simp] theorem pullbackTensorLineIso_inv_app (N : Y.Modules) :
-    (pullbackTensorLineIso L g).inv.app N =
-      (pullback g).obj N ◁ eqToHom (InvertibleSheaf.pullback_obj_obj g L) ≫
-        Functor.LaxMonoidal.μ (pullback g) N L.obj := by rfl
 
 /-- Pullback images of steps commute with line twist, even for
 nonflat base change. -/

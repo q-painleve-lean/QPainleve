@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Tensor.Equivalence
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
+import TauCeti.CategoryTheory.Equivalence.FullSubcategory
 
 /-! # Restriction of the line twist to a groupoid of labelled modules -/
 
@@ -88,7 +89,7 @@ local notation "T" => tensorByEquivalence (A := A) (I := I) (G := G) L.evaluatio
             tensorByEquivalence_inverse]) := by
   unfold tensorLineEquivalence
   erw [eqToHom_refl, Category.comp_id]
-  rfl
+  exact Equivalence.congrFullSubcategory_unitIso_hom_app_hom _ _ M
 
 @[simp] theorem tensorLineEquivalence_unitIso_inv_app_hom (M : P.FullSubcategory) :
     ((E).unitIso.inv.app M).hom =
@@ -99,7 +100,7 @@ local notation "T" => tensorByEquivalence (A := A) (I := I) (G := G) L.evaluatio
         (T).unitIso.inv.app M.obj := by
   unfold tensorLineEquivalence
   erw [eqToHom_refl, Category.id_comp]
-  rfl
+  exact Equivalence.congrFullSubcategory_unitIso_inv_app_hom _ _ M
 
 @[simp] theorem tensorLineEquivalence_counitIso_hom_app_hom (M : P.FullSubcategory) :
     ((E).counitIso.hom.app M).hom =
@@ -110,7 +111,7 @@ local notation "T" => tensorByEquivalence (A := A) (I := I) (G := G) L.evaluatio
         (T).counitIso.hom.app M.obj := by
   unfold tensorLineEquivalence
   erw [eqToHom_refl, Category.id_comp]
-  rfl
+  exact Equivalence.congrFullSubcategory_counitIso_hom_app_hom _ _ M
 
 @[simp] theorem tensorLineEquivalence_counitIso_inv_app_hom (M : P.FullSubcategory) :
     ((E).counitIso.inv.app M).hom =
@@ -121,6 +122,6 @@ local notation "T" => tensorByEquivalence (A := A) (I := I) (G := G) L.evaluatio
             tensorByEquivalence_inverse]) := by
   unfold tensorLineEquivalence
   erw [eqToHom_refl, Category.comp_id]
-  rfl
+  exact Equivalence.congrFullSubcategory_counitIso_inv_app_hom _ _ M
 
 end AlgebraicGeometry.Scheme.Modules

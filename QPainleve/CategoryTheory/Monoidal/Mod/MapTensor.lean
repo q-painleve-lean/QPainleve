@@ -60,6 +60,13 @@ def mapModUntwist (M : Mod C A) :
     Mod.tensorLeftUnitIso_hom_hom]
   rfl
 
+@[simp] theorem mapModUntwist_inv_hom (M : Mod C A) :
+    (F.mapModUntwist e M).inv.hom =
+      (ρ_ (F.obj M.X)).inv ≫ F.obj M.X ◁ e.inv ≫ μ F M.X L := by
+  simp only [mapModUntwist, Iso.trans_inv, Iso.symm_inv, Mod.comp_hom', mapModTensorIso_hom_hom,
+    Mod.tensorLeftUnitIso_inv_hom, Category.assoc]
+  rfl
+
 open Limits
 
 variable [HasImages C] [HasImages D] [F.PreservesImageSubobjects]
