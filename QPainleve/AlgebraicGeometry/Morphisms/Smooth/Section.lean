@@ -48,12 +48,12 @@ theorem exists_isRegular_and_ker_ideal_eq_ofList (hs : s ≫ f = 𝟙 S)
     rw [← List.ofFn_eq_map, Ideal.ofList_ofFn]
   have hI : s.ker.ideal V = Ideal.ofList (xs.map φ.toRingHom) := by
     rw [hmap, ← Ideal.map_ofList, hxs]
-  refine ⟨V, hx, _, by simp [xs], ⟨?_, ?_⟩, hI⟩
+  refine ⟨V, hx, _, by simp [xs], isRegular_ring_iff.mpr ⟨?_, ?_⟩, hI⟩
   · exact (MvPolynomial.isWeaklyRegular_map_X (R := Γ(S, W)) (List.finRange d)
       (List.nodup_finRange d)).of_flat (S := Γ(X, V))
   · have : Nonempty W.val := ⟨⟨y, hy⟩⟩
-    rw [Ideal.smul_eq_mul, Ideal.mul_top, ← hI, hker]
-    exact (RingHom.ker_ne_top _).symm
+    rw [← hI, hker]
+    exact RingHom.ker_ne_top _
 
 /-- Every section of a smooth morphism of relative dimension `d` is a regular
 immersion of codimension `d`, even when the morphism is not separated. -/

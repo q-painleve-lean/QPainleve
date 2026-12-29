@@ -95,9 +95,7 @@ theorem isPerfect_pushforward_of_isRegularImmersion {d : ℕ} (hi : i.IsRegularI
     isPerfect X ((singleFunctor X.Modules n).obj ((pushforward i).obj M)) := by
   apply i.isPerfect_pushforward_of_locally_regular _ hM n
   intro y
-  have hy : i y ∈ i.ker.support := by
-    rw [← SetLike.mem_coe, Hom.support_ker]
-    exact subset_closure ⟨y, rfl⟩
+  have hy : i y ∈ i.ker.support := i.range_subset_ker_support ⟨y, rfl⟩
   obtain ⟨U, hU, rs, -, hrs, he⟩ :=
     IdealSheafData.isLocallyRegular_iff.mp
       (Hom.isRegularImmersion_iff_of_isClosedImmersion.mp hi) _ hy
