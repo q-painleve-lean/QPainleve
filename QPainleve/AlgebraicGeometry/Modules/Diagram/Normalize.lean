@@ -70,22 +70,6 @@ local notation "compare" => pointsWithLineTensorIso
     (compare f V a).inv.app M = Functor.OplaxMonoidal.δ (P a.as.unop.left.left) M (ref i) ≫
       (P a.as.unop.left.left).obj M ◁ (transition f V a).hom := by rfl
 
-private theorem id_app (i : J) (M : InvertibleSheaf i.as.unop.left.left) :
-    ((𝓛).mapId i).hom.toNatTrans.app M = (InvertibleSheaf.pullbackId _).hom.app M := by
-  apply CategoryTheory.ObjectProperty.hom_ext
-  change ((overDiagram D).mapId i).hom.toNatTrans.app M.obj = _
-  erw [overDiagram_mapId_hom_app, InvertibleSheaf.pullbackId_hom_app_hom]
-  rfl
-
-private theorem comp_app {i j k : J} (a : i ⟶ j) (b : j ⟶ k)
-    (M : InvertibleSheaf i.as.unop.left.left) :
-    ((𝓛).mapComp a b).hom.toNatTrans.app M =
-      (InvertibleSheaf.pullbackComp b.as.unop.left.left a.as.unop.left.left).inv.app M := by
-  apply CategoryTheory.ObjectProperty.hom_ext
-  change ((overDiagram D).mapComp a b).hom.toNatTrans.app M.obj = _
-  erw [overDiagram_mapComp_hom_app, InvertibleSheaf.pullbackComp_inv_app_hom]
-  exact Category.id_comp _
-
 section
 
 /-- The monoidal structure on each fibre is the usual tensor product of lines. -/
@@ -97,7 +81,8 @@ private theorem compare_id (i : J) (M : InvertibleSheaf i.as.unop.left.left) :
       ((𝓛).mapId i).hom.toNatTrans.app M ▷ ref i := by
   have he : transition f V (𝟙 i) = (InvertibleSheaf.pullbackId _).app (ref i) :=
     InvertibleSheaf.pullbackCompIsoOfEq_id _ _
-  erw [id_app, id_app, pointsWithLineTensorIso_hom_app, he, Category.assoc,
+  erw [linesOn_over_mapId_hom_app, linesOn_over_mapId_hom_app,
+    pointsWithLineTensorIso_hom_app, he, Category.assoc,
     NatTrans.IsMonoidal.tensor (τ := (InvertibleSheaf.pullbackId _).hom),
     tensorHom_def'_assoc, ← Category.assoc, ← whiskerLeft_comp, Iso.app_inv, Iso.inv_hom_id_app]
   erw [whiskerLeft_id, Category.id_comp, id_μ, Category.comp_id]
@@ -118,7 +103,7 @@ private theorem compare_comp {i j k : J} (a : i ⟶ j) (b : j ⟶ k)
     ((𝓛).mapComp a b).hom.toNatTrans.app M ▷ ref k ≫
       (compare f V b).hom.app ((P a.as.unop.left.left).obj M) ≫
         (P b.as.unop.left.left).map ((compare f V a).hom.app M) := by
-  erw [comp_app f a b (M ⊗ ref i), comp_app f a b M]
+  erw [linesOn_over_mapComp_hom_app a b (M ⊗ ref i), linesOn_over_mapComp_hom_app a b M]
   exact InvertibleSheaf.μ_pullbackComp_inv_app a.as.unop.left.left b.as.unop.left.left M (ref i)
     (transition f V a).inv (transition f V b).inv (transition f V (a ≫ b)).inv
     (transition_comp f V a b)
