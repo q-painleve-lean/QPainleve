@@ -40,6 +40,23 @@ def gluingDifference : W × (∀ i, M i) →ₗ[R] (ι → W) :=
     gluingDifference p x i = x.1 - p i (x.2 i) := by
   rfl
 
+/-- A morphism of gluing data induces a commutative square of gluing differences. -/
+theorem gluingDifference_comp_prodMap
+    {ι R W V : Type*} [Semiring R] [AddCommGroup W] [Module R W] [AddCommGroup V] [Module R V]
+    {M N : ι → Type*} [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
+    [∀ i, AddCommMonoid (N i)] [∀ i, Module R (N i)]
+    {p : ∀ i, M i →ₗ[R] V} {q : ∀ i, N i →ₗ[R] W}
+    {f : V →ₗ[R] W} {m : ∀ i, M i →ₗ[R] N i}
+    (hc : ∀ i, f ∘ₗ p i = q i ∘ₗ m i) :
+    gluingDifference q ∘ₗ f.prodMap (piMap m) =
+      piMap (fun _ : ι ↦ f) ∘ₗ gluingDifference p := by
+  apply LinearMap.ext
+  intro x
+  funext i
+  simp only [coe_comp, Function.comp_apply, prodMap_apply, coe_piMap, gluingDifference_apply,
+    Pi.map_apply, map_sub, sub_right_inj]
+  exact LinearMap.congr_fun (hc i).symm _
+
 /-- Global sections form the pullback of the diagonal and the coordinatewise restriction. -/
 theorem ker_gluingDifference :
     ker (gluingDifference p) = (Δ).pullback (piMap p) :=
@@ -67,21 +84,27 @@ theorem range_fst_ker_gluingDifference :
   · rintro ⟨x, hx⟩
     exact ⟨⟨(w, x), mem_pullback_iff.mpr hx.symm⟩, rfl⟩
 
-/-- Each local kernel embeds into the space of global sections by extension by zero. -/
+/-- A tuple of local kernels defines a section with common value zero. -/
+def gluingKerInclusion : (∀ i, ker (p i)) →ₗ[R] ker (gluingDifference p) :=
+  ((0 : (∀ i, ker (p i)) →ₗ[R] W).prod
+    (piMap fun i ↦ (ker (p i)).subtype)).codRestrict _ fun x ↦
+      (mem_ker_gluingDifference p).mpr fun i ↦ (mem_ker.mp (x i).property).symm
+
+@[simp] theorem coe_gluingKerInclusion (x : ∀ i, ker (p i)) :
+    (gluingKerInclusion p x).val = (0, fun i ↦ (x i).val) := by rfl
+
+theorem injective_gluingKerInclusion : Injective (gluingKerInclusion p) := by
+  intro x y he
+  funext i
+  exact Subtype.ext (congrArg (fun z ↦ z.val.2 i) he)
+
+/-- Each local kernel is a quotient of the submodule of sections with common value zero. -/
 theorem isNoetherian_ker_of_gluingDifference
-    [hg : IsNoetherian R (ker (gluingDifference p))] (i : ι) :
+    [IsNoetherian R (ker (gluingDifference p))] (i : ι) :
     IsNoetherian R (ker (p i)) := by
-  classical
-  rw [ker_gluingDifference] at hg
-  let b := single R M i ∘ₗ (ker (p i)).subtype
-  have hb : Δ ∘ₗ (0 : ker (p i) →ₗ[R] W) = piMap p ∘ₗ b := by
-    ext x j
-    simpa [b, mem_ker.mp x.property] using (LinearMap.apply_single p i j x.val).symm
-  apply isNoetherian_of_injective ((Δ).pullbackLift (piMap p) 0 b hb)
-  intro x y h
-  have he := congrArg Subtype.val h
-  rw [coe_pullbackLift_apply, coe_pullbackLift_apply] at he
-  exact (ker (p i)).injective_subtype (Pi.single_injective i (congrArg Prod.snd he))
+  have := isNoetherian_of_injective (gluingKerInclusion p) (injective_gluingKerInclusion p)
+  let pr : (∀ j, ker (p j)) →ₗ[R] ker (p i) := proj i
+  exact isNoetherian_of_surjective pr (range_eq_top.mpr (Function.surjective_eval i))
 
 /-- Surjective restrictions make the common module a quotient of global sections. -/
 theorem finite_of_surjective_of_gluingDifference [hg : Module.Finite R (ker (gluingDifference p))]
