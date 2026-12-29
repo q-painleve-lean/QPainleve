@@ -5,65 +5,64 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Tensor
-public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Tensor.Window
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Torus
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window
 
-/-! # The common intersection of the integer steps under line twists -/
+/-! # The common line of an ordered diagram for a primitive ray family -/
 
 public noncomputable section
 
-open CategoryTheory MonoidalCategory
-open CategoryTheory.Limits (imageSubobject)
-open scoped CategoryTheory.Obj
-open TauCeti.AlgebraicGeometry
+open CategoryTheory CategoryTheory.Subobject MonoidalCategory Multiplicative AlgebraicGeometry
+open AlgebraicGeometry.Scheme.Modules Module Opposite
+open AlgebraicGeometry.Scheme.Modules.Filtration
+open TauCeti TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Modules.Filtration
+open QPainleve.IntegralTorus
 
-namespace RayDiagram
+namespace Orientation
 
-open Mod.Labelled
+variable {N : Type} [AddCommGroup N] [Module.Free ℤ N] (o : Orientation ℤ N (Fin 2))
+    (hN : finrank ℤ N = 2)
+    {Y : Scheme.{u}} {J : GrothendieckTopology Scheme.{u}} {G : Sheaf (J.over Y) GrpCat.{u + 1}}
+    (χ : WeightEvaluation G (Multiplicative (Dual ℤ N)))
+    (hJ : J ≤ Scheme.fpqcTopology) (hZ : Scheme.zariskiTopology ≤ J) (q : Γ(Y, ⊤)ˣ)
+    (P : Sheaf.Torsor G)
 
-variable {Y : Scheme.{u}} (L : InvertibleSheaf Y) {I : Type*}
-    {A : Y.Modules} [MonObj A] {n : I → ℕ} (M : RayDiagram n A) (c : I → ℤ)
+attribute [local instance] dualDecidableEq
+open RayDiagram Action
 
-local notation "R" => tensorRight L.obj
+variable {I : Type*} [Fintype I] {n : I → ℕ} {v : I → N} {b : I → (𝟙_ Y.Modules ⟶
+      ((family o hN χ hJ hZ q).obj P).X)}
+    {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {d : ∀ i, Fin (n i) → ℕ}
+    (X : Ordered (ιTwistedTotal (Functor.onAdditiveWeights (χ.weightFunctor hJ hZ P))
+      (orientedFactor o hN q)) (fun m i ↦ m (v i)) b t d)
+    (h : HasLocalDiagonalIndex (filtration X.obj) (fun i ↦ ∑ z, d i z) 1)
+    (hv : ∀ i, IsPrimitive (v i))
 
-private theorem iInf_filtration (N : RayDiagram n A) :
-    (⨅ i, filtration N i (c i)) = ⨅ i, N.step (.inl (i, c i)) () := by
-  simp only [filtration_def]
+include h hv
 
-/-- Only the integer steps enter the intersection. In particular at the
-zero cut this computes the common zero step, with no flag conditions. -/
-theorem tensorBy_intersection :
-    (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i)) =
-      Subobject.mk ((R).map (⨅ i, filtration M i (c i)).arrow) := by
-  rw [iInf_filtration, iInf_filtration]
-  exact tensorBy_iInf_step (I := RayIndex n) (G := Unit) L.obj
-    (fun i ↦ .inl (i, c i)) (fun _ ↦ ()) M
+/-- On the integral torus the index-one window is equivalent to surjectivity.
+Primitivity supplies every grade rank from the ordered flags. -/
+theorem ordered_window_iff_epi :
+    Window 1 (fun i ↦ filtration X.obj i 0) ↔
+      Epi (quotientDiagonal (fun i ↦ filtration X.obj i 0)) := by
+  simpa using h.window_iff_epi X.property.steps.antitone
+    (fun i ↦ ordered_grade_rank o hN χ hJ hZ q P X i (hv i))
+    X.property.steps.iSup_eq_top 0 (by simp)
 
-/-- Tensoring by a line commutes with the common intersection, without
-a surjectivity or rank hypothesis on the diagonal. -/
-def tensorLineIntersectionIso :
-    (R).obj (⨅ i, filtration M i (c i) : Subobject M.W.X) ≅
-      (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i) :
-        Subobject ((tensorBy L.obj).obj M).W.X) :=
-  Subobject.isoOfMkEq ((R).map (⨅ i, filtration M i (c i)).arrow) _
-    (tensorBy_intersection L M c).symm
+/-- The line condition on the recomputed geometric intersections suffices
+for the universal comparison over a possibly nonreduced base. -/
+theorem ordered_window_iff_geometric_line :
+    Window 1 (fun i ↦ filtration X.obj i 0) ↔
+      ∀ {K : Type u} [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ Y),
+        SheafOfModules.isInvertible (Spec (.of K))
+          (⨅ i, pulled x (filtration X.obj i 0) : Subobject _) := by
+  rw [o.ordered_window_iff_epi hN χ hJ hZ q P X h hv]
+  simpa only [Pi.zero_apply, isVectorBundleOfRank_one] using
+    h.epi_iff_forall_geometric_rank X.property.steps.antitone
+      (fun i ↦ ordered_grade_rank o hN χ hJ hZ q P X i (hv i))
+      X.property.steps.iSup_eq_top 0 (r := 1) (by simp)
 
-@[reassoc (attr := simp)] theorem tensorLineIntersectionIso_hom_arrow :
-    (tensorLineIntersectionIso L M c).hom ≫
-      (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i)).arrow =
-        (⨅ i, filtration M i (c i)).arrow ▷ L.obj := by
-  exact Subobject.ofMkLE_arrow (tensorBy_intersection L M c).ge
-
-@[reassoc (attr := simp)] theorem tensorLineIntersectionIso_inv_arrow :
-    (tensorLineIntersectionIso L M c).inv ≫ (⨅ i, filtration M i (c i)).arrow ▷ L.obj =
-      (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i)).arrow := by
-  exact Subobject.ofLEMk_comp (f := (R).map (⨅ i, filtration M i (c i)).arrow)
-    (tensorBy_intersection L M c).le
-
-end RayDiagram
-
-end AlgebraicGeometry.Scheme.Modules.Filtration
+end Orientation

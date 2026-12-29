@@ -28,4 +28,15 @@ theorem isFlatOver_id_iff :
   rw [Scheme.Hom.stalkMap_id]
   rfl
 
+variable [M.IsQuasicoherent]
+
+/-- A flat module sheaf has flat sections over each affine open. -/
+theorem IsFlatOver.flat_sections_id (h : M.IsFlatOver (𝟙 X)) {U : X.Opens}
+    (hU : IsAffineOpen U) : Module.Flat Γ(X, U) Γ(M, U) := by
+  have H := isFlatOver_iff_flat_sections.mp h ⟨U, hU⟩ ⟨U, hU⟩ le_rfl
+  change @Module.Flat Γ(X, U) Γ(M, U) _ _
+    (Module.compHom _ ((𝟙 X : X ⟶ X).appLE U U le_rfl).hom) at H
+  rw [Scheme.Hom.appLE_eq_id_of_eq_id rfl U le_rfl] at H
+  exact H
+
 end AlgebraicGeometry.Scheme.Modules
