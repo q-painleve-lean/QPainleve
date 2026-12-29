@@ -23,10 +23,14 @@ variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
 variable (K : DerivedCategory X.Modules) (n : ℤ) (r : ℕ)
 
 /-- The union of the neighborhoods on which `K` is a rank `r` bundle in degree `n`. -/
-def singleVectorBundleLocus : Set X :=
-  {x | ∃ U : X.Opens, x ∈ U ∧
+def singleVectorBundleLocus : X.Opens where
+  carrier := {x | ∃ U : X.Opens, x ∈ U ∧
     letI := HasDerivedCategory.standard U.toScheme.Modules
     isSingleVectorBundle U.toScheme n r (U.ι.derivedRestrict.obj K)}
+  is_open' := by
+    refine isOpen_iff_forall_mem_open.mpr fun x hx ↦ ?_
+    obtain ⟨U, hx, h⟩ := hx
+    exact ⟨U, fun _ hy ↦ ⟨U, hy, h⟩, U.isOpen, hx⟩
 
 theorem mem_singleVectorBundleLocus_iff {x : X} :
     x ∈ singleVectorBundleLocus K n r ↔
@@ -34,14 +38,9 @@ theorem mem_singleVectorBundleLocus_iff {x : X} :
         letI := HasDerivedCategory.standard U.toScheme.Modules
         isSingleVectorBundle U.toScheme n r (U.ι.derivedRestrict.obj K) := Iff.rfl
 
-theorem isOpen_singleVectorBundleLocus : IsOpen (singleVectorBundleLocus K n r) := by
-  refine isOpen_iff_forall_mem_open.mpr fun x hx ↦ ?_
-  obtain ⟨U, hx, h⟩ := (mem_singleVectorBundleLocus_iff K n r).mp hx
-  exact ⟨U, fun y hy ↦ (mem_singleVectorBundleLocus_iff K n r).mpr ⟨U, hy, h⟩, U.isOpen, hx⟩
-
 theorem singleVectorBundleLocus_eq_of_iso {L : DerivedCategory X.Modules} (e : K ≅ L) :
     singleVectorBundleLocus K n r = singleVectorBundleLocus L n r := by
-  ext x
+  refine SetLike.ext fun x ↦ ?_
   rw [mem_singleVectorBundleLocus_iff, mem_singleVectorBundleLocus_iff]
   refine exists_congr fun U ↦ and_congr_right fun _ ↦ ?_
   let := HasDerivedCategory.standard U.toScheme.Modules
@@ -49,18 +48,18 @@ theorem singleVectorBundleLocus_eq_of_iso {L : DerivedCategory X.Modules} (e : K
 
 /-- Local single-degree presentations yield a global presentation using
 the cohomology sheaf, with no choice of gluing isomorphisms. -/
-theorem singleVectorBundleLocus_eq_univ_iff :
-    singleVectorBundleLocus K n r = Set.univ ↔ isSingleVectorBundle X n r K := by
+@[simp] theorem singleVectorBundleLocus_eq_top_iff :
+    singleVectorBundleLocus K n r = ⊤ ↔ isSingleVectorBundle X n r K := by
   constructor
   · intro h
     choose U hx hu using fun x : X ↦ (mem_singleVectorBundleLocus_iff K n r).mp
-      (show x ∈ singleVectorBundleLocus K n r by rw [h]; trivial)
+      (show x ∈ singleVectorBundleLocus K n r by rw [h]; exact TopologicalSpace.Opens.mem_top x)
     have hU : iSup U = ⊤ := by
       exact top_unique fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hx x⟩
     let := fun x ↦ HasDerivedCategory.standard (U x).toScheme.Modules
     exact (isSingleVectorBundle_iff_of_iSup_eq_top K n r U hU).mpr hu
   · intro h
-    refine Set.eq_univ_of_forall fun x ↦ (mem_singleVectorBundleLocus_iff K n r).mpr
+    refine top_unique fun x _ ↦ (mem_singleVectorBundleLocus_iff K n r).mpr
       ⟨⊤, TopologicalSpace.Opens.mem_top x, ?_⟩
     let := HasDerivedCategory.standard (⊤ : X.Opens).toScheme.Modules
     exact h.derivedRestrict _
@@ -81,8 +80,8 @@ private theorem range_subset_singleVectorBundleLocus
 /-- The largest such open commutes with arbitrary open restriction. -/
 @[simp] theorem singleVectorBundleLocus_derivedRestrict :
     singleVectorBundleLocus (j.derivedRestrict.obj K) n r =
-      j ⁻¹' singleVectorBundleLocus K n r := by
-  ext y
+      j ⁻¹ᵁ singleVectorBundleLocus K n r := by
+  refine SetLike.ext fun y ↦ ?_
   constructor
   · intro hy
     obtain ⟨W, hy, hW⟩ := (mem_singleVectorBundleLocus_iff _ _ _).mp hy
@@ -106,7 +105,14 @@ admits a global presentation by a bundle in the specified degree. -/
 theorem range_subset_singleVectorBundleLocus_iff :
     Set.range j ⊆ singleVectorBundleLocus K n r ↔
       isSingleVectorBundle Y n r (j.derivedRestrict.obj K) := by
-  rw [← singleVectorBundleLocus_eq_univ_iff, singleVectorBundleLocus_derivedRestrict,
-    Set.preimage_eq_univ_iff]
+  rw [← singleVectorBundleLocus_eq_top_iff, singleVectorBundleLocus_derivedRestrict,
+    Scheme.Hom.preimage_eq_top_iff_range_subset]
+
+/-- The bundle locus is the largest open on which the complex has the given form. -/
+theorem le_singleVectorBundleLocus_iff (U : X.Opens) [HasDerivedCategory.{w} U.toScheme.Modules] :
+    U ≤ singleVectorBundleLocus K n r ↔
+      isSingleVectorBundle U.toScheme n r (U.ι.derivedRestrict.obj K) := by
+  rw [← range_subset_singleVectorBundleLocus_iff, U.range_ι]
+  rfl
 
 end AlgebraicGeometry.Scheme.Modules

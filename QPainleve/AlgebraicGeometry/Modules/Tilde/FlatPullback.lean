@@ -22,35 +22,35 @@ universe u v w
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {R : CommRingCat.{u}} [HasDerivedCategory.{v} (ModuleCat.{u} R)]
-    [HasDerivedCategory.{w} (Spec R).Modules] (K : DerivedCategory (ModuleCat.{u} R))
+    [HasDerivedCategory.{w} (Spec R).Modules]
 
 variable {S : CommRingCat.{u}} [HasDerivedCategory (Spec S).Modules]
 
 /-- Affine flat pullback of a derived associated sheaf is computed by
 derived extension of scalars on its module complex. -/
-theorem nonempty_mapDerivedCategory_pullback_tilde_iso (φ : R ⟶ S) [Flat (Spec.map φ)]
+noncomputable def mapDerivedCategoryPullbackTildeIso (φ : R ⟶ S) [Flat (Spec.map φ)]
     [HasDerivedCategory (ModuleCat.{u} S)] :
-    Nonempty (((Scheme.Modules.pullback (Spec.map φ)).mapDerivedCategory.obj
-      ((tilde.functor R).mapDerivedCategory.obj K)) ≅
-        (tilde.functor S).mapDerivedCategory.obj ((derivedExtendScalars φ.hom).obj K)) := by
+    (tilde.functor R).mapDerivedCategory ⋙
+      (Scheme.Modules.pullback (Spec.map φ)).mapDerivedCategory ≅
+      derivedExtendScalars φ.hom ⋙ (tilde.functor S).mapDerivedCategory := by
   have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat
     (Flat.SpecMap_iff.mp (inferInstance : Flat (Spec.map φ)))
-  exact ⟨(Functor.mapDerivedCategoryCompIso _ _).app K ≪≫
-    (NatIso.mapDerivedCategory (tildeFunctorCompPullbackIso φ)).app K ≪≫
-    ((Functor.mapDerivedCategoryCompIso _ _).app K).symm ≪≫
-    (tilde.functor S).mapDerivedCategory.mapIso
-      (φ.hom.derivedExtendScalarsIsoMapDerivedCategory.app K).symm⟩
+  exact Functor.mapDerivedCategoryCompIso _ _ ≪≫
+    NatIso.mapDerivedCategory (tildeFunctorCompPullbackIso φ) ≪≫
+    (Functor.mapDerivedCategoryCompIso _ _).symm ≪≫
+    Functor.isoWhiskerRight φ.hom.derivedExtendScalarsIsoMapDerivedCategory.symm _
 
-/-- Recover the extended module complex by applying derived global sections
-to any presentation of the pullback. -/
-theorem nonempty_derivedModuleSpecΓFunctor_iso_derivedExtendScalars (φ : R ⟶ S)
-    [Flat (Spec.map φ)] [HasDerivedCategory (ModuleCat.{u} S)]
-    {L : DerivedCategory (Spec S).Modules}
-    (e : L ≅ (Scheme.Modules.pullback (Spec.map φ)).mapDerivedCategory.obj
-      ((tilde.functor R).mapDerivedCategory.obj K)) :
-    Nonempty ((derivedModuleSpecΓFunctor S).obj L ≅ (derivedExtendScalars φ.hom).obj K) := by
-  obtain ⟨d⟩ := nonempty_mapDerivedCategory_pullback_tilde_iso K φ
-  exact ⟨(derivedModuleSpecΓFunctor S).mapIso (e ≪≫ d) ≪≫
-    (asIso ((tildeDerivedAdjunction S).unit.app ((derivedExtendScalars φ.hom).obj K))).symm⟩
+/-- Derived global sections after flat pullback of an associated sheaf
+recover derived scalar extension, naturally in the module complex. -/
+noncomputable def derivedModuleSpecΓFunctorIsoDerivedExtendScalars (φ : R ⟶ S)
+    [Flat (Spec.map φ)] [HasDerivedCategory (ModuleCat.{u} S)] :
+    (tilde.functor R).mapDerivedCategory ⋙
+      (Scheme.Modules.pullback (Spec.map φ)).mapDerivedCategory ⋙ derivedModuleSpecΓFunctor S ≅
+      derivedExtendScalars φ.hom :=
+  Functor.isoWhiskerRight (mapDerivedCategoryPullbackTildeIso φ) _ ≪≫
+    Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft (derivedExtendScalars φ.hom)
+      (asIso (tildeDerivedAdjunction S).unit).symm ≪≫
+    Functor.rightUnitor _
 
 end AlgebraicGeometry.Scheme.Modules

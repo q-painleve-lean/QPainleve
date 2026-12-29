@@ -33,7 +33,7 @@ theorem isPerfect_mapDerivedCategory_pullback
   let := HasDerivedCategory.standard U.toScheme.Modules
   let := HasDerivedCategory.standard (f ⁻¹ᵁ U).toScheme.Modules
   have sq : CommSq (f ⁻¹ᵁ U).ι (f ∣_ U) f U.ι := ⟨by simp⟩
-  obtain ⟨a⟩ := sq.nonempty_derivedRestrict_mapDerivedCategory_pullback_iso K
+  let a := sq.derivedRestrictMapDerivedCategoryPullbackIso.app K
   let F := Scheme.Modules.pullback (f ∣_ U)
   exact ⟨f ⁻¹ᵁ U, hy, _, hP.map_pullback (f ∣_ U), ⟨(F.mapDerivedCategoryFactors.app P).symm ≪≫
     F.mapDerivedCategory.mapIso e ≪≫ a.symm⟩⟩

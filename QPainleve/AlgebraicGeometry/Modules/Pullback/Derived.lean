@@ -28,25 +28,23 @@ variable {X Y U V : Scheme.{u}} [HasDerivedCategory.{v₁} X.Modules]
 include sq
 
 /-- Iterated derived pullbacks along the two paths of a flat commuting square agree. -/
-theorem nonempty_mapDerivedCategory_pullback_comp_iso [Flat i] [Flat j]
-    (K : DerivedCategory X.Modules) :
-    Nonempty ((Scheme.Modules.pullback j).mapDerivedCategory.obj
-      ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) ≅
-      (Scheme.Modules.pullback g).mapDerivedCategory.obj
-        ((Scheme.Modules.pullback i).mapDerivedCategory.obj K)) := by
-  exact ⟨(Functor.mapDerivedCategoryCompIso _ _).app K ≪≫
-    (NatIso.mapDerivedCategory (pullbackCompIsoOfCommSq sq)).app K ≪≫
-    ((Functor.mapDerivedCategoryCompIso _ _).app K).symm⟩
+noncomputable def mapDerivedCategoryPullbackCompIso [Flat i] [Flat j] :
+    (Scheme.Modules.pullback f).mapDerivedCategory ⋙
+      (Scheme.Modules.pullback j).mapDerivedCategory ≅
+    (Scheme.Modules.pullback i).mapDerivedCategory ⋙
+      (Scheme.Modules.pullback g).mapDerivedCategory :=
+  Functor.mapDerivedCategoryCompIso _ _ ≪≫
+    NatIso.mapDerivedCategory (pullbackCompIsoOfCommSq sq) ≪≫
+    (Functor.mapDerivedCategoryCompIso _ _).symm
 
 variable [IsOpenImmersion i] [IsOpenImmersion j]
 
 /-- Flat pullback commutes with restriction around any commuting square of opens. -/
-theorem nonempty_derivedRestrict_mapDerivedCategory_pullback_iso (K : DerivedCategory X.Modules) :
-    Nonempty (j.derivedRestrict.obj ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) ≅
-      (Scheme.Modules.pullback g).mapDerivedCategory.obj (i.derivedRestrict.obj K)) := by
-  obtain ⟨e⟩ := sq.nonempty_mapDerivedCategory_pullback_comp_iso K
-  exact ⟨(NatIso.mapDerivedCategory (restrictFunctorIsoPullback j)).app _ ≪≫ e ≪≫
-    (Scheme.Modules.pullback g).mapDerivedCategory.mapIso
-      ((NatIso.mapDerivedCategory (restrictFunctorIsoPullback i)).app K).symm⟩
+noncomputable def derivedRestrictMapDerivedCategoryPullbackIso :
+    (Scheme.Modules.pullback f).mapDerivedCategory ⋙ j.derivedRestrict ≅
+      i.derivedRestrict ⋙ (Scheme.Modules.pullback g).mapDerivedCategory :=
+  Functor.isoWhiskerLeft _ (NatIso.mapDerivedCategory (restrictFunctorIsoPullback j)) ≪≫
+    sq.mapDerivedCategoryPullbackCompIso ≪≫
+    Functor.isoWhiskerRight (NatIso.mapDerivedCategory (restrictFunctorIsoPullback i)).symm _
 
 end CategoryTheory.CommSq

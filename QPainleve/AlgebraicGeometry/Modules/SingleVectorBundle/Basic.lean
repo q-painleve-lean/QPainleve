@@ -6,11 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.OpenCover
-public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
-public import TauCeti.AlgebraicGeometry.Modules.Derived.Restrict
-import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
 
 /-! # A vector bundle placed in one degree -/
 

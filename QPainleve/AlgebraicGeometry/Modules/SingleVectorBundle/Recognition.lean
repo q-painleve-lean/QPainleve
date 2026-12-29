@@ -37,17 +37,17 @@ theorem exists_isAffineOpen_isSingleVectorBundle_iff_residueHomologyRank (r : �
   · rintro ⟨W, _, hw, _, e⟩
     exact (mem_singleVectorBundleLocus_iff K n r).mpr ⟨W, hw, e⟩
   · intro h
-    let V : X.Opens := ⟨_, isOpen_singleVectorBundleLocus K n r⟩
+    let V := singleVectorBundleLocus K n r
     obtain ⟨W, hw, hy, hW⟩ :=
       exists_isAffineOpen_mem_and_subset (show x ∈ U ⊓ V from ⟨hx, h⟩)
     let := HasDerivedCategory.standard W.toScheme.Modules
     refine ⟨W, hw, hy, hW.trans inf_le_left, ?_⟩
-    rw [← range_subset_singleVectorBundleLocus_iff, W.range_ι]
+    rw [← le_singleVectorBundleLocus_iff]
     exact hW.trans inf_le_right
 
 /-- A rank-one derived fibre gives a line on some affine neighborhood
 inside any prescribed open. Conversely, such a presentation tests the fibre. -/
-theorem exists_isAffineOpen_iso_singleFunctor_invertible_iff_residueHomologyRank
+theorem exists_isAffineOpen_iso_singleFunctor_invertibleSheaf_iff_residueHomologyRank
     {U : X.Opens} {x : X} (hx : x ∈ U) :
     (∃ W : X.Opens, IsAffineOpen W ∧ x ∈ W ∧ W ≤ U ∧
       letI := HasDerivedCategory.standard W.toScheme.Modules
@@ -63,29 +63,31 @@ theorem range_subset_singleVectorBundleLocus_iff_of_flat (r : ℕ)
     [HasDerivedCategory.{w} Y.Modules] (f : Y ⟶ X) [Flat f] :
     Set.range f ⊆ singleVectorBundleLocus K n r ↔
       isSingleVectorBundle Y n r ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) := by
-  rw [← singleVectorBundleLocus_eq_univ_iff, singleVectorBundleLocus_mapDerivedCategory_pullback
-    n r hK f, Set.preimage_eq_univ_iff]
+  rw [← singleVectorBundleLocus_eq_top_iff, singleVectorBundleLocus_mapDerivedCategory_pullback
+    n r hK f, Scheme.Hom.preimage_eq_top_iff_range_subset]
 
 /-- Closed points suffice for the rank test on a quasi-compact scheme. -/
-theorem isSingleVectorBundle_iff_forall_isClosed [CompactSpace X] (r : ℕ) :
+theorem isSingleVectorBundle_iff_forall_isClosed_singleton [CompactSpace X] (r : ℕ) :
     isSingleVectorBundle X n r K ↔ ∀ x : X, IsClosed ({x} : Set X) →
       ∀ i, residueHomologyRank K x i = if i = n then (r : Cardinal) else 0 := by
-  rw [← singleVectorBundleLocus_eq_univ_iff]
+  rw [← singleVectorBundleLocus_eq_top_iff]
   simp only [← mem_singleVectorBundleLocus_iff_residueHomologyRank n r hK]
-  refine ⟨fun h x _ ↦ h.symm ▸ Set.mem_univ _, fun h ↦ Set.eq_univ_of_forall fun x ↦ ?_⟩
+  refine ⟨fun h x _ ↦ by rw [h]; exact TopologicalSpace.Opens.mem_top x,
+    fun h ↦ top_unique fun x _ ↦ ?_⟩
   by_contra hx
   obtain ⟨z, hz, hc⟩ :=
-    (isOpen_singleVectorBundleLocus K n r).isClosed_compl.exists_closed_singleton ⟨x, hx⟩
+    (singleVectorBundleLocus K n r).isOpen.isClosed_compl.exists_closed_singleton ⟨x, hx⟩
   exact hz (h z hc)
 
 /-- Over a quasi-compact flat test scheme only the images of closed points
 of the source enter. The images need not be closed in the target. -/
-theorem isSingleVectorBundle_mapDerivedCategory_pullback_iff_forall_isClosed (r : ℕ)
+theorem isSingleVectorBundle_mapDerivedCategory_pullback_iff_forall_isClosed_singleton (r : ℕ)
     [HasDerivedCategory.{w} Y.Modules] [CompactSpace Y] (f : Y ⟶ X) [Flat f] :
     isSingleVectorBundle Y n r ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) ↔
       ∀ y : Y, IsClosed ({y} : Set Y) →
         ∀ i, residueHomologyRank K (f y) i = if i = n then (r : Cardinal) else 0 := by
-  rw [isSingleVectorBundle_iff_forall_isClosed (isPerfect_mapDerivedCategory_pullback hK f)]
-  simp only [residueHomologyRank_mapDerivedCategory_pullback (Coherent.DQCoh.of_isPerfect hK)]
+  rw [isSingleVectorBundle_iff_forall_isClosed_singleton
+    (isPerfect_mapDerivedCategory_pullback hK f)]
+  simp only [residueHomologyRank_mapDerivedCategory_pullback]
 
 end AlgebraicGeometry.Scheme.Modules

@@ -29,7 +29,7 @@ theorem preimage_singleVectorBundleLocus_eq_of_tilde
     [HasDerivedCategory.{w'} (Spec R).Modules] {i : Spec R ⟶ X} [IsOpenImmersion i]
     {P : DerivedCategory (ModuleCat.{u} R)} (hP : IsPerfect R P)
     (e : (tilde.functor R).mapDerivedCategory.obj P ≅ i.derivedRestrict.obj K) :
-    i ⁻¹' singleVectorBundleLocus K n r = P.singleDegreeHomologyRankLocus n r := by
+    (i ⁻¹ᵁ singleVectorBundleLocus K n r : Set (Spec R)) = P.singleDegreeHomologyRankLocus n r := by
   rw [← singleVectorBundleLocus_derivedRestrict,
     ← singleVectorBundleLocus_eq_of_iso _ n r e,
     singleVectorBundleLocus_mapDerivedCategory_tilde P hP]
@@ -49,7 +49,7 @@ theorem mem_singleVectorBundleLocus_iff_residueHomologyRank
     exact hx
   let a := algebraMap Γ(X, U) p.asIdeal.ResidueField
   have hp : p.asIdeal = RingHom.ker a := p.asIdeal.ker_algebraMap_residueField.symm
-  change p ∈ hU.fromSpec ⁻¹' singleVectorBundleLocus K n r ↔ _
+  change p ∈ (hU.fromSpec ⁻¹ᵁ singleVectorBundleLocus K n r : Set (Spec Γ(X, U))) ↔ _
   rw [preimage_singleVectorBundleLocus_eq_of_tilde n r hM d]
   simp only [residueHomologyRank_eq_of_tilde d a hp]
   exact M.mem_singleDegreeHomologyRankLocus_iff a hp n r
@@ -58,12 +58,13 @@ theorem mem_singleVectorBundleLocus_iff_residueHomologyRank
 @[simp] theorem singleVectorBundleLocus_mapDerivedCategory_pullback
     (hK : isPerfect X K) (f : Y ⟶ X) [Flat f] :
     singleVectorBundleLocus ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) n r =
-      f ⁻¹' singleVectorBundleLocus K n r := by
-  ext y
-  simp only [Set.mem_preimage,
+      f ⁻¹ᵁ singleVectorBundleLocus K n r := by
+  refine SetLike.ext fun y ↦ ?_
+  change _ ↔ f y ∈ singleVectorBundleLocus K n r
+  simp only [
     mem_singleVectorBundleLocus_iff_residueHomologyRank n r
       (isPerfect_mapDerivedCategory_pullback hK f),
     mem_singleVectorBundleLocus_iff_residueHomologyRank n r hK,
-    residueHomologyRank_mapDerivedCategory_pullback (Coherent.DQCoh.of_isPerfect hK)]
+    residueHomologyRank_mapDerivedCategory_pullback]
 
 end AlgebraicGeometry.Scheme.Modules

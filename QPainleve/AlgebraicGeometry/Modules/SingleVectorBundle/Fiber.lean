@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Affine
-import QPainleve.AlgebraicGeometry.Scheme.AffineChart
 public import QPainleve.AlgebraicGeometry.Modules.Tilde.FlatPullback
 
 /-! # The single-bundle criterion on affine charts -/
@@ -33,7 +32,10 @@ theorem isSingleVectorBundle_mapDerivedCategory_pullback_tilde_iff
         ((tilde.functor R).mapDerivedCategory.obj K)) ↔
       Set.range (Spec.map φ) ⊆ K.singleDegreeHomologyRankLocus n r := by
   let := HasDerivedCategory.standard (ModuleCat.{u} S)
-  obtain ⟨e⟩ := nonempty_mapDerivedCategory_pullback_tilde_iso K φ
+  have e : (Scheme.Modules.pullback (Spec.map φ)).mapDerivedCategory.obj
+      ((tilde.functor R).mapDerivedCategory.obj K) ≅
+      (tilde.functor S).mapDerivedCategory.obj ((derivedExtendScalars φ.hom).obj K) :=
+    (mapDerivedCategoryPullbackTildeIso φ).app K
   rw [(isSingleVectorBundle _ _ _).prop_iff_of_iso e,
     isSingleVectorBundle_mapDerivedCategory_tilde_iff _
       (hK.baseChange φ.hom (derivedExtendScalars φ.hom) (derivedExtendScalarsCounit φ.hom)),
@@ -54,11 +56,15 @@ theorem isSingleVectorBundle_derivedRestrict_tilde_iff
 /-- The intrinsic open on a spectrum is the derived fibre rank locus. -/
 theorem singleVectorBundleLocus_mapDerivedCategory_tilde
     (hK : IsPerfect R K) (n : ℤ) (r : ℕ) :
-    singleVectorBundleLocus ((tilde.functor R).mapDerivedCategory.obj K) n r =
+    (singleVectorBundleLocus ((tilde.functor R).mapDerivedCategory.obj K) n r : Set (Spec R)) =
       K.singleDegreeHomologyRankLocus n r := by
-  refine Scheme.eq_of_forall_range_subset_iff (isOpen_singleVectorBundleLocus _ _ _)
-    (K.isOpen_singleDegreeHomologyRankLocus hK n r) fun A j _ ↦ ?_
-  let := HasDerivedCategory.standard (Spec A).Modules
-  rw [range_subset_singleVectorBundleLocus_iff, isSingleVectorBundle_derivedRestrict_tilde_iff K hK]
+  refine TopologicalSpace.IsTopologicalBasis.eq_of_forall_subset_iff
+    (Spec R).isBasis_affineOpens (singleVectorBundleLocus _ _ _).isOpen
+    (K.isOpen_singleDegreeHomologyRankLocus hK n r) ?_
+  rintro _ ⟨U, hU, rfl⟩
+  change IsAffineOpen U at hU
+  let := HasDerivedCategory.standard (Spec Γ(Spec R, U)).Modules
+  rw [← hU.range_fromSpec, range_subset_singleVectorBundleLocus_iff,
+    isSingleVectorBundle_derivedRestrict_tilde_iff K hK]
 
 end AlgebraicGeometry.Scheme.Modules
