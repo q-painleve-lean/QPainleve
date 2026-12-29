@@ -11,7 +11,7 @@ public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import TauCeti.CategoryTheory.ObjectProperty.Inf
 public import QPainleve.CategoryTheory.NatTrans.Serre
 public import QPainleve.Algebra.Category.ModuleCat.SerreClass
-import TauCeti.CategoryTheory.ObjectProperty.Kernels
+public import TauCeti.CategoryTheory.ObjectProperty.Kernels
 import QPainleve.CategoryTheory.ObjectProperty.Cokernels
 import TauCeti.CategoryTheory.Abelian.SerreClass.MorphismProperty
 
@@ -78,10 +78,6 @@ theorem finiteDiagramDefects_iff_of_isPullback {X Y : J ⥤ ModuleCat.{u} R}
       (ModuleCat.cokernelIsoRangeQuotient _), ModuleCat.isFG_iff,
       NatTrans.gluingDifference_app_hom (fun l ↦ (ev).map (p l)) Y]
     exact hc
-
-instance : (finiteDiagramDefects (R := R) p e).IsClosedUnderIsomorphisms := by
-  unfold finiteDiagramDefects
-  infer_instance
 
 instance : (finiteDiagramDefects (R := R) p e).IsClosedUnderFiniteLimits := by
   unfold finiteDiagramDefects
