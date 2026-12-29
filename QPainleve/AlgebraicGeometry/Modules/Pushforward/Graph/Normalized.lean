@@ -111,6 +111,19 @@ def normalizedGraphInverseLineIso :
           eqToHom (by dsimp only [p, q]; rw [normalizedGraphEquivalence_inv_obj]; rfl) := by
   rfl
 
+@[simp] theorem normalizedGraphInverseLineIso_inv :
+    let p := ((E).inv.app i).toFunctor.obj M
+    let q := ((P).essImageEquivalence.inv.app i).toFunctor.obj M
+    let e : (pushforward (Limits.pullback.fst i.as.unop.hom f)).obj M.obj.of ≅ q.fiber.of.obj :=
+      ((pointsWithLineInverseCompIso f i).hom.app M).iso
+    (normalizedGraphInverseLineIso f V i M).inv =
+      eqToHom (by dsimp only [p, q]; rw [normalizedGraphEquivalence_inv_obj]; rfl) ≫
+        e.inv ▷ ((R q.base.left).obj V).obj ≫
+          eqToHom (by dsimp only [p, q]; rw [normalizedGraphEquivalence_inv_obj]) := by
+  dsimp only
+  erw [← Category.assoc]
+  rfl
+
 section Evaluation
 
 open Bicategory
