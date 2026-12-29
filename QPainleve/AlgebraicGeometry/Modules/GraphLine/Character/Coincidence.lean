@@ -75,11 +75,9 @@ theorem graphCoincidenceIdeal_le_ker_specMap_iff_of_adjoin_eq_top
 theorem graphLineIdeal_eq_iff_of_adjoin_eq_top (ht : Algebra.adjoin S t = ⊤) :
     (π).graphLineIdeal P = (π).graphLineIdeal Q ↔
       ∀ x ∈ t, (π).graphLineCharacter P x = (π).graphLineCharacter Q x := by
-  rw [← graphCoincidenceIdeal_eq_bot_iff, graphCoincidenceIdeal_eq_of_adjoin_eq_top P Q ht,
-    Ideal.ofIdealSpec_eq_bot_iff, ← le_bot_iff, Ideal.span_le, Set.image_subset_iff]
-  simp only [Set.subset_def, Set.mem_preimage, SetLike.mem_coe, Submodule.mem_bot,
-    sub_eq_zero]
-  exact forall_congr' fun _ ↦ forall_congr' fun _ ↦ eq_comm
+  rw [eq_comm, ← graphCoincidenceIdeal_eq_bot_iff, graphCoincidenceIdeal_eq_of_adjoin_eq_top Q P ht,
+    Ideal.ofIdealSpec_eq_bot_iff, Ideal.span_eq_bot, Set.forall_mem_image]
+  simp only [sub_eq_zero]
 
 /-- Closed supports agree when the actions of generators agree modulo nilpotents. -/
 theorem support_graphLineIdeal_eq_iff_of_adjoin_eq_top (ht : Algebra.adjoin S t = ⊤) :
