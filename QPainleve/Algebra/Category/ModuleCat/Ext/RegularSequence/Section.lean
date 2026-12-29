@@ -8,8 +8,6 @@ module
 public import QPainleve.Algebra.Category.ModuleCat.Ext.SectionMap
 public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Shift
 
-import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
-
 /-!
 # Section maps into top Ext
 
@@ -31,27 +29,7 @@ namespace RingTheory.Sequence.IsWeaklyRegular
 
 noncomputable section
 
-variable {R : Type u} [CommRing R] {M X : ModuleCat.{u} R} {n : ℕ} {I : Ideal R}
-
-private theorem of_precomp (η : Ext.{u} M (of R R) n)
-    (j : ℕ) (hj : n + 0 = j)
-    (hs : Function.Surjective (η.precompOfLinear R X hj))
-    (hk : LinearMap.ker (η.precompOfLinear R X hj) = I • ⊤) :
-    Function.Surjective (extSectionMap η X) ∧
-      LinearMap.ker (extSectionMap η X) = I • ⊤ := by
-  subst j
-  let e : X ≃ₗ[R] Ext.{u} (of R R) X 0 :=
-    (homSelfLinearEquiv R X).symm.trans Ext.linearEquiv₀.symm
-  have he : extSectionMap η X =
-      η.precompOfLinear R X (show n + 0 = n + 0 from rfl) ∘ₗ e.toLinearMap := by
-    ext x
-    simp [e, extSectionMap_apply, Ext.precompOfLinear]
-  rw [he]
-  refine ⟨hs.comp e.surjective, ?_⟩
-  rw [LinearMap.ker_comp, hk]
-  rw [Submodule.comap_smul_top_of_surjective _ _ e.surjective, LinearEquiv.ker, sup_bot_eq]
-
-variable {rs : List R}
+variable {R : Type u} [CommRing R] {n : ℕ} {rs : List R}
 
 private theorem exists_generator (h : IsWeaklyRegular R rs) :
     ∃ η : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) (of R R) rs.length,
@@ -70,7 +48,8 @@ private theorem exists_generator (h : IsWeaklyRegular R rs) :
     · lia
     exact Ext.subsingleton_of_projective _ _ _
   have h0 := hη X 0 hv
-  exact ⟨by simpa only [zero_add] using h0.1, of_precomp η _ _ h0.2.1 h0.2.2⟩
+  exact ⟨by simpa only [zero_add] using h0.1,
+    η.surjective_extSectionMap_and_ker_eq_of_precompOfLinear h0.2.1 h0.2.2⟩
 
 /-- Ext out of the quotient by a weakly regular sequence vanishes above its length. -/
 theorem subsingleton_ext_quotient_of_length_lt (h : IsWeaklyRegular R rs)

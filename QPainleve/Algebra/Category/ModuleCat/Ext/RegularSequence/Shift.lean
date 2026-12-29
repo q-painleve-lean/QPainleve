@@ -10,6 +10,8 @@ public import Mathlib.RingTheory.Regular.Category
 public import Mathlib.RingTheory.Regular.RegularSequence
 public import TauCeti.Algebra.Homology.Ext.Basic
 
+import TauCeti.RingTheory.Length
+
 /-!
 # Dimension shifting for weakly regular sequences
 
@@ -46,10 +48,10 @@ theorem ker_precompOfLinear_smulShortComplex (hx : IsSMulRegular M x)
   rw [(TauCeti.exact_precompOfLinear₁ R (hx.smulShortComplex_shortExact (M := M)) X n
     (n + 1) (add_comm 1 n)).linearMap_ker_eq]
   change LinearMap.range ((Ext.mk₀ (x • 𝟙 M)).precompOfLinear R X (zero_add n)) = _
+  rw [← TauCeti.range_lsmul_eq_smul_top]
+  apply congrArg LinearMap.range
   ext e
-  simp only [LinearMap.mem_range, Ext.precompOfLinear, Ext.bilinearCompOfLinear_apply_apply,
-    Ext.mk₀_smul_id_comp,
-    Submodule.mem_smul_pointwise_iff_exists, Submodule.mem_top, true_and]
+  exact Ext.mk₀_smul_id_comp x e
 
 /-- The connecting map for multiplication by a regular element is surjective
 as soon as the next Ext group vanishes. -/

@@ -51,22 +51,25 @@ def topExtEquiv (h : IsWeaklyRegular R rs) (hη : Submodule.span R {η} = ⊤)
     (surjective_extSectionMap_and_ker_eq h hη X).1).symm.trans
       (Submodule.quotEquivOfEq _ _ (surjective_extSectionMap_and_ker_eq h hη X).2)
 
+-- Evaluate before simp reduces the sequence length or the inner section map.
+-- A concrete class can use a numeral in place of the length in that map.
 /-- Pushing the generator along a section computes its value modulo the ideal. -/
-@[simp]
+@[simp↓]
 theorem topExtEquiv_extSectionMap (X : ModuleCat.{u} R) (x : X) :
-    topExtEquiv h hη X (extSectionMap η X x) = Submodule.Quotient.mk x := by
+    topExtEquiv h hη X (extSectionMap (n := no_index rs.length) η X x) =
+      Submodule.Quotient.mk x := by
   rw [topExtEquiv, LinearEquiv.trans_apply, LinearMap.quotKerEquivOfSurjective_symm_apply,
     Submodule.quotEquivOfEq_mk]
 
 /-- The inverse sends a residue class to the pushforward of the generator. -/
-@[simp]
+@[simp↓]
 theorem topExtEquiv_symm_mk (X : ModuleCat.{u} R) (x : X) :
     (topExtEquiv h hη X).symm (Submodule.Quotient.mk x) = extSectionMap η X x :=
   (topExtEquiv h hη X).symm_apply_eq.mpr (topExtEquiv_extSectionMap h hη X x).symm
 
 /-- Composition with a morphism out of the ring is evaluation at one
 followed by reduction modulo the ideal. -/
-@[simp]
+@[simp↓]
 theorem topExtEquiv_comp_mk₀ (g : of R R ⟶ X) :
     topExtEquiv h hη X (η.comp (Ext.mk₀ g) (add_zero _)) =
       Submodule.Quotient.mk (g.hom 1) := by
@@ -121,9 +124,9 @@ def topExtQuotientEquiv (h : IsWeaklyRegular R rs) (hη : Submodule.span R {η} 
 
 /-- Even when the second subscheme is singular, the terminal class evaluates
 a section by restricting it to the intersection. -/
-@[simp]
+@[simp↓]
 theorem topExtQuotientEquiv_extSectionMap (J : Ideal R) (x : R ⧸ J) :
-    topExtQuotientEquiv h hη J (extSectionMap η (of R (R ⧸ J)) x) =
+    topExtQuotientEquiv h hη J (extSectionMap (n := no_index rs.length) η (of R (R ⧸ J)) x) =
       Ideal.Quotient.factor (show J ≤ J ⊔ Ideal.ofList rs from le_sup_left) x := by
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
   rw [Ideal.Quotient.factor_mk, topExtQuotientEquiv, LinearEquiv.trans_apply,
@@ -133,7 +136,7 @@ theorem topExtQuotientEquiv_extSectionMap (J : Ideal R) (x : R ⧸ J) :
 
 /-- Evaluate a coefficient map into the quotient without choosing a lift
 of the value of its unit section. -/
-@[simp]
+@[simp↓]
 theorem topExtQuotientEquiv_comp_mk₀ (J : Ideal R) (g : of R R ⟶ of R (R ⧸ J)) :
     topExtQuotientEquiv h hη J (η.comp (Ext.mk₀ g) (add_zero _)) =
       Ideal.Quotient.factor (show J ≤ J ⊔ Ideal.ofList rs from le_sup_left) (g.hom 1) := by
@@ -141,7 +144,7 @@ theorem topExtQuotientEquiv_comp_mk₀ (J : Ideal R) (g : of R R ⟶ of R (R ⧸
 
 /-- The inverse sends a function on the intersection represented by `r`
 to the pushforward along the class of `r` modulo the coefficient ideal. -/
-@[simp]
+@[simp↓]
 theorem topExtQuotientEquiv_symm_mk (J : Ideal R) (r : R) :
     (topExtQuotientEquiv h hη J).symm (Ideal.Quotient.mk (J ⊔ Ideal.ofList rs) r) =
       extSectionMap η (of R (R ⧸ J)) (Ideal.Quotient.mk J r) := by

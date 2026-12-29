@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
+public import Mathlib.RingTheory.Ideal.Operations
 
 import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
 
@@ -19,7 +20,7 @@ a natural map from the module to Ext with coefficients in that module.
 
 public section
 
-open CategoryTheory CategoryTheory.Abelian
+open CategoryTheory CategoryTheory.Abelian Pointwise
 
 universe u
 
@@ -37,6 +38,20 @@ def extSectionMap (η : Ext.{u} M (of R R) n) (X : ModuleCat.{u} R) :
   η.precompOfLinear R X (add_zero n) ∘ₗ
     ((homSelfLinearEquiv R X).symm.trans Ext.linearEquiv₀.symm).toLinearMap
 
+/-- Transfer a surjectivity and kernel calculation for precomposition in
+degree zero to the section map of any class with coefficients in the ring. -/
+theorem surjective_extSectionMap_and_ker_eq_of_precompOfLinear
+    (η : Ext.{u} M (of R R) n) {I : Ideal R} {j : ℕ} {hj : n + 0 = j}
+    (hs : Function.Surjective (η.precompOfLinear R X hj))
+    (hk : LinearMap.ker (η.precompOfLinear R X hj) = I • ⊤) :
+    Function.Surjective (η.extSectionMap X) ∧ LinearMap.ker (η.extSectionMap X) = I • ⊤ := by
+  obtain rfl : j = n := hj.symm.trans (add_zero n)
+  let e : X ≃ₗ[R] Ext.{u} (of R R) X 0 :=
+    (homSelfLinearEquiv R X).symm.trans Ext.linearEquiv₀.symm
+  rw [extSectionMap, LinearMap.ker_comp, hk,
+    Submodule.comap_smul_top_of_surjective _ _ e.surjective, LinearEquiv.ker, sup_bot_eq]
+  exact ⟨hs.comp e.surjective, rfl⟩
+
 /-- An element gives the coefficient map sending one to that element. -/
 theorem extSectionMap_apply (η : Ext.{u} M (of R R) n) (X : ModuleCat.{u} R) (x : X) :
     extSectionMap η X x =
@@ -53,13 +68,12 @@ theorem extSectionMap_hom_one (η : Ext.{u} M (of R R) n) (g : of R R ⟶ X) :
   rfl
 
 /-- Pushing along the unit section leaves the class unchanged. -/
-@[simp]
 theorem extSectionMap_one (η : Ext.{u} M (of R R) n) :
     extSectionMap η (of R R) 1 = η := by
   simpa using extSectionMap_hom_one η (𝟙 (of R R))
 
 /-- The section map commutes with changes of coefficients. -/
-@[simp]
+@[simp↓]
 theorem extSectionMap_comp_mk₀ (η : Ext.{u} M (of R R) n) (f : X ⟶ Y) (x : X) :
     (extSectionMap η X x).comp (Ext.mk₀ f) (add_zero n) = extSectionMap η Y (f.hom x) := by
   simp [extSectionMap_apply, Ext.comp_assoc_of_second_deg_zero, ofHom_toSpanSingleton_comp]
@@ -73,7 +87,7 @@ theorem extSectionMap_smul (η : Ext.{u} M (of R R) n) (X : ModuleCat.{u} R) (r 
 
 /-- With coefficients in the base ring, pushing a class along a scalar
 is scalar multiplication on Ext. -/
-@[simp]
+@[simp↓]
 theorem extSectionMap_self (η : Ext.{u} M (of R R) n) (r : R) :
     extSectionMap η (of R R) r = r • η := by
   have hs := map_smul (extSectionMap η (of R R)) r (1 : R)
