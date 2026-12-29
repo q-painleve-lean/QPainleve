@@ -46,10 +46,10 @@ theorem derivedTorsionDivisor_eq_of_iso (e : K ≅ L) :
   homologyEulerSum_eq_of_iso (P := ⊤) (fun i _ ↦ torsionDivisorOrZero_eq_of_iso i) e
     ((homologyIn_iff K).mpr fun _ ↦ trivial)
 
-@[simp] theorem derivedTorsionDivisor_shift_one (K : DerivedCategory X.Modules) :
-    derivedTorsionDivisor (K⟦(1 : ℤ)⟧) = -derivedTorsionDivisor K :=
-  homologyEulerSum_shift_one (P := ⊤) (fun i _ ↦ torsionDivisorOrZero_eq_of_iso i)
-    ((homologyIn_iff K).mpr fun _ ↦ trivial)
+@[simp] theorem derivedTorsionDivisor_shift (K : DerivedCategory X.Modules) (n : ℤ) :
+    derivedTorsionDivisor (K⟦n⟧) = (n.negOnePow : ℤ) • derivedTorsionDivisor K :=
+  homologyEulerSum_shift (P := ⊤) (fun i _ ↦ torsionDivisorOrZero_eq_of_iso i)
+    ((homologyIn_iff K).mpr fun _ ↦ trivial) n
 
 theorem derivedTorsionDivisor_singleFunctor (i : ℤ) {M : X.Modules} [M.IsQuasicoherent]
     [M.IsFiniteType] (hM : genericPoint X ∉ M.stalkSupport) :
@@ -60,12 +60,12 @@ theorem derivedTorsionDivisor_singleFunctor (i : ℤ) {M : X.Modules} [M.IsQuasi
     isAdditiveOn_torsionDivisorOrZero.eq_of_iso i
     (coherentTorsion_iff.mpr ⟨inferInstance, inferInstance, hM⟩), torsionDivisorOrZero_eq hM]
 
-theorem derivedTorsionDivisor_of_distTriang {T : Triangle (DerivedCategory X.Modules)}
+theorem derivedTorsionDivisor_eq_add_of_distTriang {T : Triangle (DerivedCategory X.Modules)}
     (hT : T ∈ distTriang _) (h₁ : homologyIn (coherentTorsion X) T.obj₁)
     (h₃ : homologyIn (coherentTorsion X) T.obj₃)
     (b₁ : TStructure.t.bounded T.obj₁) (b₃ : TStructure.t.bounded T.obj₃) :
     derivedTorsionDivisor T.obj₂ = derivedTorsionDivisor T.obj₁ + derivedTorsionDivisor T.obj₃ :=
-  homologyEulerSum_of_distTriang isAdditiveOn_torsionDivisorOrZero hT h₁
+  homologyEulerSum_eq_add_of_distTriang isAdditiveOn_torsionDivisorOrZero hT h₁
     ((homologyIn (coherentTorsion X)).ext_of_isTriangulatedClosed₂ T hT h₁ h₃) h₃ b₁ b₃
 
 /-- The coefficient at a prime divisor is the alternating sum of the lengths
@@ -113,12 +113,13 @@ theorem derivedTorsionClass_singleFunctor (i : ℤ) {M : X.Modules} [M.IsQuasico
       (i.negOnePow : ℤ) • M.torsionClass hM := by
   rw [derivedTorsionClass, derivedTorsionDivisor_singleFunctor i hM, map_zsmul, torsionClass_def]
 
-theorem derivedTorsionClass_of_distTriang {T : Triangle (DerivedCategory X.Modules)}
+theorem derivedTorsionClass_eq_add_of_distTriang {T : Triangle (DerivedCategory X.Modules)}
     (hT : T ∈ distTriang _) (h₁ : homologyIn (coherentTorsion X) T.obj₁)
     (h₃ : homologyIn (coherentTorsion X) T.obj₃)
     (b₁ : TStructure.t.bounded T.obj₁) (b₃ : TStructure.t.bounded T.obj₃) :
     derivedTorsionClass T.obj₂ = derivedTorsionClass T.obj₁ + derivedTorsionClass T.obj₃ := by
-  simp only [derivedTorsionClass, derivedTorsionDivisor_of_distTriang hT h₁ h₃ b₁ b₃, map_add]
+  simp only [derivedTorsionClass,
+    derivedTorsionDivisor_eq_add_of_distTriang hT h₁ h₃ b₁ b₃, map_add]
 
 variable [K.IsGE (-1)] [K.IsLE 0]
     [((homologyFunctor X.Modules 0).obj K).IsQuasicoherent]

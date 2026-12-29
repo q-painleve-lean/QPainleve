@@ -64,16 +64,16 @@ theorem derivedWeightedEulerChar_singleFunctor_zero {M : X.Modules}
 variable [IsProper (X ↘ Spec (.of k))] (hX : topologicalKrullDim X ≤ 2)
 
 include hX in
-theorem derivedWeightedEulerChar_of_distTriang {T : Triangle (DerivedCategory X.Modules)}
+theorem derivedWeightedEulerChar_eq_add_of_distTriang {T : Triangle (DerivedCategory X.Modules)}
     (hT : T ∈ distTriang _) (h₁ : homologyIn (coherentTorsion X) T.obj₁)
     (h₃ : homologyIn (coherentTorsion X) T.obj₃)
     (b₁ : TStructure.t.bounded T.obj₁) (b₃ : TStructure.t.bounded T.obj₃) :
     derivedWeightedEulerChar k H d T.obj₂ =
       derivedWeightedEulerChar k H d T.obj₁ + derivedWeightedEulerChar k H d T.obj₃ := by
-  have he := derivedLengthEulerChar_of_distTriang k hT
+  have he := derivedLengthEulerChar_eq_add_of_distTriang k hT
     (mem_DCohBounded_of_homologyIn_coherentTorsion h₁ b₁)
     (mem_DCohBounded_of_homologyIn_coherentTorsion h₃ b₃)
-  simp only [derivedWeightedEulerChar, derivedTorsionClass_of_distTriang hT h₁ h₃ b₁ b₃,
+  simp only [derivedWeightedEulerChar, derivedTorsionClass_eq_add_of_distTriang hT h₁ h₃ b₁ b₃,
     toMul_add, classIntersectionNumber_mul_right k hX, he, mul_add]
   abel
 

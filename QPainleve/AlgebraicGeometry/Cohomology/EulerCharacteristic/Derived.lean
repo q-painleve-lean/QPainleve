@@ -49,10 +49,10 @@ theorem derivedLengthEulerChar_eq_of_iso (e : K ≅ L) :
   homologyEulerSum_eq_of_iso (P := ⊤) (fun i _ ↦ lengthEulerChar_congr R i) e
     ((homologyIn_iff K).mpr fun _ ↦ trivial)
 
-@[simp] theorem derivedLengthEulerChar_shift_one (K : DerivedCategory X.Modules) :
-    derivedLengthEulerChar R (K⟦(1 : ℤ)⟧) = -derivedLengthEulerChar R K :=
-  homologyEulerSum_shift_one (P := ⊤) (fun i _ ↦ lengthEulerChar_congr R i)
-    ((homologyIn_iff K).mpr fun _ ↦ trivial)
+@[simp] theorem derivedLengthEulerChar_shift (K : DerivedCategory X.Modules) (n : ℤ) :
+    derivedLengthEulerChar R (K⟦n⟧) = (n.negOnePow : ℤ) • derivedLengthEulerChar R K :=
+  homologyEulerSum_shift (P := ⊤) (fun i _ ↦ lengthEulerChar_congr R i)
+    ((homologyIn_iff K).mpr fun _ ↦ trivial) n
 
 @[simp] theorem derivedLengthEulerChar_singleFunctor (i : ℤ) (M : X.Modules) :
     derivedLengthEulerChar R ((singleFunctor X.Modules i).obj M) =
@@ -70,7 +70,7 @@ end Length
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
 
 /-- Additivity for triangles whose outer terms have bounded coherent cohomology. -/
-theorem derivedLengthEulerChar_of_distTriang {T : Triangle (DerivedCategory X.Modules)}
+theorem derivedLengthEulerChar_eq_add_of_distTriang {T : Triangle (DerivedCategory X.Modules)}
     (hT : T ∈ distTriang _) (h₁ : DCohBounded X T.obj₁) (h₃ : DCohBounded X T.obj₃) :
     derivedLengthEulerChar k T.obj₂ =
       derivedLengthEulerChar k T.obj₁ + derivedLengthEulerChar k T.obj₃ := by
@@ -80,7 +80,7 @@ theorem derivedLengthEulerChar_of_distTriang {T : Triangle (DerivedCategory X.Mo
       homologyIn (isFinitePresentation X) K ∧ TStructure.t.bounded K :=
     ⟨(homologyIn_iff _).mpr (DCoh.mem_iff.mp (DCohBounded.mem_iff.mp h).1),
       (DCohBounded.mem_iff.mp h).2⟩
-  exact homologyEulerSum_of_distTriang (isAdditiveOn_lengthEulerChar k) hT
+  exact homologyEulerSum_eq_add_of_distTriang (isAdditiveOn_lengthEulerChar k) hT
     (aux h₁).1 (aux h₂).1 (aux h₃).1 (aux h₁).2 (aux h₃).2
 
 end AlgebraicGeometry.Scheme.Modules

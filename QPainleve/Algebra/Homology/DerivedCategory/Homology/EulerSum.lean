@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Bounds
 public import TauCeti.Algebra.Homology.DerivedCategory.Homology.In
 public import TauCeti.CategoryTheory.ObjectProperty.AdditiveFunction
-import TauCeti.Algebra.BigOperators.Finprod
 import TauCeti.Algebra.Homology.EulerCharacteristic.HomologySequence
 import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 
@@ -54,12 +53,23 @@ theorem homologyEulerSum_eq_of_iso (e : K ≅ L) (hK : homologyIn P K) :
   finsum_congr fun i ↦ congrArg ((i.negOnePow : ℤ) • ·)
     (heP ((homologyFunctor C i).mapIso e) ((homologyIn_iff K).mp hK i))
 
-theorem homologyEulerSum_shift_one (hK : homologyIn P K) :
-    homologyEulerSum v (K⟦(1 : ℤ)⟧) = -homologyEulerSum v K := by
-  refine Eq.trans ?_ (finsum_negOnePow_smul_add_one fun i ↦ v ((homologyFunctor C i).obj K))
-  refine finsum_congr fun i ↦ congrArg ((i.negOnePow : ℤ) • ·) ?_
-  exact (heP (((homologyFunctor C 0).shiftIso 1 i (i + 1) (by lia)).app K).symm
-    ((homologyIn_iff K).mp hK (i + 1))).symm
+/-- Shifting by any integer multiplies the alternating sum by its parity sign.
+No boundedness or torsion-freeness assumption is needed. -/
+theorem homologyEulerSum_shift (hK : homologyIn P K) (n : ℤ) :
+    homologyEulerSum v (K⟦n⟧) = (n.negOnePow : ℤ) • homologyEulerSum v K := by
+  let f (i : ℤ) := (i.negOnePow : ℤ) • v ((homologyFunctor C i).obj K)
+  have hi : Function.Injective (smulAddHom ℤ G (n.negOnePow : ℤ)) :=
+    MulAction.injective n.negOnePow
+  rw [homologyEulerSum_def, homologyEulerSum_def, ← finsum_comp_equiv (Equiv.addRight n) (f := f)]
+  refine Eq.trans ?_ ((smulAddHom ℤ G (n.negOnePow : ℤ)).map_finsum_of_injective hi _).symm
+  refine finsum_congr fun i ↦ ?_
+  have he : v ((homologyFunctor C (i + n)).obj K) = v ((homologyFunctor C i).obj (K⟦n⟧)) :=
+    heP (((homologyFunctor C 0).shiftIso n i (i + n) (by lia)).app K).symm
+      ((homologyIn_iff K).mp hK (i + n))
+  change _ = (n.negOnePow : ℤ) • f (i + n)
+  rw [← he]
+  simp only [f, Int.negOnePow_add, mul_comm i.negOnePow, ← mul_assoc, Int.units_mul_self,
+    one_mul, smul_smul, ← Units.val_mul]
 
 end
 
@@ -93,7 +103,8 @@ variable {P : ObjectProperty C} [P.IsClosedUnderIsomorphisms]
 include hz in
 /-- Compute the invariant on any cochain representative of a bounded object and
 retain the support and membership conditions on its cohomology. -/
-theorem homologyEulerSum_of_iso_Q (heP : ∀ {M N}, (M ≅ N) → P M → v M = v N)
+theorem prop_homology_and_exists_homologyEulerSum_eq_sum_of_iso_Q
+    (heP : ∀ {M N}, (M ≅ N) → P M → v M = v N)
     {A : CochainComplex C ℤ} (e : K ≅ Q.obj A)
     (hK : homologyIn P K) (hb : TStructure.t.bounded K) :
     (∀ i, P (A.homology i)) ∧ ∃ s : Finset ℤ, (∀ i ∉ s, IsZero (A.homology i)) ∧
@@ -112,7 +123,7 @@ theorem homologyEulerSum_of_iso_Q (heP : ∀ {M N}, (M ≅ N) → P M → v M = 
 
 /-- The alternating invariant is additive on distinguished triangles of bounded
 objects with cohomology in `P`. -/
-theorem homologyEulerSum_of_distTriang [P.ContainsZero] [P.IsClosedUnderKernels]
+theorem homologyEulerSum_eq_add_of_distTriang [P.ContainsZero] [P.IsClosedUnderKernels]
     [P.IsClosedUnderCokernels] (hv : P.IsAdditiveOn v)
     {T : Triangle (DerivedCategory C)} (hT : T ∈ distTriang _)
     (h₁ : homologyIn P T.obj₁) (h₂ : homologyIn P T.obj₂) (h₃ : homologyIn P T.obj₃)
@@ -123,17 +134,18 @@ theorem homologyEulerSum_of_distTriang [P.ContainsZero] [P.IsClosedUnderKernels]
   let e₁ : T.obj₁⟦(1 : ℤ)⟧ ≅ Q.obj (A⟦(1 : ℤ)⟧) :=
     (shiftFunctor _ (1 : ℤ)).mapIso (Triangle.π₁.mapIso e) ≪≫
       (Q.commShiftIso (1 : ℤ)).symm.app A
-  obtain ⟨hA, sA, hsA, heA⟩ := homologyEulerSum_of_iso_Q
+  obtain ⟨hA, sA, hsA, heA⟩ := prop_homology_and_exists_homologyEulerSum_eq_sum_of_iso_Q
     hv.eq_zero_of_isZero hv.eq_of_iso e₁
     ((homologyIn P).le_shift 1 _ h₁) (TStructure.t.bounded.le_shift 1 _ b₁)
-  obtain ⟨hB, sB, hsB, heB⟩ := homologyEulerSum_of_iso_Q
+  obtain ⟨hB, sB, hsB, heB⟩ := prop_homology_and_exists_homologyEulerSum_eq_sum_of_iso_Q
     hv.eq_zero_of_isZero hv.eq_of_iso (A := B) (Triangle.π₂.mapIso e) h₂ b₂
-  obtain ⟨hC, sC, hsC, heC⟩ := homologyEulerSum_of_iso_Q
+  obtain ⟨hC, sC, hsC, heC⟩ := prop_homology_and_exists_homologyEulerSum_eq_sum_of_iso_Q
     hv.eq_zero_of_isZero hv.eq_of_iso (A := CochainComplex.mappingCone f)
     (Triangle.π₃.mapIso e) h₃ b₃
   have hs := CochainComplex.mappingCone.shortExact_triangleRotateShortComplex f
   have h := hs.sum_negOnePow_smul_homology_X₂ P hv hB hC hA hsB hsC hsA
-  rw [homologyEulerSum_shift_one hv.eq_of_iso h₁] at heA
+  rw [homologyEulerSum_shift hv.eq_of_iso h₁, Int.negOnePow_one, Units.val_neg,
+    Units.val_one, neg_one_smul] at heA
   have he : homologyEulerSum v T.obj₃ =
       homologyEulerSum v T.obj₂ + -homologyEulerSum v T.obj₁ :=
     heC.trans (h.trans (congrArg₂ (· + ·) heB.symm heA.symm))
