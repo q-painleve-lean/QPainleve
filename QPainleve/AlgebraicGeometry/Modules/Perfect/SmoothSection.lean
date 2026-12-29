@@ -8,7 +8,6 @@ module
 public import TauCeti.AlgebraicGeometry.BaseChangeSection
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.ClosedImmersion
 public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Section
-import TauCeti.AlgebraicGeometry.Morphisms.Separated
 
 /-!
 # Perfect direct images along smooth sections

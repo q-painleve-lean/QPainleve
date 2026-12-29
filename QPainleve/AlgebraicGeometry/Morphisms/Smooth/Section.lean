@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Section
+public import TauCeti.AlgebraicGeometry.Morphisms.Separated
 public import TauCeti.AlgebraicGeometry.Morphisms.RegularImmersion
 import Mathlib.RingTheory.Regular.Flat
 import TauCeti.RingTheory.MvPolynomial.RegularSequence
@@ -55,15 +56,23 @@ theorem exists_isRegular_and_ker_ideal_eq_ofList (hs : s ≫ f = 𝟙 S)
     rw [Ideal.smul_eq_mul, Ideal.mul_top, ← hI, hker]
     exact (RingHom.ker_ne_top _).symm
 
-/-- A closed section of a smooth morphism of relative dimension `d`
-is a regular immersion of codimension `d`. -/
-theorem isRegularImmersion_of_section [SmoothOfRelativeDimension d f]
-    [IsClosedImmersion s] (hs : s ≫ f = 𝟙 S) : s.IsRegularImmersion d := by
-  rw [isRegularImmersion_iff_of_isClosedImmersion, IdealSheafData.isLocallyRegular_iff]
+/-- Every section of a smooth morphism of relative dimension `d` is a regular
+immersion of codimension `d`, even when the morphism is not separated. -/
+theorem isRegularImmersion_of_section [SmoothOfRelativeDimension d f] (hs : s ≫ f = 𝟙 S) :
+    have := s.isImmersion_of_comp_eq_id hs
+    s.IsRegularImmersion d := by
+  have := s.isImmersion_of_comp_eq_id hs
+  have hf : SmoothOfRelativeDimension d (s.coborderRange.ι ≫ f) :=
+    IsZariskiLocalAtSource.comp ‹SmoothOfRelativeDimension d f› _
+  have h : s.liftCoborder ≫ s.coborderRange.ι ≫ f = 𝟙 S := by
+    rw [← Category.assoc, liftCoborder_ι, hs]
+  rw [isRegularImmersion_iff, IdealSheafData.isLocallyRegular_iff]
   intro x hx
-  rw [← SetLike.mem_coe, support_ker, s.isClosedEmbedding.isClosed_range.closure_eq] at hx
+  rw [← SetLike.mem_coe, support_ker,
+    s.liftCoborder.isClosedEmbedding.isClosed_range.closure_eq] at hx
   obtain ⟨y, rfl⟩ := hx
-  exact exists_isRegular_and_ker_ideal_eq_ofList hs
-    (SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n := d) (f := f) (s y))
+  exact exists_isRegular_and_ker_ideal_eq_ofList h
+    (SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension
+      (n := d) (f := s.coborderRange.ι ≫ f) (s.liftCoborder y))
 
 end AlgebraicGeometry.Scheme.Hom

@@ -37,8 +37,6 @@ private theorem isPerfect_single_zero (h : TauCeti.Module.IsFPD R M m) :
     have := h.isPseudoCoherentOver.finite
     obtain ⟨k, f, hf⟩ := Module.Finite.exists_fin' R M
     let e := Shrink.linearEquiv.{v} R (Fin k → R)
-    have : Module.Finite R (Shrink.{v} (Fin k → R)) := .equiv e.symm
-    have : Module.Projective R (Shrink.{v} (Fin k → R)) := .of_equiv e.symm
     let g := f ∘ₗ e.toLinearMap
     have hg : Function.Surjective g := hf.comp e.surjective
     exact ObjectProperty.ext_of_isTriangulatedClosed₃ (IsPerfect R) _
