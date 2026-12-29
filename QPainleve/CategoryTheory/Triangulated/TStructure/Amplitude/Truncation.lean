@@ -29,11 +29,8 @@ theorem isIso_homologyZero_shift_map_map_truncGEπ (X : C) (n k : ℤ)
   have hT := F.map_distinguished _ (v.triangleLTGE_distinguished n X)
   have hz (j : ℤ) (hj : k - 1 < j) :=
     t.isZero_homologyZero_shift_obj_of_isLE (F.obj ((v.truncLT n).obj X)) (k - 1) j hj
-  have hm := (t.homologyZero.homologySequence_mono_shift_map_mor₂_iff _ hT k).mpr
-    ((hz k (by lia)).eq_of_src _ _)
-  have he := (t.homologyZero.homologySequence_epi_shift_map_mor₂_iff _ hT k (k + 1) rfl).mpr
-    ((hz (k + 1) (by lia)).eq_of_tgt _ _)
-  exact @isIso_of_mono_of_epi _ _ _ _ _ _ hm he
+  exact (t.homologyZero.homologySequenceComposableArrows₅_exact _ hT k (k + 1) rfl).isIso_map'
+    0 (by decide) ((hz k (by lia)).eq_of_src _ _) ((hz (k + 1) (by lia)).eq_of_tgt _ _)
 
 /-- If the image of the upper truncation is strictly above degree `k`, the inclusion
 of the lower truncation preserves degree-`k` cohomology after applying `F`. -/
@@ -43,11 +40,8 @@ theorem isIso_homologyZero_shift_map_map_truncLTι (X : C) (n k : ℤ)
   have hT := F.map_distinguished _ (v.triangleLTGE_distinguished n X)
   have hz (j : ℤ) (hj : j < k + 1) :=
     t.isZero_homologyZero_shift_obj_of_isGE (F.obj ((v.truncGE n).obj X)) (k + 1) j hj
-  have hm := (t.homologyZero.homologySequence_mono_shift_map_mor₁_iff _ hT (k - 1) k
-    (by lia)).mpr ((hz (k - 1) (by lia)).eq_of_src _ _)
-  have he := (t.homologyZero.homologySequence_epi_shift_map_mor₁_iff _ hT k).mpr
-    ((hz k (by lia)).eq_of_tgt _ _)
-  exact @isIso_of_mono_of_epi _ _ _ _ _ _ hm he
+  exact (t.homologyZero.homologySequenceComposableArrows₅_exact _ hT (k - 1) k (by lia)).isIso_map'
+    2 (by decide) ((hz (k - 1) (by lia)).eq_of_src _ _) ((hz k (by lia)).eq_of_tgt _ _)
 
 /-- The top cohomology of `X`, placed in its original degree, computes degree-`k`
 cohomology after applying `F` if the lower truncation maps strictly below `k`. -/

@@ -21,7 +21,7 @@ variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive 
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
   (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] (v : TStructure C) (t : TStructure D)
 
-variable [CategoryTheory.IsTriangulated C] [CategoryTheory.IsTriangulated D]
+variable [CategoryTheory.IsTriangulated D]
 
 /-- The upper edge of the image of the lower truncation only sees the
 last retained cohomology object. -/
@@ -38,7 +38,8 @@ def topHomologyTruncLTIso {q : ℤ} (h : ∀ Y, v.heart Y → t.IsLE (F.obj Y) q
 
 /-- The lower edge of the image of the upper truncation only sees the
 first retained cohomology object. -/
-def bottomHomologyTruncGEIso {p : ℤ} (h : ∀ Y, v.heart Y → t.IsGE (F.obj Y) p)
+def bottomHomologyTruncGEIso [CategoryTheory.IsTriangulated C]
+    {p : ℤ} (h : ∀ Y, v.heart Y → t.IsGE (F.obj Y) p)
     {X : C} (hX : v.minus X) (n k : ℤ) (hk : n + p = k) :
     (t.homologyZero.shift k).obj (F.obj ((v.truncGE n).obj X)) ≅
       (t.homologyZero.shift p).obj (F.obj ((v.homologyZero.shift n).obj X).obj) := by
@@ -60,7 +61,8 @@ theorem topHomologyTruncLTIso_hom {q : ℤ} (h : ∀ Y, v.heart Y → t.IsLE (F.
   rfl
 
 /-- The right endpoint uses the inverse cohomology map of the truncation projection. -/
-theorem bottomHomologyTruncGEIso_hom {p : ℤ} (h : ∀ Y, v.heart Y → t.IsGE (F.obj Y) p)
+theorem bottomHomologyTruncGEIso_hom [CategoryTheory.IsTriangulated C]
+    {p : ℤ} (h : ∀ Y, v.heart Y → t.IsGE (F.obj Y) p)
     {X : C} (hX : v.minus X) (n : ℤ) :
     letI := v.isIso_homologyZero_shift_map_truncGEπ X n n le_rfl
     (F.bottomHomologyTruncGEIso v t h hX n (n + p) rfl).hom =
@@ -89,7 +91,8 @@ theorem topHomologyTruncLTIso_hom_naturality {q : ℤ} (h : ∀ Y, v.heart Y →
     ((congrArg G.map ((v.truncLTι n).naturality f)).trans (G.map_comp _ _))
 
 @[reassoc]
-theorem bottomHomologyTruncGEIso_hom_naturality {p : ℤ} (h : ∀ Y, v.heart Y → t.IsGE (F.obj Y) p)
+theorem bottomHomologyTruncGEIso_hom_naturality [CategoryTheory.IsTriangulated C]
+    {p : ℤ} (h : ∀ Y, v.heart Y → t.IsGE (F.obj Y) p)
     {X Y : C} (f : X ⟶ Y) (hX : v.minus X) (hY : v.minus Y) (n k : ℤ) (hk : n + p = k) :
     (t.homologyZero.shift k).map (F.map ((v.truncGE n).map f)) ≫
         (F.bottomHomologyTruncGEIso v t h hY n k hk).hom =

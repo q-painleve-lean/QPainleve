@@ -22,8 +22,6 @@ variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive 
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
   (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] (v : TStructure C) (t : TStructure D)
 
-variable [CategoryTheory.IsTriangulated C]
-
 /-- Strictly below a cutoff, the upper bound drops by one. -/
 theorem isLE_obj_truncLT_of_isLE_obj_heart {q : ℤ} (h : ∀ Y, v.heart Y → t.IsLE (F.obj Y) q)
     {X : C} (hX : v.plus X) (b : ℤ) : t.IsLE (F.obj ((v.truncLT b).obj X)) (b + q - 1) := by
@@ -74,13 +72,20 @@ theorem topHomologyIso_hom {q : ℤ} (h : ∀ Y, v.heart Y → t.IsLE (F.obj Y) 
 /-- At the cutoff immediately above the bottom degree, the bottom map is
 the lower comparison followed by the shift isomorphism. -/
 theorem bottomHomologyIso_hom {p : ℤ} (h : ∀ Y, v.heart Y → t.IsGE (F.obj Y) p)
-    {X : C} (hX : v.minus X) (n : ℤ) [v.IsGE X (n - 1)] :
-    (F.bottomHomologyIso v t h hX (n - 1) n rfl).hom =
+    {X : C} (hX : v.minus X) (a n : ℤ) (ha : n - 1 = a) [v.IsGE X a] :
+    letI : v.IsGE X (n - 1) := ha.symm ▸ (inferInstance : v.IsGE X a)
+    (F.bottomHomologyIso v t h hX a n ha).hom =
+      eqToHom (congrArg (fun i ↦ (t.homologyZero.shift (i + p)).obj (F.obj X)) ha.symm) ≫
       (v.homologyZeroShiftObjIsoOfIsGE t F X n (n - 1 + p)
         (F.isGE_obj_truncGE_of_isGE_obj_heart v t h hX n)).hom ≫
       ((F ⋙ t.homologyZero).shiftIso (1 - n) (n - 1 + p) p (by lia)).hom.app
-        ((v.homologyZero.shift (n - 1)).obj X).obj := by
+        ((v.homologyZero.shift (n - 1)).obj X).obj ≫
+      eqToHom (congrArg (fun i ↦ (t.homologyZero.shift p).obj
+        (F.obj ((v.homologyZero.shift i).obj X).obj)) ha) := by
+  subst a
   unfold bottomHomologyIso
+  simp only [eqToHom_refl, Category.id_comp]
+  erw [Category.comp_id]
   rfl
 
 @[reassoc]

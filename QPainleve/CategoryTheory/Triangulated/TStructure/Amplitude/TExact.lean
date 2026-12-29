@@ -22,8 +22,6 @@ variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive 
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
   (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] (v : TStructure C) (t : TStructure D)
 
-variable [CategoryTheory.IsTriangulated C]
-
 /-- If every source object is bounded below, the image of the heart detects
 right t-exactness. -/
 theorem rightTExact_iff_isLE_obj_heart (hv : ∀ X, v.plus X) :

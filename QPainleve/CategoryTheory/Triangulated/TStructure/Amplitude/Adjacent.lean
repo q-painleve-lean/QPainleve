@@ -35,7 +35,7 @@ variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive 
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
   (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] (v : TStructure C) (t : TStructure D)
 
-variable [CategoryTheory.IsTriangulated C] [CategoryTheory.IsTriangulated D]
+variable [CategoryTheory.IsTriangulated D]
 
 variable {p : ℤ} (hl : ∀ Y, v.heart Y → t.IsGE (F.obj Y) p)
   (hu : ∀ Y, v.heart Y → t.IsLE (F.obj Y) (p + 1))
@@ -47,9 +47,10 @@ truncation short complex is short exact in every degree. -/
 theorem shortExact_homologyTruncationShortComplex {X : C} (hX : v.bounded X) (n : ℤ) :
     ((v.homologyTruncationShortComplex t F n (n + p)).obj X).ShortExact := by
   apply v.homologyTruncationShortComplex_shortExact
-  · rw [show n + p = n - 1 + (p + 1) by lia]
-    exact F.isLE_obj_of_isLE_obj_heart v t hu (v.plus_truncLT_obj hX.1 n) (n - 1)
-  · exact F.isGE_obj_of_isGE_obj_heart v t hl (v.minus_truncGE_obj hX.2 n) n
+  · convert F.isLE_obj_truncLT_of_isLE_obj_heart v t hu hX.1 n using 1
+    lia
+  · convert F.isGE_obj_truncGE_of_isGE_obj_heart v t hl hX.2 n using 1
+    lia
 
 /-- In a given degree, vanishing of the image is equivalent to the two
 corresponding vanishings on consecutive source cohomology objects. -/
@@ -57,10 +58,25 @@ theorem isZero_homologyZero_shift_obj_iff_of_adjacent {X : C} (hX : v.bounded X)
     IsZero ((t.homologyZero.shift (n + p)).obj (F.obj X)) ↔
       IsZero ((t.homologyZero.shift (p + 1)).obj
         (F.obj ((v.homologyZero.shift (n - 1)).obj X).obj)) ∧
-      IsZero ((t.homologyZero.shift p).obj (F.obj ((v.homologyZero.shift n).obj X).obj)) :=
-  (F.shortExact_homologyTruncationShortComplex v t hl hu hX n).isZero_X₂_iff.trans
-    (and_congr (F.topHomologyTruncLTIso v t hu hX.1 n (n + p) (by lia)).isZero_iff
-      (F.bottomHomologyTruncGEIso v t hl hX.2 n (n + p) rfl).isZero_iff)
+      IsZero ((t.homologyZero.shift p).obj (F.obj ((v.homologyZero.shift n).obj X).obj)) := by
+  -- First discard degrees above n, so the upper piece at n is a single graded piece.
+  let Y := (v.truncLT (n + 1)).obj X
+  have hY : v.bounded Y := ⟨v.plus_truncLT_obj hX.1 _, ⟨n + 1 - 1, inferInstance⟩⟩
+  have := v.isIso_homologyZero_shift_map_map_truncLTι t F X (n + 1) (n + p) (by
+    convert F.isGE_obj_truncGE_of_isGE_obj_heart v t hl hX.2 (n + 1) using 1
+    lia)
+  have := v.isIso_homologyZero_shift_map_truncLTι X (n - 1) (n + 1) (by lia)
+  refine (asIso ((t.homologyZero.shift (n + p)).map
+    (F.map ((v.truncLTι (n + 1)).app X)))).isZero_iff.symm.trans
+    ((F.shortExact_homologyTruncationShortComplex v t hl hu hY n).isZero_X₂_iff.trans
+      (and_congr ?_ ?_))
+  · exact (F.topHomologyTruncLTIso v t hu hY.1 n (n + p) (by lia) ≪≫
+      (v.heart.ι ⋙ F ⋙ t.homologyZero.shift (p + 1)).mapIso
+        (asIso ((v.homologyZero.shift (n - 1)).map ((v.truncLTι (n + 1)).app X)))).isZero_iff
+  · exact ((F ⋙ t.homologyZero.shift (n + p)).mapIso
+      ((v.truncGELTIsoShiftHomologyZero n).app X) ≪≫
+      ((F ⋙ t.homologyZero).shiftIso (-n) (n + p) p (by lia)).app
+        ((v.homologyZero.shift n).obj X).obj).isZero_iff
 
 /-- No cancellation between source cohomology objects is possible when the
 image of the heart is confined to two consecutive degrees. -/

@@ -23,6 +23,6 @@ theorem ShortExact.isZero_X₂_iff {C : Type*} [Category* C] [Preadditive C]
   have := h.mono_f
   have := h.epi_g
   exact ⟨fun hz ↦ ⟨hz.of_mono S.f, hz.of_epi S.g⟩,
-    fun hz ↦ h.exact.isZero_X₂ (hz.1.eq_of_src _ _) (hz.2.eq_of_tgt _ _)⟩
+    fun hz ↦ h.exact.isZero_of_both_isZero hz.1 hz.2⟩
 
 end CategoryTheory.ShortComplex

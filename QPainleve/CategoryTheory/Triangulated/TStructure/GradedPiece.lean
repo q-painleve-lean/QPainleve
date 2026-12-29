@@ -62,15 +62,34 @@ noncomputable def truncGELTIsoShiftHomologyZero (i : ℤ) :
   unfold truncGELTIsoShiftHomologyZero
   rfl
 
-variable [IsTriangulated C]
+private theorem prop_of_shift_homologyZero_of_le (P : ObjectProperty C)
+    [P.IsClosedUnderIsomorphisms] [P.IsTriangulatedClosed₂]
+    (X : C) (a b : ℤ) (hab : a ≤ b) [v.IsGE X a] [v.IsLE X b]
+    (h : ∀ i ∈ Set.Icc a b, P (((v.homologyZero.shift i).obj X).obj⟦-i⟧)) : P X := by
+  induction b, hab using Int.leInduction generalizing X with
+  | base =>
+    exact P.prop_of_iso (asIso ((v.truncGEπ a).app X) ≪≫
+      v.truncGEIsoShiftHomologyZero X a).symm (h a ⟨le_rfl, le_rfl⟩)
+  | succ b hb ih =>
+    refine P.ext_of_isTriangulatedClosed₂ _ (v.triangleLTGE_distinguished (b + 1) X) ?_
+      (P.prop_of_iso (v.truncGEIsoShiftHomologyZero X (b + 1)).symm
+        (h _ ⟨by lia, le_rfl⟩))
+    have := v.isLE_truncLT_obj X (b + 1) b
+    apply ih ((v.truncLT (b + 1)).obj X)
+    rintro i ⟨hai, hib⟩
+    have := v.isIso_homologyZero_shift_map_truncLTι X i (b + 1) (by lia)
+    exact P.prop_of_iso ((v.heart.ι ⋙ shiftFunctor C (-i)).mapIso
+      (asIso ((v.homologyZero.shift i).map ((v.truncLTι (b + 1)).app X))).symm)
+      (h i ⟨hai, by lia⟩)
 
 /-- An extension-closed property of a bounded object can be verified on each
 cohomology object shifted to its degree. -/
 theorem prop_of_bounded_of_shift_homologyZero (P : ObjectProperty C)
     [P.IsClosedUnderIsomorphisms] [P.IsTriangulatedClosed₂] {X : C} (hX : v.bounded X)
-    (h : ∀ i : ℤ, P (((v.homologyZero.shift i).obj X).obj⟦-i⟧)) : P X :=
-  v.prop_of_bounded_of_truncGELT P hX fun i ↦
-    P.prop_of_iso ((v.truncGELTIsoShiftHomologyZero i).symm.app X) (h i)
+    (h : ∀ i : ℤ, P (((v.homologyZero.shift i).obj X).obj⟦-i⟧)) : P X := by
+  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := hX
+  have := v.isLE_of_le X b (max a b) (le_max_right _ _)
+  exact v.prop_of_shift_homologyZero_of_le P X a (max a b) (le_max_left _ _) fun i _ ↦ h i
 
 /-- If the property holds for the zero object, it suffices to check degrees
 in any interval known to contain the cohomology. -/
@@ -78,17 +97,9 @@ theorem prop_of_shift_homologyZero_of_isGE_of_isLE (P : ObjectProperty C)
     [P.IsClosedUnderIsomorphisms] [P.IsTriangulatedClosed₂] [P.ContainsZero]
     (X : C) (a b : ℤ) [v.IsGE X a] [v.IsLE X b]
     (h : ∀ i ∈ Set.Icc a b, P (((v.homologyZero.shift i).obj X).obj⟦-i⟧)) : P X := by
-  apply v.prop_of_bounded_of_shift_homologyZero P
-    ((v.mem_bounded_iff X).mpr ⟨⟨a, inferInstance⟩, ⟨b, inferInstance⟩⟩)
-  intro i
-  by_cases hi : i ∈ Set.Icc a b
-  · exact h i hi
-  apply P.prop_of_isZero
-  apply (v.heart.ι ⋙ shiftFunctor C (-i)).map_isZero
-  simp only [Set.mem_Icc] at hi
-  rcases lt_or_ge i a with h | h
-  · exact v.isZero_homologyZero_shift_obj_of_isGE X a i h
-  · exact v.isZero_homologyZero_shift_obj_of_isLE X b i (by lia)
+  rcases le_or_gt a b with hab | hab
+  · exact v.prop_of_shift_homologyZero_of_le P X a b hab h
+  · exact P.prop_of_isZero (v.isZero X b a hab)
 
 end CategoryTheory.Triangulated.TStructure
 
@@ -96,7 +107,7 @@ namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive D]
   [HasZeroObject C] [HasZeroObject D] [HasShift C ℤ] [HasShift D ℤ]
-  [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [CategoryTheory.IsTriangulated C]
+  [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
 
 /-- A triangulated functor killing every cohomology object of a bounded

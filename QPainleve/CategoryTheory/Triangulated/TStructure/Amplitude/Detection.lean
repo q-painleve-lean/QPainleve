@@ -24,7 +24,7 @@ variable {C I : Type*} {D : I → Type*} [Category* C] [∀ i, Category* (D i)]
   [Pretriangulated C] [∀ i, Pretriangulated (D i)]
   (F : ∀ i, C ⥤ D i) [∀ i, (F i).CommShift ℤ] [∀ i, (F i).IsTriangulated]
 
-variable [IsTriangulated C] [∀ i, IsTriangulated (D i)]
+variable [∀ i, IsTriangulated (D i)]
   (v : TStructure C) (t : ∀ i, TStructure (D i)) {p : I → ℤ}
   (hl : ∀ i Y, v.heart Y → (t i).IsGE ((F i).obj Y) (p i))
   (hu : ∀ i Y, v.heart Y → (t i).IsLE ((F i).obj Y) (p i + 1))

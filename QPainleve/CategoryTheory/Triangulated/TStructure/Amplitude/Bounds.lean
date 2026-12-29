@@ -23,8 +23,6 @@ variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive 
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
   (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] (v : TStructure C) (t : TStructure D)
 
-variable [CategoryTheory.IsTriangulated C]
-
 /-- An upper bound for the image of a complex can be obtained from different
 bounds on the images of its individual cohomology objects. -/
 theorem isLE_obj_of_isLE_obj_homologyZero_shift (X : C) (a b k : ℤ)

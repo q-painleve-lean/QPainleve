@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.TStructure.Amplitude.Bounds
-public import QPainleve.CategoryTheory.Triangulated.TStructure.Intermediate
+public import QPainleve.CategoryTheory.Triangulated.TStructure.Intermediate.Basic
 
 /-! # Recognizing an intermediate t-structure from its heart -/
 
@@ -17,7 +17,7 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Triangulated
 namespace CategoryTheory.Triangulated.TStructure
 
 variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
-  [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [IsTriangulated C]
+  [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
   (v t : TStructure C)
 
 /-- To compare both halves of a bounded t-structure with two consecutive
