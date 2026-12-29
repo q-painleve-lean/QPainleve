@@ -72,8 +72,7 @@ def bareGraphTwist : Discrete (SplitEpi f) × Core (InvertibleSheaf S) ⥤ Core 
       ⟨𝟙 _, a⟩).iso.hom = eqToHom (by simp) ≫
         (pullback f).map a.iso.hom.hom ▷ (pushforward s.section_).obj (𝟙_ S.Modules) ≫
           eqToHom (by simp) := by
-  simp only [bareGraphTwist, Functor.uncurry_obj_map, Discrete.functor_map,
-    NatTrans.id_app, Category.id_comp, Discrete.functor_obj]
+  simp only [bareGraphTwist, Functor.uncurry_discrete_map]
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   exact f.tensorBareGraph_map s a.iso.hom
 

@@ -6,10 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.CategoryTheory.NatTrans.IsoLocus
-public import Mathlib.CategoryTheory.ObjectProperty.ContainsZero
-public import Mathlib.CategoryTheory.Limits.FullSubcategory
 public import Mathlib.CategoryTheory.Abelian.Subcategory
-public import Mathlib.CategoryTheory.ObjectProperty.FiniteLimits
 import TauCeti.CategoryTheory.ObjectProperty.Kernels
 import Mathlib.CategoryTheory.Limits.Preserves.Opposites
 import TauCeti.CategoryTheory.Limits.Preserves.NatTrans
@@ -89,8 +86,10 @@ instance [∀ i, PreservesFiniteLimits (F i)] [∀ i, PreservesFiniteLimits (G i
 instance [∀ i, PreservesFiniteColimits (F i)] [∀ i, PreservesFiniteColimits (G i)] :
     (commonIsoLocus τ).IsClosedUnderFiniteColimits where
 
-instance (priority := 100) [HasZeroObject C] [∀ i, PreservesFiniteLimits (F i)]
-    [∀ i, PreservesFiniteLimits (G i)] : (commonIsoLocus τ).ContainsZero where
+instance (priority := 100) [HasZeroObject C]
+    [∀ i, PreservesLimitsOfShape (Discrete.{0} PEmpty) (F i)]
+    [∀ i, PreservesLimitsOfShape (Discrete.{0} PEmpty) (G i)] :
+    (commonIsoLocus τ).ContainsZero where
   exists_zero := ⟨0, isZero_zero _,
     (commonIsoLocus τ).prop_of_isTerminal _ (isZero_zero _).isTerminal⟩
 

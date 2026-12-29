@@ -6,10 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
+public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 
 /-! # Rank of a tensor product of vector bundles -/
 
-public section
+public noncomputable section
 
 open CategoryTheory MonoidalCategory TauCeti TauCeti.AlgebraicGeometry
 
@@ -28,5 +29,23 @@ theorem isVectorBundleOfRank_tensor {r s : ℕ} (hL : isVectorBundleOfRank Y r L
   let B : FiniteLocallyFreeSheaf.FixedRank Y s := ⟨⟨M, hm⟩, hs⟩
   simpa only [FiniteLocallyFreeSheaf.FixedRank.tensor_obj_obj] using
     (A.tensor B).isVectorBundleOfRank_obj_obj
+
+variable (K : InvertibleSheaf Y)
+
+/-- Twisting preserves and reflects every prescribed vector bundle rank. -/
+theorem isVectorBundleOfRank_tensor_line_iff {r : ℕ} :
+    isVectorBundleOfRank Y r (M ⊗ K.obj) ↔ isVectorBundleOfRank Y r M := by
+  have ht (U : InvertibleSheaf Y) {N : Y.Modules} (h : isVectorBundleOfRank Y r N) :
+      isVectorBundleOfRank Y r (N ⊗ U.obj) := by
+    have hk : isVectorBundleOfRank Y 1 U.obj := by
+      rw [isVectorBundleOfRank_one]
+      exact U.property
+    simpa only [mul_one] using isVectorBundleOfRank_tensor h hk
+  refine ⟨fun h ↦ ?_, ht K⟩
+  exact (isVectorBundleOfRank Y r).prop_of_iso
+    (K.tensorRightDualEquivalence.counitIso.app M) (by
+      rw [Functor.comp_obj, InvertibleSheaf.tensorRightDualEquivalence_inverse,
+        InvertibleSheaf.tensorRightDualEquivalence_functor]
+      exact ht K.dual h)
 
 end AlgebraicGeometry.Scheme.Modules

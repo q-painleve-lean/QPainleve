@@ -6,10 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Fpqc
+public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
 import QPainleve.CategoryTheory.Sites.UniversalTest
 
 /-!
-# Detecting universal monicity over an fpqc cover
+# Detecting invertibility and universal monicity over an fpqc cover
 -/
 
 public noncomputable section
@@ -20,6 +21,32 @@ open CategoryTheory.Limits hiding pullback
 universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
+
+section
+
+open TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.SheafOfModules (isInvertible)
+
+variable {X S : Scheme.{u}} {f : X ⟶ S} {I : Type*}
+    {T Y : I → Scheme.{u}} {g : ∀ i, T i ⟶ S} {p : ∀ i, Y i ⟶ X} {q : ∀ i, Y i ⟶ T i}
+    (H : ∀ i, IsPullback (p i) (q i) f (g i))
+    (hg : Sieve.ofArrows T g ∈ Scheme.fpqcTopology S)
+
+include H hg
+
+/-- A quasi-coherent pullback is invertible exactly when its
+restrictions to the members of the induced covering family are invertible. -/
+theorem isInvertible_pullback_iff_of_mem_fpqcTopology (M : S.Modules)
+    [((pullback f).obj M).IsQuasicoherent] :
+    isInvertible X ((pullback f).obj M) ↔
+      ∀ i, isInvertible (Y i) ((pullback (q i)).obj ((pullback (g i)).obj M)) := by
+  have hp : Sieve.ofArrows Y p ∈ Scheme.fpqcTopology X :=
+    Precoverage.mem_coverings_of_isPullback (J := Scheme.fpqcTopology.toPrecoverage) g hg f p q H
+  rw [SheafOfModules.isInvertible_iff_forall_pullback_of_mem_fpqcTopology p hp]
+  exact forall_congr' fun i ↦ (isInvertible _).prop_iff_of_iso
+    ((pullbackCompIsoOfCommSq (H i).toCommSq).app M)
+
+end
 
 variable {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
     (f : ∀ j, T j ⟶ Y) (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)

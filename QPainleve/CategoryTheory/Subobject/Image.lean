@@ -7,6 +7,8 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.MapIso
 public import TauCeti.CategoryTheory.Subobject.Image
+import TauCeti.CategoryTheory.Subobject.Equivalence
+import TauCeti.CategoryTheory.Subobject.Limits
 
 /-!
 # Images of subobjects under functors
@@ -88,7 +90,52 @@ theorem imageSubobject_map_imageSubobject_arrow [Balanced D] [HasImages D] [HasE
     imageSubobject (F.map (imageSubobject g).arrow) = imageSubobject (F.map g) := by
   conv_rhs => rw [← imageSubobject_arrow_comp g, Functor.map_comp, imageSubobject_comp_eq_of_epi]
 
+/-- A functor preserving images has the same image on an arrow and
+on the inclusion of its image. No preservation of all monomorphisms is required. -/
+class PreservesImageSubobjects [HasImages C] [HasImages D] : Prop where
+  /-- Computing the image before applying the functor does not alter the final image. -/
+  map_image_arrow {X Y : C} (f : X ⟶ Y) :
+    imageSubobject (F.map (imageSubobject f).arrow) = imageSubobject (F.map f)
+
+attribute [simp high] PreservesImageSubobjects.map_image_arrow
+
+instance (priority := 100) [HasImages C] [HasEqualizers C] [HasImages D]
+    [Balanced D] [HasEqualizers D]
+    [F.PreservesEpimorphisms] : F.PreservesImageSubobjects where
+  map_image_arrow f := F.imageSubobject_map_imageSubobject_arrow f
+
+instance [HasImages C] [HasImages D] [F.IsEquivalence] : F.PreservesImageSubobjects where
+  map_image_arrow {X Y} f := by
+    rw [imageSubobject_mono]
+    refine le_antisymm ?_ (imageSubobject_le_mk _ _ (F.map (factorThruImageSubobject f))
+      (by rw [← map_comp, imageSubobject_arrow_comp]))
+    obtain ⟨U, hU⟩ := (F.asEquivalence.subobjectOrderIso Y).surjective (imageSubobject (F.map f))
+    have h : Subobject.mk (F.map U.arrow) = imageSubobject (F.map f) := by
+      exact (F.asEquivalence.subobjectOrderIso_mk Y U.arrow).symm.trans
+        ((congrArg (F.asEquivalence.subobjectOrderIso Y) (Subobject.mk_arrow U)).trans hU)
+    rw [← h]
+    have hfac := (imageSubobject_le_iff_factors (F.map f) _).mp h.ge
+    obtain ⟨g, hg⟩ := hfac
+    have hg' : F.preimage g ≫ U.arrow = f := F.map_injective (by
+      erw [F.map_comp, F.map_preimage]
+      exact hg)
+    exact Subobject.mk_le_mk_of_comm (F.map (Subobject.ofLE _ _ (imageSubobject_le f _ hg')))
+      (by rw [← F.map_comp, Subobject.ofLE_arrow])
+
 variable {E : Type*} [Category* E] {F} {G : D ⥤ E} {H : C ⥤ E}
+
+/-- An iterated image agrees with the direct image via a comparison
+of functors when the second functor preserves the indicated image. -/
+theorem imageSubobject_map_comp_of_iso_of_map_image [HasImages E]
+    (e : F ⋙ G ≅ H) {A M : C}
+    (m : A ⟶ M) [HasImage (F.map m)]
+    (h : imageSubobject (G.map (imageSubobject (F.map m)).arrow) =
+      imageSubobject (G.map (F.map m))) :
+    Subobject.mapIsoToOrderIso (e.app M)
+      (imageSubobject (G.map (imageSubobject (F.map m)).arrow)) =
+        imageSubobject (H.map m) := by
+  rw [h]
+  exact Subobject.map_imageSubobject_of_natIso e m
 
 /-- An iterated image agrees with the direct image via a comparison
 of functors, provided the second functor preserves the relevant epi. -/
@@ -97,9 +144,9 @@ theorem imageSubobject_map_comp_of_iso [Balanced E] [HasImages E] [HasEqualizers
     (m : A ⟶ M) [HasImage (F.map m)] [Epi (G.map (factorThruImageSubobject (F.map m)))] :
     Subobject.mapIsoToOrderIso (e.app M)
       (imageSubobject (G.map (imageSubobject (F.map m)).arrow)) =
-        imageSubobject (H.map m) := by
-  rw [imageSubobject_map_imageSubobject_arrow]
-  exact Subobject.map_imageSubobject_of_natIso e m
+        imageSubobject (H.map m) :=
+  imageSubobject_map_comp_of_iso_of_map_image e m
+    (G.imageSubobject_map_imageSubobject_arrow (F.map m))
 
 /-- A functor maps a mono and its image inclusion to monomorphisms simultaneously. -/
 @[simp] theorem mono_map_imageSubobject_arrow_iff (G : D ⥤ E) {M N : D} (m : M ⟶ N) [Mono m] :

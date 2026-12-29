@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.PicardGroup
+public import QPainleve.RingTheory.PicardGroup.ActionCharacter
 
 /-! # Faithful scalar extensions of an invertible module -/
 
@@ -25,9 +25,7 @@ theorem bijective_algebraMap_of_faithfulSMul [FaithfulSMul A M] :
   · have : FaithfulSMul R A := FaithfulSMul.tower_bot R A M
     exact FaithfulSMul.algebraMap_injective R A
   · intro a
-    obtain ⟨r, hr⟩ := (toModuleEnd_bijective R M).surjective (DistribSMul.toLinearMap R M a)
-    refine ⟨r, FaithfulSMul.eq_of_smul_eq_smul (α := M) fun m ↦ ?_⟩
-    rw [IsScalarTower.algebraMap_smul]
-    exact LinearMap.congr_fun hr m
+    refine ⟨actionCharacter R A M a, FaithfulSMul.eq_of_smul_eq_smul (α := M) fun m ↦ ?_⟩
+    rw [IsScalarTower.algebraMap_smul, actionCharacter_smul]
 
 end Module.Invertible

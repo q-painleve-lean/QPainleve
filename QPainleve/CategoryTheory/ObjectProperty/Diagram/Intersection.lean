@@ -115,14 +115,24 @@ private theorem vertex_intersectAt (S : Subobject (X.obj.obj w)) (j : J) :
   rw [Subobject.mk_arrow] at e
   exact e.symm
 
+private noncomputable def intersectAtInsertion :
+    GaloisInsertion (X.vertexSubobject w) (intersectAt hP hw X) := by
+  have terminal (S : Subobject (X.obj.obj w)) :
+      X.vertexSubobject w (intersectAt hP hw X S) = S := by
+    rw [vertex_intersectAt, hw.from_self, Functor.map_id, Subobject.pullback_id]
+  refine GaloisConnection.toGaloisInsertion ?_ (fun S ↦ (terminal S).ge)
+  intro Y S
+  refine ⟨fun h ↦ ?_, fun h ↦ ((X.vertexSubobject w).monotone h).trans_eq (terminal S)⟩
+  rw [le_iff_vertexSubobject_le]
+  intro j
+  rw [vertex_intersectAt]
+  exact (vertexSubobject_le_pullback Y (hw.from j)).trans ((Subobject.pullback _).monotone h)
+
 /-- The subdiagram obtained by intersecting the vertices with a subobject at
 the terminal vertex, using the pullback in the full subcategory. -/
 noncomputable def diagramIntersection : Subobject (X.obj.obj w) ↪o Subobject X :=
-  OrderEmbedding.ofMapLEIff (intersectAt hP hw X) fun S T ↦ by
-    rw [le_iff_vertexSubobject_le]
-    simp only [vertex_intersectAt]
-    exact ⟨fun h ↦ by simpa only [hw.from_self, Functor.map_id, Subobject.pullback_id] using h w,
-      fun h _ ↦ (Subobject.pullback _).monotone h⟩
+  OrderEmbedding.ofMapLEIff (intersectAt hP hw X)
+    (fun _ _ ↦ (intersectAtInsertion hP hw X).u_le_u_iff)
 
 /-- Each component is the inverse image along the map to the terminal vertex. -/
 @[simp] theorem vertexSubobject_diagramIntersection (S : Subobject (X.obj.obj w)) (j : J) :
@@ -133,25 +143,19 @@ noncomputable def diagramIntersection : Subobject (X.obj.obj w) ↪o Subobject X
 /-- The subdiagram recovers the prescribed subobject at the terminal vertex. -/
 @[simp high]
 theorem vertexSubobject_diagramIntersection_self (S : Subobject (X.obj.obj w)) :
-    X.vertexSubobject w (diagramIntersection hP hw X S) = S := by
-  rw [vertexSubobject_diagramIntersection, hw.from_self, Functor.map_id, Subobject.pullback_id]
+    X.vertexSubobject w (diagramIntersection hP hw X S) = S :=
+  (intersectAtInsertion hP hw X).l_u_eq S
 
 /-- Intersection gives the largest subdiagram whose terminal value is contained
 in the prescribed subobject. -/
 theorem le_diagramIntersection_iff (Y : Subobject X) (S : Subobject (X.obj.obj w)) :
-    Y ≤ diagramIntersection hP hw X S ↔ X.vertexSubobject w Y ≤ S := by
-  refine ⟨fun h ↦ ((X.vertexSubobject w).monotone h).trans_eq
-    (vertexSubobject_diagramIntersection_self hP hw X S), fun h ↦ ?_⟩
-  rw [le_iff_vertexSubobject_le]
-  intro j
-  rw [vertexSubobject_diagramIntersection]
-  exact (vertexSubobject_le_pullback Y (hw.from j)).trans ((Subobject.pullback _).monotone h)
+    Y ≤ diagramIntersection hP hw X S ↔ X.vertexSubobject w Y ≤ S :=
+  ((intersectAtInsertion hP hw X).gc Y S).symm
 
 /-- Terminal evaluation and intersection form a Galois insertion. -/
 noncomputable def diagramIntersectionInsertion :
     GaloisInsertion (X.vertexSubobject w) (diagramIntersection hP hw X) :=
-  GaloisConnection.toGaloisInsertion (fun Y S ↦ (le_diagramIntersection_iff hP hw X Y S).symm)
-    (fun S ↦ (vertexSubobject_diagramIntersection_self hP hw X S).ge)
+  intersectAtInsertion hP hw X
 
 end Intersection
 

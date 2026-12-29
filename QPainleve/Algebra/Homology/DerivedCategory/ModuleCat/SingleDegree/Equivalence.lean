@@ -54,6 +54,13 @@ theorem singleDegreeProperty_iff (K : DerivedCategory (ModuleCat.{u} R)) :
   have hK := (ModuleCat.isPerfect_single M j).of_iso e.symm
   exact ⟨hK, (K.singleDegreeHomologyRankLocus_eq_univ_iff hK j r).mpr ⟨M, hM, ⟨e⟩⟩⟩
 
+variable {R j} in
+/-- At rank one, the surviving module is invertible. -/
+theorem singleDegreeProperty_one_iff (K : DerivedCategory (ModuleCat.{u} R)) :
+    singleDegreeProperty R j 1 K ↔ ∃ L : ModuleCat.{u} R, Module.Invertible R L ∧
+      Nonempty (K ≅ (singleFunctor _ j).obj L) := by
+  simpa only [CommAlgCat.finiteProjectiveOfRank_one_iff] using singleDegreeProperty_iff R j 1 K
+
 instance : (singleDegreeProperty R j r).IsClosedUnderIsomorphisms where
   of_iso {K _} e h := ⟨h.1.of_iso e,
     (K.singleDegreeHomologyRankLocus_eq_of_iso e j r).symm.trans h.2⟩

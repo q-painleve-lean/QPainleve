@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.NatTrans.IsoLocus
-public import Mathlib.CategoryTheory.Products.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-! # Comparison maps along selected edges of a diagram -/
