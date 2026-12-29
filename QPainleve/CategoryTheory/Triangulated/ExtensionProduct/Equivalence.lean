@@ -13,7 +13,8 @@ import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 /-! # Equivalence on a semiorthogonal extension product
 
 Suppose a triangulated functor compares the two diagonal blocks fully
-faithfully and is bijective on the forward Hom groups. If the opposite
+faithfully, is bijective on the forward Hom groups, and is surjective
+on degree −1 maps within the second block. If the opposite
 direction vanishes both before and after applying the functor, then
 the entire extension product is equivalent to the corresponding product
 of the essential images.
@@ -73,14 +74,15 @@ theorem essSurj_extensionProductFunctor
   rw [extensionProductFunctor, essSurj_lift_iff, Functor.essImage_ι_comp,
     map_extensionProduct_eq_of_surjective P Q F hs]
 
-variable [P.IsStableUnderShiftBy (1 : ℤ)] [Q.IsStableUnderShiftBy (-1 : ℤ)]
+variable [P.IsStableUnderShiftBy (1 : ℤ)]
     (ho : Q ≤ P.rightOrthogonal)
     (ho' : Q.map F ≤ (P.map F).rightOrthogonal)
     (hP : ∀ A B, P A → P B → Function.Bijective (F.map : (A ⟶ B) → _))
     (hQ : ∀ A B, Q A → Q B → Function.Bijective (F.map : (A ⟶ B) → _))
     (hc : ∀ A B, Q A → P B → Function.Bijective (F.map : (A ⟶ B) → _))
+    (hneg : ∀ B B', Q B → Q B' → Function.Surjective (F.map : (B ⟶ B'⟦(-1 : ℤ)⟧) → _))
 
-include ho ho' hP hQ hc
+include ho ho' hP hQ hc hneg
 
 /-- Full faithfulness across the two-block extension product. -/
 theorem map_bijective_of_extensionProduct {X Y : C}
@@ -89,13 +91,12 @@ theorem map_bijective_of_extensionProduct {X Y : C}
   obtain ⟨A, B, i, p, d, hT, hA, hB⟩ := (extensionProduct_iff _ _ _).mp hX
   obtain ⟨A', B', i', p', d', hU, hA', hB'⟩ := (extensionProduct_iff _ _ _).mp hY
   have ha := P.le_shift (1 : ℤ) A hA
-  have hb := Q.le_shift (-1 : ℤ) B' hB'
   have ha' : P.map F ((F.obj A)⟦(1 : ℤ)⟧) :=
     ⟨_, ha, ⟨(F.commShiftIso (1 : ℤ)).app A⟩⟩
   have hb' := ho' _ (Q.prop_map_obj F hB')
   exact F.map_bijective_of_triangle_outerComponents hT hU
     (fun g ↦ ho _ hB' g ha) (fun g ↦ hb' g ha')
-    (hP _ _ ha hA').surjective (hQ _ _ hB hb).surjective
+    (hP _ _ ha hA').surjective (hneg _ _ hB hB')
     (hc _ _ hB hA') (hP _ _ hA hA') (hQ _ _ hB hB')
     (hc _ _ hB (P.le_shift (1 : ℤ) _ hA')).injective
     (fun g ↦ ho _ hB' g hA) (fun g ↦ hb' g (P.prop_map_obj F hA))
@@ -103,10 +104,10 @@ theorem map_bijective_of_extensionProduct {X Y : C}
 theorem isEquivalence_extensionProductFunctor :
     (extensionProductFunctor P Q F).IsEquivalence where
   faithful := ⟨fun {X Y f g} h ↦ hom_ext _
-    ((map_bijective_of_extensionProduct P Q F ho ho' hP hQ hc X.property Y.property).injective
+    ((map_bijective_of_extensionProduct P Q F ho ho' hP hQ hc hneg X.property Y.property).injective
       (congrArg (fun u ↦ u.hom) h))⟩
   full := ⟨fun {X Y} f ↦ by
-    obtain ⟨g, hg⟩ := (map_bijective_of_extensionProduct P Q F ho ho' hP hQ hc
+    obtain ⟨g, hg⟩ := (map_bijective_of_extensionProduct P Q F ho ho' hP hQ hc hneg
       X.property Y.property).surjective f.hom
     exact ⟨homMk g, hom_ext _ hg⟩⟩
   essSurj := essSurj_extensionProductFunctor P Q F fun A B hA hB ↦
@@ -116,11 +117,11 @@ theorem isEquivalence_extensionProductFunctor :
 def extensionProductEquivalence :
     (P.extensionProduct Q).FullSubcategory ≌
       ((P.map F).extensionProduct (Q.map F)).FullSubcategory :=
-  have := isEquivalence_extensionProductFunctor P Q F ho ho' hP hQ hc
+  have := isEquivalence_extensionProductFunctor P Q F ho ho' hP hQ hc hneg
   (extensionProductFunctor P Q F).asEquivalence
 
 @[simp] theorem extensionProductEquivalence_functor :
-    (extensionProductEquivalence P Q F ho ho' hP hQ hc).functor =
+    (extensionProductEquivalence P Q F ho ho' hP hQ hc hneg).functor =
       extensionProductFunctor P Q F := by rfl
 
 end CategoryTheory.ObjectProperty

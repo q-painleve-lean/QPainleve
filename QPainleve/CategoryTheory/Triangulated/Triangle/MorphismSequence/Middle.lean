@@ -65,6 +65,44 @@ theorem inducedEnds_apply (x : T.obj₂ ⟶ U.obj₂) :
         ((middleEquiv T R hT hU ho hz).symm x).hom₃) := by
   simp [inducedEnds]
 
+section
+
+variable (hoT : ∀ g : T.obj₁⟦(1 : ℤ)⟧ ⟶ T.obj₃, g = 0)
+    (hzT : ∀ g : T.obj₁ ⟶ T.obj₃, g = 0)
+
+@[simp] theorem middleEquiv_symm_id :
+    (T.middleEquiv R hT hT hoT hzT).symm (𝟙 T.obj₂) = 𝟙 T := by
+  apply (T.middleEquiv R hT hT hoT hzT).injective
+  simp
+
+@[simp] theorem inducedEnds_id :
+    T.inducedEnds R hT hT hoT hzT (𝟙 T.obj₂) = (𝟙 T.obj₁, 𝟙 T.obj₃) := by
+  simp [inducedEnds_apply]
+
+variable {V : Triangle C} (hV : V ∈ distTriang _)
+    (hoUV : ∀ g : U.obj₁⟦(1 : ℤ)⟧ ⟶ V.obj₃, g = 0)
+    (hzUV : ∀ g : U.obj₁ ⟶ V.obj₃, g = 0)
+    (hoTV : ∀ g : T.obj₁⟦(1 : ℤ)⟧ ⟶ V.obj₃, g = 0)
+    (hzTV : ∀ g : T.obj₁ ⟶ V.obj₃, g = 0)
+    (f : T.obj₂ ⟶ U.obj₂) (g : U.obj₂ ⟶ V.obj₂)
+
+/-- The unique lift of a composite is the composite of the two lifts. -/
+theorem middleEquiv_symm_comp :
+    (T.middleEquiv R hT hV hoTV hzTV).symm (f ≫ g) =
+      (T.middleEquiv R hT hU ho hz).symm f ≫ (U.middleEquiv R hU hV hoUV hzUV).symm g := by
+  apply (T.middleEquiv R hT hV hoTV hzTV).injective
+  simp
+
+/-- Composition of middle maps induces componentwise composition on both ends. -/
+theorem inducedEnds_comp :
+    T.inducedEnds R hT hV hoTV hzTV (f ≫ g) =
+      ((T.inducedEnds R hT hU ho hz f).1 ≫ (U.inducedEnds R hU hV hoUV hzUV g).1,
+       (T.inducedEnds R hT hU ho hz f).2 ≫ (U.inducedEnds R hU hV hoUV hzUV g).2) := by
+  simp only [inducedEnds_apply, T.middleEquiv_symm_comp R hT hU ho hz hV hoUV hzUV hoTV hzTV,
+    comp_hom₁, comp_hom₃]
+
+end
+
 @[simp] theorem inducedEnds_hom₂ (f : T ⟶ U) :
     inducedEnds T R hT hU ho hz f.hom₂ = (f.hom₁, f.hom₃) := by
   unfold inducedEnds
