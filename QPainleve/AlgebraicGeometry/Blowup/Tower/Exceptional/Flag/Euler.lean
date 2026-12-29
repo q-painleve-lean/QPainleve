@@ -8,6 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Basic
 import QPainleve.Algebra.BigOperators.Fin
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Pairing
+import TauCeti.AlgebraicGeometry.VectorBundle.Degree
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.EulerCharacteristic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 
 /-! # Euler characteristics of the residual exceptional divisors
@@ -65,39 +67,70 @@ theorem eulerCharBelow_residual_eq_intersectionNumber_add (L : LineBundleClass Y
   rw [intersectionNumber_def, eulerDegree_eq_eulerCharBelow_sub,
     h.eulerCharBelow_residual_one k ht hd l, sub_add_cancel]
 
+open FiniteLocallyFreeSheaf.FixedRank in
 /-- At each step the Euler characteristic of the earlier total transform
 is the sum for its two factors minus the residue degree of the later center. -/
-theorem eulerCharBelow_total_castSucc (a : Pic) (j : Fin m) :
-    eulerCharBelow k (pullback (E j.castSucc).subschemeι (T.picardHom a).toMul) 2 =
-      eulerCharBelow k (pullback (D j.castSucc).subschemeι (T.picardHom a).toMul) 2 +
-      eulerCharBelow k (pullback (E j.succ).subschemeι (T.picardHom a).toMul) 2 - δ j.succ := by
+theorem eulerCharBelow_total_castSucc (L : LineBundleClass Y) (j : Fin m) :
+    eulerCharBelow k (pullback (E j.castSucc).subschemeι L) 2 =
+      eulerCharBelow k (pullback (D j.castSucc).subschemeι L) 2 +
+      eulerCharBelow k (pullback (E j.succ).subschemeι L) 2 - δ j.succ := by
   have hD := isEffectiveCartier_residualFactors h.cartier h.mono
   have hp (I : Y.IdealSheafData) : I.subscheme.IsProjectiveOver k :=
     Scheme.IsProjectiveOver.of_isClosedImmersion k I.subschemeι
   have hdim (I : Y.IdealSheafData) (hi : I.IsEffectiveCartier) :
       topologicalKrullDim I.subscheme < 2 :=
     (hi.topologicalKrullDim_subscheme_le (d := 1) hd).trans_lt (by norm_num)
-  rw [ht.eulerCharBelow_pullback_of_exceptionalClass k (h.cartier _) (hdim _ (h.cartier _))
-      (h.class_eq j.castSucc),
-    ht.eulerCharBelow_pullback_of_exceptionalClass k (h.cartier _) (hdim _ (h.cartier _))
-      (h.class_eq j.succ),
-    ht.eulerCharBelow_pullback_of_exceptionalClass_div k (hD _)
-      (hdim _ (hD _)) (σ.strictMono j.castSucc_lt_succ).ne
-      (h.class_residual_castSucc j)]
-  ring
+  let A := LineBundleClass.mk (h.cartier j.succ).toInvertibleSheaf
+  have splitEuler (M : LineBundleClass Y) :
+      eulerCharBelow k (pullback (E j.castSucc).subschemeι M) 2 =
+        eulerCharBelow k (pullback (E j.succ).subschemeι M) 2 +
+        eulerCharBelow k (pullback (D j.castSucc).subschemeι (M * A)) 2 := by
+    have hc := h.class_residual_castSucc j
+    rw [← h.class_eq, ← h.class_eq, inv_div_inv, inv_eq_iff_eq_inv, inv_div] at hc
+    rw [← (h.cartier _).eulerCharBelow_sub_eulerCharBelow_mul_mk k (hdim _ (h.cartier _)),
+      ← (h.cartier _).eulerCharBelow_sub_eulerCharBelow_mul_mk k (hdim _ (h.cartier _)),
+      ← (hD _).eulerCharBelow_sub_eulerCharBelow_mul_mk k (hdim _ (hD _)), hc, mul_assoc,
+      mul_div_cancel]
+    abel
+  -- The residual curve need not be integral, so use the rank-one vector bundle formula.
+  have deg (a b : LineBundleClass (D j.castSucc).subscheme) :
+      eulerDegree k (a * b) = eulerDegree k a + eulerDegree k b := by
+    obtain ⟨P, rfl⟩ := mk_surjective a
+    obtain ⟨Q, rfl⟩ := mk_surjective b
+    have htens := vectorBundleDegree_twist k
+      ((hD j.castSucc).topologicalKrullDim_subscheme_le (d := 1) hd)
+      ((InvertibleSheaf.toFixedRankOne _).obj P) Q
+    rw [Nat.cast_one, one_mul, vectorBundleDegree_toFixedRankOne_obj,
+      vectorBundleDegree_eq_eulerDegree_toInvertible] at htens
+    rw [← mk_tensorProduct, eulerDegree_mk, eulerDegree_mk, eulerDegree_mk]
+    refine Eq.trans ?_ htens
+    apply InvertibleSheaf.eulerDegree_congr
+    rw [toInvertible_obj_obj,
+      twist_obj_obj, InvertibleSheaf.toFixedRankOne_obj_obj,
+      ObjectProperty.ιOfLE_obj_obj]
+    exact P.tensorProductObjIso Q
+  have hz (l : Fin (m + 1)) : eulerCharBelow k (X := (E l).subscheme) 1 2 = δ l := by
+    simpa using ht.eulerCharBelow_pullback_of_exceptionalClass k (h.cartier l)
+      (hdim _ (h.cartier l)) (h.class_eq l) 0
+  have h₁ := splitEuler 1
+  rw [pullback_one, pullback_one, one_mul, hz, hz] at h₁
+  have h₂ := deg (pullback (D j.castSucc).subschemeι L) (pullback (D j.castSucc).subschemeι A)
+  simp only [eulerDegree_eq_eulerCharBelow_sub, h.eulerCharBelow_residual_one k ht hd] at h₂
+  rw [splitEuler, pullback_mul]
+  linarith
 
 /-- Euler characteristic of a total transform from its residual factors,
 including all residue-degree corrections. -/
-theorem eulerCharBelow_total_eq_sum (a : Pic) (l : Fin (m + 1)) :
-    eulerCharBelow k (pullback (E l).subschemeι (T.picardHom a).toMul) 2 =
+theorem eulerCharBelow_total_eq_sum (L : LineBundleClass Y) (l : Fin (m + 1)) :
+    eulerCharBelow k (pullback (E l).subschemeι L) 2 =
       (∑ j ∈ Finset.Ici l,
-        (eulerCharBelow k (pullback (D j).subschemeι (T.picardHom a).toMul) 2 - δ j)) + δ l := by
+        (eulerCharBelow k (pullback (D j).subschemeι L) 2 - δ j)) + δ l := by
   induction l using Fin.reverseInduction with
   | last =>
     rw [← Fin.top_eq_last, Finset.Ici_top, Finset.sum_singleton, Fin.top_eq_last,
       residualFactors_last, sub_add_cancel]
   | cast j ih =>
-    rw [h.eulerCharBelow_total_castSucc k ht hd a j, ih, Fin.sum_Ici_castSucc]
+    rw [h.eulerCharBelow_total_castSucc k ht hd L j, ih, Fin.sum_Ici_castSucc]
     abel
 
 /-- When intersection minus residue degree is constant, the dual exceptional

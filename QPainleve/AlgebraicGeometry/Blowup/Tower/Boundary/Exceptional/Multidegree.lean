@@ -79,14 +79,18 @@ theorem exists_exceptionalFlag_degree_alongBoundary
   refine ⟨?_, hi, ?_⟩
   · have : (E l).subscheme.IsProjectiveOver k :=
       Scheme.IsProjectiveOver.of_isClosedImmersion k (E l).subschemeι
-    have heuler := hr.eulerCharBelow_pullback_mul_exceptionalTail k (h.cartier l)
-      (((h.cartier l).topologicalKrullDim_subscheme_le (d := 1) hd.le).trans_lt (by norm_num))
-      (σ.monotone (Fin.zero_le l)) (h.class_eq l) a
-    have hc := classIntersectionNumber_picardHom_exceptionalClass (k := k) ht a (σ l)
-    rw [hr.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one, neg_mul, one_mul, heq]
-      at heuler
-    rw [heq] at hc
-    exact heuler.trans (hc.symm.trans (hL l))
+    have hdim : topologicalKrullDim (E l).subscheme < 2 :=
+      ((h.cartier l).topologicalKrullDim_subscheme_le (d := 1) hd.le).trans_lt (by norm_num)
+    by_cases hl : l = 0
+    · subst l
+      have heuler := hr.eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber
+        k (h.cartier 0) hdim (h.class_eq 0) a
+      rw [heq] at heuler
+      exact heuler.trans (hL 0)
+    have heuler := hr.eulerCharBelow_pullback_mul_exceptionalTail k (h.cartier l) hdim
+      (σ.strictMono (lt_of_le_of_ne (Fin.zero_le l) (Ne.symm hl))).le (h.class_eq l) a
+    rw [← hr.classIntersectionNumber_picardHom_exceptionalClass k a, heq] at heuler
+    exact heuler.trans (hL l)
   · rw [h.eulerCharBelow_residual_eq_intersectionNumber_add k hr hd.le, hi,
       hr.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one]
     split <;> simp

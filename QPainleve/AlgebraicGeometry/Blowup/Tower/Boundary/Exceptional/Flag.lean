@@ -42,11 +42,8 @@ theorem exists_isExceptionalFlag_alongBoundary
   obtain ⟨F, hf, hc, ho⟩ := exists_ordered_exceptional_ideals_alongBoundary i J
   let E := fun l ↦ (F (σ l)).val
   have hE : ∀ l, (E l).IsEffectiveCartier := fun l ↦ (F (σ l)).property
-  have hm : Monotone E := by
-    intro a b hab
-    obtain rfl | h := hab.eq_or_lt
-    · exact le_rfl
-    exact ho _ _ (σ.strictMono h) ((he a).trans (he b).symm).le
+  have hm : Monotone E := monotone_iff_forall_lt.mpr fun a b h ↦
+    ho _ _ (σ.strictMono h) ((he a).trans (he b).symm).le
   have hres : ∀ l, (E l).comap (alongBoundary i J).2.boundaryι = (J (σ 0)).val :=
     fun l ↦ (hf _).trans (he l)
   refine ⟨E, ⟨hE, hm, fun l ↦ hc (σ l)⟩, hres, fun l ↦ ?_⟩

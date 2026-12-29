@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
 
 /-! # Splitting off the first term of a nonempty suffix -/
 
@@ -23,6 +24,6 @@ theorem prod_Ici_castSucc (f : Fin (m + 1) → M) (j : Fin m) :
     ext k
     rw [Finset.mem_Ioi, Finset.mem_Ici]
     exact Iff.rfl
-  rw [Finset.Ici_eq_cons_Ioi, Finset.prod_cons, he]
+  rw [← Finset.mul_prod_Ioi_eq_prod_Ici, he]
 
 end Fin
