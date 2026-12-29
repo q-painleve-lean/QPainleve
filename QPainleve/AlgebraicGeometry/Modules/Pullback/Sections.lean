@@ -56,9 +56,7 @@ theorem app_pullbackSections_of_iso {X Y : Scheme.{u}} (p : Y ⟶ X)
     ((pullback p).map a ≫ i ≫ b.inv).app (p ⁻¹ᵁ U) (p.pullbackSections M U s) = t := by
   erw [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply,
     p.pullbackSections_naturality M U a s, Scheme.Modules.Hom.comp_app,
-    ConcreteCategory.comp_apply, h, ← ConcreteCategory.comp_apply,
-    ← Scheme.Modules.Hom.comp_app, b.hom_inv_id]
-  rfl
+    ConcreteCategory.comp_apply, h, Iso.modules_hom_inv_id_app_apply]
 
 end AlgebraicGeometry.Scheme.Hom
 

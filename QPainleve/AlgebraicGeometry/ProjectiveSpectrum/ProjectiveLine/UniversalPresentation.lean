@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearMatrix.TestScheme
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LocalPresentation
 import QPainleve.Topology.Sets.Opens
 import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree

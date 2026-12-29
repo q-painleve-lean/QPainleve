@@ -5,7 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearMatrix.TestScheme
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearMatrix
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Sections
+import QPainleve.AlgebraicGeometry.LineBundle.DualComparison
 import QPainleve.AlgebraicGeometry.Scheme.AffineLift
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Model.Cover
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Presentation

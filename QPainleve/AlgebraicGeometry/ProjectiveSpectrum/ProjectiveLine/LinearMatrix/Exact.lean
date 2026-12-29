@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearMatrix.BaseChange
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat.Exact
-import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Abelian
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearMatrix.FinitePresentation
 
 /-! # Exact presentations under a change of coefficients -/
 
@@ -60,14 +60,6 @@ theorem exists_iso_map_linearMatrixEquiv
   exact ⟨g', w', ⟨ShortComplex.isoMk a b e h.symm he⟩, he⟩
 
 variable {R A B}
-
-/-- A sheaf with a linear presentation is finitely presented, even
-without any Noetherian hypothesis on the base. -/
-theorem HasLinearPresentation.isFinitePresentation (h : HasLinearPresentation R M B) :
-    M.IsFinitePresentation := by
-  obtain ⟨-, ⟨e⟩⟩ := hasLinearPresentation_iff_mono_and_nonempty_iso_cokernel.mp h
-  exact (Scheme.Modules.isFinitePresentation _).prop_of_iso e.symm
-    (isFinitePresentation_cokernel (linearMatrixEquiv R I J B))
 
 /-- Flatness of the cokernel over the base suffices for arbitrary
 coefficient extension of a short exact linear presentation. -/
