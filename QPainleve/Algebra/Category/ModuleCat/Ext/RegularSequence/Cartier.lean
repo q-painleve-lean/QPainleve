@@ -9,7 +9,7 @@ public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Evaluatio
 public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Vanishing
 public import TauCeti.RingTheory.QuotSMulTop
 
-import Mathlib.RingTheory.Ideal.Colon
+import QPainleve.RingTheory.Ideal.OfList
 import TauCeti.LinearAlgebra.Exact
 
 /-!
@@ -38,11 +38,6 @@ noncomputable section
 variable {R : Type u} [CommRing R] {rs : List R} {n : ℕ} {x : R}
   {η : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) (of R R) rs.length}
 
-private theorem mem_radical_annihilator (r : R) (hr : r ∈ rs) :
-    r ∈ (Module.annihilator R (R ⧸ Ideal.ofList rs)).radical := by
-  rw [Ideal.annihilator_quotient]
-  exact Ideal.le_radical (Ideal.subset_span hr)
-
 /-- The connecting map for a regular equation, evaluated in the coordinates
 given by a generator of top Ext, identifies the preceding Ext group with
 the elements of the residue ring killed by the equation. -/
@@ -57,7 +52,7 @@ def extQuotSpanSingletonEquivTorsionBy (h : IsWeaklyRegular R rs)
     (Ideal.ofList rs).quotSMulTopSelfEquiv.restrictScalars R
   have hv : Subsingleton (Ext.{u} M (of R R) n) :=
     subsingleton_ext_of_lt_length_of_isWeaklyRegular (X := of R R) h
-      mem_radical_annihilator (by lia)
+      ((Ideal.forall_mem_radical_annihilator_quotient_iff rs _).mpr le_rfl) (by lia)
   have hi : Function.Injective δ := hx.injective_postcompOfLinear_smulShortComplex hv hn
   have he : Function.Exact (e.toLinearMap ∘ₗ δ)
       (DistribSMul.toLinearMap R (R ⧸ Ideal.ofList rs) x) := by
@@ -145,16 +140,6 @@ theorem extQuotSpanSingletonEquivTorsionBy_eq_smul_of_smul
   rw [coe_extQuotSpanSingletonEquivTorsionBy, coe_extQuotSpanSingletonEquivTorsionBy,
     topExtEquiv_eq_smul_of_smul h hη r hr, map_smul]
 
-/-- On-divisor residue coordinates transform contravariantly with the generator. -/
-theorem extQuotSpanSingletonEquivOfMem_eq_smul_of_smul (hm : x ∈ Ideal.ofList rs)
-    (r : R) (hr : Submodule.span R {r • η} = ⊤)
-    (a : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) (of R (R ⧸ Ideal.span {x})) n) :
-    extQuotSpanSingletonEquivOfMem h hη hx hn hm a =
-      r • extQuotSpanSingletonEquivOfMem h hr hx hn hm a := by
-  rw [extQuotSpanSingletonEquivOfMem_apply, extQuotSpanSingletonEquivOfMem_apply,
-    extQuotSpanSingletonEquivTorsionBy_eq_smul_of_smul h hη hx hn r hr,
-    Submodule.coe_smul_of_tower]
-
 include h hx in
 /-- The nonzero degrees are detected by the cokernel and kernel of the
 equation on the residue ring, even for a nonreduced intersection. -/
@@ -177,7 +162,7 @@ theorem nontrivial_ext_quotSpanSingleton_iff :
   · exact subsingleton_ext_quotient_of_length_lt h _ hu
   rw [← Submodule.smul_top_eq_span_singleton]
   exact subsingleton_ext_quotSMulTop_of_succ_lt_length (X := of R R) h
-    mem_radical_annihilator hx (by lia)
+    ((Ideal.forall_mem_radical_annihilator_quotient_iff rs _).mpr le_rfl) hx (by lia)
 
 end
 
