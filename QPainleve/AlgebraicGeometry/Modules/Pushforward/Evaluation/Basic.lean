@@ -30,6 +30,17 @@ variable {X S : Scheme.{u}}
 
 variable (f : X ⟶ S)
 
+/-- A generating family gives a surjective evaluation relative to any base. -/
+theorem epi_counit_of_generatingSections {M : X.Modules} (σ : M.GeneratingSections) :
+    Epi ((pullbackPushforwardAdjunction f).counit.app M) := by
+  rw [← Adjunction.epiCounit_iff, Adjunction.epiCounit_iff_exists_epi]
+  let N : X.Modules := SheafOfModules.free σ.I
+  let V : S.Modules := SheafOfModules.free σ.I
+  let e : (pullback f).obj V ≅ N := SheafOfModules.pullbackObjFreeIso f.toRingCatSheafHom σ.I
+  let π : N ⟶ M := σ.π
+  have : Epi π := σ.epi
+  exact ⟨V, e.hom ≫ π, inferInstance⟩
+
 /-- A sheaf that is relatively generated on every fiber is
 relatively generated over the base, provided sections specialize
 surjectively to each fiber. -/

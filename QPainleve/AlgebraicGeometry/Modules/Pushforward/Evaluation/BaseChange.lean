@@ -73,6 +73,28 @@ theorem isIso_counit_of_isIso_fiberBaseChange (E : FiniteLocallyFreeSheaf X)
   obtain ⟨V, ⟨e⟩⟩ := ht s
   exact isIso_counit_of_iso_pullback_of_isIso_app _ (hf s) V e
 
+/-- When functions on the new total space descend, base change for the direct
+image of a module is equivalent to the pulled-back evaluation inducing an
+isomorphism on direct images. -/
+theorem isIso_pushforwardBaseChange_app_iff_of_isIso_app
+    {X' S' : Scheme.{u}} {p : X' ⟶ X} {q : S' ⟶ S} {g : X' ⟶ S'}
+    (w : CommSq p g f q) (M : X.Modules)
+    (hP : isFiniteLocallyFree S' ((pushforward f ⋙ pullback q).obj M))
+    (hg : ∀ U, IsIso (g.app U)) :
+    IsIso ((pushforwardBaseChange w).app M) ↔
+    IsIso ((pushforward g).map ((pullback p).map
+      ((pullbackPushforwardAdjunction f).counit.app M))) := by
+  let adj := pullbackPushforwardAdjunction g
+  let V : FiniteLocallyFreeSheaf S' := ⟨_, hP⟩
+  let α := (pushforwardBaseChange w).app M
+  have : IsIso (adj.unit.app ((pushforward f ⋙ pullback q).obj M)) :=
+    g.isIso_unit_app_of_isFiniteLocallyFree hg V
+  have h := (adj.homEquiv _ _).apply_symm_apply α
+  rw [Adjunction.homEquiv_apply, Adjunction.homEquiv_symm_apply,
+    pullback_map_pushforwardBaseChange_app_comp_counit, Functor.map_comp, ← Category.assoc] at h
+  change IsIso α ↔ _
+  rw [← h, isIso_comp_left_iff]
+
 /-- If evaluation recovers a module, the comparison on sections is invertible
 over a changed base where functions descend and the pulled-back direct image
 is finite locally free. The change of base need not be flat. -/
@@ -83,16 +105,7 @@ theorem isIso_pushforwardBaseChange_app_of_isIso_counit
     (he : IsIso ((pullbackPushforwardAdjunction f).counit.app M))
     (hg : ∀ U, IsIso (g.app U)) :
     IsIso ((pushforwardBaseChange w).app M) := by
-  let adj := pullbackPushforwardAdjunction g
-  let V : FiniteLocallyFreeSheaf S' := ⟨_, hP⟩
-  let α := (pushforwardBaseChange w).app M
-  have ht : IsIso ((adj.homEquiv _ _).symm α) := by
-    rw [Adjunction.homEquiv_symm_apply, pullback_map_pushforwardBaseChange_app_comp_counit]
-    infer_instance
-  have : IsIso (adj.unit.app ((pushforward f ⋙ pullback q).obj M)) :=
-    g.isIso_unit_app_of_isFiniteLocallyFree hg V
-  change IsIso α
-  rw [← (adj.homEquiv _ _).apply_symm_apply α, adj.homEquiv_apply]
+  rw [isIso_pushforwardBaseChange_app_iff_of_isIso_app f w M hP hg]
   infer_instance
 
 end AlgebraicGeometry.Scheme.Modules

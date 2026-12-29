@@ -8,10 +8,12 @@ module
 public import TauCeti.AlgebraicGeometry.Cohomology.LongExactSequence
 
 /-!
-# Cohomology of a sequence with acyclic quotient
+# Cohomology of short exact sequences
 
 Vanishing for the quotient in two consecutive degrees makes the first arrow of a
 short exact sequence an isomorphism on cohomology in the higher degree.
+If the middle term has no first cohomology, bijectivity of the second arrow
+on sections detects vanishing in degrees zero and one for the kernel.
 -/
 
 public section
@@ -35,5 +37,36 @@ theorem bijective_cohomologyMap_of_subsingleton_quotient {X : Scheme.{u}}
     exact ⟨cohomologyMap_injective S.f,
       fun y ↦ (exact_cohomologyMap_cohomologyMap hS 0 y).mp (h₃.elim _ _)⟩
   | succ q => exact cohomologyMap_f_bijective hS q (q + 1) rfl (hprev q.succ_ne_zero) h₃
+
+/-- If the middle term has vanishing first cohomology, bijectivity on global
+sections detects simultaneous vanishing of the first two cohomology groups
+of the kernel. -/
+theorem bijective_app_top_iff_subsingleton_cohomology {X : Scheme.{u}}
+    {S : ShortComplex X.Modules} (hS : S.ShortExact)
+    (h₂ : Subsingleton (Cohomology S.X₂ 1)) :
+    Function.Bijective (S.g.app ⊤) ↔
+      Subsingleton (Cohomology S.X₁ 0) ∧ Subsingleton (Cohomology S.X₁ 1) := by
+  have := hS.mono_f
+  constructor
+  · intro h
+    refine ⟨⟨fun x y ↦ cohomologyMap_injective S.f ?_⟩, ?_⟩
+    · apply (cohomologyZeroEquiv S.X₂).injective
+      rw [cohomologyZeroEquiv_cohomologyMap, cohomologyZeroEquiv_cohomologyMap]
+      exact h.1 (((exact_sections hS _).mpr ⟨_, rfl⟩).trans
+        ((exact_sections hS _).mpr ⟨_, rfl⟩).symm)
+    have hz (x : Cohomology S.X₁ 1) : x = 0 := by
+      obtain ⟨y, rfl⟩ := cohomologyδ_surjective hS 0 1 rfl h₂ x
+      obtain ⟨z, hz⟩ := h.2 (cohomologyZeroEquiv _ y)
+      apply (exact_cohomologyMap_cohomologyδ hS 0 1 rfl y).mpr
+      refine ⟨(cohomologyZeroEquiv _).symm z, (cohomologyZeroEquiv _).injective ?_⟩
+      rwa [cohomologyZeroEquiv_cohomologyMap, AddEquiv.apply_symm_apply]
+    exact ⟨fun x y ↦ (hz x).trans (hz y).symm⟩
+  · rintro ⟨h₀, h₁⟩
+    refine ⟨?_, sections_surjective hS h₁⟩
+    apply (injective_iff_map_eq_zero _).mpr
+    intro x hx
+    obtain ⟨y, rfl⟩ := (exact_sections hS x).mp hx
+    have := (cohomologyZeroEquiv S.X₁).surjective.subsingleton
+    rw [Subsingleton.elim y 0, map_zero]
 
 end AlgebraicGeometry.Scheme.Modules
