@@ -105,8 +105,8 @@ end Projection
 
 /-- A multiplier supported within each label leaves the model supported
 within each label, even when a label comprises several blocks. -/
-theorem offLabel_one_add_mul_blockDiagonal' {V : Type*} [NonAssocSemiring V]
-    [∀ i, DecidableEq (r i)]
+theorem offLabel_one_add_mul_blockDiagonal' {V : Type*} [NonUnitalNonAssocSemiring V] [One V]
+    [DecidableEq I]
     [∀ i, Fintype (r i)] [Fintype ι] [DecidableEq ι]
     {X : Matrix I I V} (hx : offLabel s X = 0)
     (D : ∀ i, Matrix (r i) (t i) V) :
