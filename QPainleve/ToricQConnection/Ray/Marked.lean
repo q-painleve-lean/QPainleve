@@ -56,14 +56,6 @@ theorem vertexToTorus_backward (i : Fin D.length) (x : D.vertex i.castSucc) :
   rw [map_sub, map_smul, D.vertexToTorus_coordinate B he hz]
   rfl
 
-/-- Invariance under the tangential coordinate on the torus suffices
-for every vertex intersection to be invariant. -/
-theorem coordinate_mem_intersection {U : Submodule K W} (hu : ∀ y ∈ U, z y ∈ U)
-    (j : Fin (D.length + 1)) (x : D.vertex j) (hx : x ∈ D.intersection U j) :
-    B.coordinate j x ∈ D.intersection U j := by
-  rw [mem_intersection_iff, D.vertexToTorus_coordinate B he hz]
-  exact hu _ ((D.mem_intersection_iff U).mp hx)
-
 variable (L : letI := D.torusModule; Submodule R W)
     (hL : letI := D.torusModule; ∀ y, D.parameter • y ∈ L → y ∈ L)
 
