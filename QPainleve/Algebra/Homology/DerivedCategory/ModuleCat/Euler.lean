@@ -36,6 +36,10 @@ local notation "H" => homologyFunctor (ModuleCat R)
 def homologyEulerChar (X : DerivedCategory (ModuleCat.{u} R)) : ℤ :=
   GradedObject.eulerChar (ComplexShape.up ℤ) fun i ↦ (H i).obj X
 
+theorem homologyEulerChar_def (X : DerivedCategory (ModuleCat.{u} R)) :
+    homologyEulerChar X = GradedObject.eulerChar (ComplexShape.up ℤ) (fun i ↦ (H i).obj X) :=
+  (rfl)
+
 theorem homologyEulerChar_eq_of_iso (e : X ≅ Y) :
     homologyEulerChar X = homologyEulerChar Y :=
   finsum_congr fun i ↦ by rw [((H i).mapIso e).toLinearEquiv.finrank_eq]

@@ -22,11 +22,12 @@ public section
 open CategoryTheory CategoryTheory.Pretriangulated DerivedCategory
 open Module Submodule TauCeti.DerivedDeRham
 
-universe u w
+universe u v w
 
 namespace QPainleve.IntegralTorus
 
-variable {ι M : Type u} {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+variable {ι : Type v} {M : Type u} {N : Type*}
+    [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     {h : finrank ℤ N = 2} {R : Type*} [Field R] {q : Rˣ}
     [AddCommGroup M] [Module R M] {a : OrientedTorus o h q →ₐ[R] Module.End R M}
     {v : ι → N} {F : ι → ℤ → Submodule R M} {S : Submodule R M}
@@ -36,12 +37,12 @@ variable {ι M : Type u} {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientat
     (hf : ∀ i, Module.Finite R ((F i 0).Subquotient (F i 1)))
     (hinj : Function.Injective v) (hprim : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1)
     {b : ι → ℤ} (hb : Module.Finite R (intersectionStep F b))
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)] (c : ι → ℤ)
-    {U : DerivedCategory (ModuleCat.{u} R)}
-    {g : U ⟶ (singleFunctor (ModuleCat.{u} R) 0).obj
+    [HasDerivedCategory.{w} (ModuleCat.{max u v} R)] (c : ι → ℤ)
+    {U : DerivedCategory (ModuleCat.{max u v} R)}
+    {g : U ⟶ (singleFunctor (ModuleCat.{max u v} R) 0).obj
       (ModuleCat.of R (S × ∀ i, (F i (c i)).comap S.subtype))}
-    {δ : (singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R (ι → S)) ⟶ U⟦(1 : ℤ)⟧}
-    (hT : Triangle.mk g ((singleFunctor (ModuleCat.{u} R) 0).map
+    {δ : (singleFunctor (ModuleCat.{max u v} R) 0).obj (ModuleCat.of R (ι → S)) ⟶ U⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk g ((singleFunctor (ModuleCat.{max u v} R) 0).map
       (ModuleCat.ofHom (LinearMap.gluingDifference fun i ↦
         ((F i (c i)).comap S.subtype).subtype))) δ ∈ distTriang _)
 
@@ -80,7 +81,7 @@ theorem isIndexStable_iff_forall_perfect_subdiagram_of_rayEquivariant [Finite ι
     IsIndexStable (fun l ↦ a l) (fun i ↦ F i (c i)) ↔
       ∀ (S : Submodule R M) (T : ι → Submodule R S), (∀ l, S ∈ (a l).invtSubmodule) →
         T ≤ (L S) → (S ≠ ⊤ ∨ T ≠ (L S)) →
-      ∀ (U : DerivedCategory (ModuleCat.{u} R))
+      ∀ (U : DerivedCategory (ModuleCat.{max u v} R))
         (g : U ⟶ (A).obj (ModuleCat.of R (S × ∀ i, T i)))
         (δ : (A).obj (ModuleCat.of R (ι → S)) ⟶ U⟦(1 : ℤ)⟧),
         Triangle.mk g ((A).map (ModuleCat.ofHom

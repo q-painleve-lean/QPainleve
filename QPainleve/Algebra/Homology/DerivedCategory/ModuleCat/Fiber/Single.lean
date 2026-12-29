@@ -21,23 +21,6 @@ namespace DerivedCategory
 
 variable {R : Type*} [Ring R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
 
-local notation "H" => homologyFunctor (ModuleCat R)
-
-/-- If only one cohomology arrow may fail to be an isomorphism, its
-kernel and cokernel decide perfectness of the fibre. -/
-theorem trW_isPerfect_iff_of_isIso_off [IsSemisimpleRing R]
-    {V W : DerivedCategory (ModuleCat.{u} R)} (f : V ⟶ W) (d : ℤ)
-    (he : ∀ i, i ≠ d → IsIso ((H i).map f)) :
-    ObjectProperty.trW (IsPerfect R) f ↔ (ModuleCat.isFG R).isoModSerre ((H d).map f) := by
-  rw [trW_isPerfect_iff]
-  refine ⟨fun h ↦ h.1 d, fun h ↦ ⟨fun i ↦ ?_, ?_⟩⟩
-  · by_cases hi : i = d
-    · exact hi.symm ▸ h
-    · have := he i hi
-      exact MorphismProperty.of_isIso _ _
-  · filter_upwards [(Set.finite_singleton d).eventually_cofinite_notMem] with i hi
-    exact he i hi
-
 variable {X Y : ModuleCat.{u} R} (f : X ⟶ Y) (d : ℤ)
 
 variable {U : DerivedCategory (ModuleCat.{u} R)} {g : U ⟶ (singleFunctor _ d).obj X}

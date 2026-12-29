@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import TauCeti.CategoryTheory.Triangulated.HomologyShortExactSequence
+import TauCeti.CategoryTheory.Triangulated.HomologyShortExactSequence
 
 /-!
 # Cohomology of the fibre of a map in one degree
@@ -33,17 +33,36 @@ include hT
 
 /-- The first arrow identifies the cohomology of the fibre with the kernel
 when the target has no cohomology in the preceding degree. -/
-@[expose] def homologyObj₁IsoKernel (h₃ : IsZero ((H (d - 1)).obj T.obj₃)) :
+def homologyObj₁IsoKernel (h₃ : IsZero ((H (d - 1)).obj T.obj₃)) :
     (H d).obj T.obj₁ ≅ kernel ((H d).map T.mor₂) := by
   have : Epi (((H 0).shift (d - 1)).map T.mor₂) := epi_of_target_iso_zero _ h₃.isoZero
   exact T.homologyIsoKernel (H 0) hT d
 
+/-- The kernel inclusion recovers the first arrow on cohomology. -/
+@[reassoc (attr := simp)]
+theorem homologyObj₁IsoKernel_hom_ι (h₃ : IsZero ((H (d - 1)).obj T.obj₃)) :
+    (homologyObj₁IsoKernel hT d h₃).hom ≫ kernel.ι ((H d).map T.mor₂) =
+      (H d).map T.mor₁ := by
+  unfold homologyObj₁IsoKernel
+  erw [Triangle.homologyIsoKernel_hom, Triangle.homologyπ_kernel_ι]
+  rfl
+
 /-- The connecting map identifies the cokernel with the cohomology of the fibre
 one degree higher when the source has no cohomology there. -/
-@[expose] def homologyObj₁IsoCokernel (h₂ : IsZero ((H d).obj T.obj₂)) :
+def homologyObj₁IsoCokernel (h₂ : IsZero ((H d).obj T.obj₂)) :
     (H d).obj T.obj₁ ≅ cokernel ((H (d - 1)).map T.mor₂) := by
   have : Mono (((H 0).shift d).map T.mor₂) := mono_of_source_iso_zero _ h₂.isoZero
   exact T.homologyIsoCokernel (H 0) hT d
+
+/-- The cokernel projection followed by the identification with fibre cohomology
+is the connecting morphism. -/
+@[reassoc (attr := simp)]
+theorem π_homologyObj₁IsoCokernel_inv (h₂ : IsZero ((H d).obj T.obj₂)) :
+    cokernel.π ((H (d - 1)).map T.mor₂) ≫ (homologyObj₁IsoCokernel hT d h₂).inv =
+      HomologySequence.δ T (d - 1) d := by
+  unfold homologyObj₁IsoCokernel
+  erw [Triangle.homologyIsoCokernel_inv]
+  exact T.cokernel_π_homologyι (H 0) hT d
 
 /-- The fibre of a map of objects concentrated in degree `d` has no cohomology
 outside degrees `d` and `d + 1`. -/

@@ -21,12 +21,13 @@ public section
 open CategoryTheory CategoryTheory.Pretriangulated DerivedCategory
 open TauCeti.DerivedDeRham LinearMap
 
-universe u w
+universe u v w
 
 namespace Submodule
 
-variable {ι W : Type u} {K : Type*} [DivisionRing K] [AddCommGroup W] [Module K W]
-    [HasDerivedCategory.{w} (ModuleCat.{u} K)] {P : ι → Submodule K W}
+variable {ι : Type v} {W : Type u} {K : Type*} [DivisionRing K]
+    [AddCommGroup W] [Module K W]
+    [HasDerivedCategory.{w} (ModuleCat.{max u v} K)] {P : ι → Submodule K W}
     {Λ : Type*} {B : Λ → Module.End K W}
 
 local notation "L" T:arg => fun i ↦ Submodule.comap (Submodule.subtype T) (P i)
@@ -43,7 +44,7 @@ theorem isIndexStable_iff_forall_perfect_subdiagram
     IsIndexStable B P ↔
       ∀ (S : Submodule K W) (T : ι → Submodule K S), (∀ l, S ∈ (B l).invtSubmodule) →
         T ≤ (L S) → (S ≠ ⊤ ∨ T ≠ (L S)) →
-      ∀ (U : DerivedCategory (ModuleCat.{u} K))
+      ∀ (U : DerivedCategory (ModuleCat.{max u v} K))
         (g : U ⟶ (A).obj (ModuleCat.of K (S × ∀ i, T i)))
         (δ : (A).obj (ModuleCat.of K (ι → S)) ⟶ U⟦(1 : ℤ)⟧),
         Triangle.mk g ((A).map (ModuleCat.ofHom

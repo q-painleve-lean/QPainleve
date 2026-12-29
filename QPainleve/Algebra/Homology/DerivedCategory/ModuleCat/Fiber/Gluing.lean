@@ -21,22 +21,23 @@ public section
 open CategoryTheory CategoryTheory.Pretriangulated DerivedCategory
 open TauCeti.DerivedDeRham LinearMap Function
 
-universe u w
+universe u v w
 
 namespace LinearMap
 
-variable {ι W : Type u} {K : Type*} [Ring K] [AddCommGroup W] [Module K W]
+variable {ι : Type v} {W : Type u} {K : Type*} [Ring K]
+    [AddCommGroup W] [Module K W]
     {M : ι → Type u} [∀ i, AddCommGroup (M i)] [∀ i, Module K (M i)]
-    [HasDerivedCategory.{w} (ModuleCat.{u} K)] (p : ∀ i, M i →ₗ[K] W)
+    [HasDerivedCategory.{w} (ModuleCat.{max u v} K)] (p : ∀ i, M i →ₗ[K] W)
 
 local notation "G" => ModuleCat.ofHom (gluingDifference p)
 local notation "D" => LinearMap.pi fun i ↦ Submodule.mkQ (LinearMap.range (p i))
 
-variable {U : DerivedCategory (ModuleCat.{u} K)}
-    {g : U ⟶ (singleFunctor (ModuleCat.{u} K) 0).obj (ModuleCat.of K (W × ∀ i, M i))}
-    {δ : (singleFunctor (ModuleCat.{u} K) 0).obj (ModuleCat.of K (ι → W)) ⟶ U⟦(1 : ℤ)⟧}
+variable {U : DerivedCategory (ModuleCat.{max u v} K)}
+    {g : U ⟶ (singleFunctor (ModuleCat.{max u v} K) 0).obj (ModuleCat.of K (W × ∀ i, M i))}
+    {δ : (singleFunctor (ModuleCat.{max u v} K) 0).obj (ModuleCat.of K (ι → W)) ⟶ U⟦(1 : ℤ)⟧}
     (hT : Triangle.mk g
-      ((singleFunctor (ModuleCat.{u} K) 0).map (ModuleCat.ofHom (gluingDifference p))) δ ∈
+      ((singleFunctor (ModuleCat.{max u v} K) 0).map (ModuleCat.ofHom (gluingDifference p))) δ ∈
         distTriang _)
 
 include hT
@@ -59,17 +60,5 @@ theorem isPerfect_gluingDifference_iff_of_injective [IsSemisimpleRing K]
   rw [isPerfect_gluingDifference_iff p hT,
     Module.Finite.equiv_iff (kerGluingDifferenceEquiv p hp),
     Module.Finite.equiv_iff (cokernelGluingDifferenceEquiv p)]
-
-theorem homologyEulerChar_gluingDifference_of_injective [Nontrivial K]
-    (hp : ∀ i, Injective (p i)) :
-    homologyEulerChar U = (D).index :=
-  (homologyEulerChar_gluingDifference p hT).trans (index_gluingDifference_of_injective p hp)
-
-/-- If a restriction has kernel, the product of all such kernels supplies
-the correction to the diagonal index. -/
-theorem homologyEulerChar_gluingDifference_eq_add [StrongRankCondition K]
-    [HasRankNullity.{u} K] [Module.Finite K (ker (gluingDifference p))] :
-    homologyEulerChar U = (D).index + Module.finrank K (∀ i, ker (p i)) := by
-  rw [homologyEulerChar_gluingDifference p hT, index_gluingDifference_eq_add_finrank_ker]
 
 end LinearMap

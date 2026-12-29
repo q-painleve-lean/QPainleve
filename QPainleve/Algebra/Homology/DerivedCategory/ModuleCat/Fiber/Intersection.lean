@@ -22,22 +22,24 @@ public section
 open CategoryTheory CategoryTheory.Pretriangulated DerivedCategory
 open TauCeti.DerivedDeRham LinearMap
 
-universe u w
+universe u v w
 
 namespace Submodule
 
 section
 
-variable {ι W : Type u} {K : Type*} [Ring K] [AddCommGroup W] [Module K W]
-    [HasDerivedCategory.{w} (ModuleCat.{u} K)] (P : ι → Submodule K W) (S : Submodule K W)
+variable {ι : Type v} {W : Type u} {K : Type*} [Ring K]
+    [AddCommGroup W] [Module K W]
+    [HasDerivedCategory.{w} (ModuleCat.{max u v} K)]
+    (P : ι → Submodule K W) (S : Submodule K W)
 
 local notation "L" T:arg => fun i ↦ Submodule.comap (Submodule.subtype T) (P i)
 
-variable {U : DerivedCategory (ModuleCat.{u} K)}
-    {g : U ⟶ (singleFunctor (ModuleCat.{u} K) 0).obj
+variable {U : DerivedCategory (ModuleCat.{max u v} K)}
+    {g : U ⟶ (singleFunctor (ModuleCat.{max u v} K) 0).obj
       (ModuleCat.of K (S × ∀ i, (P i).comap S.subtype))}
-    {δ : (singleFunctor (ModuleCat.{u} K) 0).obj (ModuleCat.of K (ι → S)) ⟶ U⟦(1 : ℤ)⟧}
-    (hT : Triangle.mk g ((singleFunctor (ModuleCat.{u} K) 0).map
+    {δ : (singleFunctor (ModuleCat.{max u v} K) 0).obj (ModuleCat.of K (ι → S)) ⟶ U⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk g ((singleFunctor (ModuleCat.{max u v} K) 0).map
       (ModuleCat.ofHom (gluingDifference fun i ↦ ((P i).comap S.subtype).subtype))) δ ∈
       distTriang _)
 
@@ -45,12 +47,10 @@ include hT
 
 theorem homologyEulerChar_gluing_eq_diagonalIndex [Nontrivial K] :
     homologyEulerChar U = diagonalIndex P S := by
-  rw [diagonalIndex_def]
-  have h :=
-    homologyEulerChar_gluingDifference_of_injective (fun i ↦ ((L S) i).subtype)
-      hT (fun _ ↦ injective_subtype _)
-  exact h.trans (congrArg (fun Q : ι → Submodule K S ↦
-    (LinearMap.pi fun i ↦ (Q i).mkQ).index) (funext fun i ↦ range_subtype _))
+  rw [diagonalIndex_def, homologyEulerChar_gluingDifference (fun i ↦ ((L S) i).subtype) hT,
+    index_gluingDifference_of_injective _ (fun _ ↦ injective_subtype _)]
+  exact congrArg (fun Q : ι → Submodule K S ↦
+    (LinearMap.pi fun i ↦ (Q i).mkQ).index) (funext fun i ↦ range_subtype _)
 
 theorem isPerfect_gluing_iff [IsSemisimpleRing K] :
     IsPerfect K U ↔ Module.Finite K (ker (LinearMap.pi fun i ↦ ((L S) i).mkQ)) ∧
@@ -66,8 +66,9 @@ theorem isPerfect_gluing_iff [IsSemisimpleRing K] :
 
 end
 
-variable {ι W : Type u} {K : Type*} [DivisionRing K] [AddCommGroup W] [Module K W]
-    [HasDerivedCategory.{w} (ModuleCat.{u} K)] (P : ι → Submodule K W)
+variable {ι : Type v} {W : Type u} {K : Type*} [DivisionRing K]
+    [AddCommGroup W] [Module K W]
+    [HasDerivedCategory.{w} (ModuleCat.{max u v} K)] (P : ι → Submodule K W)
 
 local notation "L" T:arg => fun i ↦ Submodule.comap (Submodule.subtype T) (P i)
 local notation "G" T:arg => LinearMap.gluingDifference fun i ↦ Submodule.subtype ((L T) i)
@@ -79,7 +80,7 @@ for any choice of fibre triangle. -/
 theorem isIndexStable_iff_perfect_gluing {Λ : Type*} (B : Λ → Module.End K W) :
     IsIndexStable B P ↔
       ∀ S : Submodule K W, S ≠ ⊥ → S ≠ ⊤ → (∀ l, S ∈ (B l).invtSubmodule) →
-      ∀ (U : DerivedCategory (ModuleCat.{u} K))
+      ∀ (U : DerivedCategory (ModuleCat.{max u v} K))
         (g : U ⟶ (A).obj (ModuleCat.of K (S × ∀ i, (L S) i)))
         (δ : (A).obj (ModuleCat.of K (ι → S)) ⟶ U⟦(1 : ℤ)⟧),
         Triangle.mk g ((A).map (ModuleCat.ofHom (G S))) δ ∈ distTriang _ →

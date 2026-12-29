@@ -56,6 +56,20 @@ theorem trW_isPerfect_iff :
       Triangle.mk_mor₁] using
       Triangle.eventually_prop_homology_obj₃_iff _ (H 0) hT IsZero
 
+/-- If only one cohomology arrow may fail to be an isomorphism, its
+kernel and cokernel decide perfectness of the fibre. -/
+theorem trW_isPerfect_iff_of_isIso_off (d : ℤ)
+    (he : ∀ i, i ≠ d → IsIso ((H i).map f)) :
+    ObjectProperty.trW (IsPerfect R) f ↔ (ModuleCat.isFG R).isoModSerre ((H d).map f) := by
+  rw [trW_isPerfect_iff]
+  refine ⟨fun h ↦ h.1 d, fun h ↦ ⟨fun i ↦ ?_, ?_⟩⟩
+  · by_cases hi : i = d
+    · exact hi.symm ▸ h
+    · have := he i hi
+      exact MorphismProperty.of_isIso _ _
+  · filter_upwards [(Set.finite_singleton d).eventually_cofinite_notMem] with i hi
+    exact he i hi
+
 /-- For bounded endpoints over a semisimple ring, perfectness of the cofiber
 is equivalent to finite generation of the linear kernels and quotients by the
 ranges. There is no finite generation hypothesis on the endpoints. -/
