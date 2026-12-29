@@ -72,10 +72,9 @@ theorem exists_shortExact_of_invariant
   let E := evaluation J (ModuleCat.{u} K)
   have hu (k : J) := ht.map_of_exact (E.obj k)
   have (k : J) : Mono (i.app k) := (hu k).mono_f
-  have (l : ι) : Mono (X.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
   obtain ⟨hfin, hy⟩ :=
     X.finite_iff_and_index_gluingDifference_eq_diagonalIndex_of_saturated p i
-      (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l))))
+      (fun l ↦ i.injective_map_of_mono_app (p l) (hq l))
       (fun l ↦ hs _ _ (p l) (hp l)) S he
   obtain ⟨hk, hc⟩ := hfin.mpr ⟨inferInstance, inferInstance⟩
   obtain ⟨-, hz, hf, ha⟩ :=

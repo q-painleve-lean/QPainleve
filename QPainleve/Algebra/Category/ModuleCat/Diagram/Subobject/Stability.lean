@@ -61,14 +61,12 @@ theorem finite_iff_and_index_invariantVertexEmbedding
       diagonalIndex (Steps X.obj p) S.val := by
   let T := X.invariantVertexEmbedding w h S
   have hm : Mono T.arrow.hom := P.ι.map_mono T.arrow
-  have (i : ι) : Mono (X.obj.map (p i)) := (ModuleCat.mono_iff_injective _).mpr (hq i)
   have hS := X.vertexRange_invariantVertexEmbedding w h S
   rw [vertexRange_apply] at hS
   have hs (i : ι) := X.vertexRange_invariantVertexEmbedding_eq_comap w h S (p i) (hp i)
   simp only [vertexRange_apply] at hs
   exact X.obj.finite_iff_and_index_gluingDifference_eq_diagonalIndex_of_saturated p T.arrow.hom
-    (fun i ↦ (ModuleCat.mono_iff_injective _).mp
-      (mono_of_mono_fac (T.arrow.hom.naturality (p i)))) hs S.val hS
+    (fun i ↦ T.arrow.hom.injective_map_of_mono_app (p i) (hq i)) hs S.val hS
 
 end Ring
 
@@ -98,18 +96,18 @@ theorem index_gluingDifference_le_diagonalIndex_vertexRange
       (diagonalIndex (Steps X.obj p) (X.vertexRange w T) = (G (Underlying T) p).index ↔
         ∀ i, X.vertexRange (j i) T = (X.vertexRange w T).comap (X.obj.map (p i)).hom) := by
   have hm : Mono T.arrow.hom := P.ι.map_mono T.arrow
-  have (i : ι) : Mono (X.obj.map (p i)) := (ModuleCat.mono_iff_injective _).mpr (hq i)
-  have hy (i : ι) : Mono ((Underlying T).map (p i)) :=
-    mono_of_mono_fac (T.arrow.hom.naturality (p i))
+  have hy (i : ι) := T.arrow.hom.injective_map_of_mono_app (p i) (hq i)
   rw [vertexRange_apply] at hk
   obtain ⟨hl, he⟩ := index_gluingDifference_le_diagonalIndex_range
     (P := Steps X.obj p) (p := fun i ↦ ((Underlying T).map (p i)).hom)
     ((ModuleCat.mono_iff_injective (T.arrow.hom.app w)).mp inferInstance)
     (fun i ↦ range_le_comap_range_of_comp_eq
       (congrArg ModuleCat.Hom.hom (T.arrow.hom.naturality (p i))))
-    (fun i ↦ (ModuleCat.mono_iff_injective _).mp (hy i))
+    hy
   simp only [vertexRange_apply]
   refine ⟨hl, he.trans (funext_iff.trans (forall_congr' fun i ↦ ?_))⟩
+  have : Mono (X.obj.map (p i)) := (ModuleCat.mono_iff_injective _).mpr (hq i)
+  have : Mono ((Underlying T).map (p i)) := (ModuleCat.mono_iff_injective _).mpr (hy i)
   let sq := CommSq.mk (T.arrow.hom.naturality (p i))
   exact sq.flip.isPullback_iff_range_eq_comap.symm.trans
     (IsPullback.flip_iff.trans sq.isPullback_iff_range_eq_comap)
@@ -123,10 +121,8 @@ theorem index_gluingDifference_nonpos_of_vertexRange_ne_top
     [Module.Finite R (SubCoker T p)] : (G (Underlying T) p).index ≤ 0 := by
   rw [vertexRange_apply] at ht
   have : Mono T.arrow.hom := P.ι.map_mono T.arrow
-  have (l : ι) : Mono (X.obj.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
   exact X.obj.index_gluingDifference_nonpos_of_not_surjective p hs T.arrow.hom
-    (fun l ↦ (ModuleCat.mono_iff_injective _).mp
-      (mono_of_mono_fac (T.arrow.hom.naturality (p l))))
+    (fun l ↦ T.arrow.hom.injective_map_of_mono_app (p l) (hq l))
     (mt range_eq_top.mpr ht)
 
 include hq hp in
@@ -174,10 +170,8 @@ theorem isIndexStable_iff_forall_selected_mono
   · intro hs Y f hf hy
     have := hc f hf hy
     have : Mono f.hom := P.ι.map_mono f
-    have (l : ι) : Mono (X.obj.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
     exact X.obj.index_gluingDifference_nonpos_of_not_surjective p hs f.hom
-      (fun l ↦ (ModuleCat.mono_iff_injective _).mp
-        (mono_of_mono_fac (f.hom.naturality (p l))))
+      (fun l ↦ f.hom.injective_map_of_mono_app (p l) (hq l))
       (mt range_eq_top.mpr (hq₁ f hf hy))
   · intro ht
     rw [X.isIndexStable_iff_forall_invariantVertexEmbedding p hq hp h

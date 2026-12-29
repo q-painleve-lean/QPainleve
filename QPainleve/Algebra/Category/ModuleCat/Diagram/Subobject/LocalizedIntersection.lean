@@ -69,10 +69,9 @@ theorem hasVertexIntersections_iff_hasFiniteDiagonalDefects :
   obtain ⟨hk', hc'⟩ := hf.finite_of_invariant S.val S.property
   obtain ⟨Y, i, hi, heq, hs, hY, -⟩ :=
     (X.obj.invariant_iff_exists_saturated_subdiagram S.val).mp S.property
-  have (k : ι) : Mono (X.obj.map (p k)) := (ModuleCat.mono_iff_injective _).mpr (hq k)
   obtain ⟨hfin, -⟩ :=
     X.obj.finite_iff_and_index_gluingDifference_eq_diagonalIndex_of_saturated p i
-      (fun k ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p k))))
+      (fun k ↦ i.injective_map_of_mono_app (p k) (hq k))
       (fun k ↦ hs _ _ (p k) (hp k)) S.val heq
   have hcy := (hfin.mpr ⟨hk', hc'⟩).2
   refine ⟨intersectionSubobject p e r L (X := X) i (fun k ↦ hs _ _ (e k) (he k))
