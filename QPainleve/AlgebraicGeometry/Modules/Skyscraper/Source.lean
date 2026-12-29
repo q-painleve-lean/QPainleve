@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Stalk
 public import QPainleve.AlgebraicGeometry.Modules.Ext.Stalk
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleSource
+import QPainleve.Algebra.Homology.DerivedCategory.Single.Shift
 import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Basic
 
 /-! # Morphisms from a closed point to a bounded-below complex -/
@@ -128,14 +129,6 @@ theorem homFromSkyscraperResidueFieldAddEquiv_naturality (b : ℤ) [L.IsGE b]
   rw [homFromSkyscraperResidueFieldAddEquiv_apply, homFromSkyscraperResidueFieldAddEquiv_apply,
     Functor.map_comp, Category.assoc]
 
-private theorem subsingleton_hom_single_shift_iff {C : Type*} [Category* C] [Abelian C]
-    [HasDerivedCategory C] (M : C) (Y : DerivedCategory C) (n : ℤ) :
-    Subsingleton ((singleFunctor C 0).obj M ⟶ Y⟦n⟧) ↔
-      Subsingleton ((singleFunctor C n).obj M ⟶ Y) := by
-  let e := ((singleFunctors C).shiftIso n 0 n (add_zero n)).app M
-  exact e.homFromEquiv.subsingleton_congr.symm.trans
-    (shiftEquiv _ n).fullyFaithfulFunctor.homEquiv.subsingleton_congr.symm
-
 include hx in
 /-- Vanishing of maps from a closed point to a shift of the complex may
 be checked on the local complex, with the shift on the target. -/
@@ -145,7 +138,7 @@ theorem subsingleton_hom_from_skyscraperResidueField_shift_iff (n : ℤ)
       Subsingleton ((singleFunctor _ 0).obj
         (ModuleCat.of (X.presheaf.stalk x) (IsLocalRing.ResidueField (X.presheaf.stalk x))) ⟶
         ((linearStalkFunctor x).mapDerivedCategory.obj K)⟦n⟧) := by
-  rw [subsingleton_hom_single_shift_iff, subsingleton_hom_single_shift_iff]
+  rw [subsingleton_hom_singleFunctor_shift_iff, subsingleton_hom_singleFunctor_shift_iff, add_zero]
   exact (homFromSkyscraperResidueFieldAddEquiv hx a n h).toEquiv.subsingleton_congr
 
 end AlgebraicGeometry.Scheme.Modules
