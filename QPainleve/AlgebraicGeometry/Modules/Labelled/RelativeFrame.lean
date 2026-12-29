@@ -217,6 +217,18 @@ theorem windowFrameSplittingLineApp_toNatIso (j : LocallyDiscrete Jᵒᵖ) :
 
 local notation "δ" => windowFrameSplittingLineApp P h L σ t hw e
 
+@[simp] theorem windowFrameSplittingLineApp_hom_toNatTrans_app (j : LocallyDiscrete Jᵒᵖ)
+    (Z : (U).obj j) :
+    (δ j).hom.toNatTrans.app Z =
+      (windowFrameSplittingLineIso P h L σ t hw e j.as.unop).hom.app Z ≫
+        (eqToHom (pointwiseProd.snd_app_toFunctor (lineFrames L) (𝓛) j).symm).app Z := by rfl
+
+@[simp] theorem windowFrameSplittingLineApp_inv_toNatTrans_app (j : LocallyDiscrete Jᵒᵖ)
+    (Z : (U).obj j) :
+    (δ j).inv.toNatTrans.app Z =
+      (eqToHom (pointwiseProd.snd_app_toFunctor (lineFrames L) (𝓛) j)).app Z ≫
+        (windowFrameSplittingLineIso P h L σ t hw e j.as.unop).inv.app Z := by rfl
+
 /-- The window tensor comparison intertwines the two pullback constraints. -/
 abbrev WindowFrameLineCompatible : Prop :=
   ∀ {a b : LocallyDiscrete Jᵒᵖ} (f : a ⟶ b),

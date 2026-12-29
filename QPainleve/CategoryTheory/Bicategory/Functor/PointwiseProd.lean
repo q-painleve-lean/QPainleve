@@ -178,6 +178,24 @@ variable (η : F ⟶ F') (θ : G ⟶ G')
   erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
   rfl
 
+@[simp] theorem map_fst : map η θ ≫ fst F' G' = fst F G ≫ η := by
+  refine StrongTrans.ext (fun i ↦ rfl) fun {i j} f ↦ heq_of_eq ?_
+  apply Iso.ext
+  ext x
+  rw [StrongTrans.comp_naturality_hom_app, StrongTrans.comp_naturality_hom_app]
+  change ((η.naturality f).hom.toNatTrans.app x.1) ≫ 𝟙 _ =
+    (η.app j).toFunctor.map (𝟙 _) ≫ (η.naturality f).hom.toNatTrans.app x.1
+  simp
+
+@[simp] theorem map_snd : map η θ ≫ snd F' G' = snd F G ≫ θ := by
+  refine StrongTrans.ext (fun i ↦ rfl) fun {i j} f ↦ heq_of_eq ?_
+  apply Iso.ext
+  ext x
+  rw [StrongTrans.comp_naturality_hom_app, StrongTrans.comp_naturality_hom_app]
+  change ((θ.naturality f).hom.toNatTrans.app x.2) ≫ 𝟙 _ =
+    (θ.app j).toFunctor.map (𝟙 _) ≫ (θ.naturality f).hom.toNatTrans.app x.2
+  simp
+
 variable {H : B ⥤ᵖ Cat.{v', u'}}
 
 /-- Pair two strong transformations with a common source. -/
