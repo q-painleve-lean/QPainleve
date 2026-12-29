@@ -8,13 +8,16 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.WindowFrame
 public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Tensor
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Intersection
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Tensor
+import QPainleve.CategoryTheory.Subobject.Diagonal.Iso
 
 /-!
 # Splitting the common line from stable ordered diagrams
 
-At each test scheme where the common zero steps give lines, the groupoid
-of stable diagrams is the product of the groupoid with a chosen frame of
-that line and the groupoid of lines. This is a statement on each fibre.
+Consider the full subgroupoid of stable diagrams whose diagonal at zero
+is epic. When their zero intersections are lines, twisting by a line
+splits this groupoid as the product of its framed objects and the groupoid
+of lines. This is a statement on each fibre.
 -/
 
 public noncomputable section
@@ -30,18 +33,44 @@ namespace AlgebraicGeometry.Scheme.Modules.Filtration.StableOrdered
 
 open RayDiagram
 
-
 variable {Y : Scheme.{u}} {I D : Type*} [Fintype I] {A : Y.Modules} [MonObj A]
     {n : I → ℕ} {H : D → Y.Modules}
     {j : ∀ m, H m ⟶ A} {w : D → I → ℤ} {b : I → (𝟙_ Y.Modules ⟶ A)}
     {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {d : ∀ i, Fin (n i) → ℕ}
 
-local notation "P" => IsStableOrdered j w b t d
-local notation "S" => StableOrdered j w b t d
+/-- Stable ordered diagrams with simultaneous lifting at zero. -/
+@[expose] def epiAtZero (j : ∀ m, H m ⟶ A) (w : D → I → ℤ)
+    (b : I → (𝟙_ Y.Modules ⟶ A)) (t : ∀ i, Fin (n i) → Γ(Y, ⊤)) (d : ∀ i, Fin (n i) → ℕ) :
+    ObjectProperty (RayDiagram n A) :=
+  fun M ↦ IsStableOrdered j w b t d M ∧
+    Epi (Subobject.quotientDiagonal (fun i ↦ filtration M i 0))
+
+local notation "P" => epiAtZero j w b t d
+local notation "S" => ObjectProperty.FullSubcategory (epiAtZero j w b t d)
+
+instance : (P).IsClosedUnderIsomorphisms where
+  of_iso {M N} e h := by
+    refine ⟨ObjectProperty.prop_of_iso (IsStableOrdered j w b t d) e h.1, ?_⟩
+    exact (Subobject.epi_quotientDiagonal_iff_of_iso ((Mod.forget A).mapIso e.hom.iso)
+      (U := fun i ↦ filtration M i 0) (V := fun i ↦ filtration N i 0)
+      (fun i ↦ map_filtration e.hom i 0)).mp h.2
+
+/-- The full inclusion of diagrams with surjective zero diagonal. -/
+abbrev forgetEpiAtZero : S ⥤ StableOrdered j w b t d :=
+  ObjectProperty.ιOfLE (fun _ h ↦ h.1)
+
+/-- Twisting preserves simultaneous lifting of the principal parts. -/
+theorem epiAtZero_tensor_line (L : InvertibleSheaf Y) {M : RayDiagram n A} (h : (P) M) :
+    (P) ((tensorBy L.obj).obj M) := by
+  refine ⟨h.1.tensor_line L, ?_⟩
+  refine (congrArg (fun Z ↦ Epi (Subobject.quotientDiagonal Z))
+    (congrArg (fun p ↦ fun i ↦ p i 0) (filtration_tensorBy L M))).mpr ?_
+  exact (epi_quotientDiagonal_tensor_line_iff L (fun i ↦ filtration M i 0)).mpr h.2
+
 local notation "𝓛" => Core (InvertibleSheaf Y)
 local notation "Inv" => TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y
 
-variable (h : ∀ M : StableOrdered j w b t d,
+variable (h : ∀ M : (epiAtZero j w b t d).FullSubcategory,
     SheafOfModules.isInvertible Y (⨅ i, filtration M.obj i 0 : Subobject _))
 
 local notation "hw" => fun M ↦ Eq.mpr (congrArg (Inv) (Eq.trans
@@ -61,7 +90,7 @@ with the unit line. No basis of a ray quotient is part of the frame. -/
 abbrev WithFrame := CostructuredArrow (F) (𝟙_ 𝓛)
 
 local notation "tw" => fun (L : InvertibleSheaf Y) (M : RayDiagram n A) (a : (P) M) ↦
-  a.tensor_line L
+  epiAtZero_tensor_line L a
 
 /-- Recover the stable diagram by tensoring every integer step and every
 flag step with the prescribed line. -/
