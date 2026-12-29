@@ -133,14 +133,14 @@ on the kernel of the quotient diagonal. -/
 theorem finite_ker_gluingDifference_iff_of_injective (hp : ∀ i, Injective (p i)) :
     Module.Finite R (ker (G)) ↔ Module.Finite R (ker D) :=
   let e := kerGluingDifferenceEquiv p hp
-  ⟨fun _ ↦ Module.Finite.equiv e, fun _ ↦ Module.Finite.equiv e.symm⟩
+  e.toLinearMap.finite_iff_of_bijective e.bijective
 
 /-- Finiteness of obstructions depends only on the local images. -/
 theorem finite_cokernel_gluingDifference_iff :
     Module.Finite R ((ι → W) ⧸ range (G)) ↔
       Module.Finite R ((∀ i, W ⧸ range (p i)) ⧸ range D) :=
   let e := cokernelGluingDifferenceEquiv p
-  ⟨fun _ ↦ Module.Finite.equiv e, fun _ ↦ Module.Finite.equiv e.symm⟩
+  e.toLinearMap.finite_iff_of_bijective e.bijective
 
 /-- For injections, replacing gluing with the simultaneous quotient
 preserves the index without any finiteness hypothesis. -/

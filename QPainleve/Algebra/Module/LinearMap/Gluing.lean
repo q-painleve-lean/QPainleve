@@ -101,9 +101,8 @@ def gluingKerInclusion : (∀ i, ker (p i)) →ₗ[R] ker (gluingDifference p) :
     (gluingKerInclusion p x).val = (0, fun i ↦ (x i).val) := by rfl
 
 theorem injective_gluingKerInclusion : Injective (gluingKerInclusion p) := by
-  intro x y he
-  funext i
-  exact Subtype.ext (congrArg (fun z ↦ z.val.2 i) he)
+  apply Injective.of_comp (f := fun z : ker (gluingDifference p) ↦ z.val.2)
+  exact Injective.piMap fun i ↦ (ker (p i)).injective_subtype
 
 /-- Each local kernel is a quotient of the submodule of sections with common value zero. -/
 theorem isNoetherian_ker_of_gluingDifference
