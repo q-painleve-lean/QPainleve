@@ -55,10 +55,8 @@ theorem exists_finite_isAffineOpen_cover_pullback_twist_iso
   let A := Γ(Spec (.of R), U s)
   let hRA : Algebra R A := (Spec.preimage hU.fromSpec).hom.toAlgebra
   let B := Algebra.adjoin ℤ (a : Set A)
-  have hB : Algebra.FiniteType ℤ B :=
-    B.fg_iff_finiteType.mp (Subalgebra.fg_def.mpr ⟨_, a.finite_toSet, rfl⟩)
   let p := Spec.map (CommRingCat.ofHom (algebraMap B A))
-  refine ⟨hU, .of B, hB, p, V, r, hV, ?_⟩
+  refine ⟨hU, .of B, inferInstance, p, V, r, hV, ?_⟩
   intro C q n
   obtain ⟨b⟩ := nonempty_pullback_twist_iso_of_spec B A C p rfl q e n
   obtain ⟨c⟩ := nonempty_pullback_twist_iso_of_spec R A C (hRA := hRA)
