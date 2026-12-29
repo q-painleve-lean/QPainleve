@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Basic
 public import QPainleve.Algebra.Colimit.Module.Iterate
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-! # Exactness and invertibility for pointwise iterate colimits -/
 
@@ -25,7 +24,7 @@ variable {C R : Type*} [Category* C] [Ring R]
 
 section Exact
 
-variable [Preadditive C] [F.Additive]
+variable [HasZeroMorphisms C] [F.PreservesZeroMorphisms]
 
 /-- Exactness of the image of a single complex passes to the iterate colimit. -/
 theorem exact_map_iterateColimit (S : ShortComplex C) (h : (S.map F).Exact) :

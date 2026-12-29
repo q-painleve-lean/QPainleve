@@ -92,6 +92,17 @@ theorem epi_iterateColimit_map {X Y : C} (i : Y ⟶ X) [Epi (F.map i)] :
   intro y
   exact ⟨0, (ModuleCat.epi_iff_surjective _).mp inferInstance y⟩
 
+instance [Limits.HasZeroMorphisms C] [F.PreservesZeroMorphisms] :
+    τ.iterateColimit.PreservesZeroMorphisms where
+  map_zero X Y := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro z
+    obtain ⟨n, x, rfl⟩ := exists_eq_mk (T := (τ.app X).hom) z
+    rw [iterateColimit_map_mk, F.map_zero, ModuleCat.hom_zero, LinearMap.zero_apply,
+      map_zero, ModuleCat.hom_zero]
+    rfl
+
 instance [Preadditive C] [F.Additive] : τ.iterateColimit.Additive where
   map_add {X Y} f g := by
     apply ModuleCat.hom_ext
