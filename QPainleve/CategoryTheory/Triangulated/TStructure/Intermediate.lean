@@ -7,6 +7,7 @@ module
 
 public import TauCeti.CategoryTheory.Abelian.TorsionPair
 public import QPainleve.CategoryTheory.Triangulated.TStructure.TruncationCohomology
+import TauCeti.CategoryTheory.Triangulated.TStructure.TExact
 
 /-!
 # Ordinary truncation in an intermediate heart
@@ -44,24 +45,19 @@ structure IsIntermediate (v t : TStructure C) (n : ℤ) : Prop where
 /-- The intermediate condition is equivalent to the two inclusions of aisles. -/
 theorem isIntermediate_iff (v t : TStructure C) (n : ℤ) :
     v.IsIntermediate t n ↔ t.le (n - 1) ≤ v.le 0 ∧ v.le 0 ≤ t.le n := by
+  have adj := Adjunction.id.forall_isLE_obj_iff_forall_isGE_obj t v
+    (sub_add_cancel n 1) (zero_add 1)
   constructor
   · intro h
-    refine ⟨fun X hX ↦ ?_, h.le⟩
-    have : t.IsLE X (n - 1) := ⟨hX⟩
-    refine (v.le_iff_isLE _ _).2 ((v.isLE_iff_orthogonal 0 1 rfl _).2 fun Y f hY ↦ ?_)
-    have := v.isGE_shift Y 1 1 0
-    have : t.IsGE (Y⟦(1 : ℤ)⟧) (n - 1) := ⟨h.ge _ (v.ge_of_isGE _ _)⟩
-    have := t.isGE_of_shift Y n 1 (n - 1)
-    exact t.zero f (n - 1) n
+    refine ⟨fun X hX ↦ (v.le_iff_isLE _ _).2 (adj.2 ?_ X ⟨hX⟩), h.le⟩
+    intro Y hY
+    exact (t.isGE_shift_iff Y n 1 (n - 1)).1
+      ⟨h.ge _ ((v.ge_iff_isGE _ _).2 ((v.isGE_shift_iff Y 1 1 0).2 hY))⟩
   · rintro ⟨hl, hu⟩
-    refine ⟨hu, fun X hX ↦ ?_⟩
-    have : v.IsGE X 0 := ⟨hX⟩
-    refine (t.ge_iff_isGE _ _).2 ((t.isGE_iff_orthogonal (n - 2) _ (by lia) _).2
-      fun Y f hY ↦ ?_)
-    have := t.isLE_shift Y (n - 2) (-1) (n - 1)
-    have : v.IsLE (Y⟦(-1 : ℤ)⟧) 0 := ⟨hl _ (t.le_of_isLE _ _)⟩
-    have := v.isLE_of_shift Y (-1) (-1) 0
-    exact v.zero f (-1) 0
+    have hg := adj.1 fun X hX ↦ ⟨hl X ((t.le_iff_isLE _ _).2 hX)⟩
+    refine ⟨hu, fun X hX ↦ (t.ge_iff_isGE _ _).2 ?_⟩
+    exact (t.isGE_shift_iff X (n - 1) (-1) n).1
+      (hg _ ((v.isGE_shift_iff X 0 (-1) 1).2 ⟨hX⟩))
 
 namespace IsIntermediate
 
@@ -82,23 +78,16 @@ theorem isZero_homologyZero_shift_obj {X : C} (hX : v.heart X)
 /-- The roles of the two t-structures can be exchanged. In particular,
 if the intermediate heart has degrees `-1, 0` for the ordinary t-structure,
 the ordinary heart has degrees `0, 1` for the intermediate t-structure. -/
-theorem symm : t.IsIntermediate v (1 - n) where
-  le X hX := by
-    have : t.IsLE X 0 := ⟨hX⟩
-    refine (v.le_iff_isLE _ _).2 ?_
-    refine (v.isLE_iff_orthogonal _ (2 - n) (by lia) _).2 fun Y f hY ↦ ?_
-    have := v.isGE_shift Y (2 - n) (2 - n) 0
-    have : t.IsGE (Y⟦2 - n⟧) (n - 1) := ⟨h.ge _ (v.ge_of_isGE _ _)⟩
-    have := t.isGE_of_shift Y 1 (2 - n) (n - 1)
-    exact t.zero f 0 1
-  ge X hX := by
-    have : t.IsGE X 0 := ⟨hX⟩
-    refine (v.ge_iff_isGE _ _).2 ?_
-    refine (v.isGE_iff_orthogonal (-n - 1) _ (by lia) _).2 fun Y f hY ↦ ?_
-    have := v.isLE_shift Y (-n - 1) (-n - 1) 0
-    have : t.IsLE (Y⟦-n - 1⟧) n := ⟨h.le _ (v.le_of_isLE _ _)⟩
-    have := t.isLE_of_shift Y (-1) (-n - 1) n
-    exact t.zero f (-1) 0
+theorem symm : t.IsIntermediate v (1 - n) := by
+  obtain ⟨hl, hu⟩ := (isIntermediate_iff v t n).1 h
+  refine (isIntermediate_iff t v _).2 ⟨fun X hX ↦ ?_, fun X hX ↦ ?_⟩
+  · have : v.IsLE X (1 - n - 1) := ⟨hX⟩
+    have := v.isLE_shift X (1 - n - 1) (-n) 0
+    exact (t.le_iff_isLE _ _).2 ((t.isLE_shift_iff X 0 (-n) n).1 ⟨hu _ (v.le_of_isLE _ _)⟩)
+  · have : t.IsLE X 0 := ⟨hX⟩
+    have := t.isLE_shift X 0 (1 - n) (n - 1)
+    exact (v.le_iff_isLE _ _).2 ((v.isLE_shift_iff X (1 - n) (1 - n) 0).1
+      ⟨hl _ (t.le_of_isLE _ _)⟩)
 
 private theorem isLE_truncLT (X : C) : v.IsLE ((t.truncLT n).obj X) 0 :=
   ⟨((isIntermediate_iff v t n).1 h).1 _ (t.le_of_isLE ((t.truncLT n).obj X) (n - 1))⟩
