@@ -35,10 +35,8 @@ theorem exists_iso_tensor_one_free_of_subsingleton_cohomology
     {M : (P).Modules} (hM : isFiniteLocallyFree P M)
     (h₀ : Subsingleton (Cohomology M 0)) (h₁ : Subsingleton (Cohomology M 1)) :
     ∃ n : ℕ, Nonempty (M ⊗ 𝒪(1) ≅ SheafOfModules.free (ULift.{u} (Fin n))) := by
-  let L : InvertibleSheaf P := ⟨𝒪(1), inferInstance⟩
   let E : FiniteLocallyFreeSheaf P :=
-    ⟨M ⊗ 𝒪(1), (isFiniteLocallyFree P).prop_tensor hM
-      ((P).isInvertible_le_isFiniteLocallyFree _ L.property)⟩
+    ⟨M ⊗ 𝒪(1), isFiniteLocallyFree_tensor_twistingSheaf k hM 1⟩
   obtain ⟨n, hn⟩ := E.exists_isConstantRank
   let a := twistingSheafTensorIsoUnit k (add_neg_cancel 1)
   let e : (M ⊗ 𝒪(1)) ⊗ 𝒪(-1) ≅ M :=

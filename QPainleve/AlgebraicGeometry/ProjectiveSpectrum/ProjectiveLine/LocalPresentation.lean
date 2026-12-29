@@ -80,7 +80,7 @@ private theorem eventually_exists_local_presentation [IsNoetherianRing R]
     exact h (hq ⟨_, (Scheme.Hom.comp_apply _ _ x).symm⟩)
   obtain ⟨b⟩ := hm (i ≫ π) (fun _ hx ↦ (hr hx).1)
   obtain ⟨a⟩ := hl (i ≫ π) (fun _ hx ↦ (hr hx).2)
-  have hM := isFiniteLocallyFree_tensor_twistingSheaf R E n
+  have hM := isFiniteLocallyFree_tensor_twistingSheaf R E.property n
   let hs' := shortExact_map_pullback_of_isFiniteLocallyFree_X₃ i hs hM
   obtain ⟨ha⟩ := nonempty_iso_pullback_tensor_dual_biproduct (A := A) R
     ((pullbackComp i (π)).app _ ≪≫ a)

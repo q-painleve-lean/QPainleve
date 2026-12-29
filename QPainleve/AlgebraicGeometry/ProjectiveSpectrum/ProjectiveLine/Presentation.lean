@@ -50,7 +50,7 @@ theorem eventually_shortExact_evaluationRelation (E : FiniteLocallyFreeSheaf P) 
     (coord R) (coord_mem R) (iSup_basicOpen_coord_eq_top R) E.obj] with n hn
   obtain ⟨σ, hσ⟩ := hn
   let B : FiniteLocallyFreeSheaf P :=
-    ⟨E.obj ⊗ 𝒪(n), isFiniteLocallyFree_tensor_twistingSheaf R E n⟩
+    ⟨E.obj ⊗ 𝒪(n), isFiniteLocallyFree_tensor_twistingSheaf R E.property n⟩
   have H := (π).shortExact_evaluationRelation_of_projectiveLine_fibers B (twistingLineBundleOne R)
   rw [← twistingLineBundleOne_obj]
   refine H (fun s ↦ ?_) fun s ↦ ?_

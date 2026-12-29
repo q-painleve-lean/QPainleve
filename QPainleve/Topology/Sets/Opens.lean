@@ -46,12 +46,11 @@ theorem CompactSpace.exists_finset_opens_cover {X : Type*} [TopologicalSpace X]
     (h : ∀ s : X, ∃ U : Opens X, s ∈ U ∧ P U) :
     ∃ 𝒰 : Finset (Opens X), (∀ s : X, ∃ U ∈ 𝒰, s ∈ U) ∧ ∀ U ∈ 𝒰, P U := by
   classical
-  choose U hs hp using h
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun s ↦ (U s).carrier)
-    (fun s ↦ (U s).isOpen) (fun s _ ↦ Set.mem_iUnion.mpr ⟨s, hs s⟩)
-  refine ⟨t.image U, fun s ↦ ?_, ?_⟩
-  · obtain ⟨x, hx, hxs⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ s))
-    exact ⟨U x, Finset.mem_image_of_mem _ hx, hxs⟩
-  intro W hW
-  obtain ⟨s, _, rfl⟩ := Finset.mem_image.mp hW
-  exact hp s
+  obtain ⟨t, ht, hfin, hcover⟩ := isCompact_univ.elim_finite_subcover_image
+    (b := {U : Opens X | P U}) (c := fun U ↦ U.carrier) (fun U _ ↦ U.isOpen)
+    (fun s _ ↦ Set.mem_iUnion₂.mpr (by
+      obtain ⟨U, hs, hU⟩ := h s
+      exact ⟨U, hU, hs⟩))
+  refine ⟨hfin.toFinset, fun s ↦ ?_, fun _ hU ↦ ht (hfin.mem_toFinset.mp hU)⟩
+  obtain ⟨U, hU, hs⟩ := Set.mem_iUnion₂.mp (hcover (Set.mem_univ s))
+  exact ⟨U, hfin.mem_toFinset.mpr hU, hs⟩

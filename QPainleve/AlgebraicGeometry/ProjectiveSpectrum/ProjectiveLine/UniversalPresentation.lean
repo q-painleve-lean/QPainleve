@@ -57,7 +57,7 @@ theorem eventually_exists_finite_cover_forall_hasLinearPresentation
   obtain ⟨a, m, l, hb⟩ := h U hU
   obtain ⟨B, f, hf, he⟩ := hb a.fromSpec (by rw [a.range_fromSpec])
   refine ⟨a, m, l, B, fun {C} q ↦ ?_⟩
-  have hM := isFiniteLocallyFree_tensor_twistingSheaf R E n
+  have hM := isFiniteLocallyFree_tensor_twistingSheaf R E.property n
   refine HasLinearPresentation.of_spec_comp (R := .of R) (p := a.fromSpec) ?_ ?_ q
   · exact (hasLinearPresentation_iff _ B).mpr ⟨f, hf, he⟩
   · let : Algebra R Γ(S, U) := (Spec.preimage a.fromSpec).hom.toAlgebra

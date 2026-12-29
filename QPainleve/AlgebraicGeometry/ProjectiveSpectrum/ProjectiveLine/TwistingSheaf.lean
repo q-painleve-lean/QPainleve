@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.TensorProduct
+import QPainleve.AlgebraicGeometry.VectorBundle.Tensor
 
 /-! # Twisting vector bundles and tensoring opposite twists on the projective line -/
 
@@ -27,11 +28,9 @@ local notation "tensorIso" =>
 
 /-- Twisting preserves local freeness and finiteness for any integer twist. -/
 theorem isFiniteLocallyFree_tensor_twistingSheaf
-    (E : FiniteLocallyFreeSheaf (projectiveLine R)) (n : ℤ) :
-    isFiniteLocallyFree (projectiveLine R) (E.obj ⊗ 𝒪(n)) := by
-  let D : InvertibleSheaf (projectiveLine R) := ⟨𝒪(n), inferInstance⟩
-  exact (isFiniteLocallyFree _).prop_tensor E.property
-    ((projectiveLine R).isInvertible_le_isFiniteLocallyFree _ D.property)
+    {M : (projectiveLine R).Modules} (hM : isFiniteLocallyFree (projectiveLine R) M) (n : ℤ) :
+    isFiniteLocallyFree (projectiveLine R) (M ⊗ 𝒪(n)) :=
+  isFiniteLocallyFree_tensor_line ⟨𝒪(n), inferInstance⟩ hM
 
 /-- Two twisting sheaves whose degrees sum to zero tensor to the unit. -/
 noncomputable def twistingSheafTensorIsoUnit {m n : ℤ} (h : m + n = 0) :
