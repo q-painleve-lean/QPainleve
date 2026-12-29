@@ -69,7 +69,6 @@ theorem cofiberHomologySequence_shortExact :
 
 /-- A morphism of distinguished triangles acts on the two ends by the induced maps
 of cokernels and kernels. -/
-@[expose, simps]
 noncomputable def cofiberHomologySequenceMap {T' : Triangle D} (hT' : T' ∈ distTriang D)
     (φ : T ⟶ T') :
     T.cofiberHomologySequence F hT n ⟶ T'.cofiberHomologySequence F hT' n where
@@ -84,6 +83,25 @@ noncomputable def cofiberHomologySequenceMap {T' : Triangle D} (hT' : T' ∈ dis
   comm₂₃ := by
     rw [← cancel_mono (kernel.ι ((F.shift (n + 1)).map T'.mor₁))]
     simpa using F.homologySequenceδ_naturality φ n (n + 1) rfl
+
+section
+
+variable {T' : Triangle D} (hT' : T' ∈ distTriang D) (φ : T ⟶ T')
+
+@[simp] lemma cofiberHomologySequenceMap_τ₁ :
+    (T.cofiberHomologySequenceMap F hT n hT' φ).τ₁ =
+      cokernel.map _ _ ((F.shift n).map φ.hom₁) ((F.shift n).map φ.hom₂)
+        (by simp only [← Functor.map_comp, φ.comm₁]) := by rfl
+
+@[simp] lemma cofiberHomologySequenceMap_τ₂ :
+    (T.cofiberHomologySequenceMap F hT n hT' φ).τ₂ = (F.shift n).map φ.hom₃ := by rfl
+
+@[simp] lemma cofiberHomologySequenceMap_τ₃ :
+    (T.cofiberHomologySequenceMap F hT n hT' φ).τ₃ =
+      kernel.map _ _ ((F.shift (n + 1)).map φ.hom₁) ((F.shift (n + 1)).map φ.hom₂)
+        (by simp only [← Functor.map_comp, φ.comm₁]) := by rfl
+
+end
 
 @[simp]
 lemma cofiberHomologySequenceMap_id :
@@ -143,25 +161,33 @@ theorem forall_prop_homology_obj₁_iff :
 
 open Filter
 
+omit hT in
+private theorem eventually_add_iff (p : ℤ → Prop) (d : ℤ) :
+    (∀ᶠ i in cofinite, p (i + d)) ↔ ∀ᶠ i in cofinite, p i := by
+  have he : Filter.map (Equiv.addRight d) cofinite = cofinite :=
+    le_antisymm (Equiv.addRight d).injective.tendsto_cofinite
+      (Equiv.addRight d).surjective.le_map_cofinite
+  exact (eventually_map (P := p) (m := Equiv.addRight d)).symm.trans (by rw [he])
+
 /-- The cofiber has cohomology in `P` outside finitely many degrees exactly when
 the first map induces isomorphisms modulo `P` outside finitely many degrees.
 For the class of zero objects this detects finite cohomological support. -/
 theorem eventually_prop_homology_obj₃_iff :
     (∀ᶠ i : ℤ in cofinite, P ((F.shift i).obj T.obj₃)) ↔
       ∀ᶠ i : ℤ in cofinite, P.isoModSerre ((F.shift i).map T.mor₁) := by
-  simp_rw [T.prop_homology_obj₃_iff F hT _ P]
-  constructor
-  · intro h
-    have h' := (show Function.Injective (fun i : ℤ ↦ i - 1) from sub_left_injective)
-      |>.tendsto_cofinite.eventually h
-    filter_upwards [h, h'] with i hi hi'
-    have hk := hi'.2
-    rw [sub_add_cancel] at hk
-    exact ⟨hk, hi.1⟩
-  · intro h
-    have h' := (add_left_injective (1 : ℤ))
-      |>.tendsto_cofinite.eventually h
-    filter_upwards [h, h'] with i hi hi'
-    exact ⟨hi.2, hi'.1⟩
+  simp_rw [T.prop_homology_obj₃_iff F hT _ P, P.isoModSerre_iff, P.monoModSerre_iff,
+    P.epiModSerre_iff]
+  rw [eventually_and, eventually_and, and_comm]
+  exact and_congr (eventually_add_iff (fun i ↦ P (kernel ((F.shift i).map T.mor₁))) 1) Iff.rfl
+
+/-- The fiber has cohomology in `P` outside finitely many degrees exactly when
+the second map induces isomorphisms modulo `P` outside finitely many degrees. -/
+theorem eventually_prop_homology_obj₁_iff :
+    (∀ᶠ i : ℤ in cofinite, P ((F.shift i).obj T.obj₁)) ↔
+      ∀ᶠ i : ℤ in cofinite, P.isoModSerre ((F.shift i).map T.mor₂) := by
+  simp_rw [T.prop_homology_obj₁_iff F hT _ P, P.isoModSerre_iff, P.monoModSerre_iff,
+    P.epiModSerre_iff]
+  rw [eventually_and, eventually_and, and_comm]
+  exact and_congr Iff.rfl (eventually_add_iff (fun i ↦ P (cokernel ((F.shift i).map T.mor₂))) (-1))
 
 end CategoryTheory.Pretriangulated.Triangle

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.HomologySerreClass
-public import QPainleve.CategoryTheory.Triangulated.HomologyIndex
+public import QPainleve.Algebra.Category.ModuleCat.SerreClass
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.Semisimple
 
 import TauCeti.CategoryTheory.Abelian.SerreClass.MorphismProperty

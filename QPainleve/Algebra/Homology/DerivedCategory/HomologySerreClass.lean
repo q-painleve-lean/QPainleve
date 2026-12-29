@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.HomologySerreClass
+public import QPainleve.CategoryTheory.Triangulated.Homology.SerreClass
 public import TauCeti.Algebra.Homology.DerivedCategory.Homology.In
 
 /-!
