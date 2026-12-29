@@ -87,12 +87,24 @@ theorem intersectionInclusion_eq (M : R X) :
 instance mono_intersectionInclusion (M : R X) : Mono (intersectionInclusion.{u,v} P h M) :=
   mono_inclusion (0 : I → ℤ) ((zeroStages.{u,v} P h X).obj M)
 
-@[reassoc, simp]
+@[simp]
 theorem intersectionLine_map_inclusion {M N : R X} (a : M ⟶ N) :
     ((intersectionLine.{u,v} P h).app (O X)).toFunctor.map a ≫
         intersectionInclusion.{u,v} P h N =
       intersectionInclusion.{u,v} P h M ≫ a.hom.iso.hom.hom := by
   exact map_inclusion (0 : I → ℤ) ((zeroStages.{u,v} P h X).map a)
+
+-- In these fibres `reassoc` leaves the extra map outside a left-associated
+-- composite. State the right-associated forms directly for the simplifier.
+@[simp]
+theorem intersectionLine_map_inclusion_assoc {M N : R X} (a : M ⟶ N)
+    {T : (S.obj X).Modules} (g : N.obj.W.X ⟶ T) :
+    ((intersectionLine.{u,v} P h).app (O X)).toFunctor.map a ≫
+        intersectionInclusion.{u,v} P h N ≫ g =
+      intersectionInclusion.{u,v} P h M ≫ a.hom.iso.hom.hom ≫ g := by
+  exact (Category.assoc _ _ g).symm.trans <|
+    (congrArg (· ≫ g)
+      (intersectionLine_map_inclusion.{u,v} P h a)).trans (Category.assoc _ _ g)
 
 /-- Central units act with weight one on the common line. -/
 @[simp] theorem intersectionLine_map_scalar (M : R X) (z : Γ(S.obj X, ⊤)ˣ) :
@@ -105,7 +117,7 @@ theorem intersectionLine_map_inclusion {M N : R X} (a : M ⟶ N) :
   erw [intersectionLine_map_inclusion, labelledScalars_hom, globalSectionsSmul_naturality]
   rfl
 
-@[simp] theorem intersectionLine_naturality_hom_app (f : X ⟶ Y) (M : R Y) :
+theorem intersectionLine_naturality_hom_app (f : X ⟶ Y) (M : R Y) :
     ((intersectionLine.{u,v} P h).naturality f.op.toLoc).hom.toNatTrans.app M =
       ((preservesWindow_windowProperty A (0 : I → ℤ) (r := 1)
         one_ne_zero).naturality f).hom.app
@@ -116,7 +128,7 @@ theorem intersectionLine_map_inclusion {M N : R X} (a : M ⟶ N) :
     CategoryTheory.Functor.map_id, Category.id_comp]
   rfl
 
-@[simp] theorem intersectionLine_naturality_inv_app (f : X ⟶ Y) (M : R Y) :
+theorem intersectionLine_naturality_inv_app (f : X ⟶ Y) (M : R Y) :
     ((intersectionLine.{u,v} P h).naturality f.op.toLoc).inv.toNatTrans.app M =
       ((preservesWindow_windowProperty A (0 : I → ℤ) (r := 1)
         one_ne_zero).naturality f).inv.app
@@ -127,7 +139,7 @@ theorem intersectionLine_map_inclusion {M N : R X} (a : M ⟶ N) :
     CategoryTheory.Functor.map_id, Category.comp_id]
   rfl
 
-@[reassoc]
+@[simp]
 theorem intersectionLine_naturality_hom_inclusion (f : X ⟶ Y) (M : R Y) :
     ((intersectionLine.{u,v} P h).naturality f.op.toLoc).hom.toNatTrans.app M ≫
         (pullback (S.map f)).map (intersectionInclusion.{u,v} P h M) =
@@ -136,7 +148,17 @@ theorem intersectionLine_naturality_hom_inclusion (f : X ⟶ Y) (M : R Y) :
   exact (preservesWindow_windowProperty A (0 : I → ℤ) (r := 1)
     one_ne_zero).naturality_hom_inclusion f ((zeroStages.{u,v} P h Y).obj M)
 
-@[reassoc]
+@[simp]
+theorem intersectionLine_naturality_hom_inclusion_assoc (f : X ⟶ Y) (M : R Y)
+    {T : (S.obj X).Modules} (g : (pullback (S.map f)).obj M.obj.W.X ⟶ T) :
+    ((intersectionLine.{u,v} P h).naturality f.op.toLoc).hom.toNatTrans.app M ≫
+        (pullback (S.map f)).map (intersectionInclusion.{u,v} P h M) ≫ g =
+      intersectionInclusion.{u,v} P h ((windowTransition P f).obj M) ≫ g := by
+  exact (Category.assoc _ _ g).symm.trans <|
+    (congrArg (· ≫ g)
+      (intersectionLine_naturality_hom_inclusion.{u,v} P h f M))
+
+@[simp]
 theorem intersectionLine_naturality_inv_inclusion (f : X ⟶ Y) (M : R Y) :
     ((intersectionLine.{u,v} P h).naturality f.op.toLoc).inv.toNatTrans.app M ≫
         intersectionInclusion.{u,v} P h ((windowTransition P f).obj M) =
@@ -144,5 +166,15 @@ theorem intersectionLine_naturality_inv_inclusion (f : X ⟶ Y) (M : R Y) :
   rw [intersectionLine_naturality_inv_app]
   exact (preservesWindow_windowProperty A (0 : I → ℤ) (r := 1)
     one_ne_zero).naturality_inv_inclusion f ((zeroStages.{u,v} P h Y).obj M)
+
+@[simp]
+theorem intersectionLine_naturality_inv_inclusion_assoc (f : X ⟶ Y) (M : R Y)
+    {T : (S.obj X).Modules} (g : ((windowTransition P f).obj M).obj.W.X ⟶ T) :
+    ((intersectionLine.{u,v} P h).naturality f.op.toLoc).inv.toNatTrans.app M ≫
+        intersectionInclusion.{u,v} P h ((windowTransition P f).obj M) ≫ g =
+      (pullback (S.map f)).map (intersectionInclusion.{u,v} P h M) ≫ g := by
+  exact (Category.assoc _ _ g).symm.trans <|
+    (congrArg (· ≫ g)
+      (intersectionLine_naturality_inv_inclusion.{u,v} P h f M))
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.RayDiagram
