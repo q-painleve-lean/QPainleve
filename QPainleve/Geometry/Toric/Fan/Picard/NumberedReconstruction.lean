@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Boundary.CycleAction
 public import QPainleve.Geometry.Toric.Fan.Boundary.Numbering
 public import QPainleve.Geometry.Toric.Fan.Picard.Reconstruction
 
+import QPainleve.Geometry.Toric.Fan.Equiv
 
 /-!
 # Toric reconstruction with prescribed boundary numberings
@@ -109,8 +110,8 @@ theorem existsUnique_fanEquiv_of_numbered_strictRayBoundaryClasses
   have hA' (j : ZMod m) : A'.component j = Ψ.boundaryNormalizationComponentEquiv k₀ (v j) :=
     (boundaryNormalizationComponentEquiv_rayEquivOfNodalCycleNumbering k₀ A' j).symm
   -- The first two matched rays determine the determinant sign in the chosen bases.
-  have hdet := f.detDualEquiv_of_matching_rays d d' (hf 0) (hf (0 + 1))
-    (hu 0) (hv 0)
+  have hdet := f.detDualEquiv_of_matching_adjacent_rays d d' hΦ (hf 0) (hf (0 + 1))
+    (hu 0) (hv 0) (hcone 0)
   have haction : (f.boundaryIso k₀ hΦ₀ hΨ₀).boundaryCycleAction A A' = 1 := by
     have h := f.boundaryIso_boundaryCycleAction k₀ A A' hA hA' d d' hu hv false
       (by simpa only [Bool.false_eq_true, ↓reduceIte] using hdet)

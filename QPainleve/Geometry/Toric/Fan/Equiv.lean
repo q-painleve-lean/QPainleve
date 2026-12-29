@@ -115,18 +115,23 @@ variable {N N' V V' : Type*} [AddCommGroup N] [AddCommGroup N']
   [AddCommGroup V] [AddCommGroup V'] [Module ℝ V] [Module ℝ V']
   {i : N →+ V} {i' : N' →+ V'} {Φ : Fan i} {Ψ : Fan i'}
 
-/-- A fan equivalence preserves the determinant pairings if a pair of rays
+/-- A fan equivalence preserves the determinant pairings if a pair of adjacent rays
 and their images have determinant one in the respective lattice bases. -/
-theorem detDualEquiv_of_matching_rays (f : FanEquiv Φ Ψ)
-    (b : Module.Basis (Fin 2) ℤ N) (b' : Module.Basis (Fin 2) ℤ N')
+theorem detDualEquiv_of_matching_adjacent_rays (f : FanEquiv Φ Ψ)
+    (b : Module.Basis (Fin 2) ℤ N) (b' : Module.Basis (Fin 2) ℤ N') (hΦ : Φ.IsRegular)
     {p q : Φ.Ray} {p' q' : Ψ.Ray}
     (hp : f.rayEquiv p = p') (hq : f.rayEquiv q = q')
     (h : b.detDualEquiv p.primitiveGenerator q.primitiveGenerator = 1)
     (h' : b'.detDualEquiv p'.primitiveGenerator q'.primitiveGenerator = 1)
-    (x y : N) :
+    (hcone : ∃ σ : Φ.cones, p.toCone ≤ σ ∧ q.toCone ≤ σ) (x y : N) :
     b'.detDualEquiv (f.latticeEquiv x) (f.latticeEquiv y) = b.detDualEquiv x y := by
-  obtain ⟨a, ha, hb⟩ :=
-    b.exists_basis_of_isUnit_detDualEquiv ((congrArg IsUnit h).mpr isUnit_one)
+  have hne : p ≠ q := by
+    intro he
+    simp [he, Module.Basis.detDualEquiv_self, -Module.Basis.detDualEquiv_apply] at h
+  obtain ⟨σ, hpσ, hqσ⟩ := hcone
+  obtain ⟨a, ha, hb⟩ := Fan.exists_basis_of_ray_ne_of_le
+    ((Fan.isRegular_iff.mp hΦ) _ σ.property)
+    (by simpa using Module.finrank_eq_card_basis b) hne hpσ hqσ
   let E : N ≃ₗ[ℤ] N' := f.latticeEquiv.toIntLinearEquiv
   let A := a.map E
   have hA : (A : Fin 2 → N') = ![p'.primitiveGenerator, q'.primitiveGenerator] := by

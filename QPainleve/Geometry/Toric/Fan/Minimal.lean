@@ -10,7 +10,6 @@ public import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import QPainleve.Geometry.Toric.Fan.HalfPlane
 import QPainleve.Data.ZMod.Cyclic.Order
 import TauCeti.Data.ZMod.Induction
-import TauCeti.LinearAlgebra.Alternating.TopDegree
 
 /-!
 # Minimal complete regular fans in rank two
@@ -48,34 +47,57 @@ variable {n : ℕ} (u : ZMod n ≃ Φ.Ray)
 local notation "v[" j "]" => Ray.primitiveGenerator (u j)
 local notation "a[" j "]" => b.detDualEquiv v[j - 1] v[j + 1]
 
+include hΦ hu in
+private theorem exists_basis_of_cyclic_succ (j : ZMod n) :
+    ∃ c : Basis (Fin 2) ℤ N, c 0 = v[j] ∧ c 1 = v[j + 1] := by
+  obtain ⟨σ, hp, hq⟩ := (hu j).2
+  exact exists_basis_of_ray_ne_of_le ((isRegular_iff.mp hΦ) _ σ.property)
+    (by simpa using Module.finrank_eq_card_basis b)
+    (Ray.ne_of_detDualEquiv_ne_zero b ((hu j).1.trans_ne one_ne_zero)) hp hq
+
 include hu in
 private theorem det_prev (j : ZMod n) : b.detDualEquiv v[j] v[j - 1] = -1 := by
   rw [b.detDualEquiv_swap]
   rw [show b.detDualEquiv v[j - 1] v[j] = 1 by
     simpa only [sub_add_cancel] using (hu (j - 1)).1]
 
-include hu in
+include hΦ hu in
 private theorem add_primitiveGenerator_eq_det_smul (j : ZMod n) :
     v[j - 1] + v[j + 1] = a[j] • v[j] := by
-  have := Module.Free.of_basis b
-  have hd : finrank ℤ N = 2 := by rw [finrank_eq_card_basis b, Fintype.card_fin]
-  have hp := (hu (j - 1)).1
-  rw [sub_add_cancel] at hp
-  simpa only [← Basis.detDualEquiv_apply, hp, (hu j).1, one_smul] using
-    b.det.smul_add_smul_eq_smul_of_finrank_eq_two hd v[j - 1] v[j + 1] v[j]
+  obtain ⟨c, hc₀, hc₁⟩ := exists_basis_of_cyclic_succ u b hΦ hu (j - 1)
+  rw [sub_add_cancel] at hc₁
+  let x := v[j - 1] + v[j + 1]
+  have hx : x = c.repr x 0 • v[j - 1] + c.repr x 1 • v[j] := by
+    simpa only [Fin.sum_univ_two, hc₀, hc₁] using (c.sum_repr x).symm
+  have hp : b.detDualEquiv v[j - 1] v[j] = 1 := by
+    simpa only [sub_add_cancel] using (hu (j - 1)).1
+  have hq := (hu j).1
+  have hpneg := det_prev u b hu j
+  have h₀ : c.repr x 0 = 0 := by
+    have hd := congrArg (b.detDualEquiv v[j]) hx
+    simp only [x, map_add, map_zsmul, hpneg, hq, b.detDualEquiv_self, smul_zero,
+      Int.zsmul_eq_mul, mul_neg, mul_one, add_zero, neg_add_cancel] at hd
+    simpa only [x, map_add] using neg_eq_zero.mp hd.symm
+  have h₁ : c.repr x 1 = a[j] := by
+    have hd := congrArg (b.detDualEquiv v[j - 1]) hx
+    simpa only [x, map_add, map_zsmul, b.detDualEquiv_self, hp, smul_zero,
+      Int.zsmul_eq_mul, mul_one, zero_add] using hd.symm
+  simpa only [h₀, h₁, zero_smul, zero_add] using hx
 
 include hu in
 private theorem prev_ne_next (j : ZMod n) : u (j - 1) ≠ u (j + 1) := by
-  have hp := (hu (j - 1)).1
-  rw [sub_add_cancel] at hp
-  exact ray_neighbors_ne_of_det b hp (hu j).1
+  intro h
+  have he := congrArg (fun r : Φ.Ray ↦ b.detDualEquiv v[j] r.primitiveGenerator) h
+  rw [det_prev u b hu j, (hu j).1] at he
+  omega
 
 -- The parallelogram identity bounds the sum of the two neighbors of a longest ray.
-include hu in
+include hΦ hu in
 private theorem exists_det_between_neg_one_and_one [NeZero n] :
     ∃ j, -1 ≤ a[j] ∧ a[j] ≤ 1 := by
   let sq (x : N) : ℤ := b.repr x 0 ^ 2 + b.repr x 1 ^ 2
-  obtain ⟨j, hj⟩ := Finite.exists_max (fun j ↦ sq v[j])
+  obtain ⟨j, -, hj⟩ := Finset.exists_max_image (Finset.univ : Finset (ZMod n))
+    (fun j ↦ sq v[j]) Finset.univ_nonempty
   have hpos {x : N} (hx : x ≠ 0) : 0 < sq x := by
     have hn : b.repr x 0 ≠ 0 ∨ b.repr x 1 ≠ 0 := by
       by_contra! h
@@ -93,20 +115,20 @@ private theorem exists_det_between_neg_one_and_one [NeZero n] :
   have hsmul (m : ℤ) (x : N) : sq (m • x) = m ^ 2 * sq x := by
     simp only [sq, map_zsmul, smul_apply, Int.zsmul_eq_mul]
     ring
-  rw [add_primitiveGenerator_eq_det_smul u b hu j, hsmul] at hpar
+  rw [add_primitiveGenerator_eq_det_smul u b hΦ hu j, hsmul] at hpar
   have hlt : a[j] ^ 2 * sq v[j] < 4 * sq v[j] := by
-    linarith only [hpar, hd, hj (j - 1), hj (j + 1)]
+    linarith only [hpar, hd, hj (j - 1) (Finset.mem_univ _), hj (j + 1) (Finset.mem_univ _)]
   have hsq : a[j] ^ 2 < (2 : ℤ) ^ 2 := lt_of_mul_lt_mul_right hlt hv.le
   obtain ⟨hlo, hhi⟩ := abs_lt_of_sq_lt_sq' hsq (by decide)
   exact ⟨j, by omega, by omega⟩
 
-include hu in
+include hΦ hu in
 private theorem eq_zero_of_max_with_nonneg_neighbors (hmin : ∀ j, a[j] ≠ 1)
     (f : N →ₗ[ℤ] ℤ) (j : ZMod n)
     (hj : 0 < f v[j]) (hmax : ∀ k, f v[k] ≤ f v[j]) (hs : f v[j + 1] < f v[j])
     (hp : 0 ≤ f v[j - 1]) (hq : 0 ≤ f v[j + 1]) :
     f v[j - 1] = 0 ∧ f v[j + 1] = 0 := by
-  have h := congrArg f (add_primitiveGenerator_eq_det_smul u b hu j)
+  have h := congrArg f (add_primitiveGenerator_eq_det_smul u b hΦ hu j)
   simp only [map_add, map_zsmul, Int.zsmul_eq_mul] at h
   have hlo : 0 ≤ a[j] * f v[j] := by linarith only [h, hp, hq]
   have hhi : a[j] * f v[j] < 2 * f v[j] := by linarith only [h, hs, hmax (j - 1)]
@@ -138,7 +160,7 @@ private theorem det_sign_of_opposite {l m : ZMod n} (hm : v[m] = -v[l]) (j : ZMo
   · exact Or.inr ⟨by exact_mod_cast hval j ▸ h _ (hr j hp),
       by exact_mod_cast hval (j + 1) ▸ h _ (hr _ hq)⟩
 
-include hu in
+include hΦ hu in
 private theorem det_pos_iff_of_opposite [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
     {l m : ZMod n} (hm : v[m] = -v[l]) (k : ZMod n) :
     0 < b.detDualEquiv v[l] v[k] ↔ k = l + 1 := by
@@ -169,7 +191,7 @@ private theorem det_pos_iff_of_opposite [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
     exact (hs.resolve_right (fun h ↦ hj.not_ge h.2)).1
   have hq := ((hsign j).resolve_right (fun h ↦ hj.not_ge h.1)).2
   obtain ⟨hp₀, hq₀⟩ :=
-    eq_zero_of_max_with_nonneg_neighbors u b hu hmin f j hj hmax hlt hp hq
+    eq_zero_of_max_with_nonneg_neighbors u b hΦ hu hmin f j hj hmax hlt hp hq
   have he : j = l + 1 := by
     have hh := hstep (j - 1) hp₀.le (by simpa only [sub_add_cancel] using hj)
     rw [← hh, sub_add_cancel]
@@ -188,15 +210,15 @@ private theorem det_pos_iff_of_opposite [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
     simpa only [sub_add_cancel] using hshift (t - l)
   exact ⟨hprop k, fun h ↦ h ▸ (by rw [hnext]; exact zero_lt_one)⟩
 
-include hu in
+include hΦ hu in
 private theorem range_of_opposite [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
     {l m : ZMod n} (hm : v[m] = -v[l]) :
     Set.range (Ray.primitiveGenerator (Phi := Φ)) =
       {v[l], v[l + 1], v[m], v[l - 1]} := by
   have hneg (t : ZMod n) : b.detDualEquiv v[m] v[t] = -b.detDualEquiv v[l] v[t] := by
     rw [hm, map_neg, LinearMap.neg_apply]
-  have hpos := det_pos_iff_of_opposite u b hu hmin hm
-  have hneg' := det_pos_iff_of_opposite u b hu hmin (neg_eq_iff_eq_neg.mp hm.symm)
+  have hpos := det_pos_iff_of_opposite u b hΦ hu hmin hm
+  have hneg' := det_pos_iff_of_opposite u b hΦ hu hmin (neg_eq_iff_eq_neg.mp hm.symm)
   have hprev : l - 1 = m + 1 := (hneg' _).mp (by rw [hneg, det_prev u b hu]; decide)
   ext x
   simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -258,8 +280,7 @@ private theorem range_of_triangle [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
     (j : ZMod n) (htri : v[j + 1] = -v[j - 1] - v[j]) :
     ∃ c : Basis (Fin 2) ℤ N,
       Set.range (Ray.primitiveGenerator (Phi := Φ)) = {c 0, c 1, -c 0 - c 1} := by
-  obtain ⟨c, hc₀, hc₁⟩ :=
-    b.exists_basis_of_isUnit_detDualEquiv ((congrArg IsUnit (hu (j - 1)).1).mpr isUnit_one)
+  obtain ⟨c, hc₀, hc₁⟩ := exists_basis_of_cyclic_succ u b hΦ hu (j - 1)
   rw [sub_add_cancel] at hc₁
   have hcover : ∀ t, t = j - 1 ∨ t = j ∨ t = j + 1 := by
     by_contra! ⟨t, ht₀, ht₁, ht₂⟩
@@ -288,7 +309,7 @@ private theorem range_of_triangle [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
       exact (by decide : (0 : ℤ) < 2).trans_le (hhigh h h₀ hh h₂)
     have hback := hpos (k - 1) (fun h ↦ hne₂ (sub_eq_iff_eq_add.mp h))
     have hforw := hpos (k + 1) (fun h ↦ hne₀ (eq_sub_iff_add_eq.mpr h))
-    exact hback.ne' (eq_zero_of_max_with_nonneg_neighbors u b hu hmin f k
+    exact hback.ne' (eq_zero_of_max_with_nonneg_neighbors u b hΦ hu hmin f k
       (by omega) hk hlt hback.le hforw.le).1
   refine ⟨c, ?_⟩
   rw [hc₀, hc₁, ← htri]
@@ -300,42 +321,41 @@ private theorem range_of_triangle [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
     rcases hcover t with rfl | rfl | rfl <;> simp
   · rintro (rfl | rfl | rfl) <;> exact ⟨_, rfl⟩
 
-include hu in
+include hΦ hu in
 private theorem range_hirzebruch_of_nonneg [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
     {l m : ZMod n} (hm : v[m] = -v[l]) (ha : 0 ≤ a[l]) :
     ∃ c : Basis (Fin 2) ℤ N, ∃ e : ℕ, e ≠ 1 ∧
       Set.range (Ray.primitiveGenerator (Phi := Φ)) =
         {c 0, c 1, -c 0, (e : ℤ) • c 0 - c 1} := by
-  obtain ⟨c, hc₀, hc₁⟩ :=
-    b.exists_basis_of_isUnit_detDualEquiv ((congrArg IsUnit (hu l).1).mpr isUnit_one)
+  obtain ⟨c, hc₀, hc₁⟩ := exists_basis_of_cyclic_succ u b hΦ hu l
   have hlast : v[l - 1] = a[l] • v[l] - v[l + 1] :=
-    eq_sub_of_add_eq (add_primitiveGenerator_eq_det_smul u b hu l)
+    eq_sub_of_add_eq (add_primitiveGenerator_eq_det_smul u b hΦ hu l)
   refine ⟨c, (a[l]).toNat, ?_, ?_⟩
   · intro h
     have hf : ((a[l]).toNat : ℤ) = (1 : ℤ) := congrArg Int.ofNat h
     exact hmin l ((Int.toNat_of_nonneg ha).symm.trans hf)
-  rw [Int.toNat_of_nonneg ha, hc₀, hc₁, range_of_opposite u b hu hmin hm, hm]
+  rw [Int.toNat_of_nonneg ha, hc₀, hc₁, range_of_opposite u b hΦ hu hmin hm, hm]
   exact congrArg (fun x ↦ ({v[l], v[l + 1], -v[l], x} : Set N)) hlast
 
-include hu in
+include hΦ hu in
 private theorem range_hirzebruch_of_opposite [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
     {l m : ZMod n} (hm : v[m] = -v[l]) :
     ∃ c : Basis (Fin 2) ℤ N, ∃ e : ℕ, e ≠ 1 ∧
       Set.range (Ray.primitiveGenerator (Phi := Φ)) =
         {c 0, c 1, -c 0, (e : ℤ) • c 0 - c 1} := by
   by_cases ha : 0 ≤ a[l]
-  · exact range_hirzebruch_of_nonneg u b hu hmin hm ha
+  · exact range_hirzebruch_of_nonneg u b hΦ hu hmin hm ha
   have hl : v[l] = -v[m] := neg_eq_iff_eq_neg.mp hm.symm
-  have he₀ : m - 1 = l + 1 := (det_pos_iff_of_opposite u b hu hmin hm _).mp (by
+  have he₀ : m - 1 = l + 1 := (det_pos_iff_of_opposite u b hΦ hu hmin hm _).mp (by
     have h := det_prev u b hu m
     rw [hm, map_neg, LinearMap.neg_apply] at h
     omega)
-  have he₁ : l - 1 = m + 1 := (det_pos_iff_of_opposite u b hu hmin hl _).mp (by
+  have he₁ : l - 1 = m + 1 := (det_pos_iff_of_opposite u b hΦ hu hmin hl _).mp (by
     rw [hm, map_neg, LinearMap.neg_apply, det_prev u b hu]
     decide)
   have he : a[m] = -a[l] := by
     rw [he₀, ← he₁, b.detDualEquiv_swap]
-  exact range_hirzebruch_of_nonneg u b hu hmin hl (by omega)
+  exact range_hirzebruch_of_nonneg u b hΦ hu hmin hl (by omega)
 
 end Cyclic
 
@@ -362,10 +382,10 @@ theorem exists_ray_eq_sum_or_exists_basis_ray_generators
     · simpa only [sub_add_cancel] using hu (j - 1)
     · have hv : v (j - 1) + v (j + 1) =
           b.detDualEquiv (v (j - 1)) (v (j + 1)) • v j :=
-        add_primitiveGenerator_eq_det_smul u b hu j
+        add_primitiveGenerator_eq_det_smul u b hΦ hu j
       rwa [hj, one_zsmul] at hv
   push Not at h
-  obtain ⟨j, hj₀, hj₁⟩ := exists_det_between_neg_one_and_one u b hu
+  obtain ⟨j, hj₀, hj₁⟩ := exists_det_between_neg_one_and_one u b hΦ hu
   have hj : b.detDualEquiv (v (j - 1)) (v (j + 1)) = -1 ∨
       b.detDualEquiv (v (j - 1)) (v (j + 1)) = 0 := by
     have hne := h j
@@ -373,7 +393,7 @@ theorem exists_ray_eq_sum_or_exists_basis_ray_generators
     omega
   have hv : v (j - 1) + v (j + 1) =
       b.detDualEquiv (v (j - 1)) (v (j + 1)) • v j :=
-    add_primitiveGenerator_eq_det_smul u b hu j
+    add_primitiveGenerator_eq_det_smul u b hΦ hu j
   rcases hj with hj | hj
   · have hv' : v (j + 1) = -v (j - 1) - v j := by
       have hs : v (j - 1) + v (j + 1) = -v j := by
@@ -385,7 +405,7 @@ theorem exists_ray_eq_sum_or_exists_basis_ray_generators
     exact Or.inr ⟨c, Or.inl h⟩
   · have hv' : v (j + 1) = -v (j - 1) := eq_neg_of_add_eq_zero_left
       (by rw [add_comm]; rw [hj, zero_smul] at hv; exact hv)
-    obtain ⟨c, e, he, h⟩ := range_hirzebruch_of_opposite u b hu h hv'
+    obtain ⟨c, e, he, h⟩ := range_hirzebruch_of_opposite u b hΦ hu h hv'
     exact Or.inr ⟨c, Or.inr ⟨e, he, h⟩⟩
 
 end TauCeti.Toric.Fan

@@ -69,6 +69,19 @@ private theorem map_primitiveGenerator_of_selfIntersection_eq
       exact ⟨ih.2, hstep ((k : ZMod n) + 1) (by simpa only [add_sub_cancel_right] using ih.1) ih.2⟩
   exact ZMod.natCast_zmod_surjective.forall.mpr fun k ↦ (hn k).1
 
+private theorem exists_basis_of_first_two_rays (b : Module.Basis (Fin 2) ℤ N)
+    (hΦ : Φ.IsRegular) {ρ τ : Φ.Ray}
+    (h : b.detDualEquiv ρ.primitiveGenerator τ.primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) :
+    ∃ a : Module.Basis (Fin 2) ℤ N, a 0 = ρ.primitiveGenerator ∧ a 1 = τ.primitiveGenerator := by
+  obtain ⟨hdet, σ, hρ, hτ⟩ := h
+  have hne : ρ ≠ τ := by
+    intro he
+    rw [he, b.detDualEquiv_self] at hdet
+    omega
+  exact exists_basis_of_ray_ne_of_le ((isRegular_iff.1 hΦ) _ σ.property)
+    (by simpa using Module.finrank_eq_card_basis b) hne hρ hτ
+
 /-- If two complete regular rank-two fans with projective realizations have equal cyclically
 numbered boundary self-intersections, there is a unique fan equivalence matching the ray
 numberings. The determinant and cone conditions specify the two cyclic orders. -/
@@ -86,10 +99,9 @@ theorem existsUnique_fanEquiv_of_boundarySelfIntersections
       Ψ.rayBoundarySelfIntersection k hΨ (v j)) :
     ∃! e : FanEquiv Φ Ψ, ∀ j, e.rayEquiv (u j) = v j := by
   obtain ⟨a, ha₀, ha₁⟩ :=
-    b.exists_basis_of_isUnit_detDualEquiv ((congrArg IsUnit (hu 0).1).mpr isUnit_one)
+    exists_basis_of_first_two_rays b hΦ (by simpa only [zero_add] using hu 0)
   obtain ⟨a', ha₀', ha₁'⟩ :=
-    b'.exists_basis_of_isUnit_detDualEquiv ((congrArg IsUnit (hv 0).1).mpr isUnit_one)
-  rw [zero_add] at ha₁ ha₁'
+    exists_basis_of_first_two_rays b' hΨ (by simpa only [zero_add] using hv 0)
   let f := a.equiv a' (Equiv.refl (Fin 2))
   have hf (k : Fin 2) : f (a k) = a' k := a.equiv_apply _ _ _
   have hfg := map_primitiveGenerator_of_selfIntersection_eq k b b' hΦ hΨ hc hc' u v hu hv hself f

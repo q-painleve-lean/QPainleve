@@ -11,6 +11,8 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Period.SignedReconstruction
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Fan.Boundary.CycleAction
+import QPainleve.Geometry.Toric.Fan.Boundary.NumberedPrime
+import QPainleve.Geometry.Toric.Fan.Equiv
 
 /-!
 # Reconstruction from signed periods in different toric presentations
@@ -178,8 +180,8 @@ theorem exists_iso_of_signed_boundary_period_of_toric_presentations
   have hg' : g' ≫ E.subschemeι = ι d ≫ q' := by
     dsimp only [g', boundaryIso]
     rw [heq, Category.assoc, hg, ← reassoc_of% htB]
-  have hdetF := F.detDualEquiv_of_matching_rays b b' (hF 0) (hF (0 + 1))
-    (hdet 0) (hv 0).1
+  have hdetF := F.detDualEquiv_of_matching_adjacent_rays b b' hΦ (hF 0) (hF (0 + 1))
+    (hdet 0) (hv 0).1 (hu 0).2
   have hsign := F.cycleOrientationSign_boundaryIso k₀ C C' hC hC' b b'
     hdet (fun j ↦ (hv j).1) false hdetF
   have hsub := boundaryIso.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one C C' hsign
