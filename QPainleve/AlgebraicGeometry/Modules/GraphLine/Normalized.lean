@@ -62,11 +62,7 @@ of the dual reference line, pushed along the unchanged section. -/
     erw [Functor.comp_map, Functor.overDiscrete_map, Functor.map_comp, Functor.map_comp,
       eqToHom_map, eqToHom_map, coreCategory_comp_iso, coreCategory_comp_iso,
       Iso.trans_hom, Iso.trans_hom, graphLine_map_iso_hom]
-    have he {U W : Core X.Modules} (e : U = W) :
-        (eqToHom e).iso.hom = eqToHom (congrArg Core.of e) := by
-      subst e
-      rfl
-    simp only [he, Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
+    simp only [Core.eqToHom_iso, eqToIso.hom, Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
     rfl
   exact h (f.normalizedGraphLine V) (f.normalizedGraphLine_obj_of V (Discrete.mk s, L))
     (f.normalizedGraphLine_obj_of V (Discrete.mk s, M))

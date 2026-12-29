@@ -25,15 +25,10 @@ variable {S T : Scheme.{u}} (g : T ⟶ S) {V : InvertibleSheaf S} {W : Invertibl
 /-- Cancelling the reference line commutes with arbitrary pullback.
 The new reference may be specified up to a given isomorphism. -/
 def tensorDualPullbackIso :
-    tensorRight V.dual ⋙ pullback g ≅ pullback g ⋙ tensorRight W.dual := by
-  let a := pullbackDualIso g V ≪≫ dualCongr e
-  refine NatIso.ofComponents (fun M ↦ (Functor.Monoidal.μIso (pullback g) M V.dual).symm ≪≫
-    (tensorLeft ((pullback g).obj M)).mapIso a) ?_
-  intro M N b
-  change (pullback g).map (b ▷ V.dual) ≫
-    δ (pullback g) N V.dual ≫ (pullback g).obj N ◁ a.hom =
-      (δ (pullback g) M V.dual ≫ (pullback g).obj M ◁ a.hom) ≫ (pullback g).map b ▷ W.dual
-  rw [← δ_natural_left_assoc, Category.assoc, whisker_exchange]
+    tensorRight V.dual ⋙ pullback g ≅ pullback g ⋙ tensorRight W.dual :=
+  (Functor.Monoidal.commTensorRight (pullback g) V.dual).symm ≪≫
+    Functor.isoWhiskerLeft (pullback g)
+      ((tensoringRight _).mapIso (pullbackDualIso g V ≪≫ dualCongr e))
 
 @[simp] theorem tensorDualPullbackIso_hom_app (M : InvertibleSheaf S) :
     (tensorDualPullbackIso g e).hom.app M =

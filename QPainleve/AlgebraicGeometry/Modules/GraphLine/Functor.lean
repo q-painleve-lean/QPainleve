@@ -28,6 +28,12 @@ def graphLine : Discrete (SplitEpi f) × Core (InvertibleSheaf S) ⥤ Core X.Mod
   Functor.uncurry.obj (Discrete.functor fun s : SplitEpi f ↦
     ((SheafOfModules.isInvertible S).ι ⋙ pushforward s.section_).core)
 
+/-- The family of graph lines is the uncurrying of the pushforwards
+on individual sections. -/
+theorem graphLine_eq : f.graphLine =
+    Functor.uncurry.obj (Discrete.functor fun s : SplitEpi f ↦
+      ((SheafOfModules.isInvertible S).ι ⋙ pushforward s.section_).core) := by rfl
+
 @[simp] theorem graphLine_obj_of (p : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
     ((graphLine f).obj p).of = (pushforward p.1.as.section_).obj p.2.of.obj := by rfl
 

@@ -69,25 +69,21 @@ def bareGraphTwist : Discrete (SplitEpi f) × Core (InvertibleSheaf S) ⥤ Core 
 
 /-- Twisting the bare graph agrees with putting the prescribed
 coefficient directly on the section. -/
-def bareGraphTwistIso : f.bareGraphTwist ≅ f.graphLine := by
-  refine NatIso.ofComponents (fun p ↦ Core.isoMk
-    ((f.tensorBareGraphIso p.1.as).app p.2.of ≪≫ (eqToIso (f.graphLine_obj_of p)).symm)) ?_
-  rintro ⟨⟨t⟩, L⟩ ⟨⟨u⟩, M⟩ ⟨a, b⟩
-  obtain rfl : t = u := Discrete.eq_of_hom a
-  obtain rfl : a = 𝟙 _ := Subsingleton.elim _ _
-  apply Core.hom_ext
-  simp only [bareGraphTwist, Functor.uncurry_obj_map, Discrete.functor_map, NatTrans.id_app,
-    Category.id_comp, Discrete.functor_obj, coreCategory_comp_iso, Iso.trans_hom,
-    Core.isoMk_hom_iso, Functor.core_map_iso_hom, Iso.symm_hom, eqToIso.inv]
-  erw [f.graphLine_map_iso_hom t b]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  erw [← Category.assoc, (f.tensorBareGraphIso t).hom.naturality b.iso.hom, Category.assoc]
+def bareGraphTwistIso : f.bareGraphTwist ≅ f.graphLine :=
+  Functor.uncurry.mapIso (Discrete.natIso
+    (G := Discrete.functor fun t : SplitEpi f ↦
+      ((SheafOfModules.isInvertible S).ι ⋙ pushforward t.section_).core)
+    fun t ↦ (f.tensorBareGraphIso t.as).core) ≪≫
+    (eqToIso f.graphLine_eq).symm
 
 @[simp] theorem bareGraphTwistIso_hom_app_iso
     (p : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
     (f.bareGraphTwistIso.hom.app p).iso = eqToIso (f.bareGraphTwist_obj_of p) ≪≫
       (f.tensorBareGraphIso p.1.as).app p.2.of ≪≫ (eqToIso (f.graphLine_obj_of p)).symm := by
   erw [eqToIso_refl, Iso.refl_trans]
+  unfold bareGraphTwistIso bareGraphTwist
+  rw [Iso.trans_hom, NatTrans.comp_app, Iso.symm_hom, eqToIso.inv,
+    CategoryTheory.eqToHom_app, coreCategory_comp_iso, Core.eqToHom_iso]
   rfl
 
 end AlgebraicGeometry.Scheme.Hom
