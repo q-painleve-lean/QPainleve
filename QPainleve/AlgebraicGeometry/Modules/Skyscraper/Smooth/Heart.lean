@@ -96,16 +96,17 @@ theorem isIntermediate_of_smooth_surface
   exact hs Y hY (Set.eq_univ_of_forall fun x ↦ mem_cohomologySupport_iff.mpr
     ⟨-2, he.symm ▸ Set.mem_univ x⟩)
 
-omit [CompactSpace X] in
 /-- For a heart object with perfect image, suppose degree minus two misses
 a point and degree minus one is torsion. The object lies in the ordinary
 heart exactly when the divisor of degree minus one vanishes. -/
 theorem mem_heart_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface
-    [IsNoetherian X] {Y : C} (hY : v.heart Y) (hK : isPerfect X (F.obj Y))
+    {Y : C} (hY : v.heart Y) (hK : isPerfect X (F.obj Y))
     (hs : ((homologyFunctor X.Modules (-2)).obj (F.obj Y)).stalkSupport ≠ Set.univ)
     (ht : genericPoint X ∉ ((homologyFunctor X.Modules (-1)).obj (F.obj Y)).stalkSupport)
     (hp : ∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport (F.obj Y) →
       ∃ Z, v.heart Z ∧ Nonempty (F.obj Z ≅ P x)) :
+    letI := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of k))
+    letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
     t.heart Y ↔ ((homologyFunctor X.Modules (-1)).obj (F.obj Y)).torsionDivisorOrZero = 0 := by
   have h := fun x hx hxK ↦ F.subsingleton_hom_shift_of_heart v hY (hp x hx hxK)
   rw [t.mem_heart_iff, F.isLE_iff_isLE_obj t DerivedCategory.TStructure.t,
