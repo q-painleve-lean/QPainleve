@@ -170,6 +170,15 @@ def pointsWithLinePushforwardCompIso :
   erw [sigmaOver.descFunctorCompIso_hom_app]
   rfl
 
+@[simp] theorem pointsWithLinePushforwardCompIso_inv_app_iso
+    (p : sigmaOver.Obj ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core) i.as.unop) :
+    ((pointsWithLinePushforwardCompIso f i).inv.app p).iso =
+      ((Scheme.Hom.pushforwardSectionIso (Limits.pullback.fst i.as.unop.hom f)
+        ⟨graphSection p.base, graphSection_fst p.base⟩).app p.fiber.of.obj).symm := by
+  unfold pointsWithLinePushforwardCompIso
+  erw [sigmaOver.descFunctorCompIso_inv_app]
+  rfl
+
 end
 
 variable [IsSeparated f] (i : LocallyDiscrete (Over S)ᵒᵖ)
@@ -277,6 +286,19 @@ def pointsWithLineInverseCompIso :
   dsimp only
   unfold pointsWithLineInverseCompIso pointsWithLinePushforwardInverseIso
   erw [← pointsWithLinePushforwardCompIso_hom_app_iso]
+  rfl
+
+@[simp] theorem pointsWithLineInverseCompIso_inv_app_iso
+    (M : (pointsWithLinePushforward f).essImageObjectProperty.Obj i) :
+    let p := ((pointsWithLinePushforward f).essImageEquivalence.inv.app i).toFunctor.obj M
+    ((pointsWithLineInverseCompIso f i).inv.app M).iso =
+      ((Scheme.Hom.pushforwardSectionIso (Limits.pullback.fst i.as.unop.hom f)
+        ⟨graphSection p.base, graphSection_fst p.base⟩).app p.fiber.of.obj).symm ≪≫
+      ((pushforward (Limits.pullback.fst i.as.unop.hom f)).mapIso
+        (pointsWithLinePushforwardInverseIso f i M)).symm := by
+  dsimp only
+  rw [← NatIso.inv_hom_app, ← Groupoid.inv_eq_inv, coreCategory_inv_iso,
+    pointsWithLineInverseCompIso_hom_app_iso]
   rfl
 
 end AlgebraicGeometry.Scheme.Modules

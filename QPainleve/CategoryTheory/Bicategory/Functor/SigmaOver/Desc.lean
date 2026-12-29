@@ -60,6 +60,12 @@ def descIso (g : T' ⟶ T) :
   unfold descIso
   exact η.naturalityObjIso_hom _ _
 
+@[simp] theorem descIso_inv_app (g : T' ⟶ T) (X : Obj F T) :
+    (descIso η g).inv.app X =
+      (η.naturality (lift g X.base).op.toLoc).inv.toNatTrans.app X.fiber := by
+  unfold descIso
+  exact η.naturalityObjIso_inv _ _
+
 /-- The comparison agrees with that on the slice for every representative
 of the base change, including non-definitional factorizations. -/
 @[reassoc] theorem descApp_map_ιNatIso_hom_app {a : T ⟶ S} {b : T' ⟶ S}
@@ -139,8 +145,7 @@ transformation from the total family into `G`. -/
     (f : i ⟶ j) (X : Obj F i.as.unop) :
     ((desc η).naturality f).inv.toNatTrans.app X =
       (η.naturality (lift f.as.unop X.base).op.toLoc).inv.toNatTrans.app X.fiber := by
-  unfold desc descIso
-  exact η.naturalityObjIso_inv _ _
+  exact descIso_inv_app η f.as.unop X
 
 instance faithful_desc_app (i : LocallyDiscrete Cᵒᵖ)
     [h : ∀ a : i.as.unop ⟶ S, (η.app (.mk (op (Over.mk a)))).toFunctor.Faithful] :

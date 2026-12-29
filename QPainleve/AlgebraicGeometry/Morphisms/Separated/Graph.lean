@@ -59,7 +59,8 @@ local notation "π" => Over.forget (Over.mk f)
 local notation "B" => Over.pullback f ⋙ Over.forget X
 
 /-- The universal graph on the iterated slice of relative points. -/
--- Its components are the endpoints of the base-change morphisms for graph sections.
+-- The type of `pointsWithLinePushforward_map_ι` identifies the source and target of the
+-- induced morphism with pushforwards along `graphSection` before any rewriting can occur.
 @[expose] def relativeGraph : π ⋙ Over.forget S ⟶ π ⋙ B where
   app T := graphSection T.hom
   naturality {T U} a := by

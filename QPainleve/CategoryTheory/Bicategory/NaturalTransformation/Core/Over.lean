@@ -44,7 +44,8 @@ variable {A : LocallyDiscrete (Over S)ᵒᵖ ⥤ᵖ Cat.{v, u}}
 
 /-- Regard a transformation into a reindexed core as one into the
 restriction of the core, keeping the component functors unchanged. -/
--- The naturality comparison is typed over these very component functors.
+-- The statement of `toCoreOver_naturality` needs the two component functors to reduce
+-- to `η.app` before the equality of naturality isomorphisms is even well-typed.
 @[expose] def StrongTrans.toCoreOver : A ⟶ ((q.op.toPseudofunctor.comp H).core.over S) where
   app i := η.app i
   naturality a := η.naturality a
