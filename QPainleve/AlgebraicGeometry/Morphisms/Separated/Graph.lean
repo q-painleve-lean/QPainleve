@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Graph
+import QPainleve.CategoryTheory.Comma.Over.Basic
 
 /-! # Graphs in families of points of a scheme -/
 
@@ -18,12 +19,6 @@ universe u
 namespace CategoryTheory.Over
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
-
-private theorem map_comp_homMk {T U : Over X} (a : T ⟶ U) :
-    (Over.map f).map a ≫ (Over.homMk U.hom rfl : (Over.map f).obj U ⟶ Over.mk f) =
-      Over.homMk T.hom rfl := by
-  ext
-  exact Over.w a
 
 /-- The graph sections of the points over X form a natural transformation. -/
 def graph : forget X ⟶ Over.map f ⋙ Over.pullback f ⋙ forget X :=
