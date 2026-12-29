@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Algebra.Module.SnakeLemma
 
-/-! # Cokernels and index of a linear map restricted to a preimage -/
+/-! # Kernels, cokernels and index of a linear map restricted to a preimage -/
 
 public section
 
@@ -16,6 +16,26 @@ open Submodule Module
 universe v
 
 namespace LinearMap
+
+section
+
+variable {R : Type*} [Semiring R] {T M W : Type*} [Semiring T] [AddCommMonoid M] [Module R M]
+    [AddCommMonoid W] [Module T W] {σ : R →+* T}
+    (p : M →ₛₗ[σ] W) (S : Submodule T W)
+
+/-- Restricting the target to a submodule and the source to its inverse image preserves
+the kernel, by forgetting membership in the inverse image. -/
+def kerSubmoduleComapEquiv : ker (p.submoduleComap S) ≃ₗ[R] ker p :=
+  (LinearEquiv.ofEq _ _ (p.ker_submoduleComap S)).trans
+    (Submodule.submoduleOfEquivOfLe p.ker_le_comap)
+
+@[simp] theorem coe_kerSubmoduleComapEquiv_apply (x : ker (p.submoduleComap S)) :
+    (kerSubmoduleComapEquiv p S x).val = x.val.val := (rfl)
+
+@[simp] theorem coe_kerSubmoduleComapEquiv_symm_apply (x : ker p) :
+    ((kerSubmoduleComapEquiv p S).symm x).val.val = x.val := (rfl)
+
+end
 
 /-- Restricting the source to the full preimage makes the canonical
 sequence of cokernels short exact. The injection at the left can fail
@@ -59,9 +79,7 @@ theorem finite_and_index_restrict_mapQ {K M : Type*} {N : Type v}
   let g := P.mapQ Q f le_rfl
   have hg : ker g = ⊥ := ker_eq_bot.mpr ((mapQ_injective_iff P Q f le_rfl).mpr le_rfl)
   obtain ⟨hi, he, hs⟩ := shortExact_cokernels_of_comap_eq (f := f) (Q := Q) rfl
-  let e : ker r ≃ₗ[K] ker f :=
-    LinearEquiv.ofEq _ _ (ker_submoduleComap f Q) ≪≫ₗ
-      submoduleOfEquivOfLe (show ker f ≤ P from f.ker_le_comap)
+  let e := kerSubmoduleComapEquiv f Q
   refine ⟨Module.Finite.of_surjective e.symm.toLinearMap e.symm.surjective,
     Module.Finite.of_injective _ hi, ?_, Module.Finite.of_surjective _ hs, ?_⟩
   · change Module.Finite K (ker g)
