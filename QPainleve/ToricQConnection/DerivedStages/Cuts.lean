@@ -59,6 +59,9 @@ theorem hasDiagonalRank_of_layers (m : ι → ℕ) (r : ∀ i, Fin (m i) → ℕ
   refine Submodule.HasDiagonalRank.of_steps
     (P := fun i n ↦ LinearMap.range ((p i n).baseChange S))
     (hasDiagonalRank_one_of_layers hc e hT hl hΓ ht hr S) m r fun i j ↦ ?_
-  exact stageLayer_rank hc e hT hl hΓ ht i j.val S (hL i j)
+  have hinit := (flatInDegree_torus_of_comparison hT hl hΓ
+    (trW_of_layers hc e ht 0)).2.1 i
+  exact stageLayer_rank (hc i) (e i) (ht i) (hinit.isZero_homology _ (by lia))
+    j.val S (hL i j)
 
 end QPainleve.ToricQConnection

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal
+public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 public import TauCeti.RingTheory.Pure.Basic
 public import TauCeti.LinearAlgebra.Exact
 

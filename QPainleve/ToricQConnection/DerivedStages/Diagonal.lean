@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Quotient.DiagonalSequence
+public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Sequence
 public import QPainleve.ToricQConnection.ComparisonDiagonal
 import QPainleve.Algebra.Category.ModuleCat.QuotientDiagonal
 import TauCeti.RingTheory.Flat.Pi
@@ -48,7 +48,7 @@ local notation "v₀" => ModuleCat.Hom.hom (CategoryTheory.Functor.map (H) (α �
 include hT hl hr hΓ hρ in
 /-- The diagonal is surjective, its kernel is the image of the projection
 from global sections, and every local quotient is flat and the projection is pure. -/
-theorem pure_diagonal_of_comparison :
+theorem isPure_projection_and_exact_quotientDiagonal_of_comparison :
     (v₀).IsPure ∧ Function.Exact (v₀) (D) ∧ Function.Surjective (D) ∧
       ∀ i, Module.Flat R ((H).obj W ⧸ P i) := by
   obtain ⟨hw, hm, -⟩ := flatInDegree_torus_of_comparison hT hl hΓ hρ
@@ -70,7 +70,7 @@ local notation "Dₛ" => LinearMap.pi fun i ↦ Submodule.mkQ (Submodule.baseCha
 extension of global sections in the supporting degree. -/
 def diagonalKernelEquiv :
     S ⊗[R] (H).obj Γ ≃ₗ[S] ker (Dₛ) :=
-  let h := pure_diagonal_of_comparison hT hl hr hΓ hρ
+  let h := isPure_projection_and_exact_quotientDiagonal_of_comparison hT hl hr hΓ hρ
   h.2.1.piMkQKerBaseChangeEquiv S h.2.2.1 h.1
 
 @[simp] theorem coe_diagonalKernelEquiv_apply (x : S ⊗[R] (H).obj Γ) :

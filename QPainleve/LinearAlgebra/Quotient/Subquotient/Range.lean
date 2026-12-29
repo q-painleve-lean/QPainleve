@@ -27,12 +27,9 @@ def rangeSubquotientEquiv :
     Z ≃ₗ[R] (LinearMap.range i).Subquotient (LinearMap.range j) :=
   (he.linearEquivOfSurjective hs).symm.trans <|
     Submodule.Quotient.equiv _ _ (LinearEquiv.ofInjective i hi) (by
-      apply map_injective_of_injective (LinearMap.range i).injective_subtype
-      rw [← Submodule.map_comp, map_comap_eq, range_subtype,
-        inf_eq_right.mpr (show LinearMap.range j ≤ LinearMap.range i by
-          rw [← hj]; exact range_comp_le_range _ _)]
-      change (LinearMap.range f).map i = _
-      rw [← range_comp, hj])
+      change (LinearMap.range f).map i.rangeRestrict =
+        (LinearMap.range j).comap (LinearMap.range i).subtype
+      rw [LinearMap.rangeRestrict, LinearMap.map_codRestrict, ← range_comp, hj])
 
 @[simp] theorem rangeSubquotientEquiv_apply (x : Y) :
     he.rangeSubquotientEquiv hs hi hj (g x) = Submodule.Quotient.mk (i.rangeRestrict x) := by

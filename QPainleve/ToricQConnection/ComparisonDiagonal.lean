@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Subobject
 public import QPainleve.Algebra.Category.ModuleCat.Pure
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Comparison
-public import QPainleve.ToricQConnection.DerivedStages
+public import QPainleve.ToricQConnection.DerivedStages.Basic
 
 import TauCeti.CategoryTheory.Triangulated.ExtensionClosed
 

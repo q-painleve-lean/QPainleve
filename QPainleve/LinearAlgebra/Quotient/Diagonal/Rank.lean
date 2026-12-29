@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection
-public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal
+public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 public import QPainleve.RingTheory.Spectrum.Prime.Rank
 
 /-! # A surjective diagonal with finite projective kernel -/

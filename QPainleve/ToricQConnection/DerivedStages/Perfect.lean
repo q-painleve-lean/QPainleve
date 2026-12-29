@@ -77,7 +77,10 @@ theorem hasDiagonalRank_and_isScalarFlag_of_singleDegree
       fun _ h ↦ (singleDegreeProperty_iff_flatInDegree.mp h).2) _ (ht i n)
   refine ⟨hasDiagonalRank_of_layers hc e hT hl hflat hstep hr S m
     (fun i j ↦ r i j.val) (fun i j ↦ hrk i j.val), fun i ↦ ?_⟩
-  refine isScalarFlag_of_layers hc e hT hl hflat hstep i ((H).map (T i)).hom
+  have hinit := (flatInDegree_torus_of_comparison hT hl hflat
+    (trW_of_layers hc e hstep 0)).2.1 i
+  refine isScalarFlag_of_layers (hc i) (e i) (hstep i) (hinit.isZero_homology _ (by lia))
+    ((H).map (T i)).hom
     (a i) (fun j ↦ r i j.val) S (fun j ↦ hrk i j.val) fun j x ↦ ?_
   obtain ⟨b, hb⟩ := hrev i j
   refine ⟨(H).map b x, ?_⟩

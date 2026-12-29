@@ -25,26 +25,18 @@ namespace QPainleve.ToricQConnection
 
 universe u v w
 
-variable {ι : Type*} [Finite ι] {R : Type u} [CommRing R] {d : ℤ}
+variable {R : Type u} [CommRing R] {d : ℤ}
     [HasDerivedCategory.{w} (ModuleCat.{v} R)]
-    {Γ W : DerivedCategory (ModuleCat.{v} R)}
-    {D : ι → ℕ ⥤ CochainComplex (ModuleCat.{v} R) ℤ}
-    {c : ∀ i, Cocone (D i)}
-    {α : Γ ⟶ (⨁ fun i ↦ Q.obj ((D i).obj 0)) ⊞ W}
-    {Δ : (⨁ fun i ↦ Q.obj ((D i).obj 0)) ⊞ W ⟶ ⨁ fun _ : ι ↦ W}
-    {δ : (⨁ fun _ : ι ↦ W) ⟶ Γ⟦(1 : ℤ)⟧}
-    (hc : ∀ i, IsColimit (c i)) (e : ∀ i, Q.obj (c i).pt ≅ W)
-    (hT : Triangle.mk α Δ δ ∈ distTriang _)
-    (hl : biprod.inl ≫ Δ = biproduct.map (fun i ↦ Q.map ((c i).ι.app 0) ≫ (e i).hom))
-    (hΓ : flatInDegree R d Γ)
-    (ht : ∀ i n, (flatInDegree R d).trW (Q.map ((D i).map (homOfLE (Nat.le_succ n)))))
+    {W : DerivedCategory (ModuleCat.{v} R)}
+    {D : ℕ ⥤ CochainComplex (ModuleCat.{v} R) ℤ} {c : Cocone D}
+    (hc : IsColimit c) (e : Q.obj c.pt ≅ W)
+    (ht : ∀ n, (flatInDegree R d).trW (Q.map (D.map (homOfLE (Nat.le_succ n)))))
+    (h₀ : IsZero ((homologyFunctor _ (d + 1)).obj (Q.obj (D.obj 0))))
 
 local notation "H" => homologyFunctor (ModuleCat R) d
-variable (i : ι)
-
 local notation "p" n:arg =>
   ModuleCat.Hom.hom (CategoryTheory.Functor.map (H)
-    (CategoryTheory.Functor.map Q (NatTrans.app (Cocone.ι (c i)) n) ≫ Iso.hom (e i)))
+    (CategoryTheory.Functor.map Q (NatTrans.app (Cocone.ι c) n) ≫ Iso.hom e))
 
 variable {m : ℕ} (T : Module.End R ((homologyFunctor (ModuleCat.{v} R) d).obj W))
     (a : Fin m → R) (r : Fin m → ℕ)
@@ -52,19 +44,19 @@ variable {m : ℕ} (T : Module.End R ((homologyFunctor (ModuleCat.{v} R) d).obj 
 
 local notation "P" n:arg => LinearMap.range (LinearMap.baseChange S (p n))
 
-include hc hT hl hΓ ht in
+include hc ht h₀ in
 /-- The images in the new common module form a scalar flag, with equal
 successive scalars allowed and without choosing bases for the layers. -/
 theorem isScalarFlag_of_layers
     (hL : ∀ j : Fin m, (homologyFiniteProjectiveOfRank R d (r j)).trW
-      (Q.map ((D i).map (homOfLE (Nat.le_succ j.val)))))
+      (Q.map (D.map (homOfLE (Nat.le_succ j.val)))))
     (hs : ∀ (j : Fin m) x, T ((p j.succ.val) x) - a j • (p j.succ.val) x ∈
       LinearMap.range (p j.val)) :
     Submodule.IsScalarFlag (T.baseChange S) (fun j ↦ algebraMap R S (a j)) r
       (P 0) (P m) (fun j ↦ P j.val) := by
   refine Submodule.isScalarFlag_iff_forall_step.mpr ⟨rfl, rfl, fun j ↦ ?_⟩
   obtain ⟨hle, hfin, hproj, hdim⟩ :=
-    stageLayer_rank hc e hT hl hΓ ht i j.val S (hL j)
+    stageLayer_rank hc e ht h₀ j.val S (hL j)
   refine ⟨hle, hfin, hproj, hdim, ?_⟩
   change ∀ x ∈ P (j.val + 1), _ ∈ P j.val
   rw [range_baseChange, range_baseChange]
