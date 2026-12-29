@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Data.Matrix.Block
-import QPainleve.Data.Matrix.Block.Basic
-import TauCeti.Data.Matrix.Block
+public import TauCeti.LinearAlgebra.Matrix.IndefiniteUnitaryGroup.NoncompactPart
 
 /-! # Blocks supported between distinct labels -/
 
@@ -15,114 +14,56 @@ public section
 
 namespace Matrix
 
-variable {ι L : Type*} {r : ι → Type*} {t : ι → Type*} {u : ι → Type*} [DecidableEq L] (s : ι → L)
+variable {ι L V : Type*} [DecidableEq L]
+
+/-- Taking the noncompact part commutes with every zero-preserving map. -/
+@[simp] theorem map_noncompactPart {W : Type*} [Zero V] [Zero W] (s : ι → L)
+    (X : Matrix ι ι V) (f : V → W) (hf : f 0 = 0) :
+    (noncompactPart s X).map f = noncompactPart s (X.map f) := by
+  ext i j
+  simp only [Matrix.map_apply, noncompactPart_apply, apply_ite f, hf]
+
+/-- The noncompact part fixes exactly the matrices vanishing between equal labels. -/
+theorem noncompactPart_eq_self_iff [Zero V] {s : ι → L} {X : Matrix ι ι V} :
+    noncompactPart s X = X ↔ ∀ i j, s i = s j → X i j = 0 := by
+  refine ⟨fun h i j hij ↦ ?_, fun h ↦ ?_⟩
+  · rw [← h]
+    simp [hij]
+  · ext i j
+    by_cases hij : s i = s j <;> simp [hij, h]
+
+variable {r : ι → Type*} (s : ι → L)
 
 local notation "I" => (Σ i, r i)
-local notation "J" => (Σ i, t i)
-local notation "K" => (Σ i, u i)
-local notation "ιₜ" => @Sigma.mk ι t
 local notation "ιᵣ" => @Sigma.mk ι r
 
-section Projection
-
-variable {V : Type*} [AddZeroClass V]
-
-/-- Keep exactly the rectangular blocks between different labels. -/
-def offLabel : Matrix I J V →+ Matrix I J V where
-  toFun X := Matrix.of fun i j ↦
-    if s i.1 = s j.1 then 0 else X i j
-  map_zero' := by ext i j; simp
-  map_add' X Y := by
-    ext i j
-    by_cases h : s i.1 = s j.1 <;> simp [h]
-
-@[simp]
-theorem offLabel_apply (X : Matrix I J V) (i : I) (j : J) :
-    offLabel s X i j =
-      if s i.1 = s j.1 then 0 else X i j := by rfl
-
-/-- The projection acts on a whole rectangular block at once. -/
-@[simp] theorem submatrix_offLabel (X : Matrix I J V) (i j : ι) :
-    (offLabel s X).submatrix (ιᵣ i) (ιₜ j) =
-      if s i = s j then 0 else X.submatrix (ιᵣ i) (ιₜ j) := by
+/-- The noncompact part acts on a whole block at once. -/
+@[simp] theorem submatrix_noncompactPart [Zero V] (X : Matrix I I V) (i j : ι) :
+    (noncompactPart (s ∘ Sigma.fst) X).submatrix (ιᵣ i) (ιᵣ j) =
+      if s i = s j then 0 else X.submatrix (ιᵣ i) (ιᵣ j) := by
   by_cases h : s i = s j <;> ext <;> simp [h]
 
-/-- The kernel consists of matrices supported on equal-label blocks. -/
-theorem offLabel_eq_zero_iff (X : Matrix I J V) :
-    offLabel s X = 0 ↔ ∀ i j, s i ≠ s j →
-      X.submatrix (ιᵣ i) (ιₜ j) = 0 := by
-  rw [ext_iff_submatrix]
-  simp only [submatrix_offLabel, submatrix_zero, Pi.zero_apply, ite_eq_left_iff, ne_eq]
+variable [DecidableEq ι] (D : ∀ i, Matrix (r i) (r i) V)
 
-/-- The projection fixes precisely the matrices vanishing between equal labels. -/
-theorem offLabel_eq_self_iff (X : Matrix I J V) :
-    offLabel s X = X ↔ ∀ i j, s i = s j →
-      X.submatrix (ιᵣ i) (ιₜ j) = 0 := by
-  rw [ext_iff_submatrix]
-  simp only [submatrix_offLabel, ite_eq_right_iff, eq_comm (a := (0 : Matrix _ _ V))]
+/-- A block diagonal matrix is supported on equal labels for any labelling of the blocks. -/
+@[simp] theorem compactPart_blockDiagonal' [Zero V] :
+    compactPart (s ∘ Sigma.fst) (blockDiagonal' D) = blockDiagonal' D := by
+  apply compactPart_eq_self_iff.mpr
+  rintro ⟨i, x⟩ ⟨j, y⟩ h
+  exact blockDiagonal'_apply_ne D x y (fun e ↦ h (congrArg s e))
 
-@[simp] theorem offLabel_offLabel (X : Matrix I J V) :
-    offLabel s (offLabel s X) = offLabel s X := by
-  rw [offLabel_eq_self_iff]
-  intro i j h
-  rw [submatrix_offLabel, ite_eq_left h]
+variable [NonUnitalNonAssocSemiring V] [Fintype (Σ i, r i)]
 
-end Projection
+/-- Right multiplication by a block model respects the noncompact part. -/
+@[simp] theorem noncompactPart_mul_blockDiagonal' (X : Matrix I I V) :
+    noncompactPart (s ∘ Sigma.fst) (X * blockDiagonal' D : Matrix I I V) =
+      noncompactPart (s ∘ Sigma.fst) X * blockDiagonal' D :=
+  noncompactPart_mul_of_compactPart_eq_right (compactPart_blockDiagonal' s D) X
 
-/-- Deleting the equal-label blocks commutes with every zero-preserving map. -/
-@[simp] theorem map_offLabel {V W : Type*} [AddZeroClass V] [AddZeroClass W]
-    (X : Matrix I J V) (f : V → W) (hf : f 0 = 0) :
-    (offLabel s X).map f = offLabel s (X.map f) := by
-  ext i j
-  simp only [Matrix.map_apply, offLabel_apply, apply_ite f, hf]
-
-@[simp] theorem offLabel_one {V : Type*} [AddZeroClass V] [One V] [DecidableEq I] :
-    offLabel s (1 : Matrix I I V) = 0 := by
-  ext i j
-  by_cases h : i = j <;> simp [h]
-
-/-- Right multiplication by a block model respects the projection. -/
-@[simp] theorem offLabel_mul_blockDiagonal' {V : Type*} [NonUnitalNonAssocSemiring V]
-    [∀ i, Fintype (r i)] [Fintype ι] [DecidableEq ι]
-    (X : Matrix K I V) (D : ∀ i, Matrix (r i) (t i) V) :
-    offLabel s (X * blockDiagonal' D) = offLabel s X * blockDiagonal' D := by
-  rw [ext_iff_submatrix]
-  intro i j
-  rw [submatrix_offLabel, submatrix_mul_blockDiagonal', submatrix_mul_blockDiagonal',
-    submatrix_offLabel]
-  split <;> simp
-
-/-- Left multiplication by a rectangular block model respects the projection. -/
-@[simp] theorem offLabel_blockDiagonal'_mul {V : Type*} [NonUnitalNonAssocSemiring V]
-    [∀ i, Fintype (r i)] [Fintype ι] [DecidableEq ι]
-    (D : ∀ i, Matrix (t i) (r i) V) (X : Matrix I K V) :
-    offLabel s (blockDiagonal' D * X) = blockDiagonal' D * offLabel s X := by
-  rw [ext_iff_submatrix]
-  intro i j
-  rw [submatrix_offLabel, submatrix_blockDiagonal'_mul, submatrix_blockDiagonal'_mul,
-    submatrix_offLabel]
-  split <;> simp
-
-/-- Equal-label support is closed under multiplication, even when several blocks
-share a label. -/
-theorem offLabel_mul_eq_zero {V : Type*} [NonUnitalNonAssocSemiring V] [Fintype I]
-    {X : Matrix J I V} {Y : Matrix I K V} (hx : offLabel s X = 0) (hy : offLabel s Y = 0) :
-    offLabel s (X * Y) = 0 := by
-  ext i j
-  rw [offLabel_apply, Matrix.zero_apply]
-  split
-  · rfl
-  next h =>
-    rw [Matrix.mul_apply]
-    apply Finset.sum_eq_zero
-    intro k _
-    by_cases he : s i.1 = s k.1
-    · have hkj : s k.1 ≠ s j.1 := he ▸ h
-      have hy' := congrArg (fun M ↦ M k j) hy
-      simp only [offLabel_apply, ite_eq_right hkj, Matrix.zero_apply] at hy'
-      rw [hy', mul_zero]
-    · have hx' := congrArg (fun M ↦ M i k) hx
-      simp only [offLabel_apply, ite_eq_right he, Matrix.zero_apply] at hx'
-      rw [hx', zero_mul]
+/-- Left multiplication by a block model respects the noncompact part. -/
+@[simp] theorem noncompactPart_blockDiagonal'_mul (X : Matrix I I V) :
+    noncompactPart (s ∘ Sigma.fst) (blockDiagonal' D * X : Matrix I I V) =
+      blockDiagonal' D * noncompactPart (s ∘ Sigma.fst) X :=
+  noncompactPart_mul_of_compactPart_eq_left (compactPart_blockDiagonal' s D) X
 
 end Matrix

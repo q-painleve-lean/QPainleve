@@ -37,8 +37,8 @@ to the residual multiplier of the model, respectively. -/
 @[mk_iff] structure IsSlopeReduction (c : ℚ) (e : U) (p : U × U) : Prop where
   gauge_mem : p.1 ∈ B(c)
   residual_mem : p.2 ∈ B(c)
-  gauge_off : offLabel λₘ p.1 = p.1
-  residual_diag : offLabel λₘ p.2 = 0
+  gauge_off : noncompactPart (λₘ ∘ Sigma.fst) p.1 = p.1
+  residual_diag : noncompactPart (λₘ ∘ Sigma.fst) p.2 = 0
   gauge_unit : IsUnit (1 + p.1)
   residual_unit : IsUnit (1 + p.2)
   equation : gaugeDifference q ((1 + e) * D) ((1 + p.2) * D) (1 + p.1) = 0
@@ -50,7 +50,7 @@ theorem existsUnique_isSlopeReduction
     {b c : ℚ} (hc : 0 < c) (hb : ∀ i j, (λₘ) j - (λₘ) i ≤ b)
     {e : U} (he : e ∈ B(c + b)) :
     ∃! p, IsSlopeReduction a u q c e p := by
-  refine (existsUnique_congr ?_).mp (existsUnique_offLabel_correction a u q hc hb he)
+  refine (existsUnique_congr ?_).mp (existsUnique_noncompactPart_correction a u q hc hb he)
   intro p
   rw [← gaugeDifference_one_add_eq_zero_iff_of_isUnit q
     (isUnit_blockDiagonal' _ fun i ↦ isUnit_cyclicMonomialMatrix (a i) (u i))]
@@ -59,9 +59,9 @@ theorem existsUnique_isSlopeReduction
 variable {a u q} {c d : ℚ}
 
 /-- The transformed system has no couplings between distinct slopes. -/
-theorem IsSlopeReduction.offLabel_eq_zero {e : U} {p : U × U}
-    (h : IsSlopeReduction a u q c e p) : offLabel λₘ ((1 + p.2) * D) = 0 := by
-  simp [h.residual_diag]
+theorem IsSlopeReduction.noncompactPart_eq_zero {e : U} {p : U × U}
+    (h : IsSlopeReduction a u q c e p) : noncompactPart (λₘ ∘ Sigma.fst) ((1 + p.2) * D) = 0 := by
+  simp [noncompactPart_add, h.residual_diag]
 
 /-- A normalized reduction is also one at any weaker precision. -/
 theorem IsSlopeReduction.mono {e : U} {p : U × U}

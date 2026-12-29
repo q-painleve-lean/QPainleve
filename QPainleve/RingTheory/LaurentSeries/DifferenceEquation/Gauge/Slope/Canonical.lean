@@ -61,12 +61,12 @@ theorem slopeReduction_eq_slopeReduction {b' c' : ℚ} (hc' : 0 < c')
 
 /-- An error confined to equal slopes is retained exactly, even in
 the presence of repeated blocks. -/
-@[simp] theorem slopeReduction_eq_of_offLabel_eq_zero (e : U) (he : e ∈ B(c + b))
-    (h : offLabel λₘ e = 0) : slopeReduction a u q hc hb e he = (0, e) := by
+@[simp] theorem slopeReduction_eq_of_noncompactPart_eq_zero (e : U) (he : e ∈ B(c + b))
+    (h : noncompactPart (λₘ ∘ Sigma.fst) e = 0) : slopeReduction a u q hc hb e he = (0, e) := by
   have he' : e ∈ B(c) :=
     blockCutoffs_antitone (fun i _ ↦ le_add_of_nonneg_right (by simpa using hb i i)) he
   apply (slopeReduction_eq_iff a u q hc hb e he).mpr
-  refine ⟨Submodule.zero_mem _, he', map_zero _, h, by simp, ?_, ?_⟩
+  refine ⟨Submodule.zero_mem _, he', noncompactPart_zero _, h, by simp, ?_, ?_⟩
   · rw [blockCutoffs_const_eq_weightedMatrixLattice] at he'
     exact isUnit_one_add_of_mem_weightedMatrixLattice_sub hc he'
   · simp [gaugeDifference_apply, Matrix.map_one _ (map_zero _) (map_one _)]
