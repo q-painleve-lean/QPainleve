@@ -43,12 +43,55 @@ def graphLine : Discrete (SplitEpi f) × Core (InvertibleSheaf S) ⥤ Core X.Mod
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl
 
+section
+
+variable {D : Type*} [Category* D] (G : Core X.Modules ⥤ D)
+    (H : Discrete (SplitEpi f) × Core (InvertibleSheaf S) ⥤ D)
+    (e : ∀ s : SplitEpi f, ((SheafOfModules.isInvertible S).ι ⋙ pushforward s.section_).core ⋙ G ≅
+      CategoryTheory.Prod.sectR (Discrete.mk s) _ ⋙ H)
+
+/-- Compare the image of the graph functor with another functor by giving
+a comparison for each section, natural in the invertible sheaf. -/
+def graphLineCompIso : f.graphLine ⋙ G ≅ H :=
+  Functor.uncurryDiscreteCompIso _ _ _ e
+
+@[simp] theorem graphLineCompIso_hom_app (p : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
+    (f.graphLineCompIso G H e).hom.app p =
+      G.map (eqToHom (congrArg Core.mk (f.graphLine_obj_of p))) ≫ (e p.1.as).hom.app p.2 := by
+  simp only [graphLineCompIso, Functor.uncurryDiscreteCompIso_hom_app]
+  erw [eqToHom_refl, G.map_id, Category.id_comp]
+
+@[simp] theorem graphLineCompIso_inv_app (p : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
+    (f.graphLineCompIso G H e).inv.app p =
+      (e p.1.as).inv.app p.2 ≫ G.map (eqToHom (congrArg Core.mk (f.graphLine_obj_of p)).symm) := by
+  simp only [graphLineCompIso, Functor.uncurryDiscreteCompIso_inv_app]
+  erw [eqToHom_refl, G.map_id, Category.comp_id]
+
+end
+
+/-- On one section, the graph functor is direct image of the line. -/
+def graphLineSectionIso (s : SplitEpi f) :
+    ((SheafOfModules.isInvertible S).ι ⋙ pushforward s.section_).core ≅
+      CategoryTheory.Prod.sectR (Discrete.mk s) _ ⋙ f.graphLine :=
+  Iso.refl _
+
+@[simp] theorem graphLineSectionIso_hom_app_iso (s : SplitEpi f) (M : Core (InvertibleSheaf S)) :
+    ((f.graphLineSectionIso s).hom.app M).iso =
+      eqToIso (graphLine_obj_of f (Discrete.mk s, M)).symm := by
+  erw [eqToIso_refl]
+  rfl
+
+@[simp] theorem graphLineSectionIso_inv_app_iso (s : SplitEpi f) (M : Core (InvertibleSheaf S)) :
+    ((f.graphLineSectionIso s).inv.app M).iso =
+      eqToIso (graphLine_obj_of f (Discrete.mk s, M)) := by
+  erw [eqToIso_refl]
+  rfl
+
 /-- On graph lines, projection recovers the line functorially. -/
 def graphLinePushforwardIso :
     graphLine f ⋙ (pushforward f).core ≅
       CategoryTheory.Prod.snd _ _ ⋙ (SheafOfModules.isInvertible S).ι.core := by
-  unfold graphLine
-  refine Functor.uncurryDiscreteCompIso _ _ _ fun s ↦ ?_
+  refine f.graphLineCompIso _ _ fun s ↦ ?_
   exact (Functor.isoWhiskerLeft (SheafOfModules.isInvertible S).ι
     (pushforwardSectionIso f s)).core
 
@@ -57,10 +100,9 @@ def graphLinePushforwardIso :
     ((graphLinePushforwardIso f).hom.app p).iso =
       (pushforward f).mapIso (eqToIso (graphLine_obj_of f p)) ≪≫
         (pushforwardSectionIso f p.1.as).app p.2.of.obj := by
-  apply Iso.ext
-  rw [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom]
-  erw [eqToHom_refl, (pushforward f).map_id, Category.id_comp]
-  simp only [graphLinePushforwardIso, id, Functor.uncurryDiscreteCompIso_hom_app]
+  simp only [graphLinePushforwardIso, graphLineCompIso_hom_app]
+  erw [eqToHom_refl, (pushforward f).core.map_id, Category.id_comp,
+    eqToIso_refl, Functor.mapIso_refl, Iso.refl_trans]
   rfl
 
 instance graphLine_faithful : (graphLine f).Faithful := by

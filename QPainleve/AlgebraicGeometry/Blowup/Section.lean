@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.CategoryTheory.Limits.Shapes.Pullback.Section
 public import TauCeti.AlgebraicGeometry.Blowup.Section.Basic
 
 /-!
@@ -33,21 +34,18 @@ theorem exists_section_blowup_pullback {S' X' : Scheme.{u}}
     ∃ (t' : S' ⟶ X') (_ : IsClosedImmersion t') (σ : t'.ker.blowup ⟶ t.ker.blowup),
       t' ≫ f' = 𝟙 S' ∧ t' ≫ π = g ≫ t ∧
         IsPullback t'.ker.blowupToBase σ π t.ker.blowupToBase := by
-  let t' := h.lift (g ≫ t) (𝟙 S') (by simp [ht])
-  have ht' : t' ≫ f' = 𝟙 S' := h.lift_snd _ _ _
-  have hcomm : t' ≫ π = g ≫ t := h.lift_fst _ _ _
-  have hp : IsPullback t' g π t :=
-    IsPullback.of_right (by rw [ht', ht]; exact .id_horiz g) hcomm h.flip
+  let a := SplitEpi.mk t ht
+  let t' := (h.baseChangeSection a).section_
+  have hp := h.isPullback_baseChangeSection a
   have : IsClosedImmersion t' := MorphismProperty.of_isPullback hp.flip inferInstance
   have hk := ker_eq_comap_of_isPullback t hp
   let e := h.isoPullback
-  let a := SplitEpi.mk t ht
   have hker : t'.ker = (a.pullback g).section_.ker.comap e.hom := by
     rw [a.ker_pullback_section, ← comap_comp, h.isoPullback_hom_fst]
     exact hk
   let u := (a.pullback g).section_.ker.blowupMapOfEq hker
   let v := t.ker.blowupMapOfEq (a.ker_pullback_section g)
-  refine ⟨t', ‹_›, u ≫ v, ht', hcomm, ?_⟩
+  refine ⟨t', ‹_›, u ≫ v, (h.baseChangeSection a).id, h.baseChangeSection_fst a, ?_⟩
   have ha := (a.pullback g).section_.ker.isPullback_blowupMapOfEq_of_flat hker
   have hb := a.isPullback_blowupMapOfEq_ker_pullback_section g
   simpa only [e, h.isoPullback_hom_fst] using ha.paste_vert hb

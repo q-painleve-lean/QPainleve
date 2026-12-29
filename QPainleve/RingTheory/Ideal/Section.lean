@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 import TauCeti.RingTheory.Ideal.IsAugmentation
 
 /-!
@@ -43,5 +44,19 @@ theorem ker_eq_span_of_ext {R : Type*} [CommRing R] {S : Type u} [CommRing S] [A
     rw [h, AlgHom.comp_apply, AlgHom.comp_apply, hz, map_zero, map_zero]
   · rw [Ideal.span_le, Set.image_subset_iff]
     exact fun a _ ↦ p.sub_algebraMap_apply_mem_ker a
+
+variable {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
+  [Algebra R A] [Algebra R B]
+
+/-- Pulling a section ideal back along an arbitrary point gives the ideal
+of differences on any generating set. There are no finiteness conditions
+on the algebra or the chosen generators. -/
+theorem map_ker_eq_span_sub (φ : A →ₐ[R] R) (ψ : A →ₐ[R] B)
+    {s : Set A} (hs : Algebra.adjoin R s = ⊤) :
+    (RingHom.ker (φ : A →+* R)).map ψ.toRingHom =
+      Ideal.span ((fun x ↦ ψ x - algebraMap R B (φ x)) '' s) := by
+  rw [φ.ker_eq_span_of_ext (fun _ _ h ↦ AlgHom.ext_of_adjoin_eq_top hs h),
+    Ideal.map_span, Set.image_image]
+  simp
 
 end AlgHom
