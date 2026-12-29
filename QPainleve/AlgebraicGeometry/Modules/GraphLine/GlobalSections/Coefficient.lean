@@ -31,18 +31,6 @@ local notation "H" => homologyFunctor (ModuleCat R) 0
 local notation "A" L:arg => CategoryTheory.Functor.obj
   (moduleSpecΓFunctor (R := CommRingCat.of R)) L
 
-/-- The module of the line on a closed section is recovered from degree
-zero of derived global sections. -/
-theorem nonempty_homology_derivedGlobalSections_iso_of_pushforward
-    (s : SplitEpi (f)) [IsClosedImmersion s.section_] (M : (S).Modules)
-    [M.IsQuasicoherent]
-    (e : K ≅ (singleFunctor X.Modules 0).obj ((pushforward s.section_).obj M)) :
-    Nonempty ((H).obj ((derivedGlobalSections R X).obj K) ≅ A M) := by
-  have : s.section_.IsOver (S) := ⟨by rw [s.id]; simp [specOverSpec_over]⟩
-  exact ⟨(H).mapIso ((derivedGlobalSections R X).mapIso e ≪≫
-      derivedGlobalSectionsSinglePushforwardIso R s.section_ M 0) ≪≫
-    (singleFunctorCompHomologyFunctorIso _ 0).app _⟩
-
 /-- A fixed line occurs on a unique closed section exactly when the object
 is a graph line and its zeroth hypercohomology gives the specified module. -/
 theorem existsUnique_closed_section_iff_derivedGraphLineProperty_and_nonempty_iso
@@ -54,17 +42,16 @@ theorem existsUnique_closed_section_iff_derivedGraphLineProperty_and_nonempty_is
   rw [Scheme.Hom.derivedGraphLineProperty_iff_exists_closed]
   constructor
   · rintro ⟨s, ⟨hs, ⟨e⟩⟩, -⟩
-    exact ⟨⟨s, hs, L, ⟨e⟩⟩, nonempty_homology_derivedGlobalSections_iso_of_pushforward R s L.obj e⟩
+    have : s.section_.IsOver (S) := ⟨by rw [s.id]; simp [specOverSpec_over]⟩
+    exact ⟨⟨s, hs, L, ⟨e⟩⟩,
+      nonempty_homology_derivedGlobalSections_iso_of_pushforward R s.section_ L.obj e⟩
   · rintro ⟨⟨s, hs, M, ⟨a⟩⟩, ⟨b⟩⟩
-    obtain ⟨d⟩ := nonempty_homology_derivedGlobalSections_iso_of_pushforward R s M.obj a
-    let aL (N : InvertibleSheaf (S)) :=
-      @asIso _ _ _ _ (fromTildeΓ N.obj) (isIso_fromTildeΓ_of_isQuasicoherent N.obj)
-    let e : M.obj ≅ L.obj := (aL M).symm ≪≫
-      (tilde.functor (.of R)).mapIso (d.symm ≪≫ b) ≪≫ aL L
+    have : s.section_.IsOver (S) := ⟨by rw [s.id]; simp [specOverSpec_over]⟩
+    obtain ⟨d⟩ := nonempty_homology_derivedGlobalSections_iso_of_pushforward R s.section_ M.obj a
+    let E := InvertibleSheaf.invertibleModuleEquiv (.of R)
+    let i : M ≅ L := E.inverse.preimageIso (ObjectProperty.isoMk _ (d.symm ≪≫ b))
+    let e := (SheafOfModules.isInvertible (S)).ι.mapIso i
     let c := a ≪≫ (singleFunctor X.Modules 0).mapIso ((pushforward s.section_).mapIso e)
-    refine ⟨s, ⟨hs, ⟨c⟩⟩, ?_⟩
-    rintro t ⟨_, ⟨b'⟩⟩
-    exact ((t.nonempty_iso_singleFunctor_pushforward_line_iff s L L.obj 0).mp
-      ⟨b'.symm ≪≫ c⟩).1
+    exact s.existsUnique_closed_section_of_iso_singleFunctor_pushforward 0 L c
 
 end AlgebraicGeometry.Scheme.Modules

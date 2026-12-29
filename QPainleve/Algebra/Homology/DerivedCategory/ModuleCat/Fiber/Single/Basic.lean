@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Index
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.PerfectArrow
-import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleFiber
+import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Single.Fiber
 
 /-! # The derived fibre of a linear map in one degree -/
 

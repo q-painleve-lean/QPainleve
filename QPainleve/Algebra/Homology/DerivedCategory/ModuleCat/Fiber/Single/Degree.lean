@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Equivalence
-public import QPainleve.Algebra.Homology.DerivedCategory.SingleFiber
+public import QPainleve.Algebra.Homology.DerivedCategory.Single.Fiber
 
 /-! # The single-degree criterion for the fibre of a module map -/
 

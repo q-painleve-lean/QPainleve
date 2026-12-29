@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Single
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Single.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Gluing
 
 /-!

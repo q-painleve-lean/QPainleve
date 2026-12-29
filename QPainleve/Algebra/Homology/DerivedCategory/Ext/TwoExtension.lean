@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.SingleTriangle
+public import QPainleve.Algebra.Homology.DerivedCategory.Single.Triangle
 public import QPainleve.CategoryTheory.Triangulated.ShiftedComposite
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExtClass
 import TauCeti.CategoryTheory.Triangulated.HomExact

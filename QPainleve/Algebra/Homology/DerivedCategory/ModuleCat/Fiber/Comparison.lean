@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.SingleDegree
-public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleFiber
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Single.Degree
+public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Single.Fiber
 
 /-! # Kernels of derived comparisons in a single degree -/
 

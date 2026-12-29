@@ -8,8 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Detection
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.GlobalSections.Basic
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.GlobalSections.Excision
-import QPainleve.AlgebraicGeometry.Modules.Restriction.Unit
-public import TauCeti.AlgebraicGeometry.Modules.Derived.GlobalSections.OpenImmersion
+public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Excision
 
 /-! # Recognition of graph lines by derived global sections -/
 
@@ -57,13 +56,6 @@ variable {U V : X.Opens} [HasDerivedCategory.{z} U.toScheme.Modules]
     (hU : IsZero (U.ι.derivedRestrict.obj K))
 
 include hUV hU
-
-/-- Excision for derived global sections when the complement misses the support. -/
-theorem isIso_derivedGlobalSectionsRestrict_app_of_isZero :
-    IsIso ((V.ι.derivedGlobalSectionsRestrict R).app K) := by
-  have := Scheme.isIso_derivedRestrictAdjunction_unit_app_of_isZero hUV hU
-  rw [Scheme.Hom.derivedGlobalSectionsRestrict_app]
-  infer_instance
 
 /-- It suffices to have quasi-coherent cohomology on an affine open
 containing the support to test for a graph line by derived global sections. -/

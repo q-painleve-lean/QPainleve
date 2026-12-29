@@ -34,10 +34,7 @@ theorem derivedGraphLineProperty_iff_exists_line_existsUnique_closed_section :
   rw [derivedGraphLineProperty_iff_exists_closed]
   constructor
   · rintro ⟨s, hs, L, ⟨a⟩⟩
-    refine ⟨L, s, ⟨hs, ⟨a⟩⟩, ?_⟩
-    rintro t ⟨_, ⟨b⟩⟩
-    exact ((t.nonempty_iso_singleFunctor_pushforward_line_iff s L L.obj 0).mp
-      ⟨b.symm ≪≫ a⟩).1
+    exact ⟨L, s.existsUnique_closed_section_of_iso_singleFunctor_pushforward 0 L a⟩
   · rintro ⟨L, s, ⟨hs, a⟩, -⟩
     exact ⟨s, hs, L, a⟩
 

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Defects
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Single
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Single.Basic
 import QPainleve.CategoryTheory.Triangulated.Fiber
 import TauCeti.CategoryTheory.Triangulated.Triangle.Iso
 

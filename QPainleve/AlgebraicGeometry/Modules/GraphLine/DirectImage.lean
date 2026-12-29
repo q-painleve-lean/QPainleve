@@ -40,6 +40,17 @@ theorem _root_.CategoryTheory.SplitEpi.nonempty_iso_singleFunctor_pushforward_li
   · rintro ⟨rfl, ⟨e⟩⟩
     exact ⟨(singleFunctor X.Modules n).mapIso ((pushforward s.section_).mapIso e)⟩
 
+/-- A presentation by a fixed line in any single degree determines its closed section. -/
+theorem _root_.CategoryTheory.SplitEpi.existsUnique_closed_section_of_iso_singleFunctor_pushforward
+    {f : X ⟶ Y} (s : SplitEpi f) [IsClosedImmersion s.section_]
+    (n : ℤ) (L : InvertibleSheaf Y) {K : DerivedCategory X.Modules}
+    (e : K ≅ (singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj)) :
+    ∃! t : SplitEpi f, IsClosedImmersion t.section_ ∧ Nonempty (K ≅
+      (singleFunctor X.Modules n).obj ((pushforward t.section_).obj L.obj)) := by
+  refine ⟨s, ⟨inferInstance, ⟨e⟩⟩, ?_⟩
+  rintro t ⟨_, ⟨a⟩⟩
+  exact ((t.nonempty_iso_singleFunctor_pushforward_line_iff s L L.obj n).mp ⟨a.symm ≪≫ e⟩).1
+
 variable [HasDerivedCategory.{v'} Y.Modules]
     (f : X ⟶ Y) {U V : X.Opens}
     [HasDerivedCategory.{w} U.toScheme.Modules] [HasDerivedCategory.{w} V.toScheme.Modules]
@@ -77,9 +88,7 @@ theorem nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_closed_sect
     obtain ⟨hq, hM, ha, hL⟩ := (f.graphLineProperty_iff _).1 h
     obtain ⟨s, hs, _, ⟨a⟩⟩ := f.exists_section_of_invertible_pushforward M hM hL
     let b := e ≪≫ (singleFunctor X.Modules n).mapIso (a ≪≫ (pushforward s.section_).mapIso d)
-    refine ⟨s, ⟨hs, ⟨b⟩⟩, ?_⟩
-    rintro t ⟨_, ⟨c⟩⟩
-    exact ((t.nonempty_iso_singleFunctor_pushforward_line_iff s L L.obj n).1 ⟨c.symm ≪≫ b⟩).1
+    exact s.existsUnique_closed_section_of_iso_singleFunctor_pushforward n L b
   · rintro ⟨s, ⟨-, h⟩, -⟩
     exact ⟨_, ⟨(pushforwardSectionIso f s).app L.obj⟩, h⟩
 

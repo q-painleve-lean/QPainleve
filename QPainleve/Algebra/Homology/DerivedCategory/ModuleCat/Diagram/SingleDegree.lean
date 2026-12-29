@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Gluing
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Comparison
-public import QPainleve.LinearAlgebra.Quotient.Diagonal.IntersectionKernel
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Gluing
 
 /-! # The common intersection of an ordinary diagram via its gluing fibre -/
 

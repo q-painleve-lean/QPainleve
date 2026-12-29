@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Pushout
-import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleDegree
+import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Single.Degree
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Comparison
 
 /-!
