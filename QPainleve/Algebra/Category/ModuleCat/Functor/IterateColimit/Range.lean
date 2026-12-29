@@ -9,7 +9,6 @@ public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Exact
 public import QPainleve.Algebra.Category.ModuleCat.Pullback
 import TauCeti.LinearAlgebra.LinearMap.Range
 import TauCeti.LinearAlgebra.End.Basic
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
 # Inverse images after inverting endomorphisms
@@ -81,35 +80,5 @@ theorem isIso_mapIterateColimit_app_iff_of_mono
   rw [← range_iterateColimit_map_eq_comap_iff τ σ f hf i,
     ← sq.isPullback_iff_range_eq_comap]
   exact ⟨fun _ ↦ IsPullback.of_horiz_isIso sq, fun h ↦ h.isIso_fst_of_isIso⟩
-
-/-- A cartesian square inherits invertibility after localization. Neither vertical map
-needs to be injective. -/
-theorem isIso_mapIterateColimit_app_of_isPullback
-    [IsIso ((τ.mapIterateColimit σ f hf).app X)]
-    (h : IsPullback (f.app Y) (F.map i) (G.map i) (f.app X)) :
-    IsIso ((τ.mapIterateColimit σ f hf).app Y) := by
-  obtain ⟨hinj, hsurj⟩ := (τ.isIso_mapIterateColimit_app_iff σ f hf X).mp inferInstance
-  obtain ⟨_, hext, hlift⟩ := (Limits.Types.isPullback_iff _ _ _ _).mp
-    (h.map (forget (ModuleCat R)))
-  rw [isIso_mapIterateColimit_app_iff]
-  constructor
-  · intro y hy
-    obtain ⟨k, hk⟩ := hinj ((F.map i).hom y)
-      ((ConcreteCategory.congr_hom (f.naturality i) y).trans (by
-        change (G.map i).hom ((f.app Y).hom y) = 0
-        rw [hy, map_zero]))
-    refine ⟨k, hext _ _ ⟨?_, ?_⟩⟩
-    · change (f.app Y).hom _ = (f.app Y).hom 0
-      erw [← Module.End.pow_apply_of_comp_eq
-        (congrArg ModuleCat.Hom.hom (congr_app hf Y)).symm k y, hy, map_zero, map_zero]
-    · change (F.map i).hom _ = (F.map i).hom 0
-      erw [← Module.End.pow_apply_of_comp_eq
-        (congrArg ModuleCat.Hom.hom (τ.naturality i)).symm k y, hk, map_zero]
-  · intro y
-    obtain ⟨k, x, hx⟩ := hsurj ((G.map i).hom y)
-    erw [Module.End.pow_apply_of_comp_eq
-      (congrArg ModuleCat.Hom.hom (σ.naturality i)).symm k y] at hx
-    obtain ⟨z, hz, _⟩ := hlift (((σ.app Y).hom ^ k) y) x hx.symm
-    exact ⟨k, z, hz⟩
 
 end CategoryTheory.NatTrans
