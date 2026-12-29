@@ -31,7 +31,7 @@ local notation "O" X:arg => LocallyDiscrete.mk (op X)
 
 open CategoryTheory.Mod (Labelled)
 
-variable (ha : ∀ {U V : Over B} (a : U ⟶ V), IsIso (algebraAtMap A a).hom)
+variable (ha : ∀ {U V : Over B} (a : U ⟶ V) [Flat a.left], IsIso (algebraAtMap A a).hom)
     (hq : ∀ (X : Over B) (M : P.Obj (O X)), M.obj.W.X.IsQuasicoherent)
     (hs : ∀ (X : Over B) (M : P.Obj (O X)) l k,
       (Subobject.underlying.obj (M.obj.step l k)).IsQuasicoherent)
@@ -42,7 +42,7 @@ maps need only be invertible on the members and epic on overlap projections. -/
 theorem labelled_isStackFor [∀ i, Flat (f i).left]
     [∀ i, (P.prop (LocallyDiscrete.mk (op (T i)))).IsClosedUnderIsomorphisms]
     (ha : ∀ i, IsIso (algebraAtMap A (f i)).hom)
-    (he : ∀ i j, Epi (algebraAtMap A (coverOverlap f i j).val.1).hom)
+    (he : ∀ i j, Epi (algebraAtMap A (Over.coverOverlap f i j).val.1).hom)
     (hY : ∀ M : P.Obj (O Y), M.obj.W.X.IsQuasicoherent)
     (ht : ∀ i (M : P.Obj (O (T i))), M.obj.W.X.IsQuasicoherent)
     (hsteps : ∀ i (M : P.Obj (O (T i))) l k,
@@ -69,7 +69,7 @@ theorem labelled_isStackFor [∀ i, Flat (f i).left]
 include ha hq hs
 
 /-- A local condition on labelled quasi-coherent modules and quasi-coherent
-steps defines an fpqc stack for a cartesian algebra family. -/
+steps defines an fpqc stack when algebra comparisons are invertible along flat maps. -/
 theorem labelled_isStack [P.IsClosedUnderIsomorphisms]
     (detect : ∀ {Y : Over B} {J : Type (max u v w + 1)} {T : J → Over B}
       (g : ∀ i, T i ⟶ Y) [∀ i, Flat (g i).left],
@@ -78,8 +78,12 @@ theorem labelled_isStack [P.IsClosedUnderIsomorphisms]
         (∀ i, P.prop (O (T i)) ((A.labelledMap I G (g i).op.toLoc).obj M)) → P.prop (O Y) M) :
     P.fullsubcategory.IsStack (Scheme.fpqcTopology.over B) := by
   refine isStack_over_fpqc_of_flat fun f hflat hf ↦ ?_
+  have hproj (i j : _) : Flat (Over.coverOverlap f i j).val.1.left := by
+    change Flat (Limits.pullback.fst (f i).left (f j).left)
+    infer_instance
   exact labelled_isStackFor.{u, v, w} f P (fun i ↦ ha (f i))
-    (fun i j ↦ (ha (coverOverlap f i j).val.1).epi_of_iso) (hq _) (fun _ ↦ hq _)
+    (fun i j ↦ (@ha _ _ (Over.coverOverlap f i j).val.1 (hproj i j)).epi_of_iso)
+    (hq _) (fun _ ↦ hq _)
     (fun _ ↦ hs _) hf (detect f hf)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

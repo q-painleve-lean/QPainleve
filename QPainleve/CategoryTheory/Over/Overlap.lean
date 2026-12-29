@@ -5,24 +5,23 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Pullbacks
+public import Mathlib.CategoryTheory.Comma.Over.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 
-/-! # Overlap projections for families in the slice over a scheme -/
+/-! # Overlap projections for families in a slice category -/
 
 public noncomputable section
 
-open CategoryTheory
+open CategoryTheory Limits
 
-universe u
+namespace CategoryTheory.Over
 
-namespace AlgebraicGeometry.Scheme
-
-variable {J : Type*}
+variable {C : Type*} [Category* C] {J : Type*}
 
 /-- Lift both projections of a test square to the slice over the base,
 using their common composite as structure morphism. -/
-abbrev sliceOverlap {B : Scheme.{u}} {Y : Over B} {T : J → Over B}
-    (f : ∀ i, T i ⟶ Y) {X : Scheme.{u}} {i j : J}
+abbrev sliceOverlap {B : C} {Y : Over B} {T : J → Over B}
+    (f : ∀ i, T i ⟶ Y) {X : C} {i j : J}
     {p : X ⟶ (T i).left} {q : X ⟶ (T j).left}
     (s : CommSq p q (f i).left (f j).left) :
     let U := Over.mk ((p ≫ (f i).left) ≫ Y.hom)
@@ -32,8 +31,8 @@ abbrev sliceOverlap {B : Scheme.{u}} {Y : Over B} {T : J → Over B}
     rw [s.w, Category.assoc, Over.w])⟩, Over.OverMorphism.ext s.w.symm⟩
 
 /-- The projections of a pairwise overlap of the covering family, as slice arrows. -/
-abbrev coverOverlap {B : Scheme.{u}} {Y : Over B} {T : J → Over B}
-    (f : ∀ i, T i ⟶ Y) (i j : J) :=
+abbrev coverOverlap {B : C} {Y : Over B} {T : J → Over B}
+    (f : ∀ i, T i ⟶ Y) (i j : J) [HasPullback (f i).left (f j).left] :=
   sliceOverlap f (i := i) (j := j) (IsPullback.of_hasPullback (f i).left (f j).left).toCommSq
 
-end AlgebraicGeometry.Scheme
+end CategoryTheory.Over

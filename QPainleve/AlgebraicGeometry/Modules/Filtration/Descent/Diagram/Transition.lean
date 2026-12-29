@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Descent.Overlap
+public import QPainleve.CategoryTheory.Over.Overlap
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Diagram.Underlying
 
 /-! # Transition maps of the underlying quasi-coherent descent datum -/

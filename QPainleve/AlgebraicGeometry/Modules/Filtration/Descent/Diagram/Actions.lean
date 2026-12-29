@@ -37,7 +37,7 @@ open MonoidalCategory
 of pairwise overlaps even epimorphisms suffice for action compatibility. -/
 theorem localStructures_descent
     (ha : ∀ i, IsIso (algebraAtMap A (f i)).hom)
-    (he : ∀ i j, Epi (algebraAtMap A (coverOverlap f i j).val.1).hom) :
+    (he : ∀ i j, Epi (algebraAtMap A (Over.coverOverlap f i j).val.1).hom) :
     @HasDescentStructure Y.left J (fun i ↦ (T i).left) (fun i ↦ (f i).left) I G
       (algebraAt A Y).X (fun i ↦ (algebraAt A (T i)).X) (fun i ↦ (algebraAt A (T i)).mon)
       (fun i ↦ (algebraAtMap A (f i)).hom) _ (localStructures.{u, v, w} f P D hq)
@@ -45,7 +45,7 @@ theorem localStructures_descent
   refine @HasDescentStructure.mk _ _ _ _ _ _ _ _ _ _ _ _ ha
     ?_ (localStructures_steps.{u, v, w} f P D hq)
   intro i j
-  let z := coverOverlap f i j
+  let z := Over.coverOverlap f i j
   let p := pullback.fst (f i).left (f j).left
   let q := pullback.snd (f i).left (f j).left
   let U := Over.mk ((p ≫ (f i).left) ≫ Y.hom)

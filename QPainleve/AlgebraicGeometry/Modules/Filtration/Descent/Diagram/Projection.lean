@@ -35,11 +35,48 @@ def underlyingSheaves : P.fullsubcategory ⟶ overDiagram (Over.forget B) :=
   forgetLabelsOfProperty.{max u v w + 1, max u v w, v, w} A P ≫
     Pseudofunctor.MonoidFamily.forget.{max u v w + 1, max u v w} A
 
-@[simp] theorem underlyingSheaves_obj (M : P.Obj (O Y)) :
-    ((underlyingSheaves.{u,v,w} P).app (O Y)).toFunctor.obj M = M.obj.W.X := by
+theorem underlyingSheaves_app_toFunctor (Y : Over B) :
+    ((underlyingSheaves.{u,v,w} P).app (O Y)).toFunctor =
+      ((P.prop (O Y)).ι ⋙ Labelled.forget) ⋙ Mod.forget (A.obj (O Y)).X := by
   unfold underlyingSheaves
   erw [Pseudofunctor.StrongTrans.comp_app, Cat.Hom.comp_toFunctor,
     forgetLabelsOfProperty_app_toFunctor, forget_app_toFunctor]
+  rfl
+
+@[simp] theorem underlyingSheaves_obj (M : P.Obj (O Y)) :
+    ((underlyingSheaves.{u,v,w} P).app (O Y)).toFunctor.obj M = M.obj.W.X :=
+  Functor.congr_obj (underlyingSheaves_app_toFunctor.{u,v,w} P Y) M
+
+@[simp] theorem underlyingSheaves_map {M N : P.Obj (O Y)} (a : M ⟶ N) :
+    ((underlyingSheaves.{u,v,w} P).app (O Y)).toFunctor.map a =
+      eqToHom (underlyingSheaves_obj.{u,v,w} P M) ≫ a.hom.iso.hom.hom ≫
+        eqToHom (underlyingSheaves_obj.{u,v,w} P N).symm := by
+  exact Functor.congr_hom (underlyingSheaves_app_toFunctor.{u,v,w} P Y) a
+
+@[simp] theorem underlyingSheaves_naturality_hom_app {X : Over B} (g : X ⟶ Y)
+    (M : P.Obj (O Y)) :
+    ((underlyingSheaves.{u,v,w} P).naturality g.op.toLoc).hom.toNatTrans.app M =
+      eqToHom (by
+        rw [Cat.Hom.comp_toFunctor, Cat.Hom.comp_toFunctor]
+        erw [underlyingSheaves_app_toFunctor.{u,v,w}, underlyingSheaves_app_toFunctor.{u,v,w}]
+        rfl) := by
+  unfold underlyingSheaves
+  erw [Pseudofunctor.StrongTrans.comp_naturality_hom_app,
+    forgetLabelsOfProperty_naturality_hom_app, forget_naturality_hom_app,
+    eqToHom_map, eqToHom_trans]
+  rfl
+
+@[simp] theorem underlyingSheaves_naturality_inv_app {X : Over B} (g : X ⟶ Y)
+    (M : P.Obj (O Y)) :
+    ((underlyingSheaves.{u,v,w} P).naturality g.op.toLoc).inv.toNatTrans.app M =
+      eqToHom (by
+        rw [Cat.Hom.comp_toFunctor, Cat.Hom.comp_toFunctor]
+        erw [underlyingSheaves_app_toFunctor.{u,v,w}, underlyingSheaves_app_toFunctor.{u,v,w}]
+        rfl) := by
+  unfold underlyingSheaves
+  erw [Pseudofunctor.StrongTrans.comp_naturality_inv_app,
+    forgetLabelsOfProperty_naturality_inv_app, forget_naturality_inv_app,
+    eqToHom_map, eqToHom_trans]
   rfl
 
 /-- On any common test scheme the projection retains the forward sheaf

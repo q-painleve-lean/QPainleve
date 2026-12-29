@@ -31,8 +31,8 @@ variable {B : Scheme.{max u v}}
 /-- For effective descent, the ray normalizations on the cover can differ
 by arbitrary units, with no choice or cocycle condition on these units. -/
 theorem ordered_isStack
-    (ha : ∀ {X Y : Over B} (f : X ⟶ Y), IsIso (algebraAtMap A f).hom)
-    (hu : ∀ {X Y : Over B} (f : X ⟶ Y) i, ∃ a : Γ((Over.forget B).obj X, ⊤)ˣ,
+    (ha : ∀ {X Y : Over B} (f : X ⟶ Y) [Flat f.left], IsIso (algebraAtMap A f).hom)
+    (hu : ∀ {X Y : Over B} (f : X ⟶ Y) [Flat f.left] i, ∃ a : Γ((Over.forget B).obj X, ⊤)ˣ,
       E.sectionMap X i ≫ (algebraAtMap A f).hom =
         globalSectionsSmul _ ↑a ≫ ε (pullback ((Over.forget B).map f)) ≫
           (pullback ((Over.forget B).map f)).map (E.sectionMap Y i) ∧

@@ -9,6 +9,8 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Hom
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Diagram.Projection
 public import QPainleve.CategoryTheory.Sites.Descent.Morphism
 
+import Mathlib.CategoryTheory.Sites.Descent.Precoverage
+
 /-! # The fpqc prestack of labelled modules -/
 
 public noncomputable section
@@ -49,19 +51,20 @@ theorem labelled_bijective_toDescentData_map
       (P.prop (O Y)) Q h M N he hf hq (fun i ↦ a.hom i) ha
 
 /-- A pullback-stable class of labelled quasi-coherent modules is a prestack
-for the fpqc topology. The scalar algebra comparisons need only be epic. -/
+for the fpqc topology. The scalar algebra comparisons need only be epic on flat maps. -/
 theorem labelled_isPrestack
-    (he : ∀ {X Y : Over B} (g : X ⟶ Y), Epi (algebraAtMap A g).hom)
+    (he : ∀ {X Y : Over B} (g : X ⟶ Y) [Flat g.left], Epi (algebraAtMap A g).hom)
     (hq : ∀ (X : Over B) (M : P.Obj (O X)), M.obj.W.X.IsQuasicoherent) :
     P.fullsubcategory.IsPrestack (Scheme.fpqcTopology.over B) := by
-  refine Pseudofunctor.IsPrestack.of_isPrestackFor fun X R hR ↦ ?_
-  rw [← Presieve.ofArrows_category R.arrows,
-    Pseudofunctor.isPrestackFor_ofArrows_iff, Functor.FullyFaithful.nonempty_iff_map_bijective]
+  rw [over_toGrothendieck_eq_toGrothendieck_comap_forget]
+  refine Pseudofunctor.IsPrestack.of_precoverage fun X R hR ↦ ?_
+  obtain ⟨J, T, f, rfl⟩ := R.exists_eq_ofArrows
+  rw [Precoverage.mem_comap_iff, Presieve.map_ofArrows] at hR
+  have hflat : ∀ i, Flat (f i).left := ((ofArrows_mem_precoverage_iff _).mp hR.2).2
+  rw [Pseudofunctor.isPrestackFor_ofArrows_iff, Functor.FullyFaithful.nonempty_iff_map_bijective]
   intro M N
   have := hq X N
-  refine labelled_bijective_toDescentData_map.{u,v,w} _ P (fun _ ↦ he _) ?_ M N
-  rw [← Sieve.ofArrows_category R, GrothendieckTopology.mem_over_iff,
-    Sieve.overEquiv_ofArrows] at hR
-  exact hR
+  exact labelled_bijective_toDescentData_map.{u,v,w} f P (fun i ↦ @he _ _ (f i) (hflat i))
+    (Precoverage.generate_mem_toGrothendieck hR) M N
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
