@@ -53,7 +53,7 @@ theorem isZero_homology_iff_subsingleton_hom_from_skyscraperResidueField
     [((homologyFunctor _ a).obj K).IsFiniteType]
     (hs : ((homologyFunctor _ a).obj K).stalkSupport ⊆ closedPoints X) :
     IsZero ((homologyFunctor _ a).obj K) ↔
-      ∀ x : X, IsClosed ({x} : Set X) →
+      ∀ x ∈ ((homologyFunctor _ a).obj K).stalkSupport,
         Subsingleton ((singleFunctor _ a).obj (skyscraperResidueField x) ⟶ K) := by
   let M := (homologyFunctor X.Modules a).obj K
   constructor
@@ -63,7 +63,8 @@ theorem isZero_homology_iff_subsingleton_hom_from_skyscraperResidueField
     apply (isZero_iff_forall_subsingleton_stalk M).mpr
     intro x
     by_contra! hne
-    have hx : IsClosed ({x} : Set X) := hs (mem_stalkSupport.mpr hne)
+    have hxs : x ∈ M.stalkSupport := mem_stalkSupport.mpr hne
+    have hx : IsClosed ({x} : Set X) := hs hxs
     have hlen : IsFiniteLength (X.presheaf.stalk x) (M.presheaf.stalk x) := by
       apply M.isFiniteLength_stalk_of_forall_specializes
       intro y hy he
@@ -73,7 +74,7 @@ theorem isZero_homology_iff_subsingleton_hom_from_skyscraperResidueField
       (isFiniteLength_iff_isNoetherian_isArtinian.mp hlen).2
     have hz := (ModuleCat.isZero_iff_subsingleton_hom_residueField
       ((linearStalkFunctor x).obj M)).mpr
-      ((subsingleton_hom_from_skyscraperResidueField_iff_of_isGE hx a).mp (h x hx))
+      ((subsingleton_hom_from_skyscraperResidueField_iff_of_isGE hx a).mp (h x hxs))
     exact not_nontrivial_iff_subsingleton.mpr (ModuleCat.isZero_iff_subsingleton.mp hz) hne
 
 end AlgebraicGeometry.Scheme.Modules

@@ -23,12 +23,12 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
 variable [IsLocallyNoetherian X] {K : DerivedCategory X.Modules}
 
 /-- If cohomology below degree `b` is coherent and supported on closed points,
-its vanishing can be tested by maps from point sheaves in those degrees. -/
+its vanishing can be tested by maps from point sheaves on the support in each degree. -/
 theorem isGE_iff_subsingleton_hom_from_skyscraperResidueField (a b : ℤ)
     [K.IsGE a] (hq : ∀ i ∈ Set.Ico a b, ((homologyFunctor _ i).obj K).IsQuasicoherent)
     (hf : ∀ i ∈ Set.Ico a b, ((homologyFunctor _ i).obj K).IsFiniteType)
     (hs : ∀ i ∈ Set.Ico a b, ((homologyFunctor _ i).obj K).stalkSupport ⊆ closedPoints X) :
-    K.IsGE b ↔ ∀ i ∈ Set.Ico a b, ∀ x : X, IsClosed ({x} : Set X) →
+    K.IsGE b ↔ ∀ i ∈ Set.Ico a b, ∀ x ∈ ((homologyFunctor _ i).obj K).stalkSupport,
       Subsingleton ((singleFunctor _ i).obj (skyscraperResidueField x) ⟶ K) := by
   constructor
   · intro hb i hi x _
