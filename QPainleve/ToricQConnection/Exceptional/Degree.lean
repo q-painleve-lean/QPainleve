@@ -10,9 +10,9 @@ public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.ExceptionalDegree
 /-!
 # Integral shifts of exceptional degrees
 
-For a shifted class orthogonal to the strict boundary, a weighted degree bound
-controls the shift. Agreement with the shift on all exceptional degrees detects
-vanishing of the original boundary-orthogonal class.
+For a shifted class orthogonal to the strict boundary, the weighted sum of
+exceptional degrees is affine in the shift. Agreement with the shift on all
+exceptional degrees detects vanishing of the original boundary-orthogonal class.
 -/
 
 public noncomputable section
@@ -65,18 +65,6 @@ theorem dotProduct_mapDomain_exceptional_eq_add_mul [Fintype Φ.Ray]
       ⟪P(H a), C⟫ + χ * ⟪P(H a), δ⟫ := by
   rw [← classIntersectionNumber_pullback_eq_dotProduct k hΦ hc b s c _ hy,
     ← hQ, LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_right, hQ, hQ]
-
-/-- Below a nonnegative reference degree a nonnegative base contribution forces a
-nonpositive integral shift. -/
-theorem shift_nonpos_of_dotProduct_lt_classIntersectionNumber_pullback [Fintype Φ.Ray]
-    (C δ : Pic Y) {χ : ℤ} (hy : ∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0)
-    {a : Φ.Ray → ℤ} (href : 0 ≤ ⟪P(H a), δ⟫)
-    (hbase : 0 ≤ ⟪P(H a), C⟫)
-    (hlt : a ⬝ᵥ mapDomain s (degE(C + χ • δ)) < ⟪P(H a), δ⟫) : χ ≤ 0 := by
-  rw [dotProduct_mapDomain_exceptional_eq_add_mul k hΦ hc b s c C δ χ hy] at hlt
-  by_contra! hχ
-  exact hlt.not_ge ((le_mul_of_one_le_left href (show 1 ≤ χ by omega)).trans
-    (le_add_of_nonneg_left hbase))
 
 end
 
