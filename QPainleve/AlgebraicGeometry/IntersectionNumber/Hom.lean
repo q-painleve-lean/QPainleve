@@ -41,6 +41,7 @@ lemma intersectionNumberHomOfDimLEOne_apply (a : Additive (LineBundleClass X)) :
 
 include hC in
 /-- Duality reverses the degree even when the curve is reducible. -/
+@[simp]
 theorem intersectionNumber_inv_of_topologicalKrullDim_le_one (a : LineBundleClass X) :
     intersectionNumber k i a⁻¹ = -intersectionNumber k i a := by
   simpa only [intersectionNumberHomOfDimLEOne_apply, toMul_neg, toMul_ofMul] using
