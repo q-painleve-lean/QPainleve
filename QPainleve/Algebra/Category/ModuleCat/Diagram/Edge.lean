@@ -7,28 +7,13 @@ module
 
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
-/-! # Injective edges in subdiagrams and quotients -/
+/-! # Injective edges in quotient diagrams -/
 
 public section
 
 open LinearMap
 
 universe u
-
-namespace CategoryTheory.NatTrans
-
-variable {J R : Type*} [Category* J] [Ring R] {X Y : J ⥤ ModuleCat.{u} R} (f : Y ⟶ X)
-
-/-- An injective arrow of a module diagram restricts to an injective arrow of a subdiagram. -/
-theorem injective_map_of_mono {k l : J} (a : k ⟶ l) [Mono (f.app k)]
-    (h : Function.Injective (X.map a).hom) :
-    Function.Injective (Y.map a).hom := by
-  apply Function.Injective.of_comp (f := (f.app l).hom)
-  change Function.Injective ((f.app l).hom ∘ₗ (Y.map a).hom)
-  rw [← ModuleCat.hom_comp, f.naturality, ModuleCat.hom_comp]
-  exact h.comp ((ModuleCat.mono_iff_injective (f.app k)).mp inferInstance)
-
-end CategoryTheory.NatTrans
 
 namespace CategoryTheory.ShortComplex.ShortExact
 

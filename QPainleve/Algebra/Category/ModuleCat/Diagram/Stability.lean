@@ -7,7 +7,8 @@ module
 
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Intersection
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Saturation
-import QPainleve.Algebra.Category.ModuleCat.Diagram.Edge
+import QPainleve.CategoryTheory.NatTrans.Mono
+import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
 /-!
@@ -75,15 +76,17 @@ theorem isIndexStable_iff_forall_mono
         (∀ ⦃k l : J⦄ (a : k ⟶ l), D a →
           range (i.app k).hom = (range (i.app l).hom).comap (X.map a).hom) →
         FiniteDimensional K ((ι → Z.obj w) ⧸ range (G Z)) → (G Z).index ≤ 0 := by
+  have (l : ι) : Mono (X.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
   constructor
   · intro hs
     refine ⟨hs.finiteDefects, ?_⟩
     intro Z i hi hn _ hc
     exact hs.index_gluingDifference_nonpos ((ModuleCat.mono_iff_injective (i.app w)).mp
       inferInstance)
-      i.range_app_mem_invtSubmodule (fun l ↦ LinearMap.range_le_comap_range_of_comp_eq
+      (fun g ↦ (i.range_app_le_iInf_comap (w := w) le_rfl w).trans (iInf_le _ g))
+      (fun l ↦ LinearMap.range_le_comap_range_of_comp_eq
         (congrArg ModuleCat.Hom.hom (i.naturality (p l))))
-      (fun l ↦ i.injective_map_of_mono (p l) (hq l)) hn
+      (fun l ↦ (ModuleCat.mono_iff_injective _).mp (i.mono_map_of_mono_app (p l))) hn
   · rintro ⟨hf, ht⟩
     rw [isIndexStable_iff]
     intro S hb hs hv
@@ -93,7 +96,8 @@ theorem isIndexStable_iff_forall_mono
       hs' _ _ (p l) (hp l)
     obtain ⟨-, hcz, hi'⟩ :=
       X.finiteDimensional_and_index_gluingDifference_of_saturated p i
-        (fun l ↦ i.injective_map_of_mono (p l) (hq l)) hu S he
+        (fun l ↦ (ModuleCat.mono_iff_injective _).mp (i.mono_map_of_mono_app (p l)))
+        hu S he
     have hn : ¬ Surjective (i.app w).hom := fun h ↦ hs (he.symm.trans (range_eq_top.mpr h))
     exact ⟨hk, hc, hi'.symm.trans_le
       (ht Z i hi hn (fun _ _ a ha ↦ hs' _ _ a (hd a ha)) hcz)⟩

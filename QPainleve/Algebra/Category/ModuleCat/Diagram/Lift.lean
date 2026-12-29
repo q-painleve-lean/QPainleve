@@ -9,6 +9,7 @@ public import QPainleve.Algebra.Category.ModuleCat.Diagram.Stability
 public import QPainleve.Algebra.Homology.ShortComplex.ModuleCat.Index
 import QPainleve.Algebra.Category.ModuleCat.Diagram.Edge
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
+import QPainleve.CategoryTheory.NatTrans.Mono
 import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
 /-!
@@ -68,8 +69,9 @@ theorem exists_shortExact_of_invariant
   obtain ⟨Y, i, hi, he, hs, hmax⟩ := (X.invariant_iff_exists_saturated_subdiagram S).mp hv
   have := (Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hq)).mp hker
   have := finiteDimensional_ker_pi_mkQ_comap P S.injective_subtype
+  have (l : ι) : Mono (X.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
   obtain ⟨hk, hc, hy⟩ := X.finiteDimensional_and_index_gluingDifference_of_saturated p i
-    (fun l ↦ i.injective_map_of_mono (p l) (hq l))
+    (fun l ↦ (ModuleCat.mono_iff_injective _).mp (i.mono_map_of_mono_app (p l)))
     (fun l ↦ hs _ _ (p l) (hp l)) S he
   let T := ShortComplex.cokernelSequence i
   have ht : T.ShortExact := TauCeti.cokernelSequence_shortExact i
