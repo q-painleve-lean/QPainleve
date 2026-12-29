@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Euler
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Flag
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
@@ -68,29 +67,17 @@ theorem exists_exceptionalFlag_degree_alongBoundary
   obtain ⟨E, h, hres, hdisj⟩ := exists_isExceptionalFlag_alongBoundary σ i J he
   refine ⟨E, h, hres, hdisj, ?_⟩
   intro L d hL l
-  obtain ⟨a, ha⟩ := (ht.bijective_picardHom f).surjective (Additive.ofMul L)
-  have heq : (T.picardHom a).toMul = L := congrArg Additive.toMul ha
   have hnum (j : Fin (m + 1)) :
-      Chow.classIntersectionNumber k M.1 (T.picardHom a).toMul (T.exceptionalClass (σ j)) -
+      Chow.classIntersectionNumber k M.1 L (T.exceptionalClass (σ j)) -
         (hr.centreResidueDegree k (σ j) : ℤ) = d - 1 := by
-    rw [heq, hL, hr.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one]
-  have hi := h.intersectionNumber_residual_mul_exceptionalTail k hr hd.le a hnum l
-  rw [heq] at hi
+    rw [hL, hr.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one]
+  have hi := h.intersectionNumber_residual_mul_exceptionalTail k hr hd.le L hnum l
   refine ⟨?_, hi, ?_⟩
   · have : (E l).subscheme.IsProjectiveOver k :=
       Scheme.IsProjectiveOver.of_isClosedImmersion k (E l).subschemeι
-    have hdim : topologicalKrullDim (E l).subscheme < 2 :=
-      ((h.cartier l).topologicalKrullDim_subscheme_le (d := 1) hd.le).trans_lt (by norm_num)
-    by_cases hl : l = 0
-    · subst l
-      have heuler := hr.eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber
-        k (h.cartier 0) hdim (h.class_eq 0) a
-      rw [heq] at heuler
-      exact heuler.trans (hL 0)
-    have heuler := hr.eulerCharBelow_pullback_mul_exceptionalTail k (h.cartier l) hdim
-      (σ.strictMono (lt_of_le_of_ne (Fin.zero_le l) (Ne.symm hl))).le (h.class_eq l) a
-    rw [← hr.classIntersectionNumber_picardHom_exceptionalClass k a, heq] at heuler
-    exact heuler.trans (hL l)
+    exact (hr.eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber k
+      (h.cartier l) ((h.cartier l).topologicalKrullDim_subscheme_le (d := 1) hd.le)
+      (σ.monotone (Fin.zero_le l)) (h.class_eq l) L).trans (hL l)
   · rw [h.eulerCharBelow_residual_eq_intersectionNumber_add k hr hd.le, hi,
       hr.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one]
     split <;> simp
