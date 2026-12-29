@@ -105,7 +105,6 @@ theorem isIntermediate_of_isRegularLocalRing
 a point and degree minus one is torsion. The object lies in the ordinary
 heart exactly when the divisor of degree minus one vanishes. -/
 theorem mem_heart_iff_torsionDivisorOrZero_eq_zero_of_isRegularLocalRing
-    (hX : ∀ x : X, Order.coheight x ≤ 2)
     {Y : C} (hY : v.heart Y) (hK : isPerfect X (F.obj Y))
     (hd : ∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport (F.obj Y) →
       IsRegularLocalRing (X.presheaf.stalk x) ∧ ringKrullDim (X.presheaf.stalk x) ≤ 2)
@@ -117,7 +116,7 @@ theorem mem_heart_iff_torsionDivisorOrZero_eq_zero_of_isRegularLocalRing
   have h := fun x hx hxK ↦ F.subsingleton_hom_shift_of_heart v hY (hp x hx hxK)
   rw [t.mem_heart_iff, F.isLE_iff_isLE_obj t DerivedCategory.TStructure.t,
     F.isGE_iff_isGE_obj t DerivedCategory.TStructure.t,
-    ← isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_isRegularLocalRing hX hK hd hs ht
+    ← isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_isRegularLocalRing hK hd hs ht
       (fun x hx hxK n hn ↦ (h x hx hxK n hn).2)]
   have hu := (isLE_iff_subsingleton_hom_skyscraperResidueField_shift hK 0).mpr
     (fun x hx hxK n hn ↦ (h x hx hxK n (by simpa using hn)).1)

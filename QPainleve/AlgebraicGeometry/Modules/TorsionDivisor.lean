@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Exact
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Basic
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Stalk.FiniteLength
 import TauCeti.AlgebraicGeometry.WeilDivisor.FiniteSum
-import TauCeti.Topology.KrullDimension.Basic
+import QPainleve.Topology.KrullDimension
 
 /-!
 # The divisor of a torsion sheaf
@@ -106,26 +106,28 @@ theorem torsionDivisor_eq_zero_iff :
     rw [p.property] at this
     exact absurd this (by norm_num)
 
-/-- On a scheme of dimension at most two, a torsion sheaf with zero divisor
-is supported on closed points. -/
-theorem stalkSupport_subset_closedPoints_of_torsionDivisor_eq_zero (hX : ∀ x : X, coheight x ≤ 2)
-    (h : M.torsionDivisor hM = 0) : M.stalkSupport ⊆ closedPoints X := by
-  intro x hx
-  exact TauCeti.isClosed_singleton_of_forall_coheight_le_of_coheight_eq (n := 2) hX
-    (le_antisymm (hX x) ((M.torsionDivisor_eq_zero_iff hM).mp h x hx))
+/-- If the closed points of its support have codimension at most two,
+a torsion sheaf with zero divisor is supported on closed points. -/
+theorem stalkSupport_subset_closedPoints_of_torsionDivisor_eq_zero
+    (hX : ∀ x : X, IsClosed ({x} : Set X) → x ∈ M.stalkSupport → coheight x ≤ 2)
+    (h : M.torsionDivisor hM = 0) : M.stalkSupport ⊆ closedPoints X :=
+  M.isClosed_stalkSupport.subset_closedPoints_of_coheight (n := 2)
+    ((M.torsionDivisor_eq_zero_iff hM).mp h) hX
 
-/-- On a scheme of dimension at most two, a torsion sheaf with zero divisor
-is supported on finitely many closed points. -/
-theorem finite_stalkSupport_of_torsionDivisor_eq_zero (hX : ∀ x : X, coheight x ≤ 2)
+/-- If the closed points of its support have codimension at most two,
+a torsion sheaf with zero divisor is supported on finitely many closed points. -/
+theorem finite_stalkSupport_of_torsionDivisor_eq_zero
+    (hX : ∀ x : X, IsClosed ({x} : Set X) → x ∈ M.stalkSupport → coheight x ≤ 2)
     (h : M.torsionDivisor hM = 0) : M.stalkSupport.Finite :=
   M.isClosed_stalkSupport.finite_of_subset_closedPoints
     (M.stalkSupport_subset_closedPoints_of_torsionDivisor_eq_zero hM hX h)
 
 /-- A coherent torsion sheaf receiving no maps from coherent sheaves
-supported on closed points is detected by its divisor in dimension at most two. -/
+supported on closed points is detected by its divisor if the closed points
+of its support have codimension at most two. -/
 theorem isZero_iff_torsionDivisor_eq_zero_of_subsingleton_hom
-    (hX : ∀ x : X, coheight x ≤ 2)
     (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
+    (hX : ∀ x : X, IsClosed ({x} : Set X) → x ∈ M.stalkSupport → coheight x ≤ 2)
     (ht : genericPoint X ∉ M.stalkSupport)
     (h : ∀ (N : X.Modules) [N.IsQuasicoherent] [N.IsFiniteType],
       N.stalkSupport ⊆ closedPoints X → Subsingleton (N ⟶ M)) :
