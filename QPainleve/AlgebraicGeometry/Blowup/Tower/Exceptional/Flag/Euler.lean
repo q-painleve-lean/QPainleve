@@ -133,22 +133,18 @@ theorem eulerCharBelow_total_mul_exceptionalTail (L : LineBundleClass Y)
   exact ht.eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber k
     (h.cartier j) hd hi (h.class_eq j) L
 
-/-- The twisted degree vanishes when successive corrected pairings agree.
-At the last factor it equals the corrected pairing itself. -/
+/-- The twisted degree is the difference of successive total pairings corrected
+by their residue degrees. The last component has the final corrected pairing. -/
 theorem intersectionNumber_residual_mul_exceptionalTail (L : LineBundleClass Y) (l : Fin (m + 1))
-    {i : Fin n} (hi : i ≤ σ l) {c : ℤ}
-    (hl : l = Fin.last m → Chow.classIntersectionNumber k Y L
-      (T.exceptionalClass (σ l)) - δ l = c)
-    (ha : ∀ j : Fin m, l = j.castSucc →
-      Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.castSucc)) -
-        δ j.castSucc =
-      Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.succ)) -
-        δ j.succ)
+    {i : Fin n} (hi : i ≤ σ l)
     (hd : topologicalKrullDim (D l).subscheme ≤ 1) :
+    let p := fun j ↦ Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j)) -
+      δ j
     intersectionNumber k (D l).subschemeι (L * T.exceptionalTail i) =
-      if l = Fin.last m then c else 0 :=
+      Fin.lastCases (motive := fun _ ↦ ℤ) (p (Fin.last m))
+        (fun j ↦ p j.castSucc - p j.succ) l :=
   ht.intersectionNumber_mul_exceptionalTail_chain k σ (residualFactors E)
     (isEffectiveCartier_residualFactors h.cartier h.mono) h.class_residual_castSucc
-    h.class_residual_last L l hi hl ha hd
+    h.class_residual_last L l hi hd
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag

@@ -58,10 +58,8 @@ theorem eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber
   simpa only [intersectionNumber_def, eulerDegree_eq_eulerCharBelow_sub, hz, zero_sub,
     ← sub_eq_add_neg, sub_left_inj] using ha
 
-/-- Suppose the components have the successive difference classes and the
-last total class of a chain of blowups. If intersection minus residue degree
-is constant along the chain, the twist has that degree on the last component
-and degree zero on the others. The indices may skip blowups away from the chain. -/
+/-- The twisted degree is the difference of successive total pairings corrected
+by their residue degrees. The last component has the final corrected pairing. -/
 theorem intersectionNumber_mul_exceptionalTail_chain
     {m : ℕ} (σ : Fin (m + 1) ↪o Fin n)
     (D : Fin (m + 1) → Y.IdealSheafData) (hD : ∀ l, (D l).IsEffectiveCartier)
@@ -69,19 +67,16 @@ theorem intersectionNumber_mul_exceptionalTail_chain
       T.exceptionalClass (σ l.castSucc) / T.exceptionalClass (σ l.succ))
     (hlast : (mk (hD (Fin.last m)).toInvertibleSheaf)⁻¹ = T.exceptionalClass (σ (Fin.last m)))
     (L : LineBundleClass Y) (l : Fin (m + 1))
-    {i : Fin n} (hi : i ≤ σ l) {c : ℤ}
-    (hl : l = Fin.last m → Chow.classIntersectionNumber k Y L
-      (T.exceptionalClass (σ l)) - (hT.centreResidueDegree k (σ l) : ℤ) = c)
-    (ha : ∀ j : Fin m, l = j.castSucc →
-      Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.castSucc)) -
-        (hT.centreResidueDegree k (σ j.castSucc) : ℤ) =
-      Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.succ)) -
-        (hT.centreResidueDegree k (σ j.succ) : ℤ))
+    {i : Fin n} (hi : i ≤ σ l)
     (hd : topologicalKrullDim (D l).subscheme ≤ 1) :
+    let p := fun j ↦ Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j)) -
+      (hT.centreResidueDegree k (σ j) : ℤ)
     intersectionNumber k (D l).subschemeι (L * T.exceptionalTail i) =
-      if l = Fin.last m then c else 0 := by
+      Fin.lastCases (motive := fun _ ↦ ℤ) (p (Fin.last m))
+        (fun j ↦ p j.castSucc - p j.succ) l := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have := T.toBase.isProper_over (Spec (.of k))
+  dsimp only
   rw [intersectionNumber_mul_of_topologicalKrullDim_le_one k hd]
   induction l using Fin.lastCases with
   | last =>
@@ -89,7 +84,7 @@ theorem intersectionNumber_mul_exceptionalTail_chain
       (hd.trans_lt (by decide)) hi hlast 0
     simp only [map_zero, toMul_zero, one_mul, Prod.snd_zero, Pi.zero_apply] at ht
     rw [← Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k (hD _) hd,
-      hlast, ht, ite_eq_left rfl, ← hl rfl]
+      hlast, ht, Fin.lastCases_last]
     ring
   | cast j =>
     have he := Chow.classIntersectionNumber_sub_of_div_eq_inv_mk k (hD _) hd (hstep j).symm L
@@ -97,8 +92,8 @@ theorem intersectionNumber_mul_exceptionalTail_chain
       (hd.trans_lt (by decide)) hi (hi.trans (σ.monotone j.castSucc_lt_succ.le))
       (σ.strictMono j.castSucc_lt_succ).ne (hstep j) 0
     simp only [map_zero, toMul_zero, one_mul, Prod.snd_zero, Pi.zero_apply] at ht
-    rw [← he, ht, ite_eq_right j.castSucc_ne_last]
-    linear_combination ha j rfl
+    rw [← he, ht, Fin.lastCases_castSucc]
+    ring
 
 end IsRegularPointTower
 

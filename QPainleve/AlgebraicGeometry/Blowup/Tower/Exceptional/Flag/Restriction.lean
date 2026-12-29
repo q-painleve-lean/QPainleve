@@ -57,10 +57,11 @@ theorem treeDegree_and_bijective_restriction_mul_exceptionalTail
   have hdeg (j) (hj : i ≤ j) :
       intersectionNumber k (D j).subschemeι (LineBundleClass.mk N) = r j := by
     rw [hN, h.intersectionNumber_residual_mul_exceptionalTail k ht L j
-      (hl.trans (σ.monotone hj)) (fun _ ↦ H j hj) (by
-        rintro a rfl
-        exact (H _ hj).trans (H _ (hj.trans a.castSucc_le_succ)).symm) (hd j hj)]
-    simp [r]
+      (hl.trans (σ.monotone hj)) (hd j hj)]
+    induction j using Fin.lastCases with
+    | last => simp [r, H _ hj]
+    | cast a =>
+      simp [r, H _ hj, H _ (hj.trans a.castSucc_le_succ), a.castSucc_ne_last]
   constructor
   · simpa [r, Fin.le_last] using h.hasNonnegativeTreeDegree k ht i e N r hdeg
   intro j hij

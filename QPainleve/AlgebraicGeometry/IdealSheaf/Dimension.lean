@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Product
-import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+import TauCeti.AlgebraicGeometry.Scheme.KrullDimension
 import TauCeti.Topology.KrullDimension.ClosedCover
 
 /-! # Dimension of a union of closed subschemes -/
@@ -24,8 +24,7 @@ variable {X : Scheme}
   have H (K : X.IdealSheafData) :
       topologicalKrullDim K.subscheme = topologicalKrullDim (closure (K.support : Set X)) := by
     rw [K.support.isClosed.closure_eq, ← K.range_subschemeι]
-    exact K.subschemeι.isClosedEmbedding.isEmbedding.toHomeomorph.isHomeomorph
-      |>.topologicalKrullDim_eq
+    exact (TauCeti.AlgebraicGeometry.topologicalKrullDim_range_of_isPreimmersion K.subschemeι).symm
   rw [H, H I, H J, support_inf, TopologicalSpace.Closeds.coe_sup, Set.union_eq_iUnion,
     TauCeti.topologicalKrullDim_closure_iUnion_of_finite, iSup_bool_eq]
   rfl
