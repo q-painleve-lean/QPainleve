@@ -70,7 +70,7 @@ include h
 
 /-- Morphisms from the untwisted line to its twist by the tree sheaf
 are concentrated in degree zero and have dimension one plus the total degree. -/
-theorem hom_single_tensor_tree :
+theorem finite_and_finrank_hom_and_subsingleton_hom_shift :
     Module.Finite k (B ⟶ Q) ∧ Module.finrank k (B ⟶ Q) = d + 1 ∧
     ∀ j : ℤ, j ≠ 0 → Subsingleton (B ⟶ (Q)⟦j⟧) := by
   let e := (tensorWithSectionEquiv k D.obj M).trans

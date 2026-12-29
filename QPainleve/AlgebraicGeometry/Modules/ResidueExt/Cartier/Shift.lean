@@ -39,7 +39,8 @@ include hp hd hx
 
 /-- The two adjacent degrees for a Cartier equation. On the support
 each is a copy of the residue field and away from it both vanish. -/
-theorem hom_shift_skyscraperResidueField_cartier
+theorem
+    finite_and_finrank_eq_and_subsingleton_hom_shift_of_stalkEquiv_quotSpanSingleton
     (e : M.presheaf.stalk p ≃ₗ[R] (R ⧸ Ideal.span {x}))
     [Module.Finite k (IsLocalRing.ResidueField R)] :
     Module.Finite k (P ⟶ (Q)⟦(n : ℤ)⟧) ∧
