@@ -75,6 +75,29 @@ theorem vertexSubobject_le_pullback (S : Subobject X) {j k : J} (f : j ⟶ k) :
   exact Subobject.mk_le_mk_of_comm (pullback.lift _ _ (S.arrow.hom.naturality f))
     (pullback.lift_snd _ _ _)
 
+variable {Y : P.FullSubcategory} (f : Y ⟶ X) [Mono f] {w j : J}
+
+/-- A cartesian square computes the value of the subobject at its source. -/
+theorem vertexSubobject_mk_eq_pullback (a : j ⟶ w)
+    (h : IsPullback (Y.obj.map a) (f.hom.app j) (f.hom.app w) (X.obj.map a)) :
+    X.vertexSubobject j (Subobject.mk f) =
+      (Subobject.pullback (X.obj.map a)).obj (X.vertexSubobject w (Subobject.mk f)) := by
+  have : Mono f.hom := P.ι.map_mono f
+  rw [vertexSubobject_mk, vertexSubobject_mk]
+  exact (Subobject.pullback_obj_mk h).symm
+
+/-- Containment in a cartesian subdiagram can be checked at a single vertex. -/
+theorem le_mk_iff_vertexSubobject_le
+    (h : ∀ k, ∃ a : k ⟶ w, IsPullback (Y.obj.map a) (f.hom.app k) (f.hom.app w) (X.obj.map a))
+    (S : Subobject X) :
+    S ≤ Subobject.mk f ↔ X.vertexSubobject w S ≤ X.vertexSubobject w (Subobject.mk f) := by
+  refine ⟨fun hs ↦ (X.vertexSubobject w).monotone hs, fun hs ↦ ?_⟩
+  rw [le_iff_vertexSubobject_le]
+  intro k
+  obtain ⟨a, ha⟩ := h k
+  rw [vertexSubobject_mk_eq_pullback f a ha]
+  exact (vertexSubobject_le_pullback S a).trans ((Subobject.pullback _).monotone hs)
+
 end Evaluation
 
 section Intersection

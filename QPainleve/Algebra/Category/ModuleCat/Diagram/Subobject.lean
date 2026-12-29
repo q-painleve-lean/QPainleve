@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Defects
-public import QPainleve.CategoryTheory.ObjectProperty.Diagram.Greatest
+public import QPainleve.CategoryTheory.ObjectProperty.Diagram.Intersection
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Cartesian
 public import QPainleve.CategoryTheory.ObjectProperty.Subobject
 
