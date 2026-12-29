@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.EulerCharacteristic
+import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.ShortExact.LocallyConstantRank
 
 /-!
 # Intersection with a possibly reducible curve
@@ -33,7 +34,7 @@ theorem eulerDegree_mul_of_topologicalKrullDim_le_one (a b : LineBundleClass C) 
   obtain ⟨B, rfl⟩ := mk_surjective b
   have h := FiniteLocallyFreeSheaf.eulerCharBelow_tensor_eq_eulerDegree_det_add k hC
     ((InvertibleSheaf.toFiniteLocallyFree C).obj A) A.rank_toFiniteLocallyFree_apply B
-  rw [mk_eq_mk_iff.mpr ⟨(SheafOfModules.isInvertible C).ι.mapIso A.detToFiniteLocallyFreeIso⟩,
+  rw [mk_det_toFiniteLocallyFree A,
     Nat.cast_one, one_mul, ObjectProperty.ιOfLE_obj_obj] at h
   rw [← mk_tensorProduct, eulerDegree_mk, eulerDegree_mk k B,
     InvertibleSheaf.eulerDegree_def, InvertibleSheaf.eulerDegree_def k B, ← add_sub_assoc,
