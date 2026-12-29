@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Weighted
+import TauCeti.Algebra.BigOperators.Intervals
 
 /-! # The diagonal rank along finite increasing chains -/
 
@@ -45,13 +46,10 @@ theorem of_steps (h : HasDiagonalRank (fun i ↦ P i 0) r)
     rw [dite_eq_left hk, show (-j).toNat = (-(j + 1)).toNat + 1 by omega]
     exact hstep i ⟨_, hk⟩
   have hsum (i : ι) : ∑ j : Set.Ico (l i) (c i), a i j = ∑ j, d i j := by
-    let e : Fin (m i) → Set.Ico (l i) (c i) := fun j ↦
-      ⟨-(j.val : ℤ) - 1, by simp only [Set.mem_Ico, l, c]; omega⟩
-    symm
-    refine Fintype.sum_bijective e ?_ _ _ fun j ↦ by simp [e, a, j.isLt]
-    rw [Fintype.bijective_iff_injective_and_card]
-    refine ⟨fun j k he ↦ ?_, by simp [l, c]⟩
-    simpa [e, Fin.ext_iff] using he
+    unfold l c
+    rw [Finset.sum_set_coe (f := a i) _, Set.toFinset_Ico,
+      Finset.sum_Ico_neg_zero_eq_sum_range, ← Fin.sum_univ_eq_sum_range]
+    exact Finset.sum_congr rfl fun j _ ↦ by simp [a, j.isLt]
   have hr := HasDiagonalRank.of_le (F := F) (c := c) (l := l) h
     (fun i j hj hk ↦ (ht i j ⟨hj, hk⟩).1) (fun i ↦ by simp [l, c])
     (fun i j hj ↦ (ht i j hj).2.1) (fun i j hj ↦ (ht i j hj).2.2.1) a

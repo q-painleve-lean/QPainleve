@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Stage
-public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
-import QPainleve.RingTheory.Pure.Basic
+public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Step
+import QPainleve.LinearAlgebra.TensorProduct.Submodule
 
 /-!
 # Scalar flags on the images of the unrolled stages
@@ -54,29 +54,13 @@ theorem isScalarFlag_of_layers
       LinearMap.range (p j.val)) :
     Submodule.IsScalarFlag (T.baseChange S) (fun j ↦ algebraMap R S (a j)) r
       (P 0) (P m) (fun j ↦ P j.val) := by
-  have hf : Submodule.IsScalarFlag T a r (LinearMap.range (p 0)) (LinearMap.range (p m))
-      (fun j ↦ LinearMap.range (p j.val)) := by
-    refine Submodule.isScalarFlag_iff_forall_step.mpr ⟨rfl, rfl, fun j ↦ ?_⟩
-    obtain ⟨Z, g, β, hZ, hr⟩ := hL j
-    obtain ⟨hfin, hproj, hdim⟩ := homologyFiniteProjectiveOfRank_iff.mp hr
-    let f := Q.map (D.map (homOfLE (Nat.le_succ j.val)))
-    have he : Function.Exact ((H).map f).hom ((H).map g).hom :=
-      (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp
-        (HomologySequence.exact₂ _ hZ d)
-    have hcomp : (p (j.val + 1)) ∘ₗ ((H).map f).hom = p j.val := by
-      rw [← ModuleCat.hom_comp, ← CategoryTheory.Functor.map_comp,
-        show f ≫ (Q.map (c.ι.app (j.val + 1)) ≫ e.hom) = Q.map (c.ι.app j.val) ≫ e.hom from
-          ((Q.mapCocone c).extend e.hom).w (homOfLE (Nat.le_succ j.val))]
-    let E := he.rangeSubquotientEquiv (flatInDegree.surjective_layer ht h₀ j.val hZ)
-      (hc.isPure_stage e ht h₀ (j.val + 1)).injective hcomp
-    refine ⟨?_, Module.Finite.equiv E, Module.Projective.of_equiv E, ?_, ?_⟩
-    · change LinearMap.range (p j.val) ≤ LinearMap.range (p (j.val + 1))
-      rw [← hcomp]
-      exact range_comp_le_range _ _
-    · exact fun x ↦ (congrFun (Module.rankAtStalk_eq_of_equiv E) x).symm.trans (hdim x)
-    · rintro _ ⟨y, rfl⟩
-      exact hs j y
+  refine Submodule.isScalarFlag_iff_forall_step.mpr ⟨rfl, rfl, fun j ↦ ?_⟩
+  obtain ⟨hle, hf, hp, hr⟩ := hc.rankAtStalk_stageSubquotient_of_layer e ht h₀ j.val S (hL j)
+  refine ⟨hle, hf, hp, hr, ?_⟩
   simp only [range_baseChange]
-  exact hf.baseChange S fun _ ↦ (hc.isPure_stage e ht h₀ m).range_subtype.lTensor_injective S
+  intro x hx
+  refine Submodule.baseChange_apply_sub_smul_mem S (a j) ?_ hx
+  rintro _ ⟨y, rfl⟩
+  exact hs j y
 
 end CategoryTheory.Limits.IsColimit

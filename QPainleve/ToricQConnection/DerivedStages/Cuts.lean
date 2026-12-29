@@ -57,11 +57,11 @@ theorem hasDiagonalRank_of_layers {s : ℕ} (hΓr : homologyFiniteProjectiveOfRa
       (Q.map ((D i).map (homOfLE (Nat.le_succ j.val))))) :
     Submodule.HasDiagonalRank (fun i ↦ LinearMap.range ((p i (m i)).baseChange S))
       (s + ∑ i, ∑ j, r i j) := by
+  have hρ := trW_of_layers hc e ht 0
   refine Submodule.HasDiagonalRank.of_steps
     (P := fun i n ↦ LinearMap.range ((p i n).baseChange S))
-    (hasDiagonalRank_initial_of_layers hc e hT hl hΓ ht hr S hΓr) m r fun i j ↦ ?_
-  have hinit := (flatInDegree_torus_of_comparison hT hl hΓ
-    (trW_of_layers hc e ht 0)).2.1 i
+    (hasDiagonalRank_of_comparison hT hl hr hΓ hρ S hΓr) m r fun i j ↦ ?_
+  have hinit := (flatInDegree_torus_of_comparison hT hl hΓ hρ).2.1 i
   exact (hc i).rankAtStalk_stageSubquotient_of_layer (e i) (ht i) (hinit.isZero_homology _ (by lia))
     j.val S (hL i j)
 
