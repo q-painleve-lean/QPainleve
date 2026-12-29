@@ -9,6 +9,7 @@ public import QPainleve.ToricQConnection.Ray.Index
 public import QPainleve.Algebra.Module.LocalizedModule.Saturation
 public import QPainleve.Algebra.Module.LinearMap.CompFin
 import QPainleve.ToricQConnection.Ray.Localization
+import TauCeti.Algebra.Module.Submodule.Map
 
 /-! # Intersections with a torus subspace along a localized ray -/
 
@@ -114,12 +115,10 @@ theorem map_close_intersection :
     (P 0).map D.close.toLinearMap = P (Fin.last D.length) := by
   let := D.torusModule
   let := D.torusTower
-  rw [map_equiv_eq_comap_symm]
-  ext x
-  obtain ⟨y, rfl⟩ := D.close.surjective x
-  rw [mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, mem_intersection_iff,
-    mem_intersection_iff, vertexToTorus_zero, vertexToTorus_close]
-  exact ⟨fun h ↦ L.smul_mem _ h, hL _⟩
+  rw [Submodule.map_equiv_eq_iff]
+  intro y
+  rw [mem_intersection_iff, mem_intersection_iff, vertexToTorus_close, vertexToTorus_zero]
+  exact ⟨hL _, fun h ↦ L.smul_mem _ h⟩
 
 /-- The subray obtained by intersecting every vertex with a torus
 submodule closed under division by the normal parameter. -/
