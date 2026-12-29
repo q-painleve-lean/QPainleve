@@ -74,8 +74,8 @@ theorem rayDiagram_stable_iff_of_cover (hv : ∀ i, IsPrimitive (v i))
 /-- The stable essential image is local on every site of configurations
 whose generating covers are fppf covers on the underlying schemes. -/
 theorem rayDiagram_stable_isLocal (hv : ∀ i, IsPrimitive (v i))
-    {C : Type*} [Category* C] [Limits.HasPullbacks C]
-    (F : C ⥤ ∫ᶜ Ω) (K : Precoverage C) [K.IsStableUnderComposition]
+    {C : Type*} [Category* C]
+    (F : C ⥤ ∫ᶜ Ω) (K : Precoverage C) [K.HasPullbacks] [K.IsStableUnderComposition]
     [K.IsStableUnderBaseChange] [K.HasIsos]
     (hk : K ≤ fppfPrecoverage.comap (F ⋙ S)) :
     (F.op.toPseudofunctor.whiskerLeft ((D a).stableToOrdered (wt)

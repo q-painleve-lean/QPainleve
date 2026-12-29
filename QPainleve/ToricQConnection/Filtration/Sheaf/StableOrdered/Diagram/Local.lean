@@ -36,17 +36,7 @@ variable {B : Type*} [Category* B] (F : B ⥤ C)
 
 local notation "η" => F.op.toPseudofunctor.whiskerLeft (E.stableToOrdered w d)
 
-/-- Restricting the ordered problem along a test functor introduces no
-new identifications in the stable locus. -/
-theorem stableToOrdered_whisker_iff (Y : B) (M : E.Fibre w d (F.obj Y)) :
-    (η).essImageObjectProperty.prop ⟨op Y⟩ M ↔
-      (E.stableProperty w d).prop ⟨op (F.obj Y)⟩ M.obj := by
-  rw [Pseudofunctor.StrongTrans.essImageObjectProperty_prop]
-  have h := E.stableToOrdered_essImage_iff w d (F.obj Y) M
-  rw [Pseudofunctor.StrongTrans.essImageObjectProperty_prop] at h
-  exact h
-
-variable [Limits.HasPullbacks B] (K : Precoverage B) [K.IsStableUnderComposition]
+variable (K : Precoverage B) [K.HasPullbacks] [K.IsStableUnderComposition]
     [K.IsStableUnderBaseChange] [K.HasIsos]
 
 /-- On any test site whose covers give flat fppf covering families,
@@ -66,13 +56,16 @@ theorem stableToOrdered_isLocal
     ((Scheme.ofArrows_mem_precoverage_iff _).mp hc).2 l |>.1
   let N : E.Fibre w d (F.obj Y) := M
   have hq : N.obj.W.X.IsQuasicoherent := N.property.quasi
-  apply (E.stableToOrdered_whisker_iff w d F Y M).mpr
+  have h := E.stableToOrdered_essImage_iff w d (F.obj Y) N
+  simp only [Pseudofunctor.StrongTrans.essImageObjectProperty_prop] at h hM ⊢
+  apply h.mpr
   apply (E.stableProperty_iff_of_cover w d (fun l ↦ F.map (f l))
     (Precoverage.generate_mem_toGrothendieck hc) (fun l ↦ hu (T l)) N.obj
     (fun h ↦ hg Y ⟨N.obj, h⟩)).mpr
   intro l
-  exact (E.stableToOrdered_whisker_iff w d F (T l)
-    (((F.op.toPseudofunctor.comp (E.ordered w d)).map (f l).op.toLoc).toFunctor.obj M)).mp
-      (hM l)
+  have hl := E.stableToOrdered_essImage_iff w d (F.obj (T l))
+    (((F.op.toPseudofunctor.comp (E.ordered w d)).map (f l).op.toLoc).toFunctor.obj M)
+  rw [Pseudofunctor.StrongTrans.essImageObjectProperty_prop] at hl
+  exact hl.mp (hM l)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.OrderedDiagram

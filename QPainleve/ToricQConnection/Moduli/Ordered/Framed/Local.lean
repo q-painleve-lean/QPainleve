@@ -53,7 +53,9 @@ theorem framedStableToOrdered_essImage_iff (U : Over B) (M : (D).Fibre (wt) (rk)
     (η).essImageObjectProperty.prop ⟨op U⟩ M ↔
       HasLocalDiagonalIndex (filtration M.obj) (s.multiplicity (r)) 1 ∧
         GeometricallyIndexStable M.obj.W (fun ρ ↦ filtration M.obj ρ 0) := by
-  refine ((D).stableToOrdered_whisker_iff (wt) (rk) F U M).trans ?_
+  have h := (D).stableToOrdered_essImage_iff (wt) (rk) ((F).obj U) M
+  rw [Pseudofunctor.StrongTrans.essImageObjectProperty_prop] at h ⊢
+  refine h.trans ?_
   have hm : s.multiplicity (r) = (fun ρ ↦ ∑ l, r (s ρ l).val) := funext (s.multiplicity_def (r))
   rw [hm]
   exact ⟨fun h ↦ ⟨h.index, h.stable⟩, fun h ↦ ⟨M.property, h.1, h.2⟩⟩

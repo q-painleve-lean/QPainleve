@@ -42,11 +42,10 @@ theorem stableToOrdered_essImage_iff (Y : C) (M : E.Fibre w d Y) :
       (E.stableProperty w d).prop ⟨op Y⟩ M.obj := by
   rw [Pseudofunctor.StrongTrans.essImageObjectProperty_prop,
     E.stableToOrdered_app_toFunctor]
-  constructor
-  · rintro ⟨N, ⟨e⟩⟩
-    exact ((E.stableProperty w d).prop ⟨op Y⟩).prop_of_iso
-      (((E.property w d).prop ⟨op Y⟩).ι.mapIso e) N.property
-  · intro h
-    exact ⟨⟨M.obj, h⟩, ⟨Iso.refl _⟩⟩
+  change (((E.property w d).prop ⟨op Y⟩).lift ((E.stableProperty w d).prop ⟨op Y⟩).ι
+    (fun N ↦ N.property.toIsOrdered)).essImage M ↔ _
+  erw [ObjectProperty.essImage_lift, ObjectProperty.essImage_ι,
+    ObjectProperty.isoClosure_eq_self, ObjectProperty.prop_inverseImage_iff]
+  rfl
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.OrderedDiagram

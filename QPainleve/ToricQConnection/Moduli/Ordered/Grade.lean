@@ -49,18 +49,15 @@ theorem rayDiagram_grade_rank (X : ∫ᶜ Ω) (M : (D a).Fibre (wt) (rk) X)
   let : Module.Free ℤ N := Module.Free.of_basis bN
   let P := Sheaf.Torsor.restrict (fppfTopology.over X.base.left)
     (Over.iteratedSliceBackward X.base) X.fiber.left
-  have ho : IsOrdered (A := integralAlgebraObject k o v d roots X)
-      (inclusion k o v d roots X) (wt) ((D a).sectionMap X) ((D a).eigenvalue X) (rk) M.obj := by
-    refine (isOrdered_congr_image (k := (D a).j X) ?_).mp M.property
-    intro z
-    rw [rayDiagram_j]
-    have h {U V W : X.base.left.Modules} (e : U ≅ V) (i : V ⟶ W) :
-        Limits.imageSubobject (e.hom ≫ i) = Limits.imageSubobject i :=
-      Limits.imageSubobject_iso_comp e.hom i
-    exact h (eqToIso (rayDiagram_L k o v d roots s a X z)) _
-  exact ordered_grade_rank o (Module.Basis.finrank_eq_of_fin bN) ((χ).overScheme X.base)
+  refine ordered_grade_rank o (Module.Basis.finrank_eq_of_fin bN) ((χ).overScheme X.base)
     fppfTopology_le_fpqcTopology zariskiTopology_le_fppfTopology
     (normalPeriod k o v d roots X.fiber) P (v := fun ρ : Set.range v ↦ ρ.val)
-    (d := rk) ⟨M.obj, ho⟩ ρ hv m
+    (b := (D a).sectionMap X) (t := (D a).eigenvalue X) (d := rk) ⟨M.obj, ?_⟩ ρ hv m
+  refine (isOrdered_congr_image (k := (D a).j X) ?_).mp M.property
+  intro z
+  rw [rayDiagram_j]
+  let e := eqToIso (rayDiagram_L k o v d roots s a X z)
+  refine @Limits.imageSubobject_iso_comp X.base.left.Modules _ _ _ _ _ e.hom e.isIso_hom
+    (inclusion k o v d roots X z) ?_
 
 end QPainleve.ToricQConnection.configurationStack
