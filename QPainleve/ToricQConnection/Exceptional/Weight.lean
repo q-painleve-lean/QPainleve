@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicGeometry.CartierDivisor.Effective.LineBundleClass
 import QPainleve.AlgebraicGeometry.Chow.EffectiveClass
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 public import QPainleve.ToricQConnection.Ray.Index
-import QPainleve.ToricQConnection.Ray.Marked.Degree
 import QPainleve.ToricQConnection.Exceptional.ShiftedClass
 public import QPainleve.ToricQConnection.Exceptional.Degree
 
@@ -105,15 +104,9 @@ theorem index_nonpos_of_sum_mul_multiplicity_lt
             C ∈ (Y).effectiveClasses)
     (href : 0 ≤ r₀) (hlt : (deg) < r₀) :
     χ ≤ 0 := by
-  let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
-  obtain ⟨hp, hi, _, hu, hd⟩ := isProjectiveOver_and_isIntegral_internalBlowupTower k hΦ hc b s c
-  have := hc.nonempty_cones
-  have : LocallyOfFiniteType fZ := by rw [Φ.finiteFanScheme_over k]; infer_instance
-  refine shift_nonpos_of_dotProduct_lt_classIntersectionNumber_pullback
-    k hΦ hc b s c C δ hy href
-    (intersection_nonneg_of_mem_effectiveClasses k hd (hnef.pullback π) heff) ?_
-  rw [mapDomain_eq_multiplicity A s σ.toEmbedding hs _ (fun i hi ↦ (hi (σ.surjective i)).elim) he]
-  exact hlt
+  have hl := mul_le_weight_of_mem_effectiveClasses k hΦ hc b s c A id σ hs a hnef C δ χ hy he heff
+  by_contra! hχ
+  exact hlt.not_ge ((le_mul_of_one_le_right href (show 1 ≤ χ by omega)).trans hl)
 
 /-- The weighted degree of the reference diagram can be read off from the
 reference class. Only ray sums, not the signs of individual indices, enter. -/
@@ -121,9 +114,9 @@ theorem sum_mul_multiplicity_eq_classIntersectionNumber_pullback
     (hy : ∀ ρ, ⟪D ρ, δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), δ⟫ = nₑ r j) :
     (deg) = r₀ := by
-  have := hc.nonempty_cones
-  rw [classIntersectionNumber_pullback_eq_dotProduct k hΦ hc b s c δ hy,
-    mapDomain_eq_multiplicity A s σ.toEmbedding hs _ (fun i hi ↦ (hi (σ.surjective i)).elim) he]
-  rfl
+  simpa only [id_eq, zero_mul, add_zero] using!
+    sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A id σ hs δ δ 0
+      (by simpa only [zero_smul, add_zero] using hy)
+      (by simpa only [zero_smul, add_zero] using he) a
 
 end TauCeti.Toric.Fan
