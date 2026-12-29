@@ -97,8 +97,3 @@ noncomputable def Module.AEval'.ofSymmSemilinear (r : R) {s : End K M}
 @[simp] theorem Module.AEval'.ofSymmSemilinear_apply (r : R) {s : End K M}
     (hs : s = Algebra.lsmul K K M r) (x : AEval' s) :
     ofSymmSemilinear r hs x = (AEval'.of s).symm x := (rfl)
-
-theorem Module.AEval'.ofSymmSemilinear_bijective (r : R) {s : End K M}
-    (hs : s = Algebra.lsmul K K M r) : Bijective (ofSymmSemilinear r hs) := by
-  simpa only [Function.Bijective, Function.Injective, Function.Surjective,
-    ofSymmSemilinear_apply] using (AEval'.of s).symm.bijective

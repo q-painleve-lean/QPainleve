@@ -30,7 +30,12 @@ theorem IsLocalizedModule.away_X_iff_of_aeval (r : R) {s : End K M} {t : End K N
     IsLocalizedModule.Away X f ↔ IsLocalizedModule.Away r g := by
   have he := IsLocalizedModule.iff_of_bijective_semilinearMap (.powers X) f g
     (AEval'.ofSymmSemilinear r hs) (AEval'.ofSymmSemilinear r ht)
-    (AEval'.ofSymmSemilinear_bijective r hs) (AEval'.ofSymmSemilinear_bijective r ht)
+    (by
+      rw [funext (AEval'.ofSymmSemilinear_apply r hs)]
+      exact (AEval'.of s).symm.bijective)
+    (by
+      rw [funext (AEval'.ofSymmSemilinear_apply r ht)]
+      exact (AEval'.of t).symm.bijective)
     (fun x ↦ by
       rw [AEval'.ofSymmSemilinear_apply, AEval'.ofSymmSemilinear_apply]
       exact congrArg (AEval'.of t).symm (h ((AEval'.of s).symm x)))
