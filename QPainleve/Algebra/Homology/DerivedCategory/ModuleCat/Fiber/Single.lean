@@ -51,7 +51,8 @@ theorem homologyEulerChar_fiber_singleFunctor_map [Nontrivial R] :
   refine (homologyEulerChar_obj₁_eq_index hT d
     (fun _ hi ↦ isZero_homologyFunctor_obj_singleFunctor_obj X hi)
     (fun _ hi ↦ isZero_homologyFunctor_obj_singleFunctor_obj Y hi)).trans ?_
-  exact congrArg _ (ModuleCat.index_eq_of_arrow_iso (homologySingleArrowIso f d))
+  exact congrArg _ (ModuleCat.index_eq_of_arrow_iso
+    (Arrow.isoOfNatIso (singleFunctorCompHomologyFunctorIso _ d) (Arrow.mk f)))
 
 theorem isPerfect_fiber_singleFunctor_map_iff [IsSemisimpleRing R] :
     IsPerfect R U ↔ Module.Finite R (ker f.hom) ∧ Module.Finite R (Y ⧸ range f.hom) := by
@@ -59,7 +60,8 @@ theorem isPerfect_fiber_singleFunctor_map_iff [IsSemisimpleRing R] :
   rw [Triangle.mk_mor₂, trW_isPerfect_iff_of_isIso_off _ d (fun _ hi ↦
       (isZero_homologyFunctor_obj_singleFunctor_obj X hi).isIso
         (isZero_homologyFunctor_obj_singleFunctor_obj Y hi) _)]
-  exact ((ModuleCat.isFG R).isoModSerre.arrow_mk_iso_iff (homologySingleArrowIso f d)).trans
+  exact ((ModuleCat.isFG R).isoModSerre.arrow_mk_iso_iff
+    (Arrow.isoOfNatIso (singleFunctorCompHomologyFunctorIso _ d) (Arrow.mk f))).trans
     (ModuleCat.isoModSerre_isFG_iff f)
 
 end DerivedCategory

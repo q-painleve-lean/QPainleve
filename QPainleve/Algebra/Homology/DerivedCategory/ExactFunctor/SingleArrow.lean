@@ -18,13 +18,6 @@ universe w w'
 
 variable {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory.{w} C]
 
-/-- The arrow on cohomology induced by a single map identifies with the map itself. -/
-@[expose, simps! hom_left hom_right inv_left inv_right]
-noncomputable def DerivedCategory.homologySingleArrowIso {X Y : C} (f : X ⟶ Y) (d : ℤ) :
-    Arrow.mk ((homologyFunctor C d).map ((singleFunctor C d).map f)) ≅ Arrow.mk f :=
-  let e := singleFunctorCompHomologyFunctorIso C d
-  Arrow.isoMk (e.app X) (e.app Y) (e.hom.naturality f).symm
-
 namespace CategoryTheory.NatTrans
 
 variable {D : Type*} [Category* D] [Abelian D] [HasDerivedCategory.{w'} D]
