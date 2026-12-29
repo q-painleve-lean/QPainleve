@@ -43,15 +43,19 @@ def derivedPullbackExceptionalSheafBoundaryIso (j : Fin n) (d : ℤ) :
     (A).2.boundaryι.derivedPullback.obj
         ((singleFunctor _ d).obj ((A).2.toTower.exceptionalSheaf j)) ≅
       (singleFunctor _ d).obj (J j).property.normalPushforward :=
-  derivedPullbackNormalIsoOfEq (A).2.boundaryι
-    ((A).2.toTower.totalExceptional j).property d (J j).property
-    (comap_totalExceptional_alongBoundary i J j)
+  eqToIso (congrArg (fun M ↦ (A).2.boundaryι.derivedPullback.obj ((singleFunctor _ d).obj M))
+    ((A).2.toTower.exceptionalSheaf_def j)) ≪≫
+    derivedPullbackNormalIsoOfEq (A).2.boundaryι
+      ((A).2.toTower.totalExceptional j).property d (J j).property
+      (comap_totalExceptional_alongBoundary i J j)
 
 theorem derivedPullbackExceptionalSheafBoundaryIso_eq (j : Fin n) (d : ℤ) :
     derivedPullbackExceptionalSheafBoundaryIso i J j d =
-      derivedPullbackNormalIsoOfEq (A).2.boundaryι
-        ((A).2.toTower.totalExceptional j).property d (J j).property
-        (comap_totalExceptional_alongBoundary i J j) := (rfl)
+      eqToIso (congrArg (fun M ↦ (A).2.boundaryι.derivedPullback.obj ((singleFunctor _ d).obj M))
+        ((A).2.toTower.exceptionalSheaf_def j)) ≪≫
+        derivedPullbackNormalIsoOfEq (A).2.boundaryι
+          ((A).2.toTower.totalExceptional j).property d (J j).property
+          (comap_totalExceptional_alongBoundary i J j) := (rfl)
 
 /-- Each reduced point centre gives its skyscraper in the same degree, even
 after further blowups at that centre. -/
@@ -63,6 +67,8 @@ theorem nonempty_iso_derivedPullbackExceptionalSheaf_skyscraperResidueField
       (singleFunctor _ d).obj (D.skyscraperResidueField ((J j).val.subschemeι p))) := by
   obtain ⟨e⟩ := (J j).val.nonempty_iso_tensor_pushforwardSubscheme_skyscraperResidueField
     (J j).property.toInvertibleSheaf.dual p
-  exact ⟨derivedPullbackExceptionalSheafBoundaryIso i J j d ≪≫ (singleFunctor _ d).mapIso e⟩
+  refine ⟨derivedPullbackExceptionalSheafBoundaryIso i J j d ≪≫ (singleFunctor _ d).mapIso ?_⟩
+  rw [(J j).property.normalPushforward_def]
+  exact e
 
 end TauCeti.AlgebraicGeometry.BlowupTower

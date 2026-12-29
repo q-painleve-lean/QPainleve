@@ -11,7 +11,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Pullback.Quotient
 public import TauCeti.AlgebraicGeometry.LineBundle.Pullback.Dual
 
-/-! # Derived pullback of a vector bundle restricted to a Cartier subscheme -/
+/-! # Derived pullback of a flat sheaf restricted to a Cartier subscheme -/
 
 public noncomputable section
 
@@ -30,30 +30,29 @@ open TauCeti.AlgebraicGeometry
 
 variable [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
     (hI : I.IsEffectiveCartier) (hJ : (I.comap f).IsEffectiveCartier)
-    (M : Y.Modules) [M.IsLocallyFree] [M.IsFiniteType] (n : ℤ)
+variable (M : Y.Modules) [PreservesFiniteLimits (tensorLeft M)]
+    [PreservesFiniteLimits (tensorLeft ((Scheme.Modules.pullback f).obj M))] (n : ℤ)
 
 include hI hJ in
-/-- The Cartier resolution of a restricted vector bundle has no higher Tor
+/-- The Cartier resolution of a restricted flat sheaf has no higher Tor
 if the inverse image divisor is Cartier. -/
 theorem isIso_derivedPullbackSingleHom_app_tensor_pushforwardSubscheme :
     IsIso ((f.derivedPullbackSingleHom n).app (M ⊗ I.pushforwardSubscheme)) := by
   let S := (ShortComplex.mk _ _ I.sheafι_toPushforwardSubscheme).map (tensorLeft M)
-  have he : S.ShortExact := I.shortExact_tensor_toPushforwardSubscheme M
-  have : PreservesLimits (tensorLeft M) :=
-    SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree M
+  have he : S.ShortExact := I.shortExact_toPushforwardSubscheme.map_of_exact (tensorLeft M)
   have : PreservesLimits (tensorLeft I.sheaf) := by
     rw [← hI.toInvertibleSheaf_obj]
     exact SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree hI.toInvertibleSheaf.obj
-  have : PreservesLimits (tensorLeft S.X₁) :=
-    preservesLimits_of_natIso (tensorLeftTensor M I.sheaf).symm
-  have : PreservesLimits (tensorLeft S.X₂) :=
-    preservesLimits_of_natIso ((tensoringLeft Y.Modules).mapIso (ρ_ M).symm)
+  have : PreservesFiniteLimits (tensorLeft S.X₁) :=
+    preservesFiniteLimits_of_natIso (tensorLeftTensor M I.sheaf).symm
+  have : PreservesFiniteLimits (tensorLeft S.X₂) :=
+    preservesFiniteLimits_of_natIso ((tensoringLeft Y.Modules).mapIso (ρ_ M).symm)
   exact f.isIso_derivedPullbackSingleHom_app_of_shortExact he
     (shortExact_map_pullback_tensor_toPushforwardSubscheme f hI hJ M) n
 
 local notation "s" X:arg => DerivedCategory.singleFunctor (Scheme.Modules X) n
 
-/-- After derived pullback, a restricted vector bundle is the restriction
+/-- After derived pullback, a restricted flat sheaf is the restriction
 of its ordinary pullback to the scheme-theoretic inverse image divisor. -/
 def derivedPullbackTensorPushforwardSubschemeIso :
     f.derivedPullback.obj ((s Y).obj (M ⊗ I.pushforwardSubscheme)) ≅
@@ -69,10 +68,11 @@ def derivedPullbackTensorPushforwardSubschemeIso :
         (s X).map ((Functor.Monoidal.μIso (F) M I.pushforwardSubscheme).inv ≫
           ((F).obj M ◁ (I.pullbackPushforwardSubschemeIso f).hom)) := (rfl)
 
-/-- The comparison is natural in the ambient bundle. -/
+/-- The comparison is natural in the ambient flat sheaf. -/
 @[reassoc]
 theorem derivedPullbackTensorPushforwardSubschemeIso_hom_naturality
-    {N : Y.Modules} [N.IsLocallyFree] [N.IsFiniteType] (g : M ⟶ N) :
+    {N : Y.Modules} [PreservesFiniteLimits (tensorLeft N)]
+    [PreservesFiniteLimits (tensorLeft ((F).obj N))] (g : M ⟶ N) :
     f.derivedPullback.map ((s Y).map (g ▷ I.pushforwardSubscheme)) ≫
         (derivedPullbackTensorPushforwardSubschemeIso f hI hJ N n).hom =
       (derivedPullbackTensorPushforwardSubschemeIso f hI hJ M n).hom ≫
@@ -95,16 +95,20 @@ def derivedPullbackNormalIso :
     eqToIso (InvertibleSheaf.pullback_obj_obj f L.dual).symm ≪≫
       (ObjectProperty.ι _).mapIso (InvertibleSheaf.pullbackDualIso f L) ≪≫
       InvertibleSheaf.dualCongrIso (hI.pullbackToInvertibleSheafIso hJ)
-  derivedPullbackTensorPushforwardSubschemeIso f hI hJ L.dual.obj n ≪≫
-    (s X).mapIso (e ▷ᵢ (I.comap f).pushforwardSubscheme)
+  eqToIso (congrArg (fun M ↦ f.derivedPullback.obj ((s Y).obj M)) hI.normalPushforward_def) ≪≫
+    derivedPullbackTensorPushforwardSubschemeIso f hI hJ L.dual.obj n ≪≫
+    (s X).mapIso (e ▷ᵢ (I.comap f).pushforwardSubscheme) ≪≫
+    eqToIso (congrArg (s X).obj hJ.normalPushforward_def.symm)
 
 @[reassoc] theorem derivedPullbackNormalIso_hom :
     (derivedPullbackNormalIso f hI hJ n).hom =
+      eqToHom (congrArg (fun M ↦ f.derivedPullback.obj ((s Y).obj M)) hI.normalPushforward_def) ≫
       (derivedPullbackTensorPushforwardSubschemeIso f hI hJ hI.toInvertibleSheaf.dual.obj n).hom ≫
         (s X).map ((eqToHom (InvertibleSheaf.pullback_obj_obj f hI.toInvertibleSheaf.dual).symm ≫
           (ObjectProperty.ι _).map (InvertibleSheaf.pullbackDualIso f hI.toInvertibleSheaf).hom ≫
           (InvertibleSheaf.dualCongrIso (hI.pullbackToInvertibleSheafIso hJ)).hom) ▷
-            (I.comap f).pushforwardSubscheme) := (rfl)
+            (I.comap f).pushforwardSubscheme) ≫
+        eqToHom (congrArg (s X).obj hJ.normalPushforward_def.symm) := (rfl)
 
 /-- Identify the inverse image with a specified Cartier divisor. -/
 def derivedPullbackNormalIsoOfEq {J : X.IdealSheafData}

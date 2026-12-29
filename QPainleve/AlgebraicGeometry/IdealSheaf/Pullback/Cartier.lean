@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Sequence
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
 import TauCeti.AlgebraicGeometry.Modules.Pullback.RightExact
 
 /-! # Pullback of a Cartier resolution -/
@@ -36,18 +36,15 @@ theorem shortExact_map_pullback_toPushforwardSubscheme
   change Mono ((F).map I.sheafι)
   apply mono_of_mono_fac (I.pullbackSheafHom_sheafι f).symm
 
-/-- Pulling back the resolution after a vector bundle twist preserves exactness. -/
+/-- Pulling back the resolution after twisting by a sheaf with flat pullback preserves exactness. -/
 theorem shortExact_map_pullback_tensor_toPushforwardSubscheme
     (hI : I.IsEffectiveCartier) (hJ : (I.comap f).IsEffectiveCartier)
-    (L : Y.Modules) [L.IsLocallyFree] [L.IsFiniteType] :
+    (L : Y.Modules) [PreservesFiniteLimits (tensorLeft ((F).obj L))] :
     (((ShortComplex.mk _ _ I.sheafι_toPushforwardSubscheme).map
       (tensorLeft L)).map (F)).ShortExact := by
   have hs := shortExact_map_pullback_toPushforwardSubscheme f hI hJ
-  let e : (F) ⋙ tensorLeft ((F).obj L) ≅ tensorLeft L ⋙ (F) :=
-    NatIso.ofComponents (Functor.Monoidal.μIso (F) L)
-      (fun _ ↦ Functor.LaxMonoidal.μ_natural_right (F) L _)
   let S := ShortComplex.mk _ _ I.sheafι_toPushforwardSubscheme
-  exact ShortComplex.shortExact_of_iso (S.mapNatIso e)
-    (shortExact_map_tensorLeft ((F).obj L) hs)
+  exact ShortComplex.shortExact_of_iso (S.mapNatIso (Functor.Monoidal.commTensorLeft (F) L))
+    (hs.map_of_exact (tensorLeft ((F).obj L)))
 
 end AlgebraicGeometry.Scheme.IdealSheafData

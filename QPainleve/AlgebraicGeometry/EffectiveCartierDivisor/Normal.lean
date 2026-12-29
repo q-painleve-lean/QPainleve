@@ -21,7 +21,10 @@ variable {Y : Scheme} {I : Y.IdealSheafData}
 
 /-- The normal line of an effective Cartier divisor, pushed to the ambient
 scheme and written as the restriction of `𝒪(I)`. -/
-abbrev IsEffectiveCartier.normalPushforward (h : I.IsEffectiveCartier) : Y.Modules :=
+def IsEffectiveCartier.normalPushforward (h : I.IsEffectiveCartier) : Y.Modules :=
   h.toInvertibleSheaf.dual.obj ⊗ I.pushforwardSubscheme
+
+theorem IsEffectiveCartier.normalPushforward_def (h : I.IsEffectiveCartier) :
+    h.normalPushforward = h.toInvertibleSheaf.dual.obj ⊗ I.pushforwardSubscheme := (rfl)
 
 end AlgebraicGeometry.Scheme.IdealSheafData
