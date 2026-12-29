@@ -69,11 +69,9 @@ theorem exists_internal_curve_of_consecutive_center
   obtain ⟨C, hC, hreg, hint, hdim, hrest, hclass⟩ :=
     hasBoundaryCurve_iff.mp ((hasExceptionalComponents_alongBoundary J ht).consecutive
       a b hab heq.symm hn)
-  refine ⟨C, hC, hreg, hint, hdim, Set.disjoint_left.mpr ?_, hclass, ?_⟩
-  · rintro _ hCmem ⟨y, rfl⟩
-    have hy : y ∈ ((C.comap M.2.boundaryι).support : Set D) := by
-      simpa only [support_comap, Closeds.coe_preimage, Set.mem_preimage] using hCmem
-    simp [M, hrest] at hy
+  refine ⟨C, hC, hreg, hint, hdim, ?_, hclass, ?_⟩
+  · rw [← Set.preimage_eq_empty_iff, ← Closeds.coe_preimage _ M.2.boundaryι.continuous,
+      ← support_comap, hrest, support_top, Closeds.coe_eq_empty]
   · rw [hclass, ht.classIntersectionNumber_div_exceptionalClass_self k hab.ne,
       centreResidueDegree_alongBoundary k J ht a ha,
       centreResidueDegree_alongBoundary k J ht b (heq.symm.trans ha)]
