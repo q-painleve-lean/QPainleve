@@ -51,24 +51,11 @@ local notation "P" => E.filtered w d e
     ((E.baseChange w d e f).obj M).obj.W = (A.reindex f.op.toLoc).obj M.obj.W := by
   exact A.labelledMap_obj_W f.op.toLoc M.obj
 
-/-- On underlying sheaves the transition acts by pullback. -/
-@[simp↓] theorem baseChange_map_hom (f : X ⟶ Y) {M N : F Y} (g : M ⟶ N) :
-    ((E.baseChange w d e f).map g).hom.iso.hom.hom =
-      ((overDiagram S).map f.op.toLoc).toFunctor.map g.hom.iso.hom.hom := by rfl
-
 /-- Each step after base change is the image of the pullback of that step. -/
 @[simp] theorem baseChange_step (f : X ⟶ Y) (M : F Y) (i : I) (n : ℤ) :
     ((E.baseChange w d e f).obj M).obj.step i n = pulled (S.map f) (M.obj.step i n) := by
   exact Filtered.baseChange_step (w := w) (d := d) (e := e) (S.map f) (algebraAtMap A f).hom
     (E.transition f) (E.transition_map f) (E.map_q f) (E.map_section f) M i n
-
-/-- Every window is computed by intersecting the pulled steps, including at Euler
-characteristic zero. -/
-@[simp↓] theorem baseChange_window (f : X ⟶ Y) (M : F Y) (t : I → ℤ) :
-    Mod.Labelled.Restricted.window ((E.baseChange w d e f).obj M) t =
-      ⨅ i, pulled (S.map f) (M.obj.step i (t i)) := by
-  exact Filtered.baseChange_window (w := w) (d := d) (e := e) (S.map f) (algebraAtMap A f).hom
-    (E.transition f) (E.transition_map f) (E.map_q f) (E.map_section f) M t
 
 /-- The identity comparison is induced by the comparison on sheaves. -/
 @[simp] theorem filtered_mapId_hom (M : F X) :

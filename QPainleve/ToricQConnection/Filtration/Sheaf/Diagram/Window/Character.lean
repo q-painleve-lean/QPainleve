@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Character
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.CharacterBaseChange
 import TauCeti.CategoryTheory.Endomorphism
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Window.Comparison
 
@@ -48,11 +48,8 @@ include ht in
 /-- The nonzero-window comparison transports invertibility along the pullback. -/
 theorem window_invertible_map (f : X ⟶ Y) (V : E.Fibre w d e Y)
     (hV : isInvertible (S.obj Y) (window V t)) :
-    isInvertible (S.obj X) (window ((B f).obj V) t) := by
-  let _ := hV
-  exact (isInvertible (S.obj X)).prop_of_iso
-    ((E.preservesWindow w d e t ht).comparison f V).symm
-    (inferInstanceAs (isInvertible (S.obj X) ((pullback (S.map f)).obj (window V t))))
+    isInvertible (S.obj X) (window ((B f).obj V) t) :=
+  (E.preservesWindow w d e t ht).window_invertible_map f V hV
 
 include ht in
 /-- The window character pulls back as a global unit along any change of
@@ -62,16 +59,8 @@ can be inferred from the character or supplied by `window_invertible_map`. -/
     (hV : isInvertible (S.obj Y) (window V t))
     {hX : isInvertible (S.obj X) (window ((B f).obj V) t)} (a : Aut V) :
     windowCharacter ((B f).obj V) t hX ((B f).mapAut V a) =
-      Units.map (S.map f).appTop.hom.toMonoidHom (windowCharacter V t hV a) := by
-  let α := (E.preservesWindow w d e t ht).comparison f V
-  apply Units.ext
-  apply globalSectionsSmul_injective (window ((B f).obj V) t : (S.obj X).Modules)
-  apply (cancel_mono α.hom).mp
-  change _ ≫ _ = globalSectionsSmul _ ((S.map f).appTop ↑(windowCharacter V t hV a)) ≫ _
-  erw [windowCharacter_spec, Functor.mapAut_apply_asIso, Functor.mapIso_hom,
-    globalSectionsSmul_naturality, ← pullback_map_globalSectionsSmul,
-    windowCharacter_spec]
-  exact (E.preservesWindow w d e t ht).comparison_naturality f a.asIso.hom
+      Units.map (S.map f).appTop.hom.toMonoidHom (windowCharacter V t hV a) :=
+  (E.preservesWindow w d e t ht).windowCharacter_map f V hV (hX := hX) a
 
 include ht in
 /-- Character comparison for a general arrow of the total category.
@@ -82,9 +71,7 @@ theorem windowCharacter_transport (f : X ⟶ Y)
     (a : V ⟶ (B f).obj W)
     (x : Aut V) (y : Aut W) (h : x.asIso.hom ≫ a = a ≫ (B f).map y.asIso.hom) :
     windowCharacter V t hV x =
-      Units.map (S.map f).appTop.hom.toMonoidHom (windowCharacter W t hW y) := by
-  have hX := E.window_invertible_map w d e t ht f W hW
-  rw [← E.windowCharacter_map w d e t ht f W hW (hX := hX) y]
-  exact windowCharacter_eq_of_intertwines V t hV hX a x _ h
+      Units.map (S.map f).appTop.hom.toMonoidHom (windowCharacter W t hW y) :=
+  (E.preservesWindow w d e t ht).windowCharacter_transport f hV hW a x y h
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Diagram
