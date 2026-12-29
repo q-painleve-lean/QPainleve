@@ -27,11 +27,37 @@ universe u v w
 
 namespace DerivedCategory
 
+section
+
+variable {J : Type*} [Category* J] {R : Type*} [CommRing R]
+    [HasDerivedCategory.{v} (J ⥤ ModuleCat.{u} R)] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
+    (X : DerivedCategory (J ⥤ ModuleCat.{u} R)) {d : ℤ}
+
+variable {ι : Type*} {j : ι → J} {o : J} (p : ∀ i, j i ⟶ o)
+    (s : ∀ i, j i ⟶ j i) (t : ι → (o ⟶ o)) (hp : ∀ i, p i ≫ t i = s i ≫ p i)
+
+variable {I : Type*} {a b : I → J} (e : ∀ k, a k ⟶ b k)
+
+/-- The arrow to the common vertex has flat cofiber without assuming
+concentration of either endpoint or specifying a model for the colimit. -/
+theorem trW_vertexDiagram_of_localized_circuit (i : ι)
+    (ht : IsIso (X.vertexDiagram.map (t i)))
+    (hl : IsIso ((NatTrans.iterateEdgeComparison (R := R) s t p hp i).mapDerivedCategory.app X))
+    (hs : (MorphismProperty.ofHoms e).multiplicativeClosure (s i))
+    (he : ∀ k, (flatInDegree R d).trW (X.vertexDiagram.map (e k))) :
+    (flatInDegree R d).trW (X.vertexDiagram.map (p i)) := by
+  rw [NatTrans.iterateEdgeComparison_eq] at hl
+  let ev := evaluation J (ModuleCat.{u} R)
+  exact NatTrans.trW_mapDerivedCategory_app_of_isIso_mapIterateColimit
+    ((ev).map (s i)) ((ev).map (t i)) ((ev).map (p i)) _ X ht hl
+    (X.trW_vertexDiagram_of_multiplicativeClosure e he hs)
+
+end
+
 variable {J : Type*} [Category* J] {R : Type u} [CommRing R]
     [HasDerivedCategory.{v} (J ⥤ ModuleCat.{u} R)] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     (X : DerivedCategory (J ⥤ ModuleCat.{u} R)) {d : ℤ}
 
-local notation "ev" => evaluation J (ModuleCat R)
 local notation "A" => Functor.obj (homologyFunctor (J ⥤ ModuleCat R) d) X
 
 variable {ι : Type u} [Finite ι] {j : ι → J} {o : J} (p : ∀ i, j i ⟶ o)
@@ -47,20 +73,6 @@ variable {Γ : DerivedCategory (ModuleCat.{u} R)}
 variable {I : Type*} {a b : I → J} (e : ∀ k, a k ⟶ b k)
     (hs : ∀ i, (MorphismProperty.ofHoms e).multiplicativeClosure (s i))
     (he : ∀ k, (flatInDegree R d).trW (X.vertexDiagram.map (e k)))
-
-omit [Finite ι] in
-/-- The arrow to the common vertex has flat cofiber without assuming
-concentration of either endpoint or specifying a model for the colimit. -/
-theorem trW_vertexDiagram_of_localized_circuit (i : ι)
-    (ht : IsIso (X.vertexDiagram.map (t i)))
-    (hl : IsIso ((NatTrans.iterateEdgeComparison (R := R) s t p hp i).mapDerivedCategory.app X))
-    (hs : (MorphismProperty.ofHoms e).multiplicativeClosure (s i))
-    (he : ∀ k, (flatInDegree R d).trW (X.vertexDiagram.map (e k))) :
-    (flatInDegree R d).trW (X.vertexDiagram.map (p i)) := by
-  rw [NatTrans.iterateEdgeComparison_eq] at hl
-  exact NatTrans.trW_mapDerivedCategory_app_of_isIso_mapIterateColimit
-    ((ev).map (s i)) ((ev).map (t i)) ((ev).map (p i)) _ X ht hl
-    (X.trW_vertexDiagram_of_multiplicativeClosure e he hs)
 
 include hT ht hl hs he
 

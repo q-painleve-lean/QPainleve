@@ -18,7 +18,7 @@ universe u v w
 
 namespace DerivedCategory
 
-variable {J : Type*} [Category* J] {R : Type u} [CommRing R]
+variable {J : Type*} [Category* J] {R : Type*} [CommRing R]
     [HasDerivedCategory.{v} (J ⥤ ModuleCat.{u} R)] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     (X : DerivedCategory (J ⥤ ModuleCat.{u} R)) {d : ℤ}
 
