@@ -52,7 +52,7 @@ theorem WithBoundary.HasExceptionalComponents.exists_isExceptionalFlag
       simpa only [A, K, L, Fin.lastCases_castSucc, ite_eq_right j.castSucc_ne_last] using
         h.consecutive _ _ (σ.strictMono j.castSucc_lt_succ)
           ((he j.succ).trans (he j.castSucc).symm) (by rw [he]; exact hn j)
-  choose C hC hreg hint hd hcut hc using H
+  choose C hC hreg hint hd hcut hc using fun j ↦ hasBoundaryCurve_iff.mp (H j)
   obtain ⟨E, hE, hres⟩ := T.toTower.exists_isExceptionalFlag_of_residual_classes σ hC
     (fun j ↦ by rw [hc]; simp only [A, L, Fin.lastCases_castSucc])
     (by rw [hc]; simp only [A, L, Fin.lastCases_last])
@@ -72,7 +72,6 @@ residual factors are regular integral curves, including the one-term case. -/
 theorem exists_isExceptionalFlag_integral_alongBoundary [IsClosedImmersion i]
     [IsNoetherian X] [IsIntegral X]
     (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier})
-    (hJ : ∀ j, ∃ p : D, IsClosed ({p} : Set D) ∧ (J j).val = (D.fromSpecResidueField p).ker)
     (ht : IsRegularPointTower X (alongBoundary i J).2.toTower) (a : Fin n) :
     let M := alongBoundary i J
     ∃ (m : ℕ) (σ : Fin (m + 1) ↪o Fin n) (E : Fin (m + 1) → M.1.IdealSheafData),
@@ -83,10 +82,10 @@ theorem exists_isExceptionalFlag_integral_alongBoundary [IsClosedImmersion i]
         IsIntegral (residualFactors E j).subscheme ∧
         topologicalKrullDim (residualFactors E j).subscheme = 1 := by
   let K (j) := (J j).val
-  obtain ⟨m, σ, hs⟩ := OrderEmbedding.exists_fiber_Ici K a
+  obtain ⟨m, σ, hs⟩ := exists_orderEmbedding_fiber_Ici K a
   obtain ⟨ha, hr⟩ := (σ.fiber_Ici_iff_mem_range K a).mp hs
   obtain ⟨E, hE, hcut, hreg⟩ :=
-    (hasExceptionalComponents_alongBoundary J hJ ht).exists_isExceptionalFlag σ (ha.symm ▸ hr)
+    (hasExceptionalComponents_alongBoundary J ht).exists_isExceptionalFlag σ (ha.symm ▸ hr)
   exact ⟨m, σ, E, ha, hr, hE, ha ▸ hcut, hreg⟩
 
 end TauCeti.AlgebraicGeometry.BlowupTower

@@ -10,6 +10,7 @@ public import Mathlib.Order.Fin.Basic
 public import Mathlib.Order.Interval.Set.Defs
 
 import Mathlib.Data.Finset.Sort
+import TauCeti.Data.Fin.Basic
 import TauCeti.Data.Fin.Crossing
 
 /-!
@@ -55,25 +56,6 @@ theorem fiber_Ici_iff_mem_range (J : ι → α) (a : ι) (σ : Fin (m + 1) ↪o 
       obtain ⟨k, rfl⟩ := (hr b).mpr ⟨(hmin _).trans h.le, hb⟩
       exact h.not_ge (σ.monotone (Fin.le_last k))
 
-/-- In a finite linear order one can list all occurrences of `J a` from `a` onwards,
-with no further occurrences between consecutive entries or after the last entry. -/
-theorem exists_fiber_Ici [Finite ι] (J : ι → α) (a : ι) :
-    ∃ (m : ℕ) (σ : Fin (m + 1) ↪o ι), σ 0 = a ∧ (∀ j, J (σ j) = J a) ∧
-      (∀ j : Fin m, ∀ b, σ j.castSucc < b → b < σ j.succ → J b ≠ J a) ∧
-      (∀ b, σ (Fin.last m) < b → J b ≠ J a) := by
-  classical
-  let := Fintype.ofFinite ι
-  let s := Finset.univ.filter fun b ↦ a ≤ b ∧ J b = J a
-  have ha : a ∈ s := by simp [s]
-  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (Finset.card_pos.mpr ⟨a, ha⟩).ne'
-  let σ := s.orderEmbOfFin hm
-  have hr (b) : b ∈ Set.range σ ↔ a ≤ b ∧ J b = J a := by
-    rw [Finset.range_orderEmbOfFin]
-    simp [s]
-  obtain ⟨j, hj⟩ := (hr a).mpr ⟨le_rfl, rfl⟩
-  refine ⟨m, σ, (fiber_Ici_iff_mem_range J a σ).mpr ⟨?_, hr⟩⟩
-  exact le_antisymm ((σ.monotone (Fin.zero_le j)).trans hj.le) ((hr _).mp ⟨0, rfl⟩).1
-
 /-- An increasing list of finite indices covers the whole suffix if and
 only if it advances by one at every step and ends at the final index. -/
 theorem range_eq_Ici_iff {n : ℕ} (σ : Fin (m + 1) ↪o Fin (n + 1)) :
@@ -89,18 +71,38 @@ theorem range_eq_Ici_iff {n : ℕ} (σ : Fin (m + 1) ↪o Fin (n + 1)) :
   · rintro ⟨hg, hl⟩
     constructor
     · intro j
-      have h := σ.strictMono j.castSucc_lt_succ
-      by_contra hn
-      let b : Fin (n + 1) := ⟨(σ j.castSucc).val + 1, by omega⟩
-      exact hg j b (Nat.lt_succ_self _) (Nat.lt_of_le_of_ne (Nat.succ_le_of_lt h) hn)
+      exact Fin.val_add_one_eq_of_covBy ⟨σ.strictMono j.castSucc_lt_succ, fun {b} ↦ hg j b⟩
     · exact le_antisymm (Fin.le_last _) (le_of_not_gt (hl _))
   · rintro ⟨hg, hl⟩
     constructor
     · intro j b h₁ h₂
-      specialize hg j
-      omega
+      exact (Fin.covBy_of_val_add_one_eq (hg j)).2 h₁ h₂
     · intro b h
       rw [hl] at h
       exact h.not_ge (Fin.le_last _)
 
 end OrderEmbedding
+
+namespace QPainleve
+
+/-- In a finite linear order one can list all occurrences of `J a` from `a` onwards,
+with no further occurrences between consecutive entries or after the last entry. -/
+theorem exists_orderEmbedding_fiber_Ici {ι α : Type*} [LinearOrder ι] [Finite ι]
+    (J : ι → α) (a : ι) :
+    ∃ (m : ℕ) (σ : Fin (m + 1) ↪o ι), σ 0 = a ∧ (∀ j, J (σ j) = J a) ∧
+      (∀ j : Fin m, ∀ b, σ j.castSucc < b → b < σ j.succ → J b ≠ J a) ∧
+      (∀ b, σ (Fin.last m) < b → J b ≠ J a) := by
+  classical
+  let := Fintype.ofFinite ι
+  let s := Finset.univ.filter fun b ↦ a ≤ b ∧ J b = J a
+  have ha : a ∈ s := by simp [s]
+  obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (Finset.card_pos.mpr ⟨a, ha⟩).ne'
+  let σ := s.orderEmbOfFin hm
+  have hr (b) : b ∈ Set.range σ ↔ a ≤ b ∧ J b = J a := by
+    rw [Finset.range_orderEmbOfFin]
+    simp [s]
+  obtain ⟨j, hj⟩ := (hr a).mpr ⟨le_rfl, rfl⟩
+  refine ⟨m, σ, (σ.fiber_Ici_iff_mem_range J a).mpr ⟨?_, hr⟩⟩
+  exact le_antisymm ((σ.monotone (Fin.zero_le j)).trans hj.le) ((hr _).mp ⟨0, rfl⟩).1
+
+end QPainleve

@@ -27,16 +27,18 @@ open QPainleve
 variable {D X Y : Scheme.{u}} {i : D ⟶ X} {n : ℕ}
 
 /-- A regular integral Cartier curve of class `A` cutting out `J` on the boundary. -/
-@[expose] def HasBoundaryCurve (b : D ⟶ Y) (J : D.IdealSheafData) (A : LineBundleClass Y) : Prop :=
+def HasBoundaryCurve (b : D ⟶ Y) (J : D.IdealSheafData) (A : LineBundleClass Y) : Prop :=
   ∃ (C : Y.IdealSheafData) (hC : C.IsEffectiveCartier),
     IsRegular C.subscheme ∧ IsIntegral C.subscheme ∧ topologicalKrullDim C.subscheme = 1 ∧
     C.comap b = J ∧ (LineBundleClass.mk hC.toInvertibleSheaf)⁻¹ = A
 
-/-- A closed point on the boundary is closed on the surface. -/
-theorem WithBoundary.isClosed_boundary_point (T : WithBoundary i n Y)
-    {p : D} (hp : IsClosed ({p} : Set D)) :
-    IsClosed ({T.boundaryι p} : Set Y) := by
-  simpa using T.boundaryι.isClosedEmbedding.isClosedMap _ hp
+/-- A boundary curve exists exactly when a Cartier representative has the prescribed
+regularity, dimension, boundary cut and class. -/
+theorem hasBoundaryCurve_iff {b : D ⟶ Y} {J : D.IdealSheafData} {A : LineBundleClass Y} :
+    HasBoundaryCurve b J A ↔
+      ∃ (C : Y.IdealSheafData) (hC : C.IsEffectiveCartier),
+        IsRegular C.subscheme ∧ IsIntegral C.subscheme ∧ topologicalKrullDim C.subscheme = 1 ∧
+        C.comap b = J ∧ (LineBundleClass.mk hC.toInvertibleSheaf)⁻¹ = A := Iff.rfl
 
 variable (T : WithBoundary i n Y) {p : D} (hp : IsClosed ({p} : Set D))
     (hpC : (D.fromSpecResidueField p).ker.IsEffectiveCartier)
@@ -51,7 +53,7 @@ theorem WithBoundary.hasBoundaryCurve_exceptional
     HasBoundaryCurve (T.snoc J hpC).boundaryι J I.blowupExceptionalClass := by
   intro J I
   let C := I.comap I.blowupToBase
-  have hp' := T.isClosed_boundary_point hp
+  have hp' := (Set.ext_iff.mp T.boundaryι.isClosedEmbedding.preimage_closedPoints p).mpr hp
   have hI := T.boundaryι.map_ker_fromSpecResidueField p
   have hE : C.IsExceptionalCurveOfFirstKind := by
     exact (congrArg (fun K : Y.IdealSheafData ↦
@@ -62,6 +64,7 @@ theorem WithBoundary.hasBoundaryCurve_exceptional
   obtain ⟨_, F, _, e, -⟩ := hE
   have : Smooth (projectiveLine F ↘ Spec (.of F)) := SmoothOfRelativeDimension.smooth 1 _
   have : IsRegular (projectiveLine F) := IsRegular.of_smooth (projectiveLine F ↘ Spec (.of F))
+  apply hasBoundaryCurve_iff.mpr
   exact ⟨C, I.isEffectiveCartier_comap_blowupToBase, IsRegular.of_isOpenImmersion e.inv,
     hInt, hDim, T.comap_exceptional_boundaryι_snoc J hpC, I.blowupExceptionalClass_def.symm⟩
 
@@ -83,7 +86,7 @@ theorem WithBoundary.exists_strictTransform_curve [IsIntegral Y] [IsNoetherian Y
         pullback I.blowupToBase (LineBundleClass.mk hC.toInvertibleSheaf)⁻¹ *
           I.blowupExceptionalClass⁻¹ ^ m := by
   intro J I m
-  have hp' := T.isClosed_boundary_point hp
+  have hp' := (Set.ext_iff.mp T.boundaryι.isClosedEmbedding.preimage_closedPoints p).mpr hp
   have hI : I = (Y.fromSpecResidueField (T.boundaryι p)).ker :=
     T.boundaryι.map_ker_fromSpecResidueField p
   have hiso : Nonempty ((I.blowupMap C.subschemeι).ker.subscheme ≅ C.subscheme) := by

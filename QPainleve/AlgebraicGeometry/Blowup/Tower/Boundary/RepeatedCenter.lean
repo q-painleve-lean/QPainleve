@@ -70,7 +70,8 @@ theorem exists_internal_curve_of_consecutive_center
   let : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
   have ht := (isClosedPointTower_alongBoundary i J hJ).isRegularPointTower f
   obtain ⟨C, hC, hreg, hint, hdim, hrest, hclass⟩ :=
-    (hasExceptionalComponents_alongBoundary J hJ ht).consecutive a b hab heq.symm hn
+    hasBoundaryCurve_iff.mp ((hasExceptionalComponents_alongBoundary J ht).consecutive
+      a b hab heq.symm hn)
   refine ⟨C, hC, hreg, hint, hdim, Set.disjoint_left.mpr ?_, hclass, ?_⟩
   · rintro _ hCmem ⟨y, rfl⟩
     have hy : y ∈ ((C.comap M.2.boundaryι).support : Set D) := by
@@ -99,12 +100,12 @@ theorem exists_internal_minus_two_curve_of_repeated_center
   classical
   wlog hlt : a < b generalizing a b
   · exact this hab.symm heq.symm (lt_of_le_of_ne (le_of_not_gt hlt) hab.symm)
-  let s := Finset.univ.filter fun c ↦ a < c ∧ (J c).val = (J a).val
-  have hs : s.Nonempty := ⟨b, by simp [s, hlt, heq]⟩
-  obtain ⟨_, hac, hc⟩ := Finset.mem_filter.mp (s.min'_mem hs)
-  have hn : ∀ j, a < j → j < s.min' hs → (J j).val ≠ (J a).val :=
-    fun j hj hj' h ↦ hj'.not_ge (s.min'_le j (Finset.mem_filter.mpr
-      ⟨Finset.mem_univ _, hj, h⟩))
+  let s := Finset.univ.filter fun c ↦ (J c).val = (J a).val
+  obtain ⟨c, hcs, hac, hmin⟩ := Finset.exists_next_right (s := s) (x := a)
+    ⟨b, by simp [s, heq], hlt⟩
+  have hc := (Finset.mem_filter.mp hcs).2
+  have hn : ∀ j, a < j → j < c → (J j).val ≠ (J a).val :=
+    fun j hj hj' h ↦ hj'.not_ge (hmin j (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩) hj)
   obtain ⟨p, hp, ha⟩ := hJ a
   obtain ⟨C, hC, hreg, hint, hdim, hdis, _, hsq⟩ :=
     exists_internal_curve_of_consecutive_center (i := i) k J hJ ha hac hc.symm hn

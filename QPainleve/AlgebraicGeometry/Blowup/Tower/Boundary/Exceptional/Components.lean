@@ -101,9 +101,26 @@ one centre, and the final total class, have regular integral representatives. -/
 theorem hasExceptionalComponents_alongBoundary [IsClosedImmersion i] [IsNoetherian X]
     [IsIntegral X]
     (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier})
-    (hJ : ∀ j, ∃ p : D, IsClosed ({p} : Set D) ∧ (J j).val = (D.fromSpecResidueField p).ker)
     (ht : IsRegularPointTower X (alongBoundary i J).2.toTower) :
     (alongBoundary i J).2.HasExceptionalComponents (fun j ↦ (J j).val) := by
+  have hJ : ∀ j, ∃ p : D, IsClosed ({p} : Set D) ∧
+      (J j).val = (D.fromSpecResidueField p).ker := by
+    induction n with
+    | zero => exact fun j ↦ j.elim0
+    | succ n ih =>
+      let T := (alongBoundary i (fun j ↦ J j.castSucc)).2
+      rw [alongBoundary_succ, WithBoundary.toTower_snoc, IsRegularPointTower.snoc_iff] at ht
+      obtain ⟨hT, q, hq, _, _, he⟩ := ht
+      refine Fin.lastCases ?_ (ih (fun j ↦ J j.castSucc) hT)
+      rw [← Scheme.ker_fromSpecResidueField_eq_vanishingIdeal] at he
+      have hm : q ∈ (((J (Fin.last n)).val.map T.boundaryι).support : Set _) := by
+        rw [he, Scheme.support_ker_fromSpecResidueField_of_isClosed hq]
+        exact Set.mem_singleton _
+      rw [support_map_of_isClosedImmersion] at hm
+      obtain ⟨p, _, rfl⟩ := hm
+      refine ⟨p, (Set.ext_iff.mp T.boundaryι.isClosedEmbedding.preimage_closedPoints p).mp hq, ?_⟩
+      rw [← comap_map_of_isClosedImmersion_comp (J (Fin.last n)).val T.boundaryι,
+        he, ← T.boundaryι.map_ker_fromSpecResidueField, comap_map_of_isClosedImmersion_comp]
   induction n with
   | zero => exact ⟨fun a ↦ a.elim0, fun a ↦ a.elim0⟩
   | succ n ih =>
@@ -121,7 +138,7 @@ theorem hasExceptionalComponents_alongBoundary [IsClosedImmersion i] [IsNoetheri
     subst q
     have : IsNoetherian (alongBoundary i (fun j ↦ J j.castSucc)).1 := T.toTower.isNoetherian
     have : IsIntegral (alongBoundary i (fun j ↦ J j.castSucc)).1 := hT.isIntegral
-    exact (ih (fun j ↦ J j.castSucc) (fun j ↦ hJ j.castSucc) hT).snoc
+    exact (ih (fun j ↦ J j.castSucc) hT (fun j ↦ hJ j.castSucc)).snoc
       (fun j ↦ hJ j.castSucc) hp hpC hdim he
 
 end TauCeti.AlgebraicGeometry.BlowupTower

@@ -32,23 +32,25 @@ theorem strictMono_of_nonempty_residualFactors
   have H := (residualFactors E i.castSucc).nonempty_subscheme_iff_ne_top.mp (hn i)
   exact H (by rw [residualFactors_castSucc, he, colon_self])
 
-include hs in
-/-- For a strictly increasing family, an integral residual at `i` stays
+/-- If the successor ideal lies between the endpoints and agrees with the last
+ideal only at the last index, an integral residual at `i` stays
 integral after moving the other endpoint to `j` exactly for consecutive indices. -/
 theorem isIntegral_colon_iff_of_residualFactors {i j : Fin (m + 1)}
     (hij : i < j) (hI : (E i).IsEffectiveCartier) (hJ : (E j).IsEffectiveCartier)
     (hS : (E ⟨i.val + 1, by omega⟩).IsEffectiveCartier)
+    (hiS : E i ≤ E ⟨i.val + 1, by omega⟩)
+    (hSj : E ⟨i.val + 1, by omega⟩ ≤ E j)
+    (he : E ⟨i.val + 1, by omega⟩ = E j → (⟨i.val + 1, by omega⟩ : Fin (m + 1)) = j)
     (hi : IsIntegral (residualFactors E i).subscheme) :
     IsIntegral ((E i).colon (E j)).subscheme ↔ i.val + 1 = j.val := by
   induction i using Fin.lastCases with
   | last => exact (hij.not_ge (Fin.le_last _)).elim
   | cast a =>
     rw [residualFactors_castSucc] at hi
-    have hle : a.succ ≤ j := Fin.castSucc_lt_iff_succ_le.mp hij
     change (E a.succ).IsEffectiveCartier at hS
-    rw [hI.isIntegral_colon_iff_eq hS.locallyPrincipal hJ.locallyPrincipal
-      (hs.monotone a.castSucc_le_succ) (hs.monotone hle),
-      hs.injective.eq_iff, Fin.ext_iff, Fin.val_succ, Fin.val_castSucc]
+    have H : E a.succ = E j ↔ a.succ = j := ⟨he, congrArg E⟩
+    rw [hI.isIntegral_colon_iff_eq hS.locallyPrincipal hJ.locallyPrincipal hiS hSj,
+      H, Fin.ext_iff, Fin.val_succ, Fin.val_castSucc]
 
 include hc hs in
 /-- A subfamily still has integral residual factors exactly when its
@@ -64,8 +66,10 @@ theorem isIntegral_residualFactors_comp_iff (σ : Fin (n + 1) ↪o Fin (m + 1))
       IsIntegral (residualFactors (E ∘ σ) j.castSucc).subscheme ↔
         (σ j.castSucc).val + 1 = (σ j.succ).val := by
     rw [residualFactors_castSucc]
-    exact isIntegral_colon_iff_of_residualFactors hs (σ.strictMono j.castSucc_lt_succ)
-      (hc _) (hc _) (hc _) (hi j)
+    have hlt := σ.strictMono j.castSucc_lt_succ
+    exact isIntegral_colon_iff_of_residualFactors hlt (hc _) (hc _) (hc _)
+      (hs.monotone (Nat.le_succ _)) (hs.monotone (Nat.succ_le_of_lt hlt))
+      (fun h ↦ hs.injective h) (hi j)
   have hl : IsIntegral (residualFactors (E ∘ σ) (Fin.last n)).subscheme ↔
       σ (Fin.last n) = Fin.last m := by
     rw [residualFactors_last, Function.comp_apply]
