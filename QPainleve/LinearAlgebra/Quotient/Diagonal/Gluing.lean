@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.Module.LinearMap.Gluing
 import TauCeti.Algebra.Exact.Coprod
 import TauCeti.LinearAlgebra.Exact
-import TauCeti.LinearAlgebra.Pi.Map
+import QPainleve.LinearAlgebra.Quotient.Pi
 
 /-!
 # Gluing and simultaneous quotients
@@ -35,11 +35,6 @@ local notation "D" => (LinearMap.pi fun i ↦ mkQ (LinearMap.range (p i)))
 local notation "G" => gluingDifference p
 
 local notation "Δ" => (LinearMap.const : W →ₗ[R] (ι → W))
-local notation "Q" => (LinearMap.piMap fun i ↦ mkQ (LinearMap.range (p i)))
-
-private theorem exact_neg_piMap_mkQ : Exact (-(piMap p)) (Q) := by
-  rw [LinearMap.exact_iff, range_neg, ker_piMap, range_piMap]
-  simp only [ker_mkQ]
 
 /-- A tuple represents zero in the simultaneous obstruction space exactly
 when it is the difference of a common value and local restrictions. -/
