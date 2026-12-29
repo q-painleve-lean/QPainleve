@@ -70,13 +70,13 @@ theorem isIso_of_eulerDegree_pullback_twistingSheaf_eq_one
   ext y
   simpa only [Pi.one_apply, hrank y] using Int.natCast_inj.mp h
 
-/-- A proper map into a quasi-compact reduced Jacobson family of polarized
+/-- A proper map into a reduced Jacobson family of polarized
 projective lines is an isomorphism if the pullback of the polarization has
 degree one on each closed fiber and the source fibers are proper integral
 curves. The target structure map must send closed points to closed points. -/
 theorem isIso_of_eulerDegree_pullback_closed_fibers_eq_one
     {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S)
-    [IsProper f] [CompactSpace Y] [JacobsonSpace Y] [IsReduced Y]
+    [IsProper f] [JacobsonSpace Y] [IsReduced Y]
     (hg : Set.MapsTo g (closedPoints Y) (closedPoints S)) (L : LineBundleClass Y)
     (hY : ∀ s : S, IsClosed ({s} : Set S) →
       ∃ e : projectiveLine (S.residueField s) ≅ g.fiber s,

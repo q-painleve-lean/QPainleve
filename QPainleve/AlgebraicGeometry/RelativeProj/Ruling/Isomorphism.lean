@@ -68,7 +68,6 @@ theorem exists_iso_relativeProj_of_ruling (L : InvertibleSheaf X)
     rw [comp_over f S]
     infer_instance
   have : IsProper f := IsProper.of_comp f (P ↘ S)
-  have : CompactSpace P := QuasiCompact.compactSpace_of_compactSpace (P ↘ S)
   have : IsIso g := V.isIso_of_projectiveLine_fibers_of_pullback_twistingSheaf g hg _ hclass h
   exact ⟨V, hV, asIso g, hg, ⟨hpol⟩⟩
 

@@ -23,7 +23,7 @@ import TauCeti.AlgebraicGeometry.ProjectiveBundle.Projection
 /-!
 # Degree-one comparisons with a projective bundle
 
-A proper family of integral curves over a quasi-compact reduced Jacobson base
+A proper family of integral curves over a reduced Jacobson base
 is identified with a rank-two projective bundle by a comparison map whose
 tautological pullback has degree one on the closed fibers. The comparison uses
 `Scheme.Hom.isIso_of_eulerDegree_pullback_closed_fibers_eq_one` and the
@@ -52,9 +52,9 @@ local notation "𝒪₁" =>
     inferInstance : InvertibleSheaf P)
 
 /-- A comparison from a proper family of integral curves to a rank-two projective
-bundle over a quasi-compact reduced Jacobson scheme is an isomorphism if the
+bundle over a reduced Jacobson scheme is an isomorphism if the
 pullback of the tautological line bundle has degree one on every closed fiber. -/
-theorem isIso_of_degree_one_to_relativeProj [CompactSpace S] [IsReduced S] [JacobsonSpace S]
+theorem isIso_of_degree_one_to_relativeProj [IsReduced S] [JacobsonSpace S]
     (f : X ⟶ P) {g : X ⟶ S} [IsProper g] (hf : f ≫ p = g)
     (hX : ∀ s : S, IsClosed ({s} : Set S) →
       let := g.fiberOverSpecResidueField s
@@ -73,19 +73,18 @@ theorem isIso_of_degree_one_to_relativeProj [CompactSpace S] [IsReduced S] [Jaco
     rw [FiniteLocallyFreeSheaf.toQuasicoherent_obj_obj]
     infer_instance
   have : IsProper f := IsProper.of_comp f p
-  have : CompactSpace P := QuasiCompact.compactSpace_of_compactSpace p
   have : JacobsonSpace P := LocallyOfFiniteType.jacobsonSpace p
   exact f.isIso_of_eulerDegree_pullback_closed_fibers_eq_one p
     (Scheme.Hom.closedPoints_subset_preimage_closedPoints p) 𝒪₁
     (fun s _ ↦ E.exists_relativeProj_fiber_iso_projectiveLine s) hX hL
 
 /-- A proper ruling over an algebraically closed field is identified with the given
-rank-two projective bundle by a comparison over a quasi-compact reduced base that pulls back the
+rank-two projective bundle by a comparison over a reduced base that pulls back the
 tautological line bundle to the given class of closed-fiber degree one. The fiber
 isomorphisms and degrees can be given over the ground field. -/
 theorem isIso_of_projectiveLine_fibers_of_pullback_twistingSheaf {k : Type u}
     [Field k] [IsAlgClosed k] [X.Over (Spec (.of k))] [S.Over (Spec (.of k))]
-    [LocallyOfFiniteType (S ↘ Spec (.of k))] [CompactSpace S] [IsReduced S]
+    [LocallyOfFiniteType (S ↘ Spec (.of k))] [IsReduced S]
     (f : X ⟶ P) {g : X ⟶ S} [IsProper g] [g.IsOver (Spec (.of k))] (hf : f ≫ p = g)
     (L : LineBundleClass X) (hL : LineBundleClass.pullback f 𝒪₁ = L)
     (h : ∀ s : S, IsClosed ({s} : Set S) → ∃ e : projectiveLine k ≅ g.fiber s,
