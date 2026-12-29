@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.TotalMap
 public import QPainleve.ToricQConnection.Moduli.Ordered.Stable
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarQuotient.Diagram
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Diagram
 
 /-! # The relative scalar quotient of stable ordered diagrams
 
@@ -64,6 +65,18 @@ abbrev stableScalarFamilyProjection : stableScalarFamily k o v d roots s r ⟶ �
   totalProjection.{1, 0, 2, 1, 1, 0} Ω R
 
 local notation "π" => stableScalarProjection k o v d roots s r
+
+/-- Take the scalar class of the vertical arrow over each test scheme. -/
+abbrev stableFamilyScalarProjection :
+    stableFamily k o v d roots s r ⟶ stableScalarFamily k o v d roots s r :=
+  totalFamilyMap Ω π
+
+/-- The quotient over the test site leaves the underlying configuration unchanged. -/
+abbrev stableFamilyScalarProjectionCompIso :
+    stableFamilyScalarProjection k o v d roots s r ≫
+      stableScalarFamilyProjection k o v d roots s r ≅ stableProjection k o v d roots s r :=
+  totalFamilyMapCompProjectionIso.{1, 0, 2, 1, 1, 0} Ω π
+
 local notation "O" X:arg => LocallyDiscrete.mk (op X)
 
 /-- The projection on a single configuration is the ordinary quotient by
@@ -76,9 +89,5 @@ theorem stableScalarOver_map (X Y : ∫ᶜ Ω) (f : X ⟶ Y)
     {M N : (A).obj (O Y)} (a : M ⟶ N) :
     ((R).map f.op.toLoc).toFunctor.map (((π).app (O Y)).toFunctor.map a) =
       ((π).app (O X)).toFunctor.map (((A).map f.op.toLoc).toFunctor.map a) := by rfl
-
-instance stableScalarOver_isGroupoid (X : LocallyDiscrete (∫ᶜ Ω)ᵒᵖ) :
-    IsGroupoid ((R).obj X) :=
-  inferInstanceAs (IsGroupoid (ScalarQuotient (labelledPropertyAt (P) X.as.unop)))
 
 end QPainleve.ToricQConnection.configurationStack

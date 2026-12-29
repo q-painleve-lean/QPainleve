@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Quotient
+public import QPainleve.CategoryTheory.Quotient.Groupoid
 public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete
 public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.Cat
 import TauCeti.CategoryTheory.Bicategory.Functor.Cat
@@ -25,16 +25,16 @@ namespace CategoryTheory.Pseudofunctor
 variable {B : Type*} [Category* B] (F : LocallyDiscrete B ⥤ᵖ Cat.{v, u})
 
 /-- Fibrewise relations preserved by all transitions. -/
-structure FibreRel where
+structure FiberRel where
   /-- The pairs of arrows to be identified in a given fibre. -/
   rel (i : LocallyDiscrete B) : HomRel (F.obj i)
   /-- Every transition takes related arrows to related arrows. -/
   map {i j : LocallyDiscrete B} (f : i ⟶ j) {M N : F.obj i} {a b : M ⟶ N} :
     rel i a b → rel j ((F.map f).toFunctor.map a) ((F.map f).toFunctor.map b)
 
-namespace FibreRel
+namespace FiberRel
 
-variable {F} (R : FibreRel F) {i j k : LocallyDiscrete B}
+variable {F} (R : FiberRel F) {i j k : LocallyDiscrete B}
 
 local notation "Q" i:arg => Quotient.functor (R.rel i)
 
@@ -113,12 +113,9 @@ local notation "Q" i:arg => Quotient.functor (R.rel i)
 @[simp] theorem projection_naturality_inv_app (f : i ⟶ j) (M : F.obj i) :
     (R.projection.naturality f).inv.toNatTrans.app M = 𝟙 _ := by rfl
 
-instance [∀ i, IsGroupoid (F.obj i)] (i : LocallyDiscrete B) : IsGroupoid (R.quotient.obj i) where
-  all_isIso := by
-    rintro ⟨X⟩ ⟨Y⟩ f
-    obtain ⟨a, rfl⟩ := (Q i).map_surjective (X := X) (Y := Y) f
-    exact (Q i).map_isIso a
+instance (i : LocallyDiscrete B) [IsGroupoid (F.obj i)] : IsGroupoid (R.quotient.obj i) :=
+  inferInstanceAs (IsGroupoid (Quotient (R.rel i)))
 
-end FibreRel
+end FiberRel
 
 end CategoryTheory.Pseudofunctor

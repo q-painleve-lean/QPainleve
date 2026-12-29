@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarQuotient.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Basic
 public import QPainleve.CategoryTheory.Comma.ScalarOrbit
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Character.Basic
 public import TauCeti.CategoryTheory.Comma.Groupoid
@@ -20,7 +20,7 @@ selected window is trivializable on this base.
 
 public noncomputable section
 
-open CategoryTheory AlgebraicGeometry
+open CategoryTheory AlgebraicGeometry QPainleve.ScalarAction
 open CategoryTheory.Mod.Labelled.Restricted
 open TauCeti.AlgebraicGeometry
 
@@ -43,7 +43,8 @@ abbrev forgetWindowFrame : WindowFrame P t L ⥤ ScalarQuotient P :=
 theorem mem_essImage_forgetWindowFrame_iff (V : P.FullSubcategory) :
     (forgetWindowFrame P t L).essImage ((scalarProjection P).obj V) ↔
       Nonempty ((window V t : Y.Modules) ≅ L) := by
-  rw [forgetWindowFrame, scalarProjection, CostructuredArrow.mem_essImage_proj_scalarOrbit_iff]
+  rw [forgetWindowFrame, scalarProjection, mem_essImage_proj_scalarOrbit_iff _ _ _
+    (fun _ _ ↦ by infer_instance)]
   exact ⟨fun ⟨e⟩ ↦ ⟨(eqToIso (windowFunctor_obj t V)).symm ≪≫ e.hom.iso⟩,
     fun ⟨e⟩ ↦ ⟨Core.isoMk (eqToIso (windowFunctor_obj t V) ≪≫ e)⟩⟩
 
@@ -69,10 +70,12 @@ private theorem normalization {V W : P.FullSubcategory}
   rfl
 
 instance : (forgetWindowFrame P t L).Full :=
-  CostructuredArrow.full_proj_scalarOrbit _ _ _ fun b f e ↦ (normalization P t L b f e).exists
+  full_proj_scalarOrbit _ _ _ (fun _ _ ↦ by infer_instance) fun b f e ↦
+    (normalization P t L b f e).exists
 
 instance : (forgetWindowFrame P t L).Faithful :=
-  CostructuredArrow.faithful_proj_scalarOrbit _ _ _ fun b f g h ↦
-    (normalization P t L b f _).unique h (by simp)
+  faithful_proj_scalarOrbit _ _ _ (fun _ _ ↦ by infer_instance) fun b f g h ↦ by
+    have hg : g = 1 := (normalization P t L b f _).unique h (by simp)
+    simp [hg]
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Filtered

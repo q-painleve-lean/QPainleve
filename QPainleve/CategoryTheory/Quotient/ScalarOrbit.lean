@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Quotient
-import Mathlib.CategoryTheory.EpiMono
+import TauCeti.CategoryTheory.EpiMono
+import Mathlib.GroupTheory.GroupAction.Defs
 public import QPainleve.CategoryTheory.Functor.MapIso
 public import Mathlib.GroupTheory.QuotientGroup.Basic
 
@@ -14,7 +15,9 @@ public import Mathlib.GroupTheory.QuotientGroup.Basic
 
 public noncomputable section
 
-namespace CategoryTheory
+open CategoryTheory CategoryTheory.Quotient
+
+namespace QPainleve.ScalarAction
 
 variable {C D G : Type*} [Category* C] [Category* D] [Group G]
     (s : G →* Aut (𝟭 C))
@@ -23,20 +26,23 @@ local notation "a" g:arg X:arg => NatTrans.app (Iso.hom (Aut.asIso (s g))) X
 
 /-- Two morphisms differ by the action of a single group element on the target.
 Naturality allows the same element to act on the source. -/
-@[expose] def HomRel.scalarOrbit : HomRel C := fun {_ Y} f k ↦ ∃ g, f ≫ a g Y = k
+def scalarOrbit : HomRel C := fun {_ Y} f k ↦ ∃ g, f ≫ a g Y = k
 
-local notation "R" => HomRel.scalarOrbit s
+local notation "R" => scalarOrbit s
+
+/-- Pointwise criterion for two arrows to lie in the same scalar orbit. -/
+theorem scalarOrbit_iff {X Y : C} (f k : X ⟶ Y) :
+    (R) f k ↔ ∃ g, f ≫ a g Y = k := Iff.rfl
+
 local notation "Q" => Quotient.functor (R)
 
 instance : Congruence (R) where
   equivalence := by
     intro X Y
-    constructor
-    · exact fun f ↦ ⟨1, by simp⟩
-    · rintro f k ⟨g, rfl⟩
-      exact ⟨g⁻¹, by simp⟩
-    · rintro f k l ⟨g, rfl⟩ ⟨h, rfl⟩
-      exact ⟨h * g, by simp⟩
+    let := MulAction.compHom (X ⟶ Y)
+      ((Aut.toEnd (X := Y)).comp ((((evaluation C C).obj Y).mapAut (𝟭 C)).comp s))
+    let r := MulAction.orbitRel G (X ⟶ Y)
+    exact ⟨r.iseqv.refl, fun h ↦ r.iseqv.symm h, fun h k ↦ r.iseqv.trans k h⟩
   comp_left := by
     rintro X Y Z k f f' ⟨g, rfl⟩
     exact ⟨g, Category.assoc _ _ _⟩
@@ -46,18 +52,27 @@ instance : Congruence (R) where
       rw [Category.assoc, Category.assoc]
       exact congrArg (f ≫ ·) ((s g).asIso.hom.naturality k)⟩
 
-namespace Quotient
-
 /-- The quotient kills every specified automorphism. -/
 @[simp] theorem functor_map_scalarOrbit (g : G) (X : C) :
     (Q).map (a g X) = 𝟙 _ := by
-  exact (Quotient.sound (r := R) (f₂ := 𝟙 X) ⟨g⁻¹, by simp⟩).trans ((Q).map_id X)
+  exact (CategoryTheory.Quotient.sound (r := R) (f₂ := 𝟙 X) ⟨g⁻¹, by simp⟩).trans ((Q).map_id X)
 
 /-- Only the prescribed subgroup of automorphisms becomes trivial. -/
 theorem functor_map_eq_id_iff_scalarOrbit {X : C} (f : X ⟶ X) :
     (Q).map f = 𝟙 _ ↔ ∃ g, a g X = f := by
   rw [← (Q).map_id X, eq_comm, functor_map_eq_iff]
-  simp [HomRel.scalarOrbit]
+  simp [scalarOrbit]
+
+/-- A functor identifies scalar orbits precisely when it kills scalar automorphisms. -/
+theorem respects_scalarOrbit_iff (F : C ⥤ D) :
+    (∀ X Y (f k : X ⟶ Y), (R) f k → F.map f = F.map k) ↔
+      ∀ g X, F.map (a g X) = 𝟙 _ := by
+  constructor
+  · intro h g X
+    exact (h X X _ (𝟙 X) ⟨g⁻¹, by simp⟩).trans (F.map_id X)
+  · rintro h X Y f k ⟨g, rfl⟩
+    rw [Functor.map_comp, h]
+    exact (Category.comp_id _).symm
 
 /-- Every functor killing the action factors uniquely through the quotient. -/
 theorem existsUnique_lift_scalarOrbit_iff (F : C ⥤ D) :
@@ -68,10 +83,7 @@ theorem existsUnique_lift_scalarOrbit_iff (F : C ⥤ D) :
     rw [Functor.comp_map, functor_map_scalarOrbit, H.map_id]
     rfl
   · intro h
-    have H : ∀ X Y (f k : X ⟶ Y), (R) f k → F.map f = F.map k := by
-      rintro X Y f k ⟨g, rfl⟩
-      rw [Functor.map_comp, h]
-      exact (Category.comp_id _).symm
+    have H := (respects_scalarOrbit_iff s F).mpr h
     exact ⟨lift _ F H, lift_spec _ _ _, fun K ↦ lift_unique _ F H K⟩
 
 /-- Precomposition is fully faithful by the general quotient construction.
@@ -97,11 +109,9 @@ instance : (Q).ReflectsIsomorphisms where
     have hi {Z : C} (u : Z ⟶ Z) (hu : (Q).map u = 𝟙 _) : IsIso u := by
       obtain ⟨g, rfl⟩ := (functor_map_eq_id_iff_scalarOrbit s u).mp hu
       infer_instance
-    have := hi (f ≫ k) (by rw [Functor.map_comp, hk, IsIso.hom_inv_id])
-    have := hi (k ≫ f) (by rw [Functor.map_comp, hk, IsIso.inv_hom_id])
-    have := mono_of_mono f k
-    have : IsSplitEpi f := IsSplitEpi.mk' ⟨inv (k ≫ f) ≫ k, by simp⟩
-    exact isIso_of_mono_of_isSplitEpi f
+    have hfk := hi (f ≫ k) (by rw [Functor.map_comp, hk, IsIso.hom_inv_id])
+    have hkf := hi (k ≫ f) (by rw [Functor.map_comp, hk, IsIso.inv_hom_id])
+    exact IsIso.of_isIso_comp_of_isIso_comp hkf hfk
 
 /-- Image of the natural action at a fixed object. -/
 def scalarSubgroup (X : C) : Subgroup (Aut X) :=
@@ -138,6 +148,4 @@ def scalarOrbitAutEquiv (X : C) : (Aut X ⧸ (H X)) ≃* Aut ((Q).obj X) :=
     (scalarOrbitAutEquiv s X).symm ((Q).mapAut X g) = QuotientGroup.mk g :=
   (scalarOrbitAutEquiv s X).symm_apply_apply (QuotientGroup.mk g)
 
-end Quotient
-
-end CategoryTheory
+end QPainleve.ScalarAction

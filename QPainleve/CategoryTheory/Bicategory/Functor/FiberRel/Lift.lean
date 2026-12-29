@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Bicategory.Functor.FibreRel.Basic
+public import QPainleve.CategoryTheory.Bicategory.Functor.FiberRel.Basic
 
 /-! # The universal property of a fibrewise quotient for strong transformations -/
 
@@ -16,23 +16,28 @@ open scoped CategoryTheory.Pseudofunctor.StrongTrans
 
 universe v u
 
-namespace CategoryTheory.Pseudofunctor.FibreRel
+namespace CategoryTheory.Pseudofunctor.FiberRel
 
 variable {B : Type*} [Category* B] {F : LocallyDiscrete B ⥤ᵖ Cat.{v, u}}
-    {D : LocallyDiscrete B ⥤ᵖ Cat.{v, u}} (R : FibreRel F)
+    {D : LocallyDiscrete B ⥤ᵖ Cat.{v, u}} (R : FiberRel F)
     {i j : LocallyDiscrete B}
 
 local notation "Q" i:arg => Quotient.functor (R.rel i)
 
 /-- A transformation is constant on related arrows in every fibre. -/
-@[expose] def Respects (η : F ⟶ D) : Prop :=
+def Respects (η : F ⟶ D) : Prop :=
   ∀ i (X Y : F.obj i) (f g : X ⟶ Y), R.rel i f g →
     (η.app i).toFunctor.map f = (η.app i).toFunctor.map g
+
+/-- Test respect for the relations on each pair of arrows. -/
+theorem respects_iff (η : F ⟶ D) : R.Respects η ↔
+    ∀ i (X Y : F.obj i) (f g : X ⟶ Y), R.rel i f g →
+      (η.app i).toFunctor.map f = (η.app i).toFunctor.map g := Iff.rfl
 
 variable (η : F ⟶ D) (h : R.Respects η)
 
 /-- Factor a strong transformation by descending its naturality isomorphisms. -/
-@[expose] def lift : R.quotient ⟶ D :=
+def lift : R.quotient ⟶ D :=
   StrongTrans.ofComponents (fun i ↦ Quotient.lift _ (η.app i).toFunctor (h i))
     (fun f ↦ Quotient.natIsoLift _ (Cat.Hom.toNatIso (η.naturality f)))
     (fun i X ↦ by
@@ -61,25 +66,59 @@ variable (η : F ⟶ D) (h : R.Respects η)
   rfl
 
 @[simp] theorem lift_app_toFunctor (i : LocallyDiscrete B) :
-    ((R.lift η h).app i).toFunctor = Quotient.lift _ (η.app i).toFunctor (h i) := by rfl
+    ((R.lift η h).app i).toFunctor =
+      Quotient.lift _ (η.app i).toFunctor ((R.respects_iff η).mp h i) := by rfl
 
 @[simp] theorem lift_naturality_hom_app (f : i ⟶ j) (M : F.obj i) :
     ((R.lift η h).naturality f).hom.toNatTrans.app ((Q i).obj M) =
-      (η.naturality f).hom.toNatTrans.app M := by rfl
+      eqToHom (by rfl) ≫
+        (η.naturality f).hom.toNatTrans.app M ≫
+          eqToHom (by rfl) := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
 
 @[simp] theorem lift_naturality_inv_app (f : i ⟶ j) (M : F.obj i) :
     ((R.lift η h).naturality f).inv.toNatTrans.app ((Q i).obj M) =
-      (η.naturality f).inv.toNatTrans.app M := by rfl
+      eqToHom (by rfl) ≫
+        (η.naturality f).inv.toNatTrans.app M ≫
+          eqToHom (by rfl) := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
 
 theorem respects_projection_comp (ψ : R.quotient ⟶ D) : R.Respects (R.projection ≫ ψ) :=
   fun i _ _ _ _ h ↦ congrArg (ψ.app i).toFunctor.map (Quotient.sound _ h)
 
-theorem projection_comp_naturality_hom_app (ψ : R.quotient ⟶ D) (f : i ⟶ j) (M : F.obj i) :
+@[simp↓] theorem projection_comp_naturality_hom_app (ψ : R.quotient ⟶ D) (f : i ⟶ j) (M : F.obj i) :
     ((R.projection ≫ ψ).naturality f).hom.toNatTrans.app M =
       (ψ.naturality f).hom.toNatTrans.app ((Q i).obj M) := by
   rw [StrongTrans.comp_naturality_hom_app, projection_naturality_hom_app]
   erw [Functor.map_id, Category.id_comp]
   rfl
+
+/-- Strict factorizations through the projection are unique. -/
+theorem projection_comp_injective :
+    Function.Injective (fun ψ : R.quotient ⟶ D ↦ R.projection ≫ ψ) := by
+  intro ψ θ h
+  have ha : ψ.app = θ.app := by
+    funext i
+    apply congrArg Functor.toCatHom
+    exact Quotient.lift_unique' (R.rel i) _ _
+      (congrArg (fun t ↦ (t.app i).toFunctor) h)
+  cases ψ
+  cases θ
+  dsimp only at ha
+  subst ha
+  refine StrongTrans.ext (fun i ↦ rfl) fun {i j} f ↦ heq_of_eq ?_
+  apply Iso.ext
+  ext ⟨M⟩
+  have aux : ∀ a b : F ⟶ D, a = b →
+      HEq ((a.naturality f).hom.toNatTrans.app M) ((b.naturality f).hom.toNatTrans.app M) := by
+    rintro a _ rfl
+    rfl
+  have he := aux _ _ h
+  have e := eq_of_heq he
+  rw [projection_comp_naturality_hom_app, projection_comp_naturality_hom_app] at e
+  exact e
 
 variable (D)
 
@@ -120,4 +159,4 @@ theorem mem_essImage_precomp_iff :
   · intro h
     exact ⟨R.lift η h, ⟨eqToIso (R.projection_lift η h)⟩⟩
 
-end CategoryTheory.Pseudofunctor.FibreRel
+end CategoryTheory.Pseudofunctor.FiberRel

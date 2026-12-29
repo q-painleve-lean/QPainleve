@@ -74,6 +74,13 @@ def towerStrongTrans : (M.tower N).pseudofunctor ⟶ N.pseudofunctor := by
   letI : (ofFunctor s).p.IsFibered := inferInstanceAs s.IsFibered
   exact (towerProjection r s).pseudofunctorStrongTrans (M.tower N) N
 
+/-- The transformation is induced by the based projection of the tower. -/
+theorem towerStrongTrans_eq :
+    M.towerStrongTrans N = (by
+      letI : (ofFunctor (r ⋙ s)).p.IsFibered := IsFibered.tower r s
+      letI : (ofFunctor s).p.IsFibered := inferInstanceAs s.IsFibered
+      exact (towerProjection r s).pseudofunctorStrongTrans (M.tower N) N) := by rfl
+
 @[simp] theorem towerStrongTrans_app (U : LocallyDiscrete Sᵒᵖ) :
     (M.towerStrongTrans N).app U = (projection r s U.as.unop).toCatHom := by rfl
 

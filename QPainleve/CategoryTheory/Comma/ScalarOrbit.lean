@@ -10,19 +10,24 @@ public import Mathlib.CategoryTheory.Comma.StructuredArrow.Basic
 
 /-! # Framing an object before passing to the scalar quotient
 
-For a functor to a groupoid, the costructured arrow category records a choice of
-identification of its value with a fixed object. Forgetting the identification becomes
-fully faithful modulo scalars if the action on the values is simply transitive.
+When all arrows to the chosen object are invertible, the costructured arrow category
+records a choice of identification with a fixed object. Forgetting the identification
+becomes fully faithful modulo scalars when each orbit contains exactly one arrow
+respecting the frames.
 -/
 
 public section
 
-namespace CategoryTheory.CostructuredArrow
+open CategoryTheory CategoryTheory.CostructuredArrow
 
-variable {C D G : Type*} [Category* C] [Category* D] [IsGroupoid D] [Group G]
-    (s : G →* Aut (𝟭 C)) (F : C ⥤ D) (L : D)
+namespace QPainleve.ScalarAction
 
-local notation "R" => HomRel.scalarOrbit s
+variable {C D G : Type*} [Category* C] [Category* D] [Group G]
+    (s : G →* Aut (𝟭 C)) (F : C ⥤ D) (L : D) (hi : ∀ (X : C) (b : F.obj X ⟶ L), IsIso b)
+
+include hi
+
+local notation "R" => scalarOrbit s
 local notation "Q" => Quotient.functor (R)
 local notation "π" => proj F L ⋙ Q
 local notation "a" g:arg X:arg => NatTrans.app (Iso.hom (Aut.asIso (s g))) X
@@ -35,18 +40,24 @@ theorem full_proj_scalarOrbit
     (π).Full where
   map_surjective {Z W} k := by
     obtain ⟨f, rfl⟩ := (Q).map_surjective (X := Z.left) (Y := W.left) k
+    have := hi _ W.hom
     obtain ⟨g, hg⟩ := h W.hom f (Z.hom ≫ inv W.hom)
     exact ⟨homMk (f ≫ a g W.left) (by rw [hg]; simp),
-      (Quotient.sound (r := R) (f₁ := f) (f₂ := f ≫ a g W.left) ⟨g, rfl⟩).symm⟩
+      (CategoryTheory.Quotient.sound (r := R) (f₁ := f) (f₂ := f ≫ a g W.left)
+        ((scalarOrbit_iff _ _ _).mpr ⟨g, rfl⟩)).symm⟩
 
-/-- Freeness implies that each orbit contains at most one morphism respecting frames. -/
+/-- Faithfulness only requires uniqueness of the normalized arrow in its orbit.
+The scalar producing that arrow need not be unique. -/
 theorem faithful_proj_scalarOrbit
-    (h : ∀ {X Y}, (F.obj Y ⟶ L) → ∀ (f : X ⟶ Y) (g : G), F.map (f ≫ a g Y) = F.map f → g = 1) :
+    (h : ∀ {X Y}, (F.obj Y ⟶ L) → ∀ (f : X ⟶ Y) (g : G),
+      F.map (f ≫ a g Y) = F.map f → f ≫ a g Y = f) :
     (π).Faithful where
   map_injective {Z W} {f k} he := by
-    obtain ⟨g, hg⟩ := (Quotient.functor_map_eq_iff (R) f.left k.left).mp he
+    have := hi _ W.hom
+    obtain ⟨g, hg⟩ := (scalarOrbit_iff _ _ _).mp <|
+      (Quotient.functor_map_eq_iff (R) f.left k.left).mp he
     have hg' := h W.hom f.left g (by rw [hg, ← cancel_mono W.hom, w, w])
-    exact ext f k (by simpa [hg'] using hg)
+    exact CostructuredArrow.ext f k (hg'.symm.trans hg)
 
 /-- The essential image detects existence of a frame, without choosing one
 for every object. -/
@@ -55,8 +66,9 @@ theorem mem_essImage_proj_scalarOrbit_iff (X : C) :
   constructor
   · rintro ⟨Z, ⟨e⟩⟩
     obtain ⟨f, _⟩ := (Q).mapIso_surjective (X := Z.left) (Y := X) e
+    have := hi _ Z.hom
     exact ⟨(F.mapIso f).symm ≪≫ asIso Z.hom⟩
   · rintro ⟨e⟩
-    exact ⟨mk e.hom, ⟨Iso.refl _⟩⟩
+    exact ⟨CostructuredArrow.mk e.hom, ⟨Iso.refl _⟩⟩
 
-end CategoryTheory.CostructuredArrow
+end QPainleve.ScalarAction
