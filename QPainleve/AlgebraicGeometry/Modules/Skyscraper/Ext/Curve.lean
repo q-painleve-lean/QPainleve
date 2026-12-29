@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Shift
-public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Orthogonal
+public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Dimension
+public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Finite
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import QPainleve.AlgebraicGeometry.Scheme.ClosedPoint
 
@@ -51,26 +52,6 @@ theorem subsingleton_hom_skyscraperResidueField_shift_of_dim_le_one
     exact_mod_cast (show 1 < i.toNat by simp at h; lia)
   · exact subsingleton_hom_skyscraperResidueField_shift_of_ne he i
 
-section
-
-variable (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
-
-/-- At a regular point of local dimension at most one with module-finite residue field,
-all shifted Hom spaces to another point are finite. -/
-theorem moduleFinite_hom_skyscraperResidueField_shift_of_dim_le_one
-    [IsRegularLocalRing A] (hd : ringKrullDim A ≤ 1) [Module.Finite k κ]
-    (q : X) (i : ℤ) : Module.Finite k (D ⟶ (E q)⟦i⟧) := by
-  by_cases h : p = q ∧ (i = 0 ∨ i = 1)
-  · obtain ⟨rfl, rfl | rfl⟩ := h
-    · have := moduleFinite_ext_zero_skyscraperResidueField p k
-      exact Module.Finite.equiv (Ext.homLinearEquiv.{w, u} (n := 0))
-    · have := moduleFinite_ext_one_skyscraperResidueField p k
-      exact Module.Finite.equiv (Ext.homLinearEquiv.{w, u} (n := 1))
-  · have := subsingleton_hom_skyscraperResidueField_shift_of_dim_le_one p hd q i h
-    infer_instance
-
-end
-
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))]
 
 local notation "d" => (Scheme.Hom.residueDegree (X ↘ Spec (CommRingCat.of k)) p)
@@ -109,7 +90,7 @@ theorem moduleFinite_and_finrank_hom_skyscraperResidueField_shift_of_smooth_curv
   have := isRegularLocalRing_stalk_of_smooth f p
   have : Module.Finite k κ := X.moduleFinite_residueField_of_isClosed hp
   have h : ringKrullDim A = 1 := by simpa using hd p hp
-  exact ⟨moduleFinite_hom_skyscraperResidueField_shift_of_dim_le_one p k h.le q i,
+  exact ⟨moduleFinite_hom_skyscraperResidueField_shift p k q i,
     finrank_hom_skyscraperResidueField_shift_of_dim_one p k h q i⟩
 
 /-- For a rational regular point on a curve, exactly the two indicated shifts

@@ -72,11 +72,10 @@ def skyscraperResidueFieldSelfExtEquiv (n : ℕ) :
     Ext.{u} P P n ≃ₗ[k] Ext.{u} K K n where
   __ := skyscraperResidueFieldSelfExtAddEquiv p n
   map_smul' r a := by
-    change skyscraperResidueFieldSelfExtAddEquiv p n (r • a) =
-      r • skyscraperResidueFieldSelfExtAddEquiv p n a
-    rw [skyscraperResidueFieldSelfExtAddEquiv_apply, skyscraperResidueFieldSelfExtAddEquiv_apply,
-      Functor.mapExactFunctor_smul, Ext.smul_comp]
-    erw [Ext.comp_smul]
+    change TauCeti.extAddEquivOfIso e e n ((r • a).mapExactFunctor (linearStalkFunctor p)) =
+      r • TauCeti.extAddEquivOfIso e e n (a.mapExactFunctor (linearStalkFunctor p))
+    rw [Functor.mapExactFunctor_smul]
+    exact TauCeti.extAddEquivOfIso_smul e e n r _
 
 @[simp] theorem skyscraperResidueFieldSelfExtEquiv_apply (n : ℕ) (a : Ext.{u} P P n) :
     skyscraperResidueFieldSelfExtEquiv p k n a = skyscraperResidueFieldSelfExtAddEquiv p n a :=

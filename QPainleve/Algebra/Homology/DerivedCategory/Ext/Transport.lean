@@ -29,4 +29,12 @@ theorem extAddEquivOfIso_comp (e : X ≅ X') (f : Y ≅ Y') (g : Z ≅ Z')
   rw [Ext.comp_assoc_of_first_deg_zero, Ext.comp_assoc_of_second_deg_zero,
     Ext.mk₀_comp_mk₀_assoc, Iso.hom_inv_id, Ext.mk₀_id_comp, Ext.comp_assoc_of_third_deg_zero]
 
+/-- Additive transport of extensions agrees with linear transport for any
+linear structure on the category. -/
+theorem extAddEquivOfIso_smul {R : Type*} [Ring R] [Linear R C]
+    (e : X ≅ X') (f : Y ≅ Y') (n : ℕ) (r : R) (a : Ext.{w} X Y n) :
+    extAddEquivOfIso e f n (r • a) = r • extAddEquivOfIso e f n a := by
+  simpa only [extLinearEquivOfIso_apply, extAddEquivOfIso_apply] using
+    (extLinearEquivOfIso R e f n).map_smul r a
+
 end TauCeti

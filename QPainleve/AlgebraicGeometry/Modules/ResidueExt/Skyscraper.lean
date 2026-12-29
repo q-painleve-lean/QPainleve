@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 import QPainleve.Algebra.Category.ModuleCat.Ext.ScalarTower
+import QPainleve.Algebra.Homology.DerivedCategory.Ext.Transport
 public import QPainleve.AlgebraicGeometry.Modules.Ext.Skyscraper
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Stalk.Scalar
@@ -35,15 +36,19 @@ def skyscraperResidueFieldExtLinearEquiv (n : ℕ) :
   map_smul' r a := by
     change skyscraperResidueFieldExtAddEquiv hx M n (r • a) =
       X.baseRingToStalk k x r • skyscraperResidueFieldExtAddEquiv hx M n a
+    let e := (skyscraperResidueFieldStalkLinearEquiv x).toModuleIso
+    let V := (linearStalkFunctor x).obj M
+    have := Ext.isScalarTower_moduleCat.{u, u, u} k (M := V)
+      (N := ModuleCat.of (X.presheaf.stalk x) (IsLocalRing.ResidueField (X.presheaf.stalk x))) n
+    have he := TauCeti.extAddEquivOfIso_smul e (Iso.refl V) n r
+      (a.mapExactFunctor (linearStalkFunctor x))
+    erw [← IsScalarTower.algebraMap_smul (X.presheaf.stalk x) r
+      (TauCeti.extAddEquivOfIso e (Iso.refl V) n _), algebraMap_stalk_eq_baseRingToStalk] at he
+    erw [TauCeti.extAddEquivOfIso_apply, TauCeti.extAddEquivOfIso_apply, Iso.refl_hom,
+      Ext.comp_mk₀_id, Ext.comp_mk₀_id] at he
     rw [skyscraperResidueFieldExtAddEquiv_apply, skyscraperResidueFieldExtAddEquiv_apply,
       Functor.mapExactFunctor_smul]
-    have := Ext.isScalarTower_moduleCat.{u, u, u} k
-      (N := (linearStalkFunctor x).obj (skyscraperResidueField x))
-      (M := (linearStalkFunctor x).obj M) n
-    rw [← IsScalarTower.algebraMap_smul (X.presheaf.stalk x) r
-      (a.mapExactFunctor (linearStalkFunctor x)), algebraMap_stalk_eq_baseRingToStalk]
-    erw [Ext.comp_smul]
-    rfl
+    exact he
 
 /-- The linear comparison has the same underlying map as the additive comparison. -/
 @[simp] theorem skyscraperResidueFieldExtLinearEquiv_apply (n : ℕ)

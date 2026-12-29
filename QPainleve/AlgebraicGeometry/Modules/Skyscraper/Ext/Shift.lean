@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Dimension
+public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Product
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Vanishing
 import QPainleve.Algebra.Homology.DerivedCategory.Ext.Vanishing
 
@@ -54,6 +54,39 @@ def skyscraperResidueFieldHomShiftOneEquiv :
       skyscraperResidueFieldExtOneEquiv p k a :=
   congrArg (skyscraperResidueFieldExtOneEquiv p k)
     ((Ext.homLinearEquiv.{w, u} (R := k)).symm_apply_apply a)
+
+@[simp] theorem skyscraperResidueFieldHomShiftZeroEquiv_comp
+    (a b : D ⟶ (D)⟦(0 : ℤ)⟧) :
+    skyscraperResidueFieldHomShiftZeroEquiv p k (ShiftedHom.comp a b (zero_add (0 : ℤ))) =
+      skyscraperResidueFieldHomShiftZeroEquiv p k a *
+        skyscraperResidueFieldHomShiftZeroEquiv p k b := by
+  obtain ⟨a, rfl⟩ := (show ∃ x : Ext.{u} P P 0, x.hom = a from Ext.homEquiv.surjective a)
+  obtain ⟨b, rfl⟩ := (show ∃ x : Ext.{u} P P 0, x.hom = b from Ext.homEquiv.surjective b)
+  rw [← Ext.comp_hom a b (zero_add 0), skyscraperResidueFieldHomShiftZeroEquiv_hom,
+    skyscraperResidueFieldExtZeroEquiv_comp,
+    skyscraperResidueFieldHomShiftZeroEquiv_hom, skyscraperResidueFieldHomShiftZeroEquiv_hom]
+
+@[simp] theorem skyscraperResidueFieldHomShiftOneEquiv_comp_of_first_deg_zero
+    (a : D ⟶ (D)⟦(0 : ℤ)⟧) (b : D ⟶ (D)⟦(1 : ℤ)⟧) :
+    skyscraperResidueFieldHomShiftOneEquiv p k (ShiftedHom.comp a b (zero_add (1 : ℤ))) =
+      skyscraperResidueFieldHomShiftZeroEquiv p k a •
+        skyscraperResidueFieldHomShiftOneEquiv p k b := by
+  obtain ⟨a, rfl⟩ := (show ∃ x : Ext.{u} P P 0, x.hom = a from Ext.homEquiv.surjective a)
+  obtain ⟨b, rfl⟩ := (show ∃ x : Ext.{u} P P 1, x.hom = b from Ext.homEquiv.surjective b)
+  rw [← Ext.comp_hom a b (zero_add 1), skyscraperResidueFieldHomShiftOneEquiv_hom,
+    skyscraperResidueFieldExtOneEquiv_comp_of_first_deg_zero,
+    skyscraperResidueFieldHomShiftZeroEquiv_hom, skyscraperResidueFieldHomShiftOneEquiv_hom]
+
+@[simp] theorem skyscraperResidueFieldHomShiftOneEquiv_comp_of_second_deg_zero
+    (b : D ⟶ (D)⟦(1 : ℤ)⟧) (a : D ⟶ (D)⟦(0 : ℤ)⟧) :
+    skyscraperResidueFieldHomShiftOneEquiv p k (ShiftedHom.comp b a (add_zero (1 : ℤ))) =
+      skyscraperResidueFieldHomShiftZeroEquiv p k a •
+        skyscraperResidueFieldHomShiftOneEquiv p k b := by
+  obtain ⟨b, rfl⟩ := (show ∃ x : Ext.{u} P P 1, x.hom = b from Ext.homEquiv.surjective b)
+  obtain ⟨a, rfl⟩ := (show ∃ x : Ext.{u} P P 0, x.hom = a from Ext.homEquiv.surjective a)
+  rw [← Ext.comp_hom b a (add_zero 1), skyscraperResidueFieldHomShiftOneEquiv_hom,
+    skyscraperResidueFieldExtOneEquiv_comp_of_second_deg_zero,
+    skyscraperResidueFieldHomShiftOneEquiv_hom, skyscraperResidueFieldHomShiftZeroEquiv_hom]
 
 end Linear
 
