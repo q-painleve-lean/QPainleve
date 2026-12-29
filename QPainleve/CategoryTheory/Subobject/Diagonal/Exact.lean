@@ -50,35 +50,71 @@ theorem Subobject.kernelSubobject_quotientDiagonal_of_isGLB (U : I → Subobject
 
 end
 
-variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
-    {M : C} {I : Type*}
-
-variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
-    [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]
-
-namespace ShortComplex.Exact
+section
 
 open Subobject
 
-variable {A : C} {S : I → Subobject M} [HasProduct fun i ↦ cokernel (S i).arrow]
-    {a : A ⟶ M} [Mono a] {z : a ≫ quotientDiagonal S = 0}
+variable {C : Type*} [Category* C] [HasZeroMorphisms C] [IsNormalMonoCategory C]
+    [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
+    {M A : C} {I : Type*} {S : I → Subobject M} [∀ i, HasCokernel (S i).arrow]
+    [HasProduct fun i ↦ cokernel (S i).arrow]
+    {a : A ⟶ M} {z : a ≫ quotientDiagonal S = 0}
+
+namespace Limits.IsLimit
+
+/-- A limiting fork for the diagonal exhibits the intersection as its first arrow. -/
+theorem iInf_eq_mk_of_quotientDiagonal (h : IsLimit (KernelFork.ofι a z)) :
+    have : Mono a := mono_of_isLimit_fork h
+    (⨅ i, S i) = Subobject.mk a := by
+  have : Mono a := mono_of_isLimit_fork h
+  let : HasKernel (quotientDiagonal S) := ⟨⟨_, h⟩⟩
+  rw [← kernelSubobject_quotientDiagonal]
+  exact Subobject.mk_eq_mk_of_comm _ _ ((kernelIsKernel _).conePointUniqueUpToIso h)
+    (IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingParallelPair.zero)
+
+/-- The vertex of any limiting fork for the diagonal is the intersection. -/
+def iInfIsoOfQuotientDiagonal (h : IsLimit (KernelFork.ofι a z)) :
+    A ≅ Subobject.underlying.obj (⨅ i, S i) :=
+  have : Mono a := mono_of_isLimit_fork h
+  Subobject.isoOfMkEq _ _ h.iInf_eq_mk_of_quotientDiagonal.symm
+
+@[reassoc (attr := simp)]
+theorem iInfIsoOfQuotientDiagonal_hom_arrow (h : IsLimit (KernelFork.ofι a z)) :
+    h.iInfIsoOfQuotientDiagonal.hom ≫ (⨅ i, S i).arrow = a := by
+  have : Mono a := mono_of_isLimit_fork h
+  exact Subobject.ofMkLE_arrow h.iInf_eq_mk_of_quotientDiagonal.ge
+
+end Limits.IsLimit
+
+end
+
+section
+
+open Subobject
+
+variable {C : Type*} [Category* C] [Preadditive C] [IsNormalMonoCategory C]
+    [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
+    {M A : C} {I : Type*} {S : I → Subobject M} [∀ i, HasCokernel (S i).arrow]
+    [HasProduct fun i ↦ cokernel (S i).arrow]
+    {a : A ⟶ M} {z : a ≫ quotientDiagonal S = 0}
+
+namespace ShortComplex.Exact
+
+variable [Balanced C] [Mono a]
 
 /-- An exact pair ending in the simultaneous quotient presents the
 intersection when its first arrow is monic. -/
 theorem iInf_eq_mk_of_exact_quotientDiagonal
     (h : (ShortComplex.mk a (quotientDiagonal S) z).Exact) :
-    (⨅ i, S i) = Subobject.mk a := by
-  rw [ShortComplex.exact_iff_image_eq_kernel] at h
-  change imageSubobject a = kernelSubobject (quotientDiagonal S) at h
-  rw [imageSubobject_mono, kernelSubobject_quotientDiagonal] at h
-  exact h.symm
+    (⨅ i, S i) = Subobject.mk a :=
+  h.fIsKernel.iInf_eq_mk_of_quotientDiagonal
 
 /-- A monic first arrow in an exact pair ending in the simultaneous quotient
 identifies its source with the intersection. -/
 def iInfIsoOfExactQuotientDiagonal
     (h : (ShortComplex.mk a (quotientDiagonal S) z).Exact) :
     A ≅ Subobject.underlying.obj (⨅ i, S i) :=
-  Subobject.isoOfMkEq _ _ (iInf_eq_mk_of_exact_quotientDiagonal h).symm
+  h.fIsKernel.iInfIsoOfQuotientDiagonal
 
 @[reassoc (attr := simp)]
 theorem iInfIsoOfExactQuotientDiagonal_hom_arrow
@@ -87,6 +123,14 @@ theorem iInfIsoOfExactQuotientDiagonal_hom_arrow
   simp [iInfIsoOfExactQuotientDiagonal]
 
 end ShortComplex.Exact
+
+end
+
+variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
+    {M : C} {I : Type*}
+
+variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
+    [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]
 
 namespace Functor
 

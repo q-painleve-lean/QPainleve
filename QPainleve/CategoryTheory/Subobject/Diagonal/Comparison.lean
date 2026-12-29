@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Limits.BiproductComparison
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
+import TauCeti.CategoryTheory.Limits.Shapes.NormalMono.Basic
 
 /-!
 # From a comparison sequence to a simultaneous quotient
@@ -78,11 +79,12 @@ theorem comp_quotientDiagonal_eq_zero [Preadditive D] [F.Additive]
     ← imageSubobject_arrow_comp_assoc (F.map (ρ i)), cokernel.condition,
     comp_zero, comp_zero]
 
-variable [Abelian D] [F.Additive] [∀ i, Mono (F.map (ρ i))] {w : a ≫ F.map Δ = 0}
-    (hx : (ShortComplex.mk a (F.map Δ) w).Exact) [Mono a]
+section
+
+variable [Preadditive D] [F.Additive] [∀ i, Mono (F.map (ρ i))] {w : a ≫ F.map Δ = 0}
 
 include hl hr in
-private theorem mono_section_projection [PreservesLimit (Discrete.functor M) F]
+private theorem mono_section_projection [Mono a] [PreservesLimit (Discrete.functor M) F]
     (w : a ≫ F.map Δ = 0) : Mono (a ≫ p) := by
   constructor
   intro A f b h
@@ -99,22 +101,29 @@ private theorem mono_section_projection [PreservesLimit (Discrete.functor M) F]
     rw [hc, h]
   · exact (Category.assoc _ _ _).trans (h.trans (Category.assoc _ _ _).symm)
 
-include hl hr hx in
-/-- A left-exact comparison already presents the kernel of the simultaneous quotient. -/
+include hl hr in
+/-- Projecting the comparison kernel gives the kernel of the simultaneous quotient
+when the component images are normal. -/
 noncomputable def isLimitKernelForkOfComparison
+    [∀ i, HasImage (F.map (ρ i))] [∀ i, HasCokernel ((U) i).arrow]
+    [∀ i, NormalMono ((U) i).arrow]
     [HasProduct fun i ↦ cokernel ((U) i).arrow] [PreservesLimit (Discrete.functor M) F]
-    [PreservesLimit (Discrete.functor fun _ : I ↦ W) F] :
+    [PreservesLimit (Discrete.functor fun _ : I ↦ W) F] (hx : IsLimit (KernelFork.ofι a w)) :
     IsLimit (KernelFork.ofι _ (F.comp_quotientDiagonal_eq_zero hl hr w)) := by
+  have : Mono a := mono_of_isLimit_fork hx
   have := F.mono_section_projection hl hr w
   refine KernelFork.IsLimit.ofι' _ _ ?_
   intro A k hk
   have hk' (i : I) : k ≫ cokernel.π ((U) i).arrow = 0 := by
     rw [← Subobject.quotientDiagonal_π (U) i, ← Category.assoc, hk, zero_comp]
-  let g (i : I) := Abelian.monoLift ((U) i).arrow k (hk' i) ≫
+  let lft (i : I) := KernelFork.IsLimit.lift'
+    (NormalMono.isLimitKernelForkCokernelπ ((U) i).arrow) k (hk' i)
+  let g (i : I) := (lft i).val ≫
     (Subobject.isoOfEqMk _ _ (imageSubobject_mono (F.map (ρ i)))).hom
   have hg (i : I) : g i ≫ F.map (ρ i) = k := by
     unfold g
-    rw [Category.assoc, Subobject.isoOfEqMk_hom, Subobject.ofLEMk_comp, Abelian.monoLift_comp]
+    rw [Category.assoc, Subobject.isoOfEqMk_hom, Subobject.ofLEMk_comp]
+    exact (lft i).property
   let t := isLimitFanMkObjOfIsLimit F _ _ (biproduct.isLimit M)
   let l := Fan.IsLimit.lift t g
   obtain ⟨a, ha₁, ha₂⟩ := BinaryFan.IsLimit.lift'
@@ -126,10 +135,13 @@ noncomputable def isLimitKernelForkOfComparison
     intro i
     have hli : l ≫ F.map (biproduct.π M i) = g i := Fan.IsLimit.fac t g i
     rw [← Category.assoc, ha₁, hli, hg, ha₂]
-  refine ⟨hx.lift a haz, ?_⟩
-  rw [← Category.assoc, hx.lift_f, ha₂]
+  obtain ⟨u, hu⟩ := KernelFork.IsLimit.lift' hx a haz
+  exact ⟨u, (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ p) hu).trans ha₂)⟩
 
-omit [Mono a] in
+end
+
+variable [Abelian D] [F.Additive] [∀ i, Mono (F.map (ρ i))] {w : a ≫ F.map Δ = 0}
+
 include hl hr in
 /-- Short exactness of the comparison yields the simultaneous quotient sequence. -/
 theorem shortExact_quotientDiagonal_of_comparison [Finite I]
@@ -139,8 +151,9 @@ theorem shortExact_quotientDiagonal_of_comparison [Finite I]
   have : Mono a := hs.mono_f
   have : Epi (F.map Δ) := hs.epi_g
   let _ : HasFiniteBiproducts D := Abelian.hasFiniteBiproducts
+  let := fun i ↦ normalMonoOfMono ((U) i).arrow
   exact ⟨F.comp_quotientDiagonal_eq_zero hl hr w, ShortComplex.ShortExact.mk'
-    (ShortComplex.exact_of_f_is_kernel _ (F.isLimitKernelForkOfComparison hl hr hs.exact))
+    (ShortComplex.exact_of_f_is_kernel _ (F.isLimitKernelForkOfComparison hl hr hs.exact.fIsKernel))
     (F.mono_section_projection hl hr w) (F.epi_quotientDiagonal_of_comparison hl hr)⟩
 
 end CategoryTheory.Functor
