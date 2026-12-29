@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
 
-/-! # Splitting off the first term of a nonempty suffix -/
+/-! # Products and sums of nonempty suffixes -/
 
 public section
 
@@ -26,15 +26,15 @@ theorem prod_Ici_castSucc (f : Fin (m + 1) → M) (j : Fin m) :
     exact Iff.rfl
   rw [← Finset.mul_prod_Ioi_eq_prod_Ici, he]
 
-/-- Suffix products recover a sequence from its successive quotients and final term. -/
-@[to_additive /-- Suffix sums recover a sequence from its successive differences and final term. -/]
-theorem prod_Ici_eq_of_eq_div {m : ℕ} {G : Type*} [CommGroup G]
-    {f g : Fin (m + 1) → G} (h : ∀ j : Fin m, f j.castSucc = g j.castSucc / g j.succ)
+/-- Suffix products recover a sequence from a multiplicative recurrence and final term. -/
+@[to_additive /-- Suffix sums recover a sequence from an additive recurrence and final term. -/]
+theorem prod_Ici_eq_of_mul_eq
+    {f g : Fin (m + 1) → M} (h : ∀ j : Fin m, f j.castSucc * g j.succ = g j.castSucc)
     (hlast : f (last m) = g (last m)) (i : Fin (m + 1)) :
     ∏ k ∈ Finset.Ici i, f k = g i := by
   induction i using Fin.reverseInduction with
   | last =>
     rw [← Fin.top_eq_last, Finset.Ici_top, Finset.prod_singleton, Fin.top_eq_last, hlast]
-  | cast j ih => rw [prod_Ici_castSucc, h, ih, div_mul_cancel]
+  | cast j ih => rw [prod_Ici_castSucc, ih, h]
 
 end Fin

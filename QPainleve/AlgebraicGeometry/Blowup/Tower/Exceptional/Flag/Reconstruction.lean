@@ -42,6 +42,8 @@ theorem exists_isExceptionalFlag_of_residual_classes (hC : ∀ i, (C i).IsEffect
     ((eq_residualFactors_iff hm (fun j ↦ hc j.succ)).mpr fun _ ↦ rfl).symm⟩
   rw [mk_toInvertibleSheaf_prod _ (fun k _ ↦ hC k),
     Finset.prod_attach _ (fun k ↦ mk (hC k).toInvertibleSheaf), ← Finset.prod_inv_distrib]
-  exact Fin.prod_Ici_eq_of_eq_div (g := fun j ↦ T.exceptionalClass (σ j)) hstep hlast i
+  refine Fin.prod_Ici_eq_of_mul_eq (g := fun j ↦ T.exceptionalClass (σ j)) ?_ hlast i
+  intro j
+  rw [hstep, div_mul_cancel]
 
 end TauCeti.AlgebraicGeometry.BlowupTower

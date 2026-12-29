@@ -43,7 +43,7 @@ variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.
     (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier})
 
 /-- Two consecutive occurrences of a centre give an internal regular integral
-curve in the difference class. Its self-intersection is the minus twice
+curve in the difference class. Its self-intersection is minus twice
 the degree of the original closed point on the boundary. -/
 theorem exists_internal_curve_of_consecutive_center
     (ht : IsRegularPointTower X (alongBoundary i J).2.toTower)
