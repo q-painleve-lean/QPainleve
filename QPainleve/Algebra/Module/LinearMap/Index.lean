@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
+public import TauCeti.LinearAlgebra.LinearMap.Comp
 import TauCeti.LinearAlgebra.Exact
+import TauCeti.RingTheory.Finiteness.Finsupp
 
 /-!
 # Kernels and indices of linear maps
@@ -81,6 +83,49 @@ out of it can be arbitrary, including zero and maps landing in the old range. -/
   have he := index_comp (r.coprod t) i
   rw [show (r.coprod t).comp i = r from coprod_inl r t,
     index_eq_finrank_sub (f := i), hi, finrank_bot, e.finrank_eq] at he
+  omega
+
+/-- A finite string of maps with finite kernels and cokernels again has finite
+kernel and cokernel, and its index is additive along the string. -/
+theorem finite_and_index_compFin {n : ℕ} (X : Fin (n + 1) → Type*)
+    [∀ i, AddCommGroup (X i)] [∀ i, Module K (X i)]
+    (f : ∀ i : Fin n, X i.succ →ₗ[K] X i.castSucc)
+    (hk : ∀ i, Module.Finite K (ker (f i)))
+    (hc : ∀ i, Module.Finite K (X i.castSucc ⧸ range (f i))) :
+    Module.Finite K (ker (compFin X f)) ∧ Module.Finite K (X 0 ⧸ range (compFin X f)) ∧
+      (compFin X f).index = ∑ i, (f i).index := by
+  induction n with
+  | zero =>
+    rw [compFin_zero, ker_id, range_id, index_id, Finset.univ_eq_empty, Finset.sum_empty]
+    exact ⟨inferInstance, inferInstance, rfl⟩
+  | succ n ih =>
+    obtain ⟨h₁, h₂, h₃⟩ := ih (fun i ↦ X i.succ) (fun i ↦ f i.succ)
+      (fun i ↦ hk i.succ) (fun i ↦ hc i.succ)
+    rw [compFin_succ, Fin.sum_univ_succ, ← h₃]
+    have := hk 0
+    have := hc 0
+    let g := compFin (n := n) (fun i ↦ X i.succ) (fun i ↦ f i.succ)
+    exact ⟨Module.Finite.ker_comp g (f 0), Module.Finite.quotient_range_comp g (f 0),
+      index_comp (f 0) g⟩
+
+variable {M N : Type*} [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
+
+/-- Intertwining by a map with finite-dimensional kernel and cokernel preserves
+the index and finiteness of both defects. The intertwiner need not be surjective. -/
+theorem finite_and_index_eq_of_finite_ker_and_coker_intertwiner {s : End K M} {t : End K N}
+    {p : M →ₗ[K] N} (h : p ∘ₗ s = t ∘ₗ p)
+    [Module.Finite K (ker p)] [Module.Finite K (N ⧸ range p)]
+    [Module.Finite K (ker s)] [Module.Finite K (M ⧸ range s)] :
+    Module.Finite K (ker t) ∧ Module.Finite K (N ⧸ range t) ∧ s.index = t.index := by
+  have hc := Module.Finite.quotient_range_comp s p
+  have hk := Module.Finite.ker_comp s p
+  rw [h] at hc hk
+  have : Module.Finite K (N ⧸ range t) :=
+    Module.Finite.of_surjective _ (Submodule.factor_surjective (range_comp_le_range p t))
+  have : Module.Finite K (ker t) := (p.exact_kerCompToKer_kerToCoker t).moduleFinite
+  refine ⟨inferInstance, inferInstance, ?_⟩
+  have hi := congrArg LinearMap.index h
+  rw [index_comp, index_comp] at hi
   omega
 
 end LinearMap
