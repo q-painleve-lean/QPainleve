@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.Biproduct
 public import TauCeti.AlgebraicGeometry.IdealSheaf.MayerVietoris
 
+import QPainleve.AlgebraicGeometry.Cohomology.Module.Base
 import TauCeti.LinearAlgebra.Dimension.Prod
 
 /-!
@@ -80,7 +81,8 @@ private theorem tensorBiprodEquiv_map_f
         (cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).f) 0 z) =
       (res inf_le_left z, -res inf_le_right z) := by
   erw [cohomologyTensorBiprodLinearEquiv_apply, mayerVietoris_f,
-    ← cohomologyMapBaseLinear_comp_apply, ← cohomologyMapBaseLinear_comp_apply,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
     ← Functor.map_comp, ← Functor.map_comp, biprod.lift_fst, biprod.lift_snd,
     Functor.map_neg, cohomologyMapBaseLinear_neg]
   rfl
@@ -91,7 +93,8 @@ private theorem map_g_tensorBiprodEquiv_symm
       ((cohomologyTensorBiprodLinearEquiv k E A B 0).symm (x, -y)) =
         res le_sup_left x - res le_sup_right y := by
   erw [cohomologyTensorBiprodLinearEquiv_symm_apply, mayerVietoris_g, map_add,
-    ← cohomologyMapBaseLinear_comp_apply, ← cohomologyMapBaseLinear_comp_apply,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
     ← Functor.map_comp, ← Functor.map_comp, biprod.inl_desc, biprod.inr_desc]
   simp only [map_neg, tensorRestrictionMap]
   exact (sub_eq_add_neg _ _).symm

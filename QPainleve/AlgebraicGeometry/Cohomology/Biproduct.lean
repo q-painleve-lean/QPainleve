@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.Module.Base
 public import TauCeti.AlgebraicGeometry.Cohomology.Biproduct
 public import TauCeti.AlgebraicGeometry.Modules.Tensor.Product
 
@@ -42,7 +41,8 @@ local notation "T" => tensorLeft E
         cohomologyMapBaseLinear k X ((T).map biprod.snd) n x) := by
   erw [cohomologyTensorBiprodLinearEquiv, LinearEquiv.trans_apply,
     cohomologyBaseLinearEquivOfIso_apply, cohomologyBiprodLinearEquiv_apply,
-    ← cohomologyMapBaseLinear_comp_apply, ← cohomologyMapBaseLinear_comp_apply,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
     Functor.mapBiprod_hom, biprod.lift_fst, biprod.lift_snd]
 
 @[simp] theorem cohomologyTensorBiprodLinearEquiv_symm_apply
@@ -52,7 +52,8 @@ local notation "T" => tensorLeft E
         cohomologyMapBaseLinear k X ((T).map biprod.inr) n v.2 := by
   erw [cohomologyTensorBiprodLinearEquiv, LinearEquiv.symm_trans_apply,
     cohomologyBaseLinearEquivOfIso_symm_apply, cohomologyBiprodLinearEquiv_symm_apply,
-    map_add, ← cohomologyMapBaseLinear_comp_apply, ← cohomologyMapBaseLinear_comp_apply,
+    map_add, ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
     Functor.mapBiprod_inv, biprod.inl_desc, biprod.inr_desc]
 
 end AlgebraicGeometry.Scheme.Modules

@@ -7,13 +7,12 @@ module
 
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.LineBundle.NonvanishingLocus
-import TauCeti.AlgebraicGeometry.Modules.Stalk.Pushforward
 
 /-!
 # Global generation and nonvanishing sections
 
 A basis of global sections of a globally generated line bundle gives a nonvanishing cover.
-Global sections also detect maps from closed pushforwards and lift nonvanishing at image points.
+Global sections also detect maps under full pushforward and lift nonvanishing at image points.
 -/
 
 public section
@@ -63,11 +62,11 @@ theorem IsGloballyGenerated.iSup_nonvanishingLocus_basis_eq_top
 
 open _root_.AlgebraicGeometry.Scheme.Modules
 
-/-- A map out of the closed pushforward of a globally generated line bundle
-vanishes if it kills all global sections. -/
+/-- When pushforward is full, a map out of the direct image of a globally generated
+line bundle vanishes if it kills all global sections. -/
 theorem IsGloballyGenerated.eq_zero_of_pushforward_top {X Y : Scheme.{u}}
-    {M : InvertibleSheaf Y} (hM : M.IsGloballyGenerated) (i : Y ⟶ X) [IsClosedImmersion i]
-    {N : Y.Modules}
+    {M : InvertibleSheaf Y} (hM : M.IsGloballyGenerated) (i : Y ⟶ X)
+    [(pushforward i).Full] {N : Y.Modules}
     (f : (pushforward i).obj M.obj ⟶ (pushforward i).obj N)
     (hf : ∀ s, f.app ⊤ s = 0) : f = 0 := by
   let g := (pushforward i).preimage f
