@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.TorsionDivisor
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.EulerPairing
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Weight
+import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Pullback
 
 /-! # Computing the derived weight from a strictly perfect representative -/
 
@@ -24,7 +25,7 @@ namespace AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
 
 universe w
 
-variable {X : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
+variable {X : Scheme.{u}} [IsIntegral X]
     [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
     [HasDerivedCategory.{w} X.Modules] {K : CochainComplex X.Modules ℤ}
     (k : Type u) [Field k] [X.Over (Spec (.of k))]
@@ -32,7 +33,7 @@ variable {X : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
 /-- The weight uses the same class as the alternating determinant of a strictly
 perfect representative. -/
 theorem derivedWeightedEulerChar_eq_classIntersectionNumber_determinantClass_add
-    (h : isStrictlyPerfect X K)
+    [IsNoetherian X] (h : isStrictlyPerfect X K)
     (hd : ∀ (i : ℤ) (x : X), HasProjectiveDimensionLE
       (ModuleCat.of (X.presheaf.stalk x) ((K.homology i).presheaf.stalk x)) 1)
     (ht : ∀ i, genericPoint X ∉ (K.homology i).stalkSupport)
@@ -52,9 +53,11 @@ theorem derivedWeightedEulerChar_eq_neg_eulerPairingBelow_add
     (ht : ∀ i, genericPoint X ∉ (K.homology i).stalkSupport)
     {I : X.IdealSheafData} (hI : I.IsEffectiveCartier) (hC : topologicalKrullDim I.subscheme ≤ 1)
     (L : InvertibleSheaf I.subscheme) (d : ℤ) :
+    letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
     derivedWeightedEulerChar k (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ d (Q.obj K) =
       -h.eulerPairingBelow k ((pushforward I.subschemeι).obj L.obj) 2 +
         d * derivedLengthEulerChar k (Q.obj K) := by
+  have := isNoetherian_of_finiteType (X ↘ Spec (.of k))
   have hr (c : I.subscheme) : h.virtualRank (I.subschemeι c) = 0 :=
     (h.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace _ _).trans
       (h.virtualRank_eq_zero_of_notMem_stalkSupport _ ht)

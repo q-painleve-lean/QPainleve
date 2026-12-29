@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.LineBundle
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Determinant
-public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Basic
+public import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Cokernel
 import TauCeti.AlgebraicGeometry.VectorBundle.ExteriorPower.Length
 
 /-!
@@ -34,17 +34,6 @@ theorem genericPoint_notMem_stalkSupport_cokernel :
     genericPoint X ∉ (cokernel φ.hom.hom).stalkSupport :=
   FiniteLocallyFreeSheaf.genericPoint_notMem_stalkSupport_cokernel φ.hom
     (genericFiber_map_bijective φ.hom ((E.rank_apply _).trans (F.rank_apply _).symm)).surjective
-
-omit [IsIntegral X] [Mono φ.hom.hom] in
-private theorem cokernel_determinant_eq :
-    cokernel ((determinant X r).map φ).hom =
-      cokernel ((exteriorPower X r).map φ.hom).hom := by
-  have hcongr {A A' B B' : X.Modules} (h₁ : A' = A) (h₂ : B = B') (f : A ⟶ B) :
-      cokernel (eqToHom h₁ ≫ f ≫ eqToHom h₂) = cokernel f := by
-    subst h₁ h₂
-    simp
-  rw [determinant_map_hom, exteriorPower_map_hom]
-  exact (hcongr _ _ _).trans (hcongr _ _ _).symm
 
 /-- The determinant of an injection between bundles of equal rank has torsion cokernel. -/
 theorem genericPoint_notMem_stalkSupport_cokernel_determinant :

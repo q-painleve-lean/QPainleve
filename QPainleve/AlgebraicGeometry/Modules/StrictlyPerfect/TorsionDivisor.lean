@@ -10,9 +10,7 @@ public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Resolution
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Determinant
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Basic
 import QPainleve.Algebra.Homology.Boundaries
-import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Pullback
-import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
-import TauCeti.AlgebraicGeometry.Scheme.LocalSpectrum
+import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
 import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Biproduct
 
 /-!
@@ -58,25 +56,6 @@ private lemma sum_eq_of_boundary_terms {G : Type*} [AddCommGroup G]
   simp only [he, smul_add]
   rw [Finset.sum_add_distrib, sum_Icc_negOnePow_smul_add (fun i ↦ v ⟨_, hb i⟩) _ _ (by lia),
     hzero (a - 1) (by lia), hzero (b + 1) (by lia), smul_zero, smul_zero, add_zero, add_zero]
-
-/-- The virtual rank vanishes outside the supports of the cohomology sheaves. -/
-theorem virtualRank_eq_zero_of_notMem_stalkSupport [IsLocallyNoetherian X]
-    (h : isStrictlyPerfect X K) (x : X) (ht : ∀ i, x ∉ (K.homology i).stalkSupport) :
-    h.virtualRank x = 0 := by
-  let f := X.fromSpecStalk x
-  have hex : (((pullback f).mapHomologicalComplex (.up ℤ)).obj K).Acyclic := by
-    intro i
-    have := h.isFinitePresentation_homology i
-    rw [HomologicalComplex.exactAt_iff_isZero_homology]
-    apply IsZero.of_iso _ ((K.sc i).mapHomologyIso (pullback f))
-    change IsZero ((pullback f).obj (K.homology i))
-    rw [← stalkSupport_eq_empty_iff, stalkSupport_pullback, Set.preimage_eq_empty_iff,
-      Scheme.range_fromSpecStalk]
-    exact Set.disjoint_left.mpr fun _ hy hs ↦
-      ht i (Specializes.mem_closed hs (K.homology i).isClosed_stalkSupport hy)
-  have he := h.virtualRank_map_pullback f (IsLocalRing.closedPoint (X.presheaf.stalk x))
-  rw [(h.map_pullback f).virtualRank_eq_zero_of_acyclic hex, Scheme.fromSpecStalk_closedPoint] at he
-  exact he.symm
 
 variable [IsIntegral X] [IsNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
@@ -152,9 +131,8 @@ theorem derivedTorsionClass_eq_determinantClass_of_iso (h : isStrictlyPerfect X 
   rw [derivedTorsionClass_eq_of_iso e]
   refine h.derivedTorsionClass_eq_determinantClass ?_ fun i ↦ ?_
   · intro i x
-    let l := PresheafOfModules.stalkLinearEquivCommRing x
-      ((toPresheafOfModules X).mapIso (f i))
-    exact @hasProjectiveDimensionLT_of_iso _ _ _ _ _ (LinearEquiv.toModuleIso l) 2 (hd i x)
+    exact @hasProjectiveDimensionLT_of_iso _ _ _ _ _ ((linearStalkFunctor x).mapIso (f i)) 2
+      (hd i x)
   · rw [← stalkSupport_eq_of_iso (f i)]
     exact ht i
 

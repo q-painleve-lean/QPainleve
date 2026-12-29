@@ -10,7 +10,7 @@ public import Mathlib.CategoryTheory.Abelian.Projective.Dimension
 public import TauCeti.AlgebraicGeometry.VectorBundle.FreeLocus
 import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Abelian
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Stalk
-import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
+import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
 
 /-!
 # Vector bundle presentations and stalkwise projective dimension
@@ -30,21 +30,20 @@ universe u
 
 variable {X : Scheme.{u}} {S : ShortComplex X.Modules}
 
-private theorem stalk_hasProjectiveDimensionLE_iff_projective (h : S.ShortExact)
+/-- For a short exact sequence with vector bundle middle term, the quotient
+has projective dimension at most one at a point exactly when the kernel
+has projective stalk there. -/
+theorem stalk_hasProjectiveDimensionLE_iff_projective (h : S.ShortExact)
     (h₂ : isFiniteLocallyFree X S.X₂) (x : X) :
     HasProjectiveDimensionLE (ModuleCat.of (X.presheaf.stalk x) (S.X₃.presheaf.stalk x)) 1 ↔
       Module.Projective (X.presheaf.stalk x) (S.X₁.presheaf.stalk x) := by
-  have := h.mono_f
-  have := h.epi_g
-  have he := exact_stalkₗ_of_exact h.exact x
-  have hs := ModuleCat.shortComplex_shortExact
-    (ModuleCat.shortComplexOfCompEqZero _ _ he.linearMap_comp_eq_zero) he
-    (S.f.stalkₗ_injective_of_mono x) (S.g.stalkₗ_surjective_of_epi x)
+  have hs := h.map_of_exact (linearStalkFunctor x)
   have : Module.Free (X.presheaf.stalk x) (S.X₂.presheaf.stalk x) :=
     FiniteLocallyFreeSheaf.free_stalk ⟨_, h₂⟩ x
   rw [IsProjective.iff_projective, projective_iff_hasProjectiveDimensionLE_zero]
   exact hs.hasProjectiveDimensionLT_X₃_iff 0
-    ((IsProjective.iff_projective _).mp inferInstance)
+    ((IsProjective.iff_projective _).mp
+      (inferInstanceAs (Module.Projective (X.presheaf.stalk x) (S.X₂.presheaf.stalk x))))
 
 /-- A vector bundle presentation bounds projective dimension at each stalk. -/
 theorem stalk_hasProjectiveDimensionLE_of_isFiniteLocallyFree (h : S.ShortExact)
