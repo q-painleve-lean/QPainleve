@@ -1,0 +1,96 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.CategoryTheory.Triangulated.Triangle.MorphismSequence.Middle
+public import QPainleve.LinearAlgebra.Exact.QuotRange
+
+/-! # Lifts of compatible pairs and the split case -/
+
+public section
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+
+namespace CategoryTheory.Pretriangulated.Triangle
+
+variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
+    [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive]
+
+section
+
+variable (R : Type*) [Ring R] [Linear R C]
+    [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Linear R]
+
+variable [HasZeroObject C] [Pretriangulated C] {T U : Triangle C}
+    (hT : T ∈ distTriang _) (hU : U ∈ distTriang _)
+    (ho : ∀ g : T.obj₁⟦(1 : ℤ)⟧ ⟶ U.obj₃, g = 0)
+
+variable (hz : ∀ g : T.obj₁ ⟶ U.obj₃, g = 0)
+
+/-- Two maps of middle terms have equal outer components precisely when
+their difference is represented by a unique class in the cokernel of the
+preceding connecting relation. This formulation involves no origin in a
+fibre of the map on components. -/
+theorem inducedEnds_eq_iff_existsUnique (x y : T.obj₂ ⟶ U.obj₂) :
+    inducedEnds R hT hU ho hz x = inducedEnds R hT hU ho hz y ↔
+      ∃! q : (T.obj₃ ⟶ U.obj₁) ⧸ LinearMap.range (connectingRelation R T U),
+        ∀ a : T.obj₃ ⟶ U.obj₁, Submodule.Quotient.mk a = q →
+          x = y + T.mor₂ ≫ a ≫ U.mor₁ := by
+  rw [Function.Exact.eq_iff_existsUnique_quotRange
+    (exact_connectingRelation_throughEnds R hT hU ho)
+    (exact_throughEnds_inducedEnds R hT hU ho hz)]
+  apply existsUnique_congr
+  intro q
+  refine ⟨?_, ?_⟩
+  · intro h a ha
+    subst q
+    simpa using h
+  · intro h
+    obtain ⟨a, rfl⟩ := Submodule.Quotient.mk_surjective _ q
+    simpa using h a rfl
+
+end
+
+variable (R : Type*) [Semiring R] [Linear R C]
+    [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Linear R]
+
+variable [HasZeroObject C] [Pretriangulated C] {T U : Triangle C}
+    (hT : T ∈ distTriang _) (hU : U ∈ distTriang _)
+    (ho : ∀ g : T.obj₁⟦(1 : ℤ)⟧ ⟶ U.obj₃, g = 0)
+
+include hT hU ho in
+/-- Uniqueness of lifts is equivalent to surjectivity one degree earlier. -/
+theorem injective_outerComponents_iff_surjective_connectingRelation :
+    Function.Injective (outerComponents R T U) ↔
+      Function.Surjective (connectingRelation R T U) := by
+  have hi := exact_crossMap_outerComponents R hT hU ho
+  have hs := exact_connectingRelation_crossMap R hT hU ho
+  rw [injective_iff_map_eq_zero]
+  constructor
+  · intro h a
+    exact (hs a).mp (h _ (hi.apply_apply_eq_zero a))
+  · intro h f hf
+    obtain ⟨a, rfl⟩ := (hi f).mp hf
+    exact (hs a).mpr (h a)
+
+include hT hU in
+/-- If both triangles split, all pairs lift. -/
+theorem surjective_outerComponents_of_split (h : T.mor₃ = 0) (h' : U.mor₃ = 0) :
+    Function.Surjective (outerComponents R T U) := by
+  intro p
+  apply (exact_outerComponents_connectingDifference R hT hU p).mp
+  simp [h, h']
+
+include hT hU ho in
+/-- For split triangles the complete module of cross terms survives. -/
+theorem injective_crossMap_of_split (h : T.mor₃ = 0) (h' : U.mor₃ = 0) :
+    Function.Injective (crossMap R hT hU) := by
+  rw [injective_iff_map_eq_zero]
+  intro f hf
+  obtain ⟨p, rfl⟩ := (exact_connectingRelation_crossMap R hT hU ho f).mp hf
+  simp [h, h']
+
+end CategoryTheory.Pretriangulated.Triangle
