@@ -40,7 +40,7 @@ theorem graphLineProperty_iff_isInvertible_pushforward_of_hasLocallyAffineNeighb
   let j := (f ⁻¹ᵁ B s).ι
   let N := (Scheme.Modules.restrictFunctor j).obj M.of
   have hz : IsZero (N.restrict (U s).ι) := by
-    rw [isZero_restrict_iff_disjoint_stalkSupport, Scheme.Opens.range_ι,
+    rw [(U s).ι.isZero_restrict_iff_disjoint_stalkSupport, Scheme.Opens.range_ι,
       show N.stalkSupport = j ⁻¹' M.of.stalkSupport from stalkSupport_restrictFunctor j M.of]
     exact hd.mono_right (Set.preimage_mono subset_closure)
   refine (f ∣_ B s).graphLineProperty.prop_of_iso

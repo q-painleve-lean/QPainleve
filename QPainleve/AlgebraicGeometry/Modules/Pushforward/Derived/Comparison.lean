@@ -47,8 +47,8 @@ theorem nonempty_homology_totalDirectImage_iso_of_support_bounds
       homologyIn_truncLE_obj hl (n - 1)
   obtain ⟨d⟩ := f.totalDirectImage.nonempty_homology_obj_iso_homology_singleFunctor_of_bounds K n
     (by infer_instance)
-    (h _ he ((cohomologySupport_truncLT_subset L _).trans
-      (cohomologySupport_truncLT_subset K _)) (n - 1) hlo)
+    (h _ he ((L.cohomologySupport_truncLT_subset _).trans
+      (K.cohomologySupport_truncLT_subset _)) (n - 1) hlo)
   let e := ((pushforward f).rightDerivedFunctorSingleSelfIso n).app
     ((homologyFunctor X.Modules n).obj K)
   exact ⟨d ≪≫ e⟩

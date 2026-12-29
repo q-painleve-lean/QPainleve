@@ -42,14 +42,14 @@ private theorem cohomologySupport_subset_iff (Z : Set X) :
     cohomologySupport K ⊆ Z ↔ homologyIn (supportedIn Z) K := by
   rw [cohomologySupport_def, Set.iUnion_subset_iff, homologyIn_iff]
 
-theorem cohomologySupport_truncLT_subset :
+theorem _root_.DerivedCategory.cohomologySupport_truncLT_subset :
     cohomologySupport ((t.truncLT n).obj K) ⊆ cohomologySupport K := by
   apply (cohomologySupport_subset_iff _ _).mpr
   have h := (cohomologySupport_subset_iff K _).mp Set.Subset.rfl
   simpa only [Triangulated.TStructure.truncLE, sub_add_cancel] using
     homologyIn_truncLE_obj h (n - 1)
 
-theorem cohomologySupport_truncGE_subset :
+theorem _root_.DerivedCategory.cohomologySupport_truncGE_subset :
     cohomologySupport ((t.truncGE n).obj K) ⊆ cohomologySupport K :=
   (cohomologySupport_subset_iff _ _).mpr (homologyIn_truncGE_obj
     ((cohomologySupport_subset_iff K _).mp Set.Subset.rfl) n)

@@ -41,7 +41,8 @@ def stalkSupport (N : Y.Modules) : Set Y := {y | Nontrivial (N.presheaf.stalk y)
   rw [Set.eq_empty_iff_forall_notMem, isZero_iff_forall_subsingleton_stalk]
   simp only [mem_stalkSupport, not_nontrivial_iff_subsingleton]
 
-theorem isZero_restrict_iff_disjoint_stalkSupport (j : Y ⟶ X) [IsOpenImmersion j]
+theorem _root_.AlgebraicGeometry.Scheme.Hom.isZero_restrict_iff_disjoint_stalkSupport
+    (j : Y ⟶ X) [IsOpenImmersion j]
     (M : X.Modules) :
     Limits.IsZero (M.restrict j) ↔ Disjoint (Set.range j) M.stalkSupport := by
   rw [← stalkSupport_eq_empty_iff]

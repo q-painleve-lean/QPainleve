@@ -26,7 +26,7 @@ variable {X S : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
 
 /-- A line placed in any degree on a closed subspace has exactly that
 subspace as its cohomology support. -/
-theorem cohomologySupport_eq_range
+theorem _root_.AlgebraicGeometry.Scheme.Hom.cohomologySupport_eq_range
     (i : S ⟶ X) (hi : Topology.IsClosedEmbedding i) (L : InvertibleSheaf S)
     {n : ℤ} (e : K ≅ (singleFunctor X.Modules n).obj ((pushforward i).obj L.obj)) :
     cohomologySupport K = Set.range i := by
@@ -39,7 +39,7 @@ theorem _root_.CategoryTheory.SplitEpi.isHomeomorph_domRestrict_cohomologySuppor
     {f : X ⟶ S} (s : SplitEpi f) [IsClosedImmersion s.section_] (L : InvertibleSheaf S)
     {n : ℤ} (e : K ≅ (singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj)) :
     IsHomeomorph ((cohomologySupport K).domRestrict f) := by
-  rw [cohomologySupport_eq_range s.section_ s.section_.isClosedEmbedding L e]
+  rw [s.section_.cohomologySupport_eq_range s.section_.isClosedEmbedding L e]
   have hs : Function.LeftInverse (⇑f) (⇑s.section_) :=
     fun x ↦ by rw [← Scheme.Hom.comp_apply, s.id]; rfl
   exact hs.isHomeomorph_domRestrict_range f.continuous s.section_.continuous

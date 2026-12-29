@@ -47,7 +47,7 @@ theorem
     have hK : DQCoh X K := (DQCoh X).prop_of_iso e.symm
       ((DQCoh.singleFunctor_obj_mem_iff _ _).mpr inferInstance)
     have hc : IsClosed (cohomologySupport K) := by
-      rw [cohomologySupport_eq_range s.section_ s.section_.isClosedEmbedding L e]
+      rw [s.section_.cohomologySupport_eq_range s.section_.isClosedEmbedding L e]
       exact s.section_.isClosedEmbedding.isClosed_range
     have hi := (s.isHomeomorph_domRestrict_cohomologySupport L e).isClosedEmbedding
     exact ⟨hK, hc, hi, (he hK hc hi).mpr h⟩
