@@ -47,9 +47,9 @@ theorem span_image_inf_genEigenspace (n : ι → ℕ∞)
     (j : ι) (hu : ∀ i, i ≠ j → IsUnit (σ (a i) - σ (a j))) :
     span S (f '' ↑(P ⊓ T.genEigenspace (a j) (n j))) =
       span S (f '' ↑P) ⊓ U.genEigenspace (σ (a j)) (n j) :=
-  (gc_span_image_comap f).l_inf_of_disjoint he
+  f.gc_span_image_comap.l_inf_of_disjoint he
     (B := fun i ↦ U.genEigenspace (σ (a i)) (n i))
-    (fun i ↦ (gc_span_image_comap f _ _).mpr fun _ hx ↦
+    (fun i ↦ (f.gc_span_image_comap _ _).mpr fun _ hx ↦
       LinearMap.mapsTo_genEigenspace f hf (a i) (n i) hx.2) j
     (U.disjoint_genEigenspace_iSup_of_isUnit_sub n (a := fun i ↦ σ (a i)) j hu)
 
@@ -68,7 +68,7 @@ theorem le_comap_iff_forall_genEigenspace (n : ι → ℕ∞)
     {Q : Submodule S N} :
     P ≤ Q.comap f ↔
       ∀ i, P ⊓ T.genEigenspace (a i) (n i) ≤ (Q ⊓ U.genEigenspace (σ (a i)) (n i)).comap f := by
-  have gc := gc_span_image_comap f
+  have gc := f.gc_span_image_comap
   rw [← gc, gc.l_le_iff_of_iSup_eq he (B := fun i ↦ U.genEigenspace (σ (a i)) (n i))]
   · exact forall_congr' fun i ↦ gc _ _
   · exact fun i ↦ (gc _ _).mpr fun _ hx ↦ LinearMap.mapsTo_genEigenspace f hf (a i) (n i) hx.2

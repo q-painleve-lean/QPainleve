@@ -109,14 +109,6 @@ variable {a : ι → R} (hQ : (⨆ i, Q ⊓ T.maxGenEigenspace (a i)) = Q)
 
 include hQ
 
-private theorem baseChange_inf_maxGenEigenspace_of_split (j : ι)
-    (hu : ∀ i, i ≠ j → IsUnit (a i - a j)) :
-    (Q ⊓ T.maxGenEigenspace (a j)).baseChange S =
-      Q.baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)) :=
-  Q.baseChange_inf_genEigenspace S (fun _ ↦ ⊤) hQ j fun i hi ↦ by
-    rw [← map_sub]
-    exact (hu i hi).map _
-
 /-- A split bottom supplies the intersection identity and the lifting condition
 for one centre separated from the rest. -/
 theorem _root_.QPainleve.baseChange_inf_primary_of_split (h₀ : F 0 = Q) (hm : Monotone F)
@@ -126,7 +118,7 @@ theorem _root_.QPainleve.baseChange_inf_primary_of_split (h₀ : F 0 = Q) (hm : 
       IsNilpotent (c i - a j) ∨ IsUnit (c i - a j)) :
     (F k ⊓ T.maxGenEigenspace (a j)).baseChange S =
       (F k).baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)) := by
-  have hb := baseChange_inf_maxGenEigenspace_of_split S hQ j hu
+  have hb := Q.baseChange_inf_maxGenEigenspace_of_split S hQ j hu
   refine QPainleve.baseChange_inf_primary S (a j) hb h₀ hm hs k hd ?_
   rintro ⟨i, -⟩
   exact hm.first_le_map_sup_of_split h₀ hs (m := fun _ ↦ ⊤) hQ j hu (Nat.zero_lt_of_lt i.isLt)
@@ -145,7 +137,7 @@ theorem IsScalarFlag.primary_baseChange_of_split (H : IsScalarFlag T c d Q P F)
       (P.baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)))
       (fun k ↦ (F k).baseChange S ⊓
         maxGenEigenspace (T.baseChange S) (algebraMap R S (a j))) := by
-  have hb := baseChange_inf_maxGenEigenspace_of_split S hQ j hs
+  have hb := Q.baseChange_inf_maxGenEigenspace_of_split S hQ j hs
   refine H.primary_baseChange S (a j) hb p hn hu ?_ hp
   rintro ⟨i, -⟩
   exact H.monotone.first_le_map_sup_of_split H.first H.scalar (m := fun _ ↦ ⊤) hQ j hs

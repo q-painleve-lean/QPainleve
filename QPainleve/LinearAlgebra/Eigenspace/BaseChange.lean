@@ -38,3 +38,14 @@ theorem Submodule.baseChange_inf_genEigenspace (S : Type*) [CommRing S] [Algebra
       P.baseChange S ⊓ genEigenspace (T.baseChange S) (algebraMap R S (a j)) (n j) := by
   rw [baseChange_eq_span_image_mkSemilinear, baseChange_eq_span_image_mkSemilinear]
   exact P.span_image_inf_genEigenspace n he (T.baseChange_comp_mkSemilinear S) j hu
+
+/-- If a submodule splits into maximal generalized eigenspaces, the component at a
+centre separated over the source ring commutes with arbitrary scalar extension. -/
+theorem Submodule.baseChange_inf_maxGenEigenspace_of_split (S : Type*) [CommRing S] [Algebra R S]
+    (he : (⨆ i, P ⊓ T.maxGenEigenspace (a i)) = P) (j : ι)
+    (hu : ∀ i, i ≠ j → IsUnit (a i - a j)) :
+    (P ⊓ T.maxGenEigenspace (a j)).baseChange S =
+      P.baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)) :=
+  P.baseChange_inf_genEigenspace S (fun _ ↦ ⊤) he j fun i hi ↦ by
+    rw [← map_sub]
+    exact (hu i hi).map _

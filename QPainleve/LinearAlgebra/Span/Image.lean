@@ -12,15 +12,13 @@ public import Mathlib.LinearAlgebra.Span.Defs
 
 public section
 
-namespace Submodule
+open Submodule
 
 variable {R S M N : Type*} [Semiring R] [Semiring S] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module S N] {σ : R →+* S}
 
 /-- Taking the span of the image is left adjoint to preimage even when the
 scalar homomorphism is not surjective. -/
-theorem gc_span_image_comap (f : M →ₛₗ[σ] N) :
+theorem LinearMap.gc_span_image_comap (f : M →ₛₗ[σ] N) :
     GaloisConnection (fun V : Submodule R M ↦ span S (f '' (V : Set M))) (comap f) :=
   fun _ _ ↦ span_le.trans Set.image_subset_iff
-
-end Submodule
