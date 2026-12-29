@@ -41,7 +41,9 @@ local notation "t" => rayScalar k o v d roots s
 
 /-- The ordered data with an arbitrary reference at each vertex.
 References need not be compatible with pullback. -/
-def rayDiagram : OrderedDiagram A (fun ρ : Set.range v ↦ occCount v ρ.val) (Module.Dual ℤ N) where
+-- The fibre must reduce to the ordered modules on the integral torus to apply its grade theorem.
+@[expose] def rayDiagram : OrderedDiagram A (fun ρ : Set.range v ↦ occCount v ρ.val)
+    (Module.Dual ℤ N) where
   «L» X m := ((L ⟨ofAdd m⟩).obj X).fiber
   «j» := j
   sectionMap X ρ := 𝒞 X (a X ρ).val
