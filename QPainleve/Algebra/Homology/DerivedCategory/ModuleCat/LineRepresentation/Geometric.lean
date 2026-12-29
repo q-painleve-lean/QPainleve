@@ -7,8 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.LineRepresentation.BaseChange
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.LineRepresentation.Criterion
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Pushout
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleComparison
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Pushout
 
 /-!
 # Geometric reconstruction after arbitrary change of base
@@ -65,20 +64,6 @@ theorem existsUnique_character_derivedExtendScalars_iff_geometric
   simpa only [Nat.cast_one, Functor.comp_obj] using
     ((F).mapDerivedCategory.obj K).exists_single_projective_iff_geometric (algebraMap R S) hK j 1
 
-include S in
-/-- The single module comparison is invertible for a line over the base,
-even when the module need not be flat over the coefficient algebra. -/
-theorem isIso_derivedExtendScalarsSingleHom_of_invertible (M : ModuleCat.{u} A)
-    (hM : Module.Invertible R ((F).obj M)) :
-    IsIso (((algebraMap A B).derivedExtendScalarsSingleHom j).app M) := by
-  have h := (singleDegreeProperty_one_restrictScalars_iff R ((Σ).obj M) j).mpr
-    ⟨M, hM, ⟨Iso.refl _⟩⟩
-  have h' := ((singleDegreeProperty S j 1).prop_iff_of_iso
-    ((derivedRestrictExtendPushoutIso R A S B).app ((Σ).obj M))).mp
-      (h.derivedExtendScalars (algebraMap R S))
-  obtain ⟨N, _, ⟨e⟩⟩ := (singleDegreeProperty_one_restrictScalars_iff S _ j).mp h'
-  exact (algebraMap A B).isIso_derivedExtendScalarsSingleHom_of_iso M j e
-
 local notation "ι" => Core.inclusion _
 
 /-- The groupoid pullback agrees naturally with derived extension along
@@ -91,8 +76,8 @@ def lineRepresentationBaseChangeDerivedIso :
       Functor.isoWhiskerRight (lineRepresentationEquivHomologyIso R A j) (Σ).core
   let a := Functor.whiskerLeft (I ⋙ ι ⋙ H) ((algebraMap A B).derivedExtendScalarsSingleHom j)
   haveI : IsIso a := (NatTrans.isIso_iff_isIso_app _).mpr fun K ↦
-    isIso_derivedExtendScalarsSingleHom_of_invertible R A S B j _
-      (invertible_restrictScalars_homology_of_lineRepresentationProperty R A j K)
+    have := invertible_restrictScalars_homology_of_lineRepresentationProperty R A j K
+    isIso_derivedExtendScalarsSingleHom_of_flat R A S B j ((H).obj K.obj.of)
   exact Functor.isoWhiskerRight e (ι ⋙ T) ≪≫ asIso a ≪≫
     Functor.isoWhiskerRight (lineRepresentationBaseChangeιIso R A S B j).symm ι
 
@@ -105,6 +90,23 @@ local notation "D" => ObjectProperty.FullSubcategory (lineRepresentationProperty
         (Σ).core.map ((lineRepresentationEquivHomologyIso R A j).hom.app K)).iso.hom ≫
       ((algebraMap A B).derivedExtendScalarsSingleHom j).app ((H).obj K.obj.of) ≫
       ((lineRepresentationBaseChangeιIso R A S B j).inv.app K).iso.hom := by rfl
+
+@[simp] theorem lineRepresentationBaseChangeDerivedIso_inv_app (K : D) :
+    let _ := invertible_restrictScalars_homology_of_lineRepresentationProperty R A j K
+    let _ := isIso_derivedExtendScalarsSingleHom_of_flat R A S B j ((H).obj K.obj.of)
+    (lineRepresentationBaseChangeDerivedIso R A S B j).inv.app K =
+      ((lineRepresentationBaseChangeιIso R A S B j).hom.app K).iso.hom ≫
+      inv (((algebraMap A B).derivedExtendScalarsSingleHom j).app ((H).obj K.obj.of)) ≫
+      (T).map (((E).counitIso.inv.app K).hom ≫
+        (lineRepresentationEquivFunctorIso R A j).hom.app ((E).inverse.obj K) ≫
+        (Σ).core.map ((lineRepresentationEquivHomologyIso R A j).hom.app K)).iso.inv := by
+  intro h h'
+  apply (cancel_mono ((lineRepresentationBaseChangeDerivedIso R A S B j).hom.app K)).mp
+  rw [Iso.inv_hom_id_app, lineRepresentationBaseChangeDerivedIso_hom_app]
+  simp only [Category.assoc, ← Functor.map_comp_assoc, Iso.inv_hom_id,
+    CategoryTheory.Functor.map_id, Category.id_comp, IsIso.inv_hom_id_assoc]
+  exact ((Core.inclusion _).mapIso
+    ((lineRepresentationBaseChangeιIso R A S B j).app K)).hom_inv_id.symm
 
 include S in
 /-- Under derived extension the scheme-theoretic support of the surviving

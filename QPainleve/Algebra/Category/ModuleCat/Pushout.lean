@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.RingTheory.TensorProduct.Character
 public import TauCeti.Algebra.Category.ModuleCat.ExtendScalars.Comp
 
 /-!
@@ -106,6 +107,61 @@ lemma restrictExtendPushoutIso_inv_app_one_tmul (M : ModuleCat.{u} A) (m : M) :
       ((1 : S) ⊗ₜ[R, algebraMap R S] (show (F).obj M from m)) := by
   rw [← restrictExtendPushoutIso_hom_app_one_tmul R A S B]
   exact ((restrictExtendPushoutIso R A S B).app M).hom_inv_id_apply _
+
+section
+
+open Algebra.IsPushout
+
+/-- Extending an action through a character amounts to extending the
+underlying module and restricting along the extended character. This holds
+for arbitrary modules, including those that are not invertible. -/
+def restrictCharacterExtendIso (χ : A →ₐ[R] R) :
+    restrictScalars.{u} (χ : A →+* R) ⋙ Q ≅
+      P ⋙ restrictScalars (baseChangeCharacter S B χ : B →+* S) := by
+  let : Algebra A R := χ.toRingHom.toAlgebra
+  let : Algebra B S := (baseChangeCharacter S B χ).toRingHom.toAlgebra
+  let : Algebra A S := ((algebraMap R S).comp χ.toRingHom).toAlgebra
+  have : IsScalarTower A R S := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower A B S := IsScalarTower.of_algebraMap_eq fun a ↦
+    (baseChangeCharacter_algebraMap R A S B χ a).symm
+  have : Algebra.IsPushout A R B S :=
+    CommRingCat.isPushout_iff_isPushout.mp (isPushout_baseChangeCharacter χ)
+  exact restrictExtendPushoutIso A R B S
+
+@[simp]
+lemma restrictCharacterExtendIso_hom_app_tmul (χ : A →ₐ[R] R) (M : ModuleCat.{u} R)
+    (b : B) (m : M) :
+    (show (Q).obj ((restrictScalars (χ : A →+* R)).obj M) ⟶
+      (restrictScalars (baseChangeCharacter S B χ : B →+* S)).obj ((P).obj M) from
+      (restrictCharacterExtendIso R A S B χ).hom.app M)
+      (b ⊗ₜ[A, algebraMap A B] (show (restrictScalars (χ : A →+* R)).obj M from m)) =
+      (show (restrictScalars (baseChangeCharacter S B χ : B →+* S)).obj ((P).obj M)
+        from baseChangeCharacter S B χ b ⊗ₜ[R, algebraMap R S] m) := by
+  let : Algebra A R := χ.toRingHom.toAlgebra
+  let : Algebra B S := (baseChangeCharacter S B χ).toRingHom.toAlgebra
+  let : Algebra A S := ((algebraMap R S).comp χ.toRingHom).toAlgebra
+  have : IsScalarTower A R S := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower A B S := IsScalarTower.of_algebraMap_eq fun a ↦
+    (baseChangeCharacter_algebraMap R A S B χ a).symm
+  have : Algebra.IsPushout A R B S :=
+    CommRingCat.isPushout_iff_isPushout.mp (isPushout_baseChangeCharacter χ)
+  exact restrictExtendPushoutIso_hom_app_tmul A R B S M b m
+
+@[simp]
+lemma restrictCharacterExtendIso_inv_app_one_tmul (χ : A →ₐ[R] R) (M : ModuleCat.{u} R)
+    (m : M) :
+    (show (restrictScalars (baseChangeCharacter S B χ : B →+* S)).obj ((P).obj M) ⟶
+      (Q).obj ((restrictScalars (χ : A →+* R)).obj M) from
+      (restrictCharacterExtendIso R A S B χ).inv.app M)
+      (show (restrictScalars (baseChangeCharacter S B χ : B →+* S)).obj ((P).obj M)
+        from (1 : S) ⊗ₜ[R, algebraMap R S] m) =
+      ((1 : B) ⊗ₜ[A, algebraMap A B] (show (restrictScalars (χ : A →+* R)).obj M from m)) := by
+  have h := restrictCharacterExtendIso_hom_app_tmul R A S B χ M 1 m
+  rw [map_one] at h
+  exact (congrArg ((restrictCharacterExtendIso R A S B χ).inv.app M) h.symm).trans
+    (((restrictCharacterExtendIso R A S B χ).app M).hom_inv_id_apply _)
+
+end
 
 variable (T C : Type u) [CommRing T] [CommRing C] [Algebra R T] [Algebra S T]
   [IsScalarTower R S T] [Algebra R C] [Algebra S C] [Algebra A C] [Algebra B C] [Algebra T C]

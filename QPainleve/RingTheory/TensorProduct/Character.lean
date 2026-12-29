@@ -7,6 +7,8 @@ module
 
 public import TauCeti.RingTheory.IsTensorProduct.Pushout
 public import Mathlib.Algebra.Category.Ring.Constructions
+import QPainleve.RingTheory.Ideal.Section
+import TauCeti.RingTheory.FiniteType.EqualizerIdeal
 
 /-!
 # Base change of algebra characters along pushouts
@@ -91,27 +93,11 @@ of the original ideal, including over nonreduced bases. -/
 theorem ker_baseChangeCharacter (χ : A →ₐ[R] R) :
     RingHom.ker (baseChangeCharacter S B χ).toRingHom =
       (RingHom.ker χ.toRingHom).map (algebraMap A B) := by
-  let I := (RingHom.ker χ.toRingHom).map (algebraMap A B)
-  let q := Ideal.Quotient.mk I
-  let ψ := baseChangeCharacter S B χ
-  have he : q = q.comp ((algebraMap S B).comp ψ.toRingHom) := by
-    apply ringHom_ext (R := R) (S := A) (R' := S)
-    · ext a
-      change q (algebraMap A B a) = q (algebraMap S B (baseChangeCharacter S B χ _))
-      rw [baseChangeCharacter_algebraMap, ← IsScalarTower.algebraMap_apply R S B,
-        IsScalarTower.algebraMap_apply R A B]
-      apply Ideal.Quotient.eq.mpr
-      rw [← map_sub]
-      exact Ideal.mem_map_of_mem _ (RingHom.mem_ker.mpr (by simp))
-    · ext s
-      change q (algebraMap S B s) = q (algebraMap S B (ψ (algebraMap S B s)))
-      simp
-  refine le_antisymm (fun b hb ↦ Ideal.Quotient.eq_zero_iff_mem.mp ?_)
-    (Ideal.map_le_iff_le_comap.mpr fun a ha ↦ ?_)
-  · change q b = 0
-    rw [he, RingHom.comp_apply, RingHom.comp_apply, show ψ.toRingHom b = 0 from hb,
-      map_zero, map_zero]
-  · change baseChangeCharacter S B χ (algebraMap A B a) = 0
-    rw [baseChangeCharacter_algebraMap, show χ a = 0 from ha, map_zero]
+  have hs : Algebra.adjoin R (Set.univ : Set A) = ⊤ := Algebra.adjoin_univ R A
+  have he := χ.map_ker_eq_span_sub (IsScalarTower.toAlgHom R A B) hs
+  refine ((baseChangeCharacter S B χ).ker_eq_span_image_sub_algebraMap_of_adjoin_eq_top
+    (adjoin_image_eq_top (R' := S) (S' := B) hs)).trans ?_
+  rw [Set.image_image]
+  simpa only [baseChangeCharacter_algebraMap, ← IsScalarTower.algebraMap_apply R S B] using! he.symm
 
 end Algebra.IsPushout

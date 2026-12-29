@@ -102,6 +102,7 @@ def lineRepresentationBaseChangeFunctorIso :
       (lineRepresentationBaseChangeInverseIso R A S B j)) (E').functor ≪≫
     Functor.isoWhiskerRight (E).unitIso.symm (U ⋙ (E').functor)
 
+@[simp↓]
 theorem lineRepresentationBaseChange_inverse_fst (K : D) :
     ((E').inverse.obj ((V).obj K)).1.as =
       baseChangeCharacter S B ((E).inverse.obj K).1.as := by
