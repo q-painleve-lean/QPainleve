@@ -24,7 +24,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X S Y T Z : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
+variable {X S Y T : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
     (f : X ⟶ S) (n : ℕ)
 
 /-- The base points over which the generator bound holds everywhere. -/
@@ -37,11 +37,6 @@ theorem subset_relativeGeneratorLocus_iff (V : Set S) :
   refine ⟨fun h x hx ↦ ?_, fun h _ hx ↦ h hx.1⟩
   by_contra hn
   exact hn (h ⟨hx, M.mem_stalkSupport_of_notMem_generatorLocus hn⟩)
-
-/-- A support model whose projection is closed suffices for openness. -/
-theorem isOpen_relativeGeneratorLocus (i : Z ⟶ X) (h : Set.range i = M.stalkSupport)
-    (hi : IsClosedMap (i ≫ f)) : IsOpen (M.relativeGeneratorLocus f n) :=
-  M.isOpen_supportInside f i h hi _
 
 variable {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
 
