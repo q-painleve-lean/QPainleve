@@ -39,10 +39,6 @@ local notation "E" q => (Functor.obj F (skyscraperResidueField q))
 
 open TauCeti.AlgebraicGeometry
 
-variable (k : Type u) [Field k] [X.Over (Spec (.of k))]
-
-local notation "d" => (Scheme.Hom.residueDegree (X ↘ Spec (CommRingCat.of k)) p)
-
 /-- Away from the two possible degrees of self-maps, the Hom space vanishes
 without a ground field or a residue finiteness hypothesis. -/
 theorem subsingleton_hom_skyscraperResidueField_shift_of_dim_le_one
@@ -55,7 +51,11 @@ theorem subsingleton_hom_skyscraperResidueField_shift_of_dim_le_one
     exact_mod_cast (show 1 < i.toNat by simp at h; lia)
   · exact subsingleton_hom_skyscraperResidueField_shift_of_ne he i
 
-/-- At a regular point of local dimension at most one with finite residue extension,
+section
+
+variable (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
+
+/-- At a regular point of local dimension at most one with module-finite residue field,
 all shifted Hom spaces to another point are finite. -/
 theorem moduleFinite_hom_skyscraperResidueField_shift_of_dim_le_one
     [IsRegularLocalRing A] (hd : ringKrullDim A ≤ 1) [Module.Finite k κ]
@@ -68,6 +68,12 @@ theorem moduleFinite_hom_skyscraperResidueField_shift_of_dim_le_one
       exact Module.Finite.equiv (Ext.homLinearEquiv.{w, u} (n := 1))
   · have := subsingleton_hom_skyscraperResidueField_shift_of_dim_le_one p hd q i h
     infer_instance
+
+end
+
+variable (k : Type u) [Field k] [X.Over (Spec (.of k))]
+
+local notation "d" => (Scheme.Hom.residueDegree (X ↘ Spec (CommRingCat.of k)) p)
 
 /-- This finrank table computes dimensions when the residue extension at the
 regular source point is finite. For an infinite extension and coincident points,

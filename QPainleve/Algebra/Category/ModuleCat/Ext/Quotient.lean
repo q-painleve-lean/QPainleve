@@ -8,7 +8,7 @@ module
 public import QPainleve.RingTheory.Ideal.CotangentHom
 public import TauCeti.Algebra.Category.ModuleCat.Quotient
 public import TauCeti.Algebra.Homology.Ext.Presentation
-public import TauCeti.Algebra.Category.ModuleCat.Ext.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
 import TauCeti.Algebra.Module.Torsion.QuotientLinearMap
 
 /-! # Ext in low degrees from a quotient to a module over it -/

@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.Ideal.Cotangent
-import TauCeti.Algebra.Module.Torsion.QuotientLinearMap
+public import TauCeti.RingTheory.Ideal.Cotangent.ExtendScalars
 
 /-! # Maps from an ideal into a module over the quotient -/
 
@@ -22,23 +21,17 @@ variable {R : Type u} [CommRing R] (I : Ideal R)
 /-- An `R`-linear map into a module over the quotient kills products in the ideal,
 so it descends uniquely to a quotient-linear map on the conormal module. -/
 def cotangentHomEquiv : (I.Cotangent →ₗ[R ⧸ I] M) ≃ₗ[R] (I →ₗ[R] M) :=
-  (LinearMap.extendScalarsOfSurjectiveEquiv
-    (show Function.Surjective (algebraMap R (R ⧸ I)) from Quotient.mk_surjective)).symm.trans <|
-    LinearEquiv.ofBijective (LinearMap.lcomp R M I.toCotangent) <| by
-      refine ⟨LinearMap.lcomp_injective_of_surjective I.toCotangent
-        I.toCotangent_surjective, ?_⟩
-      intro f
-      have hf (x y : I) : f (x * y) = 0 := by
-        change f ((x : R) • y) = 0
-        rw [map_smul]
-        exact I.isTorsionBySet_of_isScalarTower M (x := _) (a := x)
-      exact ⟨Cotangent.lift f hf, Cotangent.lift_comp_toCotangent f hf⟩
+  let e := I.isBaseChange_toCotangent.equiv
+  ((e.symm.congrLeft M (R ⧸ I)).trans
+    (LinearMap.liftBaseChangeEquiv (R ⧸ I)).symm).restrictScalars R
 
 @[simp] theorem cotangentHomEquiv_apply (f : I.Cotangent →ₗ[R ⧸ I] M) (x : I) :
-    I.cotangentHomEquiv M f x = f (I.toCotangent x) := by rfl
+    I.cotangentHomEquiv M f x = f (I.toCotangent x) := by
+  change f (I.isBaseChange_toCotangent.equiv (TensorProduct.tmul R 1 x)) = _
+  rw [IsBaseChange.equiv_tmul, one_smul]
 
 @[simp] theorem cotangentHomEquiv_symm_toCotangent (f : I →ₗ[R] M) (x : I) :
-    (I.cotangentHomEquiv M).symm f (I.toCotangent x) = f x :=
-  LinearMap.congr_fun ((I.cotangentHomEquiv M).apply_symm_apply f) x
+    (I.cotangentHomEquiv M).symm f (I.toCotangent x) = f x := by
+  rw [← cotangentHomEquiv_apply, LinearEquiv.apply_symm_apply]
 
 end Ideal

@@ -41,7 +41,7 @@ theorem skyscraperResidueFieldSelfExtAddEquiv_zero_eq_smul
   exact hr.trans ((m).extZeroQuotientEquiv_apply (A ⧸ m) _).symm
 
 /-- Composition of endomorphisms of a point yields multiplication in its residue field. -/
-theorem skyscraperResidueFieldExtZeroEquiv_comp (a b : Ext.{u} P P 0) :
+@[simp] theorem skyscraperResidueFieldExtZeroEquiv_comp (a b : Ext.{u} P P 0) :
     skyscraperResidueFieldExtZeroEquiv p k (a.comp b rfl) =
       skyscraperResidueFieldExtZeroEquiv p k a * skyscraperResidueFieldExtZeroEquiv p k b := by
   obtain ⟨r, hr⟩ := IsLocalRing.residue_surjective (skyscraperResidueFieldExtZeroEquiv p k a)
@@ -49,13 +49,6 @@ theorem skyscraperResidueFieldExtZeroEquiv_comp (a b : Ext.{u} P P 0) :
     skyscraperResidueFieldSelfExtAddEquiv_zero_eq_smul p k a hr, Ext.smul_comp,
     Ext.mk₀_id_comp, LinearEquiv.map_smul, ← hr, skyscraperResidueFieldExtZeroEquiv_apply]
   rfl
-
-/-- The first comparison uses the dual conormal map on the stalk. -/
-theorem skyscraperResidueFieldExtOneEquiv_apply (a : Ext.{u} P P 1) :
-    skyscraperResidueFieldExtOneEquiv p k a =
-      ((m).cotangentHomEquivExtOne (A ⧸ m)).symm (skyscraperResidueFieldSelfExtAddEquiv p 1 a) := by
-  exact ((m).cotangentHomEquivExtOne (A ⧸ m)).eq_symm_apply.mpr (by
-    rw [← skyscraperResidueFieldExtOneEquiv_symm_apply p k, LinearEquiv.symm_apply_apply])
 
 /-- Degree-zero self-extensions commute with every Yoneda class. -/
 theorem ext_zero_comp_skyscraperResidueField_eq_comp_ext_zero
@@ -69,7 +62,8 @@ theorem ext_zero_comp_skyscraperResidueField_eq_comp_ext_zero
 
 /-- Precomposing a tangent vector by a point endomorphism multiplies it by
 the associated residue scalar. -/
-theorem skyscraperResidueFieldExtOneEquiv_comp_zero (a : Ext.{u} P P 0) (b : Ext.{u} P P 1) :
+@[simp] theorem skyscraperResidueFieldExtOneEquiv_comp_of_first_deg_zero
+    (a : Ext.{u} P P 0) (b : Ext.{u} P P 1) :
     skyscraperResidueFieldExtOneEquiv p k (a.comp b (zero_add 1)) =
       skyscraperResidueFieldExtZeroEquiv p k a • skyscraperResidueFieldExtOneEquiv p k b := by
   obtain ⟨r, hr⟩ := IsLocalRing.residue_surjective (skyscraperResidueFieldExtZeroEquiv p k a)
@@ -78,5 +72,13 @@ theorem skyscraperResidueFieldExtOneEquiv_comp_zero (a : Ext.{u} P P 0) (b : Ext
     Ext.mk₀_id_comp, ← hr, skyscraperResidueFieldExtOneEquiv_apply]
   erw [LinearEquiv.map_smul]
   rfl
+
+/-- The right action on tangent vectors is the same residue scalar multiplication. -/
+@[simp] theorem skyscraperResidueFieldExtOneEquiv_comp_of_second_deg_zero
+    (b : Ext.{u} P P 1) (a : Ext.{u} P P 0) :
+    skyscraperResidueFieldExtOneEquiv p k (b.comp a (add_zero 1)) =
+      skyscraperResidueFieldExtZeroEquiv p k a • skyscraperResidueFieldExtOneEquiv p k b := by
+  rw [← ext_zero_comp_skyscraperResidueField_eq_comp_ext_zero,
+    skyscraperResidueFieldExtOneEquiv_comp_of_first_deg_zero]
 
 end AlgebraicGeometry.Scheme.Modules

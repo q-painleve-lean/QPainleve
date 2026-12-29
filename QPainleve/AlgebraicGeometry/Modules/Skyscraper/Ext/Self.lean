@@ -69,15 +69,17 @@ variable (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
 
 /-- The comparison on self-extensions is linear over the base ring. -/
 def skyscraperResidueFieldSelfExtEquiv (n : ℕ) :
-    Ext.{u} P P n ≃ₗ[k] Ext.{u} K K n := by
-  let iso := (skyscraperResidueFieldStalkLinearEquiv p).toModuleIso
-  exact (LinearEquiv.ofBijective ((linearStalkFunctor p).mapExtLinearMap k P P n)
-    (mapExt_linearStalkFunctor_bijective_to_skyscraperResidueField p P n)).trans
-      (TauCeti.extLinearEquivOfIso k iso iso n)
+    Ext.{u} P P n ≃ₗ[k] Ext.{u} K K n where
+  __ := skyscraperResidueFieldSelfExtAddEquiv p n
+  map_smul' r a := by
+    change skyscraperResidueFieldSelfExtAddEquiv p n (r • a) =
+      r • skyscraperResidueFieldSelfExtAddEquiv p n a
+    rw [skyscraperResidueFieldSelfExtAddEquiv_apply, skyscraperResidueFieldSelfExtAddEquiv_apply,
+      Functor.mapExactFunctor_smul, Ext.smul_comp]
+    erw [Ext.comp_smul]
 
 @[simp] theorem skyscraperResidueFieldSelfExtEquiv_apply (n : ℕ) (a : Ext.{u} P P n) :
-    skyscraperResidueFieldSelfExtEquiv p k n a = skyscraperResidueFieldSelfExtAddEquiv p n a := by
-  rw [skyscraperResidueFieldSelfExtAddEquiv_apply]
-  exact TauCeti.extLinearEquivOfIso_apply k e e n _
+    skyscraperResidueFieldSelfExtEquiv p k n a = skyscraperResidueFieldSelfExtAddEquiv p n a :=
+  by rfl
 
 end AlgebraicGeometry.Scheme.Modules

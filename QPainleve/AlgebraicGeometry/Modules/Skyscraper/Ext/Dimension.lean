@@ -26,6 +26,25 @@ local notation "P" => (skyscraperResidueField p)
 
 open IsLocalRing
 
+section
+
+variable (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
+
+/-- A module-finite residue field gives a finite endomorphism space. -/
+theorem moduleFinite_ext_zero_skyscraperResidueField [Module.Finite k κ] :
+    Module.Finite k (Ext.{u} P P 0) :=
+  Module.Finite.equiv (skyscraperResidueFieldExtZeroEquiv p k).symm
+
+/-- A module-finite residue field and a finite-dimensional cotangent space
+give a finitely generated first self-extension space. -/
+theorem moduleFinite_ext_one_skyscraperResidueField [Module.Finite k κ]
+    [Module.Finite κ (CotangentSpace R)] : Module.Finite k (Ext.{u} P P 1) := by
+  have : Module.Finite k (Module.Dual κ (CotangentSpace R)) :=
+    Module.Finite.trans κ _
+  exact Module.Finite.equiv (skyscraperResidueFieldExtOneEquiv p k).symm
+
+end
+
 variable (k : Type u) [Field k] [X.Over (Spec (CommRingCat.of k))]
 
 local notation "d" => (Scheme.Hom.residueDegree (X ↘ Spec (CommRingCat.of k)) p)
@@ -68,18 +87,5 @@ theorem isRegularLocalRing_iff_finrank_ext_one_skyscraperResidueField
   rw [IsRegularLocalRing.iff_finrank_cotangentSpace, hn, finrank_ext_one_skyscraperResidueField,
     Nat.mul_right_inj hd.ne']
   norm_cast
-
-/-- A finite residue field extension gives a finite endomorphism space. -/
-theorem moduleFinite_ext_zero_skyscraperResidueField [Module.Finite k κ] :
-    Module.Finite k (Ext.{u} P P 0) :=
-  Module.Finite.equiv (skyscraperResidueFieldExtZeroEquiv p k).symm
-
-/-- A finite residue field extension and a finite-dimensional cotangent space
-give a finite-dimensional first self-extension space. -/
-theorem moduleFinite_ext_one_skyscraperResidueField [Module.Finite k κ]
-    [Module.Finite κ (CotangentSpace R)] : Module.Finite k (Ext.{u} P P 1) := by
-  have : Module.Finite k (Module.Dual κ (CotangentSpace R)) :=
-    Module.Finite.trans κ _
-  exact Module.Finite.equiv (skyscraperResidueFieldExtOneEquiv p k).symm
 
 end AlgebraicGeometry.Scheme.Modules

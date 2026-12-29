@@ -72,4 +72,13 @@ theorem skyscraperResidueFieldExtOneEquiv_symm_apply (φ : Module.Dual κ (Cotan
   rw [LinearEquiv.symm_trans_apply, LinearEquiv.apply_symm_apply]
   rfl
 
+local notation "m" => (maximalIdeal A)
+
+/-- The first comparison uses the dual conormal map on the stalk. -/
+theorem skyscraperResidueFieldExtOneEquiv_apply (a : Ext.{u} P P 1) :
+    skyscraperResidueFieldExtOneEquiv p k a =
+      ((m).cotangentHomEquivExtOne (A ⧸ m)).symm (skyscraperResidueFieldSelfExtAddEquiv p 1 a) := by
+  exact ((m).cotangentHomEquivExtOne (A ⧸ m)).eq_symm_apply.mpr (by
+    rw [← skyscraperResidueFieldExtOneEquiv_symm_apply p k, LinearEquiv.symm_apply_apply])
+
 end AlgebraicGeometry.Scheme.Modules

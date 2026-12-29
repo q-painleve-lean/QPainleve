@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Linear
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ResidueField
 public import TauCeti.Algebra.Homology.Ext.Map.Adjunction
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
-public import TauCeti.Algebra.Category.ModuleCat.Ext.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
 
 /-! # Computing Ext into a skyscraper by taking stalks -/
 

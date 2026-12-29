@@ -66,13 +66,4 @@ theorem subsingleton_hom_skyscraperResidueField_shift_of_outside
   exact subsingleton_selfExt_skyscraperResidueField_of_ringKrullDim_lt p
     (by simpa using hi.resolve_left (by lia))
 
-omit [HasDerivedCategory X.Modules] in
-/-- Products of two first self-extensions at a regular point of dimension at most one vanish. -/
-theorem ext_one_comp_ext_one_skyscraperResidueField_eq_zero
-    [IsRegularLocalRing A] (hd : ringKrullDim A < 2)
-    (a b : Ext.{u} P P 1) : a.comp b (show 1 + 1 = 2 from rfl) = 0 := by
-  have := subsingleton_selfExt_skyscraperResidueField_of_ringKrullDim_lt p
-    (n := 2) (by simpa using hd)
-  exact Subsingleton.elim _ _
-
 end AlgebraicGeometry.Scheme.Modules
