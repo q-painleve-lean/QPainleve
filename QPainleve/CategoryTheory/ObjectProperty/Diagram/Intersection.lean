@@ -71,14 +71,15 @@ inverse image of the subobject at the target. -/
 theorem vertexSubobject_le_pullback (S : Subobject X) {j k : J} (f : j ⟶ k) :
     X.vertexSubobject j S ≤ (Subobject.pullback (X.obj.map f)).obj (X.vertexSubobject k S) := by
   induction S using Subobject.ind with
-  | h m =>
+  | @h Y m _ =>
     have : Mono m.hom := P.ι.map_mono m
     rw [vertexSubobject_mk, vertexSubobject_mk]
     change Subobject.mk (m.hom.app j) ≤ (Subobject.pullback _).obj (Subobject.mk (m.hom.app k))
-    rw [Subobject.pullback_obj_mk (IsPullback.of_hasPullback _ _)]
-    exact Subobject.mk_le_mk_of_comm
-      (pullback.lift _ _ (m.hom.naturality f)) (pullback.lift_snd _ _ _)
-
+    refine Subobject.le_pullback_of_comm _
+      ((Subobject.underlyingIso (m.hom.app j)).hom ≫ Y.obj.map f ≫
+        (Subobject.underlyingIso (m.hom.app k)).inv) ?_
+    rw [Category.assoc, Category.assoc, Subobject.underlyingIso_arrow, m.hom.naturality,
+      Subobject.underlyingIso_hom_comp_eq_mk_assoc]
 
 end Evaluation
 
@@ -95,48 +96,52 @@ private noncomputable abbrev toConstant : X ⟶ (P.lift (Functor.const J) hP).ob
 private instance : (P.lift (Functor.const J) hP).PreservesMonomorphisms where
   preserves f := P.ι.mono_of_mono_map (NatTrans.mono_of_mono_app ((Functor.const J).map f))
 
-private noncomputable def intersectAt (S : Subobject (X.obj.obj w)) : Subobject X :=
-  (Subobject.pullback (toConstant hP hw X)).obj
-    ((P.lift (Functor.const J) hP).subobjectOrderHom _ S)
-
-private theorem vertex_intersectAt (S : Subobject (X.obj.obj w)) (j : J) :
-    X.vertexSubobject j (intersectAt hP hw X S) =
-      (Subobject.pullback (X.obj.map (hw.from j))).obj S := by
+private theorem vertexSubobject_pullback_const {B : A}
+    (f : X ⟶ (P.lift (Functor.const J) hP).obj B) (S : Subobject B) (j : J) :
+    X.vertexSubobject j ((Subobject.pullback f).obj
+      ((P.lift (Functor.const J) hP).subobjectOrderHom B S)) =
+      (Subobject.pullback (f.hom.app j)).obj S := by
   induction S using Subobject.ind with
   | h m =>
-    have h := IsPullback.of_hasPullback ((P.lift (Functor.const J) hP).map m) (toConstant hP hw X)
-    rw [intersectAt, Functor.subobjectOrderHom_mk, Subobject.pullback_obj_mk h, vertexSubobject_mk]
+    have h := IsPullback.of_hasPullback ((P.lift (Functor.const J) hP).map m) f
+    rw [Functor.subobjectOrderHom_mk, Subobject.pullback_obj_mk h, vertexSubobject_mk]
     exact (Subobject.pullback_obj_mk (h.map (P.ι ⋙ (evaluation J A).obj j))).symm
 
-private noncomputable def intersectAtInsertion :
-    GaloisInsertion (X.vertexSubobject w) (intersectAt hP hw X) := by
-  have terminal (S : Subobject (X.obj.obj w)) :
-      X.vertexSubobject w (intersectAt hP hw X S) = S := by
-    rw [vertex_intersectAt, hw.from_self, Functor.map_id, Subobject.pullback_id]
-  refine GaloisConnection.toGaloisInsertion ?_ (fun S ↦ (terminal S).ge)
-  intro Y S
-  refine ⟨fun h ↦ ?_, fun h ↦ ((X.vertexSubobject w).monotone h).trans_eq (terminal S)⟩
-  rw [le_iff_vertexSubobject_le]
-  intro j
-  rw [vertex_intersectAt]
-  exact (vertexSubobject_le_pullback Y (hw.from j)).trans ((Subobject.pullback _).monotone h)
+private noncomputable def intersectAt : Subobject (X.obj.obj w) →o Subobject X :=
+  (Subobject.pullback (toConstant hP hw X)).toOrderHom.comp
+    ((P.lift (Functor.const J) hP).subobjectOrderHom _)
+
+private theorem vertex_terminal (S : Subobject (X.obj.obj w)) :
+    X.vertexSubobject w (intersectAt hP hw X S) = S := by
+  have h := vertexSubobject_pullback_const hP X (toConstant hP hw X) S w
+  change _ = (Subobject.pullback (X.obj.map (hw.from w))).obj S at h
+  rwa [hw.from_self, Functor.map_id, Subobject.pullback_id] at h
 
 /-- The subdiagram obtained by intersecting the vertices with a subobject at
 the terminal vertex, using the pullback in the full subcategory. -/
 noncomputable def diagramIntersection : Subobject (X.obj.obj w) ↪o Subobject X :=
   OrderEmbedding.ofMapLEIff (intersectAt hP hw X)
-    (fun _ _ ↦ (intersectAtInsertion hP hw X).u_le_u_iff)
+    fun _ _ ↦ by
+      refine ⟨fun h ↦ ?_, fun h ↦ (intersectAt hP hw X).monotone h⟩
+      simpa only [vertex_terminal] using (X.vertexSubobject w).monotone h
 
 /-- Each component is the inverse image along the map to the terminal vertex. -/
 @[simp] theorem vertexSubobject_diagramIntersection (S : Subobject (X.obj.obj w)) (j : J) :
     X.vertexSubobject j (diagramIntersection hP hw X S) =
       (Subobject.pullback (X.obj.map (hw.from j))).obj S := by
-  exact vertex_intersectAt hP hw X S j
+  exact vertexSubobject_pullback_const hP X (toConstant hP hw X) S j
 
 /-- Terminal evaluation and intersection form a Galois insertion. -/
 noncomputable def diagramIntersectionInsertion :
-    GaloisInsertion (X.vertexSubobject w) (diagramIntersection hP hw X) :=
-  intersectAtInsertion hP hw X
+    GaloisInsertion (X.vertexSubobject w) (diagramIntersection hP hw X) := by
+  have terminal := vertex_terminal hP hw X
+  refine GaloisConnection.toGaloisInsertion ?_ (fun S ↦ (terminal S).ge)
+  intro Y S
+  refine ⟨fun h ↦ ?_, fun h ↦ ((X.vertexSubobject w).monotone h).trans_eq (terminal S)⟩
+  rw [le_iff_vertexSubobject_le]
+  intro j
+  rw [vertexSubobject_diagramIntersection]
+  exact (vertexSubobject_le_pullback Y (hw.from j)).trans ((Subobject.pullback _).monotone h)
 
 end Intersection
 
