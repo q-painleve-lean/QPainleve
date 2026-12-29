@@ -51,7 +51,7 @@ noncomputable def totalDirectImagePullbackIsoOfIsIsoApp
         ((Scheme.Modules.pullback f).obj V.obj)) :=
   have := f.isIso_unit_app_of_isFiniteLocallyFree hf V
   (singleFunctor Y.Modules 0).mapIso (asIso ((pullbackPushforwardAdjunction f).unit.app V.obj)) ≪≫
-    f.totalDirectImageSingleIso _ (fun n ↦ by
+    (pushforward f).rightDerivedFunctorSingleIso _ (fun n ↦ by
       rw [← FiniteLocallyFreeSheaf.pullback_obj_obj]
       exact FiniteLocallyFreeSheaf.isZero_higherDirectImage_pullback f V _ (h n))
 
@@ -65,7 +65,7 @@ theorem totalDirectImagePullbackIsoOfIsIsoApp_hom
         ((pushforward f).rightDerivedFunctorSingleUnit 0).app
           ((Scheme.Modules.pullback f).obj V.obj) := by
   simp only [totalDirectImagePullbackIsoOfIsIsoApp, Iso.trans_hom, Functor.mapIso_hom,
-    totalDirectImageSingleIso_hom, asIso_hom]
+    Functor.rightDerivedFunctorSingleIso_hom, asIso_hom]
 
 /-- Pullback recovery is natural in morphisms of the underlying modules. -/
 @[reassoc]

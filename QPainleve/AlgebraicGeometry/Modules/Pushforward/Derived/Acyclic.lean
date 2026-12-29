@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
 public import TauCeti.AlgebraicGeometry.Cohomology.PushforwardAcyclic.Basic
 import Mathlib.Algebra.Category.Grp.Zero
 
-/-! # Acyclic sheaves and the comparison with derived direct image -/
+/-! # Cohomology vanishing from vanishing of the derived direct image -/
 
 public section
 
@@ -26,20 +26,6 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) [HasDerivedCategory.{v} X.Modules]
     [HasDerivedCategory.{w} Y.Modules]
-
-/-- The canonical comparison from ordinary to derived direct image for
-a sheaf with vanishing positive higher direct images. -/
-noncomputable def totalDirectImageSingleIso (M : X.Modules)
-    (hM : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj M)) :
-    (singleFunctor Y.Modules 0).obj ((pushforward f).obj M) ≅
-      f.totalDirectImage.obj ((singleFunctor X.Modules 0).obj M) :=
-  (pushforward f).rightDerivedFunctorSingleIso M hM
-
-@[simp] theorem totalDirectImageSingleIso_hom (M : X.Modules)
-    (hM : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj M)) :
-    (f.totalDirectImageSingleIso M hM).hom =
-      ((pushforward f).rightDerivedFunctorSingleUnit 0).app M := by
-  exact (pushforward f).rightDerivedFunctorSingleIso_hom M hM
 
 /-- If the derived direct image of a sheaf vanishes, all of its cohomology vanishes. -/
 theorem subsingleton_cohomology_of_isZero_totalDirectImage (M : X.Modules)
