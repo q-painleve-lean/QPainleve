@@ -13,7 +13,6 @@ import Mathlib.Order.Int.LeastGreatest
 public section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategory
-  TauCeti.AlgebraicGeometry.Coherent
 
 universe u w w'
 

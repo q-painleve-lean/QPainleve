@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Stalk
 public import QPainleve.AlgebraicGeometry.Modules.Ext.Stalk
-public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Bounded
+public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleSource
 import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Basic
 
@@ -16,7 +16,6 @@ import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Basic
 public section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategory
-  TauCeti.AlgebraicGeometry.Coherent
 
 universe u w w'
 
@@ -82,26 +81,24 @@ theorem mapDerivedCategory_map_bijective_linearStalkFunctor_skyscraperResidueFie
   rw [stalkSupport_skyscraperResidueField, hx.closure_eq]
   simp [specializes_refl]
 
-variable {K L : DerivedCategory X.Modules} (hK : DQCohPlus X K)
+variable {K L : DerivedCategory X.Modules} (a i : ℤ) [K.IsGE a]
+  (hK : ∀ j ∈ Set.Icc a i, ((homologyFunctor _ j).obj K).IsQuasicoherent)
 
 /-- Derived maps from a closed point are maps from the residue field over
-the local ring. The target need not be bounded above. -/
-noncomputable def homFromSkyscraperResidueFieldAddEquiv (i : ℤ) :
+the local ring. Only the cohomology in degrees `a` through `i` needs to be quasi-coherent. -/
+noncomputable def homFromSkyscraperResidueFieldAddEquiv :
     ((singleFunctor _ i).obj (skyscraperResidueField x) ⟶ K) ≃+
       ((singleFunctor _ i).obj
         (ModuleCat.of (X.presheaf.stalk x) (IsLocalRing.ResidueField (X.presheaf.stalk x))) ⟶
         (linearStalkFunctor x).mapDerivedCategory.obj K) :=
   (AddEquiv.ofBijective (linearStalkFunctor x).mapDerivedCategory.mapAddHom
-    (by
-      obtain ⟨h, a, ha⟩ := DQCohPlus.mem_iff.mp hK
-      exact mapDerivedCategory_map_bijective_linearStalkFunctor_skyscraperResidueField hx a i
-        fun j _ ↦ DQCoh.mem_iff.mp h j)).trans
+    (mapDerivedCategory_map_bijective_linearStalkFunctor_skyscraperResidueField hx a i hK)).trans
     (Linear.homCongr ℤ (derivedStalkSingleSkyscraperIso x i) (Iso.refl _)).toAddEquiv
 
 @[simp]
-theorem homFromSkyscraperResidueFieldAddEquiv_apply (i : ℤ)
+theorem homFromSkyscraperResidueFieldAddEquiv_apply
     (f : (singleFunctor _ i).obj (skyscraperResidueField x) ⟶ K) :
-    homFromSkyscraperResidueFieldAddEquiv hx hK i f =
+    homFromSkyscraperResidueFieldAddEquiv hx a i hK f =
       (derivedStalkSingleSkyscraperIso x i).inv ≫
         (linearStalkFunctor x).mapDerivedCategory.map f := by
   unfold homFromSkyscraperResidueFieldAddEquiv
@@ -110,36 +107,45 @@ theorem homFromSkyscraperResidueFieldAddEquiv_apply (i : ℤ)
 /-- Applying the derived stalk to the inverse comparison recovers the local
 morphism after identifying the stalk of the skyscraper with the residue field. -/
 @[simp]
-theorem map_homFromSkyscraperResidueFieldAddEquiv_symm_apply (i : ℤ)
+theorem map_homFromSkyscraperResidueFieldAddEquiv_symm_apply
     (g : (singleFunctor _ i).obj
       (ModuleCat.of (X.presheaf.stalk x) (IsLocalRing.ResidueField (X.presheaf.stalk x))) ⟶
       (linearStalkFunctor x).mapDerivedCategory.obj K) :
     (linearStalkFunctor x).mapDerivedCategory.map
-        ((homFromSkyscraperResidueFieldAddEquiv hx hK i).symm g) =
+        ((homFromSkyscraperResidueFieldAddEquiv hx a i hK).symm g) =
       (derivedStalkSingleSkyscraperIso x i).hom ≫ g := by
-  rw [← Iso.inv_comp_eq, ← homFromSkyscraperResidueFieldAddEquiv_apply hx hK,
+  rw [← Iso.inv_comp_eq, ← homFromSkyscraperResidueFieldAddEquiv_apply hx a i hK,
     AddEquiv.apply_symm_apply]
 
 /-- Compatibility with composition by any derived morphism of the targets. -/
 @[reassoc]
-theorem homFromSkyscraperResidueFieldAddEquiv_naturality (hL : DQCohPlus X L) (i : ℤ)
+theorem homFromSkyscraperResidueFieldAddEquiv_naturality (b : ℤ) [L.IsGE b]
+    (hL : ∀ j ∈ Set.Icc b i, ((homologyFunctor _ j).obj L).IsQuasicoherent)
     (f : (singleFunctor _ i).obj (skyscraperResidueField x) ⟶ K) (g : K ⟶ L) :
-    homFromSkyscraperResidueFieldAddEquiv hx hK i f ≫
+    homFromSkyscraperResidueFieldAddEquiv hx a i hK f ≫
       (linearStalkFunctor x).mapDerivedCategory.map g =
-        homFromSkyscraperResidueFieldAddEquiv hx hL i (f ≫ g) := by
+        homFromSkyscraperResidueFieldAddEquiv hx b i hL (f ≫ g) := by
   rw [homFromSkyscraperResidueFieldAddEquiv_apply, homFromSkyscraperResidueFieldAddEquiv_apply,
     Functor.map_comp, Category.assoc]
 
-include hx hK in
+private theorem subsingleton_hom_single_shift_iff {C : Type*} [Category* C] [Abelian C]
+    [HasDerivedCategory C] (M : C) (Y : DerivedCategory C) (n : ℤ) :
+    Subsingleton ((singleFunctor C 0).obj M ⟶ Y⟦n⟧) ↔
+      Subsingleton ((singleFunctor C n).obj M ⟶ Y) := by
+  let e := ((singleFunctors C).shiftIso n 0 n (add_zero n)).app M
+  exact e.homFromEquiv.subsingleton_congr.symm.trans
+    (shiftEquiv _ n).fullyFaithfulFunctor.homEquiv.subsingleton_congr.symm
+
+include hx in
 /-- Vanishing of maps from a closed point to a shift of the complex may
 be checked on the local complex, with the shift on the target. -/
-theorem subsingleton_hom_from_skyscraperResidueField_shift_iff (n : ℤ) :
+theorem subsingleton_hom_from_skyscraperResidueField_shift_iff (n : ℤ)
+    (h : ∀ j ∈ Set.Icc a n, ((homologyFunctor _ j).obj K).IsQuasicoherent) :
     Subsingleton ((singleFunctor _ 0).obj (skyscraperResidueField x) ⟶ K⟦n⟧) ↔
       Subsingleton ((singleFunctor _ 0).obj
         (ModuleCat.of (X.presheaf.stalk x) (IsLocalRing.ResidueField (X.presheaf.stalk x))) ⟶
         ((linearStalkFunctor x).mapDerivedCategory.obj K)⟦n⟧) := by
-  have hn := ((DQCohPlus X).prop_shift_iff_of_isStableUnderShift K n).mpr hK
-  exact (homFromSkyscraperResidueFieldAddEquiv hx hn 0).toEquiv.subsingleton_congr.trans
-    (((linearStalkFunctor x).mapDerivedCategory.commShiftIso n).app K).homToEquiv.subsingleton_congr
+  rw [subsingleton_hom_single_shift_iff, subsingleton_hom_single_shift_iff]
+  exact (homFromSkyscraperResidueFieldAddEquiv hx a n h).toEquiv.subsingleton_congr
 
 end AlgebraicGeometry.Scheme.Modules

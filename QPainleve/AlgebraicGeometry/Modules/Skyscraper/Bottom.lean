@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Source
 public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Bottom
 public import QPainleve.Algebra.Category.ModuleCat.ResidueField
+import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Stalk.FiniteLength
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 
@@ -16,7 +17,6 @@ import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 public section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategory
-  TauCeti.AlgebraicGeometry.Coherent
 
 universe u w w'
 

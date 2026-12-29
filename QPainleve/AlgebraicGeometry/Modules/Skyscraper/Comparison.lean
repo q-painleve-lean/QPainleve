@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Homology.DerivedCategory.SingleLift
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Detection
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor
+import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Basic
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.FiniteType
 
 /-! # Comparing a lower bound with ordinary cohomology on closed support
