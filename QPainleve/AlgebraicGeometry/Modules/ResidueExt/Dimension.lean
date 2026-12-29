@@ -114,9 +114,7 @@ theorem surjective_residueExtTensorEvaluation_and_finrank_range
   obtain ⟨hs, hrank⟩ := surjective_residueExtEvaluation_and_finrank hL hd hr
     ((map_ne_zero_iff a a.injective).mpr hη)
   let t := residueExtEquivOfStalkEquiv k p (tensorStalkEquivOfLeft p D M e) d
-  have hf := (EquivLike.comp_surjective (residueExtTensorEvaluation k p D M η) t).mp
-    (by simpa only [Function.comp_def,
-      residueExtEquivOfStalkEquiv_residueExtTensorEvaluation, t] using hs)
+  have hf := (surjective_residueExtTensorEvaluation_iff k p D M η e).mpr hs
   exact ⟨hf, by rw [LinearMap.range_eq_top.mpr hf, finrank_top, t.finrank_eq, hrank]⟩
 
 end IdealSheafData

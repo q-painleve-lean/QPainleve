@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Stalk.Germ
 import Mathlib.RingTheory.LocalRing.Module
 import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
-import QPainleve.Algebra.Category.ModuleCat.RestrictScalars
+public import QPainleve.Algebra.Category.ModuleCat.Ext.Postcomp
 
 /-!
 # Evaluating a point Ext class on global sections
@@ -43,12 +43,11 @@ variable (η : Ext.{u}
 /-- Evaluation is linear in the extension class as well as in the section. -/
 def residueExtEvaluationLinear (d : ℕ) :
     (restrictScalars (X.baseRingToStalk k p)).obj (of R (Ext.{u} κ (of R R) d)) →ₗ[k]
-      Γ(M, ⊤) →ₗ[k] residueExt k p M d := by
-  let e : V ≃ₗ[R] Ext.{u} (of R R) V 0 :=
-    (homSelfLinearEquiv R V).symm.trans Ext.linearEquiv₀.symm
-  let b := Ext.bilinearCompOfLinear R κ (of R R) V d 0 d (add_zero d)
-  exact LinearMap.lcomp k _ (M.globalGerm k p) ∘ₗ
-    restrictScalarsBilinear (X.baseRingToStalk k p) (b.compl₂ e.toLinearMap)
+      Γ(M, ⊤) →ₗ[k] residueExt k p M d :=
+  Ext.postcompFamily (X.baseRingToStalk k p) κ (of R R) V d
+    (((restrictScalars (X.baseRingToStalk k p)).map
+      ((homSelfLinearEquiv R V).symm.trans ModuleCat.homLinearEquiv).toModuleIso.hom).hom.comp
+        (M.globalGerm k p))
 
 /-- Push a local extension class along the germ of a global section. -/
 def residueExtEvaluation : Γ(M, ⊤) →ₗ[k] residueExt k p M d :=
@@ -57,15 +56,12 @@ def residueExtEvaluation : Γ(M, ⊤) →ₗ[k] residueExt k p M d :=
 theorem residueExtEvaluation_apply (s : Γ(M, ⊤)) :
     residueExtEvaluation k p M η s =
       η.extSectionMap V (M.presheaf.germ ⊤ p trivial s) := by
-  let e : V ≃ₗ[R] Ext.{u} (of R R) V 0 :=
-    (homSelfLinearEquiv R V).symm.trans Ext.linearEquiv₀.symm
   unfold residueExtEvaluation residueExtEvaluationLinear
-  dsimp only [LinearMap.comp_apply, LinearMap.lcomp_apply]
-  erw [restrictScalarsBilinear_apply]
-  change η.comp (e (M.globalGerm k p s)) (add_zero d) = _
-  unfold e
-  erw [LinearEquiv.trans_apply, Ext.linearEquiv₀_symm_apply, homSelfLinearEquiv_symm_apply,
-    M.globalGerm_apply, Ext.extSectionMap_apply]
+  erw [Ext.postcompFamily_apply, LinearMap.comp_apply, restrictScalars.map_apply,
+    M.globalGerm_apply]
+  change η.comp (Ext.mk₀ ((homSelfLinearEquiv R V).symm
+    (M.presheaf.germ ⊤ p trivial s))) (add_zero d) = _
+  erw [homSelfLinearEquiv_symm_apply, Ext.extSectionMap_apply]
 
 @[simp] theorem residueExtEvaluationLinear_apply :
     residueExtEvaluationLinear k p M d η = residueExtEvaluation k p M η := by rfl

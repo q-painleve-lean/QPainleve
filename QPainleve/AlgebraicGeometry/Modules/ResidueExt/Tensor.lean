@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Evaluation
-import QPainleve.Algebra.Category.ModuleCat.RestrictScalars
 public import QPainleve.AlgebraicGeometry.Modules.Tensor.StalkSection
 
 /-!
@@ -43,11 +42,7 @@ local notation "T" => (of R (TopCat.Presheaf.stalk (presheaf (D ⊗ M)) p : Ab))
 /-- Tensor evaluation is linear in the extension class. -/
 def residueExtTensorEvaluationLinear (d : ℕ) :
     residueExt k p D d →ₗ[k] Γ(M, ⊤) →ₗ[k] residueExt k p (D ⊗ M) d :=
-  let e : (W →ₗ[R] T) ≃ₗ[R] Ext.{u} W T 0 :=
-    ModuleCat.homLinearEquiv.symm.trans Ext.linearEquiv₀.symm
-  let b := Ext.bilinearCompOfLinear R κ W T d 0 d (add_zero d)
-  LinearMap.lcomp k _ (stalkTensorWithSection p D M k) ∘ₗ
-    restrictScalarsBilinear (X.baseRingToStalk k p) (b.compl₂ e.toLinearMap)
+  Ext.postcompFamily (X.baseRingToStalk k p) κ W T d (stalkTensorWithSection p D M k)
 
 /-- Compose an extension class into `D` with the stalk of the morphism
 `D ⟶ D ⊗ M` defined by a global section of `M`. -/
@@ -57,15 +52,8 @@ def residueExtTensorEvaluation : Γ(M, ⊤) →ₗ[k] residueExt k p (D ⊗ M) d
 theorem residueExtTensorEvaluation_apply (s : Γ(M, ⊤)) :
     residueExtTensorEvaluation k p D M η s =
       η.comp (Ext.mk₀ (ofHom ((tensorWithSection D s).stalkₗ p))) (add_zero d) := by
-  let e : (W →ₗ[R] T) ≃ₗ[R] Ext.{u} W T 0 :=
-    ModuleCat.homLinearEquiv.symm.trans Ext.linearEquiv₀.symm
   unfold residueExtTensorEvaluation residueExtTensorEvaluationLinear
-  dsimp only [LinearMap.comp_apply, LinearMap.lcomp_apply]
-  erw [restrictScalarsBilinear_apply, stalkTensorWithSection_apply]
-  change η.comp (e ((tensorWithSection D s).stalkₗ p)) (add_zero d) = _
-  unfold e
-  rw [LinearEquiv.trans_apply, Ext.linearEquiv₀_symm_apply]
-  rfl
+  erw [Ext.postcompFamily_apply, stalkTensorWithSection_apply]
 
 @[simp] theorem residueExtTensorEvaluationLinear_apply :
     residueExtTensorEvaluationLinear k p D M d η = residueExtTensorEvaluation k p D M η := by rfl
@@ -100,6 +88,15 @@ ordinary evaluation on the transported class. -/
   have h := extLinearEquivOfIso_comp_stalkTensorRight p D M η e (M.presheaf.germ ⊤ p trivial s)
   rw [stalkTensorRight_germ] at h
   exact h
+
+/-- A frame of the coefficient stalk identifies the two surjectivity tests. -/
+theorem surjective_residueExtTensorEvaluation_iff (e : D.presheaf.stalk p ≃ₗ[R] R) :
+    Function.Surjective (residueExtTensorEvaluation k p D M η) ↔
+      Function.Surjective (residueExtEvaluation k p M
+        (TauCeti.extLinearEquivOfIso R (Iso.refl κ) e.toModuleIso d η)) := by
+  rw [← EquivLike.comp_surjective _ (residueExtEquivOfStalkEquiv k p
+    (tensorStalkEquivOfLeft p D M e) d)]
+  simp only [Function.comp_def, residueExtEquivOfStalkEquiv_residueExtTensorEvaluation]
 
 section Fiber
 
@@ -153,9 +150,7 @@ theorem surjective_residueExtTensorEvaluation
     Function.Surjective (residueExtTensorEvaluation k p D M η) := by
   obtain ⟨e⟩ := hD
   let a := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.toModuleIso d
-  let t := residueExtEquivOfStalkEquiv k p (tensorStalkEquivOfLeft p D M e) d
-  apply (EquivLike.comp_surjective _ t).mp
-  simp only [Function.comp_def, t, residueExtEquivOfStalkEquiv_residueExtTensorEvaluation]
+  apply (surjective_residueExtTensorEvaluation_iff k p D M η e).mpr
   exact surjective_residueExtEvaluation k p M (a η) hd
     ((map_ne_zero_iff a a.injective).mpr hη) hv hs
 
@@ -168,9 +163,7 @@ theorem span_germ_eq_top_of_surjective_residueExtTensorEvaluation
   let a := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.toModuleIso d
   apply span_germ_eq_top_of_surjective_residueExtEvaluation k p M (a η) hd
     ((map_ne_zero_iff a a.injective).mpr hη)
-  have ht := (residueExtEquivOfStalkEquiv k p (tensorStalkEquivOfLeft p D M e) d).surjective
-  simpa only [Function.comp_def, residueExtEquivOfStalkEquiv_residueExtTensorEvaluation, a]
-    using ht.comp hs
+  exact (surjective_residueExtTensorEvaluation_iff k p D M η e).mp hs
 
 end Fiber
 
