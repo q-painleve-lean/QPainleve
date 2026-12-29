@@ -63,12 +63,9 @@ theorem cohomologyTensorBiprodLinearEquiv_map_lift {P : X.Modules} (f : P ⟶ M)
         (cohomologyMapBaseLinear k X ((T).map (biprod.lift f g)) n x) =
       (cohomologyMapBaseLinear k X ((T).map f) n x,
         cohomologyMapBaseLinear k X ((T).map g) n x) := by
-  erw [cohomologyTensorBiprodLinearEquiv, LinearEquiv.trans_apply,
-    cohomologyBaseLinearEquivOfIso_apply,
-    ← LinearMap.comp_apply _ _ x, ← cohomologyMapBaseLinear_comp,
-    biprod.map_lift_mapBiprod, cohomologyBiprodLinearEquiv_apply,
-    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
-    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp, biprod.lift_fst, biprod.lift_snd]
+  erw [cohomologyTensorBiprodLinearEquiv_apply,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp, ← Functor.map_comp, biprod.lift_fst,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp, ← Functor.map_comp, biprod.lift_snd]
 
 /-- A descent map on the biproduct adds the maps on the two coordinates. -/
 theorem cohomologyMapBaseLinear_map_desc_tensorBiprodLinearEquiv_symm {P : X.Modules}
@@ -77,11 +74,8 @@ theorem cohomologyMapBaseLinear_map_desc_tensorBiprodLinearEquiv_symm {P : X.Mod
         ((cohomologyTensorBiprodLinearEquiv k E M N n).symm (x, y)) =
       cohomologyMapBaseLinear k X ((T).map f) n x +
         cohomologyMapBaseLinear k X ((T).map g) n y := by
-  erw [cohomologyTensorBiprodLinearEquiv, LinearEquiv.symm_trans_apply,
-    cohomologyBaseLinearEquivOfIso_symm_apply,
-    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
-    biprod.mapBiprod_inv_map_desc, cohomologyBiprodLinearEquiv_symm_apply, map_add,
-    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
-    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp, biprod.inl_desc, biprod.inr_desc]
+  erw [cohomologyTensorBiprodLinearEquiv_symm_apply, map_add,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp, ← Functor.map_comp, biprod.inl_desc,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp, ← Functor.map_comp, biprod.inr_desc]
 
 end AlgebraicGeometry.Scheme.Modules
