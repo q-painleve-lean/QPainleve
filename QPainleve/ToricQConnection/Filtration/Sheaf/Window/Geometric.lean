@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.WindowLocus
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window.Locus
 
 /-! # Detecting the full integer window condition
 
@@ -82,12 +82,13 @@ theorem allWindows_iff_forall_pulled_ranks :
 
 /-- In particular the zero cut of an index-one family gives an invertible
 sheaf and an epic diagonal after every change of base. -/
-theorem line_pulled_of_allWindows (h₁ : HasLocalDiagonalIndex P d 1) (hw : AllWindows 1 D P)
+theorem line_pulled_of_window (h₁ : HasLocalDiagonalIndex P d 1)
+    (hw : Window 1 (fun i ↦ P i 0))
     {T : Scheme.{u}} (g : T ⟶ Y) :
     TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible T
       (⨅ i, pulled g (P i 0) : Subobject _) ∧
       Epi (quotientDiagonal (fun i ↦ pulled g (P i 0))) := by
-  have hr := (h₁.allWindows_iff_forall_pulled_ranks ha hg he).mp hw g 0 (by simp)
+  have hr := h₁.ranks_pulled_of_window ha hg he 0 (by simp) (by simpa using hw) g
   simpa [isVectorBundleOfRank_one, Preadditive.epi_iff_isZero_cokernel] using hr
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.HasLocalDiagonalIndex

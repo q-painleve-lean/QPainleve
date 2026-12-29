@@ -65,6 +65,15 @@ theorem range_subset_fiberRankLELocus_iff {K : Type u} [Field K] (x : Spec (.of 
     exact (M.comap_fittingIdeal_eq_top_iff _ x hf).mpr fun p ↦
       ((FiniteLocallyFreeSheaf.isConstantRank_iff _ _).mp hc p).le.trans hle
 
+/-- Membership in the rank open can be tested over the residue field. -/
+theorem mem_fiberRankLELocus_iff (y : Y) :
+    y ∈ M.fiberRankLELocus k ↔ ∃ r : ℕ,
+      isVectorBundleOfRank (Spec (Y.residueField y)) r
+        ((pullback (Y.fromSpecResidueField y)).obj M) ∧ r ≤ k := by
+  have hmem := M.range_subset_fiberRankLELocus_iff k (Y.fromSpecResidueField y)
+  erw [Scheme.range_fromSpecResidueField, Set.singleton_subset_iff] at hmem
+  exact hmem
+
 end Modules
 
 end AlgebraicGeometry.Scheme

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.RankBound
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Universal.Basic
 
 /-! # Universal vanishing of intersections at nonpositive index
 
@@ -61,11 +62,8 @@ theorem isVectorBundleOfRank_cokernel_iff_geometric_iInf_eq_bot :
   have := h.isFinitePresentation_cokernel ha hg c
   obtain ⟨hf, -⟩ := h.universal_iInf_of_geometric ha hg he c fun K _ _ x ↦
     le_antisymm (le_iInf fun i ↦ pulled_mono x (iInf_le _ i)) (by rw [hz x]; exact bot_le)
-  apply isVectorBundleOfRank_of_flat_of_geometric hf
-  intro K _ _ x
-  obtain ⟨n, r, hn, hr, heq⟩ := h.exists_ranks_at_field ha hg he c x
-  have := eq_of_isVectorBundleOfRank hn ((eq_bot_iff_isVectorBundleOfRank_zero _).mp (hz x))
-  rwa [show r = k by omega] at hr
+  exact h.isVectorBundleOfRank_cokernel_of_geometric_rank ha hg he c (n := 0)
+    (by omega) hf fun _ _ _ x ↦ (eq_bot_iff_isVectorBundleOfRank_zero _).mp (hz x)
 
 omit hk in
 /-- Vanishing on all geometric fibres detects

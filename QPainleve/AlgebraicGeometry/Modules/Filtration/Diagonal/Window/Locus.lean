@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.WindowRank
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window.Rank
 import QPainleve.AlgebraicGeometry.Scheme.GeometricPoint
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Sup
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
@@ -108,5 +108,13 @@ theorem window_pulled_iff {T : Scheme.{u}} (g : T ⟶ Y) :
   exact ((h.baseChange g).windowLocus_eq_top_iff
     (fun i ↦ (pulled_mono g).comp_antitone (ha i)) hg'
     (fun i ↦ by rw [← pulled_iSup, he, pulled_top]) c).symm
+
+/-- A point belongs to the window open precisely when its residue-field cut is a window. -/
+theorem mem_windowLocus_iff (y : Y) :
+    y ∈ h.windowLocus ha hg c ↔
+      Window χ (fun i ↦ pulled (Y.fromSpecResidueField y) (P i (c i))) := by
+  have hmem := (h.window_pulled_iff ha hg he c (Y.fromSpecResidueField y)).symm
+  erw [Scheme.range_fromSpecResidueField, Set.singleton_subset_iff] at hmem
+  exact hmem
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.HasLocalDiagonalIndex

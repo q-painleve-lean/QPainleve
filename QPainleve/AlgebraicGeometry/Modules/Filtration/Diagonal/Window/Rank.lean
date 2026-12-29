@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Vanishing
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window.Basic
 
 /-! # Bundle ranks for windows of either sign -/
 

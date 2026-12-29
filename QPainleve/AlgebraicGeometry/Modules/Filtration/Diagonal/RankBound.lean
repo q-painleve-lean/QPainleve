@@ -5,8 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Universal
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Obstruction
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Presentation
 import QPainleve.AlgebraicGeometry.VectorBundle.Field
+public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.FiniteFlat
 
 /-! # The two ranks of the diagonal at a field point -/
 
@@ -48,6 +50,20 @@ theorem exists_ranks_at_field {K : Type u} [Field K] (x : Spec (.of K) ⟶ Y) :
       (fun j _ ↦ hg i j)) c
     ((isVectorBundleOfRank _ k).prop_of_iso (pulledDiagonalCokernelIso U x) hk)
   exact ⟨n, k, hn, hk, heq⟩
+
+/-- For a flat obstruction, a constant geometric intersection rank determines
+the obstruction rank by the signed index. -/
+theorem isVectorBundleOfRank_cokernel_of_geometric_rank {n k : ℕ}
+    (hnk : (n : ℤ) - k = χ) (hf : (cokernel (Δ)).IsFlatOver (𝟙 Y))
+    (hn : ∀ (K : Type u) [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ Y),
+      isVectorBundleOfRank (Spec (.of K)) n (⨅ i, pulled x (P i (c i)) : Subobject _)) :
+    isVectorBundleOfRank Y k (cokernel (Δ)) := by
+  have := h.isFinitePresentation_cokernel ha hg c
+  apply isVectorBundleOfRank_of_flat_of_geometric hf
+  intro K _ _ x
+  obtain ⟨r, s, hr, hs, hrs⟩ := h.exists_ranks_at_field ha hg he c x
+  have := eq_of_isVectorBundleOfRank hr (hn K x)
+  rwa [show s = k by omega] at hs
 
 /-- For nonpositive index the fibre intersection vanishes exactly at the
 minimal possible obstruction rank. This includes the balanced cut. -/

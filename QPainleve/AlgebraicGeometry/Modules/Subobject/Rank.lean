@@ -23,7 +23,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {Y T : Scheme.{u}} {M : Y.Modules} {U V : Subobject M} {r : ℕ}
 
 /-- A rank-zero subobject is the bottom subobject. -/
-theorem eq_bot_iff_isVectorBundleOfRank_zero (V : Subobject M) :
+theorem _root_.CategoryTheory.Subobject.eq_bot_iff_isVectorBundleOfRank_zero (V : Subobject M) :
     V = ⊥ ↔ isVectorBundleOfRank Y 0 V := by
   rw [isVectorBundleOfRank_zero]
   constructor

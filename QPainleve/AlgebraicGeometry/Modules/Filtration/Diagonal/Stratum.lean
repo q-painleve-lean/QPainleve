@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.UniversalRank
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.WindowLocus
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Universal.Rank
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window.Locus
 public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Stratum
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Sup
 import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
@@ -52,7 +52,7 @@ instance isImmersion_obstructionStratum (k : ℕ) :
   infer_instance
 
 /-- On any base change the obstruction is recomputed from the pulled steps. -/
-theorem obstructionStratum_factors_iff (k : ℕ) {T : Scheme.{u}} (g : T ⟶ Y) :
+@[simp] theorem obstructionStratum_factors_iff (k : ℕ) {T : Scheme.{u}} (g : T ⟶ Y) :
     (h.obstructionStratum ha hg c k).Factors g ↔
       isVectorBundleOfRank T k (cokernel (quotientDiagonal (fun i ↦ pulled g (P i (c i))))) := by
   unfold obstructionStratum
@@ -82,8 +82,6 @@ theorem obstructionStratum_factors_iff_universal_iInf_rank {n k : ℕ}
     (hnk : (n : ℤ) - k = χ) {T : Scheme.{u}} (g : T ⟶ Y) :
     (h.obstructionStratum ha hg c k).Factors g ↔
       PreservesIntersection (fun i ↦ pulled g (P i (c i))) ∧
-        (∀ {S : Scheme.{u}} (f : S ⟶ T),
-          Mono ((pullback f).map (⨅ i, pulled g (P i (c i)) : Subobject _).arrow)) ∧
         isVectorBundleOfRank T n (⨅ i, pulled g (P i (c i)) : Subobject _) := by
   rw [obstructionStratum_factors_iff]
   exact (h.baseChange g).isVectorBundleOfRank_cokernel_iff_universal_iInf_rank

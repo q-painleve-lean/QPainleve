@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.RankBound
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Universal.Basic
 
 /-! # Universal intersections with excess dimension -/
 
@@ -32,14 +33,12 @@ local notation "Δ" => quotientDiagonal U
 include h ha hg he
 
 /-- An obstruction bundle is equivalent to a universal intersection of
-the corresponding rank, also when both ranks are positive. The comparison
-is required on subobjects and on their inclusions. -/
+the corresponding rank, also when both ranks are positive. Preservation of
+the intersection already implies monicity of its pulled-back inclusion. -/
 theorem isVectorBundleOfRank_cokernel_iff_universal_iInf_rank {n k : ℕ}
     (hnk : (n : ℤ) - k = χ) :
     isVectorBundleOfRank Y k (cokernel (Δ)) ↔
       PreservesIntersection U ∧
-        (∀ {T : Scheme.{u}} (g : T ⟶ Y),
-          Mono ((pullback g).map (⨅ i, P i (c i) : Subobject M).arrow)) ∧
         isVectorBundleOfRank Y n (⨅ i, P i (c i) : Subobject M) := by
   have := h.isFinitePresentation_cokernel ha hg c
   constructor
@@ -49,18 +48,17 @@ theorem isVectorBundleOfRank_cokernel_iff_universal_iInf_rank {n k : ℕ}
       (fun _ _ _ x ↦ pulled_iInf_of_flat_cokernel_quotientDiagonal U x
         (fun _ ↦ isFlatOver_id_iff.mp hf _))
       ((isVectorBundleOfRank_cokernel_quotientDiagonal_iff_geometric U hf k).mp hk)
-    rwa [show (χ + (k : ℤ)).toNat = n by omega] at hr
-  rintro ⟨hp, hm, hn⟩
+    rw [show (χ + (k : ℤ)).toNat = n by omega] at hr
+    exact ⟨hr.1, hr.2.2⟩
+  rintro ⟨hp, hn⟩
   have hcomp {T : Scheme.{u}} (g : T ⟶ Y) :
       pulled g (⨅ i, P i (c i)) = ⨅ i, pulled g (P i (c i)) := by
     simpa only [pulled_eq_imageSubobject] using (preservesIntersection_iff U).mp hp g
-  obtain ⟨hf, -⟩ := h.universal_iInf_of_geometric ha hg he c (fun _ _ _ x ↦ hcomp x)
-  apply isVectorBundleOfRank_of_flat_of_geometric hf
+  obtain ⟨hf, _, hm⟩ := h.universal_iInf_of_geometric ha hg he c (fun _ _ _ x ↦ hcomp x)
+  apply h.isVectorBundleOfRank_cokernel_of_geometric_rank ha hg he c hnk hf
   intro K _ _ x
-  obtain ⟨r, s, hr, hs, hrs⟩ := h.exists_ranks_at_field ha hg he c x
-  rw [← hcomp x] at hr
-  have := eq_of_isVectorBundleOfRank hr ((isVectorBundleOfRank _ n).prop_of_iso
-    (pulledIso x _ (hm x)) (isVectorBundleOfRank_pullback x hn))
-  rwa [show s = k by omega] at hs
+  rw [← hcomp x]
+  exact (isVectorBundleOfRank _ n).prop_of_iso
+    (pulledIso x _ (hm x)) (isVectorBundleOfRank_pullback x hn)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.HasLocalDiagonalIndex
