@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Ray.Index
 public import QPainleve.Algebra.Module.LocalizedModule.Saturation
 public import QPainleve.Algebra.Module.LinearMap.CompFin
+import QPainleve.ToricQConnection.Ray.Localization
 
 /-! # Intersections with a torus subspace along a localized ray -/
 
@@ -43,15 +44,12 @@ map, so the vertex intersection there inherits the parameter action. -/
 @[simp] theorem vertexToTorus_close (x : D.vertex 0) :
     letI := D.torusModule
     D.vertexToTorus (Fin.last D.length) (D.close x) = D.parameter • D.toTorus x := by
-  let := D.baseModule
-  let := D.baseTower
   let := D.torusModule
-  let := D.torusTower
   have he := comp_compFin_eq (X := fun i ↦ ↥(D.vertex i)) D.edge D.vertexToTorus
     (fun i ↦ (D.vertexToTorus_succ i).symm)
-  rw [← he, vertexToTorus_zero, comp_apply, ← LinearEquiv.coe_toLinearMap,
-    ← comp_apply (compFin (fun i ↦ ↥(D.vertex i)) D.edge),
-    D.circuit, Algebra.lsmul_apply, toTorus_apply, toTorus_apply, map_smul]
+  simpa only [← he, vertexToTorus_zero, circuitMap_def, comp_apply,
+    LinearEquiv.coe_toLinearMap, torusParameter_apply] using
+    DFunLike.congr_fun D.toTorus_comp_circuitMap x
 
 variable (S : Submodule K W)
 
