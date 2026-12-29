@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Index
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.PerfectArrow
+import TauCeti.CategoryTheory.Triangulated.Triangle.Iso
 
 /-! # The derived fibre of a linear map in one degree -/
 
@@ -74,13 +75,9 @@ theorem homologyEulerChar_fiber_mapDerivedCategory_app
   apply homologyEulerChar_fiber_singleFunctor_map (τ.app X) d
     (g := f ≫ (F.mapDerivedCategorySingleFunctor d).hom.app X)
     (δ := (G.mapDerivedCategorySingleFunctor d).inv.app X ≫ δ)
-  refine isomorphic_distinguished _ hT _ (Triangle.isoMk _ _ (Iso.refl _)
-    ((F.mapDerivedCategorySingleFunctor d).app X).symm
-    ((G.mapDerivedCategorySingleFunctor d).app X).symm
-    ?_ ?_ ?_)
-  · simp
-  · simp [mapDerivedCategory_app_singleFunctor_obj]
-  · simp
+  simpa [mapDerivedCategory_app_singleFunctor_obj] using
+    distinguished_mk_of_iso hT (Iso.refl _) ((F.mapDerivedCategorySingleFunctor d).app X)
+      ((G.mapDerivedCategorySingleFunctor d).app X)
 
 /-- At a single object the comparison cone is perfect precisely when
 the ordinary comparison has finitely generated kernel and cokernel. -/
