@@ -98,6 +98,14 @@ def fst : pointwiseProd F G ⟶ F where
 @[simp] theorem fst_app_toFunctor (i : B) :
     ((fst F G).app i).toFunctor = Prod.fst (F.obj i) (G.obj i) := by rfl
 
+@[simp] theorem fst_naturality_hom_toNatTrans_app {i j : B} (f : i ⟶ j)
+    (X : F.obj i × G.obj i) :
+    ((fst F G).naturality f).hom.toNatTrans.app X = eqToHom (by rfl) := by rfl
+
+@[simp] theorem fst_naturality_inv_toNatTrans_app {i j : B} (f : i ⟶ j)
+    (X : F.obj i × G.obj i) :
+    ((fst F G).naturality f).inv.toNatTrans.app X = eqToHom (by rfl) := by rfl
+
 /-- The second projection of the pointwise product. -/
 def snd : pointwiseProd F G ⟶ G where
   app i := (Prod.snd (F.obj i) (G.obj i)).toCatHom
@@ -117,6 +125,14 @@ def snd : pointwiseProd F G ⟶ G where
 
 @[simp] theorem snd_app_toFunctor (i : B) :
     ((snd F G).app i).toFunctor = Prod.snd (F.obj i) (G.obj i) := by rfl
+
+@[simp] theorem snd_naturality_hom_toNatTrans_app {i j : B} (f : i ⟶ j)
+    (X : F.obj i × G.obj i) :
+    ((snd F G).naturality f).hom.toNatTrans.app X = eqToHom (by rfl) := by rfl
+
+@[simp] theorem snd_naturality_inv_toNatTrans_app {i j : B} (f : i ⟶ j)
+    (X : F.obj i × G.obj i) :
+    ((snd F G).naturality f).inv.toNatTrans.app X = eqToHom (by rfl) := by rfl
 
 variable {F G} {F' G' : B ⥤ᵖ Cat.{v', u'}}
 
@@ -178,6 +194,28 @@ def lift (α : H ⟶ F) (β : H ⟶ G) : H ⟶ pointwiseProd F G where
 @[simp] theorem lift_app_toFunctor (α : H ⟶ F) (β : H ⟶ G) (i : B) :
     ((lift α β).app i).toFunctor = (α.app i).toFunctor.prod' (β.app i).toFunctor := by rfl
 
+@[simp] theorem lift_naturality_hom_toNatTrans_app (α : H ⟶ F) (β : H ⟶ G)
+    {i j : B} (f : i ⟶ j) (X : H.obj i) :
+    ((lift α β).naturality f).hom.toNatTrans.app X =
+      eqToHom (Functor.congr_obj (lift_app_toFunctor α β j) ((H.map f).toFunctor.obj X)) ≫
+      Prod.mkHom ((α.naturality f).hom.toNatTrans.app X)
+        ((β.naturality f).hom.toNatTrans.app X) ≫
+      eqToHom (congrArg ((pointwiseProd F G).map f).toFunctor.obj
+        (Functor.congr_obj (lift_app_toFunctor α β i) X).symm) := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
+
+@[simp] theorem lift_naturality_inv_toNatTrans_app (α : H ⟶ F) (β : H ⟶ G)
+    {i j : B} (f : i ⟶ j) (X : H.obj i) :
+    ((lift α β).naturality f).inv.toNatTrans.app X =
+      eqToHom (congrArg ((pointwiseProd F G).map f).toFunctor.obj
+        (Functor.congr_obj (lift_app_toFunctor α β i) X)) ≫
+      Prod.mkHom ((α.naturality f).inv.toNatTrans.app X)
+        ((β.naturality f).inv.toNatTrans.app X) ≫
+      eqToHom (Functor.congr_obj (lift_app_toFunctor α β j) ((H.map f).toFunctor.obj X)).symm := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
+
 @[simp] theorem lift_fst (α : H ⟶ F) (β : H ⟶ G) : lift α β ≫ fst F G = α := by
   refine StrongTrans.ext (fun i ↦ rfl) fun {i j} f ↦ heq_of_eq ?_
   apply Iso.ext
@@ -224,6 +262,14 @@ def lift₂ {α α' : H ⟶ F} {β β' : H ⟶ G} (m : α ⟶ α') (n : β ⟶ �
   as.naturality f := Cat.Hom₂.prod'_congr (m.as.naturality f) (n.as.naturality f)
 
 variable {α α' : H ⟶ F} {β β' : H ⟶ G} (m : α ⟶ α') (n : β ⟶ β')
+
+@[simp] theorem lift₂_as_app_toNatTrans_app (i : B) (X : H.obj i) :
+    ((lift₂ m n).as.app i).toNatTrans.app X =
+      eqToHom (Functor.congr_obj (lift_app_toFunctor α β i) X) ≫
+      Prod.mkHom ((m.as.app i).toNatTrans.app X) ((n.as.app i).toNatTrans.app X) ≫
+      eqToHom (Functor.congr_obj (lift_app_toFunctor α' β' i) X).symm := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
 
 @[simp] theorem lift₂_fst :
     lift₂ m n ▷ fst F G =

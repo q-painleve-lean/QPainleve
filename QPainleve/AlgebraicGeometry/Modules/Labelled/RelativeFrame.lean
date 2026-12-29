@@ -72,40 +72,85 @@ local notation "E" => windowFrameSplitting P h L σ t hw e
   rw [windowFrameSplitting_hom, TauCeti.Stack.frames.act_app_toFunctor, Functor.comp_obj]
   exact tensorLines_app_obj_obj P h i (M.fst, K)
 
-/-- The line coordinate of the inverse splitting recovers the specified window
-naturally on each fibre. -/
-def windowFrameSplittingInverseLineIso (i : J) :
-    ((E).inv.app ⟨op i⟩).toFunctor ⋙ CategoryTheory.Prod.snd _ _ ≅
-      (L.app ⟨op i⟩).toFunctor := by
-  have : (labelledPropertyAt P i).IsClosedUnderIsomorphisms :=
-    inferInstanceAs ((P.prop ⟨op i⟩).IsClosedUnderIsomorphisms)
-  let W := CategoryTheory.ObjectProperty.windowFrameEquivalence (labelledPropertyAt P i)
-    (h i) σ t (hw i)
+/-- Express a frame of the relative line functor as a frame of the window
+on the same fibre by transporting the target and the window identification. -/
+abbrev windowFrameFiberFunctor (i : J) :
+    (lineFrames L).obj ⟨op i⟩ ⥤
+      CategoryTheory.ObjectProperty.WindowFrame (labelledPropertyAt P i) σ t (hw i) := by
   let F : (labelledPropertyAt P i).FullSubcategory ⥤ Core (InvertibleSheaf (X.obj i)) :=
     (L.app ⟨op i⟩).toFunctor
   let d : Core (InvertibleSheaf (X.obj i)) :=
     ((unitLine X).app ⟨op i⟩).toFunctor.obj default
   let u : d = 𝟙_ (Core (InvertibleSheaf (X.obj i))) := unitLine_app_obj X ⟨op i⟩ default
-  let C : (lineFrames L).obj ⟨op i⟩ ⥤
-      CategoryTheory.ObjectProperty.WindowFrame (labelledPropertyAt P i) σ t (hw i) :=
-    (TauCeti.Stack.frames.fiberEquivalence.{max v w + 1, max v w}
+  exact (TauCeti.Stack.frames.fiberEquivalence.{max v w + 1, max v w}
       L (unitLine X) ⟨op i⟩).functor ⋙
       CostructuredArrow.map (S := F) (eqToHom u) ⋙
       (CostructuredArrow.mapNatIso (T := 𝟙_ (Core (InvertibleSheaf (X.obj i))))
         (show F ≅ (labelledPropertyAt P i).windowLine σ t (hw i) from e i)).functor
-  let D := C.prod (𝟭 (Core (InvertibleSheaf (X.obj i))))
-  have hD : ((E).hom.app ⟨op i⟩).toFunctor = D ⋙ W.functor := by
-    dsimp only [W]
-    rw [windowFrameSplitting_hom, TauCeti.Stack.frames.act_app_toFunctor_eq_comp,
-      tensorLines_app_toFunctor, CategoryTheory.ObjectProperty.windowFrameEquivalence_functor,
-      CategoryTheory.Functor.tensorAction_def]
-    rfl
-  refine Iso.inverseCompIso (G := (E).appEquivalence ⟨op i⟩) ?_
-  change CategoryTheory.Prod.snd _ _ ≅ ((E).hom.app ⟨op i⟩).toFunctor ⋙ _
-  rw [hD]
-  exact CategoryTheory.Functor.isoWhiskerLeft D
-    (CategoryTheory.ObjectProperty.windowFrameLineIso (labelledPropertyAt P i)
-      (h i) σ t (hw i)).symm ≪≫
-    CategoryTheory.Functor.isoWhiskerLeft (D ⋙ W.functor) (e i).symm
+
+variable (i : J)
+
+local instance : (labelledPropertyAt P i).IsClosedUnderIsomorphisms :=
+  inferInstanceAs ((P.prop ⟨op i⟩).IsClosedUnderIsomorphisms)
+
+local notation "D" => CategoryTheory.Functor.prod (windowFrameFiberFunctor P L σ t hw e i)
+  (𝟭 (Core (InvertibleSheaf (X.obj i))))
+local notation "W" => CategoryTheory.ObjectProperty.windowFrameEquivalence (labelledPropertyAt P i)
+  (h i) σ t (hw i)
+local notation "F" => Cat.Hom.toFunctor (StrongTrans.app L (LocallyDiscrete.mk (op i)))
+
+/-- On each fibre, splitting is the window equivalence after transport of the frame. -/
+theorem windowFrameSplitting_hom_app_toFunctor :
+    ((E).hom.app ⟨op i⟩).toFunctor = D ⋙ (W).functor := by
+  rw [windowFrameSplitting_hom, TauCeti.Stack.frames.act_app_toFunctor_eq_comp,
+    tensorLines_app_toFunctor, CategoryTheory.ObjectProperty.windowFrameEquivalence_functor,
+    CategoryTheory.Functor.tensorAction_def]
+  rfl
+
+local notation "hD" => windowFrameSplitting_hom_app_toFunctor P h L σ t hw e i
+local notation "wL" => CategoryTheory.ObjectProperty.windowFrameLineIso (labelledPropertyAt P i)
+  (h i) σ t (hw i)
+
+/-- The line of a reconstructed family is the supplied line on the fibre. -/
+def windowFrameSplittingLineIso :
+    ((E).hom.app ⟨op i⟩).toFunctor ⋙ F ≅ CategoryTheory.Prod.snd _ _ :=
+  CategoryTheory.Functor.isoWhiskerRight (eqToIso hD) F ≪≫
+    CategoryTheory.Functor.isoWhiskerLeft (D ⋙ (W).functor) (e i) ≪≫
+    CategoryTheory.Functor.isoWhiskerLeft D wL
+
+local notation "λ₀" => windowFrameSplittingLineIso P h L σ t hw e i
+
+@[simp] theorem windowFrameSplittingLineIso_hom_app
+    (Z : (lineFrames L).obj ⟨op i⟩ × Core (InvertibleSheaf (X.obj i))) :
+    (λ₀).hom.app Z =
+      (F).map ((eqToHom hD).app Z) ≫ (e i).hom.app ((D ⋙ (W).functor).obj Z) ≫
+        (wL).hom.app ((D).obj Z) := by rfl
+
+@[simp] theorem windowFrameSplittingLineIso_inv_app
+    (Z : (lineFrames L).obj ⟨op i⟩ × Core (InvertibleSheaf (X.obj i))) :
+    (λ₀).inv.app Z =
+      ((wL).inv.app ((D).obj Z) ≫ (e i).inv.app ((D ⋙ (W).functor).obj Z)) ≫
+        (F).map ((eqToHom (hD).symm).app Z) := by rfl
+
+/-- The line coordinate of the inverse splitting recovers the specified window
+naturally on each fibre. -/
+def windowFrameSplittingInverseLineIso :
+    ((E).inv.app ⟨op i⟩).toFunctor ⋙ CategoryTheory.Prod.snd _ _ ≅
+      (L.app ⟨op i⟩).toFunctor :=
+  Iso.inverseCompIso (G := (E).appEquivalence ⟨op i⟩) (λ₀).symm
+
+local notation "μ₀" => windowFrameSplittingInverseLineIso P h L σ t hw e i
+
+@[simp] theorem windowFrameSplittingInverseLineIso_hom_app
+    (M : (labelledPropertyAt P i).FullSubcategory) :
+    (μ₀).hom.app M = (λ₀).inv.app (((E).inv.app ⟨op i⟩).toFunctor.obj M) ≫
+      (F).map (((E).appEquivalence ⟨op i⟩).counitIso.hom.app M) :=
+  Iso.inverseCompIso_hom_app (G := (E).appEquivalence ⟨op i⟩) (λ₀).symm M
+
+@[simp] theorem windowFrameSplittingInverseLineIso_inv_app
+    (M : (labelledPropertyAt P i).FullSubcategory) :
+    (μ₀).inv.app M = (F).map (((E).appEquivalence ⟨op i⟩).counitIso.inv.app M) ≫
+      (λ₀).hom.app (((E).inv.app ⟨op i⟩).toFunctor.obj M) :=
+  Iso.inverseCompIso_inv_app (G := (E).appEquivalence ⟨op i⟩) (λ₀).symm M
 
 end CategoryTheory.Pseudofunctor.ObjectProperty
