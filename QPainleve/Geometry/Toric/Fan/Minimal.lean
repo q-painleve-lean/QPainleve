@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import QPainleve.Geometry.Toric.Fan.HalfPlane
 import QPainleve.Data.ZMod.Cyclic.Order
 import TauCeti.Data.ZMod.Induction
+import TauCeti.LinearAlgebra.Alternating.TopDegree
 
 /-!
 # Minimal complete regular fans in rank two
@@ -56,26 +57,12 @@ private theorem det_prev (j : ZMod n) : b.detDualEquiv v[j] v[j - 1] = -1 := by
 include hu in
 private theorem add_primitiveGenerator_eq_det_smul (j : ZMod n) :
     v[j - 1] + v[j + 1] = a[j] • v[j] := by
-  obtain ⟨c, hc₀, hc₁⟩ :=
-    b.exists_basis_of_isUnit_detDualEquiv ((congrArg IsUnit (hu (j - 1)).1).mpr isUnit_one)
-  rw [sub_add_cancel] at hc₁
-  let x := v[j - 1] + v[j + 1]
-  have hx : x = c.repr x 0 • v[j - 1] + c.repr x 1 • v[j] := by
-    simpa only [Fin.sum_univ_two, hc₀, hc₁] using (c.sum_repr x).symm
-  have hp : b.detDualEquiv v[j - 1] v[j] = 1 := by
-    simpa only [sub_add_cancel] using (hu (j - 1)).1
-  have hq := (hu j).1
-  have hpneg := det_prev u b hu j
-  have h₀ : c.repr x 0 = 0 := by
-    have hd := congrArg (b.detDualEquiv v[j]) hx
-    simp only [x, map_add, map_zsmul, hpneg, hq, b.detDualEquiv_self, smul_zero,
-      Int.zsmul_eq_mul, mul_neg, mul_one, add_zero, neg_add_cancel] at hd
-    simpa only [x, map_add] using neg_eq_zero.mp hd.symm
-  have h₁ : c.repr x 1 = a[j] := by
-    have hd := congrArg (b.detDualEquiv v[j - 1]) hx
-    simpa only [x, map_add, map_zsmul, b.detDualEquiv_self, hp, smul_zero,
-      Int.zsmul_eq_mul, mul_one, zero_add] using hd.symm
-  simpa only [h₀, h₁, zero_smul, zero_add] using hx
+  have := Module.Free.of_basis b
+  have hd : finrank ℤ N = 2 := by rw [finrank_eq_card_basis b, Fintype.card_fin]
+  have hp := (hu (j - 1)).1
+  rw [sub_add_cancel] at hp
+  simpa only [← Basis.detDualEquiv_apply, hp, (hu j).1, one_smul] using
+    b.det.smul_add_smul_eq_smul_of_finrank_eq_two hd v[j - 1] v[j + 1] v[j]
 
 include hu in
 private theorem prev_ne_next (j : ZMod n) : u (j - 1) ≠ u (j + 1) := by
