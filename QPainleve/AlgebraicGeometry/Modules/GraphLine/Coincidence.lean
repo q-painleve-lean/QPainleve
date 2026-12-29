@@ -56,8 +56,11 @@ theorem graphCoincidenceIdeal_eq_bot_iff :
 /-- Coincidence at a base point means that the point of either graph
 above it belongs to the support of the other. -/
 theorem mem_support_graphCoincidenceIdeal_iff (s : SplitEpi f)
-    [IsClosedImmersion s.section_] (he : f.graphLineIdeal N = s.section_.ker) (x : S) :
+    (he : f.graphLineIdeal N = s.section_.ker) (x : S) :
     x ∈ (f.graphCoincidenceIdeal M N).support ↔ s.section_ x ∈ (f.graphLineIdeal M).support := by
+  obtain ⟨t, ht, ht'⟩ := f.exists_closed_section_graphLineIdeal N
+  have h := (ker_le_ker_iff_of_comp_eq_id _ _ t.id s.id).mp (ht'.symm.trans he).le
+  have : IsClosedImmersion s.section_ := h ▸ ht
   rw [graphCoincidenceIdeal_def, he, s.map_sup_ker, support_comap]
   rfl
 

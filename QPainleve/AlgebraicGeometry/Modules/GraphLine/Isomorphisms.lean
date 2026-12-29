@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Coincidence
 public import QPainleve.CategoryTheory.Discrete.Prod
+import QPainleve.AlgebraicGeometry.Modules.GraphLine.BaseChange.Ideal
 
 /-! # Isomorphisms of graph lines on a test scheme -/
 
@@ -103,6 +104,7 @@ of its line component. -/
   rfl
 
 include H in
+omit [IsSeparated f] in
 /-- Two graph lines become isomorphic precisely when the base change
 kills their coincidence ideal and the two underlying lines become isomorphic. -/
 theorem nonempty_iso_pullback_iff_of_graphLineProperty :
@@ -110,18 +112,24 @@ theorem nonempty_iso_pullback_iff_of_graphLineProperty :
       f.graphCoincidenceIdeal M N ≤ g.ker ∧
         Nonempty ((pullback g).obj ((pushforward f).obj M.obj.of) ≅
           (pullback g).obj ((pushforward f).obj N.obj.of)) := by
-  let L (P : f.graphLineProperty.FullSubcategory) := (f.graphLineEquiv.inverse.obj P).2
-  let e (P : f.graphLineProperty.FullSubcategory) :
-      ((InvertibleSheaf.pullback g).obj (L P).of).obj ≅
-        (pullback g).obj ((pushforward f).obj P.obj.of) :=
-    eqToIso (InvertibleSheaf.pullback_obj_obj g (L P).of) ≪≫
-      (pullback g).mapIso (f.graphLineEquivInverseSndIso.hom.app P).iso
+  obtain ⟨s, hs, hm⟩ := f.exists_closed_section_graphLineIdeal M
+  obtain ⟨t, ht, hn⟩ := f.exists_closed_section_graphLineIdeal N
+  obtain ⟨a⟩ := (H.graphLineIdeal_le_ker_iff_iso_pushforward M (H.baseChangeSection s)).mp
+    (by rw [hm, H.ker_section_le_ker_iff_eq])
+  obtain ⟨b⟩ := (H.graphLineIdeal_le_ker_iff_iso_pushforward N (H.baseChangeSection t)).mp
+    (by rw [hn, H.ker_section_le_ker_iff_eq])
+  rw [Scheme.Hom.graphCoincidenceIdeal_def, hm, hn, s.map_sup_ker_le_ker_iff t H]
   constructor
   · rintro ⟨i⟩
-    obtain ⟨h, j⟩ := H.graphLineHomEquiv M N ⟨⟨i⟩⟩
-    exact ⟨h.down, ⟨(e M).symm ≪≫ (SheafOfModules.isInvertible T).ι.mapIso j.iso ≪≫ e N⟩⟩
+    have := MorphismProperty.of_isPullback (P := @IsClosedImmersion)
+      (H.isPullback_baseChangeSection t).flip ht
+    let L : InvertibleSheaf S := ⟨_, M.property.isInvertible_pushforward⟩
+    let e := a.symm ≪≫ i ≪≫ b
+    exact ⟨Scheme.Hom.eq_of_iso_pushforward_line _ _ ((InvertibleSheaf.pullback g).obj L) e,
+      ⟨((q.pushforwardSectionIso (H.baseChangeSection s)).app _).symm ≪≫
+        (pushforward q).mapIso e ≪≫ (q.pushforwardSectionIso (H.baseChangeSection t)).app _⟩⟩
   · rintro ⟨h, ⟨i⟩⟩
-    exact ⟨((H.graphLineHomEquiv M N).symm
-      ⟨⟨h⟩, ⟨ObjectProperty.isoMk _ (e M ≪≫ i ≪≫ (e N).symm)⟩⟩).hom.iso⟩
+    rw [h] at a
+    exact ⟨a ≪≫ (pushforward _).mapIso i ≪≫ b.symm⟩
 
 end CategoryTheory.IsPullback

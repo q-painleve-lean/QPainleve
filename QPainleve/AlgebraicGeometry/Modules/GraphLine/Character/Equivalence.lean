@@ -50,11 +50,8 @@ and preserves the isomorphism of lines. -/
           (Y := (⟨q.1.as.specSplitEpi⟩, q.2))
           ((Discrete.functor (fun b : A →ₐ[R] R ↦ Discrete.mk b.specSplitEpi)).map a.1, a.2) ≫
         eqToHom (affineGraphLineEquiv_functor_obj R A q).symm := by
-  generalize_proofs _ h₁ h₂
-  revert h₁ h₂
-  rw [affineGraphLineEquiv_def, ← funext (AlgHom.specSplitEpiEquiv_apply R A)]
-  intro h₁ h₂
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rw [conj_eqToHom_iff_heq', affineGraphLineEquiv_def,
+    ← funext (AlgHom.specSplitEpiEquiv_apply R A)]
   rfl
 
 @[simp] theorem affineGraphLineEquiv_inverse_obj_fst_coe
@@ -80,11 +77,7 @@ and preserves the isomorphism of lines. -/
       eqToHom (affineGraphLineEquiv_inverse_obj_snd R A M) ≫
         ((π).graphLineEquiv.inverse.map i).2 ≫
       eqToHom (affineGraphLineEquiv_inverse_obj_snd R A N).symm := by
-  generalize_proofs _ h₁ h₂
-  revert h₁ h₂
-  rw [affineGraphLineEquiv_def]
-  intro h₁ h₂
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rw [conj_eqToHom_iff_heq', affineGraphLineEquiv_def]
   rfl
 
 end TauCeti.AlgebraicGeometry

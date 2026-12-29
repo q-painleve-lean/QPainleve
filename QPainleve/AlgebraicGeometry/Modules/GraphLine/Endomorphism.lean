@@ -59,19 +59,4 @@ theorem isIso_globalSectionsSmul_appTop_iff_of_graphLineProperty (r : Γ(S, ⊤)
   rw [← isUnit_iff_isIso (End.of _), ← graphLineEndRingEquiv_apply h,
     isUnit_map_iff]
 
-namespace graphLineProperty
-
-variable {R : CommRingCat.{u}} {g : X ⟶ Spec R} (hG : g.graphLineProperty (Core.mk M))
-
-include hG
-
-/-- On a graph line over an affine base, an element of the coordinate
-ring gives an automorphism precisely when it is a unit. -/
-theorem isIso_globalSectionsSmul_appTop_ΓSpecIso_inv_iff (r : R) :
-    IsIso (globalSectionsSmul M (g.appTop ((Scheme.ΓSpecIso R).inv r))) ↔ IsUnit r := by
-  rw [isIso_globalSectionsSmul_appTop_iff_of_graphLineProperty hG]
-  exact isUnit_map_iff (Scheme.ΓSpecIso R).symm.commRingCatIsoToRingEquiv r
-
-end graphLineProperty
-
 end AlgebraicGeometry.Scheme.Hom
