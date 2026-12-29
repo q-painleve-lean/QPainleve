@@ -131,6 +131,14 @@ def topExtQuotientEquiv (h : IsWeaklyRegular R rs) (hη : Submodule.span R {η} 
     Submodule.quotEquivOfEq _ _ (Ideal.smul_top_eq_map_mkQ _ _) ≪≫ₗ
     Submodule.quotientQuotientEquivQuotientSup J (Ideal.ofList rs)
 
+/-- Rescaling the generator rescales the intersection coordinates contravariantly. -/
+theorem topExtQuotientEquiv_eq_smul_of_smul (J : Ideal R)
+    (r : R) (hr : Submodule.span R {r • η} = ⊤)
+    (a : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) (of R (R ⧸ J)) rs.length) :
+    topExtQuotientEquiv h hη J a = r • topExtQuotientEquiv h hr J a := by
+  simp only [topExtQuotientEquiv, LinearEquiv.trans_apply,
+    topExtEquiv_eq_smul_of_smul h hη r hr, map_smul]
+
 /-- Even when the second subscheme is singular, the terminal class evaluates
 a section by restricting it to the intersection. -/
 @[simp↓]
