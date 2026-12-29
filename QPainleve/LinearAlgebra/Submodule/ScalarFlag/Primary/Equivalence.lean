@@ -65,7 +65,7 @@ variable [DecidableEq ι] (hP : (⨆ i, P ⊓ T.maxGenEigenspace (a i)) = P)
 /-- Ordered flags split into independent flags on the primary parts.
 All flags use the original index set, with rank zero when the label
 belongs to another component. The inverse takes the sum at each stage. -/
-def scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
+def _root_.Pairwise.scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
     {F // IsScalarFlag T c d Q P F} ≃
       ∀ j, {G // IsScalarFlag T c (fun i ↦ if b i = j then d i else 0)
         (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j)) G} where
@@ -91,14 +91,14 @@ def scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
 
 include hP
 
-@[simp] theorem scalarFlagPrimaryEquiv_apply (L : {F // IsScalarFlag T c d Q P F})
+@[simp] theorem _root_.Pairwise.scalarFlagPrimaryEquiv_apply (L : {F // IsScalarFlag T c d Q P F})
     (j : ι) (k : Fin (n + 1)) :
-    (scalarFlagPrimaryEquiv hu hn hQ hP d L j).val k =
+    (hu.scalarFlagPrimaryEquiv hn hQ hP d L j).val k =
       L.val k ⊓ T.maxGenEigenspace (a j) := by rfl
 
-@[simp] theorem scalarFlagPrimaryEquiv_symm_apply
+@[simp] theorem _root_.Pairwise.scalarFlagPrimaryEquiv_symm_apply
     (G : ∀ j, {G // IsScalarFlag T c (fun i ↦ if b i = j then d i else 0)
       (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j)) G}) (k : Fin (n + 1)) :
-    ((scalarFlagPrimaryEquiv hu hn hQ hP d).symm G).val k = ⨆ j, (G j).val k := by rfl
+    ((hu.scalarFlagPrimaryEquiv hn hQ hP d).symm G).val k = ⨆ j, (G j).val k := by rfl
 
 end Submodule

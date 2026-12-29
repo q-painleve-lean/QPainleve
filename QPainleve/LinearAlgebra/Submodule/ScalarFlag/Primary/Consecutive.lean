@@ -12,9 +12,9 @@ public import TauCeti.LinearAlgebra.Quotient.Subquotient
 
 public section
 
-namespace Submodule
+namespace Monotone
 
-open Module.End
+open Submodule Module.End
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {T : Module.End R M} {μ : R}
@@ -46,7 +46,7 @@ theorem inf_maxGenEigenspace_eq_of_gap {k l : Fin (n + 1)} (hle : k ≤ l)
 omit hm in
 /-- The shifted endomorphism lowers a step with scalar `μ` on
 the primary part. -/
-theorem primary_le_comap {i : Fin n} (hi : c i = μ) :
+theorem _root_.Submodule.primary_le_comap {i : Fin n} (hi : c i = μ) :
     F i.succ ⊓ E ≤ (F i.castSucc ⊓ E).comap D := by
   rintro x ⟨hx, hx'⟩
   refine ⟨?_, mapsTo_maxGenEigenspace_of_comm (Algebra.mul_sub_algebraMap_commutes T μ) μ hx'⟩
@@ -60,7 +60,7 @@ include hlt hu in
 /-- Between two consecutive occurrences the primary flag has a
 single intermediate submodule. -/
 theorem primary_gap : F j.castSucc ⊓ E = F i.succ ⊓ E :=
-  inf_maxGenEigenspace_eq_of_gap hm hs (Fin.succ_le_castSucc_iff.mpr hlt) fun k hk hl ↦
+  hm.inf_maxGenEigenspace_eq_of_gap hs (Fin.succ_le_castSucc_iff.mpr hlt) fun k hk hl ↦
     hu k (Fin.succ_le_castSucc_iff.mp hk) (Fin.succ_le_castSucc_iff.mp hl)
 
 /-- The shifted operator from the later primary grade to the
@@ -69,20 +69,20 @@ noncomputable def primaryLink (hi : c i = μ) (hj : c j = μ) (hlt : i < j)
     (hu : ∀ k, i < k → k < j → IsUnit (c k - μ)) :
     (F j.succ ⊓ E).Subquotient (F j.castSucc ⊓ E) →ₗ[R]
       (F i.succ ⊓ E).Subquotient (F i.castSucc ⊓ E) :=
-  Subquotient.map (D) (by rw [← primary_gap hm hs hlt hu]; exact primary_le_comap hs hj)
-    (by rw [primary_gap hm hs hlt hu]; exact primary_le_comap hs hi)
+  Subquotient.map (D) (by rw [← hm.primary_gap hs hlt hu]; exact primary_le_comap hs hj)
+    (by rw [hm.primary_gap hs hlt hu]; exact primary_le_comap hs hi)
 
 include hi hj hlt hu
 
-theorem primaryLink_eq : primaryLink hm hs hi hj hlt hu =
-    Subquotient.map (D) (by rw [← primary_gap hm hs hlt hu]; exact primary_le_comap hs hj)
-      (by rw [primary_gap hm hs hlt hu]; exact primary_le_comap hs hi) := by rfl
+theorem primaryLink_eq : hm.primaryLink hs hi hj hlt hu =
+    Subquotient.map (D) (by rw [← hm.primary_gap hs hlt hu]; exact primary_le_comap hs hj)
+      (by rw [hm.primary_gap hs hlt hu]; exact primary_le_comap hs hi) := by rfl
 
 @[simp] theorem primaryLink_mk (x : ↥(F j.succ ⊓ E)) :
-    primaryLink hm hs hi hj hlt hu (Quotient.mk x) =
-      Quotient.mk (⟨(D) x, by
-        rw [← primary_gap hm hs hlt hu]
+    hm.primaryLink hs hi hj hlt hu (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (⟨(D) x, by
+        rw [← hm.primary_gap hs hlt hu]
         exact primary_le_comap hs hj x.property⟩ : ↥(F i.succ ⊓ E)) := by
   rw [primaryLink_eq, Subquotient.map_mk]
 
-end Submodule
+end Monotone

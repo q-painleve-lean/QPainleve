@@ -12,9 +12,9 @@ import TauCeti.LinearAlgebra.End.Basic
 
 public section
 
-namespace Submodule
+namespace Monotone
 
-open Module.End
+open Submodule Module.End
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {T : Module.End R M} {μ : R}
@@ -36,7 +36,7 @@ include hi hj hlt hu
 /-- Injectivity requires every primary vector whose image falls below
 the earlier occurrence to lie at the intervening stage. -/
 theorem primaryLink_injective_iff :
-    Function.Injective (primaryLink hm hs hi hj hlt hu) ↔
+    Function.Injective (hm.primaryLink hs hi hj hlt hu) ↔
       (F j.succ ⊓ E) ⊓ (F i.castSucc).comap D ≤ F i.succ := by
   rw [primaryLink_eq, Subquotient.map_injective_iff]
   constructor
@@ -44,16 +44,16 @@ theorem primaryLink_injective_iff :
     have he := primary_le_comap hs hj hx.1
     have hy := h (show x ∈ (F j.succ ⊓ E) ⊓ (F i.castSucc ⊓ E).comap D from
       ⟨hx.1, hx.2, he.2⟩)
-    rw [primary_gap hm hs hlt hu] at hy
+    rw [hm.primary_gap hs hlt hu] at hy
     exact hy.1
   · intro h x hx
-    rw [primary_gap hm hs hlt hu]
+    rw [hm.primary_gap hs hlt hu]
     exact ⟨h ⟨hx.1, hx.2.1⟩, hx.1.2⟩
 
 /-- Surjectivity can be tested modulo the entire lower step in the
 original flag, without choosing representatives in a complement. -/
 theorem primaryLink_surjective_iff :
-    Function.Surjective (primaryLink hm hs hi hj hlt hu) ↔
+    Function.Surjective (hm.primaryLink hs hi hj hlt hu) ↔
       F i.succ ⊓ E ≤ (F j.succ ⊓ E).map D ⊔ F i.castSucc := by
   rw [primaryLink_eq, Subquotient.map_surjective_iff]
   refine ⟨fun h ↦ h.trans (sup_le_sup le_rfl inf_le_left), fun h ↦ ?_⟩
@@ -74,14 +74,14 @@ theorem primaryLink_naturality {N : Type*} [AddCommGroup N] [Module R N]
     (hjs : F j.succ ⊓ E ≤ (G j'.succ ⊓ U.maxGenEigenspace μ).comap f)
     (his : F i.succ ⊓ E ≤ (G i'.succ ⊓ U.maxGenEigenspace μ).comap f)
     (hic : F i.castSucc ⊓ E ≤ (G i'.castSucc ⊓ U.maxGenEigenspace μ).comap f) :
-    (primaryLink hm' hs' hi' hj' hlt' hu').comp (Subquotient.map f hjs (by
-        rw [primary_gap hm hs hlt hu, primary_gap hm' hs' hlt' hu']
+    (hm'.primaryLink hs' hi' hj' hlt' hu').comp (Subquotient.map f hjs (by
+        rw [hm.primary_gap hs hlt hu, hm'.primary_gap hs' hlt' hu']
         exact his)) =
-      (Subquotient.map f his hic).comp (primaryLink hm hs hi hj hlt hu) := by
+      (Subquotient.map f his hic).comp (hm.primaryLink hs hi hj hlt hu) := by
   rw [primaryLink_eq, primaryLink_eq, ← Subquotient.map_comp, ← Subquotient.map_comp]
   have he : (U - μ • (1 : Module.End R N)).comp f = f.comp (D) := by
     simpa only [Algebra.algebraMap_eq_smul_one] using
       Module.End.sub_algebraMap_comp_eq_comp_sub_algebraMap hf μ
   congr 1
 
-end Submodule
+end Monotone
