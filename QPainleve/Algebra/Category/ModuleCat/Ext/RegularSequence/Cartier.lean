@@ -9,6 +9,7 @@ public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Evaluatio
 public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Vanishing
 public import TauCeti.RingTheory.QuotSMulTop
 
+import QPainleve.RingTheory.Ideal.OfList
 import TauCeti.LinearAlgebra.Exact
 
 /-!
@@ -37,11 +38,6 @@ noncomputable section
 variable {R : Type u} [CommRing R] {rs : List R} {n : ℕ} {x : R}
   {η : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) (of R R) rs.length}
 
-private theorem mem_radical_annihilator_quotient (r : R) (hr : r ∈ rs) :
-    r ∈ (Module.annihilator R (R ⧸ Ideal.ofList rs)).radical := by
-  rw [Ideal.annihilator_quotient]
-  exact Ideal.le_radical (Ideal.subset_span hr)
-
 /-- The connecting map for a regular equation, evaluated in the coordinates
 given by a generator of top Ext, identifies the preceding Ext group with
 the elements of the residue ring killed by the equation. -/
@@ -56,17 +52,16 @@ def extQuotSpanSingletonEquivTorsionBy (h : IsWeaklyRegular R rs)
     (Ideal.ofList rs).quotSMulTopSelfEquiv.restrictScalars R
   have hv : Subsingleton (Ext.{u} M (of R R) n) :=
     subsingleton_ext_of_lt_length_of_isWeaklyRegular (X := of R R) h
-      mem_radical_annihilator_quotient (by lia)
+      Ideal.mem_radical_annihilator_quotient_ofList (by lia)
   have hi : Function.Injective δ := hx.injective_postcompOfLinear_smulShortComplex hv hn
   have he : Function.Exact (e.toLinearMap ∘ₗ δ)
       (DistribSMul.toLinearMap R (R ⧸ Ideal.ofList rs) x) := by
-    intro b
-    obtain ⟨a, rfl⟩ := e.surjective b
-    change x • e a = 0 ↔ ∃ c, e (δ c) = e a
-    simp only [← map_smul, map_eq_zero_iff _ e.injective, e.injective.eq_iff]
-    have ha := TauCeti.exact_postcompOfLinear₁ R hS M n rs.length hn a
-    change Ext.comp a (Ext.mk₀ (x • 𝟙 (of R R))) (add_zero _) = 0 ↔ _ at ha
-    rwa [Ext.mk₀_smul, Ext.comp_smul, Ext.comp_mk₀_id] at ha
+    refine Function.Exact.of_ladder_linearEquiv_of_exact
+      (e₁ := LinearEquiv.refl R _) (e₂ := e) (e₃ := e) rfl ?_
+      (TauCeti.exact_postcompOfLinear₁ R hS M n rs.length hn)
+    ext a
+    change x • e a = e (Ext.comp a (Ext.mk₀ (x • 𝟙 (of R R))) (add_zero _))
+    rw [← Ext.smul_eq_comp_mk₀, map_smul]
   exact TauCeti.extLinearEquivOfIso R (Iso.refl M)
     (QuotSMulTop.equivQuotSpanSingleton x).symm.toModuleIso n ≪≫ₗ
       he.linearEquivOfInjective (e.injective.comp hi)
@@ -142,7 +137,7 @@ theorem nontrivial_ext_quotSpanSingleton_iff :
   · exact subsingleton_ext_quotient_of_length_lt h _ hu
   rw [← Submodule.smul_top_eq_span_singleton]
   exact subsingleton_ext_quotSMulTop_of_succ_lt_length (X := of R R) h
-    mem_radical_annihilator_quotient hx (by lia)
+    Ideal.mem_radical_annihilator_quotient_ofList hx (by lia)
 
 end
 

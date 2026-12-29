@@ -96,10 +96,9 @@ theorem injective_postcompOfLinear_smulShortComplex (hx : IsSMulRegular X x)
     Function.Injective ((hx.smulShortComplex_shortExact (M := X)).extClass.postcompOfLinear
       R M hn) := by
   let hS := hx.smulShortComplex_shortExact (M := X)
+  have : Subsingleton (Ext.{v} M (X.smulShortComplex x).X₂ n) := hv
   exact (LinearMap.injective_iff_eq_zero_of_exact
-    (TauCeti.exact_postcompOfLinear₃ R hS M n d hn)).mpr (by
-      ext b
-      rw [hv.elim b 0, map_zero, LinearMap.zero_apply])
+    (TauCeti.exact_postcompOfLinear₃ R hS M n d hn)).mpr (Subsingleton.elim _ _)
 
 /-- If the equation also kills the source, the connecting homomorphism
 identifies the first possibly nonzero Ext of the quotient with that of the
