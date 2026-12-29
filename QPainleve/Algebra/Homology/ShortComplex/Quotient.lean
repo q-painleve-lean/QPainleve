@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.Algebra.Homology.ShortComplex.Exact
 
 /-! # Comparing cokernels when a presentation changes by an epimorphism -/
 

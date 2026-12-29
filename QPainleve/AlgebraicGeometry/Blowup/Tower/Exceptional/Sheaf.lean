@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Total
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Pullback.Derived
+
 /-! # The exceptional sheaves of a tower are derived pullbacks of the normal lines -/
 
 public noncomputable section
@@ -39,5 +40,13 @@ def derivedPullbackExceptionalSheafIso (T : BlowupTower X n Y) (I : Y.IdealSheaf
       (singleFunctor _ d).obj ((T.snoc I).exceptionalSheaf j.castSucc) :=
   derivedPullbackNormalIsoOfEq I.blowupToBase (T.totalExceptional j).property d
     ((T.snoc I).totalExceptional j.castSucc).property (by rw [totalExceptional_snoc_castSucc])
+
+theorem derivedPullbackExceptionalSheafIso_eq (T : BlowupTower X n Y) (I : Y.IdealSheafData)
+    [HasDerivedCategory.{v} Y.Modules] [HasDerivedCategory.{w} I.blowup.Modules]
+    (j : Fin n) (d : ℤ) :
+    derivedPullbackExceptionalSheafIso T I j d =
+      derivedPullbackNormalIsoOfEq I.blowupToBase (T.totalExceptional j).property d
+        ((T.snoc I).totalExceptional j.castSucc).property
+        (by rw [totalExceptional_snoc_castSucc]) := (rfl)
 
 end TauCeti.AlgebraicGeometry.BlowupTower

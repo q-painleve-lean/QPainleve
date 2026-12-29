@@ -47,6 +47,12 @@ def derivedPullbackExceptionalSheafBoundaryIso (j : Fin n) (d : ℤ) :
     ((A).2.toTower.totalExceptional j).property d (J j).property
     (comap_totalExceptional_alongBoundary i J j)
 
+theorem derivedPullbackExceptionalSheafBoundaryIso_eq (j : Fin n) (d : ℤ) :
+    derivedPullbackExceptionalSheafBoundaryIso i J j d =
+      derivedPullbackNormalIsoOfEq (A).2.boundaryι
+        ((A).2.toTower.totalExceptional j).property d (J j).property
+        (comap_totalExceptional_alongBoundary i J j) := (rfl)
+
 /-- Each reduced point centre gives its skyscraper in the same degree, even
 after further blowups at that centre. -/
 theorem nonempty_iso_derivedPullbackExceptionalSheaf_skyscraperResidueField

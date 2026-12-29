@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Basic
-public import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
+public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 
 /-! # Computing derived pullback of a single sheaf by a short flat resolution -/
 
