@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Inclusion
 public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Diagram.Normalization
 public import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.Full.Forget
 
@@ -31,44 +32,26 @@ namespace OrderedDiagram
 
 variable {A} [Fintype I] {n : I → ℕ} (E : OrderedDiagram A n D) (w : D → I → ℤ)
     (d : ∀ i, Fin (n i) → ℕ)
-    [∀ {X Y : C} (f : X ⟶ Y), Epi (algebraAtMap A f).hom]
 
-local notation "P" => E.stable w d
+/-- The stronger fibre condition implies the weaker one. -/
+theorem stableProperty_le_property (X : LocallyDiscrete Cᵒᵖ) :
+    (E.stableProperty w d).prop X ≤ (E.property w d).prop X :=
+  fun _ h ↦ h.toIsOrdered
+
+variable [∀ {X Y : C} (f : X ⟶ Y), Epi (algebraAtMap A f).hom]
 
 /-- The full inclusion retaining every step and forgetting the index conditions. -/
-def stableToOrdered : P ⟶ E.ordered w d :=
-  (E.property w d).lift (E.stableProperty w d).ι
-    (fun _ M ↦ M.property.toIsOrdered)
+abbrev stableToOrdered : E.stable w d ⟶ E.ordered w d :=
+  Pseudofunctor.ObjectProperty.ιOfLE (P := E.stableProperty w d) (Q := E.property w d)
+    (E.stableProperty_le_property w d)
 
 /-- At each vertex this is the component of `StableOrdered.forget`. -/
 theorem stableToOrdered_app_toFunctor (X : C) :
     ((E.stableToOrdered w d).app ⟨op X⟩).toFunctor =
       StableOrdered.forget (A := (algebraAt A X).X) (j := E.j X) (w := w)
-        (b := E.sectionMap X) (t := E.eigenvalue X) (d := d) := by rfl
-
-/-- The inclusion retains exactly the labelled module. -/
-@[simp] theorem stableToOrdered_app_obj {X : LocallyDiscrete Cᵒᵖ}
-    (M : (E.stableProperty w d).Obj X) :
-    (((E.stableToOrdered w d).app X).toFunctor.obj M).obj = M.obj := by rfl
-
-/-- The inclusion leaves each labelled isomorphism unchanged. -/
-@[simp] theorem stableToOrdered_app_map {X : LocallyDiscrete Cᵒᵖ}
-    {M N : (E.stableProperty w d).Obj X} (a : M ⟶ N) :
-    (((E.stableToOrdered w d).app X).toFunctor.map a).hom =
-      eqToHom (E.stableToOrdered_app_obj w d M) ≫ a.hom ≫
-        eqToHom (E.stableToOrdered_app_obj w d N).symm := by
-  change a.hom = 𝟙 _ ≫ a.hom ≫ 𝟙 _
-  simp
-
-/-- Forgetting stability commutes with reindexing by the canonical identification. -/
-@[simp] theorem stableToOrdered_naturality_hom_app {X Y : LocallyDiscrete Cᵒᵖ}
-    (f : X ⟶ Y) (M : (E.stableProperty w d).Obj X) :
-    ((E.stableToOrdered w d).naturality f).hom.toNatTrans.app M = eqToHom (by rfl) := by rfl
-
-/-- The inverse comparison also acts by the canonical identification. -/
-@[simp] theorem stableToOrdered_naturality_inv_app {X Y : LocallyDiscrete Cᵒᵖ}
-    (f : X ⟶ Y) (M : (E.stableProperty w d).Obj X) :
-    ((E.stableToOrdered w d).naturality f).inv.toNatTrans.app M = eqToHom (by rfl) := by rfl
+        (b := E.sectionMap X) (t := E.eigenvalue X) (d := d) :=
+  Pseudofunctor.ObjectProperty.ιOfLE_app_toFunctor
+    (P := E.stableProperty w d) (Q := E.property w d) (E.stableProperty_le_property w d) _
 
 end OrderedDiagram
 

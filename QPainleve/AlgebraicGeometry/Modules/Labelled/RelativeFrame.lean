@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Diagram.LineFrame
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Subfamily
-public import QPainleve.AlgebraicGeometry.Modules.Labelled.WindowFrame
+public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Frame
 import QPainleve.CategoryTheory.Comma.StructuredArrow
 
 /-! # The relative frame equivalence for a line-valued window -/

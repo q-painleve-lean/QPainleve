@@ -7,11 +7,29 @@ module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 
-/-! # Transport of intervals along a map killing only denominator elements -/
+/-! # Semilinear maps and linear equivalences of subquotients -/
 
 public section
 
 namespace Submodule
+
+section
+
+variable {R S M N : Type*} [Ring R] [Ring S] [AddCommGroup M] [Module R M]
+    [AddCommGroup N] [Module S N] {σ : R →+* S}
+    {P Q : Submodule R M} {P' Q' : Submodule S N}
+    (f : M →ₛₗ[σ] N) (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f)
+
+/-- A semilinear map preserving both submodules descends to the subquotient,
+without any surjectivity condition on the scalar homomorphism. -/
+noncomputable def Subquotient.mapₛₗ : P.Subquotient Q →ₛₗ[σ] P'.Subquotient Q' :=
+  mapQ _ _ (f.restrict fun _ hx ↦ hp hx) fun _ hx ↦ hq hx
+
+@[simp] theorem Subquotient.mapₛₗ_mk (x : P) :
+    Subquotient.mapₛₗ f hp hq (Quotient.mk x) = Quotient.mk (⟨f x, hp x.property⟩ : P') := by
+  rfl
+
+end
 
 variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 

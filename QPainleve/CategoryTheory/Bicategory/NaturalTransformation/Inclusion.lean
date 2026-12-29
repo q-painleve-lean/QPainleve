@@ -1,0 +1,70 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.ObjectProperty
+
+/-! # Inclusions of full subpseudofunctors -/
+
+public noncomputable section
+
+open CategoryTheory CategoryTheory.Bicategory
+open scoped Pseudofunctor.StrongTrans
+
+universe v u
+
+namespace CategoryTheory.Pseudofunctor.ObjectProperty
+
+variable {B : Type*} [Bicategory B] {F : B ⥤ᵖ Cat.{v, u}}
+    {P Q : F.ObjectProperty} [P.IsClosedUnderMapObj] [Q.IsClosedUnderMapObj]
+    (h : ∀ i, P.prop i ≤ Q.prop i)
+
+/-- The inclusion induced by a fibrewise implication of properties. -/
+def ιOfLE : P.fullsubcategory ⟶ Q.fullsubcategory :=
+  Q.lift P.ι (fun i M ↦ h i _ M.property)
+
+/-- Each component is the ordinary full subcategory inclusion. -/
+theorem ιOfLE_app_toFunctor (i : B) :
+    ((ιOfLE h).app i).toFunctor = CategoryTheory.ObjectProperty.ιOfLE (h i) := (rfl)
+
+@[simp] theorem ιOfLE_app_obj {i : B} (M : P.Obj i) :
+    (((ιOfLE h).app i).toFunctor.obj M).obj = M.obj := (rfl)
+
+@[simp] theorem ιOfLE_app_map {i : B} {M N : P.Obj i} (a : M ⟶ N) :
+    (((ιOfLE h).app i).toFunctor.map a).hom =
+      eqToHom (ιOfLE_app_obj h M) ≫ a.hom ≫ eqToHom (ιOfLE_app_obj h N).symm := by
+  change a.hom = 𝟙 _ ≫ a.hom ≫ 𝟙 _
+  simp
+
+/-- Inclusion commutes strictly with reindexing. -/
+theorem ιOfLE_map_obj {i j : B} (f : i ⟶ j) (M : P.Obj i) :
+    ((ιOfLE h).app j).toFunctor.obj ((P.map f).obj M) =
+      (Q.map f).obj (((ιOfLE h).app i).toFunctor.obj M) := by
+  rw [ιOfLE_app_toFunctor, ιOfLE_app_toFunctor]
+  rfl
+
+@[simp] theorem ιOfLE_naturality_hom_app {i j : B} (f : i ⟶ j) (M : P.Obj i) :
+    ((ιOfLE h).naturality f).hom.toNatTrans.app M = eqToHom (ιOfLE_map_obj h f M) := (rfl)
+
+@[simp] theorem ιOfLE_naturality_inv_app {i j : B} (f : i ⟶ j) (M : P.Obj i) :
+    ((ιOfLE h).naturality f).inv.toNatTrans.app M = eqToHom (ιOfLE_map_obj h f M).symm := (rfl)
+
+/-- The inclusion is fully faithful in every fibre. -/
+def fullyFaithfulιOfLE (i : B) : ((ιOfLE h).app i).toFunctor.FullyFaithful := by
+  rw [ιOfLE_app_toFunctor]
+  exact CategoryTheory.ObjectProperty.fullyFaithfulιOfLE (h i)
+
+/-- For an isomorphism-closed source the essential image is the source property. -/
+theorem ιOfLE_essImage_iff (i : B) [(P.prop i).IsClosedUnderIsomorphisms] (M : Q.Obj i) :
+    (ιOfLE h).essImageObjectProperty.prop i M ↔ P.prop i M.obj := by
+  rw [StrongTrans.essImageObjectProperty_prop, ιOfLE_app_toFunctor]
+  change ((Q.prop i).lift (P.prop i).ι (fun N ↦ h i _ N.property)).essImage M ↔ _
+  erw [CategoryTheory.ObjectProperty.essImage_lift, CategoryTheory.ObjectProperty.essImage_ι,
+    CategoryTheory.ObjectProperty.isoClosure_eq_self,
+    CategoryTheory.ObjectProperty.prop_inverseImage_iff]
+  rfl
+
+end CategoryTheory.Pseudofunctor.ObjectProperty
