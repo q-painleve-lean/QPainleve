@@ -65,7 +65,7 @@ include hp hX hH h hI in
 condition is equivalent to vanishing of the torsion class and stability
 against all loop-invariant subspaces. Gluing is required only for the diagram
 itself and subobjects of weight strictly between zero and d. -/
-theorem derivedGraphLineProperty_iff_torsionClass_eq_zero_and_isIndexStable
+theorem derivedGraphLineProperty_iff_derivedTorsionClass_eq_zero_and_isIndexStable
     (hD : ∀ A : P.FullSubcategory, homologyIn (coherentTorsion X) (K A))
     (hi : ∀ a : J, ∃ g : a ⟶ w, Mono (Y.obj.map g))
     (hind : diagonalIndex (Steps Y.obj p) ⊤ = 1) (hd : 0 < d)
