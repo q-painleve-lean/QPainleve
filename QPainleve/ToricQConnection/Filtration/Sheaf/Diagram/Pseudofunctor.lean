@@ -64,6 +64,11 @@ abbrev Fibre (X : C) :=
 abbrev baseChange (f : X ⟶ Y) : E.Fibre w d e Y ⥤ E.Fibre w d e X :=
   (E.property w d e).map f.op.toLoc
 
+/-- For computations on a single arrow, the diagram transition agrees with concrete
+base change of filtered modules. -/
+theorem baseChange_eq_concreteBaseChange (f : X ⟶ Y) :
+    E.baseChange w d e f = E.concreteBaseChange w d e f := by rfl
+
 /-- The filtered groupoids form a full subpseudofunctor, retaining all
 isomorphisms which carry each step onto its counterpart. -/
 @[expose] def filtered := (E.property w d e).fullsubcategory

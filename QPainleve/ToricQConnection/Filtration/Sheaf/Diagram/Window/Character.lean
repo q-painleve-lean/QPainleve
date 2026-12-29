@@ -60,13 +60,15 @@ theorem window_invertible_map (f : X ⟶ Y) (V : F Y)
 
 include ht in
 /-- The window character pulls back as a global unit along any change of
-scheme and any compatible change of algebra. -/
+scheme and any compatible change of algebra. The proof of invertibility on the target
+can be inferred from the character or supplied by `window_invertible_map`. Keeping it
+independent lets the formula be rewritten along `baseChange_eq_concreteBaseChange`. -/
 @[simp] theorem windowCharacter_map (f : X ⟶ Y) (V : F Y)
-    (hV : isInvertible (S.obj Y) (window V t)) (a : Aut V) :
-    windowCharacter ((B f).obj V) t (E.window_invertible_map w d e t ht f V hV)
+    (hV : isInvertible (S.obj Y) (window V t))
+    {hX : isInvertible (S.obj X) (window ((B f).obj V) t)} (a : Aut V) :
+    windowCharacter ((B f).obj V) t hX
         ((B f).mapAut V a) =
       Units.map (S.map f).appTop.hom.toMonoidHom (windowCharacter V t hV a) := by
-  let _ := E.window_invertible_map w d e t ht f V hV
   let α := Filtered.windowBaseChange (w := w) (d := d) (e := e)
     (S.map f) (algebraAtMap A f).hom (E.transition f) (E.transition_map f)
     (E.map_q f) (E.map_section f) t ht V
@@ -91,7 +93,8 @@ theorem windowCharacter_transport (f : X ⟶ Y)
     (x : Aut V) (y : Aut W) (h : x.asIso.hom ≫ a = a ≫ (B f).map y.asIso.hom) :
     windowCharacter V t hV x =
       Units.map (S.map f).appTop.hom.toMonoidHom (windowCharacter W t hW y) := by
-  rw [← E.windowCharacter_map w d e t ht f W hW y]
-  exact windowCharacter_eq_of_intertwines V t hV (E.window_invertible_map w d e t ht f W hW) a x _ h
+  have hX := E.window_invertible_map w d e t ht f W hW
+  rw [← E.windowCharacter_map w d e t ht f W hW (hX := hX) y]
+  exact windowCharacter_eq_of_intertwines V t hV hX a x _ h
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.Diagram
