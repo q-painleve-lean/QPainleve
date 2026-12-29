@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Separated
 public import TauCeti.AlgebraicGeometry.Morphisms.RegularImmersion
 import Mathlib.RingTheory.Regular.Flat
 import TauCeti.RingTheory.MvPolynomial.RegularSequence
+import TauCeti.RingTheory.Regular.RegularSequence
 
 /-!
 # Regular immersions from sections of smooth morphisms
@@ -43,10 +44,8 @@ theorem exists_isRegular_and_ker_ideal_eq_ofList (hs : s ≫ f = 𝟙 S)
     (RingHom.Etale.iff_flat_and_formallyUnramified.mp hφ).1
   let xs := (List.finRange d).map (MvPolynomial.X (R := Γ(S, W)))
   have hxs : Ideal.ofList xs = MvPolynomial.idealOfVars (Fin d) Γ(S, W) := by
-    rw [Ideal.ofList, MvPolynomial.idealOfVars]
-    congr 1
-    ext
-    simp [xs]
+    unfold xs
+    rw [← List.ofFn_eq_map, Ideal.ofList_ofFn]
   have hI : s.ker.ideal V = Ideal.ofList (xs.map φ.toRingHom) := by
     rw [hmap, ← Ideal.map_ofList, hxs]
   refine ⟨V, hx, _, by simp [xs], ⟨?_, ?_⟩, hI⟩
