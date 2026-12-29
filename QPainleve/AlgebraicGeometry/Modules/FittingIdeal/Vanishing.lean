@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.FittingIdeal.Pullback
+public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 
 /-!
@@ -65,13 +65,17 @@ theorem Hom.fittingIdeal_cokernel_zero_eq_top_iff :
 /-- The open where a map is epic. Only the cokernel must be quasicoherent
 of finite type. Neither term of the map has to be finite. -/
 def Hom.epiLocus : Y.Opens :=
-  ((cokernel φ).fittingIdeal
-    (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0).support.compl
+  (cokernel φ).fiberRankLELocus 0
+
+/-- The epic locus is the open of fibres with zero-dimensional cokernel. -/
+theorem Hom.epiLocus_eq_fiberRankLELocus :
+    φ.epiLocus = (cokernel φ).fiberRankLELocus 0 := by rfl
 
 /-- The epic locus is the complement of the support of the zeroth Fitting ideal. -/
 theorem Hom.epiLocus_def :
     φ.epiLocus = ((cokernel φ).fittingIdeal
-      (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0).support.compl := by rfl
+      (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0).support.compl := by
+  rw [epiLocus_eq_fiberRankLELocus, fiberRankLELocus_def]
 
 /-- Any presentation of the pulled obstruction defines the same open.
 The maps presenting it may have different sources and targets. -/
@@ -79,9 +83,8 @@ theorem Hom.epiLocus_eq_preimage (g : T ⟶ Y) {M' N' : T.Modules} (ψ : M' ⟶ 
     [(cokernel ψ).IsQuasicoherent] [(cokernel ψ).IsFiniteType]
     (e : (pullback g).obj (cokernel φ) ≅ cokernel ψ) :
     ψ.epiLocus = g ⁻¹ᵁ φ.epiLocus := by
-  rw [epiLocus_def, epiLocus_def, ← IdealSheafData.compl_support_comap, ← fittingIdeal_pullback]
-  exact congrArg (fun I : T.IdealSheafData ↦ I.support.compl)
-    (fittingIdeal_congr (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) e 0).symm
+  rw [epiLocus_eq_fiberRankLELocus, epiLocus_eq_fiberRankLELocus]
+  exact fiberRankLELocus_eq_preimage _ 0 g e
 
 /-- An arbitrary test scheme lands in the open exactly when the
 pullback of the map is surjective. -/

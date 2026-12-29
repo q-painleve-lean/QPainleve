@@ -147,6 +147,36 @@ transformation from the total family into `G`. -/
       (η.naturality (lift f.as.unop X.base).op.toLoc).inv.toNatTrans.app X.fiber := by
   exact descIso_inv_app η f.as.unop X
 
+section
+
+variable {G : LocallyDiscrete (Over S)ᵒᵖ ⥤ᵖ Cat.{v', max v u'}} (η : F ⟶ G)
+    {i j : LocallyDiscrete Cᵒᵖ} (a : i ⟶ j) (p : Obj F i.as.unop)
+
+local notation "A" => desc (G := G.sigmaOver) (η ≫ ιStrongTrans G)
+
+/-- The comparison on a summand is the image of the comparison on the slice. -/
+theorem desc_comp_ιStrongTrans_naturality_hom_app :
+    ((A).naturality a).hom.toNatTrans.app p =
+      (ι G (a.as.unop ≫ p.base)).map
+        ((η.naturality (lift a.as.unop p.base).op.toLoc).hom.toNatTrans.app p.fiber) := by
+  erw [desc_naturality_hom_app, StrongTrans.comp_naturality_hom_app,
+    ιStrongTrans_naturality_hom_toNatTrans_app, ιNatIso_lift_hom_app, Category.comp_id]
+  rfl
+
+/-- The inverse comparison on a summand is the image of the inverse on the slice. -/
+theorem desc_comp_ιStrongTrans_naturality_inv_app :
+    ((A).naturality a).inv.toNatTrans.app p =
+      (ι G (a.as.unop ≫ p.base)).map
+        ((η.naturality (lift a.as.unop p.base).op.toLoc).inv.toNatTrans.app p.fiber) := by
+  have h : (A).naturalityObjIso a p = (ι G (a.as.unop ≫ p.base)).mapIso
+      (η.naturalityObjIso (lift a.as.unop p.base).op.toLoc p.fiber) := by
+    apply Iso.ext
+    erw [Functor.mapIso_hom, StrongTrans.naturalityObjIso_hom, StrongTrans.naturalityObjIso_hom]
+    exact desc_comp_ιStrongTrans_naturality_hom_app η a p
+  erw [← StrongTrans.naturalityObjIso_inv, h, Functor.mapIso_inv, StrongTrans.naturalityObjIso_inv]
+
+end
+
 /-- Restricting the assembled transformation along the inclusion of the slice
 recovers the original transformation, compatibly with all base changes. -/
 def ιStrongTransCompDescIso :
