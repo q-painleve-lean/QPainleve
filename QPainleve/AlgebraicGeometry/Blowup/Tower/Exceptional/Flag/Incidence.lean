@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Euler
 import QPainleve.AlgebraicGeometry.Blowup.Tower.ResidueDegree
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
+import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
 
 /-! # Incidence of a residual component with total exceptional divisors -/
 
@@ -32,6 +33,40 @@ local notation "δ " l:arg => (IsRegularPointTower.centreResidueDegree k ht (σ 
 
 include h ht
 
+/-- The class pairing records both signed incidence coefficients, even when
+the residual divisor is not known to be a curve. -/
+theorem classIntersectionNumber_residual_exceptionalClass_of_stage
+    (i : Fin (m + 1)) (j : Fin n) :
+    Chow.classIntersectionNumber k Y
+      (LineBundleClass.mk
+        (isEffectiveCartier_residualFactors h.cartier h.mono i).toInvertibleSheaf)⁻¹
+      (T.exceptionalClass j) =
+      (if ∃ l : Fin (m + 1), i.val + 1 = l.val ∧ σ l = j
+        then (ht.centreResidueDegree k j : ℤ) else 0) -
+      (if σ i = j then (ht.centreResidueDegree k j : ℤ) else 0) := by
+  induction i using Fin.lastCases with
+  | last =>
+    have H := ht.classIntersectionNumber_picardHom_exceptionalClass k
+      (0, Pi.single (σ (Fin.last m)) 1) j
+    rw [picardHom_apply_single, toMul_ofMul] at H
+    rw [h.class_residual_last, H, ite_eq_right (by
+      rintro ⟨l, hl, -⟩
+      rw [Fin.val_last] at hl
+      omega)]
+    by_cases he : σ (Fin.last m) = j <;> simp [he]
+  | cast l =>
+    have H := ht.classIntersectionNumber_picardHom_exceptionalClass k
+      ((0, Pi.single (σ l.castSucc) 1) - (0, Pi.single (σ l.succ) 1)) j
+    rw [map_sub, picardHom_apply_single, picardHom_apply_single, toMul_sub, toMul_ofMul,
+      toMul_ofMul, Prod.snd_sub, Pi.sub_apply] at H
+    have he : (∃ a : Fin (m + 1), l.castSucc.val + 1 = a.val ∧ σ a = j) ↔ σ l.succ = j := by
+      constructor
+      · rintro ⟨a, ha, rfl⟩
+        exact congrArg σ (Fin.ext ha)
+      · exact fun h ↦ ⟨l.succ, rfl, h⟩
+    rw [h.class_residual_castSucc, H, neg_mul, mul_sub, neg_sub]
+    simp only [he, Pi.single_apply, eq_comm (a := j), mul_ite, mul_one, mul_zero]
+
 /-- A residual component pairs negatively with its own stage and positively
 with the next selected stage. All other stages, including skipped ones, contribute zero. -/
 theorem intersectionNumber_residual_exceptionalClass_of_stage (i : Fin (m + 1)) (j : Fin n)
@@ -40,30 +75,12 @@ theorem intersectionNumber_residual_exceptionalClass_of_stage (i : Fin (m + 1)) 
       (if ∃ l : Fin (m + 1), i.val + 1 = l.val ∧ σ l = j
         then (ht.centreResidueDegree k j : ℤ) else 0) -
       (if σ i = j then (ht.centreResidueDegree k j : ℤ) else 0) := by
-  have hc := isEffectiveCartier_residualFactors h.cartier h.mono
-  have aux (a : Fin n) :
-      (ht.centreResidueDegree k a : ℤ) * (Pi.single j 1 : Fin n → ℤ) a =
-        if a = j then (ht.centreResidueDegree k j : ℤ) else 0 := by
-    by_cases he : a = j <;> simp [he]
-  induction i using Fin.lastCases with
-  | last =>
-    have H := ht.intersectionNumber_of_exceptionalClass k (hc _)
-      (hd.trans_lt (by norm_num)) h.class_residual_last (0, Pi.single j 1)
-    rw [picardHom_apply_single, toMul_ofMul] at H
-    rw [H, ite_eq_right (by rintro ⟨l, hl, -⟩; rw [Fin.val_last] at hl; omega),
-      zero_sub, neg_mul, aux]
-  | cast l =>
-    have H := ht.intersectionNumber_of_exceptionalClass_div k (hc _)
-      (hd.trans_lt (by norm_num)) (σ.strictMono l.castSucc_lt_succ).ne
-      (h.class_residual_castSucc l) (0, Pi.single j 1)
-    rw [picardHom_apply_single, toMul_ofMul] at H
-    have he : (∃ a : Fin (m + 1), l.castSucc.val + 1 = a.val ∧ σ a = j) ↔ σ l.succ = j := by
-      constructor
-      · rintro ⟨a, ha, rfl⟩
-        exact congrArg σ (Fin.ext ha)
-      · exact fun h ↦ ⟨l.succ, rfl, h⟩
-    rw [H, aux, aux]
-    simp only [he]
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have := T.toBase.isProper_over (Spec (.of k))
+  rw [← Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k
+    (isEffectiveCartier_residualFactors h.cartier h.mono i) hd,
+    Chow.classIntersectionNumber_comm,
+    h.classIntersectionNumber_residual_exceptionalClass_of_stage k ht]
 
 /-- At selected stages the pairing is the signed incidence matrix weighted by residue degrees. -/
 theorem intersectionNumber_residual_exceptionalClass (i j : Fin (m + 1))
@@ -90,27 +107,13 @@ theorem classIntersectionNumber_residual_exceptionalClass_neg_iff
       (LineBundleClass.mk
         (isEffectiveCartier_residualFactors h.cartier h.mono i).toInvertibleSheaf)⁻¹
       (T.exceptionalClass j) < 0 ↔ σ i = j := by
-  have hn := ht.centreResidueDegree_ne_zero k j
-  induction i using Fin.lastCases with
-  | last =>
-    have H := ht.classIntersectionNumber_picardHom_exceptionalClass k
-      (0, Pi.single (σ (Fin.last m)) 1) j
-    rw [picardHom_apply_single, toMul_ofMul] at H
-    rw [h.class_residual_last, H]
-    by_cases he : σ (Fin.last m) = j
-    · simp [he]; omega
-    · simp [he]
-  | cast l =>
-    have H := ht.classIntersectionNumber_picardHom_exceptionalClass k
-      ((0, Pi.single (σ l.castSucc) 1) - (0, Pi.single (σ l.succ) 1)) j
-    rw [map_sub, picardHom_apply_single, picardHom_apply_single, toMul_sub, toMul_ofMul,
-      toMul_ofMul, Prod.snd_sub, Pi.sub_apply] at H
-    rw [h.class_residual_castSucc, H]
-    by_cases he : σ l.castSucc = j
-    · have hne := (σ.strictMono l.castSucc_lt_succ).ne
-      rw [← he] at hn ⊢
-      simp [Pi.single_eq_of_ne hne]; omega
-    · by_cases hs : σ l.succ = j <;> simp [hs, he]
+  rw [h.classIntersectionNumber_residual_exceptionalClass_of_stage k ht]
+  by_cases he : σ i = j
+  · subst j
+    have hn := ht.centreResidueDegree_ne_zero k (σ i)
+    simp [Nat.pos_of_ne_zero hn]
+  · rw [ite_eq_right he, sub_zero]
+    split <;> omega
 
 include k in
 /-- The residual divisors are distinct even before imposing any curve hypotheses. -/

@@ -5,10 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
-public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Basic
-import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.EulerCharacteristic
+public import QPainleve.AlgebraicGeometry.Chow.CartierTwist
 
 /-! # Surface intersection with a possibly nonreduced Cartier divisor -/
 
@@ -32,14 +29,8 @@ theorem classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier
     (a : LineBundleClass Y) :
     classIntersectionNumber k Y a (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ =
       LineBundleClass.intersectionNumber k I.subschemeι a := by
-  have h := hI.eulerCharBelow_sub_eulerCharBelow_mul_mk_of_dim_lt_two k
-    (hd.trans_lt (by decide))
-  have hO := h 1
-  simp only [one_mul, pullback_one] at hO
-  rw [← neg_neg (LineBundleClass.intersectionNumber k I.subschemeι a),
-    ← intersectionNumber_inv_of_topologicalKrullDim_le_one k hd,
-    classIntersectionNumber_eq, inv_inv,
-    LineBundleClass.intersectionNumber_def, eulerDegree_eq_eulerCharBelow_sub]
-  linarith [h a⁻¹]
+  simpa only [classIntersectionNumber_one_right, sub_zero] using
+    classIntersectionNumber_sub_of_div_eq_inv_mk k hI hd
+      (div_one (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹) a
 
 end TauCeti.AlgebraicGeometry.Chow
