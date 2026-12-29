@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.GeometricFiber
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Geometric.Fiber
 public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport.Line
 import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport.Comparison
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.Relative
@@ -43,20 +43,20 @@ include h
 
 /-- At most one generator is needed locally on the ambient space.
 This uses no properness assumption. -/
-theorem generatorLocus_one_eq_top : M.generatorLocus 1 = ⊤ := by
-  apply (M.generatorLocus_eq_top_iff_geometric_fibers f 1).mpr
+theorem fiberRankLELocus_one_eq_top : M.fiberRankLELocus 1 = ⊤ := by
+  apply (M.fiberRankLELocus_eq_top_iff_geometric_fibers f 1).mpr
   intro K _ _ g
   obtain ⟨σ, L, ⟨e⟩⟩ := (M.hasGeometricGraphLines_iff f).mp h K g
   have := isClosedImmersion_of_comp_eq_id _ σ.section_ σ.id
-  rw [generatorLocus_congr e, Scheme.Hom.generatorLocus_pushforward_line_eq_top]
+  rw [fiberRankLELocus_congr e, Scheme.Hom.fiberRankLELocus_pushforward_line_eq_top]
 
 /-- Consequently the annihilator of the whole module commutes with
 arbitrary pullback, including maps which are not changes of base. -/
 theorem annihilator_pullback (p : Y ⟶ X) :
     ((pullback p).obj M).annihilator (finPull p) = (M.annihilator finM).comap p := by
   apply annihilator_pullback_of_locally_cyclic M p
-  apply (M.range_subset_generatorLocus_iff p 1).mp
-  rw [h.generatorLocus_one_eq_top]
+  apply (M.range_subset_fiberRankLELocus_iff_fittingIdeal_eq_top p 1).mp
+  rw [h.fiberRankLELocus_one_eq_top]
   exact Set.subset_univ _
 
 variable [IsProper

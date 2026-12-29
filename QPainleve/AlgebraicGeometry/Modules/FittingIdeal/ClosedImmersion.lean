@@ -28,23 +28,21 @@ variable {X Y : Scheme.{u}} {M : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
 
 /-- A closed immersion preserves the generator bound exactly, including
 at points of the ambient scheme outside its image. -/
-theorem generatorLocus_pushforward_eq_top_iff (i : X ⟶ Y) [IsClosedImmersion i] (n : ℕ) :
-    ((pushforward i).obj M).generatorLocus n = ⊤ ↔ M.generatorLocus n = ⊤ := by
+theorem fiberRankLELocus_pushforward_eq_top_iff (i : X ⟶ Y) [IsClosedImmersion i] (n : ℕ) :
+    ((pushforward i).obj M).fiberRankLELocus n = ⊤ ↔ M.fiberRankLELocus n = ⊤ := by
   let e : (pullback i).obj ((pushforward i).obj M) ≅ M :=
     asIso ((pullbackPushforwardAdjunction i).counit.app M)
-  have he := generatorLocus_congr e n
-  rw [generatorLocus_pullback] at he
-  rw [← he, Scheme.Hom.preimage_eq_top_iff_range_subset]
+  rw [fiberRankLELocus_eq_preimage _ n i e, Scheme.Hom.preimage_eq_top_iff_range_subset]
   refine ⟨fun h ↦ h.symm ▸ Set.subset_univ _, fun h ↦ top_le_iff.mp fun y _ ↦ ?_⟩
   by_contra hn
-  have hs := mem_stalkSupport_of_notMem_generatorLocus _ hn
+  have hs := mem_stalkSupport_of_notMem_fiberRankLELocus _ hn
   rw [stalkSupport_pushforward i i.isClosedEmbedding] at hs
   exact hn (h (Set.image_subset_range _ _ hs))
 
 /-- A line on a closed subscheme is locally cyclic on the ambient scheme. -/
-theorem generatorLocus_pushforward_line_eq_top (i : X ⟶ Y) [IsClosedImmersion i]
-    (L : InvertibleSheaf X) : ((pushforward i).obj L.obj).generatorLocus 1 = ⊤ := by
-  rw [generatorLocus_pushforward_eq_top_iff, generatorLocus_eq_top_iff_fittingIdeal_eq_top]
+theorem fiberRankLELocus_pushforward_line_eq_top (i : X ⟶ Y) [IsClosedImmersion i]
+    (L : InvertibleSheaf X) : ((pushforward i).obj L.obj).fiberRankLELocus 1 = ⊤ := by
+  rw [fiberRankLELocus_pushforward_eq_top_iff, fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top]
   let E := (InvertibleSheaf.toFiniteLocallyFree X).obj L
   have h := (FiniteLocallyFreeSheaf.isInvertible_iff_forall_rank_eq_one E).mp L.property
   exact (E.fittingIdeal_eq_top_iff _).mpr fun x ↦ (h x).le
