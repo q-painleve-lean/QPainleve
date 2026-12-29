@@ -6,11 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Ext.PointLift
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Image.QuotientSequence
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Image.TwoExtension
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Point.Extension
-public import QPainleve.AlgebraicGeometry.IdealSheaf.QuotientSequence
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ZeroLocus
-import TauCeti.Algebra.Homology.Ext.Realization
 
 /-!
 # Scheme-theoretic support of the fibre of a lift through a point extension
@@ -49,34 +47,6 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
       ((singleFunctor X.Modules 0).obj L)) ∈ distTriang _)
 
 include hδ hA
-
-/-- The fibre of a lift of a monomorphism is a nonsplit extension. The
-annihilator of its distinguished section is the image ideal on each open. -/
-theorem exists_shortExact_torsionOf_eq_of_comp_eq_shift_map
-    [L.IsQuasicoherent]
-    (s : L ⟶ Modules.unit X) [Mono s] (hG : Triangle.mk u π a ∈ distTriang _)
-    (ha : i ≫ a = ((singleFunctor X.Modules 0).map s)⟦1⟧') :
-    ∃ (M : X.Modules) (e : (singleFunctor X.Modules 0).obj M ≅ G)
-      (f : s.imageIdealSheaf.pushforwardSubscheme ⟶ M) (g : M ⟶ skyscraperResidueField x)
-      (w : f ≫ g = 0) (h : (ShortComplex.mk f g w).ShortExact),
-      (singleFunctor X.Modules 0).map (s.imageIdealSheaf.toPushforwardSubscheme ≫ f) ≫ e.hom = u ∧
-      e.hom ≫ π ≫ p = (singleFunctor X.Modules 0).map g ∧
-      h.extClass.comp s.shortExact_toPushforwardSubscheme_imageIdealSheaf.extClass
-        (show 1 + 1 = 2 from rfl) = -δ ∧
-      (¬ ∃ j, j ≫ g = 𝟙 _) ∧
-      ∀ U : X.Opens, Ideal.torsionOf Γ(X, U) Γ(M, U)
-        (f.app U (s.imageIdealSheaf.toPushforwardSubscheme.app U (1 : Γ(X, U)))) =
-          s.imageIdealSheaf.sections U := by
-  obtain ⟨M, e, f, g, w, h, h₁, h₂, hc⟩ :=
-    exists_shortExact_of_comp_eq_shift_map hA hG
-      s.shortExact_toPushforwardSubscheme_imageIdealSheaf ha
-  refine ⟨M, e, f, g, w, h, h₁, h₂, hc, ?_, ?_⟩
-  · intro hj
-    have hz := (h.extClass_eq_zero_iff_exists_section).mpr hj
-    rw [hz, Ext.zero_comp] at hc
-    exact hδ (neg_eq_zero.mp hc.symm)
-  · have : Mono f := h.mono_f
-    exact fun U ↦ f.torsionOf_unit_eq_sections U
 
 variable [IsLocallyNoetherian X] [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X L]
   (hx : IsClosed ({x} : Set X))
