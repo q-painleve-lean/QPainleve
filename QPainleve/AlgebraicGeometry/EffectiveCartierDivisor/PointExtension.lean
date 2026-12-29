@@ -85,7 +85,9 @@ theorem annihilator_sections_eq_of_skyscraper_extension
     (support_ker_fromSpecResidueField_of_isClosed hc) ?_ (n := 1)
     (by rw [pow_one, stalkIdeal_ker_fromSpecResidueField]) hd ha hi U
   rw [← cancel_mono q.hom, ← tensorSheafι_naturality,
-    tensorSheafι_skyscraperResidueField_eq_zero, Limits.comp_zero, Limits.zero_comp]
+    (tensorSheafι_skyscraperResidueField_eq_zero_iff _ _).mpr
+      ((support_ker_fromSpecResidueField_of_isClosed hc).ge (Set.mem_singleton _)),
+    Limits.comp_zero, Limits.zero_comp]
 
 private theorem finite_sections_of_shortExact
     (hS : S.ShortExact) [S.X₁.IsQuasicoherent] [S.X₃.IsQuasicoherent] (U : X.affineOpens)
@@ -137,7 +139,12 @@ theorem exists_annihilator_eq_of_skyscraper_extension
 
 /-- On a smooth scheme of dimension at least two over a field, the extension comes from a
 closed subscheme exactly when that subscheme contains the entire Cartier divisor. This rules
-out descent to the reduction when the divisor is nonreduced. -/
+out descent to the reduction when the divisor is nonreduced.
+
+With only the depth bound at the point, apply
+`exists_iso_pushforward_iff_ker_le_annihilator` to the finiteness proof returned by
+`exists_annihilator_eq_of_skyscraper_extension` and rewrite by the resulting equality.
+Here smoothness supplies the depth bound at every closed point. -/
 theorem exists_iso_pushforward_iff_of_smooth_skyscraper_extension
     {k : Type u} [Field k] (f : X ⟶ Spec (.of k)) {n : ℕ} [SmoothOfRelativeDimension n f]
     (hn : 2 ≤ n) (hI : I.IsEffectiveCartier) (hp : p ∈ I.support)

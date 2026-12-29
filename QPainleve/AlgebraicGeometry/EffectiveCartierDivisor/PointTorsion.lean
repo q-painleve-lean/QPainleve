@@ -5,12 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Skyscraper
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Annihilator
-public import TauCeti.AlgebraicGeometry.Modules.Skyscraper
 public import TauCeti.RingTheory.Depth.Basic
 
-import Mathlib.LinearAlgebra.Dual.Lemmas
 import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Pushforward
@@ -111,30 +109,9 @@ theorem subsingleton_hom_pushforward_of_two_le_depth (y : Y)
 
 end AlgebraicGeometry.Scheme.Hom
 
-namespace AlgebraicGeometry.Scheme
+namespace AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier
 
-variable {X : Scheme.{u}} {p : X}
-
-/-- Every section of the ideal of a point kills the corresponding residue field sheaf.
-This uses the reduced closure of the point, even when the point is not closed. -/
-theorem tensorSheafι_skyscraperResidueField_eq_zero (p : X) :
-    (X.fromSpecResidueField p).ker.tensorSheafι (skyscraperResidueField p) = 0 := by
-  apply ((X.fromSpecResidueField p).ker.tensorSheafι_eq_zero_iff _).mpr
-  intro U r hr
-  refine Module.mem_annihilator.mpr fun s ↦ ?_
-  by_cases hp : p ∈ U.val
-  · have he : X.evaluation U.val p hp r = 0 := by
-      rw [← fromSpecResidueField_app_residueFieldSectionsIso_hom,
-        ConcreteCategory.comp_apply]
-      rw [Scheme.Hom.ker_apply, RingHom.mem_ker] at hr
-      exact (congrArg (residueFieldSectionsIso p hp).hom hr).trans (map_zero _)
-    apply (skyscraperResidueFieldEquiv p hp).injective
-    rw [skyscraperResidueFieldEquiv_smul, he, zero_mul, map_zero]
-  · exact (subsingleton_skyscraperResidueField p hp).elim _ _
-
-namespace IdealSheafData.IsEffectiveCartier
-
-variable {I : X.IdealSheafData}
+variable {X : Scheme.{u}} {I : X.IdealSheafData}
 
 /-- At a closed point of ambient depth at least two on a Cartier divisor, the residue
 field has no maps to a sheaf on the divisor whose stalk there is projective. -/
@@ -149,8 +126,7 @@ theorem subsingleton_hom_skyscraperResidueField (hI : I.IsEffectiveCartier)
   exact I.subschemeι.subsingleton_hom_pushforward_of_two_le_depth M y hd ha
     (by rw [I.ker_subschemeι, hi]) (support_ker_fromSpecResidueField_of_isClosed hp).le
     (n := 1) (by rw [pow_one, stalkIdeal_ker_fromSpecResidueField])
-    (tensorSheafι_skyscraperResidueField_eq_zero _)
+    ((tensorSheafι_skyscraperResidueField_eq_zero_iff _ _).mpr
+      ((support_ker_fromSpecResidueField_of_isClosed hp).ge (Set.mem_singleton _)))
 
-end IdealSheafData.IsEffectiveCartier
-
-end AlgebraicGeometry.Scheme
+end AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier
