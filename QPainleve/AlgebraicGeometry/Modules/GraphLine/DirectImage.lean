@@ -40,6 +40,30 @@ theorem _root_.CategoryTheory.SplitEpi.nonempty_iso_singleFunctor_pushforward_li
   · rintro ⟨rfl, ⟨e⟩⟩
     exact ⟨(singleFunctor X.Modules n).mapIso ((pushforward s.section_).mapIso e)⟩
 
+/-- In a single-degree presentation, reconstruction of the closed
+section reduces to recognition of the coefficient sheaf as a graph line. -/
+theorem existsUnique_closed_section_iff_exists_singleFunctor_pushforward
+    {f : X ⟶ Y} {K : DerivedCategory X.Modules} (n : ℤ) (L : InvertibleSheaf Y)
+    (h : ∀ M, (K ≅ (singleFunctor X.Modules n).obj M) →
+      ((pushforward f).obj M ≅ L.obj) → f.graphLineProperty (Core.mk M)) :
+    (∃! s : SplitEpi f, IsClosedImmersion s.section_ ∧ Nonempty (K ≅
+      (singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj))) ↔
+      ∃ M, Nonempty ((pushforward f).obj M ≅ L.obj) ∧
+        Nonempty (K ≅ (singleFunctor X.Modules n).obj M) := by
+  symm
+  constructor
+  · rintro ⟨M, ⟨d⟩, ⟨e⟩⟩
+    have hM := h M e d
+    obtain ⟨hq, hM, ha, hL⟩ := (f.graphLineProperty_iff _).1 hM
+    obtain ⟨s, hs, _, ⟨a⟩⟩ := f.exists_section_of_invertible_pushforward M hM hL
+    let b := e ≪≫ (singleFunctor X.Modules n).mapIso (a ≪≫ (pushforward s.section_).mapIso d)
+    refine ⟨s, ⟨hs, ⟨b⟩⟩, ?_⟩
+    rintro t ⟨_, ⟨c⟩⟩
+    exact ((t.nonempty_iso_singleFunctor_pushforward_line_iff s L L.obj n).1 ⟨c.symm ≪≫ b⟩).1
+  · rintro ⟨s, ⟨-, h⟩, -⟩
+    exact ⟨_, ⟨(pushforwardSectionIso f s).app L.obj⟩, h⟩
+
+
 variable [HasDerivedCategory.{v'} Y.Modules]
     (f : X ⟶ Y) {U V : X.Opens}
     [HasDerivedCategory.{w} U.toScheme.Modules] [HasDerivedCategory.{w} V.toScheme.Modules]
@@ -59,29 +83,22 @@ theorem nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_closed_sect
       ∃! s : SplitEpi f, IsClosedImmersion s.section_ ∧ Nonempty (K ≅
         (singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj)) := by
   rw [f.nonempty_iso_singleFunctor_totalDirectImage_iff_of_isZero_restrict hUV hU hV]
-  constructor
-  · rintro ⟨M, ⟨d⟩, ⟨e⟩⟩
-    let a := (homologyFunctor X.Modules n).mapIso e ≪≫
-      (singleFunctorCompHomologyFunctorIso _ n).app M
-    have hu : IsZero (M.restrict U.ι) :=
-      ((homologyFunctor U.toScheme.Modules n).map_isZero hU).of_iso
-        ((((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategoryCompHomologyFunctorIso n).app K ≪≫
-          (Scheme.Modules.restrictFunctor U.ι).mapIso a).symm)
-    have : (M.restrict V.ι).IsQuasicoherent :=
-      (_root_.SheafOfModules.isQuasicoherent V.toScheme.ringCatSheaf).prop_of_iso
-        (((Scheme.Modules.restrictFunctor V.ι).mapDerivedCategoryCompHomologyFunctorIso n).app K ≪≫
-          (Scheme.Modules.restrictFunctor V.ι).mapIso a) (DQCoh.mem_iff.mp hV n)
-    have h := (f.graphLineProperty_iff_isInvertible_pushforward_of_isZero_restrict
-      hUV (Core.mk M) hu).2
-      ((SheafOfModules.isInvertible Y).prop_of_iso d.symm L.property)
-    obtain ⟨hq, hM, ha, hL⟩ := (f.graphLineProperty_iff _).1 h
-    obtain ⟨s, hs, _, ⟨a⟩⟩ := f.exists_section_of_invertible_pushforward M hM hL
-    let b := e ≪≫ (singleFunctor X.Modules n).mapIso (a ≪≫ (pushforward s.section_).mapIso d)
-    refine ⟨s, ⟨hs, ⟨b⟩⟩, ?_⟩
-    rintro t ⟨_, ⟨c⟩⟩
-    exact ((t.nonempty_iso_singleFunctor_pushforward_line_iff s L L.obj n).1 ⟨c.symm ≪≫ b⟩).1
-  · rintro ⟨s, ⟨-, h⟩, -⟩
-    exact ⟨_, ⟨(pushforwardSectionIso f s).app L.obj⟩, h⟩
+  symm
+  apply existsUnique_closed_section_iff_exists_singleFunctor_pushforward
+  intro M e d
+  let a := (homologyFunctor X.Modules n).mapIso e ≪≫
+    (singleFunctorCompHomologyFunctorIso _ n).app M
+  have hu : IsZero (M.restrict U.ι) :=
+    ((homologyFunctor U.toScheme.Modules n).map_isZero hU).of_iso
+      ((((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategoryCompHomologyFunctorIso n).app K ≪≫
+        (Scheme.Modules.restrictFunctor U.ι).mapIso a).symm)
+  have : (M.restrict V.ι).IsQuasicoherent :=
+    (_root_.SheafOfModules.isQuasicoherent V.toScheme.ringCatSheaf).prop_of_iso
+      (((Scheme.Modules.restrictFunctor V.ι).mapDerivedCategoryCompHomologyFunctorIso n).app K ≪≫
+        (Scheme.Modules.restrictFunctor V.ι).mapIso a) (DQCoh.mem_iff.mp hV n)
+  exact (f.graphLineProperty_iff_isInvertible_pushforward_of_isZero_restrict
+    hUV (Core.mk M) hu).2
+    ((SheafOfModules.isInvertible Y).prop_of_iso d.symm L.property)
 
 end
 

@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Basic
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Containment
 import QPainleve.Topology.Maps.KernImage
+import QPainleve.AlgebraicGeometry.Morphisms.AffineNeighborhood.Shrinking
 
 /-!
 # Shrinking the base to put a complex inside an affine chart
@@ -94,13 +95,8 @@ theorem exists_basicOpen_cohomologySupportInside
     (hsU : cohomologySupportInside f K U ∈ 𝓝 s) :
     ∃ r : Γ(S, V), s ∈ S.basicOpen r ∧ IsAffineOpen (U ⊓ f ⁻¹ᵁ S.basicOpen r) ∧
       f ⁻¹' (S.basicOpen r : Set S) ∩ cohomologySupport K ⊆ U ⊓ f ⁻¹ᵁ S.basicOpen r := by
-  obtain ⟨W, hW, ho, hsW⟩ := mem_nhds_iff.mp hsU
-  obtain ⟨r, hr, hsr⟩ := hV.exists_basicOpen_le (V := ⟨W, ho⟩) ⟨s, hsW⟩ hs
-  refine ⟨r, hsr, ?_, ?_⟩
-  · rw [← Scheme.basicOpen_appLE f U V hUV]
-    exact hU.basicOpen _
-  · intro x hx
-    exact ⟨(subset_cohomologySupportInside_iff f _ U).mp (Set.Subset.trans hr hW) hx, hx.1⟩
+  apply f.exists_basicOpen_of_eventually_preimage_inter_subset hV hs hU hUV
+  exact Filter.mem_of_superset hsU fun _ ht ↦ (mem_cohomologySupportInside f).mp ht
 
 /-- If the support stays in each chart around `x` over a neighborhood of `f x`,
 one can work in arbitrarily small affine charts of both the source and base. -/

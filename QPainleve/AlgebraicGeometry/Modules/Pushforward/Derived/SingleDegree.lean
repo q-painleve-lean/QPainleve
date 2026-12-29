@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Excision
+import QPainleve.Algebra.Homology.DerivedCategory.Homology.SingleDegree
 
 /-! # Concentration in one degree detected by affine direct image -/
 
@@ -35,10 +36,8 @@ theorem exists_iso_singleFunctor_totalDirectImage_iff_of_isZero_restrict
     (∃ L, P L ∧ Nonempty (f.totalDirectImage.obj K ≅ (singleFunctor Y.Modules n).obj L)) ↔
       ∃ M, P ((pushforward f).obj M) ∧ Nonempty (K ≅ (singleFunctor X.Modules n).obj M) := by
   obtain ⟨e⟩ := f.nonempty_homology_totalDirectImage_iso_of_isZero_restrict hUV hU hV n
-  change _ ↔ ∃ M, P.inverseImage (pushforward f) M ∧ _
-  rw [exists_iso_singleFunctor_iff, exists_iso_singleFunctor_iff]
-  simp only [f.isZero_homology_totalDirectImage_iff_of_isZero_restrict hUV hU hV]
-  exact and_congr Iff.rfl (P.prop_iff_of_iso e)
+  exact exists_iso_singleFunctor_iff_of_homology (pushforward f) n
+    (fun i _ ↦ f.isZero_homology_totalDirectImage_iff_of_isZero_restrict hUV hU hV i) e P
 
 /-- Keep track of the prescribed module itself, up to isomorphism. -/
 theorem nonempty_iso_singleFunctor_totalDirectImage_iff_of_isZero_restrict
@@ -46,11 +45,8 @@ theorem nonempty_iso_singleFunctor_totalDirectImage_iff_of_isZero_restrict
     Nonempty (f.totalDirectImage.obj K ≅ (singleFunctor Y.Modules n).obj L) ↔
       ∃ M, Nonempty ((pushforward f).obj M ≅ L) ∧
         Nonempty (K ≅ (singleFunctor X.Modules n).obj M) := by
-  let P : ObjectProperty Y.Modules := fun M ↦ Nonempty (M ≅ L)
-  have : P.IsClosedUnderIsomorphisms := ⟨fun e ⟨d⟩ ↦ ⟨e.symm ≪≫ d⟩⟩
-  refine Iff.trans ?_
-    (f.exists_iso_singleFunctor_totalDirectImage_iff_of_isZero_restrict hUV hU hV P n)
-  exact ⟨fun h ↦ ⟨L, ⟨Iso.refl L⟩, h⟩,
-    fun ⟨M, ⟨d⟩, ⟨e⟩⟩ ↦ ⟨e ≪≫ (singleFunctor Y.Modules n).mapIso d⟩⟩
+  obtain ⟨e⟩ := f.nonempty_homology_totalDirectImage_iso_of_isZero_restrict hUV hU hV n
+  exact nonempty_iso_singleFunctor_iff_of_homology (pushforward f) n
+    (fun i _ ↦ f.isZero_homology_totalDirectImage_iff_of_isZero_restrict hUV hU hV i) e L
 
 end AlgebraicGeometry.Scheme.Hom
