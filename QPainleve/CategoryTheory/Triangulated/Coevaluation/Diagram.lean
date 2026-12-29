@@ -47,7 +47,9 @@ theorem exists_coevaluation_triangle_diagram [IsIdempotentComplete C]
         ((singleton E).triangEnvelopeIter 0) (T.obj j) := by
   have h := ((singleton E).triangEnvelopeIter_le_triangEnvelope 0).trans
     (le_rightOrthogonal_leftOrthogonal _)
-  have hx (j : J) := exists_coevaluation_triangle ho hEnd (hs j) (hf j) (hp j)
+  have hx (j : J) :=
+    extensionProduct_leftOrthogonal_triangEnvelopeIter_zero_of_finite_projective_hom_shift
+      ho hEnd (hs j) (hf j) (hp j)
   exact ⟨extensionTriangleDiagram h hx, ⟨extensionTriangleDiagramIso h hx⟩,
     extensionTriangleDiagram_mem h hx⟩
 

@@ -99,4 +99,40 @@ def extensionTriangleDiagramIso :
   Functor.isoWhiskerLeft ((P.extensionProduct Q).lift X hX)
     (Functor.isoWhiskerRight (extensionTrianglesEquivalence ho).counitIso (P.extensionProduct Q).ι)
 
+/-- On decomposition triangles the middle vertex is fully faithful even with codomain C. -/
+def fullyFaithfulExtensionTrianglesMiddleToAmbient :
+    ((P.extensionTriangles Q).ι ⋙ Triangle.π₂).FullyFaithful :=
+  (extensionTrianglesEquivalence ho).fullyFaithfulFunctor.comp (P.extensionProduct Q).fullyFaithfulι
+
+variable {T U : J ⥤ Triangle C} (hT : ∀ j, P.extensionTriangles Q (T.obj j))
+    (hU : ∀ j, P.extensionTriangles Q (U.obj j))
+
+include ho hT hU
+
+/-- A natural transformation on middle vertices extends uniquely to the triangles. -/
+theorem existsUnique_extensionTriangles_map (α : T ⋙ Triangle.π₂ ⟶ U ⋙ Triangle.π₂) :
+    ∃! φ : T ⟶ U, Functor.whiskerRight φ Triangle.π₂ = α := by
+  let A := (P.extensionTriangles Q).lift T hT
+  let B := (P.extensionTriangles Q).lift U hU
+  apply (Function.bijective_iff_existsUnique (fun φ : T ⟶ U ↦
+    Functor.whiskerRight φ Triangle.π₂)).mp _ α
+  apply (Function.Bijective.of_comp_iff _
+    (((P.extensionTriangles Q).fullyFaithfulι.whiskeringRight J).homEquiv
+      (X := A) (Y := B)).bijective).mp
+  exact (((fullyFaithfulExtensionTrianglesMiddleToAmbient ho).whiskeringRight J).homEquiv
+    (X := A) (Y := B)).bijective
+
+/-- An isomorphism on middle vertices lifts uniquely to an isomorphism of diagrams. -/
+theorem existsUnique_extensionTriangles_iso (e : T ⋙ Triangle.π₂ ≅ U ⋙ Triangle.π₂) :
+    ∃! φ : T ≅ U, Functor.isoWhiskerRight φ Triangle.π₂ = e := by
+  let A := (P.extensionTriangles Q).lift T hT
+  let B := (P.extensionTriangles Q).lift U hU
+  apply (Function.bijective_iff_existsUnique (fun φ : T ≅ U ↦
+    Functor.isoWhiskerRight φ Triangle.π₂)).mp _ e
+  apply (Function.Bijective.of_comp_iff _
+    (((P.extensionTriangles Q).fullyFaithfulι.whiskeringRight J).isoEquiv
+      (X := A) (Y := B)).bijective).mp
+  exact (((fullyFaithfulExtensionTrianglesMiddleToAmbient ho).whiskeringRight J).isoEquiv
+    (X := A) (Y := B)).bijective
+
 end CategoryTheory.ObjectProperty

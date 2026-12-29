@@ -46,7 +46,7 @@ include ho hEnd hs hf hp
 
 /-- Split off all graded maps into E at once. The middle arrow induces
 bijections on Hom into every object of the triangulated envelope. -/
-theorem exists_coevaluation_triangle :
+theorem extensionProduct_leftOrthogonal_triangEnvelopeIter_zero_of_finite_projective_hom_shift :
     ((singleton E).triangEnvelope.leftOrthogonal.extensionProduct
       ((singleton E).triangEnvelopeIter 0)) X := by
   let P := singleton E
@@ -68,7 +68,8 @@ theorem leftAdjointObjIsDefined_of_finite_projective_hom_shift :
     (singleton E).triangEnvelope.ι.leftAdjointObjIsDefined X := by
   rw [leftAdjointObjIsDefined_ι_eq]
   exact monotone_extensionProduct_right _ ((singleton E).triangEnvelopeIter_le_triangEnvelope 0)
-    X (exists_coevaluation_triangle ho hEnd hs hf hp)
+    X (extensionProduct_leftOrthogonal_triangEnvelopeIter_zero_of_finite_projective_hom_shift
+      ho hEnd hs hf hp)
 
 end
 

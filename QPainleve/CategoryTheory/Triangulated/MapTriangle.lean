@@ -8,10 +8,10 @@ module
 public import Mathlib.CategoryTheory.Triangulated.Functor
 
 /-!
-# Restricting a family of triangles away from the support of the middle terms
+# Connecting isomorphisms for the images of distinguished triangles
 
 If a triangulated functor kills the middle vertices, the connecting
-arrows identify the restricted first terms with the restricted third
+arrows identify the images of the first terms with the images of the third
 terms shifted by -1, naturally over the indexing category.
 -/
 
@@ -35,8 +35,8 @@ variable {D : Type*} [Category* D] [HasShift D ℤ] [Preadditive D]
 variable {J : Type*} [Category* J] {T : J ⥤ Triangle C}
     (hT : ∀ j, T.obj j ∈ distTriang _) (hX : ∀ j, IsZero (F.obj (T.obj j).obj₂))
 
-/-- The restricted connecting isomorphism in a diagram of triangles. -/
-def restrictionIso :
+/-- The connecting isomorphism in a diagram of triangles. -/
+def mapTriangleMor₃Iso :
     (T ⋙ π₃) ⋙ F ≅ ((T ⋙ π₁) ⋙ F) ⋙ CategoryTheory.shiftFunctor D (1 : ℤ) :=
   NatIso.ofComponents (fun j ↦
     have := ((F.mapTriangle.obj (T.obj j)).isZero₂_iff_isIso₃
@@ -44,19 +44,19 @@ def restrictionIso :
     asIso (F.mapTriangle.obj (T.obj j)).mor₃)
     (fun f ↦ ((F.mapTriangle.map (T.map f)).comm₃).symm)
 
-@[simp] theorem restrictionIso_hom_app (j : J) :
-    (F.restrictionIso hT hX).hom.app j =
+@[simp] theorem mapTriangleMor₃Iso_hom_app (j : J) :
+    (F.mapTriangleMor₃Iso hT hX).hom.app j =
       F.map (T.obj j).mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app (T.obj j).obj₁ := by rfl
 
-/-- After shifting back, recover the restricted first term directly. -/
-def shiftedRestrictionIso :
+/-- After shifting back, recover the image of the first term directly. -/
+def shiftMapTriangleMor₃Iso :
     ((T ⋙ π₃) ⋙ F) ⋙ CategoryTheory.shiftFunctor D (-1 : ℤ) ≅ (T ⋙ π₁) ⋙ F :=
-  Functor.isoWhiskerRight (F.restrictionIso hT hX) (CategoryTheory.shiftFunctor D (-1 : ℤ)) ≪≫
+  Functor.isoWhiskerRight (F.mapTriangleMor₃Iso hT hX) (CategoryTheory.shiftFunctor D (-1 : ℤ)) ≪≫
     Functor.isoWhiskerLeft ((T ⋙ π₁) ⋙ F)
       (shiftFunctorCompIsoId D (1 : ℤ) (-1) (by decide))
 
-@[simp] theorem shiftedRestrictionIso_hom_app (j : J) :
-    (F.shiftedRestrictionIso hT hX).hom.app j =
+@[simp] theorem shiftMapTriangleMor₃Iso_hom_app (j : J) :
+    (F.shiftMapTriangleMor₃Iso hT hX).hom.app j =
       (F.map (T.obj j).mor₃ ≫
         (F.commShiftIso (1 : ℤ)).hom.app (T.obj j).obj₁)⟦(-1 : ℤ)⟧' ≫
         (shiftFunctorCompIsoId D (1 : ℤ) (-1) (by decide)).hom.app
