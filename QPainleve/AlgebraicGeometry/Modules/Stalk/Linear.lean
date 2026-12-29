@@ -47,4 +47,11 @@ theorem linearStalkFunctor_map_hom {M N : X.Modules} (f : M ⟶ N) :
     ((linearStalkFunctor x).map f).hom = f.stalkₗ x :=
   (f.stalkₗ_eq_stalkMapCommRing x).symm
 
+/-- The stalk map of a difference is the difference of the stalk maps. -/
+@[simp] theorem Hom.stalkₗ_sub {M N : X.Modules} (φ ψ : M ⟶ N) (x : X) :
+    (φ - ψ).stalkₗ x = φ.stalkₗ x - ψ.stalkₗ x := by
+  rw [← linearStalkFunctor_map_hom, Functor.map_sub, ModuleCat.hom_sub,
+    linearStalkFunctor_map_hom, linearStalkFunctor_map_hom]
+  rfl
+
 end AlgebraicGeometry.Scheme.Modules
