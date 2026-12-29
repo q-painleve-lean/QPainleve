@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.OpenCover
 public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
+import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 
 /-! # A vector bundle placed in one degree -/
 
@@ -53,6 +54,14 @@ instance : (isSingleVectorBundle X n r).IsClosedUnderIsomorphisms where
   rw [isSingleVectorBundle_iff_exists_iso]
   exact ⟨fun ⟨N, hN, ⟨e⟩⟩ ↦ (isVectorBundleOfRank X r).prop_of_iso
     ((singleFunctor X.Modules n).preimageIso e).symm hN, fun h ↦ ⟨M, h, ⟨Iso.refl _⟩⟩⟩
+
+/-- In rank zero the choice of degree is immaterial. -/
+@[simp] theorem _root_.DerivedCategory.isSingleVectorBundle_zero_iff :
+    isSingleVectorBundle X n 0 K ↔ IsZero K := by
+  rw [isSingleVectorBundle_iff, isVectorBundleOfRank_zero,
+    isZero_iff_forall_isZero_homologyFunctor_obj]
+  exact ⟨fun ⟨h, hn⟩ i ↦ if hi : i = n then hi.symm ▸ hn else h i hi,
+    fun h ↦ ⟨fun i _ ↦ h i, h n⟩⟩
 
 /-- In rank one the coefficient module is a line on the original scheme. -/
 theorem _root_.DerivedCategory.isSingleVectorBundle_one_iff :
