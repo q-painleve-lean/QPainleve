@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Restriction.DerivedStalk
 public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.BaseChange
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.LocalBasis
+import TauCeti.CategoryTheory.Adjunction.Additive
 
 /-! # Perfect complexes on stalks -/
 
@@ -54,15 +55,10 @@ theorem isPerfect_linearStalkFunctor_obj (x : X)
     (isPerfect_linearStalkFunctor_Q_obj y hP).of_iso
       ((linearStalkFunctor y).mapDerivedCategory.mapIso e ≪≫
         (derivedRestrictLinearStalkIso j y).app K)
-  have he : (ModuleCat.restrictScalars.{u} f).IsEquivalence :=
-    ModuleCat.restrictScalars_isEquivalence_of_ringEquiv
-      (asIso (j.stalkMap y)).symm.commRingCatIsoToRingEquiv
-  let F := ModuleCat.restrictScalars.{u} f
-  have : F.asEquivalence.functor.Additive := inferInstanceAs F.Additive
-  have : F.asEquivalence.inverse.Additive :=
-    F.asEquivalence.inverse.additive_of_preserves_binary_products
+  let E := ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{u}
+    (asIso (j.stalkMap y)).symm.commRingCatIsoToRingEquiv
   have : (ModuleCat.restrictScalars.{u} f).mapDerivedCategory.IsEquivalence :=
-    F.asEquivalence.mapDerivedCategory.isEquivalence_functor
+    E.mapDerivedCategory.isEquivalence_functor
   exact (hp.baseChange f (derivedExtendScalars f) (derivedExtendScalarsCounit f)).of_iso
     (asIso ((derivedExtendScalarsAdj f).counit.app L))
 

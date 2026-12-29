@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.Sheaf.Skyscraper.Adjunction
+public import TauCeti.CategoryTheory.Adjunction.Additive
 import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.Exactness
 
@@ -23,9 +24,6 @@ variable {X : TopCat.{u}} (R : Sheaf (Opens.grothendieckTopology X) CommRingCat.
     (x : X)
 
 local notation "Rx" => TopCat.Presheaf.stalk (C := CommRingCat) R.obj x
-
-instance : (skyscraperFunctor R x).Additive :=
-  (skyscraperFunctor R x).additive_of_preserves_binary_products
 
 /-- An epimorphism of stalk modules induces a sectionwise surjection. -/
 theorem skyscraperFunctor_map_surjective {M N : ModuleCat.{u} Rx} (f : M ⟶ N) [Epi f]

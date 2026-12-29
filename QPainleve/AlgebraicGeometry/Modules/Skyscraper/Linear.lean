@@ -33,9 +33,6 @@ abbrev linearStalkSkyscraperAdjunction : linearStalkFunctor x ⊣ linearSkyscrap
 instance : (linearSkyscraperFunctor x).IsRightAdjoint :=
   (linearStalkSkyscraperAdjunction x).isRightAdjoint
 
-instance : (linearSkyscraperFunctor x).Additive :=
-  inferInstanceAs (SheafOfModules.skyscraperFunctor X.sheaf x).Additive
-
 instance : PreservesFiniteColimits (linearSkyscraperFunctor x) :=
   inferInstanceAs (PreservesFiniteColimits (SheafOfModules.skyscraperFunctor X.sheaf x))
 
