@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.Transport
 public import QPainleve.Geometry.Toric.Fan.Picard.Reconstruction
 
-import QPainleve.Geometry.Toric.Fan.Equiv
 
 /-!
 # Comparing toric blowup models in a common presentation
@@ -123,8 +122,8 @@ theorem exists_common_toric_presentation_of_picard_isometry
       (isClosedPointTower_internalBlowupTower k₀ b' s' d) e he hD
   have hcenters := centerRays_of_matching_strictRayClasses k₀ b b' s s' c d hΦ hΨ f e hcoord
     (fun r ↦ by obtain ⟨j, rfl⟩ := u.surjective r; rw [hf]; exact hD j)
-  have hdet := f.detDualEquiv_of_matching_adjacent_rays b b' hΦ (hf 0) (hf (0 + 1))
-    (hu 0).1 (hv 0).1 (hu 0).2
+  have hdet := f.detDualEquiv_of_matching_rays b b' (hf 0) (hf (0 + 1))
+    (hu 0).1 (hv 0).1
   have hlift := f.existsUnique_isLift_internalBlowupTower k₀ b b' hdet s d
   rw [hcenters] at hlift
   obtain ⟨g, ⟨hg, hboundary⟩, -⟩ := hlift

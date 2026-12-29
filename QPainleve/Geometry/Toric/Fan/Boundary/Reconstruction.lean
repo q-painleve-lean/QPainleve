@@ -86,9 +86,10 @@ theorem existsUnique_fanEquiv_of_boundarySelfIntersections
       Ψ.rayBoundarySelfIntersection k hΨ (v j)) :
     ∃! e : FanEquiv Φ Ψ, ∀ j, e.rayEquiv (u j) = v j := by
   obtain ⟨a, ha₀, ha₁⟩ :=
-    exists_basis_of_first_two_rays b hΦ (by simpa only [zero_add] using hu 0)
+    b.exists_basis_of_isUnit_detDualEquiv ((congrArg IsUnit (hu 0).1).mpr isUnit_one)
   obtain ⟨a', ha₀', ha₁'⟩ :=
-    exists_basis_of_first_two_rays b' hΨ (by simpa only [zero_add] using hv 0)
+    b'.exists_basis_of_isUnit_detDualEquiv ((congrArg IsUnit (hv 0).1).mpr isUnit_one)
+  rw [zero_add] at ha₁ ha₁'
   let f := a.equiv a' (Equiv.refl (Fin 2))
   have hf (k : Fin 2) : f (a k) = a' k := a.equiv_apply _ _ _
   have hfg := map_primitiveGenerator_of_selfIntersection_eq k b b' hΦ hΨ hc hc' u v hu hv hself f

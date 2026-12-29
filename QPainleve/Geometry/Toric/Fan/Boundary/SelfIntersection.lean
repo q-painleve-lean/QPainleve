@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Adjacency
 public import QPainleve.Geometry.Toric.Fan.Boundary.Intersection
 
 /-!

@@ -75,7 +75,8 @@ private theorem exists_strict_support_characters
     ∃ m : ZMod n → (N →+ ℤ), ∀ j (r : Φ.Ray), m j r.primitiveGenerator ≤ a r ∧
       (m j r.primitiveGenerator = a r ↔ r = e j ∨ r = e (j + 1)) := by
   have hne (j : ZMod n) := Ray.ne_of_detDualEquiv_ne_zero b ((he j).1.trans_ne one_ne_zero)
-  choose c hc hc' using fun j ↦ exists_basis_of_first_two_rays b hΦ (he j)
+  choose c hc hc' using fun j ↦
+    b.exists_basis_of_isUnit_detDualEquiv ((congrArg IsUnit (he j).1).mpr isUnit_one)
   have hm (j : ZMod n) : ∃ m : N →+ ℤ, m (e j).primitiveGenerator = a (e j) ∧
       m (e (j + 1)).primitiveGenerator = a (e (j + 1)) := by
     obtain ⟨σ, hj, hj'⟩ := (he j).2
@@ -107,9 +108,8 @@ private theorem exists_strict_support_characters
     · exact hm' _
   refine ⟨m, fun j r ↦ ?_⟩
   have hle (l : ZMod n) : m l r.primitiveGenerator ≤ a r := by
-    obtain ⟨t, -, ht⟩ := Finset.univ.exists_max_image (fun k ↦ m k r.primitiveGenerator)
-      Finset.univ_nonempty
-    exact (ht l (Finset.mem_univ _)).trans_eq (heq t r (hmax t r fun k ↦ ht k (Finset.mem_univ _)))
+    obtain ⟨t, ht⟩ := Finite.exists_max (fun k ↦ m k r.primitiveGenerator)
+    exact (ht l).trans_eq (heq t r (hmax t r ht))
   exact ⟨hle j, fun h ↦ hmax j r fun l ↦ (hle l).trans_eq h.symm, heq j r⟩
 
 variable (k : Type u) [Field k] (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)

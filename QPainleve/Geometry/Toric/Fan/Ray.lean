@@ -6,10 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
-public import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Basic
-public import TauCeti.Geometry.Toric.Algebraic.Fan.Ray
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
-public import TauCeti.Geometry.Toric.Algebraic.Ray.Primitive
 
 /-!
 # Primitive generators of fan rays

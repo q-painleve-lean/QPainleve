@@ -55,18 +55,6 @@ theorem exists_basis_of_ray_ne_of_le {ρ τ : Φ.Ray} {σ : Φ.cones}
       (hc.isPrimitiveGenerator_apply (τ.toToricRay Φ σ hτ)).eq_primitiveGenerator
         Φ.lattice (Φ.isToricCone σ.property)
 
-/-- The first two rays of an oriented numbering form an integral basis.
-Only the determinant and common cone of this pair are needed. -/
-theorem exists_basis_of_first_two_rays (b : Module.Basis (Fin 2) ℤ N)
-    (hΦ : Φ.IsRegular) {ρ τ : Φ.Ray}
-    (h : b.detDualEquiv ρ.primitiveGenerator τ.primitiveGenerator = 1 ∧
-      ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) :
-    ∃ a : Module.Basis (Fin 2) ℤ N, a 0 = ρ.primitiveGenerator ∧ a 1 = τ.primitiveGenerator := by
-  obtain ⟨hdet, σ, hρ, hτ⟩ := h
-  exact exists_basis_of_ray_ne_of_le ((isRegular_iff.mp hΦ) _ σ.property)
-    (by simpa using Module.finrank_eq_card_basis b)
-    (Ray.ne_of_detDualEquiv_ne_zero b (hdet.trans_ne one_ne_zero)) hρ hτ
-
 /-- Adjacent primitive generators have determinant a unit in any integral basis. -/
 theorem isUnit_det_of_ray_ne_of_le (b : Module.Basis (Fin 2) ℤ N)
     {ρ τ : Φ.Ray} {σ : Φ.cones} (hσ : IsRegularCone i σ.val)
