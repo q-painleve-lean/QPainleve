@@ -49,20 +49,18 @@ theorem surjective_smul_range_iff :
     obtain ⟨z, hz⟩ := hb.surjective y
     exact ⟨⟨z, h z⟩, Subtype.ext hz⟩
 
-variable (K : Type*) [CommSemiring K] [Algebra K R]
-    [Module K N] [IsScalarTower K R N]
-
 /-- The parameter acts injectively on the image, even in infinite dimension. -/
-theorem injective_lsmul_range :
-    Injective (Algebra.lsmul K K (range p) s) :=
+theorem injective_smul_range :
+    Injective (fun y : range p ↦ s • y) :=
   IsSMulRegular.submodule (range p) s
     (IsLocalizedModule.smul_injective p ⟨s, Submonoid.mem_powers s⟩)
 
-include K s in
+include s in
 /-- If the localization image is Artinian, the parameter acts bijectively
 on it and every fraction comes from the original module. -/
-theorem surjective_of_isArtinian_range [IsArtinian K (range p)] : Surjective p :=
+theorem surjective_of_isArtinian_range [IsArtinian R (range p)] : Surjective p :=
   (surjective_smul_range_iff p s).mp <|
-    IsArtinian.surjective_of_injective_endomorphism _ (injective_lsmul_range p s K)
+    IsArtinian.surjective_of_injective_endomorphism (LinearMap.lsmul R (range p) s)
+      (injective_smul_range p s)
 
 end IsLocalizedModule.Away

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.LocalizedModule.Away.Index
-public import QPainleve.LinearAlgebra.Quotient.Diagonal.Gluing
+public import QPainleve.Algebra.Module.LinearMap.Gluing
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
 import TauCeti.Algebra.Module.LinearMap.Index
@@ -111,18 +111,15 @@ theorem finite_and_multiplicity_eq_finrank (hf : D.FiniteEdges)
   let := D.torusModule
   let := D.torusTower
   let := D.localized
-  obtain ⟨hk, hc, hi⟩ := finite_and_index_compFin (fun i ↦ ↥(D.vertex i)) D.edge
+  obtain ⟨-, hc, hi⟩ := finite_and_index_compFin (fun i ↦ ↥(D.vertex i)) D.edge
     (fun i ↦ (hf i).1) (fun i ↦ (hf i).2)
   have hr : range D.close.toLinearMap = ⊤ := range_eq_top.mpr D.close.surjective
-  have : Module.Finite K (ker (Algebra.lsmul K K (D.vertex 0) D.parameter)) := by
-    rw [← D.circuit, ker_comp, comap_equiv_eq_map_symm]
-    infer_instance
   have : Module.Finite K (D.vertex 0 ⧸ range (Algebra.lsmul K K (D.vertex 0) D.parameter)) := by
     rw [← D.circuit, range_comp_of_range_eq_top _ hr]
     exact hc
   have : Module.Finite K (ker (D.restriction.restrictScalars K)) :=
     inferInstanceAs (Module.Finite K (ker D.toTorus))
-  obtain ⟨hfin, hd⟩ := IsLocalizedModule.Away.neg_index_lsmul D.restriction D.parameter K
+  obtain ⟨hfin, hd⟩ := IsLocalizedModule.Away.finite_and_neg_index_lsmul D.restriction D.parameter K
   rw [← D.circuit, index_comp_equiv, hi] at hd
   exact ⟨hfin, by rw [multiplicity, Finset.sum_neg_distrib, hd]⟩
 
@@ -143,24 +140,25 @@ theorem multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf : D.FiniteEdges)
   exact IsLocalizedModule.Away.surjective_smul_range_iff D.restriction D.parameter
 
 variable {ι : Type*} (A : ι → LocalizedRay K R W)
-    (hf : ∀ i, (A i).FiniteEdges)
     [Module.Finite K (ker (gluingDifference (fun i ↦ (A i).toTorus)))]
-
-include hf
 
 /-- Each ray sum is nonnegative. It vanishes exactly when the base surjects
 onto its localization. Gluing gives finiteness of the torsion removed in
 computing the sum. -/
-theorem multiplicity_nonneg_and_eq_zero_iff (i : ι) :
+theorem multiplicity_nonneg_and_eq_zero_iff (i : ι) (hfi : (A i).FiniteEdges) :
     0 ≤ (A i).multiplicity ∧ ((A i).multiplicity = 0 ↔ Surjective (A i).toTorus) := by
-  have := finite_ker_of_gluingDifference (fun i ↦ (A i).toTorus) i
-  exact (A i).multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf i)
+  have := isNoetherian_ker_of_gluingDifference (fun i ↦ (A i).toTorus) i
+  exact (A i).multiplicity_nonneg_and_eq_zero_iff_of_finite_ker hfi
+
+variable (hf : ∀ i, (A i).FiniteEdges)
+
+include hf
 
 /-- Vanishing of every ray sum is equivalent to finite dimension of the torus
 module. This criterion does not depend on the order of the twist. -/
 theorem forall_multiplicity_eq_zero_iff_finite :
     (∀ i, (A i).multiplicity = 0) ↔ Module.Finite K W := by
-  simp_rw [fun i ↦ (multiplicity_nonneg_and_eq_zero_iff A hf i).2]
+  simp_rw [fun i ↦ (multiplicity_nonneg_and_eq_zero_iff A i (hf i)).2]
   refine ⟨finite_of_surjective_of_gluingDifference _, fun _ i ↦ ?_⟩
   let D := A i
   let := D.baseModule
@@ -168,19 +166,17 @@ theorem forall_multiplicity_eq_zero_iff_finite :
   let := D.torusModule
   let := D.torusTower
   let := D.localized
-  have : Module.Finite K (range D.restriction) :=
-    Module.Finite.of_injective (D.restriction.range.subtype.restrictScalars K)
-      D.restriction.range.subtype_injective
-  exact IsLocalizedModule.Away.surjective_of_isArtinian_range D.restriction D.parameter K
+  have : IsArtinian R W := isArtinian_of_tower K inferInstance
+  exact IsLocalizedModule.Away.surjective_of_isArtinian_range D.restriction D.parameter
 
 /-- For positive weights, the weighted sum detects vanishing of the torus module
 when it admits two injective generators commuting up to a twist of infinite order. -/
-theorem weighted_sum_eq_zero_iff [Fintype ι] (h : ι → ℤ) (hh : ∀ i, 0 < h i)
+theorem sum_mul_multiplicity_eq_zero_iff_subsingleton [Fintype ι] (h : ι → ℤ) (hh : ∀ i, 0 < h i)
     {q : K} {B U : End K W} (hq : ¬ IsOfFinOrder q)
     (hb : Injective B) (hu : Injective U) (hc : ∀ x, B (U x) = q • U (B x)) :
     ∑ i, h i * (A i).multiplicity = 0 ↔ Subsingleton W := by
   rw [Finset.sum_eq_zero_iff_of_nonneg
-    (fun i _ ↦ mul_nonneg (hh i).le (multiplicity_nonneg_and_eq_zero_iff A hf i).1)]
+    (fun i _ ↦ mul_nonneg (hh i).le (multiplicity_nonneg_and_eq_zero_iff A i (hf i)).1)]
   simp only [Finset.mem_univ, forall_const, mul_eq_zero, fun i ↦ (hh i).ne', false_or,
     forall_multiplicity_eq_zero_iff_finite A hf]
   exact ⟨fun _ ↦ subsingleton_of_twisted_commute_of_injective hq hb hu hc,

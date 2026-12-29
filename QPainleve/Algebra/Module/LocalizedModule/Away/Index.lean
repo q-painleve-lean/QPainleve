@@ -23,9 +23,8 @@ variable {R M N : Type*} [CommRing R]
 
 /-- The cokernel minus kernel before localization equals the cokernel dimension
 on the torsion-free image. The latter is finite even if the image is infinite. -/
-theorem neg_index_lsmul [Module K M] [IsScalarTower K R M]
+theorem finite_and_neg_index_lsmul [Module K M] [IsScalarTower K R M]
     [Module.Finite K (ker (p.restrictScalars K))]
-    [Module.Finite K (ker (Algebra.lsmul K K M s))]
     [Module.Finite K (M ⧸ range (Algebra.lsmul K K M s))] :
     Module.Finite K (range p ⧸ range (Algebra.lsmul K K (range p) s)) ∧
       -(Algebra.lsmul K K M s).index =
@@ -41,8 +40,16 @@ theorem neg_index_lsmul [Module K M] [IsScalarTower K R M]
   have h : q ∘ₗ Algebra.lsmul K K M s = Algebra.lsmul K K (range p) s ∘ₗ q := by
     ext x
     exact map_smul p s x
-  obtain ⟨_, hc, hi⟩ := finite_and_index_eq_of_surjective_intertwiner
-    (show Surjective q from p.surjective_rangeRestrict) h
-  exact ⟨hc, by rw [hi, index_of_injective (injective_lsmul_range p s K), neg_neg]⟩
+  have hi : Injective (Algebra.lsmul K K (range p) s) := injective_smul_range p s
+  have hk : ker (Algebra.lsmul K K M s) ≤ ker q := by
+    have hle := ker_le_ker_comp (Algebra.lsmul K K M s) q
+    rwa [h, ker_comp_of_ker_eq_bot _ (ker_eq_bot.mpr hi)] at hle
+  have : Module.Finite K (ker (Algebra.lsmul K K M s)) :=
+    Module.Finite.of_injective (Submodule.inclusion hk) (Submodule.inclusion_injective hk)
+  have : Module.Finite K (range p ⧸ range q) := by
+    rw [range_eq_top.mpr (show Surjective q from p.surjective_rangeRestrict)]
+    infer_instance
+  obtain ⟨_, hc, he⟩ := finite_and_index_eq_of_finite_ker_and_coker_intertwiner h
+  exact ⟨hc, by rw [he, index_of_injective hi, neg_neg]⟩
 
 end IsLocalizedModule.Away

@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Module.LinearMap.Index
 public import TauCeti.LinearAlgebra.LinearMap.Comp
 import TauCeti.LinearAlgebra.Exact
-import TauCeti.LinearAlgebra.LinearMap.Range
 import TauCeti.RingTheory.Finiteness.Finsupp
 
 /-!
@@ -111,21 +110,19 @@ theorem finite_and_index_compFin {n : ℕ} (X : Fin (n + 1) → Type*)
 
 variable {M N : Type*} [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
 
-/-- Passing to a quotient by a finite-dimensional invariant subspace preserves
-the index. Only finiteness of the original kernel and cokernel is needed. -/
-theorem finite_and_index_eq_of_surjective_intertwiner {s : End K M} {t : End K N}
-    {p : M →ₗ[K] N} (hp : Surjective p) (h : p ∘ₗ s = t ∘ₗ p)
-    [Module.Finite K (ker p)] [Module.Finite K (ker s)] [Module.Finite K (M ⧸ range s)] :
+/-- Intertwining by a map with finite-dimensional kernel and cokernel preserves
+the index and finiteness of both defects. The intertwiner need not be surjective. -/
+theorem finite_and_index_eq_of_finite_ker_and_coker_intertwiner {s : End K M} {t : End K N}
+    {p : M →ₗ[K] N} (h : p ∘ₗ s = t ∘ₗ p)
+    [Module.Finite K (ker p)] [Module.Finite K (N ⧸ range p)]
+    [Module.Finite K (ker s)] [Module.Finite K (M ⧸ range s)] :
     Module.Finite K (ker t) ∧ Module.Finite K (N ⧸ range t) ∧ s.index = t.index := by
-  have hr := range_eq_top.mpr hp
-  have : Module.Finite K (N ⧸ range p) := by rw [hr]; infer_instance
-  have : Module.Finite K (N ⧸ range t) := by
-    rw [← map_range_eq_range_of_comp_eq s hp h.symm]
-    infer_instance
-  have hcomp := Module.Finite.ker_comp s p
-  rw [h] at hcomp
-  have : Module.Finite K (ker t) :=
-    Module.Finite.of_surjective _ (surjective_kerCompToKer p t hp)
+  have hc := Module.Finite.quotient_range_comp s p
+  have hk := Module.Finite.ker_comp s p
+  rw [h] at hc hk
+  have : Module.Finite K (N ⧸ range t) :=
+    Module.Finite.of_surjective _ (Submodule.factor_surjective (range_comp_le_range p t))
+  have : Module.Finite K (ker t) := (p.exact_kerCompToKer_kerToCoker t).moduleFinite
   refine ⟨inferInstance, inferInstance, ?_⟩
   have hi := congrArg LinearMap.index h
   rw [index_comp, index_comp] at hi

@@ -7,14 +7,13 @@ module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
 public import TauCeti.Algebra.Module.LinearMap.Pullback
-import TauCeti.Algebra.Module.Submodule.Finite
 import TauCeti.LinearAlgebra.Pi.Map
 
 /-!
 # Gluing along a common module
 
 The degree-zero sections of a family of maps into a common target consist
-of a value in the intersection of their images and a lift at every vertex.
+of a value in the intersection of their images and a lift in each module.
 Projection to the common value exhibits the ambiguity of these lifts as
 the product of the kernels.
 -/
@@ -67,15 +66,16 @@ theorem range_fst_ker_gluingDifference :
     exact ⟨⟨(w, x), mem_pullback_iff.mpr hx.symm⟩, rfl⟩
 
 /-- Each local kernel embeds into the space of global sections by extension by zero. -/
-theorem finite_ker_of_gluingDifference [hg : IsNoetherian R (ker (gluingDifference p))] (i : ι) :
-    Module.Finite R (ker (p i)) := by
+theorem isNoetherian_ker_of_gluingDifference
+    [hg : IsNoetherian R (ker (gluingDifference p))] (i : ι) :
+    IsNoetherian R (ker (p i)) := by
   classical
   rw [ker_gluingDifference] at hg
   let b := single R M i ∘ₗ (ker (p i)).subtype
   have hb : Δ ∘ₗ (0 : ker (p i) →ₗ[R] W) = piMap p ∘ₗ b := by
     ext x j
     simpa [b, mem_ker.mp x.property] using (LinearMap.apply_single p i j x.val).symm
-  apply Module.Finite.of_injective ((Δ).pullbackLift (piMap p) 0 b hb)
+  apply isNoetherian_of_injective ((Δ).pullbackLift (piMap p) 0 b hb)
   rw [← ker_eq_bot, ker_pullbackLift, ker_zero, top_inf_eq, ker_eq_bot]
   exact (Pi.single_injective i).comp (ker (p i)).injective_subtype
 
@@ -87,28 +87,28 @@ theorem finite_of_surjective_of_gluingDifference [hg : Module.Finite R (ker (glu
     (surjective_pullbackFst_of_surjective (f := Δ) (g := piMap p)
       (Function.Surjective.piMap hp))
 
-/-- With Noetherian common module and Noetherian global sections, each local
-module is finite, by the exact sequence of its restriction map. -/
-theorem finite_vertex_of_gluingDifference [IsNoetherian R W]
-    [IsNoetherian R (ker (gluingDifference p))] (i : ι) : Module.Finite R (M i) :=
-  Module.Finite.of_fg_range_of_fg_ker (p i) (isNoetherian_def.mp inferInstance _)
-    (Module.Finite.iff_fg.mp (finite_ker_of_gluingDifference p i))
+/-- If the common module and the global sections are Noetherian, then each
+local module is Noetherian by the exact sequence of its restriction map. -/
+theorem isNoetherian_of_gluingDifference [IsNoetherian R W]
+    [IsNoetherian R (ker (gluingDifference p))] (i : ι) : IsNoetherian R (M i) := by
+  have := isNoetherian_ker_of_gluingDifference p i
+  exact isNoetherian_of_range_eq_ker (ker (p i)).subtype (p i) (range_subtype _)
 
 variable {K : Type*} [DivisionRing K] [Module K W] [∀ i, Module K (M i)]
     (q : ∀ i, M i →ₗ[K] W)
 
 /-- If the common module vanishes, the Euler characteristic is the sum of
-the vertex dimensions. -/
+the dimensions of the local modules. -/
 theorem index_gluingDifference_of_subsingleton [Fintype ι] [Subsingleton W]
     [Module.Finite K (ker (gluingDifference q))] :
     (gluingDifference q).index = ∑ i, (finrank K (M i) : ℤ) := by
-  have : ∀ i, Module.Finite K (M i) := finite_vertex_of_gluingDifference q
+  have : ∀ i, IsNoetherian K (M i) := isNoetherian_of_gluingDifference q
   rw [index_eq_of_finiteDimensional, finrank_prod, finrank_pi_fintype]
   simp [finrank_zero_of_subsingleton]
 
 /-- For vanishing common module, zero Euler characteristic forces all local
-modules to vanish, including when there are no vertices. -/
-theorem index_gluingDifference_eq_zero_iff [Subsingleton W]
+modules to vanish, including for an empty family. -/
+theorem index_gluingDifference_eq_zero_iff_of_subsingleton [Subsingleton W]
     [Module.Finite K (ker (gluingDifference q))] :
     (gluingDifference q).index = 0 ↔ ∀ i, Subsingleton (M i) := by
   have hs : Surjective (gluingDifference q) := fun y ↦ ⟨0, Subsingleton.elim _ y⟩
