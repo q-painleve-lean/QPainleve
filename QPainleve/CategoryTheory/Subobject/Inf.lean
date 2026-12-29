@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Subobject.Lattice
 public import Mathlib.CategoryTheory.Subobject.Limits
 public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
 import Mathlib.Data.Set.Finite.Lattice
+import QPainleve.CategoryTheory.Subobject.Quotient.Functor
 
 /-!
 # Finite meets of subobjects under functors preserving pullbacks
@@ -44,8 +45,7 @@ noncomputable def subobjectInfTopHom : InfTopHom (Subobject X) (Subobject (F.obj
 /-- On a concrete inclusion the meet homomorphism maps the original monomorphism. -/
 @[simp high] theorem subobjectInfTopHom_mk {A : C} (m : A ⟶ X) [Mono m] :
     F.subobjectInfTopHom X (Subobject.mk m) = Subobject.mk (F.map m) := by
-  apply Subobject.mk_eq_mk_of_comm _ _ (F.mapIso (Subobject.underlyingIso m))
-  rw [Functor.mapIso_hom, ← F.map_comp, Subobject.underlyingIso_hom_comp_eq_mk]
+  exact F.subobjectMk_map_arrow_mk m
 
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
     [HasImages C] [HasCoproducts.{w} C] [InitialMonoClass C]

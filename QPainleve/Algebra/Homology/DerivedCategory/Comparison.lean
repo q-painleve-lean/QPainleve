@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.NatTrans.IsoLocus
 public import QPainleve.CategoryTheory.Triangulated.TStructure.HeartDetection
 public import QPainleve.CategoryTheory.Triangulated.TStructure.IsoLocus
 public import QPainleve.CategoryTheory.Triangulated.TStructure.VertexRestriction
@@ -36,27 +37,9 @@ namespace CategoryTheory.NatTrans
 variable {C I : Type*} [Category* C] {D : I → Type*} [∀ i, Category* (D i)]
   {F G : ∀ i, C ⥤ D i} (τ : ∀ i, F i ⟶ G i)
 
-/-- The objects where every comparison map is an isomorphism. -/
-def commonIsoLocus : ObjectProperty C := ⨅ i, (τ i).isoLocus
-
-/-- Test the comparison conditions one at a time. -/
-theorem commonIsoLocus_iff (X : C) :
-    commonIsoLocus τ X ↔ ∀ i, IsIso ((τ i).app X) := by
-  simp [commonIsoLocus]
-
-instance : (commonIsoLocus τ).IsStableUnderRetracts := by
-  unfold commonIsoLocus
-  infer_instance
-
 section Derived
 
 variable [Abelian C] [HasDerivedCategory.{w} C]
-
-instance [∀ i, HasZeroMorphisms (D i)]
-    [∀ i, (F i).PreservesZeroMorphisms] [∀ i, (G i).PreservesZeroMorphisms] :
-    (commonIsoLocus τ).ContainsZero where
-  exists_zero := ⟨0, isZero_zero _, (commonIsoLocus_iff _ _).mpr fun i ↦
-    ((F i).map_isZero (isZero_zero _)).isIso ((G i).map_isZero (isZero_zero _)) _⟩
 
 variable [∀ i, Abelian (D i)]
   [∀ i, (F i).Additive] [∀ i, PreservesFiniteLimits (F i)]

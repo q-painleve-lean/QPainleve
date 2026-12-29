@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.Comparison
-public import QPainleve.CategoryTheory.ObjectProperty.DiagramDetection
+public import QPainleve.CategoryTheory.ObjectProperty.Diagram.Detection
+public import QPainleve.CategoryTheory.ObjectProperty.Diagram.Edge
 
 import TauCeti.CategoryTheory.Triangulated.TStructure.Bounded
 
@@ -109,6 +110,35 @@ theorem vertexBounded_singleFunctor (X : J ⥤ A) (n : ℤ) :
   let F := ((evaluation J A).obj j).mapDerivedCategory
   exact (t.mem_bounded_iff _).mpr
     ⟨⟨n, F.isGE_obj t t _ n⟩, ⟨n, F.isLE_obj t t _ n⟩⟩
+
+section Edges
+
+open CategoryTheory.NatTrans
+
+variable {I : Type*} {D : I → Type*} [∀ i, Category* (D i)]
+  {a b : I → J} (e : ∀ i, a i ⟶ b i) (L : ∀ i, A ⥤ D i)
+
+local notation "P" => vertexBounded J A ⊓ homologyIn (commonIsoLocus (edgeComparison e L))
+
+/-- A derived diagram is in the comparison subcategory exactly when each
+vertex is bounded and the edge tests hold on every cohomology diagram. -/
+theorem mem_edgeComparison_iff (X : DerivedCategory (J ⥤ A)) :
+    P X ↔ (∀ j, t.bounded (((evaluation J A).obj j).mapDerivedCategory.obj X)) ∧
+      ∀ n : ℤ, ∀ i, IsIso ((L i).map (((homologyFunctor _ n).obj X).map (e i))) := by
+  change (vertexBounded J A X ∧ homologyIn (commonIsoLocus (edgeComparison e L)) X) ↔ _
+  simp only [vertexBounded_iff, homologyIn_iff,
+    commonIsoLocus_iff, edgeComparison_app]
+
+variable [∀ i, Abelian (D i)] [∀ i, (L i).Additive]
+  [∀ i, PreservesFiniteLimits (L i)] [∀ i, PreservesFiniteColimits (L i)]
+
+/-- The induced t-structure is bounded when there are finitely many vertices.
+The set of arrows being tested need not be finite. -/
+theorem bounded_edgeComparison [Finite J] (X : (P).FullSubcategory) :
+    ((P).tStructure t).bounded X :=
+  (bounded_tStructure_iff_le_vertexBounded P).mpr inf_le_left X
+
+end Edges
 
 end DerivedCategory
 
