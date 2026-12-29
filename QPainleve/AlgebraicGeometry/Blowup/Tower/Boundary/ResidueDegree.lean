@@ -25,15 +25,6 @@ variable {D X Y : Scheme.{u}} {i : D ⟶ X} {n : ℕ}
 
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))]
 
-/-- At every stage the residue degree of a point on the boundary is
-unchanged, since the current boundary still embeds as a closed subscheme. -/
-theorem WithBoundary.residueDegree_boundaryι (T : WithBoundary i n Y) (p : D) :
-    (T.toTower.toBase ≫ X ↘ Spec (.of k)).residueDegree (T.boundaryι p) =
-      (i ≫ X ↘ Spec (.of k)).residueDegree p := by
-  have h := T.boundaryι_toBase_assoc (X ↘ Spec (.of k))
-  rw [← h, Scheme.Hom.residueDegree_comp T.boundaryι,
-    Scheme.Hom.residueDegree_eq_one_of_surjectiveOnStalks T.boundaryι, mul_one]
-
 /-- Each selected centre has the residue degree of its original point
 on the boundary, regardless of earlier blowups at that point. -/
 theorem centreResidueDegree_alongBoundary [IsClosedImmersion i]
@@ -63,7 +54,9 @@ theorem centreResidueDegree_alongBoundary [IsClosedImmersion i]
       rw [hI]
       intro ht
       rw [IsRegularPointTower.centreResidueDegree_snoc_last k hT hq hreg hdim]
-      exact T.residueDegree_boundaryι k p
+      exact (Scheme.Hom.residueDegree_eq_of_comp_eq (j := 𝟙 _) (i := T.boundaryι)
+        (g := i ≫ X ↘ Spec (.of k)) (f := T.toTower.toBase ≫ X ↘ Spec (.of k))
+        (by rw [Category.comp_id, T.boundaryι_toBase_assoc]) p).symm
     | cast a =>
       revert ht
       rw [hI]

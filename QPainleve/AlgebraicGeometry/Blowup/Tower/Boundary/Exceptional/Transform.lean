@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Boundary
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
+import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.RegularCurve
 
 /-! # The class and boundary cut of a regular curve under a point blowup -/
 
@@ -86,27 +86,23 @@ theorem WithBoundary.exists_strictTransform_curve [IsIntegral Y] [IsNoetherian Y
   have hp' := T.isClosed_boundary_point hp
   have hI : I = (Y.fromSpecResidueField (T.boundaryι p)).ker :=
     T.boundaryι.map_ker_fromSpecResidueField p
-  have hcart : (I.comap C.subschemeι).IsEffectiveCartier := by
+  have hiso : Nonempty ((I.blowupMap C.subschemeι).ker.subscheme ≅ C.subscheme) := by
     rw [hI]
-    exact C.subschemeι.isEffectiveCartier_comap_ker_fromSpecResidueField hdim hp'
-  let j := I.blowupLift C.subschemeι hcart
-  have : IsClosedImmersion j := I.isClosedImmersion_blowupLift _ _
-  have hker : j.ker = (I.blowupMap C.subschemeι).ker := by
-    rw [ker_blowupLift, ker_blowupMap]
-  have hs : ∃ hS : j.ker.IsEffectiveCartier,
+    obtain ⟨e, -⟩ := C.exists_iso_strictTransform_of_regularCurve hdim hp'
+    exact ⟨e⟩
+  obtain ⟨e⟩ := hiso
+  have hs : ∃ hS : (I.blowupMap C.subschemeι).ker.IsEffectiveCartier,
       (LineBundleClass.mk hS.toInvertibleSheaf)⁻¹ =
         pullback I.blowupToBase (LineBundleClass.mk hC.toInvertibleSheaf)⁻¹ *
           I.blowupExceptionalClass⁻¹ ^ m := by
-    rw [hker, hI, Y.ker_fromSpecResidueField_eq_vanishingIdeal]
+    rw [hI, Y.ker_fromSpecResidueField_eq_vanishingIdeal]
     exact ⟨hC.strictTransform_pointBlowup hp' hd,
       hC.toLineBundleClass_strictTransform_pointBlowup hp' hd⟩
   obtain ⟨hC', hclass⟩ := hs
-  refine ⟨j.ker, hC', IsRegular.of_isOpenImmersion (inv j.toImage),
-    IsIntegral.of_isIso j.toImage,
-    j.toImage.homeomorph.isHomeomorph.topologicalKrullDim_eq.symm.trans hdim, ?_, hclass⟩
+  refine ⟨_, hC', IsRegular.of_isOpenImmersion e.hom, IsIntegral.of_isIso e.inv,
+    e.hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.trans hdim, ?_, hclass⟩
   have he := (hC.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp').trans (mul_comm _ _)
   rw [← Y.ker_fromSpecResidueField_eq_vanishingIdeal, ← hI] at he
-  rw [← hker] at he
   have hre := congrArg (fun F ↦ F.comap (T.snoc J hpC).boundaryι) he.symm
   simp only [comap_mul, comap_pow] at hre
   rw [T.comap_exceptional_boundaryι_snoc J hpC, ← comap_comp,
