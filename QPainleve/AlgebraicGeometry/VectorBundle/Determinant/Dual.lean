@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveBundle.Pushforward
 public import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Pullback
 public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Biproduct
-public import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Pullback
 import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 import QPainleve.AlgebraicGeometry.LineBundle.Clopen
 import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Induction
@@ -31,16 +30,9 @@ open ProjectiveBundles projectiveBundle FiniteLocallyFreeSheaf
 
 universe u
 
-variable {X Y : Scheme.{u}}
+variable {X : Scheme.{u}}
 
 namespace LineBundleClass
-
-/-- Pullback commutes with the determinant class of the dual bundle. -/
-theorem pullback_mk_det_dual (f : Y ⟶ X) (E : FiniteLocallyFreeSheaf X) :
-    pullback f (mk E.dual.det) = mk ((FiniteLocallyFreeSheaf.pullback f).obj E).dual.det := by
-  rw [pullback_mk_det]
-  exact mk_eq_mk_iff.mpr ⟨(SheafOfModules.isInvertible Y).ι.mapIso
-    (detCongr (pullbackDualIso f E))⟩
 
 private lemma mk_det_dual_of_rank (E : FiniteLocallyFreeSheaf X)
     (r : ℕ) (h : ∀ x, E.rank x = r) : mk E.dual.det = (mk E.det)⁻¹ := by
