@@ -41,17 +41,21 @@ that open lies in its isomorphism locus. -/
   rw [A.factors_iff_range_subset_isoLocus U.ι.isOpenEmbedding.isOpenMap, Scheme.Opens.range_ι]
   rfl
 
+/-- An open inclusion lies below a subobject exactly when the open lies
+in the isomorphism locus of the subobject's arrow. -/
+@[simp] theorem mk_ι_le_iff_le_isoLocus (U : S.Opens) :
+    Subobject.mk U.ι ≤ A ↔ U ≤ A.arrow.isoLocus := by
+  rw [← Limits.imageSubobject_mono, Limits.imageSubobject_le_iff_factors,
+    A.factors_ι_iff_le_isoLocus]
+
 /-- Scheme opens embed into subobjects with right adjoint the largest
 open on which the inclusion is an isomorphism. -/
 noncomputable def _root_.AlgebraicGeometry.Scheme.opensGaloisCoinsertion (S : Scheme.{u}) :
     GaloisCoinsertion (fun U : S.Opens ↦ Subobject.mk U.ι)
       (fun A : Subobject S ↦ A.arrow.isoLocus) := by
   have gc : GaloisConnection (fun U : S.Opens ↦ Subobject.mk U.ι)
-      (fun A : Subobject S ↦ A.arrow.isoLocus) := by
-    intro U A
-    change Subobject.mk U.ι ≤ A ↔ U ≤ A.arrow.isoLocus
-    rw [← Limits.imageSubobject_mono, Limits.imageSubobject_le_iff_factors,
-      A.factors_ι_iff_le_isoLocus]
+      (fun A : Subobject S ↦ A.arrow.isoLocus) :=
+    fun U A ↦ A.mk_ι_le_iff_le_isoLocus U
   apply gc.toGaloisCoinsertion
   intro U
   have h := ((Subobject.mk U.ι).factors_ι_iff_le_isoLocus _).mpr le_rfl

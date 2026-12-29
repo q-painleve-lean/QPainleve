@@ -46,11 +46,11 @@ interior of the graph stratum. Flatness of the family is not assumed. -/
 theorem derivedGraphLineLocus_singleFunctor_eq_isoLocus :
     f.derivedGraphLineLocus n ((singleFunctor X.Modules n).core.obj ⟨M⟩) =
       (f.graphLineStratum M hM).arrow.isoLocus := by
-  apply eq_of_forall_le_iff
-  intro U
-  rw [le_derivedGraphLineLocus_singleFunctor_iff,
-    ← f.graphLineStratum_factors_iff M hM (isPullback_morphismRestrict f U).flip,
-    Subobject.factors_ι_iff_le_isoLocus]
+  have h := f.derivedGraphLineLocus_singleFunctor_pullback_eq_isoLocus n M hM
+    (IsPullback.id_horiz f)
+  rw [Subobject.pullback_id] at h
+  exact (f.derivedGraphLineLocus_congr n _
+    ((singleFunctor _ n).mapIso ((pullbackId X).app M).symm)).trans h
 
 /-- The stratum is open precisely when its universal family lies above
 the maximal open of the given sheaf. This test sees nilpotents. -/
