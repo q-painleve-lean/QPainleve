@@ -114,6 +114,12 @@ def cokernelEquiv (h : Q ≤ P)
     (LinearMap.piMap fun i ↦ factor (h i)) ∘ₗ Δ = LinearMap.pi fun i ↦ (P i).mkQ := by
   rfl
 
+/-- Relaxing each quotient condition enlarges the kernel of the diagonal. -/
+theorem ker_pi_mkQ_le_of_le {P Q : ι → Submodule R M} (h : Q ≤ P) :
+    ker (LinearMap.pi fun i ↦ mkQ (Q i)) ≤ ker (LinearMap.pi fun i ↦ mkQ (P i)) := by
+  rw [← piMap_factor_comp_pi_mkQ P Q h]
+  exact ker_le_ker_comp _ _
+
 /-- Relaxing the conditions preserves surjectivity of the diagonal. -/
 theorem surjective_pi_mkQ_of_le (h : Q ≤ P) (hs : Function.Surjective Δ) :
     Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ) := by

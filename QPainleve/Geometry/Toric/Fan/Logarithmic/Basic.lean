@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Logarithmic.Factorization
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup
+public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Basic
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
