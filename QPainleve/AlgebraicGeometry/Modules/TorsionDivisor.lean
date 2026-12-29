@@ -121,6 +121,19 @@ theorem finite_stalkSupport_of_torsionDivisor_eq_zero (hX : ∀ x : X, coheight 
   M.isClosed_stalkSupport.finite_of_subset_closedPoints
     (M.stalkSupport_subset_closedPoints_of_torsionDivisor_eq_zero hM hX h)
 
+/-- A coherent torsion sheaf receiving no maps from coherent sheaves
+supported on closed points is detected by its divisor in dimension at most two. -/
+theorem isZero_iff_torsionDivisor_eq_zero_of_subsingleton_hom
+    (hX : ∀ x : X, coheight x ≤ 2)
+    (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
+    (ht : genericPoint X ∉ M.stalkSupport)
+    (h : ∀ (N : X.Modules) [N.IsQuasicoherent] [N.IsFiniteType],
+      N.stalkSupport ⊆ closedPoints X → Subsingleton (N ⟶ M)) :
+    IsZero M ↔ M.torsionDivisor ht = 0 := by
+  refine ⟨M.torsionDivisor_eq_zero_of_isZero ht, fun hd ↦ ?_⟩
+  have := h M (M.stalkSupport_subset_closedPoints_of_torsionDivisor_eq_zero ht hX hd)
+  exact (IsZero.iff_id_eq_zero M).mpr (Subsingleton.elim _ _)
+
 /-- The torsion divisor is invariant under isomorphism. -/
 theorem torsionDivisor_eq_of_iso {N : X.Modules} [N.IsQuasicoherent] [N.IsFiniteType]
     (e : M ≅ N) :

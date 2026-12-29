@@ -97,19 +97,20 @@ theorem isIntermediate_of_smooth_surface
     ⟨-2, he.symm ▸ Set.mem_univ x⟩)
 
 omit [CompactSpace X] in
-/-- Among objects in the given heart with perfect images missing the
-generic point, the ordinary heart is cut out by vanishing of the divisor
-of the lower cohomology. No boundedness of the entire heart is needed. -/
+/-- For a heart object with perfect image, suppose degree minus two misses
+a point and degree minus one is torsion. The object lies in the ordinary
+heart exactly when the divisor of degree minus one vanishes. -/
 theorem mem_heart_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface
     [IsNoetherian X] {Y : C} (hY : v.heart Y) (hK : isPerfect X (F.obj Y))
-    (hs : genericPoint X ∉ cohomologySupport (F.obj Y))
+    (hs : ((homologyFunctor X.Modules (-2)).obj (F.obj Y)).stalkSupport ≠ Set.univ)
+    (ht : genericPoint X ∉ ((homologyFunctor X.Modules (-1)).obj (F.obj Y)).stalkSupport)
     (hp : ∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport (F.obj Y) →
       ∃ Z, v.heart Z ∧ Nonempty (F.obj Z ≅ P x)) :
     t.heart Y ↔ ((homologyFunctor X.Modules (-1)).obj (F.obj Y)).torsionDivisorOrZero = 0 := by
   have h := fun x hx hxK ↦ F.subsingleton_hom_shift_of_heart v hY (hp x hx hxK)
   rw [t.mem_heart_iff, F.isLE_iff_isLE_obj t DerivedCategory.TStructure.t,
     F.isGE_iff_isGE_obj t DerivedCategory.TStructure.t,
-    ← isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface k hK hs h]
+    ← isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface k hK hs ht h]
   have hu := (isLE_iff_subsingleton_hom_skyscraperResidueField_shift hK 0).mpr
     (fun x hx hxK n hn ↦ (h x hx hxK n (by simpa using hn)).1)
   exact and_iff_right hu

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ClosedSupport
-public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.SmoothBounds
+public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Smooth.Bounds
 
 /-!
 # Negative orthogonality to closed points on a smooth surface

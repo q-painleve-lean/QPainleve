@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Amplitude
-public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Smooth
+public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Smooth.Basic
 import QPainleve.AlgebraicGeometry.Modules.Perfect.Bounded
 import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Perfect
 

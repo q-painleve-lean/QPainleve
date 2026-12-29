@@ -8,6 +8,7 @@ module
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
 public import TauCeti.CategoryTheory.Triangulated.TStructure.Heart.Functor
 
+import QPainleve.CategoryTheory.Functor.ReflectsIso.Jointly
 import TauCeti.CategoryTheory.Triangulated.TStructure.Bounded
 
 /-!
@@ -110,16 +111,6 @@ variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive 
   [HasZeroObject C] [HasZeroObject D] [HasShift C ℤ] [HasShift D ℤ]
   [∀ i : ℤ, (shiftFunctor C i).Additive] [Pretriangulated C]
   [∀ i : ℤ, (shiftFunctor D i).Additive] [Pretriangulated D]
-
-/-- Repeating a conservative functor over a nonempty index set gives
-a jointly conservative family. -/
-theorem jointlyReflectIsomorphisms_const {A B : Type*} [Category* A] [Category* B]
-    (F : A ⥤ B) [F.ReflectsIsomorphisms] (I : Type*) [Nonempty I] :
-    JointlyReflectIsomorphisms (fun _ : I ↦ F) := by
-  obtain ⟨i⟩ := ‹Nonempty I›
-  exact ⟨fun f h ↦ by
-    have := h i
-    exact isIso_of_reflects_iso f F⟩
 
 /-- A conservative t-exact triangulated functor detects upper bounds. -/
 theorem isLE_iff_isLE_obj (F : C ⥤ D)
