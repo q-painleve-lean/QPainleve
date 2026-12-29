@@ -25,11 +25,11 @@ variable {C : Type*} [Category.{v} C] [MonoidalCategory C] [HasImages C]
 local notation "F" => Mod.Labelled I G A
 local notation "R" => MonoidalCategory.tensorRight
 
-variable [HasEqualizers C] [Balanced C] {L K : C}
+variable {L K : C}
 
 section
 
-variable [(R K).PreservesEpimorphisms] (e : L ⊗ K ≅ 𝟙_ C)
+variable [(R K).PreservesImageSubobjects] (e : L ⊗ K ≅ 𝟙_ C)
 
 /-- Cancel successive twists using the specified identification of their
 product with the unit object. -/

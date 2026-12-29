@@ -39,8 +39,7 @@ def mapModUntwist (M : Mod C A) :
 
 open Limits
 
-variable [HasImages C] [HasEqualizers C] [HasImages D] [HasEqualizers D] [Balanced D]
-    [F.PreservesEpimorphisms]
+variable [HasImages C] [HasImages D] [F.PreservesImageSubobjects]
 
 /-- All image steps agree under the induced isomorphism. -/
 theorem mapModUntwist_step (M : Mod C A) (U : Subobject M.X) :
@@ -48,7 +47,7 @@ theorem mapModUntwist_step (M : Mod C A) (U : Subobject M.X) :
       ((Mod.forget (F.obj A)).mapIso (F.mapModUntwist e M)))
       (imageSubobject (F.map (imageSubobject ((tensorRight L).map U.arrow)).arrow)) =
         imageSubobject (F.map U.arrow) := by
-  rw [Functor.imageSubobject_map_imageSubobject_arrow]
+  rw [Functor.PreservesImageSubobjects.map_image_arrow]
   let d (N : C) : F.obj (N ⊗ L) ≅ F.obj N :=
     (Monoidal.μIso F N L).symm ≪≫ (tensorLeft (F.obj N)).mapIso e ≪≫ ρ_ _
   refine Subobject.map_imageSubobject_of_iso (d U) _ ?_

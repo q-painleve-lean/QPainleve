@@ -25,7 +25,7 @@ variable {C : Type*} [Category.{v} C] [MonoidalCategory C] [HasImages C]
 local notation "F" => Mod.Labelled I G A
 local notation "R" => MonoidalCategory.tensorRight
 
-variable [Balanced C] [HasEqualizers C] [∀ L : C, (R L).PreservesEpimorphisms]
+variable [∀ L : C, (R L).PreservesImageSubobjects]
 
 attribute [local instance] Mod.tensorRightAction
 
