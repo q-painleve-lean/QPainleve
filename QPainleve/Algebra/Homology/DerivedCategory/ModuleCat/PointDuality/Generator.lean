@@ -129,7 +129,7 @@ theorem hasTraceDuality_regularModule [Module.Finite k κ]
     (compPairing_regularModule_shift_bijective hd hτ)
 
 /-- Over the local ring itself, take the trace with values in its residue field. -/
-theorem hasTraceDuality_regularModule_residueField
+theorem hasTraceDuality_regularModule_of_residueFieldValued
     {τ : (P ⟶ (P)⟦(d : ℤ)⟧) →ₗ[R] κ} (hτ : τ ≠ 0) :
     hasTraceDuality τ B := by
   obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField R hd

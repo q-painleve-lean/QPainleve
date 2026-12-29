@@ -9,7 +9,7 @@ public import TauCeti.Algebra.Homology.DerivedCategory.Linear
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 import TauCeti.Algebra.Homology.ModuleCat.DerivedCategory.Generator
 import TauCeti.CategoryTheory.Linear.FullyFaithful
-import TauCeti.Algebra.Algebra.Tower
+import QPainleve.Algebra.Category.ModuleCat.Algebra
 
 /-! # Evaluation at one for maps from the shifted regular module -/
 
@@ -30,21 +30,15 @@ local notation "F" => singleFunctor (ModuleCat R) (0 : ℤ)
 local notation "P" => (Functor.obj F (of R N))
 local notation "B" => (Functor.obj F (of R R))
 
-omit [HasDerivedCategory (ModuleCat R)] in
-private theorem moduleCarrier_eq :
-    ModuleCat.Algebra.instModuleCarrier (M := of R N) = mN :=
-  Module.ext_of_isScalarTower (S := R) _ _
-    (ModuleCat.Algebra.instIsScalarTowerCarrier (M := of R N)) hN
-
 /-- Undo a common shift and evaluate a map from the regular module at one. -/
 noncomputable def regularModuleShiftHomEquiv : ((B)⟦d⟧ ⟶ (P)⟦d⟧) ≃ₗ[k] N := by
-  have h := moduleCarrier_eq (R := R) k N
+  have h := ModuleCat.Algebra.instModuleCarrier_of (R := R) k N
   exact ((shiftFunctor _ d).homLinearEquiv k B P).symm.trans
     (h ▸ TauCeti.homSingleSelfEquiv k R (of R N) 0)
 
 @[simp] theorem regularModuleShiftHomEquiv_map (f : of R R ⟶ of R N) :
     regularModuleShiftHomEquiv k N d (((F).map f)⟦d⟧') = f.hom 1 := by
-  have h := moduleCarrier_eq (R := R) k N
+  have h := ModuleCat.Algebra.instModuleCarrier_of (R := R) k N
   subst mN
   simp [regularModuleShiftHomEquiv]
 
@@ -54,5 +48,16 @@ noncomputable def regularModuleShiftHomEquiv : ((B)⟦d⟧ ⟶ (P)⟦d⟧) ≃�
   apply (regularModuleShiftHomEquiv (R := R) k N d).injective
   rw [LinearEquiv.apply_symm_apply, regularModuleShiftHomEquiv_map]
   exact (one_smul R x).symm
+
+/-- Shifted evaluation at one commutes with postcomposition by a module map. -/
+@[simp] theorem regularModuleShiftHomEquiv_comp_map
+    {N' : Type u} [AddCommGroup N'] [Module R N'] [Module k N'] [IsScalarTower k R N']
+    (g : (B)⟦d⟧ ⟶ (P)⟦d⟧) (h : of R N ⟶ of R N') :
+    regularModuleShiftHomEquiv k N' d (g ≫ ((F).map h)⟦d⟧') =
+      h.hom (regularModuleShiftHomEquiv k N d g) := by
+  obtain ⟨x, rfl⟩ := (regularModuleShiftHomEquiv (R := R) k N d).symm.surjective g
+  rw [regularModuleShiftHomEquiv_symm_apply, ← Functor.map_comp, ← Functor.map_comp,
+    regularModuleShiftHomEquiv_map, regularModuleShiftHomEquiv_map]
+  rfl
 
 end DerivedCategory

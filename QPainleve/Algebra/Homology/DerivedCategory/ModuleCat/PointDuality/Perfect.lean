@@ -51,19 +51,21 @@ theorem hasTraceDuality_of_isPerfect [Module.Finite k κ]
   (hasTraceDuality τ).prop_of_isPerfect (hasTraceDuality_regularModule hd hτ) hK
 
 /-- Every nonzero residue-valued trace induces duality, including in mixed characteristic. -/
-theorem hasTraceDuality_residueField_of_isPerfect
+theorem hasTraceDuality_of_isPerfect_of_residueFieldValued
     {τ : (P ⟶ (P)⟦(d : ℤ)⟧) →ₗ[R] κ} (hτ : τ ≠ 0) (hK : IsPerfect R K) :
     hasTraceDuality τ K := by
   have : ∀ X : DerivedCategory (ModuleCat.{u} R), IsSemisimpleModule R (P ⟶ X) :=
-    fun X ↦ isSemisimpleModule_of_maximalIdeal_smul_eq_zero (maximalIdeal_smul_hom_eq_zero X)
-  exact (hasTraceDuality τ).prop_of_isPerfect (hasTraceDuality_regularModule_residueField hd hτ) hK
+    fun X ↦ isSemisimpleModule_of_maximalIdeal_smul_eq_zero
+      (maximalIdeal_smul_hom_from_residueField_eq_zero X)
+  exact (hasTraceDuality τ).prop_of_isPerfect
+    (hasTraceDuality_regularModule_of_residueFieldValued hd hτ) hK
 
 /-- Vanishing in complementary degrees over an arbitrary regular local ring. -/
 theorem subsingleton_hom_shift_residueField_iff (hK : IsPerfect R K) (n : ℤ) :
     Subsingleton (K ⟶ (P)⟦n⟧) ↔ Subsingleton (P ⟶ K⟦(d : ℤ) - n⟧) := by
   obtain ⟨τ, ht⟩ := exists_residueField_trace_ne_zero (R := R) hd
-  let a := (hasTraceDuality_residueField_of_isPerfect hd ht hK).homShiftEquivDual n
+  let a := (hasTraceDuality_of_isPerfect_of_residueFieldValued hd ht hK).homShiftEquivDual n
   exact a.toEquiv.subsingleton_congr.trans
-    (subsingleton_linearMap_residueField_iff (maximalIdeal_smul_hom_eq_zero _))
+    (subsingleton_linearMap_residueField_iff (maximalIdeal_smul_hom_from_residueField_eq_zero _))
 
 end IsRegularLocalRing

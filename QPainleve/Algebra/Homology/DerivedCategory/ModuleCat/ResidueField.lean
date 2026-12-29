@@ -29,7 +29,8 @@ local notation "F" => singleFunctor (ModuleCat R) (0 : ℤ)
 local notation "P" => (Functor.obj F (of R κ))
 
 /-- The maximal ideal kills every map out of the residue field in degree zero. -/
-theorem _root_.DerivedCategory.maximalIdeal_smul_hom_eq_zero (X : DerivedCategory (ModuleCat.{u} R))
+theorem _root_.DerivedCategory.maximalIdeal_smul_hom_from_residueField_eq_zero
+    (X : DerivedCategory (ModuleCat.{u} R))
     (r : R) (hr : r ∈ maximalIdeal R) (f : P ⟶ X) : r • f = 0 := by
   have he : r • 𝟙 (of R κ) = 0 := by
     ext x
