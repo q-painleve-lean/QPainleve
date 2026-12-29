@@ -41,7 +41,8 @@ theorem bijective_cohomologyMap_of_subsingleton_quotient {X : Scheme.{u}}
 /-- If the middle term has vanishing first cohomology, bijectivity on global
 sections detects simultaneous vanishing of the first two cohomology groups
 of the kernel. -/
-theorem bijective_app_top_iff_subsingleton_cohomology {X : Scheme.{u}}
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.bijective_app_top_iff_subsingleton_cohomology
+    {X : Scheme.{u}}
     {S : ShortComplex X.Modules} (hS : S.ShortExact)
     (h₂ : Subsingleton (Cohomology S.X₂ 1)) :
     Function.Bijective (S.g.app ⊤) ↔

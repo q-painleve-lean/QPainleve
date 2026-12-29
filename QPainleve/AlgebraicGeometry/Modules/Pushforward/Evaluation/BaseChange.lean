@@ -76,7 +76,7 @@ theorem isIso_counit_of_isIso_fiberBaseChange (E : FiniteLocallyFreeSheaf X)
 /-- When functions on the new total space descend, base change for the direct
 image of a module is equivalent to the pulled-back evaluation inducing an
 isomorphism on direct images. -/
-theorem isIso_pushforwardBaseChange_app_iff_of_isIso_app
+theorem _root_.AlgebraicGeometry.Scheme.Hom.isIso_pushforwardBaseChange_app_iff_of_isIso_app
     {X' S' : Scheme.{u}} {p : X' ⟶ X} {q : S' ⟶ S} {g : X' ⟶ S'}
     (w : CommSq p g f q) (M : X.Modules)
     (hP : isFiniteLocallyFree S' ((pushforward f ⋙ pullback q).obj M))
@@ -105,7 +105,7 @@ theorem isIso_pushforwardBaseChange_app_of_isIso_counit
     (he : IsIso ((pullbackPushforwardAdjunction f).counit.app M))
     (hg : ∀ U, IsIso (g.app U)) :
     IsIso ((pushforwardBaseChange w).app M) := by
-  rw [isIso_pushforwardBaseChange_app_iff_of_isIso_app f w M hP hg]
+  rw [f.isIso_pushforwardBaseChange_app_iff_of_isIso_app w M hP hg]
   infer_instance
 
 end AlgebraicGeometry.Scheme.Modules

@@ -31,7 +31,8 @@ variable {X S : Scheme.{u}}
 variable (f : X ⟶ S)
 
 /-- A generating family gives a surjective evaluation relative to any base. -/
-theorem epi_counit_of_generatingSections {M : X.Modules} (σ : M.GeneratingSections) :
+theorem _root_.AlgebraicGeometry.Scheme.Hom.epi_counit_of_generatingSections
+    {M : X.Modules} (σ : M.GeneratingSections) :
     Epi ((pullbackPushforwardAdjunction f).counit.app M) := by
   rw [← Adjunction.epiCounit_iff, Adjunction.epiCounit_iff_exists_epi]
   let N : X.Modules := SheafOfModules.free σ.I

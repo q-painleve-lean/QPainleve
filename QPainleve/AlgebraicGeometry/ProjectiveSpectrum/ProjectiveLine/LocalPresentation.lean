@@ -31,7 +31,7 @@ local notation "𝒪" => 𝟙_ (Scheme.Modules (projectiveLine A))
 
 /-- Writing a presentation in bases of its two terms produces a matrix of
 linear forms, with one column for each relation and one row for each generator. -/
-theorem exists_shortExact_linearMatrix_of_iso
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.exists_shortExact_linearMatrix_of_iso
     {S : ShortComplex (P).Modules} (hS : S.ShortExact)
     {I J : Type} [Finite I] [Finite J]
     (a : S.X₁ ≅ ⨁ fun _ : I ↦ (L).dual.obj) (b : S.X₂ ≅ ⨁ fun _ : J ↦ 𝒪) :
@@ -108,7 +108,7 @@ theorem eventually_exists_mem_forall_shortExact_linearMatrix [IsNoetherianRing R
   let hs' := shortExact_map_pullback_of_isFiniteLocallyFree_X₃ i hs hM
   obtain ⟨ha⟩ := nonempty_iso_pullback_tensor_dual_biproduct (A := A) R
     ((pullbackComp i (π)).app _ ≪≫ a)
-  obtain ⟨B, hB, hS⟩ := exists_shortExact_linearMatrix_of_iso hs' ha
+  obtain ⟨B, hB, hS⟩ := hs'.exists_shortExact_linearMatrix_of_iso ha
     ((pullbackComp i (π)).app _ ≪≫ b)
   exact ⟨B, _, hB, hS⟩
 

@@ -20,13 +20,13 @@ open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 
 universe u
 
-namespace TauCeti.AlgebraicGeometry.projectiveLine
-
 variable {k : Type u} [Field k]
 
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule k (Fin 2 → k)
 local notation "P" => projectiveLine k
 local notation "𝒪(" d ")" => Proj.twistingSheaf 𝒜 d
+
+namespace TauCeti.AlgebraicGeometry.projectiveLine
 
 /-- A vector bundle on the projective line with no cohomology in degrees
 zero and one becomes trivial after twisting by one. -/
@@ -52,10 +52,14 @@ theorem exists_iso_tensor_one_free_of_subsingleton_cohomology
   have := (subsingleton_cohomology_congr e 1).mpr h₁
   exact ⟨Module.finrank_zero_of_subsingleton, Module.finrank_zero_of_subsingleton⟩
 
+end TauCeti.AlgebraicGeometry.projectiveLine
+
+open TauCeti.AlgebraicGeometry.projectiveLine
+
 /-- For a short exact sequence whose middle term is finite free, bijectivity
 on global sections makes the first term a direct sum of copies of `𝒪(-1)`.
 The number of summands is allowed to be zero. -/
-theorem exists_iso_tensor_one_free_of_bijective_app_top
+theorem CategoryTheory.ShortComplex.ShortExact.exists_iso_tensor_one_free_of_bijective_app_top
     {S : ShortComplex (P).Modules} (hS : S.ShortExact)
     (h₁ : isFiniteLocallyFree P S.X₁) {I : Type u} [Finite I]
     (e : S.X₂ ≅ SheafOfModules.free I) (h : Function.Bijective (S.g.app ⊤)) :
@@ -63,7 +67,5 @@ theorem exists_iso_tensor_one_free_of_bijective_app_top
   have h₂ := (subsingleton_cohomology_congr e 1).mpr
     (subsingleton_cohomology_free_of_unit I 1
       (subsingleton_cohomology_one_unit_of_iso (Iso.refl P)))
-  obtain ⟨h₀, h₁'⟩ := (bijective_app_top_iff_subsingleton_cohomology hS h₂).mp h
+  obtain ⟨h₀, h₁'⟩ := (hS.bijective_app_top_iff_subsingleton_cohomology h₂).mp h
   exact exists_iso_tensor_one_free_of_subsingleton_cohomology h₁ h₀ h₁'
-
-end TauCeti.AlgebraicGeometry.projectiveLine

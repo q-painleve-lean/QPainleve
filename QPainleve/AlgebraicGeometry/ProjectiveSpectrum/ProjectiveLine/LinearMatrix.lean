@@ -99,15 +99,13 @@ variable (I J : Type) [Finite I] [Finite J]
 
 /-- Matrices are indexed by target rows and source columns. -/
 def linearMatrixEquiv : Matrix J I (Fin 2 → R) ≃
-    ((⨁ fun _ : I ↦ (L).dual.obj) ⟶ ⨁ fun _ : J ↦ 𝒪) where
-  toFun A := biproduct.matrix fun i j ↦ linearFormEquiv R (A j i)
-  invFun f := Matrix.of fun j i ↦ (linearFormEquiv R).symm (biproduct.components f i j)
-  left_inv A := by ext j i; simp [biproduct.matrix_components]
-  right_inv f := by simp [biproduct.components_matrix]
+    ((⨁ fun _ : I ↦ (L).dual.obj) ⟶ ⨁ fun _ : J ↦ 𝒪) :=
+  (linearFormEquiv R).mapMatrix.trans ((Matrix.colEquiv J I _).trans biproduct.matrixEquiv.symm)
 
 /-- The entry at row `j`, column `i` is the composite from summand `i`
 to summand `j`. -/
-@[simp] theorem ι_linearMatrixEquiv_π (A : Matrix J I (Fin 2 → R)) (i : I) (j : J) :
+@[reassoc (attr := simp)]
+theorem ι_linearMatrixEquiv_π (A : Matrix J I (Fin 2 → R)) (i : I) (j : J) :
     biproduct.ι _ i ≫ linearMatrixEquiv R I J A ≫ biproduct.π _ j =
       linearFormEquiv R (A j i) :=
   biproduct.matrix_components (f := fun _ : I ↦ (L).dual.obj)

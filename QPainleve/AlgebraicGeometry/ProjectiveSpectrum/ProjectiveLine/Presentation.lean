@@ -44,7 +44,7 @@ theorem eventually_shortExact_evaluationRelation (E : FiniteLocallyFreeSheaf P) 
       isFiniteLocallyFree (Spec (.of R)) (V(M)) ∧
       isFiniteLocallyFree (Spec (.of R)) (V(kernel ε(M) ⊗ 𝒪(1))) ∧
       (ShortComplex.mk _ _
-        (evaluationRelation_comp_counit π (twistingLineBundleOne R) M)).ShortExact := by
+        ((π).evaluationRelation_comp_counit (twistingLineBundleOne R) M)).ShortExact := by
   filter_upwards [Proj.eventually_exists_generatingSections_tensor_twistingSheaf
     (coord R) (coord_mem R) (iSup_basicOpen_coord_eq_top R) E.obj] with n hn
   obtain ⟨σ, hσ⟩ := hn

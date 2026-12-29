@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Cohomology.Free
 public import TauCeti.AlgebraicGeometry.Cohomology.Fiber.Grauert
 public import TauCeti.AlgebraicGeometry.Morphisms.RelativeDimension
 public import TauCeti.AlgebraicGeometry.Modules.Pushforward.BaseChange
+import QPainleve.AlgebraicGeometry.Modules.Pushforward.Evaluation.Basic
 import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Proper.FiberVanishing
 import TauCeti.AlgebraicGeometry.Fibers.Composition
 import TauCeti.AlgebraicGeometry.Noetherian
@@ -98,5 +99,18 @@ theorem isIso_pushforwardBaseChange_app_of_fiberwise_generatingSections
       fun x _ ↦ f.subsingleton_cohomology_one_fiber_of_generatingSections M x.val
         (h₀ x.val) (hgen x.val))
     (g.iSup_preimage_eq_top (iSup_affineOpens_eq_top S)) H
+
+/-- Finite generation by sections on each fiber implies relative generation
+for a relatively flat finitely presented sheaf when the structure sheaves
+of the curve fibers have vanishing first cohomology. -/
+theorem epi_counit_of_fiberwise_generatingSections :
+    Epi ((pullbackPushforwardAdjunction f).counit.app M) := by
+  have hp := f.isFiniteLocallyFree_pushforward_of_fiberwise_generatingSections M hM h₀ hgen
+  have := isQuasicoherent_of_isFiniteLocallyFree _ hp
+  refine epi_counit_of_epi_fibers f M (fun s ↦ ?_) fun s ↦ ?_
+  · have := f.isIso_pushforwardBaseChange_app_of_fiberwise_generatingSections M hM h₀ hgen
+      (IsPullback.of_hasPullback f (S.fromSpecResidueField s))
+    infer_instance
+  · exact (f.fiberToSpecResidueField s).epi_counit_of_generatingSections (hgen s).choose
 
 end AlgebraicGeometry.Scheme.Hom

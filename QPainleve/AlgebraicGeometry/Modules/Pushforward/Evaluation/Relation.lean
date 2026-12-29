@@ -25,7 +25,9 @@ open TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry.Scheme.Modules
+
+namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (L : InvertibleSheaf X) (M : X.Modules)
 
@@ -43,20 +45,20 @@ def evaluationRelation :
 
 /-- The relation map is twisted evaluation followed by cancellation and kernel inclusion. -/
 theorem evaluationRelation_def :
-    evaluationRelation f L M =
+    f.evaluationRelation L M =
       (tensorRight L.dual.obj).map ε(K ⊗ L.obj) ≫
         (α_ K L.obj L.dual.obj).hom ≫ K ◁ L.evaluationDualIso.hom ≫
         (ρ_ K).hom ≫ kernel.ι ε(M) := (rfl)
 
 /-- Evaluation kills the canonical relations. -/
 @[reassoc (attr := simp)]
-theorem evaluationRelation_comp_counit : evaluationRelation f L M ≫ ε(M) = 0 := by
+theorem evaluationRelation_comp_counit : f.evaluationRelation L M ≫ ε(M) = 0 := by
   simp [evaluationRelation]
 
 /-- Evaluation and the relations form a short exact sequence when evaluation
 is surjective on the module and invertible on its twisted kernel. -/
 theorem shortExact_evaluationRelation (he : Epi ε(M)) (hi : IsIso ε(K ⊗ L.obj)) :
-    (ShortComplex.mk _ _ (evaluationRelation_comp_counit f L M)).ShortExact := by
+    (ShortComplex.mk _ _ (f.evaluationRelation_comp_counit L M)).ShortExact := by
   let e : F(V(K ⊗ L.obj)) ⊗ L.dual.obj ≅ K :=
     (tensorRight L.dual.obj).mapIso (asIso ε(K ⊗ L.obj)) ≪≫
       (α_ K L.obj L.dual.obj) ≪≫ (tensorLeft K).mapIso L.evaluationDualIso ≪≫ ρ_ K
@@ -65,4 +67,4 @@ theorem shortExact_evaluationRelation (he : Epi ε(M)) (hi : IsIso ε(K ⊗ L.ob
     (by simp [e, evaluationRelation, ShortComplex.kernelSequence])
     (by simp [ShortComplex.kernelSequence])
 
-end AlgebraicGeometry.Scheme.Modules
+end AlgebraicGeometry.Scheme.Hom
