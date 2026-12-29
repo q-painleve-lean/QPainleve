@@ -94,6 +94,12 @@ theorem graphLineProperty_iff_exists_closed (M : Core X.Modules) :
   · exact (SheafOfModules.isInvertible S).prop_of_iso
       ((pushforward f).mapIso a ≪≫ (pushforwardSectionIso f s).app L.obj).symm L.property
 
+instance graphLineProperty_isClosedUnderIsomorphisms :
+    f.graphLineProperty.IsClosedUnderIsomorphisms where
+  of_iso {M N} e h := by
+    obtain ⟨s, hs, L, ⟨α⟩⟩ := (f.graphLineProperty_iff_exists_closed M).mp h
+    exact (f.graphLineProperty_iff_exists_closed N).mpr ⟨s, hs, L, ⟨e.inv.iso ≪≫ α⟩⟩
+
 /-- Every object with the intrinsic property has a graph presentation. -/
 theorem graphLineProperty_le_essImage : f.graphLineProperty ≤ f.graphLine.essImage := by
   intro M h

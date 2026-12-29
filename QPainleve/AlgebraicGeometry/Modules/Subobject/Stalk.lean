@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.Stalk
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 import TauCeti.Algebra.Category.ModuleCat.Subobject
-import QPainleve.CategoryTheory.Subobject.Inf
+import QPainleve.CategoryTheory.Subobject.Inf.Basic
 import TauCeti.CategoryTheory.Subobject.Limits
 import QPainleve.CategoryTheory.Subobject.Sup
 import QPainleve.Algebra.Category.ModuleCat.Sheaf.LinearStalk
