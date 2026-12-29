@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Character
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Character.Basic
 import TauCeti.CategoryTheory.Endomorphism
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Comparison
 

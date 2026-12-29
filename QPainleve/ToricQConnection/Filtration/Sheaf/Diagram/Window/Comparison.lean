@@ -8,7 +8,12 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Comparison
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Pseudofunctor
 
-/-! # Naturality of nonzero windows under a change of base -/
+/-! # Naturality of nonzero windows under a change of base
+
+With `QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Character.BaseChange` imported,
+apply `PreservesWindow.windowCharacter_map` or `PreservesWindow.windowCharacter_transport`
+to `E.preservesWindow w d e t ht` for character comparisons at a nonzero index.
+-/
 
 public noncomputable section
 

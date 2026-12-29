@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Pseudofunctor
 import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.Full.Transitions
+import TauCeti.CategoryTheory.Endomorphism
 
 /-!
 # Pullback on the filtered groupoids
@@ -56,6 +57,20 @@ local notation "P" => E.filtered w d e
     ((E.baseChange w d e f).obj M).obj.step i n = pulled (S.map f) (M.obj.step i n) := by
   exact Filtered.baseChange_step (w := w) (d := d) (e := e) (S.map f) (algebraAtMap A f).hom
     (E.transition f) (E.transition_map f) (E.map_q f) (E.map_section f) M i n
+
+/-- Scalar automorphisms pull back along the map on global units. -/
+@[simp] theorem mapAut_labelledScalars (f : X ⟶ Y) (V : F Y)
+    (u : Γ(S.obj Y, ⊤)ˣ) :
+    (E.baseChange w d e f).mapAut V (labelledScalars _ V u) =
+      labelledScalars _ ((E.baseChange w d e f).obj V)
+        (Units.map (S.map f).appTop.hom.toMonoidHom u) := by
+  apply Functor.mapAut_injective (Filtered.underlying : F X ⥤ (S.obj X).Modules) _
+  apply Aut.ext
+  apply Iso.ext
+  rw [Functor.mapAut_apply_asIso, Functor.mapIso_hom]
+  exact (mapLabelled_scalar (S.map f) (algebraAtMap A f).hom V u).trans
+    (labelledScalars_hom _ ((E.baseChange w d e f).obj V)
+        (Units.map (S.map f).appTop.hom.toMonoidHom u)).symm
 
 /-- The identity comparison is induced by the comparison on sheaves. -/
 @[simp] theorem filtered_mapId_hom (M : F X) :
