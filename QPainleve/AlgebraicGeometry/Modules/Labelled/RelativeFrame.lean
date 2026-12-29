@@ -74,7 +74,7 @@ local notation "E" => windowFrameSplitting P h L σ t hw e
 
 /-- Express a frame of the relative line functor as a frame of the window
 on the same fibre by transporting the target and the window identification. -/
-abbrev windowFrameFiberFunctor (i : J) :
+def windowFrameFiberFunctor (i : J) :
     (lineFrames L).obj ⟨op i⟩ ⥤
       CategoryTheory.ObjectProperty.WindowFrame (labelledPropertyAt P i) σ t (hw i) := by
   let F : (labelledPropertyAt P i).FullSubcategory ⥤ Core (InvertibleSheaf (X.obj i)) :=
@@ -89,6 +89,50 @@ abbrev windowFrameFiberFunctor (i : J) :
         (show F ≅ (labelledPropertyAt P i).windowLine σ t (hw i) from e i)).functor
 
 variable (i : J)
+
+section
+omit [P.IsClosedUnderIsomorphisms]
+
+local notation "V" => windowFrameFiberFunctor P L σ t hw e i
+
+/-- Transporting a frame preserves its underlying labelled object. -/
+@[simp] theorem windowFrameFiberFunctor_obj_left (M : (lineFrames L).obj ⟨op i⟩) :
+    ((V).obj M).left = M.fst :=
+  TauCeti.Stack.frames.fiberEquivalence_functor_obj_left.{max v w + 1, max v w}
+    L (unitLine X) ⟨op i⟩ M
+
+private theorem transport_frame_hom {C D : Type*} [Category* C] [Category* D]
+    {F G : C ⥤ D} (α : G ⟶ F) {x y : C} (p : x = y) {a b d : D}
+    (q : a = d) (r : b = d) (f : F.obj x ⟶ b) (g : F.obj y ⟶ a)
+    (hf : f = eqToHom (congrArg F.obj p) ≫ g ≫ eqToHom (q.trans r.symm)) :
+    α.app x ≫ f ≫ eqToHom r =
+      eqToHom (congrArg G.obj p) ≫ α.app y ≫ g ≫ eqToHom q := by
+  subst y b a
+  simp [hf]
+
+/-- The window trivialization compares the window with the chosen line,
+then uses the given frame and identifies its target with the unit. -/
+@[simp] theorem windowFrameFiberFunctor_obj_hom (M : (lineFrames L).obj ⟨op i⟩) :
+    ((V).obj M).hom =
+      eqToHom (congrArg ((labelledPropertyAt P i).windowLine σ t (hw i)).obj
+        (windowFrameFiberFunctor_obj_left P L σ t hw e i M)) ≫
+      (e i).inv.app M.fst ≫ M.iso.hom ≫ eqToHom (unitLine_app_obj X ⟨op i⟩ M.snd) :=
+  transport_frame_hom (e i).inv
+    (TauCeti.Stack.frames.fiberEquivalence_functor_obj_left.{max v w + 1, max v w}
+      L (unitLine X) ⟨op i⟩ M)
+    (unitLine_app_obj X ⟨op i⟩ M.snd) (unitLine_app_obj X ⟨op i⟩ default)
+    _ M.iso.hom (lineFrames.fiberEquivalence_functor_obj_hom L ⟨op i⟩ M)
+
+/-- Transporting a frame morphism preserves its underlying map. -/
+@[simp] theorem windowFrameFiberFunctor_map_left {M N : (lineFrames L).obj ⟨op i⟩}
+    (f : M ⟶ N) :
+    ((V).map f).left =
+      eqToHom (windowFrameFiberFunctor_obj_left P L σ t hw e i M) ≫ f.fst ≫
+        eqToHom (windowFrameFiberFunctor_obj_left P L σ t hw e i N).symm :=
+  TauCeti.Stack.frames.fiberEquivalence_functor_map_left.{max v w + 1, max v w}
+    L (unitLine X) ⟨op i⟩ f
+
+end
 
 local instance : (labelledPropertyAt P i).IsClosedUnderIsomorphisms :=
   inferInstanceAs ((P.prop ⟨op i⟩).IsClosedUnderIsomorphisms)
