@@ -8,7 +8,7 @@ module
 public import Mathlib.CategoryTheory.Subobject.Limits
 public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
 import Mathlib.Data.Set.Finite.Lattice
-import QPainleve.CategoryTheory.Subobject.Quotient.Functor
+import QPainleve.CategoryTheory.Subobject.Functor
 
 /-!
 # Finite meets of subobjects under functors preserving pullbacks

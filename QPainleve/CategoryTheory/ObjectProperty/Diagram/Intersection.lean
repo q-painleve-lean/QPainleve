@@ -8,7 +8,7 @@ module
 public import Mathlib.CategoryTheory.Subobject.Basic
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
-import QPainleve.CategoryTheory.Subobject.Quotient.Functor
+import QPainleve.CategoryTheory.Subobject.Functor
 
 /-!
 # Intersecting a diagram with a subobject at a terminal vertex

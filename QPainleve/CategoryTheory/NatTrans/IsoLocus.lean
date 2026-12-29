@@ -8,6 +8,7 @@ module
 public import TauCeti.CategoryTheory.NatTrans.IsoLocus
 public import Mathlib.CategoryTheory.Abelian.Subcategory
 import TauCeti.CategoryTheory.ObjectProperty.Kernels
+import QPainleve.CategoryTheory.ObjectProperty.Cokernels
 import Mathlib.CategoryTheory.Limits.Preserves.Opposites
 import TauCeti.CategoryTheory.Limits.Preserves.NatTrans
 
@@ -100,9 +101,7 @@ instance [HasZeroMorphisms C] [∀ i, PreservesLimitsOfShape WalkingParallelPair
 
 instance [HasZeroMorphisms C] [∀ i, PreservesColimitsOfShape WalkingParallelPair (F i)]
     [∀ i, PreservesColimitsOfShape WalkingParallelPair (G i)] :
-    (commonIsoLocus τ).IsClosedUnderCokernels where
-  cokernels_le := by
-    rintro _ ⟨f, k, hk, hX, hY⟩
-    exact (commonIsoLocus τ).prop_of_isColimit hk (by rintro (_ | _) <;> assumption)
+    (commonIsoLocus τ).IsClosedUnderCokernels :=
+  ObjectProperty.isClosedUnderCokernels_of_isClosedUnderColimitsOfShape _
 
 end CategoryTheory.NatTrans
