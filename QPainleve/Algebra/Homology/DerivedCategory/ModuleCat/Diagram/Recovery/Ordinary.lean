@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Recovery.Circuit
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Flat
 
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Layer.Quotient
 
@@ -48,16 +49,6 @@ variable {I : Type*} {a b : I → J} (e : ∀ k, a k ⟶ b k)
 
 include hT ht hl hs hc
 
-/-- Edges from the initial vertices propagate flatness and concentration
-to all intermediate vertices. -/
-theorem flatInDegree_all_vertices_of_localized_circuits
-    (he : ∀ k, (flatInDegree R d).trW (X.vertexDiagram.map (e k)))
-    (hΓ : flatInDegree R d Γ) (y : J) : flatInDegree R d (X.vertexDiagram.obj y) := by
-  obtain ⟨hw, hm⟩ := X.flatInDegree_of_localized_circuits p s t hp hT ht hl e hs he hΓ
-  rcases hc y with rfl | ⟨i, g, hg⟩
-  · exact hw
-  · exact flatInDegree.of_source (X.trW_vertexDiagram_of_multiplicativeClosure e he hg) (hm i).1
-
 open TensorProduct
 
 /-- Recovery from the perfect single-degree conditions on the gluing
@@ -74,7 +65,8 @@ theorem ordinary_diagram_of_localized_circuits {r : ℕ} (m : I → ℕ)
       let Q := (S ⊗[R] (A).obj (b k)) ⧸ LinearMap.range (((A).map (e k)).hom.baseChange S)
       Module.Finite S Q ∧ Module.Projective S Q ∧
         ∀ x : PrimeSpectrum S, Module.rankAtStalk Q x = m k := by
-  have hflat := (singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp hΓ).1
+  obtain ⟨hflat, hr⟩ :=
+    singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp hΓ
   have hlayers (k : I) :=
     singleDegreeProperty.trW_flatInDegree_and_homologyFiniteProjectiveOfRank (he k)
   have hedge (k : I) := (hlayers k).1
@@ -82,7 +74,8 @@ theorem ordinary_diagram_of_localized_circuits {r : ℕ} (m : I → ℕ)
   have hm := (X.flatInDegree_of_localized_circuits p s t hp hT ht hl e hs hedge hflat).2
   obtain ⟨_, _⟩ := X.isGE_and_isLE_of_vertexDiagram d fun y ↦ (hv y).isZero_homology
   refine ⟨⟨X.isoSingleFunctorHomology d⟩, ?_,
-    fun i ↦ (hm i).2, X.hasDiagonalRank_of_localized_circuits p s t hp hT ht hl e hs hedge hΓ S,
+    fun i ↦ (hm i).2,
+    X.hasDiagonalRank_of_localized_circuits p s t hp hT ht hl e hs hedge hflat hr S,
     fun k ↦ ⟨((evaluation J (ModuleCat R)).map (e k)).isPure_app_homology_of_trW
         (X := X) (hedge k)
         ((hv _).isZero_homology _ (by lia)),

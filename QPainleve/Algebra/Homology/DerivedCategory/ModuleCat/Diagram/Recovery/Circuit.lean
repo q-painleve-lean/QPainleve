@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Recovery.Edge
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Recovery.Rank
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.FlatInDegree.IterateColimit
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Flat
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Iterate.Comparison
 
 /-!
@@ -54,7 +53,7 @@ theorem trW_vertexDiagram_of_localized_circuit (i : ι)
 
 end
 
-variable {J : Type*} [Category* J] {R : Type u} [CommRing R]
+variable {J : Type*} [Category* J] {R : Type*} [CommRing R]
     [HasDerivedCategory.{v} (J ⥤ ModuleCat.{u} R)] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     (X : DerivedCategory (J ⥤ ModuleCat.{u} R)) {d : ℤ}
 
@@ -72,9 +71,14 @@ variable {Γ : DerivedCategory (ModuleCat.{u} R)}
 
 variable {I : Type*} {a b : I → J} (e : ∀ k, a k ⟶ b k)
     (hs : ∀ i, (MorphismProperty.ofHoms e).multiplicativeClosure (s i))
-    (he : ∀ k, (flatInDegree R d).trW (X.vertexDiagram.map (e k)))
 
-include hT ht hl hs he
+include hT ht hl hs
+
+section
+
+variable (he : ∀ k, (flatInDegree R d).trW (X.vertexDiagram.map (e k)))
+
+include he
 
 /-- The common vertex and each initial vertex recover flat modules. The ordinary
 restriction maps are universally injective. -/
@@ -87,15 +91,30 @@ theorem flatInDegree_of_localized_circuits (hΓ : flatInDegree R d Γ) :
 
 /-- The simultaneous quotient test on the actual cohomology diagram
 survives arbitrary base change. -/
-theorem hasDiagonalRank_of_localized_circuits {r : ℕ} (hΓ : singleDegreeProperty R d r Γ)
+theorem hasDiagonalRank_of_localized_circuits {r : ℕ} (hΓ : flatInDegree R d Γ)
+    (hr : homologyFiniteProjectiveOfRank R d r Γ)
     (S : Type*) [CommRing S] [Algebra R S] :
     Submodule.HasDiagonalRank
       (fun i ↦ LinearMap.range (((A).map (p i)).hom.baseChange S)) r := by
   obtain ⟨_, _, h⟩ := hT
-  obtain ⟨hflat, hr⟩ :=
-    singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp hΓ
   exact QPainleve.hasDiagonalRank_of_gluingDifference h
     (fun i ↦ X.trW_vertexDiagram_of_localized_circuit p s t hp e i (ht i) (hl i) (hs i) he)
-    hflat hr S
+    hΓ hr S
+
+end
+
+variable (hc : ∀ y, y = o ∨ ∃ i, ∃ g : j i ⟶ y, (MorphismProperty.ofHoms e).multiplicativeClosure g)
+
+include hc
+
+/-- Edges from the initial vertices propagate flatness and concentration
+to all intermediate vertices. -/
+theorem flatInDegree_all_vertices_of_localized_circuits
+    (he : ∀ k, (flatInDegree R d).trW (X.vertexDiagram.map (e k)))
+    (hΓ : flatInDegree R d Γ) (y : J) : flatInDegree R d (X.vertexDiagram.obj y) := by
+  obtain ⟨hw, hm⟩ := X.flatInDegree_of_localized_circuits p s t hp hT ht hl e hs he hΓ
+  rcases hc y with rfl | ⟨i, g, hg⟩
+  · exact hw
+  · exact flatInDegree.of_source (X.trW_vertexDiagram_of_multiplicativeClosure e he hg) (hm i).1
 
 end DerivedCategory
