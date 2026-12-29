@@ -90,7 +90,7 @@ theorem isIndexStable_of_baseShortExact
     (hδ : ∀ ρ, ⟪D ρ, δ⟫ = 0)
     (hdeg : ∀ r j, ⟪E(τ ⟨r, j⟩), δ⟫ = -((G r).edge j).index)
     (hnef : LineBundleClass.IsNef k (fZ) (Additive.toMul (H a)))
-    (ha : ∀ r, 0 < a r) (href : 0 ≤ r₀)
+    (ha : ∀ r, 0 < a r)
     (hsub : ∀ S : Submodule K X, S ≠ ⊥ → S ≠ ⊤ → (∀ l, S ∈ (L l).invtSubmodule) →
       ∃ (A : Φ.Ray → LocalizedRay K R S) (σ : (Σ r, Fin (A r).length) ≃ Fin n)
         (C : Additive (LineBundleClass Y)) (J : Φ.Ray → LocalizedRay K U₀ (X ⧸ S)),
@@ -112,16 +112,26 @@ theorem isIndexStable_of_baseShortExact
   rw [Submodule.isIndexStable_iff]
   intro S hb ht hi
   obtain ⟨A, σ, C, J, hinj, hr, hs, heff, hy, he, hf, hj, ⟨e⟩, hk, hmap, hv⟩ := hsub S hb ht hi
-  have := Submodule.finiteDimensional_ker_pi_mkQ_of_le_range
+  have := Submodule.finite_ker_pi_mkQ_of_le_range
     (S := fun i ↦ (P i).map S.mkQ) (p := fun i ↦ (J i).toTorus) hmap
-  refine ⟨Submodule.finiteDimensional_ker_pi_mkQ_comap P S.injective_subtype,
+  have hfin := Submodule.finiteDimensional_ker_pi_mkQ_comap P S.injective_subtype
+  refine ⟨hfin,
     (Submodule.finite_cokernel_iff_finite_kernel_pi_mkQ P (LinearMap.exact_subtype_mkQ S)
       S.mkQ_surjective).mpr this, ?_⟩
-  refine diagonalIndex_nonpos_of_sum_mul_multiplicity_lt k hΦ hc b s c δ a hnef href
-    S A σ C hinj hr hs heff ?_ hy he
-  rw [← sum_mul_multiplicity_eq_reference k hΦ hc b s c G τ hτ δ a hδ hdeg,
-    sum_mul_multiplicity_eq_add_of_exact e hf hG hj, lt_add_iff_pos_right]
-  exact (sum_mul_multiplicity_pos_iff_nontrivial J hj a ha hv).mpr
-    (not_subsingleton_iff_nontrivial.mp (mt Submodule.Quotient.subsingleton_iff.mp ht))
+  have hA : Module.Finite K (LinearMap.ker (LinearMap.gluingDifference
+      (fun r ↦ (A r).toTorus))) := by
+    rw [Module.Finite.equiv_iff (LinearMap.kerGluingDifferenceEquiv _ hinj)]
+    exact (congrArg (fun Q : Φ.Ray → Submodule K S ↦
+      Module.Finite K (LinearMap.ker (LinearMap.pi fun r ↦ (Q r).mkQ))) (funext hr)).mpr hfin
+  have hn : 0 ≤ ∑ r, a r * (A r).multiplicity :=
+    Finset.sum_nonneg fun r _ ↦ mul_nonneg (ha r).le
+      (multiplicity_nonneg_and_eq_zero_iff A r (hf r)).1
+  have hlt : (∑ r, a r * (A r).multiplicity) < r₀ := by
+    rw [← sum_mul_multiplicity_eq_reference k hΦ hc b s c G τ hτ δ a hδ hdeg,
+      sum_mul_multiplicity_eq_add_of_exact e hf hG hj, lt_add_iff_pos_right]
+    exact (sum_mul_multiplicity_pos_iff_nontrivial J hj a ha hv).mpr
+      (not_subsingleton_iff_nontrivial.mp (mt Submodule.Quotient.subsingleton_iff.mp ht))
+  exact diagonalIndex_nonpos_of_sum_mul_multiplicity_lt k hΦ hc b s c δ a hnef
+    (hn.trans hlt.le) S A σ C hinj hr hs heff hlt hy he
 
 end TauCeti.Toric.Fan

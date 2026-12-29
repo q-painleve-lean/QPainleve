@@ -95,11 +95,8 @@ theorem eq_zero_of_isIndexStable_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
     χ = 0 ∧ C = 0 ∧ Subsingleton W ∧ ∀ r j, Subsingleton ((A r).vertex j) := by
   have hw : Subsingleton W := by
     by_contra! h
-    have ht : LinearMap.ker g ≠ ⊤ := by
-      intro ht
-      rw [LinearMap.ker_eq_top] at ht
-      exact (bot_ne_top : (⊥ : Submodule K W) ≠ ⊤) (by
-        simpa [ht] using LinearMap.range_eq_top.mpr hg)
+    have ht : LinearMap.ker g ≠ ⊤ :=
+      mt LinearMap.ker_eq_top.mp (LinearMap.ne_zero_of_surjective hg)
     have := Module.finite_of_finrank_pos (LinearMap.finrank_ker_pos_of_index_pos hpos)
     have hle := hst.index_le_index_gluingDifference_of_surjective hg ht hinv
       (p := fun r ↦ (A r).toTorus) hmap

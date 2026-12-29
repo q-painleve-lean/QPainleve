@@ -31,17 +31,6 @@ local notation "D" => (LinearMap.pi fun i ↦ mkQ (P i))
 local notation "Q" => (fun i ↦ map g (P i))
 local notation "R" => (fun i ↦ LinearMap.range (p i))
 
-/-- A family contained in the local images has finite intersection as soon
-as the space of compatible lifts is finite-dimensional. -/
-theorem finiteDimensional_ker_pi_mkQ_of_le_range {S : ι → Submodule K V}
-    (h : S ≤ R) [FiniteDimensional K (ker (gluingDifference p))] :
-    FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (S i))) := by
-  have hr := Module.Finite.of_surjective _ (surjective_gluingProjection p)
-  apply Submodule.finiteDimensional_of_le (show _ ≤
-    ker (LinearMap.pi fun i ↦ mkQ ((R) i)) from ?_)
-  rw [← Subquotient.piMap_factor_comp_pi_mkQ _ _ h]
-  exact ker_le_ker_comp _ _
-
 /-- The diagonal index decomposes as the index on the kernel plus the gluing
 index on the target, less the two defects at the local spaces. -/
 theorem diagonalIndex_ker_add_index_gluingDifference
@@ -52,9 +41,9 @@ theorem diagonalIndex_ker_add_index_gluingDifference
     diagonalIndex P (ker g) + (gluingDifference p).index =
       (D).index + finrank K (∀ i, ((R) i).Subquotient ((Q) i)) +
         finrank K (∀ i, ker (p i)) := by
-  have he : Exact (ker g).subtype g := by rw [LinearMap.exact_iff, range_subtype]
+  have he := LinearMap.exact_subtype_ker_map g
   have hr := Module.Finite.of_surjective _ (surjective_gluingProjection p)
-  have := finiteDimensional_ker_pi_mkQ_of_le_range h
+  have := finite_ker_pi_mkQ_of_le_range h
   obtain ⟨hl, hc, hq⟩ := finite_pi_mkQ_of_exact P he (ker g).injective_subtype hg
   rw [diagonalIndex_def, index_gluingDifference_eq_add_finrank_ker,
     index_pi_mkQ_of_exact P he (ker g).injective_subtype hg,

@@ -48,6 +48,19 @@ theorem markedExceptionalContribution_eq_sum :
     markedExceptionalContribution (V := V) edge T σ =
       ∑ r, ∑ j, (edge r j).index • Additive.ofMul (T.exceptionalClass (σ ⟨r, j⟩)) := by rfl
 
+/-- With every blowup marked once, the negative coefficients at the marked
+centres give the exceptional contribution of the edge maps. -/
+theorem picardHom_eq_markedExceptionalContribution
+    (σ : (Σ r, Fin (n r)) ≃ Fin m) (d : Fin m → ℤ)
+    (hd : ∀ r j, d (σ ⟨r, j⟩) = -(edge r j).index) :
+    T.picardHom (0, -d) = markedExceptionalContribution (V := V) edge T σ.toEmbedding := by
+  apply Additive.toMul.injective
+  simp only [BlowupTower.picardHom_apply_toMul, toMul_zero, LineBundleClass.pullback_one,
+    one_mul, markedExceptionalContribution_eq_sum, toMul_sum, toMul_zsmul,
+    toMul_ofMul]
+  rw [← Equiv.prod_comp σ, Fintype.prod_sigma]
+  simp only [Pi.neg_apply, hd, neg_neg, Equiv.toEmbedding_apply]
+
 @[simp] theorem markedExceptionalContribution_eq_zero [∀ r j, Subsingleton (V r j)] :
     markedExceptionalContribution (V := V) edge T σ = 0 := by
   have h (r) (j) : (edge r j).index = 0 := by

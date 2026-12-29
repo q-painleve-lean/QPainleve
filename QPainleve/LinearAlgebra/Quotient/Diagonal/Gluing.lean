@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.LinearMap.Gluing
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 import TauCeti.Algebra.Exact.Coprod
-import QPainleve.LinearAlgebra.Quotient.Pi
 
 /-!
 # Gluing and simultaneous quotients
@@ -78,6 +78,19 @@ theorem surjective_gluingProjection : Surjective (gluingProjection p) :=
   ((exact_neg_piMap_mkQ p).kerCoprodToKer_surjective (f₂ := LinearMap.id) (i₂ := Δ) (i₃ := D)
     Function.surjective_id rfl).comp
       (LinearEquiv.ofEq _ _ (congrArg ker (gluingDifference_eq_coprod p))).surjective
+
+/-- A family contained in the local images has finitely generated intersection
+whenever the module of compatible lifts is finitely generated over a Noetherian ring. -/
+theorem _root_.Submodule.finite_ker_pi_mkQ_of_le_range [IsNoetherianRing R]
+    {p : ∀ i, M i →ₗ[R] W} {S : ι → Submodule R W}
+    (h : S ≤ fun i ↦ range (p i)) [Module.Finite R (ker (gluingDifference p))] :
+    Module.Finite R (ker (LinearMap.pi fun i ↦ mkQ (S i))) := by
+  have hr := Module.Finite.of_surjective _ (surjective_gluingProjection p)
+  have he : ker (LinearMap.pi fun i ↦ mkQ (S i)) ≤
+      ker (LinearMap.pi fun i ↦ mkQ (range (p i))) := by
+    rw [← Subquotient.piMap_factor_comp_pi_mkQ _ _ h]
+    exact ker_le_ker_comp _ _
+  exact Module.Finite.of_injective (inclusion he) (inclusion_injective he)
 
 /-- All ambiguity in the choice of local lifts comes from local kernels. -/
 theorem exact_gluingKerInclusion_gluingProjection :
