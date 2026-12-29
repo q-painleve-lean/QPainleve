@@ -128,20 +128,6 @@ def kerGluingDifferenceEquiv (hp : ∀ i, Injective (p i)) :
   rw [← (mem_ker_gluingDifference p).mp ((kerGluingDifferenceEquiv p hp).symm w).property,
     fst_kerGluingDifferenceEquiv_symm_apply]
 
-/-- Finiteness of global sections for monic restrictions can be tested
-on the kernel of the quotient diagonal. -/
-theorem finite_ker_gluingDifference_iff_of_injective (hp : ∀ i, Injective (p i)) :
-    Module.Finite R (ker (G)) ↔ Module.Finite R (ker D) :=
-  let e := kerGluingDifferenceEquiv p hp
-  e.toLinearMap.finite_iff_of_bijective e.bijective
-
-/-- Finiteness of obstructions depends only on the local images. -/
-theorem finite_cokernel_gluingDifference_iff :
-    Module.Finite R ((ι → W) ⧸ range (G)) ↔
-      Module.Finite R ((∀ i, W ⧸ range (p i)) ⧸ range D) :=
-  let e := cokernelGluingDifferenceEquiv p
-  e.toLinearMap.finite_iff_of_bijective e.bijective
-
 /-- For injections, replacing gluing with the simultaneous quotient
 preserves the index without any finiteness hypothesis. -/
 theorem index_gluingDifference_of_injective (hp : ∀ i, Injective (p i)) :
