@@ -40,6 +40,15 @@ def scalarOrbit : FiberRel F where
 @[simp] theorem scalarOrbit_rel (i : LocallyDiscrete B) :
     (scalarOrbit s hs).rel i = (s i).scalarOrbit := (rfl)
 
+instance (i : LocallyDiscrete B) : Congruence ((scalarOrbit s hs).rel i) := by
+  rw [scalarOrbit_rel]
+  infer_instance
+
+instance (i : LocallyDiscrete B) :
+    (Quotient.functor ((scalarOrbit s hs).rel i)).ReflectsIsomorphisms := by
+  rw [scalarOrbit_rel]
+  infer_instance
+
 /-- The pointwise scalar condition needed to construct a strict lift. -/
 theorem respects_scalarOrbit_iff (η : F ⟶ D) :
     (scalarOrbit s hs).Respects η ↔
@@ -47,5 +56,9 @@ theorem respects_scalarOrbit_iff (η : F ⟶ D) :
   simp only [respects_iff, scalarOrbit_rel]
   exact forall_congr' fun i ↦
     (MonoidHom.respects_scalarOrbit_iff (s i) (η.app i).toFunctor).trans forall_comm
+
+@[simp] theorem projection_app_map_scalarOrbit (i : LocallyDiscrete B) (X : F.obj i) (g : G i) :
+    ((scalarOrbit s hs).projection.app i).toFunctor.map ((s i g).asIso.hom.app X) = 𝟙 _ :=
+  (respects_scalarOrbit_iff s hs _).mp (scalarOrbit s hs).respects_projection i X g
 
 end CategoryTheory.Pseudofunctor.FiberRel

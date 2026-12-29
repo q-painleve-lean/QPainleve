@@ -66,6 +66,17 @@ abbrev stableScalarFamilyProjection : stableScalarFamily k o v d roots s r ⟶ �
 
 local notation "π" => stableScalarProjection k o v d roots s r
 
+-- The source is stated as stableOver. Instance search does not unfold its stable diagram
+-- to the full subcategory used by scalarDiagramProjection.
+instance (i : LocallyDiscrete (∫ᶜ Ω)ᵒᵖ) : ((π).app i).toFunctor.Full :=
+  inferInstanceAs ((scalarDiagramProjection (P)).app i).toFunctor.Full
+
+instance (i : LocallyDiscrete (∫ᶜ Ω)ᵒᵖ) : ((π).app i).toFunctor.EssSurj :=
+  inferInstanceAs ((scalarDiagramProjection (P)).app i).toFunctor.EssSurj
+
+instance (i : LocallyDiscrete (∫ᶜ Ω)ᵒᵖ) : ((π).app i).toFunctor.ReflectsIsomorphisms :=
+  inferInstanceAs ((scalarDiagramProjection (P)).app i).toFunctor.ReflectsIsomorphisms
+
 /-- Take the scalar class of the vertical arrow over each test scheme. -/
 abbrev stableFamilyScalarProjection :
     stableFamily k o v d roots s r ⟶ stableScalarFamily k o v d roots s r :=

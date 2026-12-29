@@ -25,7 +25,7 @@ namespace CategoryTheory.Pseudofunctor
 variable {B : Type*} [Category* B] (F : LocallyDiscrete B ⥤ᵖ Cat.{v, u})
 
 /-- Fibrewise relations preserved by all transitions. -/
-structure FiberRel where
+@[ext] structure FiberRel where
   /-- The pairs of arrows to be identified in a given fibre. -/
   rel (i : LocallyDiscrete B) : HomRel (F.obj i)
   /-- Every transition takes related arrows to related arrows. -/
@@ -73,7 +73,7 @@ def quotient : LocallyDiscrete B ⥤ᵖ Cat.{v, u} :=
 @[simp] theorem quotient_obj (i : LocallyDiscrete B) :
     R.quotient.obj i = Cat.of (Quotient (R.rel i)) := by rfl
 
-@[simp] theorem quotient_map_toFunctor (f : i ⟶ j) :
+theorem quotient_map_toFunctor (f : i ⟶ j) :
     (R.quotient.map f).toFunctor =
       (eqToHom (R.quotient_obj i)).toFunctor ⋙ R.transition f ⋙
         (eqToHom (R.quotient_obj j).symm).toFunctor := by
@@ -86,16 +86,37 @@ def projection : F ⟶ R.quotient :=
 
 local notation "P" i:arg => Cat.Hom.toFunctor (R.projection.app i)
 
-@[simp] theorem projection_app_toFunctor (i : LocallyDiscrete B) :
+theorem projection_app_toFunctor (i : LocallyDiscrete B) :
     P i = Q i ⋙ (eqToHom (R.quotient_obj i).symm).toFunctor := by
   erw [eqToHom_refl]
   rfl
 
+instance (i : LocallyDiscrete B) : (P i).Full :=
+  inferInstanceAs (Q i).Full
+
+instance (i : LocallyDiscrete B) : (P i).EssSurj :=
+  inferInstanceAs (Q i).EssSurj
+
+instance (i : LocallyDiscrete B) [(Q i).ReflectsIsomorphisms] :
+    (P i).ReflectsIsomorphisms :=
+  inferInstanceAs (Q i).ReflectsIsomorphisms
+
+theorem projection_app_map_eq_iff [Congruence (R.rel i)] {M N : F.obj i} (a b : M ⟶ N) :
+    (P i).map a = (P i).map b ↔ R.rel i a b :=
+  Quotient.functor_map_eq_iff (R.rel i) a b
+
 theorem ker_projection_app_mapAut (i : LocallyDiscrete B) (M : F.obj i) :
     ((P i).mapAut M).ker = ((Q i).mapAut M).ker := by rfl
 
-@[simp↓] theorem quotient_map_obj (f : i ⟶ j) (M : F.obj i) :
+@[simp] theorem quotient_map_obj (f : i ⟶ j) (M : F.obj i) :
     (R.quotient.map f).toFunctor.obj ((P i).obj M) = (P j).obj ((F.map f).toFunctor.obj M) := by rfl
+
+@[simp] theorem quotient_map_map (f : i ⟶ j) {M N : F.obj i} (a : M ⟶ N) :
+    (R.quotient.map f).toFunctor.map ((P i).map a) =
+      eqToHom (R.quotient_map_obj f M) ≫ (P j).map ((F.map f).toFunctor.map a) ≫
+        eqToHom (R.quotient_map_obj f N).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
 
 @[simp] theorem projection_naturality_hom_app (f : i ⟶ j) (M : F.obj i) :
     (R.projection.naturality f).hom.toNatTrans.app M = eqToHom (R.quotient_map_obj f M).symm :=
@@ -104,19 +125,19 @@ theorem ker_projection_app_mapAut (i : LocallyDiscrete B) (M : F.obj i) :
 @[simp] theorem projection_naturality_inv_app (f : i ⟶ j) (M : F.obj i) :
     (R.projection.naturality f).inv.toNatTrans.app M = eqToHom (R.quotient_map_obj f M) := by rfl
 
-@[simp↓] theorem quotient_mapId_hom_app (M : F.obj i) :
+@[simp] theorem quotient_mapId_hom_app (M : F.obj i) :
     (R.quotient.mapId i).hom.toNatTrans.app ((P i).obj M) =
       eqToHom (R.quotient_map_obj (𝟙 i) M) ≫ (P i).map ((F.mapId i).hom.toNatTrans.app M) := by
   erw [eqToHom_refl, Category.id_comp]
   rfl
 
-@[simp↓] theorem quotient_mapId_inv_app (M : F.obj i) :
+@[simp] theorem quotient_mapId_inv_app (M : F.obj i) :
     (R.quotient.mapId i).inv.toNatTrans.app ((P i).obj M) =
       (P i).map ((F.mapId i).inv.toNatTrans.app M) ≫ eqToHom (R.quotient_map_obj (𝟙 i) M).symm := by
   erw [eqToHom_refl, Category.comp_id]
   rfl
 
-@[simp↓] theorem quotient_mapComp_hom_app (f : i ⟶ j) (g : j ⟶ k) (M : F.obj i) :
+@[simp] theorem quotient_mapComp_hom_app (f : i ⟶ j) (g : j ⟶ k) (M : F.obj i) :
     (R.quotient.mapComp f g).hom.toNatTrans.app ((P i).obj M) =
       eqToHom (by simp only [quotient_map_obj]) ≫
         (P k).map ((F.mapComp f g).hom.toNatTrans.app M) ≫
@@ -125,7 +146,7 @@ theorem ker_projection_app_mapAut (i : LocallyDiscrete B) (M : F.obj i) :
   rw [← F.mapComp'_eq_mapComp]
   rfl
 
-@[simp↓] theorem quotient_mapComp_inv_app (f : i ⟶ j) (g : j ⟶ k) (M : F.obj i) :
+@[simp] theorem quotient_mapComp_inv_app (f : i ⟶ j) (g : j ⟶ k) (M : F.obj i) :
     (R.quotient.mapComp f g).inv.toNatTrans.app ((P i).obj M) =
       eqToHom (by simp only [Cat.Hom.comp_toFunctor, Functor.comp_obj, quotient_map_obj]) ≫
         (P k).map ((F.mapComp f g).inv.toNatTrans.app M) ≫
@@ -146,6 +167,9 @@ def Respects (η : F ⟶ D) : Prop :=
 theorem respects_iff (η : F ⟶ D) : R.Respects η ↔
     ∀ i (X Y : F.obj i) (f g : X ⟶ Y), R.rel i f g →
       (η.app i).toFunctor.map f = (η.app i).toFunctor.map g := Iff.rfl
+
+theorem respects_projection : R.Respects R.projection :=
+  fun i _ _ _ _ h ↦ Quotient.sound (R.rel i) h
 
 variable (η : F ⟶ D) (h : R.Respects η)
 
@@ -174,17 +198,24 @@ def lift : R.quotient ⟶ D :=
   erw [eqToHom_refl, Category.id_comp]
   rfl
 
-@[simp] theorem lift_app_toFunctor (i : LocallyDiscrete B) :
+theorem lift_app_toFunctor (i : LocallyDiscrete B) :
     ((R.lift η h).app i).toFunctor =
       (eqToHom (R.quotient_obj i)).toFunctor ⋙
         Quotient.lift _ (η.app i).toFunctor ((R.respects_iff η).mp h i) := by
   erw [eqToHom_refl]
   rfl
 
-@[simp↓] theorem lift_obj (M : F.obj i) :
+@[simp] theorem lift_obj (M : F.obj i) :
     ((R.lift η h).app i).toFunctor.obj ((P i).obj M) = (η.app i).toFunctor.obj M := by rfl
 
-@[simp↓] theorem lift_naturality_hom_app (f : i ⟶ j) (M : F.obj i) :
+@[simp] theorem lift_map {M N : F.obj i} (a : M ⟶ N) :
+    ((R.lift η h).app i).toFunctor.map ((P i).map a) =
+      eqToHom (R.lift_obj η h M) ≫ (η.app i).toFunctor.map a ≫
+        eqToHom (R.lift_obj η h N).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
+
+@[simp] theorem lift_naturality_hom_app (f : i ⟶ j) (M : F.obj i) :
     ((R.lift η h).naturality f).hom.toNatTrans.app ((P i).obj M) =
       eqToHom (by
         simp only [Cat.Hom.comp_toFunctor, Functor.comp_obj, quotient_map_obj, lift_obj]) ≫
@@ -193,7 +224,7 @@ def lift : R.quotient ⟶ D :=
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl
 
-@[simp↓] theorem lift_naturality_inv_app (f : i ⟶ j) (M : F.obj i) :
+@[simp] theorem lift_naturality_inv_app (f : i ⟶ j) (M : F.obj i) :
     ((R.lift η h).naturality f).inv.toNatTrans.app ((P i).obj M) =
       eqToHom (by simp only [Cat.Hom.comp_toFunctor, Functor.comp_obj, lift_obj]) ≫
         (η.naturality f).inv.toNatTrans.app M ≫
@@ -203,7 +234,7 @@ def lift : R.quotient ⟶ D :=
   rfl
 
 theorem respects_projection_comp (ψ : R.quotient ⟶ D) : R.Respects (R.projection ≫ ψ) :=
-  fun i _ _ _ _ h ↦ congrArg (ψ.app i).toFunctor.map (Quotient.sound _ h)
+  fun i _ _ _ _ h ↦ congrArg (ψ.app i).toFunctor.map (R.respects_projection i _ _ _ _ h)
 
 /-- Strict factorizations through the projection are unique. -/
 theorem projection_comp_injective :

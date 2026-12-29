@@ -47,12 +47,32 @@ def scalarRelation : P.fullsubcategory.FiberRel :=
     (fun j ↦ labelledScalarAction (p j.as.unop))
     (fun f ↦ exists_map_labelledScalarAction P f.as.unop) i
 
+instance (i : LocallyDiscrete Cᵒᵖ) : Congruence ((scalarRelation P).rel i) := by
+  rw [scalarRelation_rel]
+  exact inferInstanceAs (Congruence (labelledScalarAction (p i.as.unop)).scalarOrbit)
+
+instance (i : LocallyDiscrete Cᵒᵖ) :
+    (Quotient.functor ((scalarRelation P).rel i)).ReflectsIsomorphisms := by
+  rw [scalarRelation_rel]
+  exact inferInstanceAs
+    (Quotient.functor (labelledScalarAction (p i.as.unop)).scalarOrbit).ReflectsIsomorphisms
+
 /-- Quotient prior to any sheafification or stackification. -/
 abbrev scalarDiagram := (scalarRelation P).quotient
 
 /-- The quotient projection over the entire base. -/
 abbrev scalarDiagramProjection : P.fullsubcategory ⟶ scalarDiagram P :=
   (scalarRelation P).projection
+
+theorem scalarDiagramProjection_app_map_eq_iff (X : C) {V W : (p X).FullSubcategory}
+    (f g : V ⟶ W) :
+    ((scalarDiagramProjection P).app (O X)).toFunctor.map f =
+      ((scalarDiagramProjection P).app (O X)).toFunctor.map g ↔
+      ∃ u, f ≫ (labelledScalars (p X) W u).asIso.hom = g := by
+  refine ((scalarRelation P).projection_app_map_eq_iff (i := O X) f g).trans ?_
+  erw [scalarRelation_rel]
+  simpa only [scalarProjection, Quotient.functor_map_eq_iff] using
+    scalarProjection_map_eq_iff (p X) f g
 
 /-- Over each object of the diagram the projection kills precisely the scalar subgroup. -/
 theorem ker_scalarDiagramProjection_app_mapAut (X : C) (V : P.fullsubcategory.obj (O X)) :
@@ -77,6 +97,12 @@ theorem respects_scalarRelation_iff {D : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat}
       erw [labelledScalarAction_hom_app]
       exact h i.as.unop V u
   · exact fun f ↦ exists_map_labelledScalarAction P f.as.unop
+
+@[simp] theorem scalarDiagramProjection_app_map_scalar (X : C) (V : (p X).FullSubcategory)
+    (u : Γ(S.obj X, ⊤)ˣ) :
+    ((scalarDiagramProjection P).app (O X)).toFunctor.map
+      (labelledScalars (p X) V u).asIso.hom = 𝟙 _ :=
+  (respects_scalarRelation_iff P _).mp (scalarRelation P).respects_projection X V u
 
 /-- A transformation factors through the quotient iff it kills global units
 on every scheme of the diagram. -/
