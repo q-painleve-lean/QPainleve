@@ -1,0 +1,143 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.Algebra.Colimit.Module.Iterate
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+
+/-!
+# Inverting an endomorphism of a module-valued functor
+
+The modules and endomorphisms vary together over the source category.
+All stages of the direct system map naturally into its colimit. A
+transformation commuting with the endomorphisms descends to these colimits.
+-/
+
+public noncomputable section
+
+open CategoryTheory Module.End Module.End.IterateColimit
+
+universe u
+
+namespace CategoryTheory.NatTrans
+
+variable {C R : Type*} [Category* C] [Ring R]
+    {F G H : C ⥤ ModuleCat.{u} R} (τ : F ⟶ F) (σ : G ⟶ G) (ρ : H ⟶ H)
+
+/-- The functor obtained by inverting a natural endomorphism pointwise.
+Its values reduce to iterate colimits so stage representatives can be used directly. -/
+@[expose] def iterateColimit : C ⥤ ModuleCat.{u} R where
+  obj X := ModuleCat.of R (IterateColimit (τ.app X).hom)
+  map {X Y} f := ModuleCat.ofHom (map (τ.app X).hom (τ.app Y).hom (F.map f).hom
+    (congrArg ModuleCat.Hom.hom (τ.naturality f)))
+  map_id X := by
+    apply ModuleCat.hom_ext
+    simp only [F.map_id, ModuleCat.hom_ofHom, ModuleCat.hom_id, map_id]
+  map_comp {X Y Z} f g := by
+    apply ModuleCat.hom_ext
+    simp only [F.map_comp, ModuleCat.hom_ofHom, ModuleCat.hom_comp]
+    exact IterateColimit.map_comp _ (congrArg ModuleCat.Hom.hom (τ.naturality f))
+      _ (congrArg ModuleCat.Hom.hom (τ.naturality g))
+
+theorem iterateColimit_obj (X : C) :
+    τ.iterateColimit.obj X = ModuleCat.of R (IterateColimit (τ.app X).hom) := rfl
+
+theorem iterateColimit_map {X Y : C} (f : X ⟶ Y) :
+    τ.iterateColimit.map f = ModuleCat.ofHom
+      (map (τ.app X).hom (τ.app Y).hom (F.map f).hom
+        (congrArg ModuleCat.Hom.hom (τ.naturality f))) := rfl
+
+@[simp] theorem iterateColimit_map_mk {X Y : C} (f : X ⟶ Y) (n : ℕ) (x : F.obj X) :
+    (τ.iterateColimit.map f).hom (IterateColimit.mk (τ.app X).hom n x) =
+      IterateColimit.mk (τ.app Y).hom n ((F.map f).hom x) :=
+  IterateColimit.map_mk _ (congrArg ModuleCat.Hom.hom (τ.naturality f)) n x
+
+instance [Preadditive C] [F.Additive] : τ.iterateColimit.Additive where
+  map_add {X Y} f g := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro z
+    rw [ModuleCat.hom_add, LinearMap.add_apply]
+    obtain ⟨n, x, rfl⟩ := exists_eq_mk (T := (τ.app X).hom) z
+    rw [iterateColimit_map_mk,
+      iterateColimit_map_mk, iterateColimit_map_mk, F.map_add, ModuleCat.hom_add,
+      LinearMap.add_apply, map_add]
+    rfl
+
+/-- The structure map from the `n`th stage to the localized functor. -/
+def iterateColimitι (n : ℕ) : F ⟶ τ.iterateColimit where
+  app X := ModuleCat.ofHom (IterateColimit.mk (τ.app X).hom n)
+  naturality X Y f := by
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro x
+    exact (τ.iterateColimit_map_mk f n x).symm
+
+@[simp] theorem iterateColimitι_app (n : ℕ) (X : C) :
+    (τ.iterateColimitι n).app X = ModuleCat.ofHom (IterateColimit.mk (τ.app X).hom n) :=
+  (rfl)
+
+@[reassoc (attr := simp)] theorem comp_iterateColimitι_succ (n : ℕ) :
+    τ ≫ τ.iterateColimitι (n + 1) = τ.iterateColimitι n := by
+  ext X x
+  exact mk_succ_apply n x
+
+variable (f : F ⟶ G) (hf : f ≫ σ = τ ≫ f)
+
+/-- A morphism compatible with the endomorphisms induces a map after inversion. -/
+def mapIterateColimit : τ.iterateColimit ⟶ σ.iterateColimit where
+  app X := ModuleCat.ofHom (map (τ.app X).hom (σ.app X).hom (f.app X).hom
+    (congrArg ModuleCat.Hom.hom (congr_app hf X)))
+  naturality X Y g := by
+    dsimp only [iterateColimit]
+    apply ModuleCat.hom_ext
+    ext n x
+    simp only [ModuleCat.hom_ofHom, IterateColimit.map_mk, LinearMap.comp_apply, ModuleCat.hom_comp]
+    exact congrArg (IterateColimit.mk (σ.app Y).hom n)
+      (ConcreteCategory.congr_hom (f.naturality g) x)
+
+theorem mapIterateColimit_app (X : C) :
+    (τ.mapIterateColimit σ f hf).app X = ModuleCat.ofHom
+      (map (τ.app X).hom (σ.app X).hom (f.app X).hom
+        (congrArg ModuleCat.Hom.hom (congr_app hf X))) :=
+  (rfl)
+
+@[simp] theorem mapIterateColimit_app_mk (X : C) (n : ℕ) (x : F.obj X) :
+    ((τ.mapIterateColimit σ f hf).app X).hom (IterateColimit.mk (τ.app X).hom n x) =
+      IterateColimit.mk (σ.app X).hom n ((f.app X).hom x) := by
+  rw [mapIterateColimit_app]
+  exact IterateColimit.map_mk _ (congrArg ModuleCat.Hom.hom (congr_app hf X)) n x
+
+@[reassoc (attr := simp)] theorem iterateColimitι_mapIterateColimit (n : ℕ) :
+    τ.iterateColimitι n ≫ τ.mapIterateColimit σ f hf = f ≫ σ.iterateColimitι n := by
+  ext X x
+  exact τ.mapIterateColimit_app_mk σ f hf X n x
+
+/-- A natural transformation out of the localization is determined by
+its composites with the structure maps. -/
+theorem iterateColimit_hom_ext {α β : τ.iterateColimit ⟶ G}
+    (h : ∀ n : ℕ, τ.iterateColimitι n ≫ α = τ.iterateColimitι n ≫ β) : α = β := by
+  ext X z
+  obtain ⟨n, x, rfl⟩ := exists_eq_mk (T := (τ.app X).hom) z
+  have he := congr_app (h n) X
+  rw [comp_app, comp_app, iterateColimitι_app] at he
+  exact ConcreteCategory.congr_hom he x
+
+@[simp] theorem mapIterateColimit_id :
+    τ.mapIterateColimit τ (𝟙 F) (by simp) = 𝟙 τ.iterateColimit := by
+  apply τ.iterateColimit_hom_ext
+  intro n
+  simp
+
+theorem mapIterateColimit_comp (g : G ⟶ H) (hg : g ≫ ρ = σ ≫ g) :
+    τ.mapIterateColimit ρ (f ≫ g) (by rw [Category.assoc, hg, ← Category.assoc, hf,
+      Category.assoc]) =
+    τ.mapIterateColimit σ f hf ≫ σ.mapIterateColimit ρ g hg := by
+  apply τ.iterateColimit_hom_ext
+  intro n
+  simp
+
+end CategoryTheory.NatTrans
