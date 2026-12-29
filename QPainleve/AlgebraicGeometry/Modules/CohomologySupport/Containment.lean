@@ -85,19 +85,6 @@ theorem cohomologySupportInside_derivedRestrict [HasDerivedCategory.{w'} Y.Modul
     cohomologySupport_derivedRestrict, Hom.coe_preimage, ← Set.preimage_sdiff,
     Scheme.image_preimage_eq_of_isPullback H, Set.preimage_compl]
 
-/-- Simultaneous affine shrinking. Given an affine chart over an affine
-neighborhood of `s` containing the whole fibre support, shrink the base
-to a principal open. Its inverse image inside the chart remains affine
-and contains all the support over the smaller base. -/
-theorem exists_basicOpen_cohomologySupportInside
-    {s : S} {V : S.Opens} (hV : IsAffineOpen V) (hs : s ∈ V)
-    {U : X.Opens} (hU : IsAffineOpen U) (hUV : U ≤ f ⁻¹ᵁ V)
-    (hsU : cohomologySupportInside f K U ∈ 𝓝 s) :
-    ∃ r : Γ(S, V), s ∈ S.basicOpen r ∧ IsAffineOpen (U ⊓ f ⁻¹ᵁ S.basicOpen r) ∧
-      f ⁻¹' (S.basicOpen r : Set S) ∩ cohomologySupport K ⊆ U ⊓ f ⁻¹ᵁ S.basicOpen r := by
-  apply f.exists_basicOpen_of_eventually_preimage_inter_subset hV hs hU hUV
-  exact Filter.mem_of_superset hsU fun _ ht ↦ (mem_cohomologySupportInside f).mp ht
-
 /-- If the support stays in each chart around `x` over a neighborhood of `f x`,
 one can work in arbitrarily small affine charts of both the source and base. -/
 theorem exists_affine_cohomologySupportInside (x : X)
@@ -108,8 +95,9 @@ theorem exists_affine_cohomologySupportInside (x : X)
   obtain ⟨A, hA, hxA, hAV⟩ := exists_isAffineOpen_mem_and_subset hxV
   obtain ⟨W, hW, hxW, hWA⟩ := exists_isAffineOpen_mem_and_subset
     (show x ∈ U ⊓ f ⁻¹ᵁ A from ⟨hxU, hxA⟩)
-  obtain ⟨r, hxr, hWr, hsub⟩ := exists_basicOpen_cohomologySupportInside f hA hxA
-    hW (hWA.trans inf_le_right) (ho W hxW)
+  obtain ⟨r, hxr, hWr, hsub⟩ := f.exists_basicOpen_of_eventually_preimage_inter_subset
+    hA hxA hW (hWA.trans inf_le_right)
+    (Filter.eventually_of_mem (ho W hxW) fun _ ht ↦ (mem_cohomologySupportInside f).mp ht)
   exact ⟨⟨_, hWr⟩, ⟨_, hA.basicOpen r⟩, ⟨hxW, hxr⟩, inf_le_left.trans (hWA.trans inf_le_left),
     (S.basicOpen_le r).trans hAV, inf_le_right, hsub⟩
 

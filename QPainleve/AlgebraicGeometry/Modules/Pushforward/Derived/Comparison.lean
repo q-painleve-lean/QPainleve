@@ -28,14 +28,6 @@ variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCatego
 
 open DerivedCategory.TStructure
 
-/-- The cohomology in the original degree of a single sheaf needs
-neither quasi-coherence nor affineness. -/
-theorem nonempty_homology_totalDirectImage_singleFunctor_iso
-    (M : X.Modules) (n : ℤ) :
-    Nonempty ((homologyFunctor Y.Modules n).obj
-      (f.totalDirectImage.obj ((singleFunctor X.Modules n).obj M)) ≅ (pushforward f).obj M) :=
-  ⟨((pushforward f).rightDerivedFunctorSingleSelfIso n).app M⟩
-
 /-- It suffices to preserve upper cohomological bounds on the subcategory
 supported on the original cohomology support. -/
 theorem nonempty_homology_totalDirectImage_iso_of_support_bounds
@@ -45,19 +37,20 @@ theorem nonempty_homology_totalDirectImage_iso_of_support_bounds
     (n : ℤ) :
     Nonempty ((homologyFunctor Y.Modules n).obj (f.totalDirectImage.obj K) ≅
       (pushforward f).obj ((homologyFunctor X.Modules n).obj K)) := by
-  obtain ⟨hl, -⟩ := (DQCoh X).mem_of_hasInducedTStructure t _
-    (t.triangleLTGE_distinguished (n + 1) K) n (n + 1) rfl
-    (t.isLE_truncLT_obj K _ n) hK inferInstance
+  have hq : homologyIn (isQuasicoherent X) K := (homologyIn_iff _).mpr (DQCoh.mem_iff.mp hK)
+  have hl := homologyIn_truncLE_obj hq n
   let L := (t.truncLT (n + 1)).obj K
   have hlo := t.isLE_truncLT_obj L n (n - 1)
-  have he := ((DQCoh X).mem_of_hasInducedTStructure t _ (t.triangleLTGE_distinguished n L)
-    (n - 1) n (by lia) hlo hl inferInstance).1
+  have he : DQCoh X ((t.truncLT n).obj L) := by
+    simpa only [DQCoh.mem_iff, homologyIn_iff, Triangulated.TStructure.truncLE,
+      sub_add_cancel] using
+      homologyIn_truncLE_obj hl (n - 1)
   obtain ⟨d⟩ := f.totalDirectImage.nonempty_homology_obj_iso_homology_singleFunctor_of_bounds K n
     (by infer_instance)
     (h _ he ((cohomologySupport_truncLT_subset L _).trans
       (cohomologySupport_truncLT_subset K _)) (n - 1) hlo)
-  obtain ⟨e⟩ := f.nonempty_homology_totalDirectImage_singleFunctor_iso
-    ((homologyFunctor X.Modules n).obj K) n
+  let e := ((pushforward f).rightDerivedFunctorSingleSelfIso n).app
+    ((homologyFunctor X.Modules n).obj K)
   exact ⟨d ≪≫ e⟩
 
 end AlgebraicGeometry.Scheme.Hom

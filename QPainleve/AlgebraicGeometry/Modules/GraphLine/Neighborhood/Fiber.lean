@@ -37,8 +37,9 @@ theorem nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_closed_sect
     Nonempty (f.totalDirectImage.obj K ≅ (singleFunctor S.Modules n).obj L.obj) ↔
       ∃! s : SplitEpi f, IsClosedImmersion s.section_ ∧ Nonempty (K ≅
         (singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj)) := by
-  apply f.nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_closed_section_of_affineOpens
-    hK
+  apply
+    nonempty_iso_totalDirectImage_iff_existsUnique_closed_section_of_hasLocallyAffineNeighborhood
+      f hK
   rw [hc.closure_eq]
   exact f.hasLocallyAffineNeighborhood_of_isClosedMap_of_injOn hf hi
 

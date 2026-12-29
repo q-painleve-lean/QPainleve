@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.DirectImage
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.AffineNeighborhood
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Affine.Neighborhood
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Neighborhood.Sheaf
 
 /-! # Closed graph reconstruction from affine neighbourhoods varying with the base -/
@@ -28,7 +28,8 @@ variable {X S : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCatego
 /-- The original direct image line determines the coefficient globally,
 even if the affine neighbourhood of the support exists only locally.
 There is no separatedness assumption on the ambient morphism. -/
-theorem nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_closed_section_of_affineOpens
+theorem
+    nonempty_iso_totalDirectImage_iff_existsUnique_closed_section_of_hasLocallyAffineNeighborhood
     (hK : DQCoh X K) (h : f.HasLocallyAffineNeighborhood (closure (cohomologySupport K)))
     (n : ℤ) (L : InvertibleSheaf S) :
     Nonempty (f.totalDirectImage.obj K ≅ (singleFunctor S.Modules n).obj L.obj) ↔
