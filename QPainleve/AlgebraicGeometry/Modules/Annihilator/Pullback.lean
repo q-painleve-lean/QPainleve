@@ -1,0 +1,68 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.Modules.Annihilator
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.BaseChange
+import TauCeti.AlgebraicGeometry.IdealSheaf.Affine
+import TauCeti.RingTheory.Flat.Annihilator
+
+/-! # Annihilator ideals under pullback -/
+
+public noncomputable section
+
+open CategoryTheory
+
+universe u
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+variable {X Y : Scheme.{u}} (p : Y ⟶ X) (M : X.Modules) [M.IsQuasicoherent]
+    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M, U))
+    (hN : ∀ V : Y.affineOpens, Module.Finite Γ(Y, V) Γ((pullback p).obj M, V))
+
+/-- On affine pairs the annihilator of the pulled module is the annihilator
+of the scalar extension, using the specified map on sections. -/
+theorem annihilator_pullback_ideal (U : X.affineOpens) (V : Y.affineOpens)
+    (h : V.val ≤ p ⁻¹ᵁ U.val) :
+    let := (p.appLE U V h).hom.toAlgebra
+    (((pullback p).obj M).annihilator hN).ideal V =
+      Module.annihilator Γ(Y, V) (TensorProduct Γ(X, U) Γ(Y, V) Γ(M, U)) := by
+  intro
+  rw [annihilator_ideal]
+  let := Module.compHom Γ((pullback p).obj M, V) (p.appLE U V h).hom
+  let := IsScalarTower.of_compHom Γ(X, U) Γ(Y, V) Γ((pullback p).obj M, V)
+  exact
+    (p.isBaseChange_pullbackSectionsLE_appLE M U.property V.property h).equiv.annihilator_eq.symm
+
+/-- Annihilators can only grow after extension of scalars. -/
+theorem comap_annihilator_le :
+    (M.annihilator hM).comap p ≤ ((pullback p).obj M).annihilator hN := by
+  refine IdealSheafData.le_of_iSup_eq_top
+    (fun V : {V : Y.affineOpens // ∃ U : X.affineOpens, V.val ≤ p ⁻¹ᵁ U.val} ↦ V.val)
+    p.iSup_affineOpens_le_preimage_eq_top ?_
+  rintro ⟨V, U, h⟩
+  let := (p.appLE U V h).hom.toAlgebra
+  rw [IdealSheafData.ideal_comap_of_le _ p U V h, M.annihilator_ideal,
+    annihilator_pullback_ideal p M hN U V h]
+  exact TauCeti.annihilator_map_le_baseChange
+
+/-- Flat pullback preserves the annihilator of a finite type
+quasi-coherent module without any finite presentation assumption. -/
+theorem annihilator_pullback_of_flat [Flat p] :
+    ((pullback p).obj M).annihilator hN = (M.annihilator hM).comap p := by
+  refine IdealSheafData.ext_of_iSup_eq_top
+    (fun V : {V : Y.affineOpens // ∃ U : X.affineOpens, V.val ≤ p ⁻¹ᵁ U.val} ↦ V.val)
+    p.iSup_affineOpens_le_preimage_eq_top ?_
+  rintro ⟨V, U, h⟩
+  let := (p.appLE U V h).hom.toAlgebra
+  have : Module.Flat Γ(X, U) Γ(Y, V) := p.flat_appLE U.property V.property h
+  have := hM U
+  rw [IdealSheafData.ideal_comap_of_le _ p U V h, M.annihilator_ideal,
+    annihilator_pullback_ideal p M hN U V h]
+  exact TauCeti.annihilator_flat_baseChange
+
+end AlgebraicGeometry.Scheme.Modules

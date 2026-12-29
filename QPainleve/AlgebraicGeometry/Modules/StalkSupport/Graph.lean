@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Geometric
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.GeometricFiber
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.ContinuousSection
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Singleton
@@ -70,10 +71,7 @@ assert that the support is already isomorphic to the base. -/
 theorem finite_support_of_geometric_graph_lines
     (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
     [IsProper ((M.annihilator hM).subschemeι ≫ f)]
-    (h : ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
-      ∃ (σ : SplitEpi (Limits.pullback.snd f g)) (L : InvertibleSheaf (Spec (.of K))),
-        Nonempty ((pullback (Limits.pullback.fst f g)).obj M ≅
-          (pushforward σ.section_).obj L.obj)) :
+    (h : M.HasGeometricGraphLines f) :
     IsFinite ((M.annihilator hM).subschemeι ≫ f) ∧
       IsUniversalHomeomorphism ((M.annihilator hM).subschemeι ≫ f) := by
   have := isFiniteType_of_finite_sections M fun U hU ↦ hM ⟨U, hU⟩

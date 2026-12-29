@@ -1,0 +1,78 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.ClosedImmersion
+public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Containment
+import TauCeti.AlgebraicGeometry.Pullback.Carrier
+
+/-!
+# Relative generator bounds
+For a family of finite type modules, the locus in the base on which
+the fibre has at most n generators locally is open when the support is
+closed over the base. This does not require the ambient morphism to be proper.
+-/
+
+public noncomputable section
+
+open CategoryTheory
+
+universe u
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+variable {X S Y T Z : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
+    (f : X ⟶ S) (n : ℕ)
+
+/-- The base points over which the generator bound holds everywhere. -/
+def relativeGeneratorLocus : Set S := M.supportInside f (M.generatorLocus n)
+
+/-- Equivalently, the bound holds at every point of the entire fibre. -/
+theorem subset_relativeGeneratorLocus_iff (V : Set S) :
+    V ⊆ M.relativeGeneratorLocus f n ↔ f ⁻¹' V ⊆ M.generatorLocus n := by
+  rw [relativeGeneratorLocus, subset_supportInside_iff]
+  refine ⟨fun h x hx ↦ ?_, fun h _ hx ↦ h hx.1⟩
+  by_contra hn
+  exact hn (h ⟨hx, M.mem_stalkSupport_of_notMem_generatorLocus hn⟩)
+
+/-- A support model whose projection is closed suffices for openness. -/
+theorem isOpen_relativeGeneratorLocus (i : Z ⟶ X) (h : Set.range i = M.stalkSupport)
+    (hi : IsClosedMap (i ≫ f)) : IsOpen (M.relativeGeneratorLocus f n) :=
+  M.isOpen_supportInside f i h hi _
+
+variable {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
+
+include H in
+/-- The relative generator locus commutes with arbitrary base change. -/
+theorem relativeGeneratorLocus_of_isPullback :
+    ((pullback p).obj M).relativeGeneratorLocus q n = g ⁻¹' M.relativeGeneratorLocus f n := by
+  rw [relativeGeneratorLocus, relativeGeneratorLocus, generatorLocus_pullback,
+    M.supportInside_of_isPullback f H]
+
+include H in
+/-- Pullback along a test family detects factorization through the locus. -/
+theorem range_subset_relativeGeneratorLocus_iff :
+    Set.range g ⊆ M.relativeGeneratorLocus f n ↔
+      ((pullback p).obj M).generatorLocus n = ⊤ := by
+  rw [subset_relativeGeneratorLocus_iff, ← Scheme.Pullback.range_fst_of_isPullback H,
+    generatorLocus_pullback, Scheme.Hom.preimage_eq_top_iff_range_subset]
+
+/-- A global bound is equivalent to the same bound on all geometric fibres
+of any given morphism. -/
+theorem generatorLocus_eq_top_iff_geometric_fibres :
+    M.generatorLocus n = ⊤ ↔
+      ∀ (K : Type u) [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ S),
+        ((pullback (Limits.pullback.fst f x)).obj M).generatorLocus n = ⊤ := by
+  refine ⟨fun h K _ _ x ↦ ?_, fun h ↦ ?_⟩
+  · rw [generatorLocus_pullback, h, Hom.preimage_top]
+  · have hc : Set.univ ⊆ M.relativeGeneratorLocus f n := by
+      intro s _
+      let x := S.fromSpecAlgebraicClosure s
+      exact (M.range_subset_relativeGeneratorLocus_iff f n (IsPullback.of_hasPullback f x)).mpr
+        (h _ x) ⟨default, S.fromSpecAlgebraicClosure_apply s _⟩
+    exact top_le_iff.mp ((M.subset_relativeGeneratorLocus_iff f n Set.univ).mp hc)
+
+end AlgebraicGeometry.Scheme.Modules
