@@ -9,10 +9,10 @@ public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Determinant
 public import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.EulerCharacteristic
 public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection.Cartier
 import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Zero
+import QPainleve.AlgebraicGeometry.IntersectionNumber.ConnectedComponents
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
+import QPainleve.AlgebraicGeometry.LineBundle.EulerCharacteristic
 import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Dual
-import TauCeti.AlgebraicGeometry.Cohomology.ConnectedComponents.Basic
-import TauCeti.AlgebraicGeometry.Modules.Restriction.FinitePresentation
 import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
 
 /-!
@@ -168,14 +168,6 @@ private theorem eulerPairingBelow_pushforward_eq_of_mem_connectedComponent
       isPreconnected_connectedComponent (hi c d) mem_connectedComponent
 
 omit hC in
-private theorem finite_cohomology_restrict_component [LocallyConnectedSpace C]
-    (M : C.Modules) [M.IsFinitePresentation] (j : ℕ) (D : ConnectedComponents C) :
-    FiniteDimensional k (Cohomology ((restrictFunctor (Scheme.Opens.ι D.opens)).obj M) j) := by
-  have : IsProper ((Scheme.Opens.toScheme D.opens) ↘ Spec (.of k)) :=
-    inferInstanceAs (IsProper (Scheme.Opens.ι D.opens ≫ (C ↘ Spec (.of k))))
-  exact finite_cohomology_of_isProper k (M.restrict (Scheme.Opens.ι D.opens)) j
-
-omit hC in
 private theorem eulerPairingBelow_pushforward_eq_sum_connectedComponents
     [LocallyConnectedSpace C] [Fintype (ConnectedComponents C)]
     (h : isStrictlyPerfect X K) (L : InvertibleSheaf C) (b : ℕ) :
@@ -198,34 +190,10 @@ private theorem eulerPairingBelow_pushforward_eq_sum_connectedComponents
       whiskerRightIso ((pullbackComp (Scheme.Opens.ι D.opens) i).app E.obj) _
   rw [eulerCharBelow_tensor_pushforward_eq_pullback_tensor k i E L.obj b,
     eulerCharBelow_eq_sum_connectedComponents k M b
-      (fun j _ ↦ finite_cohomology_restrict_component k M j), Finset.mul_sum]
+      (fun j _ ↦ finite_cohomology_restrict_connectedComponent k M j), Finset.mul_sum]
   refine Finset.sum_congr rfl fun D _ ↦ ?_
   rw [eulerCharBelow_tensor_pushforward_eq_pullback_tensor k (Scheme.Opens.ι D.opens ≫ i) E,
     eulerCharBelow_congr k (e D)]
-
-omit hC in
-private theorem eulerCharBelow_line_eq_sum [LocallyConnectedSpace C]
-    [Fintype (ConnectedComponents C)] (L : InvertibleSheaf C) :
-    eulerCharBelow k C L.obj 2 = ∑ D : ConnectedComponents C,
-      eulerCharBelow k _ ((InvertibleSheaf.pullback (Scheme.Opens.ι D.opens)).obj L).obj 2 := by
-  have e (D : ConnectedComponents C) :=
-    (restrictFunctorIsoPullback (Scheme.Opens.ι D.opens)).app L.obj
-  rw [eulerCharBelow_eq_sum_connectedComponents k L.obj 2]
-  · exact Finset.sum_congr rfl fun D _ ↦ eulerCharBelow_congr k (e D) _
-  · exact fun j _ ↦ finite_cohomology_restrict_component k L.obj j
-
-omit hC [X.Over (Spec (.of k))] [IsAffineHom i] [i.IsOver (Spec (.of k))] in
-private theorem intersectionNumber_eq_sum [LocallyConnectedSpace C]
-    [Fintype (ConnectedComponents C)] (a : LineBundleClass X) :
-    intersectionNumber k i a = ∑ D : ConnectedComponents C,
-      intersectionNumber k (Scheme.Opens.ι D.opens ≫ i) a := by
-  simp only [← intersectionNumber_pullback k (Scheme.Opens.ι _) i, intersectionNumber_def k i]
-  obtain ⟨L, hL⟩ := mk_surjective (LineBundleClass.pullback i a)
-  rw [← hL, eulerDegree_mk, InvertibleSheaf.eulerDegree_def,
-    eulerCharBelow_line_eq_sum k L, eulerCharBelow_line_eq_sum k (InvertibleSheaf.trivial C),
-    ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun D _ ↦
-    (intersectionNumber_mk_eq_eulerCharBelow_sub k (Scheme.Opens.ι D.opens) L).symm
 
 private theorem eulerPairingBelow_pushforward_eq_sum_sub [LocallyConnectedSpace C]
     [Fintype (ConnectedComponents C)] (h : isStrictlyPerfect X K) (L : InvertibleSheaf C) :
@@ -235,7 +203,7 @@ private theorem eulerPairingBelow_pushforward_eq_sum_sub [LocallyConnectedSpace 
           eulerCharBelow k _ ((InvertibleSheaf.pullback (Scheme.Opens.ι D.opens)).obj L).obj 2) -
         intersectionNumber k i h.determinantClass := by
   rw [h.eulerPairingBelow_pushforward_eq_sum_connectedComponents k i,
-    intersectionNumber_eq_sum k i, ← Finset.sum_sub_distrib]
+    intersectionNumber_eq_sum_connectedComponents k i, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun D _ ↦ ?_
   have : IsProper ((Scheme.Opens.toScheme D.opens) ↘ Spec (.of k)) :=
     inferInstanceAs (IsProper (Scheme.Opens.ι D.opens ≫ (C ↘ Spec (.of k))))
@@ -257,8 +225,8 @@ theorem eulerPairingBelow_pushforward_eq (h : isStrictlyPerfect X K) (L : Invert
         intersectionNumber k i h.determinantClass := by
   have : IsNoetherian C := isNoetherian_of_finiteType (C ↘ Spec (.of k))
   let := Fintype.ofFinite (ConnectedComponents C)
-  rw [h.eulerPairingBelow_pushforward_eq_sum_sub k hC i, eulerCharBelow_line_eq_sum k L,
-    Finset.mul_sum]
+  rw [h.eulerPairingBelow_pushforward_eq_sum_sub k hC i,
+    L.eulerCharBelow_eq_sum_connectedComponents k 2, Finset.mul_sum]
   simp only [hr]
 
 /-- At cutoff two the pairing with a line pushed forward from a proper curve
