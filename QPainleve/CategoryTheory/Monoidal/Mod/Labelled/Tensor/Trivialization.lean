@@ -23,40 +23,7 @@ variable {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C]
     [MonoidalCategory D] (F : C ⥤ D) [F.Monoidal] {A : C} [MonObj A]
     {L : C} (e : F.obj L ≅ 𝟙_ D)
 
-/-- A trivialization after applying the functor induces a linear
-isomorphism for the transported algebra. -/
-def mapModUntwist (M : Mod C A) :
-    (F.mapMod A).obj (M.tensorLeft.obj L) ≅ (F.mapMod A).obj M :=
-  (F.mapModTensorIso M L).symm ≪≫ ((F.mapMod A).obj M).tensorLeft.mapIso e ≪≫
-    ((F.mapMod A).obj M).tensorLeftUnitIso
-
-@[simp] theorem mapModUntwist_hom_hom (M : Mod C A) :
-    (F.mapModUntwist e M).hom.hom =
-      OplaxMonoidal.δ F M.X L ≫ F.obj M.X ◁ e.hom ≫ (ρ_ (F.obj M.X)).hom := by
-  simp only [mapModUntwist, Iso.trans_hom, Iso.symm_hom, Mod.comp_hom', mapModTensorIso_inv_hom,
-    Mod.tensorLeftUnitIso_hom_hom]
-  rfl
-
-open Limits
-
-variable [HasImages C] [HasImages D] [F.PreservesImageSubobjects]
-
-/-- All image steps agree under the induced isomorphism. -/
-theorem mapModUntwist_step (M : Mod C A) (U : Subobject M.X) :
-    Subobject.mapIsoToOrderIso (id (α := F.obj (M.X ⊗ L) ≅ F.obj M.X)
-      ((Mod.forget (F.obj A)).mapIso (F.mapModUntwist e M)))
-      (imageSubobject (F.map (imageSubobject ((tensorRight L).map U.arrow)).arrow)) =
-        imageSubobject (F.map U.arrow) := by
-  rw [Functor.PreservesImageSubobjects.map_image_arrow]
-  let d (N : C) : F.obj (N ⊗ L) ≅ F.obj N :=
-    (Monoidal.μIso F N L).symm ≪≫ (tensorLeft (F.obj N)).mapIso e ≪≫ ρ_ _
-  refine Subobject.map_imageSubobject_of_iso (d U) _ ?_
-  dsimp only [_root_.id]
-  erw [mapIso_hom, Mod.forget_map, mapModUntwist_hom_hom]
-  change (OplaxMonoidal.δ F _ _ ≫ _ ◁ e.hom ≫ (ρ_ _).hom) ≫ F.map U.arrow =
-    F.map (U.arrow ▷ L) ≫ _
-  rw [Category.assoc, Category.assoc, ← rightUnitor_naturality, whisker_exchange_assoc,
-    OplaxMonoidal.δ_natural_left_assoc]
+variable [Limits.HasImages C] [Limits.HasImages D] [F.PreservesImageSubobjects]
 
 /-- On the labelled groupoids a trivialized twist becomes isomorphic
 to the untwisted module, including the prescribed steps. -/

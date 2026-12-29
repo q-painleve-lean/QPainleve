@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Rank
-import QPainleve.AlgebraicGeometry.VectorBundle.Tensor
+public import QPainleve.AlgebraicGeometry.VectorBundle.Tensor
 
 /-! # Tensoring a diagonal presentation with a line -/
 
@@ -22,19 +22,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {Y : Scheme.{u}} (L : InvertibleSheaf Y) {M : Y.Modules}
-
-/-- Twisting preserves and reflects every prescribed vector bundle rank. -/
-theorem isVectorBundleOfRank_tensor_line_iff {r : ℕ} :
-    isVectorBundleOfRank Y r (M ⊗ L.obj) ↔ isVectorBundleOfRank Y r M := by
-  have ht (K : InvertibleSheaf Y) {N : Y.Modules} (h : isVectorBundleOfRank Y r N) :
-      isVectorBundleOfRank Y r (N ⊗ K.obj) := by
-    have hk : isVectorBundleOfRank Y 1 K.obj := by
-      rw [isVectorBundleOfRank_one]
-      exact K.property
-    simpa only [mul_one] using isVectorBundleOfRank_tensor h hk
-  refine ⟨fun h ↦ ?_, ht L⟩
-  exact (isVectorBundleOfRank Y r).prop_of_iso
-    ((α_ M L.obj L.dual.obj) ≪≫ (tensorLeft M).mapIso L.evaluationDualIso ≪≫ ρ_ M) (ht L.dual h)
 
 variable {I : Type*} [Finite I] (U : I → Subobject M)
 

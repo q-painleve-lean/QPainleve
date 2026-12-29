@@ -50,6 +50,7 @@ theorem IsStableOrdered.tensor_line {M : RayDiagram n A} (h : IsStableOrdered j 
 label and arrow as its underlying ordered autoequivalence. -/
 abbrev StableOrdered.tensorLineEquivalence :
     StableOrdered j w b t d ≌ StableOrdered j w b t d :=
-  Modules.tensorLineEquivalence L (IsStableOrdered j w b t d) (fun K _ h ↦ h.tensor_line K)
+  Modules.tensorLineEquivalence L (IsStableOrdered j w b t d)
+    (fun _ h ↦ h.tensor_line L) (fun _ h ↦ h.tensor_line L.dual)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

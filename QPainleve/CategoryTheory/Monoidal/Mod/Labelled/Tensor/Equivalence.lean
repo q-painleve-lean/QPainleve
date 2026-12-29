@@ -45,17 +45,22 @@ def tensorByCancelIso : tensorBy (I := I) (G := G) (A := A) L ⋙ tensorBy K ≅
 
 end
 
+/-- Tensoring by an invertible factor preserves image subobjects. -/
+theorem preservesImageSubobjects_tensorRight_of_iso
+    (e : L ⊗ K ≅ 𝟙_ C) (d : K ⊗ L ≅ 𝟙_ C) :
+    (R L).PreservesImageSubobjects := by
+  have : (R L).IsEquivalence := by
+    rw [← tensorRightEquivalenceOfIso_functor e d]
+    infer_instance
+  infer_instance
+
 variable (e : L ⊗ K ≅ 𝟙_ C) (d : K ⊗ L ≅ 𝟙_ C)
 
 /-- Tensoring by an invertible object is an equivalence on labelled
 modules with inverse given by the chosen inverse tensor factor. -/
-@[expose] def tensorByEquivalence : F ≌ F := by
-  have : (R L).IsEquivalence := by
-    rw [← tensorRightEquivalenceOfIso_functor e d]
-    infer_instance
-  have : (R K).IsEquivalence := by
-    rw [← tensorRightEquivalenceOfIso_inverse e d]
-    infer_instance
+def tensorByEquivalence : F ≌ F := by
+  have := preservesImageSubobjects_tensorRight_of_iso e d
+  have := preservesImageSubobjects_tensorRight_of_iso d e
   exact Equivalence.mk (tensorBy L) (tensorBy K) (tensorByCancelIso e).symm (tensorByCancelIso d)
 
 @[simp] theorem tensorByEquivalence_functor :
@@ -63,5 +68,41 @@ modules with inverse given by the chosen inverse tensor factor. -/
 
 @[simp] theorem tensorByEquivalence_inverse :
     (tensorByEquivalence (A := A) (I := I) (G := G) e d).inverse = tensorBy K := by rfl
+
+@[simp] theorem tensorByEquivalence_counitIso_hom_app (M : F) :
+    (tensorByEquivalence e d).counitIso.hom.app M =
+      letI := preservesImageSubobjects_tensorRight_of_iso e d
+      eqToHom (by rw [tensorByEquivalence_inverse, tensorByEquivalence_functor]) ≫
+        (tensorByCancelIso (A := A) (I := I) (G := G) d).hom.app M := by
+  simp only [tensorByEquivalence, Equivalence.mk]
+  erw [eqToHom_refl, Category.id_comp]
+
+@[simp] theorem tensorByEquivalence_counitIso_inv_app (M : F) :
+    (tensorByEquivalence e d).counitIso.inv.app M =
+      letI := preservesImageSubobjects_tensorRight_of_iso e d
+      (tensorByCancelIso (A := A) (I := I) (G := G) d).inv.app M ≫
+        eqToHom (by rw [tensorByEquivalence_inverse, tensorByEquivalence_functor]) := by
+  simp only [tensorByEquivalence, Equivalence.mk]
+  erw [eqToHom_refl, Category.comp_id]
+
+@[simp] theorem tensorByEquivalence_unitIso_hom_app (M : F) :
+    (tensorByEquivalence e d).unitIso.hom.app M =
+      letI := preservesImageSubobjects_tensorRight_of_iso e d
+      letI := preservesImageSubobjects_tensorRight_of_iso d e
+      (Equivalence.adjointifyη (tensorByCancelIso (A := A) (I := I) (G := G) e).symm
+        (tensorByCancelIso d)).hom.app M ≫
+          eqToHom (by rw [tensorByEquivalence_inverse, tensorByEquivalence_functor]) := by
+  simp only [tensorByEquivalence, Equivalence.mk]
+  erw [eqToHom_refl, Category.comp_id]
+
+@[simp] theorem tensorByEquivalence_unitIso_inv_app (M : F) :
+    (tensorByEquivalence e d).unitIso.inv.app M =
+      letI := preservesImageSubobjects_tensorRight_of_iso e d
+      letI := preservesImageSubobjects_tensorRight_of_iso d e
+      eqToHom (by rw [tensorByEquivalence_inverse, tensorByEquivalence_functor]) ≫
+        (Equivalence.adjointifyη (tensorByCancelIso (A := A) (I := I) (G := G) e).symm
+          (tensorByCancelIso d)).inv.app M := by
+  simp only [tensorByEquivalence, Equivalence.mk]
+  erw [eqToHom_refl, Category.id_comp]
 
 end CategoryTheory.Mod.Labelled

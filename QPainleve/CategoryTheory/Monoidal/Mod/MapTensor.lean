@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.Subobject.Image
 public import TauCeti.CategoryTheory.Monoidal.Mod.Action
 public import TauCeti.CategoryTheory.Monoidal.Mod.Map
 
@@ -42,5 +43,40 @@ def mapModTensorIso (M : Mod C A) (L : C) :
     (F.mapModTensorIso M L).inv.hom = Functor.OplaxMonoidal.δ F M.X L := by
   erw [mapModTensorIso, Mod.mkIso_inv_hom]
   rfl
+
+variable {L : C} (e : F.obj L ≅ 𝟙_ D)
+
+/-- A trivialization after applying the functor induces a linear
+isomorphism for the transported algebra. -/
+def mapModUntwist (M : Mod C A) :
+    (F.mapMod A).obj (M.tensorLeft.obj L) ≅ (F.mapMod A).obj M :=
+  (F.mapModTensorIso M L).symm ≪≫ ((F.mapMod A).obj M).tensorLeft.mapIso e ≪≫
+    ((F.mapMod A).obj M).tensorLeftUnitIso
+
+@[simp] theorem mapModUntwist_hom_hom (M : Mod C A) :
+    (F.mapModUntwist e M).hom.hom =
+      OplaxMonoidal.δ F M.X L ≫ F.obj M.X ◁ e.hom ≫ (ρ_ (F.obj M.X)).hom := by
+  simp only [mapModUntwist, Iso.trans_hom, Iso.symm_hom, Mod.comp_hom', mapModTensorIso_inv_hom,
+    Mod.tensorLeftUnitIso_hom_hom]
+  rfl
+
+open Limits
+
+variable [HasImages C] [HasImages D] [F.PreservesImageSubobjects]
+
+/-- All image steps agree under the induced isomorphism. -/
+theorem mapModUntwist_step (M : Mod C A) (U : Subobject M.X) :
+    Subobject.mapIsoToOrderIso (id (α := F.obj (M.X ⊗ L) ≅ F.obj M.X)
+      ((Mod.forget (F.obj A)).mapIso (F.mapModUntwist e M)))
+      (imageSubobject (F.map (imageSubobject ((tensorRight L).map U.arrow)).arrow)) =
+        imageSubobject (F.map U.arrow) := by
+  rw [Functor.PreservesImageSubobjects.map_image_arrow]
+  let d := (Monoidal.commTensorRight F L).symm ≪≫
+    isoWhiskerLeft F ((tensoringRight D).mapIso e) ≪≫ isoWhiskerLeft F (rightUnitorNatIso D)
+  have h : (Mod.forget (F.obj A)).mapIso (F.mapModUntwist e M) = d.app M.X :=
+    Iso.ext (mapModUntwist_hom_hom F e M)
+  dsimp only [_root_.id]
+  rw [h]
+  exact Subobject.map_imageSubobject_of_natIso d U.arrow
 
 end CategoryTheory.Functor

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Tensor.Basic
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Window.Functor
-import QPainleve.CategoryTheory.Subobject.InfEquivalence
+import QPainleve.CategoryTheory.Subobject.Inf.Equivalence
 
 /-! # Tensoring commutes with the intersection of labelled steps -/
 
@@ -29,15 +29,47 @@ local notation "R" => MonoidalCategory.tensorRight
 variable [WellPowered.{v} C] [HasWidePullbacks.{v} C]
     (t : I → G) (L : C) [(R L).IsEquivalence]
 
+section
+
+variable {J : Type*} (p : J → I) (q : J → G)
+
+/-- Tensoring by an invertible factor preserves a common intersection
+of any selected steps, even if labels repeat or are omitted. -/
+theorem tensorBy_iInf_step (M : F) :
+    (⨅ j, ((tensorBy L).obj M).step (p j) (q j)) =
+      Subobject.mk ((R L).map (⨅ j, M.step (p j) (q j)).arrow) := by
+  change (⨅ j, imageSubobject ((R L).map (M.step (p j) (q j)).arrow)) = _
+  simp only [imageSubobject_mono]
+  exact (Functor.mk_map_iInf_arrow_of_equivalence.{v, v} (R L)
+    (fun j ↦ M.step (p j) (q j))).symm
+
+/-- Compare the tensor product of selected steps' intersection with the
+intersection of their twists. -/
+def iInfStepTensorIso (M : F) :
+    (R L).obj (⨅ j, M.step (p j) (q j) : Subobject M.W.X) ≅
+      (⨅ j, ((tensorBy L).obj M).step (p j) (q j) :
+        Subobject ((tensorBy L).obj M).W.X) :=
+  Subobject.isoOfMkEq ((R L).map (⨅ j, M.step (p j) (q j)).arrow) _
+    (tensorBy_iInf_step L p q M).symm
+
+@[reassoc (attr := simp)] theorem iInfStepTensorIso_hom_arrow (M : F) :
+    (iInfStepTensorIso L p q M).hom ≫ (⨅ j, ((tensorBy L).obj M).step (p j) (q j)).arrow =
+      (⨅ j, M.step (p j) (q j)).arrow ▷ L :=
+  Subobject.ofMkLE_arrow (tensorBy_iInf_step L p q M).ge
+
+@[reassoc (attr := simp)] theorem iInfStepTensorIso_inv_arrow (M : F) :
+    (iInfStepTensorIso L p q M).inv ≫ (⨅ j, M.step (p j) (q j)).arrow ▷ L =
+      (⨅ j, ((tensorBy L).obj M).step (p j) (q j)).arrow := by
+  erw [← iInfStepTensorIso_hom_arrow, Iso.inv_hom_id_assoc]
+
+end
+
 /-- An invertible tensor factor preserves the recomputed window, even
 for an infinite set of labels. -/
 theorem tensorBy_window (M : F) :
     window ((tensorBy L).obj M) t = Subobject.mk ((R L).map (window M t).arrow) := by
   rw [window_eq_iInf, window_eq_iInf]
-  change (⨅ i, imageSubobject ((R L).map (M.step i (t i)).arrow)) = _
-  simp only [imageSubobject_mono]
-  exact (Functor.mk_map_iInf_arrow_of_equivalence.{v, v} (R L)
-    (fun i ↦ M.step i (t i))).symm
+  exact tensorBy_iInf_step L _root_.id t M
 
 /-- Identify the tensor product of the window with the window of
 the tensor product by its inclusion into the ambient module. -/
@@ -49,6 +81,11 @@ def windowTensorIso (M : F) :
     (windowTensorIso t L M).hom ≫ (window ((tensorBy L).obj M) t).arrow =
       (window M t).arrow ▷ L := by
   exact Subobject.ofMkLE_arrow (tensorBy_window t L M).ge
+
+@[reassoc (attr := simp)] theorem windowTensorIso_inv_arrow (M : F) :
+    (windowTensorIso t L M).inv ≫ (window M t).arrow ▷ L =
+      (window ((tensorBy L).obj M) t).arrow :=
+  by erw [← windowTensorIso_hom_arrow, Iso.inv_hom_id_assoc]
 
 /-- The window comparison is natural in isomorphisms of labelled modules. -/
 @[reassoc] theorem windowTensorIso_naturality {M N : F} (a : M ⟶ N) :
@@ -81,10 +118,17 @@ def windowFunctorTensorIso : windowFunctor (A := A) t ⋙ R L ≅ tensorBy L ⋙
     eqToHom_map, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   erw [windowTensorIso_naturality_assoc]
 
-theorem windowFunctorTensorIso_hom_app (M : F) :
+@[simp] theorem windowFunctorTensorIso_hom_app (M : F) :
     (windowFunctorTensorIso t L).hom.app M =
       (R L).map (eqToHom (windowFunctor_obj t M)) ≫
         (windowTensorIso t L M).hom ≫ eqToHom (windowFunctor_obj t ((tensorBy L).obj M)).symm := by
   rfl
+
+@[simp] theorem windowFunctorTensorIso_inv_app (M : F) :
+    (windowFunctorTensorIso t L).inv.app M =
+      eqToHom (windowFunctor_obj t ((tensorBy L).obj M)) ≫
+        (windowTensorIso t L M).inv ≫ (R L).map (eqToHom (windowFunctor_obj t M).symm) := by
+  simp only [windowFunctorTensorIso, NatIso.ofComponents_inv_app, Iso.trans_inv,
+    Iso.symm_inv, eqToIso.hom, Functor.mapIso_inv, eqToIso.inv, Category.assoc]
 
 end CategoryTheory.Mod.Labelled

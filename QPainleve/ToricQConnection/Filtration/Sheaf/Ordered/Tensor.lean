@@ -65,6 +65,7 @@ theorem IsOrdered.tensor_line {M : RayDiagram n A} (h : IsOrdered j w b t d M) :
 
 /-- Line twist on ordered modules without any index hypothesis. -/
 abbrev Ordered.tensorLineEquivalence : Ordered j w b t d ≌ Ordered j w b t d :=
-  Modules.tensorLineEquivalence L (IsOrdered j w b t d) (fun K _ h ↦ h.tensor_line K)
+  Modules.tensorLineEquivalence L (IsOrdered j w b t d)
+    (fun _ h ↦ h.tensor_line L) (fun _ h ↦ h.tensor_line L.dual)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

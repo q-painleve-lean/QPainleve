@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.Geometric
 public import TauCeti.AlgebraicGeometry.LineBundle.Monoidal
 import TauCeti.AlgebraicGeometry.LineBundle.Affine.Basic
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Monoidal.Basic
-public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Tensor.Trivialization
+public import QPainleve.CategoryTheory.Monoidal.Mod.MapTensor
 
 /-! # Geometric index stability is invariant under tensoring by a line -/
 
