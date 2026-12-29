@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.GlobalSections.Basic
+public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.SingleDegree
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived
 
 /-! # Recovering the line on a graph from derived global sections -/
 

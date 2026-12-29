@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Equivalence
-public import QPainleve.Algebra.Homology.DerivedCategory.Single.Fiber
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Single.Kernel
 
 /-! # The single-degree criterion for the fibre of a module map -/
 
@@ -17,30 +17,6 @@ open TauCeti CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 universe u w
 
 namespace DerivedCategory
-
-section
-
-variable {R : Type*} [Ring R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    {A B : ModuleCat.{u} R} (u : A ⟶ B) (d : ℤ)
-    {U : DerivedCategory (ModuleCat.{u} R)} {f : U ⟶ (singleFunctor _ d).obj A}
-    {δ : (singleFunctor _ d).obj B ⟶ U⟦(1 : ℤ)⟧}
-    (hT : Triangle.mk f ((singleFunctor _ d).map u) δ ∈ distTriang _)
-
-/-- Cohomology in degree `d` identifies canonically with the linear kernel. -/
-def homologyFiberSingleFunctorMapIsoKer :
-    (homologyFunctor _ d).obj U ≅ ModuleCat.of R (LinearMap.ker u.hom) :=
-  homologyFiberSingleFunctorMapIsoKernel u d hT ≪≫ ModuleCat.kernelIsoKer u
-
-/-- Composing the comparison with the linear inclusion gives the map from the fibre. -/
-@[reassoc (attr := simp)]
-theorem homologyFiberSingleFunctorMapIsoKer_hom_subtype :
-    (homologyFiberSingleFunctorMapIsoKer u d hT).hom ≫ ModuleCat.ofHom u.hom.ker.subtype =
-      (homologyFunctor _ d).map f ≫ (singleFunctorCompHomologyFunctorIso _ d).hom.app A := by
-  simp [homologyFiberSingleFunctorMapIsoKer]
-
-end
-
-section
 
 variable {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     {A B : ModuleCat.{u} R} (u : A ⟶ B) (d : ℤ)
@@ -60,7 +36,5 @@ theorem singleDegreeProperty_fiber_singleFunctor_map_iff (r : ℕ) :
     ModuleCat.epi_iff_surjective]
   exact and_congr_right fun _ ↦ ObjectProperty.prop_iff_of_iso _
     (homologyFiberSingleFunctorMapIsoKer u d hT)
-
-end
 
 end DerivedCategory

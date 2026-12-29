@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Gluing
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Comparison
-public import QPainleve.LinearAlgebra.Quotient.Diagonal.Gluing
 
 /-! # The common intersection of an ordinary diagram via its gluing fibre -/
 
@@ -18,40 +17,6 @@ open CategoryTheory DerivedCategory LinearMap Function TauCeti
 universe u v v'
 
 namespace CategoryTheory.Functor.IsGluingFiber
-
-section
-
-variable {J R : Type*} [Category* J] [Ring R]
-    [HasDerivedCategory.{v} (J ⥤ ModuleCat.{u} R)] [HasDerivedCategory.{v'} (ModuleCat.{u} R)]
-    {ι : Type u} {w : J} {j : ι → J} {p : ∀ i, j i ⟶ w}
-    {X : J ⥤ ModuleCat.{u} R} {U : DerivedCategory (ModuleCat.{u} R)}
-    (h : X.IsGluingFiber p U)
-
-local notation "ev" => evaluation J (ModuleCat R)
-local notation "Γ" => NatTrans.gluingDifference (fun i ↦ Functor.map (ev) (p i))
-local notation "edge" => fun i ↦ ModuleCat.Hom.hom (Functor.map X (p i))
-local notation "G" => gluingDifference (edge)
-local notation "V" => ⨅ i, LinearMap.range ((edge) i)
-
-include h
-
-/-- Degree zero of any gluing fibre recovers the kernel of the gluing map. -/
-theorem nonempty_homologyIsoKer :
-    Nonempty ((homologyFunctor _ 0).obj U ≅ ModuleCat.of R (ker (G))) := by
-  obtain ⟨_, _, hT⟩ := (X.isGluingFiber_iff p U).mp h
-  have e := (Γ).homologyFiberMapDerivedCategoryAppIsoKer X 0 hT
-  have he : ((Γ).app X).hom = (G) := NatTrans.gluingDifference_app_hom _ _
-  rw [he] at e
-  exact ⟨e⟩
-
-/-- For injective edges, projection to the distinguished vertex identifies
-degree zero of the fibre with the common intersection. -/
-theorem nonempty_homologyIsoIInf (hp : ∀ i, Function.Injective (X.map (p i)).hom) :
-    Nonempty ((homologyFunctor _ 0).obj U ≅ ModuleCat.of R ↥(V)) := by
-  obtain ⟨e⟩ := h.nonempty_homologyIsoKer
-  exact ⟨e ≪≫ (kerGluingDifferenceEquivIInf (edge) hp).toModuleIso⟩
-
-end
 
 variable {J : Type*} [Category* J] {R : Type u} [CommRing R]
     [HasDerivedCategory.{v} (J ⥤ ModuleCat.{u} R)] [HasDerivedCategory.{v'} (ModuleCat.{u} R)]
