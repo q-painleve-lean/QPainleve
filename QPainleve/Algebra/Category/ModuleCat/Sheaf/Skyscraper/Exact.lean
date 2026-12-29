@@ -38,11 +38,11 @@ theorem skyscraperFunctor_map_surjective {M N : ModuleCat.{u} Rx} (f : M ⟶ N) 
     (U : (Opens X)ᵒᵖ) :
     Function.Surjective (((skyscraperFunctor R x).map f).val.app U) := by
   intro s
-  choose t ht using fun p : PLift (x ∈ U.unop) ↦
-    (ModuleCat.epi_iff_surjective f).mp inferInstance (s p)
+  obtain ⟨t, ht⟩ := ((ModuleCat.epi_iff_surjective f).mp inferInstance).comp_left
+    (α := PLift (x ∈ U.unop)) s
   refine ⟨t, ?_⟩
   funext p
-  exact (skyscraperFunctor_map_val_app_apply R x f U t p).trans (ht p)
+  exact (skyscraperFunctor_map_val_app_apply R x f U t p).trans (congrFun ht p)
 
 instance : (skyscraperFunctor R x).PreservesEpimorphisms where
   preserves f _ := (SheafOfModules.forget _).epi_of_epi_map
