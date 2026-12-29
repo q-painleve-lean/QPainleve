@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.RayIndex
+public import QPainleve.ToricQConnection.Ray.Index
 public import QPainleve.ToricQConnection.Exceptional.Sign
 import TauCeti.AlgebraicGeometry.Birational.KrullDimension
 import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Effective
