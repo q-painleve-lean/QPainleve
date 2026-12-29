@@ -74,9 +74,8 @@ theorem hasDiagonalRank_of_gluingDifference {r : ℕ} (hΓ : flatInDegree R d Γ
     (fun i ↦ (a i).symm.toLinearEquiv.surjective) fun i ↦ ?_
   have he : (p i).app (A) ≫ e.inv =
       (a i).inv ≫ (homologyFunctor _ d).map ((ρ) i) := by
-    rw [← cancel_epi (a i).hom, Iso.hom_inv_id_assoc, ← Category.assoc]
-    rw [← cancel_mono e.hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    exact ((p i).homologyFunctor_map_mapDerivedCategory_app X d).symm
+    exact (CommSq.vert_inv (g := a i) (h := e)
+      ⟨(p i).homologyFunctor_map_mapDerivedCategory_app X d⟩).w
   exact congrArg ModuleCat.Hom.hom he
 
 end QPainleve
