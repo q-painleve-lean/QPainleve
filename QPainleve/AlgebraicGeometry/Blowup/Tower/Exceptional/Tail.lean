@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.ExceptionalRestriction
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Restriction
 
 /-!
 # Twists by total exceptional divisors from a given stage onward
@@ -37,16 +37,27 @@ right adjoints to the blowup pushforwards. -/
 noncomputable def exceptionalTail (T : BlowupTower X n Y) (i : Fin n) : LineBundleClass Y :=
   ∏ j ∈ Finset.Ici i, T.exceptionalClass j
 
+@[simp] theorem exceptionalTail_snoc_last (T : BlowupTower X n Y) (I : Y.IdealSheafData) :
+    (T.snoc I).exceptionalTail (Fin.last n) = I.blowupExceptionalClass := by
+  simpa only [exceptionalTail, ← Fin.top_eq_last, Finset.Ici_top, Finset.prod_singleton] using
+    T.exceptionalClass_snoc_last I
+
+@[simp] theorem exceptionalTail_snoc_castSucc (T : BlowupTower X n Y) (I : Y.IdealSheafData)
+    (i : Fin n) :
+    (T.snoc I).exceptionalTail i.castSucc =
+      pullback I.blowupToBase (T.exceptionalTail i) * I.blowupExceptionalClass := by
+  rw [exceptionalTail, exceptionalTail, ← Finset.prod_ite_mem_eq, Fin.prod_univ_castSucc,
+    ← Finset.prod_ite_mem_eq (Finset.Ici i), pullback_prod]
+  simp [apply_ite, Fin.le_last]
+
 /-- Picard coordinates of the product starting at a prescribed stage. -/
 theorem exceptionalTail_eq_picardHom (T : BlowupTower X n Y) (i : Fin n) :
     T.exceptionalTail i =
       (T.picardHom (0, fun j ↦ if i ≤ j then 1 else 0)).toMul := by
   rw [exceptionalTail, picardHom_apply_toMul]
   rw [toMul_zero, pullback_one, one_mul]
-  refine Eq.trans ?_ (Finset.prod_subset (Finset.subset_univ (Finset.Ici i)) ?_)
-  · exact Finset.prod_congr rfl fun j hj ↦ by simp [Finset.mem_Ici.mp hj]
-  · intro j _ hj
-    simp [Finset.mem_Ici.mpr.mt hj]
+  simpa only [Finset.mem_Ici, pow_ite, zpow_one, zpow_zero] using
+    (Finset.prod_ite_mem_eq (Finset.Ici i) T.exceptionalClass).symm
 
 /-- Multiplication by the tail adds one to the exceptional coefficients
 from `i` onward and leaves the other coordinates unchanged. -/

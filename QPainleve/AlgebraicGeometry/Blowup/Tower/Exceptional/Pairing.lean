@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.ExceptionalTail
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Tail
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
@@ -33,13 +33,11 @@ variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
 
 local notation "Pic" Z:arg => Additive (LineBundleClass Z)
 
-variable [X.IsProjectiveOver k]
-
 local notation "f" => (X ↘ Spec (CommRingCat.of k))
 
 namespace IsRegularPointTower
 
-variable (hT : IsRegularPointTower X T)
+variable [IsProper (X ↘ Spec (.of k))] (hT : IsRegularPointTower X T)
   [Y.Over (Spec (.of k))] [T.toBase.IsOver (Spec (.of k))]
   {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier) [I.subscheme.IsProjectiveOver k]
   (hdim : topologicalKrullDim I.subscheme < 2)
@@ -56,10 +54,9 @@ theorem eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber
   exact (hT.classIntersectionNumber_picardHom_exceptionalClass k a i).symm
 
 /-- Suppose the components have the successive difference classes and the
-last total class of a chain of blowups. If a line has constant intersection
-`d` with these total transforms and the centres have common residue degree
-`e`, its twist has multidegree `(0, …, 0, d - e)`. The indices may skip
-blowups away from the chain. This also covers a chain of one component. -/
+last total class of a chain of blowups. If intersection minus residue degree
+is constant along the chain, the twist has that degree on the last component
+and degree zero on the others. The indices may skip blowups away from the chain. -/
 theorem intersectionNumber_mul_exceptionalTail_chain
     {m : ℕ} (σ : Fin (m + 1) ↪o Fin n)
     (D : Fin (m + 1) → Y.IdealSheafData) (hD : ∀ l, (D l).IsEffectiveCartier)
@@ -68,15 +65,14 @@ theorem intersectionNumber_mul_exceptionalTail_chain
     (hstep : ∀ l : Fin m, (mk (hD l.castSucc).toInvertibleSheaf)⁻¹ =
       T.exceptionalClass (σ l.castSucc) / T.exceptionalClass (σ l.succ))
     (hlast : (mk (hD (Fin.last m)).toInvertibleSheaf)⁻¹ = T.exceptionalClass (σ (Fin.last m)))
-    {e : ℕ} (he : ∀ l, hT.centreResidueDegree k (σ l) = e)
-    (a : Pic X × (Fin n → ℤ)) {d : ℤ}
+    (a : Pic X × (Fin n → ℤ)) {c : ℤ}
     (ha : ∀ l, Chow.classIntersectionNumber k Y (T.picardHom a).toMul
-      (T.exceptionalClass (σ l)) = d) (l : Fin (m + 1)) :
+      (T.exceptionalClass (σ l)) - (hT.centreResidueDegree k (σ l) : ℤ) = c)
+    (l : Fin (m + 1)) :
     intersectionNumber k (D l).subschemeι ((T.picardHom a).toMul * T.exceptionalTail (σ 0)) =
-      if l = Fin.last m then d - e else 0 := by
-  have hw (j : Fin (m + 1)) : (hT.centreResidueDegree k (σ j) : ℤ) * (-a.2 (σ j) - 1) =
-      d - e := by
-    rw [← ha j, hT.classIntersectionNumber_picardHom_exceptionalClass k a, he]
+      if l = Fin.last m then c else 0 := by
+  have hw (j : Fin (m + 1)) : (hT.centreResidueDegree k (σ j) : ℤ) * (-a.2 (σ j) - 1) = c := by
+    rw [← ha j, hT.classIntersectionNumber_picardHom_exceptionalClass k a]
     ring
   induction l using Fin.lastCases with
   | last =>
@@ -91,7 +87,8 @@ end IsRegularPointTower
 
 namespace IsClosedPointTower
 
-variable [PerfectField k] [IsIntegral X] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
+variable [X.IsProjectiveOver k] [PerfectField k] [IsIntegral X]
+  [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   (hT : IsClosedPointTower X T)
 
 include hT

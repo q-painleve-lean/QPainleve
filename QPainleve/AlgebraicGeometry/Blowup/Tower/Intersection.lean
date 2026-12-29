@@ -55,14 +55,17 @@ omit [SmoothOfRelativeDimension 2 f] in
 /-- Intersection with a total exceptional class reads its negative coefficient
 weighted by the residue degree of the centre. -/
 theorem IsRegularPointTower.classIntersectionNumber_picardHom_exceptionalClass
-    [X.IsProjectiveOver k] (hT : IsRegularPointTower X T)
+    [IsProper f] (hT : IsRegularPointTower X T)
     [Y.Over (Spec (.of k))] [T.toBase.IsOver (Spec (.of k))]
     (a : Additive (LineBundleClass X) × (Fin n → ℤ)) (i : Fin n) :
     Chow.classIntersectionNumber k Y (T.picardHom a).toMul (T.exceptionalClass i) =
       -(hT.centreResidueDegree k i : ℤ) * a.2 i := by
-  have h := hT.classIntersectionNumber_picardHom k a (0, Pi.single i 1)
-  simpa [picardHom_apply_single, Pi.single_apply, mul_ite, ite_mul, mul_comm,
-    Chow.classIntersectionNumber_one_right] using h
+  have h₀ := hT.eulerCharBelow_sub_div_exceptionalClass k 0 i (N := 3) le_rfl
+  have ha := hT.eulerCharBelow_sub_div_exceptionalClass k (-a) i (N := 3) le_rfl
+  simp only [map_zero, toMul_zero, one_div, Prod.snd_zero, Pi.zero_apply, sub_zero, mul_one] at h₀
+  simp only [map_neg, toMul_neg, div_eq_mul_inv, Prod.snd_neg, Pi.neg_apply] at ha
+  rw [Chow.classIntersectionNumber_eq]
+  linear_combination h₀ - ha
 
 section EulerCharacteristic
 
