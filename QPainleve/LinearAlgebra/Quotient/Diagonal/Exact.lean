@@ -8,7 +8,6 @@ module
 public import TauCeti.Algebra.Module.SnakeLemma
 public import QPainleve.LinearAlgebra.Quotient.Pi
 import QPainleve.Algebra.Module.LinearMap.Index
-import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 
 /-!
 # Additivity of the diagonal index

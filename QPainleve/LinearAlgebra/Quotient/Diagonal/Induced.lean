@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Module.LinearMap.Index
 import TauCeti.Algebra.Module.LinearMap.Index
 import TauCeti.LinearAlgebra.LinearMap.Ker
 import TauCeti.LinearAlgebra.LinearMap.Range
+import QPainleve.LinearAlgebra.Quotient.Pi
 
 /-! # Index of the diagonal induced on a submodule -/
 
@@ -28,19 +29,6 @@ noncomputable def diagonalIndex (S : Submodule K M) : ℤ :=
 
 theorem diagonalIndex_def (S : Submodule K M) :
     diagonalIndex P S = (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ).index := by rfl
-
-private theorem exists_pi_mkQ_comap_equiv (e : N ≃ₗ[K] M) :
-    ∃ b : (∀ i, N ⧸ (P i).comap e.toLinearMap) ≃ₗ[K] ∀ i, M ⧸ P i,
-      (LinearMap.pi fun i ↦ (P i).mkQ) ∘ₗ e.toLinearMap =
-        b.toLinearMap ∘ₗ (LinearMap.pi fun i ↦ ((P i).comap e.toLinearMap).mkQ) := by
-  let b := LinearEquiv.piCongrRight fun i ↦
-    LinearMap.quotientComapEquivOfSupEqTop e.toLinearMap (P i)
-      (by rw [range_eq_top.mpr e.surjective, top_sup_eq])
-  refine ⟨b, Eq.symm ?_⟩
-  apply LinearMap.ext
-  intro x
-  funext i
-  exact LinearMap.quotientComapEquivOfSupEqTop_mk _ _ _ _
 
 /-- Transport the diagonal across a change of ambient module. -/
 theorem index_pi_mkQ_comap_equiv (e : N ≃ₗ[K] M) :

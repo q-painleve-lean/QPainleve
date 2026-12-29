@@ -81,7 +81,7 @@ theorem finiteDimensional_and_index_gluingDifference_of_shortExact
     (ShortExact.moduleCat_exact_iff_function_exact _).mp hw.exact
   have hi : ∀ i, Function.Exact ((M i).map S.f).hom ((M i).map S.g).hom :=
     fun i ↦ (ShortExact.moduleCat_exact_iff_function_exact _).mp (hm i).exact
-  have hf := he.prodMap (exact_piMap_iff.mpr hi)
+  have hf := Function.Exact.prodMap he (exact_piMap_iff.mpr hi)
   have hg := exact_piMap_iff.mpr (fun _ : ι ↦ he)
   have hf₁ := hw.moduleCat_injective_f.prodMap (Function.Injective.piMap fun i ↦
     (hm i).moduleCat_injective_f)
