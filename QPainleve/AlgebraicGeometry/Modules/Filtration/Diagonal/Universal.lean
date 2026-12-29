@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Epic
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Obstruction
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Presentation
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Obstruction
 

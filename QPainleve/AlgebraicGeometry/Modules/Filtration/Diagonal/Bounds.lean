@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Open
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Epic
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Obstruction
 import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 
 /-! # The open cover by epic lower cuts and the obstruction at negative index -/
