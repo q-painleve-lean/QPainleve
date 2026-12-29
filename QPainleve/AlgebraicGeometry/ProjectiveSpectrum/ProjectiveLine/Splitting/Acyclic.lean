@@ -41,7 +41,8 @@ theorem exists_iso_tensor_one_free_of_subsingleton_cohomology
       ((P).isInvertible_le_isFiniteLocallyFree _ L.property)⟩
   obtain ⟨n, hn⟩ := E.exists_isConstantRank
   let a := twistingSheafTensorNegIso k 1
-  let e : (M ⊗ 𝒪(1)) ⊗ 𝒪(-1) ≅ M := (α_ M _ _) ≪≫ (tensorLeft M).mapIso a ≪≫ ρ_ M
+  let e : (M ⊗ 𝒪(1)) ⊗ 𝒪(-1) ≅ M :=
+    (tensorRightEquivalenceOfIso (β_ _ _ ≪≫ a) a).counitIso.app M
   have h := nonempty_iso_free_iff (k := k) (n := n) ⟨E, hn⟩
   rw [FiniteLocallyFreeSheaf.FixedRank.free_obj, FiniteLocallyFreeSheaf.free_obj] at h
   refine ⟨n, h.mpr ?_⟩

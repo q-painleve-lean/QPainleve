@@ -36,19 +36,23 @@ local notation "V(" M ")" => Functor.obj (pushforward f) M
 local notation "F(" M ")" => Functor.obj (pullback f) M
 local notation "K" => kernel (NatTrans.app (Adjunction.counit (pullbackPushforwardAdjunction f)) M)
 
+local notation "cancelTwist" =>
+  Iso.app (Equivalence.counitIso (tensorRightEquivalenceOfIso
+    (β_ _ _ ≪≫ InvertibleSheaf.evaluationDualIso L) (InvertibleSheaf.evaluationDualIso L))) K
+
 /-- Evaluate the relations twisted by `L` and tensor back by the dual line. -/
 def evaluationRelation :
     F(V(K ⊗ L.obj)) ⊗ L.dual.obj ⟶ F(V(M)) :=
   (tensorRight L.dual.obj).map ε(K ⊗ L.obj) ≫
-    (α_ K L.obj L.dual.obj).hom ≫ K ◁ L.evaluationDualIso.hom ≫
-    (ρ_ K).hom ≫ kernel.ι ε(M)
+    (cancelTwist).hom ≫ kernel.ι ε(M)
 
 /-- The relation map is twisted evaluation followed by cancellation and kernel inclusion. -/
 theorem evaluationRelation_def :
     f.evaluationRelation L M =
       (tensorRight L.dual.obj).map ε(K ⊗ L.obj) ≫
         (α_ K L.obj L.dual.obj).hom ≫ K ◁ L.evaluationDualIso.hom ≫
-        (ρ_ K).hom ≫ kernel.ι ε(M) := (rfl)
+        (ρ_ K).hom ≫ kernel.ι ε(M) := by
+  simp [evaluationRelation]
 
 /-- Evaluation kills the canonical relations. -/
 @[reassoc (attr := simp)]
@@ -59,12 +63,15 @@ theorem evaluationRelation_comp_counit : f.evaluationRelation L M ≫ ε(M) = 0 
 is surjective on the module and invertible on its twisted kernel. -/
 theorem shortExact_evaluationRelation (he : Epi ε(M)) (hi : IsIso ε(K ⊗ L.obj)) :
     (ShortComplex.mk _ _ (f.evaluationRelation_comp_counit L M)).ShortExact := by
+  let c : (K ⊗ L.obj) ⊗ L.dual.obj ≅ K := cancelTwist
   let e : F(V(K ⊗ L.obj)) ⊗ L.dual.obj ≅ K :=
-    (tensorRight L.dual.obj).mapIso (asIso ε(K ⊗ L.obj)) ≪≫
-      (α_ K L.obj L.dual.obj) ≪≫ (tensorLeft K).mapIso L.evaluationDualIso ≪≫ ρ_ K
+    (tensorRight L.dual.obj).mapIso (asIso ε(K ⊗ L.obj)) ≪≫ c
   refine ShortComplex.shortExact_of_iso (Iso.symm ?_) (TauCeti.kernelSequence_shortExact ε(M))
   exact ShortComplex.isoMk e (Iso.refl _) (Iso.refl _)
-    (by simp [e, evaluationRelation, ShortComplex.kernelSequence])
+    (by
+      simp only [e, Iso.trans_hom, Functor.mapIso_hom, asIso_hom, Iso.refl_hom,
+        ShortComplex.kernelSequence, Category.assoc]
+      rfl)
     (by simp [ShortComplex.kernelSequence])
 
 end AlgebraicGeometry.Scheme.Hom
