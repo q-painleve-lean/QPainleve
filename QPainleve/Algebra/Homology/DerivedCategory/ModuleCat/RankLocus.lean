@@ -76,17 +76,26 @@ theorem singleDegreeHomologyRankLocus_Q_obj
     HomologicalComplex.mem_singleDegreeHomologyRankLocus_iff,
     HomologicalComplex.fiberHomologyRank_def, complexBaseChange]
 
+/-- The rank in each degree depends only on the image prime of the field-valued point. -/
+theorem fieldHomologyRank_eq_of_ker_eq
+    {F G : Type u} [Field F] [Field G] (a : R →+* F) (b : R →+* G)
+    (h : RingHom.ker a = RingHom.ker b) (i : ℤ) :
+    K.fieldHomologyRank a i = K.fieldHomologyRank b i := by
+  let p : PrimeSpectrum R := ⟨RingHom.ker a, RingHom.ker_isPrime a⟩
+  obtain ⟨P, _, ⟨e⟩⟩ := K.exists_isKFlat_Q_obj_iso
+  simp only [← (Q.obj P).fieldHomologyRank_eq_of_iso e, fieldHomologyRank_Q_obj]
+  exact (P.rank_homology_extendScalars_eq_fiberHomologyRank a (p := p) rfl i).trans
+    (P.rank_homology_extendScalars_eq_fiberHomologyRank b (p := p) h i).symm
+
 /-- Any field over a point computes the same derived rank condition as
 the residue field, even when the terms of a model need not be finite. -/
 theorem mem_singleDegreeHomologyRankLocus_iff {F : Type u} [Field F] (f : R →+* F)
     {p : PrimeSpectrum R} (hp : p.asIdeal = RingHom.ker f) (j : ℤ) (r : ℕ) :
     p ∈ K.singleDegreeHomologyRankLocus j r ↔
       ∀ i, K.fieldHomologyRank f i = if i = j then (r : Cardinal) else 0 := by
-  obtain ⟨P, _, ⟨e⟩⟩ := K.exists_isKFlat_Q_obj_iso
-  simp only [← (Q.obj P).singleDegreeHomologyRankLocus_eq_of_iso e,
-    ← (Q.obj P).fieldHomologyRank_eq_of_iso e, singleDegreeHomologyRankLocus_Q_obj,
-    fieldHomologyRank_Q_obj]
-  exact P.mem_singleDegreeHomologyRankLocus_iff_rank_extendScalars f hp j r
+  have h := p.asIdeal.ker_algebraMap_residueField.trans hp
+  simp only [singleDegreeHomologyRankLocus, Set.mem_ofPred_eq,
+    K.fieldHomologyRank_eq_of_ker_eq _ f h]
 
 /-- Openness of the fixed-rank, single-degree condition on a perfect object. -/
 theorem isOpen_singleDegreeHomologyRankLocus (hK : IsPerfect R K) (j : ℤ) (r : ℕ) :

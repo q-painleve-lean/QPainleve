@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Dimension
-import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Cartier
+import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Cartier.Basic
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Basic
 import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
 

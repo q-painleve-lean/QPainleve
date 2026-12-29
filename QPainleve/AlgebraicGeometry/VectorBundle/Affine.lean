@@ -49,6 +49,15 @@ theorem isVectorBundleOfRank_iff_of_moduleSpecΓEquiv [M.IsQuasicoherent]
     rw [← Module.rankAtStalk_eq_of_equiv e] at hr
     exact hr p
 
+/-- The fixed-rank condition for the associated sheaf reads off the
+finite projective module, without assuming that it is already finite. -/
+theorem isVectorBundleOfRank_tilde_iff (M : ModuleCat.{u} R) (r : ℕ) :
+    isVectorBundleOfRank (Spec R) r (tilde M) ↔
+      Module.Finite R M ∧ Module.Projective R M ∧
+        ∀ p : PrimeSpectrum R, Module.rankAtStalk M p = r :=
+  isVectorBundleOfRank_iff_of_moduleSpecΓEquiv
+    ((tilde.toTildeΓNatIso.app M).symm.toLinearEquiv) r
+
 end Scheme.Modules
 
 end AlgebraicGeometry

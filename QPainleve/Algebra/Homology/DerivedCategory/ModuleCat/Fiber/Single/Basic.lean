@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Index
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.PerfectArrow
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Perfect.Arrow
 import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Single.Fiber
 
 /-! # The derived fibre of a linear map in one degree -/

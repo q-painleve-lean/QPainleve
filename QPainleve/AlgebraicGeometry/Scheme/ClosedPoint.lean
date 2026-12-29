@@ -7,6 +7,8 @@ module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
+public import TauCeti.AlgebraicGeometry.ResidueDegree
+import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
 /-!
 # Residue fields at closed points over a field
@@ -36,5 +38,13 @@ theorem moduleFinite_residueField_of_isClosed {k : Type u} [Field k]
     isFinite_iff_locallyOfFiniteType_of_jacobsonSpace.mpr inferInstance
   rwa [Scheme.fromSpecResidueField_comp_over, IsFinite.SpecMap_iff, CommRingCat.hom_ofHom,
     RingHom.finite_algebraMap] at h
+
+/-- A point of residue degree one over a field is closed, without any
+finite type assumption on the scheme. -/
+theorem Hom.isClosed_singleton_of_residueDegree_eq_one {k : Type u} [Field k]
+    {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) {p : X} (hr : f.residueDegree p = 1) :
+    IsClosed {p} := by
+  obtain ⟨σ, hσ, h⟩ := TauCeti.AlgebraicGeometry.exists_section_of_residueDegree_eq_one hr
+  exact h ▸ TauCeti.AlgebraicGeometry.isClosed_singleton_of_section hσ
 
 end AlgebraicGeometry.Scheme
