@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 public import TauCeti.AlgebraicGeometry.ResidueField
-import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
+import QPainleve.AlgebraicGeometry.Scheme.GeometricPoint
 
 /-! # The open locus of a local generator bound -/
 
@@ -88,11 +88,8 @@ theorem fiberRankLELocus_eq_top_iff (n : ℕ) :
     M.fiberRankLELocus n = ⊤ ↔
       ∀ {K : Type u} [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ X),
         Module.finrank K (moduleSpecΓFunctor.obj ((pullback x).obj M)) ≤ n := by
-  refine ⟨fun h K _ _ x ↦ (M.range_subset_fiberRankLELocus_iff_finrank x n).mp ?_, fun h ↦ ?_⟩
-  · rw [h]
-    exact Set.subset_univ _
-  · refine top_le_iff.mp fun y _ ↦ ?_
-    exact (M.range_subset_fiberRankLELocus_iff_finrank (X.fromSpecAlgebraicClosure y) n).mpr
-      (h _) ⟨default, Scheme.fromSpecAlgebraicClosure_apply _ _ _⟩
+  rw [Scheme.Opens.eq_top_iff_forall_geometric]
+  exact ⟨fun h _ _ _ x ↦ (M.range_subset_fiberRankLELocus_iff_finrank x n).mp (h x),
+    fun h _ _ _ x ↦ (M.range_subset_fiberRankLELocus_iff_finrank x n).mpr (h x)⟩
 
 end AlgebraicGeometry.Scheme.Modules

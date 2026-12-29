@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.GeneratorLocus
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Containment
 import TauCeti.AlgebraicGeometry.Pullback.Carrier
+import QPainleve.AlgebraicGeometry.Scheme.GeometricPoint
 
 /-!
 # Relative generator bounds
@@ -80,11 +81,11 @@ theorem fiberRankLELocus_eq_top_iff_geometric_fibers :
         ((pullback (Limits.pullback.fst f x)).obj M).fiberRankLELocus n = ⊤ := by
   refine ⟨fun h K _ _ x ↦ ?_, fun h ↦ ?_⟩
   · rw [fiberRankLELocus_pullback, h, Hom.preimage_top]
-  · have hc : Set.univ ⊆ M.relativeGeneratorLocus f n := by
-      intro s _
-      let x := S.fromSpecAlgebraicClosure s
-      exact (M.range_subset_relativeGeneratorLocus_iff f n (IsPullback.of_hasPullback f x)).mpr
-        (h _ x) ⟨default, S.fromSpecAlgebraicClosure_apply s _⟩
-    exact top_le_iff.mp ((M.subset_relativeGeneratorLocus_iff f n Set.univ).mp hc)
+  · apply (Scheme.Opens.eq_top_iff_forall_geometric _).mpr
+    intro K _ _ x
+    have hc := (M.range_subset_relativeGeneratorLocus_iff f n
+      (IsPullback.of_hasPullback f (x ≫ f))).mpr (h K _)
+    exact fun _ ⟨y, hy⟩ ↦ (M.subset_relativeGeneratorLocus_iff f n _).mp hc
+      (hy ▸ Set.mem_range_self (f := ⇑(x ≫ f)) y)
 
 end AlgebraicGeometry.Scheme.Modules
