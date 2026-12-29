@@ -98,7 +98,7 @@ theorem graphCoincidenceIdeal_eq_ofIdealSpec_span_range_sub :
     f.graphCoincidenceIdeal M N =
       ofIdealSpec (Ideal.span (Set.range fun x ↦ f.graphLineCharacter N x -
         f.graphLineCharacter M x)) := by
-  obtain ⟨i, rfl⟩ : ∃ i : R ⟶ A, Spec.map i = f := ⟨_, Spec.map_preimage f⟩
+  obtain ⟨i, rfl⟩ := Spec.map_surjective f
   let : Algebra R A := i.hom.toAlgebra
   rw [← Set.image_univ]
   exact graphCoincidenceIdeal_eq_of_adjoin_eq_top (S := R) (B := A) M N
@@ -109,7 +109,7 @@ locus precisely when the characters become equal in its coordinate ring. -/
 theorem graphCoincidenceIdeal_le_ker_specMap_iff {T : CommRingCat.{u}} (g : R ⟶ T) :
     f.graphCoincidenceIdeal M N ≤ (Spec.map g).ker ↔
       g.hom.comp (f.graphLineCharacter M) = g.hom.comp (f.graphLineCharacter N) := by
-  obtain ⟨i, rfl⟩ : ∃ i : R ⟶ A, Spec.map i = f := ⟨_, Spec.map_preimage f⟩
+  obtain ⟨i, rfl⟩ := Spec.map_surjective f
   let : Algebra R A := i.hom.toAlgebra
   simpa only [Set.mem_univ, forall_const, DFunLike.ext_iff, RingHom.comp_apply] using!
     graphCoincidenceIdeal_le_ker_specMap_iff_of_adjoin_eq_top (S := R) (B := A) M N
@@ -119,7 +119,7 @@ theorem graphCoincidenceIdeal_le_ker_specMap_iff {T : CommRingCat.{u}} (g : R �
 theorem graphLineIdeal_eq_iff_graphLineCharacter_eq :
     f.graphLineIdeal M = f.graphLineIdeal N ↔
       f.graphLineCharacter M = f.graphLineCharacter N := by
-  obtain ⟨i, rfl⟩ : ∃ i : R ⟶ A, Spec.map i = f := ⟨_, Spec.map_preimage f⟩
+  obtain ⟨i, rfl⟩ := Spec.map_surjective f
   let : Algebra R A := i.hom.toAlgebra
   simpa only [Set.mem_univ, forall_const, DFunLike.ext_iff] using!
     graphLineIdeal_eq_iff_of_adjoin_eq_top (S := R) (B := A) M N
@@ -129,7 +129,7 @@ theorem graphLineIdeal_eq_iff_graphLineCharacter_eq :
 theorem support_graphLineIdeal_eq_iff_isNilpotent :
     (f.graphLineIdeal M).support = (f.graphLineIdeal N).support ↔
       ∀ a : A, IsNilpotent (f.graphLineCharacter N a - f.graphLineCharacter M a) := by
-  obtain ⟨i, rfl⟩ : ∃ i : R ⟶ A, Spec.map i = f := ⟨_, Spec.map_preimage f⟩
+  obtain ⟨i, rfl⟩ := Spec.map_surjective f
   let : Algebra R A := i.hom.toAlgebra
   simpa only [Set.mem_univ, forall_const] using!
     support_graphLineIdeal_eq_iff_of_adjoin_eq_top (S := R) (B := A) M N
