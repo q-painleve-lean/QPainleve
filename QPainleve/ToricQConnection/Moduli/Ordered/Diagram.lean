@@ -81,6 +81,13 @@ variable (X : ∫ᶜ (configurationStack k o v d roots))
 @[simp] theorem rayDiagram_eigenvalue (ρ : Set.range v) (l : Fin (occCount v ρ.val)) :
     (D a).eigenvalue X ρ l = t X (a X) ρ l := by rfl
 
+/-- The eigenvalue at every occurrence is a unit, whether or not its
+label is chosen as reference on the ray. -/
+@[simp↓] theorem rayDiagram_eigenvalue_isUnit (ρ : Set.range v)
+    (l : Fin (occCount v ρ.val)) : IsUnit ((D a).eigenvalue X ρ l) := by
+  rw [rayDiagram_eigenvalue, rayScalar_eq_relativeUnit]
+  exact Units.isUnit _
+
 /-- The subobject of each weight is independent of every reference. -/
 theorem rayDiagram_image (b : (∫ᶜ (configurationStack k o v d roots)) →
     ∀ ρ : Set.range v, {i // v i = ρ.val}) (m : Module.Dual ℤ N) :

@@ -61,6 +61,19 @@ namespace OrderedDiagram
 variable {A} {n : I → ℕ} (E : OrderedDiagram A n D) (w : D → I → ℤ)
     (d : ∀ i, Fin (n i) → ℕ)
 
+/-- A single invertible eigenvalue on the source ray forces the common
+comparison scalar of the operator and its whole flag to be invertible. -/
+theorem map_ray_unit {X Y : C} (f : X ⟶ Y) (i : I)
+    (hu : ∃ r, IsUnit (E.eigenvalue X i r)) :
+    ∃ a : Γ(S.obj X, ⊤)ˣ, E.sectionMap X i ≫ (algebraAtMap A f).hom =
+      globalSectionsSmul _ ↑a ≫ ε (pullback (S.map f)) ≫ (pullback (S.map f)).map
+        (E.sectionMap Y i) ∧
+      ∀ r, E.eigenvalue X i r = (S.map f).appTop (E.eigenvalue Y i r) * ↑a := by
+  obtain ⟨a, ha, he⟩ := E.map_ray f i
+  obtain ⟨r, hr⟩ := hu
+  rw [he r] at hr
+  exact ⟨(isUnit_of_mul_isUnit_right hr).unit, ha, he⟩
+
 /-- Conditions on the labelled module at each vertex. -/
 @[expose] def property : (A.labelled (RayIndex n) Unit).ObjectProperty where
   prop X := IsOrdered (A := (algebraAt A X.as.unop).X) (E.j X.as.unop) w

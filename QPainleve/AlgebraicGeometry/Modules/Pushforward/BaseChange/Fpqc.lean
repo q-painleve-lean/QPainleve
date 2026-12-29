@@ -8,8 +8,9 @@ module
 public import QPainleve.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.BaseChange.AffineSupport
 import QPainleve.AlgebraicGeometry.Modules.Pushforward.AffineSupport
+import TauCeti.AlgebraicGeometry.Modules.Pullback.Fpqc
 
-/-! # Descent of fixed rank for direct images on affine support -/
+/-! # Fpqc detection of the adjunction unit and fixed rank of direct images -/
 
 public section
 
@@ -21,6 +22,20 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X S : Scheme.{u}} {f : X ⟶ S} {I : Type v} {T Y : I → Scheme.{u}}
     {g : ∀ i, T i ⟶ S} {p : ∀ i, Y i ⟶ X} {q : ∀ i, Y i ⟶ T i}
+
+/-- The pullback-pushforward unit is an isomorphism fpqc locally on the target,
+provided base change holds on the restriction of the given module. -/
+theorem isIso_unit_iff_of_mem_fpqcTopology
+    (w : ∀ i, CommSq (p i) (q i) f (g i))
+    (hg : Sieve.ofArrows T g ∈ Scheme.fpqcTopology S) (M : S.Modules)
+    (h : ∀ i, IsIso ((pushforwardBaseChange (w i)).app ((pullback f).obj M))) :
+    IsIso ((pullbackPushforwardAdjunction f).unit.app M) ↔
+      ∀ i, IsIso ((pullbackPushforwardAdjunction (q i)).unit.app ((pullback (g i)).obj M)) := by
+  rw [(jointlyFaithful_pullback_of_mem_fpqcTopology g hg).jointlyReflectsIsomorphisms.isIso_iff]
+  apply forall_congr'
+  intro i
+  rw [← isIso_comp_right_iff _ ((pushforwardBaseChange (w i)).app ((pullback f).obj M)),
+    pullback_map_unit_comp_pushforwardBaseChange_app, isIso_comp_right_iff]
 
 /-- A quasi-coherent direct image has rank `r` if and only if the
 direct images on an fpqc cover have rank `r`, provided the base change

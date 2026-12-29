@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Graph.Basic
-public import TauCeti.CategoryTheory.Bicategory.Functor.SigmaOver
 
 /-! # The varying graph on the slice of points over the base -/
 
@@ -30,10 +29,6 @@ theorem isIso_pushforwardBaseChange_relativeGraph {T U : Over (Over.mk f)} (a : 
     (M : U.left.left.Modules) [M.IsQuasicoherent] :
     IsIso ((pushforwardBaseChange ⟨(relativeGraph f).naturality a⟩).app M) := by
   exact isIso_pushforwardBaseChange_app_of_isAffineHom (relativeGraph_equifibered f a) M
-
-/-- Points over the base equipped with a line on their source. -/
-abbrev pointsWithLine :=
-  ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core).sigmaOver
 
 /-- Direct image along the varying relative graph, on the slice. -/
 -- Both naturality formulas have the component objects as their endpoints.
