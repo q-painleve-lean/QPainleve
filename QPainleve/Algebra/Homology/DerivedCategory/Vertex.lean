@@ -45,11 +45,18 @@ def vertexBounded (J A : Type*) [Category* J] [Category* A] [Abelian A]
   fun X ↦ ∀ j : J, (∃ m : ℤ, ∀ i < m, IsZero (((homologyFunctor _ i).obj X).obj j)) ∧
     ∃ n : ℤ, ∀ i > n, IsZero (((homologyFunctor _ i).obj X).obj j)
 
+/-- Pointwise homology bounds require no derived category for the target. -/
+theorem vertexBounded_def (X : DerivedCategory (J ⥤ A)) :
+    vertexBounded J A X ↔ ∀ j : J,
+      (∃ m : ℤ, ∀ i < m, IsZero (((homologyFunctor _ i).obj X).obj j)) ∧
+        ∃ n : ℤ, ∀ i > n, IsZero (((homologyFunctor _ i).obj X).obj j) :=
+  Iff.rfl
+
 /-- Membership amounts to separate bounds for each vertex, independently of
 the chosen model of the derived category of the target. -/
 theorem vertexBounded_iff [HasDerivedCategory.{w'} A] (X : DerivedCategory (J ⥤ A)) :
     vertexBounded J A X ↔ ∀ j, t.bounded (((evaluation J A).obj j).mapDerivedCategory.obj X) := by
-  unfold vertexBounded
+  rw [vertexBounded_def]
   refine forall_congr' fun j ↦ ?_
   have h (i : ℤ) := (((evaluation J A).obj j).mapDerivedCategoryCompHomologyFunctorIso i).app X
   simp only [TStructure.mem_bounded_iff, DerivedCategory.isGE_iff, DerivedCategory.isLE_iff]

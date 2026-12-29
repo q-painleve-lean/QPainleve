@@ -140,6 +140,11 @@ noncomputable def diagramIntersectionInsertion :
     GaloisInsertion (X.vertexSubobject w) (diagramIntersection hP hw X) :=
   intersectionInsertion hP hw X
 
+/-- At the terminal vertex the prescribed subobject is recovered exactly. -/
+@[simp high] theorem vertexSubobject_diagramIntersection_terminal (S : Subobject (X.obj.obj w)) :
+    X.vertexSubobject w (diagramIntersection hP hw X S) = S :=
+  (diagramIntersectionInsertion hP hw X).l_u_eq S
+
 end Intersection
 
 end CategoryTheory.ObjectProperty

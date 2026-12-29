@@ -31,10 +31,11 @@ theorem edgeComparison_app (i : I) (X : J ⥤ A) :
   rfl
 
 /-- A subdiagram cartesian along the specified edges still satisfies the
-comparison conditions if the functors preserve pullbacks. -/
+comparison conditions if the functors preserve these pullbacks. -/
 theorem commonIsoLocus_edgeComparison_of_isPullback
-    [∀ i, PreservesLimitsOfShape WalkingCospan (L i)]
-    {X Y : J ⥤ A} (f : Y ⟶ X) (hX : commonIsoLocus (edgeComparison e L) X)
+    {X Y : J ⥤ A} (f : Y ⟶ X)
+    [∀ i, PreservesLimit (cospan (f.app (b i)) (X.map (e i))) (L i)]
+    (hX : commonIsoLocus (edgeComparison e L) X)
     (h : ∀ i, IsPullback (Y.map (e i)) (f.app (a i)) (f.app (b i)) (X.map (e i))) :
     commonIsoLocus (edgeComparison e L) Y := by
   simp only [commonIsoLocus_iff, edgeComparison_app] at hX ⊢
