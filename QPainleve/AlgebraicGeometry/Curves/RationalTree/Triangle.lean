@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.AlgebraicGeometry.Scheme.ClosedPoint
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Evaluation
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Cartier.Shift
 import QPainleve.AlgebraicGeometry.Curves.RationalTree.HigherCohomology
@@ -42,7 +43,7 @@ testing the middle object against the twisted tree sheaf leaves only
 degree one, of dimension one plus the total tree degree. -/
 theorem hom_shift_of_distTriang_of_ne_zero
     [IsRegularLocalRing R] (hd : ringKrullDim R = 2)
-    (hp : IsClosed {p}) (hr : (X ↘ Spec (.of k)).residueDegree p = 1)
+    (hr : (X ↘ Spec (.of k)).residueDegree p = 1)
     (hI : p ∈ I.support → ∃ x : R, IsSMulRegular R x ∧ I.stalkIdeal p = Ideal.span {x})
     {A : DerivedCategory X.Modules} {i : (B)⟦(1 : ℤ)⟧ ⟶ A} {π : A ⟶ P}
     {δ : P ⟶ (B)⟦(1 : ℤ)⟧⟦(1 : ℤ)⟧}
@@ -50,7 +51,8 @@ theorem hom_shift_of_distTriang_of_ne_zero
     Module.Finite k (A ⟶ (Q)⟦(1 : ℤ)⟧) ∧
     Module.finrank k (A ⟶ (Q)⟦(1 : ℤ)⟧) = d + 1 ∧
     ∀ j : ℤ, j ≠ 1 → Subsingleton (A ⟶ (Q)⟦j⟧) := by
-  have he := (h.surjective_evaluation_and_finrank_of_ne_zero D hd hp hr hδ).1
+  have hp := (X ↘ Spec (.of k)).isClosed_singleton_of_residueDegree_eq_one hr
+  have he := (h.surjective_evaluation_and_finrank_of_ne_zero D hd hr hδ).1
   obtain ⟨hB, hb, hv⟩ := h.hom_single_tensor_tree D
   have hκ : Module.finrank k (IsLocalRing.ResidueField R) = 1 :=
     (X.residueDegree_over_eq_finrank (k := k) p).symm.trans hr

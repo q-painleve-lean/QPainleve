@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.AlgebraicGeometry.Scheme.ClosedPoint
 import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Boundary
 import QPainleve.AlgebraicGeometry.Modules.Tensor.Sections
@@ -45,13 +46,14 @@ boundary evaluates onto all degree-two morphisms, even at a node. Its rank is
 one on the tree and zero off it. -/
 theorem surjective_evaluation_and_finrank_of_ne_zero
     [IsRegularLocalRing R] (hd : ringKrullDim R = 2)
-    (hp : IsClosed {p}) (hr : (X ↘ Spec (.of k)).residueDegree p = 1)
+    (hr : (X ↘ Spec (.of k)).residueDegree p = 1)
     {δ : P ⟶ (B)⟦(1 : ℤ)⟧⟦(1 : ℤ)⟧} (hδ : δ ≠ 0) :
     Function.Surjective (HomShift.evaluation k Q δ) ∧
     Module.finrank k (LinearMap.range (HomShift.evaluation k Q δ)) =
       (if p ∈ I.support then 1 else 0) ∧
     Module.finrank k (LinearMap.ker (HomShift.evaluation k Q δ)) =
       (if p ∈ I.support then d else d + 1) := by
+  have hp := (X ↘ Spec (.of k)).isClosed_singleton_of_residueDegree_eq_one hr
   obtain ⟨η, hη, he⟩ := exists_ne_zero_residueExtTensorEvaluation_eq_evaluation k hp hδ
   have hD := (nonempty_linearEquiv_stalk_of_isInvertible D.obj p).map LinearEquiv.symm
   obtain ⟨hs, hrank, hk⟩ := h.surjective_residueExtTensorEvaluation_and_finrank_ker
