@@ -147,6 +147,26 @@ theorem classIntersectionNumber_picardHom_exceptionalClass [IsProper f]
   simpa only [h.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one, neg_mul, one_mul] using
     h.classIntersectionNumber_picardHom_exceptionalClass k a j
 
+omit [IsIntegral X] [X.IsProjectiveOver k] in
+/-- Recover any class in the exceptional summand from its exceptional degrees.
+The minus sign comes from the square of a total exceptional divisor. -/
+theorem IsClosedPointTower.eq_picardHom_of_mem_range_picardHom_comp_inr
+    [IsProper f] (hT : IsClosedPointTower X T)
+    {y : Additive (LineBundleClass Y)} (hy : y ∈ LinearMap.range
+      (T.picardHom.toIntLinearMap.comp
+        (LinearMap.inr ℤ (Additive (LineBundleClass X)) (Fin n → ℤ)))) :
+    letI : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
+    y = T.picardHom (0, -(fun j ↦
+      Chow.classIntersectionNumber k Y (T.exceptionalClass j) y.toMul)) := by
+  let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
+  obtain ⟨z, he⟩ := hy
+  change T.picardHom (0, z) = y at he
+  subst y
+  congr 2
+  funext j
+  rw [Pi.neg_apply, Chow.classIntersectionNumber_comm]
+  rw [classIntersectionNumber_picardHom_exceptionalClass (k := k) hT, neg_neg]
+
 omit [IsAlgClosed k] [IsIntegral X] in
 /-- The pullback of two Picard classes along a closed-point blowup tower preserves their
 surface intersection number. -/

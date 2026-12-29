@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.Pullback
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.ExceptionalDifference
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Difference
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
@@ -77,7 +77,7 @@ variable [PerfectField k]
 
 /-- Intersection with a pulled back toric divisor is the weighted sum of
 exceptional degrees grouped by ray. -/
-theorem pullback_intersection_eq_dotProduct [Fintype Φ.Ray]
+theorem classIntersectionNumber_pullback_eq_dotProduct [Fintype Φ.Ray]
     (y : Pic Y) (hy : ∀ ρ, ⟪D ρ, y⟫ = 0) (a : Φ.Ray → ℤ) :
     ⟪P(H a), y⟫ = a ⬝ᵥ mapDomain s (degE y) := by
   have hd (ρ) : Qf y (D ρ) = 0 := (hQ _ _).trans (hy ρ)
@@ -86,50 +86,30 @@ theorem pullback_intersection_eq_dotProduct [Fintype Φ.Ray]
 
 /-- Signed exceptional degrees give a positive intersection if their sums on
 each ray are nonnegative and at least one ray sum is positive. -/
-theorem pullback_intersection_pos_of_mapDomain
+theorem classIntersectionNumber_pullback_pos_of_mapDomain
     (δ : Pic Y) (hδ : ∀ ρ, ⟪D ρ, δ⟫ = 0)
     (hn : 0 ≤ mapDomain s (degE δ)) (hp : ∃ ρ, 0 < mapDomain s (degE δ) ρ)
     {a : Φ.Ray → ℤ} (ha : ∀ ρ, 0 < a ρ) :
     0 < ⟪P(H a), δ⟫ := by
   let := Fintype.ofFinite Φ.Ray
-  rw [pullback_intersection_eq_dotProduct k hΦ hc b s c δ hδ]
+  rw [classIntersectionNumber_pullback_eq_dotProduct k hΦ hc b s c δ hδ]
   obtain ⟨ρ, hρ⟩ := hp
   exact TauCeti.dotProduct_pos ha hn (Function.ne_iff.mpr ⟨ρ, hρ.ne'⟩)
 
-/-- Positive exceptional degrees give a strictly positive reference degree.
+/-- Nonnegative exceptional degrees with a positive entry give a positive reference degree.
 No surjectivity of the labelling onto the rays is needed. -/
-theorem pullback_intersection_pos [NeZero n]
-    (δ : Pic Y) (hδ : ∀ ρ, ⟪D ρ, δ⟫ = 0) (hd : ∀ j, 0 < ⟪E j, δ⟫)
+theorem classIntersectionNumber_pullback_pos
+    (δ : Pic Y) (hδ : ∀ ρ, ⟪D ρ, δ⟫ = 0)
+    (hd : ∀ j, 0 ≤ ⟪E j, δ⟫) (hp : ∃ j, 0 < ⟪E j, δ⟫)
     {a : Φ.Ray → ℤ} (ha : ∀ ρ, 0 < a ρ) :
     0 < ⟪P(H a), δ⟫ := by
-  refine pullback_intersection_pos_of_mapDomain k hΦ hc b s c δ hδ ?_ ⟨s 0, ?_⟩ ha
+  obtain ⟨j, hj⟩ := hp
+  refine classIntersectionNumber_pullback_pos_of_mapDomain k hΦ hc b s c δ hδ ?_ ⟨s j, ?_⟩ ha
   · intro ρ
     rw [mapDomain_apply]
-    exact Finset.sum_nonneg fun j _ ↦ (hd j).le
+    exact Finset.sum_nonneg fun j _ ↦ hd j
   · rw [mapDomain_apply]
-    exact Finset.sum_pos (fun j _ ↦ hd j) ⟨0, by simp⟩
-
-/-- The weighted sum of the exceptional degrees of the shifted class
-is the degree of the first class plus the shift times the reference degree.
-Only the shifted class needs to be orthogonal to the boundary. -/
-theorem dotProduct_mapDomain_exceptional_eq_add_mul [Fintype Φ.Ray]
-    (C δ : Pic Y) (χ : ℤ) (hy : ∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0) (a : Φ.Ray → ℤ) :
-    a ⬝ᵥ mapDomain s (degE(C + χ • δ)) =
-      ⟪P(H a), C⟫ + χ * ⟪P(H a), δ⟫ := by
-  rw [← pullback_intersection_eq_dotProduct k hΦ hc b s c _ hy,
-    ← hQ, LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_right, hQ, hQ]
-
-/-- Below a nonnegative reference degree a nonnegative base contribution forces a
-nonpositive integral shift. -/
-theorem shift_nonpos_of_dotProduct_lt_pullback_intersection [Fintype Φ.Ray]
-    (C δ : Pic Y) {χ : ℤ} (hy : ∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0)
-    {a : Φ.Ray → ℤ} (href : 0 ≤ ⟪P(H a), δ⟫)
-    (hbase : 0 ≤ ⟪P(H a), C⟫)
-    (hlt : a ⬝ᵥ mapDomain s (degE(C + χ • δ)) < ⟪P(H a), δ⟫) : χ ≤ 0 := by
-  rw [dotProduct_mapDomain_exceptional_eq_add_mul k hΦ hc b s c C δ χ hy] at hlt
-  by_contra! hχ
-  exact hlt.not_ge ((le_mul_of_one_le_left href (show 1 ≤ χ by omega)).trans
-    (le_add_of_nonneg_left hbase))
+    exact Finset.sum_pos' (fun i _ ↦ hd i) ⟨j, by simp, hj⟩
 
 end
 
@@ -154,15 +134,14 @@ theorem mem_exceptionalDifferenceSpan_iff_mapDomain_eq_zero
 
 /-- A positive boundary weight detects the exceptional difference span on
 classes orthogonal to the strict boundary with nonnegative ray sums. -/
-theorem pullback_intersection_eq_zero_iff_mem_exceptionalDifferenceSpan
+theorem classIntersectionNumber_pullback_eq_zero_iff_mem_exceptionalDifferenceSpan
     (y : Pic Y) (hy : ∀ ρ, ⟪D ρ, y⟫ = 0)
     {a : Φ.Ray → ℤ} (ha : ∀ ρ, 0 < a ρ) (hn : 0 ≤ mapDomain s (degE y)) :
     ⟪P(H a), y⟫ = 0 ↔ y ∈ (U).exceptionalDifferenceSpan s := by
-  have hd (ρ) : Qf y (D ρ) = 0 := (hQ _ _).trans (hy ρ)
-  rw [mem_exceptionalDifferenceSpan_iff_mapDomain_eq_zero k hΦ hc b s c y hy]
-  have hpos := apply_pullback_rayChartDivisorToPicard_eq_zero_iff k hΦ b s c (Qf y) hd ha
-  simp only [LinearMap.BilinForm.flip_apply, hQ] at hpos
-  exact hpos hn
+  let := Fintype.ofFinite Φ.Ray
+  rw [classIntersectionNumber_pullback_eq_dotProduct k hΦ hc b s c y hy,
+    mem_exceptionalDifferenceSpan_iff_mapDomain_eq_zero k hΦ hc b s c y hy]
+  exact TauCeti.dotProduct_eq_zero_iff_of_pos ha hn
 
 /-- A class whose degrees cancel ray by ray has an explicit exceptional
 expansion. In particular its coefficients are the negatives of its degrees. -/
@@ -171,32 +150,23 @@ theorem eq_picardHom_of_mapDomain_eq_zero
     y = (U).picardHom (0, -(degE y)) := by
   have := projZ
   have := smZ
-  exact (hU).eq_picardHom_of_mem_exceptionalDifferenceSpan k
-    ((mem_exceptionalDifferenceSpan_iff_mapDomain_eq_zero k hΦ hc b s c y hy).mpr hn)
+  have hm := (mem_exceptionalDifferenceSpan_iff_mapDomain_eq_zero k hΦ hc b s c y hy).mpr hn
+  rw [exceptionalDifferenceSpan_eq_map_ker] at hm
+  exact (hU).eq_picardHom_of_mem_range_picardHom_comp_inr k (LinearMap.map_le_range hm)
 
 /-- An orthogonal class vanishes if all its exceptional degrees vanish. -/
 theorem eq_zero_of_exceptionalDegrees_eq_zero
     (C : Pic Y) (hC : ∀ ρ, ⟪D ρ, C⟫ = 0) (he : ∀ j, ⟪E j, C⟫ = 0) : C = 0 := by
   have hz : degE C = 0 := funext he
   have hm : mapDomain s (degE C) = 0 := by
-    rw [hz, ← lmapDomain_apply (R := ℤ), map_zero]
+    rw [hz, mapDomain_zero]
   rw [eq_picardHom_of_mapDomain_eq_zero k hΦ hc b s c C hC hm, hz, neg_zero]
   exact map_zero _
-
-/-- If the shifted exceptional degrees coincide with those of the shift
-alone, the original boundary-orthogonal class vanishes. -/
-theorem eq_zero_of_exceptionalDegrees_add_zsmul_eq
-    (C δ : Pic Y) (hC : ∀ ρ, ⟪D ρ, C⟫ = 0) (χ : ℤ)
-    (he : ∀ j, ⟪E j, C + χ • δ⟫ = χ * ⟪E j, δ⟫) : C = 0 := by
-  refine eq_zero_of_exceptionalDegrees_eq_zero k hΦ hc b s c C hC fun j ↦ ?_
-  have h := he j
-  rwa [← hQ, LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_right, hQ, hQ,
-    add_eq_right] at h
 
 /-- A cancelling pair of degrees on one ray contributes the difference
 in the reverse order. Thus degree `1` at the earlier centre and `-1` at the
 later centre give the negative of the earlier minus the later exceptional class. -/
-theorem eq_exceptional_sub_of_exceptionalDegrees_eq_single_sub_single
+theorem eq_exceptionalClass_sub_of_exceptionalDegrees_eq_single_sub_single
     (C : Pic Y) (hC : ∀ ρ, ⟪D ρ, C⟫ = 0)
     {l j : Fin n} (hs : s l = s j)
     (hn : degE C = Pi.single l 1 - Pi.single j 1) :

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Finsupp.TendstoCofinite
+import Mathlib.LinearAlgebra.Finsupp.Pi
 import TauCeti.LinearAlgebra.Finsupp.LMapDomain
 
 /-!
@@ -23,7 +24,7 @@ variable {α β R M : Type*}
 
 /-- Passing from finitely supported to ordinary functions commutes with summation
 over the finite fibres of a map. -/
-theorem mapDomain_coe_finsupp [AddCommMonoid M] (f : α → β) [Filter.TendstoCofinite f]
+@[simp] theorem mapDomain_coe_finsupp [AddCommMonoid M] (f : α → β) [Filter.TendstoCofinite f]
     (v : α →₀ M) :
     mapDomain f (v : α → M) = (Finsupp.mapDomain f v : β → M) := by
   classical
@@ -37,6 +38,18 @@ theorem mapDomain_coe_finsupp [AddCommMonoid M] (f : α → β) [Filter.TendstoC
     have hab : f a = b := by simpa using ha
     simpa [hab] using h
 
+/-- Summing the zero function over fibres gives zero. -/
+@[simp] theorem mapDomain_zero [AddCommMonoid M] (f : α → β) [Filter.TendstoCofinite f] :
+    mapDomain f (0 : α → M) = 0 := by
+  ext
+  simp
+
+/-- A singleton pushes forward to a singleton with the same coefficient. -/
+@[simp] theorem mapDomain_single [AddCommMonoid M] [DecidableEq α] [DecidableEq β]
+    (f : α → β) [Filter.TendstoCofinite f] (a : α) (m : M) :
+    mapDomain f (Pi.single a m) = Pi.single (f a) m := by
+  rw [← Finsupp.coe_single, mapDomain_coe_finsupp, Finsupp.mapDomain_single, Finsupp.coe_single]
+
 variable [Finite α]
 
 /-- A function sums to zero over each fibre exactly when it is a linear
@@ -46,17 +59,20 @@ theorem ker_lmapDomain [Semiring R] [AddCommGroup M] [Module R M] [DecidableEq �
       Submodule.span R {c | ∃ (a b : α) (m : M), f a = f b ∧
         c = Pi.single a m - Pi.single b m} := by
   let e := Finsupp.linearEquivFunOnFinite R M α
-  have he : LinearMap.ker (lmapDomain R M f) =
-      Submodule.map e.toLinearMap (LinearMap.ker (Finsupp.lmapDomain M R f)) := by
-    ext v
+  have he : lmapDomain R M f =
+      Finsupp.lcoeFun ∘ₗ Finsupp.lmapDomain M R f ∘ₗ e.symm.toLinearMap := by
+    apply LinearMap.ext
+    intro v
     obtain ⟨x, rfl⟩ := e.surjective v
-    rw [Submodule.map_equiv_eq_comap_symm, Submodule.mem_comap,
-      LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, LinearMap.mem_ker,
-      LinearMap.mem_ker, lmapDomain_apply, Finsupp.lmapDomain_apply]
-    change mapDomain f (x : α → M) = 0 ↔ _
-    rw [mapDomain_coe_finsupp]
-    exact ⟨fun h ↦ DFunLike.coe_injective h, fun h ↦ by rw [h]; rfl⟩
-  rw [he, Finsupp.ker_lmapDomain, Submodule.map_span]
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.symm_apply_apply, lmapDomain_apply, Finsupp.lcoeFun_apply,
+      Finsupp.lmapDomain_apply]
+    exact mapDomain_coe_finsupp f x
+  have hi : LinearMap.ker (Finsupp.lcoeFun (α := β) (M := M) (R := R)) = ⊥ := by
+    apply LinearMap.ker_eq_bot_of_injective
+    exact DFunLike.coe_injective
+  rw [he, LinearMap.ker_comp_of_ker_eq_bot _ hi, LinearMap.ker_comp,
+    ← Submodule.map_equiv_eq_comap_symm, Finsupp.ker_lmapDomain, Submodule.map_span]
   congr 1
   ext v
   constructor
@@ -75,8 +91,7 @@ theorem ker_lmapDomain_eq_span [Ring R] [DecidableEq α] (f : α → β) :
   · rintro _ ⟨a, b, m, hab, rfl⟩
     have he : (Pi.single a m - Pi.single b m : α → R) =
         m • (Pi.single a (1 : R) - Pi.single b (1 : R) : α → R) := by
-      ext i
-      simp [Pi.single_apply, mul_sub, mul_ite]
+      rw [smul_sub, ← Pi.single_smul', ← Pi.single_smul', smul_eq_mul, mul_one]
     rw [he]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨a, b, hab, rfl⟩)
   · rintro _ ⟨a, b, hab, rfl⟩

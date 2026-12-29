@@ -42,6 +42,7 @@ theorem exceptionalDifferenceSpan_def :
       Submodule.span ℤ {z | ∃ i j, s i = s j ∧ z = E i - E j} := (rfl)
 
 /-- Two centres with the same label give a generator of the exceptional difference span. -/
+@[grind ←]
 theorem exceptionalClass_sub_mem_exceptionalDifferenceSpan {i j : Fin n} (h : s i = s j) :
     E i - E j ∈ T.exceptionalDifferenceSpan s := by
   rw [exceptionalDifferenceSpan_def]
@@ -101,7 +102,7 @@ theorem exceptionalDifferenceSpan_eq_bot_iff
     intro i j hij
     simp [h hij]
 
-variable {T} {s} (k : Type u) [Field k] [IsAlgClosed k] [X.Over (Spec (.of k))]
+variable {T} (k : Type u) [Field k] [IsAlgClosed k] [X.Over (Spec (.of k))]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] [IsIntegral X] [X.IsProjectiveOver k]
   (hT : IsClosedPointTower X T)
 
@@ -109,31 +110,6 @@ local notation "f" => (X ↘ Spec (CommRingCat.of k))
 local notation "B" => classIntersectionNumber k Y
 
 include hT
-
-/-- Recover any class in the exceptional summand from its exceptional degrees.
-The minus sign comes from the square of a total exceptional divisor. -/
-theorem IsClosedPointTower.eq_picardHom_of_mem_range_picardHom_comp_inr
-    {y : Pic Y} (hy : y ∈ LinearMap.range
-      (T.picardHom.toIntLinearMap.comp (LinearMap.inr ℤ (Pic X) (Fin n → ℤ)))) :
-    letI : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
-    y = T.picardHom (0, -(fun j ↦ B (T.exceptionalClass j) y.toMul)) := by
-  let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
-  obtain ⟨z, he⟩ := hy
-  change T.picardHom (0, z) = y at he
-  subst y
-  congr 2
-  funext j
-  rw [Pi.neg_apply, classIntersectionNumber_comm]
-  rw [classIntersectionNumber_picardHom_exceptionalClass (k := k) hT, neg_neg]
-
-/-- In particular, the exceptional degrees determine every class generated
-by differences within the fibres of a labelling. -/
-theorem IsClosedPointTower.eq_picardHom_of_mem_exceptionalDifferenceSpan
-    {y : Pic Y} (hy : y ∈ T.exceptionalDifferenceSpan s) :
-    letI : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
-    y = T.picardHom (0, -(fun j ↦ B (T.exceptionalClass j) y.toMul)) := by
-  rw [exceptionalDifferenceSpan_eq_map_ker] at hy
-  exact hT.eq_picardHom_of_mem_range_picardHom_comp_inr k (LinearMap.map_le_range hy)
 
 /-- If the base intersection form separates on the right, a class is a sum of
 exceptional differences within fibres if and only if it pairs trivially with

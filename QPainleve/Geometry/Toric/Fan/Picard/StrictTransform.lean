@@ -257,6 +257,34 @@ theorem picardHom_markedBoundaryMap_single_eq_primeDivisorClass [DecidableEq Φ.
     strictRayBoundaryClass_eq k _ _ _ _ _ heff, primeDivisorClass_def,
     mk_toInvertibleSheaf_congr _ _ (hI.symm.trans hker)]
 
+/-- The strict transform part of the Picard marking is linear in all of
+the ray coefficients, including at a repeated centre. -/
+theorem picardHom_markedBoundaryMap_internalBlowupTower [Fintype Φ.Ray]
+    (c : Fin n → kˣ) (a : Φ.Ray → ℤ) :
+    (U c).picardHom (markedBoundaryMap k hΦ s a) =
+      ∑ ρ, a ρ • strictRayBoundaryClass k hΦ d₂ (U c) (hU c) ρ := by
+  classical
+  conv_lhs => rw [pi_eq_sum_univ' a]
+  simp only [map_sum, map_zsmul, picardHom_markedBoundaryMap_single_internalBlowupTower]
+
+/-- Pulling a toric divisor through the whole tower adds the total
+exceptional divisor at every centre with the coefficient of its ray. -/
+theorem pullback_rayChartDivisorToPicard_internalBlowupTower [Fintype Φ.Ray]
+    (c : Fin n → kˣ) (a : Φ.Ray → ℤ) :
+    Additive.ofMul (pullback (U c).toBase (Φ.rayChartDivisorToPicard k hΦ a).toMul) =
+      (∑ ρ, a ρ • strictRayBoundaryClass k hΦ d₂ (U c) (hU c) ρ) +
+        ∑ j, a (s j) • Additive.ofMul ((U c).exceptionalClass j) := by
+  rw [← picardHom_apply_zero_right,
+    ← picardHom_markedBoundaryMap_internalBlowupTower k hΦ b s c]
+  have hsum :
+      ∑ j, a (s j) • Additive.ofMul ((U c).exceptionalClass j) =
+        (U c).picardHom (0, a ∘ s) := by
+    apply Additive.toMul.injective
+    simp
+  rw [hsum, ← map_add, markedBoundaryMap_apply]
+  congr 1
+  ext <;> simp
+
 end OrderedModel
 
 section BoundaryClasses

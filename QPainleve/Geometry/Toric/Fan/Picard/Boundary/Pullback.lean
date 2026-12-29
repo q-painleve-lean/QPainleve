@@ -44,30 +44,6 @@ local notation "E" j:arg => Additive.ofMul (BlowupTower.exceptionalClass U j)
 local notation "H" a:arg => Φ.rayChartDivisorToPicard k hΦ a
 local notation "π" => BlowupTower.toBase U
 
-/-- The strict transform part of the Picard marking is linear in all of
-the ray coefficients, including at a repeated centre. -/
-theorem picardHom_markedBoundaryMap_internalBlowupTower [Fintype Φ.Ray]
-    (a : Φ.Ray → ℤ) :
-    (U).picardHom (markedBoundaryMap k hΦ s a) = ∑ ρ, a ρ • D ρ := by
-  classical
-  conv_lhs => rw [pi_eq_sum_univ' a]
-  simp only [map_sum, map_zsmul, picardHom_markedBoundaryMap_single_internalBlowupTower]
-
-/-- Pulling a toric divisor through the whole tower adds the total
-exceptional divisor at every centre with the coefficient of its ray. -/
-theorem pullback_rayChartDivisorToPicard_internalBlowupTower [Fintype Φ.Ray]
-    (a : Φ.Ray → ℤ) :
-    Additive.ofMul (LineBundleClass.pullback π (H a).toMul) =
-      (∑ ρ, a ρ • D ρ) + ∑ j, a (s j) • E j := by
-  rw [← picardHom_apply_zero_right,
-    ← picardHom_markedBoundaryMap_internalBlowupTower k hΦ b s c]
-  have hsum : ∑ j, a (s j) • E j = (U).picardHom (0, a ∘ s) := by
-    apply Additive.toMul.injective
-    simp
-  rw [hsum, ← map_add, markedBoundaryMap_apply]
-  congr 1
-  ext <;> simp
-
 local notation "Y" => Sigma.fst (internalBlowupTower k b s c)
 local notation "P" x:arg => Additive.ofMul (LineBundleClass.pullback π (Additive.toMul x))
 
@@ -81,16 +57,6 @@ theorem apply_pullback_rayChartDivisorToPicard_eq_dotProduct [Fintype Φ.Ray]
   simp only [map_add, map_sum, map_zsmul, hℓ, mul_zero, Finset.sum_const_zero, zero_add,
     smul_eq_mul, dotProduct]
   exact sum_mul_mapDomain s a (fun j ↦ ℓ (E j))
-
-/-- Nonnegative ray sums give a vanishing criterion for a positive boundary weight.
-The individual exceptional degrees can be negative. -/
-theorem apply_pullback_rayChartDivisorToPicard_eq_zero_iff
-    (ℓ : Pic Y →ₗ[ℤ] ℤ) (hℓ : ∀ ρ, ℓ (D ρ) = 0)
-    {a : Φ.Ray → ℤ} (ha : ∀ ρ, 0 < a ρ) (hn : 0 ≤ mapDomain s (fun j ↦ ℓ (E j))) :
-    ℓ (P (H a)) = 0 ↔ mapDomain s (fun j ↦ ℓ (E j)) = 0 := by
-  let := Fintype.ofFinite Φ.Ray
-  rw [apply_pullback_rayChartDivisorToPicard_eq_dotProduct k hΦ b s c ℓ hℓ,
-    TauCeti.dotProduct_eq_zero_iff_of_pos ha hn]
 
 /-- Vanishing on all pulled back classes is equivalent to vanishing of the sum
 of exceptional degrees on each ray, with no sign assumption. -/
