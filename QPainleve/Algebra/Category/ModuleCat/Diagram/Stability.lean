@@ -61,6 +61,33 @@ theorem finite_and_index_gluingDifference_of_saturated
     (Q := fun i ↦ range (Y.map (p i)).hom)
     (fun i ↦ X.range_map_eq_comap_of_range_app_eq f (p i) (hs i))
 
+/-- Conversely a saturated subdiagram with finite gluing defects
+recovers both finite defects and the index of the induced diagonal. -/
+theorem finite_and_index_diagonal_of_saturated
+    [Mono (f.app w)]
+    (hy : ∀ i, Injective (Y.map (p i)).hom)
+    (hs : ∀ i, range (f.app (j i)).hom = (range (f.app w).hom).comap (X.map (p i)).hom)
+    (S : Submodule K (X.obj w)) (he : range (f.app w).hom = S)
+    [Module.Finite K (ker (G Y p))] [Module.Finite K ((ι → Y.obj w) ⧸ range (G Y p))] :
+    Module.Finite K (ker (LinearMap.pi fun i ↦ (((P X p) i).comap S.subtype).mkQ)) ∧
+      Module.Finite K ((∀ i, S ⧸ ((P X p) i).comap S.subtype) ⧸
+        range (LinearMap.pi fun i ↦ (((P X p) i).comap S.subtype).mkQ)) ∧
+      diagonalIndex (P X p) S = (G Y p).index := by
+  subst S
+  let e := LinearEquiv.ofInjective (f.app w).hom
+    ((ModuleCat.mono_iff_injective (f.app w)).mp inferInstance)
+  have := (Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hy)).mp
+    (inferInstance : Module.Finite K (ker (G Y p)))
+  have := (Module.Finite.equiv_iff (cokernelGluingDifferenceEquiv _)).mp
+    (inferInstance : Module.Finite K ((ι → Y.obj w) ⧸ range (G Y p)))
+  rw [index_gluingDifference_of_injective _ hy, diagonalIndex_def]
+  apply finite_and_index_pi_mkQ_of_equiv (P Y p) e.symm
+  intro i
+  rw [X.range_map_eq_comap_of_range_app_eq f (p i) (hs i)]
+  ext x
+  change x.val ∈ range (X.map (p i)).hom ↔ (e (e.symm x)).val ∈ range (X.map (p i)).hom
+  rw [e.apply_symm_apply]
+
 end Ring
 
 variable [DivisionRing K] (X : J ⥤ ModuleCat.{u} K) (p : ∀ i, j i ⟶ w)

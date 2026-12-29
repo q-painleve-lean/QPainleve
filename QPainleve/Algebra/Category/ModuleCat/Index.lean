@@ -30,3 +30,16 @@ theorem index_eq_of_arrow_iso (e : Arrow.mk f ≅ Arrow.mk g) : f.hom.index = g.
   simpa only [index_equiv_comp, index_comp_equiv] using congrArg LinearMap.index h
 
 end ModuleCat
+
+namespace CategoryTheory.NatTrans
+
+variable {C R : Type*} [Category* C] [Ring R] {F G : C ⥤ ModuleCat.{u} R}
+
+/-- The index of a natural transformation of module-valued functors
+is constant on isomorphism classes. -/
+theorem index_app_eq_of_iso (τ : F ⟶ G) {X Y : C} (α : X ≅ Y) :
+    (τ.app X).hom.index = (τ.app Y).hom.index :=
+  ModuleCat.index_eq_of_arrow_iso
+    (Arrow.isoMk (F.mapIso α) (G.mapIso α) (τ.naturality α.hom))
+
+end CategoryTheory.NatTrans
