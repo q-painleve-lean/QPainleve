@@ -126,6 +126,50 @@ def descFunctorCompIso {E : Type*} [Category* E] (G : D ⥤ E)
   change ((e X.base).inv.app X.fiber ≫ G.map (𝟙 ((A X.base).obj X.fiber))) ≫ 𝟙 _ = _
   erw [G.map_id, Category.comp_id, Category.comp_id]
 
+/-- Apply a family of functors summand by summand. -/
+abbrev assemble {H K : LocallyDiscrete (Over S)ᵒᵖ ⥤ᵖ Cat.{v', u'}}
+    (q : ∀ i, H.obj i ⥤ K.obj i) (T : C) : Obj H T ⥤ Obj K T :=
+  descFunctor fun a ↦ q (.mk (op (Over.mk a))) ⋙ ι K a
+
+section
+
+variable {H K : LocallyDiscrete (Over S)ᵒᵖ ⥤ᵖ Cat.{v', u'}}
+    (q : ∀ i, H.obj i ⥤ K.obj i) (r : ∀ i, K.obj i ⥤ H.obj i)
+    (d : ∀ i, q i ⋙ r i ≅ 𝟭 _) (T : C)
+
+/-- Assemble a family of cancellations to a cancellation on the total fibre. -/
+def assembleCompIso :
+    assemble q T ⋙ assemble r T ≅ 𝟭 _ :=
+  descFunctorCompIso (fun a ↦ q (.mk (op (Over.mk a))) ⋙ ι K a)
+    (assemble r T) (ι H) (fun a ↦
+      Functor.associator _ _ _ ≪≫
+      Functor.isoWhiskerLeft _ (ιCompDescFunctorIso (fun b ↦ r (.mk (op (Over.mk b))) ⋙ ι H b) a) ≪≫
+      (Functor.associator _ _ _).symm ≪≫
+      Functor.isoWhiskerRight (d _) _ ≪≫ Functor.leftUnitor _) ≪≫
+    (descFunctorUniq (ι H) (𝟭 _) (fun _ ↦ Functor.rightUnitor _)).symm
+
+@[simp] theorem assembleCompIso_hom_app (x : Obj H T) :
+    (assembleCompIso q r d T).hom.app x = (ι H x.base).map ((d _).hom.app x.fiber) := by
+  simp only [Functor.comp_obj, Functor.id_obj, assembleCompIso, Iso.trans_hom, Iso.symm_hom,
+    NatTrans.comp_app, descFunctorCompIso_hom_app, Functor.isoWhiskerLeft_hom,
+    Functor.isoWhiskerRight_hom, Functor.associator_hom_app, Functor.whiskerLeft_app,
+    ιCompDescFunctorIso_hom_app, Functor.associator_inv_app, Functor.whiskerRight_app,
+    Functor.leftUnitor_hom_app, Category.comp_id, Category.id_comp, descFunctorUniq_inv_app,
+    Functor.rightUnitor_inv_app]
+  erw [Category.comp_id, Category.id_comp]
+
+@[simp] theorem assembleCompIso_inv_app (x : Obj H T) :
+    (assembleCompIso q r d T).inv.app x = (ι H x.base).map ((d _).inv.app x.fiber) := by
+  simp only [Functor.id_obj, Functor.comp_obj, assembleCompIso, Iso.trans_inv, Iso.symm_inv,
+    NatTrans.comp_app, descFunctorUniq_hom_app, Functor.rightUnitor_hom_app,
+    descFunctorCompIso_inv_app, Functor.isoWhiskerRight_inv, Category.assoc,
+    Functor.isoWhiskerLeft_inv, Functor.leftUnitor_inv_app, Functor.whiskerRight_app,
+    Functor.associator_hom_app, Functor.whiskerLeft_app, ιCompDescFunctorIso_inv_app,
+    Functor.associator_inv_app, Category.id_comp]
+  erw [Category.id_comp, Category.comp_id, Category.comp_id]
+
+end
+
 instance faithful_descFunctor [∀ a, (A a).Faithful] :
     (descFunctor A).Faithful where
   map_injective := by
