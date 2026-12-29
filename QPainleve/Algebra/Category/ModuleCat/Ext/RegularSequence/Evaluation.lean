@@ -75,6 +75,15 @@ theorem topExtEquiv_comp_mk₀ (g : of R R ⟶ X) :
       Submodule.Quotient.mk (g.hom 1) := by
   rw [← extSectionMap_hom_one, topExtEquiv_extSectionMap]
 
+/-- Changing the generator by a scalar changes the corresponding coordinates
+contravariantly. The scalar need only be invertible modulo the sequence. -/
+theorem topExtEquiv_eq_smul_of_smul (r : R) (hr : Submodule.span R {r • η} = ⊤)
+    (a : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) X rs.length) :
+    topExtEquiv h hη X a = r • topExtEquiv h hr X a := by
+  obtain ⟨x, rfl⟩ := (surjective_extSectionMap_and_ker_eq h hr X).1 a
+  rw [topExtEquiv_extSectionMap h hr, extSectionMap_smul, LinearMap.smul_apply, map_smul,
+    topExtEquiv_extSectionMap]
+
 /-- Naturality in the coefficient module. -/
 theorem topExtEquiv_naturality (f : X ⟶ Y)
     (a : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) X rs.length) :

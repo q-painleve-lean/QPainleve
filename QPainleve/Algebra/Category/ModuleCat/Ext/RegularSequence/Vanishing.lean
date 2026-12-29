@@ -89,6 +89,18 @@ end RingTheory.Sequence.IsWeaklyRegular
 
 namespace IsSMulRegular
 
+/-- The connecting map into Ext with the original coefficients is injective
+when the previous group with these coefficients vanishes. -/
+theorem injective_postcompOfLinear_smulShortComplex (hx : IsSMulRegular X x)
+    (hv : Subsingleton (Ext.{v} M X n)) {d : ℕ} (hn : n + 1 = d) :
+    Function.Injective ((hx.smulShortComplex_shortExact (M := X)).extClass.postcompOfLinear
+      R M hn) := by
+  let hS := hx.smulShortComplex_shortExact (M := X)
+  exact (LinearMap.injective_iff_eq_zero_of_exact
+    (TauCeti.exact_postcompOfLinear₃ R hS M n d hn)).mpr (by
+      ext b
+      rw [hv.elim b 0, map_zero, LinearMap.zero_apply])
+
 /-- If the equation also kills the source, the connecting homomorphism
 identifies the first possibly nonzero Ext of the quotient with that of the
 coefficient module, shifted down by one. -/
@@ -98,10 +110,7 @@ theorem bijective_postcompOfLinear_smulShortComplex (hx : IsSMulRegular X x)
       R M (show n + 1 = n + 1 from rfl)) := by
   let hS := hx.smulShortComplex_shortExact (M := X)
   constructor
-  · exact (LinearMap.injective_iff_eq_zero_of_exact
-      (TauCeti.exact_postcompOfLinear₃ R hS M n (n + 1) rfl)).mpr (by
-        ext b
-        rw [hv.elim b 0, map_zero, LinearMap.zero_apply])
+  · exact hx.injective_postcompOfLinear_smulShortComplex hv rfl
   · intro a
     refine Ext.covariant_sequence_exact₁ M hS a ?_ rfl
     change Ext.comp (a : Ext.{v} M X (n + 1)) (Ext.mk₀ (x • 𝟙 X)) (add_zero _) = _
