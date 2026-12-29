@@ -73,6 +73,18 @@ variable {D : Type*} [Category* D] (A : ∀ a : T ⟶ S, F.obj (.mk (op (Over.mk
   change (A a).map ((fullyFaithfulι F a).preimage ((ι F a).map f)) = _
   rw [Functor.FullyFaithful.preimage_map]
 
+/-- Restricting the assembled functor to a summand recovers that summand. -/
+def ιCompDescFunctorIso (a : T ⟶ S) : ι F a ⋙ descFunctor A ≅ A a :=
+  NatIso.ofComponents (fun x ↦ Iso.refl ((A a).obj x)) (by
+    intro x y g
+    erw [Functor.comp_map, descFunctor_map_ι, Category.comp_id, Category.id_comp])
+
+@[simp] theorem ιCompDescFunctorIso_hom_app (a : T ⟶ S) (x : F.obj (.mk (op (Over.mk a)))) :
+    (ιCompDescFunctorIso A a).hom.app x = 𝟙 ((A a).obj x) := by rfl
+
+@[simp] theorem ιCompDescFunctorIso_inv_app (a : T ⟶ S) (x : F.obj (.mk (op (Over.mk a)))) :
+    (ιCompDescFunctorIso A a).inv.app x = 𝟙 ((A a).obj x) := by rfl
+
 /-- A functor out of the total fibre is determined up to isomorphism by its
 restrictions to the individual summands. -/
 def descFunctorUniq (q : Obj F T ⥤ D) (e : ∀ a, ι F a ⋙ q ≅ A a) :
@@ -96,18 +108,23 @@ def descFunctorUniq (q : Obj F T ⥤ D) (e : ∀ a, ι F a ⋙ q ≅ A a) :
 isomorphism for each base map. -/
 def descFunctorCompIso {E : Type*} [Category* E] (G : D ⥤ E)
     (B : ∀ a : T ⟶ S, F.obj (.mk (op (Over.mk a))) ⥤ E)
-    (e : ∀ a, A a ⋙ G ≅ B a) : descFunctor A ⋙ G ≅ descFunctor B := by
-  refine descFunctorUniq B _ fun a ↦ NatIso.ofComponents (fun x ↦ (e a).app x) ?_
-  intro x y g
-  erw [Functor.comp_map, Functor.comp_map, descFunctor_map_ι]
-  exact (e a).hom.naturality g
+    (e : ∀ a, A a ⋙ G ≅ B a) : descFunctor A ⋙ G ≅ descFunctor B :=
+  descFunctorUniq B _ fun a ↦ (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight (ιCompDescFunctorIso A a) G ≪≫ e a
 
 @[simp] theorem descFunctorCompIso_hom_app {E : Type*} [Category* E] (G : D ⥤ E)
     (B : ∀ a : T ⟶ S, F.obj (.mk (op (Over.mk a))) ⥤ E)
     (e : ∀ a, A a ⋙ G ≅ B a) (X : Obj F T) :
     (descFunctorCompIso A G B e).hom.app X = (e X.base).hom.app X.fiber := by
-  unfold descFunctorCompIso
-  rfl
+  change 𝟙 _ ≫ G.map (𝟙 ((A X.base).obj X.fiber)) ≫ (e X.base).hom.app X.fiber = _
+  rw [G.map_id, Category.id_comp, Category.id_comp]
+
+@[simp] theorem descFunctorCompIso_inv_app {E : Type*} [Category* E] (G : D ⥤ E)
+    (B : ∀ a : T ⟶ S, F.obj (.mk (op (Over.mk a))) ⥤ E)
+    (e : ∀ a, A a ⋙ G ≅ B a) (X : Obj F T) :
+    (descFunctorCompIso A G B e).inv.app X = (e X.base).inv.app X.fiber := by
+  change ((e X.base).inv.app X.fiber ≫ G.map (𝟙 ((A X.base).obj X.fiber))) ≫ 𝟙 _ = _
+  erw [G.map_id, Category.comp_id, Category.comp_id]
 
 instance faithful_descFunctor [∀ a, (A a).Faithful] :
     (descFunctor A).Faithful where

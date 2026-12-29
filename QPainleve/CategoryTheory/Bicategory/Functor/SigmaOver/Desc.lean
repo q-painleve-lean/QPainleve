@@ -75,7 +75,7 @@ of the base change, including non-definitional factorizations. -/
   rfl
 
 /-- The identity comparison on a summand is the identity law on the slice. -/
-theorem descIso_hom_app_comp_mapId_hom_app (a : T ⟶ S) (x : F.obj (.mk (op (Over.mk a)))) :
+private theorem descIso_hom_app_comp_mapId_hom_app (a : T ⟶ S) (x : F.obj (.mk (op (Over.mk a)))) :
     (descIso η (𝟙 T)).hom.app ((ι F a).obj x) ≫
       (G.mapId (.mk (op T))).hom.toNatTrans.app ((descApp η T).obj ((ι F a).obj x)) =
       (descApp η T).map ((F.sigmaOver.mapId (.mk (op T))).hom.toNatTrans.app
@@ -91,7 +91,7 @@ theorem descIso_hom_app_comp_mapId_hom_app (a : T ⟶ S) (x : F.obj (.mk (op (Ov
   exact H'
 
 /-- The composition comparison is compatible with the total pullback functors. -/
-theorem descIso_hom_app_comp_mapComp_hom_app (f : T' ⟶ T) (g : T'' ⟶ T') (a : T ⟶ S)
+private theorem descIso_hom_app_comp_mapComp_hom_app (f : T' ⟶ T) (g : T'' ⟶ T') (a : T ⟶ S)
     (x : F.obj (.mk (op (Over.mk a)))) :
     (descIso η (g ≫ f)).hom.app ((ι F a).obj x) ≫
         (G.mapComp f.op.toLoc g.op.toLoc).hom.toNatTrans.app
@@ -116,12 +116,13 @@ theorem descIso_hom_app_comp_mapComp_hom_app (f : T' ⟶ T) (g : T'' ⟶ T') (a 
 
 /-- A transformation into the restriction of `G` assembles into a
 transformation from the total family into `G`. -/
--- The naturality equations compare morphisms between the assembled component objects.
+-- Expose the component objects for the naturality equations below.
 @[expose] def desc : F.sigmaOver ⟶ G :=
   StrongTrans.ofComponents (F := F.sigmaOver) (H := G)
     (fun i ↦ descApp η i.as.unop) (fun f ↦ descIso η f.as.unop)
-    (fun _ x ↦ descIso_hom_app_comp_mapId_hom_app η x.base x.fiber)
-    (fun f g x ↦ descIso_hom_app_comp_mapComp_hom_app η f.as.unop g.as.unop x.base x.fiber)
+    (by intro _ x; exact descIso_hom_app_comp_mapId_hom_app η x.base x.fiber)
+    (by intro _ _ _ f g x
+        exact descIso_hom_app_comp_mapComp_hom_app η f.as.unop g.as.unop x.base x.fiber)
 
 @[simp] theorem desc_app_toFunctor (i : LocallyDiscrete Cᵒᵖ) :
     ((desc η).app i).toFunctor =
