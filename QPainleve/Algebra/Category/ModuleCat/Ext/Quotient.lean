@@ -9,6 +9,7 @@ public import QPainleve.RingTheory.Ideal.CotangentHom
 public import TauCeti.Algebra.Category.ModuleCat.Quotient
 public import TauCeti.Algebra.Homology.Ext.Presentation
 public import TauCeti.Algebra.Category.ModuleCat.Ext.Basic
+import TauCeti.Algebra.Module.Torsion.QuotientLinearMap
 
 /-! # Ext in low degrees from a quotient to a module over it -/
 
@@ -68,7 +69,7 @@ def cotangentHomEquivExtOne :
       ext x
       change g (x : R) = (0 : M)
       rw [show (x : R) = (x : R) • (1 : R) by simp, map_smul]
-      exact I.smul_eq_zero_of_quotient_module M x.property _
+      exact I.isTorsionBySet_of_isScalarTower M (x := _) (a := x)
 
 @[simp] theorem cotangentHomEquivExtOne_apply (f : I.Cotangent →ₗ[R ⧸ I] M) :
     I.cotangentHomEquivExtOne M f =

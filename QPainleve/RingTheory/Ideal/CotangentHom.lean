@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Ideal.Cotangent
+import TauCeti.Algebra.Module.Torsion.QuotientLinearMap
 
 /-! # Maps from an ideal into a module over the quotient -/
 
@@ -18,11 +19,6 @@ namespace Ideal
 variable {R : Type u} [CommRing R] (I : Ideal R)
   (M : Type v) [AddCommGroup M] [Module R M] [Module (R ⧸ I) M] [IsScalarTower R (R ⧸ I) M]
 
-/-- Every element of the ideal acts trivially on a module over the quotient. -/
-theorem smul_eq_zero_of_quotient_module {r : R} (hr : r ∈ I) (x : M) : r • x = 0 := by
-  rw [← IsScalarTower.algebraMap_smul (R ⧸ I), Quotient.algebraMap_eq,
-    Quotient.eq_zero_iff_mem.mpr hr, zero_smul]
-
 /-- An `R`-linear map into a module over the quotient kills products in the ideal,
 so it descends uniquely to a quotient-linear map on the conormal module. -/
 def cotangentHomEquiv : (I.Cotangent →ₗ[R ⧸ I] M) ≃ₗ[R] (I →ₗ[R] M) :=
@@ -34,7 +30,8 @@ def cotangentHomEquiv : (I.Cotangent →ₗ[R ⧸ I] M) ≃ₗ[R] (I →ₗ[R] M
       intro f
       have hf (x y : I) : f (x * y) = 0 := by
         change f ((x : R) • y) = 0
-        rw [map_smul, I.smul_eq_zero_of_quotient_module M x.property]
+        rw [map_smul]
+        exact I.isTorsionBySet_of_isScalarTower M (x := _) (a := x)
       exact ⟨Cotangent.lift f hf, Cotangent.lift_comp_toCotangent f hf⟩
 
 @[simp] theorem cotangentHomEquiv_apply (f : I.Cotangent →ₗ[R ⧸ I] M) (x : I) :
