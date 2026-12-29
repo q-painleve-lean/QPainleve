@@ -7,7 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Basic
 
-/-! # Intersections for an epimorphic quotient diagonal
+/-! # Intersections under a right exact functor
 
 A right exact functor need not preserve kernels. If the simultaneous quotient map
 is epic, the image of the mapped kernel inclusion is nevertheless the full intersection
@@ -43,19 +43,29 @@ variable (F : C ⥤ D) [F.PreservesZeroMorphisms] [HasProductsOfShape I D]
     [∀ i, PreservesColimit (parallelPair (U i).arrow 0) F]
     [PreservesLimit (Discrete.functor fun i ↦ cokernel (U i).arrow) F]
 
+/-- The images commute with intersection exactly when the inclusion
+of the image of the simultaneous quotient map stays monic. -/
+theorem imageSubobject_map_iInf_arrow_eq_iff
+    [PreservesColimit (parallelPair (⨅ i, U i).arrow 0) F] :
+    imageSubobject (F.map (⨅ i, U i).arrow) =
+      (⨅ i, imageSubobject (F.map (U i).arrow)) ↔
+      Mono (F.map (Abelian.image.ι (Subobject.quotientDiagonal U))) := by
+  have hc : PreservesColimit
+      (parallelPair (kernelSubobject (Subobject.quotientDiagonal U)).arrow 0) F := by
+    rw [Subobject.kernelSubobject_quotientDiagonal]
+    infer_instance
+  rw [← Subobject.kernelSubobject_quotientDiagonal, ← Subobject.kernelSubobject_quotientDiagonal,
+    ← F.map_quotientDiagonal U, kernelSubobject_comp_mono,
+    F.imageSubobject_map_kernelSubobject_eq_iff]
+
 /-- An epic diagonal suffices to compute the new intersection by images,
 as long as the functor preserves the indicated cokernels and product. -/
 theorem imageSubobject_map_iInf_arrow_of_epi [Epi (Subobject.quotientDiagonal U)]
     [PreservesColimit (parallelPair (⨅ i, U i).arrow 0) F] :
     imageSubobject (F.map (⨅ i, U i).arrow) =
       ⨅ i, imageSubobject (F.map (U i).arrow) := by
-  have hc : PreservesColimit
-      (parallelPair (kernelSubobject (Subobject.quotientDiagonal U)).arrow 0) F := by
-    rw [Subobject.kernelSubobject_quotientDiagonal]
-    infer_instance
-  rw [← Subobject.kernelSubobject_quotientDiagonal, imageSubobject_map_kernelSubobject_of_epi,
-    ← Subobject.kernelSubobject_quotientDiagonal, ← F.map_quotientDiagonal U,
-    kernelSubobject_comp_mono]
+  rw [F.imageSubobject_map_iInf_arrow_eq_iff]
+  infer_instance
 
 end Functor
 

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Property
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Transitions
 
 /-! # Evaluating an intersection along the arrows of a diagram -/
 
@@ -26,18 +27,7 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{u}}
     (P : (A.labelled I G).ObjectProperty) [P.IsClosedUnderMapObj]
     (t : I → G) {X Y Z : C}
 
-local notation "O" X:arg => LocallyDiscrete.mk (op X)
-
-/-- The fibre presented using modules over the corresponding scheme. -/
-abbrev labelledPropertyAt (X : C) :
-    ObjectProperty (Mod.Labelled I G (algebraAt A X).X) := P.prop (O X)
-
 local notation "F" X:arg => ObjectProperty.FullSubcategory (labelledPropertyAt P X)
-
-/-- The given reindexing between these fibres. -/
-abbrev windowTransition (f : X ⟶ Y) : F Y ⥤ F X :=
-  (P.fullsubcategory.map f.op.toLoc).toFunctor
-
 local notation "B" => windowTransition P
 
 /-- The selected intersections are preserved by transitions, both as subobjects

@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Rank
 import QPainleve.Algebra.BigOperators.Finset.Int
 import QPainleve.Order.Int
-import QPainleve.AlgebraicGeometry.VectorBundle.Zero
+import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Basic
 
 /-! # The index condition on a system of decreasing filtrations
 
@@ -102,12 +102,7 @@ theorem HasDiagonalIndex.unique [Nonempty Y] {e' : ℤ}
   obtain ⟨m, hm⟩ := h'.eventually_uniform ha hg
   obtain ⟨r, hr, er⟩ := hn _ (le_max_left n m)
   obtain ⟨s, hs, es⟩ := hm _ (le_max_right n m)
-  obtain ⟨x⟩ := ‹Nonempty Y›
-  have hrs : r = s :=
-    ((FiniteLocallyFreeSheaf.isConstantRank_iff _ _).mp
-      (isVectorBundleOfRank_iff.mp hr.rank).choose_spec x).symm.trans
-      ((FiniteLocallyFreeSheaf.isConstantRank_iff _ _).mp
-        (isVectorBundleOfRank_iff.mp hs.rank).choose_spec x)
+  have hrs := eq_of_isVectorBundleOfRank hr.rank hs.rank
   omega
 
 /-- One bound works for every requested cut. Each sufficiently low interval

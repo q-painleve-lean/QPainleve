@@ -1,0 +1,285 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Basic
+public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.ShortExact.LocallyConstantRank
+
+import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
+import TauCeti.Topology.LocallyConstant.Algebra
+
+/-!
+# Determinant class and virtual rank of a strictly perfect complex
+
+For a bounded complex of finite locally free sheaves, the determinant class
+is the alternating product of the determinant classes of its terms. Ranks
+can vary between connected components, so the virtual rank is computed
+pointwise. We compute both invariants together.
+
+The cycles of an acyclic complex are finite locally free by descending
+induction. The determinant and rank identities for the resulting short
+exact sequences telescope. Applying this to a mapping cone gives invariance
+under quasi-isomorphisms between strictly perfect complexes.
+-/
+
+public section
+
+open CategoryTheory Limits HomologicalComplex CochainComplex
+open TauCeti TauCeti.AlgebraicGeometry AlgebraicGeometry
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+universe u
+
+variable {X : Scheme.{u}} {K L : CochainComplex X.Modules ℤ}
+
+namespace isStrictlyPerfect
+
+open LineBundleClass FiniteLocallyFreeSheaf
+
+private noncomputable def value (E : FiniteLocallyFreeSheaf X) :
+    Additive (LineBundleClass X) × (X → ℤ) :=
+  (Additive.ofMul (LineBundleClass.mk E.det), fun x ↦ E.rank x)
+
+private lemma value_add {E F G : FiniteLocallyFreeSheaf X} {A B C : X.Modules}
+    (hE : E.obj = A) (hF : F.obj = B) (hG : G.obj = C)
+    {f : A ⟶ B} {g : B ⟶ C} {hz : f ≫ g = 0}
+    (hs : (ShortComplex.mk f g hz).ShortExact) : value F = value E + value G := by
+  subst A B C
+  refine Prod.ext ?_ (funext fun x ↦ ?_)
+  · exact (congrArg Additive.ofMul (mk_det_of_shortExact hs)).trans (ofMul_mul _ _)
+  · change (F.rank x : ℤ) = E.rank x + (G.rank x : ℤ)
+    rw [rank_apply_of_shortExact hs, Nat.cast_add]
+
+private lemma value_zero {E : FiniteLocallyFreeSheaf X} (h : IsZero E.obj) : value E = 0 := by
+  have hs : (ShortComplex.mk (𝟙 E.obj) (𝟙 E.obj) (h.eq_of_src _ _)).ShortExact :=
+    ⟨ShortComplex.exact_of_isZero_X₂ _ h⟩
+  have hv := value_add (E := E) (F := E) (G := E) rfl rfl rfl hs
+  exact add_left_cancel (hv.symm.trans (add_zero _).symm)
+
+private noncomputable def alternating (h : isStrictlyPerfect X K) :=
+  ∑ᶠ n : ℤ, (n.negOnePow : ℤ) • value (h.term n)
+
+private lemma alternating_sum (h : isStrictlyPerfect X K)
+    {s : Finset ℤ} (hs : ∀ n ∉ s, IsZero (K.X n)) :
+    h.alternating = finiteEulerSum (fun n ↦ value (h.term n)) s :=
+  (finiteEulerSum_eq_finsum _ fun n hn ↦ value_zero (by rw [term_obj]; exact hs n hn)).symm
+
+/-- The alternating product of determinant classes, in the Picard group of `X`. -/
+noncomputable def determinantClass (h : isStrictlyPerfect X K) : LineBundleClass X :=
+  Additive.toMul h.alternating.1
+
+/-- The virtual rank is the alternating sum of ranks at the given point. -/
+noncomputable def virtualRank (h : isStrictlyPerfect X K) (x : X) : ℤ :=
+  h.alternating.2 x
+
+/-- Any finite set containing the degrees of the nonzero terms computes
+the determinant class. In negative odd degrees the exponent is still `-1`. -/
+theorem determinantClass_eq_prod (h : isStrictlyPerfect X K)
+    {s : Finset ℤ} (hs : ∀ n ∉ s, IsZero (K.X n)) :
+    h.determinantClass = ∏ n ∈ s, LineBundleClass.mk (h.term n).det ^ (n.negOnePow : ℤ) := by
+  apply Additive.ofMul.injective
+  change h.alternating.1 = _
+  simp only [alternating_sum h hs, finiteEulerSum_def, Prod.fst_sum, Prod.smul_fst,
+    value, ofMul_prod, ofMul_zpow]
+
+/-- Any finite set containing the degrees of the nonzero terms computes
+the virtual rank. -/
+theorem virtualRank_eq_sum (h : isStrictlyPerfect X K)
+    {s : Finset ℤ} (hs : ∀ n ∉ s, IsZero (K.X n)) (x : X) :
+    h.virtualRank x = ∑ n ∈ s, (n.negOnePow : ℤ) * ((h.term n).rank x : ℤ) := by
+  simp only [virtualRank, alternating_sum h hs, finiteEulerSum_def, Prod.snd_sum,
+    Prod.smul_snd, value, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+
+private lemma alternating_shift (h : isStrictlyPerfect X K) (m : ℤ)
+    (h' : isStrictlyPerfect X (K⟦m⟧)) :
+    h'.alternating = (m.negOnePow : ℤ) • h.alternating := by
+  obtain ⟨s, hs⟩ := h'.support
+  have ht (n : ℤ) (hn : n ∉ s.map (Equiv.addRight m).toEmbedding) : IsZero (K.X n) := by
+    have hu : n - m ∉ s := fun hu ↦ hn (Finset.mem_map.mpr ⟨n - m, hu, sub_add_cancel _ _⟩)
+    exact (hs _ hu).of_iso (K.shiftFunctorObjXIso m (n - m) n (by lia)).symm
+  rw [h'.alternating_sum hs, h.alternating_sum ht, ← finiteEulerSum_reindex_add]
+  exact finiteEulerSum_congr fun n _ ↦ congrArg value (h.term_shift m n)
+
+/-- Shifting by an odd number of degrees dualizes the determinant class. -/
+@[simp]
+theorem determinantClass_shift (h : isStrictlyPerfect X K) (m : ℤ) :
+    determinantClass (K := K⟦m⟧) ((isStrictlyPerfect X).le_shift m K h) =
+      h.determinantClass ^ (m.negOnePow : ℤ) := by
+  apply Additive.ofMul.injective
+  rw [ofMul_zpow]
+  exact congrArg Prod.fst (h.alternating_shift m _)
+
+/-- The virtual rank changes sign under an odd shift. -/
+@[simp]
+theorem virtualRank_shift (h : isStrictlyPerfect X K) (m : ℤ) (x : X) :
+    virtualRank (K := K⟦m⟧) ((isStrictlyPerfect X).le_shift m K h) x =
+      (m.negOnePow : ℤ) * h.virtualRank x := by
+  have h' : isStrictlyPerfect X (K⟦m⟧) := (isStrictlyPerfect X).le_shift m K h
+  change h'.alternating.2 x = _
+  rw [h.alternating_shift m, Prod.smul_snd, Pi.smul_apply, smul_eq_mul]
+  rfl
+
+section ShortExact
+
+variable {S : ShortComplex (CochainComplex X.Modules ℤ)} (hs : S.ShortExact)
+  (h₁ : isStrictlyPerfect X S.X₁) (h₂ : isStrictlyPerfect X S.X₂)
+  (h₃ : isStrictlyPerfect X S.X₃)
+
+include hs
+
+private lemma alternating_add : h₂.alternating = h₁.alternating + h₃.alternating := by
+  obtain ⟨s, h⟩ := h₂.support
+  have ht := (shortExact_iff_degreewise_shortExact S).mp hs
+  have hz₁ (n : ℤ) (hn : n ∉ s) : IsZero (S.X₁.X n) := by
+    have := (ht n).mono_f
+    exact (h n hn).of_mono ((S.map (eval _ _ n)).f)
+  have hz₃ (n : ℤ) (hn : n ∉ s) : IsZero (S.X₃.X n) := by
+    have := (ht n).epi_g
+    exact (h n hn).of_epi ((S.map (eval _ _ n)).g)
+  rw [h₂.alternating_sum h, h₁.alternating_sum hz₁, h₃.alternating_sum hz₃,
+    ← finiteEulerSum_add]
+  exact finiteEulerSum_congr fun n _ ↦ value_add (h₁.term_obj n)
+    (h₂.term_obj n) (h₃.term_obj n) (ht n)
+
+/-- Determinant classes multiply along short exact sequences of strictly perfect complexes. -/
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.determinantClass_eq :
+    determinantClass ((isStrictlyPerfect X).prop_X₂_of_shortExact hs h₁ h₃) =
+      h₁.determinantClass * h₃.determinantClass := by
+  apply Additive.ofMul.injective
+  rw [ofMul_mul]
+  exact congrArg Prod.fst (alternating_add hs h₁ _ h₃)
+
+/-- Virtual ranks add along short exact sequences of strictly perfect complexes. -/
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.virtualRank_eq :
+    virtualRank ((isStrictlyPerfect X).prop_X₂_of_shortExact hs h₁ h₃) =
+      h₁.virtualRank + h₃.virtualRank :=
+  congrArg Prod.snd (alternating_add hs h₁ _ h₃)
+
+end ShortExact
+
+private lemma alternating_mappingCone (hK : isStrictlyPerfect X K) (hL : isStrictlyPerfect X L)
+    (f : K ⟶ L) (h : isStrictlyPerfect X (mappingCone f)) :
+    h.alternating = hL.alternating - hK.alternating := by
+  have h' : isStrictlyPerfect X (K⟦(1 : ℤ)⟧) := (isStrictlyPerfect X).le_shift (1 : ℤ) K hK
+  have he := alternating_add (mappingCone.shortExact_triangleRotateShortComplex f) hL h h'
+  rw [he, hK.alternating_shift 1, Int.negOnePow_one, Units.val_neg, Units.val_one,
+    neg_one_smul, sub_eq_add_neg]
+
+/-- The determinant class of a cone is the quotient of the determinant
+classes of the target and the source. -/
+@[simp]
+theorem determinantClass_mappingCone (hK : isStrictlyPerfect X K) (hL : isStrictlyPerfect X L)
+    (f : K ⟶ L) :
+    determinantClass ((isStrictlyPerfect X).prop_mappingCone f hK hL) =
+      hL.determinantClass / hK.determinantClass := by
+  apply Additive.ofMul.injective
+  rw [ofMul_div]
+  exact congrArg Prod.fst (alternating_mappingCone hK hL f _)
+
+/-- Virtual ranks subtract in a mapping cone. -/
+@[simp]
+theorem virtualRank_mappingCone (hK : isStrictlyPerfect X K) (hL : isStrictlyPerfect X L)
+    (f : K ⟶ L) (x : X) :
+    virtualRank ((isStrictlyPerfect X).prop_mappingCone f hK hL) x =
+      hL.virtualRank x - hK.virtualRank x := by
+  rw [virtualRank, alternating_mappingCone hK hL f]
+  rfl
+
+private lemma alternating_zero (h : isStrictlyPerfect X K) (hex : K.Acyclic) :
+    h.alternating = 0 := by
+  obtain ⟨⟨a, b, hab, hs⟩, _⟩ := (isStrictlyPerfect_iff_exists_bounds K).mp h
+  let Z (n : ℤ) : FiniteLocallyFreeSheaf X :=
+    ⟨K.cycles n, h.isFiniteLocallyFree_cycles n fun i _ ↦ hex i⟩
+  have he (n : ℤ) : value (h.term n) = value (Z n) + value (Z (n + 1)) :=
+    value_add (E := Z n) (G := Z (n + 1)) rfl (h.term_obj n) rfl
+      (K.shortExact_mk_iCycles_toCycles n (n + 1) rfl (hex _))
+  have hz (n : ℤ) (hn : n < a ∨ b < n) : value (Z n) = 0 :=
+    value_zero ((hs n hn).of_mono (K.iCycles n))
+  have ht (n : ℤ) (hn : n ∉ Finset.Icc (a - 1) b) : IsZero (K.X n) := by
+    rw [Finset.mem_Icc] at hn
+    exact hs n (by lia)
+  rw [h.alternating_sum ht, finiteEulerSum_def]
+  simp only [he, smul_add]
+  rw [sum_Icc_negOnePow_smul_add (fun n ↦ value (Z n)) _ _ (by lia),
+    hz (a - 1) (by lia), hz (b + 1) (by lia), smul_zero, smul_zero, add_zero]
+
+/-- An acyclic strictly perfect complex has trivial determinant class. -/
+theorem determinantClass_eq_one_of_acyclic (h : isStrictlyPerfect X K) (hex : K.Acyclic) :
+    h.determinantClass = 1 := by
+  rw [determinantClass, h.alternating_zero hex]
+  rfl
+
+/-- An acyclic strictly perfect complex has virtual rank zero everywhere. -/
+theorem virtualRank_eq_zero_of_acyclic (h : isStrictlyPerfect X K) (hex : K.Acyclic) :
+    h.virtualRank = 0 := by
+  funext x
+  rw [virtualRank, h.alternating_zero hex]
+  rfl
+
+@[simp]
+lemma determinantClass_zero (X : Scheme.{u}) :
+    (isStrictlyPerfect_zero X).determinantClass = 1 :=
+  determinantClass_eq_one_of_acyclic _ (acyclic_of_isZero _ (Limits.isZero_zero _))
+
+@[simp]
+lemma virtualRank_zero (X : Scheme.{u}) :
+    (isStrictlyPerfect_zero X).virtualRank = 0 :=
+  virtualRank_eq_zero_of_acyclic _ (acyclic_of_isZero _ (Limits.isZero_zero _))
+
+/-- The determinant class is invariant under quasi-isomorphisms between
+strictly perfect complexes. -/
+theorem determinantClass_eq_of_quasiIso (hK : isStrictlyPerfect X K)
+    (hL : isStrictlyPerfect X L) (f : K ⟶ L) [QuasiIso f] :
+    hK.determinantClass = hL.determinantClass := by
+  have he := (quasiIso_iff_acyclic_mappingCone f).mp inferInstance
+  exact (div_eq_one.mp ((hK.determinantClass_mappingCone hL f).symm.trans
+    (determinantClass_eq_one_of_acyclic _ he))).symm
+
+/-- Virtual rank is invariant under quasi-isomorphisms between strictly
+perfect complexes. -/
+theorem virtualRank_eq_of_quasiIso (hK : isStrictlyPerfect X K)
+    (hL : isStrictlyPerfect X L) (f : K ⟶ L) [QuasiIso f] :
+    hK.virtualRank = hL.virtualRank := by
+  have he := (quasiIso_iff_acyclic_mappingCone f).mp inferInstance
+  funext x
+  exact (sub_eq_zero.mp ((hK.virtualRank_mappingCone hL f x).symm.trans
+    (congrFun (virtualRank_eq_zero_of_acyclic _ he) x))).symm
+
+/-- Virtual rank is locally constant, with no connectedness assumption. -/
+theorem isLocallyConstant_virtualRank (h : isStrictlyPerfect X K) :
+    IsLocallyConstant h.virtualRank := by
+  obtain ⟨s, hs⟩ := h.support
+  rw [funext (h.virtualRank_eq_sum hs)]
+  exact IsLocallyConstant.finsetSum s fun n _ ↦
+    (h.term n).rank.isLocallyConstant.comp (fun r : ℕ ↦ (n.negOnePow : ℤ) * (r : ℤ))
+
+/-- A bundle placed in degree `n` contributes its determinant with sign `(-1)ⁿ`. -/
+@[simp]
+theorem determinantClass_single (E : FiniteLocallyFreeSheaf X) (n : ℤ) :
+    determinantClass (isStrictlyPerfect_single n E.property) =
+      LineBundleClass.mk E.det ^ (n.negOnePow : ℤ) := by
+  have he := isStrictlyPerfect_single n E.property
+  have hs (i : ℤ) (hi : i ∉ ({n} : Finset ℤ)) :=
+    isZero_single_obj_X (.up ℤ) n E.obj i (by simpa using hi)
+  apply Additive.ofMul.injective
+  change he.alternating.1 = _
+  rw [he.alternating_sum hs, finiteEulerSum_def, Finset.sum_singleton, term_single, ofMul_zpow]
+  rfl
+
+/-- A bundle placed in degree `n` contributes its rank with sign `(-1)ⁿ`. -/
+@[simp]
+theorem virtualRank_single (E : FiniteLocallyFreeSheaf X) (n : ℤ) (x : X) :
+    virtualRank (isStrictlyPerfect_single n E.property) x =
+      (n.negOnePow : ℤ) * (E.rank x : ℤ) := by
+  have he := isStrictlyPerfect_single n E.property
+  have hs (i : ℤ) (hi : i ∉ ({n} : Finset ℤ)) :=
+    isZero_single_obj_X (.up ℤ) n E.obj i (by simpa using hi)
+  rw [he.virtualRank_eq_sum hs, Finset.sum_singleton, term_single]
+
+end isStrictlyPerfect
+
+end AlgebraicGeometry.Scheme.Modules

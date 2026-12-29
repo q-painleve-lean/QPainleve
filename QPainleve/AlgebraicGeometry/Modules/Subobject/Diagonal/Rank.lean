@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.VectorBundle.Product
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Basic
 public import QPainleve.AlgebraicGeometry.VectorBundle.ShortExact
 import QPainleve.CategoryTheory.Subobject.Diagonal.Restriction
-import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
 
 /-! # Kernel ranks under enlargement and base change of families of subobjects -/
 
@@ -85,15 +84,8 @@ theorem hasDiagonalRank_iff_forall_openCover [Finite I] (𝒰 : Y.OpenCover) :
     HasDiagonalRank U r ↔ ∀ j, HasDiagonalRank (fun i ↦ pulled (𝒰.f j) (U i)) r := by
   have hp := Scheme.zariskiTopology_le_fpqcTopology _ 𝒰.mem_grothendieckTopology
   refine ⟨fun h j ↦ h.baseChange (𝒰.f j) (by infer_instance), fun h ↦ ?_⟩
-  have hr (j) : isVectorBundleOfRank (𝒰.X j) r
-      ((pullback (𝒰.f j)).obj (⨅ i, U i : Subobject M)) := by
-    have hj := (h j).rank
-    simp only [pulled_eq_imageSubobject, imageSubobject_mono] at hj
-    exact (isVectorBundleOfRank _ _).prop_of_iso ((pullback (𝒰.f j)).mapInfIso U).symm hj
-  have hf := (isFiniteLocallyFree_iff_forall_pullback 𝒰 (⨅ i, U i : Subobject M)).mpr
-    fun j ↦ (isVectorBundleOfRank_iff.mp (hr j)).choose
-  have := isQuasicoherent_of_isFiniteLocallyFree _ hf
   exact ⟨(epi_quotientDiagonal_iff_forall_pulled U 𝒰.f hp).mpr fun j ↦ (h j).epi,
-    (isVectorBundleOfRank_iff_forall_pullback_of_mem_fpqcTopology 𝒰.f hp _ r).mpr hr⟩
+    isVectorBundleOfRank_iInf_of_forall_openCover 𝒰 fun j ↦ by
+      simpa only [pulled_eq_imageSubobject] using (h j).rank⟩
 
 end AlgebraicGeometry.Scheme.Modules
