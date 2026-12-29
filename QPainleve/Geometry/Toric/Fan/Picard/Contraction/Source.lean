@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.InternalCurve
 public import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 public import QPainleve.Geometry.Toric.Fan.Presentation.Basic
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.ExceptionalConfiguration
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Configuration
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Recovery
 import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange

@@ -17,7 +17,7 @@ namespace Module.End
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 /-- Subtracting a scalar translates the generalized eigenvalue by the same amount. -/
-theorem genEigenspace_sub_smul_id (A : End R M) (a b : R) (k : ℕ∞) :
+@[simp] theorem genEigenspace_sub_smul_id (A : End R M) (a b : R) (k : ℕ∞) :
     (A - a • 1).genEigenspace (b - a) k = A.genEigenspace b k := by
   ext x
   rw [mem_genEigenspace, mem_genEigenspace, sub_smul, sub_sub_eq_add_sub, sub_add_cancel]

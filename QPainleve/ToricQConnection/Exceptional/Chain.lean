@@ -29,8 +29,20 @@ open LinearMap Module
 
 namespace QPainleve.ToricQConnection
 
-variable {K : Type*} [Field K] {n : ℕ} (t : Fin n → K)
-    (V : Fin (n + 1) → Type*) [∀ i, AddCommGroup (V i)] [∀ i, Module K (V i)]
+variable {K : Type*} {n : ℕ} (t : Fin n → K)
+
+/-- Two occurrences of the same label with no intervening occurrence.
+The smaller index is the later blowup. -/
+def ConsecutiveCenters (i j : Fin n) : Prop :=
+  i < j ∧ t i = t j ∧ ∀ k, i < k → k < j → t k ≠ t j
+
+@[grind =] theorem consecutiveCenters_iff {i j : Fin n} :
+    ConsecutiveCenters t i j ↔ i < j ∧ t i = t j ∧ ∀ k, i < k → k < j → t k ≠ t j := by rfl
+
+section Ring
+
+variable [CommRing K] (V : Fin (n + 1) → Type*)
+    [∀ i, AddCommGroup (V i)] [∀ i, Module K (V i)]
 
 /-- Linear data at the vertices of a boundary chain. The two factorizations
 at each edge imply that both arrows intertwine the vertex operators. -/
@@ -46,21 +58,12 @@ structure BoundaryChain where
   /-- Round trip starting at the vertex closer to the base. -/
   target : ∀ i, forward i ∘ₗ backward i = coordinate i.castSucc - t i • 1
 
-/-- Two occurrences of the same label with no intervening occurrence.
-The smaller index is the later blowup. -/
-def ConsecutiveCenters (i j : Fin n) : Prop :=
-  i < j ∧ t i = t j ∧ ∀ k, i < k → k < j → t k ≠ t j
-
-omit [Field K] in
-theorem consecutiveCenters_iff {i j : Fin n} :
-    ConsecutiveCenters t i j ↔ i < j ∧ t i = t j ∧ ∀ k, i < k → k < j → t k ≠ t j := by rfl
-
 namespace BoundaryChain
 
 variable {t V} (D : BoundaryChain t V)
 
 /-- Finite kernels suffice to propagate finiteness outward from the base. -/
-theorem finite_vertex [Module.Finite K (V 0)]
+theorem finite_vertex [IsNoetherianRing K] [Module.Finite K (V 0)]
     (hk : ∀ i, Module.Finite K (ker (D.forward i))) (j : Fin (n + 1)) :
     Module.Finite K (V j) := by
   induction j using Fin.induction with
@@ -69,6 +72,17 @@ theorem finite_vertex [Module.Finite K (V 0)]
     have := hk i
     exact Module.Finite.of_exact (D.forward i).exact_subtype_rangeRestrict
       (D.forward i).surjective_rangeRestrict
+
+end BoundaryChain
+
+end Ring
+
+namespace BoundaryChain
+
+section
+
+variable [Field K] {t} {V : Fin (n + 1) → Type*}
+    [∀ i, AddCommGroup (V i)] [∀ i, Module K (V i)] (D : BoundaryChain t V)
 
 /-- With the base zero, the exceptional coordinates detect a nonzero vertex. -/
 theorem forall_index_eq_zero_iff [Subsingleton (V 0)]
@@ -218,6 +232,32 @@ theorem neg_sum_index_smul_mem [Subsingleton (V 0)] [Subsingleton (V (Fin.last n
   · simpa only [hi, zero_smul, neg_zero] using P.zero_mem
   · rw [← smul_neg, neg_sub]
     exact P.nsmul_mem (h _ _ (hp i hi)) _
+
+end
+
+variable {ρ : Type*} [Field K] [Fintype ρ] {n : ρ → ℕ}
+    {t : ∀ r, Fin (n r) → K} {V : ∀ r, Fin (n r + 1) → Type*}
+    [∀ r j, AddCommGroup (V r j)] [∀ r j, Module K (V r j)]
+    (A : ∀ r, BoundaryChain (t r) (V r))
+    [∀ r, Subsingleton (V r 0)]
+    (hk : ∀ r j, Module.Finite K (LinearMap.ker ((A r).forward j)))
+
+include hk in
+/-- In independent exceptional coordinates the total point part vanishes
+exactly when every vertex vanishes. Only the base vertices need to be zero
+for this detection result. -/
+theorem sum_index_smul_eq_zero_iff {G : Type*} [AddCommGroup G]
+    (E : (Σ r, Fin (n r)) → G) (hE : LinearIndependent ℤ E) :
+    (∑ r, ∑ j, ((A r).forward j).index • E ⟨r, j⟩) = 0 ↔
+      ∀ r j, Subsingleton (V r j) := by
+  constructor
+  · intro h r
+    have hc := (Fintype.linearIndependent_iff.mp hE)
+      (fun p ↦ ((A p.1).forward p.2).index) (by rwa [Fintype.sum_sigma])
+    exact ((A r).forall_index_eq_zero_iff (hk r)).mp fun j ↦ hc ⟨r, j⟩
+  · intro h
+    exact Finset.sum_eq_zero fun r _ ↦ Finset.sum_eq_zero fun j _ ↦ by
+      rw [((A r).forall_index_eq_zero_iff (hk r)).mpr (h r) j, zero_smul]
 
 end BoundaryChain
 

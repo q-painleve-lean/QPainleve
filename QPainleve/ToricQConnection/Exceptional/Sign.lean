@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.ExceptionalOrder
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Order
 public import QPainleve.ToricQConnection.Exceptional.Chain
 
 /-!
@@ -33,23 +33,6 @@ variable {K ρ : Type*} [Field K] [Fintype ρ] {n : ρ → ℕ}
     (A : ∀ r, BoundaryChain (t r) (V r))
     [∀ r, Subsingleton (V r 0)]
     (hk : ∀ r j, Module.Finite K (LinearMap.ker ((A r).forward j)))
-
-include hk in
-/-- In independent exceptional coordinates the total point part vanishes
-exactly when every vertex vanishes. Only the base vertices need to be zero
-for this detection result. -/
-theorem sum_index_smul_eq_zero_iff {G : Type*} [AddCommGroup G]
-    (E : (Σ r, Fin (n r)) → G) (hE : LinearIndependent ℤ E) :
-    (∑ r, ∑ j, ((A r).forward j).index • E ⟨r, j⟩) = 0 ↔
-      ∀ r j, Subsingleton (V r j) := by
-  constructor
-  · intro h r
-    have hc := (Fintype.linearIndependent_iff.mp hE)
-      (fun p ↦ ((A p.1).forward p.2).index) (by rwa [Fintype.sum_sigma])
-    exact ((A r).forall_index_eq_zero_iff (hk r)).mp fun j ↦ hc ⟨r, j⟩
-  · intro h
-    exact Finset.sum_eq_zero fun r _ ↦ Finset.sum_eq_zero fun j _ ↦ by
-      rw [((A r).forall_index_eq_zero_iff (hk r)).mpr (h r) j, zero_smul]
 
 variable {B X : Scheme.{u}} (i : B ⟶ X) [IsClosedImmersion i] {m : ℕ}
     (J : Fin m → {I : B.IdealSheafData // I.IsEffectiveCartier})

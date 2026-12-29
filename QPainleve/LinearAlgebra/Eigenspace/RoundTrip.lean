@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
 public import QPainleve.LinearAlgebra.Eigenspace.Shift
-import QPainleve.Algebra.Polynomial.RootMultiplicity
+import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Eigenspace.Zero
 import TauCeti.LinearAlgebra.Charpoly.Comp
 import TauCeti.LinearAlgebra.Eigenspace.Range
@@ -40,8 +40,10 @@ theorem sub_finrank_maxGenEigenspace_of_roundTrips [Module.Finite K M] [Module.F
       if b = a then f.index else 0 := by
   have he := congrArg (rootMultiplicity (b - a)) (X_pow_finrank_mul_charpoly_comp_comm f g)
   rw [rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) (charpoly_monic _).ne_zero),
-    rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) (charpoly_monic _).ne_zero),
-    rootMultiplicity_X_pow, rootMultiplicity_X_pow, ← finrank_maxGenEigenspace_eq,
+    rootMultiplicity_mul (mul_ne_zero (pow_ne_zero _ X_ne_zero) (charpoly_monic _).ne_zero)] at he
+  simp only [← count_roots, roots_X_pow, Multiset.count_nsmul, Multiset.count_singleton,
+    mul_ite, mul_one, mul_zero] at he
+  rw [count_roots, count_roots, ← finrank_maxGenEigenspace_eq,
     ← finrank_maxGenEigenspace_eq, hM, hN, End.maxGenEigenspace, End.maxGenEigenspace] at he
   rw [index_eq_of_finiteDimensional, End.maxGenEigenspace, End.maxGenEigenspace,
     ← End.genEigenspace_sub_smul_id A a, ← End.genEigenspace_sub_smul_id B a]
