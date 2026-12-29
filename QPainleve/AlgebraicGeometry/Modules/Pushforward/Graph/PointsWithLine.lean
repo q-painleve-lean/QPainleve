@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Graph.Relative
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.BaseChange.Section
 public import QPainleve.CategoryTheory.Bicategory.Functor.SigmaOver.Desc
 public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.EssentialImage
 public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Core.Over
@@ -179,6 +180,26 @@ def pointsWithLinePushforwardCompIso :
   erw [sigmaOver.descFunctorCompIso_inv_app]
   rfl
 
+/-- The projection comparison for graph lines respects change of test scheme. -/
+@[reassoc] theorem pointsWithLinePushforwardCompIso_hom_app_baseChange
+    {j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j)
+    (p : sigmaOver.Obj ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core) i.as.unop) :
+    (pushforwardBaseChange (isPullback_baseChangeMap f a.as.unop).toCommSq).app
+        (((pointsWithLinePushforward f).app i).toFunctor.obj p).of ≫
+      (pushforward (Limits.pullback.fst j.as.unop.hom f)).map
+        (((pointsWithLinePushforward f).naturality a).inv.toNatTrans.app p).iso.hom ≫
+      ((pointsWithLinePushforwardCompIso f j).hom.app
+        (((pointsWithLine f).map a).toFunctor.obj p)).iso.hom =
+    (pullback a.as.unop.left).map ((pointsWithLinePushforwardCompIso f i).hom.app p).iso.hom := by
+  erw [pointsWithLinePushforward_naturality_inv_app_iso_hom,
+    pointsWithLinePushforwardCompIso_hom_app_iso, pointsWithLinePushforwardCompIso_hom_app_iso]
+  exact pushforwardBaseChange_section
+    (f := Limits.pullback.fst i.as.unop.hom f) (f' := Limits.pullback.fst j.as.unop.hom f)
+    ⟨graphSection p.base, graphSection_fst p.base⟩
+    ⟨graphSection (a.as.unop ≫ p.base), graphSection_fst _⟩
+    ⟨(relativeGraph f).naturality (sigmaOver.lift a.as.unop p.base)⟩
+    (isPullback_baseChangeMap f a.as.unop).toCommSq p.fiber.of.obj
+
 end
 
 variable [IsSeparated f] (i : LocallyDiscrete (Over S)ᵒᵖ)
@@ -299,6 +320,54 @@ def pointsWithLineInverseCompIso :
   dsimp only
   rw [← NatIso.inv_hom_app, ← Groupoid.inv_eq_inv, coreCategory_inv_iso,
     pointsWithLineInverseCompIso_hom_app_iso]
+  rfl
+
+private theorem inverseCompIso_hom_app
+    (M : (pointsWithLinePushforward f).essImageObjectProperty.Obj i) :
+    ((pointsWithLineInverseCompIso f i).hom.app M).iso.hom =
+      (pushforward (Limits.pullback.fst i.as.unop.hom f)).map
+        (((pointsWithLinePushforward f).essImageCounitIso i).inv.app M).hom.iso.hom ≫
+      ((pointsWithLinePushforwardCompIso f i).hom.app
+        (((pointsWithLinePushforward f).essImageEquivalence.inv.app i).toFunctor.obj
+          M)).iso.hom := by
+  unfold pointsWithLineInverseCompIso
+  rfl
+
+/-- Recovery of the line intertwines pullback with base change for the projection. -/
+@[reassoc] theorem pointsWithLineInverseCompIso_hom_app_baseChange
+    {j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j)
+    (M : (pointsWithLinePushforward f).essImageObjectProperty.Obj i) :
+    (pushforwardBaseChange (isPullback_baseChangeMap f a.as.unop).toCommSq).app M.obj.of ≫
+      ((pointsWithLineInverseCompIso f j).hom.app
+        (((pointsWithLinePushforward f).essImageObjectProperty.fullsubcategory.map a).toFunctor.obj
+          M)).iso.hom ≫
+      (((pointsWithLineForgetPoint f).app j).toFunctor.map
+        (((pointsWithLinePushforward f).essImageEquivalence.inv.naturality a).hom.toNatTrans.app
+          M)).iso.hom =
+    (pullback a.as.unop.left).map ((pointsWithLineInverseCompIso f i).hom.app M).iso.hom := by
+  let P := pointsWithLinePushforward f
+  let R := P.essImageEquivalence.inv
+  let N := (P.essImageObjectProperty.fullsubcategory.map a).toFunctor.obj M
+  let u := (R.naturality a).hom.toNatTrans.app M
+  let e := ((P.essImageCounitIso i).inv.app M).hom.iso.hom
+  let e' := ((P.essImageCounitIso j).inv.app N).hom.iso.hom
+  let p := (R.app i).toFunctor.obj M
+  let F := pushforward (Limits.pullback.fst j.as.unop.hom f)
+  have hh : e' ≫ ((P.app j).toFunctor.map u).iso.hom =
+      (pullback (baseChangeMap f a.as.unop)).map e ≫
+        ((P.naturality a).inv.toNatTrans.app p).iso.hom :=
+    congrArg (fun z ↦ z.hom.iso.hom) (P.essImageCounitIso_inv_app_naturality a M)
+  have hn : F.map ((P.app j).toFunctor.map u).iso.hom ≫
+        ((pointsWithLinePushforwardCompIso f j).hom.app
+          (((pointsWithLine f).map a).toFunctor.obj p)).iso.hom =
+      ((pointsWithLinePushforwardCompIso f j).hom.app ((R.app j).toFunctor.obj N)).iso.hom ≫
+        (((pointsWithLineForgetPoint f).app j).toFunctor.map u).iso.hom :=
+    congrArg (fun z ↦ z.iso.hom) ((pointsWithLinePushforwardCompIso f j).hom.naturality u)
+  erw [inverseCompIso_hom_app f j N, inverseCompIso_hom_app f i M, Category.assoc, ← hn,
+    ← Functor.map_comp_assoc, hh, Functor.map_comp, Category.assoc]
+  have hb := (pushforwardBaseChange (isPullback_baseChangeMap f a.as.unop).toCommSq).naturality e
+  erw [← Category.assoc, ← hb, Category.assoc,
+    pointsWithLinePushforwardCompIso_hom_app_baseChange f i a p, Functor.map_comp]
   rfl
 
 end AlgebraicGeometry.Scheme.Modules

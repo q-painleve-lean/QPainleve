@@ -29,6 +29,11 @@ noncomputable def pushforwardSectionIso {X S : Scheme.{u}} (f : X ⟶ S) (s : Sp
     pushforward s.section_ ⋙ pushforward f ≅ 𝟭 S.Modules :=
   pushforwardComp s.section_ f ≪≫ pushforwardCongr s.id ≪≫ pushforwardId S
 
+theorem pushforwardSectionIso_hom_app {X S : Scheme.{u}} (f : X ⟶ S)
+    (s : SplitEpi f) (M : S.Modules) :
+    (f.pushforwardSectionIso s).hom.app M = (pushforwardComp s.section_ f).hom.app M ≫
+      (pushforwardCongr s.id ≪≫ pushforwardId S).hom.app M := by rfl
+
 @[simp] theorem pushforwardSectionIso_hom_app_app {X S : Scheme.{u}} (f : X ⟶ S)
     (s : SplitEpi f) (M : S.Modules) (U : S.Opens) :
     ((f.pushforwardSectionIso s).hom.app M).app U =
