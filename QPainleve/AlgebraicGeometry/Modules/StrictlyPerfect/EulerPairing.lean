@@ -1,0 +1,155 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Determinant
+public import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.EulerCharacteristic
+public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection.Cartier
+import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Zero
+import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
+import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Dual
+import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
+
+/-!
+# The Euler pairing of a strictly perfect complex with a line on a curve
+
+The alternating sum of Euler characteristics of the dual terms tensored
+with the direct image of the line is the virtual rank times the Euler
+characteristic of the line minus the degree of the determinant. The curve
+can be reducible or nonreduced.
+-/
+
+public noncomputable section
+
+open CategoryTheory Limits MonoidalCategory CochainComplex
+open AlgebraicGeometry TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.LineBundleClass TauCeti.AlgebraicGeometry.Scheme.Modules
+
+universe u
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+variable (k : Type u) [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
+  {C : Scheme.{u}} [C.Over (Spec (.of k))] {K : CochainComplex X.Modules ℤ}
+
+namespace isStrictlyPerfect
+
+/-- Alternating Euler pairing with `M`, counting sheaf cohomology in degrees
+strictly below `b` in each term. Dualization reverses degrees and preserves parity. -/
+def eulerPairingBelow (h : isStrictlyPerfect X K) (M : X.Modules) (b : ℕ) : ℤ :=
+  ∑ᶠ n : ℤ, (n.negOnePow : ℤ) * eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b
+
+/-- Any finite set containing the nonzero terms computes the Euler pairing. -/
+theorem eulerPairingBelow_eq_sum (h : isStrictlyPerfect X K) (M : X.Modules) (b : ℕ)
+    {s : Finset ℤ} (hs : ∀ n ∉ s, IsZero (K.X n)) :
+    h.eulerPairingBelow k M b =
+      ∑ n ∈ s, (n.negOnePow : ℤ) * eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b := by
+  apply finsum_eq_sum_of_support_subset
+  intro n hn
+  by_contra he
+  have hz : IsZero (h.term n).dual.obj := by
+    rw [FiniteLocallyFreeSheaf.isZero_obj_iff_forall_rank_eq_zero,
+      FiniteLocallyFreeSheaf.rank_dual, ← FiniteLocallyFreeSheaf.isZero_obj_iff_forall_rank_eq_zero]
+    rw [term_obj]
+    exact hs n he
+  exact hn ((congrArg (_ * ·) (eulerCharBelow_eq_zero_of_isZero k
+    ((tensorRight M).map_isZero hz) b)).trans (mul_zero _))
+
+/-- The pairing vanishes on an empty ambient scheme. -/
+@[simp]
+theorem eulerPairingBelow_eq_zero_of_isEmpty [IsEmpty X] (h : isStrictlyPerfect X K)
+    (M : X.Modules) (b : ℕ) : h.eulerPairingBelow k M b = 0 := by
+  have hz (n : ℤ) (_ : n ∉ (∅ : Finset ℤ)) : IsZero (K.X n) := by
+    rw [← h.term_obj n, FiniteLocallyFreeSheaf.isZero_obj_iff_forall_rank_eq_zero]
+    exact isEmptyElim
+  rw [h.eulerPairingBelow_eq_sum k M b hz, Finset.sum_empty]
+
+end isStrictlyPerfect
+
+variable [IsProper (C ↘ Spec (.of k))] (hC : topologicalKrullDim C ≤ 1)
+  (i : C ⟶ X) [IsAffineHom i] [i.IsOver (Spec (.of k))]
+
+namespace isStrictlyPerfect
+
+include hC
+
+/-- For an affine map from a proper curve, the Euler pairing with the direct image
+of a line bundle depends only on the virtual rank and determinant when each term
+has constant rank along the curve. -/
+theorem eulerPairingBelow_pushforward_eq (h : isStrictlyPerfect X K) (L : InvertibleSheaf C)
+    (x : X) (hr : ∀ n c, (h.term n).rank (i c) = (h.term n).rank x) :
+    h.eulerPairingBelow k ((pushforward i).obj L.obj) 2 =
+      h.virtualRank x * eulerCharBelow k C L.obj 2 -
+        intersectionNumber k i h.determinantClass := by
+  obtain ⟨s, hs⟩ := h.support
+  let d := intersectionNumberHomOfDimLEOne k hC i
+  have he (n : ℤ) := eulerCharBelow_tensor_pushforward_eq_intersectionNumber_det_add k hC i
+    (h.term n).dual (r := (h.term n).rank x)
+    (fun c ↦ (FiniteLocallyFreeSheaf.rank_dual_apply _ _).trans (hr n c)) L
+  have hd : intersectionNumber k i h.determinantClass =
+      ∑ n ∈ s, (n.negOnePow : ℤ) * intersectionNumber k i (LineBundleClass.mk (h.term n).det) := by
+    rw [← show d (Additive.ofMul h.determinantClass) =
+      intersectionNumber k i h.determinantClass from intersectionNumberHomOfDimLEOne_apply _ _ _ _]
+    rw [h.determinantClass_eq_prod hs, ofMul_prod, map_sum]
+    simp only [ofMul_zpow, map_zsmul, smul_eq_mul, d,
+      intersectionNumberHomOfDimLEOne_apply, toMul_ofMul]
+  rw [h.eulerPairingBelow_eq_sum k _ _ hs, h.virtualRank_eq_sum hs, Finset.sum_mul, hd,
+    ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun n _ ↦ ?_
+  rw [he, mk_det_dual, intersectionNumber_inv_of_topologicalKrullDim_le_one k hC]
+  ring
+
+/-- For direct images from curves the cutoff at two computes a pairing
+invariant under quasi-isomorphisms of strictly perfect complexes. -/
+theorem eulerPairingBelow_pushforward_eq_of_quasiIso [PreconnectedSpace X]
+    {K' : CochainComplex X.Modules ℤ} (h : isStrictlyPerfect X K) (h' : isStrictlyPerfect X K')
+    (f : K ⟶ K') [QuasiIso f] (L : InvertibleSheaf C) :
+    h.eulerPairingBelow k ((pushforward i).obj L.obj) 2 =
+      h'.eulerPairingBelow k ((pushforward i).obj L.obj) 2 := by
+  rcases isEmpty_or_nonempty X with he | ⟨⟨x⟩⟩
+  · simp
+  · rw [h.eulerPairingBelow_pushforward_eq k hC i L x
+      (fun n c ↦ (h.term n).rank.apply_eq_of_preconnectedSpace _ _),
+      h'.eulerPairingBelow_pushforward_eq k hC i L x
+      (fun n c ↦ (h'.term n).rank.apply_eq_of_preconnectedSpace _ _),
+      h.virtualRank_eq_of_quasiIso h' f, h.determinantClass_eq_of_quasiIso h' f]
+
+/-- For a preconnected ambient scheme, an Euler-zero line on the curve
+pairs by the negative of the intersection with the determinant. -/
+theorem eulerPairingBelow_pushforward_of_eulerCharBelow_eq_zero [PreconnectedSpace X]
+    (h : isStrictlyPerfect X K) (L : InvertibleSheaf C) (hL : eulerCharBelow k C L.obj 2 = 0) :
+    h.eulerPairingBelow k ((pushforward i).obj L.obj) 2 =
+      -intersectionNumber k i h.determinantClass := by
+  rcases isEmpty_or_nonempty X with he | ⟨⟨x⟩⟩
+  · have : IsEmpty C := Function.isEmpty i
+    rw [eulerPairingBelow_eq_zero_of_isEmpty, intersectionNumber_eq_zero_of_isEmpty, neg_zero]
+  · rw [h.eulerPairingBelow_pushforward_eq k hC i L x
+      (fun n c ↦ (h.term n).rank.apply_eq_of_preconnectedSpace _ _), hL, mul_zero, zero_sub]
+
+end isStrictlyPerfect
+
+end AlgebraicGeometry.Scheme.Modules
+
+namespace AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
+
+variable (k : Type u) [Field k] {Y : Scheme.{u}} [Y.Over (Spec (.of k))]
+    [IsProper (Y ↘ Spec (.of k))] {I : Y.IdealSheafData}
+    [I.subscheme.IsProjectiveOver k] {A : CochainComplex Y.Modules ℤ}
+
+/-- Pairing with an Euler-zero line supported on a Cartier divisor gives
+the negative intersection of the determinant with the divisor. -/
+theorem neg_eulerPairingBelow_pushforward_eq_classIntersectionNumber
+    [PreconnectedSpace Y] (hA : isStrictlyPerfect Y A)
+    (hI : I.IsEffectiveCartier) (hd : topologicalKrullDim I.subscheme ≤ 1)
+    (L : InvertibleSheaf I.subscheme)
+    (hL : Scheme.Modules.eulerCharBelow k I.subscheme L.obj 2 = 0) :
+    -hA.eulerPairingBelow k ((pushforward I.subschemeι).obj L.obj) 2 =
+      Chow.classIntersectionNumber k Y hA.determinantClass
+        (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ := by
+  rw [hA.eulerPairingBelow_pushforward_of_eulerCharBelow_eq_zero k hd I.subschemeι L hL,
+    neg_neg, Chow.classIntersectionNumber_eq_intersectionNumber_of_isProjectiveOver k hI hd]
+
+end AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
