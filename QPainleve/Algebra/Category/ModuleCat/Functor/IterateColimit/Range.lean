@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Basic
-public import QPainleve.Algebra.Colimit.Module.Iterate
+public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Exact
 public import QPainleve.Algebra.Category.ModuleCat.Pullback
 import TauCeti.LinearAlgebra.LinearMap.Range
 import TauCeti.LinearAlgebra.End.Basic
+import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
 # Inverse images after inverting endomorphisms
@@ -30,6 +30,11 @@ variable {C R : Type*} [Category* C] [Ring R]
     {F G : C ⥤ ModuleCat.{u} R} (τ : F ⟶ F) (σ : G ⟶ G)
 
 variable (f : F ⟶ G) (hf : f ≫ σ = τ ≫ f) {X Y : C} (i : Y ⟶ X)
+
+private theorem pow_apply_of_intertwines {M N : ModuleCat.{u} R}
+    {a : M ⟶ M} {b : N ⟶ N} {g : M ⟶ N} (h : g ≫ b = a ≫ g) (k : ℕ) (x : M) :
+    (b.hom ^ k) (g.hom x) = g.hom ((a.hom ^ k) x) :=
+  Module.End.pow_apply_of_comp_eq (congrArg ModuleCat.Hom.hom h).symm k x
 
 theorem mk_mem_range_iterateColimit_map_iff (n : ℕ) (x : F.obj X) :
     (IterateColimit.mk (τ.app X).hom n x : τ.iterateColimit.obj X) ∈
@@ -62,9 +67,7 @@ theorem range_iterateColimit_map_eq_comap_iff :
   obtain ⟨n, x, rfl⟩ := exists_eq_mk (T := (τ.app X).hom) z
   erw [mapIterateColimit_app_mk, mk_mem_range_iterateColimit_map_iff] at hz
   obtain ⟨m, hm⟩ := hz
-  have e : (f.app X).hom ∘ₗ (τ.app X).hom = (σ.app X).hom ∘ₗ (f.app X).hom :=
-    (congrArg ModuleCat.Hom.hom (congr_app hf X)).symm
-  rw [Module.End.pow_apply_of_comp_eq e m x] at hm
+  rw [pow_apply_of_intertwines (congr_app hf X)] at hm
   obtain ⟨k, hk⟩ := h _ hm
   apply (τ.mk_mem_range_iterateColimit_map_iff i n x).mpr
   exact ⟨k + m, by rw [pow_add]; exact hk⟩
@@ -83,15 +86,31 @@ theorem isIso_mapIterateColimit_app_iff_of_mono
     ← sq.isPullback_iff_range_eq_comap]
   exact ⟨fun _ ↦ IsPullback.of_horiz_isIso sq, fun h ↦ h.isIso_fst_of_isIso⟩
 
-/-- In particular, cartesian subobjects inherit the comparison. -/
+/-- A cartesian square inherits invertibility after localization. Neither vertical map
+needs to be injective. -/
 theorem isIso_mapIterateColimit_app_of_isPullback
-    [Mono (G.map i)] [IsIso ((τ.mapIterateColimit σ f hf).app X)]
+    [IsIso ((τ.mapIterateColimit σ f hf).app X)]
     (h : IsPullback (f.app Y) (F.map i) (G.map i) (f.app X)) :
     IsIso ((τ.mapIterateColimit σ f hf).app Y) := by
-  have : Mono (F.map i) := h.mono_snd_of_mono
-  rw [isIso_mapIterateColimit_app_iff_of_mono τ σ f hf i]
-  intro x hx
-  rw [(CommSq.mk (f.naturality i).symm).isPullback_iff_range_eq_comap.mp h]
-  exact ⟨0, hx⟩
+  obtain ⟨hinj, hsurj⟩ := (τ.isIso_mapIterateColimit_app_iff σ f hf X).mp inferInstance
+  obtain ⟨_, hext, hlift⟩ := (Limits.Types.isPullback_iff _ _ _ _).mp
+    (h.map (forget (ModuleCat R)))
+  rw [isIso_mapIterateColimit_app_iff]
+  constructor
+  · intro y hy
+    obtain ⟨k, hk⟩ := hinj ((F.map i).hom y)
+      ((ConcreteCategory.congr_hom (f.naturality i) y).trans (by
+        change (G.map i).hom ((f.app Y).hom y) = 0
+        rw [hy, map_zero]))
+    refine ⟨k, hext _ _ ⟨?_, ?_⟩⟩
+    · change (f.app Y).hom _ = (f.app Y).hom 0
+      rw [← pow_apply_of_intertwines (congr_app hf Y), hy, map_zero, map_zero]
+    · change (F.map i).hom _ = (F.map i).hom 0
+      rw [← pow_apply_of_intertwines (τ.naturality i), hk, map_zero]
+  · intro y
+    obtain ⟨k, x, hx⟩ := hsurj ((G.map i).hom y)
+    rw [pow_apply_of_intertwines (σ.naturality i)] at hx
+    obtain ⟨z, hz, _⟩ := hlift (((σ.app Y).hom ^ k) y) x hx.symm
+    exact ⟨k, z, hz⟩
 
 end CategoryTheory.NatTrans

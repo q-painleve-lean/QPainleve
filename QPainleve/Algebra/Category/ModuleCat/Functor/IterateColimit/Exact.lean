@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Basic
+public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Preserves
 public import QPainleve.Algebra.Colimit.Module.Iterate
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
@@ -37,27 +37,6 @@ theorem exact_map_iterateColimit (S : ShortComplex C) (h : (S.map F).Exact) :
     ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp h)
 
 end Exact
-
-section Abelian
-
-variable [Abelian C]
-
-instance [F.PreservesZeroMorphisms] [F.PreservesHomology] : τ.iterateColimit.PreservesHomology :=
-  Functor.preservesHomology_of_map_exact _ fun S h ↦ τ.exact_map_iterateColimit S (h.map F)
-
-variable [F.Additive]
-
-instance [PreservesFiniteLimits F] : PreservesFiniteLimits τ.iterateColimit := by
-  refine τ.iterateColimit.preservesFiniteLimits_iff_forall_exact_map_and_mono.mpr fun S h ↦ ?_
-  obtain ⟨he, hm⟩ := F.preservesFiniteLimits_iff_forall_exact_map_and_mono.mp inferInstance S h
-  exact ⟨τ.exact_map_iterateColimit S he, τ.mono_iterateColimit_map S.f⟩
-
-instance [PreservesFiniteColimits F] : PreservesFiniteColimits τ.iterateColimit := by
-  refine τ.iterateColimit.preservesFiniteColimits_iff_forall_exact_map_and_epi.mpr fun S h ↦ ?_
-  obtain ⟨he, hepi⟩ := F.preservesFiniteColimits_iff_forall_exact_map_and_epi.mp inferInstance S h
-  exact ⟨τ.exact_map_iterateColimit S he, τ.epi_iterateColimit_map S.g⟩
-
-end Abelian
 
 @[simp↓] theorem isIso_iterateColimitι_zero_app_iff (X : C) :
     IsIso ((τ.iterateColimitι 0).app X) ↔ IsIso (τ.app X) := by
