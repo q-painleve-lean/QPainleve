@@ -86,10 +86,9 @@ private theorem add_primitiveGenerator_eq_det_smul (j : ZMod n) :
 
 include hu in
 private theorem prev_ne_next (j : ZMod n) : u (j - 1) ≠ u (j + 1) := by
-  intro h
-  have he := congrArg (fun r : Φ.Ray ↦ b.detDualEquiv v[j] r.primitiveGenerator) h
-  rw [det_prev u b hu j, (hu j).1] at he
-  omega
+  have hp := (hu (j - 1)).1
+  rw [sub_add_cancel] at hp
+  exact ray_neighbors_ne_of_det b hp (hu j).1
 
 -- The parallelogram identity bounds the sum of the two neighbors of a longest ray.
 include hΦ hu in

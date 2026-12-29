@@ -110,11 +110,7 @@ theorem intersectionBilinForm_rayChartDivisorToPicard_single
       a prev + Φ.rayBoundarySelfIntersection k hΦ ρ * a ρ + a next := by
   let := Fintype.ofFinite Φ.Ray
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  have hne : prev ≠ next := by
-    intro h
-    have hd := hprev.1
-    rw [h, b.detDualEquiv_swap, hnext.1] at hd
-    omega
+  have hne := ray_neighbors_ne_of_det b hprev.1 hnext.1
   have hneigh := ray_neighbors_iff_of_det b hΦ hc hprev hnext
   let adjacent (τ : Φ.Ray) := ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ
   have hfilter : (Finset.univ.erase ρ).filter adjacent = {prev, next} := by
@@ -196,12 +192,7 @@ theorem primitiveGenerator_add_selfIntersection_smul_add_eq_zero
     prev.primitiveGenerator + Φ.rayBoundarySelfIntersection k hΦ ρ • ρ.primitiveGenerator +
       next.primitiveGenerator = 0 := by
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
-  have hprevDet : b.detDualEquiv ρ.primitiveGenerator prev.primitiveGenerator = -1 := by
-    rw [b.detDualEquiv_swap, hprev.1]
-  have hne : prev ≠ next := by
-    intro h
-    rw [h, hnext.1] at hprevDet
-    omega
+  have hne := ray_neighbors_ne_of_det b hprev.1 hnext.1
   exact relation_of_neighbors k hΦ hN hne (ray_neighbors_iff_of_det b hΦ hc hprev hnext)
 
 /-- The self-intersection of a toric boundary ray in positive cyclic order is the

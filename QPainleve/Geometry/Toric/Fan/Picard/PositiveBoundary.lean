@@ -37,16 +37,6 @@ universe u
 variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
 
-private theorem exists_interpolating_character (a : Φ.Ray → ℤ)
-    {ρ τ : Φ.Ray} (c : Basis (Fin 2) ℤ N)
-    (hc : c 0 = ρ.primitiveGenerator) (hc' : c 1 = τ.primitiveGenerator) :
-    ∃ m : N →+ ℤ, m ρ.primitiveGenerator = a ρ ∧ m τ.primitiveGenerator = a τ := by
-  refine ⟨(a ρ • c.coord 0 + a τ • c.coord 1).toAddMonoidHom, ?_, ?_⟩
-  · rw [← hc]
-    simp [Basis.coord_apply]
-  · rw [← hc']
-    simp [Basis.coord_apply]
-
 private theorem ray_eq_or_eq_of_maximal_character
     {ρ τ : Φ.Ray} {σ : Φ.cones} (hσ : IsRegularCone i σ.val)
     (hne : ρ ≠ τ) (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ)
@@ -72,12 +62,6 @@ private theorem ray_eq_or_eq_of_maximal_character
   exact ray_eq_or_eq_of_le hσ (by simpa using finrank_eq_card_basis c) hne hρ hτ
     (ray_toCone_le_of_eq_nonneg_smul_add r σ hρ hτ hx hy he)
 
-private theorem ne_of_det_eq_one (b : Basis (Fin 2) ℤ N) {ρ τ : Φ.Ray}
-    (h : b.detDualEquiv ρ.primitiveGenerator τ.primitiveGenerator = 1) : ρ ≠ τ := by
-  rintro rfl
-  rw [b.detDualEquiv_self] at h
-  exact zero_ne_one h
-
 private theorem exists_strict_support_characters
     (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular)
     {n : ℕ} [NeZero n] (e : ZMod n → Φ.Ray)
@@ -89,14 +73,20 @@ private theorem exists_strict_support_characters
         a (e (j - 1)) + a (e (j + 1))) :
     ∃ m : ZMod n → (N →+ ℤ), ∀ j (r : Φ.Ray), m j r.primitiveGenerator ≤ a r ∧
       (m j r.primitiveGenerator = a r ↔ r = e j ∨ r = e (j + 1)) := by
-  have hne (j : ZMod n) := ne_of_det_eq_one b (he j).1
+  have hne (j : ZMod n) := Ray.ne_of_detDualEquiv_ne_zero b ((he j).1.trans_ne one_ne_zero)
   have hb (j : ZMod n) : ∃ c : Basis (Fin 2) ℤ N,
       c 0 = (e j).primitiveGenerator ∧ c 1 = (e (j + 1)).primitiveGenerator := by
     obtain ⟨σ, hj, hj'⟩ := (he j).2
     exact exists_basis_of_ray_ne_of_le ((isRegular_iff.mp hΦ) _ σ.property)
       (by simpa using finrank_eq_card_basis b) (hne j) hj hj'
   choose c hc hc' using hb
-  choose m hm hm' using fun j ↦ exists_interpolating_character a (c j) (hc j) (hc' j)
+  have hm (j : ZMod n) : ∃ m : N →+ ℤ, m (e j).primitiveGenerator = a (e j) ∧
+      m (e (j + 1)).primitiveGenerator = a (e (j + 1)) := by
+    obtain ⟨σ, hj, hj'⟩ := (he j).2
+    obtain ⟨m, hm⟩ := exists_forall_ray_le_eq_neg (sigma := σ)
+      ((isRegular_iff.mp hΦ) _ σ.property) (-a)
+    exact ⟨m, by simpa using hm _ hj, by simpa using hm _ hj'⟩
+  choose m hm hm' using hm
   -- At a maximum, the two neighbouring characters bound the two basis coordinates.
   have hmax (j : ZMod n) (r : Φ.Ray)
       (h : ∀ l, m l r.primitiveGenerator ≤ m j r.primitiveGenerator) :
@@ -183,13 +173,6 @@ theorem exists_rayChartDivisor_pos_off_pair
   rw [Pi.sub_apply, characterToRayDivisor_apply, sub_nonneg, sub_eq_zero, eq_comm]
   simpa only [he₀, he₁] using hm 0 r
 
-private theorem ne_two_steps {ρ τ υ : Φ.Ray}
-    (h : b.detDualEquiv ρ.primitiveGenerator τ.primitiveGenerator = 1)
-    (h' : b.detDualEquiv τ.primitiveGenerator υ.primitiveGenerator = 1) : ρ ≠ υ := by
-  rintro rfl
-  rw [b.detDualEquiv_swap, h] at h'
-  omega
-
 include b in
 /-- Every power of exponent at least three of a class positive on all invariant
 curves is represented by a strictly positive integral boundary divisor. The bound
@@ -216,11 +199,12 @@ theorem exists_pos_rayChartDivisor_pow_of_intersection_pos
       obtain ⟨h₁, e₁⟩ := hzero (j + 1) r
       obtain ⟨h₂, e₂⟩ := hzero (j + 1 + 1) r
       by_contra! h
-      have hne (t : ZMod n) := ne_of_det_eq_one b (he t).1
+      have hne (t : ZMod n) := Ray.ne_of_detDualEquiv_ne_zero b ((he t).1.trans_ne one_ne_zero)
       rcases e₀.mp (by omega) with rfl | rfl
-      · exact (e₁.mp (by omega)).elim (hne j) (ne_two_steps b (he j).1 (he (j + 1)).1)
+      · exact (e₁.mp (by omega)).elim (hne j)
+          (ray_neighbors_ne_of_det b (he j).1 (he (j + 1)).1)
       · exact (e₂.mp (by omega)).elim (hne (j + 1))
-          (ne_two_steps b (he (j + 1)).1 (he (j + 1 + 1)).1)
+          (ray_neighbors_ne_of_det b (he (j + 1)).1 (he (j + 1 + 1)).1)
     · simp only [map_add, ha]
       rw [pow_succ, pow_two]
       rfl
