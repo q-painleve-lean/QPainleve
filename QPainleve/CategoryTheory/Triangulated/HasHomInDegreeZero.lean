@@ -12,20 +12,23 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.Algebra.Module.Torsion.Field
 
-/-! # Finite-dimensional derived Hom concentrated in degree zero -/
+/-! # Finite derived Hom concentrated in degree zero -/
 
 public section
 
 namespace CategoryTheory
 
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
-    (k : Type*) [DivisionRing k] [Linear k C]
 
-/-- The nonzero shifts give no maps and the unshifted space has dimension `d`. -/
+section
+
+variable (k : Type*) [Semiring k] [Linear k C]
+
+/-- The nonzero shifts give no maps and the unshifted space has finrank `d`. -/
 structure HasHomInDegreeZero (X Y : C) (d : ℕ) : Prop where
-  /-- The unshifted Hom space is finite-dimensional, even when `d = 0`. -/
+  /-- The unshifted Hom space is finitely generated, even when `d = 0`. -/
   finite : Module.Finite k (X ⟶ Y)
-  /-- Dimension of the unshifted Hom space. -/
+  /-- Finrank of the unshifted Hom space. -/
   finrank : Module.finrank k (X ⟶ Y) = d
   /-- Maps to all nonzero shifts vanish. -/
   vanishing (n : ℤ) : n ≠ 0 → Subsingleton (X ⟶ Y⟦n⟧)
@@ -42,6 +45,26 @@ theorem of_iso (h : HasHomInDegreeZero k X Y d) (e : X ≅ X') (f : Y ≅ Y') :
   refine ⟨Module.Finite.equiv g, g.finrank_eq.symm.trans h.finrank, fun n hn ↦ ?_⟩
   exact (Linear.homCongr k e ((shiftFunctor C n).mapIso f)).toEquiv.subsingleton_congr.mp
     (h.vanishing n hn)
+
+/-- Transport the calculation along a map inducing bijections in every shift. -/
+theorem of_bijective_precomp (h : HasHomInDegreeZero k X Y d) (p : X ⟶ X')
+    (hb : ∀ n : ℤ, Function.Bijective (fun g : X' ⟶ Y⟦n⟧ ↦ p ≫ g)) :
+    HasHomInDegreeZero k X' Y d := by
+  let e (n : ℤ) := LinearEquiv.ofBijective (Linear.leftComp k (Y⟦n⟧) p) (hb n)
+  let f : Y⟦(0 : ℤ)⟧ ≅ Y := (shiftFunctorZero C ℤ).app Y
+  let g := ((Linear.homCongr k (Iso.refl X') f).symm.trans (e 0)).trans
+    (Linear.homCongr k (Iso.refl X) f)
+  have := h.finite
+  refine ⟨Module.Finite.equiv g.symm, g.finrank_eq.trans h.finrank, fun n hn ↦ ?_⟩
+  exact (e n).toEquiv.subsingleton_congr.mpr (h.vanishing n hn)
+
+end HasHomInDegreeZero
+
+end
+
+namespace HasHomInDegreeZero
+
+variable {k : Type*} [DivisionRing k] [Linear k C] {X Y : C}
 
 /-- Zero dimension expresses orthogonality in all degrees. -/
 theorem subsingleton (h : HasHomInDegreeZero k X Y 0) (n : ℤ) :
@@ -61,18 +84,6 @@ theorem zero_iff :
   have : Subsingleton (X ⟶ Y) :=
     ((shiftFunctorZero C ℤ).app Y).homToEquiv.subsingleton_congr.mp (h 0)
   exact ⟨inferInstance, Module.finrank_zero_of_subsingleton, fun n _ ↦ h n⟩
-
-/-- Transport the calculation along a map inducing bijections in every shift. -/
-theorem of_bijective_precomp (h : HasHomInDegreeZero k X Y d) (p : X ⟶ X')
-    (hb : ∀ n : ℤ, Function.Bijective (fun g : X' ⟶ Y⟦n⟧ ↦ p ≫ g)) :
-    HasHomInDegreeZero k X' Y d := by
-  let e (n : ℤ) := LinearEquiv.ofBijective (Linear.leftComp k (Y⟦n⟧) p) (hb n)
-  let f : Y⟦(0 : ℤ)⟧ ≅ Y := (shiftFunctorZero C ℤ).app Y
-  let g := ((Linear.homCongr k (Iso.refl X') f).symm.trans (e 0)).trans
-    (Linear.homCongr k (Iso.refl X) f)
-  have := h.finite
-  refine ⟨Module.Finite.equiv g.symm, g.finrank_eq.trans h.finrank, fun n hn ↦ ?_⟩
-  exact (e n).toEquiv.subsingleton_congr.mpr (h.vanishing n hn)
 
 end HasHomInDegreeZero
 
