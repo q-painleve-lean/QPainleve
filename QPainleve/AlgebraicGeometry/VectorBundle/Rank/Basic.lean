@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
+public import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 
-/-! # Uniqueness of the rank of a vector bundle -/
+/-! # Determining the rank of a vector bundle -/
 
 public section
 
@@ -27,5 +27,17 @@ theorem eq_of_isVectorBundleOfRank [Nonempty Y] {r s : ℕ}
     (isVectorBundleOfRank_iff.mp hr).choose_spec x).symm.trans
       ((FiniteLocallyFreeSheaf.isConstantRank_iff _ _).mp
         (isVectorBundleOfRank_iff.mp hs).choose_spec x)
+
+/-- Recover a prescribed bundle rank from its difference with a known rank.
+The numerical witness is needed only on a nonempty scheme. -/
+theorem isVectorBundleOfRank_of_exists_sub_eq {N : Y.Modules} {r : ℤ} {k : ℕ}
+    (h : Nonempty Y → ∃ n : ℕ, isVectorBundleOfRank Y n N ∧ (n : ℤ) - k = r) :
+    isVectorBundleOfRank Y (r + (k : ℤ)).toNat N := by
+  cases isEmpty_or_nonempty Y with
+  | inl he => exact isVectorBundleOfRank_of_isEmpty
+  | inr hne =>
+    obtain ⟨n, hn, he⟩ := h hne
+    convert hn using 1
+    omega
 
 end AlgebraicGeometry.Scheme.Modules

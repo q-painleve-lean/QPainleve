@@ -5,14 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Flat.Pullback
+public import QPainleve.AlgebraicGeometry.Modules.Flat.Kernel
 import QPainleve.AlgebraicGeometry.Modules.Flat.Extensions
 import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Rank
 import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Restriction
 
-/-! # Universal injectivity at an epic diagonal -/
+/-! # Flatness and pullback of diagonal intersections -/
 
 public section
 
@@ -83,5 +83,40 @@ theorem HasDiagonalRank.baseChange_of_isFlatOver {U : I → Subobject M} {r : �
     HasDiagonalRank (fun i ↦ pulled g (U i)) r := by
   have := h.epi
   exact h.baseChange g (mono_pullback_iInf_of_epi U hf g)
+
+variable (U : I → Subobject M) (g : T ⟶ Y)
+
+local notation "Δ" => quotientDiagonal U
+
+/-- Flatness of the obstruction just at the image points suffices
+for equality as subobjects. -/
+theorem pulled_iInf_of_flat_cokernel_quotientDiagonal
+    (hc : ∀ x : T, Module.Flat (Y.presheaf.stalk (g x))
+      ((cokernel (Δ)).presheaf.stalk (g x))) :
+    pulled g (⨅ i, U i) = ⨅ i, pulled g (U i) :=
+  (pulled_iInf_eq_iff_mono_pullback_image_ι U g).mpr
+    (mono_pullback_image_ι_of_flat_cokernel (Δ) g hc)
+
+omit [Finite I] in
+/-- Flatness of the principal parts in addition gives injectivity
+of the full pulled intersection in the ambient module. -/
+theorem mono_pullback_iInf_of_flat_cokernel_quotientDiagonal
+    [HasProduct fun i ↦ cokernel (U i).arrow]
+    (hc : ∀ x : T, Module.Flat (Y.presheaf.stalk (g x))
+      ((cokernel (Δ)).presheaf.stalk (g x)))
+    (hf : ∀ x : T, Module.Flat (Y.presheaf.stalk (g x))
+      ((∏ᶜ fun i ↦ cokernel (U i).arrow).presheaf.stalk (g x))) :
+    Mono ((pullback g).map (⨅ i, U i : Subobject M).arrow) := by
+  rw [← kernelSubobject_quotientDiagonal]
+  exact mono_pullback_kernelSubobject_of_flat_cokernel _ g hc hf
+
+/-- Flat obstruction suffices for the images to commute with intersection.
+Flatness of the principal parts is unnecessary for this assertion. -/
+theorem preservesIntersection_of_flat_cokernel_quotientDiagonal
+    (hc : IsFlatOver (cokernel (quotientDiagonal U)) (𝟙 Y)) :
+    PreservesIntersection U := by
+  refine (preservesIntersection_iff U).mpr fun {T} g ↦ ?_
+  simpa only [pulled_eq_imageSubobject] using
+    pulled_iInf_of_flat_cokernel_quotientDiagonal U g (fun x ↦ isFlatOver_id_iff.mp hc _)
 
 end AlgebraicGeometry.Scheme.Modules
