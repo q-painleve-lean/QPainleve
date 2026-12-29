@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 public import Mathlib.Algebra.Module.Torsion.Basic
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-! # Duality with values in the residue field for modules killed by the maximal ideal -/
 
@@ -26,15 +27,6 @@ theorem isSimpleModule_residueField (R : Type*) [CommRing R] [IsLocalRing R] :
 variable (h : ∀ r ∈ maximalIdeal R, ∀ x : M, r • x = 0)
 include h
 
-private theorem exists_residueField_embedding {x : M} (hx : x ≠ 0) :
-    ∃ f : κ →ₗ[R] M, Function.Injective f ∧ f 1 = x := by
-  let f : κ →ₗ[R] M := (maximalIdeal R).liftQ (LinearMap.toSpanSingleton R M x)
-    (fun r hr ↦ h r hr x)
-  have hf : f 1 = x := one_smul R x
-  have := isSimpleModule_residueField R
-  exact ⟨f, LinearMap.injective_of_ne_zero (fun e ↦ hx (hf.symm.trans
-    (LinearMap.congr_fun e 1))), hf⟩
-
 /-- Modules annihilated by the maximal ideal are sums of copies of the residue field. -/
 theorem isSemisimpleModule_of_maximalIdeal_smul_eq_zero : IsSemisimpleModule R M := by
   have ht : Module.IsTorsionBySet R M (maximalIdeal R) := fun x a ↦ h a a.property x
@@ -45,13 +37,10 @@ theorem isSemisimpleModule_of_maximalIdeal_smul_eq_zero : IsSemisimpleModule R M
 /-- The residue dual detects vanishing without a finite generation hypothesis. -/
 theorem subsingleton_linearMap_residueField_iff :
     Subsingleton (M →ₗ[R] κ) ↔ Subsingleton M := by
-  refine ⟨fun hs ↦ subsingleton_of_forall_eq 0 fun x ↦ ?_, fun _ ↦ inferInstance⟩
-  by_contra hx
-  obtain ⟨f, hf, _⟩ := exists_residueField_embedding h hx
-  have := isSemisimpleModule_of_maximalIdeal_smul_eq_zero h
-  obtain ⟨g, hg⟩ := IsSemisimpleModule.extension_property f hf LinearMap.id
-  have he := LinearMap.congr_fun hg 1
-  rw [hs.elim g 0] at he
-  exact zero_ne_one he
+  have ht : Module.IsTorsionBySet R M (maximalIdeal R) := fun x a ↦ h a a.property x
+  let : Module κ M := ht.module
+  have : IsScalarTower R κ M := ht.isScalarTower
+  exact (LinearMap.extendScalarsOfSurjectiveEquiv (R := R) (S := κ) (M := M) (N := κ)
+    residue_surjective).toEquiv.subsingleton_congr.trans (Module.subsingleton_dual_iff κ)
 
 end IsLocalRing

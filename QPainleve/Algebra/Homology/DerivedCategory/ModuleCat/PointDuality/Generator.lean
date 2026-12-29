@@ -13,6 +13,7 @@ import QPainleve.LinearAlgebra.Pairing.Simple
 import TauCeti.Algebra.Homology.DerivedCategory.Ext.Stalk
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.RegularModule
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.ResidueField
 
 /-! # The trace pairing on the shifted regular module -/
@@ -63,7 +64,7 @@ private theorem compPairing_regularModule_shift_flip_injective
   erw [← hx, Ext.comp_hom, Ext.mk₀_hom, ShiftedHom.comp_mk₀]
   simpa only [LinearMap.flip_apply, compPairing_apply, LinearMap.zero_apply,
     regularModuleShiftHomEquiv_symm_apply] using
-    LinearMap.congr_fun hg ((regularModuleShiftHomEquiv (R := R) k d).symm x)
+    LinearMap.congr_fun hg ((regularModuleShiftHomEquiv (R := R) k κ d).symm x)
 
 variable {k : Type*} [Field k] [Algebra k R]
 
@@ -74,7 +75,7 @@ private theorem compPairing_regularModule_shift_bijective [Module.Finite k κ]
     Function.Bijective (compPairing τ ((B)⟦(d : ℤ)⟧)) := by
   obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField k hd
   let a : (P ⟶ (B)⟦(d : ℤ)⟧) ≃ₗ[k] κ := Ext.homLinearEquiv.symm.trans e
-  let b := regularModuleShiftHomEquiv (R := R) k d
+  let b := regularModuleShiftHomEquiv (R := R) k κ d
   have := Module.Finite.equiv a.symm
   have := Module.Finite.equiv b.symm
   apply LinearMap.flip_bijective_iff₁.mp
@@ -122,7 +123,7 @@ theorem hasTraceDuality_regularModule_residueField
   let a : (P ⟶ (B)⟦(d : ℤ)⟧) ≃ₗ[R] κ := Ext.homLinearEquiv.symm.trans e
   have hs := isSimpleModule_residueField R
   have := a.isSimpleModule_iff.mpr hs
-  have := (regularModuleShiftHomEquiv (R := R) R d).isSimpleModule_iff.mpr hs
+  have := (regularModuleShiftHomEquiv (R := R) R κ d).isSimpleModule_iff.mpr hs
   exact hasTraceDuality_regularModule_of_bijective hd
     (LinearMap.bijective_of_injective_flip_of_isSimpleModule
       (compPairing_regularModule_shift_flip_injective hd hτ))
