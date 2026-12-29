@@ -8,8 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Point
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
-import QPainleve.RingTheory.Spectrum.Prime.Rank
-import QPainleve.AlgebraicGeometry.VectorBundle.Affine
+import QPainleve.AlgebraicGeometry.VectorBundle.Field
 import QPainleve.Algebra.Category.ModuleCat.Functor.Subobject
 
 /-! # Dimensions on field-valued points -/
@@ -35,8 +34,6 @@ theorem isVectorBundleOfRank_interval_iff {U V : Subobject M} (h : U ≤ V) (r :
       Module.Finite K ((S V).Subquotient (S U)) ∧
         Module.finrank K ((S V).Subquotient (S U)) = r := by
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
-  have := isQuasicoherent_of_subsingleton_spec (R := .of K) (cokernel (ofLE _ _ h))
-  rw [isVectorBundleOfRank_iff_of_moduleSpecΓEquiv ((G).intervalLinearEquiv h)]
-  exact Module.finite_projective_rankAtStalk_iff_finrank _
+  exact isVectorBundleOfRank_iff_finrank_of_equiv ((G).intervalLinearEquiv h) r
 
 end AlgebraicGeometry.Scheme.Modules
