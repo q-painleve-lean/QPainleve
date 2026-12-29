@@ -71,7 +71,10 @@ variable {i} {j : LocallyDiscrete (Over X)ᵒᵖ}
 @[simp] theorem graphPushforward_naturality_inv_app_iso_hom (a : i ⟶ j)
     (M : Core (InvertibleSheaf i.as.unop.left)) :
     (((graphPushforward f).naturality a).inv.toNatTrans.app M).iso.hom =
-      (pushforwardBaseChange ⟨(Over.graph f).naturality a.as.unop⟩).app M.of.obj := by rfl
+      (pushforwardBaseChange ⟨(Over.graph f).naturality a.as.unop⟩).app M.of.obj := by
+  unfold graphPushforward
+  erw [Pseudofunctor.StrongTrans.core_naturality_inv_app_iso, Iso.symm_hom, Iso.app_inv,
+    Cat.Hom.toNatIso_inv, diagramPushforward_naturality_inv_app]
 
 @[simp] theorem graphPushforward_naturality_hom_app_iso_hom (a : i ⟶ j)
     (M : Core (InvertibleSheaf i.as.unop.left)) :
@@ -79,6 +82,9 @@ variable {i} {j : LocallyDiscrete (Over X)ᵒᵖ}
       letI : M.of.obj.IsQuasicoherent :=
         InvertibleSheaf.isInvertible_le_isQuasicoherent _ _ M.of.property
       letI := isIso_pushforwardBaseChange_graph f a.as.unop M.of.obj
-      inv ((pushforwardBaseChange ⟨(Over.graph f).naturality a.as.unop⟩).app M.of.obj) := by rfl
+      inv ((pushforwardBaseChange ⟨(Over.graph f).naturality a.as.unop⟩).app M.of.obj) := by
+  unfold graphPushforward
+  erw [Pseudofunctor.StrongTrans.core_naturality_hom_app_iso, Iso.app_hom,
+    Cat.Hom.toNatIso_hom, diagramPushforward_naturality_hom_app]
 
 end AlgebraicGeometry.Scheme.Modules

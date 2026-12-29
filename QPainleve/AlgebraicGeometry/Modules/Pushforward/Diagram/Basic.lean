@@ -25,8 +25,7 @@ variable {J : Type*} [Category* J] {X Y : J ⥤ Scheme.{u}} (p : X ⟶ Y)
       IsIso ((pushforwardBaseChange ⟨p.naturality a.as.unop⟩).app M.obj))
 
 /-- Direct image commutes with pullback on the specified full subcategory. -/
--- The component formula is used definitionally in the coherence proofs.
-@[expose] def diagramPushforwardIso {i j : LocallyDiscrete Jᵒᵖ} (a : i ⟶ j) :
+def diagramPushforwardIso {i j : LocallyDiscrete Jᵒᵖ} (a : i ⟶ j) :
     ((P.prop i).ι ⋙ pushforward (p.app i.as.unop)) ⋙ pullback (Y.map a.as.unop) ≅
       P.map a ⋙ ((P.prop j).ι ⋙ pushforward (p.app j.as.unop)) :=
   NatIso.ofComponents (fun M ↦ @asIso _ _ _ _ _ (h a M))
@@ -61,11 +60,13 @@ modules or on the ambient morphisms is required. -/
 @[simp] theorem diagramPushforward_naturality_inv_app {i j : LocallyDiscrete Jᵒᵖ} (a : i ⟶ j)
     (M : P.Obj i) :
     ((diagramPushforward p P h).naturality a).inv.toNatTrans.app M =
-      (pushforwardBaseChange ⟨p.naturality a.as.unop⟩).app M.obj := by rfl
+      (pushforwardBaseChange ⟨p.naturality a.as.unop⟩).app M.obj := by
+  exact diagramPushforwardIso_hom_app p P h a M
 
 @[simp] theorem diagramPushforward_naturality_hom_app {i j : LocallyDiscrete Jᵒᵖ} (a : i ⟶ j)
     (M : P.Obj i) :
     ((diagramPushforward p P h).naturality a).hom.toNatTrans.app M =
-      @inv _ _ _ _ _ (h a M) := by rfl
+      @inv _ _ _ _ _ (h a M) := by
+  exact diagramPushforwardIso_inv_app p P h a M
 
 end AlgebraicGeometry.Scheme.Modules
