@@ -19,7 +19,7 @@ public section
 namespace CategoryTheory
 
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
-    (k : Type*) [Field k] [Linear k C]
+    (k : Type*) [DivisionRing k] [Linear k C]
 
 /-- The nonzero shifts give no maps and the unshifted space has dimension `d`. -/
 structure HasHomInDegreeZero (X Y : C) (d : ℕ) : Prop where
