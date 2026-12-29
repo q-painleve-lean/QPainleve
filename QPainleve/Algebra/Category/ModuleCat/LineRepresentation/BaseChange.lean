@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Category.ModuleCat.LineRepresentation.Functor
 public import QPainleve.Algebra.Category.ModuleCat.Pushout
+import TauCeti.RingTheory.Finite.FiberPoints
 import TauCeti.RingTheory.Ideal.TensorProduct
 
 /-!
@@ -55,12 +56,8 @@ theorem lineCharacter_extendScalars (M : ModuleCat.{u} A)
     rw [ker_lineCharacter, ker_baseChangeCharacter, ker_lineCharacter,
       (extendScalarsAlgebraMapIso (S := B) M).toLinearEquiv.annihilator_eq]
     exact annihilator_map_le_baseChange
-  ext b
-  have hb : b - algebraMap S B (χ b) ∈ RingHom.ker χ.toRingHom :=
-    RingHom.mem_ker.mpr (by simp)
-  have ht : ψ (b - algebraMap S B (χ b)) = 0 := he hb
-  rw [map_sub, ψ.commutes, sub_eq_zero] at ht
-  exact ht
+  simpa using (AlgHom.comp_eq_ofId_comp_iff_map_ker_le
+    (f := AlgHom.id S B) (y := χ) (x := ψ)).mpr (by simpa using he)
 
 include hpo in
 /-- The annihilator ideal of a line representation extends under arbitrary
@@ -105,15 +102,14 @@ def lineRepresentationBaseChangeIso :
   refine eqToIso (congrArg (fun G ↦ G ⋙ (Q).core) (lineRepresentation_def R A)) ≪≫
     ?_ ≪≫ eqToIso (congrArg (fun G ↦ linePairBaseChange R A S B ⋙ G)
       (lineRepresentation_def S B).symm)
-  refine NatIso.ofComponents (fun p ↦ Core.isoMk
-    ((restrictCharacterExtendIso R A S B p.1.as).app p.2.of.obj)) ?_
-  · rintro ⟨⟨χ⟩, L⟩ ⟨⟨ψ⟩, N⟩ ⟨a, b⟩
-    obtain rfl : χ = ψ := Discrete.eq_of_hom a
-    obtain rfl : a = 𝟙 (Discrete.mk χ) := Subsingleton.elim _ _
-    simp only [linePairBaseChange, Functor.comp_map, Functor.prod_map,
-      Discrete.functor_obj, Functor.uncurry_discrete_map]
-    apply Core.hom_ext
-    exact (restrictCharacterExtendIso R A S B χ).hom.naturality b.iso.hom.hom
+  refine Functor.uncurryDiscreteCompIso _ _ _ fun χ ↦ ?_
+  let e := Functor.isoWhiskerLeft (invertibleModules R).ι.core
+    (restrictCharacterExtendIso R A S B χ).core
+  refine NatIso.ofComponents (fun L ↦ e.app L) ?_
+  intro L N b
+  simp only [linePairBaseChange, Functor.comp_map, CategoryTheory.Prod.sectR_map,
+    Functor.prod_map, Functor.uncurry_discrete_map]
+  exact e.hom.naturality b
 
 /-- The parameter functor is the product of pullback of characters with
 scalar extension on the groupoid of lines. -/

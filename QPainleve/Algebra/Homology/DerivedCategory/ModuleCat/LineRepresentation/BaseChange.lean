@@ -54,7 +54,7 @@ local notation "E'" => lineRepresentationEquiv S B j
 local notation "U" => linePairBaseChange R A S B
 
 /-- Base change on the groupoid of derived line representations in degree `j`. -/
-def lineRepresentationBaseChange : D ⥤ D' :=
+@[expose] def lineRepresentationBaseChange : D ⥤ D' :=
   (lineRepresentationProperty S B j).lift (I ⋙ (H).core ⋙ (Q').core ⋙ (J).core) fun K ↦ by
     rw [lineRepresentationProperty_iff, singleDegreeProperty_one_restrictScalars_iff]
     exact ⟨_, invertible_restrictScalars_extendScalars R A S B _
@@ -151,19 +151,6 @@ def lineRepresentationBaseChangeInverseSndIso :
     Functor.isoWhiskerLeft (I ⋙ (H).core) (restrictExtendPushoutIso R A S B).symm.core ≪≫
     Functor.isoWhiskerRight (lineRepresentationEquivInverseSndIso R A j).symm (P).core
 
-/-- The underlying complex is functorially the ordinary scalar extension
-of the surviving homology, placed back in degree `j`. -/
-def lineRepresentationBaseChangeιIso :
-    V ⋙ I' ≅ I ⋙ (H).core ⋙ (Q').core ⋙ (J).core := Iso.refl _
-
-@[simp] theorem lineRepresentationBaseChangeιIso_hom_app (K : D) :
-    (lineRepresentationBaseChangeιIso R A S B j).hom.app K =
-      eqToHom (lineRepresentationBaseChange_obj_obj R A S B j K) := by rfl
-
-@[simp] theorem lineRepresentationBaseChangeιIso_inv_app (K : D) :
-    (lineRepresentationBaseChangeιIso R A S B j).inv.app K =
-      eqToHom (lineRepresentationBaseChange_obj_obj R A S B j K).symm := by rfl
-
 @[simp] theorem lineRepresentationBaseChangeHomologyIso_hom_app_iso (K : D) :
     ((lineRepresentationBaseChangeHomologyIso R A S B j).hom.app K).iso =
       (H').mapIso (eqToIso (congrArg Core.of
@@ -240,7 +227,7 @@ local notation "Pairs" => Discrete (A →ₐ[R] R) ×
       (Σ').map ((restrictExtendPushoutIso R A S B).hom.app ((H).obj K.obj.of)) ≫
       ((G).mapDerivedCategorySingleFunctor j).inv.app ((Q').obj ((H).obj K.obj.of)) ≫
       (G).mapDerivedCategory.map
-        ((lineRepresentationBaseChangeιIso R A S B j).inv.app K).iso.hom := by
+        (eqToHom (lineRepresentationBaseChange_obj_obj R A S B j K).symm).iso.hom := by
   change _ = _ ≫ _ ≫ _ ≫ _ ≫ (G).mapDerivedCategory.map (𝟙 _)
   erw [CategoryTheory.Functor.map_id, Category.comp_id]
   rfl
@@ -248,7 +235,7 @@ local notation "Pairs" => Discrete (A →ₐ[R] R) ×
 @[simp] theorem lineRepresentationBaseChangeRestrictIso_inv_app (K : D) :
     (lineRepresentationBaseChangeRestrictIso R A S B j).inv.app K =
       ((((G).mapDerivedCategory.map
-        ((lineRepresentationBaseChangeιIso R A S B j).hom.app K).iso.hom ≫
+        (eqToHom (lineRepresentationBaseChange_obj_obj R A S B j K)).iso.hom ≫
       ((G).mapDerivedCategorySingleFunctor j).hom.app ((Q').obj ((H).obj K.obj.of))) ≫
       (Σ').map ((restrictExtendPushoutIso R A S B).inv.app ((H).obj K.obj.of))) ≫
       (Σ').map ((P).map (((F).mapDerivedCategoryCompHomologyFunctorIso j).inv.app K.obj.of))) ≫

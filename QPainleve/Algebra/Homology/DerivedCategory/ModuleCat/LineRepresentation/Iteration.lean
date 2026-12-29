@@ -63,12 +63,16 @@ local notation "J₂" => singleFunctor (ModuleCat C) j
 local notation "Q₂" => ModuleCat.extendScalars (algebraMap B C)
 
 private def iteratedComparison : W ⋙ I₂ ≅ V ⋙ V₂ ⋙ I₂ :=
-  lineRepresentationBaseChangeιIso R A T C j ≪≫
+  (lineRepresentationProperty T C j).liftCompιIso
+    (I ⋙ (H).core ⋙ (ModuleCat.extendScalars (algebraMap A C)).core ⋙ (J₂).core)
+    (fun K ↦ ((W).obj K).property) ≪≫
     Functor.isoWhiskerLeft (I ⋙ (H).core) (Functor.isoWhiskerRight
       (extendScalarsComp' _ _ _ (IsScalarTower.algebraMap_eq A B C)).core (J₂).core) ≪≫
     Functor.isoWhiskerRight (lineRepresentationBaseChangeHomologyIso R A S B j).symm
       ((Q₂).core ⋙ (J₂).core) ≪≫
-    Functor.isoWhiskerLeft V (lineRepresentationBaseChangeιIso S B T C j).symm
+    Functor.isoWhiskerLeft V ((lineRepresentationProperty T C j).liftCompιIso
+      ((lineRepresentationProperty S B j).ι ⋙ (homologyFunctor (ModuleCat B) j).core ⋙
+        (Q₂).core ⋙ (J₂).core) (fun K ↦ ((V₂).obj K).property)).symm
 
 /-- Composition of arbitrary changes of base agrees naturally with the
 direct change of base. -/
@@ -78,24 +82,24 @@ def lineRepresentationBaseChangeComp : W ≅ V ⋙ V₂ :=
 
 @[simp] theorem lineRepresentationBaseChangeComp_hom_app_hom (K : D) :
     ((lineRepresentationBaseChangeComp R A S B j T C).hom.app K).hom =
-      (lineRepresentationBaseChangeιIso R A T C j).hom.app K ≫
+      eqToHom (lineRepresentationBaseChange_obj_obj R A T C j K) ≫
         (J₂).core.map ((extendScalarsComp' _ _ _ (IsScalarTower.algebraMap_eq A B C)).core.hom.app
           ((H).core.obj K.obj)) ≫
         (J₂).core.map ((Q₂).core.map
           ((lineRepresentationBaseChangeHomologyIso R A S B j).inv.app K)) ≫
-        (lineRepresentationBaseChangeιIso S B T C j).inv.app ((V).obj K) := by
+        eqToHom (lineRepresentationBaseChange_obj_obj S B T C j ((V).obj K)).symm := by
   let t := (lineRepresentationProperty T C j).fullyFaithfulι.whiskeringRight D
   exact congrArg (fun a ↦ a.app K) (t.map_preimage (X := W) (Y := V ⋙ V₂)
     (iteratedComparison R A S B j T C).hom)
 
 @[simp] theorem lineRepresentationBaseChangeComp_inv_app_hom (K : D) :
     ((lineRepresentationBaseChangeComp R A S B j T C).inv.app K).hom =
-      (((lineRepresentationBaseChangeιIso S B T C j).hom.app ((V).obj K) ≫
+      ((eqToHom (lineRepresentationBaseChange_obj_obj S B T C j ((V).obj K)) ≫
         (J₂).core.map ((Q₂).core.map
           ((lineRepresentationBaseChangeHomologyIso R A S B j).hom.app K))) ≫
         (J₂).core.map ((extendScalarsComp' _ _ _ (IsScalarTower.algebraMap_eq A B C)).core.inv.app
           ((H).core.obj K.obj))) ≫
-        (lineRepresentationBaseChangeιIso R A T C j).inv.app K := by
+        eqToHom (lineRepresentationBaseChange_obj_obj R A T C j K).symm := by
   let t := (lineRepresentationProperty T C j).fullyFaithfulι.whiskeringRight D
   exact congrArg (fun a ↦ a.app K) (t.map_preimage (X := V ⋙ V₂) (Y := W)
     (iteratedComparison R A S B j T C).inv)

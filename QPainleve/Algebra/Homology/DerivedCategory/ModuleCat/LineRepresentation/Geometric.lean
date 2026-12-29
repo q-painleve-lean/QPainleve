@@ -79,7 +79,9 @@ def lineRepresentationBaseChangeDerivedIso :
     have := invertible_restrictScalars_homology_of_lineRepresentationProperty R A j K
     isIso_derivedExtendScalarsSingleHom_of_flat R A S B j ((H).obj K.obj.of)
   exact Functor.isoWhiskerRight e (ι ⋙ T) ≪≫ asIso a ≪≫
-    Functor.isoWhiskerRight (lineRepresentationBaseChangeιIso R A S B j).symm ι
+    Functor.isoWhiskerRight ((lineRepresentationProperty S B j).liftCompιIso
+      (I ⋙ (H).core ⋙ (extendScalars (algebraMap A B)).core ⋙ (J).core)
+      (fun K ↦ ((V).obj K).property)).symm ι
 
 local notation "D" => ObjectProperty.FullSubcategory (lineRepresentationProperty R A j)
 
@@ -89,13 +91,13 @@ local notation "D" => ObjectProperty.FullSubcategory (lineRepresentationProperty
         (lineRepresentationEquivFunctorIso R A j).hom.app ((E).inverse.obj K) ≫
         (Σ).core.map ((lineRepresentationEquivHomologyIso R A j).hom.app K)).iso.hom ≫
       ((algebraMap A B).derivedExtendScalarsSingleHom j).app ((H).obj K.obj.of) ≫
-      ((lineRepresentationBaseChangeιIso R A S B j).inv.app K).iso.hom := by rfl
+      (eqToHom (lineRepresentationBaseChange_obj_obj R A S B j K).symm).iso.hom := by rfl
 
 @[simp] theorem lineRepresentationBaseChangeDerivedIso_inv_app (K : D) :
     let _ := invertible_restrictScalars_homology_of_lineRepresentationProperty R A j K
     let _ := isIso_derivedExtendScalarsSingleHom_of_flat R A S B j ((H).obj K.obj.of)
     (lineRepresentationBaseChangeDerivedIso R A S B j).inv.app K =
-      ((lineRepresentationBaseChangeιIso R A S B j).hom.app K).iso.hom ≫
+      (eqToHom (lineRepresentationBaseChange_obj_obj R A S B j K)).iso.hom ≫
       inv (((algebraMap A B).derivedExtendScalarsSingleHom j).app ((H).obj K.obj.of)) ≫
       (T).map (((E).counitIso.inv.app K).hom ≫
         (lineRepresentationEquivFunctorIso R A j).hom.app ((E).inverse.obj K) ≫
@@ -106,7 +108,7 @@ local notation "D" => ObjectProperty.FullSubcategory (lineRepresentationProperty
   simp only [Category.assoc, ← Functor.map_comp_assoc, Iso.inv_hom_id,
     CategoryTheory.Functor.map_id, Category.id_comp, IsIso.inv_hom_id_assoc]
   exact ((Core.inclusion _).mapIso
-    ((lineRepresentationBaseChangeιIso R A S B j).app K)).hom_inv_id.symm
+    (eqToIso (lineRepresentationBaseChange_obj_obj R A S B j K))).hom_inv_id.symm
 
 include S in
 /-- Under derived extension the scheme-theoretic support of the surviving
