@@ -70,13 +70,10 @@ theorem le_iff_vertexSubobject_le (S T : Subobject X) :
 inverse image of the subobject at the target. -/
 theorem vertexSubobject_le_pullback (S : Subobject X) {j k : J} (f : j ⟶ k) :
     X.vertexSubobject j S ≤ (Subobject.pullback (X.obj.map f)).obj (X.vertexSubobject k S) := by
-  have : Mono S.arrow.hom := P.ι.map_mono S.arrow
-  refine Subobject.le_pullback_of_comm _
-    (Subobject.ofLEMk _ (S.arrow.hom.app j) (X.vertexSubobject_apply S j).le ≫
-      (S : P.FullSubcategory).obj.map f ≫
-      Subobject.ofMkLE (S.arrow.hom.app k) _ (X.vertexSubobject_apply S k).ge) ?_
-  rw [Category.assoc, Category.assoc, Subobject.ofMkLE_arrow, S.arrow.hom.naturality,
-    ← Category.assoc, Subobject.ofLEMk_comp]
+  rw [FullSubcategory.vertexSubobject_apply, FullSubcategory.vertexSubobject_apply,
+    Subobject.pullback_obj_mk (IsPullback.of_hasPullback _ _)]
+  exact Subobject.mk_le_mk_of_comm (pullback.lift _ _ (S.arrow.hom.naturality f))
+    (pullback.lift_snd _ _ _)
 
 end Evaluation
 
