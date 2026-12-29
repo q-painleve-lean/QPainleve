@@ -67,6 +67,25 @@ theorem IsIndexStable.finiteDefects (h : IsIndexStable A P) : HasFiniteDiagonalD
   obtain ⟨hk, hc, -⟩ := isIndexStable_iff.mp h S hb ht hs
   exact ⟨hk, hc⟩
 
+/-- Finiteness for the ambient diagonal extends the proper-subspace
+condition to every invariant subspace, including the two endpoints. -/
+theorem HasFiniteDiagonalDefects.finite_of_invariant (hf : HasFiniteDiagonalDefects A P)
+    [Module.Finite K (ker (LinearMap.pi fun i ↦ (P i).mkQ))]
+    [Module.Finite K ((∀ i, M ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ))]
+    (S : Submodule K M) (hv : ∀ l, S ∈ (A l).invtSubmodule) :
+    Module.Finite K (ker (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ)) ∧
+      Module.Finite K ((∀ i, S ⧸ (P i).comap S.subtype) ⧸
+        range (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ)) := by
+  by_cases hb : S = ⊥
+  · subst S
+    exact ⟨inferInstance, inferInstance⟩
+  by_cases ht : S = ⊤
+  · subst S
+    exact (finite_iff_and_index_pi_mkQ_of_equiv P topEquiv
+      (Q := fun i ↦ (P i).comap (⊤ : Submodule K M).subtype) (fun _ ↦ rfl)).1.mpr
+        ⟨inferInstance, inferInstance⟩
+  exact hasFiniteDiagonalDefects_iff.mp hf S hb ht hv
+
 /-- The inequality extends to the zero subspace. -/
 theorem IsIndexStable.nonpos (hp : IsIndexStable A P) {S : Submodule K M}
     (ht : S ≠ ⊤) (hs : ∀ l, S ∈ (A l).invtSubmodule) : diagonalIndex P S ≤ 0 := by

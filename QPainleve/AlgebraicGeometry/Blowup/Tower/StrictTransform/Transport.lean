@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 
 /-!
 # Strict-transform coefficients along ordered blowup towers

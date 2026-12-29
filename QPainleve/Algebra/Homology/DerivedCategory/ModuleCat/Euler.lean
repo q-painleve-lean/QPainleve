@@ -6,10 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Homology.EulerCharacteristic
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import QPainleve.Algebra.Homology.DerivedCategory.Homology.EulerSum
 import TauCeti.Algebra.Category.ModuleCat.Finrank
-import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 
 /-!
 # Euler characteristic in the derived category of modules
@@ -41,9 +40,21 @@ theorem homologyEulerChar_def (X : DerivedCategory (ModuleCat.{u} R)) :
     homologyEulerChar X = GradedObject.eulerChar (ComplexShape.up ℤ) (fun i ↦ (H i).obj X) :=
   (rfl)
 
+/-- The Euler characteristic is the alternating cohomology sum for the rank function. -/
+theorem homologyEulerChar_eq_homologyEulerSum (X : DerivedCategory (ModuleCat.{u} R)) :
+    homologyEulerChar X = homologyEulerSum (fun M : ModuleCat.{u} R ↦ (finrank R M : ℤ)) X := by
+  rw [homologyEulerSum_def]
+  apply finsum_congr
+  intro i
+  rw [smul_eq_mul]
+  rfl
+
 theorem homologyEulerChar_eq_of_iso (e : X ≅ Y) :
-    homologyEulerChar X = homologyEulerChar Y :=
-  finsum_congr fun i ↦ by rw [((H i).mapIso e).toLinearEquiv.finrank_eq]
+    homologyEulerChar X = homologyEulerChar Y := by
+  rw [homologyEulerChar_eq_homologyEulerSum, homologyEulerChar_eq_homologyEulerSum]
+  exact homologyEulerSum_eq_of_iso (P := ⊤)
+    (fun e _ ↦ congrArg (Nat.cast : ℕ → ℤ) e.toLinearEquiv.finrank_eq) e
+    ((homologyIn_iff X).mpr fun _ ↦ trivial)
 
 @[simp] theorem homologyEulerChar_Q_obj (K : CochainComplex (ModuleCat.{u} R) ℤ) :
     homologyEulerChar (Q.obj K) = K.homologyEulerChar := by
@@ -55,14 +66,11 @@ theorem homologyEulerChar_eq_of_iso (e : X ≅ Y) :
 /-- Shifting a derived object multiplies its Euler characteristic by the parity sign. -/
 @[simp] theorem homologyEulerChar_shift (X : DerivedCategory (ModuleCat.{u} R)) (n : ℤ) :
     homologyEulerChar (X⟦n⟧) = (n.negOnePow : ℤ) * homologyEulerChar X := by
-  change (∑ᶠ i : ℤ, (i.negOnePow : ℤ) * finrank R ((H i).obj (X⟦n⟧))) =
-    (n.negOnePow : ℤ) * ∑ᶠ i : ℤ, (i.negOnePow : ℤ) * finrank R ((H i).obj X)
-  rw [mul_finsum, ← finsum_comp_equiv (Equiv.addLeft (-n))]
-  refine finsum_congr fun i ↦ ?_
-  have e : (H (-n + i)).obj (X⟦n⟧) ≅ (H i).obj X :=
-    ((H 0).shiftIso n (-n + i) i (by lia)).app X
-  rw [Equiv.coe_addLeft, e.toLinearEquiv.finrank_eq, Int.negOnePow_add, Int.negOnePow_neg,
-    Units.val_mul, mul_assoc]
+  rw [homologyEulerChar_eq_homologyEulerSum, homologyEulerChar_eq_homologyEulerSum,
+    ← smul_eq_mul]
+  exact homologyEulerSum_shift (P := ⊤)
+    (fun e _ ↦ congrArg (Nat.cast : ℕ → ℤ) e.toLinearEquiv.finrank_eq)
+    ((homologyIn_iff X).mpr fun _ ↦ trivial) n
 
 /-- Over the zero ring each totalized rank is one. The alternating family
 has infinite support, hence its finitely supported sum is zero. -/
@@ -83,7 +91,9 @@ theorem homologyEulerChar_eq_sum [Nontrivial R]
 @[simp] theorem homologyEulerChar_of_isZero (h : IsZero X) :
     homologyEulerChar X = 0 := by
   nontriviality R
-  rw [homologyEulerChar_eq_sum X ∅ (fun i _ ↦ (H i).map_isZero h), Finset.sum_empty]
+  rw [homologyEulerChar_eq_homologyEulerSum]
+  exact homologyEulerSum_eq_zero_of_isZero
+    (fun h ↦ by rw [ModuleCat.finrank_eq_zero_of_isZero h, Nat.cast_zero]) h
 
 open scoped ZeroObject in
 @[simp] theorem homologyEulerChar_zero :
@@ -94,11 +104,10 @@ open scoped ZeroObject in
     (M : ModuleCat.{u} R) (d : ℤ) :
     homologyEulerChar ((singleFunctor (ModuleCat R) d).obj M) =
       (d.negOnePow : ℤ) * finrank R M := by
-  rw [homologyEulerChar_eq_sum _ {d} (fun i hi ↦
-    isZero_homologyFunctor_obj_singleFunctor_obj M (by simpa using hi)),
-    Finset.sum_singleton]
-  exact congrArg (fun n : ℕ ↦ (d.negOnePow : ℤ) * n)
-    (((singleFunctorCompHomologyFunctorIso _ d).app M).toLinearEquiv.finrank_eq)
+  rw [homologyEulerChar_eq_homologyEulerSum, ← smul_eq_mul]
+  exact homologyEulerSum_singleFunctor (P := ⊤)
+    (fun h ↦ by rw [ModuleCat.finrank_eq_zero_of_isZero h, Nat.cast_zero])
+    (fun e _ ↦ congrArg (Nat.cast : ℕ → ℤ) e.toLinearEquiv.finrank_eq) d (M := M) trivial
 
 /-- Two consecutive degrees contribute with opposite signs. -/
 theorem homologyEulerChar_of_two_degrees (X : DerivedCategory (ModuleCat.{u} R)) (d : ℤ)

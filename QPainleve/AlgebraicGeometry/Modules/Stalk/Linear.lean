@@ -47,4 +47,25 @@ theorem linearStalkFunctor_map_hom {M N : X.Modules} (f : M ⟶ N) :
     ((linearStalkFunctor x).map f).hom = f.stalkₗ x :=
   (f.stalkₗ_eq_stalkMapCommRing x).symm
 
+/-- The stalk map of a difference is the difference of the stalk maps. -/
+@[simp] theorem Hom.stalkₗ_sub {M N : X.Modules} (φ ψ : M ⟶ N) (x : X) :
+    (φ - ψ).stalkₗ x = φ.stalkₗ x - ψ.stalkₗ x := by
+  rw [← linearStalkFunctor_map_hom, Functor.map_sub, ModuleCat.hom_sub,
+    linearStalkFunctor_map_hom, linearStalkFunctor_map_hom]
+  rfl
+
+/-- A surjection onto a finite stalk is an isomorphism if the source stalk also embeds
+into the target stalk. -/
+theorem Hom.isIso_linearStalkFunctor_map_of_injective_of_epi
+    {M N : X.Modules} (φ : M ⟶ N) {x : X}
+    [Module.Finite (X.presheaf.stalk x) (N.presheaf.stalk x)]
+    (i : M.presheaf.stalk x →ₗ[X.presheaf.stalk x] N.presheaf.stalk x)
+    (hi : Function.Injective i)
+    [Epi ((linearStalkFunctor x).map φ)] :
+    IsIso ((linearStalkFunctor x).map φ) := by
+  apply (ConcreteCategory.isIso_iff_bijective _).mpr
+  exact OrzechProperty.bijective_of_surjective_of_injective
+    i ((linearStalkFunctor x).map φ).hom
+    hi ((ModuleCat.epi_iff_surjective _).mp inferInstance)
+
 end AlgebraicGeometry.Scheme.Modules
