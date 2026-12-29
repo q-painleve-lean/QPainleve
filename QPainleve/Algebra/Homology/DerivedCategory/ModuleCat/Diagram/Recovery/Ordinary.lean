@@ -82,8 +82,10 @@ theorem ordinary_diagram_of_localized_circuits {r : ℕ} (m : I → ℕ)
   obtain ⟨_, _⟩ := X.isGE_and_isLE_of_vertexDiagram d fun y ↦ (hv y).isZero_homology
   refine ⟨⟨X.isoSingleFunctorHomology d⟩, ?_,
     fun i ↦ (hm i).2, hasDiagonalRank_of_localized_circuits p s t hp hT ht hl e hs hedge hΓ S,
-    fun k ↦ ⟨isPure_homology_map_of_trW_vertexDiagram (hedge k) (hv _),
-      rank_quotient_range_vertexDiagram_of_trW (he k) (hv _) S⟩⟩
+    fun k ↦ ⟨isPure_homology_map_of_trW_vertexDiagram (hedge k)
+        ((hv _).isZero_homology _ (by lia)),
+      rankAtStalk_quotient_range_vertexDiagram_of_trW (he k)
+        ((hv _).isZero_homology _ (by lia)) S⟩⟩
   intro y
   have : Module.Flat R ((X.vertexDiagram ⋙ homologyFunctor (ModuleCat R) d).obj y) :=
     (hv y).flat_homology

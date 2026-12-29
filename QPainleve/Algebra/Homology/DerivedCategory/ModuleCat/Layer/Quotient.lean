@@ -20,7 +20,9 @@ universe u v w
 
 namespace CategoryTheory.NatTrans
 
-variable {C R : Type*} [Category* C] [Abelian C] [CommRing R]
+section
+
+variable {C R : Type*} [Category* C] [Abelian C] [Ring R]
     [HasDerivedCategory.{v} C] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     {F G : C ⥤ ModuleCat.{u} R} [F.Additive] [PreservesFiniteLimits F]
     [PreservesFiniteColimits F] [G.Additive] [PreservesFiniteLimits G]
@@ -29,7 +31,6 @@ variable {C R : Type*} [Category* C] [Abelian C] [CommRing R]
 variable {d : ℤ} {X : DerivedCategory C} {f : F ⟶ G} {Z : DerivedCategory (ModuleCat.{u} R)}
     {g : G.mapDerivedCategory.obj X ⟶ Z} {δ : Z ⟶ (F.mapDerivedCategory.obj X)⟦(1 : ℤ)⟧}
     (hT : Triangle.mk (f.mapDerivedCategory.app X) g δ ∈ distTriang _)
-    (hz : IsZero ((homologyFunctor _ (d + 1)).obj (F.mapDerivedCategory.obj X)))
 
 local notation "H" => homologyFunctor (ModuleCat R) d
 local notation "A" => Functor.obj (homologyFunctor C d) X
@@ -52,6 +53,25 @@ theorem exact_app_homology_layer :
       (HomologySequence.exact₂ _ hT d))
   · exact congrArg ModuleCat.Hom.hom (f.homologyFunctor_map_mapDerivedCategory_app X d).symm
   · exact congrArg ModuleCat.Hom.hom (e.hom_inv_id_assoc ((H).map g))
+
+end
+
+variable {C R : Type*} [Category* C] [Abelian C] [CommRing R]
+    [HasDerivedCategory.{v} C] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
+    {F G : C ⥤ ModuleCat.{u} R} [F.Additive] [PreservesFiniteLimits F]
+    [PreservesFiniteColimits F] [G.Additive] [PreservesFiniteLimits G]
+    [PreservesFiniteColimits G]
+
+variable {d : ℤ} {X : DerivedCategory C} {f : F ⟶ G} {Z : DerivedCategory (ModuleCat.{u} R)}
+    {g : G.mapDerivedCategory.obj X ⟶ Z} {δ : Z ⟶ (F.mapDerivedCategory.obj X)⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk (f.mapDerivedCategory.app X) g δ ∈ distTriang _)
+    (hz : IsZero ((homologyFunctor _ (d + 1)).obj (F.mapDerivedCategory.obj X)))
+
+local notation "H" => homologyFunctor (ModuleCat R) d
+local notation "A" => Functor.obj (homologyFunctor C d) X
+local notation "q" =>
+  NatTrans.app (Iso.inv (Functor.mapDerivedCategoryCompHomologyFunctorIso G d)) X ≫
+    Functor.map (H) g
 
 include hT hz
 

@@ -52,7 +52,8 @@ theorem flatInDegree_of_gluingDifference (hΓ : flatInDegree R d Γ) :
       ((p i).app (A)).hom.IsPure := by
   obtain ⟨_, _, h⟩ := exists_comparison_of_gluingDifference p X hT
   obtain ⟨hw, hm, _⟩ := flatInDegree_torus_of_comparison h (biprod.inl_desc _ _) hΓ hp
-  exact ⟨hw, fun i ↦ ⟨hm i, (p i).isPure_app_homology_of_trW (hp i) (hm i)⟩⟩
+  exact ⟨hw, fun i ↦ ⟨hm i, (p i).isPure_app_homology_of_trW (hp i)
+    ((hm i).isZero_homology _ (by lia))⟩⟩
 
 /-- Recompute the diagonal in the ordinary cohomology object after an arbitrary
 base change. The kernel has the prescribed rank of the gluing fibre. -/

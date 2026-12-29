@@ -47,15 +47,6 @@ variable {I : Type*} {a b : I → J} (e : ∀ k, a k ⟶ b k)
     (hs : ∀ i, (MorphismProperty.ofHoms e).multiplicativeClosure (s i))
     (he : ∀ k, (flatInDegree R d).trW (X.vertexDiagram.map (e k)))
 
-include he in
-/-- Composites of elementary extensions still have flat cofiber in degree d. -/
-theorem trW_vertexDiagram_of_multiplicativeClosure {x y : J} {g : x ⟶ y}
-    (hg : (MorphismProperty.ofHoms e).multiplicativeClosure g) :
-    (flatInDegree R d).trW (X.vertexDiagram.map g) := by
-  let P := (flatInDegree R d).trW.inverseImage X.vertexDiagram
-  exact ((MorphismProperty.ofHoms e).multiplicativeClosure_le_iff P).mpr
-    ((MorphismProperty.ofHoms_le_iff e P).mpr he) _ hg
-
 include ht hl hs he
 
 omit [Finite ι] in

@@ -42,12 +42,12 @@ theorem isPure_app_homology (f : F ⟶ G)
   rw [he, ModuleCat.hom_comp, ModuleCat.hom_comp]
   exact (a.toLinearEquiv.isPure.comp h).comp e.symm.toLinearEquiv.isPure
 
-/-- A flat cone in degree d over a flat source gives a pure restriction
-on ordinary cohomology. -/
+/-- A flat cone in degree d gives a pure restriction on ordinary
+cohomology when the source has vanishing cohomology in degree d + 1. -/
 theorem isPure_app_homology_of_trW (f : F ⟶ G)
     (h : (flatInDegree R d).trW (f.mapDerivedCategory.app X))
-    (hF : flatInDegree R d (F.mapDerivedCategory.obj X)) :
+    (hF : IsZero ((homologyFunctor _ (d + 1)).obj (F.mapDerivedCategory.obj X))) :
     (f.app (A)).hom.IsPure :=
-  f.isPure_app_homology (flatInDegree.isPure_homologyMap h (hF.isZero_homology _ (by lia)))
+  f.isPure_app_homology (flatInDegree.isPure_homologyMap h hF)
 
 end CategoryTheory.NatTrans

@@ -37,22 +37,10 @@ def mapDerivedCategoryFanIso :
     F.mapDerivedCategory.obj X ≅ ⨁ fun i ↦ (M i).mapDerivedCategory.obj X := by
   classical
   letI := Fintype.ofFinite ι
-  let ρ (i : ι) : M i ⟶ F :=
-    Fan.IsLimit.lift h fun j ↦ if e : i = j then eqToHom (congrArg M e) else 0
-  have he (i : ι) : ρ i ≫ π i = 𝟙 _ := by
-    simpa using Fan.IsLimit.fac h
-      (fun j ↦ if e : i = j then eqToHom (congrArg M e) else 0) i
-  have hz (i j : ι) (hij : i ≠ j) : ρ i ≫ π j = 0 := by
-    simpa [hij] using Fan.IsLimit.fac h
-      (fun j ↦ if e : i = j then eqToHom (congrArg M e) else 0) j
-  have hs : ∑ i, π i ≫ ρ i = 𝟙 F := by
-    apply Fan.IsLimit.hom_ext h
-    intro j
-    change (∑ i, π i ≫ ρ i) ≫ π j = 𝟙 F ≫ π j
-    rw [Preadditive.sum_comp, Finset.sum_eq_single j]
-    · simp [he]
-    · exact fun i _ hij ↦ by rw [Category.assoc, hz i j hij, comp_zero]
-    · simp
+  let B := Bicone.ofLimitCone h
+  let ρ (i : ι) : M i ⟶ F := B.ι i
+  have hs : ∑ i, π i ≫ ρ i = 𝟙 F :=
+    IsBilimit.total (biconeIsBilimitOfLimitConeOfIsLimit h)
   refine ⟨biproduct.lift (fun i ↦ (π i).mapDerivedCategory.app X),
     biproduct.desc (fun i ↦ (ρ i).mapDerivedCategory.app X), ?_, ?_⟩
   · rw [biproduct.lift_desc]
@@ -66,8 +54,10 @@ def mapDerivedCategoryFanIso :
       ← comp_app, ← mapDerivedCategory_comp, Category.comp_id]
     by_cases hij : i = j
     · subst j
-      simp [he]
-    · simp [hz i j hij, biproduct.ι_π_ne _ hij]
+      rw [show ρ i ≫ π i = 𝟙 _ from bicone_ι_π_self B i]
+      simp
+    · rw [show ρ i ≫ π j = 0 from bicone_ι_π_ne B hij]
+      simp [biproduct.ι_π_ne _ hij]
 
 @[reassoc (attr := simp)] theorem mapDerivedCategoryFanIso_hom_π (i : ι) :
     (h.mapDerivedCategoryFanIso X).hom ≫ biproduct.π _ i = (π i).mapDerivedCategory.app X :=
@@ -91,18 +81,15 @@ variable {G H : C ⥤ D} [G.Additive] [H.Additive] [PreservesFiniteLimits G]
 /-- Deriving both projections of a product of exact functors exhibits a binary biproduct. -/
 def mapDerivedCategoryBinaryFanIso :
     F.mapDerivedCategory.obj X ≅ G.mapDerivedCategory.obj X ⊞ H.mapDerivedCategory.obj X := by
-  let i : G ⟶ F := BinaryFan.IsLimit.lift h (𝟙 G) 0
-  let j : H ⟶ F := BinaryFan.IsLimit.lift h 0 (𝟙 H)
-  have ip : i ≫ p = 𝟙 _ := BinaryFan.IsLimit.lift_fst h _ _
-  have iq : i ≫ q = 0 := BinaryFan.IsLimit.lift_snd h _ _
-  have jp : j ≫ p = 0 := BinaryFan.IsLimit.lift_fst h _ _
-  have jq : j ≫ q = 𝟙 _ := BinaryFan.IsLimit.lift_snd h _ _
-  have hs : p ≫ i + q ≫ j = 𝟙 F := by
-    apply BinaryFan.IsLimit.hom_ext h
-    · change _ ≫ p = 𝟙 F ≫ p
-      simp [Preadditive.add_comp, ip, jp]
-    · change _ ≫ q = 𝟙 F ≫ q
-      simp [Preadditive.add_comp, iq, jq]
+  let B := BinaryBicone.ofLimitCone h
+  let i : G ⟶ F := B.inl
+  let j : H ⟶ F := B.inr
+  have hs : p ≫ i + q ≫ j = 𝟙 F :=
+    IsBilimit.binary_total (binaryBiconeIsBilimitOfLimitConeOfIsLimit h)
+  have ip : i ≫ p = 𝟙 _ := B.inl_fst
+  have iq : i ≫ q = 0 := B.inl_snd
+  have jp : j ≫ p = 0 := B.inr_fst
+  have jq : j ≫ q = 𝟙 _ := B.inr_snd
   refine ⟨biprod.lift (p.mapDerivedCategory.app X) (q.mapDerivedCategory.app X),
     biprod.desc (i.mapDerivedCategory.app X) (j.mapDerivedCategory.app X), ?_, ?_⟩
   · rw [biprod.lift_desc]
