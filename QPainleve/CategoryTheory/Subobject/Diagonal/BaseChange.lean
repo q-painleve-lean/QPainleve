@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Restriction
-public import QPainleve.CategoryTheory.Subobject.Image
 
 /-! # The obstruction computed on intervals under base change -/
 
@@ -20,11 +19,12 @@ namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     {M : C} {I : Type*} [HasProductsOfShape I C] [HasProductsOfShape I D]
-    (F : C ⥤ D) [F.PreservesZeroMorphisms] [PreservesFiniteColimits F]
-    [PreservesLimitsOfShape (Discrete I) F]
+    (F : C ⥤ D) [F.PreservesZeroMorphisms]
 
 local notation "img" U:arg =>
   fun i ↦ imageSubobject (CategoryTheory.Functor.map F (Subobject.arrow (U i)))
+
+variable [PreservesFiniteColimits F] [PreservesLimitsOfShape (Discrete I) F]
 
 section
 

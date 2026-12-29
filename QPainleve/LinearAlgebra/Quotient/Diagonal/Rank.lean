@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal
-public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+public import QPainleve.RingTheory.Spectrum.Prime.Rank
 
 /-! # A surjective diagonal with finite projective kernel -/
 
@@ -27,6 +27,15 @@ the specified rank over the coefficient ring. -/
   finite : Module.Finite R ↥(⨅ i, P i)
   projective : Projective R ↥(⨅ i, P i)
   rank : ∀ p : PrimeSpectrum R, rankAtStalk ↥(⨅ i, P i) p = r
+
+/-- For a free intersection the rank test reduces to its dimension,
+finite generation and surjectivity of the diagonal. -/
+theorem hasDiagonalRank_iff_finrank [Nontrivial R] (P : ι → Submodule R M)
+    [Module.Free R ↥(⨅ i, P i)] (r : ℕ) :
+    HasDiagonalRank P r ↔
+      Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ) ∧
+      Module.Finite R ↥(⨅ i, P i) ∧ Module.finrank R ↥(⨅ i, P i) = r := by
+  rw [hasDiagonalRank_iff, Module.finite_projective_rankAtStalk_iff_finrank]
 
 namespace HasDiagonalRank
 

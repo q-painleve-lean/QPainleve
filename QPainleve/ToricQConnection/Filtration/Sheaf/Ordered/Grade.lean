@@ -7,6 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Arrows
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Interval
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Quotient
 
 /-! # The flag on the degree-zero quotient and its isomorphisms -/
 
@@ -20,7 +21,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules.Filtration
 
-open RayDiagram
+open RayDiagram Action
 
 variable {Y : Scheme.{u}} {I D : Type*} {A : Y.Modules} [MonObj A] {n : I → ℕ}
     {L : D → Y.Modules} {j : ∀ m, L m ⟶ A} {w : D → I → ℤ}
@@ -30,19 +31,48 @@ namespace Ordered
 
 variable (X : Ordered j w b t d) (i : I)
 
-/-- The inclusion defining the degree-zero piece. -/
-theorem one_le_zero : filtration X.obj i 1 ≤ filtration X.obj i 0 :=
-  X.property.steps.antitone i (by decide)
+/-- Adjacent stages of the decreasing integer filtration. -/
+theorem succ_le (k : ℤ) : filtration X.obj i (k + 1) ≤ filtration X.obj i k :=
+  X.property.steps.antitone i (Int.le_add_one (le_refl k))
 
-/-- The degree-zero quotient on a ray. -/
-abbrev grade := cokernel (ofLE _ _ (one_le_zero X i))
+/-- The grade at any integer degree on a ray. -/
+abbrev grade (k : ℤ) := cokernel (ofLE _ _ (succ_le X i k))
+
+/-- The projection from the filtration stage to the corresponding grade. -/
+abbrev gradeπ (k : ℤ) : (filtration X.obj i k : Y.Modules) ⟶ grade X i k :=
+  cokernel.π (ofLE _ _ (succ_le X i k))
+
+section
+
+variable (m : D) [IsIso (weightAction X.obj.W (j m))]
+    [Mono ((tensorLeft (L m)).map (filtration X.obj i (0 + 1)).arrow)]
+    [Mono ((tensorLeft (L m)).map (filtration X.obj i 0).arrow)]
+
+/-- Comparison from the degree-zero piece tensored with a homogeneous line
+to the grade at its degree. -/
+def gradeShiftIso (k : ℤ) (hk : w m i = k) :
+    L m ⊗ grade X i 0 ≅ grade X i k :=
+  actionIntervalIso X.obj.W (j m) (succ_le X i 0) _
+    (by rw [X.property.homogeneous, hk, zero_add, add_comm])
+    (by rw [X.property.homogeneous, hk, zero_add])
+
+/-- On the quotient projections the grade shift is the homogeneous
+action restricted to the degree-zero stage. -/
+@[reassoc (attr := simp)] theorem whiskerLeft_π_gradeShiftIso_hom (k : ℤ) (hk : w m i = k) :
+    L m ◁ gradeπ X i 0 ≫ (gradeShiftIso X i m k hk).hom =
+      (filtration X.obj i k).factorThru _ (factors_weightAction X.obj.W (j m)
+        (V := filtration X.obj i 0) (by rw [X.property.homogeneous, hk, zero_add])) ≫
+          gradeπ X i k := by
+  rw [gradeShiftIso, gradeπ, gradeπ, whiskerLeft_π_actionIntervalIso_hom]
+
+end
 
 /-- The canonical presentation inside the original sheaf. -/
-abbrev presentation : SubquotientPresentation X.obj.W.X (grade X i) :=
-  quotient _ _ (one_le_zero X i)
+abbrev presentation : SubquotientPresentation X.obj.W.X (grade X i 0) :=
+  quotient _ _ (succ_le X i 0)
 
 /-- The flag in the degree-zero quotient, obtained from the finite chain. -/
-def gradeFlag : Fin (n i + 1) → Subobject (grade X i) :=
+def gradeFlag : Fin (n i + 1) → Subobject (grade X i 0) :=
   (presentation X i).image ∘ flag X.obj i
 
 theorem gradeFlag_apply (r : Fin (n i + 1)) :
@@ -69,7 +99,7 @@ theorem gradeFlag_scalar :
 
 /-- Total multiplicity on the ray, without any condition on the scalar differences. -/
 theorem grade_rank :
-    isVectorBundleOfRank Y (∑ r, d i r) (grade X i) :=
+    isVectorBundleOfRank Y (∑ r, d i r) (grade X i 0) :=
   (X.property.flags i).interval_rank (presentation X i)
 
 variable {X} {Z : Ordered j w b t d} (g : X.obj.W ≅ Z.obj.W)
@@ -90,7 +120,7 @@ theorem grade_operator_naturality
       ((Mod.forget A).mapIso g) hp₀ hp₁) (Action.operator_hom g.hom (b i))
 
 /-- The arrow on the degree-zero quotients induced by an ordered isomorphism. -/
-def gradeIso (f : X ⟶ Z) (i : I) : grade X i ≅ grade Z i :=
+def gradeIso (f : X ⟶ Z) (i : I) : grade X i 0 ≅ grade Z i 0 :=
   (presentation X i).isoInduced (presentation Z i) ((Mod.forget A).mapIso f.hom.iso)
     (map_filtration f.hom i 0) (map_filtration f.hom i 1)
 
@@ -107,7 +137,7 @@ theorem mapsTo_gradeIso (f : X ⟶ Z) :
     (map_filtration f.hom i 0) (map_filtration f.hom i 1)
 
 @[simp] theorem gradeIso_id (X : Ordered j w b t d) :
-    gradeIso (𝟙 X) i = Iso.refl (grade X i) := by
+    gradeIso (𝟙 X) i = Iso.refl (grade X i 0) := by
   exact (presentation X i).isoInduced_refl
 
 @[simp] theorem gradeIso_comp {W : Ordered j w b t d} (f : X ⟶ Z) (g' : Z ⟶ W) :

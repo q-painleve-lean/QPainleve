@@ -34,7 +34,6 @@ local notation "j" => inclusion k o v d roots
 local notation "C" => boundarySection k o v d roots
 local notation "L" => weight k o v d roots
 local notation "q" => normalPeriod k o v d roots
-local notation "D" => weights k o v d roots
 
 /-- The generating lines and normalized boundary operators of the integral algebra
 on the total category of the configuration stack. -/
@@ -45,8 +44,7 @@ def windowDiagram : Filtration.Diagram A I (Dual ℤ N) where
   sectionMap := C
   exists_transition f m := by
     refine ⟨((L ⟨ofAdd m⟩).map f).fiber, ?_, inclusion_map k o v d roots f m⟩
-    have h := weights_map_app k o v d roots f ⟨m⟩
-    exact h ▸ (inferInstance : Epi (((D).map f).app ⟨m⟩))
+    exact (isIso_weight_map_fiber k o v d roots f m).epi_of_iso
   map_q f := normalPeriod_map k o v d roots f
   map_section f := boundarySection_map k o v d roots f
 

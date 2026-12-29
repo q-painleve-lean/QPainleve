@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.IndependentLifts
-public import QPainleve.LinearAlgebra.TensorProduct.Subquotient
+public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Submodule
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 import TauCeti.LinearAlgebra.LinearMap.Ker

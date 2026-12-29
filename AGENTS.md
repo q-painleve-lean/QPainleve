@@ -34,12 +34,17 @@ Check each changed declaration before submitting finished work.
   or new axioms.
 - **reuse** — Search QPainleve and the pinned Tau Ceti and Mathlib sources
   before adding a definition or lemma. Reuse existing results and APIs.
+- **scope** — Keep the PR focused on one topic. Link new mathematics to a
+  specific roadmap target and explain how it advances that target. Refactoring
+  existing material needs no new target.
 - **api-design** — Give reusable results clear public names and docstrings.
   Keep proof details private and avoid duplicate wrappers.
 - **generality** — Use the natural assumptions for each result. Remove
   unnecessary restrictions introduced by a particular application.
 - **placement** — Put declarations in the appropriate module and namespace
   under `QPainleve/`. Keep imports minimal.
+- **naming** — Name theorems after their conclusions. Follow Mathlib terminology
+  and nearby declarations. Keep new notation scoped and conventional.
 
 ## Before every push
 

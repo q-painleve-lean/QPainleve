@@ -77,14 +77,21 @@ theorem intervalRestrictionKernelIso_hom_ι :
 
 section Cokernel
 
-private def intersectionIso : (L : C) ≅ kernel (A ≫ B) :=
+/-- Identify the larger intersection with the kernel of the composite
+of the smaller diagonal and the projection to the larger quotients. -/
+def intersectionIso : (L : C) ≅ kernel (A ≫ B) :=
   isoOfEq _ _ (eq_ker_comp h) ≪≫ kernelSubobjectIso _
+
+@[reassoc (attr := simp)]
+theorem intersectionIso_hom_ι :
+    (intersectionIso h).hom ≫ kernel.ι _ = (L).arrow := by
+  simp [intersectionIso]
 
 private theorem comm :
     intervalRestriction h ≫ (intervalProductIso h).hom =
       (intersectionIso h).hom ≫ kernel.map (A ≫ B) B A (𝟙 _) (by simp) := by
   rw [← cancel_mono (kernel.ι (B)), Category.assoc, intervalRestriction_comp]
-  simp [intersectionIso]
+  simp
 
 variable [Epi (quotientDiagonal V)]
 

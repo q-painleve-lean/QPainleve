@@ -90,6 +90,11 @@ theorem integralAlgebra_map :
     exact Units.map_val_zpow (normalPeriod_map k o v d roots f) _)]
   rfl
 
+/-- Algebra comparisons over all arrows of configurations are invertible. -/
+instance integralAlgebra_map_isIso : IsIso (algebraAtMap A f) := by
+  change IsIso ((A).map f.op.toLoc)
+  infer_instance
+
 /-- The homogeneous inclusion of a weight space. -/
 abbrev inclusion (X : ∫ᶜ (configurationStack k o v d roots)) (m : Dual ℤ N) :
     ((L ⟨ofAdd m⟩).obj X).fiber ⟶ ((A).obj (.mk (op X))).X :=

@@ -178,6 +178,18 @@ lemma ιTotalMon_tensorHom_ιTotalMon_mul (i j : M) :
     Mon.ιTensorObj_mul F.gradedMon rfl, eqToHom_refl, Category.comp_id, gradedMon_mul]
   rfl
 
+/-- The product of two complementary weight spaces factors through
+the unit by an isomorphism whenever their structure map is invertible. -/
+theorem exists_iso_ιTotalMon_mul {i j : M} (h : i + j = 0)
+    [IsIso (ε F)] [IsIso (μ F (deg i) (deg j))] :
+    ∃ e : F.obj (deg i) ⊗ F.obj (deg j) ≅ 𝟙_ C,
+      (F.ιTotalMon i ⊗ₘ F.ιTotalMon j) ≫ MonObj.mul (X := F.totalMon.X) =
+        e.hom ≫ MonObj.one (X := F.totalMon.X) := by
+  let e : deg (i + j) ≅ deg 0 := Discrete.eqToIso h
+  refine ⟨asIso (μ F (deg i) (deg j)) ≪≫ F.mapIso e ≪≫ (asIso (ε F)).symm, ?_⟩
+  rw [ιTotalMon_tensorHom_ιTotalMon_mul, totalMon_one]
+  simp [e]
+
 variable {F} {G : Discrete M ⥤ C} [G.LaxMonoidal]
 
 /-- The total monoid morphism induced by a monoidal natural transformation. -/
