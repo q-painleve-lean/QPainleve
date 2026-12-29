@@ -96,7 +96,7 @@ include hf hedge hord hlabel
 
 /-- Lower bounds for the weight of an ordinary torsion sheaf. The pullback may contract curves:
 the exceptional sign at zero weight rules out those curves as well. -/
-theorem mul_le_weight_and_pos_iff_not_isZero_of_torsionClass
+theorem mul_le_sum_mul_multiplicity_and_pos_iff_not_isZero_of_torsionClass
     (a : Φ.Ray → ℤ) (ha : ∀ r, 0 < a (ρ r))
     (hH : (Additive.toMul (H a)).IsNef k fZ)
     (C δ : Pic Y) (hd : 0 < degH a δ)
@@ -119,7 +119,7 @@ theorem mul_le_weight_and_pos_iff_not_isZero_of_torsionClass
   have hw := weightedEulerChar_eq_sum_mul_multiplicity k hΦ hc b s c A ρ σ hs
     a C δ χA hy hzero he M hM hC hχ
   have hEff : C ∈ (Y).effectiveClasses := hC ▸ M.torsionClass_mem_effectiveClasses hM
-  refine ⟨mul_le_weight_of_mem_effectiveClasses k hΦ hc b s c A ρ σ hs a hH
+  refine ⟨mul_le_sum_mul_multiplicity_of_mem_effectiveClasses k hΦ hc b s c A ρ σ hs a hH
     C δ χA hy hzero he hEff, ?_⟩
   rw [← hw]
   constructor
@@ -133,8 +133,8 @@ theorem mul_le_weight_and_pos_iff_not_isZero_of_torsionClass
     · rw [hw, hχ, hC,
         sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χA hy hzero he]
       intro hz
-      have h := index_nonneg_and_class_sign_of_weight_eq_zero k hΦ hc b s c A ρ σ hs hf L hedge hord
-        hlabel C δ hy hzero he a ha hz
+      have h := index_nonneg_and_class_sign_of_degree_add_mul_eq_zero k hΦ hc b s c A ρ σ hs hf
+        L hedge hord hlabel C δ hy hzero he a ha hz
       exact ⟨h.1, fun hχ₀ ↦ (h.2 hχ₀).2.1⟩
 
 end QPainleve.ToricQConnection.LocalizedRay

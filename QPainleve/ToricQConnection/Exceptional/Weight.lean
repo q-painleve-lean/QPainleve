@@ -59,7 +59,8 @@ variable {K R W ι : Type*} [Field K] [CommSemiring R] [Algebra K R]
 include hc hs in
 /-- Nefness bounds the shift term by the diagram weight for any shift
 whose effective class satisfies the marked degree equations. -/
-theorem _root_.QPainleve.ToricQConnection.LocalizedRay.mul_le_weight_of_mem_effectiveClasses
+theorem
+  _root_.QPainleve.ToricQConnection.LocalizedRay.mul_le_sum_mul_multiplicity_of_mem_effectiveClasses
     [PerfectField k] (a : Φ.Ray → ℤ) (hH : (Additive.toMul (H a)).IsNef k fZ)
     (C δ : Additive (LineBundleClass Y)) (χ : ℤ)
     (hy : ∀ p, ⟪D p, C + χ • δ⟫ = 0)
@@ -105,8 +106,8 @@ theorem index_nonpos_of_sum_mul_multiplicity_lt
             C ∈ (Y).effectiveClasses)
     (href : 0 ≤ r₀) (hlt : (deg) < r₀) :
     χ ≤ 0 := by
-  have hl := mul_le_weight_of_mem_effectiveClasses k hΦ hc b s c A id σ.toEmbedding hs a hnef
-    C δ χ hy (fun i hi ↦ (hi (σ.surjective i)).elim) he heff
+  have hl := mul_le_sum_mul_multiplicity_of_mem_effectiveClasses k hΦ hc b s c A id
+    σ.toEmbedding hs a hnef C δ χ hy (fun i hi ↦ (hi (σ.surjective i)).elim) he heff
   by_contra! hχ
   exact hlt.not_ge ((le_mul_of_one_le_right href (show 1 ≤ χ by omega)).trans hl)
 

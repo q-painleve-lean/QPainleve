@@ -174,7 +174,7 @@ include hf in
 case the original class is anti-effective and detects all nonzero vertices.
 Only rays indexed by the diagram need positive weights.
 The torus twist can have any order. -/
-theorem index_nonneg_and_class_sign_of_weight_eq_zero [Finite ι] (C δ : Pic Y)
+theorem index_nonneg_and_class_sign_of_degree_add_mul_eq_zero [Finite ι] (C δ : Pic Y)
     (hy : ∀ p, ⟪D p, C + χA • δ⟫ = 0)
     (hzero : ∀ i ∉ Set.range σ, ⟪E i, C + χA • δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χA • δ⟫ = -ind r j)
