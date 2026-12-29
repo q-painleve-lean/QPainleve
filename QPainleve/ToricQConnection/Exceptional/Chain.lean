@@ -46,7 +46,9 @@ variable [CommRing K] (V : Fin (n + 1) → Type*)
     [∀ i, AddCommGroup (V i)] [∀ i, Module K (V i)]
 
 /-- Linear data at the vertices of a boundary chain. The two factorizations
-at each edge imply that both arrows intertwine the vertex operators. -/
+at each edge imply that both arrows intertwine the vertex operators.
+For the forward arrow apply `LinearMap.comp_eq_of_roundTrips` to `D.source i`
+and `D.target i`. For the backward arrow reverse the order. -/
 @[ext] structure BoundaryChain where
   /-- Tangential coordinate at each vertex. -/
   coordinate : ∀ j, End K (V j)
@@ -62,16 +64,6 @@ at each edge imply that both arrows intertwine the vertex operators. -/
 namespace BoundaryChain
 
 variable {t V} (D : BoundaryChain t V)
-
-/-- The forward arrow intertwines the vertex coordinates. -/
-theorem coordinate_comp_forward (i : Fin n) :
-    D.coordinate i.castSucc ∘ₗ D.forward i = D.forward i ∘ₗ D.coordinate i.succ :=
-  (D.forward i).comp_eq_of_roundTrips (D.backward i) (D.source i) (D.target i)
-
-/-- The backward arrow intertwines the vertex coordinates. -/
-theorem coordinate_comp_backward (i : Fin n) :
-    D.coordinate i.succ ∘ₗ D.backward i = D.backward i ∘ₗ D.coordinate i.castSucc :=
-  (D.backward i).comp_eq_of_roundTrips (D.forward i) (D.target i) (D.source i)
 
 /-- Finite kernels suffice to propagate finiteness outward from the base. -/
 theorem finite_vertex [IsNoetherianRing K] [Module.Finite K (V 0)]
