@@ -165,17 +165,21 @@ theorem derivedGlobalSectionsSinglePushforwardIso_hom_naturality
   exact congrArg (_ ≫ ·) ((singleFunctor (ModuleCat R) n).map_commSq
     (CommSq.mk (e.hom.naturality f))).w
 
-/-- The coefficient module on an affine section is recovered from degree
+/-- The coefficient module on any section is recovered from degree
 zero of derived global sections. -/
 theorem nonempty_homology_derivedGlobalSections_iso_of_pushforward
     {K : DerivedCategory X.Modules}
-    (s : Spec (.of R) ⟶ X) [IsAffineHom s] [s.IsOver (Spec (.of R))]
-    (M : (Spec (.of R)).Modules) [M.IsQuasicoherent]
+    (s : Spec (.of R) ⟶ X) [s.IsOver (Spec (.of R))]
+    (M : (Spec (.of R)).Modules)
     (e : K ≅ (singleFunctor X.Modules 0).obj ((pushforward s).obj M)) :
     Nonempty ((homologyFunctor (ModuleCat R) 0).obj ((derivedGlobalSections R X).obj K) ≅
       (moduleSpecΓFunctor (R := .of R)).obj M) := by
-  exact ⟨(homologyFunctor (ModuleCat R) 0).mapIso ((derivedGlobalSections R X).mapIso e ≪≫
-      derivedGlobalSectionsSinglePushforwardIso R s M 0) ≪≫
-    (singleFunctorCompHomologyFunctorIso _ 0).app _⟩
+  let N := (pushforward s).obj M
+  exact ⟨(homologyFunctor (ModuleCat R) 0).mapIso ((derivedGlobalSections R X).mapIso e) ≪≫
+    (derivedGlobalSectionsHomologyIso R X 0).app N ≪≫
+    ((cohomologyZeroBaseLinearEquiv R X N).trans
+      (globalSectionsLinearEquivSectionsBaseTop R N)).toModuleIso ≪≫
+    (pushforwardCompGlobalSectionsBaseIso (R := R) s).app M ≪≫
+    (globalSectionsBaseSpecIso R).app M⟩
 
 end AlgebraicGeometry.Scheme.Modules

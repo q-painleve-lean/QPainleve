@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Detection
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.GlobalSections.Basic
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.GlobalSections.Excision
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.DirectImage
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Excision
 
 /-! # Recognition of graph lines by derived global sections -/

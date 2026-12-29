@@ -52,10 +52,10 @@ theorem surjective_and_invertible_of_derivedGraphLineProperty
   (h.singleDegreeProperty_one_iff_of_injective hp).mp
     (singleDegreeProperty_derivedGlobalSections_of_derivedGraphLineProperty R hK)
 
-/-- For an object presented on an affine section, the common intersection
+/-- For an object presented on a section, the common intersection
 recovers precisely the coefficient module of that presentation. -/
-theorem nonempty_iInfIsoModuleSpecΓ (s : (S) ⟶ X) [IsAffineHom s] [s.IsOver (S)]
-    (M : (S).Modules) [M.IsQuasicoherent]
+theorem nonempty_iInfIsoModuleSpecΓ (s : (S) ⟶ X) [s.IsOver (S)]
+    (M : (S).Modules)
     (e : K ≅ (singleFunctor X.Modules 0).obj ((pushforward s).obj M)) :
     Nonempty (ModuleCat.of R ↥(I) ≅ (moduleSpecΓFunctor (R := .of R)).obj M) := by
   obtain ⟨a⟩ := h.nonempty_homologyIsoIInf hp

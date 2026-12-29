@@ -45,6 +45,38 @@ def homologyDerivedGlobalSectionsIsoOfIsKInjective
     (globalSectionsBaseFunctor R X).rightDerivedFunctorObjIso I) ≪≫
     (homologyFunctorFactors _ n).app _
 
+/-- A chain map representing a morphism on K-injective models computes its
+action on the cohomology of derived global sections. -/
+@[reassoc]
+theorem homologyDerivedGlobalSectionsIsoOfIsKInjective_hom_naturality
+    {L : DerivedCategory X.Modules} {I J : CochainComplex X.Modules ℤ}
+    [I.IsKInjective] [J.IsKInjective] (e : Q.obj I ≅ K) (e' : Q.obj J ≅ L)
+    (n : ℤ) (f : K ⟶ L) (g : I ⟶ J) (hg : f ≫ e'.inv = e.inv ≫ Q.map g) :
+    (homologyFunctor _ n).map ((derivedGlobalSections R X).map f) ≫
+        (homologyDerivedGlobalSectionsIsoOfIsKInjective R e' n).hom =
+      (homologyDerivedGlobalSectionsIsoOfIsKInjective R e n).hom ≫
+        HomologicalComplex.homologyMap
+          (((globalSectionsBaseFunctor R X).mapHomologicalComplex _).map g) n := by
+  let G := globalSectionsBaseFunctor R X
+  have h := ((derivedGlobalSections R X).map_commSq (CommSq.mk hg)).vert_comp
+    (CommSq.mk (G.rightDerivedFunctorObjIso_hom_naturality g))
+  exact (((homologyFunctor _ n).map_commSq h).vert_comp
+    (CommSq.mk ((homologyFunctorFactors _ n).hom.naturality
+      ((G.mapHomologicalComplex _).map g)))).w
+
+/-- Simplify the map given explicitly by a chain map between the two models. -/
+@[reassoc (attr := simp↓)]
+theorem homologyDerivedGlobalSectionsIsoOfIsKInjective_hom_map
+    {L : DerivedCategory X.Modules} {I J : CochainComplex X.Modules ℤ}
+    [I.IsKInjective] [J.IsKInjective] (e : Q.obj I ≅ K) (e' : Q.obj J ≅ L)
+    (n : ℤ) (g : I ⟶ J) :
+    (homologyFunctor _ n).map ((derivedGlobalSections R X).map (e.inv ≫ Q.map g ≫ e'.hom)) ≫
+        (homologyDerivedGlobalSectionsIsoOfIsKInjective R e' n).hom =
+      (homologyDerivedGlobalSectionsIsoOfIsKInjective R e n).hom ≫
+        HomologicalComplex.homologyMap
+          (((globalSectionsBaseFunctor R X).mapHomologicalComplex _).map g) n := by
+  exact homologyDerivedGlobalSectionsIsoOfIsKInjective_hom_naturality R e e' n _ g (by simp)
+
 /-- On an affine scheme, derived global sections detect vanishing of individual
 quasi-coherent cohomology sheaves without any boundedness hypothesis. -/
 theorem isZero_homology_of_isZero_homology_derivedGlobalSections [IsAffine X]
