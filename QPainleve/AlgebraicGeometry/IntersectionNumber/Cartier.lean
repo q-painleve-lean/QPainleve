@@ -31,7 +31,7 @@ theorem IsEffectiveCartier.intersectionNumber_eq_zero_iff_sup_eq_top
       I ⊔ J = ⊤ := by
   rw [intersectionNumber_def, pullback_inv, hJ.pullback_mk_toInvertibleSheaf h,
     h.eulerDegree_inv_mk_toInvertibleSheaf_eq_zero_iff_eq_top k hd]
-  rw [← map_comap_subschemeι I J]
+  conv_rhs => rw [sup_comm I J, ← I.ker_subschemeι, ← map_comap_of_isClosedImmersion]
   exact ⟨fun h ↦ by rw [h, map_top], fun h ↦ top_unique
     (by simpa only [h, comap_top] using (J.comap I.subschemeι).comap_map_le I.subschemeι)⟩
 

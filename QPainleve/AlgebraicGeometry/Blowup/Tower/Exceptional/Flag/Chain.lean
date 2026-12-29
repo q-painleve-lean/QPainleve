@@ -72,7 +72,7 @@ theorem bijective_tensorRestrictionMap_iff (L : InvertibleSheaf Y) (d : Fin (m +
     {i j : Fin (m + 1)} (hij : i ≤ j) :
     Function.Bijective (tensorRestrictionMap k L.obj (h.mono hij)) ↔
       ∀ l ∈ Finset.Ico i j, d l = 0 :=
-  bijective_tensorRestrictionMap_of_residualFactors_iff h.mono
+  bijective_tensorRestrictionMap_of_residualFactors_iff
     (fun j ↦ (h.residual_union_and_isIso_sup k ht e j).1)
     (fun j ↦ (h.residual_union_and_isIso_sup k ht e j).2)
     (fun j ↦ .of_iso_projectiveLine (e j) (ha j)) hij

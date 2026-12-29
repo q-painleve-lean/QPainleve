@@ -72,20 +72,26 @@ theorem intersectionNumber_residual_succ (j : Fin m)
   rw [h.class_eq, h.intersectionNumber_residual_exceptionalClass k ht _ _ hd,
     Fin.val_castSucc, Fin.val_succ, ite_eq_left rfl, ite_eq_right j.castSucc_lt_succ.ne, sub_zero]
 
+/-- The diagonal degree is negative, but the same total class has nonnegative
+degree on any other residual. Only the tested residual needs to be projective. -/
+theorem residualFactors_ne {i j : Fin (m + 1)}
+    [(D i).subscheme.IsProjectiveOver k] (hd : topologicalKrullDim (D i).subscheme ≤ 1)
+    (hne : i ≠ j) : D i ≠ D j := by
+  intro he
+  have H := h.intersectionNumber_residual_exceptionalClass k ht i i hd
+  have : (D j).subscheme.IsProjectiveOver k := by rw [← he]; infer_instance
+  rw [he, h.intersectionNumber_residual_exceptionalClass k ht _ _ (he ▸ hd),
+    ite_eq_right hne.symm, ite_eq_right (show i.val + 1 ≠ i.val by lia), ite_eq_left rfl] at H
+  have := ht.centreResidueDegree_ne_zero k (σ i)
+  split at H <;> omega
+
 /-- The residual divisors are distinguished by their degrees against
 the total classes, even before a description of their components. -/
 theorem injective_residualFactors
     (hp : ∀ i, (D i).subscheme.IsProjectiveOver k)
     (hd : ∀ i, topologicalKrullDim (D i).subscheme ≤ 1) :
     Function.Injective (residualFactors E) := by
-  suffices ∀ i j, i < j → D i ≠ D j from
-    fun i j he ↦ le_antisymm (le_of_not_gt fun h ↦ this _ _ h he.symm)
-      (le_of_not_gt fun h ↦ this _ _ h he)
-  intro i j hij he
-  have H := h.intersectionNumber_residual_exceptionalClass k ht i i (hd i)
-  rw [he, h.intersectionNumber_residual_exceptionalClass k ht _ _ (hd j),
-    ite_eq_right (show j.val + 1 ≠ i.val by omega), ite_eq_right hij.ne',
-    ite_eq_right (show i.val + 1 ≠ i.val by lia), ite_eq_left rfl] at H
-  exact ht.centreResidueDegree_ne_zero k (σ i) (by simpa using H)
+  intro i j he
+  exact Classical.byContradiction fun hne ↦ h.residualFactors_ne k ht (hd i) hne he
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag

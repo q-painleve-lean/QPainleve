@@ -30,7 +30,7 @@ theorem eq_of_le_of_integral_curves {I J : X.IdealSheafData}
     (Scheme.Hom.ker_comp_of_isIso (inclusion h) I.subschemeι).symm
 
 /-- Dimension of the scheme-theoretic union of two closed subschemes. -/
-theorem topologicalKrullDim_subscheme_inf (I J : X.IdealSheafData) :
+@[simp] theorem topologicalKrullDim_subscheme_inf (I J : X.IdealSheafData) :
     topologicalKrullDim (I ⊓ J).subscheme =
       topologicalKrullDim I.subscheme ⊔ topologicalKrullDim J.subscheme := by
   have H (K : X.IdealSheafData) :

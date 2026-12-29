@@ -22,17 +22,12 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}}
 
-/-- Pulling a closed subscheme back to another one and pushing it
-forward again gives the scheme-theoretic intersection. -/
-theorem map_comap_subschemeι (I J : X.IdealSheafData) :
-    (J.comap I.subschemeι).map I.subschemeι = I ⊔ J := by
-  rw [map_comap_of_isClosedImmersion, ker_subschemeι, sup_comm]
-
 /-- Testing whether an intersection is a section can be done on either subscheme. -/
 theorem isIso_sup_iff_isIso_comap_subschemeι (I J : X.IdealSheafData)
     (S : Scheme.{u}) [X.Over S] :
     IsIso ((I ⊔ J).subscheme ↘ S) ↔ IsIso ((J.comap I.subschemeι).subscheme ↘ S) := by
-  have he := map_comap_subschemeι I J
+  have he := J.map_comap_of_isClosedImmersion I.subschemeι
+  rw [ker_subschemeι, sup_comm] at he
   let f := subschemeMap _ _ _ he.ge
   have : IsIso f := isIso_subschemeMap_of_map_eq he
   have h : f ≫ ((I ⊔ J).subscheme ↘ S) = (J.comap I.subschemeι).subscheme ↘ S := by
