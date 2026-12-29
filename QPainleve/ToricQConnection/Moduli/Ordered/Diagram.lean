@@ -77,7 +77,7 @@ variable (X : ∫ᶜ (configurationStack k o v d roots))
 
 /-- The subobject of each homogeneous generator is the original weight
 image, independently of the choices of references. -/
-theorem rayDiagram_imageSubobject_j (m : Module.Dual ℤ N) :
+@[simp↓] theorem rayDiagram_imageSubobject_j (m : Module.Dual ℤ N) :
     Limits.imageSubobject ((D a).j X m) =
       @Limits.imageSubobject X.base.left.Modules _ _ _ (inclusion k o v d roots X m)
         (Limits.HasImages.has_image _) := by rfl
