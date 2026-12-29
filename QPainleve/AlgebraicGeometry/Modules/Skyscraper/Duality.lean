@@ -16,9 +16,8 @@ import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Source
 /-!
 # Complementary vanishing at a regular closed point
 
-The perfect complex need only be bounded below. The base field is needed
-only on the local ring. In particular no linear
-structure on the entire derived category of sheaves is required.
+The perfect complex need only be bounded below. The argument takes place
+over the local ring at the point and works in mixed characteristic.
 -/
 
 public section
@@ -31,15 +30,12 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules] [IsLocallyNoetherian X]
   {x : X} [IsRegularLocalRing (X.presheaf.stalk x)] {d : ℕ}
-  (k : Type*) [Field k] [Algebra k (X.presheaf.stalk x)]
-  [Module.Finite k (IsLocalRing.ResidueField (X.presheaf.stalk x))]
   {K : DerivedCategory X.Modules}
 
 local notation "P" =>
   (Functor.obj (singleFunctor X.Modules (0 : ℤ)) (skyscraperResidueField x))
 
-include k in
-/-- At a regular closed point with finite residue extension, maps to the
+/-- At a regular closed point, maps to the
 point in degree `n` vanish exactly when maps from it in degree `d - n`
 vanish, where `d` is the local dimension. -/
 theorem subsingleton_hom_to_iff_from_skyscraperResidueField_shift
@@ -51,7 +47,7 @@ theorem subsingleton_hom_to_iff_from_skyscraperResidueField_shift
   have he := subsingleton_hom_from_skyscraperResidueField_shift_iff (K := K) hx a
     ((d : ℤ) - n) (fun i _ ↦ DQCoh.mem_iff.mp (DQCoh.of_isPerfect hK) i)
   refine (subsingleton_hom_skyscraperResidueField_shift_iff x K n).trans (Iff.trans ?_ he.symm)
-  exact IsRegularLocalRing.subsingleton_hom_shift_residueField_iff hd k
+  exact IsRegularLocalRing.subsingleton_hom_shift_residueField_iff hd
     (isPerfect_linearStalkFunctor_obj x hK) n
 
 end AlgebraicGeometry.Scheme.Modules

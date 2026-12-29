@@ -9,7 +9,7 @@ public import QPainleve.CategoryTheory.Linear.CompositionPairing
 public import Mathlib.CategoryTheory.Triangulated.Subcategory
 import Mathlib.Algebra.FiveLemma
 import TauCeti.CategoryTheory.Triangulated.HomExact
-import TauCeti.LinearAlgebra.Exact
+public import QPainleve.LinearAlgebra.Exact.Semisimple
 
 /-! # Extension of a trace pairing across distinguished triangles -/
 
@@ -21,22 +21,26 @@ namespace CategoryTheory.Linear
 
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
-  {k : Type*} [Field k] [Linear k C] {P Q : C}
-  (τ : Module.Dual k (P ⟶ Q))
+  {k : Type*} [CommRing k] [Linear k C]
+  {E : Type*} [AddCommGroup E] [Module k E] {P Q : C}
+  [∀ X : C, IsSemisimpleModule k (P ⟶ X)]
+  (τ : (P ⟶ Q) →ₗ[k] E)
 
-/-- If the trace computes the dual on the outside terms and their adjacent
-shifts, it computes the dual on the middle term. -/
+/-- Exactness of the `E`-valued dual on maps from `P` follows from semisimplicity.
+If the trace computes the dual on the outside terms and their adjacent shifts,
+it computes the dual on the middle term. -/
 theorem bijective_compPairing_of_distTriang {T : Triangle C} (hT : T ∈ distTriang C)
     (h₁ : Function.Bijective (compPairing τ T.obj₁))
     (h₃ : Function.Bijective (compPairing τ T.obj₃))
     (h₁' : Function.Surjective (compPairing τ (T.obj₁⟦(1 : ℤ)⟧)))
     (h₃' : Function.Injective (compPairing τ (T.obj₃⟦(-1 : ℤ)⟧))) :
     Function.Bijective (compPairing τ T.obj₂) := by
-  let l {X Y : C} (f : X ⟶ Y) := (rightComp k P f).dualMap.toAddMonoidHom
+  let l {X Y : C} (f : X ⟶ Y) := (LinearMap.lcomp k E (rightComp k P f)).toAddMonoidHom
   let m (X : C) := (compPairing τ X).toAddMonoidHom
   have he {S : Triangle C} (hS : S ∈ distTriang C) :
       Function.Exact (l S.mor₂) (l S.mor₁) :=
-    Function.Exact.dualMap (f := rightComp k P S.mor₁) (g := rightComp k P S.mor₂)
+    Function.Exact.lcomp_of_isSemisimpleModule E (f := rightComp k P S.mor₁)
+      (g := rightComp k P S.mor₂)
       (Triangle.exact_rightComp hS P)
   have hc {X Y : C} (f : X ⟶ Y) :
       (m X).comp (Preadditive.leftComp Q f) = (l f).comp (m Y) :=

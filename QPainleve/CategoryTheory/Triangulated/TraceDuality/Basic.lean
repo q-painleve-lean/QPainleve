@@ -15,11 +15,12 @@ public section
 namespace CategoryTheory.Linear
 
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
-  {k : Type*} [CommSemiring k] [Linear k C] {P Q : C}
-  (τ : Module.Dual k (P ⟶ Q))
+  {k : Type*} [CommSemiring k] [Linear k C]
+  {E : Type*} [AddCommMonoid E] [Module k E] {P Q : C}
+  (τ : (P ⟶ Q) →ₗ[k] E)
 
 /-- The trace identifies maps from each shift of the object to `Q`
-with the dual of maps to that shift from `P`. -/
+with the `E`-valued dual of maps to that shift from `P`. -/
 def hasTraceDuality : ObjectProperty C :=
   fun X ↦ ∀ n : ℤ, Function.Bijective (compPairing τ (X⟦n⟧))
 

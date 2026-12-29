@@ -15,9 +15,10 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 # Point duality over a regular local ring
 
 Let `P` be the residue field in degree zero over a regular local ring of
-dimension `d`. Any nonzero functional on its top self-Ext gives a natural
-duality between maps into `P[n]` and maps from `P` into the complementary
-shift of a perfect complex. The vanishing test needs no choice of functional.
+dimension `d`. A nonzero residue-valued trace on its top self-Ext gives a
+natural duality in complementary degrees. For finite residue extensions
+there is also a duality over the base field. Neither a base field nor a
+choice of trace occurs in the vanishing criterion.
 -/
 
 public section
@@ -56,13 +57,38 @@ theorem hasTraceDuality_of_isPerfect [Module.Finite k κ]
     hasTraceDuality τ K :=
   (hasTraceDuality τ).prop_of_isPerfect (hasTraceDuality_regularModule hd hτ) hK
 
-/-- Vanishing of maps to the point is equivalent to vanishing of maps
-from the point in complementary degree. -/
-theorem subsingleton_hom_shift_residueField_iff (k : Type*) [Field k] [Algebra k R]
-    [Module.Finite k κ] (hK : IsPerfect R K) (n : ℤ) :
+omit hd in
+private theorem maximalIdeal_smul_hom_eq_zero (X : DerivedCategory (ModuleCat.{u} R))
+    (r : R) (hr : r ∈ maximalIdeal R) (f : P ⟶ X) : r • f = 0 := by
+  have he : r • 𝟙 (of R κ) = 0 := by
+    ext x
+    change r • (x : κ) = 0
+    rw [Algebra.smul_def]
+    change residue R r * x = 0
+    rw [(residue_eq_zero_iff r).mpr hr, zero_mul]
+  have hid : r • 𝟙 P = 0 := by
+    simpa using congrArg (singleFunctor (ModuleCat R) 0).map he
+  rw [← Category.id_comp f, ← Linear.smul_comp, hid, Limits.zero_comp]
+
+/-- Every nonzero residue-valued trace induces duality, including in mixed characteristic. -/
+theorem hasTraceDuality_residueField_of_isPerfect
+    {τ : (P ⟶ (P)⟦(d : ℤ)⟧) →ₗ[R] κ} (hτ : τ ≠ 0) (hK : IsPerfect R K) :
+    hasTraceDuality τ K := by
+  have : ∀ X : DerivedCategory (ModuleCat.{u} R), IsSemisimpleModule R (P ⟶ X) :=
+    fun X ↦ isSemisimpleModule_of_maximalIdeal_smul_eq_zero (maximalIdeal_smul_hom_eq_zero X)
+  exact (hasTraceDuality τ).prop_of_isPerfect (hasTraceDuality_regularModule_residueField hd hτ) hK
+
+/-- Vanishing in complementary degrees over an arbitrary regular local ring. -/
+theorem subsingleton_hom_shift_residueField_iff (hK : IsPerfect R K) (n : ℤ) :
     Subsingleton (K ⟶ (P)⟦n⟧) ↔ Subsingleton (P ⟶ K⟦(d : ℤ) - n⟧) := by
-  obtain ⟨τ, hτ⟩ := exists_trace_ne_zero hd k
-  let e := (hasTraceDuality_of_isPerfect hd hτ hK).homShiftEquivDual n
-  exact e.toEquiv.subsingleton_congr.trans (Module.subsingleton_dual_iff k)
+  obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField_quotient hd le_rfl
+  let t : (P ⟶ (P)⟦(d : ℤ)⟧) ≃ₗ[R] κ := Ext.homLinearEquiv.symm.trans e
+  have ht : t.toLinearMap ≠ 0 := by
+    intro h
+    obtain ⟨x, hx⟩ := t.surjective 1
+    exact zero_ne_one ((LinearMap.congr_fun h x).symm.trans hx)
+  let a := (hasTraceDuality_residueField_of_isPerfect hd ht hK).homShiftEquivDual n
+  exact a.toEquiv.subsingleton_congr.trans
+    (subsingleton_linearMap_residueField_iff (maximalIdeal_smul_hom_eq_zero _))
 
 end IsRegularLocalRing

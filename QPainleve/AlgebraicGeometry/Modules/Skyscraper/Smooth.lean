@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Duality
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
-import QPainleve.AlgebraicGeometry.Scheme.ClosedPoint
 
 /-! # Pointwise vanishing on a smooth scheme over a field -/
 
@@ -38,8 +37,6 @@ theorem subsingleton_hom_to_iff_from_skyscraperResidueField_shift_of_smooth
   obtain ⟨hf, hd⟩ := (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f d).mp inferInstance
   have := LocallyOfFiniteType.isLocallyNoetherian f
   have := isRegularLocalRing_stalk_of_smooth f x
-  have : Module.Finite k (IsLocalRing.ResidueField (X.presheaf.stalk x)) :=
-    X.moduleFinite_residueField_of_isClosed (k := k) hx
-  exact subsingleton_hom_to_iff_from_skyscraperResidueField_shift k hx (hd x hx) hK hbounded n
+  exact subsingleton_hom_to_iff_from_skyscraperResidueField_shift hx (hd x hx) hK hbounded n
 
 end AlgebraicGeometry.Scheme.Modules

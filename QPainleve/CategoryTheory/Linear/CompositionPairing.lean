@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Linear.Basic
-public import Mathlib.LinearAlgebra.Dual.Defs
+public import Mathlib.LinearAlgebra.BilinearMap
 import TauCeti.Logic.Function.Basic
 
 /-! # The trace pairing on a pair of composable morphisms -/
@@ -18,11 +18,12 @@ open CategoryTheory
 namespace CategoryTheory.Linear
 
 variable {C : Type*} [Category* C] [Preadditive C]
-    {k : Type*} [CommSemiring k] [Linear k C] {P Q X Y : C}
-    (τ : Module.Dual k (P ⟶ Q))
+    {k : Type*} [CommSemiring k] [Linear k C]
+  {E : Type*} [AddCommMonoid E] [Module k E] {P Q X Y : C}
+    (τ : (P ⟶ Q) →ₗ[k] E)
 
 /-- Pair `X ⟶ Q` with `P ⟶ X` by taking the trace of the composite. -/
-def compPairing (X : C) : (X ⟶ Q) →ₗ[k] Module.Dual k (P ⟶ X) :=
+def compPairing (X : C) : (X ⟶ Q) →ₗ[k] ((P ⟶ X) →ₗ[k] E) :=
   (comp (S := k) P X Q).flip.compr₂ₛₗ τ
 
 @[simp] theorem compPairing_apply (f : X ⟶ Q) (g : P ⟶ X) :
@@ -30,7 +31,7 @@ def compPairing (X : C) : (X ⟶ Q) →ₗ[k] Module.Dual k (P ⟶ X) :=
 
 /-- Naturality in the middle object of the pairing. -/
 @[simp] theorem compPairing_comp (u : X ⟶ Y) (f : Y ⟶ Q) :
-    compPairing τ X (u ≫ f) = (rightComp k P u).dualMap (compPairing τ Y f) := by
+    compPairing τ X (u ≫ f) = LinearMap.lcomp k E (rightComp k P u) (compPairing τ Y f) := by
   ext g
   exact congrArg τ (Category.assoc g u f).symm
 
@@ -38,7 +39,7 @@ def compPairing (X : C) : (X ⟶ Q) →ₗ[k] Module.Dual k (P ⟶ X) :=
 theorem bijective_compPairing_of_retract (r : Retract X Y)
     (h : Function.Bijective (compPairing τ Y)) : Function.Bijective (compPairing τ X) := by
   refine Function.bijective_of_retract (a := fun f ↦ r.r ≫ f) (c := fun f ↦ r.i ≫ f)
-    (b := (rightComp k P r.r).dualMap) (d := (rightComp k P r.i).dualMap)
+    (b := LinearMap.lcomp k E (rightComp k P r.r)) (d := LinearMap.lcomp k E (rightComp k P r.i))
     h (compPairing_comp τ r.r) (compPairing_comp τ r.i) (fun f ↦ by simp) ?_
   intro l
   ext g

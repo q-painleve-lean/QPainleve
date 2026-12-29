@@ -19,8 +19,9 @@ open scoped ZeroObject
 namespace CategoryTheory.Linear
 
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
-  {k : Type*} [CommSemiring k] [Linear k C] {P Q : C}
-  (τ : Module.Dual k (P ⟶ Q))
+  {k : Type*} [CommSemiring k] [Linear k C]
+  {E : Type*} [AddCommMonoid E] [Module k E] {P Q : C}
+  (τ : (P ⟶ Q) →ₗ[k] E)
 
 instance : (hasTraceDuality τ).IsStableUnderRetracts where
   of_retract r h := by
@@ -44,7 +45,9 @@ instance : (hasTraceDuality τ).ContainsZero where
     have : Subsingleton ((0 : C)⟦n⟧ ⟶ Q) := ⟨hz.eq_of_src⟩
     exact Function.bijective_of_subsingleton' _
 
-variable [Pretriangulated C] {l : Type*} [Field l] [Linear l C] (t : Module.Dual l (P ⟶ Q))
+variable [Pretriangulated C] {l : Type*} [CommRing l] [Linear l C]
+  {N : Type*} [AddCommGroup N] [Module l N] [∀ X : C, IsSemisimpleModule l (P ⟶ X)]
+  (t : (P ⟶ Q) →ₗ[l] N)
 
 instance : (hasTraceDuality t).IsTriangulatedClosed₂ :=
   .mk' fun T hT h₁ h₃ ↦ by
