@@ -52,13 +52,10 @@ theorem IsScalarFlag.primary_of_split (H : IsScalarFlag T c d Q P F) (j : ι)
     IsScalarFlag T c (fun i ↦ if p i then d i else 0)
       (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j))
       (fun k ↦ F k ⊓ T.maxGenEigenspace (a j)) := by
-  cases n with
-  | zero =>
-    refine ⟨by rw [H.first], by rw [H.last], fun _ _ h ↦ inf_le_inf_right _ (H.monotone h),
-      ?_, ?_, ?_, ?_⟩ <;> intro i <;> exact Fin.elim0 i
-  | succ n =>
-    exact H.inf_maxGenEigenspace (Q.le_map_sup_of_iSup_inf_genEigenspace j hs
-      (Q.first_le_comap_of_scalar H.first H.monotone H.scalar (Nat.succ_pos n)) hQ) p hn hu
+  refine H.inf_maxGenEigenspace p ?_ hn hu
+  rintro ⟨i, -⟩
+  exact Q.le_map_sup_of_iSup_inf_genEigenspace j hs
+    (Q.first_le_comap_of_scalar H.first H.monotone H.scalar (Nat.zero_lt_of_lt i.isLt)) hQ
 
 variable [DecidableEq ι] (hP : (⨆ i, P ⊓ T.maxGenEigenspace (a i)) = P)
 

@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Eigenspace.Independent
+public import QPainleve.LinearAlgebra.Eigenspace.Image
+import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension
 import QPainleve.Order.SupIndep
 
 /-! # Base change of split primary components -/
@@ -26,13 +27,13 @@ theorem Module.End.baseChange_genEigenspace_le (S : Type*) [CommRing S] [Algebra
       genEigenspace (T.baseChange S) (algebraMap R S μ) n := by
   rw [Submodule.baseChange_le_iff_le_comap]
   intro x hx
-  obtain ⟨k, hk, hx⟩ := mem_genEigenspace.mp hx
+  have hf : (T.baseChange S).comp (mkSemilinear R S) = (mkSemilinear R S).comp T := by
+    ext y
+    simp
+  rw [Submodule.mem_comap]
   change 1 ⊗ₜ[R] x ∈ genEigenspace (T.baseChange S) (algebraMap R S μ) n
-  refine mem_genEigenspace.mpr ⟨k, hk, ?_⟩
-  rw [LinearMap.mem_ker] at hx ⊢
-  rw [algebraMap_smul, ← LinearMap.baseChange_one, ← LinearMap.baseChange_smul,
-    ← LinearMap.baseChange_sub, ← LinearMap.baseChange_pow, LinearMap.baseChange_tmul,
-    hx, tmul_zero]
+  rw [← mkSemilinear_apply]
+  exact LinearMap.mapsTo_genEigenspace (mkSemilinear R S) hf μ n hx
 
 /-- On a sum of primary parts, restriction to one component commutes
 with scalar extension if that centre is separated from the others in the

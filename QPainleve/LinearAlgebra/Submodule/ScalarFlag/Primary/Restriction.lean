@@ -79,36 +79,41 @@ include H
 /-- Intersect with the generalized eigenspace. Keep the original order
 and every occurrence of the chosen eigenvalue. Other steps have rank
 zero. A nilpotent difference is allowed at each retained occurrence. -/
-theorem inf_maxGenEigenspace (hQ : Q ≤ Q.map D ⊔ E)
-    (p : Fin n → Prop) [DecidablePred p]
+theorem inf_maxGenEigenspace (p : Fin n → Prop) [DecidablePred p]
+    (hQ : (∃ i, p i ∧ d i ≠ 0) → Q ≤ Q.map D ⊔ E)
     (hp : ∀ i, p i → IsNilpotent (c i - μ)) (hu : ∀ i, ¬ p i → IsUnit (c i - μ)) :
     IsScalarFlag T c (fun i ↦ if p i then d i else 0) (Q ⊓ E) (P ⊓ E) (fun j ↦ F j ⊓ E) := by
   have hd (i) (t : Fin n) (_ : t < i) : IsNilpotent (c t - μ) ∨ IsUnit (c t - μ) :=
     (em (p t)).imp (hp t) (hu t)
-  have e (i : Fin n) (hi : p i) :=
-    H.monotone.primaryGradeEquiv H.first H.scalar hQ i (hd i) (hp i hi)
-  have he (i) (hi : ¬ p i) : Subsingleton ((F i.succ ⊓ E).Subquotient (F i.castSucc ⊓ E)) :=
-    Subquotient.subsingleton_iff.mpr ((F i.succ).inf_maxGenEigenspace_eq_of_scalar
-      (H.monotone (Fin.castSucc_le_succ i)) (H.scalar i) (hu i hi)).le
+  have e (i : Fin n) (hi : p i ∧ d i ≠ 0) :=
+    H.monotone.primaryGradeEquiv H.first H.scalar (hQ ⟨i, hi⟩) i (hd i) (hp i hi.1)
+  have he (i) (hi : ¬ (p i ∧ d i ≠ 0)) :
+      Subsingleton ((F i.succ ⊓ E).Subquotient (F i.castSucc ⊓ E)) := by
+    apply Subquotient.subsingleton_iff.mpr
+    by_cases h : p i
+    · rw [H.eq_of_rank_eq_zero (not_not.mp fun hd ↦ hi ⟨h, hd⟩)]
+    exact ((F i.succ).inf_maxGenEigenspace_eq_of_scalar
+      (H.monotone (Fin.castSucc_le_succ i)) (H.scalar i) (hu i h)).le
   have hf (i : Fin n) := H.finite i
   have hg (i : Fin n) := H.projective i
   refine ⟨by rw [H.first], by rw [H.last], fun _ _ h ↦ inf_le_inf_right _ (H.monotone h),
     fun i ↦ ?_, fun i ↦ ?_, fun i q ↦ ?_, fun i x hx ↦ ?_⟩
-  · by_cases hi : p i
+  · by_cases hi : p i ∧ d i ≠ 0
     · exact Module.Finite.equiv (e i hi).symm
     · have := he i hi
       infer_instance
-  · by_cases hi : p i
+  · by_cases hi : p i ∧ d i ≠ 0
     · exact Module.Projective.of_equiv' (e i hi).symm
     · have := he i hi
       infer_instance
-  · split
-    next hi =>
+  · by_cases hi : p i ∧ d i ≠ 0
+    · rw [ite_eq_left hi.1]
       exact (congrFun (Module.rankAtStalk_eq_of_equiv (e i hi)) q).trans (H.rank i q)
-    next hi =>
-      have := he i hi
-      rw [Module.rankAtStalk_eq_zero_of_subsingleton]
-      rfl
+    have := he i hi
+    rw [Module.rankAtStalk_eq_zero_of_subsingleton]
+    split
+    · exact (not_not.mp fun hd ↦ hi ⟨by assumption, hd⟩).symm
+    · rfl
   · exact ⟨H.scalar i x hx.1, (E).sub_mem
       (mapsTo_maxGenEigenspace_of_comm (Commute.refl T) μ hx.2) ((E).smul_mem _ hx.2)⟩
 

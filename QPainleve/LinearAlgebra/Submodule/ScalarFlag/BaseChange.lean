@@ -51,6 +51,26 @@ theorem baseChange {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q
     exact H.rank i _
   · exact fun i x hx ↦ baseChange_apply_sub_smul_mem S (c i) (H.scalar i) hx
 
+/-- A flag with only rank-zero steps stays stationary over any scalar extension.
+The upper endpoint need not remain embedded. -/
+theorem baseChange_of_rank_eq_zero {F : Fin (n + 1) → Submodule R M}
+    (H : IsScalarFlag T c d Q P F) (hd : ∀ i, d i = 0) :
+    IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i)) d
+      (Q.baseChange S) (P.baseChange S) (fun j ↦ (F j).baseChange S) := by
+  have he (i : Fin n) :
+      Subsingleton (((F i.succ).baseChange S).Subquotient ((F i.castSucc).baseChange S)) :=
+    Subquotient.subsingleton_iff.mpr (baseChange_mono S (H.eq_of_rank_eq_zero (hd i)).le)
+  refine ⟨congrArg _ H.first, congrArg _ H.last, fun _ _ h ↦ baseChange_mono S (H.monotone h),
+    fun i ↦ ?_, fun i ↦ ?_, fun i q ↦ ?_, fun i _ hx ↦
+      baseChange_apply_sub_smul_mem S (c i) (H.scalar i) hx⟩
+  · have := he i
+    infer_instance
+  · have := he i
+    infer_instance
+  · have := he i
+    rw [Module.rankAtStalk_eq_zero_of_subsingleton, hd]
+    rfl
+
 open Subquotient
 
 /-- Transport the flag to the quotient of the extended endpoints. The

@@ -31,11 +31,12 @@ include hn in
 original scalars and ranks. All other steps are stationary. -/
 theorem primary [DecidableEq ι] (j : ι)
     (hu : ∀ i, b i ≠ j → IsUnit (a (b i) - a j))
-    (hQ : Q ≤ Q.map (T - a j • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a j)) :
+    (hQ : (∃ i, b i = j ∧ d i ≠ 0) →
+      Q ≤ Q.map (T - a j • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a j)) :
     IsScalarFlag T c (fun i ↦ if b i = j then d i else 0)
       (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j))
       (fun k ↦ F k ⊓ T.maxGenEigenspace (a j)) := by
-  refine H.inf_maxGenEigenspace hQ (fun i ↦ b i = j) ?_
+  refine H.inf_maxGenEigenspace (fun i ↦ b i = j) hQ ?_
     (fun i h ↦ (hn i).isUnit_sub_of_isUnit_sub (hu i h))
   rintro i rfl
   exact hn i

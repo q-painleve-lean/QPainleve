@@ -15,30 +15,50 @@ public section
 
 open Module.End
 
+variable {R S M N ι : Type*} [CommRing R] [CommRing S] [AddCommGroup M] [Module R M]
+    [AddCommGroup N] [Module S N] {T : Module.End R M} {U : Module.End S N}
+    {σ : R →+* S}
+
+/-- A semilinear intertwiner transports generalized eigenvectors, without any
+surjectivity assumption on the scalar homomorphism. -/
+theorem LinearMap.mapsTo_genEigenspace (f : M →ₛₗ[σ] N) (hf : U.comp f = f.comp T)
+    (μ : R) (n : ℕ∞) :
+    Set.MapsTo f (T.genEigenspace μ n) (U.genEigenspace (σ μ) n) := by
+  have h : Function.Semiconj f ⇑(T - μ • (1 : Module.End R M))
+      ⇑(U - σ μ • (1 : Module.End S N)) := by
+    intro x
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, map_sub,
+      f.map_smulₛₗ, show f (T x) = U (f x) from LinearMap.congr_fun hf.symm x]
+  intro x hx
+  obtain ⟨k, hk, hx⟩ := mem_genEigenspace.mp hx
+  refine mem_genEigenspace.mpr ⟨k, hk, ?_⟩
+  rw [LinearMap.mem_ker, pow_apply_eq_iterate] at hx ⊢
+  rw [← h.iterate_right k x, hx, map_zero]
+
 namespace Submodule
 
-variable {R M N ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    [AddCommGroup N] [Module R N] {T : Module.End R M} {U : Module.End R N}
-    (P : Submodule R M) {a : ι → R} {f : M →ₗ[R] N}
+variable [RingHomSurjective σ] (P : Submodule R M) {a : ι → R} {f : M →ₛₗ[σ] N}
 
 /-- The primary parts of a decomposed submodule map onto the primary
 parts of its image. The intertwiner need not be injective. -/
 theorem map_inf_genEigenspace (n : ℕ∞)
     (he : (⨆ i, P ⊓ T.genEigenspace (a i) n) = P) (hf : U.comp f = f.comp T)
-    (j : ι) (hu : ∀ i, i ≠ j → IsUnit (a i - a j)) :
-    (P ⊓ T.genEigenspace (a j) n).map f = P.map f ⊓ U.genEigenspace (a j) n :=
+    (j : ι) (hu : ∀ i, i ≠ j → IsUnit (σ (a i) - σ (a j))) :
+    (P ⊓ T.genEigenspace (a j) n).map f = P.map f ⊓ U.genEigenspace (σ (a j)) n :=
   (gc_map_comap f).l_inf_of_disjoint he
-    (B := fun i ↦ U.genEigenspace (a i) n)
-    (fun i ↦ (map_mono inf_le_right).trans (map_genEigenspace_le f hf (a i) n)) j
-    (U.disjoint_genEigenspace_iSup_of_isUnit_sub n j hu)
+    (B := fun i ↦ U.genEigenspace (σ (a i)) n)
+    (fun i ↦ map_le_iff_le_comap.mpr fun _ hx ↦
+      LinearMap.mapsTo_genEigenspace f hf (a i) n hx.2) j
+    (U.disjoint_genEigenspace_iSup_of_isUnit_sub n (a := fun i ↦ σ (a i)) j
+      hu)
 
 /-- Containment of the image of a decomposed submodule is tested
 component by component. Only the source has to split. -/
 theorem map_le_iff_forall_genEigenspace (n : ℕ∞)
     (he : (⨆ i, P ⊓ T.genEigenspace (a i) n) = P) (hf : U.comp f = f.comp T)
-    {Q : Submodule R N} :
-    P.map f ≤ Q ↔ ∀ i, (P ⊓ T.genEigenspace (a i) n).map f ≤ Q ⊓ U.genEigenspace (a i) n :=
-  (gc_map_comap f).l_le_iff_of_iSup_eq he fun i ↦
-    (map_mono inf_le_right).trans (map_genEigenspace_le f hf (a i) n)
+    {Q : Submodule S N} :
+    P.map f ≤ Q ↔ ∀ i, (P ⊓ T.genEigenspace (a i) n).map f ≤ Q ⊓ U.genEigenspace (σ (a i)) n :=
+  (gc_map_comap f).l_le_iff_of_iSup_eq he (B := fun i ↦ U.genEigenspace (σ (a i)) n) fun i ↦
+    map_le_iff_le_comap.mpr (fun _ hx ↦ LinearMap.mapsTo_genEigenspace f hf (a i) n hx.2)
 
 end Submodule
