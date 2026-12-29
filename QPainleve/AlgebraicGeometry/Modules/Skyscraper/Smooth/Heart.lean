@@ -110,7 +110,8 @@ theorem mem_heart_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface
   have h := fun x hx hxK ↦ F.subsingleton_hom_shift_of_heart v hY (hp x hx hxK)
   rw [t.mem_heart_iff, F.isLE_iff_isLE_obj t DerivedCategory.TStructure.t,
     F.isGE_iff_isGE_obj t DerivedCategory.TStructure.t,
-    ← isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface k hK hs ht h]
+    ← isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface k hK hs ht
+      (fun x hx hxK n hn ↦ (h x hx hxK n hn).2)]
   have hu := (isLE_iff_subsingleton_hom_skyscraperResidueField_shift hK 0).mpr
     (fun x hx hxK n hn ↦ (h x hx hxK n (by simpa using hn)).1)
   exact and_iff_right hu

@@ -35,6 +35,34 @@ variable [CompactSpace X] (k : Type u) [Field k] [X.Over (Spec (.of k))]
 
 include k hK
 
+/-- On a smooth integral surface where degree minus two misses a point,
+negative orthogonality from closed points detects a lower bound and the
+absence of point-supported subsheaves in degree minus one. -/
+theorem forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_smooth_surface
+    [IsIntegral X]
+    (hs : ((homologyFunctor X.Modules (-2)).obj K).stalkSupport ≠ Set.univ) :
+    (∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport K →
+      ∀ n : ℤ, n < 0 → Subsingleton (P x ⟶ K⟦n⟧)) ↔
+      K.IsGE (-1) ∧
+      ∀ (N : X.Modules) [N.IsQuasicoherent] [N.IsFiniteType],
+        N.stalkSupport ⊆ closedPoints X →
+          Subsingleton (N ⟶ (homologyFunctor X.Modules (-1)).obj K) := by
+  have := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of k))
+  have := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have := DQCoh.mem_iff.mp (DQCoh.of_isPerfect hK) (0 - 1)
+  constructor
+  · intro h
+    have hge : K.IsGE (0 - 1) := by
+      simpa using
+        (isGE_one_sub_iff_stalkSupport_ne_univ_of_smoothOfRelativeDimension k 2 hK h).mpr
+          (by simpa using hs)
+    exact ⟨hge,
+      (forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_stalkSupport 0).mp h⟩
+  · rintro ⟨hge, hp⟩
+    have : K.IsGE (0 - 1) := hge
+    exact (forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_stalkSupport
+      (K := K) 0).mpr hp
+
 /-- On a smooth integral surface, excluding full support in degree minus
 two, the two point tests characterize amplitude in degrees minus one and
 zero together with absence of point-supported subsheaves in degree minus one. -/
@@ -46,27 +74,15 @@ theorem forall_subsingleton_hom_shift_skyscraperResidueField_iff_of_smooth_surfa
       ∀ (N : X.Modules) [N.IsQuasicoherent] [N.IsFiniteType],
         N.stalkSupport ⊆ closedPoints X →
           Subsingleton (N ⟶ (homologyFunctor X.Modules (-1)).obj K) := by
-  have := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of k))
-  have := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
-  have := DQCoh.mem_iff.mp (DQCoh.of_isPerfect hK) (0 - 1)
   have he := isLE_iff_subsingleton_hom_skyscraperResidueField_shift hK 0
   rw [neg_zero] at he
+  have hf := forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_smooth_surface
+    k hK hs
   constructor
   · intro h
-    have hfrom : ∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport K →
-      ∀ n : ℤ, n < 0 → Subsingleton (P x ⟶ K⟦n⟧) :=
-      fun x hx hxK n hn ↦ (h x hx hxK n hn).2
-    have hge : K.IsGE (0 - 1) := by
-      simpa using
-        (isGE_one_sub_iff_stalkSupport_ne_univ_of_smoothOfRelativeDimension k 2 hK hfrom).mpr
-          (by simpa using hs)
-    exact ⟨hge, he.mpr (fun x hx hxK n hn ↦ (h x hx hxK n hn).1),
-      (forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_stalkSupport 0).mp
-        hfrom⟩
+    obtain ⟨hge, hp⟩ := hf.mp (fun x hx hxK n hn ↦ (h x hx hxK n hn).2)
+    exact ⟨hge, he.mpr (fun x hx hxK n hn ↦ (h x hx hxK n hn).1), hp⟩
   · rintro ⟨hge, hle, hp⟩ x hx hxK n hn
-    have : K.IsGE (0 - 1) := hge
-    exact ⟨he.mp hle x hx hxK n hn,
-      (forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_stalkSupport
-        (K := K) 0).mpr hp x hx hxK n hn⟩
+    exact ⟨he.mp hle x hx hxK n hn, hf.mpr ⟨hge, hp⟩ x hx hxK n hn⟩
 
 end AlgebraicGeometry.Scheme.Modules

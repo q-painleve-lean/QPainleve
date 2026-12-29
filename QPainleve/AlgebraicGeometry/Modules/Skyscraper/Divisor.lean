@@ -27,19 +27,20 @@ local notation "P" x:arg =>
 
 open Order
 
-/-- For a perfect complex passing the two point tests, suppose degree minus two
-misses a point and degree minus one is torsion. Its divisor vanishes exactly
-when the complex is concentrated in degree zero. -/
+/-- Suppose there are no negative maps from closed points to a perfect complex,
+degree minus two misses a point and degree minus one is torsion. The divisor of
+degree minus one vanishes exactly when the complex has no negative cohomology. -/
 theorem isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface
     [IsNoetherian X] [IsIntegral X] (k : Type u) [Field k] [X.Over (Spec (.of k))]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] (hK : isPerfect X K)
     (hs : ((homologyFunctor X.Modules (-2)).obj K).stalkSupport ≠ Set.univ)
     (ht : genericPoint X ∉ ((homologyFunctor X.Modules (-1)).obj K).stalkSupport)
     (h : ∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport K →
-      ∀ n : ℤ, n < 0 → Subsingleton (K ⟶ (P x)⟦n⟧) ∧ Subsingleton (P x ⟶ K⟦n⟧)) :
+      ∀ n : ℤ, n < 0 → Subsingleton (P x ⟶ K⟦n⟧)) :
     K.IsGE 0 ↔ ((homologyFunctor _ (-1)).obj K).torsionDivisorOrZero = 0 := by
-  obtain ⟨hge, -, hp⟩ :=
-    (forall_subsingleton_hom_shift_skyscraperResidueField_iff_of_smooth_surface k hK hs).mp h
+  obtain ⟨hge, hp⟩ :=
+    (forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_smooth_surface
+      k hK hs).mp h
   have := DCoh.mem_iff.mp (DCoh.of_isPerfect hK) (-1)
   have := DQCoh.mem_iff.mp (DQCoh.of_isPerfect hK) (-1)
   have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension
