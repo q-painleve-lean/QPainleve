@@ -43,7 +43,7 @@ def ConsecutiveCenters (i j : Fin n) : Prop :=
     ConsecutiveCenters t i j ↔ i < j ∧ t i = t j ∧ ∀ k, i < k → k < j → t k ≠ t j := by rfl
 
 /-- Two consecutive intervals ending at the same occurrence have the same start. -/
-theorem ConsecutiveCenters.left_unique {t : Fin n → K} {a b c : Fin n}
+@[grind →] theorem ConsecutiveCenters.left_unique {t : Fin n → K} {a b c : Fin n}
     (ha : ConsecutiveCenters t a c) (hb : ConsecutiveCenters t b c) : a = b := by
   obtain ⟨hac, hta, h₁⟩ := (consecutiveCenters_iff t).mp ha
   obtain ⟨hbc, htb, h₂⟩ := (consecutiveCenters_iff t).mp hb
