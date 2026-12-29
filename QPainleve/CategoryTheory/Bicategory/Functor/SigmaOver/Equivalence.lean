@@ -56,17 +56,10 @@ theorem desc_comp_ιStrongTrans_naturality_inv_app :
 
 end
 
-
 /-- Apply a family of functors summand by summand. -/
 abbrev assemble {H K : LocallyDiscrete (Over S)ᵒᵖ ⥤ᵖ Cat.{v', u'}}
     (q : ∀ i, H.obj i ⥤ K.obj i) (T : C) : Obj H T ⥤ Obj K T :=
   descFunctor fun a ↦ q (.mk (op (Over.mk a))) ⋙ ι K a
-
-private theorem assemble_map {H K : LocallyDiscrete (Over S)ᵒᵖ ⥤ᵖ Cat.{v', u'}}
-    (q : ∀ i, H.obj i ⥤ K.obj i) {T : C} (a : T ⟶ S)
-    {x y : H.obj (.mk (op (Over.mk a)))} (g : x ⟶ y) :
-    (assemble q T).map ((ι H a).map g) = (ι K a).map ((q _).map g) :=
-  descFunctor_map_ι _ a g
 
 local notation "L" => assemble (H := F) (K := G) (fun i ↦ Cat.Hom.toFunctor (StrongTrans.app η i))
 local notation "B" => assemble (H := G) (K := F) R
@@ -127,7 +120,8 @@ on each summand. Its pullback comparisons are mates of those of the forward map.
       erw [Iso.symm_hom, assembleCompIso_inv_app, assembleCompIso_hom_app]
       change (L i.as.unop).map ((ι F x.base).map ((unit _).hom.app x.fiber)) ≫
         (ι G x.base).map ((counit _).hom.app _) = 𝟙 _
-      rw [assemble_map]
+      unfold assemble
+      erw [descFunctor_map_ι, Functor.comp_map]
       exact h)
 
 @[simp] theorem equivalenceMk_hom :
