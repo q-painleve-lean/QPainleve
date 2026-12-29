@@ -66,6 +66,14 @@ theorem tensorRestrictionMap_comp (h : I ≤ J) (h' : J ≤ P) :
     ← Functor.map_comp, pushforwardSubschemeMap_comp]
   rfl
 
+/-- Restricting a section twice agrees with restricting it directly. -/
+@[simp]
+theorem tensorRestrictionMap_comp_apply (h : I ≤ J) (h' : J ≤ P)
+    (x : Cohomology (E ⊗ I.pushforwardSubscheme) 0) :
+    tensorRestrictionMap k E h' (tensorRestrictionMap k E h x) =
+      tensorRestrictionMap k E (h.trans h') x := by
+  rw [← LinearMap.comp_apply, tensorRestrictionMap_comp]
+
 variable {k E}
 
 local notation "T" => tensorLeft E
@@ -102,8 +110,7 @@ private theorem map_g_tensorBiprodEquiv_symm
 theorem tensorRestrictionMap_inf_sup
     (z : Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0) :
     res (le_sup_left : I ≤ I ⊔ J) (res inf_le_left z) = res le_sup_right (res inf_le_right z) := by
-  rw [← LinearMap.comp_apply, ← LinearMap.comp_apply, tensorRestrictionMap_comp,
-    tensorRestrictionMap_comp]
+  simp only [tensorRestrictionMap_comp_apply]
 
 variable [PreservesFiniteLimits (tensorLeft E)]
 
