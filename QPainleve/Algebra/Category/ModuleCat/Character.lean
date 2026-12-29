@@ -78,14 +78,4 @@ lemma restrictCharacterExtendIso_inv_app_tmul (χ : A →ₐ[R] R) (M : ModuleCa
   exact (congrArg ((restrictCharacterExtendIso R A S B χ).inv.app M) h.symm).trans
     (((restrictCharacterExtendIso R A S B χ).app M).hom_inv_id_apply _)
 
-lemma restrictCharacterExtendIso_inv_app_one_tmul (χ : A →ₐ[R] R) (M : ModuleCat.{u} R)
-    (m : M) :
-    (show (restrictScalars (baseChangeCharacter S B χ : B →+* S)).obj ((P).obj M) ⟶
-      (Q).obj ((restrictScalars (χ : A →+* R)).obj M) from
-      (restrictCharacterExtendIso R A S B χ).inv.app M)
-      (show (restrictScalars (baseChangeCharacter S B χ : B →+* S)).obj ((P).obj M)
-        from (1 : S) ⊗ₜ[R, algebraMap R S] m) =
-      ((1 : B) ⊗ₜ[A, algebraMap A B] (show (restrictScalars (χ : A →+* R)).obj M from m)) := by
-  simpa only [map_one] using restrictCharacterExtendIso_inv_app_tmul R A S B χ M 1 m
-
 end ModuleCat
