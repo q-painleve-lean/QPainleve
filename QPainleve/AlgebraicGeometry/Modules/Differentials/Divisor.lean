@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import TauCeti.AlgebraicGeometry.CartierDivisor.IdealSheaf
 import QPainleve.AlgebraicGeometry.CartierDivisor.Comparison
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Image.Pullback
 import QPainleve.AlgebraicGeometry.LineBundle.ZeroLocus
 
