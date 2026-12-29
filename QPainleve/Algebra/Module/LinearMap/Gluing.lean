@@ -83,13 +83,26 @@ theorem isNoetherian_ker_of_gluingDifference
   rw [coe_pullbackLift_apply, coe_pullbackLift_apply] at he
   exact (ker (p i)).injective_subtype (Pi.single_injective i (congrArg Prod.snd he))
 
+/-- Surjective restrictions allow any prescribed differences, even for an infinite family. -/
+theorem surjective_gluingDifference (hp : ∀ i, Surjective (p i)) :
+    Surjective (gluingDifference p) := by
+  intro y
+  obtain ⟨x, hx⟩ := Function.Surjective.piMap hp (-y)
+  exact ⟨(0, x), funext fun i ↦ by
+    change 0 - p i (x i) = y i
+    rw [show p i (x i) = -y i from congrFun hx i, zero_sub, neg_neg]⟩
+
+/-- Every common value lifts to a section if all restrictions are surjective. -/
+theorem surjective_fst_ker_gluingDifference (hp : ∀ i, Surjective (p i)) :
+    Surjective ((fst R W _).domRestrict (ker (gluingDifference p))) := by
+  rw [ker_gluingDifference]
+  exact surjective_pullbackFst_of_surjective (f := Δ) (g := piMap p)
+    (Function.Surjective.piMap hp)
+
 /-- Surjective restrictions make the common module a quotient of global sections. -/
-theorem finite_of_surjective_of_gluingDifference [hg : Module.Finite R (ker (gluingDifference p))]
-    (hp : ∀ i, Surjective (p i)) : Module.Finite R W := by
-  rw [ker_gluingDifference] at hg
-  exact Module.Finite.of_surjective _
-    (surjective_pullbackFst_of_surjective (f := Δ) (g := piMap p)
-      (Function.Surjective.piMap hp))
+theorem finite_of_surjective_of_gluingDifference [Module.Finite R (ker (gluingDifference p))]
+    (hp : ∀ i, Surjective (p i)) : Module.Finite R W :=
+  Module.Finite.of_surjective _ (surjective_fst_ker_gluingDifference p hp)
 
 end
 
@@ -105,8 +118,19 @@ theorem isNoetherian_of_gluingDifference [IsNoetherian R (ker (gluingDifference 
   exact isNoetherian_of_range_eq_ker (ker (p i)).subtype (p i).rangeRestrict
     (by rw [range_subtype, ker_rangeRestrict])
 
+section
+
 variable {K : Type*} [DivisionRing K] [Module K W] [∀ i, Module K (M i)]
     (q : ∀ i, M i →ₗ[K] W)
+
+/-- With finite-dimensional common module and global sections, the common
+value contributes its dimension once, and each map contributes its index. -/
+theorem index_gluingDifference [Fintype ι] [Module.Finite K W]
+    [Module.Finite K (ker (gluingDifference q))] :
+    (gluingDifference q).index = finrank K W + ∑ i, (q i).index := by
+  have : ∀ i, IsNoetherian K (M i) := fun i ↦ isNoetherian_of_gluingDifference q i
+  simp only [index_eq_of_finiteDimensional, finrank_prod, finrank_pi_fintype,
+    Nat.cast_add, Nat.cast_sum, Finset.sum_sub_distrib, add_sub_assoc]
 
 /-- If the common module vanishes, the Euler characteristic is the sum of
 the dimensions of the local modules. -/
@@ -114,19 +138,50 @@ theorem index_gluingDifference_of_subsingleton [Fintype ι] [Subsingleton W]
     [Module.Finite K (ker (gluingDifference q))] :
     (gluingDifference q).index = ∑ i, (finrank K (M i) : ℤ) := by
   have : ∀ i, IsNoetherian K (M i) := fun i ↦ isNoetherian_of_gluingDifference q i
-  rw [index_eq_of_finiteDimensional, finrank_prod, finrank_pi_fintype]
-  simp [finrank_zero_of_subsingleton]
+  rw [index_gluingDifference]
+  simp [index_eq_of_finiteDimensional, finrank_zero_of_subsingleton]
+
+/-- For surjective restrictions, the index counts a common value and a choice of
+lift along each restriction. -/
+theorem index_gluingDifference_of_surjective [Fintype ι]
+    [Module.Finite K (ker (gluingDifference q))] (hq : ∀ i, Surjective (q i)) :
+    (gluingDifference q).index = finrank K W + ∑ i, (finrank K (ker (q i)) : ℤ) := by
+  have := finite_of_surjective_of_gluingDifference q hq
+  rw [index_gluingDifference]
+  exact congrArg (_ + ·) (Finset.sum_congr rfl fun i _ ↦ index_of_surjective (hq i))
+
+end
+
+variable {K : Type*} [Ring K] [StrongRankCondition K] [IsDomain K]
+    [Module K W] [∀ i, Module K (M i)] (q : ∀ i, M i →ₗ[K] W)
+    [Module.Finite K (ker (gluingDifference q))] [IsTorsionFree K (ker (gluingDifference q))]
+
+/-- For surjective restrictions and finite torsion-free global sections, a nonpositive index
+forces the common module and every local module to vanish. -/
+theorem index_gluingDifference_nonpos_iff_of_surjective
+    (hq : ∀ i, Surjective (q i)) :
+    (gluingDifference q).index ≤ 0 ↔ Subsingleton W ∧ ∀ i, Subsingleton (M i) := by
+  rw [index_of_surjective (surjective_gluingDifference q hq), ← Nat.cast_zero (R := ℤ),
+    Nat.cast_le, nonpos_iff_eq_zero, finrank_zero_iff]
+  constructor
+  · intro hk
+    have hw := (surjective_fst_ker_gluingDifference q hq).subsingleton
+    rw [ker_eq_top.mpr (Subsingleton.elim (gluingDifference q) 0),
+      Submodule.topEquiv.toEquiv.subsingleton_congr] at hk
+    exact ⟨hw, fun i ↦
+      ((surjective_eval (β := M) i).comp (Prod.snd_surjective (α := W))).subsingleton⟩
+  · rintro ⟨hw, hm⟩
+    infer_instance
 
 /-- For vanishing common module, zero Euler characteristic forces all local
 modules to vanish, including for an empty family. -/
-theorem index_gluingDifference_eq_zero_iff_of_subsingleton [Subsingleton W]
-    [Module.Finite K (ker (gluingDifference q))] :
+theorem index_gluingDifference_eq_zero_iff_of_subsingleton [Subsingleton W] :
     (gluingDifference q).index = 0 ↔ ∀ i, Subsingleton (M i) := by
-  have hs : Surjective (gluingDifference q) := fun y ↦ ⟨0, Subsingleton.elim _ y⟩
-  rw [index_of_surjective hs, Nat.cast_eq_zero, finrank_zero_iff,
-    ker_eq_top.mpr (Subsingleton.elim (gluingDifference q) 0)]
-  rw [Submodule.topEquiv.toEquiv.subsingleton_congr]
-  exact ⟨fun _ i ↦ ((surjective_eval (β := M) i).comp (Prod.snd_surjective (α := W))).subsingleton,
-    fun _ ↦ inferInstance⟩
+  have hq : ∀ i, Surjective (q i) := fun _ ↦ surjective_to_subsingleton _
+  have h := index_gluingDifference_nonpos_iff_of_surjective q hq
+  have hn : 0 ≤ (gluingDifference q).index := by
+    rw [index_of_surjective (surjective_gluingDifference q hq)]
+    exact Int.natCast_nonneg _
+  exact ⟨fun hz ↦ (h.mp hz.le).2, fun hm ↦ (h.mpr ⟨inferInstance, hm⟩).antisymm hn⟩
 
 end LinearMap

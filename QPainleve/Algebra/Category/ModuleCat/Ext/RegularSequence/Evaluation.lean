@@ -75,6 +75,15 @@ theorem topExtEquiv_comp_mk₀ (g : of R R ⟶ X) :
       Submodule.Quotient.mk (g.hom 1) := by
   rw [← extSectionMap_hom_one, topExtEquiv_extSectionMap]
 
+/-- Changing the generator by a scalar changes the corresponding coordinates
+contravariantly. The scalar need only be invertible modulo the sequence. -/
+theorem topExtEquiv_eq_smul_of_smul (r : R) (hr : Submodule.span R {r • η} = ⊤)
+    (a : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) X rs.length) :
+    topExtEquiv h hη X a = r • topExtEquiv h hr X a := by
+  obtain ⟨x, rfl⟩ := (surjective_extSectionMap_and_ker_eq h hr X).1 a
+  rw [topExtEquiv_extSectionMap h hr, extSectionMap_smul, LinearMap.smul_apply, map_smul,
+    topExtEquiv_extSectionMap]
+
 /-- Naturality in the coefficient module. -/
 theorem topExtEquiv_naturality (f : X ⟶ Y)
     (a : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) X rs.length) :
@@ -121,6 +130,14 @@ def topExtQuotientEquiv (h : IsWeaklyRegular R rs) (hη : Submodule.span R {η} 
   topExtEquiv h hη (of R (R ⧸ J)) ≪≫ₗ
     Submodule.quotEquivOfEq _ _ (Ideal.smul_top_eq_map_mkQ _ _) ≪≫ₗ
     Submodule.quotientQuotientEquivQuotientSup J (Ideal.ofList rs)
+
+/-- Rescaling the generator rescales the intersection coordinates contravariantly. -/
+theorem topExtQuotientEquiv_eq_smul_of_smul (J : Ideal R)
+    (r : R) (hr : Submodule.span R {r • η} = ⊤)
+    (a : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) (of R (R ⧸ J)) rs.length) :
+    topExtQuotientEquiv h hη J a = r • topExtQuotientEquiv h hr J a := by
+  simp only [topExtQuotientEquiv, LinearEquiv.trans_apply,
+    topExtEquiv_eq_smul_of_smul h hη r hr, map_smul]
 
 /-- Even when the second subscheme is singular, the terminal class evaluates
 a section by restricting it to the intersection. -/

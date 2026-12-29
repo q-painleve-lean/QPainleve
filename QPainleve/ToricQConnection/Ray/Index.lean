@@ -171,6 +171,17 @@ theorem multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf : D.FiniteEdges)
   erw [Nat.cast_eq_zero, finrank_zero_iff, Submodule.Quotient.subsingleton_iff, range_eq_top]
   exact IsLocalizedModule.Away.surjective_smul_range_iff D.restriction D.parameter
 
+/-- A ray surjects onto a finite-dimensional torus module. No finiteness
+of the edges or of the localization kernel is needed. -/
+theorem surjective_toTorus_of_finite [Module.Finite K W] : Surjective D.toTorus := by
+  let := D.baseModule
+  let := D.baseTower
+  let := D.torusModule
+  let := D.torusTower
+  let := D.localized
+  have : IsArtinian R W := isArtinian_of_tower K inferInstance
+  exact IsLocalizedModule.Away.surjective_of_isArtinian_range D.restriction D.parameter
+
 variable {ι : Type*} (A : ι → LocalizedRay K R W)
     [Module.Finite K (ker (gluingDifference (fun i ↦ (A i).toTorus)))]
 
@@ -182,6 +193,13 @@ theorem multiplicity_nonneg_and_eq_zero_iff (i : ι) (hfi : (A i).FiniteEdges) :
   have := isNoetherian_ker_of_gluingDifference (fun i ↦ (A i).toTorus) i
   exact (A i).multiplicity_nonneg_and_eq_zero_iff_of_finite_ker hfi
 
+/-- With a finite-dimensional torus, a nonpositive gluing index detects
+vanishing of the torus and all base vertices, even for an infinite family. -/
+theorem index_gluingDifference_nonpos_iff_of_finite [Module.Finite K W] :
+    (gluingDifference (fun i ↦ (A i).toTorus)).index ≤ 0 ↔
+      Subsingleton W ∧ ∀ i, Subsingleton ((A i).vertex 0) :=
+  index_gluingDifference_nonpos_iff_of_surjective _ fun i ↦ (A i).surjective_toTorus_of_finite
+
 variable (hf : ∀ i, (A i).FiniteEdges)
 
 include hf
@@ -191,26 +209,28 @@ module. This criterion does not depend on the order of the twist. -/
 theorem forall_multiplicity_eq_zero_iff_finite :
     (∀ i, (A i).multiplicity = 0) ↔ Module.Finite K W := by
   simp_rw [fun i ↦ (multiplicity_nonneg_and_eq_zero_iff A i (hf i)).2]
-  refine ⟨finite_of_surjective_of_gluingDifference _, fun _ i ↦ ?_⟩
-  let D := A i
-  let := D.baseModule
-  let := D.baseTower
-  let := D.torusModule
-  let := D.torusTower
-  let := D.localized
-  have : IsArtinian R W := isArtinian_of_tower K inferInstance
-  exact IsLocalizedModule.Away.surjective_of_isArtinian_range D.restriction D.parameter
+  exact ⟨finite_of_surjective_of_gluingDifference _, fun _ i ↦ (A i).surjective_toTorus_of_finite⟩
 
-/-- For positive weights, the weighted sum detects vanishing of the torus module
-when it admits two injective generators commuting up to a twist of infinite order. -/
-theorem sum_mul_multiplicity_eq_zero_iff_subsingleton [Fintype ι] (h : ι → ℤ) (hh : ∀ i, 0 < h i)
-    {q : K} {B U : End K W} (hq : ¬ IsOfFinOrder q)
-    (hb : Injective B) (hu : Injective U) (hc : ∀ x, B (U x) = q • U (B x)) :
-    ∑ i, h i * (A i).multiplicity = 0 ↔ Subsingleton W := by
+variable [Fintype ι] (h : ι → ℤ) (hh : ∀ i, 0 < h i)
+
+include hh
+
+/-- With positive weights, degree zero detects finite-dimensional torus
+modules even when the twist has finite order. -/
+theorem sum_mul_multiplicity_eq_zero_iff_finite :
+    ∑ i, h i * (A i).multiplicity = 0 ↔ Module.Finite K W := by
   rw [Finset.sum_eq_zero_iff_of_nonneg
     (fun i _ ↦ mul_nonneg (hh i).le (multiplicity_nonneg_and_eq_zero_iff A i (hf i)).1)]
   simp only [Finset.mem_univ, forall_const, mul_eq_zero, fun i ↦ (hh i).ne', false_or,
     forall_multiplicity_eq_zero_iff_finite A hf]
+
+/-- For positive weights, the weighted sum detects vanishing of the torus module
+when it admits two injective generators commuting up to a twist of infinite order. -/
+theorem sum_mul_multiplicity_eq_zero_iff_subsingleton
+    {q : K} {B U : End K W} (hq : ¬ IsOfFinOrder q)
+    (hb : Injective B) (hu : Injective U) (hc : ∀ x, B (U x) = q • U (B x)) :
+    ∑ i, h i * (A i).multiplicity = 0 ↔ Subsingleton W := by
+  rw [sum_mul_multiplicity_eq_zero_iff_finite A hf h hh]
   exact ⟨fun _ ↦ subsingleton_of_twisted_commute_of_injective hq hb hu hc,
     fun _ ↦ inferInstance⟩
 
