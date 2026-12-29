@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Cotangent
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 
-/-! # Dimensions of the first self-extensions of a point -/
+/-! # Finrank of self-extensions of a point in degrees zero and one -/
 
 public noncomputable section
 
@@ -30,14 +30,18 @@ variable (k : Type u) [Field k] [X.Over (Spec (CommRingCat.of k))]
 
 local notation "d" => (Scheme.Hom.residueDegree (X ↘ Spec (CommRingCat.of k)) p)
 
-/-- The dimension of the endomorphism space is the residue degree. -/
+/-- The endomorphism space has finrank equal to the residue degree. This computes
+its dimension over the base field when the residue extension is finite. For an
+infinite extension the finrank is zero even though the identity is nonzero. -/
 theorem finrank_ext_zero_skyscraperResidueField :
     Module.finrank k (Ext.{u} P P 0) = d := by
   rw [(skyscraperResidueFieldExtZeroEquiv p k).finrank_eq]
   exact (X.residueDegree_over_eq_finrank p).symm
 
-/-- The first self-extension space counts the tangent directions at the point,
-weighted by the residue degree. -/
+/-- The finrank of the first self-extension space is the residue degree times
+the cotangent finrank. This gives its dimension over the base field when the
+residue extension is finite and the cotangent space is finite-dimensional
+over the residue field. -/
 theorem finrank_ext_one_skyscraperResidueField :
     Module.finrank k (Ext.{u} P P 1) = d * Module.finrank κ (CotangentSpace R) := by
   rw [(skyscraperResidueFieldExtOneEquiv p k).finrank_eq, ← Module.finrank_mul_finrank k κ,
@@ -65,13 +69,13 @@ theorem isRegularLocalRing_iff_finrank_ext_one_skyscraperResidueField
     Nat.mul_right_inj hd.ne']
   norm_cast
 
-/-- Finite residue degree gives a finite endomorphism space. -/
+/-- A finite residue field extension gives a finite endomorphism space. -/
 theorem moduleFinite_ext_zero_skyscraperResidueField [Module.Finite k κ] :
     Module.Finite k (Ext.{u} P P 0) :=
   Module.Finite.equiv (skyscraperResidueFieldExtZeroEquiv p k).symm
 
-/-- Finiteness of the cotangent space and residue degree suffices for finiteness
-of the first self-extension space. -/
+/-- A finite residue field extension and a finite-dimensional cotangent space
+give a finite-dimensional first self-extension space. -/
 theorem moduleFinite_ext_one_skyscraperResidueField [Module.Finite k κ]
     [Module.Finite κ (CotangentSpace R)] : Module.Finite k (Ext.{u} P P 1) := by
   have : Module.Finite k (Module.Dual κ (CotangentSpace R)) :=

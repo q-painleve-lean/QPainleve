@@ -69,8 +69,10 @@ theorem moduleFinite_hom_skyscraperResidueField_shift_of_dim_le_one
   · have := subsingleton_hom_skyscraperResidueField_shift_of_dim_le_one p hd q i h
     infer_instance
 
-/-- At a regular point of local dimension one the spaces of self-maps in degrees
-zero and one have the same dimension, given by the residue degree. -/
+/-- This finrank table computes dimensions when the residue extension at the
+regular source point is finite. For an infinite extension and coincident points,
+the zero finrank in degrees zero and one represents infinite-dimensional spaces.
+For distinct points or any other degree the Hom space vanishes. -/
 theorem finrank_hom_skyscraperResidueField_shift_of_dim_one
     [IsRegularLocalRing A] (hd : ringKrullDim A = 1) (q : X) [Decidable (p = q)] (i : ℤ) :
     Module.finrank k (D ⟶ (E q)⟦i⟧) =
