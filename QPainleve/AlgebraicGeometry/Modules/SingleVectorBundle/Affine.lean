@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Locus
+public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Basic
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Basic
 import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleDegree
 public import QPainleve.AlgebraicGeometry.VectorBundle.Affine

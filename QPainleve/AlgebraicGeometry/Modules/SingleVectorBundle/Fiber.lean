@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Affine
+public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Locus
 public import QPainleve.AlgebraicGeometry.Modules.Tilde.FlatPullback
 
 /-! # The single-bundle criterion on affine charts -/
