@@ -132,10 +132,11 @@ theorem IsClosedPointTower.picardMarkingIsometry_apply (hT : IsClosedPointTower 
   exact T.picardMarking_apply hT f a
 
 variable {k} in
-omit [IsIntegral X] in
+omit [IsIntegral X] [X.IsProjectiveOver k] in
 /-- Intersecting a marked class with the total exceptional class of one blowup
 reads the negative of that blowup's coefficient. -/
-theorem classIntersectionNumber_picardHom_exceptionalClass (hT : IsClosedPointTower X T)
+theorem classIntersectionNumber_picardHom_exceptionalClass [IsProper f]
+    (hT : IsClosedPointTower X T)
     (a : Additive (LineBundleClass X) × (Fin n → ℤ)) (j : Fin n) :
     let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
     Chow.classIntersectionNumber k Y (T.picardHom a).toMul (T.exceptionalClass j) =

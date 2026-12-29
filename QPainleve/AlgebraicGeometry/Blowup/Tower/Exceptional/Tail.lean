@@ -37,6 +37,9 @@ right adjoints to the blowup pushforwards. -/
 noncomputable def exceptionalTail (T : BlowupTower X n Y) (i : Fin n) : LineBundleClass Y :=
   ∏ j ∈ Finset.Ici i, T.exceptionalClass j
 
+theorem exceptionalTail_def (T : BlowupTower X n Y) (i : Fin n) :
+    T.exceptionalTail i = ∏ j ∈ Finset.Ici i, T.exceptionalClass j := (rfl)
+
 @[simp] theorem exceptionalTail_snoc_last (T : BlowupTower X n Y) (I : Y.IdealSheafData) :
     (T.snoc I).exceptionalTail (Fin.last n) = I.blowupExceptionalClass := by
   simpa only [exceptionalTail, ← Fin.top_eq_last, Finset.Ici_top, Finset.prod_singleton] using
