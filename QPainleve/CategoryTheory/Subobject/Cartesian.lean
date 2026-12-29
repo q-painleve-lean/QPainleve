@@ -30,10 +30,4 @@ theorem IsPullback.factors_iff_isIso_snd {A : Subobject S} {g : T ⟶ S}
     rw [A.factors_iff]
     exact ⟨inv q ≫ p, by change (inv q ≫ p) ≫ A.arrow = g; simp [H.w]⟩
 
-/-- Test the order on a represented subobject by the original mono. -/
-theorem Subobject.mk_le_iff_factors {A : Subobject S} (g : T ⟶ S) [Mono g] :
-    Subobject.mk g ≤ A ↔ A.Factors g :=
-  ⟨fun h ↦ factors_of_le _ h (mk_factors_self g),
-    fun h ↦ mk_le_of_comm (A.factorThru g h) (A.factorThru_arrow g h)⟩
-
 end CategoryTheory

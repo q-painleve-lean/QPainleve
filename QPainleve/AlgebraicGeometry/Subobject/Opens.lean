@@ -8,6 +8,7 @@ module
 public import QPainleve.CategoryTheory.Subobject.Cartesian
 public import QPainleve.AlgebraicGeometry.Morphisms.Pullback.FlatOpen
 public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
+import TauCeti.CategoryTheory.Subobject.Limits
 
 /-!
 # The largest open contained in a scheme subobject
@@ -46,11 +47,14 @@ noncomputable def opensGaloisCoinsertion (S : Scheme.{u}) :
     GaloisCoinsertion (fun U : S.Opens ↦ Subobject.mk U.ι)
       (fun A : Subobject S ↦ A.arrow.isoLocus) := by
   have gc : GaloisConnection (fun U : S.Opens ↦ Subobject.mk U.ι)
-      (fun A : Subobject S ↦ A.arrow.isoLocus) :=
-    fun U A ↦ (mk_le_iff_factors U.ι).trans (A.factors_ι_iff_le_isoLocus U)
+      (fun A : Subobject S ↦ A.arrow.isoLocus) := by
+    intro U A
+    change Subobject.mk U.ι ≤ A ↔ U ≤ A.arrow.isoLocus
+    rw [← Limits.imageSubobject_mono, Limits.imageSubobject_le_iff_factors,
+      A.factors_ι_iff_le_isoLocus]
   apply gc.toGaloisCoinsertion
   intro U
-  have h := (mk_le_iff_factors _).mp (gc.l_u_le (Subobject.mk U.ι))
+  have h := ((Subobject.mk U.ι).factors_ι_iff_le_isoLocus _).mpr le_rfl
   rwa [IsOpenImmersion.mk_factors_iff, Scheme.Opens.range_ι, Scheme.Opens.range_ι] at h
 
 /-- If the entire image lies in this open then the subobject is

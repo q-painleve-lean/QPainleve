@@ -38,17 +38,12 @@ theorem isOpenMap_resLE (hg : IsOpenMap g) (e : V ≤ g ⁻¹ᵁ U) :
 image of the source chart. -/
 theorem surjective_resLE_iff (e : V ≤ g ⁻¹ᵁ U) :
     Surjective (g.resLE U V e) ↔ g '' (V : Set T) = (U : Set S) := by
-  constructor
-  · intro h
-    apply Set.Subset.antisymm (Set.image_subset_iff.mpr e)
-    intro x hx
-    obtain ⟨v, hv⟩ := h.surj (⟨x, hx⟩ : U)
-    exact ⟨v.val, v.property, (g.coe_resLE_apply e v).symm.trans (congrArg Subtype.val hv)⟩
-  · intro h
-    constructor
-    intro x
-    obtain ⟨v, hv, he⟩ := show x.val ∈ g '' (V : Set T) by rw [h]; exact x.property
-    exact ⟨⟨v, hv⟩, Subtype.ext ((g.coe_resLE_apply e _).trans he)⟩
+  have h : Set.MapsTo g (V : Set T) (U : Set S) := e
+  have he : ⇑(g.resLE U V e) = h.restrict _ _ _ := by
+    funext x
+    exact Subtype.ext (g.coe_resLE_apply e x)
+  rw [surjective_iff, he, Set.image_eq_iff_surjOn_mapsTo, and_iff_left h]
+  exact h.restrict_surjective_iff
 
 /-- Any open chart maps by an fpqc cover to its image. -/
 theorem isFpqcCover_resLE_of_image_eq [Flat g] (hg : IsOpenMap g)
