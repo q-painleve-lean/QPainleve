@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus.SingleFunctor
 public import QPainleve.AlgebraicGeometry.Subobject.Opens
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Stratum
+import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus.OpenImmersion
 import QPainleve.AlgebraicGeometry.Subobject
 
 /-! # The schematic graph stratum controls graph neighbourhoods on every test scheme -/
@@ -36,9 +37,7 @@ theorem derivedGraphLineLocus_singleFunctor_pullback_eq_isoLocus
   intro V
   rw [le_derivedGraphLineLocus_singleFunctor_pullback_iff,
     ← f.graphLineStratum_factors_iff M hM ((isPullback_morphismRestrict q V).flip.paste_horiz H),
-    Scheme.Hom.le_isoLocus_iff]
-  exact ((isPullback_morphismRestrict _ V).flip.paste_horiz
-    (Subobject.isPullback g _)).factors_iff_isIso_snd
+    ← Subobject.factors_ι_iff_le_isoLocus, Limits.pullback_factors_iff]
 
 variable [HasDerivedCategory.{w} X.Modules]
 
@@ -60,7 +59,7 @@ theorem isOpenImmersion_graphLineStratum_iff_range_subset :
       Set.range (f.graphLineStratum M hM).arrow ⊆
         f.derivedGraphLineLocus n ((singleFunctor X.Modules n).core.obj ⟨M⟩) := by
   rw [derivedGraphLineLocus_singleFunctor_eq_isoLocus f n M hM,
-    Subobject.isOpenImmersion_arrow_iff_range_subset_isoLocus]
+    isOpenImmersion_iff_range_subset_isoLocus]
 
 /-- Checking the pointwise graph condition suffices precisely if every
 residue-field graph line spreads to a graph-line neighbourhood. -/

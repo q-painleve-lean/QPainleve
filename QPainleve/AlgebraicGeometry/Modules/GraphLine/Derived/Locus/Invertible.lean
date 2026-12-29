@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Invertible
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus
-public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
+public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus.OpenImmersion
 
 /-!
 # Graph neighbourhoods can grow after nonflat base change
@@ -55,12 +55,7 @@ theorem preimage_derivedGraphLineLocus_lt_of_mono_of_not_isOpenImmersion [Mono f
       (q.derivedGraphLineLocus_singleFunctor_invertible n
         ((InvertibleSheaf.pullback p).obj L)).trans
         (q.isoLocus_eq_top_iff.mpr inferInstance)), lt_top_iff_ne_top]
-  intro h
-  have : IsIso (f ⁻¹ᵁ f.isoLocus).ι :=
-    isIso_of_isOpenImmersion_of_opensRange_eq_top _ (Scheme.Opens.opensRange_ι _ |>.trans h)
-  apply hf
-  apply (MorphismProperty.cancel_left_of_respectsIso @IsOpenImmersion (f ⁻¹ᵁ f.isoLocus).ι f).mp
-  rw [← morphismRestrict_ι]
-  infer_instance
+  rw [ne_eq, preimage_eq_top_iff_range_subset, ← isOpenImmersion_iff_range_subset_isoLocus]
+  exact hf
 
 end AlgebraicGeometry.Scheme.Hom

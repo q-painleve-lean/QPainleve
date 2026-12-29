@@ -57,23 +57,17 @@ noncomputable def _root_.AlgebraicGeometry.Scheme.opensGaloisCoinsertion (S : Sc
   have h := ((Subobject.mk U.ι).factors_ι_iff_le_isoLocus _).mpr le_rfl
   rwa [IsOpenImmersion.mk_factors_iff, Scheme.Opens.range_ι, Scheme.Opens.range_ι] at h
 
+/-- The largest open in the subobject of an open inclusion is the original open. -/
+@[simp] theorem _root_.AlgebraicGeometry.Scheme.Opens.isoLocus_arrow_mk_ι (U : S.Opens) :
+    (Subobject.mk U.ι).arrow.isoLocus = U :=
+  S.opensGaloisCoinsertion.u_l_eq U
+
 /-- If the entire image lies in this open then the subobject is
 represented by the open itself. -/
 theorem eq_mk_isoLocus_of_range_subset (h : Set.range A.arrow ⊆ A.arrow.isoLocus) :
     A = Subobject.mk A.arrow.isoLocus.ι := by
   refine le_antisymm (le_of_factors ?_) (S.opensGaloisCoinsertion.gc.l_u_le A)
   rwa [IsOpenImmersion.mk_factors_iff, Scheme.Opens.range_ι]
-
-/-- Openness is equivalent to the test by the subobject's own points. -/
-theorem isOpenImmersion_arrow_iff_range_subset_isoLocus :
-    IsOpenImmersion A.arrow ↔ Set.range A.arrow ⊆ A.arrow.isoLocus := by
-  constructor
-  · intro h
-    exact (A.factors_iff_range_subset_isoLocus A.arrow.isOpenEmbedding.isOpenMap).mp
-      (factors_self A)
-  · intro h
-    rw [A.eq_mk_isoLocus_of_range_subset h, ← underlyingIso_hom_comp_eq_mk]
-    infer_instance
 
 /-- For an open immersion the largest open is its entire image. -/
 theorem isoLocus_arrow_eq_opensRange [IsOpenImmersion A.arrow] :
