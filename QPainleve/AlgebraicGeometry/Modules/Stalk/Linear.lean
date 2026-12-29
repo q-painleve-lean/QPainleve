@@ -54,4 +54,18 @@ theorem linearStalkFunctor_map_hom {M N : X.Modules} (f : M ⟶ N) :
     linearStalkFunctor_map_hom, linearStalkFunctor_map_hom]
   rfl
 
+/-- A surjection onto a finite stalk is an isomorphism if the source stalk also embeds
+into the target stalk. -/
+theorem Hom.isIso_linearStalkFunctor_map_of_epi
+    {M N : X.Modules} (φ : M ⟶ N) {x : X}
+    [Module.Finite (X.presheaf.stalk x) (N.presheaf.stalk x)]
+    (i : M.presheaf.stalk x →ₗ[X.presheaf.stalk x] N.presheaf.stalk x)
+    (hi : Function.Injective i)
+    [Epi ((linearStalkFunctor x).map φ)] :
+    IsIso ((linearStalkFunctor x).map φ) := by
+  apply (ConcreteCategory.isIso_iff_bijective _).mpr
+  exact OrzechProperty.bijective_of_surjective_of_injective
+    i ((linearStalkFunctor x).map φ).hom
+    hi ((ModuleCat.epi_iff_surjective _).mp inferInstance)
+
 end AlgebraicGeometry.Scheme.Modules

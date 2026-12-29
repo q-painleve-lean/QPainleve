@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Ext.Skyscraper
 public import TauCeti.AlgebraicGeometry.Modules.DepthAtPoint
-import QPainleve.AlgebraicGeometry.LineBundle.Stalk
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Stalk
 import QPainleve.Algebra.Category.ModuleCat.Ext.ResidueField
 
