@@ -62,12 +62,6 @@ theorem derivedTorsionDivisor_eq_of_iso (e : K ≅ L) :
   homologyEulerSum_singleFunctor (P := ⊤) isAdditiveOn_torsionDivisorOrZero.eq_zero_of_isZero
     (fun e _ ↦ torsionDivisorOrZero_eq_of_iso e) i (M := M) trivial
 
-theorem derivedTorsionDivisor_singleFunctor (i : ℤ) {M : X.Modules} [M.IsQuasicoherent]
-    [M.IsFiniteType] (hM : genericPoint X ∉ M.stalkSupport) :
-    derivedTorsionDivisor ((singleFunctor X.Modules i).obj M) =
-      (i.negOnePow : ℤ) • M.torsionDivisor hM := by
-  rw [derivedTorsionDivisor_singleFunctor_eq_smul, torsionDivisorOrZero_eq hM]
-
 theorem derivedTorsionDivisor_eq_add_of_distTriang {T : Triangle (DerivedCategory X.Modules)}
     (hT : T ∈ distTriang _) (h₁ : homologyIn (coherentTorsion X) T.obj₁)
     (h₃ : homologyIn (coherentTorsion X) T.obj₃)
@@ -133,7 +127,8 @@ theorem derivedTorsionClass_eq_of_iso {L : DerivedCategory X.Modules}
     [M.IsFiniteType] (hM : genericPoint X ∉ M.stalkSupport) :
     derivedTorsionClass ((singleFunctor X.Modules i).obj M) =
       (i.negOnePow : ℤ) • M.torsionClass hM := by
-  rw [derivedTorsionClass, derivedTorsionDivisor_singleFunctor i hM, map_zsmul, torsionClass_def]
+  rw [derivedTorsionClass, derivedTorsionDivisor_singleFunctor_eq_smul,
+    torsionDivisorOrZero_eq hM, map_zsmul, torsionClass_def]
 
 theorem derivedTorsionClass_eq_add_of_distTriang {T : Triangle (DerivedCategory X.Modules)}
     (hT : T ∈ distTriang _) (h₁ : homologyIn (coherentTorsion X) T.obj₁)
