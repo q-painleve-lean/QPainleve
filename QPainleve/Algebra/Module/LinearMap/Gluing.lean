@@ -92,13 +92,17 @@ theorem surjective_gluingDifference (hp : ∀ i, Surjective (p i)) :
     change 0 - p i (x i) = y i
     rw [show p i (x i) = -y i from congrFun hx i, zero_sub, neg_neg]⟩
 
+/-- Every common value lifts to a section if all restrictions are surjective. -/
+theorem surjective_fst_ker_gluingDifference (hp : ∀ i, Surjective (p i)) :
+    Surjective ((fst R W _).domRestrict (ker (gluingDifference p))) := by
+  rw [ker_gluingDifference]
+  exact surjective_pullbackFst_of_surjective (f := Δ) (g := piMap p)
+    (Function.Surjective.piMap hp)
+
 /-- Surjective restrictions make the common module a quotient of global sections. -/
-theorem finite_of_surjective_of_gluingDifference [hg : Module.Finite R (ker (gluingDifference p))]
-    (hp : ∀ i, Surjective (p i)) : Module.Finite R W := by
-  rw [ker_gluingDifference] at hg
-  exact Module.Finite.of_surjective _
-    (surjective_pullbackFst_of_surjective (f := Δ) (g := piMap p)
-      (Function.Surjective.piMap hp))
+theorem finite_of_surjective_of_gluingDifference [Module.Finite R (ker (gluingDifference p))]
+    (hp : ∀ i, Surjective (p i)) : Module.Finite R W :=
+  Module.Finite.of_surjective _ (surjective_fst_ker_gluingDifference p hp)
 
 end
 
@@ -153,10 +157,7 @@ theorem index_gluingDifference_nonpos_iff_of_surjective
     Nat.cast_le, nonpos_iff_eq_zero, finrank_zero_iff]
   constructor
   · intro hk
-    have hs : Surjective ((fst K W _).domRestrict (ker (gluingDifference q))) := by
-      rw [← range_eq_top, range_fst_ker_gluingDifference]
-      simp [fun i ↦ range_eq_top.mpr (hq i)]
-    have hw := hs.subsingleton
+    have hw := (surjective_fst_ker_gluingDifference q hq).subsingleton
     rw [ker_eq_top.mpr (Subsingleton.elim (gluingDifference q) 0),
       Submodule.topEquiv.toEquiv.subsingleton_congr] at hk
     exact ⟨hw, fun i ↦
