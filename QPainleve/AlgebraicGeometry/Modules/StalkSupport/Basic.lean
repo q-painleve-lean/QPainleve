@@ -23,10 +23,15 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X Y S T : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
 
 /-- The points where the stalk of a module is nonzero. -/
-@[expose] def stalkSupport (N : Y.Modules) : Set Y := {y | Nontrivial (N.presheaf.stalk y)}
+def stalkSupport (N : Y.Modules) : Set Y := {y | Nontrivial (N.presheaf.stalk y)}
 
 @[simp] theorem mem_stalkSupport {N : Y.Modules} {y : Y} :
     y ∈ N.stalkSupport ↔ Nontrivial (N.presheaf.stalk y) := Iff.rfl
+
+/-- Express stalk support as a set of points for finite-support criteria on stalks. -/
+theorem stalkSupport_def (N : Y.Modules) :
+    N.stalkSupport = {y | Nontrivial (N.presheaf.stalk y)} :=
+  Set.ext fun _ ↦ mem_stalkSupport
 
 /-- The stalk support of a finite type quasi-coherent module is closed. -/
 theorem isClosed_stalkSupport : IsClosed M.stalkSupport :=

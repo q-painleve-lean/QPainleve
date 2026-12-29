@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.FiniteSupport
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.EssentialImage
+import QPainleve.AlgebraicGeometry.Modules.GraphLine.Flat
 
 /-! # Graph lines over a field via finite support and Euler characteristic -/
 
@@ -33,18 +34,15 @@ theorem graphLineProperty_iff_finite_stalkSupport_and_eulerCharBelow_eq_one (n :
   let hM := fun U : X.affineOpens ↦ M.finite_sections_of_isAffineOpen _ U.property
   constructor
   · intro hg
-    have := hg.isIso_support hM
-    let i := (M.annihilator hM).subschemeι
-    have : Finite (M.annihilator hM).subscheme := Finite.of_injective (i ≫ f)
-      (asIso (i ≫ f)).hom.homeomorph.injective
+    have hs := hg.finiteSupportLocus_eq_univ.ge (Set.mem_univ (default : Spec (.of k)))
+    rw [mem_finiteSupportLocus] at hs
     have h : M.stalkSupport.Finite := by
-      rw [← M.range_subschemeι_annihilator hM]
-      exact Set.finite_range _
+      exact hs.subset fun x hx ↦ ⟨Subsingleton.elim _ _, hx⟩
     exact ⟨h, (M.isInvertible_pushforward_iff_eulerCharBelow_eq_one k h n).mp
       hg.isInvertible_pushforward⟩
   · rintro ⟨h, hχ⟩
     have : IsLocallyArtinian (Spec (.of k)) := Scheme.isLocallyArtinianScheme_Spec.mpr inferInstance
-    have := M.isFinite_subschemeι_annihilator_comp hM f h
+    have := M.isFinite_subschemeι_annihilator_comp hM f (M.stalkSupport_def ▸ h)
     exact (f.graphLineProperty_iff _).mpr ⟨inferInstance, hM, inferInstance,
       (M.isInvertible_pushforward_iff_eulerCharBelow_eq_one k h n).mpr hχ⟩
 
