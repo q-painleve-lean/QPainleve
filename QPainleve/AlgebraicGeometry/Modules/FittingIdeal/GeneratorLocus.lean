@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
-public import QPainleve.AlgebraicGeometry.Scheme.GeometricPoint
 
 /-! # The open locus of a local generator bound -/
 
@@ -19,15 +18,16 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X Y : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
+variable {X : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
 
 /-- Outside the support every generator bound holds. -/
 theorem mem_stalkSupport_of_notMem_fiberRankLELocus {x : X} {n : ℕ}
     (h : x ∉ M.fiberRankLELocus n) : x ∈ M.stalkSupport := by
   rw [stalkSupport_eq_fittingIdeal]
-  apply IdealSheafData.support_antitone (M.fittingIdeal_monotone _ (Nat.zero_le n))
-  rw [fiberRankLELocus_def] at h
-  exact not_not.mp h
+  have h₀ := mt (fun hx : x ∈ M.fiberRankLELocus 0 ↦
+    M.fiberRankLELocus_monotone (Nat.zero_le n) hx) h
+  rw [fiberRankLELocus_def] at h₀
+  exact not_not.mp h₀
 
 /-- On a field the Fitting condition is the dimension bound on sections. -/
 theorem fittingIdeal_field_eq_top_iff {K : Type u} [Field K]
@@ -56,14 +56,5 @@ theorem mem_fiberRankLELocus_iff_finrank (x : X) (n : ℕ) :
   rw [← M.range_subset_fiberRankLELocus_iff_finrank, Scheme.range_fromSpecResidueField,
     Set.singleton_subset_iff]
   rfl
-
-/-- Geometric points suffice to test a generator bound on an arbitrary base. -/
-theorem fiberRankLELocus_eq_top_iff (n : ℕ) :
-    M.fiberRankLELocus n = ⊤ ↔
-      ∀ {K : Type u} [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ X),
-        Module.finrank K (moduleSpecΓFunctor.obj ((pullback x).obj M)) ≤ n := by
-  rw [Scheme.Opens.eq_top_iff_forall_geometric]
-  exact ⟨fun h _ _ _ x ↦ (M.range_subset_fiberRankLELocus_iff_finrank x n).mp (h x),
-    fun h _ _ _ x ↦ (M.range_subset_fiberRankLELocus_iff_finrank x n).mpr (h x)⟩
 
 end AlgebraicGeometry.Scheme.Modules

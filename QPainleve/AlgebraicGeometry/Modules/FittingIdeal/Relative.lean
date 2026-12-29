@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.GeneratorLocus
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Containment
+import QPainleve.AlgebraicGeometry.Scheme.GeometricPoint
 
 /-!
 # Relative generator bounds

@@ -92,13 +92,6 @@ theorem isIso_support_baseChange_iff :
   exact isIso_support_baseChange_iff_of_annihilator_eq M p f H
     (h.annihilator_pullback p)
 
-/-- Even over a nonreduced base, every reduced test scheme kills the
-base ideal. -/
-theorem isIso_support_baseChange_of_isReduced [IsReduced T] :
-    IsIso ((((pullback p).obj M).annihilator (finPull p)).subschemeι ≫ q) := by
-  have := h.isThickening_support
-  exact (h.isIso_support_baseChange_iff H).mpr (IsThickening.ker_le_ker _ g)
-
 end HasGeometricGraphLines
 
 end AlgebraicGeometry.Scheme.Modules
