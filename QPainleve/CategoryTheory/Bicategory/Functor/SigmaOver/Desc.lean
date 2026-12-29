@@ -176,6 +176,47 @@ def ιStrongTransCompDescIso :
   erw [StrongTrans.isoMk_inv_as_app _ _, ιCompDescFunctorIso_inv_app]
   rfl
 
+section Uniqueness
+
+variable (q : F.sigmaOver ⟶ G)
+  (e : ιStrongTrans F ≫ (Over.forget S).op.toPseudofunctor.whiskerLeft q ≅ η)
+
+/-- An isomorphism on the slice determines a comparison with the assembled
+transformation, compatible with base change on the entire category. -/
+def descUniq : q ≅ desc η :=
+  StrongTrans.isoMk (fun i ↦ Cat.Hom.isoMk (@descFunctorUniq _ _ S F i.as.unop
+    _ (G.obj i).str (fun a ↦ (η.app (.mk (op (Over.mk a)))).toFunctor)
+    (q.app i).toFunctor (fun a ↦ Cat.Hom.toNatIso
+      (StrongTrans.isoApp e (.mk (op (Over.mk a))))))) (by
+      intro i j f
+      ext X
+      have h := congrArg (fun m ↦ m.toNatTrans.app X.fiber)
+        (e.hom.as.naturality (lift f.as.unop X.base).op.toLoc)
+      simp only [Cat.Hom₂.comp_app, Cat.whiskerLeft_app, Cat.whiskerRight_app,
+        StrongTrans.comp_naturality_hom_app] at h ⊢
+      erw [ιStrongTrans_naturality_hom_toNatTrans_app, ιNatIso_lift_hom_app,
+        Functor.map_id, Category.id_comp] at h
+      erw [descFunctorUniq_hom_app, descFunctorUniq_hom_app, desc_naturality_hom_app]
+      erw [Cat.Hom.toNatIso_hom, StrongTrans.isoApp_hom, Cat.Hom.toNatIso_hom,
+        StrongTrans.isoApp_hom]
+      exact h)
+
+@[simp] theorem descUniq_hom_app (i : LocallyDiscrete Cᵒᵖ) (X : Obj F i.as.unop) :
+    ((descUniq η q e).hom.as.app i).toNatTrans.app X =
+      (e.hom.as.app (.mk (op (Over.mk X.base)))).toNatTrans.app X.fiber := by
+  unfold descUniq
+  erw [StrongTrans.isoMk_hom_as_app _ _, descFunctorUniq_hom_app]
+  erw [Cat.Hom.toNatIso_hom, StrongTrans.isoApp_hom]
+
+@[simp] theorem descUniq_inv_app (i : LocallyDiscrete Cᵒᵖ) (X : Obj F i.as.unop) :
+    ((descUniq η q e).inv.as.app i).toNatTrans.app X =
+      (e.inv.as.app (.mk (op (Over.mk X.base)))).toNatTrans.app X.fiber := by
+  unfold descUniq
+  erw [StrongTrans.isoMk_inv_as_app _ _, descFunctorUniq_inv_app]
+  erw [Cat.Hom.toNatIso_inv, StrongTrans.isoApp_inv]
+
+end Uniqueness
+
 instance faithful_desc_app (i : LocallyDiscrete Cᵒᵖ)
     [h : ∀ a : i.as.unop ⟶ S, (η.app (.mk (op (Over.mk a)))).toFunctor.Faithful] :
     ((desc η).app i).toFunctor.Faithful := by
