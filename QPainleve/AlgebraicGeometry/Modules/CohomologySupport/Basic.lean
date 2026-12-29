@@ -10,7 +10,6 @@ public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 public import TauCeti.AlgebraicGeometry.Modules.Derived.Restrict
 import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
-import TauCeti.AlgebraicGeometry.Modules.Restriction.Stalk
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 
 /-!
@@ -54,23 +53,6 @@ theorem cohomologySupport_eq_of_iso (e : K ≅ L) :
   rw [Set.eq_empty_iff_forall_notMem, isZero_iff_forall_subsingleton_stalk]
   simp only [mem_stalkSupport, not_nontrivial_iff_subsingleton]
 
-@[simp] theorem cohomologySupport_singleFunctor (i : ℤ) (M : X.Modules) :
-    cohomologySupport ((singleFunctor X.Modules i).obj M) = M.stalkSupport := by
-  have he : ((homologyFunctor X.Modules i).obj ((singleFunctor X.Modules i).obj M)).stalkSupport =
-      M.stalkSupport := stalkSupport_eq_of_iso ((singleFunctorCompHomologyFunctorIso _ i).app M)
-  apply Set.Subset.antisymm
-  · intro x hx
-    obtain ⟨j, hj⟩ := mem_cohomologySupport_iff.mp hx
-    by_cases h : j = i
-    · subst j
-      rwa [← he]
-    have hz := isZero_homologyFunctor_obj_singleFunctor_obj M h
-    exact (not_nontrivial_iff_subsingleton.mpr
-      ((isZero_iff_forall_subsingleton_stalk _).mp hz x) (mem_stalkSupport.mp hj)).elim
-  · rw [← he]
-    exact Set.subset_iUnion (fun j ↦
-      ((homologyFunctor X.Modules j).obj ((singleFunctor X.Modules i).obj M)).stalkSupport) i
-
 @[simp] theorem cohomologySupport_shift (K : DerivedCategory X.Modules) (n : ℤ) :
     cohomologySupport (K⟦n⟧) = cohomologySupport K := by
   refine Set.iUnion_congr_of_surjective (n + ·) (Equiv.addLeft n).surjective fun i ↦ ?_
@@ -80,11 +62,20 @@ theorem cohomologySupport_eq_of_iso (e : K ≅ L) :
 theorem notMem_cohomologySupport_iff (K : DerivedCategory X.Modules) (x : X)
     [HasDerivedCategory.{w'} (ModuleCat.{u} (X.presheaf.stalk x))] :
     x ∉ cohomologySupport K ↔ IsZero ((linearStalkFunctor x).mapDerivedCategory.obj K) := by
-  rw [mem_cohomologySupport_iff, not_exists, isZero_iff_forall_isZero_homologyFunctor_obj]
+  rw [mem_cohomologySupport_iff, not_exists,
+    (linearStalkFunctor x).isZero_mapDerivedCategory_obj_iff K]
   refine forall_congr' fun i ↦ ?_
-  refine Iff.trans ?_
-    (((linearStalkFunctor x).mapDerivedCategoryCompHomologyFunctorIso i).app K).isZero_iff.symm
   rw [mem_stalkSupport, not_nontrivial_iff_subsingleton, ModuleCat.isZero_iff_subsingleton]
+  rfl
+
+@[simp] theorem cohomologySupport_singleFunctor (i : ℤ) (M : X.Modules) :
+    cohomologySupport ((singleFunctor X.Modules i).obj M) = M.stalkSupport := by
+  ext x
+  let := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
+  apply not_iff_not.mp
+  rw [notMem_cohomologySupport_iff,
+    (linearStalkFunctor x).isZero_mapDerivedCategory_singleFunctor_obj_iff M i,
+    ModuleCat.isZero_iff_subsingleton, mem_stalkSupport, not_nontrivial_iff_subsingleton]
   rfl
 
 theorem notMem_cohomologySupport_obj₃_iff {T : Triangle (DerivedCategory X.Modules)}
@@ -109,13 +100,6 @@ theorem cohomologySupport_obj₃_subset {T : Triangle (DerivedCategory X.Modules
       ((notMem_cohomologySupport_iff _ _).mp h.2) _) hx
 
 variable [HasDerivedCategory.{w'} Y.Modules] (j : Y ⟶ X) [IsOpenImmersion j]
-
-omit [HasDerivedCategory X.Modules] [HasDerivedCategory Y.Modules] in
-@[simp] theorem stalkSupport_restrictFunctor (M : X.Modules) :
-    ((restrictFunctor j).obj M).stalkSupport = j ⁻¹' M.stalkSupport := by
-  ext y
-  rw [Set.mem_preimage, mem_stalkSupport, mem_stalkSupport]
-  exact (restrictStalkAddEquiv j M y).toEquiv.nontrivial_congr
 
 @[simp] theorem cohomologySupport_derivedRestrict (K : DerivedCategory X.Modules) :
     cohomologySupport (j.derivedRestrict.obj K) = j ⁻¹' cohomologySupport K := by

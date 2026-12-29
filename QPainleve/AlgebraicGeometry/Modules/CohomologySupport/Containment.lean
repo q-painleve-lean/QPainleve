@@ -34,6 +34,10 @@ variable {S T Z : Scheme.{u}} (f : X ⟶ S)
 def cohomologySupportInside (K : DerivedCategory X.Modules) (U : X.Opens) : Set S :=
   Set.kernImage f (cohomologySupport K \ U)ᶜ
 
+/-- Express support containment as the kernel image of the complement of the bad locus. -/
+theorem cohomologySupportInside_def (K : DerivedCategory X.Modules) (U : X.Opens) :
+    cohomologySupportInside f K U = Set.kernImage f (cohomologySupport K \ U)ᶜ := (rfl)
+
 theorem subset_cohomologySupportInside_iff (V : Set S) (U : X.Opens) :
     V ⊆ cohomologySupportInside f K U ↔ f ⁻¹' V ∩ cohomologySupport K ⊆ U := by
   rw [cohomologySupportInside, Set.subset_kernImage_iff]

@@ -37,6 +37,12 @@ def derivedIsoLocus : Set S :=
     letI := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
     IsIso ((linearStalkFunctor x).mapDerivedCategory.map φ)}
 
+/-- Express the relative isomorphism locus by the stalkwise condition on each fibre. -/
+theorem derivedIsoLocus_def :
+    derivedIsoLocus f φ = {s | ∀ x : X, f x = s →
+      letI := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
+      IsIso ((linearStalkFunctor x).mapDerivedCategory.map φ)} := (rfl)
+
 @[simp] theorem mem_derivedIsoLocus {s : S} :
     s ∈ derivedIsoLocus f φ ↔ ∀ x : X, f x = s →
       letI := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
@@ -129,15 +135,14 @@ theorem derivedIsoLocus_derivedRestrict {T : Scheme.{u}} [HasDerivedCategory.{w'
 
 open TauCeti.DerivedDeRham
 
-/-- For associated perfect complexes on an affine scheme, the stalkwise
-comparison locus is the one computed by derived residue fields. -/
-theorem derivedIsoLocus_mapDerivedCategory_tilde_map {R : CommRingCat.{u}}
+/-- For a map of complexes of modules with perfect cone, derived residue fields
+detect the stalkwise isomorphism locus of the associated sheaf map. -/
+theorem derivedIsoLocus_mapDerivedCategory_tilde_map_of_isPerfect_cone {R : CommRingCat.{u}}
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] [HasDerivedCategory.{w'} (Spec R).Modules]
-    {M N : DerivedCategory (ModuleCat.{u} R)} (a : M ⟶ N)
-    (hM : IsPerfect R M) (hN : IsPerfect R N) :
+    {M N P : DerivedCategory (ModuleCat.{u} R)} {a : M ⟶ N} {g : N ⟶ P} {δ : P ⟶ M⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk a g δ ∈ distTriang _) (hP : IsPerfect R P) :
     derivedIsoLocus (𝟙 (Spec R)) ((tilde.functor R).mapDerivedCategory.map a) =
       DerivedCategory.isoLocus a := by
-  obtain ⟨P, hP, g, δ, hT⟩ := ObjectProperty.distinguished_cocone_triangle (IsPerfect R) a hM hN
   let F := (tilde.functor R).mapDerivedCategory
   have he : derivedIsoLocus (𝟙 (Spec R)) (F.map a) =
       ((𝟙 (Spec R) : Spec R ⟶ Spec R) '' cohomologySupport (F.obj P))ᶜ :=
@@ -147,5 +152,16 @@ theorem derivedIsoLocus_mapDerivedCategory_tilde_map {R : CommRingCat.{u}}
   rw [Set.image_id, cohomologySupport_mapDerivedCategory_tilde_obj,
     ← P.compl_vanishingLocus_eq_iUnion_support hP]
   exact compl_compl P.vanishingLocus
+
+/-- For associated perfect complexes on an affine scheme, the stalkwise
+comparison locus is the one computed by derived residue fields. -/
+theorem derivedIsoLocus_mapDerivedCategory_tilde_map {R : CommRingCat.{u}}
+    [HasDerivedCategory.{w} (ModuleCat.{u} R)] [HasDerivedCategory.{w'} (Spec R).Modules]
+    {M N : DerivedCategory (ModuleCat.{u} R)} (a : M ⟶ N)
+    (hM : IsPerfect R M) (hN : IsPerfect R N) :
+    derivedIsoLocus (𝟙 (Spec R)) ((tilde.functor R).mapDerivedCategory.map a) =
+      DerivedCategory.isoLocus a := by
+  obtain ⟨P, hP, g, δ, hT⟩ := ObjectProperty.distinguished_cocone_triangle (IsPerfect R) a hM hN
+  exact derivedIsoLocus_mapDerivedCategory_tilde_map_of_isPerfect_cone hT hP
 
 end AlgebraicGeometry.Scheme.Modules
