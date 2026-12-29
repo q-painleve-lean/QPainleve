@@ -7,10 +7,11 @@ module
 
 public import Mathlib.Algebra.Exact.Basic
 public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
-public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Dimension.RankNullity
 public import Mathlib.LinearAlgebra.Dual.Defs
-public import Mathlib.RingTheory.Finiteness.Defs
+public import Mathlib.RingTheory.Noetherian.Defs
 import Mathlib.LinearAlgebra.Dual.Lemmas
+import TauCeti.Algebra.Exact.Basic
 import TauCeti.CategoryTheory.Linear.FullyFaithful
 import TauCeti.CategoryTheory.Triangulated.HomExact
 import TauCeti.LinearAlgebra.Exact
@@ -36,7 +37,9 @@ open CategoryTheory Limits Pretriangulated Module
 
 namespace CategoryTheory.Pretriangulated.HomShift
 
-variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
+universe v
+
+variable {C : Type*} [Category.{v} C] [HasShift C ℤ] [Preadditive C]
   [∀ n : ℤ, (shiftFunctor C n).Additive]
   (k : Type*) [Semiring k] [Linear k C] [(shiftFunctor C (1 : ℤ)).Linear k]
   {L A P : C} (Q : C) (δ : P ⟶ L⟦(1 : ℤ)⟧⟦(1 : ℤ)⟧)
@@ -154,13 +157,14 @@ theorem shortExact_toKernel (hL : Subsingleton (L ⟶ Q⟦(-1 : ℤ)⟧)) :
       (Triangle.exact_leftComp hT (Q⟦(1 : ℤ)⟧)).comp_injective
         ((S).homLinearEquiv k L Q).symm ((S).homLinearEquiv k L Q).symm.injective (map_zero _)
     exact hex f
-  · intro s
-    obtain ⟨f, hf⟩ := (exact_restriction_evaluation hT s.val).1 s.property
-    exact ⟨f, Subtype.ext hf⟩
+  · exact Function.Exact.surjective_codRestrict_ker
+      (f := (restriction k Q i).toAddMonoidHom) (g := (evaluation k Q δ).toAddMonoidHom)
+      (exact_restriction_evaluation hT)
 
 section Dimension
 
-variable {K : Type*} [DivisionRing K] [Linear K C] [(shiftFunctor C (1 : ℤ)).Linear K]
+variable {K : Type*} [Ring K] [IsNoetherianRing K] [StrongRankCondition K] [HasRankNullity.{v} K]
+  [Linear K C] [(shiftFunctor C (1 : ℤ)).Linear K]
   [Module.Finite K (L ⟶ Q)] [Module.Finite K (P ⟶ Q⟦(1 : ℤ)⟧)]
 
 include hT in
@@ -173,9 +177,8 @@ theorem finite_and_finrank_add_finrank_range (hL : Subsingleton (L ⟶ Q⟦(-1 :
   obtain ⟨hi, hex, hs⟩ := shortExact_toKernel (k := K) hT hL
   have := Module.Finite.of_exact hex hs
   refine ⟨this, ?_⟩
-  rw [LinearMap.finrank_eq_finrank_range_add_finrank_range_of_exact _ _ hex,
-    LinearMap.finrank_range_of_inj hi, LinearMap.range_eq_top.mpr hs, finrank_top,
-    add_assoc, add_comm _ (finrank K (LinearMap.range (evaluation K Q δ))),
+  rw [hex.finrank_eq_add hi hs, add_assoc,
+    add_comm _ (finrank K (LinearMap.range (evaluation K Q δ))),
     (evaluation K Q δ).finrank_range_add_finrank_ker]
 
 end Dimension
