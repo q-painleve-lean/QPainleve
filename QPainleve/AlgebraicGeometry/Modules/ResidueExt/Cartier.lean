@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Evaluation
-public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Stalk
 import QPainleve.Algebra.Category.ModuleCat.Ext.RegularLocalRing.Cartier
 
 /-!
@@ -65,16 +65,5 @@ theorem residueExt_tensor_pushforwardSubscheme_of_stalkIdeal_eq_span_singleton
   have hm : x ∈ maximalIdeal R := by
     rwa [I.mem_support_iff_stalkIdeal_ne_top, he, ne_eq, Ideal.span_singleton_eq_top] at hp
   exact Scheme.Modules.residueExt_of_stalkEquiv_quotSpanSingleton k p M hx hm e hd
-
-/-- At every point of the Cartier divisor the two local Ext groups in
-consecutive degrees are (noncanonically) copies of the residue field. -/
-theorem IsEffectiveCartier.residueExt_tensor_pushforwardSubscheme
-    (hI : I.IsEffectiveCartier) {n : ℕ} (hd : ringKrullDim R = ↑(n + 1 : ℕ))
-    (hp : p ∈ I.support) (hL : Nonempty (L.presheaf.stalk p ≃ₗ[R] R)) :
-    Nonempty (residueExt k p M n ≃ₗ[k] ResidueField R) ∧
-    Nonempty (residueExt k p M (n + 1) ≃ₗ[k] ResidueField R) ∧
-    ∀ i : ℕ, i ≠ n → i ≠ n + 1 → Subsingleton (residueExt k p M i) := by
-  obtain ⟨x, hx, he⟩ := hI.exists_stalkIdeal_eq_span_singleton p
-  exact residueExt_tensor_pushforwardSubscheme_of_stalkIdeal_eq_span_singleton k L p hx he hd hp hL
 
 end AlgebraicGeometry.Scheme.IdealSheafData

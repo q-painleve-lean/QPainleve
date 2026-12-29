@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularLocalRing.Basic
-public import TauCeti.AlgebraicGeometry.Modules.BaseStalk
+public import QPainleve.AlgebraicGeometry.Modules.Stalk.Germ
 import Mathlib.RingTheory.LocalRing.Module
 import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
@@ -114,17 +114,10 @@ variable (η : Ext.{u}
 def residueExtEvaluationLinear (d : ℕ) :
     (restrictScalars (X.baseRingToStalk k p)).obj (of R (Ext.{u} κ (of R R) d)) →ₗ[k]
       Γ(M, ⊤) →ₗ[k] residueExt k p M d := by
-  let x : (⊤ : X.Opens) := ⟨p, trivial⟩
-  letI := M.moduleSectionStalk x
-  letI : Algebra k Γ(X, ⊤) := X.algebraOfOver k ⊤
-  have : IsScalarTower k Γ(X, ⊤) Γ(M, ⊤) :=
-    IsScalarTower.of_algebraMap_smul fun c s ↦
-      (base_smul_globalSections_eq_baseRingToStructurePresheaf_smul k X M c s).symm
-  have := M.isScalarTower_base_section_moduleStalk k x
   let e : V ≃ₗ[R] Ext.{u} (of R R) V 0 :=
     (homSelfLinearEquiv R V).symm.trans Ext.linearEquiv₀.symm
   let b := Ext.bilinearCompOfLinear R κ (of R R) V d 0 d (add_zero d)
-  exact LinearMap.lcomp k _ ((M.germₗ x).restrictScalars k) ∘ₗ
+  exact LinearMap.lcomp k _ (M.globalGerm k p) ∘ₗ
     restrictScalarsBilinear (X.baseRingToStalk k p) (b.compl₂ e.toLinearMap)
 
 /-- Push a local extension class along the germ of a global section. -/
@@ -134,16 +127,15 @@ def residueExtEvaluation : Γ(M, ⊤) →ₗ[k] residueExt k p M d :=
 theorem residueExtEvaluation_apply (s : Γ(M, ⊤)) :
     residueExtEvaluation k p M η s =
       η.extSectionMap V (M.presheaf.germ ⊤ p trivial s) := by
-  let x : (⊤ : X.Opens) := ⟨p, trivial⟩
   let e : V ≃ₗ[R] Ext.{u} (of R R) V 0 :=
     (homSelfLinearEquiv R V).symm.trans Ext.linearEquiv₀.symm
   unfold residueExtEvaluation residueExtEvaluationLinear
   dsimp only [LinearMap.comp_apply, LinearMap.lcomp_apply]
   erw [restrictScalarsBilinear_apply]
-  change η.comp (e (M.germₗ x s)) (add_zero d) = _
+  change η.comp (e (M.globalGerm k p s)) (add_zero d) = _
   unfold e
   erw [LinearEquiv.trans_apply, Ext.linearEquiv₀_symm_apply, homSelfLinearEquiv_symm_apply,
-    M.germₗ_apply, Ext.extSectionMap_apply]
+    M.globalGerm_apply, Ext.extSectionMap_apply]
 
 @[simp] theorem residueExtEvaluationLinear_apply :
     residueExtEvaluationLinear k p M d η = residueExtEvaluation k p M η := by rfl
