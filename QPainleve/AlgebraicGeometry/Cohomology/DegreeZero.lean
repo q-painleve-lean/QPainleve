@@ -5,7 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Cohomology.LongExactSequence
+public import TauCeti.AlgebraicGeometry.Cohomology.Module.Base
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.Dimension.Finite
+import Mathlib.Algebra.Module.Torsion.Field
 
 /-! # Sheaves with finite-dimensional cohomology concentrated in degree zero -/
 

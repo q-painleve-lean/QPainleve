@@ -31,6 +31,8 @@ variable {X : Scheme.{u}} {k : Type u} [Field k] [X.Over (Spec (.of k))]
     (h : HasCohomologyInDegreeZero k M d) (D : InvertibleSheaf X)
 
 local notation "F" => (singleFunctor X.Modules (0 : ℤ))
+section
+
 local notation "B" => (Functor.obj F D.obj)
 local notation "Q" => (Functor.obj F (D.obj ⊗ M))
 
@@ -56,5 +58,14 @@ theorem hasHomInDegreeZero_unit :
   (h.hasHomInDegreeZero (InvertibleSheaf.trivial X)).of_iso
     ((F).mapIso (InvertibleSheaf.trivialObjIsoUnit X))
     ((F).mapIso ((InvertibleSheaf.trivialObjIsoUnit X ▷ᵢ M) ≪≫ λ_ M))
+
+end
+
+/-- Compute maps from a dual line to an arbitrary sheaf by twisting the sheaf. -/
+theorem hasHomInDegreeZero_dual (B : InvertibleSheaf X)
+    (h : HasCohomologyInDegreeZero k (B.obj ⊗ M) d) :
+    HasHomInDegreeZero k ((F).obj B.dual.obj) ((F).obj M) d := by
+  exact (h.hasHomInDegreeZero B.dual).of_iso (Iso.refl _)
+    ((F).mapIso ((α_ _ _ _).symm ≪≫ ((β_ _ _ ≪≫ B.evaluationDualIso) ▷ᵢ M) ≪≫ λ_ M))
 
 end AlgebraicGeometry.Scheme.Modules.HasCohomologyInDegreeZero

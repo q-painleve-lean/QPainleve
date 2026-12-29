@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 import QPainleve.AlgebraicGeometry.Scheme.ClosedPoint
+import QPainleve.AlgebraicGeometry.Modules.Ext.LineBundle
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Evaluation
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Cartier.Shift
 import QPainleve.AlgebraicGeometry.Curves.RationalTree.HigherCohomology
@@ -53,7 +54,8 @@ theorem finite_and_finrank_hom_shift_one_and_subsingleton_of_distTriang_of_ne_ze
     ∀ j : ℤ, j ≠ 1 → Subsingleton (A ⟶ (Q)⟦j⟧) := by
   have hp := (X ↘ Spec (.of k)).isClosed_singleton_of_residueDegree_eq_one hr
   have he := (h.surjective_evaluation_and_finrank_of_ne_zero D hd hr hδ).1
-  obtain ⟨hB, hb, hv⟩ := h.finite_and_finrank_hom_and_subsingleton_hom_shift D
+  have H := h.hasCohomologyInDegreeZero.hasHomInDegreeZero D
+  have := H.finite
   have hκ : Module.finrank k (IsLocalRing.ResidueField R) = 1 :=
     (X.residueDegree_over_eq_finrank (k := k) p).symm.trans hr
   have := Module.finite_of_finrank_eq_succ hκ
@@ -70,9 +72,9 @@ theorem finite_and_finrank_hom_shift_one_and_subsingleton_of_distTriang_of_ne_ze
     finite_and_finrank_eq_and_subsingleton_hom_shift_of_stalkEquiv_quotSpanSingleton
       (k := k) (n := 1) hp hd hx (D.obj ⊗ M)
       ((tensorStalkEquivOfLeft p D.obj M e.symm).trans f)
-  obtain ⟨hf, ha⟩ := finite_and_finrank_add_finrank_range (K := k) hT (hv (-1) (by decide))
-  refine ⟨hf, ?_, subsingleton_hom_shift hT hv hw he⟩
-  rw [LinearMap.range_eq_top.mpr he, finrank_top, hb, add_comm] at ha
+  obtain ⟨hf, ha⟩ := finite_and_finrank_add_finrank_range (K := k) hT (H.vanishing (-1) (by decide))
+  refine ⟨hf, ?_, subsingleton_hom_shift hT H.vanishing hw he⟩
+  rw [LinearMap.range_eq_top.mpr he, finrank_top, H.finrank, add_comm] at ha
   change Module.finrank k (P ⟶ (Q)⟦(1 : ℤ)⟧) = Module.finrank k (P ⟶ (Q)⟦(2 : ℤ)⟧) at hdim
   rw [hdim] at ha
   exact Nat.add_left_cancel ha

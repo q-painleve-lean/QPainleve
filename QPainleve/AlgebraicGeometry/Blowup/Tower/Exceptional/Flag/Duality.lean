@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.BinaryHom
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Binary.Hom
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Tail
 
 /-! # Duality for the total exceptional sheaves

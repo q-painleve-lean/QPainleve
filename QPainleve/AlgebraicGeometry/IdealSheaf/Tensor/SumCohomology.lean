@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
 public import TauCeti.AlgebraicGeometry.LineBundle.TensorProduct
-import TauCeti.AlgebraicGeometry.IdealSheaf.MulSequence
+public import TauCeti.AlgebraicGeometry.IdealSheaf.MulSequence
 import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Basic
 import QPainleve.AlgebraicGeometry.Cohomology.LongExactSequence
 
@@ -35,32 +35,31 @@ private noncomputable def mulSequenceLeftIso :
     whiskerRightIso (whiskerLeftIso L.obj (eqToIso hJ.toInvertibleSheaf_obj.symm) ≪≫
       (L.tensorProductObjIso hJ.toInvertibleSheaf).symm) _
 
-/-- Restriction to `V(J)` preserves cohomology when the twist by `J` on `V(I)` has
-vanishing cohomology in every degree. -/
-theorem nonempty_cohomology_mul_equiv_right
-    (hI : ∀ q, Subsingleton (Cohomology
-      ((L.tensorProduct hJ.toInvertibleSheaf).obj ⊗ I.pushforwardSubscheme) q)) (n : ℕ) :
-    Nonempty (Cohomology (L.obj ⊗ (I * J).pushforwardSubscheme) n ≃ₗ[k]
-      Cohomology (L.obj ⊗ J.pushforwardSubscheme) n) := by
-  have hs := shortExact_map_tensorLeft L.obj (shortExact_mulSequence I J)
-  have hv := fun q ↦ (subsingleton_cohomology_congr (mulSequenceLeftIso L I hJ) q).mpr (hI q)
-  refine ⟨LinearEquiv.ofBijective
-    (cohomologyMapBaseLinear k X ((mulSequence I J).map (tensorLeft L.obj)).g n) ?_⟩
+/-- Restriction to `V(J)` induces a bijection if the kernel vanishes in the
+current and following degrees. -/
+theorem bijective_cohomologyMap_mulSequence_g (n : ℕ)
+    (hi : Subsingleton (Cohomology
+      ((L.tensorProduct hJ.toInvertibleSheaf).obj ⊗ I.pushforwardSubscheme) n))
+    (hnext : Subsingleton (Cohomology
+      ((L.tensorProduct hJ.toInvertibleSheaf).obj ⊗ I.pushforwardSubscheme) (n + 1))) :
+    Function.Bijective (cohomologyMapBaseLinear k X
+      ((mulSequence I J).map (tensorLeft L.obj)).g n) := by
   rw [coe_cohomologyMapBaseLinear]
-  exact bijective_cohomologyMap_of_subsingleton_kernel hs n (hv n) (hv (n + 1))
+  exact bijective_cohomologyMap_of_subsingleton_kernel
+    (shortExact_map_tensorLeft L.obj (shortExact_mulSequence I J)) n
+    ((subsingleton_cohomology_congr (mulSequenceLeftIso L I hJ) n).mpr hi)
+    ((subsingleton_cohomology_congr (mulSequenceLeftIso L I hJ) (n + 1)).mpr hnext)
 
-/-- If the restriction to `V(J)` has vanishing cohomology, cohomology on `V(I * J)`
-identifies with that of the twist by `J` on `V(I)`. -/
-theorem nonempty_cohomology_mul_equiv_left
-    (hv : ∀ q, Subsingleton (Cohomology (L.obj ⊗ J.pushforwardSubscheme) q)) (n : ℕ) :
-    Nonempty (Cohomology (L.obj ⊗ (I * J).pushforwardSubscheme) n ≃ₗ[k]
-      Cohomology ((L.tensorProduct hJ.toInvertibleSheaf).obj ⊗ I.pushforwardSubscheme) n) := by
-  have hs := shortExact_map_tensorLeft L.obj (shortExact_mulSequence I J)
-  refine ⟨(LinearEquiv.ofBijective
-    (cohomologyMapBaseLinear k X ((mulSequence I J).map (tensorLeft L.obj)).f n) ?_).symm.trans
-      (cohomologyBaseLinearEquivOfIso k (mulSequenceLeftIso L I hJ) n)⟩
+/-- Inclusion of the kernel induces a bijection if the quotient vanishes in the
+current degree and, for positive degrees, the preceding degree. -/
+theorem bijective_cohomologyMap_mulSequence_f (n : ℕ)
+    (hj : Subsingleton (Cohomology (L.obj ⊗ J.pushforwardSubscheme) n))
+    (hprev : n ≠ 0 → Subsingleton (Cohomology (L.obj ⊗ J.pushforwardSubscheme) (n - 1))) :
+    Function.Bijective (cohomologyMapBaseLinear k X
+      ((mulSequence I J).map (tensorLeft L.obj)).f n) := by
   rw [coe_cohomologyMapBaseLinear]
-  exact bijective_cohomologyMap_of_subsingleton_quotient hs n (hv n) (fun _ ↦ hv (n - 1))
+  exact bijective_cohomologyMap_of_subsingleton_quotient
+    (shortExact_map_tensorLeft L.obj (shortExact_mulSequence I J)) n hj hprev
 
 end TauCeti.AlgebraicGeometry.InvertibleSheaf
 
@@ -72,19 +71,24 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
     {I J : X.IdealSheafData} (hJ : J.IsEffectiveCartier) {L : InvertibleSheaf X} {d : ℕ}
 
 /-- The quotient computes the sections if the kernel has no cohomology. -/
-theorem mul_of_left_zero
+theorem mul_of_acyclic_kernel
     (hi : HasCohomologyInDegreeZero k
       ((L.tensorProduct hJ.toInvertibleSheaf).obj ⊗ I.pushforwardSubscheme) 0)
     (hj : HasCohomologyInDegreeZero k (L.obj ⊗ J.pushforwardSubscheme) d) :
     HasCohomologyInDegreeZero k (L.obj ⊗ (I * J).pushforwardSubscheme) d :=
-  hj.of_equiv (L.nonempty_cohomology_mul_equiv_right k I hJ (zero_iff.mp hi))
+  hj.of_equiv fun n ↦ ⟨LinearEquiv.ofBijective _
+    (L.bijective_cohomologyMap_mulSequence_g k I hJ n (zero_iff.mp hi n)
+      (zero_iff.mp hi (n + 1)))⟩
 
 /-- The kernel computes the sections if the quotient has no cohomology. -/
-theorem mul_of_right_zero
+theorem mul_of_acyclic_quotient
     (hi : HasCohomologyInDegreeZero k
       ((L.tensorProduct hJ.toInvertibleSheaf).obj ⊗ I.pushforwardSubscheme) d)
     (hj : HasCohomologyInDegreeZero k (L.obj ⊗ J.pushforwardSubscheme) 0) :
     HasCohomologyInDegreeZero k (L.obj ⊗ (I * J).pushforwardSubscheme) d :=
-  hi.of_equiv (L.nonempty_cohomology_mul_equiv_left k I hJ (zero_iff.mp hj))
+  hi.of_equiv fun n ↦ ⟨(LinearEquiv.ofBijective _
+    (L.bijective_cohomologyMap_mulSequence_f k I n (zero_iff.mp hj n)
+      (fun _ ↦ zero_iff.mp hj (n - 1)))).symm.trans
+        (cohomologyBaseLinearEquivOfIso k (L.mulSequenceLeftIso I hJ) n)⟩
 
 end AlgebraicGeometry.Scheme.Modules.HasCohomologyInDegreeZero

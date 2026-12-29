@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Ext.NormalBundle
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Binary
+public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Generator
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Binary.Basic
 
 /-! # Derived maps to restrictions with binary exceptional coefficients
 

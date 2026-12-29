@@ -7,10 +7,10 @@ module
 
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
-public import QPainleve.AlgebraicGeometry.Modules.Ext.LineBundle
+public import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.HigherCohomology
 
-/-! # Higher cohomology and derived morphisms on a rational tree -/
+/-! # Higher cohomology on a rational tree -/
 
 public section
 
@@ -18,7 +18,7 @@ open CategoryTheory MonoidalCategory
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 open AlgebraicGeometry.Scheme.Modules
 
-universe u v
+universe u
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData.HasNonnegativeTreeDegree
 
@@ -57,25 +57,5 @@ theorem hasCohomologyInDegreeZero (h : HasNonnegativeTreeDegree k L I d) :
     HasCohomologyInDegreeZero k (L.obj ⊗ I.pushforwardSubscheme) (d + 1) :=
   ⟨Module.finite_of_finrank_eq_succ h.finrank_cohomology_zero,
     h.finrank_cohomology_zero, h.subsingleton_cohomology_succ⟩
-
-open CategoryTheory.Abelian DerivedCategory
-
-variable [HasDerivedCategory.{v} X.Modules]
-  (h : HasNonnegativeTreeDegree k L I d) (D : InvertibleSheaf X)
-
-local notation "M" => (L.obj ⊗ I.pushforwardSubscheme)
-local notation "F" => (singleFunctor X.Modules (0 : ℤ))
-local notation "B" => (Functor.obj F D.obj)
-local notation "Q" => (Functor.obj F (D.obj ⊗ M))
-
-include h
-
-/-- Morphisms from the untwisted line to its twist by the tree sheaf
-are concentrated in degree zero and have dimension one plus the total degree. -/
-theorem finite_and_finrank_hom_and_subsingleton_hom_shift :
-    Module.Finite k (B ⟶ Q) ∧ Module.finrank k (B ⟶ Q) = d + 1 ∧
-    ∀ j : ℤ, j ≠ 0 → Subsingleton (B ⟶ (Q)⟦j⟧) := by
-  have H := h.hasCohomologyInDegreeZero.hasHomInDegreeZero D
-  exact ⟨H.finite, H.finrank, H.vanishing⟩
 
 end AlgebraicGeometry.Scheme.IdealSheafData.HasNonnegativeTreeDegree

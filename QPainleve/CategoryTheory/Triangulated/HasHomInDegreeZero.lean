@@ -5,18 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Generator
+public import Mathlib.CategoryTheory.Shift.Basic
+public import Mathlib.CategoryTheory.Linear.Basic
+public import Mathlib.RingTheory.Finiteness.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
-import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
-import Mathlib.CategoryTheory.ObjectProperty.OrthogonalLimits
 import Mathlib.LinearAlgebra.Dimension.Finite
 import Mathlib.Algebra.Module.Torsion.Field
 
 /-! # Finite-dimensional derived Hom concentrated in degree zero -/
 
 public section
-
-open CategoryTheory.Limits CategoryTheory.Pretriangulated CategoryTheory.ObjectProperty
 
 namespace CategoryTheory
 
@@ -42,7 +40,8 @@ theorem of_iso (h : HasHomInDegreeZero k X Y d) (e : X ≅ X') (f : Y ≅ Y') :
   let g := Linear.homCongr k e f
   have := h.finite
   refine ⟨Module.Finite.equiv g, g.finrank_eq.symm.trans h.finrank, fun n hn ↦ ?_⟩
-  exact (e.homCongr ((shiftFunctor C n).mapIso f)).subsingleton_congr.mp (h.vanishing n hn)
+  exact (Linear.homCongr k e ((shiftFunctor C n).mapIso f)).toEquiv.subsingleton_congr.mp
+    (h.vanishing n hn)
 
 /-- Zero dimension expresses orthogonality in all degrees. -/
 theorem subsingleton (h : HasHomInDegreeZero k X Y 0) (n : ℤ) :
@@ -55,39 +54,26 @@ theorem subsingleton (h : HasHomInDegreeZero k X Y 0) (n : ℤ) :
       (Module.finrank_zero_iff.mp h.finrank)
   exact h.vanishing n hn
 
-variable [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
+/-- Zero-dimensional Hom is equivalent to vanishing in every shift. -/
+theorem zero_iff :
+    HasHomInDegreeZero k X Y 0 ↔ ∀ n : ℤ, Subsingleton (X ⟶ Y⟦n⟧) := by
+  refine ⟨fun h ↦ h.subsingleton, fun h ↦ ?_⟩
+  have : Subsingleton (X ⟶ Y) :=
+    ((shiftFunctorZero C ℤ).app Y).homToEquiv.subsingleton_congr.mp (h 0)
+  exact ⟨inferInstance, Module.finrank_zero_of_subsingleton, fun n _ ↦ h n⟩
 
-/-- Pass from the middle term to the cone when the first term is left orthogonal. -/
-theorem of_distTriang {T : Triangle C} (h : HasHomInDegreeZero k T.obj₂ Y d)
-    (ht : T ∈ distTriang _) (hv : ∀ n : ℤ, Subsingleton (T.obj₁ ⟶ Y⟦n⟧)) :
-    HasHomInDegreeZero k T.obj₃ Y d := by
-  have ho : (singleton Y).triangEnvelope.leftOrthogonal T.obj₁ := by
-    rw [leftOrthogonal_triangEnvelope, leftOrthogonal_shiftClosure_singleton_iff]
-    exact fun n f ↦ (hv n).elim f 0
-  have hb := (leftOrthogonal_obj₁_iff_bijective_precomp ht Y).mp ho
-  let e (n : ℤ) := LinearEquiv.ofBijective (Linear.leftComp k (Y⟦n⟧) T.mor₂) (hb n)
+/-- Transport the calculation along a map inducing bijections in every shift. -/
+theorem of_bijective_precomp (h : HasHomInDegreeZero k X Y d) (p : X ⟶ X')
+    (hb : ∀ n : ℤ, Function.Bijective (fun g : X' ⟶ Y⟦n⟧ ↦ p ≫ g)) :
+    HasHomInDegreeZero k X' Y d := by
+  let e (n : ℤ) := LinearEquiv.ofBijective (Linear.leftComp k (Y⟦n⟧) p) (hb n)
   let f : Y⟦(0 : ℤ)⟧ ≅ Y := (shiftFunctorZero C ℤ).app Y
-  let g := ((Linear.homCongr k (Iso.refl T.obj₃) f).symm.trans (e 0)).trans
-    (Linear.homCongr k (Iso.refl T.obj₂) f)
+  let g := ((Linear.homCongr k (Iso.refl X') f).symm.trans (e 0)).trans
+    (Linear.homCongr k (Iso.refl X) f)
   have := h.finite
   refine ⟨Module.Finite.equiv g.symm, g.finrank_eq.trans h.finrank, fun n hn ↦ ?_⟩
   exact (e n).toEquiv.subsingleton_congr.mpr (h.vanishing n hn)
 
 end HasHomInDegreeZero
-
-/-- Vanishing of all shifted maps from a family propagates to its thick closure. -/
-theorem ObjectProperty.subsingleton_hom_shift_of_mem_triangEnvelope
-    [∀ n : ℤ, (shiftFunctor C n).Additive] [Limits.HasZeroObject C] [Pretriangulated C]
-    {ι : Type*} {G : ι → C} {A B : C} (ha : (ofObj G).triangEnvelope A)
-    (hv : ∀ i, ∀ n : ℤ, Subsingleton (G i ⟶ B⟦n⟧)) (n : ℤ) :
-    Subsingleton (A ⟶ B⟦n⟧) := by
-  have hh : (ofObj G).triangEnvelope ≤ (singleton B).triangEnvelope.leftOrthogonal := by
-    rw [triangEnvelope_le_iff, ofObj_le_iff]
-    intro i
-    rw [leftOrthogonal_triangEnvelope, leftOrthogonal_shiftClosure_singleton_iff]
-    exact fun j f ↦ (hv i j).elim f 0
-  have hx := hh _ ha
-  rw [leftOrthogonal_triangEnvelope, leftOrthogonal_shiftClosure_singleton_iff] at hx
-  exact ⟨fun f g ↦ (hx n f).trans (hx n g).symm⟩
 
 end CategoryTheory

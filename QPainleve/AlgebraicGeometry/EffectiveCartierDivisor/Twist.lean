@@ -35,6 +35,18 @@ def IsEffectiveCartier.dualTensorIdealIso (hI : I.IsEffectiveCartier) :
   (L.dual.obj ◁ᵢ eqToIso hI.toInvertibleSheaf_obj.symm) ≪≫
     β_ L.dual.obj L.obj ≪≫ L.evaluationDualIso
 
+/-- The forward map evaluates the dual after identifying the Cartier ideal. -/
+theorem IsEffectiveCartier.dualTensorIdealIso_hom (hI : I.IsEffectiveCartier) :
+    hI.dualTensorIdealIso.hom =
+      (hI.toInvertibleSheaf.dual.obj ◁ eqToHom hI.toInvertibleSheaf_obj.symm) ≫
+        (β_ _ _).hom ≫ hI.toInvertibleSheaf.evaluationDualIso.hom := by rfl
+
+/-- The inverse map identifies the ideal after inverse evaluation and braiding. -/
+theorem IsEffectiveCartier.dualTensorIdealIso_inv (hI : I.IsEffectiveCartier) :
+    hI.dualTensorIdealIso.inv =
+      (hI.toInvertibleSheaf.evaluationDualIso.inv ≫ (β_ _ _).inv) ≫
+        (hI.toInvertibleSheaf.dual.obj ◁ eqToHom hI.toInvertibleSheaf_obj) := by rfl
+
 /-- Cancel the Cartier ideal against its dual in the twist `W(D)(-D)`. -/
 def IsEffectiveCartier.tensorDualCancelIso (hI : I.IsEffectiveCartier) (W : InvertibleSheaf X) :
     (W.tensorProduct hI.toInvertibleSheaf.dual).obj ⊗ I.sheaf ≅ W.obj :=

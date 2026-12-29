@@ -7,6 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Ext.LineBundle
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Twist
+import QPainleve.CategoryTheory.Triangulated.Orthogonal.Generator
+import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
 
 /-! # Derived maps from the normal line of an effective Cartier divisor
 
@@ -28,12 +30,22 @@ variable {X : Scheme.{u}} {k : Type u} [Field k] [X.Over (Spec (.of k))]
 
 local notation "F" => (singleFunctor X.Modules (0 : ℤ))
 
-/-- Compute maps from a dual line to an arbitrary sheaf by twisting the sheaf. -/
-theorem hasHomInDegreeZero_dual (B : InvertibleSheaf X)
-    (h : HasCohomologyInDegreeZero k (B.obj ⊗ M) d) :
-    HasHomInDegreeZero k ((F).obj B.dual.obj) ((F).obj M) d := by
-  exact (h.hasHomInDegreeZero B.dual).of_iso (Iso.refl _)
-    ((F).mapIso ((α_ _ _ _).symm ≪≫ ((β_ _ _ ≪≫ B.evaluationDualIso) ▷ᵢ M) ≪≫ λ_ M))
+open CategoryTheory.ObjectProperty
+
+/-- Precomposition by the Cartier quotient induces a bijection in every shift
+when the target is acyclic. -/
+theorem bijective_precomp_normal {J : X.IdealSheafData} (hJ : J.IsEffectiveCartier)
+    (hz : HasCohomologyInDegreeZero k M 0) (n : ℤ) :
+    Function.Bijective (fun g : (F).obj (hJ.toInvertibleSheaf.dual.obj ⊗
+      J.pushforwardSubscheme) ⟶ ((F).obj M)⟦n⟧ ↦
+        (F).map (hJ.toInvertibleSheaf.dual.obj ◁ J.toPushforwardSubscheme) ≫ g) := by
+  have hs := J.shortExact_tensor_toPushforwardSubscheme hJ.toInvertibleSheaf.dual.obj
+  refine (leftOrthogonal_obj₁_iff_bijective_precomp hs.singleTriangle_distinguished
+    ((F).obj M)).mp ?_ n
+  rw [leftOrthogonal_triangEnvelope, leftOrthogonal_shiftClosure_singleton_iff]
+  have hv := hz.hasHomInDegreeZero_unit.of_iso ((F).mapIso hJ.dualTensorIdealIso.symm)
+    (Iso.refl _)
+  exact fun j f ↦ (hv.subsingleton j).elim f 0
 
 /-- If `M` is acyclic in all degrees, maps from the normal line on `J` to `M`
 are computed by the cohomology of `M(-J)`. -/
@@ -43,10 +55,7 @@ theorem hasHomInDegreeZero_normal {J : X.IdealSheafData} (hJ : J.IsEffectiveCart
     HasHomInDegreeZero k
       ((F).obj (hJ.toInvertibleSheaf.dual.obj ⊗ J.pushforwardSubscheme)) ((F).obj M) d := by
   let B := hJ.toInvertibleSheaf
-  have hs := J.shortExact_tensor_toPushforwardSubscheme B.dual.obj
-  refine HasHomInDegreeZero.of_distTriang ?_ hs.singleTriangle_distinguished ?_
-  · exact (h.hasHomInDegreeZero_dual B).of_iso ((F).mapIso (ρ_ B.dual.obj).symm) (Iso.refl _)
-  · exact (hz.hasHomInDegreeZero_unit.of_iso ((F).mapIso hJ.dualTensorIdealIso.symm)
-      (Iso.refl _)).subsingleton
+  exact ((h.hasHomInDegreeZero_dual B).of_iso ((F).mapIso (ρ_ B.dual.obj).symm)
+    (Iso.refl _)).of_bijective_precomp _ (hz.bijective_precomp_normal hJ)
 
 end AlgebraicGeometry.Scheme.Modules.HasCohomologyInDegreeZero

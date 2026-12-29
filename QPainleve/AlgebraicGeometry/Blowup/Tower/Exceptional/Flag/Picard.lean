@@ -33,7 +33,7 @@ variable {L : InvertibleSheaf Y} {a : Additive (LineBundleClass X) × (Fin n →
 include h
 
 /-- Subtracting the total transform decreases one exceptional coordinate. -/
-theorem mk_tensor_total (ha : LineBundleClass.mk L = (T.picardHom a).toMul)
+theorem mk_tensorProduct_total (ha : LineBundleClass.mk L = (T.picardHom a).toMul)
     (j : Fin (m + 1)) :
     LineBundleClass.mk (L.tensorProduct (h.cartier j).toInvertibleSheaf) =
       (T.picardHom (a - C j)).toMul := by
@@ -41,7 +41,7 @@ theorem mk_tensor_total (ha : LineBundleClass.mk L = (T.picardHom a).toMul)
     ← h.class_eq, div_inv_eq_mul]
 
 /-- Subtracting one residual divisor moves a unit to the next coordinate. -/
-theorem mk_tensor_residual (ha : LineBundleClass.mk L = (T.picardHom a).toMul)
+theorem mk_tensorProduct_residual (ha : LineBundleClass.mk L = (T.picardHom a).toMul)
     (j : Fin m) :
     LineBundleClass.mk (L.tensorProduct
       (isEffectiveCartier_residualFactors h.cartier h.mono j.castSucc).toInvertibleSheaf) =

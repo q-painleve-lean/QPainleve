@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Picard
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Euler
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.SumCohomology
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RestrictionCohomology
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
 
 /-! # Binary exceptional coefficients and cohomology on total transforms
 
@@ -57,7 +57,8 @@ theorem hasCohomologyInDegreeZero_of_binary (i : Fin (m + 1))
   have hr (j) (hj : i ≤ j) : ht.centreResidueDegree k (σ j) = 1 := by
     obtain ⟨e, he⟩ := he j hj
     rw [← Nat.cast_eq_one (R := ℤ), ← h.eulerCharBelow_residual_one k ht j (hd j e),
-      ← eulerCharBelow_pullback_of_isIso e.hom, pullback_one, projectiveLine.eulerCharBelow_one]
+      ← eulerCharBelow_pullback_of_isIso e.hom, pullback_one]
+    simp
   induction i using Fin.reverseInduction generalizing a L with
   | last =>
     obtain ⟨e, he⟩ := he _ le_rfl
@@ -91,25 +92,25 @@ theorem hasCohomologyInDegreeZero_of_binary (i : Fin (m + 1))
         · simp [he, hdesc.2]
         · simpa [he] using has l hl
       rw [mul_comm]
-      refine .mul_of_right_zero
+      refine .mul_of_acyclic_quotient
         (isEffectiveCartier_residualFactors h.cartier h.mono j.castSucc) ?_ ?_
       · simpa [hb _ le_rfl, hdesc.1, hdesc.2] using
-          ih hes b hbin _ (h.mk_tensor_residual hL j) hrs
+          ih hes b hbin _ (h.mk_tensorProduct_residual hL j) hrs
       · apply hasCohomologyInDegreeZero_of_projectiveLine L e
         rw [hL, H, hdesc.1, hdesc.2]
         simp
     · have htail := ih hes a has L hL hrs
-      have hk := h.mk_tensor_total hL j.succ
+      have hk := h.mk_tensorProduct_total hL j.succ
       by_cases he : a.2 (σ j.castSucc) = a.2 (σ j.succ)
       · rw [he]
-        refine .mul_of_left_zero (h.cartier j.succ) ?_ htail
+        refine .mul_of_acyclic_kernel (h.cartier j.succ) ?_ htail
         apply hasCohomologyInDegreeZero_of_projectiveLine _ e
         rw [hk, H]
         simp [j.castSucc_lt_succ.ne, he]
       · have h₀ := ha _ le_rfl
         have h₁ := ha _ hle
         have hlt : a.2 (σ j.castSucc) = 0 ∧ a.2 (σ j.succ) = 1 := by omega
-        refine .mul_of_right_zero (h.cartier j.succ) ?_ (by simpa [hlt.2] using htail)
+        refine .mul_of_acyclic_quotient (h.cartier j.succ) ?_ (by simpa [hlt.2] using htail)
         apply hasCohomologyInDegreeZero_of_projectiveLine _ e
         rw [hk, H]
         simp [j.castSucc_lt_succ.ne, hlt.1, hlt.2]

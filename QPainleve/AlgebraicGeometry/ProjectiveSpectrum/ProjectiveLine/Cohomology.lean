@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero
 public import TauCeti.AlgebraicGeometry.Cohomology.Basic
 public import TauCeti.AlgebraicGeometry.Cohomology.Module.Base
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
@@ -12,6 +13,8 @@ public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
 
+import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.Basic
+import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.TwistingSheaf.Basic
 import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
 import QPainleve.AlgebraicGeometry.Cohomology.Free
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
@@ -106,4 +109,48 @@ theorem subsingleton_cohomology_one_tensor_pushforwardSubscheme_of_projectiveLin
   rw [FiniteLocallyFreeSheaf.pullback_obj_obj]
   exact InvertibleSheaf.pullback_obj_obj E.subschemeι M ▸ hs
 
+/-- A restriction of degree at least minus one has only degree-zero cohomology,
+of dimension one plus its degree. -/
+theorem hasCohomologyInDegreeZero_of_projectiveLine_of_le
+    {k : Type u} [Field k] [X.Over (Spec (.of k))]
+    (L : InvertibleSheaf X) (e : projectiveLine k ≅ E.subscheme) [e.hom.IsOver (Spec (.of k))]
+    (h : -1 ≤ intersectionNumber k E.subschemeι (LineBundleClass.mk L)) :
+    HasCohomologyInDegreeZero k (L.obj ⊗ E.pushforwardSubscheme)
+      (intersectionNumber k E.subschemeι (LineBundleClass.mk L) + 1).toNat := by
+  let t := E.cohomologyTensorPushforwardSubschemeEquivTwistingSheaf e L
+  refine ⟨Module.Finite.equiv (t 0).symm, (t 0).finrank_eq.trans ?_, fun n ↦ ?_⟩
+  · rw [projectiveLine.finrank_cohomology_twistingSheaf,
+      intersectionNumber_comp_of_isIso e.hom HomIsOver.comp_over]
+    exact projectiveLine.twistingSheafCohomologyRankFormula_zero _
+  · apply (t (n + 1)).toEquiv.subsingleton_congr.mpr
+    rw [← Module.finrank_zero_iff (R := k), projectiveLine.finrank_cohomology_twistingSheaf,
+      intersectionNumber_comp_of_isIso e.hom HomIsOver.comp_over]
+    cases n with
+    | zero =>
+      rw [projectiveLine.twistingSheafCohomologyRankFormula_one]
+      omega
+    | succ => exact projectiveLine.twistingSheafCohomologyRankFormula_succ_succ _ _
+
+/-- This includes the acyclic degree `-1` case, as well as all nonnegative degrees. -/
+theorem hasCohomologyInDegreeZero_of_projectiveLine
+    {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))] {I : X.IdealSheafData}
+    (L : InvertibleSheaf X) (e : projectiveLine k ≅ I.subscheme) [e.hom.IsOver (Spec (.of k))]
+    {d : ℕ} (h : intersectionNumber k I.subschemeι (LineBundleClass.mk L) = (d : ℤ) - 1) :
+    HasCohomologyInDegreeZero k (L.obj ⊗ I.pushforwardSubscheme) d := by
+  have H := hasCohomologyInDegreeZero_of_projectiveLine_of_le L e (by rw [h]; omega)
+  simpa [h] using H
+
 end AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace TauCeti.AlgebraicGeometry.projectiveLine
+
+/-- The arithmetic Euler characteristic of the projective line is one.
+The free sheaf is the simp normal form of the trivial line bundle. -/
+@[simp] theorem eulerCharBelow_free_punit (k : Type u) [Field k] :
+    AlgebraicGeometry.Scheme.Modules.eulerCharBelow k (projectiveLine k)
+      (SheafOfModules.free PUnit) 2 = 1 := by
+  rw [← InvertibleSheaf.trivial_obj,
+    eulerCharBelow_trivial_eq_one_sub_genus_of_surjective k
+      (bijective_baseRingToGlobalSections k).surjective, genus_eq_zero, Nat.cast_zero, sub_zero]
+
+end TauCeti.AlgebraicGeometry.projectiveLine
