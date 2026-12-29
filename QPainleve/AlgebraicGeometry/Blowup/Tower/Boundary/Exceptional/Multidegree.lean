@@ -65,6 +65,10 @@ theorem exists_exceptionalFlag_degree_alongBoundary
   have : SmoothOfRelativeDimension 2 (M.1 ↘ Spec (.of k)) := ht.smoothOfRelativeDimension f
   have hd := topologicalKrullDim_eq_of_smoothOfRelativeDimension (M.1 ↘ Spec (.of k)) (n := 2)
   obtain ⟨E, h, hres, hdisj⟩ := exists_isExceptionalFlag_alongBoundary σ i J he
+  have hTotal (j : Fin (m + 1)) : (E j).subscheme.IsProjectiveOver k :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion k (E j).subschemeι
+  have hResidual (j : Fin (m + 1)) : (residualFactors E j).subscheme.IsProjectiveOver k :=
+    Scheme.IsProjectiveOver.of_isClosedImmersion k (residualFactors E j).subschemeι
   refine ⟨E, h, hres, hdisj, ?_⟩
   intro L d hL l
   have hnum (j : Fin (m + 1)) :

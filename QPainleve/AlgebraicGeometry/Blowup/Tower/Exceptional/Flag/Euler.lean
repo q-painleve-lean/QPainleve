@@ -33,19 +33,21 @@ variable {X Y : Scheme.{u}} {n m : ℕ} {T : BlowupTower X n Y}
     [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))]
     [T.toBase.IsOver (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
     (ht : IsRegularPointTower X T)
-    [Y.IsProjectiveOver k] (hd : topologicalKrullDim Y ≤ 2)
+    (hd : topologicalKrullDim Y ≤ 2)
 
 local notation "D " l:arg => residualFactors E l
 local notation "δ " l:arg => (IsRegularPointTower.centreResidueDegree k ht (σ l) : ℤ)
 
 include h hd ht
 
+variable [hE : ∀ l, (E l).subscheme.IsProjectiveOver k]
+    [hResidual : ∀ l, (residualFactors E l).subscheme.IsProjectiveOver k]
+
+omit hE in
 /-- The arithmetic Euler characteristic of each residual divisor. -/
 theorem eulerCharBelow_residual_one (l : Fin (m + 1)) :
     eulerCharBelow k (X := (D l).subscheme) 1 2 = δ l := by
   have hD := isEffectiveCartier_residualFactors h.cartier h.mono
-  have : (D l).subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k (D l).subschemeι
   have hdim : topologicalKrullDim (D l).subscheme < 2 :=
     ((hD l).topologicalKrullDim_subscheme_le (d := 1) hd).trans_lt (by norm_num)
   induction l using Fin.lastCases with
@@ -56,6 +58,7 @@ theorem eulerCharBelow_residual_one (l : Fin (m + 1)) :
     simpa using ht.eulerCharBelow_pullback_of_exceptionalClass_div k (hD _) hdim
       (σ.strictMono j.castSucc_lt_succ).ne (h.class_residual_castSucc j) 0
 
+omit hE in
 /-- The arithmetic correction to the degree of any line on a residual
 factor is the residue degree of the selected center. -/
 theorem eulerCharBelow_residual_eq_intersectionNumber_add (L : LineBundleClass Y)
@@ -72,13 +75,15 @@ theorem eulerCharBelow_total_castSucc (L : LineBundleClass Y) (j : Fin m) :
       eulerCharBelow k (pullback (D j.castSucc).subschemeι L) 2 +
       eulerCharBelow k (pullback (E j.succ).subschemeι L) 2 - δ j.succ := by
   have hD := isEffectiveCartier_residualFactors h.cartier h.mono
-  have hp (I : Y.IdealSheafData) : I.subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k I.subschemeι
   have hdim (I : Y.IdealSheafData) (hi : I.IsEffectiveCartier) :
       topologicalKrullDim I.subscheme ≤ 1 :=
     hi.topologicalKrullDim_subscheme_le (d := 1) hd
   have hc := h.class_residual_castSucc j
   rw [← h.class_eq, ← h.class_eq, inv_div_inv, inv_eq_iff_eq_inv, inv_div] at hc
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have : IsProper (Y ↘ Spec (.of k)) := by
+    rw [← comp_over T.toBase (Spec (.of k))]
+    infer_instance
   have ha := intersectionNumber_eq_add_of_mk_eq_mul k (h.cartier j.castSucc)
     (h.cartier j.succ) (hD j.castSucc) (hdim _ (h.cartier _)) (hdim _ (h.cartier _))
     (hdim _ (hD _)) (by rw [hc, mul_div_cancel]) L
@@ -103,14 +108,13 @@ theorem eulerCharBelow_total_eq_sum (L : LineBundleClass Y) (l : Fin (m + 1)) :
     rw [h.eulerCharBelow_total_castSucc k ht hd L j, ih, Fin.sum_Ici_castSucc]
     abel
 
+omit hResidual in
 /-- On a selected total transform, the tail twist converts Euler
 characteristic into the untwisted intersection with its class. -/
 theorem eulerCharBelow_total_mul_exceptionalTail (L : LineBundleClass Y)
     {i : Fin n} (j : Fin (m + 1)) (hi : i ≤ σ j) :
     eulerCharBelow k (pullback (E j).subschemeι (L * T.exceptionalTail i)) 2 =
       Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j)) := by
-  have : (E j).subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k (E j).subschemeι
   exact ht.eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber k
     (h.cartier j) ((h.cartier j).topologicalKrullDim_subscheme_le (d := 1) hd)
     hi (h.class_eq j) L
