@@ -50,24 +50,20 @@ theorem length_stalk_cokernel_eq_length_quotient_localLattice (x : X) :
           (((genericFiber X).map f).hom.hom.restrictScalars (X.stalkSubring x))).comap
             (F.localLattice x).subtype) := by
   rw [← (f.hom.cokernelStalkLinearEquiv x).length_eq, F.localLattice_def]
-  let e := (F.stalkToGenericFiber x).rangeRestrict
   let P := LinearMap.range (f.hom.stalkₗ x)
   let Q := ((E.localLattice x).map
     (((genericFiber X).map f).hom.hom.restrictScalars (X.stalkSubring x))).comap
       (F.stalkToGenericFiber x).range.subtype
-  have heq : P = Q.comap e := by
-    have hn : (((genericFiber X).map f).hom.hom.restrictScalars (X.stalkSubring x)).comp
-        (E.stalkToGenericFiber x) = (F.stalkToGenericFiber x).comp (f.hom.stalkₗ x) :=
-      LinearMap.ext fun v ↦ (stalkToGenericFiber_naturality f x v).symm
-    dsimp only [Q, P]
-    rw [← Submodule.comap_comp, E.localLattice_def, ← LinearMap.range_comp, hn,
-      LinearMap.range_comp]
-    exact (Submodule.comap_map_eq_of_injective (F.stalkToGenericFiber_injective x) _).symm
   -- The stalk and its image lattice have different scalar rings.
   let g := LinearEquiv.ofInjective (F.stalkToGenericFiber x) (F.stalkToGenericFiber_injective x)
   have hmap : P.map g.toLinearMap = Q := by
-    rw [heq]
-    exact Submodule.map_comap_eq_of_surjective g.surjective Q
+    have hn : (((genericFiber X).map f).hom.hom.restrictScalars (X.stalkSubring x)).comp
+        (E.stalkToGenericFiber x) = (F.stalkToGenericFiber x).comp (f.hom.stalkₗ x) :=
+      LinearMap.ext fun v ↦ (stalkToGenericFiber_naturality f x v).symm
+    change P.map (F.stalkToGenericFiber x).rangeRestrict = Q
+    rw [LinearMap.rangeRestrict, LinearMap.map_codRestrict]
+    dsimp only [Q, P]
+    rw [E.localLattice_def, ← LinearMap.range_comp, ← LinearMap.range_comp, hn]
   let q := Submodule.Quotient.equiv P Q g hmap
   exact q.toLinearMap.length_eq_of_bijective q.bijective
 

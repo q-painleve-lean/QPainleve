@@ -28,11 +28,6 @@ def stalkSupport (N : Y.Modules) : Set Y := {y | Nontrivial (N.presheaf.stalk y)
 @[simp] theorem mem_stalkSupport {N : Y.Modules} {y : Y} :
     y ∈ N.stalkSupport ↔ Nontrivial (N.presheaf.stalk y) := Iff.rfl
 
-/-- Translate finite stalk support into the nontrivial-stalk criterion. -/
-theorem finite_stalkSupport_iff (N : Y.Modules) :
-    N.stalkSupport.Finite ↔ {y | Nontrivial (N.presheaf.stalk y)}.Finite :=
-  iff_of_eq (congrArg Set.Finite (Set.ext fun _ ↦ mem_stalkSupport))
-
 /-- Isomorphic modules have the same stalk support. -/
 theorem stalkSupport_eq_of_iso {M N : X.Modules} (e : M ≅ N) :
     M.stalkSupport = N.stalkSupport :=
@@ -53,11 +48,6 @@ theorem stalkSupport_eq_fittingIdeal :
     M.stalkSupport = (M.fittingIdeal
       (fun U ↦ M.finite_sections_of_isAffineOpen _ U.property) 0).support := by
   rw [← M.support_annihilator, ← IdealSheafData.range_subschemeι, M.range_subschemeι_annihilator]
-
-/-- The stalk support of a finite type quasi-coherent module is closed. -/
-theorem isClosed_stalkSupport : IsClosed M.stalkSupport := by
-  rw [stalkSupport_eq_fittingIdeal]
-  exact TopologicalSpace.Closeds.isClosed _
 
 /-- The underlying support pulls back even when the annihilator ideal
 itself fails to commute with base change. -/

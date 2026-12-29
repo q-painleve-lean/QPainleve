@@ -38,9 +38,11 @@ theorem coeff_torsionDivisor_eq_charDivisor {X : Scheme.{u}} [IrreducibleSpace X
   have := M.isLocalizedModule_germₗ y U.property
   have := U.property.isLocalization_stalk y
   have hh : (U.property.primeIdealOf y).asIdeal.height = 1 := by
-    apply WithBot.coe_injective
-    rw [← IsLocalization.AtPrime.ringKrullDim_eq_height (U.property.primeIdealOf y).asIdeal
-      (X.presheaf.stalk (p : X)), ringKrullDim_stalk_eq_coheight, p.property]
+    have := U.property.isOpenImmersion_fromSpec
+    rw [idealHeight_eq_coheight Γ(X, U.val) (U.property.primeIdealOf y),
+      ← coheight_eq_of_isOpenImmersion U.property.fromSpec (x := U.property.primeIdealOf y),
+      U.property.fromSpec_primeIdealOf y]
+    exact p.property
   rw [coeff_torsionDivisor, TauCeti.Iwasawa.charDivisor_apply_of_height_eq_one hh,
     IsLocalizedModule.length_eq_length_localizedModule (S := X.presheaf.stalk (p : X))
       (U.property.primeIdealOf y).asIdeal.primeCompl (M.germₗ y)]
