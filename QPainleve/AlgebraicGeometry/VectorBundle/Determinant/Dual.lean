@@ -13,7 +13,6 @@ import QPainleve.AlgebraicGeometry.LineBundle.Clopen
 import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Induction
 import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
 import TauCeti.AlgebraicGeometry.VectorBundle.InternalHom.ShortExact
-import TauCeti.CategoryTheory.Monoidal.Closed.Basic
 
 /-!
 # Determinant of the dual of a vector bundle

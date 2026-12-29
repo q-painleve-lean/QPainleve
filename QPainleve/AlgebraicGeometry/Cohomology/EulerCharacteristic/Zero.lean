@@ -20,7 +20,7 @@ universe u
 variable (k : Type u) [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
 
 /-- A zero sheaf contributes nothing to the Euler characteristic at any cutoff. -/
-theorem eulerCharBelow_eq_zero_of_isZero {M : X.Modules} (h : IsZero M) (b : ℕ) :
+@[simp] theorem eulerCharBelow_eq_zero_of_isZero {M : X.Modules} (h : IsZero M) (b : ℕ) :
     eulerCharBelow k X M b = 0 := by
   rw [eulerCharBelow_eq_of_subsingleton_cohomology k M (Nat.zero_le b)
     (fun i _ _ ↦ subsingleton_cohomology_of_isZero h i), eulerCharBelow_zero]

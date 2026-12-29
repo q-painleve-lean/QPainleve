@@ -8,13 +8,12 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Determinant
 public import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.EulerCharacteristic
 public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection.Cartier
-import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Zero
+public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Zero
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ConnectedComponents
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 import QPainleve.AlgebraicGeometry.LineBundle.EulerCharacteristic
 import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Dual
 import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
-import TauCeti.CategoryTheory.Monoidal.Closed.Basic
 
 /-!
 # The Euler pairing of a strictly perfect complex with a line on a curve
@@ -110,7 +109,7 @@ theorem eulerPairingBelow_shift (m : ℤ) (h' : isStrictlyPerfect X (K⟦m⟧))
   rw [Equiv.coe_addLeft, ht, Int.negOnePow_add, Int.negOnePow_neg, Units.val_mul, mul_assoc]
 
 /-- Pairing with a zero sheaf gives zero at every cutoff. -/
-theorem eulerPairingBelow_eq_zero_of_isZero (h : isStrictlyPerfect X K)
+@[simp] theorem eulerPairingBelow_eq_zero_of_isZero (h : isStrictlyPerfect X K)
     {M : X.Modules} (hM : IsZero M) (b : ℕ) : h.eulerPairingBelow k M b = 0 := by
   have hz (n : ℤ) : eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b = 0 :=
     eulerCharBelow_eq_zero_of_isZero k ((tensorLeft (h.term n).dual.obj).map_isZero hM) b
