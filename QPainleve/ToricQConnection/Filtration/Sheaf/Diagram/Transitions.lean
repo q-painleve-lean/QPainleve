@@ -46,11 +46,25 @@ local notation "P" => E.filtered w d e
 @[simp] theorem filtered_map_toFunctor (f : X ⟶ Y) :
     ((P).map f.op.toLoc).toFunctor = E.baseChange w d e f := by rfl
 
+/-- The module action is obtained by reindexing along the algebra family. -/
+@[simp↓] theorem baseChange_module (f : X ⟶ Y) (M : F Y) :
+    ((E.baseChange w d e f).obj M).obj.W = (A.reindex f.op.toLoc).obj M.obj.W := by
+  exact A.labelledMap_obj_W f.op.toLoc M.obj
+
 /-- Each step after base change is the image of the pullback of that step. -/
 @[simp] theorem baseChange_step (f : X ⟶ Y) (M : F Y) (i : I) (n : ℤ) :
     ((E.baseChange w d e f).obj M).obj.step i n = pulled (S.map f) (M.obj.step i n) := by
-  exact Filtered.baseChange_step (S.map f) (algebraAtMap A f).hom (E.transition f)
-    (E.transition_map f) (E.map_q f) (E.map_section f) M i n
+  exact Filtered.baseChange_step (w := w) (d := d) (e := e) (S.map f) (algebraAtMap A f).hom
+    (E.transition f) (E.transition_map f) (E.map_q f) (E.map_section f) M i n
+
+/-- Scalar transport in the filtered presentation. The general simp rule is indexed
+by `labelledPropertyAt`, whereas these scalar actions are indexed by `filteredAt`. -/
+@[simp] theorem mapAut_labelledScalars (f : X ⟶ Y) (V : F Y)
+    (u : Γ(S.obj Y, ⊤)ˣ) :
+    (E.baseChange w d e f).mapAut V (labelledScalars _ V u) =
+      labelledScalars _ ((E.baseChange w d e f).obj V)
+        (Units.map (S.map f).appTop.hom.toMonoidHom u) :=
+  Filtration.mapAut_labelledScalars («P» := E.property w d e) f V u
 
 /-- The identity comparison is induced by the comparison on sheaves. -/
 @[simp] theorem filtered_mapId_hom (M : F X) :

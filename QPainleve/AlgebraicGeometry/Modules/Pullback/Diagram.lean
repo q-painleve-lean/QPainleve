@@ -35,6 +35,12 @@ instance (X : LocallyDiscrete Cᵒᵖ) : Limits.HasImages ((overDiagram S).obj X
 instance (X : LocallyDiscrete Cᵒᵖ) : Limits.HasEqualizers ((overDiagram S).obj X) :=
   inferInstanceAs (Limits.HasEqualizers (S.obj X.as.unop).Modules)
 
+instance (X : LocallyDiscrete Cᵒᵖ) : WellPowered.{u} ((overDiagram S).obj X) :=
+  inferInstanceAs (WellPowered.{u} (S.obj X.as.unop).Modules)
+
+instance (X : LocallyDiscrete Cᵒᵖ) : Limits.HasWidePullbacks.{u} ((overDiagram S).obj X) :=
+  inferInstanceAs (Limits.HasWidePullbacks.{u} (S.obj X.as.unop).Modules)
+
 instance {X Y : LocallyDiscrete Cᵒᵖ} (f : X ⟶ Y) :
     ((overDiagram S).map f).toFunctor.PreservesEpimorphisms :=
   inferInstanceAs (pullback (S.map f.as.unop)).PreservesEpimorphisms
