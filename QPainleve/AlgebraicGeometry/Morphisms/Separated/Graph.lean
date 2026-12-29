@@ -40,13 +40,19 @@ instance isClosedImmersion_graph [IsSeparated f] (T : Over X) :
 instance isImmersion_graph (T : Over X) : IsImmersion ((graph f).app T) :=
   ((graph f).app T).isImmersion_of_comp_eq_id (graph_app_fst f T)
 
+/-- A relative point has affine graph if the diagonal is affine. -/
+instance isAffineHom_graphSection [IsAffineHom (Limits.pullback.diagonal f)]
+    {T : Over S} (a : T ⟶ Over.mk f) : IsAffineHom (graphSection a) := by
+  have := IsAffineHom.diagonal_of_isPullback (IsPullback.of_hasPullback T.hom f).flip
+  have : IsAffineHom (graphSection a ≫ Limits.pullback.fst T.hom f) := by
+    rw [graphSection_fst]
+    exact inferInstanceAs (IsAffineHom (𝟙 (show Scheme.{u} from T.left)))
+  exact IsAffineHom.of_comp_of_affine_diagonal _ (Limits.pullback.fst T.hom f)
+
 /-- A graph is affine when the diagonal of the family is affine. -/
 instance isAffineHom_graph [IsAffineHom (Limits.pullback.diagonal f)] (T : Over X) :
     IsAffineHom ((graph f).app T) := by
-  have := IsAffineHom.diagonal_of_isPullback (IsPullback.of_hasPullback (T.hom ≫ f) f).flip
-  have : IsAffineHom ((graph f).app T ≫ Limits.pullback.fst (T.hom ≫ f) f) := by
-    rw [graph_app_fst]
-    exact inferInstanceAs (IsAffineHom (𝟙 (show Scheme.{u} from T.left)))
-  exact IsAffineHom.of_comp_of_affine_diagonal _ (Limits.pullback.fst (T.hom ≫ f) f)
+  rw [graph_app]
+  infer_instance
 
 end CategoryTheory.Over
