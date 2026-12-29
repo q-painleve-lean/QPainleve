@@ -7,7 +7,7 @@ module
 
 public import QPainleve.RingTheory.LocalRing.Cotangent
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
-public import QPainleve.AlgebraicGeometry.ResidueDegree
+public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
 import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
 import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
@@ -41,7 +41,7 @@ theorem finrank_stalk_quotient_maximalIdeal_sq_of_isClosed {k : Type u} [Field k
   have : IsRegular X := IsRegular.of_smooth f
   have : IsRegularLocalRing R := IsRegular.isRegularLocalRing_stalk x
   have hr : Module.finrank k (ResidueField R) = 1 :=
-    (finrank_residueField_stalk_eq_residueDegree k x).trans
+    (X.residueDegree_over_eq_finrank (k := k) x).symm.trans
       (f.residueDegree_eq_one_of_isClosed hx)
   have : Module.Finite k (ResidueField R) := Module.finite_of_finrank_pos (hr.symm ▸ Nat.one_pos)
   have : Module.Finite k (R ⧸ maximalIdeal R ^ 2) := finite_quotient_maximalIdeal_sq k R

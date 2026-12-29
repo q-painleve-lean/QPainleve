@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Generation
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.ClosedSubscheme
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Tensor
-public import QPainleve.AlgebraicGeometry.ResidueDegree
+public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
 
 /-!
 # Rank of point evaluation on a closed subscheme
@@ -81,7 +81,8 @@ theorem surjective_residueExtEvaluation_and_finrank
     {η : Ext.{u} κ (of R R) d} (hη : η ≠ 0) :
     Function.Surjective (residueExtEvaluation k p M η) ∧
     Module.finrank k (residueExt k p M d) = (if p ∈ I.support then 1 else 0) := by
-  have hκ := (finrank_residueField_stalk_eq_residueDegree k p).trans hr
+  have hκ : Module.finrank k (ResidueField R) = 1 :=
+    (X.residueDegree_over_eq_finrank (k := k) p).symm.trans hr
   have hv : Function.Surjective (X.Γevaluation p) := by
     intro x
     obtain ⟨c, rfl⟩ := (X.algebraMap_residueField_surjective_iff k p).mpr
