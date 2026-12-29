@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Euler
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Flag
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 
 /-! # The exceptional twist at a repeated geometric point
 
@@ -29,7 +28,7 @@ namespace TauCeti.AlgebraicGeometry.BlowupTower
 variable {B X : Scheme.{u}} (i : B ⟶ X) [IsClosedImmersion i] {n m : ℕ}
     (J : Fin n → {I : B.IdealSheafData // I.IsEffectiveCartier})
     (σ : Fin (m + 1) ↪o Fin n) (k : Type u) [Field k] [IsAlgClosed k]
-    [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
+    [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
 /-- At repeated geometric centers the same exceptional flag simultaneously
@@ -61,7 +60,8 @@ theorem exists_exceptionalFlag_degree_alongBoundary
   have ht := isClosedPointTower_alongBoundary i J hJ
   have hr := ht.isRegularPointTower f
   have : M.1.IsProjectiveOver k := T.isProjectiveOver k
-  have : IsIntegral M.1 := ht.isIntegral f
+  obtain ⟨p, -, -⟩ := hJ (σ 0)
+  have : Nonempty M.1 := ⟨M.2.boundaryι p⟩
   have : SmoothOfRelativeDimension 2 (M.1 ↘ Spec (.of k)) := ht.smoothOfRelativeDimension f
   have hd := topologicalKrullDim_eq_of_smoothOfRelativeDimension (M.1 ↘ Spec (.of k)) (n := 2)
   obtain ⟨E, h, hres, hdisj⟩ := exists_isExceptionalFlag_alongBoundary σ i J he
@@ -71,13 +71,10 @@ theorem exists_exceptionalFlag_degree_alongBoundary
       Chow.classIntersectionNumber k M.1 L (T.exceptionalClass (σ j)) -
         (hr.centreResidueDegree k (σ j) : ℤ) = d - 1 := by
     rw [hL, hr.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one]
-  have hi := h.intersectionNumber_residual_mul_exceptionalTail k hr hd.le L hnum l
+  have hi := h.intersectionNumber_residual_mul_exceptionalTail k hr hd.le L le_rfl hnum l
   refine ⟨?_, hi, ?_⟩
-  · have : (E l).subscheme.IsProjectiveOver k :=
-      Scheme.IsProjectiveOver.of_isClosedImmersion k (E l).subschemeι
-    exact (hr.eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber k
-      (h.cartier l) ((h.cartier l).topologicalKrullDim_subscheme_le (d := 1) hd.le)
-      (σ.monotone (Fin.zero_le l)) (h.class_eq l) L).trans (hL l)
+  · exact (h.eulerCharBelow_total_mul_exceptionalTail k hr hd.le L l
+      (σ.monotone (Fin.zero_le l))).trans (hL l)
   · rw [h.eulerCharBelow_residual_eq_intersectionNumber_add k hr hd.le, hi,
       hr.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one]
     split <;> simp
