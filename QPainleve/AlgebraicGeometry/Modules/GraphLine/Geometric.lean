@@ -5,27 +5,76 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.LineBundle.Monoidal
-public import TauCeti.AlgebraicGeometry.ResidueField
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Detection
+public import QPainleve.AlgebraicGeometry.VectorBundle.Field
+import QPainleve.AlgebraicGeometry.Modules.Pushforward.FiniteSupport.Criterion
+import QPainleve.AlgebraicGeometry.Modules.StalkSupport.GeometricFiber
 
-/-! # The geometric graph-line condition -/
+/-! # The geometric and numerical criteria for graph lines
+
+Over an arbitrary base, proper support and flatness suffice to turn
+geometric graph presentations into a single graph over the original
+scheme. The geometric tests can also be expressed without sections,
+using finiteness of the support and dimension one of global sections.
+-/
 
 public section
 
 open CategoryTheory TauCeti.AlgebraicGeometry
+open AlgebraicGeometry.Scheme.Modules
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Modules
+namespace AlgebraicGeometry.Scheme.Hom
 
-variable {X S : Scheme.{u}} (M : X.Modules) (f : X ⟶ S)
+variable {X S : Scheme.{u}} (f : X ⟶ S) (M : Core X.Modules)
 
-/-- Each geometric fibre is a line on a section of the fibre projection.
-No choices of sections are part of the family. -/
-abbrev HasGeometricGraphLines : Prop :=
-  ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
-    ∃ (σ : SplitEpi (Limits.pullback.snd f g)) (L : InvertibleSheaf (Spec (.of K))),
-      Nonempty ((pullback (Limits.pullback.fst f g)).obj M ≅
-        (pushforward σ.section_).obj L.obj)
+/-- Recognition on geometric fibres. All the finiteness, properness and
+flatness conditions here are necessary, including for nonseparated `f`. -/
+theorem graphLineProperty_iff_geometric :
+    f.graphLineProperty M ↔
+      ∃ (_ : M.of.IsQuasicoherent)
+        (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M.of, U)),
+        IsProper ((M.of.annihilator hM).subschemeι ≫ f) ∧ M.of.IsFlatOver f ∧
+        ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
+          (Limits.pullback.snd f g).graphLineProperty
+            ((pullback (Limits.pullback.fst f g)).core.obj M) := by
+  constructor
+  · intro h
+    obtain ⟨hQ, hM, -⟩ := (f.graphLineProperty_iff M).mp h
+    have := h.isIso_support hM
+    exact ⟨hQ, hM, inferInstance, h.isFlatOver,
+      fun _ _ _ g ↦ (IsPullback.of_hasPullback f g).graphLineProperty_pullback h⟩
+  rintro ⟨hQ, hM, hp, hf, h⟩
+  apply f.graphLineProperty_of_flat_of_exists M hM hf
+  intro s
+  let g := S.fromSpecAlgebraicClosure s
+  exact ⟨_, _, g, _, _, ⟨default, S.fromSpecAlgebraicClosure_apply s _⟩,
+    IsPullback.of_hasPullback f g, h _ g⟩
 
-end AlgebraicGeometry.Scheme.Modules
+/-- A numerical version of the fibre test. On a finite set of points
+it suffices that the space of sections have dimension one. In particular
+one does not have to identify the point, its residue field, or a basis. -/
+theorem graphLineProperty_iff_geometric_finrank [M.of.IsQuasicoherent]
+    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M.of, U))
+    [IsProper ((M.of.annihilator hM).subschemeι ≫ f)] :
+    f.graphLineProperty M ↔ M.of.IsFlatOver f ∧
+      ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
+        ((pullback (Limits.pullback.fst f g)).obj M.of).stalkSupport.Finite ∧
+          Module.finrank K (moduleSpecΓFunctor.obj ((pushforward (Limits.pullback.snd f g)).obj
+            ((pullback (Limits.pullback.fst f g)).obj M.of))) = 1 := by
+  constructor
+  · intro h
+    have := h.isIso_support hM
+    refine ⟨h.isFlatOver, fun K _ _ g ↦ ⟨(M.of.isFinite_annihilator_comp_iff_geometric f hM).mp
+      inferInstance K g, (isInvertible_iff_finrank_eq_one _).mp ?_⟩⟩
+    exact ((IsPullback.of_hasPullback f g).graphLineProperty_pullback h).isInvertible_pushforward
+  rintro ⟨hf, h⟩
+  have := (M.of.isFinite_annihilator_comp_iff_geometric f hM).mpr fun K _ _ g ↦ (h K g).1
+  refine (f.graphLineProperty_iff M).mpr ⟨inferInstance, hM, inferInstance, ?_⟩
+  rw [← isVectorBundleOfRank_one, isVectorBundleOfRank_pushforward_iff f M.of hM]
+  refine ⟨hf, fun K _ _ g ↦ ?_⟩
+  rw [isVectorBundleOfRank_one, isInvertible_iff_finrank_eq_one]
+  exact (h K g).2
+
+end AlgebraicGeometry.Scheme.Hom

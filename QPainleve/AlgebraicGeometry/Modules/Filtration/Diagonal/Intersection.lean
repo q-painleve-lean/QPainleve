@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Criterion
-import QPainleve.AlgebraicGeometry.VectorBundle.Affine
+import QPainleve.AlgebraicGeometry.VectorBundle.Field
 import QPainleve.Algebra.Category.ModuleCat.Functor.Intersection
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Intersection
 import TauCeti.Algebra.Module.LinearMap.Index
@@ -59,11 +59,9 @@ theorem HasDiagonalIndex.epi_iff_rank {r : ℕ}
       isVectorBundleOfRank (Spec (.of K)) r (⨅ i, P i (c i) : Subobject M) := by
   obtain ⟨hk, hq, hi⟩ := h.section_index ha c hg
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
-  have := isQuasicoherent_of_subsingleton_spec (R := .of K)
-    ((⨅ i, P i (c i) : Subobject M) : (Spec (.of K)).Modules)
   rw [epi_quotientDiagonal_iff_surjective,
-    isVectorBundleOfRank_iff_of_moduleSpecΓEquiv ((G).iInfLinearEquiv (fun i ↦ P i (c i))),
-    Module.finite_projective_rankAtStalk_iff_finrank, ← Submodule.intersectionStep_def (F) c,
+    isVectorBundleOfRank_iff_finrank_of_equiv ((G).iInfLinearEquiv (fun i ↦ P i (c i))),
+    ← Submodule.intersectionStep_def (F) c,
     and_iff_right hk, ← Submodule.filtrationDiagonal_def (F) c]
   rw [← hr] at hi
   constructor

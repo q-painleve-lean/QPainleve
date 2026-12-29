@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Geometric
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.GeometricFiber
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.FiniteSupport.Criterion
 import QPainleve.AlgebraicGeometry.Modules.Pushforward
 

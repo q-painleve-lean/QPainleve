@@ -38,6 +38,22 @@ theorem graphLineProperty_iff (M : Core X.Modules) : f.graphLineProperty M ↔
       IsAffineHom ((M.of.annihilator hM).subschemeι ≫ f) ∧
         SheafOfModules.isInvertible S ((pushforward f).obj M.of) := by rfl
 
+/-- The direct image recovers the line, without having to pick a section. -/
+theorem graphLineProperty.isInvertible_pushforward {f : X ⟶ S} {M : Core X.Modules}
+    (h : f.graphLineProperty M) :
+    SheafOfModules.isInvertible S ((pushforward f).obj M.of) := by
+  obtain ⟨_, _, _, hL⟩ := (f.graphLineProperty_iff M).mp h
+  exact hL
+
+/-- The affine support in the defining condition is automatically a
+section, including when the ambient morphism is not separated. -/
+theorem graphLineProperty.isIso_support {f : X ⟶ S} {M : Core X.Modules}
+    (h : f.graphLineProperty M) [M.of.IsQuasicoherent]
+    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M.of, U)) :
+    IsIso ((M.of.annihilator hM).subschemeι ≫ f) := by
+  obtain ⟨_, _, ha, hL⟩ := (f.graphLineProperty_iff M).mp h
+  exact f.isIso_support_of_invertible_pushforward M.of hM hL
+
 /-- The scheme structure of the support, defined from the sheaf itself. -/
 def graphLineIdeal (M : f.graphLineProperty.FullSubcategory) : X.IdealSheafData :=
   let h := (f.graphLineProperty_iff M.obj).mp M.property
