@@ -82,15 +82,18 @@ reconstructed character is the original one. -/
 def lineCharacterIso :
     M ≅ (restrictScalars (lineCharacter R M hM : A →+* R)).obj
       ((restrictScalars (algebraMap R A)).obj M) :=
-  (AddEquiv.toLinearEquiv (M := M)
-    (M₂ := ↑((restrictScalars ((lineCharacter R M hM) : A →+* R)).obj
-      ((restrictScalars (algebraMap R A)).obj M)))
-    (AddEquiv.refl M) fun a m ↦ (algebraMap_lineCharacter_smul R M hM a m).symm).toModuleIso
+  ((lineCharacter R M hM).toRingHom.restrictScalarsIsoOfAddEquiv
+    (Z := (restrictScalars (algebraMap R A)).obj M) (W := M)
+    (AddEquiv.refl M) (algebraMap_lineCharacter_smul R M hM)).symm
 
 @[simp] theorem lineCharacterIso_hom_apply (m : M) :
-    (lineCharacterIso R M hM).hom m = m := by rfl
+    (lineCharacterIso R M hM).hom m = m := by
+  erw [lineCharacterIso, Iso.symm_hom, RingHom.restrictScalarsIsoOfAddEquiv_inv_apply]
+  rfl
 
 @[simp] theorem lineCharacterIso_inv_apply (m : M) :
-    (lineCharacterIso R M hM).inv m = m := by rfl
+    (lineCharacterIso R M hM).inv m = m := by
+  erw [lineCharacterIso, Iso.symm_inv, RingHom.restrictScalarsIsoOfAddEquiv_hom_apply]
+  rfl
 
 end ModuleCat

@@ -9,6 +9,7 @@ public import QPainleve.Algebra.Category.ModuleCat.LineRepresentation.Presentati
 public import TauCeti.Algebra.Category.ModuleCat.Invertible
 public import TauCeti.CategoryTheory.Core
 public import QPainleve.CategoryTheory.Functor.UncurryDiscrete
+import TauCeti.Algebra.Algebra.Hom
 
 /-! # The groupoid of line representations of an algebra -/
 
@@ -48,10 +49,10 @@ instance lineRepresentation_faithful : (lineRepresentation R A).Faithful := by
 
 instance lineRepresentation_full : (lineRepresentation R A).Full := by
   have (χ : A →ₐ[R] R) : (restrictScalars.{u} (χ : A →+* R)).Full :=
-    χ.toRingHom.full_restrictScalars fun r ↦ ⟨algebraMap R A r, χ.commutes r⟩
+    χ.toRingHom.full_restrictScalars χ.augmentation_surjective
   unfold lineRepresentation
   rw [Functor.full_uncurry_discrete_iff]
-  exact fun χ ψ L N e ↦ eq_of_iso_restrictScalars_character χ ψ L.of.obj N.of.obj e.iso
+  exact fun χ ψ L N e ↦ eq_of_epi_restrictScalars_character χ ψ L.of.obj N.of.obj e.iso.hom
 
 /-- Essential image, computed without trivializing the line. -/
 theorem lineRepresentation_essImage_iff (M : Core (ModuleCat.{u} A)) :

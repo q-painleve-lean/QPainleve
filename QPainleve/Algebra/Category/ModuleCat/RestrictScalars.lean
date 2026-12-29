@@ -37,4 +37,19 @@ def restrictScalarsCharacterIso (χ : A →ₐ[R] R) :
       (Y := (restrictScalars (algebraMap R A)).obj ((restrictScalars (χ : A →+* R)).obj L))
       ((restrictScalarsCharacterIso R χ).inv.app L) x = x := by rfl
 
+variable {R} in
+/-- An epimorphism determines the character when the target is faithful. -/
+theorem eq_of_epi_restrictScalars_character (χ ψ : A →ₐ[R] R)
+    (L N : ModuleCat.{w} R) [FaithfulSMul R N]
+    (e : (restrictScalars (χ : A →+* R)).obj L ⟶ (restrictScalars (ψ : A →+* R)).obj N) [Epi e] :
+    χ = ψ := by
+  ext a
+  apply FaithfulSMul.eq_of_smul_eq_smul (α := N)
+  intro x
+  obtain ⟨y, rfl⟩ := (epi_iff_surjective e).mp inferInstance
+    (show (restrictScalars (ψ : A →+* R)).obj N from x)
+  have h := e.hom.map_smul (algebraMap R A (χ a)) y
+  simp only [restrictScalars.smul_def, AlgHom.coe_toRingHom, AlgHom.commutes] at h
+  exact h.symm.trans (e.hom.map_smul a y)
+
 end ModuleCat

@@ -28,19 +28,6 @@ theorem invertible_restrictScalars_character (χ : A →ₐ[R] R)
       ((restrictScalars (χ : A →+* R)).obj L)) :=
   Module.Invertible.congr (M := L) ((restrictScalarsCharacterIso R χ).app L).symm.toLinearEquiv
 
-/-- An isomorphism determines the character when the target is faithful. -/
-theorem eq_of_iso_restrictScalars_character (χ ψ : A →ₐ[R] R)
-    (L N : ModuleCat.{w} R) [FaithfulSMul R N]
-    (e : (restrictScalars (χ : A →+* R)).obj L ≅ (restrictScalars (ψ : A →+* R)).obj N) :
-    χ = ψ := by
-  ext a
-  apply FaithfulSMul.eq_of_smul_eq_smul (α := N)
-  intro x
-  obtain ⟨y, rfl⟩ := e.toLinearEquiv.surjective (show (restrictScalars (ψ : A →+* R)).obj N from x)
-  have h := e.hom.hom.map_smul (algebraMap R A (χ a)) y
-  simp only [restrictScalars.smul_def, AlgHom.coe_toRingHom, AlgHom.commutes] at h
-  exact h.symm.trans (e.hom.hom.map_smul a y)
-
 /-- An algebra module is invertible over the base if and only if it
 is a line with the action given by a character. -/
 theorem invertible_restrictScalars_iff_exists (R : Type u) [CommRing R]
@@ -67,6 +54,6 @@ theorem invertible_restrictScalars_iff_existsUnique (R : Type u) [CommRing R]
   rintro ⟨χ, L, hL, ⟨e⟩⟩
   refine ⟨χ, ⟨L, hL, ⟨e⟩⟩, ?_⟩
   rintro ψ ⟨N, _, ⟨a⟩⟩
-  exact eq_of_iso_restrictScalars_character ψ χ N L (a.symm ≪≫ e)
+  exact eq_of_epi_restrictScalars_character ψ χ N L (a.symm ≪≫ e).hom
 
 end ModuleCat

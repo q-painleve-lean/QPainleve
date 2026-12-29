@@ -50,7 +50,7 @@ theorem invertible_restrictScalars_homology_of_lineRepresentationProperty (K : D
   ((lineRepresentationProperty_iff_homology R A j K.obj).mp K.property).2
 
 /-- The first coordinate is the action of the algebra on homology. -/
-theorem lineRepresentationEquiv_inverse_fst (K : D) :
+@[simp] theorem lineRepresentationEquiv_inverse_fst (K : D) :
     ((E).inverse.obj K).1.as = lineCharacter R ((H).obj K.obj.of)
       (invertible_restrictScalars_homology_of_lineRepresentationProperty R A j K) := by
   let p := (E).inverse.obj K
