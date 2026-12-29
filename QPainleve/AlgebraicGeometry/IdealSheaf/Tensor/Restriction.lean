@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
-
-import QPainleve.AlgebraicGeometry.Modules.Pullback.Adjunction
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Sequence
 
 /-! # Restriction to nested closed subschemes on global sections -/
 
@@ -27,21 +26,6 @@ variable {I J : X.IdealSheafData} (h : I ≤ J) (M : X.Modules)
 
 local notation "F" => inclusion h
 local notation "e" => inclusion_subschemeι h
-
-private theorem tensorRestriction_unit :
-    (M ◁ pushforwardSubschemeMap h) ≫ J.tensorPushforwardSubschemeHom M ≫
-      (pushforward J.subschemeι).map
-        ((pullbackCongr e).inv.app M ≫ (pullbackComp F I.subschemeι).inv.app M) ≫
-      (pushforwardCongr e).inv.app _ =
-    I.tensorPushforwardSubschemeHom M ≫
-      (pushforward I.subschemeι).map
-        ((pullbackPushforwardAdjunction F).unit.app ((pullback I.subschemeι).obj M)) ≫
-      (pushforwardComp F I.subschemeι).hom.app _ := by
-  have : Epi (M ◁ I.toPushforwardSubscheme) := by infer_instance
-  rw [← cancel_epi ((ρ_ M).inv ≫ M ◁ I.toPushforwardSubscheme)]
-  simp only [Category.assoc, ← MonoidalCategory.whiskerLeft_comp_assoc,
-    toPushforwardSubscheme_pushforwardSubschemeMap, tensorPushforwardSubschemeHom_unit_assoc]
-  exact unit_comp_pushforward_map_pullbackComp_inv_app_of_eq F I.subschemeι e M
 
 variable (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
 
@@ -73,17 +57,16 @@ theorem tensorRestrictionSection_zero (I : X.IdealSheafData) :
 /-- Tensor restriction on degree-zero classes pulls sections back along the inclusion. -/
 theorem tensorRestrictionSection_map (x : Cohomology (M ⊗ I.pushforwardSubscheme) 0) :
     (((pullbackCongr e).inv.app M ≫ (pullbackComp F I.subschemeι).inv.app M).app ⊤)
-      (tensorRestrictionSection M J (tensorRestrictionMap k M h x)) =
+      (tensorRestrictionSection M J
+        ((cohomologyFunctor X 0).map (M ◁ pushforwardSubschemeMap h) x)) =
     (F).pullbackSectionsLE ((pullback I.subschemeι).obj M) ⊤ ⊤ (by simp)
       (tensorRestrictionSection M I x) := by
   have eq := congrArg (fun φ ↦ φ.app ⊤ (cohomologyZeroEquiv _ x)) (tensorRestriction_unit h M)
   simp only [Modules.Hom.comp_app, ConcreteCategory.comp_apply, pushforward_map_app,
     pushforwardComp_hom_app_app, pushforwardCongr_inv_app_app] at eq
-  have hx := cohomologyZeroBaseLinearEquiv_naturality k X (M ◁ pushforwardSubschemeMap h) x
-  rw [cohomologyZeroBaseLinearEquiv_apply, cohomologyZeroBaseLinearEquiv_apply] at hx
-  rw [tensorRestrictionSection_def, tensorRestrictionMap_def, Scheme.Hom.pullbackSectionsLE_top,
+  erw [tensorRestrictionSection_def M J, cohomologyZeroEquiv_naturality,
+    tensorRestrictionSection_def M I, Scheme.Hom.pullbackSectionsLE_top,
     Scheme.Hom.pullbackSections_apply]
-  erw [hx]
   erw [eqToHom_refl, op_id, CategoryTheory.Functor.map_id, Category.comp_id, Category.comp_id] at eq
   rw [Modules.Hom.comp_app]
   exact eq
@@ -95,6 +78,34 @@ theorem bijective_tensorRestrictionSection (I : X.IdealSheafData)
   have := I.isIso_tensorPushforwardSubschemeHom E
   exact (ConcreteCategory.bijective_of_isIso
     ((I.tensorPushforwardSubschemeHom E.obj).app ⊤)).comp (cohomologyZeroEquiv _).bijective
+
+/-- The base-linear comparison between degree-zero tensor classes and actual sections. -/
+def tensorRestrictionSectionLinearMap (I : X.IdealSheafData) :
+    Cohomology (M ⊗ I.pushforwardSubscheme) 0 →ₗ[k] Γ((pullback I.subschemeι).obj M, ⊤) :=
+  (pushforwardGlobalSectionsBaseLinearEquiv k I.subschemeι _).toLinearMap ∘ₗ
+    (cohomologyZeroBaseLinearEquiv k X _).toLinearMap ∘ₗ
+      cohomologyMapBaseLinear k X (I.tensorPushforwardSubschemeHom M) 0
+
+@[simp] theorem tensorRestrictionSectionLinearMap_apply (I : X.IdealSheafData)
+    (x : Cohomology (M ⊗ I.pushforwardSubscheme) 0) :
+    tensorRestrictionSectionLinearMap M k I x = tensorRestrictionSection M I x := by
+  rw [tensorRestrictionSectionLinearMap, LinearMap.comp_apply, LinearMap.comp_apply,
+    LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
+    cohomologyZeroBaseLinearEquiv_naturality,
+    cohomologyZeroBaseLinearEquiv_apply, tensorRestrictionSection_def]
+  exact pushforwardGlobalSectionsBaseLinearEquiv_apply k I.subschemeι _ _
+
+/-- For finite locally free coefficients the comparison is a linear equivalence. -/
+def tensorRestrictionSectionLinearEquiv (I : X.IdealSheafData) (E : FiniteLocallyFreeSheaf X) :
+    Cohomology (E.obj ⊗ I.pushforwardSubscheme) 0 ≃ₗ[k] Γ((pullback I.subschemeι).obj E.obj, ⊤) :=
+  LinearEquiv.ofBijective (tensorRestrictionSectionLinearMap E.obj k I) (by
+    simpa only [Function.Bijective, Function.Injective, Function.Surjective,
+      tensorRestrictionSectionLinearMap_apply] using bijective_tensorRestrictionSection I E)
+
+@[simp] theorem tensorRestrictionSectionLinearEquiv_apply (I : X.IdealSheafData)
+    (E : FiniteLocallyFreeSheaf X) (x : Cohomology (E.obj ⊗ I.pushforwardSubscheme) 0) :
+    tensorRestrictionSectionLinearEquiv k I E x = tensorRestrictionSection E.obj I x :=
+  tensorRestrictionSectionLinearMap_apply E.obj k I x
 
 /-- A vector bundle has surjective tensor restriction exactly when every section on the
 smaller subscheme lifts along the inclusion. -/
@@ -109,7 +120,8 @@ theorem surjective_tensorRestrictionMap_iff_pullbackSectionsLE
     (bijective_tensorRestrictionSection J E)
   rw [← Function.Surjective.of_comp_iff' hc, ← Function.Surjective.of_comp_iff _
     (bijective_tensorRestrictionSection I E).surjective]
-  exact iff_of_eq <| congrArg Function.Surjective
-    (funext (tensorRestrictionSection_map h E.obj k))
+  refine iff_of_eq (congrArg Function.Surjective (funext fun x ↦ ?_))
+  simp only [Function.comp_apply, tensorRestrictionMap_def, cohomologyMapBaseLinear_apply]
+  exact tensorRestrictionSection_map h E.obj x
 
 end AlgebraicGeometry.Scheme.IdealSheafData

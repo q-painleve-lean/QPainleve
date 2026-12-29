@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.Biproduct
 public import TauCeti.AlgebraicGeometry.IdealSheaf.MayerVietoris
+public import TauCeti.Algebra.Module.LinearMap.Pullback
 
 import QPainleve.AlgebraicGeometry.Cohomology.Module.Base
 import TauCeti.Algebra.Exact.Basic
@@ -75,6 +76,14 @@ theorem tensorRestrictionMap_comp_apply (h : I ≤ J) (h' : J ≤ P)
       tensorRestrictionMap k E (h.trans h') x := by
   rw [← LinearMap.comp_apply, tensorRestrictionMap_comp]
 
+/-- Restriction commutes with the maps on sections induced by a change of coefficients. -/
+theorem tensorRestrictionMap_naturality {M N : X.Modules} (a : M ⟶ N) (h : I ≤ J) :
+    cohomologyMapBaseLinear k X (a ▷ J.pushforwardSubscheme) 0 ∘ₗ tensorRestrictionMap k M h =
+      tensorRestrictionMap k N h ∘ₗ cohomologyMapBaseLinear k X (a ▷ I.pushforwardSubscheme) 0 := by
+  rw [tensorRestrictionMap, tensorRestrictionMap, ← cohomologyMapBaseLinear_comp,
+    ← cohomologyMapBaseLinear_comp]
+  exact congrArg (fun f ↦ cohomologyMapBaseLinear k X f 0) (whisker_exchange a _)
+
 variable {k E}
 
 local notation "T" => tensorLeft E
@@ -88,10 +97,7 @@ private theorem tensorBiprodEquiv_map_f
     cohomologyTensorBiprodLinearEquiv k E A B 0
         (cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).f) 0 z) =
       (res inf_le_left z, -res inf_le_right z) := by
-  erw [cohomologyTensorBiprodLinearEquiv_apply, mayerVietoris_f,
-    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
-    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
-    ← Functor.map_comp, ← Functor.map_comp, biprod.lift_fst, biprod.lift_snd,
+  erw [mayerVietoris_f, cohomologyTensorBiprodLinearEquiv_map_lift,
     Functor.map_neg, cohomologyMapBaseLinear_neg]
   rfl
 
@@ -100,14 +106,34 @@ private theorem map_g_tensorBiprodEquiv_symm
     cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).g) 0
       ((cohomologyTensorBiprodLinearEquiv k E A B 0).symm (x, -y)) =
         res le_sup_left x - res le_sup_right y := by
-  erw [cohomologyTensorBiprodLinearEquiv_symm_apply, mayerVietoris_g, map_add,
-    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
-    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
-    ← Functor.map_comp, ← Functor.map_comp, biprod.inl_desc, biprod.inr_desc]
-  simp only [map_neg, tensorRestrictionMap]
-  exact (sub_eq_add_neg _ _).symm
+  erw [mayerVietoris_g, cohomologyMapBaseLinear_map_desc_tensorBiprodLinearEquiv_symm,
+    map_neg, sub_eq_add_neg]
+  rfl
 
 variable [PreservesFiniteLimits (tensorLeft E)]
+
+/-- A pair of sections on the pieces comes from the union precisely when
+the difference of their restrictions to the intersection vanishes. -/
+theorem exact_tensorRestrictionMap :
+    Function.Exact ((res (inf_le_left : I ⊓ J ≤ I)).prod (res inf_le_right))
+      ((res (le_sup_left : I ≤ I ⊔ J)).coprod (-res le_sup_right)) := by
+  have hs := (shortExact_mayerVietoris I J).map_of_exact T
+  let e := cohomologyTensorBiprodLinearEquiv k E A B 0
+  let e' := e.trans ((LinearEquiv.refl k _).prodCongr (LinearEquiv.neg k))
+  refine Function.Exact.of_ladder_linearEquiv_of_exact
+    (e₁ := LinearEquiv.refl k _) (e₂ := e') (e₃ := LinearEquiv.refl k _) ?_ ?_
+    (exact_cohomologyMapBaseLinear_cohomologyMapBaseLinear k X hs 0)
+  · apply LinearMap.ext
+    intro z
+    change (res inf_le_left z, res inf_le_right z) = e' _
+    simp only [e', e, LinearEquiv.trans_apply, LinearEquiv.prodCongr_apply,
+      LinearEquiv.refl_apply, LinearEquiv.neg_apply]
+    erw [tensorBiprodEquiv_map_f, neg_neg]
+  · apply LinearMap.ext
+    intro z
+    obtain ⟨⟨x, y⟩, rfl⟩ := e'.symm.surjective z
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
+    exact (sub_eq_add_neg _ _).symm.trans (map_g_tensorBiprodEquiv_symm x y).symm
 
 /-- Two sections on a scheme-theoretic union are equal if they agree on both pieces. -/
 theorem tensorRestrictionMap_ext
@@ -124,31 +150,59 @@ theorem tensorRestrictionMap_ext
     ((tensorBiprodEquiv_map_f x).trans ((Prod.ext h₁ (congrArg Neg.neg h₂)).trans
       (tensorBiprodEquiv_map_f y).symm)))
 
+/-- The two restrictions together determine a section of the union. -/
+theorem injective_prod_tensorRestrictionMap :
+    Injective ((res (inf_le_left : I ⊓ J ≤ I)).prod (res inf_le_right)) :=
+  fun _ _ h ↦ tensorRestrictionMap_ext (k := k) (congrArg Prod.fst h) (congrArg Prod.snd h)
+
+/-- The sections of the union form the module pullback of the two restrictions. -/
+def tensorRestrictionPullbackEquiv :
+    Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0 ≃ₗ[k]
+      (res (le_sup_left : I ≤ I ⊔ J)).pullback (res le_sup_right) := by
+  have he := exact_tensorRestrictionMap (k := k) (E := E) (I := I) (J := J)
+  refine (he.linearEquivOfInjective injective_prod_tensorRestrictionMap).trans
+    (LinearEquiv.ofEq _ _ ?_)
+  rw [LinearMap.pullback_eq_ker_sub]
+  congr 1
+  apply LinearMap.ext
+  intro x
+  simp [sub_eq_add_neg]
+
+@[simp] theorem coe_tensorRestrictionPullbackEquiv_apply
+    (z : Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0) :
+    (tensorRestrictionPullbackEquiv (k := k) (E := E) (I := I) (J := J) z :
+      Cohomology (E ⊗ A) 0 × Cohomology (E ⊗ B) 0) =
+      (res inf_le_left z, res inf_le_right z) := by
+  simp only [tensorRestrictionPullbackEquiv, LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply]
+  exact Function.Exact.coe_linearEquivOfInjective_apply _ _ _
+
+@[simp] theorem tensorRestrictionPullbackEquiv_symm_apply
+    (x : (res (le_sup_left : I ≤ I ⊔ J)).pullback (res le_sup_right)) :
+    let z := tensorRestrictionPullbackEquiv.symm x
+    (res inf_le_left z, res inf_le_right z) = x.val := by
+  dsimp only
+  rw [← coe_tensorRestrictionPullbackEquiv_apply, LinearEquiv.apply_symm_apply]
+
 /-- Existence of a section on a union with prescribed compatible restrictions. -/
 theorem exists_tensorRestrictionMap_eq
     (x : Cohomology (E ⊗ A) 0) (y : Cohomology (E ⊗ B) 0)
     (h : res le_sup_left x = res le_sup_right y) :
     ∃ z : Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0,
       res inf_le_left z = x ∧ res inf_le_right z = y := by
-  have hs := (shortExact_mayerVietoris I J).map_of_exact T
-  let w := (cohomologyTensorBiprodLinearEquiv k E A B 0).symm (x, -y)
-  have hw : cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).g) 0 w = 0 :=
-    (map_g_tensorBiprodEquiv_symm x y).trans (sub_eq_zero.mpr h)
-  obtain ⟨z, hz⟩ := (exact_cohomologyMapBaseLinear_cohomologyMapBaseLinear k X hs 0 w).mp hw
-  have he := congrArg (cohomologyTensorBiprodLinearEquiv k E A B 0) hz
-  unfold w at he
-  erw [tensorBiprodEquiv_map_f, LinearEquiv.apply_symm_apply, Prod.mk.injEq, neg_inj] at he
-  exact ⟨z, he⟩
+  obtain ⟨z, hz⟩ := (tensorRestrictionPullbackEquiv (k := k) (E := E) (I := I) (J := J)).surjective
+    ⟨(x, y), LinearMap.mem_pullback_iff.mpr h⟩
+  refine ⟨z, Prod.mk.inj ?_⟩
+  simpa only [coe_tensorRestrictionPullbackEquiv_apply] using congrArg Subtype.val hz
 
 /-- If every section on the intersection comes from the second piece, every section on the
 first piece extends to the union. -/
 theorem surjective_tensorRestrictionMap_inf_le_left
     (h : Function.Surjective (res (le_sup_right : J ≤ I ⊔ J))) :
     Function.Surjective (res (inf_le_left : I ⊓ J ≤ I)) := by
-  intro x
-  obtain ⟨y, hy⟩ := h (res le_sup_left x)
-  obtain ⟨z, hz, -⟩ := exists_tensorRestrictionMap_eq x y hy.symm
-  exact ⟨z, hz⟩
+  have hs := (LinearMap.surjective_pullbackFst_of_surjective
+    (f := res (le_sup_left : I ≤ I ⊔ J)) h).comp tensorRestrictionPullbackEquiv.surjective
+  simpa only [Function.comp_def, LinearMap.pullbackFst_apply,
+    coe_tensorRestrictionPullbackEquiv_apply] using hs
 
 omit [X.Over (Spec (.of k))] in
 /-- Dimensions of sections add on a union after subtracting the dimension on the
@@ -163,23 +217,8 @@ theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_inf_add
       Module.finrank K (Cohomology (E ⊗ (I ⊔ J).pushforwardSubscheme) 0) =
       Module.finrank K (Cohomology (E ⊗ A) 0) +
       Module.finrank K (Cohomology (E ⊗ B) 0) := by
-  let f := (tensorRestrictionMap K E (inf_le_left : I ⊓ J ≤ I)).prod
-    (tensorRestrictionMap K E (inf_le_right : I ⊓ J ≤ J))
-  let g := (tensorRestrictionMap K E (le_sup_left : I ≤ I ⊔ J)).coprod
-    (-tensorRestrictionMap K E (le_sup_right : J ≤ I ⊔ J))
-  have hi : Function.Injective f := fun _ _ he ↦
-    tensorRestrictionMap_ext (k := K) (congrArg Prod.fst he) (congrArg Prod.snd he)
-  have he : Function.Exact f g := by
-    rintro ⟨x, y⟩
-    simp only [g, LinearMap.coprod_apply, LinearMap.neg_apply, ← sub_eq_add_neg, sub_eq_zero]
-    constructor
-    · intro he
-      obtain ⟨z, hx, hy⟩ := exists_tensorRestrictionMap_eq x y he
-      exact ⟨z, Prod.ext hx hy⟩
-    · rintro ⟨z, hz⟩
-      rw [← show _ = x from congrArg Prod.fst hz, ← show _ = y from congrArg Prod.snd hz]
-      simp only [f, LinearMap.prod_apply, Function.prod, tensorRestrictionMap_comp_apply]
-  rw [(he.linearEquivOfInjective hi).finrank_eq]
+  have he := exact_tensorRestrictionMap (k := K) (E := E) (I := I) (J := J)
+  rw [(he.linearEquivOfInjective injective_prod_tensorRestrictionMap).finrank_eq]
   exact LinearMap.finrank_ker_coprod_neg_add h
 
 /-- A section on a union is determined by the first piece exactly when sections
@@ -221,10 +260,10 @@ second piece extends to the union. -/
 theorem surjective_tensorRestrictionMap_inf_le_right
     (h : Function.Surjective (res (le_sup_left : I ≤ I ⊔ J))) :
     Function.Surjective (res (inf_le_right : I ⊓ J ≤ J)) := by
-  intro y
-  obtain ⟨x, hx⟩ := h (res le_sup_right y)
-  obtain ⟨z, -, hz⟩ := exists_tensorRestrictionMap_eq x y hx
-  exact ⟨z, hz⟩
+  have hs := (LinearMap.surjective_pullbackSnd_of_surjective
+    (g := res (le_sup_right : J ≤ I ⊔ J)) h).comp tensorRestrictionPullbackEquiv.surjective
+  simpa only [Function.comp_def, LinearMap.pullbackSnd_apply,
+    coe_tensorRestrictionPullbackEquiv_apply] using hs
 
 /-- Unique extension from the second piece when sections on the first piece
 are determined bijectively by their restriction to the intersection. -/

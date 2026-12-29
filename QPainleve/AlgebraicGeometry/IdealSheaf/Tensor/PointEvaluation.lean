@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Restriction
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
 
+import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
 import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
 import TauCeti.AlgebraicGeometry.IdealSheaf.Product
 import TauCeti.AlgebraicGeometry.LineBundle.Affine.Basic
@@ -74,7 +75,12 @@ theorem surjective_tensorRestrictionMap_of_isGloballyGenerated
   obtain ⟨s, hs⟩ := InvertibleSheaf.isGloballyGenerated_iff.mp hL (inclusion h y)
   obtain ⟨x, hx⟩ := (bijective_tensorRestrictionSection I
     ((InvertibleSheaf.toFiniteLocallyFree X).obj L)).surjective s
-  have ht := tensorRestrictionSection_map h L.obj k x
+  have ht := tensorRestrictionSection_map h L.obj x
+  have heval : tensorRestrictionMap k L.obj h x =
+      (cohomologyFunctor X 0).map (L.obj ◁ pushforwardSubschemeMap h) x := by
+    rw [tensorRestrictionMap_def, cohomologyMapBaseLinear_apply]
+    rfl
+  rw [← heval] at ht
   change tensorRestrictionSection L.obj I x = _ at hx
   rw [hx, he, LinearMap.zero_apply, tensorRestrictionSection_zero, map_zero] at ht
   change y ∈ (inclusion h) ⁻¹ᵁ ((Modules.pullback I.subschemeι).obj L.obj).nonvanishingLocus s at hs
@@ -82,14 +88,18 @@ theorem surjective_tensorRestrictionMap_of_isGloballyGenerated
     nonvanishingLocus_zero] at hs
   exact hs
 
+section
+
+variable {R : Type u} [CommRing R] [X.Over (Spec (.of R))]
+
 private theorem exists_nonvanishing_of_surjective_tensorRestrictionMap
-    (h : I ≤ J) (hs : Function.Surjective (tensorRestrictionMap k L.obj h))
+    (h : I ≤ J) (hs : Function.Surjective (tensorRestrictionMap R L.obj h))
     (hJ : ((InvertibleSheaf.pullback J.subschemeι).obj L).IsGloballyGenerated)
     (x : I.subscheme) (hx : I.subschemeι x ∈ J.support) :
     ∃ s, x ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus
       (U := ⊤) s := by
   let N := (InvertibleSheaf.pullback I.subschemeι).obj L
-  have hp := (surjective_tensorRestrictionMap_iff_pullbackSectionsLE h k
+  have hp := (surjective_tensorRestrictionMap_iff_pullbackSectionsLE h R
     ((InvertibleSheaf.toFiniteLocallyFree X).obj L)).mp hs
   have hg : ((InvertibleSheaf.pullback (inclusion h)).obj N).IsGloballyGenerated :=
     (InvertibleSheaf.isGloballyGenerated_iff_of_iso
@@ -105,11 +115,13 @@ private theorem exists_nonvanishing_of_surjective_tensorRestrictionMap
       N hp t
   exact ⟨s, show y ∈ (inclusion h) ⁻¹ᵁ N.obj.nonvanishingLocus s from hs.symm ▸ ht⟩
 
-/-- Global generation on both pieces implies global generation on the union when the
-scheme-theoretic intersection is a rational point. -/
-theorem isGloballyGenerated_pullback_inf_of_isIso [IsIso ((I ⊔ J).subscheme ↘ S)]
+/-- Sections generating both pieces also generate the union if each piece
+can extend every section on the intersection. -/
+theorem isGloballyGenerated_pullback_inf_of_surjective
     (hI : ((InvertibleSheaf.pullback I.subschemeι).obj L).IsGloballyGenerated)
-    (hJ : ((InvertibleSheaf.pullback J.subschemeι).obj L).IsGloballyGenerated) :
+    (hJ : ((InvertibleSheaf.pullback J.subschemeι).obj L).IsGloballyGenerated)
+    (hi : Function.Surjective (tensorRestrictionMap R L.obj (le_sup_left : I ≤ I ⊔ J)))
+    (hj : Function.Surjective (tensorRestrictionMap R L.obj (le_sup_right : J ≤ I ⊔ J))) :
     ((InvertibleSheaf.pullback (I ⊓ J).subschemeι).obj L).IsGloballyGenerated := by
   have : PreservesLimits (tensorLeft L.obj) :=
     SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
@@ -119,14 +131,22 @@ theorem isGloballyGenerated_pullback_inf_of_isIso [IsIso ((I ⊔ J).subscheme �
     (I ⊓ J).range_subschemeι.le ⟨x, rfl⟩
   rw [support_inf] at hx
   rcases hx with hx | hx
-  · have hs := surjective_tensorRestrictionMap_of_isGloballyGenerated
-      (k := k) (le_sup_right : J ≤ I ⊔ J) hJ
-    exact exists_nonvanishing_of_surjective_tensorRestrictionMap inf_le_left
-      (surjective_tensorRestrictionMap_inf_le_left hs) hI x hx
-  · have hs := surjective_tensorRestrictionMap_of_isGloballyGenerated
-      (k := k) (le_sup_left : I ≤ I ⊔ J) hI
-    exact exists_nonvanishing_of_surjective_tensorRestrictionMap inf_le_right
-      (surjective_tensorRestrictionMap_inf_le_right hs) hJ x hx
+  · exact exists_nonvanishing_of_surjective_tensorRestrictionMap inf_le_left
+      (surjective_tensorRestrictionMap_inf_le_left hj) hI x hx
+  · exact exists_nonvanishing_of_surjective_tensorRestrictionMap inf_le_right
+      (surjective_tensorRestrictionMap_inf_le_right hi) hJ x hx
+
+end
+
+/-- Global generation on both pieces implies global generation on the union when the
+scheme-theoretic intersection is a rational point. -/
+theorem isGloballyGenerated_pullback_inf_of_isIso [IsIso ((I ⊔ J).subscheme ↘ S)]
+    (hI : ((InvertibleSheaf.pullback I.subschemeι).obj L).IsGloballyGenerated)
+    (hJ : ((InvertibleSheaf.pullback J.subschemeι).obj L).IsGloballyGenerated) :
+    ((InvertibleSheaf.pullback (I ⊓ J).subschemeι).obj L).IsGloballyGenerated :=
+  isGloballyGenerated_pullback_inf_of_surjective hI hJ
+    (surjective_tensorRestrictionMap_of_isGloballyGenerated (k := k) le_sup_left hI)
+    (surjective_tensorRestrictionMap_of_isGloballyGenerated (k := k) le_sup_right hJ)
 
 /-- The restriction to the intersection with a rational point has rank one on the support
 and rank zero off it. In particular a node in a union contributes just one value. -/

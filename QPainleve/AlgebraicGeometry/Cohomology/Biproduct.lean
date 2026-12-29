@@ -56,4 +56,32 @@ local notation "T" => tensorLeft E
     ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
     Functor.mapBiprod_inv, biprod.inl_desc, biprod.inr_desc]
 
+/-- The two coordinates of a lift after tensoring and taking cohomology. -/
+theorem cohomologyTensorBiprodLinearEquiv_map_lift {P : X.Modules} (f : P ⟶ M) (g : P ⟶ N)
+    (x : Cohomology (E ⊗ P) n) :
+    cohomologyTensorBiprodLinearEquiv k E M N n
+        (cohomologyMapBaseLinear k X ((T).map (biprod.lift f g)) n x) =
+      (cohomologyMapBaseLinear k X ((T).map f) n x,
+        cohomologyMapBaseLinear k X ((T).map g) n x) := by
+  erw [cohomologyTensorBiprodLinearEquiv, LinearEquiv.trans_apply,
+    cohomologyBaseLinearEquivOfIso_apply,
+    ← LinearMap.comp_apply _ _ x, ← cohomologyMapBaseLinear_comp,
+    biprod.map_lift_mapBiprod, cohomologyBiprodLinearEquiv_apply,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp, biprod.lift_fst, biprod.lift_snd]
+
+/-- A descent map on the biproduct adds the maps on the two coordinates. -/
+theorem cohomologyMapBaseLinear_map_desc_tensorBiprodLinearEquiv_symm {P : X.Modules}
+    (f : M ⟶ P) (g : N ⟶ P) (x : Cohomology (E ⊗ M) n) (y : Cohomology (E ⊗ N) n) :
+    cohomologyMapBaseLinear k X ((T).map (biprod.desc f g)) n
+        ((cohomologyTensorBiprodLinearEquiv k E M N n).symm (x, y)) =
+      cohomologyMapBaseLinear k X ((T).map f) n x +
+        cohomologyMapBaseLinear k X ((T).map g) n y := by
+  erw [cohomologyTensorBiprodLinearEquiv, LinearEquiv.symm_trans_apply,
+    cohomologyBaseLinearEquivOfIso_symm_apply,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
+    biprod.mapBiprod_inv_map_desc, cohomologyBiprodLinearEquiv_symm_apply, map_add,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp,
+    ← LinearMap.comp_apply, ← cohomologyMapBaseLinear_comp, biprod.inl_desc, biprod.inr_desc]
+
 end AlgebraicGeometry.Scheme.Modules

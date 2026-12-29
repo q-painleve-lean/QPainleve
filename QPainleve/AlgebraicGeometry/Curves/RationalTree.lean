@@ -123,17 +123,15 @@ theorem finrank_ker_tensorRestrictionMap (h : HasNonnegativeTreeDegree k L I d)
   rw [LinearMap.finrank_ker_eq_sub_of_surjective _ hs, h.finrank_cohomology_zero,
     finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso, Nat.add_sub_cancel]
 
-/-- On a degree-zero tree the value at any rational point determines a unique section. -/
-theorem bijective_tensorRestrictionMap_of_zero (h : HasNonnegativeTreeDegree k L I 0)
+/-- Evaluation at a rational point is bijective precisely in total degree zero. -/
+theorem bijective_tensorRestrictionMap_iff (h : HasNonnegativeTreeDegree k L I d)
     (hp : I ≤ P) [IsIso (P.subscheme ↘ S)] :
-    Function.Bijective (tensorRestrictionMap k L.obj hp) := by
-  have hd := h.finrank_cohomology_zero
-  have hr := finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso k L P
-  have := Module.finite_of_finrank_eq_succ hd
-  have := Module.finite_of_finrank_eq_succ (n := 0) hr
+    Function.Bijective (tensorRestrictionMap k L.obj hp) ↔ d = 0 := by
+  have := Module.finite_of_finrank_eq_succ h.finrank_cohomology_zero
   have hs := surjective_tensorRestrictionMap_of_isGloballyGenerated
     (k := k) hp h.isGloballyGenerated
-  exact OrzechProperty.bijective_of_surjective_of_finrank_le _ hs (hd.trans hr.symm).le
+  rw [Function.Bijective, and_iff_left hs, ← h.finrank_ker_tensorRestrictionMap hp,
+    Submodule.finrank_eq_zero, LinearMap.ker_eq_bot]
 
 /-- Attaching a tree at one point gives unique extension of arbitrary sections exactly
 when the attached tree has total degree zero. No condition on the original subscheme or
@@ -143,12 +141,10 @@ theorem bijective_restriction_iff (hJ : HasNonnegativeTreeDegree k L J e)
     Function.Bijective (tensorRestrictionMap k L.obj (inf_le_left : I ⊓ J ≤ I)) ↔ e = 0 := by
   have : PreservesLimits (tensorLeft L.obj) :=
     SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
-  refine ⟨fun hb ↦ ?_, fun he ↦ bijective_tensorRestrictionMap_inf_le_left
-    ((he ▸ hJ : HasNonnegativeTreeDegree k L J 0).bijective_tensorRestrictionMap_of_zero
-      le_sup_right)⟩
-  have hk := LinearMap.ker_eq_bot.mpr (injective_tensorRestrictionMap_inf_le_left_iff.mp hb.1)
-  have hr := hJ.finrank_ker_tensorRestrictionMap (le_sup_right : J ≤ I ⊔ J)
-  rw [← hr, hk, finrank_bot]
+  rw [← hJ.bijective_tensorRestrictionMap_iff (le_sup_right : J ≤ I ⊔ J)]
+  exact ⟨fun hb ↦ ⟨injective_tensorRestrictionMap_inf_le_left_iff.mp hb.1,
+    surjective_tensorRestrictionMap_of_isGloballyGenerated le_sup_right hJ.isGloballyGenerated⟩,
+    bijective_tensorRestrictionMap_inf_le_left⟩
 
 end HasNonnegativeTreeDegree
 
