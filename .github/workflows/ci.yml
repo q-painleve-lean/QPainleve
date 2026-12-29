@@ -68,10 +68,10 @@ jobs:
           fetch-depth: 0
 
       - name: Prepare pinned shared tools
-        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@b512db163e80d3e1526f74d0a59c8523e0b3bb1e
+        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@e211faae7711d2a9686f5d5b9cfedc06f5e322b6
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: b512db163e80d3e1526f74d0a59c8523e0b3bb1e
+          tools-ref: e211faae7711d2a9686f5d5b9cfedc06f5e322b6
           project-directory: .
           source-mirror-enabled: false
       - name: Import-boundary guard (QPainleve/ and QPainleve.lean ⊬ roadmap/review)
@@ -259,7 +259,8 @@ jobs:
           # never let the build itself reach a remote cache service. Same rule as the
           # sandboxed build in pr-build.yml and as the publish step below.
           LAKE_NO_CACHE: "true"
-        run: lake build
+          CI_STANDARD_KERNEL: ${{ vars.CI_STANDARD_KERNEL }}
+        run: bash scripts/ci-build.sh
 
       # The same shared checks as trusted PR builds, compiled from merged main's sources.
       - name: Shared ownership and axiom audits
@@ -490,7 +491,7 @@ jobs:
     uses: ./.github/workflows/publish-lake-cache.yml
     with:
       tools_repository: q-painleve-lean/TauCetiTools
-      tools_ref: b512db163e80d3e1526f74d0a59c8523e0b3bb1e
+      tools_ref: e211faae7711d2a9686f5d5b9cfedc06f5e322b6
       revision: ${{ github.sha }}
       artifact-name: lake-cache-staging
       reported-toolchain: ${{ needs.build.outputs.reported-toolchain }}
