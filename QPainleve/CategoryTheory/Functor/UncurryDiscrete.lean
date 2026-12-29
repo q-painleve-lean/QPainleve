@@ -16,6 +16,13 @@ namespace CategoryTheory.Functor
 
 variable {C D I : Type*} [Category* C] [Category* D] (F : I → C ⥤ D)
 
+/-- On one fibre of a discrete family, uncurrying acts by the
+corresponding component functor. -/
+theorem uncurry_discrete_map (i : I) {X Y : C} (a : (Discrete.mk i, X) ⟶ (Discrete.mk i, Y)) :
+    (uncurry.obj (Discrete.functor F)).map a = (F i).map a.2 := by
+  simp only [uncurry_obj_map, Discrete.functor_map, NatTrans.id_app,
+    Category.id_comp, Discrete.functor_obj]
+
 /-- Faithfulness may be tested in each component since there are no
 arrows between different indices. -/
 instance faithful_uncurry_discrete [∀ i, (F i).Faithful] :
@@ -26,8 +33,7 @@ instance faithful_uncurry_discrete [∀ i, (F i).Faithful] :
     ext
     · exact Subsingleton.elim _ _
     · apply (F i).map_injective
-      simpa only [uncurry_obj_map, Discrete.functor_map, NatTrans.id_app,
-        Category.id_comp, Discrete.functor_obj] using h
+      simpa only [uncurry_discrete_map] using h
 
 /-- For a family of full functors the only obstruction to fullness
 is the existence of arrows between the images of distinct indices. -/
@@ -44,8 +50,7 @@ theorem full_uncurry_discrete_iff [∀ i, (F i).Full] :
     rintro ⟨⟨i⟩, X⟩ ⟨⟨j⟩, Y⟩ a
     obtain rfl := h i j X Y a
     obtain ⟨b, hb⟩ := (F i).map_surjective (X := X) (Y := Y) a
-    exact ⟨⟨𝟙 _, b⟩, by simpa only [uncurry_obj_map, Discrete.functor_map,
-      NatTrans.id_app, Category.id_comp, Discrete.functor_obj] using hb⟩
+    exact ⟨⟨𝟙 _, b⟩, by simpa only [uncurry_discrete_map] using hb⟩
 
 variable {E : Type*} [Category* E] (G : D ⥤ E) (H : Discrete I × C ⥤ E)
 
@@ -58,8 +63,7 @@ def uncurryDiscreteCompIso
   rintro ⟨⟨i⟩, X⟩ ⟨⟨j⟩, Y⟩ ⟨a, b⟩
   obtain rfl : i = j := Discrete.eq_of_hom a
   obtain rfl : a = 𝟙 (Discrete.mk i) := Subsingleton.elim _ _
-  simpa only [comp_map, uncurry_obj_map, Discrete.functor_map, NatTrans.id_app,
-    Category.id_comp, Discrete.functor_obj] using! (e i).hom.naturality b
+  simpa only [comp_map, uncurry_discrete_map] using! (e i).hom.naturality b
 
 @[simp] theorem uncurryDiscreteCompIso_hom_app
     (e : ∀ i, F i ⋙ G ≅ CategoryTheory.Prod.sectR (Discrete.mk i) C ⋙ H)
