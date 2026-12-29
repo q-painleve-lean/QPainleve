@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Stalk
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Stalk
-import QPainleve.Algebra.Homology.DerivedCategory.Single.Shift
+import QPainleve.CategoryTheory.Shift.SingleFunctors
 import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Basic
 
 /-! # Morphisms from a closed point to a bounded-below complex -/
@@ -121,7 +121,8 @@ theorem subsingleton_hom_from_skyscraperResidueField_shift_iff (n : ℤ)
       Subsingleton ((singleFunctor _ 0).obj
         (ModuleCat.of (X.presheaf.stalk x) (IsLocalRing.ResidueField (X.presheaf.stalk x))) ⟶
         ((linearStalkFunctor x).mapDerivedCategory.obj K)⟦n⟧) := by
-  rw [subsingleton_hom_singleFunctor_shift_iff, subsingleton_hom_singleFunctor_shift_iff, add_zero]
+  rw [(singleFunctors X.Modules).subsingleton_hom_shift_iff,
+    (singleFunctors (ModuleCat (X.presheaf.stalk x))).subsingleton_hom_shift_iff, add_zero]
   exact (homFromSkyscraperResidueFieldAddEquiv hx a n h).toEquiv.subsingleton_congr
 
 end AlgebraicGeometry.Scheme.Modules

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.Single.Lift
+public import QPainleve.CategoryTheory.Triangulated.TStructure.SingleFunctors
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Detection
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor
 import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Basic
@@ -47,7 +47,8 @@ theorem isGE_obj_of_stalkSupport_subset_closedPoints (Y : C) (a b : ℤ)
     (hs : ∀ i ∈ Set.Ico a b, ((homologyFunctor _ i).obj (F.obj Y)).stalkSupport ⊆ closedPoints X) :
     (F.obj Y).IsGE b :=
   (isGE_iff_subsingleton_hom_from_skyscraperResidueField a b hq hf hs).mpr
-    fun i hi x hx ↦ F.subsingleton_hom_singleFunctor_obj_of_isGE v (hp x hx) Y i b hi.2
+    fun i hi x hx ↦ F.subsingleton_hom_singleFunctor_obj_of_isGE
+      (singleFunctors X.Modules) v (hp x hx) Y i b hi.2
 
 /-- A sheaf supported on closed points cannot occur in a single degree
 strictly below the source bound unless it is zero. -/
@@ -66,7 +67,7 @@ theorem isZero_of_iso_singleFunctor_obj_of_stalkSupport_subset_closedPoints
     (by rwa [stalkSupport_eq_of_iso i])).mpr
   intro x hx
   exact e.homToEquiv.subsingleton_congr.mp
-    (F.subsingleton_hom_singleFunctor_obj_of_isGE v (hp x hx) Y a b hab)
+    (F.subsingleton_hom_singleFunctor_obj_of_isGE (singleFunctors X.Modules) v (hp x hx) Y a b hab)
 
 omit [IsLocallyNoetherian X] in
 /-- On an irreducible Noetherian scheme of dimension at most two, a shifted
