@@ -40,21 +40,35 @@ abbrev pointReferenceLine (i : J) := (P i.as.unop.hom.left).obj V
 local notation "ref" => pointReferenceLine f V
 
 /-- Pullback identifies the reference lines at the two ends of a slice morphism. -/
-@[expose] def pointReferenceLinePullbackIso {i j : J} (a : i ⟶ j) :
+def pointReferenceLinePullbackIso {i j : J} (a : i ⟶ j) :
     (P a.as.unop.left.left).obj (ref i) ≅ ref j :=
   (InvertibleSheaf.pullbackCompIsoOfEq
     (congrArg (fun z ↦ z.left) (Over.w a.as.unop))).app V
 
+theorem pointReferenceLinePullbackIso_def {i j : J} (a : i ⟶ j) :
+    pointReferenceLinePullbackIso f V a = (InvertibleSheaf.pullbackCompIsoOfEq
+      (congrArg (fun z ↦ z.left) (Over.w a.as.unop))).app V := by rfl
+
 local notation "transition" => pointReferenceLinePullbackIso
 
 /-- The pullback comparison for tensoring with the line at a moving point. -/
-@[expose] def pointsWithLineTensorIso {i j : J} (a : i ⟶ j) :
+def pointsWithLineTensorIso {i j : J} (a : i ⟶ j) :
     P a.as.unop.left.left ⋙ tensorRight (ref j) ≅
       tensorRight (ref i) ⋙ P a.as.unop.left.left :=
   Functor.isoWhiskerLeft _ ((tensoringRight _).mapIso (transition f V a).symm) ≪≫
     Functor.Monoidal.commTensorRight _ _
 
 local notation "compare" => pointsWithLineTensorIso
+
+@[simp] theorem pointsWithLineTensorIso_hom_app {i j : J} (a : i ⟶ j)
+    (M : InvertibleSheaf i.as.unop.left.left) :
+    (compare f V a).hom.app M = (P a.as.unop.left.left).obj M ◁ (transition f V a).inv ≫
+      μ (P a.as.unop.left.left) M (ref i) := by rfl
+
+@[simp] theorem pointsWithLineTensorIso_inv_app {i j : J} (a : i ⟶ j)
+    (M : InvertibleSheaf i.as.unop.left.left) :
+    (compare f V a).inv.app M = Functor.OplaxMonoidal.δ (P a.as.unop.left.left) M (ref i) ≫
+      (P a.as.unop.left.left).obj M ◁ (transition f V a).hom := by rfl
 
 private theorem id_app (i : J) (M : InvertibleSheaf i.as.unop.left.left) :
     ((𝓛).mapId i).hom.toNatTrans.app M = (InvertibleSheaf.pullbackId _).hom.app M := by
@@ -72,11 +86,6 @@ private theorem comp_app {i j k : J} (a : i ⟶ j) (b : j ⟶ k)
   erw [overDiagram_mapComp_hom_app, InvertibleSheaf.pullbackComp_inv_app_hom]
   exact Category.id_comp _
 
-private theorem compare_hom_app {i j : J} (a : i ⟶ j)
-    (M : InvertibleSheaf i.as.unop.left.left) :
-    (compare f V a).hom.app M = (P a.as.unop.left.left).obj M ◁ (transition f V a).inv ≫
-      μ (P a.as.unop.left.left) M (ref i) := by rfl
-
 section
 
 /-- The monoidal structure on each fibre is the usual tensor product of lines. -/
@@ -88,7 +97,7 @@ private theorem compare_id (i : J) (M : InvertibleSheaf i.as.unop.left.left) :
       ((𝓛).mapId i).hom.toNatTrans.app M ▷ ref i := by
   have he : transition f V (𝟙 i) = (InvertibleSheaf.pullbackId _).app (ref i) :=
     InvertibleSheaf.pullbackCompIsoOfEq_id _ _
-  erw [id_app, id_app, compare_hom_app, he, Category.assoc,
+  erw [id_app, id_app, pointsWithLineTensorIso_hom_app, he, Category.assoc,
     NatTrans.IsMonoidal.tensor (τ := (InvertibleSheaf.pullbackId _).hom),
     tensorHom_def'_assoc, ← Category.assoc, ← whiskerLeft_comp, Iso.app_inv, Iso.inv_hom_id_app]
   erw [whiskerLeft_id, Category.id_comp, id_μ, Category.comp_id]
@@ -169,11 +178,47 @@ theorem normalizePointsWithLine_inv_app_toFunctor :
   rw [normalizePointsWithLine_inv_app_toFunctor]
   rfl
 
+local notation "N" => normalizePointsWithLine f V
+
+@[simp] theorem normalizePointsWithLine_unit_hom_app
+    (p : sigmaOver.Obj ((linesOn D).fullsubcategory.core) i.as.unop) :
+    ((N).unit.hom.as.app i).toNatTrans.app p =
+      (sigmaOver.ι (𝓛).core p.base).map
+        ((pointTensorEquivalence f V (.mk (op (Over.mk p.base)))).counitIso.inv.app p.fiber) := by
+  unfold normalizePointsWithLine
+  erw [Bicategory.Equivalence.symm_unit, Iso.symm_hom, sigmaOver.equivalenceMk_counit_inv_app]
+  rfl
+
+@[simp] theorem normalizePointsWithLine_unit_inv_app
+    (p : sigmaOver.Obj ((linesOn D).fullsubcategory.core) i.as.unop) :
+    ((N).unit.inv.as.app i).toNatTrans.app p =
+      (sigmaOver.ι (𝓛).core p.base).map
+        ((pointTensorEquivalence f V (.mk (op (Over.mk p.base)))).counitIso.hom.app p.fiber) := by
+  unfold normalizePointsWithLine
+  erw [Bicategory.Equivalence.symm_unit, Iso.symm_inv, sigmaOver.equivalenceMk_counit_hom_app]
+  rfl
+
+@[simp] theorem normalizePointsWithLine_counit_hom_app
+    (p : sigmaOver.Obj ((linesOn D).fullsubcategory.core) i.as.unop) :
+    ((N).counit.hom.as.app i).toNatTrans.app p =
+      (sigmaOver.ι (𝓛).core p.base).map
+        ((pointTensorEquivalence f V (.mk (op (Over.mk p.base)))).unitIso.inv.app p.fiber) := by
+  unfold normalizePointsWithLine
+  erw [Bicategory.Equivalence.symm_counit, Iso.symm_hom, sigmaOver.equivalenceMk_unit_inv_app]
+  rfl
+
+@[simp] theorem normalizePointsWithLine_counit_inv_app
+    (p : sigmaOver.Obj ((linesOn D).fullsubcategory.core) i.as.unop) :
+    ((N).counit.inv.as.app i).toNatTrans.app p =
+      (sigmaOver.ι (𝓛).core p.base).map
+        ((pointTensorEquivalence f V (.mk (op (Over.mk p.base)))).unitIso.hom.app p.fiber) := by
+  unfold normalizePointsWithLine
+  erw [Bicategory.Equivalence.symm_counit, Iso.symm_inv, sigmaOver.equivalenceMk_unit_hom_app]
+  rfl
+
 section
 
 variable {i j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j)
-
-local notation "N" => normalizePointsWithLine f V
 
 @[simp] theorem normalizePointsWithLine_inv_naturality_hom_app
     (p : sigmaOver.Obj ((linesOn D).fullsubcategory.core) i.as.unop) :

@@ -165,20 +165,17 @@ def normalizedGraphEvaluationIso
       ((π).app i).toFunctor.map (((N).unit.hom.as.app i).toNatTrans.app p) ≫
         (e.inv.as.app (.mk (Opposite.op (Over.mk q.base)))).toNatTrans.app q.fiber := by
   let q := ((N).hom.app i).toFunctor.obj p
-  let A := (P).essImageEquivalence.hom ≫ W
-  let B := (N).inv ≫ π
-  let η := sigmaOver.ιStrongTrans.{u, u + 1, u, u + 1} L ≫ (U).whiskerLeft B
-  let d := sigmaOver.descUniq.{u, u + 1, u, u + 1} (G := H) η A e
-  let r := sigmaOver.descUniq.{u, u + 1, u, u + 1} (G := H) η B (Iso.refl _)
-  let t := ((π).app i).toFunctor.map (((N).unit.hom.as.app i).toNatTrans.app p)
-  change (((𝟙 _ ≫ t) ≫ 𝟙 _) ≫
-    ((r.hom.as.app i).toNatTrans.app q ≫ (d.inv.as.app i).toNatTrans.app q)) ≫ 𝟙 _ = _
-  unfold d r
-  erw [sigmaOver.descUniq_hom_app, sigmaOver.descUniq_inv_app]
-  simp only [Iso.refl_hom, StrongTrans.homCategory_id_as_app, Cat.Hom.toNatTrans_id,
-    NatTrans.id_app, Category.comp_id]
-  erw [Category.id_comp, Category.id_comp]
-  rfl
+  let c := (Cat.Hom.toNatIso (StrongTrans.isoApp (normalizedGraphEvaluationIso f V W e) i)).app p
+  let d := (Cat.Hom.toNatIso
+    (StrongTrans.isoApp e (.mk (Opposite.op (Over.mk q.base))))).app q.fiber
+  let u := (Cat.Hom.toNatIso (StrongTrans.isoApp (N).unit i)).app p
+  have h := Iso.inv_eq_inv c (d ≪≫ ((π).app i).toFunctor.mapIso u.symm)
+  dsimp only [c, d, u] at h
+  erw [Iso.trans_inv, Iso.trans_hom, Functor.mapIso_hom, Functor.mapIso_inv,
+    Iso.symm_hom, Iso.symm_inv] at h
+  iterate 3 erw [Iso.app_hom, Cat.Hom.toNatIso_hom, StrongTrans.isoApp_hom,
+    Iso.app_inv, Cat.Hom.toNatIso_inv, StrongTrans.isoApp_inv] at h
+  exact h.mpr (normalizedGraphEvaluationIso_hom_app f V i W e p)
 
 end Evaluation
 
