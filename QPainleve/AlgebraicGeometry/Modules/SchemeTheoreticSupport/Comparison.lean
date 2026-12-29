@@ -40,14 +40,15 @@ local notation "I" => IdealSheafData.comap (annihilator M finM) p
 local notation "J" => annihilator (Functor.obj (pullback p) M) finN
 
 instance : IsThickening (inclusion (comap_annihilator_le M p)) := by
-  refine { toIsClosedImmersion := inferInstance, surj := fun y ↦ ?_ }
+  refine { toIsClosedImmersion := inferInstance, surj := ?_ }
   have hr : Set.range (J).subschemeι = Set.range (I).subschemeι := by
     rw [range_subschemeι_annihilator, stalkSupport_pullback, range_subschemeι,
       support_comap, ← M.range_subschemeι_annihilator finM, range_subschemeι]
     rfl
-  obtain ⟨x, hx⟩ := hr.symm.subset (Set.mem_range_self y)
-  exact ⟨x, (I).subschemeι.injective (by rw [← Scheme.Hom.comp_apply,
-    inclusion_subschemeι, hx])⟩
+  rw [← Set.range_eq_univ]
+  apply (Set.image_eq_image (I).subschemeι.injective).mp
+  rw [Set.image_univ, ← Set.range_comp, ← TopCat.coe_comp, ← Scheme.Hom.comp_base,
+    inclusion_subschemeι, hr]
 
 end Comparison
 

@@ -7,8 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.GeneratorLocus
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Containment
-import TauCeti.AlgebraicGeometry.Pullback.Carrier
-import QPainleve.AlgebraicGeometry.Scheme.GeometricPoint
 
 /-!
 # Relative generator bounds
@@ -47,14 +45,15 @@ theorem subset_relativeGeneratorLocus_iff (V : Set S) :
     s ∈ M.relativeGeneratorLocus f n ↔ f ⁻¹' {s} ⊆ M.fiberRankLELocus n := by
   rw [← Set.singleton_subset_iff, subset_relativeGeneratorLocus_iff]
 
-/-- The generator bound cuts out an open even when the closed support model
-has extra points: its image only needs to contain the support. -/
-theorem isOpen_relativeGeneratorLocus (i : Z ⟶ X) (h : M.stalkSupport ⊆ Set.range i)
+/-- Openness only requires a closed model over the base whose image
+contains the points where the generator bound fails. -/
+theorem isOpen_relativeGeneratorLocus (i : Z ⟶ X)
+    (h : ∀ x, x ∉ M.fiberRankLELocus n → x ∈ Set.range i)
     (hi : IsClosedMap (i ≫ f)) : IsOpen (M.relativeGeneratorLocus f n) := by
   apply M.isOpen_supportInside f i _ _ hi
   exact Set.Subset.antisymm
     (fun _ hx ↦ ⟨M.mem_stalkSupport_of_notMem_fiberRankLELocus hx.2, hx.2⟩)
-    (Set.sdiff_subset_sdiff_left h)
+    (fun x hx ↦ ⟨h x hx.2, hx.2⟩)
 
 variable {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
 
@@ -70,8 +69,9 @@ include H in
 theorem range_subset_relativeGeneratorLocus_iff :
     Set.range g ⊆ M.relativeGeneratorLocus f n ↔
       ((pullback p).obj M).fiberRankLELocus n = ⊤ := by
-  rw [subset_relativeGeneratorLocus_iff, ← Scheme.Pullback.range_fst_of_isPullback H,
-    fiberRankLELocus_pullback, Scheme.Hom.preimage_eq_top_iff_range_subset]
+  rw [← Set.preimage_eq_univ_iff, ← M.relativeGeneratorLocus_of_isPullback f n H,
+    ← Set.univ_subset_iff, subset_relativeGeneratorLocus_iff, Set.preimage_univ,
+    Set.univ_subset_iff, TopologicalSpace.Opens.coe_eq_univ]
 
 /-- A global bound is equivalent to the same bound on all geometric fibres
 of any given morphism. -/

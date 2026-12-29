@@ -38,16 +38,12 @@ lies over the prescribed open. -/
 theorem supportInside_eq (i : Z ⟶ X) (U : X.Opens)
     (h : Set.range i \ U = M.stalkSupport \ U) :
     M.supportInside f U = Set.kernImage (i ≫ f) (i ⁻¹ᵁ U) := by
+  rw [Set.kernImage_eq_compl, Hom.comp_base, TopCat.coe_comp, Hom.coe_preimage,
+    Set.image_comp, Set.image_compl_preimage, h]
   ext s
-  rw [mem_supportInside]
-  refine ⟨fun hs z hz ↦ ?_, fun hs x hx ↦ ?_⟩
-  · by_contra hn
-    have hz' : i z ∈ M.stalkSupport \ U := h ▸
-      (show i z ∈ Set.range i \ U from ⟨Set.mem_range_self z, hn⟩)
-    exact hn (hs ⟨hz, hz'.1⟩)
-  · by_contra hn
-    obtain ⟨⟨z, rfl⟩, -⟩ := h.symm.subset (show x ∈ M.stalkSupport \ U from ⟨hx.2, hn⟩)
-    exact hn (hs hx.1)
+  rw [mem_supportInside, Set.mem_compl_iff, ← not_iff_not, not_not, Set.not_subset]
+  simp only [Set.mem_image, Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff,
+    Set.mem_sdiff, and_assoc, and_comm]
 
 /-- A support model closed over the base makes the containment locus open. -/
 theorem isOpen_supportInside (i : Z ⟶ X) (U : X.Opens)

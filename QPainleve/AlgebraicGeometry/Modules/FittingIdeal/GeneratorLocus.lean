@@ -7,8 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
-public import TauCeti.AlgebraicGeometry.ResidueField
-import QPainleve.AlgebraicGeometry.Scheme.GeometricPoint
+public import QPainleve.AlgebraicGeometry.Scheme.GeometricPoint
 
 /-! # The open locus of a local generator bound -/
 
@@ -22,21 +21,6 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X Y : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
 
-/-- A global bound on local generators means the Fitting ideal is the unit ideal. -/
-theorem fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top (n : ℕ) :
-    M.fiberRankLELocus n = ⊤ ↔
-      M.fittingIdeal (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) n = ⊤ := by
-  rw [fiberRankLELocus_def, ← IdealSheafData.support_eq_bot_iff]
-  rw [← TopologicalSpace.Opens.coe_eq_univ, ← TopologicalSpace.Closeds.coe_eq_empty]
-  exact Set.compl_univ_iff
-
-/-- The generator bound depends only on the isomorphism class. -/
-theorem fiberRankLELocus_congr {M N : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
-    [N.IsQuasicoherent] [N.IsFiniteType] (e : M ≅ N) (n : ℕ) :
-    M.fiberRankLELocus n = N.fiberRankLELocus n := by
-  simpa only [Scheme.Hom.id_preimage] using
-    (M.fiberRankLELocus_eq_preimage n (𝟙 X) ((pullbackId X).app M ≪≫ e)).symm
-
 /-- Outside the support every generator bound holds. -/
 theorem mem_stalkSupport_of_notMem_fiberRankLELocus {x : X} {n : ℕ}
     (h : x ∉ M.fiberRankLELocus n) : x ∈ M.stalkSupport := by
@@ -44,15 +28,6 @@ theorem mem_stalkSupport_of_notMem_fiberRankLELocus {x : X} {n : ℕ}
   apply IdealSheafData.support_antitone (M.fittingIdeal_monotone _ (Nat.zero_le n))
   rw [fiberRankLELocus_def] at h
   exact not_not.mp h
-
-/-- On an arbitrary test scheme the generator bound is detected by
-the corresponding Fitting ideal. -/
-theorem range_subset_fiberRankLELocus_iff_fittingIdeal_eq_top (p : Y ⟶ X) (n : ℕ) :
-    Set.range p ⊆ M.fiberRankLELocus n ↔
-      ((pullback p).obj M).fittingIdeal
-        (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) n = ⊤ := by
-  rw [← fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top, fiberRankLELocus_pullback,
-    Scheme.Hom.preimage_eq_top_iff_range_subset]
 
 /-- On a field the Fitting condition is the dimension bound on sections. -/
 theorem fittingIdeal_field_eq_top_iff {K : Type u} [Field K]
