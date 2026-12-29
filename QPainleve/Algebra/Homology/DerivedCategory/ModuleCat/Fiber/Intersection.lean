@@ -45,7 +45,7 @@ variable {U : DerivedCategory (ModuleCat.{max u v} K)}
 
 include hT
 
-theorem homologyEulerChar_gluing_eq_diagonalIndex [Nontrivial K] :
+theorem homologyEulerChar_gluing_eq_diagonalIndex :
     homologyEulerChar U = diagonalIndex P S := by
   rw [diagonalIndex_def, homologyEulerChar_gluingDifference (fun i ↦ ((L S) i).subtype) hT,
     index_gluingDifference_of_injective _ (fun _ ↦ injective_subtype _)]

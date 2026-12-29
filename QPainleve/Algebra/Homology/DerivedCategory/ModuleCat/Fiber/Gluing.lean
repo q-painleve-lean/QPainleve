@@ -42,7 +42,7 @@ variable {U : DerivedCategory (ModuleCat.{max u v} K)}
 
 include hT
 
-theorem homologyEulerChar_gluingDifference [Nontrivial K] :
+theorem homologyEulerChar_gluingDifference :
     homologyEulerChar U = (gluingDifference p).index := by
   simpa using homologyEulerChar_fiber_singleFunctor_map (G) 0 hT
 
