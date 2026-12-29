@@ -85,6 +85,37 @@ def iterateColimitι (n : ℕ) : F ⟶ τ.iterateColimit where
   ext X x
   exact mk_succ_apply n x
 
+section Desc
+
+variable (g : ℕ → (F ⟶ G)) (hg : ∀ n, τ ≫ g (n + 1) = g n)
+
+/-- Descend compatible maps from all stages to a natural transformation. -/
+def iterateColimitDesc : τ.iterateColimit ⟶ G where
+  app X := ModuleCat.ofHom (IterateColimit.lift (τ.app X).hom (fun n ↦ ((g n).app X).hom)
+    (fun n x ↦ ConcreteCategory.congr_hom (congr_app (hg n) X) x))
+  naturality X Y f := by
+    dsimp only [iterateColimit]
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext
+    intro z
+    obtain ⟨n, x, rfl⟩ := exists_eq_mk (T := (τ.app X).hom) z
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_ofHom,
+      IterateColimit.map_mk, lift_mk]
+    exact ConcreteCategory.congr_hom ((g n).naturality f) x
+
+@[simp] theorem iterateColimitDesc_app_mk (X : C) (n : ℕ) (x : F.obj X) :
+    ((τ.iterateColimitDesc g hg).app X).hom (IterateColimit.mk (τ.app X).hom n x) =
+      ((g n).app X).hom x :=
+  lift_mk (fun m ↦ ((g m).app X).hom)
+    (fun m y ↦ ConcreteCategory.congr_hom (congr_app (hg m) X) y) n x
+
+@[reassoc (attr := simp)] theorem iterateColimitι_iterateColimitDesc (n : ℕ) :
+    τ.iterateColimitι n ≫ τ.iterateColimitDesc g hg = g n := by
+  ext X x
+  exact τ.iterateColimitDesc_app_mk g hg X n x
+
+end Desc
+
 variable (f : F ⟶ G) (hf : f ≫ σ = τ ≫ f)
 
 /-- A morphism compatible with the endomorphisms induces a map after inversion. -/

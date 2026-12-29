@@ -39,35 +39,38 @@ theorem bijective_torusParameter_and_iterateColimit_map :
   intro x
   rw [A.circuitMap_eq_lsmul, Algebra.lsmul_apply]
 
-theorem exists_circuitMap_pow_eq {x y : A.vertex 0} (he : A.toTorus x = A.toTorus y) :
-    ∃ n : ℕ, (A.circuitMap ^ n) x = (A.circuitMap ^ n) y := by
-  apply of_eq_of_iff.mp
-  apply A.bijective_torusParameter_and_iterateColimit_map.2.injective
-  rw [map_of, map_of, he]
-
-theorem exists_torusParameter_pow_mem_range (y : V) :
-    ∃ n : ℕ, (A.torusParameter ^ n) y ∈ LinearMap.range A.toTorus :=
-  (map_surjective_iff _ _ _ _).mp A.bijective_torusParameter_and_iterateColimit_map.2.surjective y
-
 /-- The iterate colimit of the forward circuit recovers the torus module. -/
-def iterateColimitEquiv : IterateColimit A.circuitMap ≃ₗ[K] V :=
-  equivOfBijective A.toTorus A.toTorus_comp_circuitMap.symm
-    A.bijective_torusParameter_and_iterateColimit_map.1 (fun _ _ ↦ A.exists_circuitMap_pow_eq)
-    A.exists_torusParameter_pow_mem_range
-
-theorem iterateColimitEquiv_def :
-    A.iterateColimitEquiv = equivOfBijective A.toTorus A.toTorus_comp_circuitMap.symm
-      A.bijective_torusParameter_and_iterateColimit_map.1 (fun _ _ ↦ A.exists_circuitMap_pow_eq)
-      A.exists_torusParameter_pow_mem_range := (rfl)
+def iterateColimitEquiv : IterateColimit A.circuitMap ≃ₗ[K] V := by
+  let := A.baseModule
+  let := A.baseTower
+  let := A.torusModule
+  let := A.torusTower
+  let := A.localized
+  refine equivOfBijective A.toTorus A.toTorus_comp_circuitMap.symm
+    A.bijective_torusParameter_and_iterateColimit_map.1 ?_ ?_
+  · intro x y he
+    have hc : ∀ z, A.circuitMap z = A.parameter • z := by
+      intro z
+      rw [A.circuitMap_eq_lsmul, Algebra.lsmul_apply]
+    simp only [FunLike.coe_pow_eq_iterate, funext hc, smul_iterate_apply]
+    rw [A.toTorus_apply, A.toTorus_apply] at he
+    exact IsLocalizedModule.Away.exists_of_eq (f := A.restriction) A.parameter he
+  · intro y
+    obtain ⟨n, x, hx⟩ := IsLocalizedModule.Away.surj A.restriction A.parameter y
+    refine ⟨n, x, ?_⟩
+    rw [FunLike.coe_pow_eq_iterate, funext A.torusParameter_apply, smul_iterate_apply]
+    exact (A.toTorus_apply x).trans hx.symm
 
 @[simp] theorem iterateColimitEquiv_of (x : A.vertex 0) :
     A.iterateColimitEquiv (of A.circuitMap x) = A.toTorus x := by
-  rw [iterateColimitEquiv_def, equivOfBijective_of]
+  unfold iterateColimitEquiv
+  exact equivOfBijective_of _ _ _ _ _ x
 
 @[simp] theorem pow_apply_iterateColimitEquiv_mk (n : ℕ) (x : A.vertex 0) :
     (A.torusParameter ^ n) (A.iterateColimitEquiv (IterateColimit.mk A.circuitMap n x)) =
       A.toTorus x := by
-  rw [iterateColimitEquiv_def, pow_apply_equivOfBijective_mk]
+  unfold iterateColimitEquiv
+  exact pow_apply_equivOfBijective_mk _ _ _ _ _ n x
 
 variable (B : LocalizedRay K S W) (f : A.vertex 0 →ₗ[K] B.vertex 0)
     (hf : f ∘ₗ A.circuitMap = B.circuitMap ∘ₗ f)

@@ -23,7 +23,7 @@ open Module.End Module.End.IterateColimit
 namespace IsLocalizedModule.Away
 
 variable {A R M N : Type*} [CommSemiring A] [Semiring R]
-    [AddCommGroup M] [AddCommGroup N] [Module A M] [Module A N] [Module R M] [Module R N]
+    [AddCommMonoid M] [AddCommMonoid N] [Module A M] [Module A N] [Module R M] [Module R N]
     (s : A) (g : M →ₗ[A] N)
     (T : Module.End R M) (S : Module.End R N) (f : M →ₗ[R] N)
     (hf : S ∘ₗ f = f ∘ₗ T)
@@ -43,13 +43,11 @@ theorem iff_bijective_and_map_bijective
     LinearMap.mem_range]
   constructor
   · intro h
-    refine ⟨isUnit_algebraMap g s, fun x hx ↦ ?_, fun y ↦ ?_⟩
-    · obtain ⟨k, hk⟩ := exists_of_eq s (hx.trans (map_zero g).symm)
-      exact ⟨k, by simpa using hk⟩
-    · obtain ⟨k, x, hx⟩ := surj g s y
-      exact ⟨k, x, hx.symm⟩
+    refine ⟨isUnit_algebraMap g s, fun _ _ heq ↦ exists_of_eq s heq, fun y ↦ ?_⟩
+    obtain ⟨k, x, hx⟩ := surj g s y
+    exact ⟨k, x, hx.symm⟩
   · rintro ⟨hu, hk, hs⟩
-    refine mk_of_addCommGroup hu (fun y ↦ ?_) hk
+    refine IsLocalizedModule.Away.mk hu (fun y ↦ ?_) hk
     obtain ⟨k, x, hx⟩ := hs y
     exact ⟨k, x, hx.symm⟩
 

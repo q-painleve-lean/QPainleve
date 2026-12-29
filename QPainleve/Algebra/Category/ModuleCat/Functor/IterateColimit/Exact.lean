@@ -60,6 +60,22 @@ instance [IsIso τ] (n : ℕ) : IsIso (τ.iterateColimitι n) := by
     rw [← isIso_comp_left_iff τ, comp_iterateColimitι_succ]
     exact ih
 
+/-- The endomorphism inverted by the colimit acts by an isomorphism on it. -/
+instance : IsIso (τ.mapIterateColimit τ τ rfl) := by
+  rw [NatTrans.isIso_iff_isIso_app]
+  intro X
+  rw [ConcreteCategory.isIso_iff_bijective]
+  suffices ((τ.mapIterateColimit τ τ rfl).app X).hom =
+      (linearEquiv (τ.app X).hom).toLinearMap by
+    change Function.Bijective ((τ.mapIterateColimit τ τ rfl).app X).hom
+    rw [this]
+    exact (linearEquiv (τ.app X).hom).bijective
+  apply LinearMap.ext
+  intro z
+  obtain ⟨n, x, rfl⟩ := exists_eq_mk (T := (τ.app X).hom) z
+  rw [mapIterateColimit_app_mk]
+  exact (linearEquiv_mk n x).symm
+
 variable (f : F ⟶ G) (hf : f ≫ σ = τ ≫ f) (X : C)
 
 /-- Inverting the endomorphisms kills precisely the elementwise torsion
@@ -69,6 +85,6 @@ theorem isIso_mapIterateColimit_app_iff :
       (∀ x, (f.app X).hom x = 0 → ∃ k : ℕ, ((τ.app X).hom ^ k) x = 0) ∧
         ∀ y, ∃ k : ℕ, ((σ.app X).hom ^ k) y ∈ LinearMap.range (f.app X).hom := by
   rw [ConcreteCategory.isIso_iff_bijective, mapIterateColimit_app]
-  exact map_bijective_iff _ _ (f.app X).hom (congrArg ModuleCat.Hom.hom (congr_app hf X))
+  exact map_bijective_iff_ker _ _ (f.app X).hom (congrArg ModuleCat.Hom.hom (congr_app hf X))
 
 end CategoryTheory.NatTrans

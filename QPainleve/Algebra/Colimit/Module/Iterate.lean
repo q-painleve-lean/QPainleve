@@ -12,7 +12,7 @@ public import TauCeti.Algebra.Colimit.Module.Iterate
 # Exactness of iterate colimits
 
 Passing to iterate colimits preserves exact pairs of intertwining maps.
-The induced map is bijective precisely when powers of the source endomorphism
+For additive groups the induced map is bijective precisely when powers of the source endomorphism
 kill each element of the kernel and powers of the target endomorphism
 carry each element into the range. The exponents may depend on the element.
 -/
@@ -79,30 +79,41 @@ theorem map_surjective_iff :
   refine ⟨fun h y ↦ ?_, map_surjective f hf⟩
   exact (mk_mem_range_map_iff T S f hf 0 y).mp (h _)
 
+/-- Two elements identified by the original map must eventually agree. -/
+theorem map_injective_iff :
+    Function.Injective (map T S f hf) ↔
+      ∀ x y, f x = f y → ∃ k : ℕ, (T ^ k) x = (T ^ k) y := by
+  refine ⟨fun h x y he ↦ of_eq_of_iff.mp (h ?_), map_injective f hf⟩
+  rw [map_of, map_of, he]
+
+/-- Eventual equality and eventual membership in the range characterize bijectivity. -/
+theorem map_bijective_iff :
+    Function.Bijective (map T S f hf) ↔
+      (∀ x y, f x = f y → ∃ k : ℕ, (T ^ k) x = (T ^ k) y) ∧
+        ∀ y, ∃ k : ℕ, (S ^ k) y ∈ LinearMap.range f :=
+  and_congr (map_injective_iff T S f hf) (map_surjective_iff T S f hf)
+
 end
 
 variable [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
   (T : Module.End R M) (S : Module.End R N) (f : M →ₗ[R] N) (hf : S ∘ₗ f = f ∘ₗ T)
 
 /-- Injectivity on iterate colimits means that some power of `T` kills each kernel element. -/
-theorem map_injective_iff :
+theorem map_injective_iff_ker :
     Function.Injective (map T S f hf) ↔ ∀ x, f x = 0 → ∃ k : ℕ, (T ^ k) x = 0 := by
+  rw [map_injective_iff]
   constructor
   · intro h x hx
-    apply of_eq_zero_iff.mp
-    apply h
-    rw [map_of, hx, map_zero, map_zero]
-  · intro h
-    apply map_injective f hf
-    intro x y hxy
+    simpa using h x 0 (hx.trans (map_zero f).symm)
+  · intro h x y hxy
     obtain ⟨k, hk⟩ := h (x - y) (by rw [map_sub, hxy, sub_self])
     exact ⟨k, by rwa [map_sub, sub_eq_zero] at hk⟩
 
 /-- The kernel and range criteria together characterize bijectivity on iterate colimits. -/
-theorem map_bijective_iff :
+theorem map_bijective_iff_ker :
     Function.Bijective (map T S f hf) ↔
       (∀ x, f x = 0 → ∃ k : ℕ, (T ^ k) x = 0) ∧
         ∀ y, ∃ k : ℕ, (S ^ k) y ∈ LinearMap.range f :=
-  and_congr (map_injective_iff T S f hf) (map_surjective_iff T S f hf)
+  and_congr (map_injective_iff_ker T S f hf) (map_surjective_iff T S f hf)
 
 end Module.End.IterateColimit
