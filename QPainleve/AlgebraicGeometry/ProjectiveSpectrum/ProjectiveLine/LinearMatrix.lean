@@ -28,37 +28,25 @@ local notation "𝒪" => 𝟙_ (Scheme.Modules (projectiveLine R))
 /-- The coefficients in the two homogeneous coordinates identify the
 sections of the degree-one line with pairs of scalars. -/
 def linearSectionEquiv : (Fin 2 → R) ≃ₗ[R] Γ((L).obj, ⊤) :=
-  let e := (eqToIso (twistingLineBundleOne_obj R)).symm
-  have := Hom.isIso_iff_isIso_app.mp (inferInstance : IsIso e.hom) ⊤
-  let f : Γ(Proj.twistingSheaf 𝒜 1, ⊤) →ₗ[R] Γ((L).obj, ⊤) :=
-    { toFun := e.hom.app ⊤
-      map_add' := map_add _
-      map_smul' := by
-        intro c x
-        rw [base_smul_globalSections, RingHom.id_apply, base_smul_globalSections]
-        exact Hom.app_smul _ _ _ }
-  (TauCeti.SymmetricAlgebra.homogeneousSubmoduleOneEquiv R (Fin 2 → R)).symm ≪≫ₗ
-    TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop 1
-      (Pi.basisFun R (Fin 2)) ≪≫ₗ
-    LinearEquiv.ofBijective f (ConcreteCategory.bijective_of_isIso (e.hom.app ⊤))
+  (twistingLineBundleOne_obj R).symm ▸
+    (TauCeti.SymmetricAlgebra.homogeneousSubmoduleOneEquiv R (Fin 2 → R)).symm ≪≫ₗ
+      TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop 1
+        (Pi.basisFun R (Fin 2))
+
+private theorem apply_eq_of_eqToHom_app {M N : (projectiveLine R).Modules} (e : M = N)
+    (φ : (Fin 2 → R) ≃ₗ[R] Γ(N, ⊤)) (v : Fin 2 → R) (t : Γ(M, ⊤))
+    (h : φ v = (eqToHom e).app ⊤ t) :
+    (e.symm ▸ φ : (Fin 2 → R) ≃ₗ[R] Γ(M, ⊤)) v = t := by
+  subst M
+  exact h
 
 /-- A standard basis vector gives the corresponding homogeneous coordinate. -/
 @[simp] theorem linearSectionEquiv_single_one (i : Fin 2) :
     linearSectionEquiv R (Pi.single i 1) = coordinateSection R i := by
-  rw [← Pi.basisFun_apply]
-  let e := eqToIso (twistingLineBundleOne_obj R)
-  have := Hom.isIso_iff_isIso_app.mp (inferInstance : IsIso e.hom) ⊤
-  apply (ConcreteCategory.bijective_of_isIso (e.hom.app ⊤)).1
-  rw [show e.hom.app ⊤ (coordinateSection R i) = _ from coordinateSection_def R i]
-  let a := (TauCeti.SymmetricAlgebra.homogeneousSubmoduleOneEquiv R (Fin 2 → R)).symm
-    (Pi.basisFun R (Fin 2) i)
-  let b := TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop 1
-    (Pi.basisFun R (Fin 2))
-  change e.hom.app ⊤ (e.inv.app ⊤ (b a)) = _
-  rw [← AddCommGrpCat.comp_apply, ← Hom.comp_app, e.inv_hom_id, Hom.id_app,
-    AddCommGrpCat.id_apply]
-  rw [show b a = _ from
-    TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop_apply 1 _ a]
+  unfold linearSectionEquiv
+  apply apply_eq_of_eqToHom_app
+  rw [coordinateSection_def, ← Pi.basisFun_apply, LinearEquiv.trans_apply,
+    TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop_apply]
   congr 1
   exact Subtype.ext ((TauCeti.SymmetricAlgebra.coe_homogeneousSubmoduleOneEquiv_symm_apply
     R _ _).trans (coord_eq_ι_basisFun R i).symm)
@@ -110,6 +98,11 @@ theorem ι_linearMatrixEquiv_π (A : Matrix J I (Fin 2 → R)) (i : I) (j : J) :
       linearFormEquiv R (A j i) :=
   biproduct.matrix_components (f := fun _ : I ↦ (L).dual.obj)
     (g := fun _ : J ↦ 𝒪) (fun i j ↦ linearFormEquiv R (A j i)) i j
+
+/-- Matrix components use source-first indexing. -/
+@[simp] theorem components_linearMatrixEquiv (A : Matrix J I (Fin 2 → R)) (i : I) (j : J) :
+    biproduct.components (linearMatrixEquiv R I J A) i j = linearFormEquiv R (A j i) :=
+  ι_linearMatrixEquiv_π R I J A i j
 
 /-- Read off the coefficients of a single matrix entry. -/
 @[simp] theorem linearMatrixEquiv_symm_apply
