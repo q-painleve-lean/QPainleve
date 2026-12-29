@@ -14,6 +14,7 @@ import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 import QPainleve.AlgebraicGeometry.LineBundle.EulerCharacteristic
 import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Dual
 import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
+import TauCeti.CategoryTheory.Monoidal.Closed.Basic
 
 /-!
 # The Euler pairing of a strictly perfect complex with a line on a curve
@@ -66,11 +67,9 @@ theorem eulerPairingBelow_eq_sum (h : isStrictlyPerfect X K) (M : X.Modules) (b 
       ∑ n ∈ s, (n.negOnePow : ℤ) * eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b := by
   have hz (n : ℤ) (hn : n ∉ s) : eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b = 0 := by
     have hd : IsZero (h.term n).dual.obj := by
-      rw [FiniteLocallyFreeSheaf.isZero_obj_iff_forall_rank_eq_zero,
-        FiniteLocallyFreeSheaf.rank_dual,
-        ← FiniteLocallyFreeSheaf.isZero_obj_iff_forall_rank_eq_zero,
-        term_obj]
-      exact hs n hn
+      rw [FiniteLocallyFreeSheaf.dual_obj, term_obj]
+      simpa only [Functor.flip_obj_obj, MonoidalClosed.internalHom_obj, Opposite.unop_op] using
+        (MonoidalClosed.internalHom.flip.obj (𝟙_ X.Modules)).map_isZero (hs n hn).op
     exact eulerCharBelow_eq_zero_of_isZero k ((tensorRight M).map_isZero hd) b
   simpa only [eulerPairingBelow_def, TauCeti.finiteEulerSum_def, Int.zsmul_eq_mul] using
     (TauCeti.finiteEulerSum_eq_finsum _ hz).symm
