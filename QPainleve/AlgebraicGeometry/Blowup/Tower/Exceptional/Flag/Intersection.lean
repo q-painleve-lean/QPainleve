@@ -8,9 +8,9 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Incidence
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ResidualFactors.Union
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Cartier
-import QPainleve.AlgebraicGeometry.IdealSheaf.Dimension
 import QPainleve.AlgebraicGeometry.LineBundle.EulerDegree
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective.Curve
+import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 
 /-! # Intersections of the residual exceptional curves -/
 
@@ -66,41 +66,42 @@ include h k ht
 /-- Distinct factors have a proper Cartier intersection. -/
 theorem isEffectiveCartier_comap_residual {i j : Fin (m + 1)}
     [IsIntegral (D i).subscheme] [IsIntegral (D j).subscheme]
-    (hi : topologicalKrullDim (D i).subscheme = 1) (hj : topologicalKrullDim (D j).subscheme ≤ 1)
+    (hi : topologicalKrullDim (D i).subscheme ≤ 1)
     (hne : i ≠ j) :
     ((D j).comap (D i).subschemeι).IsEffectiveCartier := by
-  apply (isEffectiveCartier_residualFactors h.cartier h.mono j).comap_subschemeι_of_not_le
+  have hc := isEffectiveCartier_residualFactors h.cartier h.mono
+  apply (hc j).comap_subschemeι_of_not_le
   intro hl
-  have := T.isProjectiveOver_subscheme k (D i) hi.le
-  exact h.residualFactors_ne k ht hi.le hne (eq_of_le_of_integral_curves hj hi hl).symm
+  have := T.isProjectiveOver_subscheme k (D i) hi
+  exact h.residualFactors_ne k ht hi hne
+    ((hc j).eq_of_le_of_isIntegral (hc i).locallyPrincipal hl).symm
 
 /-- Non-neighbouring residual curves have empty intersection. -/
 theorem sup_residual_eq_top_of_gap {i j : Fin (m + 1)}
     [IsIntegral (D i).subscheme] [IsIntegral (D j).subscheme]
-    (hi : topologicalKrullDim (D i).subscheme = 1) (hj : topologicalKrullDim (D j).subscheme ≤ 1)
+    (hi : topologicalKrullDim (D i).subscheme ≤ 1)
     (hij : i.val + 1 < j.val) :
     D i ⊔ D j = ⊤ := by
   have he : i < j := by omega
   have hC := isEffectiveCartier_residualFactors h.cartier h.mono j
-  have := T.isProjectiveOver_subscheme k (D i) hi.le
+  have := T.isProjectiveOver_subscheme k (D i) hi
   rw [← hC.intersectionNumber_eq_zero_iff_sup_eq_top k
-    (h.isEffectiveCartier_comap_residual k ht hi hj he.ne) hi.le,
-    h.intersectionNumber_residual_of_lt k ht hi.le he, ite_eq_right hij.ne]
+    (h.isEffectiveCartier_comap_residual k ht hi he.ne) hi,
+    h.intersectionNumber_residual_of_lt k ht hi he, ite_eq_right hij.ne]
 
 /-- Consecutive factors meet at a single reduced rational point when
 the new centre is rational over the base field. -/
 theorem isIso_sup_residual_succ_iff (j : Fin m)
     [IsIntegral (D j.castSucc).subscheme] [IsIntegral (D j.succ).subscheme]
-    (hi : topologicalKrullDim (D j.castSucc).subscheme = 1)
-    (hj : topologicalKrullDim (D j.succ).subscheme ≤ 1) :
+    (hi : topologicalKrullDim (D j.castSucc).subscheme ≤ 1) :
     IsIso (((D j.castSucc) ⊔ (D j.succ)).subscheme ↘ Spec (.of k)) ↔
       ht.centreResidueDegree k (σ j.succ) = 1 := by
   have hs := j.castSucc_lt_succ
   have hC := isEffectiveCartier_residualFactors h.cartier h.mono j.succ
-  have := T.isProjectiveOver_subscheme k (D j.castSucc) hi.le
+  have := T.isProjectiveOver_subscheme k (D j.castSucc) hi
   rw [← hC.intersectionNumber_eq_one_iff_isIso_sup k
-    (h.isEffectiveCartier_comap_residual k ht hi hj hs.ne) hi.le,
-    h.intersectionNumber_residual_of_lt k ht hi.le hs,
+    (h.isEffectiveCartier_comap_residual k ht hi hs.ne) hi,
+    h.intersectionNumber_residual_of_lt k ht hi hs,
     Fin.val_castSucc, Fin.val_succ, ite_eq_left rfl, Nat.cast_eq_one]
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag

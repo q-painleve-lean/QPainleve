@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 public import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 
 /-!
 # Unions with effective Cartier divisors
@@ -16,8 +17,6 @@ the product of their ideal sheaves defines their scheme-theoretic union.
 -/
 
 public section
-
-open TopologicalSpace
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
@@ -33,25 +32,14 @@ theorem IsEffectiveCartier.comap_subschemeι_of_not_le (hJ : J.IsEffectiveCartie
 Cartier on the closed subscheme. -/
 theorem IsEffectiveCartier.mul_eq_inf_of_comap (hJ : J.IsEffectiveCartier)
     (h : (J.comap I.subschemeι).IsEffectiveCartier) : I * J = I ⊓ J := by
-  choose U hxU a hUa using hJ.locallyPrincipal
-  refine ext_of_iSup_eq_top U (eq_top_iff.mpr fun x _ ↦ Opens.mem_iSup.mpr ⟨x, hxU x⟩) fun x ↦ ?_
-  rw [ideal_mul, Pi.mul_apply, ideal_inf, Pi.inf_apply, hUa x]
-  refine le_antisymm Ideal.mul_le_inf ?_
-  let V : I.subscheme.affineOpens :=
-    ⟨I.subschemeι ⁻¹ᵁ (U x).val, (U x).property.preimage I.subschemeι⟩
-  let f := (I.subschemeι.app (U x).val).hom
-  have he : (J.comap I.subschemeι).ideal V = Ideal.span {f (a x)} := by
-    rw [ideal_comap_of_le J I.subschemeι (U x) V le_rfl, hUa x, Ideal.map_span,
-      Set.image_singleton, Scheme.Hom.appLE_eq_app]
-  have hr := h.isSMulRegular_of_ideal_eq_span_singleton he
-  intro b hb
-  obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton.mp hb.2
-  have hc : c ∈ I.ideal (U x) := by
-    have hbc : a x * c ∈ I.ideal (U x) := hb.1
-    rw [← I.ker_subschemeι_app, RingHom.mem_ker] at hbc ⊢
-    rw [map_mul] at hbc
-    exact hr (by simpa only [smul_eq_mul, mul_zero] using hbc)
-  rw [mul_comm (a x)]
-  exact Ideal.mul_mem_mul hc (Ideal.subset_span (Set.mem_singleton _))
+  have hc : I.colon J = I := by
+    refine le_antisymm ?_ (I.le_colon J)
+    have hle : I ⊓ J ≤ I.subschemeι.ker := by rw [ker_subschemeι]; exact inf_le_left
+    have he : (I ⊓ J).colon J = I.colon J := by rw [inf_colon, colon_self, inf_top_eq]
+    refine le_trans ?_ I.ker_subschemeι.le
+    rw [le_ker_iff_comap_eq_bot, ← he, comap_colon _ _ hJ.locallyPrincipal inf_le_right _ h,
+      (le_ker_iff_comap_eq_bot _ _).mp hle]
+    simpa only [bot_mul] using h.mul_colon_cancel_right ⊥
+  rw [inf_eq_colon_mul I J hJ.locallyPrincipal, hc]
 
 end AlgebraicGeometry.Scheme.IdealSheafData

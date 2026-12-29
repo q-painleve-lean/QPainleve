@@ -6,28 +6,16 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Product
-import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic
+import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 import TauCeti.Topology.KrullDimension.ClosedCover
 
-/-! # Dimension and equality tests for closed subschemes -/
+/-! # Dimension of a union of closed subschemes -/
 
 public section
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme}
-
-/-- An inclusion between integral curves of dimension one is an equality. -/
-theorem eq_of_le_of_integral_curves {I J : X.IdealSheafData}
-    [IsIntegral I.subscheme] [IsIntegral J.subscheme]
-    (hI : topologicalKrullDim I.subscheme ≤ 1) (hJ : topologicalKrullDim J.subscheme = 1)
-    (h : I ≤ J) : I = J := by
-  have : Nontrivial J.subscheme := TauCeti.nontrivial_of_topologicalKrullDim_pos
-    (by rw [hJ]; decide)
-  have := TauCeti.AlgebraicGeometry.Scheme.surjective_of_isClosedImmersion hI (inclusion h)
-  have := isIso_of_isClosedImmersion_of_surjective (inclusion h)
-  simpa only [inclusion_subschemeι, ker_subschemeι] using
-    (Scheme.Hom.ker_comp_of_isIso (inclusion h) I.subschemeι).symm
 
 /-- Dimension of the scheme-theoretic union of two closed subschemes. -/
 @[simp] theorem topologicalKrullDim_subscheme_inf (I J : X.IdealSheafData) :

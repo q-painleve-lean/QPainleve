@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Intersec
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Rational
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Restriction
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Cartier
+import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 
 /-! # The chain of projective lines in an exceptional flag -/
 
@@ -47,9 +48,9 @@ theorem residual_union_and_isIso_sup (j : Fin m) :
     (e i).hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.symm.trans
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
   have he := h.injective_residualFactors k ht hp (fun i ↦ (hd i).le)
-  refine ⟨eq_residualFactors_inf_succ h.cartier h.mono hi hd he j, ?_⟩
+  refine ⟨eq_residualFactors_inf_succ h.cartier h.mono hi he j, ?_⟩
   have hc := (h.cartier j.succ).comap_subschemeι_of_not_le
-    (not_le_residualFactors_castSucc h.cartier h.mono hi hd he j)
+    (not_le_residualFactors_castSucc h.cartier h.mono hi he j)
   rw [← (h.cartier j.succ).intersectionNumber_eq_one_iff_isIso_sup k hc (hd _).le,
     h.intersectionNumber_residual_succ k ht _ (hd _).le,
     h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht _ (e j.succ), Nat.cast_one]
