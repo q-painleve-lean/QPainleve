@@ -10,10 +10,9 @@ public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
 public import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
 
 import QPainleve.AlgebraicGeometry.Cohomology.LongExactSequence
-import TauCeti.AlgebraicGeometry.Cohomology.Spec
 import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
 import TauCeti.AlgebraicGeometry.IdealSheaf.Product
-import TauCeti.AlgebraicGeometry.LineBundle.LocalRing
+import TauCeti.AlgebraicGeometry.LineBundle.Affine.Basic
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Pushforward
 
 /-!
@@ -53,16 +52,14 @@ theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso
   let f := inv (P.subscheme ↘ S)
   have : f.IsOver S := ⟨by simp [f, specOverSpec_over]⟩
   let M := (InvertibleSheaf.pullback f).obj ((InvertibleSheaf.pullback P.subschemeι).obj L)
-  obtain ⟨e⟩ := LineBundleClass.mk_eq_mk_iff.mp
-    (Subsingleton.elim (LineBundleClass.mk M) (LineBundleClass.mk (InvertibleSheaf.trivial S)))
   let e' := (P.cohomologyTensorRestrictionEquiv k L 0).trans
     (f.cohomologyPullbackBaseLinearEquivOfIsIso k _ 0).symm
   have he : (Scheme.Modules.pullback f).obj
       ((Scheme.Modules.pullback P.subschemeι).obj L.obj) = M.obj := by
     simp only [M, InvertibleSheaf.pullback_obj_obj]
-  let g := (e'.trans (cohomologyBaseLinearEquivOfIso k (eqToIso he ≪≫ e) 0)).trans
-    (cohomologyZeroTrivialSpecLinearEquiv k (.of k))
-  exact g.finrank_eq.trans (Module.finrank_self k)
+  rw [e'.finrank_eq, he, finrank_cohomology_zero_eq_finrank_globalSections]
+  exact M.obj.globalSectionsModuleSpecΓLinearEquiv.finrank_eq.trans
+    (Module.Invertible.finrank_eq_one k _)
 
 variable {k L}
 
