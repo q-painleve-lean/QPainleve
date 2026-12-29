@@ -28,14 +28,19 @@ universe u
 
 variable {X : Scheme.{u}} {I : X.IdealSheafData}
 
+/-- Evaluation of the dual of an invertible ideal on that ideal. -/
+def IsEffectiveCartier.dualTensorIdealIso (hI : I.IsEffectiveCartier) :
+    hI.toInvertibleSheaf.dual.obj ⊗ I.sheaf ≅ 𝟙_ X.Modules :=
+  let L := hI.toInvertibleSheaf
+  (L.dual.obj ◁ᵢ eqToIso hI.toInvertibleSheaf_obj.symm) ≪≫
+    β_ L.dual.obj L.obj ≪≫ L.evaluationDualIso
+
 /-- Cancel the Cartier ideal against its dual in the twist `W(D)(-D)`. -/
 def IsEffectiveCartier.tensorDualCancelIso (hI : I.IsEffectiveCartier) (W : InvertibleSheaf X) :
     (W.tensorProduct hI.toInvertibleSheaf.dual).obj ⊗ I.sheaf ≅ W.obj :=
   let L := hI.toInvertibleSheaf
-  let e := (tensorLeft L.dual.obj).mapIso (eqToIso hI.toInvertibleSheaf_obj.symm) ≪≫
-    β_ L.dual.obj L.obj ≪≫ L.evaluationDualIso
   (tensorRight I.sheaf).mapIso (InvertibleSheaf.tensorProductObjIso W L.dual) ≪≫
-    α_ W.obj L.dual.obj I.sheaf ≪≫ (tensorLeft W.obj).mapIso e ≪≫ ρ_ W.obj
+    α_ W.obj L.dual.obj I.sheaf ≪≫ (W.obj ◁ᵢ hI.dualTensorIdealIso) ≪≫ ρ_ W.obj
 
 /-- Tensoring `𝒪_X(D)^{⊗(n + 1)}` with the Cartier ideal `𝒪_X(-D)` cancels one copy of
 `𝒪_X(D)`. -/

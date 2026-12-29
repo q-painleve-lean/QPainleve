@@ -47,11 +47,6 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
 local notation "S" => Spec (CommRingCat.of k)
 local notation "O(" h ")" => InvertibleSheaf.dual (IsEffectiveCartier.toInvertibleSheaf h)
 
-private noncomputable def dualTensorIdealIso (hI : I.IsEffectiveCartier) :
-    (O(hI)).obj ⊗ I.sheaf ≅ (InvertibleSheaf.trivial X).obj :=
-  (whiskerRightIso (InvertibleSheaf.tensorTrivialLeftIsoSheaf (O(hI))) I.sheaf).symm ≪≫
-    hI.tensorDualCancelIso (InvertibleSheaf.trivial X)
-
 omit [X.Over (Spec (.of k))] in
 private theorem isGloballyGenerated_dual_of_projectiveLine
     (hI : I.IsEffectiveCartier) (e : projectiveLine k ≅ I.subscheme)
@@ -94,7 +89,7 @@ theorem isGloballyGenerated_and_finrank_globalSections_dual_of_projectiveLine [X
     (hdeg : intersectionNumber k (e.hom ≫ I.subschemeι) (LineBundleClass.mk (O(hI))) = d) :
     (O(hI)).IsGloballyGenerated ∧ Module.finrank k Γ((O(hI)).obj, ⊤) = d + 2 := by
   let L := O(hI)
-  let c := hI.dualTensorIdealIso
+  let c := hI.dualTensorIdealIso ≪≫ (InvertibleSheaf.trivialObjIsoUnit X).symm
   let _ := h₁
   have hvan : Subsingleton (Cohomology (L.obj ⊗ I.sheaf) 1) :=
     (cohomologyBaseLinearEquivOfIso k c 1).injective.subsingleton

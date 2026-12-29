@@ -6,13 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Basic
-public import TauCeti.AlgebraicGeometry.Modules.Linear
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
-import QPainleve.AlgebraicGeometry.Modules.Ext.Cohomology
-import QPainleve.AlgebraicGeometry.Modules.Tensor.Sections
+public import QPainleve.AlgebraicGeometry.Modules.Ext.LineBundle
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.HigherCohomology
-import TauCeti.Algebra.Homology.DerivedCategory.Ext.Stalk
-import TauCeti.CategoryTheory.Linear.FullyFaithful
 
 /-! # Higher cohomology and derived morphisms on a rational tree -/
 
@@ -56,6 +52,12 @@ theorem subsingleton_cohomology_succ (h : HasNonnegativeTreeDegree k L I d) (n :
           ((InvertibleSheaf.toFixedRankOne X).obj L) n
       exact subsingleton_cohomology_X₁ hs (n + 1) (n + 2) rfl hp hm
 
+/-- Package the dimension and higher vanishing for the tree restriction. -/
+theorem hasCohomologyInDegreeZero (h : HasNonnegativeTreeDegree k L I d) :
+    HasCohomologyInDegreeZero k (L.obj ⊗ I.pushforwardSubscheme) (d + 1) :=
+  ⟨Module.finite_of_finrank_eq_succ h.finrank_cohomology_zero,
+    h.finrank_cohomology_zero, h.subsingleton_cohomology_succ⟩
+
 open CategoryTheory.Abelian DerivedCategory
 
 variable [HasDerivedCategory.{v} X.Modules]
@@ -73,16 +75,7 @@ are concentrated in degree zero and have dimension one plus the total degree. -/
 theorem finite_and_finrank_hom_and_subsingleton_hom_shift :
     Module.Finite k (B ⟶ Q) ∧ Module.finrank k (B ⟶ Q) = d + 1 ∧
     ∀ j : ℤ, j ≠ 0 → Subsingleton (B ⟶ (Q)⟦j⟧) := by
-  let e := (tensorWithSectionEquiv k D.obj M).trans
-    ((F).homLinearEquiv k D.obj (D.obj ⊗ M))
-  have hdim := h.finrank_cohomology_zero
-  rw [finrank_cohomology_zero_eq_finrank_globalSections] at hdim
-  have := Module.finite_of_finrank_eq_succ hdim
-  refine ⟨Module.Finite.equiv e, e.finrank_eq.symm.trans hdim, ?_⟩
-  apply (subsingleton_singleFunctor_shift_iff.{_, _, u, v} _ _).mpr
-  intro i
-  have := h.subsingleton_cohomology_succ i
-  obtain ⟨e⟩ := nonempty_extTensorLeftAddEquivCohomology D M (i + 1)
-  exact e.injective.subsingleton
+  have H := h.hasCohomologyInDegreeZero.hasHomInDegreeZero D
+  exact ⟨H.finite, H.finrank, H.vanishing⟩
 
 end AlgebraicGeometry.Scheme.IdealSheafData.HasNonnegativeTreeDegree
