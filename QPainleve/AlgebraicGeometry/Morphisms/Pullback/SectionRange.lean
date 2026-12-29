@@ -31,14 +31,7 @@ theorem injOn_preimage_range_of_universallyInjective {Z : Scheme.{u}} (i : Z ⟶
   have : UniversallyInjective (pullback.snd i p ≫ q) :=
     MorphismProperty.of_isPullback (E.paste_vert H) inferInstance
   rw [← Scheme.Pullback.range_snd_of_isPullback E]
-  rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ h
-  exact congrArg (⇑(pullback.snd i p))
-    ((pullback.snd i p ≫ q).injective h)
-
-/-- The image of the inverse image of a supported subset over a set of
-base points consists of the original subset over the image of those points. -/
-theorem image_preimage_inter_preimage (A : Set T) (Z : Set X) :
-    p '' (q ⁻¹' A ∩ p ⁻¹' Z) = f ⁻¹' (g '' A) ∩ Z := by
-  rw [Set.image_inter_preimage, Scheme.image_preimage_eq_of_isPullback H.flip]
+  exact Function.Injective.injOn_range (f := ⇑(pullback.snd i p)) (g := ⇑q)
+    (pullback.snd i p ≫ q).injective
 
 end CategoryTheory.IsPullback

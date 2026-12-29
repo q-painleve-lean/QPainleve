@@ -29,6 +29,11 @@ def affineNeighborhoodLocus : S.Opens where
   is_open' := isOpen_iff_forall_mem_open.mpr fun _ ⟨B, hs, hB⟩ ↦
     ⟨B, fun _ ht ↦ ⟨B, ht, hB⟩, B.isOpen, hs⟩
 
+theorem affineNeighborhoodLocus_def :
+    (f.affineNeighborhoodLocus Z : Set S) =
+      {s | ∃ B : S.Opens, s ∈ B ∧ ∃ V : (f ⁻¹ᵁ B).toScheme.Opens,
+        IsAffineHom (V.ι ≫ f ∣_ B) ∧ (f ⁻¹ᵁ B).ι ⁻¹' Z ⊆ V} := (rfl)
+
 theorem mem_affineNeighborhoodLocus_iff {s : S} :
     s ∈ f.affineNeighborhoodLocus Z ↔
       ∃ B : S.Opens, s ∈ B ∧ ∃ V : (f ⁻¹ᵁ B).toScheme.Opens,
@@ -82,13 +87,6 @@ theorem exists_affineOpen_of_mem_affineNeighborhoodLocus (f : X ⟶ S)
   · intro x hx
     let y : (f ⁻¹ᵁ A).toScheme := ⟨x, (hle hx.1).1⟩
     exact ⟨⟨⟨y, hz (show y ∈ (f ⁻¹ᵁ A).ι ⁻¹' Z from hx.2)⟩, rfl⟩, hx.1⟩
-
-/-- A global system of charts gives arbitrarily small affine refinements. -/
-theorem HasLocallyAffineNeighborhood.exists_affineOpen (h : f.HasLocallyAffineNeighborhood Z)
-    {s : S} {B : S.Opens} (hs : s ∈ B) :
-    ∃ D : S.Opens, s ∈ D ∧ D ≤ B ∧ IsAffineOpen D ∧
-      ∃ W : X.Opens, IsAffineOpen W ∧ W ≤ f ⁻¹ᵁ D ∧ f ⁻¹' (D : Set S) ∩ Z ⊆ W :=
-  f.exists_affineOpen_of_mem_affineNeighborhoodLocus (h s) hs
 
 /-- Affine opens in the source and base give a relative chart if they
 contain the supported set over the base open. -/

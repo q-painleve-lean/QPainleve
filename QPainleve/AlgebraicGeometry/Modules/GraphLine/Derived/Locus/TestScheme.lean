@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus.GeometricFiber
 public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Recognition
+import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 import TauCeti.CategoryTheory.Limits.Shapes.Pullback.Mono
 import QPainleve.Topology.Maps.Retraction
 
@@ -74,9 +75,8 @@ theorem isHomeomorph_domRestrict_of_range_subset_derivedGraphLineLocus
     IsHomeomorph ((p ⁻¹' closure (cohomologySupport K)).domRestrict q) := by
   obtain ⟨t, -, ht⟩ := f.exists_section_of_range_subset_derivedGraphLineLocus n H hg
   rw [ht]
-  have h : Function.LeftInverse (⇑q) (⇑t.section_) :=
-    fun x ↦ by rw [← Scheme.Hom.comp_apply, t.id]; rfl
-  exact h.isHomeomorph_domRestrict_range q.continuous t.section_.continuous
+  exact (leftInverse_of_section t.id).isHomeomorph_domRestrict_range q.continuous
+    t.section_.continuous
 
 /-- An arbitrary test map lands in the graph locus precisely when the
 inverse image of the support closure maps homeomorphically to the test

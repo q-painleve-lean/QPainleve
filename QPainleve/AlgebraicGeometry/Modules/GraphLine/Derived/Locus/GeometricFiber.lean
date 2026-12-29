@@ -68,7 +68,8 @@ theorem mem_derivedGraphLineLocus_iff_subsingleton_preimage_and_mem_singleVector
       ((show q x = t from hx.1).trans (Eq.symm hy.1))
   · rintro ⟨hi, hL⟩
     have he := hi.image p
-    rw [H.image_preimage_inter_preimage, Set.image_singleton] at he
+    rw [Set.image_inter_preimage, Scheme.image_preimage_eq_of_isPullback H.flip,
+      Set.image_singleton] at he
     exact h.mpr ⟨he, hL⟩
 
 end AlgebraicGeometry.Scheme.Hom

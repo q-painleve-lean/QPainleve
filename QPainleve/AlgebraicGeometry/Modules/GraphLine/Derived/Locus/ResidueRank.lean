@@ -55,32 +55,67 @@ theorem mem_derivedGraphLineLocus_iff_subsingleton_and_residueHomologyRank (s : 
   rw [f.mem_derivedGraphLineLocus_iff_subsingleton_and_mem_singleVectorBundleLocus n hK hf,
     mem_singleVectorBundleLocus_iff_residueHomologyRank n 1 hF s, Nat.cast_one]
 
-include hK hf hF H in
+include hK hf H in
 /-- The same rank test can count the support after any field extension
 or on an arbitrary test scheme above the point. -/
+theorem mem_derivedGraphLineLocus_iff_subsingleton_preimage_and_exists_isPerfect_and_rank
+    (t : T) :
+    g t ∈ f.derivedGraphLineLocus n (Core.mk K) ↔
+      (q ⁻¹' {t} ∩ p ⁻¹' closure (cohomologySupport K)).Subsingleton ∧
+        (∃ U : S.Opens, g t ∈ U ∧
+          letI := HasDerivedCategory.standard U.toScheme.Modules
+          isPerfect U.toScheme (U.ι.derivedRestrict.obj (f.totalDirectImage.obj K))) ∧
+        ∀ i, (f.totalDirectImage.obj K).residueHomologyRank (g t) i =
+          if i = n then 1 else 0 := by
+  rw [f.mem_derivedGraphLineLocus_iff_subsingleton_preimage_and_mem_singleVectorBundleLocus
+    n H hK hf, mem_singleVectorBundleLocus_iff_exists_isPerfect_and_residueHomologyRank n 1,
+    Nat.cast_one]
+
+include hK hf H in
+/-- On a quasi-compact test scheme it suffices to check its closed points.
+Their images in the original base need not be closed. -/
+theorem range_subset_derivedGraphLineLocus_iff_forall_isClosed_singleton_local
+    [CompactSpace T] :
+    Set.range g ⊆ f.derivedGraphLineLocus n (Core.mk K) ↔
+      ∀ t : T, IsClosed ({t} : Set T) →
+        (q ⁻¹' {t} ∩ p ⁻¹' closure (cohomologySupport K)).Subsingleton ∧
+          (∃ U : S.Opens, g t ∈ U ∧
+            letI := HasDerivedCategory.standard U.toScheme.Modules
+            isPerfect U.toScheme (U.ι.derivedRestrict.obj (f.totalDirectImage.obj K))) ∧
+          ∀ i, (f.totalDirectImage.obj K).residueHomologyRank (g t) i =
+            if i = n then 1 else 0 := by
+  simp only [← f.mem_derivedGraphLineLocus_iff_subsingleton_preimage_and_exists_isPerfect_and_rank
+    n hK hf H]
+  refine ⟨fun h t _ ↦ h (Set.mem_range_self t), fun h ↦ ?_⟩
+  rw [← Scheme.Hom.preimage_eq_top_iff_range_subset]
+  exact top_unique (isCompact_univ.subset_of_isClosed_of_forall_isClosed_singleton
+    isClosed_univ (g ⁻¹ᵁ f.derivedGraphLineLocus n (Core.mk K)).isOpen fun t _ ht ↦ h t ht)
+
+include hK hf hF H in
+/-- For a perfect direct image only the support and ranks need testing at a lifted point. -/
 theorem mem_derivedGraphLineLocus_iff_subsingleton_preimage_and_residueHomologyRank (t : T) :
     g t ∈ f.derivedGraphLineLocus n (Core.mk K) ↔
       (q ⁻¹' {t} ∩ p ⁻¹' closure (cohomologySupport K)).Subsingleton ∧
         ∀ i, (f.totalDirectImage.obj K).residueHomologyRank (g t) i =
           if i = n then 1 else 0 := by
-  rw [f.mem_derivedGraphLineLocus_iff_subsingleton_preimage_and_mem_singleVectorBundleLocus
-    n H hK hf, mem_singleVectorBundleLocus_iff_residueHomologyRank n 1 hF, Nat.cast_one]
+  rw [f.mem_derivedGraphLineLocus_iff_subsingleton_preimage_and_exists_isPerfect_and_rank
+    n hK hf H t]
+  let := HasDerivedCategory.standard (⊤ : S.Opens).toScheme.Modules
+  exact and_congr_right fun _ ↦ and_iff_right
+    ⟨⊤, TopologicalSpace.Opens.mem_top _, isPerfect_derivedRestrict _ hF⟩
 
 include hK hf hF H in
-/-- On a quasi-compact test scheme it suffices to check its closed points.
-Their images in the original base need not be closed. -/
+/-- Global perfection removes the local perfection test at every closed point. -/
 theorem range_subset_derivedGraphLineLocus_iff_forall_isClosed_singleton [CompactSpace T] :
     Set.range g ⊆ f.derivedGraphLineLocus n (Core.mk K) ↔
       ∀ t : T, IsClosed ({t} : Set T) →
         (q ⁻¹' {t} ∩ p ⁻¹' closure (cohomologySupport K)).Subsingleton ∧
           ∀ i, (f.totalDirectImage.obj K).residueHomologyRank (g t) i =
             if i = n then 1 else 0 := by
-  simp only [← f.mem_derivedGraphLineLocus_iff_subsingleton_preimage_and_residueHomologyRank
-    n hK hf hF H]
-  refine ⟨fun h t _ ↦ h (Set.mem_range_self t), fun h ↦ ?_⟩
-  rw [← Scheme.Hom.preimage_eq_top_iff_range_subset]
-  exact top_unique (isCompact_univ.subset_of_isClosed_of_forall_isClosed_singleton
-    isClosed_univ (g ⁻¹ᵁ f.derivedGraphLineLocus n (Core.mk K)).isOpen fun t _ ht ↦ h t ht)
+  rw [f.range_subset_derivedGraphLineLocus_iff_forall_isClosed_singleton_local n hK hf H]
+  simp only [← f.mem_derivedGraphLineLocus_iff_subsingleton_preimage_and_exists_isPerfect_and_rank
+    n hK hf H, f.mem_derivedGraphLineLocus_iff_subsingleton_preimage_and_residueHomologyRank
+      n hK hf hF H]
 
 /-- A global graph criterion on a quasi-compact base. The support
 conditions and perfection of the direct image are necessary as well
