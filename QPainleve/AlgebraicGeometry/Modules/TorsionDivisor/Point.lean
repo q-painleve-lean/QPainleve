@@ -34,8 +34,7 @@ theorem torsionDivisor_eq_zero_of_finite_stalkSupport {d : ℕ}
     M.torsionDivisor hM = 0 := by
   have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
   have hc : IsClosed M.stalkSupport := by
-    simpa only [← mem_stalkSupport, Set.ofPred_mem_eq] using
-      M.isClosed_setOf_nontrivial_stalk (fun U ↦ M.finite_sections_of_isAffineOpen _ U.property)
+    rw [stalkSupport_eq_fittingIdeal]; exact TopologicalSpace.Closeds.isClosed _
   have hs : M.stalkSupport ∩ closedPoints X = M.stalkSupport :=
     ((h.inter_of_left _).isClosed_of_subset_closedPoints
       Set.inter_subset_right).closure_eq.symm.trans

@@ -42,8 +42,8 @@ theorem graphLineProperty_iff_finite_stalkSupport_and_eulerCharBelow_eq_one (n :
       hg.isInvertible_pushforward⟩
   · rintro ⟨h, hχ⟩
     have : IsLocallyArtinian (Spec (.of k)) := Scheme.isLocallyArtinianScheme_Spec.mpr inferInstance
-    have := M.isFinite_subschemeι_annihilator_comp hM f (by
-      simpa only [← mem_stalkSupport, Set.ofPred_mem_eq] using h)
+    have := M.isFinite_subschemeι_annihilator_comp hM f
+      (h.subset fun _ hx ↦ mem_stalkSupport.mpr hx)
     exact (f.graphLineProperty_iff _).mpr ⟨inferInstance, hM, inferInstance,
       (M.isInvertible_pushforward_iff_eulerCharBelow_eq_one k h n).mpr hχ⟩
 

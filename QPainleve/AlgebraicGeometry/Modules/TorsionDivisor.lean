@@ -39,8 +39,7 @@ theorem length_stalk_ne_top_of_genericPoint_notMem [IsLocallyNoetherian X]
     (p : CodimensionOnePoint X) :
     Module.length (X.presheaf.stalk p) (M.presheaf.stalk p) ≠ ⊤ := by
   have hc : IsClosed M.stalkSupport := by
-    simpa only [← mem_stalkSupport, Set.ofPred_mem_eq] using
-      M.isClosed_setOf_nontrivial_stalk (fun U ↦ M.finite_sections_of_isAffineOpen _ U.property)
+    rw [stalkSupport_eq_fittingIdeal]; exact TopologicalSpace.Closeds.isClosed _
   let U : X.Opens := ⟨_, hc.isOpen_compl⟩
   apply Module.length_ne_top_iff.mpr
   apply M.isFiniteLength_stalk_of_forall_specializes
@@ -53,8 +52,7 @@ def torsionDivisor : SchemeWeilDivisor X :=
   WeilDivisor.ofFinsupp <| Finsupp.ofSupportFinite (fun p : CodimensionOnePoint X ↦
     (Module.length (X.presheaf.stalk p) (M.presheaf.stalk p)).toNat) (by
       have hc : IsClosed M.stalkSupport := by
-        simpa only [← mem_stalkSupport, Set.ofPred_mem_eq] using
-          M.isClosed_setOf_nontrivial_stalk (fun U ↦ M.finite_sections_of_isAffineOpen _ U.property)
+        rw [stalkSupport_eq_fittingIdeal]; exact TopologicalSpace.Closeds.isClosed _
       refine (CodimensionOnePoint.finite_setOfPred_not_of_isOpen
         (p := fun x ↦ x ∉ M.stalkSupport) hc.isOpen_compl hM).subset ?_
       intro p hp h
@@ -73,6 +71,7 @@ theorem torsionDivisor_nonneg : 0 ≤ M.torsionDivisor hM :=
   WeilDivisor.ofFinsupp_nonneg _
 
 /-- A prime divisor is absent exactly when its generic point is outside the support. -/
+@[simp↓]
 theorem coeff_torsionDivisor_eq_zero_iff (p : CodimensionOnePoint X) :
     WeilDivisor.coeff (M.torsionDivisor hM) p = 0 ↔ (p : X) ∉ M.stalkSupport := by
   rw [coeff_torsionDivisor, Nat.cast_eq_zero, ENat.toNat_eq_zero,
@@ -90,8 +89,7 @@ theorem torsionDivisor_eq_zero_iff :
   constructor
   · intro h x hx
     have hc : IsClosed M.stalkSupport := by
-      simpa only [← mem_stalkSupport, Set.ofPred_mem_eq] using
-        M.isClosed_setOf_nontrivial_stalk (fun U ↦ M.finite_sections_of_isAffineOpen _ U.property)
+      rw [stalkSupport_eq_fittingIdeal]; exact TopologicalSpace.Closeds.isClosed _
     let U : X.Opens := ⟨_, hc.isOpen_compl⟩
     refine TauCeti.AlgebraicGeometry.Scheme.two_le_coheight_of_notMem
       (U := U) ⟨_, hM⟩ (fun y hy ↦ ?_) (fun hn ↦ hn hx)
@@ -111,8 +109,7 @@ is supported on finitely many closed points. -/
 theorem finite_stalkSupport_of_torsionDivisor_eq_zero (hX : ∀ x : X, coheight x ≤ 2)
     (h : M.torsionDivisor hM = 0) : M.stalkSupport.Finite := by
   have hc : IsClosed M.stalkSupport := by
-    simpa only [← mem_stalkSupport, Set.ofPred_mem_eq] using
-      M.isClosed_setOf_nontrivial_stalk (fun U ↦ M.finite_sections_of_isAffineOpen _ U.property)
+    rw [stalkSupport_eq_fittingIdeal]; exact TopologicalSpace.Closeds.isClosed _
   refine hc.finite_of_subset_closedPoints fun x hx ↦ ?_
   exact TauCeti.isClosed_singleton_of_forall_coheight_le_of_coheight_eq (n := 2) hX
     (le_antisymm (hX x) ((M.torsionDivisor_eq_zero_iff hM).mp h x hx))
