@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
-public import TauCeti.AlgebraicGeometry.Modules.Sections
 
 /-!
 # Pullback of sections
@@ -46,6 +45,21 @@ theorem unitHomEquivTop_pullback {X Y : Scheme.{u}} (f : X ⟶ Y)
   ((Equiv.symm_apply_eq _).mp ((Modules.unitHomEquivTop_symm_pullbackSections f M _).trans
     (congrArg (fun t ↦ (Modules.pullbackObjUnitIso f).inv ≫ (Modules.pullback f).map t)
       (M.unitHomEquivTop.symm_apply_apply s)))).symm
+
+open Scheme.Modules in
+/-- A comparison on sections is invariant under isomorphic choices of
+the source and target sheaves. -/
+theorem app_pullbackSections_of_iso {X Y : Scheme.{u}} (p : Y ⟶ X)
+    {M M' : X.Modules} {N N' : Y.Modules} (a : M ≅ M') (b : N ≅ N')
+    (i : (pullback p).obj M' ≅ N') (s : Γ(M, ⊤)) (t : Γ(N, ⊤))
+    (h : i.hom.app ⊤ (p.pullbackSections M' ⊤ (a.hom.app ⊤ s)) = b.hom.app ⊤ t) :
+    ((pullback p).mapIso a ≪≫ i ≪≫ b.symm).hom.app ⊤ (p.pullbackSections M ⊤ s) = t := by
+  rw [Iso.trans_hom, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]
+  erw [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply,
+    p.pullbackSections_naturality M ⊤ a.hom s,
+    Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply, h,
+    ← ConcreteCategory.comp_apply, ← Scheme.Modules.Hom.comp_app, b.hom_inv_id]
+  rfl
 
 end AlgebraicGeometry.Scheme.Hom
 

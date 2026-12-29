@@ -33,20 +33,27 @@ def linearSectionEquiv : (Fin 2 → R) ≃ₗ[R] Γ((L).obj, ⊤) :=
       TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop 1
         (Pi.basisFun R (Fin 2))
 
-private theorem apply_eq_of_eqToHom_app {M N : (projectiveLine R).Modules} (e : M = N)
-    (φ : (Fin 2 → R) ≃ₗ[R] Γ(N, ⊤)) (v : Fin 2 → R) (t : Γ(M, ⊤))
-    (h : φ v = (eqToHom e).app ⊤ t) :
-    (e.symm ▸ φ : (Fin 2 → R) ≃ₗ[R] Γ(M, ⊤)) v = t := by
+private theorem eqToHom_app_apply {M N : (projectiveLine R).Modules} (e : M = N)
+    (φ : (Fin 2 → R) ≃ₗ[R] Γ(N, ⊤)) (v : Fin 2 → R) :
+    (eqToHom e).app ⊤ ((e.symm ▸ φ : (Fin 2 → R) ≃ₗ[R] Γ(M, ⊤)) v) = φ v := by
   subst M
-  exact h
+  rfl
+
+/-- In the twisting sheaf model the section is the degree-one homogeneous
+polynomial with the given coefficients. -/
+theorem linearSectionEquiv_toTwistingSheaf (v : Fin 2 → R) :
+    (eqToHom (twistingLineBundleOne_obj R)).app ⊤ (linearSectionEquiv R v) =
+      Proj.toTwistingSheaf 𝒜 (rfl : ((1 : ℕ) : ℤ) = 1) ⊤
+        ((TauCeti.SymmetricAlgebra.homogeneousSubmoduleOneEquiv R (Fin 2 → R)).symm v) := by
+  rw [linearSectionEquiv, eqToHom_app_apply, LinearEquiv.trans_apply,
+    TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop_apply]
 
 /-- A standard basis vector gives the corresponding homogeneous coordinate. -/
 @[simp] theorem linearSectionEquiv_single_one (i : Fin 2) :
     linearSectionEquiv R (Pi.single i 1) = coordinateSection R i := by
-  unfold linearSectionEquiv
-  apply apply_eq_of_eqToHom_app
-  rw [coordinateSection_def, ← Pi.basisFun_apply, LinearEquiv.trans_apply,
-    TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop_apply]
+  apply (ConcreteCategory.bijective_of_isIso
+    ((eqToHom (twistingLineBundleOne_obj R)).app ⊤)).injective
+  rw [linearSectionEquiv_toTwistingSheaf, coordinateSection_def, ← Pi.basisFun_apply]
   congr 1
   exact Subtype.ext ((TauCeti.SymmetricAlgebra.coe_homogeneousSubmoduleOneEquiv_symm_apply
     R _ _).trans (coord_eq_ι_basisFun R i).symm)
