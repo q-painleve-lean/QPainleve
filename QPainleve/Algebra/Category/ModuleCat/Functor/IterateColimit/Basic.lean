@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Algebra.Colimit.Module.Iterate
 public import Mathlib.Algebra.Category.ModuleCat.Basic
+import Mathlib.Algebra.Category.ModuleCat.EpiMono
 
 /-!
 # Inverting an endomorphism of a module-valued functor
@@ -60,6 +61,20 @@ theorem iterateColimit_map {X Y : C} (f : X ⟶ Y) :
       IterateColimit.of (τ.app Y).hom ((F.map f).hom x) := by
   simpa only [mk_zero] using
     τ.iterateColimit_map_mk f 0 x
+
+theorem mono_iterateColimit_map {X Y : C} (i : Y ⟶ X) [Mono (F.map i)] :
+    Mono (τ.iterateColimit.map i) := by
+  rw [ModuleCat.mono_iff_injective, iterateColimit_map]
+  refine map_injective (F.map i).hom (congrArg ModuleCat.Hom.hom (τ.naturality i)) ?_
+  intro x y h
+  exact ⟨0, (ModuleCat.mono_iff_injective _).mp inferInstance h⟩
+
+theorem epi_iterateColimit_map {X Y : C} (i : Y ⟶ X) [Epi (F.map i)] :
+    Epi (τ.iterateColimit.map i) := by
+  rw [ModuleCat.epi_iff_surjective, iterateColimit_map]
+  refine map_surjective (F.map i).hom (congrArg ModuleCat.Hom.hom (τ.naturality i)) ?_
+  intro y
+  exact ⟨0, (ModuleCat.epi_iff_surjective _).mp inferInstance y⟩
 
 instance [Preadditive C] [F.Additive] : τ.iterateColimit.Additive where
   map_add {X Y} f g := by
@@ -167,7 +182,7 @@ theorem mapIterateColimit_app (X : C) :
 
 /-- A natural transformation out of the localization is determined by
 its composites with the structure maps. -/
-theorem iterateColimit_hom_ext {α β : τ.iterateColimit ⟶ G}
+@[ext] theorem iterateColimit_hom_ext {α β : τ.iterateColimit ⟶ G}
     (h : ∀ n : ℕ, τ.iterateColimitι n ≫ α = τ.iterateColimitι n ≫ β) : α = β := by
   apply NatTrans.ext
   funext X

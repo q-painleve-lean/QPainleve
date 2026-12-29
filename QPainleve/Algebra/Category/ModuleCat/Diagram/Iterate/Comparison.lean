@@ -78,28 +78,26 @@ theorem commonIsoLocus_iterateEdgeComparison_iff (X : J ⥤ ModuleCat.{u} R) :
   rw [iterateEdgeComparison_eq]
   exact isIso_mapIterateColimit_app_iff _ _ _ _ X
 
-/-- When the target loops are invertible, a family of actions at this
-one diagram identifies the comparison locus with ordinary localization. -/
-theorem commonIsoLocus_iterateEdgeComparison_iff_forall_isLocalizedModule
-    (X : J ⥤ ModuleCat.{u} R) [∀ l, IsIso (X.map (t l))]
+/-- Localization characterizes invertibility of both the target loops and the comparisons. -/
+theorem isIso_and_commonIsoLocus_iterateEdgeComparison_iff_forall_isLocalizedModule
+    (X : J ⥤ ModuleCat.{u} R)
     {A : K → Type*} [∀ l, CommSemiring (A l)]
     [∀ l, Module (A l) (X.obj (a l))] [∀ l, Module (A l) (X.obj (b l))]
     (z : ∀ l, A l) (g : ∀ l, X.obj (a l) →ₗ[A l] X.obj (b l))
     (hs : ∀ l x, (X.map (s l)).hom x = z l • x)
     (ht : ∀ l y, (X.map (t l)).hom y = z l • y)
     (he : ∀ l x, (X.map (r l)).hom x = g l x) :
-    commonIsoLocus (iterateEdgeComparison (R := R) s t r h) X ↔
+    (∀ l, IsIso (X.map (t l))) ∧
+      commonIsoLocus (iterateEdgeComparison (R := R) s t r h) X ↔
       ∀ l, IsLocalizedModule.Away (z l) (g l) := by
-  rw [commonIsoLocus_iff]
+  rw [commonIsoLocus_iff, ← forall_and]
   refine forall_congr' fun l ↦ ?_
   rw [iterateEdgeComparison_eq]
   let : Module (A l) (((ev).obj (a l)).obj X) :=
     inferInstanceAs (Module (A l) (X.obj (a l)))
   let : Module (A l) (((ev).obj (b l)).obj X) :=
     inferInstanceAs (Module (A l) (X.obj (b l)))
-  have hi : IsIso (((ev).map (t l)).app X) := inferInstanceAs (IsIso (X.map (t l)))
-  exact (and_iff_right hi).symm.trans
-    (isLocalizedModule_away_iff_isIso_and_isIso_mapIterateColimit_app
+  exact (isLocalizedModule_away_iff_isIso_and_isIso_mapIterateColimit_app
       ((ev).map (s l)) ((ev).map (t l)) ((ev).map (r l))
       (by rw [← Functor.map_comp, h, Functor.map_comp]) X (z l) (g l) (hs l) (ht l) (he l)).symm
 

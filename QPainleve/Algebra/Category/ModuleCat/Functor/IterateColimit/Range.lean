@@ -9,6 +9,7 @@ public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Basic
 public import QPainleve.Algebra.Colimit.Module.Iterate
 public import QPainleve.Algebra.Category.ModuleCat.Pullback
 import TauCeti.LinearAlgebra.LinearMap.Range
+import TauCeti.LinearAlgebra.End.Basic
 
 /-!
 # Inverse images after inverting endomorphisms
@@ -61,18 +62,12 @@ theorem range_iterateColimit_map_eq_comap_iff :
   obtain ⟨n, x, rfl⟩ := exists_eq_mk (T := (τ.app X).hom) z
   erw [mapIterateColimit_app_mk, mk_mem_range_iterateColimit_map_iff] at hz
   obtain ⟨m, hm⟩ := hz
-  let e := Module.End.commute_pow_left_of_commute
-    (show (σ.app X).hom ∘ₗ (f.app X).hom = (f.app X).hom ∘ₗ (τ.app X).hom from
-      congrArg ModuleCat.Hom.hom (congr_app hf X)) m
-  obtain ⟨k, hk⟩ := h _ ((LinearMap.congr_fun e x) ▸ hm)
+  have e : (f.app X).hom ∘ₗ (τ.app X).hom = (σ.app X).hom ∘ₗ (f.app X).hom :=
+    (congrArg ModuleCat.Hom.hom (congr_app hf X)).symm
+  rw [Module.End.pow_apply_of_comp_eq e m x] at hm
+  obtain ⟨k, hk⟩ := h _ hm
   apply (τ.mk_mem_range_iterateColimit_map_iff i n x).mpr
   exact ⟨k + m, by rw [pow_add]; exact hk⟩
-
-theorem mono_iterateColimit_map [Mono (F.map i)] : Mono (τ.iterateColimit.map i) := by
-  rw [ModuleCat.mono_iff_injective, iterateColimit_map]
-  refine map_injective (F.map i).hom (congrArg ModuleCat.Hom.hom (τ.naturality i)) ?_
-  intro x y h
-  exact ⟨0, (ModuleCat.mono_iff_injective _).mp inferInstance h⟩
 
 /-- An inclusion into an object satisfying the localized comparison
 satisfies it itself exactly when the inverse images agree up to powers. -/

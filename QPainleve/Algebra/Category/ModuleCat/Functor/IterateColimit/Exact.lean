@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Basic
 public import QPainleve.Algebra.Colimit.Module.Iterate
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 
 /-! # Exactness and invertibility for pointwise iterate colimits -/
 
@@ -24,25 +25,38 @@ variable {C R : Type*} [Category* C] [Ring R]
 
 section Exact
 
-variable [Abelian C] [F.Additive] [F.PreservesHomology]
+variable [Preadditive C] [F.Additive]
 
-instance : τ.iterateColimit.PreservesHomology := by
-  apply Functor.preservesHomology_of_map_exact
-  intro S h
+/-- Exactness of the image of a single complex passes to the iterate colimit. -/
+theorem exact_map_iterateColimit (S : ShortComplex C) (h : (S.map F).Exact) :
+    (S.map τ.iterateColimit).Exact := by
   rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact,
     ShortComplex.map_f, ShortComplex.map_g, iterateColimit_map, iterateColimit_map]
   exact map_exact (τ.app S.X₁).hom (τ.app S.X₂).hom (τ.app S.X₃).hom
     (F.map S.f).hom (congrArg ModuleCat.Hom.hom (τ.naturality S.f))
     (F.map S.g).hom (congrArg ModuleCat.Hom.hom (τ.naturality S.g))
-    ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp (h.map F))
-
-instance : PreservesFiniteLimits τ.iterateColimit :=
-  τ.iterateColimit.preservesFiniteLimits_of_preservesHomology
-
-instance : PreservesFiniteColimits τ.iterateColimit :=
-  τ.iterateColimit.preservesFiniteColimits_of_preservesHomology
+    ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp h)
 
 end Exact
+
+section Abelian
+
+variable [Abelian C] [F.Additive]
+
+instance [F.PreservesHomology] : τ.iterateColimit.PreservesHomology :=
+  Functor.preservesHomology_of_map_exact _ fun S h ↦ τ.exact_map_iterateColimit S (h.map F)
+
+instance [PreservesFiniteLimits F] : PreservesFiniteLimits τ.iterateColimit := by
+  refine τ.iterateColimit.preservesFiniteLimits_iff_forall_exact_map_and_mono.mpr fun S h ↦ ?_
+  obtain ⟨he, hm⟩ := F.preservesFiniteLimits_iff_forall_exact_map_and_mono.mp inferInstance S h
+  exact ⟨τ.exact_map_iterateColimit S he, τ.mono_iterateColimit_map S.f⟩
+
+instance [PreservesFiniteColimits F] : PreservesFiniteColimits τ.iterateColimit := by
+  refine τ.iterateColimit.preservesFiniteColimits_iff_forall_exact_map_and_epi.mpr fun S h ↦ ?_
+  obtain ⟨he, hepi⟩ := F.preservesFiniteColimits_iff_forall_exact_map_and_epi.mp inferInstance S h
+  exact ⟨τ.exact_map_iterateColimit S he, τ.epi_iterateColimit_map S.g⟩
+
+end Abelian
 
 @[simp↓] theorem isIso_iterateColimitι_zero_app_iff (X : C) :
     IsIso ((τ.iterateColimitι 0).app X) ↔ IsIso (τ.app X) := by
@@ -80,5 +94,9 @@ instance : IsIso (τ.mapIterateColimit τ τ rfl) := by
   intro X
   rw [isIso_mapIterateColimit_app_iff]
   exact ⟨fun x hx ↦ ⟨1, by rwa [pow_one]⟩, fun y ↦ ⟨1, y, by rw [pow_one]⟩⟩
+
+@[reassoc (attr := simp)] theorem iterateColimitι_inv_mapIterateColimit (n : ℕ) :
+    τ.iterateColimitι n ≫ inv (τ.mapIterateColimit τ τ rfl) = τ.iterateColimitι (n + 1) := by
+  rw [IsIso.comp_inv_eq, iterateColimitι_mapIterateColimit, comp_iterateColimitι_succ]
 
 end CategoryTheory.NatTrans

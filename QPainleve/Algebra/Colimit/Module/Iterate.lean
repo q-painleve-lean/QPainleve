@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Exact.Basic
 public import TauCeti.Algebra.Colimit.Module.Iterate
+import TauCeti.LinearAlgebra.End.Basic
 
 /-!
 # Exactness of iterate colimits
@@ -50,9 +51,7 @@ theorem mk_mem_range_map_iff (n : ℕ) (y : N) :
       mk_eq_mk_iff] at hz
     obtain ⟨k, hk⟩ := hz
     refine ⟨k + m, (T ^ (k + n)) x, ?_⟩
-    rw [← show (S ^ (k + n)) (f x) = f ((T ^ (k + n)) x) from
-      LinearMap.congr_fun (Module.End.commute_pow_left_of_commute hf (k + n)) x,
-      pow_add, pow_add]
+    rw [← Module.End.pow_apply_of_comp_eq hf.symm (k + n) x, pow_add, pow_add]
     exact hk
   · rintro ⟨k, x, hx⟩
     exact ⟨mk T (n + k) x, by rw [map_mk, hx, mk_add_pow_apply]⟩
@@ -65,8 +64,7 @@ theorem map_exact (g : N →ₗ[R] P) (hg : U ∘ₗ g = g ∘ₗ S) (h : Functi
   change map S U g hg (mk S n y) = 0 ↔ mk S n y ∈ LinearMap.range (map T S f hf)
   rw [map_mk, mk_eq_zero_iff, mk_mem_range_map_iff]
   refine exists_congr fun k ↦ ?_
-  rw [show (U ^ k) (g y) = g ((S ^ k) y) from
-    LinearMap.congr_fun (Module.End.commute_pow_left_of_commute hg k) y]
+  rw [Module.End.pow_apply_of_comp_eq hg.symm k y]
   exact h ((S ^ k) y)
 
 /-- Surjectivity on iterate colimits means that every element eventually enters the range. -/
