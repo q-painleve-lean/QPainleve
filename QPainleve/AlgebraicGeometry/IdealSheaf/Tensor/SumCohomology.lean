@@ -9,14 +9,14 @@ public import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.LineBundle.TensorProduct
 public import TauCeti.AlgebraicGeometry.IdealSheaf.MulSequence
-import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Basic
 import QPainleve.AlgebraicGeometry.Cohomology.LongExactSequence
 
 /-! # Cohomology on a sum of divisors when one term has vanishing cohomology -/
 
 public section
 
-open CategoryTheory MonoidalCategory AlgebraicGeometry TauCeti.AlgebraicGeometry
+open CategoryTheory CategoryTheory.Limits MonoidalCategory
+open AlgebraicGeometry TauCeti.AlgebraicGeometry
 open TauCeti.AlgebraicGeometry.Scheme.Modules Scheme.Modules Scheme.IdealSheafData
 
 universe u
@@ -24,7 +24,7 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable (k : Type u) [CommRing k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
-    (F : X.Modules) [F.IsLocallyFree] [F.IsFiniteType] (I : X.IdealSheafData)
+    (F : X.Modules) [PreservesFiniteLimits (tensorLeft F)] (I : X.IdealSheafData)
     {J : X.IdealSheafData}
 
 /-- Restriction to `V(J)` induces a bijection if the kernel vanishes in the
@@ -38,7 +38,7 @@ theorem bijective_cohomologyMap_mulSequence_g (n : ℕ)
       ((mulSequence I J).map (tensorLeft F)).g n) := by
   rw [coe_cohomologyMapBaseLinear]
   exact bijective_cohomologyMap_of_subsingleton_kernel
-    (shortExact_map_tensorLeft F (shortExact_mulSequence I J)) n hi hnext
+    ((shortExact_mulSequence I J).map_of_exact (tensorLeft F)) n hi hnext
 
 /-- Inclusion of the kernel induces a bijection if the quotient vanishes in the
 current degree and, for positive degrees, the preceding degree. -/
@@ -49,12 +49,12 @@ theorem bijective_cohomologyMap_mulSequence_f (n : ℕ)
       ((mulSequence I J).map (tensorLeft F)).f n) := by
   rw [coe_cohomologyMapBaseLinear]
   exact bijective_cohomologyMap_of_subsingleton_quotient
-    (shortExact_map_tensorLeft F (shortExact_mulSequence I J)) n hj hprev
+    ((shortExact_mulSequence I J).map_of_exact (tensorLeft F)) n hj hprev
 
 namespace HasCohomologyInDegreeZero
 
 variable {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
-    {I J : X.IdealSheafData} {F : X.Modules} [F.IsLocallyFree] [F.IsFiniteType] {d : ℕ}
+    {I J : X.IdealSheafData} {F : X.Modules} [PreservesFiniteLimits (tensorLeft F)] {d : ℕ}
 
 /-- Compute the kernel term in the divisor sum sequence by twisting the line
 bundle by the Cartier ideal before restricting to the other divisor. -/
