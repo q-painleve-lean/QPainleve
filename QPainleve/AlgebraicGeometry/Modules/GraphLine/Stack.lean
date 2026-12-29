@@ -11,7 +11,6 @@ public import TauCeti.CategoryTheory.Sites.Descent.Mapping.Basic
 public import TauCeti.CategoryTheory.Sites.Descent.Core
 public import TauCeti.AlgebraicGeometry.BaseChangeSection
 import TauCeti.CategoryTheory.Sites.Over.Basic
-import TauCeti.CategoryTheory.Core
 
 /-!
 # The fpqc stack of lines on varying closed sections

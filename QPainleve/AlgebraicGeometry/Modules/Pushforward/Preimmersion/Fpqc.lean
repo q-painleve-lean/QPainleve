@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Preimmersion.Line
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.BaseChange.Fpqc
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Fpqc
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.BaseChange
 
 /-! # Fpqc detection of direct images of lines -/
 
