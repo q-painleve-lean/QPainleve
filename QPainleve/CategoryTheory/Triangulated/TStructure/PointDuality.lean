@@ -32,6 +32,19 @@ theorem subsingleton_hom_shift_obj_of_lt
   exact ((F.commShiftIso n).app Y).homToEquiv.subsingleton_congr.mp
     (Function.Surjective.subsingleton F.map_surjective)
 
+/-- Negative maps in either direction vanish between two images of
+heart objects, including after replacing one by an isomorphic object. -/
+theorem subsingleton_hom_shift_of_heart {P : D}
+    (hX : v.heart X) (hP : ∃ Z, v.heart Z ∧ Nonempty (F.obj Z ≅ P)) (n : ℤ) (hn : n < 0) :
+    Subsingleton (F.obj X ⟶ P⟦n⟧) ∧ Subsingleton (P ⟶ (F.obj X)⟦n⟧) := by
+  obtain ⟨Z, hZ, ⟨i⟩⟩ := hP
+  obtain ⟨h₁, h₂⟩ := (v.mem_heart_iff X).mp hX
+  obtain ⟨h₃, h₄⟩ := (v.mem_heart_iff Z).mp hZ
+  exact ⟨((shiftFunctor D n).mapIso i).homToEquiv.subsingleton_congr.mp
+      (F.subsingleton_hom_shift_obj_of_lt v 0 0 n (by lia)),
+    i.homFromEquiv.subsingleton_congr.mp
+      (F.subsingleton_hom_shift_obj_of_lt v 0 0 n (by lia))⟩
+
 /-- For images of heart objects, a Serre duality pairing of degree `d`
 bounds maps in the opposite direction. Only shifts above `d` require
 duality, and the second object may be given up to isomorphism. -/
@@ -41,15 +54,9 @@ theorem subsingleton_hom_shift_of_heart_of_duality [Preadditive D]
     (e : ∀ n : ℤ, d < n → (F.obj X ⟶ P⟦n⟧) ≃ₗ[k] Module.Dual k (P ⟶ (F.obj X)⟦d - n⟧))
     (n : ℤ) (hn : n < 0 ∨ d < n) :
     Subsingleton (F.obj X ⟶ P⟦n⟧) := by
-  obtain ⟨Z, hZ, ⟨i⟩⟩ := hP
-  obtain ⟨h₁, h₂⟩ := (v.mem_heart_iff X).mp hX
-  obtain ⟨h₃, h₄⟩ := (v.mem_heart_iff Z).mp hZ
   rcases hn with hn | hn
-  · exact ((shiftFunctor D n).mapIso i).homToEquiv.subsingleton_congr.mp
-      (F.subsingleton_hom_shift_obj_of_lt v 0 0 n (by lia))
-  · have : Subsingleton (P ⟶ (F.obj X)⟦d - n⟧) :=
-      i.homFromEquiv.subsingleton_congr.mp
-        (F.subsingleton_hom_shift_obj_of_lt v 0 0 (d - n) (by lia))
+  · exact (F.subsingleton_hom_shift_of_heart v hX hP n hn).1
+  · have := (F.subsingleton_hom_shift_of_heart v hX hP (d - n) (by lia)).2
     exact (e n hn).injective.subsingleton
 
 end CategoryTheory.Functor
