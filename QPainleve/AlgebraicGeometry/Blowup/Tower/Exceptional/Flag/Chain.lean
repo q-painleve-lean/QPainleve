@@ -68,13 +68,6 @@ theorem hasNonnegativeTreeDegree (L : InvertibleSheaf Y) (d : Fin (m + 1) → �
     (fun j hj ↦ (glue j hj).1) (fun j hj ↦ (glue j hj).2)
     (fun j hj ↦ .of_iso_projectiveLine (e j hj) (ha j hj))
 
-/-- Each total transform is a rational tree even if its irreducible
-components have different self-intersections. -/
-theorem hasNonnegativeTreeDegree_trivial :
-    HasNonnegativeTreeDegree k (InvertibleSheaf.trivial Y) (E i) 0 := by
-  simpa using h.hasNonnegativeTreeDegree k ht i e (InvertibleSheaf.trivial Y)
-    (fun _ ↦ 0) (by intro j _; simp [intersectionNumber_def])
-
 end
 
 /-- Restriction is bijective exactly when the discarded components have degree zero.

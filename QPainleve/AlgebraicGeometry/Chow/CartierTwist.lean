@@ -44,26 +44,6 @@ theorem classIntersectionNumber_mul_inv_mk_toInvertibleSheaf_of_isProper
     mul_comm (mk hI.toInvertibleSheaf) B⁻¹, ← mul_assoc]
   lia
 
-/-- The Cartier twist formula for all integer powers on a proper scheme. -/
-theorem classIntersectionNumber_mul_zpow_inv_mk_toInvertibleSheaf_of_isProper
-    (L B : LineBundleClass X) (n : ℤ) :
-    classIntersectionNumber k X L (B * ((mk hI.toInvertibleSheaf)⁻¹) ^ n) =
-      classIntersectionNumber k X L B +
-        n * LineBundleClass.intersectionNumber k I.subschemeι L := by
-  have step (i : ℤ) :
-      classIntersectionNumber k X L (B * ((mk hI.toInvertibleSheaf)⁻¹) ^ (i + 1)) =
-        classIntersectionNumber k X L (B * ((mk hI.toInvertibleSheaf)⁻¹) ^ i) +
-          LineBundleClass.intersectionNumber k I.subschemeι L := by
-    rw [zpow_add_one, ← mul_assoc,
-      classIntersectionNumber_mul_inv_mk_toInvertibleSheaf_of_isProper k hI hd]
-  induction n using Int.induction_on with
-  | zero => simp
-  | succ i ih => rw [step, ih, add_mul, one_mul, add_assoc]
-  | pred i ih =>
-    have h := step (-i - 1)
-    rw [sub_add_cancel, ih] at h
-    rw [sub_mul, one_mul, ← add_sub_assoc, h, add_sub_cancel_right]
-
 /-- For a Cartier divisor representing the quotient of two classes, the difference
 of their pairings is the degree on the divisor. Only the divisor needs to have
 dimension at most one. -/
