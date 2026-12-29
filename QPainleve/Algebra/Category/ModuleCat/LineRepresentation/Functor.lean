@@ -30,6 +30,13 @@ def lineRepresentation : Discrete (A →ₐ[R] R) × Lines ⥤ Core (ModuleCat.{
   Functor.uncurry.obj (Discrete.functor fun χ : A →ₐ[R] R ↦
     ((invertibleModules R).ι ⋙ restrictScalars (χ : A →+* R)).core)
 
+/-- The representation functor is the uncurried family of restrictions of
+scalars indexed by characters. -/
+theorem lineRepresentation_def :
+    lineRepresentation R A =
+      Functor.uncurry.obj (Discrete.functor fun χ : A →ₐ[R] R ↦
+        ((invertibleModules R).ι ⋙ restrictScalars (χ : A →+* R)).core) := by rfl
+
 @[simp] theorem lineRepresentation_obj_of (p : Discrete (A →ₐ[R] R) × Lines) :
     ((lineRepresentation R A).obj p).of =
       (restrictScalars (p.1.as : A →+* R)).obj p.2.of.obj := by rfl
@@ -44,13 +51,13 @@ def lineRepresentation : Discrete (A →ₐ[R] R) × Lines ⥤ Core (ModuleCat.{
   rfl
 
 instance lineRepresentation_faithful : (lineRepresentation R A).Faithful := by
-  unfold lineRepresentation
+  rw [lineRepresentation_def]
   infer_instance
 
 instance lineRepresentation_full : (lineRepresentation R A).Full := by
   have (χ : A →ₐ[R] R) : (restrictScalars.{u} (χ : A →+* R)).Full :=
     χ.toRingHom.full_restrictScalars χ.augmentation_surjective
-  unfold lineRepresentation
+  rw [lineRepresentation_def]
   rw [Functor.full_uncurry_discrete_iff]
   exact fun χ ψ L N e ↦ eq_of_epi_restrictScalars_character χ ψ L.of.obj N.of.obj e.iso.hom
 
