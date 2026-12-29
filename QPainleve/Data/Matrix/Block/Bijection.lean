@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Data.Matrix.Basic
-public import Mathlib.Data.Set.Function
+public import QPainleve.Data.Matrix.Block.Basic
 
 /-!
 # Bijections assembled from rectangular blocks
@@ -33,15 +32,15 @@ theorem bijOn_of_submatrix
   · rw [h]
     exact (hb i j).mapsTo (hx i j)
   · intro X hx Y hy he
-    ext ⟨i, a⟩ ⟨j, b⟩
-    exact Matrix.ext_iff.mpr ((hb i j).injOn (hx i j) (hy i j)
-      (by rw [← h, ← h, he])) a b
+    apply ext_iff_submatrix.mpr
+    intro i j
+    exact (hb i j).injOn (hx i j) (hy i j)
+      (by rw [← h, ← h, he])
   · intro Y hy
     choose X hx he using fun i j ↦ (hb i j).surjOn (hy i j)
     let Z : Matrix (Σ i, m i) (Σ j, n j) A :=
       Matrix.of fun i j ↦ X i.1 j.1 i.2 j.2
     refine ⟨Z, fun i j ↦ hx i j, ?_⟩
-    ext ⟨i, a⟩ ⟨j, b⟩
-    exact Matrix.ext_iff.mpr ((h Z i j).trans (he i j)) a b
+    exact ext_iff_submatrix.mpr fun i j ↦ (h Z i j).trans (he i j)
 
 end Matrix

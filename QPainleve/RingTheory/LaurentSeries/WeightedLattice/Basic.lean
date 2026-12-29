@@ -7,7 +7,6 @@ module
 
 public import TauCeti.RingTheory.LaurentSeries.WeightedLattice
 import QPainleve.RingTheory.LaurentSeries.Lattice
-public import Mathlib.Data.Matrix.Mul
 public import TauCeti.Data.Matrix.Basic
 public import QPainleve.LinearAlgebra.Quotient.Pi
 import all TauCeti.RingTheory.LaurentSeries.WeightedLattice
@@ -252,6 +251,16 @@ theorem mul_mem_weightedMatrixLattice {S μ : Type*} [Semiring S] [Fintype κ]
   apply Submodule.sum_mem
   intro t _
   exact lattice_antitone (Int.ceil_le_ceil (h i j t)) (mul_mem_lattice_ceil (hx i t) (hy t j))
+
+/-- When all weights are differences of offsets, the intermediate
+offsets cancel and the thresholds add under multiplication. -/
+theorem mul_mem_weightedMatrixLattice_sub {S μ : Type*} [Semiring S] [Fintype κ]
+    {r : ι → Γ} {s : κ → Γ} {t : μ → Γ} {c d : Γ}
+    {X : Matrix ι κ S⸨X⸩} {Y : Matrix κ μ S⸨X⸩}
+    (hx : X ∈ weightedMatrixLattice S S (fun p ↦ r p.1 - s p.2) c)
+    (hy : Y ∈ weightedMatrixLattice S S (fun p ↦ s p.1 - t p.2) d) :
+    X * Y ∈ weightedMatrixLattice S S (fun p ↦ r p.1 - t p.2) (c + d) :=
+  mul_mem_weightedMatrixLattice hx hy fun _ _ _ ↦ le_of_eq (by abel)
 
 end
 
