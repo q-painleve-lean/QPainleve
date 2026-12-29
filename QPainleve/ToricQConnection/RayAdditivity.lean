@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.RayIndex
-public import Mathlib.Algebra.Exact.Basic
+public import QPainleve.ToricQConnection.RayLocalization
 import TauCeti.Algebra.Module.SnakeLemma
 
 /-!
@@ -26,20 +25,6 @@ namespace QPainleve.ToricQConnection.LocalizedRay
 variable {K R S T V W X : Type*} [Field K]
     [CommSemiring R] [Algebra K R] [CommSemiring S] [Algebra K S] [CommSemiring T] [Algebra K T]
     [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] [AddCommGroup X] [Module K X]
-
-/-- Short exact data at the base, compatible with the three forward circuits.
-The chains can have different lengths and parameter algebras. -/
-structure BaseShortExact (A : LocalizedRay K R V) (B : LocalizedRay K S W)
-    (C : LocalizedRay K T X) where
-  /-- Inclusion at the base. -/
-  incl : A.vertex 0 →ₗ[K] B.vertex 0
-  /-- Projection at the base. -/
-  proj : B.vertex 0 →ₗ[K] C.vertex 0
-  injective : Injective incl
-  exact : Exact incl proj
-  surjective : Surjective proj
-  incl_comm : incl ∘ₗ A.circuitMap = B.circuitMap ∘ₗ incl
-  proj_comm : proj ∘ₗ B.circuitMap = C.circuitMap ∘ₗ proj
 
 /-- Ray multiplicity is additive in short exact sequences at the base
 that intertwine the forward circuits. -/
@@ -103,5 +88,21 @@ theorem sum_mul_multiplicity_mem_Ioo_iff_range (e : ∀ i, BaseShortExact (A i) 
     (LinearEquiv.ofInjective f hf).toEquiv.subsingleton_congr,
     ← (hex.linearEquivOfSurjective hg).toEquiv.subsingleton_congr,
     Submodule.subsingleton_iff_eq_bot, Submodule.Quotient.subsingleton_iff]
+
+/-- Any one ray suffices to test the strict rank inequalities using the
+torus map induced by its base inclusion. No compatibility between different
+rays' induced maps is needed for this test. -/
+theorem sum_mul_multiplicity_mem_Ioo_iff_range_mapTorus
+    (e : ∀ i, BaseShortExact (A i) (B i) (C i)) (j : ι)
+    (ha : ∀ i, (A i).FiniteEdges) (hb : ∀ i, (B i).FiniteEdges) (hc : ∀ i, (C i).FiniteEdges)
+    (h : ι → ℤ) (hh : ∀ i, 0 < h i)
+    {q : K} (hq : ¬ IsOfFinOrder q)
+    {D U : End K V} (hd : Injective D) (hu : Injective U) (hdu : ∀ x, D (U x) = q • U (D x))
+    {E Z : End K X} (he : Injective E) (hz : Injective Z) (hez : ∀ x, E (Z x) = q • Z (E x)) :
+    ∑ i, h i * (A i).multiplicity ∈ Set.Ioo 0 (∑ i, h i * (B i).multiplicity) ↔
+      range (mapTorus (A j) (B j) (e j).incl (e j).incl_comm) ≠ ⊥ ∧
+      range (mapTorus (A j) (B j) (e j).incl (e j).incl_comm) ≠ ⊤ := by
+  obtain ⟨hf, hex, hg⟩ := (e j).mapTorus_exact
+  exact sum_mul_multiplicity_mem_Ioo_iff_range e ha hb hc h hh hf hex hg hq hd hu hdu he hz hez
 
 end QPainleve.ToricQConnection.LocalizedRay

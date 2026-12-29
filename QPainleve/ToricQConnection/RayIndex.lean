@@ -97,8 +97,15 @@ theorem finiteEdges_iff :
       Module.Finite K (D.vertex i.castSucc ⧸ range (D.edge i)) := Iff.rfl
 
 /-- The endomorphism of the base obtained by going once around the ray. -/
-noncomputable def circuitMap : End K (D.vertex 0) :=
+@[expose] noncomputable def circuitMap : End K (D.vertex 0) :=
   compFin (fun i ↦ ↥(D.vertex i)) D.edge ∘ₗ D.close.toLinearMap
+
+/-- The circuit acts by the normal parameter at the base. -/
+theorem circuitMap_eq_lsmul :
+    letI := D.baseModule
+    letI := D.baseTower
+    D.circuitMap = Algebra.lsmul K K (D.vertex 0) D.parameter :=
+  D.circuit
 
 /-- Finite edges give a circuit with finite kernel and cokernel. Its negative
 index computes the ray multiplicity before any restriction to the torus. -/
@@ -137,8 +144,7 @@ theorem finite_and_multiplicity_eq_finrank (hf : D.FiniteEdges)
   let : AddCommGroup (range D.restriction) :=
       inferInstanceAs (AddCommGroup ((range D.restriction).restrictScalars K))
   obtain ⟨-, hc, hi⟩ := D.finite_and_multiplicity_eq_neg_index hf
-  unfold circuitMap at hc hi
-  rw [D.circuit] at hc hi
+  rw [D.circuitMap_eq_lsmul] at hc hi
   have : Module.Finite K (ker (D.restriction.restrictScalars K)) :=
     inferInstanceAs (Module.Finite K (ker D.toTorus))
   obtain ⟨hfin, hd⟩ := IsLocalizedModule.Away.finite_and_neg_index_lsmul D.restriction D.parameter K
