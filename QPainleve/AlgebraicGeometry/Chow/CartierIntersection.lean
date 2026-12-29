@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Restriction
+public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
+public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Basic
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.EulerCharacteristic
 
