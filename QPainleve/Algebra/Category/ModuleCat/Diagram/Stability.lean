@@ -80,6 +80,20 @@ variable [DivisionRing K] (X : J ⥤ ModuleCat.{u} K) (p : ∀ i, j i ⟶ w)
 
 local notation "A" => (fun g : w ⟶ w ↦ ModuleCat.Hom.hom (Functor.map X g))
 
+/-- Stability bounds the index of any subdiagram with proper common image
+and finite gluing cokernel, without a saturation condition. -/
+theorem index_gluingDifference_nonpos_of_not_surjective
+    (hq : ∀ i, Injective (X.map (p i)).hom) (hs : IsIndexStable A (P X p))
+    {Z : J ⥤ ModuleCat.{u} K} (i : Z ⟶ X) [Mono i] (hn : ¬ Surjective (i.app w).hom)
+    [FiniteDimensional K ((ι → Z.obj w) ⧸ range (G Z p))] : (G Z p).index ≤ 0 := by
+  have (l : ι) : Mono (X.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
+  exact hs.index_gluingDifference_nonpos ((ModuleCat.mono_iff_injective (i.app w)).mp
+    inferInstance)
+    i.range_app_mem_invtSubmodule
+    (fun l ↦ LinearMap.range_le_comap_range_of_comp_eq
+      (congrArg ModuleCat.Hom.hom (i.naturality (p l))))
+    (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l)))) hn
+
 /-- For monic selected arrows generating the maps to the common vertex
 under loops, index stability tests exactly the monomorphisms of diagrams
 saturated at the selected edges, with proper common image and finite
@@ -101,12 +115,7 @@ theorem isIndexStable_iff_forall_mono
   · intro hs
     refine ⟨hs.finiteDefects, ?_⟩
     intro Z i hi hn _ hc
-    exact hs.index_gluingDifference_nonpos ((ModuleCat.mono_iff_injective (i.app w)).mp
-      inferInstance)
-      i.range_app_mem_invtSubmodule
-      (fun l ↦ LinearMap.range_le_comap_range_of_comp_eq
-        (congrArg ModuleCat.Hom.hom (i.naturality (p l))))
-      (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l)))) hn
+    exact X.index_gluingDifference_nonpos_of_not_surjective p hq hs i hn
   · rintro ⟨hf, ht⟩
     rw [isIndexStable_iff]
     intro S hb hs hv

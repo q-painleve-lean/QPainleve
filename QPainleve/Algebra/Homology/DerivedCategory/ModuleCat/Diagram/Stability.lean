@@ -12,8 +12,8 @@ public import QPainleve.Algebra.Category.ModuleCat.Diagram.Subobject.LocalizedIn
 # Index stability via the Euler characteristic of gluing fibres
 
 Intersection with a loop-invariant subspace gives a genuine subobject.
-Its derived gluing fibre is perfect and has Euler characteristic the
-induced diagonal index. Test the sign on arbitrary subobjects in the
+Its derived gluing fibre has Euler characteristic the induced diagonal index
+over any ring. Test the sign on arbitrary subobjects in the
 same category, without imposing saturation on the test objects.
 -/
 
@@ -26,40 +26,35 @@ universe u v v'
 
 namespace CategoryTheory.ObjectProperty.FullSubcategory
 
-section Semisimple
+section Ring
 
-variable {J R : Type*} [Category* J] [Ring R] [IsSemisimpleRing R]
+variable {J R : Type*} [Category* J] [Ring R]
     [HasDerivedCategory.{v} (J ⥤ ModuleCat.{u} R)] [HasDerivedCategory.{v'} (ModuleCat.{u} R)]
     {ι : Type u} {w : J} {j : ι → J} (p : ∀ i, j i ⟶ w)
-    {I : Type*} {a b : I → J} (e : ∀ i, a i ⟶ b i)
     {P : ObjectProperty (J ⥤ ModuleCat.{u} R)} [P.ι.PreservesMonomorphisms]
     (X : P.FullSubcategory)
 
 local notation "Steps" X:arg p:arg =>
   fun i ↦ LinearMap.range (ModuleCat.Hom.hom (Functor.map X (p i)))
 
-variable (hP : P ≤ finiteDiagramDefects p e)
-    (hq : ∀ i, Function.Injective (X.obj.map (p i)).hom)
+variable (hq : ∀ i, Function.Injective (X.obj.map (p i)).hom)
     (hp : ∀ i (f : j i ⟶ w), ∃ g : w ⟶ w, X.obj.map f = X.obj.map (p i) ≫ X.obj.map g)
 
-include hP hq hp in
+include hq hp in
 /-- The intersection subobject realizes the induced index on the derived side. -/
-theorem isPerfect_and_homologyEulerChar_invariantVertexEmbedding
+theorem homologyEulerChar_invariantVertexEmbedding
     (h : X.HasVertexIntersections w) (S : X.obj.invariantSubmodules w)
     {U : DerivedCategory (ModuleCat.{u} R)}
     (hU : (Subobject.underlying.obj (X.invariantVertexEmbedding w h S)).obj.IsGluingFiber p U) :
-    IsPerfect R U ∧ homologyEulerChar U = diagonalIndex (Steps X.obj p) S.val := by
-  refine ⟨hU.isPerfect_of_finiteDiagramDefects (hP _
-    (Subobject.underlying.obj (X.invariantVertexEmbedding w h S)).property),
-    hU.homologyEulerChar_eq_index.trans ?_⟩
-  exact (X.finite_and_index_invariantVertexEmbedding p e hP hq hp h S).2.2.symm
+    homologyEulerChar U = diagonalIndex (Steps X.obj p) S.val :=
+  hU.homologyEulerChar_eq_index.trans
+    (X.finite_iff_and_index_invariantVertexEmbedding p hq hp h S).2
 
-end Semisimple
+end Ring
 
 variable {J R : Type*} [Category* J] [DivisionRing R]
     [HasDerivedCategory.{v} (J ⥤ ModuleCat.{u} R)] [HasDerivedCategory.{v'} (ModuleCat.{u} R)]
     {ι : Type u} {w : J} {j : ι → J} (p : ∀ i, j i ⟶ w)
-    {I : Type*} {a b : I → J} (e : ∀ i, a i ⟶ b i)
     {P : ObjectProperty (J ⥤ ModuleCat.{u} R)} [P.ι.PreservesMonomorphisms]
     (X : P.FullSubcategory)
 
@@ -68,42 +63,46 @@ local notation "Steps" X:arg p:arg =>
 local notation "Loops" X:arg w:arg =>
   fun g : w ⟶ w ↦ ModuleCat.Hom.hom (Functor.map X g)
 
-variable (hP : P ≤ finiteDiagramDefects p e)
-    (hq : ∀ i, Function.Injective (X.obj.map (p i)).hom)
+variable (hq : ∀ i, Function.Injective (X.obj.map (p i)).hom)
     (hp : ∀ i (f : j i ⟶ w), ∃ g : w ⟶ w, X.obj.map f = X.obj.map (p i) ≫ X.obj.map g)
 
 local notation "Underlying" T:arg => FullSubcategory.obj (Subobject.underlying.obj T)
+local notation "G" X:arg p:arg =>
+  gluingDifference fun i ↦ ModuleCat.Hom.hom (Functor.map X (p i))
+local notation "SubCoker" T:arg p:arg => (_ ⧸ range (G (Underlying T) p))
 
-include hP hq in
+include hq in
 /-- The intersection index bounds the Euler characteristic even for
 nonsaturated subobjects. Equality detects cartesian squares at the selected edges. -/
 theorem homologyEulerChar_le_diagonalIndex_vertexRange (T : Subobject X)
+    [Module.Finite R (ker (G X.obj p))] [Module.Finite R (SubCoker T p)]
     {U : DerivedCategory (ModuleCat.{u} R)} (hU : (Underlying T).IsGluingFiber p U) :
     homologyEulerChar U ≤ diagonalIndex (Steps X.obj p) (X.vertexRange w T) ∧
       (diagonalIndex (Steps X.obj p) (X.vertexRange w T) = homologyEulerChar U ↔
         ∀ i, X.vertexRange (j i) T = (X.vertexRange w T).comap (X.obj.map (p i)).hom) := by
   rw [hU.homologyEulerChar_eq_index]
-  exact X.index_gluingDifference_le_diagonalIndex_vertexRange p e hP hq T
+  exact X.index_gluingDifference_le_diagonalIndex_vertexRange p hq T
 
-include hP hq in
+include hq in
 /-- At Euler characteristic one the sign detects which subobjects
 preserve every vertex entering the gluing map. -/
 theorem homologyEulerChar_pos_iff_vertexRange_eq_top
     (hs : IsIndexStable (Loops X.obj w) (Steps X.obj p))
     {V : DerivedCategory (ModuleCat.{u} R)} (hV : X.obj.IsGluingFiber p V)
     (hi : homologyEulerChar V = 1)
-    (T : Subobject X) {U : DerivedCategory (ModuleCat.{u} R)}
+    (T : Subobject X) [Module.Finite R (SubCoker T p)] {U : DerivedCategory (ModuleCat.{u} R)}
     (hU : (Underlying T).IsGluingFiber p U) :
     0 < homologyEulerChar U ↔ X.vertexRange w T = ⊤ ∧ ∀ i, X.vertexRange (j i) T = ⊤ := by
   rw [hV.homologyEulerChar_eq_index] at hi
   rw [hU.homologyEulerChar_eq_index]
-  exact X.index_gluingDifference_pos_iff_vertexRange_eq_top p e hP hq hs hi T
+  exact X.index_gluingDifference_pos_iff_vertexRange_eq_top p hq hs hi T
 
-include hP hq hp in
+include hq hp in
 /-- Transport the index test to numerical functions on the heart. The
 open weight interval selects only proper images and includes the canonical
-lifts of all nonzero proper invariant submodules. Only the
-objects in that interval have to be compared with gluing fibres. -/
+lifts of all nonzero proper invariant submodules. These lifts need finite
+gluing kernels. Only objects in the interval need finite gluing cokernels
+and a comparison with gluing fibres. -/
 theorem isIndexStable_iff_forall_mono_weight_mem_Ioo
     (h : X.HasVertexIntersections w) {B : Type*} [Preorder B] [Zero B]
     (r : P.FullSubcategory → B) (d : B) (χ : P.FullSubcategory → ℤ)
@@ -111,12 +110,16 @@ theorem isIndexStable_iff_forall_mono_weight_mem_Ioo
       r Y ∈ Set.Ioo 0 d → range (f.hom.app w).hom ≠ ⊤)
     (hl : ∀ S : X.obj.invariantSubmodules w, S.val ≠ ⊥ → S.val ≠ ⊤ →
       r (Subobject.underlying.obj (X.invariantVertexEmbedding w h S)) ∈ Set.Ioo 0 d)
+    (hk : ∀ S : X.obj.invariantSubmodules w, S.val ≠ ⊥ → S.val ≠ ⊤ →
+      Module.Finite R (ker (G (Underlying (X.invariantVertexEmbedding w h S)) p)))
+    (hc : ∀ ⦃Y : P.FullSubcategory⦄ (f : Y ⟶ X), Mono f → r Y ∈ Set.Ioo 0 d →
+      Module.Finite R (_ ⧸ range (G Y.obj p)))
     (hχ : ∀ ⦃Y : P.FullSubcategory⦄ (f : Y ⟶ X), Mono f → r Y ∈ Set.Ioo 0 d →
       ∃ U, Y.obj.IsGluingFiber p U ∧ χ Y = homologyEulerChar U) :
     IsIndexStable (Loops X.obj w) (Steps X.obj p) ↔
       ∀ ⦃Y : P.FullSubcategory⦄ (f : Y ⟶ X), Mono f → r Y ∈ Set.Ioo 0 d → χ Y ≤ 0 := by
   let Q : ∀ ⦃Y : P.FullSubcategory⦄, (Y ⟶ X) → Prop := fun ⦃Y⦄ _ ↦ r Y ∈ Set.Ioo 0 d
-  rw [X.isIndexStable_iff_forall_selected_mono p e hP hq hp h Q hr hl]
+  rw [X.isIndexStable_iff_forall_selected_mono p hq hp h Q hr hl hk hc]
   refine forall_congr' fun Y ↦ forall_congr' fun f ↦ forall_congr' fun hf ↦ ?_
   change (r Y ∈ Set.Ioo 0 d → _) ↔ _
   refine forall_congr' fun hy ↦ ?_

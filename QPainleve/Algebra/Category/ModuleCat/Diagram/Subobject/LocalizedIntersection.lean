@@ -57,9 +57,9 @@ theorem hasVertexIntersections_iff_hasFiniteDiagonalDefects :
   · intro h
     rw [hasFiniteDiagonalDefects_iff]
     intro S _ _ hv
-    obtain ⟨hk, hc, -⟩ :=
-      X.finite_and_index_invariantVertexEmbedding p e inf_le_right hq hp h ⟨S, hv⟩
-    exact ⟨hk, hc⟩
+    let T := X.invariantVertexEmbedding w h ⟨S, hv⟩
+    exact (X.finite_iff_and_index_invariantVertexEmbedding p hq hp h ⟨S, hv⟩).1.mp
+      ((finiteDiagramDefects_iff p e _).mp (Subobject.underlying.obj T).property.2).1
   intro hf
   rw [ObjectProperty.FullSubcategory.hasVertexIntersections_iff]
   intro S
@@ -89,12 +89,16 @@ theorem isIndexStable_iff_hasVertexIntersections_and_forall_subobject :
       X.HasVertexIntersections w ∧ ∀ T : Subobject X, X.vertexRange w T ≠ ⊤ →
         (G (Subobject.underlying.obj T).obj p).index ≤ 0 := by
   have hf := X.hasVertexIntersections_iff_hasFiniteDiagonalDefects p e r L hq hp he hr
+  have hfin (T : Subobject X) :=
+    ((finiteDiagramDefects_iff p e _).mp (Subobject.underlying.obj T).property.2).1
   constructor
   · intro hs
-    exact ⟨hf.mpr hs.finiteDefects,
-      X.index_gluingDifference_nonpos_of_vertexRange_ne_top p e inf_le_right hq hs⟩
+    refine ⟨hf.mpr hs.finiteDefects, fun T ht ↦ ?_⟩
+    have := (hfin T).2
+    exact X.index_gluingDifference_nonpos_of_vertexRange_ne_top p hq hs T ht
   · rintro ⟨h, ht⟩
-    exact (X.isIndexStable_iff_forall_subobject_of_hasVertexIntersections
-      p e inf_le_right hq hp h).mpr ht
+    exact (X.isIndexStable_iff_forall_subobject_of_hasVertexIntersections p hq hp h
+      (fun S _ _ ↦ (hfin (X.invariantVertexEmbedding w h S)).1)
+      (fun T _ ↦ (hfin T).2)).mpr ht
 
 end CategoryTheory.ObjectProperty.FullSubcategory
