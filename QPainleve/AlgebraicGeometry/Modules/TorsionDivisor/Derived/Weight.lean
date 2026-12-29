@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Noetherian
 public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Derived
 public import QPainleve.AlgebraicGeometry.Modules.CoherentTorsion.Derived
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Basic

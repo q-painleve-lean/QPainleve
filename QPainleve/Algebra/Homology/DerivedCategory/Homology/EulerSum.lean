@@ -97,9 +97,8 @@ theorem homologyEulerSum_eq_smul_sub (K : DerivedCategory C) (n : ℤ)
       (v ((homologyFunctor C n).obj K) - v ((homologyFunctor C (n - 1)).obj K)) := by
   rw [homologyEulerSum_eq_sum hz K (n - 1) n,
     show Finset.Icc (n - 1) n = {n, n - 1} by
-      ext i
-      simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_singleton]
-      lia, Finset.sum_insert (by simp; lia), Finset.sum_singleton, Int.negOnePow_sub]
+      simpa [Finset.pair_comm] using Int.Icc_eq_pair (n - 1),
+    Finset.sum_pair (by lia), Int.negOnePow_sub]
   simp [sub_eq_add_neg]
 
 include hz in
