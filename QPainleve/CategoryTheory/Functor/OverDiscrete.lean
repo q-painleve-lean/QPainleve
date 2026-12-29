@@ -32,7 +32,7 @@ variable (F : I → C ⥤ D)
       eqToHom (overDiscrete_obj F (i, X)) ≫
         (𝟙 i, (F i.as).map a) ≫ eqToHom (overDiscrete_obj F (i, Y)).symm := by
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  simp [overDiscrete, uncurry_obj_map]
+  simp [overDiscrete]
 
 /-- Assemble the comparison with the second projection after applying
 a functor on each fibre. This only uses naturality within one fibre. -/
@@ -69,7 +69,7 @@ def overDiscreteCompIso :
       intro X Y b
       ext
       · exact Subsingleton.elim _ _
-      · simpa [overDiscrete, uncurry_obj_map] using! (e i.as).hom.naturality b)
+      · simpa [overDiscrete] using! (e i.as).hom.naturality b)
 
 @[simp] theorem overDiscreteCompIso_hom_app (p : Discrete I × C) :
     (overDiscreteCompIso F G φ A B e).hom.app p =
@@ -103,17 +103,17 @@ def overDiscrete : Discrete I × C ≌ Discrete I × D := by
         intro X Y b
         ext
         · exact Subsingleton.elim _ _
-        · simp [Functor.overDiscrete, Functor.uncurry_obj_map])
+        · simp [Functor.overDiscrete])
   · exact Functor.isoByFiber fun i ↦ NatIso.ofComponents
       (fun X ↦ Iso.prod (Iso.refl i) ((E i.as).counitIso.app X)) (by
         intro X Y b
         ext
         · exact Subsingleton.elim _ _
-        · simp [Functor.overDiscrete, Functor.uncurry_obj_map])
+        · simp [Functor.overDiscrete])
   · intro p
     ext
     · exact Subsingleton.elim _ _
-    · simp [Functor.overDiscrete, Functor.uncurry_obj_map]
+    · simp [Functor.overDiscrete]
 
 @[simp] theorem overDiscrete_functor :
     (overDiscrete E).functor = Functor.overDiscrete (fun i ↦ (E i).functor) := by rfl

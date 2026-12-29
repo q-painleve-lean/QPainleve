@@ -44,8 +44,7 @@ theorem graphLine_def : f.graphLine =
       ⟨𝟙 _, a⟩).iso.hom = eqToHom (graphLine_obj_of f (Discrete.mk s, L)) ≫
         (pushforward s.section_).map a.iso.hom.hom ≫
           eqToHom (graphLine_obj_of f (Discrete.mk s, M)).symm := by
-  simp only [graphLine, Functor.uncurry_obj_map, Discrete.functor_map,
-    NatTrans.id_app, Category.id_comp, Discrete.functor_obj]
+  simp only [graphLine, Functor.uncurry_discrete_map]
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl
 
