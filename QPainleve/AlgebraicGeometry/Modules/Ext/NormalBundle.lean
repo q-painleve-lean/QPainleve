@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Ext.LineBundle
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Twist
 import QPainleve.CategoryTheory.Triangulated.Orthogonal.Generator
-import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
 
 /-! # Derived maps from the normal line of an effective Cartier divisor
 
@@ -42,10 +41,9 @@ theorem bijective_precomp_normal {J : X.IdealSheafData} (hJ : J.IsEffectiveCarti
   have hs := J.shortExact_tensor_toPushforwardSubscheme hJ.toInvertibleSheaf.dual.obj
   refine (leftOrthogonal_obj₁_iff_bijective_precomp hs.singleTriangle_distinguished
     ((F).obj M)).mp ?_ n
-  rw [leftOrthogonal_triangEnvelope, leftOrthogonal_shiftClosure_singleton_iff]
   have hv := hz.hasHomInDegreeZero_unit.of_iso ((F).mapIso hJ.dualTensorIdealIso.symm)
     (Iso.refl _)
-  exact fun j f ↦ (hv.subsingleton j).elim f 0
+  exact leftOrthogonal_of_subsingleton hv.subsingleton
 
 /-- If `M` is acyclic in all degrees, maps from the normal line on `J` to `M`
 are computed by the cohomology of `M(-J)`. -/

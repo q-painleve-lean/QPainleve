@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.EulerCharacteristic
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import QPainleve.Algebra.Homology.DerivedCategory.Homology.EulerSum
+import TauCeti.Algebra.BigOperators.Finprod
 import TauCeti.Algebra.Category.ModuleCat.Finrank
 
 /-!
@@ -79,6 +80,25 @@ has infinite support, hence its finitely supported sum is zero. -/
   change (∑ᶠ i : ℤ, (i.negOnePow : ℤ) * finrank R ((H i).obj X)) = 0
   apply finsum_of_infinite_support
   simp [Function.support, Module.finrank_subsingleton, Set.infinite_univ]
+
+/-- For a complex concentrated in nonnegative degrees the alternating sum
+over all integers can be computed over the natural numbers. -/
+theorem homologyEulerChar_eq_finsum_nat_of_isGE_zero
+    (K : DerivedCategory (ModuleCat.{u} R)) [K.IsGE 0] :
+    homologyEulerChar K = ∑ᶠ n : ℕ, (-1 : ℤ) ^ n *
+      finrank R ((homologyFunctor (ModuleCat R) n).obj K) := by
+  rcases subsingleton_or_nontrivial R with hR | hR
+  · rw [homologyEulerChar_of_subsingleton, eq_comm]
+    apply finsum_of_infinite_support
+    simp [Function.support, Module.finrank_subsingleton, Set.infinite_univ]
+  let f (i : ℤ) := (i.negOnePow : ℤ) * finrank R ((homologyFunctor (ModuleCat R) i).obj K)
+  rw [homologyEulerChar_def]
+  change (∑ᶠ i, f i) = _
+  rw [← TauCeti.finsum_comp_eq_of_injective (Nat.cast_injective (R := ℤ)) f (by
+    intro i hi
+    have h : i < 0 := lt_of_not_ge fun h ↦ hi ⟨i.toNat, Int.toNat_of_nonneg h⟩
+    simp [f, ModuleCat.finrank_eq_zero_of_isZero (isZero_of_isGE K 0 i h)])]
+  exact finsum_congr fun n ↦ by simp only [f, Int.coe_negOnePow_natCast]
 
 theorem homologyEulerChar_eq_sum [Nontrivial R]
     (X : DerivedCategory (ModuleCat.{u} R)) (s : Finset ℤ)

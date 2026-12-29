@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.HomologyRank
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Layer
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Layer.Basic
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.FlatInDegree.Colimit
 
 /-! # Successive cohomology quotients in a filtered colimit of complexes -/

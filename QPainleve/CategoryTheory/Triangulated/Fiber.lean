@@ -6,8 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
+import TauCeti.CategoryTheory.Triangulated.Triangle.Iso
 
-/-! # Uniqueness of a fibre in a pretriangulated category -/
+/-! # Rotation and uniqueness of a fibre in a pretriangulated category -/
 
 public section
 
@@ -27,5 +28,20 @@ theorem nonempty_iso_of_distinguished_same_mor₂ {U V Y Z : C}
   let e := isoTriangleOfIso₁₂ _ _ (rot_of_distTriang _ hT) (rot_of_distTriang _ hT')
     (Iso.refl _) (Iso.refl _) (by simp)
   exact ⟨Triangle.π₁.mapIso ((rotate _).preimageIso e)⟩
+
+/-- If the third vertex of a triangle is identified with a suspension,
+realize the prescribed identification by a boundary, keeping the first
+arrow unchanged. -/
+theorem exists_distinguished_mk_of_iso_shift
+    {T : Triangle C} (hT : T ∈ distTriang _) {Y : C} (e : T.obj₃ ≅ Y⟦(1 : ℤ)⟧) :
+    ∃ i : Y ⟶ T.obj₁, Triangle.mk i T.mor₁ (T.mor₂ ≫ e.hom) ∈ distTriang _ := by
+  let f := e.inv ≫ T.mor₃
+  refine ⟨(shiftFunctor C (1 : ℤ)).preimage (-f), ?_⟩
+  apply (rotate_distinguished_triangle _).mpr
+  change Triangle.mk T.mor₁ (T.mor₂ ≫ e.hom)
+    (-((shiftFunctor C (1 : ℤ)).map ((shiftFunctor C (1 : ℤ)).preimage (-f)))) ∈ distTriang _
+  rw [Functor.map_preimage, neg_neg]
+  simpa only [Iso.refl_hom, Iso.refl_inv, Functor.map_id, Category.id_comp,
+    Category.comp_id] using distinguished_mk_of_iso hT (Iso.refl _) (Iso.refl _) e
 
 end CategoryTheory.Pretriangulated

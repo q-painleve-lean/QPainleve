@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Ray.Localization
+import QPainleve.LinearAlgebra.Exact.Weight
 import TauCeti.Algebra.Module.SnakeLemma
 
 /-!
@@ -78,14 +79,10 @@ theorem sum_mul_multiplicity_mem_Ioo_iff_range (e : ∀ i, BaseShortExact (A i) 
     {f : V →ₗ[K] W} {g : W →ₗ[K] X} (hf : Injective f) (hex : Exact f g) (hg : Surjective g)
     (hv : Module.Finite K V → Subsingleton V) (hx : Module.Finite K X → Subsingleton X) :
     ∑ i, h i * (A i).multiplicity ∈ Set.Ioo 0 (∑ i, h i * (B i).multiplicity) ↔
-      range f ≠ ⊥ ∧ range f ≠ ⊤ := by
-  rw [sum_mul_multiplicity_eq_add_of_exact e ha hb hc, Set.mem_Ioo, lt_add_iff_pos_right,
-    sum_mul_multiplicity_pos_iff_nontrivial A ha h hh hv,
-    sum_mul_multiplicity_pos_iff_nontrivial C hc h hh hx,
-    ← not_subsingleton_iff_nontrivial, ← not_subsingleton_iff_nontrivial,
-    (LinearEquiv.ofInjective f hf).toEquiv.subsingleton_congr,
-    ← (hex.linearEquivOfSurjective hg).toEquiv.subsingleton_congr,
-    Submodule.subsingleton_iff_eq_bot, Submodule.Quotient.subsingleton_iff]
+      range f ≠ ⊥ ∧ range f ≠ ⊤ :=
+  hex.mem_Ioo_iff_range hf hg (sum_mul_multiplicity_eq_add_of_exact e ha hb hc h)
+    (sum_mul_multiplicity_pos_iff_nontrivial A ha h hh hv)
+    (sum_mul_multiplicity_pos_iff_nontrivial C hc h hh hx)
 
 /-- Any one ray suffices to test the strict rank inequalities using the
 torus map induced by its base inclusion. No compatibility between different

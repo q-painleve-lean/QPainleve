@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Ext.Stalk
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleSource
+import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Single.Source
 
 /-! # Computing derived morphisms by taking stalks -/
 

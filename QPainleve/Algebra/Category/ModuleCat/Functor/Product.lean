@@ -204,4 +204,12 @@ def gluingDifference (p : ∀ i, M i ⟶ W) :
   rw [gluingDifference_app_hom]
   exact LinearMap.gluingDifference_apply _ _ _
 
+/-- Each component is the common projection minus the local restriction. -/
+@[reassoc (attr := simp)] theorem gluingDifference_piFunctorπ (p : ∀ i, M i ⟶ W) (i : ι) :
+    gluingDifference p ≫ ModuleCat.piFunctorπ (fun _ : ι ↦ W) i =
+      W.prodFunctorFst (ModuleCat.piFunctor M) -
+        W.prodFunctorSnd (ModuleCat.piFunctor M) ≫ ModuleCat.piFunctorπ M i ≫ p i := by
+  ext Y x
+  exact LinearMap.gluingDifference_apply _ _ _
+
 end CategoryTheory.NatTrans

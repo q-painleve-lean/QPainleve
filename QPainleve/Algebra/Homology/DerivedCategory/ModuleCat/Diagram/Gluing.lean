@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Defects
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Single
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Single.Basic
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Single.Kernel
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Gluing
 import QPainleve.CategoryTheory.Triangulated.Fiber
 import TauCeti.CategoryTheory.Triangulated.Triangle.Iso
 
@@ -34,7 +36,8 @@ variable {J R : Type*} [Category* J] [Ring R]
 local notation "ev" => evaluation J (ModuleCat R)
 local notation "Γ" => NatTrans.gluingDifference (fun i ↦ Functor.map (ev) (p i))
 local notation "A" => Functor.obj (singleFunctor (J ⥤ ModuleCat R) 0) X
-local notation "G" => gluingDifference fun i ↦ ModuleCat.Hom.hom (Functor.map X (p i))
+local notation "edge" => fun i ↦ ModuleCat.Hom.hom (Functor.map X (p i))
+local notation "G" => gluingDifference (edge)
 
 /-- The object is a fibre of the derived gluing comparison at the given diagram. -/
 def IsGluingFiber : Prop :=
@@ -64,6 +67,22 @@ theorem IsGluingFiber.nonempty_iso (h' : X.IsGluingFiber p V) : Nonempty (U ≅ 
   obtain ⟨f, δ, hT⟩ := h
   obtain ⟨g, ε, hT'⟩ := h'
   exact nonempty_iso_of_distinguished_same_mor₂ hT hT'
+
+/-- Degree zero of any gluing fibre recovers the kernel of the gluing map. -/
+theorem IsGluingFiber.nonempty_homologyIsoKer :
+    Nonempty ((homologyFunctor _ 0).obj U ≅ ModuleCat.of R (ker (G))) := by
+  obtain ⟨_, _, hT⟩ := (X.isGluingFiber_iff p U).mp h
+  have e := (Γ).homologyFiberMapDerivedCategoryAppIsoKer X 0 hT
+  have he : ((Γ).app X).hom = (G) := NatTrans.gluingDifference_app_hom _ _
+  rw [he] at e
+  exact ⟨e⟩
+
+/-- For injective edges, projection to the distinguished vertex identifies
+degree zero of the fibre with the common intersection. -/
+theorem IsGluingFiber.nonempty_homologyIsoIInf (hp : ∀ i, Function.Injective (X.map (p i)).hom) :
+    Nonempty ((homologyFunctor _ 0).obj U ≅ ModuleCat.of R ↥(⨅ i, LinearMap.range ((edge) i))) := by
+  obtain ⟨e⟩ := h.nonempty_homologyIsoKer
+  exact ⟨e ≪≫ (kerGluingDifferenceEquivIInf (edge) hp).toModuleIso⟩
 
 theorem IsGluingFiber.homologyEulerChar_eq_index :
     homologyEulerChar U = (G).index := by

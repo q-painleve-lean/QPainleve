@@ -1,0 +1,40 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Equivalence
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Fiber.Single.Kernel
+
+/-! # The single-degree criterion for the fibre of a module map -/
+
+public noncomputable section
+
+open TauCeti CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+
+universe u w
+
+namespace DerivedCategory
+
+variable {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
+    {A B : ModuleCat.{u} R} (u : A ⟶ B) (d : ℤ)
+    {U : DerivedCategory (ModuleCat.{u} R)} {f : U ⟶ (singleFunctor _ d).obj A}
+    {δ : (singleFunctor _ d).obj B ⟶ U⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk f ((singleFunctor _ d).map u) δ ∈ distTriang _)
+
+include hT in
+/-- A fibre is finite projective of rank `r` in degree `d` exactly when the original
+linear map is surjective with finite projective kernel of rank `r`. -/
+theorem singleDegreeProperty_fiber_singleFunctor_map_iff (r : ℕ) :
+    singleDegreeProperty R d r U ↔ Function.Surjective u.hom ∧
+      (CommAlgCat.finiteProjectiveOfRank R r).prop
+        (LocallyDiscrete.mk (Opposite.op (Opposite.op (CommAlgCat.of R R))))
+        (ModuleCat.of R (LinearMap.ker u.hom)) := by
+  rw [singleDegreeProperty_iff_homology, isZero_homology_fiber_singleFunctor_map_iff u d hT,
+    ModuleCat.epi_iff_surjective]
+  exact and_congr_right fun _ ↦ ObjectProperty.prop_iff_of_iso _
+    (homologyFiberSingleFunctorMapIsoKer u d hT)
+
+end DerivedCategory

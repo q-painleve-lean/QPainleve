@@ -64,6 +64,20 @@ theorem ObjectProperty.subsingleton_hom_shift_of_mem_triangEnvelope
   have hz := (rightOrthogonal_shiftClosure_iff _ _).mp hs A ha n
   exact ⟨fun f g ↦ (hz f).trans (hz g).symm⟩
 
+/-- Graded Hom vanishing against a generator gives left orthogonality to its envelope. -/
+theorem ObjectProperty.leftOrthogonal_of_subsingleton {X F : C}
+    (hv : ∀ d : ℤ, Subsingleton (X ⟶ F⟦d⟧)) :
+    (singleton F).triangEnvelope.leftOrthogonal X := by
+  rw [leftOrthogonal_triangEnvelope, leftOrthogonal_shiftClosure_singleton_iff]
+  exact fun d a ↦ (hv d).elim a 0
+
+/-- Orthogonality in every degree extends to both thick envelopes. -/
+theorem ObjectProperty.triangEnvelope_le_leftOrthogonal_of_subsingleton {E F : C}
+    (hv : ∀ d : ℤ, Subsingleton (E ⟶ F⟦d⟧)) :
+    (singleton E).triangEnvelope ≤ (singleton F).triangEnvelope.leftOrthogonal := by
+  rw [triangEnvelope_le_iff, singleton_le_iff]
+  exact leftOrthogonal_of_subsingleton hv
+
 /-- Test the coevaluation map of a distinguished triangle just on the shifts of E. -/
 theorem ObjectProperty.leftOrthogonal_obj₁_iff_bijective_precomp {T : Triangle C}
     (hT : T ∈ distTriang _) (E : C) :
