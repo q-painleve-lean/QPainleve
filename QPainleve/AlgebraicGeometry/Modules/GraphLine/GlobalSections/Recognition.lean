@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Detection
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Affine
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.GlobalSections.Basic
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Excision
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Excision
