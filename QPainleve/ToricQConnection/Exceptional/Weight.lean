@@ -53,7 +53,7 @@ section
 
 variable {K R W ι : Type*} [Field K] [CommSemiring R] [Algebra K R]
     [AddCommGroup W] [Module K W] [Fintype ι] (A : ι → LocalizedRay K R W)
-    (ρ : ι → Φ.Ray) (σ : (Σ r, Fin (A r).length) ≃ Fin n)
+    (ρ : ι → Φ.Ray) (σ : (Σ r, Fin (A r).length) ↪ Fin n)
     (hs : ∀ r j, s (σ ⟨r, j⟩) = ρ r)
 
 include hc hs in
@@ -63,6 +63,7 @@ theorem _root_.QPainleve.ToricQConnection.LocalizedRay.mul_le_weight_of_mem_effe
     [PerfectField k] (a : Φ.Ray → ℤ) (hH : (Additive.toMul (H a)).IsNef k fZ)
     (C δ : Additive (LineBundleClass Y)) (χ : ℤ)
     (hy : ∀ p, ⟪D p, C + χ • δ⟫ = 0)
+    (hzero : ∀ i ∉ Set.range σ, ⟪E i, C + χ • δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = -LinearMap.index ((A r).edge j)) :
     have := isIntegral_internalBlowupTower k b s c (h₀ := hc.nonempty_cones) hΦ
     C ∈ (Y).effectiveClasses → ⟪P(H a), δ⟫ * χ ≤ ∑ r, a (ρ r) * (A r).multiplicity := by
@@ -71,7 +72,7 @@ theorem _root_.QPainleve.ToricQConnection.LocalizedRay.mul_le_weight_of_mem_effe
   obtain ⟨hp, hi, _, hu, hd⟩ := isProjectiveOver_and_isIntegral_internalBlowupTower k hΦ hc b s c
   have := hc.nonempty_cones
   have : LocallyOfFiniteType fZ := by rw [Φ.finiteFanScheme_over k]; infer_instance
-  rw [sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χ hy he a,
+  rw [sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χ hy hzero he a,
     mul_comm χ]
   exact le_add_of_nonneg_left (intersection_nonneg_of_mem_effectiveClasses k hd (hH.pullback π) hC)
 
@@ -104,7 +105,8 @@ theorem index_nonpos_of_sum_mul_multiplicity_lt
             C ∈ (Y).effectiveClasses)
     (href : 0 ≤ r₀) (hlt : (deg) < r₀) :
     χ ≤ 0 := by
-  have hl := mul_le_weight_of_mem_effectiveClasses k hΦ hc b s c A id σ hs a hnef C δ χ hy he heff
+  have hl := mul_le_weight_of_mem_effectiveClasses k hΦ hc b s c A id σ.toEmbedding hs a hnef
+    C δ χ hy (fun i hi ↦ (hi (σ.surjective i)).elim) he heff
   by_contra! hχ
   exact hlt.not_ge ((le_mul_of_one_le_right href (show 1 ≤ χ by omega)).trans hl)
 
@@ -115,8 +117,9 @@ theorem sum_mul_multiplicity_eq_classIntersectionNumber_pullback
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), δ⟫ = nₑ r j) :
     (deg) = r₀ := by
   simpa only [id_eq, zero_mul, add_zero] using!
-    sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A id σ hs δ δ 0
+    sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A id σ.toEmbedding hs δ δ 0
       (by simpa only [zero_smul, add_zero] using hy)
-      (by simpa only [zero_smul, add_zero] using he) a
+      (fun i hi ↦ (hi (σ.surjective i)).elim)
+      (by simpa only [zero_smul, add_zero, Equiv.toEmbedding_apply] using he) a
 
 end TauCeti.Toric.Fan

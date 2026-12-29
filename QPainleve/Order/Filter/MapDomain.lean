@@ -39,29 +39,6 @@ theorem mapDomain_eq_mapDomain_sum_of_sigmaEmbedding (v : α → M)
     rintro ⟨⟨i, j⟩, rfl⟩
     exact h ⟨⟨i, j⟩, by simpa [he] using ha, rfl⟩
 
-/-- Vanishing fiber sums stay zero after regrouping when the composite
-has finite fibers, even if the second map has infinite fibers. -/
-theorem mapDomain_comp_eq_zero_of_mapDomain_eq_zero {A B C N : Type*} [AddCommMonoid N]
-    (f : A → B) (g : B → C) [TendstoCofinite f] [TendstoCofinite (g ∘ f)]
-    (v : A → N) (h : mapDomain f v = 0) : mapDomain (g ∘ f) v = 0 := by
-  classical
-  funext c
-  let s := (finite_preimage_singleton (g ∘ f) c).toFinset
-  have hm : ∀ a ∈ s, f a ∈ s.image f := fun _ ↦ Finset.mem_image_of_mem f
-  rw [mapDomain_apply, ← Finset.sum_fiberwise_of_maps_to hm v]
-  apply Finset.sum_eq_zero
-  intro b hb
-  have hbc : g b = c := by
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hb
-    simpa [s] using ha
-  have hf : s.filter (fun a ↦ f a = b) = (finite_preimage_singleton f b).toFinset := by
-    ext a
-    simp only [Finset.mem_filter, s, Set.Finite.mem_toFinset, Set.mem_preimage,
-      Set.mem_singleton_iff, and_iff_right_iff_imp]
-    exact fun ha ↦ (congrArg g ha).trans hbc
-  rw [hf, ← mapDomain_apply, h]
-  rfl
-
 /-- A nonnegative family vanishes if its sums over fibers do.
 There is no finiteness assumption on the target. -/
 theorem mapDomain_eq_zero_iff_of_nonneg {A B G : Type*} [AddCommMonoid G] [PartialOrder G]

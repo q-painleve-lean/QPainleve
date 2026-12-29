@@ -50,7 +50,7 @@ local notation "⟪" x ", " y "⟫" => B (Additive.toMul x) (Additive.toMul y)
 
 variable {K R W ι : Type*} [Field K] [CommSemiring R] [Algebra K R]
     [AddCommGroup W] [Module K W] [Fintype ι] (A : ι → LocalizedRay K R W)
-    (ρ : ι → Φ.Ray) (σ : (Σ r, Fin (A r).length) ≃ Fin n)
+    (ρ : ι → Φ.Ray) (σ : (Σ r, Fin (A r).length) ↪ Fin n)
     (hs : ∀ r j, s (σ ⟨r, j⟩) = ρ r)
 
 local notation "wt" a:arg => (∑ r, a (ρ r) * multiplicity (A r))
@@ -68,6 +68,7 @@ sheaf's weighted Euler characteristic with the marked diagram weight. -/
 theorem weightedEulerChar_eq_sum_mul_multiplicity [PerfectField k]
     (a : Φ.Ray → ℤ) (C δ : Pic Y) (χ : ℤ)
     (hy : ∀ p, ⟪D p, C + χ • δ⟫ = 0)
+    (hzero : ∀ i ∉ Set.range σ, ⟪E i, C + χ • δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = -ind r j)
     (M : (Y).Modules) [M.IsQuasicoherent] [M.IsFiniteType] :
       let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
@@ -80,7 +81,7 @@ theorem weightedEulerChar_eq_sum_mul_multiplicity [PerfectField k]
           (degH a δ) M hM = wt a := by
   intro _ _ _ _ hM hC hχ
   rw [weightedEulerChar_def, hC, hχ, mul_comm]
-  exact (sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χ hy he a).symm
+  exact (sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χ hy hzero he a).symm
 
 variable [IsAlgClosed k]
     [Module.Finite K (LinearMap.ker (LinearMap.gluingDifference (fun r ↦ (A r).toTorus)))]
@@ -100,6 +101,7 @@ theorem mul_le_weight_and_pos_iff_not_isZero_of_torsionClass
     (hH : (Additive.toMul (H a)).IsNef k fZ)
     (C δ : Pic Y) (hd : 0 < degH a δ)
     (hy : ∀ p, ⟪D p, C + χA • δ⟫ = 0)
+    (hzero : ∀ i ∉ Set.range σ, ⟪E i, C + χA • δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χA • δ⟫ = -ind r j)
     (M : (Y).Modules) [M.IsQuasicoherent] [M.IsFiniteType] :
       let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
@@ -115,9 +117,10 @@ theorem mul_le_weight_and_pos_iff_not_isZero_of_torsionClass
   have : LocallyOfFiniteType fZ := by rw [Φ.finiteFanScheme_over k]; infer_instance
   let P := LineBundleClass.pullback π (Additive.toMul (H a))
   have hw := weightedEulerChar_eq_sum_mul_multiplicity k hΦ hc b s c A ρ σ hs
-    a C δ χA hy he M hM hC hχ
+    a C δ χA hy hzero he M hM hC hχ
   have hEff : C ∈ (Y).effectiveClasses := hC ▸ M.torsionClass_mem_effectiveClasses hM
-  refine ⟨mul_le_weight_of_mem_effectiveClasses k hΦ hc b s c A ρ σ hs a hH C δ χA hy he hEff, ?_⟩
+  refine ⟨mul_le_weight_of_mem_effectiveClasses k hΦ hc b s c A ρ σ hs a hH
+    C δ χA hy hzero he hEff, ?_⟩
   rw [← hw]
   constructor
   · intro hp hz
@@ -127,10 +130,11 @@ theorem mul_le_weight_and_pos_iff_not_isZero_of_torsionClass
     · rw [hw]
       exact dotProduct_nonneg_of_nonneg (v := a ∘ ρ) (w := fun r ↦ (A r).multiplicity)
         (fun r ↦ (ha r).le) (fun r ↦ (multiplicity_nonneg_and_eq_zero_iff A r (hf r)).1)
-    · rw [hw, hχ, hC, sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χA hy he]
+    · rw [hw, hχ, hC,
+        sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χA hy hzero he]
       intro hz
       have h := index_nonneg_and_class_sign_of_weight_eq_zero k hΦ hc b s c A ρ σ hs hf L hedge hord
-        hlabel C δ hy he a ha hz
+        hlabel C δ hy hzero he a ha hz
       exact ⟨h.1, fun hχ₀ ↦ (h.2 hχ₀).2.1⟩
 
 end QPainleve.ToricQConnection.LocalizedRay

@@ -83,7 +83,8 @@ theorem eq_zero_of_finite_of_effective [Module.Finite K W]
   simp only [hχ, zero_smul, add_zero] at hy he
   have := hc.nonempty_cones
   obtain ⟨hw, hn, hv⟩ := subsingleton_and_class_sign_of_finite_of_index_nonpos
-    k hΦ hc b s c A id σ hs hk D₀ hedge hord hlabel C hy he hχ.le
+    k hΦ hc b s c A id σ.toEmbedding hs hk D₀ hedge hord hlabel C hy
+      (fun i hi ↦ (hi (σ.surjective i)).elim) he hχ.le
   let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
   obtain ⟨hp, hi, _, hu, hd⟩ := isProjectiveOver_and_isIntegral_internalBlowupTower k hΦ hc b s c
   have hz := eq_zero_of_mem_effectiveClasses_of_neg_mem k hd heff hn

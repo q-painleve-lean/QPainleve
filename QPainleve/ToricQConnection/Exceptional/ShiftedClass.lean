@@ -16,8 +16,9 @@ import QPainleve.LinearAlgebra.Exact.Finiteness
 The marking `σ` assigns each edge to one center in the blowup order.
 The ray labels `ρ` need not exhaust the fan. Assume the shifted class
 is orthogonal to the strict boundary and has exceptional degrees equal
-to the negatives of the edge indices. Then the diagram weight computes
-its pullback degree. At zero weight its exceptional coordinates determine
+to the negatives of the edge indices at marked centers and zero elsewhere.
+Then the diagram weight computes its pullback degree.
+At zero weight its exceptional coordinates determine
 the entire class. The reverse order on repeated centers controls the sign
 when the Euler shift vanishes.
 -/
@@ -59,7 +60,7 @@ local notation "degE" y:arg => (fun j ↦ ⟪E j, y⟫)
 
 variable {K R W ι : Type*} [Field K] [CommSemiring R] [Algebra K R]
     [AddCommGroup W] [Module K W] (A : ι → LocalizedRay K R W)
-    (ρ : ι → Φ.Ray) (σ : (Σ r, Fin (A r).length) ≃ Fin n)
+    (ρ : ι → Φ.Ray) (σ : (Σ r, Fin (A r).length) ↪ Fin n)
     (hs : ∀ r j, s (σ ⟨r, j⟩) = ρ r)
 
 local notation "wt" a:arg => (∑ r, a (ρ r) * multiplicity (A r))
@@ -70,7 +71,7 @@ local notation "ind" r:arg j:arg => LinearMap.index (edge (A r) j)
 
 local notation "exc" =>
   markedExceptionalContribution (V := fun r j ↦ (vertex (A r) j : Type _))
-    (fun r ↦ edge (A r)) U σ.toEmbedding
+    (fun r ↦ edge (A r)) U σ
 
 include hc hs
 
@@ -78,14 +79,15 @@ include hc hs
 Euler shift. This identity does not require the weights to be positive. -/
 theorem sum_mul_multiplicity_eq_degree_add_mul [Fintype ι] [PerfectField k] (C δ : Pic Y) (χ : ℤ)
     (hy : ∀ p, ⟪D p, C + χ • δ⟫ = 0)
+    (hzero : ∀ i ∉ Set.range σ, ⟪E i, C + χ • δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = -ind r j)
     (a : Φ.Ray → ℤ) :
     wt a = degH a C + χ * degH a δ := by
   have := hc.nonempty_cones
   let := Fintype.ofFinite Φ.Ray
   rw [sum_mul_mapDomain ρ a (fun r ↦ (A r).multiplicity),
-    ← mapDomain_eq_mapDomain_multiplicity A σ.toEmbedding s ρ hs
-      (degE (C + χ • δ)) (fun i hi ↦ (hi (σ.surjective i)).elim) he]
+    ← mapDomain_eq_mapDomain_multiplicity A σ s ρ hs
+      (degE (C + χ • δ)) hzero he]
   exact dotProduct_mapDomain_exceptional_eq_add_mul k hΦ hc b s c C δ χ hy a
 
 variable [IsAlgClosed k]
@@ -98,6 +100,7 @@ individual localization kernels need be finite-dimensional. -/
 theorem eq_markedExceptionalContribution_of_finite [Module.Finite K W]
     [∀ r, Module.Finite K (LinearMap.ker (A r).toTorus)]
     (y : Pic Y) (hy : ∀ p, ⟪D p, y⟫ = 0)
+    (hzero : ∀ i ∉ Set.range σ, ⟪E i, y⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), y⟫ = -ind r j) :
     y = exc := by
   have hf (r) : (A r).FiniteEdges := by
@@ -107,25 +110,17 @@ theorem eq_markedExceptionalContribution_of_finite [Module.Finite K W]
     have hv (j) : Module.Finite K ((A r).vertex j) :=
       LinearMap.finite_of_forall_finite_ker (V := fun j ↦ ↥((A r).vertex j)) (A r).edge (hk r) j
     exact (A r).finiteEdges_iff.mpr fun j ↦ ⟨hk r j, inferInstance⟩
-  let r : Fin n → ι := fun i ↦ (σ.symm i).1
-  have hr : ∀ i j, r (σ ⟨i, j⟩) = i := fun i j ↦ by simp [r]
-  have hzero : ∀ i ∉ Set.range σ.toEmbedding, (degE y) i = 0 :=
-    fun i hi ↦ (hi (σ.surjective i)).elim
-  have hz : mapDomain r (degE y) = 0 :=
-    (mapDomain_eq_multiplicity A r σ.toEmbedding hr (degE y) hzero he).trans
-      (funext fun i ↦ ((A i).multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf i)).2.mpr
-        (A i).surjective_toTorus_of_finite)
-  have hs' : s = ρ ∘ r := by
-    funext j
-    obtain ⟨⟨a, l⟩, rfl⟩ := σ.surjective j
-    rw [Function.comp_apply, hr, hs]
-  have hdeg : mapDomain s (degE y) = 0 :=
-    (congrArg (fun f : Fin n → Φ.Ray ↦ mapDomain f (degE y)) hs').trans
-      (mapDomain_comp_eq_zero_of_mapDomain_eq_zero r ρ _ hz)
+  have hdeg : mapDomain s (degE y) = 0 := by
+    obtain ⟨ht, hsum⟩ := mapDomain_eq_on_nonempty_rays A σ s ρ hs (degE y) hzero he
+    rw [hsum]
+    have hz : (fun r : {r // 0 < (A r).length} ↦ (A r).multiplicity) = 0 :=
+      funext fun r ↦ ((A r).multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf r)).2.mpr
+        (A r).surjective_toTorus_of_finite
+    rw [hz, mapDomain_zero]
   have := hc.nonempty_cones
   exact (eq_picardHom_of_mapDomain_eq_zero k hΦ hc b s c y hy hdeg).trans
     (picardHom_eq_markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
-      (fun r ↦ (A r).edge) (U) σ.toEmbedding (degE y) hzero he)
+      (fun r ↦ (A r).edge) (U) σ (degE y) hzero he)
 
 variable [Module.Finite K (LinearMap.ker (LinearMap.gluingDifference (fun r ↦ (A r).toTorus)))]
     (hf : ∀ r, (A r).FiniteEdges)
@@ -143,6 +138,7 @@ when the torus is finite-dimensional and the gluing index is nonpositive.
 It is nonzero as soon as one vertex is nonzero. -/
 theorem subsingleton_and_class_sign_of_finite_of_index_nonpos
     [Module.Finite K W] (y : Pic Y) (hy : ∀ p, ⟪D p, y⟫ = 0)
+    (hzero : ∀ i ∉ Set.range σ, ⟪E i, y⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), y⟫ = -ind r j) (hχ : χA ≤ 0) :
     letI := isIntegral_internalBlowupTower k b s c (h₀ := hc.nonempty_cones) hΦ
     Subsingleton W ∧ (-y) ∈ (Y).effectiveClasses ∧
@@ -164,13 +160,13 @@ theorem subsingleton_and_class_sign_of_finite_of_index_nonpos
   have hker (r) : Module.Finite K (LinearMap.ker (A r).toTorus) := by
     have := LinearMap.isNoetherian_ker_of_gluingDifference (fun i ↦ (A i).toTorus) r
     infer_instance
-  rw [eq_markedExceptionalContribution_of_finite k hΦ hc b s c A ρ σ hs hk y hy he]
+  rw [eq_markedExceptionalContribution_of_finite k hΦ hc b s c A ρ σ hs hk y hy hzero he]
   suffices ∀ [IsIntegral Y], Subsingleton W ∧ -exc ∈ (Y).effectiveClasses ∧
       (exc = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j)) from
     @this (isIntegral_internalBlowupTower k b s c hΦ)
   rw [internalBlowupTower_eq_alongBoundary]
   intro
-  exact exceptional_sign_of_index_nonpos A hk L hedge Z.subschemeι J σ.toEmbedding
+  exact exceptional_sign_of_index_nonpos A hk L hedge Z.subschemeι J σ
     hJ hord hj f hχ
 
 include hf in
@@ -180,6 +176,7 @@ Only rays indexed by the diagram need positive weights.
 The torus twist can have any order. -/
 theorem index_nonneg_and_class_sign_of_weight_eq_zero [Finite ι] (C δ : Pic Y)
     (hy : ∀ p, ⟪D p, C + χA • δ⟫ = 0)
+    (hzero : ∀ i ∉ Set.range σ, ⟪E i, C + χA • δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χA • δ⟫ = -ind r j)
     (a : Φ.Ray → ℤ) (ha : ∀ r, 0 < a (ρ r))
     (hz : degH a C + χA * degH a δ = 0) :
@@ -187,12 +184,12 @@ theorem index_nonneg_and_class_sign_of_weight_eq_zero [Finite ι] (C δ : Pic Y)
     0 ≤ χA ∧ (χA = 0 → Subsingleton W ∧ (-C) ∈ (Y).effectiveClasses ∧
       (C = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j))) := by
   let := Fintype.ofFinite ι
-  rw [← sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χA hy he] at hz
+  rw [← sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χA hy hzero he] at hz
   have := (sum_mul_multiplicity_eq_zero_iff_finite A hf (a ∘ ρ) ha).mp hz
   refine ⟨index_gluingDifference_nonneg_of_finite A, fun hχ ↦ ?_⟩
   have hk := fun r j ↦ ((A r).finiteEdges_iff.mp (hf r) j).1
   have hsign := subsingleton_and_class_sign_of_finite_of_index_nonpos
-    k hΦ hc b s c A ρ σ hs hk L hedge hord hlabel _ hy he hχ.le
+    k hΦ hc b s c A ρ σ hs hk L hedge hord hlabel _ hy hzero he hχ.le
   simpa only [hχ, zero_smul, add_zero] using hsign
 
 end QPainleve.ToricQConnection.LocalizedRay

@@ -23,8 +23,6 @@ variable {K R W ι : Type*} [Field K] [CommSemiring R] [Algebra K R]
     (v : α → ℤ) (hzero : ∀ a ∉ Set.range σ, v a = 0)
     (hv : ∀ r j, v (σ ⟨r, j⟩) = -((A r).edge j).index)
 
-section
-
 include hs hzero hv
 
 /-- Summing the marked degrees over a label gives the total multiplicity
@@ -34,8 +32,9 @@ theorem mapDomain_eq_mapDomain_multiplicity [TendstoCofinite ρ] :
   rw [mapDomain_eq_mapDomain_sum_of_sigmaEmbedding s ρ σ hs v hzero]
   simp only [hv, multiplicity_def]
 
--- Choosing the first edge embeds each nonempty ray into its label's finite fiber.
-private theorem mapDomain_eq_on_nonempty_rays :
+/-- Nonempty rays have finite fibers over labels and account for all grouped degrees,
+even if infinitely many empty rays share a label. -/
+theorem mapDomain_eq_on_nonempty_rays :
     ∃ _ : TendstoCofinite (fun r : {r // 0 < (A r).length} ↦ ρ r),
       mapDomain s v = mapDomain (fun r : {r // 0 < (A r).length} ↦ ρ r)
         (fun r ↦ (A r).multiplicity) := by
@@ -85,16 +84,5 @@ theorem mapDomain_eq_zero_iff_finite_of_edge_index
     · have : IsEmpty (Fin (A r).length) := ⟨fun j ↦ hr (Nat.zero_lt_of_lt j.isLt)⟩
       rw [multiplicity_def, Finset.sum_of_isEmpty]
   · exact fun h ↦ funext fun r ↦ h r
-
-end
-
-/-- Each marked fiber computes the multiplicity of its ray, even when
-the set of rays itself is infinite. -/
-theorem mapDomain_eq_multiplicity {J : Type*} (s : J → ι) [TendstoCofinite s]
-    (σ : (Σ r, Fin (A r).length) ↪ J) (hs : ∀ r j, s (σ ⟨r, j⟩) = r)
-    (d : J → ℤ) (hzero : ∀ i ∉ Set.range σ, d i = 0)
-    (hd : ∀ r j, d (σ ⟨r, j⟩) = -((A r).edge j).index) :
-    mapDomain s d = fun r ↦ (A r).multiplicity := by
-  rw [mapDomain_eq_mapDomain_multiplicity A σ s _root_.id hs d hzero hd, mapDomain_id]
 
 end QPainleve.ToricQConnection.LocalizedRay
