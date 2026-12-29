@@ -8,13 +8,31 @@ module
 public import Mathlib.CategoryTheory.Discrete.Basic
 public import Mathlib.CategoryTheory.Functor.Currying
 
-/-! # Uncurrying a discrete family of fully faithful functors -/
+/-! # Isomorphisms and fully faithful functors indexed by a discrete category -/
 
 public section
 
 namespace CategoryTheory.Functor
 
 variable {C D I : Type*} [Category* C] [Category* D] (F : I → C ⥤ D)
+
+/-- A natural isomorphism on each fibre of a discrete parameter category
+assembles to a natural isomorphism on the entire product. -/
+def isoByFiber {H K : Discrete I × C ⥤ D}
+    (e : ∀ i : Discrete I, (curry.obj H).obj i ≅ (curry.obj K).obj i) : H ≅ K :=
+  fullyFaithfulCurry.preimageIso (Discrete.natIso e)
+
+@[simp] theorem isoByFiber_hom_app {H K : Discrete I × C ⥤ D}
+    (e : ∀ i : Discrete I, (curry.obj H).obj i ≅ (curry.obj K).obj i) (p : Discrete I × C) :
+    (isoByFiber e).hom.app p = (e p.1).hom.app p.2 := by
+  exact congrArg (fun t ↦ (t.app p.1).app p.2)
+    (fullyFaithfulCurry.map_preimage (Discrete.natIso e).hom)
+
+@[simp] theorem isoByFiber_inv_app {H K : Discrete I × C ⥤ D}
+    (e : ∀ i : Discrete I, (curry.obj H).obj i ≅ (curry.obj K).obj i) (p : Discrete I × C) :
+    (isoByFiber e).inv.app p = (e p.1).inv.app p.2 := by
+  exact congrArg (fun t ↦ (t.app p.1).app p.2)
+    (fullyFaithfulCurry.map_preimage (Discrete.natIso e).inv)
 
 /-- Faithfulness may be tested in each component since there are no
 arrows between different indices. -/
