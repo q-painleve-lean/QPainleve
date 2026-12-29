@@ -33,8 +33,8 @@ theorem torsionDivisor_eq_zero_of_finite_stalkSupport {d : ℕ}
     (hdimX : topologicalKrullDim X = d) (hd : 2 ≤ d) (h : M.stalkSupport.Finite) :
     M.torsionDivisor hM = 0 := by
   have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
-  have hc : IsClosed M.stalkSupport := by
-    rw [stalkSupport_eq_fittingIdeal]; exact TopologicalSpace.Closeds.isClosed _
+  have hc : IsClosed M.stalkSupport :=
+    M.isClosed_setOf_nontrivial_stalk fun U ↦ M.finite_sections_of_isAffineOpen _ U.property
   have hs : M.stalkSupport ∩ closedPoints X = M.stalkSupport :=
     ((h.inter_of_left _).isClosed_of_subset_closedPoints
       Set.inter_subset_right).closure_eq.symm.trans
