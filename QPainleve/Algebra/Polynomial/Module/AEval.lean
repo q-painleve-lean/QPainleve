@@ -45,3 +45,23 @@ theorem map_comp (f : L →ₗ[R] M) (g : M →ₗ[R] N)
       map g hg ∘ₗ map f hf := rfl
 
 end Module.AEval'
+
+open Module
+
+variable {K R M : Type*} [CommSemiring K] [Semiring R] [Algebra K R]
+    [AddCommMonoid M] [Module K M] [Module R M] [IsScalarTower K R M]
+
+/-- Forgetting the polynomial module structure is semilinear over evaluation
+when the endomorphism is multiplication by a scalar. -/
+@[expose] noncomputable def Module.AEval'.ofSymmSemilinear (r : R) {s : End K M}
+    (hs : s = Algebra.lsmul K K M r) :
+    AEval' s →ₛₗ[(aeval (R := K) r).toRingHom] M where
+  toAddHom := (AEval'.of s).symm.toLinearMap.toAddHom
+  map_smul' p x := by
+    change (AEval'.of s).symm (p • x) = aeval r p • _
+    rw [AEval'.of, AEval.of_symm_smul, hs, aeval_algHom_apply]
+    rfl
+
+@[simp] theorem Module.AEval'.ofSymmSemilinear_apply (r : R) {s : End K M}
+    (hs : s = Algebra.lsmul K K M r) (x : AEval' s) :
+    ofSymmSemilinear r hs x = (AEval'.of s).symm x := rfl
