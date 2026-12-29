@@ -29,6 +29,7 @@ theorem isInvertible_pushforward_iff_eulerCharBelow_eq_one [JacobsonSpace X]
     (h : M.stalkSupport.Finite) (n : ℕ) :
     TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible _
       ((pushforward (X ↘ Spec (.of k))).obj M) ↔ eulerCharBelow k X M (n + 1) = 1 := by
+  rw [finite_stalkSupport_iff] at h
   let f := X ↘ Spec (.of k)
   let : f.IsOver (Spec (.of k)) := ⟨by simp [f, specOverSpec_over]⟩
   let e := ((pushforward f).obj M).globalSectionsModuleSpecΓLinearEquiv.symm.trans
@@ -44,6 +45,7 @@ Euler characteristic forces vanishing. -/
 theorem isZero_of_finite_stalkSupport_of_eulerCharBelow_nonpos
     (h : M.stalkSupport.Finite) {n : ℕ} (hχ : eulerCharBelow k X M (n + 1) ≤ 0) : IsZero M := by
   have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
+  rw [finite_stalkSupport_iff] at h
   have := M.moduleFinite_globalSections_of_finite_support k h
   rw [M.eulerCharBelow_eq_finrank_globalSections_of_finite_support k h n] at hχ
   have : Subsingleton Γ(M, ⊤) :=

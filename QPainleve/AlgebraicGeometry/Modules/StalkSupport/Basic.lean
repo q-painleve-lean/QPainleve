@@ -22,13 +22,16 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X Y S T : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
 
-/-- The points where the stalk of a module is nonzero. The defining set is
-exposed so that closedness and finiteness criteria stated for nontrivial
-stalks apply directly to this support. -/
-@[expose] def stalkSupport (N : Y.Modules) : Set Y := {y | Nontrivial (N.presheaf.stalk y)}
+/-- The points where the stalk of a module is nonzero. -/
+def stalkSupport (N : Y.Modules) : Set Y := {y | Nontrivial (N.presheaf.stalk y)}
 
 @[simp] theorem mem_stalkSupport {N : Y.Modules} {y : Y} :
     y ∈ N.stalkSupport ↔ Nontrivial (N.presheaf.stalk y) := Iff.rfl
+
+/-- Translate finite stalk support into the nontrivial-stalk criterion. -/
+theorem finite_stalkSupport_iff (N : Y.Modules) :
+    N.stalkSupport.Finite ↔ {y | Nontrivial (N.presheaf.stalk y)}.Finite :=
+  iff_of_eq (congrArg Set.Finite (Set.ext fun _ ↦ mem_stalkSupport))
 
 /-- Isomorphic modules have the same stalk support. -/
 theorem stalkSupport_eq_of_iso {M N : X.Modules} (e : M ≅ N) :
@@ -50,6 +53,11 @@ theorem stalkSupport_eq_fittingIdeal :
     M.stalkSupport = (M.fittingIdeal
       (fun U ↦ M.finite_sections_of_isAffineOpen _ U.property) 0).support := by
   rw [← M.support_annihilator, ← IdealSheafData.range_subschemeι, M.range_subschemeι_annihilator]
+
+/-- The stalk support of a finite type quasi-coherent module is closed. -/
+theorem isClosed_stalkSupport : IsClosed M.stalkSupport := by
+  rw [stalkSupport_eq_fittingIdeal]
+  exact TopologicalSpace.Closeds.isClosed _
 
 /-- The underlying support pulls back even when the annihilator ideal
 itself fails to commute with base change. -/
