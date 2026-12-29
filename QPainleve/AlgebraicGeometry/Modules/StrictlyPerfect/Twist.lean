@@ -50,7 +50,7 @@ lemma term_map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) (n : ℤ) :
 @[simp]
 theorem determinantClass_map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) :
     (h.map_pullback f).determinantClass = LineBundleClass.pullback f h.determinantClass := by
-  obtain ⟨s, hs⟩ := (bounded_iff_exists_finset_isZero_X _ _).mp ((isStrictlyPerfect_iff K).mp h).1
+  obtain ⟨s, hs⟩ := h.support
   rw [h.determinantClass_eq_prod hs, (h.map_pullback f).determinantClass_eq_prod
     (s := s) (fun n hn ↦ (pullback f).map_isZero (hs n hn)),
     ← LineBundleClass.pullbackHom_apply, map_prod]
@@ -62,7 +62,7 @@ theorem determinantClass_map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) 
 @[simp]
 theorem virtualRank_map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) (y : Y) :
     (h.map_pullback f).virtualRank y = h.virtualRank (f y) := by
-  obtain ⟨s, hs⟩ := (bounded_iff_exists_finset_isZero_X _ _).mp ((isStrictlyPerfect_iff K).mp h).1
+  obtain ⟨s, hs⟩ := h.support
   rw [h.virtualRank_eq_sum hs, (h.map_pullback f).virtualRank_eq_sum
     (s := s) (fun n hn ↦ (pullback f).map_isZero (hs n hn))]
   simp only [h.term_map_pullback f, FiniteLocallyFreeSheaf.rank_pullback_apply]
@@ -88,7 +88,7 @@ lemma term_map_tensorRight (h : isStrictlyPerfect X K) (E : FiniteLocallyFreeShe
 theorem virtualRank_map_tensorRight (h : isStrictlyPerfect X K) (E : FiniteLocallyFreeSheaf X)
     (x : X) :
     (h.map_tensorRight E).virtualRank x = h.virtualRank x * E.rank x := by
-  obtain ⟨s, hs⟩ := (bounded_iff_exists_finset_isZero_X _ _).mp ((isStrictlyPerfect_iff K).mp h).1
+  obtain ⟨s, hs⟩ := h.support
   rw [h.virtualRank_eq_sum hs, (h.map_tensorRight E).virtualRank_eq_sum
     (s := s) (fun n hn ↦ (tensorRight E.obj).map_isZero (hs n hn)), Finset.sum_mul]
   simp only [h.term_map_tensorRight E, FiniteLocallyFreeSheaf.rank_tensor_apply, Nat.cast_mul,
@@ -100,7 +100,7 @@ theorem determinantClass_map_tensorRight (h : isStrictlyPerfect X K) (L : Invert
     (r : ℤ) (hr : ∀ x, h.virtualRank x = r) :
     (h.map_tensorRight ((InvertibleSheaf.toFiniteLocallyFree X).obj L)).determinantClass =
       h.determinantClass * LineBundleClass.mk L ^ r := by
-  obtain ⟨s, hs⟩ := (bounded_iff_exists_finset_isZero_X _ _).mp ((isStrictlyPerfect_iff K).mp h).1
+  obtain ⟨s, hs⟩ := h.support
   rw [h.determinantClass_eq_prod hs, (h.map_tensorRight
     ((InvertibleSheaf.toFiniteLocallyFree X).obj L)).determinantClass_eq_prod
     (s := s) (fun n hn ↦ (tensorRight L.obj).map_isZero (hs n hn))]

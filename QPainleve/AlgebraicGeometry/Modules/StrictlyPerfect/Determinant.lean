@@ -8,6 +8,9 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.StrictlyPerfect.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.ShortExact.LocallyConstantRank
 
+import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
+import TauCeti.Topology.LocallyConstant.Algebra
+
 /-!
 # Determinant class and virtual rank of a strictly perfect complex
 
@@ -116,7 +119,8 @@ theorem virtualRank_eq_sum (h : isStrictlyPerfect X K)
   simp only [virtualRank, alternating_sum h hs, finiteEulerSum_def, Prod.snd_sum,
     Prod.smul_snd, value, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
 
-private lemma support (h : isStrictlyPerfect X K) :
+/-- A strictly perfect complex is zero outside a finite set of degrees. -/
+theorem support (h : isStrictlyPerfect X K) :
     ∃ s : Finset ℤ, ∀ n ∉ s, IsZero (K.X n) :=
   (bounded_iff_exists_finset_isZero_X _ _).mp ((isStrictlyPerfect_iff K).mp h).1
 
@@ -149,29 +153,69 @@ theorem virtualRank_shift (h : isStrictlyPerfect X K) (m : ℤ) (x : X) :
   rw [h.alternating_shift m, Prod.smul_snd, Pi.smul_apply, smul_eq_mul]
   rfl
 
+section ShortExact
+
+/-- Strictly perfect complexes are closed under extensions in the category
+of complexes of sheaves. -/
+instance : (isStrictlyPerfect X).IsClosedUnderExtensions := by
+  rw [isStrictlyPerfect_eq_inf]
+  infer_instance
+
+variable {S : ShortComplex (CochainComplex X.Modules ℤ)} (hs : S.ShortExact)
+  (h₁ : isStrictlyPerfect X S.X₁) (h₂ : isStrictlyPerfect X S.X₂)
+  (h₃ : isStrictlyPerfect X S.X₃)
+
+include hs
+
+include h₂ h₃ in
+/-- The kernel of a surjection of strictly perfect complexes is strictly perfect. -/
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.isStrictlyPerfect_X₁ :
+    isStrictlyPerfect X S.X₁ := by
+  have ht := (shortExact_iff_degreewise_shortExact S).mp hs
+  refine (isStrictlyPerfect_iff _).mpr ⟨?_, fun n ↦
+    (ht n).isFiniteLocallyFree_X₁ (h₂.term n).property (h₃.term n).property⟩
+  obtain ⟨s, h⟩ := h₂.support
+  refine (bounded_iff_exists_finset_isZero_X _ _).mpr ⟨s, fun n hn ↦ ?_⟩
+  have := (ht n).mono_f
+  exact (h n hn).of_mono ((S.map (eval _ _ n)).f)
+
+private lemma alternating_add : h₂.alternating = h₁.alternating + h₃.alternating := by
+  obtain ⟨s, h⟩ := h₂.support
+  have ht := (shortExact_iff_degreewise_shortExact S).mp hs
+  have hz₁ (n : ℤ) (hn : n ∉ s) : IsZero (S.X₁.X n) := by
+    have := (ht n).mono_f
+    exact (h n hn).of_mono ((S.map (eval _ _ n)).f)
+  have hz₃ (n : ℤ) (hn : n ∉ s) : IsZero (S.X₃.X n) := by
+    have := (ht n).epi_g
+    exact (h n hn).of_epi ((S.map (eval _ _ n)).g)
+  rw [h₂.alternating_sum h, h₁.alternating_sum hz₁, h₃.alternating_sum hz₃,
+    ← finiteEulerSum_add]
+  exact finiteEulerSum_congr fun n _ ↦ value_add (E := h₁.term n) (F := h₂.term n)
+    (G := h₃.term n) (ht n)
+
+/-- Determinant classes multiply along short exact sequences of strictly perfect complexes. -/
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.determinantClass_eq :
+    determinantClass ((isStrictlyPerfect X).prop_X₂_of_shortExact hs h₁ h₃) =
+      h₁.determinantClass * h₃.determinantClass := by
+  apply Additive.ofMul.injective
+  rw [ofMul_mul]
+  exact congrArg Prod.fst (alternating_add hs h₁ _ h₃)
+
+/-- Virtual ranks add along short exact sequences of strictly perfect complexes. -/
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.virtualRank_eq :
+    virtualRank ((isStrictlyPerfect X).prop_X₂_of_shortExact hs h₁ h₃) =
+      h₁.virtualRank + h₃.virtualRank :=
+  congrArg Prod.snd (alternating_add hs h₁ _ h₃)
+
+end ShortExact
+
 private lemma alternating_mappingCone (hK : isStrictlyPerfect X K) (hL : isStrictlyPerfect X L)
     (f : K ⟶ L) (h : isStrictlyPerfect X (mappingCone f)) :
     h.alternating = hL.alternating - hK.alternating := by
   have h' : isStrictlyPerfect X (K⟦(1 : ℤ)⟧) := (isStrictlyPerfect X).le_shift (1 : ℤ) K hK
-  suffices h.alternating = h'.alternating + hL.alternating by
-    rw [this, hK.alternating_shift 1, Int.negOnePow_one, Units.val_neg, Units.val_one,
-      neg_one_smul, add_comm, sub_eq_add_neg]
-  obtain ⟨s, hs⟩ := h.support
-  have hu (n : ℤ) (hn : n ∉ s) := (mappingCone.isZero_X_iff f n).mp (hs n hn)
-  have ht (n : ℤ) (hn : n ∉ s) : IsZero ((K⟦(1 : ℤ)⟧).X n) :=
-    (hu n hn).1.of_iso (K.shiftFunctorObjXIso 1 n _ rfl)
-  rw [h.alternating_sum hs, h'.alternating_sum ht, hL.alternating_sum (fun n hn ↦ (hu n hn).2),
-    ← finiteEulerSum_add]
-  apply finiteEulerSum_congr
-  intro n _
-  let E := hK.term (n + 1)
-  let F := hL.term n
-  let G : FiniteLocallyFreeSheaf X := ⟨E.obj ⊞ F.obj,
-    (isFiniteLocallyFree X).prop_biprod_of_isClosedUnderBinaryProducts E.property F.property⟩
-  rw [value_iso (E := h.term n) (F := G) (homotopyCofiber.XIsoBiprod f n (n + 1) rfl),
-    value_iso (E := h'.term n) (F := E) (K.shiftFunctorObjXIso 1 n _ rfl)]
-  exact value_add (E := E) (F := G) (G := F)
-    (ShortComplex.Splitting.ofHasBinaryBiproduct E.obj F.obj).shortExact
+  have he := alternating_add (mappingCone.shortExact_triangleRotateShortComplex f) hL h h'
+  rw [he, hK.alternating_shift 1, Int.negOnePow_one, Units.val_neg, Units.val_one,
+    neg_one_smul, sub_eq_add_neg]
 
 /-- The determinant class of a cone is the quotient of the determinant
 classes of the target and the source. -/
@@ -245,12 +289,9 @@ theorem virtualRank_eq_of_quasiIso (hK : isStrictlyPerfect X K)
 theorem isLocallyConstant_virtualRank (h : isStrictlyPerfect X K) :
     IsLocallyConstant h.virtualRank := by
   obtain ⟨s, hs⟩ := h.support
-  refine (IsLocallyConstant.iff_eventually_eq _).mpr fun x ↦ ?_
-  have he : ∀ᶠ y in nhds x, ∀ n ∈ s, (h.term n).rank y = (h.term n).rank x :=
-    (Filter.eventually_all_finset s).mpr fun n _ ↦ (h.term n).rank.isLocallyConstant.eventually_eq x
-  exact he.mono fun y hy ↦ by
-    rw [h.virtualRank_eq_sum hs, h.virtualRank_eq_sum hs]
-    exact Finset.sum_congr rfl fun n hn ↦ by rw [hy n hn]
+  rw [funext (h.virtualRank_eq_sum hs)]
+  exact IsLocallyConstant.finsetSum s fun n _ ↦
+    (h.term n).rank.isLocallyConstant.comp (fun r : ℕ ↦ (n.negOnePow : ℤ) * (r : ℤ))
 
 /-- A bundle placed in degree `n` contributes its determinant with sign `(-1)ⁿ`. -/
 @[simp]
@@ -276,70 +317,6 @@ theorem virtualRank_single (E : FiniteLocallyFreeSheaf X) (n : ℤ) (x : X) :
     isZero_single_obj_X (.up ℤ) n E.obj i (by simpa using hi)
   rw [he.virtualRank_eq_sum hs, Finset.sum_singleton,
     rank_eq_of_iso (E := he.term n) (F := E) (singleObjXSelf (.up ℤ) n E.obj)]
-
-section ShortExact
-
-/-- Strictly perfect complexes are closed under extensions in the category
-of complexes of sheaves. -/
-instance : (isStrictlyPerfect X).IsClosedUnderExtensions where
-  prop_X₂_of_shortExact {S} hs h₁ h₃ := by
-    have ht := (shortExact_iff_degreewise_shortExact S).mp hs
-    refine (isStrictlyPerfect_iff _).mpr ⟨?_, fun n ↦
-      (isFiniteLocallyFree X).prop_X₂_of_shortExact (ht n)
-        (h₁.term n).property (h₃.term n).property⟩
-    obtain ⟨s, h⟩ := h₁.support
-    obtain ⟨t, h'⟩ := h₃.support
-    refine (bounded_iff_exists_finset_isZero_X _ _).mpr ⟨s ∪ t, fun n hn ↦ ?_⟩
-    rw [Finset.mem_union, not_or] at hn
-    exact (ht n).exact.isZero_X₂ ((h n hn.1).eq_of_src _ _) ((h' n hn.2).eq_of_tgt _ _)
-
-variable {S : ShortComplex (CochainComplex X.Modules ℤ)} (hs : S.ShortExact)
-  (h₁ : isStrictlyPerfect X S.X₁) (h₂ : isStrictlyPerfect X S.X₂)
-  (h₃ : isStrictlyPerfect X S.X₃)
-
-include hs
-
-include h₂ h₃ in
-/-- The kernel of a surjection of strictly perfect complexes is strictly perfect. -/
-theorem _root_.CategoryTheory.ShortComplex.ShortExact.isStrictlyPerfect_X₁ :
-    isStrictlyPerfect X S.X₁ := by
-  have ht := (shortExact_iff_degreewise_shortExact S).mp hs
-  refine (isStrictlyPerfect_iff _).mpr ⟨?_, fun n ↦
-    (ht n).isFiniteLocallyFree_X₁ (h₂.term n).property (h₃.term n).property⟩
-  obtain ⟨s, h⟩ := h₂.support
-  refine (bounded_iff_exists_finset_isZero_X _ _).mpr ⟨s, fun n hn ↦ ?_⟩
-  have := (ht n).mono_f
-  exact (h n hn).of_mono ((S.map (eval _ _ n)).f)
-
-private lemma alternating_add : h₂.alternating = h₁.alternating + h₃.alternating := by
-  obtain ⟨s, h⟩ := h₂.support
-  have ht := (shortExact_iff_degreewise_shortExact S).mp hs
-  have hz₁ (n : ℤ) (hn : n ∉ s) : IsZero (S.X₁.X n) := by
-    have := (ht n).mono_f
-    exact (h n hn).of_mono ((S.map (eval _ _ n)).f)
-  have hz₃ (n : ℤ) (hn : n ∉ s) : IsZero (S.X₃.X n) := by
-    have := (ht n).epi_g
-    exact (h n hn).of_epi ((S.map (eval _ _ n)).g)
-  rw [h₂.alternating_sum h, h₁.alternating_sum hz₁, h₃.alternating_sum hz₃,
-    ← finiteEulerSum_add]
-  exact finiteEulerSum_congr fun n _ ↦ value_add (E := h₁.term n) (F := h₂.term n)
-    (G := h₃.term n) (ht n)
-
-/-- Determinant classes multiply along short exact sequences of strictly perfect complexes. -/
-theorem _root_.CategoryTheory.ShortComplex.ShortExact.determinantClass_eq :
-    determinantClass ((isStrictlyPerfect X).prop_X₂_of_shortExact hs h₁ h₃) =
-      h₁.determinantClass * h₃.determinantClass := by
-  apply Additive.ofMul.injective
-  rw [ofMul_mul]
-  exact congrArg Prod.fst (alternating_add hs h₁ _ h₃)
-
-/-- Virtual ranks add along short exact sequences of strictly perfect complexes. -/
-theorem _root_.CategoryTheory.ShortComplex.ShortExact.virtualRank_eq :
-    virtualRank ((isStrictlyPerfect X).prop_X₂_of_shortExact hs h₁ h₃) =
-      h₁.virtualRank + h₃.virtualRank :=
-  congrArg Prod.snd (alternating_add hs h₁ _ h₃)
-
-end ShortExact
 
 end isStrictlyPerfect
 

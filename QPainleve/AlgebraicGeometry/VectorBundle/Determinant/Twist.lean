@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveBundle.TwistingSheaf
 public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Biproduct
-import TauCeti.AlgebraicGeometry.Modules.Clopen
+import QPainleve.AlgebraicGeometry.LineBundle.Clopen
 import TauCeti.AlgebraicGeometry.ProjectiveBundle.Pushforward
 import TauCeti.AlgebraicGeometry.ProjectiveBundle.TautologicalSequence
 import TauCeti.AlgebraicGeometry.VectorBundle.ProjectionFormula
@@ -144,17 +144,6 @@ theorem mk_det_tensor (E : FiniteLocallyFreeSheaf X) (L : InvertibleSheaf X)
     rw [pullback_mk_det_tensor, pullback_mul, pullback_mk_det, pullback_pow, pullback_mk]
     exact mk_det_tensor_of_shortExact (E := B) (F := F) (M := M) hs _ _ (ih B _ hb)
 
-/-- A pairwise disjoint open cover detects equality in the Picard group. -/
-theorem eq_of_pullback_eq_of_disjoint {I : Type u} (U : I → X.Opens)
-    (hc : ⨆ i, U i = ⊤) (hd : Pairwise (Function.onFun Disjoint U))
-    {a b : LineBundleClass X} (h : ∀ i, pullback (U i).ι a = pullback (U i).ι b) : a = b := by
-  obtain ⟨L, rfl⟩ := mk_surjective a
-  obtain ⟨M, rfl⟩ := mk_surjective b
-  simp only [pullback_mk, mk_eq_mk_iff, InvertibleSheaf.pullback_obj_obj] at h
-  refine mk_eq_mk_iff.mpr ⟨Scheme.Modules.isoOfClopenCover U hc hd fun i ↦ ?_⟩
-  let t := Scheme.Modules.restrictFunctorIsoPullback (U i).ι
-  exact t.app _ ≪≫ (h i).some ≪≫ (t.app _).symm
-
 /-- A weighted product of determinants twists by the total rank. Only
 the weighted rank needs to be constant. The individual ranks may vary. -/
 theorem prod_mk_det_tensor {I : Type*} (s : Finset I) (E : I → FiniteLocallyFreeSheaf X)
@@ -176,7 +165,7 @@ theorem prod_mk_det_tensor {I : Type*} (s : Finset I) (E : I → FiniteLocallyFr
     intro v v' hv
     refine disjoint_iff_inf_le.mpr fun x hx ↦ hv (e.injective (Subtype.ext ?_))
     exact ((mem x v).mp hx.1).symm.trans ((mem x v').mp hx.2)
-  apply eq_of_pullback_eq_of_disjoint U hc hd
+  apply eq_of_pullback_eq_of_clopenCover (U := U) hc hd
   intro v
   obtain ⟨x, hx⟩ := (e v).property
   let j := (U v).ι
