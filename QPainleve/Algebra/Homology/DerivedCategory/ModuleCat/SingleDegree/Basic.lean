@@ -36,10 +36,6 @@ theorem exists_iso_single_projective_iff_Q_obj
       (CommAlgCat.finiteProjectiveOfRank R r).prop (basePoint R) M ∧
       Nonempty (Q.obj P ≅ (singleFunctor _ j).obj M)) ↔
       P.singleDegreeHomologyRankLocus j r = Set.univ := by
-  have hclosed : ObjectProperty.IsClosedUnderIsomorphisms (C := ModuleCat.{u} R)
-      ((CommAlgCat.finiteProjectiveOfRank R r).prop (basePoint R)) :=
-    inferInstanceAs
-      (((CommAlgCat.finiteProjectiveOfRank R r).prop (basePoint R)).IsClosedUnderIsomorphisms)
   erw [exists_iso_singleFunctor_iff]
   have e (i : ℤ) : (homologyFunctor _ i).obj (Q.obj P) ≅ P.homology i :=
     (homologyFunctorFactors _ i).app P

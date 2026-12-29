@@ -18,6 +18,14 @@ universe u v
 
 namespace TauCeti.CommAlgCat
 
+/-- The fibre over the base algebra inherits closure under isomorphisms
+when regarded as a property on the ordinary module category. -/
+instance finiteProjectiveOfRank_closedUnderIsomorphisms_base (R : Type u) [CommRing R] (r : ℕ) :
+    ObjectProperty.IsClosedUnderIsomorphisms (C := ModuleCat.{u} R)
+      ((finiteProjectiveOfRank R r).prop ⟨Opposite.op (Opposite.op (CommAlgCat.of R R))⟩) :=
+  inferInstanceAs ((finiteProjectiveOfRank R r).prop
+    ⟨Opposite.op (Opposite.op (CommAlgCat.of R R))⟩).IsClosedUnderIsomorphisms
+
 variable {R : Type u} [CommRing R] {S : LocallyDiscrete ((CommAlgCat.{v} R)ᵒᵖ)ᵒᵖ}
     {M : ModuleCat.{v} S.as.unop.unop}
 

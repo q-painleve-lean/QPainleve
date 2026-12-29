@@ -29,52 +29,88 @@ local notation "H" => homologyFunctor (ModuleCat R) j
 local notation "H'" => homologyFunctor (ModuleCat S) j
 local notation "Σ'" => singleFunctor (ModuleCat S) j
 
+section Flat
+
+variable (K : DerivedCategory (ModuleCat.{u} R)) [K.IsGE j] [K.IsLE j]
+    [Module.Flat R ((homologyFunctor (ModuleCat.{u} R) j).obj K)]
+
+/-- An object concentrated in degree `j` with flat homology stays concentrated
+in that degree after an arbitrary derived change of rings. -/
+@[expose, simps! hom inv]
+def flatSingleBaseChangeIso :
+    (derivedExtendScalars f).obj K ≅
+      (Σ').obj ((ModuleCat.extendScalars f).obj ((H).obj K)) :=
+  (derivedExtendScalars f).mapIso (isoSingleFunctorHomology K j) ≪≫
+    f.derivedExtendScalarsSingleIso ((H).obj K) j
+
+/-- Identify the homology after derived base change with ordinary extension of
+scalars when the only homology module is flat. -/
+@[expose, simps! hom inv]
+def flatHomologyBaseChangeIso :
+    (H').obj ((derivedExtendScalars f).obj K) ≅
+      (ModuleCat.extendScalars f).obj ((H).obj K) :=
+  (H').mapIso (flatSingleBaseChangeIso f j K) ≪≫
+    (singleFunctorCompHomologyFunctorIso _ j).app _
+
+variable {K} {L : DerivedCategory (ModuleCat.{u} R)} [L.IsGE j] [L.IsLE j]
+    [Module.Flat R ((homologyFunctor (ModuleCat.{u} R) j).obj L)]
+
+@[reassoc]
+theorem flatSingleBaseChangeIso_hom_naturality (a : K ⟶ L) :
+    (derivedExtendScalars f).map a ≫ (flatSingleBaseChangeIso f j L).hom =
+      (flatSingleBaseChangeIso f j K).hom ≫
+        (Σ').map ((ModuleCat.extendScalars f).map ((H).map a)) := by
+  dsimp only [flatSingleBaseChangeIso, Iso.trans_hom, CategoryTheory.Functor.mapIso_hom]
+  rw [← Category.assoc, ← CategoryTheory.Functor.map_comp,
+    isoSingleFunctorHomology_hom_naturality (q := j) a, CategoryTheory.Functor.map_comp,
+    Category.assoc, Category.assoc, RingHom.derivedExtendScalarsSingleIso_hom,
+    RingHom.derivedExtendScalarsSingleIso_hom]
+  exact congrArg (_ ≫ ·) ((f.derivedExtendScalarsSingleHom j).naturality ((H).map a))
+
+@[reassoc]
+theorem flatHomologyBaseChangeIso_hom_naturality (a : K ⟶ L) :
+    (H').map ((derivedExtendScalars f).map a) ≫ (flatHomologyBaseChangeIso f j L).hom =
+      (flatHomologyBaseChangeIso f j K).hom ≫ (ModuleCat.extendScalars f).map ((H).map a) := by
+  dsimp only [flatHomologyBaseChangeIso, Iso.trans_hom, CategoryTheory.Functor.mapIso_hom,
+    Iso.app_hom]
+  rw [← Category.assoc, ← CategoryTheory.Functor.map_comp, flatSingleBaseChangeIso_hom_naturality,
+    CategoryTheory.Functor.map_comp, Category.assoc, Category.assoc]
+  exact congrArg (_ ≫ ·) ((singleFunctorCompHomologyFunctorIso _ j).hom.naturality
+    ((ModuleCat.extendScalars f).map ((H).map a)))
+
+end Flat
+
 instance (K : D) : Module.Projective R ((H).obj K.obj) :=
   (finiteProjectiveOfRank_prop_iff.mp ((fixedRankHomology R j r).obj K).property).1.2
 
 instance (K : D) : Module.Finite R ((H).obj K.obj) :=
   (finiteProjectiveOfRank_prop_iff.mp ((fixedRankHomology R j r).obj K).property).1.1
 
-/-- After arbitrary derived base change a single-degree object is the
-ordinary scalar extension of its homology, placed in the same degree. -/
+/-- Apply the flat comparison to the entire fixed-rank subcategory. -/
 def fixedRankSingleBaseChangeIso :
     (singleDegreeProperty R j r).ι ⋙ derivedExtendScalars f ≅
       (singleDegreeProperty R j r).ι ⋙ H ⋙ ModuleCat.extendScalars f ⋙ Σ' :=
-  NatIso.ofComponents (fun K ↦ (derivedExtendScalars f).mapIso
-      (isoSingleFunctorHomology K.obj j) ≪≫ f.derivedExtendScalarsSingleIso ((H).obj K.obj) j)
-    (by
-      intro K L a
-      dsimp only [Iso.trans_hom, CategoryTheory.Functor.comp_map, ObjectProperty.ι_map,
-        ObjectProperty.ι_obj, CategoryTheory.Functor.mapIso_hom]
-      erw [← Category.assoc, ← CategoryTheory.Functor.map_comp,
-        isoSingleFunctorHomology_hom_naturality (q := j) a.hom, CategoryTheory.Functor.map_comp,
-        Category.assoc, Category.assoc, RingHom.derivedExtendScalarsSingleIso_hom,
-        RingHom.derivedExtendScalarsSingleIso_hom]
-      exact congrArg (_ ≫ ·) ((f.derivedExtendScalarsSingleHom j).naturality ((H).map a.hom)))
+  NatIso.ofComponents (fun K ↦ flatSingleBaseChangeIso f j K.obj)
+    fun {_ _} a ↦ flatSingleBaseChangeIso_hom_naturality f j a.hom
 
 @[simp] theorem fixedRankSingleBaseChangeIso_hom_app (K : D) :
     (fixedRankSingleBaseChangeIso f j r).hom.app K =
       (derivedExtendScalars f).map (isoSingleFunctorHomology K.obj j).hom ≫
         (f.derivedExtendScalarsSingleHom j).app ((H).obj K.obj) := by
-  simp [fixedRankSingleBaseChangeIso]
+  simp [fixedRankSingleBaseChangeIso, flatSingleBaseChangeIso]
 
 @[simp] theorem fixedRankSingleBaseChangeIso_inv_app (K : D) :
     (fixedRankSingleBaseChangeIso f j r).inv.app K =
       inv ((f.derivedExtendScalarsSingleHom j).app ((H).obj K.obj)) ≫
         (derivedExtendScalars f).map (isoSingleFunctorHomology K.obj j).inv := by
-  simp [fixedRankSingleBaseChangeIso]
+  simp [fixedRankSingleBaseChangeIso, flatSingleBaseChangeIso]
 
 /-- Homology commutes naturally with every base change on the rank locus. -/
 def fixedRankHomologyBaseChangeIso :
     (singleDegreeProperty R j r).ι ⋙ derivedExtendScalars f ⋙ H' ≅
       (singleDegreeProperty R j r).ι ⋙ H ⋙ ModuleCat.extendScalars f :=
-  (CategoryTheory.Functor.associator _ _ _).symm ≪≫
-    isoWhiskerRight (fixedRankSingleBaseChangeIso f j r) H' ≪≫
-    CategoryTheory.Functor.associator _ _ _ ≪≫
-    isoWhiskerLeft _ (CategoryTheory.Functor.associator _ _ _ ≪≫
-      isoWhiskerLeft _ (CategoryTheory.Functor.associator _ _ _ ≪≫
-        isoWhiskerLeft _ (singleFunctorCompHomologyFunctorIso _ j) ≪≫
-        CategoryTheory.Functor.rightUnitor _))
+  NatIso.ofComponents (fun K ↦ flatHomologyBaseChangeIso f j K.obj)
+    fun {_ _} a ↦ flatHomologyBaseChangeIso_hom_naturality f j a.hom
 
 @[simp] theorem fixedRankHomologyBaseChangeIso_hom_app (K : D) :
     (fixedRankHomologyBaseChangeIso f j r).hom.app K =
@@ -82,7 +118,7 @@ def fixedRankHomologyBaseChangeIso :
         (f.derivedExtendScalarsSingleHom j).app ((H).obj K.obj)) ≫
         (singleFunctorCompHomologyFunctorIso _ j).hom.app
           ((ModuleCat.extendScalars f).obj ((H).obj K.obj)) := by
-  simp [fixedRankHomologyBaseChangeIso]
+  simp [fixedRankHomologyBaseChangeIso, flatHomologyBaseChangeIso, flatSingleBaseChangeIso]
 
 @[simp] theorem fixedRankHomologyBaseChangeIso_inv_app (K : D) :
     (fixedRankHomologyBaseChangeIso f j r).inv.app K =
@@ -90,6 +126,6 @@ def fixedRankHomologyBaseChangeIso :
           ((ModuleCat.extendScalars f).obj ((H).obj K.obj)) ≫
         (H').map (inv ((f.derivedExtendScalarsSingleHom j).app ((H).obj K.obj)) ≫
           (derivedExtendScalars f).map (isoSingleFunctorHomology K.obj j).inv) := by
-  simp [fixedRankHomologyBaseChangeIso]
+  simp [fixedRankHomologyBaseChangeIso, flatHomologyBaseChangeIso, flatSingleBaseChangeIso]
 
 end DerivedCategory

@@ -60,6 +60,15 @@ theorem isOpen_isoLocus (hK : IsPerfect R K) (hL : IsPerfect R L) :
   rw [isoLocus_eq_vanishingLocus ht]
   exact Z.isOpen_vanishingLocus hZ
 
+/-- A map of perfect objects is invertible precisely when its isomorphism locus
+is the whole spectrum. -/
+theorem isoLocus_eq_univ_iff (hK : IsPerfect R K) (hL : IsPerfect R L) :
+    isoLocus φ = Set.univ ↔ IsIso φ := by
+  obtain ⟨Z, hZ, g, h, ht⟩ := ObjectProperty.distinguished_cocone_triangle
+    (IsPerfect R) φ hK hL
+  rw [isoLocus_eq_vanishingLocus ht, Z.vanishingLocus_eq_univ_iff hZ]
+  exact Triangle.isZero₃_iff_isIso₁ _ ht
+
 variable [HasDerivedCategory.{w'} (ModuleCat.{u} S)]
 
 /-- The isomorphism locus commutes with arbitrary derived base change. -/

@@ -13,11 +13,11 @@ import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
-universe u
+universe u v
 
 namespace PrimeSpectrum
 
-variable {R S : Type u} [CommRing R] [CommRing S]
+variable {R : Type v} {S : Type u} [CommRing R] [CommRing S]
 
 /-- A pointwise criterion for a subset of the spectrum over fields can
 be tested on algebraically closed fields after an arbitrary base change. -/

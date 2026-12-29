@@ -30,6 +30,20 @@ and vanish in the other degrees. -/
 def singleDegreeProperty : ObjectProperty (DerivedCategory (ModuleCat.{u} R)) :=
   fun K ↦ IsPerfect R K ∧ K.singleDegreeHomologyRankLocus j r = Set.univ
 
+/-- The two conditions defining the fixed-rank subcategory. -/
+theorem singleDegreeProperty_def (K : DerivedCategory (ModuleCat.{u} R)) :
+    singleDegreeProperty R j r K ↔
+      IsPerfect R K ∧ K.singleDegreeHomologyRankLocus j r = Set.univ := Iff.rfl
+
+/-- The single-degree condition of fixed rank is stable under every derived scalar extension. -/
+theorem singleDegreeProperty.derivedExtendScalars {R S : Type u} [CommRing R] [CommRing S]
+    [HasDerivedCategory.{w} (ModuleCat.{u} R)] [HasDerivedCategory.{w'} (ModuleCat.{u} S)]
+    {j : ℤ} {r : ℕ} {K : DerivedCategory (ModuleCat.{u} R)}
+    (hK : singleDegreeProperty R j r K) (f : R →+* S) :
+    singleDegreeProperty S j r ((TauCeti.derivedExtendScalars f).obj K) := by
+  refine ⟨hK.1.baseChange f _ (derivedExtendScalarsCounit f), ?_⟩
+  rw [singleDegreeHomologyRankLocus_derivedExtendScalars, hK.2, Set.preimage_univ]
+
 theorem singleDegreeProperty_iff (K : DerivedCategory (ModuleCat.{u} R)) :
     singleDegreeProperty R j r K ↔ ∃ M : ModuleCat.{u} R,
       (CommAlgCat.finiteProjectiveOfRank R r).prop (basePoint R) M ∧
@@ -49,10 +63,6 @@ theorem singleDegreeProperty_iff_homology (K : DerivedCategory (ModuleCat.{u} R)
       (∀ i, i ≠ j → IsZero ((homologyFunctor _ i).obj K)) ∧
         (CommAlgCat.finiteProjectiveOfRank R r).prop (basePoint R)
           ((homologyFunctor (ModuleCat.{u} R) j).obj K) := by
-  have hclosed : ObjectProperty.IsClosedUnderIsomorphisms (C := ModuleCat.{u} R)
-      ((CommAlgCat.finiteProjectiveOfRank R r).prop (basePoint R)) :=
-    inferInstanceAs
-      (((CommAlgCat.finiteProjectiveOfRank R r).prop (basePoint R)).IsClosedUnderIsomorphisms)
   erw [singleDegreeProperty_iff, exists_iso_singleFunctor_iff (C := ModuleCat.{u} R)]
 
 local notation "D" => ObjectProperty.FullSubcategory (singleDegreeProperty R j r)
