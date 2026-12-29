@@ -37,7 +37,7 @@ theorem isInvertible_pushforward_iff_flat_of_geometric_graph_lines
   rw [← isVectorBundleOfRank_one, isVectorBundleOfRank_pushforward_iff f M hM 1]
   refine and_iff_left ?_
   intro K _ _ g
-  obtain ⟨σ, L, ⟨e⟩⟩ := h K g
+  obtain ⟨σ, L, ⟨e⟩⟩ := (M.hasGeometricGraphLines_iff f).mp h K g
   rw [isVectorBundleOfRank_one]
   exact (isInvertible _).prop_of_iso
     ((pushforward (Limits.pullback.snd f g)).mapIso e ≪≫

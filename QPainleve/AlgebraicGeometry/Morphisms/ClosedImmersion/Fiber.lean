@@ -10,6 +10,8 @@ public import TauCeti.AlgebraicGeometry.Fibers.Composition
 import QPainleve.AlgebraicGeometry.Morphisms.Finite.Locus
 import TauCeti.AlgebraicGeometry.Descent.MorphismProperty
 import TauCeti.AlgebraicGeometry.Fibers.Finite
+import TauCeti.AlgebraicGeometry.Morphisms.Finite.ContractedCurve
+import TauCeti.AlgebraicGeometry.Morphisms.Finite.TargetLocal
 import QPainleve.AlgebraicGeometry.Fiber
 import QPainleve.RingTheory.LocalProperties.Fiber.Basic
 import TauCeti.AlgebraicGeometry.ResidueField
@@ -73,18 +75,17 @@ private theorem isClosedImmersion_of_affineCover_closed_fibers
         IsClosedImmersion (f.fiberToSpecResidueField (Y.affineCover.f a y))) :
     IsClosedImmersion f := by
   have : IsFinite f := by
-    refine f.finiteLocus_eq_top_iff.mp (top_le_iff.mp fun y _ ↦ ?_)
-    let a := Y.affineCover.idx y
-    obtain ⟨x, hx⟩ := Y.affineCover.covers y
-    rw [← hx]
-    by_contra hn
-    obtain ⟨z, hz, hzc⟩ := (f.finiteLocus.isOpen.preimage
-      (Y.affineCover.f a).continuous).isClosed_compl.exists_closed_singleton ⟨x, hn⟩
-    change Y.affineCover.f a z ∉ f.finiteLocus at hz
-    rw [mem_finiteLocus] at hz
-    have := h a z hzc
-    exact hz ((f.isFinite_fiberToSpecResidueField_iff_finite_preimage_singleton _).mp
-      inferInstance)
+    refine (IsZariskiLocalAtTarget.iff_of_openCover (P := @IsFinite) Y.affineCover).mpr
+      fun a ↦ ?_
+    let j := Y.affineCover.f a
+    refine (pullback.snd f j).isFinite_iff_forall_isClosed_finite_preimage_singleton.mpr
+      fun y hy ↦ ?_
+    rw [← mem_finiteLocus, f.finiteLocus_of_isPullback (IsPullback.of_hasPullback f j)]
+    change j y ∈ f.finiteLocus
+    rw [mem_finiteLocus]
+    have := h a y hy
+    exact (f.isFinite_fiberToSpecResidueField_iff_finite_preimage_singleton (j y)).mp
+      inferInstance
   refine (IsZariskiLocalAtTarget.iff_of_openCover (P := @IsClosedImmersion) Y.affineCover).mpr
     fun a ↦ ?_
   let j := Y.affineCover.f a

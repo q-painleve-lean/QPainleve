@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.GeneratorLocus
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.Finite
-public import TauCeti.AlgebraicGeometry.LineBundle.Monoidal
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Pushforward
 import TauCeti.AlgebraicGeometry.VectorBundle.FittingIdeal
 
@@ -19,12 +18,13 @@ open CategoryTheory
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Modules
+namespace AlgebraicGeometry.Scheme.Hom
+
+open Modules
 
 open TauCeti.AlgebraicGeometry
 
-variable {X Y : Scheme.{u}} {M N : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
-    [N.IsQuasicoherent] [N.IsFiniteType]
+variable {X Y : Scheme.{u}} {M : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
 
 /-- A closed immersion preserves the generator bound exactly, including
 at points of the ambient scheme outside its image. -/
@@ -42,14 +42,11 @@ theorem generatorLocus_pushforward_eq_top_iff (i : X ⟶ Y) [IsClosedImmersion i
   exact hn (h (Set.image_subset_range _ _ hs))
 
 /-- A line on a closed subscheme is locally cyclic on the ambient scheme. -/
-theorem generatorLocus_pushforward_line (i : X ⟶ Y) [IsClosedImmersion i]
+theorem generatorLocus_pushforward_line_eq_top (i : X ⟶ Y) [IsClosedImmersion i]
     (L : InvertibleSheaf X) : ((pushforward i).obj L.obj).generatorLocus 1 = ⊤ := by
-  rw [generatorLocus_pushforward_eq_top_iff, generatorLocus_def]
+  rw [generatorLocus_pushforward_eq_top_iff, generatorLocus_eq_top_iff_fittingIdeal_eq_top]
   let E := (InvertibleSheaf.toFiniteLocallyFree X).obj L
   have h := (FiniteLocallyFreeSheaf.isInvertible_iff_forall_rank_eq_one E).mp L.property
-  have hF : L.obj.fittingIdeal (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 1 = ⊤ :=
-    (E.fittingIdeal_eq_top_iff _).mpr fun x ↦ (h x).le
-  rw [hF, (IdealSheafData.support_eq_bot_iff _).mpr rfl]
-  exact top_le_iff.mp fun _ _ ↦ not_false
+  exact (E.fittingIdeal_eq_top_iff _).mpr fun x ↦ (h x).le
 
-end AlgebraicGeometry.Scheme.Modules
+end AlgebraicGeometry.Scheme.Hom

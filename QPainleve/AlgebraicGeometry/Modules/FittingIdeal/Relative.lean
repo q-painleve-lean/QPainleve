@@ -46,15 +46,10 @@ theorem subset_relativeGeneratorLocus_iff (V : Set S) :
 has extra points: its image only needs to contain the support. -/
 theorem isOpen_relativeGeneratorLocus (i : Z ⟶ X) (h : M.stalkSupport ⊆ Set.range i)
     (hi : IsClosedMap (i ≫ f)) : IsOpen (M.relativeGeneratorLocus f n) := by
-  have he : M.relativeGeneratorLocus f n = Set.kernImage (i ≫ f) (i ⁻¹ᵁ M.generatorLocus n) := by
-    ext s
-    rw [mem_relativeGeneratorLocus]
-    refine ⟨fun hs _ hx ↦ hs hx, fun hs x hx ↦ ?_⟩
-    by_contra hn
-    obtain ⟨z, rfl⟩ := h (M.mem_stalkSupport_of_notMem_generatorLocus hn)
-    exact hn (hs hx)
-  rw [he]
-  exact isClosedMap_iff_kernImage.mp hi (i ⁻¹ᵁ M.generatorLocus n).isOpen
+  apply M.isOpen_supportInside f i _ _ hi
+  exact Set.Subset.antisymm
+    (fun _ hx ↦ ⟨M.mem_stalkSupport_of_notMem_generatorLocus hx.2, hx.2⟩)
+    (Set.sdiff_subset_sdiff_left h)
 
 variable {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
 

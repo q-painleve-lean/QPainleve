@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Morphisms.Finite.Locus
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
+public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport.Proper
 import TauCeti.AlgebraicGeometry.Pullback.Carrier
 
 /-! # The finite support locus of a family of modules
@@ -79,5 +80,21 @@ theorem isFinite_annihilator_comp_iff [IsProper ((M.annihilator hM).subschemeι 
   rw [M.finiteSupportLocus_eq f _ (M.annihilator hM).subschemeι.injective
     (M.range_subschemeι_annihilator hM), ← Hom.finiteLocus_eq_top_iff]
   exact SetLike.coe_injective.eq_iff.symm
+
+variable {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
+
+local notation "finM" => (fun U ↦ M.finite_sections_of_isAffineOpen U.val U.property)
+
+include H in
+/-- The finite support locus represents finiteness of the recomputed
+support over the test scheme. Only the original support must be proper. -/
+theorem range_subset_finiteSupportLocus_iff_isFinite
+    [IsProper ((M.annihilator finM).subschemeι ≫ f)] :
+    Set.range g ⊆ M.finiteSupportLocus f ↔ IsFinite ((((pullback p).obj M).annihilator
+      (fun V ↦ finite_sections_of_isAffineOpen _ V.val V.property)).subschemeι ≫ q) := by
+  have := M.isProper_support_of_isPullback f H
+  rw [isFinite_annihilator_comp_iff,
+    M.finiteSupportLocus_of_isPullback f H _ (M.range_subschemeι_annihilator finM)]
+  exact Set.preimage_eq_univ_iff.symm
 
 end AlgebraicGeometry.Scheme.Modules

@@ -18,29 +18,23 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X Y : Scheme.{u}} (p : Y ⟶ X) (M : X.Modules) [M.IsQuasicoherent]
-    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M, U))
-    (hN : ∀ V : Y.affineOpens, Module.Finite Γ(Y, V) Γ((pullback p).obj M, V))
+variable {X Y : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
+    (p : Y ⟶ X)
 
-local notation "I" => IdealSheafData.comap (annihilator M hM) p
-local notation "J" => annihilator (Functor.obj (pullback p) M) hN
+local notation "finM" => (fun U ↦ M.finite_sections_of_isAffineOpen U.val U.property)
+local notation "finN" =>
+  (fun V ↦ finite_sections_of_isAffineOpen (Functor.obj (pullback p) M) V.val V.property)
+
+local notation "I" => IdealSheafData.comap (annihilator M finM) p
 
 /-- The comparison has an ideal of exponent at most n wherever the
 pullback needs at most n generators locally. -/
-theorem ker_supportComparison_pow_eq_bot {n : ℕ}
-    (h : ((pullback p).obj M).fittingIdeal hN n = ⊤) :
-    (IdealSheafData.inclusion (comap_annihilator_le p M hM hN)).ker ^ n = ⊥ := by
+theorem ker_annihilator_inclusion_pow_eq_bot {n : ℕ}
+    (h : ((pullback p).obj M).fittingIdeal finN n = ⊤) :
+    (IdealSheafData.inclusion (comap_annihilator_le M p)).ker ^ n = ⊥ := by
   apply Scheme.Hom.ker_pow_eq_bot_of_ker_comp_pow_le _ (I).subschemeι
   rw [IdealSheafData.inclusion_subschemeι, IdealSheafData.ker_subschemeι,
     IdealSheafData.ker_subschemeι]
-  exact annihilator_pullback_pow_le_comap p M hM hN h
-
-/-- A locally cyclic pullback suffices for exact base change. Neither the map
-nor the module is required to be flat. -/
-theorem annihilator_pullback_of_locally_cyclic
-    (h : ((pullback p).obj M).fittingIdeal hN 1 = ⊤) :
-    (J) = (I) := by
-  refine le_antisymm ?_ (comap_annihilator_le p M hM hN)
-  simpa only [pow_one] using annihilator_pullback_pow_le_comap p M hM hN h
+  exact annihilator_pullback_pow_le_comap M p h
 
 end AlgebraicGeometry.Scheme.Modules

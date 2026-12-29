@@ -91,8 +91,8 @@ theorem exists_affine_supportInside {s : S} {U : X.Opens}
       (W.val : Set S) ⊆ M.supportInside f V.val := by
   rw [M.supportInside_eq_preimage f hM, Set.mem_preimage] at hs
   obtain ⟨V, hV, hsV, hVU⟩ := exists_isAffineOpen_mem_and_subset hs
-  let B : S.Opens := ⟨M.supportInside f V, M.isOpen_supportInside f _
-    (M.range_subschemeι_annihilator hM) (ι ≫ f).isClosedMap V⟩
+  let B : S.Opens := ⟨M.supportInside f V, M.isOpen_supportInside f _ V
+    (by rw [M.range_subschemeι_annihilator hM]) (ι ≫ f).isClosedMap⟩
   have hsB : s ∈ B := by
     change s ∈ M.supportInside f V
     rw [M.supportInside_eq_preimage f hM]

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Invertible
-public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport
+public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport.Basic
 
 /-! # Recognition of a section by a line on the base -/
 

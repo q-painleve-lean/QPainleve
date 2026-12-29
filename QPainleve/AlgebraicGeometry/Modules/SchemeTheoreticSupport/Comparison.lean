@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Annihilator.Pullback
 public import TauCeti.AlgebraicGeometry.Morphisms.Thickening
 import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.FiniteType
 
 /-!
 # Comparing scheme-theoretic supports
@@ -26,33 +25,25 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X Y : Scheme.{u}} (p : Y ⟶ X) (M : X.Modules) [M.IsQuasicoherent]
-    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M, U))
-    (hN : ∀ V : Y.affineOpens, Module.Finite Γ(Y, V) Γ((pullback p).obj M, V))
+variable {X Y : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
+    (p : Y ⟶ X)
+
+local notation "finM" => (fun U ↦ M.finite_sections_of_isAffineOpen U.val U.property)
+local notation "finN" =>
+  (fun V ↦ finite_sections_of_isAffineOpen (Functor.obj (pullback p) M) V.val V.property)
 
 open IdealSheafData TauCeti.AlgebraicGeometry
 
 section Comparison
 
-local notation "I" => IdealSheafData.comap (annihilator M hM) p
-local notation "J" => annihilator (Functor.obj (pullback p) M) hN
+local notation "I" => IdealSheafData.comap (annihilator M finM) p
+local notation "J" => annihilator (Functor.obj (pullback p) M) finN
 
-/-- The comparison is invertible exactly when the two ideals agree. -/
-theorem isIso_supportComparison_iff :
-    IsIso (inclusion (comap_annihilator_le p M hM hN)) ↔ (J) = (I) := by
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · have he := Scheme.Hom.ker_comp_of_isIso (inclusion (comap_annihilator_le p M hM hN))
-      (I).subschemeι
-    rwa [inclusion_subschemeι, ker_subschemeι, ker_subschemeι] at he
-  · rw [IsClosedImmersion.isIso_iff_ker_eq_bot, ker_inclusion, h]
-    simpa only [ker_subschemeι] using (I).subschemeι.comap_ker_self
-
-instance : IsThickening (inclusion (comap_annihilator_le p M hM hN)) := by
-  have := isFiniteType_of_finite_sections M fun U hU ↦ hM ⟨U, hU⟩
+instance : IsThickening (inclusion (comap_annihilator_le M p)) := by
   refine { toIsClosedImmersion := inferInstance, surj := fun y ↦ ?_ }
   have hr : Set.range (J).subschemeι = Set.range (I).subschemeι := by
     rw [range_subschemeι_annihilator, stalkSupport_pullback, range_subschemeι,
-      support_comap, ← M.range_subschemeι_annihilator hM, range_subschemeι]
+      support_comap, ← M.range_subschemeι_annihilator finM, range_subschemeι]
     rfl
   obtain ⟨x, hx⟩ := hr.symm.subset (Set.mem_range_self y)
   exact ⟨x, (I).subschemeι.injective (by rw [← Scheme.Hom.comp_apply,
@@ -63,18 +54,18 @@ end Comparison
 section BaseChange
 
 variable {S T : Scheme.{u}} (f : X ⟶ S) {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
-    [IsClosedImmersion ((M.annihilator hM).subschemeι ≫ f)]
-    (he : (((pullback p).obj M).annihilator hN) = ((M.annihilator hM).comap p))
 
-include H he
+include H
 
 /-- For a closed support over the base, exact pullback of the annihilator
 reduces the isomorphism test to vanishing of the defining ideal on the test scheme. -/
-theorem isIso_support_baseChange_iff_of_annihilator_eq :
-    IsIso ((((pullback p).obj M).annihilator hN).subschemeι ≫ q) ↔
-      ((M.annihilator hM).subschemeι ≫ f).ker ≤ g.ker := by
+theorem isIso_support_baseChange_iff_of_annihilator_eq
+    [IsClosedImmersion ((M.annihilator finM).subschemeι ≫ f)]
+    (he : (((pullback p).obj M).annihilator finN) = ((M.annihilator finM).comap p)) :
+    IsIso ((((pullback p).obj M).annihilator finN).subschemeι ≫ q) ↔
+      ((M.annihilator finM).subschemeι ≫ f).ker ≤ g.ker := by
   have hp := IdealSheafData.isPullback_subschemeMap_of_eq he H
-  have : IsClosedImmersion ((((pullback p).obj M).annihilator hN).subschemeι ≫ q) :=
+  have : IsClosedImmersion ((((pullback p).obj M).annihilator finN).subschemeι ≫ q) :=
     MorphismProperty.of_isPullback (P := @IsClosedImmersion) hp inferInstance
   rw [IsClosedImmersion.isIso_iff_ker_eq_bot,
     IdealSheafData.ker_eq_comap_of_isPullback _ hp.flip,

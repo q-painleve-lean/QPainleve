@@ -31,6 +31,14 @@ theorem generatorLocus_def (n : ℕ) :
       (M.fittingIdeal (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property)
         n).support.compl := by rfl
 
+/-- A global bound on local generators means the Fitting ideal is the unit ideal. -/
+theorem generatorLocus_eq_top_iff_fittingIdeal_eq_top (n : ℕ) :
+    M.generatorLocus n = ⊤ ↔
+      M.fittingIdeal (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) n = ⊤ := by
+  rw [generatorLocus_def, ← IdealSheafData.support_eq_bot_iff]
+  rw [← TopologicalSpace.Opens.coe_eq_univ, ← TopologicalSpace.Closeds.coe_eq_empty]
+  exact Set.compl_univ_iff
+
 /-- The generator bound depends only on the isomorphism class. -/
 theorem generatorLocus_congr {M N : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
     [N.IsQuasicoherent] [N.IsFiniteType] (e : M ≅ N) (n : ℕ) :
@@ -59,7 +67,7 @@ theorem range_subset_generatorLocus_iff (p : Y ⟶ X) (n : ℕ) :
     Set.range p ⊆ M.generatorLocus n ↔
       ((pullback p).obj M).fittingIdeal
         (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) n = ⊤ := by
-  rw [generatorLocus_def, fittingIdeal_pullback, IdealSheafData.comap_eq_top_iff,
+  rw [← generatorLocus_eq_top_iff_fittingIdeal_eq_top, generatorLocus_pullback,
     Scheme.Hom.preimage_eq_top_iff_range_subset]
 
 /-- On a field the Fitting condition is the dimension bound on sections. -/

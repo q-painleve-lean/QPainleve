@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Flat.Affine
-public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport
+public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.Finite
 
 /-! # Direct image and relative flatness on finite support -/

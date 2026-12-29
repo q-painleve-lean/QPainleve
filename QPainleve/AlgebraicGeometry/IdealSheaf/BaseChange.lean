@@ -29,6 +29,13 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 universe u
 
+/-- An inclusion of closed subschemes is invertible exactly when their ideals agree. -/
+theorem isIso_inclusion_iff {X : Scheme.{u}} {I J : X.IdealSheafData} (h : I ≤ J) :
+    IsIso (inclusion h) ↔ J = I := by
+  rw [IsClosedImmersion.isIso_iff_ker_eq_bot, ker_inclusion,
+    ← le_ker_iff_comap_eq_bot, ker_subschemeι]
+  exact ⟨fun h' ↦ le_antisymm h' h, fun e ↦ e.le⟩
+
 /-- A morphism which is an isomorphism near a closed subscheme induces an
 isomorphism on the scheme-theoretic inverse image. -/
 theorem isIso_subschemeMap_comap_of_support_subset_isoLocus {X Y : Scheme.{u}}
