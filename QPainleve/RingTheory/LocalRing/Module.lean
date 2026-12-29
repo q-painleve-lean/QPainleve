@@ -9,7 +9,7 @@ public import Mathlib.RingTheory.LocalRing.Module
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
-# Detecting generators over a local ring
+# Generators and residue-field duals over a local ring
 -/
 
 public section
@@ -41,3 +41,30 @@ theorem IsLocalRing.span_eq_top_iff_residueField_ext [IsLocalRing R] [Module.Fin
     intro x hx
     rw [comp_apply, show (span R s).mkQ x = 0 by
       rw [← mem_ker, ker_mkQ]; exact subset_span hx, map_zero]
+
+namespace IsLocalRing
+
+variable [IsLocalRing R]
+
+local notation "κ" => ResidueField R
+
+variable (h : ∀ r ∈ maximalIdeal R, ∀ x : M, r • x = 0)
+include h
+
+/-- Modules annihilated by the maximal ideal are sums of copies of the residue field. -/
+theorem isSemisimpleModule_of_maximalIdeal_smul_eq_zero : IsSemisimpleModule R M := by
+  have ht : Module.IsTorsionBySet R M (maximalIdeal R) := fun x a ↦ h a a.property x
+  let := Ideal.Quotient.field (maximalIdeal R)
+  let := ht.module
+  exact ht.isSemisimpleModule_iff.mp inferInstance
+
+/-- The residue dual detects vanishing without a finite generation hypothesis. -/
+theorem subsingleton_linearMap_residueField_iff :
+    Subsingleton (M →ₗ[R] κ) ↔ Subsingleton M := by
+  have ht : Module.IsTorsionBySet R M (maximalIdeal R) := fun x a ↦ h a a.property x
+  let : Module κ M := ht.module
+  have : IsScalarTower R κ M := ht.isScalarTower
+  exact (LinearMap.extendScalarsOfSurjectiveEquiv (R := R) (S := κ) (M := M) (N := κ)
+    residue_surjective).toEquiv.subsingleton_congr.trans (Module.subsingleton_dual_iff κ)
+
+end IsLocalRing
