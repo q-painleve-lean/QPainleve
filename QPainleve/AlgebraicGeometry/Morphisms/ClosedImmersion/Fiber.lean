@@ -140,16 +140,11 @@ theorem isClosedImmersion_iff_geometric (f : X ⟶ Y) [IsProper f] :
   intro y
   let g := Spec.map (CommRingCat.ofHom
     (algebraMap (Y.residueField y) (AlgebraicClosure (Y.residueField y))))
-  let F := f.fiberToSpecResidueField y
-  have H := IsPullback.of_hasPullback F g
-  have H' := H.paste_horiz (IsPullback.of_hasPullback f (Y.fromSpecResidueField y))
-  have hp := h _ (g ≫ Y.fromSpecResidueField y)
-  have hc : IsClosedImmersion (pullback.snd F g) := by
-    rw [← H'.isoPullback_hom_snd]
-    infer_instance
   exact MorphismProperty.of_isPullback_of_descendsAlong (P := @IsClosedImmersion)
-    (Q := @Surjective ⊓ @Flat ⊓ @QuasiCompact) H.flip
-      ⟨⟨inferInstance, inferInstance⟩, inferInstance⟩ hc
+    (Q := @Surjective ⊓ @Flat ⊓ @QuasiCompact)
+    ((IsPullback.of_hasPullback f (g ≫ Y.fromSpecResidueField y)).of_right'
+      (IsPullback.of_hasPullback f (Y.fromSpecResidueField y))).flip
+    ⟨⟨inferInstance, inferInstance⟩, inferInstance⟩ (h _ (g ≫ Y.fromSpecResidueField y))
 
 /-- A proper morphism of schemes over a base is an isomorphism if it induces an
 isomorphism on every fiber over a closed point of that base, provided the target

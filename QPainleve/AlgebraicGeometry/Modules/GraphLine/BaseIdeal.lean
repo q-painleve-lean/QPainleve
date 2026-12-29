@@ -81,7 +81,8 @@ theorem ker_support_baseChange :
     ((((pullback p).obj M).annihilator (finPull p)).subschemeι ≫ q).ker =
       ((M.annihilator finM).subschemeι ≫ f).ker.comap g := by
   have := h.isThickening_support
-  exact ker_support_baseChange_of_annihilator_eq M p f H (h.annihilator_pullback p)
+  rw [h.annihilator_pullback p]
+  exact ((M.annihilator finM).comap_map_of_isPullback_of_isClosedImmersion_comp f H).symm
 
 /-- A test family has support isomorphic to its base exactly when its
 structure map kills the base ideal. -/

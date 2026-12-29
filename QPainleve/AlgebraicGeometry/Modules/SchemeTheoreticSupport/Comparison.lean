@@ -58,16 +58,6 @@ variable {S T : Scheme.{u}} (f : X ⟶ S) {q : Y ⟶ T} {g : T ⟶ S} (H : IsPul
 
 include H
 
-/-- When the annihilator pulls back exactly, so does the defining ideal
-of the closed immersion of the support into the base. -/
-theorem ker_support_baseChange_of_annihilator_eq
-    [IsClosedImmersion ((M.annihilator finM).subschemeι ≫ f)]
-    (he : (((pullback p).obj M).annihilator finN) = ((M.annihilator finM).comap p)) :
-    ((((pullback p).obj M).annihilator finN).subschemeι ≫ q).ker =
-      ((M.annihilator finM).subschemeι ≫ f).ker.comap g :=
-  IdealSheafData.ker_eq_comap_of_isPullback _
-    (IdealSheafData.isPullback_subschemeMap_of_eq he H).flip
-
 /-- For a closed support over the base, exact pullback of the annihilator
 reduces the isomorphism test to vanishing of the defining ideal on the test scheme. -/
 theorem isIso_support_baseChange_iff_of_annihilator_eq
@@ -78,9 +68,9 @@ theorem isIso_support_baseChange_iff_of_annihilator_eq
   have hp := IdealSheafData.isPullback_subschemeMap_of_eq he H
   have : IsClosedImmersion ((((pullback p).obj M).annihilator finN).subschemeι ≫ q) :=
     MorphismProperty.of_isPullback (P := @IsClosedImmersion) hp inferInstance
-  rw [IsClosedImmersion.isIso_iff_ker_eq_bot,
-    ker_support_baseChange_of_annihilator_eq M p f H he,
-    IdealSheafData.le_ker_iff_comap_eq_bot]
+  rw [IsClosedImmersion.isIso_iff_ker_eq_bot, IdealSheafData.le_ker_iff_comap_eq_bot, he]
+  exact congrArg (· = ⊥)
+    ((M.annihilator finM).comap_map_of_isPullback_of_isClosedImmersion_comp f H).symm |>.to_iff
 
 end BaseChange
 
