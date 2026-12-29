@@ -10,7 +10,7 @@ public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Recov
 /-!
 # Ordinary diagrams from localized circuits with prescribed layers
 
-The common vertex and one initial vertex per ray suffice as starting
+The common vertex and one initial vertex per restriction suffice as starting
 points. All other vertices are reached by forward edges. The conclusion
 is an isomorphism in the derived category of diagrams, together with purity
 and ranks in the resulting ordinary diagram over the base ring.
@@ -26,7 +26,7 @@ namespace DerivedCategory
 
 variable {J : Type*} [Category* J] {R : Type u} [CommRing R]
     [HasDerivedCategory.{v} (J ⥤ ModuleCat.{u} R)] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    {X : DerivedCategory (J ⥤ ModuleCat.{u} R)} {d : ℤ}
+    (X : DerivedCategory (J ⥤ ModuleCat.{u} R)) {d : ℤ}
 
 local notation "A" => Functor.obj (homologyFunctor (J ⥤ ModuleCat R) d) X
 
@@ -51,10 +51,10 @@ to all intermediate vertices. -/
 theorem flatInDegree_all_vertices_of_localized_circuits
     (he : ∀ k, (flatInDegree R d).trW (X.vertexDiagram.map (e k)))
     (hΓ : flatInDegree R d Γ) (y : J) : flatInDegree R d (X.vertexDiagram.obj y) := by
-  obtain ⟨hw, hm⟩ := flatInDegree_of_localized_circuits p s t hp hT ht hl e hs he hΓ
+  obtain ⟨hw, hm⟩ := X.flatInDegree_of_localized_circuits p s t hp hT ht hl e hs he hΓ
   rcases hc y with rfl | ⟨i, g, hg⟩
   · exact hw
-  · exact flatInDegree.of_source (trW_vertexDiagram_of_multiplicativeClosure e he hg) (hm i).1
+  · exact flatInDegree.of_source (X.trW_vertexDiagram_of_multiplicativeClosure e he hg) (hm i).1
 
 open TensorProduct
 
@@ -77,14 +77,19 @@ theorem ordinary_diagram_of_localized_circuits {r : ℕ} (m : I → ℕ)
     (show singleDegreeProperty R d (m k) ≤ flatInDegree R d from
       fun _ h ↦ (singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp h).1)
     _ (he k)
-  have hv := flatInDegree_all_vertices_of_localized_circuits p s t hp hT ht hl e hs hc hedge hflat
-  have hm := (flatInDegree_of_localized_circuits p s t hp hT ht hl e hs hedge hflat).2
+  have hrank (k : I) := ObjectProperty.trW_monotone
+    (show singleDegreeProperty R d (m k) ≤ homologyFiniteProjectiveOfRank R d (m k) from
+      fun _ h ↦ (singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp h).2)
+    _ (he k)
+  have hv := X.flatInDegree_all_vertices_of_localized_circuits p s t hp hT ht hl e hs hc hedge hflat
+  have hm := (X.flatInDegree_of_localized_circuits p s t hp hT ht hl e hs hedge hflat).2
   obtain ⟨_, _⟩ := X.isGE_and_isLE_of_vertexDiagram d fun y ↦ (hv y).isZero_homology
   refine ⟨⟨X.isoSingleFunctorHomology d⟩, ?_,
-    fun i ↦ (hm i).2, hasDiagonalRank_of_localized_circuits p s t hp hT ht hl e hs hedge hΓ S,
-    fun k ↦ ⟨isPure_homology_map_of_trW_vertexDiagram (hedge k)
+    fun i ↦ (hm i).2, X.hasDiagonalRank_of_localized_circuits p s t hp hT ht hl e hs hedge hΓ S,
+    fun k ↦ ⟨((evaluation J (ModuleCat R)).map (e k)).isPure_app_homology_of_trW
+        (X := X) (hedge k)
         ((hv _).isZero_homology _ (by lia)),
-      rankAtStalk_quotient_range_vertexDiagram_of_trW (he k)
+      X.rankAtStalk_quotient_range_vertexDiagram_of_trW (hrank k)
         ((hv _).isZero_homology _ (by lia)) S⟩⟩
   intro y
   have : Module.Flat R ((X.vertexDiagram ⋙ homologyFunctor (ModuleCat R) d).obj y) :=

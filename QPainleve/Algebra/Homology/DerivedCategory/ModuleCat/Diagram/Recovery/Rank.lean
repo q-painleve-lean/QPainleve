@@ -20,7 +20,9 @@ open ModuleCat
 
 universe u v w
 
-namespace CategoryTheory.NatTrans
+open CategoryTheory.NatTrans
+
+namespace QPainleve
 
 variable {C R : Type*} [Category* C] [Abelian C] [CommRing R]
     [HasDerivedCategory.{v} C] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
@@ -51,7 +53,7 @@ theorem flatInDegree_of_gluingDifference (hΓ : flatInDegree R d Γ) :
     flatInDegree R d (T) ∧ ∀ i, flatInDegree R d ((V) i) ∧
       ((p i).app (A)).hom.IsPure := by
   obtain ⟨_, _, h⟩ := exists_comparison_of_gluingDifference p X hT
-  obtain ⟨hw, hm, _⟩ := flatInDegree_torus_of_comparison h (biprod.inl_desc _ _) hΓ hp
+  obtain ⟨hw, hm, _⟩ := flatInDegree_target_of_comparison h (biprod.inl_desc _ _) hΓ hp
   exact ⟨hw, fun i ↦ ⟨hm i, (p i).isPure_app_homology_of_trW (hp i)
     ((hm i).isZero_homology _ (by lia))⟩⟩
 
@@ -77,4 +79,4 @@ theorem hasDiagonalRank_of_gluingDifference {r : ℕ} (hΓ : flatInDegree R d Γ
     exact ((p i).homologyFunctor_map_mapDerivedCategory_app X d).symm
   exact congrArg ModuleCat.Hom.hom he
 
-end CategoryTheory.NatTrans
+end QPainleve

@@ -19,7 +19,7 @@ import TauCeti.CategoryTheory.Triangulated.ExtensionClosed
 # Global sections and the simultaneous quotient at the initial vertices
 
 The comparison triangle has two prescribed restrictions. The vertices map
-componentwise into the torus, and the torus maps by the negative diagonal.
+componentwise into the target, which maps by the negative diagonal.
 In the supporting degree the resulting short exact sequence has flat last
 term. Thus the comparison is still short exact after any extension of scalars.
 The same is true of the simultaneous quotient sequence, with the subobjects
@@ -32,7 +32,7 @@ open CategoryTheory Limits Pretriangulated DerivedCategory
 
 universe w u v t
 
-namespace DerivedCategory
+namespace QPainleve
 
 /-- Use the carrier universe for the subobject lattice even when the ring is larger. -/
 noncomputable local instance moduleSubobjectCompleteLattice
@@ -62,7 +62,7 @@ with the kernel of the simultaneous quotient and makes that quotient epic. -/
 theorem shortExact_quotientDiagonal_of_comparison :
     ∃ z, (ShortComplex.mk ((H).map (α ≫ biprod.snd))
       (Subobject.quotientDiagonal (U)) z).ShortExact := by
-  obtain ⟨_, _, hs⟩ := flatInDegree_torus_of_comparison hT hl hΓ hρ
+  obtain ⟨_, _, hs⟩ := flatInDegree_target_of_comparison hT hl hΓ hρ
   have hm (i : ι) : Mono ((H).map (ρ i)) :=
     flatInDegree.mono_homologyMap (hρ i) d (by lia)
   rw [Functor.map_comp]
@@ -93,7 +93,7 @@ under arbitrary extension of scalars. -/
 theorem shortExact_quotientDiagonal_extendScalars_of_comparison :
     ∃ z, (ShortComplex.mk ((B).map ((H).map (α ≫ biprod.snd)))
       (Subobject.quotientDiagonal (V)) z).ShortExact := by
-  obtain ⟨hw, hm₀, hs⟩ := flatInDegree_torus_of_comparison hT hl hΓ hρ
+  obtain ⟨hw, hm₀, hs⟩ := flatInDegree_target_of_comparison hT hl hΓ hρ
   have hy : flatInDegree R d (⨁ fun _ : ι ↦ W) :=
     (flatInDegree R d).prop_of_isLimit_fan (biproduct.isLimit _) (fun _ ↦ hw)
   have ha := flatInDegree.isPure_homology hT hy (hΓ.isZero_homology _ (by lia))
@@ -132,7 +132,7 @@ from global sections, and every local quotient is flat and the projection is pur
 theorem isPure_projection_and_exact_quotientDiagonal_of_comparison :
     (v₀).IsPure ∧ Function.Exact (v₀) (D) ∧ Function.Surjective (D) ∧
       ∀ i, Module.Flat R ((H).obj W ⧸ P i) := by
-  obtain ⟨hw, hm, -⟩ := flatInDegree_torus_of_comparison hT hl hΓ hρ
+  obtain ⟨hw, hm, -⟩ := flatInDegree_target_of_comparison hT hl hΓ hρ
   have := hw.flat_homology
   have hp (i : ι) := flatInDegree.isPure_homologyMap (hρ i)
     ((hm i).isZero_homology _ (by lia))
@@ -165,4 +165,4 @@ noncomputable def diagonalKernelEquiv :
     (v₀).baseChange S ((diagonalKernelEquiv hT hl hr hΓ hρ S).symm x) = x.val := by
   simp [diagonalKernelEquiv]
 
-end DerivedCategory
+end QPainleve

@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Recovery.Edge
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Recovery.Rank
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.FlatInDegree.IterateColimit
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Flat
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Iterate.Comparison
 
 /-!
@@ -28,7 +29,7 @@ namespace DerivedCategory
 
 variable {J : Type*} [Category* J] {R : Type u} [CommRing R]
     [HasDerivedCategory.{v} (J ⥤ ModuleCat.{u} R)] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-    {X : DerivedCategory (J ⥤ ModuleCat.{u} R)} {d : ℤ}
+    (X : DerivedCategory (J ⥤ ModuleCat.{u} R)) {d : ℤ}
 
 local notation "ev" => evaluation J (ModuleCat R)
 local notation "A" => Functor.obj (homologyFunctor (J ⥤ ModuleCat R) d) X
@@ -58,18 +59,18 @@ theorem trW_vertexDiagram_of_localized_circuit (i : ι) :
   rw [NatTrans.iterateEdgeComparison_eq] at hi
   exact NatTrans.trW_mapDerivedCategory_app_of_isIso_mapIterateColimit
     ((ev).map (s i)) ((ev).map (t i)) ((ev).map (p i)) _ X (ht i) hi
-    (trW_vertexDiagram_of_multiplicativeClosure e he (hs i))
+    (X.trW_vertexDiagram_of_multiplicativeClosure e he (hs i))
 
 include hT
 
-/-- The torus and each initial vertex recover flat modules. The ordinary
+/-- The common vertex and each initial vertex recover flat modules. The ordinary
 restriction maps are universally injective. -/
 theorem flatInDegree_of_localized_circuits (hΓ : flatInDegree R d Γ) :
     flatInDegree R d (X.vertexDiagram.obj o) ∧
       ∀ i, flatInDegree R d (X.vertexDiagram.obj (j i)) ∧ ((A).map (p i)).hom.IsPure := by
   obtain ⟨_, _, h⟩ := hT
-  exact NatTrans.flatInDegree_of_gluingDifference h
-    (trW_vertexDiagram_of_localized_circuit p s t hp ht hl e hs he) hΓ
+  exact QPainleve.flatInDegree_of_gluingDifference h
+    (X.trW_vertexDiagram_of_localized_circuit p s t hp ht hl e hs he) hΓ
 
 /-- The simultaneous quotient test on the actual cohomology diagram
 survives arbitrary base change. -/
@@ -80,7 +81,7 @@ theorem hasDiagonalRank_of_localized_circuits {r : ℕ} (hΓ : singleDegreePrope
   obtain ⟨_, _, h⟩ := hT
   obtain ⟨hflat, hr⟩ :=
     singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp hΓ
-  exact NatTrans.hasDiagonalRank_of_gluingDifference h
-    (trW_vertexDiagram_of_localized_circuit p s t hp ht hl e hs he) hflat hr S
+  exact QPainleve.hasDiagonalRank_of_gluingDifference h
+    (X.trW_vertexDiagram_of_localized_circuit p s t hp ht hl e hs he) hflat hr S
 
 end DerivedCategory

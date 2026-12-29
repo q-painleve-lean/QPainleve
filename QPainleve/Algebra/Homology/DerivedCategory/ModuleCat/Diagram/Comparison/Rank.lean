@@ -20,7 +20,7 @@ public noncomputable section
 
 open CategoryTheory Limits Pretriangulated DerivedCategory LinearMap TensorProduct
 
-namespace DerivedCategory
+namespace QPainleve
 
 universe u v w
 
@@ -59,4 +59,4 @@ theorem hasDiagonalRank_of_comparison {s : ℕ} (hΓr : homologyFiniteProjective
 
 end Comparison
 
-end DerivedCategory
+end QPainleve

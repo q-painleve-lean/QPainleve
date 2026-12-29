@@ -80,7 +80,7 @@ theorem hasDiagonalRank_and_isScalarFlag_of_singleDegree
       _ (ht i n)
   refine ⟨hasDiagonalRank_of_layers hc e hT hl hflat hstep hr S hline m
     (fun i j ↦ r i j.val) (fun i j ↦ hrk i j.val), fun i ↦ ?_⟩
-  have hinit := (flatInDegree_torus_of_comparison hT hl hflat
+  have hinit := (flatInDegree_target_of_comparison hT hl hflat
     (trW_of_layers hc e hstep 0)).2.1 i
   refine (hc i).isScalarFlag_of_layers (e i) (hstep i) (hinit.isZero_homology _ (by lia))
     ((H).map (T i)).hom

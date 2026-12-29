@@ -10,20 +10,19 @@ public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.FlatInDegree.
 import TauCeti.CategoryTheory.Triangulated.ExtensionClosed
 
 /-!
-# Flatness of toric vertex complexes
+# Flatness of diagrams with a common target
 
-Over an affine base, unroll each ray into a sequence of cochain complexes.
-Its successive cofibers are the elementary layers and its colimit represents
-the common torus complex `W`. The global sections complex `Γ` is the fiber of
-a comparison map from the sum of the initial vertices and `W` to one copy
-of `W` per ray. Only the restriction to the initial vertices matters here.
+Consider a finite family of sequences of cochain complexes whose colimits
+represent the same object `W`. Let `Γ` be the fiber of a comparison map from
+the sum of the initial vertices and `W` to one copy of `W` per sequence.
+Only the restriction of this map to the initial vertices matters here.
 
 The cone of each initial vertex map is a filtered colimit of iterated extensions
-of the layers. The octahedral axiom then expresses `W` as an extension of the
-sum of these cones by `Γ`. If the layers and `Γ` are flat modules in degree
-zero, so is `W`. The same triangle kills the possible first cohomology at the
-initial vertices. Flatness in degree zero follows at every vertex, with pure
-maps to the torus. We allow a common shift of the supporting degree.
+of the successive layers. The octahedral axiom expresses `W` as an extension of
+the sum of these cones by `Γ`. If the layers and `Γ` are flat modules in degree
+`d`, so is `W`. The same triangle kills cohomology in degree `d + 1` at the
+initial vertices. Flatness in degree `d` follows at every vertex, with pure
+maps to the common target.
 -/
 
 public section
@@ -32,7 +31,7 @@ open CategoryTheory Limits Pretriangulated DerivedCategory
 
 universe w u v
 
-namespace DerivedCategory
+namespace QPainleve
 
 variable {ι : Type*} [Finite ι] {R : Type u} [CommRing R] {d : ℤ}
 
@@ -46,10 +45,10 @@ variable [HasDerivedCategory.{w} (ModuleCat.{v} R)]
   {α : Γ ⟶ (⨁ M) ⊞ W} {Δ : (⨁ M) ⊞ W ⟶ ⨁ fun _ : ι ↦ W}
   {δ : (⨁ fun _ : ι ↦ W) ⟶ Γ⟦(1 : ℤ)⟧}
 
-/-- The global sections triangle recovers the torus complex from the global
-sections and the individual defects. Each initial vertex is a summand of
+/-- The comparison triangle recovers the target from its fiber and the
+individual defects. Each initial vertex is a summand of
 an extension of flat objects in degree `d`, so its next cohomology vanishes. -/
-theorem flatInDegree_torus_of_comparison
+theorem flatInDegree_target_of_comparison
     (hT : Triangle.mk α Δ δ ∈ distTriang _)
     (hΔ : biprod.inl ≫ Δ = biproduct.map ρ)
     (hΓ : flatInDegree R d Γ) (hρ : ∀ i, (flatInDegree R d).trW (ρ i)) :
@@ -78,17 +77,9 @@ variable [HasDerivedCategory.{w} (ModuleCat.{v} R)]
   {Δ : (⨁ fun i ↦ Q.obj ((D i).obj 0)) ⊞ W ⟶ ⨁ fun _ : ι ↦ W}
   {δ : (⨁ fun _ : ι ↦ W) ⟶ Γ⟦(1 : ℤ)⟧}
 
-omit [Finite ι] in
-/-- Each stage maps to the common torus with flat cofiber in the supporting degree. -/
-theorem trW_of_layers (hc : ∀ i, IsColimit (c i)) (e : ∀ i, Q.obj (c i).pt ≅ W)
-    (ht : ∀ i j, (flatInDegree R d).trW (Q.map ((D i).map (homOfLE (Nat.le_succ j)))))
-    (j : ℕ) (i : ι) : (flatInDegree R d).trW (Q.map ((c i).ι.app j) ≫ (e i).hom) :=
-  (flatInDegree R d).trW.comp_mem _ _ ((hc i).trW_ι_of_succ (ht i) j)
-    ((flatInDegree R d).trW.of_isIso (e i).hom)
-
-/-- Flatness and concentration of global sections and elementary layers imply
-the same at the torus and every ray vertex. The maps of modules to the torus
-and the transition maps along each ray are universally injective. No amplitude
+/-- Flatness and concentration of the fiber and elementary layers imply
+the same at the target and every stage. The maps of modules to the target
+and the transition maps in each sequence are universally injective. No amplitude
 or flatness hypothesis is imposed on the vertices or their colimits. -/
 theorem flatInDegree_vertices_of_layers
     (hc : ∀ i, IsColimit (c i)) (e : ∀ i, Q.obj (c i).pt ≅ W)
@@ -103,7 +94,7 @@ theorem flatInDegree_vertices_of_layers
       ∀ i j, flatInDegree R d (Q.obj ((D i).obj j)) ∧
         ((H d).map (Q.map ((c i).ι.app j) ≫ (e i).hom)).hom.IsPure ∧
         ∀ ⦃k⦄ (f : j ⟶ k), ((H d).map (Q.map ((D i).map f))).hom.IsPure := by
-  obtain ⟨hw, hm, hs⟩ := flatInDegree_torus_of_comparison hT hΔ hΓ
+  obtain ⟨hw, hm, hs⟩ := flatInDegree_target_of_comparison hT hΔ hΓ
     (trW_of_layers hc e ht 0)
   refine ⟨hw, hs, fun i j ↦ ?_⟩
   obtain ⟨hv, hp, _⟩ := (hc i).flatInDegree_stages_of_succ (ht i)
@@ -119,4 +110,4 @@ theorem flatInDegree_vertices_of_layers
 
 end Sequences
 
-end DerivedCategory
+end QPainleve

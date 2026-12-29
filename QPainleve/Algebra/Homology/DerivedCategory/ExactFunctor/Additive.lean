@@ -40,6 +40,9 @@ def Functor.mapDerivedCategoryAddMonoidHom (F G : C ⥤ D) [F.Additive] [G.Addit
     simp only [app_add, mapDerivedCategory_app_Q_obj, e, Functor.map_add,
       Preadditive.add_comp, Preadditive.comp_add]
 
+@[simp] theorem Functor.mapDerivedCategoryAddMonoidHom_apply (f : F ⟶ G) :
+    F.mapDerivedCategoryAddMonoidHom G f = f.mapDerivedCategory := (rfl)
+
 namespace NatTrans
 
 @[simp] theorem mapDerivedCategory_zero :

@@ -28,7 +28,7 @@ variable {C R : Type*} [Category* C] [Abelian C] [Ring R]
     [PreservesFiniteColimits F] [G.Additive] [PreservesFiniteLimits G]
     [PreservesFiniteColimits G]
 
-variable {d : ℤ} {X : DerivedCategory C} {f : F ⟶ G} {Z : DerivedCategory (ModuleCat.{u} R)}
+variable {d : ℤ} {X : DerivedCategory C} (f : F ⟶ G) {Z : DerivedCategory (ModuleCat.{u} R)}
     {g : G.mapDerivedCategory.obj X ⟶ Z} {δ : Z ⟶ (F.mapDerivedCategory.obj X)⟦(1 : ℤ)⟧}
     (hT : Triangle.mk (f.mapDerivedCategory.app X) g δ ∈ distTriang _)
 
@@ -62,10 +62,10 @@ variable {C R : Type*} [Category* C] [Abelian C] [CommRing R]
     [PreservesFiniteColimits F] [G.Additive] [PreservesFiniteLimits G]
     [PreservesFiniteColimits G]
 
-variable {d : ℤ} {X : DerivedCategory C} {f : F ⟶ G} {Z : DerivedCategory (ModuleCat.{u} R)}
+variable {d : ℤ} {X : DerivedCategory C} (f : F ⟶ G) {Z : DerivedCategory (ModuleCat.{u} R)}
     {g : G.mapDerivedCategory.obj X ⟶ Z} {δ : Z ⟶ (F.mapDerivedCategory.obj X)⟦(1 : ℤ)⟧}
     (hT : Triangle.mk (f.mapDerivedCategory.app X) g δ ∈ distTriang _)
-    (hz : IsZero ((homologyFunctor _ (d + 1)).obj (F.mapDerivedCategory.obj X)))
+    (hg : Function.Surjective ((homologyFunctor _ d).map g).hom)
 
 local notation "H" => homologyFunctor (ModuleCat R) d
 local notation "A" => Functor.obj (homologyFunctor C d) X
@@ -73,7 +73,7 @@ local notation "q" =>
   NatTrans.app (Iso.inv (Functor.mapDerivedCategoryCompHomologyFunctorIso G d)) X ≫
     Functor.map (H) g
 
-include hT hz
+include hT hg
 
 /-- Extending scalars and then taking the ordinary cokernel gives the
 base change of the derived layer, even for nonflat ring maps. -/
@@ -81,16 +81,16 @@ def quotientRangeAppHomologyEquiv (S : Type*) [Ring S] [Algebra R S] :
     ((S ⊗[R] G.obj (A)) ⧸ LinearMap.range ((f.app (A)).hom.baseChange S)) ≃ₗ[S]
       S ⊗[R] (H).obj Z := by
   have hs : Function.Surjective (q).hom :=
-    (QPainleve.surjective_layer hT hz).comp
+    hg.comp
       ((G.mapDerivedCategoryCompHomologyFunctorIso d).app X).symm.toLinearEquiv.surjective
   have he : Function.Exact ((f.app (A)).hom.baseChange S) ((q).hom.baseChange S) := by
     rw [baseChange_eq_lTensor, baseChange_eq_lTensor]
-    exact lTensor_exact S (exact_app_homology_layer hT) hs
+    exact lTensor_exact S (f.exact_app_homology_layer hT) hs
   exact he.linearEquivOfSurjective (baseChange_surjective S hs)
 
 @[simp] theorem quotientRangeAppHomologyEquiv_mk (S : Type*) [Ring S] [Algebra R S]
     (x : S ⊗[R] G.obj (A)) :
-    quotientRangeAppHomologyEquiv hT hz S (Submodule.Quotient.mk x) =
+    f.quotientRangeAppHomologyEquiv hT hg S (Submodule.Quotient.mk x) =
       (q).hom.baseChange S x := by
   unfold quotientRangeAppHomologyEquiv
   rw [Function.Exact.linearEquivOfSurjective_apply]
@@ -98,8 +98,8 @@ def quotientRangeAppHomologyEquiv (S : Type*) [Ring S] [Algebra R S] :
 
 @[simp↓] theorem quotientRangeAppHomologyEquiv_symm_apply (S : Type*) [Ring S] [Algebra R S]
     (x : S ⊗[R] G.obj (A)) :
-    (quotientRangeAppHomologyEquiv hT hz S).symm ((q).hom.baseChange S x) =
+    (f.quotientRangeAppHomologyEquiv hT hg S).symm ((q).hom.baseChange S x) =
       Submodule.Quotient.mk x := by
-  rw [← quotientRangeAppHomologyEquiv_mk hT hz, LinearEquiv.symm_apply_apply]
+  rw [← f.quotientRangeAppHomologyEquiv_mk hT hg, LinearEquiv.symm_apply_apply]
 
 end CategoryTheory.NatTrans

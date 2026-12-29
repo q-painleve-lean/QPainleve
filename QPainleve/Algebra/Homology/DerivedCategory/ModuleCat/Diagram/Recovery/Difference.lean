@@ -24,7 +24,9 @@ open ModuleCat
 
 universe u v w
 
-namespace CategoryTheory.NatTrans
+open CategoryTheory.NatTrans
+
+namespace QPainleve
 
 variable {C R : Type*} [Category* C] [Abelian C] [Ring R]
     [HasDerivedCategory.{v} C] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
@@ -80,7 +82,7 @@ theorem gluingSourceIso_hom_comp_desc :
         (-((piFunctorIsLimit (fun _ : ι ↦ W)).mapDerivedCategoryFanIso X).hom) := by
   apply biproduct.hom_ext
   intro i
-  have he := congr_app (congrArg mapDerivedCategory (gluingDifference_piFunctorπ p i)) X
+  have he := NatTrans.congr_app (congrArg mapDerivedCategory (gluingDifference_piFunctorπ p i)) X
   simp only [mapDerivedCategory_comp, mapDerivedCategory_sub, comp_app, app_sub] at he
   simp [biprod.desc_eq, Preadditive.comp_add, Preadditive.add_comp, he, sub_eq_add_neg, add_comm]
 
@@ -101,4 +103,4 @@ theorem exists_comparison_of_gluingDifference
     s, t, Iso.inv_hom_id_assoc] at ht
   exact ⟨_, _, ht⟩
 
-end CategoryTheory.NatTrans
+end QPainleve

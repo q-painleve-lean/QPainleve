@@ -33,7 +33,6 @@ def vertexDiagram : J ⥤ DerivedCategory A where
 
 /-- Computing cohomology vertexwise agrees with cohomology in the diagram category,
 including the maps between vertices. -/
-@[expose, simps!]
 def vertexDiagramCompHomologyFunctorIso (d : ℤ) :
     X.vertexDiagram ⋙ homologyFunctor A d ≅ (homologyFunctor _ d).obj X :=
   NatIso.ofComponents (fun j ↦
@@ -41,6 +40,14 @@ def vertexDiagramCompHomologyFunctorIso (d : ℤ) :
     fun f ↦ by
       simp only [Functor.comp_map, vertexDiagram_map]
       exact ((evaluation J A).map f).homologyFunctor_map_mapDerivedCategory_app X d
+
+@[simp] theorem vertexDiagramCompHomologyFunctorIso_hom_app (d : ℤ) (j : J) :
+    (X.vertexDiagramCompHomologyFunctorIso d).hom.app j =
+      (((evaluation J A).obj j).mapDerivedCategoryCompHomologyFunctorIso d).hom.app X := (rfl)
+
+@[simp] theorem vertexDiagramCompHomologyFunctorIso_inv_app (d : ℤ) (j : J) :
+    (X.vertexDiagramCompHomologyFunctorIso d).inv.app j =
+      (((evaluation J A).obj j).mapDerivedCategoryCompHomologyFunctorIso d).inv.app X := (rfl)
 
 /-- Vanishing of a cohomology object is detected at all vertices. -/
 theorem isZero_homology_iff_vertexDiagram (d : ℤ) :
