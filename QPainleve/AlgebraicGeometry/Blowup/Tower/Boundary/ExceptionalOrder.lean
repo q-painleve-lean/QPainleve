@@ -103,16 +103,4 @@ theorem sub_exceptionalClass_mem_effectiveClasses_alongBoundary
     (E b).property.toLineBundleClass_toCartierDivisor, hc, hc] at hs
   exact hs
 
-/-- Injectivity of a tower marking precludes cancellation among distinct
-total exceptional classes, even for infinitely near centers. -/
-theorem linearIndependent_exceptionalClass {Y : Scheme.{u}} {T : BlowupTower X n Y}
-    (hT : Function.Injective T.picardHom) :
-    LinearIndependent ℤ (fun j ↦ Additive.ofMul (T.exceptionalClass j)) := by
-  rw [Fintype.linearIndependent_iff]
-  intro c hc j
-  have he : T.picardHom (0, c) = 0 := by
-    apply Additive.toMul.injective
-    simpa [picardHom_apply_toMul, toMul_sum, toMul_zsmul] using congrArg Additive.toMul hc
-  exact congrArg (fun x ↦ x.2 j) (hT (he.trans (map_zero _).symm))
-
 end TauCeti.AlgebraicGeometry.BlowupTower

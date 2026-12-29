@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.End.RoundTrip
+public import QPainleve.LinearAlgebra.Eigenspace.RoundTrip
 import TauCeti.Algebra.BigOperators.Fin
+import TauCeti.LinearAlgebra.Exact
 
 /-!
 # Exceptional contributions from a chain with vanishing endpoints
@@ -47,8 +48,12 @@ structure BoundaryChain where
 
 /-- Two occurrences of the same label with no intervening occurrence.
 The smaller index is the later blowup. -/
-@[expose] def ConsecutiveCenters (i j : Fin n) : Prop :=
+def ConsecutiveCenters (i j : Fin n) : Prop :=
   i < j ∧ t i = t j ∧ ∀ k, i < k → k < j → t k ≠ t j
+
+omit [Field K] in
+theorem consecutiveCenters_iff {i j : Fin n} :
+    ConsecutiveCenters t i j ↔ i < j ∧ t i = t j ∧ ∀ k, i < k → k < j → t k ≠ t j := by rfl
 
 namespace BoundaryChain
 
@@ -61,10 +66,8 @@ theorem finite_vertex [Module.Finite K (V 0)]
   induction j using Fin.induction with
   | zero => infer_instance
   | succ i ih =>
-    have : Module.Finite K (ker (D.forward i).rangeRestrict) := by
-      rw [ker_rangeRestrict]
-      exact hk i
-    exact Module.Finite.of_exact (exact_subtype_ker_map (D.forward i).rangeRestrict)
+    have := hk i
+    exact Module.Finite.of_exact (D.forward i).exact_subtype_rangeRestrict
       (D.forward i).surjective_rangeRestrict
 
 /-- With the base zero, the exceptional coordinates detect a nonzero vertex. -/
@@ -87,8 +90,11 @@ theorem forall_index_eq_zero_iff [Subsingleton (V 0)]
 
 /-- Number of copies carried by the generalized eigenspace immediately
 before this edge in the traversal from the base. -/
-@[expose] noncomputable def copies (i : Fin n) : ℕ :=
+noncomputable def copies (i : Fin n) : ℕ :=
   finrank K ((D.coordinate i.castSucc).maxGenEigenspace (t i))
+
+theorem copies_def (i : Fin n) :
+    D.copies i = finrank K ((D.coordinate i.castSucc).maxGenEigenspace (t i)) := by rfl
 
 variable {G : Type*} [AddCommGroup G] (E : Fin n → G)
 
@@ -187,23 +193,17 @@ Thus distinct centers exclude all such nonzero chains. -/
 theorem exists_consecutive_of_nontrivial [Subsingleton (V 0)] [Subsingleton (V (Fin.last n))]
     (j : Fin (n + 1)) [Nontrivial (V j)] :
     ∃ a b, ConsecutiveCenters t a b ∧ 0 < D.copies b := by
-  have hex : ∃ b, 0 < D.copies b := by
-    by_contra! h
-    have hz (k : Fin (n + 1)) : finrank K (V k) = 0 := by
-      classical
-      induction k using Fin.reverseInduction with
-      | last => exact finrank_zero_of_subsingleton
-      | cast b ih =>
-        have hr := sub_finrank_maxGenEigenspace_of_roundTrips (D.forward b) (D.backward b)
-          (D.source b) (D.target b) (t b)
-        rw [ite_eq_left rfl, index_eq_of_finiteDimensional, ih] at hr
-        have hzero := h b
-        unfold copies at hzero
-        omega
-    exact (finrank_pos.ne' (hz j)).elim
-  obtain ⟨b, hb⟩ := hex
-  obtain ⟨p, hp, _⟩ := D.exists_consecutive_decomposition t
-  exact ⟨p b, b, hp b hb.ne', hb⟩
+  have hi : ¬ ∀ i, (D.forward i).index = 0 := by
+    rw [D.forall_index_eq_zero_iff (fun _ ↦ inferInstance)]
+    exact fun h ↦ not_subsingleton (V j) (h j)
+  obtain ⟨i, hi⟩ := not_forall.mp hi
+  obtain ⟨p, hp, he⟩ :=
+    D.exists_consecutive_decomposition (fun l ↦ if i = l then (1 : ℤ) else 0)
+  have hex : ¬ ∀ b, D.copies b = 0 := by
+    intro hz
+    exact hi (by simpa [hz, smul_ite] using he)
+  obtain ⟨b, hb⟩ := not_forall.mp hex
+  exact ⟨p b, b, hp b hb, Nat.pos_of_ne_zero hb⟩
 
 /-- If the class lost at each successive occurrence of a center is in an
 additive submonoid, so is the negative of the total exceptional contribution. -/

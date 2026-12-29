@@ -6,8 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
-public import TauCeti.AlgebraicGeometry.Blowup.Tower.Picard
-import Mathlib.Algebra.BigOperators.Fin
 import TauCeti.LinearAlgebra.Dimension.Prod
 import TauCeti.LinearAlgebra.FreeModule.PID
 
@@ -40,6 +38,18 @@ open QPainleve
 section Marking
 
 variable {X Y Z X' Y' : Scheme.{u}} {m n : ℕ}
+
+/-- Injectivity of a tower marking precludes cancellation among distinct
+total exceptional classes, even for infinitely near centers. -/
+theorem linearIndependent_exceptionalClass {T : BlowupTower X n Y}
+    (hT : Function.Injective T.picardHom) :
+    LinearIndependent ℤ (fun j ↦ Additive.ofMul (T.exceptionalClass j)) := by
+  rw [Fintype.linearIndependent_iff]
+  intro c hc j
+  have he : T.picardHom (0, c) = 0 := by
+    apply Additive.toMul.injective
+    simpa [picardHom_apply_toMul, toMul_sum, toMul_zsmul] using congrArg Additive.toMul hc
+  exact congrArg (fun x ↦ x.2 j) (hT (he.trans (map_zero _).symm))
 
 /-- Marking a concatenated tower first uses the coordinates for the initial tower and then
 uses the coordinates for the following tower. -/

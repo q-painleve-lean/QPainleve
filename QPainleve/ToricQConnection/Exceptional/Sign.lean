@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.ExceptionalOrder
-public import QPainleve.ToricQConnection.ExceptionalChain
+public import QPainleve.ToricQConnection.Exceptional.Chain
 
 /-!
 # Sign of the exceptional part for vanishing endpoints
@@ -84,7 +84,8 @@ theorem exceptional_sign_alongBoundary [∀ r, Subsingleton (V r (Fin.last (n r)
   have : ∀ j, Module.Finite K (V r j) := (A r).finite_vertex (hk r)
   apply (A r).neg_sum_index_smul_mem (fun j ↦ E ⟨r, j⟩)
   intro a b hab
-  exact sub_exceptionalClass_mem_effectiveClasses_alongBoundary i J (hord r hab.1)
-    (congrArg Subtype.val (hlabel r a b hab.2.1).symm).le
+  obtain ⟨hlt, heq, -⟩ := (consecutiveCenters_iff (t r)).mp hab
+  exact sub_exceptionalClass_mem_effectiveClasses_alongBoundary i J (hord r hlt)
+    (congrArg Subtype.val (hlabel r a b heq).symm).le
 
 end QPainleve.ToricQConnection.BoundaryChain
