@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Inclusion
 public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Diagram.Basic
 public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Frame
 
@@ -31,26 +32,32 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{u}}
     {n : I → ℕ} (E : OrderedDiagram A n D) (w : D → I → ℤ)
     (d : ∀ i, Fin (n i) → ℕ)
 
+-- The component functor equality below requires the same source category on both sides.
 /-- Stability and simultaneous lifting at zero in each fibre. -/
 @[expose] def stableEpiAtZeroProperty : (A.labelled (RayIndex n) Unit).ObjectProperty where
   prop X := StableOrdered.epiAtZero (A := (algebraAt A X.as.unop).X) (E.j X.as.unop) w
     (E.sectionMap X.as.unop) (E.eigenvalue X.as.unop) d
 
-local notation "P" => E.stableEpiAtZeroProperty w d
+local notation "P₀" => E.stableEpiAtZeroProperty w d
 
 /-- At each vertex the property is the one used for framing by the common line. -/
 @[simp] theorem stableEpiAtZeroProperty_iff (X : C) (M : RayDiagram n (algebraAt A X).X) :
-    (P).prop ⟨op X⟩ M ↔
+    (P₀).prop ⟨op X⟩ M ↔
       StableOrdered.epiAtZero (E.j X) w (E.sectionMap X) (E.eigenvalue X) d M := Iff.rfl
 
-instance : (P).IsClosedUnderIsomorphisms where
+instance : (P₀).IsClosedUnderIsomorphisms where
   isClosedUnderIsomorphisms X := inferInstanceAs
     (ObjectProperty.IsClosedUnderIsomorphisms (StableOrdered.epiAtZero
       (E.j X.as.unop) w (E.sectionMap X.as.unop) (E.eigenvalue X.as.unop) d))
 
+/-- The stronger fibre condition implies the weaker one. -/
+theorem stableEpiAtZeroProperty_le_stableProperty (X : LocallyDiscrete Cᵒᵖ) :
+    (E.stableEpiAtZeroProperty w d).prop X ≤ (E.stableProperty w d).prop X :=
+  fun _ h ↦ (StableOrdered.epiAtZero_iff.mp h).1
+
 variable [∀ {X Y : C} (f : X ⟶ Y), Epi (algebraAtMap A f).hom]
 
-instance : (P).IsClosedUnderMapObj where
+instance : (P₀).IsClosedUnderMapObj where
   map_obj {X Y M} hM f := by
     obtain ⟨hs, he⟩ := StableOrdered.epiAtZero_iff.mp hM
     refine StableOrdered.epiAtZero_iff.mpr ⟨(E.stableProperty w d).map_obj hs f, ?_⟩
@@ -64,38 +71,18 @@ instance : (P).IsClosedUnderMapObj where
           (filtration_def (A := (algebraAt A X.as.unop).X) M i 0).symm))
 
 /-- The full inclusion forgetting surjectivity of the zero diagonal. -/
-def stableEpiAtZeroToStable : (P).fullsubcategory ⟶ E.stable w d :=
-  (E.stableProperty w d).lift (P).ι
-    (fun _ M ↦ (StableOrdered.epiAtZero_iff.mp M.property).1)
+abbrev stableEpiAtZeroToStable : (P₀).fullsubcategory ⟶ E.stable w d :=
+  Pseudofunctor.ObjectProperty.ιOfLE
+    (P := E.stableEpiAtZeroProperty w d) (Q := E.stableProperty w d)
+    (E.stableEpiAtZeroProperty_le_stableProperty w d)
 
 /-- At each vertex this is the component of `StableOrdered.forgetEpiAtZero`. -/
 theorem stableEpiAtZeroToStable_app_toFunctor (X : C) :
     ((E.stableEpiAtZeroToStable w d).app ⟨op X⟩).toFunctor =
       StableOrdered.forgetEpiAtZero (A := (algebraAt A X).X) (j := E.j X) (w := w)
-        (b := E.sectionMap X) (t := E.eigenvalue X) (d := d) := by rfl
-
-/-- The inclusion retains exactly the labelled module. -/
-@[simp] theorem stableEpiAtZeroToStable_app_obj {X : LocallyDiscrete Cᵒᵖ}
-    (M : (P).Obj X) :
-    (((E.stableEpiAtZeroToStable w d).app X).toFunctor.obj M).obj = M.obj := by rfl
-
-/-- The inclusion leaves each labelled isomorphism unchanged. -/
-@[simp] theorem stableEpiAtZeroToStable_app_map {X : LocallyDiscrete Cᵒᵖ}
-    {M N : (P).Obj X} (a : M ⟶ N) :
-    (((E.stableEpiAtZeroToStable w d).app X).toFunctor.map a).hom =
-      eqToHom (E.stableEpiAtZeroToStable_app_obj w d M) ≫ a.hom ≫
-        eqToHom (E.stableEpiAtZeroToStable_app_obj w d N).symm := by
-  change a.hom = 𝟙 _ ≫ a.hom ≫ 𝟙 _
-  simp
-
-/-- Forgetting surjectivity commutes with reindexing by the canonical identification. -/
-@[simp] theorem stableEpiAtZeroToStable_naturality_hom_app {X Y : LocallyDiscrete Cᵒᵖ}
-    (f : X ⟶ Y) (M : (P).Obj X) :
-    ((E.stableEpiAtZeroToStable w d).naturality f).hom.toNatTrans.app M = eqToHom (by rfl) := by rfl
-
-/-- The inverse comparison also acts by the canonical identification. -/
-@[simp] theorem stableEpiAtZeroToStable_naturality_inv_app {X Y : LocallyDiscrete Cᵒᵖ}
-    (f : X ⟶ Y) (M : (P).Obj X) :
-    ((E.stableEpiAtZeroToStable w d).naturality f).inv.toNatTrans.app M = eqToHom (by rfl) := by rfl
+        (b := E.sectionMap X) (t := E.eigenvalue X) (d := d) :=
+  Pseudofunctor.ObjectProperty.ιOfLE_app_toFunctor
+    (P := E.stableEpiAtZeroProperty w d) (Q := E.stableProperty w d)
+      (E.stableEpiAtZeroProperty_le_stableProperty w d) _
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.OrderedDiagram

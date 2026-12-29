@@ -29,23 +29,19 @@ local notation "η" => E.stableToOrdered w d
 
 /-- All labelled isomorphisms between stable objects lift uniquely. -/
 def fullyFaithfulStableToOrdered (Y : C) :
-    ((η).app ⟨op Y⟩).toFunctor.FullyFaithful := by
-  rw [E.stableToOrdered_app_toFunctor]
-  exact ObjectProperty.fullyFaithfulιOfLE
-    (show (E.stableProperty w d).prop ⟨op Y⟩ ≤ (E.property w d).prop ⟨op Y⟩ from
-      fun _ h ↦ h.toIsOrdered)
+    ((η).app ⟨op Y⟩).toFunctor.FullyFaithful :=
+  Pseudofunctor.ObjectProperty.fullyFaithfulιOfLE
+    (P := E.stableProperty w d) (Q := E.property w d)
+      (E.stableProperty_le_property w d) ⟨op Y⟩
 
 /-- Membership in the essential image is intrinsic, including for objects
 presented by isomorphic labelled diagrams. -/
 @[simp↓] theorem stableToOrdered_essImage_iff (Y : C) (M : E.Fibre w d Y) :
     (η).essImageObjectProperty.prop ⟨op Y⟩ M ↔
       (E.stableProperty w d).prop ⟨op Y⟩ M.obj := by
-  rw [Pseudofunctor.StrongTrans.essImageObjectProperty_prop,
-    E.stableToOrdered_app_toFunctor]
-  change (((E.property w d).prop ⟨op Y⟩).lift ((E.stableProperty w d).prop ⟨op Y⟩).ι
-    (fun N ↦ N.property.toIsOrdered)).essImage M ↔ _
-  erw [ObjectProperty.essImage_lift, ObjectProperty.essImage_ι,
-    ObjectProperty.isoClosure_eq_self, ObjectProperty.prop_inverseImage_iff]
-  rfl
+  refine (Pseudofunctor.ObjectProperty.ιOfLE_essImage_iff
+    (P := E.stableProperty w d) (Q := E.property w d)
+      (E.stableProperty_le_property w d) ⟨op Y⟩ M).trans ?_
+  exact Iff.rfl
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.OrderedDiagram

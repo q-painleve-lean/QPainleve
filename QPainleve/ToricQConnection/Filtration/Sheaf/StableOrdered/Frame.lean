@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Labelled.WindowFrame
+public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Frame
 public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Tensor
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Integer
 import QPainleve.CategoryTheory.Subobject.Diagonal.Iso

@@ -52,6 +52,7 @@ local notation "φ" => fun (i : LocallyDiscrete (Over B)ᵒᵖ) ↦
 local notation "e" => fun (i : LocallyDiscrete (Over B)ᵒᵖ) ↦
   Cat.Hom.isoMk (cmp (unop (LocallyDiscrete.as i)))
 
+-- The modification components below have the inverse projections as their sources.
 /-- The second projections of the inverse frame equivalences, with their coherent
 pullback isomorphisms induced by the common line. -/
 @[expose, implicit_reducible]
@@ -75,12 +76,12 @@ local notation "ι" => framedStableInverseLineIso k o v d s hv
 @[simp]
 theorem framedStableInverseLineIso_hom_app (U : Over B) :
     ((ι).hom.as.app (O U)).toNatTrans = (cmp U).hom := by
-  rfl
+  exact congrArg Cat.Hom₂.toNatTrans ((L).changeAppIso_hom_as_app (φ) (e) (O U))
 
 @[simp]
 theorem framedStableInverseLineIso_inv_app (U : Over B) :
     ((ι).inv.as.app (O U)).toNatTrans = (cmp U).inv := by
-  rfl
+  exact congrArg Cat.Hom₂.toNatTrans ((L).changeAppIso_inv_as_app (φ) (e) (O U))
 
 @[reassoc]
 theorem framedStableInverseLine_naturality {U V : Over B} (f : U ⟶ V)
@@ -91,7 +92,10 @@ theorem framedStableInverseLine_naturality {U V : Over B} (f : U ⟶ V)
           ((cmp V).hom.app M) =
       (cmp U).hom.app (((Z).map f.op.toLoc).toFunctor.obj M) ≫
         ((L).naturality f.op.toLoc).hom.toNatTrans.app M := by
-  exact congrArg (fun t ↦ (Cat.Hom₂.toNatTrans t).app M)
+  have h := congrArg (fun t ↦ (Cat.Hom₂.toNatTrans t).app M)
     ((ι).hom.as.naturality f.op.toLoc).symm
+  simp only [Cat.Hom₂.comp_app, Cat.whiskerLeft_app, Cat.whiskerRight_app,
+    framedStableInverseLineIso_hom_app] at h
+  exact h
 
 end QPainleve.ToricQConnection.configurationStack

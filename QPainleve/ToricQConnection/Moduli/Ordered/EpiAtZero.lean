@@ -65,7 +65,8 @@ torsors. Only primitivity and the index and rank conditions enter the computatio
 theorem stableEpiAtZeroOver_window (X : ∫ᶜ Ω)
     (M : (labelledPropertyAt (P) X).FullSubcategory) :
     Window 1 (fun i ↦ filtration (A := (algebraAt (Alg) X).X) M.obj i 0) := by
-  obtain ⟨hs, he⟩ := StableOrdered.epiAtZero_iff.mp M.property
+  obtain ⟨hs, he⟩ := StableOrdered.epiAtZero_iff.mp
+    (((D).stableEpiAtZeroProperty_iff (wt) (rk) X M.obj).mp M.property)
   let Z : (stableOver k o v d roots s r).obj ⟨op X⟩ := ⟨M.obj, hs⟩
   have hw := Z.property.index.window_of_epi Z.property.toIsOrdered.steps.antitone
     (fun ρ ↦ rayDiagram_grade_rank k o v d roots s r (fun _ ↦ s.first)

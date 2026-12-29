@@ -24,6 +24,7 @@ variable [∀ i, IsGroupoid (F.obj i)]
 
 attribute [local instance] Groupoid.ofIsGroupoid
 
+-- The naturality formulas compare isomorphisms with definitionally equal endpoints.
 /-- A strong transformation from a pseudofunctor with groupoid fibres factors through
 the fibrewise core of its target. -/
 @[expose] def toCore : F ⟶ G.core where

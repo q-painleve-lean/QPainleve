@@ -27,8 +27,6 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{u}}
     {n : I → ℕ} (E : OrderedDiagram A n D) (w : D → I → ℤ)
     (d : ∀ i, Fin (n i) → ℕ)
 
-local notation "P" => E.stableEpiAtZeroProperty w d
-
 /-- Independence of the references used in the ordered data extends to the
 surjective locus. -/
 theorem stableEpiAtZeroProperty_eq_of_property_eq (F : OrderedDiagram A n D)
@@ -48,11 +46,10 @@ local notation "η" => OrderedDiagram.stableEpiAtZeroToStable E w d
 
 /-- The extra lifting condition imposes no restrictions on morphisms. -/
 def fullyFaithfulStableEpiAtZeroToStable (X : C) :
-    ((η).app ⟨op X⟩).toFunctor.FullyFaithful := by
-  rw [E.stableEpiAtZeroToStable_app_toFunctor]
-  exact ObjectProperty.fullyFaithfulιOfLE
-    (show (P).prop ⟨op X⟩ ≤ (E.stableProperty w d).prop ⟨op X⟩ from
-      fun _ h ↦ (StableOrdered.epiAtZero_iff.mp h).1)
+    ((η).app ⟨op X⟩).toFunctor.FullyFaithful :=
+  Pseudofunctor.ObjectProperty.fullyFaithfulιOfLE
+    (P := E.stableEpiAtZeroProperty w d) (Q := E.stableProperty w d)
+      (E.stableEpiAtZeroProperty_le_stableProperty w d) ⟨op X⟩
 
 /-- The essential image is characterized by the single zero diagonal on the stable
 object itself. -/
@@ -61,12 +58,10 @@ object itself. -/
     (η).essImageObjectProperty.prop ⟨op X⟩ M ↔
       Epi (Subobject.quotientDiagonal (fun i ↦
         filtration (A := (algebraAt A X).X) M.obj i 0)) := by
-  rw [Pseudofunctor.StrongTrans.essImageObjectProperty_prop,
-    E.stableEpiAtZeroToStable_app_toFunctor]
-  change (((E.stableProperty w d).prop ⟨op X⟩).lift ((P).prop ⟨op X⟩).ι
-    (fun N ↦ (StableOrdered.epiAtZero_iff.mp N.property).1)).essImage M ↔ _
-  erw [ObjectProperty.essImage_lift, ObjectProperty.essImage_ι,
-    ObjectProperty.isoClosure_eq_self, ObjectProperty.prop_inverseImage_iff]
+  refine (Pseudofunctor.ObjectProperty.ιOfLE_essImage_iff
+    (P := E.stableEpiAtZeroProperty w d) (Q := E.stableProperty w d)
+      (E.stableEpiAtZeroProperty_le_stableProperty w d) ⟨op X⟩ M).trans ?_
+  refine (E.stableEpiAtZeroProperty_iff w d X M.obj).trans ?_
   exact (StableOrdered.epiAtZero_iff).trans (and_iff_right M.property)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.OrderedDiagram

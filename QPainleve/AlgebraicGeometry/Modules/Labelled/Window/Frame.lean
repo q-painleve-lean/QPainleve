@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Lines
-public import TauCeti.AlgebraicGeometry.LineBundle.Monoidal
+public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Line
+import all QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Line
 public import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 public import QPainleve.CategoryTheory.Comma.TensorAction
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Select
@@ -36,29 +37,13 @@ local notation "𝓛" => Core (InvertibleSheaf Y)
 variable {J B : Type*} (σ : J → B → I × G) (t : J → B)
 
 local notation "U" => P.ι ⋙ Mod.Labelled.select σ
-local notation "W" => (U) ⋙ windowFunctor t
 local notation "T" => tensorLines P h
 local notation "Inv" => TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y
 
 variable (hw : ∀ M : P.FullSubcategory, TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y
     ((windowFunctor t).obj ((Mod.Labelled.select σ).obj M.obj)))
 
-/-- The selected intersection viewed as a line, with isomorphisms induced
-by those of the whole labelled module. -/
-def windowLine : P.FullSubcategory ⥤ 𝓛 :=
-  Core.functorToCore ((Inv).lift (W) hw)
-
 local notation "F" => windowLine P σ t hw
-
-@[simp] theorem windowLine_obj (M : P.FullSubcategory) :
-    ((F).obj M).of.obj = (windowFunctor t).obj ((U).obj M) := by rfl
-
-@[simp] theorem windowLine_map {M N : P.FullSubcategory} (a : M ⟶ N) :
-    ((F).map a).iso.hom.hom =
-      eqToHom (windowLine_obj P σ t hw M) ≫ (windowFunctor t).map ((U).map a) ≫
-        eqToHom (windowLine_obj P σ t hw N).symm := by
-  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
-  rfl
 
 variable (L : Core (InvertibleSheaf Y))
 

@@ -55,27 +55,38 @@ local notation "L" => stableCommonLine k o v d roots s r hv
 theorem stableCommonLine_obj (X : ∫ᶜ Ω) (M : (E).obj (O X)) :
     (((L).app (O X)).toFunctor.obj M).of.obj =
       Subobject.underlying.obj (⨅ i, filtration (A := (algebraAt (Alg) X).X) M.obj i 0) :=
-  intersectionLine_obj.{0, 0} (P) (H) M
+  (commonLine_obj.{0, 0} (P) (H) M).trans (intersectionLine_obj.{0, 0} (P) (H) M)
 
 /-- The common line as a submodule in each fibre. -/
 abbrev stableCommonLineInclusion (X : ∫ᶜ Ω) (M : (E).obj (O X)) :
     (((L).app (O X)).toFunctor.obj M).of.obj ⟶ M.obj.W.X :=
-  intersectionInclusion.{0, 0} (P) (H) M
+  eqToHom (commonLine_obj.{0, 0} (P) (H) M) ≫ intersectionInclusion.{0, 0} (P) (H) M
 
 local notation "ι" => stableCommonLineInclusion k o v d roots s r hv
 
 /-- The embedding is the subobject arrow of the intersection. -/
 theorem stableCommonLineInclusion_eq (X : ∫ᶜ Ω) (M : (E).obj (O X)) :
     ι X M = eqToHom (stableCommonLine_obj k o v d roots s r hv X M) ≫
-      (⨅ i, filtration (A := (algebraAt (Alg) X).X) M.obj i 0).arrow :=
-  intersectionInclusion_eq.{0, 0} (P) (H) M
+      (⨅ i, filtration (A := (algebraAt (Alg) X).X) M.obj i 0).arrow := by
+  unfold stableCommonLineInclusion
+  erw [intersectionInclusion_eq.{0, 0} (P) (H) M, eqToHom_trans_assoc]
 
 /-- An isomorphism of stable families acts on the line by restriction. -/
 @[reassoc (attr := simp)]
 theorem stableCommonLine_map_inclusion {X : ∫ᶜ Ω} {M N : (E).obj (O X)} (a : M ⟶ N) :
     (((L).app (O X)).toFunctor.map a).iso.hom.hom ≫ ι X N =
-      ι X M ≫ a.hom.iso.hom.hom :=
-  intersectionLine_map_inclusion.{0, 0} (P) (H) a
+      ι X M ≫ a.hom.iso.hom.hom := by
+  unfold stableCommonLineInclusion stableCommonLine
+  erw [commonLine_map.{0, 0} (P) (H) a, Category.assoc, Category.assoc, eqToHom_trans_assoc,
+    eqToHom_refl, Category.id_comp, intersectionLine_map_inclusion.{0, 0} (P) (H) a,
+    Category.assoc]
+
+private theorem transport_inclusion {C : Type*} [Category* C] {A A' B B' T : C}
+    (p : A' = A) (q : B' = B) {a : A' ⟶ B'} {b : A ⟶ B} {i : B ⟶ T} {j : A ⟶ T}
+    (ha : a = eqToHom p ≫ b ≫ eqToHom q.symm) (hb : b ≫ i = j) :
+    a ≫ eqToHom q ≫ i = eqToHom p ≫ j := by
+  subst A B
+  simp [ha, hb]
 
 /-- Pullback of the common line followed by the ambient inclusion is the inclusion
 at the new configuration. -/
@@ -83,15 +94,27 @@ at the new configuration. -/
 theorem stableCommonLine_naturality_hom_inclusion {X Y : ∫ᶜ Ω} (f : X ⟶ Y)
     (M : (E).obj (O Y)) :
     (((L).naturality f.op.toLoc).hom.toNatTrans.app M).iso.hom.hom ≫
-      (pullback f.base.left).map (ι Y M) = ι X (((E).map f.op.toLoc).toFunctor.obj M) :=
-  intersectionLine_naturality_hom_inclusion.{0, 0} (P) (H) f M
+      (pullback f.base.left).map (ι Y M) = ι X (((E).map f.op.toLoc).toFunctor.obj M) := by
+  unfold stableCommonLineInclusion
+  erw [Functor.map_comp, eqToHom_map]
+  exact transport_inclusion
+    (commonLine_obj.{0, 0} (P) (H) ((windowTransition (P) f).obj M))
+    (congrArg (pullback ((S).map f)).obj (commonLine_obj.{0, 0} (P) (H) M))
+    (commonLine_naturality_hom_app.{0, 0} (P) (H) f M)
+    (intersectionLine_naturality_hom_inclusion.{0, 0} (P) (H) f M)
 
 /-- The inverse comparison is the unique restriction of the pulled-back inclusion. -/
 @[reassoc (attr := simp)]
 theorem stableCommonLine_naturality_inv_inclusion {X Y : ∫ᶜ Ω} (f : X ⟶ Y)
     (M : (E).obj (O Y)) :
     (((L).naturality f.op.toLoc).inv.toNatTrans.app M).iso.hom.hom ≫
-      ι X (((E).map f.op.toLoc).toFunctor.obj M) = (pullback f.base.left).map (ι Y M) :=
-  intersectionLine_naturality_inv_inclusion.{0, 0} (P) (H) f M
+      ι X (((E).map f.op.toLoc).toFunctor.obj M) = (pullback f.base.left).map (ι Y M) := by
+  unfold stableCommonLineInclusion
+  erw [Functor.map_comp, eqToHom_map]
+  exact transport_inclusion
+    (congrArg (pullback ((S).map f)).obj (commonLine_obj.{0, 0} (P) (H) M))
+    (commonLine_obj.{0, 0} (P) (H) ((windowTransition (P) f).obj M))
+    (commonLine_naturality_inv_app.{0, 0} (P) (H) f M)
+    (intersectionLine_naturality_inv_inclusion.{0, 0} (P) (H) f M)
 
 end QPainleve.ToricQConnection.configurationStack
