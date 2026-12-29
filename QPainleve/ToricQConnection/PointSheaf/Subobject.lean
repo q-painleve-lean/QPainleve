@@ -53,14 +53,14 @@ variable [PerfectField k] {K R X Λ : Type*} [Field K] [CommSemiring R]
 local notation "r₀" => ⟪pull(H a), δ⟫
 
 include hc in
-/-- The diagonal index is nonpositive on a subspace realized by injective
-local restrictions of degree below the reference degree and effective class. -/
+/-- The diagonal index is nonpositive on a subspace realized by local restrictions
+with finite-dimensional kernels, degree below the reference degree and effective class. -/
 theorem diagonalIndex_nonpos_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
     (hnef : LineBundleClass.IsNef k (fZ) (Additive.toMul (H a)))
     (href : 0 ≤ r₀) (S : Submodule K X)
     (A : Φ.Ray → LocalizedRay K R S) (σ : (Σ r, Fin (A r).length) ≃ Fin n)
     (C : Additive (LineBundleClass Y))
-    (hinj : ∀ r, Function.Injective (A r).toTorus)
+    (hk : ∀ r, Module.Finite K (LinearMap.ker (A r).toTorus))
     (hr : ∀ r, LinearMap.range (A r).toTorus = (P r).comap S.subtype)
     (hs : ∀ r j, s (σ ⟨r, j⟩) = r)
     (heff : have := isIntegral_internalBlowupTower k b s c hΦ
@@ -73,15 +73,26 @@ theorem diagonalIndex_nonpos_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
   intro χ hy he
   have hχ := index_nonpos_of_sum_mul_multiplicity_lt
     k hΦ hc b s c A σ hs C δ a hy he hnef heff href hlt
-  rw [LinearMap.index_gluingDifference_of_injective _ hinj] at hχ
   rw [Submodule.diagonalIndex_def]
   let idx (Q : Φ.Ray → Submodule K S) := (LinearMap.pi fun r ↦ (Q r).mkQ).index
-  exact (congrArg idx (funext hr)).symm.le.trans hχ
+  refine (congrArg idx (funext hr)).symm.le.trans ?_
+  let p := fun r ↦ (A r).toTorus
+  by_cases hd : Module.Finite K (LinearMap.ker
+      (LinearMap.pi fun r ↦ (LinearMap.range (p r)).mkQ))
+  · have := Module.Finite.of_exact (LinearMap.exact_gluingKerInclusion_gluingProjection p)
+      (LinearMap.surjective_gluingProjection p)
+    rw [LinearMap.index_gluingDifference_eq_add_finrank_ker] at hχ
+    exact (le_add_of_nonneg_right (Int.natCast_nonneg _)).trans hχ
+  · -- An infinite-dimensional diagonal kernel has finrank zero.
+    unfold idx
+    rw [LinearMap.index_eq_finrank_sub, Module.finrank_of_not_finite hd]
+    exact sub_nonpos.mpr (Int.natCast_nonneg _)
 
 include hc in
 /-- For a short exact realization of each invariant subspace, both the strict
 degree bound and the finite defects on the subspace follow from the quotient.
-The quotient restrictions may have kernels and need only contain the image steps. -/
+Subobject restrictions may have finite-dimensional kernels. The quotient
+restrictions need only contain the image steps. -/
 theorem isIndexStable_of_baseShortExact
     {T U₀ : Type*} [CommSemiring T] [Algebra K T] [CommSemiring U₀] [Algebra K U₀]
     (G : Φ.Ray → LocalizedRay K T X) (hG : ∀ r, (G r).FiniteEdges)
@@ -96,7 +107,7 @@ theorem isIndexStable_of_baseShortExact
       ∃ (A : Φ.Ray → LocalizedRay K R S) (σ : (Σ r, Fin (A r).length) ≃ Fin n)
         (C : Additive (LineBundleClass Y)) (J : Φ.Ray → LocalizedRay K U₀ (X ⧸ S)),
         let χ := (LinearMap.gluingDifference (fun r ↦ (A r).toTorus)).index
-        (∀ r, Function.Injective (A r).toTorus) ∧
+        (∀ r, Module.Finite K (LinearMap.ker (A r).toTorus)) ∧
         (∀ r, LinearMap.range (A r).toTorus = (P r).comap S.subtype) ∧
         (∀ r j, s (σ ⟨r, j⟩) = r) ∧
         (have := isIntegral_internalBlowupTower k b s c hΦ
@@ -112,27 +123,23 @@ theorem isIndexStable_of_baseShortExact
   let := Fintype.ofFinite Φ.Ray
   rw [Submodule.isIndexStable_iff]
   intro S hb ht hi
-  obtain ⟨A, σ, C, J, hinj, hr, hs, heff, hy, he, hf, hj, ⟨e⟩, hk, hmap, hv⟩ := hsub S hb ht hi
+  obtain ⟨A, σ, C, J, hA, hr, hs, heff, hy, he, hf, hj, ⟨e⟩, hk, hmap, hv⟩ := hsub S hb ht hi
   have := Submodule.finite_ker_pi_mkQ_of_le_range
     (S := fun i ↦ (P i).map S.mkQ) (p := fun i ↦ (J i).toTorus) hmap
   have hfin := Submodule.finiteDimensional_ker_pi_mkQ_comap P S.injective_subtype
   refine ⟨hfin,
     (Submodule.finite_cokernel_iff_finite_kernel_pi_mkQ P (LinearMap.exact_subtype_mkQ S)
       S.mkQ_surjective).mpr this, ?_⟩
-  have hA : Module.Finite K (LinearMap.ker (LinearMap.gluingDifference
-      (fun r ↦ (A r).toTorus))) := by
-    rw [Module.Finite.equiv_iff (LinearMap.kerGluingDifferenceEquiv _ hinj)]
-    exact (congrArg (fun Q : Φ.Ray → Submodule K S ↦
-      Module.Finite K (LinearMap.ker (LinearMap.pi fun r ↦ (Q r).mkQ))) (funext hr)).mpr hfin
   have hn : 0 ≤ ∑ r, a r * (A r).multiplicity :=
-    Finset.sum_nonneg fun r _ ↦ mul_nonneg (ha r).le
-      (multiplicity_nonneg_and_eq_zero_iff A r (hf r)).1
+    dotProduct_nonneg_of_nonneg (v := a) (w := fun r ↦ (A r).multiplicity)
+      (fun r ↦ (ha r).le)
+      (fun r ↦ ((A r).multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf r)).1)
   have hlt : (∑ r, a r * (A r).multiplicity) < r₀ := by
     rw [← sum_mul_multiplicity_eq_reference k hΦ hc b s c G τ hτ δ a hδ hdeg,
       sum_mul_multiplicity_eq_add_of_exact e hf hG hj, lt_add_iff_pos_right]
     exact (sum_mul_multiplicity_pos_iff_nontrivial J hj a ha hv).mpr
       (not_subsingleton_iff_nontrivial.mp (mt Submodule.Quotient.subsingleton_iff.mp ht))
   exact diagonalIndex_nonpos_of_sum_mul_multiplicity_lt k hΦ hc b s c δ a hnef
-    (hn.trans hlt.le) S A σ C hinj hr hs heff hlt hy he
+    (hn.trans hlt.le) S A σ C hA hr hs heff hlt hy he
 
 end TauCeti.Toric.Fan

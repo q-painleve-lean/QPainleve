@@ -190,8 +190,9 @@ theorem isZero_and_graphLineProperty_of_isIndexStable
       rw [← sum_mul_multiplicity_eq_reference k hΦ hc b s c G τ hτ δ a hδ hdeg,
         sum_mul_multiplicity_eq_add_of_exact e hj hG hf, lt_add_iff_pos_left]
       exact (sum_mul_multiplicity_pos_iff_nontrivial J hj a ha ht).mpr (hl hf')
-    have href := lt_of_le_of_lt (Finset.sum_nonneg fun r _ ↦ mul_nonneg (ha r).le
-      (multiplicity_nonneg_and_eq_zero_iff A r (hf r)).1) hlt
+    have href := lt_of_le_of_lt
+      (dotProduct_nonneg_of_nonneg (v := a) (w := fun r ↦ (A r).multiplicity)
+        (fun r ↦ (ha r).le) (fun r ↦ (multiplicity_nonneg_and_eq_zero_iff A r (hf r)).1)) hlt
     have hm := isZero_of_isIndexStable_of_sum_mul_multiplicity_lt k hΦ hc b s c A σ hs
       (fun r j ↦ ((A r).finiteEdges_iff.mp (hf r) j).1) D₀ hedge hord hlabel δ a
       hst hpos hg hinv hmap M hnef href.le hlt hM hχ hy he
