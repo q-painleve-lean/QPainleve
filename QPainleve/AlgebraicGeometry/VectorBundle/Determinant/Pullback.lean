@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Pullback
+public import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Pullback
 
 /-!
 # Pullback of determinant classes
@@ -48,6 +49,13 @@ theorem pullback_mk_det_tensor (f : Y ⟶ X) (E : FiniteLocallyFreeSheaf X)
     ((InvertibleSheaf.pullback f).obj L).obj
   rw [pullback_obj_obj, InvertibleSheaf.pullback_obj_obj]
   exact (Functor.Monoidal.μIso (Scheme.Modules.pullback f) E.obj L.obj).symm
+
+/-- Pullback commutes with the determinant class of the dual bundle. -/
+theorem pullback_mk_det_dual (f : Y ⟶ X) (E : FiniteLocallyFreeSheaf X) :
+    pullback f (mk E.dual.det) = mk ((FiniteLocallyFreeSheaf.pullback f).obj E).dual.det := by
+  rw [pullback_mk_det]
+  exact mk_eq_mk_iff.mpr ⟨(SheafOfModules.isInvertible Y).ι.mapIso
+    (detCongr (pullbackDualIso f E))⟩
 
 end LineBundleClass
 

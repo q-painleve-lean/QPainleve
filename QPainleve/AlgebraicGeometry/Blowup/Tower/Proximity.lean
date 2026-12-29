@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.PlaneResolution
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 
+import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
 import QPainleve.AlgebraicGeometry.Blowup.Tower.CurveIntersection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
@@ -107,8 +108,8 @@ theorem sum_first_base_orders_le_exceptional_order {p : X} (hp : IsClosed ({p} :
     rfl L m s hcenters (by rwa [hf])
   have hdeg : intersectionNumber k E.subschemeι L = m₀ := by
     have hsurf := topologicalKrullDim_eq_of_smoothOfRelativeDimension (I.blowup ↘ S) (n := 2)
-    rw [← Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k
-      (I := E) I.isEffectiveCartier_comap_blowupToBase hE.topologicalKrullDim_subscheme,
+    rw [← Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k
+      (I := E) I.isEffectiveCartier_comap_blowupToBase hE.topologicalKrullDim_subscheme.le,
       ← blowupExceptionalClass_def]
     have hpair := classIntersectionNumber_picardHom_exceptionalClass (k := k) hT
       (Additive.ofMul a, fun _ ↦ -m₀) (Fin.last 0)
