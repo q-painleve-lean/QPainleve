@@ -91,7 +91,7 @@ theorem le_derivedGraphLineLocus_iff (U : S.Opens)
 variable (M : Core X.Modules)
 
 /-- For a sheaf placed in any one degree, test on the ordinary pullback. -/
-theorem le_derivedGraphLineLocus_singleFunctor_iff (U : S.Opens) :
+@[simp] theorem le_derivedGraphLineLocus_singleFunctor_iff (U : S.Opens) :
     U ≤ f.derivedGraphLineLocus n ((singleFunctor X.Modules n).core.obj M) ↔
       (f ∣_ U).graphLineProperty ((pullback (f ⁻¹ᵁ U).ι).core.obj M) := by
   let := HasDerivedCategory.standard (f ⁻¹ᵁ U).toScheme.Modules

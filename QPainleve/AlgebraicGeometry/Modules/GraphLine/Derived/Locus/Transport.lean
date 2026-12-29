@@ -18,28 +18,28 @@ open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules DerivedCa
 
 universe u w w' w₁ w₂
 
+/-- Test the graph condition after restricting the complex to any open
+containing the image of the chosen chart. Only the map of total spaces
+has to be flat. -/
+theorem AlgebraicGeometry.Scheme.Hom.le_derivedGraphLineLocus_pullback_iff
+    {X Y T : Scheme.{u}} [HasDerivedCategory.{w} X.Modules] [HasDerivedCategory.{w'} Y.Modules]
+    (q : Y ⟶ T) {p : Y ⟶ X} [Flat p] (n : ℤ) (K : Core (DerivedCategory X.Modules))
+    {U : X.Opens} {V : T.Opens} (h : q ⁻¹ᵁ V ≤ p ⁻¹ᵁ U)
+    [HasDerivedCategory.{w₁} U.toScheme.Modules]
+    [HasDerivedCategory.{w₂} (q ⁻¹ᵁ V).toScheme.Modules] :
+    V ≤ q.derivedGraphLineLocus n ((pullback p).mapDerivedCategory.core.obj K) ↔
+      (q ∣_ V).graphLineProperty.singleCore n
+        ((pullback (p.resLE _ _ h)).mapDerivedCategory.core.obj
+          (U.ι.derivedRestrict.core.obj K)) := by
+  rw [Scheme.Hom.le_derivedGraphLineLocus_iff]
+  let i := (p.derivedRestrictPullbackIso _ _ h).app K.of
+  exact ((q ∣_ V).graphLineProperty.singleCore n).prop_iff_of_iso (Core.isoMk i)
+
 namespace CategoryTheory.IsPullback
 
 variable {X S Y T : Scheme.{u}} {p : Y ⟶ X} {q : Y ⟶ T} {f : X ⟶ S} {g : T ⟶ S}
     [HasDerivedCategory.{w} X.Modules] [HasDerivedCategory.{w'} Y.Modules]
     [Flat p] (H : IsPullback p q f g) (n : ℤ) (K : Core (DerivedCategory X.Modules))
-
-include H in
-/-- Test the graph condition on a chart upstairs after restricting the
-original complex downstairs. Only the ambient projection has to be flat. -/
-theorem le_derivedGraphLineLocus_pullback_iff
-    {U : S.Opens} {V : T.Opens} (e : V ≤ g ⁻¹ᵁ U)
-    [HasDerivedCategory.{w₁} (f ⁻¹ᵁ U).toScheme.Modules]
-    [HasDerivedCategory.{w₂} (q ⁻¹ᵁ V).toScheme.Modules] :
-    V ≤ q.derivedGraphLineLocus n ((pullback p).mapDerivedCategory.core.obj K) ↔
-      (q ∣_ V).graphLineProperty.singleCore n
-        ((pullback (p.resLE _ _
-          (H.toCommSq.preimage_le_preimage_of_le e))).mapDerivedCategory.core.obj
-          ((f ⁻¹ᵁ U).ι.derivedRestrict.core.obj K)) := by
-  rw [Scheme.Hom.le_derivedGraphLineLocus_iff]
-  let i := (p.derivedRestrictPullbackIso _ _
-    (H.toCommSq.preimage_le_preimage_of_le e)).app K.of
-  exact ((q ∣_ V).graphLineProperty.singleCore n).prop_iff_of_iso (Core.isoMk i)
 
 include H in
 /-- Every graph-line neighbourhood pulls back to one under a flat
@@ -51,7 +51,8 @@ theorem preimage_derivedGraphLineLocus_le :
   let V := g ⁻¹ᵁ U
   let := HasDerivedCategory.standard (f ⁻¹ᵁ U).toScheme.Modules
   let := HasDerivedCategory.standard (q ⁻¹ᵁ V).toScheme.Modules
-  apply (H.le_derivedGraphLineLocus_pullback_iff n K (U := U) (V := V) le_rfl).mpr
+  apply (q.le_derivedGraphLineLocus_pullback_iff n K
+    (H.toCommSq.preimage_le_preimage_of_le (U := U) (V := V) le_rfl)).mpr
   exact (H.morphismRestrict_resLE (U := U) (V := V) le_rfl).singleCore_graphLineProperty_pullback n
     ((f.le_derivedGraphLineLocus_iff n K U).mp le_rfl)
 

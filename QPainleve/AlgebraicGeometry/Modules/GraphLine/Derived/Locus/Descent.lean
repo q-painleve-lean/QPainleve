@@ -48,7 +48,8 @@ theorem le_derivedGraphLineLocus_iff_of_resLE_mem_fpqcTopology
   rw [le_derivedGraphLineLocus_iff,
     (f ∣_ U).singleCore_graphLineProperty_iff_of_mem_fpqcTopology n M
       (fun i ↦ (H i).morphismRestrict_resLE (e i)) hc]
-  exact forall_congr' fun i ↦ ((H i).le_derivedGraphLineLocus_pullback_iff n K (e i)).symm
+  exact forall_congr' fun i ↦ ((q i).le_derivedGraphLineLocus_pullback_iff n K
+    ((H i).toCommSq.preimage_le_preimage_of_le (e i))).symm
 
 include H in
 /-- An open lies in the graph locus precisely when all its inverse
