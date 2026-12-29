@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ClosedSupport
-public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Smooth.Bounds
+public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Bounds
 
 /-!
 # Negative orthogonality to closed points on a surface
@@ -29,8 +29,6 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules] {K : DerivedCategor
 
 local notation "P" x:arg =>
   (Functor.obj (singleFunctor X.Modules (0 : ℤ)) (skyscraperResidueField x))
-
-section
 
 variable [IsLocallyNoetherian X] [IsIntegral X] (hK : isPerfect X K)
     (hsupp : IsCompact (cohomologySupport K))
@@ -87,48 +85,5 @@ theorem forall_subsingleton_hom_shift_skyscraperResidueField_iff_of_isRegularLoc
     exact ⟨hge, he.mpr (fun x hx hxK n hn ↦ (h x hx hxK n hn).1), hp⟩
   · rintro ⟨hge, hle, hp⟩ x hx hxK n hn
     exact ⟨he.mp hle x hx hxK n hn, hf.mpr ⟨hge, hp⟩ x hx hxK n hn⟩
-
-end
-
-variable (k : Type u) [Field k] [X.Over (Spec (.of k))]
-    [Smooth (X ↘ Spec (.of k))] [RelativeDimensionLE 2 (X ↘ Spec (.of k))]
-    (hK : isPerfect X K)
-    (hsupp : IsCompact (cohomologySupport K))
-
-include k hK hsupp
-
-/-- On a smooth integral scheme of dimension at most two where degree minus two misses a point,
-negative orthogonality from closed points detects a lower bound and the
-absence of point-supported subsheaves in degree minus one. -/
-theorem forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_smooth_dim_le_two
-    [IsIntegral X]
-    (hs : ((homologyFunctor X.Modules (-2)).obj K).stalkSupport ≠ Set.univ) :
-    (∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport K →
-      ∀ n : ℤ, n < 0 → Subsingleton (P x ⟶ K⟦n⟧)) ↔
-      K.IsGE (-1) ∧
-      ∀ (N : X.Modules) [N.IsQuasicoherent] [N.IsFiniteType],
-        N.stalkSupport ⊆ closedPoints X →
-          Subsingleton (N ⟶ (homologyFunctor X.Modules (-1)).obj K) := by
-  let f := X ↘ Spec (.of k)
-  have := LocallyOfFiniteType.isLocallyNoetherian f
-  exact forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_isRegularLocalRing
-    hK hsupp (fun x _ _ ↦ f.isRegularLocalRing_stalk_and_ringKrullDim_le 2 x) hs
-
-/-- On a smooth integral scheme of dimension at most two, excluding full support in degree minus
-two, the two point tests characterize amplitude in degrees minus one and
-zero together with absence of point-supported subsheaves in degree minus one. -/
-theorem forall_subsingleton_hom_shift_skyscraperResidueField_iff_of_smooth_dim_le_two
-    [IsIntegral X]
-    (hs : ((homologyFunctor X.Modules (-2)).obj K).stalkSupport ≠ Set.univ) :
-    (∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport K →
-      ∀ n : ℤ, n < 0 → Subsingleton (K ⟶ (P x)⟦n⟧) ∧ Subsingleton (P x ⟶ K⟦n⟧)) ↔
-      K.IsGE (-1) ∧ K.IsLE 0 ∧
-      ∀ (N : X.Modules) [N.IsQuasicoherent] [N.IsFiniteType],
-        N.stalkSupport ⊆ closedPoints X →
-          Subsingleton (N ⟶ (homologyFunctor X.Modules (-1)).obj K) := by
-  let f := X ↘ Spec (.of k)
-  have := LocallyOfFiniteType.isLocallyNoetherian f
-  exact forall_subsingleton_hom_shift_skyscraperResidueField_iff_of_isRegularLocalRing
-    hK hsupp (fun x _ _ ↦ f.isRegularLocalRing_stalk_and_ringKrullDim_le 2 x) hs
 
 end AlgebraicGeometry.Scheme.Modules
