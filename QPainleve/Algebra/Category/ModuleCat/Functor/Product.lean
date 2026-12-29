@@ -7,6 +7,10 @@ module
 
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import QPainleve.Algebra.Module.LinearMap.Gluing
+import Mathlib.Algebra.Category.ModuleCat.Biproducts
+import Mathlib.Algebra.Category.ModuleCat.Products
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 import TauCeti.Algebra.Exact.Pi
 import TauCeti.LinearAlgebra.Exact
 
@@ -43,6 +47,26 @@ def prodFunctor : C ⥤ ModuleCat.{u} R where
 @[simp] theorem prodFunctor_map_hom {X Y : C} (f : X ⟶ Y) :
     ((W.prodFunctor V).map f).hom = (W.map f).hom.prodMap (V.map f).hom := rfl
 
+/-- First projection from the pointwise product. -/
+@[expose, simps! app_hom]
+def prodFunctorFst : W.prodFunctor V ⟶ W where
+  app X := ofHom (LinearMap.fst R (W.obj X) (V.obj X))
+  naturality _ _ _ := rfl
+
+/-- Second projection from the pointwise product. -/
+@[expose, simps! app_hom]
+def prodFunctorSnd : W.prodFunctor V ⟶ V where
+  app X := ofHom (LinearMap.snd R (W.obj X) (V.obj X))
+  naturality _ _ _ := rfl
+
+/-- The concrete product represents the binary product in the functor category. -/
+noncomputable def prodFunctorIsLimit :
+    IsLimit (BinaryFan.mk (W.prodFunctorFst V) (W.prodFunctorSnd V)) := by
+  refine evaluationJointlyReflectsLimits _ fun X ↦ ?_
+  refine (isLimitMapConeBinaryFanEquiv _ _ _).symm ?_
+  exact IsLimit.ofIsoLimit (binaryProductLimitCone (W.obj X) (V.obj X)).isLimit
+    (BinaryFan.ext (Iso.refl _) (Category.id_comp _).symm (Category.id_comp _).symm)
+
 end CategoryTheory.Functor
 
 namespace ModuleCat
@@ -57,6 +81,19 @@ def piFunctor : C ⥤ ModuleCat.{u} R where
 
 @[simp] theorem piFunctor_map_hom {X Y : C} (f : X ⟶ Y) :
     ((piFunctor M).map f).hom = piMap fun i ↦ ((M i).map f).hom := rfl
+
+/-- The projection onto a member of the pointwise family. -/
+@[expose, simps! app_hom]
+def piFunctorπ (i : ι) : piFunctor M ⟶ M i where
+  app X := ofHom (LinearMap.proj i : (∀ j, (M j).obj X) →ₗ[R] (M i).obj X)
+  naturality _ _ _ := rfl
+
+/-- The concrete family product is limiting, including for an empty family. -/
+noncomputable def piFunctorIsLimit :
+    IsLimit (Fan.mk (piFunctor M) (piFunctorπ M)) := by
+  refine evaluationJointlyReflectsLimits _ fun X ↦ ?_
+  refine (isLimitMapConeFanMkEquiv _ _ _).symm ?_
+  exact productConeIsLimit (fun i ↦ (M i).obj X)
 
 section
 

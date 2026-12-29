@@ -69,9 +69,7 @@ theorem commonIsoLocus_edgeComparison_iff_range_eq_comap
     (hX : commonIsoLocus (edgeComparison e L) X) :
     commonIsoLocus (edgeComparison e L) Y ↔
       ∀ j, range (i.app (a j)).hom = (range (i.app (b j)).hom).comap (X.map (e j)).hom := by
-  refine ⟨fun hY j ↦ ?_, commonIsoLocus_edgeComparison_of_range_eq_comap e L i hX⟩
-  simp only [commonIsoLocus_iff, edgeComparison_app] at hX hY
-  apply (CommSq.mk (i.naturality (e j))).isPullback_iff_range_eq_comap.mp
-  apply IsPullback.of_map (L j) (i.naturality (e j))
-  exact IsPullback.of_horiz_isIso (CommSq.map (L j) ⟨i.naturality (e j)⟩)
+  rw [commonIsoLocus_edgeComparison_iff_isPullback e L i hX]
+  exact forall_congr' fun j ↦ (CommSq.mk (i.naturality (e j))).isPullback_iff_range_eq_comap
+
 end CategoryTheory.NatTrans

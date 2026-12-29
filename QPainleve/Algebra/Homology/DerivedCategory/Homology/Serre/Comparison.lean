@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.Comparison
 public import QPainleve.CategoryTheory.NatTrans.Serre
-public import QPainleve.Algebra.Homology.DerivedCategory.Homology.SerreClass
+public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Serre.Class
 
 /-!
 # Exact comparisons modulo Serre classes

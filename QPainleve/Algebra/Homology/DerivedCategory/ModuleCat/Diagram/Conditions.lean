@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Defects
-public import QPainleve.Algebra.Homology.DerivedCategory.Homology.SerreComparison
+public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Serre.Comparison
 
 /-! # Gluing and edge cones of a derived diagram -/
 

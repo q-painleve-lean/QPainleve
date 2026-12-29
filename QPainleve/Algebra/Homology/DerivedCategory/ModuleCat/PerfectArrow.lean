@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.Homology.SerreClass
+public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Serre.Class
 public import QPainleve.Algebra.Category.ModuleCat.SerreClass
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.Semisimple
 

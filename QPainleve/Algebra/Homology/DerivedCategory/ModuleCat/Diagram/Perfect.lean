@@ -32,7 +32,7 @@ local notation "E" => fun i ↦ Functor.map (ev) (e i)
 
 /-- The gluing and edge cones of a bounded diagram over a semisimple ring
 are perfect precisely when every cohomology diagram has finite defects. -/
-theorem homologyIn_finiteDiagramDefects_iff_isPerfect
+theorem homologyIn_finiteDiagramDefects_iff_trW_isPerfect
     (X : DerivedCategory (J ⥤ ModuleCat.{u} R)) (hX : t.bounded X) :
     homologyIn (finiteDiagramDefects p e) X ↔
       ObjectProperty.trW (IsPerfect R) ((Γ).mapDerivedCategory.app X) ∧
@@ -68,7 +68,7 @@ theorem vertexBounded_inf_homologyIn_finiteDiagramDefects_iff [Finite J]
     ObjectProperty.prop_inf_iff]
   apply and_congr_right
   intro hX
-  rw [homologyIn_finiteDiagramDefects_iff_isPerfect p e X hX,
+  rw [homologyIn_finiteDiagramDefects_iff_trW_isPerfect p e X hX,
     NatTrans.homologyIn_commonIsoLocus_eq τ]
   simp only [iInf_apply, iInf_Prop_eq, NatTrans.isoLocus_iff]
 
