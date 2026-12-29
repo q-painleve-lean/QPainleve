@@ -64,14 +64,38 @@ private theorem totalFamilyMap_comp_towerStrongTrans :
   exact ((towerMap A α).fiberFunctorPullbackIso_comp_hom_app (towerCleavage A B)
     (towerCleavage A C) (towerProjection (forget C) (forget A)) (cleavage A) f.as.unop X).symm
 
+theorem totalFamilyMap_comp_totalProjection :
+    totalFamilyMap A α ≫ totalProjection.{u, v, u₁, v₁, u₂, v₂} A C =
+      totalProjection.{u, v, u₁, v₁, u₂, v₂} A B := by
+  rw [totalProjection_eq, totalProjection_eq]
+  erw [← totalFamilyMap_comp_towerStrongTrans.{u, v, u₁, v₁, u₂, v₂} A α]
+  refine StrongTrans.ext (fun i ↦ rfl) fun {i j} f ↦ heq_of_eq ?_
+  apply Iso.ext
+  ext X
+  erw [StrongTrans.comp_naturality_hom_app, StrongTrans.comp_naturality_hom_app,
+    StrongTrans.comp_naturality_hom_app, StrongTrans.comp_naturality_hom_app]
+  erw [Functor.map_comp]
+  exact (Category.assoc _ _ _).symm
+
 /-- Applying the transformation preserves the parameter over the test site. -/
 def totalFamilyMapCompProjectionIso :
     totalFamilyMap A α ≫ totalProjection.{u, v, u₁, v₁, u₂, v₂} A C ≅
-      totalProjection.{u, v, u₁, v₁, u₂, v₂} A B := by
-  rw [totalProjection_eq, totalProjection_eq]
-  refine (α_ _ _ _).symm ≪≫ eqToIso ?_
-  erw [totalFamilyMap_comp_towerStrongTrans.{u, v, u₁, v₁, u₂, v₂}]
-  rfl
+      totalProjection.{u, v, u₁, v₁, u₂, v₂} A B :=
+  eqToIso (totalFamilyMap_comp_totalProjection.{u, v, u₁, v₁, u₂, v₂} A α)
+
+variable (U : LocallyDiscrete Sᵒᵖ) (X : (totalFamily A B).obj U)
+
+@[simp] theorem totalFamilyMapCompProjectionIso_hom_app :
+    ((totalFamilyMapCompProjectionIso.{u, v, u₁, v₁, u₂, v₂} A α).hom.as.app U).toNatTrans.app X =
+      eqToHom (congrArg (fun t ↦ (t.app U).toFunctor.obj X)
+        (totalFamilyMap_comp_totalProjection.{u, v, u₁, v₁, u₂, v₂} A α)) := by
+  rw [totalFamilyMapCompProjectionIso, eqToIso.hom, StrongTrans.eqToHom_as_app, Cat.eqToHom_app]
+
+@[simp] theorem totalFamilyMapCompProjectionIso_inv_app :
+    ((totalFamilyMapCompProjectionIso.{u, v, u₁, v₁, u₂, v₂} A α).inv.as.app U).toNatTrans.app X =
+      eqToHom (congrArg (fun t ↦ (t.app U).toFunctor.obj X)
+        (totalFamilyMap_comp_totalProjection.{u, v, u₁, v₁, u₂, v₂} A α).symm) := by
+  rw [totalFamilyMapCompProjectionIso, eqToIso.inv, StrongTrans.eqToHom_as_app, Cat.eqToHom_app]
 
 end Projection
 

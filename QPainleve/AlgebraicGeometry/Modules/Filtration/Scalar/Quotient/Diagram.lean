@@ -34,11 +34,18 @@ local notation "O" X:arg => LocallyDiscrete.mk (op X)
 local notation "p" X:arg => labelledPropertyAt P X
 
 /-- The orbits of global units in the fibres of a family of labelled modules. -/
-@[expose] def scalarRelation : P.fullsubcategory.FiberRel :=
+def scalarRelation : P.fullsubcategory.FiberRel :=
   Pseudofunctor.FiberRel.scalarOrbit (F := P.fullsubcategory)
     (G := fun i ↦ Γ(S.obj i.as.unop, ⊤)ˣ)
     (fun i ↦ labelledScalarAction (p i.as.unop))
     fun f ↦ exists_map_labelledScalarAction P f.as.unop
+
+@[simp] theorem scalarRelation_rel (i : LocallyDiscrete Cᵒᵖ) :
+    (scalarRelation P).rel i = (labelledScalarAction (p i.as.unop)).scalarOrbit := by
+  exact Pseudofunctor.FiberRel.scalarOrbit_rel (F := P.fullsubcategory)
+    (G := fun j ↦ Γ(S.obj j.as.unop, ⊤)ˣ)
+    (fun j ↦ labelledScalarAction (p j.as.unop))
+    (fun f ↦ exists_map_labelledScalarAction P f.as.unop) i
 
 /-- Quotient prior to any sheafification or stackification. -/
 abbrev scalarDiagram := (scalarRelation P).quotient
@@ -46,6 +53,14 @@ abbrev scalarDiagram := (scalarRelation P).quotient
 /-- The quotient projection over the entire base. -/
 abbrev scalarDiagramProjection : P.fullsubcategory ⟶ scalarDiagram P :=
   (scalarRelation P).projection
+
+/-- Over each object of the diagram the projection kills precisely the scalar subgroup. -/
+theorem ker_scalarDiagramProjection_app_mapAut (X : C) (V : P.fullsubcategory.obj (O X)) :
+    (((scalarDiagramProjection P).app (O X)).toFunctor.mapAut V).ker =
+      (show Γ(S.obj X, ⊤)ˣ →* Aut V from labelledScalars (p X) V).range := by
+  change ((Quotient.functor ((scalarRelation P).rel (O X))).mapAut V).ker = _
+  rw [scalarRelation_rel]
+  exact ker_scalarProjection_mapAut (p X) V
 
 /-- Killing global units supplies the relation proof for the explicit lift. -/
 theorem respects_scalarRelation_iff {D : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat}

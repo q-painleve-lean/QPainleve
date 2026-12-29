@@ -17,7 +17,7 @@ labelled modules are quotiented. Objects and their labels are unchanged.
 
 public noncomputable section
 
-open CategoryTheory AlgebraicGeometry QPainleve.ScalarAction
+open CategoryTheory AlgebraicGeometry MonoidHom
 
 universe u
 
@@ -46,11 +46,7 @@ theorem scalarProjection_map_eq_iff {V W : P.FullSubcategory} (f k : V ⟶ W) :
 
 theorem ker_scalarProjection_mapAut (V : P.FullSubcategory) :
     ((scalarProjection P).mapAut V).ker = (labelledScalars P V).range := by
-  rw [scalarProjection, ker_mapAut_scalarOrbit]
-  ext g
-  rw [mem_scalarSubgroup_iff]
-  exact exists_congr fun u ↦ by
-    rw [labelledScalarAction_hom_app]
-    exact ⟨fun h ↦ Aut.ext (Iso.ext h), fun h ↦ congrArg (fun z ↦ (Aut.asIso z).hom) h⟩
+  rw [scalarProjection, ker_mapAut_scalarOrbit, scalarSubgroup_def,
+    evaluation_mapAut_comp_labelledScalarAction]
 
 end AlgebraicGeometry.Scheme.Modules

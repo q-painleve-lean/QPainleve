@@ -7,7 +7,6 @@ module
 
 public import Mathlib.CategoryTheory.Quotient
 import TauCeti.CategoryTheory.EpiMono
-import Mathlib.GroupTheory.GroupAction.Defs
 public import QPainleve.CategoryTheory.Functor.MapIso
 public import Mathlib.GroupTheory.QuotientGroup.Basic
 
@@ -17,7 +16,7 @@ public noncomputable section
 
 open CategoryTheory CategoryTheory.Quotient
 
-namespace QPainleve.ScalarAction
+namespace MonoidHom
 
 variable {C D G : Type*} [Category* C] [Category* D] [Group G]
     (s : G →* Aut (𝟭 C))
@@ -117,6 +116,9 @@ instance : (Q).ReflectsIsomorphisms where
 def scalarSubgroup (X : C) : Subgroup (Aut X) :=
   ((((evaluation C C).obj X).mapAut (𝟭 C)).comp s).range
 
+theorem scalarSubgroup_def (X : C) :
+    s.scalarSubgroup X = ((((evaluation C C).obj X).mapAut (𝟭 C)).comp s).range := (rfl)
+
 local notation "H" X:arg => scalarSubgroup s X
 
 theorem mem_scalarSubgroup_iff {X : C} (z : Aut X) :
@@ -148,4 +150,4 @@ def scalarOrbitAutEquiv (X : C) : (Aut X ⧸ (H X)) ≃* Aut ((Q).obj X) :=
     (scalarOrbitAutEquiv s X).symm ((Q).mapAut X g) = QuotientGroup.mk g :=
   (scalarOrbitAutEquiv s X).symm_apply_apply (QuotientGroup.mk g)
 
-end QPainleve.ScalarAction
+end MonoidHom

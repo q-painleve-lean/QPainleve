@@ -92,4 +92,9 @@ def labelledScalarAction : Γ(Y, ⊤)ˣ →* Aut (𝟭 P.FullSubcategory) where
 @[simp] theorem labelledScalarAction_inv_app (u : Γ(Y, ⊤)ˣ) (V : P.FullSubcategory) :
     (labelledScalarAction P u).asIso.inv.app V = (labelledScalars P V u).asIso.inv := by rfl
 
+@[simp] theorem evaluation_mapAut_comp_labelledScalarAction (V : P.FullSubcategory) :
+    (((CategoryTheory.evaluation _ _).obj V).mapAut (𝟭 P.FullSubcategory)).comp
+      (labelledScalarAction P) =
+      labelledScalars P V := by rfl
+
 end AlgebraicGeometry.Scheme.Modules

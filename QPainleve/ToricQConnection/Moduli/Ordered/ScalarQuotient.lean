@@ -77,11 +77,4 @@ abbrev stableFamilyScalarProjectionCompIso :
       stableScalarFamilyProjection k o v d roots s r ≅ stableProjection k o v d roots s r :=
   totalFamilyMapCompProjectionIso.{1, 0, 2, 1, 1, 0} Ω π
 
-local notation "O" X:arg => LocallyDiscrete.mk (op X)
-
-/-- The projection on a single configuration is the ordinary quotient by
-its global units. In particular `ker_scalarProjection_mapAut` computes its kernel. -/
-theorem stableScalarProjection_app (X : ∫ᶜ Ω) :
-    ((π).app (O X)).toFunctor = scalarProjection (labelledPropertyAt (P) X) := by rfl
-
 end QPainleve.ToricQConnection.configurationStack

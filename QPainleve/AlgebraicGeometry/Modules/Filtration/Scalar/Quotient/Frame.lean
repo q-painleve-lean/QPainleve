@@ -20,7 +20,7 @@ selected window is trivializable on this base.
 
 public noncomputable section
 
-open CategoryTheory AlgebraicGeometry QPainleve.ScalarAction
+open CategoryTheory AlgebraicGeometry MonoidHom
 open CategoryTheory.Mod.Labelled.Restricted
 open TauCeti.AlgebraicGeometry
 

@@ -20,12 +20,10 @@ public section
 
 open CategoryTheory CategoryTheory.CostructuredArrow
 
-namespace QPainleve.ScalarAction
+namespace MonoidHom
 
 variable {C D G : Type*} [Category* C] [Category* D] [Group G]
-    (s : G →* Aut (𝟭 C)) (F : C ⥤ D) (L : D) (hi : ∀ (X : C) (b : F.obj X ⟶ L), IsIso b)
-
-include hi
+    (s : G →* Aut (𝟭 C)) (F : C ⥤ D) (L : D)
 
 local notation "R" => scalarOrbit s
 local notation "Q" => Quotient.functor (R)
@@ -35,13 +33,14 @@ local notation "a" g:arg X:arg => NatTrans.app (Iso.hom (Aut.asIso (s g))) X
 /-- Transitivity allows any quotient morphism to be represented by one
 respecting the two given identifications. -/
 theorem full_proj_scalarOrbit
+    (hi : ∀ (X : C) (b : F.obj X ⟶ L), IsSplitEpi b)
     (h : ∀ {X Y}, (F.obj Y ⟶ L) → ∀ (f : X ⟶ Y) (e : F.obj X ⟶ F.obj Y),
       ∃ g, F.map (f ≫ a g Y) = e) :
     (π).Full where
   map_surjective {Z W} k := by
     obtain ⟨f, rfl⟩ := (Q).map_surjective (X := Z.left) (Y := W.left) k
     have := hi _ W.hom
-    obtain ⟨g, hg⟩ := h W.hom f (Z.hom ≫ inv W.hom)
+    obtain ⟨g, hg⟩ := h W.hom f (Z.hom ≫ section_ W.hom)
     exact ⟨homMk (f ≫ a g W.left) (by rw [hg]; simp),
       (CategoryTheory.Quotient.sound (r := R) (f₁ := f) (f₂ := f ≫ a g W.left)
         ((scalarOrbit_iff _ _ _).mpr ⟨g, rfl⟩)).symm⟩
@@ -49,6 +48,7 @@ theorem full_proj_scalarOrbit
 /-- Faithfulness only requires uniqueness of the normalized arrow in its orbit.
 The scalar producing that arrow need not be unique. -/
 theorem faithful_proj_scalarOrbit
+    (hi : ∀ (X : C) (b : F.obj X ⟶ L), Mono b)
     (h : ∀ {X Y}, (F.obj Y ⟶ L) → ∀ (f : X ⟶ Y) (g : G),
       F.map (f ≫ a g Y) = F.map f → f ≫ a g Y = f) :
     (π).Faithful where
@@ -61,7 +61,8 @@ theorem faithful_proj_scalarOrbit
 
 /-- The essential image detects existence of a frame, without choosing one
 for every object. -/
-theorem mem_essImage_proj_scalarOrbit_iff (X : C) :
+theorem mem_essImage_proj_scalarOrbit_iff
+    (hi : ∀ (X : C) (b : F.obj X ⟶ L), IsIso b) (X : C) :
     (π).essImage ((Q).obj X) ↔ Nonempty (F.obj X ≅ L) := by
   constructor
   · rintro ⟨Z, ⟨e⟩⟩
@@ -71,4 +72,4 @@ theorem mem_essImage_proj_scalarOrbit_iff (X : C) :
   · rintro ⟨e⟩
     exact ⟨CostructuredArrow.mk e.hom, ⟨Iso.refl _⟩⟩
 
-end QPainleve.ScalarAction
+end MonoidHom
