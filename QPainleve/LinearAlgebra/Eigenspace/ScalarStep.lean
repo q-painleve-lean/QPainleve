@@ -34,8 +34,9 @@ theorem le_sup_maxGenEigenspace_of_scalar (hQ : Q ≤ Q.map D ⊔ E)
   obtain ⟨k, hk⟩ := hn
   intro x hx
   apply Q.mem_sup_maxGenEigenspace_of_pow_mem hQ (k := k)
+  have hs := T.sub_smul_mem_of_scalar ha μ
   simpa only [hk, zero_smul, sub_zero] using
-    (D).pow_sub_smul_mem_of_scalar h (T.sub_smul_mem_of_scalar ha μ) k hx
+    (D).pow_sub_smul_mem_of_scalar ((D).le_comap_of_scalar h (a - μ) hs) hs k hx
 
 /-- A unit difference forces the two intersections to agree. -/
 theorem inf_genEigenspace_eq_of_scalar (n : ℕ∞) (hu : IsUnit (a - μ)) :
@@ -44,7 +45,8 @@ theorem inf_genEigenspace_eq_of_scalar (n : ℕ∞) (hu : IsUnit (a - μ)) :
   rintro x ⟨hx, hx'⟩
   obtain ⟨k, -, hk⟩ := mem_genEigenspace.mp hx'
   rw [LinearMap.mem_ker] at hk
-  have ht := (D).pow_sub_smul_mem_of_scalar h (T.sub_smul_mem_of_scalar ha μ) k hx
+  have hs := T.sub_smul_mem_of_scalar ha μ
+  have ht := (D).pow_sub_smul_mem_of_scalar ((D).le_comap_of_scalar h (a - μ) hs) hs k hx
   rwa [hk, zero_sub, neg_mem_iff, smul_mem_iff_of_isUnit _ (hu.pow k)] at ht
 
 /-- Surjectivity modulo the generalized eigenspace propagates up a

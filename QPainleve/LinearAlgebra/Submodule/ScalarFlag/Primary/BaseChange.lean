@@ -85,17 +85,11 @@ theorem IsScalarFlag.primary_baseChange (H : IsScalarFlag T c d Q P F)
       (fun k ↦ (F k).baseChange S ⊓
         maxGenEigenspace (T.baseChange S) (algebraMap R S μ)) := by
   have A := H.inf_maxGenEigenspace p hl hn hu
-  have H' : IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i))
-      (fun i ↦ if p i then d i else 0)
-      ((Q ⊓ T.maxGenEigenspace μ).baseChange S) ((P ⊓ T.maxGenEigenspace μ).baseChange S)
-      (fun k ↦ (F k ⊓ T.maxGenEigenspace μ).baseChange S) := by
-    by_cases h : ∃ i, p i ∧ d i ≠ 0
-    · exact A.baseChange S (hp h)
-    refine A.baseChange_of_rank_eq_zero S ?_
-    intro i
-    split
-    · exact not_not.mp fun hd ↦ h ⟨i, by assumption, hd⟩
-    · rfl
+  have H' := A.baseChange S (by
+    rintro ⟨i, hi⟩
+    split at hi
+    · exact hp ⟨i, by assumption, hi⟩
+    · exact (hi rfl).elim)
   have hd (i : Fin n) := (em (p i)).imp (hn i) (hu i)
   have hbc (k : Fin (n + 1)) := QPainleve.baseChange_inf_primary S μ he H.first H.monotone
     H.scalar k (fun t _ ↦ hd t) (by

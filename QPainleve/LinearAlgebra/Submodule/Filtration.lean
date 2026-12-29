@@ -13,16 +13,16 @@ public section
 
 namespace Module.End
 
-/-- Scalar action modulo a lower step is compatible with powers. -/
+/-- Scalar action on an invariant submodule modulo any error submodule respects powers. -/
 theorem pow_sub_smul_mem_of_scalar {R M : Type*} [Semiring R] [AddCommGroup M]
-    [Module R M] {Q P : Submodule R M} (T : Module.End R M) (h : Q ≤ P)
+    [Module R M] {Q P : Submodule R M} (T : Module.End R M) (hP : P ≤ P.comap T)
     {a : R} (ha : ∀ x ∈ P, T x - a • x ∈ Q) (k : ℕ) {x : M} (hx : x ∈ P) :
     (T ^ k) x - a ^ k • x ∈ Q := by
   induction k generalizing x with
   | zero => simp
   | succ k ih =>
     rw [pow_succ, mul_apply_eq_comp, pow_succ, mul_smul]
-    have ht : T x ∈ P := T.le_comap_of_scalar h a ha hx
+    have ht : T x ∈ P := hP hx
     simpa only [smul_sub, sub_add_sub_cancel] using
       Q.add_mem (ih ht) (Q.smul_mem (a ^ k) (ha x hx))
 

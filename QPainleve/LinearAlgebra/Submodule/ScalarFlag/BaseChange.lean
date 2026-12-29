@@ -26,16 +26,27 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
     {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ} {Q P : Submodule R M}
     (S : Type*) [CommRing S] [Algebra R S]
 
-/-- Extend an entire scalar flag by taking the images of the stages. -/
+open scoped TensorProduct
+
+/-- Extend a scalar flag by taking the images of its stages. Injectivity on
+the upper endpoint is needed only if some step has nonzero rank. -/
 theorem baseChange {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q P F)
-    (hp : Function.Injective (P.subtype.lTensor S)) :
+    (hp : (∃ i, d i ≠ 0) → Function.Injective (P.subtype.lTensor S)) :
     IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i)) d
       (Q.baseChange S) (P.baseChange S) (fun j ↦ (F j).baseChange S) := by
-  have hi (j : Fin (n + 1)) : Function.Injective ((F j).subtype.lTensor S) := by
-    rw [← subtype_comp_inclusion _ _ (H.mem_Icc j).2, LinearMap.lTensor_comp]
-    exact hp.comp ((H.isPure_inclusion j).lTensor_injective S)
-  let e (i : Fin n) := baseChangeSubquotientEquiv (hi i.succ)
-    (Or.inl (H.monotone (Fin.castSucc_le_succ i)))
+  let e (i : Fin n) : S ⊗[R] (F i.succ).Subquotient (F i.castSucc) ≃ₗ[S]
+      ((F i.succ).baseChange S).Subquotient ((F i.castSucc).baseChange S) := by
+    by_cases hd : d i = 0
+    · have h := (H.eq_of_rank_eq_zero hd).le
+      have : Subsingleton ((F i.succ).Subquotient (F i.castSucc)) :=
+        Subquotient.subsingleton_iff.mpr h
+      have : Subsingleton (((F i.succ).baseChange S).Subquotient ((F i.castSucc).baseChange S)) :=
+        Subquotient.subsingleton_iff.mpr (baseChange_mono S h)
+      exact LinearEquiv.ofSubsingleton _ _
+    have hi : Function.Injective ((F i.succ).subtype.lTensor S) := by
+      rw [← subtype_comp_inclusion _ _ (H.mem_Icc i.succ).2, LinearMap.lTensor_comp]
+      exact (hp ⟨i, hd⟩).comp ((H.isPure_inclusion i.succ).lTensor_injective S)
+    exact baseChangeSubquotientEquiv hi (Or.inl (H.monotone (Fin.castSucc_le_succ i)))
   refine ⟨congrArg _ H.first, congrArg _ H.last, fun _ _ h ↦ baseChange_mono S (H.monotone h),
     ?_, ?_, ?_, ?_⟩
   · intro i
@@ -50,26 +61,6 @@ theorem baseChange {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q
     rw [← Module.rankAtStalk_eq_of_equiv (e i), Module.rankAtStalk_baseChange]
     exact H.rank i _
   · exact fun i x hx ↦ baseChange_apply_sub_smul_mem S (c i) (H.scalar i) hx
-
-/-- A flag with only rank-zero steps stays stationary over any scalar extension.
-The upper endpoint need not remain embedded. -/
-theorem baseChange_of_rank_eq_zero {F : Fin (n + 1) → Submodule R M}
-    (H : IsScalarFlag T c d Q P F) (hd : ∀ i, d i = 0) :
-    IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i)) d
-      (Q.baseChange S) (P.baseChange S) (fun j ↦ (F j).baseChange S) := by
-  have he (i : Fin n) :
-      Subsingleton (((F i.succ).baseChange S).Subquotient ((F i.castSucc).baseChange S)) :=
-    Subquotient.subsingleton_iff.mpr (baseChange_mono S (H.eq_of_rank_eq_zero (hd i)).le)
-  refine ⟨congrArg _ H.first, congrArg _ H.last, fun _ _ h ↦ baseChange_mono S (H.monotone h),
-    fun i ↦ ?_, fun i ↦ ?_, fun i q ↦ ?_, fun i _ hx ↦
-      baseChange_apply_sub_smul_mem S (c i) (H.scalar i) hx⟩
-  · have := he i
-    infer_instance
-  · have := he i
-    infer_instance
-  · have := he i
-    rw [Module.rankAtStalk_eq_zero_of_subsingleton, hd]
-    rfl
 
 open Subquotient
 
@@ -88,6 +79,6 @@ theorem baseChange_subquotient (h : Q ≤ P) (hp : P ≤ P.comap T) (hq : Q ≤ 
         (baseChangeSubquotientEquiv hP (Or.inl h)).toLinearMap) := by
   apply (isScalarFlag_intermediate_iff (baseChange_mono S h) _ _ _ _ _ _).mp
   simp only [← baseChange_intermediate]
-  exact ((isScalarFlag_intermediate_iff h T hp hq c d A).mpr H).baseChange S hP
+  exact ((isScalarFlag_intermediate_iff h T hp hq c d A).mpr H).baseChange S (fun _ ↦ hP)
 
 end Submodule.IsScalarFlag
