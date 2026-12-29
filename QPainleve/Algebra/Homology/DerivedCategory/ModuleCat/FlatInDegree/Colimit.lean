@@ -59,12 +59,12 @@ theorem of_isColimit [UnivLE.{v, u}] (hc : IsColimit c)
   exact Module.Flat.of_isColimit_of_cofinally_flat (homologyColimit hc d)
     fun j ↦ ⟨j, ⟨𝟙 j⟩, (h j).flat_homology⟩
 
-/-- Every leg to a filtered colimit has flat cofiber in degree `d` if all
-transition maps do. For a fixed stage `j`, take the colimit of the mapping
-cones indexed by the arrows out of `j`. The forgetful functor on this index
-category is final. No concentration of the endpoints is needed. -/
-theorem trW_ι_of_isColimit [UnivLE.{max v v', u}] (hc : IsColimit c)
-    (ht : ∀ ⦃j k⦄ (f : j ⟶ k), (flatInDegree R d).trW (Q.map (D.map f))) (j : J) :
+/-- The leg from `j` to a filtered colimit has flat cofiber in degree `d` if the
+transitions out of `j` do. Take the colimit of the mapping cones indexed by these
+arrows. The forgetful functor on this index category is final. No concentration
+of the endpoints is needed. -/
+theorem trW_ι_of_isColimit [UnivLE.{max v v', u}] (hc : IsColimit c) (j : J)
+    (ht : ∀ ⦃k⦄ (f : j ⟶ k), (flatInDegree R d).trW (Q.map (D.map f))) :
     (flatInDegree R d).trW (Q.map (c.ι.app j)) := by
   let τ : (Functor.const (Under j)).obj (D.obj j) ⟶ Under.forget j ⋙ D :=
     { app k := D.map k.hom
@@ -90,26 +90,26 @@ end Filtered
 section Sequence
 
 variable {D : ℕ ⥤ CochainComplex (ModuleCat.{u} R) ℤ} {c : Cocone D}
-  (hc : IsColimit c)
+
+/-- If each successor map in `[j, k)` has flat cofiber in degree `d`, so does
+the transition from `j` to `k`. -/
+theorem trW_map_of_succ {j k : ℕ} (f : j ⟶ k)
+    (ht : ∀ m, j ≤ m → m < k →
+      (flatInDegree R d).trW (Q.map (D.map (homOfLE (Nat.le_succ m))))) :
+    (flatInDegree R d).trW (Q.map (D.map f)) :=
+  Functor.map_homOfLE_op_mem (F := (D ⋙ Q).op) (flatInDegree R d).trW.op (leOfHom f) ht
+
+variable (hc : IsColimit c)
   (ht : ∀ j, (flatInDegree R d).trW (Q.map (D.map (homOfLE (Nat.le_succ j)))))
 
-include ht
-
-/-- Elementary extensions along a sequence give an extension of the same kind
-between any two comparable stages. -/
-theorem trW_map_of_succ {j k : ℕ} (f : j ⟶ k) :
-    (flatInDegree R d).trW (Q.map (D.map f)) :=
-  Functor.map_homOfLE_op_mem (F := (D ⋙ Q).op) (flatInDegree R d).trW.op (leOfHom f)
-    (fun m _ _ ↦ ht m)
-
-include hc
+include hc ht
 
 /-- A sequence starting from a flat module and adding flat layers in the
 same degree has colimit a flat module in that degree. -/
 theorem of_isColimit_of_succ (h₀ : flatInDegree R d (Q.obj (D.obj 0))) :
     flatInDegree R d (Q.obj c.pt) :=
   of_isColimit (R := R) (D := D) hc fun j ↦
-    of_source (trW_map_of_succ ht (homOfLE (Nat.zero_le j))) h₀
+    of_source (trW_map_of_succ (homOfLE (Nat.zero_le j)) (fun m _ _ ↦ ht m)) h₀
 
 /-- Descent from a flat colimit along elementary extensions only needs the
 vanishing of the following degree at the initial stage. -/
@@ -117,8 +117,9 @@ theorem stages_of_isColimit_of_succ (hlim : flatInDegree R d (Q.obj c.pt))
     (h₀ : IsZero ((H (d + 1)).obj (Q.obj (D.obj 0)))) (j : ℕ) :
     flatInDegree R d (Q.obj (D.obj j)) ∧ ((H d).map (Q.map (c.ι.app j))).hom.IsPure ∧
       (flatInDegree R d).trW (Q.map (c.ι.app j)) := by
-  have hl := trW_ι_of_isColimit hc (fun _ _ f ↦ trW_map_of_succ ht f) j
-  have := epi_homologyMap (trW_map_of_succ ht (homOfLE (Nat.zero_le j))) (d + 1) (by lia)
+  have hl := trW_ι_of_isColimit hc j fun _ f ↦ trW_map_of_succ f (fun m _ _ ↦ ht m)
+  have := epi_homologyMap
+    (trW_map_of_succ (homOfLE (Nat.zero_le j)) (fun m _ _ ↦ ht m)) (d + 1) (by lia)
   have hz := IsZero.of_epi ((H (d + 1)).map (Q.map (D.map (homOfLE (Nat.zero_le j))))) h₀
   exact ⟨of_target hl hlim hz, isPure_homologyMap hl hz, hl⟩
 
