@@ -5,9 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Ext.PointLift
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Image.TwoExtension
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Point.Extension
+public import QPainleve.AlgebraicGeometry.Modules.Restriction.Ext
+import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Stalk
+import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ZeroLocus
 
 /-!
@@ -16,10 +18,9 @@ import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ZeroLocus
 In §5.7 of the toric q-connection roadmap the two-extension comes from
 coevaluation at the point, and the map to the structure sheaf cuts out
 a member of the anticanonical pencil. Here the input is any nonzero
-two-extension and an arbitrary line bundle on a locally Noetherian scheme.
+two-extension and an arbitrary line bundle on a scheme.
 
-A section lifts precisely when it vanishes at the point. In depth at least
-two this lift is unique. For a regular section, the fibre of the lift is a
+For a regular section, the fibre of the lift is a
 nonsplit extension of the point by the structure sheaf of the entire zero
 scheme. Both the sheaf and its distinguished section detect the full ideal.
 -/
@@ -48,7 +49,7 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
 
 include hδ hA
 
-variable [IsLocallyNoetherian X] [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X L]
+variable [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X L]
   (hx : IsClosed ({x} : Set X))
   (hd : 2 ≤ depth (ModuleCat.of (X.presheaf.stalk x) (X.presheaf.stalk x)))
 
@@ -66,7 +67,8 @@ theorem exists_shortExact_annihilator_eq_imageIdealSheaf_of_comp_eq_shift_map
       (w : f ≫ g = 0) (h : (ShortComplex.mk f g w).ShortExact),
       (singleFunctor X.Modules 0).map (s.imageIdealSheaf.toPushforwardSubscheme ≫ f) ≫ e.hom = u ∧
       e.hom ≫ π ≫ p = (singleFunctor X.Modules 0).map g ∧
-      h.extClass.comp s.shortExact_toPushforwardSubscheme_imageIdealSheaf.extClass
+      h.extClass.comp
+        s.shortExact_toPushforwardSubscheme_imageIdealSheaf.extClass
         (show 1 + 1 = 2 from rfl) = -δ ∧
       (¬ ∃ j, j ≫ g = 𝟙 _) ∧
       (∃ (hqc : M.IsQuasicoherent)
@@ -76,11 +78,20 @@ theorem exists_shortExact_annihilator_eq_imageIdealSheaf_of_comp_eq_shift_map
         (f.app U (s.imageIdealSheaf.toPushforwardSubscheme.app U (1 : Γ(X, U)))) =
           s.imageIdealSheaf.sections U := by
   obtain ⟨M, e, f, g, w, h, h₁, h₂, hc, hns, hv⟩ :=
-    exists_shortExact_torsionOf_eq_of_comp_eq_shift_map hδ hA s hG ha
-  have hp := (exists_comp_eq_shift_map_iff_mem_support_imageIdealSheaf
-    (nonempty_linearEquiv_stalk_of_isInvertible L x).some hx hδ hA s).mp ⟨a, ha⟩
+    exists_shortExact_torsionOf_eq_of_comp_eq_shift_map (δ := δ) hA s hG ha
+  have hp : x ∈ s.imageIdealSheaf.support := by
+    by_contra hn
+    have hs : s.imageIdealSheaf.pushforwardSubscheme.stalkSupport ⊆ s.imageIdealSheaf.support :=
+      fun _ hy ↦ s.imageIdealSheaf.nontrivial_stalk_pushforwardSubscheme_iff.mp
+        (mem_stalkSupport.mp hy)
+    have := subsingleton_ext_of_disjoint_stalkSupport_closure (skyscraperResidueField x)
+      s.imageIdealSheaf.pushforwardSubscheme (by
+        rw [stalkSupport_skyscraperResidueField, hx.closure_eq, Set.disjoint_singleton_left]
+        exact fun h ↦ hn (closure_minimal hs s.imageIdealSheaf.support.isClosed h)) 1
+    rw [Subsingleton.elim h.extClass 0, Ext.zero_comp] at hc
+    exact hδ (neg_eq_zero.mp hc.symm)
   have hI := InvertibleSheaf.isEffectiveCartier_imageIdealSheaf ⟨L, inferInstance⟩ s
-  refine ⟨M, e, f, g, w, h, h₁, h₂, hc, hns, ?_, hv⟩
+  refine ⟨M, e, f, g, w, h, h₁, h₂, hc, hns hδ, ?_, hv⟩
   exact hI.exists_annihilator_eq_of_skyscraper_extension
     (L := ⟨Modules.unit _, inferInstance⟩) hp hx hd h (Iso.refl _) (Iso.refl _)
 

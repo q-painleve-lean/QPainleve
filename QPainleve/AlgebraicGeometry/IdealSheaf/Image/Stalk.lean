@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk.Inclusion
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Image.Basic
 import TauCeti.Algebra.Module.Equiv.SpanSingleton
 

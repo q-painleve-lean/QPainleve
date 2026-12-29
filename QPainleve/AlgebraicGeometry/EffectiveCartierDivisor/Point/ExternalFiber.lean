@@ -5,6 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Ext.PointLift.Basic
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Pencil
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Pencil
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Point.Pencil
 
@@ -25,7 +27,7 @@ variable {X : Scheme.{u}} [IsLocallyNoetherian X] [IsIntegral X] {I : X.IdealShe
 /-- A fixed complementary section determines the unique member through each
 interior rational point of depth at least two, together with the point extension
 and its scheme-theoretic annihilator. -/
-theorem existsUnique_annihilator_eq_imageIdealSheaf_of_sup_eq_top
+theorem existsUnique_mem_support_imageIdealSheaf_sub_smul_of_sup_eq_top
     (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
     (hI : I.IsEffectiveCartier) (hne : I ≠ ⊤)
     (s : I.sheaf ⟶ Modules.unit X) (hs : s.imageIdealSheaf ⊔ I = ⊤) :
@@ -108,6 +110,6 @@ theorem exists_pencil_annihilator_eq_imageIdealSheaf
               (f.app U (t.imageIdealSheaf.toPushforwardSubscheme.app U (1 : Γ(X, U)))) =
                 t.imageIdealSheaf.sections U := by
   obtain ⟨s, hs⟩ := hI.exists_imageIdealSheaf_sup_eq_top hvan hn
-  exact ⟨s, hs, hI.existsUnique_annihilator_eq_imageIdealSheaf_of_sup_eq_top R hne s hs⟩
+  exact ⟨s, hs, hI.existsUnique_mem_support_imageIdealSheaf_sub_smul_of_sup_eq_top R hne s hs⟩
 
 end AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier

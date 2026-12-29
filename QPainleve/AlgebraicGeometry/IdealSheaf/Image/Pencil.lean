@@ -8,6 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Stalk
 public import QPainleve.AlgebraicGeometry.Modules.Stalk.Scalar
 
+import TauCeti.CategoryTheory.Linear.Endomorphism
+
 /-! # The unique member of a pencil through a rational point -/
 
 public section
@@ -47,7 +49,7 @@ variable {R : Type*}
 
 /-- The common zero scheme of two sections is unchanged by subtracting
 a multiple of one from the other. The source may have arbitrary rank. -/
-theorem imageIdealSheaf_sub_smul_sup [Semiring R] [Linear R X.Modules] [M.IsQuasicoherent]
+@[simp] theorem imageIdealSheaf_sub_smul_sup [Semiring R] [Linear R X.Modules] [M.IsQuasicoherent]
     (s b : M ⟶ Modules.unit X) (c : R) :
     (s - c • b).imageIdealSheaf ⊔ b.imageIdealSheaf =
       s.imageIdealSheaf ⊔ b.imageIdealSheaf := by
@@ -70,22 +72,12 @@ theorem imageIdealSheaf_sub_smul_sup_sub_smul [Ring R] [Linear R X.Modules]
     (s b : M ⟶ Modules.unit X) {c d : R} (h : IsUnit (d - c)) :
     (s - c • b).imageIdealSheaf ⊔ (s - d • b).imageIdealSheaf =
       s.imageIdealSheaf ⊔ b.imageIdealSheaf := by
-  rw [← imageIdealSheaf_sub_smul_sup s b d]
-  apply eq_of_forall_ge_iff
-  intro I
-  rw [sup_comm (s - d • b).imageIdealSheaf]
-  simp only [sup_le_iff, imageIdealSheaf_le_iff]
-  constructor
-  · rintro ⟨⟨f, hf⟩, g, hg⟩
-    refine ⟨⟨(↑(h.unit⁻¹) : R) • (f - g), ?_⟩, g, hg⟩
-    erw [Linear.smul_comp, Preadditive.sub_comp, hf, hg]
-    change (↑(h.unit⁻¹) : R) • ((s - c • b) - (s - d • b)) = b
-    rw [sub_sub_sub_cancel_left,
-      ← sub_smul, smul_smul, h.val_inv_mul, one_smul]
-  · rintro ⟨⟨f, hf⟩, g, hg⟩
-    refine ⟨⟨g + (d - c) • f, ?_⟩, g, hg⟩
-    erw [Preadditive.add_comp, Linear.smul_comp, hf, hg]
-    change s - d • b + (d - c) • b = s - c • b
-    rw [sub_smul, sub_add_sub_cancel]
+  have : IsIso ((d - c) • 𝟙 M) :=
+    Linear.isIso_of_smul_eq_id (c := (↑(h.unit⁻¹) : R)) (by
+      rw [smul_smul, h.val_inv_mul, one_smul])
+  have he := b.imageIdealSheaf_comp_iso (asIso ((d - c) • 𝟙 M))
+  erw [asIso_hom, Linear.smul_comp, Category.id_comp] at he
+  rw [← imageIdealSheaf_sub_smul_sup (s - c • b) (s - d • b) (1 : R),
+    one_smul, sub_sub_sub_cancel_left, ← sub_smul, he, sup_comm, imageIdealSheaf_sub_smul_sup]
 
 end AlgebraicGeometry.Scheme.Modules.Hom

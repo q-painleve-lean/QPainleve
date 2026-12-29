@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.MovingBaseIdeal
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Order
-import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
+import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 
 /-!

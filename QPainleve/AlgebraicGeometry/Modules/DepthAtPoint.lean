@@ -21,7 +21,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X : Scheme.{u}}
 
 /-- A line bundle has the depth of the local ring at every point. -/
-theorem stalkDepth_eq_depth_of_isInvertible (L : X.Modules)
+@[simp] theorem stalkDepth_eq_depth_of_isInvertible (L : X.Modules)
     [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X L] (x : X) :
     L.stalkDepth x = depth (ModuleCat.of (X.presheaf.stalk x) (X.presheaf.stalk x)) := by
   rw [stalkDepth_def]

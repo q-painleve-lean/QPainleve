@@ -15,7 +15,7 @@ public section
 
 open CategoryTheory CategoryTheory.Abelian
 
-universe u
+universe u v
 
 /-- In the universe of the local ring one can compute depth using the
 residue field without a change of universe. -/
@@ -28,9 +28,9 @@ theorem IsLocalRing.depth_eq_depth_residueField {R : Type u} [CommRing R] [IsLoc
 /-- A noninvertible map between free modules of rank one over a local ring kills Ext
 from any module over the residue field in every degree. -/
 theorem CategoryTheory.Abelian.Ext.comp_mk₀_eq_zero_of_not_isIso_of_free_rank_one
-    {R : Type u} [CommRing R] [IsLocalRing R] {P M N : ModuleCat.{u} R}
+    {R : Type u} [CommRing R] [IsLocalRing R] [Small.{v} R] {P M N : ModuleCat.{v} R}
     (e : R ≃ₗ[R] M) (d : R ≃ₗ[R] N) (f : M ⟶ N) (hf : ¬ IsIso f)
-    (hP : IsLocalRing.maximalIdeal R ≤ Module.annihilator R P) {n : ℕ} (a : Ext.{u} P M n) :
+    (hP : IsLocalRing.maximalIdeal R ≤ Module.annihilator R P) {n : ℕ} (a : Ext.{v} P M n) :
     a.comp (Ext.mk₀ f) (add_zero n) = 0 := by
   let g := e.symm.trans d
   obtain ⟨r, hr⟩ := d.surjective (f (e 1))
@@ -46,9 +46,5 @@ theorem CategoryTheory.Abelian.Ext.comp_mk₀_eq_zero_of_not_isIso_of_free_rank_
     apply hf
     rw [he, ConcreteCategory.isIso_iff_bijective]
     exact hu.smul_bijective.comp g.bijective
-  have := Module.Free.of_equiv e
-  have := Module.Finite.equiv e
-  refine Ext.comp_mk₀_eq_zero_of_range_le_smul_top hP f ?_ a
-  rintro _ ⟨x, rfl⟩
-  rw [he]
-  exact Submodule.smul_mem_smul hm (Submodule.mem_top : g x ∈ (⊤ : Submodule R N))
+  rw [he, Ext.mk₀_smul, Ext.comp_smul]
+  exact Ext.smul_eq_zero_of_mem_annihilator_left (hP hm) _

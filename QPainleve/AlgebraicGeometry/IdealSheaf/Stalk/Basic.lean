@@ -6,18 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Artinian
-public import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
-public import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 
-/-!
-# Stalks of ideal sheaves
-
-The stalk of an arbitrary sum is the sum of the stalk ideals. Its order of vanishing
-is the infimum of the orders of the summands. We also compare stalk ideals in a
-commutative square of closed subschemes and show that localization preserves closed subschemes
-supported over a closed point.
--/
+/-! # Stalk ideals on reduced Artinian subschemes and orders of vanishing -/
 
 public section
 
@@ -26,15 +17,6 @@ open CategoryTheory Limits TopologicalSpace
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}}
-
-open Modules in
-/-- The ideal inclusion is an isomorphism on stalks precisely off the closed subscheme. -/
-@[simp] theorem isIso_linearStalkFunctor_map_sheafι_iff (I : X.IdealSheafData) (x : X) :
-    IsIso ((linearStalkFunctor x).map I.sheafι) ↔ x ∉ I.support := by
-  refine Iff.trans (I.shortExact_toPushforwardSubscheme.map (linearStalkFunctor x)).isIso_f_iff ?_
-  change Limits.IsZero ((linearStalkFunctor x).obj I.pushforwardSubscheme) ↔ _
-  rw [ModuleCat.isZero_iff_subsingleton, ← not_nontrivial_iff_subsingleton]
-  exact not_congr I.nontrivial_stalk_pushforwardSubscheme_iff
 
 /-- A reduced locally Artinian closed subscheme cuts out the maximal ideal in the
 ambient local ring at each point of its support. -/
@@ -98,12 +80,4 @@ theorem stalkOrder_lt_top_of_ne_bot [IsIntegral X] [IsLocallyNoetherian X]
     I.stalkIdeal_eq_map ⟨U, hU⟩ _ hx]
   exact mt ((Ideal.map_eq_bot_iff_of_injective (germ_injective_of_isIntegral X x hx)).mp) hU'
 
-variable {Y : Scheme.{u}}
-
 end AlgebraicGeometry.Scheme.IdealSheafData
-
-namespace AlgebraicGeometry.Scheme.Hom
-
-open IdealSheafData TauCeti.AlgebraicGeometry
-
-end AlgebraicGeometry.Scheme.Hom

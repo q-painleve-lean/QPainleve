@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.Ext.TwoExtension
 public import QPainleve.AlgebraicGeometry.Modules.Ext.Vanishing
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Pencil
+public import QPainleve.AlgebraicGeometry.Modules.Ext.DepthAtPoint
 
 /-! # Lifting sections through two-extensions by closed points
 
@@ -62,23 +62,5 @@ theorem existsUnique_comp_eq_shift_map_iff_mem_support_imageIdealSheaf
       exact lt_of_lt_of_le (by norm_num) hd)
   exact (existsUnique_comp_eq_shift_map_iff hA).trans
     (s.comp_mk₀_eq_zero_iff_mem_support_imageIdealSheaf e hx hδ)
-
-/-- Over a rational point away from the boundary member `b`, the normalized
-pencil parameter and the lift are determined simultaneously. -/
-theorem existsUnique_comp_eq_shift_map_sub_smul
-    (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
-    (s b : L ⟶ Modules.unit X) (hr : Function.Bijective (algebraMap R (X.residueField x)))
-    (hb : x ∉ b.imageIdealSheaf.support) :
-    ∃! z : R × (A ⟶ ((singleFunctor X.Modules 0).obj (Modules.unit X))⟦(1 : ℤ)⟧),
-      i ≫ z.2 = ((singleFunctor X.Modules 0).map (s - z.1 • b))⟦1⟧' := by
-  obtain ⟨c, hc, huniq⟩ := Hom.existsUnique_mem_support_imageIdealSheaf_sub_smul R e s b hr hb
-  obtain ⟨f, hf, hu⟩ :=
-    (existsUnique_comp_eq_shift_map_iff_mem_support_imageIdealSheaf e hx hδ hA hd _).mpr hc
-  refine ⟨(c, f), hf, ?_⟩
-  rintro ⟨d, g⟩ hg
-  have he : d = c := huniq d
-    ((exists_comp_eq_shift_map_iff_mem_support_imageIdealSheaf e hx hδ hA _).mp ⟨g, hg⟩)
-  subst d
-  exact Prod.ext rfl (hu g hg)
 
 end AlgebraicGeometry.Scheme.Modules

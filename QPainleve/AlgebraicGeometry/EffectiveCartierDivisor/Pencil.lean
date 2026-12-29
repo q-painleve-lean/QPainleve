@@ -44,7 +44,8 @@ theorem exists_imageIdealSheaf_sup_eq_top (hI : I.IsEffectiveCartier)
   have h : L.baseIdeal pair = ⊤ := (L.baseIdeal_eq_top_iff pair).mpr (by
     rw [iSup_bool_eq]
     exact hs)
-  rw [← hb, eq_top_iff, ← h, L.baseIdeal_le_iff, ← iSup_le_iff, iSup_bool_eq]
-  exact le_rfl
+  have hpair : L.baseIdeal pair = ⨆ i, L.zeroIdealSheaf (pair i) :=
+    eq_of_forall_ge_iff fun J ↦ (L.baseIdeal_le_iff pair J).trans iSup_le_iff.symm
+  simpa [hpair, pair, iSup_bool_eq, hb] using h
 
 end AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier

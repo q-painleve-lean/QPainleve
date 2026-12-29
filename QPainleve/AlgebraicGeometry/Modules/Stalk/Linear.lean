@@ -56,7 +56,7 @@ theorem linearStalkFunctor_map_hom {M N : X.Modules} (f : M ⟶ N) :
 
 /-- A surjection onto a finite stalk is an isomorphism if the source stalk also embeds
 into the target stalk. -/
-theorem Hom.isIso_linearStalkFunctor_map_of_epi
+theorem Hom.isIso_linearStalkFunctor_map_of_injective_of_epi
     {M N : X.Modules} (φ : M ⟶ N) {x : X}
     [Module.Finite (X.presheaf.stalk x) (N.presheaf.stalk x)]
     (i : M.presheaf.stalk x →ₗ[X.presheaf.stalk x] N.presheaf.stalk x)

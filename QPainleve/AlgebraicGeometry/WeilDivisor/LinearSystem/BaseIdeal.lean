@@ -11,7 +11,7 @@ public import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 public import TauCeti.AlgebraicGeometry.WeilDivisor.LinearSystem.FixedPart
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.IdealSheaf
 
-import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
+import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk.Basic
 import TauCeti.Topology.NoetherianSpace.ClosedPoints
 import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
 import TauCeti.AlgebraicGeometry.Scheme.GenericPoint.Basic

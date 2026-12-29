@@ -16,7 +16,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 public import TauCeti.AlgebraicGeometry.Scheme.Normal
 
-import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
+import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk.Basic
 import TauCeti.AlgebraicGeometry.CartierDivisor.Effectivity
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 
