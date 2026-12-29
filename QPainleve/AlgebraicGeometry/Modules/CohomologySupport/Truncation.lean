@@ -20,11 +20,6 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] (K : DerivedCategory X.Modules)
     (n : ℤ)
 
-theorem stalkSupport_homologyFunctor_subset :
-    ((homologyFunctor X.Modules n).obj K).stalkSupport ⊆ cohomologySupport K := by
-  rw [cohomologySupport_def]
-  exact Set.subset_iUnion (fun j ↦ ((homologyFunctor _ j).obj K).stalkSupport) n
-
 theorem cohomologySupport_truncLT_subset :
     cohomologySupport ((t.truncLT n).obj K) ⊆ cohomologySupport K := by
   rw [cohomologySupport_def]

@@ -30,6 +30,6 @@ theorem nonempty_homology_totalDirectImage_iso [IsAffineHom f]
     Nonempty ((homologyFunctor Y.Modules n).obj (f.totalDirectImage.obj K) ≅
       (pushforward f).obj ((homologyFunctor X.Modules n).obj K)) :=
   f.nonempty_homology_totalDirectImage_iso_of_support_bounds hK
-    (fun _ hL _ i ↦ (f.isZero_homology_totalDirectImage_iff hL i).mpr) n
+    (fun _ hL _ i ↦ (f.isLE_totalDirectImage_iff hL i).mpr) n
 
 end AlgebraicGeometry.Scheme.Hom

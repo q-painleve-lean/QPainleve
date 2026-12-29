@@ -36,7 +36,7 @@ theorem exists_iso_singleFunctor_totalDirectImage_iff_of_isZero_restrict
     (∃ L, P L ∧ Nonempty (f.totalDirectImage.obj K ≅ (singleFunctor Y.Modules n).obj L)) ↔
       ∃ M, P ((pushforward f).obj M) ∧ Nonempty (K ≅ (singleFunctor X.Modules n).obj M) := by
   obtain ⟨e⟩ := f.nonempty_homology_totalDirectImage_iso_of_isZero_restrict hUV hU hV n
-  exact exists_iso_singleFunctor_iff_of_homology (pushforward f) n
+  exact (pushforward f).exists_iso_singleFunctor_iff_of_homology n
     (fun i _ ↦ f.isZero_homology_totalDirectImage_iff_of_isZero_restrict hUV hU hV i) e P
 
 /-- Keep track of the prescribed module itself, up to isomorphism. -/
@@ -46,7 +46,7 @@ theorem nonempty_iso_singleFunctor_totalDirectImage_iff_of_isZero_restrict
       ∃ M, Nonempty ((pushforward f).obj M ≅ L) ∧
         Nonempty (K ≅ (singleFunctor X.Modules n).obj M) := by
   obtain ⟨e⟩ := f.nonempty_homology_totalDirectImage_iso_of_isZero_restrict hUV hU hV n
-  exact nonempty_iso_singleFunctor_iff_of_homology (pushforward f) n
+  exact (pushforward f).nonempty_iso_singleFunctor_iff_of_homology n
     (fun i _ ↦ f.isZero_homology_totalDirectImage_iff_of_isZero_restrict hUV hU hV i) e L
 
 end AlgebraicGeometry.Scheme.Hom

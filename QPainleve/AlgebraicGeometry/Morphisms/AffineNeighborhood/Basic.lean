@@ -40,6 +40,48 @@ theorem HasLocallyAffineNeighborhood.mono (h : f.HasLocallyAffineNeighborhood Z)
   obtain ⟨B, hs, V, hV, hz⟩ := h s
   exact ⟨B, hs, V, hV, (Set.preimage_mono hW).trans hz⟩
 
+/-- Around a base point, refine a relative chart inside any prescribed
+neighbourhood to affine opens of both the base and the source. -/
+theorem HasLocallyAffineNeighborhood.exists_affineOpen (h : f.HasLocallyAffineNeighborhood Z)
+    {s : S} {B : S.Opens} (hs : s ∈ B) :
+    ∃ D : S.Opens, s ∈ D ∧ D ≤ B ∧ IsAffineOpen D ∧
+      ∃ W : X.Opens, IsAffineOpen W ∧ W ≤ f ⁻¹ᵁ D ∧ f ⁻¹' (D : Set S) ∩ Z ⊆ W := by
+  obtain ⟨A, ha, V, hv, hz⟩ := h s
+  obtain ⟨D, hd, hsD, hle⟩ := exists_isAffineOpen_mem_and_subset
+    (show s ∈ A ⊓ B from ⟨ha, hs⟩)
+  let g := V.ι ≫ (f ⁻¹ᵁ A).ι
+  refine ⟨D, hsD, hle.trans inf_le_right, hd, g.opensRange ⊓ f ⁻¹ᵁ D, ?_, inf_le_right, ?_⟩
+  · rw [← g.image_preimage_eq_opensRange_inf, g.isAffineOpen_iff_of_isOpenImmersion,
+      ← Scheme.Hom.comp_preimage]
+    have he : g ≫ f = (V.ι ≫ f ∣_ A) ≫ A.ι := by simp [g]
+    rw [he, Scheme.Hom.comp_preimage]
+    exact (hd.preimage_of_isOpenImmersion A.ι (by
+      rw [A.opensRange_ι]; exact hle.trans inf_le_left)).preimage _
+  · intro x hx
+    let y : (f ⁻¹ᵁ A).toScheme := ⟨x, (hle hx.1).1⟩
+    exact ⟨⟨⟨y, hz (show y ∈ (f ⁻¹ᵁ A).ι ⁻¹' Z from hx.2)⟩, rfl⟩, hx.1⟩
+
+/-- Relative affine neighbourhoods persist on restriction to any open of the base. -/
+theorem HasLocallyAffineNeighborhood.restrict (h : f.HasLocallyAffineNeighborhood Z)
+    (B : S.Opens) : (f ∣_ B).HasLocallyAffineNeighborhood ((f ⁻¹ᵁ B).ι ⁻¹' Z) := by
+  intro s
+  obtain ⟨D, hs, hDB, hd, W, hw, hW, hz⟩ := h.exists_affineOpen s.property
+  let A := B.ι ⁻¹ᵁ D
+  let U := (f ∣_ B) ⁻¹ᵁ A
+  let g := U.ι ≫ (f ⁻¹ᵁ B).ι
+  have he : g.opensRange = f ⁻¹ᵁ D := by
+    unfold g U A
+    rw [Scheme.Hom.opensRange_comp, Scheme.Opens.opensRange_ι]
+    rw [image_morphismRestrict_preimage, B.ι.image_preimage_eq_opensRange_inf,
+      B.opensRange_ι, inf_eq_right.mpr hDB]
+  have : IsAffine A.toScheme := hd.preimage_of_isOpenImmersion B.ι (by
+    rw [B.opensRange_ι]; exact hDB)
+  have : IsAffine (g ⁻¹ᵁ W).toScheme := hw.preimage_of_isOpenImmersion g (he ▸ hW)
+  refine ⟨A, hs, g ⁻¹ᵁ W, isAffineHom_of_isAffine _, fun x hx ↦ hz ⟨?_, hx⟩⟩
+  change f x.val.val ∈ D
+  rw [← morphismRestrict_base_coe f B x.val]
+  exact x.property
+
 /-- On a closed subset the chart can be complemented by an open disjoint
 from the subset. This form is adapted to excision. -/
 theorem HasLocallyAffineNeighborhood.exists_cover

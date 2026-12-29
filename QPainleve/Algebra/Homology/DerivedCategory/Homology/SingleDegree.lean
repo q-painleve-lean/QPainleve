@@ -15,7 +15,7 @@ open CategoryTheory CategoryTheory.Limits DerivedCategory
 
 universe v v'
 
-namespace DerivedCategory
+namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     [HasDerivedCategory.{v} C] [HasDerivedCategory.{v'} D]
@@ -46,4 +46,4 @@ theorem nonempty_iso_singleFunctor_iff_of_homology (N : D) :
   exact ⟨fun h ↦ ⟨N, ⟨Iso.refl N⟩, h⟩,
     fun ⟨M, ⟨d⟩, ⟨a⟩⟩ ↦ ⟨a ≪≫ (singleFunctor D n).mapIso d⟩⟩
 
-end DerivedCategory
+end CategoryTheory.Functor

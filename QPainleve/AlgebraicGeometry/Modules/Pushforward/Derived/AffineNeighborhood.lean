@@ -63,8 +63,10 @@ theorem nonempty_homology_totalDirectImage_iso_of_hasLocallyAffineNeighborhood (
     Nonempty ((homologyFunctor S.Modules n).obj (f.totalDirectImage.obj K) ≅
       (pushforward f).obj ((homologyFunctor X.Modules n).obj K)) :=
   f.nonempty_homology_totalDirectImage_iso_of_support_bounds hK
-    (fun _ hL hs i ↦ (f.isZero_homology_totalDirectImage_iff_of_hasLocallyAffineNeighborhood
-      hL (h.mono (closure_mono hs)) i).mpr) n
+    (fun _ hL hs i ↦ by
+      simp only [isLE_iff, f.isZero_homology_totalDirectImage_iff_of_hasLocallyAffineNeighborhood
+        hL (h.mono (closure_mono hs))]
+      exact id) n
 
 /-- A direct image with a prescribed single cohomology object is equivalent
 to a presentation in the same degree by a sheaf with that direct image. -/
@@ -74,7 +76,7 @@ theorem nonempty_iso_singleFunctor_totalDirectImage_iff_of_hasLocallyAffineNeigh
       ∃ M, Nonempty ((pushforward f).obj M ≅ L) ∧
         Nonempty (K ≅ (singleFunctor X.Modules n).obj M) := by
   obtain ⟨e⟩ := f.nonempty_homology_totalDirectImage_iso_of_hasLocallyAffineNeighborhood hK h n
-  exact nonempty_iso_singleFunctor_iff_of_homology (pushforward f) n
+  exact (pushforward f).nonempty_iso_singleFunctor_iff_of_homology n
     (fun i _ ↦ f.isZero_homology_totalDirectImage_iff_of_hasLocallyAffineNeighborhood hK h i)
     e L
 

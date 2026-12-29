@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Morphisms.AffineNeighborhood.Basic
 import QPainleve.Topology.Maps.KernImage
+import TauCeti.AlgebraicGeometry.Scheme.Opens
 
 /-! # Affine charts around a set with small fibers -/
 
@@ -50,17 +51,8 @@ theorem exists_affineOpen_of_eventually_preimage_inter_subset
   obtain ⟨r, hr, ha, hz⟩ := f.exists_basicOpen_of_eventually_preimage_inter_subset
     hb hs hw hle ho
   let A := S.basicOpen r
-  let U := W ⊓ f ⁻¹ᵁ A
-  have hU : U ≤ f ⁻¹ᵁ A := inf_le_right
-  have : IsAffine U.toScheme := ha
-  have : IsAffine (X.homOfLE hU).opensRange.toScheme := isAffineOpen_opensRange _
-  refine ⟨A, hr, S.basicOpen_le r, hb.basicOpen r, (X.homOfLE hU).opensRange, ‹_›, ?_⟩
-  intro x hx
-  have hxU : (f ⁻¹ᵁ A).ι x ∈ U := hz ⟨x.property, hx⟩
-  obtain ⟨y, hy⟩ := (show (f ⁻¹ᵁ A).ι x ∈ Set.range U.ι by rw [U.range_ι]; exact hxU)
-  refine ⟨y, (f ⁻¹ᵁ A).ι.isOpenEmbedding.injective ?_⟩
-  rw [← Scheme.Hom.comp_apply, X.homOfLE_ι]
-  exact hy
+  exact ⟨A, hr, S.basicOpen_le r, hb.basicOpen r, (f ⁻¹ᵁ A).ι ⁻¹ᵁ W,
+    ((f ⁻¹ᵁ A).isAffineOpen_ι_preimage_iff W).mpr ha, fun x hx ↦ (hz ⟨x.property, hx⟩).1⟩
 
 /-- Around a fiber with at most one point of `Z`, there are arbitrarily
 small affine base charts over which `Z` lies in an affine open. Only
