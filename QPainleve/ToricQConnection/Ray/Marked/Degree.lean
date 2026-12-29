@@ -18,9 +18,9 @@ namespace QPainleve.ToricQConnection.LocalizedRay
 
 variable {K R W ι : Type*} [Field K] [CommSemiring R] [Algebra K R]
     [AddCommGroup W] [Module K W] (A : ι → LocalizedRay K R W)
-    {m : ℕ} (σ : (Σ r, Fin (A r).length) ≃ Fin m)
-    {β : Type*} (s : Fin m → β) (ρ : ι → β) (hs : ∀ r j, s (σ ⟨r, j⟩) = ρ r)
-    (v : Fin m → ℤ) (hv : ∀ r j, v (σ ⟨r, j⟩) = -((A r).edge j).index)
+    {α : Type*} [Finite α] (σ : (Σ r, Fin (A r).length) ≃ α)
+    {β : Type*} (s : α → β) (ρ : ι → β) (hs : ∀ r j, s (σ ⟨r, j⟩) = ρ r)
+    (v : α → ℤ) (hv : ∀ r j, v (σ ⟨r, j⟩) = -((A r).edge j).index)
 
 include hs hv
 
