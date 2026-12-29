@@ -71,6 +71,14 @@ of the dual reference line, pushed along the unchanged section. -/
 theorem normalizedGraphLine_eq :
     f.normalizedGraphLine V = (E).functor ⋙ f.graphLine := by rfl
 
+instance normalizedGraphLine_faithful : (f.normalizedGraphLine V).Faithful := by
+  rw [normalizedGraphLine_eq]
+  infer_instance
+
+instance normalizedGraphLine_full [IsSeparated f] : (f.normalizedGraphLine V).Full := by
+  rw [normalizedGraphLine_eq]
+  infer_instance
+
 /-- After twisting by the pullback of the corrected coefficient, the
 bare graph realizes the normalized family. -/
 def normalizedBareGraphIso : (E).functor ⋙ f.bareGraphTwist ≅ f.normalizedGraphLine V :=

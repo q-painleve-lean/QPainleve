@@ -53,7 +53,7 @@ def tensorBareGraphIso : f.tensorBareGraph s ≅
   rw [Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
   erw [rightUnitor_naturality (C := S.Modules) a.hom]
 
-theorem tensorBareGraphIso_hom_app (L : InvertibleSheaf S) :
+@[simp] theorem tensorBareGraphIso_hom_app (L : InvertibleSheaf S) :
     (f.tensorBareGraphIso s).hom.app L = eqToHom (f.tensorBareGraph_obj s L) ≫
       (f.tensorPushforwardSectionIso s ((InvertibleSheaf.toFiniteLocallyFree S).obj L)
         (𝟙_ S.Modules)).hom ≫ (pushforward s.section_).map (ρ_ L.obj).hom := by
@@ -67,6 +67,16 @@ def bareGraphTwist : Discrete (SplitEpi f) × Core (InvertibleSheaf S) ⥤ Core 
 @[simp] theorem bareGraphTwist_obj_of (p : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
     (f.bareGraphTwist.obj p).of = (f.tensorBareGraph p.1.as).obj p.2.of := by rfl
 
+@[simp] theorem bareGraphTwist_map_iso_hom {L M : Core (InvertibleSheaf S)} (a : L ⟶ M) :
+    (f.bareGraphTwist.map (X := (Discrete.mk s, L)) (Y := (Discrete.mk s, M))
+      ⟨𝟙 _, a⟩).iso.hom = eqToHom (by simp) ≫
+        (pullback f).map a.iso.hom.hom ▷ (pushforward s.section_).obj (𝟙_ S.Modules) ≫
+          eqToHom (by simp) := by
+  simp only [bareGraphTwist, Functor.uncurry_obj_map, Discrete.functor_map,
+    NatTrans.id_app, Category.id_comp, Discrete.functor_obj]
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  exact f.tensorBareGraph_map s a.iso.hom
+
 /-- Twisting the bare graph agrees with putting the prescribed
 coefficient directly on the section. -/
 def bareGraphTwistIso : f.bareGraphTwist ≅ f.graphLine :=
@@ -75,6 +85,12 @@ def bareGraphTwistIso : f.bareGraphTwist ≅ f.graphLine :=
       ((SheafOfModules.isInvertible S).ι ⋙ pushforward t.section_).core)
     fun t ↦ (f.tensorBareGraphIso t.as).core) ≪≫
     (eqToIso f.graphLine_eq).symm
+
+instance bareGraphTwist_faithful : f.bareGraphTwist.Faithful :=
+  Functor.Faithful.of_iso f.bareGraphTwistIso.symm
+
+instance bareGraphTwist_full [IsSeparated f] : f.bareGraphTwist.Full :=
+  Functor.Full.of_iso f.bareGraphTwistIso.symm
 
 @[simp] theorem bareGraphTwistIso_hom_app_iso
     (p : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
