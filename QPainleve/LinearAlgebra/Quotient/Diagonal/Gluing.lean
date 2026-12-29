@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
+public import TauCeti.Algebra.Module.LinearMap.Pullback
 import TauCeti.Algebra.Module.Submodule.Finite
+import TauCeti.LinearAlgebra.Pi.Map
 
 /-!
 # Gluing along a common module
@@ -27,51 +29,63 @@ variable {ι R W : Type*} [Ring R] [AddCommGroup W] [Module R W]
     {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
     (p : ∀ i, M i →ₗ[R] W)
 
+local notation "Δ" => (LinearMap.pi fun _ : ι ↦ LinearMap.id : W →ₗ[R] (ι → W))
+
 /-- The difference between the common value and the restrictions of the local values. -/
 def gluingDifference : W × (∀ i, M i) →ₗ[R] (ι → W) :=
-  (LinearMap.pi fun _ ↦ LinearMap.id).coprod (-LinearMap.piMap p)
+  Δ ∘ₗ fst R W _ - piMap p ∘ₗ snd R W _
 
 @[simp] theorem gluingDifference_apply (x : W × (∀ i, M i)) (i : ι) :
     gluingDifference p x i = x.1 - p i (x.2 i) := by
-  simp [gluingDifference, sub_eq_add_neg]
+  rfl
+
+/-- Global sections form the pullback of the diagonal and the coordinatewise restriction. -/
+theorem ker_gluingDifference :
+    ker (gluingDifference p) = (Δ).pullback (piMap p) :=
+  (pullback_eq_ker_sub _ _).symm
 
 /-- A tuple represents a global section exactly when the restrictions agree with
 the specified common value. -/
 @[simp↓] theorem mem_ker_gluingDifference {x : W × (∀ i, M i)} :
     x ∈ ker (gluingDifference p) ↔ ∀ i, x.1 = p i (x.2 i) := by
-  simp [mem_ker, funext_iff, sub_eq_zero]
+  rw [ker_gluingDifference, mem_pullback_iff, funext_iff]
+  rfl
 
 /-- The possible common values are exactly the intersection of the images. -/
 theorem range_fst_ker_gluingDifference :
     range ((fst R W _).domRestrict (ker (gluingDifference p))) = ⨅ i, range (p i) := by
+  rw [ker_gluingDifference]
   ext w
-  rw [mem_iInf]
+  have hw : w ∈ ⨅ i, range (p i) ↔ Δ w ∈ range (piMap p) := by
+    rw [range_piMap]
+    simp [Submodule.mem_pi]
+  rw [hw]
   constructor
-  · rintro ⟨⟨⟨w, x⟩, hx⟩, rfl⟩ i
-    exact ⟨x i, ((mem_ker_gluingDifference p).mp hx i).symm⟩
-  · intro h
-    choose x hx using show ∀ i, ∃ y, p i y = w from h
-    exact ⟨⟨(w, x), (mem_ker_gluingDifference p).mpr fun i ↦ (hx i).symm⟩, rfl⟩
+  · rintro ⟨x, rfl⟩
+    exact ⟨x.val.2, (mem_pullback_iff.mp x.property).symm⟩
+  · rintro ⟨x, hx⟩
+    exact ⟨⟨(w, x), mem_pullback_iff.mpr hx.symm⟩, rfl⟩
 
 /-- Each local kernel embeds into the space of global sections by extension by zero. -/
-theorem finite_ker_of_gluingDifference [IsNoetherian R (ker (gluingDifference p))] (i : ι) :
+theorem finite_ker_of_gluingDifference [hg : IsNoetherian R (ker (gluingDifference p))] (i : ι) :
     Module.Finite R (ker (p i)) := by
   classical
-  let f := (inr R W _ ∘ₗ single R M i).domRestrict (ker (p i))
-  have hf (x : ker (p i)) : f x ∈ ker (gluingDifference p) := by
-    rw [mem_ker_gluingDifference]
-    intro j
-    simpa [f, mem_ker.mp x.property] using (LinearMap.apply_single p i j x.val).symm
-  apply Module.Finite.of_injective (f.codRestrict _ hf)
-  apply (LinearMap.injective_codRestrict_iff hf).2
-  exact LinearMap.inr_injective.comp ((Pi.single_injective i).comp (ker (p i)).injective_subtype)
+  rw [ker_gluingDifference] at hg
+  let b := single R M i ∘ₗ (ker (p i)).subtype
+  have hb : Δ ∘ₗ (0 : ker (p i) →ₗ[R] W) = piMap p ∘ₗ b := by
+    ext x j
+    simpa [b, mem_ker.mp x.property] using (LinearMap.apply_single p i j x.val).symm
+  apply Module.Finite.of_injective ((Δ).pullbackLift (piMap p) 0 b hb)
+  rw [← ker_eq_bot, ker_pullbackLift, ker_zero, top_inf_eq, ker_eq_bot]
+  exact (Pi.single_injective i).comp (ker (p i)).injective_subtype
 
 /-- Surjective restrictions make the common module a quotient of global sections. -/
-theorem finite_of_surjective_of_gluingDifference [Module.Finite R (ker (gluingDifference p))]
+theorem finite_of_surjective_of_gluingDifference [hg : Module.Finite R (ker (gluingDifference p))]
     (hp : ∀ i, Surjective (p i)) : Module.Finite R W := by
-  apply Module.Finite.of_surjective ((fst R W _).domRestrict (ker (gluingDifference p)))
-  rw [← range_eq_top, range_fst_ker_gluingDifference]
-  simp [fun i ↦ range_eq_top.mpr (hp i)]
+  rw [ker_gluingDifference] at hg
+  exact Module.Finite.of_surjective _
+    (surjective_pullbackFst_of_surjective (f := Δ) (g := piMap p)
+      (Function.Surjective.piMap hp))
 
 /-- With Noetherian common module and Noetherian global sections, each local
 module is finite, by the exact sequence of its restriction map. -/

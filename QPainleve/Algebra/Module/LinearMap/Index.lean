@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Module.LinearMap.Index
 public import TauCeti.LinearAlgebra.LinearMap.Comp
 import TauCeti.LinearAlgebra.Exact
+import TauCeti.LinearAlgebra.LinearMap.Range
+import TauCeti.RingTheory.Finiteness.Finsupp
 
 /-!
 # Kernels and indices of linear maps
@@ -84,20 +86,6 @@ out of it can be arbitrary, including zero and maps landing in the old range. -/
     index_eq_finrank_sub (f := i), hi, finrank_bot, e.finrank_eq] at he
   omega
 
-/-- Finite kernels and cokernels are preserved under composition, and the indices add. -/
-theorem finite_and_index_comp {A B C : Type*}
-    [AddCommGroup A] [Module K A] [AddCommGroup B] [Module K B] [AddCommGroup C] [Module K C]
-    (g : B →ₗ[K] C) (f : A →ₗ[K] B)
-    (hg : Module.Finite K (ker g)) (hg' : Module.Finite K (C ⧸ range g))
-    (hf : Module.Finite K (ker f)) (hf' : Module.Finite K (B ⧸ range f)) :
-    Module.Finite K (ker (g ∘ₗ f)) ∧ Module.Finite K (C ⧸ range (g ∘ₗ f)) ∧
-      (g ∘ₗ f).index = g.index + f.index := by
-  refine ⟨?_, ?_, index_comp g f⟩
-  · rw [ker_comp]
-    infer_instance
-  · rw [range_comp]
-    infer_instance
-
 /-- A finite string of maps with finite kernels and cokernels again has finite
 kernel and cokernel, and its index is additive along the string. -/
 theorem finite_and_index_compFin {n : ℕ} (X : Fin (n + 1) → Type*)
@@ -115,7 +103,11 @@ theorem finite_and_index_compFin {n : ℕ} (X : Fin (n + 1) → Type*)
     obtain ⟨h₁, h₂, h₃⟩ := ih (fun i ↦ X i.succ) (fun i ↦ f i.succ)
       (fun i ↦ hk i.succ) (fun i ↦ hc i.succ)
     rw [compFin_succ, Fin.sum_univ_succ, ← h₃]
-    exact finite_and_index_comp (f 0) _ (hk 0) (hc 0) h₁ h₂
+    have := hk 0
+    have := hc 0
+    let g := compFin (n := n) (fun i ↦ X i.succ) (fun i ↦ f i.succ)
+    exact ⟨Module.Finite.ker_comp g (f 0), Module.Finite.quotient_range_comp g (f 0),
+      index_comp (f 0) g⟩
 
 variable {M N : Type*} [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
 
@@ -128,12 +120,13 @@ theorem finite_and_index_eq_of_surjective_intertwiner {s : End K M} {t : End K N
   have hr := range_eq_top.mpr hp
   have : Module.Finite K (N ⧸ range p) := by rw [hr]; infer_instance
   have : Module.Finite K (N ⧸ range t) := by
-    rw [← range_comp_of_range_eq_top t hr, ← h, range_comp]
+    rw [← map_range_eq_range_of_comp_eq s hp h.symm]
     infer_instance
   have he : ker t = (ker (p ∘ₗ s)).map p := by
-    rw [h, ker_comp, map_comap_eq, hr, top_inf_eq]
+    rw [h, ker_comp, map_comap_eq_of_surjective hp]
   have : Module.Finite K (ker t) := by
-    rw [he, ker_comp]
+    have := Module.Finite.ker_comp s p
+    rw [he]
     infer_instance
   refine ⟨inferInstance, inferInstance, ?_⟩
   have hi := congrArg LinearMap.index h
