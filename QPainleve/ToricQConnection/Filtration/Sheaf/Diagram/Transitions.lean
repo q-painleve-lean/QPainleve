@@ -59,16 +59,16 @@ local notation "P" => E.filtered w d e
 /-- Each step after base change is the image of the pullback of that step. -/
 @[simp] theorem baseChange_step (f : X ⟶ Y) (M : F Y) (i : I) (n : ℤ) :
     ((E.baseChange w d e f).obj M).obj.step i n = pulled (S.map f) (M.obj.step i n) := by
-  exact (A.labelledMap_obj_step f.op.toLoc M.obj i n).trans
-    (pulled_eq_imageSubobject (S.map f) (M.obj.step i n)).symm
+  exact Filtered.baseChange_step (w := w) (d := d) (e := e) (S.map f) (algebraAtMap A f).hom
+    (E.transition f) (E.transition_map f) (E.map_q f) (E.map_section f) M i n
 
 /-- Every window is computed by intersecting the pulled steps, including at Euler
 characteristic zero. -/
 @[simp↓] theorem baseChange_window (f : X ⟶ Y) (M : F Y) (t : I → ℤ) :
     Mod.Labelled.Restricted.window ((E.baseChange w d e f).obj M) t =
       ⨅ i, pulled (S.map f) (M.obj.step i (t i)) := by
-  erw [Mod.Labelled.Restricted.window_eq_iInf]
-  exact iInf_congr fun i ↦ E.baseChange_step w d e f M i (t i)
+  exact Filtered.baseChange_window (w := w) (d := d) (e := e) (S.map f) (algebraAtMap A f).hom
+    (E.transition f) (E.transition_map f) (E.map_q f) (E.map_section f) M t
 
 /-- The identity comparison is induced by the comparison on sheaves. -/
 @[simp] theorem filtered_mapId_hom (M : F X) :

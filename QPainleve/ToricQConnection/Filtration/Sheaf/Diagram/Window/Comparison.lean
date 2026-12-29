@@ -37,25 +37,17 @@ local notation "B" => E.baseChange w d e
 after any transition in the diagram. -/
 theorem mono_window (M : E.Fibre w d e Y) (f : X ⟶ Y) (h : e - t ⬝ᵥ d ≠ 0) :
     Mono (((H).map f.op.toLoc).toFunctor.map (window M t).arrow) := by
-  erw [window_eq_iInf]
-  exact (allWindows_iff.mp (filteredAt_iff.mp M.property).2 t).injective_of_ne_zero h (S.map f)
-
-include ht in
-/-- For nonzero Euler characteristic, the reindexed steps intersect in the pulled window. -/
-theorem window_baseChange (f : X ⟶ Y) (M : E.Fibre w d e Y) :
-    window ((B f).obj M) t = pulled (S.map f) (window M t) := by
-  refine (E.baseChange_window w d e f M t).trans ?_
-  erw [window_eq_iInf]
-  exact ((allWindows_iff.mp (filteredAt_iff.mp M.property).2 t).comparison_of_ne_zero ht
-    (S.map f)).symm
+  exact Filtered.mono_window (w := w) (d := d) (e := e) (j := E.j Y)
+    (q := E.q Y) (c := E.sectionMap Y) (S.map f) t M h
 
 /-- Identify a nonzero window recomputed after base change with the
 pullback of the window on the original scheme. -/
 def windowBaseChange (f : X ⟶ Y) (M : E.Fibre w d e Y) :
     (window ((B f).obj M) t : (H).obj (O X)) ≅
-      ((H).map f.op.toLoc).toFunctor.obj (window M t) :=
-  Subobject.isoOfEq _ _ (E.window_baseChange w d e t ht f M) ≪≫
-    (pulledIso (S.map f) (window M t) (E.mono_window w d e t M f ht)).symm
+      ((H).map f.op.toLoc).toFunctor.obj (window M t) := by
+  exact Filtered.windowBaseChange (w := w) (d := d) (e := e)
+    (S.map f) (algebraAtMap A f).hom (E.transition f) (E.transition_map f)
+    (E.map_q f) (E.map_section f) t ht M
 
 local notation "T₀" => E.windowBaseChange w d e t ht
 
@@ -63,26 +55,24 @@ local notation "T₀" => E.windowBaseChange w d e t ht
 theorem windowBaseChange_inv_arrow (f : X ⟶ Y) (M : E.Fibre w d e Y) :
     (T₀ f M).inv ≫ (window ((B f).obj M) t).arrow =
       ((H).map f.op.toLoc).toFunctor.map (window M t).arrow := by
-  erw [windowBaseChange, Iso.trans_inv, Category.assoc, Subobject.isoOfEq, Subobject.ofLE_arrow,
-    Iso.symm_inv, pulledIso_hom_arrow]
-  rfl
+  exact Filtered.windowBaseChange_inv_arrow (w := w) (d := d) (e := e)
+    (S.map f) (algebraAtMap A f).hom (E.transition f) (E.transition_map f)
+    (E.map_q f) (E.map_section f) t ht M
 
 @[reassoc (attr := simp)]
 theorem windowBaseChange_hom_arrow (f : X ⟶ Y) (M : E.Fibre w d e Y) :
     (T₀ f M).hom ≫ ((H).map f.op.toLoc).toFunctor.map (window M t).arrow =
       (window ((B f).obj M) t).arrow := by
-  symm
-  exact ((T₀ f M).inv_comp_eq).mp (E.windowBaseChange_inv_arrow w d e t ht f M)
+  exact Filtered.windowBaseChange_hom_arrow (w := w) (d := d) (e := e)
+    (S.map f) (algebraAtMap A f).hom (E.transition f) (E.transition_map f)
+    (E.map_q f) (E.map_section f) t ht M
 
 @[reassoc] theorem windowBaseChange_naturality (f : X ⟶ Y) {M N : E.Fibre w d e Y} (g : M ⟶ N) :
     (Mod.Labelled.windowIso t ((B f).map g).hom).hom ≫ (T₀ f N).hom =
       (T₀ f M).hom ≫ ((H).map f.op.toLoc).toFunctor.map (Mod.Labelled.windowIso t g.hom).hom := by
-  let _ := E.mono_window w d e t N f ht
-  apply (cancel_mono (((H).map f.op.toLoc).toFunctor.map (window N t).arrow)).mp
-  erw [Category.assoc, windowBaseChange_hom_arrow, Mod.Labelled.windowIso_hom_arrow,
-    Category.assoc, ← Functor.map_comp, Mod.Labelled.windowIso_hom_arrow, Functor.map_comp,
-    windowBaseChange_hom_arrow_assoc]
-  rfl
+  exact Filtered.windowBaseChange_naturality (w := w) (d := d) (e := e)
+    (S.map f) (algebraAtMap A f).hom (E.transition f) (E.transition_map f)
+    (E.map_q f) (E.map_section f) t ht g
 
 /-- The window functor between the fibres of the filtered and ambient diagrams. -/
 abbrev windowOnFibre (X : C) : E.Fibre w d e X ⥤ (H).obj (O X) := windowFunctor t
