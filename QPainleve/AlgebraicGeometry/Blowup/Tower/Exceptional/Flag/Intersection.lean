@@ -66,14 +66,12 @@ include h k ht
 /-- Distinct factors have a proper Cartier intersection. -/
 theorem isEffectiveCartier_comap_residual {i j : Fin (m + 1)}
     [IsIntegral (D i).subscheme] [IsIntegral (D j).subscheme]
-    (hi : topologicalKrullDim (D i).subscheme ≤ 1)
     (hne : i ≠ j) :
     ((D j).comap (D i).subschemeι).IsEffectiveCartier := by
   have hc := isEffectiveCartier_residualFactors h.cartier h.mono
   apply (hc j).comap_subschemeι_of_not_le
   intro hl
-  have := T.isProjectiveOver_subscheme k (D i) hi
-  exact h.residualFactors_ne k ht hi hne
+  exact (h.injective_residualFactors k ht).ne hne
     ((hc j).eq_of_le_of_isIntegral (hc i).locallyPrincipal hl).symm
 
 /-- Non-neighbouring residual curves have empty intersection. -/
@@ -85,8 +83,11 @@ theorem sup_residual_eq_top_of_gap {i j : Fin (m + 1)}
   have he : i < j := by omega
   have hC := isEffectiveCartier_residualFactors h.cartier h.mono j
   have := T.isProjectiveOver_subscheme k (D i) hi
-  rw [← hC.intersectionNumber_eq_zero_iff_sup_eq_top k
-    (h.isEffectiveCartier_comap_residual k ht hi he.ne) hi,
+  have hc := h.isEffectiveCartier_comap_residual k ht he.ne
+  have : RelativeDimensionLE 1 ((D i).subscheme ↘ Spec (.of k)) :=
+    (relativeDimensionLE_iff_of_field _).mpr hi
+  have := hc.isFinite_subschemeι_comp (f := (D i).subscheme ↘ Spec (.of k))
+  rw [← hC.intersectionNumber_eq_zero_iff_sup_eq_top k hc,
     h.intersectionNumber_residual_of_lt k ht hi he, ite_eq_right hij.ne]
 
 /-- Consecutive factors meet at a single reduced rational point when
@@ -99,8 +100,11 @@ theorem isIso_sup_residual_succ_iff (j : Fin m)
   have hs := j.castSucc_lt_succ
   have hC := isEffectiveCartier_residualFactors h.cartier h.mono j.succ
   have := T.isProjectiveOver_subscheme k (D j.castSucc) hi
-  rw [← hC.intersectionNumber_eq_one_iff_isIso_sup k
-    (h.isEffectiveCartier_comap_residual k ht hi hs.ne) hi,
+  have hc := h.isEffectiveCartier_comap_residual k ht hs.ne
+  have : RelativeDimensionLE 1 ((D j.castSucc).subscheme ↘ Spec (.of k)) :=
+    (relativeDimensionLE_iff_of_field _).mpr hi
+  have := hc.isFinite_subschemeι_comp (f := (D j.castSucc).subscheme ↘ Spec (.of k))
+  rw [← hC.intersectionNumber_eq_one_iff_isIso_sup k hc,
     h.intersectionNumber_residual_of_lt k ht hi hs,
     Fin.val_castSucc, Fin.val_succ, ite_eq_left rfl, Nat.cast_eq_one]
 

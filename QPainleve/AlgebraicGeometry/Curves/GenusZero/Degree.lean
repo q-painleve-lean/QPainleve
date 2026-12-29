@@ -27,9 +27,8 @@ theorem exists_iso_projectiveLine_of_eulerCharBelow_eq_one_of_eulerDegree_eq_one
     (hχ : LineBundleClass.eulerCharBelow k (X := C) 1 2 = 1)
     (L : LineBundleClass C) (hL : L.eulerDegree k = 1) :
     ∃ e : C ≅ projectiveLine k, e.hom.IsOver (Spec (.of k)) := by
-  have ha := finrank_cohomology_zero_trivial_dvd_eulerDegree k
-    (isField_of_universallyClosed k (C ↘ Spec (.of k))) L
-  rw [hL, ← Nat.cast_one (R := ℤ), Int.natCast_dvd_natCast, Nat.dvd_one] at ha
+  have ha := (finrank_cohomology_zero_trivial_eq_one_iff_bijective k).mpr
+    (L.bijective_baseRingToGlobalSections_of_eulerDegree_eq_one hL)
   rw [← mk_trivial, eulerCharBelow_mk, Modules.eulerCharBelow_two, ha] at hχ
   refine exists_iso_projectiveLine_of_genus_eq_zero_of_eulerDegree_eq_one hd ?_ L hL
   omega
