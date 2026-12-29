@@ -77,6 +77,10 @@ theorem eq_markedExceptionalContribution_of_finite [Fintype Φ.Ray] [Module.Fini
     (picardHom_eq_markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
       (edge) (U) σ (degE C) he)
 
+omit hf
+variable (hk : ∀ r j, Module.Finite K (LinearMap.ker ((A r).edge j)))
+include hk
+
 variable {t : ∀ r, Fin (A r).length → K}
   (D₀ : ∀ r, BoundaryChain (t r) (fun j ↦ ↥((A r).vertex j)))
   (hedge : ∀ r, (D₀ r).forward = (A r).edge)
@@ -107,8 +111,13 @@ theorem exceptionalDegrees_sign_of_finite [Module.Finite K W]
       (s j).exists_closedPoint_formallySmooth_internalCenter k b (c j)
     exact ⟨p, hp, hker⟩
   have : IsNoetherian (Φ.finiteFanScheme k) := isNoetherian_of_finiteType fZ
-  have hk : ∀ r j, Module.Finite K (LinearMap.ker ((A r).edge j)) :=
-    fun r j ↦ ((A r).finiteEdges_iff.mp (hf r) j).1
+  have hf : ∀ r, (A r).FiniteEdges := by
+    intro r
+    have := ((index_gluingDifference_nonpos_iff_of_finite A).mp hχ).2 r
+    have hv := (D₀ r).finite_vertex (by rw [hedge]; exact hk r)
+    refine (A r).finiteEdges_iff.mpr fun j ↦ ⟨hk r j, ?_⟩
+    have := hv j.castSucc
+    infer_instance
   have hg := exceptional_sign_of_index_nonpos A hk D₀ hedge (bdy) (ctr) σ.toEmbedding hJ hord
     (fun r l j h ↦ by simp only [Equiv.toEmbedding_apply, hs, hlabel r l j h]) fZ hχ
   rw [eq_markedExceptionalContribution_of_finite k hΦ hc b s c A σ hs hf C hC he]
@@ -134,7 +143,7 @@ theorem eq_zero_of_finite_of_effective [Module.Finite K W]
       (fun r ↦ (A r).toTorus) (fun r ↦ (A r).surjective_toTorus_of_finite))]
     exact Int.natCast_nonneg _
   simp only [hχ, zero_smul, add_zero] at hy he
-  obtain ⟨hw, hn, hv⟩ := exceptionalDegrees_sign_of_finite k hΦ hc b s c A σ hs hf
+  obtain ⟨hw, hn, hv⟩ := exceptionalDegrees_sign_of_finite k hΦ hc b s c A σ hs hk
     D₀ hedge hord hlabel C hy he hχ.le
   let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
   obtain ⟨hp, hi, _, hu, hd⟩ := internalBlowupTower_surface k hΦ hc b s c

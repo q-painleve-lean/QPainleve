@@ -55,6 +55,7 @@ local notation "nₑ" r:arg j:arg => -LinearMap.index (LocalizedRay.edge (A r) j
 
 variable [Module.Finite K (LinearMap.ker (LinearMap.gluingDifference (fun r ↦ (A r).toTorus)))]
     (hf : ∀ r, (A r).FiniteEdges)
+    (hk : ∀ r j, Module.Finite K (LinearMap.ker ((A r).edge j)))
 
 variable [IsAlgClosed k]
 
@@ -80,7 +81,7 @@ variable [Module.Finite K ((∀ i, X ⧸ Q i) ⧸ LinearMap.range (LinearMap.pi 
     (hg : Function.Surjective g) (hinv : ∀ l, LinearMap.ker g ∈ (L l).invtSubmodule)
     (hmap : ∀ r, (Q r).map g ≤ LinearMap.range (A r).toTorus)
 
-include hc hs hf hst hpos hg hinv hmap
+include hc hs hk hst hpos hg hinv hmap
 
 /-- For a stable family of positive index, no nonzero quotient of smaller
 than reference degree can have effective class. The local maps to the
@@ -103,7 +104,7 @@ theorem eq_zero_of_isIndexStable_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
     have hle := hst.index_le_index_gluingDifference_of_surjective hg ht hinv
       (p := fun r ↦ (A r).toTorus) hmap
     exact (hpos.trans_le hle).not_ge hχ
-  exact eq_zero_of_finite_of_effective k hΦ hc b s c A σ hs hf D₀ hedge hord hlabel
+  exact eq_zero_of_finite_of_effective k hΦ hc b s c A σ hs hk D₀ hedge hord hlabel
     C δ hy he heff hχ
 
 open _root_.CategoryTheory.Limits _root_.AlgebraicGeometry.Scheme.Modules
@@ -133,12 +134,15 @@ theorem isZero_of_isIndexStable_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
   dsimp only
   intro hM hχ hy he
   obtain ⟨hi, hz, _⟩ := eq_zero_of_isIndexStable_of_sum_mul_multiplicity_lt
-    k hΦ hc b s c A σ hs hf D₀ hedge hord hlabel (M.torsionClass hM) δ a hst hpos hg hinv hmap
+    k hΦ hc b s c A σ hs hk D₀ hedge hord hlabel (M.torsionClass hM) δ a hst hpos hg hinv hmap
     hy he hnef (M.torsionClass_mem_effectiveClasses hM) href hlt
   exact M.isZero_of_finite_stalkSupport_of_lengthEulerChar_nonpos k
     ((M.torsionClass_eq_zero_iff_finite_stalkSupport hM k hd).mp hz) (hχ.trans hi.le)
 
 variable {F : (internalBlowupTower k b s c).1.Modules} [F.IsQuasicoherent] [F.IsFiniteType]
+
+omit hk
+include hf
 
 /-- For a pair of coherent torsion sheaves representing the lower and upper
 cohomology, stability forces concentration in degree zero and a graph line
@@ -188,8 +192,9 @@ theorem isZero_and_graphLineProperty_of_isIndexStable
       exact (sum_mul_multiplicity_pos_iff_nontrivial J hj a ha ht).mpr (hl hf')
     have href := lt_of_le_of_lt (Finset.sum_nonneg fun r _ ↦ mul_nonneg (ha r).le
       (multiplicity_nonneg_and_eq_zero_iff A r (hf r)).1) hlt
-    have hm := isZero_of_isIndexStable_of_sum_mul_multiplicity_lt k hΦ hc b s c A σ hs hf
-      D₀ hedge hord hlabel δ a hst hpos hg hinv hmap M hnef href.le hlt hM hχ hy he
+    have hm := isZero_of_isIndexStable_of_sum_mul_multiplicity_lt k hΦ hc b s c A σ hs
+      (fun r j ↦ ((A r).finiteEdges_iff.mp (hf r) j).1) D₀ hedge hord hlabel δ a
+      hst hpos hg hinv hmap M hnef href.le hlt hM hχ hy he
     exact M.not_isZero_of_torsionClass_eq_of_lengthEulerChar_lt hM k hd hF hcl
       (sub_pos.mp (hdiff.symm ▸ zero_lt_one)) hm
   rw [F.torsionClass_eq_zero_of_isZero hF hz] at hcl

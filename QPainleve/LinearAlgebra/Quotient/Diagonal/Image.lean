@@ -82,8 +82,8 @@ theorem diagonalIndex_ker_add_of_surjective (hf : Surjective f)
   have hr : FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ ((P i).map f))) := by
     apply Submodule.finiteDimensional_of_le (show _ ≤
       ker (LinearMap.pi fun i ↦ mkQ (Q i)) from ?_)
-    rw [← Subquotient.piMap_factor_comp_pi_mkQ _ _ hi]
-    exact ker_le_ker_comp _ _
+    simp only [LinearMap.ker_pi, Submodule.ker_mkQ]
+    exact iInf_mono hi
   obtain ⟨hl, hc, hq⟩ := finite_pi_mkQ_of_exact P he (ker f).injective_subtype hf
   rw [diagonalIndex_def, index_pi_mkQ_of_exact P he (ker f).injective_subtype hf,
     Subquotient.index_pi_mkQ_eq_add_finrank hi, add_assoc]

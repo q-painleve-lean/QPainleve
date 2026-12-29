@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.LinearMap.Gluing
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
+import QPainleve.LinearAlgebra.Quotient.Pi
 import TauCeti.Algebra.Exact.Coprod
 
 /-!
@@ -89,9 +89,9 @@ theorem _root_.Submodule.finite_ker_pi_mkQ_of_le_range
     (range_eq_top.mpr (surjective_gluingProjection p))
   have he : ker (LinearMap.pi fun i ↦ mkQ (S i)) ≤
       ker (LinearMap.pi fun i ↦ mkQ (range (p i))) := by
-    rw [← Subquotient.piMap_factor_comp_pi_mkQ _ _ h]
-    exact ker_le_ker_comp _ _
-  have := isNoetherian_of_injective (inclusion he) (inclusion_injective he)
+    simp only [LinearMap.ker_pi, Submodule.ker_mkQ]
+    exact iInf_mono h
+  have := isNoetherian_of_le he
   exact IsNoetherian.finite _ _
 
 /-- All ambiguity in the choice of local lifts comes from local kernels. -/

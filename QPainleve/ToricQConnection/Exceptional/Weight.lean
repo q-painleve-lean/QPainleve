@@ -65,16 +65,6 @@ local notation "deg" => ∑ ρ, a ρ * LocalizedRay.multiplicity (A ρ)
 
 include hc hs
 
-/-- The weighted sum of ray multiplicities is the pullback degree plus the
-reference degree times the gluing index. -/
-theorem sum_mul_multiplicity_eq_add_index_mul
-    (hy : ∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0)
-    (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = nₑ r j) :
-    (deg) = ⟪P(H a), C⟫ + χ * r₀ := by
-  rw [← dotProduct_mapDomain_exceptional_eq_add_mul k hΦ hc b s c C δ χ hy,
-    mapDomain_eq_multiplicity A s σ hs _ he]
-  rfl
-
 /-- Below the reference degree the gluing index of an effective class cannot
 be positive. -/
 theorem index_nonpos_of_sum_mul_multiplicity_lt
