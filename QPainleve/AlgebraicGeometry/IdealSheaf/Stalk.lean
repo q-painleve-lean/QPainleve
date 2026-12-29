@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Artinian
+public import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
+public import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 
 /-!
@@ -24,6 +26,15 @@ open CategoryTheory Limits TopologicalSpace
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}}
+
+open Modules in
+/-- The ideal inclusion is an isomorphism on stalks precisely off the closed subscheme. -/
+@[simp] theorem isIso_linearStalkFunctor_map_sheafι_iff (I : X.IdealSheafData) (x : X) :
+    IsIso ((linearStalkFunctor x).map I.sheafι) ↔ x ∉ I.support := by
+  refine Iff.trans (I.shortExact_toPushforwardSubscheme.map (linearStalkFunctor x)).isIso_f_iff ?_
+  change Limits.IsZero ((linearStalkFunctor x).obj I.pushforwardSubscheme) ↔ _
+  rw [ModuleCat.isZero_iff_subsingleton, ← not_nontrivial_iff_subsingleton]
+  exact not_congr I.nontrivial_stalk_pushforwardSubscheme_iff
 
 /-- A reduced locally Artinian closed subscheme cuts out the maximal ideal in the
 ambient local ring at each point of its support. -/

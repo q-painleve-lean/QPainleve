@@ -20,44 +20,16 @@ namespace AlgebraicGeometry.Scheme.Modules.Hom
 
 variable {X : Scheme.{u}} {x : X} {M : X.Modules}
 
-/-- Test vanishing of a functional at a point in any local frame at that
-point. Only the stalk at that point needs to be free of rank one. -/
-theorem mem_support_imageIdealSheaf_iff_residue_eq_zero [M.IsQuasicoherent]
-    (s : M ⟶ Modules.unit X) (e : X.presheaf.stalk x ≃ₗ[X.presheaf.stalk x] M.presheaf.stalk x) :
-    x ∈ s.imageIdealSheaf.support ↔
-      IsLocalRing.residue (X.presheaf.stalk x)
-        ((unitStalkLinearEquiv x).symm (s.stalkₗ x (e 1))) = 0 := by
-  let := stalkModule (SheafOfModules.unit X.ringCatSheaf : X.Modules) x
-  let f := (unitStalkLinearEquiv x).symm.toLinearMap.comp ((s.stalkₗ x).comp e.toLinearMap)
-  rw [← not_iff_not, ← s.epi_linearStalkFunctor_map_iff_notMem_support_imageIdealSheaf,
-    ModuleCat.epi_iff_surjective, ← ne_eq, residue_ne_zero_iff_isUnit]
-  change Function.Surjective ((linearStalkFunctor x).map s).hom ↔ IsUnit (f 1)
-  rw [linearStalkFunctor_map_hom]
-  have he (r : X.presheaf.stalk x) : f r = f 1 * r := by
-    rw [mul_comm, ← smul_eq_mul, ← _root_.map_smul, smul_eq_mul, mul_one]
-  have hs : Function.Surjective f ↔ Function.Surjective (s.stalkₗ x) := by
-    change Function.Surjective ((unitStalkLinearEquiv x).symm ∘ s.stalkₗ x ∘ e) ↔ _
-    erw [EquivLike.comp_surjective, EquivLike.surjective_comp]
-  erw [← hs]
-  constructor
-  · intro h
-    obtain ⟨r, hr⟩ := h 1
-    exact isUnit_of_dvd_one ⟨r, hr.symm.trans (he r)⟩
-  · intro h
-    rw [funext he]
-    exact h.smul_bijective.surjective
-
 /-- In a pencil `s - c • b`, exactly one member passes through a rational point
 off the zero locus of `b`. This uses neither properness nor a dimension
 hypothesis on the space of global sections. -/
 theorem existsUnique_mem_support_imageIdealSheaf_sub_smul
     (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
-    [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X M]
+    [M.IsQuasicoherent] (e : X.presheaf.stalk x ≃ₗ[X.presheaf.stalk x] M.presheaf.stalk x)
     (s b : M ⟶ Modules.unit X) (hx : Function.Bijective (algebraMap R (X.residueField x)))
     (hb : x ∉ b.imageIdealSheaf.support) :
     ∃! c : R, x ∈ (s - c • b).imageIdealSheaf.support := by
   let := stalkModule (SheafOfModules.unit X.ringCatSheaf : X.Modules) x
-  let e := (nonempty_linearEquiv_stalk_of_isInvertible M x).some
   let d := (unitStalkLinearEquiv x).symm
   let v (f : M ⟶ Modules.unit X) : X.residueField x :=
     IsLocalRing.residue (X.presheaf.stalk x) (d (f.stalkₗ x (e 1)))

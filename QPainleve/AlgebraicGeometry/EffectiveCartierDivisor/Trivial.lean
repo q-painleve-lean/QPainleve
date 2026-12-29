@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.LineBundle.Class
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image
+import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Basic
 import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
 
 /-!

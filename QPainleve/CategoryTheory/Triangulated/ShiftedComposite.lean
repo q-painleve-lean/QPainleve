@@ -41,9 +41,9 @@ theorem exists_distTriang_of_comp_eq_shift [IsTriangulated C]
       Triangle.mk j (v ≫ p) t ∈ distTriang C ∧ q ≫ j = u ∧ t ≫ b⟦1⟧' = -δ := by
   have hD' : Triangle.mk (s⟦1⟧') (q⟦1⟧') (-b⟦1⟧') ∈ distTriang C := by
     refine isomorphic_distinguished _
-      (rot_of_distTriang _ (rot_of_distTriang _ (rot_of_distTriang _ hD))) _ ?_
+      (Triangle.shift_distinguished _ hD 1) _ ?_
     exact Triangle.isoMk _ _ (Iso.refl _) (-(Iso.refl _)) (Iso.refl _)
-      (by simp) (by simp) (by simp)
+      (by simp) (by simp) (by simp [shiftFunctorComm_eq_refl])
   have hG' : Triangle.mk a (-u⟦1⟧') (-v⟦1⟧') ∈ distTriang C :=
     rot_of_distTriang _ (rot_of_distTriang _ hG)
   let o := someOctahedron h hA hG' hD'
