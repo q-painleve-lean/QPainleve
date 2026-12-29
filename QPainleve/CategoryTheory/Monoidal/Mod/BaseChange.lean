@@ -48,6 +48,21 @@ comparison and the image of the original action. -/
   exact (scalarRestriction_smul a ((F.mapMod A).obj M).X).trans
     (congrArg (a ▷ F.obj M.X ≫ ·) (F.mapMod_obj_smul A M))
 
+open scoped CategoryTheory.MonObj in
+/-- A common restriction of scalars detects the intertwining identity for
+the comparison of the two acting objects. The comparison need not be invertible. -/
+theorem baseChange_intertwine (F : C ⥤ E) (G : D ⥤ E) [F.LaxMonoidal] [G.LaxMonoidal]
+    (a : R ⟶ F.obj A) (b : R ⟶ G.obj B) [IsMonHom a] [IsMonHom b] {M : Mod C A} {N : Mod D B}
+    [Epi (a ▷ F.obj M.X)] (c : F.obj A ⟶ G.obj B) (hc : a ≫ c = b)
+    (t : (baseChange F a).obj M ⟶ (baseChange G b).obj N) :
+    Functor.LaxMonoidal.μ F A M.X ≫ F.map γ[A, M.X] ≫ t.hom =
+      (c ⊗ₘ t.hom) ≫ Functor.LaxMonoidal.μ G B N.X ≫ G.map γ[B, N.X] := by
+  apply (cancel_epi (a ▷ F.obj M.X)).mp
+  have h := t.isModHom.smul_hom
+  erw [baseChange_smul, baseChange_smul, Category.assoc, Category.assoc] at h
+  erw [whiskerRight_comp_tensorHom_assoc, hc, tensorHom_def', Category.assoc]
+  exact h
+
 omit [MonObj B] [IsMonHom a] [IsMonHom b] in
 /-- A monoidal transformation intertwines the transported actions after restriction
 of scalars whenever its component on the acting object identifies the scalar maps. -/

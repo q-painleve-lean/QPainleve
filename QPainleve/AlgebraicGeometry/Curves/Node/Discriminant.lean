@@ -13,6 +13,7 @@ import QPainleve.AlgebraicGeometry.Curves.SingularLocus.Stalk
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Syntomic
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Stalk
 import QPainleve.AlgebraicGeometry.Scheme.ClosedPoint
+import QPainleve.AlgebraicGeometry.Scheme.Stalk
 import QPainleve.RingTheory.Node.Discriminant
 
 /-!

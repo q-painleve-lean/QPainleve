@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Fpqc
-public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Core
+public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Core.Basic
 public import TauCeti.CategoryTheory.Sites.Descent.Mapping.Basic
 public import TauCeti.CategoryTheory.Sites.Descent.Core
 public import TauCeti.AlgebraicGeometry.BaseChangeSection
