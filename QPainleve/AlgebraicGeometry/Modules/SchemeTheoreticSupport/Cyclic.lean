@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport.Comparison
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.Annihilator
-public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.GeneratorLocus
 
 /-! # The defect of base change on scheme-theoretic supports -/
 
@@ -43,13 +42,5 @@ theorem annihilator_pullback_of_cyclic
     (J) = (I) := by
   refine le_antisymm ?_ (comap_annihilator_le p M hM hN)
   simpa only [pow_one] using annihilator_pullback_pow_le_comap p M hM hN h
-
-/-- Over the cyclic locus the support commutes with every base change,
-including nonreduced test schemes. -/
-theorem isIso_supportComparison_of_range_subset [M.IsFiniteType]
-    (h : Set.range p ⊆ M.generatorLocus 1) :
-    IsIso (supportComparison p M hM hN) :=
-  (isIso_supportComparison_iff p M hM hN).mpr
-    (annihilator_pullback_of_cyclic p M hM hN ((M.range_subset_generatorLocus_iff p 1).mp h))
 
 end AlgebraicGeometry.Scheme.Modules

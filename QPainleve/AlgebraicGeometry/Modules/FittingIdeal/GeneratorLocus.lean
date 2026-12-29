@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.FittingIdeal.Pullback
+public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.FiniteType
 public import TauCeti.AlgebraicGeometry.ResidueField
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
@@ -31,8 +31,24 @@ theorem generatorLocus_def (n : ℕ) :
       (M.fittingIdeal (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property)
         n).support.compl := by rfl
 
+/-- The generator bound depends only on the isomorphism class. -/
+theorem generatorLocus_congr {M N : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
+    [N.IsQuasicoherent] [N.IsFiniteType] (e : M ≅ N) (n : ℕ) :
+    M.generatorLocus n = N.generatorLocus n := by
+  rw [generatorLocus_def, generatorLocus_def]
+  exact congrArg (fun I : X.IdealSheafData ↦ I.support.compl)
+    (fittingIdeal_congr (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) e n)
+
+/-- Outside the support every generator bound holds. -/
+theorem mem_stalkSupport_of_notMem_generatorLocus {x : X} {n : ℕ}
+    (h : x ∉ M.generatorLocus n) : x ∈ M.stalkSupport := by
+  rw [stalkSupport_eq_fittingIdeal]
+  apply IdealSheafData.support_antitone (M.fittingIdeal_monotone _ (Nat.zero_le n))
+  rw [generatorLocus_def] at h
+  exact not_not.mp h
+
 /-- The generator locus commutes with arbitrary base change. -/
-theorem generatorLocus_pullback (p : Y ⟶ X) (n : ℕ) :
+@[simp] theorem generatorLocus_pullback (p : Y ⟶ X) (n : ℕ) :
     ((pullback p).obj M).generatorLocus n = p ⁻¹ᵁ M.generatorLocus n := by
   rw [generatorLocus_def, generatorLocus_def, fittingIdeal_pullback,
     IdealSheafData.compl_support_comap]
@@ -63,6 +79,15 @@ theorem range_subset_generatorLocus_iff_finrank {K : Type u} [Field K]
     Set.range x ⊆ M.generatorLocus n ↔
       Module.finrank K (moduleSpecΓFunctor.obj ((pullback x).obj M)) ≤ n :=
   (M.range_subset_generatorLocus_iff x n).trans (fittingIdeal_field_eq_top_iff _ n)
+
+/-- Membership is detected by the dimension of the fibre over the residue field. -/
+theorem mem_generatorLocus_iff (x : X) (n : ℕ) :
+    x ∈ M.generatorLocus n ↔
+      Module.finrank (X.residueField x)
+        (moduleSpecΓFunctor.obj ((pullback (X.fromSpecResidueField x)).obj M)) ≤ n := by
+  rw [← M.range_subset_generatorLocus_iff_finrank, Scheme.range_fromSpecResidueField,
+    Set.singleton_subset_iff]
+  rfl
 
 /-- Geometric points suffice to test a generator bound on an arbitrary base. -/
 theorem generatorLocus_eq_top_iff (n : ℕ) :

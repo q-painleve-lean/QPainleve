@@ -5,17 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Geometric
-public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.GeometricFiber
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.ContinuousSection
-public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Singleton
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Pushforward
 
 /-! # Families with geometric point sheaves as fibres
 
-If each geometric fibre is a line on a section, the proper scheme-theoretic
-support is finite and a universal homeomorphism over the base. On an actual
-graph, the comparison loci are the inverse images under that section.
+On a graph the comparison loci are the inverse images under the given
+section, and the support point is its value.
 -/
 
 public noncomputable section
@@ -64,31 +60,5 @@ theorem supportPoint_eq_of_section_mem {p : Y ⟶ X} {q : Y ⟶ T}
   have hp := M.supportPoint_eq_of_pullback_mem f hM H _ ht
   rw [← Hom.comp_apply σ.section_ q, σ.id] at hp
   exact hp
-
-/-- Geometric graph lines give a finite universal homeomorphism on the
-scheme-theoretic support, even over a nonreduced base. This does not
-assert that the support is already isomorphic to the base. -/
-theorem finite_support_of_geometric_graph_lines
-    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
-    [IsProper ((M.annihilator hM).subschemeι ≫ f)]
-    (h : M.HasGeometricGraphLines f) :
-    IsFinite ((M.annihilator hM).subschemeι ≫ f) ∧
-      IsUniversalHomeomorphism ((M.annihilator hM).subschemeι ≫ f) := by
-  have := isFiniteType_of_finite_sections M fun U hU ↦ hM ⟨U, hU⟩
-  rw [M.isFinite_annihilator_comp_iff_geometric f hM,
-    M.isUniversalHomeomorphism_iff_singleton_stalkSupport f _
-      (M.range_subschemeι_annihilator hM)]
-  suffices hs : ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
-      ∃ x, ((pullback (Limits.pullback.fst f g)).obj M).stalkSupport = {x} by
-    refine ⟨fun K _ _ g ↦ ?_, hs⟩
-    obtain ⟨x, hx⟩ := hs K g
-    rw [hx]
-    exact Set.finite_singleton x
-  intro K _ _ g
-  obtain ⟨σ, L, ⟨e⟩⟩ := h K g
-  have := isClosedImmersion_of_comp_eq_id _ σ.section_ σ.id
-  rw [stalkSupport_eq_range σ.section_ σ.section_.isClosedEmbedding L e,
-    Set.exists_eq_singleton_iff_nonempty_subsingleton]
-  exact ⟨Set.range_nonempty _, Set.subsingleton_range _⟩
 
 end AlgebraicGeometry.Scheme.Modules

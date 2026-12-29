@@ -26,22 +26,6 @@ open TauCeti.AlgebraicGeometry
 variable {X Y : Scheme.{u}} {M N : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
     [N.IsQuasicoherent] [N.IsFiniteType]
 
-theorem generatorLocus_congr (e : M ≅ N) (n : ℕ) :
-    M.generatorLocus n = N.generatorLocus n := by
-  rw [generatorLocus_def, generatorLocus_def]
-  exact congrArg (fun I : X.IdealSheafData ↦ I.support.compl)
-    (fittingIdeal_congr (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) e n)
-
-variable (M)
-
-/-- Outside the support every generator bound holds. -/
-theorem mem_stalkSupport_of_notMem_generatorLocus {x : X} {n : ℕ}
-    (h : x ∉ M.generatorLocus n) : x ∈ M.stalkSupport := by
-  rw [stalkSupport_eq_fittingIdeal]
-  apply IdealSheafData.support_antitone (M.fittingIdeal_monotone _ (Nat.zero_le n))
-  rw [generatorLocus_def] at h
-  exact not_not.mp h
-
 /-- A closed immersion preserves the generator bound exactly, including
 at points of the ambient scheme outside its image. -/
 theorem generatorLocus_pushforward_eq_top_iff (i : X ⟶ Y) [IsClosedImmersion i] (n : ℕ) :

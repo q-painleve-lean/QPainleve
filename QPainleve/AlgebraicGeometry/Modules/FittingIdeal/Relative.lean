@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.ClosedImmersion
+public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.GeneratorLocus
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Containment
 import TauCeti.AlgebraicGeometry.Pullback.Carrier
 
@@ -24,7 +24,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X S Y T : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
+variable {X S Y T Z : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
     (f : X ⟶ S) (n : ℕ)
 
 /-- The base points over which the generator bound holds everywhere. -/
@@ -37,6 +37,24 @@ theorem subset_relativeGeneratorLocus_iff (V : Set S) :
   refine ⟨fun h x hx ↦ ?_, fun h _ hx ↦ h hx.1⟩
   by_contra hn
   exact hn (h ⟨hx, M.mem_stalkSupport_of_notMem_generatorLocus hn⟩)
+
+@[simp] theorem mem_relativeGeneratorLocus {s : S} :
+    s ∈ M.relativeGeneratorLocus f n ↔ f ⁻¹' {s} ⊆ M.generatorLocus n := by
+  rw [← Set.singleton_subset_iff, subset_relativeGeneratorLocus_iff]
+
+/-- The generator bound cuts out an open even when the closed support model
+has extra points: its image only needs to contain the support. -/
+theorem isOpen_relativeGeneratorLocus (i : Z ⟶ X) (h : M.stalkSupport ⊆ Set.range i)
+    (hi : IsClosedMap (i ≫ f)) : IsOpen (M.relativeGeneratorLocus f n) := by
+  have he : M.relativeGeneratorLocus f n = Set.kernImage (i ≫ f) (i ⁻¹ᵁ M.generatorLocus n) := by
+    ext s
+    rw [mem_relativeGeneratorLocus]
+    refine ⟨fun hs _ hx ↦ hs hx, fun hs x hx ↦ ?_⟩
+    by_contra hn
+    obtain ⟨z, rfl⟩ := h (M.mem_stalkSupport_of_notMem_generatorLocus hn)
+    exact hn (hs hx)
+  rw [he]
+  exact isClosedMap_iff_kernImage.mp hi (i ⁻¹ᵁ M.generatorLocus n).isOpen
 
 variable {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
 

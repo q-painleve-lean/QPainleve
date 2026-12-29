@@ -52,8 +52,8 @@ theorem annihilator_pullback (p : Y ⟶ X)
     (hN : ∀ V : Y.affineOpens, Module.Finite Γ(Y, V) Γ((pullback p).obj M, V)) :
     ((pullback p).obj M).annihilator hN = (M.annihilator hM).comap p := by
   have := isFiniteType_of_finite_sections M fun U hU ↦ hM ⟨U, hU⟩
-  apply (isIso_supportComparison_iff p M hM hN).mp
-  apply isIso_supportComparison_of_range_subset
+  apply annihilator_pullback_of_cyclic p M hM hN
+  apply (M.range_subset_generatorLocus_iff p 1).mp
   rw [h.cyclic]
   exact Set.subset_univ _
 
@@ -85,8 +85,8 @@ theorem ker_support_baseChange :
     ((((pullback p).obj M).annihilator hN).subschemeι ≫ q).ker =
       ((M.annihilator hM).subschemeι ≫ f).ker.comap g := by
   have := h.isThickening_support hM
-  exact IdealSheafData.ker_eq_comap_of_isPullback _
-    (IdealSheafData.isPullback_subschemeMap_of_eq (h.annihilator_pullback hM p hN) H).flip
+  exact ker_support_baseChange_of_annihilator_eq p M hM hN f H
+    (h.annihilator_pullback hM p hN)
 
 /-- A test family has support isomorphic to its base exactly when its
 structure map kills the base ideal. -/
@@ -94,12 +94,8 @@ theorem isIso_support_baseChange_iff :
     IsIso ((((pullback p).obj M).annihilator hN).subschemeι ≫ q) ↔
       ((M.annihilator hM).subschemeι ≫ f).ker ≤ g.ker := by
   have := h.isThickening_support hM
-  have : IsClosedImmersion ((((pullback p).obj M).annihilator hN).subschemeι ≫ q) :=
-    MorphismProperty.of_isPullback (P := @IsClosedImmersion)
-      (IdealSheafData.isPullback_subschemeMap_of_eq (h.annihilator_pullback hM p hN) H)
-      inferInstance
-  rw [IsClosedImmersion.isIso_iff_ker_eq_bot, h.ker_support_baseChange hM H hN,
-    IdealSheafData.le_ker_iff_comap_eq_bot]
+  exact isIso_support_baseChange_iff_of_annihilator_eq p M hM hN f H
+    (h.annihilator_pullback hM p hN)
 
 include hM in
 /-- Even over a nonreduced base, every reduced test scheme kills the

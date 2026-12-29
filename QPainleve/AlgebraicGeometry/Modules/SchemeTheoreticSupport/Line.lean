@@ -43,8 +43,8 @@ theorem comap_annihilator_of_iso_pushforward_line :
   have hc : Set.range p ⊆ M.generatorLocus 1 := by
     rw [← Scheme.Hom.preimage_eq_top_iff_range_subset, ← generatorLocus_pullback,
       generatorLocus_congr e, generatorLocus_pushforward_line]
-  exact ((isIso_supportComparison_iff p M hM hN).mp
-    (isIso_supportComparison_of_range_subset p M hM hN hc)).symm.trans
+  exact (annihilator_pullback_of_cyclic p M hM hN
+    ((M.range_subset_generatorLocus_iff p 1).mp hc)).symm.trans
       (i.annihilator_eq_ker_of_iso_pushforward_line L hN e)
 
 variable {S T : Scheme.{u}} {p} (f : X ⟶ S) {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
