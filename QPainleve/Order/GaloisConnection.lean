@@ -13,7 +13,7 @@ public section
 
 namespace GaloisConnection
 
-variable {ι L K : Type*} [CompleteLattice L] [CompleteLattice K]
+variable {ι L K : Type*} [CompleteLattice L] [SemilatticeInf K]
     {f : L → K} {g : K → L} (h : GaloisConnection f g)
     {A : ι → L} {B : ι → K} {x : L}
 
@@ -24,7 +24,8 @@ summand maps below its intersection with the corresponding target. -/
 theorem l_le_iff_of_iSup_eq (hx : (⨆ i, A i) = x)
     (hf : ∀ i, f (A i) ≤ B i) {y : K} :
     f x ≤ y ↔ ∀ i, f (A i) ≤ y ⊓ B i := by
-  rw [← hx, h.l_iSup, iSup_le_iff]
-  exact forall_congr' fun i ↦ ⟨fun h ↦ le_inf h (hf i), fun h ↦ h.trans inf_le_left⟩
+  rw [← hx, h, iSup_le_iff]
+  refine forall_congr' fun i ↦ (h (A i) y).symm.trans ?_
+  exact ⟨fun h ↦ le_inf h (hf i), fun h ↦ h.trans inf_le_left⟩
 
 end GaloisConnection
