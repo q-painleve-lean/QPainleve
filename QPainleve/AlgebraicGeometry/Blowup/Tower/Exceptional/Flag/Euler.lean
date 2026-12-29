@@ -129,7 +129,7 @@ theorem eulerCharBelow_total_eq_sum (L : LineBundleClass Y) (l : Fin (m + 1))
 /-- On a selected total transform, the tail twist converts Euler
 characteristic into the untwisted intersection with its class. -/
 theorem eulerCharBelow_total_mul_exceptionalTail (L : LineBundleClass Y)
-    {i : Fin n} (j : Fin (m + 1)) [(E j).subscheme.IsProjectiveOver k]
+    {i : Fin n} (j : Fin (m + 1))
     (hd : topologicalKrullDim (E j).subscheme ≤ 1) (hi : i ≤ σ j) :
     eulerCharBelow k (pullback (E j).subschemeι (L * T.exceptionalTail i)) 2 =
       Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j)) := by
@@ -144,7 +144,6 @@ theorem intersectionNumber_residual_castSucc_mul_exceptionalTail (L : LineBundle
     intersectionNumber k (D j.castSucc).subschemeι (L * T.exceptionalTail i) =
       (Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.castSucc)) - δ j.castSucc) -
       (Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.succ)) - δ j.succ) := by
-  have hE := h.projective_succ k j
   have hR := isProjectiveOver_residualFactors k E j.castSucc
   have hs := h.eulerCharBelow_total_castSucc k ht (L * T.exceptionalTail i) j hd
   rw [h.eulerCharBelow_total_mul_exceptionalTail k ht L _ hd hi,
