@@ -17,7 +17,7 @@ public noncomputable section
 
 open AlgebraicGeometry CategoryTheory
 open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
-open Filter.TendstoCofinite TauCeti.AlgebraicGeometry.Chow
+open TauCeti.AlgebraicGeometry.Chow
 
 open QPainleve.ToricQConnection QPainleve.ToricQConnection.LocalizedRay
 
@@ -31,7 +31,6 @@ variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   {n : ℕ} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
   (c : Fin n → kˣ)
 
-local notation "Pic" Y:arg => Additive (LineBundleClass Y)
 local notation "d₂" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "model" => internalBlowupTower k b s c
 local notation "U" => WithBoundary.toTower (Sigma.snd model)
@@ -53,7 +52,6 @@ variable {K R W : Type*} [Field K] [CommSemiring R] [Algebra K R] [AddCommGroup 
 local notation "χ" =>
   LinearMap.index (LinearMap.gluingDifference (fun r ↦ LocalizedRay.toTorus (A r)))
 local notation "nₑ" r:arg j:arg => -LinearMap.index (LocalizedRay.edge (A r) j)
-local notation "edge" => fun r ↦ LocalizedRay.edge (A r)
 
 variable [Module.Finite K (LinearMap.ker (LinearMap.gluingDifference (fun r ↦ (A r).toTorus)))]
     (hk : ∀ r j, Module.Finite K (LinearMap.ker ((A r).edge j)))
@@ -62,17 +60,6 @@ include hc hs hk
 
 variable [IsAlgClosed k]
 
-/-- When the torus module is finite-dimensional, the ray sums vanish. The entire
-boundary-orthogonal class is then the marked contribution of the edge indices. -/
-theorem eq_markedExceptionalContribution_of_finite [Module.Finite K W]
-    (C : Pic Y) (hC : ∀ ρ, ⟪D ρ, C⟫ = 0)
-    (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C⟫ = nₑ r j) :
-    C = markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
-      (edge) (U) σ.toEmbedding := by
-  have := hc.nonempty_cones
-  exact LocalizedRay.eq_markedExceptionalContribution_of_finite
-    k hΦ hc b s c A id σ hs hk C hC he
-
 variable {t : ∀ r, Fin (A r).length → K}
   (D₀ : ∀ r, BoundaryChain (t r) (fun j ↦ ↥((A r).vertex j)))
   (hedge : ∀ r, (D₀ r).forward = (A r).edge)
@@ -80,20 +67,6 @@ variable {t : ∀ r, Fin (A r).length → K}
   (hlabel : ∀ r l j, t r l = t r j → c (σ ⟨r, l⟩) = c (σ ⟨r, j⟩))
 
 include hedge hord hlabel
-
-/-- In degree zero a nonpositive Euler characteristic forces the torus to
-vanish. The negative of the boundary-orthogonal class is then effective,
-and is nonzero whenever some vertex survives. -/
-theorem neg_mem_effectiveClasses_of_finite_of_index_nonpos [Module.Finite K W]
-    (C : Pic Y) (hC : ∀ ρ, ⟪D ρ, C⟫ = 0)
-    (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C⟫ = nₑ r j)
-    (hχ : χ ≤ 0) :
-    have := isIntegral_internalBlowupTower k b s c (h₀ := hc.nonempty_cones) hΦ
-    Subsingleton W ∧ -C ∈ (Y).effectiveClasses ∧
-      (C = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j)) := by
-  have := hc.nonempty_cones
-  exact subsingleton_and_class_sign_of_finite_of_index_nonpos
-    k hΦ hc b s c A id σ hs hk D₀ hedge hord hlabel C hC he hχ
 
 variable (C δ : Additive (LineBundleClass (internalBlowupTower k b s c).1))
 
@@ -108,8 +81,9 @@ theorem eq_zero_of_finite_of_effective [Module.Finite K W]
     χ = 0 ∧ C = 0 ∧ Subsingleton W ∧ ∀ r j, Subsingleton ((A r).vertex j) := by
   have hχ : χ = 0 := le_antisymm hnonpos (index_gluingDifference_nonneg_of_finite A)
   simp only [hχ, zero_smul, add_zero] at hy he
-  obtain ⟨hw, hn, hv⟩ := neg_mem_effectiveClasses_of_finite_of_index_nonpos k hΦ hc b s c A σ
-    hs hk D₀ hedge hord hlabel C hy he hχ.le
+  have := hc.nonempty_cones
+  obtain ⟨hw, hn, hv⟩ := subsingleton_and_class_sign_of_finite_of_index_nonpos
+    k hΦ hc b s c A id σ hs hk D₀ hedge hord hlabel C hy he hχ.le
   let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
   obtain ⟨hp, hi, _, hu, hd⟩ := isProjectiveOver_and_isIntegral_internalBlowupTower k hΦ hc b s c
   have hz := eq_zero_of_mem_effectiveClasses_of_neg_mem k hd heff hn

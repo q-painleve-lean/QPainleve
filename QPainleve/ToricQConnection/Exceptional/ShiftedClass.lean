@@ -81,7 +81,8 @@ theorem sum_mul_multiplicity_eq_degree_add_mul [Fintype ι] [PerfectField k] (C 
     (a : Φ.Ray → ℤ) :
     wt a = degH a C + χ * degH a δ := by
   let := Fintype.ofFinite Φ.Ray
-  rw [← dotProduct_mapDomain_eq_sum_mul_multiplicity A σ s ρ hs (degE (C + χ • δ)) he a]
+  rw [← dotProduct_mapDomain_eq_sum_mul_multiplicity A σ.toEmbedding s ρ hs
+    (degE (C + χ • δ)) (fun i hi ↦ (hi (σ.surjective i)).elim) he a]
   exact dotProduct_mapDomain_exceptional_eq_add_mul k hΦ hc b s c C δ χ hy a
 
 variable [IsAlgClosed k]
@@ -91,7 +92,7 @@ variable [IsAlgClosed k]
 include hk in
 /-- A finite-dimensional torus leaves no component from the base surface
 in a boundary-orthogonal class with the given marked degrees. -/
-theorem eq_markedExceptionalContribution_of_finite [Finite ι] [Module.Finite K W]
+theorem eq_markedExceptionalContribution_of_finite [Module.Finite K W]
     (y : Pic Y) (hy : ∀ p, ⟪D p, y⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), y⟫ = -ind r j) :
     y = exc := by
@@ -100,12 +101,23 @@ theorem eq_markedExceptionalContribution_of_finite [Finite ι] [Module.Finite K 
     have hv (j) : Module.Finite K ((A r).vertex j) :=
       LinearMap.finite_of_forall_finite_ker (V := fun j ↦ ↥((A r).vertex j)) (A r).edge (hk r) j
     exact (A r).finiteEdges_iff.mpr fun j ↦ ⟨hk r j, inferInstance⟩
-  have hz := (mapDomain_eq_zero_iff_finite_of_edge_index A σ s ρ hs (degE y) he hf).mpr
-    inferInstance
-  exact (eq_picardHom_of_mapDomain_eq_zero k hΦ hc b s c y hy hz).trans
+  let r : Fin n → ι := fun i ↦ (σ.symm i).1
+  have hr : ∀ i j, r (σ ⟨i, j⟩) = i := fun i j ↦ by simp [r]
+  have hzero : ∀ i ∉ Set.range σ.toEmbedding, (degE y) i = 0 :=
+    fun i hi ↦ (hi (σ.surjective i)).elim
+  have hz : mapDomain r (degE y) = 0 :=
+    (mapDomain_eq_multiplicity A r σ.toEmbedding hr (degE y) hzero he).trans
+      (funext ((forall_multiplicity_eq_zero_iff_finite A hf).mpr inferInstance))
+  have hs' : s = ρ ∘ r := by
+    funext j
+    obtain ⟨⟨a, l⟩, rfl⟩ := σ.surjective j
+    rw [Function.comp_apply, hr, hs]
+  have hdeg : mapDomain s (degE y) = 0 :=
+    (congrArg (fun f : Fin n → Φ.Ray ↦ mapDomain f (degE y)) hs').trans
+      (mapDomain_comp_eq_zero_of_mapDomain_eq_zero r ρ _ hz)
+  exact (eq_picardHom_of_mapDomain_eq_zero k hΦ hc b s c y hy hdeg).trans
     (picardHom_eq_markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
-      (fun r ↦ (A r).edge) (U) σ.toEmbedding (degE y)
-      (fun i hi ↦ (hi (σ.surjective i)).elim) he)
+      (fun r ↦ (A r).edge) (U) σ.toEmbedding (degE y) hzero he)
 
 variable (hf : ∀ r, (A r).FiniteEdges)
     {t : ∀ r, Fin (A r).length → K}
@@ -113,8 +125,6 @@ variable (hf : ∀ r, (A r).FiniteEdges)
     (hedge : ∀ r, (L r).forward = (A r).edge)
     (hord : ∀ r a b, ConsecutiveCenters (t r) a b → σ ⟨r, b⟩ < σ ⟨r, a⟩)
     (hlabel : ∀ r a b, t r a = t r b → c (σ ⟨r, a⟩) = c (σ ⟨r, b⟩))
-
-variable [Finite ι]
 
 include hedge hord hlabel
 
@@ -155,7 +165,7 @@ include hf in
 case the original class is anti-effective and detects all nonzero vertices.
 Only rays indexed by the diagram need positive weights.
 The torus twist can have any order. -/
-theorem index_nonneg_and_class_sign_of_weight_eq_zero (C δ : Pic Y)
+theorem index_nonneg_and_class_sign_of_weight_eq_zero [Finite ι] (C δ : Pic Y)
     (hy : ∀ p, ⟪D p, C + χA • δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χA • δ⟫ = -ind r j)
     (a : Φ.Ray → ℤ) (ha : ∀ r, 0 < a (ρ r))

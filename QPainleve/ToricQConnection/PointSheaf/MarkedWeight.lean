@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Exceptional.ShiftedClass
 public import QPainleve.ToricQConnection.PointSheaf.WeightedEuler
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+public import QPainleve.ToricQConnection.Exceptional.Weight
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 
 /-! # The weight of an ordinary torsion sheaf on an internal blowup -/
@@ -58,6 +58,8 @@ local notation "degH" a:arg x:arg =>
 local notation "χA" => LinearMap.index (LinearMap.gluingDifference (fun r ↦ toTorus (A r)))
 local notation "ind" r:arg j:arg => LinearMap.index (edge (A r) j)
 
+local notation "geom" => isProjectiveOver_and_isIntegral_internalBlowupTower k hΦ hc b s c
+
 include hc hs
 
 /-- Matching the torsion class and Euler characteristic identifies the
@@ -68,44 +70,16 @@ theorem weightedEulerChar_eq_sum_mul_multiplicity [PerfectField k]
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = -ind r j)
     (M : (Y).Modules) [M.IsQuasicoherent] [M.IsFiniteType] :
       let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
-      let := isIntegral_internalBlowupTower k b s c hΦ
-      let := isNoetherian_of_finiteType (Φ.finiteFanSchemeToSpec k)
-      let := (U).isNoetherian
-      let := smoothOfRelativeDimension_internalBlowupTower k b s c hΦ
-      let := Scheme.Hom.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-        (π ≫ Φ.finiteFanSchemeToSpec k)
+      have := (geom).2.1
+      have := (geom).2.2.1
+      have := (geom).2.2.2.1
       ∀ hM : genericPoint ↥(Y) ∉ M.stalkSupport, M.torsionClass hM = C →
         lengthEulerChar k M = χ →
         weightedEulerChar k (LineBundleClass.pullback π (Additive.toMul (H a)))
           (degH a δ) M hM = wt a := by
-  intro _ _ _ _ _ _ hM hC hχ
+  intro _ _ _ _ hM hC hχ
   rw [weightedEulerChar_def, hC, hχ, mul_comm]
   exact (sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χ hy he a).symm
-
-/-- Nefness bounds the shift term by the diagram weight for any shift
-whose effective class satisfies the marked degree equations. -/
-theorem mul_le_weight_of_mem_effectiveClasses [PerfectField k]
-    (a : Φ.Ray → ℤ) (hH : (Additive.toMul (H a)).IsNef k fZ) (C δ : Pic Y) (χ : ℤ)
-    (hy : ∀ p, ⟪D p, C + χ • δ⟫ = 0)
-    (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = -ind r j) :
-      let := isIntegral_internalBlowupTower k b s c hΦ
-      C ∈ (Y).effectiveClasses → degH a δ * χ ≤ wt a := by
-  intro _ hC
-  let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
-  have := isNoetherian_of_finiteType (Φ.finiteFanSchemeToSpec k)
-  have := (U).isNoetherian
-  have := smoothOfRelativeDimension_internalBlowupTower k b s c hΦ
-  have := Scheme.Hom.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    (π ≫ Φ.finiteFanSchemeToSpec k)
-  let : (π).IsOver (Spec (.of k)) := ⟨rfl⟩
-  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
-  have := (U).isProjectiveOver k
-  have hdim : topologicalKrullDim ↥(Y) = 2 :=
-    topologicalKrullDim_eq_of_smoothOfRelativeDimension (π ≫ Φ.finiteFanSchemeToSpec k) (n := 2)
-  rw [sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χ hy he a,
-    mul_comm χ]
-  exact le_add_of_nonneg_left (intersection_nonneg_of_mem_effectiveClasses k hdim
-    (hH.pullback π) hC)
 
 variable [IsAlgClosed k]
     [Module.Finite K (LinearMap.ker (LinearMap.gluingDifference (fun r ↦ (A r).toTorus)))]
@@ -128,21 +102,16 @@ theorem mul_le_weight_and_pos_iff_not_isZero_of_torsionClass
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χA • δ⟫ = -ind r j)
     (M : (Y).Modules) [M.IsQuasicoherent] [M.IsFiniteType] :
       let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
-      let := isIntegral_internalBlowupTower k b s c hΦ
-      let := isNoetherian_of_finiteType (Φ.finiteFanSchemeToSpec k)
-      let := (U).isNoetherian
-      let := smoothOfRelativeDimension_internalBlowupTower k b s c hΦ
-      let := Scheme.Hom.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-        (π ≫ Φ.finiteFanSchemeToSpec k)
+      have := (geom).2.1
+      have := (geom).2.2.1
+      have := (geom).2.2.2.1
       ∀ hM : genericPoint ↥(Y) ∉ M.stalkSupport, M.torsionClass hM = C →
         lengthEulerChar k M = χA →
         degH a δ * χA ≤ wt a ∧ (0 < wt a ↔ ¬ IsZero M) := by
-  intro _ _ _ _ _ _ hM hC hχ
-  let : (π).IsOver (Spec (.of k)) := ⟨rfl⟩
-  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
-  have := (U).isProjectiveOver k
-  have hdim : topologicalKrullDim ↥(Y) = 2 :=
-    topologicalKrullDim_eq_of_smoothOfRelativeDimension (π ≫ Φ.finiteFanSchemeToSpec k) (n := 2)
+  intro _ _ _ _ hM hC hχ
+  have := (geom).1
+  have hdim := (geom).2.2.2.2
+  have : LocallyOfFiniteType fZ := by rw [Φ.finiteFanScheme_over k]; infer_instance
   let P := LineBundleClass.pullback π (Additive.toMul (H a))
   have hw := weightedEulerChar_eq_sum_mul_multiplicity k hΦ hc b s c A ρ σ hs
     a C δ χA hy he M hM hC hχ
