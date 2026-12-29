@@ -20,15 +20,15 @@ namespace Submodule
 variable {K V ι R : Type*} [Ring K] [AddCommGroup V] [Module K V]
 
 /-- An endomorphism mapping each step onto itself reflects membership in any stable
-submodule containing a step of an exhaustive filtration with Noetherian grades
-or finite grades over an Orzech ring. -/
+submodule containing step `c` of an exhaustive filtration if the grades below `c`
+are Noetherian or finite over an Orzech ring. -/
 theorem mem_of_apply_mem_of_finite_or_noetherian_grades
     (F : ℤ → Submodule K V) (ha : Antitone F)
-    (hex : (⨆ n, F n) = ⊤)
-    (hf : (OrzechProperty K ∧ ∀ n, Module.Finite K ((F n).Subquotient (F (n + 1)))) ∨
-      ∀ n, IsNoetherian K ((F n).Subquotient (F (n + 1))))
+    (hex : (⨆ n, F n) = ⊤) {c : ℤ}
+    (hf : (OrzechProperty K ∧ ∀ n, n < c → Module.Finite K ((F n).Subquotient (F (n + 1)))) ∨
+      ∀ n, n < c → IsNoetherian K ((F n).Subquotient (F (n + 1))))
     (T : Module.End K V) (hT : ∀ n, (F n).map T = F n)
-    {C : Submodule K V} (hC : C.map T ≤ C) {c : ℤ} (hc : F c ≤ C)
+    {C : Submodule K V} (hC : C.map T ≤ C) (hc : F c ≤ C)
     {x : V} (hx : T x ∈ C) : x ∈ C := by
   obtain ⟨n, hn⟩ := (mem_iSup_of_directed F ha.directed_le (x := x)).mp (by rw [hex]; exact mem_top)
   have hle : F (max n c) ≤ C := (ha (le_max_right ..)).trans hc
@@ -37,12 +37,13 @@ theorem mem_of_apply_mem_of_finite_or_noetherian_grades
       Function.Surjective f → Function.Injective f := by
     rcases hf with ⟨hK, hf⟩ | hf
     · have : Module.Finite K ((F n).Subquotient (F (max n c))) :=
-        finite_filtrationInterval (fun j _ _ ↦ ha (by omega)) (le_max_left n c) (fun j _ _ ↦ hf j)
+        finite_filtrationInterval (fun j _ _ ↦ ha (by omega)) (le_max_left n c)
+          (fun j _ _ ↦ hf j (by omega))
       have := Module.Finite.of_surjective _ hs
       exact OrzechProperty.injective_of_surjective_endomorphism f
     · have : IsNoetherian K ((F n).Subquotient (F (max n c))) :=
         isNoetherian_filtrationInterval (fun j _ _ ↦ ha (by omega)) (le_max_left n c)
-          (fun j _ _ ↦ hf j)
+          (fun j _ _ ↦ hf j (by omega))
       have := isNoetherian_of_surjective _ (LinearMap.range_eq_top.mpr hs)
       exact IsNoetherian.injective_of_surjective_endomorphism f
   exact inf_comap_le_of_injective_of_surjective_subquotient hinj
@@ -50,18 +51,19 @@ theorem mem_of_apply_mem_of_finite_or_noetherian_grades
 
 /-- Prescribed residues at finitely many exhaustive filtrations can be attained
 simultaneously if each has Noetherian grades or finite grades over an Orzech
-ring and admits an endomorphism mapping its steps onto themselves
+ring below its cut and admits an endomorphism mapping its steps onto themselves
 and raising every other filtration of lower or equal rank. -/
 theorem exists_simultaneous_approximation_of_ordered_shifts_of_finite_or_noetherian_grades
     [LinearOrder R]
     (F : ι → ℤ → Submodule K V) (s : Finset ι) (ha : ∀ i ∈ s, Antitone (F i))
-    (hex : ∀ i ∈ s, (⨆ n, F i n) = ⊤)
-    (hf : ∀ i ∈ s, (OrzechProperty K ∧ ∀ n, Module.Finite K ((F i n).Subquotient (F i (n + 1)))) ∨
-      ∀ n, IsNoetherian K ((F i n).Subquotient (F i (n + 1))))
+    (hex : ∀ i ∈ s, (⨆ n, F i n) = ⊤) (c : ι → ℤ)
+    (hf : ∀ i ∈ s,
+      (OrzechProperty K ∧ ∀ n, n < c i → Module.Finite K ((F i n).Subquotient (F i (n + 1)))) ∨
+      ∀ n, n < c i → IsNoetherian K ((F i n).Subquotient (F i (n + 1))))
     (r : ι → R)
     (hT : ∀ i ∈ s, ∃ T : Module.End K V, (∀ n, (F i n).map T = F i n) ∧
       ∀ j ∈ s, j ≠ i → r j ≤ r i → ∀ n, (F j n).map T ≤ F j (n + 1))
-    (c : ι → ℤ) (x : ι → V) : ∃ y, ∀ i ∈ s, x i - y ∈ F i (c i) := by
+    (x : ι → V) : ∃ y, ∀ i ∈ s, x i - y ∈ F i (c i) := by
   classical
   induction s using Finset.induction_on_max_value r with
   | empty => exact ⟨0, by simp⟩

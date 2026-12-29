@@ -34,14 +34,14 @@ theorem exists_simultaneous_approximation_of_halfSpace
     ∃ y, ∀ i ∈ s, z i - y ∈ F i (c i) := by
   obtain ⟨r, hr⟩ := Dual.exists_slope_tangent s hinj hprim x hx
   refine exists_simultaneous_approximation_of_ordered_shifts_of_finite_or_noetherian_grades
-    F s ha he ?_ r ?_ c z
+    F s ha he c ?_ r ?_ z
   · intro i hi
     have hg (n : ℤ) := nonempty_gradeEquiv_of_lattice_shifts
       (F := F i) (fun m ↦ (ht m).imp fun _ h ↦ h i hi) (hprim i hi) n
     rcases hf i hi with ⟨hR, h⟩ | h
-    · refine Or.inl ⟨hR, fun n ↦ ?_⟩
+    · refine Or.inl ⟨hR, fun n _ ↦ ?_⟩
       exact Module.Finite.equiv (hg n).some
-    · exact Or.inr fun n ↦ isNoetherian_of_linearEquiv (hg n).some
+    · exact Or.inr fun n _ ↦ isNoetherian_of_linearEquiv (hg n).some
   intro i hi
   obtain ⟨m, hm, hm'⟩ := hr i hi
   obtain ⟨T, hT⟩ := ht m
