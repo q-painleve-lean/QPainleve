@@ -66,20 +66,13 @@ theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso
 variable {k L}
 
 omit [X.Over S] in
-private theorem pullback_toFiniteLocallyFree_obj {Y : Scheme.{u}} (i : Y ⟶ X)
-    (L : InvertibleSheaf X) :
-    ((FiniteLocallyFreeSheaf.pullback i).obj ((InvertibleSheaf.toFiniteLocallyFree X).obj L)).obj =
-      ((InvertibleSheaf.pullback i).obj L).obj := by
-  rw [FiniteLocallyFreeSheaf.pullback_obj_obj, InvertibleSheaf.pullback_obj_obj]
-  rfl
-
-omit [X.Over S] in
 private def restrictionIsoPushforwardInclusion (h : I ≤ J) (L : InvertibleSheaf X) :
     L.obj ⊗ J.pushforwardSubscheme ≅ (pushforward I.subschemeι).obj
-      ((pushforward (inclusion h)).obj ((InvertibleSheaf.pullback J.subschemeι).obj L).obj) :=
+      ((pushforward (inclusion h)).obj ((InvertibleSheaf.pullback J.subschemeι).obj L).obj) := by
   let N := (InvertibleSheaf.pullback J.subschemeι).obj L
-  J.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L) ≪≫
-    (pushforward J.subschemeι).mapIso (eqToIso (pullback_toFiniteLocallyFree_obj J.subschemeι L)) ≪≫
+  have e := J.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
+  rw [InvertibleSheaf.pullback_toFiniteLocallyFree_obj_obj] at e
+  exact e ≪≫
     ((pushforwardCongr (inclusion_subschemeι h)).app N.obj).symm ≪≫
     ((pushforwardComp (inclusion h) I.subschemeι).app N.obj).symm
 
@@ -95,11 +88,12 @@ theorem surjective_tensorRestrictionMap_of_isGloballyGenerated
   let f := (tensorLeft L.obj).map (pushforwardSubschemeMap h)
   have hf (s : Γ(L.obj ⊗ I.pushforwardSubscheme, ⊤)) : f.app ⊤ s = 0 := by
     obtain ⟨x, rfl⟩ := (cohomologyZeroEquiv _).surjective s
-    have hz := cohomologyZeroEquiv_tensorRestrictionMap k L.obj h x
-    rw [he, LinearMap.zero_apply, map_zero] at hz
+    have hz := cohomologyZeroBaseLinearEquiv_naturality k X f x
+    change cohomologyMapBaseLinear k X f 0 = 0 at he
+    rw [he, LinearMap.zero_apply, map_zero, cohomologyZeroBaseLinearEquiv_apply] at hz
     exact hz.symm
-  let e := I.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L) ≪≫
-    (pushforward I.subschemeι).mapIso (eqToIso (pullback_toFiniteLocallyFree_obj I.subschemeι L))
+  have e := I.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
+  rw [InvertibleSheaf.pullback_toFiniteLocallyFree_obj_obj] at e
   let N := (InvertibleSheaf.pullback P.subschemeι).obj L
   let e' := restrictionIsoPushforwardInclusion h L
   have hg : e.inv ≫ f ≫ e'.hom = 0 := by
@@ -127,11 +121,11 @@ private theorem exists_nonvanishing_of_surjective_tensorRestrictionMap
     intro t
     obtain ⟨y, rfl⟩ := (cohomologyZeroEquiv _).surjective t
     obtain ⟨z, hz⟩ := hs y
-    exact ⟨cohomologyZeroEquiv _ z,
-      (cohomologyZeroEquiv_tensorRestrictionMap k L.obj h z).symm.trans
-        (congrArg (cohomologyZeroEquiv _) hz)⟩
-  let e := I.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L) ≪≫
-    (pushforward I.subschemeι).mapIso (eqToIso (pullback_toFiniteLocallyFree_obj I.subschemeι L))
+    refine ⟨cohomologyZeroBaseLinearEquiv k X _ z, ?_⟩
+    rw [← cohomologyZeroBaseLinearEquiv_naturality, cohomologyZeroBaseLinearEquiv_apply]
+    exact congrArg (cohomologyZeroEquiv _) hz
+  have e := I.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
+  rw [InvertibleSheaf.pullback_toFiniteLocallyFree_obj_obj] at e
   let N := (InvertibleSheaf.pullback J.subschemeι).obj L
   let e' := restrictionIsoPushforwardInclusion h L
   let g := (pushforward I.subschemeι).preimage
