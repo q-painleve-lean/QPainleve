@@ -218,6 +218,20 @@ def windowFrameInverseTwistIso (M : P.FullSubcategory) :
     (eqToIso (windowFrameEquivalence_functor_obj P h σ t hw ((B₀).inverse.obj M))).symm ≪≫
     (B₀).counitIso.app M
 
+@[simp] theorem windowFrameInverseTwistIso_hom (M : P.FullSubcategory) :
+    (windowFrameInverseTwistIso P h σ t hw M).hom =
+      ((T).map ((windowFrameInverseLineIso P h σ t hw).inv.app M)).app
+          ((B₀).inverse.obj M).1.left ≫
+        eqToHom (windowFrameEquivalence_functor_obj P h σ t hw ((B₀).inverse.obj M)).symm ≫
+        (B₀).counitIso.hom.app M := by rfl
+
+@[simp] theorem windowFrameInverseTwistIso_inv (M : P.FullSubcategory) :
+    (windowFrameInverseTwistIso P h σ t hw M).inv =
+      ((B₀).counitIso.inv.app M ≫
+        eqToHom (windowFrameEquivalence_functor_obj P h σ t hw ((B₀).inverse.obj M))) ≫
+        ((T).map ((windowFrameInverseLineIso P h σ t hw).hom.app M)).app
+          ((B₀).inverse.obj M).1.left := by rfl
+
 /-- The diagram underlying the inverse frame is the original diagram
 twisted by the dual of its own window line. -/
 def windowFrameInverseIso (M : P.FullSubcategory) :
