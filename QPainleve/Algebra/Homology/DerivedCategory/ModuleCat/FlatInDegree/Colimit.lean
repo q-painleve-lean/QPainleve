@@ -12,6 +12,7 @@ import QPainleve.Algebra.Homology.MappingConeColimit
 import QPainleve.Algebra.Homology.DerivedCategory.Colimit
 import TauCeti.Algebra.Category.ModuleCat.AB
 import TauCeti.Algebra.Homology.HomologicalComplex.Colimits
+import TauCeti.CategoryTheory.Functor.InverseSystem
 
 /-!
 # Flat stages and their filtered colimits
@@ -97,16 +98,9 @@ include ht
 /-- Elementary extensions along a sequence give an extension of the same kind
 between any two comparable stages. -/
 theorem trW_map_of_succ {j k : ℕ} (f : j ⟶ k) :
-    (flatInDegree R d).trW (Q.map (D.map f)) := by
-  obtain ⟨h, rfl⟩ : ∃ h : j ≤ k, f = homOfLE h := ⟨leOfHom f, rfl⟩
-  induction h with
-  | refl =>
-    change (flatInDegree R d).trW (Q.map (D.map (𝟙 j)))
-    rw [D.map_id, Q.map_id]
-    exact (flatInDegree R d).trW.id_mem _
-  | @step k h ih =>
-    rw [← homOfLE_comp h (Nat.le_succ k), D.map_comp, Q.map_comp]
-    exact (flatInDegree R d).trW.comp_mem _ _ ih (ht k)
+    (flatInDegree R d).trW (Q.map (D.map f)) :=
+  Functor.map_homOfLE_op_mem (F := (D ⋙ Q).op) (flatInDegree R d).trW.op (leOfHom f)
+    (fun m _ _ ↦ ht m)
 
 include hc
 
