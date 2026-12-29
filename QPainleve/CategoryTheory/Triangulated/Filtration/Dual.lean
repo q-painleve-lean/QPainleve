@@ -25,26 +25,24 @@ variable {C : Type*} [Category* C] {n : ℕ} {M : ComposableArrows C n}
 namespace DistinguishedFactors
 
 variable (T : M.DistinguishedFactors)
-    {E : Fin n → C} (hE : ∀ j, (singleton (E j)).triangEnvelope (T.obj j))
-    (i : Fin n) {F : C}
+    (i : Fin n) {E F : C} (hE : (singleton E).triangEnvelope (T.obj i))
     (h₀ : ∀ d : ℤ, Subsingleton (M.left ⟶ F⟦d⟧))
-    (h : ∀ j, j ≠ i → ∀ d : ℤ, Subsingleton (E j ⟶ F⟦d⟧))
+    (h : ∀ j, j ≠ i → (singleton F).triangEnvelope.leftOrthogonal (T.obj j))
 
-variable (R : Type*) [Semiring R] [Linear R C] {f : E i ⟶ F}
-    (hf : ∀ d : ℤ, Function.Bijective (fun g : E i ⟶ (E i)⟦d⟧ ↦ g ≫ f⟦d⟧'))
+variable (R : Type*) [Semiring R] [Linear R C] {f : E ⟶ F}
+    (hf : ∀ d : ℤ, Function.Bijective (fun g : E ⟶ E⟦d⟧ ↦ g ≫ f⟦d⟧'))
 
 /-- Postcomposition with the test map on a single factor, followed by
 extension through the filtration, computes the test on the whole object. -/
 def dualHomLinearEquiv (d : ℤ) :
-    (T.obj i ⟶ (E i)⟦d⟧) ≃ₗ[R] (M.right ⟶ F⟦d⟧) :=
-  (postcompShiftLinearEquivOfTriangEnvelope R hf (hE i) d).trans
-    (T.homLinearEquiv i (leftOrthogonal_of_subsingleton h₀)
-      (fun j hj ↦ triangEnvelope_le_leftOrthogonal_of_subsingleton (h j hj) _ (hE j)) R
+    (T.obj i ⟶ E⟦d⟧) ≃ₗ[R] (M.right ⟶ F⟦d⟧) :=
+  (postcompShiftLinearEquivOfTriangEnvelope R hf hE d).trans
+    (T.homLinearEquiv i (leftOrthogonal_of_subsingleton h₀) h R
       ((singleton F).triangEnvelope.le_shift d _ ((singleton F).le_triangEnvelope _ (by simp))))
 
 @[reassoc (attr := simp)]
-theorem comp_dualHomLinearEquiv (d : ℤ) (g : T.obj i ⟶ (E i)⟦d⟧) :
-    M.map (homOfLE (Fin.le_last i.succ)) ≫ T.dualHomLinearEquiv hE i h₀ h R hf d g =
+theorem comp_dualHomLinearEquiv (d : ℤ) (g : T.obj i ⟶ E⟦d⟧) :
+    M.map (homOfLE (Fin.le_last i.succ)) ≫ T.dualHomLinearEquiv i hE h₀ h R hf d g =
       T.π i ≫ g ≫ f⟦d⟧' := by
   rw [dualHomLinearEquiv, LinearEquiv.trans_apply, postcompShiftLinearEquivOfTriangEnvelope_apply]
   exact T.comp_homLinearEquiv (P := (singleton F).triangEnvelope) i _ _ R _ _

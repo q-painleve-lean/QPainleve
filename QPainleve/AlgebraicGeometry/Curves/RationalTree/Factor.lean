@@ -72,7 +72,9 @@ theorem nonempty_iso_factor_of_coevaluation :
   obtain ⟨hf, hm, hv⟩ :=
     hN.finite_and_finrank_hom_shift_one_and_subsingleton_of_coevaluation
       D h₀ hH hd hr hI hT hA hY
-  exact T.nonempty_iso_biproduct_shift_of_dual hE i ht h ho hEnd hQ h₁ hv hf hm
+  exact T.nonempty_iso_biproduct_shift_of_dual i (hE i) ht
+    (fun j hj ↦ triangEnvelope_le_leftOrthogonal_of_subsingleton (h j hj) _ (hE j))
+    ho hEnd hQ h₁ hv hf hm
 
 /-- Any additive coefficient functor taking the shifted generator to
 a line gives a rank `d + 1` bundle in the same degree.
@@ -84,6 +86,7 @@ theorem singleDegreeProperty_factor_of_coevaluation
     singleDegreeProperty S j (d + 1) (G.obj (T.obj i)) := by
   obtain ⟨e⟩ := hN.nonempty_iso_factor_of_coevaluation
     D h₀ hH hd hr hI hT hA hY T hE i ht h ho hEnd hQ h₁
-  simpa using singleDegreeProperty.of_iso_biproduct G e (r := fun _ ↦ 1) (fun _ ↦ hG)
+  simpa [finsum_eq_sum_of_fintype] using
+    singleDegreeProperty.of_iso_biproduct G e (r := fun _ ↦ 1) (fun _ ↦ hG)
 
 end AlgebraicGeometry.Scheme.IdealSheafData.HasNonnegativeTreeDegree

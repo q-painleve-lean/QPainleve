@@ -18,13 +18,13 @@ universe u v
 namespace DerivedCategory.singleDegreeProperty
 
 variable {R : Type u} [CommRing R] [HasDerivedCategory.{v} (ModuleCat.{u} R)]
-    {j : ℤ} {ι : Type} [Fintype ι]
+    {j : ℤ} {ι : Type} [Finite ι]
 
 /-- A finite sum of complexes of fixed degree has the same degree,
 with ranks added. -/
 theorem biproduct {X : ι → DerivedCategory (ModuleCat.{u} R)} {r : ι → ℕ}
     (h : ∀ i, singleDegreeProperty R j (r i) (X i)) :
-    singleDegreeProperty R j (∑ i, r i) (⨁ X) := by
+    singleDegreeProperty R j (∑ᶠ i, r i) (⨁ X) := by
   choose M hM e using fun i ↦ (singleDegreeProperty_iff R j (r i) _).mp (h i)
   let F := singleFunctor (ModuleCat.{u} R) j
   refine (singleDegreeProperty_iff R j _ _).mpr ⟨ModuleCat.of R (∀ i, M i), ?_,
@@ -37,8 +37,8 @@ theorem biproduct {X : ι → DerivedCategory (ModuleCat.{u} R)} {r : ι → ℕ
   refine ⟨⟨inferInstanceAs (Module.Finite R (∀ i, M i)),
     inferInstanceAs (Module.Projective R (∀ i, M i))⟩, fun p ↦ ?_⟩
   change Module.rankAtStalk (R := R) (∀ i, M i) p = _
-  rw [Module.rankAtStalk_pi, finsum_eq_sum_of_fintype]
-  exact Finset.sum_congr rfl fun i _ ↦ (hm i).2 p
+  rw [Module.rankAtStalk_pi]
+  exact finsum_congr fun i ↦ (hm i).2 p
 
 /-- An additive realization sends a finite direct sum to a complex of the
 same degree with the sum of the individual ranks. -/
@@ -46,7 +46,7 @@ theorem of_iso_biproduct {C : Type*} [Category* C] [Preadditive C]
     {E : ι → C} {X : C} {r : ι → ℕ} [HasBiproduct E]
     (S : C ⥤ DerivedCategory (ModuleCat.{u} R)) [S.Additive]
     (e : X ≅ ⨁ E) (h : ∀ i, singleDegreeProperty R j (r i) (S.obj (E i))) :
-    singleDegreeProperty R j (∑ i, r i) (S.obj X) :=
+    singleDegreeProperty R j (∑ᶠ i, r i) (S.obj X) :=
   (singleDegreeProperty R j _).prop_of_iso (S.mapIso e ≪≫ S.mapBiproduct E).symm
     (biproduct (X := S.obj ∘ E) h)
 
