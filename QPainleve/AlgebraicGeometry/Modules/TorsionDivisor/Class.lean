@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.Exact
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Point
 public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Length
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Effective
