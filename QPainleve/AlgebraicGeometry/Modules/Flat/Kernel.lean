@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Flat.Pullback
+import QPainleve.AlgebraicGeometry.Modules.Flat.Extensions
 import QPainleve.CategoryTheory.Subobject.Exact
-import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
-import TauCeti.RingTheory.Flat.Extensions
 
 /-! # Pullback of kernels with flat cokernel -/
 
@@ -22,17 +21,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {Y T : Scheme.{u}} {M N : Y.Modules}
-
-/-- The kernel in a short exact sequence is flat wherever the last
-two terms are flat. -/
-theorem flat_stalk_X₁_of_shortExact {S : ShortComplex Y.Modules} (h : S.ShortExact)
-    (x : Y) (h₂ : Module.Flat (Y.presheaf.stalk x) (S.X₂.presheaf.stalk x))
-    (h₃ : Module.Flat (Y.presheaf.stalk x) (S.X₃.presheaf.stalk x)) :
-    Module.Flat (Y.presheaf.stalk x) (S.X₁.presheaf.stalk x) := by
-  have := h.mono_f
-  have := h.epi_g
-  exact (exact_stalkₗ_of_exact h.exact x).flat_left_of_injective_of_surjective
-    (S.f.stalkₗ_injective_of_mono x) (S.g.stalkₗ_surjective_of_epi x)
 
 variable (a : M ⟶ N) (g : T ⟶ Y)
     (hc : ∀ x : T, Module.Flat (Y.presheaf.stalk (g x))
