@@ -83,31 +83,29 @@ theorem weightedEulerChar_eq_sum_mul_multiplicity [PerfectField k]
   exact (sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χ hy he a).symm
 
 /-- Nefness bounds the shift term by the diagram weight for any shift
-whose class satisfies the marked degree equations. -/
-theorem mul_le_weight_of_torsionClass [PerfectField k]
+whose effective class satisfies the marked degree equations. -/
+theorem mul_le_weight_of_mem_effectiveClasses [PerfectField k]
     (a : Φ.Ray → ℤ) (hH : (Additive.toMul (H a)).IsNef k fZ) (C δ : Pic Y) (χ : ℤ)
     (hy : ∀ p, ⟪D p, C + χ • δ⟫ = 0)
-    (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = -ind r j)
-    (M : (Y).Modules) [M.IsQuasicoherent] [M.IsFiniteType] :
-      let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
+    (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = -ind r j) :
       let := isIntegral_internalBlowupTower k b s c hΦ
-      let := isNoetherian_of_finiteType (Φ.finiteFanSchemeToSpec k)
-      let := (U).isNoetherian
-      let := smoothOfRelativeDimension_internalBlowupTower k b s c hΦ
-      let := Scheme.Hom.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-        (π ≫ Φ.finiteFanSchemeToSpec k)
-      ∀ hM : genericPoint ↥(Y) ∉ M.stalkSupport, M.torsionClass hM = C →
-        degH a δ * χ ≤ wt a := by
-  intro _ _ _ _ _ _ hM hC
+      C ∈ (Y).effectiveClasses → degH a δ * χ ≤ wt a := by
+  intro _ hC
+  let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
+  have := isNoetherian_of_finiteType (Φ.finiteFanSchemeToSpec k)
+  have := (U).isNoetherian
+  have := smoothOfRelativeDimension_internalBlowupTower k b s c hΦ
+  have := Scheme.Hom.uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
+    (π ≫ Φ.finiteFanSchemeToSpec k)
   let : (π).IsOver (Spec (.of k)) := ⟨rfl⟩
   have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
   have := (U).isProjectiveOver k
   have hdim : topologicalKrullDim ↥(Y) = 2 :=
     topologicalKrullDim_eq_of_smoothOfRelativeDimension (π ≫ Φ.finiteFanSchemeToSpec k) (n := 2)
   rw [sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χ hy he a,
-    mul_comm χ, ← hC]
+    mul_comm χ]
   exact le_add_of_nonneg_left (intersection_nonneg_of_mem_effectiveClasses k hdim
-    (hH.pullback π) (M.torsionClass_mem_effectiveClasses hM))
+    (hH.pullback π) hC)
 
 variable [IsAlgClosed k]
     [Module.Finite K (LinearMap.ker (LinearMap.gluingDifference (fun r ↦ (A r).toTorus)))]
@@ -148,7 +146,8 @@ theorem mul_le_weight_and_pos_iff_not_isZero_of_torsionClass
   let P := LineBundleClass.pullback π (Additive.toMul (H a))
   have hw := weightedEulerChar_eq_sum_mul_multiplicity k hΦ hc b s c A ρ σ hs
     a C δ χA hy he M hM hC hχ
-  refine ⟨mul_le_weight_of_torsionClass k hΦ hc b s c A ρ σ hs a hH C δ χA hy he M hM hC, ?_⟩
+  have hEff : C ∈ (Y).effectiveClasses := hC ▸ M.torsionClass_mem_effectiveClasses hM
+  refine ⟨mul_le_weight_of_mem_effectiveClasses k hΦ hc b s c A ρ σ hs a hH C δ χA hy he hEff, ?_⟩
   rw [← hw]
   constructor
   · intro hp hz

@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Order.Filter.TendstoCofinite
 import QPainleve.LinearAlgebra.Finsupp.TendstoCofinite
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 
 /-! # Summing a family with finite fibers by groups of labels -/
 

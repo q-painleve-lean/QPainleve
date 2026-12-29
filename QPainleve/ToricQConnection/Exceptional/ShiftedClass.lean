@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Exceptional.Degree
 public import QPainleve.ToricQConnection.Exceptional.Vanishing
-import QPainleve.LinearAlgebra.Finsupp.TendstoCofinite
 import QPainleve.ToricQConnection.Ray.Marked.Degree
 
 /-!
