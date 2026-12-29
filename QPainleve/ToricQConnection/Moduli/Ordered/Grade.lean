@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Moduli.Ordered.Diagram
+import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Normalization
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Torus
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Pseudofunctor
 
@@ -48,9 +49,10 @@ theorem rayDiagram_grade_rank (X : ∫ᶜ Ω) (M : (D a).Fibre (wt) (rk) X)
   let : Module.Free ℤ N := Module.Free.of_basis bN
   let P := Sheaf.Torsor.restrict (fppfTopology.over X.base.left)
     (Over.iteratedSliceBackward X.base) X.fiber.left
-  exact ordered_grade_rank o (Module.Basis.finrank_eq_of_fin bN) ((χ).overScheme X.base)
+  refine ordered_grade_rank o (Module.Basis.finrank_eq_of_fin bN) ((χ).overScheme X.base)
     fppfTopology_le_fpqcTopology zariskiTopology_le_fppfTopology
     (normalPeriod k o v d roots X.fiber) P (v := fun ρ : Set.range v ↦ ρ.val)
-    (b := (D a).sectionMap X) (t := (D a).eigenvalue X) (d := rk) M ρ hv m
+    (b := (D a).sectionMap X) (t := (D a).eigenvalue X) (d := rk) ⟨M.obj, ?_⟩ ρ hv m
+  exact (isOrdered_congr_image (rayDiagram_imageSubobject_j k o v d roots s a X)).mp M.property
 
 end QPainleve.ToricQConnection.configurationStack
