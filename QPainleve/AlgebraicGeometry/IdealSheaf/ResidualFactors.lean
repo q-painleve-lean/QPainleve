@@ -63,12 +63,10 @@ include hm hp in
 /-- Every divisor is the scheme-theoretic sum of the remaining factors. -/
 theorem prod_Ici_residualFactors (i : Fin (m + 1)) :
     ∏ j ∈ Finset.Ici i, residualFactors E j = E i := by
-  induction i using Fin.reverseInduction with
-  | last => rw [← Fin.top_eq_last, Finset.Ici_top, Finset.prod_singleton, Fin.top_eq_last,
-      residualFactors_last]
-  | cast j ih =>
-    rw [Fin.prod_Ici_castSucc, ih, residualFactors_castSucc]
-    exact ((E _).eq_colon_mul _ (hp j) (hm j.castSucc_lt_succ.le)).symm
+  refine Fin.prod_Ici_eq_of_mul_eq ?_ (residualFactors_last E) i
+  intro j
+  rw [residualFactors_castSucc]
+  exact ((E _).eq_colon_mul _ (hp j) (hm j.castSucc_lt_succ.le)).symm
 
 include hm hp in
 /-- Taking residual factors commutes with any pullback retaining
