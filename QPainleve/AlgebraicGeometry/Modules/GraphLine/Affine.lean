@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.EssentialImage
 import QPainleve.AlgebraicGeometry.Modules.Pushforward.Detection
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.QuasiSeparated
 
 /-! # The graph-line criterion for affine morphisms -/
 

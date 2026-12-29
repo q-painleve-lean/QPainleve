@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Homology
 import TauCeti.Algebra.Homology.HomologicalComplex.ObjectProperty
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.DirectImage
 import TauCeti.AlgebraicGeometry.Modules.Derived.Affine.Pushforward
-import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Affine
 
 /-! # Cohomology of the affine direct image of a quasi-coherent complex -/
 
@@ -17,7 +16,6 @@ public section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategory
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
-open TauCeti.AlgebraicGeometry.Coherent
 
 universe u v v'
 
@@ -56,14 +54,6 @@ theorem nonempty_homology_totalDirectImage_iso_of_model
     (homologyFunctorFactors Y.Modules n).app _ ≪≫ (P.sc n).mapHomologyIso (pushforward f) ≪≫
     (pushforward f).mapIso (((homologyFunctorFactors X.Modules n).app P).symm ≪≫
       (homologyFunctor X.Modules n).mapIso d)⟩
-
-/-- On an affine source, every quasi-coherent complex admits such a model. -/
-theorem nonempty_homology_totalDirectImage_iso_of_isAffine [IsAffine X]
-    {K : DerivedCategory X.Modules} (hK : DQCoh X K) (n : ℤ) :
-    Nonempty ((homologyFunctor Y.Modules n).obj (f.totalDirectImage.obj K) ≅
-      (pushforward f).obj ((homologyFunctor X.Modules n).obj K)) := by
-  obtain ⟨P, hP, ⟨e⟩⟩ := DQCoh.exists_iso_Q_obj_of_isAffine hK
-  exact f.nonempty_homology_totalDirectImage_iso_of_model P hP e n
 
 /-- The cohomology in the original degree of a single quasi-coherent sheaf. -/
 theorem nonempty_homology_totalDirectImage_singleFunctor_iso

@@ -26,7 +26,8 @@ variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
 
 /-- Comparison with a presentation on a closed section detects both the
 section and the coefficient module. Only the first coefficient need be a line. -/
-theorem nonempty_iso_singleFunctor_pushforward_line_iff {f : X ⟶ Y} (s t : SplitEpi f)
+theorem _root_.CategoryTheory.SplitEpi.nonempty_iso_singleFunctor_pushforward_line_iff
+    {f : X ⟶ Y} (s t : SplitEpi f)
     [IsClosedImmersion t.section_] (L : InvertibleSheaf Y) (M : Y.Modules) (n : ℤ) :
     Nonempty ((singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj) ≅
       (singleFunctor X.Modules n).obj ((pushforward t.section_).obj M)) ↔
@@ -78,7 +79,7 @@ theorem nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_closed_sect
     let b := e ≪≫ (singleFunctor X.Modules n).mapIso (a ≪≫ (pushforward s.section_).mapIso d)
     refine ⟨s, ⟨hs, ⟨b⟩⟩, ?_⟩
     rintro t ⟨_, ⟨c⟩⟩
-    exact ((nonempty_iso_singleFunctor_pushforward_line_iff t s L L.obj n).1 ⟨c.symm ≪≫ b⟩).1
+    exact ((t.nonempty_iso_singleFunctor_pushforward_line_iff s L L.obj n).1 ⟨c.symm ≪≫ b⟩).1
   · rintro ⟨s, ⟨-, h⟩, -⟩
     exact ⟨_, ⟨(pushforwardSectionIso f s).app L.obj⟩, h⟩
 

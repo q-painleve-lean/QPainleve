@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Model
 import QPainleve.AlgebraicGeometry.Modules.Restriction.Homology
 import QPainleve.AlgebraicGeometry.Modules.Pushforward.Detection
+import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Affine
 
 /-! # Affine direct image detects the vanishing of individual cohomology sheaves -/
 
@@ -26,8 +27,16 @@ variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCatego
 
 variable [IsAffineHom f]
 
+/-- On an affine source, every quasi-coherent complex admits such a model. -/
+private theorem nonempty_homology_totalDirectImage_iso_of_isAffine [IsAffine X]
+    {K : DerivedCategory X.Modules} (hK : DQCoh X K) (n : ℤ) :
+    Nonempty ((homologyFunctor Y.Modules n).obj (f.totalDirectImage.obj K) ≅
+      (pushforward f).obj ((homologyFunctor X.Modules n).obj K)) := by
+  obtain ⟨P, hP, ⟨e⟩⟩ := DQCoh.exists_iso_Q_obj_of_isAffine hK
+  exact f.nonempty_homology_totalDirectImage_iso_of_model P hP e n
+
 /-- On an affine source one can test zero on global sections. -/
-theorem isZero_homology_totalDirectImage_iff_of_isAffine [IsAffine X]
+private theorem isZero_homology_totalDirectImage_iff_of_isAffine [IsAffine X]
     {K : DerivedCategory X.Modules} (hK : DQCoh X K) (n : ℤ) :
     IsZero ((homologyFunctor Y.Modules n).obj (f.totalDirectImage.obj K)) ↔
       IsZero ((homologyFunctor X.Modules n).obj K) := by
