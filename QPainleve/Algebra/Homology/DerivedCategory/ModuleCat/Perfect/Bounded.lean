@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.Basic
-public import TauCeti.CategoryTheory.Triangulated.TStructure.Bounded
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 
 /-! # Boundedness of perfect complexes of modules -/

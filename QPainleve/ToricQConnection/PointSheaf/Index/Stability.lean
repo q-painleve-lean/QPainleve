@@ -10,7 +10,7 @@ public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Stabi
 public import QPainleve.ToricQConnection.PointSheaf.IntermediateHeart
 import QPainleve.CategoryTheory.Functor.Monomorphism
 
-/-! # Index stability in the intermediate heart -/
+/-! # Index stability in a geometric heart -/
 
 public section
 
@@ -32,7 +32,7 @@ variable {J : Type*} [Category* J] {k : Type u} [Field k]
     {X : Scheme.{u}} [IsIntegral X] [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
     [X.Over (Spec (.of k))] [HasDerivedCategory.{v₃} X.Modules]
     {D : ObjectProperty (DerivedCategory X.Modules)} [D.IsTriangulated]
-    [D.HasInducedTStructure t] {v : Triangulated.TStructure D.FullSubcategory}
+    {v : Triangulated.TStructure D.FullSubcategory}
     (E : P.FullSubcategory ≌ v.heart.FullSubcategory)
     {H : LineBundleClass X} {d : ℤ}
 
@@ -58,13 +58,12 @@ stability for a diagram when global sections compute the gluing fibre in
 the open weight interval. -/
 theorem isIndexStable_iff_passesEulerTest
     (h : Y.HasVertexIntersections w)
-    {n : ℤ} (hI : v.IsIntermediate (D.tStructure t) n) (hD : D ≤ DCoh X)
     (hw : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
           ∀ ⦃A : P.FullSubcategory⦄ (f : A ⟶ Y), Mono f →
             (r (K A) ∈ Set.Ioo 0 d ↔ range (f.hom.app w).hom ≠ ⊥ ∧ range (f.hom.app w).hom ≠ ⊤))
     (hG : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
           ∀ ⦃A : P.FullSubcategory⦄ (f : A ⟶ Y), Mono f → r (K A) ∈ Set.Ioo 0 d →
-            A.obj.IsGluingFiber p ((derivedGlobalSections k X).obj (K A))) :
+            DCohBounded X (K A) ∧ A.obj.IsGluingFiber p ((derivedGlobalSections k X).obj (K A))) :
     letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
     IsIndexStable (Loops Y.obj w) (Steps Y.obj p) ↔ passesEulerTest k H d (E.functor.obj Y) := by
   have := isNoetherian_of_finiteType (X ↘ Spec (.of k))
@@ -82,10 +81,8 @@ theorem isIndexStable_iff_passesEulerTest
     rw [← Y.vertexRange_apply T w, Y.vertexRange_invariantVertexEmbedding w h S]
     exact ⟨h₀, h₁⟩
   · intro A f hf ha
-    have hc : DCohBounded X (K A) :=
-      DCohBounded.mem_iff.mpr
-        ⟨hD _ (E.functor.obj A).obj.property, hI.bounded_obj_obj (E.functor.obj A)⟩
-    exact ⟨_, hG f hf ha, isPerfect_derivedGlobalSections_of_DCohBounded k hc,
+    obtain ⟨hc, hg⟩ := hG f hf ha
+    exact ⟨_, hg, isPerfect_derivedGlobalSections_of_DCohBounded k hc,
       (homologyEulerChar_derivedGlobalSections k hc).symm⟩
 
 end

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Homology.DerivedCategory.Intermediate
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Heart
 import QPainleve.Algebra.Homology.ShortComplex.ModuleCat.Weight
 import QPainleve.CategoryTheory.Functor.Monomorphism
@@ -66,7 +67,7 @@ theorem derivedWeightedEulerChar_mem_Ioo_iff_range
     [PreservesFiniteLimits (P.ι ⋙ (evaluation J (ModuleCat k)).obj w)]
     [PreservesFiniteColimits (P.ι ⋙ (evaluation J (ModuleCat k)).obj w)]
     (hX : topologicalKrullDim X ≤ 2) {n : ℤ} (hI : v.IsIntermediate (D.tStructure t) n)
-    (hD : D ≤ homologyIn (coherentTorsion X))
+    (hD : ∀ A : P.FullSubcategory, homologyIn (coherentTorsion X) (K A))
     (hY : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
           r (K Y) = d)
     (hw : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
@@ -81,8 +82,9 @@ theorem derivedWeightedEulerChar_mem_Ioo_iff_range
   let S := ShortComplex.cokernelSequence f
   have hs : S.ShortExact := TauCeti.cokernelSequence_shortExact f
   have he : r (K Y) = r (K A) + r (K S.X₃) :=
-    derivedWeightedEulerChar_eq_add_of_shortExact k H d hX hI (hs.map_of_exact E.functor)
-      (hD _ (E.functor.obj A).obj.property) (hD _ (E.functor.obj S.X₃).obj.property)
+    derivedWeightedEulerChar_eq_add_of_shortExact k H d hX (hs.map_of_exact E.functor)
+      (hD A) (hD S.X₃) (hI.bounded_obj_obj (E.functor.obj A))
+      (hI.bounded_obj_obj (E.functor.obj S.X₃))
   exact (hs.map_of_exact (P.ι ⋙ (evaluation J (ModuleCat k)).obj w)).mem_Ioo_iff_range
     (hY.symm.trans he) (hw A) (hw S.X₃)
 

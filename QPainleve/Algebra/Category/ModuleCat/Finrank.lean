@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Algebra.Category.FGModuleCat.Exact
+public import Mathlib.Algebra.Category.FGModuleCat.Basic
 public import TauCeti.CategoryTheory.ObjectProperty.AdditiveFunction
 import TauCeti.Algebra.Category.ModuleCat.Finrank
 

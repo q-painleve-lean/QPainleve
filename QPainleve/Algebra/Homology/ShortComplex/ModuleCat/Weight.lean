@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import TauCeti.Algebra.Exact.Coprod
+import QPainleve.LinearAlgebra.Exact.Weight
 
 /-! # The open weight interval and the image of a submodule -/
 
@@ -31,10 +31,7 @@ theorem mem_Ioo_iff_range (hS : S.ShortExact) {B : Type*}
   have hg := (ModuleCat.epi_iff_surjective S.g).mp hS.epi_g
   have hex : Function.Exact S.f.hom S.g.hom :=
     (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact S).mp hS.exact
-  rw [he, Set.mem_Ioo, lt_add_iff_pos_right, ha, hc, ModuleCat.isZero_iff_subsingleton,
-    ModuleCat.isZero_iff_subsingleton,
-    (LinearEquiv.ofInjective S.f.hom hf).toEquiv.subsingleton_congr,
-    ← (hex.linearEquivOfSurjective hg).toEquiv.subsingleton_congr,
-    Submodule.subsingleton_iff_eq_bot, Submodule.Quotient.subsingleton_iff]
+  rw [ModuleCat.isZero_iff_subsingleton, not_subsingleton_iff_nontrivial] at ha hc
+  exact hex.mem_Ioo_iff_range hf hg he ha hc
 
 end CategoryTheory.ShortComplex.ShortExact
