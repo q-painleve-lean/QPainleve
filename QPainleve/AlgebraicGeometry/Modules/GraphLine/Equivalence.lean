@@ -96,6 +96,16 @@ def graphLineEquivInverseSndIso :
   erw [eqToHom_refl, Category.comp_id]
   rfl
 
+/-- Pushing the recovered line along the recovered section gives
+the original module. -/
+theorem graphLineEquiv_inverse_nonempty_iso_pushforward
+    (M : f.graphLineProperty.FullSubcategory) :
+    let p := f.graphLineEquiv.inverse.obj M
+    Nonempty ((pushforward p.1.as.section_).obj p.2.of.obj ≅ M.obj.of) := by
+  intro p
+  exact ⟨(eqToIso (graphLine_obj_of f p)).symm ≪≫
+    (f.graphLineEquiv.counitIso.hom.app M).hom.iso⟩
+
 /-- The first coordinate of the inverse has exactly the annihilator
 of the given sheaf as its ideal. -/
 theorem graphLineEquiv_inverse_ker (M : f.graphLineProperty.FullSubcategory) :
@@ -104,9 +114,7 @@ theorem graphLineEquiv_inverse_ker (M : f.graphLineProperty.FullSubcategory) :
   have hQ := h.choose
   rw [graphLineIdeal_eq _ _ h.choose_spec.choose]
   let p := f.graphLineEquiv.inverse.obj M
-  let e : (pushforward p.1.as.section_).obj p.2.of.obj ≅ M.obj.of :=
-    (eqToIso (graphLine_obj_of f p)).symm ≪≫
-      (f.graphLineEquiv.counitIso.hom.app M).hom.iso
+  obtain ⟨e⟩ := f.graphLineEquiv_inverse_nonempty_iso_pushforward M
   have := p.1.as.section_.isClosedImmersion_of_comp_eq_id p.1.as.id
   exact (p.1.as.section_.annihilator_eq_ker_of_iso_pushforward_line
     p.2.of h.choose_spec.choose e.symm).symm
