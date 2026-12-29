@@ -43,6 +43,14 @@ theorem singleCore_iff_exists (K : Core (DerivedCategory C)) :
   · rintro ⟨M, hM, ⟨e⟩⟩
     exact ⟨⟨Core.mk M, hM⟩, ⟨Core.isoMk e.symm⟩⟩
 
+instance (K : (P.singleCore n).FullSubcategory) : K.obj.of.IsGE n := by
+  obtain ⟨_, _, ⟨e⟩⟩ := (P.singleCore_iff_exists n K.obj).mp K.property
+  exact DerivedCategory.TStructure.t.isGE_of_iso e.symm n
+
+instance (K : (P.singleCore n).FullSubcategory) : K.obj.of.IsLE n := by
+  obtain ⟨_, _, ⟨e⟩⟩ := (P.singleCore_iff_exists n K.obj).mp K.property
+  exact DerivedCategory.TStructure.t.isLE_of_iso e.symm n
+
 variable [P.IsClosedUnderIsomorphisms]
 
 /-- The intrinsic criterion does not require boundedness of the input. -/
