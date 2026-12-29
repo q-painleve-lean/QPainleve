@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Obstruction
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Presentation
-import QPainleve.AlgebraicGeometry.Modules.Subobject.Sup
 import QPainleve.AlgebraicGeometry.VectorBundle.Field
 public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.FiniteFlat
 
@@ -32,19 +31,6 @@ variable {Y : Scheme.{u}} {M : Y.Modules} {I : Type*} [Fintype I]
 local notation "χ" => e - ∑ i, c i * (d i : ℤ)
 local notation "U" => fun i ↦ P i (c i)
 local notation "Δ" => quotientDiagonal U
-
-omit [Fintype I] in
-include ha hg he in
-/-- Pullback by images preserves antitonicity, the grade ranks and exhaustiveness. -/
-theorem pulled_filtration_of_grade_rank {T : Scheme.{u}} (g : T ⟶ Y) :
-    (∀ i, Antitone (fun n ↦ pulled g (P i n))) ∧
-    (∀ i n, isVectorBundleOfRank T (d i)
-      (cokernel (ofLE _ _ (pulled_mono g (ha i (Int.le_add_one (le_refl n))))))) ∧
-    ∀ i, ⨆ n, pulled g (P i n) = ⊤ :=
-  ⟨fun i ↦ (pulled_mono g).comp_antitone (ha i),
-    fun i n ↦ grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) g n
-      (fun j _ ↦ hg i j),
-    fun i ↦ by rw [← pulled_iSup, he, pulled_top]⟩
 
 include h ha hg he
 
@@ -107,16 +93,5 @@ theorem minimal_iInf_rank_iff_cokernel_rank_le {K : Type u} [Field K]
   obtain ⟨p, q, hp, -, heq⟩ := h.exists_ranks_at_field ha hg he c x
   have := eq_of_isVectorBundleOfRank hp hr
   rwa [show r = (χ).toNat by omega] at hr
-
-/-- For nonpositive index the fibre intersection vanishes exactly at the
-minimal possible obstruction rank. This includes the balanced cut. -/
-theorem iInf_pulled_eq_bot_iff_rank_le {k : ℕ} (hk : χ = -(k : ℤ))
-    {K : Type u} [Field K] (x : Spec (.of K) ⟶ Y) :
-    (⨅ i, pulled x (P i (c i))) = ⊥ ↔
-      ∃ r : ℕ, isVectorBundleOfRank (Spec (.of K)) r ((pullback x).obj (cokernel (Δ))) ∧
-        r ≤ k := by
-  rw [← h.iInf_rank_le_iff_cokernel_rank_le ha hg he c (n := 0) (k := k) (by omega) x,
-    eq_bot_iff_isVectorBundleOfRank_zero]
-  simp
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.HasLocalDiagonalIndex

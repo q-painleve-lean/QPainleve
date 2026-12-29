@@ -21,7 +21,7 @@ namespace AlgebraicGeometry
 variable {X Y T : Scheme.{u}}
 
 /-- Factorization through an open immersion is a condition on the image. -/
-theorem IsOpenImmersion.mk_factors_iff (i : X ⟶ Y) [IsOpenImmersion i] (g : T ⟶ Y) :
+@[simp high] theorem IsOpenImmersion.mk_factors_iff (i : X ⟶ Y) [IsOpenImmersion i] (g : T ⟶ Y) :
     (Subobject.mk i).Factors g ↔ Set.range g ⊆ Set.range i := by
   change (∃ l : T ⟶ X, l ≫ i = g) ↔ _
   exact ⟨by rintro ⟨l, rfl⟩; exact Set.range_comp_subset_range l i,

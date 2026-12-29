@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.FittingIdeal
 public import QPainleve.AlgebraicGeometry.IdealSheaf.OpenPart
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
 import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
-import TauCeti.AlgebraicGeometry.ResidueField
+import QPainleve.AlgebraicGeometry.Subobject
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 
 /-! # The locally closed stratum of constant rank -/
@@ -61,14 +61,7 @@ theorem mem_range_rankStratum_iff (r : ℕ) (x : X) :
     x ∈ Set.range (M.rankStratum hM r).arrow ↔
       isVectorBundleOfRank (Spec (X.residueField x)) r
         ((pullback (X.fromSpecResidueField x)).obj M) := by
-  rw [← rankStratum_factors_iff (hM := hM), Subobject.factors_iff]
-  refine ⟨?_, ?_⟩
-  · rintro ⟨y, hy⟩
-    exact (M.rankStratum hM r).arrow.exists_comp_eq_fromSpecResidueField hy
-  · rintro ⟨g, hg⟩
-    refine ⟨g default, ?_⟩
-    exact (congrArg (fun f : Spec (X.residueField x) ⟶ X ↦ f default) hg).trans
-      (X.fromSpecResidueField_apply x _)
+  rw [Subobject.mem_range_arrow_iff_factors_fromSpecResidueField, rankStratum_factors_iff]
 
 /-- The zero stratum is the open where the fibre vanishes. -/
 theorem rankStratum_zero [M.IsFiniteType] :

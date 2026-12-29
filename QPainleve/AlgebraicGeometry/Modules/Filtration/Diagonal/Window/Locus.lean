@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window.Rank
 import QPainleve.AlgebraicGeometry.Scheme.GeometricPoint
-public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
 
 /-! # The open representing the window condition at one cut
 
