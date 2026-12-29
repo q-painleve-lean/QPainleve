@@ -83,10 +83,11 @@ theorem isIso_biproduct_lift_basis
       ((P.triangEnvelopeIter 0).prop_of_isLimit_fan (biproduct.isLimit _) (fun _ ↦ hE))
   exact ((singleton E).triangEnvelope.isLocal_iff_isIso _ hX hY).mp hb
 
-/-- Inside the thick envelope, a finite-dimensional Hom space in a single
+/-- Inside the thick envelope, a finite free Hom module in a single
 degree determines the object as a sum of shifts, including the empty sum. -/
 theorem nonempty_iso_biproduct_shift_of_finrank_eq
-    {k : Type*} [Field k] [Linear k C] [(shiftFunctor C d).Linear k] {r : ℕ}
+    {k : Type*} [CommSemiring k] [StrongRankCondition k] [Linear k C]
+    [(shiftFunctor C d).Linear k] [Module.Free k (X ⟶ E⟦d⟧)] {r : ℕ}
     (hEnd : Function.Surjective (algebraMap k (End E)))
     (hX : (singleton E).triangEnvelope X)
     (hx : ∀ n : ℤ, n ≠ d → Subsingleton (X ⟶ E⟦n⟧))

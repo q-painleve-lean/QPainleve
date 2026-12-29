@@ -36,7 +36,8 @@ variable (R : Type*) [Semiring R] [Linear R C] {f : E ⟶ F}
 extension through the filtration, computes the test on the whole object. -/
 def dualHomLinearEquiv (d : ℤ) :
     (T.obj i ⟶ E⟦d⟧) ≃ₗ[R] (M.right ⟶ F⟦d⟧) :=
-  (postcompShiftLinearEquivOfTriangEnvelope R hf hE d).trans
+  (postcompShiftLinearEquivOfTriangEnvelope R (P := singleton E)
+    (by rintro _ ⟨⟩; exact hf) hE d).trans
     (T.homLinearEquiv i (leftOrthogonal_of_subsingleton h₀) h R
       ((singleton F).triangEnvelope.le_shift d _ ((singleton F).le_triangEnvelope _ (by simp))))
 

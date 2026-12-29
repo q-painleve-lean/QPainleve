@@ -29,7 +29,10 @@ variable (T : M.DistinguishedFactors)
     (h₀ : ∀ d : ℤ, Subsingleton (M.left ⟶ F⟦d⟧))
     (h : ∀ j, j ≠ i → (singleton F).triangEnvelope.leftOrthogonal (T.obj j))
 
-variable {k : Type*} [Field k] [Linear k C] {d : ℤ} [(shiftFunctor C d).Linear k]
+section
+
+variable {k : Type*} [CommSemiring k] [StrongRankCondition k] [Linear k C]
+    {d : ℤ} [(shiftFunctor C d).Linear k]
     (ho : ∀ t : ℤ, t ≠ 0 → Subsingleton (E ⟶ E⟦t⟧))
     (hEnd : Function.Surjective (algebraMap k (End E)))
 
@@ -38,17 +41,27 @@ include hE h₀ h ho hEnd
 /-- A map inducing graded bijections on the generator lets the test on the
 whole object recover the selected factor as a sum of shifted generators. -/
 theorem nonempty_iso_biproduct_shift_of_bijective_postcomp {r : ℕ} {f : E ⟶ F}
+    [Module.Free k (M.right ⟶ F⟦d⟧)]
     (hb : ∀ t : ℤ, Function.Bijective (fun g : E ⟶ E⟦t⟧ ↦ g ≫ f⟦t⟧'))
     (hv : ∀ t : ℤ, t ≠ d → Subsingleton (M.right ⟶ F⟦t⟧))
     (hf : Module.Finite k (M.right ⟶ F⟦d⟧))
     (hd : Module.finrank k (M.right ⟶ F⟦d⟧) = r) :
     Nonempty (T.obj i ≅ ⨁ fun _ : Fin r ↦ E⟦d⟧) := by
   let e := T.dualHomLinearEquiv i hE h₀ h k hb
+  have := Module.Free.of_equiv (e d).symm
   refine nonempty_iso_biproduct_shift_of_finrank_eq ho hEnd hE ?_
     (Module.Finite.equiv (e d).symm) ((e d).finrank_eq.trans hd)
   intro t ht
   have := hv t ht
   exact (e t).injective.subsingleton
+
+end
+
+variable {k : Type*} [Field k] [Linear k C] {d : ℤ} [(shiftFunctor C d).Linear k]
+    (ho : ∀ t : ℤ, t ≠ 0 → Subsingleton (E ⟶ E⟦t⟧))
+    (hEnd : Function.Surjective (algebraMap k (End E)))
+
+include hE h₀ h ho hEnd
 
 /-- A one-dimensional degree-zero pairing with the generator and vanishing
 in all other degrees suffice to recover the selected factor. -/
