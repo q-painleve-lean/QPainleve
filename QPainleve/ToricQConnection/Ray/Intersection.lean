@@ -59,15 +59,18 @@ variable (S : Submodule K W)
 abbrev intersection (j : Fin (D.length + 1)) : Submodule K (D.vertex j) :=
   S.comap (D.vertexToTorus j)
 
+theorem intersection_def (j : Fin (D.length + 1)) :
+    D.intersection S j = S.comap (D.vertexToTorus j) := rfl
+
 @[simp↓] theorem mem_intersection_iff {j} {x : D.vertex j} :
     x ∈ D.intersection S j ↔ D.vertexToTorus j x ∈ S := Iff.rfl
 
 @[simp] theorem intersection_zero : D.intersection S 0 = S.comap D.toTorus := by
-  rw [intersection, vertexToTorus_zero]
+  rw [intersection_def, vertexToTorus_zero]
 
 theorem intersection_succ (i : Fin D.length) :
     D.intersection S i.succ = (D.intersection S i.castSucc).comap (D.edge i) := by
-  rw [intersection, vertexToTorus_succ, comap_comp, intersection]
+  rw [intersection_def, vertexToTorus_succ, comap_comp, intersection_def]
 
 /-- It suffices to check a subdiagram at its base. -/
 theorem le_intersection_iff_zero (P : ∀ i, Submodule K (D.vertex i))
@@ -150,6 +153,10 @@ noncomputable abbrev restrict : LocalizedRay K R ↥S := by
   apply LinearMap.ext
   intro x
   exact Subtype.ext ((DFunLike.congr_fun hn (c x)).trans (DFunLike.congr_fun D.circuit x.val))
+
+@[simp] theorem length_restrict : (D.restrict L hL).length = D.length := rfl
+
+@[simp] theorem parameter_restrict : (D.restrict L hL).parameter = D.parameter := rfl
 
 @[simp] theorem coe_edge_restrict (i : Fin D.length) (x : P i.succ) :
     ((D.restrict L hL).edge i x : D.vertex i.castSucc) = D.edge i x := by rfl

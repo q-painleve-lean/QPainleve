@@ -111,10 +111,9 @@ theorem exists_boundaryChain_quotient
     rw [he, intersection_succ]
   refine ⟨B.quotient hp h₀, ?_, B.quotient_coordinate_mk hp h₀, B.quotient_backward_mk hp h₀⟩
   funext i
-  apply LinearMap.ext
+  apply Submodule.quot_hom_ext
   intro x
-  obtain ⟨y, rfl⟩ := (P i.succ).mkQ_surjective x
-  rw [mkQ_apply, B.quotient_forward_mk, he, edge_quotient_mk]
+  rw [B.quotient_forward_mk, he, edge_quotient_mk]
 
 end Quotient
 

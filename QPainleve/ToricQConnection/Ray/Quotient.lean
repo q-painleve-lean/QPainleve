@@ -52,11 +52,14 @@ noncomputable abbrev quotient : LocalizedRay K R (W ⧸ S) := by
       (isClosed_saturation_powers_iff.mpr hL) }
   have hn := compFin_naturality (X := fun i ↦ ↥(D.vertex i)) D.edge
     (Y := fun i ↦ D.vertex i ⧸ P i) e (fun i ↦ (P i).mkQ) (fun _ ↦ rfl)
-  apply LinearMap.ext
-  intro x
-  obtain ⟨y, rfl⟩ := (P 0).mkQ_surjective x
+  apply Submodule.quot_hom_ext
+  intro y
   exact (DFunLike.congr_fun hn (D.close y)).symm.trans
     (congrArg (P 0).mkQ (DFunLike.congr_fun D.circuit y))
+
+@[simp] theorem length_quotient : (D.quotient L hL).length = D.length := rfl
+
+@[simp] theorem parameter_quotient : (D.quotient L hL).parameter = D.parameter := rfl
 
 @[simp] theorem edge_quotient_mk (i : Fin D.length) (x : D.vertex i.succ) :
     (D.quotient L hL).edge i (Submodule.Quotient.mk x) =
@@ -88,11 +91,9 @@ noncomputable abbrev quotient : LocalizedRay K R (W ⧸ S) := by
 
 /-- The vertex map on a quotient is induced by the original vertex map. -/
 theorem vertexToTorus_quotient (j : Fin (D.length + 1)) :
-    (D.quotient L hL).vertexToTorus j = (P j).mapQ S (D.vertexToTorus j) le_rfl := by
-  apply LinearMap.ext
-  intro x
-  obtain ⟨y, rfl⟩ := (P j).mkQ_surjective x
-  exact D.vertexToTorus_quotient_mk L hL j y
+    (D.quotient L hL).vertexToTorus j = (P j).mapQ S (D.vertexToTorus j) le_rfl :=
+  (Submodule.mapQ_eq_of_mkQ_apply_eq
+    (fun x ↦ (D.vertexToTorus_quotient_mk L hL j x).symm) le_rfl).symm
 
 /-- Every quotient vertex embeds into the torus quotient, even when the
 original ray had torsion. -/
