@@ -22,7 +22,7 @@ namespace TauCeti.AlgebraicGeometry.LineBundleClass
 
 /-- Euler degree is additive under tensor product even on reducible and
 nonreduced curves, by the rank-one case of the vector bundle twist formula. -/
-theorem eulerDegree_mul_of_topologicalKrullDim_le_one (k : Type u) [Field k]
+@[simp] theorem eulerDegree_mul_of_topologicalKrullDim_le_one (k : Type u) [Field k]
     {X : Scheme.{u}} [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
     (hd : topologicalKrullDim X ≤ 1) (a b : LineBundleClass X) :
     eulerDegree k (a * b) = eulerDegree k a + eulerDegree k b := by

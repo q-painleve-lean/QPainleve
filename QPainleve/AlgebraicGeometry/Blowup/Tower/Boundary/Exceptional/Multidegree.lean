@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Euler
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Flag
+import QPainleve.AlgebraicGeometry.IdealSheaf.Inclusion
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 
 /-! # The exceptional twist at a repeated geometric point
@@ -66,10 +67,6 @@ theorem exists_exceptionalFlag_degree_alongBoundary
   have : SmoothOfRelativeDimension 2 (M.1 ↘ Spec (.of k)) := ht.smoothOfRelativeDimension f
   have hd := topologicalKrullDim_eq_of_smoothOfRelativeDimension (M.1 ↘ Spec (.of k)) (n := 2)
   obtain ⟨E, h, hres, hdisj⟩ := exists_isExceptionalFlag_alongBoundary σ i J he
-  have hTotal (j : Fin (m + 1)) : (E j).subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k (E j).subschemeι
-  have hResidual (j : Fin (m + 1)) : (residualFactors E j).subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k (residualFactors E j).subschemeι
   refine ⟨E, h, hres, hdisj, ?_⟩
   intro L d hL l
   have hnum (j : Fin (m + 1)) :
@@ -78,8 +75,7 @@ theorem exists_exceptionalFlag_degree_alongBoundary
     rw [hL, hr.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one]
   have hdim (j : Fin (m + 1)) : topologicalKrullDim (E j).subscheme ≤ 1 :=
     (h.cartier j).topologicalKrullDim_subscheme_le (d := 1) hd.le
-  have hR :=
-    (inclusion (le_residualFactors E l)).isClosedEmbedding.isInducing.topologicalKrullDim_le
+  have hR := topologicalKrullDim_subscheme_le_of_le (le_residualFactors E l)
   have hi := h.intersectionNumber_residual_mul_exceptionalTail k hr L (hdim 0) le_rfl hnum l
   refine ⟨?_, hi, ?_⟩
   · exact (h.eulerCharBelow_total_mul_exceptionalTail k hr L l (hdim l)
