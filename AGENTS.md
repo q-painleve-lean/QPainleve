@@ -40,6 +40,8 @@ Check each changed declaration before submitting finished work.
   unnecessary restrictions introduced by a particular application.
 - **placement** — Put declarations in the appropriate module and namespace
   under `QPainleve/`. Keep imports minimal.
+- **naming** — Name theorems after their conclusions. Follow Mathlib terminology
+  and nearby declarations. Keep new notation scoped and conventional.
 
 ## Before every push
 
