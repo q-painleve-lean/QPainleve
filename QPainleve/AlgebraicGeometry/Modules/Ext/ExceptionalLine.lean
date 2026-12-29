@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 public import TauCeti.AlgebraicGeometry.Modules.Linear
 import QPainleve.AlgebraicGeometry.Modules.Ext.Cohomology
-import QPainleve.AlgebraicGeometry.Modules.Tensor.Sections
+import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
 import TauCeti.Algebra.Homology.DerivedCategory.Ext.Stalk
 
 /-! # Exceptional line bundles -/
@@ -32,27 +32,14 @@ line bundle is multiplication by a unique scalar. -/
 theorem bijective_algebraMap_end_singleFunctor {k : Type u} [CommRing k]
     [X.Over (Spec (.of k))] (h : Function.Bijective (baseRingToGlobalSections k X)) :
     Function.Bijective (algebraMap k (End E)) := by
-  let M := 𝟙_ X.Modules
-  let e := tensorWithSectionEquiv k D.obj M
-  let s : Γ(M, ⊤) := (1 : Γ(X, ⊤))
-  have he : e s = (ρ_ D.obj).inv := by
-    have hu : M.unitHomEquivTop.symm s = 𝟙 M :=
-      (Equiv.symm_apply_eq _).mpr (unitHomEquivTop_apply M (𝟙 M)).symm
-    unfold e
-    rw [tensorWithSectionEquiv_apply, tensorWithSection_def, hu, whiskerLeft_id, Category.comp_id]
-  let a := (ρ_ D.obj).homToEquiv (Z := D.obj)
-  let b := (Functor.FullyFaithful.ofFullyFaithful F).homEquiv (X := D.obj) (Y := D.obj)
-  convert (End.homEquiv (X := E)).symm.bijective.comp
-    (b.bijective.comp (a.bijective.comp (e.bijective.comp h))) using 1
+  let e := (Functor.FullyFaithful.ofFullyFaithful F).algEquivEnd k D.obj
+  convert e.bijective.comp ((globalSectionsAction_bijective D.obj).comp h) using 1
   funext r
+  rw [Function.comp_apply, Function.comp_apply, ← e.commutes]
+  apply congrArg e
   apply End.ext
-  rw [End.algebraMap_asHom]
-  change r • 𝟙 E = (F).map (e (baseRingToGlobalSections k X r) ≫ (ρ_ D.obj).hom)
-  have hr : (baseRingToGlobalSections k X r : Γ(M, ⊤)) = r • s := by
-    rw [base_smul_globalSections]
-    exact (mul_one _).symm
-  rw [hr, _root_.map_smul, he, Linear.smul_comp, Iso.inv_hom_id, Functor.map_smul,
-    CategoryTheory.Functor.map_id]
+  rw [End.algebraMap_asHom, smul_eq_comp_globalSectionsSmul, Category.id_comp,
+    globalSectionsAction_apply]
 
 /-- Vanishing of positive structure sheaf cohomology makes a line bundle orthogonal
 to all its nonzero shifts. -/
