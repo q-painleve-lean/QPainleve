@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Boundary.SelfIntersection
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Ample
 
+import QPainleve.Geometry.Toric.BaseChange.Fan.Dimension
 import QPainleve.Geometry.Toric.Fan.CyclicOrder.Basic
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Ample
@@ -74,12 +75,7 @@ private theorem exists_strict_support_characters
     ∃ m : ZMod n → (N →+ ℤ), ∀ j (r : Φ.Ray), m j r.primitiveGenerator ≤ a r ∧
       (m j r.primitiveGenerator = a r ↔ r = e j ∨ r = e (j + 1)) := by
   have hne (j : ZMod n) := Ray.ne_of_detDualEquiv_ne_zero b ((he j).1.trans_ne one_ne_zero)
-  have hb (j : ZMod n) : ∃ c : Basis (Fin 2) ℤ N,
-      c 0 = (e j).primitiveGenerator ∧ c 1 = (e (j + 1)).primitiveGenerator := by
-    obtain ⟨σ, hj, hj'⟩ := (he j).2
-    exact exists_basis_of_ray_ne_of_le ((isRegular_iff.mp hΦ) _ σ.property)
-      (by simpa using finrank_eq_card_basis b) (hne j) hj hj'
-  choose c hc hc' using hb
+  choose c hc hc' using fun j ↦ exists_basis_of_first_two_rays b hΦ (he j)
   have hm (j : ZMod n) : ∃ m : N →+ ℤ, m (e j).primitiveGenerator = a (e j) ∧
       m (e (j + 1)).primitiveGenerator = a (e (j + 1)) := by
     obtain ⟨σ, hj, hj'⟩ := (he j).2
@@ -224,11 +220,8 @@ theorem exists_pos_rayChartDivisor_pow_of_isAmple
   have := hc.nonempty_cones
   have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
   have := hΦ.uniqueFactorizationMonoid_stalk k
-  have := hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   have hdim : topologicalKrullDim X = 2 := by
-    rw [topologicalKrullDim_eq_of_smoothOfRelativeDimension (n := finrank ℤ N)
-      (Φ.finiteFanSchemeToSpec k),
-      finrank_eq_card_basis b, Fintype.card_fin]
+    rw [Φ.topologicalKrullDim_finiteFanScheme k, finrank_eq_card_basis b, Fintype.card_fin]
     norm_num
   apply exists_pos_rayChartDivisor_pow_of_intersection_pos k hΦ hc b L _ hd
   exact fun ρ ↦ classIntersectionNumber_primeDivisorClass_pos_of_isAmple k hdim

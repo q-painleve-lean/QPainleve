@@ -125,13 +125,7 @@ theorem detDualEquiv_of_matching_adjacent_rays (f : FanEquiv Φ Ψ)
     (h' : b'.detDualEquiv p'.primitiveGenerator q'.primitiveGenerator = 1)
     (hcone : ∃ σ : Φ.cones, p.toCone ≤ σ ∧ q.toCone ≤ σ) (x y : N) :
     b'.detDualEquiv (f.latticeEquiv x) (f.latticeEquiv y) = b.detDualEquiv x y := by
-  have hne : p ≠ q := by
-    intro he
-    simp [he, Module.Basis.detDualEquiv_self, -Module.Basis.detDualEquiv_apply] at h
-  obtain ⟨σ, hpσ, hqσ⟩ := hcone
-  obtain ⟨a, ha, hb⟩ := Fan.exists_basis_of_ray_ne_of_le
-    ((Fan.isRegular_iff.mp hΦ) _ σ.property)
-    (by simpa using Module.finrank_eq_card_basis b) hne hpσ hqσ
+  obtain ⟨a, ha, hb⟩ := Fan.exists_basis_of_first_two_rays b hΦ (ρ := p) (τ := q) ⟨h, hcone⟩
   let E : N ≃ₗ[ℤ] N' := f.latticeEquiv.toIntLinearEquiv
   let A := a.map E
   have hA : (A : Fin 2 → N') = ![p'.primitiveGenerator, q'.primitiveGenerator] := by

@@ -47,14 +47,6 @@ variable {n : ℕ} (u : ZMod n ≃ Φ.Ray)
 local notation "v[" j "]" => Ray.primitiveGenerator (u j)
 local notation "a[" j "]" => b.detDualEquiv v[j - 1] v[j + 1]
 
-include hΦ hu in
-private theorem exists_basis_of_cyclic_succ (j : ZMod n) :
-    ∃ c : Basis (Fin 2) ℤ N, c 0 = v[j] ∧ c 1 = v[j + 1] := by
-  obtain ⟨σ, hp, hq⟩ := (hu j).2
-  exact exists_basis_of_ray_ne_of_le ((isRegular_iff.mp hΦ) _ σ.property)
-    (by simpa using Module.finrank_eq_card_basis b)
-    (Ray.ne_of_detDualEquiv_ne_zero b ((hu j).1.trans_ne one_ne_zero)) hp hq
-
 include hu in
 private theorem det_prev (j : ZMod n) : b.detDualEquiv v[j] v[j - 1] = -1 := by
   rw [b.detDualEquiv_swap]
@@ -64,7 +56,7 @@ private theorem det_prev (j : ZMod n) : b.detDualEquiv v[j] v[j - 1] = -1 := by
 include hΦ hu in
 private theorem add_primitiveGenerator_eq_det_smul (j : ZMod n) :
     v[j - 1] + v[j + 1] = a[j] • v[j] := by
-  obtain ⟨c, hc₀, hc₁⟩ := exists_basis_of_cyclic_succ u b hΦ hu (j - 1)
+  obtain ⟨c, hc₀, hc₁⟩ := exists_basis_of_first_two_rays b hΦ (hu (j - 1))
   rw [sub_add_cancel] at hc₁
   let x := v[j - 1] + v[j + 1]
   have hx : x = c.repr x 0 • v[j - 1] + c.repr x 1 • v[j] := by
@@ -279,7 +271,7 @@ private theorem range_of_triangle [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
     (j : ZMod n) (htri : v[j + 1] = -v[j - 1] - v[j]) :
     ∃ c : Basis (Fin 2) ℤ N,
       Set.range (Ray.primitiveGenerator (Phi := Φ)) = {c 0, c 1, -c 0 - c 1} := by
-  obtain ⟨c, hc₀, hc₁⟩ := exists_basis_of_cyclic_succ u b hΦ hu (j - 1)
+  obtain ⟨c, hc₀, hc₁⟩ := exists_basis_of_first_two_rays b hΦ (hu (j - 1))
   rw [sub_add_cancel] at hc₁
   have hcover : ∀ t, t = j - 1 ∨ t = j ∨ t = j + 1 := by
     by_contra! ⟨t, ht₀, ht₁, ht₂⟩
@@ -326,7 +318,7 @@ private theorem range_hirzebruch_of_nonneg [NeZero n] (hmin : ∀ j, a[j] ≠ 1)
     ∃ c : Basis (Fin 2) ℤ N, ∃ e : ℕ, e ≠ 1 ∧
       Set.range (Ray.primitiveGenerator (Phi := Φ)) =
         {c 0, c 1, -c 0, (e : ℤ) • c 0 - c 1} := by
-  obtain ⟨c, hc₀, hc₁⟩ := exists_basis_of_cyclic_succ u b hΦ hu l
+  obtain ⟨c, hc₀, hc₁⟩ := exists_basis_of_first_two_rays b hΦ (hu l)
   have hlast : v[l - 1] = a[l] • v[l] - v[l + 1] :=
     eq_sub_of_add_eq (add_primitiveGenerator_eq_det_smul u b hΦ hu l)
   refine ⟨c, (a[l]).toNat, ?_, ?_⟩
