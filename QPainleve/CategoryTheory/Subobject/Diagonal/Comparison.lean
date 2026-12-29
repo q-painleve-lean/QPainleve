@@ -24,10 +24,10 @@ open CategoryTheory.Limits CategoryTheory.Preadditive
 
 namespace CategoryTheory.Functor
 
-variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Abelian D]
+variable {C D : Type*} [Category* C] [Category* D] [Preadditive C]
     {I : Type*} [Finite I] {M : I → C} {W Γ : C}
     [HasBiproduct M] [HasBiproduct fun _ : I ↦ W] [HasBinaryBiproduct (⨁ M) W]
-    (F : C ⥤ D) [F.Additive]
+    (F : C ⥤ D)
     {ρ : ∀ i, M i ⟶ W} {α : Γ ⟶ (⨁ M) ⊞ W}
     {Δ : (⨁ M) ⊞ W ⟶ ⨁ fun _ : I ↦ W}
     (hl : biprod.inl ≫ Δ = biproduct.map ρ)
@@ -39,9 +39,9 @@ local notation "U" => fun i ↦ imageSubobject (F.map (ρ i))
 include hl hr in
 /-- Surjectivity of the comparison implies surjectivity onto the product
 of the individual quotients. -/
-theorem epi_quotientDiagonal_of_comparison [Epi (F.map Δ)] :
+theorem epi_quotientDiagonal_of_comparison [Preadditive D] [HasFiniteBiproducts D]
+    [HasImages D] [HasCokernels D] [F.Additive] [Epi (F.map Δ)] :
     Epi (Subobject.quotientDiagonal (U)) := by
-  let : HasFiniteBiproducts D := Abelian.hasFiniteBiproducts
   let t := isLimitFanMkObjOfIsLimit F _ _ (biproduct.isLimit (fun _ : I ↦ W))
   let e := t.conePointUniqueUpToIso (productIsProduct (fun _ : I ↦ F.obj W))
   have heπ (i : I) : e.hom ≫ Pi.π _ i = F.map (biproduct.π _ i) :=
@@ -63,7 +63,7 @@ theorem epi_quotientDiagonal_of_comparison [Epi (F.map Δ)] :
     infer_instance
   exact epi_of_epi (-p) _
 
-variable [∀ i, Mono (F.map (ρ i))] {w : F.map α ≫ F.map Δ = 0}
+variable [Abelian D] [F.Additive] [∀ i, Mono (F.map (ρ i))] {w : F.map α ≫ F.map Δ = 0}
     (hs : (ShortComplex.mk (F.map α) (F.map Δ) w).ShortExact)
 
 include hl hr hs in
@@ -101,6 +101,7 @@ theorem shortExact_quotientDiagonal_of_comparison :
       ← (F.comp_comparison_eq_zero_iff hl hr _).mp w i, Category.assoc,
       ← imageSubobject_arrow_comp_assoc (F.map (ρ i)), cokernel.condition,
       comp_zero, comp_zero]
+  let _ : HasFiniteBiproducts D := Abelian.hasFiniteBiproducts
   refine ⟨hz, ShortComplex.ShortExact.mk' ?_ this (F.epi_quotientDiagonal_of_comparison hl hr)⟩
   apply ShortComplex.exact_of_f_is_kernel
   refine KernelFork.IsLimit.ofι' _ hz ?_
