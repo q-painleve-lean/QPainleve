@@ -17,6 +17,9 @@ universe u w w'
 
 namespace DerivedCategory
 
+local notation "basePoint" X:arg =>
+  LocallyDiscrete.mk (Opposite.op (Opposite.op (CommAlgCat.of X X)))
+
 variable {R S : Type u} [CommRing R] [CommRing S]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (K : DerivedCategory (ModuleCat.{u} R))
 
@@ -41,8 +44,15 @@ theorem isOpen_vanishingLocus (hK : IsPerfect R K) : IsOpen K.vanishingLocus :=
 /-- A perfect object is zero exactly when every derived fibre is zero. -/
 theorem vanishingLocus_eq_univ_iff (hK : IsPerfect R K) :
     K.vanishingLocus = Set.univ ↔ IsZero K := by
-  rw [vanishingLocus, K.singleDegreeHomologyRankLocus_eq_univ_iff hK,
-    exists_iso_singleFunctor_iff, ModuleCat.projectivesOfRank_zero_iff,
+  let P : ObjectProperty (ModuleCat.{u} R) :=
+    (CommAlgCat.finiteProjectiveOfRank R 0).prop (basePoint R)
+  have hclosed : P.IsClosedUnderIsomorphisms :=
+    inferInstanceAs
+      (((CommAlgCat.finiteProjectiveOfRank R 0).prop (basePoint R)).IsClosedUnderIsomorphisms)
+  erw [vanishingLocus, K.singleDegreeHomologyRankLocus_eq_univ_iff hK,
+    exists_iso_singleFunctor_iff P]
+  dsimp only [P]
+  erw [CommAlgCat.finiteProjectiveOfRank_zero_iff,
     isZero_iff_forall_isZero_homologyFunctor_obj]
   exact ⟨fun ⟨h, h₀⟩ i ↦ if hi : i = 0 then hi.symm ▸ h₀ else h i hi,
     fun h ↦ ⟨fun i _ ↦ h i, h 0⟩⟩

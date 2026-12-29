@@ -17,11 +17,13 @@ universe u w w'
 
 namespace DerivedCategory
 
+local notation "basePoint" X:arg =>
+  LocallyDiscrete.mk (Opposite.op (Opposite.op (CommAlgCat.of X X)))
+
 variable (R : Type u) [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (j : ℤ) (r : ℕ)
 
 open CategoryTheory.Limits
-open ModuleCat (projectivesOfRank projectivesOfRank_iff)
 
 /-- Perfect objects whose derived fibres all have rank `r` in degree `j`
 and vanish in the other degrees. -/
@@ -29,11 +31,12 @@ def singleDegreeProperty : ObjectProperty (DerivedCategory (ModuleCat.{u} R)) :=
   fun K ↦ IsPerfect R K ∧ K.singleDegreeHomologyRankLocus j r = Set.univ
 
 theorem singleDegreeProperty_iff (K : DerivedCategory (ModuleCat.{u} R)) :
-    singleDegreeProperty R j r K ↔ ∃ M, projectivesOfRank R r M ∧
+    singleDegreeProperty R j r K ↔ ∃ M : ModuleCat.{u} R,
+      (CommAlgCat.finiteProjectiveOfRank R r).prop (basePoint R) M ∧
       Nonempty (K ≅ (singleFunctor _ j).obj M) := by
   refine ⟨fun h ↦ (K.singleDegreeHomologyRankLocus_eq_univ_iff h.1 j r).mp h.2, ?_⟩
   rintro ⟨M, hM, ⟨e⟩⟩
-  obtain ⟨_, _, _⟩ := (projectivesOfRank_iff M r).mp hM
+  obtain ⟨⟨_, _⟩, _⟩ := CommAlgCat.finiteProjectiveOfRank_prop_iff.mp hM
   have hK := (ModuleCat.isPerfect_single M j).of_iso e.symm
   exact ⟨hK, (K.singleDegreeHomologyRankLocus_eq_univ_iff hK j r).mpr ⟨M, hM, ⟨e⟩⟩⟩
 
@@ -44,11 +47,19 @@ instance : (singleDegreeProperty R j r).IsClosedUnderIsomorphisms where
 theorem singleDegreeProperty_iff_homology (K : DerivedCategory (ModuleCat.{u} R)) :
     singleDegreeProperty R j r K ↔
       (∀ i, i ≠ j → IsZero ((homologyFunctor _ i).obj K)) ∧
-        projectivesOfRank R r ((homologyFunctor _ j).obj K) := by
-  rw [singleDegreeProperty_iff, exists_iso_singleFunctor_iff]
+        (CommAlgCat.finiteProjectiveOfRank R r).prop (basePoint R)
+          ((homologyFunctor (ModuleCat.{u} R) j).obj K) := by
+  have hclosed : ObjectProperty.IsClosedUnderIsomorphisms (C := ModuleCat.{u} R)
+      ((CommAlgCat.finiteProjectiveOfRank R r).prop (basePoint R)) :=
+    inferInstanceAs
+      (((CommAlgCat.finiteProjectiveOfRank R r).prop (basePoint R)).IsClosedUnderIsomorphisms)
+  erw [singleDegreeProperty_iff, exists_iso_singleFunctor_iff (C := ModuleCat.{u} R)]
 
 local notation "D" => ObjectProperty.FullSubcategory (singleDegreeProperty R j r)
-local notation "P" => ObjectProperty.FullSubcategory (projectivesOfRank R r)
+local notation "rankFibre" =>
+  (fun M : ModuleCat R ↦
+    Pseudofunctor.ObjectProperty.prop (CommAlgCat.finiteProjectiveOfRank R r) (basePoint R) M)
+local notation "P" => ObjectProperty.FullSubcategory (rankFibre)
 
 instance (K : D) : K.obj.IsGE j :=
   (isGE_iff _ _).mpr fun i hi ↦ ((singleDegreeProperty_iff_homology R j r _).mp K.property).1
@@ -61,13 +72,15 @@ instance (K : D) : K.obj.IsLE j :=
 /-- Recover the finite projective module by taking homology. -/
 @[expose, simps! obj_obj map_hom]
 def fixedRankHomology : D ⥤ P :=
-  (projectivesOfRank R r).lift ((singleDegreeProperty R j r).ι ⋙ homologyFunctor _ j)
+  ObjectProperty.lift (rankFibre)
+    ((singleDegreeProperty R j r).ι ⋙ homologyFunctor (ModuleCat R) j)
     fun K ↦ ((singleDegreeProperty_iff_homology R j r _).mp K.property).2
 
 /-- Place a finite projective module of rank `r` in degree `j`. -/
 @[expose, simps! obj_obj map_hom]
 def fixedRankSingle : P ⥤ D :=
-  (singleDegreeProperty R j r).lift ((projectivesOfRank R r).ι ⋙ singleFunctor _ j)
+  (singleDegreeProperty R j r).lift
+    (ObjectProperty.ι (rankFibre) ⋙ singleFunctor (ModuleCat R) j)
     fun M ↦ (singleDegreeProperty_iff R j r _).mpr ⟨M.obj, M.property, ⟨Iso.refl _⟩⟩
 
 /-- The two constructions give an equivalence on all morphisms. -/

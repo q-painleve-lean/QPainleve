@@ -18,6 +18,9 @@ universe u w w'
 
 namespace DerivedCategory
 
+local notation "basePoint" X:arg =>
+  LocallyDiscrete.mk (Opposite.op (Opposite.op (CommAlgCat.of X X)))
+
 variable {R S : Type u} [CommRing R] [CommRing S]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (K : DerivedCategory (ModuleCat.{u} R))
 
@@ -28,7 +31,8 @@ variable [HasDerivedCategory.{w'} (ModuleCat.{u} S)] (f : R →+* S)
 /-- Arbitrary change of base gives a single projective of rank `r` if and
 only if the geometric fibres over the new base have the prescribed ranks. -/
 theorem exists_single_projective_iff_geometric (hK : IsPerfect R K) (j : ℤ) (r : ℕ) :
-    (∃ M, ModuleCat.projectivesOfRank S r M ∧
+    (∃ M : ModuleCat.{u} S,
+      (CommAlgCat.finiteProjectiveOfRank S r).prop (basePoint S) M ∧
       Nonempty ((derivedExtendScalars f).obj K ≅ (singleFunctor _ j).obj M)) ↔
       ∀ (F : Type u) [Field F] [IsAlgClosed F] (g : S →+* F) (i : ℤ),
         K.fieldHomologyRank (g.comp f) i = if i = j then (r : Cardinal) else 0 := by
@@ -44,7 +48,7 @@ theorem exists_single_invertible_iff_geometric (hK : IsPerfect R K) :
       Nonempty ((derivedExtendScalars f).obj K ≅ (singleFunctor _ 0).obj M)) ↔
       ∀ (F : Type u) [Field F] [IsAlgClosed F] (g : S →+* F) (i : ℤ),
         K.fieldHomologyRank (g.comp f) i = if i = 0 then 1 else 0 := by
-  simpa only [ModuleCat.projectivesOfRank_one_iff, Nat.cast_one] using
+  simpa only [CommAlgCat.finiteProjectiveOfRank_one_iff, Nat.cast_one] using
     K.exists_single_projective_iff_geometric f hK 0 1
 
 /-- Derived geometric fibres detect vanishing after any affine base change. -/

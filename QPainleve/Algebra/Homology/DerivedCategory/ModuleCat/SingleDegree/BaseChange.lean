@@ -22,7 +22,7 @@ variable {R S : Type u} [CommRing R] [CommRing S]
     (f : R →+* S) (j : ℤ) (r : ℕ)
 
 open CategoryTheory.Functor
-open ModuleCat (projectivesOfRank projectivesOfRank_iff)
+open TauCeti.CommAlgCat (finiteProjectiveOfRank_prop_iff)
 
 local notation "D" => ObjectProperty.FullSubcategory (singleDegreeProperty R j r)
 local notation "H" => homologyFunctor (ModuleCat R) j
@@ -30,12 +30,10 @@ local notation "H'" => homologyFunctor (ModuleCat S) j
 local notation "Σ'" => singleFunctor (ModuleCat S) j
 
 instance (K : D) : Module.Projective R ((H).obj K.obj) :=
-  ((projectivesOfRank_iff _ r).mp
-    (((singleDegreeProperty_iff_homology R j r _).mp K.property).2)).2.1
+  (finiteProjectiveOfRank_prop_iff.mp ((fixedRankHomology R j r).obj K).property).1.2
 
 instance (K : D) : Module.Finite R ((H).obj K.obj) :=
-  ((projectivesOfRank_iff _ r).mp
-    (((singleDegreeProperty_iff_homology R j r _).mp K.property).2)).1
+  (finiteProjectiveOfRank_prop_iff.mp ((fixedRankHomology R j r).obj K).property).1.1
 
 /-- After arbitrary derived base change a single-degree object is the
 ordinary scalar extension of its homology, placed in the same degree. -/
