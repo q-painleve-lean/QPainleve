@@ -110,6 +110,16 @@ def graphLinePushforwardIso :
     eqToIso_refl, Functor.mapIso_refl, Iso.refl_trans]
   rfl
 
+@[simp] theorem graphLinePushforwardIso_inv_app_iso
+    (p : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
+    ((graphLinePushforwardIso f).inv.app p).iso =
+      ((pushforwardSectionIso f p.1.as).app p.2.of.obj).symm ≪≫
+        (pushforward f).mapIso (eqToIso (graphLine_obj_of f p).symm) := by
+  simp only [graphLinePushforwardIso, graphLineCompIso_inv_app]
+  erw [eqToHom_refl, (pushforward f).core.map_id, Category.comp_id,
+    eqToIso_refl, Functor.mapIso_refl, Iso.trans_refl]
+  rfl
+
 instance graphLine_faithful : (graphLine f).Faithful := by
   have (s : SplitEpi f) : IsImmersion s.section_ :=
     s.section_.isImmersion_of_comp_eq_id s.id
