@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Data.Int.Interval
+public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Bounds
 public import TauCeti.Algebra.Homology.DerivedCategory.Homology.In
 public import TauCeti.CategoryTheory.ObjectProperty.AdditiveFunction
 import TauCeti.Algebra.BigOperators.Finprod
@@ -62,12 +62,6 @@ theorem homologyEulerSum_shift_one (hK : homologyIn P K) :
     ((homologyIn_iff K).mp hK (i + 1))).symm
 
 end
-
-theorem isZero_homologyFunctor_obj_of_notMem_Icc (K : DerivedCategory C) (a b : ℤ)
-    [K.IsGE a] [K.IsLE b] {i : ℤ} (hi : i ∉ Finset.Icc a b) :
-    IsZero ((homologyFunctor C i).obj K) := by
-  rw [Finset.mem_Icc, not_and_or, not_le, not_le] at hi
-  exact hi.elim (fun h ↦ isZero_of_isGE K a i h) (fun h ↦ isZero_of_isLE K b i h)
 
 include hz in
 /-- A finite computation using cohomological bounds. -/

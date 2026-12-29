@@ -28,6 +28,11 @@ Noetherian irreducible scheme these are the coherent sheaves supported on a stri
 def coherentTorsion : ObjectProperty X.Modules :=
   fun M ↦ M.IsFinitePresentation ∧ genericPoint X ∉ M.stalkSupport
 
+/-- Membership amounts to finite presentation and vanishing at the generic point. -/
+theorem coherentTorsion_def (M : X.Modules) :
+    coherentTorsion X M ↔ M.IsFinitePresentation ∧ genericPoint X ∉ M.stalkSupport :=
+  Iff.rfl
+
 theorem coherentTorsion_le_isFinitePresentation :
     coherentTorsion X ≤ isFinitePresentation X := fun _ h ↦ h.1
 
