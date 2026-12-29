@@ -45,14 +45,6 @@ theorem detDualEquiv_apply (b : Basis (Fin 2) R N) (h u : N) :
   simp only [detDualEquiv, LinearMap.toPerfPair_apply, MultilinearMap.toBilinMap_apply,
     AlternatingMap.coe_multilinearMap]
 
-/-- Two vectors with unit determinant, in the given order, form a basis. -/
-theorem exists_basis_of_isUnit_detDualEquiv (b : Basis (Fin 2) R N) {x y : N}
-    (h : IsUnit (b.detDualEquiv x y)) :
-    ∃ c : Basis (Fin 2) R N, c 0 = x ∧ c 1 = y := by
-  rw [detDualEquiv_apply] at h
-  obtain ⟨hli, hspan⟩ := b.is_basis_iff_det.mpr h
-  exact ⟨Basis.mk hli hspan.ge, by rw [Basis.mk_apply]; rfl, by rw [Basis.mk_apply]; rfl⟩
-
 /-- The determinant pairing in the standard basis of the coordinate plane. -/
 theorem detDualEquiv_pi_basisFun (x y : Fin 2 → R) :
     (Pi.basisFun R (Fin 2)).detDualEquiv x y = x 0 * y 1 - x 1 * y 0 := by

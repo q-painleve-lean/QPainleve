@@ -41,13 +41,14 @@ variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ 
 private theorem ray_eq_or_eq_of_maximal_character
     {ρ τ : Φ.Ray} {σ : Φ.cones} (hσ : IsRegularCone i σ.val)
     (hne : ρ ≠ τ) (hρ : ρ.toCone ≤ σ) (hτ : τ.toCone ≤ σ)
-    (c : Basis (Fin 2) ℤ N) (hc : c 0 = ρ.primitiveGenerator) (hc' : c 1 = τ.primitiveGenerator)
+    (hdim : finrank ℤ N = 2)
     {f g h : N →+ ℤ} (hf : f ρ.primitiveGenerator = g ρ.primitiveGenerator)
     (hf' : f τ.primitiveGenerator < g τ.primitiveGenerator)
     (hh : h ρ.primitiveGenerator < g ρ.primitiveGenerator)
     (hh' : h τ.primitiveGenerator = g τ.primitiveGenerator)
     {r : Φ.Ray} (hl : f r.primitiveGenerator ≤ g r.primitiveGenerator)
     (hr : h r.primitiveGenerator ≤ g r.primitiveGenerator) : r = ρ ∨ r = τ := by
+  obtain ⟨c, hc, hc'⟩ := exists_basis_of_ray_ne_of_le hσ hdim hne hρ hτ
   let x := c.repr r.primitiveGenerator 0
   let y := c.repr r.primitiveGenerator 1
   have he : r.primitiveGenerator = x • ρ.primitiveGenerator + y • τ.primitiveGenerator := by
@@ -60,10 +61,10 @@ private theorem ray_eq_or_eq_of_maximal_character
     rw [he, map_add, map_add, map_zsmul, map_zsmul, map_zsmul, map_zsmul, hf,
       add_le_add_iff_left, smul_eq_mul, smul_eq_mul] at hl
     exact le_of_not_gt fun hneg ↦ (mul_lt_mul_of_neg_left hf' hneg).not_ge hl
-  exact ray_eq_or_eq_of_le hσ (by simpa using finrank_eq_card_basis c) hne hρ hτ
+  exact ray_eq_or_eq_of_le hσ hdim hne hρ hτ
     (ray_toCone_le_of_eq_nonneg_smul_add r σ hρ hτ hx hy he)
 
-private theorem exists_strict_support_characters
+private theorem _root_.Module.Basis.exists_strict_support_characters
     (b : Basis (Fin 2) ℤ N) (hΦ : Φ.IsRegular)
     {n : ℕ} [NeZero n] (e : ZMod n → Φ.Ray)
     (he : ∀ j, b.detDualEquiv (e j).primitiveGenerator (e (j + 1)).primitiveGenerator = 1 ∧
@@ -75,8 +76,6 @@ private theorem exists_strict_support_characters
     ∃ m : ZMod n → (N →+ ℤ), ∀ j (r : Φ.Ray), m j r.primitiveGenerator ≤ a r ∧
       (m j r.primitiveGenerator = a r ↔ r = e j ∨ r = e (j + 1)) := by
   have hne (j : ZMod n) := Ray.ne_of_detDualEquiv_ne_zero b ((he j).1.trans_ne one_ne_zero)
-  choose c hc hc' using fun j ↦
-    b.exists_basis_of_isUnit_detDualEquiv ((congrArg IsUnit (he j).1).mpr isUnit_one)
   have hm (j : ZMod n) : ∃ m : N →+ ℤ, m (e j).primitiveGenerator = a (e j) ∧
       m (e (j + 1)).primitiveGenerator = a (e (j + 1)) := by
     obtain ⟨σ, hj, hj'⟩ := (he j).2
@@ -90,7 +89,7 @@ private theorem exists_strict_support_characters
       r = e j ∨ r = e (j + 1) := by
     obtain ⟨σ, hj, hj'⟩ := (he j).2
     refine ray_eq_or_eq_of_maximal_character ((isRegular_iff.mp hΦ) _ σ.property)
-      (hne j) hj hj' (c j) (hc j) (hc' j) ?_ ?_ ?_ ?_ (h (j - 1)) (h (j + 1))
+      (hne j) hj hj' (by simpa using finrank_eq_card_basis b) ?_ ?_ ?_ ?_ (h (j - 1)) (h (j + 1))
     · simpa only [sub_add_cancel, hm j] using hm' (j - 1)
     · have hp := hm' (j - 1)
       rw [sub_add_cancel] at hp
@@ -164,7 +163,7 @@ theorem exists_rayChartDivisor_pos_off_pair
     have h := (hL (e t)).trans_eq hd
     simp only [Pi.sub_apply, characterToRayDivisor_apply, ht, sub_self, mul_zero] at h
     omega
-  obtain ⟨m, hm⟩ := exists_strict_support_characters b hΦ e he a hpos
+  obtain ⟨m, hm⟩ := b.exists_strict_support_characters hΦ e he a hpos
   refine ⟨_, heq (m 0), fun r ↦ ?_⟩
   rw [Pi.sub_apply, characterToRayDivisor_apply, sub_nonneg, sub_eq_zero, eq_comm]
   simpa only [he₀, he₁] using hm 0 r
@@ -198,9 +197,9 @@ theorem exists_pos_rayChartDivisor_pow_of_intersection_pos
       have hne (t : ZMod n) := Ray.ne_of_detDualEquiv_ne_zero b ((he t).1.trans_ne one_ne_zero)
       rcases e₀.mp (by omega) with rfl | rfl
       · exact (e₁.mp (by omega)).elim (hne j)
-          (ray_neighbors_ne_of_det b (he j).1 (he (j + 1)).1)
+          (b.ray_neighbors_ne_of_det (he j).1 (he (j + 1)).1)
       · exact (e₂.mp (by omega)).elim (hne (j + 1))
-          (ray_neighbors_ne_of_det b (he (j + 1)).1 (he (j + 1 + 1)).1)
+          (b.ray_neighbors_ne_of_det (he (j + 1)).1 (he (j + 1 + 1)).1)
     · simp only [map_add, ha]
       rw [pow_succ, pow_two]
       rfl
