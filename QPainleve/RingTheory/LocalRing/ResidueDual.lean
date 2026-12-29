@@ -19,11 +19,6 @@ variable {R M : Type*} [CommRing R] [IsLocalRing R] [AddCommGroup M] [Module R M
 
 local notation "κ" => ResidueField R
 
-theorem isSimpleModule_residueField (R : Type*) [CommRing R] [IsLocalRing R] :
-    IsSimpleModule R (ResidueField R) :=
-  (isSimpleModule_iff_isCoatom (m := maximalIdeal R)).mpr
-    (Ideal.isMaximal_def.mp (maximalIdeal.isMaximal R))
-
 variable (h : ∀ r ∈ maximalIdeal R, ∀ x : M, r • x = 0)
 include h
 

@@ -11,6 +11,7 @@ import QPainleve.CategoryTheory.Linear.Shift
 public import QPainleve.RingTheory.LocalRing.ResidueDual
 import QPainleve.LinearAlgebra.Pairing.Simple
 import TauCeti.Algebra.Homology.DerivedCategory.Ext.Stalk
+import TauCeti.RingTheory.Length
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.RegularModule
@@ -121,7 +122,7 @@ theorem hasTraceDuality_regularModule_residueField
     hasTraceDuality τ B := by
   obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField R hd
   let a : (P ⟶ (B)⟦(d : ℤ)⟧) ≃ₗ[R] κ := Ext.homLinearEquiv.symm.trans e
-  have hs := isSimpleModule_residueField R
+  have hs : IsSimpleModule R κ := Module.length_eq_one_iff.mp TauCeti.length_residueField_eq_one
   have := a.isSimpleModule_iff.mpr hs
   have := (regularModuleShiftHomEquiv (R := R) R κ d).isSimpleModule_iff.mpr hs
   exact hasTraceDuality_regularModule_of_bijective hd

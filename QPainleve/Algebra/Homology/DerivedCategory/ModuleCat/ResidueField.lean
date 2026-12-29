@@ -8,6 +8,8 @@ module
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 public import TauCeti.Algebra.Homology.DerivedCategory.Linear
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
+import TauCeti.RingTheory.LocalRing.ResidueField.Quotient
+
 /-! # Derived maps from the residue field of a local ring -/
 
 public section
@@ -31,10 +33,7 @@ theorem _root_.DerivedCategory.maximalIdeal_smul_hom_eq_zero (X : DerivedCategor
     (r : R) (hr : r ∈ maximalIdeal R) (f : P ⟶ X) : r • f = 0 := by
   have he : r • 𝟙 (of R κ) = 0 := by
     ext x
-    change r • (x : κ) = 0
-    rw [Algebra.smul_def]
-    change residue R r * x = 0
-    rw [(residue_eq_zero_iff r).mpr hr, zero_mul]
+    exact ResidueField.smul_eq_zero_of_mem_maximalIdeal hr (x : κ)
   have hid : r • 𝟙 P = 0 := by
     simpa using congrArg (singleFunctor (ModuleCat R) 0).map he
   rw [← Category.id_comp f, ← Linear.smul_comp, hid, Limits.zero_comp]
