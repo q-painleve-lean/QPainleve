@@ -42,12 +42,6 @@ theorem obstructionStratum_def (k : ℕ)
     h.obstructionStratum ha hg c k = (cokernel (Δ)).rankStratum
       (fun V ↦ finite_sections_of_isAffineOpen _ V.val V.property) k := by rfl
 
-/-- The zero stratum is the open where the diagonal has zero obstruction. -/
-theorem obstructionStratum_zero
-    [(cokernel (Δ)).IsQuasicoherent] [(cokernel (Δ)).IsFiniteType] :
-    h.obstructionStratum ha hg c 0 = Subobject.mk ((cokernel (Δ)).fiberRankLELocus 0).ι := by
-  rw [obstructionStratum_def, rankStratum_zero]
-
 /-- Membership tests the obstruction recomputed on the residue-field fibre. -/
 theorem mem_range_obstructionStratum_iff (k : ℕ) (y : Y) :
     y ∈ Set.range (h.obstructionStratum ha hg c k).arrow ↔
@@ -99,16 +93,5 @@ theorem obstructionStratum_factors_iff_universal_iInf_rank {n k : ℕ}
   rw [obstructionStratum_factors_iff]
   obtain ⟨ha', hg', he'⟩ := pulled_filtration_of_grade_rank ha hg he g
   exact (h.baseChange g).isVectorBundleOfRank_cokernel_iff_universal_iInf_rank ha' hg' he' c hnk
-
-include h ha hg in
-/-- At a balanced cut the open zero stratum represents universal vanishing. -/
-theorem zeroStratum_factors_iff_of_index_zero (hc : χ = 0)
-    [(cokernel (Δ)).IsQuasicoherent] [(cokernel (Δ)).IsFiniteType]
-    {T : Scheme.{u}} (g : T ⟶ Y) :
-    (Subobject.mk ((cokernel (Δ)).fiberRankLELocus 0).ι).Factors g ↔
-      PreservesIntersection (fun i ↦ pulled g (P i (c i))) ∧
-        (⨅ i, pulled g (P i (c i))) = ⊥ := by
-  rw [← h.obstructionStratum_zero ha hg c, eq_bot_iff_isVectorBundleOfRank_zero]
-  exact h.obstructionStratum_factors_iff_universal_iInf_rank ha hg he c (by omega) g
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.HasLocalDiagonalIndex
