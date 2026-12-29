@@ -28,7 +28,7 @@ namespace projectiveLine
 
 /-- On the projective line, every point of the base has an affine neighborhood over which
 a given finite locally free sheaf has constant rank. -/
-theorem exists_isAffineOpen_rank_eq_baseChangeProjection (R : Type u) [CommRing R]
+theorem exists_isAffineOpen_rank_baseChangeProjection_eq (R : Type u) [CommRing R]
     (E : FiniteLocallyFreeSheaf (projectiveLine R)) (s : Spec (.of R)) :
     ∃ U : (Spec (.of R)).Opens, s ∈ U ∧ ∃ hU : IsAffineOpen U,
       let A := Γ(Spec (.of R), U)
@@ -54,7 +54,7 @@ theorem exists_isAffineOpen_pullback_iso_adjoin (R : Type u) [CommRing R]
         Nonempty ((Scheme.Modules.pullback (baseChangeProjection
           (Algebra.adjoin ℤ (t : Set A)) A)).obj V.obj ≅
             (Scheme.Modules.pullback (baseChangeProjection R A)).obj E.obj) := by
-  obtain ⟨U, hsU, hU, r, hr⟩ := exists_isAffineOpen_rank_eq_baseChangeProjection R E s
+  obtain ⟨U, hsU, hU, r, hr⟩ := exists_isAffineOpen_rank_baseChangeProjection_eq R E s
   refine ⟨U, hsU, hU, ?_⟩
   let A := Γ(Spec (.of R), U)
   let : Algebra R A := (Spec.preimage hU.fromSpec).hom.toAlgebra
