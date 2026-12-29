@@ -42,22 +42,23 @@ local notation "M" => (L.obj ⊗ I.pushforwardSubscheme)
 
 open scoped Classical in
 private theorem evaluation_dimensions (h : HasNonnegativeTreeDegree k L I d)
-    {V : Type u} [AddCommGroup V] [Module k V] (f : Γ(M, ⊤) →ₗ[k] V) (m : ℕ)
+    {V : Type u} [AddCommGroup V] [Module k V] (f : Γ(M, ⊤) →ₗ[k] V) {r : ℕ} (m : ℕ)
     (he : ∀ [Module.Finite k Γ(M, ⊤)], Function.Surjective f ∧
-      Module.finrank k (LinearMap.range f) = (if p ∈ I.support then 1 else 0) ∧
+      r = (if p ∈ I.support then 1 else 0) ∧
+      Module.finrank k (LinearMap.ker f) =
+        Module.finrank k Γ(M, ⊤) - (if p ∈ I.support then 1 else 0) ∧
       Module.finrank k (LinearMap.ker f) + m = Module.finrank k Γ(M, ⊤)) :
     Function.Surjective f ∧
-    Module.finrank k (LinearMap.range f) = (if p ∈ I.support then 1 else 0) ∧
+    r = (if p ∈ I.support then 1 else 0) ∧
     Module.finrank k (LinearMap.ker f) = (if p ∈ I.support then d else d + 1) ∧
     Module.finrank k (LinearMap.ker f) + m = d + 1 := by
   have hdim := h.finrank_cohomology_zero
   rw [finrank_cohomology_zero_eq_finrank_globalSections] at hdim
   have := Module.finite_of_finrank_eq_succ hdim
-  obtain ⟨hs, hr, ha⟩ := he
+  obtain ⟨hs, hr, hk, ha⟩ := he
   refine ⟨hs, hr, ?_, ha.trans hdim⟩
-  have hk := f.finrank_range_add_finrank_ker
-  rw [hr, hdim] at hk
-  by_cases hp : p ∈ I.support <;> simp [hp] at hk ⊢ <;> omega
+  rw [hk, hdim]
+  by_cases hp : p ∈ I.support <;> simp [hp]
 
 open scoped Classical in
 /-- For any nonzero top class at a rational regular point, evaluation is
@@ -74,11 +75,10 @@ theorem surjective_residueExtEvaluation_and_finrank_ker
     Module.finrank k (LinearMap.ker (residueExtEvaluation k p M η)) +
       Module.finrank k (residueExt k p M n) = d + 1 := by
   have he := h.evaluation_dimensions (p := p) (residueExtEvaluation k p M η)
-    (Module.finrank k (residueExt k p M n)) fun [_] ↦ by
-      obtain ⟨hs, hrank, -, ha⟩ := IdealSheafData.surjective_residueExtEvaluation_and_finrank_ker
-        (I := I) (L := L) hI
+    (r := Module.finrank k (residueExt k p M (n + 1)))
+    (Module.finrank k (residueExt k p M n)) fun [_] ↦
+      IdealSheafData.surjective_residueExtEvaluation_and_finrank_ker (I := I) (L := L) hI
         (fun y _ ↦ InvertibleSheaf.isGloballyGenerated_iff.mp h.isGloballyGenerated y) hd hr hη
-      exact ⟨hs, by rw [LinearMap.range_eq_top.mpr hs, finrank_top, hrank], ha⟩
   exact ⟨he.1, he.2.2⟩
 
 open scoped Classical in
@@ -100,11 +100,10 @@ theorem surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_on
       Module.finrank k (residueExt k p (D ⊗ M) n) = d + 1 := by
   apply h.evaluation_dimensions
   intro
-  obtain ⟨hs, hrank, -, ha⟩ :=
+  exact
     IdealSheafData.surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_one
       (I := I) (L := L) hI
       (fun y _ ↦ InvertibleSheaf.isGloballyGenerated_iff.mp h.isGloballyGenerated y) hd hr D hD hη
-  exact ⟨hs, hrank, ha⟩
 
 open scoped Classical in
 /-- On a smooth variety over an algebraically closed field, composition

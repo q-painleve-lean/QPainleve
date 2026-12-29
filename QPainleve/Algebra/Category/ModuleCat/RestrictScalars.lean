@@ -21,7 +21,7 @@ section
 
 variable {k : Type u} {R : Type v} [CommRing k] [CommRing R] (f : k →+* R)
 
-variable {A B C : Type w} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
+variable {A B C : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
     [Module R A] [Module R B] [Module R C]
 
 /-- View a bilinear map over the target ring as a bilinear map between the
