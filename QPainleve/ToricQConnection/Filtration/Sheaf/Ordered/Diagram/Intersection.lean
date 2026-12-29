@@ -37,7 +37,7 @@ subdiagram where the zero intersection is a universal line. No information
 about windows at other indices enters the construction. -/
 @[expose] def intersectionLine : P.fullsubcategory ⟶ overDiagram S :=
   withLine.{u,v} P h ≫ PreservesWindow.evaluation.{u,v,0}
-    (preservesWindow_windowProperty.{u,v,0} A (0 : I → ℤ) (r := 1) one_ne_zero)
+    (preservesWindow_windowProperty A (0 : I → ℤ) (r := 1) one_ne_zero)
 
 local notation "Q" X:arg =>
   ObjectProperty.FullSubcategory (labelledPropertyAt (windowProperty A (0 : I → ℤ) 1) X)
@@ -72,6 +72,18 @@ def intersectionInclusion (M : R X) :
     ((intersectionLine.{u,v} P h).app (O X)).toFunctor.obj M ⟶ M.obj.W.X :=
   inclusion (0 : I → ℤ) ((zeroStages.{u,v} P h X).obj M)
 
+theorem intersectionInclusion_eq (M : R X) :
+    intersectionInclusion.{u,v} P h M =
+      eqToHom (intersectionLine_obj.{u,v} P h M) ≫ (⨅ i, filtration M.obj i 0).arrow := by
+  have e : window ((zeroStages.{u,v} P h X).obj M) (0 : I → ℤ) =
+      (⨅ i, filtration M.obj i 0 : Subobject M.obj.W.X) := by
+    rw [window_eq_iInf]
+    simp only [filtration_def]
+    rfl
+  unfold intersectionInclusion
+  erw [inclusion_eq, ← Subobject.arrow_congr _ _ e, ← Category.assoc, eqToHom_trans]
+  rfl
+
 instance mono_intersectionInclusion (M : R X) : Mono (intersectionInclusion.{u,v} P h M) :=
   mono_inclusion (0 : I → ℤ) ((zeroStages.{u,v} P h X).obj M)
 
@@ -95,7 +107,7 @@ theorem intersectionLine_map_inclusion {M N : R X} (a : M ⟶ N) :
 
 @[simp] theorem intersectionLine_naturality_hom_app (f : X ⟶ Y) (M : R Y) :
     ((intersectionLine.{u,v} P h).naturality f.op.toLoc).hom.toNatTrans.app M =
-      ((preservesWindow_windowProperty.{u,v,0} A (0 : I → ℤ) (r := 1)
+      ((preservesWindow_windowProperty A (0 : I → ℤ) (r := 1)
         one_ne_zero).naturality f).hom.app
         ((zeroStages.{u,v} P h Y).obj M) := by
   dsimp only [intersectionLine]
@@ -106,7 +118,7 @@ theorem intersectionLine_map_inclusion {M N : R X} (a : M ⟶ N) :
 
 @[simp] theorem intersectionLine_naturality_inv_app (f : X ⟶ Y) (M : R Y) :
     ((intersectionLine.{u,v} P h).naturality f.op.toLoc).inv.toNatTrans.app M =
-      ((preservesWindow_windowProperty.{u,v,0} A (0 : I → ℤ) (r := 1)
+      ((preservesWindow_windowProperty A (0 : I → ℤ) (r := 1)
         one_ne_zero).naturality f).inv.app
         ((zeroStages.{u,v} P h Y).obj M) := by
   dsimp only [intersectionLine]
@@ -114,5 +126,23 @@ theorem intersectionLine_map_inclusion {M N : R X} (a : M ⟶ N) :
     withLine_naturality_inv_app.{u,v} P h f.op.toLoc M,
     CategoryTheory.Functor.map_id, Category.comp_id]
   rfl
+
+@[reassoc]
+theorem intersectionLine_naturality_hom_inclusion (f : X ⟶ Y) (M : R Y) :
+    ((intersectionLine.{u,v} P h).naturality f.op.toLoc).hom.toNatTrans.app M ≫
+        (pullback (S.map f)).map (intersectionInclusion.{u,v} P h M) =
+      intersectionInclusion.{u,v} P h ((windowTransition P f).obj M) := by
+  rw [intersectionLine_naturality_hom_app]
+  exact (preservesWindow_windowProperty A (0 : I → ℤ) (r := 1)
+    one_ne_zero).naturality_hom_inclusion f ((zeroStages.{u,v} P h Y).obj M)
+
+@[reassoc]
+theorem intersectionLine_naturality_inv_inclusion (f : X ⟶ Y) (M : R Y) :
+    ((intersectionLine.{u,v} P h).naturality f.op.toLoc).inv.toNatTrans.app M ≫
+        intersectionInclusion.{u,v} P h ((windowTransition P f).obj M) =
+      (pullback (S.map f)).map (intersectionInclusion.{u,v} P h M) := by
+  rw [intersectionLine_naturality_inv_app]
+  exact (preservesWindow_windowProperty A (0 : I → ℤ) (r := 1)
+    one_ne_zero).naturality_inv_inclusion f ((zeroStages.{u,v} P h Y).obj M)
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.RayDiagram

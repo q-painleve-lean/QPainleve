@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Property
-import QPainleve.AlgebraicGeometry.Modules.Subobject.PullbackComparison
 
 /-! # Evaluating an intersection along the arrows of a diagram -/
 
@@ -68,6 +67,11 @@ theorem preservesWindow_of_forall
     rw [pulled_eq_imageSubobject]
     exact A.labelledMap_obj_step f.op.toLoc M.obj i (t i)
 
+/-- A nonzero universal window always gives a preserved intersection. -/
+theorem preservesWindow_windowProperty (A : Pseudofunctor.MonoidFamily (overDiagram S))
+    (t : I → G) {r : ℤ} (hr : r ≠ 0) : PreservesWindow (windowProperty A t r) t :=
+  preservesWindow_of_forall (fun _ M ↦ ⟨r, hr, M.property⟩)
+
 namespace PreservesWindow
 
 variable (h : PreservesWindow P t)
@@ -102,10 +106,11 @@ theorem comparison_hom_arrow (f : X ⟶ Y) (M : F Y) :
     (Mod.Labelled.windowIso t ((B f).map a).hom).hom ≫ (h.comparison f N).hom =
       (h.comparison f M).hom ≫ (pullback (S.map f)).map (Mod.Labelled.windowIso t a.hom).hom := by
   have := h.mono f N
-  exact pullback_restriction_naturality (S.map f) (h.comparison f M) (h.comparison f N)
-    (h.comparison_hom_arrow f M) (h.comparison_hom_arrow f N) a.hom.iso.hom.hom _ _
-    (Mod.Labelled.windowIso_hom_arrow t a.hom)
-    (Mod.Labelled.windowIso_hom_arrow t ((B f).map a).hom)
+  apply (cancel_mono ((pullback (S.map f)).map (window N t).arrow)).mp
+  erw [Category.assoc, comparison_hom_arrow, Mod.Labelled.windowIso_hom_arrow,
+    Category.assoc, ← Functor.map_comp, Mod.Labelled.windowIso_hom_arrow, Functor.map_comp,
+    ← Category.assoc, comparison_hom_arrow]
+  rfl
 
 /-- The window comparison is natural in isomorphisms of filtered modules. -/
 def naturality (f : X ⟶ Y) :
@@ -131,6 +136,21 @@ def naturality (f : X ⟶ Y) :
         (h.comparison f M).inv ≫
           eqToHom (windowFunctor_obj t ((B f).obj M)).symm := by
   simp [naturality]
+
+@[reassoc]
+theorem naturality_hom_inclusion (f : X ⟶ Y) (M : F Y) :
+    (h.naturality f).hom.app M ≫ (pullback (S.map f)).map (inclusion t M) =
+      inclusion t ((B f).obj M) := by
+  rw [naturality_hom_app, inclusion_eq, inclusion_eq, Category.assoc, Category.assoc,
+    ← Functor.map_comp, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    comparison_hom_arrow]
+  rfl
+
+@[reassoc]
+theorem naturality_inv_inclusion (f : X ⟶ Y) (M : F Y) :
+    (h.naturality f).inv.app M ≫ inclusion t ((B f).obj M) =
+      (pullback (S.map f)).map (inclusion t M) :=
+  ((h.naturality f).app M).inv_comp_eq.mpr (h.naturality_hom_inclusion f M).symm
 
 end PreservesWindow
 

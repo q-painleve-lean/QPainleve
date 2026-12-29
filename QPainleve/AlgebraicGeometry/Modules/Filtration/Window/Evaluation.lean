@@ -68,9 +68,4 @@ local notation "W" X:arg =>
 
 end PreservesWindow
 
-/-- A nonzero universal window always gives a preserved intersection. -/
-theorem preservesWindow_windowProperty (A : Pseudofunctor.MonoidFamily (overDiagram S))
-    (t : I → G) {r : ℤ} (hr : r ≠ 0) : PreservesWindow (windowProperty A t r) t :=
-  preservesWindow_of_forall (fun _ M ↦ ⟨r, hr, M.property⟩)
-
 end AlgebraicGeometry.Scheme.Modules.Filtration
