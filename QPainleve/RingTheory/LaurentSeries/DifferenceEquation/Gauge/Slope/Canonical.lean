@@ -44,13 +44,27 @@ theorem isSlopeReduction_slopeReduction (e : U) (he : e ∈ B(c + b)) :
     IsSlopeReduction a u q c e (slopeReduction a u q hc hb e he) :=
   (existsUnique_isSlopeReduction a u q hc hb he).choose_spec.1
 
+/-- A pair is the chosen reduction exactly when it satisfies the defining conditions. -/
+theorem slopeReduction_eq_iff (e : U) (he : e ∈ B(c + b)) {p : U × U} :
+    slopeReduction a u q hc hb e he = p ↔ IsSlopeReduction a u q c e p :=
+  (existsUnique_isSlopeReduction a u q hc hb he).choose_eq_iff
+
+/-- Neither the bound on the slope gaps nor the admissible positive
+precision affects the chosen pair. -/
+theorem slopeReduction_eq_slopeReduction {b' c' : ℚ} (hc' : 0 < c')
+    (hb' : ∀ i j, (a j : ℚ) / m j - (a i : ℚ) / m i ≤ b')
+    (e : U) (he : e ∈ B(c + b)) (he' : e ∈ B(c' + b')) :
+    slopeReduction a u q hc hb e he = slopeReduction a u q hc' hb' e he' :=
+  (isSlopeReduction_slopeReduction a u q hc hb e he).eq
+    (isSlopeReduction_slopeReduction a u q hc' hb' e he') hc hc' hb hc he
+
 /-- An error confined to equal slopes is retained exactly, even in
 the presence of repeated blocks. -/
 theorem slopeReduction_eq_of_offSlope_eq_zero (e : U) (he : e ∈ B(c + b))
     (h : offSlope m a e = 0) : slopeReduction a u q hc hb e he = (0, e) := by
   have he' : e ∈ B(c) :=
     blockCutoffs_antitone (fun i _ ↦ le_add_of_nonneg_right (by simpa using hb i i)) he
-  apply (existsUnique_isSlopeReduction a u q hc hb he).choose_eq_iff.mpr
+  apply (slopeReduction_eq_iff a u q hc hb e he).mpr
   refine ⟨Submodule.zero_mem _, he', map_zero _, h, by simp, ?_, ?_⟩
   · rw [blockCutoffs_const_eq_weightedMatrixLattice] at he'
     exact isUnit_one_add_of_mem_weightedMatrixLattice_sub hc he'
@@ -65,8 +79,7 @@ theorem map_slopeReduction (e : U) (he : e ∈ B(c + b))
       slopeReduction a (fun i j ↦ Units.map f.toMonoidHom (u i j))
         (Units.map f.toMonoidHom q) hc hb _ (mapRingHom_mem_blockCutoffs f he) := by
   symm
-  apply (existsUnique_isSlopeReduction a _ _ hc hb
-    (mapRingHom_mem_blockCutoffs f he)).choose_eq_iff.mpr
+  apply (slopeReduction_eq_iff a _ _ hc hb _ (mapRingHom_mem_blockCutoffs f he)).mpr
   exact (isSlopeReduction_slopeReduction a u q hc hb e he).map f
 
 end TauCeti.LaurentSeries

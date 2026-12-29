@@ -30,11 +30,6 @@ local notation "U" => Matrix I I R⸨X⸩
 local notation "B(" c ")" => blockCutoffs R R m (fun _ _ ↦ c)
 local notation "λₘ" => fun i ↦ (a i : ℚ) / m i
 
-/-- The diagonal model is invertible over the Laurent series ring. -/
-theorem isUnit_blockDiagonal'_cyclicMonomialMatrix : IsUnit D := by
-  rw [← blockDiagonal'RingHom_apply]
-  exact IsUnit.map _ (Pi.isUnit_iff.mpr fun i ↦ isUnit_cyclicMonomialMatrix (a i) (u i))
-
 /-- A normalized gauge reducing a perturbed cyclic model to equal-slope
 blocks. The two entries are the corrections to the identity gauge and
 to the residual multiplier of the model, respectively. -/
@@ -56,7 +51,8 @@ theorem existsUnique_isSlopeReduction
     ∃! p, IsSlopeReduction a u q c e p := by
   refine (existsUnique_congr ?_).mp (existsUnique_offSlope_correction a u q hc hb he)
   intro p
-  rw [← gaugeDifference_eq_zero_iff_of_isUnit q (isUnit_blockDiagonal'_cyclicMonomialMatrix a u)]
+  rw [← gaugeDifference_one_add_eq_zero_iff_of_isUnit q
+    (isUnit_blockDiagonal'_cyclicMonomialMatrix a u)]
   exact ⟨fun ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ ↦ ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩,
     fun h ↦ ⟨h.gauge_mem, h.residual_mem, h.gauge_off, h.residual_diag,
       h.gauge_unit, h.residual_unit, h.equation⟩⟩
@@ -79,10 +75,13 @@ theorem IsSlopeReduction.mono {e : U} {p : U × U}
 /-- Changing the admissible cutoff does not change the gauge or the residual. -/
 theorem IsSlopeReduction.eq {e : U} {p p' : U × U}
     (h : IsSlopeReduction a u q c e p)
-    (h' : IsSlopeReduction a u q d e p') {b : ℚ} (hc : 0 < c) (hd : 0 < d)
-    (hb : ∀ i j, (λₘ) j - (λₘ) i ≤ b) (he : e ∈ B(min c d + b)) :
-    p = p' :=
-  (existsUnique_isSlopeReduction a u q (lt_min hc hd) hb he).unique
-    (h.mono (min_le_left _ _)) (h'.mono (min_le_right _ _))
+    (h' : IsSlopeReduction a u q d e p')
+    {b r : ℚ} (hc : 0 < c) (hd : 0 < d) (hb : ∀ i j, (λₘ) j - (λₘ) i ≤ b)
+    (hr : 0 < r) (he : e ∈ B(r + b)) : p = p' := by
+  have he' : e ∈ B(min r (min c d) + b) :=
+    blockCutoffs_antitone (fun _ _ ↦ add_le_add_left (min_le_left _ _) _) he
+  exact (existsUnique_isSlopeReduction a u q (lt_min hr (lt_min hc hd)) hb he').unique
+    (h.mono ((min_le_right _ _).trans (min_le_left _ _)))
+    (h'.mono ((min_le_right _ _).trans (min_le_right _ _)))
 
 end TauCeti.LaurentSeries

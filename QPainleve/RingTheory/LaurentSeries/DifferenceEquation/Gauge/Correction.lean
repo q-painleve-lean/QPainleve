@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Submodule.FilteredPerturbation
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.PositiveWeight
 import QPainleve.LinearAlgebra.Submodule.ProjectedGauge
 import QPainleve.RingTheory.LaurentSeries.WeightedLattice.Multiplication

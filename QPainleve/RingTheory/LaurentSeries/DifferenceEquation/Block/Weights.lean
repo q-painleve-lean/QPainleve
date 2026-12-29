@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.BlockDiagonal
+public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Block.Diagonal
 
 /-! # Entry weights for block cutoffs -/
 

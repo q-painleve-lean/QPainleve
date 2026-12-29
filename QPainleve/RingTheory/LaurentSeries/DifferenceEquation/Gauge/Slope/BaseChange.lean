@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge.Slope.Reduction
-public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge.Coefficients
 
 /-! # Base change of normalized slope reductions -/
 

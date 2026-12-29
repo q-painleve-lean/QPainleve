@@ -52,7 +52,8 @@ theorem existsUnique_gaugeDifference_eq_zero_of_mem_of_slope_gap
   have hw := matrix_lattice_le_blockCutoffs_const m R R hN he
   refine (existsUnique_congr ?_).mp (existsUnique_isSlopeReduction a u q hc hb hw)
   intro p
-  rw [gaugeDifference_mul_eq_zero_iff_of_frame q A D hl hr (Matrix.nonsing_inv_mul _ hd)]
+  rw [gaugeDifference_mul_eq_zero_iff_of_frame_of_mul_eq_one q A D hl hr
+    (Matrix.nonsing_inv_mul _ hd)]
   exact ⟨fun h ↦ ⟨h.gauge_mem, h.residual_mem, h.gauge_off, h.residual_diag,
     h.gauge_unit, h.residual_unit, h.equation⟩,
     fun ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ ↦ ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩⟩

@@ -73,6 +73,14 @@ theorem mem_blockCutoffs_offset_iff (S : Type*) [Semiring S] [Module S V]
 
 end Cutoffs
 
+/-- The diagonal model is invertible over the Laurent series semiring. -/
+theorem isUnit_blockDiagonal'_cyclicMonomialMatrix {R : Type*} [CommSemiring R]
+    [∀ i, NeZero (m i)] [Fintype ι] [DecidableEq ι] (a : ι → ℤ)
+    (u : ∀ i, ZMod (m i) → Rˣ) :
+    IsUnit (blockDiagonal' (fun i ↦ cyclicMonomialMatrix (a i) (u i))) := by
+  rw [← blockDiagonal'RingHom_apply]
+  exact IsUnit.map _ (Pi.isUnit_iff.mpr fun i ↦ isUnit_cyclicMonomialMatrix (a i) (u i))
+
 variable {R : Type*} [CommRing R]
 variable [∀ i, NeZero (m i)] [Fintype ι] [DecidableEq ι] (a : ι → ℤ)
     (u : ∀ i, ZMod (m i) → Rˣ) (q : Rˣ)

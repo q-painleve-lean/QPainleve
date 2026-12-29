@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.BlockWeights
+public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Block.Weights
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.OffSlope
 import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge.Correction
 import Mathlib.LinearAlgebra.Matrix.Bilinear
