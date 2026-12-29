@@ -29,8 +29,8 @@ theorem LinearMap.exact_neg_piMap_mkQ {R ι : Type*} [Ring R] {M N : ι → Type
     [∀ i, AddCommGroup (N i)] [∀ i, Module R (N i)] (p : ∀ i, M i →ₗ[R] N i) :
     Function.Exact (-(LinearMap.piMap p))
       (LinearMap.piMap fun i ↦ (LinearMap.range (p i)).mkQ) := by
-  rw [LinearMap.exact_iff, LinearMap.range_neg, LinearMap.ker_piMap, LinearMap.range_piMap]
-  simp only [Submodule.ker_mkQ]
+  rw [LinearMap.exact_iff, LinearMap.range_neg, ← LinearMap.exact_iff, LinearMap.exact_piMap_iff]
+  exact fun i ↦ LinearMap.exact_map_mkQ_range (p i)
 
 namespace Submodule
 
