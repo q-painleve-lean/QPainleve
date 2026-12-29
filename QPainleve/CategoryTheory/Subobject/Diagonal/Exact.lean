@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Basic
 
 /-! # Intersections as kernels and their images under a right exact functor
@@ -85,44 +84,6 @@ theorem iInfIsoOfQuotientDiagonal_hom_arrow (h : IsLimit (KernelFork.ofι a z)) 
   exact Subobject.ofMkLE_arrow h.iInf_eq_mk_of_quotientDiagonal.ge
 
 end Limits.IsLimit
-
-end
-
-section
-
-open Subobject
-
-variable {C : Type*} [Category* C] [Preadditive C] [IsNormalMonoCategory C]
-    [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
-    {M A : C} {I : Type*} {S : I → Subobject M} [∀ i, HasCokernel (S i).arrow]
-    [HasProduct fun i ↦ cokernel (S i).arrow]
-    {a : A ⟶ M} {z : a ≫ quotientDiagonal S = 0}
-
-namespace ShortComplex.Exact
-
-variable [Balanced C] [Mono a]
-
-/-- An exact pair ending in the simultaneous quotient presents the
-intersection when its first arrow is monic. -/
-theorem iInf_eq_mk_of_exact_quotientDiagonal
-    (h : (ShortComplex.mk a (quotientDiagonal S) z).Exact) :
-    (⨅ i, S i) = Subobject.mk a :=
-  h.fIsKernel.iInf_eq_mk_of_quotientDiagonal
-
-/-- A monic first arrow in an exact pair ending in the simultaneous quotient
-identifies its source with the intersection. -/
-def iInfIsoOfExactQuotientDiagonal
-    (h : (ShortComplex.mk a (quotientDiagonal S) z).Exact) :
-    A ≅ Subobject.underlying.obj (⨅ i, S i) :=
-  h.fIsKernel.iInfIsoOfQuotientDiagonal
-
-@[reassoc (attr := simp)]
-theorem iInfIsoOfExactQuotientDiagonal_hom_arrow
-    (h : (ShortComplex.mk a (quotientDiagonal S) z).Exact) :
-    (iInfIsoOfExactQuotientDiagonal h).hom ≫ (⨅ i, S i).arrow = a := by
-  simp [iInfIsoOfExactQuotientDiagonal]
-
-end ShortComplex.Exact
 
 end
 

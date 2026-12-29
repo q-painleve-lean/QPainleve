@@ -42,8 +42,6 @@ variable {ι : Type*} [Finite ι] {R : Type u} [CommRing R] {d : ℤ}
 
 local notation "H" => homologyFunctor (ModuleCat R) d
 
-section Comparison
-
 variable {M : ι → DerivedCategory (ModuleCat.{v} R)} {ρ : ∀ i, M i ⟶ W}
     {α : Γ ⟶ (⨁ M) ⊞ W} {Δ : (⨁ M) ⊞ W ⟶ ⨁ fun _ : ι ↦ W}
     {δ : (⨁ fun _ : ι ↦ W) ⟶ Γ⟦(1 : ℤ)⟧}
@@ -61,10 +59,9 @@ with the kernel of the simultaneous quotient and makes that quotient epic. -/
 theorem shortExact_quotientDiagonal_of_comparison :
     ∃ z, (ShortComplex.mk ((H).map (α ≫ biprod.snd))
       (Subobject.quotientDiagonal (U)) z).ShortExact := by
-  obtain ⟨_, hm₀, hs⟩ := flatInDegree_torus_of_comparison hT hl hΓ hρ
+  obtain ⟨_, _, hs⟩ := flatInDegree_torus_of_comparison hT hl hΓ hρ
   have hm (i : ι) : Mono ((H).map (ρ i)) :=
-    (ModuleCat.mono_iff_injective _).mpr
-      (flatInDegree.isPure_homologyMap (hρ i) ((hm₀ i).isZero_homology _ (by lia))).injective
+    flatInDegree.mono_homologyMap (hρ i) d (by lia)
   rw [Functor.map_comp]
   exact (H).shortExact_quotientDiagonal_of_comparison hl hr hs
 
@@ -72,8 +69,7 @@ theorem shortExact_quotientDiagonal_of_comparison :
 noncomputable def sectionsIsoIntersectionOfComparison :
     (H).obj Γ ≅ Subobject.underlying.obj (⨅ i, (U) i) :=
   have hs := (shortExact_quotientDiagonal_of_comparison hT hl hr hΓ hρ).choose_spec
-  have := hs.mono_f
-  hs.exact.iInfIsoOfExactQuotientDiagonal.{v}
+  hs.fIsKernel.iInfIsoOfQuotientDiagonal.{v}
 
 @[reassoc (attr := simp)]
 theorem sectionsIsoIntersectionOfComparison_hom_arrow :
@@ -109,77 +105,12 @@ theorem shortExact_quotientDiagonal_extendScalars_of_comparison :
 noncomputable def extendScalarsSectionsIsoIntersectionOfComparison :
     (B).obj ((H).obj Γ) ≅ Subobject.underlying.obj (⨅ i, (V) i) :=
   have hs := (shortExact_quotientDiagonal_extendScalars_of_comparison hT hl hr hΓ hρ f).choose_spec
-  have := hs.mono_f
-  hs.exact.iInfIsoOfExactQuotientDiagonal.{max v t}
+  hs.fIsKernel.iInfIsoOfQuotientDiagonal.{max v t}
 
 @[reassoc (attr := simp)]
 theorem extendScalarsSectionsIsoIntersectionOfComparison_hom_arrow :
     (extendScalarsSectionsIsoIntersectionOfComparison hT hl hr hΓ hρ f).hom ≫ (⨅ i, (V) i).arrow =
       (B).map ((H).map (α ≫ biprod.snd)) := by
   simp [extendScalarsSectionsIsoIntersectionOfComparison]
-
-end Comparison
-
-variable {D : ι → ℕ ⥤ CochainComplex (ModuleCat.{v} R) ℤ}
-    {c : ∀ i, Cocone (D i)}
-    {α : Γ ⟶ (⨁ fun i ↦ Q.obj ((D i).obj 0)) ⊞ W}
-    {Δ : (⨁ fun i ↦ Q.obj ((D i).obj 0)) ⊞ W ⟶ ⨁ fun _ : ι ↦ W}
-    {δ : (⨁ fun _ : ι ↦ W) ⟶ Γ⟦(1 : ℤ)⟧}
-    (hc : ∀ i, IsColimit (c i)) (e : ∀ i, Q.obj (c i).pt ≅ W)
-    (hT : Triangle.mk α Δ δ ∈ distTriang _)
-    (hl : biprod.inl ≫ Δ = biproduct.map (fun i ↦ Q.map ((c i).ι.app 0) ≫ (e i).hom))
-    (hr : ∀ i, biprod.inr ≫ Δ ≫ biproduct.π _ i = -𝟙 W)
-    (hΓ : flatInDegree R d Γ)
-    (ht : ∀ i j, (flatInDegree R d).trW (Q.map ((D i).map (homOfLE (Nat.le_succ j)))))
-
-local notation "ρ" i:arg =>
-  CategoryTheory.Functor.map Q (NatTrans.app (Cocone.ι (c i)) 0) ≫ Iso.hom (e i)
-local notation "U" => fun i ↦ imageSubobject (CategoryTheory.Functor.map H (ρ i))
-
-include hc hT hl hr hΓ ht
-
-/-- The diagonal at the initial vertices is epic with kernel given by
-cohomology of the global sections via the torus projection. -/
-theorem shortExact_quotientDiagonal_of_layers :
-    ∃ z, (ShortComplex.mk ((H).map (α ≫ biprod.snd))
-      (Subobject.quotientDiagonal (U)) z).ShortExact :=
-  shortExact_quotientDiagonal_of_comparison hT hl hr hΓ (trW_of_layers hc e ht 0)
-
-/-- Global sections as the intersection of the initial vertices. -/
-noncomputable def sectionsIsoIntersection :
-    (H).obj Γ ≅ Subobject.underlying.obj (⨅ i, (U) i) :=
-  sectionsIsoIntersectionOfComparison hT hl hr hΓ (trW_of_layers hc e ht 0)
-
-@[reassoc (attr := simp)]
-theorem sectionsIsoIntersection_hom_arrow :
-    (sectionsIsoIntersection hc e hT hl hr hΓ ht).hom ≫ (⨅ i, (U) i).arrow =
-      (H).map (α ≫ biprod.snd) := by
-  simp [sectionsIsoIntersection]
-
-variable {S : Type t} [CommRing S] (f : R →+* S)
-
-local notation "B" => ModuleCat.extendScalars f
-local notation "V" =>
-  fun i ↦ imageSubobject (CategoryTheory.Functor.map B (CategoryTheory.Functor.map H (ρ i)))
-
-/-- The simultaneous quotient remains epic with the base changed sections
-as kernel. No flatness assumption is imposed on the ring map. -/
-theorem shortExact_quotientDiagonal_extendScalars_of_layers :
-    ∃ z, (ShortComplex.mk ((B).map ((H).map (α ≫ biprod.snd)))
-      (Subobject.quotientDiagonal (V)) z).ShortExact :=
-  shortExact_quotientDiagonal_extendScalars_of_comparison hT hl hr hΓ
-    (trW_of_layers hc e ht 0) f
-
-/-- Scalar extension of the global sections identifies canonically with
-the intersection recomputed inside the new ambient module. -/
-noncomputable def extendScalarsSectionsIsoIntersection :
-    (B).obj ((H).obj Γ) ≅ Subobject.underlying.obj (⨅ i, (V) i) :=
-  extendScalarsSectionsIsoIntersectionOfComparison hT hl hr hΓ (trW_of_layers hc e ht 0) f
-
-@[reassoc (attr := simp)]
-theorem extendScalarsSectionsIsoIntersection_hom_arrow :
-    (extendScalarsSectionsIsoIntersection hc e hT hl hr hΓ ht f).hom ≫ (⨅ i, (V) i).arrow =
-      (B).map ((H).map (α ≫ biprod.snd)) := by
-  simp [extendScalarsSectionsIsoIntersection]
 
 end QPainleve.ToricQConnection

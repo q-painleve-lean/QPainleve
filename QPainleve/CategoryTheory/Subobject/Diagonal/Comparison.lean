@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import QPainleve.CategoryTheory.Limits.BiproductComparison
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 import TauCeti.CategoryTheory.Limits.Shapes.NormalMono.Basic
