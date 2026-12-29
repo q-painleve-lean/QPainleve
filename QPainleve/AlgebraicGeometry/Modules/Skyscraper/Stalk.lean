@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Basic
+public import TauCeti.AlgebraicGeometry.Modules.Skyscraper
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 
 /-! # The residue field skyscraper and its stalk -/

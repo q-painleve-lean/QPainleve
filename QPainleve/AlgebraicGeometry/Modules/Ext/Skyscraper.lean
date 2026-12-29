@@ -7,6 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Ext.Stalk
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Stalk
+import TauCeti.Algebra.Homology.Ext.Basic
+import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Basic
 
 /-!
 # Ext out of a closed point

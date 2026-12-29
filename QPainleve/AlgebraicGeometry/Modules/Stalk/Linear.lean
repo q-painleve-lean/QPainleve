@@ -30,8 +30,11 @@ instance : (linearStalkFunctor x).Additive :=
 instance : PreservesFiniteLimits (linearStalkFunctor x) :=
   SheafOfModules.preservesFiniteLimits_stalkFunctor X.sheaf x
 
-instance : PreservesFiniteColimits (linearStalkFunctor x) where
-  preservesFiniteColimits _ _ _ := SheafOfModules.preservesColimitsOfShape_stalkFunctor X.sheaf x
+instance {J : Type*} [Category* J] [HasColimitsOfShape J AddCommGrpCat.{u}] :
+    PreservesColimitsOfShape J (linearStalkFunctor x) :=
+  SheafOfModules.preservesColimitsOfShape_stalkFunctor X.sheaf x
+
+instance : PreservesColimits (linearStalkFunctor x) where
 
 /-- The stalk functor uses the natural module structure on the abelian stalk. -/
 theorem linearStalkFunctor_obj (M : X.Modules) :

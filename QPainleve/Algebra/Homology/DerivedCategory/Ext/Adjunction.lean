@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.MapAdjunction
-public import TauCeti.Algebra.Homology.Ext.Basic
 import Mathlib.CategoryTheory.Adjunction.Additive
 import TauCeti.Algebra.Homology.Ext.EquivFor.Basic
 

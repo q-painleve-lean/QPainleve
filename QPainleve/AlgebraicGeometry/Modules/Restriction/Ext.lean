@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Homology.DerivedCategory.Ext.Adjunction
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.ExtensionByZero
+import TauCeti.Algebra.Homology.Ext.Basic
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 import TauCeti.AlgebraicGeometry.Modules.Restriction.Stalk
 
