@@ -119,17 +119,11 @@ theorem nonempty_iso_pullback_iff_of_graphLineProperty :
   obtain ⟨b⟩ := (H.graphLineIdeal_le_ker_iff_iso_pushforward N (H.baseChangeSection t)).mp
     (by rw [hn, H.ker_section_le_ker_iff_eq])
   rw [Scheme.Hom.graphCoincidenceIdeal_def, hm, hn, s.map_sup_ker_le_ker_iff t H]
-  constructor
-  · rintro ⟨i⟩
-    have := MorphismProperty.of_isPullback (P := @IsClosedImmersion)
-      (H.isPullback_baseChangeSection t).flip ht
-    let L : InvertibleSheaf S := ⟨_, M.property.isInvertible_pushforward⟩
-    let e := a.symm ≪≫ i ≪≫ b
-    exact ⟨Scheme.Hom.eq_of_iso_pushforward_line _ _ ((InvertibleSheaf.pullback g).obj L) e,
-      ⟨((q.pushforwardSectionIso (H.baseChangeSection s)).app _).symm ≪≫
-        (pushforward q).mapIso e ≪≫ (q.pushforwardSectionIso (H.baseChangeSection t)).app _⟩⟩
-  · rintro ⟨h, ⟨i⟩⟩
-    rw [h] at a
-    exact ⟨a ≪≫ (pushforward _).mapIso i ≪≫ b.symm⟩
+  have := MorphismProperty.of_isPullback (P := @IsClosedImmersion)
+    (H.isPullback_baseChangeSection t).flip ht
+  let L : InvertibleSheaf S := ⟨_, M.property.isInvertible_pushforward⟩
+  exact (Iso.isoCongr a b).nonempty_congr.trans
+    ((H.baseChangeSection s).nonempty_iso_pushforward_line_iff (H.baseChangeSection t)
+      ((InvertibleSheaf.pullback g).obj L) _)
 
 end CategoryTheory.IsPullback
