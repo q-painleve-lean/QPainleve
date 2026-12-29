@@ -110,21 +110,30 @@ local notation "B" => classIntersectionNumber k Y
 
 include hT
 
-/-- Recover any class in the exceptional difference span from its exceptional
-degrees. The minus sign comes from the square of a total exceptional divisor. -/
-theorem IsClosedPointTower.eq_picardHom_of_mem_exceptionalDifferenceSpan
-    {y : Pic Y} (hy : y ∈ T.exceptionalDifferenceSpan s) :
+/-- Recover any class in the exceptional summand from its exceptional degrees.
+The minus sign comes from the square of a total exceptional divisor. -/
+theorem IsClosedPointTower.eq_picardHom_of_mem_range_picardHom_comp_inr
+    {y : Pic Y} (hy : y ∈ LinearMap.range
+      (T.picardHom.toIntLinearMap.comp (LinearMap.inr ℤ (Pic X) (Fin n → ℤ)))) :
     letI : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
     y = T.picardHom (0, -(fun j ↦ B (T.exceptionalClass j) y.toMul)) := by
   let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
-  rw [exceptionalDifferenceSpan_eq_map_ker, Submodule.mem_map] at hy
-  obtain ⟨z, _, he⟩ := hy
+  obtain ⟨z, he⟩ := hy
   change T.picardHom (0, z) = y at he
   subst y
   congr 2
   funext j
   rw [Pi.neg_apply, classIntersectionNumber_comm]
   rw [classIntersectionNumber_picardHom_exceptionalClass (k := k) hT, neg_neg]
+
+/-- In particular, the exceptional degrees determine every class generated
+by differences within the fibres of a labelling. -/
+theorem IsClosedPointTower.eq_picardHom_of_mem_exceptionalDifferenceSpan
+    {y : Pic Y} (hy : y ∈ T.exceptionalDifferenceSpan s) :
+    letI : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
+    y = T.picardHom (0, -(fun j ↦ B (T.exceptionalClass j) y.toMul)) := by
+  rw [exceptionalDifferenceSpan_eq_map_ker] at hy
+  exact hT.eq_picardHom_of_mem_range_picardHom_comp_inr k (LinearMap.map_le_range hy)
 
 /-- If the base intersection form separates on the right, a class is a sum of
 exceptional differences within fibres if and only if it pairs trivially with
