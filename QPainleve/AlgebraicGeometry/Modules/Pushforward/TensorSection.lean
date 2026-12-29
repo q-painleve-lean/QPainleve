@@ -1,0 +1,61 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.VectorBundle.ProjectionFormula
+
+/-! # Tensoring a sheaf on the graph of a section -/
+
+public noncomputable section
+
+open CategoryTheory MonoidalCategory TauCeti.AlgebraicGeometry
+open AlgebraicGeometry.Scheme.Modules
+
+universe u
+
+namespace AlgebraicGeometry.Scheme.Hom
+
+variable {X S : Scheme.{u}} (f : X ⟶ S) (s : SplitEpi f)
+
+/-- A vector bundle pulled up from the base acts on a sheaf carried by a section
+by tensoring the original module on the base. -/
+def tensorPushforwardSectionIso (L : FiniteLocallyFreeSheaf S) (N : S.Modules) :
+    (pullback f).obj L.obj ⊗ (pushforward s.section_).obj N ≅
+      (pushforward s.section_).obj (L.obj ⊗ N) := by
+  have h := isIso_tensorPushforwardHom s.section_ ((FiniteLocallyFreeSheaf.pullback f).obj L) N
+  rw [FiniteLocallyFreeSheaf.pullback_obj_obj] at h
+  exact asIso (s.section_.tensorPushforwardHom ((pullback f).obj L.obj) N) ≪≫
+    (pushforward s.section_).mapIso
+      ((tensorRight N).mapIso ((pullbackCompIsoId s.id).app L.obj))
+
+theorem tensorPushforwardSectionIso_hom (L : FiniteLocallyFreeSheaf S) (N : S.Modules) :
+    (f.tensorPushforwardSectionIso s L N).hom =
+      s.section_.tensorPushforwardHom ((pullback f).obj L.obj) N ≫
+        (pushforward s.section_).map ((pullbackCompIsoId s.id).hom.app L.obj ▷ N) := by rfl
+
+@[reassoc] theorem tensorPushforwardSectionIso_naturality_left
+    {L L' : FiniteLocallyFreeSheaf S} (a : L.obj ⟶ L'.obj) (N : S.Modules) :
+    (pullback f).map a ▷ (pushforward s.section_).obj N ≫
+        (f.tensorPushforwardSectionIso s L' N).hom =
+      (f.tensorPushforwardSectionIso s L N).hom ≫ (pushforward s.section_).map (a ▷ N) := by
+  rw [tensorPushforwardSectionIso_hom, tensorPushforwardSectionIso_hom,
+    tensorPushforwardHom_naturality_left_assoc, Category.assoc, ← Functor.map_comp,
+    ← Functor.map_comp, ← comp_whiskerRight, ← comp_whiskerRight]
+  have h := (pullbackCompIsoId s.id).hom.naturality a
+  simp only [Functor.comp_map, Functor.id_map] at h
+  rw [h]
+
+@[reassoc] theorem tensorPushforwardSectionIso_naturality_right (L : FiniteLocallyFreeSheaf S)
+    {N N' : S.Modules} (b : N ⟶ N') :
+    (pullback f).obj L.obj ◁ (pushforward s.section_).map b ≫
+        (f.tensorPushforwardSectionIso s L N').hom =
+      (f.tensorPushforwardSectionIso s L N).hom ≫ (pushforward s.section_).map (L.obj ◁ b) := by
+  rw [tensorPushforwardSectionIso_hom, tensorPushforwardSectionIso_hom,
+    tensorPushforwardHom_naturality_right_assoc, Category.assoc,
+    ← Functor.map_comp, ← Functor.map_comp, whisker_exchange]
+  rfl
+
+end AlgebraicGeometry.Scheme.Hom

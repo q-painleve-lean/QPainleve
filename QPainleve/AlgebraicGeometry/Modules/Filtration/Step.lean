@@ -30,6 +30,15 @@ structure ExhaustiveSteps {M : Y.Modules} (U : I → ℤ → Subobject M) : Prop
   injective : ∀ {T : Scheme.{u}} (f : T ⟶ Y) i n, Mono ((pullback f).map (U i n).arrow)
   exhaustive : ∀ {T : Scheme.{u}} (f : T ⟶ Y) i, (⨆ n, pulled f (U i n)) = ⊤
 
+/-- Universal exhaustiveness includes exhaustiveness on the original scheme. -/
+theorem ExhaustiveSteps.iSup_eq_top {M : Y.Modules}
+    {U : I → ℤ → Subobject M}
+    (h : ExhaustiveSteps U) (i : I) : ⨆ n, U i n = ⊤ := by
+  have he := h.exhaustive (𝟙 Y) i
+  apply_fun Subobject.mapIsoToOrderIso ((pullbackId Y).app M) at he
+  rw [OrderIso.map_iSup, OrderIso.map_top] at he
+  simpa only [Subobject.mapIsoToOrderIso_apply, Iso.app_hom, pulled_id] using he
+
 theorem ExhaustiveSteps.shift {M : Y.Modules} {U : I → ℤ → Subobject M}
     (hu : ExhaustiveSteps U) (h : I → ℤ) : ExhaustiveSteps (shiftSteps h U) where
   quasi i n := by simpa only [shiftSteps_apply] using hu.quasi i (n + h i)
