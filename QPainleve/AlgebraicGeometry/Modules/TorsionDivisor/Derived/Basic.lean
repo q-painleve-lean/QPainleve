@@ -52,7 +52,7 @@ theorem derivedTorsionDivisor_eq_of_iso (e : K ≅ L) :
     ((homologyIn_iff K).mpr fun _ ↦ trivial) n
 
 /-- The extension by zero computes the cycle of any sheaf in a single degree. -/
-theorem derivedTorsionDivisor_singleFunctor_eq_smul (i : ℤ) (M : X.Modules) :
+@[simp] theorem derivedTorsionDivisor_singleFunctor_eq_smul (i : ℤ) (M : X.Modules) :
     derivedTorsionDivisor ((singleFunctor X.Modules i).obj M) =
       (i.negOnePow : ℤ) • M.torsionDivisorOrZero :=
   homologyEulerSum_singleFunctor (P := ⊤) isAdditiveOn_torsionDivisorOrZero.eq_zero_of_isZero

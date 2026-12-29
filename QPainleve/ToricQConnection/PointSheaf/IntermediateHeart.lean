@@ -91,7 +91,7 @@ nonnegative weight, with the Euler and effectivity conditions at weight zero.
 Then the complex is a graph line exactly when its `derivedTorsionClass` vanishes, its
 `derivedLengthEulerChar` is one, and it passes the test on subobjects in the heart. -/
 theorem
-    derivedGraphLineProperty_iff_class_eq_zero_and_eulerChar_eq_one_and_passesEulerTest
+    derivedGraphLineProperty_iff_torsionClass_eq_zero_and_lengthEulerChar_eq_one_and_passesEulerTest
     (hK : homologyIn (coherentTorsion X) K.obj.obj)
     (hd : 0 < d)
     (hl : let L := (h.truncation.obj K).X₁.obj.obj

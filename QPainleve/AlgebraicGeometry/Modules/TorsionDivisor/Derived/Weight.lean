@@ -91,8 +91,9 @@ theorem derivedWeightedEulerChar_singleFunctor (i : ℤ) {M : X.Modules}
     [M.IsQuasicoherent] [M.IsFiniteType] (hM : genericPoint X ∉ M.stalkSupport) :
     derivedWeightedEulerChar k H d ((singleFunctor X.Modules i).obj M) =
       (i.negOnePow : ℤ) • weightedEulerChar k H d M hM := by
-  rw [derivedWeightedEulerChar, derivedTorsionClass_singleFunctor i hM, toMul_zsmul,
-    classIntersectionNumber_zpow_right k hX, derivedLengthEulerChar_singleFunctor,
-    weightedEulerChar_def, zsmul_eq_mul, zsmul_eq_mul, Int.cast_id, mul_add, mul_left_comm d]
+  let e := ((singleFunctors X.Modules).shiftIso (-i) i 0 (by lia)).app M
+  rw [← derivedWeightedEulerChar_eq_of_iso k H d e, Functor.comp_obj,
+    derivedWeightedEulerChar_shift k H d hX, derivedWeightedEulerChar_singleFunctor_zero k H d hM,
+    Int.negOnePow_neg]
 
 end AlgebraicGeometry.Scheme.Modules
