@@ -10,14 +10,9 @@ public import QPainleve.AlgebraicGeometry.Blowup.Canonical
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
-public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Basic
-public import TauCeti.AlgebraicGeometry.Noetherian
-public import TauCeti.LinearAlgebra.BilinearForm.Prod
-import QPainleve.AlgebraicGeometry.Blowup.Exceptional.EulerCharacteristic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Canonical.Basic
+import QPainleve.AlgebraicGeometry.Blowup.Tower.EulerCharacteristic
 import QPainleve.AlgebraicGeometry.Modules.Differentials.Restriction
-import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
-import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.AlgebraicGeometry.Cohomology.Support
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
@@ -30,8 +25,8 @@ the base pairing and one orthogonal summand of square `-1` per blowup. In the sa
 the canonical class has every exceptional coefficient equal to one. For two markings
 of the same resolved class, this compares the canonical intersections on their bases.
 
-The calculation iterates the exceptional twist formula for Euler characteristics. Finiteness
-and vanishing for line-bundle cohomology propagate along the tower from its projective base.
+The calculation uses the exceptional twist formula for a tower over a proper base.
+Over an algebraically closed field the residue degrees in the general formula are all one.
 For the one-point Picard and canonical class formulas, see
 [Hacking, *Compact Complex Surfaces*, Propositions 7.1 and 7.2][Hacking].
 
@@ -56,67 +51,37 @@ variable [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
 local notation "f" => (X ↘ Spec (CommRingCat.of k))
 
+omit [SmoothOfRelativeDimension 2 f] in
+/-- Intersection with a total exceptional class reads its negative coefficient
+weighted by the residue degree of the centre. -/
+theorem IsRegularPointTower.classIntersectionNumber_picardHom_exceptionalClass
+    [X.IsProjectiveOver k] (hT : IsRegularPointTower X T)
+    [Y.Over (Spec (.of k))] [T.toBase.IsOver (Spec (.of k))]
+    (a : Additive (LineBundleClass X) × (Fin n → ℤ)) (i : Fin n) :
+    Chow.classIntersectionNumber k Y (T.picardHom a).toMul (T.exceptionalClass i) =
+      -(hT.centreResidueDegree k i : ℤ) * a.2 i := by
+  have h := hT.classIntersectionNumber_picardHom k a (0, Pi.single i 1)
+  simpa [picardHom_apply_single, Pi.single_apply, mul_ite, ite_mul, mul_comm,
+    Chow.classIntersectionNumber_one_right] using h
+
 section EulerCharacteristic
 
-variable [IsAlgClosed k] [IsIntegral X] [X.IsProjectiveOver k]
-
-private theorem two_mul_eulerCharBelow_sub_picardHom_aux (hT : IsClosedPointTower X T) :
-    ∀ (g : Y ⟶ Spec (.of k)), g = T.toBase ≫ f →
-      letI : Y.Over (Spec (.of k)) := ⟨g⟩
-      ∀ a : Additive (LineBundleClass X) × (Fin n → ℤ),
-        2 * (eulerCharBelow k (T.picardHom a).toMul 3 - eulerCharBelow k a.1.toMul 3) =
-          ∑ j, a.2 j * (1 - a.2 j) := by
-  have : IsNoetherian X := isNoetherian_of_finiteType f
-  induction hT with
-  | nil =>
-    intro g hg a
-    rw [toBase_nil, Category.id_comp] at hg
-    subst g
-    rw [picardHom_nil, Finset.sum_of_isEmpty]
-    exact mul_eq_zero_of_right 2 (sub_self (eulerCharBelow k a.1.toMul 3))
-  | @snoc d W S I hS p hp hI ih =>
-    subst I
-    intro g' hg' a
-    rw [toBase_snoc, Category.assoc] at hg'
-    subst g'
-    let g := S.toBase ≫ f
-    let : W.Over (Spec (.of k)) := ⟨g⟩
-    let : (W.fromSpecResidueField p).ker.blowup.Over (Spec (.of k)) :=
-      ⟨(W.fromSpecResidueField p).ker.blowupToBase ≫ g⟩
-    have : IsNoetherian W := S.isNoetherian
-    have : SmoothOfRelativeDimension 2 g := hS.smoothOfRelativeDimension f
-    have : Smooth g := SmoothOfRelativeDimension.smooth 2 g
-    have : IsRegular W := IsRegular.of_smooth g
-    have hdim :=
-      ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq g 2).mp inferInstance).2 p hp
-    have : IsIntegral W := hS.isIntegral f
-    have : W.IsProjectiveOver k := S.isProjectiveOver k (h := ⟨rfl⟩)
-    have hχ := ih g rfl (a.1, a.2 ∘ Fin.castSucc)
-    have hstep := Scheme.IdealSheafData.two_mul_eulerCharBelow_sub_pointBlowup_exceptional_twist
-      p k hp hdim (g.residueDegree_eq_one_of_isClosed hp)
-      (S.picardHom (a.1, a.2 ∘ Fin.castSucc)).toMul (a.2 (Fin.last d))
-    dsimp only at hstep
-    rw [zpow_neg, ← inv_zpow, ← Scheme.IdealSheafData.blowupExceptionalClass_def,
-      ← picardHom_snoc_toMul] at hstep
-    rw [Fin.sum_univ_castSucc]
-    calc
-      _ = 2 * (eulerCharBelow k ((S.snoc _).picardHom a).toMul 3 -
-              eulerCharBelow k (S.picardHom (a.1, a.2 ∘ Fin.castSucc)).toMul 3) +
-            2 * (eulerCharBelow k (S.picardHom (a.1, a.2 ∘ Fin.castSucc)).toMul 3 -
-              eulerCharBelow k a.1.toMul 3) := by
-        rw [← mul_add, sub_add_sub_cancel]
-        -- The two sides use the same structure morphism in two spellings.
-        rfl
-      _ = _ := (congrArg₂ (· + ·) hstep hχ).trans (add_comm _ _)
+variable [IsAlgClosed k]
 
 /-- The change in twice the Euler characteristic in the Picard coordinates of a point-blowup
 tower is the sum of the exceptional corrections `b * (1 - b)`. -/
-theorem two_mul_eulerCharBelow_sub_picardHom (hT : IsClosedPointTower X T)
+theorem two_mul_eulerCharBelow_sub_picardHom [IsProper f] (hT : IsClosedPointTower X T)
     (a : Additive (LineBundleClass X) × (Fin n → ℤ)) :
     letI : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
     2 * (eulerCharBelow k (T.picardHom a).toMul 3 - eulerCharBelow k a.1.toMul 3) =
-      ∑ j, a.2 j * (1 - a.2 j) :=
-  two_mul_eulerCharBelow_sub_picardHom_aux k hT (T.toBase ≫ f) rfl a
+      ∑ j, a.2 j * (1 - a.2 j) := by
+  let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
+  let : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
+  have h := hT.isRegularPointTower f
+  simpa only [h.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one, one_mul] using
+    h.two_mul_eulerCharBelow_sub_picardHom k a (N := 3) le_rfl
+
+variable [IsIntegral X] [X.IsProjectiveOver k]
 
 /-- In the Picard marking the intersection pairing is the base pairing minus the dot product
 of the exceptional coefficients. The exceptional generators are full pullbacks along all
@@ -164,6 +129,7 @@ theorem IsClosedPointTower.picardMarkingIsometry_apply (hT : IsClosedPointTower 
   exact T.picardMarking_apply hT f a
 
 variable {k} in
+omit [IsIntegral X] in
 /-- Intersecting a marked class with the total exceptional class of one blowup
 reads the negative of that blowup's coefficient. -/
 theorem classIntersectionNumber_picardHom_exceptionalClass (hT : IsClosedPointTower X T)
@@ -171,10 +137,11 @@ theorem classIntersectionNumber_picardHom_exceptionalClass (hT : IsClosedPointTo
     let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
     Chow.classIntersectionNumber k Y (T.picardHom a).toMul (T.exceptionalClass j) =
       -a.2 j := by
-  let : IsNoetherian X := isNoetherian_of_finiteType f
-  have h := classIntersectionNumber_picardMarking k hT a (0, Pi.single j 1)
-  simpa [picardMarking_apply, picardHom_apply_single, Pi.single_apply,
-    mul_ite, Finset.sum_ite_eq', Chow.classIntersectionNumber_one_right] using h
+  let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
+  let : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
+  have h := hT.isRegularPointTower f
+  simpa only [h.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one, neg_mul, one_mul] using
+    h.classIntersectionNumber_picardHom_exceptionalClass k a j
 
 omit [IsAlgClosed k] [IsIntegral X] in
 /-- The pullback of two Picard classes along a closed-point blowup tower preserves their
