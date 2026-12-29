@@ -8,6 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
 
+import QPainleve.AlgebraicGeometry.Modules.Pullback.Adjunction
+
 /-! # Restriction to nested closed subschemes on global sections -/
 
 public noncomputable section
@@ -19,18 +21,7 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 universe u
 
-variable {X Y Z : Scheme.{u}}
-
-private theorem unit_comp_inclusion (f : Z ⟶ Y) (g : Y ⟶ X) {i : Z ⟶ X}
-    (w : f ≫ g = i) (M : X.Modules) :
-    (pullbackPushforwardAdjunction i).unit.app M ≫
-      (pushforward i).map (((pullbackCongr w).inv.app M) ≫ (pullbackComp f g).inv.app M) ≫
-      (pushforwardCongr w).inv.app _ =
-    (pullbackPushforwardAdjunction g).unit.app M ≫
-      (pushforward g).map ((pullbackPushforwardAdjunction f).unit.app ((pullback g).obj M)) ≫
-      (pushforwardComp f g).hom.app _ := by
-  subst i
-  simpa using unit_comp_pushforward_map_pullbackComp_inv_app f g M
+variable {X : Scheme.{u}}
 
 variable {I J : X.IdealSheafData} (h : I ≤ J) (M : X.Modules)
 
@@ -50,7 +41,7 @@ private theorem tensorRestriction_unit :
   rw [← cancel_epi ((ρ_ M).inv ≫ M ◁ I.toPushforwardSubscheme)]
   simp only [Category.assoc, ← MonoidalCategory.whiskerLeft_comp_assoc,
     toPushforwardSubscheme_pushforwardSubschemeMap, tensorPushforwardSubschemeHom_unit_assoc]
-  exact unit_comp_inclusion F I.subschemeι e M
+  exact unit_comp_pushforward_map_pullbackComp_inv_app_of_eq F I.subschemeι e M
 
 variable (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
 
@@ -59,6 +50,11 @@ def tensorRestrictionSection (I : X.IdealSheafData)
     (x : Cohomology (M ⊗ I.pushforwardSubscheme) 0) :
     Γ((pullback I.subschemeι).obj M, ⊤) :=
   (I.tensorPushforwardSubschemeHom M).app ⊤ (cohomologyZeroEquiv _ x)
+
+theorem tensorRestrictionSection_def (I : X.IdealSheafData)
+    (x : Cohomology (M ⊗ I.pushforwardSubscheme) 0) :
+    tensorRestrictionSection M I x =
+      (I.tensorPushforwardSubschemeHom M).app ⊤ (cohomologyZeroEquiv _ x) := (rfl)
 
 /-- Tensor restriction on degree-zero classes pulls sections back along the inclusion. -/
 theorem tensorRestrictionSection_map (x : Cohomology (M ⊗ I.pushforwardSubscheme) 0) :
@@ -71,7 +67,7 @@ theorem tensorRestrictionSection_map (x : Cohomology (M ⊗ I.pushforwardSubsche
     pushforwardComp_hom_app_app, pushforwardCongr_inv_app_app] at eq
   have hx := cohomologyZeroBaseLinearEquiv_naturality k X (M ◁ pushforwardSubschemeMap h) x
   rw [cohomologyZeroBaseLinearEquiv_apply, cohomologyZeroBaseLinearEquiv_apply] at hx
-  rw [tensorRestrictionSection, tensorRestrictionMap_def, Scheme.Hom.pullbackSectionsLE_top,
+  rw [tensorRestrictionSection_def, tensorRestrictionMap_def, Scheme.Hom.pullbackSectionsLE_top,
     Scheme.Hom.pullbackSections_apply]
   erw [hx]
   erw [eqToHom_refl, op_id, CategoryTheory.Functor.map_id, Category.comp_id, Category.comp_id] at eq
