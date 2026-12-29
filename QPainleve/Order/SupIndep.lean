@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Order.GaloisConnection.Basic
-public import Mathlib.Order.ModularLattice
+public import TauCeti.Order.SupIndep
 
 /-! # Intersections with a disjoint summand of a join -/
 
@@ -19,8 +18,16 @@ by intersecting its supremum with that summand. -/
 theorem Disjoint.iSup_inf_eq_of_le [IsModularLattice L] {A B : ι → L} {j : ι}
     (hd : Disjoint (B j) (⨆ i, ⨆ _ : i ≠ j, B i)) (h : ∀ i, A i ≤ B i) :
     (⨆ i, A i) ⊓ B j = A j := by
-  rw [iSup_split_single A j, sup_inf_assoc_of_le _ (h j), inf_comm,
-    (hd.mono_right (iSup₂_mono fun i _ ↦ h i)).eq_bot, sup_bot_eq]
+  let pair (f : ι → L) (b : Bool) := if b then f j else ⨆ i, ⨆ _ : i ≠ j, f i
+  have hb : iSupIndep (pair B) :=
+    (iSupIndep_pair (show true ≠ false by decide) (by decide)).mpr hd
+  have ha : ∀ b, pair A b ≤ pair B b := by
+    rintro (_ | _)
+    · exact iSup₂_mono fun i _ ↦ h i
+    · exact h j
+  rw [iSup_split_single A j]
+  simpa only [iSup_bool_eq, pair, Bool.false_eq_true, ite_false, ite_true, sup_comm] using
+    hb.iSup_inf_eq_of_le ha true
 
 namespace GaloisConnection
 

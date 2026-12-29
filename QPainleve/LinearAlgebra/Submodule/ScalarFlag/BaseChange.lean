@@ -38,11 +38,9 @@ theorem IsScalarStep.baseChange {a : R} {r : ℕ} (f : IsScalarStep T a r Q P)
   have := f.projective
   let e : S ⊗[R] P.Subquotient Q ≃ₗ[S] (P.baseChange S).Subquotient (Q.baseChange S) := by
     by_cases hr : r = 0
-    · have h : Subsingleton (P.Subquotient Q) :=
-        (Module.rankAtStalk_eq_zero_iff_subsingleton (R := R)).mp
-          (funext fun x ↦ (f.rank x).trans hr)
-      have : Subsingleton ((P.baseChange S).Subquotient (Q.baseChange S)) :=
-        Subquotient.subsingleton_iff.mpr (baseChange_mono S (Subquotient.subsingleton_iff.mp h))
+    · have h := eq_of_rankAtStalk_subquotient_eq_zero f.le (funext fun x ↦ (f.rank x).trans hr)
+      have := Subquotient.subsingleton_iff.mpr h.le
+      have := Subquotient.subsingleton_iff.mpr (baseChange_mono S h.le)
       exact LinearEquiv.ofSubsingleton _ _
     exact baseChangeSubquotientEquiv (hp hr) (Or.inl f.le)
   refine ⟨baseChange_mono S f.le, Module.Finite.equiv e, Module.Projective.of_equiv e, ?_,

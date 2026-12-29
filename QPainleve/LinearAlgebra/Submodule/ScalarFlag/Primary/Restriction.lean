@@ -47,36 +47,48 @@ theorem _root_.Monotone.le_map_sup_maxGenEigenspace (hQ : Q ≤ Q.map D ⊔ E)
     exact (F i.succ).le_map_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i))
       (hs i) ih (hd i le_rfl h)
 
+omit hs
+
 /-- The inclusion of the primary part induces an equivalence on each
-successive quotient whose scalar differs from `μ` by a nilpotent. -/
-noncomputable def _root_.Monotone.primaryGradeEquiv (hQ : Q ≤ Q.map D ⊔ E)
-    (i : Fin n)
-    (hd : ∀ t : Fin n, t < i → F t.succ ≠ F t.castSucc →
+successive quotient. Only a nonstationary step needs lifting and scalar conditions. -/
+noncomputable def _root_.Monotone.primaryGradeEquiv (i : Fin n)
+    (hs' : F i.succ ≠ F i.castSucc →
+      ∀ (k : Fin n) (x : M), x ∈ F k.succ → T x - c k • x ∈ F k.castSucc)
+    (hQ : F i.succ ≠ F i.castSucc → Q ≤ Q.map D ⊔ E)
+    (hd : F i.succ ≠ F i.castSucc → ∀ t : Fin n, t < i → F t.succ ≠ F t.castSucc →
       IsNilpotent (c t - μ) ∨ IsUnit (c t - μ))
-    (hi : IsNilpotent (c i - μ)) :
+    (hi : F i.succ ≠ F i.castSucc → IsNilpotent (c i - μ)) :
     (F i.succ ⊓ E).Subquotient (F i.castSucc ⊓ E) ≃ₗ[R]
       (F i.succ).Subquotient (F i.castSucc) :=
   infSubquotientEquivOfLeSup (hm (Fin.castSucc_le_succ i))
-    ((F i.succ).le_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i)) (hs i)
-      (hm.le_map_sup_maxGenEigenspace h₀ hs hQ i.castSucc fun t ht ↦
-        hd t (Fin.succ_le_castSucc_iff.mp ht)) hi)
+    (by
+      by_cases h : F i.succ = F i.castSucc
+      · exact h.le.trans le_sup_left
+      exact (F i.succ).le_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i)) (hs' h i)
+        (hm.le_map_sup_maxGenEigenspace h₀ (hs' h) (hQ h) i.castSucc fun t ht ↦
+          hd h t (Fin.succ_le_castSucc_iff.mp ht)) (hi h))
 
-@[simp] theorem _root_.Monotone.primaryGradeEquiv_mk (hQ : Q ≤ Q.map D ⊔ E)
-    (i : Fin n)
-    (hd : ∀ t : Fin n, t < i → F t.succ ≠ F t.castSucc →
+@[simp] theorem _root_.Monotone.primaryGradeEquiv_mk (i : Fin n)
+    (hs' : F i.succ ≠ F i.castSucc →
+      ∀ (k : Fin n) (x : M), x ∈ F k.succ → T x - c k • x ∈ F k.castSucc)
+    (hQ : F i.succ ≠ F i.castSucc → Q ≤ Q.map D ⊔ E)
+    (hd : F i.succ ≠ F i.castSucc → ∀ t : Fin n, t < i → F t.succ ≠ F t.castSucc →
       IsNilpotent (c t - μ) ∨ IsUnit (c t - μ))
-    (hi : IsNilpotent (c i - μ)) (x : ↥(F i.succ ⊓ E)) :
-    hm.primaryGradeEquiv h₀ hs hQ i hd hi (Quotient.mk x) = Quotient.mk (inclusion inf_le_left x) :=
+    (hi : F i.succ ≠ F i.castSucc → IsNilpotent (c i - μ)) (x : ↥(F i.succ ⊓ E)) :
+    hm.primaryGradeEquiv h₀ i hs' hQ hd hi (Quotient.mk x) =
+      Quotient.mk (inclusion inf_le_left x) :=
   infSubquotientEquivOfLeSup_apply_mk _ _ x
 
-@[simp] theorem _root_.Monotone.primaryGradeEquiv_symm_mk (hQ : Q ≤ Q.map D ⊔ E)
-    (i : Fin n)
-    (hd : ∀ t : Fin n, t < i → F t.succ ≠ F t.castSucc →
+@[simp] theorem _root_.Monotone.primaryGradeEquiv_symm_mk (i : Fin n)
+    (hs' : F i.succ ≠ F i.castSucc →
+      ∀ (k : Fin n) (x : M), x ∈ F k.succ → T x - c k • x ∈ F k.castSucc)
+    (hQ : F i.succ ≠ F i.castSucc → Q ≤ Q.map D ⊔ E)
+    (hd : F i.succ ≠ F i.castSucc → ∀ t : Fin n, t < i → F t.succ ≠ F t.castSucc →
       IsNilpotent (c t - μ) ∨ IsUnit (c t - μ))
-    (hi : IsNilpotent (c i - μ)) (x : ↥(F i.succ ⊓ E)) :
-    (hm.primaryGradeEquiv h₀ hs hQ i hd hi).symm (Quotient.mk (inclusion inf_le_left x)) =
+    (hi : F i.succ ≠ F i.castSucc → IsNilpotent (c i - μ)) (x : ↥(F i.succ ⊓ E)) :
+    (hm.primaryGradeEquiv h₀ i hs' hQ hd hi).symm (Quotient.mk (inclusion inf_le_left x)) =
       Quotient.mk x := by
-  rw [← hm.primaryGradeEquiv_mk h₀ hs hQ i hd hi, LinearEquiv.symm_apply_apply]
+  rw [← hm.primaryGradeEquiv_mk h₀ i hs' hQ hd hi, LinearEquiv.symm_apply_apply]
 
 end
 
@@ -101,7 +113,8 @@ theorem inf_maxGenEigenspace (p : Fin n → Prop) [DecidablePred p]
     have h : d t ≠ 0 := mt H.eq_of_rank_eq_zero ht
     exact (em (p t)).imp (hp t h) (hu t h)
   have e (i : Fin n) (hi : p i ∧ d i ≠ 0) :=
-    H.monotone.primaryGradeEquiv H.first H.scalar (hQ ⟨i, hi⟩) i (hd i) (hp i hi.2 hi.1)
+    H.monotone.primaryGradeEquiv H.first i (fun _ ↦ H.scalar) (fun _ ↦ hQ ⟨i, hi⟩)
+      (fun _ ↦ hd i) (fun _ ↦ hp i hi.2 hi.1)
   have he (i) (hi : ¬ (p i ∧ d i ≠ 0)) :
       Subsingleton ((F i.succ ⊓ E).Subquotient (F i.castSucc ⊓ E)) := by
     apply Subquotient.subsingleton_iff.mpr

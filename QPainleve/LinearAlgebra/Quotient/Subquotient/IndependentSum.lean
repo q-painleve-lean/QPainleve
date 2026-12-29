@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
-import QPainleve.Order.CompleteLattice
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-! # Subquotients of sums with a single active summand -/
@@ -27,14 +26,12 @@ corresponding quotient in that summand. Its intersection with the old
 sum need only lie in its own lower stage. -/
 noncomputable def iSupGradeEquiv :
     (⨆ i, B i).Subquotient (⨆ i, A i) ≃ₗ[R] (B j).Subquotient (A j) := by
-  have hm (i) : A i ≤ B i := by
-    by_cases hij : i = j
-    · exact hij ▸ h
-    · exact (he i hij).ge
+  have heq : (⨆ i, B i) = (⨆ i, A i) ⊔ B j := by
+    rw [iSup_split_single B j, iSup_split_single A j, biSup_congr he,
+      sup_right_comm, sup_eq_right.mpr h]
   have hA : (⨆ i, A i) ⊓ B j = A j :=
     (inf_comm _ _).trans (le_antisymm hd (le_inf h (le_iSup A j)))
-  exact (infSubquotientEquivOfLeSup (iSup_mono hm)
-    (QPainleve.iSup_eq_sup_of_eq_off j h he).le).symm.trans
+  exact (infSubquotientEquivOfLeSup (le_sup_left.trans heq.ge) heq.le).symm.trans
     (subquotientEquivOfEq _ _ _ _ hA (inf_eq_right.mpr (le_iSup B j)))
 
 /-- The inverse sends a representative in the active summand to its

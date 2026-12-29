@@ -48,24 +48,33 @@ variable (hm : Monotone F) (h₀ : F 0 = Q)
 
 include hm h₀ hs
 
+omit hs
+
 /-- At each step the new vectors can be lifted from the indicated
 primary component. -/
 theorem _root_.Monotone.le_sup_primary (i : Fin n)
-    (hn : ∀ t : Fin n, t ≤ i → F t.succ ≠ F t.castSucc → IsNilpotent (c t - a (b t)))
-    (hu : ∀ k : Fin n, k < i → F k.succ ≠ F k.castSucc → b k ≠ b i → IsUnit (a (b k) - a (b i)))
-    (hQ : Q ≤ Q.map (T - a (b i) • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a (b i))) :
+    (hs' : F i.succ ≠ F i.castSucc →
+      ∀ (k : Fin n) (x : M), x ∈ F k.succ → T x - c k • x ∈ F k.castSucc)
+    (hn : F i.succ ≠ F i.castSucc →
+      ∀ t : Fin n, t ≤ i → F t.succ ≠ F t.castSucc → IsNilpotent (c t - a (b t)))
+    (hu : F i.succ ≠ F i.castSucc →
+      ∀ k : Fin n, k < i → F k.succ ≠ F k.castSucc → b k ≠ b i → IsUnit (a (b k) - a (b i)))
+    (hQ : F i.succ ≠ F i.castSucc →
+      Q ≤ Q.map (T - a (b i) • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a (b i))) :
     F i.succ ≤ F i.castSucc ⊔ T.maxGenEigenspace (a (b i)) := by
   by_cases hi : F i.succ = F i.castSucc
   · exact hi.le.trans le_sup_left
-  apply (F i.succ).le_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i)) (hs i)
-    (hm.le_map_sup_maxGenEigenspace h₀ hs hQ i.castSucc _) (hn i le_rfl hi)
+  apply (F i.succ).le_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i)) (hs' hi i)
+    (hm.le_map_sup_maxGenEigenspace h₀ (hs' hi) (hQ hi) i.castSucc _) (hn hi i le_rfl hi)
   intro k hki hkne
   have hlt := Fin.succ_le_castSucc_iff.mp hki
-  have hk' := hn k hlt.le hkne
+  have hk' := hn hi k hlt.le hkne
   by_cases hk : b k = b i
   · rw [← hk]
     exact .inl hk'
-  · exact .inr (hk'.isUnit_sub_of_isUnit_sub (hu k hlt hkne hk))
+  · exact .inr (hk'.isUnit_sub_of_isUnit_sub (hu hi k hlt hkne hk))
+
+include hs
 
 /-- Recover every stage of a scalar flag from the intersections with
 its primary components, together with the original bottom submodule. -/
@@ -86,8 +95,9 @@ theorem _root_.Monotone.eq_sup_iSup_inf_maxGenEigenspace (k : Fin (n + 1))
       (fun t ht ↦ hQ t (ht.trans (Fin.castSucc_le_succ i)))
     by_cases hi : F i.succ = F i.castSucc
     · rwa [hi]
-    have he := hm.le_sup_primary h₀ hs i (fun t ht ↦ hn t (Fin.succ_le_succ_iff.mpr ht))
-      (hu i le_rfl hi) (hQ i le_rfl hi)
+    have he := hm.le_sup_primary h₀ i (fun _ ↦ hs)
+      (fun _ t ht ↦ hn t (Fin.succ_le_succ_iff.mpr ht))
+      (hu i le_rfl) (hQ i le_rfl)
     have hh : F i.succ = F i.castSucc ⊔ (F i.succ ⊓ T.maxGenEigenspace (a (b i))) := by
       rw [inf_comm, ← sup_inf_assoc_of_le _ h, inf_eq_right.mpr he]
     refine hh.le.trans (sup_le (ih'.trans (sup_le_sup le_rfl

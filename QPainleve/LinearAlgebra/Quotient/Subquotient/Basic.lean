@@ -25,6 +25,24 @@ namespace Submodule
 
 open Subquotient
 
+section
+
+variable {R S M N : Type*} [Ring R] [Ring S] [AddCommGroup M] [Module R M]
+    [AddCommGroup N] [Module S N] {σ : R →+* S}
+    {P Q : Submodule R M} {P' Q' : Submodule S N}
+    (f : M →ₛₗ[σ] N) (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f)
+
+/-- A semilinear map preserving both submodules descends to the subquotient,
+without any surjectivity condition on the scalar homomorphism. -/
+noncomputable def Subquotient.mapₛₗ : P.Subquotient Q →ₛₗ[σ] P'.Subquotient Q' :=
+  mapQ _ _ (f.restrict fun _ hx ↦ hp hx) fun _ hx ↦ hq hx
+
+@[simp] theorem Subquotient.mapₛₗ_mk (x : P) :
+    Subquotient.mapₛₗ f hp hq (Quotient.mk x) = Quotient.mk (⟨f x, hp x.property⟩ : P') := by
+  rfl
+
+end
+
 /-- A scalar identity on a subquotient can be checked on its representatives. -/
 theorem Subquotient.map_eq_smul_id_iff {R M S : Type*} [Ring R] [AddCommGroup M]
     [Module R M] [Semiring S] [SMul S R] [Module S M] [IsScalarTower S R M]

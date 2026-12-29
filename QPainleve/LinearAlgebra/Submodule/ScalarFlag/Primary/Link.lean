@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Primary.Consecutive
-import TauCeti.LinearAlgebra.End.Basic
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 
 /-! # Kernel and image tests for the map between consecutive primary grades -/
 
@@ -64,25 +64,27 @@ theorem primaryLink_surjective_iff :
 /-- An intertwiner induces a commutative square on the two primary grades
 when it respects their three distinct primary stages. The flags can have different lengths
 and the two occurrences can have different indices. -/
-theorem primaryLink_naturality {N : Type*} [AddCommGroup N] [Module R N]
-    {U : Module.End R N} {m : ℕ} {G : Fin (m + 1) → Submodule R N}
-    {c' : Fin m → R} (hm' : Monotone G)
+theorem primaryLink_naturality {S N : Type*} [CommRing S] [AddCommGroup N] [Module S N]
+    {σ : R →+* S}
+    {U : Module.End S N} {m : ℕ} {G : Fin (m + 1) → Submodule S N}
+    {c' : Fin m → S} (hm' : Monotone G)
     (hs' : ∀ (k : Fin m) (x : N), x ∈ G k.succ → U x - c' k • x ∈ G k.castSucc)
-    {i' j' : Fin m} (hi' : c' i' = μ) (hj' : c' j' = μ)
+    {i' j' : Fin m} (hi' : c' i' = σ μ) (hj' : c' j' = σ μ)
     (hlt' : i' < j')
-    (hu' : ∀ k : Fin m, i' < k → k < j' → G k.succ ≠ G k.castSucc → IsUnit (c' k - μ))
-    (f : M →ₗ[R] N) (hf : U.comp f = f.comp T)
-    (hjs : F j.succ ⊓ E ≤ (G j'.succ ⊓ U.maxGenEigenspace μ).comap f)
-    (his : F i.succ ⊓ E ≤ (G i'.succ ⊓ U.maxGenEigenspace μ).comap f)
-    (hic : F i.castSucc ⊓ E ≤ (G i'.castSucc ⊓ U.maxGenEigenspace μ).comap f) :
-    (hm'.primaryLink hs' hi' hj' hlt' hu').comp (Subquotient.map f hjs (by
+    (hu' : ∀ k : Fin m, i' < k → k < j' → G k.succ ≠ G k.castSucc → IsUnit (c' k - σ μ))
+    (f : M →ₛₗ[σ] N) (hf : U.comp f = f.comp T)
+    (hjs : F j.succ ⊓ E ≤ (G j'.succ ⊓ U.maxGenEigenspace (σ μ)).comap f)
+    (his : F i.succ ⊓ E ≤ (G i'.succ ⊓ U.maxGenEigenspace (σ μ)).comap f)
+    (hic : F i.castSucc ⊓ E ≤ (G i'.castSucc ⊓ U.maxGenEigenspace (σ μ)).comap f) :
+    (hm'.primaryLink hs' hi' hj' hlt' hu').comp (Subquotient.mapₛₗ f hjs (by
         rw [hm.primary_gap hs hlt hu, hm'.primary_gap hs' hlt' hu']
         exact his)) =
-      (Subquotient.map f his hic).comp (hm.primaryLink hs hi hj hlt hu) := by
-  rw [primaryLink_eq, primaryLink_eq, ← Subquotient.map_comp, ← Subquotient.map_comp]
-  have he : (U - μ • (1 : Module.End R N)).comp f = f.comp (D) := by
-    simpa only [Algebra.algebraMap_eq_smul_one] using
-      Module.End.sub_algebraMap_comp_eq_comp_sub_algebraMap hf μ
+      (Subquotient.mapₛₗ f his hic).comp (hm.primaryLink hs hi hj hlt hu) := by
+  ext x
+  simp only [LinearMap.comp_apply, mkQ_apply, Subquotient.mapₛₗ_mk, primaryLink_mk]
   congr 1
+  apply Subtype.ext
+  exact (show U (f x.val) - σ μ • f x.val = f (T x.val - μ • x.val) by
+    rw [map_sub, f.map_smulₛₗ, show U (f x.val) = f (T x.val) from LinearMap.congr_fun hf x.val])
 
 end Monotone

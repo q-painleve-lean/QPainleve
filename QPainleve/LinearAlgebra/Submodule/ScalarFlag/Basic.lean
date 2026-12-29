@@ -38,6 +38,13 @@ structure IsScalarFlag (T : Module.End R M) (c : Fin n → R) (d : Fin n → ℕ
     Module.rankAtStalk ((F i.succ).Subquotient (F i.castSucc)) p = d i
   scalar : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc
 
+/-- Nested submodules coincide if their finite flat subquotient has rank zero everywhere. -/
+theorem eq_of_rankAtStalk_subquotient_eq_zero {P Q : Submodule R M} (h : Q ≤ P)
+    [Module.Finite R (P.Subquotient Q)] [Module.Flat R (P.Subquotient Q)]
+    (hr : Module.rankAtStalk (R := R) (P.Subquotient Q) = 0) : P = Q :=
+  le_antisymm (Subquotient.subsingleton_iff.mp
+    ((Module.rankAtStalk_eq_zero_iff_subsingleton (R := R)).mp hr)) h
+
 namespace IsScalarFlag
 
 variable {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ} {Q P : Submodule R M}
@@ -49,10 +56,8 @@ include H
 theorem eq_of_rank_eq_zero {i : Fin n} (hi : d i = 0) : F i.succ = F i.castSucc := by
   have := H.finite i
   have := H.projective i
-  refine le_antisymm (Subquotient.subsingleton_iff.mp
-    ((Module.rankAtStalk_eq_zero_iff_subsingleton (R := R)).mp ?_))
-    (H.monotone (Fin.castSucc_le_succ i))
-  exact funext fun p ↦ (H.rank i p).trans hi
+  exact eq_of_rankAtStalk_subquotient_eq_zero (H.monotone (Fin.castSucc_le_succ i))
+    (funext fun p ↦ (H.rank i p).trans hi)
 
 /-- Every stage is between the specified endpoints. -/
 theorem mem_Icc (j : Fin (n + 1)) : F j ∈ Set.Icc Q P :=

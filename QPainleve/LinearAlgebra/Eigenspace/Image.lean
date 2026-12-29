@@ -9,6 +9,7 @@ public import QPainleve.LinearAlgebra.Eigenspace.Independent
 import QPainleve.LinearAlgebra.Span.Image
 import QPainleve.Order.GaloisConnection
 import QPainleve.Order.SupIndep
+import TauCeti.LinearAlgebra.End.Aeval
 
 /-! # Images of primary components under intertwining maps -/
 
@@ -25,16 +26,14 @@ surjectivity assumption on the scalar homomorphism. -/
 theorem LinearMap.mapsTo_genEigenspace (f : M →ₛₗ[σ] N) (hf : U.comp f = f.comp T)
     (μ : R) (n : ℕ∞) :
     Set.MapsTo f (T.genEigenspace μ n) (U.genEigenspace (σ μ) n) := by
-  have h : Function.Semiconj f ⇑(T - μ • (1 : Module.End R M))
-      ⇑(U - σ μ • (1 : Module.End S N)) := by
-    intro x
-    simp only [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self, map_sub,
-      f.map_smulₛₗ, show f (T x) = U (f x) from LinearMap.congr_fun hf.symm x]
   intro x hx
   obtain ⟨k, hk, hx⟩ := mem_genEigenspace.mp hx
   refine mem_genEigenspace.mpr ⟨k, hk, ?_⟩
-  rw [LinearMap.mem_ker, pow_apply_eq_iterate] at hx ⊢
-  rw [← h.iterate_right k x, hx, map_zero]
+  have he := Module.End.aeval_map_comp_of_comp_eq hf ((Polynomial.X - Polynomial.C μ) ^ k)
+  simp only [Polynomial.map_pow, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C,
+    map_pow, map_sub, Polynomial.aeval_X, Polynomial.aeval_C, Algebra.algebraMap_eq_smul_one] at he
+  rw [LinearMap.mem_ker] at hx ⊢
+  exact (LinearMap.congr_fun he x).trans (by rw [LinearMap.comp_apply, hx, map_zero])
 
 namespace Submodule
 
