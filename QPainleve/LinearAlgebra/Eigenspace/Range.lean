@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import TauCeti.LinearAlgebra.Eigenspace.Range
 import TauCeti.LinearAlgebra.End.Basic
+import QPainleve.LinearAlgebra.Eigenspace.Shift
 
 /-! # Lifting on the complementary primary components -/
 
@@ -21,7 +22,6 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {T : Module.End R M} {μ a : R} (Q : Submodule R M)
 
 local notation "D" => T - μ • (1 : Module.End R M)
-local notation "E" => T.maxGenEigenspace μ
 
 /-- On an invariant submodule, the generalized eigenspace at a scalar
 separated from `μ` by a unit lies in the image of the shifted operator.
@@ -31,8 +31,7 @@ theorem inf_genEigenspace_le_map_of_isUnit (n : ℕ∞)
     Q ⊓ T.genEigenspace a n ≤ Q.map D := by
   have hd : ∀ x ∈ Q, (D) x ∈ Q := le_comap_sub_algebraMap hQ μ
   have he : T.genEigenspace a n = (D).genEigenspace (a - μ) n := by
-    ext x
-    simp only [mem_genEigenspace, sub_smul, sub_sub_sub_cancel_right]
+    rw [genEigenspace_sub_smul_id, sub_add_cancel]
   rw [he, inf_genEigenspace _ _ hd, map_le_iff_le_comap]
   exact genEigenspace_le_of_range_le (LinearMap.range_restrict (D) hd).le hu n
 
