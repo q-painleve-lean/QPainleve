@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus.Concentration
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus
 public import QPainleve.AlgebraicGeometry.Morphisms.Pullback.Restrict
 
 /-!

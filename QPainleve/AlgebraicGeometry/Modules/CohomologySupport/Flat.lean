@@ -17,13 +17,13 @@ open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules DerivedCa
 
 universe u w w'
 
-namespace AlgebraicGeometry.Scheme.Modules
+namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y S T : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
     [HasDerivedCategory.{w'} Y.Modules] (p : Y ⟶ X) [Flat p] (K : DerivedCategory X.Modules)
 
 /-- No boundedness or coherence assumptions are needed for a flat change of space. -/
-theorem stalkSupport_homologyFunctor_mapDerivedCategory_pullback (j : ℤ) :
+@[simp] theorem stalkSupport_homologyFunctor_mapDerivedCategory_pullback (j : ℤ) :
     ((homologyFunctor Y.Modules j).obj ((pullback p).mapDerivedCategory.obj K)).stalkSupport =
       p ⁻¹' ((homologyFunctor X.Modules j).obj K).stalkSupport := by
   refine (stalkSupport_eq_of_iso
@@ -31,7 +31,7 @@ theorem stalkSupport_homologyFunctor_mapDerivedCategory_pullback (j : ℤ) :
   exact stalkSupport_pullback_of_flat _ p
 
 /-- Under flat pullback the union of all cohomological supports pulls back. -/
-theorem cohomologySupport_pullback :
+@[simp] theorem cohomologySupport_pullback :
     cohomologySupport ((pullback p).mapDerivedCategory.obj K) = p ⁻¹' cohomologySupport K := by
   simp only [cohomologySupport_def, stalkSupport_homologyFunctor_mapDerivedCategory_pullback,
     Set.preimage_iUnion]
@@ -46,4 +46,4 @@ theorem image_stalkSupport_homologyFunctor_of_isPullback {f : X ⟶ S} {g : T �
   simp only [Set.preimage_iUnion, stalkSupport_homologyFunctor_mapDerivedCategory_pullback,
     Scheme.image_preimage_eq_of_isPullback H]
 
-end AlgebraicGeometry.Scheme.Modules
+end AlgebraicGeometry.Scheme.Hom

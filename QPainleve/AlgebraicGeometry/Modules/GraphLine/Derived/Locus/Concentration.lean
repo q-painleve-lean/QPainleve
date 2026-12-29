@@ -45,20 +45,6 @@ theorem le_derivedGraphLineLocus_iff_disjoint_and_graphLineProperty (U : S.Opens
   · exact ((f ∣_ U).graphLineProperty).prop_iff_of_iso
       (Core.isoMk ((restrictFunctorIsoPullback (f ⁻¹ᵁ U).ι).app _))
 
-variable (M : Core X.Modules)
-
-/-- For a sheaf placed in any one degree, test on the ordinary pullback. -/
-theorem le_derivedGraphLineLocus_singleFunctor_iff (U : S.Opens) :
-    U ≤ f.derivedGraphLineLocus n ((singleFunctor X.Modules n).core.obj M) ↔
-      (f ∣_ U).graphLineProperty ((pullback (f ⁻¹ᵁ U).ι).core.obj M) := by
-  let := HasDerivedCategory.standard (f ⁻¹ᵁ U).toScheme.Modules
-  let j := (f ⁻¹ᵁ U).ι
-  let a := ((Scheme.Modules.restrictFunctor j).mapDerivedCategorySingleFunctor n).app M.of ≪≫
-    (singleFunctor _ n).mapIso ((restrictFunctorIsoPullback j).app M.of)
-  rw [le_derivedGraphLineLocus_iff]
-  exact (((f ∣_ U).graphLineProperty.singleCore n).prop_iff_of_iso (Core.isoMk a)).trans
-    ((f ∣_ U).graphLineProperty.singleCore_singleFunctor_obj_iff n _)
-
 /-- The locus for a complex is the intersection of the locus of its
 degree-n cohomology with the complement of the closure of the images
 of all other cohomology supports. -/

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Flat
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus.RankLocus
+import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus.Concentration
 
 /-!
 # Base change without openness of the base map
@@ -43,7 +44,7 @@ theorem derivedGraphLineLocus_pullback_eq_inf_interior :
   · exact q.derivedGraphLineLocus_congr n _ ((singleFunctor _ n).mapIso
       (((pullback p).mapDerivedCategoryCompHomologyFunctorIso n).app K.of))
   · exact congrArg (fun s : Set T ↦ TopologicalSpace.Opens.interior sᶜ)
-      (image_stalkSupport_homologyFunctor_of_isPullback p K.of H {j | j ≠ n})
+      (p.image_stalkSupport_homologyFunctor_of_isPullback K.of H {j | j ≠ n})
 
 include H in
 /-- If the joint image of all other cohomology supports is closed,

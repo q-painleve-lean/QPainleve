@@ -88,6 +88,20 @@ theorem le_derivedGraphLineLocus_iff (U : S.Opens)
   simpa only [Scheme.Opens.opensRange_ι] using
     f.opensRange_le_derivedGraphLineLocus_iff n K (isPullback_morphismRestrict f U).flip
 
+variable (M : Core X.Modules)
+
+/-- For a sheaf placed in any one degree, test on the ordinary pullback. -/
+theorem le_derivedGraphLineLocus_singleFunctor_iff (U : S.Opens) :
+    U ≤ f.derivedGraphLineLocus n ((singleFunctor X.Modules n).core.obj M) ↔
+      (f ∣_ U).graphLineProperty ((pullback (f ⁻¹ᵁ U).ι).core.obj M) := by
+  let := HasDerivedCategory.standard (f ⁻¹ᵁ U).toScheme.Modules
+  let j := (f ⁻¹ᵁ U).ι
+  let a := ((Scheme.Modules.restrictFunctor j).mapDerivedCategorySingleFunctor n).app M.of ≪≫
+    (singleFunctor _ n).mapIso ((restrictFunctorIsoPullback j).app M.of)
+  rw [le_derivedGraphLineLocus_iff]
+  exact (((f ∣_ U).graphLineProperty.singleCore n).prop_iff_of_iso (Core.isoMk a)).trans
+    ((f ∣_ U).graphLineProperty.singleCore_singleFunctor_obj_iff n _)
+
 /-- Replacing a complex by an isomorphic one does not change the open. -/
 theorem derivedGraphLineLocus_congr {L : Core (DerivedCategory X.Modules)} (e : K.of ≅ L.of) :
     f.derivedGraphLineLocus n K = f.derivedGraphLineLocus n L := by

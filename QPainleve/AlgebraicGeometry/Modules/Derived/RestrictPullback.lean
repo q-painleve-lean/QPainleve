@@ -16,7 +16,7 @@ open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules DerivedCa
 
 universe u w w' w₁ w₂
 
-namespace AlgebraicGeometry.Scheme.Modules
+namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y : Scheme.{u}} [HasDerivedCategory.{w} X.Modules] [HasDerivedCategory.{w'} Y.Modules]
     (p : Y ⟶ X) [Flat p] (U : X.Opens) (V : Y.Opens) (e : V ≤ p ⁻¹ᵁ U)
@@ -34,19 +34,21 @@ def derivedRestrictPullbackIso :
 @[reassoc, simp]
 theorem derivedRestrictPullbackIso_hom_app (K : DerivedCategory X.Modules) :
     (derivedRestrictPullbackIso p U V e).hom.app K =
-      (Functor.mapDerivedCategoryCompIso (pullback p) (restrictFunctor V.ι)).hom.app K ≫
+      (Functor.mapDerivedCategoryCompIso (pullback p)
+        (Scheme.Modules.restrictFunctor V.ι)).hom.app K ≫
       (NatTrans.mapDerivedCategory (restrictPullbackIso p U V e).hom).app K ≫
-      (Functor.mapDerivedCategoryCompIso (restrictFunctor U.ι)
+      (Functor.mapDerivedCategoryCompIso (Scheme.Modules.restrictFunctor U.ι)
         (pullback (p.resLE U V e))).inv.app K := by
   simp [derivedRestrictPullbackIso]
 
 @[reassoc, simp]
 theorem derivedRestrictPullbackIso_inv_app (K : DerivedCategory X.Modules) :
     (derivedRestrictPullbackIso p U V e).inv.app K =
-      (Functor.mapDerivedCategoryCompIso (restrictFunctor U.ι)
+      (Functor.mapDerivedCategoryCompIso (Scheme.Modules.restrictFunctor U.ι)
         (pullback (p.resLE U V e))).hom.app K ≫
       (NatTrans.mapDerivedCategory (restrictPullbackIso p U V e).inv).app K ≫
-      (Functor.mapDerivedCategoryCompIso (pullback p) (restrictFunctor V.ι)).inv.app K := by
+      (Functor.mapDerivedCategoryCompIso (pullback p)
+        (Scheme.Modules.restrictFunctor V.ι)).inv.app K := by
   simp [derivedRestrictPullbackIso]
 
-end AlgebraicGeometry.Scheme.Modules
+end AlgebraicGeometry.Scheme.Hom

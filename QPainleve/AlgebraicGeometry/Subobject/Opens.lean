@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Subobject.Cartesian
+public import QPainleve.CategoryTheory.Subobject.FactorThru
 public import QPainleve.AlgebraicGeometry.Morphisms.Pullback.FlatOpen
 public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
 import TauCeti.CategoryTheory.Subobject.Limits
@@ -36,14 +36,14 @@ theorem factors_iff_range_subset_isoLocus {g : T ⟶ S} [Flat g] (hg : IsOpenMap
 
 /-- The subobject contains an open scheme-theoretically exactly when
 that open lies in its isomorphism locus. -/
-theorem factors_ι_iff_le_isoLocus (U : S.Opens) :
+@[simp] theorem factors_ι_iff_le_isoLocus (U : S.Opens) :
     A.Factors U.ι ↔ U ≤ A.arrow.isoLocus := by
   rw [A.factors_iff_range_subset_isoLocus U.ι.isOpenEmbedding.isOpenMap, Scheme.Opens.range_ι]
   rfl
 
 /-- Scheme opens embed into subobjects with right adjoint the largest
 open on which the inclusion is an isomorphism. -/
-noncomputable def opensGaloisCoinsertion (S : Scheme.{u}) :
+noncomputable def _root_.AlgebraicGeometry.Scheme.opensGaloisCoinsertion (S : Scheme.{u}) :
     GaloisCoinsertion (fun U : S.Opens ↦ Subobject.mk U.ι)
       (fun A : Subobject S ↦ A.arrow.isoLocus) := by
   have gc : GaloisConnection (fun U : S.Opens ↦ Subobject.mk U.ι)
@@ -61,7 +61,7 @@ noncomputable def opensGaloisCoinsertion (S : Scheme.{u}) :
 represented by the open itself. -/
 theorem eq_mk_isoLocus_of_range_subset (h : Set.range A.arrow ⊆ A.arrow.isoLocus) :
     A = Subobject.mk A.arrow.isoLocus.ι := by
-  refine le_antisymm (le_of_factors ?_) ((opensGaloisCoinsertion S).gc.l_u_le A)
+  refine le_antisymm (le_of_factors ?_) (S.opensGaloisCoinsertion.gc.l_u_le A)
   rwa [IsOpenImmersion.mk_factors_iff, Scheme.Opens.range_ι]
 
 /-- Openness is equivalent to the test by the subobject's own points. -/

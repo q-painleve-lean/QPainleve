@@ -37,7 +37,7 @@ theorem le_derivedGraphLineLocus_pullback_iff
           (H.toCommSq.preimage_le_preimage_of_le e))).mapDerivedCategory.core.obj
           ((f ⁻¹ᵁ U).ι.derivedRestrict.core.obj K)) := by
   rw [Scheme.Hom.le_derivedGraphLineLocus_iff]
-  let i := (derivedRestrictPullbackIso p _ _
+  let i := (p.derivedRestrictPullbackIso _ _
     (H.toCommSq.preimage_le_preimage_of_le e)).app K.of
   exact ((q ∣_ V).graphLineProperty.singleCore n).prop_iff_of_iso (Core.isoMk i)
 

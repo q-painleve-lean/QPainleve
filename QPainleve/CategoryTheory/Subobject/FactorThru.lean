@@ -20,3 +20,24 @@ theorem eq_of_factors_iff {C : Type*} [Category* C] {Y : C} {P Q : Subobject Y}
     (le_of_factors ((h _).mpr (factors_self _)))
 
 end CategoryTheory.Subobject
+
+namespace CategoryTheory
+
+variable {C : Type*} [Category* C] {S T Y : C}
+
+/-- A test arrow factors through a subobject if and only if the
+projection in any cartesian model of the inverse image is invertible. -/
+theorem IsPullback.factors_iff_isIso_snd {A : Subobject S} {g : T ⟶ S}
+    {p : Y ⟶ (A : C)} {q : Y ⟶ T} (H : IsPullback p q A.arrow g) :
+    A.Factors g ↔ IsIso q := by
+  constructor
+  · intro h
+    have := H.mono_snd_of_mono
+    have : IsSplitEpi q := .mk' ⟨H.lift (A.factorThru g h) (𝟙 T) (by simp),
+      H.lift_snd _ _ _⟩
+    exact isIso_of_mono_of_isSplitEpi q
+  · intro h
+    rw [A.factors_iff]
+    exact ⟨inv q ≫ p, by change (inv q ≫ p) ≫ A.arrow = g; simp [H.w]⟩
+
+end CategoryTheory

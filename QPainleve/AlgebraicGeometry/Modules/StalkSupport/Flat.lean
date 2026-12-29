@@ -34,7 +34,7 @@ theorem mem_stalkSupport_pullback_iff_of_flat {y : Y} (hp : (p.stalkMap y).hom.F
     (Module.FaithfullyFlat.nontrivial_tensorProduct_iff_right _ _)
 
 /-- Flat pullback preserves stalk support without finiteness hypotheses. -/
-theorem stalkSupport_pullback_of_flat [Flat p] :
+@[simp] theorem stalkSupport_pullback_of_flat [Flat p] :
     ((pullback p).obj M).stalkSupport = p ⁻¹' M.stalkSupport :=
   Set.ext fun y ↦ mem_stalkSupport_pullback_iff_of_flat M p (Flat.stalkMap p y)
 
