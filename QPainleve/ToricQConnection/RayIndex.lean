@@ -10,6 +10,7 @@ public import QPainleve.Algebra.Module.LinearMap.Gluing
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
 import TauCeti.Algebra.Module.LinearMap.Index
+import TauCeti.RingTheory.Finiteness.Finsupp
 
 /-!
 # Signs of ray indices
@@ -95,6 +96,26 @@ theorem finiteEdges_iff :
     D.FiniteEdges ↔ ∀ i, Module.Finite K (ker (D.edge i)) ∧
       Module.Finite K (D.vertex i.castSucc ⧸ range (D.edge i)) := Iff.rfl
 
+/-- The endomorphism of the base obtained by going once around the ray. -/
+noncomputable def circuitMap : End K (D.vertex 0) :=
+  compFin (fun i ↦ ↥(D.vertex i)) D.edge ∘ₗ D.close.toLinearMap
+
+/-- Finite edges give a circuit with finite kernel and cokernel. Its negative
+index computes the ray multiplicity before any restriction to the torus. -/
+theorem finite_and_multiplicity_eq_neg_index (hf : D.FiniteEdges) :
+    Module.Finite K (ker D.circuitMap) ∧ Module.Finite K (D.vertex 0 ⧸ range D.circuitMap) ∧
+      D.multiplicity = -D.circuitMap.index := by
+  obtain ⟨hk, hc, hi⟩ := finite_and_index_compFin (fun i ↦ ↥(D.vertex i)) D.edge
+    (fun i ↦ (hf i).1) (fun i ↦ (hf i).2)
+  have : Module.Finite K (ker D.close.toLinearMap) := by
+    rw [ker_eq_bot.mpr D.close.injective]
+    infer_instance
+  unfold circuitMap
+  refine ⟨Module.Finite.ker_comp _ _, ?_, ?_⟩
+  · rw [range_comp_of_range_eq_top _ (range_eq_top.mpr D.close.surjective)]
+    exact hc
+  · rw [index_comp_equiv, hi, multiplicity, Finset.sum_neg_distrib]
+
 /-- The sum of the signed edge contributions is the dimension of one step
 on the localization image. This computes the sum without choosing a
 complement to the torsion in the base vertex. -/
@@ -115,17 +136,13 @@ theorem finite_and_multiplicity_eq_finrank (hf : D.FiniteEdges)
   let := D.localized
   let : AddCommGroup (range D.restriction) :=
       inferInstanceAs (AddCommGroup ((range D.restriction).restrictScalars K))
-  obtain ⟨-, hc, hi⟩ := finite_and_index_compFin (fun i ↦ ↥(D.vertex i)) D.edge
-    (fun i ↦ (hf i).1) (fun i ↦ (hf i).2)
-  have hr : range D.close.toLinearMap = ⊤ := range_eq_top.mpr D.close.surjective
-  have : Module.Finite K (D.vertex 0 ⧸ range (Algebra.lsmul K K (D.vertex 0) D.parameter)) := by
-    rw [← D.circuit, range_comp_of_range_eq_top _ hr]
-    exact hc
+  obtain ⟨-, hc, hi⟩ := D.finite_and_multiplicity_eq_neg_index hf
+  unfold circuitMap at hc hi
+  rw [D.circuit] at hc hi
   have : Module.Finite K (ker (D.restriction.restrictScalars K)) :=
     inferInstanceAs (Module.Finite K (ker D.toTorus))
   obtain ⟨hfin, hd⟩ := IsLocalizedModule.Away.finite_and_neg_index_lsmul D.restriction D.parameter K
-  rw [← D.circuit, index_comp_equiv, hi] at hd
-  exact ⟨hfin, by rw [multiplicity, Finset.sum_neg_distrib, hd]; rfl⟩
+  exact ⟨hfin, hi.trans hd⟩
 
 /-- On one ray, a finite localization kernel suffices for nonnegativity and
 the surjectivity criterion, independently of any gluing data. -/
