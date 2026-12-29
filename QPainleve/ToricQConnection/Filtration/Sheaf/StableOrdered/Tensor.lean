@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Tensor
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Tensor.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.Tensor
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Tensor
 public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Basic

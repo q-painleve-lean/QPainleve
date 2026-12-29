@@ -7,7 +7,6 @@ module
 
 public import Mathlib.CategoryTheory.Subobject.Limits
 import TauCeti.CategoryTheory.Subobject.Equivalence
-import Mathlib.Order.CompleteLattice.Basic
 
 /-! # Arbitrary intersections under an equivalence -/
 

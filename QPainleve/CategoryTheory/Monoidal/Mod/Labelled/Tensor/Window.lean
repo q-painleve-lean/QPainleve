@@ -71,32 +71,23 @@ theorem tensorBy_window (M : F) :
   rw [window_eq_iInf, window_eq_iInf]
   exact tensorBy_iInf_step L _root_.id t M
 
--- Transport the comparison and its two inclusion formulas together.
-private def windowTensorComparison (M : F) :
-    { e : (window M t : C) ⊗ L ≅
-        (window ((tensorBy L).obj M) t : C) //
-      e.hom ≫ (window ((tensorBy L).obj M) t).arrow = (window M t).arrow ▷ L ∧
-      e.inv ≫ (window M t).arrow ▷ L = (window ((tensorBy L).obj M) t).arrow } := by
-  rw [window_eq_iInf, window_eq_iInf]
-  exact ⟨iInfStepTensorIso L _root_.id t M,
-    iInfStepTensorIso_hom_arrow L _root_.id t M,
-    iInfStepTensorIso_inv_arrow L _root_.id t M⟩
-
 /-- Identify the tensor product of the window with the window of
 the tensor product by its inclusion into the ambient module. -/
 def windowTensorIso (M : F) :
     (window M t : C) ⊗ L ≅ (window ((tensorBy L).obj M) t : C) :=
-  (windowTensorComparison t L M).val
+  Subobject.isoOfMkEq ((R L).map (window M t).arrow) _
+    (tensorBy_window t L M).symm
 
 @[reassoc (attr := simp)] theorem windowTensorIso_hom_arrow (M : F) :
     (windowTensorIso t L M).hom ≫ (window ((tensorBy L).obj M) t).arrow =
       (window M t).arrow ▷ L :=
-  (windowTensorComparison t L M).property.1
+  Subobject.ofMkLE_arrow (tensorBy_window t L M).ge
 
 @[reassoc (attr := simp)] theorem windowTensorIso_inv_arrow (M : F) :
     (windowTensorIso t L M).inv ≫ (window M t).arrow ▷ L =
       (window ((tensorBy L).obj M) t).arrow :=
-  (windowTensorComparison t L M).property.2
+  Subobject.ofLEMk_comp (f := ((R L).map (window M t).arrow))
+    (tensorBy_window t L M).le
 
 /-- The window comparison is natural in isomorphisms of labelled modules. -/
 @[reassoc] theorem windowTensorIso_naturality {M N : F} (a : M ⟶ N) :
