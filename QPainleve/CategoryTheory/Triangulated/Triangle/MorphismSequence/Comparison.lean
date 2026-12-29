@@ -23,15 +23,12 @@ open CategoryTheory.Pretriangulated.Triangle
 namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive D]
-    [HasShift C ℤ] [HasShift D ℤ] [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive]
-    [∀ n : ℤ, (CategoryTheory.shiftFunctor D n).Additive] (F : C ⥤ D) [F.CommShift ℤ]
+    [HasShift C ℤ] [HasShift D ℤ] (F : C ⥤ D) [F.CommShift ℤ]
 
 section
 
 variable [F.Additive] (T U : Triangle C)
 
-omit [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive]
-  [∀ n : ℤ, (CategoryTheory.shiftFunctor D n).Additive] in
 /-- Transport the earlier relation through the two shift comparisons. -/
 theorem map_connectingRelation
     (a : T.obj₁⟦(1 : ℤ)⟧ ⟶ U.obj₁) (b : T.obj₃ ⟶ U.obj₃⟦(-1 : ℤ)⟧) :
@@ -49,16 +46,21 @@ theorem map_connectingRelation
 
 /-- Transport the obstruction through the positive shift comparison. -/
 theorem map_connectingDifference (a : T.obj₁ ⟶ U.obj₁) (b : T.obj₃ ⟶ U.obj₃) :
-    connectingDifference (F.mapTriangle.obj T) ℤ (F.mapTriangle.obj U) (F.map a, F.map b) =
-      F.map (connectingDifference T ℤ U (a, b)) ≫ (F.commShiftIso (1 : ℤ)).hom.app U.obj₁ := by
-  simp only [connectingDifference_apply, map_sub, map_comp, Preadditive.sub_comp]
+    (show F.obj T.obj₃ ⟶ (F.obj U.obj₁)⟦(1 : ℤ)⟧ from
+      (F.mapTriangle.obj T).mor₃ ≫ (F.map a)⟦(1 : ℤ)⟧') -
+      (show F.obj T.obj₃ ⟶ (F.obj U.obj₁)⟦(1 : ℤ)⟧ from F.map b ≫ (F.mapTriangle.obj U).mor₃) =
+      F.map (T.mor₃ ≫ a⟦(1 : ℤ)⟧' - b ≫ U.mor₃) ≫
+        (F.commShiftIso (1 : ℤ)).hom.app U.obj₁ := by
+  simp only [map_sub, map_comp, Preadditive.sub_comp]
   have he := (F.commShiftIso (1 : ℤ)).hom.naturality a
   simp only [Functor.comp_map] at he
   simp only [mapTriangle, Triangle.mk, Category.assoc, he]
 
 end
 
-variable [HasZeroObject C] [HasZeroObject D] [Pretriangulated C] [Pretriangulated D]
+variable [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive]
+    [∀ n : ℤ, (CategoryTheory.shiftFunctor D n).Additive]
+    [HasZeroObject C] [HasZeroObject D] [Pretriangulated C] [Pretriangulated D]
     [F.IsTriangulated] {T U : Triangle C}
     (hT : T ∈ distTriang _) (hU : U ∈ distTriang _)
     (ho : ∀ g : T.obj₁⟦(1 : ℤ)⟧ ⟶ U.obj₃, g = 0)
@@ -116,7 +118,10 @@ theorem mapTriangle_map_bijective_of_outerComponents :
     change outerComponents V ℤ W (F.mapTriangle.map x) = _
     simp only [outerComponents_apply, LinearMap.comp_apply, LinearMap.prodMap_apply]
     rfl
-  · exact LinearMap.ext fun p ↦ map_connectingDifference F T U p.1 p.2
+  · apply LinearMap.ext
+    intro p
+    simp only [LinearMap.comp_apply, connectingDifference_apply]
+    exact F.map_connectingDifference T U p.1 p.2
   · exact ((a.homFromEquiv (Z := F.obj U.obj₁)).surjective.comp h₁).prodMap
       ((b.homToEquiv (Z := F.obj T.obj₃)).surjective.comp h₃)
   · exact (c.homToEquiv (Z := F.obj T.obj₃)).injective.comp hi

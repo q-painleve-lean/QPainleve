@@ -35,8 +35,9 @@ def quotRangeEquivKer : (B ⧸ range f) ≃ₗ[R] ker h :=
 @[simp] theorem quotRangeEquivKer_mk (b : B) :
     (hfg.quotRangeEquivKer hgh (Submodule.Quotient.mk b) : C) = g b := by rfl
 
-@[simp] theorem quotRangeEquivKer_symm_apply (b : B) (hb : g b ∈ ker h) :
-    (hfg.quotRangeEquivKer hgh).symm ⟨g b, hb⟩ = Submodule.Quotient.mk b := by
+@[simp] theorem quotRangeEquivKer_symm_apply (b : B) :
+    (hfg.quotRangeEquivKer hgh).symm ⟨g b, hgh.apply_apply_eq_zero b⟩ =
+      Submodule.Quotient.mk b := by
   apply (hfg.quotRangeEquivKer hgh).injective
   ext
   simp
