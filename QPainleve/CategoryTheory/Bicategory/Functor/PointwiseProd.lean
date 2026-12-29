@@ -178,6 +178,16 @@ variable (η : F ⟶ F') (θ : G ⟶ G')
   erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
   rfl
 
+/-- The product of identity transformations is the identity. -/
+@[simp] theorem map_id (F G : B ⥤ᵖ Cat.{v', u'}) :
+    map (𝟙 F) (𝟙 G) = 𝟙 (pointwiseProd F G) := by
+  rfl
+
+/-- Products preserve composition of strong transformations. -/
+@[simp] theorem map_comp {F'' G'' : B ⥤ᵖ Cat.{v', u'}} (η' : F' ⟶ F'') (θ' : G' ⟶ G'') :
+    map (η ≫ η') (θ ≫ θ') = map η θ ≫ map η' θ' := by
+  rfl
+
 @[simp] theorem map_fst : map η θ ≫ fst F' G' = fst F G ≫ η := by
   refine StrongTrans.ext (fun i ↦ rfl) fun {i j} f ↦ heq_of_eq ?_
   apply Iso.ext
@@ -290,6 +300,16 @@ variable {α α' : H ⟶ F} {β β' : H ⟶ G} (m : α ⟶ α') (n : β ⟶ β')
   erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
   rfl
 
+/-- Pairing identity modifications gives the identity on the lift. -/
+@[simp] theorem lift₂_id (α : H ⟶ F) (β : H ⟶ G) :
+    lift₂ (𝟙 α) (𝟙 β) = 𝟙 (lift α β) := by
+  rfl
+
+/-- Pairing modifications preserves vertical composition. -/
+@[simp] theorem lift₂_comp {α'' : H ⟶ F} {β'' : H ⟶ G} (m' : α' ⟶ α'') (n' : β' ⟶ β'') :
+    lift₂ (m ≫ m') (n ≫ n') = lift₂ m n ≫ lift₂ m' n' := by
+  rfl
+
 @[simp] theorem lift₂_fst :
     lift₂ m n ▷ fst F G =
       eqToHom (lift_fst α β) ≫ m ≫ eqToHom (lift_fst α' β').symm := by
@@ -327,6 +347,17 @@ def liftModification : γ ⟶ δ :=
   simp only [liftModification, comp_whiskerRight, eqToHom_whiskerRight, lift₂_snd,
     Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
     Category.comp_id]
+
+/-- The identity on a product-valued transformation has identity projections. -/
+@[simp] theorem liftModification_id (γ : H ⟶ pointwiseProd F G) :
+    liftModification (𝟙 (γ ≫ fst F G)) (𝟙 (γ ≫ snd F G)) = 𝟙 γ := by
+  apply modification_ext <;> simp
+
+/-- Assembling modifications from projections preserves vertical composition. -/
+@[simp] theorem liftModification_comp {ε : H ⟶ pointwiseProd F G}
+    (p' : δ ≫ fst F G ⟶ ε ≫ fst F G) (q' : δ ≫ snd F G ⟶ ε ≫ snd F G) :
+    liftModification (p ≫ p') (q ≫ q') = liftModification p q ≫ liftModification p' q' := by
+  apply modification_ext <;> simp
 
 @[simp] theorem liftModification_whiskerRight (η : γ ⟶ δ) :
     liftModification (η ▷ fst F G) (η ▷ snd F G) = η :=

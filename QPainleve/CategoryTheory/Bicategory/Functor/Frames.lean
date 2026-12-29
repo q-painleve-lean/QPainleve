@@ -62,35 +62,6 @@ local notation "e" => fiberEquivalence L p
   Limits.CategoricalPullback.equivCostructuredArrow_functor_map_left
     (L.app i).toFunctor (p.app i).toFunctor f
 
-local notation "CA" i:arg => CostructuredArrow
-  (Cat.Hom.toFunctor (Pseudofunctor.StrongTrans.app L i)) (U i)
-
-@[simp] theorem fiberEquivalence_inverse_obj_fst (i : LocallyDiscrete Jᵒᵖ) (M : CA i) :
-    ((e i).inverse.obj M).fst = M.left :=
-  Limits.CategoricalPullback.equivCostructuredArrow_inverse_obj_fst
-    (L.app i).toFunctor (p.app i).toFunctor M
-
-@[simp] theorem fiberEquivalence_inverse_obj_snd (i : LocallyDiscrete Jᵒᵖ) (M : CA i) :
-    ((e i).inverse.obj M).snd = default :=
-  Limits.CategoricalPullback.equivCostructuredArrow_inverse_obj_snd
-    (L.app i).toFunctor (p.app i).toFunctor M
-
-@[simp] theorem fiberEquivalence_inverse_obj_iso_hom (i : LocallyDiscrete Jᵒᵖ) (M : CA i) :
-    ((e i).inverse.obj M).iso.hom =
-      eqToHom (congrArg (L.app i).toFunctor.obj (fiberEquivalence_inverse_obj_fst L p i M)) ≫
-        M.hom ≫ eqToHom (congrArg (p.app i).toFunctor.obj
-          (fiberEquivalence_inverse_obj_snd L p i M).symm) :=
-  Limits.CategoricalPullback.equivCostructuredArrow_inverse_obj_iso_hom
-    (L.app i).toFunctor (p.app i).toFunctor M
-
-@[simp] theorem fiberEquivalence_inverse_map_fst (i : LocallyDiscrete Jᵒᵖ)
-    {M N : CA i} (f : M ⟶ N) :
-    ((e i).inverse.map f).fst =
-      eqToHom (fiberEquivalence_inverse_obj_fst L p i M) ≫ f.left ≫
-        eqToHom (fiberEquivalence_inverse_obj_fst L p i N).symm :=
-  Limits.CategoricalPullback.equivCostructuredArrow_inverse_map_fst
-    (L.app i).toFunctor (p.app i).toFunctor f
-
 /-- Under the equivalence the projection is the usual forgetful functor. -/
 theorem fiberEquivalence_comp_proj (i : LocallyDiscrete Jᵒᵖ) :
     (e i).functor ⋙ CostructuredArrow.proj _ _ =

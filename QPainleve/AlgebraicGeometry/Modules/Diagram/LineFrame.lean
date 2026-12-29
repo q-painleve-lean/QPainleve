@@ -48,7 +48,7 @@ local notation "𝓛" => Pseudofunctor.core (Pseudofunctor.ObjectProperty.fullsu
 
 /-- The transported frame first compares the line with the pulled-back line,
 then pulls back the frame and uses the monoidal unit comparison. -/
-theorem fiberEquivalence_map_obj_hom {i j : LocallyDiscrete Jᵒᵖ}
+@[simp↓ high] theorem fiberEquivalence_map_obj_hom {i j : LocallyDiscrete Jᵒᵖ}
     (a : i ⟶ j) (M : (E).obj i) :
     ((frames.fiberEquivalence.{u+1,u} L (unitLine X) j).functor.obj
       (((E).map a).toFunctor.obj M)).hom =
