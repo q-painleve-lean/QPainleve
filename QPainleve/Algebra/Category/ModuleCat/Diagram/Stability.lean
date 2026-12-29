@@ -48,28 +48,16 @@ theorem finiteDimensional_and_index_gluingDifference_of_saturated
     FiniteDimensional K (ker (G Y)) ∧ FiniteDimensional K ((ι → Y.obj w) ⧸ range (G Y)) ∧
       (G Y).index = diagonalIndex P S := by
   subst S
-  let e := LinearEquiv.ofInjective _ (f.injective_app w)
+  let e := LinearEquiv.ofInjective (f.app w).hom
+    ((ModuleCat.mono_iff_injective (f.app w)).mp inferInstance)
   let Q := fun i ↦ (P i).comap (range (f.app w).hom).subtype
-  have heq : (fun i ↦ range (Y.map (p i)).hom) = fun i ↦ (Q i).comap e.toLinearMap :=
-    funext fun i ↦ X.range_map_eq_comap_of_range_app_eq f (p i) (hs i)
   unfold FiniteDimensional
   rw [Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hy),
     Module.Finite.equiv_iff (cokernelGluingDifferenceEquiv _),
     index_gluingDifference_of_injective _ hy, diagonalIndex_def]
-  let test (L : ι → Submodule K (Y.obj w)) :=
-    Module.Finite K (ker (LinearMap.pi fun i ↦ (L i).mkQ)) ∧
-    Module.Finite K ((∀ i, Y.obj w ⧸ L i) ⧸ range (LinearMap.pi fun i ↦ (L i).mkQ)) ∧
-    (LinearMap.pi fun i ↦ (L i).mkQ).index = (LinearMap.pi fun i ↦ (Q i).mkQ).index
-  change test (fun i ↦ range (Y.map (p i)).hom)
-  rw [heq]
-  refine ⟨finiteDimensional_ker_pi_mkQ_comap Q e.injective, ?_, index_pi_mkQ_comap_equiv Q e⟩
-  have hm : (fun i ↦ (Q i).comap e.toLinearMap) = fun i ↦ (Q i).map e.symm.toLinearMap :=
-    funext fun i ↦ ((Q i).map_equiv_eq_comap_symm e.symm).symm
-  let finiteCoker (L : ι → Submodule K (Y.obj w)) :=
-    Module.Finite K ((∀ i, Y.obj w ⧸ L i) ⧸ range (LinearMap.pi fun i ↦ (L i).mkQ))
-  change finiteCoker (fun i ↦ (Q i).comap e.toLinearMap)
-  rw [hm]
-  exact finiteDimensional_coker_pi_mkQ_map Q (g := e.symm.toLinearMap) e.symm.surjective
+  exact finiteDimensional_and_index_pi_mkQ_of_equiv Q e
+    (Q := fun i ↦ range (Y.map (p i)).hom)
+    (fun i ↦ X.range_map_eq_comap_of_range_app_eq f (p i) (hs i))
 
 /-- For monic selected arrows generating the maps to the common vertex
 under loops, index stability tests exactly the monomorphisms of diagrams
@@ -91,7 +79,8 @@ theorem isIndexStable_iff_forall_mono
   · intro hs
     refine ⟨hs.finiteDefects, ?_⟩
     intro Z i hi hn _ hc
-    exact hs.index_gluingDifference_nonpos (i.injective_app w)
+    exact hs.index_gluingDifference_nonpos ((ModuleCat.mono_iff_injective (i.app w)).mp
+      inferInstance)
       i.range_app_mem_invtSubmodule (fun l ↦ LinearMap.range_le_comap_range_of_comp_eq
         (congrArg ModuleCat.Hom.hom (i.naturality (p l))))
       (fun l ↦ i.injective_map_of_mono (p l) (hq l)) hn

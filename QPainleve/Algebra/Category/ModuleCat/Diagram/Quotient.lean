@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Stability
 import QPainleve.Algebra.Category.ModuleCat.Diagram.Edge
 import QPainleve.Algebra.Homology.ShortComplex.ModuleCat.Index
-import Mathlib.CategoryTheory.Abelian.FunctorCategory
+import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 
 /-!
 # Testing index stability on quotient diagrams
@@ -89,12 +89,10 @@ theorem isIndexStable_iff_forall_epi
   rw [X.isIndexStable_iff_forall_mono p D hd hq hp]
   refine and_congr_right fun _ ↦ ⟨?_, ?_⟩
   · intro hn Z π he
-    have hs : (ShortComplex.mk _ π (kernel.condition π)).ShortExact :=
-      { exact := ShortComplex.exact_kernel π }
+    have hs := TauCeti.kernelSequence_shortExact π
     exact (X.quotient_test p D hs).mp (hn _ _ hs.mono_f)
   · intro hn Y i hm
-    have hs : (ShortComplex.mk i _ (cokernel.condition i)).ShortExact :=
-      { exact := ShortComplex.exact_cokernel i }
+    have hs := TauCeti.cokernelSequence_shortExact i
     exact (X.quotient_test p D hs).mpr (hn _ _ hs.epi_g)
 
 end CategoryTheory.Functor

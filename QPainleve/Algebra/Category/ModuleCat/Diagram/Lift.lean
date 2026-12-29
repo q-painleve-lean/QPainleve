@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Stability
 public import QPainleve.Algebra.Homology.ShortComplex.ModuleCat.Index
 import QPainleve.Algebra.Category.ModuleCat.Diagram.Edge
-import Mathlib.CategoryTheory.Abelian.FunctorCategory
+import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
 /-!
@@ -71,8 +71,8 @@ theorem exists_shortExact_of_invariant
   obtain ⟨hk, hc, hy⟩ := X.finiteDimensional_and_index_gluingDifference_of_saturated p i
     (fun l ↦ i.injective_map_of_mono (p l) (hq l))
     (fun l ↦ hs _ _ (p l) (hp l)) S he
-  let T := ShortComplex.mk i _ (cokernel.condition i)
-  have ht : T.ShortExact := { exact := ShortComplex.exact_cokernel i }
+  let T := ShortComplex.cokernelSequence i
+  have ht : T.ShortExact := TauCeti.cokernelSequence_shortExact i
   let E := evaluation J (ModuleCat.{u} K)
   have hu (k : J) := ht.map_of_exact (E.obj k)
   obtain ⟨-, hz, hf, ha⟩ :=

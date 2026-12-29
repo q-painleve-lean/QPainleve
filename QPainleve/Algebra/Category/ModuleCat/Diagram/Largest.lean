@@ -73,7 +73,7 @@ theorem exists_largest_subdiagram (X : J ⥤ ModuleCat.{u} R) (w : J)
     { app := fun j ↦ ModuleCat.ofHom (P j).subtype
       naturality := by intros; rfl }
   have (j : J) : Mono (i.app j) :=
-    (ModuleCat.mono_iff_injective _).mpr (P j).subtype_injective
+    inferInstanceAs (Mono (ModuleCat.ofHom (P j).subtype))
   refine ⟨Y, i, NatTrans.mono_of_mono_app i, fun j ↦ (P j).range_subtype, fun Z g ↦ ?_⟩
   constructor
   · rintro ⟨h, rfl⟩ _ ⟨x, rfl⟩

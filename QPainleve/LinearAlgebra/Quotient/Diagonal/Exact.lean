@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Algebra.Module.SnakeLemma
 public import QPainleve.LinearAlgebra.Quotient.Pi
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 
 /-!
 # Additivity of the diagonal index
@@ -47,6 +48,25 @@ theorem finiteDimensional_coker_pi_mkQ_map (hg : Surjective g)
     (surjective_piMap_mapQ_map P (fun _ ↦ hg))
     (show (LinearMap.piMap fun i ↦ mapQ (P i) ((P i).map g) g (le_comap_map _ _)) ∘ₗ
       (LinearMap.pi fun i ↦ mkQ (P i)) = (LinearMap.pi fun i ↦ mkQ ((P i).map g)) ∘ₗ g from rfl)
+
+/-- A linear equivalence matching the steps transports both finite defects and
+the index of the diagonal, with no restriction on the size of the family. -/
+theorem finiteDimensional_and_index_pi_mkQ_of_equiv (e : N ≃ₗ[K] M) {Q : ι → Submodule K N}
+    (hq : ∀ i, Q i = (P i).comap e.toLinearMap)
+    [FiniteDimensional K (ker (LinearMap.pi fun i ↦ (P i).mkQ))]
+    [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (P i).mkQ))] :
+    FiniteDimensional K (ker (LinearMap.pi fun i ↦ (Q i).mkQ)) ∧
+    FiniteDimensional K ((∀ i, N ⧸ Q i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (Q i).mkQ)) ∧
+    (LinearMap.pi fun i ↦ (Q i).mkQ).index = (LinearMap.pi fun i ↦ (P i).mkQ).index := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [funext hq]
+    exact finiteDimensional_ker_pi_mkQ_comap P e.injective
+  · have hm (i) : Q i = (P i).map e.symm.toLinearMap :=
+      (hq i).trans ((P i).map_equiv_eq_comap_symm e.symm).symm
+    rw [funext hm]
+    exact finiteDimensional_coker_pi_mkQ_map P (g := e.symm.toLinearMap) e.symm.surjective
+  · rw [funext hq]
+    exact index_pi_mkQ_comap_equiv P e
 
 end DivisionRing
 

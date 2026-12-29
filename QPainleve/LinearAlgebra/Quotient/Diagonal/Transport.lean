@@ -43,21 +43,8 @@ theorem IsIndexStable.of_equiv (h : IsIndexStable A P) (e : M ≃ₗ[K] N)
     ext x
     change (x : N) ∈ Q i ↔ e.symm (x : N) ∈ P i
     rw [← hp, mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
-  let D (V : ι → Submodule K S) := LinearMap.pi fun i ↦ (V i).mkQ
-  let C (V : ι → Submodule K S) :=
-    FiniteDimensional K ((∀ i, S ⧸ V i) ⧸ LinearMap.range (D V))
-  let test (V : ι → Submodule K S) :=
-    FiniteDimensional K (ker (D V)) ∧ C V ∧ (D V).index ≤ 0
-  rw [diagonalIndex_def]
-  change test (fun i ↦ (Q i).comap S.subtype)
-  rw [funext hq]
-  refine ⟨finiteDimensional_ker_pi_mkQ_comap U g.symm.injective, ?_, ?_⟩
-  · have hm := finiteDimensional_coker_pi_mkQ_map U (g := g.toLinearMap) g.surjective
-    change C (fun i ↦ (U i).comap g.symm.toLinearMap)
-    rw [← funext (fun i ↦ (U i).map_equiv_eq_comap_symm g)]
-    exact hm
-  · exact (index_pi_mkQ_comap_equiv U g.symm).trans_le (by
-      rw [diagonalIndex_def] at hi
-      exact hi)
+  obtain ⟨hk', hc', hi'⟩ := finiteDimensional_and_index_pi_mkQ_of_equiv U g.symm hq
+  rw [diagonalIndex_def] at hi ⊢
+  exact ⟨hk', hc', hi'.trans_le hi⟩
 
 end Submodule
