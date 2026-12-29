@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
-public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
+public import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Subquotient
 
 /-! # Bundle ranks of pulled subquotients -/
@@ -21,6 +21,16 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {Y T : Scheme.{u}} {M : Y.Modules} {U V : Subobject M} {r : ℕ}
+
+/-- A rank-zero subobject is the bottom subobject. -/
+theorem eq_bot_iff_isVectorBundleOfRank_zero (V : Subobject M) :
+    V = ⊥ ↔ isVectorBundleOfRank Y 0 V := by
+  rw [isVectorBundleOfRank_zero]
+  constructor
+  · rintro rfl
+    exact IsZero.of_iso (isZero_zero _) botCoeIsoZero
+  · intro h
+    exact (mk_arrow V).symm.trans (mk_eq_bot_iff_zero.mpr (h.eq_of_src _ _))
 
 /-- The quotient of two pulled subobjects has the original bundle rank
 provided the larger inclusion stays monic. -/
