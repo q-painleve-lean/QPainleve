@@ -36,6 +36,7 @@ local notation "B" => quotientProductProjection h
 local notation "L" => (⨅ i, V i : Subobject M)
 local notation "D" => (⨅ i, U i : Subobject M)
 
+omit [HasCoproducts.{w} C] in
 private theorem eq_ker_comp : L = kernelSubobject (A ≫ B) := by
   rw [quotientDiagonal_projection, kernelSubobject_quotientDiagonal]
 
@@ -82,6 +83,7 @@ of the smaller diagonal and the projection to the larger quotients. -/
 def intersectionIso : (L : C) ≅ kernel (A ≫ B) :=
   isoOfEq _ _ (eq_ker_comp h) ≪≫ kernelSubobjectIso _
 
+omit [HasCoproducts.{w} C] in
 @[reassoc (attr := simp)]
 theorem intersectionIso_hom_ι :
     (intersectionIso h).hom ≫ kernel.ι _ = (L).arrow := by

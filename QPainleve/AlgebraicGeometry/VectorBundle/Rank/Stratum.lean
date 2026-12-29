@@ -7,6 +7,10 @@ module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.FittingIdeal
 public import QPainleve.AlgebraicGeometry.IdealSheaf.OpenPart
+public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
+import QPainleve.CategoryTheory.Subobject.FactorThru
+import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
+import QPainleve.AlgebraicGeometry.Subobject
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 
 /-! # The locally closed stratum of constant rank -/
@@ -51,6 +55,23 @@ theorem rankStratum_succ (r : ℕ) :
   rw [rankStratum_def, IdealSheafData.openPart_factors_iff,
     M.isVectorBundleOfRank_pullback_iff_fittingIdeal hM]
   simp only [iSup_le_iff]
+
+/-- A point lies in the stratum precisely when the fibre over its residue field
+has the prescribed rank. -/
+theorem mem_range_rankStratum_iff (r : ℕ) (x : X) :
+    x ∈ Set.range (M.rankStratum hM r).arrow ↔
+      isVectorBundleOfRank (Spec (X.residueField x)) r
+        ((pullback (X.fromSpecResidueField x)).obj M) := by
+  rw [Subobject.mem_range_arrow_iff_factors_fromSpecResidueField, rankStratum_factors_iff]
+
+/-- The zero stratum is the open where the fibre vanishes. -/
+theorem rankStratum_zero [M.IsFiniteType] :
+    M.rankStratum hM 0 = Subobject.mk (M.fiberRankLELocus 0).ι := by
+  apply Subobject.eq_of_factors_iff
+  intro T g
+  rw [rankStratum_def, IdealSheafData.openPart_factors_iff,
+    IsOpenImmersion.mk_factors_iff, Scheme.Opens.range_ι, fiberRankLELocus_def]
+  simp
 
 /-- Pulling the sheaf to its rank stratum gives a bundle of the specified rank. -/
 theorem isVectorBundleOfRank_rankStratum (r : ℕ) :

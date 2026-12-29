@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.PrincipalParts.Basic
-public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Rank
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Sup
 
 /-! # Flatness and pullback of a filtration with bundle grades -/
 
@@ -22,6 +22,8 @@ namespace AlgebraicGeometry.Scheme.Modules.Filtration
 
 variable {Y T : Scheme.{u}} {M : Y.Modules} {U : ℤ → Subobject M} {r : ℤ → ℕ}
     (ha : Antitone U) (he : ⨆ n, U n = ⊤)
+
+section
 
 include ha he
 
@@ -64,5 +66,22 @@ theorem grade_rank_pulled_of_grade_rank (g : T ⟶ Y) (n : ℤ)
       (pulled_mono g (ha (Int.le_add_one (le_refl n)))))) :=
   grade_rank_pulled ha g n
     (isFlatOver_cokernel_of_grade_rank (r := r) ha he n (fun i hi ↦ hg i hi.le)) (hg n le_rfl)
+
+end
+
+/-- Pullback by images preserves antitonicity, step-dependent grade ranks and exhaustiveness. -/
+theorem pulled_filtration_of_grade_rank {I : Type*} {P : I → ℤ → Subobject M} {d : I → ℤ → ℕ}
+    (ha : ∀ i, Antitone (P i))
+    (hg : ∀ i n, isVectorBundleOfRank Y (d i n)
+      (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
+    (he : ∀ i, ⨆ n, P i n = ⊤) (g : T ⟶ Y) :
+    (∀ i, Antitone (fun n ↦ pulled g (P i n))) ∧
+    (∀ i n, isVectorBundleOfRank T (d i n)
+      (cokernel (ofLE _ _ (pulled_mono g (ha i (Int.le_add_one (le_refl n))))))) ∧
+    ∀ i, ⨆ n, pulled g (P i n) = ⊤ :=
+  ⟨fun i ↦ (pulled_mono g).comp_antitone (ha i),
+    fun i n ↦ grade_rank_pulled_of_grade_rank (r := d i) (ha i) (he i) g n
+      (fun j _ ↦ hg i j),
+    fun i ↦ by rw [← pulled_iSup, he, pulled_top]⟩
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

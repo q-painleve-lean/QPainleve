@@ -7,7 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Basic
 
-/-! # Intersections under a right exact functor
+/-! # Intersections as kernels and their images under a right exact functor
 
 A right exact functor need not preserve kernels. If the simultaneous quotient map
 is epic, the image of the mapped kernel inclusion is nevertheless the full intersection
@@ -22,19 +22,76 @@ universe w w'
 
 namespace CategoryTheory
 
+section
+
+variable {C : Type*} [Category* C] [HasZeroMorphisms C] {M : C} {I : Type*}
+
+/-- Any greatest lower bound of a family of normal subobjects computes the
+kernel. Neither an ambient lattice nor kernels of other arrows are needed. -/
+theorem Subobject.kernelSubobject_quotientDiagonal_of_isGLB (U : I → Subobject M)
+    [∀ i, NormalMono (U i).arrow] [∀ i, HasCokernel (U i).arrow]
+    [HasProduct fun i ↦ cokernel (U i).arrow] [hk : HasKernel (quotientDiagonal U)]
+    {T : Subobject M} (h : IsGLB (Set.range U) T) :
+    kernelSubobject (quotientDiagonal U) = T := by
+  revert hk
+  rw [quotientDiagonal_def]
+  intro hk
+  exact (isGLB_kernelSubobject_piLift U).unique h
+
+/-- In a normal-mono category the subobject kernel is the intersection. -/
+@[simp] theorem Subobject.kernelSubobject_quotientDiagonal
+    [IsNormalMonoCategory C] [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
+    (U : I → Subobject M) [∀ i, HasCokernel (U i).arrow]
+    [HasProduct fun i ↦ cokernel (U i).arrow] [HasKernel (quotientDiagonal U)] :
+    kernelSubobject (quotientDiagonal U) = ⨅ i, U i := by
+  let := fun i ↦ normalMonoOfMono (U i).arrow
+  exact kernelSubobject_quotientDiagonal_of_isGLB U (isGLB_sInf (Set.range U))
+
+end
+
+section
+
+open Subobject
+
+variable {C : Type*} [Category* C] [HasZeroMorphisms C] [IsNormalMonoCategory C]
+    [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
+    {M A : C} {I : Type*} {S : I → Subobject M} [∀ i, HasCokernel (S i).arrow]
+    [HasProduct fun i ↦ cokernel (S i).arrow]
+    {a : A ⟶ M} {z : a ≫ quotientDiagonal S = 0}
+
+namespace Limits.IsLimit
+
+/-- A limiting fork for the diagonal exhibits the intersection as its first arrow. -/
+theorem iInf_eq_mk_of_quotientDiagonal (h : IsLimit (KernelFork.ofι a z)) :
+    have : Mono a := mono_of_isLimit_fork h
+    (⨅ i, S i) = Subobject.mk a := by
+  have : Mono a := mono_of_isLimit_fork h
+  let : HasKernel (quotientDiagonal S) := ⟨⟨_, h⟩⟩
+  rw [← kernelSubobject_quotientDiagonal]
+  exact Subobject.mk_eq_mk_of_comm _ _ ((kernelIsKernel _).conePointUniqueUpToIso h)
+    (IsLimit.conePointUniqueUpToIso_hom_comp _ _ WalkingParallelPair.zero)
+
+/-- The vertex of any limiting fork for the diagonal is the intersection. -/
+def iInfIsoOfQuotientDiagonal (h : IsLimit (KernelFork.ofι a z)) :
+    A ≅ Subobject.underlying.obj (⨅ i, S i) :=
+  have : Mono a := mono_of_isLimit_fork h
+  Subobject.isoOfMkEq _ _ h.iInf_eq_mk_of_quotientDiagonal.symm
+
+@[reassoc (attr := simp)]
+theorem iInfIsoOfQuotientDiagonal_hom_arrow (h : IsLimit (KernelFork.ofι a z)) :
+    h.iInfIsoOfQuotientDiagonal.hom ≫ (⨅ i, S i).arrow = a := by
+  have : Mono a := mono_of_isLimit_fork h
+  exact Subobject.ofMkLE_arrow h.iInf_eq_mk_of_quotientDiagonal.ge
+
+end Limits.IsLimit
+
+end
+
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     {M : C} {I : Type*}
 
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
-    [HasCoproducts.{w} C] [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]
-    [HasCoproducts.{w'} D]
-
-/-- The subobject kernel of a simultaneous quotient is the intersection. -/
-@[simp] theorem Subobject.kernelSubobject_quotientDiagonal (U : I → Subobject M)
-    [HasProduct fun i ↦ cokernel (U i).arrow] :
-    kernelSubobject (quotientDiagonal U) = ⨅ i, U i := by
-  rw [quotientDiagonal_def]
-  exact (isGLB_kernelSubobject_piLift_of_isNormalMonoCategory U).unique isGLB_iInf
+    [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]
 
 namespace Functor
 

@@ -35,6 +35,10 @@ section
 
 variable {M : Y.Modules}
 
+/-- A balanced cut carries no rank or comparison condition. -/
+@[simp] theorem window_zero (U : I → Subobject M) : Window 0 U :=
+  ⟨by simp, by simp, by simp, by simp⟩
+
 namespace Window
 
 variable {k : ℤ} {U : I → Subobject M}
