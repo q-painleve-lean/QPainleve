@@ -60,9 +60,15 @@ theorem hom_shift_of_distTriang_of_ne_zero
   obtain ⟨e⟩ := nonempty_linearEquiv_stalk_of_isInvertible D.obj p
   obtain ⟨f⟩ := I.nonempty_linearEquiv_stalk_tensor_pushforwardSubscheme L.obj p
     ((nonempty_linearEquiv_stalk_of_isInvertible L.obj p).map LinearEquiv.symm)
+  obtain ⟨x, hx, hxI⟩ : ∃ x : R, IsSMulRegular R x ∧ I.stalkIdeal p = Ideal.span {x} := by
+    by_cases h : p ∈ I.support
+    · exact hI h
+    · rw [I.mem_support_iff_stalkIdeal_ne_top, not_not] at h
+      exact ⟨1, by simp, by simp [h]⟩
+  rw [hxI] at f
   obtain ⟨hP, hdim, hw⟩ :=
-    hom_shift_skyscraperResidueField_cartier (k := k) (n := 1) hp hd hI (D.obj ⊗ M)
-      ⟨(tensorStalkEquivOfLeft p D.obj M e.symm).trans f⟩
+    hom_shift_skyscraperResidueField_cartier (k := k) (n := 1) hp hd hx (D.obj ⊗ M)
+      ((tensorStalkEquivOfLeft p D.obj M e.symm).trans f)
   obtain ⟨hf, ha⟩ := finite_and_finrank_add_finrank_range (K := k) hT (hv (-1) (by decide))
   refine ⟨hf, ?_, subsingleton_hom_shift hT hv hw he⟩
   rw [LinearMap.range_eq_top.mpr he, finrank_top, hb, add_comm] at ha
