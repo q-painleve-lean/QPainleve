@@ -107,6 +107,10 @@ theorem projection_comp_injective :
   rw [projection_comp_naturality_hom_app, projection_comp_naturality_hom_app] at e
   exact e
 
+@[simp] theorem lift_projection_comp (ψ : R.quotient ⟶ D) (h : R.Respects (R.projection ≫ ψ)) :
+    R.lift (R.projection ≫ ψ) h = ψ :=
+  R.projection_comp_injective (R.projection_lift _ h)
+
 variable (D)
 
 /-- A modification is determined by its values on the original objects. -/

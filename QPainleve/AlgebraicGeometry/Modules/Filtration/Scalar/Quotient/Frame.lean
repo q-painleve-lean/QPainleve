@@ -68,11 +68,11 @@ private theorem normalization {V W : P.FullSubcategory}
   rfl
 
 instance : (forgetWindowFrame P t L).Full :=
-  full_proj_scalarOrbit _ _ _ (fun _ _ ↦ by infer_instance) fun b f e ↦
+  full_proj_scalarOrbit_of_isSplitEpi _ _ _ (fun _ _ ↦ by infer_instance) fun b f e ↦
     (normalization P t L b f e).exists
 
 instance : (forgetWindowFrame P t L).Faithful :=
-  faithful_proj_scalarOrbit _ _ _ (fun _ _ ↦ by infer_instance) fun b f g h ↦ by
+  faithful_proj_scalarOrbit_of_mono _ _ _ (fun _ _ ↦ by infer_instance) fun b f g h ↦ by
     have hg : g = 1 := (normalization P t L b f _).unique h (by simp)
     simp [hg]
 

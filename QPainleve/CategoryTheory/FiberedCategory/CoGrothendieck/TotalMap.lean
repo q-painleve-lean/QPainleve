@@ -90,24 +90,10 @@ theorem totalFamilyMap_comp_totalProjection :
   exact (Category.assoc _ _ _).symm
 
 /-- Applying the transformation preserves the parameter over the test site. -/
-def totalFamilyMapCompProjectionIso :
+abbrev totalFamilyMapCompProjectionIso :
     totalFamilyMap A α ≫ totalProjection.{u, v, u₁, v₁, u₂, v₂} A C ≅
       totalProjection.{u, v, u₁, v₁, u₂, v₂} A B :=
   eqToIso (totalFamilyMap_comp_totalProjection.{u, v, u₁, v₁, u₂, v₂} A α)
-
-variable (U : LocallyDiscrete Sᵒᵖ) (X : (totalFamily A B).obj U)
-
-@[simp] theorem totalFamilyMapCompProjectionIso_hom_app :
-    ((totalFamilyMapCompProjectionIso.{u, v, u₁, v₁, u₂, v₂} A α).hom.as.app U).toNatTrans.app X =
-      eqToHom (congrArg (fun t ↦ (t.app U).toFunctor.obj X)
-        (totalFamilyMap_comp_totalProjection.{u, v, u₁, v₁, u₂, v₂} A α)) := by
-  rw [totalFamilyMapCompProjectionIso, eqToIso.hom, StrongTrans.eqToHom_as_app, Cat.eqToHom_app]
-
-@[simp] theorem totalFamilyMapCompProjectionIso_inv_app :
-    ((totalFamilyMapCompProjectionIso.{u, v, u₁, v₁, u₂, v₂} A α).inv.as.app U).toNatTrans.app X =
-      eqToHom (congrArg (fun t ↦ (t.app U).toFunctor.obj X)
-        (totalFamilyMap_comp_totalProjection.{u, v, u₁, v₁, u₂, v₂} A α).symm) := by
-  rw [totalFamilyMapCompProjectionIso, eqToIso.inv, StrongTrans.eqToHom_as_app, Cat.eqToHom_app]
 
 end Projection
 
