@@ -11,7 +11,15 @@ public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Essentia
 public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.CoreOver
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.EssentialImage
 
-/-! # Graph direct image for points equipped with a line -/
+/-!
+# Graph direct image for points equipped with a line
+
+Over a test scheme `T` over `S`, the source groupoid consists of pairs of an
+`S`-point of `X` with values in `T` and a line on `T`. For separated `f : X ⟶ S`,
+`(pointsWithLinePushforward f).essImageEquivalence` identifies this family with
+the graph lines on `T ×[S] X`, compatibly with all changes of test scheme.
+The inverse recovers the graph from the annihilator and the line by direct image.
+-/
 
 public noncomputable section
 
@@ -48,12 +56,8 @@ variable (i : LocallyDiscrete (Over S)ᵒᵖ)
     (((pointsWithLineForgetPoint f).app i).toFunctor.map
       ((sigmaOver.ι ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core) a).map e)).iso.hom =
         e.iso.hom.hom := by
-  change ((sigmaOver.descApp.{u, u + 1, u, u + 1} (G := (overDiagram (Over.forget S)).core)
-    (StrongTrans.toCoreOver (Over.mk f) (Over.forget S) Descent.modulesPseudofunctor
-      (Pseudofunctor.ObjectProperty.ι (linesOn (π ⋙ Over.forget S))).core) i.as.unop).map
-    ((sigmaOver.ι ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core) a).map e)).iso.hom = _
-  unfold sigmaOver.descApp
-  erw [sigmaOver.descFunctor_map_ι]
+  unfold pointsWithLineForgetPoint
+  erw [sigmaOver.desc_app_map_ι]
   rfl
 
 end
@@ -87,10 +91,8 @@ instance faithful_pointsWithLinePushforward_app :
     (((pointsWithLinePushforward f).app i).toFunctor.map
       ((sigmaOver.ι ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core) a).map e)).iso.hom =
         (pushforward (graphSection a)).map e.iso.hom.hom := by
-  change ((sigmaOver.descApp.{u, u + 1, u, u + 1} (G := (overDiagram B).core) (η) i.as.unop).map
-    ((sigmaOver.ι ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core) a).map e)).iso.hom = _
-  unfold sigmaOver.descApp
-  erw [sigmaOver.descFunctor_map_ι]
+  unfold pointsWithLinePushforward
+  erw [sigmaOver.desc_app_map_ι]
   rfl
 
 @[simp] theorem pointsWithLinePushforward_naturality_inv_app_iso_hom
@@ -198,7 +200,7 @@ theorem pointsWithLinePushforward_inverse_ker :
     h.choose_spec.choose (pointsWithLinePushforwardInverseIso f i M)).symm
 
 /-- Recovery of the relative point commutes with arbitrary pullback. -/
-@[simp] theorem pointsWithLinePushforward_inverse_base_map
+theorem pointsWithLinePushforward_inverse_base_map
     {j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j) :
     (((pointsWithLinePushforward f).essImageEquivalence.inv.app j).toFunctor.obj
       (((pointsWithLinePushforward f).essImageObjectProperty.fullsubcategory.map a).toFunctor.obj
