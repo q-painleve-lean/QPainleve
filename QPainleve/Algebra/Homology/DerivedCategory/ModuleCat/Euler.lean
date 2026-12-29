@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.EulerCharacteristic
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.LinearAlgebra.Dimension.Finite
+import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 
 /-!
 # Euler characteristic in the derived category of modules
@@ -61,6 +62,24 @@ theorem homologyEulerChar_eq_sum (X : DerivedCategory (ModuleCat.{u} R)) (s : Fi
   intro i hi
   have := ModuleCat.subsingleton_of_isZero (h i hi)
   exact finrank_zero_of_subsingleton
+
+@[simp] theorem homologyEulerChar_of_isZero (h : IsZero X) :
+    homologyEulerChar X = 0 := by
+  rw [homologyEulerChar_eq_sum X ∅ (fun i _ ↦ (H i).map_isZero h), Finset.sum_empty]
+
+open scoped ZeroObject in
+@[simp] theorem homologyEulerChar_zero :
+    homologyEulerChar (0 : DerivedCategory (ModuleCat.{u} R)) = 0 :=
+  homologyEulerChar_of_isZero (isZero_zero _)
+
+@[simp] theorem homologyEulerChar_singleFunctor_obj (M : ModuleCat.{u} R) (d : ℤ) :
+    homologyEulerChar ((singleFunctor (ModuleCat R) d).obj M) =
+      (d.negOnePow : ℤ) * finrank R M := by
+  rw [homologyEulerChar_eq_sum _ {d} (fun i hi ↦
+    isZero_homologyFunctor_obj_singleFunctor_obj M (by simpa using hi)),
+    Finset.sum_singleton]
+  exact congrArg (fun n : ℕ ↦ (d.negOnePow : ℤ) * n)
+    (((singleFunctorCompHomologyFunctorIso _ d).app M).toLinearEquiv.finrank_eq)
 
 /-- Two consecutive degrees contribute with opposite signs. -/
 theorem homologyEulerChar_of_two_degrees (X : DerivedCategory (ModuleCat.{u} R)) (d : ℤ)

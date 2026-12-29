@@ -64,8 +64,9 @@ the ordinary comparison has finitely generated kernel and cokernel. -/
 theorem trW_isPerfect_mapDerivedCategory_app_singleFunctor_iff :
     ObjectProperty.trW (IsPerfect R) (τ.mapDerivedCategory.app (A)) ↔
       (ModuleCat.isFG R).isoModSerre (τ.app X) := by
+  obtain ⟨e⟩ := τ.nonempty_homologyMapDerivedCategorySingleIso X d
   refine (trW_isPerfect_iff_of_isIso_off _ d ?_).trans
-    ((ModuleCat.isFG R).isoModSerre.arrow_mk_iso_iff (τ.homologyMapDerivedCategorySingleIso X d))
+    ((ModuleCat.isFG R).isoModSerre.arrow_mk_iso_iff e)
   intro i hi
   have h := isZero_homologyFunctor_obj_singleFunctor_obj X hi
   exact (F.isZero_homologyFunctor_obj_mapDerivedCategory_obj h).isIso

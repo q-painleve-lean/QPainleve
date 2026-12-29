@@ -82,7 +82,7 @@ theorem homologyEulerChar_fiber_mapDerivedCategory_app
       (isZero_homologyFunctor_obj_singleFunctor_obj X hi)
   · exact fun _ hi ↦ G.isZero_homologyFunctor_obj_mapDerivedCategory_obj
       (isZero_homologyFunctor_obj_singleFunctor_obj X hi)
-  · exact congrArg _ (ModuleCat.index_eq_of_arrow_iso
-      (τ.homologyMapDerivedCategorySingleIso X d))
+  · obtain ⟨e⟩ := τ.nonempty_homologyMapDerivedCategorySingleIso X d
+    exact congrArg _ (ModuleCat.index_eq_of_arrow_iso e)
 
 end CategoryTheory.NatTrans
