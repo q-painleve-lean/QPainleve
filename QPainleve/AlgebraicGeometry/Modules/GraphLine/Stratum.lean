@@ -46,12 +46,6 @@ theorem graphLineStratum_def :
     f.graphLineStratum M hM = ((pushforward f).obj M).rankStratum
       (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 1 := by rfl
 
-/-- Compute the graph stratum directly on the pushforward using any
-witnesses to its quasi-coherence and finite generation. -/
-theorem graphLineStratum_eq_rankStratum [((pushforward f).obj M).IsQuasicoherent]
-    (hF : ∀ U : S.affineOpens, Module.Finite Γ(S, U) Γ((pushforward f).obj M, U)) :
-    f.graphLineStratum M hM = ((pushforward f).obj M).rankStratum hF 1 := by rfl
-
 instance isImmersion_graphLineStratum : IsImmersion (f.graphLineStratum M hM).arrow := by
   rw [graphLineStratum_def]
   infer_instance

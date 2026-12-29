@@ -46,11 +46,8 @@ theorem graphLineStratum_eq_rankLocus
       Subobject.mk (Scheme.Opens.ι (X := S)
         (FiniteLocallyFreeSheaf.rankLocus ⟨_, hF⟩ 1).toOpens) := by
   let E : FiniteLocallyFreeSheaf S := ⟨_, hF⟩
-  have := isQuasicoherent_of_isFiniteLocallyFree _ hF
-  have := hF.2
-  let hE := fun U : S.affineOpens ↦
-    ((pushforward f).obj M).finite_sections_of_isAffineOpen _ U.property
-  exact (f.graphLineStratum_eq_rankStratum M hM hE).trans (E.rankStratum_eq_rankLocus hE 1)
+  rw [graphLineStratum_def]
+  exact E.rankStratum_eq_rankLocus _ 1
 
 /-- For a flat family with finite support and finitely presented
 direct image the graph stratum is both open and closed. -/

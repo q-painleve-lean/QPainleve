@@ -42,11 +42,10 @@ theorem rankStratum_succ (r : ℕ) :
       (M.fittingIdeal hM r).openPart (M.fittingIdeal hM (r + 1)).support.compl := by
   rw [rankStratum_def]
   congr 1
-  exact le_antisymm (iSup₂_le fun k hk ↦ M.fittingIdeal_monotone hM (Nat.le_of_lt_succ hk))
-    (le_iSup₂_of_le r (Nat.lt_succ_self r) le_rfl)
+  simpa only [Nat.lt_succ_iff] using biSup_le_eq_of_monotone (M.fittingIdeal_monotone hM) r
 
 /-- Universal property on arbitrary schemes, including nonreduced ones. -/
-theorem rankStratum_factors_iff (r : ℕ) (g : Y ⟶ X) :
+@[simp] theorem rankStratum_factors_iff (r : ℕ) (g : Y ⟶ X) :
     (M.rankStratum hM r).Factors g ↔
       isVectorBundleOfRank Y r ((pullback g).obj M) := by
   rw [rankStratum_def, IdealSheafData.openPart_factors_iff,
