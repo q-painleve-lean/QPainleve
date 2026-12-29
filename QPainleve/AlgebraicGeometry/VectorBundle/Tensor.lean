@@ -43,6 +43,9 @@ theorem isVectorBundleOfRank_tensor_line_iff {r : ℕ} :
     simpa only [mul_one] using isVectorBundleOfRank_tensor h hk
   refine ⟨fun h ↦ ?_, ht K⟩
   exact (isVectorBundleOfRank Y r).prop_of_iso
-    ((α_ M K.obj K.dual.obj) ≪≫ (tensorLeft M).mapIso K.evaluationDualIso ≪≫ ρ_ M) (ht K.dual h)
+    (K.tensorRightDualEquivalence.counitIso.app M) (by
+      rw [Functor.comp_obj, InvertibleSheaf.tensorRightDualEquivalence_inverse,
+        InvertibleSheaf.tensorRightDualEquivalence_functor]
+      exact ht K.dual h)
 
 end AlgebraicGeometry.Scheme.Modules

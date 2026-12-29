@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Tensor.Window
+import all QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Basic
 
 /-! # The common intersection of the integer steps under line twists -/
 
@@ -47,20 +48,21 @@ def tensorLineIntersectionIso :
     (R).obj (⨅ i, filtration M i (c i) : Subobject M.W.X) ≅
       (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i) :
         Subobject ((tensorBy L.obj).obj M).W.X) :=
-  Subobject.isoOfMkEq ((R).map (⨅ i, filtration M i (c i)).arrow) _
-    (tensorBy_intersection L M c).symm
+  iInfStepTensorIso (I := RayIndex n) (G := Unit) L.obj
+    (fun i ↦ .inl (i, c i)) (fun _ ↦ ()) M
 
 @[reassoc (attr := simp)] theorem tensorLineIntersectionIso_hom_arrow :
     (tensorLineIntersectionIso L M c).hom ≫
       (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i)).arrow =
         (⨅ i, filtration M i (c i)).arrow ▷ L.obj :=
-  Subobject.ofMkLE_arrow (tensorBy_intersection L M c).ge
+  iInfStepTensorIso_hom_arrow (I := RayIndex n) (G := Unit) L.obj
+    (fun i ↦ .inl (i, c i)) (fun _ ↦ ()) M
 
 @[reassoc (attr := simp)] theorem tensorLineIntersectionIso_inv_arrow :
     (tensorLineIntersectionIso L M c).inv ≫ (⨅ i, filtration M i (c i)).arrow ▷ L.obj =
       (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i)).arrow :=
-  Subobject.ofLEMk_comp (f := ((R).map (⨅ i, filtration M i (c i)).arrow))
-    (tensorBy_intersection L M c).le
+  iInfStepTensorIso_inv_arrow (I := RayIndex n) (G := Unit) L.obj
+    (fun i ↦ .inl (i, c i)) (fun _ ↦ ()) M
 
 end RayDiagram
 

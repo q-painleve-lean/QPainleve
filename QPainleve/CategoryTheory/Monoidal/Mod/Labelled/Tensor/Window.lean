@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Tensor.Basic
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Window.Functor
+import all QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Window.Basic
 import QPainleve.CategoryTheory.Subobject.Inf.Equivalence
 
 /-! # Tensoring commutes with the intersection of labelled steps -/
@@ -75,19 +76,17 @@ theorem tensorBy_window (M : F) :
 the tensor product by its inclusion into the ambient module. -/
 def windowTensorIso (M : F) :
     (window M t : C) ⊗ L ≅ (window ((tensorBy L).obj M) t : C) :=
-  Subobject.isoOfMkEq ((R L).map (window M t).arrow) _
-    (tensorBy_window t L M).symm
+  iInfStepTensorIso L _root_.id t M
 
 @[reassoc (attr := simp)] theorem windowTensorIso_hom_arrow (M : F) :
     (windowTensorIso t L M).hom ≫ (window ((tensorBy L).obj M) t).arrow =
       (window M t).arrow ▷ L :=
-  Subobject.ofMkLE_arrow (tensorBy_window t L M).ge
+  iInfStepTensorIso_hom_arrow L _root_.id t M
 
 @[reassoc (attr := simp)] theorem windowTensorIso_inv_arrow (M : F) :
     (windowTensorIso t L M).inv ≫ (window M t).arrow ▷ L =
       (window ((tensorBy L).obj M) t).arrow :=
-  Subobject.ofLEMk_comp (f := ((R L).map (window M t).arrow))
-    (tensorBy_window t L M).le
+  iInfStepTensorIso_inv_arrow L _root_.id t M
 
 /-- The window comparison is natural in isomorphisms of labelled modules. -/
 @[reassoc] theorem windowTensorIso_naturality {M N : F} (a : M ⟶ N) :

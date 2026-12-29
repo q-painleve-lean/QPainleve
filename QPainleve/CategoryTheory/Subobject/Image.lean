@@ -97,6 +97,8 @@ class PreservesImageSubobjects [HasImages C] [HasImages D] : Prop where
   map_image_arrow {X Y : C} (f : X ⟶ Y) :
     imageSubobject (F.map (imageSubobject f).arrow) = imageSubobject (F.map f)
 
+attribute [simp high] PreservesImageSubobjects.map_image_arrow
+
 instance (priority := 100) [HasImages C] [HasEqualizers C] [HasImages D]
     [Balanced D] [HasEqualizers D]
     [F.PreservesEpimorphisms] : F.PreservesImageSubobjects where
