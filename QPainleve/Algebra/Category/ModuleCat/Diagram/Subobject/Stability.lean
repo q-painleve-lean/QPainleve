@@ -222,8 +222,6 @@ one is exactly the test on every proper subobject. -/
 theorem isIndexStable_iff_forall_proper_subobject_of_cover
     (h : X.HasVertexIntersections w) (hi : (G X.obj p).index = 1)
     (hcover : ∀ k, k = w ∨ ∃ i, k = j i)
-    (hk : ∀ S : X.obj.invariantSubmodules w, S.val ≠ ⊥ → S.val ≠ ⊤ →
-      Module.Finite R (ker (G (Underlying (X.invariantVertexEmbedding w h S)) p)))
     (hc : ∀ T : Subobject X, T ≠ ⊤ → Module.Finite R (SubCoker T p)) :
     IsIndexStable (Loops X.obj w) (Steps X.obj p) ↔
       ∀ T : Subobject X, T ≠ ⊤ → (G (Underlying T) p).index ≤ 0 := by
@@ -239,7 +237,25 @@ theorem isIndexStable_iff_forall_proper_subobject_of_cover
     rcases hcover k with rfl | ⟨i, rfl⟩
     · exact hw
     · exact hj i
-  · rw [X.isIndexStable_iff_forall_subobject_of_hasVertexIntersections p hq hp h hk
+  · have hk := Module.finite_of_finrank_pos (finrank_ker_pos_of_index_pos
+      (show 0 < (G X.obj p).index by rw [hi]; exact zero_lt_one))
+    rw [Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hq)] at hk
+    have hker (T : Subobject X) : Module.Finite R (ker (G (Underlying T) p)) := by
+      have : Mono T.arrow.hom := P.ι.map_mono T.arrow
+      have (i : ι) : Mono (X.obj.map (p i)) := (ModuleCat.mono_iff_injective _).mpr (hq i)
+      have hy (i : ι) := (ModuleCat.mono_iff_injective _).mp
+        (mono_of_mono_fac (T.arrow.hom.naturality (p i)))
+      rw [Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hy)]
+      let f := (T.arrow.hom.app w).hom
+      have := finiteDimensional_ker_pi_mkQ_comap (Steps X.obj p)
+        ((ModuleCat.mono_iff_injective (T.arrow.hom.app w)).mp inferInstance)
+      apply Submodule.finiteDimensional_of_le (S₂ :=
+        ker (LinearMap.pi fun i ↦ (((Steps X.obj p) i).comap f).mkQ))
+      simp only [ker_pi, ker_mkQ]
+      exact iInf_mono fun i ↦ range_le_comap_range_of_comp_eq
+        (congrArg ModuleCat.Hom.hom (T.arrow.hom.naturality (p i)))
+    rw [X.isIndexStable_iff_forall_subobject_of_hasVertexIntersections p hq hp h
+      (fun _ _ _ ↦ hker _)
       (fun T hw ↦ hc T fun hT ↦ hw (hT ▸ X.vertexRange_top w))]
     exact fun ht T hw ↦ ht T fun hT ↦ hw (hT ▸ X.vertexRange_top w)
 
