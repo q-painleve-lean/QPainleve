@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Orde
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.ToricQConnection.Exceptional.Chain
 import QPainleve.LinearAlgebra.Exact.Finiteness
+import TauCeti.Algebra.BigOperators.Finprod
 
 /-!
 # Sign of the exceptional part for vanishing endpoints
@@ -28,58 +29,6 @@ open TauCeti.AlgebraicGeometry.BlowupTower
 namespace QPainleve.ToricQConnection
 
 universe u
-
-section
-
-variable {K ρ : Type*} [Ring K] {n : ρ → ℕ}
-    {V : ∀ r, Fin (n r + 1) → Type*}
-    [∀ r j, AddCommGroup (V r j)] [∀ r j, Module K (V r j)]
-    (edge : ∀ r (j : Fin (n r)), V r j.succ →ₗ[K] V r j.castSucc)
-    {X Y : Scheme.{u}} {m : ℕ} (T : BlowupTower X m Y)
-    (σ : (Σ r, Fin (n r)) → Fin m)
-
-/-- The contribution of the marked ray edges to the Picard group of the
-blowup. Each edge contributes its forward index times the corresponding
-total exceptional class. The index is the negative Euler characteristic
-of the edge cofiber. We sum over the edges, so a finite marking suffices
-even if infinitely many rays have no edges. As usual for a finitely supported
-sum, the value is zero if infinitely many summands are nonzero. -/
-noncomputable def markedExceptionalContribution : Additive (LineBundleClass Y) :=
-  ∑ᶠ p : Σ r, Fin (n r), (edge p.1 p.2).index • Additive.ofMul (T.exceptionalClass (σ p))
-
-theorem markedExceptionalContribution_eq_finsum :
-    markedExceptionalContribution (V := V) edge T σ =
-      ∑ᶠ p : Σ r, Fin (n r), (edge p.1 p.2).index • Additive.ofMul (T.exceptionalClass (σ p)) :=
-  (rfl)
-
-theorem markedExceptionalContribution_eq_sum [Fintype ρ] :
-    markedExceptionalContribution (V := V) edge T σ =
-      ∑ r, ∑ j, (edge r j).index • Additive.ofMul (T.exceptionalClass (σ ⟨r, j⟩)) := by
-  rw [markedExceptionalContribution_eq_finsum, finsum_eq_sum_of_fintype, Fintype.sum_sigma]
-
-/-- With every blowup marked once, the negative coefficients at the marked
-centres give the exceptional contribution of the edge maps. -/
-theorem picardHom_eq_markedExceptionalContribution
-    (σ : (Σ r, Fin (n r)) ≃ Fin m) (d : Fin m → ℤ)
-    (hd : ∀ r j, d (σ ⟨r, j⟩) = -(edge r j).index) :
-    T.picardHom (0, -d) = markedExceptionalContribution (V := V) edge T σ.toEmbedding := by
-  let := Fintype.ofEquiv (Fin m) σ.symm
-  apply Additive.toMul.injective
-  simp only [BlowupTower.picardHom_apply_toMul, toMul_zero, LineBundleClass.pullback_one,
-    one_mul, markedExceptionalContribution_eq_finsum, finsum_eq_sum_of_fintype,
-    toMul_sum, toMul_zsmul,
-    toMul_ofMul]
-  rw [← Equiv.prod_comp σ]
-  simp only [Pi.neg_apply, hd, neg_neg, Equiv.toEmbedding_apply]
-
-@[simp] theorem markedExceptionalContribution_eq_zero [∀ r j, Subsingleton (V r j)] :
-    markedExceptionalContribution (V := V) edge T σ = 0 := by
-  have h (r) (j) : (edge r j).index = 0 := by
-    nontriviality K
-    simp [LinearMap.index_eq_finrank_sub, Module.finrank_zero_of_subsingleton]
-  simp [markedExceptionalContribution_eq_finsum, h]
-
-end
 
 namespace BoundaryChain
 
@@ -121,15 +70,11 @@ theorem exceptional_sign_alongBoundary [∀ r, Subsingleton (V r (Fin.last (n r)
     rw [markedExceptionalContribution_eq_finsum, finsum_eq_sum_of_fintype]
     exact sum_index_smul_eq_zero_iff A hk E
       ((linearIndependent_exceptionalClass (ht.bijective_picardHom f).injective).comp σ σ.injective)
-  let rays := Finset.univ.image (Sigma.fst : (Σ r, Fin (n r)) → ρ)
-  have he : (Finset.univ : Finset (Σ r, Fin (n r))) =
-      rays.sigma (fun r ↦ (Finset.univ : Finset (Fin (n r)))) := by
-    simpa only [rays, Finset.preimage_univ] using
-      (Finset.sigma_image_fst_preimage_mk (Finset.univ : Finset (Σ r, Fin (n r)))).symm
-  rw [markedExceptionalContribution_eq_finsum, finsum_eq_sum_of_fintype, he, Finset.sum_sigma,
-    ← Finset.sum_neg_distrib]
-  apply M.1.effectiveClasses.sum_mem
-  intro r _
+  rw [markedExceptionalContribution_eq_finsum, TauCeti.finsum_sigma _ (Set.toFinite _)]
+  refine finsum_induction (fun x ↦ -x ∈ M.1.effectiveClasses) (by simp)
+    (fun x y hx hy ↦ by rw [neg_add]; exact M.1.effectiveClasses.add_mem hx hy) ?_
+  intro r
+  rw [finsum_eq_sum_of_fintype]
   have : ∀ j, Module.Finite K (V r j) := LinearMap.finite_of_forall_finite_ker (A r).forward (hk r)
   apply (A r).neg_sum_index_smul_mem (fun j ↦ E ⟨r, j⟩)
   intro a b hab

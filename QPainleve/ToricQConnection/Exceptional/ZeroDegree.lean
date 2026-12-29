@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Exceptional.Weight
+public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Surface
+public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.ExceptionalDegree
 import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Effective
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 public import QPainleve.ToricQConnection.Exceptional.Vanishing
 import QPainleve.LinearAlgebra.Exact.Finiteness
 
@@ -27,7 +27,7 @@ universe u
 
 variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
   {n : ℕ} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
   (c : Fin n → kˣ)
 
@@ -36,7 +36,8 @@ local notation "d₂" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card
 local notation "model" => internalBlowupTower k b s c
 local notation "U" => WithBoundary.toTower (Sigma.snd model)
 local notation "hU" => isClosedPointTower_internalBlowupTower k b s c
-local notation "D" ρ:arg => strictRayBoundaryClass k hΦ d₂ U hU ρ
+local notation "D" ρ:arg =>
+  @strictRayBoundaryClass k _ _ N V _ _ _ i Φ hc.nonempty_cones n hΦ d₂ _ U hU ρ
 local notation "E" j:arg => Additive.ofMul (BlowupTower.exceptionalClass U j)
 local notation "π" => BlowupTower.toBase U
 
@@ -71,6 +72,7 @@ theorem eq_markedExceptionalContribution_of_finite [Module.Finite K W]
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C⟫ = nₑ r j) :
     C = markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
       (edge) (U) σ.toEmbedding := by
+  have := hc.nonempty_cones
   have hf : ∀ r, (A r).FiniteEdges := by
     intro r
     have := LinearMap.isNoetherian_of_gluingDifference (fun i ↦ (A i).toTorus) r
@@ -80,11 +82,12 @@ theorem eq_markedExceptionalContribution_of_finite [Module.Finite K W]
     have := hv j.castSucc
     infer_instance
   have hz : mapDomain s (degE C) = 0 :=
-    (mapDomain_eq_multiplicity A s σ hs (degE C) he).trans
+    (mapDomain_eq_multiplicity A s σ.toEmbedding hs (degE C)
+      (fun i hi ↦ (hi (σ.surjective i)).elim) he).trans
       (funext ((forall_multiplicity_eq_zero_iff_finite A hf).mpr inferInstance))
   exact (eq_picardHom_of_mapDomain_eq_zero k hΦ hc b s c C hC hz).trans
     (picardHom_eq_markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
-      (edge) (U) σ (degE C) he)
+      (edge) (U) σ.toEmbedding (degE C) (fun i hi ↦ (hi (σ.surjective i)).elim) he)
 
 variable {t : ∀ r, Fin (A r).length → K}
   (D₀ : ∀ r, BoundaryChain (t r) (fun j ↦ ↥((A r).vertex j)))
@@ -101,10 +104,10 @@ theorem neg_mem_effectiveClasses_of_finite_of_index_nonpos [Module.Finite K W]
     (C : Pic Y) (hC : ∀ ρ, ⟪D ρ, C⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C⟫ = nₑ r j)
     (hχ : χ ≤ 0) :
-    have := isIntegral_internalBlowupTower k b s c hΦ
+    have := isIntegral_internalBlowupTower k b s c (h₀ := hc.nonempty_cones) hΦ
     Subsingleton W ∧ -C ∈ (Y).effectiveClasses ∧
       (C = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j)) := by
-  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+  have := hc.nonempty_cones
   have : SmoothOfRelativeDimension 2 fZ := by
     rw [Φ.finiteFanScheme_over k]
     exact (d₂) ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
@@ -114,7 +117,6 @@ theorem neg_mem_effectiveClasses_of_finite_of_index_nonpos [Module.Finite K W]
     obtain ⟨p, hp, _, hker⟩ :=
       (s j).exists_closedPoint_formallySmooth_internalCenter k b (c j)
     exact ⟨p, hp, hker⟩
-  have : IsNoetherian (Φ.finiteFanScheme k) := isNoetherian_of_finiteType fZ
   have hg := exceptional_sign_of_index_nonpos A hk D₀ hedge (bdy) (ctr) σ.toEmbedding hJ hord
     (fun r l j h ↦ by simp only [Equiv.toEmbedding_apply, hs, hlabel r l j h]) fZ hχ
   rw [eq_markedExceptionalContribution_of_finite k hΦ hc b s c A σ hs hk C hC he]
@@ -130,7 +132,7 @@ the effective side. No choice of weights is required. -/
 theorem eq_zero_of_finite_of_effective [Module.Finite K W]
     (hy : ∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = nₑ r j)
-    (heff : have := isIntegral_internalBlowupTower k b s c hΦ
+    (heff : have := isIntegral_internalBlowupTower k b s c (h₀ := hc.nonempty_cones) hΦ
             C ∈ (Y).effectiveClasses)
     (hnonpos : χ ≤ 0) :
     χ = 0 ∧ C = 0 ∧ Subsingleton W ∧ ∀ r j, Subsingleton ((A r).vertex j) := by

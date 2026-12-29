@@ -26,7 +26,7 @@ universe u
 
 variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
   {n : ℕ} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
   (c : Fin n → kˣ)
 
@@ -34,9 +34,10 @@ local notation "d₂" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card
 local notation "model" => internalBlowupTower k b s c
 local notation "U" => WithBoundary.toTower (Sigma.snd model)
 local notation "hU" => isClosedPointTower_internalBlowupTower k b s c
-local notation "D" ρ:arg => strictRayBoundaryClass k hΦ d₂ U hU ρ
+local notation "D" ρ:arg =>
+  @strictRayBoundaryClass k _ _ N V _ _ _ i Φ hc.nonempty_cones n hΦ d₂ _ U hU ρ
 local notation "E" j:arg => Additive.ofMul (BlowupTower.exceptionalClass U j)
-local notation "H" a:arg => Φ.rayChartDivisorToPicard k hΦ a
+local notation "H" a:arg => Φ.rayChartDivisorToPicard k (h₀ := hc.nonempty_cones) hΦ a
 local notation "π" => BlowupTower.toBase U
 
 local notation "Y" => Sigma.fst (internalBlowupTower k b s c)
@@ -63,7 +64,7 @@ theorem diagonalIndex_nonpos_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
     (hk : ∀ r, Module.Finite K (LinearMap.ker (A r).toTorus))
     (hr : ∀ r, LinearMap.range (A r).toTorus = (P r).comap S.subtype)
     (hs : ∀ r j, s (σ ⟨r, j⟩) = r)
-    (heff : have := isIntegral_internalBlowupTower k b s c hΦ
+    (heff : have := isIntegral_internalBlowupTower k b s c (h₀ := hc.nonempty_cones) hΦ
             C ∈ (Y).effectiveClasses)
     (hlt : (∑ r, a r * (A r).multiplicity) < r₀) :
     let χ := (LinearMap.gluingDifference (fun r ↦ (A r).toTorus)).index
@@ -109,7 +110,7 @@ theorem isIndexStable_of_baseShortExact
         (∀ r, Module.Finite K (LinearMap.ker (A r).toTorus)) ∧
         (∀ r, LinearMap.range (A r).toTorus = (P r).comap S.subtype) ∧
         (∀ r j, s (σ ⟨r, j⟩) = r) ∧
-        (have := isIntegral_internalBlowupTower k b s c hΦ
+        (have := isIntegral_internalBlowupTower k b s c (h₀ := hc.nonempty_cones) hΦ
          C ∈ (Y).effectiveClasses) ∧
         (∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0) ∧
         (∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = -((A r).edge j).index) ∧

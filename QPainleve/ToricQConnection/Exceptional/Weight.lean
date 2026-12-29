@@ -8,7 +8,6 @@ module
 public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Surface
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Effective.LineBundleClass
 import QPainleve.AlgebraicGeometry.Chow.EffectiveClass
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 public import QPainleve.ToricQConnection.Ray.Index
 public import QPainleve.ToricQConnection.Exceptional.Degree
@@ -29,7 +28,7 @@ universe u
 
 variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
   {n : ℕ} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
   (c : Fin n → kˣ)
 
@@ -37,9 +36,10 @@ local notation "d₂" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card
 local notation "model" => internalBlowupTower k b s c
 local notation "U" => WithBoundary.toTower (Sigma.snd model)
 local notation "hU" => isClosedPointTower_internalBlowupTower k b s c
-local notation "D" ρ:arg => strictRayBoundaryClass k hΦ d₂ U hU ρ
+local notation "D" ρ:arg =>
+  @strictRayBoundaryClass k _ _ N V _ _ _ i Φ hc.nonempty_cones n hΦ d₂ _ U hU ρ
 local notation "E" j:arg => Additive.ofMul (BlowupTower.exceptionalClass U j)
-local notation "H" a:arg => Φ.rayChartDivisorToPicard k hΦ a
+local notation "H" a:arg => Φ.rayChartDivisorToPicard k (h₀ := hc.nonempty_cones) hΦ a
 local notation "π" => BlowupTower.toBase U
 
 local notation "Y" => Sigma.fst (internalBlowupTower k b s c)
@@ -71,17 +71,18 @@ theorem index_nonpos_of_sum_mul_multiplicity_lt
     (hy : ∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = nₑ r j)
     (hnef : LineBundleClass.IsNef k (fZ) (Additive.toMul (H a)))
-    (heff : have := isIntegral_internalBlowupTower k b s c hΦ
+    (heff : have := isIntegral_internalBlowupTower k b s c (h₀ := hc.nonempty_cones) hΦ
             C ∈ (Y).effectiveClasses)
     (href : 0 ≤ r₀) (hlt : (deg) < r₀) :
     χ ≤ 0 := by
   let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
-  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
   obtain ⟨hp, hi, _, hu, hd⟩ := isProjectiveOver_and_isIntegral_internalBlowupTower k hΦ hc b s c
+  have := hc.nonempty_cones
+  have : LocallyOfFiniteType fZ := by rw [Φ.finiteFanScheme_over k]; infer_instance
   refine shift_nonpos_of_dotProduct_lt_classIntersectionNumber_pullback
     k hΦ hc b s c C δ hy href
     (intersection_nonneg_of_mem_effectiveClasses k hd (hnef.pullback π) heff) ?_
-  rw [mapDomain_eq_multiplicity A s σ hs _ he]
+  rw [mapDomain_eq_multiplicity A s σ.toEmbedding hs _ (fun i hi ↦ (hi (σ.surjective i)).elim) he]
   exact hlt
 
 /-- The weighted degree of the reference diagram can be read off from the
@@ -90,8 +91,9 @@ theorem sum_mul_multiplicity_eq_classIntersectionNumber_pullback
     (hy : ∀ ρ, ⟪D ρ, δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), δ⟫ = nₑ r j) :
     (deg) = r₀ := by
+  have := hc.nonempty_cones
   rw [classIntersectionNumber_pullback_eq_dotProduct k hΦ hc b s c δ hy,
-    mapDomain_eq_multiplicity A s σ hs _ he]
+    mapDomain_eq_multiplicity A s σ.toEmbedding hs _ (fun i hi ↦ (hi (σ.surjective i)).elim) he]
   rfl
 
 end TauCeti.Toric.Fan

@@ -95,21 +95,25 @@ open Filter.TendstoCofinite in
 the set of rays itself is infinite. -/
 theorem mapDomain_eq_multiplicity {ι : Type*} {J : Type*} [Finite J]
     (A : ι → LocalizedRay K R W) (s : J → ι)
-    (σ : (Σ r, Fin (A r).length) ≃ J) (hs : ∀ r j, s (σ ⟨r, j⟩) = r)
-    (d : J → ℤ) (hd : ∀ r j, d (σ ⟨r, j⟩) = -((A r).edge j).index) :
+    (σ : (Σ r, Fin (A r).length) ↪ J) (hs : ∀ r j, s (σ ⟨r, j⟩) = r)
+    (d : J → ℤ) (hzero : ∀ i ∉ Set.range σ, d i = 0)
+    (hd : ∀ r j, d (σ ⟨r, j⟩) = -((A r).edge j).index) :
     mapDomain s d = fun r ↦ (A r).multiplicity := by
   classical
   let := Fintype.ofFinite J
   funext r
   rw [mapDomain_eq_sum_filter, multiplicity_def]
-  rw [Finset.sum_subtype (p := fun i ↦ s i = r) _ (by simp)]
-  refine (Fintype.sum_equiv (Equiv.fiberEquivSigma s ⟨σ.symm, ?_⟩ r).symm _ _ ?_).symm
-  · intro i
-    obtain ⟨⟨a, j⟩, rfl⟩ := σ.surjective i
-    simp [hs]
-  · intro j
-    rw [Equiv.coe_fiberEquivSigma_apply_symm_apply]
-    exact (hd r j).symm
+  symm
+  refine Finset.sum_of_injOn (fun j ↦ σ ⟨r, j⟩)
+    (fun _ _ _ _ h ↦ (Sigma.mk.inj (σ.injective h)).2.eq)
+    (fun j _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hs r j⟩) ?_
+    (fun j _ ↦ (hd r j).symm)
+  intro i hi him
+  apply hzero
+  rintro ⟨⟨a, j⟩, rfl⟩
+  have ha := (hs a j).symm.trans (Finset.mem_filter.mp hi).2
+  subst a
+  exact him ⟨j, Finset.mem_univ _, rfl⟩
 
 /-- Both cohomology groups of each edge cofiber are finite. -/
 def FiniteEdges : Prop :=

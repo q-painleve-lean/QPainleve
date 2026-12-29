@@ -31,20 +31,6 @@ local notation "D" => (LinearMap.pi fun i ↦ mkQ (P i))
 local notation "Q" => (fun i ↦ map g (P i))
 local notation "R" => (fun i ↦ LinearMap.range (p i))
 
-/-- The diagonal index decomposes as the index on the kernel plus the gluing
-index on the target, less the two defects at the local spaces. -/
-theorem diagonalIndex_ker_add_index_gluingDifference
-    (hg : Surjective g) (h : Q ≤ R)
-    [FiniteDimensional K ((∀ i, W ⧸ P i) ⧸ LinearMap.range D)]
-    [FiniteDimensional K (ker (gluingDifference p))]
-    [FiniteDimensional K (ker D)] :
-    diagonalIndex P (ker g) + (gluingDifference p).index =
-      (D).index + finrank K (∀ i, ((R) i).Subquotient ((Q) i)) +
-        finrank K (∀ i, ker (p i)) := by
-  have := ((finite_ker_gluingDifference_iff p).mp inferInstance).1
-  rw [index_gluingDifference_eq_add_finrank_ker, ← add_assoc,
-    diagonalIndex_ker_add_of_surjective P (R) g h hg]
-
 /-- Every nonzero quotient with invariant kernel and compatible local maps
 has gluing index at least the original diagonal index. -/
 theorem IsIndexStable.index_le_index_gluingDifference_of_surjective

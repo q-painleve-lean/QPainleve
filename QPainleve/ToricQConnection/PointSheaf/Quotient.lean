@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.ToricQConnection.Exceptional.Weight
 public import QPainleve.ToricQConnection.Exceptional.ZeroDegree
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Surjection
 public import QPainleve.ToricQConnection.Ray.Additivity
@@ -26,7 +27,7 @@ universe u
 
 variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
   {n : ℕ} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
   (c : Fin n → kˣ)
 
@@ -34,9 +35,10 @@ local notation "d₂" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card
 local notation "model" => internalBlowupTower k b s c
 local notation "U" => WithBoundary.toTower (Sigma.snd model)
 local notation "hU" => isClosedPointTower_internalBlowupTower k b s c
-local notation "D" ρ:arg => strictRayBoundaryClass k hΦ d₂ U hU ρ
+local notation "D" ρ:arg =>
+  @strictRayBoundaryClass k _ _ N V _ _ _ i Φ hc.nonempty_cones n hΦ d₂ _ U hU ρ
 local notation "E" j:arg => Additive.ofMul (BlowupTower.exceptionalClass U j)
-local notation "H" a:arg => Φ.rayChartDivisorToPicard k hΦ a
+local notation "H" a:arg => Φ.rayChartDivisorToPicard k (h₀ := hc.nonempty_cones) hΦ a
 local notation "π" => BlowupTower.toBase U
 
 local notation "Y" => Sigma.fst (internalBlowupTower k b s c)
@@ -90,7 +92,7 @@ theorem eq_zero_of_isIndexStable_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
     (hy : ∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = nₑ r j)
     (hnef : LineBundleClass.IsNef k (fZ) (Additive.toMul (H a)))
-    (heff : have := isIntegral_internalBlowupTower k b s c hΦ
+    (heff : have := isIntegral_internalBlowupTower k b s c (h₀ := hc.nonempty_cones) hΦ
             C ∈ (Y).effectiveClasses)
     (href : 0 ≤ r₀) (hlt : (deg) < r₀) :
     χ = 0 ∧ C = 0 ∧ Subsingleton W ∧ ∀ r j, Subsingleton ((A r).vertex j) := by
@@ -178,6 +180,7 @@ theorem isZero_and_graphLineProperty_of_isIndexStable
   dsimp only
   let := Fintype.ofFinite Φ.Ray
   intro hM hF htotal hmark hdiff hχ hy he
+  have := hc.nonempty_cones
   have hcl : M.torsionClass hM = F.torsionClass hF := by
     apply sub_eq_zero.mp
     refine eq_zero_of_exceptionalDegrees_add_zsmul_eq k hΦ hc b s c _ δ htotal 1 fun i ↦ ?_
