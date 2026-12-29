@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Restriction
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
 
 import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
+import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
 import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
 import TauCeti.AlgebraicGeometry.IdealSheaf.Product
 import TauCeti.AlgebraicGeometry.LineBundle.Affine.Basic
@@ -71,8 +72,7 @@ theorem surjective_tensorRestrictionMap_of_exists_nonvanishing
   apply surjective_of_ne_zero_of_finrank_eq_one hd
   intro he
   obtain ⟨y, s, hs⟩ := hL
-  obtain ⟨x, hx⟩ := (bijective_tensorRestrictionSection I
-    ((InvertibleSheaf.toFiniteLocallyFree X).obj L)).surjective s
+  obtain ⟨x, hx⟩ := (bijective_tensorRestrictionSection I L.obj).surjective s
   have ht := tensorRestrictionSection_map h L.obj x
   have heval : tensorRestrictionMap k L.obj h x =
       (cohomologyFunctor X 0).map (L.obj ◁ pushforwardSubschemeMap h) x := by
@@ -107,8 +107,7 @@ private theorem exists_nonvanishing_of_surjective_tensorRestrictionMap
     ∃ s, x ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus
       (U := ⊤) s := by
   let N := (InvertibleSheaf.pullback I.subschemeι).obj L
-  have hp := (surjective_tensorRestrictionMap_iff_pullbackSectionsLE h R
-    ((InvertibleSheaf.toFiniteLocallyFree X).obj L)).mp hs
+  have hp := (surjective_tensorRestrictionMap_iff_pullbackSectionsLE h R L.obj).mp hs
   have hg : ((InvertibleSheaf.pullback (inclusion h)).obj N).IsGloballyGenerated :=
     (InvertibleSheaf.isGloballyGenerated_iff_of_iso
       ((ObjectProperty.ι _).mapIso

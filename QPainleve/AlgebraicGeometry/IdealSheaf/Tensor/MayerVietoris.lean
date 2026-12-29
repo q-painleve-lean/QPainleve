@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.Biproduct
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Restriction
 public import TauCeti.AlgebraicGeometry.IdealSheaf.MayerVietoris
 public import TauCeti.Algebra.Module.LinearMap.Pullback
 
@@ -39,51 +40,6 @@ noncomputable section
 variable {X : Scheme.{u}} (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
   (E : X.Modules) {I J P : X.IdealSheafData}
 
-/-- Restriction of sections from `V(I)` to `V(J)`, with both restrictions represented
-by tensoring on the ambient scheme. -/
-def tensorRestrictionMap (h : I ≤ J) :
-    Cohomology (E ⊗ I.pushforwardSubscheme) 0 →ₗ[k]
-      Cohomology (E ⊗ J.pushforwardSubscheme) 0 :=
-  cohomologyMapBaseLinear k X ((tensorLeft E).map (pushforwardSubschemeMap h)) 0
-
-theorem tensorRestrictionMap_def (h : I ≤ J) :
-    tensorRestrictionMap k E h =
-      cohomologyMapBaseLinear k X ((tensorLeft E).map (pushforwardSubschemeMap h)) 0 := by
-  ext x
-  rfl
-
-/-- Restricting to the same subscheme gives the identity. -/
-@[simp]
-theorem tensorRestrictionMap_refl (I : X.IdealSheafData) :
-    tensorRestrictionMap k E (le_refl I) = LinearMap.id := by
-  rw [tensorRestrictionMap, pushforwardSubschemeMap_refl, CategoryTheory.Functor.map_id,
-    cohomologyMapBaseLinear_id]
-
-/-- Restrictions through nested closed subschemes compose. -/
-@[simp]
-theorem tensorRestrictionMap_comp (h : I ≤ J) (h' : J ≤ P) :
-    tensorRestrictionMap k E h' ∘ₗ tensorRestrictionMap k E h =
-      tensorRestrictionMap k E (h.trans h') := by
-  rw [tensorRestrictionMap, tensorRestrictionMap, ← cohomologyMapBaseLinear_comp,
-    ← Functor.map_comp, pushforwardSubschemeMap_comp]
-  rfl
-
-/-- Restricting a section twice agrees with restricting it directly. -/
-@[simp]
-theorem tensorRestrictionMap_comp_apply (h : I ≤ J) (h' : J ≤ P)
-    (x : Cohomology (E ⊗ I.pushforwardSubscheme) 0) :
-    tensorRestrictionMap k E h' (tensorRestrictionMap k E h x) =
-      tensorRestrictionMap k E (h.trans h') x := by
-  rw [← LinearMap.comp_apply, tensorRestrictionMap_comp]
-
-/-- Restriction commutes with the maps on sections induced by a change of coefficients. -/
-theorem tensorRestrictionMap_naturality {M N : X.Modules} (a : M ⟶ N) (h : I ≤ J) :
-    cohomologyMapBaseLinear k X (a ▷ J.pushforwardSubscheme) 0 ∘ₗ tensorRestrictionMap k M h =
-      tensorRestrictionMap k N h ∘ₗ cohomologyMapBaseLinear k X (a ▷ I.pushforwardSubscheme) 0 := by
-  rw [tensorRestrictionMap, tensorRestrictionMap, ← cohomologyMapBaseLinear_comp,
-    ← cohomologyMapBaseLinear_comp]
-  exact congrArg (fun f ↦ cohomologyMapBaseLinear k X f 0) (whisker_exchange a _)
-
 variable {k E}
 
 local notation "T" => tensorLeft E
@@ -97,6 +53,7 @@ private theorem tensorBiprodEquiv_map_f
     cohomologyTensorBiprodLinearEquiv k E A B 0
         (cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).f) 0 z) =
       (res inf_le_left z, -res inf_le_right z) := by
+  simp only [tensorRestrictionMap_def]
   erw [mayerVietoris_f, cohomologyTensorBiprodLinearEquiv_map_lift,
     Functor.map_neg, cohomologyMapBaseLinear_neg]
   rfl
@@ -106,6 +63,7 @@ private theorem map_g_tensorBiprodEquiv_symm
     cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).g) 0
       ((cohomologyTensorBiprodLinearEquiv k E A B 0).symm (x, -y)) =
         res le_sup_left x - res le_sup_right y := by
+  simp only [tensorRestrictionMap_def]
   erw [mayerVietoris_g, cohomologyMapBaseLinear_map_desc_tensorBiprodLinearEquiv_symm,
     map_neg, sub_eq_add_neg]
   rfl
