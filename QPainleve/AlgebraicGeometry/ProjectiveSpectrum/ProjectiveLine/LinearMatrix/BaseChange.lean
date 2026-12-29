@@ -59,4 +59,33 @@ theorem pullback_map_linearMatrixEquiv_comp (B : Matrix J I (Fin 2 → R)) :
   rw [ι_linearMatrixEquiv_π, ι_linearMatrixEquiv_π]
   exact pullback_map_linearFormEquiv_comp R A (B j i)
 
+variable {I J} (B : Matrix J I (Fin 2 → R))
+    {M : (projectiveLine R).Modules} (g : (⨁ fun _ : J ↦ 𝒪(R)) ⟶ M)
+    (w : linearMatrixEquiv R I J B ≫ g = 0)
+
+/-- Scalar extension in the given bases. The map to the last term is
+transported along the specified identification, and the entire short
+complex is isomorphic to the pullback. -/
+theorem exists_iso_map_linearMatrixEquiv
+    {N : (projectiveLine A).Modules} (e : (pullback π).obj M ≅ N) :
+    ∃ (g' : (⨁ fun _ : J ↦ 𝒪(A)) ⟶ N)
+      (w' : linearMatrixEquiv A I J (B.map fun v i ↦ algebraMap R A (v i)) ≫ g' = 0),
+      Nonempty (((ShortComplex.mk _ _ w).map (pullback π)) ≅ ShortComplex.mk _ _ w') ∧
+        ((pullback π).mapBiproduct (fun _ : J ↦ 𝒪(R)) ≪≫
+          biproduct.mapIso fun _ ↦ pullbackObjUnitIso π).hom ≫ g' =
+            (pullback π).map g ≫ e.hom := by
+  let a := (pullback π).mapBiproduct (fun _ : I ↦ D(R).dual.obj) ≪≫
+    biproduct.mapIso fun _ ↦ Scheme.Hom.pullbackDualIsoOfIso π D(R) D(A)
+      (pullbackTwistingLineBundleOneIso R A)
+  let b := (pullback π).mapBiproduct (fun _ : J ↦ 𝒪(R)) ≪≫
+    biproduct.mapIso fun _ ↦ pullbackObjUnitIso π
+  let g' := b.inv ≫ (pullback π).map g ≫ e.hom
+  have he : b.hom ≫ g' = (pullback π).map g ≫ e.hom := b.hom_inv_id_assoc _
+  have h := pullback_map_linearMatrixEquiv_comp R A I J B
+  have w' : linearMatrixEquiv A I J (B.map fun v i ↦ algebraMap R A (v i)) ≫ g' = 0 := by
+    rw [← cancel_epi a.hom, ← Category.assoc, ← h, Category.assoc, he,
+      ← Category.assoc, ← Functor.map_comp, w, Functor.map_zero, Limits.zero_comp,
+      Limits.comp_zero]
+  exact ⟨g', w', ⟨ShortComplex.isoMk a b e h.symm he⟩, he⟩
+
 end TauCeti.AlgebraicGeometry.projectiveLine
