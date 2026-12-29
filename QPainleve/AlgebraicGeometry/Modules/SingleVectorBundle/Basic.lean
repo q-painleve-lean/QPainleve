@@ -29,13 +29,13 @@ def isSingleVectorBundle (X : Scheme.{u}) [HasDerivedCategory.{v} X.Modules]
 
 variable (K : DerivedCategory X.Modules) (n : ℤ) (r : ℕ)
 
-theorem isSingleVectorBundle_iff_exists_iso :
+theorem _root_.DerivedCategory.isSingleVectorBundle_iff_exists_iso :
     isSingleVectorBundle X n r K ↔
       ∃ M, isVectorBundleOfRank X r M ∧ Nonempty (K ≅ (singleFunctor X.Modules n).obj M) :=
   Iff.rfl
 
 /-- Only the cohomology in degree `n` can survive, and it must have the prescribed rank. -/
-theorem isSingleVectorBundle_iff :
+theorem _root_.DerivedCategory.isSingleVectorBundle_iff :
     isSingleVectorBundle X n r K ↔
       (∀ i : ℤ, i ≠ n → IsZero ((homologyFunctor X.Modules i).obj K)) ∧
         isVectorBundleOfRank X r ((homologyFunctor X.Modules n).obj K) :=
@@ -55,7 +55,7 @@ instance : (isSingleVectorBundle X n r).IsClosedUnderIsomorphisms where
     ((singleFunctor X.Modules n).preimageIso e).symm hN, fun h ↦ ⟨M, h, ⟨Iso.refl _⟩⟩⟩
 
 /-- In rank one the coefficient module is a line on the original scheme. -/
-theorem isSingleVectorBundle_one_iff :
+theorem _root_.DerivedCategory.isSingleVectorBundle_one_iff :
     isSingleVectorBundle X n 1 K ↔
       ∃ L : InvertibleSheaf X, Nonempty (K ≅ (singleFunctor X.Modules n).obj L.obj) := by
   rw [isSingleVectorBundle_iff_exists_iso, isVectorBundleOfRank_one]
@@ -72,7 +72,8 @@ theorem isSingleVectorBundle.isPerfect {n : ℤ} {r : ℕ} {K : DerivedCategory 
 variable [HasDerivedCategory.{w} Y.Modules]
 
 /-- Restriction is computed on the individual cohomology sheaves. -/
-theorem isSingleVectorBundle_derivedRestrict_iff (j : Y ⟶ X) [IsOpenImmersion j] :
+theorem _root_.DerivedCategory.isSingleVectorBundle_derivedRestrict_iff
+    (j : Y ⟶ X) [IsOpenImmersion j] :
     isSingleVectorBundle Y n r (j.derivedRestrict.obj K) ↔
       (∀ i : ℤ, i ≠ n → IsZero (((homologyFunctor X.Modules i).obj K).restrict j)) ∧
         isVectorBundleOfRank Y r (((homologyFunctor X.Modules n).obj K).restrict j) := by
@@ -100,7 +101,7 @@ theorem isSingleVectorBundle.derivedRestrict {n : ℤ} {r : ℕ} {K : DerivedCat
     (hK.mapDerivedCategory_pullback j)
 
 /-- Concentration and rank descend without a chosen bundle or descent datum. -/
-theorem isSingleVectorBundle_iff_of_iSup_eq_top {ι : Type*}
+theorem _root_.DerivedCategory.isSingleVectorBundle_iff_of_iSup_eq_top {ι : Type*}
     (U : ι → X.Opens) (hU : iSup U = ⊤)
     [∀ i, HasDerivedCategory.{w} (U i).toScheme.Modules] :
     isSingleVectorBundle X n r K ↔ ∀ i,

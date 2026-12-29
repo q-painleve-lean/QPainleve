@@ -16,7 +16,9 @@ open TauCeti.AlgebraicGeometry
 
 universe u v w
 
-namespace AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
+
+namespace DerivedCategory
 
 variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
 
@@ -115,4 +117,4 @@ theorem le_singleVectorBundleLocus_iff (U : X.Opens) [HasDerivedCategory.{w} U.t
   rw [← range_subset_singleVectorBundleLocus_iff, U.range_ι]
   rfl
 
-end AlgebraicGeometry.Scheme.Modules
+end DerivedCategory

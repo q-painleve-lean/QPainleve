@@ -17,7 +17,9 @@ open TauCeti TauCeti.AlgebraicGeometry TauCeti.DerivedDeRham
 
 universe u v w
 
-namespace AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
+
+namespace DerivedCategory
 
 variable {R : CommRingCat.{u}} [HasDerivedCategory.{v} (ModuleCat.{u} R)]
     [HasDerivedCategory.{w} (Spec R).Modules] (K : DerivedCategory (ModuleCat.{u} R))
@@ -67,4 +69,4 @@ theorem singleVectorBundleLocus_mapDerivedCategory_tilde
   rw [← hU.range_fromSpec, range_subset_singleVectorBundleLocus_iff,
     isSingleVectorBundle_derivedRestrict_tilde_iff K hK]
 
-end AlgebraicGeometry.Scheme.Modules
+end DerivedCategory

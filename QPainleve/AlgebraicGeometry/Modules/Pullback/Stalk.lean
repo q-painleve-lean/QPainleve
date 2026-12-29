@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public noncomputable section
 
 open CategoryTheory
+open scoped TensorProduct
 
 universe u
 
@@ -33,5 +34,25 @@ def pullbackCompLinearStalkIso :
   intro m
   exact TauCeti.SheafOfModules.pullbackStalkEquiv_naturality_apply
     f.toRingCatSheafHom M y g 1 m
+
+/-- The inverse comparison sends pure tensors to the pullback stalk equivalence. -/
+@[simp↓] theorem pullbackCompLinearStalkIso_inv_app_tmul (M : X.Modules)
+    (s : Y.presheaf.stalk y) (m : M.presheaf.stalk (f y)) :
+    letI := (f.stalkMap y).hom.toAlgebra
+    letI := stalkModule M (f y)
+    (pullbackCompLinearStalkIso f y).inv.app M (s ⊗ₜ[X.presheaf.stalk (f y)] m) =
+      letI : Algebra (X.presheaf.stalk (f y)) ↑(TopCat.Presheaf.stalk Y.sheaf.obj y) :=
+        TauCeti.SheafOfModules.stalkAlgebra f.toRingCatSheafHom y
+      TauCeti.SheafOfModules.pullbackStalkEquiv f.toRingCatSheafHom M y
+        (s ⊗ₜ[X.presheaf.stalk (f y)] m) := by
+  unfold pullbackCompLinearStalkIso
+  generalize_proofs h
+  revert h
+  generalize e : f.stalkMap y = φ
+  have he := (f.ringStalkMap_toRingCatSheafHom y).trans e
+  clear e
+  subst φ
+  intro
+  rfl
 
 end AlgebraicGeometry.Scheme.Modules

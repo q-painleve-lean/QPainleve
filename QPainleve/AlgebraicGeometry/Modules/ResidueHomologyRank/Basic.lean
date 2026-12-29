@@ -19,7 +19,9 @@ open TauCeti TauCeti.AlgebraicGeometry
 
 universe u v w
 
-namespace AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
+
+namespace DerivedCategory
 
 variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
     {K : DerivedCategory X.Modules}
@@ -82,4 +84,4 @@ theorem residueHomologyRank_eq_of_iso {L : DerivedCategory X.Modules}
     ((NatIso.mapDerivedCategory (restrictFunctorIsoPullback j)).app K) y n).trans
       (residueHomologyRank_mapDerivedCategory_pullback j y n)
 
-end AlgebraicGeometry.Scheme.Modules
+end DerivedCategory
