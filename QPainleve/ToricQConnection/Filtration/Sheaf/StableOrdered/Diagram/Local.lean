@@ -42,7 +42,7 @@ variable (K : Precoverage B) [K.HasPullbacks] [K.IsStableUnderComposition]
 /-- On any test site whose covers give flat fppf covering families,
 stability defines a local essential image. Only the vertices of the
 test diagram enter the grade and eigenvalue assumptions. -/
-theorem stableToOrdered_isLocal
+theorem isLocal_essImageObjectProperty_whiskerLeft_stableToOrdered
     (hk : K ≤ Scheme.fppfPrecoverage.comap (F ⋙ S))
     (hu : ∀ X i, ∃ r, IsUnit (E.eigenvalue (F.obj X) i r))
     (hg : ∀ Y (M : E.Fibre w d (F.obj Y)) i k,

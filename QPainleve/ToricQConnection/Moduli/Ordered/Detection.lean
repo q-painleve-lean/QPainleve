@@ -57,7 +57,7 @@ variable [Fintype (Set.range v)]
 
 /-- Detect all stable ordered conditions for a quasi-coherent labelled
 module on any flat family generating an fppf covering sieve downstairs. -/
-theorem rayDiagram_stable_iff_of_cover (hv : ∀ i, IsPrimitive (v i))
+theorem rayDiagram_stableProperty_iff_of_cover (hv : ∀ i, IsPrimitive (v i))
     {Y : ∫ᶜ Ω} {J : Type*} {T : J → ∫ᶜ Ω} (f : ∀ l, T l ⟶ Y)
     [hflat : ∀ l, Flat (f l).base.left]
     (hf : Sieve.ofArrows _ (fun l ↦ (f l).base.left) ∈ fppfTopology Y.base.left)
@@ -73,14 +73,15 @@ theorem rayDiagram_stable_iff_of_cover (hv : ∀ i, IsPrimitive (v i))
 
 /-- The stable essential image is local on every site of configurations
 whose generating covers are fppf covers on the underlying schemes. -/
-theorem rayDiagram_stable_isLocal (hv : ∀ i, IsPrimitive (v i))
+theorem rayDiagram_isLocal_essImageObjectProperty_whiskerLeft_stableToOrdered
+    (hv : ∀ i, IsPrimitive (v i))
     {C : Type*} [Category* C]
     (F : C ⥤ ∫ᶜ Ω) (K : Precoverage C) [K.HasPullbacks] [K.IsStableUnderComposition]
     [K.IsStableUnderBaseChange] [K.HasIsos]
     (hk : K ≤ fppfPrecoverage.comap (F ⋙ S)) :
     (F.op.toPseudofunctor.whiskerLeft ((D a).stableToOrdered (wt)
       (rk))).essImageObjectProperty.IsLocal K.toGrothendieck :=
-  (D a).stableToOrdered_isLocal (wt) (rk) F K hk
+  (D a).isLocal_essImageObjectProperty_whiskerLeft_stableToOrdered (wt) (rk) F K hk
     (fun X ↦ unit_on_ray k o v d roots s a (F.obj X))
     (fun Y ↦ grade_on_ray k o v d roots s r a hv (F.obj Y))
 

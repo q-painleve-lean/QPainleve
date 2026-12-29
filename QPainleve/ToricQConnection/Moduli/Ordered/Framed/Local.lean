@@ -49,7 +49,8 @@ local notation "η" => framedStableToOrdered k o v d s
 local notation "P" => framedOrdered k o v d s
 
 /-- Inside the ordered groupoid, only the two index conditions remain. -/
-theorem framedStableToOrdered_essImage_iff (U : Over B) (M : (D).Fibre (wt) (rk) ((F).obj U)) :
+@[simp↓] theorem framedStableToOrdered_essImage_iff (U : Over B)
+    (M : (D).Fibre (wt) (rk) ((F).obj U)) :
     (η).essImageObjectProperty.prop ⟨op U⟩ M ↔
       HasLocalDiagonalIndex (filtration M.obj) (s.multiplicity (r)) 1 ∧
         GeometricallyIndexStable M.obj.W (fun ρ ↦ filtration M.obj ρ 0) := by
@@ -62,11 +63,12 @@ theorem framedStableToOrdered_essImage_iff (U : Over B) (M : (D).Fibre (wt) (rk)
 
 /-- Stability is fppf local on the full framed parameter scheme, including
 the root walls. This does not require the ambient problem to be a stack. -/
-theorem framedStableToOrdered_isLocal (hv : ∀ i, IsPrimitive (v i)) :
+theorem isLocal_essImageObjectProperty_framedStableToOrdered (hv : ∀ i, IsPrimitive (v i)) :
     (η).essImageObjectProperty.IsLocal J := by
   rw [fppfTopology, over_toGrothendieck_eq_toGrothendieck_comap_forget,
     over_toGrothendieck_eq_toGrothendieck_comap_forget]
-  refine rayDiagram_stable_isLocal k o v d ∅ s (r) (fun _ ↦ s.first) hv F _ ?_
+  refine rayDiagram_isLocal_essImageObjectProperty_whiskerLeft_stableToOrdered
+    k o v d ∅ s (r) (fun _ ↦ s.first) hv F _ ?_
   rw [← Precoverage.comap_comp]
   exact le_of_eq (by rfl)
 
@@ -74,7 +76,8 @@ theorem framedStableToOrdered_isLocal (hv : ∀ i, IsPrimitive (v i)) :
 the two index conditions are imposed. -/
 theorem framedStable_isStack_of_ordered (hv : ∀ i, IsPrimitive (v i)) [(P).IsStack J] :
     (framedStable k o v d s).IsStack J :=
-  (η).isStack_of_isLocal_essImage J (fullyFaithfulFramedStableToOrdered k o v d s)
-    (framedStableToOrdered_isLocal k o v d s hv)
+  (η).isStack_of_isLocal_essImage J
+    (fun U ↦ (D).fullyFaithfulStableToOrdered (wt) (rk) ((F).obj U))
+    (isLocal_essImageObjectProperty_framedStableToOrdered k o v d s hv)
 
 end QPainleve.ToricQConnection.configurationStack

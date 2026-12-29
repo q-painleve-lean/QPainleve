@@ -44,13 +44,6 @@ abbrev framedOrdered : LocallyDiscrete (Over B)ᵒᵖ ⥤ᵖ Cat.{0, 1} :=
 abbrev framedStableToOrdered : framedStable k o v d s ⟶ framedOrdered k o v d s :=
   (F).op.toPseudofunctor.whiskerLeft ((D).stableToOrdered (wt) (rk))
 
-local notation "η" => framedStableToOrdered k o v d s
-
-/-- Stability does not restrict isomorphisms between stable families. -/
-def fullyFaithfulFramedStableToOrdered (U : Over B) :
-    ((η).app ⟨op U⟩).toFunctor.FullyFaithful :=
-  (D).fullyFaithfulStableToOrdered (wt) (rk) ((F).obj U)
-
 instance framedOrdered_isGroupoid (U : LocallyDiscrete (Over B)ᵒᵖ) :
     IsGroupoid ((framedOrdered k o v d s).obj U) :=
   inferInstanceAs (IsGroupoid ((orderedOver k o v d ∅ s (r)).obj ⟨op ((F).obj U.as.unop)⟩))

@@ -53,6 +53,11 @@ theorem rayDiagram_grade_rank (X : ∫ᶜ Ω) (M : (D a).Fibre (wt) (rk) X)
     fppfTopology_le_fpqcTopology zariskiTopology_le_fppfTopology
     (normalPeriod k o v d roots X.fiber) P (v := fun ρ : Set.range v ↦ ρ.val)
     (b := (D a).sectionMap X) (t := (D a).eigenvalue X) (d := rk) ⟨M.obj, ?_⟩ ρ hv m
-  exact (isOrdered_congr_image (rayDiagram_imageSubobject_j k o v d roots s a X)).mp M.property
+  refine (isOrdered_congr_image (k := (D a).j X) ?_).mp M.property
+  intro z
+  rw [rayDiagram_j]
+  let e := eqToIso (rayDiagram_L k o v d roots s a X z)
+  exact @Limits.imageSubobject_iso_comp X.base.left.Modules _ _ _ _ _ e.hom e.isIso_hom
+    (inclusion k o v d roots X z) (Limits.HasImages.has_image _)
 
 end QPainleve.ToricQConnection.configurationStack

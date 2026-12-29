@@ -37,7 +37,7 @@ def fullyFaithfulStableToOrdered (Y : C) :
 
 /-- Membership in the essential image is intrinsic, including for objects
 presented by isomorphic labelled diagrams. -/
-theorem stableToOrdered_essImage_iff (Y : C) (M : E.Fibre w d Y) :
+@[simp↓] theorem stableToOrdered_essImage_iff (Y : C) (M : E.Fibre w d Y) :
     (η).essImageObjectProperty.prop ⟨op Y⟩ M ↔
       (E.stableProperty w d).prop ⟨op Y⟩ M.obj := by
   rw [Pseudofunctor.StrongTrans.essImageObjectProperty_prop,

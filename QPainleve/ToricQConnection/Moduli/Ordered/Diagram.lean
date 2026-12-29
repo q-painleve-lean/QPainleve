@@ -75,13 +75,6 @@ variable (X : ∫ᶜ (configurationStack k o v d roots))
   simp [rayDiagram]
   rfl
 
-/-- The subobject of each homogeneous generator is the original weight
-image, independently of the choices of references. -/
-@[simp↓] theorem rayDiagram_imageSubobject_j (m : Module.Dual ℤ N) :
-    Limits.imageSubobject ((D a).j X m) =
-      @Limits.imageSubobject X.base.left.Modules _ _ _ (inclusion k o v d roots X m)
-        (Limits.HasImages.has_image _) := by rfl
-
 @[simp] theorem rayDiagram_sectionMap (ρ : Set.range v) :
     (D a).sectionMap X ρ = 𝒞 X (a X ρ).val := by rfl
 
@@ -90,7 +83,7 @@ image, independently of the choices of references. -/
 
 /-- The eigenvalue at every occurrence is a unit, whether or not its
 label is chosen as reference on the ray. -/
-theorem rayDiagram_eigenvalue_isUnit (ρ : Set.range v)
+@[simp↓] theorem rayDiagram_eigenvalue_isUnit (ρ : Set.range v)
     (l : Fin (occCount v ρ.val)) : IsUnit ((D a).eigenvalue X ρ l) := by
   rw [rayDiagram_eigenvalue, rayScalar_eq_relativeUnit]
   exact Units.isUnit _
@@ -98,8 +91,7 @@ theorem rayDiagram_eigenvalue_isUnit (ρ : Set.range v)
 /-- The subobject of each weight is independent of every reference. -/
 theorem rayDiagram_image (b : (∫ᶜ (configurationStack k o v d roots)) →
     ∀ ρ : Set.range v, {i // v i = ρ.val}) (m : Module.Dual ℤ N) :
-    Limits.imageSubobject ((D a).j X m) = Limits.imageSubobject ((D b).j X m) := by
-  rw [rayDiagram_imageSubobject_j, rayDiagram_imageSubobject_j]
+    Limits.imageSubobject ((D a).j X m) = Limits.imageSubobject ((D b).j X m) := by rfl
 
 /-- With any references, membership is equivalent to the equations
 of the full boundary lines, independent of all normalizations. -/
