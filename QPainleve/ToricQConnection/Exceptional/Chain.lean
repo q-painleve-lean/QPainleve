@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Eigenspace.RoundTrip
+import Mathlib.LinearAlgebra.Eigenspace.Zero
 import TauCeti.Algebra.BigOperators.Fin
 import TauCeti.LinearAlgebra.Exact
 
@@ -62,6 +63,16 @@ namespace BoundaryChain
 
 variable {t V} (D : BoundaryChain t V)
 
+/-- The forward arrow intertwines the vertex coordinates. -/
+theorem coordinate_comp_forward (i : Fin n) :
+    D.coordinate i.castSucc ∘ₗ D.forward i = D.forward i ∘ₗ D.coordinate i.succ :=
+  (D.forward i).comp_eq_of_roundTrips (D.backward i) (D.source i) (D.target i)
+
+/-- The backward arrow intertwines the vertex coordinates. -/
+theorem coordinate_comp_backward (i : Fin n) :
+    D.coordinate i.succ ∘ₗ D.backward i = D.backward i ∘ₗ D.coordinate i.castSucc :=
+  (D.backward i).comp_eq_of_roundTrips (D.forward i) (D.target i) (D.source i)
+
 /-- Finite kernels suffice to propagate finiteness outward from the base. -/
 theorem finite_vertex [IsNoetherianRing K] [Module.Finite K (V 0)]
     (hk : ∀ i, Module.Finite K (ker (D.forward i))) (j : Fin (n + 1)) :
@@ -102,13 +113,15 @@ theorem forall_index_eq_zero_iff [Subsingleton (V 0)]
     rw [index_eq_of_finiteDimensional, finrank_zero_of_subsingleton, finrank_zero_of_subsingleton,
       sub_self]
 
-/-- Number of copies carried by the generalized eigenspace immediately
-before this edge in the traversal from the base. -/
-noncomputable def copies (i : Fin n) : ℕ :=
-  finrank K ((D.coordinate i.castSucc).maxGenEigenspace (t i))
+/-- Multiplicity of the edge label in the characteristic polynomial immediately
+before the edge in the traversal from the base. -/
+noncomputable def copies (i : Fin n) [Module.Finite K (V i.castSucc)] : ℕ :=
+  (D.coordinate i.castSucc).charpoly.rootMultiplicity (t i)
 
-theorem copies_def (i : Fin n) :
-    D.copies i = finrank K ((D.coordinate i.castSucc).maxGenEigenspace (t i)) := by rfl
+/-- The multiplicity equals the dimension of the maximal generalized eigenspace. -/
+theorem copies_def (i : Fin n) [Module.Finite K (V i.castSucc)] :
+    D.copies i = finrank K ((D.coordinate i.castSucc).maxGenEigenspace (t i)) := by
+  rw [copies, finrank_maxGenEigenspace_eq]
 
 variable {G : Type*} [AddCommGroup G] (E : Fin n → G)
 
@@ -166,7 +179,7 @@ private theorem balance_step (i : Fin n) :
       (D.source i) (D.target i) (t i)
     rw [ite_eq_left rfl] at hr
     rw [previous_succ, ite_eq_left rfl, ← hr, sub_smul, natCast_zsmul, natCast_zsmul,
-      smul_sub, copies]
+      smul_sub, copies_def]
     abel
   · intro a _ ha
     have hr := sub_finrank_maxGenEigenspace_of_roundTrips (D.forward i) (D.backward i)
@@ -185,6 +198,7 @@ theorem exists_consecutive_decomposition [Subsingleton (V 0)] [Subsingleton (V (
       ConsecutiveCenters t l i ∧ previous E t i.castSucc (t i) = E l := by
     by_cases h : D.copies i = 0
     · exact ⟨i, fun hn ↦ (hn h).elim⟩
+    rw [copies_def] at h
     obtain ⟨l, hl, he, hp, hn⟩ := D.previous_of_nonzero E (t i) i.castSucc h
     exact ⟨l, fun _ ↦ ⟨⟨Fin.castSucc_lt_castSucc_iff.mp hl, he, fun k hk hk' ↦
       hn k hk (Fin.castSucc_lt_castSucc_iff.mpr hk')⟩, hp⟩⟩

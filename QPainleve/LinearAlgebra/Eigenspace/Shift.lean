@@ -17,10 +17,10 @@ namespace Module.End
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 /-- Subtracting a scalar translates the generalized eigenvalue by the same amount. -/
-@[simp] theorem genEigenspace_sub_smul_id (A : End R M) (a b : R) (k : ℕ∞) :
-    (A - a • 1).genEigenspace (b - a) k = A.genEigenspace b k := by
+@[simp] theorem genEigenspace_sub_smul_id (A : End R M) (a c : R) (k : ℕ∞) :
+    (A - a • 1).genEigenspace c k = A.genEigenspace (c + a) k := by
   ext x
-  rw [mem_genEigenspace, mem_genEigenspace, sub_smul, sub_sub_eq_add_sub, sub_add_cancel]
+  rw [mem_genEigenspace, mem_genEigenspace, add_comm c a, add_smul, sub_add_eq_sub_sub]
 
 open Polynomial in
 /-- Generalized eigenspaces for eigenvalues differing by a unit are disjoint

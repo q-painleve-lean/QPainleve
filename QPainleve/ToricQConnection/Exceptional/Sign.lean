@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Order
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.ToricQConnection.Exceptional.Chain
 
 /-!

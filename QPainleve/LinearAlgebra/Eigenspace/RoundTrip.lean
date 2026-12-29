@@ -27,6 +27,17 @@ open Module Polynomial
 
 namespace LinearMap
 
+/-- Each arrow intertwines the two operators when the round trips factor
+their shifts by the same scalar. This also applies at the shifting eigenvalue. -/
+theorem comp_eq_of_roundTrips
+    {K M N : Type*} [CommRing K] [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
+    (f : M →ₗ[K] N) (g : N →ₗ[K] M) {A : End K M} {B : End K N} {a : K}
+    (hM : g ∘ₗ f = A - a • 1) (hN : f ∘ₗ g = B - a • 1) :
+    B ∘ₗ f = f ∘ₗ A := by
+  rw [← sub_add_cancel B (a • 1), ← sub_add_cancel A (a • 1), ← hN, ← hM]
+  ext x
+  simp
+
 variable {K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
 
 /-- For opposite arrows factoring the two shifts by the same scalar, the
@@ -44,8 +55,8 @@ theorem sub_finrank_maxGenEigenspace_of_roundTrips [Module.Finite K M] [Module.F
     mul_ite, mul_one, mul_zero] at he
   rw [count_roots, count_roots, ← finrank_maxGenEigenspace_eq,
     ← finrank_maxGenEigenspace_eq, hM, hN, End.maxGenEigenspace, End.maxGenEigenspace] at he
-  rw [index_eq_of_finiteDimensional, End.maxGenEigenspace, End.maxGenEigenspace,
-    ← End.genEigenspace_sub_smul_id A a, ← End.genEigenspace_sub_smul_id B a]
+  rw [End.genEigenspace_sub_smul_id, End.genEigenspace_sub_smul_id, sub_add_cancel] at he
+  rw [index_eq_of_finiteDimensional, End.maxGenEigenspace, End.maxGenEigenspace]
   by_cases h : b = a <;> simp [sub_eq_zero, h] at he ⊢ <;> omega
 
 /-- If the difference from the edge label is a unit, the forward arrow
@@ -60,13 +71,14 @@ theorem bijOn_genEigenspace_of_roundTrips
     rw [End.genEigenspace_one, ← hM]
     exact ker_le_ker_comp f g
   have hi := disjoint_ker_iff_injOn.mp hd
-  rw [← End.genEigenspace_sub_smul_id A a, ← hM] at hi ⊢
-  rw [← End.genEigenspace_sub_smul_id B a, ← hN]
-  refine ⟨End.mapsTo_genEigenspace_of_comp f (comp_assoc f g f) (b - a) k, hi, ?_⟩
+  refine ⟨End.mapsTo_genEigenspace_of_comp f (f.comp_eq_of_roundTrips g hM hN) b k, hi, ?_⟩
+  have hB : B.genEigenspace b k = End.genEigenspace (f ∘ₗ g) (b - a) k := by simp [hN]
   intro y hy
+  rw [hB] at hy
   obtain ⟨z, hz, he⟩ := End.surjOn_pow_genEigenspace_of_isUnit
     (f := f ∘ₗ g) hu k 1 hy
-  exact ⟨g z, End.mapsTo_genEigenspace_of_comp g (comp_assoc g f g) (b - a) k hz,
+  rw [← hB] at hz
+  exact ⟨g z, End.mapsTo_genEigenspace_of_comp g (g.comp_eq_of_roundTrips f hN hM) b k hz,
     by simpa using he⟩
 
 end LinearMap

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
+public import QPainleve.AlgebraicGeometry.Blowup.Boundary
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Effective.LineBundleClass
 import QPainleve.AlgebraicGeometry.CartierDivisor.Comparison
 
