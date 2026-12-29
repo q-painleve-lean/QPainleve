@@ -62,28 +62,27 @@ theorem underlyingDatum_hom {X : Over B} (r : X ⟶ Y)
   let Z (i : J) : QuasicoherentSheaf (T i).left := ⟨(D.obj i).obj.W.X, hq i⟩
   let e (i : J) : (isQuasicoherent.ι.app (O (T i).left)).toFunctor.obj (Z i) ≅ E.obj i :=
     eqToIso (underlyingSheaves_obj.{u, v, w} P (D.obj i)).symm
-  have ht := isQuasicoherent.ι.mapPullHom_liftDescentData_hom _
+  have ht := isQuasicoherent.ι.map_liftDescentData_hom _
     (fun X ↦ (isQuasicoherent.prop (O X)).fullyFaithfulι) E (M := Z) e r.left
       p.left q.left (congrArg Over.Hom.left hp) (congrArg Over.Hom.left hq')
-  erw [Pseudofunctor.StrongTrans.mapPullHom_def, show
-      (isQuasicoherent.ι.naturality p.left.op.toLoc).inv.toNatTrans.app (Z i) = 𝟙 _ from rfl,
-    show (isQuasicoherent.ι.naturality q.left.op.toLoc).hom.toNatTrans.app (Z j) = 𝟙 _ from rfl,
+  erw [Pseudofunctor.StrongTrans.targetOverlapIso_hom,
+    Pseudofunctor.StrongTrans.naturalityObjIso_hom, Pseudofunctor.StrongTrans.naturalityObjIso_inv,
+    show (isQuasicoherent.ι.naturality p.left.op.toLoc).hom.toNatTrans.app (Z i) = 𝟙 _ from rfl,
+    show (isQuasicoherent.ι.naturality q.left.op.toLoc).inv.toNatTrans.app (Z j) = 𝟙 _ from rfl,
     Category.id_comp, Category.comp_id] at ht
   refine ht.trans ?_
-  apply (cancel_mono ((modulesPseudofunctor.map q.left.op.toLoc).toFunctor.map (e j).hom)).mp
-  erw [Pseudofunctor.StrongTrans.liftDescentDataHom_comp]
   have h := underlyingSheaves_mapPullHom.{u, v, w} P (D.hom r p q hp hq')
   have hh := hom_eq_hom_homMk L r p q hp hq'
   dsimp only [E, e]
-  erw [overFunctor_obj_hom, ← hh, eqToIso.hom, eqToIso.hom]
+  erw [overFunctor_obj_hom, ← hh, eqToIso.hom, eqToIso.inv]
   dsimp only [L]
   apply (cancel_epi ((pullback p.left).mapIso (eqToIso
     (underlyingSheaves_obj.{u, v, w} P (D.obj i)))).hom).mp
   erw [CategoryTheory.Functor.mapIso_hom, eqToIso.hom]
   erw [← Category.assoc, ← CategoryTheory.Functor.map_comp, eqToHom_trans,
     eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp,
-    ← Category.assoc, ← h, Category.assoc, ← CategoryTheory.Functor.map_comp, eqToHom_trans,
-    eqToHom_refl, CategoryTheory.Functor.map_id, Category.comp_id]
+    ← h]
+  rfl
 
 open MonoidalCategory
 

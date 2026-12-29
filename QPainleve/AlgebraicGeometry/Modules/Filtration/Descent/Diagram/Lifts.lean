@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Diagram.Transition
 import QPainleve.CategoryTheory.Bicategory.MonoidFamily.Labelled.Full.Descent
-import QPainleve.AlgebraicGeometry.Modules.Descent.Canonical
 
 /-! # Lifting a realization to labelled descent data -/
 
@@ -50,7 +49,9 @@ theorem nonempty_iso_of_lifts (M : P.Obj (O Y)) (hM : M.obj.W.X.IsQuasicoherent)
     (show CommSq p.left q.left (f i).left (f j).left from ⟨congrArg Over.Hom.left hq'.symm⟩) e
   unfold descentTransition at hh
   erw [underlyingDatum_hom.{u, v, w} f P D hq _ p q rfl hq'] at hh
-  erw [ht, ht, over_toDescentData_obj_hom f M.obj.W.X _ p q rfl hq',
+  erw [ht, ht, modulesPseudofunctor_toDescentData_obj_hom (fun l ↦ (f l).left)
+    (i := i) (j := j) (a := p.left) (b := q.left) (p ≫ f i).left
+    (congrArg Over.Hom.left (rfl : p ≫ f i = p ≫ f i)) (congrArg Over.Hom.left hq') M.obj.W.X,
     CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp, Category.assoc, hh]
   have hi := underlyingDatum_obj.{u, v, w} f P D hq i
   have hc : (pullback p.left).map (eqToHom hi.symm) ≫

@@ -114,19 +114,6 @@ instance algebraAtMap_isMonHom (f : X ⟶ Y) :
     IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
   (algebraAtMap A f).isMonHom_hom
 
-/-- Composition of scalar comparisons agrees with pullback along any
-representative of the composite after the canonical identifications. -/
-theorem algebraAtMap_comp {W U : C} (a : X ⟶ U) (b : U ⟶ W)
-    (c : X ⟶ W) (e : a ≫ b = c) :
-    (algebraAtMap A a).hom ≫ (pullback (S.map a)).map (algebraAtMap A b).hom =
-    (algebraAtMap A c).hom ≫
-      (pullbackCongr ((S.map_comp a b).symm.trans (congrArg S.map e))).inv.app
-      (algebraAt A W).X ≫ (pullbackComp (S.map a) (S.map b)).inv.app (algebraAt A W).X := by
-  subst c
-  exact (A.map_comp b.op.toLoc a.op.toLoc).symm.trans (congrArg
-    (fun t ↦ (algebraAtMap A (a ≫ b)).hom ≫ t)
-    (overDiagram_mapComp_hom_app S a b (algebraAt A W).X))
-
 end
 
 end AlgebraicGeometry.Scheme.Modules

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Diagram.Actions
-public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Restriction
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Property
 
 /-! # Realization of labelled descent data on a flat cover -/
 
@@ -32,50 +32,46 @@ variable (D : P.fullsubcategory.DescentData f)
 
 open CategoryTheory.Mod (Labelled)
 
-/-- Realize a compatible family before imposing the global condition. -/
-theorem exists_ambient_lifts
-    (ha : ∀ i, IsIso (algebraAtMap A (f i)).hom)
-    (he : ∀ i j, Epi (algebraAtMap A (coverOverlap f i j).val.1).hom)
-    [hflat : ∀ i, Flat (f i).left]
-    (hf : Sieve.ofArrows _ (fun i ↦ (f i).left) ∈ Scheme.fpqcTopology Y.left)
-    (hs : ∀ i l k, (Subobject.underlying.obj ((D.obj i).obj.step l k)).IsQuasicoherent) :
-    ∃ (M : QuasicoherentSheaf Y.left)
-      (e : (qcohPseudofunctor.toDescentData (fun i ↦ (f i).left)).obj M ≅
-        underlyingDatum.{u, v, w} f P D hq)
-      (X : Labelled.OnObject I G (algebraAt A Y).X (M.obj : Y.left.Modules))
-      (t : ∀ i, (D.obj i).obj ⟶ (A.labelledMap I G (f i).op.toLoc).obj X.labelled),
-        ∀ i, (t i).iso.hom.hom =
-          eqToHom (underlyingDatum_obj.{u, v, w} f P D hq i).symm ≫
-            (qcohPullbackIsoOfToDescentDataIso e i).inv := by
-  let Δ := underlyingDatum.{u, v, w} f P D hq
-  let F := qcohPseudofunctor.toDescentData (fun i ↦ (f i).left)
-  have := Pseudofunctor.isEquivalence_toDescentData qcohPseudofunctor _ hf
-  let M := F.objPreimage Δ
-  let e : F.obj M ≅ Δ := F.objObjPreimageIso Δ
-  let a (i : J) : (algebraAt A (T i)).X ⟶ (pullback (f i).left).obj (algebraAt A Y).X :=
-    (algebraAtMap A (f i)).hom
-  let Z := localStructures.{u, v, w} f P D hq
-  have hZ (i : J) (l : I) (k : G) : (Subobject.underlying.obj ((Z i).2 l k)).IsQuasicoherent := by
-    unfold Z
-    rw [localStructures_step]
-    exact (SheafOfModules.isQuasicoherent (T i).left.ringCatSheaf).prop_of_iso
-      (Subobject.mapIsoToOrderIsoObjIso _ _) (hs i l k)
-  have H := @hasDescentStructure_iff_existsUnique Y.left J (fun i ↦ (T i).left)
-    (fun i ↦ (f i).left) I G (algebraAt A Y).X (algebraAt A Y).mon
-    (fun i ↦ (algebraAt A (T i)).X) (fun i ↦ (algebraAt A (T i)).mon)
-    a (fun i ↦ algebraAtMap_isMonHom A (f i)) Δ M e Z ha hf hflat hZ
-  obtain ⟨X, ⟨_, hX⟩, _⟩ := H.mp (localStructures_descent.{u, v, w} f P D hq ha he)
-  have Ht := @eq_restrictDescentStructure_iff_mapLabelled Y.left J (fun i ↦ (T i).left)
-    (fun i ↦ (f i).left) I G (algebraAt A Y).X (algebraAt A Y).mon
-    (fun i ↦ (algebraAt A (T i)).X) (fun i ↦ (algebraAt A (T i)).mon)
-    a (fun i ↦ algebraAtMap_isMonHom A (f i)) Δ M e X Z
-  choose t ht using fun i ↦ (Ht.mp hX i).exists
-  refine ⟨M, e, X, fun i ↦ eqToHom (localStructures_labelled.{u, v, w} f P D hq i).symm ≫ t i,
-    fun i ↦ ?_⟩
-  let V := Mod.Labelled.forget (I := I) (G := G) ⋙ Mod.forget (algebraAt A (T i)).X
-  change V.map (eqToHom _ ≫ t i) = _
+/-- Obtain effective lifts in the full subcategories,
+identifying their sources with the components of a slice descent datum. -/
+private theorem effective_lifts {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{u}}
+    {f : ∀ i, T i ⟶ Y} {I G : Type*} {A : Y.Modules} [MonObj A]
+    {B : ∀ i, (T i).Modules} [∀ i, MonObj (B i)]
+    (a : ∀ i, B i ⟶ (pullback (f i)).obj A) [∀ i, IsMonHom (a i)]
+    {Δ : qcohPseudofunctor.DescentData f} [∀ i, IsIso (a i)] [∀ i, Flat (f i)]
+    (hf : Sieve.ofArrows T f ∈ Scheme.fpqcTopology Y)
+    (P : ObjectProperty (Labelled I G A)) (Q : ∀ i, ObjectProperty (Labelled I G (B i)))
+    [∀ i, (Q i).IsClosedUnderIsomorphisms]
+    (pres : ∀ i (M : P.FullSubcategory), Q i
+      (((pullback (f i)).mapLabelled ⋙ Labelled.restrict (a i)).obj M.obj))
+    (Z : LocalStructures I G B Δ)
+    (W : ∀ i, (Q i).FullSubcategory) (hW : ∀ i, (Z i).labelled = (W i).obj)
+    (hs : ∀ i l k, ((W i).obj.step l k : (T i).Modules).IsQuasicoherent)
+    (h : HasDescentStructure a Z)
+    (detect : ∀ M : Labelled I G A, M.W.X.IsQuasicoherent →
+      (∀ i, Q i (((pullback (f i)).mapLabelled ⋙ Labelled.restrict (a i)).obj M)) → P M) :
+    ∃ (M : P.FullSubcategory) (hM : M.obj.W.X.IsQuasicoherent)
+      (e : (qcohPseudofunctor.toDescentData f).obj ⟨M.obj.W.X, hM⟩ ≅ Δ)
+      (t : ∀ i, W i ⟶ ((Q i).lift (P.ι ⋙
+        ((pullback (f i)).mapLabelled ⋙ Labelled.restrict (a i))) (pres i)).obj M),
+        ∀ i, (t i).hom.iso.hom.hom = eqToHom (congrArg (fun N ↦ N.W.X) (hW i)).symm ≫
+          (qcohPullbackIsoOfToDescentDataIso e i).inv := by
+  have hs' (i : J) : ∀ l k, ((Z i).2 l k : (T i).Modules).IsQuasicoherent := by
+    change ∀ l k, ((Z i).labelled.step l k : (T i).Modules).IsQuasicoherent
+    rw [hW i]
+    exact hs i
+  obtain ⟨M, e, X, ⟨hP, t⟩, _⟩ :=
+    HasDescentStructure.effective_of_property a hf P Q pres Z
+      (fun i ↦ (hW i).symm ▸ (W i).property) hs' h
+      (fun M e X hX ↦ detect X.labelled M.property
+        ((forall_mapLabelled_iff_restrictDescentStructure a e X Q).mpr hX))
+  choose t ht using fun i ↦ (t i).exists
+  refine ⟨⟨X.labelled, hP⟩, M.property, e,
+    fun i ↦ ObjectProperty.homMk (eqToHom (hW i).symm ≫ (t i).hom), fun i ↦ ?_⟩
+  let V := Mod.Labelled.forget (I := I) (G := G) ⋙ Mod.forget (B i)
+  change V.map (eqToHom _ ≫ (t i).hom) = _
   erw [V.map_comp, eqToHom_map]
-  exact congrArg (eqToHom (underlyingDatum_obj.{u, v, w} f P D hq i).symm ≫ ·) (ht i)
+  exact congrArg (eqToHom (congrArg (fun N ↦ N.W.X) (hW i)).symm ≫ ·) (ht i)
 
 variable [P.IsClosedUnderIsomorphisms]
 
@@ -97,11 +93,19 @@ theorem exists_labelled_lifts
         ∀ i, (t i).hom.iso.hom.hom =
           eqToHom (underlyingDatum_obj.{u, v, w} f P D hq i).symm ≫
             (qcohPullbackIsoOfToDescentDataIso e i).inv := by
-  obtain ⟨M, e, X, t, ht⟩ := exists_ambient_lifts.{u, v, w} f P D hq ha he hf hs
-  have hP : P.prop (O Y) X.labelled := by
-    refine detect X.labelled M.property fun i ↦ ?_
-    let g := (@Groupoid.isoEquivHom (Labelled I G (algebraAt A (T i)).X) _ _ _).symm (t i)
-    exact (P.prop (O (T i))).prop_of_iso g (D.obj i).property
-  exact ⟨⟨X.labelled, hP⟩, M.property, e, fun i ↦ ObjectProperty.homMk (t i), ht⟩
+  let Z := localStructures.{u, v, w} f P D hq
+  let Q (i : J) : ObjectProperty (Labelled I G (algebraAt A (T i)).X) := P.prop (O (T i))
+  let a (i : J) : (algebraAt A (T i)).X ⟶ (pullback (f i).left).obj (algebraAt A Y).X :=
+    (algebraAtMap A (f i)).hom
+  have pres (i : J) (M : P.Obj (O Y)) :=
+    P.map_obj M.property (f i).op.toLoc
+  let Δ := underlyingDatum.{u, v, w} f P D hq
+  exact @effective_lifts Y.left J (fun i ↦ (T i).left)
+    (fun i ↦ (f i).left) I G (algebraAt A Y).X (algebraAt A Y).mon
+    (fun i ↦ (algebraAt A (T i)).X) (fun i ↦ (algebraAt A (T i)).mon)
+    a (fun i ↦ algebraAtMap_isMonHom A (f i)) Δ ha hflat hf (P.prop (O Y)) Q
+    (fun i ↦ inferInstanceAs (P.prop (O (T i))).IsClosedUnderIsomorphisms)
+    pres Z D.obj (localStructures_labelled.{u, v, w} f P D hq)
+    hs (localStructures_descent.{u, v, w} f P D hq ha he) detect
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
