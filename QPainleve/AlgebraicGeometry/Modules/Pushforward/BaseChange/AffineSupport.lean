@@ -22,6 +22,26 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X Y S X' S' : Scheme.{u}}
     {f : X ⟶ S} {f' : X' ⟶ S'} {q : X' ⟶ X} {g : S' ⟶ S}
 
+section
+
+variable (M : X.Modules) [M.IsQuasicoherent] {Z W : Scheme.{u}} {p : Y ⟶ X}
+    {i : Z ⟶ X} [IsClosedImmersion i] {a : W ⟶ Z} {b : W ⟶ Y} (K : IsPullback a b i p)
+    {N : Z.Modules} (e : M ≅ (pushforward i).obj N)
+
+/-- A closed model pulls back to a model on every cartesian square.
+Quasi-coherence need only be known on the ambient scheme. -/
+noncomputable def pullbackIsoPushforwardOfIsClosedImmersion :
+    (pullback p).obj M ≅ (pushforward b).obj ((pullback a).obj N) := by
+  have := M.isQuasicoherent_of_iso_pushforward e
+  have := isIso_pushforwardBaseChange_app_of_isAffineHom K N
+  exact (pullback p).mapIso e ≪≫ asIso ((pushforwardBaseChange K.toCommSq).app N)
+
+@[simp] theorem pullbackIsoPushforwardOfIsClosedImmersion_hom :
+    (M.pullbackIsoPushforwardOfIsClosedImmersion K e).hom =
+      (pullback p).map e.hom ≫ (pushforwardBaseChange K.toCommSq).app N := (rfl)
+
+end
+
 /-- It suffices that the sheaf be an affine direct image from a
 scheme affine over the base. The ambient morphism need not be affine,
 quasi-compact or separated. -/
