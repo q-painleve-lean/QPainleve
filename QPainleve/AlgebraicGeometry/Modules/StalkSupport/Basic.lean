@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 public import TauCeti.AlgebraicGeometry.Modules.FittingIdeal.Pullback
+import TauCeti.AlgebraicGeometry.Modules.Restriction.Stalk
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 import TauCeti.AlgebraicGeometry.Pullback.Carrier
 
@@ -27,6 +28,13 @@ def stalkSupport (N : Y.Modules) : Set Y := {y | Nontrivial (N.presheaf.stalk y)
 
 @[simp] theorem mem_stalkSupport {N : Y.Modules} {y : Y} :
     y ∈ N.stalkSupport ↔ Nontrivial (N.presheaf.stalk y) := Iff.rfl
+
+/-- Restriction to an open immersion pulls back the stalk support. -/
+@[simp] theorem stalkSupport_restrictFunctor (j : Y ⟶ X) [IsOpenImmersion j] (M : X.Modules) :
+    ((restrictFunctor j).obj M).stalkSupport = j ⁻¹' M.stalkSupport := by
+  ext y
+  rw [Set.mem_preimage, mem_stalkSupport, mem_stalkSupport]
+  exact (restrictStalkAddEquiv j M y).toEquiv.nontrivial_congr
 
 /-- The stalk support of a finite type quasi-coherent module is closed. -/
 theorem isClosed_stalkSupport : IsClosed M.stalkSupport :=
