@@ -92,8 +92,8 @@ theorem inf_maxGenEigenspace (p : Fin n → Prop) [DecidablePred p]
     apply Subquotient.subsingleton_iff.mpr
     by_cases h : p i
     · rw [H.eq_of_rank_eq_zero (not_not.mp fun hd ↦ hi ⟨h, hd⟩)]
-    exact ((F i.succ).inf_maxGenEigenspace_eq_of_scalar
-      (H.monotone (Fin.castSucc_le_succ i)) (H.scalar i) (hu i h)).le
+    exact ((F i.succ).inf_genEigenspace_eq_of_scalar
+      (H.monotone (Fin.castSucc_le_succ i)) (H.scalar i) ⊤ (hu i h)).le
   have hf (i : Fin n) := H.finite i
   have hg (i : Fin n) := H.projective i
   refine ⟨by rw [H.first], by rw [H.last], fun _ _ h ↦ inf_le_inf_right _ (H.monotone h),

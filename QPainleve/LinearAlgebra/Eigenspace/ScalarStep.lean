@@ -38,10 +38,12 @@ theorem le_sup_maxGenEigenspace_of_scalar (hQ : Q ≤ Q.map D ⊔ E)
     (D).pow_sub_smul_mem_of_scalar h (T.sub_smul_mem_of_scalar ha μ) k hx
 
 /-- A unit difference forces the two intersections to agree. -/
-theorem inf_maxGenEigenspace_eq_of_scalar (hu : IsUnit (a - μ)) : P ⊓ E = Q ⊓ E := by
+theorem inf_genEigenspace_eq_of_scalar (n : ℕ∞) (hu : IsUnit (a - μ)) :
+    P ⊓ T.genEigenspace μ n = Q ⊓ T.genEigenspace μ n := by
   refine le_antisymm (le_inf ?_ inf_le_right) (inf_le_inf_right _ h)
   rintro x ⟨hx, hx'⟩
-  obtain ⟨k, hk⟩ := (T.mem_maxGenEigenspace μ x).mp hx'
+  obtain ⟨k, -, hk⟩ := mem_genEigenspace.mp hx'
+  rw [LinearMap.mem_ker] at hk
   have ht := (D).pow_sub_smul_mem_of_scalar h (T.sub_smul_mem_of_scalar ha μ) k hx
   rwa [hk, zero_sub, neg_mem_iff, smul_mem_iff_of_isUnit _ (hu.pow k)] at ht
 

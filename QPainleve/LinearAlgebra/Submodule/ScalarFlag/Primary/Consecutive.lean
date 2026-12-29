@@ -31,14 +31,14 @@ include hm hs
 
 /-- An interval of factors separated from a scalar by units is
 stationary after intersection with its generalized eigenspace. -/
-theorem inf_maxGenEigenspace_eq_of_gap {k l : Fin (n + 1)} (hle : k ≤ l)
+theorem inf_genEigenspace_eq_of_gap {k l : Fin (n + 1)} (m : ℕ∞) (hle : k ≤ l)
     (hu : ∀ i : Fin n, k ≤ i.castSucc → i.succ ≤ l → IsUnit (c i - μ)) :
-    F l ⊓ E = F k ⊓ E := by
+    F l ⊓ T.genEigenspace μ m = F k ⊓ T.genEigenspace μ m := by
   by_contra h
   obtain ⟨i, hk, hl, hne⟩ :=
-    Fin.exists_le_castSucc_and_succ_le_and_ne (fun t ↦ F t ⊓ E) hle (Ne.symm h)
-  exact hne ((F i.succ).inf_maxGenEigenspace_eq_of_scalar (hm (Fin.castSucc_le_succ i))
-    (hs i) (hu i hk hl)).symm
+    Fin.exists_le_castSucc_and_succ_le_and_ne (fun t ↦ F t ⊓ T.genEigenspace μ m) hle (Ne.symm h)
+  exact hne ((F i.succ).inf_genEigenspace_eq_of_scalar (hm (Fin.castSucc_le_succ i))
+    (hs i) m (hu i hk hl)).symm
 
 omit hm in
 /-- The shifted endomorphism lowers a step with scalar `μ` on
@@ -57,7 +57,7 @@ include hlt hu in
 /-- Between two consecutive occurrences the primary flag has a
 single intermediate submodule. -/
 theorem primary_gap : F j.castSucc ⊓ E = F i.succ ⊓ E :=
-  hm.inf_maxGenEigenspace_eq_of_gap hs (Fin.succ_le_castSucc_iff.mpr hlt) fun k hk hl ↦
+  hm.inf_genEigenspace_eq_of_gap hs ⊤ (Fin.succ_le_castSucc_iff.mpr hlt) fun k hk hl ↦
     hu k (Fin.succ_le_castSucc_iff.mp hk) (Fin.succ_le_castSucc_iff.mp hl)
 
 /-- The shifted operator from the later primary grade to the

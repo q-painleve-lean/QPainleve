@@ -52,10 +52,10 @@ theorem _root_.QPainleve.baseChange_inf_primary (h₀ : F 0 = Q) (hm : Monotone 
     by_cases heq : F i.succ = F i.castSucc
     · rwa [heq]
     by_cases hunit : IsUnit (c i - μ)
-    · rw [(F i.succ).inf_maxGenEigenspace_eq_of_scalar h (hs i) hunit, ih]
-      exact (((F i.succ).baseChange S).inf_maxGenEigenspace_eq_of_scalar (baseChange_mono S h)
+    · rw [(F i.succ).inf_genEigenspace_eq_of_scalar h (hs i) ⊤ hunit, ih]
+      exact (((F i.succ).baseChange S).inf_genEigenspace_eq_of_scalar (baseChange_mono S h)
         (fun _ hx ↦ baseChange_apply_sub_smul_mem S (c i) (hs i) hx)
-        (by rw [← map_sub]; exact hunit.map _)).symm
+        ⊤ (by rw [← map_sub]; exact hunit.map _)).symm
     have hnil := (hd i le_rfl).resolve_right hunit
     have hQ := hl ⟨i, le_rfl, heq, hunit⟩
     have hlift := (F i.succ).le_sup_maxGenEigenspace_of_scalar h (hs i)
