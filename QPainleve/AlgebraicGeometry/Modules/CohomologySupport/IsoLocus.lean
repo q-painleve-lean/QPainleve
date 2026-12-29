@@ -19,6 +19,7 @@ of the cone has a model closed over the base.
 
 public noncomputable section
 
+open scoped Topology
 open CategoryTheory Limits Pretriangulated DerivedCategory
 
 universe u w w' w''
@@ -106,14 +107,13 @@ theorem subset_derivedIsoLocus_iff (φ : K ⟶ L) (V : S.Opens)
     Set.subset_compl_iff_disjoint_right, Set.disjoint_image_right]
 
 theorem mem_derivedIsoLocus_iff_exists_affine
-    (ho : IsOpen (derivedIsoLocus f φ)) {s : S} :
+    {s : S} (ho : s ∈ derivedIsoLocus f φ → derivedIsoLocus f φ ∈ 𝓝 s) :
     s ∈ derivedIsoLocus f φ ↔ ∃ V : S.affineOpens, s ∈ V.val ∧
       letI := HasDerivedCategory.standard (f ⁻¹ᵁ V.val).toScheme.Modules
       IsIso ((f ⁻¹ᵁ V.val).ι.derivedRestrict.map φ) := by
   constructor
   · intro hs
-    obtain ⟨V, hV, hsV, hsub⟩ := exists_isAffineOpen_mem_and_subset
-      (show s ∈ (⟨_, ho⟩ : S.Opens) from hs)
+    obtain ⟨_, ⟨V, hV, rfl⟩, hsV, hsub⟩ := S.isBasis_affineOpens.mem_nhds_iff.mp (ho hs)
     let := HasDerivedCategory.standard (f ⁻¹ᵁ V).toScheme.Modules
     exact ⟨⟨V, hV⟩, hsV, (subset_derivedIsoLocus_iff f φ V).mp hsub⟩
   · rintro ⟨V, hsV, hi⟩

@@ -38,7 +38,7 @@ def cohomologySupport (K : DerivedCategory X.Modules) : Set X :=
 theorem cohomologySupport_def (K : DerivedCategory X.Modules) :
     cohomologySupport K = ⋃ i : ℤ, ((homologyFunctor X.Modules i).obj K).stalkSupport := (rfl)
 
-theorem mem_cohomologySupport_iff {x : X} :
+@[simp] theorem mem_cohomologySupport_iff {x : X} :
     x ∈ cohomologySupport K ↔ ∃ i : ℤ, x ∈ ((homologyFunctor X.Modules i).obj K).stalkSupport :=
   Set.mem_iUnion
 

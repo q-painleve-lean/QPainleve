@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Basic
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Containment
+import QPainleve.Topology.Maps.KernImage
 
 /-!
 # Shrinking the base to put a complex inside an affine chart
@@ -19,6 +20,7 @@ neighborhood, both opens can be shrunk together, keeping both affine.
 
 public noncomputable section
 
+open scoped Topology
 open CategoryTheory Limits Pretriangulated DerivedCategory
 
 universe u w w' w''
@@ -60,13 +62,10 @@ theorem cohomologySupportInside_eq_compl_image (K : DerivedCategory X.Modules) (
 theorem isOpen_cohomologySupportInside_of_range (i : Z ⟶ X)
     (hi : Set.range i = cohomologySupport K) (hc : IsClosedMap (i ≫ f)) (U : X.Opens) :
     IsOpen (cohomologySupportInside f K U) := by
-  have he : cohomologySupportInside f K U = Set.kernImage (i ≫ f) (i ⁻¹ᵁ U) := by
-    ext s
-    rw [mem_cohomologySupportInside, ← hi, ← Set.image_preimage_eq_inter_range,
-      Set.image_subset_iff]
-    rfl
-  rw [he]
-  exact isClosedMap_iff_kernImage.mp hc (i ⁻¹ᵁ U).isOpen
+  rw [show cohomologySupportInside f K U =
+    {s | f ⁻¹' {s} ∩ cohomologySupport K ⊆ U} from Set.ext fun _ ↦ mem_cohomologySupportInside f]
+  exact IsClosedMap.isOpen_setOf_preimage_singleton_inter_subset (f := f) (i := i) hc hi
+    (i ⁻¹ᵁ U).isOpen
 
 /-- For a closed map it suffices that the total support be closed. -/
 theorem isOpen_cohomologySupportInside (hf : IsClosedMap f) (hK : IsClosed (cohomologySupport K))
@@ -92,33 +91,29 @@ and contains all the support over the smaller base. -/
 theorem exists_basicOpen_cohomologySupportInside
     {s : S} {V : S.Opens} (hV : IsAffineOpen V) (hs : s ∈ V)
     {U : X.Opens} (hU : IsAffineOpen U) (hUV : U ≤ f ⁻¹ᵁ V)
-    (ho : IsOpen (cohomologySupportInside f K U))
-    (hsU : s ∈ cohomologySupportInside f K U) :
+    (hsU : cohomologySupportInside f K U ∈ 𝓝 s) :
     ∃ r : Γ(S, V), s ∈ S.basicOpen r ∧ IsAffineOpen (U ⊓ f ⁻¹ᵁ S.basicOpen r) ∧
       f ⁻¹' (S.basicOpen r : Set S) ∩ cohomologySupport K ⊆ U ⊓ f ⁻¹ᵁ S.basicOpen r := by
-  let W : S.Opens := ⟨_, ho⟩
-  obtain ⟨r, hr, hsr⟩ := hV.exists_basicOpen_le (V := W) ⟨s, hsU⟩ hs
+  obtain ⟨W, hW, ho, hsW⟩ := mem_nhds_iff.mp hsU
+  obtain ⟨r, hr, hsr⟩ := hV.exists_basicOpen_le (V := ⟨W, ho⟩) ⟨s, hsW⟩ hs
   refine ⟨r, hsr, ?_, ?_⟩
   · rw [← Scheme.basicOpen_appLE f U V hUV]
     exact hU.basicOpen _
   · intro x hx
-    exact ⟨(subset_cohomologySupportInside_iff f _ U).mp hr hx, hx.1⟩
+    exact ⟨(subset_cohomologySupportInside_iff f _ U).mp (Set.Subset.trans hr hW) hx, hx.1⟩
 
-/-- If the fibre support is concentrated at one point, one can work in
-arbitrarily small affine charts of both the source and base. -/
-theorem exists_affine_cohomologySupportInside_of_singleton
-    (ho : ∀ U, IsOpen (cohomologySupportInside f K U))
-    (x : X) (hx : f ⁻¹' {f x} ∩ cohomologySupport K ⊆ {x})
+/-- If the support stays in each chart around `x` over a neighborhood of `f x`,
+one can work in arbitrarily small affine charts of both the source and base. -/
+theorem exists_affine_cohomologySupportInside (x : X)
+    (ho : ∀ W : X.Opens, x ∈ W → cohomologySupportInside f K W ∈ 𝓝 (f x))
     {U : X.Opens} (hxU : x ∈ U) {V : S.Opens} (hxV : f x ∈ V) :
     ∃ (W : X.affineOpens) (B : S.affineOpens), x ∈ W.val ∧ W.val ≤ U ∧ B.val ≤ V ∧
       W.val ≤ f ⁻¹ᵁ B.val ∧ f ⁻¹' (B.val : Set S) ∩ cohomologySupport K ⊆ W.val := by
   obtain ⟨A, hA, hxA, hAV⟩ := exists_isAffineOpen_mem_and_subset hxV
   obtain ⟨W, hW, hxW, hWA⟩ := exists_isAffineOpen_mem_and_subset
     (show x ∈ U ⊓ f ⁻¹ᵁ A from ⟨hxU, hxA⟩)
-  have hs : f x ∈ cohomologySupportInside f K W :=
-    (mem_cohomologySupportInside f).mpr (hx.trans (Set.singleton_subset_iff.mpr hxW))
   obtain ⟨r, hxr, hWr, hsub⟩ := exists_basicOpen_cohomologySupportInside f hA hxA
-    hW (hWA.trans inf_le_right) (ho W) hs
+    hW (hWA.trans inf_le_right) (ho W hxW)
   exact ⟨⟨_, hWr⟩, ⟨_, hA.basicOpen r⟩, ⟨hxW, hxr⟩, inf_le_left.trans (hWA.trans inf_le_left),
     (S.basicOpen_le r).trans hAV, inf_le_right, hsub⟩
 
