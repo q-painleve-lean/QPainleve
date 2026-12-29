@@ -12,6 +12,7 @@ import Mathlib.Algebra.Category.ModuleCat.Products
 import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 import TauCeti.Algebra.Category.ModuleCat.AB
 import TauCeti.Algebra.Exact.Pi
+import TauCeti.CategoryTheory.Limits.Preserves.FunctorCategory
 import TauCeti.LinearAlgebra.Exact
 
 /-!
@@ -168,12 +169,6 @@ private theorem preservesFiniteLimits_of_isLimit (hc : IsLimit c)
   exact preservesFiniteLimits_of_natIso (hc.conePointUniqueUpToIso (limit.isLimit F) ≪≫
     limitIsoFlipCompLim F).symm
 
-private theorem preservesFiniteColimits_of_isLimit [HasExactLimitsOfShape J D] (hc : IsLimit c)
-    (h : ∀ j, PreservesFiniteColimits (F.obj j)) : PreservesFiniteColimits c.pt := by
-  have : PreservesFiniteColimits F.flip := preservesFiniteColimits_of_evaluation _ h
-  exact preservesFiniteColimits_of_natIso (hc.conePointUniqueUpToIso (limit.isLimit F) ≪≫
-    limitIsoFlipCompLim F).symm
-
 end
 
 instance [PreservesFiniteLimits W] [PreservesFiniteLimits V] :
@@ -189,13 +184,13 @@ instance [∀ i, PreservesFiniteLimits (M i)] : PreservesFiniteLimits (piFunctor
 
 instance [PreservesFiniteColimits W] [PreservesFiniteColimits V] :
     PreservesFiniteColimits (W.prodFunctor V) := by
-  apply preservesFiniteColimits_of_isLimit (W.prodFunctorIsLimit V)
+  apply IsLimit.preservesFiniteColimits (W.prodFunctorIsLimit V)
   rintro ⟨_ | _⟩
   · exact inferInstanceAs (PreservesFiniteColimits W)
   · exact inferInstanceAs (PreservesFiniteColimits V)
 
 instance [∀ i, PreservesFiniteColimits (M i)] : PreservesFiniteColimits (piFunctor M) := by
-  apply preservesFiniteColimits_of_isLimit (piFunctorIsLimit M)
+  apply IsLimit.preservesFiniteColimits (piFunctorIsLimit M)
   exact fun ⟨i⟩ ↦ inferInstanceAs (PreservesFiniteColimits (M i))
 
 end ModuleCat
