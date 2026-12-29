@@ -182,10 +182,7 @@ def mapCoeffs : Torus q →+* Torus r :=
   exact TwistedMonoidAlgebra.mapRingHom_of (factor q) (factor r) φ
     (map_factor q hφ) (ofAdd m)
 
-/-- The coefficient map is semilinear over `φ`. Use this rule explicitly, as for
-`QuantumTorus.mapRingHom_smul`: the underlying ring homomorphism does not record
-the map between the scalar rings. -/
-theorem mapCoeffs_smul (a : R) (x : Torus q) :
+@[simp] theorem mapCoeffs_smul (a : R) (x : Torus q) :
     mapCoeffs q r φ hφ (a • x) = φ a • mapCoeffs q r φ hφ x :=
   TwistedMonoidAlgebra.mapRingHom_smul (factor q) (factor r) φ
     (map_factor q hφ) a x

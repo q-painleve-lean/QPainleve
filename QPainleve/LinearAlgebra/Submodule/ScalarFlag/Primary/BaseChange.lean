@@ -115,15 +115,9 @@ theorem IsScalarFlag.primary_baseChange_of_split (H : IsScalarFlag T c d Q P F)
       (P.baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)))
       (fun k ↦ (F k).baseChange S ⊓
         maxGenEigenspace (T.baseChange S) (algebraMap R S (a j))) := by
-  cases n with
-  | zero =>
-    refine ⟨by rw [H.first], by rw [H.last], fun _ _ h ↦ inf_le_inf_right _
-      (baseChange_mono S (H.monotone h)), ?_, ?_, ?_, ?_⟩ <;> intro i <;> exact Fin.elim0 i
-  | succ n =>
-    exact H.primary_baseChange S (a j) (le_map_sup_of_iSup_inf_genEigenspace j hs
-      (first_le_comap_of_scalar H.first H.monotone H.scalar (Nat.succ_pos n)) hQ)
-      (baseChange_inf_genEigenspace S ⊤ hQ j (fun i hi ↦ by
-        rw [← map_sub]
-        exact (hs i hi).map _)) p hn hu hp
+  have H' := (H.primary_of_split hQ j hs p hn hu).baseChange S hp
+  have hd (i : Fin n) := (em (p i)).imp (hn i) (hu i)
+  simpa only [← H.first, ← H.last, baseChange_inf_primary_of_split S hQ H.first
+    H.monotone H.scalar j hs (hd := fun t _ ↦ hd t)] using H'
 
 end Submodule
