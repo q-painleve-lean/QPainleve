@@ -32,20 +32,13 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X : Scheme.{u}} [IrreducibleSpace X] [IsNoetherian X]
   (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType] (hM : genericPoint X ∉ M.stalkSupport)
 
-private def outsideStalkSupport {Y : Scheme.{u}} (N : Y.Modules)
-    [N.IsQuasicoherent] [N.IsFiniteType] : Y.Opens :=
-  ⟨N.stalkSupportᶜ, by
-    apply isOpen_compl_iff.mpr
-    simpa only [← mem_stalkSupport, Set.ofPred_mem_eq] using
-      N.isClosed_setOf_nontrivial_stalk (fun U ↦ N.finite_sections_of_isAffineOpen _ U.property)⟩
-
 omit [IsNoetherian X] in
 include hM in
 /-- Each codimension-one stalk of a torsion sheaf has finite length. -/
 theorem length_stalk_ne_top_of_genericPoint_notMem [IsLocallyNoetherian X]
     (p : CodimensionOnePoint X) :
     Module.length (X.presheaf.stalk p) (M.presheaf.stalk p) ≠ ⊤ := by
-  let U := outsideStalkSupport M
+  let U : X.Opens := ⟨M.stalkSupportᶜ, M.isClosed_stalkSupport.isOpen_compl⟩
   apply Module.length_ne_top_iff.mpr
   apply M.isFiniteLength_stalk_of_forall_specializes
   exact fun _ hy h ↦ TauCeti.AlgebraicGeometry.Scheme.eq_of_specializes_of_notMem
@@ -57,7 +50,7 @@ def torsionDivisor : SchemeWeilDivisor X :=
   WeilDivisor.ofFinsupp <| Finsupp.ofSupportFinite (fun p : CodimensionOnePoint X ↦
     (Module.length (X.presheaf.stalk p) (M.presheaf.stalk p)).toNat) (by
       refine (CodimensionOnePoint.finite_setOfPred_not_of_isOpen
-        (p := fun x ↦ x ∉ M.stalkSupport) (outsideStalkSupport M).isOpen hM).subset ?_
+        (p := fun x ↦ x ∉ M.stalkSupport) M.isClosed_stalkSupport.isOpen_compl hM).subset ?_
       intro p hp h
       apply hp
       rw [mem_stalkSupport, not_nontrivial_iff_subsingleton] at h
@@ -91,7 +84,7 @@ theorem torsionDivisor_eq_zero_iff :
     M.torsionDivisor hM = 0 ↔ ∀ x ∈ M.stalkSupport, 2 ≤ coheight x := by
   constructor
   · intro h x hx
-    let U := outsideStalkSupport M
+    let U : X.Opens := ⟨M.stalkSupportᶜ, M.isClosed_stalkSupport.isOpen_compl⟩
     refine TauCeti.AlgebraicGeometry.Scheme.two_le_coheight_of_notMem
       (U := U) ⟨_, hM⟩ (fun y hy ↦ ?_) (fun hn ↦ hn hx)
     apply (M.coeff_torsionDivisor_eq_zero_iff hM ⟨y, hy⟩).mp
@@ -109,8 +102,7 @@ theorem torsionDivisor_eq_zero_iff :
 is supported on finitely many closed points. -/
 theorem finite_stalkSupport_of_torsionDivisor_eq_zero (hX : ∀ x : X, coheight x ≤ 2)
     (h : M.torsionDivisor hM = 0) : M.stalkSupport.Finite := by
-  have hc : IsClosed M.stalkSupport := isOpen_compl_iff.mp (outsideStalkSupport M).isOpen
-  refine hc.finite_of_subset_closedPoints fun x hx ↦ ?_
+  refine M.isClosed_stalkSupport.finite_of_subset_closedPoints fun x hx ↦ ?_
   exact TauCeti.isClosed_singleton_of_forall_coheight_le_of_coheight_eq (n := 2) hX
     (le_antisymm (hX x) ((M.torsionDivisor_eq_zero_iff hM).mp h x hx))
 
@@ -130,14 +122,14 @@ theorem torsionDivisor_eq_add_of_shortExact {S : ShortComplex X.Modules}
     [S.X₁.IsQuasicoherent] [S.X₁.IsFiniteType] [S.X₂.IsQuasicoherent] [S.X₂.IsFiniteType]
     [S.X₃.IsQuasicoherent] [S.X₃.IsFiniteType] (hs : S.ShortExact)
     (h : genericPoint X ∉ S.X₂.stalkSupport) :
-    letI := hs.mono_f
-    letI := hs.epi_g
-    S.X₂.torsionDivisor h = S.X₁.torsionDivisor
-      (fun hx ↦ h (mem_stalkSupport.mpr
+    S.X₂.torsionDivisor h = S.X₁.torsionDivisor (by
+      have := hs.mono_f
+      exact fun hx ↦ h (mem_stalkSupport.mpr
         (S.f.setOf_nontrivial_stalk_subset_of_mono (mem_stalkSupport.mp hx)))) +
-      S.X₃.torsionDivisor
-      (fun hx ↦ h (mem_stalkSupport.mpr
-        (S.g.setOf_nontrivial_stalk_subset_of_epi (mem_stalkSupport.mp hx)))) := by
+      S.X₃.torsionDivisor (by
+        have := hs.epi_g
+        exact fun hx ↦ h (mem_stalkSupport.mpr
+          (S.g.setOf_nontrivial_stalk_subset_of_epi (mem_stalkSupport.mp hx)))) := by
   have := hs.mono_f
   have := hs.epi_g
   apply WeilDivisor.ext
