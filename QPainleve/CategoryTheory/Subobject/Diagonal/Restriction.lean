@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Interval
+public import QPainleve.Order.CompleteLattice
 import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 import QPainleve.CategoryTheory.Abelian.KernelCokernelComp
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
@@ -27,23 +28,6 @@ universe w
 
 namespace CategoryTheory.Subobject
 
-section
-
-variable {C : Type*} [Category* C] [LocallySmall.{w} C] [WellPowered.{w} C]
-    [HasWidePullbacks.{w} C] {M : C} {I : Type*} {U V : I → Subobject M}
-
-/-- Each component contains the intersection, without assuming coproducts. -/
-theorem iInf_le_step (i : I) : (⨅ j, V j) ≤ V i :=
-  (isGLB_sInf (Set.range V)).1 (Set.mem_range_self i)
-
-/-- Componentwise inclusion induces inclusion on intersections. -/
-theorem iInf_le_iInf (h : U ≤ V) : (⨅ i, U i) ≤ ⨅ i, V i := by
-  apply (isGLB_sInf (Set.range V)).2
-  rintro _ ⟨i, rfl⟩
-  exact (iInf_le_step (V := U) i).trans (h i)
-
-end
-
 variable {C : Type*} [Category* C] [Abelian C] [LocallySmall.{w} C] [WellPowered.{w} C]
     [HasWidePullbacks.{w} C] {M : C}
     {I : Type*} [HasProductsOfShape I C] {U V : I → Subobject M} (h : U ≤ V)
@@ -58,12 +42,13 @@ private theorem eq_ker_comp : L = kernelSubobject (A ≫ B) := by
 
 /-- Restricting the diagonal to an intersection, with the smaller interval target. -/
 def intervalRestriction : (L : C) ⟶ ∏ᶜ fun i ↦ cokernel (ofLE _ _ (h i)) :=
-  Pi.lift fun i ↦ ofLE _ _ (iInf_le_step (V := V) i) ≫ cokernel.π (ofLE _ _ (h i))
+  Pi.lift fun i ↦ ofLE _ _ (CompleteSemilatticeInf.iInf_le V i) ≫
+    cokernel.π (ofLE _ _ (h i))
 
 @[reassoc (attr := simp)]
 theorem intervalRestriction_π (i : I) :
     intervalRestriction h ≫ Pi.π _ i =
-      ofLE _ _ (iInf_le_step (V := V) i) ≫ cokernel.π (ofLE _ _ (h i)) :=
+      ofLE _ _ (CompleteSemilatticeInf.iInf_le V i) ≫ cokernel.π (ofLE _ _ (h i)) :=
   Pi.lift_comp_π _ _
 
 /-- After inclusion in the product of quotients this is the original diagonal. -/
@@ -82,14 +67,17 @@ theorem intervalRestriction_comp :
 /-- Identify the original intersection as the kernel inside the larger one. -/
 def intervalRestrictionKernelIso : (D : C) ≅ kernel (intervalRestriction h) :=
   IsLimit.conePointUniqueUpToIso
-    (isLimitKernelForkOfLE (iInf_le_iInf h) _ (kernelSubobject_intervalRestriction h))
+    (isLimitKernelForkOfLE (CompleteSemilatticeInf.iInf_mono h) _
+      (kernelSubobject_intervalRestriction h))
     (limit.isLimit (parallelPair (intervalRestriction h) 0))
 
 @[reassoc (attr := simp)]
 theorem intervalRestrictionKernelIso_hom_ι :
-    (intervalRestrictionKernelIso h).hom ≫ kernel.ι _ = ofLE D L (iInf_le_iInf h) :=
+    (intervalRestrictionKernelIso h).hom ≫ kernel.ι _ =
+      ofLE D L (CompleteSemilatticeInf.iInf_mono h) :=
   IsLimit.conePointUniqueUpToIso_hom_comp
-    (isLimitKernelForkOfLE (iInf_le_iInf h) _ (kernelSubobject_intervalRestriction h))
+    (isLimitKernelForkOfLE (CompleteSemilatticeInf.iInf_mono h) _
+      (kernelSubobject_intervalRestriction h))
     (limit.isLimit (parallelPair (intervalRestriction h) 0)) WalkingParallelPair.zero
 
 section Cokernel
@@ -134,13 +122,14 @@ variable [Epi (quotientDiagonal U)]
 /-- The quotient of intersections is canonically the product of the interval
 subquotients. Only surjectivity at U is needed. -/
 def quotientIntersectionIso :
-    cokernel (ofLE D L (iInf_le_iInf h)) ≅ ∏ᶜ fun i ↦ cokernel (ofLE _ _ (h i)) :=
+    cokernel (ofLE D L (CompleteSemilatticeInf.iInf_mono h)) ≅
+      ∏ᶜ fun i ↦ cokernel (ofLE _ _ (h i)) :=
   cokernelOfLEKernelSubobjectIso A B (kernelSubobject_quotientDiagonal U).symm
-    (eq_ker_comp h) (iInf_le_iInf h) ≪≫ (intervalProductIso h).symm
+    (eq_ker_comp h) (CompleteSemilatticeInf.iInf_mono h) ≪≫ (intervalProductIso h).symm
 
 @[reassoc (attr := simp)]
 theorem π_quotientIntersectionIso_hom :
-    cokernel.π (ofLE D L (iInf_le_iInf h)) ≫ (quotientIntersectionIso h).hom =
+    cokernel.π (ofLE D L (CompleteSemilatticeInf.iInf_mono h)) ≫ (quotientIntersectionIso h).hom =
       intervalRestriction h := by
   rw [← cancel_mono ((intervalProductIso h).hom ≫ kernel.ι (B)), intervalRestriction_comp]
   simp [quotientIntersectionIso]

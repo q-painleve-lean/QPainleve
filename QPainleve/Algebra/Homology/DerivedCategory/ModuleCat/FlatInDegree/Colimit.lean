@@ -102,6 +102,10 @@ variable (hc : IsColimit c)
 
 include hc ht
 
+/-- Every stage maps to the colimit with flat cofiber in the common degree. -/
+theorem trW_ι_of_succ (j : ℕ) : (flatInDegree R d).trW (Q.map (c.ι.app j)) :=
+  hc.trW_ι_of_trW_map j fun _ f ↦ trW_map_of_succ f (fun m _ _ ↦ ht m)
+
 /-- A sequence starting from a flat module and adding flat layers in the
 same degree has colimit a flat module in that degree. -/
 theorem flatInDegree_of_succ (h₀ : flatInDegree R d (Q.obj (D.obj 0))) :
@@ -115,7 +119,7 @@ theorem flatInDegree_stages_of_succ (hlim : flatInDegree R d (Q.obj c.pt))
     (h₀ : IsZero ((H (d + 1)).obj (Q.obj (D.obj 0)))) (j : ℕ) :
     flatInDegree R d (Q.obj (D.obj j)) ∧ ((H d).map (Q.map (c.ι.app j))).hom.IsPure ∧
       (flatInDegree R d).trW (Q.map (c.ι.app j)) := by
-  have hl := hc.trW_ι_of_trW_map j fun _ f ↦ trW_map_of_succ f (fun m _ _ ↦ ht m)
+  have hl := hc.trW_ι_of_succ ht j
   have := epi_homologyMap
     (trW_map_of_succ (homOfLE (Nat.zero_le j)) (fun m _ _ ↦ ht m)) (d + 1) (by lia)
   have hz := IsZero.of_epi ((H (d + 1)).map (Q.map (D.map (homOfLE (Nat.zero_le j))))) h₀

@@ -41,15 +41,21 @@ theorem comparison_component (i : I) :
   rw [← F.map_comp, he, F.map_sub, F.map_comp, F.map_comp, Category.assoc]
 
 include hl hr in
+/-- Each component agrees with the ambient projection on any arrow killed by
+the comparison, even when the functor does not preserve the product. -/
+theorem comparison_component_of_comp_eq_zero {A : D} {a : A ⟶ F.obj ((⨁ M) ⊞ W)}
+    (h : a ≫ F.map Δ = 0) (i : I) : (a ≫ (q i)) ≫ F.map (ρ i) = a ≫ p := by
+  rw [← sub_eq_zero, Category.assoc, ← comp_sub, ← F.comparison_component hl hr,
+    ← Category.assoc, h, zero_comp]
+
+include hl hr in
 /-- A morphism annihilates the mapped comparison exactly when every component maps
 to the same ambient projection. -/
 theorem comp_comparison_eq_zero_iff [PreservesLimit (Discrete.functor fun _ : I ↦ W) F]
     {A : D} (a : A ⟶ F.obj ((⨁ M) ⊞ W)) :
     a ≫ F.map Δ = 0 ↔ ∀ i, (a ≫ (q i)) ≫ F.map (ρ i) = a ≫ p := by
   constructor
-  · intro h i
-    rw [← sub_eq_zero, Category.assoc, ← comp_sub, ← F.comparison_component hl hr,
-      ← Category.assoc, h, zero_comp]
+  · exact F.comparison_component_of_comp_eq_zero hl hr
   · intro h
     refine Fan.IsLimit.hom_ext
       (isLimitFanMkObjOfIsLimit F _ _ (biproduct.isLimit (fun _ : I ↦ W))) _ _ ?_
