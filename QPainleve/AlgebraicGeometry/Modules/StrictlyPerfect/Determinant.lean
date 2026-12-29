@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.StrictlyPerfect.Basic
+public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.ShortExact.LocallyConstantRank
 
 import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
@@ -39,27 +39,6 @@ variable {X : Scheme.{u}} {K L : CochainComplex X.Modules ℤ}
 namespace isStrictlyPerfect
 
 open LineBundleClass FiniteLocallyFreeSheaf
-
-/-- The bundle in degree `n` of a strictly perfect complex. -/
-def term (h : isStrictlyPerfect X K) (n : ℤ) : FiniteLocallyFreeSheaf X :=
-  ⟨K.X n, (isStrictlyPerfect_iff K).mp h |>.2 n⟩
-
-@[simp]
-lemma term_obj (h : isStrictlyPerfect X K) (n : ℤ) : (h.term n).obj = K.X n := by rfl
-
-/-- Cycles are finite locally free from the last possible nonvanishing
-cohomology degree onwards. -/
-theorem isFiniteLocallyFree_cycles (h : isStrictlyPerfect X K) (n : ℤ)
-    (hex : ∀ i, n < i → K.ExactAt i) : isFiniteLocallyFree X (K.cycles n) := by
-  obtain ⟨⟨_, b, _, hb⟩, _⟩ := (isStrictlyPerfect_iff_exists_bounds K).mp h
-  have above (i : ℤ) (hi : b < i) : isFiniteLocallyFree X (K.cycles i) :=
-    (isFiniteLocallyFree X).prop_of_isZero ((hb i (.inr hi)).of_mono (K.iCycles i))
-  induction n using Int.inductionOn' (b := b + 1) with
-  | zero => exact above (b + 1) (by lia)
-  | succ i hi _ => exact above _ (by lia)
-  | pred i _ ih =>
-    have hs := K.shortExact_mk_iCycles_toCycles (i - 1) i (by simp) (hex i (by lia))
-    exact hs.isFiniteLocallyFree_X₁ (h.term (i - 1)).property (ih fun j hj ↦ hex j (by lia))
 
 private noncomputable def value (E : FiniteLocallyFreeSheaf X) :
     Additive (LineBundleClass X) × (X → ℤ) :=
@@ -119,11 +98,6 @@ theorem virtualRank_eq_sum (h : isStrictlyPerfect X K)
   simp only [virtualRank, alternating_sum h hs, finiteEulerSum_def, Prod.snd_sum,
     Prod.smul_snd, value, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
 
-/-- A strictly perfect complex is zero outside a finite set of degrees. -/
-theorem support (h : isStrictlyPerfect X K) :
-    ∃ s : Finset ℤ, ∀ n ∉ s, IsZero (K.X n) :=
-  (bounded_iff_exists_finset_isZero_X _ _).mp ((isStrictlyPerfect_iff K).mp h).1
-
 private lemma alternating_shift (h : isStrictlyPerfect X K) (m : ℤ)
     (h' : isStrictlyPerfect X (K⟦m⟧)) :
     h'.alternating = (m.negOnePow : ℤ) • h.alternating := by
@@ -155,29 +129,11 @@ theorem virtualRank_shift (h : isStrictlyPerfect X K) (m : ℤ) (x : X) :
 
 section ShortExact
 
-/-- Strictly perfect complexes are closed under extensions in the category
-of complexes of sheaves. -/
-instance : (isStrictlyPerfect X).IsClosedUnderExtensions := by
-  rw [isStrictlyPerfect_eq_inf]
-  infer_instance
-
 variable {S : ShortComplex (CochainComplex X.Modules ℤ)} (hs : S.ShortExact)
   (h₁ : isStrictlyPerfect X S.X₁) (h₂ : isStrictlyPerfect X S.X₂)
   (h₃ : isStrictlyPerfect X S.X₃)
 
 include hs
-
-include h₂ h₃ in
-/-- The kernel of a surjection of strictly perfect complexes is strictly perfect. -/
-theorem _root_.CategoryTheory.ShortComplex.ShortExact.isStrictlyPerfect_X₁ :
-    isStrictlyPerfect X S.X₁ := by
-  have ht := (shortExact_iff_degreewise_shortExact S).mp hs
-  refine (isStrictlyPerfect_iff _).mpr ⟨?_, fun n ↦
-    (ht n).isFiniteLocallyFree_X₁ (h₂.term n).property (h₃.term n).property⟩
-  obtain ⟨s, h⟩ := h₂.support
-  refine (bounded_iff_exists_finset_isZero_X _ _).mpr ⟨s, fun n hn ↦ ?_⟩
-  have := (ht n).mono_f
-  exact (h n hn).of_mono ((S.map (eval _ _ n)).f)
 
 private lemma alternating_add : h₂.alternating = h₁.alternating + h₃.alternating := by
   obtain ⟨s, h⟩ := h₂.support
@@ -265,6 +221,16 @@ theorem virtualRank_eq_zero_of_acyclic (h : isStrictlyPerfect X K) (hex : K.Acyc
   funext x
   rw [virtualRank, h.alternating_zero hex]
   rfl
+
+@[simp]
+lemma determinantClass_zero (X : Scheme.{u}) :
+    (isStrictlyPerfect_zero X).determinantClass = 1 :=
+  determinantClass_eq_one_of_acyclic _ (acyclic_of_isZero _ (Limits.isZero_zero _))
+
+@[simp]
+lemma virtualRank_zero (X : Scheme.{u}) :
+    (isStrictlyPerfect_zero X).virtualRank = 0 :=
+  virtualRank_eq_zero_of_acyclic _ (acyclic_of_isZero _ (Limits.isZero_zero _))
 
 /-- The determinant class is invariant under quasi-isomorphisms between
 strictly perfect complexes. -/

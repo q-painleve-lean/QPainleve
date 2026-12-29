@@ -1,0 +1,54 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Determinant
+public import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Pullback
+
+/-!
+# Pullback of the determinant class and virtual rank
+
+Under arbitrary termwise pullback the determinant class pulls back and
+the virtual rank composes with the map of schemes.
+-/
+
+public section
+
+open CategoryTheory CochainComplex
+open TauCeti.AlgebraicGeometry
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+universe u
+
+variable {X Y : Scheme.{u}} {K : CochainComplex X.Modules ℤ}
+
+namespace isStrictlyPerfect
+
+/-- Pullback of a strictly perfect complex pulls back the determinant class. -/
+@[simp]
+theorem determinantClass_map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) :
+    (h.map_pullback f).determinantClass = LineBundleClass.pullback f h.determinantClass := by
+  obtain ⟨s, hs⟩ := h.support
+  rw [h.determinantClass_eq_prod hs, (h.map_pullback f).determinantClass_eq_prod
+    (s := s) (fun n hn ↦ (pullback f).map_isZero (hs n hn)),
+    ← LineBundleClass.pullbackHom_apply, map_prod]
+  exact Finset.prod_congr rfl fun n _ ↦ by
+    rw [term_map_pullback, map_zpow, LineBundleClass.pullbackHom_apply,
+      LineBundleClass.pullback_mk_det]
+
+/-- Virtual rank commutes with arbitrary pullback. -/
+@[simp]
+theorem virtualRank_map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) (y : Y) :
+    (h.map_pullback f).virtualRank y = h.virtualRank (f y) := by
+  obtain ⟨s, hs⟩ := h.support
+  rw [h.virtualRank_eq_sum hs, (h.map_pullback f).virtualRank_eq_sum
+    (s := s) (fun n hn ↦ (pullback f).map_isZero (hs n hn))]
+  simp only [h.term_map_pullback f, FiniteLocallyFreeSheaf.rank_pullback_apply]
+
+end isStrictlyPerfect
+
+end AlgebraicGeometry.Scheme.Modules

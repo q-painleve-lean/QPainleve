@@ -1,0 +1,37 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Pullback
+
+/-!
+# Pullback of determinant classes
+-/
+
+public section
+
+open CategoryTheory AlgebraicGeometry
+
+namespace TauCeti.AlgebraicGeometry
+
+open FiniteLocallyFreeSheaf
+
+universe u
+
+variable {X Y : Scheme.{u}}
+
+namespace LineBundleClass
+
+/-- Determinant classes of finite locally free sheaves commute with arbitrary pullback. -/
+@[simp↓]
+theorem pullback_mk_det (f : Y ⟶ X) (E : FiniteLocallyFreeSheaf X) :
+    pullback f (mk E.det) = mk ((FiniteLocallyFreeSheaf.pullback f).obj E).det := by
+  rw [pullback_mk]
+  exact mk_eq_mk_iff.mpr ⟨(SheafOfModules.isInvertible Y).ι.mapIso (pullbackDetIso f E)⟩
+
+end LineBundleClass
+
+end TauCeti.AlgebraicGeometry

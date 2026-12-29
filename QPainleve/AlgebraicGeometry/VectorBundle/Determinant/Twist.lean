@@ -5,12 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.ProjectiveBundle.TwistingSheaf
+public import QPainleve.AlgebraicGeometry.ProjectiveBundle.Pushforward
+public import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Pullback
 public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Biproduct
 import QPainleve.AlgebraicGeometry.LineBundle.Clopen
-import TauCeti.AlgebraicGeometry.ProjectiveBundle.Pushforward
 import TauCeti.AlgebraicGeometry.ProjectiveBundle.TautologicalSequence
-import TauCeti.AlgebraicGeometry.VectorBundle.ProjectionFormula
 
 /-!
 # Determinant of a vector bundle twisted by a line bundle
@@ -35,51 +34,7 @@ universe u
 
 variable {X Y : Scheme.{u}}
 
-namespace ProjectiveBundles.projectiveBundle
-
-/-- The projective bundle of a vector bundle of nowhere zero rank has
-structure sheaf with direct image isomorphic to the structure sheaf. -/
-noncomputable def pushforwardUnitIso (E : FiniteLocallyFreeSheaf X)
-    (h : ∀ x, E.rank x ≠ 0) :
-    (Scheme.Modules.pushforward (projection X E.obj)).obj
-      (𝟙_ (projectiveBundle X E.obj).Modules) ≅ 𝟙_ X.Modules :=
-  (Scheme.Modules.pushforward _).mapIso (unitIsoTwistingSheafZero X E.obj) ≪≫
-    (symmetricPowerIsoPushforwardTwistingSheaf E (d := 0) (n := 0) rfl (fun _ ↦ h)).symm ≪≫
-    eqToIso (symmetricPower_obj_obj 0 E) ≪≫
-    (SheafOfModules.symmetricPowerZeroIso X.sheaf).app E.obj
-
-end ProjectiveBundles.projectiveBundle
-
 namespace LineBundleClass
-
-/-- If the structure sheaf has direct image isomorphic to the structure
-sheaf, pullback detects equality of line bundle classes. -/
-theorem pullback_injective_of_pushforward_unit (f : Y ⟶ X)
-    (e : (Scheme.Modules.pushforward f).obj (𝟙_ Y.Modules) ≅ 𝟙_ X.Modules) :
-    Function.Injective (pullback f) := by
-  have he (L : InvertibleSheaf X) : L.obj ≅
-      (Scheme.Modules.pushforward f).obj ((InvertibleSheaf.pullback f).obj L).obj :=
-    (λ_ L.obj).symm ≪≫ (e.symm ▷ᵢ L.obj) ≪≫
-      f.pushforwardTensorPullbackIso _ ((InvertibleSheaf.toFiniteLocallyFree X).obj L) ≪≫
-      (Scheme.Modules.pushforward f).mapIso (λ_ _)
-  intro a b hab
-  obtain ⟨L, rfl⟩ := mk_surjective a
-  obtain ⟨M, rfl⟩ := mk_surjective b
-  rw [pullback_mk, pullback_mk, mk_eq_mk_iff] at hab
-  obtain ⟨i⟩ := hab
-  exact mk_eq_mk_iff.mpr ⟨he L ≪≫ (Scheme.Modules.pushforward f).mapIso i ≪≫ (he M).symm⟩
-
-/-- Pullback to the projective bundle of a vector bundle of nowhere zero
-rank is injective on the Picard group. -/
-theorem pullback_projection_injective (E : FiniteLocallyFreeSheaf X) (h : ∀ x, E.rank x ≠ 0) :
-    Function.Injective (pullback (projection X E.obj)) :=
-  pullback_injective_of_pushforward_unit _ (pushforwardUnitIso E h)
-
-/-- Determinant classes of finite locally free sheaves commute with arbitrary pullback. -/
-theorem pullback_mk_det (f : Y ⟶ X) (E : FiniteLocallyFreeSheaf X) :
-    pullback f (mk E.det) = mk ((FiniteLocallyFreeSheaf.pullback f).obj E).det := by
-  rw [pullback_mk]
-  exact mk_eq_mk_iff.mpr ⟨(SheafOfModules.isInvertible Y).ι.mapIso (pullbackDetIso f E)⟩
 
 private lemma pullback_mk_det_tensor (f : Y ⟶ X) (E : FiniteLocallyFreeSheaf X)
     (L : InvertibleSheaf X) :
