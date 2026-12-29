@@ -42,4 +42,9 @@ def subobjectOrderHom [F.PreservesMonomorphisms] (X : C) :
     F.subobjectOrderHom X (Subobject.mk m) = Subobject.mk (F.map m) := by
   rfl
 
+/-- The image of a subobject is represented by the image of its canonical arrow. -/
+theorem subobjectOrderHom_apply [F.PreservesMonomorphisms] (S : Subobject X) :
+    F.subobjectOrderHom X S = Subobject.mk (F.map S.arrow) := by
+  rw [← F.subobjectOrderHom_mk, Subobject.mk_arrow]
+
 end CategoryTheory.Functor

@@ -38,9 +38,8 @@ noncomputable def FullSubcategory.vertexSubobject (X : P.FullSubcategory) (j : J
   (P.ι ⋙ (evaluation J A).obj j).subobjectOrderHom X
 
 theorem FullSubcategory.vertexSubobject_apply (S : Subobject X) (j : J) :
-    X.vertexSubobject j S = Subobject.mk ((P.ι ⋙ (evaluation J A).obj j).map S.arrow) := by
-  rw [← Functor.subobjectOrderHom_mk, Subobject.mk_arrow]
-  rfl
+    X.vertexSubobject j S = Subobject.mk ((P.ι ⋙ (evaluation J A).obj j).map S.arrow) :=
+  (P.ι ⋙ (evaluation J A).obj j).subobjectOrderHom_apply S
 
 /-- On a representative, vertex evaluation takes the component of the mono. -/
 @[simp]
