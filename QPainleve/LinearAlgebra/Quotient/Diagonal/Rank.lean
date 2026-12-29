@@ -85,3 +85,38 @@ theorem baseChange [Finite ι] (S : Type*) [CommRing S] [Algebra R S]
 end HasDiagonalRank
 
 end Submodule
+
+open LinearMap
+
+namespace Submodule.HasDiagonalRank
+
+variable {ι R : Type*} [CommRing R] {M N : Type*} [AddCommGroup M] [AddCommGroup N]
+    [Module R M] [Module R N]
+    {A B : ι → Type*} [∀ i, AddCommGroup (A i)] [∀ i, AddCommGroup (B i)]
+    [∀ i, Module R (A i)] [∀ i, Module R (B i)]
+    {f : ∀ i, A i →ₗ[R] M} {g : ∀ i, B i →ₗ[R] N} {r : ℕ}
+
+/-- Transport a diagonal rank test along an isomorphism of ambient modules
+and surjections between the sources. -/
+theorem of_comp_eq_comp (h : HasDiagonalRank (fun i ↦ LinearMap.range (f i)) r)
+    (e : N ≃ₗ[R] M) (a : ∀ i, B i →ₗ[R] A i) (ha : ∀ i, Function.Surjective (a i))
+    (he : ∀ i, e.toLinearMap ∘ₗ g i = f i ∘ₗ a i) :
+    HasDiagonalRank (fun i ↦ LinearMap.range (g i)) r := by
+  have heq (i : ι) : LinearMap.range (g i) = (LinearMap.range (f i)).comap e.toLinearMap := by
+    rw [← range_comp_of_range_eq_top (f i) (range_eq_top.mpr (ha i)), ← he,
+      range_comp, comap_map_eq_of_injective e.injective]
+  simp_rw [heq]
+  exact h.comap_equiv e
+
+/-- The same square suffices for the recomputed ranges over any algebra. -/
+theorem of_comp_eq_comp_baseChange (S : Type*) [CommRing S] [Algebra R S]
+    (h : HasDiagonalRank (fun i ↦ LinearMap.range ((f i).baseChange S)) r)
+    (e : N ≃ₗ[R] M) (a : ∀ i, B i →ₗ[R] A i) (ha : ∀ i, Function.Surjective (a i))
+    (he : ∀ i, e.toLinearMap ∘ₗ g i = f i ∘ₗ a i) :
+    HasDiagonalRank (fun i ↦ LinearMap.range ((g i).baseChange S)) r := by
+  refine h.of_comp_eq_comp (e.baseChange R S N M) (fun i ↦ (a i).baseChange S)
+    (fun i ↦ LinearMap.baseChange_surjective S (ha i)) fun i ↦ ?_
+  exact (baseChange_comp _ _).symm.trans
+    ((congrArg (LinearMap.baseChange S) (he i)).trans (baseChange_comp _ _))
+
+end Submodule.HasDiagonalRank

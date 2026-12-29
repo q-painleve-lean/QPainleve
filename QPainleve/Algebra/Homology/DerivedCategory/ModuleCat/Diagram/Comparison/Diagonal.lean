@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Subobject
 public import QPainleve.Algebra.Category.ModuleCat.Pure
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Comparison
-public import QPainleve.ToricQConnection.DerivedStages.Basic
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Comparison.Basic
 
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Sequence
 import QPainleve.Algebra.Category.ModuleCat.Functor.Diagonal.Exact
@@ -32,7 +32,7 @@ open CategoryTheory Limits Pretriangulated DerivedCategory
 
 universe w u v t
 
-namespace QPainleve.ToricQConnection
+namespace DerivedCategory
 
 /-- Use the carrier universe for the subobject lattice even when the ring is larger. -/
 noncomputable local instance moduleSubobjectCompleteLattice
@@ -165,4 +165,4 @@ noncomputable def diagonalKernelEquiv :
     (v₀).baseChange S ((diagonalKernelEquiv hT hl hr hΓ hρ S).symm x) = x.val := by
   simp [diagonalKernelEquiv]
 
-end QPainleve.ToricQConnection
+end DerivedCategory

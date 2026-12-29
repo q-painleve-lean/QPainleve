@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Stage
-public import QPainleve.ToricQConnection.DerivedStages.Recovery
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Comparison.Rank
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Steps
 
 /-!

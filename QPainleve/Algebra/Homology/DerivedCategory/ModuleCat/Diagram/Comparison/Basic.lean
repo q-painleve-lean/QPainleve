@@ -32,7 +32,7 @@ open CategoryTheory Limits Pretriangulated DerivedCategory
 
 universe w u v
 
-namespace QPainleve.ToricQConnection
+namespace DerivedCategory
 
 variable {ι : Type*} [Finite ι] {R : Type u} [CommRing R] {d : ℤ}
 
@@ -119,4 +119,4 @@ theorem flatInDegree_vertices_of_layers
 
 end Sequences
 
-end QPainleve.ToricQConnection
+end DerivedCategory

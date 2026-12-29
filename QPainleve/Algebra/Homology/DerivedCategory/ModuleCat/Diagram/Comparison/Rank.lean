@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.HomologyRank
-public import QPainleve.ToricQConnection.ComparisonDiagonal
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Comparison.Diagonal
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Rank
 
 /-!
@@ -20,7 +20,7 @@ public noncomputable section
 
 open CategoryTheory Limits Pretriangulated DerivedCategory LinearMap TensorProduct
 
-namespace QPainleve.ToricQConnection
+namespace DerivedCategory
 
 universe u v w
 
@@ -59,4 +59,4 @@ theorem hasDiagonalRank_of_comparison {s : ℕ} (hΓr : homologyFiniteProjective
 
 end Comparison
 
-end QPainleve.ToricQConnection
+end DerivedCategory
