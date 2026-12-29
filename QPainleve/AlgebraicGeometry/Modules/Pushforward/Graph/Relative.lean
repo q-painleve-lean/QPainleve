@@ -39,10 +39,7 @@ abbrev pointsWithLine :=
 -- Both naturality formulas have the component objects as their endpoints.
 @[expose] def relativeGraphPushforward :
     (linesOn (π ⋙ Over.forget S)).fullsubcategory.core ⟶ (overDiagram (π ⋙ B)).core :=
-  (diagramPushforward (relativeGraph f) (linesOn (π ⋙ Over.forget S)) (fun {i _} a M ↦ by
-    have hM : M.obj.IsQuasicoherent :=
-      InvertibleSheaf.isInvertible_le_isQuasicoherent i.as.unop.left.left _ M.property
-    exact @isIso_pushforwardBaseChange_relativeGraph X S f _ _ _ a.as.unop M.obj hM)).core
+  diagramPushforwardLines (relativeGraph f) (relativeGraph_equifibered f)
 
 variable (i : LocallyDiscrete (Over (Over.mk f))ᵒᵖ)
 
@@ -57,9 +54,8 @@ variable {i} {j : LocallyDiscrete (Over (Over.mk f))ᵒᵖ}
     (M : Core (InvertibleSheaf i.as.unop.left.left)) :
     (((relativeGraphPushforward f).naturality a).inv.toNatTrans.app M).iso.hom =
       (pushforwardBaseChange ⟨(relativeGraph f).naturality a.as.unop⟩).app M.of.obj := by
-  unfold relativeGraphPushforward
-  erw [Pseudofunctor.StrongTrans.core_naturality_inv_app_iso, Iso.symm_hom, Iso.app_inv,
-    Cat.Hom.toNatIso_inv, diagramPushforward_naturality_inv_app]
+  exact diagramPushforwardLines_naturality_inv_app_iso_hom (relativeGraph f)
+    (relativeGraph_equifibered f) a M
 
 @[simp] theorem relativeGraphPushforward_naturality_hom_app_iso_hom (a : i ⟶ j)
     (M : Core (InvertibleSheaf i.as.unop.left.left)) :
@@ -68,8 +64,7 @@ variable {i} {j : LocallyDiscrete (Over (Over.mk f))ᵒᵖ}
         InvertibleSheaf.isInvertible_le_isQuasicoherent _ _ M.of.property
       letI := isIso_pushforwardBaseChange_relativeGraph f a.as.unop M.of.obj
       inv ((pushforwardBaseChange ⟨(relativeGraph f).naturality a.as.unop⟩).app M.of.obj) := by
-  unfold relativeGraphPushforward
-  erw [Pseudofunctor.StrongTrans.core_naturality_hom_app_iso, Iso.app_hom,
-    Cat.Hom.toNatIso_hom, diagramPushforward_naturality_hom_app]
+  exact diagramPushforwardLines_naturality_hom_app_iso_hom (relativeGraph f)
+    (relativeGraph_equifibered f) a M
 
 end AlgebraicGeometry.Scheme.Modules

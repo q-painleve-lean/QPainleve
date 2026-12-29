@@ -73,17 +73,34 @@ variable {D : Type*} [Category* D] (A : ∀ a : T ⟶ S, F.obj (.mk (op (Over.mk
   change (A a).map ((fullyFaithfulι F a).preimage ((ι F a).map f)) = _
   rw [Functor.FullyFaithful.preimage_map]
 
+/-- A functor out of the total fibre is determined up to isomorphism by its
+restrictions to the individual summands. -/
+def descFunctorUniq (q : Obj F T ⥤ D) (e : ∀ a, ι F a ⋙ q ≅ A a) :
+    q ≅ descFunctor A := by
+  refine NatIso.ofComponents (fun X ↦ (e X.base).app X.fiber) ?_
+  intro X Y f
+  induction f using hom_induction_on with
+  | h a g =>
+    erw [descFunctor_map_ι]
+    exact (e a).hom.naturality g
+
+@[simp] theorem descFunctorUniq_hom_app (q : Obj F T ⥤ D) (e : ∀ a, ι F a ⋙ q ≅ A a)
+    (X : Obj F T) :
+    (descFunctorUniq A q e).hom.app X = (e X.base).hom.app X.fiber := by rfl
+
+@[simp] theorem descFunctorUniq_inv_app (q : Obj F T ⥤ D) (e : ∀ a, ι F a ⋙ q ≅ A a)
+    (X : Obj F T) :
+    (descFunctorUniq A q e).inv.app X = (e X.base).inv.app X.fiber := by rfl
+
 /-- Compare a composite out of the total fibre by giving one natural
 isomorphism for each base map. -/
 def descFunctorCompIso {E : Type*} [Category* E] (G : D ⥤ E)
     (B : ∀ a : T ⟶ S, F.obj (.mk (op (Over.mk a))) ⥤ E)
     (e : ∀ a, A a ⋙ G ≅ B a) : descFunctor A ⋙ G ≅ descFunctor B := by
-  refine NatIso.ofComponents (fun X ↦ (e X.base).app X.fiber) ?_
-  intro X Y f
-  induction f using hom_induction_on with
-  | h a g =>
-    erw [Functor.comp_map, descFunctor_map_ι, descFunctor_map_ι]
-    exact (e a).hom.naturality g
+  refine descFunctorUniq B _ fun a ↦ NatIso.ofComponents (fun x ↦ (e a).app x) ?_
+  intro x y g
+  erw [Functor.comp_map, Functor.comp_map, descFunctor_map_ι]
+  exact (e a).hom.naturality g
 
 @[simp] theorem descFunctorCompIso_hom_app {E : Type*} [Category* E] (G : D ⥤ E)
     (B : ∀ a : T ⟶ S, F.obj (.mk (op (Over.mk a))) ⥤ E)

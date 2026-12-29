@@ -224,6 +224,11 @@ def pointsWithLinePushforwardInverseIso :
     M.obj.of ≅ (pushforward (graphSection p.base)).obj p.fiber.of.obj :=
   (((pointsWithLinePushforward f).essImageCounitIso i).inv.app M).hom.iso
 
+/-- The recovered presentation is the inverse counit component of the image equivalence. -/
+theorem pointsWithLinePushforwardInverseIso_eq :
+    pointsWithLinePushforwardInverseIso f i M =
+      (((pointsWithLinePushforward f).essImageCounitIso i).inv.app M).hom.iso := by rfl
+
 /-- The recovered point has graph cut out by the annihilator, also over
 nonreduced test schemes. -/
 theorem pointsWithLinePushforward_inverse_ker :

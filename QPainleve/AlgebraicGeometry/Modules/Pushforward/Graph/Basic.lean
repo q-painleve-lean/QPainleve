@@ -5,13 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Diagram.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Diagram.Invertible
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Diagram.Lines
 public import QPainleve.AlgebraicGeometry.Morphisms.Separated.Graph
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Preimmersion.Line
-public import Mathlib.CategoryTheory.Groupoid.Discrete
-public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Core.Basic
-public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.BaseChange
 
 /-! # The groupoid morphism sending a line to the sheaf on its graph -/
 
@@ -38,11 +34,7 @@ test schemes mapping to X. The change of test scheme is unrestricted. -/
 @[expose] def graphPushforward :
     (linesOn (Over.forget X)).fullsubcategory.core ⟶
       (overDiagram (Over.map f ⋙ Over.pullback f ⋙ Over.forget X)).core :=
-  (diagramPushforward (Over.graph f) (linesOn (Over.forget X)) (fun {i _} a M ↦ by
-    have hM : M.obj.IsQuasicoherent :=
-      TauCeti.AlgebraicGeometry.InvertibleSheaf.isInvertible_le_isQuasicoherent
-        i.as.unop.left _ M.property
-    exact @isIso_pushforwardBaseChange_graph X S f _ _ _ a.as.unop M.obj hM)).core
+  diagramPushforwardLines (Over.graph f) (Over.graph_equifibered f)
 
 variable (i : LocallyDiscrete (Over X)ᵒᵖ)
 
@@ -72,9 +64,8 @@ variable {i} {j : LocallyDiscrete (Over X)ᵒᵖ}
     (M : Core (InvertibleSheaf i.as.unop.left)) :
     (((graphPushforward f).naturality a).inv.toNatTrans.app M).iso.hom =
       (pushforwardBaseChange ⟨(Over.graph f).naturality a.as.unop⟩).app M.of.obj := by
-  unfold graphPushforward
-  erw [Pseudofunctor.StrongTrans.core_naturality_inv_app_iso, Iso.symm_hom, Iso.app_inv,
-    Cat.Hom.toNatIso_inv, diagramPushforward_naturality_inv_app]
+  exact diagramPushforwardLines_naturality_inv_app_iso_hom (Over.graph f)
+    (Over.graph_equifibered f) a M
 
 @[simp] theorem graphPushforward_naturality_hom_app_iso_hom (a : i ⟶ j)
     (M : Core (InvertibleSheaf i.as.unop.left)) :
@@ -83,8 +74,7 @@ variable {i} {j : LocallyDiscrete (Over X)ᵒᵖ}
         InvertibleSheaf.isInvertible_le_isQuasicoherent _ _ M.of.property
       letI := isIso_pushforwardBaseChange_graph f a.as.unop M.of.obj
       inv ((pushforwardBaseChange ⟨(Over.graph f).naturality a.as.unop⟩).app M.of.obj) := by
-  unfold graphPushforward
-  erw [Pseudofunctor.StrongTrans.core_naturality_hom_app_iso, Iso.app_hom,
-    Cat.Hom.toNatIso_hom, diagramPushforward_naturality_hom_app]
+  exact diagramPushforwardLines_naturality_hom_app_iso_hom (Over.graph f)
+    (Over.graph_equifibered f) a M
 
 end AlgebraicGeometry.Scheme.Modules
