@@ -66,10 +66,9 @@ theorem exists_coevaluation_triangle :
 /-- The left adjoint to the inclusion of the envelope is defined at X. -/
 theorem leftAdjointObjIsDefined_of_finite_projective_hom_shift :
     (singleton E).triangEnvelope.ι.leftAdjointObjIsDefined X := by
-  rw [leftAdjointObjIsDefined_ι_eq, extensionProduct_iff]
-  obtain ⟨B, Y, u, f, δ, hT, hB, hY⟩ :=
-    (extensionProduct_iff _ _ _).mp (exists_coevaluation_triangle ho hEnd hs hf hp)
-  exact ⟨B, Y, u, f, δ, hT, hB, (singleton E).triangEnvelopeIter_le_triangEnvelope 0 Y hY⟩
+  rw [leftAdjointObjIsDefined_ι_eq]
+  exact monotone_extensionProduct_right _ ((singleton E).triangEnvelopeIter_le_triangEnvelope 0)
+    X (exists_coevaluation_triangle ho hEnd hs hf hp)
 
 end
 

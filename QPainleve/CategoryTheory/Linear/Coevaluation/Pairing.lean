@@ -40,12 +40,6 @@ theorem homDuality_self : homDuality h E := by
     rw [homPairingOfBijective_eq_iff]
     simp [smul_smul]
 
-theorem homDuality_of_orthogonal (Y : C) [Subsingleton (Y ⟶ E)] [Subsingleton (E ⟶ Y)] :
-    homDuality h Y := by
-  refine ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun u ↦ ⟨0, ?_⟩⟩
-  ext g
-  rw [Subsingleton.elim g 0, map_zero, map_zero]
-
 instance : (homDuality h).IsStableUnderRetracts where
   of_retract {X Y} r hY := by
     change Function.Bijective (homPairingOfBijective h Y) at hY

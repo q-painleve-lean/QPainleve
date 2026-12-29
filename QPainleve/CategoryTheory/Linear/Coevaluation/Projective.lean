@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Idempotents.Basic
 public import Mathlib.Algebra.Module.Projective
 public import Mathlib.RingTheory.Finiteness.Defs
 public import TauCeti.CategoryTheory.Linear.Endomorphism
+import TauCeti.CategoryTheory.Preadditive.AdditiveClosure.Approximation
 
 /-!
 # Realizing projective coefficients by a retract of a finite biproduct
@@ -29,16 +30,6 @@ variable {C : Type*} [Category* C] [Preadditive C] {R : Type*} [CommSemiring R] 
 
 local notation "D" => fun _ : ι ↦ E
 local notation "B" => ⨁ (D)
-
-omit [Finite ι] in
-/-- A family of generators gives a surjective precomposition map. -/
-theorem surjective_leftComp_lift_of_span_eq_top (v : ι → (X ⟶ E))
-    (hv : Submodule.span R (Set.range v) = ⊤) :
-    Function.Surjective (leftComp R E (biproduct.lift (f := D) v)) := by
-  apply LinearMap.range_eq_top.mp
-  rw [← top_le_iff, ← hv, Submodule.span_le]
-  rintro _ ⟨i, rfl⟩
-  exact ⟨biproduct.π (D) i, biproduct.lift_π _ i⟩
 
 /-- Scalar endomorphisms imply that the projections generate all maps back to E. -/
 theorem span_range_biproduct_π_eq_top
@@ -114,10 +105,11 @@ theorem exists_bijective_leftComp_of_finite_projective
     [Module.Finite R (X ⟶ E)] [Module.Projective R (X ⟶ E)] :
     ∃ (Y : C) (n : ℕ) (_ : Retract Y (⨁ fun _ : Fin n ↦ E)) (g : X ⟶ Y),
       Function.Bijective (leftComp R E g) := by
-  obtain ⟨n, v, hv⟩ := Module.Finite.exists_fin (R := R) (M := X ⟶ E)
-  have hf := surjective_leftComp_lift_of_span_eq_top v hv
-  obtain ⟨s, hs⟩ := Module.projective_lifting_property _ LinearMap.id hf
-  obtain ⟨Y, a, g, hg⟩ := exists_retract_bijective_leftComp h _ s hs
+  obtain ⟨n, f, hf⟩ := TauCeti.exists_isLeftApproximation_additiveClosure R E X
+  have hsurj : Function.Surjective (leftComp R E f) :=
+    hf.factors (TauCeti.additiveClosure_self E)
+  obtain ⟨s, hs⟩ := Module.projective_lifting_property _ LinearMap.id hsurj
+  obtain ⟨Y, a, g, hg⟩ := exists_retract_bijective_leftComp h f s hs
   exact ⟨Y, n, a, g, hg⟩
 
 end CategoryTheory.Linear

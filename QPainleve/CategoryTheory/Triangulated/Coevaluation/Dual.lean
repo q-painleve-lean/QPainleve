@@ -51,7 +51,7 @@ theorem triangEnvelopeIter_zero_le_homDuality :
     let i := (shiftFunctorZero C ℤ).app E
     have := homOrthogonal_shifts ho hn
     exact (i.symm.homToEquiv (Z := E⟦n⟧)).injective.subsingleton
-  exact Linear.homDuality_of_orthogonal hEnd _
+  exact Function.bijective_of_subsingleton' (TauCeti.homPairingOfBijective hEnd (E⟦n⟧))
 
 variable {T U : Triangle C}
     (hT : T ∈ distTriang _) (hB : (singleton E).triangEnvelope.leftOrthogonal T.obj₁)

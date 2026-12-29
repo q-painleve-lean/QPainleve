@@ -30,14 +30,6 @@ variable {D : Type*} [Category* D] [HasShift D ℤ] [Preadditive D]
     [∀ n : ℤ, (CategoryTheory.shiftFunctor D n).Additive] [HasZeroObject D] [Pretriangulated D]
     (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated]
 
-/-- Support away from the restriction is exactly invertibility of the
-restricted connecting map. -/
-theorem isZero_obj₂_iff_isIso_map_mor₃ {T : Triangle C} (hT : T ∈ distTriang _) :
-    IsZero (F.obj T.obj₂) ↔ IsIso (F.map T.mor₃) := by
-  have h := (F.mapTriangle.obj T).isZero₂_iff_isIso₃ (F.map_distinguished _ hT)
-  change IsZero (F.obj T.obj₂) ↔ IsIso (F.map T.mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app _) at h
-  simpa using h
-
 variable {J : Type*} [Category* J] {T : J ⥤ Triangle C}
     (hT : ∀ j, T.obj j ∈ distTriang _) (hX : ∀ j, IsZero (F.obj (T.obj j).obj₂))
 
