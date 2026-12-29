@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Cohomology.Biproduct
 public import TauCeti.AlgebraicGeometry.IdealSheaf.MayerVietoris
 
 import QPainleve.AlgebraicGeometry.Cohomology.Module.Base
+import TauCeti.Algebra.Exact.Basic
 
 /-!
 # Gluing sections on a union of closed subschemes
@@ -229,12 +230,11 @@ theorem subsingleton_cohomology_one_tensor_pushforwardSubscheme_inf
   have hs : S.ShortExact := (shortExact_mayerVietoris I J).map_of_exact T
   have hm : Subsingleton (Cohomology S.X₂ 1) :=
     (cohomologyTensorBiprodLinearEquiv k E A B 1).injective.subsingleton
-  suffices ∀ x : Cohomology S.X₁ 1, x = 0 from
-    ⟨fun x y ↦ (this x).trans (this y).symm⟩
-  intro x
-  obtain ⟨z, rfl⟩ := cohomologyδ_surjective hs 0 1 rfl hm x
-  rw [← cohomologyδBaseLinear_apply k X]
-  apply (exact_cohomologyMapBaseLinear_cohomologyδBaseLinear k X hs 0 z).mpr
+  have he := Function.Exact.surjective_iff_injective
+    (exact_cohomologyMap_cohomologyδ hs 0 1 rfl) (exact_cohomologyδ_cohomologyMap hs 0 1 rfl)
+  refine (he.mp ?_).subsingleton
+  rw [← coe_cohomologyMapBaseLinear k X]
+  intro z
   obtain ⟨⟨x, y⟩, rfl⟩ := h z
   exact ⟨_, (map_g_tensorBiprodEquiv_symm x y).trans (sub_eq_add_neg _ _)⟩
 

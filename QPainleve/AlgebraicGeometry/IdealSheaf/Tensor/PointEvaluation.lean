@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Restriction
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
 
