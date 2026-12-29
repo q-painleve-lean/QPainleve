@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Cohomology.Fiber.ProjectiveLine
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Evaluation.Kernel
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Evaluation.Relation
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Factorization
+import QPainleve.AlgebraicGeometry.VectorBundle.Tensor
 
 /-! # Evaluation on families of projective lines -/
 
@@ -110,8 +111,7 @@ theorem pushforward_kernel_counit_tensor_of_projectiveLine_fibers :
   have := f.epi_counit_of_generatingSections_on_projectiveLine_fibers hP E hG
   have hk := (TauCeti.kernelSequence_shortExact ε).isFiniteLocallyFree_X₁
     (isFiniteLocallyFree_pullback f hp) E.property
-  let B : FiniteLocallyFreeSheaf X := ⟨kernel ε ⊗ L.obj,
-    (isFiniteLocallyFree X).prop_tensor hk (X.isInvertible_le_isFiniteLocallyFree _ L.property)⟩
+  let B : FiniteLocallyFreeSheaf X := ⟨kernel ε ⊗ L.obj, isFiniteLocallyFree_tensor_line L hk⟩
   have ht := f.exists_iso_free_fiber_kernel_counit_tensor E L hL hG
   exact f.pushforward_and_isIso_counit_of_trivial_projectiveLine_fibers B he ht
 
