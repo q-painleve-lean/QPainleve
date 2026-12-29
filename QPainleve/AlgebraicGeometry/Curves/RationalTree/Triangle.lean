@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Evaluation
-public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.CartierShift
+public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Cartier.Shift
 import QPainleve.AlgebraicGeometry.Curves.RationalTree.HigherCohomology
 
 /-! # Concentration and dimension on a rational tree -/

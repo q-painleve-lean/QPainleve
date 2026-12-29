@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Skyscraper
-public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Cartier
+public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Cartier.Basic
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
 
