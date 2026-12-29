@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearSystem
 
+import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
 import QPainleve.AlgebraicGeometry.CartierDivisor.Comparison
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
@@ -303,7 +304,7 @@ theorem exists_to_projectiveLine_of_square_zero_rational_curve
     rw [← intersectionNumber_pullback, LineBundleClass.intersectionNumber_def,
       eulerDegree_pullback_of_isIso e.inv (comp_over e.inv S),
       ← LineBundleClass.intersectionNumber_def,
-      ← classIntersectionNumber_eq_intersectionNumber_subschemeι k hI hC, hL, hsq]
+      ← classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hC.le, hL, hsq]
   obtain ⟨hglob, hdim⟩ :=
     hI.isGloballyGenerated_and_finrank_globalSections_dual_of_projectiveLine e.symm
       (X.subsingleton_cohomology_trivial_of_isRationalOver k (i := 1) Nat.one_pos) (d := 0) hdeg

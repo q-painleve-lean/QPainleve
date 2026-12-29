@@ -110,7 +110,7 @@ the numerical contribution of every cone supported away from a nonempty
 boundary. The Euler pairing is taken with the complex before twisting.
 Its negative equals the intersection of the cone determinant, corrected
 by the Euler characteristic of the coefficient complex, with the total class. -/
-theorem exists_exceptional_neg_eulerPairingBelow_eq_classIntersectionNumber
+theorem exists_exceptional_neg_eulerPairingBelow_eq_classIntersectionNumber_add
     (hT : IsClosedPointTower X T) (j : Fin n) :
     letI : Y.Over S := ⟨T.toBase ≫ (X ↘ S)⟩
     ∃ (I : Y.IdealSheafData) (hI : I.IsEffectiveCartier) (L : InvertibleSheaf I.subscheme),

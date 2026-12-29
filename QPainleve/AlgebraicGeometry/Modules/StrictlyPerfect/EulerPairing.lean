@@ -65,10 +65,7 @@ theorem eulerPairingBelow_eq_sum (h : isStrictlyPerfect X K) (M : X.Modules) (b 
     h.eulerPairingBelow k M b =
       ∑ n ∈ s, (n.negOnePow : ℤ) * eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b := by
   have hz (n : ℤ) (hn : n ∉ s) : eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b = 0 := by
-    have hd : IsZero (h.term n).dual.obj := by
-      rw [FiniteLocallyFreeSheaf.dual_obj, term_obj]
-      simpa only [Functor.flip_obj_obj, MonoidalClosed.internalHom_obj, Opposite.unop_op] using
-        (MonoidalClosed.internalHom.flip.obj (𝟙_ X.Modules)).map_isZero (hs n hn).op
+    have hd := (h.term n).isZero_dual_obj_iff.mpr (by rw [term_obj]; exact hs n hn)
     exact eulerCharBelow_eq_zero_of_isZero k ((tensorRight M).map_isZero hd) b
   simpa only [eulerPairingBelow_def, TauCeti.finiteEulerSum_def, Int.zsmul_eq_mul] using
     (TauCeti.finiteEulerSum_eq_finsum _ hz).symm

@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveBundle.Pushforward
 public import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Pullback
 public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Biproduct
 public import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Pullback
+import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
 import QPainleve.AlgebraicGeometry.LineBundle.Clopen
 import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Induction
 import TauCeti.AlgebraicGeometry.VectorBundle.InternalHom.ShortExact
@@ -32,6 +33,11 @@ universe u
 
 variable {X Y : Scheme.{u}}
 
+/-- Duality preserves and reflects the zero bundle. -/
+@[simp↓] theorem FiniteLocallyFreeSheaf.isZero_dual_obj_iff (E : FiniteLocallyFreeSheaf X) :
+    IsZero E.dual.obj ↔ IsZero E.obj := by
+  rw [E.dual.isZero_obj_iff_forall_rank_eq_zero, E.isZero_obj_iff_forall_rank_eq_zero, rank_dual]
+
 namespace LineBundleClass
 
 /-- Pullback commutes with the determinant class of the dual bundle. -/
@@ -45,10 +51,7 @@ private lemma mk_det_dual_of_rank (E : FiniteLocallyFreeSheaf X)
     (r : ℕ) (h : ∀ x, E.rank x = r) : mk E.dual.det = (mk E.det)⁻¹ := by
   refine rank_induction (fun E _ ↦ mk E.dual.det = (mk E.det)⁻¹) ?_ ?_ ?_ E r h
   · intro X E he
-    have hd : IsZero E.dual.obj := by
-      rw [dual_obj]
-      simpa only [Functor.flip_obj_obj, MonoidalClosed.internalHom_obj, Opposite.unop_op] using
-        (MonoidalClosed.internalHom.flip.obj (𝟙_ X.Modules)).map_isZero he.op
+    have hd := E.isZero_dual_obj_iff.mpr he
     rw [mk_det_eq_one_of_isZero (E := E) he, mk_det_eq_one_of_isZero (E := E.dual) hd, inv_one]
   · intro X E F M f g hz hs r _ ih
     let T := InvertibleSheaf.toFiniteLocallyFree X
