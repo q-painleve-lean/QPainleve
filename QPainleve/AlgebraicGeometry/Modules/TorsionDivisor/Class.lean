@@ -48,13 +48,7 @@ theorem torsionClass_eq_of_iso {N : X.Modules} [N.IsQuasicoherent] [N.IsFiniteTy
 
 /-- The zero sheaf contributes no codimension-one multiplicities. -/
 theorem torsionClass_eq_zero_of_isZero (hz : IsZero M) : M.torsionClass hM = 0 := by
-  have he : M.torsionDivisor hM = 0 := by
-    apply WeilDivisor.ext
-    intro p
-    rw [WeilDivisor.coeff_zero, coeff_torsionDivisor_eq_zero_iff, mem_stalkSupport,
-      not_nontrivial_iff_subsingleton]
-    exact (isZero_iff_forall_subsingleton_stalk _).mp hz _
-  rw [torsionClass, he, map_zero]
+  rw [torsionClass, M.torsionDivisor_eq_zero_of_isZero hM hz, map_zero]
 
 /-- Additivity in a short exact sequence of coherent torsion sheaves. -/
 theorem torsionClass_eq_add_of_shortExact {S : ShortComplex X.Modules}
@@ -83,11 +77,8 @@ include hX in
 theorem graphLineProperty_iff_torsionClass_eq_zero_and_lengthEulerChar_eq_one :
     (X ↘ Spec (.of k)).graphLineProperty (Core.mk M) ↔
       M.torsionClass hM = 0 ∧ lengthEulerChar k M = 1 := by
-  rw [graphLineProperty_iff_finite_stalkSupport_and_eulerCharBelow_eq_one k M 0,
+  rw [graphLineProperty_iff_finite_stalkSupport_and_lengthEulerChar_eq_one k M,
     torsionClass_eq_zero_iff_finite_stalkSupport M hM k hX]
-  refine and_congr_right fun h ↦ ?_
-  have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
-  rw [lengthEulerChar_eq_eulerCharBelow_of_finite_stalkSupport k M h 0]
 
 include hX in
 /-- A sheaf whose class is anti-effective cannot contribute a nonpositive Euler
@@ -97,9 +88,7 @@ theorem isZero_of_neg_torsionClass_mem_effectiveClasses_of_lengthEulerChar_nonpo
     (hχ : lengthEulerChar k M ≤ 0) : IsZero M := by
   have hf := (M.torsionClass_eq_zero_iff_finite_stalkSupport hM k hX).mp
     (eq_zero_of_mem_effectiveClasses_of_neg_mem k hX (M.torsionClass_mem_effectiveClasses hM) he)
-  have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
-  rw [lengthEulerChar_eq_eulerCharBelow_of_finite_stalkSupport k M hf 0] at hχ
-  exact M.isZero_of_finite_stalkSupport_of_eulerCharBelow_nonpos k hf (n := 0) hχ
+  exact M.isZero_of_finite_stalkSupport_of_lengthEulerChar_nonpos k hf hχ
 
 variable {F : X.Modules} [F.IsQuasicoherent] [F.IsFiniteType]
     (hF : genericPoint X ∉ F.stalkSupport)

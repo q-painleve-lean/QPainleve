@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Class
 public import QPainleve.AlgebraicGeometry.Chow.EffectiveClass
 import TauCeti.AlgebraicGeometry.Cohomology.EulerCharacteristic.Twist
+import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Abelian
 
 /-! # The surface functional given by a divisor and an Euler characteristic
 
@@ -25,7 +26,9 @@ open TauCeti.AlgebraicGeometry.Scheme.Modules
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry.Scheme.Modules
+
+namespace QPainleve.ToricQConnection
 
 variable {X : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
     [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
@@ -61,7 +64,7 @@ theorem weightedEulerChar_eq_zero_of_isZero (hz : IsZero M) :
 /-- Additivity for coherent torsion sheaves on a proper scheme of dimension at most two. -/
 theorem weightedEulerChar_eq_add_of_shortExact [IsProper (X ↘ Spec (.of k))]
     (hX : topologicalKrullDim X ≤ 2) {S : ShortComplex X.Modules}
-    [S.X₁.IsFinitePresentation] [S.X₂.IsFinitePresentation]
+    [S.X₁.IsQuasicoherent] [S.X₁.IsFiniteType] [S.X₂.IsQuasicoherent] [S.X₂.IsFiniteType]
     [S.X₃.IsQuasicoherent] [S.X₃.IsFiniteType] (hs : S.ShortExact)
     (h₂ : genericPoint X ∉ S.X₂.stalkSupport) :
     weightedEulerChar k H d S.X₂ h₂ =
@@ -69,6 +72,11 @@ theorem weightedEulerChar_eq_add_of_shortExact [IsProper (X ↘ Spec (.of k))]
         h₂ (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inl hx)) +
       weightedEulerChar k H d S.X₃ (fun hx ↦
         h₂ (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inr hx)) := by
+  have hfp (N : X.Modules) [N.IsQuasicoherent] [N.IsFiniteType] : N.IsFinitePresentation :=
+    (SheafOfModules.isFinitePresentation X.ringCatSheaf).prop_of_iso
+      kernelZeroIsoSource (isFinitePresentation_kernel (0 : N ⟶ N))
+  have := hfp S.X₁
+  have := hfp S.X₂
   have he := twistedEulerChar_eq_add k hs 1
   simp only [twistedEulerChar_one] at he
   simp only [weightedEulerChar, torsionClass_eq_add_of_shortExact hs h₂, toMul_add,
@@ -156,4 +164,4 @@ theorem isZero_and_graphLineProperty_iff (hd : 0 < d)
     rw [lengthEulerChar_eq_zero_of_isZero k hz, sub_zero] at he
     exact ⟨hz, hc, he⟩
 
-end AlgebraicGeometry.Scheme.Modules
+end QPainleve.ToricQConnection

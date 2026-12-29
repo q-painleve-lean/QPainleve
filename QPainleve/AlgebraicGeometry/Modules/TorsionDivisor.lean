@@ -24,7 +24,7 @@ public noncomputable section
 
 universe u
 
-open CategoryTheory TopologicalSpace Order TauCeti.AlgebraicGeometry
+open CategoryTheory Limits TopologicalSpace Order TauCeti.AlgebraicGeometry
 
 namespace AlgebraicGeometry.Scheme.Modules
 
@@ -77,6 +77,14 @@ theorem coeff_torsionDivisor_eq_zero_iff (p : CodimensionOnePoint X) :
 @[simp high, grind =] theorem mem_support_torsionDivisor_iff (p : CodimensionOnePoint X) :
     p ∈ (M.torsionDivisor hM).support ↔ (p : X) ∈ M.stalkSupport := by
   rw [WeilDivisor.mem_support_iff, Ne, coeff_torsionDivisor_eq_zero_iff, not_not]
+
+/-- A zero sheaf has no codimension-one multiplicities. -/
+theorem torsionDivisor_eq_zero_of_isZero (hz : IsZero M) : M.torsionDivisor hM = 0 := by
+  apply WeilDivisor.ext
+  intro p
+  rw [WeilDivisor.coeff_zero, coeff_torsionDivisor_eq_zero_iff, mem_stalkSupport,
+    not_nontrivial_iff_subsingleton]
+  exact (isZero_iff_forall_subsingleton_stalk _).mp hz _
 
 /-- Vanishing of the divisor means that the entire support has codimension at least two. -/
 theorem torsionDivisor_eq_zero_iff :

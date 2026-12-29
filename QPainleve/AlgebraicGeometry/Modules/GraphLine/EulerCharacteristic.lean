@@ -47,5 +47,14 @@ theorem graphLineProperty_iff_finite_stalkSupport_and_eulerCharBelow_eq_one (n :
     exact (f.graphLineProperty_iff _).mpr ⟨inferInstance, hM, inferInstance,
       (M.isInvertible_pushforward_iff_eulerCharBelow_eq_one k h n).mpr hχ⟩
 
+/-- A coherent sheaf is a graph line precisely when it has finite support and
+length Euler characteristic one. -/
+theorem graphLineProperty_iff_finite_stalkSupport_and_lengthEulerChar_eq_one :
+    (X ↘ Spec (.of k)).graphLineProperty (Core.mk M) ↔
+      M.stalkSupport.Finite ∧ lengthEulerChar k M = 1 := by
+  rw [graphLineProperty_iff_finite_stalkSupport_and_eulerCharBelow_eq_one k M 0]
+  refine and_congr_right fun h ↦ ?_
+  have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
+  rw [lengthEulerChar_eq_eulerCharBelow_of_finite_stalkSupport k M h 0]
 
 end AlgebraicGeometry.Scheme.Modules
