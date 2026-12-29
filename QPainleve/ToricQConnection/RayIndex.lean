@@ -36,7 +36,7 @@ universe u
 algebra can be the polynomial algebra in the normal parameter alone. Its
 action on the torus module is local to this ray. The closing identification
 is linear over the ground field, so it accommodates a twist at the endpoint. -/
-structure LocalizedRay (K R W : Type*) [Field K] [CommRing R] [Algebra K R]
+structure LocalizedRay (K R W : Type*) [Field K] [CommSemiring R] [Algebra K R]
     [AddCommGroup W] [Module K W] where
   /-- Number of marked edges. -/
   length : ℕ
@@ -66,7 +66,7 @@ structure LocalizedRay (K R W : Type*) [Field K] [CommRing R] [Algebra K R]
 
 namespace LocalizedRay
 
-variable {K R W : Type*} [Field K] [CommRing R] [Algebra K R]
+variable {K R W : Type*} [Field K] [CommSemiring R] [Algebra K R]
     [AddCommGroup W] [Module K W] (D : LocalizedRay K R W)
 
 /-- The map to the common torus module over the ground field. -/
@@ -104,6 +104,8 @@ theorem finite_and_multiplicity_eq_finrank (hf : D.FiniteEdges)
     letI := D.baseTower
     letI := D.torusModule
     letI := D.torusTower
+    letI : AddCommGroup (range D.restriction) :=
+      inferInstanceAs (AddCommGroup ((range D.restriction).restrictScalars K))
     let Q := range D.restriction ⧸ range (Algebra.lsmul K K (range D.restriction) D.parameter)
     Module.Finite K Q ∧ D.multiplicity = finrank K Q := by
   let := D.baseModule
@@ -111,6 +113,8 @@ theorem finite_and_multiplicity_eq_finrank (hf : D.FiniteEdges)
   let := D.torusModule
   let := D.torusTower
   let := D.localized
+  let : AddCommGroup (range D.restriction) :=
+      inferInstanceAs (AddCommGroup ((range D.restriction).restrictScalars K))
   obtain ⟨-, hc, hi⟩ := finite_and_index_compFin (fun i ↦ ↥(D.vertex i)) D.edge
     (fun i ↦ (hf i).1) (fun i ↦ (hf i).2)
   have hr : range D.close.toLinearMap = ⊤ := range_eq_top.mpr D.close.surjective
@@ -121,7 +125,7 @@ theorem finite_and_multiplicity_eq_finrank (hf : D.FiniteEdges)
     inferInstanceAs (Module.Finite K (ker D.toTorus))
   obtain ⟨hfin, hd⟩ := IsLocalizedModule.Away.finite_and_neg_index_lsmul D.restriction D.parameter K
   rw [← D.circuit, index_comp_equiv, hi] at hd
-  exact ⟨hfin, by rw [multiplicity, Finset.sum_neg_distrib, hd]⟩
+  exact ⟨hfin, by rw [multiplicity, Finset.sum_neg_distrib, hd]; rfl⟩
 
 /-- On one ray, a finite localization kernel suffices for nonnegativity and
 the surjectivity criterion, independently of any gluing data. -/
@@ -133,10 +137,12 @@ theorem multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf : D.FiniteEdges)
   let := D.torusModule
   let := D.torusTower
   let := D.localized
+  let : AddCommGroup (range D.restriction) :=
+      inferInstanceAs (AddCommGroup ((range D.restriction).restrictScalars K))
   obtain ⟨hfin, hd⟩ := D.finite_and_multiplicity_eq_finrank hf
   rw [hd]
   refine ⟨Int.natCast_nonneg _, ?_⟩
-  rw [Nat.cast_eq_zero, finrank_zero_iff, Submodule.Quotient.subsingleton_iff, range_eq_top]
+  erw [Nat.cast_eq_zero, finrank_zero_iff, Submodule.Quotient.subsingleton_iff, range_eq_top]
   exact IsLocalizedModule.Away.surjective_smul_range_iff D.restriction D.parameter
 
 variable {ι : Type*} (A : ι → LocalizedRay K R W)

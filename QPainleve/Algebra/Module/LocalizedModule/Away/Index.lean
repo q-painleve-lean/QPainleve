@@ -16,7 +16,7 @@ open Function Module Submodule LinearMap
 
 namespace IsLocalizedModule.Away
 
-variable {R M N : Type*} [CommRing R]
+variable {R M N : Type*} [CommSemiring R]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (p : M →ₗ[R] N) (s : R) [IsLocalizedModule.Away s p]
     (K : Type*) [Field K] [Algebra K R] [Module K N] [IsScalarTower K R N]
@@ -26,9 +26,13 @@ on the torsion-free image. The latter is finite even if the image is infinite. -
 theorem finite_and_neg_index_lsmul [Module K M] [IsScalarTower K R M]
     [Module.Finite K (ker (p.restrictScalars K))]
     [Module.Finite K (M ⧸ range (Algebra.lsmul K K M s))] :
+    letI : AddCommGroup (range p) :=
+      inferInstanceAs (AddCommGroup ((range p).restrictScalars K))
     Module.Finite K (range p ⧸ range (Algebra.lsmul K K (range p) s)) ∧
       -(Algebra.lsmul K K M s).index =
         finrank K (range p ⧸ range (Algebra.lsmul K K (range p) s)) := by
+  let : AddCommGroup (range p) :=
+      inferInstanceAs (AddCommGroup ((range p).restrictScalars K))
   let q := p.rangeRestrict.restrictScalars K
   have hq : ker q = ker (p.restrictScalars K) := by
     unfold q
@@ -50,6 +54,6 @@ theorem finite_and_neg_index_lsmul [Module K M] [IsScalarTower K R M]
     rw [range_eq_top.mpr (show Surjective q from p.surjective_rangeRestrict)]
     infer_instance
   obtain ⟨_, hc, he⟩ := finite_and_index_eq_of_finite_ker_and_coker_intertwiner h
-  exact ⟨hc, by rw [he, index_of_injective hi, neg_neg]⟩
+  exact ⟨hc, by rw [he, index_of_injective hi, neg_neg]; rfl⟩
 
 end IsLocalizedModule.Away

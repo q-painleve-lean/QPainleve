@@ -24,8 +24,10 @@ open Function Module Submodule
 
 namespace LinearMap
 
-variable {ι R W : Type*} [Ring R] [AddCommGroup W] [Module R W]
-    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
+section
+
+variable {ι R W : Type*} [Semiring R] [AddCommGroup W] [Module R W]
+    {M : ι → Type*} [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
     (p : ∀ i, M i →ₗ[R] W)
 
 local notation "Δ" => (LinearMap.const : W →ₗ[R] (ι → W))
@@ -76,8 +78,10 @@ theorem isNoetherian_ker_of_gluingDifference
     ext x j
     simpa [b, mem_ker.mp x.property] using (LinearMap.apply_single p i j x.val).symm
   apply isNoetherian_of_injective ((Δ).pullbackLift (piMap p) 0 b hb)
-  rw [← ker_eq_bot, ker_pullbackLift, ker_zero, top_inf_eq, ker_eq_bot]
-  exact (Pi.single_injective i).comp (ker (p i)).injective_subtype
+  intro x y h
+  have he := congrArg Subtype.val h
+  rw [coe_pullbackLift_apply, coe_pullbackLift_apply] at he
+  exact (ker (p i)).injective_subtype (Pi.single_injective i (congrArg Prod.snd he))
 
 /-- Surjective restrictions make the common module a quotient of global sections. -/
 theorem finite_of_surjective_of_gluingDifference [hg : Module.Finite R (ker (gluingDifference p))]
@@ -86,6 +90,12 @@ theorem finite_of_surjective_of_gluingDifference [hg : Module.Finite R (ker (glu
   exact Module.Finite.of_surjective _
     (surjective_pullbackFst_of_surjective (f := Δ) (g := piMap p)
       (Function.Surjective.piMap hp))
+
+end
+
+variable {ι R W : Type*} [Ring R] [AddCommGroup W] [Module R W]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
+    (p : ∀ i, M i →ₗ[R] W)
 
 /-- If the common module and the global sections are Noetherian, then each
 local module is Noetherian by the exact sequence of its restriction map. -/
