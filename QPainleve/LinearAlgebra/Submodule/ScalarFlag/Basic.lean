@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 public import QPainleve.RingTheory.Pure.Subquotient
-public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+public import QPainleve.RingTheory.Spectrum.Prime.Rank
 import TauCeti.LinearAlgebra.Submodule.Filtration
 
 /-!
@@ -37,13 +37,6 @@ structure IsScalarFlag (T : Module.End R M) (c : Fin n → R) (d : Fin n → ℕ
   rank : ∀ (i : Fin n) (p : PrimeSpectrum R),
     Module.rankAtStalk ((F i.succ).Subquotient (F i.castSucc)) p = d i
   scalar : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc
-
-/-- Nested submodules coincide if their finite flat subquotient has rank zero everywhere. -/
-theorem eq_of_rankAtStalk_subquotient_eq_zero {P Q : Submodule R M} (h : Q ≤ P)
-    [Module.Finite R (P.Subquotient Q)] [Module.Flat R (P.Subquotient Q)]
-    (hr : Module.rankAtStalk (R := R) (P.Subquotient Q) = 0) : P = Q :=
-  le_antisymm (Subquotient.subsingleton_iff.mp
-    ((Module.rankAtStalk_eq_zero_iff_subsingleton (R := R)).mp hr)) h
 
 namespace IsScalarFlag
 

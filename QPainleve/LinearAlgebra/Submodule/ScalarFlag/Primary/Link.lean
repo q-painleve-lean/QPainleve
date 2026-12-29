@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Primary.Consecutive
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Map
 
 /-! # Kernel and image tests for the map between consecutive primary grades -/
 
