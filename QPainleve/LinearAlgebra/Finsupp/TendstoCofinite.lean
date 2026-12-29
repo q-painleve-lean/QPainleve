@@ -19,18 +19,25 @@ public section
 
 namespace Filter.TendstoCofinite
 
-variable {α β R M : Type*} [Finite α]
+variable {α β R M : Type*}
 
 /-- Passing from finitely supported to ordinary functions commutes with summation
-over the fibres of a map from a finite type. -/
-theorem mapDomain_coe_finsupp [AddCommMonoid M] (f : α → β) (v : α →₀ M) :
+over the finite fibres of a map. -/
+theorem mapDomain_coe_finsupp [AddCommMonoid M] (f : α → β) [Filter.TendstoCofinite f]
+    (v : α →₀ M) :
     mapDomain f (v : α → M) = (Finsupp.mapDomain f v : β → M) := by
   classical
-  let := Fintype.ofFinite α
   ext b
-  rw [mapDomain_eq_sum_filter, Finsupp.mapDomain_apply,
-    Finsupp.sum_fintype _ _ (by simp), Finset.sum_filter]
-  simp only [Finsupp.single_apply, eq_comm (a := b)]
+  rw [mapDomain_apply, Finsupp.mapDomain_apply, Finsupp.sum]
+  simp only [Finsupp.single_apply, eq_comm (a := b), ← Finset.sum_filter]
+  refine (Finset.sum_subset ?_ ?_).symm
+  · intro a ha
+    simpa using (Finset.mem_filter.mp ha).2
+  · intro a ha h
+    have hab : f a = b := by simpa using ha
+    simpa [hab] using h
+
+variable [Finite α]
 
 /-- A function sums to zero over each fibre exactly when it is a linear
 combination of differences supported within individual fibres. -/

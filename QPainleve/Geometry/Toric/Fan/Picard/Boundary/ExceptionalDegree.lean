@@ -52,19 +52,21 @@ local notation "B" => (@classIntersectionNumber k _ Y ⟨π ≫ fZ⟩)
 local notation "⟪" x ", " y "⟫" => B (Additive.toMul x) (Additive.toMul y)
 local notation "degE" y:arg => (fun j ↦ ⟪E j, y⟫)
 
-include hΦ hc in
-private theorem exists_intersection_linearMap (y : Pic Y) :
-    ∃ ℓ : Pic Y →ₗ[ℤ] ℤ, ∀ x, ℓ x = ⟪x, y⟫ := by
-  let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
-  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
-  have : SmoothOfRelativeDimension 2 fZ := by
-    rw [Φ.finiteFanScheme_over k]
-    exact d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
-  have : (Y).IsProjectiveOver k := (U).isProjectiveOver k (h := ⟨rfl⟩)
-  have := isIntegral_internalBlowupTower k b s c hΦ
-  have : SmoothOfRelativeDimension 2 ((Y) ↘ Spec (.of k)) :=
-    (hU).smoothOfRelativeDimension fZ
-  exact ⟨(intersectionBilinForm k Y).flip y, fun x ↦ intersectionBilinForm_apply k Y x y⟩
+local notation "projZ" => Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+local notation "smZ" =>
+  cast (congrArg (fun d ↦ SmoothOfRelativeDimension d fZ) d₂)
+    (Eq.mpr (congrArg (SmoothOfRelativeDimension _) (Φ.finiteFanScheme_over k))
+      (hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k))
+local notation "overY" => (OverClass.ofHom (π ≫ fZ))
+local notation "projY" =>
+  (@BlowupTower.isProjectiveOver _ _ _ k _ inferInstance inferInstance projZ U overY
+    (@HomIsOver.mk _ _ _ _ π _ overY inferInstance rfl))
+local notation "smY" =>
+  (@IsClosedPointTower.smoothOfRelativeDimension _ _ _ _ k _ inferInstance hU fZ smZ)
+local notation "intY" => isIntegral_internalBlowupTower k b s c hΦ
+local notation "Q" => (@intersectionBilinForm k _ Y overY projY intY smY)
+local notation "Qf" => LinearMap.BilinForm.flipHom Q
+local notation "hQ" => (@intersectionBilinForm_apply k _ Y overY projY intY smY)
 
 include hc
 
@@ -73,14 +75,11 @@ in the span of exceptional differences, even for signed exceptional degrees. -/
 theorem mem_exceptionalDifferenceSpan_iff_mapDomain_eq_zero
     (y : Pic Y) (hy : ∀ ρ, ⟪D ρ, y⟫ = 0) :
     y ∈ (U).exceptionalDifferenceSpan s ↔ mapDomain s (degE y) = 0 := by
-  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
-  have : SmoothOfRelativeDimension 2 fZ := by
-    rw [Φ.finiteFanScheme_over k]
-    exact d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
-  obtain ⟨ℓ, hℓ⟩ := exists_intersection_linearMap k hΦ hc b s c y
-  have hd (ρ) : ℓ (D ρ) = 0 := (hℓ _).trans (hy ρ)
-  have hp := forall_apply_pullback_eq_zero_iff_mapDomain_eq_zero k hΦ b s c ℓ hd
-  simp only [hℓ] at hp
+  have := projZ
+  have := smZ
+  have hd (ρ) : Qf y (D ρ) = 0 := (hQ _ _).trans (hy ρ)
+  have hp := forall_apply_pullback_eq_zero_iff_mapDomain_eq_zero k hΦ b s c (Qf y) hd
+  simp only [LinearMap.BilinForm.flip_apply, hQ] at hp
   rw [(hU).mem_exceptionalDifferenceSpan_iff k s y, hp]
   exact ⟨And.left, fun h ↦ ⟨h, h⟩⟩
 
@@ -90,11 +89,10 @@ theorem pullback_intersection_eq_zero_iff_mem_exceptionalDifferenceSpan
     (y : Pic Y) (hy : ∀ ρ, ⟪D ρ, y⟫ = 0)
     {a : Φ.Ray → ℤ} (ha : ∀ ρ, 0 < a ρ) (hn : 0 ≤ mapDomain s (degE y)) :
     ⟪P(H a), y⟫ = 0 ↔ y ∈ (U).exceptionalDifferenceSpan s := by
-  obtain ⟨ℓ, hℓ⟩ := exists_intersection_linearMap k hΦ hc b s c y
-  have hd (ρ) : ℓ (D ρ) = 0 := (hℓ _).trans (hy ρ)
+  have hd (ρ) : Qf y (D ρ) = 0 := (hQ _ _).trans (hy ρ)
   rw [mem_exceptionalDifferenceSpan_iff_mapDomain_eq_zero k hΦ hc b s c y hy]
-  have hpos := apply_pullback_rayChartDivisorToPicard_eq_zero_iff k hΦ b s c ℓ hd ha
-  simp only [hℓ] at hpos
+  have hpos := apply_pullback_rayChartDivisorToPicard_eq_zero_iff k hΦ b s c (Qf y) hd ha
+  simp only [LinearMap.BilinForm.flip_apply, hQ] at hpos
   exact hpos hn
 
 /-- A class whose degrees cancel ray by ray has an explicit exceptional
@@ -102,10 +100,8 @@ expansion. In particular its coefficients are the negatives of its degrees. -/
 theorem eq_picardHom_of_mapDomain_eq_zero
     (y : Pic Y) (hy : ∀ ρ, ⟪D ρ, y⟫ = 0) (hn : mapDomain s (degE y) = 0) :
     y = (U).picardHom (0, -(degE y)) := by
-  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
-  have : SmoothOfRelativeDimension 2 fZ := by
-    rw [Φ.finiteFanScheme_over k]
-    exact d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
+  have := projZ
+  have := smZ
   exact (hU).eq_picardHom_of_mem_exceptionalDifferenceSpan k
     ((mem_exceptionalDifferenceSpan_iff_mapDomain_eq_zero k hΦ hc b s c y hy).mpr hn)
 
@@ -114,10 +110,9 @@ exceptional degrees grouped by ray. -/
 theorem pullback_intersection_eq_dotProduct [Fintype Φ.Ray]
     (y : Pic Y) (hy : ∀ ρ, ⟪D ρ, y⟫ = 0) (a : Φ.Ray → ℤ) :
     ⟪P(H a), y⟫ = a ⬝ᵥ mapDomain s (degE y) := by
-  obtain ⟨ℓ, hℓ⟩ := exists_intersection_linearMap k hΦ hc b s c y
-  have hd (ρ) : ℓ (D ρ) = 0 := (hℓ _).trans (hy ρ)
-  simpa only [hℓ] using
-    apply_pullback_rayChartDivisorToPicard_eq_dotProduct k hΦ b s c ℓ hd a
+  have hd (ρ) : Qf y (D ρ) = 0 := (hQ _ _).trans (hy ρ)
+  simpa only [LinearMap.BilinForm.flip_apply, hQ] using
+    apply_pullback_rayChartDivisorToPicard_eq_dotProduct k hΦ b s c (Qf y) hd a
 
 /-- Positive exceptional degrees give a strictly positive reference degree.
 No surjectivity of the labelling onto the rays is needed. -/
@@ -130,15 +125,6 @@ theorem pullback_intersection_pos [NeZero n]
     ← sum_mul_mapDomain]
   exact Finset.sum_pos (fun j _ ↦ mul_pos (ha (s j)) (hd j)) Finset.univ_nonempty
 
-include hΦ in
-private theorem pair_add_zsmul (x y z : Pic Y) (m : ℤ) :
-    ⟪x, y + m • z⟫ = ⟪x, y⟫ + m * ⟪x, z⟫ := by
-  let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
-  obtain ⟨ℓ, hℓ⟩ := exists_intersection_linearMap k hΦ hc b s c x
-  rw [classIntersectionNumber_comm, ← hℓ, map_add, map_zsmul, smul_eq_mul, hℓ, hℓ,
-    classIntersectionNumber_comm (k := k) _ x.toMul,
-    classIntersectionNumber_comm (k := k) _ x.toMul]
-
 /-- The weighted sum of the exceptional degrees of the shifted class
 is the degree of the first class plus the shift times the reference degree. -/
 theorem dotProduct_mapDomain_exceptional_eq_add_mul [Fintype Φ.Ray]
@@ -147,9 +133,10 @@ theorem dotProduct_mapDomain_exceptional_eq_add_mul [Fintype Φ.Ray]
     a ⬝ᵥ mapDomain s (degE(C + χ • δ)) =
       ⟪P(H a), C⟫ + χ * ⟪P(H a), δ⟫ := by
   have hy (ρ) : ⟪D ρ, C + χ • δ⟫ = 0 := by
-    rw [pair_add_zsmul k hΦ hc b s c, hC, hδ, mul_zero, add_zero]
+    rw [← hQ, LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_right,
+      hQ, hQ, hC, hδ, mul_zero, add_zero]
   rw [← pullback_intersection_eq_dotProduct k hΦ hc b s c _ hy,
-    pair_add_zsmul k hΦ hc b s c]
+    ← hQ, LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_right, hQ, hQ]
 
 /-- If the shifted exceptional degrees coincide with those of the shift
 alone, the original boundary-orthogonal class vanishes. -/
@@ -159,24 +146,24 @@ theorem eq_zero_of_exceptionalDegrees_add_zsmul_eq
   have hz : degE C = 0 := by
     funext j
     have h := he j
-    rw [pair_add_zsmul k hΦ hc b s c, add_eq_right] at h
+    rw [← hQ, LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_right, hQ, hQ,
+      add_eq_right] at h
     exact h
   have hm : mapDomain s (degE C) = 0 := by
     rw [hz, ← lmapDomain_apply (R := ℤ), map_zero]
   rw [eq_picardHom_of_mapDomain_eq_zero k hΦ hc b s c C hC hm, hz, neg_zero]
   exact map_zero _
 
-/-- Below the reference degree a nonnegative base contribution forces a
+/-- Below a nonnegative reference degree a nonnegative base contribution forces a
 nonpositive integral shift. -/
-theorem shift_nonpos_of_dotProduct_lt_pullback_intersection [Fintype Φ.Ray] [NeZero n]
+theorem shift_nonpos_of_dotProduct_lt_pullback_intersection [Fintype Φ.Ray]
     (C δ : Pic Y) (hC : ∀ ρ, ⟪D ρ, C⟫ = 0) (hδ : ∀ ρ, ⟪D ρ, δ⟫ = 0)
-    (hd : ∀ j, 0 < ⟪E j, δ⟫) {a : Φ.Ray → ℤ} (ha : ∀ ρ, 0 < a ρ)
+    {a : Φ.Ray → ℤ} (href : 0 ≤ ⟪P(H a), δ⟫)
     (hbase : 0 ≤ ⟪P(H a), C⟫) {χ : ℤ}
     (hlt : a ⬝ᵥ mapDomain s (degE(C + χ • δ)) < ⟪P(H a), δ⟫) : χ ≤ 0 := by
-  have hpos := pullback_intersection_pos k hΦ hc b s c δ hδ hd ha
   rw [dotProduct_mapDomain_exceptional_eq_add_mul k hΦ hc b s c C δ hC hδ] at hlt
   by_contra! hχ
-  exact hlt.not_ge ((le_mul_of_one_le_left hpos.le (show 1 ≤ χ by omega)).trans
+  exact hlt.not_ge ((le_mul_of_one_le_left href (show 1 ≤ χ by omega)).trans
     (le_add_of_nonneg_left hbase))
 
 /-- A cancelling pair of degrees on one ray contributes the difference
