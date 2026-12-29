@@ -37,31 +37,32 @@ instance linesOn_closedUnderIsomorphisms : (linesOn X).IsClosedUnderIsomorphisms
   isClosedUnderIsomorphisms i :=
     inferInstanceAs (isInvertible (X.obj i.as.unop)).IsClosedUnderIsomorphisms
 
-section
-
-variable {Y S : Scheme.{u}} {f : Y ⟶ S}
-
-local notation "D" => Over.forget (Over.mk f) ⋙ Over.forget S
-local notation "J₀" => LocallyDiscrete (Over (Over.mk f))ᵒᵖ
-
-/-- The identity comparison on lines over a relative point is the pullback unit. -/
-@[simp] theorem linesOn_over_mapId_hom_app (i : J₀) (M : InvertibleSheaf i.as.unop.left.left) :
-    ((linesOn D).mapId i).hom.app M = (InvertibleSheaf.pullbackId _).hom.app M := by
+/-- The identity comparison on lines transports along the diagram's identity law
+before applying the pullback unit. -/
+@[simp] theorem linesOn_mapId_hom_app (i : LocallyDiscrete Jᵒᵖ)
+    (M : InvertibleSheaf (X.obj i.as.unop)) :
+    ((linesOn X).mapId i).hom.app M =
+      eqToHom (congrArg (fun f ↦ (InvertibleSheaf.pullback f).obj M) (X.map_id i.as.unop)) ≫
+        (InvertibleSheaf.pullbackId _).hom.app M := by
   apply CategoryTheory.ObjectProperty.hom_ext
-  change ((overDiagram D).mapId i).hom.toNatTrans.app M.obj = _
-  erw [overDiagram_mapId_hom_app, InvertibleSheaf.pullbackId_hom_app_hom]
+  change ((overDiagram X).mapId i).hom.toNatTrans.app M.obj = _
+  erw [overDiagram_mapId_hom_app, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.eqToHom_hom, InvertibleSheaf.pullbackId_hom_app_hom]
+  simp only [pullbackCongr, eqToIso.hom, eqToHom_app]
   rfl
 
-/-- The composition comparison on the slice is inverse to iterated pullback. -/
-@[simp] theorem linesOn_over_mapComp_hom_app {i j k : J₀} (a : i ⟶ j) (b : j ⟶ k)
-    (M : InvertibleSheaf i.as.unop.left.left) :
-    ((linesOn D).mapComp a b).hom.app M =
-      (InvertibleSheaf.pullbackComp b.as.unop.left.left a.as.unop.left.left).inv.app M := by
+/-- The composition comparison on lines transports along the diagram's composition law
+before applying the inverse pullback comparison. -/
+@[simp] theorem linesOn_mapComp_hom_app {i j k : LocallyDiscrete Jᵒᵖ} (a : i ⟶ j) (b : j ⟶ k)
+    (M : InvertibleSheaf (X.obj i.as.unop)) :
+    ((linesOn X).mapComp a b).hom.app M =
+      (InvertibleSheaf.pullbackCompIsoOfEq (X.map_comp b.as.unop a.as.unop).symm).inv.app M := by
   apply CategoryTheory.ObjectProperty.hom_ext
-  change ((overDiagram D).mapComp a b).hom.toNatTrans.app M.obj = _
-  erw [overDiagram_mapComp_hom_app, InvertibleSheaf.pullbackComp_inv_app_hom]
-  exact Category.id_comp _
-
-end
+  change ((overDiagram X).mapComp a b).hom.toNatTrans.app M.obj = _
+  erw [overDiagram_mapComp_hom_app, InvertibleSheaf.pullbackCompIsoOfEq_inv_app,
+    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.eqToHom_hom,
+    InvertibleSheaf.pullbackComp_inv_app_hom]
+  simp only [pullbackCongr, eqToIso.inv, eqToHom_app]
+  rfl
 
 end AlgebraicGeometry.Scheme.Modules

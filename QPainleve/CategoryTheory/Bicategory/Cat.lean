@@ -26,7 +26,11 @@ theorem leftZigzagIso_isoMk_eq {X Y : Cat.{v', u'}} {P : X ⟶ Y} {Q : Y ⟶ X}
   ext x
   simpa [leftZigzagIso, leftZigzag, bicategoricalComp] using h x
 
-section
+end CategoryTheory.Cat
+
+namespace CategoryTheory.Bicategory.Equivalence
+
+open Cat
 
 variable {X Y X' Y' : Cat.{v', u'}} (e : Bicategory.Equivalence X Y)
     (d : Bicategory.Equivalence X' Y') {g : X ⟶ X'} {h : Y ⟶ Y'}
@@ -60,6 +64,4 @@ theorem mateIsoEquiv_inv_app :
   erw [Category.id_comp]
   rfl
 
-end
-
-end CategoryTheory.Cat
+end CategoryTheory.Bicategory.Equivalence

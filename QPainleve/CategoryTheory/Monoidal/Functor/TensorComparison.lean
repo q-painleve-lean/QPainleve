@@ -31,6 +31,21 @@ variable {C D E T : Type*} [Category* C] [Category* D] [Category* E] [Category* 
   (congrArg (μ H A W ≫ ·) (τ.naturality k)).trans
     (NatTrans.IsMonoidal.tensor_assoc (τ := τ) A W (G.map k))
 
+/-- Tensoring by compatible morphisms commutes with a monoidal comparison
+to a composite functor. -/
+theorem whiskerLeft_comp_μ_comp_app {H : C ⥤ T} [H.LaxMonoidal]
+    (τ : H ⟶ F ⋙ P) [NatTrans.IsMonoidal τ] (M : C) {Z : T}
+    (b : Z ⟶ P.obj B) (c : Z ⟶ H.obj A) (hc : c ≫ τ.app A = b ≫ P.map a) :
+    (H.obj M ◁ c ≫ μ H M A) ≫ τ.app (M ⊗ A) =
+      τ.app M ▷ Z ≫ (P.obj (F.obj M) ◁ b ≫ μ P (F.obj M) B) ≫
+        P.map (F.obj M ◁ a ≫ μ F M A) := by
+  rw [Category.assoc, NatTrans.IsMonoidal.tensor (τ := τ),
+    tensorHom_def'_assoc, ← Category.assoc, ← MonoidalCategory.whiskerLeft_comp, hc,
+    whisker_exchange_assoc,
+    comp_μ, Functor.map_comp, MonoidalCategory.whiskerLeft_comp, Category.assoc, Category.assoc,
+    ← μ_natural_right_assoc]
+  rfl
+
 /-- The equation comparing two binary operations is preserved by a further
 lax monoidal functor, using the tensorator of the composite. -/
 @[reassoc] theorem map_tensorHom_comp_μ_comp_map
