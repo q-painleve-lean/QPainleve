@@ -30,7 +30,7 @@ include H hg
 /-- For an affine preimmersion, membership in the essential image of lines
 is fpqc local on the ambient scheme. No finite type condition is imposed on the module. -/
 theorem mem_essImage_pushforward_line_iff_of_mem_fpqcTopology [IsPreimmersion f]
-    [IsAffineHom f] (M : Core S.Modules) [M.of.IsQuasicoherent] :
+    [IsAffineHom f] (M : Core S.Modules) [((pullback f).obj M.of).IsQuasicoherent] :
     ((isInvertible X).ι ⋙ pushforward f).core.essImage M ↔
       ∀ i, ((isInvertible (Y i)).ι ⋙ pushforward (q i)).core.essImage
         ((pullback (g i)).core.obj M) := by
