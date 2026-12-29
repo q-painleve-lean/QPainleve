@@ -12,7 +12,6 @@ public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
 import QPainleve.AlgebraicGeometry.CartierDivisor.DoublePoint
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Effectivity
-import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import QPainleve.AlgebraicGeometry.Curves.GenusZero
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
