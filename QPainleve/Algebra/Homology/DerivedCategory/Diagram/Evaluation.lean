@@ -54,7 +54,7 @@ theorem isZero_homology_iff_vertexDiagram (d : ℤ) :
     IsZero ((homologyFunctor _ d).obj X) ↔
       ∀ j, IsZero ((homologyFunctor A d).obj (X.vertexDiagram.obj j)) := by
   rw [← (X.vertexDiagramCompHomologyFunctorIso d).isZero_iff]
-  exact ⟨fun h j ↦ ((evaluation J A).obj j).map_isZero h, fun h ↦ Functor.isZero _ h⟩
+  exact Functor.isZero_iff _
 
 /-- Pointwise concentration gives both bounds in the derived category
 of diagrams, enabling the natural comparison with a single object. -/

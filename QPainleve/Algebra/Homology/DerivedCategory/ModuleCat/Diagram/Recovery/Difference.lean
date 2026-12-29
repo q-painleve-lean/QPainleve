@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Product
 public import QPainleve.Algebra.Category.ModuleCat.Functor.Product
+import TauCeti.CategoryTheory.Preadditive.IsIso
 import TauCeti.CategoryTheory.Triangulated.Triangle.Iso
 
 /-!
@@ -102,7 +103,6 @@ theorem exists_comparison_of_gluingDifference
         (-biproduct.lift (fun _ : ι ↦ 𝟙 (T)))) b ∈ distTriang _ := by
   let s := X.gluingSourceIso (M := M) (W := W)
   let t := (piFunctorIsLimit (fun _ : ι ↦ W)).mapDerivedCategoryFanIso X
-  have : IsIso (-t.hom) := ⟨-t.inv, by simp, by simp⟩
   have ht := distinguished_mk_of_iso hT (Iso.refl _) s (asIso (-t.hom))
   simp only [Triangle.mk_mor₂, asIso_hom, ← gluingSourceIso_hom_comp_desc,
     s, t, Iso.inv_hom_id_assoc] at ht
