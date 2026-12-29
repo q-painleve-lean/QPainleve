@@ -37,8 +37,7 @@ variable (hc : ∀ i, (E i).IsEffectiveCartier) (hm : Monotone E)
     (j : Fin m) (hi : ∀ i, j.castSucc ≤ i → IsIntegral (residualFactors E i).subscheme)
     (hinj : ∀ i, j.castSucc < i → residualFactors E i ≠ residualFactors E j.castSucc)
 
-include hc hm hi hinj
-
+include hc hm hi hinj in
 /-- The next divisor does not contain the residual divisor of the current step. -/
 theorem not_le_residualFactors_castSucc :
     ¬ E j.succ ≤ residualFactors E j.castSucc := by
@@ -56,12 +55,15 @@ theorem not_le_residualFactors_castSucc :
     (residualFactors E i)).mpr hp
   exact hinj i hlt ((hC i).eq_of_le_of_isIntegral (hC _).locallyPrincipal hl)
 
-/-- Each divisor is the scheme-theoretic union of its residual divisor and the next divisor. -/
-theorem eq_residualFactors_inf_succ :
+/-- At a proper gluing, the current divisor is the union of its integral residual
+and the next divisor. Only the next ideal needs to be locally principal. -/
+theorem eq_residualFactors_inf_succ (j : Fin m)
+    (hp : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧
+      ∃ a : Γ(X, U), (E j.succ).ideal U = Ideal.span {a})
+    (hle : E j.castSucc ≤ E j.succ) [hi' : IsIntegral (residualFactors E j.castSucc).subscheme]
+    (hn : ¬ E j.succ ≤ residualFactors E j.castSucc) :
     E j.castSucc = residualFactors E j.castSucc ⊓ E j.succ := by
-  have hi' := hi j.castSucc le_rfl
-  have hn := not_le_residualFactors_castSucc hc hm j hi hinj
   rw [residualFactors_castSucc] at hi' hn ⊢
-  exact eq_colon_inf_of_not_le _ _ (hc _).locallyPrincipal (hm j.castSucc_lt_succ.le) hn
+  exact eq_colon_inf_of_not_le _ _ hp hle hn
 
 end AlgebraicGeometry.Scheme.IdealSheafData

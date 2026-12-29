@@ -34,14 +34,17 @@ include h ht
 variable (i : Fin (m + 1))
 
 private theorem gluing (l : Fin m)
-    (hi : ∀ a, l.castSucc ≤ a → IsIntegral (D a).subscheme)
+    (hn : ¬ E l.succ ≤ D l.castSucc)
     (e : projectiveLine k ≅ (D l.castSucc).subscheme)
     (hr : ht.centreResidueDegree k (σ l.succ) = 1) :
-    IsIso (((D l.castSucc) ⊔ E l.succ).subscheme ↘ Spec (.of k)) := by
+    E l.castSucc = D l.castSucc ⊓ E l.succ ∧
+      IsIso (((D l.castSucc) ⊔ E l.succ).subscheme ↘ Spec (.of k)) := by
   have hd : topologicalKrullDim (D l.castSucc).subscheme = 1 :=
     e.hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.symm.trans
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
-  exact (h.isIso_sup_residual_total_iff k ht l hi hd.le).mpr hr
+  have : IsIntegral (D l.castSucc).subscheme := .of_isIso e.hom
+  exact ⟨eq_residualFactors_inf_succ l (h.cartier _).locallyPrincipal
+    (h.mono l.castSucc_le_succ) hn, (h.isIso_sup_residual_total_iff k ht l hn hd.le).mpr hr⟩
 
 section
 
@@ -56,13 +59,13 @@ nonnegative component degrees has the corresponding sum on each tail. -/
 theorem hasNonnegativeTreeDegree (L : InvertibleSheaf Y) (d : Fin (m + 1) → ℕ)
     (ha : ∀ l, i ≤ l → intersectionNumber k (D l).subschemeι (LineBundleClass.mk L) = d l) :
     HasNonnegativeTreeDegree k L (E i) (∑ j ∈ Finset.Ici i, d j) := by
-  have hi (j : Fin m) (hj : i ≤ j.castSucc) (a) (ha : j.castSucc ≤ a) :
-      IsIntegral (D a).subscheme := .of_isIso (e a (hj.trans ha)).hom
-  exact hasNonnegativeTreeDegree_of_residualFactors i
-    (fun j hj ↦ h.residual_union k ht j (hi j hj))
-    (fun j hj ↦ h.gluing k ht j (hi j hj) (e j.castSucc hj)
+  have glue (j : Fin m) (hj : i ≤ j.castSucc) :=
+    h.gluing k ht j (h.not_le_residual k ht j
+      (fun a ha ↦ .of_isIso (e a (hj.trans ha)).hom)) (e j.castSucc hj)
       (h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht _
-        (e j.succ (hj.trans j.castSucc_le_succ))))
+        (e j.succ (hj.trans j.castSucc_le_succ)))
+  exact hasNonnegativeTreeDegree_of_residualFactors i
+    (fun j hj ↦ (glue j hj).1) (fun j hj ↦ (glue j hj).2)
     (fun j hj ↦ .of_iso_projectiveLine (e j hj) (ha j hj))
 
 /-- Each total transform is a rational tree even if its irreducible
@@ -75,11 +78,12 @@ theorem hasNonnegativeTreeDegree_trivial :
 end
 
 /-- Restriction is bijective exactly when the discarded components have degree zero.
-Only those components need to be projective lines of nonnegative degree. For a
+Only the discarded components must be projective lines of nonnegative degree
+and meet their tails properly. The retained tail may be reducible. For a
 nonempty interval the final gluing point must also be rational. -/
 theorem bijective_tensorRestrictionMap_iff (L : InvertibleSheaf Y) (d : Fin (m + 1) → ℕ)
     {j : Fin (m + 1)} (hij : i ≤ j)
-    (hi : ∀ l, i ≤ l → IsIntegral (D l).subscheme)
+    (hn : ∀ l : Fin m, i ≤ l.castSucc → l.castSucc < j → ¬ E l.succ ≤ D l.castSucc)
     (hr : i < j → ht.centreResidueDegree k (σ j) = 1)
     (e : ∀ l ∈ Finset.Ico i j, projectiveLine k ≅ (D l).subscheme)
     [∀ l (hl : l ∈ Finset.Ico i j), (e l hl).hom.IsOver (Spec (.of k))]
@@ -87,16 +91,15 @@ theorem bijective_tensorRestrictionMap_iff (L : InvertibleSheaf Y) (d : Fin (m +
       intersectionNumber k (D l).subschemeι (LineBundleClass.mk L) = d l) :
     Function.Bijective (tensorRestrictionMap k L.obj (h.mono hij)) ↔
       ∀ l ∈ Finset.Ico i j, d l = 0 := by
-  refine bijective_tensorRestrictionMap_of_residualFactors_iff hij
-    (fun l hl _ ↦ h.residual_union k ht l (fun a ha ↦ hi a (hl.trans ha))) ?_
+  have glue (l : Fin m) (hl : i ≤ l.castSucc) (hlt : l.castSucc < j) :=
+    h.gluing k ht l (hn l hl hlt) (e _ (Finset.mem_Ico.mpr ⟨hl, hlt⟩)) (by
+      rcases (Fin.castSucc_lt_iff_succ_le.mp hlt).eq_or_lt with he | hs
+      · rw [he]
+        exact hr (hl.trans_lt hlt)
+      exact h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht _
+        (e _ (Finset.mem_Ico.mpr ⟨hl.trans l.castSucc_le_succ, hs⟩)))
+  exact bijective_tensorRestrictionMap_of_residualFactors_iff hij
+    (fun l hl hlt ↦ (glue l hl hlt).1) (fun l hl hlt ↦ (glue l hl hlt).2)
     (fun l hl ↦ .of_iso_projectiveLine (e l hl) (ha l hl))
-  intro l hl hlt
-  refine h.gluing k ht l (fun a ha ↦ hi a (hl.trans ha))
-    (e _ (Finset.mem_Ico.mpr ⟨hl, hlt⟩)) ?_
-  rcases (Fin.castSucc_lt_iff_succ_le.mp hlt).eq_or_lt with he | hs
-  · rw [he]
-    exact hr (hl.trans_lt hlt)
-  exact h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht _
-    (e _ (Finset.mem_Ico.mpr ⟨hl.trans l.castSucc_le_succ, hs⟩))
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag
