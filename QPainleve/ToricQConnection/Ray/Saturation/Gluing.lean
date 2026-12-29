@@ -26,16 +26,20 @@ local notation "p" => (fun i ↦ LocalizedRay.toTorus (B i))
 
 /-- The subray retains the local kernel correction to the gluing index. -/
 theorem index_gluingDifference_restrict
-    [Module.Finite K (ker (gluingDifference (fun i ↦ (B i).toTorus)))] :
+    [hk : Module.Finite K (ker (gluingDifference (fun i ↦ (hS i).subray.toTorus)))] :
     (gluingDifference (fun i ↦ (hS i).subray.toTorus)).index =
       diagonalIndex (fun i ↦ LinearMap.range (B i).toTorus) S +
         finrank K (∀ i, ker (B i).toTorus) := by
   let q := fun i ↦ (B i).vertexToTorus 0
   have he : q = (p) := funext fun _ ↦ vertexToTorus_zero _
-  have hk : Module.Finite K (ker (gluingDifference q)) := by rw [he]; infer_instance
   let value (f : ∀ i, (B i).vertex 0 →ₗ[K] W) :=
     diagonalIndex (fun i ↦ LinearMap.range (f i)) S + (finrank K (∀ i, ker (f i)) : ℤ)
-  simp only [IsSaturated.toTorus_subray]
+  have hres : (fun i ↦ (hS i).subray.toTorus) = (fun i ↦ (q i).submoduleComap S) :=
+    funext fun i ↦ (hS i).toTorus_subray
+  have : Module.Finite K (ker (gluingDifference (fun i ↦ (q i).submoduleComap S))) := by
+    rw [← hres]
+    exact hk
+  rw [hres]
   exact (index_gluingDifference_submoduleComap q S).trans (congrArg value he)
 
 /-- Saturation gives finite defects on both sides and an additive

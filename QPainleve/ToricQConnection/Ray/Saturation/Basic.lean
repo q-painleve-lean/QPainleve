@@ -63,9 +63,8 @@ abbrev quotientRay : LocalizedRay K R (W ⧸ S) :=
 
 theorem toTorus_subray :
     h.subray.toTorus = (D.vertexToTorus 0).submoduleComap S := by
-  ext x
-  exact (D.coe_toTorus_restrict h.submodule h.of_parameter x).trans
-    (congrArg (fun f ↦ f x.val) D.vertexToTorus_zero.symm)
+  rw [← h.subray.vertexToTorus_zero]
+  exact D.vertexToTorus_restrict h.submodule h.of_parameter 0
 
 theorem toTorus_quotientRay :
     h.quotientRay.toTorus = (S.comap (D.vertexToTorus 0)).mapQ S (D.vertexToTorus 0) le_rfl := by

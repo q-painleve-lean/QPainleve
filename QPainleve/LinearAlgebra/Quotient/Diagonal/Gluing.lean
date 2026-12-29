@@ -146,6 +146,19 @@ theorem index_gluingDifference_eq_add_finrank_ker [StrongRankCondition R]
       (surjective_gluingProjection p), (cokernelGluingDifferenceEquiv p).finrank_eq]
   omega
 
+/-- Restricting to inverse images retains the entire local kernel term.
+It can be nonzero even on the zero subspace. -/
+theorem index_gluingDifference_submoduleComap (S : Submodule R W) [StrongRankCondition R]
+    [HasRankNullity.{max v w z, u} R]
+    [Module.Finite R (ker (gluingDifference (fun i ↦ (p i).submoduleComap S)))] :
+    (gluingDifference (fun i ↦ (p i).submoduleComap S)).index =
+      diagonalIndex (fun i ↦ LinearMap.range (p i)) S + finrank R (∀ i, ker (p i)) := by
+  have he := LinearEquiv.piCongrRight fun i ↦ kerSubmoduleComapEquiv (p i) S
+  rw [index_gluingDifference_eq_add_finrank_ker, he.finrank_eq, diagonalIndex_def]
+  congr 1
+  exact congrArg (fun P : ι → Submodule R S ↦ (LinearMap.pi fun i ↦ (P i).mkQ).index)
+    (funext fun i ↦ range_submoduleComap (p i) S)
+
 end
 
 section
@@ -184,29 +197,6 @@ theorem finite_defects_gluingDifference_iff [IsNoetherianRing R]
 
 end
 
-section
-
-variable {ι W K : Type*} [DivisionRing K] [AddCommGroup W] [Module K W]
-    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module K (M i)]
-    (p : ∀ i, M i →ₗ[K] W) (S : Submodule K W)
-    [Module.Finite K (ker (gluingDifference p))]
-
-local notation "res" => (fun i ↦ LinearMap.submoduleComap (p i) S)
-
-/-- Restricting to inverse images retains the entire local kernel term.
-It can be nonzero even on the zero subspace. -/
-theorem index_gluingDifference_submoduleComap :
-    (gluingDifference res).index =
-      diagonalIndex (fun i ↦ LinearMap.range (p i)) S + finrank K (∀ i, ker (p i)) := by
-  have := Module.Finite.of_injective _
-    (injective_kerGluingDifferenceSubmoduleComapInclusion p S)
-  have he := LinearEquiv.piCongrRight fun i ↦ kerSubmoduleComapEquiv (p i) S
-  rw [index_gluingDifference_eq_add_finrank_ker, he.finrank_eq, diagonalIndex_def]
-  congr 1
-  exact congrArg (fun P : ι → Submodule K S ↦ (LinearMap.pi fun i ↦ (P i).mkQ).index)
-    (funext fun i ↦ range_submoduleComap (p i) S)
-
-end
 section
 
 variable {ι W K : Type*} [Ring K] [AddCommGroup W] [Module K W]
@@ -268,6 +258,7 @@ theorem finite_and_index_gluingDifference_submoduleComap_mapQ :
     (fun i ↦ (LinearMap.range (p i)).map S.mkQ) (fun i ↦ range_mapQ _ _ _ _)).mpr
       ⟨hq, inferInstance, inferInstance⟩
   refine ⟨hsub.1, hsub.2, hquot.1, hquot.2, ?_⟩
+  have := hsub.1
   rw [index_gluingDifference_submoduleComap, index_gluingDifference_mapQ,
     index_gluingDifference_eq_add_finrank_ker, diagonalIndex_def,
     index_pi_mkQ_of_exact (P) he S.injective_subtype S.mkQ_surjective, add_right_comm]
