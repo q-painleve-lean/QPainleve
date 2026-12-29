@@ -97,6 +97,42 @@ theorem HasDescentStructure.effective_of_property
   exact ⟨_, v, (hasDescentStructure_iff_full_lifts a v hf P Q (detect _ v)
     pres Z hZ hq).mp h⟩
 
+include hf in
+/-- Obtain effective lifts in the full subcategories,
+identifying their sources with the given local objects. -/
+theorem HasDescentStructure.effective_lifts
+    [∀ i, (Q i).IsClosedUnderIsomorphisms]
+    (pres : ∀ i (M : P.FullSubcategory), Q i
+      (((pullback (f i)).mapLabelled ⋙ Labelled.restrict (a i)).obj M.obj))
+    (Z : LocalStructures I G B Δ)
+    (W : ∀ i, (Q i).FullSubcategory) (hW : ∀ i, (Z i).labelled = (W i).obj)
+    (hs : ∀ i l k, ((W i).obj.step l k : (T i).Modules).IsQuasicoherent)
+    (h : HasDescentStructure a Z)
+    (detect : ∀ M : Labelled I G A, M.W.X.IsQuasicoherent →
+      (∀ i, Q i (((pullback (f i)).mapLabelled ⋙ Labelled.restrict (a i)).obj M)) → P M) :
+    ∃ (M : P.FullSubcategory) (hM : M.obj.W.X.IsQuasicoherent)
+      (e : (qcohPseudofunctor.toDescentData f).obj ⟨M.obj.W.X, hM⟩ ≅ Δ)
+      (t : ∀ i, W i ⟶ ((Q i).lift (P.ι ⋙
+        ((pullback (f i)).mapLabelled ⋙ Labelled.restrict (a i))) (pres i)).obj M),
+        ∀ i, (t i).hom.iso.hom.hom = eqToHom (congrArg (fun N ↦ N.W.X) (hW i)).symm ≫
+          (qcohPullbackIsoOfToDescentDataIso e i).inv := by
+  have hs' (i : J) : ∀ l k, ((Z i).2 l k : (T i).Modules).IsQuasicoherent := by
+    change ∀ l k, ((Z i).labelled.step l k : (T i).Modules).IsQuasicoherent
+    rw [hW i]
+    exact hs i
+  obtain ⟨M, e, X, ⟨hP, t⟩, _⟩ :=
+    HasDescentStructure.effective_of_property a hf P Q pres Z
+      (fun i ↦ (hW i).symm ▸ (W i).property) hs' h
+      (fun M e X hX ↦ detect X.labelled M.property
+        ((forall_mapLabelled_iff_restrictDescentStructure a e X Q).mpr hX))
+  choose t ht using fun i ↦ (t i).exists
+  refine ⟨⟨X.labelled, hP⟩, M.property, e,
+    fun i ↦ ObjectProperty.homMk (eqToHom (hW i).symm ≫ (t i).hom), fun i ↦ ?_⟩
+  let V := Mod.Labelled.forget (I := I) (G := G) ⋙ Mod.forget (B i)
+  change V.map (eqToHom _ ≫ (t i).hom) = _
+  erw [V.map_comp, eqToHom_map]
+  exact congrArg (eqToHom (congrArg (fun N ↦ N.W.X) (hW i)).symm ≫ ·) (ht i)
+
 variable (loc : ∀ X : OnObject I G A (W.obj : Y.Modules),
       P X.labelled ↔ ∀ l, Q l (restrictDescentStructure a u X l).labelled)
     (quasi : ∀ l (Z : OnObject I G (B l) (descentComponent Δ l)), Q l Z.labelled →
