@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularLocalRing.Basic
 public import TauCeti.AlgebraicGeometry.Modules.BaseStalk
+import Mathlib.RingTheory.LocalRing.Module
 import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
 import QPainleve.Algebra.Category.ModuleCat.RestrictScalars
@@ -121,6 +122,9 @@ theorem residueExtEvaluation_apply (s : Γ(M, ⊤)) :
   let x : (⊤ : X.Opens) := ⟨p, trivial⟩
   let e : V ≃ₗ[R] Ext.{u} (of R R) V 0 :=
     (homSelfLinearEquiv R V).symm.trans Ext.linearEquiv₀.symm
+  unfold residueExtEvaluation residueExtEvaluationLinear
+  dsimp only [LinearMap.comp_apply, LinearMap.lcomp_apply]
+  erw [restrictScalarsBilinear_apply]
   change η.comp (e (M.germₗ x s)) (add_zero d) = _
   unfold e
   erw [LinearEquiv.trans_apply, Ext.linearEquiv₀_symm_apply, homSelfLinearEquiv_symm_apply,
@@ -200,16 +204,13 @@ theorem span_germ_eq_top_of_surjective_residueExtEvaluation
     [Module.Finite R (M.presheaf.stalk p)]
     (hs : Function.Surjective (residueExtEvaluation k p M η)) :
     Submodule.span R (Set.range (M.presheaf.germ ⊤ p trivial)) = ⊤ := by
+  rw [← IsLocalRing.map_mkQ_eq_top, Submodule.map_span]
   apply top_unique
-  apply Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
-    (I := maximalIdeal R) (ringJacobson_eq_maximalIdeal R).ge
-  intro x _
-  obtain ⟨s, hs⟩ := hs (η.extSectionMap V x)
-  refine Submodule.mem_sup.mpr ⟨_, Submodule.subset_span (Set.mem_range_self s),
-    x - M.presheaf.germ ⊤ p trivial s, ?_, add_sub_cancel _ _⟩
-  erw [← (IsRegularLocalRing.surjective_extSectionMap_and_ker_eq hd hη V).2,
-    LinearMap.mem_ker, map_sub, sub_eq_zero]
-  rw [residueExtEvaluation_apply] at hs
-  exact hs.symm
+  intro q _
+  obtain ⟨s, hs⟩ := hs (fiberEquivResidueExt p M η hd hη q)
+  refine Submodule.subset_span ⟨_, Set.mem_range_self s, ?_⟩
+  apply (fiberEquivResidueExt p M η hd hη).injective
+  rw [residueExtEvaluation_eq_fiberEquivResidueExt k p M η hd hη] at hs
+  exact hs
 
 end AlgebraicGeometry.Scheme.Modules

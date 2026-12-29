@@ -7,7 +7,8 @@ module
 
 public import Mathlib.AlgebraicGeometry.Artinian
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
-public import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
+public import TauCeti.AlgebraicGeometry.Modules.Stalk
 import TauCeti.AlgebraicGeometry.Modules.Pullback.ClosedImmersion
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 

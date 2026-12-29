@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.Tensor.Sections
+public import TauCeti.AlgebraicGeometry.Modules.BaseStalk
 
 /-! # Tensoring by a section on stalks -/
 
@@ -72,5 +73,41 @@ theorem tensorStalkEquivOfLeft_apply (e : D.presheaf.stalk p ≃ₗ[R] R)
       e x • M.presheaf.germ ⊤ p trivial s := by
   rw [tensorStalkEquivOfLeft_apply, tensorStalkEquiv_stalkₗ_tensorWithSection,
     TensorProduct.congr_tmul, LinearEquiv.refl_apply, TensorProduct.lid_tmul]
+
+section
+
+open ModuleCat
+
+variable (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
+
+local notation "W" => (of R (D.presheaf.stalk p))
+local notation "T" => (of R (TopCat.Presheaf.stalk (presheaf (D ⊗ M)) p : Ab))
+
+/-- The base-linear map sending a global section to tensoring with its germ. -/
+def stalkTensorWithSection :
+    Γ(M, ⊤) →ₗ[k] (restrictScalars (X.baseRingToStalk k p)).obj (of R (W →ₗ[R] T)) where
+  toFun s := (tensorWithSection D s).stalkₗ p
+  map_add' s t := by
+    erw [tensorWithSection_add, Hom.stalkₗ_add]
+    rfl
+  map_smul' c s := by
+    have hc : (tensorWithSection D (c • s)).stalkₗ p =
+        X.baseRingToStalk k p c • (tensorWithSection D s).stalkₗ p := by
+      ext x
+      change (tensorWithSection D (c • s)).stalkₗ p x =
+        X.baseRingToStalk k p c • (tensorWithSection D s).stalkₗ p x
+      apply (TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf D M p).injective
+      erw [(TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf D M p).map_smul,
+        tensorStalkEquiv_stalkₗ_tensorWithSection,
+        tensorStalkEquiv_stalkₗ_tensorWithSection, base_smul_globalSections,
+        germ_smul M p ⊤ trivial,
+        Scheme.baseRingToStalk_apply, TensorProduct.tmul_smul]
+      rfl
+    exact hc
+
+@[simp] theorem stalkTensorWithSection_apply (s : Γ(M, ⊤)) :
+    stalkTensorWithSection p D M k s = (tensorWithSection D s).stalkₗ p := by rfl
+
+end
 
 end AlgebraicGeometry.Scheme.Modules

@@ -40,34 +40,13 @@ variable {d : ℕ} (η : Ext.{u}
 local notation "W" => (of R (D.presheaf.stalk p))
 local notation "T" => (of R (TopCat.Presheaf.stalk (presheaf (D ⊗ M)) p : Ab))
 
-private def stalkTensorWithSection :
-    Γ(M, ⊤) →ₗ[k] (restrictScalars (X.baseRingToStalk k p)).obj (of R (W →ₗ[R] T)) where
-  toFun s := (tensorWithSection D s).stalkₗ p
-  map_add' s t := by
-    erw [tensorWithSection_add, Hom.stalkₗ_add]
-    rfl
-  map_smul' c s := by
-    have hc : (tensorWithSection D (c • s)).stalkₗ p =
-        X.baseRingToStalk k p c • (tensorWithSection D s).stalkₗ p := by
-      ext x
-      change (tensorWithSection D (c • s)).stalkₗ p x =
-        X.baseRingToStalk k p c • (tensorWithSection D s).stalkₗ p x
-      apply (TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf D M p).injective
-      erw [(TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf D M p).map_smul,
-        tensorStalkEquiv_stalkₗ_tensorWithSection,
-        tensorStalkEquiv_stalkₗ_tensorWithSection, base_smul_globalSections,
-        germ_smul M p ⊤ trivial,
-        Scheme.baseRingToStalk_apply, TensorProduct.tmul_smul]
-      rfl
-    exact hc
-
 /-- Tensor evaluation is linear in the extension class. -/
 def residueExtTensorEvaluationLinear (d : ℕ) :
     residueExt k p D d →ₗ[k] Γ(M, ⊤) →ₗ[k] residueExt k p (D ⊗ M) d :=
   let e : (W →ₗ[R] T) ≃ₗ[R] Ext.{u} W T 0 :=
     ModuleCat.homLinearEquiv.symm.trans Ext.linearEquiv₀.symm
   let b := Ext.bilinearCompOfLinear R κ W T d 0 d (add_zero d)
-  LinearMap.lcomp k _ (stalkTensorWithSection k p D M) ∘ₗ
+  LinearMap.lcomp k _ (stalkTensorWithSection p D M k) ∘ₗ
     restrictScalarsBilinear (X.baseRingToStalk k p) (b.compl₂ e.toLinearMap)
 
 /-- Compose an extension class into `D` with the stalk of the morphism
@@ -80,6 +59,9 @@ theorem residueExtTensorEvaluation_apply (s : Γ(M, ⊤)) :
       η.comp (Ext.mk₀ (ofHom ((tensorWithSection D s).stalkₗ p))) (add_zero d) := by
   let e : (W →ₗ[R] T) ≃ₗ[R] Ext.{u} W T 0 :=
     ModuleCat.homLinearEquiv.symm.trans Ext.linearEquiv₀.symm
+  unfold residueExtTensorEvaluation residueExtTensorEvaluationLinear
+  dsimp only [LinearMap.comp_apply, LinearMap.lcomp_apply]
+  erw [restrictScalarsBilinear_apply, stalkTensorWithSection_apply]
   change η.comp (e ((tensorWithSection D s).stalkₗ p)) (add_zero d) = _
   unfold e
   rw [LinearEquiv.trans_apply, Ext.linearEquiv₀_symm_apply]

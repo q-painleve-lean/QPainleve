@@ -26,7 +26,7 @@ variable {A B C : Type w} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
 
 /-- View a bilinear map over the target ring as a bilinear map between the
 corresponding restrictions of scalars. -/
-@[expose] def restrictScalarsBilinear (b : A →ₗ[R] B →ₗ[R] C) :
+def restrictScalarsBilinear (b : A →ₗ[R] B →ₗ[R] C) :
     (restrictScalars f).obj (of R A) →ₗ[k] (restrictScalars f).obj (of R B) →ₗ[k]
       (restrictScalars f).obj (of R C) := by
   letI := f.toAlgebra
