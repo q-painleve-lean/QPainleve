@@ -95,24 +95,22 @@ theorem graphCoincidenceIdeal_le_ker_specMap_iff_map_X_eq {T : Type u} [CommRing
     (g : R →+* T) :
     (π).graphCoincidenceIdeal M N ≤ (Spec.map (CommRingCat.ofHom g)).ker ↔
       g (χ(M) X) = g (χ(N) X) := by
-  rw [graphCoincidenceIdeal_eq_ofIdealSpec_span_sub, ofIdealSpec,
-    Ideal.ofIdealTop_le_ker_Spec_map_iff,
-    CommRingCat.hom_ofHom, Ideal.span_singleton_le_iff_mem, RingHom.mem_ker, map_sub,
-    sub_eq_zero, eq_comm]
+  simpa only [Set.forall_mem_singleton] using
+    graphCoincidenceIdeal_le_ker_specMap_iff_of_adjoin_eq_top M N Polynomial.adjoin_X g
 
 /-- Equality of annihilators detects the full coordinate, including
 its infinitesimal part. -/
 theorem graphLineIdeal_eq_iff_X_eq :
     (π).graphLineIdeal M = (π).graphLineIdeal N ↔ χ(M) X = χ(N) X := by
-  rw [← graphCoincidenceIdeal_eq_bot_iff, graphCoincidenceIdeal_eq_ofIdealSpec_span_sub,
-    Ideal.ofIdealSpec_eq_bot_iff, Ideal.span_singleton_eq_bot, sub_eq_zero, eq_comm]
+  simpa only [Set.forall_mem_singleton] using
+    graphLineIdeal_eq_iff_of_adjoin_eq_top M N Polynomial.adjoin_X
 
 /-- Equality of closed supports detects the coordinate only up to nilpotents. -/
 theorem support_graphLineIdeal_eq_iff_isNilpotent_sub_X :
     ((π).graphLineIdeal M).support = ((π).graphLineIdeal N).support ↔
       IsNilpotent (χ(N) X - χ(M) X) := by
-  rw [← support_graphCoincidenceIdeal_eq_top_iff, graphCoincidenceIdeal_eq_ofIdealSpec_span_sub,
-    Ideal.support_ofIdealSpec_eq_top_iff, Ideal.span_singleton_le_iff_mem, mem_nilradical]
+  simpa only [Set.forall_mem_singleton] using
+    support_graphLineIdeal_eq_iff_of_adjoin_eq_top M N Polynomial.adjoin_X
 
 /-- Every scalar occurs as the coordinate of a graph line with any
 prescribed invertible direct image. -/

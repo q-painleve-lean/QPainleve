@@ -59,6 +59,37 @@ theorem graphCoincidenceIdeal_eq_of_adjoin_eq_top
   rw [specOverMap_left, specOverMap_left] at h
   exact h
 
+variable (P Q : (Spec.algebraMap S B).graphLineProperty.FullSubcategory) {t : Set B}
+
+/-- Coincidence after specialization can be tested on algebra generators. -/
+theorem graphCoincidenceIdeal_le_ker_specMap_iff_of_adjoin_eq_top
+    (ht : Algebra.adjoin S t = ⊤) {T : Type u} [CommRing T] (g : S →+* T) :
+    (π).graphCoincidenceIdeal P Q ≤ (Spec.map (CommRingCat.ofHom g)).ker ↔
+      ∀ x ∈ t, g ((π).graphLineCharacter P x) = g ((π).graphLineCharacter Q x) := by
+  rw [graphCoincidenceIdeal_eq_of_adjoin_eq_top P Q ht, ofIdealSpec,
+    Ideal.ofIdealTop_le_ker_Spec_map_iff, Ideal.span_le, Set.image_subset_iff]
+  simp only [Set.subset_def, Set.mem_preimage, SetLike.mem_coe, CommRingCat.hom_ofHom,
+    RingHom.sub_mem_ker_iff, eq_comm]
+
+/-- The character values on generators determine the graph ideal. -/
+theorem graphLineIdeal_eq_iff_of_adjoin_eq_top (ht : Algebra.adjoin S t = ⊤) :
+    (π).graphLineIdeal P = (π).graphLineIdeal Q ↔
+      ∀ x ∈ t, (π).graphLineCharacter P x = (π).graphLineCharacter Q x := by
+  rw [← graphCoincidenceIdeal_eq_bot_iff, graphCoincidenceIdeal_eq_of_adjoin_eq_top P Q ht,
+    Ideal.ofIdealSpec_eq_bot_iff, ← le_bot_iff, Ideal.span_le, Set.image_subset_iff]
+  simp only [Set.subset_def, Set.mem_preimage, SetLike.mem_coe, Submodule.mem_bot,
+    sub_eq_zero]
+  exact forall_congr' fun _ ↦ forall_congr' fun _ ↦ eq_comm
+
+/-- Closed supports agree when the actions of generators agree modulo nilpotents. -/
+theorem support_graphLineIdeal_eq_iff_of_adjoin_eq_top (ht : Algebra.adjoin S t = ⊤) :
+    ((π).graphLineIdeal P).support = ((π).graphLineIdeal Q).support ↔
+      ∀ x ∈ t, IsNilpotent ((π).graphLineCharacter Q x - (π).graphLineCharacter P x) := by
+  rw [← support_graphCoincidenceIdeal_eq_top_iff,
+    graphCoincidenceIdeal_eq_of_adjoin_eq_top P Q ht,
+    Ideal.support_ofIdealSpec_eq_top_iff, Ideal.span_le, Set.image_subset_iff]
+  simp only [Set.subset_def, Set.mem_preimage, SetLike.mem_coe, mem_nilradical]
+
 end Algebra
 
 /-- On an affine scheme over an affine base the projected intersection
@@ -78,28 +109,30 @@ locus precisely when the characters become equal in its coordinate ring. -/
 theorem graphCoincidenceIdeal_le_ker_specMap_iff {T : CommRingCat.{u}} (g : R ⟶ T) :
     f.graphCoincidenceIdeal M N ≤ (Spec.map g).ker ↔
       g.hom.comp (f.graphLineCharacter M) = g.hom.comp (f.graphLineCharacter N) := by
-  rw [graphCoincidenceIdeal_eq_ofIdealSpec_span_range_sub, ofIdealSpec,
-    Ideal.ofIdealTop_le_ker_Spec_map_iff,
-    Ideal.span_le, Set.range_subset_iff]
-  rw [eq_comm]
-  simp only [SetLike.mem_coe, RingHom.mem_ker, map_sub, sub_eq_zero, DFunLike.ext_iff,
-    RingHom.comp_apply]
+  obtain ⟨i, rfl⟩ : ∃ i : R ⟶ A, Spec.map i = f := ⟨_, Spec.map_preimage f⟩
+  let : Algebra R A := i.hom.toAlgebra
+  simpa only [Set.mem_univ, forall_const, DFunLike.ext_iff, RingHom.comp_apply] using!
+    graphCoincidenceIdeal_le_ker_specMap_iff_of_adjoin_eq_top (S := R) (B := A) M N
+      (Algebra.adjoin_univ R A) g.hom
 
 /-- Equality of annihilator ideals is equality of the two characters. -/
 theorem graphLineIdeal_eq_iff_graphLineCharacter_eq :
     f.graphLineIdeal M = f.graphLineIdeal N ↔
       f.graphLineCharacter M = f.graphLineCharacter N := by
-  rw [← graphCoincidenceIdeal_eq_bot_iff, graphCoincidenceIdeal_eq_ofIdealSpec_span_range_sub,
-    Ideal.ofIdealSpec_eq_bot_iff, ← le_bot_iff, Ideal.span_le, Set.range_subset_iff, eq_comm]
-  simp only [SetLike.mem_coe, Submodule.mem_bot, sub_eq_zero, DFunLike.ext_iff]
+  obtain ⟨i, rfl⟩ : ∃ i : R ⟶ A, Spec.map i = f := ⟨_, Spec.map_preimage f⟩
+  let : Algebra R A := i.hom.toAlgebra
+  simpa only [Set.mem_univ, forall_const, DFunLike.ext_iff] using!
+    graphLineIdeal_eq_iff_of_adjoin_eq_top (S := R) (B := A) M N
+      (Algebra.adjoin_univ R A)
 
 /-- Topological equality only sees the two characters modulo nilpotents. -/
 theorem support_graphLineIdeal_eq_iff_isNilpotent :
     (f.graphLineIdeal M).support = (f.graphLineIdeal N).support ↔
       ∀ a : A, IsNilpotent (f.graphLineCharacter N a - f.graphLineCharacter M a) := by
-  rw [← support_graphCoincidenceIdeal_eq_top_iff,
-    graphCoincidenceIdeal_eq_ofIdealSpec_span_range_sub,
-    Ideal.support_ofIdealSpec_eq_top_iff, Ideal.span_le, Set.range_subset_iff]
-  simp only [SetLike.mem_coe, mem_nilradical]
+  obtain ⟨i, rfl⟩ : ∃ i : R ⟶ A, Spec.map i = f := ⟨_, Spec.map_preimage f⟩
+  let : Algebra R A := i.hom.toAlgebra
+  simpa only [Set.mem_univ, forall_const] using!
+    support_graphLineIdeal_eq_iff_of_adjoin_eq_top (S := R) (B := A) M N
+      (Algebra.adjoin_univ R A)
 
 end AlgebraicGeometry.Scheme.Hom

@@ -72,16 +72,6 @@ theorem isIso_globalSectionsSmul_appTop_ΓSpecIso_inv_iff (r : R) :
   rw [isIso_globalSectionsSmul_appTop_iff_of_graphLineProperty hG]
   exact isUnit_map_iff (Scheme.ΓSpecIso R).symm.commRingCatIsoToRingEquiv r
 
-/-- On a nonempty affine base, a nilpotent scalar cannot act invertibly
-on a graph line, whereas adding one always gives an automorphism. -/
-theorem not_isIso_and_isIso_one_add_of_isNilpotent [Nontrivial R]
-    {r : R} (hr : IsNilpotent r) :
-    ¬ IsIso (globalSectionsSmul M (g.appTop ((Scheme.ΓSpecIso R).inv r))) ∧
-      IsIso (globalSectionsSmul M (g.appTop ((Scheme.ΓSpecIso R).inv (1 + r)))) := by
-  rw [isIso_globalSectionsSmul_appTop_ΓSpecIso_inv_iff hG,
-    isIso_globalSectionsSmul_appTop_ΓSpecIso_inv_iff hG]
-  exact ⟨hr.not_isUnit, hr.isUnit_one_add⟩
-
 end graphLineProperty
 
 end AlgebraicGeometry.Scheme.Hom

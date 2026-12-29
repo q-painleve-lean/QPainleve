@@ -31,10 +31,12 @@ theorem support_ofIdealSpec_eq_top_iff :
   exact ⟨fun h p ↦ (mem_support_ofIdealSpec_iff I p).mp (h (show p ∈ ⊤ from trivial)),
     fun h p _ ↦ (mem_support_ofIdealSpec_iff I p).mpr (h p)⟩
 
+@[simp] theorem ofIdealSpec_bot : ofIdealSpec (R := R) ⊥ = ⊥ := by
+  simp [ofIdealSpec]
+
 /-- An affine ideal sheaf vanishes exactly when its defining ideal vanishes. -/
 @[simp↓]
 theorem ofIdealSpec_eq_bot_iff : ofIdealSpec I = ⊥ ↔ I = ⊥ := by
-  have hb : ofIdealSpec (R := R) ⊥ = ⊥ := by simp [ofIdealSpec]
-  rw [← hb, ofIdealSpec_injective.eq_iff]
+  rw [← ofIdealSpec_bot (R := R), ofIdealSpec_injective.eq_iff]
 
 end Ideal
