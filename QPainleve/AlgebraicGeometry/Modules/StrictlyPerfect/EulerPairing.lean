@@ -64,16 +64,16 @@ theorem eulerPairingBelow_eq_sum (h : isStrictlyPerfect X K) (M : X.Modules) (b 
     {s : Finset ℤ} (hs : ∀ n ∉ s, IsZero (K.X n)) :
     h.eulerPairingBelow k M b =
       ∑ n ∈ s, (n.negOnePow : ℤ) * eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b := by
-  apply finsum_eq_sum_of_support_subset
-  intro n hn
-  by_contra he
-  have hz : IsZero (h.term n).dual.obj := by
-    rw [FiniteLocallyFreeSheaf.isZero_obj_iff_forall_rank_eq_zero,
-      FiniteLocallyFreeSheaf.rank_dual, ← FiniteLocallyFreeSheaf.isZero_obj_iff_forall_rank_eq_zero]
-    rw [term_obj]
-    exact hs n he
-  exact hn ((congrArg (_ * ·) (eulerCharBelow_eq_zero_of_isZero k
-    ((tensorRight M).map_isZero hz) b)).trans (mul_zero _))
+  have hz (n : ℤ) (hn : n ∉ s) : eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b = 0 := by
+    have hd : IsZero (h.term n).dual.obj := by
+      rw [FiniteLocallyFreeSheaf.isZero_obj_iff_forall_rank_eq_zero,
+        FiniteLocallyFreeSheaf.rank_dual,
+        ← FiniteLocallyFreeSheaf.isZero_obj_iff_forall_rank_eq_zero,
+        term_obj]
+      exact hs n hn
+    exact eulerCharBelow_eq_zero_of_isZero k ((tensorRight M).map_isZero hd) b
+  simpa only [eulerPairingBelow_def, TauCeti.finiteEulerSum_def, Int.zsmul_eq_mul] using
+    (TauCeti.finiteEulerSum_eq_finsum _ hz).symm
 
 /-- The zero complex pairs to zero at every cutoff. -/
 @[simp]
@@ -116,13 +116,6 @@ theorem eulerPairingBelow_eq_zero_of_isZero (h : isStrictlyPerfect X K)
   have hz (n : ℤ) : eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b = 0 :=
     eulerCharBelow_eq_zero_of_isZero k ((tensorLeft (h.term n).dual.obj).map_isZero hM) b
   simp only [eulerPairingBelow_def, hz, mul_zero, finsum_zero]
-
-/-- The pairing vanishes on an empty ambient scheme. -/
-@[simp]
-theorem eulerPairingBelow_eq_zero_of_isEmpty [IsEmpty X] (h : isStrictlyPerfect X K)
-    (M : X.Modules) (b : ℕ) : h.eulerPairingBelow k M b = 0 := by
-  rw [h.eulerPairingBelow_eq_sum k M b (s := ∅)
-    (fun n _ ↦ Scheme.Modules.isZero_of_isEmpty (K.X n)), Finset.sum_empty]
 
 end isStrictlyPerfect
 

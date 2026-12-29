@@ -10,7 +10,6 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection.Cartier
 import QPainleve.AlgebraicGeometry.LineBundle.EulerDegree
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 
 /-!
 # Numerical duality for the exceptional twists on a smooth surface
@@ -95,22 +94,6 @@ theorem intersectionNumber_mul_exceptionalTail_chain
 end IsRegularPointTower
 
 namespace IsClosedPointTower
-
-/-- Each total exceptional class has a Cartier representative of dimension at most one
-over the projected centre. -/
-theorem exists_isEffectiveCartier_exceptionalClass_dim_le_one
-    {F : Type u} [Field F] [PerfectField F] [IsIntegral X] [IsNoetherian X]
-    (hT : IsClosedPointTower X T) (π : X ⟶ Spec (.of F))
-    [SmoothOfRelativeDimension 2 π] (i : Fin n) :
-    ∃ (I : Y.IdealSheafData) (hI : I.IsEffectiveCartier),
-      (mk hI.toInvertibleSheaf)⁻¹ = T.exceptionalClass i ∧
-      (∀ D : X.IdealSheafData, hT.baseCenter i ∈ D.support → D.comap T.toBase ≤ I) ∧
-      topologicalKrullDim I.subscheme ≤ 1 := by
-  obtain ⟨I, hI, hi, hbase⟩ := hT.exists_isEffectiveCartier_exceptionalClass π i
-  have : IsIntegral Y := hT.isIntegral π
-  have : SmoothOfRelativeDimension 2 (T.toBase ≫ π) := hT.smoothOfRelativeDimension π
-  have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (T.toBase ≫ π) (n := 2)
-  exact ⟨I, hI, hi, hbase, hI.topologicalKrullDim_subscheme_le (d := 1) hY.le⟩
 
 variable [IsProper (X ↘ Spec (.of k))] [PerfectField k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
