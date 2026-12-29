@@ -25,46 +25,46 @@ local notation "E" => T.maxGenEigenspace μ
 section
 
 variable {n : ℕ} {c : Fin n → R} {F : Fin (n + 1) → Submodule R M}
-    (h₀ : F 0 = Q) (hm : Monotone F)
+    (hm : Monotone F) (h₀ : F 0 = Q)
     (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
 
-include h₀ hm hs
+include hm h₀ hs
 
 /-- Surjectivity modulo the chosen primary component at the bottom
 propagates through all intermediate steps. -/
-theorem le_map_sup_maxGenEigenspace (hQ : Q ≤ Q.map D ⊔ E)
+theorem _root_.Monotone.le_map_sup_maxGenEigenspace (hQ : Q ≤ Q.map D ⊔ E)
     (j : Fin (n + 1)) (hd : ∀ t, t.succ ≤ j → IsNilpotent (c t - μ) ∨ IsUnit (c t - μ)) :
     F j ≤ (F j).map D ⊔ E := by
   induction j using Fin.induction with
   | zero => rwa [h₀]
   | succ i ih =>
-    exact le_map_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i))
+    exact (F i.succ).le_map_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i))
       (hs i) (ih fun t ht ↦ hd t (ht.trans (Fin.castSucc_le_succ i))) (hd i le_rfl)
 
 /-- The inclusion of the primary part induces an equivalence on each
 successive quotient whose scalar differs from `μ` by a nilpotent. -/
-noncomputable def primaryGradeEquiv (hQ : Q ≤ Q.map D ⊔ E)
+noncomputable def _root_.Monotone.primaryGradeEquiv (hQ : Q ≤ Q.map D ⊔ E)
     (i : Fin n) (hd : ∀ t, t < i → IsNilpotent (c t - μ) ∨ IsUnit (c t - μ))
     (hi : IsNilpotent (c i - μ)) :
     (F i.succ ⊓ E).Subquotient (F i.castSucc ⊓ E) ≃ₗ[R]
       (F i.succ).Subquotient (F i.castSucc) :=
   infSubquotientEquivOfLeSup (hm (Fin.castSucc_le_succ i))
-    (le_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i)) (hs i)
-      (le_map_sup_maxGenEigenspace h₀ hm hs hQ i.castSucc fun t ht ↦
+    ((F i.succ).le_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i)) (hs i)
+      (hm.le_map_sup_maxGenEigenspace h₀ hs hQ i.castSucc fun t ht ↦
         hd t (Fin.succ_le_castSucc_iff.mp ht)) hi)
 
-@[simp] theorem primaryGradeEquiv_mk (hQ : Q ≤ Q.map D ⊔ E)
+@[simp] theorem _root_.Monotone.primaryGradeEquiv_mk (hQ : Q ≤ Q.map D ⊔ E)
     (i : Fin n) (hd : ∀ t, t < i → IsNilpotent (c t - μ) ∨ IsUnit (c t - μ))
     (hi : IsNilpotent (c i - μ)) (x : ↥(F i.succ ⊓ E)) :
-    primaryGradeEquiv h₀ hm hs hQ i hd hi (Quotient.mk x) = Quotient.mk (inclusion inf_le_left x) :=
+    hm.primaryGradeEquiv h₀ hs hQ i hd hi (Quotient.mk x) = Quotient.mk (inclusion inf_le_left x) :=
   infSubquotientEquivOfLeSup_apply_mk _ _ x
 
-@[simp] theorem primaryGradeEquiv_symm_mk (hQ : Q ≤ Q.map D ⊔ E)
+@[simp] theorem _root_.Monotone.primaryGradeEquiv_symm_mk (hQ : Q ≤ Q.map D ⊔ E)
     (i : Fin n) (hd : ∀ t, t < i → IsNilpotent (c t - μ) ∨ IsUnit (c t - μ))
     (hi : IsNilpotent (c i - μ)) (x : ↥(F i.succ ⊓ E)) :
-    (primaryGradeEquiv h₀ hm hs hQ i hd hi).symm (Quotient.mk (inclusion inf_le_left x)) =
+    (hm.primaryGradeEquiv h₀ hs hQ i hd hi).symm (Quotient.mk (inclusion inf_le_left x)) =
       Quotient.mk x := by
-  rw [← primaryGradeEquiv_mk h₀ hm hs hQ i hd hi, LinearEquiv.symm_apply_apply]
+  rw [← hm.primaryGradeEquiv_mk h₀ hs hQ i hd hi, LinearEquiv.symm_apply_apply]
 
 end
 
@@ -86,9 +86,9 @@ theorem inf_maxGenEigenspace (hQ : Q ≤ Q.map D ⊔ E)
   have hd (i) (t : Fin n) (_ : t < i) : IsNilpotent (c t - μ) ∨ IsUnit (c t - μ) :=
     (em (p t)).imp (hp t) (hu t)
   have e (i : Fin n) (hi : p i) :=
-    primaryGradeEquiv H.first H.monotone H.scalar hQ i (hd i) (hp i hi)
+    H.monotone.primaryGradeEquiv H.first H.scalar hQ i (hd i) (hp i hi)
   have he (i) (hi : ¬ p i) : Subsingleton ((F i.succ ⊓ E).Subquotient (F i.castSucc ⊓ E)) :=
-    Subquotient.subsingleton_iff.mpr (inf_maxGenEigenspace_eq_of_scalar
+    Subquotient.subsingleton_iff.mpr ((F i.succ).inf_maxGenEigenspace_eq_of_scalar
       (H.monotone (Fin.castSucc_le_succ i)) (H.scalar i) (hu i hi)).le
   have hf (i : Fin n) := H.finite i
   have hg (i : Fin n) := H.projective i

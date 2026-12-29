@@ -39,14 +39,14 @@ theorem inf_maxGenEigenspace_eq_of_gap {k l : Fin (n + 1)} (hle : k ≤ l)
     rcases hle.eq_or_lt with rfl | hlt
     · rfl
     have hk : k ≤ i.castSucc := Fin.le_castSucc_iff.mpr hlt
-    rw [inf_maxGenEigenspace_eq_of_scalar (hm (Fin.castSucc_le_succ i))
+    rw [(F i.succ).inf_maxGenEigenspace_eq_of_scalar (hm (Fin.castSucc_le_succ i))
       (hs i) (hu i hk le_rfl)]
     exact ih hk (fun t ht hl ↦ hu t ht (hl.trans (Fin.castSucc_le_succ i)))
 
 omit hm in
 /-- The shifted endomorphism lowers a step with scalar `μ` on
 the primary part. -/
-theorem _root_.Submodule.primary_le_comap {i : Fin n} (hi : c i = μ) :
+theorem _root_.QPainleve.primary_le_comap {i : Fin n} (hi : c i = μ) :
     F i.succ ⊓ E ≤ (F i.castSucc ⊓ E).comap D := by
   rintro x ⟨hx, hx'⟩
   refine ⟨?_, mapsTo_maxGenEigenspace_of_comm (Algebra.mul_sub_algebraMap_commutes T μ) μ hx'⟩
@@ -69,20 +69,20 @@ noncomputable def primaryLink (hi : c i = μ) (hj : c j = μ) (hlt : i < j)
     (hu : ∀ k, i < k → k < j → IsUnit (c k - μ)) :
     (F j.succ ⊓ E).Subquotient (F j.castSucc ⊓ E) →ₗ[R]
       (F i.succ ⊓ E).Subquotient (F i.castSucc ⊓ E) :=
-  Subquotient.map (D) (by rw [← hm.primary_gap hs hlt hu]; exact primary_le_comap hs hj)
-    (by rw [hm.primary_gap hs hlt hu]; exact primary_le_comap hs hi)
+  Subquotient.map (D) (by rw [← hm.primary_gap hs hlt hu]; exact QPainleve.primary_le_comap hs hj)
+    (by rw [hm.primary_gap hs hlt hu]; exact QPainleve.primary_le_comap hs hi)
 
 include hi hj hlt hu
 
 theorem primaryLink_eq : hm.primaryLink hs hi hj hlt hu =
-    Subquotient.map (D) (by rw [← hm.primary_gap hs hlt hu]; exact primary_le_comap hs hj)
-      (by rw [hm.primary_gap hs hlt hu]; exact primary_le_comap hs hi) := by rfl
+    Subquotient.map (D) (by rw [← hm.primary_gap hs hlt hu]; exact QPainleve.primary_le_comap hs hj)
+      (by rw [hm.primary_gap hs hlt hu]; exact QPainleve.primary_le_comap hs hi) := by rfl
 
 @[simp] theorem primaryLink_mk (x : ↥(F j.succ ⊓ E)) :
     hm.primaryLink hs hi hj hlt hu (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (⟨(D) x, by
         rw [← hm.primary_gap hs hlt hu]
-        exact primary_le_comap hs hj x.property⟩ : ↥(F i.succ ⊓ E)) := by
+        exact QPainleve.primary_le_comap hs hj x.property⟩ : ↥(F i.succ ⊓ E)) := by
   rw [primaryLink_eq, Subquotient.map_mk]
 
 end Monotone

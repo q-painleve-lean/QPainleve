@@ -42,19 +42,19 @@ theorem primary [DecidableEq ι] (j : ι)
 
 end IsScalarFlag
 
-variable (h₀ : F 0 = Q) (hm : Monotone F)
+variable (hm : Monotone F) (h₀ : F 0 = Q)
     (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
 
-include h₀ hm hs
+include hm h₀ hs
 
 /-- At each step the new vectors can be lifted from the indicated
 primary component. -/
-theorem le_sup_primary (i : Fin n) (hn : ∀ t, t ≤ i → IsNilpotent (c t - a (b t)))
+theorem _root_.Monotone.le_sup_primary (i : Fin n) (hn : ∀ t, t ≤ i → IsNilpotent (c t - a (b t)))
     (hu : ∀ k, k < i → b k ≠ b i → IsUnit (a (b k) - a (b i)))
     (hQ : Q ≤ Q.map (T - a (b i) • (1 : Module.End R M)) ⊔ T.maxGenEigenspace (a (b i))) :
     F i.succ ≤ F i.castSucc ⊔ T.maxGenEigenspace (a (b i)) := by
-  apply le_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i)) (hs i)
-    (le_map_sup_maxGenEigenspace h₀ hm hs hQ i.castSucc _) (hn i le_rfl)
+  apply (F i.succ).le_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i)) (hs i)
+    (hm.le_map_sup_maxGenEigenspace h₀ hs hQ i.castSucc _) (hn i le_rfl)
   intro k hki
   have hlt := Fin.succ_le_castSucc_iff.mp hki
   have hk' := hn k hlt.le
@@ -65,7 +65,7 @@ theorem le_sup_primary (i : Fin n) (hn : ∀ t, t ≤ i → IsNilpotent (c t - a
 
 /-- Recover every stage of a scalar flag from the intersections with
 its primary components, together with the original bottom submodule. -/
-theorem eq_sup_iSup_inf_maxGenEigenspace (k : Fin (n + 1))
+theorem _root_.Monotone.eq_sup_iSup_inf_maxGenEigenspace (k : Fin (n + 1))
     (hn : ∀ i : Fin n, i.succ ≤ k → IsNilpotent (c i - a (b i)))
     (hu : ∀ i : Fin n, i.succ ≤ k → ∀ t, t < i → b t ≠ b i → IsUnit (a (b t) - a (b i)))
     (hQ : ∀ i : Fin n, i.succ ≤ k →
@@ -76,7 +76,7 @@ theorem eq_sup_iSup_inf_maxGenEigenspace (k : Fin (n + 1))
   | zero => rw [h₀]; exact le_sup_left
   | succ i ih =>
     have h := hm (Fin.castSucc_le_succ i)
-    have he := le_sup_primary h₀ hm hs i (fun t ht ↦ hn t (Fin.succ_le_succ_iff.mpr ht))
+    have he := hm.le_sup_primary h₀ hs i (fun t ht ↦ hn t (Fin.succ_le_succ_iff.mpr ht))
       (hu i le_rfl) (hQ i le_rfl)
     have ih' := ih (fun t ht ↦ hn t (ht.trans (Fin.castSucc_le_succ i)))
       (fun t ht ↦ hu t (ht.trans (Fin.castSucc_le_succ i)))

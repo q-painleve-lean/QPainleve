@@ -31,7 +31,7 @@ include hl he
 
 /-- Restriction to one primary component commutes with scalar extension at a cut.
 Each step through the cut may have a nilpotent or unit difference from the centre. -/
-theorem baseChange_inf_primary (h₀ : F 0 = Q) (hm : Monotone F)
+theorem _root_.QPainleve.baseChange_inf_primary (h₀ : F 0 = Q) (hm : Monotone F)
     (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
     (k : Fin (n + 1))
     (hd : ∀ i : Fin n, i.succ ≤ k → IsNilpotent (c i - μ) ∨ IsUnit (c i - μ)) :
@@ -46,8 +46,8 @@ theorem baseChange_inf_primary (h₀ : F 0 = Q) (hm : Monotone F)
     have hp (t : Fin n) (ht : t.succ ≤ i.castSucc) := hd t (ht.trans (Fin.castSucc_le_succ i))
     specialize ih hp
     rcases hd i le_rfl with hnil | hunit
-    · have hlift := le_sup_maxGenEigenspace_of_scalar h (hs i)
-        (le_map_sup_maxGenEigenspace h₀ hm hs hl i.castSucc hp) hnil
+    · have hlift := (F i.succ).le_sup_maxGenEigenspace_of_scalar h (hs i)
+        (hm.le_map_sup_maxGenEigenspace h₀ hs hl i.castSucc hp) hnil
       have he : F i.succ = F i.castSucc ⊔ F i.succ ⊓ T.maxGenEigenspace μ := by
         rw [inf_comm, ← sup_inf_assoc_of_le _ h, inf_eq_right.mpr hlift]
       have hle := (baseChange_mono S (inf_le_right (a := F i.succ))).trans
@@ -56,8 +56,8 @@ theorem baseChange_inf_primary (h₀ : F 0 = Q) (hm : Monotone F)
       conv_lhs => lhs; rw [he, baseChange_sup, sup_comm]
       rw [sup_inf_assoc_of_le _ hle]
       exact sup_le le_rfl (ih.ge.trans (baseChange_mono S (inf_le_inf_right _ h)))
-    · rw [inf_maxGenEigenspace_eq_of_scalar h (hs i) hunit, ih]
-      exact (inf_maxGenEigenspace_eq_of_scalar (baseChange_mono S h)
+    · rw [(F i.succ).inf_maxGenEigenspace_eq_of_scalar h (hs i) hunit, ih]
+      exact (((F i.succ).baseChange S).inf_maxGenEigenspace_eq_of_scalar (baseChange_mono S h)
         (fun _ hx ↦ baseChange_apply_sub_smul_mem S (c i) (hs i) hx)
         (by rw [← map_sub]; exact hunit.map _)).symm
 
@@ -75,7 +75,7 @@ theorem IsScalarFlag.primary_baseChange (H : IsScalarFlag T c d Q P F)
         maxGenEigenspace (T.baseChange S) (algebraMap R S μ)) := by
   have H' := (H.inf_maxGenEigenspace hl p hn hu).baseChange S hp
   have hd (i : Fin n) := (em (p i)).imp (hn i) (hu i)
-  simpa only [← H.first, ← H.last, baseChange_inf_primary S μ hl he H.first H.monotone
+  simpa only [← H.first, ← H.last, QPainleve.baseChange_inf_primary S μ hl he H.first H.monotone
     H.scalar (hd := fun t _ ↦ hd t)] using H'
 
 omit hl he
@@ -86,13 +86,13 @@ include hQ
 
 /-- A split bottom supplies the intersection identity and the lifting condition
 for one centre separated from the rest. -/
-theorem baseChange_inf_primary_of_split (h₀ : F 0 = Q) (hm : Monotone F)
+theorem _root_.QPainleve.baseChange_inf_primary_of_split (h₀ : F 0 = Q) (hm : Monotone F)
     (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
     (j : ι) (hu : ∀ i, i ≠ j → IsUnit (a i - a j)) (k : Fin (n + 1))
     (hd : ∀ i : Fin n, i.succ ≤ k → IsNilpotent (c i - a j) ∨ IsUnit (c i - a j)) :
     (F k ⊓ T.maxGenEigenspace (a j)).baseChange S =
       (F k).baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)) := by
-  have hb := baseChange_inf_genEigenspace S ⊤ hQ j (fun i hi ↦ by
+  have hb := Q.baseChange_inf_genEigenspace S ⊤ hQ j (fun i hi ↦ by
     rw [← map_sub]
     exact (hu i hi).map _)
   cases n with
@@ -100,8 +100,8 @@ theorem baseChange_inf_primary_of_split (h₀ : F 0 = Q) (hm : Monotone F)
     have hk : k = 0 := by omega
     rwa [hk, h₀]
   | succ n =>
-    exact baseChange_inf_primary S (a j) (le_map_sup_of_iSup_inf_genEigenspace j hu
-      (first_le_comap_of_scalar h₀ hm hs (Nat.succ_pos n)) hQ) hb h₀ hm hs k hd
+    exact QPainleve.baseChange_inf_primary S (a j) (Q.le_map_sup_of_iSup_inf_genEigenspace j hu
+      (Q.first_le_comap_of_scalar h₀ hm hs (Nat.succ_pos n)) hQ) hb h₀ hm hs k hd
 
 /-- The expected ranks hold after extension if the upper primary
 component remains embedded. Other components need not stay embedded. -/
@@ -117,7 +117,7 @@ theorem IsScalarFlag.primary_baseChange_of_split (H : IsScalarFlag T c d Q P F)
         maxGenEigenspace (T.baseChange S) (algebraMap R S (a j))) := by
   have H' := (H.primary_of_split hQ j hs p hn hu).baseChange S hp
   have hd (i : Fin n) := (em (p i)).imp (hn i) (hu i)
-  simpa only [← H.first, ← H.last, baseChange_inf_primary_of_split S hQ H.first
+  simpa only [← H.first, ← H.last, QPainleve.baseChange_inf_primary_of_split S hQ H.first
     H.monotone H.scalar j hs (hd := fun t _ ↦ hd t)] using H'
 
 end Submodule

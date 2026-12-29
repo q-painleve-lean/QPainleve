@@ -15,7 +15,7 @@ public section
 open TensorProduct Module.End Submodule
 
 variable {R M ι : Type*} [CommRing R]
-    [AddCommGroup M] [Module R M] {T : Module.End R M} {P : Submodule R M}
+    [AddCommGroup M] [Module R M] {T : Module.End R M} (P : Submodule R M)
     {a : ι → R}
 
 /-- The image of a generalized eigenspace under any scalar extension

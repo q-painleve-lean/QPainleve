@@ -18,7 +18,7 @@ namespace Submodule
 open Module.End
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    {T : Module.End R M} {μ a : R} {Q P : Submodule R M}
+    {T : Module.End R M} {μ a : R} (Q : Submodule R M)
 
 local notation "D" => T - μ • (1 : Module.End R M)
 local notation "E" => T.maxGenEigenspace μ
@@ -46,6 +46,6 @@ theorem le_map_sup_of_iSup_inf_genEigenspace {ι : Type*} {r : ι → R} {n : �
   by_cases hij : i = j
   · subst i
     exact le_sup_of_le_right inf_le_right
-  · exact le_sup_of_le_left (inf_genEigenspace_le_map_of_isUnit n hQ (hu i hij))
+  · exact le_sup_of_le_left (Q.inf_genEigenspace_le_map_of_isUnit n hQ (hu i hij))
 
 end Submodule

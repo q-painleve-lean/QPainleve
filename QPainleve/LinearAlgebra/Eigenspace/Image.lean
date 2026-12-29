@@ -19,7 +19,7 @@ namespace Submodule
 
 variable {R M N ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [AddCommGroup N] [Module R N] {T : Module.End R M} {U : Module.End R N}
-    {P : Submodule R M} {a : ι → R} {f : M →ₗ[R] N}
+    (P : Submodule R M) {a : ι → R} {f : M →ₗ[R] N}
 
 /-- The primary parts of a decomposed submodule map onto the primary
 parts of its image. The intertwiner need not be injective. -/

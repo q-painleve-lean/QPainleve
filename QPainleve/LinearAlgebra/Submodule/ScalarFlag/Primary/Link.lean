@@ -41,7 +41,7 @@ theorem primaryLink_injective_iff :
   rw [primaryLink_eq, Subquotient.map_injective_iff]
   constructor
   · intro h x hx
-    have he := primary_le_comap hs hj hx.1
+    have he := QPainleve.primary_le_comap hs hj hx.1
     have hy := h (show x ∈ (F j.succ ⊓ E) ⊓ (F i.castSucc ⊓ E).comap D from
       ⟨hx.1, hx.2, he.2⟩)
     rw [hm.primary_gap hs hlt hu] at hy
@@ -58,7 +58,7 @@ theorem primaryLink_surjective_iff :
   rw [primaryLink_eq, Subquotient.map_surjective_iff]
   refine ⟨fun h ↦ h.trans (sup_le_sup le_rfl inf_le_left), fun h ↦ ?_⟩
   have hA : (F j.succ ⊓ E).map D ≤ E :=
-    map_le_iff_le_comap.mpr ((primary_le_comap hs hj).trans (comap_mono inf_le_right))
+    map_le_iff_le_comap.mpr ((QPainleve.primary_le_comap hs hj).trans (comap_mono inf_le_right))
   exact (le_inf h inf_le_right).trans (sup_inf_le_assoc_of_le _ hA)
 
 /-- An intertwiner induces a commutative square on the two primary grades

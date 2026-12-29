@@ -26,7 +26,7 @@ theorem disjoint_genEigenspace_iSup_of_isUnit_sub (n : ℕ∞) (j : ι)
     (hu : ∀ i, i ≠ j → IsUnit (a i - a j)) :
     Disjoint (T.genEigenspace (a j) n) (⨆ i, ⨆ _ : i ≠ j, T.genEigenspace (a i) n) := by
   let p (i : ι) := Ideal.span {X - C (a i)}
-  have hd := Ideal.disjoint_primaryComponent_iSup_of_isCoprime (AEval' T) (p := p) j
+  have hd := QPainleve.disjoint_primaryComponent_iSup_of_isCoprime (AEval' T) (p := p) j
     fun i hi ↦ ((Ideal.isCoprime_span_singleton_iff _ _).mpr
       (isCoprime_X_sub_C_of_isUnit_sub (hu i hi))).symm
   rw [iSup_subtype'] at hd ⊢

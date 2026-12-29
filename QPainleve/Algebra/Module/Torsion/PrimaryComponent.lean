@@ -15,7 +15,7 @@ open Submodule
 
 /-- Only coprimality with the chosen ideal is needed to separate its
 primary component from the sum of the others. -/
-theorem Ideal.disjoint_primaryComponent_iSup_of_isCoprime {R ι : Type*} [CommRing R]
+theorem QPainleve.disjoint_primaryComponent_iSup_of_isCoprime {R ι : Type*} [CommRing R]
     (M : Type*) [AddCommMonoid M] [Module R M] {p : ι → Ideal R} (j : ι)
     (hp : ∀ i, i ≠ j → IsCoprime (p j) (p i)) :
     Disjoint ((p j).primaryComponent M) (⨆ i, ⨆ _ : i ≠ j, (p i).primaryComponent M) := by

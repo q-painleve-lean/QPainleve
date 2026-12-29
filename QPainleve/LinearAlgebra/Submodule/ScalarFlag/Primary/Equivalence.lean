@@ -30,15 +30,15 @@ include hu hn hQ
 omit hu hn in
 /-- If the lower endpoint splits into primary parts, each stage does too
 as soon as the centres used through that stage are separated from the rest. -/
-theorem iSup_inf_maxGenEigenspace (h₀ : F 0 = Q) (hm : Monotone F)
+theorem _root_.QPainleve.iSup_inf_maxGenEigenspace (h₀ : F 0 = Q) (hm : Monotone F)
     (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
     (k : Fin (n + 1)) (hn : ∀ i : Fin n, i.succ ≤ k → IsNilpotent (c i - a (b i)))
     (hsep : ∀ i : Fin n, i.succ ≤ k → ∀ j, j ≠ b i → IsUnit (a j - a (b i))) :
     (⨆ j, F k ⊓ T.maxGenEigenspace (a j)) = F k := by
-  have he := eq_sup_iSup_inf_maxGenEigenspace h₀ hm hs k hn
+  have he := hm.eq_sup_iSup_inf_maxGenEigenspace h₀ hs k hn
     (fun i hi _ _ h ↦ hsep i hi _ h)
-    (fun i hi ↦ le_map_sup_of_iSup_inf_genEigenspace (b i) (hsep i hi)
-      (first_le_comap_of_scalar h₀ hm hs (Nat.zero_lt_of_lt i.isLt)) hQ)
+    (fun i hi ↦ Q.le_map_sup_of_iSup_inf_genEigenspace (b i) (hsep i hi)
+      (Q.first_le_comap_of_scalar h₀ hm hs (Nat.zero_lt_of_lt i.isLt)) hQ)
   have hl : Q ≤ ⨆ j, F k ⊓ T.maxGenEigenspace (a j) :=
     hQ.ge.trans (iSup_mono fun j ↦ inf_le_inf_right _ (h₀ ▸ hm (Fin.zero_le k)))
   exact (sup_eq_right.mpr hl).symm.trans he.symm
@@ -57,8 +57,8 @@ theorem IsScalarFlag.primary_of_split (H : IsScalarFlag T c d Q P F) (j : ι)
     refine ⟨by rw [H.first], by rw [H.last], fun _ _ h ↦ inf_le_inf_right _ (H.monotone h),
       ?_, ?_, ?_, ?_⟩ <;> intro i <;> exact Fin.elim0 i
   | succ n =>
-    exact H.inf_maxGenEigenspace (le_map_sup_of_iSup_inf_genEigenspace j hs
-      (first_le_comap_of_scalar H.first H.monotone H.scalar (Nat.succ_pos n)) hQ) p hn hu
+    exact H.inf_maxGenEigenspace (Q.le_map_sup_of_iSup_inf_genEigenspace j hs
+      (Q.first_le_comap_of_scalar H.first H.monotone H.scalar (Nat.succ_pos n)) hQ) p hn hu
 
 variable [DecidableEq ι] (hP : (⨆ i, P ⊓ T.maxGenEigenspace (a i)) = P)
 
@@ -81,7 +81,7 @@ def _root_.Pairwise.scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
             (fun j ↦ ((G j).property.mem_Icc i.castSucc).2.trans inf_le_right) (b i)).le)
     rwa [hQ, hP] at H⟩
   left_inv F := Subtype.ext (funext fun k ↦
-    iSup_inf_maxGenEigenspace hQ F.property.first F.property.monotone F.property.scalar k
+    QPainleve.iSup_inf_maxGenEigenspace hQ F.property.first F.property.monotone F.property.scalar k
       (fun i _ ↦ hn i) (fun _ _ _ h ↦ hu h))
   right_inv G := by
     funext j

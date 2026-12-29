@@ -16,7 +16,7 @@ namespace Submodule
 open Module.End
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    {T : Module.End R M} {μ a : R} {Q P : Submodule R M}
+    {T : Module.End R M} {μ a : R} (Q : Submodule R M)
 
 local notation "D" => T - μ • (1 : Module.End R M)
 local notation "E" => T.maxGenEigenspace μ
@@ -44,7 +44,7 @@ Surjectivity on `Q` is needed only modulo that eigenspace. -/
 theorem mem_sup_maxGenEigenspace_of_pow_mem (h : Q ≤ Q.map D ⊔ E)
     {k : ℕ} {x : M} (hx : (D ^ k) x ∈ Q) : x ∈ Q ⊔ E := by
   obtain ⟨_, ⟨y, hy, rfl⟩, z, hz, he⟩ := mem_sup.mp
-    (le_map_pow_sup_maxGenEigenspace h k hx)
+    (Q.le_map_pow_sup_maxGenEigenspace h k hx)
   obtain ⟨l, hl⟩ := (T.mem_maxGenEigenspace μ z).mp hz
   refine mem_sup.mpr ⟨y, hy, x - y, (T.mem_maxGenEigenspace μ _).mpr ⟨l + k, ?_⟩,
     add_sub_cancel _ _⟩
@@ -55,7 +55,7 @@ of the preimages of `Q` under powers of the shifted operator. -/
 theorem sup_maxGenEigenspace_eq_iSup_comap_pow (h : Q ≤ Q.map D ⊔ E) :
     Q ⊔ E = ⨆ k : ℕ, Q.comap (D ^ k) := by
   refine le_antisymm (sup_le ?_ ?_) (iSup_le fun k x hx ↦
-    mem_sup_maxGenEigenspace_of_pow_mem h (k := k) hx)
+    Q.mem_sup_maxGenEigenspace_of_pow_mem h (k := k) hx)
   · exact le_iSup_of_le 0 (by rw [pow_zero]; exact fun _ hx ↦ hx)
   · intro x hx
     obtain ⟨k, hk⟩ := (T.mem_maxGenEigenspace μ x).mp hx
