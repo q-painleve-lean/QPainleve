@@ -99,11 +99,6 @@ theorem ι_linearMatrixEquiv_π (A : Matrix J I (Fin 2 → R)) (i : I) (j : J) :
   biproduct.matrix_components (f := fun _ : I ↦ (L).dual.obj)
     (g := fun _ : J ↦ 𝒪) (fun i j ↦ linearFormEquiv R (A j i)) i j
 
-/-- Matrix components use source-first indexing. -/
-@[simp] theorem components_linearMatrixEquiv (A : Matrix J I (Fin 2 → R)) (i : I) (j : J) :
-    biproduct.components (linearMatrixEquiv R I J A) i j = linearFormEquiv R (A j i) :=
-  ι_linearMatrixEquiv_π R I J A i j
-
 /-- Read off the coefficients of a single matrix entry. -/
 @[simp] theorem linearMatrixEquiv_symm_apply
     (f : (⨁ fun _ : I ↦ (L).dual.obj) ⟶ ⨁ fun _ : J ↦ 𝒪) (j : J) (i : I) :

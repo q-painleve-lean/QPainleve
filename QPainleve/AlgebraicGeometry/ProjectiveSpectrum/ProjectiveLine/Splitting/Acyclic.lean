@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Spli
 import QPainleve.AlgebraicGeometry.Cohomology.Free
 import QPainleve.AlgebraicGeometry.Cohomology.LongExactSequence
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Twisting.Sheaf
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf
 
 /-! # Evaluation sequences on the projective line over a field -/
 
@@ -40,7 +40,7 @@ theorem exists_iso_tensor_one_free_of_subsingleton_cohomology
     ⟨M ⊗ 𝒪(1), (isFiniteLocallyFree P).prop_tensor hM
       ((P).isInvertible_le_isFiniteLocallyFree _ L.property)⟩
   obtain ⟨n, hn⟩ := E.exists_isConstantRank
-  let a := twistingSheafTensorNegIso k 1
+  let a := twistingSheafTensorIsoUnit k (add_neg_cancel 1)
   let e : (M ⊗ 𝒪(1)) ⊗ 𝒪(-1) ≅ M :=
     (tensorRightEquivalenceOfIso (β_ _ _ ≪≫ a) a).counitIso.app M
   have h := nonempty_iso_free_iff (k := k) (n := n) ⟨E, hn⟩

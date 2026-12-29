@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Twisting.Transition
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Transition
 public import QPainleve.AlgebraicGeometry.RelativeProj.LineBundle.Basic
 public import TauCeti.RingTheory.MvPolynomial.HomogeneousLocalization
 
