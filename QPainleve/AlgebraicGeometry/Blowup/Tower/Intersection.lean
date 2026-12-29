@@ -67,6 +67,27 @@ theorem IsRegularPointTower.classIntersectionNumber_picardHom_exceptionalClass
   rw [Chow.classIntersectionNumber_eq]
   linear_combination h₀ - ha
 
+omit [SmoothOfRelativeDimension 2 f] in
+/-- For rational centres, exceptional degrees recover the exceptional summand.
+The minus sign comes from the square of a total exceptional divisor. -/
+theorem IsRegularPointTower.eq_picardHom_of_mem_range_picardHom_comp_inr
+    [IsProper f] (hT : IsRegularPointTower X T)
+    [Y.Over (Spec (.of k))] [T.toBase.IsOver (Spec (.of k))]
+    (hd : ∀ j, hT.centreResidueDegree k j = 1)
+    {y : Additive (LineBundleClass Y)} (hy : y ∈ LinearMap.range
+      (T.picardHom.toIntLinearMap.comp
+        (LinearMap.inr ℤ (Additive (LineBundleClass X)) (Fin n → ℤ)))) :
+    y = T.picardHom (0, -(fun j ↦
+      Chow.classIntersectionNumber k Y (T.exceptionalClass j) y.toMul)) := by
+  obtain ⟨z, he⟩ := hy
+  change T.picardHom (0, z) = y at he
+  subst y
+  congr 2
+  funext j
+  rw [Pi.neg_apply, Chow.classIntersectionNumber_comm]
+  rw [hT.classIntersectionNumber_picardHom_exceptionalClass k, hd, Nat.cast_one, neg_mul,
+    one_mul, neg_neg]
+
 section EulerCharacteristic
 
 variable [IsAlgClosed k]
@@ -146,6 +167,23 @@ theorem classIntersectionNumber_picardHom_exceptionalClass [IsProper f]
   have h := hT.isRegularPointTower f
   simpa only [h.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one, neg_mul, one_mul] using
     h.classIntersectionNumber_picardHom_exceptionalClass k a j
+
+omit [IsIntegral X] [X.IsProjectiveOver k] in
+/-- Recover any class in the exceptional summand from its exceptional degrees.
+The minus sign comes from the square of a total exceptional divisor. -/
+theorem IsClosedPointTower.eq_picardHom_of_mem_range_picardHom_comp_inr
+    [IsProper f] (hT : IsClosedPointTower X T)
+    {y : Additive (LineBundleClass Y)} (hy : y ∈ LinearMap.range
+      (T.picardHom.toIntLinearMap.comp
+        (LinearMap.inr ℤ (Additive (LineBundleClass X)) (Fin n → ℤ)))) :
+    letI : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
+    y = T.picardHom (0, -(fun j ↦
+      Chow.classIntersectionNumber k Y (T.exceptionalClass j) y.toMul)) := by
+  let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
+  let : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
+  have h := hT.isRegularPointTower f
+  exact h.eq_picardHom_of_mem_range_picardHom_comp_inr k
+    (h.centreResidueDegree_eq_one_of_isAlgClosed k) hy
 
 omit [IsAlgClosed k] [IsIntegral X] in
 /-- The pullback of two Picard classes along a closed-point blowup tower preserves their

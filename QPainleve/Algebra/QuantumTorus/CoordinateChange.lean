@@ -182,7 +182,9 @@ def mapCoeffs : Torus q →+* Torus r :=
   exact TwistedMonoidAlgebra.mapRingHom_of (factor q) (factor r) φ
     (map_factor q hφ) (ofAdd m)
 
-@[simp] theorem mapCoeffs_smul (a : R) (x : Torus q) :
+-- Apply the coefficient formula before generic semilinear action lemmas try to
+-- resolve a scalar action for the underlying ring homomorphism.
+@[simp high] theorem mapCoeffs_smul (a : R) (x : Torus q) :
     mapCoeffs q r φ hφ (a • x) = φ a • mapCoeffs q r φ hφ x :=
   TwistedMonoidAlgebra.mapRingHom_smul (factor q) (factor r) φ
     (map_factor q hφ) a x

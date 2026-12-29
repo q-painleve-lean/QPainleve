@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Arrows
 public import TauCeti.AlgebraicGeometry.LineBundle.Monoidal
-public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor
+public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Basic
 import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Descent
 import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Tensor.Trivialization
 
