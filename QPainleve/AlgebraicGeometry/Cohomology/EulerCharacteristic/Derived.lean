@@ -8,8 +8,6 @@ module
 public import QPainleve.Algebra.Homology.DerivedCategory.Homology.EulerSum
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DCoh
 public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Length
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-import TauCeti.AlgebraicGeometry.Cohomology.EulerCharacteristic.Twist
 import TauCeti.AlgebraicGeometry.Noetherian
 
 /-!
@@ -70,15 +68,6 @@ theorem derivedLengthEulerChar_eq_sub (K : DerivedCategory X.Modules) [K.IsGE (-
 end Length
 
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
-
-omit [HasDerivedCategory X.Modules] in
-theorem isAdditiveOn_lengthEulerChar :
-    (isFinitePresentation X).IsAdditiveOn (lengthEulerChar k) := by
-  rw [ObjectProperty.isAdditiveOn_iff]
-  intro S hs h₁ h₂ _
-  have : S.X₁.IsFinitePresentation := h₁
-  have : S.X₂.IsFinitePresentation := h₂
-  simpa only [twistedEulerChar_one] using twistedEulerChar_eq_add k hs 1
 
 /-- Additivity for triangles whose outer terms have bounded coherent cohomology. -/
 theorem derivedLengthEulerChar_of_distTriang {T : Triangle (DerivedCategory X.Modules)}

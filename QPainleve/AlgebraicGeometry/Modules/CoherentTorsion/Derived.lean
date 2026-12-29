@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.CoherentTorsion
-public import TauCeti.Algebra.Homology.DerivedCategory.Homology.In
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DCoh
 
 /-! # Bounded complexes with coherent torsion cohomology -/

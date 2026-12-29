@@ -94,14 +94,13 @@ theorem homologyEulerSum_singleFunctor {P : ObjectProperty C}
     (he ((singleFunctorCompHomologyFunctorIso C i).app M).symm hM).symm
   rw [homologyEulerSum_eq_sum hz _ i i, Finset.Icc_self, Finset.sum_singleton, he']
 
-variable {P : ObjectProperty C} [P.ContainsZero] [P.IsClosedUnderIsomorphisms]
-    (hv : P.IsAdditiveOn v)
+variable {P : ObjectProperty C} [P.IsClosedUnderIsomorphisms]
 
-include hv
-
+include hz in
 /-- Compute the invariant on any cochain representative of a bounded object and
 retain the support and membership conditions on its cohomology. -/
-theorem homologyEulerSum_of_iso_Q {A : CochainComplex C ℤ} (e : K ≅ Q.obj A)
+theorem homologyEulerSum_of_iso_Q (heP : ∀ {M N}, (M ≅ N) → P M → v M = v N)
+    {A : CochainComplex C ℤ} (e : K ≅ Q.obj A)
     (hK : homologyIn P K) (hb : TStructure.t.bounded K) :
     (∀ i, P (A.homology i)) ∧ ∃ s : Finset ℤ, (∀ i ∉ s, IsZero (A.homology i)) ∧
       homologyEulerSum v K = ∑ i ∈ s, (i.negOnePow : ℤ) • v (A.homology i) := by
@@ -113,13 +112,14 @@ theorem homologyEulerSum_of_iso_Q {A : CochainComplex C ℤ} (e : K ≅ Q.obj A)
   have h := (homologyIn_iff K).mp hK
   refine ⟨fun i ↦ P.prop_of_iso (e' i) (h i), Finset.Icc a b, fun i hi ↦ ?_, ?_⟩
   · exact (isZero_homologyFunctor_obj_of_notMem_Icc K a b hi).of_iso (e' i).symm
-  · rw [homologyEulerSum_eq_sum hv.eq_zero_of_isZero K a b]
+  · rw [homologyEulerSum_eq_sum hz K a b]
     exact Finset.sum_congr rfl fun i _ ↦ congrArg ((i.negOnePow : ℤ) • ·)
-      (hv.eq_of_iso (e' i) (h i))
+      (heP (e' i) (h i))
 
 /-- The alternating invariant is additive on distinguished triangles of bounded
 objects with cohomology in `P`. -/
-theorem homologyEulerSum_of_distTriang [P.IsClosedUnderKernels] [P.IsClosedUnderCokernels]
+theorem homologyEulerSum_of_distTriang [P.ContainsZero] [P.IsClosedUnderKernels]
+    [P.IsClosedUnderCokernels] (hv : P.IsAdditiveOn v)
     {T : Triangle (DerivedCategory C)} (hT : T ∈ distTriang _)
     (h₁ : homologyIn P T.obj₁) (h₂ : homologyIn P T.obj₂) (h₃ : homologyIn P T.obj₃)
     (b₁ : TStructure.t.bounded T.obj₁) (b₃ : TStructure.t.bounded T.obj₃) :
@@ -129,12 +129,14 @@ theorem homologyEulerSum_of_distTriang [P.IsClosedUnderKernels] [P.IsClosedUnder
   let e₁ : T.obj₁⟦(1 : ℤ)⟧ ≅ Q.obj (A⟦(1 : ℤ)⟧) :=
     (shiftFunctor _ (1 : ℤ)).mapIso (Triangle.π₁.mapIso e) ≪≫
       (Q.commShiftIso (1 : ℤ)).symm.app A
-  obtain ⟨hA, sA, hsA, heA⟩ := homologyEulerSum_of_iso_Q hv e₁
+  obtain ⟨hA, sA, hsA, heA⟩ := homologyEulerSum_of_iso_Q
+    hv.eq_zero_of_isZero hv.eq_of_iso e₁
     ((homologyIn P).le_shift 1 _ h₁) (TStructure.t.bounded.le_shift 1 _ b₁)
-  obtain ⟨hB, sB, hsB, heB⟩ := homologyEulerSum_of_iso_Q hv
-    (A := B) (Triangle.π₂.mapIso e) h₂ b₂
-  obtain ⟨hC, sC, hsC, heC⟩ := homologyEulerSum_of_iso_Q hv
-    (A := CochainComplex.mappingCone f) (Triangle.π₃.mapIso e) h₃ b₃
+  obtain ⟨hB, sB, hsB, heB⟩ := homologyEulerSum_of_iso_Q
+    hv.eq_zero_of_isZero hv.eq_of_iso (A := B) (Triangle.π₂.mapIso e) h₂ b₂
+  obtain ⟨hC, sC, hsC, heC⟩ := homologyEulerSum_of_iso_Q
+    hv.eq_zero_of_isZero hv.eq_of_iso (A := CochainComplex.mappingCone f)
+    (Triangle.π₃.mapIso e) h₃ b₃
   have hs := CochainComplex.mappingCone.shortExact_triangleRotateShortComplex f
   have h := hs.sum_negOnePow_smul_homology_X₂ P hv hB hC hA hsB hsC hsA
   rw [homologyEulerSum_shift_one hv.eq_of_iso h₁] at heA
