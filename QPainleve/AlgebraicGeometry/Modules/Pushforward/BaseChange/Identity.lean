@@ -45,12 +45,6 @@ by the canonical identification of pullback along an identity. -/
   exact (Category.id_comp _).trans ((Category.id_comp _).trans
     ((Category.comp_id _).trans (M.presheaf.map_id _)))
 
-private theorem paste_units {C : Type*} [Category* C] {A B D E F : C}
-    (a : A ⟶ B) (b : B ⟶ D) (e : E ≅ D) (c : D ⟶ F) (d : B ⟶ F)
-    (l : E ⟶ F) (r : A ⟶ F) (hl : e.hom ≫ c = l) (hr : a ≫ d = r)
-    (hw : b ≫ c = d) : (a ≫ b ≫ e.inv) ≫ l = r := by
-  rw [← hl, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, hw, hr]
-
 private theorem pushforward_identity_square {p : S' ⟶ S} (w : CommSq p (𝟙 S') (𝟙 S) p)
     (N : S'.Modules) :
     ((pushforwardComp p (𝟙 S)).hom ≫ (pushforwardCongr w.w).hom ≫
@@ -68,9 +62,9 @@ private theorem pushforward_identity_square {p : S' ⟶ S} (w : CommSq p (𝟙 S
     Functor.leftUnitor_hom_app, Functor.rightUnitor_hom_app] at hl hr hw
   have hl := hl.trans (Category.comp_id _)
   have hr := hr.trans (Category.comp_id _)
-  exact paste_units ((pushforwardComp p (𝟙 S)).hom.app N) ((pushforwardCongr w.w).hom.app N)
-    ((pushforwardComp (𝟙 S') p).app N) ((pushforwardCongr (Category.id_comp p)).hom.app N)
-    ((pushforwardCongr (Category.comp_id p)).hom.app N) _ _ hl hr hw
+  erw [NatTrans.comp_app, NatTrans.comp_app, ← hl, Category.assoc, Category.assoc,
+    Iso.inv_hom_id_app_assoc, hw]
+  exact hr
 
 /-- A square with identity vertical arrows induces the identity on the
 pullback after transport along the given equalities. -/
