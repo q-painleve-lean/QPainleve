@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.LongExactSequence
+import TauCeti.Algebra.Exact.Basic
 
 /-!
 # Cohomology of short exact sequences
@@ -55,13 +56,13 @@ theorem _root_.CategoryTheory.ShortComplex.ShortExact.bijective_app_top_iff_subs
       rw [cohomologyZeroEquiv_cohomologyMap, cohomologyZeroEquiv_cohomologyMap]
       exact h.1 (((exact_sections hS _).mpr ⟨_, rfl⟩).trans
         ((exact_sections hS _).mpr ⟨_, rfl⟩).symm)
-    have hz (x : Cohomology S.X₁ 1) : x = 0 := by
-      obtain ⟨y, rfl⟩ := cohomologyδ_surjective hS 0 1 rfl h₂ x
-      obtain ⟨z, hz⟩ := h.2 (cohomologyZeroEquiv _ y)
-      apply (exact_cohomologyMap_cohomologyδ hS 0 1 rfl y).mpr
-      refine ⟨(cohomologyZeroEquiv _).symm z, (cohomologyZeroEquiv _).injective ?_⟩
-      rwa [cohomologyZeroEquiv_cohomologyMap, AddEquiv.apply_symm_apply]
-    exact ⟨fun x y ↦ (hz x).trans (hz y).symm⟩
+    have he := Function.Exact.surjective_iff_injective
+      (exact_cohomologyMap_cohomologyδ hS 0 1 rfl) (exact_cohomologyδ_cohomologyMap hS 0 1 rfl)
+    refine (he.mp ?_).subsingleton
+    intro y
+    obtain ⟨z, hz⟩ := h.2 (cohomologyZeroEquiv _ y)
+    refine ⟨(cohomologyZeroEquiv _).symm z, (cohomologyZeroEquiv _).injective ?_⟩
+    rwa [cohomologyZeroEquiv_cohomologyMap, AddEquiv.apply_symm_apply]
   · rintro ⟨h₀, h₁⟩
     refine ⟨?_, sections_surjective hS h₁⟩
     apply (injective_iff_map_eq_zero _).mpr

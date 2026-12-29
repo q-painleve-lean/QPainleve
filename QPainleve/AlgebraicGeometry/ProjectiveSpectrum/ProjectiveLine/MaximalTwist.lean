@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.FiniteLocallyFree
@@ -14,17 +13,11 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ClosedPoint
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.GlobalGeneration
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Twisting.Sheaf
 import QPainleve.AlgebraicGeometry.VectorBundle.SectionZeroLocus
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TwistingSheaf
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
-import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
-import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Instances
-import TauCeti.AlgebraicGeometry.Modules.Pullback.Monoidal.Basic
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalGeneration
-import TauCeti.AlgebraicGeometry.Scheme.ClosedPoint
-import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Bidual
 import TauCeti.CategoryTheory.Limits.Shapes.ZeroMorphisms
 
 /-!
