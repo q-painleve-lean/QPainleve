@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Functor.EpiMono
+import TauCeti.CategoryTheory.Functor.EpiMono
 
 /-! # Testing subobjects across an equivalence -/
 
@@ -22,9 +23,7 @@ theorem forall_mono_iff_of_isEquivalence (F : C ⥤ D) [F.IsEquivalence] (X : C)
     (∀ ⦃Y : C⦄ (i : Y ⟶ X), Mono i → P (F.obj Y)) ↔
       ∀ ⦃Z : D⦄ (j : Z ⟶ F.obj X), Mono j → P Z := by
   refine ⟨fun h Z j hj ↦ ?_, fun h Y i hi ↦ h (F.map i) inferInstance⟩
-  let e := F.objObjPreimageIso Z
-  refine hP e (h (F.preimage (e.hom ≫ j)) (F.mono_of_mono_map ?_))
-  rw [F.map_preimage]
-  infer_instance
+  obtain ⟨Y, i, hi, e, -⟩ := F.exists_mono_of_mem_essImage j (EssSurj.mem_essImage F Z)
+  exact hP e (h i hi)
 
 end CategoryTheory.Functor
