@@ -97,14 +97,17 @@ theorem hasCohomologyInDegreeZero_of_binary (i : Fin (m + 1))
           (isEffectiveCartier_residualFactors h.cartier h.mono j.castSucc) ?_) ?_
       · simpa [hb _ le_rfl, hdesc.1, hdesc.2] using
           ih hes b hbin _ (h.mk_tensorProduct_residual hL j) hrs
-      · apply hasCohomologyInDegreeZero_of_projectiveLine L e
+      · apply (HasCohomologyInDegreeZero.zero_iff (k := k)).mp
+        apply hasCohomologyInDegreeZero_of_projectiveLine L e
         rw [hL, H, hdesc.1, hdesc.2]
         simp
     · have htail := ih hes a has L hL hrs
       have hk := h.mk_tensorProduct_total hL j.succ
       by_cases he : a.2 (σ j.castSucc) = a.2 (σ j.succ)
       · rw [he]
-        refine .mul_of_acyclic_kernel (.of_tensorProduct_ideal (h.cartier j.succ) ?_) htail
+        refine .mul_of_acyclic_kernel ?_ htail
+        apply (HasCohomologyInDegreeZero.zero_iff (k := k)).mp
+        refine .of_tensorProduct_ideal (h.cartier j.succ) ?_
         apply hasCohomologyInDegreeZero_of_projectiveLine _ e
         rw [hk, H]
         simp [j.castSucc_lt_succ.ne, he]
@@ -112,7 +115,7 @@ theorem hasCohomologyInDegreeZero_of_binary (i : Fin (m + 1))
         have h₁ := ha _ hle
         have hlt : a.2 (σ j.castSucc) = 0 ∧ a.2 (σ j.succ) = 1 := by omega
         refine .mul_of_acyclic_quotient (.of_tensorProduct_ideal (h.cartier j.succ) ?_)
-          (by simpa [hlt.2] using htail)
+          ((HasCohomologyInDegreeZero.zero_iff (k := k)).mp (by simpa [hlt.2] using htail))
         apply hasCohomologyInDegreeZero_of_projectiveLine _ e
         rw [hk, H]
         simp [j.castSucc_lt_succ.ne, hlt.1, hlt.2]

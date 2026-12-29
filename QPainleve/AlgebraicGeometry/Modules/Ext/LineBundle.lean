@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero
+public import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero.Basic
 public import QPainleve.CategoryTheory.Triangulated.HasHomInDegreeZero
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 public import TauCeti.AlgebraicGeometry.Modules.Linear
@@ -26,7 +26,7 @@ universe u v
 
 namespace AlgebraicGeometry.Scheme.Modules.HasCohomologyInDegreeZero
 
-variable {X : Scheme.{u}} {k : Type u} [Field k] [X.Over (Spec (.of k))]
+variable {X : Scheme.{u}} {k : Type u} [CommRing k] [X.Over (Spec (.of k))]
     [HasDerivedCategory.{v} X.Modules] {M : X.Modules} {d : ℕ}
     (h : HasCohomologyInDegreeZero k M d) (D : InvertibleSheaf X)
 

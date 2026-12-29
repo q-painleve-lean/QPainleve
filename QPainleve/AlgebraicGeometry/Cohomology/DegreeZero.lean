@@ -5,55 +5,38 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Cohomology.Module.Base
-import Mathlib.Algebra.Module.Torsion.Field
+public import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero.Basic
+import QPainleve.AlgebraicGeometry.Cohomology.LongExactSequence
 
-/-! # Sheaves with finite-dimensional cohomology concentrated in degree zero -/
+/-! # Degree-zero cohomology in short exact sequences -/
 
 public section
 
 open CategoryTheory TauCeti.AlgebraicGeometry.Scheme.Modules
 
-namespace AlgebraicGeometry.Scheme.Modules
+namespace AlgebraicGeometry.Scheme.Modules.HasCohomologyInDegreeZero
 
 universe u
 
-variable {X : Scheme.{u}} (k : Type u) [Field k] [X.Over (Spec (.of k))]
+variable {X : Scheme.{u}} {k : Type u} [CommRing k] [X.Over (Spec (.of k))]
+    {S : ShortComplex X.Modules} {d : ℕ}
 
-/-- A sheaf with a basis of `d` global sections and no higher cohomology. -/
-structure HasCohomologyInDegreeZero (M : X.Modules) (d : ℕ) : Prop where
-  /-- Global sections are finite-dimensional. -/
-  finite : Module.Finite k (Cohomology M 0)
-  /-- Dimension of global sections. -/
-  finrank : Module.finrank k (Cohomology M 0) = d
-  /-- All higher cohomology vanishes. -/
-  vanishing (n : ℕ) : Subsingleton (Cohomology M (n + 1))
+/-- An acyclic kernel lets the quotient compute the cohomology of the middle term. -/
+theorem of_shortExact_of_subsingleton_left (hS : S.ShortExact)
+    (hl : ∀ n : ℕ, Subsingleton (Cohomology S.X₁ n))
+    (hr : HasCohomologyInDegreeZero k S.X₃ d) :
+    HasCohomologyInDegreeZero k S.X₂ d := by
+  refine hr.of_equiv fun n ↦ ⟨LinearEquiv.ofBijective (cohomologyMapBaseLinear k X S.g n) ?_⟩
+  rw [coe_cohomologyMapBaseLinear]
+  exact bijective_cohomologyMap_of_subsingleton_kernel hS n (hl n) (hl (n + 1))
 
-namespace HasCohomologyInDegreeZero
+/-- An acyclic quotient lets the kernel compute the cohomology of the middle term. -/
+theorem of_shortExact_of_subsingleton_right (hS : S.ShortExact)
+    (hl : HasCohomologyInDegreeZero k S.X₁ d)
+    (hr : ∀ n : ℕ, Subsingleton (Cohomology S.X₃ n)) :
+    HasCohomologyInDegreeZero k S.X₂ d := by
+  refine hl.of_equiv fun n ↦ ⟨(LinearEquiv.ofBijective (cohomologyMapBaseLinear k X S.f n) ?_).symm⟩
+  rw [coe_cohomologyMapBaseLinear]
+  exact bijective_cohomologyMap_of_subsingleton_quotient hS n (hr n) (fun _ ↦ hr (n - 1))
 
-variable {k} {M N : X.Modules} {d : ℕ}
-
-/-- Transport along degreewise cohomology isomorphisms. -/
-theorem of_equiv (h : HasCohomologyInDegreeZero k N d)
-    (e : ∀ q : ℕ, Nonempty (Cohomology M q ≃ₗ[k] Cohomology N q)) :
-    HasCohomologyInDegreeZero k M d := by
-  obtain ⟨e₀⟩ := e 0
-  have := h.finite
-  refine ⟨Module.Finite.equiv e₀.symm, e₀.finrank_eq.trans h.finrank, fun n ↦ ?_⟩
-  exact (e (n + 1)).some.toEquiv.subsingleton_congr.mpr (h.vanishing n)
-
-/-- With zero sections the cohomology vanishes in every degree. -/
-theorem zero_iff :
-    HasCohomologyInDegreeZero k M 0 ↔ ∀ n : ℕ, Subsingleton (Cohomology M n) := by
-  constructor
-  · intro h n
-    have := h.finite
-    cases n with
-    | zero => exact Module.finrank_zero_iff.mp h.finrank
-    | succ n => exact h.vanishing n
-  · intro h
-    exact ⟨inferInstance, Module.finrank_zero_of_subsingleton, fun _ ↦ inferInstance⟩
-
-end HasCohomologyInDegreeZero
-
-end AlgebraicGeometry.Scheme.Modules
+end AlgebraicGeometry.Scheme.Modules.HasCohomologyInDegreeZero

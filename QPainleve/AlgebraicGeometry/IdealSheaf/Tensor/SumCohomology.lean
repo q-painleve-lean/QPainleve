@@ -53,40 +53,36 @@ theorem bijective_cohomologyMap_mulSequence_f (n : ℕ)
 
 namespace HasCohomologyInDegreeZero
 
-variable {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
+variable {k : Type u} [CommRing k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
     {I J : X.IdealSheafData} {F : X.Modules} [PreservesFiniteLimits (tensorLeft F)] {d : ℕ}
 
 /-- Compute the kernel term in the divisor sum sequence by twisting the line
 bundle by the Cartier ideal before restricting to the other divisor. -/
 theorem of_tensorProduct_ideal (hJ : J.IsEffectiveCartier)
-    {L : InvertibleSheaf X}
+    {L : InvertibleSheaf X} {M : X.Modules}
     (hi : HasCohomologyInDegreeZero k
-      ((L.tensorProduct hJ.toInvertibleSheaf).obj ⊗ I.pushforwardSubscheme) d) :
-    HasCohomologyInDegreeZero k (L.obj ⊗ (J.sheaf ⊗ I.pushforwardSubscheme)) d :=
+      ((L.tensorProduct hJ.toInvertibleSheaf).obj ⊗ M) d) :
+    HasCohomologyInDegreeZero k (L.obj ⊗ (J.sheaf ⊗ M)) d :=
   hi.of_equiv fun n ↦ ⟨cohomologyBaseLinearEquivOfIso k
-    ((α_ L.obj J.sheaf I.pushforwardSubscheme).symm ≪≫
+    ((α_ L.obj J.sheaf M).symm ≪≫
       whiskerRightIso (whiskerLeftIso L.obj (eqToIso hJ.toInvertibleSheaf_obj.symm) ≪≫
         (L.tensorProductObjIso hJ.toInvertibleSheaf).symm) _) n⟩
 
 /-- The quotient computes the sections if the kernel has no cohomology. -/
 theorem mul_of_acyclic_kernel
-    (hi : HasCohomologyInDegreeZero k
-      (F ⊗ (J.sheaf ⊗ I.pushforwardSubscheme)) 0)
+    (hi : ∀ n : ℕ, Subsingleton (Cohomology (F ⊗ (J.sheaf ⊗ I.pushforwardSubscheme)) n))
     (hj : HasCohomologyInDegreeZero k (F ⊗ J.pushforwardSubscheme) d) :
     HasCohomologyInDegreeZero k (F ⊗ (I * J).pushforwardSubscheme) d :=
-  hj.of_equiv fun n ↦ ⟨LinearEquiv.ofBijective _
-    (bijective_cohomologyMap_mulSequence_g k F I n (zero_iff.mp hi n)
-      (zero_iff.mp hi (n + 1)))⟩
+  of_shortExact_of_subsingleton_left ((shortExact_mulSequence I J).map_of_exact (tensorLeft F))
+    hi hj
 
 /-- The kernel computes the sections if the quotient has no cohomology. -/
 theorem mul_of_acyclic_quotient
-    (hi : HasCohomologyInDegreeZero k
-      (F ⊗ (J.sheaf ⊗ I.pushforwardSubscheme)) d)
-    (hj : HasCohomologyInDegreeZero k (F ⊗ J.pushforwardSubscheme) 0) :
+    (hi : HasCohomologyInDegreeZero k (F ⊗ (J.sheaf ⊗ I.pushforwardSubscheme)) d)
+    (hj : ∀ n : ℕ, Subsingleton (Cohomology (F ⊗ J.pushforwardSubscheme) n)) :
     HasCohomologyInDegreeZero k (F ⊗ (I * J).pushforwardSubscheme) d :=
-  hi.of_equiv fun n ↦ ⟨(LinearEquiv.ofBijective _
-    (bijective_cohomologyMap_mulSequence_f k F I n (zero_iff.mp hj n)
-      (fun _ ↦ zero_iff.mp hj (n - 1)))).symm⟩
+  of_shortExact_of_subsingleton_right ((shortExact_mulSequence I J).map_of_exact (tensorLeft F))
+    hi hj
 
 end HasCohomologyInDegreeZero
 

@@ -91,7 +91,8 @@ theorem hasHomInDegreeZero_of_binary {J : Y.IdealSheafData}
       ((F).obj (hJ.toInvertibleSheaf.dual.obj ⊗ J.pushforwardSubscheme)) Q
       (if σ i = j then 1 else 0) := by
   apply HasCohomologyInDegreeZero.hasHomInDegreeZero_normal hJ
-  · simpa [hi] using h.hasCohomologyInDegreeZero_of_binary k ht i he a ha L hL
+  · apply (HasCohomologyInDegreeZero.zero_iff (k := k)).mp
+    simpa [hi] using h.hasCohomologyInDegreeZero_of_binary k ht i he a ha L hL
   let B := hJ.toInvertibleSheaf
   let b : P := a - (0, Pi.single j (1 : ℤ))
   have hb (l) (hl : i ≤ l) : b.2 (σ l) = 0 ∨ b.2 (σ l) = 1 := by
