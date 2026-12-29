@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.FiniteType
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+import TauCeti.AlgebraicGeometry.Morphisms.ClosedImmersion.Basic
 
 /-! # Faithfulness on the scheme-theoretic support -/
 
@@ -29,6 +30,19 @@ instance isIso_unit_app_subschemeι_annihilator :
   apply isIso_unit_app_of_ker_ideal_le_annihilator
   intro U
   rw [IdealSheafData.ker_subschemeι, annihilator_ideal]
+
+/-- Every closed model of a module contains its annihilator subscheme
+as a closed subscheme. -/
+theorem exists_isClosedImmersion_annihilator (i : Z ⟶ X)
+    [IsClosedImmersion i] {N : Z.Modules} (e : M ≅ (pushforward i).obj N) :
+    ∃ j : (M.annihilator hM).subscheme ⟶ Z,
+      IsClosedImmersion j ∧ j ≫ i = (M.annihilator hM).subschemeι := by
+  let I := M.annihilator hM
+  have hi : i.ker ≤ I.subschemeι.ker := by
+    rw [I.ker_subschemeι]
+    exact ker_le_annihilator_of_iso_pushforward hM i e
+  exact ⟨IsClosedImmersion.lift i I.subschemeι hi, inferInstance,
+    IsClosedImmersion.lift_fac _ _ _⟩
 
 /-- If a closed immersion realizes the full scheme-theoretic support,
 the module represented on it has zero annihilator. -/

@@ -32,9 +32,7 @@ theorem projective_rankAtStalk_iff_fittingIdeal (r : ℕ) :
   obtain ⟨hp, he⟩ := projective_quotient_torsionBySet_fittingIdeal
     (R := R) (M := M) ⟨1, one_mem _, by rw [hr, Ideal.span_singleton_one]⟩ h
   have ht : torsionBySet R M (fittingIdeal R M r) = ⊥ := by
-    refine eq_bot_iff.mpr fun x hx ↦ ?_
-    have h1 : (1 : R) ∈ fittingIdeal R M r := by rw [hr]; trivial
-    simpa using (mem_torsionBySet_iff _ _).mp hx ⟨1, h1⟩
+    rw [hr, Submodule.top_coe, Submodule.torsionBySet_univ]
   let e := quotEquivOfEqBot _ ht
   exact ⟨Projective.of_equiv e, fun p ↦ (congrFun (rankAtStalk_eq_of_equiv e) p).symm.trans (he p)⟩
 

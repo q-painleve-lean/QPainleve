@@ -44,9 +44,13 @@ commute with pullback. -/
 theorem graphLineProperty_pullback_iff_of_iso_pushforward
     [M.of.IsQuasicoherent] [M.of.IsFiniteType] (H : IsPullback p q f g)
     (i : Z ⟶ X) [IsClosedImmersion i] [IsAffineHom (i ≫ f)]
-    {N : Z.Modules} [N.IsQuasicoherent] (e : M.of ≅ (pushforward i).obj N) :
+    {N : Z.Modules} (e : M.of ≅ (pushforward i).obj N) :
     q.graphLineProperty ((pullback p).core.obj M) ↔
       SheafOfModules.isInvertible T ((pullback g).obj ((pushforward f).obj M.of)) := by
+  let a : (pullback i).obj M.of ≅ N :=
+    (pullback i).mapIso e ≪≫ asIso ((pullbackPushforwardAdjunction i).counit.app N)
+  have : N.IsQuasicoherent :=
+    (_root_.SheafOfModules.isQuasicoherent Z.ringCatSheaf).prop_of_iso a inferInstance
   let j := Limits.pullback.snd i p
   have K := IsPullback.of_hasPullback i p
   have : IsAffineHom (j ≫ q) :=

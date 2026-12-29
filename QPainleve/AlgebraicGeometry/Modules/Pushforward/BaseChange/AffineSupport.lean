@@ -22,6 +22,16 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X Y S X' S' : Scheme.{u}}
     {f : X ⟶ S} {f' : X' ⟶ S'} {q : X' ⟶ X} {g : S' ⟶ S}
 
+/-- An affine model of the original sheaf gives a model of its pullback
+on any cartesian square, using the canonical comparison. -/
+theorem nonempty_iso_pushforward_of_isPullback (M : X.Modules) {Z W : Scheme.{u}}
+    {p : Y ⟶ X}
+    {i : Z ⟶ X} [IsAffineHom i] {a : W ⟶ Z} {b : W ⟶ Y} (K : IsPullback a b i p)
+    {N : Z.Modules} [N.IsQuasicoherent] (e : M ≅ (pushforward i).obj N) :
+    Nonempty ((pullback p).obj M ≅ (pushforward b).obj ((pullback a).obj N)) := by
+  have := isIso_pushforwardBaseChange_app_of_isAffineHom K N
+  exact ⟨(pullback p).mapIso e ≪≫ asIso ((pushforwardBaseChange K.toCommSq).app N)⟩
+
 /-- It suffices that the sheaf be an affine direct image from a
 scheme affine over the base. The ambient morphism need not be affine,
 quasi-compact or separated. -/

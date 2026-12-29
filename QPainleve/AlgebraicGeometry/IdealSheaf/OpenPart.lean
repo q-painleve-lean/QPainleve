@@ -35,7 +35,7 @@ instance isImmersion_openPart : IsImmersion (I.openPart U).arrow := by
 
 /-- A morphism factors through this locally closed subscheme exactly
 when its image is contained in the open and it kills the ideal. -/
-theorem openPart_factors_iff (g : Y ⟶ X) :
+@[simp] theorem openPart_factors_iff (g : Y ⟶ X) :
     (I.openPart U).Factors g ↔ Set.range g ⊆ U ∧ I ≤ g.ker := by
   let V := I.subschemeι ⁻¹ᵁ U
   change (∃ h : Y ⟶ V.toScheme, h ≫ V.ι ≫ I.subschemeι = g) ↔ _
