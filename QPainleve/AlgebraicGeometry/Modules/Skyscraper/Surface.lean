@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ClosedSupport
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Smooth.Bounds
+import QPainleve.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 
 /-!
 # Negative orthogonality to closed points on a surface
@@ -109,10 +110,10 @@ theorem forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_smooth_
         N.stalkSupport ⊆ closedPoints X →
           Subsingleton (N ⟶ (homologyFunctor X.Modules (-1)).obj K) := by
   let f := X ↘ Spec (.of k)
-  obtain ⟨hf, hd⟩ := (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance
+  have := SmoothOfRelativeDimension.smooth 2 f
   have := LocallyOfFiniteType.isLocallyNoetherian f
   exact forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_isRegularLocalRing
-    hK (fun x hx _ ↦ ⟨isRegularLocalRing_stalk_of_smooth f x, (hd x hx).le⟩) hs
+    hK (fun x _ _ ↦ f.isRegularLocalRing_stalk_and_ringKrullDim_le 2 x) hs
 
 /-- On a smooth integral surface, excluding full support in degree minus
 two, the two point tests characterize amplitude in degrees minus one and
@@ -126,9 +127,9 @@ theorem forall_subsingleton_hom_shift_skyscraperResidueField_iff_of_smooth_surfa
         N.stalkSupport ⊆ closedPoints X →
           Subsingleton (N ⟶ (homologyFunctor X.Modules (-1)).obj K) := by
   let f := X ↘ Spec (.of k)
-  obtain ⟨hf, hd⟩ := (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance
+  have := SmoothOfRelativeDimension.smooth 2 f
   have := LocallyOfFiniteType.isLocallyNoetherian f
   exact forall_subsingleton_hom_shift_skyscraperResidueField_iff_of_isRegularLocalRing
-    hK (fun x hx _ ↦ ⟨isRegularLocalRing_stalk_of_smooth f x, (hd x hx).le⟩) hs
+    hK (fun x _ _ ↦ f.isRegularLocalRing_stalk_and_ringKrullDim_le 2 x) hs
 
 end AlgebraicGeometry.Scheme.Modules

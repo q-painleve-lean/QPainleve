@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Surface
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Additive
 public import TauCeti.AlgebraicGeometry.Noetherian
 import QPainleve.AlgebraicGeometry.Modules.Perfect.Coherent
+import QPainleve.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 
 /-! # The obstruction in degree minus one on a surface -/
 
@@ -65,10 +66,10 @@ theorem isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface
     letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
     K.IsGE 0 ↔ ((homologyFunctor _ (-1)).obj K).torsionDivisorOrZero = 0 := by
   let f := X ↘ Spec (.of k)
-  obtain ⟨hf, hd⟩ := (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance
+  have := SmoothOfRelativeDimension.smooth 2 f
   have := isNoetherian_of_finiteType f
   have hX := coheight_le_of_relativeDimensionLE_of_field (d := 2) f
   exact isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_isRegularLocalRing hX hK
-    (fun x hx _ ↦ ⟨isRegularLocalRing_stalk_of_smooth f x, (hd x hx).le⟩) hs ht h
+    (fun x _ _ ↦ f.isRegularLocalRing_stalk_and_ringKrullDim_le 2 x) hs ht h
 
 end AlgebraicGeometry.Scheme.Modules
