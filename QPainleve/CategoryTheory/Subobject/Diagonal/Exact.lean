@@ -23,18 +23,38 @@ universe w w'
 
 namespace CategoryTheory
 
+section
+
+variable {C : Type*} [Category* C] [HasZeroMorphisms C] {M : C} {I : Type*}
+
+/-- Any greatest lower bound of a family of normal subobjects computes the
+kernel. Neither an ambient lattice nor kernels of other arrows are needed. -/
+theorem Subobject.kernelSubobject_quotientDiagonal_of_isGLB (U : I → Subobject M)
+    [∀ i, NormalMono (U i).arrow] [∀ i, HasCokernel (U i).arrow]
+    [HasProduct fun i ↦ cokernel (U i).arrow] [hk : HasKernel (quotientDiagonal U)]
+    {T : Subobject M} (h : IsGLB (Set.range U) T) :
+    kernelSubobject (quotientDiagonal U) = T := by
+  revert hk
+  rw [quotientDiagonal_def]
+  intro hk
+  exact (isGLB_kernelSubobject_piLift U).unique h
+
+/-- In a normal-mono category the subobject kernel is the intersection. -/
+@[simp] theorem Subobject.kernelSubobject_quotientDiagonal
+    [IsNormalMonoCategory C] [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
+    (U : I → Subobject M) [∀ i, HasCokernel (U i).arrow]
+    [HasProduct fun i ↦ cokernel (U i).arrow] [HasKernel (quotientDiagonal U)] :
+    kernelSubobject (quotientDiagonal U) = ⨅ i, U i := by
+  let := fun i ↦ normalMonoOfMono (U i).arrow
+  exact kernelSubobject_quotientDiagonal_of_isGLB U (isGLB_sInf (Set.range U))
+
+end
+
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     {M : C} {I : Type*}
 
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
     [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]
-
-/-- The subobject kernel of a simultaneous quotient is the intersection. -/
-@[simp] theorem Subobject.kernelSubobject_quotientDiagonal (U : I → Subobject M)
-    [HasProduct fun i ↦ cokernel (U i).arrow] :
-    kernelSubobject (quotientDiagonal U) = ⨅ i, U i := by
-  rw [quotientDiagonal_def]
-  exact (isGLB_kernelSubobject_piLift_of_isNormalMonoCategory U).unique (isGLB_sInf (Set.range U))
 
 namespace ShortComplex.Exact
 

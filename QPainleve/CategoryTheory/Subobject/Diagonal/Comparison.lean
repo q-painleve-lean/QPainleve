@@ -39,8 +39,10 @@ local notation "U" => fun i ↦ imageSubobject (F.map (ρ i))
 include hl hr in
 /-- Surjectivity of the comparison implies surjectivity onto the product
 of the individual quotients. -/
-theorem epi_quotientDiagonal_of_comparison [Preadditive D] [HasFiniteBiproducts D]
-    [HasImages D] [HasCokernels D] [F.Additive] [Epi (F.map Δ)] :
+theorem epi_quotientDiagonal_of_comparison [Preadditive D] [F.Additive]
+    [∀ i, HasImage (F.map (ρ i))] [∀ i, HasCokernel ((U) i).arrow]
+    [HasBiproduct fun _ : I ↦ F.obj W] [HasBiproduct fun i ↦ cokernel ((U) i).arrow]
+    [Epi (F.map Δ)] :
     Epi (Subobject.quotientDiagonal (U)) := by
   let t := isLimitFanMkObjOfIsLimit F _ _ (biproduct.isLimit (fun _ : I ↦ W))
   let e := t.conePointUniqueUpToIso (productIsProduct (fun _ : I ↦ F.obj W))
@@ -63,12 +65,24 @@ theorem epi_quotientDiagonal_of_comparison [Preadditive D] [HasFiniteBiproducts 
     infer_instance
   exact epi_of_epi (-p) _
 
-variable [Abelian D] [F.Additive] [∀ i, Mono (F.map (ρ i))] {w : F.map α ≫ F.map Δ = 0}
-    (hs : (ShortComplex.mk (F.map α) (F.map Δ) w).ShortExact)
+include hl hr in
+/-- The projected comparison maps to zero in every component quotient. -/
+theorem comp_quotientDiagonal_eq_zero [Preadditive D] [F.Additive]
+    [∀ i, HasImage (F.map (ρ i))] [∀ i, HasCokernel ((U) i).arrow]
+    [HasProduct fun i ↦ cokernel ((U) i).arrow] (w : F.map α ≫ F.map Δ = 0) :
+    (F.map α ≫ p) ≫ Subobject.quotientDiagonal (U) = 0 := by
+  apply Pi.hom_ext
+  intro i
+  rw [Category.assoc, Subobject.quotientDiagonal_π, zero_comp,
+    ← (F.comp_comparison_eq_zero_iff hl hr _).mp w i, Category.assoc,
+    ← imageSubobject_arrow_comp_assoc (F.map (ρ i)), cokernel.condition,
+    comp_zero, comp_zero]
 
-include hl hr hs in
-private theorem mono_section_projection : Mono (F.map α ≫ p) := by
-  have : Mono (F.map α) := hs.mono_f
+variable [Abelian D] [F.Additive] [∀ i, Mono (F.map (ρ i))] {w : F.map α ≫ F.map Δ = 0}
+    (hx : (ShortComplex.mk (F.map α) (F.map Δ) w).Exact) [Mono (F.map α)]
+
+include hl hr in
+private theorem mono_section_projection (w : F.map α ≫ F.map Δ = 0) : Mono (F.map α ≫ p) := by
   constructor
   intro A a b h
   apply (cancel_mono (F.map α)).mp
@@ -84,27 +98,12 @@ private theorem mono_section_projection : Mono (F.map α ≫ p) := by
     rw [hc, h]
   · exact (Category.assoc _ _ _).trans (h.trans (Category.assoc _ _ _).symm)
 
-include hl hr hs in
-/-- The projection to the ambient object is the kernel of the simultaneous
-quotient. The proof uses the short exact sequence after applying the functor,
-without requiring the functor to be exact. -/
-theorem shortExact_quotientDiagonal_of_comparison :
-    ∃ z, (ShortComplex.mk (F.map (α ≫ biprod.snd))
-      (Subobject.quotientDiagonal (U)) z).ShortExact := by
-  rw [F.map_comp]
-  have : Epi (F.map Δ) := hs.epi_g
-  have : Mono (F.map α ≫ p) := F.mono_section_projection hl hr hs
-  have hz : (F.map α ≫ p) ≫ Subobject.quotientDiagonal (U) = 0 := by
-    apply Pi.hom_ext
-    intro i
-    rw [Category.assoc, Subobject.quotientDiagonal_π, zero_comp,
-      ← (F.comp_comparison_eq_zero_iff hl hr _).mp w i, Category.assoc,
-      ← imageSubobject_arrow_comp_assoc (F.map (ρ i)), cokernel.condition,
-      comp_zero, comp_zero]
-  let _ : HasFiniteBiproducts D := Abelian.hasFiniteBiproducts
-  refine ⟨hz, ShortComplex.ShortExact.mk' ?_ this (F.epi_quotientDiagonal_of_comparison hl hr)⟩
-  apply ShortComplex.exact_of_f_is_kernel
-  refine KernelFork.IsLimit.ofι' _ hz ?_
+include hl hr hx in
+/-- A left-exact comparison already presents the kernel of the simultaneous quotient. -/
+noncomputable def isLimitKernelForkOfComparison :
+    IsLimit (KernelFork.ofι _ (F.comp_quotientDiagonal_eq_zero hl hr w)) := by
+  have := F.mono_section_projection hl hr w
+  refine KernelFork.IsLimit.ofι' _ _ ?_
   intro A k hk
   have hk' (i : I) : k ≫ cokernel.π ((U) i).arrow = 0 := by
     rw [← Subobject.quotientDiagonal_π (U) i, ← Category.assoc, hk, zero_comp]
@@ -124,8 +123,22 @@ theorem shortExact_quotientDiagonal_of_comparison :
     intro i
     have hli : l ≫ F.map (biproduct.π M i) = g i := Fan.IsLimit.fac t g i
     rw [← Category.assoc, ha₁, hli, hg, ha₂]
+  refine ⟨hx.lift a haz, ?_⟩
+  rw [← Category.assoc, hx.lift_f, ha₂]
+
+omit [Mono (F.map α)] in
+include hl hr in
+/-- Short exactness of the comparison yields the simultaneous quotient sequence. -/
+theorem shortExact_quotientDiagonal_of_comparison
+    (hs : (ShortComplex.mk (F.map α) (F.map Δ) w).ShortExact) :
+    ∃ z, (ShortComplex.mk (F.map (α ≫ biprod.snd))
+      (Subobject.quotientDiagonal (U)) z).ShortExact := by
+  rw [F.map_comp]
   have : Mono (F.map α) := hs.mono_f
-  refine ⟨hs.exact.lift a haz, ?_⟩
-  rw [← Category.assoc, hs.exact.lift_f, ha₂]
+  have : Epi (F.map Δ) := hs.epi_g
+  let _ : HasFiniteBiproducts D := Abelian.hasFiniteBiproducts
+  exact ⟨F.comp_quotientDiagonal_eq_zero hl hr w, ShortComplex.ShortExact.mk'
+    (ShortComplex.exact_of_f_is_kernel _ (F.isLimitKernelForkOfComparison hl hr hs.exact))
+    (F.mono_section_projection hl hr w) (F.epi_quotientDiagonal_of_comparison hl hr)⟩
 
 end CategoryTheory.Functor

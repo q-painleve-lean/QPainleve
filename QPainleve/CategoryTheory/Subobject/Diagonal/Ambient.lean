@@ -27,7 +27,6 @@ variable {I : Type*} [HasProductsOfShape I C]
 local notation "j" => Iso.hom (intervalProductIso h) ≫ kernel.ι (quotientProductProjection h)
 
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
-    [HasCoproducts.{w} C]
 
 /-- The diagonal at U pulls back along the inclusion of interval products
 to the differential computing the finite interval. -/

@@ -29,8 +29,7 @@ variable [PreservesFiniteColimits F] [PreservesLimitsOfShape (Discrete I) F]
 section
 
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
-    [HasCoproducts.{w} C] [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]
-    [HasCoproducts.{w'} D]
+    [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]
     {U V : I → Subobject M} (h : U ≤ V) [Epi (quotientDiagonal V)]
 
 local notation "le" =>
@@ -56,7 +55,7 @@ theorem mapIntervalCokernelIso_hom_comp :
 end
 
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
-    [HasCoproducts.{w} C] {U V : I → Subobject M} (h : U ≤ V) [Epi (quotientDiagonal V)]
+    {U V : I → Subobject M} (h : U ≤ V) [Epi (quotientDiagonal V)]
 
 /-- The cokernel of the pulled differential computes the obstruction to
 surjectivity at the requested cut. No monicity is required on either side. -/
