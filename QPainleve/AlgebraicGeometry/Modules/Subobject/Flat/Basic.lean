@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Subobject.Inf
+public import QPainleve.CategoryTheory.Subobject.Inf.Basic
 import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public import QPainleve.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
