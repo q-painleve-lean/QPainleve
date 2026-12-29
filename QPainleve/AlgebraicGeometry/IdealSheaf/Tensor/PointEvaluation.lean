@@ -61,18 +61,16 @@ theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso
 
 variable {k L}
 
-/-- Restriction to a rational closed point is surjective when the line bundle is globally
-generated on the source subscheme. The ambient scheme need not be proper or reduced. -/
-theorem surjective_tensorRestrictionMap_of_isGloballyGenerated
+/-- A single global section nonvanishing at the rational point suffices for surjectivity. -/
+theorem surjective_tensorRestrictionMap_of_exists_nonvanishing
     (h : I ≤ P) [IsIso (P.subscheme ↘ S)]
-    (hL : ((InvertibleSheaf.pullback I.subschemeι).obj L).IsGloballyGenerated) :
+    (hL : ∃ (y : P.subscheme) (s : Γ(((InvertibleSheaf.pullback I.subschemeι).obj L).obj, ⊤)),
+      inclusion h y ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus s) :
     Function.Surjective (tensorRestrictionMap k L.obj h) := by
   have hd := finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso k L P
   apply surjective_of_ne_zero_of_finrank_eq_one hd
   intro he
-  have : IsIntegral P.subscheme := IsIntegral.of_isIso (inv (P.subscheme ↘ S))
-  let y := genericPoint P.subscheme
-  obtain ⟨s, hs⟩ := InvertibleSheaf.isGloballyGenerated_iff.mp hL (inclusion h y)
+  obtain ⟨y, s, hs⟩ := hL
   obtain ⟨x, hx⟩ := (bijective_tensorRestrictionSection I
     ((InvertibleSheaf.toFiniteLocallyFree X).obj L)).surjective s
   have ht := tensorRestrictionSection_map h L.obj x
@@ -87,6 +85,16 @@ theorem surjective_tensorRestrictionMap_of_isGloballyGenerated
   erw [← Scheme.Hom.nonvanishingLocus_pullbackSectionsLE_top, ← ht,
     nonvanishingLocus_zero] at hs
   exact hs
+
+/-- Restriction to a rational closed point is surjective when the line bundle is globally
+generated on the source subscheme. The ambient scheme need not be proper or reduced. -/
+theorem surjective_tensorRestrictionMap_of_isGloballyGenerated
+    (h : I ≤ P) [IsIso (P.subscheme ↘ S)]
+    (hL : ((InvertibleSheaf.pullback I.subschemeι).obj L).IsGloballyGenerated) :
+    Function.Surjective (tensorRestrictionMap k L.obj h) := by
+  have : IsIntegral P.subscheme := IsIntegral.of_isIso (inv (P.subscheme ↘ S))
+  exact surjective_tensorRestrictionMap_of_exists_nonvanishing h
+    ⟨genericPoint P.subscheme, InvertibleSheaf.isGloballyGenerated_iff.mp hL _⟩
 
 section
 
@@ -148,20 +156,26 @@ theorem isGloballyGenerated_pullback_inf_of_isIso [IsIso ((I ⊔ J).subscheme �
     (surjective_tensorRestrictionMap_of_isGloballyGenerated (k := k) le_sup_left hI)
     (surjective_tensorRestrictionMap_of_isGloballyGenerated (k := k) le_sup_right hJ)
 
-/-- The restriction to the intersection with a rational point has rank one on the support
-and rank zero off it. In particular a node in a union contributes just one value. -/
-theorem finrank_range_tensorRestrictionMap_sup_of_isGloballyGenerated
-    (hI : ((InvertibleSheaf.pullback I.subschemeι).obj L).IsGloballyGenerated)
-    (P : X.IdealSheafData) [IsIso (P.subscheme ↘ S)] [Decidable (I ≤ P)] :
+/-- Evaluation has rank one on the support and zero elsewhere, assuming a section
+nonvanishing at the point only when it lies on the subscheme. -/
+theorem finrank_range_tensorRestrictionMap_sup_of_exists_nonvanishing
+    (P : X.IdealSheafData) [IsIso (P.subscheme ↘ S)] [Decidable (I ≤ P)]
+    (hI : ∀ h : I ≤ P, ∃ (y : P.subscheme)
+      (s : Γ(((InvertibleSheaf.pullback I.subschemeι).obj L).obj, ⊤)),
+      inclusion h y ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus s) :
     finrank k (LinearMap.range (tensorRestrictionMap k L.obj (le_sup_left : I ≤ I ⊔ P))) =
       if I ≤ P then 1 else 0 := by
   split
   next h =>
-    have : IsIso ((I ⊔ P).subscheme ↘ S) := by rw [sup_eq_right.mpr h]; infer_instance
+    suffices ∀ (J : X.IdealSheafData) (hj : I ≤ J), J = P →
+        finrank k (LinearMap.range (tensorRestrictionMap k L.obj hj)) = 1 from
+      this _ le_sup_left (sup_eq_right.mpr h)
+    intro J hj he
+    subst J
     rw [LinearMap.range_eq_top.mpr
-      (surjective_tensorRestrictionMap_of_isGloballyGenerated (k := k) le_sup_left hI),
+      (surjective_tensorRestrictionMap_of_exists_nonvanishing (k := k) (L := L) h (hI h)),
       finrank_top]
-    exact finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso k L _
+    exact finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso k L P
   next h =>
     have : IsIntegral P.subscheme := IsIntegral.of_isIso (inv (P.subscheme ↘ S))
     have : Subsingleton P.subscheme := (P.subscheme ↘ S).homeomorph.injective.subsingleton
@@ -176,6 +190,17 @@ theorem finrank_range_tensorRestrictionMap_sup_of_isGloballyGenerated
     have he := (I ⊔ P).cohomologyTensorRestrictionEquiv k L 0
     have := he.toEquiv.subsingleton_congr.mpr (subsingleton_cohomology_of_isEmpty _ _)
     exact finrank_zero_of_subsingleton
+
+/-- The restriction to the intersection with a rational point has rank one on the support
+and rank zero off it. In particular a node in a union contributes just one value. -/
+theorem finrank_range_tensorRestrictionMap_sup_of_isGloballyGenerated
+    (hI : ((InvertibleSheaf.pullback I.subschemeι).obj L).IsGloballyGenerated)
+    (P : X.IdealSheafData) [IsIso (P.subscheme ↘ S)] [Decidable (I ≤ P)] :
+    finrank k (LinearMap.range (tensorRestrictionMap k L.obj (le_sup_left : I ≤ I ⊔ P))) =
+      if I ≤ P then 1 else 0 := by
+  have : IsIntegral P.subscheme := IsIntegral.of_isIso (inv (P.subscheme ↘ S))
+  exact finrank_range_tensorRestrictionMap_sup_of_exists_nonvanishing P fun _ ↦
+    ⟨genericPoint P.subscheme, InvertibleSheaf.isGloballyGenerated_iff.mp hI _⟩
 
 end
 

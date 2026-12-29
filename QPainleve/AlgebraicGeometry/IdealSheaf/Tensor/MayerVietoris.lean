@@ -176,12 +176,25 @@ def tensorRestrictionPullbackEquiv :
   simp only [tensorRestrictionPullbackEquiv, LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply]
   exact Function.Exact.coe_linearEquivOfInjective_apply _ _ _
 
-@[simp] theorem tensorRestrictionPullbackEquiv_symm_apply
+/-- The two restrictions of a glued section recover the original compatible pair. -/
+theorem tensorRestrictionPullbackEquiv_symm_apply
     (x : (res (le_sup_left : I ≤ I ⊔ J)).pullback (res le_sup_right)) :
     let z := tensorRestrictionPullbackEquiv.symm x
     (res inf_le_left z, res inf_le_right z) = x.val := by
   dsimp only
   rw [← coe_tensorRestrictionPullbackEquiv_apply, LinearEquiv.apply_symm_apply]
+
+/-- Restricting a glued section to the left piece recovers its first component. -/
+@[simp] theorem tensorRestrictionMap_inf_le_left_tensorRestrictionPullbackEquiv_symm
+    (x : (res (le_sup_left : I ≤ I ⊔ J)).pullback (res le_sup_right)) :
+    res inf_le_left (tensorRestrictionPullbackEquiv.symm x) = x.val.1 :=
+  congrArg Prod.fst (tensorRestrictionPullbackEquiv_symm_apply x)
+
+/-- Restricting a glued section to the right piece recovers its second component. -/
+@[simp] theorem tensorRestrictionMap_inf_le_right_tensorRestrictionPullbackEquiv_symm
+    (x : (res (le_sup_left : I ≤ I ⊔ J)).pullback (res le_sup_right)) :
+    res inf_le_right (tensorRestrictionPullbackEquiv.symm x) = x.val.2 :=
+  congrArg Prod.snd (tensorRestrictionPullbackEquiv_symm_apply x)
 
 /-- Existence of a section on a union with prescribed compatible restrictions. -/
 theorem exists_tensorRestrictionMap_eq
