@@ -55,6 +55,19 @@ theorem eulerPairingBelow_congr (h : isStrictlyPerfect X K) {M N : X.Modules}
   exact finsum_congr fun n ↦ congrArg (_ * ·)
     (eulerCharBelow_congr k ((tensorLeft (h.term n).dual.obj).mapIso e) b)
 
+/-- The pairing is independent of the chosen isomorphic presentation of the complex. -/
+theorem eulerPairingBelow_congr_complex {L : CochainComplex X.Modules ℤ}
+    (hK : isStrictlyPerfect X K) (hL : isStrictlyPerfect X L) (e : K ≅ L)
+    (M : X.Modules) (b : ℕ) : hK.eulerPairingBelow k M b = hL.eulerPairingBelow k M b := by
+  rw [eulerPairingBelow_def, eulerPairingBelow_def]
+  refine finsum_congr fun n ↦ congrArg (_ * ·) (eulerCharBelow_congr k ?_ b)
+  let t : hK.term n ≅ hL.term n := ObjectProperty.isoMk _ (by
+    rw [term_obj, term_obj]
+    exact (HomologicalComplex.eval _ _ n).mapIso e)
+  let d : (hK.term n).dual ≅ (hL.term n).dual :=
+    (FiniteLocallyFreeSheaf.dualEquiv (X := X)).inverse.mapIso t.symm.op
+  exact (tensorRight M).mapIso ((isFiniteLocallyFree X).ι.mapIso d)
+
 @[simp] theorem eulerPairingBelow_zero (h : isStrictlyPerfect X K) (M : X.Modules) :
     h.eulerPairingBelow k M 0 = 0 := by
   simp [eulerPairingBelow_def, eulerCharBelow_zero]
@@ -104,24 +117,6 @@ theorem eulerPairingBelow_shift (m : ℤ) (h' : isStrictlyPerfect X (K⟦m⟧))
   have ht : h'.term (-m + n) = h.term n :=
     (h.term_shift m _).trans (congrArg h.term (by lia))
   rw [Equiv.coe_addLeft, ht, Int.negOnePow_add, Int.negOnePow_neg, Units.val_mul, mul_assoc]
-
-private theorem eulerCharBelow_dual_tensor_biprod {E F G : FiniteLocallyFreeSheaf X}
-    (e : G.obj ≅ E.obj ⊞ F.obj) (M : X.Modules) (b : ℕ)
-    (hE : ∀ i < b, FiniteDimensional k (Cohomology (E.dual.obj ⊗ M) i))
-    (hF : ∀ i < b, FiniteDimensional k (Cohomology (F.dual.obj ⊗ M) i)) :
-    eulerCharBelow k X (G.dual.obj ⊗ M) b =
-      eulerCharBelow k X (E.dual.obj ⊗ M) b + eulerCharBelow k X (F.dual.obj ⊗ M) b := by
-  let ι := (isFiniteLocallyFree X).ι
-  have := preservesBinaryBiproducts_of_preservesBinaryProducts ι
-  let t : G ≅ E ⊞ F := ObjectProperty.isoMk _ (e ≪≫ (ι.mapBiprod E F).symm)
-  let D := (FiniteLocallyFreeSheaf.dualEquiv (X := X)).inverse
-  have := preservesBinaryBiproducts_of_preservesBinaryProducts D
-  let a : G.dual ≅ E.dual ⊞ F.dual :=
-    D.mapIso (t.symm.op ≪≫ biprod.opIso E F) ≪≫ D.mapBiprod _ _
-  have := preservesBinaryBiproducts_of_preservesBiproducts (tensorRight M)
-  let a' : G.dual.obj ⊗ M ≅ (E.dual.obj ⊗ M) ⊞ (F.dual.obj ⊗ M) :=
-    (tensorRight M).mapIso (ι.mapIso a ≪≫ ι.mapBiprod _ _) ≪≫ (tensorRight M).mapBiprod _ _
-  rw [eulerCharBelow_congr k a', eulerCharBelow_biprod k _ _ b hE hF]
 
 /-- At any cutoff with finite-dimensional cohomology for both sets of twisted dual terms,
 the pairing of the cone is the target pairing minus the source pairing. -/
