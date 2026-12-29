@@ -12,8 +12,7 @@ import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Zero
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Dual
 import TauCeti.AlgebraicGeometry.Cohomology.ConnectedComponents.Basic
-import TauCeti.AlgebraicGeometry.Cohomology.Proper.Basic
-import TauCeti.AlgebraicGeometry.Noetherian
+import TauCeti.AlgebraicGeometry.Modules.Restriction.FinitePresentation
 import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
 
 /-!
@@ -21,8 +20,8 @@ import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
 
 The alternating sum of Euler characteristics of the dual terms tensored
 with the direct image of the line is the virtual rank times the Euler
-characteristic of the line minus the degree of the determinant. The curve
-can be reducible or nonreduced.
+characteristic of the line minus the degree of the determinant. The virtual rank
+must be constant along the image. The curve may be disconnected or nonreduced.
 -/
 
 public noncomputable section
@@ -169,6 +168,14 @@ private theorem eulerPairingBelow_pushforward_eq_of_mem_connectedComponent
       isPreconnected_connectedComponent (hi c d) mem_connectedComponent
 
 omit hC in
+private theorem finite_cohomology_restrict_component [LocallyConnectedSpace C]
+    (M : C.Modules) [M.IsFinitePresentation] (j : ℕ) (D : ConnectedComponents C) :
+    FiniteDimensional k (Cohomology ((restrictFunctor (Scheme.Opens.ι D.opens)).obj M) j) := by
+  have : IsProper ((Scheme.Opens.toScheme D.opens) ↘ Spec (.of k)) :=
+    inferInstanceAs (IsProper (Scheme.Opens.ι D.opens ≫ (C ↘ Spec (.of k))))
+  exact finite_cohomology_of_isProper k (M.restrict (Scheme.Opens.ι D.opens)) j
+
+omit hC in
 private theorem eulerPairingBelow_pushforward_eq_sum_connectedComponents
     [LocallyConnectedSpace C] [Fintype (ConnectedComponents C)]
     (h : isStrictlyPerfect X K) (L : InvertibleSheaf C) (b : ℕ) :
@@ -189,14 +196,9 @@ private theorem eulerPairingBelow_pushforward_eq_sum_connectedComponents
     (restrictFunctorIsoPullback (Scheme.Opens.ι D.opens)).app M ≪≫
       (Functor.Monoidal.μIso (pullback (Scheme.Opens.ι D.opens)) _ _).symm ≪≫
       whiskerRightIso ((pullbackComp (Scheme.Opens.ι D.opens) i).app E.obj) _
-  have hfin (j : ℕ) (_ : j < b) (D : ConnectedComponents C) :
-      FiniteDimensional k (Cohomology ((restrictFunctor (Scheme.Opens.ι D.opens)).obj M) j) := by
-    have : IsProper ((Scheme.Opens.toScheme D.opens) ↘ Spec (.of k)) :=
-      inferInstanceAs (IsProper (Scheme.Opens.ι D.opens ≫ (C ↘ Spec (.of k))))
-    exact (finiteDimensional_cohomology_congr k (e D) j).mpr
-      (finite_cohomology_of_isProper k _ j)
   rw [eulerCharBelow_tensor_pushforward_eq_pullback_tensor k i E L.obj b,
-    eulerCharBelow_eq_sum_connectedComponents k M b hfin, Finset.mul_sum]
+    eulerCharBelow_eq_sum_connectedComponents k M b
+      (fun j _ ↦ finite_cohomology_restrict_component k M j), Finset.mul_sum]
   refine Finset.sum_congr rfl fun D _ ↦ ?_
   rw [eulerCharBelow_tensor_pushforward_eq_pullback_tensor k (Scheme.Opens.ι D.opens ≫ i) E,
     eulerCharBelow_congr k (e D)]
@@ -210,12 +212,7 @@ private theorem eulerCharBelow_line_eq_sum [LocallyConnectedSpace C]
     (restrictFunctorIsoPullback (Scheme.Opens.ι D.opens)).app L.obj
   rw [eulerCharBelow_eq_sum_connectedComponents k L.obj 2]
   · exact Finset.sum_congr rfl fun D _ ↦ eulerCharBelow_congr k (e D) _
-  · intro j _ D
-    have : IsProper ((Scheme.Opens.toScheme D.opens) ↘ Spec (.of k)) :=
-      inferInstanceAs (IsProper (Scheme.Opens.ι D.opens ≫ (C ↘ Spec (.of k))))
-    exact (finiteDimensional_cohomology_congr k (e D) j).mpr
-      (finite_cohomology_of_isProper k
-        ((InvertibleSheaf.pullback (Scheme.Opens.ι D.opens)).obj L).obj j)
+  · exact fun j _ ↦ finite_cohomology_restrict_component k L.obj j
 
 omit hC [X.Over (Spec (.of k))] [IsAffineHom i] [i.IsOver (Spec (.of k))] in
 private theorem intersectionNumber_eq_sum [LocallyConnectedSpace C]
@@ -277,19 +274,17 @@ theorem eulerPairingBelow_pushforward_eq_of_quasiIso
     h'.eulerPairingBelow_pushforward_eq_sum_sub k hC i,
     h.virtualRank_eq_of_quasiIso h' f, h.determinantClass_eq_of_quasiIso h' f]
 
-variable (hi : ∀ c d : C, i c ∈ connectedComponent (i d))
-
-include hi in
-/-- When the image lies in one connected component, an Euler-zero line
+/-- For constant virtual rank along the image, an Euler-zero line
 pairs by the negative of the intersection with the determinant. -/
 theorem eulerPairingBelow_pushforward_of_eulerCharBelow_eq_zero
-    (h : isStrictlyPerfect X K) (L : InvertibleSheaf C) (hL : eulerCharBelow k C L.obj 2 = 0) :
+    (h : isStrictlyPerfect X K) (hi : ∀ c d : C, h.virtualRank (i c) = h.virtualRank (i d))
+    (L : InvertibleSheaf C) (hL : eulerCharBelow k C L.obj 2 = 0) :
     h.eulerPairingBelow k ((pushforward i).obj L.obj) 2 =
       -intersectionNumber k i h.determinantClass := by
   rcases isEmpty_or_nonempty C with he | ⟨⟨d⟩⟩
   · have hz := (pushforward i).map_isZero (Scheme.Modules.isZero_of_isEmpty L.obj)
     rw [h.eulerPairingBelow_eq_zero_of_isZero k hz, intersectionNumber_eq_zero_of_isEmpty, neg_zero]
-  · rw [h.eulerPairingBelow_pushforward_eq_of_mem_connectedComponent k hC i hi d,
+  · rw [h.eulerPairingBelow_pushforward_eq k hC i L (i d) (fun c ↦ hi c d),
       hL, mul_zero, zero_sub]
 
 end isStrictlyPerfect
@@ -307,7 +302,8 @@ the negative intersection of the determinant with the divisor. -/
 theorem neg_eulerPairingBelow_pushforward_eq_classIntersectionNumber
     (hA : isStrictlyPerfect Y A)
     (hI : I.IsEffectiveCartier) (hd : topologicalKrullDim I.subscheme ≤ 1)
-    (hi : ∀ c d : I.subscheme, I.subschemeι c ∈ connectedComponent (I.subschemeι d))
+    (hi : ∀ c d : I.subscheme,
+      hA.virtualRank (I.subschemeι c) = hA.virtualRank (I.subschemeι d))
     (L : InvertibleSheaf I.subscheme)
     (hL : Scheme.Modules.eulerCharBelow k I.subscheme L.obj 2 = 0) :
     -hA.eulerPairingBelow k ((pushforward I.subschemeι).obj L.obj) 2 =

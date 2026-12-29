@@ -29,13 +29,13 @@ namespace AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
 variable {X B : Scheme.{u}} {A : CochainComplex X.Modules ℤ}
 variable {P : CochainComplex X.Modules ℤ}
 
-/-- A zero-rank cone from `P[1]` into a line twist of `A` determines the
-rank and determinant of `A`. No choice of a resolution of the cone is needed. -/
+/-- A cone of rank zero at `x` from `P[1]` into a line twist of `A` determines the
+rank and determinant of `A` when its virtual rank is constant. -/
 theorem virtualRank_and_determinantClass_of_mappingCone
     (hA : isStrictlyPerfect X A) (hP : isStrictlyPerfect X P)
     (L : InvertibleSheaf X) (g : P⟦(1 : ℤ)⟧ ⟶
       ((tensorRight L.obj).mapHomologicalComplex (.up ℤ)).obj A)
-    (x : X) [PreconnectedSpace X] :
+    (x : X) (hconst : ∀ y, hA.virtualRank y = hA.virtualRank x) :
     let hc := (isStrictlyPerfect X).prop_mappingCone g
       ((isStrictlyPerfect X).le_shift (1 : ℤ) P hP)
       (hA.map_tensorRight ((InvertibleSheaf.toFiniteLocallyFree X).obj L))
@@ -54,7 +54,7 @@ theorem virtualRank_and_determinantClass_of_mappingCone
     exact h
   refine ⟨hr, ?_⟩
   have he (y : X) : hA.virtualRank y = -hP.virtualRank x :=
-    (hA.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace y x).trans hr
+    (hconst y).trans hr
   rw [show hc.determinantClass = _ from determinantClass_mappingCone
     ((isStrictlyPerfect X).le_shift (1 : ℤ) P hP)
     (hA.map_tensorRight ((InvertibleSheaf.toFiniteLocallyFree X).obj L)) g,
@@ -79,7 +79,8 @@ theorem virtualRank_and_determinantClass_of_acyclic_pullback_mappingCone
       hA.determinantClass = hc.determinantClass * LineBundleClass.mk L ^ hV.virtualRank (π x) := by
   intro hc
   have hz := congrFun (hc.virtualRank_eq_zero_of_acyclic_pullback j hj) x
-  have he := hA.virtualRank_and_determinantClass_of_mappingCone (hV.map_pullback π) L g x hz
+  have he := hA.virtualRank_and_determinantClass_of_mappingCone (hV.map_pullback π) L g x
+    (fun y ↦ hA.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace y x) hz
   rw [hV.virtualRank_map_pullback, hV.determinantClass_map_pullback,
     show hV.determinantClass = 1 from Subsingleton.elim _ _, LineBundleClass.pullback_one,
     inv_one, mul_one] at he

@@ -42,11 +42,13 @@ include hT hd hij hj hL
 
 variable {A : CochainComplex Y.Modules ℤ}
 
-/-- The exceptional line on a total transform pairs with every strictly
-perfect complex by intersection with its determinant, with a minus sign. -/
+/-- The exceptional line on a total transform pairs with a strictly
+perfect complex of constant virtual rank along the divisor by the negative
+intersection with its determinant. -/
 theorem neg_eulerPairingBelow_exceptionalTail
-    (hc : ∀ c d : I.subscheme, I.subschemeι c ∈ connectedComponent (I.subschemeι d))
-    (hA : isStrictlyPerfect Y A) :
+    (hA : isStrictlyPerfect Y A)
+    (hc : ∀ c d : I.subscheme,
+      hA.virtualRank (I.subschemeι c) = hA.virtualRank (I.subschemeι d)) :
     -hA.eulerPairingBelow k ((pushforward I.subschemeι).obj L.obj) 2 =
       Chow.classIntersectionNumber k Y hA.determinantClass (T.exceptionalClass j) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
@@ -110,7 +112,7 @@ theorem exists_exceptional_neg_eulerPairingBelow_eq_classIntersectionNumber
   have he := hA.virtualRank_and_determinantClass_of_acyclic_pullback_mappingCone hV
     (Y ↘ S) δ g b hb y
   rw [(hT.isRegularPointTower f).neg_eulerPairingBelow_exceptionalTail k hI hd le_rfl hi L hL
-    (fun _ _ ↦ by rw [PreconnectedSpace.connectedComponent_eq_univ]; trivial) hA,
+    hA (fun _ _ ↦ hA.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace _ _),
     he.2, ← hi]
   simp only [Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hd]
   have h := map_add (intersectionNumberHomOfDimLEOne k hd I.subschemeι)
