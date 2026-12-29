@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Chow.Nef.InternalContraction.Anticanonical
 public import QPainleve.Geometry.Toric.Fan.Picard.Complexity
 
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.ExceptionalConfiguration
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Configuration
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
 /-!
