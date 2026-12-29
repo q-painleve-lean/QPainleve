@@ -42,15 +42,6 @@ def skyscraperResidueFieldExtLinearEquiv (n : ℕ) :
     skyscraperResidueFieldExtLinearEquiv k hx M n a =
       skyscraperResidueFieldExtAddEquiv hx M n a := by rfl
 
-/-- Under the linear comparison, postcomposition by a sheaf map acts by its stalk. -/
-@[simp↓] theorem skyscraperResidueFieldExtLinearEquiv_comp_mk₀ {M N : X.Modules}
-    [M.IsQuasicoherent] [N.IsQuasicoherent] {n : ℕ}
-    (a : Ext.{u} (skyscraperResidueField x) M n) (f : M ⟶ N) :
-    skyscraperResidueFieldExtLinearEquiv k hx N n (a.comp (Ext.mk₀ f) (add_zero n)) =
-      (skyscraperResidueFieldExtAddEquiv hx M n a).comp
-        (Ext.mk₀ (ModuleCat.ofHom (f.stalkₗ x))) (add_zero n) :=
-  skyscraperResidueFieldExtAddEquiv_comp_mk₀ hx a f
-
 section Derived
 
 open DerivedCategory

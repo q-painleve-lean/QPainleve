@@ -42,7 +42,7 @@ theorem exists_ne_zero_residueExtTensorEvaluation_eq_evaluation
   refine ⟨e η, (map_ne_zero_iff e e.injective).mpr hη, ?_⟩
   intro M _ s
   rw [← he, skyscraperResidueFieldHomShiftLinearEquiv_hom,
-    skyscraperResidueFieldExtLinearEquiv_comp_mk₀]
+    skyscraperResidueFieldExtLinearEquiv_apply, skyscraperResidueFieldExtAddEquiv_comp_mk₀]
   exact residueExtTensorEvaluation_apply k p D M (e η) s
 
 end AlgebraicGeometry.Scheme.Modules

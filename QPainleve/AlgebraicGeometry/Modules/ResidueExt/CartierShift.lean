@@ -23,7 +23,7 @@ namespace AlgebraicGeometry.Scheme
 
 namespace IdealSheafData
 
-variable {X : Scheme.{u}} {k : Type u} [Field k] [X.Over (Spec (.of k))]
+variable {X : Scheme.{u}} {k : Type u} [CommRing k] [X.Over (Spec (.of k))]
   [IsLocallyNoetherian X] [HasDerivedCategory.{v} X.Modules]
   {I : X.IdealSheafData} {p : X} (hp : IsClosed {p})
 

@@ -8,10 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Evaluation
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.CartierShift
 import QPainleve.AlgebraicGeometry.Curves.RationalTree.HigherCohomology
-import QPainleve.AlgebraicGeometry.Modules.Ext.Cohomology
-import QPainleve.AlgebraicGeometry.Modules.Tensor.Sections
-import TauCeti.Algebra.Homology.DerivedCategory.Ext.Stalk
-import TauCeti.CategoryTheory.Linear.FullyFaithful
 
 /-! # Concentration and dimension on a rational tree -/
 
@@ -39,24 +35,6 @@ local notation "B" => (Functor.obj F D.obj)
 local notation "Q" => (Functor.obj F (D.obj ⊗ M))
 
 include h
-
-omit [IsLocallyNoetherian X] in
-/-- Morphisms from the untwisted line to its twist by the tree sheaf
-are concentrated in degree zero and have dimension one plus the total degree. -/
-theorem hom_single_tensor_tree :
-    Module.Finite k (B ⟶ Q) ∧ Module.finrank k (B ⟶ Q) = d + 1 ∧
-    ∀ j : ℤ, j ≠ 0 → Subsingleton (B ⟶ (Q)⟦j⟧) := by
-  let e := (tensorWithSectionEquiv k D.obj M).trans
-    ((F).homLinearEquiv k D.obj (D.obj ⊗ M))
-  have hdim := h.finrank_cohomology_zero
-  rw [finrank_cohomology_zero_eq_finrank_globalSections] at hdim
-  have := Module.finite_of_finrank_eq_succ hdim
-  refine ⟨Module.Finite.equiv e, e.finrank_eq.symm.trans hdim, ?_⟩
-  apply (subsingleton_singleFunctor_shift_iff.{_, _, u, v} _ _).mpr
-  intro i
-  have := h.subsingleton_cohomology_succ i
-  obtain ⟨e⟩ := nonempty_extTensorLeftAddEquivCohomology D M (i + 1)
-  exact e.injective.subsingleton
 
 /-- For a nonzero boundary at a regular rational point of a surface,
 testing the middle object against the twisted tree sheaf leaves only

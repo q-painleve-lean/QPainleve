@@ -6,11 +6,16 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Basic
+public import TauCeti.AlgebraicGeometry.Modules.Linear
 import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
+import QPainleve.AlgebraicGeometry.Modules.Ext.Cohomology
+import QPainleve.AlgebraicGeometry.Modules.Tensor.Sections
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.HigherCohomology
+import TauCeti.Algebra.Homology.DerivedCategory.Ext.Stalk
+import TauCeti.CategoryTheory.Linear.FullyFaithful
 
-/-! # Vanishing in positive degrees on a rational tree -/
+/-! # Higher cohomology and derived morphisms on a rational tree -/
 
 public section
 
@@ -18,7 +23,7 @@ open CategoryTheory MonoidalCategory CategoryTheory.Limits
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 open AlgebraicGeometry.Scheme.Modules
 
-universe u
+universe u v
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData.HasNonnegativeTreeDegree
 
@@ -52,5 +57,34 @@ theorem subsingleton_cohomology_succ (h : HasNonnegativeTreeDegree k L I d) (n :
           ((Scheme.Modules.pullback (I ⊔ J).subschemeι).obj L.obj) n
         exact ((I ⊔ J).cohomologyTensorRestrictionEquiv k L _).injective.subsingleton
       exact TauCeti.subsingleton_of_exact (exact_cohomologyδ_cohomologyMap hs (n + 1) (n + 2) rfl)
+
+open CategoryTheory.Abelian DerivedCategory
+
+variable [HasDerivedCategory.{v} X.Modules]
+  (h : HasNonnegativeTreeDegree k L I d) (D : InvertibleSheaf X)
+
+local notation "M" => (L.obj ⊗ I.pushforwardSubscheme)
+local notation "F" => (singleFunctor X.Modules (0 : ℤ))
+local notation "B" => (Functor.obj F D.obj)
+local notation "Q" => (Functor.obj F (D.obj ⊗ M))
+
+include h
+
+/-- Morphisms from the untwisted line to its twist by the tree sheaf
+are concentrated in degree zero and have dimension one plus the total degree. -/
+theorem hom_single_tensor_tree :
+    Module.Finite k (B ⟶ Q) ∧ Module.finrank k (B ⟶ Q) = d + 1 ∧
+    ∀ j : ℤ, j ≠ 0 → Subsingleton (B ⟶ (Q)⟦j⟧) := by
+  let e := (tensorWithSectionEquiv k D.obj M).trans
+    ((F).homLinearEquiv k D.obj (D.obj ⊗ M))
+  have hdim := h.finrank_cohomology_zero
+  rw [finrank_cohomology_zero_eq_finrank_globalSections] at hdim
+  have := Module.finite_of_finrank_eq_succ hdim
+  refine ⟨Module.Finite.equiv e, e.finrank_eq.symm.trans hdim, ?_⟩
+  apply (subsingleton_singleFunctor_shift_iff.{_, _, u, v} _ _).mpr
+  intro i
+  have := h.subsingleton_cohomology_succ i
+  obtain ⟨e⟩ := nonempty_extTensorLeftAddEquivCohomology D M (i + 1)
+  exact e.injective.subsingleton
 
 end AlgebraicGeometry.Scheme.IdealSheafData.HasNonnegativeTreeDegree
