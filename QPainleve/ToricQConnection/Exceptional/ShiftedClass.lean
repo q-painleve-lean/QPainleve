@@ -36,7 +36,7 @@ universe u
 
 variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
   {n : ℕ} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
   (c : Fin n → kˣ)
 
@@ -45,9 +45,10 @@ local notation "d₂" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card
 local notation "model" => internalBlowupTower k b s c
 local notation "U" => WithBoundary.toTower (Sigma.snd model)
 local notation "hU" => isClosedPointTower_internalBlowupTower k b s c
-local notation "D" ρ:arg => strictRayBoundaryClass k hΦ d₂ U hU ρ
+local notation "D" ρ:arg =>
+  @strictRayBoundaryClass k _ _ N V _ _ _ i Φ hc.nonempty_cones n hΦ d₂ _ U hU ρ
 local notation "E" j:arg => Additive.ofMul (BlowupTower.exceptionalClass U j)
-local notation "H" a:arg => Φ.rayChartDivisorToPicard k hΦ a
+local notation "H" a:arg => Φ.rayChartDivisorToPicard k (h₀ := hc.nonempty_cones) hΦ a
 local notation "π" => BlowupTower.toBase U
 
 local notation "Y" => Sigma.fst (internalBlowupTower k b s c)
@@ -80,9 +81,11 @@ theorem sum_mul_multiplicity_eq_degree_add_mul [Fintype ι] [PerfectField k] (C 
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = -ind r j)
     (a : Φ.Ray → ℤ) :
     wt a = degH a C + χ * degH a δ := by
+  have := hc.nonempty_cones
   let := Fintype.ofFinite Φ.Ray
-  rw [← dotProduct_mapDomain_eq_sum_mul_multiplicity A σ.toEmbedding s ρ hs
-    (degE (C + χ • δ)) (fun i hi ↦ (hi (σ.surjective i)).elim) he a]
+  rw [sum_mul_mapDomain ρ a (fun r ↦ (A r).multiplicity),
+    ← mapDomain_eq_mapDomain_multiplicity A σ.toEmbedding s ρ hs
+      (degE (C + χ • δ)) (fun i hi ↦ (hi (σ.surjective i)).elim) he]
   exact dotProduct_mapDomain_exceptional_eq_add_mul k hΦ hc b s c C δ χ hy a
 
 variable [IsAlgClosed k]
@@ -115,6 +118,7 @@ theorem eq_markedExceptionalContribution_of_finite [Module.Finite K W]
   have hdeg : mapDomain s (degE y) = 0 :=
     (congrArg (fun f : Fin n → Φ.Ray ↦ mapDomain f (degE y)) hs').trans
       (mapDomain_comp_eq_zero_of_mapDomain_eq_zero r ρ _ hz)
+  have := hc.nonempty_cones
   exact (eq_picardHom_of_mapDomain_eq_zero k hΦ hc b s c y hy hdeg).trans
     (picardHom_eq_markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
       (fun r ↦ (A r).edge) (U) σ.toEmbedding (degE y) hzero he)
@@ -135,9 +139,10 @@ It is nonzero as soon as one vertex is nonzero. -/
 theorem subsingleton_and_class_sign_of_finite_of_index_nonpos
     [Module.Finite K W] (y : Pic Y) (hy : ∀ p, ⟪D p, y⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), y⟫ = -ind r j) (hχ : χA ≤ 0) :
-    letI := isIntegral_internalBlowupTower k b s c hΦ
+    letI := isIntegral_internalBlowupTower k b s c (h₀ := hc.nonempty_cones) hΦ
     Subsingleton W ∧ (-y) ∈ (Y).effectiveClasses ∧
       (y = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j)) := by
+  have := hc.nonempty_cones
   let f := Φ.finiteFanSchemeToSpec k
   have : SmoothOfRelativeDimension 2 f := by
     exact d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
@@ -170,7 +175,7 @@ theorem index_nonneg_and_class_sign_of_weight_eq_zero [Finite ι] (C δ : Pic Y)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χA • δ⟫ = -ind r j)
     (a : Φ.Ray → ℤ) (ha : ∀ r, 0 < a (ρ r))
     (hz : degH a C + χA * degH a δ = 0) :
-    letI := isIntegral_internalBlowupTower k b s c hΦ
+    letI := isIntegral_internalBlowupTower k b s c (h₀ := hc.nonempty_cones) hΦ
     0 ≤ χA ∧ (χA = 0 → Subsingleton W ∧ (-C) ∈ (Y).effectiveClasses ∧
       (C = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j))) := by
   let := Fintype.ofFinite ι

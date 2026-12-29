@@ -34,13 +34,6 @@ theorem mapDomain_eq_mapDomain_multiplicity [TendstoCofinite ρ] :
   rw [mapDomain_eq_mapDomain_sum_of_sigmaEmbedding s ρ σ hs v hzero]
   simp only [hv, multiplicity_def]
 
-/-- A weight on labels computes the same degree before or after grouping. -/
-theorem dotProduct_mapDomain_eq_sum_mul_multiplicity [Fintype ι] [Fintype β] (h : β → ℤ) :
-    h ⬝ᵥ mapDomain s v = ∑ r, h (ρ r) * (A r).multiplicity := by
-  rw [mapDomain_eq_mapDomain_multiplicity A σ s ρ hs v hzero hv,
-    sum_mul_mapDomain ρ h (fun r ↦ (A r).multiplicity)]
-  rfl
-
 variable [TendstoCofinite ρ]
     (hf : ∀ r, (A r).FiniteEdges)
 

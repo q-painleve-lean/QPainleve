@@ -28,7 +28,7 @@ universe u
 
 variable (k : Type u) [Field k] {N : Type u} {V : Type*}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
-  {i : N →+ V} {Φ : Fan i} [Nonempty Φ.cones]
+  {i : N →+ V} {Φ : Fan i}
   {n : ℕ} (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Module.Basis (Fin 2) ℤ N) (s : Fin n → Φ.Ray)
   (c : Fin n → kˣ)
 
@@ -37,9 +37,10 @@ local notation "d₂" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card
 local notation "model" => internalBlowupTower k b s c
 local notation "U" => WithBoundary.toTower (Sigma.snd model)
 local notation "hU" => isClosedPointTower_internalBlowupTower k b s c
-local notation "D" ρ:arg => strictRayBoundaryClass k hΦ d₂ U hU ρ
+local notation "D" ρ:arg =>
+  @strictRayBoundaryClass k _ _ N V _ _ _ i Φ hc.nonempty_cones n hΦ d₂ _ U hU ρ
 local notation "E" j:arg => Additive.ofMul (BlowupTower.exceptionalClass U j)
-local notation "H" a:arg => Φ.rayChartDivisorToPicard k hΦ a
+local notation "H" a:arg => Φ.rayChartDivisorToPicard k (h₀ := hc.nonempty_cones) hΦ a
 local notation "π" => BlowupTower.toBase U
 
 local notation "Y" => Sigma.fst (internalBlowupTower k b s c)
@@ -124,9 +125,9 @@ theorem mul_le_weight_and_pos_iff_not_isZero_of_torsionClass
   · intro hn
     apply weightedEulerChar_pos_of_nonneg k M hM hdim (hH.pullback π) hd hn
     · rw [hw]
-      exact Finset.sum_nonneg fun r _ ↦ mul_nonneg (ha r).le
-        (multiplicity_nonneg_and_eq_zero_iff A r (hf r)).1
-    · rw [weightedEulerChar_def, hχ, hC, mul_comm]
+      exact dotProduct_nonneg_of_nonneg (v := a ∘ ρ) (w := fun r ↦ (A r).multiplicity)
+        (fun r ↦ (ha r).le) (fun r ↦ (multiplicity_nonneg_and_eq_zero_iff A r (hf r)).1)
+    · rw [hw, hχ, hC, sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χA hy he]
       intro hz
       have h := index_nonneg_and_class_sign_of_weight_eq_zero k hΦ hc b s c A ρ σ hs hf L hedge hord
         hlabel C δ hy he a ha hz
