@@ -29,12 +29,13 @@ variable (S : Type*) [CommRing S] [Algebra R S] (μ : R)
 include he
 
 /-- Restriction to one primary component commutes with scalar extension at a cut.
-Each step through the cut may have a nilpotent or unit difference from the centre.
+For a nonstationary step the scalar minus the centre must be nilpotent or a unit.
 Only a nonstationary step with nonunit difference requires bottom lifting. -/
 theorem _root_.QPainleve.baseChange_inf_primary (h₀ : F 0 = Q) (hm : Monotone F)
     (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
     (k : Fin (n + 1))
-    (hd : ∀ i : Fin n, i.succ ≤ k → IsNilpotent (c i - μ) ∨ IsUnit (c i - μ))
+    (hd : ∀ i : Fin n, i.succ ≤ k → F i.succ ≠ F i.castSucc →
+      IsNilpotent (c i - μ) ∨ IsUnit (c i - μ))
     (hl : (∃ i : Fin n, i.succ ≤ k ∧ F i.succ ≠ F i.castSucc ∧ ¬ IsUnit (c i - μ)) →
       Q ≤ Q.map (T - μ • (1 : Module.End R M)) ⊔ T.maxGenEigenspace μ) :
     (F k ⊓ T.maxGenEigenspace μ).baseChange S =
@@ -56,7 +57,7 @@ theorem _root_.QPainleve.baseChange_inf_primary (h₀ : F 0 = Q) (hm : Monotone 
       exact (((F i.succ).baseChange S).inf_genEigenspace_eq_of_scalar (baseChange_mono S h)
         (fun _ hx ↦ baseChange_apply_sub_smul_mem S (c i) (hs i) hx)
         ⊤ (by rw [← map_sub]; exact hunit.map _)).symm
-    have hnil := (hd i le_rfl).resolve_right hunit
+    have hnil := (hd i le_rfl heq).resolve_right hunit
     have hQ := hl ⟨i, le_rfl, heq, hunit⟩
     have hlift := (F i.succ).le_sup_maxGenEigenspace_of_scalar h (hs i)
       (hm.le_map_sup_maxGenEigenspace h₀ hs hQ i.castSucc hp) hnil
@@ -74,7 +75,8 @@ when the bottom intersection is preserved. Bottom lifting and injectivity on the
 upper component are needed only if a retained rank is nonzero. -/
 theorem IsScalarFlag.primary_baseChange (H : IsScalarFlag T c d Q P F)
     (p : Fin n → Prop) [DecidablePred p]
-    (hn : ∀ i, p i → IsNilpotent (c i - μ)) (hu : ∀ i, ¬ p i → IsUnit (c i - μ))
+    (hn : ∀ i, d i ≠ 0 → p i → IsNilpotent (c i - μ))
+    (hu : ∀ i, d i ≠ 0 → ¬ p i → IsUnit (c i - μ))
     (hl : (∃ i, p i ∧ d i ≠ 0) → Q ≤ Q.map (T - μ • (1 : Module.End R M)) ⊔ T.maxGenEigenspace μ)
     (hp : (∃ i, p i ∧ d i ≠ 0) →
       Function.Injective ((P ⊓ T.maxGenEigenspace μ).subtype.lTensor S)) :
@@ -90,11 +92,15 @@ theorem IsScalarFlag.primary_baseChange (H : IsScalarFlag T c d Q P F)
     split at hi
     · exact hp ⟨i, by assumption, hi⟩
     · exact (hi rfl).elim)
-  have hd (i : Fin n) := (em (p i)).imp (hn i) (hu i)
+  have hd (i : Fin n) (hi : F i.succ ≠ F i.castSucc) :
+      IsNilpotent (c i - μ) ∨ IsUnit (c i - μ) := by
+    have h : d i ≠ 0 := mt H.eq_of_rank_eq_zero hi
+    exact (em (p i)).imp (hn i h) (hu i h)
   have hbc (k : Fin (n + 1)) := QPainleve.baseChange_inf_primary S μ he H.first H.monotone
     H.scalar k (fun t _ ↦ hd t) (by
       rintro ⟨i, -, hei, hui⟩
-      exact hl ⟨i, not_not.mp (fun h ↦ hui (hu i h)), fun h ↦ hei (H.eq_of_rank_eq_zero h)⟩)
+      have h : d i ≠ 0 := mt H.eq_of_rank_eq_zero hei
+      exact hl ⟨i, not_not.mp (fun h' ↦ hui (hu i h h')), h⟩)
   simpa only [← H.first, ← H.last, hbc] using H'
 
 omit he
@@ -108,7 +114,8 @@ for one centre separated from the rest. -/
 theorem _root_.QPainleve.baseChange_inf_primary_of_split (h₀ : F 0 = Q) (hm : Monotone F)
     (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
     (j : ι) (hu : ∀ i, i ≠ j → IsUnit (a i - a j)) (k : Fin (n + 1))
-    (hd : ∀ i : Fin n, i.succ ≤ k → IsNilpotent (c i - a j) ∨ IsUnit (c i - a j)) :
+    (hd : ∀ i : Fin n, i.succ ≤ k → F i.succ ≠ F i.castSucc →
+      IsNilpotent (c i - a j) ∨ IsUnit (c i - a j)) :
     (F k ⊓ T.maxGenEigenspace (a j)).baseChange S =
       (F k).baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)) := by
   have hb := Q.baseChange_inf_genEigenspace S (fun _ ↦ ⊤) hQ j (fun i hi ↦ by
@@ -123,7 +130,8 @@ theorem _root_.QPainleve.baseChange_inf_primary_of_split (h₀ : F 0 = Q) (hm : 
 component remains embedded whenever a retained rank is nonzero. -/
 theorem IsScalarFlag.primary_baseChange_of_split (H : IsScalarFlag T c d Q P F)
     (j : ι) (hs : ∀ i, i ≠ j → IsUnit (a i - a j)) (p : Fin n → Prop) [DecidablePred p]
-    (hn : ∀ i, p i → IsNilpotent (c i - a j)) (hu : ∀ i, ¬ p i → IsUnit (c i - a j))
+    (hn : ∀ i, d i ≠ 0 → p i → IsNilpotent (c i - a j))
+    (hu : ∀ i, d i ≠ 0 → ¬ p i → IsUnit (c i - a j))
     (hp : (∃ i, p i ∧ d i ≠ 0) →
       Function.Injective ((P ⊓ T.maxGenEigenspace (a j)).subtype.lTensor S)) :
     IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i))

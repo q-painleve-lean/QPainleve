@@ -31,20 +31,28 @@ variable {n : ℕ} {c : Fin n → R} {F : Fin (n + 1) → Submodule R M}
 include hm h₀ hs
 
 /-- Surjectivity modulo the chosen primary component at the bottom
-propagates through all intermediate steps. -/
+propagates through all intermediate steps. Only changes of submodule
+require a scalar condition. -/
 theorem _root_.Monotone.le_map_sup_maxGenEigenspace (hQ : Q ≤ Q.map D ⊔ E)
-    (j : Fin (n + 1)) (hd : ∀ t, t.succ ≤ j → IsNilpotent (c t - μ) ∨ IsUnit (c t - μ)) :
+    (j : Fin (n + 1))
+    (hd : ∀ t : Fin n, t.succ ≤ j → F t.succ ≠ F t.castSucc →
+      IsNilpotent (c t - μ) ∨ IsUnit (c t - μ)) :
     F j ≤ (F j).map D ⊔ E := by
   induction j using Fin.induction with
   | zero => rwa [h₀]
   | succ i ih =>
+    specialize ih fun t ht ↦ hd t (ht.trans (Fin.castSucc_le_succ i))
+    by_cases h : F i.succ = F i.castSucc
+    · rwa [h]
     exact (F i.succ).le_map_sup_maxGenEigenspace_of_scalar (hm (Fin.castSucc_le_succ i))
-      (hs i) (ih fun t ht ↦ hd t (ht.trans (Fin.castSucc_le_succ i))) (hd i le_rfl)
+      (hs i) ih (hd i le_rfl h)
 
 /-- The inclusion of the primary part induces an equivalence on each
 successive quotient whose scalar differs from `μ` by a nilpotent. -/
 noncomputable def _root_.Monotone.primaryGradeEquiv (hQ : Q ≤ Q.map D ⊔ E)
-    (i : Fin n) (hd : ∀ t, t < i → IsNilpotent (c t - μ) ∨ IsUnit (c t - μ))
+    (i : Fin n)
+    (hd : ∀ t : Fin n, t < i → F t.succ ≠ F t.castSucc →
+      IsNilpotent (c t - μ) ∨ IsUnit (c t - μ))
     (hi : IsNilpotent (c i - μ)) :
     (F i.succ ⊓ E).Subquotient (F i.castSucc ⊓ E) ≃ₗ[R]
       (F i.succ).Subquotient (F i.castSucc) :=
@@ -54,13 +62,17 @@ noncomputable def _root_.Monotone.primaryGradeEquiv (hQ : Q ≤ Q.map D ⊔ E)
         hd t (Fin.succ_le_castSucc_iff.mp ht)) hi)
 
 @[simp] theorem _root_.Monotone.primaryGradeEquiv_mk (hQ : Q ≤ Q.map D ⊔ E)
-    (i : Fin n) (hd : ∀ t, t < i → IsNilpotent (c t - μ) ∨ IsUnit (c t - μ))
+    (i : Fin n)
+    (hd : ∀ t : Fin n, t < i → F t.succ ≠ F t.castSucc →
+      IsNilpotent (c t - μ) ∨ IsUnit (c t - μ))
     (hi : IsNilpotent (c i - μ)) (x : ↥(F i.succ ⊓ E)) :
     hm.primaryGradeEquiv h₀ hs hQ i hd hi (Quotient.mk x) = Quotient.mk (inclusion inf_le_left x) :=
   infSubquotientEquivOfLeSup_apply_mk _ _ x
 
 @[simp] theorem _root_.Monotone.primaryGradeEquiv_symm_mk (hQ : Q ≤ Q.map D ⊔ E)
-    (i : Fin n) (hd : ∀ t, t < i → IsNilpotent (c t - μ) ∨ IsUnit (c t - μ))
+    (i : Fin n)
+    (hd : ∀ t : Fin n, t < i → F t.succ ≠ F t.castSucc →
+      IsNilpotent (c t - μ) ∨ IsUnit (c t - μ))
     (hi : IsNilpotent (c i - μ)) (x : ↥(F i.succ ⊓ E)) :
     (hm.primaryGradeEquiv h₀ hs hQ i hd hi).symm (Quotient.mk (inclusion inf_le_left x)) =
       Quotient.mk x := by
@@ -78,22 +90,25 @@ include H
 
 /-- Intersect with the generalized eigenspace. Keep the original order
 and every occurrence of the chosen eigenvalue. Other steps have rank
-zero. A nilpotent difference is allowed at each retained occurrence. -/
+zero. Only positive ranks impose a condition on the scalar. -/
 theorem inf_maxGenEigenspace (p : Fin n → Prop) [DecidablePred p]
     (hQ : (∃ i, p i ∧ d i ≠ 0) → Q ≤ Q.map D ⊔ E)
-    (hp : ∀ i, p i → IsNilpotent (c i - μ)) (hu : ∀ i, ¬ p i → IsUnit (c i - μ)) :
+    (hp : ∀ i, d i ≠ 0 → p i → IsNilpotent (c i - μ))
+    (hu : ∀ i, d i ≠ 0 → ¬ p i → IsUnit (c i - μ)) :
     IsScalarFlag T c (fun i ↦ if p i then d i else 0) (Q ⊓ E) (P ⊓ E) (fun j ↦ F j ⊓ E) := by
-  have hd (i) (t : Fin n) (_ : t < i) : IsNilpotent (c t - μ) ∨ IsUnit (c t - μ) :=
-    (em (p t)).imp (hp t) (hu t)
+  have hd (i) (t : Fin n) (_ : t < i) (ht : F t.succ ≠ F t.castSucc) :
+      IsNilpotent (c t - μ) ∨ IsUnit (c t - μ) := by
+    have h : d t ≠ 0 := mt H.eq_of_rank_eq_zero ht
+    exact (em (p t)).imp (hp t h) (hu t h)
   have e (i : Fin n) (hi : p i ∧ d i ≠ 0) :=
-    H.monotone.primaryGradeEquiv H.first H.scalar (hQ ⟨i, hi⟩) i (hd i) (hp i hi.1)
+    H.monotone.primaryGradeEquiv H.first H.scalar (hQ ⟨i, hi⟩) i (hd i) (hp i hi.2 hi.1)
   have he (i) (hi : ¬ (p i ∧ d i ≠ 0)) :
       Subsingleton ((F i.succ ⊓ E).Subquotient (F i.castSucc ⊓ E)) := by
     apply Subquotient.subsingleton_iff.mpr
-    by_cases h : p i
-    · rw [H.eq_of_rank_eq_zero (not_not.mp fun hd ↦ hi ⟨h, hd⟩)]
+    by_cases h : d i = 0
+    · rw [H.eq_of_rank_eq_zero h]
     exact ((F i.succ).inf_genEigenspace_eq_of_scalar
-      (H.monotone (Fin.castSucc_le_succ i)) (H.scalar i) ⊤ (hu i h)).le
+      (H.monotone (Fin.castSucc_le_succ i)) (H.scalar i) ⊤ (hu i h fun hp ↦ hi ⟨hp, h⟩)).le
   have hf (i : Fin n) := H.finite i
   have hg (i : Fin n) := H.projective i
   refine ⟨by rw [H.first], by rw [H.last], fun _ _ h ↦ inf_le_inf_right _ (H.monotone h),

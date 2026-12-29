@@ -21,7 +21,8 @@ variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
     {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ} {P Q : Submodule R M}
     {F : Fin (n + 1) → Submodule R M}
     {a : ι → R} {b : Fin n → ι}
-    (hu : Pairwise fun i j ↦ IsUnit (a i - a j)) (hn : ∀ i, IsNilpotent (c i - a (b i)))
+    (hu : Pairwise fun i j ↦ IsUnit (a i - a j))
+    (hn : ∀ i, d i ≠ 0 → IsNilpotent (c i - a (b i)))
 
 variable (hQ : (⨆ i, Q ⊓ T.maxGenEigenspace (a i)) = Q)
 
@@ -32,12 +33,14 @@ omit hu hn in
 as soon as the centres used through that stage are separated from the rest. -/
 theorem _root_.QPainleve.iSup_inf_maxGenEigenspace (h₀ : F 0 = Q) (hm : Monotone F)
     (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
-    (k : Fin (n + 1)) (hn : ∀ i : Fin n, i.succ ≤ k → IsNilpotent (c i - a (b i)))
-    (hsep : ∀ i : Fin n, i.succ ≤ k → ∀ j, j ≠ b i → IsUnit (a j - a (b i))) :
+    (k : Fin (n + 1))
+    (hn : ∀ i : Fin n, i.succ ≤ k → F i.succ ≠ F i.castSucc → IsNilpotent (c i - a (b i)))
+    (hsep : ∀ i : Fin n, i.succ ≤ k → F i.succ ≠ F i.castSucc →
+      ∀ j, j ≠ b i → IsUnit (a j - a (b i))) :
     (⨆ j, F k ⊓ T.maxGenEigenspace (a j)) = F k := by
   have he := hm.eq_sup_iSup_inf_maxGenEigenspace h₀ hs k hn
-    (fun i hi _ _ h ↦ hsep i hi _ h)
-    (fun i hi ↦ Q.le_map_sup_of_iSup_inf_genEigenspace (n := fun _ ↦ ⊤) (b i) (hsep i hi)
+    (fun i hi hne _ _ _ h ↦ hsep i hi hne _ h)
+    (fun i hi hne ↦ Q.le_map_sup_of_iSup_inf_genEigenspace (n := fun _ ↦ ⊤) (b i) (hsep i hi hne)
       (Q.first_le_comap_of_scalar h₀ hm hs (Nat.zero_lt_of_lt i.isLt)) hQ)
   have hl : Q ≤ ⨆ j, F k ⊓ T.maxGenEigenspace (a j) :=
     hQ.ge.trans (iSup_mono fun j ↦ inf_le_inf_right _ (h₀ ▸ hm (Fin.zero_le k)))
@@ -48,7 +51,8 @@ omit hu hn in
 component. A length-zero flag has just its common endpoint. -/
 theorem IsScalarFlag.primary_of_split (H : IsScalarFlag T c d Q P F) (j : ι)
     (hs : ∀ i, i ≠ j → IsUnit (a i - a j)) (p : Fin n → Prop) [DecidablePred p]
-    (hn : ∀ i, p i → IsNilpotent (c i - a j)) (hu : ∀ i, ¬ p i → IsUnit (c i - a j)) :
+    (hn : ∀ i, d i ≠ 0 → p i → IsNilpotent (c i - a j))
+    (hu : ∀ i, d i ≠ 0 → ¬ p i → IsUnit (c i - a j)) :
     IsScalarFlag T c (fun i ↦ if p i then d i else 0)
       (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j))
       (fun k ↦ F k ⊓ T.maxGenEigenspace (a j)) := by
@@ -61,13 +65,14 @@ variable [DecidableEq ι] (hP : (⨆ i, P ⊓ T.maxGenEigenspace (a i)) = P)
 
 /-- Ordered flags split into independent flags on the primary parts.
 All flags use the original index set, with rank zero when the label
-belongs to another component. The inverse takes the sum at each stage. -/
-def _root_.Pairwise.scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
+belongs to another component. Stationary steps of rank zero may carry
+arbitrary scalars. The inverse takes the sum at each stage. -/
+def _root_.Pairwise.scalarFlagPrimaryEquiv :
     {F // IsScalarFlag T c d Q P F} ≃
       ∀ j, {G // IsScalarFlag T c (fun i ↦ if b i = j then d i else 0)
         (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j)) G} where
   toFun F j := ⟨_, F.property.primary_of_split hQ j (fun _ h ↦ hu h) (fun i ↦ b i = j)
-    (fun i h ↦ h ▸ hn i) (fun i h ↦ (hn i).isUnit_sub_of_isUnit_sub (hu h))⟩
+    (fun i hi h ↦ h ▸ hn i hi) (fun i hi h ↦ (hn i hi).isUnit_sub_of_isUnit_sub (hu h))⟩
   invFun G := ⟨fun k ↦ ⨆ j, (G j).val k, by
     have H := IsScalarFlag.iSup (fun j ↦ (G j).property)
       (fun i _ ↦ by
@@ -79,7 +84,7 @@ def _root_.Pairwise.scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
     rwa [hQ, hP] at H⟩
   left_inv F := Subtype.ext (funext fun k ↦
     QPainleve.iSup_inf_maxGenEigenspace hQ F.property.first F.property.monotone F.property.scalar k
-      (fun i _ ↦ hn i) (fun _ _ _ h ↦ hu h))
+      (fun i _ hi ↦ hn i (mt F.property.eq_of_rank_eq_zero hi)) (fun _ _ _ _ h ↦ hu h))
   right_inv G := by
     funext j
     refine Subtype.ext (funext fun k ↦ ?_)
@@ -90,12 +95,12 @@ include hP
 
 @[simp] theorem _root_.Pairwise.scalarFlagPrimaryEquiv_apply (L : {F // IsScalarFlag T c d Q P F})
     (j : ι) (k : Fin (n + 1)) :
-    (hu.scalarFlagPrimaryEquiv hn hQ hP d L j).val k =
+    (hu.scalarFlagPrimaryEquiv hn hQ hP L j).val k =
       L.val k ⊓ T.maxGenEigenspace (a j) := by rfl
 
 @[simp] theorem _root_.Pairwise.scalarFlagPrimaryEquiv_symm_apply
     (G : ∀ j, {G // IsScalarFlag T c (fun i ↦ if b i = j then d i else 0)
       (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j)) G}) (k : Fin (n + 1)) :
-    ((hu.scalarFlagPrimaryEquiv hn hQ hP d).symm G).val k = ⨆ j, (G j).val k := by rfl
+    ((hu.scalarFlagPrimaryEquiv hn hQ hP).symm G).val k = ⨆ j, (G j).val k := by rfl
 
 end Submodule

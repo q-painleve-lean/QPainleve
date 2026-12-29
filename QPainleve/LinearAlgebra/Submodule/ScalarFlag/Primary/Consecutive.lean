@@ -29,16 +29,16 @@ variable {n : ℕ} {c : Fin n → R} {F : Fin (n + 1) → Submodule R M}
 
 include hm hs
 
-/-- An interval of factors separated from a scalar by units is
+/-- If each nonstationary step is separated from a scalar by a unit, the interval is
 stationary after intersection with its generalized eigenspace. -/
 theorem inf_genEigenspace_eq_of_gap {k l : Fin (n + 1)} (m : ℕ∞) (hle : k ≤ l)
-    (hu : ∀ i : Fin n, k ≤ i.castSucc → i.succ ≤ l → IsUnit (c i - μ)) :
+    (hu : ∀ i : Fin n, k ≤ i.castSucc → i.succ ≤ l → F i.succ ≠ F i.castSucc → IsUnit (c i - μ)) :
     F l ⊓ T.genEigenspace μ m = F k ⊓ T.genEigenspace μ m := by
   by_contra h
   obtain ⟨i, hk, hl, hne⟩ :=
     Fin.exists_le_castSucc_and_succ_le_and_ne (fun t ↦ F t ⊓ T.genEigenspace μ m) hle (Ne.symm h)
   exact hne ((F i.succ).inf_genEigenspace_eq_of_scalar (hm (Fin.castSucc_le_succ i))
-    (hs i) m (hu i hk hl)).symm
+    (hs i) m (hu i hk hl fun he ↦ hne (by rw [he]))).symm
 
 omit hm in
 /-- The shifted endomorphism lowers a step with scalar `μ` on
@@ -51,7 +51,7 @@ theorem _root_.QPainleve.primary_le_comap {i : Fin n} (hi : c i = μ) :
   simpa only [hi] using hs i x hx
 
 variable {i j : Fin n} (hi : c i = μ) (hj : c j = μ) (hlt : i < j)
-    (hu : ∀ k, i < k → k < j → IsUnit (c k - μ))
+    (hu : ∀ k : Fin n, i < k → k < j → F k.succ ≠ F k.castSucc → IsUnit (c k - μ))
 
 include hlt hu in
 /-- Between two consecutive occurrences the primary flag has a
@@ -63,7 +63,7 @@ theorem primary_gap : F j.castSucc ⊓ E = F i.succ ⊓ E :=
 /-- The shifted operator from the later primary grade to the
 preceding one. The two labels need not be adjacent in the full flag. -/
 noncomputable def primaryLink (hi : c i = μ) (hj : c j = μ) (hlt : i < j)
-    (hu : ∀ k, i < k → k < j → IsUnit (c k - μ)) :
+    (hu : ∀ k : Fin n, i < k → k < j → F k.succ ≠ F k.castSucc → IsUnit (c k - μ)) :
     (F j.succ ⊓ E).Subquotient (F j.castSucc ⊓ E) →ₗ[R]
       (F i.succ ⊓ E).Subquotient (F i.castSucc ⊓ E) :=
   Subquotient.map (D) (by rw [← hm.primary_gap hs hlt hu]; exact QPainleve.primary_le_comap hs hj)

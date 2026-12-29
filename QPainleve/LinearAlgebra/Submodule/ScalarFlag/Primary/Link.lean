@@ -29,7 +29,7 @@ variable {n : ℕ} {c : Fin n → R} {F : Fin (n + 1) → Submodule R M}
 include hm hs
 
 variable {i j : Fin n} (hi : c i = μ) (hj : c j = μ) (hlt : i < j)
-    (hu : ∀ k, i < k → k < j → IsUnit (c k - μ))
+    (hu : ∀ k : Fin n, i < k → k < j → F k.succ ≠ F k.castSucc → IsUnit (c k - μ))
 
 include hi hj hlt hu
 
@@ -69,7 +69,8 @@ theorem primaryLink_naturality {N : Type*} [AddCommGroup N] [Module R N]
     {c' : Fin m → R} (hm' : Monotone G)
     (hs' : ∀ (k : Fin m) (x : N), x ∈ G k.succ → U x - c' k • x ∈ G k.castSucc)
     {i' j' : Fin m} (hi' : c' i' = μ) (hj' : c' j' = μ)
-    (hlt' : i' < j') (hu' : ∀ k, i' < k → k < j' → IsUnit (c' k - μ))
+    (hlt' : i' < j')
+    (hu' : ∀ k : Fin m, i' < k → k < j' → G k.succ ≠ G k.castSucc → IsUnit (c' k - μ))
     (f : M →ₗ[R] N) (hf : U.comp f = f.comp T)
     (hjs : F j.succ ⊓ E ≤ (G j'.succ ⊓ U.maxGenEigenspace μ).comap f)
     (his : F i.succ ⊓ E ≤ (G i'.succ ⊓ U.maxGenEigenspace μ).comap f)
