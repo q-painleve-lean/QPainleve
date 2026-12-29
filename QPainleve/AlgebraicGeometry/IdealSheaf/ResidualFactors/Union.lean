@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Union
+import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ResidualFactors
 import TauCeti.AlgebraicGeometry.IdealSheaf.Product
 
@@ -50,9 +50,9 @@ theorem not_le_residualFactors_castSucc (j : Fin m) :
 theorem eq_residualFactors_inf_succ (j : Fin m) :
     E j.castSucc = residualFactors E j.castSucc ⊓ E j.succ := by
   have := hi j.castSucc
-  have h := (hc j.succ).comap_subschemeι_of_not_le
-    (not_le_residualFactors_castSucc hc hm hi hinj j)
-  rw [← (hc j.succ).mul_eq_inf_of_comap h, residualFactors_castSucc]
+  rw [inf_eq_colon_mul _ _ (hc j.succ).locallyPrincipal,
+    colon_eq_self_of_not_le _ _ (not_le_residualFactors_castSucc hc hm hi hinj j),
+    residualFactors_castSucc]
   exact eq_colon_mul _ _ (hc _).locallyPrincipal (hm j.castSucc_lt_succ.le)
 
 end AlgebraicGeometry.Scheme.IdealSheafData

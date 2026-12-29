@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Basic
 import QPainleve.Algebra.BigOperators.Fin
+import QPainleve.AlgebraicGeometry.Chow.CartierTwist
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidualFactors.Projective
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Pairing
 import QPainleve.AlgebraicGeometry.LineBundle.EulerDegree
@@ -139,21 +140,23 @@ theorem eulerCharBelow_total_mul_exceptionalTail (L : LineBundleClass Y)
 /-- On a nonfinal factor the twisted degree is the difference of the
 two successive total intersections corrected by their residue degrees. -/
 theorem intersectionNumber_residual_castSucc_mul_exceptionalTail (L : LineBundleClass Y)
-    {i : Fin n} (j : Fin m) [(E j.castSucc).subscheme.IsProjectiveOver k]
-    (hd : topologicalKrullDim (E j.castSucc).subscheme ≤ 1) (hi : i ≤ σ j.castSucc) :
+    {i : Fin n} (j : Fin m) [(D j.castSucc).subscheme.IsProjectiveOver k]
+    (hd : topologicalKrullDim (D j.castSucc).subscheme ≤ 1) (hi : i ≤ σ j.castSucc) :
     intersectionNumber k (D j.castSucc).subschemeι (L * T.exceptionalTail i) =
       (Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.castSucc)) - δ j.castSucc) -
       (Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.succ)) - δ j.succ) := by
-  have hE := h.projective_succ k j
-  have hR := isProjectiveOver_residualFactors k E j.castSucc
-  have hs := h.eulerCharBelow_total_castSucc k ht (L * T.exceptionalTail i) j hd
-  rw [h.eulerCharBelow_total_mul_exceptionalTail k ht L _ hd hi,
-    h.eulerCharBelow_total_mul_exceptionalTail k ht L _
-      ((topologicalKrullDim_subscheme_le_of_le (h.mono j.castSucc_lt_succ.le)).trans hd)
-      (hi.trans (σ.monotone j.castSucc_lt_succ.le)),
-    h.eulerCharBelow_residual_eq_intersectionNumber_add k ht _ _
-      ((topologicalKrullDim_subscheme_le_of_le (le_residualFactors E j.castSucc)).trans hd)] at hs
-  lia
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have := T.toBase.isProper_over (Spec (.of k))
+  have hc := isEffectiveCartier_residualFactors h.cartier h.mono j.castSucc
+  have he := h.class_residual_castSucc j
+  have ha := Chow.classIntersectionNumber_sub_of_div_eq_inv_mk k hc hd he.symm L
+  have ht' := ht.intersectionNumber_mul_exceptionalTail_of_div k hc
+    (hd.trans_lt (by norm_num)) hi (hi.trans (σ.monotone j.castSucc_lt_succ.le))
+    (σ.strictMono j.castSucc_lt_succ).ne he 0
+  simp only [map_zero, toMul_zero, one_mul, Prod.snd_zero, Pi.zero_apply] at ht'
+  rw [intersectionNumber_def, pullback_mul, eulerDegree_mul_of_topologicalKrullDim_le_one k hd,
+    ← intersectionNumber_def, ← intersectionNumber_def, ← ha, ht']
+  ring
 
 /-- On the final factor the twisted degree is the last total intersection
 minus its residue degree. -/
@@ -174,22 +177,22 @@ twist concentrates that degree on the final factor. This applies to every
 nested choice of representatives, independently of the incidence of their
 irreducible components. -/
 theorem intersectionNumber_residual_mul_exceptionalTail (L : LineBundleClass Y)
-    [(E 0).subscheme.IsProjectiveOver k] (hd : topologicalKrullDim (E 0).subscheme ≤ 1)
     {i : Fin n} (hi : i ≤ σ 0) {c : ℤ}
     (ha : ∀ l, Chow.classIntersectionNumber k Y L
-      (T.exceptionalClass (σ l)) - δ l = c) (l : Fin (m + 1)) :
+      (T.exceptionalClass (σ l)) - δ l = c) (l : Fin (m + 1))
+    [hP : (D l).subscheme.IsProjectiveOver k] (hd : topologicalKrullDim (D l).subscheme ≤ 1) :
     intersectionNumber k (D l).subschemeι (L * T.exceptionalTail i) =
       if l = Fin.last m then c else 0 := by
-  have hE (j : Fin (m + 1)) : (E j).subscheme.IsProjectiveOver k :=
-    isProjectiveOver_subscheme_of_le k (h.mono (Fin.zero_le j))
+  revert hP hd
   induction l using Fin.lastCases with
   | last =>
-    rw [h.intersectionNumber_residual_last_mul_exceptionalTail k ht L
-      ((topologicalKrullDim_subscheme_le_of_le (h.mono (Fin.zero_le _))).trans hd)
+    intro hP hd
+    rw [residualFactors_last] at hP hd
+    rw [h.intersectionNumber_residual_last_mul_exceptionalTail k ht L hd
       (hi.trans (σ.monotone (Fin.zero_le _))), ha, ite_eq_left rfl]
   | cast j =>
-    rw [h.intersectionNumber_residual_castSucc_mul_exceptionalTail k ht L j
-      ((topologicalKrullDim_subscheme_le_of_le (h.mono (Fin.zero_le _))).trans hd)
+    intro hP hd
+    rw [h.intersectionNumber_residual_castSucc_mul_exceptionalTail k ht L j hd
       (hi.trans (σ.monotone (Fin.zero_le _))), ha, ha, sub_self, ite_eq_right j.castSucc_ne_last]
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag

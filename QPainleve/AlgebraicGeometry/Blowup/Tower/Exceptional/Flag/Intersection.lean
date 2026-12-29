@@ -7,9 +7,10 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Incidence
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ResidualFactors.Union
+import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Restriction
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Cartier
 import QPainleve.AlgebraicGeometry.LineBundle.EulerDegree
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective.Curve
+import QPainleve.AlgebraicGeometry.IdealSheaf.ProjectiveCurve
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 
 /-! # Intersections of the residual exceptional curves -/
@@ -82,7 +83,9 @@ theorem sup_residual_eq_top_of_gap {i j : Fin (m + 1)}
     D i ⊔ D j = ⊤ := by
   have he : i < j := by omega
   have hC := isEffectiveCartier_residualFactors h.cartier h.mono j
-  have := T.isProjectiveOver_subscheme k (D i) hi
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have := T.toBase.isProper_over (Spec (.of k))
+  have := isProjectiveOver_subscheme_of_topologicalKrullDim_le_one k (D i) hi
   have hc := h.isEffectiveCartier_comap_residual k ht he.ne
   have : RelativeDimensionLE 1 ((D i).subscheme ↘ Spec (.of k)) :=
     (relativeDimensionLE_iff_of_field _).mpr hi
@@ -99,7 +102,9 @@ theorem isIso_sup_residual_succ_iff (j : Fin m)
       ht.centreResidueDegree k (σ j.succ) = 1 := by
   have hs := j.castSucc_lt_succ
   have hC := isEffectiveCartier_residualFactors h.cartier h.mono j.succ
-  have := T.isProjectiveOver_subscheme k (D j.castSucc) hi
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have := T.toBase.isProper_over (Spec (.of k))
+  have := isProjectiveOver_subscheme_of_topologicalKrullDim_le_one k (D j.castSucc) hi
   have hc := h.isEffectiveCartier_comap_residual k ht hs.ne
   have : RelativeDimensionLE 1 ((D j.castSucc).subscheme ↘ Spec (.of k)) :=
     (relativeDimensionLE_iff_of_field _).mpr hi
@@ -107,5 +112,28 @@ theorem isIso_sup_residual_succ_iff (j : Fin m)
   rw [← hC.intersectionNumber_eq_one_iff_isIso_sup k hc,
     h.intersectionNumber_residual_of_lt k ht hi hs,
     Fin.val_castSucc, Fin.val_succ, ite_eq_left rfl, Nat.cast_eq_one]
+
+/-- For integral residuals each total divisor is the union of the current
+residual and the remaining tail. -/
+theorem residual_union (hi : ∀ i, IsIntegral (D i).subscheme) (j : Fin m) :
+    E j.castSucc = D j.castSucc ⊓ E j.succ :=
+  eq_residualFactors_inf_succ h.cartier h.mono hi (h.injective_residualFactors k ht) j
+
+/-- The current residual and the remaining tail meet at one reduced rational
+point exactly when the next selected centre is rational. -/
+theorem isIso_sup_residual_total_iff (hi : ∀ i, IsIntegral (D i).subscheme) (j : Fin m)
+    (hd : topologicalKrullDim (D j.castSucc).subscheme ≤ 1) :
+    IsIso (((D j.castSucc) ⊔ E j.succ).subscheme ↘ Spec (.of k)) ↔
+      ht.centreResidueDegree k (σ j.succ) = 1 := by
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have := T.toBase.isProper_over (Spec (.of k))
+  have := isProjectiveOver_subscheme_of_topologicalKrullDim_le_one k (D j.castSucc) hd
+  have hc := (h.cartier j.succ).comap_subschemeι_of_not_le
+    (not_le_residualFactors_castSucc h.cartier h.mono hi (h.injective_residualFactors k ht) j)
+  have : RelativeDimensionLE 1 ((D j.castSucc).subscheme ↘ Spec (.of k)) :=
+    (relativeDimensionLE_iff_of_field _).mpr hd
+  have := hc.isFinite_subschemeι_comp (f := (D j.castSucc).subscheme ↘ Spec (.of k))
+  rw [← (h.cartier j.succ).intersectionNumber_eq_one_iff_isIso_sup k hc,
+    h.intersectionNumber_residual_succ k ht _ hd, Nat.cast_eq_one]
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag

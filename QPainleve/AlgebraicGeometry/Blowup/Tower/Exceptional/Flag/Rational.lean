@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Euler
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective.Curve
+import QPainleve.AlgebraicGeometry.IdealSheaf.ProjectiveCurve
 import QPainleve.AlgebraicGeometry.Curves.GenusZero.Degree
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Incidence
 
@@ -58,7 +58,9 @@ theorem exists_iso_projectiveLine_iff_centreResidueDegree_eq_one (i : Fin (m + 1
   · rintro ⟨e, he⟩
     exact h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht i e
   intro hr
-  have := T.isProjectiveOver_subscheme k (D i) hd
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have := T.toBase.isProper_over (Spec (.of k))
+  have := isProjectiveOver_subscheme_of_topologicalKrullDim_le_one k (D i) hd
   have hχ := h.eulerCharBelow_residual_one k ht i hd
   rw [hr, Nat.cast_one] at hχ
   have : RelativeDimensionLE 1 ((D i).subscheme ↘ Spec (.of k)) :=

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Chain
-public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Dimension
+import QPainleve.AlgebraicGeometry.IdealSheaf.ProjectiveCurve
 
 /-! # Restriction of sections after the exceptional tail twist -/
 
@@ -40,7 +40,7 @@ theorem treeDegree_and_bijective_restriction_mul_exceptionalTail
     (hi : ∀ i, IsIntegral (D i).subscheme)
     (hr : ∀ i, ht.centreResidueDegree k (σ i) = 1)
     (hd : ∀ i, topologicalKrullDim (D i).subscheme ≤ 1)
-    [(E 0).subscheme.IsProjectiveOver k] {l : Fin n} (hl : l ≤ σ 0)
+    {l : Fin n} (hl : l ≤ σ 0)
     (L : LineBundleClass Y) {d : ℕ}
     (ha : ∀ i, Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ i)) = (d : ℤ) + 1)
     (N : InvertibleSheaf Y) (hN : LineBundleClass.mk N = L * T.exceptionalTail l)
@@ -49,12 +49,14 @@ theorem treeDegree_and_bijective_restriction_mul_exceptionalTail
       ∀ j, ∀ hij : i ≤ j, Function.Bijective (tensorRestrictionMap k N.obj (h.mono hij)) := by
   choose e he using fun i ↦
     (h.exists_iso_projectiveLine_iff_centreResidueDegree_eq_one k ht i (hd i)).mpr (hr i)
-  have hd₀ := (h.hasNonnegativeTreeDegree_trivial k ht e 0).topologicalKrullDim_subscheme
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have := T.toBase.isProper_over (Spec (.of k))
   have H (j) : Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j)) - δ j = d := by
     rw [ha, hr j, Nat.cast_one, add_sub_cancel_right]
   let r (j : Fin (m + 1)) := if j = Fin.last m then d else 0
   have hdeg (j) : intersectionNumber k (D j).subschemeι (LineBundleClass.mk N) = r j := by
-    rw [hN, h.intersectionNumber_residual_mul_exceptionalTail k ht L hd₀.le hl H]
+    have := isProjectiveOver_subscheme_of_topologicalKrullDim_le_one k (D j) (hd j)
+    rw [hN, h.intersectionNumber_residual_mul_exceptionalTail k ht L hl H j (hd j)]
     simp [r]
   constructor
   · simpa [r, Fin.le_last] using h.hasNonnegativeTreeDegree k ht e N r hdeg i

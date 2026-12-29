@@ -8,8 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Intersection
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Rational
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Restriction
-import QPainleve.AlgebraicGeometry.IntersectionNumber.Cartier
-import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 
 /-! # The chain of projective lines in an exceptional flag -/
 
@@ -41,22 +39,12 @@ component and the remaining tail, glued at one reduced rational point. -/
 theorem residual_union_and_isIso_sup (j : Fin m) :
     E j.castSucc = D j.castSucc ⊓ E j.succ ∧
       IsIso (((D j.castSucc) ⊔ E j.succ).subscheme ↘ Spec (.of k)) := by
-  have hp (i) : (D i).subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k (e i).inv
   have hi (i) : IsIntegral (D i).subscheme := .of_isIso (e i).hom
-  have hd (i) : topologicalKrullDim (D i).subscheme = 1 :=
-    (e i).hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.symm.trans
+  have hd : topologicalKrullDim (D j.castSucc).subscheme = 1 :=
+    (e j.castSucc).hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.symm.trans
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
-  have he := h.injective_residualFactors k ht
-  refine ⟨eq_residualFactors_inf_succ h.cartier h.mono hi he j, ?_⟩
-  have hc := (h.cartier j.succ).comap_subschemeι_of_not_le
-    (not_le_residualFactors_castSucc h.cartier h.mono hi he j)
-  have : RelativeDimensionLE 1 ((D j.castSucc).subscheme ↘ Spec (.of k)) :=
-    (relativeDimensionLE_iff_of_field _).mpr (hd _).le
-  have := hc.isFinite_subschemeι_comp (f := (D j.castSucc).subscheme ↘ Spec (.of k))
-  rw [← (h.cartier j.succ).intersectionNumber_eq_one_iff_isIso_sup k hc,
-    h.intersectionNumber_residual_succ k ht _ (hd _).le,
-    h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht _ (e j.succ), Nat.cast_one]
+  exact ⟨h.residual_union k ht hi j, (h.isIso_sup_residual_total_iff k ht hi j hd.le).mpr
+    (h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht _ (e j.succ))⟩
 
 /-- Every total divisor of the flag is a rational tree. A bundle with
 nonnegative component degrees has the corresponding sum on each tail. -/
