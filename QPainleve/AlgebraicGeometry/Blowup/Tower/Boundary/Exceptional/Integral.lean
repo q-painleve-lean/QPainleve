@@ -78,9 +78,7 @@ theorem exists_isExceptionalFlag_integral_alongBoundary [IsClosedImmersion i]
       ∀ j, IsRegular (residualFactors E j).subscheme ∧
         IsIntegral (residualFactors E j).subscheme ∧
         topologicalKrullDim (residualFactors E j).subscheme = 1 := by
-  let K (j) := (J j).val
-  obtain ⟨m, σ, hs⟩ := exists_orderEmbedding_fiber_Ici K a
-  obtain ⟨ha, hr⟩ := (σ.fiber_Ici_iff_mem_range K a).mp hs
+  obtain ⟨m, σ, ha, hr⟩ := exists_orderEmbedding_fiber_Ici (fun j ↦ (J j).val) a
   obtain ⟨E, hE, hcut, hreg⟩ :=
     (hasExceptionalComponents_alongBoundary J ht).exists_isExceptionalFlag σ (ha.symm ▸ hr)
   exact ⟨m, σ, E, ha, hr, hE, ha ▸ hcut, hreg⟩

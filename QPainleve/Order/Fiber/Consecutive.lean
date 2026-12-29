@@ -85,13 +85,11 @@ end OrderEmbedding
 
 namespace QPainleve
 
-/-- In a finite linear order one can list all occurrences of `J a` from `a` onwards,
-with no further occurrences between consecutive entries or after the last entry. -/
+/-- Enumerate exactly the fibre of `J a` from `a` onwards, in increasing order. -/
 theorem exists_orderEmbedding_fiber_Ici {ι α : Type*} [LinearOrder ι] [Finite ι]
     (J : ι → α) (a : ι) :
-    ∃ (m : ℕ) (σ : Fin (m + 1) ↪o ι), σ 0 = a ∧ (∀ j, J (σ j) = J a) ∧
-      (∀ j : Fin m, ∀ b, σ j.castSucc < b → b < σ j.succ → J b ≠ J a) ∧
-      (∀ b, σ (Fin.last m) < b → J b ≠ J a) := by
+    ∃ (m : ℕ) (σ : Fin (m + 1) ↪o ι), σ 0 = a ∧
+      ∀ b, b ∈ Set.range σ ↔ a ≤ b ∧ J b = J a := by
   classical
   let := Fintype.ofFinite ι
   let s := Finset.univ.filter fun b ↦ a ≤ b ∧ J b = J a
@@ -102,7 +100,7 @@ theorem exists_orderEmbedding_fiber_Ici {ι α : Type*} [LinearOrder ι] [Finite
     rw [Finset.range_orderEmbOfFin]
     simp [s]
   obtain ⟨j, hj⟩ := (hr a).mpr ⟨le_rfl, rfl⟩
-  refine ⟨m, σ, (σ.fiber_Ici_iff_mem_range J a).mpr ⟨?_, hr⟩⟩
+  refine ⟨m, σ, ?_, hr⟩
   exact le_antisymm ((σ.monotone (Fin.zero_le j)).trans hj.le) ((hr _).mp ⟨0, rfl⟩).1
 
 end QPainleve
