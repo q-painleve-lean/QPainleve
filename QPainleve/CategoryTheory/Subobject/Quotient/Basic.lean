@@ -7,7 +7,6 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.Exact
 public import TauCeti.CategoryTheory.Subobject.Limits
-import TauCeti.Algebra.Homology.ShortComplex.Exact
 
 /-!
 # Functorial comparison of kernels and quotients
@@ -99,20 +98,7 @@ variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D] {M : 
 
 section
 
-variable {X Y Z : C}
-
-/-- Postcomposition preserves the kernel of an epimorphism precisely
-when the second morphism is monic. -/
-theorem Limits.kernelSubobject_comp_eq_iff_of_epi (p : X ⟶ Y) [Epi p] (i : Y ⟶ Z) :
-    kernelSubobject (p ≫ i) = kernelSubobject p ↔ Mono i := by
-  refine ⟨fun h ↦ ?_, fun _ ↦ kernelSubobject_comp_mono _ _⟩
-  let S := ShortComplex.mk (kernelSubobject p).arrow p (kernelSubobject_arrow_comp p)
-  have hS : S.Exact := exact_kernelSubobject_arrow p
-  have : Epi S.g := show Epi p by infer_instance
-  apply hS.mono_of_exact_comp i (by rw [← Category.assoc, S.zero, zero_comp])
-  rw [ShortComplex.exact_iff_image_eq_kernel]
-  change imageSubobject (kernelSubobject p).arrow = kernelSubobject (p ≫ i)
-  rw [imageSubobject_mono, Subobject.mk_arrow, h]
+variable {X Y : C}
 
 /-- Preserving just the cokernel of the kernel inclusion suffices to
 preserve an epimorphism and exactness at its source. -/
@@ -129,12 +115,6 @@ theorem Functor.imageSubobject_map_kernelSubobject_and_epi_map_of_epi (F : C ⥤
   have hm := CokernelCofork.mapIsColimit _ he.gIsCokernel F
   exact ⟨((S.map F).exact_iff_image_eq_kernel).mp ((S.map F).exact_of_g_is_cokernel hm),
     epi_of_isColimit_cofork hm⟩
-
-/-- Factoring a map through its image leaves its kernel subobject unchanged. -/
-@[simp] theorem Limits.kernelSubobject_abelian_factorThruImage (a : X ⟶ Y) :
-    kernelSubobject (Abelian.factorThruImage a) = kernelSubobject a := by
-  simpa only [Abelian.image.fac] using
-    (kernelSubobject_comp_mono (Abelian.factorThruImage a) (Abelian.image.ι a)).symm
 
 /-- A right exact functor carries the kernel onto the new kernel
 precisely when it keeps the image inclusion monic. -/

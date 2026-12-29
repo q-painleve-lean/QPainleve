@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Flat.Pullback
-import QPainleve.CategoryTheory.Subobject.Quotient.Basic
+import QPainleve.CategoryTheory.Subobject.Exact
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 import TauCeti.RingTheory.Flat.Extensions
 
