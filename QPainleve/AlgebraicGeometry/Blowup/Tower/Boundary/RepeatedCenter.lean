@@ -39,16 +39,14 @@ open QPainleve
 variable {D X Y : Scheme.{u}} {i : D ⟶ X} {n : ℕ}
 
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
-    [IsIntegral X] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] [IsClosedImmersion i]
+    [IsIntegral X] [IsClosedImmersion i]
     (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier})
-    (hJ : ∀ j, ∃ p : D, IsClosed ({p} : Set D) ∧ (J j).val = (D.fromSpecResidueField p).ker)
-
-include hJ
 
 /-- Two consecutive occurrences of a centre give an internal regular integral
 curve in the difference class. Its self-intersection is the minus twice
 the degree of the original closed point on the boundary. -/
 theorem exists_internal_curve_of_consecutive_center
+    (ht : IsRegularPointTower X (alongBoundary i J).2.toTower)
     {p : D} {a b : Fin n} (ha : (J a).val = (D.fromSpecResidueField p).ker)
     (hab : a < b) (heq : (J a).val = (J b).val)
     (hn : ∀ c, a < c → c < b → (J c).val ≠ (J a).val) :
@@ -68,7 +66,6 @@ theorem exists_internal_curve_of_consecutive_center
   let T := M.2.toTower
   let : M.1.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
   let : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
-  have ht := (isClosedPointTower_alongBoundary i J hJ).isRegularPointTower f
   obtain ⟨C, hC, hreg, hint, hdim, hrest, hclass⟩ :=
     hasBoundaryCurve_iff.mp ((hasExceptionalComponents_alongBoundary J ht).consecutive
       a b hab heq.symm hn)
@@ -82,7 +79,10 @@ theorem exists_internal_curve_of_consecutive_center
       centreResidueDegree_alongBoundary k J ht b (heq.symm.trans ha)]
     ring
 
-variable [IsAlgClosed k]
+variable [IsAlgClosed k] [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
+    (hJ : ∀ j, ∃ p : D, IsClosed ({p} : Set D) ∧ (J j).val = (D.fromSpecResidueField p).ker)
+
+include hJ
 
 /-- A repeated reduced point among the Cartier centers on a fixed boundary produces a
 regular integral curve of self-intersection `-2` disjoint from the final boundary.
@@ -107,8 +107,9 @@ theorem exists_internal_minus_two_curve_of_repeated_center
   have hn : ∀ j, a < j → j < c → (J j).val ≠ (J a).val :=
     fun j hj hj' h ↦ hj'.not_ge (hmin j (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩) hj)
   obtain ⟨p, hp, ha⟩ := hJ a
+  have ht := (isClosedPointTower_alongBoundary i J hJ).isRegularPointTower (X ↘ Spec (.of k))
   obtain ⟨C, hC, hreg, hint, hdim, hdis, _, hsq⟩ :=
-    exists_internal_curve_of_consecutive_center (i := i) k J hJ ha hac hc.symm hn
+    exists_internal_curve_of_consecutive_center (i := i) k J ht ha hac hc.symm hn
   exact ⟨C, hC, hreg, hint, hdim, hdis, by
     rwa [(i ≫ X ↘ Spec (.of k)).residueDegree_eq_one_of_isClosed hp, Nat.cast_one, mul_one] at hsq⟩
 

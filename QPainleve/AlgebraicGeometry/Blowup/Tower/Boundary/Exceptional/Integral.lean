@@ -59,10 +59,7 @@ theorem WithBoundary.HasExceptionalComponents.exists_isExceptionalFlag
   refine ⟨E, hE, fun j ↦ ?_, ?_⟩
   · rw [← prod_Ici_residualFactors hE.mono (fun l ↦ (hE.cartier l.succ).locallyPrincipal),
       hres, comap_prod]
-    rw [Finset.prod_eq_single_of_mem (Fin.last m) (Finset.mem_Ici.mpr (Fin.le_last j))]
-    · simp [hcut, K]
-    · intro l _ hl
-      simp [hcut, K, hl]
+    simp only [hcut, K, ← one_eq_top, Finset.prod_ite_eq', Finset.mem_Ici, Fin.le_last, ite_true]
   · rw [hres]
     exact fun j ↦ ⟨hreg j, hint j, hd j⟩
 

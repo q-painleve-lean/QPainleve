@@ -36,8 +36,10 @@ theorem strictMono_of_nonempty_residualFactors
 ideal only at the last index, an integral residual at `i` stays
 integral after moving the other endpoint to `j` exactly for consecutive indices. -/
 theorem isIntegral_colon_iff_of_residualFactors {i j : Fin (m + 1)}
-    (hij : i < j) (hI : (E i).IsEffectiveCartier) (hJ : (E j).IsEffectiveCartier)
-    (hS : (E ⟨i.val + 1, by omega⟩).IsEffectiveCartier)
+    (hij : i < j) (hI : (E i).IsEffectiveCartier)
+    (hJ : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧ ∃ a : Γ(X, U), (E j).ideal U = Ideal.span {a})
+    (hS : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧
+      ∃ a : Γ(X, U), (E ⟨i.val + 1, by omega⟩).ideal U = Ideal.span {a})
     (hiS : E i ≤ E ⟨i.val + 1, by omega⟩)
     (hSj : E ⟨i.val + 1, by omega⟩ ≤ E j)
     (he : E ⟨i.val + 1, by omega⟩ = E j → (⟨i.val + 1, by omega⟩ : Fin (m + 1)) = j)
@@ -47,9 +49,8 @@ theorem isIntegral_colon_iff_of_residualFactors {i j : Fin (m + 1)}
   | last => exact (hij.not_ge (Fin.le_last _)).elim
   | cast a =>
     rw [residualFactors_castSucc] at hi
-    change (E a.succ).IsEffectiveCartier at hS
     have H : E a.succ = E j ↔ a.succ = j := ⟨he, congrArg E⟩
-    rw [hI.isIntegral_colon_iff_eq hS.locallyPrincipal hJ.locallyPrincipal hiS hSj,
+    rw [hI.isIntegral_colon_iff_eq (J := E a.succ) hS hJ hiS hSj,
       H, Fin.ext_iff, Fin.val_succ, Fin.val_castSucc]
 
 include hc hs in
@@ -67,7 +68,8 @@ theorem isIntegral_residualFactors_comp_iff (σ : Fin (n + 1) ↪o Fin (m + 1))
         (σ j.castSucc).val + 1 = (σ j.succ).val := by
     rw [residualFactors_castSucc]
     have hlt := σ.strictMono j.castSucc_lt_succ
-    exact isIntegral_colon_iff_of_residualFactors hlt (hc _) (hc _) (hc _)
+    exact isIntegral_colon_iff_of_residualFactors hlt (hc _)
+      (hc _).locallyPrincipal (hc _).locallyPrincipal
       (hs.monotone (Nat.le_succ _)) (hs.monotone (Nat.succ_le_of_lt hlt))
       (fun h ↦ hs.injective h) (hi j)
   have hl : IsIntegral (residualFactors (E ∘ σ) (Fin.last n)).subscheme ↔

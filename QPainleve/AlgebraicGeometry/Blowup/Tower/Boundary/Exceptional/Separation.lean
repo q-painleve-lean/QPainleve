@@ -7,8 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Transform
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Regular
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
+import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-! # Persistence and separation at a boundary blowup -/
 
@@ -41,13 +40,13 @@ theorem HasBoundaryCurve.snoc_of_notMem {K : D.IdealSheafData}
     let I := J.map T.boundaryι
     HasBoundaryCurve (T.snoc J hpC).boundaryι K (pullback I.blowupToBase A) := by
   obtain ⟨C, hC, hreg, hint, hdim, hr, hc⟩ := hasBoundaryCurve_iff.mp h
-  obtain ⟨C', hC', hreg', hint', hdim', hr', hc'⟩ :=
+  obtain ⟨hC', hreg', hint', hdim', hr', hc'⟩ :=
     T.exists_strictTransform_curve hp hpC hd hC hdim
   have hord : C.stalkOrder (T.boundaryι p) = 0 := by
     apply (C.stalkOrder_eq_zero_iff _).mpr
     rwa [← hr, support_comap, Closeds.coe_preimage, Set.mem_preimage] at hn
   apply hasBoundaryCurve_iff.mpr
-  exact ⟨C', hC', hreg', hint', hdim', by simpa [hord, hr] using hr',
+  exact ⟨_, hC', hreg', hint', hdim', by simpa [hord, hr] using hr',
     by simpa [hord, hc] using hc'⟩
 
 /-- A second blowup at the single reduced point of intersection with the
@@ -59,7 +58,7 @@ theorem HasBoundaryCurve.snoc_self
     HasBoundaryCurve (T.snoc J hpC).boundaryι ⊤
       (pullback I.blowupToBase A / I.blowupExceptionalClass) := by
   obtain ⟨C, hC, hreg, hint, hdim, hr, hc⟩ := hasBoundaryCurve_iff.mp h
-  obtain ⟨C', hC', hreg', hint', hdim', hr', hc'⟩ :=
+  obtain ⟨hC', hreg', hint', hdim', hr', hc'⟩ :=
     T.exists_strictTransform_curve hp hpC hd hC hdim
   have hord : C.stalkOrder (T.boundaryι p) = 1 := by
     apply hC.stalkOrder_eq_one_of_isRegular
@@ -68,7 +67,7 @@ theorem HasBoundaryCurve.snoc_self
     rw [support_comap] at hmem
     exact hmem
   apply hasBoundaryCurve_iff.mpr
-  refine ⟨C', hC', hreg', hint', hdim', ?_, by simpa [hord, hc, div_eq_mul_inv] using hc'⟩
+  refine ⟨_, hC', hreg', hint', hdim', ?_, by simpa [hord, hc, div_eq_mul_inv] using hc'⟩
   apply hpC.mul_left_cancel
   simpa [hord, hr, mul_comm] using hr'
 

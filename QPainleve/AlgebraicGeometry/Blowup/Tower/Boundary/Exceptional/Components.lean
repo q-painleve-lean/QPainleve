@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Separation
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-! # The exceptional components over repeated boundary centres
@@ -103,42 +102,32 @@ theorem hasExceptionalComponents_alongBoundary [IsClosedImmersion i] [IsNoetheri
     (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier})
     (ht : IsRegularPointTower X (alongBoundary i J).2.toTower) :
     (alongBoundary i J).2.HasExceptionalComponents (fun j ↦ (J j).val) := by
-  have hJ : ∀ j, ∃ p : D, IsClosed ({p} : Set D) ∧
-      (J j).val = (D.fromSpecResidueField p).ker := by
-    induction n with
-    | zero => exact fun j ↦ j.elim0
-    | succ n ih =>
-      let T := (alongBoundary i (fun j ↦ J j.castSucc)).2
-      rw [alongBoundary_succ, WithBoundary.toTower_snoc, IsRegularPointTower.snoc_iff] at ht
-      obtain ⟨hT, q, hq, _, _, he⟩ := ht
-      refine Fin.lastCases ?_ (ih (fun j ↦ J j.castSucc) hT)
-      rw [← Scheme.ker_fromSpecResidueField_eq_vanishingIdeal] at he
-      have hm : q ∈ (((J (Fin.last n)).val.map T.boundaryι).support : Set _) := by
-        rw [he, Scheme.support_ker_fromSpecResidueField_of_isClosed hq]
-        exact Set.mem_singleton _
-      rw [support_map_of_isClosedImmersion] at hm
-      obtain ⟨p, _, rfl⟩ := hm
-      refine ⟨p, (Set.ext_iff.mp T.boundaryι.isClosedEmbedding.preimage_closedPoints p).mp hq, ?_⟩
-      rw [← comap_map_of_isClosedImmersion_comp (J (Fin.last n)).val T.boundaryι,
-        he, ← T.boundaryι.map_ker_fromSpecResidueField, comap_map_of_isClosedImmersion_comp]
+  suffices (∀ j, ∃ p : D, IsClosed ({p} : Set D) ∧
+      (J j).val = (D.fromSpecResidueField p).ker) ∧
+      (alongBoundary i J).2.HasExceptionalComponents (fun j ↦ (J j).val) from this.2
   induction n with
-  | zero => exact ⟨fun a ↦ a.elim0, fun a ↦ a.elim0⟩
+  | zero => exact ⟨fun j ↦ j.elim0, fun a ↦ a.elim0, fun a ↦ a.elim0⟩
   | succ n ih =>
     let T := (alongBoundary i (fun j ↦ J j.castSucc)).2
-    obtain ⟨p, hp, he⟩ := hJ (Fin.last n)
-    have hpC := he ▸ (J (Fin.last n)).property
-    have hl : J (Fin.last n) = ⟨(D.fromSpecResidueField p).ker, hpC⟩ := Subtype.ext he
-    rw [alongBoundary_succ, hl] at ht ⊢
-    rw [WithBoundary.toTower_snoc, IsRegularPointTower.snoc_iff] at ht
-    obtain ⟨hT, q, _, hreg, hdim, hq⟩ := ht
-    have eq : T.boundaryι p = q := by
-      rw [← Scheme.ker_fromSpecResidueField_inj, ← T.boundaryι.map_ker_fromSpecResidueField,
-        Scheme.ker_fromSpecResidueField_eq_vanishingIdeal q]
-      exact hq
-    subst q
+    rw [alongBoundary_succ, WithBoundary.toTower_snoc, IsRegularPointTower.snoc_iff] at ht
+    obtain ⟨hT, q, hq, hreg, hdim, he⟩ := ht
+    obtain ⟨hJ, h⟩ := ih (fun j ↦ J j.castSucc) hT
+    rw [← Scheme.ker_fromSpecResidueField_eq_vanishingIdeal] at he
+    have hm : q ∈ (((J (Fin.last n)).val.map T.boundaryι).support : Set _) := by
+      rw [he, Scheme.support_ker_fromSpecResidueField_of_isClosed hq]
+      exact Set.mem_singleton _
+    rw [support_map_of_isClosedImmersion] at hm
+    obtain ⟨p, _, rfl⟩ := hm
+    have hp := (Set.ext_iff.mp T.boundaryι.isClosedEmbedding.preimage_closedPoints p).mp hq
+    have hj : (J (Fin.last n)).val = (D.fromSpecResidueField p).ker := by
+      rw [← comap_map_of_isClosedImmersion_comp (J (Fin.last n)).val T.boundaryι,
+        he, ← T.boundaryι.map_ker_fromSpecResidueField, comap_map_of_isClosedImmersion_comp]
+    refine ⟨Fin.lastCases ⟨p, hp, hj⟩ hJ, ?_⟩
+    have hpC := hj ▸ (J (Fin.last n)).property
+    have hl : J (Fin.last n) = ⟨(D.fromSpecResidueField p).ker, hpC⟩ := Subtype.ext hj
+    rw [alongBoundary_succ, hl]
     have : IsNoetherian (alongBoundary i (fun j ↦ J j.castSucc)).1 := T.toTower.isNoetherian
     have : IsIntegral (alongBoundary i (fun j ↦ J j.castSucc)).1 := hT.isIntegral
-    exact (ih (fun j ↦ J j.castSucc) hT (fun j ↦ hJ j.castSucc)).snoc
-      (fun j ↦ hJ j.castSucc) hp hpC hdim he
+    exact h.snoc hJ hp hpC hdim hj
 
 end TauCeti.AlgebraicGeometry.BlowupTower

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
-import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind
+import TauCeti.AlgebraicGeometry.Blowup.Point.ExceptionalCurve
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.RegularCurve
@@ -78,7 +78,8 @@ theorem WithBoundary.exists_strictTransform_curve [IsIntegral Y] [IsNoetherian Y
     let J := (D.fromSpecResidueField p).ker
     let I := J.map T.boundaryι
     let m := (C.stalkOrder (T.boundaryι p)).toNat
-    ∃ (C' : I.blowup.IdealSheafData) (hC' : C'.IsEffectiveCartier),
+    let C' := (I.blowupMap C.subschemeι).ker
+    ∃ hC' : C'.IsEffectiveCartier,
       IsRegular C'.subscheme ∧ IsIntegral C'.subscheme ∧
       topologicalKrullDim C'.subscheme = 1 ∧
       C'.comap (T.snoc J hpC).boundaryι * J ^ m = C.comap T.boundaryι ∧
@@ -102,10 +103,11 @@ theorem WithBoundary.exists_strictTransform_curve [IsIntegral Y] [IsNoetherian Y
     exact ⟨hC.strictTransform_pointBlowup hp' hd,
       hC.toLineBundleClass_strictTransform_pointBlowup hp' hd⟩
   obtain ⟨hC', hclass⟩ := hs
-  refine ⟨_, hC', IsRegular.of_isOpenImmersion e.hom, IsIntegral.of_isIso e.inv,
+  refine ⟨hC', IsRegular.of_isOpenImmersion e.hom, IsIntegral.of_isIso e.inv,
     e.hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.trans hdim, ?_, hclass⟩
-  have he := (hC.comap_blowupToBase_eq_pow_mul_ker_blowupMap_of_isClosed hp').trans (mul_comm _ _)
-  rw [← Y.ker_fromSpecResidueField_eq_vanishingIdeal, ← hI] at he
+  have he := (hC.comap_blowupToBase_ker_fromSpecResidueField_eq_pow_mul_ker_blowupMap hp').trans
+    (mul_comm _ _)
+  rw [← hI] at he
   have hre := congrArg (fun F ↦ F.comap (T.snoc J hpC).boundaryι) he.symm
   simp only [comap_mul, comap_pow] at hre
   rw [T.comap_exceptional_boundaryι_snoc J hpC, ← comap_comp,
