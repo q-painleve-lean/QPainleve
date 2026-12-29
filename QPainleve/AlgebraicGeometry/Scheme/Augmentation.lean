@@ -38,10 +38,14 @@ def specSplitEpiEquiv : (A →ₐ[R] R) ≃ SplitEpi (Spec.algebraMap R A) :=
     (specSplitEpiEquiv R A).symm f.specSplitEpi = f := by
   rw [← specSplitEpiEquiv_apply, Equiv.symm_apply_apply]
 
+@[simp] theorem specSplitEpiEquiv_symm_apply_specSplitEpi (s : SplitEpi (Spec.algebraMap R A)) :
+    ((specSplitEpiEquiv R A).symm s).specSplitEpi = s := by
+  rw [← specSplitEpiEquiv_apply, Equiv.apply_symm_apply]
+
 @[simp] theorem specSplitEpiEquiv_symm_apply_coe (s : SplitEpi (Spec.algebraMap R A)) :
     ((specSplitEpiEquiv R A).symm s : A →+* R) = (Spec.preimage s.section_).hom := by
-  have h := (specSplitEpiEquiv R A).apply_symm_apply s
-  rw [specSplitEpiEquiv_apply, SplitEpi.ext_iff, specSplitEpi_section] at h
+  have h := specSplitEpiEquiv_symm_apply_specSplitEpi R A s
+  rw [SplitEpi.ext_iff, specSplitEpi_section] at h
   rw [← h, Spec.preimage_map, CommRingCat.hom_ofHom]
 
 @[simp] theorem specSplitEpiEquiv_symm_apply_apply (s : SplitEpi (Spec.algebraMap R A))
