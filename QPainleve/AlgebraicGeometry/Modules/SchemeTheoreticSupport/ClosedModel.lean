@@ -28,15 +28,11 @@ theorem isFinite_annihilator_pullback_comp_of_iso_pushforward
     {N : Z.Modules} (e : M ≅ (pushforward i).obj N)
     (hP : ∀ U : Y.affineOpens, Module.Finite Γ(Y, U) Γ((pullback p).obj M, U)) :
     IsFinite ((((pullback p).obj M).annihilator hP).subschemeι ≫ q) := by
-  let a : (pullback i).obj M ≅ N :=
-    (pullback i).mapIso e ≪≫ asIso ((pullbackPushforwardAdjunction i).counit.app N)
-  have : N.IsQuasicoherent :=
-    (_root_.SheafOfModules.isQuasicoherent Z.ringCatSheaf).prop_of_iso a inferInstance
   let j := Limits.pullback.snd i p
   have K := IsPullback.of_hasPullback i p
   have : IsFinite (j ≫ q) :=
     MorphismProperty.of_isPullback (P := @IsFinite) (K.paste_vert H) inferInstance
-  obtain ⟨a⟩ := M.nonempty_iso_pushforward_of_isPullback K e
+  obtain ⟨a⟩ := M.nonempty_iso_pushforward_of_isPullback_of_isClosedImmersion K e
   obtain ⟨l, hl, he⟩ := ((pullback p).obj M).exists_isClosedImmersion_annihilator hP j a
   rw [← he, Category.assoc]
   infer_instance

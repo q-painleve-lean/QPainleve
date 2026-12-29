@@ -47,16 +47,13 @@ theorem graphLineProperty_pullback_iff_of_iso_pushforward
     {N : Z.Modules} (e : M.of ≅ (pushforward i).obj N) :
     q.graphLineProperty ((pullback p).core.obj M) ↔
       SheafOfModules.isInvertible T ((pullback g).obj ((pushforward f).obj M.of)) := by
-  let a : (pullback i).obj M.of ≅ N :=
-    (pullback i).mapIso e ≪≫ asIso ((pullbackPushforwardAdjunction i).counit.app N)
-  have : N.IsQuasicoherent :=
-    (_root_.SheafOfModules.isQuasicoherent Z.ringCatSheaf).prop_of_iso a inferInstance
   let j := Limits.pullback.snd i p
   have K := IsPullback.of_hasPullback i p
   have : IsAffineHom (j ≫ q) :=
     MorphismProperty.of_isPullback (P := @IsAffineHom) (K.paste_vert H) inferInstance
+  have := M.of.isQuasicoherent_of_iso_pushforward e
   have := isIso_pushforwardBaseChange_app_of_iso_pushforward H i e
-  obtain ⟨a⟩ := M.of.nonempty_iso_pushforward_of_isPullback K e
+  obtain ⟨a⟩ := M.of.nonempty_iso_pushforward_of_isPullback_of_isClosedImmersion K e
   refine (q.graphLineProperty_iff_of_iso_pushforward _ j a).trans ?_
   exact (SheafOfModules.isInvertible T).prop_iff_of_iso
     (asIso ((pushforwardBaseChange H.toCommSq).app M.of)).symm

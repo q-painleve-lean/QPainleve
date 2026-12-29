@@ -31,6 +31,14 @@ instance isIso_unit_app_subschemeι_annihilator :
   intro U
   rw [IdealSheafData.ker_subschemeι, annihilator_ideal]
 
+/-- A closed model of a quasi-coherent module is itself quasi-coherent. -/
+theorem isQuasicoherent_of_iso_pushforward {i : Z ⟶ X}
+    [IsClosedImmersion i] {N : Z.Modules} (e : M ≅ (pushforward i).obj N) :
+    N.IsQuasicoherent := by
+  let a : (pullback i).obj M ≅ N :=
+    (pullback i).mapIso e ≪≫ asIso ((pullbackPushforwardAdjunction i).counit.app N)
+  exact (_root_.SheafOfModules.isQuasicoherent Z.ringCatSheaf).prop_of_iso a inferInstance
+
 /-- Every closed model of a module contains its annihilator subscheme
 as a closed subscheme. -/
 theorem exists_isClosedImmersion_annihilator (i : Z ⟶ X)
