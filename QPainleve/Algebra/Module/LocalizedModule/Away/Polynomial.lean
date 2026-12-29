@@ -6,10 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Polynomial.Module.AEval
-public import Mathlib.Algebra.Module.LocalizedModule.Away
-public import Mathlib.Algebra.Module.LocalizedModule.Submodule
+public import QPainleve.Algebra.Module.LocalizedModule.Away.Submodule
 import TauCeti.Algebra.Module.LocalizedModule.Map
-import TauCeti.Algebra.Module.LocalizedModule.Submodule
 
 /-! # Localizing a polynomial evaluation module at the variable -/
 
@@ -32,25 +30,20 @@ theorem IsLocalizedModule.away_X_iff_of_aeval (r : R) {s : End K M} {t : End K N
     IsLocalizedModule.Away X f ↔ IsLocalizedModule.Away r g := by
   have he := IsLocalizedModule.iff_of_bijective_semilinearMap (.powers X) f g
     (AEval'.ofSymmSemilinear r hs) (AEval'.ofSymmSemilinear r ht)
-    (AEval'.of s).symm.bijective (AEval'.of t).symm.bijective
-    (fun x ↦ congrArg (AEval'.of t).symm (h ((AEval'.of s).symm x)))
+    (AEval'.ofSymmSemilinear_bijective r hs) (AEval'.ofSymmSemilinear_bijective r ht)
+    (fun x ↦ by
+      rw [AEval'.ofSymmSemilinear_apply, AEval'.ofSymmSemilinear_apply]
+      exact congrArg (AEval'.of t).symm (h ((AEval'.of s).symm x)))
   rw [Submonoid.map_powers, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, aeval_X] at he
   exact he
 
 /-- Membership of an original element in the localization of a polynomial
 submodule is eventual membership under iteration of the endomorphism. -/
-theorem Module.AEval'.mem_localized₀_iff {K M N : Type*} [CommSemiring K]
+theorem LinearMap.mem_localized₀_iff_of_aeval {K M N : Type*} [CommSemiring K]
     [AddCommMonoid M] [Module K M] [AddCommMonoid N] [Module K[X] N] {s : End K M}
     (f : AEval' s →ₗ[K[X]] N) [IsLocalizedModule.Away X f]
     (P : Submodule K[X] (AEval' s)) (x : M) :
     f (AEval'.of s x) ∈ P.localized₀ (.powers X) f ↔
       ∃ n : ℕ, AEval'.of s ((s ^ n) x) ∈ P := by
-  rw [← IsLocalizedModule.mk'_one (.powers X) f, Submodule.mk'_mem_localized₀_iff]
-  constructor
-  · rintro ⟨⟨p, n, rfl⟩, h⟩
-    simp only [AEval'.X_pow_smul_of] at h
-    exact ⟨n, h⟩
-  · rintro ⟨n, h⟩
-    refine ⟨⟨X ^ n, n, rfl⟩, ?_⟩
-    simp only [AEval'.X_pow_smul_of]
-    exact h
+  rw [f.mem_localized₀_iff_of_away]
+  simp only [AEval'.X_pow_smul_of, Module.End.smul_def]

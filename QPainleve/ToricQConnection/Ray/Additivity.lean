@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.RayLocalization
+public import QPainleve.ToricQConnection.Ray.Localization
 import TauCeti.Algebra.Module.SnakeLemma
 
 /-!

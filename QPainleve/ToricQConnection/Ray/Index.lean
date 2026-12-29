@@ -97,8 +97,11 @@ theorem finiteEdges_iff :
       Module.Finite K (D.vertex i.castSucc ⧸ range (D.edge i)) := Iff.rfl
 
 /-- The endomorphism of the base obtained by going once around the ray. -/
-@[expose] noncomputable def circuitMap : End K (D.vertex 0) :=
+noncomputable def circuitMap : End K (D.vertex 0) :=
   compFin (fun i ↦ ↥(D.vertex i)) D.edge ∘ₗ D.close.toLinearMap
+
+theorem circuitMap_def :
+    D.circuitMap = compFin (fun i ↦ ↥(D.vertex i)) D.edge ∘ₗ D.close.toLinearMap := by rfl
 
 /-- The circuit acts by the normal parameter at the base. -/
 theorem circuitMap_eq_lsmul :
@@ -117,7 +120,7 @@ theorem finite_and_multiplicity_eq_neg_index (hf : D.FiniteEdges) :
   have : Module.Finite K (ker D.close.toLinearMap) := by
     rw [ker_eq_bot.mpr D.close.injective]
     infer_instance
-  unfold circuitMap
+  rw [circuitMap_def]
   refine ⟨Module.Finite.ker_comp _ _, ?_, ?_⟩
   · rw [range_comp_of_range_eq_top _ (range_eq_top.mpr D.close.surjective)]
     exact hc

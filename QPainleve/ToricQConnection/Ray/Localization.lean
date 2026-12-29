@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.RayIndex
+public import QPainleve.ToricQConnection.Ray.Index
 import Mathlib.Algebra.Module.LocalizedModule.Exact
 public import QPainleve.Algebra.Module.LocalizedModule.Away.Polynomial
 
@@ -51,9 +51,14 @@ theorem toTorus_comp_circuitMap :
   exact map_smul A.restriction A.parameter x
 
 /-- The restriction map over the polynomial ring in the normal parameter. -/
-@[expose] noncomputable def polynomialRestriction :
+noncomputable def polynomialRestriction :
     AEval' A.circuitMap →ₗ[Polynomial K] AEval' A.torusParameter :=
-  AEval'.map A.toTorus A.toTorus_comp_circuitMap
+  A.toTorus.mapAEval A.toTorus_comp_circuitMap
+
+@[simp] theorem polynomialRestriction_apply_of (x : A.vertex 0) :
+    A.polynomialRestriction (AEval'.of A.circuitMap x) =
+      AEval'.of A.torusParameter (A.toTorus x) :=
+  A.toTorus.mapAEval_apply_of A.toTorus_comp_circuitMap x
 
 /-- Inverting the variable in the polynomial module of the circuit gives
 the torus, regardless of the choice of parameter algebra. -/
@@ -66,7 +71,7 @@ instance isLocalizedModule_polynomialRestriction :
   exact (IsLocalizedModule.away_X_iff_of_aeval A.parameter A.circuitMap_eq_lsmul
     (show A.torusParameter = Algebra.lsmul K K V A.parameter from rfl)
     A.polynomialRestriction A.restriction (fun x ↦ by
-      rw [polynomialRestriction, AEval'.map_apply_of, toTorus_apply])).mpr A.localized
+      rw [polynomialRestriction_apply_of, toTorus_apply])).mpr A.localized
 
 variable (B : LocalizedRay K S W) (f : A.vertex 0 →ₗ[K] B.vertex 0)
     (hf : f ∘ₗ A.circuitMap = B.circuitMap ∘ₗ f)
@@ -74,7 +79,7 @@ variable (B : LocalizedRay K S W) (f : A.vertex 0 →ₗ[K] B.vertex 0)
 private noncomputable def localizedMap :
     AEval' A.torusParameter →ₗ[Polynomial K] AEval' B.torusParameter :=
   IsLocalizedModule.map (.powers Polynomial.X) A.polynomialRestriction B.polynomialRestriction
-    (AEval'.map f hf)
+    (f.mapAEval hf)
 
 /-- The map of torus modules induced by a circuit-intertwining map at the base. -/
 noncomputable def mapTorus : V →ₗ[K] W :=
@@ -83,9 +88,11 @@ noncomputable def mapTorus : V →ₗ[K] W :=
 
 /-- Localization commutes with the two restrictions to the torus. -/
 theorem mapTorus_toTorus (x : A.vertex 0) :
-    mapTorus A B f hf (A.toTorus x) = B.toTorus (f x) :=
-  IsLocalizedModule.map_apply (.powers Polynomial.X) A.polynomialRestriction
-    B.polynomialRestriction (AEval'.map f hf) (AEval'.of A.circuitMap x)
+    mapTorus A B f hf (A.toTorus x) = B.toTorus (f x) := by
+  have h := IsLocalizedModule.map_apply (.powers Polynomial.X) A.polynomialRestriction
+    B.polynomialRestriction (f.mapAEval hf) (AEval'.of A.circuitMap x)
+  rw [polynomialRestriction_apply_of, mapAEval_apply_of, polynomialRestriction_apply_of] at h
+  exact congrArg (AEval'.of B.torusParameter).symm h
 
 @[simp] theorem mapTorus_restriction (x : A.vertex 0) :
     letI := A.baseModule
@@ -109,47 +116,50 @@ on the restriction of the base vertex. -/
 theorem mapTorus_unique {g : V →ₗ[K] W}
     (hg : g ∘ₗ A.torusParameter = B.torusParameter ∘ₗ g)
     (h : g ∘ₗ A.toTorus = B.toTorus ∘ₗ f) : g = mapTorus A B f hf := by
-  have he : AEval'.map g hg = localizedMap A B f hf := by
+  have he : g.mapAEval hg = localizedMap A B f hf := by
     apply IsLocalizedModule.linearMap_ext (.powers Polynomial.X) A.polynomialRestriction
       B.polynomialRestriction
     rw [localizedMap, IsLocalizedModule.map_comp]
-    ext x
-    exact congrArg (AEval'.of B.torusParameter)
-      (DFunLike.congr_fun h ((AEval'.of A.circuitMap).symm x))
+    apply LinearMap.ext
+    intro x
+    obtain ⟨x, rfl⟩ := (AEval'.of A.circuitMap).surjective x
+    simp only [LinearMap.comp_apply, polynomialRestriction_apply_of, mapAEval_apply_of]
+    exact congrArg (AEval'.of B.torusParameter) (DFunLike.congr_fun h x)
   ext v
-  exact congrArg (AEval'.of B.torusParameter).symm
-    (DFunLike.congr_fun he (AEval'.of A.torusParameter v))
+  have hv := DFunLike.congr_fun he (AEval'.of A.torusParameter v)
+  rw [mapAEval_apply_of] at hv
+  exact congrArg (AEval'.of B.torusParameter).symm hv
 
 @[simp] theorem mapTorus_id :
     mapTorus A A LinearMap.id (by rw [LinearMap.id_comp, LinearMap.comp_id]) = LinearMap.id := by
-  symm
-  apply mapTorus_unique <;> rw [LinearMap.id_comp, LinearMap.comp_id]
+  unfold mapTorus localizedMap
+  rw [mapAEval_id, IsLocalizedModule.map_id]
+  rfl
 
 @[simp] theorem mapTorus_zero :
     mapTorus A B 0 (by rw [LinearMap.zero_comp, LinearMap.comp_zero]) = 0 := by
-  symm
-  apply mapTorus_unique <;> rw [LinearMap.zero_comp, LinearMap.comp_zero]
+  unfold mapTorus localizedMap
+  rw [mapAEval_zero, map_zero]
+  rfl
 
 /-- Passing to the torus is additive on circuit-intertwining maps. -/
 theorem mapTorus_add (g : A.vertex 0 →ₗ[K] B.vertex 0)
     (hg : g ∘ₗ A.circuitMap = B.circuitMap ∘ₗ g) :
     mapTorus A B (f + g) (by rw [add_comp, comp_add, hf, hg]) =
       mapTorus A B f hf + mapTorus A B g hg := by
-  symm
-  apply mapTorus_unique
-  · rw [add_comp, comp_add, mapTorus_comp_torusParameter, mapTorus_comp_torusParameter]
-  · ext x
-    simp
+  unfold mapTorus localizedMap
+  rw [mapAEval_add f hf g hg, map_add]
+  rfl
 
 /-- Scalar multiples of maps at the base induce the same scalar multiples
 of maps on the torus. -/
 theorem mapTorus_smul (c : K) :
     mapTorus A B (c • f) (by rw [smul_comp, comp_smul, hf]) = c • mapTorus A B f hf := by
-  symm
-  apply mapTorus_unique
-  · rw [smul_comp, comp_smul, mapTorus_comp_torusParameter]
-  · ext x
-    simp
+  unfold mapTorus localizedMap
+  rw [mapAEval_smul f hf c, map_smul]
+  ext v
+  simp only [LinearMap.comp_apply, LinearMap.restrictScalars_apply, LinearMap.smul_apply,
+    AEval.C_smul, map_smul]
 
 /-- Passing from base maps to torus maps preserves composition. -/
 theorem mapTorus_comp (C : LocalizedRay K T X) (g : B.vertex 0 →ₗ[K] C.vertex 0)
@@ -157,44 +167,44 @@ theorem mapTorus_comp (C : LocalizedRay K T X) (g : B.vertex 0 →ₗ[K] C.verte
     mapTorus A C (g ∘ₗ f)
       (by rw [LinearMap.comp_assoc, hf, ← LinearMap.comp_assoc, hg, LinearMap.comp_assoc]) =
       mapTorus B C g hg ∘ₗ mapTorus A B f hf := by
-  symm
-  apply mapTorus_unique
-  · rw [LinearMap.comp_assoc, mapTorus_comp_torusParameter, ← LinearMap.comp_assoc,
-      mapTorus_comp_torusParameter, LinearMap.comp_assoc]
-  · ext x
-    simp
+  unfold mapTorus localizedMap
+  rw [mapAEval_comp f g hf hg, IsLocalizedModule.map_comp' _ _
+    B.polynomialRestriction]
+  rfl
 
 /-- Membership of a base value in the image on the torus can be checked
 after a finite number of circuits at the target. -/
 theorem toTorus_mem_range_mapTorus_iff (y : B.vertex 0) :
     B.toTorus y ∈ range (mapTorus A B f hf) ↔
       ∃ n : ℕ, (B.circuitMap ^ n) y ∈ range f := by
-  change B.polynomialRestriction (AEval'.of B.circuitMap y) ∈
+  change AEval'.of B.torusParameter (B.toTorus y) ∈
     range (IsLocalizedModule.map (.powers Polynomial.X) A.polynomialRestriction
-      B.polynomialRestriction (AEval'.map f hf)) ↔ _
-  rw [range_localizedMap_eq_localized₀_range, AEval'.mem_localized₀_iff]
-  rfl
+      B.polynomialRestriction (f.mapAEval hf)) ↔ _
+  rw [← polynomialRestriction_apply_of, range_localizedMap_eq_localized₀_range,
+    mem_localized₀_iff_of_aeval]
+  simp only [of_mem_range_mapAEval_iff]
 
 /-- A base value is killed on the torus precisely when a finite
 iterate of the source circuit lies in the base kernel. -/
 theorem toTorus_mem_ker_mapTorus_iff (x : A.vertex 0) :
     A.toTorus x ∈ ker (mapTorus A B f hf) ↔
       ∃ n : ℕ, (A.circuitMap ^ n) x ∈ ker f := by
-  change A.polynomialRestriction (AEval'.of A.circuitMap x) ∈
+  change AEval'.of A.torusParameter (A.toTorus x) ∈
     ker (IsLocalizedModule.map (.powers Polynomial.X) A.polynomialRestriction
-      B.polynomialRestriction (AEval'.map f hf)) ↔ _
-  rw [ker_localizedMap_eq_localized₀_ker, AEval'.mem_localized₀_iff]
-  rfl
+      B.polynomialRestriction (f.mapAEval hf)) ↔ _
+  rw [← polynomialRestriction_apply_of, ker_localizedMap_eq_localized₀_ker,
+    mem_localized₀_iff_of_aeval]
+  simp only [of_mem_ker_mapAEval_iff]
 
 /-- A base inclusion induces an inclusion on the torus. -/
 theorem injective_mapTorus (hi : Injective f) : Injective (mapTorus A B f hf) :=
   IsLocalizedModule.map_injective (.powers Polynomial.X) A.polynomialRestriction
-    B.polynomialRestriction (AEval'.map f hf) hi
+    B.polynomialRestriction (f.mapAEval hf) ((f.mapAEval_injective_iff hf).mpr hi)
 
 /-- A quotient at the base induces a quotient on the torus. -/
 theorem surjective_mapTorus (hs : Surjective f) : Surjective (mapTorus A B f hf) :=
   IsLocalizedModule.map_surjective (.powers Polynomial.X) A.polynomialRestriction
-    B.polynomialRestriction (AEval'.map f hf) hs
+    B.polynomialRestriction (f.mapAEval hf) ((f.mapAEval_surjective_iff hf).mpr hs)
 
 /-- Localization carries any exact pair of circuit intertwiners to an
 exact pair on the torus. -/
@@ -202,7 +212,8 @@ theorem exact_mapTorus (C : LocalizedRay K T X) (g : B.vertex 0 →ₗ[K] C.vert
     (hg : g ∘ₗ B.circuitMap = C.circuitMap ∘ₗ g) (he : Exact f g) :
     Exact (mapTorus A B f hf) (mapTorus B C g hg) :=
   IsLocalizedModule.map_exact (.powers Polynomial.X) A.polynomialRestriction
-    B.polynomialRestriction C.polynomialRestriction (AEval'.map f hf) (AEval'.map g hg) he
+    B.polynomialRestriction C.polynomialRestriction (f.mapAEval hf) (g.mapAEval hg)
+    ((f.mapAEval_exact_iff hf g hg).mpr he)
 
 /-- Short exact data at the base, compatible with the three forward circuits.
 The chains can have different lengths and parameter algebras. -/
