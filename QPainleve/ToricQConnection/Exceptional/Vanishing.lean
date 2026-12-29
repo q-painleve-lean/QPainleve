@@ -37,24 +37,6 @@ universe u
 variable {K R W ι : Type*} [Field K] [CommSemiring R] [Algebra K R]
     [AddCommGroup W] [Module K W] [Fintype ι] (A : ι → LocalizedRay K R W)
 
-section
-
-variable {X Y : Scheme.{u}} {m : ℕ} (T : BlowupTower X m Y)
-    (σ : (Σ r, Fin (A r).length) → Fin m)
-
-/-- The contribution of the marked ray edges to the Picard group of the
-blowup. Each edge contributes its forward index times the corresponding
-total exceptional class. The index is the negative Euler characteristic
-of the edge cofiber. -/
-noncomputable def markedExceptionalContribution : Additive (LineBundleClass Y) :=
-  ∑ r, ∑ j, ((A r).edge j).index • Additive.ofMul (T.exceptionalClass (σ ⟨r, j⟩))
-
-theorem markedExceptionalContribution_eq_sum :
-    markedExceptionalContribution A T σ =
-      ∑ r, ∑ j, ((A r).edge j).index • Additive.ofMul (T.exceptionalClass (σ ⟨r, j⟩)) := by rfl
-
-end
-
 variable [Module.Finite K (ker (gluingDifference (fun r ↦ (A r).toTorus)))]
     (hf : ∀ r, (A r).FiniteEdges) (h : ι → ℤ) (hh : ∀ r, 0 < h r)
     (hk : ∀ r j, Module.Finite K (ker ((A r).edge j)))
@@ -66,7 +48,7 @@ variable [Module.Finite K (ker (gluingDifference (fun r ↦ (A r).toTorus)))]
     (σ : (Σ r, Fin (A r).length) ↪ Fin m)
     [IsIntegral X] {k : Type u} [Field k]
     (hJ : ∀ j, ∃ p : B, IsClosed ({p} : Set B) ∧ (J j).val = (B.fromSpecResidueField p).ker)
-    (hord : ∀ r, StrictAnti (fun j ↦ σ ⟨r, j⟩))
+    (hord : ∀ r a b, ConsecutiveCenters (t r) a b → σ ⟨r, b⟩ < σ ⟨r, a⟩)
     (hlabel : ∀ r a b, t r a = t r b → J (σ ⟨r, a⟩) = J (σ ⟨r, b⟩))
 
 include hedge hJ hord hlabel
@@ -80,7 +62,8 @@ theorem exceptional_sign_of_index_nonpos [Module.Finite K W] [IsNoetherian X]
     (hχ : (gluingDifference (fun r ↦ (A r).toTorus)).index ≤ 0) :
     let M := alongBoundary i J
     letI : IsIntegral M.1 := (isClosedPointTower_alongBoundary i J hJ).isIntegral f
-    let c := markedExceptionalContribution A M.2.toTower σ
+    let c := markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
+      (fun r ↦ (A r).edge) M.2.toTower σ
     Subsingleton W ∧ -c ∈ M.1.effectiveClasses ∧
       (c = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j)) := by
   obtain ⟨hw, hv⟩ := (index_gluingDifference_nonpos_iff_of_finite A).mp hχ
@@ -91,7 +74,7 @@ theorem exceptional_sign_of_index_nonpos [Module.Finite K W] [IsNoetherian X]
     rw [hedge]
     exact hk r j
   refine ⟨hw, ?_⟩
-  simpa only [hedge, markedExceptionalContribution_eq_sum] using
+  simpa only [funext hedge] using
     BoundaryChain.exceptional_sign_alongBoundary D hk' i J σ f hJ hord hlabel
 
 variable (k) [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
@@ -105,7 +88,8 @@ theorem degree_nonpos_and_index_nonpos_and_exceptional_mem_effectiveClasses_iff 
     let M := alongBoundary i J
     letI : IsIntegral M.1 :=
       (isClosedPointTower_alongBoundary i J hJ).isIntegral (X ↘ Spec (.of k))
-    let c := markedExceptionalContribution A M.2.toTower σ
+    let c := markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
+      (fun r ↦ (A r).edge) M.2.toTower σ
     (∑ r, h r * (A r).multiplicity) ≤ 0 ∧
       (gluingDifference (fun r ↦ (A r).toTorus)).index ≤ 0 ∧ c ∈ M.1.effectiveClasses ↔
       Subsingleton W ∧ ∀ r j, Subsingleton ((A r).vertex j) := by
@@ -139,7 +123,8 @@ theorem degree_nonpos_and_index_nonpos_and_exceptional_mem_effectiveClasses_iff 
   · rintro ⟨hw, hv⟩
     have hr := (sum_mul_multiplicity_eq_zero_iff_finite A hf h hh).mpr inferInstance
     have hχ := (index_gluingDifference_nonpos_iff_of_finite A).mpr ⟨hw, fun r ↦ hv r 0⟩
-    have hs := exceptional_sign_of_index_nonpos A hk D hedge i J σ hJ hord hlabel f hχ
-    exact ⟨hr.le, hχ, (hs.2.2.mpr hv).symm ▸ M.1.effectiveClasses.zero_mem⟩
+    refine ⟨hr.le, hχ, ?_⟩
+    rw [markedExceptionalContribution_eq_zero]
+    exact M.1.effectiveClasses.zero_mem
 
 end QPainleve.ToricQConnection.LocalizedRay
