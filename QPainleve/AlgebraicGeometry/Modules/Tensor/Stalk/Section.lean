@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Tensor.Stalk
+public import QPainleve.AlgebraicGeometry.Modules.Tensor.Stalk.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Tensor.Sections
 public import QPainleve.AlgebraicGeometry.Modules.Stalk.Germ
 

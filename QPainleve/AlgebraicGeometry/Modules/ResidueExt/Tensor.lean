@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Evaluation
-public import QPainleve.AlgebraicGeometry.Modules.Tensor.StalkSection
+public import QPainleve.AlgebraicGeometry.Modules.Tensor.Stalk.Section
 
 /-!
 # Tensor evaluation on stalks
