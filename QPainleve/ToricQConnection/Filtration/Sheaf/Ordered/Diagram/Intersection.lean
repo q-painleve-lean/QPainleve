@@ -32,6 +32,8 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{max u v}}
 local notation "O" X:arg => LocallyDiscrete.mk (op X)
 local notation "R" X:arg => ObjectProperty.FullSubcategory (labelledPropertyAt P X)
 
+-- The component formulas compare arrows in the displayed fibres directly,
+-- using the definitional source and target of this composite.
 /-- The second component of the relative classification on any full
 subdiagram where the zero intersection is a universal line. No information
 about windows at other indices enters the construction. -/

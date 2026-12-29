@@ -29,7 +29,7 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{u}}
 
 /-- A single selected intersection, with its universal comparison.
 This puts no rank condition on any other choice of steps. -/
-@[expose] def windowProperty : (A.labelled I G).ObjectProperty where
+def windowProperty : (A.labelled I G).ObjectProperty where
   prop _ M := Window r (fun i ↦ M.step i (t i))
 
 @[simp] theorem windowProperty_iff (X : LocallyDiscrete Cᵒᵖ)
@@ -50,7 +50,7 @@ instance windowProperty_closedUnderIsomorphisms :
 
 instance windowProperty_closedUnderMapObj : (windowProperty A t r).IsClosedUnderMapObj where
   map_obj {X _ M} h f := by
-    change Window r (fun i ↦ ((A.labelledMap I G f).obj M).step i (t i))
+    apply (windowProperty_iff A t r _ ((A.labelledMap I G f).obj M)).mpr
     rw [show (fun i ↦ ((A.labelledMap I G f).obj M).step i (t i)) =
       (fun i ↦ pulled (S.map f.as.unop) (M.step i (t i))) by
         funext i

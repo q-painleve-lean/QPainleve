@@ -30,6 +30,8 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{max u v}}
 /-- The labels of the integer steps, omitting the intermediate flag labels. -/
 abbrev integerLabels (i : I) (k : ℤ) : RayIndex n × Unit := (.inl (i, k), ())
 
+-- The step formula compares subobjects of the same ambient module,
+-- and both comparisons have identity components. Their types use this reduction.
 /-- Keep the entire integer filtration on each ray. Pullbacks on both
 sides use images and the comparison is the identity. -/
 @[expose] def integerSteps : A.labelled (RayIndex n) Unit ⟶ A.labelled I ℤ :=
@@ -43,6 +45,16 @@ sides use images and the comparison is the identity. -/
     (((integerSteps.{u,v} A n).app X).toFunctor.obj M).step i k =
       filtration M i k := (filtration_def _ _ _).symm
 
+@[simp] theorem integerSteps_naturality_hom_app (f : X ⟶ Y)
+    (M : RayDiagram n (algebraAt A X.as.unop).X) :
+    ((integerSteps.{u,v} A n).naturality f).hom.toNatTrans.app M = 𝟙 _ :=
+  A.selectLabels_naturality_hom_app.{max u v + 1, max u v, v, 0, v, 0} (integerLabels n) f M
+
+@[simp] theorem integerSteps_naturality_inv_app (f : X ⟶ Y)
+    (M : RayDiagram n (algebraAt A X.as.unop).X) :
+    ((integerSteps.{u,v} A n).naturality f).inv.toNatTrans.app M = 𝟙 _ :=
+  A.selectLabels_naturality_inv_app.{max u v + 1, max u v, v, 0, v, 0} (integerLabels n) f M
+
 variable {A n} (P : (A.labelled (RayIndex n) Unit).ObjectProperty) [P.IsClosedUnderMapObj]
     (h : ∀ X : C, ∀ M : (labelledPropertyAt P X).FullSubcategory,
       Window 1 (fun i ↦ filtration M.obj i 0))
@@ -52,6 +64,7 @@ integer steps with the common line at zero. -/
 @[expose] def withLine :
     P.fullsubcategory ⟶ (windowProperty A (0 : I → ℤ) 1).fullsubcategory :=
   (windowProperty A (0 : I → ℤ) 1).lift (P.ι ≫ integerSteps.{u,v} A n) fun X M ↦ by
+    apply (windowProperty_iff A (0 : I → ℤ) 1 _ _).mpr
     have H := h X.as.unop M
     simp only [filtration_def] at H
     exact H

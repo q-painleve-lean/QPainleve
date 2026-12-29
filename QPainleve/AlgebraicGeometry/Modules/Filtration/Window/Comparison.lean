@@ -70,7 +70,8 @@ theorem preservesWindow_of_forall
 /-- A nonzero universal window always gives a preserved intersection. -/
 theorem preservesWindow_windowProperty (A : Pseudofunctor.MonoidFamily (overDiagram S))
     (t : I → G) {r : ℤ} (hr : r ≠ 0) : PreservesWindow (windowProperty A t r) t :=
-  preservesWindow_of_forall (fun _ M ↦ ⟨r, hr, M.property⟩)
+  preservesWindow_of_forall fun _ M ↦
+    ⟨r, hr, (windowProperty_iff A t r _ M.obj).mp M.property⟩
 
 namespace PreservesWindow
 
