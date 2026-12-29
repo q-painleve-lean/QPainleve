@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Module.LinearMap.Gluing
 import TauCeti.Algebra.Exact.Coprod
-import TauCeti.LinearAlgebra.Exact
 import QPainleve.LinearAlgebra.Quotient.Pi
 
 /-!
@@ -65,21 +64,20 @@ def cokernelGluingDifferenceEquiv :
         Submodule.Quotient.mk y :=
   (cokernelGluingDifferenceEquiv p).symm_apply_eq.mpr (cokernelGluingDifferenceEquiv_mk p y).symm
 
-local notation "π" => (domRestrict (fst R W _) (ker (G)))
-
-private theorem range_fst_eq_ker_diagonal : range (π) = ker D := by
-  rw [range_fst_ker_gluingDifference, ker_pi, iInf_congr fun i ↦ ker_mkQ (range (p i))]
-
 /-- Project a global section to its value in the simultaneous kernel. -/
 def gluingProjection : ker (G) →ₗ[R] ker D :=
-  (LinearEquiv.ofEq _ _ (range_fst_eq_ker_diagonal p)).toLinearMap ∘ₗ (π).rangeRestrict
+  (exact_neg_piMap_mkQ p).kerCoprodToKer (f₂ := LinearMap.id) (i₂ := Δ) (i₃ := D) rfl ∘ₗ
+    (LinearEquiv.ofEq _ _ (congrArg ker (gluingDifference_eq_coprod p))).toLinearMap
 
 @[simp] theorem coe_gluingProjection (x : ker (G)) :
-    (gluingProjection p x).val = x.val.1 := by rfl
+    (gluingProjection p x).val = x.val.1 := by
+  erw [gluingProjection, comp_apply, Exact.coe_kerCoprodToKer_apply]
+  rfl
 
 theorem surjective_gluingProjection : Surjective (gluingProjection p) :=
-  (LinearEquiv.ofEq _ _ (range_fst_eq_ker_diagonal p)).surjective.comp
-    (π).surjective_rangeRestrict
+  ((exact_neg_piMap_mkQ p).kerCoprodToKer_surjective (f₂ := LinearMap.id) (i₂ := Δ) (i₃ := D)
+    Function.surjective_id rfl).comp
+      (LinearEquiv.ofEq _ _ (congrArg ker (gluingDifference_eq_coprod p))).surjective
 
 /-- All ambiguity in the choice of local lifts comes from local kernels. -/
 theorem exact_gluingKerInclusion_gluingProjection :
@@ -87,7 +85,7 @@ theorem exact_gluingKerInclusion_gluingProjection :
   intro x
   constructor
   · intro hx
-    have hz : x.val.1 = 0 := congrArg Subtype.val hx
+    have hz : x.val.1 = 0 := by simpa using congrArg Subtype.val hx
     have hv (i : ι) : x.val.2 i ∈ ker (p i) :=
       mem_ker.mpr (((mem_ker_gluingDifference p).mp x.property i).symm.trans hz)
     refine ⟨fun i ↦ ⟨_, hv i⟩, Subtype.ext ?_⟩

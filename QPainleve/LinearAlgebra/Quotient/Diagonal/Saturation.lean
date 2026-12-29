@@ -189,7 +189,7 @@ theorem IsIndexStable.index_gluingDifference_pos_iff_bijective
     rw [← range_comp, hc, range_comp]
   have h : (fun i ↦ LinearMap.range (p i)) ≤
       (fun i ↦ (LinearMap.range (q i)).comap f) := fun i ↦
-    map_le_iff_le_comap.mp ((he i).trans_le map_le_range)
+    LinearMap.range_le_comap_range_of_comp_eq (hc i)
   rw [index_gluingDifference_of_injective q hq] at hi
   rw [hs.index_gluingDifference_pos_iff hf hinv h hp hi, funext_iff]
   rw [show Bijective f ↔ Surjective f from and_iff_right hf]
