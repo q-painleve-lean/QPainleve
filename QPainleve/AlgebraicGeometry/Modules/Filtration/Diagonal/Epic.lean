@@ -82,7 +82,8 @@ theorem HasLocalDiagonalIndex.exists_rank_of_cokernel [Nonempty Y]
   | inl he => exact isVectorBundleOfRank_of_isEmpty
   | inr hne =>
     obtain ⟨m, hm, he⟩ := aux j
-    rwa [show n = m by omega]
+    rw [show n = m by omega]
+    simpa only [pulled_eq_imageSubobject] using hm
 
 omit ha hg in
 private theorem rank_of_index {N : Y.Modules} {r : ℤ} {k : ℕ}

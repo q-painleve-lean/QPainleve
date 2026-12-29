@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Abelian.Exact
+public import QPainleve.CategoryTheory.Subobject.Exact
 public import TauCeti.CategoryTheory.Subobject.Limits
 import TauCeti.Algebra.Homology.ShortComplex.Exact
 
@@ -100,12 +100,6 @@ variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D] {M : 
 section
 
 variable {X Y Z : C}
-
-private theorem exact_kernelSubobject_arrow (p : X ⟶ Y) :
-    (ShortComplex.mk (kernelSubobject p).arrow p (kernelSubobject_arrow_comp p)).Exact := by
-  rw [ShortComplex.exact_iff_image_eq_kernel]
-  change imageSubobject (kernelSubobject p).arrow = kernelSubobject p
-  rw [imageSubobject_mono, Subobject.mk_arrow]
 
 /-- Postcomposition preserves the kernel of an epimorphism precisely
 when the second morphism is monic. -/

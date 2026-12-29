@@ -35,9 +35,11 @@ theorem pulled_iInf_of_flat_cokernel_quotientDiagonal
   (pulled_iInf_eq_iff_mono_pullback_image_ι U g).mpr
     (mono_pullback_image_ι_of_flat_cokernel (Δ) g hc)
 
+omit [Finite I] in
 /-- Flatness of the principal parts in addition gives injectivity
 of the full pulled intersection in the ambient module. -/
 theorem mono_pullback_iInf_of_flat_cokernel_quotientDiagonal
+    [HasProduct fun i ↦ cokernel (U i).arrow]
     (hc : ∀ x : T, Module.Flat (Y.presheaf.stalk (g x))
       ((cokernel (Δ)).presheaf.stalk (g x)))
     (hf : ∀ x : T, Module.Flat (Y.presheaf.stalk (g x))
