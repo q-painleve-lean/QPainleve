@@ -43,13 +43,9 @@ so is the intersection pulled back to its source. -/
 theorem finiteDimensional_ker_pi_mkQ_of_range (hf : Injective f)
     [FiniteDimensional K (ker (LinearMap.pi fun i ↦
       mkQ ((P i).comap (LinearMap.range f).subtype)))] :
-    FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ ((P i).comap f))) := by
-  let e := LinearEquiv.ofInjective f hf
-  let H (Q : ι → Submodule K L) := FiniteDimensional K (ker (LinearMap.pi fun i ↦ (Q i).mkQ))
-  change H (fun i ↦ (P i).comap f)
-  rw [show (fun i ↦ (P i).comap f) =
-    (fun i ↦ ((P i).comap (LinearMap.range f).subtype).comap e.toLinearMap) by rfl]
-  exact finiteDimensional_ker_pi_mkQ_comap _ e.injective
+    FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ ((P i).comap f))) :=
+  finiteDimensional_ker_pi_mkQ_comap (fun i ↦ (P i).comap (LinearMap.range f).subtype)
+    (f := f.rangeRestrict) ((LinearMap.injective_rangeRestrict_iff f).mpr hf)
 
 /-- Pushing a family along a surjection preserves finiteness of the diagonal cokernel. -/
 theorem finiteDimensional_coker_pi_mkQ_map (hg : Surjective g)
