@@ -146,7 +146,7 @@ theorem mapTorus_unique {g : V →ₗ[K] W}
   rfl
 
 /-- Passing to the torus is additive on circuit-intertwining maps. -/
-theorem mapTorus_add (g : A.vertex 0 →ₗ[K] B.vertex 0)
+@[simp] theorem mapTorus_add (g : A.vertex 0 →ₗ[K] B.vertex 0)
     (hg : g ∘ₗ A.circuitMap = B.circuitMap ∘ₗ g) :
     mapTorus A B (f + g) (by rw [add_comp, comp_add, hf, hg]) =
       mapTorus A B f hf + mapTorus A B g hg := by
@@ -156,7 +156,7 @@ theorem mapTorus_add (g : A.vertex 0 →ₗ[K] B.vertex 0)
 
 /-- Scalar multiples of maps at the base induce the same scalar multiples
 of maps on the torus. -/
-theorem mapTorus_smul (c : K) :
+@[simp] theorem mapTorus_smul (c : K) :
     mapTorus A B (c • f) (by rw [smul_comp, comp_smul, hf]) = c • mapTorus A B f hf := by
   unfold mapTorus localizedMap
   rw [mapAEval_smul f hf c, map_smul]

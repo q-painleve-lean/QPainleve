@@ -53,11 +53,11 @@ theorem mapAEval_comp (f : L →ₗ[R] M) (g : M →ₗ[R] N)
 variable (f : L →ₗ[R] M) {s : End R L} {t : End R M}
     (hf : f ∘ₗ s = t ∘ₗ f)
 
-theorem mapAEval_add (g : L →ₗ[R] M) (hg : g ∘ₗ s = t ∘ₗ g) :
+@[simp] theorem mapAEval_add (g : L →ₗ[R] M) (hg : g ∘ₗ s = t ∘ₗ g) :
     (f + g).mapAEval (s := s) (t := t) (by rw [add_comp, comp_add, hf, hg]) =
       f.mapAEval hf + g.mapAEval hg := (rfl)
 
-theorem mapAEval_smul (c : R) :
+@[simp] theorem mapAEval_smul (c : R) :
     (c • f).mapAEval (s := s) (t := t) (by rw [smul_comp, comp_smul, hf]) =
       C c • f.mapAEval hf := by
   ext x
