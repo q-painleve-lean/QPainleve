@@ -124,9 +124,8 @@ theorem exceptional_sign_alongBoundary [∀ r, Subsingleton (V r (Fin.last (n r)
   let rays := Finset.univ.image (Sigma.fst : (Σ r, Fin (n r)) → ρ)
   have he : (Finset.univ : Finset (Σ r, Fin (n r))) =
       rays.sigma (fun r ↦ (Finset.univ : Finset (Fin (n r)))) := by
-    ext p
-    exact iff_of_true (Finset.mem_univ _)
-      (Finset.mem_sigma.mpr ⟨Finset.mem_image_of_mem _ (Finset.mem_univ p), Finset.mem_univ _⟩)
+    simpa only [rays, Finset.preimage_univ] using
+      (Finset.sigma_image_fst_preimage_mk (Finset.univ : Finset (Σ r, Fin (n r)))).symm
   rw [markedExceptionalContribution_eq_finsum, finsum_eq_sum_of_fintype, he, Finset.sum_sigma,
     ← Finset.sum_neg_distrib]
   apply M.1.effectiveClasses.sum_mem
