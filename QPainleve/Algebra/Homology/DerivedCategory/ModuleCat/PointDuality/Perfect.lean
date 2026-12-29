@@ -70,10 +70,7 @@ theorem subsingleton_hom_shift_residueField_iff (hK : IsPerfect R K) (n : ℤ) :
     Subsingleton (K ⟶ (P)⟦n⟧) ↔ Subsingleton (P ⟶ K⟦(d : ℤ) - n⟧) := by
   obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField_quotient hd le_rfl
   let t : (P ⟶ (P)⟦(d : ℤ)⟧) ≃ₗ[R] κ := Ext.homLinearEquiv.symm.trans e
-  have ht : t.toLinearMap ≠ 0 := by
-    intro h
-    obtain ⟨x, hx⟩ := t.surjective 1
-    exact zero_ne_one ((LinearMap.congr_fun h x).symm.trans hx)
+  have ht : t.toLinearMap ≠ 0 := LinearMap.ne_zero_of_surjective t.surjective
   let a := (hasTraceDuality_residueField_of_isPerfect hd ht hK).homShiftEquivDual n
   exact a.toEquiv.subsingleton_congr.trans
     (subsingleton_linearMap_residueField_iff (maximalIdeal_smul_hom_eq_zero _))

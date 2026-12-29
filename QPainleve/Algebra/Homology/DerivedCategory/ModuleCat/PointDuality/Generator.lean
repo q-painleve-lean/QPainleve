@@ -47,14 +47,12 @@ private theorem compPairing_regularModule_shift_flip_injective
     {E : Type*} [AddCommGroup E] [Module k E]
     {τ : (P ⟶ (P)⟦(d : ℤ)⟧) →ₗ[k] E} (hτ : τ ≠ 0) :
     Function.Injective (compPairing τ ((B)⟦(d : ℤ)⟧)).flip := by
-  rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+  rw [injective_iff_map_eq_zero]
   intro g hg
   by_contra hn
-  obtain ⟨η, rfl⟩ :=
-    (Ext.homEquiv.{w, u} (X := of R κ) (Y := of R R) (n := d)).surjective g
-  have hη : η ≠ 0 := by
-    rintro rfl
-    exact hn (Ext.zero_hom _ _ _)
+  let e := Ext.homAddEquiv.{w, u} (X := of R κ) (Y := of R R) (n := d)
+  obtain ⟨η, rfl⟩ := e.surjective g
+  have hη : η ≠ 0 := (map_ne_zero_iff e e.injective).mp hn
   apply hτ
   ext f
   obtain ⟨β, rfl⟩ :=
@@ -64,7 +62,7 @@ private theorem compPairing_regularModule_shift_flip_injective
   change τ β.hom = 0
   erw [← hx, Ext.comp_hom, Ext.mk₀_hom, ShiftedHom.comp_mk₀]
   simpa only [LinearMap.flip_apply, compPairing_apply, LinearMap.zero_apply,
-    regularModuleShiftHomEquiv_symm_apply] using
+    e, Ext.homAddEquiv_apply, regularModuleShiftHomEquiv_symm_apply] using
     LinearMap.congr_fun hg ((regularModuleShiftHomEquiv (R := R) k κ d).symm x)
 
 variable {k : Type*} [Field k] [Algebra k R]

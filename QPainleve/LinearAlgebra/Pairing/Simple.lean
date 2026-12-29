@@ -21,9 +21,7 @@ public theorem LinearMap.bijective_of_injective_flip_of_isSimpleModule
   obtain ⟨x, hx⟩ := exists_ne (0 : N)
   have he : Function.Injective (fun f : N →ₗ[R] E ↦ f x) := by
     intro f g hfg
-    ext y
-    obtain ⟨r, rfl⟩ := IsSimpleModule.toSpanSingleton_surjective R hx y
-    simp only [LinearMap.toSpanSingleton_apply, map_smul, hfg]
-  have hb : b.flip x ≠ 0 := fun e ↦ hx (h (e.trans (map_zero b.flip).symm))
+    exact LinearMap.ext_on (IsSimpleModule.span_singleton_eq_top R hx) (Set.eqOn_singleton.mpr hfg)
+  have hb : b.flip x ≠ 0 := (map_ne_zero_iff b.flip h).mpr hx
   exact Function.Bijective.of_comp_left (f := fun f : N →ₗ[R] E ↦ f x)
     (LinearMap.bijective_of_ne_zero hb) he
