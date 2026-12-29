@@ -1,0 +1,173 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.ToricQConnection.RayIndex
+public import QPainleve.Algebra.Module.LocalizedModule.Saturation
+public import QPainleve.Algebra.Module.LinearMap.CompFin
+
+/-! # Intersections with a torus subspace along a localized ray -/
+
+public section
+
+open LinearMap Module Submodule
+
+namespace QPainleve.ToricQConnection.LocalizedRay
+
+variable {K R W : Type*} [Field K] [CommSemiring R] [Algebra K R]
+    [AddCommGroup W] [Module K W] (D : LocalizedRay K R W)
+
+/-- The restriction to the torus from any intermediate vertex.
+Its value at zero is definitionally the scalar restriction of the base
+map, so the vertex intersection there inherits the parameter action. -/
+@[expose] def vertexToTorus (j : Fin (D.length + 1)) : D.vertex j →ₗ[K] W :=
+  letI := D.baseModule
+  letI := D.baseTower
+  letI := D.torusModule
+  letI := D.torusTower
+  Fin.induction (motive := fun i ↦ D.vertex i →ₗ[K] W) (D.restriction.restrictScalars K)
+    (fun i p ↦ p ∘ₗ D.edge i) j
+
+@[simp] theorem vertexToTorus_zero : D.vertexToTorus 0 = D.toTorus := by
+  ext x
+  exact (D.toTorus_apply x).symm
+
+@[simp] theorem vertexToTorus_succ (i : Fin D.length) :
+    D.vertexToTorus i.succ = D.vertexToTorus i.castSucc ∘ₗ D.edge i :=
+  Fin.induction_succ ..
+
+/-- Restriction at the twisted endpoint differs by the normal parameter. -/
+theorem vertexToTorus_close (x : D.vertex 0) :
+    letI := D.torusModule
+    D.vertexToTorus (Fin.last D.length) (D.close x) = D.parameter • D.toTorus x := by
+  let := D.baseModule
+  let := D.baseTower
+  let := D.torusModule
+  let := D.torusTower
+  have he := comp_compFin_eq (X := fun i ↦ ↥(D.vertex i)) D.edge D.vertexToTorus
+    (fun i ↦ (D.vertexToTorus_succ i).symm)
+  rw [← he, vertexToTorus_zero, comp_apply, ← LinearEquiv.coe_toLinearMap,
+    ← comp_apply (compFin (fun i ↦ ↥(D.vertex i)) D.edge),
+    D.circuit, Algebra.lsmul_apply, toTorus_apply, toTorus_apply, map_smul]
+
+variable (S : Submodule K W)
+
+/-- The largest subspace of a vertex that maps into the given torus subspace. -/
+abbrev intersection (j : Fin (D.length + 1)) : Submodule K (D.vertex j) :=
+  S.comap (D.vertexToTorus j)
+
+theorem mem_intersection_iff {j} {x : D.vertex j} :
+    x ∈ D.intersection S j ↔ D.vertexToTorus j x ∈ S := Iff.rfl
+
+@[simp] theorem intersection_zero : D.intersection S 0 = S.comap D.toTorus := by
+  rw [intersection, vertexToTorus_zero]
+
+theorem intersection_succ (i : Fin D.length) :
+    D.intersection S i.succ = (D.intersection S i.castSucc).comap (D.edge i) := by
+  rw [intersection, vertexToTorus_succ, comap_comp, intersection]
+
+/-- It suffices to check a subdiagram at its base. -/
+theorem le_intersection_iff_zero (P : ∀ i, Submodule K (D.vertex i))
+    (h : ∀ i : Fin D.length, P i.succ ≤ (P i.castSucc).comap (D.edge i)) :
+    (∀ i, P i ≤ D.intersection S i) ↔ P 0 ≤ S.comap D.toTorus := by
+  rw [← intersection_zero]
+  refine ⟨fun hp ↦ hp 0, fun hp i ↦ ?_⟩
+  induction i using Fin.induction with
+  | zero => exact hp
+  | succ j ih =>
+    rw [intersection_succ]
+    exact (h j).trans (comap_mono ih)
+
+/-- Among all subdiagrams mapping into the chosen subspace, the vertex
+intersections are characterized by injectivity of the quotient maps to
+the torus quotient. It suffices to check this at the base and on each edge. -/
+theorem eq_intersection_iff (P : ∀ i, Submodule K (D.vertex i))
+    (h : ∀ i : Fin D.length, P i.succ ≤ (P i.castSucc).comap (D.edge i))
+    (h₀ : P 0 ≤ S.comap D.toTorus) :
+    P = D.intersection S ↔
+      Function.Injective ((P 0).mapQ S D.toTorus h₀) ∧
+        ∀ i, Function.Injective ((P i.succ).mapQ (P i.castSucc) (D.edge i) (h i)) := by
+  simp only [mapQ_injective_iff]
+  constructor
+  · rintro rfl
+    exact ⟨(D.intersection_zero S).ge, fun i ↦ (D.intersection_succ S i).ge⟩
+  · rintro ⟨hbase, hedge⟩
+    funext j
+    induction j using Fin.induction with
+    | zero => rw [intersection_zero]; exact le_antisymm h₀ hbase
+    | succ i ih => rw [intersection_succ, ← ih]; exact le_antisymm (h i) (hedge i)
+
+variable (L : letI := D.torusModule; Submodule R W)
+    (hL : letI := D.torusModule; ∀ y, D.parameter • y ∈ L → y ∈ L)
+
+local notation "S" => (@Submodule.restrictScalars K R W _ _ _ _ D.torusModule _ D.torusTower L)
+local notation "P" => D.intersection S
+
+include hL in
+/-- If the torus submodule is closed under division by the normal parameter,
+the closing equivalence identifies its two inverse images. -/
+theorem map_close_intersection :
+    (P 0).map D.close.toLinearMap = P (Fin.last D.length) := by
+  let := D.torusModule
+  let := D.torusTower
+  rw [map_equiv_eq_comap_symm]
+  ext x
+  obtain ⟨y, rfl⟩ := D.close.surjective x
+  rw [mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply, mem_intersection_iff,
+    mem_intersection_iff, vertexToTorus_zero, vertexToTorus_close]
+  exact ⟨fun h ↦ L.smul_mem _ h, hL _⟩
+
+/-- The subray obtained by intersecting every vertex with a torus
+submodule closed under division by the normal parameter. -/
+noncomputable abbrev restrict : LocalizedRay K R ↥S := by
+  let := D.baseModule
+  let := D.baseTower
+  let := D.torusModule
+  let := D.torusTower
+  let := D.localized
+  let e (i : Fin D.length) := (D.edge i).restrict (p := P i.succ) (q := P i.castSucc)
+    fun _ hx ↦ (D.intersection_succ S i).le hx
+  let c := D.close.ofSubmodules _ _ (D.map_close_intersection L hL)
+  refine {
+    length := D.length
+    vertex := fun j ↦ ModuleCat.of K ↥(P j)
+    edge := e
+    close := c
+    baseModule := inferInstanceAs (Module R (L.comap D.restriction))
+    baseTower := inferInstanceAs (IsScalarTower K R ((L.comap D.restriction).restrictScalars K))
+    torusModule := inferInstanceAs (Module R S)
+    torusTower := inferInstanceAs (IsScalarTower K R S)
+    parameter := D.parameter
+    circuit := ?_
+    restriction := D.restriction.submoduleComap L
+    localized := IsLocalizedModule.submoduleComap _ D.restriction L
+      (isClosed_saturation_powers_iff.mpr hL) }
+  have hn := compFin_naturality (X := fun i ↦ ↥(P i)) e
+    (Y := fun i ↦ ↥(D.vertex i)) D.edge (fun i ↦ (P i).subtype) (fun _ ↦ rfl)
+  apply LinearMap.ext
+  intro x
+  exact Subtype.ext ((DFunLike.congr_fun hn (c x)).trans (DFunLike.congr_fun D.circuit x.val))
+
+/-- The subray maps to the chosen torus submodule by the original vertex maps. -/
+@[simp] theorem coe_vertexToTorus_restrict (j : Fin (D.length + 1)) (x : P j) :
+    ((D.restrict L hL).vertexToTorus j x : W) = D.vertexToTorus j x := by
+  induction j using Fin.induction with
+  | zero => rfl
+  | succ i ih =>
+    rw [vertexToTorus_succ, vertexToTorus_succ, comp_apply, comp_apply]
+    exact ih ((D.restrict L hL).edge i x)
+
+/-- The map to the torus submodule is the restriction to its inverse image. -/
+theorem vertexToTorus_restrict (j : Fin (D.length + 1)) :
+    (D.restrict L hL).vertexToTorus j = (D.vertexToTorus j).submoduleComap S :=
+  LinearMap.ext fun x ↦ Subtype.ext (D.coe_vertexToTorus_restrict L hL j x)
+
+/-- The subray's base restriction is the original map on the inverse image. -/
+@[simp] theorem coe_toTorus_restrict (x : P 0) :
+    ((D.restrict L hL).toTorus x : W) = D.toTorus x := by
+  rw [← vertexToTorus_zero, coe_vertexToTorus_restrict, vertexToTorus_zero]
+
+end QPainleve.ToricQConnection.LocalizedRay
