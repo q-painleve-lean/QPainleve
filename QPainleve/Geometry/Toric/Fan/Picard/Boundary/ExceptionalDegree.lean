@@ -84,16 +84,30 @@ theorem pullback_intersection_eq_dotProduct [Fintype Φ.Ray]
   simpa only [LinearMap.BilinForm.flip_apply, hQ] using
     apply_pullback_rayChartDivisorToPicard_eq_dotProduct k hΦ b s c (Qf y) hd a
 
+/-- Signed exceptional degrees give a positive intersection if their sums on
+each ray are nonnegative and at least one ray sum is positive. -/
+theorem pullback_intersection_pos_of_mapDomain
+    (δ : Pic Y) (hδ : ∀ ρ, ⟪D ρ, δ⟫ = 0)
+    (hn : 0 ≤ mapDomain s (degE δ)) (hp : ∃ ρ, 0 < mapDomain s (degE δ) ρ)
+    {a : Φ.Ray → ℤ} (ha : ∀ ρ, 0 < a ρ) :
+    0 < ⟪P(H a), δ⟫ := by
+  let := Fintype.ofFinite Φ.Ray
+  rw [pullback_intersection_eq_dotProduct k hΦ hc b s c δ hδ]
+  obtain ⟨ρ, hρ⟩ := hp
+  exact TauCeti.dotProduct_pos ha hn (Function.ne_iff.mpr ⟨ρ, hρ.ne'⟩)
+
 /-- Positive exceptional degrees give a strictly positive reference degree.
 No surjectivity of the labelling onto the rays is needed. -/
 theorem pullback_intersection_pos [NeZero n]
     (δ : Pic Y) (hδ : ∀ ρ, ⟪D ρ, δ⟫ = 0) (hd : ∀ j, 0 < ⟪E j, δ⟫)
     {a : Φ.Ray → ℤ} (ha : ∀ ρ, 0 < a ρ) :
     0 < ⟪P(H a), δ⟫ := by
-  let := Fintype.ofFinite Φ.Ray
-  rw [pullback_intersection_eq_dotProduct k hΦ hc b s c δ hδ, dotProduct,
-    ← sum_mul_mapDomain]
-  exact Finset.sum_pos (fun j _ ↦ mul_pos (ha (s j)) (hd j)) Finset.univ_nonempty
+  refine pullback_intersection_pos_of_mapDomain k hΦ hc b s c δ hδ ?_ ⟨s 0, ?_⟩ ha
+  · intro ρ
+    rw [mapDomain_apply]
+    exact Finset.sum_nonneg fun j _ ↦ (hd j).le
+  · rw [mapDomain_apply]
+    exact Finset.sum_pos (fun j _ ↦ hd j) ⟨0, by simp⟩
 
 /-- The weighted sum of the exceptional degrees of the shifted class
 is the degree of the first class plus the shift times the reference degree.
