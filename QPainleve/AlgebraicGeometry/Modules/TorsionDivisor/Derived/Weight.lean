@@ -64,6 +64,14 @@ theorem derivedWeightedEulerChar_singleFunctor_zero {M : X.Modules}
 variable [IsProper (X ↘ Spec (.of k))] (hX : topologicalKrullDim X ≤ 2)
 
 include hX in
+@[simp] theorem derivedWeightedEulerChar_shift (K : DerivedCategory X.Modules) (n : ℤ) :
+    derivedWeightedEulerChar k H d (K⟦n⟧) =
+      (n.negOnePow : ℤ) • derivedWeightedEulerChar k H d K := by
+  rw [derivedWeightedEulerChar, derivedTorsionClass_shift, toMul_zsmul,
+    classIntersectionNumber_zpow_right k hX, derivedLengthEulerChar_shift,
+    derivedWeightedEulerChar, zsmul_eq_mul, zsmul_eq_mul, Int.cast_id, mul_add, mul_left_comm d]
+
+include hX in
 theorem derivedWeightedEulerChar_eq_add_of_distTriang {T : Triangle (DerivedCategory X.Modules)}
     (hT : T ∈ distTriang _) (h₁ : homologyIn (coherentTorsion X) T.obj₁)
     (h₃ : homologyIn (coherentTorsion X) T.obj₃)

@@ -51,14 +51,18 @@ theorem derivedTorsionDivisor_eq_of_iso (e : K ≅ L) :
   homologyEulerSum_shift (P := ⊤) (fun i _ ↦ torsionDivisorOrZero_eq_of_iso i)
     ((homologyIn_iff K).mpr fun _ ↦ trivial) n
 
+/-- The extension by zero computes the cycle of any sheaf in a single degree. -/
+theorem derivedTorsionDivisor_singleFunctor_eq_smul (i : ℤ) (M : X.Modules) :
+    derivedTorsionDivisor ((singleFunctor X.Modules i).obj M) =
+      (i.negOnePow : ℤ) • M.torsionDivisorOrZero :=
+  homologyEulerSum_singleFunctor (P := ⊤) isAdditiveOn_torsionDivisorOrZero.eq_zero_of_isZero
+    (fun e _ ↦ torsionDivisorOrZero_eq_of_iso e) i (M := M) trivial
+
 theorem derivedTorsionDivisor_singleFunctor (i : ℤ) {M : X.Modules} [M.IsQuasicoherent]
     [M.IsFiniteType] (hM : genericPoint X ∉ M.stalkSupport) :
     derivedTorsionDivisor ((singleFunctor X.Modules i).obj M) =
       (i.negOnePow : ℤ) • M.torsionDivisor hM := by
-  rw [derivedTorsionDivisor, homologyEulerSum_singleFunctor
-    isAdditiveOn_torsionDivisorOrZero.eq_zero_of_isZero
-    isAdditiveOn_torsionDivisorOrZero.eq_of_iso i
-    (coherentTorsion_iff.mpr ⟨inferInstance, inferInstance, hM⟩), torsionDivisorOrZero_eq hM]
+  rw [derivedTorsionDivisor_singleFunctor_eq_smul, torsionDivisorOrZero_eq hM]
 
 theorem derivedTorsionDivisor_eq_add_of_distTriang {T : Triangle (DerivedCategory X.Modules)}
     (hT : T ∈ distTriang _) (h₁ : homologyIn (coherentTorsion X) T.obj₁)
@@ -106,6 +110,16 @@ theorem derivedTorsionClass_eq_of_iso {L : DerivedCategory X.Modules}
     (e : K ≅ L) :
     derivedTorsionClass K = derivedTorsionClass L :=
   congrArg (weilToLineBundleClassHom X) (derivedTorsionDivisor_eq_of_iso e)
+
+@[simp] theorem derivedTorsionClass_shift (K : DerivedCategory X.Modules) (n : ℤ) :
+    derivedTorsionClass (K⟦n⟧) = (n.negOnePow : ℤ) • derivedTorsionClass K := by
+  rw [derivedTorsionClass, derivedTorsionDivisor_shift, map_zsmul, derivedTorsionClass]
+
+@[simp] theorem derivedTorsionClass_singleFunctor_eq_zero (i : ℤ) {M : X.Modules}
+    (hM : ¬ coherentTorsion X M) :
+    derivedTorsionClass ((singleFunctor X.Modules i).obj M) = 0 := by
+  rw [derivedTorsionClass, derivedTorsionDivisor_singleFunctor_eq_smul,
+    torsionDivisorOrZero_eq_zero hM, smul_zero, map_zero]
 
 theorem derivedTorsionClass_singleFunctor (i : ℤ) {M : X.Modules} [M.IsQuasicoherent]
     [M.IsFiniteType] (hM : genericPoint X ∉ M.stalkSupport) :

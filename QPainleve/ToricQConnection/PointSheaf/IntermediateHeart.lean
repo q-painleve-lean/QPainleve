@@ -60,10 +60,9 @@ theorem passesEulerTest_iff (K : v.heart.FullSubcategory) :
 variable {H d} (hX : topologicalKrullDim X = 2) [X.IsProjectiveOver k]
     (hH : H.IsNef k (X ↘ Spec (.of k)))
     (h : v.IsIntermediate (D.tStructure t) 0)
-    (hD : ∀ A : v.heart.FullSubcategory, homologyIn (coherentTorsion X) A.obj.obj)
     (K : v.heart.FullSubcategory)
 
-include hX hH h hD in
+include hX hH h in
 /-- Each subobject of an ordinary sheaf is ordinary, so the nef inequality
 for its effective curve class gives the test. -/
 theorem passesEulerTest_of_isGE_zero [K.obj.obj.IsGE 0] :
@@ -73,22 +72,27 @@ theorem passesEulerTest_of_isGE_zero [K.obj.obj.IsGE 0] :
     (D.tStructure_isGE_iff t _ 0).mpr inferInstance
   have : A.obj.obj.IsGE 0 := (D.tStructure_isGE_iff t _ 0).mp (h.isGE_of_mono i)
   have := h.isLE_obj_obj A
-  have hA := hD A
-  obtain ⟨_, _, hM⟩ := coherentTorsion_iff.mp ((homologyIn_iff _).mp hA 0)
   let e := isoSingleFunctorHomology A.obj.obj 0
-  rw [derivedWeightedEulerChar_eq_of_iso k H d e,
-    derivedWeightedEulerChar_singleFunctor_zero k H d hM] at hw
+  rw [derivedWeightedEulerChar_eq_of_iso k H d e] at hw
   rw [derivedLengthEulerChar_eq_of_iso k e]
-  simpa using lengthEulerChar_nonpos_of_weightedEulerChar_lt k _ hM hX hH (hw.1.trans hw.2) hw.2
+  by_cases hA : coherentTorsion X ((homologyFunctor X.Modules 0).obj A.obj.obj)
+  · obtain ⟨_, _, hM⟩ := coherentTorsion_iff.mp hA
+    rw [derivedWeightedEulerChar_singleFunctor_zero k H d hM] at hw
+    simpa using lengthEulerChar_nonpos_of_weightedEulerChar_lt k _ hM hX hH (hw.1.trans hw.2) hw.2
+  · rw [derivedWeightedEulerChar_eq_of_derivedTorsionClass_eq_zero k H d
+      (derivedTorsionClass_singleFunctor_eq_zero 0 hA)] at hw
+    by_contra! hχ
+    exact hw.2.not_ge (le_mul_of_one_le_right (hw.1.trans hw.2).le (by lia))
 
-include hX hH h hD in
+include hX hH h in
 /-- **Point-sheaf criterion in an intermediate heart.** Assume the lower
 truncation has positive weight if nonzero and the upper truncation has
 nonnegative weight, with the Euler and effectivity conditions at weight zero.
 Then the complex is a graph line exactly when its `derivedTorsionClass` vanishes, its
 `derivedLengthEulerChar` is one, and it passes the test on subobjects in the heart. -/
 theorem
-    derivedGraphLineProperty_iff_derivedTorsionClass_and_derivedLengthEulerChar_and_passesEulerTest
+    derivedGraphLineProperty_iff_class_eq_zero_and_eulerChar_eq_one_and_passesEulerTest
+    (hK : homologyIn (coherentTorsion X) K.obj.obj)
     (hd : 0 < d)
     (hl : let L := (h.truncation.obj K).X₁.obj.obj
           ¬IsZero L → 0 < r L)
@@ -100,7 +104,7 @@ theorem
   dsimp only at hl hs
   have hge : K.obj.obj.IsGE (-1) := h.isGE_obj_obj K
   have hle := h.isLE_obj_obj K
-  have hK := (homologyIn_iff _).mp (hD K)
+  have hK := (homologyIn_iff _).mp hK
   obtain ⟨_, _, hF⟩ := coherentTorsion_iff.mp (hK (-1))
   obtain ⟨_, _, hM⟩ := coherentTorsion_iff.mp (hK 0)
   obtain ⟨eL⟩ := h.nonempty_iso_truncation_X₁_singleFunctor K
@@ -125,7 +129,7 @@ theorem
   constructor
   · rintro ⟨h₀, hg⟩
     obtain ⟨hc, hχ, -⟩ := he.mp ⟨isZero_of_isGE K.obj.obj 0 (-1) (by decide), hg⟩
-    exact ⟨hc, hχ, passesEulerTest_of_isGE_zero k hX hH h hD K⟩
+    exact ⟨hc, hχ, passesEulerTest_of_isGE_zero k hX hH h K⟩
   · rintro ⟨hc, hχ, ht⟩
     have hd' := ht (h.truncation.obj K).f (h.shortExact_truncation K).mono_f
     rw [hrL, derivedLengthEulerChar_eq_of_iso k eL] at hd'
