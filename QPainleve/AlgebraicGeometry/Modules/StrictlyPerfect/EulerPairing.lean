@@ -105,6 +105,52 @@ theorem eulerPairingBelow_shift (m : ℤ) (h' : isStrictlyPerfect X (K⟦m⟧))
     (h.term_shift m _).trans (congrArg h.term (by lia))
   rw [Equiv.coe_addLeft, ht, Int.negOnePow_add, Int.negOnePow_neg, Units.val_mul, mul_assoc]
 
+private theorem eulerCharBelow_dual_tensor_biprod {E F G : FiniteLocallyFreeSheaf X}
+    (e : G.obj ≅ E.obj ⊞ F.obj) (M : X.Modules) (b : ℕ)
+    (hE : ∀ i < b, FiniteDimensional k (Cohomology (E.dual.obj ⊗ M) i))
+    (hF : ∀ i < b, FiniteDimensional k (Cohomology (F.dual.obj ⊗ M) i)) :
+    eulerCharBelow k X (G.dual.obj ⊗ M) b =
+      eulerCharBelow k X (E.dual.obj ⊗ M) b + eulerCharBelow k X (F.dual.obj ⊗ M) b := by
+  let ι := (isFiniteLocallyFree X).ι
+  have := preservesBinaryBiproducts_of_preservesBinaryProducts ι
+  let t : G ≅ E ⊞ F := ObjectProperty.isoMk _ (e ≪≫ (ι.mapBiprod E F).symm)
+  let D := (FiniteLocallyFreeSheaf.dualEquiv (X := X)).inverse
+  have := preservesBinaryBiproducts_of_preservesBinaryProducts D
+  let a : G.dual ≅ E.dual ⊞ F.dual :=
+    D.mapIso (t.symm.op ≪≫ biprod.opIso E F) ≪≫ D.mapBiprod _ _
+  have := preservesBinaryBiproducts_of_preservesBiproducts (tensorRight M)
+  let a' : G.dual.obj ⊗ M ≅ (E.dual.obj ⊗ M) ⊞ (F.dual.obj ⊗ M) :=
+    (tensorRight M).mapIso (ι.mapIso a ≪≫ ι.mapBiprod _ _) ≪≫ (tensorRight M).mapBiprod _ _
+  rw [eulerCharBelow_congr k a', eulerCharBelow_biprod k _ _ b hE hF]
+
+/-- At any cutoff with finite-dimensional cohomology for both sets of twisted dual terms,
+the pairing of the cone is the target pairing minus the source pairing. -/
+theorem eulerPairingBelow_mappingCone {L : CochainComplex X.Modules ℤ}
+    (hK : isStrictlyPerfect X K) (hL : isStrictlyPerfect X L) (f : K ⟶ L)
+    (M : X.Modules) (b : ℕ)
+    (h₁ : ∀ n : ℤ, ∀ i < b, FiniteDimensional k (Cohomology ((hK.term n).dual.obj ⊗ M) i))
+    (h₂ : ∀ n : ℤ, ∀ i < b, FiniteDimensional k (Cohomology ((hL.term n).dual.obj ⊗ M) i)) :
+    eulerPairingBelow k ((isStrictlyPerfect X).prop_mappingCone f hK hL) M b =
+      hL.eulerPairingBelow k M b - hK.eulerPairingBelow k M b := by
+  have hS : isStrictlyPerfect X (K⟦(1 : ℤ)⟧) := (isStrictlyPerfect X).le_shift 1 K hK
+  obtain ⟨s, hs⟩ := hS.support
+  obtain ⟨t, ht⟩ := hL.support
+  have hS' (n : ℤ) (hn : n ∉ s ∪ t) := hs n (fun h ↦ hn (Finset.mem_union_left _ h))
+  have hL' (n : ℤ) (hn : n ∉ s ∪ t) := ht n (fun h ↦ hn (Finset.mem_union_right _ h))
+  have hc (n : ℤ) (hn : n ∉ s ∪ t) : IsZero ((mappingCone f).X n) := by
+    rw [mappingCone.isZero_X_iff]
+    exact ⟨by rw [← shiftFunctor_obj_X' K 1 n]; exact hS' n hn, hL' n hn⟩
+  have hshift := eulerPairingBelow_shift k 1 hS M b
+  rw [Int.negOnePow_one, Units.val_neg, Units.val_one, neg_one_mul] at hshift
+  rw [sub_eq_add_neg, add_comm, ← hshift,
+    eulerPairingBelow_eq_sum k _ M b hc, hS.eulerPairingBelow_eq_sum k M b hS',
+    hL.eulerPairingBelow_eq_sum k M b hL', ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun n _ ↦ ?_
+  rw [← mul_add, hK.term_shift]
+  exact congrArg (_ * ·) (eulerCharBelow_dual_tensor_biprod k
+    (by simp only [term_obj]; exact HomologicalComplex.homotopyCofiber.XIsoBiprod f n (n + 1) rfl)
+    M b (h₁ _) (h₂ _))
+
 /-- Pairing with a zero sheaf gives zero at every cutoff. -/
 @[simp] theorem eulerPairingBelow_eq_zero_of_isZero (h : isStrictlyPerfect X K)
     {M : X.Modules} (hM : IsZero M) (b : ℕ) : h.eulerPairingBelow k M b = 0 := by
