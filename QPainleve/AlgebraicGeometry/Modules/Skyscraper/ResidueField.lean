@@ -63,4 +63,12 @@ def skyscraperResidueFieldIsoSkyscraper : skyscraperResidueField x ≅ sky :=
       skyscraperResidueFieldEquiv x p.down s :=
   residueComparison_apply x U s p
 
+@[simp] theorem skyscraperResidueFieldEquiv_skyscraperResidueFieldIsoSkyscraper_inv_app_apply
+    {U : X.Opens}
+    (hx : x ∈ U) (t : Γ(sky, U)) :
+    skyscraperResidueFieldEquiv x hx ((skyscraperResidueFieldIsoSkyscraper x).inv.app U t) =
+      t ⟨hx⟩ := by
+  rw [← skyscraperResidueFieldIsoSkyscraper_hom_app_apply x U _ ⟨hx⟩]
+  exact congrFun ((skyscraperResidueFieldIsoSkyscraper x).modules_inv_hom_id_app_apply U t) ⟨hx⟩
+
 end AlgebraicGeometry.Scheme
