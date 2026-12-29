@@ -38,7 +38,8 @@ theorem isProper_support_of_isPullback [IsProper ((M.annihilator hM).subschemeι
   have : IsProper ((I).subschemeι ≫ q) :=
     MorphismProperty.of_isPullback (P := @IsProper)
       ((M.annihilator hM).isPullback_subschemeMap_comap f H) inferInstance
-  rw [← supportComparison_subschemeι p M hM hN, Category.assoc]
+  rw [← IdealSheafData.inclusion_subschemeι (comap_annihilator_le p M hM hN),
+    Category.assoc]
   infer_instance
 
 /-- The finite support locus represents finiteness of the recomputed

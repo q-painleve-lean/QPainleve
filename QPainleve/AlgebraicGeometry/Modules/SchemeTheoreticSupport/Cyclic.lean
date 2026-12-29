@@ -29,9 +29,9 @@ local notation "J" => annihilator (Functor.obj (pullback p) M) hN
 pullback needs at most n generators locally. -/
 theorem ker_supportComparison_pow_eq_bot {n : ℕ}
     (h : ((pullback p).obj M).fittingIdeal hN n = ⊤) :
-    (supportComparison p M hM hN).ker ^ n = ⊥ := by
+    (IdealSheafData.inclusion (comap_annihilator_le p M hM hN)).ker ^ n = ⊥ := by
   apply Scheme.Hom.ker_pow_eq_bot_of_ker_comp_pow_le _ (I).subschemeι
-  rw [supportComparison_subschemeι, IdealSheafData.ker_subschemeι,
+  rw [IdealSheafData.inclusion_subschemeι, IdealSheafData.ker_subschemeι,
     IdealSheafData.ker_subschemeι]
   exact annihilator_pullback_pow_le_comap p M hM hN h
 

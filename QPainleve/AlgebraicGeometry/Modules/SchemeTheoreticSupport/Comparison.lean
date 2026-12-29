@@ -37,35 +37,17 @@ section Comparison
 local notation "I" => IdealSheafData.comap (annihilator M hM) p
 local notation "J" => annihilator (Functor.obj (pullback p) M) hN
 
-/-- The canonical closed immersion from the new support into the
-pullback of the old one. -/
-def supportComparison : (J).subscheme ⟶ (I).subscheme :=
-  inclusion (comap_annihilator_le p M hM hN)
-
-instance : IsClosedImmersion (supportComparison p M hM hN) := by
-  unfold supportComparison
-  infer_instance
-
-@[reassoc (attr := simp)]
-theorem supportComparison_subschemeι :
-    supportComparison p M hM hN ≫ (I).subschemeι = (J).subschemeι :=
-  inclusion_subschemeι _
-
-/-- The ideal of the comparison in the base-changed support. -/
-theorem ker_supportComparison :
-    (supportComparison p M hM hN).ker = (J).comap (I).subschemeι :=
-  ker_inclusion _
-
 /-- The comparison is invertible exactly when the two ideals agree. -/
 theorem isIso_supportComparison_iff :
-    IsIso (supportComparison p M hM hN) ↔ (J) = (I) := by
+    IsIso (inclusion (comap_annihilator_le p M hM hN)) ↔ (J) = (I) := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · have he := Scheme.Hom.ker_comp_of_isIso (supportComparison p M hM hN) (I).subschemeι
-    rwa [supportComparison_subschemeι, ker_subschemeι, ker_subschemeι] at he
-  · rw [IsClosedImmersion.isIso_iff_ker_eq_bot, ker_supportComparison, h]
+  · have he := Scheme.Hom.ker_comp_of_isIso (inclusion (comap_annihilator_le p M hM hN))
+      (I).subschemeι
+    rwa [inclusion_subschemeι, ker_subschemeι, ker_subschemeι] at he
+  · rw [IsClosedImmersion.isIso_iff_ker_eq_bot, ker_inclusion, h]
     simpa only [ker_subschemeι] using (I).subschemeι.comap_ker_self
 
-instance : IsThickening (supportComparison p M hM hN) := by
+instance : IsThickening (inclusion (comap_annihilator_le p M hM hN)) := by
   have := isFiniteType_of_finite_sections M fun U hU ↦ hM ⟨U, hU⟩
   refine { toIsClosedImmersion := inferInstance, surj := fun y ↦ ?_ }
   have hr : Set.range (J).subschemeι = Set.range (I).subschemeι := by
@@ -74,7 +56,7 @@ instance : IsThickening (supportComparison p M hM hN) := by
     rfl
   obtain ⟨x, hx⟩ := hr.symm.subset (Set.mem_range_self y)
   exact ⟨x, (I).subschemeι.injective (by rw [← Scheme.Hom.comp_apply,
-    supportComparison_subschemeι, hx])⟩
+    inclusion_subschemeι, hx])⟩
 
 end Comparison
 
