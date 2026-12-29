@@ -9,6 +9,7 @@ public import QPainleve.LinearAlgebra.TensorProduct.Intersection
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 public import QPainleve.RingTheory.Spectrum.Prime.Rank
 import QPainleve.LinearAlgebra.Quotient.Pi
+import TauCeti.Algebra.Module.LinearMap.Index
 
 /-! # A surjective diagonal with finite projective kernel -/
 
@@ -102,9 +103,9 @@ theorem of_comp_eq_comp (h : HasDiagonalRank (fun i ↦ LinearMap.range (f i)) r
     (e : N ≃ₗ[R] M) (a : ∀ i, B i →ₗ[R] A i) (ha : ∀ i, Function.Surjective (a i))
     (he : ∀ i, e.toLinearMap ∘ₗ g i = f i ∘ₗ a i) :
     HasDiagonalRank (fun i ↦ LinearMap.range (g i)) r := by
-  have heq (i : ι) : LinearMap.range (g i) = (LinearMap.range (f i)).comap e.toLinearMap := by
-    rw [← range_comp_of_range_eq_top (f i) (range_eq_top.mpr (ha i)), ← he,
-      range_comp, comap_map_eq_of_injective e.injective]
+  have heq (i : ι) : LinearMap.range (g i) = (LinearMap.range (f i)).comap e.toLinearMap :=
+    (comap_range_eq_range_of_regularity (fun x ↦ LinearMap.congr_fun (he i).symm x)
+      e.injective (fun x _ _ ↦ ha i x)).symm
   simp_rw [heq]
   exact h.comap_equiv e
 
