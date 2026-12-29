@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Category.ModuleCat.Sheaf.Skyscraper.Exact
+public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Linear
 public import TauCeti.Algebra.Homology.DerivedCategory.Adjunction
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ResidueField
 public import QPainleve.CategoryTheory.Adjunction.Additive
-public import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
 
 /-! # Derived maps to residue field skyscrapers -/
 
@@ -29,30 +28,14 @@ local notation "κ" => X.residueField x
 local notation "κx" =>
   Functor.obj (ModuleCat.restrictScalars (IsLocalRing.residue Rx)) (ModuleCat.of κ κ)
 
-/-- The skyscraper functor on a scheme, retaining the action of the local ring. -/
-abbrev linearSkyscraperFunctor : ModuleCat.{u} Rx ⥤ X.Modules :=
-  SheafOfModules.skyscraperFunctor X.sheaf x
-
-/-- Linear stalks are left adjoint to skyscraper sheaves on a scheme. -/
-abbrev linearStalkSkyscraperAdjunction : linearStalkFunctor x ⊣ linearSkyscraperFunctor x :=
-  SheafOfModules.stalkSkyscraperAdjunction X.sheaf x
-
-instance : (linearSkyscraperFunctor x).IsRightAdjoint :=
-  (linearStalkSkyscraperAdjunction x).isRightAdjoint
-
-instance : (linearSkyscraperFunctor x).Additive :=
-  inferInstanceAs (SheafOfModules.skyscraperFunctor X.sheaf x).Additive
-
-instance : PreservesFiniteColimits (linearSkyscraperFunctor x) :=
-  inferInstanceAs (PreservesFiniteColimits (SheafOfModules.skyscraperFunctor X.sheaf x))
-
 /-- The skyscraper with value the residue field in degree `i` represents the usual
 point sheaf in that degree. -/
 def singleSkyscraperResidueFieldIso (i : ℤ) :
     (singleFunctor X.Modules i).obj (skyscraperResidueField x) ≅
       (linearSkyscraperFunctor x).mapDerivedCategory.obj
         ((singleFunctor (ModuleCat Rx) i).obj κx) :=
-  (singleFunctor X.Modules i).mapIso (skyscraperResidueFieldIsoSkyscraper x) ≪≫
+  (singleFunctor X.Modules i).mapIso (skyscraperResidueFieldIsoSkyscraper x ≪≫
+    eqToIso (SheafOfModules.skyscraperFunctor_obj X.sheaf x κx).symm) ≪≫
     (((linearSkyscraperFunctor x).mapDerivedCategorySingleFunctor i).app κx).symm
 
 /-- Maps to the point sheaf are maps of derived stalks to the residue field. -/

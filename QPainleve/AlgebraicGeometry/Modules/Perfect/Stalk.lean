@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Restriction.LinearStalk
+public import QPainleve.AlgebraicGeometry.Modules.Restriction.DerivedStalk
 public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.BaseChange
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.LocalBasis
@@ -16,11 +16,11 @@ public section
 
 open CategoryTheory DerivedCategory TauCeti TauCeti.DerivedDeRham
 
-universe u w w' w'' w'''
+universe u w w'
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X Y : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
+variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
 
 /-- Strictly perfect complexes give perfect complexes over each stalk ring. -/
 theorem isPerfect_linearStalkFunctor_Q_obj (x : X)
@@ -37,19 +37,6 @@ theorem isPerfect_linearStalkFunctor_Q_obj (x : X)
   · have : Module.Free (X.presheaf.stalk x) ((P.X i).presheaf.stalk x) :=
       SheafOfModules.free_stalk_of_isFiniteLocallyFree (R := X.sheaf) (hf i) x
     exact inferInstanceAs (Module.Projective (X.presheaf.stalk x) ((P.X i).presheaf.stalk x))
-
-/-- Taking the derived stalk after an open restriction amounts to transporting the
-original derived stalk across the isomorphism of local rings. -/
-noncomputable def derivedRestrictLinearStalkIso [HasDerivedCategory.{w'} Y.Modules]
-    (j : Y ⟶ X) [IsOpenImmersion j] (y : Y)
-    [HasDerivedCategory.{w''} (ModuleCat.{u} (X.presheaf.stalk (j y)))]
-    [HasDerivedCategory.{w'''} (ModuleCat.{u} (Y.presheaf.stalk y))] :
-    j.derivedRestrict ⋙ (linearStalkFunctor y).mapDerivedCategory ≅
-      (linearStalkFunctor (j y)).mapDerivedCategory ⋙
-        (ModuleCat.restrictScalars (inv (j.stalkMap y)).hom).mapDerivedCategory :=
-  (restrictFunctor j).mapDerivedCategoryCompIso _ ≪≫
-    NatIso.mapDerivedCategory (restrictLinearStalkNatIso j y) ≪≫
-      ((linearStalkFunctor (j y)).mapDerivedCategoryCompIso _).symm
 
 /-- The derived stalk of a perfect complex is perfect over the local ring. -/
 theorem isPerfect_linearStalkFunctor_obj (x : X)

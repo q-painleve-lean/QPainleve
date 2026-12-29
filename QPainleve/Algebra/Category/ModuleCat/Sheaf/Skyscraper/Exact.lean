@@ -24,12 +24,6 @@ variable {X : TopCat.{u}} (R : Sheaf (Opens.grothendieckTopology X) CommRingCat.
 
 local notation "Rx" => TopCat.Presheaf.stalk (C := CommRingCat) R.obj x
 
-instance : (stalkFunctor R x).IsLeftAdjoint :=
-  (stalkSkyscraperAdjunction R x).isLeftAdjoint
-
-instance : (skyscraperFunctor R x).IsRightAdjoint :=
-  (stalkSkyscraperAdjunction R x).isRightAdjoint
-
 instance : (skyscraperFunctor R x).Additive :=
   (skyscraperFunctor R x).additive_of_preserves_binary_products
 
@@ -37,6 +31,12 @@ instance : (skyscraperFunctor R x).Additive :=
 theorem skyscraperFunctor_map_surjective {M N : ModuleCat.{u} Rx} (f : M ⟶ N) [Epi f]
     (U : (Opens X)ᵒᵖ) :
     Function.Surjective (((skyscraperFunctor R x).map f).val.app U) := by
+  let E := SheafOfModules.evaluation (ringCatSheaf R) U
+  change Function.Surjective (E.map ((skyscraperFunctor R x).map f))
+  rw [← ModuleCat.epi_iff_surjective,
+    ← epi_comp_iff_of_isIso _ (E.map (eqToHom (skyscraperFunctor_obj R x N))),
+    ← epi_comp_iff_of_epi (E.map (eqToHom (skyscraperFunctor_obj R x M).symm)),
+    ← E.map_comp, ← E.map_comp, ModuleCat.epi_iff_surjective]
   intro s
   obtain ⟨t, ht⟩ := ((ModuleCat.epi_iff_surjective f).mp inferInstance).comp_left
     (α := PLift (x ∈ U.unop)) s

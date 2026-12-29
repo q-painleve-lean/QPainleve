@@ -21,8 +21,8 @@ variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive 
 
 /-- The additive adjunction bijection for maps into an object identified with `G N`. -/
 def homAddEquivOfIso : (K ⟶ M) ≃+ (F.obj K ⟶ N) :=
-  (AddEquiv.ofBijective (Preadditive.rightComp K e.hom)
-    e.homToEquiv.bijective).trans (adj.homAddEquiv K N).symm
+  ({ e.homToEquiv with map_add' := fun f g ↦ Preadditive.add_comp _ _ _ f g e.hom } :
+    (K ⟶ M) ≃+ (K ⟶ G.obj N)).trans (adj.homAddEquiv K N).symm
 
 @[simp] theorem homAddEquivOfIso_apply (f : K ⟶ M) :
     adj.homAddEquivOfIso K e f = F.map (f ≫ e.hom) ≫ adj.counit.app N := by
@@ -31,7 +31,8 @@ def homAddEquivOfIso : (K ⟶ M) ≃+ (F.obj K ⟶ N) :=
 
 @[simp] theorem homAddEquivOfIso_symm_apply (g : F.obj K ⟶ N) :
     (adj.homAddEquivOfIso K e).symm g = adj.unit.app K ≫ G.map g ≫ e.inv := by
-  apply (adj.homAddEquivOfIso K e).injective
-  simp [Functor.map_comp]
+  rw [homAddEquivOfIso, AddEquiv.symm_trans_apply, AddEquiv.symm_symm,
+    homAddEquiv_apply, homEquiv_unit]
+  exact Category.assoc _ _ _
 
 end CategoryTheory.Adjunction
