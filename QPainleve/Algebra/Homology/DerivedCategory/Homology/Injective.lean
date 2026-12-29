@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+import TauCeti.CategoryTheory.Triangulated.HomExact
 
 /-! # Detecting cohomology by maps to an injective object in one degree -/
 
@@ -40,15 +41,9 @@ noncomputable def homToInjectiveSingleAddEquiv (K : DerivedCategory C) (I : C)
   have hT := t.triangleLTGE_distinguished (i + 1) K
   have hp : Function.Bijective p := by
     constructor
-    · intro f g h
-      rw [← sub_eq_zero]
-      obtain ⟨a, ha⟩ := Triangle.yoneda_exact₂ _ hT (f - g) (by
-        change ι ≫ (f - g) = 0
-        rw [Preadditive.comp_sub, sub_eq_zero]
-        exact h)
-      have hz := to_singleFunctor_obj_eq_zero_of_isGE_of_injective
-        (K := (t.truncGE (i + 1)).obj K) a (i + 1) (by lia)
-      rw [ha, hz, comp_zero]
+    · exact Triangle.mor₁_comp_injective _ hT fun a ↦
+        to_singleFunctor_obj_eq_zero_of_isGE_of_injective
+          (K := (t.truncGE (i + 1)).obj K) a (i + 1) (by lia)
     · intro f
       obtain ⟨g, hg⟩ := Triangle.yoneda_exact₂ _ (inv_rot_of_distTriang _ hT) f (by
         have := t.isGE_shift ((t.truncGE (i + 1)).obj K) (i + 1) (-1) (i + 2)
