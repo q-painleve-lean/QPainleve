@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
+public import TauCeti.Algebra.Homology.DerivedCategory.Linear
 import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
 import TauCeti.CategoryTheory.Triangulated.HomExact
 
@@ -64,5 +65,24 @@ noncomputable def homToInjectiveSingleAddEquiv (K : DerivedCategory C) (I : C)
   let ι := (t.truncLTι (i + 1)).app K
   change inv ((homologyFunctor C i).map ι) ≫ homAddEquivOfIsLE I (ι ≫ f) = _
   rw [homAddEquivOfIsLE_apply, Functor.map_comp, Category.assoc, IsIso.inv_hom_id_assoc]
+
+variable (R : Type*) [Ring R] [Linear R C]
+
+/-- Linear form of the cohomology comparison for a single injective. -/
+noncomputable def homToInjectiveSingleLinearEquiv (K : DerivedCategory C) (I : C)
+    [Injective I] (i : ℤ) :
+    (K ⟶ (singleFunctor C i).obj I) ≃ₗ[R] ((homologyFunctor C i).obj K ⟶ I) where
+  __ := homToInjectiveSingleAddEquiv K I i
+  map_smul' r f := by
+    change homToInjectiveSingleAddEquiv K I i (r • f) =
+      r • homToInjectiveSingleAddEquiv K I i f
+    rw [homToInjectiveSingleAddEquiv_apply, homToInjectiveSingleAddEquiv_apply,
+      Functor.map_smul, Linear.smul_comp]
+
+@[simp] theorem homToInjectiveSingleLinearEquiv_apply (K : DerivedCategory C) (I : C)
+    [Injective I] (i : ℤ) (f : K ⟶ (singleFunctor C i).obj I) :
+    homToInjectiveSingleLinearEquiv R K I i f =
+      (homologyFunctor C i).map f ≫ (singleFunctorCompHomologyFunctorIso C i).hom.app I :=
+  homToInjectiveSingleAddEquiv_apply K I i f
 
 end DerivedCategory
