@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Largest
 public import Mathlib.Algebra.Module.Submodule.Invariant
+import TauCeti.LinearAlgebra.LinearMap.Range
 
 /-!
 # Invariant submodules at a common vertex
@@ -22,17 +23,17 @@ open CategoryTheory LinearMap
 
 universe u
 
-namespace CategoryTheory.Functor
+namespace CategoryTheory
 
 variable {J R : Type*} [Category* J] [Ring R]
     {X Y : J ⥤ ModuleCat.{u} R} {w j : J}
 
 /-- Images of natural transformations are invariant under all loops at the vertex. -/
-theorem range_app_mem_invtSubmodule (i : Y ⟶ X) (g : w ⟶ w) :
+theorem NatTrans.range_app_mem_invtSubmodule (i : Y ⟶ X) (g : w ⟶ w) :
     range (i.app w).hom ∈ Module.End.invtSubmodule (X.map g).hom := by
-  rw [Module.End.mem_invtSubmodule, ← Submodule.map_le_iff_le_comap, ← range_comp,
-    ← ModuleCat.hom_comp, ← i.naturality, ModuleCat.hom_comp]
-  exact range_comp_le_range _ _
+  exact LinearMap.range_le_comap_range_of_comp_eq (congrArg ModuleCat.Hom.hom (i.naturality g).symm)
+
+namespace Functor
 
 variable (X) (S : Submodule R (X.obj w))
 
@@ -84,6 +85,8 @@ theorem invariant_iff_exists_saturated_subdiagram :
     · intro k l p hp
       rw [he, he, X.iInf_comap_eq_comap_iInf S p hp]
   · rintro ⟨Y, i, _, rfl, _⟩ g
-    exact range_app_mem_invtSubmodule i g
+    exact i.range_app_mem_invtSubmodule g
 
-end CategoryTheory.Functor
+end Functor
+
+end CategoryTheory

@@ -8,7 +8,8 @@ module
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import QPainleve.Algebra.Module.LinearMap.Gluing
 import TauCeti.Algebra.Exact.Pi
-import TauCeti.Algebra.Module.SnakeLemma
+import TauCeti.LinearAlgebra.Exact
+import QPainleve.Algebra.Module.LinearMap.Index
 
 /-!
 # Gluing defects of subobjects and quotients
@@ -29,33 +30,10 @@ namespace CategoryTheory.ShortComplex
 variable {C : Type*} [Category* C] [Limits.HasZeroMorphisms C] {K : Type*} [Field K]
     {W : C ⥤ ModuleCat.{u} K} [W.PreservesZeroMorphisms]
 
-private theorem finite_iff_and_index
-    {U V D L M N : Type*} [AddCommGroup U] [AddCommGroup V] [AddCommGroup D]
-    [AddCommGroup L] [AddCommGroup M] [AddCommGroup N]
-    [Module K U] [Module K V] [Module K D] [Module K L] [Module K M] [Module K N]
-    {f₁ : U →ₗ[K] V} {f₂ : V →ₗ[K] D} {g₁ : L →ₗ[K] M} {g₂ : M →ₗ[K] N}
-    {i₁ : U →ₗ[K] L} {i₂ : V →ₗ[K] M} {i₃ : D →ₗ[K] N}
-    [FiniteDimensional K (ker i₂)] [FiniteDimensional K (M ⧸ range i₂)]
-    (hf : Function.Exact f₁ f₂) (hg : Function.Exact g₁ g₂)
-    (hf₁ : Function.Injective f₁) (hf₂ : Surjective f₂)
-    (hg₁ : Function.Injective g₁) (hg₂ : Surjective g₂)
-    (h₁ : g₁ ∘ₗ i₁ = i₂ ∘ₗ f₁) (h₂ : g₂ ∘ₗ i₂ = i₃ ∘ₗ f₂) :
-    FiniteDimensional K (ker i₁) ∧ FiniteDimensional K (N ⧸ range i₃) ∧
-    (FiniteDimensional K (L ⧸ range i₁) ↔ FiniteDimensional K (ker i₃)) ∧
-    (FiniteDimensional K (L ⧸ range i₁) → i₂.index = i₁.index + i₃.index) := by
-  have ha := finiteDimensional_ker₁_of_finiteDimensional_ker₂ hf₁ h₁
-  have hb := finiteDimensional_coker₃_of_finiteDimensional_coker₂ hg₂ h₂
-  have hc : FiniteDimensional K (L ⧸ range i₁) ↔ FiniteDimensional K (ker i₃) :=
-    ⟨fun _ ↦ finiteDimensional_ker₃_of_finiteDimensional_ker₂_coker₁ hf hg hf₂ hg₁ h₁ h₂,
-      fun _ ↦ finiteDimensional_coker₁_of_finiteDimensional_ker₃_coker₂ hf hg hf₂ hg₁ h₁ h₂⟩
-  refine ⟨ha, hb, hc, fun h ↦ ?_⟩
-  have := hc.mp h
-  exact index_eq_add_of_exact hf hg hf₁ hf₂ hg₁ hg₂ h₁ h₂
-
 section
 
 variable {M : C ⥤ ModuleCat.{u} K} [M.PreservesZeroMorphisms]
-    (p : M ⟶ W) (S : ShortComplex C)
+    (S : ShortComplex C) (p : M ⟶ W)
 
 /-- For an edge in a short exact sequence after evaluation, finite
 middle defects and a finite quotient kernel give finite defects
@@ -69,7 +47,8 @@ theorem finiteDimensional_and_index_app_of_finiteDimensional_ker
     FiniteDimensional K (W.obj S.X₁ ⧸ range (p.app S.X₁).hom) ∧
     FiniteDimensional K (W.obj S.X₃ ⧸ range (p.app S.X₃).hom) ∧
     (p.app S.X₂).hom.index = (p.app S.X₁).hom.index + (p.app S.X₃).hom.index := by
-  obtain ⟨hl, hr, hf, ha⟩ := finite_iff_and_index (i₁ := (p.app S.X₁).hom)
+  obtain ⟨hl, hr, hf, ha⟩ := finiteDimensional_and_index_of_exact
+    (i₁ := (p.app S.X₁).hom)
     (i₂ := (p.app S.X₂).hom) (i₃ := (p.app S.X₃).hom)
     (f₁ := (M.map S.f).hom) (f₂ := (M.map S.g).hom)
     (g₁ := (W.map S.f).hom) (g₂ := (W.map S.g).hom)
@@ -105,7 +84,7 @@ theorem finiteDimensional_and_index_gluingDifference_of_shortExact
     (ShortExact.moduleCat_exact_iff_function_exact _).mp hw.exact
   have hi : ∀ i, Function.Exact ((M i).map S.f).hom ((M i).map S.g).hom :=
     fun i ↦ (ShortExact.moduleCat_exact_iff_function_exact _).mp (hm i).exact
-  exact finite_iff_and_index
+  exact finiteDimensional_and_index_of_exact
     (f₁ := (W.map S.f).hom.prodMap (piMap fun i ↦ ((M i).map S.f).hom))
     (f₂ := (W.map S.g).hom.prodMap (piMap fun i ↦ ((M i).map S.g).hom))
     (g₁ := piMap fun _ : ι ↦ (W.map S.f).hom)

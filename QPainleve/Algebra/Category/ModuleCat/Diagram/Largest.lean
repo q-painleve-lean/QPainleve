@@ -18,17 +18,19 @@ public section
 
 universe u
 
-namespace CategoryTheory.Functor
+namespace CategoryTheory
 
 variable {J : Type*} [Category* J] {R : Type*} [Ring R]
 
 /-- A bound on the image at one vertex pulls back along every arrow into it. -/
-theorem range_app_le_iInf_comap {X Z : J ⥤ ModuleCat.{u} R} (g : Z ⟶ X)
+theorem NatTrans.range_app_le_iInf_comap {X Z : J ⥤ ModuleCat.{u} R} (g : Z ⟶ X)
     {w : J} {S : Submodule R (X.obj w)} (hg : LinearMap.range (g.app w).hom ≤ S) (j : J) :
     LinearMap.range (g.app j).hom ≤ ⨅ f : j ⟶ w, S.comap (X.map f).hom := by
   refine le_iInf fun f ↦ ?_
   rintro _ ⟨x, rfl⟩
   exact hg ⟨Z.map f x, g.naturality_apply f x⟩
+
+namespace Functor
 
 /-- The largest subdiagram whose image at `w` lies in `S`. A map factors through
 its inclusion exactly when its image at `w` lies in `S`. -/
@@ -70,10 +72,12 @@ theorem exists_largest_subdiagram (X : J ⥤ ModuleCat.{u} R) (w : J)
     exact hx
   · intro hg
     refine ⟨{ app := fun j ↦ ModuleCat.ofHom ((g.app j).hom.codRestrict (P j) fun x ↦
-                range_app_le_iInf_comap g hg j (LinearMap.mem_range_self _ x))
+                g.range_app_le_iInf_comap hg j (LinearMap.mem_range_self _ x))
               naturality := ?_ }, rfl⟩
     intro j k a
     ext x
     exact g.naturality_apply a x
 
-end CategoryTheory.Functor
+end Functor
+
+end CategoryTheory

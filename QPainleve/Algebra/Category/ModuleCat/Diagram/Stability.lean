@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Intersection
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Saturation
+import QPainleve.Algebra.Category.ModuleCat.Diagram.Edge
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
@@ -36,17 +37,6 @@ local notation "G" Y:arg => (gluingDifference fun i ↦ ModuleCat.Hom.hom (Funct
 
 variable {Y : J ⥤ ModuleCat.{u} K} (f : Y ⟶ X) [Mono f]
 
-private theorem injective_app (k : J) : Injective (f.app k).hom :=
-  (ModuleCat.mono_iff_injective _).mp ((NatTrans.mono_iff_mono_app f).mp inferInstance k)
-
-include f in
-private theorem injective_map_of_mono (hq : ∀ i, Injective (X.map (p i)).hom)
-    (i : ι) : Injective (Y.map (p i)).hom := by
-  apply Injective.of_comp (f := (f.app w).hom)
-  change Injective ((f.app w).hom ∘ₗ (Y.map (p i)).hom)
-  rw [← ModuleCat.hom_comp, f.naturality, ModuleCat.hom_comp]
-  exact (hq i).comp (injective_app X f _)
-
 /-- For a saturated subdiagram, finite diagonal defects of its common
 image give finite gluing defects, and the two indices agree. -/
 theorem finiteDimensional_and_index_gluingDifference_of_saturated
@@ -59,11 +49,11 @@ theorem finiteDimensional_and_index_gluingDifference_of_saturated
     FiniteDimensional K (ker (G Y)) ∧ FiniteDimensional K ((ι → Y.obj w) ⧸ range (G Y)) ∧
       (G Y).index = diagonalIndex P S := by
   subst S
-  let e := LinearEquiv.ofInjective _ (injective_app X f w)
+  let e := LinearEquiv.ofInjective _ (f.injective_app w)
   let Q := fun i ↦ (P i).comap (range (f.app w).hom).subtype
   have heq : (fun i ↦ range (Y.map (p i)).hom) = fun i ↦ (Q i).comap e.toLinearMap :=
     funext fun i ↦ X.range_map_eq_comap_of_range_app_eq f (p i) (hs i)
-  have hy := injective_map_of_mono X p f hq
+  have hy := fun l ↦ f.injective_map_of_mono (p l) (hq l)
   unfold FiniteDimensional
   rw [Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hy),
     Module.Finite.equiv_iff (cokernelGluingDifferenceEquiv _),
@@ -103,10 +93,10 @@ theorem isIndexStable_iff_forall_mono
   · intro hs
     refine ⟨hs.finiteDefects, ?_⟩
     intro Z i hi hn _ hc
-    exact hs.index_gluingDifference_nonpos (injective_app X i w)
-      (range_app_mem_invtSubmodule i) (fun l ↦ LinearMap.range_le_comap_range_of_comp_eq
+    exact hs.index_gluingDifference_nonpos (i.injective_app w)
+      i.range_app_mem_invtSubmodule (fun l ↦ LinearMap.range_le_comap_range_of_comp_eq
         (congrArg ModuleCat.Hom.hom (i.naturality (p l))))
-      (injective_map_of_mono X p i hq) hn
+      (fun l ↦ i.injective_map_of_mono (p l) (hq l)) hn
   · rintro ⟨hf, ht⟩
     rw [isIndexStable_iff]
     intro S hb hs hv

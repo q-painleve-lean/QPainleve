@@ -13,7 +13,7 @@ import Mathlib.CategoryTheory.Abelian.FunctorCategory
 /-!
 # Realizing the diagonal on an invariant submodule
 
-With finite defects on the diagram and on the chosen diagonal, the
+With finite ambient defects and finite cokernel on the chosen diagonal, the
 largest lift gives an exact sequence with finite gluing defects. Every
 edge through which all maps to the common vertex act has an injective
 quotient edge. Finite defects on any such edge pass to both diagrams.
@@ -46,7 +46,6 @@ theorem exists_shortExact_of_invariant
     (hp : ∀ i (a : j i ⟶ w), ∃ g : w ⟶ w, X.map a = X.map (p i) ≫ X.map g)
     (S : Submodule K (X.obj w))
     (hv : ∀ g : w ⟶ w, S ∈ Module.End.invtSubmodule (X.map g).hom)
-    [FiniteDimensional K (ker (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ))]
     [FiniteDimensional K ((∀ i, S ⧸ (P i).comap S.subtype) ⧸
       range (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ))] :
     ∃ (Y Z : J ⥤ ModuleCat.{u} K) (i : Y ⟶ X) (π : X ⟶ Z) (h : i ≫ π = 0),
@@ -66,6 +65,8 @@ theorem exists_shortExact_of_invariant
           FiniteDimensional K (Z.obj l ⧸ range (Z.map a).hom) ∧
           (X.map a).hom.index = (Y.map a).hom.index + (Z.map a).hom.index) := by
   obtain ⟨Y, i, hi, he, hs, hmax⟩ := (X.invariant_iff_exists_saturated_subdiagram S).mp hv
+  have := (Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hq)).mp hker
+  have := finiteDimensional_ker_pi_mkQ_comap P S.injective_subtype
   obtain ⟨hk, hc, hy⟩ := X.finiteDimensional_and_index_gluingDifference_of_saturated p i hq
     (fun l ↦ hs _ _ (p l) (hp l)) S he
   let T := ShortComplex.mk i _ (cokernel.condition i)
@@ -85,7 +86,7 @@ theorem exists_shortExact_of_invariant
       rw [ker_eq_bot.mpr h]
       infer_instance
     exact ⟨hs k l a hd, h, fun hk' hc' ↦
-      ShortComplex.finiteDimensional_and_index_app_of_finiteDimensional_ker
-        (E.map a) T (hu l) (hu k) hk' hc' hf'⟩
+      T.finiteDimensional_and_index_app_of_finiteDimensional_ker
+        (E.map a) (hu l) (hu k) hk' hc' hf'⟩
 
 end CategoryTheory.Functor
