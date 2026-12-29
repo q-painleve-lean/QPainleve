@@ -15,7 +15,7 @@ open CategoryTheory Limits
 
 namespace CategoryTheory.ObjectProperty.FullSubcategory
 
-variable {J C : Type*} [Category* J] [Category* C] [HasZeroObject C] [HasZeroMorphisms C]
+variable {J C : Type*} [Category* J] [Category* C] [HasZeroMorphisms C]
     [HasPullbacks C]
     {P : ObjectProperty (J ⥤ C)} [P.ι.PreservesMonomorphisms]
     {Y A : P.FullSubcategory}
@@ -27,7 +27,7 @@ theorem isZero_iff_isZero_obj_of_mono (f : A ⟶ Y) [Mono f] (w : J)
     IsZero A ↔ IsZero (A.obj.obj w) := by
   refine ⟨fun h ↦ (P.ι ⋙ (evaluation J C).obj w).map_isZero h, fun h ↦ ?_⟩
   apply IsZero.of_full_of_faithful_of_isZero P.ι
-  apply (CategoryTheory.Functor.isZero_iff A.obj).mpr
+  apply A.obj.isZero
   intro a
   obtain ⟨g, hg⟩ := hi a
   have : Mono f.hom := P.ι.map_mono f

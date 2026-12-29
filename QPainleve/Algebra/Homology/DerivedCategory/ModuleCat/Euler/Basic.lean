@@ -83,10 +83,14 @@ has infinite support, hence its finitely supported sum is zero. -/
 
 /-- For a complex concentrated in nonnegative degrees the alternating sum
 over all integers can be computed over the natural numbers. -/
-theorem homologyEulerChar_eq_finsum_nat_of_isGE_zero [Nontrivial R]
+theorem homologyEulerChar_eq_finsum_nat_of_isGE_zero
     (K : DerivedCategory (ModuleCat.{u} R)) [K.IsGE 0] :
     homologyEulerChar K = ∑ᶠ n : ℕ, (-1 : ℤ) ^ n *
       finrank R ((homologyFunctor (ModuleCat R) n).obj K) := by
+  rcases subsingleton_or_nontrivial R with hR | hR
+  · rw [homologyEulerChar_of_subsingleton, eq_comm]
+    apply finsum_of_infinite_support
+    simp [Function.support, Module.finrank_subsingleton, Set.infinite_univ]
   let f (i : ℤ) := (i.negOnePow : ℤ) * finrank R ((homologyFunctor (ModuleCat R) i).obj K)
   rw [homologyEulerChar_def]
   change (∑ᶠ i, f i) = _
