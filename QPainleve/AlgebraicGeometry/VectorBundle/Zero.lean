@@ -27,6 +27,14 @@ theorem isVectorBundleOfRank_of_isZero {Y : Scheme.{u}} {M : Y.Modules} (h : IsZ
   exact (isVectorBundleOfRank Y 0).prop_of_iso
     (hz.isoZero ≪≫ h.isoZero.symm) F.isVectorBundleOfRank_obj_obj
 
+/-- Rank zero characterizes the zero module, including over a nonreduced base. -/
+@[simp] theorem isVectorBundleOfRank_zero {Y : Scheme.{u}} {M : Y.Modules} :
+    isVectorBundleOfRank Y 0 M ↔ IsZero M := by
+  refine ⟨fun h ↦ ?_, isVectorBundleOfRank_of_isZero⟩
+  obtain ⟨hf, hr⟩ := isVectorBundleOfRank_iff.mp h
+  exact (FiniteLocallyFreeSheaf.isZero_obj_iff_forall_rank_eq_zero ⟨M, hf⟩).mpr
+    ((FiniteLocallyFreeSheaf.isConstantRank_iff _ _).mp hr)
+
 /-- Over an empty scheme any sheaf satisfies every prescribed bundle rank. -/
 @[simp]
 theorem isVectorBundleOfRank_of_isEmpty {Y : Scheme.{u}} [IsEmpty Y] {M : Y.Modules} {r : ℕ} :
