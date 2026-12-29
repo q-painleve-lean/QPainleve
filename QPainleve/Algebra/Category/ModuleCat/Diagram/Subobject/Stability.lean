@@ -50,7 +50,7 @@ include hP hq hp in
 intersections has finite defects. Its index is the gluing index of the
 largest lift. -/
 theorem finite_and_index_invariantVertexEmbedding
-    (h : X.HasVertexIntersections w) (S : X.invariantSubmodules w) :
+    (h : X.HasVertexIntersections w) (S : X.obj.invariantSubmodules w) :
     Module.Finite R (ker (LinearMap.pi fun i ↦
       (((Steps X.obj p) i).comap S.val.subtype).mkQ)) ∧
     Module.Finite R ((∀ i, S.val ⧸ ((Steps X.obj p) i).comap S.val.subtype) ⧸
@@ -130,7 +130,7 @@ theorem index_gluingDifference_nonpos_of_vertexRange_ne_top
     (T : Subobject X) (ht : X.vertexRange w T ≠ ⊤) :
     (G (Underlying T) p).index ≤ 0 :=
   (X.index_gluingDifference_le_diagonalIndex_vertexRange p e hP hq T).1.trans
-    (hs.nonpos ht (X.vertexRange_invariant T))
+    (hs.nonpos ht (X.vertexRange_mem_invtSubmodule T))
 
 include hP hq hp in
 /-- It suffices to test the canonical intersection subobjects over
@@ -138,7 +138,7 @@ nonzero proper invariant subspaces. -/
 theorem isIndexStable_iff_forall_invariantVertexEmbedding
     (h : X.HasVertexIntersections w) :
     IsIndexStable (Loops X.obj w) (Steps X.obj p) ↔
-      ∀ S : X.invariantSubmodules w, S.val ≠ ⊥ → S.val ≠ ⊤ →
+      ∀ S : X.obj.invariantSubmodules w, S.val ≠ ⊥ → S.val ≠ ⊤ →
         (G (Subobject.underlying.obj (X.invariantVertexEmbedding w h S)).obj p).index ≤ 0 := by
   constructor
   · intro hs S _ ht
@@ -159,7 +159,7 @@ theorem isIndexStable_iff_forall_selected_mono
     (Q : ∀ ⦃Y : P.FullSubcategory⦄, (Y ⟶ X) → Prop)
     (hq₁ : ∀ ⦃Y : P.FullSubcategory⦄ (f : Y ⟶ X), Mono f → Q f →
       range (f.hom.app w).hom ≠ ⊤)
-    (hq₂ : ∀ S : X.invariantSubmodules w, S.val ≠ ⊥ → S.val ≠ ⊤ →
+    (hq₂ : ∀ S : X.obj.invariantSubmodules w, S.val ≠ ⊥ → S.val ≠ ⊤ →
       Q (X.invariantVertexEmbedding w h S).arrow) :
     IsIndexStable (Loops X.obj w) (Steps X.obj p) ↔
       ∀ ⦃Y : P.FullSubcategory⦄ (f : Y ⟶ X), Mono f →
@@ -204,7 +204,7 @@ theorem index_gluingDifference_pos_iff_vertexRange_eq_top
   have := ((finiteDiagramDefects_iff p e _).mp (hP _ (Subobject.underlying.obj T).property)).1.2
   have hinj (k : J) := (ModuleCat.mono_iff_injective (T.arrow.hom.app k)).mp inferInstance
   refine (hs.index_gluingDifference_pos_iff_bijective hi hq (hinj w) (fun i ↦ hinj (j i))
-    (fun g ↦ by rw [← vertexRange_apply]; exact X.vertexRange_invariant T g)
+    (fun g ↦ by rw [← vertexRange_apply]; exact X.vertexRange_mem_invtSubmodule T g)
     (fun i ↦ congrArg ModuleCat.Hom.hom (T.arrow.hom.naturality (p i)))).trans ?_
   simp only [Function.Bijective, hinj, true_and, vertexRange_apply, range_eq_top]
 

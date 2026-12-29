@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Category.ModuleCat.Diagram.SubobjectStability
-public import QPainleve.Algebra.Category.ModuleCat.Diagram.Subobject
+public import QPainleve.Algebra.Category.ModuleCat.Diagram.Subobject.Stability
+public import QPainleve.Algebra.Category.ModuleCat.Diagram.Subobject.Basic
 
 /-!
 # Intersections in the localized vertex heart
@@ -18,11 +18,11 @@ diagram. The common vertex can have arbitrary endomorphisms.
 
 public section
 
-open CategoryTheory CategoryTheory.Limits LinearMap Submodule
+open CategoryTheory CategoryTheory.Functor CategoryTheory.Limits LinearMap Submodule
 
 universe u
 
-namespace CategoryTheory.Functor
+namespace CategoryTheory.ObjectProperty.FullSubcategory
 
 variable {J R : Type*} [Category* J] [DivisionRing R]
     {ι : Type u} {w : J} {j : ι → J} (p : ∀ i, j i ⟶ w)
@@ -69,7 +69,7 @@ theorem hasVertexIntersections_iff_hasFiniteDiagonalDefects :
   obtain ⟨hk', hc'⟩ := hf.finite_of_invariant S.val S.property
   obtain ⟨Y, i, hi, hY, -⟩ := X.obj.exists_largest_subdiagram w S.val
   have heq : range (i.app w).hom = S.val :=
-    (hY w).trans (X.iInf_comap_eq_of_invariant w S)
+    (hY w).trans (X.obj.iInf_comap_eq_of_invariant S.val S.property)
   have hs {k l : J} (f : k ⟶ l)
       (hf : ∀ a : k ⟶ w, ∃ b : l ⟶ w, X.obj.map a = X.obj.map f ≫ X.obj.map b) :
       range (i.app k).hom = (range (i.app l).hom).comap (X.obj.map f).hom := by
@@ -91,7 +91,7 @@ theorem isIndexStable_iff_hasVertexIntersections_and_forall_subobject :
     IsIndexStable (Loops X.obj w) (Steps X.obj p) ↔
       X.HasVertexIntersections w ∧ ∀ T : Subobject X, X.vertexRange w T ≠ ⊤ →
         (G (Subobject.underlying.obj T).obj p).index ≤ 0 := by
-  have hf := hasVertexIntersections_iff_hasFiniteDiagonalDefects p e r L X hq hp he hr
+  have hf := X.hasVertexIntersections_iff_hasFiniteDiagonalDefects p e r L hq hp he hr
   constructor
   · intro hs
     exact ⟨hf.mpr hs.finiteDefects,
@@ -100,4 +100,4 @@ theorem isIndexStable_iff_hasVertexIntersections_and_forall_subobject :
     exact (X.isIndexStable_iff_forall_subobject_of_hasVertexIntersections
       p e inf_le_right hq hp h).mpr ht
 
-end CategoryTheory.Functor
+end CategoryTheory.ObjectProperty.FullSubcategory

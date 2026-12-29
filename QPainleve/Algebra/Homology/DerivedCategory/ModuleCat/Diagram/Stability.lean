@@ -45,7 +45,7 @@ variable (hP : P ≤ finiteDiagramDefects p e)
 include hP hq hp in
 /-- The intersection subobject realizes the induced index on the derived side. -/
 theorem isPerfect_and_homologyEulerChar_invariantVertexEmbedding
-    (h : X.HasVertexIntersections w) (S : X.invariantSubmodules w)
+    (h : X.HasVertexIntersections w) (S : X.obj.invariantSubmodules w)
     {U : DerivedCategory (ModuleCat.{u} R)}
     (hU : (Subobject.underlying.obj (X.invariantVertexEmbedding w h S)).obj.IsGluingFiber p U) :
     IsPerfect R U ∧ homologyEulerChar U = diagonalIndex (Steps X.obj p) S.val := by
@@ -113,7 +113,7 @@ theorem isIndexStable_iff_forall_mono_weight_mem_Ioo
     IsIndexStable (Loops X.obj w) (Steps X.obj p) ↔
       ∀ ⦃Y : P.FullSubcategory⦄ (f : Y ⟶ X), Mono f → r Y ∈ Set.Ioo 0 d → χ Y ≤ 0 := by
   let Q : ∀ ⦃Y : P.FullSubcategory⦄, (Y ⟶ X) → Prop := fun ⦃Y⦄ _ ↦ r Y ∈ Set.Ioo 0 d
-  have hq₂ (S : X.invariantSubmodules w) (hb : S.val ≠ ⊥) (ht : S.val ≠ ⊤) :
+  have hq₂ (S : X.obj.invariantSubmodules w) (hb : S.val ≠ ⊥) (ht : S.val ≠ ⊤) :
       Q (X.invariantVertexEmbedding w h S).arrow := by
     apply (hr (X.invariantVertexEmbedding w h S).arrow inferInstance).mpr
     rw [← vertexRange_apply, vertexRange_invariantVertexEmbedding]
@@ -128,7 +128,7 @@ theorem isIndexStable_iff_forall_mono_weight_mem_Ioo
 
 end CategoryTheory.ObjectProperty.FullSubcategory
 
-namespace CategoryTheory.Functor
+namespace CategoryTheory.ObjectProperty.FullSubcategory
 
 variable {J R : Type*} [Category* J] [DivisionRing R]
     [HasDerivedCategory.{v} (J ⥤ ModuleCat.{u} R)] [HasDerivedCategory.{v'} (ModuleCat.{u} R)]
@@ -161,7 +161,7 @@ theorem isIndexStable_iff_hasVertexIntersections_and_forall_gluingFiber :
       X.HasVertexIntersections w ∧
       ∀ T : Subobject X, X.vertexRange w T ≠ ⊤ →
         ∀ U, (Subobject.underlying.obj T).obj.IsGluingFiber p U → homologyEulerChar U ≤ 0 := by
-  rw [isIndexStable_iff_hasVertexIntersections_and_forall_subobject p e r L X hq hp he hr]
+  rw [X.isIndexStable_iff_hasVertexIntersections_and_forall_subobject p e r L hq hp he hr]
   refine and_congr_right fun _ ↦ forall_congr' fun T ↦ forall_congr' fun _ ↦ ?_
   constructor
   · intro ht U hU
@@ -170,4 +170,4 @@ theorem isIndexStable_iff_hasVertexIntersections_and_forall_gluingFiber :
     obtain ⟨U, hU⟩ := (Subobject.underlying.obj T).obj.exists_isGluingFiber p
     exact hU.homologyEulerChar_eq_index.symm.trans_le (ht U hU)
 
-end CategoryTheory.Functor
+end CategoryTheory.ObjectProperty.FullSubcategory

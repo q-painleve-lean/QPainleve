@@ -117,7 +117,7 @@ theorem isIndexStable_iff_forall_mono
     intro Z i hi hn _ hc
     exact hs.index_gluingDifference_nonpos ((ModuleCat.mono_iff_injective (i.app w)).mp
       inferInstance)
-      (fun g ↦ (i.range_app_le_iInf_comap (w := w) le_rfl w).trans (iInf_le _ g))
+      i.range_app_mem_invtSubmodule
       (fun l ↦ LinearMap.range_le_comap_range_of_comp_eq
         (congrArg ModuleCat.Hom.hom (i.naturality (p l))))
       (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l)))) hn

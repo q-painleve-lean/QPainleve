@@ -27,6 +27,11 @@ namespace CategoryTheory
 variable {J R : Type*} [Category* J] [Ring R]
     {X Y : J ⥤ ModuleCat.{u} R} {w j : J}
 
+/-- The range of a component of a natural transformation is stable under every loop. -/
+theorem NatTrans.range_app_mem_invtSubmodule (i : Y ⟶ X) (g : w ⟶ w) :
+    range (i.app w).hom ∈ Module.End.invtSubmodule (X.map g).hom :=
+  (i.range_app_le_iInf_comap (w := w) le_rfl w).trans (iInf_le _ g)
+
 namespace Functor
 
 variable (X) (S : Submodule R (X.obj w))
@@ -55,6 +60,16 @@ theorem iInf_comap_eq_comap_iInf {k : J} (p : j ⟶ k)
   rw [hg, ModuleCat.hom_comp, Submodule.comap_comp]
   exact iInf_le _ g
 
+/-- Submodules at a vertex stable under all endomorphisms of the vertex. -/
+abbrev invariantSubmodules (w : J) :=
+  {S : Submodule R (X.obj w) // ∀ g : w ⟶ w, S ∈ Module.End.invtSubmodule (X.map g).hom}
+
+/-- Intersecting the inverse images under all loops recovers an invariant submodule. -/
+theorem iInf_comap_eq_of_invariant (hs : ∀ g : w ⟶ w, S ∈ Module.End.invtSubmodule (X.map g).hom) :
+    (⨅ g : w ⟶ w, S.comap (X.map g).hom) = S :=
+  le_antisymm (X.iInf_comap_end_le S)
+    (le_iInf fun g ↦ (Module.End.mem_invtSubmodule _).mp (hs g))
+
 /-- A submodule of the common module occurs as the image of a subdiagram
 if and only if it is invariant under every loop. The largest such subdiagram
 is saturated along every edge through which all maps to `w` act. -/
@@ -69,14 +84,11 @@ theorem invariant_iff_exists_saturated_subdiagram :
   · intro hs
     obtain ⟨Y, i, hi, he, hf⟩ := X.exists_largest_subdiagram w S
     refine ⟨Y, i, hi, ?_, ?_, hf⟩
-    · rw [he]
-      apply le_antisymm
-      · exact X.iInf_comap_end_le S
-      · exact le_iInf fun g ↦ (Module.End.mem_invtSubmodule _).mp (hs g)
+    · exact (he w).trans (X.iInf_comap_eq_of_invariant S hs)
     · intro k l p hp
       rw [he, he, X.iInf_comap_eq_comap_iInf S p hp]
   · rintro ⟨Y, i, _, rfl, _⟩ g
-    exact (i.range_app_le_iInf_comap (w := w) le_rfl w).trans (iInf_le _ g)
+    exact i.range_app_mem_invtSubmodule g
 
 end Functor
 

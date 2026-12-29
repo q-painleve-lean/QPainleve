@@ -50,6 +50,22 @@ variable {p X U} (h : X.IsGluingFiber p U)
 
 include h
 
+variable {V : DerivedCategory (ModuleCat.{u} R)}
+
+/-- An object isomorphic to a gluing fibre is also a gluing fibre. -/
+theorem IsGluingFiber.of_iso (e : U ≅ V) : X.IsGluingFiber p V := by
+  obtain ⟨f, δ, hT⟩ := h
+  refine ⟨e.inv ≫ f, δ ≫ e.hom⟦(1 : ℤ)⟧', isomorphic_distinguished _ hT _ ?_⟩
+  refine Iso.symm (Triangle.isoMk _ _ e (Iso.refl _) (Iso.refl _) ?_ ?_ ?_) <;> simp
+
+/-- Two fibres of the same gluing comparison are isomorphic. -/
+theorem IsGluingFiber.nonempty_iso (h' : X.IsGluingFiber p V) : Nonempty (U ≅ V) := by
+  obtain ⟨f, δ, hT⟩ := h
+  obtain ⟨g, ε, hT'⟩ := h'
+  let e := isoTriangleOfIso₁₂ _ _ (rot_of_distTriang _ hT) (rot_of_distTriang _ hT')
+    (Iso.refl _) (Iso.refl _) (by simp)
+  exact ⟨Triangle.π₁.mapIso ((rotate _).preimageIso e)⟩
+
 theorem IsGluingFiber.homologyEulerChar_eq_index :
     homologyEulerChar U = (G).index := by
   obtain ⟨f, δ, hT⟩ := h
