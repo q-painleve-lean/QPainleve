@@ -27,13 +27,24 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
     {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ} {Q P : Submodule R M}
     (S : Type*) [CommRing S] [Algebra R S]
 
-/-- A scalar step extends over any algebra for which the upper submodule stays embedded. -/
+open scoped TensorProduct
+
+/-- Extending a scalar step requires injectivity on its upper submodule only in
+nonzero rank. A rank-zero step remains stationary over every algebra. -/
 theorem IsScalarStep.baseChange {a : R} {r : ℕ} (f : IsScalarStep T a r Q P)
-    (hp : Function.Injective (P.subtype.lTensor S)) :
+    (hp : r ≠ 0 → Function.Injective (P.subtype.lTensor S)) :
     IsScalarStep (T.baseChange S) (algebraMap R S a) r (Q.baseChange S) (P.baseChange S) := by
   have := f.finite
   have := f.projective
-  let e := baseChangeSubquotientEquiv hp (Or.inl f.le)
+  let e : S ⊗[R] P.Subquotient Q ≃ₗ[S] (P.baseChange S).Subquotient (Q.baseChange S) := by
+    by_cases hr : r = 0
+    · have h : Subsingleton (P.Subquotient Q) :=
+        (Module.rankAtStalk_eq_zero_iff_subsingleton (R := R)).mp
+          (funext fun x ↦ (f.rank x).trans hr)
+      have : Subsingleton ((P.baseChange S).Subquotient (Q.baseChange S)) :=
+        Subquotient.subsingleton_iff.mpr (baseChange_mono S (Subquotient.subsingleton_iff.mp h))
+      exact LinearEquiv.ofSubsingleton _ _
+    exact baseChangeSubquotientEquiv (hp hr) (Or.inl f.le)
   refine ⟨baseChange_mono S f.le, Module.Finite.equiv e, Module.Projective.of_equiv e, ?_,
     fun _ hx ↦ baseChange_apply_sub_smul_mem S a f.scalar hx⟩
   intro p
@@ -55,17 +66,8 @@ theorem baseChange {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q
     IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i)) d
       (Q.baseChange S) (P.baseChange S) (fun j ↦ (F j).baseChange S) := by
   refine isScalarFlag_iff_forall_step.mpr ⟨congrArg _ H.first, congrArg _ H.last, fun i ↦ ?_⟩
-  by_cases hd : d i = 0
-  · have h := baseChange_mono S (H.eq_of_rank_eq_zero hd).le
-    have : Subsingleton (((F i.succ).baseChange S).Subquotient ((F i.castSucc).baseChange S)) :=
-      Subquotient.subsingleton_iff.mpr h
-    refine ⟨baseChange_mono S (H.monotone (Fin.castSucc_le_succ i)), inferInstance,
-      inferInstance, ?_, fun _ hx ↦ baseChange_apply_sub_smul_mem S (c i) (H.scalar i) hx⟩
-    intro p
-    rw [hd, (Module.rankAtStalk_eq_zero_iff_subsingleton (R := S)).mpr this]
-    rfl
   exact ((isScalarFlag_iff_forall_step.mp H).2.2 i).baseChange S
-    (H.injective_lTensor_subtype (hp ⟨i, hd⟩) i.succ)
+    (fun hd ↦ H.injective_lTensor_subtype (hp ⟨i, hd⟩) i.succ)
 
 open Subquotient
 
