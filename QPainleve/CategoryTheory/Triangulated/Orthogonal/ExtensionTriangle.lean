@@ -26,7 +26,7 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     (P Q : ObjectProperty C)
 
 /-- Distinguished triangles with prescribed outer terms. -/
-@[expose] def extensionTriangles : ObjectProperty (Triangle C) :=
+def extensionTriangles : ObjectProperty (Triangle C) :=
   fun T ↦ T ∈ distTriang _ ∧ P T.obj₁ ∧ Q T.obj₃
 
 @[simp] theorem extensionTriangles_iff (T : Triangle C) :
@@ -37,8 +37,9 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
 def extensionTrianglesMiddle :
     (P.extensionTriangles Q).FullSubcategory ⥤ (P.extensionProduct Q).FullSubcategory :=
   (P.extensionProduct Q).lift ((P.extensionTriangles Q).ι ⋙ Triangle.π₂) fun T ↦
+    have ht := (extensionTriangles_iff _ _ _).mp T.property
     (extensionProduct_iff _ _ _).mpr ⟨T.obj.obj₁, T.obj.obj₃, T.obj.mor₁, T.obj.mor₂,
-      T.obj.mor₃, T.property.1, T.property.2⟩
+      T.obj.mor₃, ht.1, ht.2⟩
 
 instance : (P.extensionTrianglesMiddle Q).EssSurj where
   mem_essImage X := by
@@ -54,8 +55,10 @@ theorem bijective_extensionTrianglesMiddle_map
     Function.Bijective ((P.extensionTrianglesMiddle Q).map : (T ⟶ U) → _) := by
   apply (Function.bijective_iff_existsUnique _).mpr
   intro f
+  have ht := (extensionTriangles_iff _ _ _).mp T.property
+  have hu' := (extensionTriangles_iff _ _ _).mp U.property
   obtain ⟨φ, hφ, hu⟩ := existsUnique_triangle_map_of_le_rightOrthogonal ho
-    T.property.1 U.property.1 T.property.2.1 U.property.2.2 f.hom
+    ht.1 hu'.1 ht.2.1 hu'.2.2 f.hom
   exact ⟨homMk φ, by ext; exact hφ, fun ψ hψ ↦ by
     apply ObjectProperty.hom_ext
     exact hu _ (congrArg (fun z ↦ z.hom) hψ)⟩
@@ -72,6 +75,9 @@ def extensionTrianglesEquivalence :
     (P.extensionTriangles Q).FullSubcategory ≌ (P.extensionProduct Q).FullSubcategory :=
   have := isEquivalence_extensionTrianglesMiddle ho
   (P.extensionTrianglesMiddle Q).asEquivalence
+
+@[simp] theorem extensionTrianglesEquivalence_functor :
+    (extensionTrianglesEquivalence ho).functor = P.extensionTrianglesMiddle Q := (rfl)
 
 variable {J : Type*} [Category* J] {X : J ⥤ C}
     (hX : ∀ j, (P.extensionProduct Q) (X.obj j))

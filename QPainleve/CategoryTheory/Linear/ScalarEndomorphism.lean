@@ -20,15 +20,14 @@ namespace CategoryTheory
 theorem Functor.surjective_algebraMap_end {C D : Type*} [Category* C] [Category* D]
     [Preadditive C] [Preadditive D] {R : Type*} [CommSemiring R]
     [CategoryTheory.Linear R C] [CategoryTheory.Linear R D]
-    (F : C ⥤ D) [F.Additive] [F.Linear R] [F.Full] {E : C}
+    (F : C ⥤ D) [F.Linear R] [F.Full] {E : C}
     (h : Function.Surjective (algebraMap R (End E))) :
     Function.Surjective (algebraMap R (End (F.obj E))) := by
-  have he : algebraMap R (End (F.obj E)) =
-      (F.mapEndAlgHom R E) ∘ (algebraMap R (End E)) := by
-    funext r
-    exact ((F.mapEndAlgHom R E).commutes r).symm
-  rw [he]
-  exact ((F.mapEndAlgHom_surjective_iff R E).mpr F.map_surjective).comp h
+  intro f
+  obtain ⟨g, hg⟩ := F.map_surjective f.asHom
+  obtain ⟨r, hr⟩ := End.exists_smul_id_eq_of_surjective h g
+  refine ⟨r, End.ext ?_⟩
+  rw [End.algebraMap_asHom, ← hg, ← hr, F.map_smul, F.map_id]
 
 variable {C : Type*} [Category* C] [Preadditive C]
 

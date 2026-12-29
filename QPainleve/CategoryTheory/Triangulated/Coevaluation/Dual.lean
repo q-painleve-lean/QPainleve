@@ -51,6 +51,7 @@ theorem triangEnvelopeIter_zero_le_homDuality :
     let i := (shiftFunctorZero C ℤ).app E
     have := homOrthogonal_shifts ho hn
     exact (i.symm.homToEquiv (Z := E⟦n⟧)).injective.subsingleton
+  apply (Linear.homDuality_iff hEnd _).mpr
   exact Function.bijective_of_subsingleton' (TauCeti.homPairingOfBijective hEnd (E⟦n⟧))
 
 variable {T U : Triangle C}
@@ -63,8 +64,8 @@ object into E[d]. -/
 def coefficientDualEquiv :
     (E ⟶ T.obj₃⟦-d⟧) ≃ₗ[R] Module.Dual R (T.obj₂ ⟶ E⟦d⟧) :=
   (LinearEquiv.ofBijective (TauCeti.homPairingOfBijective hEnd _)
-    (triangEnvelopeIter_zero_le_homDuality ho hEnd _
-      (((singleton E).triangEnvelopeIter 0).le_shift (-d) _ hY))).trans
+    ((Linear.homDuality_iff hEnd _).mp (triangEnvelopeIter_zero_le_homDuality ho hEnd _
+      (((singleton E).triangEnvelopeIter 0).le_shift (-d) _ hY)))).trans
         (coefficientHomEquiv R hT hB ((singleton E).le_triangEnvelope E (by simp)) d).symm.dualMap
 
 /-- Pairing a coefficient with the class induced by a map back to E

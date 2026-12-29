@@ -26,8 +26,11 @@ variable {C : Type*} [Category* C] [Preadditive C] {R : Type*} [CommSemiring R] 
     {E : C} (h : Function.Bijective (algebraMap R (End E)))
 
 /-- Where composition realizes the dual of Hom into E. -/
-@[expose] def homDuality : ObjectProperty C :=
+def homDuality : ObjectProperty C :=
   fun X ↦ Function.Bijective (homPairingOfBijective h X)
+
+@[simp] theorem homDuality_iff (X : C) :
+    homDuality h X ↔ Function.Bijective (homPairingOfBijective h X) := Iff.rfl
 
 theorem homDuality_self : homDuality h E := by
   constructor

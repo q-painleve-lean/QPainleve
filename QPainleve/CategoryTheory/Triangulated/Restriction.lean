@@ -24,7 +24,9 @@ namespace CategoryTheory
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
 
-namespace Pretriangulated.Triangle
+namespace Functor
+
+open Pretriangulated.Triangle
 
 variable {D : Type*} [Category* D] [HasShift D ℤ] [Preadditive D]
     [∀ n : ℤ, (CategoryTheory.shiftFunctor D n).Additive] [HasZeroObject D] [Pretriangulated D]
@@ -43,23 +45,23 @@ def restrictionIso :
     (fun f ↦ ((F.mapTriangle.map (T.map f)).comm₃).symm)
 
 @[simp] theorem restrictionIso_hom_app (j : J) :
-    (restrictionIso F hT hX).hom.app j =
+    (F.restrictionIso hT hX).hom.app j =
       F.map (T.obj j).mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app (T.obj j).obj₁ := by rfl
 
 /-- After shifting back, recover the restricted first term directly. -/
 def shiftedRestrictionIso :
     ((T ⋙ π₃) ⋙ F) ⋙ CategoryTheory.shiftFunctor D (-1 : ℤ) ≅ (T ⋙ π₁) ⋙ F :=
-  Functor.isoWhiskerRight (restrictionIso F hT hX) (CategoryTheory.shiftFunctor D (-1 : ℤ)) ≪≫
+  Functor.isoWhiskerRight (F.restrictionIso hT hX) (CategoryTheory.shiftFunctor D (-1 : ℤ)) ≪≫
     Functor.isoWhiskerLeft ((T ⋙ π₁) ⋙ F)
       (shiftFunctorCompIsoId D (1 : ℤ) (-1) (by decide))
 
 @[simp] theorem shiftedRestrictionIso_hom_app (j : J) :
-    (shiftedRestrictionIso F hT hX).hom.app j =
+    (F.shiftedRestrictionIso hT hX).hom.app j =
       (F.map (T.obj j).mor₃ ≫
         (F.commShiftIso (1 : ℤ)).hom.app (T.obj j).obj₁)⟦(-1 : ℤ)⟧' ≫
         (shiftFunctorCompIsoId D (1 : ℤ) (-1) (by decide)).hom.app
           (F.obj (T.obj j).obj₁) := by rfl
 
-end Pretriangulated.Triangle
+end Functor
 
 end CategoryTheory

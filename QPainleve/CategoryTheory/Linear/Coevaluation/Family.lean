@@ -8,6 +8,8 @@ module
 public import QPainleve.CategoryTheory.Linear.Coevaluation.Projective
 public import Mathlib.CategoryTheory.Preadditive.HomOrthogonal
 
+import TauCeti.CategoryTheory.Localization.Bousfield
+
 /-! # Simultaneous coevaluation for pairwise orthogonal objects -/
 
 public section
@@ -16,46 +18,33 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace CategoryTheory
 
-variable {C : Type*} [Category* C] [Preadditive C] {ι : Type*} {X : C}
+variable {C : Type*} [Category* C] {ι : Type*} {X : C}
 
 /-- Assemble individual universal maps by a single biproduct lift.
 For each target, only its own summand can contribute. -/
 theorem Limits.biproduct.bijective_precomp_lift_of_orthogonal
-    {S : ι → C} {s : Set ι} {Y : s → C} [HasBiproduct Y] (f : ∀ i, X ⟶ Y i)
+    [HasZeroMorphisms C] {S : ι → C} {s : Set ι} {Y : s → C} [HasBiproduct Y] (f : ∀ i, X ⟶ Y i)
     (h : ∀ i : s, Function.Bijective (fun g : Y i ⟶ S i ↦ f i ≫ g))
     (h₀ : ∀ (i : s) (j : ι), i.val ≠ j → ∀ g : Y i ⟶ S j, g = 0)
     (hs : ∀ j ∉ s, Subsingleton (X ⟶ S j)) (j : ι) :
     Function.Bijective (fun g : ⨁ Y ⟶ S j ↦ biproduct.lift f ≫ g) := by
   by_cases hj : j ∈ s
   · let i : s := ⟨j, hj⟩
-    have he (g : ⨁ Y ⟶ S j) :
-        g = biproduct.π Y i ≫ biproduct.ι Y i ≫ g := by
-      apply biproduct.hom_ext'
-      intro l
-      by_cases hl : l = i
-      · subst l
-        simp
-      · rw [← Category.assoc, biproduct.ι_π_ne _ hl, zero_comp]
-        exact h₀ l j (fun e ↦ hl (Subtype.ext e)) _
-    constructor
-    · intro a b hab
-      have hh : biproduct.ι Y i ≫ a = biproduct.ι Y i ≫ b := by
-        apply (h i).injective
-        change biproduct.lift f ≫ a = biproduct.lift f ≫ b at hab
-        rw [he a, he b, biproduct.lift_π_assoc, biproduct.lift_π_assoc] at hab
-        exact hab
-      exact (he a).trans ((congrArg (biproduct.π Y i ≫ ·) hh).trans (he b).symm)
-    · intro g
-      obtain ⟨a, ha⟩ := (h i).surjective g
-      exact ⟨biproduct.π Y i ≫ a, (biproduct.lift_π_assoc f i a).trans ha⟩
+    have hπ := ObjectProperty.isLocal_biproduct_π (X := Y) (j := i)
+      (P := ObjectProperty.singleton (S j)) (by
+        intro l hl N g hN
+        obtain rfl : S j = N := by simpa using hN
+        exact h₀ l j (fun e ↦ hl (Subtype.ext e)) g)
+    rw [← Function.Bijective.of_comp_iff _ (hπ (S j) (by simp))]
+    simpa only [Function.comp_def, biproduct.lift_π_assoc] using h i
   · have := hs j hj
     have : Subsingleton (⨁ Y ⟶ S j) := by
       refine ⟨fun a b ↦ biproduct.hom_ext' _ _ fun l ↦ ?_⟩
       have hz := h₀ l j fun e ↦ hj (e ▸ l.property)
       exact (hz _).trans (hz _).symm
-    exact ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun g ↦ ⟨0, Subsingleton.elim _ g⟩⟩
+    exact Function.bijective_of_subsingleton' _
 
-variable [HasFiniteBiproducts C] [IsIdempotentComplete C]
+variable [Preadditive C] [HasFiniteBiproducts C] [IsIdempotentComplete C]
     {R : Type*} [CommSemiring R] [Linear R C] {S : ι → C}
 
 /-- Given a pairwise orthogonal family with scalar endomorphisms, realize

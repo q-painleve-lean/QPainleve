@@ -61,13 +61,15 @@ variable (hEnd : Function.Bijective (algebraMap R (End E)))
 the coefficient with the surface shift. -/
 def diagramCoefficientDualEquiv (j : J) :
     (E ⟶ (T.obj j).obj₃⟦-d⟧) ≃ₗ[R] Module.Dual R (X.obj j ⟶ E⟦d⟧) :=
-  (coefficientDualEquiv ho hEnd (hT j).1 (hT j).2.1 (hT j).2.2 d).trans
+  have hj := (extensionTriangles_iff _ _ _).mp (hT j)
+  (coefficientDualEquiv ho hEnd hj.1 hj.2.1 hj.2.2 d).trans
     (Linear.homCongr R (e.app j).symm (Iso.refl _)).dualMap
 
 @[simp] theorem diagramCoefficientDualEquiv_apply (j : J)
     (a : E ⟶ (T.obj j).obj₃⟦-d⟧) (b : X.obj j ⟶ E⟦d⟧) :
     diagramCoefficientDualEquiv ho hEnd e hT d j a b =
-      coefficientDualEquiv ho hEnd (hT j).1 (hT j).2.1 (hT j).2.2 d a (e.hom.app j ≫ b) := by
+      let hj := (extensionTriangles_iff _ _ _).mp (hT j)
+      coefficientDualEquiv ho hEnd hj.1 hj.2.1 hj.2.2 d a (e.hom.app j ≫ b) := by
   simp [diagramCoefficientDualEquiv, Linear.homCongr_apply]
 
 /-- A map of indices acts on coefficients by the dual of precomposition. -/
@@ -76,8 +78,10 @@ theorem diagramCoefficientDualEquiv_naturality {i j : J} (f : i ⟶ j)
     diagramCoefficientDualEquiv ho hEnd e hT d j (a ≫ (T.map f).hom₃⟦-d⟧') b =
       diagramCoefficientDualEquiv ho hEnd e hT d i a (X.map f ≫ b) := by
   simp only [diagramCoefficientDualEquiv_apply]
-  rw [coefficientDualEquiv_naturality ho hEnd (hT i).1 (hT i).2.1 (hT i).2.2 d
-    (hT j).1 (hT j).2.1 (hT j).2.2 (T.map f), ← Category.assoc]
+  have hi := (extensionTriangles_iff _ _ _).mp (hT i)
+  have hj := (extensionTriangles_iff _ _ _).mp (hT j)
+  rw [coefficientDualEquiv_naturality ho hEnd hi.1 hi.2.1 hi.2.2 d
+    hj.1 hj.2.1 hj.2.2 (T.map f), ← Category.assoc]
   exact congrArg _ (by simpa using e.hom.naturality_assoc f b)
 
 end ObjectProperty

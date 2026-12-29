@@ -45,10 +45,9 @@ theorem leftOrthogonal_obj₁_iff_bijective_precomp_of_iso_shift {T : Triangle C
   by_cases hn : n = d
   · exact hn.symm ▸ h
   have := hx n hn
-  have hz (g : T.obj₃ ⟶ E⟦n⟧) : e.inv ≫ g = 0 :=
-    (homOrthogonal_shifts ho).eq_zero (Ne.symm hn) _
-  exact ⟨fun a b _ ↦ (cancel_epi e.inv).mp ((hz a).trans (hz b).symm),
-    fun g ↦ ⟨0, Subsingleton.elim _ g⟩⟩
+  have : Subsingleton (T.obj₃ ⟶ E⟦n⟧) :=
+    e.homFromEquiv.subsingleton_congr.mpr (homOrthogonal_shifts ho (Ne.symm hn))
+  exact Function.bijective_of_subsingleton' _
 
 variable {k : Type*} [Field k] [Linear k C] [(shiftFunctor C d).Linear k]
     (hEnd : Function.Surjective (algebraMap k (End E)))
