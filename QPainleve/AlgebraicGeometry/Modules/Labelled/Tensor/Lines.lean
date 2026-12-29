@@ -20,7 +20,9 @@ open TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
+
+namespace CategoryTheory.ObjectProperty
 
 variable {Y : Scheme.{u}} {A : Y.Modules} [MonObj A] {I G : Type*}
     (P : ObjectProperty (Mod.Labelled I G A))
@@ -110,4 +112,4 @@ instance [P.IsClosedUnderIsomorphisms] : ((T).obj L).IsEquivalence := by
     eqToHom_refl, Category.comp_id]
   rfl
 
-end AlgebraicGeometry.Scheme.Modules
+end CategoryTheory.ObjectProperty

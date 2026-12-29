@@ -86,7 +86,7 @@ local notation "hw" => fun M ↦ Eq.mpr (congrArg (Inv) (Eq.trans
 /-- The common line at zero, retaining the line isomorphism induced by each
 isomorphism of stable diagrams. -/
 abbrev zeroLine : S ⥤ 𝓛 :=
-  windowLine (P) (integerLabels n) 0 (hw)
+  (P).windowLine (integerLabels n) 0 (hw)
 
 local notation "F" => zeroLine h
 
@@ -100,7 +100,7 @@ local notation "tw" => fun (L : InvertibleSheaf Y) (M : RayDiagram n A) (a : (P)
 /-- Recover the stable diagram by tensoring every integer step and every
 flag step with the prescribed line. -/
 abbrev frameEquivalence : WithFrame h × 𝓛 ≌ S :=
-  windowFrameEquivalence (P) (tw) (integerLabels n) 0 (hw)
+  (P).windowFrameEquivalence (tw) (integerLabels n) 0 (hw)
 
 local notation "E" => frameEquivalence h
 
@@ -108,30 +108,31 @@ local notation "E" => frameEquivalence h
 including the maps on that step. -/
 abbrev frameLineIso :
     (E).functor ⋙ (F) ≅ CategoryTheory.Prod.snd _ _ :=
-  windowFrameLineIso (P) (tw) (integerLabels n) 0 (hw)
+  (P).windowFrameLineIso (tw) (integerLabels n) 0 (hw)
 
 /-- The second coordinate of the inverse is the common zero line. -/
 abbrev frameInverseLineIso :
     (E).inverse ⋙ CategoryTheory.Prod.snd _ _ ≅ (F) :=
-  windowFrameInverseLineIso (P) (tw) (integerLabels n) 0 (hw)
+  (P).windowFrameInverseLineIso (tw) (integerLabels n) 0 (hw)
 
 /-- The first coordinate of the inverse has underlying labelled module
 given by tensoring every step by the dual of the common line. -/
 def frameInverseIso (M : S) :
     ((E).inverse.obj M).1.left.obj ≅ (tensorBy ((F).obj M).of.dual.obj).obj M.obj :=
   (ObjectProperty.ι (P)).mapIso
-    (windowFrameInverseIso (P) (tw) (integerLabels n) 0 (hw) M) ≪≫
-      eqToIso (tensorLines_obj_obj (P) (tw) (Core.mk ((F).obj M).of.dual) M)
+    ((P).windowFrameInverseIso (tw) (integerLabels n) 0 (hw) M) ≪≫
+      eqToIso ((P).tensorLines_obj_obj (tw) (Core.mk ((F).obj M).of.dual) M)
 
-local notation "J" M:arg => windowFrameInverseIso (P) (tw) (integerLabels n) 0 (hw) M
+local notation "J" M:arg =>
+  ObjectProperty.windowFrameInverseIso (P) (tw) (integerLabels n) 0 (hw) M
 
 @[simp] theorem frameInverseIso_hom (M : S) :
     (frameInverseIso h M).hom = (J M).hom.hom ≫
-      eqToHom (tensorLines_obj_obj (P) (tw) (Core.mk ((F).obj M).of.dual) M) := by rfl
+      eqToHom ((P).tensorLines_obj_obj (tw) (Core.mk ((F).obj M).of.dual) M) := by rfl
 
 @[simp] theorem frameInverseIso_inv (M : S) :
     (frameInverseIso h M).inv =
-      eqToHom (tensorLines_obj_obj (P) (tw) (Core.mk ((F).obj M).of.dual) M).symm ≫
+      eqToHom ((P).tensorLines_obj_obj (tw) (Core.mk ((F).obj M).of.dual) M).symm ≫
         (J M).inv.hom := by rfl
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.StableOrdered

@@ -22,7 +22,9 @@ open TauCeti.AlgebraicGeometry
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
+
+namespace CategoryTheory.ObjectProperty
 
 variable {Y : Scheme.{u}} {A : Y.Modules} [MonObj A] {I G : Type*}
     (P : ObjectProperty (Mod.Labelled I G A))
@@ -132,13 +134,13 @@ abbrev WindowFrame := CostructuredArrow (F) (𝟙_ 𝓛)
 
 variable [P.IsClosedUnderIsomorphisms]
 
-local notation "A₀" => CostructuredArrow.tensorAction (F) (T)
+local notation "A₀" => CategoryTheory.Functor.tensorAction (F) (T)
 
 instance : (A₀).IsEquivalence := by
   let (L : 𝓛) : (tensorRight L).IsEquivalence :=
     (tensorRightEquivalenceOfIso L.of.tensorDualUnitIso
       L.of.dualTensorUnitIso).core.isEquivalence_functor
-  exact CostructuredArrow.isEquivalence_tensorAction (F) (T) (E)
+  exact CategoryTheory.Functor.isEquivalence_tensorAction (F) (T) (E)
     (fun g M ↦ windowLineTensorIso_naturality P h σ t hw g M)
 
 /-- Recover all diagrams by tensoring a framed one by an arbitrary line. -/
@@ -151,7 +153,7 @@ local notation "B₀" => windowFrameEquivalence P h σ t hw
 
 theorem windowFrameEquivalence_functor_obj (X : WindowFrame P σ t hw × 𝓛) :
     (B₀).functor.obj X = ((T).obj X.2).obj X.1.left := by
-  rw [windowFrameEquivalence_functor, CostructuredArrow.tensorAction_obj]
+  rw [windowFrameEquivalence_functor, CategoryTheory.Functor.tensorAction_obj]
 
 /-- Compute the labelled module before simplifying the underlying window functor. -/
 @[simp↓] theorem windowFrameEquivalence_functor_obj_obj (X : WindowFrame P σ t hw × 𝓛) :
@@ -167,7 +169,7 @@ theorem windowFrameEquivalence_functor_obj (X : WindowFrame P σ t hw × 𝓛) :
   rw [CategoryTheory.Functor.congr_hom (windowFrameEquivalence_functor P h σ t hw),
     ObjectProperty.FullSubcategory.comp_hom,
     ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.eqToHom_hom, ObjectProperty.eqToHom_hom,
-    CostructuredArrow.tensorAction_map]
+    CategoryTheory.Functor.tensorAction_map]
   simp only [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.eqToHom_hom,
     tensorLines_map_app, tensorLines_obj_map, Category.assoc, eqToHom_trans_assoc,
     eqToHom_trans, eqToHom_refl, Category.id_comp]
@@ -175,20 +177,20 @@ theorem windowFrameEquivalence_functor_obj (X : WindowFrame P σ t hw × 𝓛) :
 /-- Under this equivalence the window line is the second coordinate. -/
 def windowFrameLineIso : (B₀).functor ⋙ (F) ≅ CategoryTheory.Prod.snd _ _ :=
   CategoryTheory.Functor.isoWhiskerRight (eqToIso (windowFrameEquivalence_functor P h σ t hw))
-    (F) ≪≫ CostructuredArrow.tensorActionCompIso (F) (T) (E)
+    (F) ≪≫ CategoryTheory.Functor.tensorActionCompIso (F) (T) (E)
       (fun g M ↦ windowLineTensorIso_naturality P h σ t hw g M)
 
 @[simp] theorem windowFrameLineIso_hom_app (X : WindowFrame P σ t hw × 𝓛) :
     (windowFrameLineIso P h σ t hw).hom.app X =
       (F).map ((eqToHom (windowFrameEquivalence_functor P h σ t hw)).app X) ≫
-        (F).map (eqToHom (CostructuredArrow.tensorAction_obj (F) (T) X)) ≫
+        (F).map (eqToHom (CategoryTheory.Functor.tensorAction_obj (F) (T) X)) ≫
         ((E) X.2).inv.app X.1.left ≫ X.1.hom ▷ X.2 ≫ (λ_ X.2).hom := by
   simp [windowFrameLineIso]
 
 @[simp] theorem windowFrameLineIso_inv_app (X : WindowFrame P σ t hw × 𝓛) :
     (windowFrameLineIso P h σ t hw).inv.app X =
       ((λ_ X.2).inv ≫ inv X.1.hom ▷ X.2 ≫ ((E) X.2).hom.app X.1.left ≫
-        (F).map (eqToHom (CostructuredArrow.tensorAction_obj (F) (T) X).symm)) ≫
+        (F).map (eqToHom (CategoryTheory.Functor.tensorAction_obj (F) (T) X).symm)) ≫
         (F).map ((eqToHom (windowFrameEquivalence_functor P h σ t hw).symm).app X) := by
   simp [windowFrameLineIso]
 
@@ -257,4 +259,4 @@ local notation "D₀" => CategoryTheory.Functor.obj (T)
       (D₀).map (windowFrameInverseTwistIso P h σ t hw M).inv ≫
         (tensorLinesUnitIso P h (L₀)).inv.app ((B₀).inverse.obj M).1.left := by rfl
 
-end AlgebraicGeometry.Scheme.Modules
+end CategoryTheory.ObjectProperty

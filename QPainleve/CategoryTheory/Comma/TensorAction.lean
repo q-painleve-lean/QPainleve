@@ -20,7 +20,7 @@ and `D` with `C`. No compatibility with iterated tensor products is needed.
 
 public noncomputable section
 
-namespace CategoryTheory.CostructuredArrow
+namespace CategoryTheory.Functor
 
 open MonoidalCategory
 
@@ -31,7 +31,7 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Groupoid.{v₂} D]
 
 /-- Apply the family of endofunctors to the fiber over the tensor unit. -/
 def tensorAction : CostructuredArrow F (𝟙_ D) × D ⥤ C :=
-  (proj F (𝟙_ D)).prod (𝟭 D) ⋙ Functor.uncurry.obj T.flip
+  (CostructuredArrow.proj F (𝟙_ D)).prod (𝟭 D) ⋙ Functor.uncurry.obj T.flip
 
 local notation "P" => CostructuredArrow F (𝟙_ D) × D
 
@@ -76,7 +76,8 @@ def tensorActionCompIso (he : ∀ {L K} (g : L ⟶ K) (X : C),
   NatIso.ofComponents (tensorActionComparison F T e) fun {X Y} f ↦ by
     rw [Functor.comp_map, tensorAction_map, Prod.snd_map]
     erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
-    exact (comparison_iff F T e he (X := X) (Y := Y) f.1.left f.2).mpr (by rw [w f.1])
+    exact (comparison_iff F T e he (X := X) (Y := Y) f.1.left f.2).mpr
+      (by rw [CostructuredArrow.w f.1])
 
 @[simp] theorem tensorActionCompIso_hom_app (X : P) :
     (tensorActionCompIso F T e he).hom.app X =
@@ -87,7 +88,7 @@ def tensorActionCompIso (he : ∀ {L K} (g : L ⟶ K) (X : C),
 
 @[simp] theorem tensorActionCompIso_inv_app (X : P) :
     (tensorActionCompIso F T e he).inv.app X =
-      (λ_ X.2).inv ≫ inv X.1.hom ▷ X.2 ≫ (e X.2).hom.app X.1.left ≫
+      (λ_ X.2).inv ≫ CategoryTheory.inv X.1.hom ▷ X.2 ≫ (e X.2).hom.app X.1.left ≫
         F.map (eqToHom (tensorAction_obj F T X).symm) := by
   erw [eqToHom_refl, Functor.map_id, Category.comp_id]
   change (tensorActionComparison F T e X).inv = _
@@ -109,14 +110,15 @@ theorem isEquivalence_tensorAction [∀ L, (T.obj L).IsEquivalence]
     rw [tensorAction_map, tensorAction_map, h₂] at h
     erw [eqToHom_refl, Category.id_comp, Category.id_comp, eqToHom_refl, Category.comp_id,
       Category.comp_id] at h
-    exact Prod.hom_ext (ext _ _ ((T.obj Y.2).map_injective ((cancel_epi _).mp h))) h₂
+    exact Prod.hom_ext
+      (CostructuredArrow.ext _ _ ((T.obj Y.2).map_injective ((cancel_epi _).mp h))) h₂
   full := by
     constructor
     intro X Y k
     change (T.obj X.2).obj X.1.left ⟶ (T.obj Y.2).obj Y.1.left at k
     let a := tensorActionComparison F T e
     let g := (a X).inv ≫ F.map k ≫ (a Y).hom
-    let f := (T.obj Y.2).preimage (inv ((T.map g).app X.1.left) ≫ k)
+    let f := (T.obj Y.2).preimage (CategoryTheory.inv ((T.map g).app X.1.left) ≫ k)
     have hk : (T.map g).app X.1.left ≫ (T.obj Y.2).map f = k := by
       rw [show (T.obj Y.2).map f = _ from Functor.map_preimage _ _, IsIso.hom_inv_id_assoc]
     have hf : F.map f ≫ Y.1.hom = X.1.hom := by
@@ -124,7 +126,7 @@ theorem isEquivalence_tensorAction [∀ L, (T.obj L).IsEquivalence]
       apply (comparison_iff F T e he (X := X) (Y := Y) f g).mp
       rw [hk]
       exact (Iso.hom_inv_id_assoc (a X) _).symm
-    refine ⟨Prod.mkHom (homMk f hf) g, ?_⟩
+    refine ⟨Prod.mkHom (CostructuredArrow.homMk f hf) g, ?_⟩
     rw [tensorAction_map]
     erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
     exact hk
@@ -136,6 +138,6 @@ theorem isEquivalence_tensorAction [∀ L, (T.obj L).IsEquivalence]
     let i := (T.obj L).objObjPreimageIso X
     let t : F.obj Y ⟶ 𝟙_ D := (tensorRight L).preimage
       ((e L).hom.app Y ≫ F.map i.hom ≫ (λ_ L).inv)
-    exact ⟨(mk t, L), ⟨i⟩⟩
+    exact ⟨(CostructuredArrow.mk t, L), ⟨i⟩⟩
 
-end CategoryTheory.CostructuredArrow
+end CategoryTheory.Functor
