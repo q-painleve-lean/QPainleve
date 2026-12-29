@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.RingTheory.Flat.TorsionFree
 import TauCeti.LinearAlgebra.LinearMap.Avoidance
 
 /-!
@@ -53,11 +54,7 @@ theorem exists_slope_tangent (s : Finset ι) (hinj : Set.InjOn v s)
     apply hji
     apply Subtype.ext
     apply hinj hj hi
-    by_contra hne
-    obtain ⟨d, hd⟩ := Module.Projective.exists_dual_ne_zero ℤ (sub_ne_zero.mpr hne)
-    exact hd (by
-      rw [map_sub, sub_eq_zero]
-      exact mul_left_cancel₀ (hx j hj).ne' (by simpa using congrArg d h.symm))
+    exact smul_right_injective N (hx j hj).ne' h.symm
   obtain ⟨y, hy⟩ := exists_forall_apply_ne_zero_of_projective ℤ hw
   refine ⟨fun i ↦ (y (v i) : ℚ) / x (v i), fun i hi ↦
     ⟨y (v i) • x - x (v i) • y, by simp [mul_comm], ?_⟩⟩

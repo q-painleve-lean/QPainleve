@@ -58,7 +58,9 @@ theorem isNoetherian_intersectionStep_of_lattice_shifts [Finite ι]
 
 variable [Projective ℤ N]
 
-private theorem exists_simultaneous_approximation_of_halfSpace_aux
+/-- On any finite set of distinct primitive vectors lying in an open half-space,
+prescribed residues admit a simultaneous lift. -/
+theorem exists_simultaneous_approximation_of_halfSpace
     (s : Finset ι)
     (ht : ∀ m : Dual ℤ N, ∃ T : M ≃ₗ[R] M, ∀ i ∈ s, ∀ n,
       (F i n).map T.toLinearMap = F i (n + m (v i)))
@@ -89,20 +91,6 @@ private theorem exists_simultaneous_approximation_of_halfSpace_aux
   rw [hT j hj]
   exact ha j hj (add_le_add_right (Int.add_one_le_of_lt (hm' j hj hji hle)) _)
 
-/-- On any finite set of distinct primitive vectors lying in an open half-space,
-prescribed residues admit a simultaneous lift. -/
-theorem exists_simultaneous_approximation_of_halfSpace [OrzechProperty R]
-    (s : Finset ι)
-    (ht : ∀ m : Dual ℤ N, ∃ T : M ≃ₗ[R] M, ∀ i ∈ s, ∀ n,
-      (F i n).map T.toLinearMap = F i (n + m (v i)))
-    (ha : ∀ i ∈ s, Antitone (F i)) (he : ∀ i ∈ s, (⨆ n, F i n) = ⊤)
-    (hf : ∀ i ∈ s, Module.Finite R ((F i 0).Subquotient (F i 1)))
-    (hinj : Set.InjOn v s) (hprim : ∀ i ∈ s, ∃ d : Dual ℤ N, d (v i) = 1)
-    {x : Dual ℤ N} (hx : ∀ i ∈ s, 0 < x (v i)) (c : ι → ℤ) (z : ι → M) :
-    ∃ y, ∀ i ∈ s, z i - y ∈ F i (c i) :=
-  exists_simultaneous_approximation_of_halfSpace_aux s ht ha he
-    (fun i hi ↦ Or.inl ⟨inferInstance, hf i hi⟩) hinj hprim hx c z
-
 include ha he ht in
 /-- Noetherian initial grades and shifts by all characters of a lattice imply finite
 generation of the diagonal cokernel for distinct primitive ray directions.
@@ -121,17 +109,18 @@ theorem finite_cokernel_filtrationDiagonal_of_lattice_shifts [Finite ι]
   have side (m : Dual ℤ N) (l : ι → ℤ) (z : ι → M) :
       ∃ y, ∀ i, 0 < m (v i) → z i - y ∈ F i (l i) := by
     let s := Finset.univ.filter (fun i ↦ 0 < m (v i))
-    simpa [s] using exists_simultaneous_approximation_of_halfSpace_aux s
+    simpa [s] using exists_simultaneous_approximation_of_halfSpace s
       (fun d ↦ by
         obtain ⟨U, hU⟩ := ht d
         exact ⟨U, fun i _ ↦ hU i⟩)
       (fun i _ ↦ ha i) (fun i _ ↦ he i)
       (fun i _ ↦ Or.inr (hf i))
       hinj.injOn (fun i _ ↦ hprim i) (x := m) (fun i hi ↦ (Finset.mem_filter.mp hi).2) l z
-  refine finite_cokernel_filtrationDiagonal_of_opposite_shifts ha he
-    (b := fun i ↦ x (v i)) hx hT (side x) (by simpa using side (-x)) ?_ c
-  intro i n
-  obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts ht i (hprim i) n
-  exact isNoetherian_of_linearEquiv e
+  have hg (i) (n : ℤ) : IsNoetherian R ((F i n).Subquotient (F i (n + 1))) := by
+    obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts ht i (hprim i) n
+    exact isNoetherian_of_linearEquiv e
+  exact finite_cokernel_filtrationDiagonal_of_opposite_shifts ha he
+    (b := fun i ↦ x (v i)) hx hT (side x) (by simpa using side (-x)) c
+    (fun i _ n _ ↦ by have := hg i n; infer_instance) (fun i _ n _ _ ↦ hg i n)
 
 end Submodule

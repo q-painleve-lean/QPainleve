@@ -21,48 +21,9 @@ therefore controls every induced diagonal cokernel.
 
 public section
 
-open Module Multiplicative TauCeti TwistedMonoidAlgebra Submodule
+open Module Submodule
 
 namespace QPainleve.IntegralTorus
-
-section
-
-variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {R M : Type*} [CommSemiring R] {q : Rˣ}
-    [AddCommMonoid M] [Module R M] {a : OrientedTorus o h q →ₐ[R] Module.End R M}
-    {v : ι → N} {F : ι → ℤ → Submodule R M} {S : Submodule R M}
-    (heq : ∀ i, IsRayEquivariant a (v i) (F i))
-    (hs : ∀ l, S ∈ (a l).invtSubmodule)
-
-include heq in
-/-- Each character acts by a simultaneous shift preserving every torus
-submodule. Invariance under the inverse uses the full torus action. -/
-theorem exists_ray_shift (m : Dual ℤ N) :
-    ∃ T : M ≃ₗ[R] M, (∀ i n, (F i n).map T.toLinearMap = F i (n + m (v i))) ∧
-      ∀ S : Submodule R M, (∀ l, S ∈ (a l).invtSubmodule) → S.map T.toLinearMap = S := by
-  let u := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).unit
-  let e := LinearMap.GeneralLinearGroup.generalLinearEquiv R M (Units.map a.toMonoidHom u)
-  refine ⟨e, fun i n ↦ (isRayEquivariant_def _ _ _).mp (heq i) m n, fun S hs ↦ ?_⟩
-  exact le_antisymm ((Module.End.mem_invtSubmodule_iff_map_le _).mp (hs u))
-    (Module.End.mem_invtSubmodule_symm_iff_le_map.mp (hs ↑u⁻¹))
-
-include heq hs in
-/-- Monomials restrict to simultaneous shifts on the induced filtrations of
-every invariant submodule, including the zero and full submodules. -/
-theorem exists_ray_shift_on_submodule
-    (m : Dual ℤ N) :
-    ∃ T : S ≃ₗ[R] S, ∀ i n, ((F i n).comap S.subtype).map T.toLinearMap =
-      (F i (n + m (v i))).comap S.subtype := by
-  obtain ⟨e, ht, hS⟩ := exists_ray_shift heq m
-  let T := e.ofSubmodules S S (hS S hs)
-  refine ⟨T, fun i n ↦ ?_⟩
-  apply comap_injective_of_surjective (f := T.toLinearMap) T.surjective
-  rw [comap_map_eq_of_injective T.injective]
-  rw [← ht]
-  change _ = ((F i n).map e.toLinearMap |>.comap e.toLinearMap).comap S.subtype
-  rw [comap_map_eq_of_injective e.injective]
-
-end
 
 variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     {h : finrank ℤ N = 2} {R M : Type*} [CommRing R] {q : Rˣ}
