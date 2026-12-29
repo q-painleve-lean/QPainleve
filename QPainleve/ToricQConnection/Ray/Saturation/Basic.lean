@@ -71,14 +71,6 @@ theorem toTorus_quotientRay :
   rw [← h.quotientRay.vertexToTorus_zero]
   exact D.vertexToTorus_quotient h.submodule h.of_parameter 0
 
-@[simp↓] theorem coe_toTorus_subray (x : D.intersection S 0) :
-    (h.subray.toTorus x : W) = D.toTorus x.val :=
-  D.coe_toTorus_restrict h.submodule h.of_parameter x
-
-@[simp↓] theorem toTorus_quotientRay_mk (x : D.vertex 0) :
-    h.quotientRay.toTorus (Submodule.Quotient.mk x) = Submodule.Quotient.mk (D.toTorus x) :=
-  D.toTorus_quotient_mk h.submodule h.of_parameter x
-
 end IsSaturated
 
 /-- The ray's coefficient action and the inverse of the normal parameter

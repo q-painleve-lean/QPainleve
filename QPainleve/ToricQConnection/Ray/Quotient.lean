@@ -101,7 +101,7 @@ noncomputable abbrev quotient : LocalizedRay K R (W ⧸ S) := by
     exact ih (D.edge i x)
 
 /-- The base restriction on the quotient ray is induced by the original one. -/
-@[simp] theorem toTorus_quotient_mk (x : D.vertex 0) :
+@[simp↓] theorem toTorus_quotient_mk (x : D.vertex 0) :
     (D.quotient L hL).toTorus (Submodule.Quotient.mk x) =
       Submodule.Quotient.mk (D.toTorus x) := by
   rw [← vertexToTorus_zero, vertexToTorus_quotient_mk, vertexToTorus_zero]

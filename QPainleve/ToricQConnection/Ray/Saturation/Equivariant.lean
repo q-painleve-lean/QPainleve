@@ -84,13 +84,8 @@ formula requires injective ambient restrictions. -/
 theorem index_quotientRay_of_rayEquivariant [Finite ι] :
     (gluingDifference (fun i ↦ (hS i).quotientRay.toTorus)).index =
       (filtrationDiagonal F c).index - diagonalIndex (fun i ↦ F i (c i)) S := by
-  have ee := (finite_defects_and_index_map_of_rayEquivariant
-    heq hs ha he hf hinj hprim hb c).2.2
-  simp only [IsSaturated.toTorus_quotientRay]
-  refine (index_gluingDifference_mapQ (fun i ↦ (B i).vertexToTorus 0) S).trans (Eq.trans ?_ ee)
-  exact congrArg (fun P : ι → Submodule K W ↦
-    (LinearMap.pi fun i ↦ ((P i).map S.mkQ).mkQ).index)
-    (funext fun i ↦ by rw [vertexToTorus_zero, hp])
+  rw [index_gluingDifference_quotientRay B hS hp]
+  exact (finite_defects_and_index_map_of_rayEquivariant heq hs ha he hf hinj hprim hb c).2.2
 
 variable [Fintype ι] (hedge : ∀ i, (B i).FiniteEdges)
     (w : ι → ℤ) (hw : ∀ i, 0 < w i) (hq : ¬ IsOfFinOrder (q : K))
@@ -125,19 +120,21 @@ theorem isIndexStable_iff_quotientRay
       ∑ i, w i * (hsat U hu i).subray.multiplicity ∈ Set.Ioo 0 (∑ i, w i * (B i).multiplicity) →
         (filtrationDiagonal F c).index ≤
           (gluingDifference (fun i ↦ (hsat U hu i).quotientRay.toTorus)).index := by
-  rw [isIndexStable_iff_of_rayEquivariant heq ha he hf hinj hprim hb]
+  have hd := isNoetherian_ker_filtrationDiagonal_of_rayEquivariant
+    heq ha (fun _ ↦ inferInstance) hprim (b := b) inferInstance c
+  have hc := finite_cokernel_filtrationDiagonal_of_rayEquivariant heq ha he hf hinj hprim c
+  rw [filtrationDiagonal_def] at hd hc
+  rw [isIndexStable_iff_quotient, filtrationDiagonal_def]
+  simp only [index_gluingDifference_quotientRay B _ hp]
   have hdeg (U : Submodule K W) (hu : ∀ l, U ∈ (a l).invtSubmodule) :=
     sum_mul_multiplicity_subray_mem_Ioo_iff_of_rayEquivariant heq ha he hf hinj hprim hb c B
       hp hk hu (hsat U hu) hedge w hw hq
-  have hind (U : Submodule K W) (hu : ∀ l, U ∈ (a l).invtSubmodule) :=
-    index_quotientRay_of_rayEquivariant heq ha he hf hinj hprim hb c B hp hu (hsat U hu)
   constructor
   · intro h U hu hd
     obtain ⟨hb₀, ht⟩ := (hdeg U hu).mp hd
-    rw [hind U hu, le_sub_self_iff]
-    exact h U hb₀ ht hu
+    exact (h U hb₀ ht hu).2
   · intro h U hb₀ ht hu
-    have hi := h U hu ((hdeg U hu).mpr ⟨hb₀, ht⟩)
-    rwa [hind U hu, le_sub_self_iff] at hi
+    exact ⟨(finite_defects_and_index_map_of_rayEquivariant heq hu ha he hf hinj hprim hb c).1,
+      h U hu ((hdeg U hu).mpr ⟨hb₀, ht⟩)⟩
 
 end QPainleve.ToricQConnection.LocalizedRay

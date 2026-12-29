@@ -193,7 +193,7 @@ theorem vertexToTorus_restrict (j : Fin (D.length + 1)) :
   LinearMap.ext fun x ↦ Subtype.ext (D.coe_vertexToTorus_restrict L hL j x)
 
 /-- The subray's base restriction is the original map on the inverse image. -/
-@[simp] theorem coe_toTorus_restrict (x : P 0) :
+@[simp↓] theorem coe_toTorus_restrict (x : P 0) :
     ((D.restrict L hL).toTorus x : W) = D.toTorus x := by
   rw [← vertexToTorus_zero, coe_vertexToTorus_restrict, vertexToTorus_zero]
 

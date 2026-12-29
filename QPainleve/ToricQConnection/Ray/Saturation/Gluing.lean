@@ -24,6 +24,18 @@ variable {ι : Type*} (B : ι → LocalizedRay K R W)
 
 local notation "p" => (fun i ↦ LocalizedRay.toTorus (B i))
 
+/-- The quotient gluing index depends only on the images of the local
+maps in the quotient. No finiteness of the defects is needed. -/
+theorem index_gluingDifference_quotientRay {P : ι → Submodule K W}
+    (hp : ∀ i, LinearMap.range (B i).toTorus = P i) :
+    (gluingDifference (fun i ↦ (hS i).quotientRay.toTorus)).index =
+      (LinearMap.pi fun i ↦ ((P i).map S.mkQ).mkQ).index := by
+  simp only [IsSaturated.toTorus_quotientRay]
+  refine (index_gluingDifference_mapQ (fun i ↦ (B i).vertexToTorus 0) S).trans ?_
+  exact congrArg (fun P : ι → Submodule K W ↦
+    (LinearMap.pi fun i ↦ ((P i).map S.mkQ).mkQ).index)
+    (funext fun i ↦ by rw [vertexToTorus_zero, hp])
+
 /-- The subray retains the local kernel correction to the gluing index. -/
 theorem index_gluingDifference_restrict
     [hk : Module.Finite K (ker (gluingDifference (fun i ↦ (hS i).subray.toTorus)))] :
