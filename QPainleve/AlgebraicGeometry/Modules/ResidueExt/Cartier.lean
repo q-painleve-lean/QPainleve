@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Evaluation
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Stalk
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Generation
+import TauCeti.Algebra.Homology.Ext.Basic
 
 /-!
 # Local Ext into a line bundle on a Cartier divisor
@@ -43,9 +44,7 @@ theorem subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem
   let V := of R ((L.obj ⊗ I.pushforwardSubscheme).presheaf.stalk p)
   have : Subsingleton V := e.injective.subsingleton
   change Subsingleton (Ext.{u} κ V i)
-  refine subsingleton_of_forall_eq 0 fun α ↦ ?_
-  rw [← α.comp_mk₀_id, (ModuleCat.isZero_of_subsingleton V).eq_of_src (𝟙 V) 0,
-    Ext.mk₀_zero, Ext.comp_zero]
+  exact TauCeti.subsingleton_ext_of_isZero_right κ (ModuleCat.isZero_of_subsingleton V) i
 
 variable [IsRegularLocalRing (X.presheaf.stalk p)]
 

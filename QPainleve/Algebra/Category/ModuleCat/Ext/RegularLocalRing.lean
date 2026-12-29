@@ -6,10 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Cartier
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-
-import TauCeti.RingTheory.RegularLocalRing.Quotient
-import TauCeti.RingTheory.Regular.Generators
+public import QPainleve.RingTheory.RegularLocalRing.Parameters
 
 /-!
 # Evaluation at the closed point of a regular local ring
@@ -30,15 +27,6 @@ namespace IsRegularLocalRing
 
 variable {R : Type u} [CommRing R] [IsRegularLocalRing R] {d : ℕ}
 
-private theorem exists_parameters (hd : ringKrullDim R = d) :
-    ∃ rs : List R, Ideal.ofList rs = maximalIdeal R ∧ rs.length = d ∧ IsWeaklyRegular R rs := by
-  let := Ideal.Quotient.field (maximalIdeal R)
-  obtain ⟨rs, hs, hr⟩ :=
-    (maximalIdeal R).exists_isRegular_ofList_eq_of_isRegularLocalRing_quotient
-  refine ⟨rs, hs, ?_, hr.toIsWeaklyRegular⟩
-  rw [hr.length_eq_spanFinrank, hs]
-  exact_mod_cast (spanFinrank_maximalIdeal (R := R)).trans hd
-
 /-- The top Ext from the residue field into the regular local ring is simple. -/
 theorem isSimpleModule_ext_residueField (hd : ringKrullDim R = d) :
     IsSimpleModule R (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R R) d) := by
@@ -51,14 +39,11 @@ theorem subsingleton_ext_residueField_of_ne (hd : ringKrullDim R = d)
     {i : ℕ} (hi : i ≠ d) :
     Subsingleton (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R R) i) := by
   obtain ⟨rs, hs, rfl, hr⟩ := exists_parameters hd
+  rw [← hs]
   rcases hi.lt_or_gt with h | h
-  · refine hr.subsingleton_ext_of_lt_length_of_isWeaklyRegular (X := of R R) ?_ h
-    change ∀ x ∈ rs, x ∈ (Module.annihilator R (R ⧸ maximalIdeal R)).radical
-    rw [Ideal.annihilator_quotient]
-    intro x hx
-    exact Ideal.le_radical (hs ▸ (show x ∈ Ideal.ofList rs from Ideal.subset_span hx))
-  · rw [← hs]
-    exact hr.subsingleton_ext_quotient_of_length_lt _ h
+  · exact hr.subsingleton_ext_of_lt_length_of_isWeaklyRegular (X := of R R)
+      (IsWeaklyRegular.mem_radical_annihilator_quotient rs) h
+  · exact hr.subsingleton_ext_quotient_of_length_lt _ h
 
 /-- Pushing any nonzero top class along sections of a module gives a quotient
 map whose kernel consists of sections vanishing at the closed point. -/

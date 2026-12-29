@@ -66,7 +66,7 @@ theorem residueExtTensorEvaluation_apply (s : Γ(M, ⊤)) :
 
 /-- Over any frame of the coefficient stalk, tensor evaluation is
 ordinary evaluation on the transported class. -/
-theorem residueExtEquivOfStalkEquiv_residueExtTensorEvaluation
+@[simp↓] theorem residueExtEquivOfStalkEquiv_residueExtTensorEvaluation
     (e : D.presheaf.stalk p ≃ₗ[R] R) (s : Γ(M, ⊤)) :
     residueExtEquivOfStalkEquiv k p (tensorStalkEquivOfLeft p D M e) d
         (residueExtTensorEvaluation k p D M η s) =

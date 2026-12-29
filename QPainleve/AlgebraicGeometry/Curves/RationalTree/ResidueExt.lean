@@ -82,6 +82,48 @@ theorem surjective_residueExtEvaluation_and_finrank_ker
     simp only [ite_eq_right hp, Module.finrank_zero_of_subsingleton, tsub_zero, add_zero, and_self]
 
 open scoped Classical in
+/-- At a rational regular point, tensor evaluation is onto and has rank one
+on the tree and zero elsewhere. The preceding Ext group accounts for the
+dimension lost by the kernel on the tree. -/
+theorem surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_one
+    (h : HasNonnegativeTreeDegree k L I d) (hI : I.IsEffectiveCartier)
+    [IsRegularLocalRing R] (hd : ringKrullDim R = ↑(n + 1 : ℕ)) (hr : (X ↘ S).residueDegree p = 1)
+    (D : InvertibleSheaf X)
+    {η : Ext.{u} κ (of R (D.obj.presheaf.stalk p)) (n + 1)} (hη : η ≠ 0) :
+    Function.Surjective (residueExtTensorEvaluation k p D.obj M η) ∧
+    Module.finrank k (LinearMap.range (residueExtTensorEvaluation k p D.obj M η)) =
+      (if p ∈ I.support then 1 else 0) ∧
+    Module.finrank k (LinearMap.ker (residueExtTensorEvaluation k p D.obj M η)) =
+      (if p ∈ I.support then d else d + 1) ∧
+    Module.finrank k (LinearMap.ker (residueExtTensorEvaluation k p D.obj M η)) +
+      Module.finrank k (residueExt k p (D.obj ⊗ M) n) = d + 1 := by
+  obtain ⟨e⟩ := nonempty_linearEquiv_stalk_of_isInvertible D.obj p
+  let a := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.symm.toModuleIso (n + 1)
+  let t (i : ℕ) := residueExtEquivOfStalkEquiv k p (tensorStalkEquivOfLeft p D.obj M e.symm) i
+  have ht (s : Γ(M, ⊤)) : t (n + 1) (residueExtTensorEvaluation k p D.obj M η s) =
+      residueExtEvaluation k p M (a η) s :=
+    residueExtEquivOfStalkEquiv_residueExtTensorEvaluation k p D.obj M η e.symm s
+  obtain ⟨hs, hk, ha⟩ := h.surjective_residueExtEvaluation_and_finrank_ker hI hd hr
+    ((map_ne_zero_iff a a.injective).mpr hη)
+  have he : LinearMap.ker (residueExtTensorEvaluation k p D.obj M η) =
+      LinearMap.ker (residueExtEvaluation k p M (a η)) := by
+    ext s
+    rw [LinearMap.mem_ker, LinearMap.mem_ker, ← ht,
+      map_eq_zero_iff (t (n + 1)) (t (n + 1)).injective]
+  refine ⟨?_, ?_, he ▸ hk, ?_⟩
+  · intro y
+    obtain ⟨s, hs⟩ := hs (t (n + 1) y)
+    exact ⟨s, (t (n + 1)).injective ((ht s).trans hs)⟩
+  · have hdim := h.finrank_cohomology_zero
+    rw [finrank_cohomology_zero_eq_finrank_globalSections] at hdim
+    have := Module.finite_of_finrank_eq_succ hdim
+    have hr := (residueExtTensorEvaluation k p D.obj M η).finrank_range_add_finrank_ker
+    rw [he, hk, hdim] at hr
+    split_ifs at hr ⊢ <;> omega
+  · rw [he, (t n).finrank_eq]
+    exact ha
+
+open scoped Classical in
 /-- On a smooth variety over an algebraically closed field, composition
 with any nonzero top class into a line bundle is onto at every closed point.
 Its rank is one along the tree, even at a node, and zero off the tree.
@@ -103,31 +145,8 @@ theorem surjective_residueExtTensorEvaluation_and_finrank
   have := isRegularLocalRing_stalk_of_smooth f p
   have hd := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f (n + 1)).mp
     inferInstance).2 p hp
-  obtain ⟨e⟩ := nonempty_linearEquiv_stalk_of_isInvertible D.obj p
-  let a := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.symm.toModuleIso (n + 1)
-  let t (i : ℕ) := residueExtEquivOfStalkEquiv k p (tensorStalkEquivOfLeft p D.obj M e.symm) i
-  have ht (s : Γ(M, ⊤)) : t (n + 1) (residueExtTensorEvaluation k p D.obj M η s) =
-      residueExtEvaluation k p M (a η) s :=
-    residueExtEquivOfStalkEquiv_residueExtTensorEvaluation k p D.obj M η e.symm s
-  obtain ⟨hs, hk, ha⟩ := h.surjective_residueExtEvaluation_and_finrank_ker hI hd
-    (f.residueDegree_eq_one_of_isClosed hp) ((map_ne_zero_iff a a.injective).mpr hη)
-  have he : LinearMap.ker (residueExtTensorEvaluation k p D.obj M η) =
-      LinearMap.ker (residueExtEvaluation k p M (a η)) := by
-    ext s
-    rw [LinearMap.mem_ker, LinearMap.mem_ker, ← ht,
-      map_eq_zero_iff (t (n + 1)) (t (n + 1)).injective]
-  refine ⟨?_, ?_, he ▸ hk, ?_⟩
-  · intro y
-    obtain ⟨s, hs⟩ := hs (t (n + 1) y)
-    exact ⟨s, (t (n + 1)).injective ((ht s).trans hs)⟩
-  · have hdim := h.finrank_cohomology_zero
-    rw [finrank_cohomology_zero_eq_finrank_globalSections] at hdim
-    have := Module.finite_of_finrank_eq_succ hdim
-    have hr := (residueExtTensorEvaluation k p D.obj M η).finrank_range_add_finrank_ker
-    rw [he, hk, hdim] at hr
-    split_ifs at hr ⊢ <;> omega
-  · rw [he, (t n).finrank_eq]
-    exact ha
+  exact h.surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_one hI hd
+    (f.residueDegree_eq_one_of_isClosed hp) D hη
 
 end IdealSheafData.HasNonnegativeTreeDegree
 

@@ -37,7 +37,8 @@ noncomputable section
 variable {R : Type u} [CommRing R] {rs : List R} {n : ℕ} {x : R}
   {η : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) (of R R) rs.length}
 
-private theorem mem_radical_annihilator_quotient (rs : List R) :
+/-- Each generator lies in the radical of the annihilator of the quotient. -/
+theorem mem_radical_annihilator_quotient (rs : List R) :
     ∀ r ∈ rs, r ∈ (Module.annihilator R (R ⧸ Ideal.ofList rs)).radical := by
   rw [Ideal.annihilator_quotient]
   exact fun _ hr => Ideal.le_radical (Ideal.subset_span hr)

@@ -24,7 +24,7 @@ variable {X : Scheme.{u}} (p : X) (D M : X.Modules)
 local notation "R" => (X.presheaf.stalk p)
 
 /-- Tensoring by a section acts on stalks by tensoring with its germ. -/
-theorem tensorStalkEquiv_stalkₗ_tensorWithSection (s : Γ(M, ⊤)) (x : D.presheaf.stalk p) :
+@[simp↓] theorem tensorStalkEquiv_stalkₗ_tensorWithSection (s : Γ(M, ⊤)) (x : D.presheaf.stalk p) :
     TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf D M p
         ((tensorWithSection D s).stalkₗ p x) =
       x ⊗ₜ[R] M.presheaf.germ ⊤ p trivial s := by
@@ -40,15 +40,19 @@ def tensorStalkEquivOfLeft (e : D.presheaf.stalk p ≃ₗ[R] R) :
     TensorProduct.congr e (LinearEquiv.refl R (M.presheaf.stalk p)) ≪≫ₗ
     TensorProduct.lid R (M.presheaf.stalk p)
 
-theorem tensorStalkEquivOfLeft_stalkₗ_tensorWithSection (e : D.presheaf.stalk p ≃ₗ[R] R)
+/-- Compute the trivialization in tensor product coordinates. -/
+theorem tensorStalkEquivOfLeft_apply (e : D.presheaf.stalk p ≃ₗ[R] R)
+    (z : (D ⊗ M).presheaf.stalk p) :
+    tensorStalkEquivOfLeft p D M e z = TensorProduct.lid R (M.presheaf.stalk p)
+      (TensorProduct.congr e (LinearEquiv.refl R (M.presheaf.stalk p))
+        (TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf D M p z)) := by rfl
+
+/-- In a frame, tensoring by a section scales its germ by the frame coordinate. -/
+@[simp↓] theorem tensorStalkEquivOfLeft_stalkₗ_tensorWithSection (e : D.presheaf.stalk p ≃ₗ[R] R)
     (s : Γ(M, ⊤)) (x : D.presheaf.stalk p) :
     tensorStalkEquivOfLeft p D M e ((tensorWithSection D s).stalkₗ p x) =
       e x • M.presheaf.germ ⊤ p trivial s := by
-  change TensorProduct.lid R (M.presheaf.stalk p)
-    (TensorProduct.congr e (LinearEquiv.refl R (M.presheaf.stalk p))
-      (TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf D M p
-        ((tensorWithSection D s).stalkₗ p x))) = _
-  rw [tensorStalkEquiv_stalkₗ_tensorWithSection, TensorProduct.congr_tmul,
-    LinearEquiv.refl_apply, TensorProduct.lid_tmul]
+  rw [tensorStalkEquivOfLeft_apply, tensorStalkEquiv_stalkₗ_tensorWithSection,
+    TensorProduct.congr_tmul, LinearEquiv.refl_apply, TensorProduct.lid_tmul]
 
 end AlgebraicGeometry.Scheme.Modules
