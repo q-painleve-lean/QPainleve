@@ -34,6 +34,15 @@ def iterateColimitCocone : Cocone (Functor.ofSequence (X := fun _ ↦ F) fun _ �
   pt := τ.iterateColimit
   ι := .ofSequence (fun n ↦ τ.iterateColimitι n) (by intro n; simp)
 
+@[simp] theorem iterateColimitCocone_pt :
+    τ.iterateColimitCocone.pt = τ.iterateColimit := (rfl)
+
+@[reassoc (attr := simp)] theorem iterateColimitCocone_ι_app (n : ℕ) :
+    τ.iterateColimitCocone.ι.app n ≫ eqToHom τ.iterateColimitCocone_pt =
+      τ.iterateColimitι n := by
+  change τ.iterateColimitι n ≫ 𝟙 _ = _
+  exact Category.comp_id _
+
 /-- The pointwise iterate colimit realizes the sequential colimit in the functor category. -/
 def isColimitIterateColimitCocone : IsColimit τ.iterateColimitCocone where
   desc s := τ.iterateColimitDesc (fun n ↦ s.ι.app n) (by

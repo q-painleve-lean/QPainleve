@@ -31,11 +31,6 @@ variable {C R : Type*} [Category* C] [Ring R]
 
 variable (f : F ⟶ G) (hf : f ≫ σ = τ ≫ f) {X Y : C} (i : Y ⟶ X)
 
-private theorem pow_apply_of_intertwines {M N : ModuleCat.{u} R}
-    {a : M ⟶ M} {b : N ⟶ N} {g : M ⟶ N} (h : g ≫ b = a ≫ g) (k : ℕ) (x : M) :
-    (b.hom ^ k) (g.hom x) = g.hom ((a.hom ^ k) x) :=
-  Module.End.pow_apply_of_comp_eq (congrArg ModuleCat.Hom.hom h).symm k x
-
 theorem mk_mem_range_iterateColimit_map_iff (n : ℕ) (x : F.obj X) :
     (IterateColimit.mk (τ.app X).hom n x : τ.iterateColimit.obj X) ∈
       LinearMap.range (τ.iterateColimit.map i).hom ↔
@@ -67,7 +62,8 @@ theorem range_iterateColimit_map_eq_comap_iff :
   obtain ⟨n, x, rfl⟩ := exists_eq_mk (T := (τ.app X).hom) z
   erw [mapIterateColimit_app_mk, mk_mem_range_iterateColimit_map_iff] at hz
   obtain ⟨m, hm⟩ := hz
-  rw [pow_apply_of_intertwines (congr_app hf X)] at hm
+  erw [Module.End.pow_apply_of_comp_eq
+    (congrArg ModuleCat.Hom.hom (congr_app hf X)).symm m x] at hm
   obtain ⟨k, hk⟩ := h _ hm
   apply (τ.mk_mem_range_iterateColimit_map_iff i n x).mpr
   exact ⟨k + m, by rw [pow_add]; exact hk⟩
@@ -104,12 +100,15 @@ theorem isIso_mapIterateColimit_app_of_isPullback
         rw [hy, map_zero]))
     refine ⟨k, hext _ _ ⟨?_, ?_⟩⟩
     · change (f.app Y).hom _ = (f.app Y).hom 0
-      rw [← pow_apply_of_intertwines (congr_app hf Y), hy, map_zero, map_zero]
+      erw [← Module.End.pow_apply_of_comp_eq
+        (congrArg ModuleCat.Hom.hom (congr_app hf Y)).symm k y, hy, map_zero, map_zero]
     · change (F.map i).hom _ = (F.map i).hom 0
-      rw [← pow_apply_of_intertwines (τ.naturality i), hk, map_zero]
+      erw [← Module.End.pow_apply_of_comp_eq
+        (congrArg ModuleCat.Hom.hom (τ.naturality i)).symm k y, hk, map_zero]
   · intro y
     obtain ⟨k, x, hx⟩ := hsurj ((G.map i).hom y)
-    rw [pow_apply_of_intertwines (σ.naturality i)] at hx
+    erw [Module.End.pow_apply_of_comp_eq
+      (congrArg ModuleCat.Hom.hom (σ.naturality i)).symm k y] at hx
     obtain ⟨z, hz, _⟩ := hlift (((σ.app Y).hom ^ k) y) x hx.symm
     exact ⟨k, z, hz⟩
 
