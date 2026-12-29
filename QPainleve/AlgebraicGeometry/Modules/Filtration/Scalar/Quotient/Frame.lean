@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Basic
 public import QPainleve.CategoryTheory.Comma.ScalarOrbit
+import QPainleve.CategoryTheory.Comma.StructuredArrow
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Character.Basic
 public import TauCeti.CategoryTheory.Comma.Groupoid
 
@@ -43,10 +44,9 @@ abbrev forgetWindowFrame : WindowFrame P t L ⥤ ScalarQuotient P :=
 theorem mem_essImage_forgetWindowFrame_iff (V : P.FullSubcategory) :
     (forgetWindowFrame P t L).essImage ((scalarProjection P).obj V) ↔
       Nonempty ((window V t : Y.Modules) ≅ L) := by
-  rw [forgetWindowFrame, scalarProjection, mem_essImage_proj_scalarOrbit_iff _ _ _
-    (fun _ _ ↦ by infer_instance)]
-  exact ⟨fun ⟨e⟩ ↦ ⟨(eqToIso (windowFunctor_obj t V)).symm ≪≫ e.hom.iso⟩,
-    fun ⟨e⟩ ↦ ⟨Core.isoMk (eqToIso (windowFunctor_obj t V) ≪≫ e)⟩⟩
+  rw [forgetWindowFrame, CostructuredArrow.mem_essImage_proj_comp_iff]
+  exact ⟨fun ⟨e⟩ ↦ ⟨(eqToIso (windowFunctor_obj t V)).symm ≪≫ e.iso⟩,
+    fun ⟨e⟩ ↦ ⟨⟨eqToIso (windowFunctor_obj t V) ≪≫ e⟩⟩⟩
 
 variable [SheafOfModules.isInvertible Y L]
 

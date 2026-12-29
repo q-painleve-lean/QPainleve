@@ -58,8 +58,7 @@ abbrev scalarDiagramProjection : P.fullsubcategory ⟶ scalarDiagram P :=
 theorem ker_scalarDiagramProjection_app_mapAut (X : C) (V : P.fullsubcategory.obj (O X)) :
     (((scalarDiagramProjection P).app (O X)).toFunctor.mapAut V).ker =
       (show Γ(S.obj X, ⊤)ˣ →* Aut V from labelledScalars (p X) V).range := by
-  change ((Quotient.functor ((scalarRelation P).rel (O X))).mapAut V).ker = _
-  rw [scalarRelation_rel]
+  rw [scalarDiagramProjection, Pseudofunctor.FiberRel.ker_projection_app_mapAut, scalarRelation_rel]
   exact ker_scalarProjection_mapAut (p X) V
 
 /-- Killing global units supplies the relation proof for the explicit lift. -/

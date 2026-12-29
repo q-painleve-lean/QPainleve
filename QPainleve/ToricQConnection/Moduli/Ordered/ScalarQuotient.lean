@@ -75,6 +75,6 @@ abbrev stableFamilyScalarProjection :
 abbrev stableFamilyScalarProjectionCompIso :
     stableFamilyScalarProjection k o v d roots s r ≫
       stableScalarFamilyProjection k o v d roots s r ≅ stableProjection k o v d roots s r :=
-  totalFamilyMapCompProjectionIso.{1, 0, 2, 1, 1, 0} Ω π
+  eqToIso (totalFamilyMap_comp_totalProjection.{1, 0, 2, 1, 1, 0} Ω π)
 
 end QPainleve.ToricQConnection.configurationStack

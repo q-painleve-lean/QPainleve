@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Quotient.Lift
+public import Mathlib.CategoryTheory.Quotient
 import TauCeti.CategoryTheory.EpiMono
 public import QPainleve.CategoryTheory.Functor.MapIso
 public import Mathlib.GroupTheory.QuotientGroup.Basic
@@ -72,19 +72,6 @@ theorem respects_scalarOrbit_iff (F : C ⥤ D) :
   · rintro h X Y f k ⟨g, rfl⟩
     rw [Functor.map_comp, h]
     exact (Category.comp_id _).symm
-
-/-- Every functor killing the action factors uniquely through the quotient. -/
-theorem existsUnique_lift_scalarOrbit_iff (F : C ⥤ D) :
-    (∃! H : Quotient (R) ⥤ D, (Q) ⋙ H = F) ↔
-      ∀ g X, F.map (a g X) = 𝟙 _ :=
-  (existsUnique_lift_iff (R) F).trans (respects_scalarOrbit_iff s F)
-
-/-- Precomposition is fully faithful by the general quotient construction.
-Its essential image consists exactly of functors killing the action. -/
-theorem mem_essImage_whiskeringLeft_scalarOrbit_iff (F : C ⥤ D) :
-    ((Functor.whiskeringLeft _ _ D).obj (Q)).essImage F ↔
-      ∀ g X, F.map (a g X) = 𝟙 _ :=
-  (mem_essImage_whiskeringLeft_iff (R) F).trans (respects_scalarOrbit_iff s F)
 
 /-- An inverse modulo scalars already gives an inverse in the original category. -/
 instance : (Q).ReflectsIsomorphisms where

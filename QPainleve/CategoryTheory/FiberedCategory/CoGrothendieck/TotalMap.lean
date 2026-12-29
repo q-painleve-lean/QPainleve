@@ -76,7 +76,7 @@ private theorem totalFamilyMap_comp_towerStrongTrans :
   exact ((towerMap A α).fiberFunctorPullbackIso_comp_hom_app (towerCleavage A B)
     (towerCleavage A C) (towerProjection (forget C) (forget A)) (cleavage A) f.as.unop X).symm
 
-theorem totalFamilyMap_comp_totalProjection :
+@[simp] theorem totalFamilyMap_comp_totalProjection :
     totalFamilyMap A α ≫ totalProjection.{u, v, u₁, v₁, u₂, v₂} A C =
       totalProjection.{u, v, u₁, v₁, u₂, v₂} A B := by
   rw [totalProjection_eq, totalProjection_eq]
@@ -88,12 +88,6 @@ theorem totalFamilyMap_comp_totalProjection :
     StrongTrans.comp_naturality_hom_app, StrongTrans.comp_naturality_hom_app]
   erw [Functor.map_comp]
   exact (Category.assoc _ _ _).symm
-
-/-- Applying the transformation preserves the parameter over the test site. -/
-abbrev totalFamilyMapCompProjectionIso :
-    totalFamilyMap A α ≫ totalProjection.{u, v, u₁, v₁, u₂, v₂} A C ≅
-      totalProjection.{u, v, u₁, v₁, u₂, v₂} A B :=
-  eqToIso (totalFamilyMap_comp_totalProjection.{u, v, u₁, v₁, u₂, v₂} A α)
 
 end Projection
 

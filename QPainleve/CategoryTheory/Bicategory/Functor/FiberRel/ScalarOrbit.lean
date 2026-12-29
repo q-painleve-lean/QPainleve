@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Bicategory.Functor.FiberRel.Lift
+public import QPainleve.CategoryTheory.Bicategory.Functor.FiberRel.Basic
 public import QPainleve.CategoryTheory.Quotient.ScalarOrbit
 
 /-! # Scalar orbits on diagrams of categories -/
@@ -47,12 +47,5 @@ theorem respects_scalarOrbit_iff (η : F ⟶ D) :
   simp only [respects_iff, scalarOrbit_rel]
   exact forall_congr' fun i ↦
     (MonoidHom.respects_scalarOrbit_iff (s i) (η.app i).toFunctor).trans forall_comm
-
-/-- Precomposition with the quotient projection is fully faithful.
-Its essential image detects precisely the transformations killing scalars. -/
-theorem mem_essImage_precomp_scalarOrbit_projection_iff (η : F ⟶ D) :
-    (precomp D (scalarOrbit s hs).projection).essImage η ↔
-      ∀ i (X : F.obj i) (g : G i), (η.app i).toFunctor.map ((s i g).asIso.hom.app X) = 𝟙 _ := by
-  rw [mem_essImage_precomp_iff, respects_scalarOrbit_iff]
 
 end CategoryTheory.Pseudofunctor.FiberRel

@@ -75,17 +75,4 @@ theorem faithful_proj_scalarOrbit_of_mono
   have := hi Y b
   exact h b f g ((cancel_mono b).mp he)
 
-/-- The essential image detects existence of a frame, without choosing one
-for every object. -/
-theorem mem_essImage_proj_scalarOrbit_iff
-    (hi : ∀ (X : C) (b : F.obj X ⟶ L), IsIso b) (X : C) :
-    (π).essImage ((Q).obj X) ↔ Nonempty (F.obj X ≅ L) := by
-  constructor
-  · rintro ⟨Z, ⟨e⟩⟩
-    obtain ⟨f, _⟩ := (Q).mapIso_surjective (X := Z.left) (Y := X) e
-    have := hi _ Z.hom
-    exact ⟨(F.mapIso f).symm ≪≫ asIso Z.hom⟩
-  · rintro ⟨e⟩
-    exact ⟨CostructuredArrow.mk e.hom, ⟨Iso.refl _⟩⟩
-
 end MonoidHom
