@@ -83,6 +83,19 @@ def graphLineEquivInverseSndIso :
   erw [eqToHom_refl, Category.id_comp]
   rfl
 
+@[simp] theorem graphLineEquivInverseSndIso_inv_app_iso
+    (M : f.graphLineProperty.FullSubcategory) :
+    (f.graphLineEquivInverseSndIso.inv.app M).iso =
+      (pushforward f).mapIso
+          ((f.graphLineEquiv.counitIso.inv.app M).hom.iso ≪≫
+            eqToIso (congrArg Core.of
+              (f.graphLineEquiv_functor_obj_obj (f.graphLineEquiv.inverse.obj M)))) ≪≫
+        (f.graphLinePushforwardIso.hom.app (f.graphLineEquiv.inverse.obj M)).iso := by
+  apply Iso.ext
+  rw [Iso.trans_hom, Functor.mapIso_hom, Iso.trans_hom, eqToIso.hom]
+  erw [eqToHom_refl, Category.comp_id]
+  rfl
+
 /-- The first coordinate of the inverse has exactly the annihilator
 of the given sheaf as its ideal. -/
 theorem graphLineEquiv_inverse_ker (M : f.graphLineProperty.FullSubcategory) :

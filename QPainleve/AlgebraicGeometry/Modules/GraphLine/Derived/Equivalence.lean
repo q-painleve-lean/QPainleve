@@ -38,6 +38,25 @@ theorem derivedGraphLineEquiv_inverse :
     (f.derivedGraphLineEquiv n).inverse =
       (f.graphLineProperty.singleCoreEquiv n).functor ⋙ f.graphLineEquiv.inverse := by rfl
 
+@[simp] theorem derivedGraphLineEquiv_unitIso_hom_app
+    (x : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
+    (f.derivedGraphLineEquiv n).unitIso.hom.app x =
+      f.graphLineEquiv.unitIso.hom.app x ≫
+        f.graphLineEquiv.inverse.map ((f.graphLineProperty.singleCoreEquiv n).counitIso.inv.app
+          (f.graphLineEquiv.functor.obj x)) ≫
+        eqToHom (by rw [derivedGraphLineEquiv_functor, derivedGraphLineEquiv_inverse]; rfl) := by
+  erw [eqToHom_refl, Category.comp_id]
+  simp [derivedGraphLineEquiv]
+
+@[simp] theorem derivedGraphLineEquiv_unitIso_inv_app
+    (x : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
+    (f.derivedGraphLineEquiv n).unitIso.inv.app x =
+      eqToHom (by rw [derivedGraphLineEquiv_functor, derivedGraphLineEquiv_inverse]; rfl) ≫
+        f.graphLineEquiv.inverse.map ((f.graphLineProperty.singleCoreEquiv n).counitIso.hom.app
+          (f.graphLineEquiv.functor.obj x)) ≫ f.graphLineEquiv.unitIso.inv.app x := by
+  erw [eqToHom_refl, Category.id_comp]
+  simp [derivedGraphLineEquiv]
+
 /-- Forgetting the graph condition gives the graph sheaf placed in degree `n`. -/
 theorem derivedGraphLineEquiv_functor_comp_ι :
     (f.derivedGraphLineEquiv n).functor ⋙ (f.graphLineProperty.singleCore n).ι =
@@ -62,6 +81,24 @@ theorem derivedGraphLineEquiv_functor_comp_ι :
     (f.derivedGraphLineEquiv_functor_obj_obj n x) (f.derivedGraphLineEquiv_functor_obj_obj n y)
 
 variable (K : (f.graphLineProperty.singleCore n).FullSubcategory)
+
+@[simp] theorem derivedGraphLineEquiv_counitIso_hom_app :
+    (f.derivedGraphLineEquiv n).counitIso.hom.app K =
+      eqToHom (by rw [derivedGraphLineEquiv_functor, derivedGraphLineEquiv_inverse]; rfl) ≫
+        (f.graphLineProperty.singleCoreEquiv n).inverse.map (f.graphLineEquiv.counitIso.hom.app
+          ((f.graphLineProperty.singleCoreEquiv n).functor.obj K)) ≫
+        (f.graphLineProperty.singleCoreEquiv n).unitIso.inv.app K := by
+  erw [eqToHom_refl, Category.id_comp]
+  simp [derivedGraphLineEquiv]
+
+@[simp] theorem derivedGraphLineEquiv_counitIso_inv_app :
+    (f.derivedGraphLineEquiv n).counitIso.inv.app K =
+      (f.graphLineProperty.singleCoreEquiv n).unitIso.hom.app K ≫
+        (f.graphLineProperty.singleCoreEquiv n).inverse.map (f.graphLineEquiv.counitIso.inv.app
+          ((f.graphLineProperty.singleCoreEquiv n).functor.obj K)) ≫
+        eqToHom (by rw [derivedGraphLineEquiv_functor, derivedGraphLineEquiv_inverse]; rfl) := by
+  erw [eqToHom_refl, Category.comp_id]
+  simp [derivedGraphLineEquiv]
 
 theorem derivedGraphLineEquiv_inverse_obj :
     (f.derivedGraphLineEquiv n).inverse.obj K =
