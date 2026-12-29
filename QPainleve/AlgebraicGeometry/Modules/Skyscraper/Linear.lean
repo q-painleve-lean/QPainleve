@@ -36,4 +36,10 @@ instance : (linearSkyscraperFunctor x).IsRightAdjoint :=
 instance : PreservesFiniteColimits (linearSkyscraperFunctor x) :=
   inferInstanceAs (PreservesFiniteColimits (SheafOfModules.skyscraperFunctor X.sheaf x))
 
+instance : (linearSkyscraperFunctor x).Faithful :=
+  inferInstanceAs (SheafOfModules.skyscraperFunctor X.sheaf x).Faithful
+
+instance : (linearSkyscraperFunctor x).Full :=
+  inferInstanceAs (SheafOfModules.skyscraperFunctor X.sheaf x).Full
+
 end AlgebraicGeometry.Scheme.Modules
