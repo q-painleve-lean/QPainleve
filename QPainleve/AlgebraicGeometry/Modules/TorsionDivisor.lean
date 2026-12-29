@@ -112,7 +112,7 @@ theorem stalkSupport_subset_closedPoints_of_torsionDivisor_eq_zero
     (hX : ∀ x : X, IsClosed ({x} : Set X) → x ∈ M.stalkSupport → coheight x ≤ 2)
     (h : M.torsionDivisor hM = 0) : M.stalkSupport ⊆ closedPoints X :=
   M.isClosed_stalkSupport.subset_closedPoints_of_coheight (n := 2)
-    ((M.torsionDivisor_eq_zero_iff hM).mp h) hX
+    M.isClosed_stalkSupport.isCompact ((M.torsionDivisor_eq_zero_iff hM).mp h) hX
 
 /-- If the closed points of its support have codimension at most two,
 a torsion sheaf with zero divisor is supported on finitely many closed points. -/

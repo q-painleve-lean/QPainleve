@@ -44,7 +44,7 @@ theorem isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_isRegularLocalRing
     K.IsGE 0 ↔ ((homologyFunctor _ (-1)).obj K).torsionDivisorOrZero = 0 := by
   obtain ⟨hge, hp⟩ :=
     (forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_isRegularLocalRing
-      hK hd hs).mp h
+      hK (isClosed_cohomologySupport hK).isCompact hd hs).mp h
   have := DCoh.mem_iff.mp (DCoh.of_isPerfect hK) (-1)
   have := DQCoh.mem_iff.mp (DQCoh.of_isPerfect hK) (-1)
   have hdim (x : X) (hx : IsClosed ({x} : Set X))

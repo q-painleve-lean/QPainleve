@@ -51,7 +51,7 @@ theorem isGE_and_isLE_obj_of_heart_of_point_duality
     (F.obj Y).IsGE (1 - d) ∧ (F.obj Y).IsLE 0 := by
   rw [sub_eq_neg_add]
   apply isGE_succ_and_isLE_of_stalkSupport_ne_univ_of_subsingleton_hom_skyscraperResidueField_shift
-    hK
+    hK (isClosed_cohomologySupport hK).isCompact
   · intro he
     exact hs (Set.eq_univ_of_forall fun x ↦ mem_cohomologySupport_iff.mpr
       ⟨-d, he.symm ▸ Set.mem_univ x⟩)

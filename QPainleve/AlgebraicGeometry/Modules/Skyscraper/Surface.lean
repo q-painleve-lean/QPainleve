@@ -30,15 +30,14 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules] {K : DerivedCategor
 local notation "P" x:arg =>
   (Functor.obj (singleFunctor X.Modules (0 : ℤ)) (skyscraperResidueField x))
 
-variable [CompactSpace X]
-
 section
 
 variable [IsLocallyNoetherian X] [IsIntegral X] (hK : isPerfect X K)
+    (hsupp : IsCompact (cohomologySupport K))
     (hd : ∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport K →
       IsRegularLocalRing (X.presheaf.stalk x) ∧ ringKrullDim (X.presheaf.stalk x) ≤ 2)
 
-include hK hd
+include hK hsupp hd
 
 /-- For regular closed stalks of dimension at most two on the support,
 if degree minus two misses a point, negative orthogonality from closed points
@@ -56,7 +55,7 @@ theorem forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_isRegul
   · intro h
     have hge : K.IsGE (0 - 1) := by
       simpa using
-        (isGE_one_sub_iff_stalkSupport_ne_univ_of_isRegularLocalRing 2 hK hd h).mpr
+        (isGE_one_sub_iff_stalkSupport_ne_univ_of_isRegularLocalRing 2 hK hsupp hd h).mpr
           (by simpa using hs)
     exact ⟨hge,
       (forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_stalkSupport
@@ -78,10 +77,10 @@ theorem forall_subsingleton_hom_shift_skyscraperResidueField_iff_of_isRegularLoc
       ∀ (N : X.Modules) [N.IsQuasicoherent] [N.IsFiniteType],
         N.stalkSupport ⊆ closedPoints X →
           Subsingleton (N ⟶ (homologyFunctor X.Modules (-1)).obj K) := by
-  have he := isLE_iff_subsingleton_hom_skyscraperResidueField_shift hK 0
+  have he := isLE_iff_subsingleton_hom_skyscraperResidueField_shift hK hsupp 0
   rw [neg_zero] at he
   have hf := forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_isRegularLocalRing
-    hK hd hs
+    hK hsupp hd hs
   constructor
   · intro h
     obtain ⟨hge, hp⟩ := hf.mp (fun x hx hxK n hn ↦ (h x hx hxK n hn).2)
@@ -94,8 +93,9 @@ end
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))]
     [Smooth (X ↘ Spec (.of k))] [RelativeDimensionLE 2 (X ↘ Spec (.of k))]
     (hK : isPerfect X K)
+    (hsupp : IsCompact (cohomologySupport K))
 
-include k hK
+include k hK hsupp
 
 /-- On a smooth integral scheme of dimension at most two where degree minus two misses a point,
 negative orthogonality from closed points detects a lower bound and the
@@ -112,7 +112,7 @@ theorem forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_smooth_
   let f := X ↘ Spec (.of k)
   have := LocallyOfFiniteType.isLocallyNoetherian f
   exact forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_isRegularLocalRing
-    hK (fun x _ _ ↦ f.isRegularLocalRing_stalk_and_ringKrullDim_le 2 x) hs
+    hK hsupp (fun x _ _ ↦ f.isRegularLocalRing_stalk_and_ringKrullDim_le 2 x) hs
 
 /-- On a smooth integral scheme of dimension at most two, excluding full support in degree minus
 two, the two point tests characterize amplitude in degrees minus one and
@@ -129,6 +129,6 @@ theorem forall_subsingleton_hom_shift_skyscraperResidueField_iff_of_smooth_dim_l
   let f := X ↘ Spec (.of k)
   have := LocallyOfFiniteType.isLocallyNoetherian f
   exact forall_subsingleton_hom_shift_skyscraperResidueField_iff_of_isRegularLocalRing
-    hK (fun x _ _ ↦ f.isRegularLocalRing_stalk_and_ringKrullDim_le 2 x) hs
+    hK hsupp (fun x _ _ ↦ f.isRegularLocalRing_stalk_and_ringKrullDim_le 2 x) hs
 
 end AlgebraicGeometry.Scheme.Modules

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.KrullDimension
 public import Mathlib.Topology.JacobsonSpace
+import QPainleve.Topology.ClosedPoints
 
 /-! # Closed subsets concentrated in a single codimension -/
 
@@ -18,14 +19,14 @@ attribute [local instance] specializationOrder in
 /-- A closed subset in codimension at least n consists of closed points if
 its closed points have codimension at most n. -/
 theorem IsClosed.subset_closedPoints_of_coheight {X : Type*} [TopologicalSpace X]
-    [T0Space X] [CompactSpace X] {s : Set X} (hs : IsClosed s) {n : ℕ}
+    [T0Space X] {s : Set X} (hs : IsClosed s) (hsc : IsCompact s) {n : ℕ}
     (h : ∀ x ∈ s, n ≤ coheight x)
     (hc : ∀ x : X, IsClosed ({x} : Set X) → x ∈ s → coheight x ≤ n) :
     s ⊆ closedPoints X := by
   intro x hx
-  obtain ⟨y, hxy, hy⟩ := isClosed_closure.exists_closed_singleton (Set.singleton_nonempty x).closure
-  have hyx : y ≤ x := specializes_iff_mem_closure.mpr hxy
-  have hle := hc y hy (closure_minimal (Set.singleton_subset_iff.mpr hx) hs hxy)
+  obtain ⟨y, hyS, hxy, hy⟩ := hsc.exists_specializes_isClosed hs hx
+  have hyx : y ≤ x := hxy
+  have hle := hc y hy hyS
   rcases hyx.eq_or_lt with rfl | hlt
   · exact hy
   have hfin : coheight x < ⊤ := (coheight_anti hyx).trans_lt (hle.trans_lt (by simp))
