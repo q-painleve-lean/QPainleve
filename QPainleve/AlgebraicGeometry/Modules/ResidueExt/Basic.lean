@@ -29,7 +29,8 @@ local notation "V" => (of R (M.presheaf.stalk p))
 /-- At a regular point where the coefficient stalk is free of rank one, the top local
 Ext is simple, so nonzero classes for tensor evaluation exist. All the
 other local Ext groups vanish. -/
-theorem isSimpleModule_ext_residueField_stalk_of_isFreeRankOne (D : X.Modules)
+theorem isSimpleModule_ext_residueField_stalk_and_subsingleton_of_nonempty_linearEquiv
+    (D : X.Modules)
     (hD : Nonempty (D.presheaf.stalk p ≃ₗ[R] R))
     [IsRegularLocalRing R] (hd : ringKrullDim R = d) :
     IsSimpleModule R (Ext.{u} κ (of R (D.presheaf.stalk p)) d) ∧

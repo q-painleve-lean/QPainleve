@@ -51,7 +51,7 @@ theorem nonempty_residueExt_tensor_pushforwardSubscheme_equiv_residueField
     (hp : p ∈ I.support) (hL : Nonempty (L.presheaf.stalk p ≃ₗ[R] R)) :
     Nonempty (residueExt k p (L ⊗ I.pushforwardSubscheme) d ≃ₗ[k] ResidueField R) := by
   obtain ⟨e⟩ := I.nonempty_linearEquiv_stalk_tensor_pushforwardSubscheme L p hL
-  obtain ⟨a⟩ := IsRegularLocalRing.ext_residueField_quotient hd
+  obtain ⟨a⟩ := IsRegularLocalRing.nonempty_linearEquiv_ext_residueField_quotient hd
     (le_maximalIdeal ((I.mem_support_iff_stalkIdeal_ne_top p).mp hp))
   let t := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.toModuleIso d
   exact ⟨((restrictScalars (X.baseRingToStalk k p)).mapIso

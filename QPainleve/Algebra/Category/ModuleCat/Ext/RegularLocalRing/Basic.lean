@@ -31,18 +31,18 @@ variable {R : Type u} [CommRing R] [IsRegularLocalRing R] {d : ℕ}
 /-- The top Ext from the residue field into the regular local ring is simple. -/
 theorem isSimpleModule_ext_residueField (hd : ringKrullDim R = d) :
     IsSimpleModule R (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R R) d) := by
-  obtain ⟨rs, hs, rfl, hr⟩ := exists_parameters hd
+  obtain ⟨rs, hs, rfl, hr⟩ := exists_isRegular_ofList_eq_maximalIdeal hd
   have hr := hr.toIsWeaklyRegular
   rw [← hs, hr.isSimpleModule_topExt_iff, hs]
   infer_instance
 
 /-- Top Ext from the residue field into any proper quotient of a regular local
 ring is a copy of the residue field. -/
-theorem ext_residueField_quotient (hd : ringKrullDim R = d)
+theorem nonempty_linearEquiv_ext_residueField_quotient (hd : ringKrullDim R = d)
     {J : Ideal R} (hJ : J ≤ maximalIdeal R) :
     Nonempty (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R (R ⧸ J)) d ≃ₗ[R]
       R ⧸ maximalIdeal R) := by
-  obtain ⟨rs, hs, rfl, hr⟩ := exists_parameters hd
+  obtain ⟨rs, hs, rfl, hr⟩ := exists_isRegular_ofList_eq_maximalIdeal hd
   have hr := hr.toIsWeaklyRegular
   rw [← hs] at hJ ⊢
   obtain ⟨η, hη⟩ := hr.exists_span_singleton_eq_top_ext_quotient
@@ -52,7 +52,7 @@ theorem ext_residueField_quotient (hd : ringKrullDim R = d)
 theorem subsingleton_ext_residueField_of_ne (hd : ringKrullDim R = d)
     {i : ℕ} (hi : i ≠ d) :
     Subsingleton (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R R) i) := by
-  obtain ⟨rs, hs, rfl, hr⟩ := exists_parameters hd
+  obtain ⟨rs, hs, rfl, hr⟩ := exists_isRegular_ofList_eq_maximalIdeal hd
   have hr := hr.toIsWeaklyRegular
   rw [← hs]
   rcases hi.lt_or_gt with h | h
@@ -70,7 +70,7 @@ private theorem fiber_and_sectionMap (hd : ringKrullDim R = d)
       LinearMap.ker (extSectionMap η N) = maximalIdeal R • ⊤ := by
   have := isSimpleModule_ext_residueField hd
   have hgen := IsSimpleModule.span_singleton_eq_top R hη
-  obtain ⟨rs, hs, rfl, hr⟩ := exists_parameters hd
+  obtain ⟨rs, hs, rfl, hr⟩ := exists_isRegular_ofList_eq_maximalIdeal hd
   have hr := hr.toIsWeaklyRegular
   clear hη
   revert η

@@ -23,7 +23,8 @@ variable {R : Type u} [CommRing R] [IsRegularLocalRing R]
 
 /-- For a Cartier divisor through the closed point, Ext into its local ring
 is a copy of the residue field in the top two degrees and vanishes elsewhere. -/
-theorem ext_residueField_quotSpanSingleton {n : ℕ} (hd : ringKrullDim R = ↑(n + 1 : ℕ))
+theorem nonempty_linearEquiv_ext_residueField_quotSpanSingleton_and_subsingleton
+    {n : ℕ} (hd : ringKrullDim R = ↑(n + 1 : ℕ))
     {x : R} (hx : IsSMulRegular R x) (hm : x ∈ maximalIdeal R) :
     Nonempty (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R (R ⧸ Ideal.span {x})) n ≃ₗ[R]
       R ⧸ maximalIdeal R) ∧
@@ -31,8 +32,9 @@ theorem ext_residueField_quotSpanSingleton {n : ℕ} (hd : ringKrullDim R = ↑(
       R ⧸ maximalIdeal R) ∧
     ∀ i : ℕ, i ≠ n → i ≠ n + 1 →
       Subsingleton (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R (R ⧸ Ideal.span {x})) i) := by
-  have ht := ext_residueField_quotient hd ((Ideal.span_singleton_le_iff_mem _).mpr hm)
-  obtain ⟨rs, hs, hl, hr⟩ := exists_parameters hd
+  have ht := nonempty_linearEquiv_ext_residueField_quotient hd
+    ((Ideal.span_singleton_le_iff_mem _).mpr hm)
+  obtain ⟨rs, hs, hl, hr⟩ := exists_isRegular_ofList_eq_maximalIdeal hd
   have hr := hr.toIsWeaklyRegular
   rw [← hs] at hm ht ⊢
   obtain ⟨η, hη⟩ := hr.exists_span_singleton_eq_top_ext_quotient

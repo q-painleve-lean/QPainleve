@@ -24,7 +24,7 @@ variable {R : Type u} [CommRing R] [IsRegularLocalRing R] {d : ℕ}
 
 /-- The maximal ideal of a regular local ring of dimension `d` is generated
 by a regular sequence of length `d`. -/
-theorem exists_parameters (hd : ringKrullDim R = d) :
+theorem exists_isRegular_ofList_eq_maximalIdeal (hd : ringKrullDim R = d) :
     ∃ rs : List R, Ideal.ofList rs = maximalIdeal R ∧ rs.length = d ∧ IsRegular R rs := by
   let := Ideal.Quotient.field (maximalIdeal R)
   obtain ⟨rs, hs, hr⟩ :=
