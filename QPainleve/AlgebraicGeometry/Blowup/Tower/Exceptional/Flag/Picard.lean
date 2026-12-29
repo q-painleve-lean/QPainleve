@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Restriction
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 
 /-! # Picard coordinates and degrees on residual exceptional divisors -/
 

@@ -40,6 +40,16 @@ local notation "D " l:arg => residualFactors E l
 local notation "P" => Additive (LineBundleClass X) × (Fin n → ℤ)
 local notation "C " l:arg => ((0, Pi.single (σ l) (1 : ℤ)) : P)
 
+private theorem of_tensorProduct_ideal {I J : Y.IdealSheafData} (hJ : J.IsEffectiveCartier)
+    {L : InvertibleSheaf Y} {d : ℕ}
+    (hi : HasCohomologyInDegreeZero k
+      ((L.tensorProduct hJ.toInvertibleSheaf).obj ⊗ I.pushforwardSubscheme) d) :
+    HasCohomologyInDegreeZero k (L.obj ⊗ (J.sheaf ⊗ I.pushforwardSubscheme)) d :=
+  hi.of_equiv fun n ↦ ⟨cohomologyBaseLinearEquivOfIso k
+    ((α_ L.obj J.sheaf I.pushforwardSubscheme).symm ≪≫
+      whiskerRightIso (whiskerLeftIso L.obj (eqToIso hJ.toInvertibleSheaf_obj.symm) ≪≫
+        (L.tensorProductObjIso hJ.toInvertibleSheaf).symm) _) n⟩
+
 include h ht
 
 /-- For binary coefficients on a suffix, the first coefficient decides whether
@@ -93,7 +103,8 @@ theorem hasCohomologyInDegreeZero_of_binary (i : Fin (m + 1))
         · simpa [he] using has l hl
       rw [mul_comm]
       refine .mul_of_acyclic_quotient
-        (isEffectiveCartier_residualFactors h.cartier h.mono j.castSucc) ?_ ?_
+        (of_tensorProduct_ideal k
+          (isEffectiveCartier_residualFactors h.cartier h.mono j.castSucc) ?_) ?_
       · simpa [hb _ le_rfl, hdesc.1, hdesc.2] using
           ih hes b hbin _ (h.mk_tensorProduct_residual hL j) hrs
       · apply hasCohomologyInDegreeZero_of_projectiveLine L e
@@ -103,14 +114,15 @@ theorem hasCohomologyInDegreeZero_of_binary (i : Fin (m + 1))
       have hk := h.mk_tensorProduct_total hL j.succ
       by_cases he : a.2 (σ j.castSucc) = a.2 (σ j.succ)
       · rw [he]
-        refine .mul_of_acyclic_kernel (h.cartier j.succ) ?_ htail
+        refine .mul_of_acyclic_kernel (of_tensorProduct_ideal k (h.cartier j.succ) ?_) htail
         apply hasCohomologyInDegreeZero_of_projectiveLine _ e
         rw [hk, H]
         simp [j.castSucc_lt_succ.ne, he]
       · have h₀ := ha _ le_rfl
         have h₁ := ha _ hle
         have hlt : a.2 (σ j.castSucc) = 0 ∧ a.2 (σ j.succ) = 1 := by omega
-        refine .mul_of_acyclic_quotient (h.cartier j.succ) ?_ (by simpa [hlt.2] using htail)
+        refine .mul_of_acyclic_quotient (of_tensorProduct_ideal k (h.cartier j.succ) ?_)
+          (by simpa [hlt.2] using htail)
         apply hasCohomologyInDegreeZero_of_projectiveLine _ e
         rw [hk, H]
         simp [j.castSucc_lt_succ.ne, hlt.1, hlt.2]

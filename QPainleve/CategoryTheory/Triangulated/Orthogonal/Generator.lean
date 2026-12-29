@@ -51,16 +51,16 @@ theorem ObjectProperty.leftOrthogonal_triangEnvelope (P : ObjectProperty C) :
   · rw [le_leftOrthogonal_iff_le_rightOrthogonal, triangEnvelope_le_iff]
     exact (P.le_shiftClosure (A := ℤ)).trans (le_rightOrthogonal_leftOrthogonal _)
 
-/-- Vanishing of all shifted maps from a family propagates to its thick closure. -/
+/-- Vanishing of all shifted maps from objects in `P` propagates to its thick closure. -/
 theorem ObjectProperty.subsingleton_hom_shift_of_mem_triangEnvelope
-    {ι : Type*} {G : ι → C} {A B : C} (ha : (ofObj G).triangEnvelope A)
-    (hv : ∀ i, ∀ n : ℤ, Subsingleton (G i ⟶ B⟦n⟧)) (n : ℤ) :
+    {P : ObjectProperty C} {A B : C} (ha : P.triangEnvelope A)
+    (hv : ∀ X, P X → ∀ n : ℤ, Subsingleton (X ⟶ B⟦n⟧)) (n : ℤ) :
     Subsingleton (A ⟶ B⟦n⟧) := by
-  have ho : (ofObj G).triangEnvelope.rightOrthogonal B := by
+  have ho : P.triangEnvelope.rightOrthogonal B := by
     rw [rightOrthogonal_triangEnvelope, rightOrthogonal_shiftClosure_iff]
-    rintro _ ⟨i⟩ j f
-    exact (hv i j).elim f 0
-  have hs : ((ofObj G).triangEnvelope.shiftClosure ℤ).rightOrthogonal B := by
+    intro X hx j f
+    exact (hv X hx j).elim f 0
+  have hs : (P.triangEnvelope.shiftClosure ℤ).rightOrthogonal B := by
     rwa [shiftClosure_eq_self]
   have hz := (rightOrthogonal_shiftClosure_iff _ _).mp hs A ha n
   exact ⟨fun f g ↦ (hz f).trans (hz g).symm⟩
