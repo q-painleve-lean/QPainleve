@@ -23,19 +23,30 @@ variable {X Y U V : Scheme.{u}} [HasDerivedCategory.{v₁} X.Modules]
     [HasDerivedCategory.{v₂} Y.Modules] [HasDerivedCategory.{v₃} U.Modules]
     [HasDerivedCategory.{v₄} V.Modules]
     {j : V ⟶ Y} {i : U ⟶ X} {f : Y ⟶ X} {g : V ⟶ U} (sq : CommSq j g f i)
-    [IsOpenImmersion i] [IsOpenImmersion j] [Flat f] [Flat g]
+    [Flat f] [Flat g]
 
 include sq
+
+/-- Iterated derived pullbacks along the two paths of a flat commuting square agree. -/
+theorem nonempty_mapDerivedCategory_pullback_comp_iso [Flat i] [Flat j]
+    (K : DerivedCategory X.Modules) :
+    Nonempty ((Scheme.Modules.pullback j).mapDerivedCategory.obj
+      ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) ≅
+      (Scheme.Modules.pullback g).mapDerivedCategory.obj
+        ((Scheme.Modules.pullback i).mapDerivedCategory.obj K)) := by
+  exact ⟨(Functor.mapDerivedCategoryCompIso _ _).app K ≪≫
+    (NatIso.mapDerivedCategory (pullbackCompIsoOfCommSq sq)).app K ≪≫
+    ((Functor.mapDerivedCategoryCompIso _ _).app K).symm⟩
+
+variable [IsOpenImmersion i] [IsOpenImmersion j]
 
 /-- Flat pullback commutes with restriction around any commuting square of opens. -/
 theorem nonempty_derivedRestrict_mapDerivedCategory_pullback_iso (K : DerivedCategory X.Modules) :
     Nonempty (j.derivedRestrict.obj ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) ≅
       (Scheme.Modules.pullback g).mapDerivedCategory.obj (i.derivedRestrict.obj K)) := by
-  let e := Functor.isoWhiskerLeft (Scheme.Modules.pullback f) (restrictFunctorIsoPullback j) ≪≫
-    pullbackCompIsoOfCommSq sq ≪≫
-    Functor.isoWhiskerRight (restrictFunctorIsoPullback i).symm (Scheme.Modules.pullback g)
-  exact ⟨(Functor.mapDerivedCategoryCompIso _ _).app K ≪≫
-    (NatIso.mapDerivedCategory e).app K ≪≫
-    ((Functor.mapDerivedCategoryCompIso _ _).app K).symm⟩
+  obtain ⟨e⟩ := sq.nonempty_mapDerivedCategory_pullback_comp_iso K
+  exact ⟨(NatIso.mapDerivedCategory (restrictFunctorIsoPullback j)).app _ ≪≫ e ≪≫
+    (Scheme.Modules.pullback g).mapDerivedCategory.mapIso
+      ((NatIso.mapDerivedCategory (restrictFunctorIsoPullback i)).app K).symm⟩
 
 end CategoryTheory.CommSq

@@ -24,6 +24,27 @@ variable {K : DerivedCategory X.Modules} (hK : isPerfect X K) (n : ℤ)
 
 include hK
 
+/-- The residue rank test detects a single bundle on an affine neighborhood
+inside any prescribed open. -/
+theorem exists_isAffineOpen_isSingleVectorBundle_iff_residueHomologyRank (r : ℕ)
+    {U : X.Opens} {x : X} (hx : x ∈ U) :
+    (∃ W : X.Opens, IsAffineOpen W ∧ x ∈ W ∧ W ≤ U ∧
+      letI := HasDerivedCategory.standard W.toScheme.Modules
+      isSingleVectorBundle W.toScheme n r (W.ι.derivedRestrict.obj K)) ↔
+      ∀ i, residueHomologyRank K x i = if i = n then (r : Cardinal) else 0 := by
+  rw [← mem_singleVectorBundleLocus_iff_residueHomologyRank n r hK]
+  constructor
+  · rintro ⟨W, _, hw, _, e⟩
+    exact (mem_singleVectorBundleLocus_iff K n r).mpr ⟨W, hw, e⟩
+  · intro h
+    let V : X.Opens := ⟨_, isOpen_singleVectorBundleLocus K n r⟩
+    obtain ⟨W, hw, hy, hW⟩ :=
+      exists_isAffineOpen_mem_and_subset (show x ∈ U ⊓ V from ⟨hx, h⟩)
+    let := HasDerivedCategory.standard W.toScheme.Modules
+    refine ⟨W, hw, hy, hW.trans inf_le_left, ?_⟩
+    rw [← range_subset_singleVectorBundleLocus_iff, W.range_ι]
+    exact hW.trans inf_le_right
+
 /-- A rank-one derived fibre gives a line on some affine neighborhood
 inside any prescribed open. Conversely, such a presentation tests the fibre. -/
 theorem exists_isAffineOpen_iso_singleFunctor_invertible_iff_residueHomologyRank
@@ -33,21 +54,8 @@ theorem exists_isAffineOpen_iso_singleFunctor_invertible_iff_residueHomologyRank
       ∃ L : InvertibleSheaf W.toScheme, Nonempty (W.ι.derivedRestrict.obj K ≅
         (singleFunctor W.toScheme.Modules n).obj L.obj)) ↔
       ∀ i, residueHomologyRank K x i = if i = n then 1 else 0 := by
-  rw [← Nat.cast_one (R := Cardinal.{u}),
-    ← mem_singleVectorBundleLocus_iff_residueHomologyRank n 1 hK]
-  constructor
-  · rintro ⟨W, _, hw, _, e⟩
-    let := HasDerivedCategory.standard W.toScheme.Modules
-    exact (mem_singleVectorBundleLocus_iff K n 1).mpr
-      ⟨W, hw, (isSingleVectorBundle_one_iff _ _).mpr e⟩
-  · intro h
-    let V : X.Opens := ⟨_, isOpen_singleVectorBundleLocus K n 1⟩
-    obtain ⟨W, hw, hy, hW⟩ :=
-      exists_isAffineOpen_mem_and_subset (show x ∈ U ⊓ V from ⟨hx, h⟩)
-    let := HasDerivedCategory.standard W.toScheme.Modules
-    refine ⟨W, hw, hy, hW.trans inf_le_left, (isSingleVectorBundle_one_iff _ _).mp ?_⟩
-    rw [← range_subset_singleVectorBundleLocus_iff, W.range_ι]
-    exact hW.trans inf_le_right
+  simpa only [isSingleVectorBundle_one_iff, Nat.cast_one] using
+    exists_isAffineOpen_isSingleVectorBundle_iff_residueHomologyRank hK n 1 hx
 
 /-- A flat test map factors through the rank open exactly when the pullback
 is a single bundle on its source. -/

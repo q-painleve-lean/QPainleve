@@ -79,7 +79,7 @@ private theorem range_subset_singleVectorBundleLocus
     (h.derivedRestrict _)
 
 /-- The largest such open commutes with arbitrary open restriction. -/
-theorem singleVectorBundleLocus_derivedRestrict :
+@[simp] theorem singleVectorBundleLocus_derivedRestrict :
     singleVectorBundleLocus (j.derivedRestrict.obj K) n r =
       j ⁻¹' singleVectorBundleLocus K n r := by
   ext y

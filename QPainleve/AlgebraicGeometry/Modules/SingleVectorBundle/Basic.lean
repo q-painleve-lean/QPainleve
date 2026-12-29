@@ -7,6 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.OpenCover
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
+public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public import TauCeti.AlgebraicGeometry.Modules.Derived.Restrict
 import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
 
@@ -62,6 +64,14 @@ theorem isSingleVectorBundle_one_iff :
   rw [isSingleVectorBundle_iff_exists_iso, isVectorBundleOfRank_one]
   exact ⟨fun ⟨M, h, e⟩ ↦ ⟨⟨M, h⟩, e⟩, fun ⟨L, e⟩ ↦ ⟨L.obj, L.property, e⟩⟩
 
+/-- A vector bundle placed in one degree is perfect. -/
+theorem isSingleVectorBundle.isPerfect {n : ℤ} {r : ℕ} {K : DerivedCategory X.Modules}
+    (hK : isSingleVectorBundle X n r K) : isPerfect X K := by
+  obtain ⟨M, hM, ⟨e⟩⟩ := (isSingleVectorBundle_iff_exists_iso _ _ _).mp hK
+  obtain ⟨hf, _⟩ := isVectorBundleOfRank_iff.mp hM
+  exact (AlgebraicGeometry.Scheme.Modules.isPerfect X).prop_of_iso e.symm
+    (isPerfect_singleFunctor_obj hf n)
+
 variable [HasDerivedCategory.{w} Y.Modules]
 
 /-- Restriction is computed on the individual cohomology sheaves. -/
@@ -74,15 +84,23 @@ theorem isSingleVectorBundle_derivedRestrict_iff (j : Y ⟶ X) [IsOpenImmersion 
   exact and_congr (forall_congr' fun i ↦ forall_congr' fun _ ↦ (e i).isZero_iff)
     ((isVectorBundleOfRank _ _).prop_iff_of_iso (e n))
 
+/-- Flat pullback preserves a vector bundle in one degree and its rank. -/
+theorem isSingleVectorBundle.mapDerivedCategory_pullback {n : ℤ} {r : ℕ}
+    {K : DerivedCategory X.Modules} (hK : isSingleVectorBundle X n r K) (f : Y ⟶ X) [Flat f] :
+    isSingleVectorBundle Y n r ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) := by
+  obtain ⟨M, hM, ⟨e⟩⟩ := (isSingleVectorBundle_iff_exists_iso _ _ _).mp hK
+  let F := Scheme.Modules.pullback f
+  exact (isSingleVectorBundle_iff_exists_iso _ _ _).mpr
+    ⟨_, isVectorBundleOfRank_pullback f hM,
+      ⟨F.mapDerivedCategory.mapIso e ≪≫ (F.mapDerivedCategorySingleFunctor n).app M⟩⟩
+
 /-- Restricting a bundle in one degree preserves the degree and the rank. -/
 theorem isSingleVectorBundle.derivedRestrict {n : ℤ} {r : ℕ} {K : DerivedCategory X.Modules}
     (hK : isSingleVectorBundle X n r K) (j : Y ⟶ X) [IsOpenImmersion j] :
     isSingleVectorBundle Y n r (j.derivedRestrict.obj K) := by
-  rw [isSingleVectorBundle_derivedRestrict_iff]
-  obtain ⟨hz, hr⟩ := (isSingleVectorBundle_iff K n r).mp hK
-  exact ⟨fun i hi ↦ (restrictFunctor j).map_isZero (hz i hi),
-    (isVectorBundleOfRank _ _).prop_of_iso ((restrictFunctorIsoPullback j).app _).symm
-      (isVectorBundleOfRank_pullback j hr)⟩
+  exact (isSingleVectorBundle _ _ _).prop_of_iso
+    ((NatIso.mapDerivedCategory (restrictFunctorIsoPullback j)).app K).symm
+    (hK.mapDerivedCategory_pullback j)
 
 /-- Concentration and rank descend without a chosen bundle or descent datum. -/
 theorem isSingleVectorBundle_iff_of_iSup_eq_top {ι : Type*}

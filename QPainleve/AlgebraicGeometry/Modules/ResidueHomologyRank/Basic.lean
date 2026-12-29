@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.Derived
 public import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.FlatPullback
 public import TauCeti.AlgebraicGeometry.Scheme.LocalSpectrum
 public import TauCeti.AlgebraicGeometry.Modules.Derived.Affine.GlobalSections
@@ -60,7 +61,7 @@ theorem residueHomologyRank_eq_of_iso {L : DerivedCategory X.Modules}
 
 /-- For a complex with quasi-coherent cohomology flat pullback preserves
 each derived fibre rank, with no boundedness hypothesis. -/
-theorem residueHomologyRank_mapDerivedCategory_pullback
+@[simp] theorem residueHomologyRank_mapDerivedCategory_pullback
     (hK : DQCoh X K) (f : Y ⟶ X) [Flat f] (y : Y) (n : ℤ) :
     residueHomologyRank ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) y n =
       residueHomologyRank K (f y) n := by
@@ -80,10 +81,8 @@ theorem residueHomologyRank_mapDerivedCategory_pullback
   have := isIso_tildeDerivedAdjunction_counit_app (hK.mapDerivedCategory_pullback i)
   let e : (tilde.functor R).mapDerivedCategory.obj P ≅ E :=
     asIso ((tildeDerivedAdjunction R).counit.app E)
-  let b := (Functor.mapDerivedCategoryCompIso _ _).app K ≪≫
-    (NatIso.mapDerivedCategory (pullbackCompIsoOfCommSq sq)).app K ≪≫
-    ((Functor.mapDerivedCategoryCompIso _ _).app K).symm ≪≫
-    (Scheme.Modules.pullback (Spec.map φ)).mapDerivedCategory.mapIso e.symm
+  obtain ⟨d⟩ := sq.nonempty_mapDerivedCategory_pullback_comp_iso K
+  let b := d ≪≫ (Scheme.Modules.pullback (Spec.map φ)).mapDerivedCategory.mapIso e.symm
   obtain ⟨l⟩ := nonempty_derivedModuleSpecΓFunctor_iso_derivedExtendScalars P φ b
   have hk : RingHom.ker ((IsLocalRing.residue S).comp φ.hom) =
       RingHom.ker (IsLocalRing.residue R) := by
@@ -94,5 +93,13 @@ theorem residueHomologyRank_mapDerivedCategory_pullback
   exact (fieldHomologyRank_eq_of_iso _ l _ n).trans
     ((fieldHomologyRank_derivedExtendScalars P φ.hom (IsLocalRing.residue S) n).trans
       (P.fieldHomologyRank_eq_of_ker_eq _ _ hk n))
+
+/-- Restriction computes derived residue ranks at the corresponding points. -/
+@[simp] theorem residueHomologyRank_derivedRestrict
+    (hK : DQCoh X K) (j : Y ⟶ X) [IsOpenImmersion j] (y : Y) (n : ℤ) :
+    residueHomologyRank (j.derivedRestrict.obj K) y n = residueHomologyRank K (j y) n :=
+  (residueHomologyRank_eq_of_iso
+    ((NatIso.mapDerivedCategory (restrictFunctorIsoPullback j)).app K) y n).trans
+      (residueHomologyRank_mapDerivedCategory_pullback hK j y n)
 
 end AlgebraicGeometry.Scheme.Modules

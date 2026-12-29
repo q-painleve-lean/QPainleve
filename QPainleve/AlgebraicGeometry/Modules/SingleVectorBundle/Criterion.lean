@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Fibre
+public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Fiber
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.FlatPullback
 public import QPainleve.AlgebraicGeometry.Modules.ResidueHomologyRank.Affine
 
@@ -55,7 +55,7 @@ theorem mem_singleVectorBundleLocus_iff_residueHomologyRank
   exact M.mem_singleDegreeHomologyRankLocus_iff a hp n r
 
 /-- Flat pullback preserves the entire bundle locus, in both directions. -/
-theorem singleVectorBundleLocus_mapDerivedCategory_pullback
+@[simp] theorem singleVectorBundleLocus_mapDerivedCategory_pullback
     (hK : isPerfect X K) (f : Y ⟶ X) [Flat f] :
     singleVectorBundleLocus ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) n r =
       f ⁻¹' singleVectorBundleLocus K n r := by
