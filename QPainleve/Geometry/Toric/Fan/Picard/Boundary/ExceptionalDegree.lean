@@ -58,16 +58,32 @@ local notation "smZ" =>
   cast (congrArg (fun d ↦ SmoothOfRelativeDimension d fZ) d₂)
     (Eq.mpr (congrArg (SmoothOfRelativeDimension _) (Φ.finiteFanScheme_over k))
       (hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k))
-local notation "overY" => (OverClass.ofHom (π ≫ fZ))
-local notation "projY" =>
-  (@BlowupTower.isProjectiveOver _ _ _ k _ inferInstance inferInstance projZ U overY
-    (@HomIsOver.mk _ _ _ _ π _ overY inferInstance rfl))
-local notation "smY" =>
-  (@IsClosedPointTower.smoothOfRelativeDimension _ _ _ _ k _ inferInstance hU fZ smZ)
-local notation "intY" => isIntegral_internalBlowupTower k b s c hΦ
-local notation "Q" => (@intersectionBilinForm k _ Y overY projY intY smY)
-local notation "Qf" => LinearMap.BilinForm.flipHom Q
-local notation "hQ" => (@intersectionBilinForm_apply k _ Y overY projY intY smY)
+section
+
+variable [PerfectField k]
+
+/-- The integral intersection pairing on the internal blowup of a complete regular fan. -/
+def internalBlowupIntersectionForm : LinearMap.BilinForm ℤ (Pic Y) :=
+  letI : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
+  letI : (π).IsOver (Spec (.of k)) := ⟨rfl⟩
+  letI := projZ
+  letI := (U).isProjectiveOver k
+  letI := isIntegral_internalBlowupTower k b s c hΦ
+  let hs : SmoothOfRelativeDimension 2 (π ≫ fZ) := by
+    rw [Φ.finiteFanScheme_over k]
+    exact smoothOfRelativeDimension_internalBlowupTower k b s c hΦ
+  @intersectionBilinForm k _ Y _ inferInstance inferInstance hs
+
+@[simp] theorem internalBlowupIntersectionForm_apply (x y : Pic Y) :
+    internalBlowupIntersectionForm k hΦ hc b s c x y = ⟪x, y⟫ := by
+  dsimp only [internalBlowupIntersectionForm]
+  erw [intersectionBilinForm_apply]
+
+end
+
+local notation "Qf" => LinearMap.BilinForm.flipHom
+  (internalBlowupIntersectionForm k hΦ hc b s c)
+local notation "hQ" => internalBlowupIntersectionForm_apply k hΦ hc b s c
 
 include hc
 

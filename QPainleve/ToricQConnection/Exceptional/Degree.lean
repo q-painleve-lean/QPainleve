@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.ExceptionalDegree
-import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
 /-!
 # Integral shifts of exceptional degrees
@@ -49,19 +48,7 @@ local notation "B" => (@classIntersectionNumber k _ Y ⟨π ≫ fZ⟩)
 local notation "⟪" x ", " y "⟫" => B (Additive.toMul x) (Additive.toMul y)
 local notation "degE" y:arg => (fun j ↦ ⟪E j, y⟫)
 
-local notation "projZ" => Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
-local notation "smZ" =>
-  cast (congrArg (fun d ↦ SmoothOfRelativeDimension d fZ) d₂)
-    (Eq.mpr (congrArg (SmoothOfRelativeDimension _) (Φ.finiteFanScheme_over k))
-      (hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k))
-local notation "overY" => (OverClass.ofHom (π ≫ fZ))
-local notation "projY" =>
-  (@BlowupTower.isProjectiveOver _ _ _ k _ inferInstance inferInstance projZ U overY
-    (@HomIsOver.mk _ _ _ _ π _ overY inferInstance rfl))
-local notation "smY" =>
-  (@IsClosedPointTower.smoothOfRelativeDimension _ _ _ _ k _ inferInstance hU fZ smZ)
-local notation "intY" => isIntegral_internalBlowupTower k b s c hΦ
-local notation "hQ" => (@intersectionBilinForm_apply k _ Y overY projY intY smY)
+local notation "hQ" => internalBlowupIntersectionForm_apply k hΦ hc b s c
 
 include hc
 
