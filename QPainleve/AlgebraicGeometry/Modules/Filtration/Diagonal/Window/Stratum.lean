@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Stratum
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window.Locus
+import QPainleve.CategoryTheory.Subobject.FactorThru
 import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
 
 /-! # The minimal obstruction stratum and the window open -/
@@ -35,15 +36,12 @@ include he
 as a subobject of the base. This identifies the scheme structure as well. -/
 theorem obstructionStratum_eq_windowLocus (hc : χ ≠ 0) :
     h.obstructionStratum ha hg c (-χ).toNat = Subobject.mk (h.windowLocus ha hg c).ι := by
-  have aux {T : Scheme.{u}} (g : T ⟶ Y) :
-      (h.obstructionStratum ha hg c (-χ).toNat).Factors g ↔
-        (Subobject.mk (h.windowLocus ha hg c).ι).Factors g := by
-    obtain ⟨ha', hg', he'⟩ := pulled_filtration_of_grade_rank ha hg he g
-    rw [obstructionStratum_factors_iff,
-      ← (h.baseChange g).window_iff_isVectorBundleOfRank_cokernel
-        ha' hg' he' c hc,
-      h.window_pulled_iff ha hg he c g, IsOpenImmersion.mk_factors_iff, Scheme.Opens.range_ι]
-  exact le_antisymm (le_of_factors ((aux _).mp (factors_self _)))
-    (le_of_factors ((aux _).mpr (factors_self _)))
+  apply Subobject.eq_of_factors_iff
+  intro T g
+  obtain ⟨ha', hg', he'⟩ := pulled_filtration_of_grade_rank ha hg he g
+  rw [obstructionStratum_factors_iff,
+    ← (h.baseChange g).window_iff_isVectorBundleOfRank_cokernel
+      ha' hg' he' c hc,
+    h.window_pulled_iff ha hg he c g, IsOpenImmersion.mk_factors_iff, Scheme.Opens.range_ι]
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.HasLocalDiagonalIndex

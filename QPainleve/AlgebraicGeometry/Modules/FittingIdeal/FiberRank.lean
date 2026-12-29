@@ -47,6 +47,10 @@ theorem fiberRankLELocus_eq_preimage (g : T ⟶ Y) {N : T.Modules}
   exact congrArg (fun I : T.IdealSheafData ↦ I.support.compl)
     (fittingIdeal_congr (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) e k).symm
 
+@[simp] theorem fiberRankLELocus_pullback (g : T ⟶ Y) :
+    ((pullback g).obj M).fiberRankLELocus k = g ⁻¹ᵁ M.fiberRankLELocus k :=
+  M.fiberRankLELocus_eq_preimage k g (Iso.refl _)
+
 /-- A field-valued point lands in the open exactly when its fibre has rank at most `k`. -/
 theorem range_subset_fiberRankLELocus_iff {K : Type u} [Field K] (x : Spec (.of K) ⟶ Y) :
     Set.range x ⊆ M.fiberRankLELocus k ↔ ∃ r : ℕ,
@@ -76,9 +80,10 @@ theorem mem_fiberRankLELocus_iff (y : Y) :
 
 /-- Increasing the bound enlarges the fibre rank open. -/
 theorem fiberRankLELocus_monotone : Monotone M.fiberRankLELocus := by
-  intro i j hij y hy
-  obtain ⟨r, hr, hri⟩ := (M.mem_fiberRankLELocus_iff i y).mp hy
-  exact (M.mem_fiberRankLELocus_iff j y).mpr ⟨r, hr, hri.trans hij⟩
+  intro i j hij
+  exact (TopologicalSpace.Closeds.complOrderIso Y).monotone
+    (IdealSheafData.support_antitone (M.fittingIdeal_monotone
+      (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) hij))
 
 end Modules
 

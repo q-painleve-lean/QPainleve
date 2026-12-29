@@ -8,6 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import Mathlib.CategoryTheory.Subobject.Limits
+import QPainleve.CategoryTheory.Subobject.FactorThru
 import TauCeti.AlgebraicGeometry.IdealSheaf.SubschemeMap
 
 /-! # An open part of a closed subscheme as a subobject -/
@@ -56,14 +57,11 @@ when its image is contained in the open and it kills the ideal. -/
 defining ideal and its open. -/
 @[simp] theorem pullback_openPart (g : Y ⟶ X) :
     (Subobject.pullback g).obj (I.openPart U) = (I.comap g).openPart (g ⁻¹ᵁ U) := by
-  have he {T : Scheme.{u}} (p : T ⟶ Y) :
-      ((Subobject.pullback g).obj (I.openPart U)).Factors p ↔
-        ((I.comap g).openPart (g ⁻¹ᵁ U)).Factors p := by
-    rw [Limits.pullback_factors_iff, openPart_factors_iff, openPart_factors_iff,
-      ← map_ker p g, le_map_iff_comap_le,
-      Set.range_subset_iff, Set.range_subset_iff]
-    rfl
-  exact le_antisymm (Subobject.le_of_factors ((he _).mp (Subobject.factors_self _)))
-    (Subobject.le_of_factors ((he _).mpr (Subobject.factors_self _)))
+  apply Subobject.eq_of_factors_iff
+  intro T p
+  rw [Limits.pullback_factors_iff, openPart_factors_iff, openPart_factors_iff,
+    ← map_ker p g, le_map_iff_comap_le,
+    Set.range_subset_iff, Set.range_subset_iff]
+  rfl
 
 end AlgebraicGeometry.Scheme.IdealSheafData

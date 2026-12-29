@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.PrincipalParts.Basic
-public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Rank
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Sup
 
