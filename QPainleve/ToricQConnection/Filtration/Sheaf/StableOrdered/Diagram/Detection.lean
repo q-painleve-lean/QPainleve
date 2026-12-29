@@ -40,14 +40,13 @@ theorem map_ray_unit {X Y : C} (f : X ⟶ Y) (i : I)
   exact ⟨(isUnit_of_mul_isUnit_right hr).unit, ha, he⟩
 
 variable [Fintype I] (w : D → I → ℤ) (d : ∀ i, Fin (n i) → ℕ)
-    [hA : ∀ {X Y : C} (f : X ⟶ Y), Epi (algebraAtMap A f).hom]
 
-include hA in
 /-- Detect both the ordered and the stable conditions on a quasi-coherent
 labelled module. The grade hypothesis need only be proved after verifying
 the ordered conditions downstairs. -/
 theorem stableProperty_iff_of_cover {Y : C} {J : Type*} {T : J → C}
     (f : ∀ l, T l ⟶ Y) [hflat : ∀ l, Flat (S.map (f l))]
+    [hA : ∀ l, Epi (algebraAtMap A (f l)).hom]
     (hf : Sieve.ofArrows _ (fun l ↦ S.map (f l)) ∈ Scheme.fppfTopology (S.obj Y))
     (hu : ∀ l i, ∃ r, IsUnit (E.eigenvalue (T l) i r))
     (M : RayDiagram n (algebraAt A Y).X) [hq : M.W.X.IsQuasicoherent]
@@ -61,7 +60,7 @@ theorem stableProperty_iff_of_cover {Y : C} {J : Type*} {T : J → C}
     (fun l ↦ S.map (f l)) hflat hf I D _ n _ (algebraAt A Y).mon
     (fun l ↦ (algebraAt A (T l)).X) (fun l ↦ (algebraAt A (T l)).mon)
     (fun l ↦ (algebraAtMap A (f l)).hom) (fun l ↦ (algebraAtMap A (f l)).isMonHom_hom)
-    (fun l ↦ hA (f l)) _ _ (E.j Y) (fun l ↦ E.j (T l)) (E.sectionMap Y)
+    hA _ _ (E.j Y) (fun l ↦ E.j (T l)) (E.sectionMap Y)
     (fun l ↦ E.sectionMap (T l)) (E.eigenvalue Y) (fun l ↦ E.eigenvalue (T l))
     (fun l ↦ E.map_image (f l)) (fun l i ↦ E.map_ray_unit (f l) i (hu l i)) w d M hq hg
 
