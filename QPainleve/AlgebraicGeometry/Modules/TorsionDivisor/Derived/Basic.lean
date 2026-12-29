@@ -46,6 +46,11 @@ theorem torsionDivisorOrZero_eq {M : X.Modules} [M.IsQuasicoherent] [M.IsFiniteT
   unfold torsionDivisorOrZero
   rw [dite_eq_left (coherentTorsion_iff.mpr ⟨inferInstance, inferInstance, hM⟩)]
 
+/-- The extension vanishes outside the coherent torsion subcategory. -/
+@[simp] theorem torsionDivisorOrZero_eq_zero {M : X.Modules} (h : ¬ coherentTorsion X M) :
+    M.torsionDivisorOrZero = 0 := by
+  simp [torsionDivisorOrZero, h]
+
 theorem isAdditiveOn_torsionDivisorOrZero :
     (coherentTorsion X).IsAdditiveOn torsionDivisorOrZero := by
   rw [ObjectProperty.isAdditiveOn_iff]
@@ -56,6 +61,14 @@ theorem isAdditiveOn_torsionDivisorOrZero :
   rw [torsionDivisorOrZero_eq h₂, torsionDivisorOrZero_eq h₁, torsionDivisorOrZero_eq h₃]
   exact torsionDivisor_eq_add_of_shortExact hs h₂
 
+/-- The zero extension respects isomorphisms of arbitrary sheaves. -/
+theorem torsionDivisorOrZero_eq_of_iso {M N : X.Modules} (e : M ≅ N) :
+    M.torsionDivisorOrZero = N.torsionDivisorOrZero := by
+  by_cases h : coherentTorsion X M
+  · exact isAdditiveOn_torsionDivisorOrZero.eq_of_iso e h
+  · rw [torsionDivisorOrZero_eq_zero h,
+      torsionDivisorOrZero_eq_zero (mt ((coherentTorsion X).prop_of_iso e.symm) h)]
+
 variable [HasDerivedCategory.{w} X.Modules] {K L : DerivedCategory X.Modules}
 
 /-- Alternating Weil divisor, intended for bounded complexes with coherent torsion
@@ -63,13 +76,19 @@ cohomology. The individual terms use the zero extension `torsionDivisorOrZero`. 
 def derivedTorsionDivisor (K : DerivedCategory X.Modules) : SchemeWeilDivisor X :=
   homologyEulerSum torsionDivisorOrZero K
 
-theorem derivedTorsionDivisor_eq_of_iso (e : K ≅ L) (hK : homologyIn (coherentTorsion X) K) :
-    derivedTorsionDivisor K = derivedTorsionDivisor L :=
-  homologyEulerSum_eq_of_iso isAdditiveOn_torsionDivisorOrZero.eq_of_iso e hK
+/-- Compute the derived divisor by summing the extended sheaf cycles. -/
+theorem derivedTorsionDivisor_def (K : DerivedCategory X.Modules) :
+    derivedTorsionDivisor K = homologyEulerSum torsionDivisorOrZero K := by rfl
 
-theorem derivedTorsionDivisor_shift_one (hK : homologyIn (coherentTorsion X) K) :
+theorem derivedTorsionDivisor_eq_of_iso (e : K ≅ L) :
+    derivedTorsionDivisor K = derivedTorsionDivisor L :=
+  homologyEulerSum_eq_of_iso (P := ⊤) (fun i _ ↦ torsionDivisorOrZero_eq_of_iso i) e
+    ((homologyIn_iff K).mpr fun _ ↦ trivial)
+
+@[simp] theorem derivedTorsionDivisor_shift_one (K : DerivedCategory X.Modules) :
     derivedTorsionDivisor (K⟦(1 : ℤ)⟧) = -derivedTorsionDivisor K :=
-  homologyEulerSum_shift_one isAdditiveOn_torsionDivisorOrZero.eq_of_iso hK
+  homologyEulerSum_shift_one (P := ⊤) (fun i _ ↦ torsionDivisorOrZero_eq_of_iso i)
+    ((homologyIn_iff K).mpr fun _ ↦ trivial)
 
 theorem derivedTorsionDivisor_singleFunctor (i : ℤ) {M : X.Modules} [M.IsQuasicoherent]
     [M.IsFiniteType] (hM : genericPoint X ∉ M.stalkSupport) :
@@ -118,10 +137,14 @@ variable {X : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
 def derivedTorsionClass (K : DerivedCategory X.Modules) : Additive (LineBundleClass X) :=
   weilToLineBundleClassHom X (derivedTorsionDivisor K)
 
+/-- The derived class is the image of the alternating Weil divisor. -/
+theorem derivedTorsionClass_def (K : DerivedCategory X.Modules) :
+    derivedTorsionClass K = weilToLineBundleClassHom X (derivedTorsionDivisor K) := by rfl
+
 theorem derivedTorsionClass_eq_of_iso {L : DerivedCategory X.Modules}
-    (e : K ≅ L) (hK : homologyIn (coherentTorsion X) K) :
+    (e : K ≅ L) :
     derivedTorsionClass K = derivedTorsionClass L :=
-  congrArg (weilToLineBundleClassHom X) (derivedTorsionDivisor_eq_of_iso e hK)
+  congrArg (weilToLineBundleClassHom X) (derivedTorsionDivisor_eq_of_iso e)
 
 theorem derivedTorsionClass_singleFunctor (i : ℤ) {M : X.Modules} [M.IsQuasicoherent]
     [M.IsFiniteType] (hM : genericPoint X ∉ M.stalkSupport) :

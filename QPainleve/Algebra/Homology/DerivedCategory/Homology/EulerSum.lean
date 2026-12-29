@@ -37,6 +37,10 @@ is zero if the nonzero summands are not finitely supported. -/
 def homologyEulerSum (v : C → G) (K : DerivedCategory C) : G :=
   ∑ᶠ i : ℤ, (i.negOnePow : ℤ) • v ((homologyFunctor C i).obj K)
 
+/-- Expand the alternating sum over all cohomological degrees. -/
+theorem homologyEulerSum_def (v : C → G) (K : DerivedCategory C) :
+    homologyEulerSum v K = ∑ᶠ i : ℤ, (i.negOnePow : ℤ) • v ((homologyFunctor C i).obj K) := by rfl
+
 variable {v : C → G} (hz : ∀ {M}, IsZero M → v M = 0)
 
 section

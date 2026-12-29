@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived
 public import QPainleve.Algebra.Homology.DerivedCategory.Intermediate
-public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.DerivedWeight
+public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Weight
 public import QPainleve.ToricQConnection.PointSheaf.WeightedEuler
 
 /-!
@@ -50,6 +50,13 @@ def passesEulerTest (K : v.heart.FullSubcategory) : Prop :=
   ∀ ⦃A : v.heart.FullSubcategory⦄ (i : A ⟶ K), Mono i →
     r A.obj.obj ∈ Set.Ioo 0 d → χ A.obj.obj ≤ 0
 
+omit [D.HasInducedTStructure t] in
+/-- Express the Euler test in terms of monomorphisms in the heart. -/
+theorem passesEulerTest_iff (K : v.heart.FullSubcategory) :
+    passesEulerTest k H d K ↔
+      ∀ ⦃A : v.heart.FullSubcategory⦄ (i : A ⟶ K), Mono i →
+        r A.obj.obj ∈ Set.Ioo 0 d → χ A.obj.obj ≤ 0 := by rfl
+
 variable {H d} (hX : topologicalKrullDim X = 2) [X.IsProjectiveOver k]
     (hH : H.IsNef k (X ↘ Spec (.of k)))
     (h : v.IsIntermediate (D.tStructure t) 0)
@@ -69,7 +76,7 @@ theorem passesEulerTest_of_isGE_zero [K.obj.obj.IsGE 0] :
   have hA := hD A
   obtain ⟨_, _, hM⟩ := coherentTorsion_iff.mp ((homologyIn_iff _).mp hA 0)
   let e := isoSingleFunctorHomology A.obj.obj 0
-  rw [derivedWeightedEulerChar_eq_of_iso k H d e hA,
+  rw [derivedWeightedEulerChar_eq_of_iso k H d e,
     derivedWeightedEulerChar_singleFunctor_zero k H d hM] at hw
   rw [derivedLengthEulerChar_eq_of_iso k e]
   simpa using lengthEulerChar_nonpos_of_weightedEulerChar_lt k _ hM hX hH (hw.1.trans hw.2) hw.2
@@ -80,7 +87,9 @@ truncation has positive weight if nonzero and the upper truncation has
 nonnegative weight, with the Euler and effectivity conditions at weight zero.
 Then the complex is a graph line exactly when its class vanishes, its Euler
 characteristic is one, and it passes the test on subobjects in the heart. -/
-theorem derivedGraphLineProperty_iff_passesEulerTest (hd : 0 < d)
+theorem
+    derivedGraphLineProperty_iff_torsionClass_eq_zero_and_lengthEulerChar_eq_one_and_passesEulerTest
+    (hd : 0 < d)
     (hl : let L := (h.truncation.obj K).X₁.obj.obj
           ¬IsZero L → 0 < r L)
     (hu : 0 ≤ derivedWeightedEulerChar k H d (h.truncation.obj K).X₃.obj.obj)
@@ -97,21 +106,19 @@ theorem derivedGraphLineProperty_iff_passesEulerTest (hd : 0 < d)
   obtain ⟨eL⟩ := h.nonempty_iso_truncation_X₁_singleFunctor K
   obtain ⟨eU⟩ := h.nonempty_iso_truncation_X₃_singleFunctor K
   rw [zero_sub] at eL
-  have hL := hD (h.truncation.obj K).X₁
-  have hU := hD (h.truncation.obj K).X₃
-  have hrL := (derivedWeightedEulerChar_eq_of_iso k H d eL hL).trans
-    (derivedWeightedEulerChar_singleFunctor_neg_one k H d hX.le hF)
-  have hrU := (derivedWeightedEulerChar_eq_of_iso k H d eU hU).trans
+  have hrL := (derivedWeightedEulerChar_eq_of_iso k H d eL).trans
+    (derivedWeightedEulerChar_singleFunctor k H d hX.le (-1) hF)
+  rw [show ((-1 : ℤ).negOnePow : ℤ) = -1 by decide, neg_one_smul] at hrL
+  have hrU := (derivedWeightedEulerChar_eq_of_iso k H d eU).trans
     (derivedWeightedEulerChar_singleFunctor_zero k H d hM)
   rw [hrU] at hu hs
-  rw [derivedLengthEulerChar_eq_of_iso k eU, derivedTorsionClass_eq_of_iso eU hU,
+  rw [derivedLengthEulerChar_eq_of_iso k eU, derivedTorsionClass_eq_of_iso eU,
     derivedTorsionClass_singleFunctor 0 hM] at hs
   simp only [derivedLengthEulerChar_singleFunctor, Int.negOnePow_zero, Units.val_one,
     one_smul] at hs
   have he := isZero_and_graphLineProperty_iff k _ hM hX hH hF hd (fun hn ↦ by
     have hz : ¬IsZero (h.truncation.obj K).X₁.obj.obj := fun hz ↦ hn
-      ((homologyFunctor X.Modules (-1)).map_isZero (hz.of_iso eL.symm)
-        |>.of_iso ((singleFunctorCompHomologyFunctorIso X.Modules (-1)).app _).symm)
+      (IsZero.of_full_of_faithful_of_isZero (singleFunctor X.Modules (-1)) _ (hz.of_iso eL.symm))
     exact neg_pos.mp (hrL ▸ hl hz)) hu hs
   rw [Scheme.Hom.derivedGraphLineProperty_iff, and_iff_right hle,
     derivedTorsionClass_eq_sub hM hF, sub_eq_zero, derivedLengthEulerChar_eq_sub k K.obj.obj]

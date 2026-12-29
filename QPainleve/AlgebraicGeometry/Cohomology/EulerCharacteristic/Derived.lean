@@ -42,6 +42,10 @@ For infinitely many nonzero terms the `finsum` convention gives zero. -/
 def derivedLengthEulerChar (K : DerivedCategory X.Modules) : ℤ :=
   homologyEulerSum (lengthEulerChar R) K
 
+/-- Compute the derived Euler characteristic from the sheaf invariant. -/
+theorem derivedLengthEulerChar_def (K : DerivedCategory X.Modules) :
+    derivedLengthEulerChar R K = homologyEulerSum (lengthEulerChar R) K := by rfl
+
 theorem derivedLengthEulerChar_eq_of_iso (e : K ≅ L) :
     derivedLengthEulerChar R K = derivedLengthEulerChar R L :=
   homologyEulerSum_eq_of_iso (P := ⊤) (fun i _ ↦ lengthEulerChar_congr R i) e

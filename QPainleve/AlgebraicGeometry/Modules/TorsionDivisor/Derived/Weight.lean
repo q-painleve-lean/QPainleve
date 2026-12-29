@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Derived
-public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived
+public import QPainleve.AlgebraicGeometry.Modules.CoherentTorsion.Derived
+public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Basic
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.WeightedEuler
 
 /-!
@@ -26,14 +27,7 @@ open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-open TauCeti.AlgebraicGeometry.Chow TauCeti.AlgebraicGeometry.Coherent
-
-theorem mem_DCohBounded_of_homologyIn_coherentTorsion {X : Scheme.{u}} [IrreducibleSpace X]
-    [HasDerivedCategory.{w} X.Modules] {K : DerivedCategory X.Modules}
-    (hK : homologyIn (coherentTorsion X) K) (hb : TStructure.t.bounded K) :
-    DCohBounded X K := by
-  refine DCohBounded.mem_iff.mpr ⟨DCoh.mem_iff.mpr fun i ↦ ?_, hb⟩
-  exact coherentTorsion_le_isFinitePresentation X _ ((homologyIn_iff K).mp hK i)
+open TauCeti.AlgebraicGeometry.Chow
 
 variable {X : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
     [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
@@ -45,11 +39,16 @@ evaluated on the alternating classes of a bounded torsion complex. -/
 def derivedWeightedEulerChar (K : DerivedCategory X.Modules) : ℤ :=
   classIntersectionNumber k X H (derivedTorsionClass K).toMul + d * derivedLengthEulerChar k K
 
-theorem derivedWeightedEulerChar_eq_of_iso {L : DerivedCategory X.Modules} (e : K ≅ L)
-    (hK : homologyIn (coherentTorsion X) K) :
+/-- Separate the intersection and Euler terms of the derived weight. -/
+theorem derivedWeightedEulerChar_def (K : DerivedCategory X.Modules) :
+    derivedWeightedEulerChar k H d K =
+      classIntersectionNumber k X H (derivedTorsionClass K).toMul +
+        d * derivedLengthEulerChar k K := by rfl
+
+theorem derivedWeightedEulerChar_eq_of_iso {L : DerivedCategory X.Modules} (e : K ≅ L) :
     derivedWeightedEulerChar k H d K = derivedWeightedEulerChar k H d L := by
   rw [derivedWeightedEulerChar, derivedWeightedEulerChar,
-    derivedTorsionClass_eq_of_iso e hK, derivedLengthEulerChar_eq_of_iso k e]
+    derivedTorsionClass_eq_of_iso e, derivedLengthEulerChar_eq_of_iso k e]
 
 theorem derivedWeightedEulerChar_eq_of_derivedTorsionClass_eq_zero
     (h : derivedTorsionClass K = 0) :
@@ -79,11 +78,13 @@ theorem derivedWeightedEulerChar_of_distTriang {T : Triangle (DerivedCategory X.
   abel
 
 include hX in
-theorem derivedWeightedEulerChar_singleFunctor_neg_one {M : X.Modules}
+/-- A sheaf in degree `i` contributes its weight with the cohomological sign. -/
+theorem derivedWeightedEulerChar_singleFunctor (i : ℤ) {M : X.Modules}
     [M.IsQuasicoherent] [M.IsFiniteType] (hM : genericPoint X ∉ M.stalkSupport) :
-    derivedWeightedEulerChar k H d ((singleFunctor X.Modules (-1)).obj M) =
-      -weightedEulerChar k H d M hM := by
-  simp [derivedWeightedEulerChar, derivedTorsionClass_singleFunctor (-1) hM, weightedEulerChar_def,
-    classIntersectionNumber_inv_right k hX, add_comm]
+    derivedWeightedEulerChar k H d ((singleFunctor X.Modules i).obj M) =
+      (i.negOnePow : ℤ) • weightedEulerChar k H d M hM := by
+  rw [derivedWeightedEulerChar, derivedTorsionClass_singleFunctor i hM, toMul_zsmul,
+    classIntersectionNumber_zpow_right k hX, derivedLengthEulerChar_singleFunctor,
+    weightedEulerChar_def, zsmul_eq_mul, zsmul_eq_mul, Int.cast_id, mul_add, mul_left_comm d]
 
 end AlgebraicGeometry.Scheme.Modules
