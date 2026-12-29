@@ -25,21 +25,8 @@ namespace TauCeti.AlgebraicGeometry.projectiveLine
 
 variable {A : Type u} [CommRing A]
 
-local notation "P" => projectiveLine A
 local notation "L" => twistingLineBundleOne A
 local notation "𝒪" => 𝟙_ (Scheme.Modules (projectiveLine A))
-
-/-- Writing a presentation in bases of its two terms produces a matrix of
-linear forms, with one column for each relation and one row for each generator. -/
-theorem _root_.CategoryTheory.ShortComplex.ShortExact.exists_shortExact_linearMatrix_of_iso
-    {S : ShortComplex (P).Modules} (hS : S.ShortExact)
-    {I J : Type} [Finite I] [Finite J]
-    (a : S.X₁ ≅ ⨁ fun _ : I ↦ (L).dual.obj) (b : S.X₂ ≅ ⨁ fun _ : J ↦ 𝒪) :
-    ∃ B : Matrix J I (Fin 2 → A), ∃ h : linearMatrixEquiv A I J B ≫ b.inv ≫ S.g = 0,
-      (ShortComplex.mk _ _ h).ShortExact := by
-  obtain ⟨B, hB⟩ := (linearMatrixEquiv A I J).surjective (a.inv ≫ S.f ≫ b.hom)
-  refine ⟨B, by rw [hB]; simp, ShortComplex.shortExact_of_iso ?_ hS⟩
-  exact ShortComplex.isoMk a b (Iso.refl _) (by simp [hB]) (by simp)
 
 variable (R : Type u) [CommRing R]
 

@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Spli
 import QPainleve.AlgebraicGeometry.Cohomology.Free
 import QPainleve.AlgebraicGeometry.Cohomology.LongExactSequence
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.MaximalTwist
 
 /-! # Evaluation sequences on the projective line over a field -/
 
@@ -39,11 +40,7 @@ theorem exists_iso_tensor_one_free_of_subsingleton_cohomology
     ⟨M ⊗ 𝒪(1), (isFiniteLocallyFree P).prop_tensor hM
       ((P).isInvertible_le_isFiniteLocallyFree _ L.property)⟩
   obtain ⟨n, hn⟩ := E.exists_isConstantRank
-  let a : 𝒪(1) ⊗ 𝒪(-1) ≅ 𝟙_ (P).Modules :=
-    Proj.twistingSheaf.tensorObjIso (coord k) (coord_mem k)
-      (iSup_basicOpen_coord_eq_top k) 1 (-1) ≪≫
-      eqToIso (congrArg (Proj.twistingSheaf 𝒜) (add_neg_cancel (1 : ℤ))) ≪≫
-      (Proj.unitIsoTwistingSheafZero 𝒜).symm
+  let a := twistingSheafTensorNegIso k 1
   let e : (M ⊗ 𝒪(1)) ⊗ 𝒪(-1) ≅ M := (α_ M _ _) ≪≫ (tensorLeft M).mapIso a ≪≫ ρ_ M
   have h := nonempty_iso_free_iff (k := k) (n := n) ⟨E, hn⟩
   rw [FiniteLocallyFreeSheaf.FixedRank.free_obj, FiniteLocallyFreeSheaf.free_obj] at h

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
+import TauCeti.AlgebraicGeometry.Modules.Pullback.Factorization
 import TauCeti.AlgebraicGeometry.VectorBundle.Free.Basic
 
 /-! # Local trivializations as finite sums of the unit -/
@@ -32,9 +33,8 @@ theorem exists_mem_forall_pullback_iso_biproduct_unit {X : Scheme.{u}}
   let q := IsOpenImmersion.lift U.ι g hr
   have hq : q ≫ U.ι = g := IsOpenImmersion.lift_fac _ _ _
   let a : (pullback g).obj M ≅ SheafOfModules.free I :=
-    (pullbackCongr hq).symm.app M ≪≫ ((pullbackComp q U.ι).app M).symm ≪≫
-      (pullback q).mapIso (((restrictFunctorIsoPullback U.ι).app M).symm ≪≫ e) ≪≫
-      SheafOfModules.pullbackObjFreeIso q.toRingCatSheafHom I
+    pullbackObjIsoOfEqComp hq.symm (((restrictFunctorIsoPullback U.ι).app M).symm ≪≫ e)
+      (SheafOfModules.pullbackObjFreeIso q.toRingCatSheafHom I)
   let b := biproduct.uniqueUpToIso _ (FiniteLocallyFreeSheaf.isBilimitFreeBicone Y I)
   change (FiniteLocallyFreeSheaf.free Y I).obj ≅ _ at b
   rw [FiniteLocallyFreeSheaf.free_obj] at b

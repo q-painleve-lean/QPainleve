@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalSections
 
@@ -109,5 +110,18 @@ theorem ι_linearMatrixEquiv_π (A : Matrix J I (Fin 2 → R)) (i : I) (j : J) :
     (f : (⨁ fun _ : I ↦ (L).dual.obj) ⟶ ⨁ fun _ : J ↦ 𝒪) (j : J) (i : I) :
     (linearMatrixEquiv R I J).symm f j i =
       (linearFormEquiv R).symm (biproduct.components f i j) := (rfl)
+
+variable {R I J}
+
+/-- Writing a presentation in bases of its two terms produces a matrix of
+linear forms, with one column for each relation and one row for each generator. -/
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.exists_shortExact_linearMatrix_of_iso
+    {S : ShortComplex (projectiveLine R).Modules} (hS : S.ShortExact)
+    (a : S.X₁ ≅ ⨁ fun _ : I ↦ (L).dual.obj) (b : S.X₂ ≅ ⨁ fun _ : J ↦ 𝒪) :
+    ∃ B : Matrix J I (Fin 2 → R), ∃ h : linearMatrixEquiv R I J B ≫ b.inv ≫ S.g = 0,
+      (ShortComplex.mk _ _ h).ShortExact := by
+  obtain ⟨B, hB⟩ := (linearMatrixEquiv R I J).surjective (a.inv ≫ S.f ≫ b.hom)
+  refine ⟨B, by rw [hB]; simp, ShortComplex.shortExact_of_iso ?_ hS⟩
+  exact ShortComplex.isoMk a b (Iso.refl _) (by simp [hB]) (by simp)
 
 end TauCeti.AlgebraicGeometry.projectiveLine

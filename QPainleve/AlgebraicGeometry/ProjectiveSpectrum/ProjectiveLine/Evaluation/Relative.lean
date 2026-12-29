@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.Fiber.ProjectiveLine
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Evaluation.Kernel
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Evaluation.Relation
+import TauCeti.AlgebraicGeometry.Modules.Pullback.Factorization
 
 /-! # Evaluation on families of projective lines -/
 
@@ -87,8 +88,8 @@ theorem exists_iso_free_fiber_kernel_counit_tensor (s : S) :
     asIso (Functor.OplaxMonoidal.δ (pullback i) _ _) ≪≫
       (tensorLeft ((pullback i).obj (kernel ε))).mapIso a ≪≫ b
   have hi : e.inv ≫ i = f.fiberι s := e.inv_hom_id_assoc _
-  exact ⟨n, ⟨(pullbackCongr hi).symm.app _ ≪≫ ((pullbackComp e.inv i).app _).symm ≪≫
-    (pullback e.inv).mapIso c ≪≫ SheafOfModules.pullbackObjFreeIso e.inv.toRingCatSheafHom _⟩⟩
+  exact ⟨n, ⟨pullbackObjIsoOfEqComp hi.symm c
+    (SheafOfModules.pullbackObjFreeIso e.inv.toRingCatSheafHom _)⟩⟩
 
 local notation "V(" M ")" => Functor.obj (pushforward f) M
 

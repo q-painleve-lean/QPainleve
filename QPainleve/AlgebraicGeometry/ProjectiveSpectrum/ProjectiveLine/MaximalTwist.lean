@@ -74,12 +74,16 @@ section CommRing
 
 variable [CommRing k]
 
+/-- Opposite twists on the projective line tensor to the structure sheaf. -/
+noncomputable def twistingSheafTensorNegIso (a : ℤ) : 𝒪(a) ⊗ 𝒪(-a) ≅ 𝟙_ (P).Modules :=
+  tensorIso a (-a) ≪≫ eqToIso (by rw [add_neg_cancel]) ≪≫ (Proj.unitIsoTwistingSheafZero 𝒜).symm
+
 /-- A higher-degree twist has only the zero morphism to a lower-degree twist. -/
 theorem hom_twistingSheaf_eq_zero_of_lt {a b : ℤ} (h : b < a)
     (f : 𝒪(a) ⟶ 𝒪(b)) : f = 0 := by
   let F := tensorRight (𝒪(-a))
   let e : (𝒪(a) ⊗ 𝒪(-a)) ≅ 𝟙_ (P).Modules :=
-    tensorIso a (-a) ≪≫ eqToIso (by rw [add_neg_cancel]) ≪≫ (Proj.unitIsoTwistingSheafZero 𝒜).symm
+    twistingSheafTensorNegIso k a
   have hzero : Subsingleton (Scheme.Modules.Cohomology (𝒪(b + -a)) 0) :=
     SymmetricAlgebra.subsingleton_cohomology_zero_twistingSheaf_of_neg
       (by omega) (Pi.basisFun k (Fin 2))
@@ -212,7 +216,7 @@ theorem pullback_twisting_hom_ne_zero_of_maximal (E : FiniteLocallyFreeSheaf P)
     (Scheme.Modules.pullback ((P).fromSpecResidueField p)).map f ≠ 0 := by
   let F := tensorRight (𝒪(-a))
   let e : F.obj (𝒪(a)) ≅ 𝟙_ (P).Modules :=
-    tensorIso a (-a) ≪≫ eqToIso (by rw [add_neg_cancel]) ≪≫ (Proj.unitIsoTwistingSheafZero 𝒜).symm
+    twistingSheafTensorNegIso k a
   let s : 𝟙_ (P).Modules ⟶ F.obj E.obj := e.inv ≫ F.map f
   have hs : s ≠ 0 := fun h ↦ hf ((Functor.map_eq_zero_iff F).mp
     ((comp_eq_zero_iff_of_epi e.inv).mp h))
