@@ -147,6 +147,35 @@ transformation from the total family into `G`. -/
       (η.naturality (lift f.as.unop X.base).op.toLoc).inv.toNatTrans.app X.fiber := by
   exact descIso_inv_app η f.as.unop X
 
+/-- Restricting the assembled transformation along the inclusion of the slice
+recovers the original transformation, compatibly with all base changes. -/
+def ιStrongTransCompDescIso :
+    ιStrongTrans F ≫ (Over.forget S).op.toPseudofunctor.whiskerLeft (desc η) ≅ η :=
+  StrongTrans.isoMk (fun i ↦ Cat.Hom.isoMk (@ιCompDescFunctorIso _ _ S F i.as.unop.left
+    _ (G.obj (.mk (op i.as.unop.left))).str
+    (fun a ↦ (η.app (.mk (op (Over.mk a)))).toFunctor) i.as.unop.hom)) (by
+      intro i j f
+      ext x
+      simp only [Cat.Hom₂.comp_app, Cat.whiskerLeft_app, Cat.whiskerRight_app,
+        StrongTrans.comp_naturality_hom_app]
+      erw [ιCompDescFunctorIso_hom_app, ιCompDescFunctorIso_hom_app, Functor.map_id,
+        Category.id_comp, Category.comp_id]
+      exact (descApp_map_ιNatIso_hom_app η f.as.unop x).symm)
+
+@[simp] theorem ιStrongTransCompDescIso_hom_app (i : LocallyDiscrete (Over S)ᵒᵖ) (x : F.obj i) :
+    ((ιStrongTransCompDescIso η).hom.as.app i).toNatTrans.app x =
+      𝟙 ((η.app i).toFunctor.obj x) := by
+  unfold ιStrongTransCompDescIso
+  erw [StrongTrans.isoMk_hom_as_app _ _, ιCompDescFunctorIso_hom_app]
+  rfl
+
+@[simp] theorem ιStrongTransCompDescIso_inv_app (i : LocallyDiscrete (Over S)ᵒᵖ) (x : F.obj i) :
+    ((ιStrongTransCompDescIso η).inv.as.app i).toNatTrans.app x =
+      𝟙 ((η.app i).toFunctor.obj x) := by
+  unfold ιStrongTransCompDescIso
+  erw [StrongTrans.isoMk_inv_as_app _ _, ιCompDescFunctorIso_inv_app]
+  rfl
+
 instance faithful_desc_app (i : LocallyDiscrete Cᵒᵖ)
     [h : ∀ a : i.as.unop ⟶ S, (η.app (.mk (op (Over.mk a)))).toFunctor.Faithful] :
     ((desc η).app i).toFunctor.Faithful := by
