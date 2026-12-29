@@ -122,13 +122,16 @@ variable [AddCommGroup M] [Module R M] [AddCommMonoid N] [Module R N]
 /-- Injectivity on iterate colimits means that some power of `T` kills each kernel element. -/
 theorem map_injective_iff_ker :
     Function.Injective (map T S f hf) ↔ ∀ x, f x = 0 → ∃ k : ℕ, (T ^ k) x = 0 := by
-  rw [map_injective_iff]
+  rw [injective_iff_map_eq_zero]
   constructor
   · intro h x hx
-    simpa using h x 0 (hx.trans (map_zero f).symm)
-  · intro h x y hxy
-    obtain ⟨k, hk⟩ := h (x - y) (by
-      rw [sub_eq_add_neg, map_add, hxy, ← map_add, add_neg_cancel, map_zero])
-    exact ⟨k, by rwa [map_sub, sub_eq_zero] at hk⟩
+    exact mk_eq_zero_iff.mp (h (mk T 0 x) (by rw [map_mk, hx, map_zero]))
+  · intro h z hz
+    obtain ⟨n, x, rfl⟩ := exists_eq_mk z
+    rw [map_mk, mk_eq_zero_iff] at hz
+    obtain ⟨k, hk⟩ := hz
+    rw [Module.End.pow_apply_of_comp_eq hf.symm k x] at hk
+    obtain ⟨m, hm⟩ := h _ hk
+    exact mk_eq_zero_iff.mpr ⟨m + k, by rw [pow_add]; exact hm⟩
 
 end Module.End.IterateColimit

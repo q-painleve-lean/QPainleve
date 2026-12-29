@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Colimit.Module.Iterate
 public import Mathlib.Algebra.Module.LocalizedModule.Away
+import TauCeti.LinearAlgebra.End.Basic
 
 /-!
 # Recognizing localization over a parameter algebra
@@ -39,7 +40,7 @@ theorem iff_bijective_and_map_bijective
     exact iff_of_eq (congrArg Function.Bijective (funext fun y ↦
       (Module.algebraMap_end_apply A A N s y).trans (hS y).symm))
   rw [← hu, Function.Bijective, map_injective_iff, map_surjective_iff]
-  simp only [FunLike.coe_pow_eq_iterate, funext hT, funext hS, smul_iterate_apply, he,
+  simp only [Module.End.pow_apply_eq_pow_smul T hT, Module.End.pow_apply_eq_pow_smul S hS, he,
     LinearMap.mem_range]
   constructor
   · intro h
