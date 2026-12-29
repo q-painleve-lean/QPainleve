@@ -44,23 +44,4 @@ theorem Functor.map_eqToHom_comp_of_eq {C B : Type*} [Category* C] [Category* B]
   subst x y a b
   simp [hu, hv]
 
-/-- Both components of an isomorphism transported along endpoint equalities. -/
-theorem Iso.hom_inv_of_eqToIso_trans {C : Type*} [Category* C] {x y x' y' : C}
-    {e : x ≅ y} {d : x' ≅ y'} {hx : x = x'} {hy : y' = y}
-    (he : e = eqToIso hx ≪≫ d ≪≫ eqToIso hy) :
-    e.hom = eqToHom hx ≫ d.hom ≫ eqToHom hy ∧
-    e.inv = eqToHom hy.symm ≫ d.inv ≫ eqToHom hx.symm := by
-  subst e
-  exact ⟨rfl, Category.assoc _ _ _⟩
-
-/-- Transport a composite with a natural transformation along equalities at both ends. -/
-theorem NatTrans.app_comp_eqToHom_of_eq {C D : Type*} [Category* C] [Category* D]
-    {F G : C ⥤ D} (α : G ⟶ F) {x y : C} (p : x = y) {a b d : D}
-    (q : a = d) (r : b = d) (f : F.obj x ⟶ b) (g : F.obj y ⟶ a)
-    (hf : f = eqToHom (congrArg F.obj p) ≫ g ≫ eqToHom (q.trans r.symm)) :
-    α.app x ≫ f ≫ eqToHom r =
-      eqToHom (congrArg G.obj p) ≫ α.app y ≫ g ≫ eqToHom q := by
-  subst y b a
-  simp [hf]
-
 end CategoryTheory

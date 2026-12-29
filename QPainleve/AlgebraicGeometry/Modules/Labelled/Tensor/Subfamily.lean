@@ -132,7 +132,8 @@ private theorem tensorLines_naturality_app {i j : LocallyDiscrete Jᵒᵖ} (f : 
         Functor.LaxMonoidal.μ (pullback (X.map f)) M.1.obj.W.X M.2.of.obj ≫
         eqToHom (congrArg (fun m ↦ (pullback (X.map f)).obj m.W.X)
           (tensorLines_app_obj_obj P h j M).symm) := by
-  have H := (Iso.hom_inv_of_eqToIso_trans (tensorLines_naturality_app P h f.op.toLoc M)).1
+  have H := congrArg Iso.hom (tensorLines_naturality_app P h f.op.toLoc M)
+  dsimp only [Iso.trans, eqToIso] at H
   let V := Mod.Labelled.forget (I := I) (G := G) ⋙ Mod.forget (algebraAt A i).X
   have hc := V.map_eqToHom_comp_of_eq
     (A.labelledTensorAction_naturality_hom_app I G (linesOn X) f.op.toLoc (M.1.obj, M.2))
@@ -148,11 +149,12 @@ private theorem tensorLines_naturality_app {i j : LocallyDiscrete Jᵒᵖ} (f : 
         Functor.OplaxMonoidal.δ (pullback (X.map f)) M.1.obj.W.X M.2.of.obj ≫
         eqToHom (congrArg (fun m ↦ m.W.X)
         (tensorLines_app_obj_obj P h i (((D).map f.op.toLoc).toFunctor.obj M)).symm) := by
-  have H := (Iso.hom_inv_of_eqToIso_trans (tensorLines_naturality_app P h f.op.toLoc M)).2
+  have H := congrArg Iso.inv (tensorLines_naturality_app P h f.op.toLoc M)
+  dsimp only [Iso.trans, eqToIso] at H
   let V := Mod.Labelled.forget (I := I) (G := G) ⋙ Mod.forget (algebraAt A i).X
   have hc := V.map_eqToHom_comp_of_eq
     (A.labelledTensorAction_naturality_inv_app I G (linesOn X) f.op.toLoc (M.1.obj, M.2))
     (A.labelledTensorIso_inv_iso_hom_hom I G (linesOn X) f.op.toLoc (M.1.obj, M.2))
-  exact V.map_eqToHom_comp_of_eq H hc
+  exact V.map_eqToHom_comp_of_eq (H.trans (Category.assoc _ _ _)) hc
 
 end CategoryTheory.Pseudofunctor.ObjectProperty

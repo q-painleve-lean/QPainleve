@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Diagram.LineFrame
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Subfamily
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Frame
 import QPainleve.CategoryTheory.Comma.StructuredArrow
-import QPainleve.CategoryTheory.EqToHom
 
 /-! # The relative frame equivalence for a line-valued window -/
 
@@ -117,12 +116,15 @@ then uses the given frame and identifies its target with the unit. -/
     ((V).obj M).hom =
       eqToHom (congrArg ((labelledPropertyAt P i).windowLine σ t (hw i)).obj
         (windowFrameFiberFunctor_obj_left P L σ t hw e i M)) ≫
-      (e i).inv.app M.fst ≫ M.iso.hom ≫ eqToHom (unitLine_app_obj X ⟨op i⟩ M.snd) :=
-  (e i).inv.app_comp_eqToHom_of_eq
-    (TauCeti.Stack.frames.fiberEquivalence_functor_obj_left.{max v w + 1, max v w}
-      L (unitLine X) ⟨op i⟩ M)
-    (unitLine_app_obj X ⟨op i⟩ M.snd) (unitLine_app_obj X ⟨op i⟩ default)
-    _ M.iso.hom (lineFrames.fiberEquivalence_functor_obj_hom L ⟨op i⟩ M)
+      (e i).inv.app M.fst ≫ M.iso.hom ≫ eqToHom (unitLine_app_obj X ⟨op i⟩ M.snd) := by
+  have h := lineFrames.fiberEquivalence_functor_obj_hom L ⟨op i⟩ M
+  have hu := (reassoc_of% h) (eqToHom (unitLine_app_obj X ⟨op i⟩ default))
+  erw [eqToHom_trans] at hu
+  have p := TauCeti.Stack.frames.fiberEquivalence_functor_obj_left.{max v w + 1, max v w}
+    L (unitLine X) ⟨op i⟩ M
+  exact (congrArg ((e i).inv.app _ ≫ ·) hu).trans
+    (eqToHom_naturality_assoc (e i).inv.app p
+      (M.iso.hom ≫ eqToHom (unitLine_app_obj X ⟨op i⟩ M.snd)))
 
 /-- Transporting a frame morphism preserves its underlying map. -/
 @[simp] theorem windowFrameFiberFunctor_map_left {M N : (lineFrames L).obj ⟨op i⟩}
