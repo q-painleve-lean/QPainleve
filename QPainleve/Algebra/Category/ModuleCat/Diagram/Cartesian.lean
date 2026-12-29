@@ -19,32 +19,30 @@ open CategoryTheory CategoryTheory.Limits LinearMap
 
 universe u
 
-namespace ModuleCat
+namespace CategoryTheory.CommSq
 
-variable {R : Type*} [Ring R] {J : Type*} [Category* J] {X Y : J ⥤ ModuleCat.{u} R}
-    (i : Y ⟶ X) [Mono i] {a b : J} (e : a ⟶ b)
-
-/-- A subdiagram is cartesian along an arrow precisely when the step at
-the source is the inverse image of the step at the target. -/
-theorem isPullback_iff_range_eq_comap :
-    IsPullback (Y.map e) (i.app a) (i.app b) (X.map e) ↔
-      range (i.app a).hom = (range (i.app b).hom).comap (X.map e).hom := by
+/-- A commutative square of modules with monic vertical maps is a pullback
+precisely when the left range is the inverse image of the right range. -/
+theorem isPullback_iff_range_eq_comap {R : Type*} [Ring R] {A B C D : ModuleCat.{u} R}
+    {f : A ⟶ B} {l : A ⟶ C} {r : B ⟶ D} {g : C ⟶ D} (sq : CommSq f l r g)
+    [Mono l] [Mono r] :
+    IsPullback f l r g ↔ range l.hom = (range r.hom).comap g.hom := by
   constructor
   · intro h
     exact SetLike.coe_injective (Types.range_snd_of_isPullback (h.map (forget (ModuleCat R))))
   · intro h
-    apply IsPullback.of_map (forget (ModuleCat R)) (i.naturality e)
+    apply IsPullback.of_map (forget (ModuleCat R)) sq.w
     refine (Types.isPullback_iff _ _ _ _).mpr ⟨?_, ?_, ?_⟩
-    · exact (CommSq.map (forget (ModuleCat R)) ⟨i.naturality e⟩).w
-    · exact fun _ _ hxy ↦ (mono_iff_injective (i.app a)).mp inferInstance hxy.2
+    · exact (CommSq.map (forget (ModuleCat R)) sq).w
+    · exact fun _ _ hxy ↦ (ModuleCat.mono_iff_injective l).mp inferInstance hxy.2
     · intro y x hy
-      have hx : x ∈ range (i.app a).hom := h.ge (show (X.map e).hom x ∈ range (i.app b).hom
+      have hx : x ∈ range l.hom := h.ge (show g.hom x ∈ range r.hom
         from ⟨y, hy⟩)
       obtain ⟨z, rfl⟩ := hx
-      refine ⟨z, (mono_iff_injective (i.app b)).mp inferInstance ?_, rfl⟩
-      exact (ConcreteCategory.congr_hom (i.naturality e) z).trans hy.symm
+      refine ⟨z, (ModuleCat.mono_iff_injective r).mp inferInstance ?_, rfl⟩
+      exact (ConcreteCategory.congr_hom sq.w z).trans hy.symm
 
-end ModuleCat
+end CategoryTheory.CommSq
 
 namespace CategoryTheory.NatTrans
 
@@ -62,7 +60,7 @@ theorem commonIsoLocus_edgeComparison_of_range_eq_comap
       (range (i.app (b j)).hom).comap (X.map (e j)).hom) :
     commonIsoLocus (edgeComparison e L) Y :=
   commonIsoLocus_edgeComparison_of_isPullback e L i hX fun j ↦
-    (ModuleCat.isPullback_iff_range_eq_comap i (e j)).mpr (h j)
+    (CommSq.mk (i.naturality (e j))).isPullback_iff_range_eq_comap.mpr (h j)
 
 /-- If the comparison functors also reflect the indicated pullbacks,
 the inverse image condition characterizes subdiagrams in the comparison locus. -/
@@ -73,7 +71,7 @@ theorem commonIsoLocus_edgeComparison_iff_range_eq_comap
       ∀ j, range (i.app (a j)).hom = (range (i.app (b j)).hom).comap (X.map (e j)).hom := by
   refine ⟨fun hY j ↦ ?_, commonIsoLocus_edgeComparison_of_range_eq_comap e L i hX⟩
   simp only [commonIsoLocus_iff, edgeComparison_app] at hX hY
-  apply (ModuleCat.isPullback_iff_range_eq_comap i (e j)).mp
+  apply (CommSq.mk (i.naturality (e j))).isPullback_iff_range_eq_comap.mp
   apply IsPullback.of_map (L j) (i.naturality (e j))
   exact IsPullback.of_horiz_isIso (CommSq.map (L j) ⟨i.naturality (e j)⟩)
 end CategoryTheory.NatTrans

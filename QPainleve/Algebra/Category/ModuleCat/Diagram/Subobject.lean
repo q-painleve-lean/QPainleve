@@ -54,7 +54,7 @@ theorem mem_iff_finite_gluingCokernel :
   rw [ObjectProperty.prop_inf_iff, and_iff_right
     (NatTrans.commonIsoLocus_edgeComparison_of_range_eq_comap r L i X.property.1 hr)]
   exact finiteDiagramDefects_iff_of_isPullback p e i X.property.2 fun k ↦
-    (ModuleCat.isPullback_iff_range_eq_comap i (e k)).mpr (he k)
+    (CommSq.mk (i.naturality (e k))).isPullback_iff_range_eq_comap.mpr (he k)
 
 variable (hc : Module.Finite R ((ι → Y.obj w₀) ⧸
     range (gluingDifference fun k ↦ (Y.map (p k)).hom)))
@@ -76,6 +76,11 @@ theorem exists_intersectionSubobject_iff :
       Module.Finite R ((ι → Y.obj w₀) ⧸ range (G Y)) :=
   (X.exists_subobject_iff i).trans (mem_iff_finite_gluingCokernel p e r L i he hr)
 
+/-- The lifted intersection has the prescribed ambient subobject. -/
+@[simp↓] theorem subobjectOrderHom_intersectionSubobject :
+    (P).ι.subobjectOrderHom X (intersectionSubobject p e r L i he hr hc) = Subobject.mk i := by
+  unfold intersectionSubobject
+  exact X.subobjectOrderHom_subobjectOfMono i _
 
 @[simp] theorem vertexSubobject_intersectionSubobject (k : J) :
     X.vertexSubobject k (intersectionSubobject p e r L i he hr hc) = Subobject.mk (i.app k) := by
@@ -94,6 +99,6 @@ theorem le_intersectionSubobject_iff
   apply ObjectProperty.le_mk_iff_vertexSubobject_le
   intro k
   obtain ⟨f, hf⟩ := h k
-  exact ⟨f, (ModuleCat.isPullback_iff_range_eq_comap i f).mpr hf⟩
+  exact ⟨f, (CommSq.mk (i.naturality f)).isPullback_iff_range_eq_comap.mpr hf⟩
 
 end CategoryTheory.Functor

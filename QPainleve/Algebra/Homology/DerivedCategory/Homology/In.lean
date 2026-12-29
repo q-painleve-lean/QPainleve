@@ -42,7 +42,8 @@ noncomputable instance instHeartHomologyIn
 
 variable {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory.{w} C]
 
-theorem homologyIn_inf (P Q : ObjectProperty C) :
+/-- Cohomology conditions distribute over intersections of object properties. -/
+theorem _root_.CategoryTheory.ObjectProperty.homologyIn_inf (P Q : ObjectProperty C) :
     homologyIn (P ⊓ Q) = homologyIn P ⊓ homologyIn Q := by
   ext X
   simp only [homologyIn_iff, ObjectProperty.prop_inf_iff, forall_and]
@@ -50,7 +51,7 @@ theorem homologyIn_inf (P Q : ObjectProperty C) :
 instance (P Q : ObjectProperty C) [P.IsClosedUnderIsomorphisms]
     [(homologyIn.{w} P).IsTriangulated]
     [(homologyIn Q).IsTriangulated] : (homologyIn (P ⊓ Q)).IsTriangulated := by
-  rw [homologyIn_inf]
+  rw [ObjectProperty.homologyIn_inf]
   infer_instance
 
 end DerivedCategory

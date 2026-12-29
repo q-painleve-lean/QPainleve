@@ -38,9 +38,8 @@ theorem homologyIn_finiteDiagramDefects_iff_isPerfect
       ObjectProperty.trW (IsPerfect R) ((Γ).mapDerivedCategory.app X) ∧
         ∀ i, ObjectProperty.trW (IsPerfect R) (((E) i).mapDerivedCategory.app X) := by
   rw [homologyIn_finiteDiagramDefects_iff p e X]
-  refine and_congr ?_ (forall_congr' fun i ↦ ?_) <;>
-    exact (trW_isPerfect_iff_trW_homologyIn_isFG_of_bounded _
-      (bounded_mapDerivedCategory _ X hX) (bounded_mapDerivedCategory _ X hX)).symm
+  simp only [trW_isPerfect_iff_of_bounded _ (bounded_mapDerivedCategory _ X hX)
+    (bounded_mapDerivedCategory _ X hX), trW_homologyIn_iff, ModuleCat.isoModSerre_isFG_iff]
 
 section Localization
 
@@ -65,7 +64,7 @@ theorem vertexBounded_inf_homologyIn_finiteDiagramDefects_iff [Finite J]
       t.bounded X ∧ (∀ l, IsIso ((τ l).mapDerivedCategory.app X)) ∧
         ObjectProperty.trW (IsPerfect R) ((Γ).mapDerivedCategory.app X) ∧
         ∀ i, ObjectProperty.trW (IsPerfect R) (((E) i).mapDerivedCategory.app X) := by
-  rw [vertexBounded_eq_bounded, homologyIn_inf, ObjectProperty.prop_inf_iff,
+  rw [vertexBounded_eq_bounded, ObjectProperty.homologyIn_inf, ObjectProperty.prop_inf_iff,
     ObjectProperty.prop_inf_iff]
   apply and_congr_right
   intro hX

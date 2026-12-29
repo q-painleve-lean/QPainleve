@@ -52,7 +52,7 @@ theorem finiteDiagramDefects_eq :
       NatTrans.commonIsoModSerre (fun _ : Unit ↦ Γ) (fun _ ↦ ModuleCat.isFG R) ⊓
         NatTrans.commonIsoModSerre (E) (fun _ ↦ ModuleCat.isFG R) := by rfl
 
-theorem finiteDiagramDefects_iff (X : J ⥤ ModuleCat.{u} R) :
+@[simp] theorem finiteDiagramDefects_iff (X : J ⥤ ModuleCat.{u} R) :
     finiteDiagramDefects p e X ↔
       (Module.Finite R (LinearMap.ker (G X)) ∧
         Module.Finite R ((ι → X.obj w₀) ⧸ LinearMap.range (G X))) ∧

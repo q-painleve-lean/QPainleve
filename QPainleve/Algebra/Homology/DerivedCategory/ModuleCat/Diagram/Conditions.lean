@@ -39,7 +39,7 @@ theorem homologyIn_finiteDiagramDefects_iff [HasDerivedCategory.{w'} (ModuleCat.
     homologyIn (finiteDiagramDefects p e) X ↔
       (homologyIn (ModuleCat.isFG R)).trW ((Γ).mapDerivedCategory.app X) ∧
       ∀ i, (homologyIn (ModuleCat.isFG R)).trW (((E) i).mapDerivedCategory.app X) := by
-  simp only [finiteDiagramDefects_eq, homologyIn_inf, ObjectProperty.prop_inf_iff]
+  simp only [finiteDiagramDefects_eq, ObjectProperty.homologyIn_inf, ObjectProperty.prop_inf_iff]
   rw [NatTrans.homologyIn_commonIsoModSerre_iff (fun _ : Unit ↦ Γ) (fun _ ↦ ModuleCat.isFG R) X,
     NatTrans.homologyIn_commonIsoModSerre_iff (E) (fun _ ↦ ModuleCat.isFG R) X, forall_const]
 

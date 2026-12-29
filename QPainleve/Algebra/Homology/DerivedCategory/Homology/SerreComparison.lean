@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.Comparison
 public import QPainleve.CategoryTheory.NatTrans.Serre
-public import QPainleve.Algebra.Homology.DerivedCategory.HomologySerreClass
+public import QPainleve.Algebra.Homology.DerivedCategory.Homology.SerreClass
 
 /-!
 # Exact comparisons modulo Serre classes
@@ -31,11 +31,14 @@ variable {C I : Type*} [Category* C] {D : I → Type*} [∀ i, Category* (D i)]
   [∀ i, Abelian (D i)] (P : ∀ i, ObjectProperty (D i)) [∀ i, (P i).IsSerreClass]
 
 variable [Abelian C] [HasDerivedCategory.{w} C]
-  [∀ i, (F i).Additive] [∀ i, PreservesFiniteLimits (F i)]
-  [∀ i, PreservesFiniteColimits (F i)] [∀ i, (G i).Additive]
+  [∀ i, PreservesFiniteLimits (F i)]
+  [∀ i, PreservesFiniteColimits (F i)]
   [∀ i, PreservesFiniteLimits (G i)] [∀ i, PreservesFiniteColimits (G i)]
 
+attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts in
 instance : (homologyIn.{w} (commonIsoModSerre τ P)).IsTriangulated := by
+  have := fun i ↦ (F i).additive_of_preservesBinaryBiproducts
+  have := fun i ↦ (G i).additive_of_preservesBinaryBiproducts
   let := fun i ↦ ObjectProperty.SerreClassLocalization.abelian (P i).isoModSerre.Q (P i)
   have := fun i ↦ ObjectProperty.SerreClassLocalization.preservesFiniteLimits
     (P i).isoModSerre.Q (P i)
@@ -43,6 +46,8 @@ instance : (homologyIn.{w} (commonIsoModSerre τ P)).IsTriangulated := by
     (P i).isoModSerre.Q (P i)
   rw [commonIsoModSerre_eq]
   infer_instance
+
+variable [∀ i, (F i).Additive] [∀ i, (G i).Additive]
 
 /-- The comparison cone has cohomology in the specified Serre class if
 and only if the comparison on each homology object is invertible modulo

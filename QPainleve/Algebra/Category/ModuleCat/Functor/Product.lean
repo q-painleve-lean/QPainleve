@@ -28,7 +28,9 @@ universe u
 variable {C : Type*} [Category* C] {R : Type*} [Ring R] {ι : Type u}
   (W V : C ⥤ ModuleCat.{u} R) (M : ι → C ⥤ ModuleCat.{u} R)
 
-namespace ModuleCat
+namespace CategoryTheory.Functor
+
+open ModuleCat
 
 /-- Pointwise binary product of module-valued functors. -/
 @[expose, simps obj]
@@ -38,6 +40,13 @@ def prodFunctor : C ⥤ ModuleCat.{u} R where
   map_id X := by rw [W.map_id, V.map_id]; rfl
   map_comp f g := by rw [W.map_comp, V.map_comp]; rfl
 
+@[simp] theorem prodFunctor_map_hom {X Y : C} (f : X ⟶ Y) :
+    ((W.prodFunctor V).map f).hom = (W.map f).hom.prodMap (V.map f).hom := rfl
+
+end CategoryTheory.Functor
+
+namespace ModuleCat
+
 /-- Pointwise product of a family of module-valued functors. -/
 @[expose, simps obj]
 def piFunctor : C ⥤ ModuleCat.{u} R where
@@ -46,9 +55,6 @@ def piFunctor : C ⥤ ModuleCat.{u} R where
   map_id X := by simp only [CategoryTheory.Functor.map_id]; rfl
   map_comp f g := by simp only [Functor.map_comp]; rfl
 
-@[simp] theorem prodFunctor_map_hom {X Y : C} (f : X ⟶ Y) :
-    ((prodFunctor W V).map f).hom = (W.map f).hom.prodMap (V.map f).hom := rfl
-
 @[simp] theorem piFunctor_map_hom {X Y : C} (f : X ⟶ Y) :
     ((piFunctor M).map f).hom = piMap fun i ↦ ((M i).map f).hom := rfl
 
@@ -56,10 +62,10 @@ section
 
 variable [Preadditive C] [W.Additive] [V.Additive] [∀ i, (M i).Additive]
 
-instance : (prodFunctor W V).Additive where
+instance : (W.prodFunctor V).Additive where
   map_add {X Y f g} := by
     apply hom_ext
-    rw [hom_add, prodFunctor_map_hom, W.map_add, V.map_add]
+    rw [hom_add, Functor.prodFunctor_map_hom, W.map_add, V.map_add]
     rfl
 
 instance : (piFunctor M).Additive where
@@ -75,10 +81,10 @@ section
 variable [HasZeroMorphisms C] [W.PreservesZeroMorphisms] [V.PreservesZeroMorphisms]
     [∀ i, (M i).PreservesZeroMorphisms]
 
-instance : (prodFunctor W V).PreservesZeroMorphisms where
+instance : (W.prodFunctor V).PreservesZeroMorphisms where
   map_zero X Y := by
     apply hom_ext
-    rw [prodFunctor_map_hom, W.map_zero, V.map_zero]
+    rw [Functor.prodFunctor_map_hom, W.map_zero, V.map_zero]
     rfl
 
 instance : (piFunctor M).PreservesZeroMorphisms where
@@ -87,9 +93,10 @@ instance : (piFunctor M).PreservesZeroMorphisms where
     simp only [piFunctor_map_hom, Functor.map_zero]
     rfl
 
-theorem exact_map_prodFunctor (S : ShortComplex C) (hW : (S.map W).Exact)
-    (hV : (S.map V).Exact) :
-    (S.map (prodFunctor W V)).Exact := by
+/-- Exactness under two functors implies exactness under their pointwise product. -/
+theorem _root_.CategoryTheory.Functor.exact_map_prodFunctor (S : ShortComplex C)
+    (hW : (S.map W).Exact) (hV : (S.map V).Exact) :
+    (S.map (W.prodFunctor V)).Exact := by
   apply (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mpr
   have eW : Function.Exact (W.map S.f).hom (W.map S.g).hom :=
     (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp hW
@@ -108,20 +115,26 @@ end
 
 section
 
-variable [Abelian C] [W.Additive] [V.Additive] [∀ i, (M i).Additive]
+variable [Abelian C]
+
+attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
+  preservesBinaryBiproducts_of_preservesBinaryCoproducts
 
 instance [PreservesFiniteLimits W] [PreservesFiniteLimits V] :
-    PreservesFiniteLimits (prodFunctor W V) := by
+    PreservesFiniteLimits (W.prodFunctor V) := by
+  have := W.additive_of_preservesBinaryBiproducts
+  have := V.additive_of_preservesBinaryBiproducts
   apply (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono _).mpr
   intro S h
   obtain ⟨hW, mW⟩ := W.preservesFiniteLimits_iff_forall_exact_map_and_mono.mp inferInstance S h
   obtain ⟨hV, mV⟩ := V.preservesFiniteLimits_iff_forall_exact_map_and_mono.mp inferInstance S h
   constructor
-  · exact exact_map_prodFunctor W V S hW hV
+  · exact W.exact_map_prodFunctor V S hW hV
   · exact (mono_iff_injective _).mpr
       (((mono_iff_injective _).mp mW).prodMap ((mono_iff_injective _).mp mV))
 
 instance [∀ i, PreservesFiniteLimits (M i)] : PreservesFiniteLimits (piFunctor M) := by
+  have := fun i ↦ (M i).additive_of_preservesBinaryBiproducts
   apply (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono _).mpr
   intro S h
   have H (i : ι) :=
@@ -132,17 +145,20 @@ instance [∀ i, PreservesFiniteLimits (M i)] : PreservesFiniteLimits (piFunctor
       (Function.Injective.piMap fun i ↦ (mono_iff_injective _).mp (H i).2)
 
 instance [PreservesFiniteColimits W] [PreservesFiniteColimits V] :
-    PreservesFiniteColimits (prodFunctor W V) := by
+    PreservesFiniteColimits (W.prodFunctor V) := by
+  have := W.additive_of_preservesBinaryBiproducts
+  have := V.additive_of_preservesBinaryBiproducts
   apply (Functor.preservesFiniteColimits_iff_forall_exact_map_and_epi _).mpr
   intro S h
   obtain ⟨hW, mW⟩ := W.preservesFiniteColimits_iff_forall_exact_map_and_epi.mp inferInstance S h
   obtain ⟨hV, mV⟩ := V.preservesFiniteColimits_iff_forall_exact_map_and_epi.mp inferInstance S h
   constructor
-  · exact exact_map_prodFunctor W V S hW hV
+  · exact W.exact_map_prodFunctor V S hW hV
   · exact (epi_iff_surjective _).mpr
       (((epi_iff_surjective _).mp mW).prodMap ((epi_iff_surjective _).mp mV))
 
 instance [∀ i, PreservesFiniteColimits (M i)] : PreservesFiniteColimits (piFunctor M) := by
+  have := fun i ↦ (M i).additive_of_preservesBinaryBiproducts
   apply (Functor.preservesFiniteColimits_iff_forall_exact_map_and_epi _).mpr
   intro S h
   have H (i : ι) :=
@@ -163,7 +179,7 @@ variable {W M}
 /-- The difference between the common value and each local restriction, naturally in the
 object being evaluated. -/
 def gluingDifference (p : ∀ i, M i ⟶ W) :
-    ModuleCat.prodFunctor W (ModuleCat.piFunctor M) ⟶ ModuleCat.piFunctor (fun _ : ι ↦ W) where
+    W.prodFunctor (ModuleCat.piFunctor M) ⟶ ModuleCat.piFunctor (fun _ : ι ↦ W) where
   app X := ModuleCat.ofHom (LinearMap.gluingDifference fun i ↦ ((p i).app X).hom)
   naturality _ _ f := ModuleCat.hom_ext (LinearMap.gluingDifference_comp_prodMap fun i ↦
     congrArg ModuleCat.Hom.hom ((p i).naturality f).symm)

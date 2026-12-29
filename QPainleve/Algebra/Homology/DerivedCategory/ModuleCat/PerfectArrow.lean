@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.HomologySerreClass
+public import QPainleve.Algebra.Homology.DerivedCategory.Homology.SerreClass
 public import QPainleve.Algebra.Category.ModuleCat.SerreClass
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.Semisimple
 
@@ -76,14 +76,6 @@ theorem trW_isPerfect_iff_of_bounded (hX : t.bounded X) (hY : t.bounded Y) :
     · exact ⟨isZero_of_isLE X b i (by lia), isZero_of_isLE Y d i (by lia)⟩
   rw [h.1.eq_of_src ((H i).map f) 0, isIsoZero_iff_source_target_isZero]
   exact h
-
-/-- For bounded endpoints, the cofiber is perfect if and only if all
-its cohomology modules are finitely generated. -/
-theorem trW_isPerfect_iff_trW_homologyIn_isFG_of_bounded
-    (hX : t.bounded X) (hY : t.bounded Y) :
-    ObjectProperty.trW (IsPerfect R) f ↔ (homologyIn (ModuleCat.isFG R)).trW f := by
-  simp only [trW_isPerfect_iff_of_bounded f hX hY, trW_homologyIn_iff,
-    ModuleCat.isoModSerre_isFG_iff]
 
 /-- Truncating both endpoints preserves perfectness of the cofiber, and the two
 complementary truncations detect it jointly even for unbounded endpoints. -/
