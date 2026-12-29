@@ -22,21 +22,25 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X S : Scheme.{u}} {f : X ⟶ S} {M : X.Modules} (h : f.graphLineProperty (Core.mk M))
 
-local notation "π" T:arg => Limits.pullback.fst (Over.hom T) f
 local notation "p" T:arg => Limits.pullback.snd (Over.hom T) f
+
+include h in
+private theorem coe_relativeScalarAut_eq_graphLineAutMulEquiv (T : Over S) :
+    ⇑(f.relativeScalarAut M T) =
+      ⇑(graphLineAutMulEquiv (M := (pullback (p T)).obj M)
+        ((IsPullback.of_hasPullback T.hom f).flip.graphLineProperty_pullback h)) := by
+  funext r
+  apply Aut.ext
+  apply Iso.ext
+  exact (f.relativeScalarAut_apply_hom M T r).trans (graphLineAutMulEquiv_apply_hom _ r).symm
 
 include h in
 /-- The action of units on every base change of a graph line is
 bijective, including on nonreduced test schemes. -/
 theorem bijective_relativeScalarAut_of_graphLineProperty (T : Over S) :
     Function.Bijective (f.relativeScalarAut M T) := by
-  let e := graphLineAutMulEquiv (M := (pullback (p T)).obj M)
-    ((IsPullback.of_hasPullback T.hom f).flip.graphLineProperty_pullback h)
-  suffices he : ⇑(f.relativeScalarAut M T) = ⇑e by rw [he]; exact e.bijective
-  funext r
-  apply Aut.ext
-  apply Iso.ext
-  exact (f.relativeScalarAut_apply_hom M T r).trans (graphLineAutMulEquiv_apply_hom _ r).symm
+  rw [coe_relativeScalarAut_eq_graphLineAutMulEquiv h T]
+  exact MulEquiv.bijective _
 
 include h in
 /-- The canonical scalar action is an isomorphism of group presheaves. -/
@@ -62,6 +66,8 @@ def graphLineAutPresheafIso : yonedaGrp.obj (Gm S) ≅ f.relativeAutPresheaf M :
 
 /-- Recover the point of the multiplicative group by reading the
 unit of the pulled back graph line. -/
+-- Rewrite before simp unfolds the composite presheaf via Functor.comp_obj.
+@[simp↓]
 theorem graphLineAutPresheafIso_inv_app_apply (T : Over S)
     (a : Aut ((pullback (p T)).obj M)) :
     (graphLineAutPresheafIso h).inv.app (op T) a =
@@ -74,8 +80,6 @@ theorem graphLineAutPresheafIso_inv_app_apply (T : Over S)
   refine Eq.trans (b := a) ?_ ?_
   · refine (f.relativeScalarAction_app_apply M T _).symm.trans ?_
     exact ConcreteCategory.congr_hom ((graphLineAutPresheafIso h).inv_hom_id_app (op T)) a
-  · apply Aut.ext
-    apply Iso.ext
-    rw [relativeScalarAut_apply_hom, globalSectionsSmul_graphLineAutMulEquiv_symm]
+  · rw [coe_relativeScalarAut_eq_graphLineAutMulEquiv h T, MulEquiv.apply_symm_apply]
 
 end AlgebraicGeometry.Scheme.Hom

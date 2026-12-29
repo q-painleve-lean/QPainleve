@@ -60,8 +60,6 @@ theorem graphLineAutMulEquiv_pullback (H : IsPullback p q f g) (r : Γ(S, ⊤)ˣ
       (pullback p).mapAut M (graphLineAutMulEquiv h r) := by
   apply Aut.ext
   apply Iso.ext
-  rw [graphLineAutMulEquiv_apply_hom, Functor.mapAut_apply_asIso, Functor.mapIso_hom,
-    graphLineAutMulEquiv_apply_hom]
-  exact (H.toCommSq.pullback_map_globalSectionsSmul M r).symm
+  exact congrArg End.asHom (graphLineEndRingEquiv_pullback h H r.val)
 
 end AlgebraicGeometry.Scheme.Hom

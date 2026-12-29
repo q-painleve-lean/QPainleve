@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.EssentialImage
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Pushforward
-import TauCeti.AlgebraicGeometry.Scheme.Basic
 
 /-! # The scalars of an intrinsic graph line -/
 
@@ -20,30 +19,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-variable {X S Y T : Scheme.{u}} (f : X ⟶ S)
-
-/-- For a line pushed forward by a section, the action of base scalars
-is bijective exactly when pushforward induces a bijection on
-endomorphisms of that line. -/
-theorem bijective_globalSectionsAction_iff_bijective_mapEnd (s : SplitEpi f)
-    (L : S.Modules) [SheafOfModules.isInvertible S L]
-    {M : X.Modules} (e : M ≅ (pushforward s.section_).obj L) :
-    Function.Bijective ((globalSectionsAction M).comp f.appTop.hom) ↔
-      Function.Bijective ((pushforward s.section_).mapEnd L) := by
-  suffices h : ⇑((globalSectionsAction M).comp f.appTop.hom) =
-      e.symm.conj ∘ (pushforward s.section_).mapEnd L ∘ globalSectionsAction L by
-    rw [h, Function.Bijective.of_comp_iff' e.symm.conj.bijective,
-      Function.Bijective.of_comp_iff _ (globalSectionsAction_bijective L)]
-  funext r
-  have he : globalSectionsSmul ((pushforward s.section_).obj L) (f.appTop r) =
-      (pushforward s.section_).map (globalSectionsSmul L r) := by
-    rw [← pushforward_map_globalSectionsSmul, leftInverse_appTop_of_comp_eq_id s.id r]
-  apply End.ext
-  simp only [Function.comp_apply, RingHom.comp_apply, globalSectionsAction_apply,
-    Iso.conj_apply_asHom, Iso.symm_inv, Iso.symm_hom, Functor.mapEnd_apply_asHom]
-  rw [← he, ← globalSectionsSmul_naturality_assoc, Iso.hom_inv_id, Category.comp_id]
-
-variable {f} {M : X.Modules} (h : f.graphLineProperty (Core.mk M))
+variable {X S : Scheme.{u}} {f : X ⟶ S} {M : X.Modules} (h : f.graphLineProperty (Core.mk M))
 
 include h in
 /-- The action of functions on the base is bijective. This uses
