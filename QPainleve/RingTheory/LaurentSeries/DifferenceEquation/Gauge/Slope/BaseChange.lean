@@ -40,8 +40,8 @@ theorem IsSlopeReduction.map {e : U} {p : U × U}
     simpa only [map_add, map_one, RingHom.mapMatrix_apply] using hx.map (φ(f)).mapMatrix
   refine ⟨mapRingHom_mem_blockCutoffs f h.gauge_mem, mapRingHom_mem_blockCutoffs f h.residual_mem,
     ?_, ?_, hu h.gauge_unit, hu h.residual_unit, ?_⟩
-  · exact (map_offSlope _ _ _ (map_zero _)).symm.trans (congrArg (·.map φ(f)) h.gauge_off)
-  · rw [← map_offSlope _ _ _ (map_zero _), h.residual_diag, Matrix.map_zero _ (map_zero _)]
+  · exact (map_offLabel _ _ _ (map_zero _)).symm.trans (congrArg (·.map φ(f)) h.gauge_off)
+  · rw [← map_offLabel _ _ _ (map_zero _), h.residual_diag, Matrix.map_zero _ (map_zero _)]
   · have he := congrArg (·.map φ(f)) h.equation
     simpa only [mapRingHom_gaugeDifference, Matrix.map_zero _ (map_zero _), Matrix.map_mul,
       Matrix.map_add _ (map_add _), Matrix.map_one _ (map_zero _) (map_one _),

@@ -35,13 +35,13 @@ variable {m} (a : ι → ℤ)
 local notation "λₘ" => fun i ↦ (a i : ℚ) / m i
 
 /-- Removing all blocks with equal labels preserves every system of block cutoffs. -/
-theorem offSlope_mem_blockCutoffs {S V : Type*} [Semiring S] [AddCommMonoid V] [Module S V]
+theorem offLabel_mem_blockCutoffs {S V : Type*} [Semiring S] [AddCommMonoid V] [Module S V]
     {L : Type*} [DecidableEq L] (s : ι → L)
     {d : ι → ι → ℚ} {X : Matrix I I (HahnSeries ℤ V)} (hx : X ∈ blockCutoffs S V m d) :
-    offSlope s X ∈ blockCutoffs S V m d := by
+    offLabel s X ∈ blockCutoffs S V m d := by
   rw [mem_blockCutoffs_iff] at hx ⊢
   intro i j
-  rw [submatrix_offSlope]
+  rw [submatrix_offLabel]
   split
   · exact Submodule.zero_mem _
   · exact hx i j
@@ -54,8 +54,8 @@ local notation "D" => blockDiagonal' (fun i ↦ cyclicMonomialMatrix (a i) (u i)
 /-- Solve the twisted difference between distinct slopes while passing the
 equal-slope blocks through unchanged. The cutoff loss is the negative part
 of the slope gap on each block. -/
-theorem bijOn_sub_cyclic_conjugation_offSlope :
-    Set.BijOn (fun X : Matrix I I R⸨X⸩ ↦ X - D * (offSlope λₘ X).map (rescale q) * D⁻¹)
+theorem bijOn_sub_cyclic_conjugation_offLabel :
+    Set.BijOn (fun X : Matrix I I R⸨X⸩ ↦ X - D * (offLabel λₘ X).map (rescale q) * D⁻¹)
       (blockCutoffs R R m d) (blockCutoffs R R m fun i j ↦
         d i j + min 0 ((a i : ℚ) / m i - (a j : ℚ) / m j)) := by
   rw [coe_blockCutoffs, coe_blockCutoffs]
@@ -63,7 +63,7 @@ theorem bijOn_sub_cyclic_conjugation_offSlope :
     (f := fun i j X ↦ X - cyclicMatrixShift (a i) (a j) (u i) (u j) q
       (if (a i : ℚ) / m i = (a j : ℚ) / m j then 0 else X))
   · intro X i j
-    simp only [submatrix_sub, Pi.sub_apply, submatrix_cyclic_conjugation, submatrix_offSlope]
+    simp only [submatrix_sub, Pi.sub_apply, submatrix_cyclic_conjugation, submatrix_offLabel]
   · intro i j
     by_cases h : (a i : ℚ) / m i = (a j : ℚ) / m j
     · simp only [h, ↓reduceIte, map_zero, sub_zero, sub_self, min_self, add_zero]

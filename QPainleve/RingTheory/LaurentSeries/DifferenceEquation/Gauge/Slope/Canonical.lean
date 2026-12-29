@@ -61,8 +61,8 @@ theorem slopeReduction_eq_slopeReduction {b' c' : ℚ} (hc' : 0 < c')
 
 /-- An error confined to equal slopes is retained exactly, even in
 the presence of repeated blocks. -/
-@[simp] theorem slopeReduction_eq_of_offSlope_eq_zero (e : U) (he : e ∈ B(c + b))
-    (h : offSlope λₘ e = 0) : slopeReduction a u q hc hb e he = (0, e) := by
+@[simp] theorem slopeReduction_eq_of_offLabel_eq_zero (e : U) (he : e ∈ B(c + b))
+    (h : offLabel λₘ e = 0) : slopeReduction a u q hc hb e he = (0, e) := by
   have he' : e ∈ B(c) :=
     blockCutoffs_antitone (fun i _ ↦ le_add_of_nonneg_right (by simpa using hb i i)) he
   apply (slopeReduction_eq_iff a u q hc hb e he).mpr

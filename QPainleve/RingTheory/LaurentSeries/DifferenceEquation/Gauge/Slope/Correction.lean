@@ -32,11 +32,11 @@ local notation "λₘ" => fun i ↦ (a i : ℚ) / m i
 
 /-- Split the error into a change of basis and a residual error
 supported on pairs of equal slopes. No nonresonance hypothesis is needed. -/
-theorem existsUnique_offSlope_correction
+theorem existsUnique_offLabel_correction
     {b c : ℚ} (hc : 0 < c) (hb : ∀ i j, (λₘ) j - (λₘ) i ≤ b)
     {e : U} (he : e ∈ B(c + b)) :
     ∃! p : U × U, p.1 ∈ B(c) ∧ p.2 ∈ B(c) ∧
-      offSlope λₘ p.1 = p.1 ∧ offSlope λₘ p.2 = 0 ∧
+      offLabel λₘ p.1 = p.1 ∧ offLabel λₘ p.2 = 0 ∧
       IsUnit (1 + p.1) ∧ IsUnit (1 + p.2) ∧
       (1 + p.1) * (1 + p.2) = (1 + e) * (1 + D * p.1.map (rescale q) * D⁻¹) := by
   let l (i j : ι) := -min 0 ((λₘ) i - (λₘ) j)
@@ -52,16 +52,16 @@ theorem existsUnique_offSlope_correction
     exact le_min (neg_nonpos.mpr (by simpa using hb p.1.1 p.1.1))
       (neg_le.mpr (by rw [neg_sub]; exact hb _ _))
   rw [blockCutoffs_const_eq_weightedMatrixLattice] at he ⊢
-  refine existsUnique_weighted_projected_gauge_correction r w hc hw (offSlope λₘ) T he
-    ?_ (fun _ _ ↦ offSlope_offSlope _ _) ?_
+  refine existsUnique_weighted_projected_gauge_correction r w hc hw (offLabel λₘ) T he
+    ?_ (fun _ _ ↦ offLabel_offLabel _ _) ?_
   · intro d _ X hx
     unfold r at hx ⊢
     rw [← blockCutoffs_const_eq_weightedMatrixLattice] at hx ⊢
-    exact offSlope_mem_blockCutoffs λₘ hx
+    exact offLabel_mem_blockCutoffs λₘ hx
   · intro d _
     unfold w r
     rw [← blockCutoffs_const_eq_weightedMatrixLattice, ← blockCutoffs_eq_weightedMatrixLattice]
     simp only [l, sub_neg_eq_add]
-    exact bijOn_sub_cyclic_conjugation_offSlope a u q (fun _ _ ↦ d)
+    exact bijOn_sub_cyclic_conjugation_offLabel a u q (fun _ _ ↦ d)
 
 end TauCeti.LaurentSeries
