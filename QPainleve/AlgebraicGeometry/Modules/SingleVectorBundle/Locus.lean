@@ -34,6 +34,13 @@ def singleVectorBundleLocus : X.Opens where
     obtain ⟨U, hx, h⟩ := hx
     exact ⟨U, fun _ hy ↦ ⟨U, hy, h⟩, U.isOpen, hx⟩
 
+/-- The underlying set of the bundle locus consists of points admitting a local presentation. -/
+theorem singleVectorBundleLocus_def :
+    (singleVectorBundleLocus K n r : Set X) =
+      {x | ∃ U : X.Opens, x ∈ U ∧
+        letI := HasDerivedCategory.standard U.toScheme.Modules
+        isSingleVectorBundle U.toScheme n r (U.ι.derivedRestrict.obj K)} := (rfl)
+
 theorem mem_singleVectorBundleLocus_iff {x : X} :
     x ∈ singleVectorBundleLocus K n r ↔
       ∃ U : X.Opens, x ∈ U ∧
