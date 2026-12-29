@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Tail
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
-import QPainleve.AlgebraicGeometry.LineBundle.EulerDegree
+import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 
 /-!
 # Numerical duality for the exceptional twists on a smooth surface
@@ -55,12 +55,11 @@ theorem eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber
     rw [← comp_over T.toBase (Spec (.of k))]
     infer_instance
   have hz := hT.eulerCharBelow_pullback_exceptionalTail k hI (hdim.trans_lt (by decide)) hij hj
-  rw [← hj, Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hdim,
-    intersectionNumber_def, pullback_mul]
-  have ha := eulerDegree_mul_of_topologicalKrullDim_le_one k hdim
-    (pullback I.subschemeι L) (pullback I.subschemeι (T.exceptionalTail i))
-  simp only [eulerDegree_eq_eulerCharBelow_sub, hz] at ha ⊢
-  lia
+  rw [← hj, Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hdim]
+  have ha := intersectionNumber_mul_of_topologicalKrullDim_le_one k hdim I.subschemeι L
+    (T.exceptionalTail i)
+  simpa only [intersectionNumber_def, eulerDegree_eq_eulerCharBelow_sub, hz, zero_sub,
+    ← sub_eq_add_neg, sub_left_inj] using ha
 
 /-- Suppose the components have the successive difference classes and the
 last total class of a chain of blowups. If intersection minus residue degree
