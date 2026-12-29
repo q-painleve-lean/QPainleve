@@ -102,20 +102,25 @@ theorem isIso_sup_residual_succ_iff (j : Fin m)
 
 /-- For integral residuals each total divisor is the union of the current
 residual and the remaining tail. -/
-theorem residual_union (hi : ∀ i, IsIntegral (D i).subscheme) (j : Fin m) :
+theorem residual_union (j : Fin m)
+    (hi : ∀ i, j.castSucc ≤ i → IsIntegral (D i).subscheme) :
     E j.castSucc = D j.castSucc ⊓ E j.succ :=
-  eq_residualFactors_inf_succ h.cartier h.mono hi (h.injective_residualFactors k ht) j
+  eq_residualFactors_inf_succ h.cartier h.mono j hi
+    (fun _ hl ↦ (h.injective_residualFactors k ht).ne hl.ne')
 
 /-- The current residual and the remaining tail meet at one reduced rational
 point exactly when the next selected centre is rational. -/
-theorem isIso_sup_residual_total_iff (hi : ∀ i, IsIntegral (D i).subscheme) (j : Fin m)
+theorem isIso_sup_residual_total_iff (j : Fin m)
+    (hi : ∀ i, j.castSucc ≤ i → IsIntegral (D i).subscheme)
     (hd : topologicalKrullDim (D j.castSucc).subscheme ≤ 1) :
     IsIso (((D j.castSucc) ⊔ E j.succ).subscheme ↘ Spec (.of k)) ↔
       ht.centreResidueDegree k (σ j.succ) = 1 := by
+  have := hi j.castSucc le_rfl
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   have := T.toBase.isProper_over (Spec (.of k))
   have hc := (h.cartier j.succ).comap_subschemeι_of_not_le
-    (not_le_residualFactors_castSucc h.cartier h.mono hi (h.injective_residualFactors k ht) j)
+    (not_le_residualFactors_castSucc h.cartier h.mono j hi
+    (fun _ hl ↦ (h.injective_residualFactors k ht).ne hl.ne'))
   rw [← ((h.cartier j.succ).intersectionNumber_zero_one_of_proper k hc hd).2,
     h.intersectionNumber_residual_succ k ht _ hd, Nat.cast_eq_one]
 

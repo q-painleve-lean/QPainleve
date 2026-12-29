@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.IntersectionNumber.Cartier
+import QPainleve.AlgebraicGeometry.IdealSheaf.Intersection
 import TauCeti.AlgebraicGeometry.Curves.Projectivity
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Finite
 
 /-! # Cartier intersections of degree zero or one on a proper integral curve -/
 
@@ -34,7 +34,12 @@ theorem IsEffectiveCartier.intersectionNumber_zero_one_of_proper
   have : RelativeDimensionLE 1 (I.subscheme ↘ Spec (.of k)) :=
     (relativeDimensionLE_iff_of_field _).mpr hd
   have := h.isFinite_subschemeι_comp (f := I.subscheme ↘ Spec (.of k))
-  exact ⟨hJ.intersectionNumber_eq_zero_iff_sup_eq_top k h,
-    hJ.intersectionNumber_eq_one_iff_isIso_sup k h⟩
+  dsimp only
+  rw [intersectionNumber_inv_mk_toInvertibleSheaf k _ hJ h default]
+  constructor
+  · rw [Nat.cast_eq_zero, finrank_subschemeι_comp_eq_zero_iff,
+      sup_eq_top_iff_comap_subschemeι_eq_top]
+  · rw [isIso_sup_iff_isIso_comap_subschemeι, (J.comap I.subschemeι).over_eq_subschemeι_comp,
+      Scheme.Hom.isIso_iff_finrank_eq_one _ default, Nat.cast_eq_one]
 
 end AlgebraicGeometry.Scheme.IdealSheafData

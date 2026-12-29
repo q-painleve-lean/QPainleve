@@ -29,51 +29,63 @@ variable {X Y : Scheme.{u}} {n m : ℕ} {T : BlowupTower X n Y}
 
 local notation "D " l:arg => residualFactors E l
 
-variable (e : ∀ i, projectiveLine k ≅ (residualFactors E i).subscheme)
-    [∀ i, (e i).hom.IsOver (Spec (.of k))]
+include h ht
 
-include h ht e
+/-- A residual and its remaining tail meet at a reduced rational point
+when the next centre has degree one. -/
+theorem residual_union_and_isIso_sup (j : Fin m)
+    (hi : ∀ a, j.castSucc ≤ a → IsIntegral (D a).subscheme)
+    (hd : topologicalKrullDim (D j.castSucc).subscheme ≤ 1)
+    (hr : ht.centreResidueDegree k (σ j.succ) = 1) :
+    E j.castSucc = D j.castSucc ⊓ E j.succ ∧
+      IsIso (((D j.castSucc) ⊔ E j.succ).subscheme ↘ Spec (.of k)) :=
+  ⟨h.residual_union k ht j hi, (h.isIso_sup_residual_total_iff k ht j hi hd).mpr hr⟩
 
-/-- At every step the total divisor is the union of the current
-component and the remaining tail, glued at one reduced rational point. -/
-theorem residual_union_and_isIso_sup (j : Fin m) :
+variable (i : Fin (m + 1))
+    (e : ∀ l : Fin (m + 1), i ≤ l → (projectiveLine k ≅ (residualFactors E l).subscheme))
+    [∀ l (hl : i ≤ l), (e l hl).hom.IsOver (Spec (.of k))]
+
+include e
+
+private theorem gluing (j : Fin m) (hj : i ≤ j.castSucc) :
     E j.castSucc = D j.castSucc ⊓ E j.succ ∧
       IsIso (((D j.castSucc) ⊔ E j.succ).subscheme ↘ Spec (.of k)) := by
-  have hi (i) : IsIntegral (D i).subscheme := .of_isIso (e i).hom
   have hd : topologicalKrullDim (D j.castSucc).subscheme = 1 :=
-    (e j.castSucc).hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.symm.trans
+    (e j.castSucc hj).hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.symm.trans
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
-  exact ⟨h.residual_union k ht hi j, (h.isIso_sup_residual_total_iff k ht hi j hd.le).mpr
-    (h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht _ (e j.succ))⟩
+  exact h.residual_union_and_isIso_sup k ht j
+    (fun a ha ↦ .of_isIso (e a (hj.trans ha)).hom) hd.le
+    (h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht _
+      (e j.succ (hj.trans j.castSucc_le_succ)))
 
 /-- Every total divisor of the flag is a rational tree. A bundle with
 nonnegative component degrees has the corresponding sum on each tail. -/
 theorem hasNonnegativeTreeDegree (L : InvertibleSheaf Y) (d : Fin (m + 1) → ℕ)
-    (ha : ∀ i, intersectionNumber k (D i).subschemeι (LineBundleClass.mk L) = d i)
-    (i : Fin (m + 1)) :
+    (ha : ∀ l, i ≤ l → intersectionNumber k (D l).subschemeι (LineBundleClass.mk L) = d l) :
     HasNonnegativeTreeDegree k L (E i) (∑ j ∈ Finset.Ici i, d j) :=
-  hasNonnegativeTreeDegree_of_residualFactors
-    (fun j ↦ (h.residual_union_and_isIso_sup k ht e j).1)
-    (fun j ↦ (h.residual_union_and_isIso_sup k ht e j).2)
-    (fun j ↦ .of_iso_projectiveLine (e j) (ha j)) i
+  hasNonnegativeTreeDegree_of_residualFactors i
+    (fun j hj ↦ (h.gluing k ht i e j hj).1)
+    (fun j hj ↦ (h.gluing k ht i e j hj).2)
+    (fun j hj ↦ .of_iso_projectiveLine (e j hj) (ha j hj))
 
 /-- For nonnegative multidegree, restriction to a later total transform
 is bijective exactly when the omitted components all have degree zero. -/
 theorem bijective_tensorRestrictionMap_iff (L : InvertibleSheaf Y) (d : Fin (m + 1) → ℕ)
-    (ha : ∀ i, intersectionNumber k (D i).subschemeι (LineBundleClass.mk L) = d i)
-    {i j : Fin (m + 1)} (hij : i ≤ j) :
+    {j : Fin (m + 1)} (hij : i ≤ j)
+    (ha : ∀ l ∈ Finset.Ico i j,
+      intersectionNumber k (D l).subschemeι (LineBundleClass.mk L) = d l) :
     Function.Bijective (tensorRestrictionMap k L.obj (h.mono hij)) ↔
       ∀ l ∈ Finset.Ico i j, d l = 0 :=
-  bijective_tensorRestrictionMap_of_residualFactors_iff
-    (fun j ↦ (h.residual_union_and_isIso_sup k ht e j).1)
-    (fun j ↦ (h.residual_union_and_isIso_sup k ht e j).2)
-    (fun j ↦ .of_iso_projectiveLine (e j) (ha j)) hij
+  bijective_tensorRestrictionMap_of_residualFactors_iff hij
+    (fun l hl _ ↦ (h.gluing k ht i e l hl).1)
+    (fun l hl _ ↦ (h.gluing k ht i e l hl).2)
+    (fun l hl ↦ .of_iso_projectiveLine (e l (Finset.mem_Ico.mp hl).1) (ha l hl))
 
 /-- Each total transform is a rational tree even if its irreducible
 components have different self-intersections. -/
-theorem hasNonnegativeTreeDegree_trivial (i : Fin (m + 1)) :
+theorem hasNonnegativeTreeDegree_trivial :
     HasNonnegativeTreeDegree k (InvertibleSheaf.trivial Y) (E i) 0 := by
-  simpa using h.hasNonnegativeTreeDegree k ht e (InvertibleSheaf.trivial Y)
-    (fun _ ↦ 0) (by intro j; simp [intersectionNumber_def]) i
+  simpa using h.hasNonnegativeTreeDegree k ht i e (InvertibleSheaf.trivial Y)
+    (fun _ ↦ 0) (by intro j _; simp [intersectionNumber_def])
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag

@@ -22,6 +22,12 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}}
 
+/-- The scheme-theoretic intersection is empty exactly when the restriction is empty. -/
+theorem sup_eq_top_iff_comap_subschemeι_eq_top (I J : X.IdealSheafData) :
+    I ⊔ J = ⊤ ↔ J.comap I.subschemeι = ⊤ := by
+  conv_lhs => rw [sup_comm I J, ← I.ker_subschemeι, ← map_comap_of_isClosedImmersion]
+  rw [eq_top_iff, eq_top_iff, le_map_iff_comap_le, comap_top]
+
 /-- Testing whether an intersection is a section can be done on either subscheme. -/
 theorem isIso_sup_iff_isIso_comap_subschemeι (I J : X.IdealSheafData)
     (S : Scheme.{u}) [X.Over S] :

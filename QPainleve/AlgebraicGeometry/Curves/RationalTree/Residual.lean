@@ -37,19 +37,23 @@ theorem HasNonnegativeTreeDegree.of_iso_projectiveLine
 single rational point, the total degree on every tail is the sum of
 its component degrees. -/
 theorem hasNonnegativeTreeDegree_of_residualFactors
-    (hu : ∀ i : Fin m, E i.castSucc = residualFactors E i.castSucc ⊓ E i.succ)
-    (hp : ∀ i : Fin m,
-      IsIso ((residualFactors E i.castSucc ⊔ E i.succ).subscheme ↘ Spec (.of k)))
+    (i : Fin (m + 1))
+    (hu : ∀ j : Fin m, i ≤ j.castSucc → E j.castSucc = residualFactors E j.castSucc ⊓ E j.succ)
+    (hp : ∀ j : Fin m, i ≤ j.castSucc →
+      IsIso ((residualFactors E j.castSucc ⊔ E j.succ).subscheme ↘ Spec (.of k)))
     {L : InvertibleSheaf X} {d : Fin (m + 1) → ℕ}
-    (ha : ∀ i, HasNonnegativeTreeDegree k L (residualFactors E i) (d i))
-    (i : Fin (m + 1)) :
+    (ha : ∀ j, i ≤ j → HasNonnegativeTreeDegree k L (residualFactors E j) (d j)) :
     HasNonnegativeTreeDegree k L (E i) (∑ j ∈ Finset.Ici i, d j) := by
   induction i using Fin.reverseInduction with
   | last =>
     rw [← Fin.top_eq_last, Finset.Ici_top, Finset.sum_singleton, Fin.top_eq_last]
-    simpa only [residualFactors_last] using ha (Fin.last m)
+    simpa only [residualFactors_last] using ha (Fin.last m) le_rfl
   | cast j ih =>
-    rw [hu j, Fin.sum_Ici_castSucc]
-    exact .union (ha j.castSucc) ih
+    have := hp j le_rfl
+    rw [hu j le_rfl, Fin.sum_Ici_castSucc]
+    exact .union (ha j.castSucc le_rfl)
+      (ih (fun l hl ↦ hu l (j.castSucc_le_succ.trans hl))
+        (fun l hl ↦ hp l (j.castSucc_le_succ.trans hl))
+        (fun l hl ↦ ha l (j.castSucc_le_succ.trans hl)))
 
 end AlgebraicGeometry.Scheme.IdealSheafData

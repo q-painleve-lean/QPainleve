@@ -76,7 +76,8 @@ theorem exists_exceptionalFlag_degree_alongBoundary
   have hdim (j : Fin (m + 1)) : topologicalKrullDim (E j).subscheme ≤ 1 :=
     (h.cartier j).topologicalKrullDim_subscheme_le (d := 1) hd.le
   have hR := topologicalKrullDim_subscheme_le_of_le (le_residualFactors E l)
-  have hi := h.intersectionNumber_residual_mul_exceptionalTail k hr L le_rfl hnum l
+  have hi := h.intersectionNumber_residual_mul_exceptionalTail k hr L l
+    (σ.monotone (Fin.zero_le l)) (fun _ ↦ hnum l) (fun j _ ↦ (hnum _).trans (hnum _).symm)
     (hR.trans (hdim l))
   refine ⟨?_, hi, ?_⟩
   · exact (h.eulerCharBelow_total_mul_exceptionalTail k hr L l (hdim l)

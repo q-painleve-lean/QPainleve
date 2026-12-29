@@ -33,9 +33,8 @@ theorem IsEffectiveCartier.intersectionNumber_eq_zero_iff_sup_eq_top
     intersectionNumber k I.subschemeι (LineBundleClass.mk hJ.toInvertibleSheaf)⁻¹ = 0 ↔
       I ⊔ J = ⊤ := by
   rw [intersectionNumber_def, pullback_inv, hJ.pullback_mk_toInvertibleSheaf h,
-    h.eulerDegree_inv_mk_toInvertibleSheaf_eq_zero_iff_eq_top k]
-  conv_rhs => rw [sup_comm I J, ← I.ker_subschemeι, ← map_comap_of_isClosedImmersion]
-  rw [eq_top_iff, eq_top_iff, le_map_iff_comap_le, comap_top]
+    h.eulerDegree_inv_mk_toInvertibleSheaf_eq_zero_iff_eq_top k,
+    sup_eq_top_iff_comap_subschemeι_eq_top]
 
 /-- A finite Cartier intersection is a single reduced rational point
 exactly when its degree is one. -/
