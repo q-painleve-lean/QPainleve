@@ -37,17 +37,16 @@ theorem map_comp_mapBiproduct_hom_comp_mapIso_hom_eq_iff (u : ⨁ X ⟶ ⨁ Y) (
         F.map (biproduct.π Y j) ≫ (b j).hom := by
     rw [biproduct.map_π, ← Category.assoc]
     exact congrArg (· ≫ (b j).hom) (biproduct.lift_π _ _)
-  constructor
-  · intro h i j
-    have hh := congrArg (fun w ↦ biproduct.ι _ i ≫ w ≫ biproduct.π _ j) h
-    simpa only [Category.assoc, e j, mapBiproduct_inv, biproduct.ι_desc_assoc,
-      biproduct.mapIso_hom, biproduct.ι_map_assoc, map_comp] using hh
-  · intro h
+  have hinj : Function.Injective (fun w : ⨁ (F.obj ∘ X) ⟶ ⨁ Y' ↦
+      fun i j ↦ biproduct.ι _ i ≫ w ≫ biproduct.π _ j) := by
+    intro w w' h
     apply biproduct.hom_ext'
     intro i
     apply biproduct.hom_ext
     intro j
-    simpa only [Category.assoc, e j, mapBiproduct_inv, biproduct.ι_desc_assoc,
-      biproduct.mapIso_hom, biproduct.ι_map_assoc, map_comp] using h i j
+    simpa only [Category.assoc] using congrFun (congrFun h i) j
+  rw [← hinj.eq_iff]
+  simp only [funext_iff, Category.assoc, e, mapBiproduct_inv, biproduct.ι_desc_assoc,
+    biproduct.mapIso_hom, biproduct.ι_map_assoc, map_comp]
 
 end CategoryTheory.Functor
