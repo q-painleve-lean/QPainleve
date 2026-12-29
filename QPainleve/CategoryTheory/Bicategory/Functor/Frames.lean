@@ -43,52 +43,60 @@ def fiberEquivalence (i : LocallyDiscrete Jᵒᵖ) :
 local notation "e" => fiberEquivalence L p
 
 @[simp] theorem fiberEquivalence_functor_obj_left (i : LocallyDiscrete Jᵒᵖ) (M : (E).obj i) :
-    ((e i).functor.obj M).left = M.fst := by rfl
+    ((e i).functor.obj M).left = M.fst :=
+  Limits.CategoricalPullback.equivCostructuredArrow_functor_obj_left
+    (L.app i).toFunctor (p.app i).toFunctor M
 
 @[simp] theorem fiberEquivalence_functor_obj_hom (i : LocallyDiscrete Jᵒᵖ) (M : (E).obj i) :
     ((e i).functor.obj M).hom =
       eqToHom (congrArg (L.app i).toFunctor.obj (fiberEquivalence_functor_obj_left L p i M)) ≫
-        M.iso.hom ≫ (p.app i).toFunctor.map (eqToHom (Subsingleton.elim _ default)) := by
-  erw [eqToHom_refl, Category.id_comp]
-  rfl
+        M.iso.hom ≫ (p.app i).toFunctor.map (eqToHom (Subsingleton.elim _ default)) :=
+  Limits.CategoricalPullback.equivCostructuredArrow_functor_obj_hom
+    (L.app i).toFunctor (p.app i).toFunctor M
 
 @[simp] theorem fiberEquivalence_functor_map_left (i : LocallyDiscrete Jᵒᵖ)
     {M N : (E).obj i} (f : M ⟶ N) :
     ((e i).functor.map f).left =
       eqToHom (fiberEquivalence_functor_obj_left L p i M) ≫ f.fst ≫
-        eqToHom (fiberEquivalence_functor_obj_left L p i N).symm := by
-  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
-  rfl
+        eqToHom (fiberEquivalence_functor_obj_left L p i N).symm :=
+  Limits.CategoricalPullback.equivCostructuredArrow_functor_map_left
+    (L.app i).toFunctor (p.app i).toFunctor f
 
 local notation "CA" i:arg => CostructuredArrow
   (Cat.Hom.toFunctor (Pseudofunctor.StrongTrans.app L i)) (U i)
 
 @[simp] theorem fiberEquivalence_inverse_obj_fst (i : LocallyDiscrete Jᵒᵖ) (M : CA i) :
-    ((e i).inverse.obj M).fst = M.left := by rfl
+    ((e i).inverse.obj M).fst = M.left :=
+  Limits.CategoricalPullback.equivCostructuredArrow_inverse_obj_fst
+    (L.app i).toFunctor (p.app i).toFunctor M
 
 @[simp] theorem fiberEquivalence_inverse_obj_snd (i : LocallyDiscrete Jᵒᵖ) (M : CA i) :
-    ((e i).inverse.obj M).snd = default := Subsingleton.elim _ _
+    ((e i).inverse.obj M).snd = default :=
+  Limits.CategoricalPullback.equivCostructuredArrow_inverse_obj_snd
+    (L.app i).toFunctor (p.app i).toFunctor M
 
 @[simp] theorem fiberEquivalence_inverse_obj_iso_hom (i : LocallyDiscrete Jᵒᵖ) (M : CA i) :
     ((e i).inverse.obj M).iso.hom =
       eqToHom (congrArg (L.app i).toFunctor.obj (fiberEquivalence_inverse_obj_fst L p i M)) ≫
         M.hom ≫ eqToHom (congrArg (p.app i).toFunctor.obj
-          (fiberEquivalence_inverse_obj_snd L p i M).symm) := by
-  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
-  rfl
+          (fiberEquivalence_inverse_obj_snd L p i M).symm) :=
+  Limits.CategoricalPullback.equivCostructuredArrow_inverse_obj_iso_hom
+    (L.app i).toFunctor (p.app i).toFunctor M
 
 @[simp] theorem fiberEquivalence_inverse_map_fst (i : LocallyDiscrete Jᵒᵖ)
     {M N : CA i} (f : M ⟶ N) :
     ((e i).inverse.map f).fst =
       eqToHom (fiberEquivalence_inverse_obj_fst L p i M) ≫ f.left ≫
-        eqToHom (fiberEquivalence_inverse_obj_fst L p i N).symm := by
-  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
-  rfl
+        eqToHom (fiberEquivalence_inverse_obj_fst L p i N).symm :=
+  Limits.CategoricalPullback.equivCostructuredArrow_inverse_map_fst
+    (L.app i).toFunctor (p.app i).toFunctor f
 
 /-- Under the equivalence the projection is the usual forgetful functor. -/
 theorem fiberEquivalence_comp_proj (i : LocallyDiscrete Jᵒᵖ) :
     (e i).functor ⋙ CostructuredArrow.proj _ _ =
-      ((twoFiberProduct.fst L p).app i).toFunctor := by rfl
+      ((twoFiberProduct.fst L p).app i).toFunctor :=
+  Limits.CategoricalPullback.equivCostructuredArrow_comp_proj
+    (L.app i).toFunctor (p.app i).toFunctor
 
 variable (A : pointwiseProd F G ⟶ F)
 
@@ -102,7 +110,9 @@ omit [∀ i, IsGroupoid (G.obj i)] in
 /-- Apply the action to the underlying object and the second component. -/
 theorem act_app_toFunctor (i : LocallyDiscrete Jᵒᵖ) :
     ((T).app i).toFunctor =
-      ((twoFiberProduct.fst L p).app i).toFunctor.prod (𝟭 (G.obj i)) ⋙ (A.app i).toFunctor := by rfl
+      ((twoFiberProduct.fst L p).app i).toFunctor.prod (𝟭 (G.obj i)) ⋙ (A.app i).toFunctor := by
+  exact congrArg (· ⋙ (A.app i).toFunctor)
+    (pointwiseProd.map_app_toFunctor (twoFiberProduct.fst L p) (𝟙 G) i)
 
 /-- The factorization through the usual category of frames in one fibre. -/
 theorem act_app_toFunctor_eq_comp (i : LocallyDiscrete Jᵒᵖ) :

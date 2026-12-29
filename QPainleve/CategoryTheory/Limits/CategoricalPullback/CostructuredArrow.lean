@@ -16,7 +16,7 @@ category of costructured arrows at that point. The point can have any thin categ
 unique object as its domain.
 -/
 
-@[expose] public section
+public section
 
 universe v₁ v₂ v₃ u₁ u₂ u₃
 
@@ -26,9 +26,6 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
 
 /-- Forget the unique second component of the pullback, retaining the structural isomorphism
 as a morphism to the chosen point. The inverse uses invertibility of all morphisms in `D`. -/
-@[simps! functor_obj_left functor_obj_hom functor_map_left
-  inverse_obj_fst inverse_obj_snd inverse_obj_iso_hom inverse_map_fst inverse_map_snd
-  unitIso_hom_app_fst unitIso_inv_app_fst counitIso_hom_app_left counitIso_inv_app_left]
 noncomputable def equivCostructuredArrow (F : C ⥤ D) {P : Type u₃}
     [Category.{v₃} P] [Unique P] [Quiver.IsThin P] [IsGroupoid D] (p : P ⥤ D) :
     CategoricalPullback F p ≌ CostructuredArrow F (p.obj default) where
@@ -58,5 +55,53 @@ noncomputable def equivCostructuredArrow (F : C ⥤ D) {P : Type u₃}
     (fun _ ↦ CostructuredArrow.hom_ext _ _
       ((Category.comp_id _).trans (Category.id_comp _).symm))
   functor_unitIso_comp _ := CostructuredArrow.hom_ext _ _ (Category.id_comp _)
+
+variable (F : C ⥤ D) {P : Type u₃} [Category.{v₃} P] [Unique P] [Quiver.IsThin P]
+    [IsGroupoid D] (p : P ⥤ D)
+
+@[simp] theorem equivCostructuredArrow_functor_obj_left (M : CategoricalPullback F p) :
+    ((equivCostructuredArrow F p).functor.obj M).left = M.fst := by rfl
+
+@[simp] theorem equivCostructuredArrow_functor_obj_hom (M : CategoricalPullback F p) :
+    ((equivCostructuredArrow F p).functor.obj M).hom =
+      eqToHom (congrArg F.obj (equivCostructuredArrow_functor_obj_left F p M)) ≫
+        M.iso.hom ≫ p.map (eqToHom (Subsingleton.elim _ default)) := by
+  erw [eqToHom_refl, Category.id_comp]
+  rfl
+
+@[simp] theorem equivCostructuredArrow_functor_map_left
+    {M N : CategoricalPullback F p} (f : M ⟶ N) :
+    ((equivCostructuredArrow F p).functor.map f).left =
+      eqToHom (equivCostructuredArrow_functor_obj_left F p M) ≫ f.fst ≫
+        eqToHom (equivCostructuredArrow_functor_obj_left F p N).symm := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
+
+@[simp] theorem equivCostructuredArrow_inverse_obj_fst (M : CostructuredArrow F (p.obj default)) :
+    ((equivCostructuredArrow F p).inverse.obj M).fst = M.left := by rfl
+
+@[simp] theorem equivCostructuredArrow_inverse_obj_snd (M : CostructuredArrow F (p.obj default)) :
+    ((equivCostructuredArrow F p).inverse.obj M).snd = default := by rfl
+
+@[simp] theorem equivCostructuredArrow_inverse_obj_iso_hom
+    (M : CostructuredArrow F (p.obj default)) :
+    ((equivCostructuredArrow F p).inverse.obj M).iso.hom =
+      eqToHom (congrArg F.obj (equivCostructuredArrow_inverse_obj_fst F p M)) ≫
+        M.hom ≫ eqToHom (congrArg p.obj
+          (equivCostructuredArrow_inverse_obj_snd F p M).symm) := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
+
+@[simp] theorem equivCostructuredArrow_inverse_map_fst
+    {M N : CostructuredArrow F (p.obj default)} (f : M ⟶ N) :
+    ((equivCostructuredArrow F p).inverse.map f).fst =
+      eqToHom (equivCostructuredArrow_inverse_obj_fst F p M) ≫ f.left ≫
+        eqToHom (equivCostructuredArrow_inverse_obj_fst F p N).symm := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
+
+/-- Forgetting the arrow recovers the first projection of the pullback. -/
+@[simp] theorem equivCostructuredArrow_comp_proj :
+    (equivCostructuredArrow F p).functor ⋙ CostructuredArrow.proj _ _ = π₁ F p := by rfl
 
 end CategoryTheory.Limits.CategoricalPullback

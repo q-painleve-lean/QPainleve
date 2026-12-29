@@ -16,20 +16,14 @@ open CategoryTheory MonoidalCategory Mod.Labelled Functor.LaxMonoidal
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
 open scoped CategoryTheory.Obj Pseudofunctor.StrongTrans
 
-universe u v w
+universe u
 
 namespace CategoryTheory.Pseudofunctor.MonoidFamily
 
-variable {J : Type*} [Category* J] {i : LocallyDiscrete Jᵒᵖ} {X : J ⥤ Scheme.{max v w}}
-    (A : MonoidFamily (overDiagram X)) (I : Type v) (G : Type w)
+variable {J : Type*} [Category* J] {i : LocallyDiscrete Jᵒᵖ}
 
 scoped instance tensorRight_preservesImageSubobjects {Y : J ⥤ Scheme.{u}}
     (Z : (overDiagram Y).obj i) : (tensorRight Z).PreservesImageSubobjects :=
   inferInstanceAs (tensorRight (show (Y.obj i.as.unop).Modules from Z)).PreservesImageSubobjects
-
-/-- Tensor labelled modules by lines throughout a diagram of schemes. -/
-abbrev labelledLineAction :
-    pointwiseProd (A.labelled I G) (linesOn X).fullsubcategory.core ⟶ A.labelled I G :=
-  A.labelledTensorAction I G (linesOn X)
 
 end CategoryTheory.Pseudofunctor.MonoidFamily

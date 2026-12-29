@@ -70,8 +70,6 @@ instance (i : B) [IsGroupoid (F.obj i)] [IsGroupoid (G.obj i)] :
   inferInstanceAs (IsGroupoid (F.obj i × G.obj i))
 
 /-- The first projection of the pointwise product. -/
-@[expose, simps! app_toFunctor_obj app_toFunctor_map
-  naturality_hom_toNatTrans_app naturality_inv_toNatTrans_app]
 def fst : pointwiseProd F G ⟶ F where
   app i := (Prod.fst (F.obj i) (G.obj i)).toCatHom
   naturality _ := Iso.refl _
@@ -88,9 +86,10 @@ def fst : pointwiseProd F G ⟶ F where
         (F.map g).toFunctor.map (𝟙 _) ≫ 𝟙 _
     simp
 
+@[simp] theorem fst_app_toFunctor (i : B) :
+    ((fst F G).app i).toFunctor = Prod.fst (F.obj i) (G.obj i) := by rfl
+
 /-- The second projection of the pointwise product. -/
-@[expose, simps! app_toFunctor_obj app_toFunctor_map
-  naturality_hom_toNatTrans_app naturality_inv_toNatTrans_app]
 def snd : pointwiseProd F G ⟶ G where
   app i := (Prod.snd (F.obj i) (G.obj i)).toCatHom
   naturality _ := Iso.refl _
@@ -107,11 +106,12 @@ def snd : pointwiseProd F G ⟶ G where
         (G.map g).toFunctor.map (𝟙 _) ≫ 𝟙 _
     simp
 
+@[simp] theorem snd_app_toFunctor (i : B) :
+    ((snd F G).app i).toFunctor = Prod.snd (F.obj i) (G.obj i) := by rfl
+
 variable {F G} {F' G' : B ⥤ᵖ Cat.{v', u'}}
 
 /-- The product of two strong transformations on the same base. -/
-@[expose, simps! app_toFunctor_obj app_toFunctor_map
-  naturality_hom_toNatTrans_app naturality_inv_toNatTrans_app]
 def map (η : F ⟶ F') (θ : G ⟶ G') : pointwiseProd F G ⟶ pointwiseProd F' G' where
   app i := ((η.app i).toFunctor.prod (θ.app i).toFunctor).toCatHom
   naturality f := Cat.Hom.isoMk
@@ -122,6 +122,35 @@ def map (η : F ⟶ F') (θ : G ⟶ G') : pointwiseProd F G ⟶ pointwiseProd F'
     exact prod_congr (η.naturality_id i) (θ.naturality_id i)
   naturality_comp f g := by
     exact prod_congr (η.naturality_comp f g) (θ.naturality_comp f g)
+
+variable (η : F ⟶ F') (θ : G ⟶ G')
+
+@[simp] theorem map_app_toFunctor (i : B) :
+    ((map η θ).app i).toFunctor = (η.app i).toFunctor.prod (θ.app i).toFunctor := by rfl
+
+@[simp] theorem map_naturality_hom_toNatTrans_app {i j : B} (f : i ⟶ j)
+    (X : F.obj i × G.obj i) :
+    ((map η θ).naturality f).hom.toNatTrans.app X =
+      eqToHom (Functor.congr_obj (map_app_toFunctor η θ j)
+        (((pointwiseProd F G).map f).toFunctor.obj X)) ≫
+      Prod.mkHom ((η.naturality f).hom.toNatTrans.app X.1)
+        ((θ.naturality f).hom.toNatTrans.app X.2) ≫
+      eqToHom (congrArg ((pointwiseProd F' G').map f).toFunctor.obj
+        (Functor.congr_obj (map_app_toFunctor η θ i) X).symm) := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
+
+@[simp] theorem map_naturality_inv_toNatTrans_app {i j : B} (f : i ⟶ j)
+    (X : F.obj i × G.obj i) :
+    ((map η θ).naturality f).inv.toNatTrans.app X =
+      eqToHom (congrArg ((pointwiseProd F' G').map f).toFunctor.obj
+        (Functor.congr_obj (map_app_toFunctor η θ i) X)) ≫
+      Prod.mkHom ((η.naturality f).inv.toNatTrans.app X.1)
+        ((θ.naturality f).inv.toNatTrans.app X.2) ≫
+      eqToHom (Functor.congr_obj (map_app_toFunctor η θ j)
+        (((pointwiseProd F G).map f).toFunctor.obj X)).symm := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
 
 end pointwiseProd
 
