@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Iterate.Comparison
+public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Preserves
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Defects
 public import QPainleve.CategoryTheory.ObjectProperty.Subobject
 

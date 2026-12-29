@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Away
+public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Preserves
 public import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
 
 /-!

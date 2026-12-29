@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Preserves
+public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Basic
 public import QPainleve.Algebra.Colimit.Module.Iterate
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
