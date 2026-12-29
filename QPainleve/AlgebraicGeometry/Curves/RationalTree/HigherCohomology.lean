@@ -18,7 +18,7 @@ import TauCeti.CategoryTheory.Linear.FullyFaithful
 
 public section
 
-open CategoryTheory MonoidalCategory CategoryTheory.Limits
+open CategoryTheory MonoidalCategory
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 open AlgebraicGeometry.Scheme.Modules
 
@@ -43,10 +43,8 @@ theorem subsingleton_cohomology_succ (h : HasNonnegativeTreeDegree k L I d) (n :
         (Pi.basisFun k (Fin 2)).subsingleton_cohomology_twistingSheaf_of_neg_card_lt
           (by rw [hd]; simp; omega) (Nat.succ_pos _)
     | @union I J _ _ _ _ _ hi hj =>
-      have : PreservesLimits (tensorLeft L.obj) :=
-        SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
       let S := (mayerVietoris I J).map (tensorLeft L.obj)
-      have hs : S.ShortExact := (shortExact_mayerVietoris I J).map_of_exact _
+      have hs : S.ShortExact := shortExact_map_tensorLeft L.obj (shortExact_mayerVietoris I J)
       have hm : Subsingleton (Cohomology S.X₂ (n + 2)) :=
         (cohomologyTensorBiprodLinearEquiv k L.obj I.pushforwardSubscheme
           J.pushforwardSubscheme _).injective.subsingleton
