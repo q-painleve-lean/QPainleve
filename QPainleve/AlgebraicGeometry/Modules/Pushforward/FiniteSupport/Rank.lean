@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.FiniteFlat
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.AffineSupport
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.BaseChange.AffineSupport
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.BaseChange.Rank
 import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 
 /-! # Fibrewise ranks and the direct image on finite support -/
@@ -20,31 +20,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X Y S X' S' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'} {q : X' ⟶ X}
-    {g : S' ⟶ S} (M : X.Modules)
-
-/-- If the comparison is invertible, a direct image of fixed rank
-retains that rank on the new base. -/
-theorem isVectorBundleOfRank_pushforward_of_isIso_pushforwardBaseChange
-    (w : CommSq q f' f g) [IsIso ((pushforwardBaseChange w).app M)] {r : ℕ}
-    (h : isVectorBundleOfRank S r ((pushforward f).obj M)) :
-    isVectorBundleOfRank S' r ((pushforward f').obj ((pullback q).obj M)) :=
-  (isVectorBundleOfRank S' r).prop_of_iso (asIso ((pushforwardBaseChange w).app M))
-    (isVectorBundleOfRank_pullback g h)
-
-variable [M.IsQuasicoherent]
-    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
-
-/-- Fixed rank of the direct image is preserved under pullback via the
-canonical comparison map. Only affineness of the support is used here. -/
-theorem isVectorBundleOfRank_pushforward_of_isPullback (H : IsPullback q f' f g)
-    [IsAffineHom ((M.annihilator hM).subschemeι ≫ f)]
-    {r : ℕ} (h : isVectorBundleOfRank S r ((pushforward f).obj M)) :
-    isVectorBundleOfRank S' r ((pushforward f').obj ((pullback q).obj M)) := by
-  have := isIso_pushforwardBaseChange_app_of_affine_support H M hM
-  exact M.isVectorBundleOfRank_pushforward_of_isIso_pushforwardBaseChange H.toCommSq h
-
-variable (f) {M : X.Modules}
+variable {X Y S : Scheme.{u}} (f : X ⟶ S) {M : X.Modules}
 
 /-- For an affine direct image from a scheme finite over the base, the
 pushforward has fixed rank precisely when the family is flat over the

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.FiniteSupport.Criterion
+import QPainleve.AlgebraicGeometry.Modules.Pushforward
 
 /-! # The direct image line of a family of point sheaves -/
 
@@ -39,10 +40,9 @@ theorem isInvertible_pushforward_iff_flat_of_geometric_graph_lines
   refine and_iff_left ?_
   intro K _ _ g
   obtain ⟨σ, L, ⟨e⟩⟩ := h K g
-  let e' := (pushforward (Limits.pullback.snd f g)).mapIso e ≪≫
-    (pushforwardComp σ.section_ (Limits.pullback.snd f g)).app L.obj ≪≫
-    (pushforwardCongr σ.id).app L.obj ≪≫ (pushforwardId _).app L.obj
   rw [isVectorBundleOfRank_one]
-  exact (isInvertible _).prop_of_iso e'.symm L.property
+  exact (isInvertible _).prop_of_iso
+    ((pushforward (Limits.pullback.snd f g)).mapIso e ≪≫
+      ((Limits.pullback.snd f g).pushforwardSectionIso σ).app L.obj).symm L.property
 
 end AlgebraicGeometry.Scheme.Modules
