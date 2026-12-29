@@ -66,7 +66,7 @@ variable [IsAlgClosed k]
 
 /-- When the torus module is finite-dimensional, the ray sums vanish. The entire
 boundary-orthogonal class is then the marked contribution of the edge indices. -/
-theorem eq_markedExceptionalContribution_of_finite [Fintype Φ.Ray] [Module.Finite K W]
+theorem eq_markedExceptionalContribution_of_finite [Module.Finite K W]
     (C : Pic Y) (hC : ∀ ρ, ⟪D ρ, C⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C⟫ = nₑ r j) :
     C = markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
@@ -103,7 +103,6 @@ theorem neg_mem_effectiveClasses_of_finite_of_index_nonpos [Module.Finite K W]
     have := isIntegral_internalBlowupTower k b s c hΦ
     Subsingleton W ∧ -C ∈ (Y).effectiveClasses ∧
       (C = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j)) := by
-  let := Fintype.ofFinite Φ.Ray
   have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
   have : SmoothOfRelativeDimension 2 fZ := by
     rw [Φ.finiteFanScheme_over k]

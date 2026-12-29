@@ -31,7 +31,7 @@ universe u
 
 section
 
-variable {K ρ : Type*} [Ring K] [Fintype ρ] {n : ρ → ℕ}
+variable {K ρ : Type*} [Ring K] {n : ρ → ℕ}
     {V : ∀ r, Fin (n r + 1) → Type*}
     [∀ r j, AddCommGroup (V r j)] [∀ r j, Module K (V r j)]
     (edge : ∀ r (j : Fin (n r)), V r j.succ →ₗ[K] V r j.castSucc)
@@ -41,13 +41,21 @@ variable {K ρ : Type*} [Ring K] [Fintype ρ] {n : ρ → ℕ}
 /-- The contribution of the marked ray edges to the Picard group of the
 blowup. Each edge contributes its forward index times the corresponding
 total exceptional class. The index is the negative Euler characteristic
-of the edge cofiber. -/
+of the edge cofiber. We sum over the edges, so a finite marking suffices
+even if infinitely many rays have no edges. As usual for a finitely supported
+sum, the value is zero if infinitely many summands are nonzero. -/
 noncomputable def markedExceptionalContribution : Additive (LineBundleClass Y) :=
-  ∑ r, ∑ j, (edge r j).index • Additive.ofMul (T.exceptionalClass (σ ⟨r, j⟩))
+  ∑ᶠ p : Σ r, Fin (n r), (edge p.1 p.2).index • Additive.ofMul (T.exceptionalClass (σ p))
 
-theorem markedExceptionalContribution_eq_sum :
+theorem markedExceptionalContribution_eq_finsum :
     markedExceptionalContribution (V := V) edge T σ =
-      ∑ r, ∑ j, (edge r j).index • Additive.ofMul (T.exceptionalClass (σ ⟨r, j⟩)) := by rfl
+      ∑ᶠ p : Σ r, Fin (n r), (edge p.1 p.2).index • Additive.ofMul (T.exceptionalClass (σ p)) :=
+  (rfl)
+
+theorem markedExceptionalContribution_eq_sum [Fintype ρ] :
+    markedExceptionalContribution (V := V) edge T σ =
+      ∑ r, ∑ j, (edge r j).index • Additive.ofMul (T.exceptionalClass (σ ⟨r, j⟩)) := by
+  rw [markedExceptionalContribution_eq_finsum, finsum_eq_sum_of_fintype, Fintype.sum_sigma]
 
 /-- With every blowup marked once, the negative coefficients at the marked
 centres give the exceptional contribution of the edge maps. -/
@@ -55,11 +63,13 @@ theorem picardHom_eq_markedExceptionalContribution
     (σ : (Σ r, Fin (n r)) ≃ Fin m) (d : Fin m → ℤ)
     (hd : ∀ r j, d (σ ⟨r, j⟩) = -(edge r j).index) :
     T.picardHom (0, -d) = markedExceptionalContribution (V := V) edge T σ.toEmbedding := by
+  let := Fintype.ofEquiv (Fin m) σ.symm
   apply Additive.toMul.injective
   simp only [BlowupTower.picardHom_apply_toMul, toMul_zero, LineBundleClass.pullback_one,
-    one_mul, markedExceptionalContribution_eq_sum, toMul_sum, toMul_zsmul,
+    one_mul, markedExceptionalContribution_eq_finsum, finsum_eq_sum_of_fintype,
+    toMul_sum, toMul_zsmul,
     toMul_ofMul]
-  rw [← Equiv.prod_comp σ, Fintype.prod_sigma]
+  rw [← Equiv.prod_comp σ]
   simp only [Pi.neg_apply, hd, neg_neg, Equiv.toEmbedding_apply]
 
 @[simp] theorem markedExceptionalContribution_eq_zero [∀ r j, Subsingleton (V r j)] :
@@ -67,13 +77,13 @@ theorem picardHom_eq_markedExceptionalContribution
   have h (r) (j) : (edge r j).index = 0 := by
     nontriviality K
     simp [LinearMap.index_eq_finrank_sub, Module.finrank_zero_of_subsingleton]
-  simp [markedExceptionalContribution_eq_sum, h]
+  simp [markedExceptionalContribution_eq_finsum, h]
 
 end
 
 namespace BoundaryChain
 
-variable {K ρ : Type*} [Field K] [Fintype ρ] {n : ρ → ℕ}
+variable {K ρ : Type*} [Field K] [Finite ρ] {n : ρ → ℕ}
     {t : ∀ r, Fin (n r) → K} {V : ∀ r, Fin (n r + 1) → Type*}
     [∀ r j, AddCommGroup (V r j)] [∀ r j, Module K (V r j)]
     (A : ∀ r, BoundaryChain (t r) (V r))
@@ -100,12 +110,16 @@ theorem exceptional_sign_alongBoundary [∀ r, Subsingleton (V r (Fin.last (n r)
     letI : IsIntegral M.1 := (isClosedPointTower_alongBoundary i J hJ).isIntegral f
     let c := markedExceptionalContribution (V := V) (fun r ↦ (A r).forward) M.2.toTower σ
     (-c) ∈ M.1.effectiveClasses ∧ (c = 0 ↔ ∀ r j, Subsingleton (V r j)) := by
+  let := Fintype.ofFinite ρ
   let M := alongBoundary i J
   have ht := isClosedPointTower_alongBoundary i J hJ
   have : IsIntegral M.1 := ht.isIntegral f
   let E (p : Σ r, Fin (n r)) := Additive.ofMul (M.2.toTower.exceptionalClass (σ p))
-  refine ⟨?_, sum_index_smul_eq_zero_iff A hk E
-    ((linearIndependent_exceptionalClass (ht.bijective_picardHom f).injective).comp σ σ.injective)⟩
+  constructor
+  case right =>
+    rw [markedExceptionalContribution_eq_sum]
+    exact sum_index_smul_eq_zero_iff A hk E
+      ((linearIndependent_exceptionalClass (ht.bijective_picardHom f).injective).comp σ σ.injective)
   rw [markedExceptionalContribution_eq_sum, ← Finset.sum_neg_distrib]
   apply M.1.effectiveClasses.sum_mem
   intro r _

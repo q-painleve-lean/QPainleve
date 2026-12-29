@@ -35,7 +35,7 @@ namespace QPainleve.ToricQConnection.LocalizedRay
 universe u
 
 variable {K R W ι : Type*} [Field K] [CommSemiring R] [Algebra K R]
-    [AddCommGroup W] [Module K W] [Fintype ι] (A : ι → LocalizedRay K R W)
+    [AddCommGroup W] [Module K W] (A : ι → LocalizedRay K R W)
 
 variable [Module.Finite K (ker (gluingDifference (fun r ↦ (A r).toTorus)))]
     (hf : ∀ r, (A r).FiniteEdges) (h : ι → ℤ) (hh : ∀ r, 0 < h r)
@@ -57,7 +57,7 @@ include hk in
 /-- For a finite-dimensional torus and nonpositive Euler characteristic the torus vanishes,
 the exceptional contribution is anti-effective, and every nonzero diagram
 has nonzero exceptional contribution. This direction needs no projectivity. -/
-theorem exceptional_sign_of_index_nonpos [Module.Finite K W] [IsNoetherian X]
+theorem exceptional_sign_of_index_nonpos [Finite ι] [Module.Finite K W] [IsNoetherian X]
     (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f]
     (hχ : (gluingDifference (fun r ↦ (A r).toTorus)).index ≤ 0) :
     let M := alongBoundary i J
@@ -77,7 +77,7 @@ theorem exceptional_sign_of_index_nonpos [Module.Finite K W] [IsNoetherian X]
   simpa only [funext hedge] using
     BoundaryChain.exceptional_sign_alongBoundary D hk' i J σ f hJ hord hlabel
 
-variable (k) [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
+variable [Fintype ι] (k) [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
 
 include hf hh in
