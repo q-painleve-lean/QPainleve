@@ -86,6 +86,22 @@ end IsRegularPointTower
 
 namespace IsClosedPointTower
 
+/-- Each total exceptional class has a Cartier representative of dimension at most one
+over the projected centre. -/
+theorem exists_isEffectiveCartier_exceptionalClass_dim_le_one
+    {F : Type u} [Field F] [PerfectField F] [IsIntegral X] [IsNoetherian X]
+    (hT : IsClosedPointTower X T) (π : X ⟶ Spec (.of F))
+    [SmoothOfRelativeDimension 2 π] (i : Fin n) :
+    ∃ (I : Y.IdealSheafData) (hI : I.IsEffectiveCartier),
+      (mk hI.toInvertibleSheaf)⁻¹ = T.exceptionalClass i ∧
+      (∀ D : X.IdealSheafData, hT.baseCenter i ∈ D.support → D.comap T.toBase ≤ I) ∧
+      topologicalKrullDim I.subscheme ≤ 1 := by
+  obtain ⟨I, hI, hi, hbase⟩ := hT.exists_isEffectiveCartier_exceptionalClass π i
+  have : IsIntegral Y := hT.isIntegral π
+  have : SmoothOfRelativeDimension 2 (T.toBase ≫ π) := hT.smoothOfRelativeDimension π
+  have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (T.toBase ≫ π) (n := 2)
+  exact ⟨I, hI, hi, hbase, hI.topologicalKrullDim_subscheme_le (d := 1) hY.le⟩
+
 variable [IsProper (X ↘ Spec (.of k))] [PerfectField k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   (hT : IsClosedPointTower X T)
@@ -110,12 +126,8 @@ theorem exists_exceptional_eulerCharBelow_eq_classIntersectionNumber (i : Fin n)
   have : IsProper (Y ↘ Spec (.of k)) := by
     rw [← comp_over T.toBase (Spec (.of k))]
     infer_instance
-  have : IsIntegral Y := hT.isIntegral f
-  have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) := hT.smoothOfRelativeDimension f
-  obtain ⟨I, hI, hi, hbase⟩ := hT.exists_isEffectiveCartier_exceptionalClass f i
-  have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ Spec (.of k)) (n := 2)
-  have hdim : topologicalKrullDim I.subscheme < 2 :=
-    (hI.topologicalKrullDim_subscheme_le (d := 1) hY.le).trans_lt (by norm_num)
+  obtain ⟨I, hI, hi, hbase, hd⟩ := hT.exists_isEffectiveCartier_exceptionalClass_dim_le_one f i
+  have hdim : topologicalKrullDim I.subscheme < 2 := hd.trans_lt (by decide)
   refine ⟨I, hI, hi, hbase, fun L ↦ ?_⟩
   have h := hT.isRegularPointTower f
   obtain ⟨a, ha⟩ := (hT.bijective_picardHom f).surjective (Additive.ofMul L)

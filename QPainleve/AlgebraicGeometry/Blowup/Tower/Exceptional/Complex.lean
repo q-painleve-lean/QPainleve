@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.EulerPairing
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Cone
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Pairing
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 
 /-!
 # The exceptional contribution of a strictly perfect complex
@@ -41,20 +40,22 @@ variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
 
 include hT hd hij hj hL
 
-variable [PreconnectedSpace Y] {A : CochainComplex Y.Modules ℤ}
+variable {A : CochainComplex Y.Modules ℤ}
 
 /-- The exceptional line on a total transform pairs with every strictly
 perfect complex by intersection with its determinant, with a minus sign. -/
-theorem neg_eulerPairingBelow_exceptionalTail (hA : isStrictlyPerfect Y A) :
+theorem neg_eulerPairingBelow_exceptionalTail
+    (hc : ∀ c d : I.subscheme, I.subschemeι c ∈ connectedComponent (I.subschemeι d))
+    (hA : isStrictlyPerfect Y A) :
     -hA.eulerPairingBelow k ((pushforward I.subschemeι).obj L.obj) 2 =
       Chow.classIntersectionNumber k Y hA.determinantClass (T.exceptionalClass j) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   have : IsProper (Y ↘ Spec (.of k)) := by
     rw [← comp_over T.toBase (Spec (.of k))]
     infer_instance
-  exact (hA.neg_eulerPairingBelow_pushforward_eq_classIntersectionNumber k hI hd L
-    (hT.eulerCharBelow_eq_zero_of_exceptionalTail k hI
-      (hd.trans_lt (by decide)) hij hj L hL)).trans (by rw [hj])
+  rw [hA.neg_eulerPairingBelow_pushforward_eq_classIntersectionNumber k hI hd hc L, hj]
+  rw [← eulerCharBelow_mk, hL]
+  exact hT.eulerCharBelow_pullback_exceptionalTail k hI (hd.trans_lt (by decide)) hij hj
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower
 
@@ -102,17 +103,14 @@ theorem exists_exceptional_neg_eulerPairingBelow_eq_classIntersectionNumber
     rw [← comp_over T.toBase (Spec (.of k))]
     infer_instance
   have : IsIntegral Y := hT.isIntegral f
-  have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
-  obtain ⟨I, hI, hi, hbase⟩ := hT.exists_isEffectiveCartier_exceptionalClass f j
-  have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)
-  have hd : topologicalKrullDim I.subscheme ≤ 1 :=
-    hI.topologicalKrullDim_subscheme_le (d := 1) hY.le
+  obtain ⟨I, hI, hi, hbase, hd⟩ := hT.exists_isEffectiveCartier_exceptionalClass_dim_le_one f j
   obtain ⟨L, hL⟩ := mk_surjective (LineBundleClass.pullback I.subschemeι (T.exceptionalTail j))
   refine ⟨I, hI, L, hi, hbase, hL, ?_⟩
   intro A V hA hV δ g B _ b hb y hc χ
   have he := hA.virtualRank_and_determinantClass_of_acyclic_pullback_mappingCone hV
     (Y ↘ S) δ g b hb y
-  rw [(hT.isRegularPointTower f).neg_eulerPairingBelow_exceptionalTail k hI hd le_rfl hi L hL hA,
+  rw [(hT.isRegularPointTower f).neg_eulerPairingBelow_exceptionalTail k hI hd le_rfl hi L hL
+    (fun _ _ ↦ by rw [PreconnectedSpace.connectedComponent_eq_univ]; trivial) hA,
     he.2, ← hi]
   simp only [Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hd]
   have h := map_add (intersectionNumberHomOfDimLEOne k hd I.subschemeι)

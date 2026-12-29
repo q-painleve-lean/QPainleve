@@ -66,6 +66,48 @@ theorem eulerPairingBelow_eq_sum (h : isStrictlyPerfect X K) (M : X.Modules) (b 
   exact hn ((congrArg (_ * ·) (eulerCharBelow_eq_zero_of_isZero k
     ((tensorRight M).map_isZero hz) b)).trans (mul_zero _))
 
+/-- The zero complex pairs to zero at every cutoff. -/
+@[simp]
+theorem eulerPairingBelow_zero_complex (M : X.Modules) (b : ℕ) :
+    (isStrictlyPerfect_zero X).eulerPairingBelow k M b = 0 := by
+  rw [eulerPairingBelow_eq_sum k _ M b (s := ∅)
+    (fun n _ ↦ (HomologicalComplex.eval X.Modules (.up ℤ) n).map_isZero (isZero_zero _)),
+    Finset.sum_empty]
+
+/-- A bundle placed in degree `n` contributes with sign `(-1)ⁿ`. -/
+@[simp]
+theorem eulerPairingBelow_single (E : FiniteLocallyFreeSheaf X) (n : ℤ)
+    (M : X.Modules) (b : ℕ) :
+    (isStrictlyPerfect_single n E.property).eulerPairingBelow k M b =
+      (n.negOnePow : ℤ) * eulerCharBelow k X (E.dual.obj ⊗ M) b := by
+  have he := isStrictlyPerfect_single n E.property
+  have hs (i : ℤ) (hi : i ∉ ({n} : Finset ℤ)) :=
+    HomologicalComplex.isZero_single_obj_X (.up ℤ) n E.obj i (by simpa using hi)
+  rw [he.eulerPairingBelow_eq_sum k M b hs, Finset.sum_singleton, term_single]
+
+/-- An odd shift changes the sign of the Euler pairing. -/
+@[simp]
+theorem eulerPairingBelow_shift (m : ℤ) (h' : isStrictlyPerfect X (K⟦m⟧))
+    (M : X.Modules) (b : ℕ) :
+    h'.eulerPairingBelow k M b = (m.negOnePow : ℤ) *
+      eulerPairingBelow k (((isStrictlyPerfect X).prop_shift_iff_of_isStableUnderShift K m).mp h')
+        M b := by
+  have h := ((isStrictlyPerfect X).prop_shift_iff_of_isStableUnderShift K m).mp h'
+  change _ = (m.negOnePow : ℤ) * h.eulerPairingBelow k M b
+  rw [eulerPairingBelow_def, eulerPairingBelow_def, mul_finsum,
+    ← finsum_comp_equiv (Equiv.addLeft (-m))]
+  refine finsum_congr fun n ↦ ?_
+  have ht : h'.term (-m + n) = h.term n :=
+    (h.term_shift m _).trans (congrArg h.term (by lia))
+  rw [Equiv.coe_addLeft, ht, Int.negOnePow_add, Int.negOnePow_neg, Units.val_mul, mul_assoc]
+
+/-- Pairing with a zero sheaf gives zero at every cutoff. -/
+theorem eulerPairingBelow_eq_zero_of_isZero (h : isStrictlyPerfect X K)
+    {M : X.Modules} (hM : IsZero M) (b : ℕ) : h.eulerPairingBelow k M b = 0 := by
+  have hz (n : ℤ) : eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b = 0 :=
+    eulerCharBelow_eq_zero_of_isZero k ((tensorLeft (h.term n).dual.obj).map_isZero hM) b
+  simp only [eulerPairingBelow_def, hz, mul_zero, finsum_zero]
+
 /-- The pairing vanishes on an empty ambient scheme. -/
 @[simp]
 theorem eulerPairingBelow_eq_zero_of_isEmpty [IsEmpty X] (h : isStrictlyPerfect X K)
@@ -108,32 +150,40 @@ theorem eulerPairingBelow_pushforward_eq (h : isStrictlyPerfect X K) (L : Invert
   rw [he, mk_det_dual, intersectionNumber_inv_of_topologicalKrullDim_le_one k hC]
   ring
 
-/-- For direct images from curves the cutoff at two computes a pairing
+variable (hi : ∀ c d : C, i c ∈ connectedComponent (i d))
+
+include hi
+
+/-- For curves mapping into one connected component, cutoff two gives a pairing
 invariant under quasi-isomorphisms of strictly perfect complexes. -/
-theorem eulerPairingBelow_pushforward_eq_of_quasiIso [PreconnectedSpace X]
+theorem eulerPairingBelow_pushforward_eq_of_quasiIso
     {K' : CochainComplex X.Modules ℤ} (h : isStrictlyPerfect X K) (h' : isStrictlyPerfect X K')
     (f : K ⟶ K') [QuasiIso f] (L : InvertibleSheaf C) :
     h.eulerPairingBelow k ((pushforward i).obj L.obj) 2 =
       h'.eulerPairingBelow k ((pushforward i).obj L.obj) 2 := by
-  rcases isEmpty_or_nonempty X with he | ⟨⟨x⟩⟩
-  · simp
-  · rw [h.eulerPairingBelow_pushforward_eq k hC i L x
-      (fun n c ↦ (h.term n).rank.apply_eq_of_preconnectedSpace _ _),
-      h'.eulerPairingBelow_pushforward_eq k hC i L x
-      (fun n c ↦ (h'.term n).rank.apply_eq_of_preconnectedSpace _ _),
+  rcases isEmpty_or_nonempty C with he | ⟨⟨d⟩⟩
+  · have hz := (pushforward i).map_isZero (Scheme.Modules.isZero_of_isEmpty L.obj)
+    rw [h.eulerPairingBelow_eq_zero_of_isZero k hz, h'.eulerPairingBelow_eq_zero_of_isZero k hz]
+  · rw [h.eulerPairingBelow_pushforward_eq k hC i L (i d)
+      (fun n c ↦ (h.term n).rank.apply_eq_of_isPreconnected
+        isPreconnected_connectedComponent (hi c d) mem_connectedComponent),
+      h'.eulerPairingBelow_pushforward_eq k hC i L (i d)
+      (fun n c ↦ (h'.term n).rank.apply_eq_of_isPreconnected
+        isPreconnected_connectedComponent (hi c d) mem_connectedComponent),
       h.virtualRank_eq_of_quasiIso h' f, h.determinantClass_eq_of_quasiIso h' f]
 
-/-- For a preconnected ambient scheme, an Euler-zero line on the curve
+/-- When the image lies in one connected component, an Euler-zero line
 pairs by the negative of the intersection with the determinant. -/
-theorem eulerPairingBelow_pushforward_of_eulerCharBelow_eq_zero [PreconnectedSpace X]
+theorem eulerPairingBelow_pushforward_of_eulerCharBelow_eq_zero
     (h : isStrictlyPerfect X K) (L : InvertibleSheaf C) (hL : eulerCharBelow k C L.obj 2 = 0) :
     h.eulerPairingBelow k ((pushforward i).obj L.obj) 2 =
       -intersectionNumber k i h.determinantClass := by
-  rcases isEmpty_or_nonempty X with he | ⟨⟨x⟩⟩
-  · have : IsEmpty C := Function.isEmpty i
-    rw [eulerPairingBelow_eq_zero_of_isEmpty, intersectionNumber_eq_zero_of_isEmpty, neg_zero]
-  · rw [h.eulerPairingBelow_pushforward_eq k hC i L x
-      (fun n c ↦ (h.term n).rank.apply_eq_of_preconnectedSpace _ _), hL, mul_zero, zero_sub]
+  rcases isEmpty_or_nonempty C with he | ⟨⟨d⟩⟩
+  · have hz := (pushforward i).map_isZero (Scheme.Modules.isZero_of_isEmpty L.obj)
+    rw [h.eulerPairingBelow_eq_zero_of_isZero k hz, intersectionNumber_eq_zero_of_isEmpty, neg_zero]
+  · rw [h.eulerPairingBelow_pushforward_eq k hC i L (i d)
+      (fun n c ↦ (h.term n).rank.apply_eq_of_isPreconnected
+        isPreconnected_connectedComponent (hi c d) mem_connectedComponent), hL, mul_zero, zero_sub]
 
 end isStrictlyPerfect
 
@@ -148,14 +198,15 @@ variable (k : Type u) [Field k] {Y : Scheme.{u}} [Y.Over (Spec (.of k))]
 /-- Pairing with an Euler-zero line supported on a Cartier divisor gives
 the negative intersection of the determinant with the divisor. -/
 theorem neg_eulerPairingBelow_pushforward_eq_classIntersectionNumber
-    [PreconnectedSpace Y] (hA : isStrictlyPerfect Y A)
+    (hA : isStrictlyPerfect Y A)
     (hI : I.IsEffectiveCartier) (hd : topologicalKrullDim I.subscheme ≤ 1)
+    (hi : ∀ c d : I.subscheme, I.subschemeι c ∈ connectedComponent (I.subschemeι d))
     (L : InvertibleSheaf I.subscheme)
     (hL : Scheme.Modules.eulerCharBelow k I.subscheme L.obj 2 = 0) :
     -hA.eulerPairingBelow k ((pushforward I.subschemeι).obj L.obj) 2 =
       Chow.classIntersectionNumber k Y hA.determinantClass
         (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ := by
-  rw [hA.eulerPairingBelow_pushforward_of_eulerCharBelow_eq_zero k hd I.subschemeι L hL,
+  rw [hA.eulerPairingBelow_pushforward_of_eulerCharBelow_eq_zero k hd I.subschemeι hi L hL,
     neg_neg, Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hd]
 
 end AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
