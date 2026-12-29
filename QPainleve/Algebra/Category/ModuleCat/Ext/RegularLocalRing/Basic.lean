@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Evaluation
 public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Vanishing
 public import QPainleve.RingTheory.RegularLocalRing.Parameters
+import QPainleve.RingTheory.Ideal.Colon
 
 /-!
 # Evaluation at the closed point of a regular local ring
@@ -47,13 +48,14 @@ theorem subsingleton_ext_residueField_of_ne (hd : ringKrullDim R = d)
       (Ideal.mem_radical_annihilator_quotient rs) h
   · exact hr.subsingleton_ext_quotient_of_length_lt _ h
 
-/-- Pushing any nonzero top class along sections of a module gives a quotient
-map whose kernel consists of sections vanishing at the closed point. -/
-theorem surjective_extSectionMap_and_ker_eq (hd : ringKrullDim R = d)
+/-- A nonzero top class identifies the closed fiber of any module with its top Ext
+from the residue field, by pushing the class along each element. -/
+theorem exists_fiberEquivExt (hd : ringKrullDim R = d)
     {η : Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R R) d} (hη : η ≠ 0)
     (N : ModuleCat.{u} R) :
-    Function.Surjective (extSectionMap η N) ∧
-      LinearMap.ker (extSectionMap η N) = maximalIdeal R • ⊤ := by
+    ∃ e : (N ⧸ (maximalIdeal R • ⊤ : Submodule R N)) ≃ₗ[R]
+      Ext.{u} (of R (R ⧸ maximalIdeal R)) N d,
+      ∀ x : N, e (Submodule.Quotient.mk x) = extSectionMap η N x := by
   have := isSimpleModule_ext_residueField hd
   have hgen := IsSimpleModule.span_singleton_eq_top R hη
   obtain ⟨rs, hs, rfl, hr⟩ := exists_parameters hd
@@ -61,6 +63,21 @@ theorem surjective_extSectionMap_and_ker_eq (hd : ringKrullDim R = d)
   clear hη
   revert η
   rw [← hs]
-  exact fun {_} h ↦ hr.surjective_extSectionMap_and_ker_eq h N
+  exact fun {_} h ↦ ⟨(hr.topExtEquiv h N).symm, hr.topExtEquiv_symm_mk h N⟩
+
+/-- Pushing any nonzero top class along sections of a module gives a quotient
+map whose kernel consists of sections vanishing at the closed point. -/
+theorem surjective_extSectionMap_and_ker_eq (hd : ringKrullDim R = d)
+    {η : Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R R) d} (hη : η ≠ 0)
+    (N : ModuleCat.{u} R) :
+    Function.Surjective (extSectionMap η N) ∧
+      LinearMap.ker (extSectionMap η N) = maximalIdeal R • ⊤ := by
+  obtain ⟨e, he⟩ := exists_fiberEquivExt hd hη N
+  refine ⟨fun y ↦ ?_, ?_⟩
+  · obtain ⟨x, hx⟩ := e.surjective y
+    obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+    exact ⟨z, (he z).symm.trans hx⟩
+  · ext x
+    rw [LinearMap.mem_ker, ← he, map_eq_zero_iff e e.injective, Submodule.Quotient.mk_eq_zero]
 
 end IsRegularLocalRing

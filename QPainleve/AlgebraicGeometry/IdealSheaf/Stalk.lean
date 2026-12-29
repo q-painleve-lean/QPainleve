@@ -8,7 +8,8 @@ module
 public import Mathlib.AlgebraicGeometry.Artinian
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 public import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
-import TauCeti.AlgebraicGeometry.Modules.Stalk.Pushforward
+import TauCeti.AlgebraicGeometry.Modules.Pullback.ClosedImmersion
+import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 
 /-!
 # Stalks of ideal sheaves
@@ -29,52 +30,49 @@ variable {X : Scheme.{u}}
 
 open Scheme.Modules
 
-private theorem exists_stalkPushforwardSubschemeEquiv (I : X.IdealSheafData) (p : X) :
-    ∃ e : I.pushforwardSubscheme.presheaf.stalk p ≃ₗ[X.presheaf.stalk p]
-      (X.presheaf.stalk p ⧸ I.stalkIdeal p), ∀ a,
-      e (I.toPushforwardSubscheme.stalkₗ p (unitStalkLinearEquiv p a)) =
-        Ideal.Quotient.mk (I.stalkIdeal p) a := by
-  by_cases hp : p ∈ I.support
-  · have hp : p ∈ Set.range I.subschemeι := by rwa [range_subschemeι]
-    obtain ⟨q, rfl⟩ := hp
-    let f := stalkPushforwardₛₗ I.subschemeι (Scheme.Modules.unit I.subscheme) q
-    let e := (unitStalkLinearEquiv q).symm
-    let g := (I.stalkQuotientStalkIdealEquiv q).symm
-    refine ⟨LinearEquiv.ofBijective
-      { toFun := fun m ↦ g (e (f m))
-        map_add' := by intros; simp only [map_add]
-        map_smul' := ?_ }
-      (g.bijective.comp (e.bijective.comp (stalkPushforwardₛₗ_bijective _ _ _
-        I.subschemeι.isEmbedding.isInducing))), ?_⟩
-    · intro a m
-      rw [map_smulₛₗ, e.map_smul, smul_eq_mul, map_mul, Algebra.smul_def,
-        Ideal.Quotient.algebraMap_eq]
-      exact congrArg (· * _) (I.stalkQuotientStalkIdealEquiv_symm_stalkMap q a)
-    · intro a
-      change g (e (f (I.toPushforwardSubscheme.stalkₗ _ (unitStalkLinearEquiv _ a)))) = _
-      obtain ⟨U, hu, t, rfl⟩ := X.presheaf.exists_germ_eq a
-      erw [unitStalkLinearEquiv_germ, Hom.stalkₗ_germ, I.toPushforwardSubscheme_app,
-        stalkPushforwardₛₗ_germ, unitStalkLinearEquiv_symm_germ, ← I.subschemeι.germ_stalkMap_apply]
-      exact I.stalkQuotientStalkIdealEquiv_symm_stalkMap q _
-  · have := not_nontrivial_iff_subsingleton.mp
-      (mt I.nontrivial_stalk_pushforwardSubscheme_iff.mp hp)
-    have : Subsingleton (X.presheaf.stalk p ⧸ I.stalkIdeal p) :=
-      Submodule.Quotient.subsingleton_iff.mpr (I.stalkIdeal_eq_top_of_notMem_support hp)
-    exact ⟨LinearEquiv.ofSubsingleton _ _, fun _ ↦ Subsingleton.elim _ _⟩
+section
+
+/-- The usual stalk action, specialized to the unit sheaf to make it available
+for compositions with `unitStalkLinearEquiv`. -/
+noncomputable local instance unitStalkModule (p : X) : Module (X.presheaf.stalk p)
+    ((Scheme.Modules.unit X).presheaf.stalk p) := stalkModule (Scheme.Modules.unit X) p
+
+/-- The kernel of restriction on germs of functions is the stalk ideal. -/
+theorem ker_stalkₗ_toPushforwardSubscheme (I : X.IdealSheafData) (p : X) :
+    LinearMap.ker (I.toPushforwardSubscheme.stalkₗ p ∘ₗ
+      (unitStalkLinearEquiv p).toLinearMap) =
+      I.stalkIdeal p := by
+  have he : I.toPushforwardSubscheme =
+      (pullbackPushforwardAdjunction I.subschemeι).unit.app (Scheme.Modules.unit X) ≫
+        (pushforward I.subschemeι).map (pullbackObjUnitIso I.subschemeι).hom := by
+    have h := pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitIso_hom I.subschemeι
+    rw [Adjunction.homEquiv_unit] at h
+    exact I.toPushforwardSubscheme_def.trans h.symm
+  rw [LinearMap.ker_comp, he, Hom.stalkₗ_comp, LinearMap.ker_comp_of_ker_eq_bot _
+    (LinearMap.ker_eq_bot.mpr (Scheme.Modules.Hom.stalkₗ_injective_of_mono
+      ((pushforward I.subschemeι).map (pullbackObjUnitIso I.subschemeι).hom) p)),
+    I.subschemeι.ker_stalkₗ_unit_app_of_isClosedImmersion, ker_subschemeι,
+    Submodule.comap_equiv_eq_map_symm, Submodule.map_smul'', Submodule.map_top,
+    LinearMap.range_eq_top.mpr (unitStalkLinearEquiv p).symm.surjective]
+  exact Ideal.mul_top _
 
 /-- Restriction of functions identifies the quotient by the stalk ideal with
 the stalk of the direct image of the subscheme structure sheaf. -/
 noncomputable def stalkQuotientEquivPushforwardSubscheme (I : X.IdealSheafData) (p : X) :
     (X.presheaf.stalk p ⧸ I.stalkIdeal p) ≃ₗ[X.presheaf.stalk p]
       I.pushforwardSubscheme.presheaf.stalk p :=
-  (I.exists_stalkPushforwardSubschemeEquiv p).choose.symm
+  (Submodule.quotEquivOfEq _ _ (I.ker_stalkₗ_toPushforwardSubscheme p).symm).trans
+    (LinearMap.quotKerEquivOfSurjective _
+      ((I.toPushforwardSubscheme.stalkₗ_surjective_of_epi p).comp
+        (unitStalkLinearEquiv p).surjective))
 
 @[simp] theorem stalkQuotientEquivPushforwardSubscheme_mk (I : X.IdealSheafData)
     (p : X) (a : X.presheaf.stalk p) :
     I.stalkQuotientEquivPushforwardSubscheme p (Ideal.Quotient.mk (I.stalkIdeal p) a) =
       I.toPushforwardSubscheme.stalkₗ p (unitStalkLinearEquiv p a) := by
-  unfold stalkQuotientEquivPushforwardSubscheme
-  rw [← (I.exists_stalkPushforwardSubschemeEquiv p).choose_spec a, LinearEquiv.symm_apply_apply]
+  rfl
+
+end
 
 /-- A reduced locally Artinian closed subscheme cuts out the maximal ideal in the
 ambient local ring at each point of its support. -/

@@ -10,6 +10,7 @@ public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Vanishing
 public import TauCeti.RingTheory.QuotSMulTop
 
 import TauCeti.LinearAlgebra.Exact
+import QPainleve.RingTheory.Ideal.Colon
 
 /-!
 # Ext into a principal Cartier divisor

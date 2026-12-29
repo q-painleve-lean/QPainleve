@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
+public import TauCeti.AlgebraicGeometry.LineBundle.NonvanishingLocus
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Sequence
 import QPainleve.AlgebraicGeometry.Modules.Pushforward.Preimmersion.Stalk
 import TauCeti.LinearAlgebra.Span.Basic

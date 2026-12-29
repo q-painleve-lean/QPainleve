@@ -8,6 +8,8 @@ module
 public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularLocalRing.Basic
 public import TauCeti.AlgebraicGeometry.Modules.BaseStalk
 import TauCeti.LinearAlgebra.Span.Basic
+import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
+import QPainleve.Algebra.Category.ModuleCat.RestrictScalars
 
 /-!
 # Evaluating a point Ext class on global sections
@@ -80,12 +82,22 @@ theorem residueExtEquivOfStalkEquiv_apply {A B : X.Modules}
       residueExtEquivOfStalkEquiv k p (e.trans f) i x :=
   DFunLike.congr_fun (residueExtEquivOfStalkEquiv_trans k p e f i) x
 
+@[simp] theorem residueExtEquivOfStalkEquiv_symm {A B : X.Modules}
+    (e : A.presheaf.stalk p ≃ₗ[R] B.presheaf.stalk p) (i : ℕ) :
+    residueExtEquivOfStalkEquiv k p e.symm i = (residueExtEquivOfStalkEquiv k p e i).symm := by
+  ext x
+  apply (residueExtEquivOfStalkEquiv k p e i).injective
+  rw [LinearEquiv.apply_symm_apply, residueExtEquivOfStalkEquiv_apply_apply,
+    LinearEquiv.symm_trans_self, residueExtEquivOfStalkEquiv_refl, LinearEquiv.refl_apply]
+
 variable (η : Ext.{u}
   (of (X.presheaf.stalk p) (X.presheaf.stalk p ⧸ maximalIdeal (X.presheaf.stalk p)))
   (of (X.presheaf.stalk p) (X.presheaf.stalk p)) d)
 
-/-- Push a local extension class along the germ of a global section. -/
-def residueExtEvaluation : Γ(M, ⊤) →ₗ[k] residueExt k p M d := by
+/-- Evaluation is linear in the extension class as well as in the section. -/
+def residueExtEvaluationLinear (d : ℕ) :
+    (restrictScalars (X.baseRingToStalk k p)).obj (of R (Ext.{u} κ (of R R) d)) →ₗ[k]
+      Γ(M, ⊤) →ₗ[k] residueExt k p M d := by
   let x : (⊤ : X.Opens) := ⟨p, trivial⟩
   letI := M.moduleSectionStalk x
   letI : Algebra k Γ(X, ⊤) := X.algebraOfOver k ⊤
@@ -93,30 +105,26 @@ def residueExtEvaluation : Γ(M, ⊤) →ₗ[k] residueExt k p M d := by
     IsScalarTower.of_algebraMap_smul fun c s ↦
       (base_smul_globalSections_eq_baseRingToStructurePresheaf_smul k X M c s).symm
   have := M.isScalarTower_base_section_moduleStalk k x
-  exact ((restrictScalars (X.baseRingToStalk k p)).map (ofHom (η.extSectionMap V))).hom ∘ₗ
-    (M.germₗ x).restrictScalars k
+  let e : V ≃ₗ[R] Ext.{u} (of R R) V 0 :=
+    (homSelfLinearEquiv R V).symm.trans Ext.linearEquiv₀.symm
+  let b := Ext.bilinearCompOfLinear R κ (of R R) V d 0 d (add_zero d)
+  exact LinearMap.lcomp k _ ((M.germₗ x).restrictScalars k) ∘ₗ
+    restrictScalarsBilinear (X.baseRingToStalk k p) (b.compl₂ e.toLinearMap)
+
+/-- Push a local extension class along the germ of a global section. -/
+def residueExtEvaluation : Γ(M, ⊤) →ₗ[k] residueExt k p M d :=
+  residueExtEvaluationLinear k p M d η
 
 theorem residueExtEvaluation_apply (s : Γ(M, ⊤)) :
     residueExtEvaluation k p M η s =
       η.extSectionMap V (M.presheaf.germ ⊤ p trivial s) := by
-  exact congrArg (η.extSectionMap V) (M.germₗ_apply (⟨p, trivial⟩ : (⊤ : X.Opens)) s)
-
-/-- Evaluation is linear in the extension class as well as in the section. -/
-def residueExtEvaluationLinear (d : ℕ) :
-    (restrictScalars (X.baseRingToStalk k p)).obj (of R (Ext.{u} κ (of R R) d)) →ₗ[k]
-      Γ(M, ⊤) →ₗ[k] residueExt k p M d where
-  toFun ξ := residueExtEvaluation k p M ξ
-  map_add' ξ ζ := by
-    ext s
-    erw [LinearMap.add_apply, residueExtEvaluation_apply, residueExtEvaluation_apply,
-      residueExtEvaluation_apply, Ext.extSectionMap_apply, Ext.extSectionMap_apply,
-      Ext.extSectionMap_apply, Ext.add_comp]
-    rfl
-  map_smul' c ξ := by
-    ext s
-    erw [LinearMap.smul_apply, residueExtEvaluation_apply, residueExtEvaluation_apply]
-    exact DFunLike.congr_fun (Ext.extSectionMap_smul (show Ext.{u} κ (of R R) d from ξ)
-      V (X.baseRingToStalk k p c)) (M.presheaf.germ ⊤ p trivial s)
+  let x : (⊤ : X.Opens) := ⟨p, trivial⟩
+  let e : V ≃ₗ[R] Ext.{u} (of R R) V 0 :=
+    (homSelfLinearEquiv R V).symm.trans Ext.linearEquiv₀.symm
+  change η.comp (e (M.germₗ x s)) (add_zero d) = _
+  unfold e
+  erw [LinearEquiv.trans_apply, Ext.linearEquiv₀_symm_apply, homSelfLinearEquiv_symm_apply,
+    M.germₗ_apply, Ext.extSectionMap_apply]
 
 @[simp] theorem residueExtEvaluationLinear_apply :
     residueExtEvaluationLinear k p M d η = residueExtEvaluation k p M η := by rfl
@@ -129,12 +137,11 @@ include hd hη
 /-- The nonzero top class identifies the fiber of the stalk with top local Ext. -/
 def fiberEquivResidueExt (hd : ringKrullDim R = d) (hη : η ≠ 0) :
     (V ⧸ (maximalIdeal R • ⊤ : Submodule R V)) ≃ₗ[R] Ext.{u} κ V d :=
-  let h := IsRegularLocalRing.surjective_extSectionMap_and_ker_eq hd hη V
-  (Submodule.quotEquivOfEq _ _ h.2.symm).trans
-    ((η.extSectionMap V).quotKerEquivOfSurjective h.1)
+  (IsRegularLocalRing.exists_fiberEquivExt hd hη V).choose
 
 @[simp] theorem fiberEquivResidueExt_mk (x : M.presheaf.stalk p) :
-    fiberEquivResidueExt p M η hd hη (Submodule.Quotient.mk x) = η.extSectionMap V x := by rfl
+    fiberEquivResidueExt p M η hd hη (Submodule.Quotient.mk x) = η.extSectionMap V x :=
+  (IsRegularLocalRing.exists_fiberEquivExt hd hη V).choose_spec x
 
 /-- Evaluation factors through the class of the germ in the fiber. -/
 theorem residueExtEvaluation_eq_fiberEquivResidueExt (s : Γ(M, ⊤)) :

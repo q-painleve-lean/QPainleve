@@ -8,8 +8,6 @@ module
 public import QPainleve.RingTheory.LocalRing.Cotangent
 public import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 public import QPainleve.AlgebraicGeometry.ResidueDegree
-import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-import Mathlib.FieldTheory.IsAlgClosed.Basic
 import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
 import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 

@@ -45,7 +45,8 @@ open scoped Classical in
 onto. The kernel loses one dimension precisely on the tree. The local Ext
 group one degree below the top accounts for exactly this loss. -/
 theorem surjective_residueExtEvaluation_and_finrank_ker
-    (h : HasNonnegativeTreeDegree k L I d) (hI : I.IsEffectiveCartier)
+    (h : HasNonnegativeTreeDegree k L I d)
+    (hI : p ∈ I.support → ∃ x : R, IsSMulRegular R x ∧ I.stalkIdeal p = Ideal.span {x})
     [IsRegularLocalRing R] (hd : ringKrullDim R = ↑(n + 1 : ℕ)) (hr : (X ↘ S).residueDegree p = 1)
     {η : Ext.{u} κ (of R R) (n + 1)} (hη : η ≠ 0) :
     Function.Surjective (residueExtEvaluation k p M η) ∧
@@ -58,7 +59,7 @@ theorem surjective_residueExtEvaluation_and_finrank_ker
   have := Module.finite_of_finrank_eq_succ hdim
   obtain ⟨hs, -, hk, ha⟩ :=
     IdealSheafData.surjective_residueExtEvaluation_and_finrank_ker
-      (I := I) (L := L) (fun _ ↦ hI.exists_stalkIdeal_eq_span_singleton p)
+      (I := I) (L := L) hI
       (fun y _ ↦ InvertibleSheaf.isGloballyGenerated_iff.mp h.isGloballyGenerated y) hd hr hη
   rw [hdim] at hk ha
   refine ⟨hs, ?_, ha⟩
@@ -70,7 +71,8 @@ open scoped Classical in
 on the tree and zero elsewhere. The preceding Ext group accounts for the
 dimension lost by the kernel on the tree. -/
 theorem surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_one
-    (h : HasNonnegativeTreeDegree k L I d) (hI : I.IsEffectiveCartier)
+    (h : HasNonnegativeTreeDegree k L I d)
+    (hI : p ∈ I.support → ∃ x : R, IsSMulRegular R x ∧ I.stalkIdeal p = Ideal.span {x})
     [IsRegularLocalRing R] (hd : ringKrullDim R = ↑(n + 1 : ℕ)) (hr : (X ↘ S).residueDegree p = 1)
     (D : InvertibleSheaf X)
     {η : Ext.{u} κ (of R (D.obj.presheaf.stalk p)) (n + 1)} (hη : η ≠ 0) :
@@ -86,8 +88,9 @@ theorem surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_on
   have := Module.finite_of_finrank_eq_succ hdim
   obtain ⟨hs, hrank, hk, ha⟩ :=
     IdealSheafData.surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_one
-      (I := I) (L := L) (fun _ ↦ hI.exists_stalkIdeal_eq_span_singleton p)
-      (fun y _ ↦ InvertibleSheaf.isGloballyGenerated_iff.mp h.isGloballyGenerated y) hd hr D hη
+      (I := I) (L := L) hI
+      (fun y _ ↦ InvertibleSheaf.isGloballyGenerated_iff.mp h.isGloballyGenerated y) hd hr
+      D.obj ((nonempty_linearEquiv_stalk_of_isInvertible D.obj p).map LinearEquiv.symm) hη
   rw [hdim] at hk ha
   refine ⟨hs, hrank, ?_, ha⟩
   rw [hk]
@@ -115,7 +118,8 @@ theorem surjective_residueExtTensorEvaluation_and_finrank
   have := isRegularLocalRing_stalk_of_smooth f p
   have hd := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f (n + 1)).mp
     inferInstance).2 p hp
-  exact h.surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_one hI hd
+  exact h.surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_one
+    (fun _ ↦ hI.exists_stalkIdeal_eq_span_singleton p) hd
     (f.residueDegree_eq_one_of_isClosed hp) D hη
 
 end IdealSheafData.HasNonnegativeTreeDegree

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Cartier
+public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.ClosedSubscheme
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Tensor
 public import QPainleve.AlgebraicGeometry.ResidueDegree
 import TauCeti.LinearAlgebra.Dimension.Submodule
@@ -72,8 +73,8 @@ theorem surjective_residueExtEvaluation_and_finrank_ker
       obtain ⟨⟨a⟩, ⟨b⟩, -⟩ :=
         residueExt_tensor_pushforwardSubscheme_of_stalkIdeal_eq_span_singleton k L p hx he hd hp
       simp only [ite_eq_left hp, a.finrank_eq, b.finrank_eq, hκ, and_self]
-    · have := subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem k L p hp n
-      have := subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem k L p hp (n + 1)
+    · have := subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem k p L.obj hp n
+      have := subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem k p L.obj hp (n + 1)
       simp only [ite_eq_right hp, Module.finrank_zero_of_subsingleton, and_self]
   refine ⟨hs, hdim.1, ?_, ?_⟩
   · rw [LinearMap.finrank_ker_eq_sub_of_surjective _ hs, hdim.1]
@@ -92,29 +93,29 @@ theorem surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_on
       ∃ s : Γ(((InvertibleSheaf.pullback I.subschemeι).obj L).obj, ⊤),
         y ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus s)
     [IsRegularLocalRing R] (hd : ringKrullDim R = ↑(n + 1 : ℕ)) (hr : (X ↘ S).residueDegree p = 1)
-    (D : InvertibleSheaf X)
-    {η : Ext.{u} κ (of R (D.obj.presheaf.stalk p)) (n + 1)} (hη : η ≠ 0) :
-    Function.Surjective (residueExtTensorEvaluation k p D.obj M η) ∧
-    Module.finrank k (LinearMap.range (residueExtTensorEvaluation k p D.obj M η)) =
+    (D : X.Modules) (hD : Nonempty (D.presheaf.stalk p ≃ₗ[R] R))
+    {η : Ext.{u} κ (of R (D.presheaf.stalk p)) (n + 1)} (hη : η ≠ 0) :
+    Function.Surjective (residueExtTensorEvaluation k p D M η) ∧
+    Module.finrank k (LinearMap.range (residueExtTensorEvaluation k p D M η)) =
       (if p ∈ I.support then 1 else 0) ∧
-    Module.finrank k (LinearMap.ker (residueExtTensorEvaluation k p D.obj M η)) =
+    Module.finrank k (LinearMap.ker (residueExtTensorEvaluation k p D M η)) =
       Module.finrank k Γ(M, ⊤) - (if p ∈ I.support then 1 else 0) ∧
-    Module.finrank k (LinearMap.ker (residueExtTensorEvaluation k p D.obj M η)) +
-      Module.finrank k (residueExt k p (D.obj ⊗ M) n) = Module.finrank k Γ(M, ⊤) := by
-  obtain ⟨e⟩ := nonempty_linearEquiv_stalk_of_isInvertible D.obj p
-  let a := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.symm.toModuleIso (n + 1)
-  let t (i : ℕ) := residueExtEquivOfStalkEquiv k p (tensorStalkEquivOfLeft p D.obj M e.symm) i
-  have ht (s : Γ(M, ⊤)) : t (n + 1) (residueExtTensorEvaluation k p D.obj M η s) =
+    Module.finrank k (LinearMap.ker (residueExtTensorEvaluation k p D M η)) +
+      Module.finrank k (residueExt k p (D ⊗ M) n) = Module.finrank k Γ(M, ⊤) := by
+  obtain ⟨e⟩ := hD
+  let a := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.toModuleIso (n + 1)
+  let t (i : ℕ) := residueExtEquivOfStalkEquiv k p (tensorStalkEquivOfLeft p D M e) i
+  have ht (s : Γ(M, ⊤)) : t (n + 1) (residueExtTensorEvaluation k p D M η s) =
       residueExtEvaluation k p M (a η) s :=
-    residueExtEquivOfStalkEquiv_residueExtTensorEvaluation k p D.obj M η e.symm s
+    residueExtEquivOfStalkEquiv_residueExtTensorEvaluation k p D M η e s
   obtain ⟨hs, hrank, hk, ha⟩ := surjective_residueExtEvaluation_and_finrank_ker hI hL hd hr
     ((map_ne_zero_iff a a.injective).mpr hη)
-  have he : LinearMap.ker (residueExtTensorEvaluation k p D.obj M η) =
+  have he : LinearMap.ker (residueExtTensorEvaluation k p D M η) =
       LinearMap.ker (residueExtEvaluation k p M (a η)) := by
     ext s
     rw [LinearMap.mem_ker, LinearMap.mem_ker, ← ht,
       map_eq_zero_iff (t (n + 1)) (t (n + 1)).injective]
-  have hsurj : Function.Surjective (residueExtTensorEvaluation k p D.obj M η) := by
+  have hsurj : Function.Surjective (residueExtTensorEvaluation k p D M η) := by
     intro y
     obtain ⟨s, hs⟩ := hs (t (n + 1) y)
     exact ⟨s, (t (n + 1)).injective ((ht s).trans hs)⟩

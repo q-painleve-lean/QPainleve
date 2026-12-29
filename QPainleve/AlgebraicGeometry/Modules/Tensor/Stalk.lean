@@ -32,6 +32,24 @@ local notation "R" => (X.presheaf.stalk p)
   rw [Hom.stalkₗ_germ, tensorWithSection_app_apply, tensorStalkEquiv_germ_tmulRight,
     M.presheaf.germ_res_apply U.leTop p hp s]
 
+/-- Tensor with a fixed germ in the second factor. -/
+def stalkTensorRight (x : M.presheaf.stalk p) :
+    D.presheaf.stalk p →ₗ[R] (D ⊗ M).presheaf.stalk p :=
+  (TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf D M p).symm.toLinearMap ∘ₗ
+    (TensorProduct.mk R (D.presheaf.stalk p) (M.presheaf.stalk p)).flip x
+
+@[simp] theorem tensorStalkEquiv_stalkTensorRight (x : M.presheaf.stalk p)
+    (w : D.presheaf.stalk p) :
+    TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf D M p
+      (stalkTensorRight p D M x w) = w ⊗ₜ[R] x := by
+  exact LinearEquiv.apply_symm_apply _ _
+
+@[simp] theorem stalkTensorRight_germ (s : Γ(M, ⊤)) :
+    stalkTensorRight p D M (M.presheaf.germ ⊤ p trivial s) = (tensorWithSection D s).stalkₗ p := by
+  ext w
+  apply (TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf D M p).injective
+  rw [tensorStalkEquiv_stalkTensorRight, tensorStalkEquiv_stalkₗ_tensorWithSection]
+
 /-- Trivializing the first factor of a tensor product at one stalk
 identifies the tensor product stalk with the second factor. -/
 def tensorStalkEquivOfLeft (e : D.presheaf.stalk p ≃ₗ[R] R) :
