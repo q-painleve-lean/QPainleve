@@ -18,8 +18,9 @@ public import QPainleve.AlgebraicGeometry.Morphisms.Thickening.GeometricFiber
 The support of a proper family of geometric graph lines embeds as a
 closed subscheme of the base with the same underlying space. Its ideal
 cuts out exactly the tests on which the sheaf is a line on a closed
-section. In particular this recovers the line on nonreduced test schemes
-without assuming flatness in advance.
+section. The ideal criterion only needs a closed immersion of the support
+into the base and local cyclicity on the test scheme. In particular this recovers the line on
+nonreduced test schemes without assuming flatness in advance.
 -/
 
 public noncomputable section
@@ -31,8 +32,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules
 
 open TauCeti.AlgebraicGeometry
-
-namespace HasGeometricGraphLines
 
 variable {X S Y T : Scheme.{u}} {M : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
     {f : X ⟶ S} (h : M.HasGeometricGraphLines f)
@@ -72,6 +71,48 @@ theorem _root_.AlgebraicGeometry.Scheme.Hom.graphLineProperty_iff_isIso_support_
     ⟨s, inferInstance, ⟨N, hN⟩,
       ⟨asIso ((pullbackPushforwardAdjunction s.section_).unit.app M)⟩⟩
 
+variable {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
+
+include H
+
+section
+
+variable (hc : ((pullback p).obj M).fiberRankLELocus 1 = ⊤)
+    [IsClosedImmersion
+      ((M.annihilator (fun U ↦ M.finite_sections_of_isAffineOpen U.val U.property)).subschemeι ≫ f)]
+
+include hc
+
+/-- The defining ideal of the closed immersion into the base also pulls
+back exactly. -/
+theorem ker_support_baseChange :
+    ((((pullback p).obj M).annihilator (finPull p)).subschemeι ≫ q).ker =
+      ((M.annihilator finM).subschemeι ≫ f).ker.comap g := by
+  rw [annihilator_pullback_of_locally_cyclic M p
+    ((fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top _ 1).mp hc)]
+  exact ((M.annihilator finM).comap_map_of_isPullback_of_isClosedImmersion_comp f H).symm
+
+/-- The base ideal classifies graph lines on every test scheme, including
+nilpotent thickenings. The recovered line need not be chosen in advance. -/
+theorem graphLineProperty_pullback_iff_of_locally_cyclic :
+    q.graphLineProperty ((pullback p).core.obj ⟨M⟩) ↔
+      ((M.annihilator finM).subschemeι ≫ f).ker ≤ g.ker := by
+  have hp := IdealSheafData.isPullback_subschemeMap_of_eq
+    (annihilator_pullback_of_locally_cyclic M p
+      ((fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top _ 1).mp hc)) H
+  have : IsClosedImmersion ((((pullback p).obj M).annihilator (finPull p)).subschemeι ≫ q) :=
+    MorphismProperty.of_isPullback (P := @IsClosedImmersion) hp inferInstance
+  change q.graphLineProperty ⟨(pullback p).obj M⟩ ↔ _
+  rw [q.graphLineProperty_iff_isIso_support_of_locally_cyclic hc,
+    IsClosedImmersion.isIso_iff_ker_eq_bot, ker_support_baseChange H hc,
+    IdealSheafData.le_ker_iff_comap_eq_bot]
+
+end
+
+omit H
+
+namespace HasGeometricGraphLines
+
 include h
 
 /-- At most one generator is needed locally on the ambient space.
@@ -89,15 +130,6 @@ theorem fiberRankLELocus_one_eq_top : M.fiberRankLELocus 1 = ⊤ := by
   let l := Limits.pullback.lift x (𝟙 _) (show x ≫ f = 𝟙 _ ≫ g by simp [g])
   exact ht ⟨l y, by rw [← Scheme.Hom.comp_apply]; simp [l]⟩
 
-/-- Consequently the annihilator of the whole module commutes with
-arbitrary pullback, including maps which are not changes of base. -/
-theorem annihilator_pullback (p : Y ⟶ X) :
-    ((pullback p).obj M).annihilator (finPull p) = (M.annihilator finM).comap p := by
-  apply annihilator_pullback_of_locally_cyclic M p
-  apply (M.range_subset_fiberRankLELocus_iff_fittingIdeal_eq_top p 1).mp
-  rw [h.fiberRankLELocus_one_eq_top]
-  exact Set.subset_univ _
-
 variable [IsProper
   ((M.annihilator (fun U ↦ M.finite_sections_of_isAffineOpen U.val U.property)).subschemeι ≫ f)]
 
@@ -110,33 +142,15 @@ theorem isThickening_support : IsThickening ((M.annihilator finM).subschemeι �
   have := isClosedImmersion_of_comp_eq_id _ σ.section_ σ.id
   exact M.isIso_support_baseChange_of_graph_line f (IsPullback.of_hasPullback f g) σ L e
 
-variable {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
-
-include H
-
-/-- The defining ideal of the closed immersion into the base also pulls
-back exactly. -/
-theorem ker_support_baseChange :
-    ((((pullback p).obj M).annihilator (finPull p)).subschemeι ≫ q).ker =
-      ((M.annihilator finM).subschemeι ≫ f).ker.comap g := by
-  have := h.isThickening_support
-  rw [h.annihilator_pullback p]
-  exact ((M.annihilator finM).comap_map_of_isPullback_of_isClosedImmersion_comp f H).symm
-
-/-- The base ideal classifies graph lines on every test scheme, including
-nilpotent thickenings. The recovered line need not be chosen in advance. -/
+include H in
+/-- For a proper family of geometric graph lines, the ideal detects graph
+lines after arbitrary base change. -/
 theorem graphLineProperty_pullback_iff :
     q.graphLineProperty ((pullback p).core.obj ⟨M⟩) ↔
       ((M.annihilator finM).subschemeι ≫ f).ker ≤ g.ker := by
   have := h.isThickening_support
-  have hp := IdealSheafData.isPullback_subschemeMap_of_eq (h.annihilator_pullback p) H
-  have : IsClosedImmersion ((((pullback p).obj M).annihilator (finPull p)).subschemeι ≫ q) :=
-    MorphismProperty.of_isPullback (P := @IsClosedImmersion) hp inferInstance
-  change q.graphLineProperty ⟨(pullback p).obj M⟩ ↔ _
-  rw [q.graphLineProperty_iff_isIso_support_of_locally_cyclic
-      (h.of_isPullback H).fiberRankLELocus_one_eq_top,
-    IsClosedImmersion.isIso_iff_ker_eq_bot, h.ker_support_baseChange H,
-    IdealSheafData.le_ker_iff_comap_eq_bot]
+  exact graphLineProperty_pullback_iff_of_locally_cyclic H
+    (h.of_isPullback H).fiberRankLELocus_one_eq_top
 
 end HasGeometricGraphLines
 
