@@ -41,13 +41,6 @@ open CategoryTheory.Sheaf.MulActionSheaf QPainleve.IntegralTorus
 local notation "χ" => diagonalizableWeightEvaluation fppfTopology k (configurationCharacters N)
 local notation "bN" => Nonempty.some (inferInstance : Nonempty (Module.Basis (Fin 2) ℤ N))
 
-/-- The eigenvalue at every occurrence is a unit, whether or not its
-label is chosen as reference on the ray. -/
-theorem rayDiagram_eigenvalue_isUnit (X : ∫ᶜ Ω) (ρ : Set.range v)
-    (l : Fin (occCount v ρ.val)) : IsUnit ((D a).eigenvalue X ρ l) := by
-  rw [rayDiagram_eigenvalue, rayScalar_eq_relativeUnit]
-  exact Units.isUnit _
-
 /-- All integral grades at a primitive ray have rank equal to the sum
 of the ordered multiplicities, even on a nontrivial configuration torsor. -/
 theorem rayDiagram_grade_rank (X : ∫ᶜ Ω) (M : (D a).Fibre (wt) (rk) X)

@@ -24,21 +24,6 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{u}}
     {A : Pseudofunctor.MonoidFamily (overDiagram S)} {I D : Type*}
     {n : I → ℕ} (E : OrderedDiagram A n D)
 
-open Functor.LaxMonoidal
-
-/-- A single invertible eigenvalue on the source ray forces the common
-comparison scalar of the operator and its whole flag to be invertible. -/
-theorem map_ray_unit {X Y : C} (f : X ⟶ Y) (i : I)
-    (hu : ∃ r, IsUnit (E.eigenvalue X i r)) :
-    ∃ a : Γ(S.obj X, ⊤)ˣ, E.sectionMap X i ≫ (algebraAtMap A f).hom =
-      globalSectionsSmul _ ↑a ≫ ε (pullback (S.map f)) ≫ (pullback (S.map f)).map
-        (E.sectionMap Y i) ∧
-      ∀ r, E.eigenvalue X i r = (S.map f).appTop (E.eigenvalue Y i r) * ↑a := by
-  obtain ⟨a, ha, he⟩ := E.map_ray f i
-  obtain ⟨r, hr⟩ := hu
-  rw [he r] at hr
-  exact ⟨(isUnit_of_mul_isUnit_right hr).unit, ha, he⟩
-
 variable [Fintype I] (w : D → I → ℤ) (d : ∀ i, Fin (n i) → ℕ)
 
 /-- Detect both the ordered and the stable conditions on a quasi-coherent

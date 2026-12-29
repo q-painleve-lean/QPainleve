@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Moduli.Ordered.Framed
+public import QPainleve.ToricQConnection.Moduli.Ordered.Framed.Basic
 public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Diagram.EssentialImage
 
 /-! # The stable inclusion over the full framed parameter scheme -/
