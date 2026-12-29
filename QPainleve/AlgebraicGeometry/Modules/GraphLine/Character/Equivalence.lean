@@ -41,19 +41,18 @@ theorem affineGraphLineEquiv_def :
   change (π).graphLineEquiv.functor.obj (⟨AlgHom.specSplitEpiEquiv R A p.1.as⟩, p.2) = _
   rw [AlgHom.specSplitEpiEquiv_apply]
 
-/-- Morphisms in a fixed augmentation fiber are induced by the
-isomorphisms of its lines. -/
-@[simp] theorem affineGraphLineEquiv_functor_map (a : A →ₐ[R] R)
-    {L M : Core (InvertibleSheaf (Spec (.of R)))} (i : L ⟶ M) :
-    (affineGraphLineEquiv R A).functor.map (X := (Discrete.mk a, L))
-        (Y := (Discrete.mk a, M)) (𝟙 _, i) =
-      eqToHom (affineGraphLineEquiv_functor_obj R A (Discrete.mk a, L)) ≫
-        (π).graphLineEquiv.functor.map (X := (Discrete.mk a.specSplitEpi, L))
-          (Y := (Discrete.mk a.specSplitEpi, M)) (𝟙 _, i) ≫
-        eqToHom (affineGraphLineEquiv_functor_obj R A (Discrete.mk a, M)).symm := by
+/-- The forward functor transports the augmentation component to sections
+and preserves the isomorphism of lines. -/
+@[simp] theorem affineGraphLineEquiv_functor_map {p q : P} (a : p ⟶ q) :
+    (affineGraphLineEquiv R A).functor.map a =
+      eqToHom (affineGraphLineEquiv_functor_obj R A p) ≫
+        (π).graphLineEquiv.functor.map (X := (⟨p.1.as.specSplitEpi⟩, p.2))
+          (Y := (⟨q.1.as.specSplitEpi⟩, q.2))
+          ((Discrete.functor (fun b : A →ₐ[R] R ↦ Discrete.mk b.specSplitEpi)).map a.1, a.2) ≫
+        eqToHom (affineGraphLineEquiv_functor_obj R A q).symm := by
   generalize_proofs _ h₁ h₂
   revert h₁ h₂
-  rw [affineGraphLineEquiv_def, ← AlgHom.specSplitEpiEquiv_apply]
+  rw [affineGraphLineEquiv_def, ← funext (AlgHom.specSplitEpiEquiv_apply R A)]
   intro h₁ h₂
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Character.Coincidence
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Character.Equivalence
+import QPainleve.AlgebraicGeometry.Modules.GraphLine.Isomorphisms
 
 /-! # Graph lines and evaluation in affine coordinates -/
 
@@ -86,11 +87,7 @@ theorem graphLineIdeal_eq_ofIdealSpec_span_X_sub_C :
 the difference of the two coordinates. -/
 theorem graphCoincidenceIdeal_eq_ofIdealSpec_span_sub :
     (π).graphCoincidenceIdeal M N = ofIdealSpec (Ideal.span {χ(N) X - χ(M) X}) := by
-  conv_lhs =>
-    rw [graphCoincidenceIdeal_eq_ofIdealSpec_map_ker, graphLineCharacter_eq_evalRingHom M,
-      ker_evalRingHom, Ideal.map_span, Set.image_singleton, map_sub]
-  rw [show χ(N) (C (χ(M) X)) = χ(M) X from
-    graphLineCharacter_algebraMap (B := R[X]) (S := R) N _]
+  rw [graphCoincidenceIdeal_eq_of_adjoin_eq_top M N Polynomial.adjoin_X, Set.image_singleton]
 
 /-- Over any test algebra, coincidence of the affine-line sections is
 equality of their coordinate values after specialization. -/
@@ -108,14 +105,14 @@ its infinitesimal part. -/
 theorem graphLineIdeal_eq_iff_X_eq :
     (π).graphLineIdeal M = (π).graphLineIdeal N ↔ χ(M) X = χ(N) X := by
   rw [← graphCoincidenceIdeal_eq_bot_iff, graphCoincidenceIdeal_eq_ofIdealSpec_span_sub,
-    ofIdealSpec_eq_bot_iff, Ideal.span_singleton_eq_bot, sub_eq_zero, eq_comm]
+    Ideal.ofIdealSpec_eq_bot_iff, Ideal.span_singleton_eq_bot, sub_eq_zero, eq_comm]
 
 /-- Equality of closed supports detects the coordinate only up to nilpotents. -/
 theorem support_graphLineIdeal_eq_iff_isNilpotent_sub_X :
     ((π).graphLineIdeal M).support = ((π).graphLineIdeal N).support ↔
       IsNilpotent (χ(N) X - χ(M) X) := by
   rw [← support_graphCoincidenceIdeal_eq_top_iff, graphCoincidenceIdeal_eq_ofIdealSpec_span_sub,
-    support_ofIdealSpec_eq_top_iff, Ideal.span_singleton_le_iff_mem, mem_nilradical]
+    Ideal.support_ofIdealSpec_eq_top_iff, Ideal.span_singleton_le_iff_mem, mem_nilradical]
 
 /-- Every scalar occurs as the coordinate of a graph line with any
 prescribed invertible direct image. -/
@@ -133,5 +130,37 @@ theorem exists_graphLineCharacter_X_eq (a : R) (L : InvertibleSheaf (Spec (.of R
     exact aeval_X a
   · rw [affineGraphLineEquiv_functor_obj, graphLineEquiv_functor_obj_obj, graphLine_obj_of]
     exact ⟨(pushforwardSectionIso f (aeval a).specSplitEpi).app L.obj⟩
+
+/-- A nonzero nilpotent displacement preserves the closed support but changes
+the annihilator. The two graph lines become isomorphic exactly over the
+vanishing locus of the displacement. -/
+theorem exists_graphLine_same_support_ne_ideal_add_of_isNilpotent
+    (a : R) {δ : R} (hne : δ ≠ 0) (hδ : IsNilpotent δ)
+    (L : InvertibleSheaf (Spec (.of R))) :
+    ∃ M N : (π).graphLineProperty.FullSubcategory,
+      (π).graphLineCharacter M X = a ∧ (π).graphLineCharacter N X = a + δ ∧
+      Nonempty ((pushforward (π)).obj M.obj.of ≅ L.obj) ∧
+      Nonempty ((pushforward (π)).obj N.obj.of ≅ L.obj) ∧
+      ((π).graphLineIdeal M).support = ((π).graphLineIdeal N).support ∧
+      (π).graphLineIdeal M ≠ (π).graphLineIdeal N ∧
+      (π).graphCoincidenceIdeal M N = ofIdealSpec (R := .of R) (Ideal.span {(δ : R)}) ∧
+      ∀ {T : Type u} [CommRing T] (g : R →+* T) {Y : Scheme.{u}}
+        {p : Y ⟶ Spec (.of (Polynomial R))} {q : Y ⟶ Spec (.of T)},
+        IsPullback p q (π) (Spec.map (CommRingCat.ofHom g)) →
+          (Nonempty ((pullback p).obj M.obj.of ≅ (pullback p).obj N.obj.of) ↔ g δ = 0) := by
+  obtain ⟨M, hM, i⟩ := exists_graphLineCharacter_X_eq a L
+  obtain ⟨N, hN, j⟩ := exists_graphLineCharacter_X_eq (a + δ) L
+  refine ⟨M, N, hM, hN, i, j, ?_, ?_, ?_, ?_⟩
+  · rw [support_graphLineIdeal_eq_iff_isNilpotent_sub_X, hM, hN, add_sub_cancel_left]
+    exact hδ
+  · rw [Ne, graphLineIdeal_eq_iff_X_eq, hM, hN]
+    exact fun h ↦ hne (add_eq_left.mp h.symm)
+  · rw [graphCoincidenceIdeal_eq_ofIdealSpec_span_sub, hM, hN, add_sub_cancel_left]
+  · intro T _ g Y p q H
+    rw [H.nonempty_iso_pullback_iff_of_graphLineProperty M N,
+      graphCoincidenceIdeal_le_ker_specMap_iff_map_X_eq, hM, hN, map_add]
+    obtain ⟨i⟩ := i
+    obtain ⟨j⟩ := j
+    rw [and_iff_left ⟨(pullback _).mapIso (i ≪≫ j.symm)⟩, eq_comm, add_eq_left]
 
 end AlgebraicGeometry.Scheme.Hom

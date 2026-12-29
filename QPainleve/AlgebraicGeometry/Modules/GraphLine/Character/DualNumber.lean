@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Character.Polynomial
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Isomorphisms
-public import Mathlib.RingTheory.DualNumber
+public import TauCeti.Algebra.DualNumber.Basic
 
 /-! # Infinitesimally separated graph lines -/
 
@@ -18,7 +17,7 @@ open AlgebraicGeometry.Scheme.Modules
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Hom
+namespace DualNumber
 
 open Polynomial Scheme.IdealSheafData
 
@@ -45,22 +44,8 @@ theorem exists_graphLine_same_support_ne_ideal_add_eps [Nontrivial R]
       ∀ {T : Type u} [CommRing T] (g : D →+* T) {Y : Scheme.{u}}
         {p : Y ⟶ Spec (.of (Polynomial D))} {q : Y ⟶ Spec (.of T)},
         IsPullback p q (π) (Spec.map (CommRingCat.ofHom g)) →
-          (Nonempty ((pullback p).obj M.obj.of ≅ (pullback p).obj N.obj.of) ↔ g ε = 0) := by
-  obtain ⟨M, hM, i⟩ := exists_graphLineCharacter_X_eq a L
-  obtain ⟨N, hN, j⟩ := exists_graphLineCharacter_X_eq (a + ε) L
-  refine ⟨M, N, hM, hN, i, j, ?_, ?_, ?_, ?_⟩
-  · rw [support_graphLineIdeal_eq_iff_isNilpotent_sub_X, hM, hN, add_sub_cancel_left]
-    exact DualNumber.isNilpotent_eps
-  · rw [Ne, graphLineIdeal_eq_iff_X_eq, hM, hN]
-    intro h
-    have he : (ε : R[ε]) = 0 := add_left_cancel (h.symm.trans (add_zero a).symm)
-    exact one_ne_zero (show (1 : R) = 0 from congrArg TrivSqZeroExt.snd he)
-  · rw [graphCoincidenceIdeal_eq_ofIdealSpec_span_sub, hM, hN, add_sub_cancel_left]
-  · intro T _ g Y p q H
-    rw [H.nonempty_iso_pullback_iff_of_graphLineProperty M N,
-      graphCoincidenceIdeal_le_ker_specMap_iff_map_X_eq, hM, hN, map_add]
-    obtain ⟨i⟩ := i
-    obtain ⟨j⟩ := j
-    rw [and_iff_left ⟨(pullback _).mapIso (i ≪≫ j.symm)⟩, eq_comm, add_eq_left]
+          (Nonempty ((pullback p).obj M.obj.of ≅ (pullback p).obj N.obj.of) ↔ g ε = 0) :=
+  Scheme.Hom.exists_graphLine_same_support_ne_ideal_add_of_isNilpotent a
+    eps_ne_zero isNilpotent_eps L
 
-end AlgebraicGeometry.Scheme.Hom
+end DualNumber

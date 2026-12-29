@@ -45,6 +45,21 @@ theorem graphLineCharacter_def :
     f.graphLineCharacter M ((Spec.preimage f).hom r) = r :=
   DFunLike.congr_fun (f.graphLineCharacter_comp_preimage M) r
 
+section Algebra
+
+variable {B S : Type u} [CommRing B] [CommRing S] [Algebra S B]
+
+local notation "π" => Spec.algebraMap S B
+
+/-- The character of a graph on an affine algebra respects the base. -/
+@[simp] theorem graphLineCharacter_algebraMap
+    (P : (π).graphLineProperty.FullSubcategory) (r : S) :
+    (π).graphLineCharacter P (algebraMap S B r) = r := by
+  simpa only [Spec.preimage_map, CommRingCat.hom_ofHom] using
+    (π).graphLineCharacter_preimage P r
+
+end Algebra
+
 /-- Isomorphic graph lines have identical characters. -/
 theorem graphLineCharacter_eq_of_hom {M N : f.graphLineProperty.FullSubcategory}
     (i : M ⟶ N) : f.graphLineCharacter M = f.graphLineCharacter N := by
