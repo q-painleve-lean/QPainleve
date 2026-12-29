@@ -134,7 +134,7 @@ variable (k Q) in
 noncomputable def toKernel (hT : Triangle.mk i p δ ∈ distTriang C) :
     (A ⟶ Q⟦(1 : ℤ)⟧) →ₗ[k] LinearMap.ker (evaluation k Q δ) :=
   (restriction k Q i).codRestrict _ fun f ↦
-    (exact_restriction_evaluation hT _).2 ⟨f, rfl⟩
+    (exact_restriction_evaluation hT).apply_apply_eq_zero f
 
 @[simp] theorem toKernel_apply (f : A ⟶ Q⟦(1 : ℤ)⟧) :
     ↑(toKernel k Q hT f) = restriction k Q i f := by rfl
@@ -151,12 +151,13 @@ theorem shortExact_toKernel (hL : Subsingleton (L ⟶ Q⟦(-1 : ℤ)⟧)) :
     have : Subsingleton (L⟦(1 : ℤ)⟧ ⟶ Q) :=
       ((shiftEquiv C (1 : ℤ)).toAdjunction.homEquiv L Q).subsingleton_congr.mpr hL
     rw [Subsingleton.elim g 0, Functor.map_zero]
-  · intro f
-    rw [← Subtype.val_inj, toKernel_apply, Submodule.coe_zero]
-    have hex : Function.Exact (Linear.leftComp k (Q⟦(1 : ℤ)⟧) p) (restriction k Q i) :=
+  · have hex : Function.Exact (Linear.leftComp k (Q⟦(1 : ℤ)⟧) p) (restriction k Q i) :=
       (Triangle.exact_leftComp hT (Q⟦(1 : ℤ)⟧)).comp_injective
         ((S).homLinearEquiv k L Q).symm ((S).homLinearEquiv k L Q).symm.injective (map_zero _)
-    exact hex f
+    exact Function.Exact.codRestrict
+      (f := (Linear.leftComp k (Q⟦(1 : ℤ)⟧) p).toAddMonoidHom)
+      (g := (restriction k Q i).toAddMonoidHom) hex (LinearMap.ker (evaluation k Q δ))
+      (fun f ↦ (toKernel k Q hT f).property)
   · exact Function.Exact.surjective_codRestrict_ker
       (f := (restriction k Q i).toAddMonoidHom) (g := (evaluation k Q δ).toAddMonoidHom)
       (exact_restriction_evaluation hT)
