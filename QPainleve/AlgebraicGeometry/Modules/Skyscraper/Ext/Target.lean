@@ -32,7 +32,8 @@ theorem mapExt_linearStalkFunctor_bijective_of_iso_skyscraper (M : X.Modules)
     {N : X.Modules} {V : ModuleCat.{u} R} (e : N ≅ (linearSkyscraperFunctor p).obj V)
     (n : ℕ) :
     Function.Bijective ((linearStalkFunctor p).mapExtAddHom.{u, u} M N n) := by
-  have := (linearStalkSkyscraperAdjunction p).isIso_unit_app_of_iso e
+  have : IsIso ((linearStalkSkyscraperAdjunction p).unit.app N) :=
+    (SheafOfModules.stalkSkyscraperAdjunction X.sheaf p).isIso_unit_app_of_iso e
   exact (linearStalkSkyscraperAdjunction p).mapExt_bijective_of_isIso_unit_app M N n
 
 /-- Ext with values in the residue field skyscraper is computed at the given point,

@@ -30,15 +30,19 @@ local notation "N" => (of R M)
 /-- Evaluation at one identifies degree zero Ext out of the quotient with the target. -/
 def extZeroQuotientEquiv : Ext.{u} Q N 0 ≃ₗ[R] M :=
   Ext.linearEquiv₀.trans <| homLinearEquiv.trans <|
-    (LinearMap.extendScalarsOfSurjectiveEquiv
-      (show Function.Surjective (algebraMap R (R ⧸ I)) from Quotient.mk_surjective)).trans
-        (LinearMap.ringLmapEquivSelf (R ⧸ I) R M)
+    (I.quotientLinearMapEquivTorsionBySet M).trans <|
+      (LinearEquiv.ofEq (Submodule.torsionBySet R M I) ⊤
+        ((Module.isTorsionBySet_iff_torsionBySet_eq_top (I : Set R)).mp
+          (I.isTorsionBySet_of_isScalarTower M))).trans Submodule.topEquiv
 
 theorem extZeroQuotientEquiv_apply (a : Ext.{u} Q N 0) :
-    I.extZeroQuotientEquiv M a = (Ext.linearEquiv₀ (R := R) a) (1 : R ⧸ I) := by rfl
+    I.extZeroQuotientEquiv M a = (Ext.linearEquiv₀ (R := R) a) (1 : R ⧸ I) := by
+  exact I.coe_quotientLinearMapEquivTorsionBySet_apply M
+    (homLinearEquiv (S := R) (Ext.linearEquiv₀ (R := R) a))
 
 @[simp] theorem extZeroQuotientEquiv_mk₀ (f : Q ⟶ N) :
     I.extZeroQuotientEquiv M (Ext.mk₀ f) = f (1 : R ⧸ I) := by
+  rw [extZeroQuotientEquiv_apply]
   exact congrArg (fun g : Q ⟶ N ↦ g (1 : R ⧸ I)) (Ext.addEquiv₀_mk₀ f)
 
 /-- Exactly the lifts of the scalar obtained by evaluation at one give the
