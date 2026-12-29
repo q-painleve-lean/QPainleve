@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Intersection
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Saturation
-import QPainleve.CategoryTheory.NatTrans.Mono
 import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
@@ -86,7 +85,7 @@ theorem isIndexStable_iff_forall_mono
       (fun g ↦ (i.range_app_le_iInf_comap (w := w) le_rfl w).trans (iInf_le _ g))
       (fun l ↦ LinearMap.range_le_comap_range_of_comp_eq
         (congrArg ModuleCat.Hom.hom (i.naturality (p l))))
-      (fun l ↦ (ModuleCat.mono_iff_injective _).mp (i.mono_map_of_mono_app (p l))) hn
+      (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l)))) hn
   · rintro ⟨hf, ht⟩
     rw [isIndexStable_iff]
     intro S hb hs hv
@@ -96,7 +95,7 @@ theorem isIndexStable_iff_forall_mono
       hs' _ _ (p l) (hp l)
     obtain ⟨-, hcz, hi'⟩ :=
       X.finiteDimensional_and_index_gluingDifference_of_saturated p i
-        (fun l ↦ (ModuleCat.mono_iff_injective _).mp (i.mono_map_of_mono_app (p l)))
+        (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l))))
         hu S he
     have hn : ¬ Surjective (i.app w).hom := fun h ↦ hs (he.symm.trans (range_eq_top.mpr h))
     exact ⟨hk, hc, hi'.symm.trans_le

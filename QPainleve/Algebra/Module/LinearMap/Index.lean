@@ -51,22 +51,6 @@ theorem finiteDimensional_coker₁_iff_ker₃_of_exact
   ⟨fun _ ↦ finiteDimensional_ker₃_of_finiteDimensional_ker₂_coker₁ hf hg hf₂ hg₁ h₁ h₂,
     fun _ ↦ finiteDimensional_coker₁_of_finiteDimensional_ker₃_coker₂ hf hg hf₂ hg₁ h₁ h₂⟩
 
-/-- For short exact rows with finite middle defects, either remaining finiteness
-condition suffices for index additivity. -/
-theorem index_eq_add_of_exact_of_finiteDimensional
-    (hf : Function.Exact f₁ f₂) (hg : Function.Exact g₁ g₂)
-    (hf₁ : Function.Injective f₁) (hf₂ : Surjective f₂)
-    (hg₁ : Function.Injective g₁) (hg₂ : Surjective g₂)
-    (h₁ : g₁ ∘ₗ i₁ = i₂ ∘ₗ f₁) (h₂ : g₂ ∘ₗ i₂ = i₃ ∘ₗ f₂)
-    (h : FiniteDimensional K (L ⧸ range i₁) ∨ FiniteDimensional K (ker i₃)) :
-    i₂.index = i₁.index + i₃.index := by
-  have := finiteDimensional_ker₁_of_finiteDimensional_ker₂ hf₁ h₁
-  have := finiteDimensional_coker₃_of_finiteDimensional_coker₂ hg₂ h₂
-  have he := finiteDimensional_coker₁_iff_ker₃_of_exact hf hg hf₂ hg₁ h₁ h₂
-  have hc := h.elim (fun h ↦ h) he.mpr
-  have := he.mp hc
-  exact index_eq_add_of_exact hf hg hf₁ hf₂ hg₁ hg₂ h₁ h₂
-
 end Snake
 
 section Ring
