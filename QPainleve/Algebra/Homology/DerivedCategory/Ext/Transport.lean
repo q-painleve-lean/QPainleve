@@ -29,12 +29,26 @@ theorem extAddEquivOfIso_comp (e : X ≅ X') (f : Y ≅ Y') (g : Z ≅ Z')
   rw [Ext.comp_assoc_of_first_deg_zero, Ext.comp_assoc_of_second_deg_zero,
     Ext.mk₀_comp_mk₀_assoc, Iso.hom_inv_id, Ext.mk₀_id_comp, Ext.comp_assoc_of_third_deg_zero]
 
-/-- Additive transport of extensions agrees with linear transport for any
-linear structure on the category. -/
-theorem extAddEquivOfIso_smul {R : Type*} [Ring R] [Linear R C]
-    (e : X ≅ X') (f : Y ≅ Y') (n : ℕ) (r : R) (a : Ext.{w} X Y n) :
-    extAddEquivOfIso e f n (r • a) = r • extAddEquivOfIso e f n a := by
-  simpa only [extLinearEquivOfIso_apply, extAddEquivOfIso_apply] using
-    (extLinearEquivOfIso R e f n).map_smul r a
-
 end TauCeti
+
+namespace CategoryTheory.Abelian.Ext
+
+open DerivedCategory
+
+universe w'
+
+/-- Under the inverse of the derived Hom equivalence, shifted composition is
+the Yoneda product. -/
+theorem homEquiv_symm_comp {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
+    [HasDerivedCategory.{w'} C] {X Y Z : C} {i j n : ℕ}
+    (a : ShiftedHom ((singleFunctor C 0).obj X) ((singleFunctor C 0).obj Y) (i : ℤ))
+    (b : ShiftedHom ((singleFunctor C 0).obj Y) ((singleFunctor C 0).obj Z) (j : ℤ))
+    (h : i + j = n) :
+    (homEquiv.{w', w} (n := n)).symm (a.comp b (by lia)) =
+      (homEquiv.symm a).comp (homEquiv.symm b) h := by
+  rw [Equiv.symm_apply_eq]
+  change _ = ((homEquiv.{w', w}.symm a).comp (homEquiv.symm b) h).hom
+  rw [comp_hom]
+  simp only [hom, Equiv.apply_symm_apply]
+
+end CategoryTheory.Abelian.Ext
