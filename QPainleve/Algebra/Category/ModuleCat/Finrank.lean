@@ -1,0 +1,26 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.Algebra.Category.FGModuleCat.Exact
+public import TauCeti.CategoryTheory.ObjectProperty.AdditiveFunction
+import TauCeti.Algebra.Category.ModuleCat.Finrank
+
+/-! # Dimension as an additive function on finite modules -/
+
+public section
+
+open CategoryTheory
+
+universe u
+
+/-- Dimension, viewed as an integer, is additive on finite modules. -/
+theorem ModuleCat.isAdditiveOn_finrank (k : Type*) [DivisionRing k] :
+    (isFG.{u} k).IsAdditiveOn (fun M ↦ (Module.finrank k M : ℤ)) := by
+  rw [ObjectProperty.isAdditiveOn_iff]
+  intro S hS _ h _
+  have : Module.Finite k S.X₂ := h
+  rw [hS.moduleCat_finrank_eq_add, Nat.cast_add]
