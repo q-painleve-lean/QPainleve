@@ -10,6 +10,7 @@ public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Fiber
 public import QPainleve.Algebra.Category.ModuleCat.Index
 public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleArrow
 import TauCeti.Algebra.Homology.DerivedCategory.TStructure
+import TauCeti.CategoryTheory.Triangulated.HomologyShortExactSequence
 
 /-! # The Euler characteristic of the fibre of an exact comparison -/
 
@@ -55,7 +56,8 @@ theorem homologyEulerChar_obj₁_eq_index
     (h₂ : ∀ i, i ≠ d → IsZero ((H i).obj T.obj₂))
     (h₃ : ∀ i, i ≠ d → IsZero ((H i).obj T.obj₃)) :
     homologyEulerChar T.obj₁ = (d.negOnePow : ℤ) * ((H d).map T.mor₂).hom.index := by
-  rw [homologyEulerChar_of_two_degrees _ d (isZero_homology_obj₁_of_ne hT d h₂ h₃),
+  rw [homologyEulerChar_of_two_degrees _ d (fun i hi hi' ↦
+    T.isZero_homology_obj₁ (H 0) hT i (h₃ (i - 1) (by omega)) (h₂ i hi)),
     finrank_homology_obj₁_sub_eq_index hT d (h₂ _ (by omega)) (h₃ _ (by omega))]
 
 end DerivedCategory

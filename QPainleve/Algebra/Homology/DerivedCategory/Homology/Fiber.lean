@@ -64,13 +64,4 @@ theorem π_homologyObj₁IsoCokernel_inv (h₂ : IsZero ((H d).obj T.obj₂)) :
   erw [Triangle.homologyIsoCokernel_inv]
   exact T.cokernel_π_homologyι (H 0) hT d
 
-/-- The fibre of a map of objects concentrated in degree `d` has no cohomology
-outside degrees `d` and `d + 1`. -/
-theorem isZero_homology_obj₁_of_ne
-    (h₂ : ∀ i, i ≠ d → IsZero ((H i).obj T.obj₂))
-    (h₃ : ∀ i, i ≠ d → IsZero ((H i).obj T.obj₃))
-    (i : ℤ) (hi : i ≠ d) (hi' : i ≠ d + 1) :
-    IsZero ((H i).obj T.obj₁) :=
-  T.isZero_homology_obj₁ (H 0) hT i (h₃ (i - 1) (by omega)) (h₂ i hi)
-
 end DerivedCategory

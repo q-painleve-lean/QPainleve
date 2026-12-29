@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Homology.EulerCharacteristic
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
-import Mathlib.LinearAlgebra.Dimension.Finite
+import TauCeti.Algebra.Category.ModuleCat.Finrank
 import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 
 /-!
@@ -52,6 +52,18 @@ theorem homologyEulerChar_eq_of_iso (e : X ≅ Y) :
   exact congrArg (fun n : ℕ ↦ ((ComplexShape.up ℤ).χ i : ℤ) * n)
     (((homologyFunctorFactors (ModuleCat R) i).app K).toLinearEquiv.finrank_eq)
 
+/-- Shifting a derived object multiplies its Euler characteristic by the parity sign. -/
+@[simp] theorem homologyEulerChar_shift (X : DerivedCategory (ModuleCat.{u} R)) (n : ℤ) :
+    homologyEulerChar (X⟦n⟧) = (n.negOnePow : ℤ) * homologyEulerChar X := by
+  change (∑ᶠ i : ℤ, (i.negOnePow : ℤ) * finrank R ((H i).obj (X⟦n⟧))) =
+    (n.negOnePow : ℤ) * ∑ᶠ i : ℤ, (i.negOnePow : ℤ) * finrank R ((H i).obj X)
+  rw [mul_finsum, ← finsum_comp_equiv (Equiv.addLeft (-n))]
+  refine finsum_congr fun i ↦ ?_
+  have e : (H (-n + i)).obj (X⟦n⟧) ≅ (H i).obj X :=
+    ((H 0).shiftIso n (-n + i) i (by lia)).app X
+  rw [Equiv.coe_addLeft, e.toLinearEquiv.finrank_eq, Int.negOnePow_add, Int.negOnePow_neg,
+    Units.val_mul, mul_assoc]
+
 variable [Nontrivial R]
 
 theorem homologyEulerChar_eq_sum (X : DerivedCategory (ModuleCat.{u} R)) (s : Finset ℤ)
@@ -59,9 +71,7 @@ theorem homologyEulerChar_eq_sum (X : DerivedCategory (ModuleCat.{u} R)) (s : Fi
     homologyEulerChar X = ∑ i ∈ s, (i.negOnePow : ℤ) * finrank R ((H i).obj X) := by
   refine GradedObject.eulerChar_eq_sum_finSet_of_finrankSupport_subset (ComplexShape.up ℤ)
     (fun i ↦ (H i).obj X) s ((GradedObject.finrankSupport_subset_iff _ _).mpr ?_)
-  intro i hi
-  have := ModuleCat.subsingleton_of_isZero (h i hi)
-  exact finrank_zero_of_subsingleton
+  exact fun i hi ↦ ModuleCat.finrank_eq_zero_of_isZero (h i hi)
 
 @[simp] theorem homologyEulerChar_of_isZero (h : IsZero X) :
     homologyEulerChar X = 0 := by
