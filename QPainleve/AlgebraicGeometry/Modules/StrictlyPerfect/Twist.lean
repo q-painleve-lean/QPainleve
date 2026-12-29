@@ -39,6 +39,7 @@ theorem map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) :
     fun n ↦ isFiniteLocallyFree_pullback f (hv n)⟩
 
 /-- The bundle in degree `n` of the pullback is the pullback of the bundle in degree `n`. -/
+@[simp]
 lemma term_map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) (n : ℤ) :
     (h.map_pullback f).term n = (FiniteLocallyFreeSheaf.pullback f).obj (h.term n) := by
   apply ObjectProperty.FullSubcategory.ext
@@ -46,6 +47,7 @@ lemma term_map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) (n : ℤ) :
     Functor.mapHomologicalComplex_obj_X]
 
 /-- Pullback of a strictly perfect complex pulls back the determinant class. -/
+@[simp]
 theorem determinantClass_map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) :
     (h.map_pullback f).determinantClass = LineBundleClass.pullback f h.determinantClass := by
   obtain ⟨s, hs⟩ := (bounded_iff_exists_finset_isZero_X _ _).mp ((isStrictlyPerfect_iff K).mp h).1
@@ -57,6 +59,7 @@ theorem determinantClass_map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) 
       LineBundleClass.pullback_mk_det]
 
 /-- Virtual rank commutes with arbitrary pullback. -/
+@[simp]
 theorem virtualRank_map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) (y : Y) :
     (h.map_pullback f).virtualRank y = h.virtualRank (f y) := by
   obtain ⟨s, hs⟩ := (bounded_iff_exists_finset_isZero_X _ _).mp ((isStrictlyPerfect_iff K).mp h).1
@@ -73,6 +76,7 @@ theorem map_tensorRight (h : isStrictlyPerfect X K) (E : FiniteLocallyFreeSheaf 
   exact (h.term n ⊗ E).property
 
 /-- Tensor products of the terms are the terms of the twisted complex. -/
+@[simp]
 lemma term_map_tensorRight (h : isStrictlyPerfect X K) (E : FiniteLocallyFreeSheaf X) (n : ℤ) :
     (h.map_tensorRight E).term n = h.term n ⊗ E := by
   apply ObjectProperty.FullSubcategory.ext
@@ -80,6 +84,7 @@ lemma term_map_tensorRight (h : isStrictlyPerfect X K) (E : FiniteLocallyFreeShe
   rfl
 
 /-- Tensoring by a vector bundle multiplies virtual rank by its rank. -/
+@[simp]
 theorem virtualRank_map_tensorRight (h : isStrictlyPerfect X K) (E : FiniteLocallyFreeSheaf X)
     (x : X) :
     (h.map_tensorRight E).virtualRank x = h.virtualRank x * E.rank x := by

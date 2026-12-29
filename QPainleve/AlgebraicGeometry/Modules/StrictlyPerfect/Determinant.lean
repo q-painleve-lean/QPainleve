@@ -131,6 +131,7 @@ private lemma alternating_shift (h : isStrictlyPerfect X K) (m : ℤ)
   exact finiteEulerSum_congr fun n _ ↦ value_iso (K.shiftFunctorObjXIso m n _ rfl)
 
 /-- Shifting by an odd number of degrees dualizes the determinant class. -/
+@[simp]
 theorem determinantClass_shift (h : isStrictlyPerfect X K) (m : ℤ) :
     determinantClass (K := K⟦m⟧) ((isStrictlyPerfect X).le_shift m K h) =
       h.determinantClass ^ (m.negOnePow : ℤ) := by
@@ -139,6 +140,7 @@ theorem determinantClass_shift (h : isStrictlyPerfect X K) (m : ℤ) :
   exact congrArg Prod.fst (h.alternating_shift m _)
 
 /-- The virtual rank changes sign under an odd shift. -/
+@[simp]
 theorem virtualRank_shift (h : isStrictlyPerfect X K) (m : ℤ) (x : X) :
     virtualRank (K := K⟦m⟧) ((isStrictlyPerfect X).le_shift m K h) x =
       (m.negOnePow : ℤ) * h.virtualRank x := by
@@ -324,7 +326,7 @@ private lemma alternating_add : h₂.alternating = h₁.alternating + h₃.alter
     (G := h₃.term n) (ht n)
 
 /-- Determinant classes multiply along short exact sequences of strictly perfect complexes. -/
-theorem determinantClass_of_shortExact :
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.determinantClass_eq :
     determinantClass ((isStrictlyPerfect X).prop_X₂_of_shortExact hs h₁ h₃) =
       h₁.determinantClass * h₃.determinantClass := by
   apply Additive.ofMul.injective
@@ -332,7 +334,7 @@ theorem determinantClass_of_shortExact :
   exact congrArg Prod.fst (alternating_add hs h₁ _ h₃)
 
 /-- Virtual ranks add along short exact sequences of strictly perfect complexes. -/
-theorem virtualRank_of_shortExact :
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.virtualRank_eq :
     virtualRank ((isStrictlyPerfect X).prop_X₂_of_shortExact hs h₁ h₃) =
       h₁.virtualRank + h₃.virtualRank :=
   congrArg Prod.snd (alternating_add hs h₁ _ h₃)
