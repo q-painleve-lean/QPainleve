@@ -84,11 +84,35 @@ theorem essImageEquivalence_eq :
 
 /-- The comparison from the reconstructed object to the original object
 in the essential image, with the factorization as forward functor. -/
-@[expose] def essImageCounitIso (i : B) :
+def essImageCounitIso (i : B) :
     (η.essImageEquivalence.inv.app i).toFunctor ⋙
       (η.toEssImageObjectProperty.app i).toFunctor ≅ 𝟭 _ := by
   rw [essImageEquivalence_eq]
   exact (η.toEssImageObjectProperty.app i).toFunctor.asEquivalence.counitIso
+
+@[simp] theorem essImageCounitIso_hom (i : B) :
+    (η.essImageCounitIso i).hom =
+      eqToHom (by rw [essImageEquivalence_hom, comp_app, Cat.Hom.comp_toFunctor]) ≫
+        (η.essImageEquivalence.counit.hom.as.app i).toNatTrans := by
+  unfold essImageCounitIso
+  generalize_proofs _ _ h₁ _ h₂
+  revert h₁ h₂
+  rw [essImageEquivalence_eq]
+  intro h₁ h₂
+  erw [eqToHom_refl, Category.id_comp]
+  rfl
+
+@[simp] theorem essImageCounitIso_inv (i : B) :
+    (η.essImageCounitIso i).inv =
+      (η.essImageEquivalence.counit.inv.as.app i).toNatTrans ≫
+        eqToHom (by rw [essImageEquivalence_hom, comp_app, Cat.Hom.comp_toFunctor]) := by
+  unfold essImageCounitIso
+  generalize_proofs _ _ h₁ _ h₂
+  revert h₁ h₂
+  rw [essImageEquivalence_eq]
+  intro h₁ h₂
+  erw [eqToHom_refl, Category.comp_id]
+  rfl
 
 /-- The pullback comparison of the inverse is compatible with the
 original naturality map and with reconstruction in both fibres. -/
