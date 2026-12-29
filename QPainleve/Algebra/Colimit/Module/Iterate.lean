@@ -80,6 +80,40 @@ theorem map_injective_iff :
   refine ⟨fun h x y he ↦ of_eq_of_iff.mp (h ?_), map_injective f hf⟩
   rw [map_of, map_of, he]
 
+/-- The transition endomorphism induces the canonical automorphism of its colimit. -/
+@[simp] theorem map_self_apply (z : IterateColimit T) :
+    map T T T rfl z = linearEquiv T z := by
+  obtain ⟨n, x, rfl⟩ := exists_eq_mk z
+  rw [map_mk, linearEquiv_mk]
+
+end
+
+section
+
+variable {Q : Type*} [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N]
+    [AddCommMonoid P] [Module R P] [AddCommMonoid Q] [Module R Q]
+    {T : Module.End R M} {S : Module.End R N} {U : Module.End R P} {V : Module.End R Q}
+    {f : M →ₗ[R] N} {g : P →ₗ[R] Q}
+    {hf : S ∘ₗ f = f ∘ₗ T} {hg : V ∘ₗ g = g ∘ₗ U}
+    {hS : Function.Bijective S} {hV : Function.Bijective V}
+    {hi : ∀ x y, f x = f y → ∃ k : ℕ, (T ^ k) x = (T ^ k) y}
+    {hj : ∀ x y, g x = g y → ∃ k : ℕ, (U ^ k) x = (U ^ k) y}
+    {hs : ∀ y, ∃ k : ℕ, (S ^ k) y ∈ LinearMap.range f}
+    {ht : ∀ y, ∃ k : ℕ, (V ^ k) y ∈ LinearMap.range g}
+
+/-- A commutative square of intertwining maps commutes with the identifications
+of the two iterate colimits with their respective targets. -/
+theorem equivOfBijective_naturality (a : M →ₗ[R] P) (b : N →ₗ[R] Q)
+    (ha : U ∘ₗ a = a ∘ₗ T) (hb : b ∘ₗ S = V ∘ₗ b) (h : b ∘ₗ f = g ∘ₗ a)
+    (z : IterateColimit T) :
+    b (equivOfBijective f hf hS hi hs z) =
+      equivOfBijective g hg hV hj ht (map T U a ha z) := by
+  obtain ⟨n, x, rfl⟩ := exists_eq_mk z
+  apply hV.injective.iterate n
+  rw [← FunLike.coe_pow_eq_iterate, map_mk, pow_apply_equivOfBijective_mk,
+    Module.End.pow_apply_of_comp_eq hb n, pow_apply_equivOfBijective_mk]
+  exact LinearMap.congr_fun h x
+
 end
 
 variable [AddCommGroup M] [Module R M] [AddCommMonoid N] [Module R N]

@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Ray.Localization
 public import QPainleve.Algebra.Module.LocalizedModule.Away.Iterate
-import TauCeti.LinearAlgebra.End.Basic
 
 /-!
 # The torus module as the iterate colimit of the circuit
@@ -66,12 +65,10 @@ def iterateColimitEquiv : IterateColimit A.circuitMap ≃ₗ[K] V := by
 @[simp] theorem iterateColimitEquiv_linearEquiv (z : IterateColimit A.circuitMap) :
     A.iterateColimitEquiv (linearEquiv A.circuitMap z) =
       A.torusParameter (A.iterateColimitEquiv z) := by
-  obtain ⟨n, x, rfl⟩ := exists_eq_mk z
-  apply (A.bijective_torusParameter_and_iterateColimit_map.1.injective.iterate n)
-  rw [← FunLike.coe_pow_eq_iterate, linearEquiv_mk, pow_apply_iterateColimitEquiv_mk,
-    Module.End.pow_apply_of_comp_eq (show A.torusParameter ∘ₗ A.torusParameter =
-      A.torusParameter ∘ₗ A.torusParameter from rfl) n, pow_apply_iterateColimitEquiv_mk]
-  exact LinearMap.congr_fun A.toTorus_comp_circuitMap x
+  rw [← map_self_apply]
+  unfold iterateColimitEquiv
+  symm
+  apply equivOfBijective_naturality _ _ rfl rfl A.toTorus_comp_circuitMap.symm
 
 variable (B : LocalizedRay K S W) (f : A.vertex 0 →ₗ[K] B.vertex 0)
     (hf : f ∘ₗ A.circuitMap = B.circuitMap ∘ₗ f)
@@ -81,10 +78,8 @@ iterate colimits, including at the higher stages. -/
 @[simp] theorem mapTorus_iterateColimitEquiv (z : IterateColimit A.circuitMap) :
     mapTorus A B f hf (A.iterateColimitEquiv z) =
       B.iterateColimitEquiv (map A.circuitMap B.circuitMap f hf.symm z) := by
-  obtain ⟨n, x, rfl⟩ := exists_eq_mk z
-  apply (B.bijective_torusParameter_and_iterateColimit_map.1.injective.iterate n)
-  rw [← FunLike.coe_pow_eq_iterate, map_mk, pow_apply_iterateColimitEquiv_mk,
-    Module.End.pow_apply_of_comp_eq (A.mapTorus_comp_torusParameter B f hf) n,
-    pow_apply_iterateColimitEquiv_mk, mapTorus_toTorus]
+  unfold iterateColimitEquiv
+  apply equivOfBijective_naturality f _ hf.symm (A.mapTorus_comp_torusParameter B f hf)
+  exact LinearMap.ext (A.mapTorus_toTorus B f hf)
 
 end QPainleve.ToricQConnection.LocalizedRay
