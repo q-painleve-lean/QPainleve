@@ -24,7 +24,6 @@ local notation "D" => LinearMap.pi fun i ↦ Submodule.mkQ (P i)
 local notation "Dₛ" => LinearMap.pi fun i ↦ Submodule.mkQ (Submodule.baseChange S (P i))
 
 variable [Finite ι] (he : Exact f (LinearMap.pi fun i ↦ (P i).mkQ))
-    (hs : Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
 
 include he in
 /-- A flat diagonal cokernel suffices for exactness after arbitrary scalar extension. -/
@@ -34,13 +33,6 @@ theorem pi_mkQ_baseChange_of_flat_cokernel
   rw [LinearMap.exact_iff, range_baseChange, ← he.linearMap_ker_eq]
   simpa only [ker_pi, Submodule.ker_mkQ] using
     (Submodule.baseChange_iInf_of_flat_cokernel_pi_mkQ S P).symm
-
-include he hs in
-/-- A surjective diagonal has zero cokernel, so the presentation stays exact. -/
-theorem pi_mkQ_baseChange : Exact (f.baseChange S) (Dₛ) := by
-  rw [LinearMap.exact_iff, range_baseChange, ← he.linearMap_ker_eq]
-  simpa only [ker_pi, Submodule.ker_mkQ] using
-    (Submodule.baseChange_iInf_of_surjective_pi_mkQ S P hs).symm
 
 variable [Module.Flat R ((∀ i, W ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (P i).mkQ))]
     (hi : Injective (f.baseChange S))

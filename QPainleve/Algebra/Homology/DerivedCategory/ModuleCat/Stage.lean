@@ -59,8 +59,8 @@ def stageLayerEquiv :
     ((Q.mapCocone c).extend e.hom).w (homOfLE (Nat.le_succ n))
   have hz := flatInDegree.isZero_homology_stage_of_succ ht h₀ n
   exact QPainleve.layerEquiv hL (QPainleve.surjective_layer hL hz) he S
-    (show Function.Injective ((p (n + 1)).baseChange S) from
-      hp.lTensor_injective S)
+    ((LinearMap.ker_eq_bot.mpr (show Function.Injective ((p (n + 1)).baseChange S) from
+      hp.lTensor_injective S)).le.trans bot_le)
 
 @[simp] theorem stageLayerEquiv_apply
     (x : S ⊗[R] (H).obj (Q.obj (D.obj (n + 1)))) :

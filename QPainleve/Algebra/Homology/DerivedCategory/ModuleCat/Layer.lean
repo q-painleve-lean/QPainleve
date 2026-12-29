@@ -16,7 +16,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 Map the first two terms of a distinguished triangle to a common object.
 If the second map is surjective in the chosen degree, then after taking cohomology and
 extending scalars, the layer identifies with the quotient of their
-images whenever the larger step still embeds in the common module.
+images whenever the map to the common module kills only elements of the smaller step.
 -/
 
 public noncomputable section
@@ -35,7 +35,8 @@ variable {R : Type u} [CommRing R] {d : ℤ} [HasDerivedCategory.{w} (ModuleCat.
     (hT : Triangle.mk f g δ ∈ distTriang _)
     (hsur : Function.Surjective ((homologyFunctor _ d).map g).hom) (hj : f ≫ i = j)
     (S : Type*) [Ring S] [Algebra R S]
-    (hi : Function.Injective ((((homologyFunctor _ d).map i).hom).baseChange S))
+    (hi : LinearMap.ker (((homologyFunctor _ d).map i).hom.baseChange S) ≤
+      LinearMap.range (((homologyFunctor _ d).map f).hom.baseChange S))
 
 local notation "H" => homologyFunctor (ModuleCat R) d
 local notation "ext" a:arg =>
