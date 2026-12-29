@@ -25,20 +25,6 @@ variable {X S : Scheme.{u}} {f : X ⟶ S} {M : Core X.Modules}
 
 namespace graphLineProperty
 
-/-- The direct image recovers the line, without having to pick a section. -/
-theorem isInvertible_pushforward (h : f.graphLineProperty M) :
-    SheafOfModules.isInvertible S ((pushforward f).obj M.of) := by
-  obtain ⟨_, _, _, hL⟩ := (f.graphLineProperty_iff M).mp h
-  exact hL
-
-/-- The affine support in the defining condition is automatically a
-section, including when the ambient morphism is not separated. -/
-theorem isIso_support (h : f.graphLineProperty M) [M.of.IsQuasicoherent]
-    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M.of, U)) :
-    IsIso ((M.of.annihilator hM).subschemeι ≫ f) := by
-  obtain ⟨_, _, ha, hL⟩ := (f.graphLineProperty_iff M).mp h
-  exact f.isIso_support_of_invertible_pushforward M.of hM hL
-
 /-- The support in every fibre is finite. -/
 theorem finiteSupportLocus_eq_univ (h : f.graphLineProperty M) :
     M.of.finiteSupportLocus f = Set.univ := by
@@ -52,8 +38,8 @@ theorem isFlatOver (h : f.graphLineProperty M) : M.of.IsFlatOver f := by
   obtain ⟨_, hM, ha, hL⟩ := (f.graphLineProperty_iff M).mp h
   have he := isFlatOver_pushforward_iff_of_affine_support f M.of hM (𝟙 S)
   rw [Category.comp_id] at he
-  rw [← isVectorBundleOfRank_one, isVectorBundleOfRank_iff] at hL
-  exact he.mp (isFlatOver_of_isFiniteLocallyFree (𝟙 S) hL.choose)
+  exact he.mp (isFlatOver_of_isFiniteLocallyFree (𝟙 S)
+    (S.isInvertible_le_isFiniteLocallyFree _ hL))
 
 end graphLineProperty
 

@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.BaseChange.Ideal
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Graph
-import QPainleve.AlgebraicGeometry.Modules.GraphLine.Flat
 
 /-! # Comparison opens for graph lines on a test scheme -/
 
@@ -29,7 +28,8 @@ include H ht
 /-- The section selected by the ideal test is automatically closed. -/
 theorem isClosedImmersion_of_graphLineIdeal_le_ker : IsClosedImmersion t.section_ := by
   obtain ⟨s, hs, he⟩ := f.exists_closed_section_graphLineIdeal M
-  rw [(H.graphLineIdeal_le_ker_iff_eq M s he t).mp ht]
+  rw [he, H.ker_section_le_ker_iff_eq s t] at ht
+  rw [ht]
   exact MorphismProperty.of_isPullback (H.isPullback_baseChangeSection s).flip hs
 
 /-- Its image is the full support of the pulled back family. -/
