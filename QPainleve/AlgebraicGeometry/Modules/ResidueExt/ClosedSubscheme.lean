@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Evaluation
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Generation
+import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Stalk
 import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
 
 /-! # Vanishing and evaluation on closed subschemes -/
@@ -43,6 +44,19 @@ theorem subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem
   exact TauCeti.subsingleton_ext_of_isZero_right κ (ModuleCat.isZero_of_subsingleton V) i
 
 variable [IsRegularLocalRing (X.presheaf.stalk p)]
+
+/-- On a closed subscheme, top local Ext of a twist free of rank one at the
+point is a copy of the residue field, regardless of the defining ideal. -/
+theorem nonempty_residueExt_tensor_pushforwardSubscheme_equiv_residueField
+    (L : X.Modules) {d : ℕ} (hd : ringKrullDim R = d)
+    (hp : p ∈ I.support) (hL : Nonempty (L.presheaf.stalk p ≃ₗ[R] R)) :
+    Nonempty (residueExt k p (L ⊗ I.pushforwardSubscheme) d ≃ₗ[k] ResidueField R) := by
+  obtain ⟨e⟩ := I.nonempty_linearEquiv_stalk_tensor_pushforwardSubscheme L p hL
+  obtain ⟨a⟩ := IsRegularLocalRing.ext_residueField_quotient hd
+    (le_maximalIdeal ((I.mem_support_iff_stalkIdeal_ne_top p).mp hp))
+  let t := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.toModuleIso d
+  exact ⟨((restrictScalars (X.baseRingToStalk k p)).mapIso
+    (t ≪≫ₗ a).toModuleIso).toLinearEquiv⟩
 
 /-- A nonzero top class evaluates onto local Ext for every line bundle
 generated at the given point of a closed subscheme, including at a singular point. -/

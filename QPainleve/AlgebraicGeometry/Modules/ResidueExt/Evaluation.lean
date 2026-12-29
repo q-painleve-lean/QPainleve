@@ -162,6 +162,12 @@ def fiberEquivResidueExt (hd : ringKrullDim R = d) (hη : η ≠ 0) :
     fiberEquivResidueExt p M η hd hη (Submodule.Quotient.mk x) = η.extSectionMap V x :=
   (IsRegularLocalRing.exists_fiberEquivExt hd hη V).choose_spec x
 
+/-- The inverse comparison recovers the fiber coordinate of a pushed class. -/
+@[simp↓] theorem fiberEquivResidueExt_symm_extSectionMap (x : M.presheaf.stalk p) :
+    (fiberEquivResidueExt p M η hd hη).symm (η.extSectionMap V x) =
+      Submodule.Quotient.mk x :=
+  (LinearEquiv.symm_apply_eq _).mpr (fiberEquivResidueExt_mk p M η hd hη x).symm
+
 /-- Evaluation factors through the class of the germ in the fiber. -/
 theorem residueExtEvaluation_eq_fiberEquivResidueExt (s : Γ(M, ⊤)) :
     residueExtEvaluation k p M η s =
@@ -187,31 +193,28 @@ theorem surjective_residueExtEvaluation
   obtain ⟨hsurj, hker⟩ := IsRegularLocalRing.surjective_extSectionMap_and_ker_eq hd hη V
   let F := η.extSectionMap V
   let g := M.presheaf.germ ⊤ p trivial
-  let P : Submodule R (Ext.{u} κ V d) :=
-    { carrier := Set.range (F ∘ g)
-      zero_mem' := ⟨0, by simp [g]⟩
-      add_mem' := by
-        rintro _ _ ⟨s, rfl⟩ ⟨t, rfl⟩
-        exact ⟨s + t, by simp [g]⟩
-      smul_mem' := by
-        rintro r _ ⟨s, rfl⟩
-        obtain ⟨a, ha⟩ := hv (X.residue p r)
-        have hm : X.presheaf.germ ⊤ p trivial a - r ∈ maximalIdeal R := by
-          rw [← residue_eq_zero_iff, map_sub, sub_eq_zero]
-          exact ha
-        refine ⟨a • s, ?_⟩
-        dsimp only [Function.comp_apply, g, F]
-        erw [germ_smul M p ⊤ trivial, ← _root_.map_smul (η.extSectionMap V) r, ← sub_eq_zero,
-          ← map_sub, ← sub_smul, ← LinearMap.mem_ker, hker]
-        exact Submodule.smul_mem_smul hm Submodule.mem_top }
-  have htop : P = ⊤ := by
-    apply top_unique
+  let f := F.toAddMonoidHom.comp g.hom
+  have hspan : Submodule.span R (Set.range f) = ⊤ := by
     have h := Submodule.span_range_eq_span_range_comp_of_span_eq_top (S := R) hs F
     rw [Set.range_eq_univ.mpr hsurj, Submodule.span_univ] at h
-    exact h.le.trans (Submodule.span_le.mpr (fun _ hx ↦ hx))
+    exact h.symm
+  have hclosed : ∀ r : R, ∀ x ∈ Set.range f, r • x ∈ Set.range f := by
+    rintro r _ ⟨s, rfl⟩
+    obtain ⟨a, ha⟩ := hv (X.residue p r)
+    have hm : X.presheaf.germ ⊤ p trivial a - r ∈ maximalIdeal R := by
+      rw [← residue_eq_zero_iff, map_sub, sub_eq_zero]
+      exact ha
+    refine ⟨a • s, ?_⟩
+    change F (g (a • s)) = r • F (g s)
+    dsimp only [g, F]
+    erw [germ_smul M p ⊤ trivial, ← _root_.map_smul (η.extSectionMap V) r, ← sub_eq_zero,
+      ← map_sub, ← sub_smul, ← LinearMap.mem_ker, hker]
+    exact Submodule.smul_mem_smul hm Submodule.mem_top
+  have h := Submodule.span_eq_addSubgroupClosure_of_smul_mem hclosed
+  rw [hspan, ← AddMonoidHom.coe_range, AddSubgroup.closure_eq] at h
+  have hf : Function.Surjective f := AddMonoidHom.range_eq_top.mp h.symm
   intro y
-  have hy : (show Ext.{u} κ V d from y) ∈ P := by rw [htop]; exact Submodule.mem_top
-  obtain ⟨s, hs⟩ := hy
+  obtain ⟨s, hs⟩ := hf y
   exact ⟨s, (residueExtEvaluation_apply k p M η s).trans hs⟩
 
 /-- At a finite stalk, surjectivity detects generation by global sections. -/

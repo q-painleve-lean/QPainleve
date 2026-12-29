@@ -129,6 +129,14 @@ include hD hd hη
   exact (LinearEquiv.symm_apply_eq _).mpr
     (extLinearEquivOfIso_comp_stalkTensorRight p D M η hD.some x).symm
 
+/-- The inverse tensor comparison recovers the fiber coordinate of a pushed class. -/
+@[simp↓] theorem fiberEquivResidueExtTensor_symm_comp_stalkTensorRight
+    (x : M.presheaf.stalk p) :
+    (fiberEquivResidueExtTensor p D M η hD hd hη).symm
+      (η.comp (Ext.mk₀ (ofHom (stalkTensorRight p D M x))) (add_zero d)) =
+        Submodule.Quotient.mk x :=
+  (LinearEquiv.symm_apply_eq _).mpr (fiberEquivResidueExtTensor_mk p D M η hD hd hη x).symm
+
 /-- Tensor evaluation factors through the class of the germ in the fiber. -/
 theorem residueExtTensorEvaluation_eq_fiberEquivResidueExtTensor (s : Γ(M, ⊤)) :
     residueExtTensorEvaluation k p D M η s =

@@ -31,16 +31,14 @@ theorem ext_residueField_quotSpanSingleton {n : ℕ} (hd : ringKrullDim R = ↑(
       R ⧸ maximalIdeal R) ∧
     ∀ i : ℕ, i ≠ n → i ≠ n + 1 →
       Subsingleton (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R (R ⧸ Ideal.span {x})) i) := by
+  have ht := ext_residueField_quotient hd ((Ideal.span_singleton_le_iff_mem _).mpr hm)
   obtain ⟨rs, hs, hl, hr⟩ := exists_parameters hd
   have hr := hr.toIsWeaklyRegular
-  rw [← hs] at hm ⊢
+  rw [← hs] at hm ht ⊢
   obtain ⟨η, hη⟩ := hr.exists_span_singleton_eq_top_ext_quotient
-  refine ⟨⟨hr.extQuotSpanSingletonEquivOfMem hη hx hl.symm hm⟩, ?_, ?_⟩
-  · rw [← hl]
-    exact ⟨hr.topExtQuotientEquiv hη (Ideal.span {x}) ≪≫ₗ
-      Submodule.quotEquivOfEq _ _ (sup_eq_right.mpr ((Ideal.span_singleton_le_iff_mem _).mpr hm))⟩
-  · intro i hi hi'
-    rw [← not_nontrivial_iff_subsingleton, hr.nontrivial_ext_quotSpanSingleton_iff hx, hl]
-    simp [hi, hi']
+  refine ⟨⟨hr.extQuotSpanSingletonEquivOfMem hη hx hl.symm hm⟩, ht, ?_⟩
+  intro i hi hi'
+  rw [← not_nontrivial_iff_subsingleton, hr.nontrivial_ext_quotSpanSingleton_iff hx, hl]
+  simp [hi, hi']
 
 end IsRegularLocalRing

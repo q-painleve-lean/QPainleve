@@ -36,6 +36,18 @@ theorem isSimpleModule_ext_residueField (hd : ringKrullDim R = d) :
   rw [← hs, hr.isSimpleModule_topExt_iff, hs]
   infer_instance
 
+/-- Top Ext from the residue field into any proper quotient of a regular local
+ring is a copy of the residue field. -/
+theorem ext_residueField_quotient (hd : ringKrullDim R = d)
+    {J : Ideal R} (hJ : J ≤ maximalIdeal R) :
+    Nonempty (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R (R ⧸ J)) d ≃ₗ[R]
+      R ⧸ maximalIdeal R) := by
+  obtain ⟨rs, hs, rfl, hr⟩ := exists_parameters hd
+  have hr := hr.toIsWeaklyRegular
+  rw [← hs] at hJ ⊢
+  obtain ⟨η, hη⟩ := hr.exists_span_singleton_eq_top_ext_quotient
+  exact ⟨hr.topExtQuotientEquiv hη J ≪≫ₗ Submodule.quotEquivOfEq _ _ (sup_eq_right.mpr hJ)⟩
+
 /-- The residue field has no Ext into the local ring away from the top degree. -/
 theorem subsingleton_ext_residueField_of_ne (hd : ringKrullDim R = d)
     {i : ℕ} (hi : i ≠ d) :
