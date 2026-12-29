@@ -31,16 +31,6 @@ local notation "D " l:arg => residualFactors E l
 
 include h ht
 
-/-- A residual and its remaining tail meet at a reduced rational point
-when the next centre has degree one. -/
-theorem residual_union_and_isIso_sup (j : Fin m)
-    (hi : ∀ a, j.castSucc ≤ a → IsIntegral (D a).subscheme)
-    (hd : topologicalKrullDim (D j.castSucc).subscheme ≤ 1)
-    (hr : ht.centreResidueDegree k (σ j.succ) = 1) :
-    E j.castSucc = D j.castSucc ⊓ E j.succ ∧
-      IsIso (((D j.castSucc) ⊔ E j.succ).subscheme ↘ Spec (.of k)) :=
-  ⟨h.residual_union k ht j hi, (h.isIso_sup_residual_total_iff k ht j hi hd).mpr hr⟩
-
 variable (i : Fin (m + 1))
     (e : ∀ l : Fin (m + 1), i ≤ l → (projectiveLine k ≅ (residualFactors E l).subscheme))
     [∀ l (hl : i ≤ l), (e l hl).hom.IsOver (Spec (.of k))]
@@ -53,10 +43,11 @@ private theorem gluing (j : Fin m) (hj : i ≤ j.castSucc) :
   have hd : topologicalKrullDim (D j.castSucc).subscheme = 1 :=
     (e j.castSucc hj).hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.symm.trans
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
-  exact h.residual_union_and_isIso_sup k ht j
-    (fun a ha ↦ .of_isIso (e a (hj.trans ha)).hom) hd.le
-    (h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht _
-      (e j.succ (hj.trans j.castSucc_le_succ)))
+  have hi (a) (ha : j.castSucc ≤ a) : IsIntegral (D a).subscheme :=
+    .of_isIso (e a (hj.trans ha)).hom
+  have hr := h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht _
+    (e j.succ (hj.trans j.castSucc_le_succ))
+  exact ⟨h.residual_union k ht j hi, (h.isIso_sup_residual_total_iff k ht j hi hd.le).mpr hr⟩
 
 /-- Every total divisor of the flag is a rational tree. A bundle with
 nonnegative component degrees has the corresponding sum on each tail. -/

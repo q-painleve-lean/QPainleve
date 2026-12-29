@@ -137,11 +137,8 @@ theorem finite_and_finrank_ker_tensorRestrictionMap_of_residualFactors :
     let g := res h₂
     have : Module.Finite k (LinearMap.ker (g ∘ₗ f)) :=
       Module.Finite.of_exact (f.exact_inclusion_kerCompToKer g) (f.surjective_kerCompToKer g hs)
-    have he : Finset.Ico i l.succ = insert l.castSucc (Finset.Ico i l.castSucc) := by
-      ext a
-      simp only [Finset.mem_insert, Finset.mem_Ico]
-      have : l.succ.val = l.castSucc.val + 1 := rfl
-      omega
+    have he := (Finset.insert_Ico_right_eq_Ico_succ_of_not_isMax hle hlt.not_isMax).symm
+    rw [Fin.orderSucc_castSucc] at he
     rw [← tensorRestrictionMap_comp k L.obj (le_of_eq_residualFactors_inf_succ hle hu') h₂]
     refine ⟨this, ?_⟩
     rw [LinearMap.finrank_ker_comp_of_surjective _ hs, hr, hr', he, Finset.sum_insert (by simp),
