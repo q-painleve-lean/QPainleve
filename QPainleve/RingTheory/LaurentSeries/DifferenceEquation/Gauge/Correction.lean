@@ -78,7 +78,7 @@ theorem existsUnique_weighted_projected_gauge_correction [Ring S]
   simpa only [Nat.cast_zero, zero_mul, add_zero] using
     hf.existsUnique_projected_gauge_correction (T := T) (P := P)
       (fun n ↦ hle _) (fun n x hx y hy ↦ (hm n x hx y hy).1)
-      (fun n x hx y hy ↦ (hm n y hy x hx).2) (fun n ↦ hP _ (hd n)) (by simpa [a] using hid)
+      (fun n x hx y hy _ ↦ (hm n y hy x hx).2) (fun n ↦ hP _ (hd n)) (by simpa [a] using hid)
       (fun n ↦ hT _ (hd n)) he' hl
 
 /-- For entry weights given by differences of offsets, a bounded loss in the

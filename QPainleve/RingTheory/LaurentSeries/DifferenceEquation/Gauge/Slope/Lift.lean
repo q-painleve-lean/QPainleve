@@ -32,6 +32,21 @@ local notation "λₘ" => fun i ↦ (a i : ℚ) / m i
 variable {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n R⸨X⸩} {N M : ℤ}
 
+/-- The normalized reduction of the frame error is exactly a pair
+of corrections solving the original gauge equation. No order bounds
+on the frame or the error are needed for this equivalence. -/
+theorem isSlopeReduction_iff_of_frame {G : Matrix n I R⸨X⸩} {H : Matrix I n R⸨X⸩}
+    (hl : H * G = 1) (hr : G * H = 1) {c : ℚ} (p : U × U) :
+    IsSlopeReduction a u q c (H * A * G.map (rescale q) * D⁻¹ - 1) p ↔
+      p.1 ∈ B(c) ∧ p.2 ∈ B(c) ∧
+      offSlope m a p.1 = p.1 ∧ offSlope m a p.2 = 0 ∧
+      IsUnit (1 + p.1) ∧ IsUnit (1 + p.2) ∧
+      gaugeDifference q A ((1 + p.2) * D) (G * (1 + p.1)) = 0 := by
+  have hd := (Matrix.isUnit_iff_isUnit_det _).mp (isUnit_blockDiagonal'_cyclicMonomialMatrix a u)
+  rw [gaugeDifference_mul_eq_zero_iff_of_frame_of_mul_eq_one q A D hl hr
+    (Matrix.nonsing_inv_mul _ hd)]
+  rw [isSlopeReduction_iff]
+
 /-- Correct a frame known modulo order `N` to an exact gauge to a
 system with no terms between different slopes. The input precision
 pays for the pole of the inverse model, the spread of slopes, and the
@@ -50,13 +65,8 @@ theorem existsUnique_gaugeDifference_eq_zero_of_mem_of_slope_gap
   have hd := (Matrix.isUnit_iff_isUnit_det _).mp (isUnit_blockDiagonal'_cyclicMonomialMatrix a u)
   have he := gauge_error_mem hg hh hl hu (Matrix.mul_nonsing_inv _ hd)
   have hw := matrix_lattice_le_blockCutoffs_const m R R hN he
-  refine (existsUnique_congr ?_).mp (existsUnique_isSlopeReduction a u q hc hb hw)
-  intro p
-  rw [gaugeDifference_mul_eq_zero_iff_of_frame_of_mul_eq_one q A D hl hr
-    (Matrix.nonsing_inv_mul _ hd)]
-  exact ⟨fun h ↦ ⟨h.gauge_mem, h.residual_mem, h.gauge_off, h.residual_diag,
-    h.gauge_unit, h.residual_unit, h.equation⟩,
-    fun ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ ↦ ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩⟩
+  exact (existsUnique_congr (isSlopeReduction_iff_of_frame a u q hl hr)).mp
+    (existsUnique_isSlopeReduction a u q hc hb hw)
 
 /-- For any prescribed ordinary precision on the two corrections, all
 sufficiently accurate approximate frames admit an exact gauge to a

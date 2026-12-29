@@ -48,7 +48,7 @@ theorem blockCutoffs_const_eq_weightedMatrixLattice (c : ℚ) :
 
 section Coefficients
 
-variable {m} {R T : Type*} [CommRing R] [CommRing T]
+variable {m} {R T : Type*} [Semiring R] [Semiring T]
 
 /-- A coefficient homomorphism preserves all blockwise order bounds. -/
 theorem mapRingHom_mem_blockCutoffs (f : R →+* T) {X : Matrix I I R⸨X⸩} {d : ι → ι → ℚ}

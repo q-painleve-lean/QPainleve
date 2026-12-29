@@ -33,7 +33,7 @@ local notation "λₘ" => fun i ↦ (a i : ℚ) / m i
 /-- A normalized gauge reducing a perturbed cyclic model to equal-slope
 blocks. The two entries are the corrections to the identity gauge and
 to the residual multiplier of the model, respectively. -/
-structure IsSlopeReduction (c : ℚ) (e : U) (p : U × U) : Prop where
+@[mk_iff] structure IsSlopeReduction (c : ℚ) (e : U) (p : U × U) : Prop where
   gauge_mem : p.1 ∈ B(c)
   residual_mem : p.2 ∈ B(c)
   gauge_off : offSlope m a p.1 = p.1
@@ -53,9 +53,7 @@ theorem existsUnique_isSlopeReduction
   intro p
   rw [← gaugeDifference_one_add_eq_zero_iff_of_isUnit q
     (isUnit_blockDiagonal'_cyclicMonomialMatrix a u)]
-  exact ⟨fun ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ ↦ ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩,
-    fun h ↦ ⟨h.gauge_mem, h.residual_mem, h.gauge_off, h.residual_diag,
-      h.gauge_unit, h.residual_unit, h.equation⟩⟩
+  rw [isSlopeReduction_iff]
 
 variable {a u q} {c d : ℚ}
 

@@ -47,7 +47,7 @@ theorem offSlope_apply (X : Matrix I I V) (i j : I) :
       if (a i.1 : ℚ) / m i.1 = (a j.1 : ℚ) / m j.1 then 0 else X i j := by rfl
 
 /-- The projection acts on a whole rectangular block at once. -/
-theorem submatrix_offSlope (X : Matrix I I V) (i j : ι) :
+@[simp] theorem submatrix_offSlope (X : Matrix I I V) (i j : ι) :
     (offSlope m a X).submatrix (ιₘ i) (ιₘ j) =
       if (a i : ℚ) / m i = (a j : ℚ) / m j then 0 else X.submatrix (ιₘ i) (ιₘ j) := by
   by_cases h : (a i : ℚ) / m i = (a j : ℚ) / m j <;> ext <;> simp [h]

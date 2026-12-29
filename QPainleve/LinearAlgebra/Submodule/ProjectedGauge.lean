@@ -29,8 +29,9 @@ on differences, including when the linear part loses precision. -/
 private theorem sub_mem_projected_gauge_error
     (hle : ∀ n, F n ≤ G n)
     (hl : ∀ n, ∀ x ∈ F 0, ∀ y ∈ F n, x * y ∈ F (n + 1))
-    (hr : ∀ n, ∀ x ∈ F n, ∀ y ∈ F 0, x * y ∈ F (n + 1))
+    (hr : ∀ n, ∀ x ∈ F n, ∀ y ∈ F 0, P y = 0 → x * y ∈ F (n + 1))
     (hp : ∀ n, Set.MapsTo P (F n) (F n))
+    (hid : ∀ x ∈ F 0, P (P x) = P x)
     (hT : ∀ n, Set.MapsTo (fun x ↦ x - T (P x)) (F n) (G n))
     (hm : ∀ n, ∀ y ∈ G n, e * y ∈ G (n + 1))
     (n : ℕ) (x : A) (hx : x ∈ F 0) (y : A) (hy : y ∈ F 0) (hxy : x - y ∈ F n) :
@@ -39,8 +40,9 @@ private theorem sub_mem_projected_gauge_error
     simpa using (G n).sub_mem (hle n hxy) (hT n hxy)
   have hc := (F n).sub_mem hxy (hp n hxy)
   have hd := (F 0).sub_mem hy (hp 0 hy)
+  have hz : P (y - P y) = 0 := by rw [map_sub, hid y hy, sub_self]
   have h := (G (n + 1)).sub_mem (hm n _ ht) (hle _ ((F (n + 1)).add_mem
-    (hl n _ (hp 0 hx) _ hc) (hr n _ (hp n hxy) _ hd)))
+    (hl n _ (hp 0 hx) _ hc) (hr n _ (hp n hxy) _ hd hz)))
   rw [map_sub, map_sub] at h
   convert h using 1
   simp only [sub_mul, mul_sub]
@@ -57,12 +59,13 @@ private theorem projected_gauge_iff (P T : A →+ A) (e x : A) :
 
 /-- A near-identity factorization relative to a projection. The change
 of basis lies in the image of the projection. The remaining error lies
-in its kernel. Both factors are uniquely determined within the filtration. -/
+in its kernel. Only right multiplication by elements of this kernel
+needs to raise the filtration. Both factors are unique within the filtration. -/
 theorem existsUnique_projected_gauge_correction
     (hF : IsCompleteFiltration F)
     (hle : ∀ n, F n ≤ G n)
     (hl : ∀ n, ∀ x ∈ F 0, ∀ y ∈ F n, x * y ∈ F (n + 1))
-    (hr : ∀ n, ∀ x ∈ F n, ∀ y ∈ F 0, x * y ∈ F (n + 1))
+    (hr : ∀ n, ∀ x ∈ F n, ∀ y ∈ F 0, P y = 0 → x * y ∈ F (n + 1))
     (hp : ∀ n, Set.MapsTo P (F n) (F n))
     (hid : ∀ x ∈ F 0, P (P x) = P x)
     (hT : ∀ n, Set.BijOn (fun x ↦ x - T (P x)) (F n) (G n))
@@ -73,7 +76,7 @@ theorem existsUnique_projected_gauge_correction
   let f := AddMonoidHom.id A - T.comp P
   let g (x : A) := e * T (P x) - P x * (x - P x)
   have hb := hF.bijOn_sub_of_bijOn_of_sub_mem (f := f) (g := g) (G := G) hT
-    (by simp [g]) (sub_mem_projected_gauge_error hle hl hr hp (fun n ↦ (hT n).mapsTo) hm)
+    (by simp [g]) (sub_mem_projected_gauge_error hle hl hr hp hid (fun n ↦ (hT n).mapsTo) hm)
   have hu (z : A) (hz : z ∈ F 0) : IsUnit (1 + z) :=
     hF.isUnit_one_add_of_mul_mem hz (fun n ↦ hl n z hz)
       fun y hy ↦ hF.antitone (Nat.zero_le 1) (hl 0 y hy z hz)
@@ -92,5 +95,23 @@ theorem existsUnique_projected_gauge_correction
     rwa [hc', ha]
   have heq : v + w = x := hb.injOn ((F 0).add_mem hv hw) hx (h'.trans hxe.symm)
   rw [← heq, hc', ha]
+
+/-- An approximate gauge of error e has a unique correction in the source
+filtration. The corrected factor is a unit if the source filtration is
+multiplicative with a gain of one step. -/
+theorem existsUnique_gauge_correction
+    (hF : IsCompleteFiltration F)
+    (hle : ∀ n, F n ≤ G n) (hm : ∀ n, ∀ x ∈ F 0, ∀ y ∈ F n,
+      x * y ∈ F (n + 1))
+    (hT : ∀ n, Set.BijOn (fun x ↦ x - T x) (F n) (G n))
+    (he : e ∈ G 0) (hmul : ∀ n, ∀ x ∈ G n, e * x ∈ G (n + 1)) :
+    ∃! v, v ∈ F 0 ∧ IsUnit (1 + v) ∧ 1 + v = (1 + e) * (1 + T v) := by
+  have hr (n : ℕ) (x : A) (_ : x ∈ F n) (y : A) (_ : y ∈ F 0)
+      (hy : AddMonoidHom.id A y = 0) : x * y ∈ F (n + 1) := by
+    change y = 0 at hy
+    simp [hy]
+  simpa [ExistsUnique, Prod.exists, Prod.forall, and_assoc, and_left_comm, and_comm] using
+    hF.existsUnique_projected_gauge_correction (T := T) hle hm hr
+      (fun _ _ hx ↦ hx) (fun _ _ ↦ rfl) hT he hmul
 
 end TauCeti.IsCompleteFiltration

@@ -153,25 +153,4 @@ theorem isUnit_one_add_of_mul_mem
     rw [mul_sub, ← mul_assoc, he, one_mul, mul_one, sub_self, mul_zero])
   exact isUnit_iff_exists_and_exists.mpr ⟨⟨1 + y, he⟩, ⟨1 + y, sub_eq_zero.mp hz⟩⟩
 
-variable {G : ℕ → Submodule R A} {T : A →+ A} {e : A}
-
-/-- An approximate gauge of error e has a unique correction in the source
-filtration. The corrected factor is a unit if the source filtration is
-multiplicative with a gain of one step. -/
-theorem existsUnique_gauge_correction
-    (hF : IsCompleteFiltration F)
-    (hle : ∀ n, F n ≤ G n) (hm : ∀ n, ∀ x ∈ F 0, ∀ y ∈ F n,
-      x * y ∈ F (n + 1))
-    (hT : ∀ n, Set.BijOn (fun x ↦ x - T x) (F n) (G n))
-    (he : e ∈ G 0) (hmul : ∀ n, ∀ x ∈ G n, e * x ∈ G (n + 1)) :
-    ∃! v, v ∈ F 0 ∧ IsUnit (1 + v) ∧ 1 + v = (1 + e) * (1 + T v) := by
-  have hb := hF.bijOn_twisted_difference hle hT hmul
-  have hi (v : A) : v - (1 + e) * T v = e ↔ 1 + v = (1 + e) * (1 + T v) := by
-    rw [mul_add, mul_one, add_assoc, add_right_inj, sub_eq_iff_eq_add]
-  obtain ⟨v, hv, heq⟩ := hb.surjOn he
-  refine ⟨v, ⟨hv, hF.isUnit_one_add_of_mul_mem hv (fun n ↦ hm n v hv)
-    (fun y hy ↦ hF.antitone (Nat.zero_le 1) (hm 0 y hy v hv)), (hi v).mp heq⟩, ?_⟩
-  rintro w ⟨hw, _, hw'⟩
-  exact hb.injOn hw hv (((hi w).mpr hw').trans heq.symm)
-
 end TauCeti.IsCompleteFiltration
