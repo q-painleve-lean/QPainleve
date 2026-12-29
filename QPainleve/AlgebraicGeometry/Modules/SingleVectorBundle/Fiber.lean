@@ -40,10 +40,8 @@ theorem isSingleVectorBundle_mapDerivedCategory_pullback_tilde_iff
       (tilde.functor S).mapDerivedCategory.obj ((derivedExtendScalars φ.hom).obj K) :=
     (derivedTildeCompDerivedPullbackIso φ).app K
   rw [(isSingleVectorBundle _ _ _).prop_iff_of_iso e,
-    isSingleVectorBundle_mapDerivedCategory_tilde_iff, singleDegreeProperty_def,
-    and_iff_right (hK.baseChange φ.hom (derivedExtendScalars φ.hom)
-      (derivedExtendScalarsCounit φ.hom)),
-    singleDegreeHomologyRankLocus_derivedExtendScalars, Set.preimage_eq_univ_iff]
+    isSingleVectorBundle_mapDerivedCategory_tilde_iff, singleDegreeProperty_iff,
+    ← K.range_subset_singleDegreeHomologyRankLocus_iff hK φ.hom n r]
   rfl
 
 /-- On an affine chart the test can be applied directly to restriction. -/

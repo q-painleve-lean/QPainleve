@@ -28,6 +28,11 @@ def isSingleVectorBundle (X : Scheme.{u}) [HasDerivedCategory.{v} X.Modules]
     (n : ℤ) (r : ℕ) : ObjectProperty (DerivedCategory X.Modules) :=
   (isVectorBundleOfRank X r).map (singleFunctor X.Modules n)
 
+variable (X) in
+theorem isSingleVectorBundle_def (n : ℤ) (r : ℕ) :
+    isSingleVectorBundle X n r = (isVectorBundleOfRank X r).map (singleFunctor X.Modules n) :=
+  (rfl)
+
 variable (K : DerivedCategory X.Modules) (n : ℤ) (r : ℕ)
 
 theorem _root_.DerivedCategory.isSingleVectorBundle_iff_exists_iso :
@@ -44,7 +49,7 @@ theorem _root_.DerivedCategory.isSingleVectorBundle_iff :
   (K.isSingleVectorBundle_iff_exists_iso n r).trans (exists_iso_singleFunctor_iff _ _ _)
 
 instance : (isSingleVectorBundle X n r).IsClosedUnderIsomorphisms := by
-  unfold isSingleVectorBundle
+  rw [isSingleVectorBundle_def]
   infer_instance
 
 /-- On an object already presented in the given degree, only the sheaf condition remains. -/
