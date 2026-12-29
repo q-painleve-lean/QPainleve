@@ -23,7 +23,7 @@ universe u
 /-- Induction on the rank of a vector bundle. It suffices to handle zero bundles,
 extensions by a line bundle quotient, and descent along the projective bundle
 projection in positive rank. -/
-theorem FiniteLocallyFreeSheaf.induction_on_rank
+theorem FiniteLocallyFreeSheaf.rank_induction
     (P : ∀ {X : Scheme.{u}}, FiniteLocallyFreeSheaf X → ℕ → Prop)
     (zero : ∀ {X : Scheme.{u}} (E : FiniteLocallyFreeSheaf X), IsZero E.obj → P E 0)
     (step : ∀ {X : Scheme.{u}} {E F : FiniteLocallyFreeSheaf X} {M : InvertibleSheaf X}

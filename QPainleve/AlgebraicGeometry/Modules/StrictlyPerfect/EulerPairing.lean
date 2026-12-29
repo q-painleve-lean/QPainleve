@@ -42,6 +42,14 @@ strictly below `b` in each term. Dualization reverses degrees and preserves pari
 def eulerPairingBelow (h : isStrictlyPerfect X K) (M : X.Modules) (b : ℕ) : ℤ :=
   ∑ᶠ n : ℤ, (n.negOnePow : ℤ) * eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b
 
+theorem eulerPairingBelow_def (h : isStrictlyPerfect X K) (M : X.Modules) (b : ℕ) :
+    h.eulerPairingBelow k M b =
+      ∑ᶠ n : ℤ, (n.negOnePow : ℤ) * eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b := (rfl)
+
+@[simp] theorem eulerPairingBelow_zero (h : isStrictlyPerfect X K) (M : X.Modules) :
+    h.eulerPairingBelow k M 0 = 0 := by
+  simp [eulerPairingBelow_def, eulerCharBelow_zero]
+
 /-- Any finite set containing the nonzero terms computes the Euler pairing. -/
 theorem eulerPairingBelow_eq_sum (h : isStrictlyPerfect X K) (M : X.Modules) (b : ℕ)
     {s : Finset ℤ} (hs : ∀ n ∉ s, IsZero (K.X n)) :
@@ -62,10 +70,8 @@ theorem eulerPairingBelow_eq_sum (h : isStrictlyPerfect X K) (M : X.Modules) (b 
 @[simp]
 theorem eulerPairingBelow_eq_zero_of_isEmpty [IsEmpty X] (h : isStrictlyPerfect X K)
     (M : X.Modules) (b : ℕ) : h.eulerPairingBelow k M b = 0 := by
-  have hz (n : ℤ) (_ : n ∉ (∅ : Finset ℤ)) : IsZero (K.X n) := by
-    rw [← h.term_obj n, FiniteLocallyFreeSheaf.isZero_obj_iff_forall_rank_eq_zero]
-    exact isEmptyElim
-  rw [h.eulerPairingBelow_eq_sum k M b hz, Finset.sum_empty]
+  rw [h.eulerPairingBelow_eq_sum k M b (s := ∅)
+    (fun n _ ↦ Scheme.Modules.isZero_of_isEmpty (K.X n)), Finset.sum_empty]
 
 end isStrictlyPerfect
 
@@ -137,7 +143,7 @@ namespace AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
 
 variable (k : Type u) [Field k] {Y : Scheme.{u}} [Y.Over (Spec (.of k))]
     [IsProper (Y ↘ Spec (.of k))] {I : Y.IdealSheafData}
-    [I.subscheme.IsProjectiveOver k] {A : CochainComplex Y.Modules ℤ}
+    {A : CochainComplex Y.Modules ℤ}
 
 /-- Pairing with an Euler-zero line supported on a Cartier divisor gives
 the negative intersection of the determinant with the divisor. -/
@@ -150,6 +156,6 @@ theorem neg_eulerPairingBelow_pushforward_eq_classIntersectionNumber
       Chow.classIntersectionNumber k Y hA.determinantClass
         (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ := by
   rw [hA.eulerPairingBelow_pushforward_of_eulerCharBelow_eq_zero k hd I.subschemeι L hL,
-    neg_neg, Chow.classIntersectionNumber_eq_intersectionNumber_of_isProjectiveOver k hI hd]
+    neg_neg, Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hd]
 
 end AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect

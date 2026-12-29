@@ -76,7 +76,7 @@ namespace IsRegularPointTower
 
 variable [IsProper (X ↘ Spec (.of k))] (hT : IsRegularPointTower X T)
   [Y.Over (Spec (.of k))] [T.toBase.IsOver (Spec (.of k))]
-  {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier) [I.subscheme.IsProjectiveOver k]
+  {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier)
   (hdim : topologicalKrullDim I.subscheme < 2)
 
 include hdim
@@ -118,6 +118,17 @@ theorem eulerCharBelow_pullback_mul_exceptionalTail {i j : Fin n} (hij : i ≤ j
     hT.eulerCharBelow_pullback_of_exceptionalClass k hI hdim hj]
   simp only [ite_eq_left hij]
   ring
+
+include hT in
+/-- The restriction of an exceptional tail has Euler characteristic zero
+on every total transform from its starting stage onward. -/
+theorem eulerCharBelow_eq_zero_of_exceptionalTail {i j : Fin n} (hij : i ≤ j)
+    (hj : (mk hI.toInvertibleSheaf)⁻¹ = T.exceptionalClass j)
+    (L : InvertibleSheaf I.subscheme) (hL : mk L = pullback I.subschemeι (T.exceptionalTail i)) :
+    Scheme.Modules.eulerCharBelow k I.subscheme L.obj 2 = 0 := by
+  have he := hT.eulerCharBelow_pullback_mul_exceptionalTail k hI hdim hij hj 0
+  rw [← eulerCharBelow_mk, hL]
+  simpa only [map_zero, toMul_zero, one_mul, Prod.snd_zero, Pi.zero_apply, mul_zero] using he
 
 include hT in
 /-- The twisted line is numerically right orthogonal to pullbacks from

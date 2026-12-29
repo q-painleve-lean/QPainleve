@@ -27,26 +27,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
 
 variable {X B : Scheme.{u}} {A : CochainComplex X.Modules ℤ}
-
-
-/-- An acyclic restriction trivializes the restricted determinant. -/
-theorem pullback_determinantClass_eq_one_of_acyclic (h : isStrictlyPerfect X A)
-    (j : B ⟶ X) (hj : (((pullback j).mapHomologicalComplex (.up ℤ)).obj A).Acyclic) :
-    LineBundleClass.pullback j h.determinantClass = 1 := by
-  rw [← determinantClass_map_pullback]
-  exact (h.map_pullback j).determinantClass_eq_one_of_acyclic hj
-
-/-- On a connected component meeting an acyclic restriction the virtual rank vanishes. -/
-theorem virtualRank_eq_zero_of_acyclic_pullback [PreconnectedSpace X] [Nonempty B]
-    (h : isStrictlyPerfect X A) (j : B ⟶ X)
-    (hj : (((pullback j).mapHomologicalComplex (.up ℤ)).obj A).Acyclic) :
-    h.virtualRank = 0 := by
-  obtain ⟨b⟩ : Nonempty B := inferInstance
-  funext x
-  rw [h.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace x (j b),
-    ← virtualRank_map_pullback, (h.map_pullback j).virtualRank_eq_zero_of_acyclic hj]
-  rfl
-
 variable {P : CochainComplex X.Modules ℤ}
 
 /-- A zero-rank cone from `P[1]` into a line twist of `A` determines the

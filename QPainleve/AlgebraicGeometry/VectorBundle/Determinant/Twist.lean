@@ -57,7 +57,7 @@ determinant class by the `r`-th power of the class of the line bundle. -/
 theorem mk_det_tensor (E : FiniteLocallyFreeSheaf X) (L : InvertibleSheaf X)
     (r : ℕ) (h : ∀ x, E.rank x = r) :
     mk (E ⊗ (InvertibleSheaf.toFiniteLocallyFree X).obj L).det = mk E.det * mk L ^ r := by
-  refine induction_on_rank (fun {X} E r ↦ ∀ L : InvertibleSheaf X,
+  refine rank_induction (fun {X} E r ↦ ∀ L : InvertibleSheaf X,
     mk (E ⊗ (InvertibleSheaf.toFiniteLocallyFree X).obj L).det =
       mk E.det * mk L ^ r) ?_ ?_ ?_ E r h L
   · intro X E he L

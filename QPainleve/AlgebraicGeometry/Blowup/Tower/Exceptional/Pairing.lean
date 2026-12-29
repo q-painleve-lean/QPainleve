@@ -39,7 +39,7 @@ namespace IsRegularPointTower
 
 variable [IsProper (X ↘ Spec (.of k))] (hT : IsRegularPointTower X T)
   [Y.Over (Spec (.of k))] [T.toBase.IsOver (Spec (.of k))]
-  {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier) [I.subscheme.IsProjectiveOver k]
+  {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier)
   (hdim : topologicalKrullDim I.subscheme < 2)
 
 include hT hdim in
@@ -60,7 +60,6 @@ and degree zero on the others. The indices may skip blowups away from the chain.
 theorem intersectionNumber_mul_exceptionalTail_chain
     {m : ℕ} (σ : Fin (m + 1) ↪o Fin n)
     (D : Fin (m + 1) → Y.IdealSheafData) (hD : ∀ l, (D l).IsEffectiveCartier)
-    [∀ l, (D l).subscheme.IsProjectiveOver k]
     (hd : ∀ l, topologicalKrullDim (D l).subscheme < 2)
     (hstep : ∀ l : Fin m, (mk (hD l.castSucc).toInvertibleSheaf)⁻¹ =
       T.exceptionalClass (σ l.castSucc) / T.exceptionalClass (σ l.succ))
@@ -87,13 +86,13 @@ end IsRegularPointTower
 
 namespace IsClosedPointTower
 
-variable [X.IsProjectiveOver k] [PerfectField k] [IsIntegral X]
+variable [IsProper (X ↘ Spec (.of k))] [PerfectField k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   (hT : IsClosedPointTower X T)
 
 include hT
 
-/-- On a smooth projective surface the numerical pairing is realized on
+/-- On a smooth proper surface the numerical pairing is realized on
 a closed subscheme for every stage of the tower, simultaneously for all
 line classes on the final surface. The divisor can be chosen over the
 projected centre, even for infinitely near points. -/
@@ -108,12 +107,12 @@ theorem exists_exceptional_eulerCharBelow_eq_classIntersectionNumber (i : Fin n)
   let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
   let : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
   have : IsNoetherian X := isNoetherian_of_finiteType f
-  have : Y.IsProjectiveOver k := T.isProjectiveOver k
+  have : IsProper (Y ↘ Spec (.of k)) := by
+    rw [← comp_over T.toBase (Spec (.of k))]
+    infer_instance
   have : IsIntegral Y := hT.isIntegral f
   have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) := hT.smoothOfRelativeDimension f
   obtain ⟨I, hI, hi, hbase⟩ := hT.exists_isEffectiveCartier_exceptionalClass f i
-  have : I.subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k I.subschemeι
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ Spec (.of k)) (n := 2)
   have hdim : topologicalKrullDim I.subscheme < 2 :=
     (hI.topologicalKrullDim_subscheme_le (d := 1) hY.le).trans_lt (by norm_num)

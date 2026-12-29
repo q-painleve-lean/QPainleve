@@ -44,7 +44,7 @@ theorem pullback_mk_det_dual (f : Y ⟶ X) (E : FiniteLocallyFreeSheaf X) :
 
 private lemma mk_det_dual_of_rank (E : FiniteLocallyFreeSheaf X)
     (r : ℕ) (h : ∀ x, E.rank x = r) : mk E.dual.det = (mk E.det)⁻¹ := by
-  refine induction_on_rank (fun E _ ↦ mk E.dual.det = (mk E.det)⁻¹) ?_ ?_ ?_ E r h
+  refine rank_induction (fun E _ ↦ mk E.dual.det = (mk E.det)⁻¹) ?_ ?_ ?_ E r h
   · intro X E he
     have hd := (isZero_obj_iff_forall_rank_eq_zero E.dual).mpr (by
       rw [rank_dual]

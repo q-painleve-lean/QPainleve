@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.EulerCharacteristic
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.EulerCharacteristic
+import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.EulerCharacteristic
 
 /-!
 # Restriction to total exceptional divisors and their differences
@@ -31,7 +31,7 @@ local notation "Pic" Z:arg => Additive (LineBundleClass Z)
 
 variable [IsProper (X ↘ Spec (.of k))] (hT : IsRegularPointTower X T)
   [Y.Over (Spec (.of k))] [T.toBase.IsOver (Spec (.of k))]
-  {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier) [I.subscheme.IsProjectiveOver k]
+  {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier)
   (hdim : topologicalKrullDim I.subscheme < 2)
 
 include hdim
@@ -46,7 +46,7 @@ theorem eulerCharBelow_pullback_of_exceptionalClass {i : Fin n}
   have : IsProper (Y ↘ Spec (.of k)) := by
     rw [← comp_over T.toBase (Spec (.of k))]
     infer_instance
-  rw [← hI.eulerCharBelow_sub_eulerCharBelow_mul_mk k (n := 2) hdim,
+  rw [← hI.eulerCharBelow_sub_eulerCharBelow_mul_mk_of_dim_lt_two k hdim,
     ← hT.eulerCharBelow_sub_div_exceptionalClass k a i (N := 3) le_rfl, ← hi, div_inv_eq_mul]
 
 /-- Euler characteristic of the restriction to a difference of total exceptional classes. -/
@@ -61,7 +61,7 @@ theorem eulerCharBelow_pullback_of_exceptionalClass_div {i j : Fin n}
   have : IsProper (Y ↘ Spec (.of k)) := by
     rw [← comp_over T.toBase (Spec (.of k))]
     infer_instance
-  rw [← hI.eulerCharBelow_sub_eulerCharBelow_mul_mk k (n := 2) hdim,
+  rw [← hI.eulerCharBelow_sub_eulerCharBelow_mul_mk_of_dim_lt_two k hdim,
     ← hT.eulerCharBelow_sub_div_exceptionalClass_div k a hne (N := 3) le_rfl,
     ← hi, div_inv_eq_mul]
 

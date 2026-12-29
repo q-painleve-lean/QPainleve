@@ -33,22 +33,13 @@ variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
   (k : Type u) [Field k] [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
   [Y.Over (Spec (.of k))] [T.toBase.IsOver (Spec (.of k))]
   (hT : IsRegularPointTower X T)
-  {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier) [I.subscheme.IsProjectiveOver k]
-  (hd : topologicalKrullDim I.subscheme ≤ 1) {j : Fin n}
-  (hi : (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ = T.exceptionalClass j)
+  {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier)
+  (hd : topologicalKrullDim I.subscheme ≤ 1) {i j : Fin n} (hij : i ≤ j)
+  (hj : (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ = T.exceptionalClass j)
   (L : InvertibleSheaf I.subscheme)
-  (hL : LineBundleClass.mk L = LineBundleClass.pullback I.subschemeι (T.exceptionalTail j))
+  (hL : LineBundleClass.mk L = LineBundleClass.pullback I.subschemeι (T.exceptionalTail i))
 
-include hT hd hi hL
-
-/-- The restriction of the exceptional tail has Euler characteristic zero
-on the entire total transform, including all its later components. -/
-theorem eulerCharBelow_eq_zero_of_exceptionalTail :
-    Scheme.Modules.eulerCharBelow k I.subscheme L.obj 2 = 0 := by
-  have he := hT.eulerCharBelow_pullback_mul_exceptionalTail k hI
-    (hd.trans_lt (by norm_num)) le_rfl hi 0
-  rw [← eulerCharBelow_mk, hL]
-  simpa only [map_zero, toMul_zero, one_mul, Prod.snd_zero, Pi.zero_apply, mul_zero] using he
+include hT hd hij hj hL
 
 variable [PreconnectedSpace Y] {A : CochainComplex Y.Modules ℤ}
 
@@ -62,14 +53,15 @@ theorem neg_eulerPairingBelow_exceptionalTail (hA : isStrictlyPerfect Y A) :
     rw [← comp_over T.toBase (Spec (.of k))]
     infer_instance
   exact (hA.neg_eulerPairingBelow_pushforward_eq_classIntersectionNumber k hI hd L
-    (hT.eulerCharBelow_eq_zero_of_exceptionalTail k hI hd hi L hL)).trans (by rw [hi])
+    (hT.eulerCharBelow_eq_zero_of_exceptionalTail k hI
+      (hd.trans_lt (by decide)) hij hj L hL)).trans (by rw [hj])
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower
 
 namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
-  (k : Type u) [Field k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k] [IsIntegral X]
+  (k : Type u) [Field k] [X.Over (Spec (.of k))] [IsProper (X ↘ Spec (.of k))] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))] [PerfectField k]
 
 local notation "S" => Spec (CommRingCat.of k)
@@ -106,12 +98,12 @@ theorem exists_exceptional_neg_eulerPairingBelow_eq_classIntersectionNumber
   let : Y.Over S := ⟨T.toBase ≫ f⟩
   let : T.toBase.IsOver S := ⟨rfl⟩
   have : IsNoetherian X := isNoetherian_of_finiteType f
-  have : Y.IsProjectiveOver k := T.isProjectiveOver k
+  have : IsProper (Y ↘ Spec (.of k)) := by
+    rw [← comp_over T.toBase (Spec (.of k))]
+    infer_instance
   have : IsIntegral Y := hT.isIntegral f
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   obtain ⟨I, hI, hi, hbase⟩ := hT.exists_isEffectiveCartier_exceptionalClass f j
-  have : I.subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k I.subschemeι
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)
   have hd : topologicalKrullDim I.subscheme ≤ 1 :=
     hI.topologicalKrullDim_subscheme_le (d := 1) hY.le
@@ -120,9 +112,9 @@ theorem exists_exceptional_neg_eulerPairingBelow_eq_classIntersectionNumber
   intro A V hA hV δ g B _ b hb y hc χ
   have he := hA.virtualRank_and_determinantClass_of_acyclic_pullback_mappingCone hV
     (Y ↘ S) δ g b hb y
-  rw [(hT.isRegularPointTower f).neg_eulerPairingBelow_exceptionalTail k hI hd hi L hL hA,
+  rw [(hT.isRegularPointTower f).neg_eulerPairingBelow_exceptionalTail k hI hd le_rfl hi L hL hA,
     he.2, ← hi]
-  simp only [Chow.classIntersectionNumber_eq_intersectionNumber_of_isProjectiveOver k hI hd]
+  simp only [Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hd]
   have h := map_add (intersectionNumberHomOfDimLEOne k hd I.subschemeι)
     (Additive.ofMul hc.determinantClass) (χ • Additive.ofMul (LineBundleClass.mk δ))
   simpa only [map_zsmul, intersectionNumberHomOfDimLEOne_apply, toMul_add, toMul_zsmul,
