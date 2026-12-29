@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 public import QPainleve.RingTheory.Pure.Subquotient
-public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+public import QPainleve.RingTheory.Spectrum.Prime.Rank
 import TauCeti.LinearAlgebra.Submodule.Filtration
 
 /-!
@@ -44,6 +44,13 @@ variable {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ} {Q P : Submo
     {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q P F)
 
 include H
+
+/-- A rank-zero step of a scalar flag is stationary. -/
+theorem eq_of_rank_eq_zero {i : Fin n} (hi : d i = 0) : F i.succ = F i.castSucc := by
+  have := H.finite i
+  have := H.projective i
+  exact eq_of_rankAtStalk_subquotient_eq_zero (H.monotone (Fin.castSucc_le_succ i))
+    (funext fun p ↦ (H.rank i p).trans hi)
 
 /-- Every stage is between the specified endpoints. -/
 theorem mem_Icc (j : Fin (n + 1)) : F j ∈ Set.Icc Q P :=

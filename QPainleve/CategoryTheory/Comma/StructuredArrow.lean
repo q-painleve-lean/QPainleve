@@ -8,7 +8,7 @@ module
 public import Mathlib.CategoryTheory.Comma.StructuredArrow.Basic
 
 /-!
-# Postcomposition of costructured arrows
+# Postcomposition and the essential image of costructured arrows
 -/
 
 public noncomputable section
@@ -31,3 +31,16 @@ def CategoryTheory.CostructuredArrow.mapFullyFaithful {C D : Type*} [Category* C
     {T T' : D} (m : T ⟶ T') [Mono m] {A B : CostructuredArrow S T}
     (g : (CostructuredArrow.map m).obj A ⟶ (CostructuredArrow.map m).obj B) :
     ((CostructuredArrow.mapFullyFaithful m).preimage g).left = g.left := by rfl
+
+/-- After a full functor, the essential image of the projection still detects
+the existence of an arrow to the chosen object. -/
+theorem CategoryTheory.CostructuredArrow.mem_essImage_proj_comp_iff
+    {C D E : Type*} [Category* C] [Category* D] [Category* E]
+    (F : C ⥤ D) (L : D) (Q : C ⥤ E) [Q.Full] (X : C) :
+    (CostructuredArrow.proj F L ⋙ Q).essImage (Q.obj X) ↔ Nonempty (F.obj X ⟶ L) := by
+  constructor
+  · rintro ⟨Z, ⟨e⟩⟩
+    obtain ⟨f, _⟩ := Q.map_surjective (X := X) (Y := Z.left) e.inv
+    exact ⟨F.map f ≫ Z.hom⟩
+  · rintro ⟨b⟩
+    exact ⟨CostructuredArrow.mk b, ⟨Iso.refl _⟩⟩

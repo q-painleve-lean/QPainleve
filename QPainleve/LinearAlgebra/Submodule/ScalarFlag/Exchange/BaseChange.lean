@@ -40,8 +40,9 @@ theorem IsScalarStep.baseChange_exchangeStep
       (isPure_inclusion_of_flat_subquotient k.le) hi
   have he := h.subquotient_baseChange S (f.le.trans g.le) hv hu hi
   obtain ⟨l, m⟩ := (f.exchange_iff g hv hu h _).mpr rfl
-  exact ((f.baseChange S (lower g)).exchange_iff (g.baseChange S hi) _ _ he _).mp
-    ⟨l.baseChange S (lower m), m.baseChange S hi⟩
+  exact ((f.baseChange S (fun _ ↦ lower g)).exchange_iff
+    (g.baseChange S (fun _ ↦ hi)) _ _ he _).mp
+    ⟨l.baseChange S (fun _ ↦ lower m), m.baseChange S (fun _ ↦ hi)⟩
 
 namespace IsScalarFlag
 

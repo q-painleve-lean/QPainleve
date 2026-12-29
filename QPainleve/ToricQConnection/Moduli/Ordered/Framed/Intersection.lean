@@ -5,10 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Frame
+public import QPainleve.ToricQConnection.Moduli.Ordered.EpiAtZero
 public import QPainleve.ToricQConnection.Moduli.Ordered.Framed.Basic
-public import QPainleve.ToricQConnection.Moduli.Ordered.Grade
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Line
 
 /-! # Splitting the common line on the surjective locus of the framed problem
 
@@ -60,23 +58,14 @@ abbrev framedStableEpiAtZero (U : Over B) :=
 
 local notation "E" => framedStableEpiAtZero k o v d s
 
-private theorem framedStable_zeroSteps_map {U V : Over B} (f : U ⟶ V) (M : (P).obj (O V)) :
-    (fun i ↦ filtration (A := (alg U).X)
-      (((P).map f.op.toLoc).toFunctor.obj M).obj i 0) =
-      fun i ↦ pulled f.left.left (filtration (A := (alg V).X) M.obj i 0) := by
-  funext i
-  exact (filtration_def _ i 0).trans
-    ((framedStable_map_step k o v d s f M (.inl (i, 0))).trans
-      (congrArg (pulled f.left.left) (filtration_def (A := (alg V).X) M.obj i 0).symm))
-
 /-- The zero diagonal remains epic under arbitrary change of test scheme. -/
 theorem framedStable_epiAtZero_map {U V : Over B} (f : U ⟶ V) (M : (P).obj (O V))
     (h : Epi (Subobject.quotientDiagonal (fun i ↦ filtration (A := (alg V).X) M.obj i 0))) :
     Epi (Subobject.quotientDiagonal (fun i ↦
       filtration (A := (alg U).X) (((P).map f.op.toLoc).toFunctor.obj M).obj i 0)) := by
-  exact (congrArg (fun Z ↦ Epi (Subobject.quotientDiagonal Z))
-    (framedStable_zeroSteps_map k o v d s f M)).mpr
-    (epi_quotientDiagonal_pulled (fun i ↦ filtration (A := (alg V).X) M.obj i 0) f.left.left)
+  let Q := (D).stableEpiAtZeroProperty (wt) (rk)
+  have hM : Q.prop (O ((F).obj V)) M.obj := StableOrdered.epiAtZero_iff.mpr ⟨M.property, h⟩
+  exact (StableOrdered.epiAtZero_iff.mp (Q.map_obj hM ((F).map f).op.toLoc)).2
 
 variable (hv : ∀ ρ : Set.range v, IsPrimitive ρ.val)
 
@@ -102,21 +91,15 @@ theorem framedStable_epiAtZero_iff_forall_geometric (U : Over B) (M : (P).obj (O
     change x ≫ U.left.hom = (x ≫ U.hom.left) ≫ (B).hom
     rw [Category.assoc, Over.w])) (by ext; rfl)
   exact (congrArg (fun Z ↦ Epi (Subobject.quotientDiagonal Z))
-    (framedStable_zeroSteps_map k o v d s f M)).mp (hg y f)
+    (funext fun i ↦ (D).reindex_filtration (wt) (rk) ((F).map f)
+      (StableOrdered.forget.obj M) i 0)).mp (hg y f)
 
 include hv in
 /-- The zero intersection on the surjective locus is a line commuting
 with arbitrary base change. -/
 theorem framedStableEpiAtZero_window (U : Over B) (M : E U) :
     Window 1 (fun i ↦ filtration (A := (alg U).X) M.obj i 0) := by
-  obtain ⟨hs, he⟩ := StableOrdered.epiAtZero_iff.mp M.property
-  let Z : (P).obj (O U) := ⟨M.obj, hs⟩
-  have hw := Z.property.index.window_of_epi Z.property.toIsOrdered.steps.antitone
-    (fun ρ ↦ rayDiagram_grade_rank k o v d ∅ s (r) (fun _ ↦ s.first)
-      ((F).obj U) (StableOrdered.forget.obj Z) ρ (hv ρ))
-    Z.property.toIsOrdered.steps.iSup_eq_top 0 he
-  simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hw
-  exact hw
+  exact stableEpiAtZeroOver_window k o v d ∅ s (r) hv ((F).obj U) M
 
 include hv in
 /-- The common zero step of a diagram on the surjective locus is invertible. -/

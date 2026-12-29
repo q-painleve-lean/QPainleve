@@ -6,8 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
+public import QPainleve.Algebra.Module.Submodule.IntModule
 public import TauCeti.Algebra.Module.LinearMap.Pullback
 import TauCeti.LinearAlgebra.Pi.Map
+import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-!
 # Gluing along a common module
@@ -132,6 +134,47 @@ theorem surjective_fst_ker_gluingDifference (hp : ∀ i, Surjective (p i)) :
 theorem finite_of_surjective_of_gluingDifference [Module.Finite R (ker (gluingDifference p))]
     (hp : ∀ i, Surjective (p i)) : Module.Finite R W :=
   Module.Finite.of_surjective _ (surjective_fst_ker_gluingDifference p hp)
+
+variable (S : Submodule R W) [Module ℤ S]
+
+attribute [local instance] Submodule.addCommGroupOfIntModule
+
+local notation "res" => (fun i ↦ LinearMap.submoduleComap (p i) S)
+local notation "incl" => (fun i ↦ Submodule.subtype (Submodule.comap (p i) S))
+
+/-- Include a section of the restricted family by forgetting the submodule conditions
+on its common value and its local lifts. The integer action on `S` ensures
+that the restricted difference is defined. Over a ring it is automatic. -/
+def kerGluingDifferenceSubmoduleComapInclusion :
+    ker (gluingDifference res) →ₗ[R] ker (gluingDifference p) :=
+  (S.subtype.prodMap (piMap incl)).restrict fun _ hx ↦
+    map_mem_ker_of_comp_eq _ (gluingDifference_comp_prodMap (p := res) (q := p)
+      (m := incl) (f := S.subtype) (fun _ ↦ rfl)).symm hx
+
+@[simp] theorem coe_kerGluingDifferenceSubmoduleComapInclusion_apply
+    (x : ker (gluingDifference res)) :
+    (kerGluingDifferenceSubmoduleComapInclusion p S x).val =
+      (x.val.1.val, fun i ↦ (x.val.2 i).val) := (rfl)
+
+/-- Restriction to inverse images embeds the gluing kernel in the ambient one. -/
+theorem injective_kerGluingDifferenceSubmoduleComapInclusion :
+    Injective (kerGluingDifferenceSubmoduleComapInclusion p S) := by
+  apply injective_restrict
+  exact S.subtype_injective.prodMap (Injective.piMap fun i ↦ (S.comap (p i)).subtype_injective)
+
+/-- A section comes from the restricted family exactly when its common value lies in `S`. -/
+@[simp↓] theorem mem_range_kerGluingDifferenceSubmoduleComapInclusion
+    {x : ker (gluingDifference p)} :
+    x ∈ range (kerGluingDifferenceSubmoduleComapInclusion p S) ↔ x.val.1 ∈ S := by
+  constructor
+  · rintro ⟨y, rfl⟩
+    exact y.val.1.property
+  · intro hx
+    have he := (mem_ker_gluingDifference p).mp x.property
+    have hl (i : ι) : x.val.2 i ∈ S.comap (p i) := by
+      rwa [Submodule.mem_comap, ← he]
+    refine ⟨⟨(⟨x.val.1, hx⟩, fun i ↦ ⟨x.val.2 i, hl i⟩), ?_⟩, rfl⟩
+    exact (mem_ker_gluingDifference res).mpr fun i ↦ Subtype.ext (he i)
 
 end
 

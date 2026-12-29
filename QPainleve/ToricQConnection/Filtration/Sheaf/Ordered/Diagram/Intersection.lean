@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Integer
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Evaluation
 
 /-! # The common line at zero on diagrams of ray filtrations -/
@@ -53,6 +52,20 @@ the intersection of the degree-zero steps. -/
 theorem intersectionLine_app_toFunctor (X : C) :
     ((intersectionLine.{u,v} P h).app (O X)).toFunctor =
       zeroStages.{u,v} P h X ⋙ windowFunctor (0 : I → ℤ) := by rfl
+
+/-- The selected window functor agrees with intersection after forgetting the line
+structure. -/
+theorem intersectionLine_app_eq_select (X : C) :
+    ((intersectionLine.{u,v} P h).app (O X)).toFunctor =
+      (labelledPropertyAt P X).ι ⋙ Mod.Labelled.select (integerLabels n) ⋙
+        Mod.Labelled.windowFunctor 0 := by
+  rw [intersectionLine_app_toFunctor]
+  refine CategoryTheory.Functor.ext (fun M ↦ (windowFunctor_obj _ _).trans
+    (Mod.Labelled.windowFunctor_obj _ _).symm) ?_
+  intro M N f
+  simp only [Functor.comp_map, windowFunctor_map, Mod.Labelled.windowFunctor_map,
+    Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
+  rfl
 
 theorem intersectionLine_obj (M : R X) :
     ((intersectionLine.{u,v} P h).app (O X)).toFunctor.obj M =

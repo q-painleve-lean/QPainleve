@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
 import TauCeti.Algebra.Module.LinearMap.Index
+import TauCeti.LinearAlgebra.LinearMap.Ker
+import TauCeti.LinearAlgebra.LinearMap.Range
+import QPainleve.LinearAlgebra.Quotient.Pi
 
 /-! # Index of the diagonal induced on a submodule -/
 
@@ -31,15 +34,25 @@ theorem diagonalIndex_def (S : Submodule K M) :
 theorem index_pi_mkQ_comap_equiv (e : N ≃ₗ[K] M) :
     (LinearMap.pi fun i ↦ ((P i).comap e.toLinearMap).mkQ).index =
       (LinearMap.pi fun i ↦ (P i).mkQ).index := by
-  let b := LinearEquiv.piCongrRight fun i ↦
-    LinearMap.quotientComapEquivOfSupEqTop e.toLinearMap (P i)
-      (by rw [range_eq_top.mpr e.surjective, top_sup_eq])
-  rw [← index_equiv_comp _ b, ← index_comp_equiv (LinearMap.pi fun i ↦ (P i).mkQ) e]
-  congr 1
-  apply LinearMap.ext
-  intro x
-  funext i
-  exact LinearMap.quotientComapEquivOfSupEqTop_mk _ _ _ _
+  obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P e
+  rw [← index_equiv_comp _ b, ← index_comp_equiv (LinearMap.pi fun i ↦ (P i).mkQ) e, hb]
+
+/-- A linear equivalence matching the steps transports both finite defects and
+the index of the diagonal, with no restriction on the size of the family. -/
+theorem finite_and_index_pi_mkQ_of_equiv (e : N ≃ₗ[K] M) {Q : ι → Submodule K N}
+    (hq : ∀ i, Q i = (P i).comap e.toLinearMap)
+    [Module.Finite K (ker (LinearMap.pi fun i ↦ (P i).mkQ))]
+    [Module.Finite K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (P i).mkQ))] :
+    Module.Finite K (ker (LinearMap.pi fun i ↦ (Q i).mkQ)) ∧
+    Module.Finite K ((∀ i, N ⧸ Q i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (Q i).mkQ)) ∧
+    (LinearMap.pi fun i ↦ (Q i).mkQ).index = (LinearMap.pi fun i ↦ (P i).mkQ).index := by
+  rw [funext hq]
+  obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P e
+  have hk := map_ker_eq_ker_of_comp_eq _ e.surjective b.injective hb
+  have hr := map_range_eq_range_of_comp_eq _ e.surjective hb
+  exact ⟨(Module.Finite.equiv_iff (e.ofSubmodules _ _ hk)).mpr inferInstance,
+    (Module.Finite.equiv_iff (Submodule.Quotient.equiv _ _ b hr)).mpr inferInstance,
+    index_pi_mkQ_comap_equiv P e⟩
 
 @[simp] theorem diagonalIndex_top :
     diagonalIndex P ⊤ = (LinearMap.pi fun i ↦ (P i).mkQ).index := by

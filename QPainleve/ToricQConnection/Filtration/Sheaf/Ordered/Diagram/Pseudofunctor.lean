@@ -47,6 +47,15 @@ abbrev reindex (f : X ⟶ Y) : F Y ⥤ F X :=
     (algebraAtMap A f).isMonHom_hom
   Ordered.baseChange (S.map f) (algebraAtMap A f).hom (E.map_image f) (E.map_ray f)
 
+/-- Reindexing an ordered diagram pulls back each integer step of its filtration. -/
+theorem reindex_filtration (f : X ⟶ Y) (M : F Y) (i : I) (r : ℤ) :
+    RayDiagram.filtration (A := (algebraAt A X).X) ((E.reindex w d f).obj M).obj i r =
+      pulled (S.map f) (RayDiagram.filtration (A := (algebraAt A Y).X) M.obj i r) := by
+  let : IsMonHom (N := (pullback (S.map f)).obj (algebraAt A Y).X) (algebraAtMap A f).hom :=
+    (algebraAtMap A f).isMonHom_hom
+  exact Ordered.baseChange_filtration (S.map f) (algebraAtMap A f).hom
+    (E.map_image f) (E.map_ray f) M i r
+
 /-- Reindexing before imposing the conditions gives the underlying labelled object
 of the ordered base change. -/
 theorem obj_eq (f : X ⟶ Y) (M : F Y) :
