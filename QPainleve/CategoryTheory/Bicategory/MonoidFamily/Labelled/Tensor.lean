@@ -127,19 +127,22 @@ local notation "E" => labelledTensorIso A I G U
 theorem labelledTensorIso_naturality (a : i ⟶ j) {x y : M i × L i} (g : x ⟶ y) :
     (T j).map (((S).map a).toFunctor.map g) ≫ (E a y).hom =
       (E a x).hom ≫ ((D).map a).toFunctor.map ((T i).map g) := by
-  apply Mod.Labelled.hom_ext
-  apply Iso.ext
-  apply Mod.hom_ext
-  let u := ((S).map a).toFunctor.map g
   let R := (F.map a).toFunctor
-  change ((T j).map u).iso.hom.hom ≫ (E a y).hom.iso.hom.hom =
-    (E a x).hom.iso.hom.hom ≫ R.map ((T i).map g).iso.hom.hom
-  erw [labelledTensorIso_hom_iso_hom_hom, labelledTensorIso_hom_iso_hom_hom,
-    labelledTensor_map_iso_hom_hom, labelledTensor_map_iso_hom_hom]
-  repeat erw [eqToHom_refl]
-  repeat erw [Category.id_comp]
-  repeat erw [Category.comp_id]
-  exact μ_natural R g.1.iso.hom.hom g.2.iso.hom.hom
+  let := pres j ⟨_, U.map_obj x.2.of.property a⟩
+  let := pres j ⟨_, U.map_obj y.2.of.property a⟩
+  let : IsMonHom (N := R.obj (A.obj i).X) (A.map a).hom := (A.map a).isMonHom_hom
+  let Q := R.mapLabelled (I := I) (G := G) (A := (A.obj i).X) ⋙
+    Mod.Labelled.restrict (A := R.obj (A.obj i).X) (B := (A.obj j).X) (A.map a).hom
+  let e : x.2.of.obj ≅ y.2.of.obj := (U.prop i).ι.mapIso g.2.iso
+  have hL := R.mapLabelledRestrictTensorIso_naturality (A := (A.obj i).X)
+    (B := (A.obj j).X) (A.map a).hom x.2.of.obj e y.1
+  have hM := (R.mapLabelledRestrictTensorIso (A := (A.obj i).X)
+    (B := (A.obj j).X) (A.map a).hom x.2.of.obj).hom.naturality g.1
+  change ((tensorBy (R.obj x.2.of.obj)).map (Q.map g.1) ≫
+    (tensorByIso (R.mapIso e)).hom.app (Q.obj y.1)) ≫ (E a y).hom =
+      (E a x).hom ≫ Q.map ((tensorBy x.2.of.obj).map g.1 ≫ (tensorByIso e).hom.app y.1)
+  erw [Q.map_comp, Category.assoc, hL, ← Category.assoc, hM, Category.assoc]
+  rfl
 
 /-- Compatibility with reindexing along identities. -/
 theorem labelledTensorIso_id (i : LocallyDiscrete J) (x : M i × L i) :

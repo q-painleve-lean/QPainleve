@@ -33,9 +33,6 @@ local notation "E" => frames L p
 local notation "U" i:arg => CategoryTheory.Functor.obj
   (Cat.Hom.toFunctor (Pseudofunctor.StrongTrans.app p i)) default
 
-/-- Forget the identification with the point. -/
-abbrev forget : E ⟶ F := twoFiberProduct.fst L p
-
 variable [∀ i, IsGroupoid (G.obj i)]
 
 /-- A frame in one fibre is a costructured arrow to the point. -/
@@ -90,13 +87,14 @@ local notation "CA" i:arg => CostructuredArrow
 
 /-- Under the equivalence the projection is the usual forgetful functor. -/
 theorem fiberEquivalence_comp_proj (i : LocallyDiscrete Jᵒᵖ) :
-    (e i).functor ⋙ CostructuredArrow.proj _ _ = ((forget L p).app i).toFunctor := by rfl
+    (e i).functor ⋙ CostructuredArrow.proj _ _ =
+      ((twoFiberProduct.fst L p).app i).toFunctor := by rfl
 
 variable (A : pointwiseProd F G ⟶ F)
 
 /-- Forget the frame and act by the specified object. -/
 abbrev act : pointwiseProd (E) G ⟶ F :=
-  pointwiseProd.map (forget L p) (𝟙 G) ≫ A
+  pointwiseProd.map (twoFiberProduct.fst L p) (𝟙 G) ≫ A
 
 local notation "T" => act L p A
 
@@ -104,7 +102,7 @@ omit [∀ i, IsGroupoid (G.obj i)] in
 /-- Apply the action to the underlying object and the second component. -/
 theorem act_app_toFunctor (i : LocallyDiscrete Jᵒᵖ) :
     ((T).app i).toFunctor =
-      ((forget L p).app i).toFunctor.prod (𝟭 (G.obj i)) ⋙ (A.app i).toFunctor := by rfl
+      ((twoFiberProduct.fst L p).app i).toFunctor.prod (𝟭 (G.obj i)) ⋙ (A.app i).toFunctor := by rfl
 
 /-- The factorization through the usual category of frames in one fibre. -/
 theorem act_app_toFunctor_eq_comp (i : LocallyDiscrete Jᵒᵖ) :
