@@ -118,6 +118,8 @@ theorem isNoetherian_of_gluingDifference [IsNoetherian R (ker (gluingDifference 
   exact isNoetherian_of_range_eq_ker (ker (p i)).subtype (p i).rangeRestrict
     (by rw [range_subtype, ker_rangeRestrict])
 
+section
+
 variable {K : Type*} [DivisionRing K] [Module K W] [∀ i, Module K (M i)]
     (q : ∀ i, M i →ₗ[K] W)
 
@@ -148,10 +150,16 @@ theorem index_gluingDifference_of_surjective [Fintype ι]
   rw [index_gluingDifference]
   exact congrArg (_ + ·) (Finset.sum_congr rfl fun i _ ↦ index_of_surjective (hq i))
 
-/-- For surjective restrictions and finite global sections, a nonpositive index
+end
+
+variable {K : Type*} [Ring K] [StrongRankCondition K] [IsDomain K]
+    [Module K W] [∀ i, Module K (M i)] (q : ∀ i, M i →ₗ[K] W)
+    [Module.Finite K (ker (gluingDifference q))] [IsTorsionFree K (ker (gluingDifference q))]
+
+/-- For surjective restrictions and finite torsion-free global sections, a nonpositive index
 forces the common module and every local module to vanish. -/
 theorem index_gluingDifference_nonpos_iff_of_surjective
-    [Module.Finite K (ker (gluingDifference q))] (hq : ∀ i, Surjective (q i)) :
+    (hq : ∀ i, Surjective (q i)) :
     (gluingDifference q).index ≤ 0 ↔ Subsingleton W ∧ ∀ i, Subsingleton (M i) := by
   rw [index_of_surjective (surjective_gluingDifference q hq), ← Nat.cast_zero (R := ℤ),
     Nat.cast_le, nonpos_iff_eq_zero, finrank_zero_iff]
@@ -167,8 +175,7 @@ theorem index_gluingDifference_nonpos_iff_of_surjective
 
 /-- For vanishing common module, zero Euler characteristic forces all local
 modules to vanish, including for an empty family. -/
-theorem index_gluingDifference_eq_zero_iff_of_subsingleton [Subsingleton W]
-    [Module.Finite K (ker (gluingDifference q))] :
+theorem index_gluingDifference_eq_zero_iff_of_subsingleton [Subsingleton W] :
     (gluingDifference q).index = 0 ↔ ∀ i, Subsingleton (M i) := by
   have hq : ∀ i, Surjective (q i) := fun _ ↦ surjective_to_subsingleton _
   have h := index_gluingDifference_nonpos_iff_of_surjective q hq
