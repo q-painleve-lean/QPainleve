@@ -11,7 +11,6 @@ import QPainleve.RingTheory.FittingIdeal.FixedRank
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
 import TauCeti.AlgebraicGeometry.VectorBundle.Stalk
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
-import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 
 /-! # Fitting equations for vector bundles of fixed rank -/
 
