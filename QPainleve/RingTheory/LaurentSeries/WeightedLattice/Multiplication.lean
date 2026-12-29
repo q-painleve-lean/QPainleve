@@ -17,17 +17,7 @@ open scoped LaurentSeries
 namespace TauCeti.LaurentSeries
 
 variable {Γ : Type*} [Ring Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ] [FloorRing Γ]
-    {ι κ μ S : Type*}
-
-/-- When all weights are differences of offsets, the intermediate
-offsets cancel and the thresholds add under multiplication. -/
-theorem mul_mem_weightedMatrixLattice_sub [Semiring S] [Fintype κ]
-    {r : ι → Γ} {s : κ → Γ} {t : μ → Γ} {c d : Γ}
-    {X : Matrix ι κ S⸨X⸩} {Y : Matrix κ μ S⸨X⸩}
-    (hx : X ∈ weightedMatrixLattice S S (fun p ↦ r p.1 - s p.2) c)
-    (hy : Y ∈ weightedMatrixLattice S S (fun p ↦ s p.1 - t p.2) d) :
-    X * Y ∈ weightedMatrixLattice S S (fun p ↦ r p.1 - t p.2) (c + d) :=
-  mul_mem_weightedMatrixLattice hx hy fun _ _ _ ↦ le_of_eq (by abel)
+    {ι S : Type*}
 
 /-- Any positive weighted correction to the identity is invertible. -/
 theorem isUnit_one_add_of_mem_weightedMatrixLattice_sub

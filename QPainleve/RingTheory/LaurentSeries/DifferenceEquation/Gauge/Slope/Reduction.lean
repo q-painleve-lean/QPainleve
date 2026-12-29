@@ -36,8 +36,8 @@ to the residual multiplier of the model, respectively. -/
 @[mk_iff] structure IsSlopeReduction (c : ℚ) (e : U) (p : U × U) : Prop where
   gauge_mem : p.1 ∈ B(c)
   residual_mem : p.2 ∈ B(c)
-  gauge_off : offSlope m a p.1 = p.1
-  residual_diag : offSlope m a p.2 = 0
+  gauge_off : offSlope λₘ p.1 = p.1
+  residual_diag : offSlope λₘ p.2 = 0
   gauge_unit : IsUnit (1 + p.1)
   residual_unit : IsUnit (1 + p.2)
   equation : gaugeDifference q ((1 + e) * D) ((1 + p.2) * D) (1 + p.1) = 0
@@ -52,15 +52,15 @@ theorem existsUnique_isSlopeReduction
   refine (existsUnique_congr ?_).mp (existsUnique_offSlope_correction a u q hc hb he)
   intro p
   rw [← gaugeDifference_one_add_eq_zero_iff_of_isUnit q
-    (isUnit_blockDiagonal'_cyclicMonomialMatrix a u)]
+    (isUnit_blockDiagonal' _ fun i ↦ isUnit_cyclicMonomialMatrix (a i) (u i))]
   rw [isSlopeReduction_iff]
 
 variable {a u q} {c d : ℚ}
 
 /-- The transformed system has no couplings between distinct slopes. -/
 theorem IsSlopeReduction.offSlope_eq_zero {e : U} {p : U × U}
-    (h : IsSlopeReduction a u q c e p) : offSlope m a ((1 + p.2) * D) = 0 :=
-  offSlope_one_add_mul_blockDiagonal' a h.residual_diag _
+    (h : IsSlopeReduction a u q c e p) : offSlope λₘ ((1 + p.2) * D) = 0 :=
+  offSlope_one_add_mul_blockDiagonal' λₘ h.residual_diag _
 
 /-- A normalized reduction is also one at any weaker precision. -/
 theorem IsSlopeReduction.mono {e : U} {p : U × U}

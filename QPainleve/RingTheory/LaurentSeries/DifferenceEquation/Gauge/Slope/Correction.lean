@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Block.Weights
-public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.OffSlope
-import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge.Correction
+public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Block.OffSlope
+import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge.Weighted
 import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-! # Reduction of high-order errors to equal-slope blocks -/
@@ -37,7 +36,7 @@ theorem existsUnique_offSlope_correction
     {b c : ℚ} (hc : 0 < c) (hb : ∀ i j, (λₘ) j - (λₘ) i ≤ b)
     {e : U} (he : e ∈ B(c + b)) :
     ∃! p : U × U, p.1 ∈ B(c) ∧ p.2 ∈ B(c) ∧
-      offSlope m a p.1 = p.1 ∧ offSlope m a p.2 = 0 ∧
+      offSlope λₘ p.1 = p.1 ∧ offSlope λₘ p.2 = 0 ∧
       IsUnit (1 + p.1) ∧ IsUnit (1 + p.2) ∧
       (1 + p.1) * (1 + p.2) = (1 + e) * (1 + D * p.1.map (rescale q) * D⁻¹) := by
   let l (i j : ι) := -min 0 ((λₘ) i - (λₘ) j)
@@ -53,8 +52,8 @@ theorem existsUnique_offSlope_correction
     exact le_min (neg_nonpos.mpr (by simpa using hb p.1.1 p.1.1))
       (neg_le.mpr (by rw [neg_sub]; exact hb _ _))
   rw [blockCutoffs_const_eq_weightedMatrixLattice] at he ⊢
-  refine existsUnique_weighted_projected_gauge_correction r w hc hw (offSlope m a) T he
-    ?_ (fun _ _ ↦ offSlope_offSlope _ _ _) ?_
+  refine existsUnique_weighted_projected_gauge_correction r w hc hw (offSlope λₘ) T he
+    ?_ (fun _ _ ↦ offSlope_offSlope _ _) ?_
   · intro d _ X hx
     unfold r at hx ⊢
     rw [← blockCutoffs_const_eq_weightedMatrixLattice] at hx ⊢

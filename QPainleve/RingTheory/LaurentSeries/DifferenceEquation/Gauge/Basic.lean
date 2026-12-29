@@ -44,7 +44,7 @@ local notation "φ" => (HahnSeries.mapRingHom f : R⸨X⸩ →+* S⸨X⸩)
 local notation "ψ" => Units.map f.toMonoidHom
 
 /-- Extension of coefficients commutes with the rectangular gauge operator. -/
-theorem mapRingHom_gaugeDifference {m n : Type*} [Fintype m] [Fintype n] (q : Rˣ)
+@[simp↓] theorem mapRingHom_gaugeDifference {m n : Type*} [Fintype m] [Fintype n] (q : Rˣ)
     (A : Matrix m m R⸨X⸩) (B : Matrix n n R⸨X⸩) (G : Matrix m n R⸨X⸩) :
     (gaugeDifference q A B G).map φ =
       gaugeDifference (ψ q) (A.map φ) (B.map φ) (G.map φ) := by

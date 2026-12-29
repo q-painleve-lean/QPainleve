@@ -39,10 +39,11 @@ theorem isSlopeReduction_iff_of_frame {G : Matrix n I R⸨X⸩} {H : Matrix I n 
     (hl : H * G = 1) (hr : G * H = 1) {c : ℚ} (p : U × U) :
     IsSlopeReduction a u q c (H * A * G.map (rescale q) * D⁻¹ - 1) p ↔
       p.1 ∈ B(c) ∧ p.2 ∈ B(c) ∧
-      offSlope m a p.1 = p.1 ∧ offSlope m a p.2 = 0 ∧
+      offSlope λₘ p.1 = p.1 ∧ offSlope λₘ p.2 = 0 ∧
       IsUnit (1 + p.1) ∧ IsUnit (1 + p.2) ∧
       gaugeDifference q A ((1 + p.2) * D) (G * (1 + p.1)) = 0 := by
-  have hd := (Matrix.isUnit_iff_isUnit_det _).mp (isUnit_blockDiagonal'_cyclicMonomialMatrix a u)
+  have hd := (Matrix.isUnit_iff_isUnit_det _).mp
+    (isUnit_blockDiagonal' _ fun i ↦ isUnit_cyclicMonomialMatrix (a i) (u i))
   rw [gaugeDifference_mul_eq_zero_iff_of_frame_of_mul_eq_one q A D hl hr
     (Matrix.nonsing_inv_mul _ hd)]
   rw [isSlopeReduction_iff]
@@ -59,10 +60,11 @@ theorem existsUnique_gaugeDifference_eq_zero_of_mem_of_slope_gap
     (hh : H ∈ (lattice R R 0).matrix) (hl : H * G = 1) (hr : G * H = 1)
     (hu : D⁻¹ ∈ (lattice R R (-M)).matrix) :
     ∃! p : U × U, p.1 ∈ B(c) ∧ p.2 ∈ B(c) ∧
-      offSlope m a p.1 = p.1 ∧ offSlope m a p.2 = 0 ∧
+      offSlope λₘ p.1 = p.1 ∧ offSlope λₘ p.2 = 0 ∧
       IsUnit (1 + p.1) ∧ IsUnit (1 + p.2) ∧
       gaugeDifference q A ((1 + p.2) * D) (G * (1 + p.1)) = 0 := by
-  have hd := (Matrix.isUnit_iff_isUnit_det _).mp (isUnit_blockDiagonal'_cyclicMonomialMatrix a u)
+  have hd := (Matrix.isUnit_iff_isUnit_det _).mp
+    (isUnit_blockDiagonal' _ fun i ↦ isUnit_cyclicMonomialMatrix (a i) (u i))
   have he := gauge_error_mem hg hh hl hu (Matrix.mul_nonsing_inv _ hd)
   have hw := matrix_lattice_le_blockCutoffs_const m R R hN he
   exact (existsUnique_congr (isSlopeReduction_iff_of_frame a u q hl hr)).mp
@@ -79,8 +81,8 @@ theorem eventually_exists_gaugeDifference_eq_zero_offSlope
       gaugeDifference q A D G ∈ (lattice R R N).matrix →
       H ∈ (lattice R R 0).matrix → H * G = 1 → G * H = 1 →
       ∃ v w : U, v ∈ (lattice R R t).matrix ∧ w ∈ (lattice R R t).matrix ∧
-        offSlope m a v = v ∧ offSlope m a w = 0 ∧ IsUnit (1 + v) ∧ IsUnit (1 + w) ∧
-        offSlope m a ((1 + w) * D) = 0 ∧
+        offSlope λₘ v = v ∧ offSlope λₘ w = 0 ∧ IsUnit (1 + v) ∧ IsUnit (1 + w) ∧
+        offSlope λₘ ((1 + w) * D) = 0 ∧
         gaugeDifference q A ((1 + w) * D) (G * (1 + v)) = 0 := by
   obtain ⟨b, hb⟩ := (Set.finite_range (fun p : ι × ι ↦ (λₘ) p.2 - (λₘ) p.1)).bddAbove
   obtain ⟨k, hk⟩ := exists_forall_mem_lattice R (fun p : I × I ↦ D⁻¹ p.1 p.2)
@@ -97,6 +99,6 @@ theorem eventually_exists_gaugeDifference_eq_zero_offSlope
     existsUnique_gaugeDifference_eq_zero_of_mem_of_slope_gap a u q hc
       (fun i j ↦ hb (Set.mem_range_self (i, j))) (Int.ceil_le.mp (by lia)) hg hh hl hr hu
   exact ⟨p.1, p.2, hd hv, hd hw, hv', hw', huv, huw,
-    offSlope_one_add_mul_blockDiagonal' a hw' _, hA⟩
+    offSlope_one_add_mul_blockDiagonal' λₘ hw' _, hA⟩
 
 end TauCeti.LaurentSeries

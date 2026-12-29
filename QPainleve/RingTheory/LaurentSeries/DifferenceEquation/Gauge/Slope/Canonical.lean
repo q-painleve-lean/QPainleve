@@ -30,6 +30,7 @@ local notation "I" => (Σ i, ZMod (m i))
 variable {R : Type*} [CommRing R] [∀ i, NeZero (m i)] [Fintype ι] [DecidableEq ι]
     (a : ι → ℤ) (u : ∀ i, ZMod (m i) → Rˣ) (q : Rˣ)
 
+local notation "λₘ" => fun i ↦ (a i : ℚ) / m i
 local notation "U" => Matrix I I R⸨X⸩
 local notation "B(" c ")" => blockCutoffs R R m (fun _ _ ↦ c)
 
@@ -60,8 +61,8 @@ theorem slopeReduction_eq_slopeReduction {b' c' : ℚ} (hc' : 0 < c')
 
 /-- An error confined to equal slopes is retained exactly, even in
 the presence of repeated blocks. -/
-theorem slopeReduction_eq_of_offSlope_eq_zero (e : U) (he : e ∈ B(c + b))
-    (h : offSlope m a e = 0) : slopeReduction a u q hc hb e he = (0, e) := by
+@[simp] theorem slopeReduction_eq_of_offSlope_eq_zero (e : U) (he : e ∈ B(c + b))
+    (h : offSlope λₘ e = 0) : slopeReduction a u q hc hb e he = (0, e) := by
   have he' : e ∈ B(c) :=
     blockCutoffs_antitone (fun i _ ↦ le_add_of_nonneg_right (by simpa using hb i i)) he
   apply (slopeReduction_eq_iff a u q hc hb e he).mpr
@@ -72,7 +73,7 @@ theorem slopeReduction_eq_of_offSlope_eq_zero (e : U) (he : e ∈ B(c + b))
 
 /-- Specializing a normalized reduction gives the normalized reduction
 of the specialized system. -/
-theorem map_slopeReduction (e : U) (he : e ∈ B(c + b))
+@[simp] theorem map_slopeReduction (e : U) (he : e ∈ B(c + b))
     {S : Type*} [CommRing S] (f : R →+* S) :
     Prod.map (Matrix.map · (HahnSeries.mapRingHom f)) (Matrix.map · (HahnSeries.mapRingHom f))
         (slopeReduction a u q hc hb e he) =
