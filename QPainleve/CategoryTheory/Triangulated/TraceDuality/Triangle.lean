@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Linear.CompositionPairing
-public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
 import Mathlib.Algebra.FiveLemma
 import TauCeti.CategoryTheory.Triangulated.HomExact
 public import QPainleve.LinearAlgebra.Exact.Semisimple

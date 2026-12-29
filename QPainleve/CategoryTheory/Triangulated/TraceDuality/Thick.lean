@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Triangle
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Basic
+public import Mathlib.CategoryTheory.Triangulated.Subcategory
 
 /-! # The thick subcategory on which a trace pairing gives duality -/
 
