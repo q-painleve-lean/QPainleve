@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Residual
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
 import TauCeti.LinearAlgebra.Dimension.Submodule
+import TauCeti.Order.Fin.Induction
 
 /-! # Restriction to tails of a chain with nonnegative degrees -/
 
@@ -41,17 +42,11 @@ theorem surjective_tensorRestrictionMap_of_residualFactors
   suffices ∃ h : E i ≤ E j, Function.Surjective (tensorRestrictionMap k L.obj h) from
     this.choose_spec
   clear he
-  induction j using Fin.induction with
-  | zero =>
-    have : i = 0 := le_antisymm hij (Fin.zero_le _)
-    subst i
-    exact ⟨le_rfl, by rw [tensorRestrictionMap_refl]; exact Function.surjective_id⟩
-  | succ l ih =>
-    rcases hij.eq_or_lt with rfl | hl
-    · exact ⟨le_rfl, by rw [tensorRestrictionMap_refl]; exact Function.surjective_id⟩
-    have hle : i ≤ l.castSucc := Nat.le_of_lt_succ hl
+  induction i, j, hij using Fin.le_induction_castSucc with
+  | refl i => exact ⟨le_rfl, by rw [tensorRestrictionMap_refl]; exact Function.surjective_id⟩
+  | succ i l hle ih =>
     have hs := l.castSucc_lt_succ
-    obtain ⟨hx, hsurj⟩ := ih hle (fun a ha hb ↦ hu a ha (hb.trans hs))
+    obtain ⟨hx, hsurj⟩ := ih (fun a ha hb ↦ hu a ha (hb.trans hs))
       (fun a ha hb ↦ hp a ha (hb.trans hs)) (fun a ha hb ↦ hg a ha (hb.trans hs))
     have hu' := hu l hle hs
     have hy : E l.castSucc ≤ E l.succ := hu'.le.trans inf_le_right

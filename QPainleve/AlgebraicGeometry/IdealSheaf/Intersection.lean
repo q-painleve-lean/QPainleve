@@ -33,7 +33,6 @@ theorem isIso_sup_iff_isIso_comap_subschemeι (I J : X.IdealSheafData)
   have h : f ≫ ((I ⊔ J).subscheme ↘ S) = (J.comap I.subschemeι).subscheme ↘ S := by
     rw [over_eq_subschemeι_comp, ← Category.assoc, subschemeMap_subschemeι,
       over_eq_subschemeι_comp, over_eq_subschemeι_comp, Category.assoc]
-  rw [← h]
-  exact ⟨fun _ ↦ inferInstance, fun _ ↦ IsIso.of_isIso_comp_left f _⟩
+  rw [← h, isIso_comp_left_iff]
 
 end AlgebraicGeometry.Scheme.IdealSheafData

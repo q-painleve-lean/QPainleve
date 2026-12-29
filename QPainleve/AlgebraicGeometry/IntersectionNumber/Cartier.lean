@@ -35,8 +35,7 @@ theorem IsEffectiveCartier.intersectionNumber_eq_zero_iff_sup_eq_top
   rw [intersectionNumber_def, pullback_inv, hJ.pullback_mk_toInvertibleSheaf h,
     h.eulerDegree_inv_mk_toInvertibleSheaf_eq_zero_iff_eq_top k]
   conv_rhs => rw [sup_comm I J, ← I.ker_subschemeι, ← map_comap_of_isClosedImmersion]
-  exact ⟨fun h ↦ by rw [h, map_top], fun h ↦ top_unique
-    (by simpa only [h, comap_top] using (J.comap I.subschemeι).comap_map_le I.subschemeι)⟩
+  rw [eq_top_iff, eq_top_iff, le_map_iff_comap_le, comap_top]
 
 /-- A finite Cartier intersection is a single reduced rational point
 exactly when its degree is one. -/
