@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import QPainleve.Algebra.Module.Torsion.PrimaryComponent
+import TauCeti.LinearAlgebra.Eigenspace.PrimaryComponent
 
 /-! # Independence of primary components for unit differences -/
 
@@ -33,14 +34,9 @@ theorem disjoint_genEigenspace_iSup_of_isUnit_sub (n : ℕ∞) (j : ι)
   rw [Submodule.restrictScalars_iSup] at hr
   let E (i : ι) := ((p i).primaryComponent (AEval' T)).restrictScalars R
   have he (i : ι) : (T.genEigenspace (a i) n).map (AEval'.of T).toLinearMap ≤ E i := by
-    rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨k, hk⟩ := (T.mem_maxGenEigenspace _ _).mp
-      ((T.genEigenspace (a i)).monotone (le_top (a := n)) hx)
     unfold E p
-    rw [Submodule.restrictScalars_mem, Ideal.mem_primaryComponent_span_singleton_iff]
-    refine ⟨k, ?_⟩
-    apply (AEval'.of T).symm.injective
-    simpa [AEval'.of, Algebra.algebraMap_eq_smul_one] using hk
+    rw [restrictScalars_primaryComponent_aeval' T (a i)]
+    exact Submodule.map_mono ((T.genEigenspace (a i)).monotone le_top)
   have hf := Submodule.map_injective_of_injective (AEval'.of T).injective
   rw [disjoint_iff, ← hf.eq_iff, Submodule.map_inf _ (AEval'.of T).injective, Submodule.map_iSup,
     Submodule.map_bot]

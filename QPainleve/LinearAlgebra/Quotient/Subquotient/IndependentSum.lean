@@ -7,7 +7,6 @@ module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 import QPainleve.Order.CompleteLattice
-import QPainleve.Order.SupIndep
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-! # Subquotients of sums with a single active summand -/
@@ -19,19 +18,21 @@ namespace Submodule
 variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
     {A B : ι → Submodule R M} (j : ι) (h : A j ≤ B j)
     (he : ∀ i, i ≠ j → B i = A i)
-    (hd : Disjoint (B j) (⨆ i, ⨆ _ : i ≠ j, B i))
+    (hd : B j ⊓ (⨆ i, A i) ≤ A j)
 
 /-- If just one summand grows, the quotient of the two sums is the
-corresponding quotient in that summand. Inactive summands may overlap. -/
+corresponding quotient in that summand. Its intersection with the old
+sum need only lie in its own lower stage. -/
 noncomputable def iSupGradeEquiv :
     (⨆ i, B i).Subquotient (⨆ i, A i) ≃ₗ[R] (B j).Subquotient (A j) := by
   have hm (i) : A i ≤ B i := by
     by_cases hij : i = j
     · exact hij ▸ h
     · exact (he i hij).ge
+  have hA : (⨆ i, A i) ⊓ B j = A j :=
+    (inf_comm _ _).trans (le_antisymm hd (le_inf h (le_iSup A j)))
   exact (infSubquotientEquivOfLeSup (iSup_mono hm) (iSup_eq_sup_of_eq_off j h he).le).symm.trans
-    (subquotientEquivOfEq _ _ _ _ (hd.iSup_inf_eq_of_le hm)
-      (hd.iSup_inf_eq_of_le (A := B) fun _ ↦ le_rfl))
+    (subquotientEquivOfEq _ _ _ _ hA (inf_eq_right.mpr (le_iSup B j)))
 
 /-- The inverse sends a representative in the active summand to its
 class in the whole quotient. -/

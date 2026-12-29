@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import TauCeti.LinearAlgebra.Eigenspace.Range
+import TauCeti.LinearAlgebra.End.Basic
 
 /-! # Lifting on the complementary primary components -/
 
@@ -27,17 +28,12 @@ separated from `μ` by a unit lies in the image of the shifted operator.
 No finite generation of the submodule is required. -/
 theorem inf_maxGenEigenspace_le_map_of_isUnit (hQ : Q ≤ Q.comap T) (hu : IsUnit (a - μ)) :
     Q ⊓ T.maxGenEigenspace a ≤ Q.map D := by
-  have hd : ∀ x ∈ Q, (D) x ∈ Q := fun x hx ↦ Q.sub_mem (hQ hx) (Q.smul_mem μ hx)
+  have hd : ∀ x ∈ Q, (D) x ∈ Q := le_comap_sub_algebraMap hQ μ
   have he : T.maxGenEigenspace a = (D).maxGenEigenspace (a - μ) := by
     ext x
     simp only [mem_maxGenEigenspace, sub_smul, sub_sub_sub_cancel_right]
-  rw [he]
-  rintro x ⟨hx, hx'⟩
-  have ht : (⟨x, hx⟩ : Q) ∈ genEigenspace (LinearMap.restrict (D) hd) (a - μ) ⊤ := by
-    rw [genEigenspace_restrict]
-    exact hx'
-  obtain ⟨y, hy⟩ := genEigenspace_le_of_range_le le_rfl hu ⊤ ht
-  exact ⟨y, y.property, congrArg Subtype.val hy⟩
+  rw [he, maxGenEigenspace, inf_genEigenspace _ _ hd, map_le_iff_le_comap]
+  exact genEigenspace_le_of_range_le (LinearMap.range_restrict (D) hd).le hu ⊤
 
 /-- A stable sum of primary parts satisfies the lifting condition at
 a centre separated by a unit from the other centres. -/

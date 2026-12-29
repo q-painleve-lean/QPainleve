@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.IndependentSum
 
-/-! # Assembling ordered scalar flags in independent summands -/
+/-! # Assembling ordered scalar flags with overlapping summands -/
 
 public section
 
@@ -25,7 +25,7 @@ include H
 
 private noncomputable def grade (i : Fin n)
     (hi : d i ≠ 0 →
-      Disjoint (G (b i) i.succ) (⨆ j, ⨆ _ : j ≠ b i, G j i.succ)) :
+      G (b i) i.succ ⊓ (⨆ j, G j i.castSucc) ≤ G (b i) i.castSucc) :
     (⨆ j, G j i.succ).Subquotient (⨆ j, G j i.castSucc) ≃ₗ[R]
       (G (b i) i.succ).Subquotient (G (b i) i.castSucc) := by
   by_cases hz : d i = 0
@@ -39,9 +39,10 @@ private noncomputable def grade (i : Fin n)
       (hi hz)
 
 /-- Assemble the stages by taking sums. Only a step of positive rank
-requires its active stage to be disjoint from the other stages. -/
+requires that the active stage meet the preceding sum in its own
+preceding stage. -/
 theorem iSup (hi : ∀ i : Fin n, d i ≠ 0 →
-      Disjoint (G (b i) i.succ) (⨆ j, ⨆ _ : j ≠ b i, G j i.succ)) :
+      G (b i) i.succ ⊓ (⨆ j, G j i.castSucc) ≤ G (b i) i.castSucc) :
     IsScalarFlag T c d (⨆ j, A j) (⨆ j, B j) (fun k ↦ ⨆ j, G j k) where
   first := by simp only [fun j ↦ (H j).first]
   last := by simp only [fun j ↦ (H j).last]

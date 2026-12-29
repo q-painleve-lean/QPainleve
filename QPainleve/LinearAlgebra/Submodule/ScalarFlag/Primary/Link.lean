@@ -62,7 +62,7 @@ theorem primaryLink_surjective_iff :
   exact (le_inf h inf_le_right).trans (sup_inf_le_assoc_of_le _ hA)
 
 /-- An intertwiner induces a commutative square on the two primary grades
-when it respects their four endpoints. The flags can have different lengths
+when it respects their three distinct primary stages. The flags can have different lengths
 and the two occurrences can have different indices. -/
 theorem primaryLink_naturality {N : Type*} [AddCommGroup N] [Module R N]
     {U : Module.End R N} {m : ℕ} {G : Fin (m + 1) → Submodule R N}
@@ -72,10 +72,11 @@ theorem primaryLink_naturality {N : Type*} [AddCommGroup N] [Module R N]
     (hlt' : i' < j') (hu' : ∀ k, i' < k → k < j' → IsUnit (c' k - μ))
     (f : M →ₗ[R] N) (hf : U.comp f = f.comp T)
     (hjs : F j.succ ⊓ E ≤ (G j'.succ ⊓ U.maxGenEigenspace μ).comap f)
-    (hjc : F j.castSucc ⊓ E ≤ (G j'.castSucc ⊓ U.maxGenEigenspace μ).comap f)
     (his : F i.succ ⊓ E ≤ (G i'.succ ⊓ U.maxGenEigenspace μ).comap f)
     (hic : F i.castSucc ⊓ E ≤ (G i'.castSucc ⊓ U.maxGenEigenspace μ).comap f) :
-    (primaryLink hm' hs' hi' hj' hlt' hu').comp (Subquotient.map f hjs hjc) =
+    (primaryLink hm' hs' hi' hj' hlt' hu').comp (Subquotient.map f hjs (by
+        rw [primary_gap hm hs hlt hu, primary_gap hm' hs' hlt' hu']
+        exact his)) =
       (Subquotient.map f his hic).comp (primaryLink hm hs hi hj hlt hu) := by
   rw [primaryLink_eq, primaryLink_eq, ← Subquotient.map_comp, ← Subquotient.map_comp]
   have he : (U - μ • (1 : Module.End R N)).comp f = f.comp (D) := by
