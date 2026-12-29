@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Coincidence
 public import QPainleve.CategoryTheory.Discrete.Prod
+import QPainleve.AlgebraicGeometry.Modules.GraphLine.BaseChange.Ideal
 
 /-! # Isomorphisms of graph lines on a test scheme -/
 
@@ -101,5 +102,28 @@ of its line component. -/
   rw [graphLineHomEquiv_snd]
   erw [← H.graphLineInverseSndIso.hom.naturality_assoc, Iso.hom_inv_id_app, Category.comp_id]
   rfl
+
+include H in
+omit [IsSeparated f] in
+/-- Two graph lines become isomorphic precisely when the base change
+kills their coincidence ideal and the two underlying lines become isomorphic. -/
+theorem nonempty_iso_pullback_iff_of_graphLineProperty :
+    Nonempty ((pullback p).obj M.obj.of ≅ (pullback p).obj N.obj.of) ↔
+      f.graphCoincidenceIdeal M N ≤ g.ker ∧
+        Nonempty ((pullback g).obj ((pushforward f).obj M.obj.of) ≅
+          (pullback g).obj ((pushforward f).obj N.obj.of)) := by
+  obtain ⟨s, hs, hm⟩ := f.exists_closed_section_graphLineIdeal M
+  obtain ⟨t, ht, hn⟩ := f.exists_closed_section_graphLineIdeal N
+  obtain ⟨a⟩ := (H.graphLineIdeal_le_ker_iff_iso_pushforward M (H.baseChangeSection s)).mp
+    (by rw [hm, H.ker_section_le_ker_iff_eq])
+  obtain ⟨b⟩ := (H.graphLineIdeal_le_ker_iff_iso_pushforward N (H.baseChangeSection t)).mp
+    (by rw [hn, H.ker_section_le_ker_iff_eq])
+  rw [Scheme.Hom.graphCoincidenceIdeal_def, hm, hn, s.map_sup_ker_le_ker_iff t H]
+  have := MorphismProperty.of_isPullback (P := @IsClosedImmersion)
+    (H.isPullback_baseChangeSection t).flip ht
+  let L : InvertibleSheaf S := ⟨_, M.property.isInvertible_pushforward⟩
+  exact (Iso.isoCongr a b).nonempty_congr.trans
+    ((H.baseChangeSection s).nonempty_iso_pushforward_line_iff (H.baseChangeSection t)
+      ((InvertibleSheaf.pullback g).obj L) _)
 
 end CategoryTheory.IsPullback

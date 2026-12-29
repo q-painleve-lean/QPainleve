@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 
 /-!
@@ -161,6 +162,23 @@ theorem exists_isEffectiveCartier_exceptionalClass {k : Type u} [Field k]
       · rw [baseCenter_snoc_castSucc] at hJ
         rw [toBase_snoc, comap_comp]
         exact comap_mono _ (hle J hJ)
+
+/-- Each total exceptional class has a Cartier representative of dimension at most one
+over the projected centre. -/
+theorem exists_isEffectiveCartier_exceptionalClass_dim_le_one
+    {T : BlowupTower X n Y} {F : Type u} [Field F] [PerfectField F] [IsIntegral X]
+    [IsNoetherian X]
+    (hT : IsClosedPointTower X T) (π : X ⟶ Spec (.of F))
+    [SmoothOfRelativeDimension 2 π] (i : Fin n) :
+    ∃ (I : Y.IdealSheafData) (hI : I.IsEffectiveCartier),
+      (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ = T.exceptionalClass i ∧
+      (∀ D : X.IdealSheafData, hT.baseCenter i ∈ D.support → D.comap T.toBase ≤ I) ∧
+      topologicalKrullDim I.subscheme ≤ 1 := by
+  obtain ⟨I, hI, hi, hbase⟩ := hT.exists_isEffectiveCartier_exceptionalClass π i
+  have : IsIntegral Y := hT.isIntegral π
+  have : SmoothOfRelativeDimension 2 (T.toBase ≫ π) := hT.smoothOfRelativeDimension π
+  have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (T.toBase ≫ π) (n := 2)
+  exact ⟨I, hI, hi, hbase, hI.topologicalKrullDim_subscheme_le (d := 1) hY.le⟩
 
 /-- A closed-point tower is injective above the complement of the projected centers. -/
 theorem injOn_toBase_compl_range_baseCenter {T : BlowupTower X n Y}

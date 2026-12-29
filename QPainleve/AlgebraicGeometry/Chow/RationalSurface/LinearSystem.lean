@@ -9,9 +9,9 @@ public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
+import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
 import QPainleve.AlgebraicGeometry.CartierDivisor.DoublePoint
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Effectivity
-import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import QPainleve.AlgebraicGeometry.Curves.GenusZero
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
@@ -74,7 +74,8 @@ private theorem three_lt_finrank_globalSections_dual
   obtain ⟨H₀, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k X
   let H := LineBundleClass.mk H₀
   have hdegree : 0 < B H cl(hI) := by
-    rw [← inv_mk, Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hI hdim]
+    rw [← inv_mk,
+      Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hdim.le]
     exact hH.intersectionNumber_pos (k := k) I.subschemeι hdim
   have := X.subsingleton_cohomology_two_of_self_pos_of_intersection_pos k (O(hI)) hH
     (by omega) hdegree

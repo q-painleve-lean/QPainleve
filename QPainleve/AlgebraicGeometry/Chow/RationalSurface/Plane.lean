@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.Curves.GenusZero
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinate.Section
 
+import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
 import QPainleve.AlgebraicGeometry.Chow.PrimeDivisor
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Effectivity
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Effectivity
@@ -101,7 +102,7 @@ private theorem intersectionNumber_dual_eq_one_of_iso_projectiveLine
   rw [← intersectionNumber_pullback, intersectionNumber_def,
     eulerDegree_pullback_of_isIso e.hom (HomIsOver.comp_over (f := e.hom)),
     ← intersectionNumber_def,
-    ← Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hI hdim,
+    ← Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hdim.le,
     inv_mk]
   exact hsq
 

@@ -8,8 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Tail
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
-import QPainleve.AlgebraicGeometry.LineBundle.EulerDegree
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
+import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
+import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 
 /-!
 # Numerical duality for the exceptional twists on a smooth surface
@@ -40,7 +40,7 @@ namespace IsRegularPointTower
 
 variable [IsProper (X ↘ Spec (.of k))] (hT : IsRegularPointTower X T)
   [Y.Over (Spec (.of k))] [T.toBase.IsOver (Spec (.of k))]
-  {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier) [I.subscheme.IsProjectiveOver k]
+  {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier)
 
 include hT in
 /-- On every total transform at or after the start of the tail, the Euler
@@ -54,17 +54,12 @@ theorem eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber
   have : IsProper (Y ↘ Spec (.of k)) := by
     rw [← comp_over T.toBase (Spec (.of k))]
     infer_instance
-  have hz := hT.eulerCharBelow_pullback_mul_exceptionalTail k hI
-    (hdim.trans_lt (by norm_num)) hij hj 0
-  simp only [map_zero, toMul_zero, one_mul, Prod.snd_zero, Pi.zero_apply, mul_zero] at hz
-  have ha := eulerDegree_mul_of_topologicalKrullDim_le_one k hdim
-    (pullback I.subschemeι L⁻¹) (pullback I.subschemeι (L * T.exceptionalTail i))
-  rw [← pullback_mul, inv_mul_cancel_left] at ha
-  have hc := Chow.classIntersectionNumber_inv_mk_toInvertibleSheaf_inv k I hI hdim L⁻¹
-  rw [inv_inv, hj, Chow.classIntersectionNumber_comm, intersectionNumber_def] at hc
-  rw [hc]
-  simp only [eulerDegree_eq_eulerCharBelow_sub, hz] at ha ⊢
-  lia
+  have hz := hT.eulerCharBelow_pullback_exceptionalTail k hI (hdim.trans_lt (by decide)) hij hj
+  rw [← hj, Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hdim]
+  have ha := intersectionNumber_mul_of_topologicalKrullDim_le_one k hdim I.subschemeι L
+    (T.exceptionalTail i)
+  simpa only [intersectionNumber_def, eulerDegree_eq_eulerCharBelow_sub, hz, zero_sub,
+    ← sub_eq_add_neg, sub_left_inj] using ha
 
 /-- Suppose the components have the successive difference classes and the
 last total class of a chain of blowups. If intersection minus residue degree
@@ -73,7 +68,6 @@ and degree zero on the others. The indices may skip blowups away from the chain.
 theorem intersectionNumber_mul_exceptionalTail_chain
     {m : ℕ} (σ : Fin (m + 1) ↪o Fin n)
     (D : Fin (m + 1) → Y.IdealSheafData) (hD : ∀ l, (D l).IsEffectiveCartier)
-    [∀ l, (D l).subscheme.IsProjectiveOver k]
     (hd : ∀ l, topologicalKrullDim (D l).subscheme < 2)
     (hstep : ∀ l : Fin m, (mk (hD l.castSucc).toInvertibleSheaf)⁻¹ =
       T.exceptionalClass (σ l.castSucc) / T.exceptionalClass (σ l.succ))
@@ -100,13 +94,13 @@ end IsRegularPointTower
 
 namespace IsClosedPointTower
 
-variable [X.IsProjectiveOver k] [PerfectField k] [IsIntegral X]
+variable [IsProper (X ↘ Spec (.of k))] [PerfectField k] [IsIntegral X]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
   (hT : IsClosedPointTower X T)
 
 include hT
 
-/-- On a smooth projective surface the numerical pairing is realized on
+/-- On a smooth proper surface the numerical pairing is realized on
 a closed subscheme for every stage of the tower, simultaneously for all
 line classes on the final surface. The divisor can be chosen over the
 projected centre, even for infinitely near points. -/
@@ -121,17 +115,10 @@ theorem exists_exceptional_eulerCharBelow_eq_classIntersectionNumber (i : Fin n)
   let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
   let : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
   have : IsNoetherian X := isNoetherian_of_finiteType f
-  have : Y.IsProjectiveOver k := T.isProjectiveOver k
-  have : IsIntegral Y := hT.isIntegral f
-  have : SmoothOfRelativeDimension 2 (Y ↘ Spec (.of k)) := hT.smoothOfRelativeDimension f
-  obtain ⟨I, hI, hi, hbase⟩ := hT.exists_isEffectiveCartier_exceptionalClass f i
-  have : I.subscheme.IsProjectiveOver k :=
-    Scheme.IsProjectiveOver.of_isClosedImmersion k I.subschemeι
-  have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ Spec (.of k)) (n := 2)
+  obtain ⟨I, hI, hi, hbase, hd⟩ := hT.exists_isEffectiveCartier_exceptionalClass_dim_le_one f i
   refine ⟨I, hI, hi, hbase, ?_⟩
   have h := hT.isRegularPointTower f
-  exact h.eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber
-    k hI (hI.topologicalKrullDim_subscheme_le (d := 1) hY.le) le_rfl hi
+  exact h.eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber k hI hd le_rfl hi
 
 end IsClosedPointTower
 

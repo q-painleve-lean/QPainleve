@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Chow.CurveCone
 public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 
+import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
 import QPainleve.AlgebraicGeometry.Scheme.LocalDimension
@@ -63,7 +64,7 @@ theorem classIntersectionNumber_self_neg_iff_of_anticanonical
   have : Nonempty X := Nonempty.map i inferInstance
   have hX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ Spec (.of k)) (n := 2)
   have hdegree (b : LineBundleClass X) : B b a = intersectionNumber k i b :=
-    Chow.classIntersectionNumber_eq_intersectionNumber_subschemeι k hI hdim b
+    Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hdim.le b
   have : I.subscheme.IsProjectiveOver k := Scheme.IsProjectiveOver.of_isClosedImmersion k i
   have : RelativeDimensionLE 1 (I.subscheme ↘ Spec (.of k)) :=
     (relativeDimensionLE_iff_of_field _).mpr hdim.le

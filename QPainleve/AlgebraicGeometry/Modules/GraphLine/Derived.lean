@@ -80,13 +80,9 @@ theorem _root_.CategoryTheory.SplitEpi.nonempty_iso_singleFunctor_pushforward_li
     Nonempty ((singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj) ≅
       (singleFunctor X.Modules n).obj ((pushforward t.section_).obj M)) ↔
       s = t ∧ Nonempty (L.obj ≅ M) := by
-  constructor
-  · rintro ⟨e⟩
-    let a := (singleFunctor X.Modules n).preimageIso e
-    exact ⟨eq_of_iso_pushforward_line s t L a, ⟨((pushforwardSectionIso f s).app L.obj).symm ≪≫
-      (pushforward f).mapIso a ≪≫ (pushforwardSectionIso f t).app M⟩⟩
-  · rintro ⟨rfl, ⟨e⟩⟩
-    exact ⟨(singleFunctor X.Modules n).mapIso ((pushforward s.section_).mapIso e)⟩
+  let h := Functor.FullyFaithful.ofFullyFaithful (singleFunctor X.Modules n)
+  exact h.isoEquiv.nonempty_congr.symm.trans
+    (s.nonempty_iso_pushforward_line_iff t L M)
 
 /-- A presentation by a fixed line in any single degree determines its closed section. -/
 theorem _root_.CategoryTheory.SplitEpi.existsUnique_closed_section_of_iso_singleFunctor_pushforward

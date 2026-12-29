@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
+public import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
 import TauCeti.AlgebraicGeometry.Modules.Sheaf
 
 /-! # The zero sheaf as a vector bundle -/
@@ -45,3 +45,13 @@ theorem isVectorBundleOfRank_of_isEmpty {Y : Scheme.{u}} [IsEmpty Y] {M : Y.Modu
     F.isVectorBundleOfRank_obj_obj
 
 end AlgebraicGeometry.Scheme.Modules
+
+namespace TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf
+
+/-- Duality preserves and reflects the zero bundle. -/
+@[simp↓] theorem isZero_dual_obj_iff {X : _root_.AlgebraicGeometry.Scheme.{u}}
+    (E : FiniteLocallyFreeSheaf X) :
+    IsZero E.dual.obj ↔ IsZero E.obj := by
+  rw [E.dual.isZero_obj_iff_forall_rank_eq_zero, E.isZero_obj_iff_forall_rank_eq_zero, rank_dual]
+
+end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf

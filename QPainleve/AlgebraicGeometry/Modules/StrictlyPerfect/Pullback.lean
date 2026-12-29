@@ -49,6 +49,17 @@ theorem virtualRank_map_pullback (h : isStrictlyPerfect X K) (f : Y ⟶ X) (y : 
     (s := s) (fun n hn ↦ (pullback f).map_isZero (hs n hn))]
   simp only [h.term_map_pullback f, FiniteLocallyFreeSheaf.rank_pullback_apply]
 
+/-- On a connected component meeting an acyclic restriction the virtual rank vanishes. -/
+theorem virtualRank_eq_zero_of_acyclic_pullback [PreconnectedSpace X] [Nonempty Y]
+    (h : isStrictlyPerfect X K) (j : Y ⟶ X)
+    (hj : (((pullback j).mapHomologicalComplex (.up ℤ)).obj K).Acyclic) :
+    h.virtualRank = 0 := by
+  obtain ⟨b⟩ : Nonempty Y := inferInstance
+  funext x
+  rw [h.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace x (j b),
+    ← virtualRank_map_pullback, (h.map_pullback j).virtualRank_eq_zero_of_acyclic hj]
+  rfl
+
 end isStrictlyPerfect
 
 end AlgebraicGeometry.Scheme.Modules
