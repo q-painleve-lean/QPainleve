@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Detection
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.GlobalSections.Basic
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.DirectImage
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Excision
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Excision
 
 /-! # Recognition of graph lines by derived global sections -/
@@ -65,7 +65,7 @@ theorem derivedGraphLineProperty_iff_singleDegreeProperty_of_isZero_restrict
       singleDegreeProperty R 0 1 ((derivedGlobalSections R X).obj K) := by
   have := isIso_derivedGlobalSectionsRestrict_app_of_isZero R hUV hU
   let e := asIso ((V.ι.derivedGlobalSectionsRestrict R).app K)
-  rw [Scheme.Hom.derivedGraphLineProperty_iff_of_isZero_restrict _ hUV hU hV,
+  rw [Scheme.Hom.derivedGraphLineProperty_iff_of_isZero_restrict _ hUV hU,
     (singleDegreeProperty R 0 1).prop_iff_of_iso e]
   exact derivedGraphLineProperty_iff_singleDegreeProperty_of_isAffine R hV
 

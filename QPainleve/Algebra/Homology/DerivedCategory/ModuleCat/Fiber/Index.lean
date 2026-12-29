@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Euler
 public import QPainleve.Algebra.Category.ModuleCat.Index
-import TauCeti.CategoryTheory.Triangulated.HomologyShortExactSequence
+import QPainleve.CategoryTheory.Triangulated.Homology.Cokernel
 
 /-! # The Euler characteristic of the fibre of an exact comparison -/
 
@@ -37,9 +37,8 @@ theorem finrank_homology_obj₁_sub_eq_index
   have : Epi (((H 0).shift (d - 1)).map T.mor₂) := epi_of_target_iso_zero _ h₃.isoZero
   have : Mono (((H 0).shift (d + 1)).map T.mor₂) := mono_of_source_iso_zero _ h₂.isoZero
   let e : (H d).obj T.obj₁ ≅ kernel f := T.homologyIsoKernel (H 0) hT d
-  have hc : (H (d + 1)).obj T.obj₁ ≅ cokernel ((H (d + 1 - 1)).map T.mor₂) :=
-    T.homologyIsoCokernel (H 0) hT (d + 1)
-  rw [add_sub_cancel_right] at hc
+  let hc : (H (d + 1)).obj T.obj₁ ≅ cokernel f :=
+    T.homologyIsoCokernelAt (H 0) hT d (d + 1) rfl
   let ek := e ≪≫ ModuleCat.kernelIsoKer f
   let e' := hc ≪≫ ModuleCat.cokernelIsoRangeQuotient f
   rw [ek.toLinearEquiv.finrank_eq, e'.toLinearEquiv.finrank_eq, LinearMap.index_eq_finrank_sub]

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Derived.GlobalSections
 import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.KInjective
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Basic
@@ -22,17 +23,6 @@ universe u v w
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable (R : Type u) [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
-
-/-- Passing from global functions to base scalars preserves and reflects exactness
-of the complex of global sections. -/
-theorem exactAt_map_globalSectionsBaseFunctor_iff {ι : Type*} {c : ComplexShape ι}
-    (I : HomologicalComplex X.Modules c) (n : ι) :
-    (((globalSectionsBaseFunctor R X).mapHomologicalComplex _).obj I).ExactAt n ↔
-      (((sectionsFunctor (⊤ : X.Opens)).mapHomologicalComplex _).obj I).ExactAt n := by
-  rw [Functor.mapHomologicalComplex_obj_exactAt_iff, Functor.mapHomologicalComplex_obj_exactAt_iff,
-    ShortComplex.ShortExact.moduleCat_exact_iff_function_exact,
-    ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
-  rfl
 
 variable [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     {K : DerivedCategory X.Modules}

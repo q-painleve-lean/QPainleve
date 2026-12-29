@@ -24,7 +24,8 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [EnoughInjectives C]
     {D : Type u'} [Category.{v'} D] [Abelian D] [HasDerivedCategory.{w'} D]
     (F : C ⥤ D) [F.Additive] (n : ℤ)
 
-private theorem isLE_rightDerivedFunctor_single_of_acyclic (M : C)
+/-- Acyclicity alone bounds the derived image of a single object from above. -/
+theorem isLE_rightDerivedFunctor_single_of_acyclic (M : C)
     (h : ∀ k : ℕ, IsZero ((F.rightDerived (k + 1)).obj M)) :
     (F.rightDerivedFunctor.obj ((singleFunctor C n).obj M)).IsLE n := by
   refine (isLE_iff _ n).mpr fun j hj ↦ ?_

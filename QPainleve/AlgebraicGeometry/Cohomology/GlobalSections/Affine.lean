@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.Derived.GlobalSections
-public import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
+public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Basic
 import TauCeti.AlgebraicGeometry.Cohomology.PushforwardAcyclic.Affine
 public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Acyclic
 
@@ -22,39 +22,6 @@ universe u v w
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable (R : Type u) [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
-
-/-- The two models for global sections on the spectrum agree over the base ring. -/
-def globalSectionsBaseSpecIso :
-    globalSectionsBaseFunctor R (Spec (.of R)) ≅ moduleSpecΓFunctor (R := .of R) :=
-  NatIso.ofComponents (fun M ↦ ((globalSectionsLinearEquivSectionsBaseTop R M).symm.trans
-    M.globalSectionsModuleSpecΓLinearEquiv).toModuleIso) fun {M N} f ↦ by
-      ext x
-      exact (congrArg N.globalSectionsModuleSpecΓLinearEquiv
-        (globalSectionsLinearEquivSectionsBaseTop_symm_apply R N
-          (((globalSectionsBaseFunctor R _).map f) x))).trans
-        ((f.globalSectionsModuleSpecΓLinearEquiv_naturality x).trans
-          (congrArg ((moduleSpecΓFunctor (R := .of R)).map f)
-            (congrArg M.globalSectionsModuleSpecΓLinearEquiv
-              (globalSectionsLinearEquivSectionsBaseTop_symm_apply R M x)).symm))
-
-@[simp↓] theorem globalSectionsBaseSpecIso_hom_app_apply (M : (Spec (.of R)).Modules)
-    (x : Γ(M, ⊤)) :
-    (globalSectionsBaseSpecIso R).hom.app M x = M.globalSectionsModuleSpecΓLinearEquiv x := by
-  exact congrArg M.globalSectionsModuleSpecΓLinearEquiv
-    (globalSectionsLinearEquivSectionsBaseTop_symm_apply R M x)
-
-@[simp↓] theorem globalSectionsBaseSpecIso_inv_app_apply (M : (Spec (.of R)).Modules)
-    (x : (moduleSpecΓFunctor (R := .of R)).obj M) :
-    (globalSectionsBaseSpecIso R).inv.app M x =
-      (M.globalSectionsModuleSpecΓLinearEquiv.symm x : Γ(M, ⊤)) := by
-  exact globalSectionsLinearEquivSectionsBaseTop_apply R M _
-
-/-- Base-linear global sections preserve finite limits, as checked on underlying sets. -/
-instance : PreservesFiniteLimits (globalSectionsBaseFunctor R X) := by
-  have : PreservesFiniteLimits (globalSectionsBaseFunctor R X ⋙ CategoryTheory.forget _) :=
-    inferInstanceAs (PreservesFiniteLimits (sectionsFunctor (⊤ : X.Opens) ⋙
-      CategoryTheory.forget _))
-  exact preservesFiniteLimits_of_reflects_of_preserves _ (CategoryTheory.forget _)
 
 private theorem isZero_rightDerived_globalSectionsBaseFunctor_succ (M : X.Modules)
     (h : ∀ k : ℕ, Subsingleton (Cohomology M (k + 1))) (k : ℕ) :

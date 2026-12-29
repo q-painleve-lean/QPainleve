@@ -6,14 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.GlobalSections.Basic
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.DirectImage
 
 /-! # Recovering the line on a graph from derived global sections -/
 
 public section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategory
-open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Coherent
+open TauCeti.AlgebraicGeometry
 open TauCeti.AlgebraicGeometry.Scheme.Modules
 
 universe u v w

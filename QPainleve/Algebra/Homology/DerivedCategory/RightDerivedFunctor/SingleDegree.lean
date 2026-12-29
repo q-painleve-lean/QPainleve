@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Homology
+import TauCeti.CategoryTheory.Shift.CommShift.Zero
 
 /-! # Right derived functors on objects placed in an arbitrary degree -/
 
@@ -85,14 +86,11 @@ def rightDerivedFunctorSingleSelfIso :
         CategoryTheory.inv (F.toRightDerivedZero.app M) := by
   rw [rightDerivedFunctorSingleSelfIso_hom_app]
   congr 1
-  simp only [rightDerivedFunctorSingleHomologyIso_hom_app,
-    Functor.commShiftIso_zero, Functor.CommShift.isoZero_inv_app,
-    SingleFunctors.shiftIso_zero_hom_app, ← Category.assoc]
-  conv_rhs => rw [← Category.id_comp ((F.rightDerivedFunctorHomologyIso 0).hom.app M)]
-  congr 1
-  simp only [Int.cast_ofNat_Int, comp_obj, shiftIso_zero_inv_app, id_obj, map_comp,
-    Category.assoc, cancelIso, Category.comp_id]
-  exact ((homologyFunctor D 0).mapIso ((shiftFunctorZero _ ℤ).app
-    (F.rightDerivedFunctor.obj ((singleFunctor C 0).obj M)))).inv_hom_id
+  simp only [rightDerivedFunctorSingleHomologyIso_hom_app, SingleFunctors.shiftIso_zero_hom_app,
+    Int.cast_ofNat_Int, comp_obj]
+  rw [← Functor.map_comp_assoc, Functor.commShiftIso_zero_inv_app_comp_map_shiftFunctorZero_hom_app,
+    shiftIso_zero_inv_app]
+  exact Iso.inv_hom_id_map_assoc ((shiftFunctorZero _ ℤ).app
+    (F.rightDerivedFunctor.obj ((singleFunctor C 0).obj M))) (homologyFunctor D 0) _
 
 end CategoryTheory.Functor
