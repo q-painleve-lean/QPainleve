@@ -35,6 +35,13 @@ theorem exceptionalSheaf_def (T : BlowupTower X n Y) (j : Fin n) :
       I.isEffectiveCartier_comap_blowupToBase.normalPushforward := by
   simp [exceptionalSheaf_def]
 
+/-- At an earlier stage, the sheaf is the normal line of the pulled-back divisor. -/
+@[simp] theorem exceptionalSheaf_snoc_castSucc (T : BlowupTower X n Y) (I : Y.IdealSheafData)
+    (j : Fin n) :
+    (T.snoc I).exceptionalSheaf j.castSucc =
+      ((T.totalExceptional j).property.comap_blowupToBase I).normalPushforward := by
+  simp [exceptionalSheaf_def]
+
 /-- Passing to the next blowup pulls back each earlier sheaf in the derived sense. -/
 def derivedPullbackExceptionalSheafIso (T : BlowupTower X n Y) (I : Y.IdealSheafData)
     [HasDerivedCategory.{v} Y.Modules] [HasDerivedCategory.{w} I.blowup.Modules]

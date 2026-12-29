@@ -10,6 +10,7 @@ public import QPainleve.AlgebraicGeometry.IdealSheaf.Pullback.Cartier
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Pullback.Quotient
 public import TauCeti.AlgebraicGeometry.LineBundle.Pullback.Dual
+import QPainleve.Algebra.Category.ModuleCat.Sheaf.TensorProduct.Flat
 
 /-! # Derived pullback of a flat sheaf restricted to a Cartier subscheme -/
 
@@ -30,14 +31,16 @@ open TauCeti.AlgebraicGeometry
 
 variable [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
     (hI : I.IsEffectiveCartier) (hJ : (I.comap f).IsEffectiveCartier)
-variable (M : Y.Modules) [PreservesFiniteLimits (tensorLeft M)]
-    [PreservesFiniteLimits (tensorLeft ((Scheme.Modules.pullback f).obj M))] (n : ℤ)
+variable (M : Y.Modules) [hM : PreservesFiniteLimits (tensorLeft M)] (n : ℤ)
 
 include hI hJ in
 /-- The Cartier resolution of a restricted flat sheaf has no higher Tor
 if the inverse image divisor is Cartier. -/
 theorem isIso_derivedPullbackSingleHom_app_tensor_pushforwardSubscheme :
     IsIso ((f.derivedPullbackSingleHom n).app (M ⊗ I.pushforwardSubscheme)) := by
+  have : PreservesFiniteLimits (tensorLeft ((F).obj M)) :=
+    SheafOfModules.preservesFiniteLimits_tensorLeft_pullback_obj M
+      f.toRingCatSheafHom (hM := hM)
   let S := (ShortComplex.mk _ _ I.sheafι_toPushforwardSubscheme).map (tensorLeft M)
   have he : S.ShortExact := I.shortExact_toPushforwardSubscheme.map_of_exact (tensorLeft M)
   have : PreservesLimits (tensorLeft I.sheaf) := by
@@ -72,7 +75,7 @@ def derivedPullbackTensorPushforwardSubschemeIso :
 @[reassoc]
 theorem derivedPullbackTensorPushforwardSubschemeIso_hom_naturality
     {N : Y.Modules} [PreservesFiniteLimits (tensorLeft N)]
-    [PreservesFiniteLimits (tensorLeft ((F).obj N))] (g : M ⟶ N) :
+    (g : M ⟶ N) :
     f.derivedPullback.map ((s Y).map (g ▷ I.pushforwardSubscheme)) ≫
         (derivedPullbackTensorPushforwardSubschemeIso f hI hJ N n).hom =
       (derivedPullbackTensorPushforwardSubschemeIso f hI hJ M n).hom ≫

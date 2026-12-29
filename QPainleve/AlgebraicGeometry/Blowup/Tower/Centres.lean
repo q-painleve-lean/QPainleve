@@ -8,11 +8,11 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Total
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 
 /-!
 # Local conditions on the centers of blowup towers
@@ -128,19 +128,19 @@ theorem isClosed_baseCenter [IsLocallyNoetherian X] {T : BlowupTower X n Y}
 /-- Each marked exceptional class is represented by the effective Cartier total transform of
 the exceptional divisor at its stage. The total transform of any divisor through the projected
 center contains this exceptional divisor. -/
-theorem exists_isEffectiveCartier_exceptionalClass {k : Type u} [Field k]
-    {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y} [PerfectField k] [IsIntegral X]
-    [IsNoetherian X] (hT : IsClosedPointTower X T) (f : X ⟶ Spec (.of k))
-    [SmoothOfRelativeDimension 2 f] (j : Fin n) :
+theorem exists_isEffectiveCartier_exceptionalClass
+    {T : BlowupTower X n Y} (hT : IsClosedPointTower X T) (j : Fin n) :
     ∃ (E : Y.IdealSheafData) (hE : E.IsEffectiveCartier),
       (LineBundleClass.mk hE.toInvertibleSheaf)⁻¹ = T.exceptionalClass j ∧
       ∀ D : X.IdealSheafData, hT.baseCenter j ∈ D.support → D.comap T.toBase ≤ E := by
+  refine ⟨_, (T.totalExceptional j).property,
+    (LineBundleClass.inv_mk _).trans (T.mk_dual_totalExceptional j), ?_⟩
   induction hT with
   | nil => exact j.elim0
   | @snoc m W U I hU p hp hI ih =>
     refine Fin.lastCases ?_ (fun l ↦ ?_) j
-    · refine ⟨_, I.isEffectiveCartier_comap_blowupToBase,
-        ((exceptionalClass_snoc_last U I).trans I.blowupExceptionalClass_def).symm, fun D hD ↦ ?_⟩
+    · intro D hD
+      rw [totalExceptional_snoc_last]
       rw [baseCenter_snoc_last, lastCenter_eq _ p hp hI] at hD
       have hmem : p ∈ (D.comap U.toBase).support := by
         rw [← SetLike.mem_coe, support_comap, Closeds.coe_preimage, Set.mem_preimage]
@@ -149,32 +149,22 @@ theorem exists_isEffectiveCartier_exceptionalClass {k : Type u} [Field k]
         hI ▸ ((D.comap U.toBase).le_ker_fromSpecResidueField_iff_mem_support hp).mpr hmem
       rw [toBase_snoc, comap_comp]
       exact comap_mono _ hle
-    · obtain ⟨D, hD, hclass, hle⟩ := ih l
-      let g := U.toBase ≫ f
-      have : SmoothOfRelativeDimension 2 g := hU.smoothOfRelativeDimension f
-      have : IsIntegral W := hU.isIntegral f
-      have : IsNoetherian W := U.isNoetherian
-      have hE := (BlowupTower.nil.snoc I).isEffectiveCartier_comap_toBase hD
-      rw [toBase_snoc, toBase_nil, Category.comp_id] at hE
-      refine ⟨_, hE, ?_, fun J hJ ↦ ?_⟩
-      · rw [exceptionalClass_snoc_castSucc, ← hclass, LineBundleClass.pullback_inv,
-          hD.pullback_mk_toInvertibleSheaf hE]
-      · rw [baseCenter_snoc_castSucc] at hJ
-        rw [toBase_snoc, comap_comp]
-        exact comap_mono _ (hle J hJ)
+    · intro D hD
+      rw [baseCenter_snoc_castSucc] at hD
+      rw [totalExceptional_snoc_castSucc, toBase_snoc, comap_comp]
+      exact comap_mono _ (ih l D hD)
 
 /-- Each total exceptional class has a Cartier representative of dimension at most one
 over the projected centre. -/
 theorem exists_isEffectiveCartier_exceptionalClass_dim_le_one
     {T : BlowupTower X n Y} {F : Type u} [Field F] [PerfectField F] [IsIntegral X]
-    [IsNoetherian X]
     (hT : IsClosedPointTower X T) (π : X ⟶ Spec (.of F))
     [SmoothOfRelativeDimension 2 π] (i : Fin n) :
     ∃ (I : Y.IdealSheafData) (hI : I.IsEffectiveCartier),
       (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ = T.exceptionalClass i ∧
       (∀ D : X.IdealSheafData, hT.baseCenter i ∈ D.support → D.comap T.toBase ≤ I) ∧
       topologicalKrullDim I.subscheme ≤ 1 := by
-  obtain ⟨I, hI, hi, hbase⟩ := hT.exists_isEffectiveCartier_exceptionalClass π i
+  obtain ⟨I, hI, hi, hbase⟩ := hT.exists_isEffectiveCartier_exceptionalClass i
   have : IsIntegral Y := hT.isIntegral π
   have : SmoothOfRelativeDimension 2 (T.toBase ≫ π) := hT.smoothOfRelativeDimension π
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (T.toBase ≫ π) (n := 2)
