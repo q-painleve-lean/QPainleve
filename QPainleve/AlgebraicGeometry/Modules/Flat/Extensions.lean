@@ -20,7 +20,9 @@ open scoped ZeroObject
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry Scheme.Modules
+
+namespace CategoryTheory.ShortComplex.ShortExact
 
 variable {Y : Scheme.{u}}
 
@@ -34,6 +36,10 @@ theorem flat_stalk_X₁_of_shortExact {S : ShortComplex Y.Modules} (h : S.ShortE
   have := h.epi_g
   exact (exact_stalkₗ_of_exact h.exact x).flat_left_of_injective_of_surjective
     (S.f.stalkₗ_injective_of_mono x) (S.g.stalkₗ_surjective_of_epi x)
+
+end CategoryTheory.ShortComplex.ShortExact
+
+namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X S : Scheme.{u}} (π : X ⟶ S)
 

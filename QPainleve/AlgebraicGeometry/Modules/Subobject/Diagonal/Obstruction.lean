@@ -39,7 +39,7 @@ theorem isFlatOver_cokernel_quotientDiagonal_iff_geometric
   have := hs.epi_g
   have : (ShortComplex.kernelSequence (cokernel.π (Δ))).X₃.IsFinitePresentation :=
     show (cokernel (Δ)).IsFinitePresentation by infer_instance
-  exact isFlatOver_X₃_of_mono_geometric hs.exact hf fun K _ _ x ↦
+  exact hs.exact.isFlatOver_X₃_of_mono_geometric hf fun K _ _ x ↦
     (pulled_iInf_eq_iff_mono_pullback_image_ι U x).mp (h K x)
 
 /-- A flat, finite type obstruction is a bundle of rank k exactly

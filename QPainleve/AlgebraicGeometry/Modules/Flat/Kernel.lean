@@ -42,7 +42,7 @@ theorem mono_pullback_kernelSubobject_of_flat_cokernel
     Mono ((pullback g).map (kernelSubobject a).arrow) := by
   rw [← kernelSubobject_abelian_factorThruImage a]
   exact mono_pullback_kernelSubobject_of_flat _ g fun x ↦
-    flat_stalk_X₁_of_shortExact (TauCeti.kernelSequence_shortExact (cokernel.π a))
+    (TauCeti.kernelSequence_shortExact (cokernel.π a)).flat_stalk_X₁_of_shortExact
       (g x) (hn x) (hc x)
 
 end AlgebraicGeometry.Scheme.Modules

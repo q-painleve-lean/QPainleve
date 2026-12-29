@@ -20,7 +20,9 @@ open CategoryTheory TauCeti.SheafOfModules
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry Scheme.Modules
+
+namespace CategoryTheory.ShortComplex.Exact
 
 variable {X Y : Scheme.{u}} {S : ShortComplex Y.Modules}
 
@@ -63,8 +65,8 @@ theorem isFlatOver_X₃_of_mono_geometric (h : S.Exact) [Epi S.g]
   have := isFlatOver_id_iff.mp h₂ (p x)
   have := S.X₃.finitePresentation_stalk (p x)
   have := hm _ p
-  have := free_stalk_X₃_of_injective_stalkₗ_pullback h p x (Spec.isField_stalk x)
+  have := h.free_stalk_X₃_of_injective_stalkₗ_pullback p x (Spec.isField_stalk x)
     (((pullback p).map S.f).stalkₗ_injective_of_mono x)
   infer_instance
 
-end AlgebraicGeometry.Scheme.Modules
+end CategoryTheory.ShortComplex.Exact
