@@ -69,22 +69,4 @@ theorem eq_mk_isoLocus_of_range_subset (h : Set.range A.arrow ⊆ A.arrow.isoLoc
   refine le_antisymm (le_of_factors ?_) (S.opensGaloisCoinsertion.gc.l_u_le A)
   rwa [IsOpenImmersion.mk_factors_iff, Scheme.Opens.range_ι]
 
-/-- For an open immersion the largest open is its entire image. -/
-theorem isoLocus_arrow_eq_opensRange [IsOpenImmersion A.arrow] :
-    A.arrow.isoLocus = A.arrow.opensRange := by
-  apply eq_of_forall_le_iff
-  intro U
-  rw [← A.factors_ι_iff_le_isoLocus]
-  conv_lhs => arg 1; rw [← mk_arrow A]
-  rw [IsOpenImmersion.mk_factors_iff, Scheme.Opens.range_ι]
-  rfl
-
-/-- For open subobjects formation of the largest open is universal. -/
-theorem isoLocus_arrow_pullback [IsOpenImmersion A.arrow] (g : T ⟶ S) :
-    ((Subobject.pullback g).obj A).arrow.isoLocus = g ⁻¹ᵁ A.arrow.isoLocus := by
-  have : IsOpenImmersion ((Subobject.pullback g).obj A).arrow :=
-    MorphismProperty.of_isPullback (isPullback g A) inferInstance
-  rw [isoLocus_arrow_eq_opensRange, isoLocus_arrow_eq_opensRange,
-    Scheme.preimage_opensRange_of_isPullback (isPullback g A)]
-
 end CategoryTheory.Subobject

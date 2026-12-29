@@ -32,7 +32,7 @@ variable {X S Y : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
 
 /-- The graph neighbourhood of a line on the source is exactly the
 isomorphism locus, including for nonreduced schemes. -/
-theorem derivedGraphLineLocus_singleFunctor_invertible :
+@[simp] theorem derivedGraphLineLocus_singleFunctor_invertible :
     f.derivedGraphLineLocus n ((singleFunctor _ n).core.obj ⟨L.obj⟩) = f.isoLocus := by
   apply eq_of_forall_le_iff
   intro U

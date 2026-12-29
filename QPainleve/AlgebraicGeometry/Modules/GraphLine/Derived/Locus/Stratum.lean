@@ -73,6 +73,17 @@ theorem isOpenImmersion_graphLineStratum_iff_residueField :
     f.graphLineStratum_factors_iff M hM (IsPullback.of_hasPullback f _)]
   rfl
 
+/-- An open graph stratum gives base change for the graph locus in any
+choice of derived categories on the two total spaces. -/
+theorem derivedGraphLineLocus_singleFunctor_pullback_of_isOpenImmersion_graphLineStratum
+    [HasDerivedCategory.{w'} Y.Modules] [IsOpenImmersion (f.graphLineStratum M hM).arrow]
+    (H : IsPullback p q f g) :
+    q.derivedGraphLineLocus n ((singleFunctor _ n).core.obj ((pullback p).core.obj ⟨M⟩)) =
+      g ⁻¹ᵁ f.derivedGraphLineLocus n ((singleFunctor X.Modules n).core.obj ⟨M⟩) := by
+  rw [derivedGraphLineLocus_singleFunctor_pullback_eq_isoLocus f n M hM H,
+    derivedGraphLineLocus_singleFunctor_eq_isoLocus f n M hM]
+  exact (Subobject.isPullback g _).isoLocus_eq_preimage_of_isOpenImmersion
+
 /-- Pulling back the largest open commutes with *all* changes of base
 if and only if the schematic graph stratum is already open. For necessity
 it suffices to test on the stratum itself. -/
@@ -84,9 +95,8 @@ theorem isOpenImmersion_graphLineStratum_iff_forall_pullback :
             g ⁻¹ᵁ f.derivedGraphLineLocus n ((singleFunctor X.Modules n).core.obj ⟨M⟩) := by
   constructor
   · intro h Y T _ p q g H
-    rw [derivedGraphLineLocus_singleFunctor_pullback_eq_isoLocus f n M hM H,
-      derivedGraphLineLocus_singleFunctor_eq_isoLocus f n M hM,
-      Subobject.isoLocus_arrow_pullback]
+    exact f.derivedGraphLineLocus_singleFunctor_pullback_of_isOpenImmersion_graphLineStratum
+      n M hM H
   · intro h
     let j := (f.graphLineStratum M hM).arrow
     let := HasDerivedCategory.standard (Limits.pullback f j).Modules

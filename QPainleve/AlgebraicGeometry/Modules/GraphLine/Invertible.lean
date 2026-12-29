@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.EssentialImage
+import QPainleve.AlgebraicGeometry.Modules.GraphLine.Affine
 
 /-! # The graph condition for a line bundle on the entire source -/
 
@@ -21,7 +22,7 @@ variable {X S : Scheme.{u}} (f : X ⟶ S) (L : InvertibleSheaf X)
 
 /-- If the sheaf is invertible on the entire source, the only possible
 graph is the whole source, with its scheme structure. -/
-theorem graphLineProperty_iff_isIso_of_invertible :
+@[simp] theorem graphLineProperty_iff_isIso_of_invertible :
     f.graphLineProperty ⟨L.obj⟩ ↔ IsIso f := by
   constructor
   · intro h
@@ -39,8 +40,6 @@ theorem graphLineProperty_iff_isIso_of_invertible :
         (inv f).pullbackIsoPushforwardInv.app L.obj ≪≫
           eqToIso (by rw [IsIso.inv_inv])
       exact (SheafOfModules.isInvertible S).prop_of_iso e N.property
-    rw [graphLineProperty_iff]
-    exact ⟨inferInstance, fun U ↦ L.obj.finite_sections_of_isAffineOpen _ U.property,
-      inferInstance, this⟩
+    exact (f.graphLineProperty_iff_isInvertible_pushforward_of_isAffineHom ⟨L.obj⟩).mpr this
 
 end AlgebraicGeometry.Scheme.Hom
