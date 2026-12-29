@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.RankBound
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Rank.Bound
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Universal.Basic
 
 /-! # Universal vanishing of intersections at nonpositive index

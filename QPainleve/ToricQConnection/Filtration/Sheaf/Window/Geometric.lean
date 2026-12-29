@@ -80,15 +80,4 @@ theorem allWindows_iff_forall_pulled_ranks :
   · intro hr
     exact (h.allWindows_iff_forall_geometric_rank ha hg he).mpr fun x c hc ↦ (hr x c hc).1
 
-/-- In particular the zero cut of an index-one family gives an invertible
-sheaf and an epic diagonal after every change of base. -/
-theorem line_pulled_of_window (h₁ : HasLocalDiagonalIndex P d 1)
-    (hw : Window 1 (fun i ↦ P i 0))
-    {T : Scheme.{u}} (g : T ⟶ Y) :
-    TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible T
-      (⨅ i, pulled g (P i 0) : Subobject _) ∧
-      Epi (quotientDiagonal (fun i ↦ pulled g (P i 0))) := by
-  have hr := h₁.ranks_pulled_of_window ha hg he 0 (by simp) (by simpa using hw) g
-  simpa [isVectorBundleOfRank_one, Preadditive.epi_iff_isZero_cokernel] using hr
-
 end AlgebraicGeometry.Scheme.Modules.Filtration.HasLocalDiagonalIndex

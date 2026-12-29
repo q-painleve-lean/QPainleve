@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.RankBound
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Rank.Bound
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Universal.Basic
 
 /-! # Universal intersections with excess dimension -/
@@ -32,6 +32,17 @@ local notation "Δ" => quotientDiagonal U
 
 include h ha hg he
 
+omit he in
+/-- An obstruction bundle determines the intersection rank and gives preservation
+under arbitrary pullback without requiring exhaustive filtrations. -/
+theorem universal_iInf_rank_of_cokernel {n k : ℕ} (hnk : (n : ℤ) - k = χ)
+    (hk : isVectorBundleOfRank Y k (cokernel (Δ))) :
+    PreservesIntersection U ∧ isVectorBundleOfRank Y n (⨅ i, P i (c i) : Subobject M) := by
+  have hf := isFlatOver_of_isFiniteLocallyFree (𝟙 Y) (isVectorBundleOfRank_iff.mp hk).choose
+  refine ⟨preservesIntersection_of_flat_cokernel_quotientDiagonal U hf, ?_⟩
+  have hr := h.rank_of_cokernel ha hg c hk
+  rwa [show (χ + (k : ℤ)).toNat = n by omega] at hr
+
 /-- An obstruction bundle is equivalent to a universal intersection of
 the corresponding rank, also when both ranks are positive. Preservation of
 the intersection already implies monicity of its pulled-back inclusion. -/
@@ -40,16 +51,7 @@ theorem isVectorBundleOfRank_cokernel_iff_universal_iInf_rank {n k : ℕ}
     isVectorBundleOfRank Y k (cokernel (Δ)) ↔
       PreservesIntersection U ∧
         isVectorBundleOfRank Y n (⨅ i, P i (c i) : Subobject M) := by
-  have := h.isFinitePresentation_cokernel ha hg c
-  constructor
-  · intro hk
-    have hf := isFlatOver_of_isFiniteLocallyFree (𝟙 Y) (isVectorBundleOfRank_iff.mp hk).choose
-    have hr := h.universal_iInf_rank_of_geometric ha hg he c
-      (fun _ _ _ x ↦ pulled_iInf_of_flat_cokernel_quotientDiagonal U x
-        (fun _ ↦ isFlatOver_id_iff.mp hf _))
-      ((isVectorBundleOfRank_cokernel_quotientDiagonal_iff_geometric U hf k).mp hk)
-    rw [show (χ + (k : ℤ)).toNat = n by omega] at hr
-    exact ⟨hr.1, hr.2.2⟩
+  refine ⟨h.universal_iInf_rank_of_cokernel ha hg c hnk, ?_⟩
   rintro ⟨hp, hn⟩
   have hcomp {T : Scheme.{u}} (g : T ⟶ Y) :
       pulled g (⨅ i, P i (c i)) = ⨅ i, pulled g (P i (c i)) := by

@@ -42,13 +42,19 @@ def windowLocus : Y.Opens :=
   letI := h.isFinitePresentation_cokernel ha hg c
   if χ = 0 then ⊤ else (cokernel (Δ)).fiberRankLELocus (-χ).toNat
 
+/-- The window is unrestricted at index zero and otherwise bounded by the
+Fitting ideal of the obstruction. -/
+theorem windowLocus_def
+    [(cokernel (Δ)).IsQuasicoherent] [(cokernel (Δ)).IsFiniteType] :
+    h.windowLocus ha hg c =
+      if χ = 0 then ⊤ else (cokernel (Δ)).fiberRankLELocus (-χ).toNat := by rfl
+
 /-- Away from index zero the window open is the Fitting open of the
 obstruction for the smallest possible fibre dimension. -/
 theorem windowLocus_of_ne_zero (hc : χ ≠ 0)
     [(cokernel (Δ)).IsQuasicoherent] [(cokernel (Δ)).IsFiniteType] :
     h.windowLocus ha hg c = (cokernel (Δ)).fiberRankLELocus (-χ).toNat := by
-  unfold windowLocus
-  rw [ite_eq_right hc]
+  rw [windowLocus_def, ite_eq_right hc]
 
 /-- At positive index the window open is the previously defined epic locus. -/
 theorem windowLocus_eq_epiLocus (hc : 0 < χ) :
@@ -58,7 +64,7 @@ theorem windowLocus_eq_epiLocus (hc : 0 < χ) :
     epiLocus_def, Hom.epiLocus_def, fiberRankLELocus_def]
 
 /-- At the balanced cut the window never excludes points. -/
-theorem windowLocus_eq_top_of_eq_zero (hc : χ = 0) : h.windowLocus ha hg c = ⊤ := by
+@[simp] theorem windowLocus_eq_top_of_eq_zero (hc : χ = 0) : h.windowLocus ha hg c = ⊤ := by
   unfold windowLocus
   rw [ite_eq_left hc]
 
@@ -82,7 +88,7 @@ theorem windowLocus_baseChange {T : Scheme.{u}} (g : T ⟶ Y)
 include he
 
 /-- A window holds on the base exactly when its open contains all points. -/
-theorem windowLocus_eq_top_iff :
+@[simp] theorem windowLocus_eq_top_iff :
     h.windowLocus ha hg c = ⊤ ↔ Window χ U := by
   rcases lt_trichotomy 0 (χ) with hp | hz | hn
   · rw [h.windowLocus_eq_epiLocus ha hg c hp, epiLocus_eq_top_iff,
