@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Euler
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Euler.Basic
 public import QPainleve.Algebra.Category.ModuleCat.Index
 import TauCeti.CategoryTheory.Triangulated.HomologyShortExactSequence
 

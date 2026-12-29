@@ -33,6 +33,11 @@ theorem isGE_obj_obj : K.obj.obj.IsGE (n - 1) :=
 theorem isLE_obj_obj : K.obj.obj.IsLE n :=
   (D.tStructure_isLE_iff t _ _).mp ⟨h.le _ K.property.1⟩
 
+/-- The two bounds of the intermediate heart give boundedness in the
+ambient derived category. -/
+theorem bounded_obj_obj : t.bounded K.obj.obj :=
+  ⟨⟨_, h.isGE_obj_obj K⟩, ⟨_, h.isLE_obj_obj K⟩⟩
+
 /-- The lower endpoint of the truncation sequence is naturally the lower
 cohomology sheaf placed in degree `n - 1` in the ambient derived category. -/
 noncomputable def truncationπ₁IsoSingleFunctor :
