@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Abelian.SerreClass.MorphismProperty
-public import Mathlib.Order.Filter.Cofinite
+public import QPainleve.Order.Filter.Cofinite
 public import TauCeti.CategoryTheory.Triangulated.HomologyShortExactSequence
 
 /-!
@@ -161,14 +161,6 @@ theorem forall_prop_homology_obj₁_iff :
 
 open Filter
 
-omit hT in
-private theorem eventually_add_iff (p : ℤ → Prop) (d : ℤ) :
-    (∀ᶠ i in cofinite, p (i + d)) ↔ ∀ᶠ i in cofinite, p i := by
-  have he : Filter.map (Equiv.addRight d) cofinite = cofinite :=
-    le_antisymm (Equiv.addRight d).injective.tendsto_cofinite
-      (Equiv.addRight d).surjective.le_map_cofinite
-  exact (eventually_map (P := p) (m := Equiv.addRight d)).symm.trans (by rw [he])
-
 /-- The cofiber has cohomology in `P` outside finitely many degrees exactly when
 the first map induces isomorphisms modulo `P` outside finitely many degrees.
 For the class of zero objects this detects finite cohomological support. -/
@@ -178,7 +170,8 @@ theorem eventually_prop_homology_obj₃_iff :
   simp_rw [T.prop_homology_obj₃_iff F hT _ P, P.isoModSerre_iff, P.monoModSerre_iff,
     P.epiModSerre_iff]
   rw [eventually_and, eventually_and, and_comm]
-  exact and_congr (eventually_add_iff (fun i ↦ P (kernel ((F.shift i).map T.mor₁))) 1) Iff.rfl
+  exact and_congr (eventually_cofinite_equiv_iff
+    (fun i ↦ P (kernel ((F.shift i).map T.mor₁))) (Equiv.addRight 1)) Iff.rfl
 
 /-- The fiber has cohomology in `P` outside finitely many degrees exactly when
 the second map induces isomorphisms modulo `P` outside finitely many degrees. -/
@@ -188,6 +181,7 @@ theorem eventually_prop_homology_obj₁_iff :
   simp_rw [T.prop_homology_obj₁_iff F hT _ P, P.isoModSerre_iff, P.monoModSerre_iff,
     P.epiModSerre_iff]
   rw [eventually_and, eventually_and, and_comm]
-  exact and_congr Iff.rfl (eventually_add_iff (fun i ↦ P (cokernel ((F.shift i).map T.mor₂))) (-1))
+  exact and_congr Iff.rfl (eventually_cofinite_equiv_iff
+    (fun i ↦ P (cokernel ((F.shift i).map T.mor₂))) (Equiv.addRight (-1)))
 
 end CategoryTheory.Pretriangulated.Triangle
