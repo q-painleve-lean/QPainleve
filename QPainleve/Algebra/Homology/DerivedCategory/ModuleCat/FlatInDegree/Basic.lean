@@ -72,6 +72,16 @@ theorem iff_exists_iso_singleFunctor :
     exact Module.Flat.of_linearEquiv e.symm.toLinearEquiv
   exact iff.trans (exists_iso_singleFunctor_iff P X d).symm
 
+/-- A module placed in the specified degree satisfies the condition exactly when it is flat. -/
+@[simp] theorem singleFunctor_obj_iff (d : ℤ) (M : ModuleCat.{v} R) :
+    flatInDegree R d ((singleFunctor (ModuleCat R) d).obj M) ↔ Module.Flat R M := by
+  constructor
+  · intro h
+    have : Module.Flat R ((singleFunctor (ModuleCat R) d ⋙ H d).obj M) := h.flat_homology
+    exact Module.Flat.of_linearEquiv
+      ((singleFunctorCompHomologyFunctorIso _ d).app M).symm.toLinearEquiv
+  · exact fun h ↦ iff_exists_iso_singleFunctor.mpr ⟨M, h, ⟨Iso.refl _⟩⟩
+
 instance (d : ℤ) : (flatInDegree.{w, v, u} R d).IsStableUnderRetracts where
   of_retract r h := by
     refine iff.mpr ⟨fun i hi ↦ IsZero.of_mono (r.map (H i)).i (h.isZero_homology i hi), ?_⟩

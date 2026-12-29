@@ -34,14 +34,14 @@ open CategoryTheory Limits
 
 universe w u r v v'
 
-namespace DerivedCategory
+open DerivedCategory flatInDegree
 
 variable {R : Type r} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
   {d : ℤ}
 
 local notation "H" => homologyFunctor (ModuleCat R)
 
-namespace flatInDegree
+namespace CategoryTheory.Limits.IsColimit
 
 section Filtered
 
@@ -50,37 +50,35 @@ variable {J : Type v} [Category.{v'} J] [IsFiltered J] [UnivLE.{v', u}]
 
 /-- A filtered colimit of complexes representing flat modules in degree `d`
 represents a flat module in that degree. -/
-theorem of_isColimit [UnivLE.{v, u}] (hc : IsColimit c)
+theorem flatInDegree_of_obj [UnivLE.{v, u}] (hc : IsColimit c)
     (h : ∀ j, flatInDegree R d (Q.obj (D.obj j))) : flatInDegree R d (Q.obj c.pt) := by
-  refine iff.mpr ⟨fun i hi ↦ (homologyColimit hc i).isZero_pt (Functor.isZero _ fun j ↦
+  refine iff.mpr ⟨fun i hi ↦ (hc.derivedHomology i).isZero_pt (Functor.isZero _ fun j ↦
     (h j).isZero_homology i hi), ?_⟩
   have := preservesFilteredColimitsOfSize_of_univLE.{u, u, v', v}
     (forget (ModuleCat.{u} R))
-  exact Module.Flat.of_isColimit_of_cofinally_flat (homologyColimit hc d)
+  exact (hc.derivedHomology d).flat_of_cofinally_flat
     fun j ↦ ⟨j, ⟨𝟙 j⟩, (h j).flat_homology⟩
 
 /-- The leg from `j` to a filtered colimit has flat cofiber in degree `d` if the
 transitions out of `j` do. Take the colimit of the mapping cones indexed by these
 arrows. The forgetful functor on this index category is final. No concentration
 of the endpoints is needed. -/
-theorem trW_ι_of_isColimit [UnivLE.{max v v', u}] (hc : IsColimit c) (j : J)
+theorem trW_ι_of_trW_map [UnivLE.{max v v', u}] (hc : IsColimit c) (j : J)
     (ht : ∀ ⦃k⦄ (f : j ⟶ k), (flatInDegree R d).trW (Q.map (D.map f))) :
     (flatInDegree R d).trW (Q.map (c.ι.app j)) := by
-  let τ : (Functor.const (Under j)).obj (D.obj j) ⟶ Under.forget j ⋙ D :=
-    { app k := D.map k.hom
-      naturality k l f := by dsimp; rw [Category.id_comp, ← D.map_comp, Under.w] }
+  let τ := (D.mapCone (Under.forgetCone j)).π
   let c₀ := constCocone (Under j) (D.obj j)
   let c₁ := c.whisker (Under.forget j)
   have w (k : Under j) : τ.app k ≫ c₁.ι.app k = c₀.ι.app k ≫ c.ι.app j := by
     simp [τ, c₀, c₁]
   have := IsFiltered.isConnected (Under j)
   have := hasColimitsOfSizeOfUnivLE.{u, u, v', max v v'} (ModuleCat.{u} R)
-  have hl := CochainComplex.mappingCone.isColimitCocone τ (c.ι.app j) w
+  have hl := τ.isColimitMappingConeCocone (c.ι.app j) w
     (isColimitConstCocone (Under j) (D.obj j))
     ((Functor.Final.isColimitWhiskerEquiv (Under.forget j) c).symm hc)
   apply ((flatInDegree R d).trW_iff_of_distinguished _
     (mappingCone_triangle_distinguished (c.ι.app j))).mpr
-  apply of_isColimit hl
+  apply hl.flatInDegree_of_obj
   intro k
   exact ((flatInDegree R d).trW_iff_of_distinguished _
     (mappingCone_triangle_distinguished (τ.app k))).mp (ht k.hom)
@@ -93,7 +91,7 @@ variable {D : ℕ ⥤ CochainComplex (ModuleCat.{u} R) ℤ} {c : Cocone D}
 
 /-- If each successor map in `[j, k)` has flat cofiber in degree `d`, so does
 the transition from `j` to `k`. -/
-theorem trW_map_of_succ {j k : ℕ} (f : j ⟶ k)
+theorem _root_.DerivedCategory.flatInDegree.trW_map_of_succ {j k : ℕ} (f : j ⟶ k)
     (ht : ∀ m, j ≤ m → m < k →
       (flatInDegree R d).trW (Q.map (D.map (homOfLE (Nat.le_succ m))))) :
     (flatInDegree R d).trW (Q.map (D.map f)) :=
@@ -106,18 +104,18 @@ include hc ht
 
 /-- A sequence starting from a flat module and adding flat layers in the
 same degree has colimit a flat module in that degree. -/
-theorem of_isColimit_of_succ (h₀ : flatInDegree R d (Q.obj (D.obj 0))) :
+theorem flatInDegree_of_succ (h₀ : flatInDegree R d (Q.obj (D.obj 0))) :
     flatInDegree R d (Q.obj c.pt) :=
-  of_isColimit (R := R) (D := D) hc fun j ↦
+  hc.flatInDegree_of_obj fun j ↦
     of_source (trW_map_of_succ (homOfLE (Nat.zero_le j)) (fun m _ _ ↦ ht m)) h₀
 
 /-- Descent from a flat colimit along elementary extensions only needs the
 vanishing of the following degree at the initial stage. -/
-theorem stages_of_isColimit_of_succ (hlim : flatInDegree R d (Q.obj c.pt))
+theorem flatInDegree_stages_of_succ (hlim : flatInDegree R d (Q.obj c.pt))
     (h₀ : IsZero ((H (d + 1)).obj (Q.obj (D.obj 0)))) (j : ℕ) :
     flatInDegree R d (Q.obj (D.obj j)) ∧ ((H d).map (Q.map (c.ι.app j))).hom.IsPure ∧
       (flatInDegree R d).trW (Q.map (c.ι.app j)) := by
-  have hl := trW_ι_of_isColimit hc j fun _ f ↦ trW_map_of_succ f (fun m _ _ ↦ ht m)
+  have hl := hc.trW_ι_of_trW_map j fun _ f ↦ trW_map_of_succ f (fun m _ _ ↦ ht m)
   have := epi_homologyMap
     (trW_map_of_succ (homOfLE (Nat.zero_le j)) (fun m _ _ ↦ ht m)) (d + 1) (by lia)
   have hz := IsZero.of_epi ((H (d + 1)).map (Q.map (D.map (homOfLE (Nat.zero_le j))))) h₀
@@ -125,6 +123,4 @@ theorem stages_of_isColimit_of_succ (hlim : flatInDegree R d (Q.obj c.pt))
 
 end Sequence
 
-end flatInDegree
-
-end DerivedCategory
+end CategoryTheory.Limits.IsColimit

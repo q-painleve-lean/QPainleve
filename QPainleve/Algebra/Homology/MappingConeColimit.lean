@@ -19,7 +19,9 @@ public section
 
 open CategoryTheory Limits HomologicalComplex
 
-namespace CochainComplex.mappingCone
+open CochainComplex CochainComplex.mappingCone
+
+namespace CategoryTheory.NatTrans
 
 variable {C J : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
   [Category* J] {F G : J ⥤ CochainComplex C ℤ} (τ : F ⟶ G)
@@ -29,13 +31,13 @@ variable {C J : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
 -- The leg formulas require the cocone point to reduce definitionally to the mapping cone.
 /-- The cocone induced by commuting squares with common bottom edge `φ`. -/
 @[expose, simps]
-noncomputable def cocone : Cocone τ.mappingConeFunctor where
+noncomputable def mappingConeCocone : Cocone τ.mappingConeFunctor where
   pt := mappingCone φ
   ι :=
-    { app j := map _ _ (c.ι.app j) (c'.ι.app j) (w j)
+    { app j := mappingCone.map _ _ (c.ι.app j) (c'.ι.app j) (w j)
       naturality j k f := by
         dsimp [NatTrans.mappingConeFunctor]
-        rw [Category.comp_id, ← map_comp]
+        rw [Category.comp_id, ← mappingCone.map_comp]
         congr 1 <;> simp }
 
 private noncomputable abbrev leftCocone (i : ℤ)
@@ -61,10 +63,10 @@ private noncomputable abbrev rightCocone (i : ℤ)
         rw [Category.comp_id, ← inr_f_map_f_assoc _ _ (F.map f) _ (τ.naturality f).symm, h] }
 
 /-- Taking the mapping cone of the colimit map computes the colimit of the cones. -/
-noncomputable def isColimitCocone
+noncomputable def isColimitMappingConeCocone
     [∀ i : ℤ, PreservesColimit F (eval C (ComplexShape.up ℤ) i)]
     [∀ i : ℤ, PreservesColimit G (eval C (ComplexShape.up ℤ) i)]
-    (hc : IsColimit c) (hc' : IsColimit c') : IsColimit (cocone τ φ w) := by
+    (hc : IsColimit c) (hc' : IsColimit c') : IsColimit (τ.mappingConeCocone φ w) := by
   apply isColimitOfEval
   intro i
   let l := isColimitOfPreserves (eval C _ (i + 1)) hc
@@ -100,4 +102,4 @@ noncomputable def isColimitCocone
       rw [show (c'.ι.app j).f i ≫ r.desc (rightCocone τ i s) = _ from r.fac _ j]
       erw [← inr_f_map_f_assoc _ _ (c.ι.app j) _ (w j), hm]
 
-end CochainComplex.mappingCone
+end CategoryTheory.NatTrans

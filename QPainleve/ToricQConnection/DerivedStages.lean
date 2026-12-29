@@ -97,11 +97,11 @@ theorem flatInDegree_vertices_of_layers
         ∀ ⦃k⦄ (f : j ⟶ k), ((H d).map (Q.map ((D i).map f))).hom.IsPure := by
   let P := flatInDegree R d
   obtain ⟨hw, hm, hs⟩ := flatInDegree_torus_of_comparison hT hΔ hΓ
-    (fun i ↦ P.trW.comp_mem _ _ (flatInDegree.trW_ι_of_isColimit (hc i) 0
+    (fun i ↦ P.trW.comp_mem _ _ ((hc i).trW_ι_of_trW_map 0
       (fun _ f ↦ flatInDegree.trW_map_of_succ f (fun m _ _ ↦ ht i m)))
       (P.trW.of_isIso (e i).hom))
   refine ⟨hw, hs, fun i j ↦ ?_⟩
-  obtain ⟨hv, _, hl⟩ := flatInDegree.stages_of_isColimit_of_succ (hc i) (ht i)
+  obtain ⟨hv, _, hl⟩ := (hc i).flatInDegree_stages_of_succ (ht i)
     (P.prop_of_iso (e i).symm hw) ((hm i).isZero_homology _ (by lia)) j
   have hv' := hv.isZero_homology (d + 1) (by lia)
   exact ⟨hv, flatInDegree.isPure_homologyMap
