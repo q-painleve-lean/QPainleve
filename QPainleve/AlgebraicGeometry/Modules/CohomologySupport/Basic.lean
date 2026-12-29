@@ -10,7 +10,6 @@ public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 public import TauCeti.AlgebraicGeometry.Modules.Derived.Restrict
 import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
-import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 
 /-!
 # Support of the cohomology sheaves of a complex
@@ -49,9 +48,7 @@ theorem cohomologySupport_eq_of_iso (e : K ≅ L) :
 @[simp] theorem cohomologySupport_eq_empty_iff (K : DerivedCategory X.Modules) :
     cohomologySupport K = ∅ ↔ IsZero K := by
   rw [cohomologySupport, Set.iUnion_eq_empty, isZero_iff_forall_isZero_homologyFunctor_obj]
-  refine forall_congr' fun i ↦ ?_
-  rw [Set.eq_empty_iff_forall_notMem, isZero_iff_forall_subsingleton_stalk]
-  simp only [mem_stalkSupport, not_nontrivial_iff_subsingleton]
+  exact forall_congr' fun i ↦ stalkSupport_eq_empty_iff _
 
 @[simp] theorem cohomologySupport_shift (K : DerivedCategory X.Modules) (n : ℤ) :
     cohomologySupport (K⟦n⟧) = cohomologySupport K := by

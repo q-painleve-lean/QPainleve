@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Category.ModuleCat.Diagram.Injective
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Intersection
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Saturation
 import Mathlib.Algebra.Category.ModuleCat.Limits
@@ -39,33 +40,46 @@ variable [Ring K]
 
 variable {Y : J ⥤ ModuleCat.{u} K} (f : Y ⟶ X)
 
-/-- For a saturated subdiagram, finite diagonal defects of its common
-image give finite gluing defects, and the two indices agree. -/
-theorem finite_and_index_gluingDifference_of_saturated
+/-- A saturated subdiagram has finite gluing defects exactly when its common
+image has finite diagonal defects. The indices agree even without finiteness. -/
+theorem finite_iff_and_index_gluingDifference_eq_diagonalIndex_of_saturated
     [Mono (f.app w)] (hy : ∀ i, Injective (Y.map (p i)).hom)
     (hs : ∀ i, range (f.app (j i)).hom = (range (f.app w).hom).comap (X.map (p i)).hom)
-    (S : Submodule K (X.obj w)) (he : range (f.app w).hom = S)
-    [Module.Finite K (ker (LinearMap.pi fun i ↦ (((P X p) i).comap S.subtype).mkQ))]
-    [Module.Finite K ((∀ i, S ⧸ ((P X p) i).comap S.subtype) ⧸
-      range (LinearMap.pi fun i ↦ (((P X p) i).comap S.subtype).mkQ))] :
-    Module.Finite K (ker (G Y p)) ∧ Module.Finite K ((ι → Y.obj w) ⧸ range (G Y p)) ∧
+    (S : Submodule K (X.obj w)) (he : range (f.app w).hom = S) :
+    (Module.Finite K (ker (G Y p)) ∧ Module.Finite K ((ι → Y.obj w) ⧸ range (G Y p)) ↔
+        Module.Finite K (ker (LinearMap.pi fun i ↦ (((P X p) i).comap S.subtype).mkQ)) ∧
+        Module.Finite K ((∀ i, S ⧸ ((P X p) i).comap S.subtype) ⧸
+          range (LinearMap.pi fun i ↦ (((P X p) i).comap S.subtype).mkQ))) ∧
       (G Y p).index = diagonalIndex (P X p) S := by
   subst S
   let e := LinearEquiv.ofInjective (f.app w).hom
     ((ModuleCat.mono_iff_injective (f.app w)).mp inferInstance)
   let Q := fun i ↦ ((P X p) i).comap (range (f.app w).hom).subtype
+  have he (i) : (P Y p) i = (Q i).comap e.toLinearMap :=
+    X.range_map_eq_comap_of_range_app_eq f (p i) (hs i)
   rw [Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hy),
     Module.Finite.equiv_iff (cokernelGluingDifferenceEquiv _),
     index_gluingDifference_of_injective _ hy, diagonalIndex_def]
-  exact finite_and_index_pi_mkQ_of_equiv Q e
-    (Q := fun i ↦ range (Y.map (p i)).hom)
-    (fun i ↦ X.range_map_eq_comap_of_range_app_eq f (p i) (hs i))
+  exact finite_iff_and_index_pi_mkQ_of_equiv Q e he
 
 end Ring
 
 variable [DivisionRing K] (X : J ⥤ ModuleCat.{u} K) (p : ∀ i, j i ⟶ w)
 
 local notation "A" => (fun g : w ⟶ w ↦ ModuleCat.Hom.hom (Functor.map X g))
+
+/-- Stability bounds the gluing index of a diagram mapping to the ambient one.
+Only the map at the common vertex and the selected source arrows need be monic. -/
+theorem index_gluingDifference_nonpos_of_not_surjective
+    (hs : IsIndexStable A (P X p)) {Z : J ⥤ ModuleCat.{u} K} (i : Z ⟶ X) [Mono (i.app w)]
+    (hz : ∀ l, Injective (Z.map (p l)).hom) (hn : ¬ Surjective (i.app w).hom)
+    [FiniteDimensional K ((ι → Z.obj w) ⧸ range (G Z p))] : (G Z p).index ≤ 0 := by
+  exact hs.index_gluingDifference_nonpos ((ModuleCat.mono_iff_injective (i.app w)).mp
+    inferInstance)
+    i.range_app_mem_invtSubmodule
+    (fun l ↦ LinearMap.range_le_comap_range_of_comp_eq
+      (congrArg ModuleCat.Hom.hom (i.naturality (p l))))
+    hz hn
 
 /-- For monic selected arrows generating the maps to the common vertex
 under loops, index stability tests exactly the monomorphisms of diagrams
@@ -83,28 +97,24 @@ theorem isIndexStable_iff_forall_mono
         (∀ ⦃k l : J⦄ (a : k ⟶ l), D a →
           range (i.app k).hom = (range (i.app l).hom).comap (X.map a).hom) →
         FiniteDimensional K ((ι → Z.obj w) ⧸ range (G Z p)) → (G Z p).index ≤ 0 := by
-  have (l : ι) : Mono (X.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
   constructor
   · intro hs
     refine ⟨hs.finiteDefects, ?_⟩
     intro Z i hi hn _ hc
-    exact hs.index_gluingDifference_nonpos ((ModuleCat.mono_iff_injective (i.app w)).mp
-      inferInstance)
-      (fun g ↦ (i.range_app_le_iInf_comap (w := w) le_rfl w).trans (iInf_le _ g))
-      (fun l ↦ LinearMap.range_le_comap_range_of_comp_eq
-        (congrArg ModuleCat.Hom.hom (i.naturality (p l))))
-      (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l)))) hn
+    exact X.index_gluingDifference_nonpos_of_not_surjective p hs i
+      (fun l ↦ i.injective_map_of_mono_app (p l) (hq l)) hn
   · rintro ⟨hf, ht⟩
     rw [isIndexStable_iff]
     intro S hb hs hv
     obtain ⟨hk, hc⟩ := hasFiniteDiagonalDefects_iff.mp hf S hb hs hv
-    obtain ⟨Z, i, hi, he, hs', -⟩ := (X.invariant_iff_exists_saturated_subdiagram S).mp hv
+    obtain ⟨Z, i, hi, he, hs', -, -⟩ := (X.invariant_iff_exists_saturated_subdiagram S).mp hv
     have hu (l : ι) : range (i.app (j l)).hom = (range (i.app w).hom).comap (X.map (p l)).hom :=
       hs' _ _ (p l) (hp l)
-    obtain ⟨-, hcz, hi'⟩ :=
-      X.finite_and_index_gluingDifference_of_saturated p i
-        (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l))))
+    obtain ⟨hfin, hi'⟩ :=
+      X.finite_iff_and_index_gluingDifference_eq_diagonalIndex_of_saturated p i
+        (fun l ↦ i.injective_map_of_mono_app (p l) (hq l))
         hu S he
+    have hcz := (hfin.mpr ⟨hk, hc⟩).2
     have hn : ¬ Surjective (i.app w).hom := fun h ↦ hs (he.symm.trans (range_eq_top.mpr h))
     exact ⟨hk, hc, hi'.symm.trans_le
       (ht Z i hi hn (fun _ _ a ha ↦ hs' _ _ a (hd a ha)) hcz)⟩

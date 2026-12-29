@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Affine
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Affine.Basic
 import QPainleve.AlgebraicGeometry.Modules.Restriction.Homology
 import QPainleve.AlgebraicGeometry.Modules.Restriction.Unit
 

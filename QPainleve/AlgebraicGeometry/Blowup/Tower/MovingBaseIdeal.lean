@@ -19,7 +19,7 @@ import QPainleve.AlgebraicGeometry.Blowup.LinearSystem
 import QPainleve.AlgebraicGeometry.Blowup.Modification
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
+import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 
 /-!

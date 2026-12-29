@@ -74,8 +74,7 @@ theorem image_stalkSupport_subset_compl_of_isZero_restrict_pushforward (i : Y �
   rintro _ ⟨y, hM, rfl⟩ hy
   have := mem_stalkSupport.mp hM
   have hn := (stalkPushforwardₛₗ_bijective i M y hi).surjective.nontrivial
-  have hs := (isZero_iff_forall_subsingleton_stalk _).mp h ⟨i y, hy⟩
-  exact not_nontrivial_iff_subsingleton.mpr hs
-    ((restrictStalkAddEquiv U.ι _ ⟨i y, hy⟩).toEquiv.nontrivial_congr.mpr hn)
+  exact Set.disjoint_left.mp ((U.ι.isZero_restrict_iff_disjoint_stalkSupport _).mp h)
+    ⟨⟨i y, hy⟩, rfl⟩ (mem_stalkSupport.mpr hn)
 
 end AlgebraicGeometry.Scheme.Hom
