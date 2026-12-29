@@ -22,6 +22,16 @@ and arbitrary index types.
 
 public section
 
+/-- The negative product map has image exactly the kernel of reduction modulo
+the coordinate images. Neither the source nor the target family needs to be constant. -/
+theorem LinearMap.exact_neg_piMap_mkQ {R ι : Type*} [Ring R] {M N : ι → Type*}
+    [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
+    [∀ i, AddCommGroup (N i)] [∀ i, Module R (N i)] (p : ∀ i, M i →ₗ[R] N i) :
+    Function.Exact (-(LinearMap.piMap p))
+      (LinearMap.piMap fun i ↦ (LinearMap.range (p i)).mkQ) := by
+  rw [LinearMap.exact_iff, LinearMap.range_neg, ← LinearMap.exact_iff, LinearMap.exact_piMap_iff]
+  exact fun i ↦ LinearMap.exact_map_mkQ_range (p i)
+
 namespace Submodule
 
 variable {R ι : Type*} [Ring R] {M : ι → Type*} [∀ i, AddCommGroup (M i)]
