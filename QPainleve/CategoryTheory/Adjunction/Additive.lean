@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Adjunction.Additive
-import Mathlib.CategoryTheory.Linear.Basic
 
 /-! # Adjunction with an identified target -/
 
