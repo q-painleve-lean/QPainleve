@@ -97,12 +97,13 @@ variable {ι R W : Type*} [Ring R] [AddCommGroup W] [Module R W]
     {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
     (p : ∀ i, M i →ₗ[R] W)
 
-/-- If the common module and the global sections are Noetherian, then each
-local module is Noetherian by the exact sequence of its restriction map. -/
-theorem isNoetherian_of_gluingDifference [IsNoetherian R W]
-    [IsNoetherian R (ker (gluingDifference p))] (i : ι) : IsNoetherian R (M i) := by
+/-- Noetherian global sections and a Noetherian image of one restriction
+suffice for the corresponding local module to be Noetherian. -/
+theorem isNoetherian_of_gluingDifference [IsNoetherian R (ker (gluingDifference p))]
+    (i : ι) [IsNoetherian R (range (p i))] : IsNoetherian R (M i) := by
   have := isNoetherian_ker_of_gluingDifference p i
-  exact isNoetherian_of_range_eq_ker (ker (p i)).subtype (p i) (range_subtype _)
+  exact isNoetherian_of_range_eq_ker (ker (p i)).subtype (p i).rangeRestrict
+    (by rw [range_subtype, ker_rangeRestrict])
 
 variable {K : Type*} [DivisionRing K] [Module K W] [∀ i, Module K (M i)]
     (q : ∀ i, M i →ₗ[K] W)
@@ -112,7 +113,7 @@ the dimensions of the local modules. -/
 theorem index_gluingDifference_of_subsingleton [Fintype ι] [Subsingleton W]
     [Module.Finite K (ker (gluingDifference q))] :
     (gluingDifference q).index = ∑ i, (finrank K (M i) : ℤ) := by
-  have : ∀ i, IsNoetherian K (M i) := isNoetherian_of_gluingDifference q
+  have : ∀ i, IsNoetherian K (M i) := fun i ↦ isNoetherian_of_gluingDifference q i
   rw [index_eq_of_finiteDimensional, finrank_prod, finrank_pi_fintype]
   simp [finrank_zero_of_subsingleton]
 
