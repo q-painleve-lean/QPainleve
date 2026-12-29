@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Eigenspace.ScalarStep
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.Data.Fin.Crossing
 
 /-! # Consecutive occurrences of a scalar in a flag -/
 
@@ -33,15 +34,11 @@ stationary after intersection with its generalized eigenspace. -/
 theorem inf_maxGenEigenspace_eq_of_gap {k l : Fin (n + 1)} (hle : k ≤ l)
     (hu : ∀ i : Fin n, k ≤ i.castSucc → i.succ ≤ l → IsUnit (c i - μ)) :
     F l ⊓ E = F k ⊓ E := by
-  induction l using Fin.induction with
-  | zero => rw [le_antisymm hle (Fin.zero_le k)]
-  | succ i ih =>
-    rcases hle.eq_or_lt with rfl | hlt
-    · rfl
-    have hk : k ≤ i.castSucc := Fin.le_castSucc_iff.mpr hlt
-    rw [(F i.succ).inf_maxGenEigenspace_eq_of_scalar (hm (Fin.castSucc_le_succ i))
-      (hs i) (hu i hk le_rfl)]
-    exact ih hk (fun t ht hl ↦ hu t ht (hl.trans (Fin.castSucc_le_succ i)))
+  by_contra h
+  obtain ⟨i, hk, hl, hne⟩ :=
+    Fin.exists_le_castSucc_and_succ_le_and_ne (fun t ↦ F t ⊓ E) hle (Ne.symm h)
+  exact hne ((F i.succ).inf_maxGenEigenspace_eq_of_scalar (hm (Fin.castSucc_le_succ i))
+    (hs i) (hu i hk hl)).symm
 
 omit hm in
 /-- The shifted endomorphism lowers a step with scalar `μ` on
