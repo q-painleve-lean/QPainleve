@@ -51,6 +51,21 @@ def extensionProductFunctor :
   change F.map f.hom = 𝟙 _ ≫ F.map f.hom ≫ 𝟙 _
   simp
 
+/-- Forgetting the extension presentations recovers the original functor. -/
+def extensionProductFunctorCompι :
+    extensionProductFunctor P Q F ⋙ ((P.map F).extensionProduct (Q.map F)).ι ≅
+      (P.extensionProduct Q).ι ⋙ F :=
+  ((P.map F).extensionProduct (Q.map F)).liftCompιIso ((P.extensionProduct Q).ι ⋙ F)
+    fun X ↦ map_extensionProduct_le P Q F _ ((P.extensionProduct Q).prop_map_obj F X.property)
+
+@[simp] theorem extensionProductFunctorCompι_hom_app (X : (P.extensionProduct Q).FullSubcategory) :
+    (extensionProductFunctorCompι P Q F).hom.app X =
+      eqToHom (extensionProductFunctor_obj_obj P Q F X) := by rfl
+
+@[simp] theorem extensionProductFunctorCompι_inv_app (X : (P.extensionProduct Q).FullSubcategory) :
+    (extensionProductFunctorCompι P Q F).inv.app X =
+      eqToHom (extensionProductFunctor_obj_obj P Q F X).symm := by rfl
+
 /-- Essential surjectivity requires comparison only on connecting morphisms. -/
 theorem essSurj_extensionProductFunctor
     (hs : ∀ A B, P A → Q B → Function.Surjective (F.map : (B ⟶ A⟦(1 : ℤ)⟧) → _)) :

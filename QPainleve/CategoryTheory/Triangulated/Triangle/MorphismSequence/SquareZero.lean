@@ -42,13 +42,13 @@ theorem crossMap_comp_crossMap (f : T.obj₃ ⟶ U.obj₁) (g : U.obj₃ ⟶ V.o
   rw [crossMap_comp T R hT hU hV]
   simp
 
+variable {T} in
 include hU in
-/-- Composing a map trivial at both ends with one trivial at the first
-vertex gives zero. -/
-theorem comp_eq_zero_of_outerComponents_eq_zero {f : T ⟶ U} {g : U ⟶ V}
-    (hf : outerComponents T R U f = 0) (hg : g.hom₁ = 0) : f ≫ g = 0 := by
-  rw [outerComponents_apply, ← Prod.mk_zero_zero, Prod.mk.injEq] at hf
-  obtain ⟨a, ha⟩ := U.coyoneda_exact₂ hU f.hom₂ (by rw [← f.comm₂, hf.2, comp_zero])
-  ext <;> simp [hf.1, hf.2, ha, g.comm₁, hg]
+/-- The composite vanishes if the first map kills the third vertex and the second
+map kills the first vertex of the distinguished triangle between them. -/
+theorem comp_eq_zero_of_hom₃_eq_zero_of_hom₁_eq_zero {f : T ⟶ U} {g : U ⟶ V}
+    (hf : f.hom₃ = 0) (hg : g.hom₁ = 0) : f ≫ g = 0 := by
+  obtain ⟨a, ha⟩ := U.coyoneda_exact₂ hU f.hom₂ (by rw [← f.comm₂, hf, comp_zero])
+  ext <;> simp [hf, ha, g.comm₁, hg]
 
 end CategoryTheory.Pretriangulated.Triangle

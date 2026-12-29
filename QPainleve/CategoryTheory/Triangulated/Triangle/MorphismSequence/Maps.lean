@@ -38,6 +38,10 @@ def outerComponents : (T ⟶ U) →ₗ[R] (T.obj₁ ⟶ U.obj₁) × (T.obj₃ �
 @[simp] theorem outerComponents_apply (f : T ⟶ U) :
     outerComponents T R U f = (f.hom₁, f.hom₃) := by rfl
 
+theorem outerComponents_eq_zero_iff (f : T ⟶ U) :
+    outerComponents T R U f = 0 ↔ f.hom₁ = 0 ∧ f.hom₃ = 0 := by
+  rw [outerComponents_apply, ← Prod.mk_zero_zero, Prod.mk.injEq]
+
 /-- Difference between the two composites in the square of connecting arrows. -/
 def connectingDifference :
     ((T.obj₁ ⟶ U.obj₁) × (T.obj₃ ⟶ U.obj₃)) →ₗ[R] (T.obj₃ ⟶ U.obj₁⟦(1 : ℤ)⟧) where

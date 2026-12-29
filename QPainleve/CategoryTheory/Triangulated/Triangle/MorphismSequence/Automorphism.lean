@@ -34,11 +34,9 @@ variable [HasZeroObject C] [Pretriangulated C]
 include hT in
 private theorem comp_of_mem_ker (a b : LinearMap.ker (outerComponents T R T)) :
     a.val ≫ b.val = 0 :=
-  comp_eq_zero_of_outerComponents_eq_zero T R hT a.property
-    (by
-      have hb := b.property
-      rw [LinearMap.mem_ker, outerComponents_apply, ← Prod.mk_zero_zero, Prod.mk.injEq] at hb
-      exact hb.1)
+  comp_eq_zero_of_hom₃_eq_zero_of_hom₁_eq_zero hT
+    ((outerComponents_eq_zero_iff T R T _).mp a.property).2
+    ((outerComponents_eq_zero_iff T R T _).mp b.property).1
 
 /-- Add the identity to an endomorphism trivial on the ends. -/
 def kerOuterComponentsEquivKerOuterAut :
@@ -56,8 +54,7 @@ def kerOuterComponentsEquivKerOuterAut :
       abel },
       by
         rw [mem_ker_outerAut_iff]
-        have h := x.toAdd.property
-        rw [LinearMap.mem_ker, outerComponents_apply, ← Prod.mk_zero_zero, Prod.mk.injEq] at h
+        have h := (outerComponents_eq_zero_iff T R T _).mp x.toAdd.property
         simp [h.1, h.2]⟩
   invFun u := Multiplicative.ofAdd ⟨u.val.asIso.hom - 𝟙 T, by
     obtain ⟨h₁, h₃⟩ := (mem_ker_outerAut_iff _).mp u.property
@@ -117,7 +114,7 @@ def quotRangeConnectingRelationEquivKerOuterAut :
 
 /-- Conjugation on the additive kernel uses only the induced actions on
 the outer vertices. A different lift of the same pair acts identically. -/
-theorem conjugate_quotRangeConnectingRelationEquivKerOuterAut (u : Aut T)
+theorem conj_quotRangeConnectingRelationEquivKerOuterAut_mk (u : Aut T)
     (a : T.obj₃ ⟶ T.obj₁) :
     let k := fun b : T.obj₃ ⟶ T.obj₁ ↦ (quotRangeConnectingRelationEquivKerOuterAut T hT ho A
       (Multiplicative.ofAdd (Submodule.Quotient.mk b))).val

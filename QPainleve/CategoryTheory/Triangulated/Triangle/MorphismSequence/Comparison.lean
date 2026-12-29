@@ -74,7 +74,7 @@ include hT hU ho ho' h₁ h₃ hc ha hb hi
 
 /-- Comparison on triangle morphisms from just six comparisons between
 outer vertices, with one-sided conditions at both extremes. -/
-theorem mapTriangle_bijective_of_outerComponents :
+theorem mapTriangle_map_bijective_of_outerComponents :
     Function.Bijective (F.mapTriangle.map : (T ⟶ U) → _) := by
   let V := F.mapTriangle.obj T
   let W := F.mapTriangle.obj U
@@ -127,7 +127,7 @@ theorem map_bijective_of_triangle_outerComponents
     (hz : ∀ g : T.obj₁ ⟶ U.obj₃, g = 0)
     (hz' : ∀ g : F.obj T.obj₁ ⟶ F.obj U.obj₃, g = 0) :
     Function.Bijective (F.map : (T.obj₂ ⟶ U.obj₂) → _) := by
-  have hm := mapTriangle_bijective_of_outerComponents F hT hU ho ho' h₁ h₃ hc ha hb hi
+  have hm := mapTriangle_map_bijective_of_outerComponents F hT hU ho ho' h₁ h₃ hc ha hb hi
   rw [← Function.Bijective.of_comp_iff _ (middleEquiv T ℤ hT hU ho hz).bijective]
   simpa only [Function.comp_def, middleEquiv_apply, mapTriangle_map_hom₂] using
     (middleEquiv (F.mapTriangle.obj T) ℤ (F.map_distinguished _ hT)

@@ -34,7 +34,7 @@ theorem exact_crossMap_outerComponents :
   intro f
   constructor
   · intro hf
-    rw [outerComponents_apply, ← Prod.mk_zero_zero, Prod.mk.injEq] at hf
+    rw [outerComponents_eq_zero_iff] at hf
     obtain ⟨h₁, h₃⟩ := hf
     obtain ⟨b, hb⟩ := T.yoneda_exact₂ hT f.hom₂ (by simp [f.comm₁, h₁])
     have hz : b ≫ U.mor₂ = 0 := by

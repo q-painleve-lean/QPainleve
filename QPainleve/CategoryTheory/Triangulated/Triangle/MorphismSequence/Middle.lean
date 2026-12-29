@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.Triangle.MorphismSequence.Exact
+import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
+import TauCeti.CategoryTheory.Triangulated.HomExact
 import TauCeti.CategoryTheory.Triangulated.Triangle.Map
 
 /-! # Reading the morphism sequence on the middle terms -/
@@ -69,6 +71,32 @@ theorem inducedEnds_apply (x : T.obj₂ ⟶ U.obj₂) :
   rw [← middleEquiv_apply T R hT hU ho hz f]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
     outerComponents_apply]
+
+@[reassoc (attr := simp)]
+theorem inducedEnds_fst_comp_mor₁ (x : T.obj₂ ⟶ U.obj₂) :
+    (inducedEnds T R hT hU ho hz x).1 ≫ U.mor₁ = T.mor₁ ≫ x := by
+  simpa only [inducedEnds_apply, middleEquiv_symm_hom₂] using
+    ((middleEquiv T R hT hU ho hz).symm x).comm₁.symm
+
+@[reassoc (attr := simp)]
+theorem mor₂_comp_inducedEnds_snd (x : T.obj₂ ⟶ U.obj₂) :
+    T.mor₂ ≫ (inducedEnds T R hT hU ho hz x).2 = x ≫ U.mor₂ := by
+  simpa only [inducedEnds_apply, middleEquiv_symm_hom₂] using
+    ((middleEquiv T R hT hU ho hz).symm x).comm₂
+
+/-- The first two commuting squares characterize the induced end maps. -/
+theorem inducedEnds_eq_iff (x : T.obj₂ ⟶ U.obj₂) (a : T.obj₁ ⟶ U.obj₁) (b : T.obj₃ ⟶ U.obj₃) :
+    inducedEnds T R hT hU ho hz x = (a, b) ↔
+      T.mor₁ ≫ x = a ≫ U.mor₁ ∧ T.mor₂ ≫ b = x ≫ U.mor₂ := by
+  constructor
+  · intro h
+    exact ⟨by simpa only [h] using (T.inducedEnds_fst_comp_mor₁ R hT hU ho hz x).symm,
+      by simpa only [h] using T.mor₂_comp_inducedEnds_snd R hT hU ho hz x⟩
+  · rintro ⟨ha, hb⟩
+    exact Prod.ext (U.comp_mor₁_injective hU
+      ((forall_shift_hom_eq_zero_iff _ _ (add_neg_cancel (1 : ℤ))).mp ho)
+      (by simpa only [inducedEnds_fst_comp_mor₁] using ha))
+      (T.mor₂_comp_injective hT ho (by simpa only [mor₂_comp_inducedEnds_snd] using hb.symm))
 
 theorem exact_inducedEnds_connectingDifference :
     Function.Exact (inducedEnds T R hT hU ho hz) (connectingDifference T R U) :=

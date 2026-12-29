@@ -64,7 +64,7 @@ variable [HasZeroObject C] [Pretriangulated C] {U : Triangle C}
 
 include hT hU ho in
 /-- Uniqueness of lifts is equivalent to surjectivity one degree earlier. -/
-theorem injective_outerComponents_iff_surjective_connectingRelation :
+theorem outerComponents_injective_iff_connectingRelation_surjective :
     Function.Injective (outerComponents T R U) ↔
       Function.Surjective (connectingRelation T R U) := by
   have hi := exact_crossMap_outerComponents T R hT hU ho
@@ -74,14 +74,14 @@ theorem injective_outerComponents_iff_surjective_connectingRelation :
 
 include hT hU in
 /-- If both triangles split, all pairs lift. -/
-theorem surjective_outerComponents_of_split (h : T.mor₃ = 0) (h' : U.mor₃ = 0) :
+theorem outerComponents_surjective_of_split (h : T.mor₃ = 0) (h' : U.mor₃ = 0) :
     Function.Surjective (outerComponents T R U) := by
   intro p
   apply (exact_outerComponents_connectingDifference T R hT hU p).mp
   simp [h, h']
 
 /-- For split triangles the complete module of cross terms survives. -/
-theorem injective_crossMap_of_split (h : T.mor₃ = 0) (h' : U.mor₃ = 0) :
+theorem crossMap_injective_of_split (h : T.mor₃ = 0) (h' : U.mor₃ = 0) :
     Function.Injective (crossMap T R hT hU) := by
   have := T.epi₂ hT h
   have := U.mono₁ hU h'
