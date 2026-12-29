@@ -13,12 +13,12 @@ public import TauCeti.AlgebraicGeometry.Morphisms.Thickening
 
 public noncomputable section
 
-open CategoryTheory TauCeti.AlgebraicGeometry
-open AlgebraicGeometry.Scheme.Modules
+open CategoryTheory TauCeti.AlgebraicGeometry AlgebraicGeometry
+open AlgebraicGeometry.Scheme.Hom AlgebraicGeometry.Scheme.Modules
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Hom
+namespace CategoryTheory.IsPullback
 
 variable {X S Y T : Scheme.{u}} {f : X ⟶ S}
 
@@ -60,7 +60,7 @@ include H h in
 theorem surjective_mapAut_pullback_of_graphLineProperty_of_isThickening
     [IsAffine S] [IsThickening g] :
     Function.Surjective ((pullback p).mapAut M) :=
-  (surjective_mapAut_pullback_iff_of_graphLineProperty H h).mpr
+  (H.surjective_mapAut_pullback_iff_of_graphLineProperty h).mpr
     g.units_map_appTop_surjective_of_isThickening
 
-end AlgebraicGeometry.Scheme.Hom
+end CategoryTheory.IsPullback

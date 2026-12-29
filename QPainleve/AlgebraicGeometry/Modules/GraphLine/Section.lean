@@ -37,7 +37,8 @@ theorem eq_of_iso_pushforward_line (L : InvertibleSheaf S) {M : S.Modules}
 /-- For a line pushed forward by a section, the action of base scalars
 is bijective exactly when pushforward induces a bijection on
 endomorphisms of that line. -/
-theorem bijective_globalSectionsAction_iff_bijective_mapEnd (f : X ⟶ S) (s : SplitEpi f)
+theorem bijective_globalSectionsAction_comp_appTop_iff_bijective_mapEnd
+    (f : X ⟶ S) (s : SplitEpi f)
     (L : S.Modules) [SheafOfModules.isInvertible S L]
     {M : X.Modules} (e : M ≅ (pushforward s.section_).obj L) :
     Function.Bijective ((globalSectionsAction M).comp f.appTop.hom) ↔

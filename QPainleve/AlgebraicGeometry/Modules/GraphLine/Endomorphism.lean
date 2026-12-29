@@ -24,10 +24,10 @@ variable {X S : Scheme.{u}} {f : X ⟶ S} {M : X.Modules} (h : f.graphLineProper
 include h in
 /-- The action of functions on the base is bijective. This uses
 no separatedness assumption on the structure morphism. -/
-theorem bijective_globalSectionsAction_of_graphLineProperty :
+theorem bijective_globalSectionsAction_comp_appTop_of_graphLineProperty :
     Function.Bijective ((globalSectionsAction M).comp f.appTop.hom) := by
   obtain ⟨s, hs, L, ⟨e⟩⟩ := (f.graphLineProperty_iff_exists_closed _).mp h
-  rw [f.bijective_globalSectionsAction_iff_bijective_mapEnd s L.obj e,
+  rw [f.bijective_globalSectionsAction_comp_appTop_iff_bijective_mapEnd s L.obj e,
     Functor.mapEnd_bijective_iff]
   exact (Functor.FullyFaithful.ofFullyFaithful _).map_bijective L.obj L.obj
 
@@ -35,7 +35,7 @@ theorem bijective_globalSectionsAction_of_graphLineProperty :
 the base, with multiplication given by composition. -/
 def graphLineEndRingEquiv : Γ(S, ⊤) ≃+* End M :=
   RingEquiv.ofBijective ((globalSectionsAction M).comp f.appTop.hom)
-    (bijective_globalSectionsAction_of_graphLineProperty h)
+    (bijective_globalSectionsAction_comp_appTop_of_graphLineProperty h)
 
 @[simp] theorem graphLineEndRingEquiv_apply (r : Γ(S, ⊤)) :
     graphLineEndRingEquiv h r = End.of (globalSectionsSmul M (f.appTop r)) := by
@@ -54,7 +54,7 @@ def graphLineEndRingEquiv : Γ(S, ⊤) ≃+* End M :=
 include h in
 /-- A relative scalar is invertible on a graph line exactly when it
 is a unit on the base. -/
-theorem isIso_globalSectionsSmul_iff_of_graphLineProperty (r : Γ(S, ⊤)) :
+theorem isIso_globalSectionsSmul_appTop_iff_of_graphLineProperty (r : Γ(S, ⊤)) :
     IsIso (globalSectionsSmul M (f.appTop r)) ↔ IsUnit r := by
   rw [← isUnit_iff_isIso (End.of _), ← graphLineEndRingEquiv_apply h,
     isUnit_map_iff]
