@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Euler
 public import QPainleve.Algebra.Category.ModuleCat.Index
-import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 import TauCeti.CategoryTheory.Triangulated.HomologyShortExactSequence
 
 /-! # The Euler characteristic of the fibre of an exact comparison -/
@@ -53,7 +52,7 @@ local notation "H" => homologyFunctor (ModuleCat R)
 
 /-- For an arrow in one cohomological degree, its fibre computes the
 linear index, with the sign of that degree. -/
-theorem homologyEulerChar_obj₁_eq_index
+theorem homologyEulerChar_obj₁_eq_negOnePow_mul_index
     {T : Triangle (DerivedCategory (ModuleCat.{u} R))} (hT : T ∈ distTriang _) (d : ℤ)
     (h₂ : ∀ i, i ≠ d → IsZero ((H i).obj T.obj₂))
     (h₃ : ∀ i, i ≠ d → IsZero ((H i).obj T.obj₃)) :

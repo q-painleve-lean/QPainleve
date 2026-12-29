@@ -31,7 +31,7 @@ variable {U : DerivedCategory (ModuleCat.{u} R)} {g : U ⟶ (singleFunctor _ d).
 include hT in
 theorem homologyEulerChar_fiber_singleFunctor_map :
     homologyEulerChar U = (d.negOnePow : ℤ) * f.hom.index := by
-  refine (homologyEulerChar_obj₁_eq_index hT d
+  refine (homologyEulerChar_obj₁_eq_negOnePow_mul_index hT d
     (fun _ hi ↦ isZero_homologyFunctor_obj_singleFunctor_obj X hi)
     (fun _ hi ↦ isZero_homologyFunctor_obj_singleFunctor_obj Y hi)).trans ?_
   exact congrArg _ (ModuleCat.index_eq_of_arrow_iso
