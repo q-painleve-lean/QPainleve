@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Tensor
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Basic
+public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Tensor.Window
 
 /-! # The common intersection of the integer steps under line twists -/
@@ -13,7 +14,6 @@ public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Tensor.Window
 public noncomputable section
 
 open CategoryTheory MonoidalCategory
-open CategoryTheory.Limits (imageSubobject)
 open scoped CategoryTheory.Obj
 open TauCeti.AlgebraicGeometry
 
