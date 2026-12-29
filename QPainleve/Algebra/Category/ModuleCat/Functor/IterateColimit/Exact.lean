@@ -29,7 +29,8 @@ variable [Abelian C] [F.Additive] [F.PreservesHomology]
 instance : τ.iterateColimit.PreservesHomology := by
   apply Functor.preservesHomology_of_map_exact
   intro S h
-  rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
+  rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact,
+    ShortComplex.map_f, ShortComplex.map_g, iterateColimit_map, iterateColimit_map]
   exact map_exact (τ.app S.X₁).hom (τ.app S.X₂).hom (τ.app S.X₃).hom
     (F.map S.f).hom (congrArg ModuleCat.Hom.hom (τ.naturality S.f))
     (F.map S.g).hom (congrArg ModuleCat.Hom.hom (τ.naturality S.g))
@@ -60,22 +61,6 @@ instance [IsIso τ] (n : ℕ) : IsIso (τ.iterateColimitι n) := by
     rw [← isIso_comp_left_iff τ, comp_iterateColimitι_succ]
     exact ih
 
-/-- The endomorphism inverted by the colimit acts by an isomorphism on it. -/
-instance : IsIso (τ.mapIterateColimit τ τ rfl) := by
-  rw [NatTrans.isIso_iff_isIso_app]
-  intro X
-  rw [ConcreteCategory.isIso_iff_bijective]
-  suffices ((τ.mapIterateColimit τ τ rfl).app X).hom =
-      (linearEquiv (τ.app X).hom).toLinearMap by
-    change Function.Bijective ((τ.mapIterateColimit τ τ rfl).app X).hom
-    rw [this]
-    exact (linearEquiv (τ.app X).hom).bijective
-  apply LinearMap.ext
-  intro z
-  obtain ⟨n, x, rfl⟩ := exists_eq_mk (T := (τ.app X).hom) z
-  rw [mapIterateColimit_app_mk]
-  exact (linearEquiv_mk n x).symm
-
 variable (f : F ⟶ G) (hf : f ≫ σ = τ ≫ f) (X : C)
 
 /-- Inverting the endomorphisms kills precisely the elementwise torsion
@@ -85,6 +70,15 @@ theorem isIso_mapIterateColimit_app_iff :
       (∀ x, (f.app X).hom x = 0 → ∃ k : ℕ, ((τ.app X).hom ^ k) x = 0) ∧
         ∀ y, ∃ k : ℕ, ((σ.app X).hom ^ k) y ∈ LinearMap.range (f.app X).hom := by
   rw [ConcreteCategory.isIso_iff_bijective, mapIterateColimit_app]
-  exact map_bijective_iff_ker _ _ (f.app X).hom (congrArg ModuleCat.Hom.hom (congr_app hf X))
+  have h := congrArg ModuleCat.Hom.hom (congr_app hf X)
+  exact and_congr (map_injective_iff_ker _ _ (f.app X).hom h)
+    (map_surjective_iff _ _ (f.app X).hom h)
+
+/-- A single application kills the kernel and takes every element into the range. -/
+instance : IsIso (τ.mapIterateColimit τ τ rfl) := by
+  rw [NatTrans.isIso_iff_isIso_app]
+  intro X
+  rw [isIso_mapIterateColimit_app_iff]
+  exact ⟨fun x hx ↦ ⟨1, by rwa [pow_one]⟩, fun y ↦ ⟨1, y, by rw [pow_one]⟩⟩
 
 end CategoryTheory.NatTrans

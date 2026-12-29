@@ -33,8 +33,9 @@ variable (f : F ⟶ G) (hf : f ≫ σ = τ ≫ f) {X Y : C} (i : Y ⟶ X)
 theorem mk_mem_range_iterateColimit_map_iff (n : ℕ) (x : F.obj X) :
     (IterateColimit.mk (τ.app X).hom n x : τ.iterateColimit.obj X) ∈
       LinearMap.range (τ.iterateColimit.map i).hom ↔
-      ∃ k : ℕ, ((τ.app X).hom ^ k) x ∈ LinearMap.range (F.map i).hom :=
-  mk_mem_range_map_iff _ _ (F.map i).hom (congrArg ModuleCat.Hom.hom (τ.naturality i)) n x
+      ∃ k : ℕ, ((τ.app X).hom ^ k) x ∈ LinearMap.range (F.map i).hom := by
+  rw [iterateColimit_map]
+  exact mk_mem_range_map_iff _ _ (F.map i).hom (congrArg ModuleCat.Hom.hom (τ.naturality i)) n x
 
 /-- After localization, an inverse image condition means eventual
 containment before localization. Each element may need a different power. -/
@@ -68,7 +69,7 @@ theorem range_iterateColimit_map_eq_comap_iff :
   exact ⟨k + m, by rw [pow_add]; exact hk⟩
 
 theorem mono_iterateColimit_map [Mono (F.map i)] : Mono (τ.iterateColimit.map i) := by
-  rw [ModuleCat.mono_iff_injective]
+  rw [ModuleCat.mono_iff_injective, iterateColimit_map]
   refine map_injective (F.map i).hom (congrArg ModuleCat.Hom.hom (τ.naturality i)) ?_
   intro x y h
   exact ⟨0, (ModuleCat.mono_iff_injective _).mp inferInstance h⟩

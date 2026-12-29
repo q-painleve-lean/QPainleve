@@ -27,18 +27,24 @@ namespace CategoryTheory.NatTrans
 variable {C R : Type*} [Category* C] [Ring R]
     {F G H : C ⥤ ModuleCat.{u} R} (τ : F ⟶ F) (σ : G ⟶ G) (ρ : H ⟶ H)
 
-/-- The functor obtained by inverting a natural endomorphism pointwise.
-Its values reduce to iterate colimits so stage representatives can be used directly. -/
+/-- The arrow on pointwise colimits. Its implementation stays opaque to clients. -/
+def iterateColimitMap {X Y : C} (f : X ⟶ Y) :
+    ModuleCat.of R (IterateColimit (τ.app X).hom) ⟶
+      ModuleCat.of R (IterateColimit (τ.app Y).hom) :=
+  ModuleCat.ofHom (map (τ.app X).hom (τ.app Y).hom (F.map f).hom
+    (congrArg ModuleCat.Hom.hom (τ.naturality f)))
+
+/-- Invert a natural endomorphism pointwise. Only the object representation
+computes directly. Use `iterateColimit_map` for the action on arrows. -/
 @[expose] def iterateColimit : C ⥤ ModuleCat.{u} R where
   obj X := ModuleCat.of R (IterateColimit (τ.app X).hom)
-  map {X Y} f := ModuleCat.ofHom (map (τ.app X).hom (τ.app Y).hom (F.map f).hom
-    (congrArg ModuleCat.Hom.hom (τ.naturality f)))
+  map f := τ.iterateColimitMap f
   map_id X := by
     apply ModuleCat.hom_ext
-    simp only [F.map_id, ModuleCat.hom_ofHom, ModuleCat.hom_id, map_id]
+    simp only [iterateColimitMap, F.map_id, ModuleCat.hom_ofHom, ModuleCat.hom_id, map_id]
   map_comp {X Y Z} f g := by
     apply ModuleCat.hom_ext
-    simp only [F.map_comp, ModuleCat.hom_ofHom, ModuleCat.hom_comp]
+    simp only [iterateColimitMap, F.map_comp, ModuleCat.hom_ofHom, ModuleCat.hom_comp]
     exact IterateColimit.map_comp _ (congrArg ModuleCat.Hom.hom (τ.naturality f))
       _ (congrArg ModuleCat.Hom.hom (τ.naturality g))
 
@@ -48,7 +54,7 @@ theorem iterateColimit_obj (X : C) :
 theorem iterateColimit_map {X Y : C} (f : X ⟶ Y) :
     τ.iterateColimit.map f = ModuleCat.ofHom
       (map (τ.app X).hom (τ.app Y).hom (F.map f).hom
-        (congrArg ModuleCat.Hom.hom (τ.naturality f))) := rfl
+        (congrArg ModuleCat.Hom.hom (τ.naturality f))) := (rfl)
 
 @[simp] theorem iterateColimit_map_mk {X Y : C} (f : X ⟶ Y) (n : ℕ) (x : F.obj X) :
     (τ.iterateColimit.map f).hom (IterateColimit.mk (τ.app X).hom n x) =
@@ -94,7 +100,7 @@ def iterateColimitDesc : τ.iterateColimit ⟶ G where
   app X := ModuleCat.ofHom (IterateColimit.lift (τ.app X).hom (fun n ↦ ((g n).app X).hom)
     (fun n x ↦ ConcreteCategory.congr_hom (congr_app (hg n) X) x))
   naturality X Y f := by
-    dsimp only [iterateColimit]
+    dsimp only [iterateColimit, iterateColimitMap]
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro z
@@ -123,7 +129,7 @@ def mapIterateColimit : τ.iterateColimit ⟶ σ.iterateColimit where
   app X := ModuleCat.ofHom (map (τ.app X).hom (σ.app X).hom (f.app X).hom
     (congrArg ModuleCat.Hom.hom (congr_app hf X)))
   naturality X Y g := by
-    dsimp only [iterateColimit]
+    dsimp only [iterateColimit, iterateColimitMap]
     apply ModuleCat.hom_ext
     ext n x
     simp only [ModuleCat.hom_ofHom, IterateColimit.map_mk, LinearMap.comp_apply, ModuleCat.hom_comp]
@@ -151,11 +157,14 @@ theorem mapIterateColimit_app (X : C) :
 its composites with the structure maps. -/
 theorem iterateColimit_hom_ext {α β : τ.iterateColimit ⟶ G}
     (h : ∀ n : ℕ, τ.iterateColimitι n ≫ α = τ.iterateColimitι n ≫ β) : α = β := by
-  ext X z
-  obtain ⟨n, x, rfl⟩ := exists_eq_mk (T := (τ.app X).hom) z
+  apply NatTrans.ext
+  funext X
+  apply ModuleCat.hom_ext
+  apply IterateColimit.hom_ext
+  intro n
   have he := congr_app (h n) X
   rw [comp_app, comp_app, iterateColimitι_app] at he
-  exact ConcreteCategory.congr_hom he x
+  exact congrArg ModuleCat.Hom.hom he
 
 @[simp] theorem mapIterateColimit_id :
     τ.mapIterateColimit τ (𝟙 F) (by simp) = 𝟙 τ.iterateColimit := by

@@ -95,7 +95,7 @@ theorem map_bijective_iff :
 
 end
 
-variable [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+variable [AddCommGroup M] [Module R M] [AddCommMonoid N] [Module R N]
   (T : Module.End R M) (S : Module.End R N) (f : M →ₗ[R] N) (hf : S ∘ₗ f = f ∘ₗ T)
 
 /-- Injectivity on iterate colimits means that some power of `T` kills each kernel element. -/
@@ -106,14 +106,8 @@ theorem map_injective_iff_ker :
   · intro h x hx
     simpa using h x 0 (hx.trans (map_zero f).symm)
   · intro h x y hxy
-    obtain ⟨k, hk⟩ := h (x - y) (by rw [map_sub, hxy, sub_self])
+    obtain ⟨k, hk⟩ := h (x - y) (by
+      rw [sub_eq_add_neg, map_add, hxy, ← map_add, add_neg_cancel, map_zero])
     exact ⟨k, by rwa [map_sub, sub_eq_zero] at hk⟩
-
-/-- The kernel and range criteria together characterize bijectivity on iterate colimits. -/
-theorem map_bijective_iff_ker :
-    Function.Bijective (map T S f hf) ↔
-      (∀ x, f x = 0 → ∃ k : ℕ, (T ^ k) x = 0) ∧
-        ∀ y, ∃ k : ℕ, (S ^ k) y ∈ LinearMap.range f :=
-  and_congr (map_injective_iff_ker T S f hf) (map_surjective_iff T S f hf)
 
 end Module.End.IterateColimit
