@@ -28,15 +28,11 @@ private noncomputable def grade (i : Fin n)
       G (b i) i.succ ⊓ (⨆ j, G j i.castSucc) ≤ G (b i) i.castSucc) :
     (⨆ j, G j i.succ).Subquotient (⨆ j, G j i.castSucc) ≃ₗ[R]
       (G (b i) i.succ).Subquotient (G (b i) i.castSucc) := by
+  refine QPainleve.iSupGradeEquiv (b i) ((H (b i)).monotone (Fin.castSucc_le_succ i))
+    (fun j hj ↦ (H j).eq_of_rank_eq_zero (i := i) (ite_eq_right (Ne.symm hj))) ?_
   by_cases hz : d i = 0
-  · have h (j : ι) := (H j).eq_of_rank_eq_zero (i := i) (by simp [hz])
-    have hsum : (⨆ j, G j i.succ) = ⨆ j, G j i.castSucc := iSup_congr h
-    have total := Subquotient.subsingleton_iff.mpr hsum.le
-    have active := Subquotient.subsingleton_iff.mpr (h (b i)).le
-    exact LinearEquiv.ofSubsingleton _ _
-  · exact QPainleve.iSupGradeEquiv (b i) ((H (b i)).monotone (Fin.castSucc_le_succ i))
-      (fun j hj ↦ (H j).eq_of_rank_eq_zero (i := i) (ite_eq_right (Ne.symm hj)))
-      (hi hz)
+  · exact inf_le_left.trans ((H (b i)).eq_of_rank_eq_zero (i := i) (by simp [hz])).le
+  · exact hi hz
 
 /-- Assemble the stages by taking sums. Only a step of positive rank
 requires that the active stage meet the preceding sum in its own
