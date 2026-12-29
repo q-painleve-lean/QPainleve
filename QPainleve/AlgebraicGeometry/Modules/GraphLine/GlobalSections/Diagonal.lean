@@ -59,7 +59,7 @@ theorem nonempty_iInfIsoModuleSpecΓ (s : (S) ⟶ X) [s.IsOver (S)]
     (e : K ≅ (singleFunctor X.Modules 0).obj ((pushforward s).obj M)) :
     Nonempty (ModuleCat.of R ↥(I) ≅ (moduleSpecΓFunctor (R := .of R)).obj M) := by
   obtain ⟨a⟩ := h.nonempty_homologyIsoIInf hp
-  obtain ⟨b⟩ := nonempty_homology_derivedGlobalSections_iso_of_pushforward R s M e
+  let b := homologyDerivedGlobalSectionsIsoOfPushforward R s M e
   exact ⟨a.symm ≪≫ b⟩
 
 variable {U V : X.Opens} [HasDerivedCategory.{z} U.toScheme.Modules]

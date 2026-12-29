@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
-import TauCeti.CategoryTheory.Triangulated.HomologyShortExactSequence
+public import TauCeti.CategoryTheory.Triangulated.HomologyShortExactSequence
 
 /-! # The kernel and concentration of the fibre of a single map -/
 
@@ -46,25 +46,44 @@ theorem homologyFiberSingleFunctorMapIsoKernel_hom_ι :
     Iso.app_hom, Category.assoc, kernel.lift_ι, Functor.id_obj]
   exact Triangle.homologyπ_kernel_ι_assoc _ _ hT d _
 
-include hT
+private def homologyIsoCokernelAt (T : Triangle (DerivedCategory C)) (h : T ∈ distTriang _)
+    (i j : ℤ) (hij : i + 1 = j) [hm : Mono (((H 0).shift j).map T.mor₂)] :
+    { e : (H j).obj T.obj₁ ≅ cokernel ((H i).map T.mor₂) //
+      cokernel.π _ ≫ e.inv = (H 0).homologySequenceδ T i j hij } := by
+  obtain rfl : i = j - 1 := by omega
+  refine ⟨T.homologyIsoCokernel (H 0) h j, ?_⟩
+  rw [Triangle.homologyIsoCokernel_inv]
+  exact T.cokernel_π_homologyι (H 0) h j
 
 /-- The next degree of the fibre computes the cokernel of the map. -/
-theorem nonempty_homology_fiber_singleFunctor_map_iso_cokernel :
-    Nonempty ((H (d + 1)).obj U ≅ cokernel u) := by
+def homologyFiberSingleFunctorMapIsoCokernel :
+    (H (d + 1)).obj U ≅ cokernel u := by
   let T := Triangle.mk f ((singleFunctor _ d).map u) δ
   have : Mono (((H 0).shift (d + 1)).map T.mor₂) := mono_of_source_iso_zero _
     (isZero_homologyFunctor_obj_singleFunctor_obj A (show d + 1 ≠ d by omega)).isoZero
-  have hc : (H (d + 1)).obj U ≅ cokernel ((H (d + 1 - 1)).map T.mor₂) :=
-    T.homologyIsoCokernel (H 0) hT (d + 1)
-  rw [add_sub_cancel_right] at hc
   let e := singleFunctorCompHomologyFunctorIso C d
-  exact ⟨hc ≪≫ cokernel.mapIso _ u (e.app A) (e.app B) (e.hom.naturality u)⟩
+  exact (homologyIsoCokernelAt T hT d (d + 1) rfl).val ≪≫
+    cokernel.mapIso _ u (e.app A) (e.app B) (e.hom.naturality u)
+
+/-- The cokernel projection corresponds to the connecting morphism of the fibre triangle. -/
+@[reassoc (attr := simp)]
+theorem π_homologyFiberSingleFunctorMapIsoCokernel_inv :
+    cokernel.π u ≫ (homologyFiberSingleFunctorMapIsoCokernel u d hT).inv =
+      (singleFunctorCompHomologyFunctorIso C d).inv.app B ≫
+        (H 0).homologySequenceδ (Triangle.mk f ((singleFunctor _ d).map u) δ) d (d + 1) rfl := by
+  simp only [homologyFiberSingleFunctorMapIsoCokernel, Iso.trans_inv, cokernel.mapIso_inv,
+    cokernel.π_desc_assoc, Iso.app_inv]
+  rw [Category.assoc]
+  congr 1
+  exact (homologyIsoCokernelAt _ hT d (d + 1) rfl (hm := _)).property
+
+include hT
 
 /-- The fibre is concentrated in the same degree as the arrow precisely for epimorphisms. -/
 theorem isZero_homology_fiber_singleFunctor_map_iff :
     (∀ i, i ≠ d → IsZero ((H i).obj U)) ↔ Epi u := by
   let T := Triangle.mk f ((singleFunctor _ d).map u) δ
-  obtain ⟨i⟩ := nonempty_homology_fiber_singleFunctor_map_iso_cokernel u d hT
+  let i := homologyFiberSingleFunctorMapIsoCokernel u d hT
   constructor
   · intro h
     exact Preadditive.epi_of_cokernel_zero

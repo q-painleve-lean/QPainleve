@@ -78,4 +78,21 @@ def rightDerivedFunctorSingleSelfIso :
       F.toRightDerivedZero.app M ≫
         (F.rightDerivedFunctorSingleHomologyIso n 0 n (add_zero n)).inv.app M := by rfl
 
+/-- In degree zero the single-object comparison has no shift factors. -/
+@[simp↓] theorem rightDerivedFunctorSingleSelfIso_zero_hom_app (M : C) :
+    (F.rightDerivedFunctorSingleSelfIso 0).hom.app M =
+      (F.rightDerivedFunctorHomologyIso 0).hom.app M ≫
+        CategoryTheory.inv (F.toRightDerivedZero.app M) := by
+  rw [rightDerivedFunctorSingleSelfIso_hom_app]
+  congr 1
+  simp only [rightDerivedFunctorSingleHomologyIso_hom_app,
+    Functor.commShiftIso_zero, Functor.CommShift.isoZero_inv_app,
+    SingleFunctors.shiftIso_zero_hom_app, ← Category.assoc]
+  conv_rhs => rw [← Category.id_comp ((F.rightDerivedFunctorHomologyIso 0).hom.app M)]
+  congr 1
+  simp only [Int.cast_ofNat_Int, comp_obj, shiftIso_zero_inv_app, id_obj, map_comp,
+    Category.assoc, cancelIso, Category.comp_id]
+  exact ((homologyFunctor D 0).mapIso ((shiftFunctorZero _ ℤ).app
+    (F.rightDerivedFunctor.obj ((singleFunctor C 0).obj M)))).inv_hom_id
+
 end CategoryTheory.Functor

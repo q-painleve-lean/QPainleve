@@ -44,10 +44,10 @@ theorem existsUnique_closed_section_iff_derivedGraphLineProperty_and_nonempty_is
   · rintro ⟨s, ⟨hs, ⟨e⟩⟩, -⟩
     have : s.section_.IsOver (S) := ⟨by rw [s.id]; simp [specOverSpec_over]⟩
     exact ⟨⟨s, hs, L, ⟨e⟩⟩,
-      nonempty_homology_derivedGlobalSections_iso_of_pushforward R s.section_ L.obj e⟩
+      ⟨homologyDerivedGlobalSectionsIsoOfPushforward R s.section_ L.obj e⟩⟩
   · rintro ⟨⟨s, hs, M, ⟨a⟩⟩, ⟨b⟩⟩
     have : s.section_.IsOver (S) := ⟨by rw [s.id]; simp [specOverSpec_over]⟩
-    obtain ⟨d⟩ := nonempty_homology_derivedGlobalSections_iso_of_pushforward R s.section_ M.obj a
+    let d := homologyDerivedGlobalSectionsIsoOfPushforward R s.section_ M.obj a
     let E := InvertibleSheaf.invertibleModuleEquiv (.of R)
     let i : M ≅ L := E.inverse.preimageIso (ObjectProperty.isoMk _ (d.symm ≪≫ b))
     let e := (SheafOfModules.isInvertible (S)).ι.mapIso i
