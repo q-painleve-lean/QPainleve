@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.PointAmplitude.Bounds
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.FieldPoint
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.PointAmplitude.Minimal
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Derived
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Stalk
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Basic

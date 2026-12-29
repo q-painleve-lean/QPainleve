@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.TStructure.Intermediate.Criterion
+public import QPainleve.CategoryTheory.Triangulated.TStructure.Intermediate.Basic
 public import TauCeti.Algebra.Homology.DerivedCategory.Heart
 public import TauCeti.CategoryTheory.Triangulated.TStructure.TExact
 
