@@ -13,7 +13,7 @@ public section
 
 namespace GaloisConnection
 
-variable {ι L K : Type*} [CompleteLattice L] [SemilatticeInf K]
+variable {ι : Sort*} {L K : Type*} [CompleteLattice L] [SemilatticeInf K]
     {f : L → K} {g : K → L} (h : GaloisConnection f g)
     {A : ι → L} {B : ι → K} {x : L}
 

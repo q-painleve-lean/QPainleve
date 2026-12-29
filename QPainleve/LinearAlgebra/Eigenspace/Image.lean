@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Eigenspace.Independent
-import QPainleve.LinearAlgebra.Submodule.SpanImage
+import QPainleve.LinearAlgebra.Span.Image
 import QPainleve.Order.GaloisConnection
 import QPainleve.Order.SupIndep
 

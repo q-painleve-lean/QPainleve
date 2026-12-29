@@ -12,7 +12,7 @@ public import Mathlib.Order.ModularLattice
 
 public section
 
-variable {ι L K : Type*} [CompleteLattice L] [CompleteLattice K]
+variable {ι : Sort*} {L K : Type*} [CompleteLattice L] [CompleteLattice K]
 
 /-- At one disjoint summand, a componentwise smaller family is recovered
 by intersecting its supremum with that summand. -/

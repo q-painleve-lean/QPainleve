@@ -17,7 +17,7 @@ namespace QPainleve
 
 open Submodule
 
-variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
+variable {R M : Type*} {ι : Sort*} [Ring R] [AddCommGroup M] [Module R M]
     {A B : ι → Submodule R M} (j : ι) (h : A j ≤ B j)
     (he : ∀ i, i ≠ j → B i = A i)
     (hd : B j ⊓ (⨆ i, A i) ≤ A j)
