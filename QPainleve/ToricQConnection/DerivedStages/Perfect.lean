@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Flat
-public import QPainleve.ToricQConnection.DerivedStages.ScalarFlag
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.ScalarFlag
 public import QPainleve.ToricQConnection.DerivedStages.Cuts
 public import TauCeti.Algebra.Homology.DerivedCategory.Linear
 
@@ -66,20 +66,23 @@ theorem hasDiagonalRank_and_isScalarFlag_of_singleDegree
     ∀ i, Submodule.IsScalarFlag (((H).map (T i)).hom.baseChange S)
       (fun j ↦ algebraMap R S (a i j)) (fun j ↦ r i j.val)
       (U i 0) (U i (m i)) (fun j ↦ U i j.val) := by
-  obtain ⟨hflat, hline⟩ := singleDegreeProperty_iff_flatInDegree.mp hΓ
-  obtain ⟨hf, hp, hd⟩ := homologyFiniteProjectiveOfRank_iff.mp hline
-  have := Module.Invertible.of_rankAtStalk_eq_one hd
+  obtain ⟨hflat, hline⟩ :=
+    singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp hΓ
   have hstep (i : ι) (n : ℕ) := ObjectProperty.trW_monotone
     (show singleDegreeProperty R d (r i n) ≤ flatInDegree R d from
-      fun _ h ↦ (singleDegreeProperty_iff_flatInDegree.mp h).1) _ (ht i n)
+      fun _ h ↦
+        (singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp h).1)
+      _ (ht i n)
   have hrk (i : ι) (n : ℕ) := ObjectProperty.trW_monotone
     (show singleDegreeProperty R d (r i n) ≤ homologyFiniteProjectiveOfRank R d (r i n) from
-      fun _ h ↦ (singleDegreeProperty_iff_flatInDegree.mp h).2) _ (ht i n)
-  refine ⟨hasDiagonalRank_of_layers hc e hT hl hflat hstep hr S m
+      fun _ h ↦
+        (singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp h).2)
+      _ (ht i n)
+  refine ⟨hasDiagonalRank_of_layers hc e hT hl hflat hstep hr S hline m
     (fun i j ↦ r i j.val) (fun i j ↦ hrk i j.val), fun i ↦ ?_⟩
   have hinit := (flatInDegree_torus_of_comparison hT hl hflat
     (trW_of_layers hc e hstep 0)).2.1 i
-  refine isScalarFlag_of_layers (hc i) (e i) (hstep i) (hinit.isZero_homology _ (by lia))
+  refine (hc i).isScalarFlag_of_layers (e i) (hstep i) (hinit.isZero_homology _ (by lia))
     ((H).map (T i)).hom
     (a i) (fun j ↦ r i j.val) S (fun j ↦ hrk i j.val) fun j x ↦ ?_
   obtain ⟨b, hb⟩ := hrev i j

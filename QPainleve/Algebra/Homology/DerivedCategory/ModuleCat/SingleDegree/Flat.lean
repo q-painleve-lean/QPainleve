@@ -25,7 +25,7 @@ variable {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
 /-- A perfect object with constant fibre ranks in just one degree
 is flat in that degree and has a finite projective cohomology module
 of the given rank. Conversely these conditions suffice. -/
-theorem singleDegreeProperty_iff_flatInDegree :
+theorem singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank :
     singleDegreeProperty R d r X ↔ flatInDegree R d X ∧
       homologyFiniteProjectiveOfRank R d r X := by
   rw [homologyFiniteProjectiveOfRank_iff, singleDegreeProperty_iff_homology, flatInDegree.iff,

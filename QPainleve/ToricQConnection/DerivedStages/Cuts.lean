@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Stage
 public import QPainleve.ToricQConnection.DerivedStages.Recovery
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Steps
 
@@ -12,7 +13,7 @@ public import QPainleve.Algebra.Module.Filtration.Diagonal.Steps
 # Diagonal ranks at arbitrary finite cuts
 
 After a change of base the simultaneous projection at any finite cut
-is still surjective. Its kernel is finite projective of rank one plus
+is still surjective. Its kernel is finite projective of the global rank plus
 the total rank of the layers between the initial and final cuts.
 The number of stages may differ between rays.
 -/
@@ -45,23 +46,23 @@ local notation "p" i:arg n:arg =>
     (CategoryTheory.Functor.map Q (NatTrans.app (Cocone.ι (c i)) n) ≫ Iso.hom (e i)))
 
 variable (hr : ∀ i, biprod.inr ≫ Δ ≫ biproduct.π (fun _ : ι ↦ W) i = -𝟙 W)
-    [Module.Invertible R ((homologyFunctor (ModuleCat.{v} R) d).obj Γ)]
     (S : Type*) [CommRing S] [Algebra R S]
 
 include hc hT hl hr hΓ ht in
 /-- Each layer contributes its own rank to the intersection. No
 splitting or choice of bases for the layers is needed. -/
-theorem hasDiagonalRank_of_layers (m : ι → ℕ) (r : ∀ i, Fin (m i) → ℕ)
+theorem hasDiagonalRank_of_layers {s : ℕ} (hΓr : homologyFiniteProjectiveOfRank R d s Γ)
+    (m : ι → ℕ) (r : ∀ i, Fin (m i) → ℕ)
     (hL : ∀ i (j : Fin (m i)), (homologyFiniteProjectiveOfRank R d (r i j)).trW
       (Q.map ((D i).map (homOfLE (Nat.le_succ j.val))))) :
     Submodule.HasDiagonalRank (fun i ↦ LinearMap.range ((p i (m i)).baseChange S))
-      (1 + ∑ i, ∑ j, r i j) := by
+      (s + ∑ i, ∑ j, r i j) := by
   refine Submodule.HasDiagonalRank.of_steps
     (P := fun i n ↦ LinearMap.range ((p i n).baseChange S))
-    (hasDiagonalRank_one_of_layers hc e hT hl hΓ ht hr S) m r fun i j ↦ ?_
+    (hasDiagonalRank_initial_of_layers hc e hT hl hΓ ht hr S hΓr) m r fun i j ↦ ?_
   have hinit := (flatInDegree_torus_of_comparison hT hl hΓ
     (trW_of_layers hc e ht 0)).2.1 i
-  exact stageLayer_rank (hc i) (e i) (ht i) (hinit.isZero_homology _ (by lia))
+  exact (hc i).rankAtStalk_stageSubquotient_of_layer (e i) (ht i) (hinit.isZero_homology _ (by lia))
     j.val S (hL i j)
 
 end QPainleve.ToricQConnection

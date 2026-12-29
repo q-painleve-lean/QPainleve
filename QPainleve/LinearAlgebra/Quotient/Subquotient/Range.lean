@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-! # A cokernel as a subquotient of images -/
 
@@ -26,15 +27,15 @@ quotient with the subquotient of the two images. -/
 def rangeSubquotientEquiv :
     Z ≃ₗ[R] (LinearMap.range i).Subquotient (LinearMap.range j) :=
   (he.linearEquivOfSurjective hs).symm.trans <|
-    Submodule.Quotient.equiv _ _ (LinearEquiv.ofInjective i hi) (by
-      change (LinearMap.range f).map i.rangeRestrict =
-        (LinearMap.range j).comap (LinearMap.range i).subtype
-      rw [LinearMap.rangeRestrict, LinearMap.map_codRestrict, ← range_comp, hj])
+    (i.quotientEquivRangeQuotientMap (LinearMap.range f)
+      ((ker_eq_bot.mpr hi).le.trans bot_le)).trans <|
+      Submodule.quotEquivOfEq _ _ (by
+        rw [LinearMap.rangeRestrict, LinearMap.map_codRestrict, ← range_comp, hj])
 
 @[simp] theorem rangeSubquotientEquiv_apply (x : Y) :
     he.rangeSubquotientEquiv hs hi hj (g x) = Submodule.Quotient.mk (i.rangeRestrict x) := by
-  simp [rangeSubquotientEquiv]
-  rfl
+  rw [rangeSubquotientEquiv, LinearEquiv.trans_apply, linearEquivOfSurjective_symm_apply,
+    LinearEquiv.trans_apply, quotientEquivRangeQuotientMap_apply_mk, Submodule.quotEquivOfEq_mk]
 
 @[simp] theorem rangeSubquotientEquiv_symm_mk (x : Y) :
     (he.rangeSubquotientEquiv hs hi hj).symm (Submodule.Quotient.mk (i.rangeRestrict x)) =

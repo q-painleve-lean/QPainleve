@@ -14,7 +14,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 # A derived layer as a flag quotient on the common module
 
 Map the first two terms of a distinguished triangle to a common object.
-If the next cohomology of the first term vanishes, then after taking cohomology and
+If the second map is surjective in the chosen degree, then after taking cohomology and
 extending scalars, the layer identifies with the quotient of their
 images whenever the larger step still embeds in the common module.
 -/
@@ -23,7 +23,9 @@ public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated LinearMap TensorProduct
 
-namespace DerivedCategory
+open DerivedCategory
+
+namespace QPainleve
 
 universe u v w
 
@@ -31,7 +33,7 @@ variable {R : Type u} [CommRing R] {d : ℤ} [HasDerivedCategory.{w} (ModuleCat.
     {X Y Z W : DerivedCategory (ModuleCat.{v} R)}
     {f : X ⟶ Y} {g : Y ⟶ Z} {δ : Z ⟶ X⟦(1 : ℤ)⟧} {i : Y ⟶ W} {j : X ⟶ W}
     (hT : Triangle.mk f g δ ∈ distTriang _)
-    (hz : IsZero ((homologyFunctor _ (d + 1)).obj X)) (hj : f ≫ i = j)
+    (hsur : Function.Surjective ((homologyFunctor _ d).map g).hom) (hj : f ≫ i = j)
     (S : Type*) [Ring S] [Algebra R S]
     (hi : Function.Injective ((((homologyFunctor _ d).map i).hom).baseChange S))
 
@@ -46,9 +48,6 @@ def layerEquiv :
   have he : Function.Exact ((H).map f).hom ((H).map g).hom :=
     (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp
       (HomologySequence.exact₂ _ hT d)
-  have hsur : Function.Surjective ((H).map g).hom :=
-    (ModuleCat.epi_iff_surjective _).mp
-      ((HomologySequence.epi_homologyMap_mor₂_iff _ hT d (d + 1)).mpr (hz.eq_of_tgt _ _))
   have h : Function.Exact (ext f) (ext g) := by
     rw [baseChange_eq_lTensor, baseChange_eq_lTensor]
     exact lTensor_exact S he hsur
@@ -56,14 +55,14 @@ def layerEquiv :
     rw [← baseChange_comp, ← ModuleCat.hom_comp, ← CategoryTheory.Functor.map_comp, hj])
 
 @[simp] theorem layerEquiv_apply (x : S ⊗[R] (H).obj Y) :
-    layerEquiv hT hz hj S hi ((ext g) x) =
+    layerEquiv hT hsur hj S hi ((ext g) x) =
       Submodule.Quotient.mk ((ext i).rangeRestrict x) := by
   unfold layerEquiv
   simp only [Function.Exact.rangeSubquotientEquiv_apply]
 
 @[simp] theorem layerEquiv_symm_mk (x : S ⊗[R] (H).obj Y) :
-    (layerEquiv hT hz hj S hi).symm (Submodule.Quotient.mk ((ext i).rangeRestrict x)) =
+    (layerEquiv hT hsur hj S hi).symm (Submodule.Quotient.mk ((ext i).rangeRestrict x)) =
       (ext g) x := by
-  rw [← layerEquiv_apply hT hz hj S hi, LinearEquiv.symm_apply_apply]
+  rw [← layerEquiv_apply hT hsur hj S hi, LinearEquiv.symm_apply_apply]
 
-end DerivedCategory
+end QPainleve

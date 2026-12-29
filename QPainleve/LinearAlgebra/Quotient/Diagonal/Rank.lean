@@ -8,6 +8,7 @@ module
 public import QPainleve.LinearAlgebra.TensorProduct.Intersection
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 public import QPainleve.RingTheory.Spectrum.Prime.Rank
+import QPainleve.LinearAlgebra.Quotient.Pi
 
 /-! # A surjective diagonal with finite projective kernel -/
 
@@ -42,6 +43,21 @@ namespace HasDiagonalRank
 variable (h : HasDiagonalRank P r)
 
 include h
+
+/-- A change of ambient coordinates preserves the rank of the diagonal. -/
+theorem comap_equiv {N : Type*} [AddCommGroup N] [Module R N] (e : N ≃ₗ[R] M) :
+    HasDiagonalRank (fun i ↦ (P i).comap e.toLinearMap) r := by
+  obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P e
+  have hs := h.surjective.comp e.surjective
+  change Function.Surjective ((LinearMap.pi fun i ↦ (P i).mkQ) ∘ₗ e.toLinearMap) at hs
+  rw [hb] at hs
+  have ht : (⨅ i, (P i).comap e.toLinearMap).map e.toLinearMap = ⨅ i, P i := by
+    rw [← comap_iInf, map_comap_eq_of_surjective e.surjective]
+  let E := (e.ofSubmodules _ _ ht).symm
+  have := h.finite
+  have := h.projective
+  exact ⟨(EquivLike.comp_surjective _ b).mp hs, Module.Finite.equiv E, Projective.of_equiv E,
+    fun x ↦ (congrFun (rankAtStalk_eq_of_equiv E) x).symm.trans (h.rank x)⟩
 
 /-- At one prime the kernel determines the numerical rank uniquely. -/
 theorem unique [Nontrivial R] {s : ℕ} (g : HasDiagonalRank P s) : r = s :=

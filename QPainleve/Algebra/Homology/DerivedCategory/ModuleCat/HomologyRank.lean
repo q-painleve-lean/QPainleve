@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import QPainleve.RingTheory.Spectrum.Prime.Rank
+public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 
 /-! # A finite projective cohomology group of specified rank -/
 

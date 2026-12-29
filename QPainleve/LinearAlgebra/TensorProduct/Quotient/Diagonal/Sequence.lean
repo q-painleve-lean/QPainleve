@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
-public import TauCeti.RingTheory.Pure.Basic
 public import TauCeti.LinearAlgebra.Exact
 
 /-! # Exact presentations of finite intersections after scalar extension -/
@@ -21,33 +20,35 @@ variable {ι R W V : Type*} [CommRing R] [AddCommGroup W] [Module R W]
     [AddCommGroup V] [Module R V] {P : ι → Submodule R W} {f : V →ₗ[R] W}
     (S : Type*) [Ring S] [Algebra R S]
 
+local notation "D" => LinearMap.pi fun i ↦ Submodule.mkQ (P i)
 local notation "Dₛ" => LinearMap.pi fun i ↦ Submodule.mkQ (Submodule.baseChange S (P i))
 
-variable (he : Exact f (LinearMap.pi fun i ↦ (P i).mkQ))
+variable [Finite ι] (he : Exact f (LinearMap.pi fun i ↦ (P i).mkQ))
     (hs : Surjective (LinearMap.pi fun i ↦ (P i).mkQ))
 
 include he in
-/-- Exactness after extension is equivalent to commutation of the
-intersection with scalar extension. -/
-theorem pi_mkQ_baseChange_iff :
-    Exact (f.baseChange S) (Dₛ) ↔ (⨅ i, P i).baseChange S = ⨅ i, (P i).baseChange S := by
-  rw [LinearMap.exact_iff, range_baseChange, ← he.linearMap_ker_eq]
-  simp only [ker_pi, Submodule.ker_mkQ, eq_comm]
-
-variable [Finite ι]
+/-- A flat diagonal cokernel suffices for exactness after arbitrary scalar extension. -/
+theorem pi_mkQ_baseChange_of_flat_cokernel
+    [Module.Flat R ((∀ i, W ⧸ P i) ⧸ LinearMap.range (D))] :
+    Exact (f.baseChange S) (Dₛ) := by
+  rw [← Submodule.piQuotientBaseChange_comp S P, LinearEquiv.postcomp_exact_iff_exact,
+    LinearMap.exact_iff, ker_baseChange_of_flat_quotient_range, he.linearMap_ker_eq,
+    range_baseChange]
 
 include he hs in
-theorem pi_mkQ_baseChange : Exact (f.baseChange S) (Dₛ) :=
-  (he.pi_mkQ_baseChange_iff S).mpr (Submodule.baseChange_iInf_of_surjective_pi_mkQ S P hs)
+/-- A surjective diagonal has zero cokernel, so the presentation stays exact. -/
+theorem pi_mkQ_baseChange : Exact (f.baseChange S) (Dₛ) := by
+  have : Module.Flat R ((∀ i, W ⧸ P i) ⧸ LinearMap.range (D)) := by
+    rw [range_eq_top.mpr hs]
+    infer_instance
+  exact he.pi_mkQ_baseChange_of_flat_cokernel S
 
-variable (hi : f.IsPure)
+variable (hi : Injective (f.baseChange S))
 
-/-- A pure presentation of the recomputed diagonal kernel. -/
+/-- If the presentation map stays injective over `S`, it identifies the recomputed kernel. -/
 def piMkQKerBaseChangeEquiv :
     S ⊗[R] V ≃ₗ[S] ker (Dₛ) :=
-  (he.pi_mkQ_baseChange S hs).linearEquivOfInjective
-    (show Injective (f.baseChange S) from
-      hi.lTensor_injective S)
+  (he.pi_mkQ_baseChange S hs).linearEquivOfInjective hi
 
 @[simp] theorem coe_piMkQKerBaseChangeEquiv (x : S ⊗[R] V) :
     (he.piMkQKerBaseChangeEquiv S hs hi x).val = (f.baseChange S) x := by
