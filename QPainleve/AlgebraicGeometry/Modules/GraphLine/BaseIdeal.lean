@@ -71,12 +71,6 @@ theorem isThickening_support : IsThickening ((M.annihilator finM).subschemeι �
   have := isClosedImmersion_of_comp_eq_id _ σ.section_ σ.id
   exact M.isIso_support_baseChange_of_graph_line f (IsPullback.of_hasPullback f g) σ L e
 
-/-- On a reduced base the closed immersion is already an isomorphism. -/
-theorem isIso_support_of_isReduced [IsReduced S] :
-    IsIso ((M.annihilator finM).subschemeι ≫ f) := by
-  have := h.isThickening_support
-  exact isIso_of_isClosedImmersion_of_surjective _
-
 variable {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
 
 include H
@@ -87,8 +81,7 @@ theorem ker_support_baseChange :
     ((((pullback p).obj M).annihilator (finPull p)).subschemeι ≫ q).ker =
       ((M.annihilator finM).subschemeι ≫ f).ker.comap g := by
   have := h.isThickening_support
-  exact IdealSheafData.ker_eq_comap_of_isPullback _
-    (IdealSheafData.isPullback_subschemeMap_of_eq (h.annihilator_pullback p) H).flip
+  exact ker_support_baseChange_of_annihilator_eq M p f H (h.annihilator_pullback p)
 
 /-- A test family has support isomorphic to its base exactly when its
 structure map kills the base ideal. -/

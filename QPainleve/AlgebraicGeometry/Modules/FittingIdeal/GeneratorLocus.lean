@@ -34,9 +34,8 @@ theorem fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top (n : ℕ) :
 theorem fiberRankLELocus_congr {M N : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
     [N.IsQuasicoherent] [N.IsFiniteType] (e : M ≅ N) (n : ℕ) :
     M.fiberRankLELocus n = N.fiberRankLELocus n := by
-  rw [fiberRankLELocus_def, fiberRankLELocus_def]
-  exact congrArg (fun I : X.IdealSheafData ↦ I.support.compl)
-    (fittingIdeal_congr (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) e n)
+  simpa only [Scheme.Hom.id_preimage] using
+    (M.fiberRankLELocus_eq_preimage n (𝟙 X) ((pullbackId X).app M ≪≫ e)).symm
 
 /-- Outside the support every generator bound holds. -/
 theorem mem_stalkSupport_of_notMem_fiberRankLELocus {x : X} {n : ℕ}

@@ -42,12 +42,10 @@ include e in
 the original annihilator cuts out exactly that subscheme. -/
 theorem comap_annihilator_eq_ker_of_iso_pushforward_line :
     (M.annihilator finM).comap p = i.ker := by
-  have hc : Set.range p ⊆ M.fiberRankLELocus 1 := by
-    rw [← Scheme.Hom.preimage_eq_top_iff_range_subset,
-      ← M.fiberRankLELocus_eq_preimage 1 p e, Scheme.Hom.fiberRankLELocus_pushforward_line_eq_top]
-  exact (annihilator_pullback_of_locally_cyclic M p
-    ((M.range_subset_fiberRankLELocus_iff_fittingIdeal_eq_top p 1).mp hc)).symm.trans
-      (i.annihilator_eq_ker_of_iso_pushforward_line L finN e)
+  refine (annihilator_pullback_of_locally_cyclic M p ?_).symm.trans
+    (i.annihilator_eq_ker_of_iso_pushforward_line L finN e)
+  rw [← fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top, fiberRankLELocus_congr e,
+    Scheme.Hom.fiberRankLELocus_pushforward_line_eq_top]
 
 variable {S T : Scheme.{u}} {p} (f : X ⟶ S) {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
 
