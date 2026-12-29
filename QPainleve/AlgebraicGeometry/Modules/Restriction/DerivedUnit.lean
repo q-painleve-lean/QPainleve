@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Affine.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Section
-import QPainleve.AlgebraicGeometry.Modules.Restriction.Section
+import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Isomorphism
 
 /-! # The restriction unit for an affine open immersion -/
 
@@ -47,27 +46,3 @@ theorem isIso_derivedRestrictAdjunction_unit_app_iff
     (congrArg IsIso ((restrictAdjunction j).unit.naturality f)).to_iff
 
 end AlgebraicGeometry.Scheme.Hom
-
-open TauCeti.AlgebraicGeometry
-
-namespace AlgebraicGeometry.Scheme.Modules
-
-variable {X : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
-  (L : InvertibleSheaf X) (s : Γ(L.obj, ⊤))
-
-local notation "U" => (L.obj.nonvanishingLocus s)
-
-/-- Invertibility of a line bundle section on a quasi-coherent complex identifies
-it with the derived direct image of its restriction to the nonvanishing locus. -/
-theorem isIso_unit_app_of_isIso_derivedTensorWithSection
-    [HasDerivedCategory.{v'} (U).toScheme.Modules]
-    {K : DerivedCategory X.Modules} (hK : DQCoh X K)
-    (hs : IsIso ((derivedTensorWithSection L s).app K)) :
-    IsIso ((U).ι.derivedRestrictAdjunction.unit.app K) := by
-  refine ((U).ι.isIso_derivedRestrictAdjunction_unit_app_iff
-    (DQCoh.restrict _ hK)).mpr fun n ↦ ?_
-  have := DQCoh.mem_iff.mp hK n
-  have := (isIso_derivedTensorWithSection_app_iff L s K).mp hs n
-  exact isIso_restrictAdjunction_unit_app_of_isIso_tensorWithSection _ s
-
-end AlgebraicGeometry.Scheme.Modules

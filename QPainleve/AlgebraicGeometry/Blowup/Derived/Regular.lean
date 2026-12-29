@@ -31,7 +31,7 @@ local notation "EL" => (Scheme.IdealSheafData.IsEffectiveCartier.toInvertibleShe
 /-- On a blowup with a regular center of codimension two, a quasi-coherent
 complex is zero precisely when both its direct image and that of its
 twist by the exceptional ideal are zero. -/
-theorem IsLocallyRegular.isZero_iff_isZero_totalDirectImage_and_twist
+theorem IsLocallyRegular.isZero_iff_isZero_totalDirectImage_blowupToBase_and_twist
     (hI : I.IsLocallyRegular 2) {K : DerivedCategory I.blowup.Modules} (hK : DQCoh I.blowup K) :
     IsZero K ↔ IsZero ((π).totalDirectImage.obj K) ∧
       IsZero ((π).totalDirectImage.obj ((derivedTensorRight EL).obj K)) :=

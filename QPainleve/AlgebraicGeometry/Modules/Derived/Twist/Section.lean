@@ -6,17 +6,16 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Isomorphism
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Tensor.Sections
 public import TauCeti.AlgebraicGeometry.LineBundle.NonvanishingLocus
-public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Basic
 
 /-! # Tensoring a derived object by a line bundle section -/
 
 public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated DerivedCategory
+open CategoryTheory DerivedCategory
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
-open TauCeti.AlgebraicGeometry.Coherent
 open CategoryTheory.MonoidalCategory TauCeti.AlgebraicGeometry
 
 universe u v w
@@ -26,10 +25,6 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X : Scheme.{u}}
 
 variable [HasDerivedCategory.{v} X.Modules] (L : InvertibleSheaf X)
-
-/-- Twisting complexes by a line bundle using the exact tensor functor. -/
-abbrev derivedTensorRight : DerivedCategory X.Modules ⥤ DerivedCategory X.Modules :=
-  (tensorRight L.obj).mapDerivedCategory
 
 /-- The transformation on the derived category induced by a line bundle section. -/
 def derivedTensorWithSection (s : Γ(L.obj, ⊤)) :
@@ -52,16 +47,6 @@ theorem isIso_derivedTensorWithSection_app_iff :
   rw [derivedTensorWithSection_app, isIso_comp_left_iff]
   simpa only [tensorWithSectionNatTrans_app] using
     NatTrans.isIso_mapDerivedCategory_app_iff (tensorWithSectionNatTrans s) K
-
-/-- A line bundle twist preserves quasi-coherence of cohomology in every degree. -/
-theorem _root_.TauCeti.AlgebraicGeometry.Coherent.DQCoh.derivedTensorRight
-    {K : DerivedCategory X.Modules} (hK : DQCoh X K) :
-    DQCoh X ((derivedTensorRight L).obj K) := by
-  rw [DQCoh.mem_iff] at hK ⊢
-  exact (homologyIn_iff (P := Scheme.Modules.isQuasicoherent X) _).mp
-    (homologyIn_mapDerivedCategory_obj (P := Scheme.Modules.isQuasicoherent X)
-      (tensorRight L.obj) (fun M (_ : M.IsQuasicoherent) ↦
-        isQuasicoherent_tensorObj X M L.obj) ((homologyIn_iff K).mpr hK))
 
 /-- The transformation is invertible over any open where the section generates. -/
 theorem isIso_derivedRestrict_map_derivedTensorWithSection_app

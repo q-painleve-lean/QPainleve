@@ -80,7 +80,7 @@ theorem isIso_iff_isIso_totalDirectImage_blowupToBase_and_twist_of_locally_span_
 
 /-- Within the kernel of direct image, pushing forward after the degree-one
 twist alone detects isomorphisms. -/
-theorem isIso_iff_isIso_totalDirectImage_twist_of_isZero_of_locally_span_pair
+theorem isIso_iff_isIso_totalDirectImage_blowupToBase_twist_of_locally_span_pair_of_isZero
     (hI : ∀ x ∈ I.support, ∃ U : X.affineOpens, x ∈ U.val ∧
       ∃ a b : Γ(X, U), Ideal.span {a, b} = I.ideal U)
     {K N : DerivedCategory I.blowup.Modules}

@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Section
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.JointDetection
-import QPainleve.AlgebraicGeometry.Modules.Restriction.DerivedUnit
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Unit
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Excision
 
 /-! # Detecting derived objects by two direct images
 
@@ -66,7 +65,7 @@ theorem isZero_iff_isZero_totalDirectImage_and_twist
   have hs := (f.isIso_totalDirectImage_map_derivedTensorWithSection_iff L s hUV hK).mp
     (h.isIso ht _)
   exact (f.isZero_totalDirectImage_iff_of_isIso_derivedRestrictAdjunction_unit_app (U).ι
-    (isIso_unit_app_of_isIso_derivedTensorWithSection L s hK hs)
+    (isIso_derivedRestrictAdjunction_unit_app_of_isIso_derivedTensorWithSection L s hK hs)
     (DQCoh.restrict _ hK)).mp h
 
 end AlgebraicGeometry.Scheme.Hom

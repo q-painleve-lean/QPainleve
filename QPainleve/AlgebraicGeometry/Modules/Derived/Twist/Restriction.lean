@@ -5,15 +5,14 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Section
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Basic
 
 /-! # Restriction of a derived twist -/
 
 public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated DerivedCategory
+open CategoryTheory DerivedCategory
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
-open TauCeti.AlgebraicGeometry.Coherent
 open CategoryTheory.MonoidalCategory TauCeti.AlgebraicGeometry
 
 universe u v w
