@@ -30,7 +30,7 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Groupoid.{v₂} D]
     (F : C ⥤ D) (T : D ⥤ C ⥤ C)
 
 /-- Apply the family of endofunctors to the fiber over the tensor unit. -/
-def tensorAction : CostructuredArrow F (𝟙_ D) × D ⥤ C :=
+@[expose] def tensorAction : CostructuredArrow F (𝟙_ D) × D ⥤ C :=
   (CostructuredArrow.proj F (𝟙_ D)).prod (𝟭 D) ⋙ Functor.uncurry.obj T.flip
 
 local notation "P" => CostructuredArrow F (𝟙_ D) × D

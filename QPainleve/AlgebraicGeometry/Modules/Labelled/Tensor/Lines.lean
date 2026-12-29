@@ -31,7 +31,7 @@ local notation "𝓛" => Core (InvertibleSheaf Y)
 
 /-- Tensor the labelled module by a varying line, including changes
 of the line by arbitrary isomorphisms. -/
-def tensorLines : 𝓛 ⥤ P.FullSubcategory ⥤ P.FullSubcategory :=
+@[expose] def tensorLines : 𝓛 ⥤ P.FullSubcategory ⥤ P.FullSubcategory :=
   letI := Mod.Labelled.tensorAction (I := I) (G := G) (A := A)
   let T := (SheafOfModules.isInvertible Y).ι.core ⋙
     MonoidalRightAction.curriedAction (Core Y.Modules) (Mod.Labelled I G A)
