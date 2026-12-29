@@ -41,6 +41,14 @@ variable {A M : Type*} [Ring A] [AddCommGroup M] [Module A M] {L N : Submodule A
 
 namespace Subquotient
 
+/-- Pulling both submodules back along any linear map preserves a Noetherian
+subquotient, since the induced map of subquotients is injective. -/
+theorem isNoetherian_comap {L : Type*} [AddCommGroup L] [Module A L]
+    (P Q : Submodule A M) [IsNoetherian A (P.Subquotient Q)] (f : L →ₗ[A] M) :
+    IsNoetherian A ((P.comap f).Subquotient (Q.comap f)) :=
+  isNoetherian_of_injective _ ((map_injective_iff f
+    (p' := P) (q' := Q) le_rfl le_rfl).mpr inf_le_right)
+
 /-- View the class of an element of P modulo Q inside M / Q. -/
 noncomputable def toQuotient (P Q : Submodule A M) : P.Subquotient Q →ₗ[A] M ⧸ Q :=
   mapQ _ _ P.subtype le_rfl
