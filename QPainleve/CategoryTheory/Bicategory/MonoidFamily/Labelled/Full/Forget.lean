@@ -119,6 +119,13 @@ theorem forgetLabelsAndAction_app_toFunctor (Y : LocallyDiscrete B) :
     forgetLabelsOfProperty_app_toFunctor, forget_app_toFunctor]
   rfl
 
+instance faithful_forgetLabelsAndAction_app (X : LocallyDiscrete B) :
+    ((forgetLabelsAndAction.{u,v,w,w'} A P).app X).toFunctor.Faithful := by
+  rw [forgetLabelsAndAction_app_toFunctor,
+    ← forgetLabelsOfProperty_app_toFunctor.{max u v,v,w,w'} A P X]
+  exact @Functor.Faithful.comp _ _ _ _ _ _ _ _
+    (faithful_forgetLabelsOfProperty_app.{max u v,v,w,w'} A P X) Mod.forget_faithful
+
 @[simp] theorem forgetLabelsAndAction_obj (M : P.Obj Y) :
     ((forgetLabelsAndAction.{u,v,w,w'} A P).app Y).toFunctor.obj M = M.obj.W.X :=
   Functor.congr_obj (forgetLabelsAndAction_app_toFunctor.{u,v,w,w'} A P Y) M
