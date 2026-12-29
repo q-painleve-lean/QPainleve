@@ -30,43 +30,66 @@ namespace TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag
 variable {X Y : Scheme.{u}} {n m : ℕ} {T : BlowupTower X n Y}
     {σ : Fin (m + 1) ↪o Fin n} {E : Fin (m + 1) → Y.IdealSheafData}
     (h : T.IsExceptionalFlag σ E) (k : Type u) [Field k]
-    [X.Over (Spec (.of k))] [Y.Over (Spec (.of k))]
+    [Y.Over (Spec (.of k))]
+
+local notation "D " l:arg => residualFactors E l
+
+private theorem projective_of_le {I J : Y.IdealSheafData} [I.subscheme.IsProjectiveOver k]
+    (hIJ : I ≤ J) : J.subscheme.IsProjectiveOver k := by
+  have : (inclusion hIJ).IsOver (Spec (.of k)) := by
+    constructor
+    change inclusion hIJ ≫ I.subschemeι ≫ (Y ↘ Spec (.of k)) = J.subschemeι ≫ _
+    rw [inclusion_subschemeι_assoc]
+  exact Scheme.IsProjectiveOver.of_isClosedImmersion k (inclusion hIJ)
+
+include h in
+private theorem projective_total [(E 0).subscheme.IsProjectiveOver k] (l : Fin (m + 1)) :
+    (E l).subscheme.IsProjectiveOver k :=
+  projective_of_le k (h.mono (Fin.zero_le l))
+
+private theorem projective_residual (l : Fin (m + 1)) [(E l).subscheme.IsProjectiveOver k] :
+    (D l).subscheme.IsProjectiveOver k := by
+  apply projective_of_le k (I := E l)
+  induction l using Fin.lastCases with
+  | last => rw [residualFactors_last]
+  | cast j => rw [residualFactors_castSucc]; exact le_colon _ _
+
+variable [X.Over (Spec (.of k))]
     [T.toBase.IsOver (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
     (ht : IsRegularPointTower X T)
     (hd : topologicalKrullDim Y ≤ 2)
 
-local notation "D " l:arg => residualFactors E l
 local notation "δ " l:arg => (IsRegularPointTower.centreResidueDegree k ht (σ l) : ℤ)
 
 include h hd ht
 
-variable [hE : ∀ l, (E l).subscheme.IsProjectiveOver k]
-    [hResidual : ∀ l, (residualFactors E l).subscheme.IsProjectiveOver k]
-
-omit hE in
 /-- The arithmetic Euler characteristic of each residual divisor. -/
-theorem eulerCharBelow_residual_one (l : Fin (m + 1)) :
+theorem eulerCharBelow_residual_one (l : Fin (m + 1)) [hP : (D l).subscheme.IsProjectiveOver k] :
     eulerCharBelow k (X := (D l).subscheme) 1 2 = δ l := by
   have hD := isEffectiveCartier_residualFactors h.cartier h.mono
   have hdim : topologicalKrullDim (D l).subscheme < 2 :=
     ((hD l).topologicalKrullDim_subscheme_le (d := 1) hd).trans_lt (by norm_num)
+  revert hP
   induction l using Fin.lastCases with
   | last =>
-    simpa using ht.eulerCharBelow_pullback_of_exceptionalClass k (hD _) hdim
+    intro hP
+    simpa using ht.eulerCharBelow_pullback_of_exceptionalClass k (hD (Fin.last m)) hdim
       h.class_residual_last 0
   | cast j =>
-    simpa using ht.eulerCharBelow_pullback_of_exceptionalClass_div k (hD _) hdim
+    intro hP
+    simpa using ht.eulerCharBelow_pullback_of_exceptionalClass_div k (hD j.castSucc) hdim
       (σ.strictMono j.castSucc_lt_succ).ne (h.class_residual_castSucc j) 0
 
-omit hE in
 /-- The arithmetic correction to the degree of any line on a residual
 factor is the residue degree of the selected center. -/
 theorem eulerCharBelow_residual_eq_intersectionNumber_add (L : LineBundleClass Y)
-    (l : Fin (m + 1)) :
+    (l : Fin (m + 1)) [(D l).subscheme.IsProjectiveOver k] :
     eulerCharBelow k (pullback (D l).subschemeι L) 2 =
       intersectionNumber k (D l).subschemeι L + δ l := by
   rw [intersectionNumber_def, eulerDegree_eq_eulerCharBelow_sub,
     h.eulerCharBelow_residual_one k ht hd l, sub_add_cancel]
+
+variable [h₀ : (E 0).subscheme.IsProjectiveOver k]
 
 /-- At each step the Euler characteristic of the earlier total transform
 is the sum for its two factors minus the residue degree of the later center. -/
@@ -75,6 +98,8 @@ theorem eulerCharBelow_total_castSucc (L : LineBundleClass Y) (j : Fin m) :
       eulerCharBelow k (pullback (D j.castSucc).subschemeι L) 2 +
       eulerCharBelow k (pullback (E j.succ).subschemeι L) 2 - δ j.succ := by
   have hD := isEffectiveCartier_residualFactors h.cartier h.mono
+  have hE := h.projective_total k
+  have hR := projective_residual (E := E) k j.castSucc
   have hdim (I : Y.IdealSheafData) (hi : I.IsEffectiveCartier) :
       topologicalKrullDim I.subscheme ≤ 1 :=
     hi.topologicalKrullDim_subscheme_le (d := 1) hd
@@ -108,11 +133,12 @@ theorem eulerCharBelow_total_eq_sum (L : LineBundleClass Y) (l : Fin (m + 1)) :
     rw [h.eulerCharBelow_total_castSucc k ht hd L j, ih, Fin.sum_Ici_castSucc]
     abel
 
-omit hResidual in
+omit h₀ in
 /-- On a selected total transform, the tail twist converts Euler
 characteristic into the untwisted intersection with its class. -/
 theorem eulerCharBelow_total_mul_exceptionalTail (L : LineBundleClass Y)
-    {i : Fin n} (j : Fin (m + 1)) (hi : i ≤ σ j) :
+    {i : Fin n} (j : Fin (m + 1)) [(E j).subscheme.IsProjectiveOver k]
+    (hi : i ≤ σ j) :
     eulerCharBelow k (pullback (E j).subschemeι (L * T.exceptionalTail i)) 2 =
       Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j)) := by
   exact ht.eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber k
@@ -126,6 +152,8 @@ theorem intersectionNumber_residual_castSucc_mul_exceptionalTail (L : LineBundle
     intersectionNumber k (D j.castSucc).subschemeι (L * T.exceptionalTail i) =
       (Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.castSucc)) - δ j.castSucc) -
       (Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.succ)) - δ j.succ) := by
+  have hE := h.projective_total k
+  have hR := projective_residual (E := E) k j.castSucc
   have hs := h.eulerCharBelow_total_castSucc k ht hd (L * T.exceptionalTail i) j
   rw [h.eulerCharBelow_total_mul_exceptionalTail k ht hd L _ hi,
     h.eulerCharBelow_total_mul_exceptionalTail k ht hd L _
@@ -140,6 +168,8 @@ theorem intersectionNumber_residual_last_mul_exceptionalTail (L : LineBundleClas
     intersectionNumber k (D (Fin.last m)).subschemeι (L * T.exceptionalTail i) =
       Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ (Fin.last m))) -
         δ (Fin.last m) := by
+  have hE := h.projective_total k (Fin.last m)
+  have hR := projective_residual (E := E) k (Fin.last m)
   rw [eq_sub_iff_add_eq, ← h.eulerCharBelow_residual_eq_intersectionNumber_add k ht hd,
     residualFactors_last, h.eulerCharBelow_total_mul_exceptionalTail k ht hd L _ hi]
 
