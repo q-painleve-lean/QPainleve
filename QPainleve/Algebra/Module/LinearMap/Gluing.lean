@@ -108,14 +108,23 @@ theorem isNoetherian_of_gluingDifference [IsNoetherian R (ker (gluingDifference 
 variable {K : Type*} [DivisionRing K] [Module K W] [∀ i, Module K (M i)]
     (q : ∀ i, M i →ₗ[K] W)
 
+/-- With finite-dimensional common module and global sections, the common
+value contributes its dimension once, and each map contributes its index. -/
+theorem index_gluingDifference [Fintype ι] [Module.Finite K W]
+    [Module.Finite K (ker (gluingDifference q))] :
+    (gluingDifference q).index = finrank K W + ∑ i, (q i).index := by
+  have : ∀ i, IsNoetherian K (M i) := fun i ↦ isNoetherian_of_gluingDifference q i
+  simp only [index_eq_of_finiteDimensional, finrank_prod, finrank_pi_fintype,
+    Nat.cast_add, Nat.cast_sum, Finset.sum_sub_distrib, add_sub_assoc]
+
 /-- If the common module vanishes, the Euler characteristic is the sum of
 the dimensions of the local modules. -/
 theorem index_gluingDifference_of_subsingleton [Fintype ι] [Subsingleton W]
     [Module.Finite K (ker (gluingDifference q))] :
     (gluingDifference q).index = ∑ i, (finrank K (M i) : ℤ) := by
   have : ∀ i, IsNoetherian K (M i) := fun i ↦ isNoetherian_of_gluingDifference q i
-  rw [index_eq_of_finiteDimensional, finrank_prod, finrank_pi_fintype]
-  simp [finrank_zero_of_subsingleton]
+  rw [index_gluingDifference]
+  simp [index_eq_of_finiteDimensional, finrank_zero_of_subsingleton]
 
 /-- For vanishing common module, zero Euler characteristic forces all local
 modules to vanish, including for an empty family. -/

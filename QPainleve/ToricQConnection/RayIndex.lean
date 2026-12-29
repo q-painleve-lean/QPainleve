@@ -175,18 +175,66 @@ theorem forall_multiplicity_eq_zero_iff_finite :
   have : IsArtinian R W := isArtinian_of_tower K inferInstance
   exact IsLocalizedModule.Away.surjective_of_isArtinian_range D.restriction D.parameter
 
-/-- For positive weights, the weighted sum detects vanishing of the torus module
-when it admits two injective generators commuting up to a twist of infinite order. -/
-theorem sum_mul_multiplicity_eq_zero_iff_subsingleton [Fintype ι] (h : ι → ℤ) (hh : ∀ i, 0 < h i)
-    {q : K} {B U : End K W} (hq : ¬ IsOfFinOrder q)
-    (hb : Injective B) (hu : Injective U) (hc : ∀ x, B (U x) = q • U (B x)) :
-    ∑ i, h i * (A i).multiplicity = 0 ↔ Subsingleton W := by
+variable [Fintype ι] (h : ι → ℤ) (hh : ∀ i, 0 < h i)
+
+include hh
+
+/-- With positive weights, degree zero detects finite-dimensional torus
+modules even when the twist has finite order. -/
+theorem sum_mul_multiplicity_eq_zero_iff_finite :
+    ∑ i, h i * (A i).multiplicity = 0 ↔ Module.Finite K W := by
   rw [Finset.sum_eq_zero_iff_of_nonneg
     (fun i _ ↦ mul_nonneg (hh i).le (multiplicity_nonneg_and_eq_zero_iff A i (hf i)).1)]
   simp only [Finset.mem_univ, forall_const, mul_eq_zero, fun i ↦ (hh i).ne', false_or,
     forall_multiplicity_eq_zero_iff_finite A hf]
+
+/-- For positive weights, the weighted sum detects vanishing of the torus module
+when it admits two injective generators commuting up to a twist of infinite order. -/
+theorem sum_mul_multiplicity_eq_zero_iff_subsingleton
+    {q : K} {B U : End K W} (hq : ¬ IsOfFinOrder q)
+    (hb : Injective B) (hu : Injective U) (hc : ∀ x, B (U x) = q • U (B x)) :
+    ∑ i, h i * (A i).multiplicity = 0 ↔ Subsingleton W := by
+  rw [sum_mul_multiplicity_eq_zero_iff_finite A hf h hh]
   exact ⟨fun _ ↦ subsingleton_of_twisted_commute_of_injective hq hb hu hc,
     fun _ ↦ inferInstance⟩
+
+/-- In degree zero the Euler characteristic counts the common value and
+the independent choices of lifts at the base vertices. In particular
+finite-dimensional torus summands are counted even at a root of unity. -/
+theorem index_gluingDifference_of_sum_mul_multiplicity_eq_zero
+    (hr : ∑ i, h i * (A i).multiplicity = 0) :
+    (gluingDifference (fun i ↦ (A i).toTorus)).index =
+      finrank K W + ∑ i, (finrank K (ker (A i).toTorus) : ℤ) := by
+  have := (sum_mul_multiplicity_eq_zero_iff_finite A hf h hh).mp hr
+  have ha := (forall_multiplicity_eq_zero_iff_finite A hf).mpr this
+  rw [index_gluingDifference]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ ↦
+    index_of_surjective ((multiplicity_nonneg_and_eq_zero_iff A i (hf i)).2.mp (ha i))
+
+/-- The nonpositive Euler characteristic test in degree zero: both the
+torus module and every base vertex must vanish. This works for the empty
+family and requires no quantum commutation law. -/
+theorem index_gluingDifference_nonpos_iff_of_sum_mul_multiplicity_eq_zero
+    (hr : ∑ i, h i * (A i).multiplicity = 0) :
+    (gluingDifference (fun i ↦ (A i).toTorus)).index ≤ 0 ↔
+      Subsingleton W ∧ ∀ i, Subsingleton ((A i).vertex 0) := by
+  constructor
+  · intro hχ
+    have := (sum_mul_multiplicity_eq_zero_iff_finite A hf h hh).mp hr
+    have hw : Subsingleton W := by
+      rw [index_gluingDifference_of_sum_mul_multiplicity_eq_zero A hf h hh hr] at hχ
+      have hsum : 0 ≤ ∑ i, (finrank K (ker (A i).toTorus) : ℤ) :=
+        Finset.sum_nonneg fun _ _ ↦ Int.natCast_nonneg _
+      exact (finrank_zero_iff (R := K)).mp (by omega)
+    refine ⟨hw, (index_gluingDifference_eq_zero_iff_of_subsingleton
+      (fun i ↦ (A i).toTorus)).mp ?_⟩
+    refine hχ.antisymm ?_
+    rw [index_gluingDifference_of_subsingleton]
+    exact Finset.sum_nonneg fun _ _ ↦ Int.natCast_nonneg _
+  · rintro ⟨hw, hv⟩
+    exact ((index_gluingDifference_eq_zero_iff_of_subsingleton
+      (fun i ↦ (A i).toTorus)).mpr hv).le
 
 end LocalizedRay
 
