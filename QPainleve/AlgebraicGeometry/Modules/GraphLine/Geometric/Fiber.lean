@@ -36,6 +36,14 @@ theorem hasGeometricGraphLines_iff : M.HasGeometricGraphLines f ↔
       Nonempty ((pullback (Limits.pullback.fst f g)).obj M ≅
         (pushforward σ.section_).obj L.obj) := Iff.rfl
 
+/-- Isomorphic families have the same graph lines on geometric fibres. -/
+theorem HasGeometricGraphLines.of_iso {M N : X.Modules} {f : X ⟶ S}
+    (h : M.HasGeometricGraphLines f) (e : M ≅ N) : N.HasGeometricGraphLines f := by
+  apply (N.hasGeometricGraphLines_iff f).mpr
+  intro K _ _ g
+  obtain ⟨σ, L, ⟨a⟩⟩ := (M.hasGeometricGraphLines_iff f).mp h K g
+  exact ⟨σ, L, ⟨(pullback (Limits.pullback.fst f g)).mapIso e.symm ≪≫ a⟩⟩
+
 /-- The geometric graph-line condition is preserved by arbitrary base change. -/
 theorem HasGeometricGraphLines.of_isPullback {X S Y T : Scheme.{u}} {M : X.Modules}
     {f : X ⟶ S} {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S}

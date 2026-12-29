@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.Finite
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Pushforward
-import TauCeti.AlgebraicGeometry.VectorBundle.FittingIdeal
+import QPainleve.AlgebraicGeometry.VectorBundle.Rank.FittingIdeal
 
 /-! # Local generator bounds under closed immersions -/
 
@@ -43,8 +43,9 @@ at points of the ambient scheme outside its image. -/
 @[simp high] theorem fiberRankLELocus_pushforward_line_eq_top (i : X ⟶ Y) [IsClosedImmersion i]
     (L : InvertibleSheaf X) : ((pushforward i).obj L.obj).fiberRankLELocus 1 = ⊤ := by
   rw [fiberRankLELocus_pushforward_eq_top_iff, fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top]
-  let E := (InvertibleSheaf.toFiniteLocallyFree X).obj L
-  have h := (FiniteLocallyFreeSheaf.isInvertible_iff_forall_rank_eq_one E).mp L.property
-  exact (E.fittingIdeal_eq_top_iff _).mpr fun x ↦ (h x).le
+  have h : isVectorBundleOfRank X 1 L.obj := by
+    rw [isVectorBundleOfRank_one]
+    exact L.property
+  exact ((isVectorBundleOfRank_iff_fittingIdeal _ _ 1).mp h).1
 
 end AlgebraicGeometry.Scheme.Hom
