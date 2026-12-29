@@ -41,6 +41,28 @@ structure IsIntermediate (v t : TStructure C) (n : ℤ) : Prop where
   /-- The lower bound on the coaisle. -/
   ge : v.ge 0 ≤ t.ge (n - 1)
 
+/-- The intermediate condition is equivalent to the two inclusions of aisles. -/
+theorem isIntermediate_iff (v t : TStructure C) (n : ℤ) :
+    v.IsIntermediate t n ↔ t.le (n - 1) ≤ v.le 0 ∧ v.le 0 ≤ t.le n := by
+  constructor
+  · intro h
+    refine ⟨fun X hX ↦ ?_, h.le⟩
+    have : t.IsLE X (n - 1) := ⟨hX⟩
+    refine (v.le_iff_isLE _ _).2 ((v.isLE_iff_orthogonal 0 1 rfl _).2 fun Y f hY ↦ ?_)
+    have := v.isGE_shift Y 1 1 0
+    have : t.IsGE (Y⟦(1 : ℤ)⟧) (n - 1) := ⟨h.ge _ (v.ge_of_isGE _ _)⟩
+    have := t.isGE_of_shift Y n 1 (n - 1)
+    exact t.zero f (n - 1) n
+  · rintro ⟨hl, hu⟩
+    refine ⟨hu, fun X hX ↦ ?_⟩
+    have : v.IsGE X 0 := ⟨hX⟩
+    refine (t.ge_iff_isGE _ _).2 ((t.isGE_iff_orthogonal (n - 2) _ (by lia) _).2
+      fun Y f hY ↦ ?_)
+    have := t.isLE_shift Y (n - 2) (-1) (n - 1)
+    have : v.IsLE (Y⟦(-1 : ℤ)⟧) 0 := ⟨hl _ (t.le_of_isLE _ _)⟩
+    have := v.isLE_of_shift Y (-1) (-1) 0
+    exact v.zero f (-1) 0
+
 namespace IsIntermediate
 
 variable {v t : TStructure C} {n : ℤ} (h : v.IsIntermediate t n)
@@ -78,12 +100,8 @@ theorem symm : t.IsIntermediate v (1 - n) where
     have := t.isLE_of_shift Y (-1) (-n - 1) n
     exact t.zero f (-1) 0
 
-private theorem isLE_truncLT (X : C) : v.IsLE ((t.truncLT n).obj X) 0 := by
-  let Y := (t.truncLT n).obj X
-  have : t.IsLE Y (n - 1) := t.isLE_truncLT_obj X n (n - 1)
-  have := t.isLE_shift Y (n - 1) (n - 1) 0
-  have : v.IsLE (Y⟦n - 1⟧) (1 - n) := ⟨h.symm.le _ (t.le_of_isLE _ _)⟩
-  exact v.isLE_of_shift Y 0 (n - 1) (1 - n)
+private theorem isLE_truncLT (X : C) : v.IsLE ((t.truncLT n).obj X) 0 :=
+  ⟨((isIntermediate_iff v t n).1 h).1 _ (t.le_of_isLE ((t.truncLT n).obj X) (n - 1))⟩
 
 private theorem isGE_truncGE (X : C) : v.IsGE ((t.truncGE n).obj X) 0 := by
   let Y := (t.truncGE n).obj X
@@ -106,10 +124,29 @@ theorem mem_heart_truncGE {X : C} (hX : v.heart X) : v.heart ((t.truncGE n).obj 
   simpa using v.isLE₂ _ (rot_of_distTriang _ (t.triangleLTGE_distinguished n X)) 0
     ((v.mem_heart_iff _).1 hX).1 (by dsimp; exact v.isLE_of_le _ (-1) 0)
 
+/-- Membership in the intermediate heart is detected by the two ordinary cohomology
+objects placed in their original degrees, together with the two ordinary bounds.
+The bounds are essential in the absence of a nondegeneracy assumption. -/
+theorem mem_heart_iff (X : C) :
+    v.heart X ↔ t.IsGE X (n - 1) ∧ t.IsLE X n ∧
+      v.heart (((t.homologyZero.shift (n - 1)).obj X).obj⟦1 - n⟧) ∧
+      v.heart (((t.homologyZero.shift n).obj X).obj⟦-n⟧) := by
+  constructor
+  · intro hX
+    have h₁ : t.IsGE X (n - 1) := ⟨h.ge X hX.2⟩
+    have h₂ : t.IsLE X n := ⟨h.le X hX.1⟩
+    exact ⟨h₁, h₂,
+      v.heart.prop_of_iso (t.truncLTIsoShiftHomologyZero X n) (h.mem_heart_truncLT hX),
+      v.heart.prop_of_iso (t.truncGEIsoShiftHomologyZero X n) (h.mem_heart_truncGE hX)⟩
+  · rintro ⟨_, _, h₁, h₂⟩
+    simpa using v.heart.ext_of_isTriangulatedClosed₂ _ (t.triangleLTGE_distinguished n X)
+      (by dsimp; exact v.heart.prop_of_iso (t.truncLTIsoShiftHomologyZero X n).symm h₁)
+      (by dsimp; exact v.heart.prop_of_iso (t.truncGEIsoShiftHomologyZero X n).symm h₂)
+
 /-- The two truncation maps as a functorial short complex in the intermediate heart. -/
-@[simps! obj_X₁_obj obj_X₂ obj_X₃_obj obj_f_hom obj_g_hom,
-  simps! (isSimp := false) map_τ₁_hom map_τ₂ map_τ₃_hom]
-noncomputable abbrev truncation :
+@[expose, simps! obj_X₁_obj obj_X₂ obj_X₃_obj obj_f_hom obj_g_hom
+    map_τ₁_hom map_τ₂ map_τ₃_hom]
+noncomputable def truncation :
     v.heart.FullSubcategory ⥤ ShortComplex v.heart.FullSubcategory where
   obj X := ShortComplex.mk
     (ObjectProperty.homMk ((t.truncLTι n).app X.obj) :
@@ -124,6 +161,34 @@ noncomputable abbrev truncation :
     (v.heart.hom_ext ((t.truncGEπ n).naturality f.hom))
   map_id X := by ext <;> simp
   map_comp f g := by ext <;> simp
+
+/-- The first term of truncation is naturally the lower cohomology placed in degree
+`n - 1`, inside the intermediate heart. -/
+noncomputable def truncationπ₁Iso :
+    h.truncation ⋙ ShortComplex.π₁ ≅
+      v.heart.lift (v.heart.ι ⋙ t.homologyZero.shift (n - 1) ⋙ t.heart.ι ⋙ shiftFunctor C (1 - n))
+        (fun X ↦ ((h.mem_heart_iff _).1 X.property).2.2.1) :=
+  NatIso.ofComponents (fun X ↦ by
+    have : t.IsGE X.obj (n - 1) := ⟨h.ge _ X.property.2⟩
+    exact v.heart.isoMk (t.truncLTIsoShiftHomologyZero X.obj n)) (by
+      intro X Y f
+      have : t.IsGE X.obj (n - 1) := ⟨h.ge _ X.property.2⟩
+      have : t.IsGE Y.obj (n - 1) := ⟨h.ge _ Y.property.2⟩
+      exact v.heart.hom_ext (t.truncLTIsoShiftHomologyZero_hom_naturality f.hom n))
+
+/-- The last term of truncation is naturally the upper cohomology placed in degree
+`n`, inside the intermediate heart. -/
+noncomputable def truncationπ₃Iso :
+    h.truncation ⋙ ShortComplex.π₃ ≅
+      v.heart.lift (v.heart.ι ⋙ t.homologyZero.shift n ⋙ t.heart.ι ⋙ shiftFunctor C (-n))
+        (fun X ↦ ((h.mem_heart_iff _).1 X.property).2.2.2) :=
+  NatIso.ofComponents (fun X ↦ by
+    have : t.IsLE X.obj n := ⟨h.le _ X.property.1⟩
+    exact v.heart.isoMk (t.truncGEIsoShiftHomologyZero X.obj n)) (by
+      intro X Y f
+      have : t.IsLE X.obj n := ⟨h.le _ X.property.1⟩
+      have : t.IsLE Y.obj n := ⟨h.le _ Y.property.1⟩
+      exact v.heart.hom_ext (t.truncGEIsoShiftHomologyZero_hom_naturality f.hom n))
 
 /-- The ordinary truncation triangle gives a short exact sequence in the intermediate heart. -/
 theorem shortExact_truncation [IsTriangulated C] (X : v.heart.FullSubcategory) :
@@ -153,7 +218,7 @@ theorem isGE_of_mono {X Y : v.heart.FullSubcategory}
     (i : X ⟶ Y) [Mono i] [t.IsGE Y.obj n] : t.IsGE X.obj n := by
   have := t.isLE_truncLT_obj X.obj n (n - 1)
   have hz : (h.truncation.obj X).f = 0 := by
-    rw [← cancel_mono i, zero_comp]
+    erw [← cancel_mono i, zero_comp]
     exact v.heart.hom_ext (t.zero ((t.truncLTι n).app X.obj ≫ i.hom) (n - 1) n)
   rw [t.isGE_iff_isZero_truncLT_obj, IsZero.iff_id_eq_zero]
   apply t.to_truncLT_obj_ext
@@ -165,7 +230,7 @@ degree is concentrated in the same degree. -/
 theorem isLE_of_epi {X Y : v.heart.FullSubcategory}
     (p : X ⟶ Y) [Epi p] [t.IsLE X.obj (n - 1)] : t.IsLE Y.obj (n - 1) := by
   have hz : (h.truncation.obj Y).g = 0 := by
-    rw [← cancel_epi p, comp_zero]
+    erw [← cancel_epi p, comp_zero]
     exact v.heart.hom_ext (t.zero (p.hom ≫ (t.truncGEπ n).app Y.obj) (n - 1) n)
   rw [t.isLE_iff_isZero_truncGE_obj (n - 1) n (by lia), IsZero.iff_id_eq_zero]
   apply t.from_truncGE_obj_ext
@@ -175,26 +240,6 @@ theorem isLE_of_epi {X Y : v.heart.FullSubcategory}
 end IsIntermediate
 
 variable [IsTriangulated C]
-
-/-- Membership in the intermediate heart is detected by the two ordinary cohomology
-objects placed in their original degrees, together with the two ordinary bounds.
-The bounds are essential in the absence of a nondegeneracy assumption. -/
-theorem IsIntermediate.mem_heart_iff {v t : TStructure C} {n : ℤ}
-    (h : v.IsIntermediate t n) (X : C) :
-    v.heart X ↔ t.IsGE X (n - 1) ∧ t.IsLE X n ∧
-      v.heart (((t.homologyZero.shift (n - 1)).obj X).obj⟦1 - n⟧) ∧
-      v.heart (((t.homologyZero.shift n).obj X).obj⟦-n⟧) := by
-  constructor
-  · intro hX
-    have h₁ : t.IsGE X (n - 1) := ⟨h.ge X hX.2⟩
-    have h₂ : t.IsLE X n := ⟨h.le X hX.1⟩
-    exact ⟨h₁, h₂,
-      v.heart.prop_of_iso (t.truncLTIsoShiftHomologyZero X n) (h.mem_heart_truncLT hX),
-      v.heart.prop_of_iso (t.truncGEIsoShiftHomologyZero X n) (h.mem_heart_truncGE hX)⟩
-  · rintro ⟨_, _, h₁, h₂⟩
-    simpa using v.heart.ext_of_isTriangulatedClosed₂ _ (t.triangleLTGE_distinguished n X)
-      (by dsimp; exact v.heart.prop_of_iso (t.truncLTIsoShiftHomologyZero X n).symm h₁)
-      (by dsimp; exact v.heart.prop_of_iso (t.truncGEIsoShiftHomologyZero X n).symm h₂)
 
 /-- When the intermediate heart has degrees `-1, 0`, the ordinary heart has a
 torsion pair consisting of the objects belonging to the intermediate heart

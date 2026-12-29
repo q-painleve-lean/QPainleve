@@ -60,23 +60,42 @@ theorem shiftIsoHomologyZeroShift_hom_naturality {X Y : C} (f : X ⟶ Y) (i : �
   exact congrArg (t.toHomologyZero (X⟦i⟧) ≫ ·)
     (congrArg (fun k ↦ k.hom) (t.homologyZero.isoShift_hom_naturality i f))
 
-variable [IsTriangulated C]
-
 /-- The map from the lower truncation induces an isomorphism in degrees below the cut. -/
 theorem isIso_homologyZero_shift_map_truncLTι (X : C) (i n : ℤ) (hi : i < n) :
     IsIso ((t.homologyZero.shift i).map ((t.truncLTι n).app X)) := by
   rw [← NatIso.isIso_map_iff (t.homologyZero.isoShift i), Functor.comp_map]
-  let := TauCeti.shiftFunctorCommShift C i
-  have := TauCeti.isTriangulated_shiftFunctor C i
-  have hT := (shiftFunctor C i).map_distinguished _ (t.triangleLTGE_distinguished n X)
-  have := t.isGE_truncGE_obj X n (i + 1)
-  have : IsIso ((t.truncLE 0).map (((t.truncLTι n).app X)⟦i⟧')) := by
-    simpa using t.isIso₁_truncLE_map_of_isGE _ hT 0 1 rfl
-      (by dsimp; exact t.isGE_shift ((t.truncGE n).obj X) (i + 1) i 1)
+  let e := shiftEquiv' C (-i) i (by lia)
+  let adj := e.toAdjunction
+  let f : (t.truncLT n).obj X ⟶ X := (t.truncLTι n).app X
+  -- Move the source back across the shift to apply the universal property of τ < n.
+  have bij (Y : C) [t.IsLE Y 0] :
+      Function.Bijective (fun g : Y ⟶ ((t.truncLT n).obj X)⟦i⟧ ↦ g ≫ f⟦i⟧') := by
+    have : t.IsLE (e.functor.obj Y) (n - 1) := by
+      have := t.isLE_shift Y 0 (-i) i
+      exact t.isLE_of_le (Y⟦-i⟧) i _
+    constructor
+    · intro g g' h
+      apply (adj.homEquiv Y _).symm.injective
+      apply t.to_truncLT_obj_ext
+      exact (adj.homEquiv_naturality_right_symm g f).symm.trans
+        ((congrArg (adj.homEquiv Y X).symm h).trans (adj.homEquiv_naturality_right_symm g' f))
+    · intro g
+      refine ⟨adj.homEquiv Y _ (t.liftTruncLT ((adj.homEquiv Y X).symm g) (n - 1) n
+        (by lia)), ?_⟩
+      change adj.homEquiv _ _ _ ≫ e.inverse.map f = _
+      rw [← adj.homEquiv_naturality_right, t.liftTruncLT_ι,
+        Equiv.apply_symm_apply]
+  have : IsIso ((t.truncLE 0).map (f⟦i⟧')) := by
+    obtain ⟨k, hk⟩ := (bij ((t.truncLE 0).obj (X⟦i⟧))).surjective ((t.truncLEι 0).app _)
+    change k ≫ f⟦i⟧' = _ at hk
+    refine ⟨t.liftTruncLE k 0, t.to_truncLE_obj_ext ?_, t.to_truncLE_obj_ext ?_⟩
+    · apply (bij _).injective
+      simp [hk]
+    · simp [hk]
   exact t.isIso_homologyZero_map_of_isIso_truncLE_map _
 
 /-- The map to the upper truncation induces an isomorphism at and above the cut. -/
-theorem isIso_homologyZero_shift_map_truncGEπ (X : C) (i n : ℤ) (hi : n ≤ i) :
+theorem isIso_homologyZero_shift_map_truncGEπ [IsTriangulated C] (X : C) (i n : ℤ) (hi : n ≤ i) :
     IsIso ((t.homologyZero.shift i).map ((t.truncGEπ n).app X)) := by
   rw [← NatIso.isIso_map_iff (t.homologyZero.isoShift i), Functor.comp_map]
   let := TauCeti.shiftFunctorCommShift C i
@@ -87,6 +106,26 @@ theorem isIso_homologyZero_shift_map_truncGEπ (X : C) (i n : ℤ) (hi : n ≤ i
     simpa using t.isIso₂_truncGE_map_of_isLE _ hT (-1) 0 rfl
       (by dsimp; exact t.isLE_shift ((t.truncLT n).obj X) (i - 1) i (-1))
   exact t.isIso_homologyZero_map_of_isIso_truncGE_map _
+
+/-- For an object bounded above by the cut, the projection preserves top cohomology. -/
+theorem isIso_homologyZero_shift_map_truncGEπ_of_isLE (X : C) (n : ℤ) [t.IsLE X n] :
+    IsIso ((t.homologyZero.shift n).map ((t.truncGEπ n).app X)) := by
+  rw [← NatIso.isIso_map_iff (t.homologyZero.isoShift n), Functor.comp_map]
+  let := TauCeti.shiftFunctorCommShift C n
+  have := TauCeti.isTriangulated_shiftFunctor C n
+  have hT := (shiftFunctor C n).map_distinguished _ (t.triangleLTGE_distinguished n X)
+  have := t.isLE_shift X n n 0
+  have := t.isLE_shift ((t.truncGE n).obj X) n n 0
+  have := t.isGE_shift ((t.truncGE n).obj X) n n 0
+  have : IsIso ((t.truncGE 0).map (((t.truncGEπ n).app X)⟦n⟧')) := by
+    rw [t.isIso_truncGE_map_iff _ (-1) 0 rfl]
+    refine ⟨_, ((t.truncLTι n).app X)⟦n⟧', inv ((t.truncGEπ 0).app (((t.truncGE n).obj X)⟦n⟧)) ≫
+      ((shiftFunctor C n).mapTriangle.obj ((t.triangleLTGE n).obj X)).mor₃,
+      Pretriangulated.isomorphic_distinguished _ hT _ ?_,
+      t.isLE_shift ((t.truncLT n).obj X) (n - 1) n (-1)⟩
+    exact Iso.symm (Pretriangulated.Triangle.isoMk _ _ (Iso.refl _) (Iso.refl _)
+      (asIso ((t.truncGEπ 0).app (((t.truncGE n).obj X)⟦n⟧))) (by simp) (by simp) (by simp))
+  exact t.isIso_homologyZero_map_of_isIso_truncGE_map_of_isLE (X := X⟦n⟧) _
 
 /-- If `X` is bounded below by `n - 1`, its lower truncation
 at `n` is the cohomology in degree `n - 1` placed there. -/
@@ -113,7 +152,7 @@ theorem truncLTIsoShiftHomologyZero_hom (X : C) (n : ℤ) [t.IsGE X (n - 1)] :
 in degree `n` placed there. -/
 noncomputable def truncGEIsoShiftHomologyZero (X : C) (n : ℤ) [t.IsLE X n] :
     (t.truncGE n).obj X ≅ ((t.homologyZero.shift n).obj X).obj⟦-n⟧ := by
-  have := t.isIso_homologyZero_shift_map_truncGEπ X n n le_rfl
+  have := t.isIso_homologyZero_shift_map_truncGEπ_of_isLE X n
   exact ((shiftFunctorCompIsoId C n (-n) (by lia)).app _).symm ≪≫
     (shiftFunctor C (-n)).mapIso
       (t.shiftIsoHomologyZeroShift _ n ≪≫
@@ -122,7 +161,7 @@ noncomputable def truncGEIsoShiftHomologyZero (X : C) (n : ℤ) [t.IsLE X n] :
 /-- The upper comparison shifts back the inverse cohomology map of the projection. -/
 @[reassoc]
 theorem truncGEIsoShiftHomologyZero_hom (X : C) (n : ℤ) [t.IsLE X n] :
-    have := t.isIso_homologyZero_shift_map_truncGEπ X n n le_rfl
+    have := t.isIso_homologyZero_shift_map_truncGEπ_of_isLE X n
     (t.truncGEIsoShiftHomologyZero X n).hom =
       (shiftFunctorCompIsoId C n (-n) (by lia)).inv.app ((t.truncGE n).obj X) ≫
         ((t.shiftIsoHomologyZeroShift ((t.truncGE n).obj X) n).hom ≫
@@ -153,8 +192,8 @@ theorem truncGEIsoShiftHomologyZero_hom_naturality {X Y : C} (f : X ⟶ Y) (n : 
     [t.IsLE X n] [t.IsLE Y n] :
     (t.truncGE n).map f ≫ (t.truncGEIsoShiftHomologyZero Y n).hom =
       (t.truncGEIsoShiftHomologyZero X n).hom ≫ (((t.homologyZero.shift n).map f).hom)⟦-n⟧' := by
-  have := t.isIso_homologyZero_shift_map_truncGEπ X n n le_rfl
-  have := t.isIso_homologyZero_shift_map_truncGEπ Y n n le_rfl
+  have := t.isIso_homologyZero_shift_map_truncGEπ_of_isLE X n
+  have := t.isIso_homologyZero_shift_map_truncGEπ_of_isLE Y n
   unfold truncGEIsoShiftHomologyZero
   apply (shiftEquiv' C n (-n) (by lia)).toAdjunction.homEquiv_naturality_left_square
   dsimp only [shiftEquiv', Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]
