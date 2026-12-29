@@ -66,12 +66,11 @@ theorem tensorStalkEquivOfLeft_apply (e : D.presheaf.stalk p ≃ₗ[R] R)
       (TensorProduct.congr e (LinearEquiv.refl R (M.presheaf.stalk p))
         (TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf D M p z)) := by rfl
 
-/-- In a frame, tensoring by a section scales its germ by the frame coordinate. -/
-@[simp↓] theorem tensorStalkEquivOfLeft_stalkₗ_tensorWithSection (e : D.presheaf.stalk p ≃ₗ[R] R)
-    (s : Γ(M, ⊤)) (x : D.presheaf.stalk p) :
-    tensorStalkEquivOfLeft p D M e ((tensorWithSection D s).stalkₗ p x) =
-      e x • M.presheaf.germ ⊤ p trivial s := by
-  rw [tensorStalkEquivOfLeft_apply, tensorStalkEquiv_stalkₗ_tensorWithSection,
+/-- In a frame, tensoring by any germ scales it by the frame coordinate. -/
+@[simp↓] theorem tensorStalkEquivOfLeft_stalkTensorRight (e : D.presheaf.stalk p ≃ₗ[R] R)
+    (x : M.presheaf.stalk p) (w : D.presheaf.stalk p) :
+    tensorStalkEquivOfLeft p D M e (stalkTensorRight p D M x w) = e w • x := by
+  rw [tensorStalkEquivOfLeft_apply, tensorStalkEquiv_stalkTensorRight,
     TensorProduct.congr_tmul, LinearEquiv.refl_apply, TensorProduct.lid_tmul]
 
 section

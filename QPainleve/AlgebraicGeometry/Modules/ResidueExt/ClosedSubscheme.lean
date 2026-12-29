@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Evaluation
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Generation
 import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
-import QPainleve.AlgebraicGeometry.Modules.Tensor.Stalk
 
 /-! # Vanishing and evaluation on closed subschemes -/
 

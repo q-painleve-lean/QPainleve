@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.Algebra.Category.ModuleCat.Ext.RegularLocalRing.Cartier
 
 /-!
-# Local Ext into a line bundle on a Cartier divisor
+# Local Ext into a rank-one twist on a Cartier divisor
 
 At a point on the divisor, precisely the top two degrees contribute. Their
 dimensions over the base field are the residue degree of the point.
@@ -26,11 +26,11 @@ universe u
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}} (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
-  {I : X.IdealSheafData} (L : InvertibleSheaf X) (p : X)
+  {I : X.IdealSheafData} (L : X.Modules) (p : X)
 
 local notation "R" => (X.presheaf.stalk p)
 local notation "κ" => (of R (R ⧸ maximalIdeal R))
-local notation "M" => (L.obj ⊗ I.pushforwardSubscheme)
+local notation "M" => (L ⊗ I.pushforwardSubscheme)
 
 variable [IsRegularLocalRing (X.presheaf.stalk p)]
 
@@ -56,12 +56,11 @@ consecutive degrees are (noncanonically) copies of the residue field. -/
 theorem residueExt_tensor_pushforwardSubscheme_of_stalkIdeal_eq_span_singleton
     {x : R} (hx : IsSMulRegular R x) (he : I.stalkIdeal p = Ideal.span {x})
     {n : ℕ} (hd : ringKrullDim R = ↑(n + 1 : ℕ))
-    (hp : p ∈ I.support) :
+    (hp : p ∈ I.support) (hL : Nonempty (L.presheaf.stalk p ≃ₗ[R] R)) :
     Nonempty (residueExt k p M n ≃ₗ[k] ResidueField R) ∧
     Nonempty (residueExt k p M (n + 1) ≃ₗ[k] ResidueField R) ∧
     ∀ i : ℕ, i ≠ n → i ≠ n + 1 → Subsingleton (residueExt k p M i) := by
-  obtain ⟨e⟩ := I.nonempty_linearEquiv_stalk_tensor_pushforwardSubscheme L.obj p
-    ((nonempty_linearEquiv_stalk_of_isInvertible L.obj p).map LinearEquiv.symm)
+  obtain ⟨e⟩ := I.nonempty_linearEquiv_stalk_tensor_pushforwardSubscheme L p hL
   rw [he] at e
   have hm : x ∈ maximalIdeal R := by
     rwa [I.mem_support_iff_stalkIdeal_ne_top, he, ne_eq, Ideal.span_singleton_eq_top] at hp
@@ -71,11 +70,11 @@ theorem residueExt_tensor_pushforwardSubscheme_of_stalkIdeal_eq_span_singleton
 consecutive degrees are (noncanonically) copies of the residue field. -/
 theorem IsEffectiveCartier.residueExt_tensor_pushforwardSubscheme
     (hI : I.IsEffectiveCartier) {n : ℕ} (hd : ringKrullDim R = ↑(n + 1 : ℕ))
-    (hp : p ∈ I.support) :
+    (hp : p ∈ I.support) (hL : Nonempty (L.presheaf.stalk p ≃ₗ[R] R)) :
     Nonempty (residueExt k p M n ≃ₗ[k] ResidueField R) ∧
     Nonempty (residueExt k p M (n + 1) ≃ₗ[k] ResidueField R) ∧
     ∀ i : ℕ, i ≠ n → i ≠ n + 1 → Subsingleton (residueExt k p M i) := by
   obtain ⟨x, hx, he⟩ := hI.exists_stalkIdeal_eq_span_singleton p
-  exact residueExt_tensor_pushforwardSubscheme_of_stalkIdeal_eq_span_singleton k L p hx he hd hp
+  exact residueExt_tensor_pushforwardSubscheme_of_stalkIdeal_eq_span_singleton k L p hx he hd hp hL
 
 end AlgebraicGeometry.Scheme.IdealSheafData

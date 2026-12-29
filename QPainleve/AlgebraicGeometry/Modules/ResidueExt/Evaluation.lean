@@ -36,6 +36,21 @@ local notation "R" => (X.presheaf.stalk p)
 local notation "κ" => (of R (R ⧸ maximalIdeal R))
 local notation "V" => (of R (M.presheaf.stalk p))
 
+/-- At a regular point where the coefficient stalk is free of rank one, the top local
+Ext is simple, so nonzero classes for tensor evaluation exist. All the
+other local Ext groups vanish. -/
+theorem isSimpleModule_ext_residueField_stalk_of_isFreeRankOne (D : X.Modules)
+    (hD : Nonempty (D.presheaf.stalk p ≃ₗ[R] R))
+    [IsRegularLocalRing R] (hd : ringKrullDim R = d) :
+    IsSimpleModule R (Ext.{u} κ (of R (D.presheaf.stalk p)) d) ∧
+    ∀ i : ℕ, i ≠ d → Subsingleton (Ext.{u} κ (of R (D.presheaf.stalk p)) i) := by
+  obtain ⟨e⟩ := hD
+  let a (i : ℕ) := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.toModuleIso i
+  refine ⟨(a d).isSimpleModule_iff.mpr
+    (IsRegularLocalRing.isSimpleModule_ext_residueField hd), fun i hi ↦ ?_⟩
+  have := IsRegularLocalRing.subsingleton_ext_residueField_of_ne hd hi
+  exact (a i).injective.subsingleton
+
 /-- Ext from the residue field into the stalk of a sheaf, viewed as a
 module over the base via the structure morphism. -/
 abbrev residueExt (d : ℕ) : ModuleCat.{u} k :=

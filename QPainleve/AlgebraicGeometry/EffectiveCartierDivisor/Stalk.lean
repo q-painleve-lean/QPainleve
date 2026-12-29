@@ -8,7 +8,6 @@ module
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Stalk
-public import TauCeti.AlgebraicGeometry.LineBundle.Stalk
 import TauCeti.RingTheory.RegularLocalRing.Basic
 
 /-!
@@ -91,17 +90,17 @@ open CategoryTheory MonoidalCategory AlgebraicGeometry Scheme.Modules TauCeti.Al
 /-- A single regular equation presents the stalk of the twisted structure sheaf of
 an effective Cartier divisor. The equation is a nonunit exactly on the support. -/
 theorem IsEffectiveCartier.exists_stalk_tensor_pushforwardSubscheme_equiv
-    {I : X.IdealSheafData} (hI : I.IsEffectiveCartier) (L : InvertibleSheaf X) (p : X) :
+    {I : X.IdealSheafData} (hI : I.IsEffectiveCartier) (L : X.Modules) (p : X)
+    (hL : Nonempty (L.presheaf.stalk p ≃ₗ[X.presheaf.stalk p] X.presheaf.stalk p)) :
     let R := X.presheaf.stalk p
     ∃ x : R, IsSMulRegular R x ∧ I.stalkIdeal p = Ideal.span {x} ∧
       (x ∈ IsLocalRing.maximalIdeal R ↔ p ∈ I.support) ∧
-      Nonempty ((L.obj ⊗ I.pushforwardSubscheme).presheaf.stalk p ≃ₗ[R] (R ⧸ Ideal.span {x})) := by
+      Nonempty ((L ⊗ I.pushforwardSubscheme).presheaf.stalk p ≃ₗ[R] (R ⧸ Ideal.span {x})) := by
   obtain ⟨x, hx, hIₓ⟩ := hI.exists_stalkIdeal_eq_span_singleton p
   refine ⟨x, hx, hIₓ, ?_, ?_⟩
   · rw [I.mem_support_iff_stalkIdeal_ne_top, hIₓ, ne_eq, Ideal.span_singleton_eq_top]
     rfl
   · rw [← hIₓ]
-    exact I.nonempty_linearEquiv_stalk_tensor_pushforwardSubscheme L.obj p
-      ((nonempty_linearEquiv_stalk_of_isInvertible L.obj p).map LinearEquiv.symm)
+    exact I.nonempty_linearEquiv_stalk_tensor_pushforwardSubscheme L p hL
 
 end AlgebraicGeometry.Scheme.IdealSheafData

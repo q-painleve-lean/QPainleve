@@ -82,8 +82,7 @@ theorem extLinearEquivOfIso_comp_stalkTensorRight (e : D.presheaf.stalk p ≃ₗ
       e.toModuleIso.hom ≫ ofHom (LinearMap.toSpanSingleton R (M.presheaf.stalk p) x) := by
     ext w
     change tensorStalkEquivOfLeft p D M e (stalkTensorRight p D M x w) = e w • x
-    rw [tensorStalkEquivOfLeft_apply, tensorStalkEquiv_stalkTensorRight, TensorProduct.congr_tmul,
-      LinearEquiv.refl_apply, TensorProduct.lid_tmul]
+    exact tensorStalkEquivOfLeft_stalkTensorRight p D M e x w
   erw [Ext.extSectionMap_apply]
   simp only [TauCeti.extLinearEquivOfIso_apply, Iso.refl_inv, Ext.mk₀_id_comp,
     Ext.comp_assoc_of_second_deg_zero, Ext.mk₀_comp_mk₀, he]
@@ -138,21 +137,6 @@ theorem residueExtTensorEvaluation_eq_fiberEquivResidueExtTensor (s : Γ(M, ⊤)
   erw [residueExtTensorEvaluation_apply, fiberEquivResidueExtTensor_mk, stalkTensorRight_germ]
 
 end Fiber
-
-/-- At a regular point where the coefficient stalk is free of rank one, the top local
-Ext is simple, so nonzero classes for tensor evaluation exist. All the
-other local Ext groups vanish. -/
-theorem isSimpleModule_ext_residueField_stalk_of_isFreeRankOne
-    (hD : Nonempty (D.presheaf.stalk p ≃ₗ[R] R))
-    [IsRegularLocalRing R] (hd : ringKrullDim R = d) :
-    IsSimpleModule R (Ext.{u} κ (of R (D.presheaf.stalk p)) d) ∧
-    ∀ i : ℕ, i ≠ d → Subsingleton (Ext.{u} κ (of R (D.presheaf.stalk p)) i) := by
-  obtain ⟨e⟩ := hD
-  let a (i : ℕ) := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.toModuleIso i
-  refine ⟨(a d).isSimpleModule_iff.mpr
-    (IsRegularLocalRing.isSimpleModule_ext_residueField hd), fun i hi ↦ ?_⟩
-  have := IsRegularLocalRing.subsingleton_ext_residueField_of_ne hd hi
-  exact (a i).injective.subsingleton
 
 /-- The kernel for a coefficient stalk free of rank one detects vanishing in
 the fiber, independently of the choice of nonzero top class. -/

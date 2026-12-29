@@ -71,7 +71,8 @@ theorem surjective_residueExtEvaluation_and_finrank_ker
     by_cases hp : p ∈ I.support
     · obtain ⟨x, hx, he⟩ := hI hp
       obtain ⟨⟨a⟩, ⟨b⟩, -⟩ :=
-        residueExt_tensor_pushforwardSubscheme_of_stalkIdeal_eq_span_singleton k L p hx he hd hp
+        residueExt_tensor_pushforwardSubscheme_of_stalkIdeal_eq_span_singleton k L.obj p hx he hd hp
+          ((nonempty_linearEquiv_stalk_of_isInvertible L.obj p).map LinearEquiv.symm)
       simp only [ite_eq_left hp, a.finrank_eq, b.finrank_eq, hκ, and_self]
     · have := subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem k p L.obj hp n
       have := subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem k p L.obj hp (n + 1)
@@ -110,15 +111,14 @@ theorem surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_on
     residueExtEquivOfStalkEquiv_residueExtTensorEvaluation k p D M η e s
   obtain ⟨hs, hrank, hk, ha⟩ := surjective_residueExtEvaluation_and_finrank_ker hI hL hd hr
     ((map_ne_zero_iff a a.injective).mpr hη)
+  have hcomp : (t (n + 1)).toLinearMap.comp (residueExtTensorEvaluation k p D M η) =
+      residueExtEvaluation k p M (a η) := LinearMap.ext ht
   have he : LinearMap.ker (residueExtTensorEvaluation k p D M η) =
       LinearMap.ker (residueExtEvaluation k p M (a η)) := by
-    ext s
-    rw [LinearMap.mem_ker, LinearMap.mem_ker, ← ht,
-      map_eq_zero_iff (t (n + 1)) (t (n + 1)).injective]
+    rw [← hcomp, LinearEquiv.ker_comp]
   have hsurj : Function.Surjective (residueExtTensorEvaluation k p D M η) := by
-    intro y
-    obtain ⟨s, hs⟩ := hs (t (n + 1) y)
-    exact ⟨s, (t (n + 1)).injective ((ht s).trans hs)⟩
+    rw [← hcomp] at hs
+    exact (EquivLike.comp_surjective _ (t (n + 1))).mp hs
   refine ⟨hsurj, ?_, he ▸ hk, ?_⟩
   · rw [LinearMap.range_eq_top.mpr hsurj, finrank_top, (t (n + 1)).finrank_eq, hrank]
   · rw [he, (t n).finrank_eq]
