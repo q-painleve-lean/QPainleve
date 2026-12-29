@@ -10,7 +10,6 @@ public import Mathlib.CategoryTheory.Triangulated.Generators
 public import Mathlib.CategoryTheory.Triangulated.Orthogonal
 import Mathlib.CategoryTheory.ObjectProperty.OrthogonalLimits
 import TauCeti.CategoryTheory.ObjectProperty.Retract
-import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
 import TauCeti.CategoryTheory.Triangulated.Orthogonal.Basic
 import TauCeti.CategoryTheory.Triangulated.Orthogonal.Generators
 

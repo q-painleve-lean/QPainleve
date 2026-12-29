@@ -6,19 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
-public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.ZeroDivisor
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Twist
 import QPainleve.AlgebraicGeometry.LineBundle.Pullback
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.GlobalGeneration
-import TauCeti.AlgebraicGeometry.Cohomology.EulerCharacteristic
-import TauCeti.AlgebraicGeometry.Cohomology.Genus
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.TwistingSheaf.Basic
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ZeroLocus
-import TauCeti.AlgebraicGeometry.IdealSheaf.QuotientSequence
 
 /-!
 # Linear systems of projective-line divisors

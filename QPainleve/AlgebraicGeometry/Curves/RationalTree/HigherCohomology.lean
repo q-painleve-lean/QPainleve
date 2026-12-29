@@ -7,8 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
-public import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero
-import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.HigherCohomology
 
 /-! # Higher cohomology on a rational tree -/
 
@@ -34,10 +32,9 @@ theorem subsingleton_cohomology_succ (h : HasNonnegativeTreeDegree k L I d) (n :
   | succ n =>
     induction h with
     | @line I _ f _ hd =>
-      let e := I.cohomologyTensorPushforwardSubschemeEquivTwistingSheaf f L (n + 2)
-      exact e.toEquiv.subsingleton_congr.mpr <|
-        (Pi.basisFun k (Fin 2)).subsingleton_cohomology_twistingSheaf_of_neg_card_lt
-          (by rw [hd]; simp; omega) (Nat.succ_pos _)
+      rw [LineBundleClass.intersectionNumber_comp_of_isIso f.hom HomIsOver.comp_over] at hd
+      have H := hasCohomologyInDegreeZero_of_projectiveLine_of_le L f (by rw [hd]; omega)
+      exact H.vanishing (n + 1)
     | @union I J _ _ _ _ _ hi hj =>
       let S := (mayerVietoris I J).map (tensorLeft L.obj)
       have hs : S.ShortExact := shortExact_map_tensorLeft L.obj (shortExact_mayerVietoris I J)
