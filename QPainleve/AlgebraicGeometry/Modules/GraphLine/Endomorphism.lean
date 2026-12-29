@@ -59,4 +59,29 @@ theorem isIso_globalSectionsSmul_appTop_iff_of_graphLineProperty (r : Γ(S, ⊤)
   rw [← isUnit_iff_isIso (End.of _), ← graphLineEndRingEquiv_apply h,
     isUnit_map_iff]
 
+namespace graphLineProperty
+
+variable {R : CommRingCat.{u}} {g : X ⟶ Spec R} (hG : g.graphLineProperty (Core.mk M))
+
+include hG
+
+/-- On a graph line over an affine base, an element of the coordinate
+ring gives an automorphism precisely when it is a unit. -/
+theorem isIso_globalSectionsSmul_appTop_ΓSpecIso_inv_iff (r : R) :
+    IsIso (globalSectionsSmul M (g.appTop ((Scheme.ΓSpecIso R).inv r))) ↔ IsUnit r := by
+  rw [isIso_globalSectionsSmul_appTop_iff_of_graphLineProperty hG]
+  exact isUnit_map_iff (Scheme.ΓSpecIso R).symm.commRingCatIsoToRingEquiv r
+
+/-- On a nonempty affine base, a nilpotent scalar cannot act invertibly
+on a graph line, whereas adding one always gives an automorphism. -/
+theorem not_isIso_and_isIso_one_add_of_isNilpotent [Nontrivial R]
+    {r : R} (hr : IsNilpotent r) :
+    ¬ IsIso (globalSectionsSmul M (g.appTop ((Scheme.ΓSpecIso R).inv r))) ∧
+      IsIso (globalSectionsSmul M (g.appTop ((Scheme.ΓSpecIso R).inv (1 + r)))) := by
+  rw [isIso_globalSectionsSmul_appTop_ΓSpecIso_inv_iff hG,
+    isIso_globalSectionsSmul_appTop_ΓSpecIso_inv_iff hG]
+  exact ⟨hr.not_isUnit, hr.isUnit_one_add⟩
+
+end graphLineProperty
+
 end AlgebraicGeometry.Scheme.Hom

@@ -77,3 +77,22 @@ theorem bijective_globalSectionsAction_comp_appTop_iff_bijective_mapEnd
   rw [← he, ← globalSectionsSmul_naturality_assoc, Iso.hom_inv_id, Category.comp_id]
 
 end AlgebraicGeometry.Scheme.Hom
+
+open AlgebraicGeometry
+
+namespace CategoryTheory.SplitEpi
+
+variable {X S : Scheme.{u}} {p : X ⟶ S}
+
+/-- On a module supported scheme-theoretically on a section, every
+function acts by the corresponding scalar on the base. -/
+theorem globalSectionsSmul_eq_of_iso_pushforward (s : SplitEpi p)
+    {F : X.Modules} {L : S.Modules} (e : F ≅ (pushforward s.section_).obj L)
+    (r : Γ(X, ⊤)) :
+    globalSectionsSmul F r = globalSectionsSmul F (p.appTop (s.section_.appTop r)) := by
+  apply (cancel_mono e.hom).mp
+  rw [globalSectionsSmul_naturality, globalSectionsSmul_naturality e.hom (p.appTop _),
+    ← pushforward_map_globalSectionsSmul, ← pushforward_map_globalSectionsSmul,
+    Scheme.Hom.leftInverse_appTop_of_comp_eq_id s.id _]
+
+end CategoryTheory.SplitEpi

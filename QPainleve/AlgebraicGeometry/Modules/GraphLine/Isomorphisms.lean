@@ -102,4 +102,26 @@ of its line component. -/
   erw [← H.graphLineInverseSndIso.hom.naturality_assoc, Iso.hom_inv_id_app, Category.comp_id]
   rfl
 
+include H in
+/-- Two graph lines become isomorphic precisely when the base change
+kills their coincidence ideal and the two underlying lines become isomorphic. -/
+theorem nonempty_iso_pullback_iff_of_graphLineProperty :
+    Nonempty ((pullback p).obj M.obj.of ≅ (pullback p).obj N.obj.of) ↔
+      f.graphCoincidenceIdeal M N ≤ g.ker ∧
+        Nonempty ((pullback g).obj ((pushforward f).obj M.obj.of) ≅
+          (pullback g).obj ((pushforward f).obj N.obj.of)) := by
+  let L (P : f.graphLineProperty.FullSubcategory) := (f.graphLineEquiv.inverse.obj P).2
+  let e (P : f.graphLineProperty.FullSubcategory) :
+      ((InvertibleSheaf.pullback g).obj (L P).of).obj ≅
+        (pullback g).obj ((pushforward f).obj P.obj.of) :=
+    eqToIso (InvertibleSheaf.pullback_obj_obj g (L P).of) ≪≫
+      (pullback g).mapIso (f.graphLineEquivInverseSndIso.hom.app P).iso
+  constructor
+  · rintro ⟨i⟩
+    obtain ⟨h, j⟩ := H.graphLineHomEquiv M N ⟨⟨i⟩⟩
+    exact ⟨h.down, ⟨(e M).symm ≪≫ (SheafOfModules.isInvertible T).ι.mapIso j.iso ≪≫ e N⟩⟩
+  · rintro ⟨h, ⟨i⟩⟩
+    exact ⟨((H.graphLineHomEquiv M N).symm
+      ⟨⟨h⟩, ⟨ObjectProperty.isoMk _ (e M ≪≫ i ≪≫ (e N).symm)⟩⟩).hom.iso⟩
+
 end CategoryTheory.IsPullback
