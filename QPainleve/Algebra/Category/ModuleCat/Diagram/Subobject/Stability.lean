@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Category.ModuleCat.Diagram.VertexRange
+public import QPainleve.Algebra.Category.ModuleCat.Diagram.Subobject.VertexRange
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Stability
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Defects
 

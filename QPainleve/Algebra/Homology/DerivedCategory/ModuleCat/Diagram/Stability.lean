@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Gluing
-public import QPainleve.Algebra.Category.ModuleCat.Diagram.LocalizedIntersection
+public import QPainleve.Algebra.Category.ModuleCat.Diagram.Subobject.LocalizedIntersection
 
 /-!
 # Index stability via the Euler characteristic of gluing fibres
