@@ -32,7 +32,7 @@ theorem bijOn_of_submatrix
   · rw [h]
     exact (hb i j).mapsTo (hx i j)
   · intro X hx Y hy he
-    apply eq_iff_submatrix_eq.mpr
+    apply ext_iff_submatrix.mpr
     intro i j
     exact (hb i j).injOn (hx i j) (hy i j)
       (by rw [← h, ← h, he])
@@ -41,6 +41,6 @@ theorem bijOn_of_submatrix
     let Z : Matrix (Σ i, m i) (Σ j, n j) A :=
       Matrix.of fun i j ↦ X i.1 j.1 i.2 j.2
     refine ⟨Z, fun i j ↦ hx i j, ?_⟩
-    exact eq_iff_submatrix_eq.mpr fun i j ↦ (h Z i j).trans (he i j)
+    exact ext_iff_submatrix.mpr fun i j ↦ (h Z i j).trans (he i j)
 
 end Matrix

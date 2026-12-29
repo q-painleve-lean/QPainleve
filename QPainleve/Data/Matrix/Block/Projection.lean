@@ -51,14 +51,14 @@ theorem offLabel_apply (X : Matrix I J V) (i : I) (j : J) :
 theorem offLabel_eq_zero_iff (X : Matrix I J V) :
     offLabel s X = 0 ↔ ∀ i j, s i ≠ s j →
       X.submatrix (ιᵣ i) (ιₜ j) = 0 := by
-  rw [eq_iff_submatrix_eq]
+  rw [ext_iff_submatrix]
   simp only [submatrix_offLabel, submatrix_zero, Pi.zero_apply, ite_eq_left_iff, ne_eq]
 
 /-- The projection fixes precisely the matrices vanishing between equal labels. -/
 theorem offLabel_eq_self_iff (X : Matrix I J V) :
     offLabel s X = X ↔ ∀ i j, s i = s j →
       X.submatrix (ιᵣ i) (ιₜ j) = 0 := by
-  rw [eq_iff_submatrix_eq]
+  rw [ext_iff_submatrix]
   simp only [submatrix_offLabel, ite_eq_right_iff, eq_comm (a := (0 : Matrix _ _ V))]
 
 @[simp] theorem offLabel_offLabel (X : Matrix I J V) :
@@ -86,7 +86,7 @@ end Projection
     [∀ i, Fintype (r i)] [Fintype ι] [DecidableEq ι]
     (X : Matrix K I V) (D : ∀ i, Matrix (r i) (t i) V) :
     offLabel s (X * blockDiagonal' D) = offLabel s X * blockDiagonal' D := by
-  rw [eq_iff_submatrix_eq]
+  rw [ext_iff_submatrix]
   intro i j
   rw [submatrix_offLabel, submatrix_mul_blockDiagonal', submatrix_mul_blockDiagonal',
     submatrix_offLabel]
@@ -97,21 +97,11 @@ end Projection
     [∀ i, Fintype (r i)] [Fintype ι] [DecidableEq ι]
     (D : ∀ i, Matrix (t i) (r i) V) (X : Matrix I K V) :
     offLabel s (blockDiagonal' D * X) = blockDiagonal' D * offLabel s X := by
-  rw [eq_iff_submatrix_eq]
+  rw [ext_iff_submatrix]
   intro i j
   rw [submatrix_offLabel, submatrix_blockDiagonal'_mul, submatrix_blockDiagonal'_mul,
     submatrix_offLabel]
   split <;> simp
-
-/-- A multiplier supported within each label leaves the model supported
-within each label, even when a label comprises several blocks. -/
-theorem offLabel_one_add_mul_blockDiagonal' {V : Type*} [NonUnitalNonAssocSemiring V] [One V]
-    [DecidableEq I]
-    [∀ i, Fintype (r i)] [Fintype ι] [DecidableEq ι]
-    {X : Matrix I I V} (hx : offLabel s X = 0)
-    (D : ∀ i, Matrix (r i) (t i) V) :
-    offLabel s ((1 + X) * blockDiagonal' D) = 0 := by
-  rw [offLabel_mul_blockDiagonal', map_add, hx, offLabel_one, add_zero, Matrix.zero_mul]
 
 /-- Equal-label support is closed under multiplication, even when several blocks
 share a label. -/

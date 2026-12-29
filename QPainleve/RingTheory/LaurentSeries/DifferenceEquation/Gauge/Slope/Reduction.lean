@@ -60,8 +60,8 @@ variable {a u q} {c d : ℚ}
 
 /-- The transformed system has no couplings between distinct slopes. -/
 theorem IsSlopeReduction.offLabel_eq_zero {e : U} {p : U × U}
-    (h : IsSlopeReduction a u q c e p) : offLabel λₘ ((1 + p.2) * D) = 0 :=
-  offLabel_one_add_mul_blockDiagonal' λₘ h.residual_diag _
+    (h : IsSlopeReduction a u q c e p) : offLabel λₘ ((1 + p.2) * D) = 0 := by
+  simp [h.residual_diag]
 
 /-- A normalized reduction is also one at any weaker precision. -/
 theorem IsSlopeReduction.mono {e : U} {p : U × U}

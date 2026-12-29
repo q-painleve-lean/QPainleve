@@ -99,6 +99,6 @@ theorem eventually_exists_gaugeDifference_eq_zero_offLabel
     existsUnique_gaugeDifference_eq_zero_of_mem_of_slope_gap a u q hc
       (fun i j ↦ hb (Set.mem_range_self (i, j))) (Int.ceil_le.mp (by lia)) hg hh hl hr hu
   exact ⟨p.1, p.2, hd hv, hd hw, hv', hw', huv, huw,
-    offLabel_one_add_mul_blockDiagonal' λₘ hw' _, hA⟩
+    by simp [hw'], hA⟩
 
 end TauCeti.LaurentSeries
