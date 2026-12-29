@@ -46,12 +46,18 @@ theorem IsEffectiveCartier.dualTensorIdealIso_inv (hI : I.IsEffectiveCartier) :
       (hI.toInvertibleSheaf.evaluationDualIso.inv ≫ (β_ _ _).inv) ≫
         (hI.toInvertibleSheaf.dual.obj ◁ eqToHom hI.toInvertibleSheaf_obj) := by rfl
 
+/-- Cancelling the ideal against the positive twist on a module. -/
+def IsEffectiveCartier.positiveTwistIdealIso (hI : I.IsEffectiveCartier) (M : X.Modules) :
+    (M ⊗ hI.toInvertibleSheaf.dual.obj) ⊗ I.sheaf ≅ M :=
+  let a := hI.dualTensorIdealIso
+  (tensorRightEquivalenceOfIso (β_ _ _ ≪≫ a) a).counitIso.app M
+
 /-- Cancel the Cartier ideal against its dual in the twist `W(D)(-D)`. -/
 def IsEffectiveCartier.tensorDualCancelIso (hI : I.IsEffectiveCartier) (W : InvertibleSheaf X) :
     (W.tensorProduct hI.toInvertibleSheaf.dual).obj ⊗ I.sheaf ≅ W.obj :=
   let L := hI.toInvertibleSheaf
   (tensorRight I.sheaf).mapIso (InvertibleSheaf.tensorProductObjIso W L.dual) ≪≫
-    α_ W.obj L.dual.obj I.sheaf ≪≫ (W.obj ◁ᵢ hI.dualTensorIdealIso) ≪≫ ρ_ W.obj
+    hI.positiveTwistIdealIso W.obj
 
 /-- Tensoring `𝒪_X(D)^{⊗(n + 1)}` with the Cartier ideal `𝒪_X(-D)` cancels one copy of
 `𝒪_X(D)`. -/
