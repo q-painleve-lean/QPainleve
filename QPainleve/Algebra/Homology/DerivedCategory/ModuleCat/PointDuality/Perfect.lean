@@ -6,8 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Shift
+public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Thick
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.PointDuality.Generator
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.PerfectGeneration
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Perfect.Generation
 import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
@@ -42,9 +43,9 @@ include hd
 /-- A nonzero trace exists without a rationality or separability hypothesis. -/
 theorem exists_trace_ne_zero (k : Type*) [Field k] [Algebra k R] :
     ∃ τ : Module.Dual k (P ⟶ (P)⟦(d : ℤ)⟧), τ ≠ 0 := by
-  obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField_self k hd
-  let a : (P ⟶ (P)⟦(d : ℤ)⟧) ≃ₗ[k] κ := Ext.homLinearEquiv.symm.trans e
-  have := a.toEquiv.nontrivial
+  obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField_quotient hd le_rfl
+  have : Nontrivial (Ext.{u} (of R κ) (of R κ) d) := e.toEquiv.nontrivial
+  have := (Ext.homEquiv.{w, u} (X := of R κ) (Y := of R κ) (n := d)).symm.nontrivial
   exact exists_ne 0
 
 variable {K : DerivedCategory (ModuleCat.{u} R)}

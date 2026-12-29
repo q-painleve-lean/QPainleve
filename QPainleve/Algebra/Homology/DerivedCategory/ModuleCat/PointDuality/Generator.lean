@@ -5,14 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Thick
+public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Basic
 public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularLocalRing.ResidueField
 import QPainleve.CategoryTheory.Linear.Shift
 import TauCeti.Algebra.Homology.DerivedCategory.Ext.Stalk
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import TauCeti.Algebra.Homology.DerivedCategory.Linear
-import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
-import Mathlib.LinearAlgebra.Dual.Lemmas
+import TauCeti.Algebra.Homology.ModuleCat.DerivedCategory.Generator
 
 /-! # The trace pairing on the shifted regular module -/
 
@@ -27,7 +26,6 @@ universe u w
 namespace IsRegularLocalRing
 
 variable {R : Type u} [CommRing R] [IsRegularLocalRing R]
-  {k : Type*} [Field k] [Algebra k R]
   [HasDerivedCategory.{w} (ModuleCat.{u} R)] {d : ℕ}
 
 local notation "κ" => ResidueField R
@@ -40,7 +38,8 @@ include hd
 
 /-- Any nonzero class with values in the local ring admits a
 postcomposition on which the given functional does not vanish. -/
-theorem injective_flip_compPairing_shift
+private theorem compPairing_regularModule_shift_flip_injective
+    {k : Type*} [CommRing k] [Algebra k R]
     {τ : Module.Dual k (P ⟶ (P)⟦(d : ℤ)⟧)} (hτ : τ ≠ 0) :
     Function.Injective (compPairing τ ((B)⟦(d : ℤ)⟧)).flip := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
@@ -59,32 +58,36 @@ theorem injective_flip_compPairing_shift
   erw [Ext.extSectionMap_apply] at hx
   change τ β.hom = 0
   erw [← hx, Ext.comp_hom, Ext.mk₀_hom, ShiftedHom.comp_mk₀]
-  simpa only [LinearMap.flip_apply, compPairing_apply, LinearMap.zero_apply] using
-    LinearMap.congr_fun hg (((F).map (ofHom (LinearMap.toSpanSingleton R (of R κ) x)))⟦(d : ℤ)⟧')
+  simpa only [LinearMap.flip_apply, compPairing_apply, LinearMap.zero_apply,
+    TauCeti.homSingleSelfEquiv_symm_apply_of] using
+    LinearMap.congr_fun hg (((TauCeti.homSingleSelfEquiv k R (of R κ) 0).symm x)⟦(d : ℤ)⟧')
+
+variable {k : Type*} [Field k] [Algebra k R]
 
 /-- Finiteness of the residue extension upgrades the generator pairing
 to duality over the base field. -/
-theorem bijective_compPairing_shift [Module.Finite k κ]
+private theorem compPairing_regularModule_shift_bijective [Module.Finite k κ]
     {τ : Module.Dual k (P ⟶ (P)⟦(d : ℤ)⟧)} (hτ : τ ≠ 0) :
     Function.Bijective (compPairing τ ((B)⟦(d : ℤ)⟧)) := by
   obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField k hd
   let a : (P ⟶ (B)⟦(d : ℤ)⟧) ≃ₗ[k] κ := Ext.homLinearEquiv.symm.trans e
+  -- Evaluation uses restriction along the algebra map on the bundled module.
+  -- Compare that action with the native scalar action on the residue field.
   let b₁ : (B ⟶ P) ≃ₗ[k] κ := by
-    let e := ((F).homLinearEquiv k (of R R) (of R κ)).symm
-    letI : Module k (of R R ⟶ of R κ) := homModule _ _
-    let g := homSelfLinearEquiv R (of R κ)
-    exact e.trans
-      { toAddEquiv := g.toAddEquiv
-        map_smul' c f := by
-          change g (algebraMap k R c • f) = c • (g f : κ)
-          rw [map_smul]
-          exact IsScalarTower.algebraMap_smul R c (g f : κ) }
+    let e₀ := TauCeti.homSingleSelfEquiv k R (of R κ) 0
+    let a₀ : (B ⟶ P) ≃+ κ := by
+      let : Module k (of R κ) := ModuleCat.Algebra.instModuleCarrier
+      exact e₀.toAddEquiv
+    refine { toAddEquiv := a₀, map_smul' := fun c f ↦ ?_ }
+    have hc (x : κ) := IsScalarTower.algebraMap_smul R c x
+    let : Module k (of R κ) := ModuleCat.Algebra.instModuleCarrier
+    exact (LinearEquiv.map_smul e₀ c f).trans (hc (e₀ f))
   let b : ((B)⟦(d : ℤ)⟧ ⟶ (P)⟦(d : ℤ)⟧) ≃ₗ[k] κ :=
     ((shiftFunctor _ (d : ℤ)).homLinearEquiv k B P).symm.trans b₁
   have := Module.Finite.equiv a.symm
   have := Module.Finite.equiv b.symm
   apply LinearMap.flip_bijective_iff₁.mp
-  have h := injective_flip_compPairing_shift hd hτ
+  have h := compPairing_regularModule_shift_flip_injective hd hτ
   refine ⟨h, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank ?_).mp h⟩
   rw [Subspace.dual_finrank_eq, a.finrank_eq, b.finrank_eq]
 
@@ -97,7 +100,7 @@ theorem hasTraceDuality_regularModule [Module.Finite k κ]
   intro n
   by_cases hn : n = (d : ℤ)
   · subst n
-    exact bijective_compPairing_shift hd hτ
+    exact compPairing_regularModule_shift_bijective hd hτ
   have : Subsingleton (P ⟶ (B)⟦n⟧) := by
     obtain hneg | hpos := lt_or_ge n 0
     · have := TStructure.t.isGE_shift B 0 n (-n)
@@ -110,6 +113,6 @@ theorem hasTraceDuality_regularModule [Module.Finite k κ]
     (subsingleton_singleFunctor_shift_iff.{_, _, u, w} (of R R) (of R κ)).mpr
       (Ext.subsingleton_of_projective _ _) _ (by lia)
   have := (homShiftSourceEquiv k B P ((d : ℤ) - n) n d (by lia)).surjective.subsingleton
-  exact ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦ ⟨0, Subsingleton.elim _ _⟩⟩
+  exact Function.bijective_of_subsingleton' _
 
 end IsRegularLocalRing

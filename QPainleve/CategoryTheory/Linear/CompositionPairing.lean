@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Linear.Basic
 public import Mathlib.LinearAlgebra.Dual.Defs
+import TauCeti.Logic.Function.Basic
 
 /-! # The trace pairing on a pair of composable morphisms -/
 
@@ -22,13 +23,13 @@ variable {C : Type*} [Category* C] [Preadditive C]
 
 /-- Pair `X ⟶ Q` with `P ⟶ X` by taking the trace of the composite. -/
 def compPairing (X : C) : (X ⟶ Q) →ₗ[k] Module.Dual k (P ⟶ X) :=
-  (LinearMap.llcomp k _ _ _ τ).comp (comp (S := k) P X Q).flip
+  (comp (S := k) P X Q).flip.compr₂ₛₗ τ
 
 @[simp] theorem compPairing_apply (f : X ⟶ Q) (g : P ⟶ X) :
     compPairing τ X f g = τ (g ≫ f) := by rfl
 
 /-- Naturality in the middle object of the pairing. -/
-theorem compPairing_comp (u : X ⟶ Y) (f : Y ⟶ Q) :
+@[simp] theorem compPairing_comp (u : X ⟶ Y) (f : Y ⟶ Q) :
     compPairing τ X (u ≫ f) = (rightComp k P u).dualMap (compPairing τ Y f) := by
   ext g
   exact congrArg τ (Category.assoc g u f).symm
@@ -36,16 +37,12 @@ theorem compPairing_comp (u : X ⟶ Y) (f : Y ⟶ Q) :
 /-- A retract inherits the trace duality of the larger object. -/
 theorem bijective_compPairing_of_retract (r : Retract X Y)
     (h : Function.Bijective (compPairing τ Y)) : Function.Bijective (compPairing τ X) := by
-  constructor
-  · intro f g he
-    have hh : r.r ≫ f = r.r ≫ g := h.injective (by rw [compPairing_comp, he, compPairing_comp])
-    simpa using congrArg (r.i ≫ ·) hh
-  · intro l
-    obtain ⟨f, hf⟩ := h.surjective ((rightComp k P r.r).dualMap l)
-    refine ⟨r.i ≫ f, ?_⟩
-    rw [compPairing_comp, hf]
-    ext g
-    change l ((g ≫ r.i) ≫ r.r) = l g
-    simp
+  refine Function.bijective_of_retract (a := fun f ↦ r.r ≫ f) (c := fun f ↦ r.i ≫ f)
+    (b := (rightComp k P r.r).dualMap) (d := (rightComp k P r.i).dualMap)
+    h (compPairing_comp τ r.r) (compPairing_comp τ r.i) (fun f ↦ by simp) ?_
+  intro l
+  ext g
+  change l ((g ≫ r.i) ≫ r.r) = l g
+  simp
 
 end CategoryTheory.Linear

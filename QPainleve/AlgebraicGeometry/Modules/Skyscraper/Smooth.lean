@@ -25,12 +25,13 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
 local notation "P" =>
   (Functor.obj (singleFunctor X.Modules (0 : ℤ)) (skyscraperResidueField x))
 
-/-- On a smooth scheme of pure relative dimension `d` over a field,
-closed points exchange degrees `n` and `d - n`. The point need not be rational. -/
+/-- For a bounded-below perfect complex on a smooth scheme of pure relative
+dimension `d` over a field, closed points exchange degrees `n` and `d - n`.
+The point need not be rational. -/
 theorem subsingleton_hom_to_iff_from_skyscraperResidueField_shift_of_smooth
     (k : Type u) [Field k] [X.Over (Spec (.of k))] (d : ℕ)
     [SmoothOfRelativeDimension d (X ↘ Spec (.of k))]
-    (hx : IsClosed ({x} : Set X)) (hK : isPerfect X K) (hs : IsCompact (cohomologySupport K))
+    (hx : IsClosed ({x} : Set X)) (hK : isPerfect X K) (hbounded : TStructure.t.plus K)
     (n : ℤ) :
     Subsingleton (K ⟶ (P)⟦n⟧) ↔ Subsingleton (P ⟶ K⟦(d : ℤ) - n⟧) := by
   let f := X ↘ Spec (.of k)
@@ -39,6 +40,6 @@ theorem subsingleton_hom_to_iff_from_skyscraperResidueField_shift_of_smooth
   have := isRegularLocalRing_stalk_of_smooth f x
   have : Module.Finite k (IsLocalRing.ResidueField (X.presheaf.stalk x)) :=
     X.moduleFinite_residueField_of_isClosed (k := k) hx
-  exact subsingleton_hom_to_iff_from_skyscraperResidueField_shift k hx (hd x hx) hK hs n
+  exact subsingleton_hom_to_iff_from_skyscraperResidueField_shift k hx (hd x hx) hK hbounded n
 
 end AlgebraicGeometry.Scheme.Modules

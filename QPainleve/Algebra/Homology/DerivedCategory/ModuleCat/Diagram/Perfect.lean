@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Conditions
 public import QPainleve.Algebra.Homology.DerivedCategory.Vertex
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.PerfectArrow
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Perfect.Arrow
 import TauCeti.Algebra.Homology.DerivedCategory.Bounded.Functor
 
 /-! # The perfect gluing and edge cone conditions on bounded diagrams -/

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Triangle
+public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Basic
 
 /-! # The thick subcategory on which a trace pairing gives duality -/
 
@@ -21,38 +22,40 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
   {k : Type*} [CommSemiring k] [Linear k C] {P Q : C}
   (τ : Module.Dual k (P ⟶ Q))
 
-/-- The trace identifies maps from each shift of the object to `Q`
-with the dual of maps to that shift from `P`. -/
-def hasTraceDuality : ObjectProperty C :=
-  fun X ↦ ∀ n : ℤ, Function.Bijective (compPairing τ (X⟦n⟧))
-
-theorem hasTraceDuality_iff (X : C) :
-    hasTraceDuality τ X ↔ ∀ n : ℤ, Function.Bijective (compPairing τ (X⟦n⟧)) := Iff.rfl
-
 instance : (hasTraceDuality τ).IsStableUnderRetracts where
-  of_retract r h n := bijective_compPairing_of_retract τ (r.map (shiftFunctor C n)) (h n)
+  of_retract r h := by
+    rw [hasTraceDuality_iff] at h ⊢
+    exact fun n ↦ bijective_compPairing_of_retract τ (r.map (shiftFunctor C n)) (h n)
 
 instance : (hasTraceDuality τ).IsStableUnderShift ℤ where
-  isStableUnderShiftBy a := ⟨fun X h b ↦ bijective_compPairing_of_retract τ
-    (((shiftFunctorAdd C a b).app X).symm.retract) (h (a + b))⟩
+  isStableUnderShiftBy a := ⟨fun X h ↦ by
+    change hasTraceDuality τ (X⟦a⟧)
+    rw [hasTraceDuality_iff] at h ⊢
+    exact fun b ↦ bijective_compPairing_of_retract τ
+      (((shiftFunctorAdd C a b).app X).symm.retract) (h (a + b))⟩
 
 variable [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C]
 
 instance : (hasTraceDuality τ).ContainsZero where
   exists_zero := by
-    refine ⟨0, isZero_zero _, fun n ↦ ?_⟩
+    refine ⟨0, isZero_zero _, (hasTraceDuality_iff _ _).mpr fun n ↦ ?_⟩
     have hz := (shiftFunctor C n).map_isZero (isZero_zero C)
     have : Subsingleton (P ⟶ (0 : C)⟦n⟧) := ⟨hz.eq_of_tgt⟩
-    exact ⟨fun f g _ ↦ hz.eq_of_src f g, fun _ ↦ ⟨0, Subsingleton.elim _ _⟩⟩
+    have : Subsingleton ((0 : C)⟦n⟧ ⟶ Q) := ⟨hz.eq_of_src⟩
+    exact Function.bijective_of_subsingleton' _
 
 variable [Pretriangulated C] {l : Type*} [Field l] [Linear l C] (t : Module.Dual l (P ⟶ Q))
 
 instance : (hasTraceDuality t).IsTriangulatedClosed₂ :=
-  .mk' fun T hT h₁ h₃ n ↦ by
+  .mk' fun T hT h₁ h₃ ↦ by
+    rw [hasTraceDuality_iff]
+    intro n
     have h := Triangle.shift_distinguished _ hT n
+    have e₁ : hasTraceDuality t (T.obj₁⟦n⟧) := (hasTraceDuality t).le_shift n _ h₁
+    have e₃ : hasTraceDuality t (T.obj₃⟦n⟧) := (hasTraceDuality t).le_shift n _ h₃
+    rw [hasTraceDuality_iff] at h₁ h₃ e₁ e₃
     exact bijective_compPairing_of_distTriang t h (h₁ n) (h₃ n)
-      (((hasTraceDuality t).le_shift n _ h₁) (1 : ℤ)).surjective
-      (((hasTraceDuality t).le_shift n _ h₃) (-1 : ℤ)).injective
+      (e₁ 1).surjective (e₃ (-1)).injective
 
 instance : (hasTraceDuality t).IsTriangulated where
 

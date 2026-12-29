@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Perfect.Bounded
+public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ResidueField
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.PointDuality.Perfect
@@ -16,7 +16,8 @@ import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Source
 /-!
 # Complementary vanishing at a regular closed point
 
-The base field is needed only on the local ring. In particular no linear
+The perfect complex need only be bounded below. The base field is needed
+only on the local ring. In particular no linear
 structure on the entire derived category of sheaves is required.
 -/
 
@@ -43,10 +44,10 @@ point in degree `n` vanish exactly when maps from it in degree `d - n`
 vanish, where `d` is the local dimension. -/
 theorem subsingleton_hom_to_iff_from_skyscraperResidueField_shift
     (hx : IsClosed ({x} : Set X)) (hd : ringKrullDim (X.presheaf.stalk x) = d)
-    (hK : isPerfect X K) (hs : IsCompact (cohomologySupport K)) (n : ℤ) :
+    (hK : isPerfect X K) (hbounded : TStructure.t.plus K) (n : ℤ) :
     Subsingleton (K ⟶ (P)⟦n⟧) ↔ Subsingleton (P ⟶ K⟦(d : ℤ) - n⟧) := by
   let := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
-  obtain ⟨⟨a, ha⟩, -⟩ := bounded_of_isPerfect_of_isCompact_cohomologySupport hK hs
+  obtain ⟨a, ha⟩ := hbounded
   have he := subsingleton_hom_from_skyscraperResidueField_shift_iff (K := K) hx a
     ((d : ℤ) - n) (fun i _ ↦ DQCoh.mem_iff.mp (DQCoh.of_isPerfect hK) i)
   refine (subsingleton_hom_skyscraperResidueField_shift_iff x K n).trans (Iff.trans ?_ he.symm)

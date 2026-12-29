@@ -21,13 +21,12 @@ variable {C : Type*} [Category* C] [Preadditive C] {A : Type*} [AddGroup A] [Has
 /-- Shift the source by `j`, adding `j` to the degree of the target as well. -/
 def homShiftSourceEquiv : (X ⟶ Y⟦i⟧) ≃ₗ[k] (X⟦j⟧ ⟶ Y⟦n⟧) :=
   ((shiftFunctor C j).homLinearEquiv k X (Y⟦i⟧)).trans
-    (LinearEquiv.ofBijective (rightComp k _ ((shiftFunctorAdd' C i j n h).app Y).inv)
-      ((shiftFunctorAdd' C i j n h).app Y).symm.homToEquiv.bijective)
+    (Linear.homCongr k (Iso.refl (X⟦j⟧)) ((shiftFunctorAdd' C i j n h).app Y).symm)
 
 @[simp] theorem homShiftSourceEquiv_apply (f : X ⟶ Y⟦i⟧) :
     homShiftSourceEquiv k X Y i j n h f =
       f⟦j⟧' ≫ ((shiftFunctorAdd' C i j n h).app Y).inv := by
-  simp [homShiftSourceEquiv, rightComp]
+  simp [homShiftSourceEquiv, Linear.homCongr]
 
 @[simp] theorem homShiftSourceEquiv_symm_apply (f : X⟦j⟧ ⟶ Y⟦n⟧) :
     (homShiftSourceEquiv k X Y i j n h).symm f =

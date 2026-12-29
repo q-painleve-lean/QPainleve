@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Thick
+public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Basic
 public import QPainleve.CategoryTheory.Linear.Shift
 
 /-! # Duality with complementary shifts induced by a trace -/
@@ -30,7 +30,7 @@ def homShiftEquivDual : (X ⟶ Q⟦n⟧) ≃ₗ[k] Module.Dual k (P ⟶ X⟦d - 
       τ (g ≫ f⟦d - n⟧' ≫ (shiftFunctorAdd' C n (d - n) d (by lia)).inv.app Q) := by
   simp [homShiftEquivDual]
 
-@[simp] theorem homShiftEquivDual_symm_apply (φ : Module.Dual k (P ⟶ X⟦d - n⟧))
+@[simp] theorem homShiftEquivDual_apply_symm_apply (φ : Module.Dual k (P ⟶ X⟦d - n⟧))
     (g : P ⟶ X⟦d - n⟧) :
     τ (g ≫ ((hX.homShiftEquivDual n).symm φ)⟦d - n⟧' ≫
       (shiftFunctorAdd' C n (d - n) d (by lia)).inv.app Q) = φ g := by

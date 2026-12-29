@@ -8,7 +8,7 @@ module
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.Basic
 import QPainleve.Algebra.Homology.DerivedCategory.BoundedTerms
 import Mathlib.Algebra.Category.ModuleCat.Biproducts
-import Mathlib.RingTheory.Finiteness.Projective
+import TauCeti.Algebra.Category.ModuleCat.Generator
 
 /-! # Generation of perfect complexes by the regular module -/
 
@@ -33,9 +33,7 @@ theorem prop_of_isPerfect (P : ObjectProperty (DerivedCategory (ModuleCat.{u} R)
   refine P.prop_of_iso e (P.prop_Q_obj_of_bounded hL fun i ↦ ?_)
   -- Every term is a retract of a finite biproduct of copies of the regular module.
   let S := P.inverseImage (singleFunctor (ModuleCat R) 0)
-  obtain ⟨n, π, σ, -, -, h⟩ := Module.Finite.exists_comp_eq_id_of_projective R (L.X i)
-  let r : Retract (L.X i) (ModuleCat.of R (Fin n → R)) :=
-    ⟨ModuleCat.ofHom σ, ModuleCat.ofHom π, ModuleCat.hom_ext h⟩
+  obtain ⟨n, ⟨r⟩⟩ := ModuleCat.exists_retract_pi_of_projective (L.X i)
   let f := fun _ : Fin n ↦ ModuleCat.of R R
   exact S.prop_of_retract r (S.prop_of_iso (ModuleCat.biproductIsoPi f)
     (S.prop_of_isLimit (biproduct.isLimit f) fun _ ↦ hR))
