@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.GlobalSections.Derived
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.PerfectStability
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Stability
 public import QPainleve.ToricQConnection.PointSheaf.IntermediateHeart
 import QPainleve.CategoryTheory.Functor.Monomorphism
 
@@ -50,7 +50,7 @@ variable (hq : ∀ i, Function.Injective (Y.obj.map (p i)).hom)
 
 section
 
-variable [IsNoetherian X] [IsProper (X ↘ Spec (.of k))]
+variable [IsProper (X ↘ Spec (.of k))]
 
 include hq hp in
 /-- The subobject Euler test in the geometric heart coincides with index
@@ -59,11 +59,15 @@ the open weight interval. -/
 theorem isIndexStable_iff_passesEulerTest
     (h : Y.HasVertexIntersections w)
     {n : ℤ} (hI : v.IsIntermediate (D.tStructure t) n) (hD : D ≤ DCoh X)
-    (hw : ∀ ⦃A : P.FullSubcategory⦄ (f : A ⟶ Y), Mono f →
-      (r (K A) ∈ Set.Ioo 0 d ↔ range (f.hom.app w).hom ≠ ⊥ ∧ range (f.hom.app w).hom ≠ ⊤))
-    (hG : ∀ ⦃A : P.FullSubcategory⦄ (f : A ⟶ Y), Mono f → r (K A) ∈ Set.Ioo 0 d →
-      A.obj.IsGluingFiber p ((derivedGlobalSections k X).obj (K A))) :
+    (hw : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+          ∀ ⦃A : P.FullSubcategory⦄ (f : A ⟶ Y), Mono f →
+            (r (K A) ∈ Set.Ioo 0 d ↔ range (f.hom.app w).hom ≠ ⊥ ∧ range (f.hom.app w).hom ≠ ⊤))
+    (hG : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+          ∀ ⦃A : P.FullSubcategory⦄ (f : A ⟶ Y), Mono f → r (K A) ∈ Set.Ioo 0 d →
+            A.obj.IsGluingFiber p ((derivedGlobalSections k X).obj (K A))) :
+    letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
     IsIndexStable (Loops Y.obj w) (Steps Y.obj p) ↔ passesEulerTest k H d (E.functor.obj Y) := by
+  have := isNoetherian_of_finiteType (X ↘ Spec (.of k))
   rw [passesEulerTest_iff, ← E.functor.forall_mono_iff_of_isEquivalence Y
     (fun A ↦ r A.obj.obj ∈ Set.Ioo 0 d → χ A.obj.obj ≤ 0) (by
       intro A B e

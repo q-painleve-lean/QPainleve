@@ -24,7 +24,7 @@ variable {R : Type*} [Ring R] {S : ShortComplex (ModuleCat.{u} R)}
 weight precisely when the image is nonzero and proper, provided the weights
 add and positivity detects nonzero outer terms. -/
 theorem mem_Ioo_iff_range (hS : S.ShortExact) {B : Type*}
-    [AddCommGroup B] [PartialOrder B] [IsOrderedAddMonoid B] {a b c : B} (he : b = a + c)
+    [AddCommMonoid B] [PartialOrder B] [IsOrderedCancelAddMonoid B] {a b c : B} (he : b = a + c)
     (ha : 0 < a ↔ ¬IsZero S.X₁) (hc : 0 < c ↔ ¬IsZero S.X₃) :
     a ∈ Set.Ioo 0 b ↔ range S.f.hom ≠ ⊥ ∧ range S.f.hom ≠ ⊤ := by
   have hf := (ModuleCat.mono_iff_injective S.f).mp hS.mono_f

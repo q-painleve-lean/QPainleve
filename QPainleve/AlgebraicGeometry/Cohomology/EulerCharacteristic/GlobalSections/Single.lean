@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Euler.Nonnegative
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Euler.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Derived.GlobalSections
 public import TauCeti.AlgebraicGeometry.Cohomology.EulerCharacteristic.Length
 import TauCeti.RingTheory.Length.Free
@@ -28,7 +28,7 @@ local notation "F" => derivedGlobalSections k X
 
 /-- At degree zero the cohomology comparison identifies the two Euler
 characteristics, even with the totalized dimension and sum conventions. -/
-@[simp] theorem homologyEulerChar_derivedGlobalSections_singleFunctor_zero (M : X.Modules) :
+private theorem homologyEulerChar_derivedGlobalSections_singleFunctor_zero (M : X.Modules) :
     homologyEulerChar ((F).obj ((singleFunctor X.Modules 0).obj M)) = lengthEulerChar k M := by
   rw [homologyEulerChar_eq_finsum_nat_of_isGE_zero, lengthEulerChar_def]
   apply finsum_congr
@@ -39,7 +39,7 @@ characteristics, even with the totalized dimension and sum conventions. -/
   rw [Module.toNat_length_eq_finrank, e.toLinearEquiv.finrank_eq]
 
 /-- A sheaf in degree `i` contributes the sign `(-1)^i`. -/
-theorem homologyEulerChar_derivedGlobalSections_singleFunctor (i : ℤ) (M : X.Modules) :
+@[simp] theorem homologyEulerChar_derivedGlobalSections_singleFunctor (i : ℤ) (M : X.Modules) :
     homologyEulerChar ((F).obj ((singleFunctor X.Modules i).obj M)) =
       (i.negOnePow : ℤ) • lengthEulerChar k M := by
   let e : (F).obj ((singleFunctor X.Modules i).obj M) ≅

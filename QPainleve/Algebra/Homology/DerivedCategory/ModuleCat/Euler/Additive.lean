@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Euler
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Euler.Basic
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.Basic
 import QPainleve.Algebra.Category.ModuleCat.SerreClass
 import QPainleve.Algebra.Category.ModuleCat.Finrank

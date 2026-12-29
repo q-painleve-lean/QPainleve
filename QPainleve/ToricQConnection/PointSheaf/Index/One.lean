@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.GlobalSections.Gluing
-public import QPainleve.ToricQConnection.PointSheaf.IndexStability
-public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.VertexWeight
-import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Subobject
+public import QPainleve.ToricQConnection.PointSheaf.Index.Stability
+public import QPainleve.ToricQConnection.PointSheaf.VertexWeight
 
 /-!
 # The point-sheaf criterion for an ordinary diagram of index one
@@ -56,7 +55,7 @@ local notation "Loops" X:arg w:arg =>
 variable (hq : ∀ i, Function.Injective (Y.obj.map (p i)).hom)
     (hp : ∀ i (f : j i ⟶ w), ∃ g : w ⟶ w, Y.obj.map f = Y.obj.map (p i) ≫ Y.obj.map g)
 
-variable [X.IsProjectiveOver k] [IsNoetherian X]
+variable [X.IsProjectiveOver k]
     [PreservesFiniteLimits (P.ι ⋙ (evaluation J (ModuleCat k)).obj w)]
     [PreservesFiniteColimits (P.ι ⋙ (evaluation J (ModuleCat k)).obj w)]
     (hX : topologicalKrullDim X = 2) (hH : H.IsNef k (X ↘ Spec (.of k)))
@@ -71,13 +70,17 @@ kernels or cokernels are required. -/
 theorem derivedGraphLineProperty_iff_torsionClass_eq_zero_and_isIndexStable
     (hi : ∀ a : J, ∃ g : a ⟶ w, Mono (Y.obj.map g))
     (hind : diagonalIndex (Steps Y.obj p) ⊤ = 1) (hd : 0 < d)
-    (hw : ∀ A : P.FullSubcategory, 0 ≤ r (K A) ∧ (r (K A) = 0 ↔ IsZero (A.obj.obj w)))
-    (hs : let U := (hI.truncation.obj (E.functor.obj Y)).X₃.obj.obj
+    (hw : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+          ∀ A : P.FullSubcategory, 0 ≤ r (K A) ∧ (r (K A) = 0 ↔ IsZero (A.obj.obj w)))
+    (hs : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+          let U := (hI.truncation.obj (E.functor.obj Y)).X₃.obj.obj
           r U = 0 → 0 ≤ χ U ∧ (χ U = 0 → -derivedTorsionClass U ∈ X.effectiveClasses))
     (hG : ∀ ⦃A : P.FullSubcategory⦄ (f : A ⟶ Y), Mono f →
       A.obj.IsGluingFiber p ((derivedGlobalSections k X).obj (K A))) :
+    letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
     (X ↘ Spec (.of k)).derivedGraphLineProperty (K Y) ↔
       derivedTorsionClass (K Y) = 0 ∧ IsIndexStable (Loops Y.obj w) (Steps Y.obj p) := by
+  have := isNoetherian_of_finiteType (X ↘ Spec (.of k))
   have ht := hD _ (E.functor.obj Y).obj.property
   have hpw (A : P.FullSubcategory) : 0 < r (K A) ↔ ¬IsZero (A.obj.obj w) := by
     rw [← (hw A).2, lt_iff_le_and_ne, and_iff_right (hw A).1, ne_comm]
