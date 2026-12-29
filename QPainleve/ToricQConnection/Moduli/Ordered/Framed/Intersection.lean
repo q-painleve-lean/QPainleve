@@ -58,15 +58,6 @@ abbrev framedStableEpiAtZero (U : Over B) :=
 
 local notation "E" => framedStableEpiAtZero k o v d s
 
-private theorem framedStable_zeroSteps_map {U V : Over B} (f : U ⟶ V) (M : (P).obj (O V)) :
-    (fun i ↦ filtration (A := (alg U).X)
-      (((P).map f.op.toLoc).toFunctor.obj M).obj i 0) =
-      fun i ↦ pulled f.left.left (filtration (A := (alg V).X) M.obj i 0) := by
-  funext i
-  exact (filtration_def _ i 0).trans
-    ((framedStable_map_step k o v d s f M (.inl (i, 0))).trans
-      (congrArg (pulled f.left.left) (filtration_def (A := (alg V).X) M.obj i 0).symm))
-
 /-- The zero diagonal remains epic under arbitrary change of test scheme. -/
 theorem framedStable_epiAtZero_map {U V : Over B} (f : U ⟶ V) (M : (P).obj (O V))
     (h : Epi (Subobject.quotientDiagonal (fun i ↦ filtration (A := (alg V).X) M.obj i 0))) :
@@ -100,7 +91,8 @@ theorem framedStable_epiAtZero_iff_forall_geometric (U : Over B) (M : (P).obj (O
     change x ≫ U.left.hom = (x ≫ U.hom.left) ≫ (B).hom
     rw [Category.assoc, Over.w])) (by ext; rfl)
   exact (congrArg (fun Z ↦ Epi (Subobject.quotientDiagonal Z))
-    (framedStable_zeroSteps_map k o v d s f M)).mp (hg y f)
+    (funext fun i ↦ (D).reindex_filtration (wt) (rk) ((F).map f)
+      (StableOrdered.forget.obj M) i 0)).mp (hg y f)
 
 include hv in
 /-- The zero intersection on the surjective locus is a line commuting

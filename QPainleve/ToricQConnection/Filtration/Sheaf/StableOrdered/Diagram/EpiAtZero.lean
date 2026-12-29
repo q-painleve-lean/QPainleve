@@ -65,10 +65,7 @@ instance : (P₀).IsClosedUnderMapObj where
       (epi_quotientDiagonal_pulled
         (fun i ↦ filtration (A := (algebraAt A X.as.unop).X) M i 0) (S.map f.as.unop))
     funext i
-    exact (filtration_def (A := (algebraAt A Y.as.unop).X) _ i 0).trans
-      ((pulled_eq_imageSubobject (S.map f.as.unop) _).symm.trans
-        (congrArg (pulled (S.map f.as.unop))
-          (filtration_def (A := (algebraAt A X.as.unop).X) M i 0).symm))
+    exact E.reindex_filtration w d f.as.unop ⟨M, hs.toIsOrdered⟩ i 0
 
 /-- The full inclusion forgetting surjectivity of the zero diagonal. -/
 abbrev stableEpiAtZeroToStable : (P₀).fullsubcategory ⟶ E.stable w d :=

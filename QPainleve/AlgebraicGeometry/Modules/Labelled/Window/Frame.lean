@@ -8,9 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Lines
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Line
 import all QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Line
-public import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 public import QPainleve.CategoryTheory.Comma.TensorAction
-public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Select
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Tensor.Window
 
 /-! # Factoring out an invertible intersection from a groupoid of labelled modules -/
