@@ -51,9 +51,23 @@ theorem IsIndexStable.index_le_index_gluingDifference_of_surjective
     (hs : IsIndexStable A P) (hg : Surjective g) (ht : ker g ≠ ⊤)
     (hinv : ∀ l, ker g ∈ (A l).invtSubmodule) (h : Q ≤ R)
     [FiniteDimensional K ((∀ i, W ⧸ P i) ⧸ LinearMap.range D)]
-    [FiniteDimensional K (ker (gluingDifference p))]
-    [FiniteDimensional K (ker D)] :
+    [FiniteDimensional K (ker (gluingDifference p))] :
     (D).index ≤ (gluingDifference p).index := by
+  have : FiniteDimensional K (ker D) := by
+    refine Module.Finite.iff_fg.mpr (fg_of_fg_map_of_fg_inf_ker g ?_ ?_)
+    · have := finite_ker_pi_mkQ_of_le_range (p := p) (S := Q) h
+      have hle : (ker D).map g ≤ ker (LinearMap.pi fun i ↦ mkQ ((Q) i)) := by
+        simp only [ker_pi, ker_mkQ]
+        exact le_iInf fun i ↦ map_mono (iInf_le P i)
+      have := isNoetherian_of_le hle
+      exact Module.Finite.iff_fg.mp (IsNoetherian.finite _ _)
+    · by_cases hb : ker g = ⊥
+      · rw [hb, inf_bot_eq]
+        exact fg_bot
+      have hfin := (isIndexStable_iff.mp hs _ hb ht hinv).1
+      rw [inf_comm, ← map_comap_subtype]
+      apply Submodule.FG.map
+      simpa only [ker_pi, ker_mkQ, comap_iInf] using Module.Finite.iff_fg.mp hfin
   have he := diagonalIndex_ker_add_index_gluingDifference hg h
   have hn := hs.nonpos ht hinv
   omega

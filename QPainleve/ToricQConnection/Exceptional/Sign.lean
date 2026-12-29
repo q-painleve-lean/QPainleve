@@ -83,7 +83,7 @@ end
 
 namespace BoundaryChain
 
-variable {K ρ : Type*} [Field K] [Finite ρ] {n : ρ → ℕ}
+variable {K ρ : Type*} [Field K] {n : ρ → ℕ}
     {t : ∀ r, Fin (n r) → K} {V : ∀ r, Fin (n r + 1) → Type*}
     [∀ r j, AddCommGroup (V r j)] [∀ r j, Module K (V r j)]
     (A : ∀ r, BoundaryChain (t r) (V r))
@@ -110,17 +110,25 @@ theorem exceptional_sign_alongBoundary [∀ r, Subsingleton (V r (Fin.last (n r)
     letI : IsIntegral M.1 := (isClosedPointTower_alongBoundary i J hJ).isIntegral f
     let c := markedExceptionalContribution (V := V) (fun r ↦ (A r).forward) M.2.toTower σ
     (-c) ∈ M.1.effectiveClasses ∧ (c = 0 ↔ ∀ r j, Subsingleton (V r j)) := by
-  let := Fintype.ofFinite ρ
+  classical
+  let := Fintype.ofInjective σ σ.injective
   let M := alongBoundary i J
   have ht := isClosedPointTower_alongBoundary i J hJ
   have : IsIntegral M.1 := ht.isIntegral f
   let E (p : Σ r, Fin (n r)) := Additive.ofMul (M.2.toTower.exceptionalClass (σ p))
   constructor
   case right =>
-    rw [markedExceptionalContribution_eq_sum]
+    rw [markedExceptionalContribution_eq_finsum, finsum_eq_sum_of_fintype]
     exact sum_index_smul_eq_zero_iff A hk E
       ((linearIndependent_exceptionalClass (ht.bijective_picardHom f).injective).comp σ σ.injective)
-  rw [markedExceptionalContribution_eq_sum, ← Finset.sum_neg_distrib]
+  let rays := Finset.univ.image (Sigma.fst : (Σ r, Fin (n r)) → ρ)
+  have he : (Finset.univ : Finset (Σ r, Fin (n r))) =
+      rays.sigma (fun r ↦ (Finset.univ : Finset (Fin (n r)))) := by
+    ext p
+    exact iff_of_true (Finset.mem_univ _)
+      (Finset.mem_sigma.mpr ⟨Finset.mem_image_of_mem _ (Finset.mem_univ p), Finset.mem_univ _⟩)
+  rw [markedExceptionalContribution_eq_finsum, finsum_eq_sum_of_fintype, he, Finset.sum_sigma,
+    ← Finset.sum_neg_distrib]
   apply M.1.effectiveClasses.sum_mem
   intro r _
   have : ∀ j, Module.Finite K (V r j) := LinearMap.finite_vertex (A r).forward (hk r)

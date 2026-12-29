@@ -100,7 +100,6 @@ theorem eq_zero_of_isIndexStable_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
     by_contra! h
     have ht : LinearMap.ker g ≠ ⊤ :=
       mt LinearMap.ker_eq_top.mp (LinearMap.ne_zero_of_surjective hg)
-    have := Module.finite_of_finrank_pos (LinearMap.finrank_ker_pos_of_index_pos hpos)
     have hle := hst.index_le_index_gluingDifference_of_surjective hg ht hinv
       (p := fun r ↦ (A r).toTorus) hmap
     exact (hpos.trans_le hle).not_ge hχ

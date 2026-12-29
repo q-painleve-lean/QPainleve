@@ -57,7 +57,7 @@ include hk in
 /-- For a finite-dimensional torus and nonpositive Euler characteristic the torus vanishes,
 the exceptional contribution is anti-effective, and every nonzero diagram
 has nonzero exceptional contribution. This direction needs no projectivity. -/
-theorem exceptional_sign_of_index_nonpos [Finite ι] [Module.Finite K W] [IsNoetherian X]
+theorem exceptional_sign_of_index_nonpos [Module.Finite K W] [IsNoetherian X]
     (f : X ⟶ Spec (.of k)) [SmoothOfRelativeDimension 2 f]
     (hχ : (gluingDifference (fun r ↦ (A r).toTorus)).index ≤ 0) :
     let M := alongBoundary i J
