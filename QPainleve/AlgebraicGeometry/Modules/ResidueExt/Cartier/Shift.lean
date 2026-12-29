@@ -8,9 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Skyscraper
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Cartier.Basic
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-public import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
 
-/-! # Derived morphisms from a closed point to a Cartier twist -/
+/-! # Derived morphisms from a closed point into a sheaf with a Cartier stalk -/
 
 public section
 
@@ -35,14 +34,12 @@ variable [IsRegularLocalRing (X.presheaf.stalk p)] {n : ℕ}
   (hd : ringKrullDim (X.presheaf.stalk p) = ↑(n + 1 : ℕ))
   (hI : p ∈ I.support → ∃ x : X.presheaf.stalk p, IsSMulRegular (X.presheaf.stalk p) x ∧
     I.stalkIdeal p = Ideal.span {x})
-  (N D : X.Modules) [N.IsQuasicoherent] [D.IsQuasicoherent]
-  (hN : Nonempty (N.presheaf.stalk p ≃ₗ[X.presheaf.stalk p] X.presheaf.stalk p))
-  (hD : Nonempty (D.presheaf.stalk p ≃ₗ[X.presheaf.stalk p] X.presheaf.stalk p))
+  (M : X.Modules) [M.IsQuasicoherent]
+  (hM : Nonempty (M.presheaf.stalk p ≃ₗ[X.presheaf.stalk p] (X.presheaf.stalk p ⧸ I.stalkIdeal p)))
 
-local notation "M" => (D ⊗ (N ⊗ I.pushforwardSubscheme))
 local notation "Q" => (Functor.obj F M)
 
-include hp hd hI hN hD
+include hp hd hI hM
 
 /-- The two adjacent degrees for a Cartier equation. On the support
 each is a copy of the residue field and away from it both vanish. -/
@@ -51,8 +48,11 @@ theorem hom_shift_skyscraperResidueField_cartier
     Module.Finite k (P ⟶ (Q)⟦(n : ℤ)⟧) ∧
     Module.finrank k (P ⟶ (Q)⟦(n : ℤ)⟧) = Module.finrank k (P ⟶ (Q)⟦(↑(n + 1 : ℕ) : ℤ)⟧) ∧
     ∀ j : ℤ, j ≠ n → j ≠ (↑(n + 1 : ℕ) : ℤ) → Subsingleton (P ⟶ (Q)⟦j⟧) := by
-  obtain ⟨e⟩ := hD
-  let t := tensorStalkEquivOfLeft p D (N ⊗ I.pushforwardSubscheme) e
+  obtain ⟨e⟩ := hM
+  let N : X.Modules := 𝟙_ X.Modules
+  have hN : Nonempty (N.presheaf.stalk p ≃ₗ[R] R) := ⟨(unitStalkLinearEquiv p).symm⟩
+  obtain ⟨a⟩ := I.nonempty_linearEquiv_stalk_tensor_pushforwardSubscheme N p hN
+  let t := e.trans a.symm
   let E (i : ℕ) := (skyscraperResidueFieldHomShiftLinearEquiv k hp M i).trans
     (residueExtEquivOfStalkEquiv k p t i)
   have he := finrank_residueExt_eq_finrank_residueExt_succ_of_stalkIdeal_eq_span_singleton

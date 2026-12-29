@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Linear
-import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
 import QPainleve.AlgebraicGeometry.Modules.Ext.Cohomology
 import QPainleve.AlgebraicGeometry.Modules.Tensor.Sections
@@ -51,12 +50,13 @@ theorem subsingleton_cohomology_succ (h : HasNonnegativeTreeDegree k L I d) (n :
       have hm : Subsingleton (Cohomology S.X₂ (n + 2)) :=
         (cohomologyTensorBiprodLinearEquiv k L.obj I.pushforwardSubscheme
           J.pushforwardSubscheme _).injective.subsingleton
-      have hp : Subsingleton (Cohomology S.X₃ (n + 1)) := by
-        have := subsingleton_cohomology_succ_of_isAffineHom
-          ((I ⊔ J).subscheme ↘ Spec (.of k))
-          ((Scheme.Modules.pullback (I ⊔ J).subschemeι).obj L.obj) n
-        exact ((I ⊔ J).cohomologyTensorRestrictionEquiv k L _).injective.subsingleton
-      exact TauCeti.subsingleton_of_exact (exact_cohomologyδ_cohomologyMap hs (n + 1) (n + 2) rfl)
+      have : IsFinite ((I ⊔ J).subschemeι ≫ X ↘ Spec (.of k)) := by
+        rw [comp_over]
+        infer_instance
+      have hp : Subsingleton (Cohomology S.X₃ (n + 1)) :=
+        subsingleton_cohomology_succ_tensor_pushforwardSubscheme k (I ⊔ J)
+          ((InvertibleSheaf.toFixedRankOne X).obj L) n
+      exact subsingleton_cohomology_X₁ hs (n + 1) (n + 2) rfl hp hm
 
 open CategoryTheory.Abelian DerivedCategory
 
