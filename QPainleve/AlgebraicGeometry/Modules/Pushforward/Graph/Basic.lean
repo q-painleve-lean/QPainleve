@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Diagram.Invertible
 public import QPainleve.AlgebraicGeometry.Morphisms.Separated.Graph
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Preimmersion.Line
 public import Mathlib.CategoryTheory.Groupoid.Discrete
-public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Core
+public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Core.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.BaseChange
 
 /-! # The groupoid morphism sending a line to the sheaf on its graph -/

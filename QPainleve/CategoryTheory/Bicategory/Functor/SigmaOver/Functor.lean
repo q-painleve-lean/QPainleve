@@ -49,27 +49,20 @@ variable {D : Type*} [Category* D] (A : ∀ a : T ⟶ S, F.obj (.mk (op (Over.mk
     have he : a = b := Hom.base_eq f
     subst b
     exact (A a).map ((fullyFaithfulι F a).preimage (X := x) (Y := y) f)
-  have descMap_ι (a : T ⟶ S) {x y : F.obj (.mk (op (Over.mk a)))} (f : x ⟶ y) :
-      descMap ((ι F a).map f) = (A a).map f := by
-    change (A a).map ((fullyFaithfulι F a).preimage ((ι F a).map f)) = _
-    rw [Functor.FullyFaithful.preimage_map]
   exact {
     obj X := (A X.base).obj X.fiber
     map := @descMap
     map_id := by
       rintro ⟨a, x⟩
-      change descMap (𝟙 ((ι F a).obj x)) = _
-      rw [← Functor.map_id]
-      exact (descMap_ι a (𝟙 x)).trans ((A a).map_id x)
+      change (A a).map ((fullyFaithfulι F a).preimage (𝟙 ((ι F a).obj x))) = _
+      rw [Functor.FullyFaithful.preimage_id, Functor.map_id]
     map_comp := by
       rintro ⟨a, x⟩ ⟨b, y⟩ ⟨c, z⟩ f g
       obtain rfl : a = b := Hom.base_eq f
       obtain rfl : a = c := Hom.base_eq g
-      obtain ⟨i, rfl⟩ := (ι F a).map_surjective (X := x) (Y := y) f
-      obtain ⟨j, rfl⟩ := (ι F a).map_surjective (X := y) (Y := z) g
-      erw [← Functor.map_comp]
-      exact (descMap_ι a (i ≫ j)).trans (((A a).map_comp i j).trans
-        (congrArg₂ (· ≫ ·) (descMap_ι a i).symm (descMap_ι a j).symm)) }
+      exact (congrArg (A a).map
+        ((fullyFaithfulι F a).preimage_comp (X := x) (Y := y) (Z := z) f g)).trans
+          ((A a).map_comp _ _) }
 
 @[simp] theorem descFunctor_obj (X : Obj F T) :
     (descFunctor A).obj X = (A X.base).obj X.fiber := by rfl

@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Graph.Relative
 public import QPainleve.CategoryTheory.Bicategory.Functor.SigmaOver.Desc
 public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.EssentialImage
-public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.CoreOver
+public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Core.Over
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.EssentialImage
 
 /-!
