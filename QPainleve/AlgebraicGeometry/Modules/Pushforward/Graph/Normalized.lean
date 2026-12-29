@@ -35,7 +35,7 @@ local notation "D" => Over.forget (Over.mk f) ⋙ Over.forget S
 local notation "R" => InvertibleSheaf.pullback
 
 /-- Classify graph lines by their point and prescribed line over the test scheme. -/
-@[expose] def normalizedGraphEquivalence :
+def normalizedGraphEquivalence :
     Bicategory.Equivalence (pointsWithLine f) (P).essImageObjectProperty.fullsubcategory :=
   (N).trans (P).essImageEquivalence
 
@@ -46,6 +46,17 @@ theorem normalizedGraphEquivalence_hom :
 
 theorem normalizedGraphEquivalence_inv :
     (E).inv = (P).essImageEquivalence.inv ≫ (N).inv := by rfl
+
+@[simp] theorem normalizedGraphEquivalence_unit :
+    (E).unit = ((N).trans (P).essImageEquivalence).unit ≪≫
+      eqToIso (by rw [normalizedGraphEquivalence_hom, normalizedGraphEquivalence_inv]; rfl) := by
+  exact (Iso.trans_refl _).symm
+
+@[simp] theorem normalizedGraphEquivalence_counit :
+    (E).counit =
+      eqToIso (by rw [normalizedGraphEquivalence_hom, normalizedGraphEquivalence_inv]; rfl) ≪≫
+      ((N).trans (P).essImageEquivalence).counit := by
+  exact (Iso.refl_trans _).symm
 
 variable (i : LocallyDiscrete (Over S)ᵒᵖ)
 
@@ -139,7 +150,8 @@ def normalizedGraphEvaluationIso
     (p : sigmaOver.Obj L i.as.unop) :
     ((normalizedGraphEvaluationIso f V W e).hom.as.app i).toNatTrans.app p =
       let q := ((N).hom.app i).toFunctor.obj p
-      (e.hom.as.app (.mk (Opposite.op (Over.mk q.base)))).toNatTrans.app q.fiber ≫
+      eqToHom (by dsimp only [q]; rw [normalizedGraphEquivalence_hom]; rfl) ≫
+        (e.hom.as.app (.mk (Opposite.op (Over.mk q.base)))).toNatTrans.app q.fiber ≫
         ((π).app i).toFunctor.map (((N).unit.inv.as.app i).toNatTrans.app p) := by
   let q := ((N).hom.app i).toFunctor.obj p
   let A := (P).essImageEquivalence.hom ≫ W
@@ -147,6 +159,8 @@ def normalizedGraphEvaluationIso
   let η := sigmaOver.ιStrongTrans.{u, u + 1, u, u + 1} L ≫ (U).whiskerLeft B
   let d := sigmaOver.descUniq.{u, u + 1, u, u + 1} (G := H) η A e
   let r := sigmaOver.descUniq.{u, u + 1, u, u + 1} (G := H) η B (Iso.refl _)
+  dsimp only
+  erw [eqToHom_refl, Category.id_comp]
   let t := ((π).app i).toFunctor.map (((N).unit.inv.as.app i).toNatTrans.app p)
   change 𝟙 _ ≫ ((d.hom.as.app i).toNatTrans.app q ≫ (r.inv.as.app i).toNatTrans.app q) ≫
     𝟙 _ ≫ t ≫ 𝟙 _ = _
@@ -163,7 +177,8 @@ def normalizedGraphEvaluationIso
     ((normalizedGraphEvaluationIso f V W e).inv.as.app i).toNatTrans.app p =
       let q := ((N).hom.app i).toFunctor.obj p
       ((π).app i).toFunctor.map (((N).unit.hom.as.app i).toNatTrans.app p) ≫
-        (e.inv.as.app (.mk (Opposite.op (Over.mk q.base)))).toNatTrans.app q.fiber := by
+        (e.inv.as.app (.mk (Opposite.op (Over.mk q.base)))).toNatTrans.app q.fiber ≫
+        eqToHom (by dsimp only [q]; rw [normalizedGraphEquivalence_hom]; rfl) := by
   let q := ((N).hom.app i).toFunctor.obj p
   let c := (Cat.Hom.toNatIso (StrongTrans.isoApp (normalizedGraphEvaluationIso f V W e) i)).app p
   let d := (Cat.Hom.toNatIso
@@ -175,7 +190,11 @@ def normalizedGraphEvaluationIso
     Iso.symm_hom, Iso.symm_inv] at h
   iterate 3 erw [Iso.app_hom, Cat.Hom.toNatIso_hom, StrongTrans.isoApp_hom,
     Iso.app_inv, Cat.Hom.toNatIso_inv, StrongTrans.isoApp_inv] at h
-  exact h.mpr (normalizedGraphEvaluationIso_hom_app f V i W e p)
+  have hh := normalizedGraphEvaluationIso_hom_app f V i W e p
+  dsimp only at hh ⊢
+  erw [eqToHom_refl, Category.id_comp] at hh
+  erw [eqToHom_refl, Category.comp_id]
+  exact h.mpr hh
 
 end Evaluation
 

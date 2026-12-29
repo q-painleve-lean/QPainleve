@@ -124,10 +124,25 @@ private theorem compare_comp {i j k : J} (a : i ⟶ j) (b : j ⟶ k)
     (transition_comp f V a b)
 
 /-- Tensor the line on the slice with the pullback of the reference line. -/
-@[expose] def pointsWithLineTensor : (𝓛) ⟶ (𝓛) :=
+def pointsWithLineTensor : (𝓛) ⟶ (𝓛) :=
   StrongTrans.ofComponents (F := 𝓛) (H := 𝓛)
     (fun i ↦ tensorRight (ref i)) (fun a ↦ compare f V a)
     (by exact compare_id f V) (by exact fun a b ↦ compare_comp f V a b)
+
+@[simp] theorem pointsWithLineTensor_app_toFunctor (i : J) :
+    ((pointsWithLineTensor f V).app i).toFunctor = tensorRight (ref i) := by rfl
+
+@[simp] theorem pointsWithLineTensor_naturality {i j : J} (a : i ⟶ j) :
+    (pointsWithLineTensor f V).naturality a =
+      Cat.Hom.isoMk
+        (F := ((𝓛).map a ≫ (pointsWithLineTensor f V).app j).toFunctor)
+        (G := ((pointsWithLineTensor f V).app i ≫ (𝓛).map a).toFunctor)
+        (eqToIso (by erw [Cat.Hom.comp_toFunctor, pointsWithLineTensor_app_toFunctor]; rfl) ≪≫
+          compare f V a ≪≫
+          eqToIso (by erw [Cat.Hom.comp_toFunctor, pointsWithLineTensor_app_toFunctor]; rfl)) := by
+  apply Iso.ext
+  erw [eqToIso_refl, eqToIso_refl, Iso.refl_trans, Iso.trans_refl]
+  rfl
 
 end
 
@@ -138,7 +153,7 @@ abbrev pointTensorEquivalence (i : J) :=
 
 /-- Cancel the contribution of the reference line pulled back to the moving point.
 Both directions commute with all changes of test scheme. -/
-@[expose] def normalizePointsWithLine :
+def normalizePointsWithLine :
     Bicategory.Equivalence (pointsWithLine f) (pointsWithLine f) :=
   (sigmaOver.equivalenceMk.{u, u + 1, u, u + 1} (pointsWithLineTensor f V).core
     (fun i ↦ (pointTensorEquivalence f V i).inverse)
@@ -184,7 +199,10 @@ local notation "N" => normalizePointsWithLine f V
     (p : sigmaOver.Obj ((linesOn D).fullsubcategory.core) i.as.unop) :
     ((N).unit.hom.as.app i).toNatTrans.app p =
       (sigmaOver.ι (𝓛).core p.base).map
-        ((pointTensorEquivalence f V (.mk (op (Over.mk p.base)))).counitIso.inv.app p.fiber) := by
+        ((pointTensorEquivalence f V (.mk (op (Over.mk p.base)))).counitIso.inv.app p.fiber) ≫
+        eqToHom (by erw [StrongTrans.comp_app, Cat.Hom.comp_toFunctor, Functor.comp_obj,
+          normalizePointsWithLine_hom_app_toFunctor,
+          normalizePointsWithLine_inv_app_toFunctor]; rfl) := by
   unfold normalizePointsWithLine
   erw [Bicategory.Equivalence.symm_unit, Iso.symm_hom, sigmaOver.equivalenceMk_counit_inv_app]
   rfl
@@ -192,8 +210,11 @@ local notation "N" => normalizePointsWithLine f V
 @[simp] theorem normalizePointsWithLine_unit_inv_app
     (p : sigmaOver.Obj ((linesOn D).fullsubcategory.core) i.as.unop) :
     ((N).unit.inv.as.app i).toNatTrans.app p =
-      (sigmaOver.ι (𝓛).core p.base).map
-        ((pointTensorEquivalence f V (.mk (op (Over.mk p.base)))).counitIso.hom.app p.fiber) := by
+      eqToHom (by erw [StrongTrans.comp_app, Cat.Hom.comp_toFunctor, Functor.comp_obj,
+          normalizePointsWithLine_hom_app_toFunctor,
+          normalizePointsWithLine_inv_app_toFunctor]; rfl) ≫
+        (sigmaOver.ι (𝓛).core p.base).map
+          ((pointTensorEquivalence f V (.mk (op (Over.mk p.base)))).counitIso.hom.app p.fiber) := by
   unfold normalizePointsWithLine
   erw [Bicategory.Equivalence.symm_unit, Iso.symm_inv, sigmaOver.equivalenceMk_counit_hom_app]
   rfl
@@ -201,8 +222,11 @@ local notation "N" => normalizePointsWithLine f V
 @[simp] theorem normalizePointsWithLine_counit_hom_app
     (p : sigmaOver.Obj ((linesOn D).fullsubcategory.core) i.as.unop) :
     ((N).counit.hom.as.app i).toNatTrans.app p =
-      (sigmaOver.ι (𝓛).core p.base).map
-        ((pointTensorEquivalence f V (.mk (op (Over.mk p.base)))).unitIso.inv.app p.fiber) := by
+      eqToHom (by erw [StrongTrans.comp_app, Cat.Hom.comp_toFunctor, Functor.comp_obj,
+          normalizePointsWithLine_hom_app_toFunctor,
+          normalizePointsWithLine_inv_app_toFunctor]; rfl) ≫
+        (sigmaOver.ι (𝓛).core p.base).map
+          ((pointTensorEquivalence f V (.mk (op (Over.mk p.base)))).unitIso.inv.app p.fiber) := by
   unfold normalizePointsWithLine
   erw [Bicategory.Equivalence.symm_counit, Iso.symm_hom, sigmaOver.equivalenceMk_unit_inv_app]
   rfl
@@ -211,7 +235,10 @@ local notation "N" => normalizePointsWithLine f V
     (p : sigmaOver.Obj ((linesOn D).fullsubcategory.core) i.as.unop) :
     ((N).counit.inv.as.app i).toNatTrans.app p =
       (sigmaOver.ι (𝓛).core p.base).map
-        ((pointTensorEquivalence f V (.mk (op (Over.mk p.base)))).unitIso.hom.app p.fiber) := by
+        ((pointTensorEquivalence f V (.mk (op (Over.mk p.base)))).unitIso.hom.app p.fiber) ≫
+        eqToHom (by erw [StrongTrans.comp_app, Cat.Hom.comp_toFunctor, Functor.comp_obj,
+          normalizePointsWithLine_hom_app_toFunctor,
+          normalizePointsWithLine_inv_app_toFunctor]; rfl) := by
   unfold normalizePointsWithLine
   erw [Bicategory.Equivalence.symm_counit, Iso.symm_inv, sigmaOver.equivalenceMk_unit_hom_app]
   rfl
@@ -223,16 +250,30 @@ variable {i j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j)
 @[simp] theorem normalizePointsWithLine_inv_naturality_hom_app
     (p : sigmaOver.Obj ((linesOn D).fullsubcategory.core) i.as.unop) :
     ((N).inv.naturality a).hom.toNatTrans.app p =
-      (sigmaOver.ι (𝓛).core (a.as.unop ≫ p.base)).map
-        ((compare f V (sigmaOver.lift a.as.unop p.base).op.toLoc).core.hom.app p.fiber) := by
+      eqToHom (by erw [Cat.Hom.comp_toFunctor, Functor.comp_obj,
+          normalizePointsWithLine_inv_app_toFunctor]; rfl) ≫
+        (sigmaOver.ι (𝓛).core (a.as.unop ≫ p.base)).map
+          ((compare f V (sigmaOver.lift a.as.unop p.base).op.toLoc).core.hom.app p.fiber) ≫
+        eqToHom (by erw [Cat.Hom.comp_toFunctor, Functor.comp_obj,
+          normalizePointsWithLine_inv_app_toFunctor]; rfl) := by
+  unfold normalizePointsWithLine
+  erw [conj_eqToHom_iff_heq', Bicategory.Equivalence.symm_inv, sigmaOver.equivalenceMk_hom]
+  apply heq_of_eq
   exact sigmaOver.desc_comp_ιStrongTrans_naturality_hom_app.{u, u + 1, u, u + 1}
     (pointsWithLineTensor f V).core a p
 
 @[simp] theorem normalizePointsWithLine_inv_naturality_inv_app
     (p : sigmaOver.Obj ((linesOn D).fullsubcategory.core) i.as.unop) :
     ((N).inv.naturality a).inv.toNatTrans.app p =
-      (sigmaOver.ι (𝓛).core (a.as.unop ≫ p.base)).map
-        ((compare f V (sigmaOver.lift a.as.unop p.base).op.toLoc).core.inv.app p.fiber) := by
+      eqToHom (by erw [Cat.Hom.comp_toFunctor, Functor.comp_obj,
+          normalizePointsWithLine_inv_app_toFunctor]; rfl) ≫
+        (sigmaOver.ι (𝓛).core (a.as.unop ≫ p.base)).map
+          ((compare f V (sigmaOver.lift a.as.unop p.base).op.toLoc).core.inv.app p.fiber) ≫
+        eqToHom (by erw [Cat.Hom.comp_toFunctor, Functor.comp_obj,
+          normalizePointsWithLine_inv_app_toFunctor]; rfl) := by
+  unfold normalizePointsWithLine
+  erw [conj_eqToHom_iff_heq', Bicategory.Equivalence.symm_inv, sigmaOver.equivalenceMk_hom]
+  apply heq_of_eq
   exact sigmaOver.desc_comp_ιStrongTrans_naturality_inv_app.{u, u + 1, u, u + 1}
     (pointsWithLineTensor f V).core a p
 
@@ -246,10 +287,10 @@ variable {i j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j)
       G.map (F.map (((N).unit.hom.as.app i).toNatTrans.app p)) ≫
         G.map (((N).inv.naturality a).inv.toNatTrans.app q) ≫
           ((N).counit.hom.as.app j).toNatTrans.app (F.obj q) := by
-  unfold normalizePointsWithLine sigmaOver.equivalenceMk
+  unfold normalizePointsWithLine
   dsimp only [Bicategory.Equivalence.symm_hom]
-  erw [StrongTrans.equivalenceMk_inv_naturality,
-    Iso.symm_hom, Cat.mateIsoEquiv_inv_app]
+  erw [sigmaOver.equivalenceMk_inv_naturality,
+    Iso.symm_hom, Cat.mateIsoEquiv_inv_app, StrongTrans.isoApp_inv, StrongTrans.isoApp_inv]
   rfl
 
 @[simp] theorem normalizePointsWithLine_hom_naturality_inv_app
@@ -261,10 +302,10 @@ variable {i j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j)
       ((N).counit.inv.as.app j).toNatTrans.app (F.obj q) ≫
         G.map (((N).inv.naturality a).hom.toNatTrans.app q) ≫
           G.map (F.map (((N).unit.inv.as.app i).toNatTrans.app p)) := by
-  unfold normalizePointsWithLine sigmaOver.equivalenceMk
+  unfold normalizePointsWithLine
   dsimp only [Bicategory.Equivalence.symm_hom]
-  erw [StrongTrans.equivalenceMk_inv_naturality,
-    Iso.symm_inv, Cat.mateIsoEquiv_hom_app]
+  erw [sigmaOver.equivalenceMk_inv_naturality,
+    Iso.symm_inv, Cat.mateIsoEquiv_hom_app, StrongTrans.isoApp_hom, StrongTrans.isoApp_hom]
   rfl
 
 end

@@ -107,7 +107,7 @@ local notation "Q" => fun i ↦ Cat.Hom.toFunctor (StrongTrans.app η i)
 
 /-- Assemble component equivalences over the slice, retaining the chosen inverse
 on each summand. Its pullback comparisons are mates of those of the forward map. -/
-@[expose] def equivalenceMk : Bicategory.Equivalence F.sigmaOver G.sigmaOver :=
+def equivalenceMk : Bicategory.Equivalence F.sigmaOver G.sigmaOver :=
   (A).equivalenceMk
     (fun i ↦ (B i.as.unop).toCatHom)
     (fun i ↦ Cat.Hom.isoMk ((assembleCompIso Q R (fun j ↦ (unit j).symm) i.as.unop).symm))
@@ -132,24 +132,58 @@ on each summand. Its pullback comparisons are mates of those of the forward map.
       descFunctor (F := G) (T := i.as.unop) fun a ↦
         R (.mk (op (Over.mk a))) ⋙ ι F a := by rfl
 
+/-- The inverse comparison is the inverse mate of the forward comparison. -/
+theorem equivalenceMk_inv_naturality {i j : LocallyDiscrete Cᵒᵖ} (a : i ⟶ j) :
+    (equivalenceMk η R unit counit triangle).inv.naturality a =
+      let e := equivalenceMk η R unit counit triangle
+      let d := fun k ↦ Bicategory.Equivalence.mk (e.hom.app k) (e.inv.app k)
+        (StrongTrans.isoApp e.unit k) (StrongTrans.isoApp e.counit k) (by
+          apply Iso.ext
+          have h := congrArg Iso.hom e.left_triangle
+          rw [leftZigzagIso_hom, Iso.trans_hom, Iso.symm_hom] at h
+          erw [leftZigzagIso_hom, Iso.trans_hom, Iso.symm_hom, StrongTrans.isoApp_hom,
+            StrongTrans.isoApp_hom]
+          exact (StrongTrans.left_triangle_iff_components _ _).mp h k)
+      ((d i).mateIsoEquiv (d j) (e.hom.naturality a)).symm := by
+  dsimp only
+  apply Iso.ext
+  ext p
+  unfold equivalenceMk
+  erw [StrongTrans.equivalenceMk_inv_naturality, Iso.symm_hom,
+    Cat.mateIsoEquiv_inv_app, Iso.symm_hom, Cat.mateIsoEquiv_inv_app]
+  erw [StrongTrans.isoApp_inv, StrongTrans.isoApp_inv]
+  rfl
+
 @[simp] theorem equivalenceMk_unit_hom_app (i : LocallyDiscrete Cᵒᵖ) (x : Obj F i.as.unop) :
     ((equivalenceMk η R unit counit triangle).unit.hom.as.app i).toNatTrans.app x =
-      (ι F x.base).map ((unit (.mk (op (Over.mk x.base)))).hom.app x.fiber) := by
+      (ι F x.base).map ((unit (.mk (op (Over.mk x.base)))).hom.app x.fiber) ≫
+        eqToHom (by erw [StrongTrans.comp_app, Cat.Hom.comp_toFunctor, Functor.comp_obj,
+          equivalenceMk_hom, equivalenceMk_inv_app_toFunctor]; rfl) := by
+  erw [eqToHom_refl, Category.comp_id]
   exact assembleCompIso_inv_app Q R (fun j ↦ (unit j).symm) _ x
 
 @[simp] theorem equivalenceMk_unit_inv_app (i : LocallyDiscrete Cᵒᵖ) (x : Obj F i.as.unop) :
     ((equivalenceMk η R unit counit triangle).unit.inv.as.app i).toNatTrans.app x =
-      (ι F x.base).map ((unit (.mk (op (Over.mk x.base)))).inv.app x.fiber) := by
+      eqToHom (by erw [StrongTrans.comp_app, Cat.Hom.comp_toFunctor, Functor.comp_obj,
+          equivalenceMk_hom, equivalenceMk_inv_app_toFunctor]) ≫
+        (ι F x.base).map ((unit (.mk (op (Over.mk x.base)))).inv.app x.fiber) := by
+  erw [eqToHom_refl, Category.id_comp]
   exact assembleCompIso_hom_app Q R (fun j ↦ (unit j).symm) _ x
 
 @[simp] theorem equivalenceMk_counit_hom_app (i : LocallyDiscrete Cᵒᵖ) (x : Obj G i.as.unop) :
     ((equivalenceMk η R unit counit triangle).counit.hom.as.app i).toNatTrans.app x =
-      (ι G x.base).map ((counit (.mk (op (Over.mk x.base)))).hom.app x.fiber) := by
+      eqToHom (by erw [StrongTrans.comp_app, Cat.Hom.comp_toFunctor, Functor.comp_obj,
+          equivalenceMk_hom, equivalenceMk_inv_app_toFunctor]) ≫
+        (ι G x.base).map ((counit (.mk (op (Over.mk x.base)))).hom.app x.fiber) := by
+  erw [eqToHom_refl, Category.id_comp]
   exact assembleCompIso_hom_app R Q counit _ x
 
 @[simp] theorem equivalenceMk_counit_inv_app (i : LocallyDiscrete Cᵒᵖ) (x : Obj G i.as.unop) :
     ((equivalenceMk η R unit counit triangle).counit.inv.as.app i).toNatTrans.app x =
-      (ι G x.base).map ((counit (.mk (op (Over.mk x.base)))).inv.app x.fiber) := by
+      (ι G x.base).map ((counit (.mk (op (Over.mk x.base)))).inv.app x.fiber) ≫
+        eqToHom (by erw [StrongTrans.comp_app, Cat.Hom.comp_toFunctor, Functor.comp_obj,
+          equivalenceMk_hom, equivalenceMk_inv_app_toFunctor]; rfl) := by
+  erw [eqToHom_refl, Category.comp_id]
   exact assembleCompIso_inv_app R Q counit _ x
 
 end CategoryTheory.Pseudofunctor.sigmaOver
