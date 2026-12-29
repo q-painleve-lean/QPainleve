@@ -147,10 +147,13 @@ def mapLabelledRestrictTensorIso :
   apply Mod.Labelled.hom_ext
   apply Iso.ext
   apply Mod.hom_ext
-  simp only [Mod.Labelled.comp_iso, Iso.trans_hom, Mod.comp_hom']
+  have h := congrArg (fun g ↦ g.iso.hom.hom) (F.mapLabelledTensorIso_naturality L e M)
+  simp only [Mod.Labelled.comp_iso, Iso.trans_hom, Mod.comp_hom'] at h ⊢
   erw [mapLabelledRestrictTensorIso_hom_app_iso_hom_hom,
-    mapLabelledRestrictTensorIso_hom_app_iso_hom_hom, tensorByIso_hom_app_iso,
-    Functor.comp_map, restrict_map_iso, mapLabelled_map_iso, tensorByIso_hom_app_iso]
-  exact μ_natural_right F M.W.X e.hom
+    mapLabelledRestrictTensorIso_hom_app_iso_hom_hom]
+  erw [mapLabelledTensorIso_hom_app_iso_hom_hom, mapLabelledTensorIso_hom_app_iso_hom_hom] at h
+  erw [tensorByIso_hom_app_iso] at h
+  erw [tensorByIso_hom_app_iso, Functor.comp_map, restrict_map_iso]
+  exact h
 
 end CategoryTheory.Functor

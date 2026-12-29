@@ -31,7 +31,7 @@ local notation "𝓛" => Core (InvertibleSheaf Y)
 
 /-- Tensor the labelled module by a varying line, including changes
 of the line by arbitrary isomorphisms. -/
-@[expose] def tensorLines : 𝓛 ⥤ P.FullSubcategory ⥤ P.FullSubcategory :=
+def tensorLines : 𝓛 ⥤ P.FullSubcategory ⥤ P.FullSubcategory :=
   letI := Mod.Labelled.tensorAction (I := I) (G := G) (A := A)
   let T := (SheafOfModules.isInvertible Y).ι.core ⋙
     MonoidalRightAction.curriedAction (Core Y.Modules) (Mod.Labelled I G A)
@@ -45,6 +45,15 @@ of the line by arbitrary isomorphisms. -/
       P.hom_ext (NatTrans.congr_app (T.map_comp g k) M.obj)) }
 
 local notation "T" => tensorLines P h
+
+/-- Forgetting the property turns the uncurried line action into the ambient action. -/
+theorem tensorLines_uncurry_comp_ι :
+    letI := Mod.Labelled.tensorAction (I := I) (G := G) (A := A)
+    Functor.uncurry.obj (T).flip ⋙ P.ι =
+      P.ι.prod (𝟭 (Core (InvertibleSheaf Y))) ⋙
+        Functor.uncurry.obj ((SheafOfModules.isInvertible Y).ι.core ⋙
+          MonoidalRightAction.curriedAction (Core Y.Modules) (Mod.Labelled I G A)).flip := by
+  rfl
 
 variable (L : Core (InvertibleSheaf Y))
 

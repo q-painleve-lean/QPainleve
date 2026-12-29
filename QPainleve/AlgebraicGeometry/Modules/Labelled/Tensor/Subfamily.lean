@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Action
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Transitions
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Lines
 public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.ObjectProperty
+import TauCeti.CategoryTheory.Functor.LiftFaithful
 
 /-! # Tensoring a full subfamily of labelled modules by lines -/
 
@@ -17,7 +18,7 @@ public noncomputable section
 open CategoryTheory Bicategory MonoidalCategory Mod.Labelled Opposite
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme.Modules.Filtration Pseudofunctor
-open scoped CategoryTheory.Obj Pseudofunctor.StrongTrans
+open scoped CategoryTheory.Obj Pseudofunctor.StrongTrans Pseudofunctor.MonoidFamily
 
 universe v w
 
@@ -37,6 +38,8 @@ local notation "𝓛" => Pseudofunctor.core (Pseudofunctor.ObjectProperty.fullsu
     pointwiseProd P.fullsubcategory (𝓛) ⟶ P.fullsubcategory :=
   P.lift (pointwiseProd.map P.ι (𝟙 (𝓛)) ≫ A.labelledLineAction I G) (fun i M ↦ by
     obtain ⟨⟨j⟩⟩ := i
+    change (P.prop _) (((A.labelledLineAction I G).app ⟨op j⟩).toFunctor.obj (M.1.obj, M.2))
+    erw [A.labelledTensorAction_obj I G (linesOn X) (i := ⟨op j⟩)]
     exact h j M.2.of _ M.1.property)
 
 local notation "T" => tensorLines P h
@@ -46,19 +49,43 @@ theorem tensorLines_app_toFunctor (i : J) :
     ((T).app ⟨op i⟩).toFunctor =
       Functor.uncurry.obj
         (CategoryTheory.ObjectProperty.tensorLines (labelledPropertyAt P i) (h i)).flip := by
-  rfl
+  apply Functor.eq_of_comp_eq_comp_of_faithful (W := (labelledPropertyAt P i).ι)
+    (fun _ _ he ↦ CategoryTheory.ObjectProperty.FullSubcategory.ext he)
+  have he := (A.labelledLineAction_app_toFunctor I G ⟨op i⟩).trans
+    (A.labelledTensor_eq_uncurry I G (linesOn X) ⟨op i⟩)
+  exact (congrArg (fun B ↦ (labelledPropertyAt P i).ι.prod
+    (𝟭 (Core (InvertibleSheaf (X.obj i)))) ⋙ B) he).trans
+    (CategoryTheory.ObjectProperty.tensorLines_uncurry_comp_ι (labelledPropertyAt P i) (h i)).symm
 
 local notation "D" => Pseudofunctor.pointwiseProd
   (Pseudofunctor.ObjectProperty.fullsubcategory P) (𝓛)
 local notation "O" i:arg => LocallyDiscrete.mk (op i)
 
+theorem tensorLines_app_obj_obj (i : J) (M : (D).obj (O i)) :
+    (((T).app (O i)).toFunctor.obj M).obj =
+      (tensorBy (A := (algebraAt A i).X) M.2.of.obj).obj M.1.obj :=
+  A.labelledTensorAction_obj I G (linesOn X) (M.1.obj, M.2)
+
 /-- The morphism on ambient modules is the tensor product of both given maps. -/
 @[simp] theorem tensorLines_app_map_hom_iso_hom_hom (i : J)
     {M N : (D).obj (O i)} (g : M ⟶ N) :
     (((T).app (O i)).toFunctor.map g).hom.iso.hom.hom =
-      g.1.hom.iso.hom.hom ⊗ₘ g.2.iso.hom.hom :=
-  A.labelledLineTensor_map_iso_hom_hom I G
-    (x := (M.1.obj, M.2)) (y := (N.1.obj, N.2)) (g.1.hom, g.2)
+      eqToHom (congrArg (fun m ↦ m.W.X) (tensorLines_app_obj_obj P h i M)) ≫
+        (g.1.hom.iso.hom.hom ⊗ₘ g.2.iso.hom.hom) ≫
+        eqToHom (congrArg (fun m ↦ m.W.X) (tensorLines_app_obj_obj P h i N).symm) := by
+  let x := (M.1.obj, M.2)
+  let y := (N.1.obj, N.2)
+  let a : x ⟶ y := (g.1.hom, g.2)
+  suffices ∀ (B : _ ⥤ _) (e : B = A.labelledTensor I G (linesOn X) (O i)),
+      (B.map a).iso.hom.hom =
+        eqToHom (congrArg (fun m ↦ m.W.X) ((Functor.congr_obj e x).trans
+          (A.labelledTensor_obj I G (linesOn X) x))) ≫
+          (g.1.hom.iso.hom.hom ⊗ₘ g.2.iso.hom.hom) ≫
+          eqToHom (congrArg (fun m ↦ m.W.X) ((Functor.congr_obj e y).trans
+            (A.labelledTensor_obj I G (linesOn X) y)).symm) from
+    this _ (A.labelledLineAction_app_toFunctor I G (O i))
+  rintro _ rfl
+  exact A.labelledTensor_map_iso_hom_hom I G (linesOn X) a
 
 local notation "ι" => pointwiseProd.map P.ι (𝟙 (𝓛))
 local notation "α" => MonoidFamily.labelledLineAction A I G
@@ -81,18 +108,26 @@ theorem tensorLines_naturality_app {i j : LocallyDiscrete Jᵒᵖ} (f : i ⟶ j)
 @[simp] theorem tensorLines_naturality_hom_app_hom_iso_hom_hom
     {i j : J} (f : i ⟶ j) (M : (D).obj (O j)) :
     (((T).naturality f.op.toLoc).hom.toNatTrans.app M).hom.iso.hom.hom =
-      Functor.LaxMonoidal.μ (pullback (X.map f)) M.1.obj.W.X M.2.of.obj := by
+      eqToHom (congrArg (fun m ↦ m.W.X)
+        (tensorLines_app_obj_obj P h i (((D).map f.op.toLoc).toFunctor.obj M))) ≫
+        Functor.LaxMonoidal.μ (pullback (X.map f)) M.1.obj.W.X M.2.of.obj ≫
+        eqToHom (congrArg (fun m ↦ (pullback (X.map f)).obj m.W.X)
+          (tensorLines_app_obj_obj P h j M).symm) := by
   have H := congrArg (fun u ↦ u.hom.iso.hom.hom) (tensorLines_naturality_app P h f.op.toLoc M)
-  exact H.trans <| A.labelledLineAction_naturality_hom_app_iso_hom_hom I G
+  exact H.trans <| A.labelledTensorAction_naturality_hom_app_iso_hom_hom I G (linesOn X)
     f.op.toLoc (M.1.obj, M.2)
 
 /-- The inverse comparison retains the inverse tensorator of pullback. -/
 @[simp] theorem tensorLines_naturality_inv_app_hom_iso_hom_hom
     {i j : J} (f : i ⟶ j) (M : (D).obj (O j)) :
     (((T).naturality f.op.toLoc).inv.toNatTrans.app M).hom.iso.hom.hom =
-      Functor.OplaxMonoidal.δ (pullback (X.map f)) M.1.obj.W.X M.2.of.obj := by
+      eqToHom (congrArg (fun m ↦ (pullback (X.map f)).obj m.W.X)
+          (tensorLines_app_obj_obj P h j M)) ≫
+        Functor.OplaxMonoidal.δ (pullback (X.map f)) M.1.obj.W.X M.2.of.obj ≫
+        eqToHom (congrArg (fun m ↦ m.W.X)
+        (tensorLines_app_obj_obj P h i (((D).map f.op.toLoc).toFunctor.obj M)).symm) := by
   have H := congrArg (fun u ↦ u.inv.iso.hom.hom) (tensorLines_naturality_app P h f.op.toLoc M)
-  exact H.trans <| A.labelledLineAction_naturality_inv_app_iso_hom_hom I G
+  exact H.trans <| A.labelledTensorAction_naturality_inv_app_iso_hom_hom I G (linesOn X)
     f.op.toLoc (M.1.obj, M.2)
 
 end CategoryTheory.Pseudofunctor.ObjectProperty

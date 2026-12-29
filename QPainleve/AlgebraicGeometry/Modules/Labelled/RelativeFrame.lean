@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Diagram.LineFrame.Splitting
+public import QPainleve.AlgebraicGeometry.Modules.Diagram.LineFrame
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Subfamily
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.WindowFrame
 
@@ -39,29 +39,35 @@ variable {J : Type*} [Category* J] {X : J ⥤ Scheme.{max v w}}
 local notation "𝓛" => Pseudofunctor.core (Pseudofunctor.ObjectProperty.fullsubcategory (linesOn X))
 
 /-- The window trivialization and an arbitrary line reconstruct the full family. -/
-@[expose] def windowFrameSplitting :
+def windowFrameSplitting :
     Bicategory.Equivalence (pointwiseProd (lineFrames L) (𝓛)) P.fullsubcategory := by
-  refine lineFrames.equivalence L (P.tensorLines h) ?_
+  refine TauCeti.Stack.frames.equivalence.{max v w + 1, max v w} L (unitLine X)
+      (P.tensorLines h) ?_
   rintro ⟨⟨i⟩⟩
   rw [tensorLines_app_toFunctor, e i]
   have : (labelledPropertyAt P i).IsClosedUnderIsomorphisms :=
     inferInstanceAs ((P.prop ⟨op i⟩).IsClosedUnderIsomorphisms)
   have H := (CategoryTheory.ObjectProperty.windowFrameEquivalence (labelledPropertyAt P i)
     (h i) σ t (hw i)).isEquivalence_functor
-  rw [CategoryTheory.ObjectProperty.windowFrameEquivalence_functor] at H
+  rw [CategoryTheory.ObjectProperty.windowFrameEquivalence_functor,
+    CategoryTheory.Functor.tensorAction_def] at H
   exact H
 
 local notation "E" => windowFrameSplitting P h L σ t hw e
 
 /-- The forward transformation forgets the frame and tensors with the supplied line. -/
 @[simp] theorem windowFrameSplitting_hom :
-    (E).hom = lineFrames.act L (P.tensorLines h) := by rfl
+    (E).hom = TauCeti.Stack.frames.act.{max v w + 1, max v w} L (unitLine X)
+      (P.tensorLines h) := by
+  unfold windowFrameSplitting
+  exact TauCeti.Stack.frames.equivalence_hom _ _ _ _
 
 /-- Recover the underlying labelled object by tensoring on the right. -/
 @[simp↓] theorem windowFrameSplitting_hom_obj (i : J)
     (M : (lineFrames L).obj ⟨op i⟩) (K : Core (InvertibleSheaf (X.obj i))) :
     (((E).hom.app ⟨op i⟩).toFunctor.obj (M, K)).obj =
       (tensorBy (A := (algebraAt A i).X) K.of.obj).obj M.fst.obj := by
-  rfl
+  rw [windowFrameSplitting_hom, TauCeti.Stack.frames.act_app_toFunctor, Functor.comp_obj]
+  exact tensorLines_app_obj_obj P h i (M.fst, K)
 
 end CategoryTheory.Pseudofunctor.ObjectProperty
