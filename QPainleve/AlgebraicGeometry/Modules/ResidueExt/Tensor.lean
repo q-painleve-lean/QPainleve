@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Evaluation
 import QPainleve.Algebra.Category.ModuleCat.RestrictScalars
-public import QPainleve.AlgebraicGeometry.Modules.Tensor.Stalk
+public import QPainleve.AlgebraicGeometry.Modules.Tensor.StalkSection
 
 /-!
 # Tensor evaluation on stalks
@@ -144,11 +144,38 @@ theorem residueExtTensorEvaluation_eq_fiberEquivResidueExtTensor (s : Γ(M, ⊤)
         (Submodule.Quotient.mk (M.presheaf.germ ⊤ p trivial s)) := by
   erw [residueExtTensorEvaluation_apply, fiberEquivResidueExtTensor_mk, stalkTensorRight_germ]
 
+/-- A rank-one coefficient stalk does not change the fiber generation test. -/
+theorem surjective_residueExtTensorEvaluation
+    (hv : Function.Surjective (X.Γevaluation p))
+    (hs : (Submodule.span R (Set.range (M.presheaf.germ ⊤ p trivial))).map
+      (Submodule.mkQ (maximalIdeal R • ⊤ : Submodule R (M.presheaf.stalk p))) = ⊤) :
+    Function.Surjective (residueExtTensorEvaluation k p D M η) := by
+  obtain ⟨e⟩ := hD
+  let a := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.toModuleIso d
+  let t := residueExtEquivOfStalkEquiv k p (tensorStalkEquivOfLeft p D M e) d
+  apply (EquivLike.comp_surjective _ t).mp
+  simp only [Function.comp_def, t, residueExtEquivOfStalkEquiv_residueExtTensorEvaluation]
+  exact surjective_residueExtEvaluation k p M (a η) hd
+    ((map_ne_zero_iff a a.injective).mpr hη) hv hs
+
+/-- At a finite stalk, tensor evaluation detects generation by global germs. -/
+theorem span_germ_eq_top_of_surjective_residueExtTensorEvaluation
+    [Module.Finite R (M.presheaf.stalk p)]
+    (hs : Function.Surjective (residueExtTensorEvaluation k p D M η)) :
+    Submodule.span R (Set.range (M.presheaf.germ ⊤ p trivial)) = ⊤ := by
+  obtain ⟨e⟩ := hD
+  let a := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.toModuleIso d
+  apply span_germ_eq_top_of_surjective_residueExtEvaluation k p M (a η) hd
+    ((map_ne_zero_iff a a.injective).mpr hη)
+  have ht := (residueExtEquivOfStalkEquiv k p (tensorStalkEquivOfLeft p D M e) d).surjective
+  simpa only [Function.comp_def, residueExtEquivOfStalkEquiv_residueExtTensorEvaluation, a]
+    using ht.comp hs
+
 end Fiber
 
 /-- The kernel for a coefficient stalk free of rank one detects vanishing in
 the fiber, independently of the choice of nonzero top class. -/
-theorem mem_ker_residueExtTensorEvaluation_iff
+@[simp↓] theorem mem_ker_residueExtTensorEvaluation_iff
     (hD : Nonempty (D.presheaf.stalk p ≃ₗ[R] R))
     [IsRegularLocalRing R] (hd : ringKrullDim R = d) (hη : η ≠ 0) (s : Γ(M, ⊤)) :
     s ∈ LinearMap.ker (residueExtTensorEvaluation k p D M η) ↔

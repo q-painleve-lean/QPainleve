@@ -6,14 +6,15 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Dimension
+import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Cartier
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Basic
 import TauCeti.AlgebraicGeometry.RationalPoint.AlgClosed
 
 /-!
 # Point evaluation on a tree of projective lines
 
-On a smooth surface the degree-two evaluation has rank one on a Cartier
-tree, including at the nodes, and rank zero away from it. Its kernel and
+On a smooth surface the degree-two evaluation has rank one on a tree that is Cartier
+at the point, including at the nodes, and rank zero away from it. Its kernel and
 the degree-one local Ext group together have dimension one more than
 the total degree.
 -/
@@ -97,7 +98,8 @@ Its rank is one along the tree, even at a node, and zero off the tree.
 The kernel and the preceding Ext group together have dimension `d + 1`. -/
 theorem surjective_residueExtTensorEvaluation_and_finrank
     [IsAlgClosed k] [SmoothOfRelativeDimension (n + 1) (X ↘ S)]
-    (h : HasNonnegativeTreeDegree k L I d) (hI : I.IsEffectiveCartier)
+    (h : HasNonnegativeTreeDegree k L I d)
+    (hI : p ∈ I.support → ∃ x : R, IsSMulRegular R x ∧ I.stalkIdeal p = Ideal.span {x})
     (hp : IsClosed {p}) (D : InvertibleSheaf X)
     {η : Ext.{u} κ (of R (D.obj.presheaf.stalk p)) (n + 1)} (hη : η ≠ 0) :
     Function.Surjective (residueExtTensorEvaluation k p D.obj M η) ∧
@@ -119,7 +121,7 @@ theorem surjective_residueExtTensorEvaluation_and_finrank
   rw [finrank_cohomology_zero_eq_finrank_globalSections] at hdim
   have := Module.finite_of_finrank_eq_succ hdim
   exact ⟨hs, hr, hk, (finrank_ker_add_finrank_residueExt_of_surjective_tensor
-    (fun _ ↦ hI.exists_stalkIdeal_eq_span_singleton p) hd L.obj D.obj
+    hI hd L.obj D.obj
     ((nonempty_linearEquiv_stalk_of_isInvertible L.obj p).map LinearEquiv.symm) hD hs).trans hdim⟩
 
 end IdealSheafData.HasNonnegativeTreeDegree

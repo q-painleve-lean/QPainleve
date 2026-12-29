@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Cartier
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Generation
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.ClosedSubscheme
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Tensor
 public import QPainleve.AlgebraicGeometry.ResidueDegree
@@ -14,9 +14,8 @@ import TauCeti.LinearAlgebra.Dimension.Submodule
 /-!
 # Rank of point evaluation on a closed subscheme
 
-At a rational regular point where the subscheme is Cartier and the restricted
-line bundle is generated, the preceding Ext group accounts for the dimension
-lost by the kernel of evaluation.
+At a rational regular point, the kernel of evaluation loses one dimension
+precisely on the subscheme when the restricted line bundle is generated there.
 -/
 
 public section
@@ -28,6 +27,38 @@ universe u
 
 namespace AlgebraicGeometry.Scheme
 
+namespace IdealSheafData
+
+variable {X : Scheme.{u}} (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
+  {I : X.IdealSheafData} (L : InvertibleSheaf X) (p : X) [IsRegularLocalRing (X.presheaf.stalk p)]
+
+local notation "R" => (X.presheaf.stalk p)
+local notation "κ" => (of R (R ⧸ maximalIdeal R))
+local notation "M" => (L.obj ⊗ I.pushforwardSubscheme)
+
+/-- A nonzero top class evaluates onto local Ext for every line bundle
+generated at the given point of a closed subscheme, including at a singular point. -/
+theorem surjective_residueExtEvaluation_tensor_pushforwardSubscheme
+    {d : ℕ} (hd : ringKrullDim R = d)
+    {η : Ext.{u} κ (of R R) d} (hη : η ≠ 0)
+    (hv : Function.Surjective (X.Γevaluation p))
+    (hL : ∀ y : I.subscheme, I.subschemeι y = p →
+      ∃ s : Γ(((InvertibleSheaf.pullback I.subschemeι).obj L).obj, ⊤),
+        y ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus s) :
+    Function.Surjective (residueExtEvaluation k p M η) := by
+  by_cases hp : p ∈ I.support
+  · obtain ⟨y, hy⟩ := I.range_subschemeι.ge hp
+    obtain ⟨t, ht⟩ := hL y hy
+    obtain ⟨s, hs⟩ := exists_span_germ_tensor_pushforwardSubscheme_eq_top p I L y hy t ht
+    apply surjective_residueExtEvaluation k p M η hd hη hv
+    have hg : Submodule.span R (Set.range ((M).presheaf.germ ⊤ p trivial)) = ⊤ :=
+      top_unique (hs ▸ Submodule.span_mono (Set.singleton_subset_iff.mpr (Set.mem_range_self s)))
+    rw [hg, Submodule.map_top, Submodule.range_mkQ]
+  · have := subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem k p L.obj hp d
+    exact fun _ ↦ ⟨0, Subsingleton.elim _ _⟩
+
+end IdealSheafData
+
 variable {X : Scheme.{u}} {k : Type u} [Field k] [X.Over (Spec (.of k))] {p : X}
 
 local notation "R" => (X.presheaf.stalk p)
@@ -36,7 +67,7 @@ local notation "S" => Spec (CommRingCat.of k)
 
 namespace IdealSheafData
 
-variable {I : X.IdealSheafData} {L : InvertibleSheaf X} {n d : ℕ}
+variable {I : X.IdealSheafData} {L : InvertibleSheaf X} {d : ℕ}
 
 local notation "M" => (L.obj ⊗ I.pushforwardSubscheme)
 
@@ -89,24 +120,6 @@ theorem surjective_residueExtTensorEvaluation_and_finrank_range
       residueExtEquivOfStalkEquiv_residueExtTensorEvaluation, t] using hs)
   exact ⟨hf, by rw [LinearMap.range_eq_top.mpr hf, finrank_top, t.finrank_eq, hrank]⟩
 
-/-- A regular local equation makes the preceding and top Ext dimensions equal. -/
-theorem finrank_residueExt_eq_finrank_residueExt_succ_of_stalkIdeal_eq_span_singleton
-    (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
-    (hI : p ∈ I.support → ∃ x : R, IsSMulRegular R x ∧ I.stalkIdeal p = Ideal.span {x})
-    [IsRegularLocalRing R] (hd : ringKrullDim R = ↑(n + 1 : ℕ))
-    (N : X.Modules) (hN : Nonempty (N.presheaf.stalk p ≃ₗ[R] R)) :
-    Module.finrank k (residueExt k p (N ⊗ I.pushforwardSubscheme) n) =
-      Module.finrank k (residueExt k p (N ⊗ I.pushforwardSubscheme) (n + 1)) := by
-  by_cases hp : p ∈ I.support
-  · obtain ⟨x, hx, he⟩ := hI hp
-    obtain ⟨⟨a⟩, ⟨b⟩, -⟩ :=
-      residueExt_tensor_pushforwardSubscheme_of_stalkIdeal_eq_span_singleton k N p hx he hd hp hN
-    rw [a.finrank_eq, b.finrank_eq]
-  · have := subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem k p N hp n
-    have := subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem k p N hp (n + 1)
-    have : Nontrivial k := (X.baseRingToStalk k p).domain_nontrivial
-    rw [Module.finrank_zero_of_subsingleton, Module.finrank_zero_of_subsingleton]
-
 open scoped Classical in
 /-- Evaluation loses one dimension precisely on the closed subscheme. -/
 theorem surjective_residueExtEvaluation_and_finrank_ker
@@ -142,42 +155,6 @@ theorem surjective_residueExtTensorEvaluation_and_finrank_ker
   refine ⟨hs, hrank, ?_⟩
   rw [LinearMap.range_eq_top.mpr hs, finrank_top] at hrank
   rw [LinearMap.finrank_ker_eq_sub_of_surjective _ hs, hrank]
-
-/-- For any surjection onto top Ext, a regular local equation identifies the
-codimension of its kernel with the dimension of the preceding Ext group. -/
-theorem finrank_ker_add_finrank_residueExt_of_surjective
-    (hI : p ∈ I.support → ∃ x : R, IsSMulRegular R x ∧ I.stalkIdeal p = Ideal.span {x})
-    [IsRegularLocalRing R] (hd : ringKrullDim R = ↑(n + 1 : ℕ))
-    (N : X.Modules) (hN : Nonempty (N.presheaf.stalk p ≃ₗ[R] R))
-    {V : Type*} [AddCommGroup V] [Module k V] [Module.Finite k V]
-    {f : V →ₗ[k] residueExt k p (N ⊗ I.pushforwardSubscheme) (n + 1)}
-    (hf : Function.Surjective f) :
-    Module.finrank k (LinearMap.ker f) +
-      Module.finrank k (residueExt k p (N ⊗ I.pushforwardSubscheme) n) = Module.finrank k V := by
-  have h := f.finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr hf, finrank_top] at h
-  rw [finrank_residueExt_eq_finrank_residueExt_succ_of_stalkIdeal_eq_span_singleton k hI hd N hN,
-    add_comm, h]
-
-/-- A rank-one tensor factor at the point preserves the preceding Ext correction. -/
-theorem finrank_ker_add_finrank_residueExt_of_surjective_tensor
-    (hI : p ∈ I.support → ∃ x : R, IsSMulRegular R x ∧ I.stalkIdeal p = Ideal.span {x})
-    [IsRegularLocalRing R] (hd : ringKrullDim R = ↑(n + 1 : ℕ))
-    (N D : X.Modules) (hN : Nonempty (N.presheaf.stalk p ≃ₗ[R] R))
-    (hD : Nonempty (D.presheaf.stalk p ≃ₗ[R] R))
-    {V : Type*} [AddCommGroup V] [Module k V] [Module.Finite k V]
-    {f : V →ₗ[k] residueExt k p (D ⊗ (N ⊗ I.pushforwardSubscheme)) (n + 1)}
-    (hf : Function.Surjective f) :
-    Module.finrank k (LinearMap.ker f) +
-      Module.finrank k (residueExt k p (D ⊗ (N ⊗ I.pushforwardSubscheme)) n) =
-        Module.finrank k V := by
-  obtain ⟨e⟩ := hD
-  let t := tensorStalkEquivOfLeft p D (N ⊗ I.pushforwardSubscheme) e
-  let a := residueExtEquivOfStalkEquiv k p t (n + 1)
-  have h := finrank_ker_add_finrank_residueExt_of_surjective hI hd N hN
-    (f := a.toLinearMap.comp f) (a.surjective.comp hf)
-  rw [LinearEquiv.ker_comp] at h
-  rw [(residueExtEquivOfStalkEquiv k p t n).finrank_eq, h]
 
 end IdealSheafData
 

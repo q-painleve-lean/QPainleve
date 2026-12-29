@@ -5,12 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Evaluation
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Generation
-import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Stalk
+public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Basic
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Stalk
 import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
 
-/-! # Vanishing and evaluation on closed subschemes -/
+/-! # Local Ext on closed subschemes -/
 
 public section
 
@@ -57,25 +56,5 @@ theorem nonempty_residueExt_tensor_pushforwardSubscheme_equiv_residueField
   let t := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.toModuleIso d
   exact ⟨((restrictScalars (X.baseRingToStalk k p)).mapIso
     (t ≪≫ₗ a).toModuleIso).toLinearEquiv⟩
-
-/-- A nonzero top class evaluates onto local Ext for every line bundle
-generated at the given point of a closed subscheme, including at a singular point. -/
-theorem surjective_residueExtEvaluation_tensor_pushforwardSubscheme
-    {d : ℕ} (hd : ringKrullDim R = d)
-    {η : Ext.{u} κ (of R R) d} (hη : η ≠ 0)
-    (hv : Function.Surjective (X.Γevaluation p))
-    (hL : ∀ y : I.subscheme, I.subschemeι y = p →
-      ∃ s : Γ(((InvertibleSheaf.pullback I.subschemeι).obj L).obj, ⊤),
-        y ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus s) :
-    Function.Surjective (residueExtEvaluation k p M η) := by
-  by_cases hp : p ∈ I.support
-  · obtain ⟨y, hy⟩ := I.range_subschemeι.ge hp
-    obtain ⟨t, ht⟩ := hL y hy
-    obtain ⟨s, hs⟩ := exists_span_germ_tensor_pushforwardSubscheme_eq_top p I L y hy t ht
-    apply surjective_residueExtEvaluation k p M η hd hη hv
-    exact top_unique (hs ▸ Submodule.span_mono (Set.singleton_subset_iff.mpr
-      (Set.mem_range_self s)))
-  · have := subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem k p L.obj hp d
-    exact fun _ ↦ ⟨0, Subsingleton.elim _ _⟩
 
 end AlgebraicGeometry.Scheme.IdealSheafData

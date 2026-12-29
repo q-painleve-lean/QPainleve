@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Tensor.Stalk
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
+public import QPainleve.AlgebraicGeometry.IdealSheaf.QuotientSequence
 
 /-!
 # Stalks of sheaves restricted to closed subschemes
