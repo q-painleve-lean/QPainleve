@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Diagram.Transition
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Diagram.Transition
+public import TauCeti.CategoryTheory.Comma.Over.LeftPullback
 
 /-! # Descent of all the labelled subobjects -/
 
@@ -37,10 +38,10 @@ theorem localStructures_steps (l : I) (k : G) :
     HasDescentSubobjects (underlyingDatum.{u, v, w} f P D hq)
       (fun i ↦ (localStructures.{u, v, w} f P D hq i).2 l k) := by
   intro i j
-  let z := Over.coverOverlap f i j
-  let a := z.val.1
-  let b := z.val.2
-  obtain ⟨t, ht⟩ := exists_labelled_transition.{u, v, w} f P D hq a b z.property
+  let a := Over.leftPullbackFst (f i) (f j)
+  let b := Over.leftPullbackSnd (f i) (f j)
+  obtain ⟨t, ht⟩ := exists_labelled_transition.{u, v, w} f P D hq a b
+    (Over.leftPullback_condition (f i) (f j)).symm
   let e := (Mod.forget _).mapIso t.iso
   have hh : descentTransitionIso (underlyingDatum.{u, v, w} f P D hq)
       (IsPullback.of_hasPullback (f i).left (f j).left).toCommSq = e :=

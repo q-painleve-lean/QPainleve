@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Diagram.Projection
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Diagram.Projection
 
 /-! # Underlying quasi-coherent descent datum of a labelled module -/
 
@@ -48,7 +48,7 @@ def underlyingDatum :
 
 /-- The transition of the underlying sheaves over a test scheme in the slice
 is the forward sheaf map of the labelled transition. -/
-theorem underlyingDatum_hom {X : Over B} (r : X ⟶ Y)
+@[simp] theorem underlyingDatum_hom {X : Over B} (r : X ⟶ Y)
     {i j : J} (p : X ⟶ T i) (q : X ⟶ T j) (hp : p ≫ f i = r) (hq' : q ≫ f j = r) :
     ((underlyingDatum.{u, v, w} f P D hq).hom r.left p.left q.left
       (congrArg Over.Hom.left hp) (congrArg Over.Hom.left hq')).hom =
@@ -76,13 +76,7 @@ theorem underlyingDatum_hom {X : Over B} (r : X ⟶ Y)
   dsimp only [E, e]
   erw [overFunctor_obj_hom, ← hh, eqToIso.hom, eqToIso.inv]
   dsimp only [L]
-  apply (cancel_epi ((pullback p.left).mapIso (eqToIso
-    (forgetLabelsAndAction_obj.{max u v w + 1} A P (D.obj i)))).hom).mp
-  erw [CategoryTheory.Functor.mapIso_hom, eqToIso.hom]
-  erw [← Category.assoc, ← CategoryTheory.Functor.map_comp, eqToHom_trans,
-    eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp,
-    ← h]
-  rfl
+  erw [h, eqToHom_map, eqToHom_map, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
 open MonoidalCategory
 

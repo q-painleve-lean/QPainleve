@@ -6,10 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Hom
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Diagram.Projection
-public import QPainleve.CategoryTheory.Sites.Descent.Morphism
-
-import Mathlib.CategoryTheory.Sites.Descent.Precoverage
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Diagram.Projection
+import QPainleve.AlgebraicGeometry.Sites.Fpqc.Slice
 
 /-! # The fpqc prestack of labelled modules -/
 
@@ -37,9 +35,11 @@ theorem labelled_bijective_toDescentData_map
     (hf : Sieve.ofArrows _ (fun i ↦ (f i).left) ∈ Scheme.fpqcTopology Y.left)
     (M N : P.Obj (O Y)) [hq : N.obj.W.X.IsQuasicoherent] :
     Function.Bijective ((P.fullsubcategory.toDescentData f).map : (M ⟶ N) → _) := by
-  refine (Pseudofunctor.bijective_toDescentData_map_iff_existsUnique
-    (F := P.fullsubcategory) f (M := M) (N := N)).mpr ?_
+  rw [Function.bijective_iff_existsUnique]
   intro a
+  refine (existsUnique_congr (q := fun b : M ⟶ N ↦
+    ∀ i, (P.fullsubcategory.map (f i).op.toLoc).toFunctor.map b = a.hom i) fun _ ↦
+      ⟨fun h i ↦ congrArg (fun z ↦ z.hom i) h, fun h ↦ Pseudofunctor.DescentData.hom_ext h⟩).mpr ?_
   let Q (i : J) : ObjectProperty (Labelled I G (algebraAt A (T i)).X) := P.prop (O (T i))
   have h (i : J) (X : P.Obj (O Y)) :=
     ((P.fullsubcategory.map (f i).op.toLoc).toFunctor.obj X).property
@@ -57,14 +57,13 @@ theorem labelled_isPrestack
     (hq : ∀ (X : Over B) (M : P.Obj (O X)), M.obj.W.X.IsQuasicoherent) :
     P.fullsubcategory.IsPrestack (Scheme.fpqcTopology.over B) := by
   rw [over_toGrothendieck_eq_toGrothendieck_comap_forget]
-  refine Pseudofunctor.IsPrestack.of_precoverage fun X R hR ↦ ?_
-  obtain ⟨J, T, f, rfl⟩ := R.exists_eq_ofArrows
-  rw [Precoverage.mem_comap_iff, Presieve.map_ofArrows] at hR
-  have hflat : ∀ i, Flat (f i).left := ((ofArrows_mem_precoverage_iff _).mp hR.2).2
+  refine Pseudofunctor.IsPrestack.of_precoverage (of_mem_fpqcPrecoverage_comap
+    (P := fun R ↦ P.fullsubcategory.IsPrestackFor R) ?_)
+  intro X J T f hflat hf
   rw [Pseudofunctor.isPrestackFor_ofArrows_iff, Functor.FullyFaithful.nonempty_iff_map_bijective]
   intro M N
   have := hq X N
   exact labelled_bijective_toDescentData_map.{u,v,w} f P (fun i ↦ @he _ _ (f i) (hflat i))
-    (Precoverage.generate_mem_toGrothendieck hR) M N
+    hf M N
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

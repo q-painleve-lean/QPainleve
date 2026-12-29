@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Diagram.Stack
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Diagram.Stack
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Pseudofunctor
 import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Descent
 

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Diagram.Steps
+public import QPainleve.AlgebraicGeometry.Modules.Descent.Labelled.Diagram.Steps
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Diagram.Square
 
 /-! # Descent of the scalar action and labelled structure -/
@@ -37,7 +37,7 @@ open MonoidalCategory
 of pairwise overlaps even epimorphisms suffice for action compatibility. -/
 theorem localStructures_descent
     (ha : ∀ i, IsIso (algebraAtMap A (f i)).hom)
-    (he : ∀ i j, Epi (algebraAtMap A (Over.coverOverlap f i j).val.1).hom) :
+    (he : ∀ i j, Epi (algebraAtMap A (Over.leftPullbackFst (f i) (f j))).hom) :
     @HasDescentStructure Y.left J (fun i ↦ (T i).left) (fun i ↦ (f i).left) I G
       (algebraAt A Y).X (fun i ↦ (algebraAt A (T i)).X) (fun i ↦ (algebraAt A (T i)).mon)
       (fun i ↦ (algebraAtMap A (f i)).hom) _ (localStructures.{u, v, w} f P D hq)
@@ -45,20 +45,21 @@ theorem localStructures_descent
   refine @HasDescentStructure.mk _ _ _ _ _ _ _ _ _ _ _ _ ha
     ?_ (localStructures_steps.{u, v, w} f P D hq)
   intro i j
-  let z := Over.coverOverlap f i j
   let p := pullback.fst (f i).left (f j).left
   let q := pullback.snd (f i).left (f j).left
-  let U := Over.mk ((p ≫ (f i).left) ≫ Y.hom)
-  let a : U ⟶ T i := z.val.1
-  let b : U ⟶ T j := z.val.2
-  obtain ⟨t, ht⟩ := exists_labelled_transition.{u, v, w} f P D hq a b z.property
+  let U := Over.leftPullback (f i) (f j)
+  let a : U ⟶ T i := Over.leftPullbackFst (f i) (f j)
+  let b : U ⟶ T j := Over.leftPullbackSnd (f i) (f j)
+  obtain ⟨t, ht⟩ := exists_labelled_transition.{u, v, w} f P D hq a b
+    (Over.leftPullback_condition (f i) (f j)).symm
   have hi : IsIso (C := (T j).left.Modules) (algebraAtMap A (f j)).hom := ha j
   have hai : Epi (C := U.left.Modules) (algebraAtMap A a).hom := he i j
   let c := ((pullback p).map (algebraAtMap A (f i)).hom ≫
     (pullbackCompIsoOfCommSq (IsPullback.of_hasPullback (f i).left (f j).left).toCommSq).hom.app
       (algebraAt A Y).X) ≫ (pullback q).map (@inv _ _ _ _ (algebraAtMap A (f j)).hom hi)
   have hc : (algebraAtMap A a).hom ≫ c = (algebraAtMap A b).hom := by
-    have H := algebraAtMap_commSq A (show CommSq a b (f i) (f j) from ⟨z.property.symm⟩)
+    have H := algebraAtMap_commSq A (show CommSq a b (f i) (f j) from
+      ⟨Over.leftPullback_condition (f i) (f j)⟩)
     unfold c
     refine (Category.assoc _ _ _).symm.trans ?_
     erw [H, Category.assoc,
