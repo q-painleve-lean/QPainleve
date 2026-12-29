@@ -54,7 +54,7 @@ local notation "E'" => lineRepresentationEquiv S B j
 local notation "U" => linePairBaseChange R A S B
 
 /-- Base change on the groupoid of derived line representations in degree `j`. -/
-def lineRepresentationBaseChange : D ⥤ D' :=
+@[expose] def lineRepresentationBaseChange : D ⥤ D' :=
   (lineRepresentationProperty S B j).lift (I ⋙ (H).core ⋙ (Q').core ⋙ (J).core) fun K ↦ by
     rw [lineRepresentationProperty_iff, singleDegreeProperty_one_restrictScalars_iff]
     exact ⟨_, invertible_restrictScalars_extendScalars R A S B _
@@ -72,21 +72,6 @@ local notation "V" => lineRepresentationBaseChange R A S B j
         eqToHom (lineRepresentationBaseChange_obj_obj R A S B j L).symm := by
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl
-
-/-- Forgetting the line property identifies base change with extending
-the surviving homology module and placing it back in degree `j`. -/
-def lineRepresentationBaseChangeιIso :
-    V ⋙ I' ≅ I ⋙ (H).core ⋙ (Q').core ⋙ (J).core :=
-  (lineRepresentationProperty S B j).liftCompιIso
-    (I ⋙ (H).core ⋙ (Q').core ⋙ (J).core) (fun K ↦ ((V).obj K).property)
-
-@[simp] theorem lineRepresentationBaseChangeιIso_hom_app (K : D) :
-    (lineRepresentationBaseChangeιIso R A S B j).hom.app K =
-      eqToHom (lineRepresentationBaseChange_obj_obj R A S B j K) := by rfl
-
-@[simp] theorem lineRepresentationBaseChangeιIso_inv_app (K : D) :
-    (lineRepresentationBaseChangeιIso R A S B j).inv.app K =
-      eqToHom (lineRepresentationBaseChange_obj_obj R A S B j K).symm := by rfl
 
 /-- Homology of the changed representation is the extension of homology,
 naturally in the derived representation. -/

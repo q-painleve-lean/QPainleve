@@ -60,7 +60,9 @@ def lineRepresentationBaseChangeDerivedIso :
     have := invertible_restrictScalars_homology_of_lineRepresentationProperty R A j K
     isIso_derivedExtendScalarsSingleHom_of_flat R A S B j ((H).obj K.obj.of)
   exact Functor.isoWhiskerRight e (ι ⋙ T) ≪≫ asIso a ≪≫
-    Functor.isoWhiskerRight (lineRepresentationBaseChangeιIso R A S B j).symm ι
+    Functor.isoWhiskerRight ((lineRepresentationProperty S B j).liftCompιIso
+      (I ⋙ (H).core ⋙ (ModuleCat.extendScalars (algebraMap A B)).core ⋙ (J).core)
+      (fun K ↦ ((V).obj K).property)).symm ι
 
 local notation "D" => ObjectProperty.FullSubcategory (lineRepresentationProperty R A j)
 
@@ -71,7 +73,6 @@ local notation "D" => ObjectProperty.FullSubcategory (lineRepresentationProperty
         (Σ).core.map ((lineRepresentationEquivHomologyIso R A j).hom.app K)).iso.hom ≫
       ((algebraMap A B).derivedExtendScalarsSingleHom j).app ((H).obj K.obj.of) ≫
       (eqToHom (lineRepresentationBaseChange_obj_obj R A S B j K).symm).iso.hom := by
-  rw [← lineRepresentationBaseChangeιIso_inv_app]
   rfl
 
 @[simp] theorem lineRepresentationBaseChangeDerivedIso_inv_app (K : D) :
