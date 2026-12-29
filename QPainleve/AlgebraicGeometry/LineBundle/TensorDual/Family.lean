@@ -52,4 +52,32 @@ theorem tensorDualFamilyEquivalence_inverse :
   rw [tensorDualFamilyEquivalence_inverse, Functor.overDiscrete_obj]
   rfl
 
+@[simp] theorem tensorDualFamilyEquivalence_unitIso_hom_app (p : Discrete I × C) :
+    (E).unitIso.hom.app p =
+      CategoryTheory.Prod.mkHom (𝟙 p.1)
+        ((tensorRightEquivalenceOfIso (V p.1.as).dualTensorUnitIso
+          (V p.1.as).tensorDualUnitIso).core.unitIso.hom.app p.2) ≫ eqToHom (by simp; rfl) := by
+  exact Equivalence.overDiscrete_unitIso_hom_app _ p
+
+@[simp] theorem tensorDualFamilyEquivalence_unitIso_inv_app (p : Discrete I × C) :
+    (E).unitIso.inv.app p =
+      eqToHom (by simp; rfl) ≫ CategoryTheory.Prod.mkHom (𝟙 p.1)
+        ((tensorRightEquivalenceOfIso (V p.1.as).dualTensorUnitIso
+          (V p.1.as).tensorDualUnitIso).core.unitIso.inv.app p.2) := by
+  exact Equivalence.overDiscrete_unitIso_inv_app _ p
+
+@[simp] theorem tensorDualFamilyEquivalence_counitIso_hom_app (p : Discrete I × C) :
+    (E).counitIso.hom.app p =
+      eqToHom (by simp; rfl) ≫ CategoryTheory.Prod.mkHom (𝟙 p.1)
+        ((tensorRightEquivalenceOfIso (V p.1.as).dualTensorUnitIso
+          (V p.1.as).tensorDualUnitIso).core.counitIso.hom.app p.2) := by
+  exact Equivalence.overDiscrete_counitIso_hom_app _ p
+
+@[simp] theorem tensorDualFamilyEquivalence_counitIso_inv_app (p : Discrete I × C) :
+    (E).counitIso.inv.app p =
+      CategoryTheory.Prod.mkHom (𝟙 p.1)
+        ((tensorRightEquivalenceOfIso (V p.1.as).dualTensorUnitIso
+          (V p.1.as).tensorDualUnitIso).core.counitIso.inv.app p.2) ≫ eqToHom (by simp; rfl) := by
+  exact Equivalence.overDiscrete_counitIso_inv_app _ p
+
 end TauCeti.AlgebraicGeometry.InvertibleSheaf

@@ -81,8 +81,8 @@ variable (E : I → (C ≌ D))
 /-- Assemble equivalences along a discrete parameter. The inverse uses
 the specified fibrewise inverses, with no global choice of a preimage. -/
 def overDiscrete : Discrete I × C ≌ Discrete I × D := by
-  refine Equivalence.mk (Functor.overDiscrete fun i ↦ (E i).functor)
-    (Functor.overDiscrete fun i ↦ (E i).inverse) ?_ ?_
+  refine Equivalence.mk' (Functor.overDiscrete fun i ↦ (E i).functor)
+    (Functor.overDiscrete fun i ↦ (E i).inverse) ?_ ?_ ?_
   · exact Functor.isoByFibre fun i ↦ NatIso.ofComponents
       (fun X ↦ Iso.prod (Iso.refl i) ((E i.as).unitIso.app X)) (by
         intro X Y b
@@ -95,12 +95,52 @@ def overDiscrete : Discrete I × C ≌ Discrete I × D := by
         ext
         · exact Subsingleton.elim _ _
         · simp [Functor.overDiscrete, Functor.uncurry_obj_map])
+  · intro p
+    ext
+    · exact Subsingleton.elim _ _
+    · simp [Functor.overDiscrete, Functor.uncurry_obj_map]
 
 @[simp] theorem overDiscrete_functor :
     (overDiscrete E).functor = Functor.overDiscrete (fun i ↦ (E i).functor) := by rfl
 
 @[simp] theorem overDiscrete_inverse :
     (overDiscrete E).inverse = Functor.overDiscrete (fun i ↦ (E i).inverse) := by rfl
+
+@[simp] theorem overDiscrete_unitIso_hom_app (p : Discrete I × C) :
+    (overDiscrete E).unitIso.hom.app p =
+      CategoryTheory.Prod.mkHom (𝟙 p.1)
+        ((E p.1.as).unitIso.hom.app p.2) ≫ eqToHom (by simp) := by
+  erw [eqToHom_refl, Category.comp_id]
+  unfold overDiscrete
+  rw [Functor.isoByFibre_hom_app]
+  rfl
+
+@[simp] theorem overDiscrete_unitIso_inv_app (p : Discrete I × C) :
+    (overDiscrete E).unitIso.inv.app p =
+      eqToHom (by simp) ≫ CategoryTheory.Prod.mkHom (𝟙 p.1)
+        ((E p.1.as).unitIso.inv.app p.2) := by
+  erw [eqToHom_refl, Category.id_comp]
+  unfold overDiscrete
+  rw [Functor.isoByFibre_inv_app]
+  rfl
+
+@[simp] theorem overDiscrete_counitIso_hom_app (p : Discrete I × D) :
+    (overDiscrete E).counitIso.hom.app p =
+      eqToHom (by simp) ≫ CategoryTheory.Prod.mkHom (𝟙 p.1)
+        ((E p.1.as).counitIso.hom.app p.2) := by
+  erw [eqToHom_refl, Category.id_comp]
+  unfold overDiscrete
+  rw [Functor.isoByFibre_hom_app]
+  rfl
+
+@[simp] theorem overDiscrete_counitIso_inv_app (p : Discrete I × D) :
+    (overDiscrete E).counitIso.inv.app p =
+      CategoryTheory.Prod.mkHom (𝟙 p.1)
+        ((E p.1.as).counitIso.inv.app p.2) ≫ eqToHom (by simp) := by
+  erw [eqToHom_refl, Category.comp_id]
+  unfold overDiscrete
+  rw [Functor.isoByFibre_inv_app]
+  rfl
 
 end Equivalence
 

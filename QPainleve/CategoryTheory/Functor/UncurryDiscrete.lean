@@ -28,6 +28,12 @@ def isoByFibre {H K : Discrete I × C ⥤ D}
   exact congrArg (fun t ↦ (t.app p.1).app p.2)
     (fullyFaithfulCurry.map_preimage (Discrete.natIso e).hom)
 
+@[simp] theorem isoByFibre_inv_app {H K : Discrete I × C ⥤ D}
+    (e : ∀ i : Discrete I, (curry.obj H).obj i ≅ (curry.obj K).obj i) (p : Discrete I × C) :
+    (isoByFibre e).inv.app p = (e p.1).inv.app p.2 := by
+  exact congrArg (fun t ↦ (t.app p.1).app p.2)
+    (fullyFaithfulCurry.map_preimage (Discrete.natIso e).inv)
+
 /-- Faithfulness may be tested in each component since there are no
 arrows between different indices. -/
 instance faithful_uncurry_discrete [∀ i, (F i).Faithful] :
