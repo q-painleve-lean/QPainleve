@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveBundle.Pushforward
 public import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Pullback
 public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Biproduct
 public import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Pullback
-import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
+import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 import QPainleve.AlgebraicGeometry.LineBundle.Clopen
 import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Induction
 import TauCeti.AlgebraicGeometry.VectorBundle.InternalHom.ShortExact
@@ -32,11 +32,6 @@ open ProjectiveBundles projectiveBundle FiniteLocallyFreeSheaf
 universe u
 
 variable {X Y : Scheme.{u}}
-
-/-- Duality preserves and reflects the zero bundle. -/
-@[simp↓] theorem FiniteLocallyFreeSheaf.isZero_dual_obj_iff (E : FiniteLocallyFreeSheaf X) :
-    IsZero E.dual.obj ↔ IsZero E.obj := by
-  rw [E.dual.isZero_obj_iff_forall_rank_eq_zero, E.isZero_obj_iff_forall_rank_eq_zero, rank_dual]
 
 namespace LineBundleClass
 
