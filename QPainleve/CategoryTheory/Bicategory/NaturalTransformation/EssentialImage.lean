@@ -39,26 +39,6 @@ theorem toEssImageObjectProperty_comp_ι :
     (η.naturality a).hom.toNatTrans.app M
   simp
 
-/-- The canonical comparison of the essential-image factorization with
-the given strong transformation, with identity components on both sides. -/
-def toEssImageObjectPropertyCompιIso :
-    η.toEssImageObjectProperty ≫ Pseudofunctor.ObjectProperty.ι η.essImageObjectProperty ≅ η :=
-  eqToIso η.toEssImageObjectProperty_comp_ι
-
-@[simp] theorem toEssImageObjectPropertyCompιIso_hom_app_app (i : B) (M : F.obj i) :
-    (η.toEssImageObjectPropertyCompιIso.hom.as.app i).toNatTrans.app M =
-      𝟙 ((η.app i).toFunctor.obj M) := by
-  rw [toEssImageObjectPropertyCompιIso, eqToIso.hom, StrongTrans.eqToHom_as_app]
-  erw [eqToHom_refl]
-  rfl
-
-@[simp] theorem toEssImageObjectPropertyCompιIso_inv_app_app (i : B) (M : F.obj i) :
-    (η.toEssImageObjectPropertyCompιIso.inv.as.app i).toNatTrans.app M =
-      𝟙 ((η.app i).toFunctor.obj M) := by
-  rw [toEssImageObjectPropertyCompιIso, eqToIso.inv, StrongTrans.eqToHom_as_app]
-  erw [eqToHom_refl]
-  rfl
-
 @[simp] theorem toEssImageObjectProperty_app_obj_obj (i : B) (M : F.obj i) :
     ((η.toEssImageObjectProperty.app i).toFunctor.obj M).obj = (η.app i).toFunctor.obj M := by rfl
 

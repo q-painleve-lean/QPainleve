@@ -20,7 +20,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X S : Scheme.{u}} (f : X ⟶ S) [IsSeparated f]
+variable {X S : Scheme.{u}} (f : X ⟶ S) [IsAffineHom (Limits.pullback.diagonal f)]
     (i : LocallyDiscrete (Over X)ᵒᵖ)
 
 /-- Test membership in the relative essential image without choosing

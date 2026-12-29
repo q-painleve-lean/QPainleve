@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Graph
 import QPainleve.CategoryTheory.Comma.Over.Basic
+import TauCeti.AlgebraicGeometry.Morphisms.Separated
 
 /-! # Graphs in families of points of a scheme -/
 
@@ -53,6 +54,19 @@ instance isClosedImmersion_graph [IsSeparated f] (T : Over X) :
     (graph f).app T ≫ Limits.pullback.snd (T.hom ≫ f) f = T.hom := by
   rw [graph_app]
   exact graphSection_snd (T := (Over.map f).obj T) (Over.homMk T.hom rfl)
+
+/-- A graph is an immersion because it is a section of the first projection. -/
+instance isImmersion_graph (T : Over X) : IsImmersion ((graph f).app T) :=
+  ((graph f).app T).isImmersion_of_comp_eq_id (graph_app_fst f T)
+
+/-- A graph is affine when the diagonal of the family is affine. -/
+instance isAffineHom_graph [IsAffineHom (Limits.pullback.diagonal f)] (T : Over X) :
+    IsAffineHom ((graph f).app T) := by
+  have := IsAffineHom.diagonal_of_isPullback (IsPullback.of_hasPullback (T.hom ≫ f) f).flip
+  have : IsAffineHom ((graph f).app T ≫ Limits.pullback.fst (T.hom ≫ f) f) := by
+    rw [graph_app_fst]
+    exact inferInstanceAs (IsAffineHom (𝟙 (show Scheme.{u} from T.left)))
+  exact IsAffineHom.of_comp_of_affine_diagonal _ (Limits.pullback.fst (T.hom ≫ f) f)
 
 /-- Every change of test scheme pulls back the graph square. -/
 theorem graph_equifibered : NatTrans.Equifibered (graph f) := by
