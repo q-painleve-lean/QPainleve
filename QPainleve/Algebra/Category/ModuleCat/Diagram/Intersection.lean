@@ -78,12 +78,13 @@ theorem invariant_iff_exists_saturated_subdiagram :
       ∃ (Y : J ⥤ ModuleCat.{u} R) (i : Y ⟶ X), Mono i ∧ range (i.app w).hom = S ∧
         (∀ (k l : J) (p : k ⟶ l), (∀ f : k ⟶ w, ∃ g : l ⟶ w, X.map f = X.map p ≫ X.map g) →
           range (i.app k).hom = (range (i.app l).hom).comap (X.map p).hom) ∧
+        (∀ j, range (i.app j).hom = ⨅ f : j ⟶ w, S.comap (X.map f).hom) ∧
         ∀ (Z : J ⥤ ModuleCat.{u} R) (g : Z ⟶ X),
           (∃ h : Z ⟶ Y, h ≫ i = g) ↔ range (g.app w).hom ≤ S := by
   constructor
   · intro hs
     obtain ⟨Y, i, hi, he, hf⟩ := X.exists_largest_subdiagram w S
-    refine ⟨Y, i, hi, ?_, ?_, hf⟩
+    refine ⟨Y, i, hi, ?_, ?_, he, hf⟩
     · exact (he w).trans (X.iInf_comap_eq_of_invariant S hs)
     · intro k l p hp
       rw [he, he, X.iInf_comap_eq_comap_iInf S p hp]

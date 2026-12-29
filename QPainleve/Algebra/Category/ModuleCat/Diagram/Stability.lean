@@ -39,54 +39,40 @@ variable [Ring K]
 
 variable {Y : J ⥤ ModuleCat.{u} K} (f : Y ⟶ X)
 
-/-- For a saturated subdiagram, finite diagonal defects of its common
-image give finite gluing defects, and the two indices agree. -/
-theorem finite_and_index_gluingDifference_of_saturated
+/-- A saturated subdiagram has finite gluing defects exactly when its common
+image has finite diagonal defects. The indices agree even without finiteness. -/
+theorem finite_iff_and_index_gluingDifference_eq_diagonalIndex_of_saturated
     [Mono (f.app w)] (hy : ∀ i, Injective (Y.map (p i)).hom)
     (hs : ∀ i, range (f.app (j i)).hom = (range (f.app w).hom).comap (X.map (p i)).hom)
-    (S : Submodule K (X.obj w)) (he : range (f.app w).hom = S)
-    [Module.Finite K (ker (LinearMap.pi fun i ↦ (((P X p) i).comap S.subtype).mkQ))]
-    [Module.Finite K ((∀ i, S ⧸ ((P X p) i).comap S.subtype) ⧸
-      range (LinearMap.pi fun i ↦ (((P X p) i).comap S.subtype).mkQ))] :
-    Module.Finite K (ker (G Y p)) ∧ Module.Finite K ((ι → Y.obj w) ⧸ range (G Y p)) ∧
+    (S : Submodule K (X.obj w)) (he : range (f.app w).hom = S) :
+    (Module.Finite K (ker (G Y p)) ∧ Module.Finite K ((ι → Y.obj w) ⧸ range (G Y p)) ↔
+        Module.Finite K (ker (LinearMap.pi fun i ↦ (((P X p) i).comap S.subtype).mkQ)) ∧
+        Module.Finite K ((∀ i, S ⧸ ((P X p) i).comap S.subtype) ⧸
+          range (LinearMap.pi fun i ↦ (((P X p) i).comap S.subtype).mkQ))) ∧
       (G Y p).index = diagonalIndex (P X p) S := by
   subst S
   let e := LinearEquiv.ofInjective (f.app w).hom
     ((ModuleCat.mono_iff_injective (f.app w)).mp inferInstance)
   let Q := fun i ↦ ((P X p) i).comap (range (f.app w).hom).subtype
+  have he (i) : (P Y p) i = (Q i).comap e.toLinearMap :=
+    X.range_map_eq_comap_of_range_app_eq f (p i) (hs i)
   rw [Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hy),
     Module.Finite.equiv_iff (cokernelGluingDifferenceEquiv _),
     index_gluingDifference_of_injective _ hy, diagonalIndex_def]
-  exact finite_and_index_pi_mkQ_of_equiv Q e
-    (Q := fun i ↦ range (Y.map (p i)).hom)
-    (fun i ↦ X.range_map_eq_comap_of_range_app_eq f (p i) (hs i))
-
-/-- Conversely a saturated subdiagram with finite gluing defects
-recovers both finite defects and the index of the induced diagonal. -/
-theorem finite_and_index_diagonal_of_saturated
-    [Mono (f.app w)]
-    (hy : ∀ i, Injective (Y.map (p i)).hom)
-    (hs : ∀ i, range (f.app (j i)).hom = (range (f.app w).hom).comap (X.map (p i)).hom)
-    (S : Submodule K (X.obj w)) (he : range (f.app w).hom = S)
-    [Module.Finite K (ker (G Y p))] [Module.Finite K ((ι → Y.obj w) ⧸ range (G Y p))] :
-    Module.Finite K (ker (LinearMap.pi fun i ↦ (((P X p) i).comap S.subtype).mkQ)) ∧
-      Module.Finite K ((∀ i, S ⧸ ((P X p) i).comap S.subtype) ⧸
-        range (LinearMap.pi fun i ↦ (((P X p) i).comap S.subtype).mkQ)) ∧
-      diagonalIndex (P X p) S = (G Y p).index := by
-  subst S
-  let e := LinearEquiv.ofInjective (f.app w).hom
-    ((ModuleCat.mono_iff_injective (f.app w)).mp inferInstance)
-  have := (Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hy)).mp
-    (inferInstance : Module.Finite K (ker (G Y p)))
-  have := (Module.Finite.equiv_iff (cokernelGluingDifferenceEquiv _)).mp
-    (inferInstance : Module.Finite K ((ι → Y.obj w) ⧸ range (G Y p)))
-  rw [index_gluingDifference_of_injective _ hy, diagonalIndex_def]
-  apply finite_and_index_pi_mkQ_of_equiv (P Y p) e.symm
-  intro i
-  rw [X.range_map_eq_comap_of_range_app_eq f (p i) (hs i)]
-  ext x
-  change x.val ∈ range (X.map (p i)).hom ↔ (e (e.symm x)).val ∈ range (X.map (p i)).hom
-  rw [e.apply_symm_apply]
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · rintro ⟨hk, hc⟩
+    have hr (i) : Q i = ((P Y p) i).comap e.symm.toLinearMap := by
+      rw [comap_equiv_eq_map_symm, LinearEquiv.symm_symm, eq_comm, ← map_symm_eq_iff,
+        ← comap_equiv_eq_map_symm]
+      exact (he i).symm
+    obtain ⟨hk', hc', -⟩ := finite_and_index_pi_mkQ_of_equiv (P Y p) e.symm hr
+    exact ⟨hk', hc'⟩
+  · rintro ⟨hk, hc⟩
+    obtain ⟨hk', hc', -⟩ := finite_and_index_pi_mkQ_of_equiv Q e he
+    exact ⟨hk', hc'⟩
+  · exact (congrArg (fun R : ι → Submodule K (Y.obj w) ↦
+      (LinearMap.pi fun i ↦ (R i).mkQ).index) (funext he)).trans
+        (index_pi_mkQ_comap_equiv Q e)
 
 end Ring
 
@@ -125,13 +111,14 @@ theorem isIndexStable_iff_forall_mono
     rw [isIndexStable_iff]
     intro S hb hs hv
     obtain ⟨hk, hc⟩ := hasFiniteDiagonalDefects_iff.mp hf S hb hs hv
-    obtain ⟨Z, i, hi, he, hs', -⟩ := (X.invariant_iff_exists_saturated_subdiagram S).mp hv
+    obtain ⟨Z, i, hi, he, hs', -, -⟩ := (X.invariant_iff_exists_saturated_subdiagram S).mp hv
     have hu (l : ι) : range (i.app (j l)).hom = (range (i.app w).hom).comap (X.map (p l)).hom :=
       hs' _ _ (p l) (hp l)
-    obtain ⟨-, hcz, hi'⟩ :=
-      X.finite_and_index_gluingDifference_of_saturated p i
+    obtain ⟨hfin, hi'⟩ :=
+      X.finite_iff_and_index_gluingDifference_eq_diagonalIndex_of_saturated p i
         (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l))))
         hu S he
+    have hcz := (hfin.mpr ⟨hk, hc⟩).2
     have hn : ¬ Surjective (i.app w).hom := fun h ↦ hs (he.symm.trans (range_eq_top.mpr h))
     exact ⟨hk, hc, hi'.symm.trans_le
       (ht Z i hi hn (fun _ _ a ha ↦ hs' _ _ a (hd a ha)) hcz)⟩

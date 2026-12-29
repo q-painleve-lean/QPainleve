@@ -67,19 +67,16 @@ theorem hasVertexIntersections_iff_hasFiniteDiagonalDefects :
   rw [Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hq)] at hk
   rw [Module.Finite.equiv_iff (cokernelGluingDifferenceEquiv _)] at hc
   obtain ⟨hk', hc'⟩ := hf.finite_of_invariant S.val S.property
-  obtain ⟨Y, i, hi, hY, -⟩ := X.obj.exists_largest_subdiagram w S.val
-  have heq : range (i.app w).hom = S.val :=
-    (hY w).trans (X.obj.iInf_comap_eq_of_invariant S.val S.property)
-  have hs {k l : J} (f : k ⟶ l)
-      (hf : ∀ a : k ⟶ w, ∃ b : l ⟶ w, X.obj.map a = X.obj.map f ≫ X.obj.map b) :
-      range (i.app k).hom = (range (i.app l).hom).comap (X.obj.map f).hom := by
-    rw [hY, hY, X.obj.iInf_comap_eq_comap_iInf S.val f hf]
+  obtain ⟨Y, i, hi, heq, hs, hY, -⟩ :=
+    (X.obj.invariant_iff_exists_saturated_subdiagram S.val).mp S.property
   have (k : ι) : Mono (X.obj.map (p k)) := (ModuleCat.mono_iff_injective _).mpr (hq k)
-  obtain ⟨-, hcy, -⟩ := X.obj.finite_and_index_gluingDifference_of_saturated p i
-    (fun k ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p k))))
-    (fun k ↦ hs (p k) (hp k)) S.val heq
-  refine ⟨intersectionSubobject p e r L (X := X) i (fun k ↦ hs (e k) (he k))
-    (fun l ↦ hs (r l) (hr l)) hcy, ?_⟩
+  obtain ⟨hfin, -⟩ :=
+    X.obj.finite_iff_and_index_gluingDifference_eq_diagonalIndex_of_saturated p i
+      (fun k ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p k))))
+      (fun k ↦ hs _ _ (p k) (hp k)) S.val heq
+  have hcy := (hfin.mpr ⟨hk', hc'⟩).2
+  refine ⟨intersectionSubobject p e r L (X := X) i (fun k ↦ hs _ _ (e k) (he k))
+    (fun l ↦ hs _ _ (r l) (hr l)) hcy, ?_⟩
   intro k
   rw [ObjectProperty.FullSubcategory.vertexRange_eq, vertexSubobject_intersectionSubobject,
     ModuleCat.subobjectModule_mk]

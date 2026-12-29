@@ -62,14 +62,16 @@ theorem finite_and_index_invariantVertexEmbedding
   have (i : ι) : Mono (X.obj.map (p i)) := (ModuleCat.mono_iff_injective _).mpr (hq i)
   obtain ⟨⟨hk, hc⟩, -⟩ :=
     (finiteDiagramDefects_iff p e _).mp (hP _ (Subobject.underlying.obj T).property)
-  refine X.obj.finite_and_index_diagonal_of_saturated p T.arrow.hom
-    (fun i ↦ (ModuleCat.mono_iff_injective _).mp
-      (mono_of_mono_fac (T.arrow.hom.naturality (p i)))) ?_ S.val ?_
-  · intro i
-    rw [← vertexRange_apply, ← vertexRange_apply]
-    exact X.vertexRange_invariantVertexEmbedding_eq_comap w h S (p i) (hp i)
-  · rw [← vertexRange_apply]
-    exact X.vertexRange_invariantVertexEmbedding w h S
+  have hS := X.vertexRange_invariantVertexEmbedding w h S
+  rw [vertexRange_apply] at hS
+  have hs (i : ι) := X.vertexRange_invariantVertexEmbedding_eq_comap w h S (p i) (hp i)
+  simp only [vertexRange_apply] at hs
+  obtain ⟨hfin, he⟩ :=
+    X.obj.finite_iff_and_index_gluingDifference_eq_diagonalIndex_of_saturated p T.arrow.hom
+      (fun i ↦ (ModuleCat.mono_iff_injective _).mp
+        (mono_of_mono_fac (T.arrow.hom.naturality (p i)))) hs S.val hS
+  obtain ⟨hk', hc'⟩ := hfin.mp ⟨hk, hc⟩
+  exact ⟨hk', hc', he.symm⟩
 
 end Ring
 

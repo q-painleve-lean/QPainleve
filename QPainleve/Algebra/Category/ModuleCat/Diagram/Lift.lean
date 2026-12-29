@@ -64,7 +64,7 @@ theorem exists_shortExact_of_invariant
           FiniteDimensional K (Y.obj l ⧸ range (Y.map a).hom) ∧
           FiniteDimensional K (Z.obj l ⧸ range (Z.map a).hom) ∧
           (X.map a).hom.index = (Y.map a).hom.index + (Z.map a).hom.index) := by
-  obtain ⟨Y, i, hi, he, hs, hmax⟩ := (X.invariant_iff_exists_saturated_subdiagram S).mp hv
+  obtain ⟨Y, i, hi, he, hs, -, hmax⟩ := (X.invariant_iff_exists_saturated_subdiagram S).mp hv
   have := (Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hq)).mp hker
   have := finiteDimensional_ker_pi_mkQ_comap P S.injective_subtype
   let T := ShortComplex.cokernelSequence i
@@ -73,9 +73,11 @@ theorem exists_shortExact_of_invariant
   have hu (k : J) := ht.map_of_exact (E.obj k)
   have (k : J) : Mono (i.app k) := (hu k).mono_f
   have (l : ι) : Mono (X.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
-  obtain ⟨hk, hc, hy⟩ := X.finite_and_index_gluingDifference_of_saturated p i
-    (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l))))
-    (fun l ↦ hs _ _ (p l) (hp l)) S he
+  obtain ⟨hfin, hy⟩ :=
+    X.finite_iff_and_index_gluingDifference_eq_diagonalIndex_of_saturated p i
+      (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l))))
+      (fun l ↦ hs _ _ (p l) (hp l)) S he
+  obtain ⟨hk, hc⟩ := hfin.mpr ⟨inferInstance, inferInstance⟩
   obtain ⟨-, hz, hf, ha⟩ :=
     ShortComplex.finiteDimensional_and_index_gluingDifference_of_shortExact
       (M := fun l ↦ E.obj (j l)) (W := E.obj w) (fun l ↦ E.map (p l))

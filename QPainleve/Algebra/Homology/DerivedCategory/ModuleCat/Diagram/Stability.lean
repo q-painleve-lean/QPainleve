@@ -101,25 +101,22 @@ theorem homologyEulerChar_pos_iff_vertexRange_eq_top
 
 include hP hq hp in
 /-- Transport the index test to numerical functions on the heart. The
-open weight interval detects nonzero proper common images. Only the
+open weight interval selects only proper images and includes the canonical
+lifts of all nonzero proper invariant submodules. Only the
 objects in that interval have to be compared with gluing fibres. -/
 theorem isIndexStable_iff_forall_mono_weight_mem_Ioo
     (h : X.HasVertexIntersections w) {B : Type*} [Preorder B] [Zero B]
     (r : P.FullSubcategory → B) (d : B) (χ : P.FullSubcategory → ℤ)
     (hr : ∀ ⦃Y : P.FullSubcategory⦄ (f : Y ⟶ X), Mono f →
-      (r Y ∈ Set.Ioo 0 d ↔ range (f.hom.app w).hom ≠ ⊥ ∧ range (f.hom.app w).hom ≠ ⊤))
+      r Y ∈ Set.Ioo 0 d → range (f.hom.app w).hom ≠ ⊤)
+    (hl : ∀ S : X.obj.invariantSubmodules w, S.val ≠ ⊥ → S.val ≠ ⊤ →
+      r (Subobject.underlying.obj (X.invariantVertexEmbedding w h S)) ∈ Set.Ioo 0 d)
     (hχ : ∀ ⦃Y : P.FullSubcategory⦄ (f : Y ⟶ X), Mono f → r Y ∈ Set.Ioo 0 d →
       ∃ U, Y.obj.IsGluingFiber p U ∧ χ Y = homologyEulerChar U) :
     IsIndexStable (Loops X.obj w) (Steps X.obj p) ↔
       ∀ ⦃Y : P.FullSubcategory⦄ (f : Y ⟶ X), Mono f → r Y ∈ Set.Ioo 0 d → χ Y ≤ 0 := by
   let Q : ∀ ⦃Y : P.FullSubcategory⦄, (Y ⟶ X) → Prop := fun ⦃Y⦄ _ ↦ r Y ∈ Set.Ioo 0 d
-  have hq₂ (S : X.obj.invariantSubmodules w) (hb : S.val ≠ ⊥) (ht : S.val ≠ ⊤) :
-      Q (X.invariantVertexEmbedding w h S).arrow := by
-    apply (hr (X.invariantVertexEmbedding w h S).arrow inferInstance).mpr
-    rw [← vertexRange_apply, vertexRange_invariantVertexEmbedding]
-    exact ⟨hb, ht⟩
-  rw [X.isIndexStable_iff_forall_selected_mono p e hP hq hp h Q
-    (fun _ f hf hQ ↦ ((hr f hf).mp hQ).2) hq₂]
+  rw [X.isIndexStable_iff_forall_selected_mono p e hP hq hp h Q hr hl]
   refine forall_congr' fun Y ↦ forall_congr' fun f ↦ forall_congr' fun hf ↦ ?_
   change (r Y ∈ Set.Ioo 0 d → _) ↔ _
   refine forall_congr' fun hy ↦ ?_
