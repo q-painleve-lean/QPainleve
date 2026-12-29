@@ -149,17 +149,28 @@ theorem torsionPair [IsTriangulated C] :
 
 /-- A subobject in the intermediate heart of an object concentrated in the upper
 degree is concentrated in the same degree. -/
-theorem isGE_of_mono [IsTriangulated C] {X Y : v.heart.FullSubcategory}
+theorem isGE_of_mono {X Y : v.heart.FullSubcategory}
     (i : X ⟶ Y) [Mono i] [t.IsGE Y.obj n] : t.IsGE X.obj n := by
-  have := h.torsionPair.isTorsionFreeClass
-  exact ⟨((t.ge n).inverseImage v.heart.ι).prop_of_mono i (t.ge_of_isGE Y.obj n)⟩
+  have := t.isLE_truncLT_obj X.obj n (n - 1)
+  have hz : (h.truncation.obj X).f = 0 := by
+    rw [← cancel_mono i, zero_comp]
+    exact v.heart.hom_ext (t.zero ((t.truncLTι n).app X.obj ≫ i.hom) (n - 1) n)
+  rw [t.isGE_iff_isZero_truncLT_obj, IsZero.iff_id_eq_zero]
+  apply t.to_truncLT_obj_ext
+  rw [id_comp, zero_comp]
+  exact congrArg (fun f ↦ f.hom) hz
 
 /-- A quotient in the intermediate heart of an object concentrated in the lower
 degree is concentrated in the same degree. -/
-theorem isLE_of_epi [IsTriangulated C] {X Y : v.heart.FullSubcategory}
+theorem isLE_of_epi {X Y : v.heart.FullSubcategory}
     (p : X ⟶ Y) [Epi p] [t.IsLE X.obj (n - 1)] : t.IsLE Y.obj (n - 1) := by
-  have := h.torsionPair.isTorsionClass
-  exact ⟨((t.le (n - 1)).inverseImage v.heart.ι).prop_of_epi p (t.le_of_isLE X.obj _)⟩
+  have hz : (h.truncation.obj Y).g = 0 := by
+    rw [← cancel_epi p, comp_zero]
+    exact v.heart.hom_ext (t.zero (p.hom ≫ (t.truncGEπ n).app Y.obj) (n - 1) n)
+  rw [t.isLE_iff_isZero_truncGE_obj (n - 1) n (by lia), IsZero.iff_id_eq_zero]
+  apply t.from_truncGE_obj_ext
+  rw [comp_id, comp_zero]
+  exact congrArg (fun f ↦ f.hom) hz
 
 end IsIntermediate
 

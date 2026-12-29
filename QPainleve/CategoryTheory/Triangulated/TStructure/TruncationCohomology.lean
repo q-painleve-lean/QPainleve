@@ -37,6 +37,14 @@ noncomputable def shiftIsoHomologyZeroShift (X : C) (i : ℤ)
   exact asIso (t.toHomologyZero (X⟦i⟧)) ≪≫
     t.heart.ι.mapIso ((t.homologyZero.isoShift i).app X)
 
+/-- The comparison uses the canonical map to degree-zero cohomology after shifting. -/
+@[reassoc]
+theorem shiftIsoHomologyZeroShift_hom (X : C) (i : ℤ) [t.IsLE X i] [t.IsGE X i] :
+    have := t.isLE_shift X i i 0
+    (t.shiftIsoHomologyZeroShift X i).hom =
+      t.toHomologyZero (X⟦i⟧) ≫ ((t.homologyZero.isoShift i).hom.app X).hom := by
+  rfl
+
 /-- Naturality of the identification with cohomology for objects of a single degree. -/
 @[reassoc]
 theorem shiftIsoHomologyZeroShift_hom_naturality {X Y : C} (f : X ⟶ Y) (i : ℤ)
@@ -91,6 +99,16 @@ noncomputable def truncLTIsoShiftHomologyZero (X : C) (n : ℤ) [t.IsGE X (n - 1
       (t.shiftIsoHomologyZeroShift _ (n - 1) ≪≫
         t.heart.ι.mapIso (asIso ((t.homologyZero.shift (n - 1)).map ((t.truncLTι n).app X))))
 
+/-- The lower comparison shifts back the cohomology map of the truncation inclusion. -/
+@[reassoc]
+theorem truncLTIsoShiftHomologyZero_hom (X : C) (n : ℤ) [t.IsGE X (n - 1)] :
+    have := t.isLE_truncLT_obj X n (n - 1)
+    (t.truncLTIsoShiftHomologyZero X n).hom =
+      (shiftFunctorCompIsoId C (n - 1) (1 - n) (by lia)).inv.app ((t.truncLT n).obj X) ≫
+        ((t.shiftIsoHomologyZeroShift ((t.truncLT n).obj X) (n - 1)).hom ≫
+          ((t.homologyZero.shift (n - 1)).map ((t.truncLTι n).app X)).hom)⟦1 - n⟧' := by
+  rfl
+
 /-- If `X` is bounded above by `n`, its upper truncation at `n` is the cohomology
 in degree `n` placed there. -/
 noncomputable def truncGEIsoShiftHomologyZero (X : C) (n : ℤ) [t.IsLE X n] :
@@ -100,6 +118,16 @@ noncomputable def truncGEIsoShiftHomologyZero (X : C) (n : ℤ) [t.IsLE X n] :
     (shiftFunctor C (-n)).mapIso
       (t.shiftIsoHomologyZeroShift _ n ≪≫
         t.heart.ι.mapIso (asIso ((t.homologyZero.shift n).map ((t.truncGEπ n).app X))).symm)
+
+/-- The upper comparison shifts back the inverse cohomology map of the projection. -/
+@[reassoc]
+theorem truncGEIsoShiftHomologyZero_hom (X : C) (n : ℤ) [t.IsLE X n] :
+    have := t.isIso_homologyZero_shift_map_truncGEπ X n n le_rfl
+    (t.truncGEIsoShiftHomologyZero X n).hom =
+      (shiftFunctorCompIsoId C n (-n) (by lia)).inv.app ((t.truncGE n).obj X) ≫
+        ((t.shiftIsoHomologyZeroShift ((t.truncGE n).obj X) n).hom ≫
+          (inv ((t.homologyZero.shift n).map ((t.truncGEπ n).app X))).hom)⟦-n⟧' := by
+  rfl
 
 /-- Naturality of the cohomology description of the lower truncation. -/
 @[reassoc]
