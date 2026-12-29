@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.DualEvaluation
-public import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Pullback
-public import TauCeti.AlgebraicGeometry.LineBundle.Dual
+public import TauCeti.AlgebraicGeometry.LineBundle.Pullback.Dual
 
 /-! # Pullback of a line functional in a prescribed trivialization of the comparison -/
 
@@ -26,11 +25,11 @@ variable {X Y : Scheme.{u}} (p : Y ⟶ X) (L : InvertibleSheaf X)
 /-- The dual comparison induced by an isomorphism identifying a pulled
 back line bundle with a prescribed one. -/
 def pullbackDualIsoOfIso : (pullback p).obj L.dual.obj ≅ N.dual.obj :=
-  (pullback p).mapIso (eqToIso (InvertibleSheaf.dual_obj L)) ≪≫
-    @asIso _ _ _ _ (p.pullbackInternalDualComparison L.obj)
-      (InvertibleSheaf.isIso_pullbackInternalDualComparison p L) ≪≫
-    asIso ((MonoidalClosed.pre i.inv).app (𝟙_ Y.Modules)) ≪≫
-    (eqToIso (InvertibleSheaf.dual_obj N)).symm
+  let e : (InvertibleSheaf.pullback p).obj L ≅ N := ObjectProperty.isoMk _
+    (eqToIso (InvertibleSheaf.pullback_obj_obj p L) ≪≫ i)
+  (eqToIso (InvertibleSheaf.pullback_obj_obj p L.dual)).symm ≪≫
+    (SheafOfModules.isInvertible Y).ι.mapIso
+      (InvertibleSheaf.pullbackDualIso p L ≪≫ InvertibleSheaf.dualCongr e)
 
 @[reassoc]
 theorem pullbackDualIsoOfIso_hom :
@@ -39,8 +38,18 @@ theorem pullbackDualIsoOfIso_hom :
         p.pullbackInternalDualComparison L.obj ≫
         (MonoidalClosed.pre i.inv).app (𝟙_ Y.Modules) ≫
         eqToHom (InvertibleSheaf.dual_obj N).symm := by
-  erw [pullbackDualIsoOfIso, Iso.trans_hom, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom,
-    eqToIso.inv, Functor.mapIso_hom, eqToIso.hom, asIso_hom, asIso_hom]
+  rw [eqToHom_map (pullback p) (InvertibleSheaf.dual_obj L)]
+  simp only [pullbackDualIsoOfIso, Iso.trans_hom, Iso.symm_hom, eqToIso.inv,
+    Functor.mapIso_hom, ObjectProperty.ι_map, ObjectProperty.FullSubcategory.comp_hom,
+    InvertibleSheaf.pullbackDualIso_hom_hom, FiniteLocallyFreeSheaf.pullbackDualIso_hom_hom,
+    InvertibleSheaf.dualCongr_hom_hom, InvertibleSheaf.dualCongrIso_hom,
+    Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
+  erw [eqToIso.hom, eqToIso.inv, Iso.app_hom, Iso.ihomCongrLeft_hom]
+  simp only [← reassoc_of% Scheme.Hom.pullbackInternalDualComparison_def, Functor.mapIso_inv,
+    ObjectProperty.ι_map, ObjectProperty.isoMk_inv, ObjectProperty.homMk_hom, Iso.trans_inv,
+    eqToIso.inv, MonoidalClosed.pre_map, NatTrans.comp_app, MonoidalClosed.pre_eqToHom_app]
+  erw [Category.assoc, eqToHom_trans_assoc, eqToHom_trans_assoc]
+  rfl
 
 @[reassoc]
 theorem pullbackDualIsoOfIso_inv :

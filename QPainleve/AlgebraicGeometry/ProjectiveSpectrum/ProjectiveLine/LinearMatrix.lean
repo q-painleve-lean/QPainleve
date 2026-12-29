@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalSections
+import QPainleve.AlgebraicGeometry.Modules.Sections
 
 /-! # Matrices of linear forms on the projective line -/
 
@@ -33,19 +34,13 @@ def linearSectionEquiv : (Fin 2 → R) ≃ₗ[R] Γ((L).obj, ⊤) :=
       TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop 1
         (Pi.basisFun R (Fin 2))
 
-private theorem eqToHom_app_apply {M N : (projectiveLine R).Modules} (e : M = N)
-    (φ : (Fin 2 → R) ≃ₗ[R] Γ(N, ⊤)) (v : Fin 2 → R) :
-    (eqToHom e).app ⊤ ((e.symm ▸ φ : (Fin 2 → R) ≃ₗ[R] Γ(M, ⊤)) v) = φ v := by
-  subst M
-  rfl
-
 /-- In the twisting sheaf model the section is the degree-one homogeneous
 polynomial with the given coefficients. -/
 theorem linearSectionEquiv_toTwistingSheaf (v : Fin 2 → R) :
     (eqToHom (twistingLineBundleOne_obj R)).app ⊤ (linearSectionEquiv R v) =
       Proj.toTwistingSheaf 𝒜 (rfl : ((1 : ℕ) : ℤ) = 1) ⊤
         ((TauCeti.SymmetricAlgebra.homogeneousSubmoduleOneEquiv R (Fin 2 → R)).symm v) := by
-  rw [linearSectionEquiv, eqToHom_app_apply, LinearEquiv.trans_apply,
+  rw [linearSectionEquiv, eqToHom_app_apply R (X := projectiveLine R) ⊤, LinearEquiv.trans_apply,
     TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop_apply]
 
 /-- A standard basis vector gives the corresponding homogeneous coordinate. -/

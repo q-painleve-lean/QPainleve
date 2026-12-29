@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Evaluation.Relative
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.BaseChange
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalGeneration
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf
 
 /-!
 # Linear presentations on the relative projective line
@@ -48,10 +49,8 @@ theorem eventually_shortExact_evaluationRelation (E : FiniteLocallyFreeSheaf P) 
   filter_upwards [Proj.eventually_exists_generatingSections_tensor_twistingSheaf
     (coord R) (coord_mem R) (iSup_basicOpen_coord_eq_top R) E.obj] with n hn
   obtain ⟨σ, hσ⟩ := hn
-  let L : InvertibleSheaf P := ⟨𝒪(n), inferInstance⟩
-  let B : FiniteLocallyFreeSheaf P := ⟨E.obj ⊗ 𝒪(n),
-    (isFiniteLocallyFree P).prop_tensor E.property
-      ((P).isInvertible_le_isFiniteLocallyFree _ L.property)⟩
+  let B : FiniteLocallyFreeSheaf P :=
+    ⟨E.obj ⊗ 𝒪(n), isFiniteLocallyFree_tensor_twistingSheaf R E n⟩
   have H := (π).shortExact_evaluationRelation_of_projectiveLine_fibers B (twistingLineBundleOne R)
   rw [← twistingLineBundleOne_obj]
   refine H (fun s ↦ ?_) fun s ↦ ?_

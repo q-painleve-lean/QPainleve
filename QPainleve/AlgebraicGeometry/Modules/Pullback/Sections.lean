@@ -47,18 +47,17 @@ theorem unitHomEquivTop_pullback {X Y : Scheme.{u}} (f : X ⟶ Y)
       (M.unitHomEquivTop.symm_apply_apply s)))).symm
 
 open Scheme.Modules in
-/-- A comparison on sections is invariant under isomorphic choices of
-the source and target sheaves. -/
+/-- Transport a comparison of pulled-back sections across a map of sources and
+an isomorphism of targets, over any open of the base. -/
 theorem app_pullbackSections_of_iso {X Y : Scheme.{u}} (p : Y ⟶ X)
-    {M M' : X.Modules} {N N' : Y.Modules} (a : M ≅ M') (b : N ≅ N')
-    (i : (pullback p).obj M' ≅ N') (s : Γ(M, ⊤)) (t : Γ(N, ⊤))
-    (h : i.hom.app ⊤ (p.pullbackSections M' ⊤ (a.hom.app ⊤ s)) = b.hom.app ⊤ t) :
-    ((pullback p).mapIso a ≪≫ i ≪≫ b.symm).hom.app ⊤ (p.pullbackSections M ⊤ s) = t := by
-  rw [Iso.trans_hom, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]
+    {M M' : X.Modules} {N N' : Y.Modules} (U : X.Opens) (a : M ⟶ M') (b : N ≅ N')
+    (i : (pullback p).obj M' ⟶ N') (s : Γ(M, U)) (t : Γ(N, p ⁻¹ᵁ U))
+    (h : i.app (p ⁻¹ᵁ U) (p.pullbackSections M' U (a.app U s)) = b.hom.app (p ⁻¹ᵁ U) t) :
+    ((pullback p).map a ≫ i ≫ b.inv).app (p ⁻¹ᵁ U) (p.pullbackSections M U s) = t := by
   erw [Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply,
-    p.pullbackSections_naturality M ⊤ a.hom s,
-    Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply, h,
-    ← ConcreteCategory.comp_apply, ← Scheme.Modules.Hom.comp_app, b.hom_inv_id]
+    p.pullbackSections_naturality M U a s, Scheme.Modules.Hom.comp_app,
+    ConcreteCategory.comp_apply, h, ← ConcreteCategory.comp_apply,
+    ← Scheme.Modules.Hom.comp_app, b.hom_inv_id]
   rfl
 
 end AlgebraicGeometry.Scheme.Hom

@@ -10,7 +10,7 @@ import all TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingS
 
 /-! # Scalar extension of homogeneous sections on the projective line -/
 
-public section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory AlgebraicGeometry
 open AlgebraicGeometry.Scheme.Modules
@@ -39,5 +39,31 @@ theorem pullbackBaseChangeProjectionTwistingSheafIso_hom_app_toTwistingSheaf
     Proj.pullbackTwistingSheafIso_hom]
   exact (Proj.pullbackTwistingSheafMap_app_pullbackSections _ _ n ⊤ _).trans
     (Proj.comap_toTwistingSheaf _ _ Set.Subset.rfl rfl r)
+
+/-- Scalar extension on the degree-one line in the invertible-sheaf model. -/
+def pullbackTwistingLineBundleOneIso :
+    (pullback (baseChangeProjection R A)).obj (twistingLineBundleOne R).obj ≅
+      (twistingLineBundleOne A).obj :=
+  (pullback (baseChangeProjection R A)).mapIso (eqToIso (twistingLineBundleOne_obj R)) ≪≫
+    pullbackBaseChangeProjectionTwistingSheafIso R A 1 ≪≫
+    (eqToIso (twistingLineBundleOne_obj A)).symm
+
+@[reassoc]
+theorem pullbackTwistingLineBundleOneIso_hom :
+    (pullbackTwistingLineBundleOneIso R A).hom =
+      (pullback (baseChangeProjection R A)).map (eqToHom (twistingLineBundleOne_obj R)) ≫
+        (pullbackBaseChangeProjectionTwistingSheafIso R A 1).hom ≫
+        eqToHom (twistingLineBundleOne_obj A).symm := by
+  rw [pullbackTwistingLineBundleOneIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom,
+    Functor.mapIso_hom, eqToIso.hom, eqToIso.inv]
+
+@[reassoc]
+theorem pullbackTwistingLineBundleOneIso_inv :
+    (pullbackTwistingLineBundleOneIso R A).inv =
+      eqToHom (twistingLineBundleOne_obj A) ≫
+        (pullbackBaseChangeProjectionTwistingSheafIso R A 1).inv ≫
+        (pullback (baseChangeProjection R A)).map (eqToHom (twistingLineBundleOne_obj R).symm) := by
+  rw [pullbackTwistingLineBundleOneIso, Iso.trans_inv, Iso.trans_inv, Iso.symm_inv,
+    Functor.mapIso_inv, eqToIso.hom, eqToIso.inv, Category.assoc]
 
 end TauCeti.AlgebraicGeometry.projectiveLine

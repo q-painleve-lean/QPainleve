@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearMatrix.BaseChange
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat.Exact
-import QPainleve.AlgebraicGeometry.VectorBundle.Product
 import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Abelian
 
 /-! # Exact presentations under a change of coefficients -/
@@ -95,20 +94,13 @@ theorem hasLinearPresentation_iff_mono_and_nonempty_iso_cokernel :
   rintro ⟨hm, ⟨i⟩⟩
   refine HasLinearPresentation.of_iso ?_ i.symm
   exact ⟨Limits.cokernel.π _, Limits.cokernel.condition _,
-    ShortComplex.ShortExact.mk' (ShortComplex.cokernelSequence_exact (linearMatrixEquiv R I J B))
-      hm (inferInstanceAs (Epi (Limits.cokernel.π (linearMatrixEquiv R I J B))))⟩
+    TauCeti.cokernelSequence_shortExact (linearMatrixEquiv R I J B)⟩
 
 /-- A sheaf with a linear presentation is finitely presented, even
 without any Noetherian hypothesis on the base. -/
 theorem HasLinearPresentation.isFinitePresentation (h : HasLinearPresentation R M B) :
     M.IsFinitePresentation := by
   obtain ⟨-, ⟨e⟩⟩ := hasLinearPresentation_iff_mono_and_nonempty_iso_cokernel.mp h
-  obtain ⟨ha, -⟩ := isVectorBundleOfRank_iff.mp
-    (isVectorBundleOfRank_biproduct_invertible I (twistingLineBundleOne R).dual)
-  obtain ⟨hb, -⟩ := isVectorBundleOfRank_iff.mp
-    (isVectorBundleOfRank_biproduct_invertible J (𝟙_ (InvertibleSheaf (projectiveLine R))))
-  have := ha.2
-  have := hb.2
   exact (Scheme.Modules.isFinitePresentation _).prop_of_iso e.symm
     (isFinitePresentation_cokernel (linearMatrixEquiv R I J B))
 

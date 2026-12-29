@@ -8,11 +8,11 @@ module
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.TensorProduct
 
-/-! # Tensor products of opposite twists on the projective line -/
+/-! # Twisting vector bundles and tensoring opposite twists on the projective line -/
 
 public section
 
-open CategoryTheory MonoidalCategory AlgebraicGeometry
+open CategoryTheory MonoidalCategory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
 
 universe u
 
@@ -24,6 +24,14 @@ local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 
 local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
 local notation "tensorIso" =>
   Proj.twistingSheaf.tensorObjIso (coord R) (coord_mem R) (iSup_basicOpen_coord_eq_top R)
+
+/-- Twisting preserves local freeness and finiteness for any integer twist. -/
+theorem isFiniteLocallyFree_tensor_twistingSheaf
+    (E : FiniteLocallyFreeSheaf (projectiveLine R)) (n : ℤ) :
+    isFiniteLocallyFree (projectiveLine R) (E.obj ⊗ 𝒪(n)) := by
+  let D : InvertibleSheaf (projectiveLine R) := ⟨𝒪(n), inferInstance⟩
+  exact (isFiniteLocallyFree _).prop_tensor E.property
+    ((projectiveLine R).isInvertible_le_isFiniteLocallyFree _ D.property)
 
 /-- Two twisting sheaves whose degrees sum to zero tensor to the unit. -/
 noncomputable def twistingSheafTensorIsoUnit {m n : ℤ} (h : m + n = 0) :

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Model.Local
-import QPainleve.Topology.FiniteOpenCover
+import QPainleve.Topology.Sets.Opens
 
 /-!
 # A finite affine cover with Noetherian models

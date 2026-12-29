@@ -6,8 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LocalPresentation
-import QPainleve.Topology.FiniteOpenCover
+import QPainleve.Topology.Sets.Opens
 import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf
 
 /-!
 # Uniform local presentations of bundles on the relative projective line

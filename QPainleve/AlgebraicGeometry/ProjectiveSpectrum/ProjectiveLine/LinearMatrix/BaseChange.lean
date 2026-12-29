@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearMatrix.Twist
 public import QPainleve.AlgebraicGeometry.LineBundle.DualComparison
-public import QPainleve.CategoryTheory.Limits.BiproductMatrix
+public import QPainleve.CategoryTheory.Limits.Biproduct.Matrix
 
 /-! # Entrywise scalar extension of matrices of linear forms -/
 

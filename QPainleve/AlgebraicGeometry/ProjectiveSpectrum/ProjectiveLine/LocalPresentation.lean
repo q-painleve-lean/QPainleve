@@ -10,6 +10,8 @@ import QPainleve.AlgebraicGeometry.Scheme.AffineLift
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Model.Cover
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Presentation
 import QPainleve.AlgebraicGeometry.VectorBundle.Trivialization
+import QPainleve.Order.Filter.Finite
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf
 
 /-! # Local matrix presentations of positive twists -/
 
@@ -50,14 +52,6 @@ local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 
 local notation "π" => (projectiveLine R ↘ Spec (CommRingCat.of R))
 local notation "𝒪(" d ")" => Proj.twistingSheaf 𝒜 d
 
-/-- Twisting preserves local freeness and finiteness for any integer twist. -/
-theorem isFiniteLocallyFree_tensor_twistingSheaf
-    (E : FiniteLocallyFreeSheaf (projectiveLine R)) (n : ℤ) :
-    isFiniteLocallyFree (projectiveLine R) (E.obj ⊗ 𝒪(n)) := by
-  let D : InvertibleSheaf (projectiveLine R) := ⟨𝒪(n), inferInstance⟩
-  exact (isFiniteLocallyFree _).prop_tensor E.property
-    ((projectiveLine R).isInvertible_le_isFiniteLocallyFree _ D.property)
-
 /-- Trivialize generators and relations together over the Noetherian model. -/
 private theorem eventually_exists_local_presentation [IsNoetherianRing R]
     (E : FiniteLocallyFreeSheaf (projectiveLine R)) :
@@ -94,16 +88,6 @@ private theorem eventually_exists_local_presentation [IsNoetherianRing R]
     ((pullbackComp i (π)).app _ ≪≫ b)
   exact ⟨B, (hasLinearPresentation_iff A B).mpr ⟨_, hB, hS⟩⟩
 
-/-- A finite cover permits one uniform eventual bound. -/
-private theorem eventually_forall_of_finset_cover {α β ι : Type*}
-    {l : Filter α} {P : α → β → Prop} (t : Finset ι) (U : ι → Set β)
-    (ht : ∀ b, ∃ i ∈ t, b ∈ U i)
-    (h : ∀ i ∈ t, ∀ᶠ a in l, ∀ b ∈ U i, P a b) :
-    ∀ᶠ a in l, ∀ b, P a b := by
-  filter_upwards [(Filter.eventually_all_finset t).mpr h] with a ha b
-  obtain ⟨i, hi, hb⟩ := ht b
-  exact ha i hi b hb
-
 /-- For each sufficiently positive twist and each point of the base there
 is an affine neighborhood with a linear matrix presentation. Its sizes
 work uniformly for all affine base changes into the neighborhood, including
@@ -121,7 +105,7 @@ theorem eventually_exists_mem_forall_shortExact_linearMatrix
             (h : linearMatrixEquiv A (Fin l) (Fin m) B ≫ g = 0),
             (ShortComplex.mk _ _ h).ShortExact := by
   obtain ⟨𝒰, hu, h⟩ := exists_finite_isAffineOpen_cover_pullback_twist_iso R E
-  refine eventually_forall_of_finset_cover 𝒰 (fun U ↦ U.carrier) hu ?_
+  refine Filter.eventually_forall_of_finset_cover 𝒰 (fun U ↦ U.carrier) hu ?_
   intro U hU
   obtain ⟨a, B, _, p, V, _, _, e⟩ := h U hU
   have : IsNoetherianRing B := Algebra.FiniteType.isNoetherianRing ℤ B
