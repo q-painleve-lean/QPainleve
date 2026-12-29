@@ -45,8 +45,8 @@ theorem exists_simultaneous_approximation_of_halfSpace
   intro i hi
   obtain ⟨m, hm, hm'⟩ := hr i hi
   obtain ⟨T, hT⟩ := ht m
-  refine ⟨T.toLinearMap, fun n ↦ by rw [hT i hi, hm, add_zero], ?_⟩
-  intro j hj hji hle n
+  refine ⟨T.toLinearMap, fun n _ ↦ by rw [hT i hi, hm, add_zero], ?_⟩
+  intro j hj hji hle n _
   rw [hT j hj]
   exact ha j hj (add_le_add_right (Int.add_one_le_of_lt (hm' j hj hji hle)) _)
 
