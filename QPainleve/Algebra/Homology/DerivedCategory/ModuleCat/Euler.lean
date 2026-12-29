@@ -66,7 +66,7 @@ theorem homologyEulerChar_eq_of_iso (e : X ≅ Y) :
 
 /-- Over the zero ring each totalized rank is one. The alternating family
 has infinite support, hence its finitely supported sum is zero. -/
-@[nontriviality] theorem homologyEulerChar_of_subsingleton [Subsingleton R]
+@[simp, nontriviality] theorem homologyEulerChar_of_subsingleton [Subsingleton R]
     (X : DerivedCategory (ModuleCat.{u} R)) : homologyEulerChar X = 0 := by
   change (∑ᶠ i : ℤ, (i.negOnePow : ℤ) * finrank R ((H i).obj X)) = 0
   apply finsum_of_infinite_support
