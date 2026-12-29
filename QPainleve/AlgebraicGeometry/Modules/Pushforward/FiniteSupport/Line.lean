@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.GeometricFiber
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.BaseIdeal
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.FiniteSupport.Criterion
 import QPainleve.AlgebraicGeometry.Modules.Pushforward
 
@@ -24,7 +24,7 @@ variable {X S : Scheme.{u}}
 
 variable (f : X ⟶ S) (M : X.Modules) [M.IsQuasicoherent]
     (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
-    [IsFinite ((M.annihilator hM).subschemeι ≫ f)]
+    [IsProper ((M.annihilator hM).subschemeι ≫ f)]
 
 include hM
 
@@ -34,6 +34,8 @@ image to be a line bundle. No choice of a global section is needed. -/
 theorem isInvertible_pushforward_iff_flat_of_geometric_graph_lines
     (h : M.HasGeometricGraphLines f) :
     isInvertible S ((pushforward f).obj M) ↔ M.IsFlatOver f := by
+  have := M.isFiniteType_of_finite_sections fun U hU ↦ hM ⟨U, hU⟩
+  have := h.isThickening_support
   rw [← isVectorBundleOfRank_one, isVectorBundleOfRank_pushforward_iff f M hM 1]
   refine and_iff_left ?_
   intro K _ _ g

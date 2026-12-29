@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.Annihilator
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.ClosedImmersion
 import QPainleve.AlgebraicGeometry.Modules.Pushforward.Annihilator
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
-import TauCeti.AlgebraicGeometry.IdealSheaf.Section
 
 /-!
 # An individual fibre which is a line on a closed subscheme
