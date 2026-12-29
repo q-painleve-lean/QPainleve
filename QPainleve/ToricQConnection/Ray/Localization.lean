@@ -55,6 +55,9 @@ noncomputable def polynomialRestriction :
     AEval' A.circuitMap →ₗ[Polynomial K] AEval' A.torusParameter :=
   A.toTorus.mapAEval A.toTorus_comp_circuitMap
 
+theorem polynomialRestriction_def :
+    A.polynomialRestriction = A.toTorus.mapAEval A.toTorus_comp_circuitMap := (rfl)
+
 @[simp] theorem polynomialRestriction_apply_of (x : A.vertex 0) :
     A.polynomialRestriction (AEval'.of A.circuitMap x) =
       AEval'.of A.torusParameter (A.toTorus x) :=
@@ -87,7 +90,7 @@ noncomputable def mapTorus : V →ₗ[K] W :=
     (localizedMap A B f hf).restrictScalars K ∘ₗ (AEval'.of A.torusParameter).toLinearMap
 
 /-- Localization commutes with the two restrictions to the torus. -/
-theorem mapTorus_toTorus (x : A.vertex 0) :
+@[simp↓] theorem mapTorus_toTorus (x : A.vertex 0) :
     mapTorus A B f hf (A.toTorus x) = B.toTorus (f x) := by
   have h := IsLocalizedModule.map_apply (.powers Polynomial.X) A.polynomialRestriction
     B.polynomialRestriction (f.mapAEval hf) (AEval'.of A.circuitMap x)
