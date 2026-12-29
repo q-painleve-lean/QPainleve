@@ -9,10 +9,11 @@ public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import QPainleve.Algebra.Module.LinearMap.Gluing
 import Mathlib.Algebra.Category.ModuleCat.Biproducts
 import Mathlib.Algebra.Category.ModuleCat.Products
-import QPainleve.CategoryTheory.Limits.Preserves.FunctorCategory
 import TauCeti.Algebra.Category.ModuleCat.AB
 import TauCeti.Algebra.Exact.Pi
 import TauCeti.CategoryTheory.Limits.Preserves.FunctorCategory
+import TauCeti.CategoryTheory.ObjectProperty.FunctorCategory.PreservesLimits
+import TauCeti.CategoryTheory.Preadditive.AdditiveFunctor.Basic
 import TauCeti.LinearAlgebra.Exact
 
 /-!
@@ -107,17 +108,15 @@ section
 
 variable [Preadditive C] [W.Additive] [V.Additive] [∀ i, (M i).Additive]
 
-instance : (W.prodFunctor V).Additive where
-  map_add {X Y f g} := by
-    apply hom_ext
-    rw [hom_add, Functor.prodFunctor_map_hom, W.map_add, V.map_add]
-    rfl
+instance : (W.prodFunctor V).Additive := by
+  apply (additiveFunctor C (ModuleCat.{u} R)).prop_of_isLimit (W.prodFunctorIsLimit V)
+  rintro ⟨_ | _⟩
+  · exact inferInstanceAs W.Additive
+  · exact inferInstanceAs V.Additive
 
-instance : (piFunctor M).Additive where
-  map_add {X Y f g} := by
-    apply hom_ext
-    simp only [hom_add, piFunctor_map_hom, Functor.map_add]
-    rfl
+instance : (piFunctor M).Additive := by
+  apply (additiveFunctor C (ModuleCat.{u} R)).prop_of_isLimit (piFunctorIsLimit M)
+  exact fun ⟨i⟩ ↦ inferInstanceAs (M i).Additive
 
 end
 
@@ -160,13 +159,13 @@ end
 
 instance [PreservesFiniteLimits W] [PreservesFiniteLimits V] :
     PreservesFiniteLimits (W.prodFunctor V) := by
-  apply IsLimit.preservesFiniteLimits (W.prodFunctorIsLimit V)
+  apply ObjectProperty.preservesFiniteLimits.prop_of_isLimit (W.prodFunctorIsLimit V)
   rintro ⟨_ | _⟩
   · exact inferInstanceAs (PreservesFiniteLimits W)
   · exact inferInstanceAs (PreservesFiniteLimits V)
 
 instance [∀ i, PreservesFiniteLimits (M i)] : PreservesFiniteLimits (piFunctor M) := by
-  apply IsLimit.preservesFiniteLimits (piFunctorIsLimit M)
+  apply ObjectProperty.preservesFiniteLimits.prop_of_isLimit (piFunctorIsLimit M)
   exact fun ⟨i⟩ ↦ inferInstanceAs (PreservesFiniteLimits (M i))
 
 instance [PreservesFiniteColimits W] [PreservesFiniteColimits V] :
