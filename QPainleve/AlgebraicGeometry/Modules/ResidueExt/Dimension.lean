@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Generation
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.ClosedSubscheme
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Tensor
 public import QPainleve.AlgebraicGeometry.ResidueDegree
-import TauCeti.LinearAlgebra.Dimension.Submodule
 
 /-!
 # Rank of point evaluation on a closed subscheme
@@ -119,42 +118,6 @@ theorem surjective_residueExtTensorEvaluation_and_finrank_range
     (by simpa only [Function.comp_def,
       residueExtEquivOfStalkEquiv_residueExtTensorEvaluation, t] using hs)
   exact ⟨hf, by rw [LinearMap.range_eq_top.mpr hf, finrank_top, t.finrank_eq, hrank]⟩
-
-open scoped Classical in
-/-- Evaluation loses one dimension precisely on the closed subscheme. -/
-theorem surjective_residueExtEvaluation_and_finrank_ker
-    [Module.Finite k Γ(M, ⊤)]
-    (hL : ∀ y : I.subscheme, I.subschemeι y = p →
-      ∃ s : Γ(((InvertibleSheaf.pullback I.subschemeι).obj L).obj, ⊤),
-        y ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus s)
-    [IsRegularLocalRing R] (hd : ringKrullDim R = d) (hr : (X ↘ S).residueDegree p = 1)
-    {η : Ext.{u} κ (of R R) d} (hη : η ≠ 0) :
-    Function.Surjective (residueExtEvaluation k p M η) ∧
-    Module.finrank k (residueExt k p M d) = (if p ∈ I.support then 1 else 0) ∧
-    Module.finrank k (LinearMap.ker (residueExtEvaluation k p M η)) =
-      Module.finrank k Γ(M, ⊤) - (if p ∈ I.support then 1 else 0) := by
-  obtain ⟨hs, hrank⟩ := surjective_residueExtEvaluation_and_finrank hL hd hr hη
-  exact ⟨hs, hrank, by rw [LinearMap.finrank_ker_eq_sub_of_surjective _ hs, hrank]⟩
-
-open scoped Classical in
-/-- Tensor evaluation has the same kernel dimension loss for a free rank-one stalk. -/
-theorem surjective_residueExtTensorEvaluation_and_finrank_ker
-    [Module.Finite k Γ(M, ⊤)]
-    (hL : ∀ y : I.subscheme, I.subschemeι y = p →
-      ∃ s : Γ(((InvertibleSheaf.pullback I.subschemeι).obj L).obj, ⊤),
-        y ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus s)
-    [IsRegularLocalRing R] (hd : ringKrullDim R = d) (hr : (X ↘ S).residueDegree p = 1)
-    (D : X.Modules) (hD : Nonempty (D.presheaf.stalk p ≃ₗ[R] R))
-    {η : Ext.{u} κ (of R (D.presheaf.stalk p)) d} (hη : η ≠ 0) :
-    Function.Surjective (residueExtTensorEvaluation k p D M η) ∧
-    Module.finrank k (LinearMap.range (residueExtTensorEvaluation k p D M η)) =
-      (if p ∈ I.support then 1 else 0) ∧
-    Module.finrank k (LinearMap.ker (residueExtTensorEvaluation k p D M η)) =
-      Module.finrank k Γ(M, ⊤) - (if p ∈ I.support then 1 else 0) := by
-  obtain ⟨hs, hrank⟩ := surjective_residueExtTensorEvaluation_and_finrank_range hL hd hr D hD hη
-  refine ⟨hs, hrank, ?_⟩
-  rw [LinearMap.range_eq_top.mpr hs, finrank_top] at hrank
-  rw [LinearMap.finrank_ker_eq_sub_of_surjective _ hs, hrank]
 
 end IdealSheafData
 
