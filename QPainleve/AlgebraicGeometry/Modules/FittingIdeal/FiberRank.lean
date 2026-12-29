@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.Field
-public import TauCeti.AlgebraicGeometry.Modules.FittingIdeal.Pullback
+public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.VectorBundle.FittingIdeal
 
@@ -108,6 +108,15 @@ theorem range_subset_fiberRankLELocus_iff_fittingIdeal_eq_top (p : T ⟶ Y) (n :
         (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) n = ⊤ := by
   rw [← fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top, fiberRankLELocus_pullback,
     Scheme.Hom.preimage_eq_top_iff_range_subset]
+
+/-- Outside the support every generator bound holds. -/
+theorem mem_stalkSupport_of_notMem_fiberRankLELocus {x : Y} {n : ℕ}
+    (h : x ∉ M.fiberRankLELocus n) : x ∈ M.stalkSupport := by
+  rw [stalkSupport_eq_fittingIdeal]
+  have h₀ := mt (fun hx : x ∈ M.fiberRankLELocus 0 ↦
+    M.fiberRankLELocus_monotone (Nat.zero_le n) hx) h
+  rw [fiberRankLELocus_def] at h₀
+  exact not_not.mp h₀
 
 end Modules
 

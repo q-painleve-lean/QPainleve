@@ -35,21 +35,17 @@ theorem subset_supportInside_iff (U : X.Opens) (V : Set S) :
 
 /-- The locus consists of points whose full inverse image on the support model
 lies over the prescribed open. -/
-theorem supportInside_eq (i : Z ⟶ X) (U : X.Opens)
-    (h : Set.range i \ U = M.stalkSupport \ U) :
+theorem supportInside_eq (i : Z ⟶ X) (h : Set.range i = M.stalkSupport) (U : X.Opens) :
     M.supportInside f U = Set.kernImage (i ≫ f) (i ⁻¹ᵁ U) := by
-  rw [Set.kernImage_eq_compl, Hom.comp_base, TopCat.coe_comp, Hom.coe_preimage,
-    Set.image_comp, Set.image_compl_preimage, h]
   ext s
-  rw [mem_supportInside, Set.mem_compl_iff, ← not_iff_not, not_not, Set.not_subset]
-  simp only [Set.mem_image, Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff,
-    Set.mem_sdiff, and_assoc, and_comm]
+  rw [mem_supportInside, ← h, ← Set.image_preimage_eq_inter_range, Set.image_subset_iff]
+  rfl
 
 /-- A support model closed over the base makes the containment locus open. -/
-theorem isOpen_supportInside (i : Z ⟶ X) (U : X.Opens)
-    (h : Set.range i \ U = M.stalkSupport \ U) (hi : IsClosedMap (i ≫ f)) :
+theorem isOpen_supportInside (i : Z ⟶ X) (h : Set.range i = M.stalkSupport)
+    (hi : IsClosedMap (i ≫ f)) (U : X.Opens) :
     IsOpen (M.supportInside f U) := by
-  rw [M.supportInside_eq f i U h]
+  rw [M.supportInside_eq f i h]
   exact isClosedMap_iff_kernImage.mp hi (i ⁻¹ᵁ U).isOpen
 
 variable [M.IsQuasicoherent] [M.IsFiniteType]

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.GeneratorLocus
+public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.Finite
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Pushforward
 import TauCeti.AlgebraicGeometry.VectorBundle.FittingIdeal

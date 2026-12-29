@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.BaseIdeal
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.FiniteSupport.Criterion
-import QPainleve.AlgebraicGeometry.Modules.Pushforward
 
 /-! # The direct image line of a family of point sheaves -/
 

@@ -53,19 +53,4 @@ theorem comap_annihilator_le :
     annihilator_pullback_ideal M p U V h]
   exact TauCeti.annihilator_map_le_baseChange
 
-/-- Flat pullback preserves the annihilator of a finite type
-quasi-coherent module without any finite presentation assumption. -/
-theorem annihilator_pullback_of_flat [Flat p] :
-    ((pullback p).obj M).annihilator finN = (M.annihilator finM).comap p := by
-  refine IdealSheafData.ext_of_iSup_eq_top
-    (fun V : {V : Y.affineOpens // ∃ U : X.affineOpens, V.val ≤ p ⁻¹ᵁ U.val} ↦ V.val)
-    p.iSup_affineOpens_le_preimage_eq_top ?_
-  rintro ⟨V, U, h⟩
-  let := (p.appLE U V h).hom.toAlgebra
-  have : Module.Flat Γ(X, U) Γ(Y, V) := p.flat_appLE U.property V.property h
-  have := M.finite_sections_of_isAffineOpen U U.property
-  rw [IdealSheafData.ideal_comap_of_le _ p U V h, M.annihilator_ideal,
-    annihilator_pullback_ideal M p U V h]
-  exact TauCeti.annihilator_flat_baseChange
-
 end AlgebraicGeometry.Scheme.Modules
