@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.Module.Base
-import Mathlib.Algebra.Module.Torsion.Field
 
 /-! # Sheaves with finite cohomology concentrated in degree zero -/
 
@@ -50,9 +49,10 @@ end
 
 namespace HasCohomologyInDegreeZero
 
-variable {X : Scheme.{u}} {k : Type u} [Field k] [X.Over (Spec (.of k))] {M : X.Modules}
+variable {X : Scheme.{u}} {k : Type u} [CommRing k] [IsDomain k] [X.Over (Spec (.of k))]
+    {M : X.Modules} [Module.IsTorsionFree k (Cohomology M 0)]
 
-/-- With zero sections the cohomology vanishes in every degree. -/
+/-- For torsion-free global sections, rank zero detects vanishing in all degrees. -/
 theorem zero_iff :
     HasCohomologyInDegreeZero k M 0 ↔ ∀ n : ℕ, Subsingleton (Cohomology M n) := by
   constructor

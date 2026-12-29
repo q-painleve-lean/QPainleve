@@ -5,12 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Algebra.Module.Torsion.Free
 public import Mathlib.CategoryTheory.Shift.Basic
 public import Mathlib.CategoryTheory.Linear.Basic
 public import Mathlib.RingTheory.Finiteness.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.InvariantBasisNumber
 import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.Algebra.Module.Torsion.Field
 
 /-! # Finite derived Hom concentrated in degree zero -/
 
@@ -64,9 +65,10 @@ end
 
 namespace HasHomInDegreeZero
 
-variable {k : Type*} [DivisionRing k] [Linear k C] {X Y : C}
+variable {k : Type*} [Ring k] [StrongRankCondition k] [IsDomain k] [Linear k C] {X Y : C}
+    [Module.IsTorsionFree k (X ⟶ Y)]
 
-/-- Zero dimension expresses orthogonality in all degrees. -/
+/-- For torsion-free Hom, zero rank expresses orthogonality in all degrees. -/
 theorem subsingleton (h : HasHomInDegreeZero k X Y 0) (n : ℤ) :
     Subsingleton (X ⟶ Y⟦n⟧) := by
   by_cases hn : n = 0
@@ -77,7 +79,7 @@ theorem subsingleton (h : HasHomInDegreeZero k X Y 0) (n : ℤ) :
       (Module.finrank_zero_iff.mp h.finrank)
   exact h.vanishing n hn
 
-/-- Zero-dimensional Hom is equivalent to vanishing in every shift. -/
+/-- Rank zero for torsion-free Hom is equivalent to vanishing in every shift. -/
 theorem zero_iff :
     HasHomInDegreeZero k X Y 0 ↔ ∀ n : ℤ, Subsingleton (X ⟶ Y⟦n⟧) := by
   refine ⟨fun h ↦ h.subsingleton, fun h ↦ ?_⟩
