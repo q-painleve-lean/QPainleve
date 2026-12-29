@@ -27,7 +27,8 @@ theorem finite_cokernel_of_comp
 
 /-- In a sequence of linear maps from each vertex to its predecessor, finite kernels
 and a finitely generated initial module imply that every vertex is finitely generated. -/
-theorem finite_vertex {n : ℕ} {K : Type*} [Ring K] [IsNoetherianRing K] {V : Fin (n + 1) → Type*}
+theorem finite_of_forall_finite_ker {n : ℕ} {K : Type*} [Ring K] [IsNoetherianRing K]
+    {V : Fin (n + 1) → Type*}
     [∀ i, AddCommGroup (V i)] [∀ i, Module K (V i)] [Module.Finite K (V 0)]
     (forward : ∀ i : Fin n, V i.succ →ₗ[K] V i.castSucc)
     (hk : ∀ i, Module.Finite K (ker (forward i))) (j : Fin (n + 1)) :

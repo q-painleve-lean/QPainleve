@@ -135,7 +135,8 @@ theorem isIndexStable_of_baseShortExact
       (fun r ↦ (ha r).le)
       (fun r ↦ ((A r).multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf r)).1)
   have hlt : (∑ r, a r * (A r).multiplicity) < r₀ := by
-    rw [← sum_mul_multiplicity_eq_reference k hΦ hc b s c G τ hτ δ a hδ hdeg,
+    rw [← sum_mul_multiplicity_eq_classIntersectionNumber_pullback
+        k hΦ hc b s c G τ hτ δ a hδ hdeg,
       sum_mul_multiplicity_eq_add_of_exact e hf hG hj, lt_add_iff_pos_right]
     exact (sum_mul_multiplicity_pos_iff_nontrivial J hj a ha hv).mpr
       (not_subsingleton_iff_nontrivial.mp (mt Submodule.Quotient.subsingleton_iff.mp ht))

@@ -36,7 +36,7 @@ include hΦ hc
 
 /-- The internal blowup is an integral projective surface with factorial stalks.
 The structure morphism is the composite through the toric base. -/
-theorem internalBlowupTower_surface :
+theorem isProjectiveOver_and_isIntegral_internalBlowupTower :
     let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
     (Y).IsProjectiveOver k ∧ IsIntegral Y ∧ IsNoetherian Y ∧
       (∀ x : ↥(Y), UniqueFactorizationMonoid ((Y).presheaf.stalk x)) ∧

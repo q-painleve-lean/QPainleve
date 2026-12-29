@@ -74,7 +74,8 @@ theorem eq_markedExceptionalContribution_of_finite [Module.Finite K W]
   have hf : ∀ r, (A r).FiniteEdges := by
     intro r
     have := LinearMap.isNoetherian_of_gluingDifference (fun i ↦ (A i).toTorus) r
-    have hv := LinearMap.finite_vertex (V := fun j ↦ ↥((A r).vertex j)) (A r).edge (hk r)
+    have hv := LinearMap.finite_of_forall_finite_ker
+      (V := fun j ↦ ↥((A r).vertex j)) (A r).edge (hk r)
     refine (A r).finiteEdges_iff.mpr fun j ↦ ⟨hk r j, ?_⟩
     have := hv j.castSucc
     infer_instance
@@ -142,7 +143,7 @@ theorem eq_zero_of_finite_of_effective [Module.Finite K W]
   obtain ⟨hw, hn, hv⟩ := neg_mem_effectiveClasses_of_finite_of_index_nonpos k hΦ hc b s c A σ
     hs hk D₀ hedge hord hlabel C hy he hχ.le
   let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
-  obtain ⟨hp, hi, _, hu, hd⟩ := internalBlowupTower_surface k hΦ hc b s c
+  obtain ⟨hp, hi, _, hu, hd⟩ := isProjectiveOver_and_isIntegral_internalBlowupTower k hΦ hc b s c
   have hz := eq_zero_of_mem_effectiveClasses_of_neg_mem k hd heff hn
   exact ⟨hχ, hz, hw, hv.mp hz⟩
 

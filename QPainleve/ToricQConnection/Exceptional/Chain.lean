@@ -83,7 +83,7 @@ variable [Field K] {t} {V : Fin (n + 1) → Type*}
 theorem forall_index_eq_zero_iff [Subsingleton (V 0)]
     (hk : ∀ i, Module.Finite K (ker (D.forward i))) :
     (∀ i, (D.forward i).index = 0) ↔ ∀ j, Subsingleton (V j) := by
-  have : ∀ j, Module.Finite K (V j) := LinearMap.finite_vertex D.forward hk
+  have : ∀ j, Module.Finite K (V j) := LinearMap.finite_of_forall_finite_ker D.forward hk
   constructor
   · intro h j
     induction j using Fin.induction with

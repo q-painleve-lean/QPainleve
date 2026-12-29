@@ -77,7 +77,7 @@ theorem index_nonpos_of_sum_mul_multiplicity_lt
     χ ≤ 0 := by
   let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
   have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
-  obtain ⟨hp, hi, _, hu, hd⟩ := internalBlowupTower_surface k hΦ hc b s c
+  obtain ⟨hp, hi, _, hu, hd⟩ := isProjectiveOver_and_isIntegral_internalBlowupTower k hΦ hc b s c
   refine shift_nonpos_of_dotProduct_lt_classIntersectionNumber_pullback
     k hΦ hc b s c C δ hy href
     (intersection_nonneg_of_mem_effectiveClasses k hd (hnef.pullback π) heff) ?_
@@ -86,7 +86,7 @@ theorem index_nonpos_of_sum_mul_multiplicity_lt
 
 /-- The weighted degree of the reference diagram can be read off from the
 reference class. Only ray sums, not the signs of individual indices, enter. -/
-theorem sum_mul_multiplicity_eq_reference
+theorem sum_mul_multiplicity_eq_classIntersectionNumber_pullback
     (hy : ∀ ρ, ⟪D ρ, δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), δ⟫ = nₑ r j) :
     (deg) = r₀ := by

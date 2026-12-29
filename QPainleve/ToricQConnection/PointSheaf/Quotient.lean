@@ -111,7 +111,7 @@ open _root_.TauCeti.AlgebraicGeometry.Scheme.Modules
 
 variable (M : (internalBlowupTower k b s c).1.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
 
-local notation "geom" => internalBlowupTower_surface k hΦ hc b s c
+local notation "geom" => isProjectiveOver_and_isIntegral_internalBlowupTower k hΦ hc b s c
 
 /-- An ordinary quotient sheaf whose weighted degree is strictly below
 the reference degree vanishes, including when its support is contracted
@@ -186,7 +186,8 @@ theorem isZero_and_graphLineProperty_of_isIndexStable
   have hz : IsZero F := by
     by_contra hf'
     have hlt : (deg) < r₀ := by
-      rw [← sum_mul_multiplicity_eq_reference k hΦ hc b s c G τ hτ δ a hδ hdeg,
+      rw [← sum_mul_multiplicity_eq_classIntersectionNumber_pullback
+          k hΦ hc b s c G τ hτ δ a hδ hdeg,
         sum_mul_multiplicity_eq_add_of_exact e hj hG hf, lt_add_iff_pos_left]
       exact (sum_mul_multiplicity_pos_iff_nontrivial J hj a ha ht).mpr (hl hf')
     have href := lt_of_le_of_lt
