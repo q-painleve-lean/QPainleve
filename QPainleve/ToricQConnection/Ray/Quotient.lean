@@ -16,7 +16,7 @@ open LinearMap Module Submodule
 
 namespace QPainleve.ToricQConnection.LocalizedRay
 
-variable {K R W : Type*} [Field K] [CommRing R] [Algebra K R]
+variable {K R W : Type*} [Field K] [CommSemiring R] [Algebra K R]
     [AddCommGroup W] [Module K W] (D : LocalizedRay K R W)
 
 variable (L : letI := D.torusModule; Submodule R W)
@@ -28,6 +28,7 @@ local notation "P" => D.intersection S
 /-- The quotient by the inverse image of a saturated torus submodule at
 every vertex. The torus of this ray is the original torus quotient. -/
 noncomputable abbrev quotient : LocalizedRay K R (W ⧸ S) := by
+  letI := (algebraMap K R).commSemiringToCommRing
   let := D.baseModule
   let := D.baseTower
   let := D.torusModule
@@ -60,6 +61,11 @@ noncomputable abbrev quotient : LocalizedRay K R (W ⧸ S) := by
 @[simp] theorem length_quotient : (D.quotient L hL).length = D.length := rfl
 
 @[simp] theorem parameter_quotient : (D.quotient L hL).parameter = D.parameter := rfl
+
+/-- The quotient ray's R-linear restriction sends representatives to their images. -/
+@[simp↓] theorem restriction_quotient_mk (x : D.vertex 0) :
+    (D.quotient L hL).restriction (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (D.restriction x) := by rfl
 
 @[simp] theorem edge_quotient_mk (i : Fin D.length) (x : D.vertex i.succ) :
     (D.quotient L hL).edge i (Submodule.Quotient.mk x) =

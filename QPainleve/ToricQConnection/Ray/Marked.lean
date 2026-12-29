@@ -86,7 +86,7 @@ end Restrict
 
 section Quotient
 
-variable {K R W : Type*} [Field K] [CommRing R] [Algebra K R]
+variable {K R W : Type*} [Field K] [CommSemiring R] [Algebra K R]
     [AddCommGroup W] [Module K W] (D : LocalizedRay K R W)
     {t : Fin D.length → K}
     (B : BoundaryChain t (fun j ↦ ↥(D.vertex j))) (he : B.forward = D.edge)

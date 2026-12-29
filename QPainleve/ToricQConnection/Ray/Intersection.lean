@@ -40,7 +40,7 @@ map, so the vertex intersection there inherits the parameter action. -/
   Fin.induction_succ ..
 
 /-- Restriction at the twisted endpoint differs by the normal parameter. -/
-theorem vertexToTorus_close (x : D.vertex 0) :
+@[simp] theorem vertexToTorus_close (x : D.vertex 0) :
     letI := D.torusModule
     D.vertexToTorus (Fin.last D.length) (D.close x) = D.parameter • D.toTorus x := by
   let := D.baseModule
@@ -157,6 +157,10 @@ noncomputable abbrev restrict : LocalizedRay K R ↥S := by
 @[simp] theorem length_restrict : (D.restrict L hL).length = D.length := rfl
 
 @[simp] theorem parameter_restrict : (D.restrict L hL).parameter = D.parameter := rfl
+
+/-- The subray's R-linear restriction agrees with the original map after inclusion. -/
+@[simp↓] theorem coe_restriction_restrict (x : P 0) :
+    ((D.restrict L hL).restriction x : W) = D.restriction x.val := by rfl
 
 @[simp] theorem coe_edge_restrict (i : Fin D.length) (x : P i.succ) :
     ((D.restrict L hL).edge i x : D.vertex i.castSucc) = D.edge i x := by rfl
