@@ -22,11 +22,12 @@ modules and do not assume that taking sections preserves the epimorphism to `B`.
 public section
 
 open CategoryTheory MonoidalCategory
-open AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry AlgebraicGeometry.Scheme
+open AlgebraicGeometry.Scheme.IdealSheafData
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.IdealSheafData
+namespace CategoryTheory.ShortComplex.ShortExact
 
 variable {X : Scheme.{u}} {I : X.IdealSheafData} {S : ShortComplex X.Modules}
 
@@ -49,7 +50,7 @@ theorem annihilator_sections_eq_of_shortExact (hS : S.ShortExact)
     (h₃ : I.tensorSheafι S.X₃ = 0) (h : Subsingleton (S.X₃ ⊗ I.sheaf ⟶ S.X₁))
     (U : X.affineOpens) : Module.annihilator Γ(X, U) Γ(S.X₂, U) = I.ideal U := by
   have := hS.mono_f
-  have hm := tensorSheafι_eq_zero_of_shortExact hS
+  have hm := hS.tensorSheafι_eq_zero_of_shortExact
     ((I.tensorSheafι_eq_zero_iff _).mpr fun V ↦ (h₁ V).ge) h₃ h
   apply le_antisymm _ ((I.tensorSheafι_eq_zero_iff S.X₂).mp hm U)
   rw [← h₁ U]
@@ -57,18 +58,4 @@ theorem annihilator_sections_eq_of_shortExact (hS : S.ShortExact)
   rw [Modules.Hom.coe_appₗ]
   exact S.f.app_injective_of_mono U
 
-/-- For an embedded structure sheaf of a closed subscheme, the image of the unit
-section has exactly the defining ideal as its annihilator on every open. -/
-theorem torsionOf_unit_eq_sections {M : X.Modules} (f : I.pushforwardSubscheme ⟶ M)
-    [Mono f] (U : X.Opens) :
-    Ideal.torsionOf Γ(X, U) Γ(M, U)
-      (f.app U (I.toPushforwardSubscheme.app U (1 : Γ(X, U)))) = I.sections U := by
-  ext r
-  have he : r • f.app U (I.toPushforwardSubscheme.app U (1 : Γ(X, U))) =
-      f.app U (I.toPushforwardSubscheme.app U r) := by
-    erw [← Modules.Hom.app_smul, ← Modules.Hom.app_smul]
-    exact congrArg (fun s : Γ(X, U) ↦ f.app U (I.toPushforwardSubscheme.app U s)) (mul_one r)
-  rw [Ideal.mem_torsionOf_iff, he, ← map_zero (f.app U).hom, (f.app_injective_of_mono U).eq_iff]
-  exact I.subschemeι_app_eq_zero_iff
-
-end AlgebraicGeometry.Scheme.IdealSheafData
+end CategoryTheory.ShortComplex.ShortExact

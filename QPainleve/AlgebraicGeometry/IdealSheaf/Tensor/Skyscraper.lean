@@ -31,7 +31,7 @@ variable {X : Scheme.{u}}
 
 /-- On each affine open the annihilator of the residue field sheaf is the ideal of the
 reduced closure of the point. No closedness of the point is required. -/
-theorem annihilator_sections_skyscraperResidueField
+@[simp] theorem annihilator_sections_skyscraperResidueField
     (p : X) (U : X.affineOpens) :
     Module.annihilator Γ(X, U) Γ(skyscraperResidueField p, U) =
       (X.fromSpecResidueField p).ker.ideal U := by
@@ -48,7 +48,7 @@ theorem annihilator_sections_skyscraperResidueField
 
 /-- Vanishing of the action of an ideal sheaf on the skyscraper of a residue field
 detects membership in the support of the ideal sheaf. -/
-theorem IdealSheafData.tensorSheafι_skyscraperResidueField_eq_zero_iff
+@[simp] theorem IdealSheafData.tensorSheafι_skyscraperResidueField_eq_zero_iff
     (I : X.IdealSheafData) (p : X) :
     I.tensorSheafι (skyscraperResidueField p) = 0 ↔ p ∈ I.support := by
   rw [IdealSheafData.tensorSheafι_eq_zero_iff]
