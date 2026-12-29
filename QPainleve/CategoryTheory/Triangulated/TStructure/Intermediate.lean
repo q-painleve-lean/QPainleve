@@ -7,6 +7,7 @@ module
 
 public import TauCeti.CategoryTheory.Abelian.TorsionPair
 public import QPainleve.CategoryTheory.Triangulated.TStructure.TruncationCohomology
+import TauCeti.CategoryTheory.Exact.KernelCokernelPair
 import TauCeti.CategoryTheory.Triangulated.TStructure.TExact
 
 /-!
@@ -206,11 +207,22 @@ noncomputable def truncationπ₃Iso :
           exact (t.truncGEIsoShiftHomologyZero X.obj n).inv) := (rfl)
 
 /-- The ordinary truncation triangle gives a short exact sequence in the intermediate heart. -/
-theorem shortExact_truncation [IsTriangulated C] (X : v.heart.FullSubcategory) :
+theorem shortExact_truncation (X : v.heart.FullSubcategory) :
     (h.truncation.obj X).ShortExact := by
   let := v.hasHeartFullSubcategory
-  exact (v.shortExact_iff_exists_distTriang _).2
-    ⟨(t.truncGEδLT n).app X.obj, t.triangleLTGE_distinguished n X.obj⟩
+  have := v.hasFiniteProducts_heart v.heart.FullSubcategory
+  have : HasZeroObject v.heart.FullSubcategory := hasZeroObject_of_hasTerminal_object
+  let S := h.truncation.obj X
+  let δ := (t.truncGEδLT n).app X.obj
+  have hT : Triangle.mk (v.ιHeart.map S.f) (v.ιHeart.map S.g) δ ∈ distTriang C :=
+    t.triangleLTGE_distinguished n X.obj
+  have hp : TauCeti.IsKernelCokernelPair S :=
+    ⟨⟨AbelianSubcategory.isLimitKernelForkOfDistTriang
+        v.eq_zero_of_hom_ιHeart_obj_shift_neg S.f S.g δ hT⟩,
+      ⟨AbelianSubcategory.isColimitCokernelCoforkOfDistTriang
+        v.eq_zero_of_hom_ιHeart_obj_shift_neg S.f S.g δ hT⟩⟩
+  have := hp.hasHomology
+  exact hp.shortExact
 
 /-- The lower and upper pieces form a torsion pair on the intermediate heart. -/
 theorem torsionPair [IsTriangulated C] :
