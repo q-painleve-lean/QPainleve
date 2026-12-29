@@ -126,15 +126,12 @@ theorem pullback_intersection_pos [NeZero n]
   exact Finset.sum_pos (fun j _ ↦ mul_pos (ha (s j)) (hd j)) Finset.univ_nonempty
 
 /-- The weighted sum of the exceptional degrees of the shifted class
-is the degree of the first class plus the shift times the reference degree. -/
+is the degree of the first class plus the shift times the reference degree.
+Only the shifted class needs to be orthogonal to the boundary. -/
 theorem dotProduct_mapDomain_exceptional_eq_add_mul [Fintype Φ.Ray]
-    (C δ : Pic Y) (hC : ∀ ρ, ⟪D ρ, C⟫ = 0) (hδ : ∀ ρ, ⟪D ρ, δ⟫ = 0)
-    (χ : ℤ) (a : Φ.Ray → ℤ) :
+    (C δ : Pic Y) (χ : ℤ) (hy : ∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0) (a : Φ.Ray → ℤ) :
     a ⬝ᵥ mapDomain s (degE(C + χ • δ)) =
       ⟪P(H a), C⟫ + χ * ⟪P(H a), δ⟫ := by
-  have hy (ρ) : ⟪D ρ, C + χ • δ⟫ = 0 := by
-    rw [← hQ, LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_right,
-      hQ, hQ, hC, hδ, mul_zero, add_zero]
   rw [← pullback_intersection_eq_dotProduct k hΦ hc b s c _ hy,
     ← hQ, LinearMap.BilinForm.add_right, LinearMap.BilinForm.smul_right, hQ, hQ]
 
@@ -157,11 +154,11 @@ theorem eq_zero_of_exceptionalDegrees_add_zsmul_eq
 /-- Below a nonnegative reference degree a nonnegative base contribution forces a
 nonpositive integral shift. -/
 theorem shift_nonpos_of_dotProduct_lt_pullback_intersection [Fintype Φ.Ray]
-    (C δ : Pic Y) (hC : ∀ ρ, ⟪D ρ, C⟫ = 0) (hδ : ∀ ρ, ⟪D ρ, δ⟫ = 0)
+    (C δ : Pic Y) {χ : ℤ} (hy : ∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0)
     {a : Φ.Ray → ℤ} (href : 0 ≤ ⟪P(H a), δ⟫)
-    (hbase : 0 ≤ ⟪P(H a), C⟫) {χ : ℤ}
+    (hbase : 0 ≤ ⟪P(H a), C⟫)
     (hlt : a ⬝ᵥ mapDomain s (degE(C + χ • δ)) < ⟪P(H a), δ⟫) : χ ≤ 0 := by
-  rw [dotProduct_mapDomain_exceptional_eq_add_mul k hΦ hc b s c C δ hC hδ] at hlt
+  rw [dotProduct_mapDomain_exceptional_eq_add_mul k hΦ hc b s c C δ χ hy] at hlt
   by_contra! hχ
   exact hlt.not_ge ((le_mul_of_one_le_left href (show 1 ≤ χ by omega)).trans
     (le_add_of_nonneg_left hbase))

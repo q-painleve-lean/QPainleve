@@ -91,20 +91,16 @@ theorem picardHom_mem_exceptionalDifferenceSpan_iff
     subst x
     exact ⟨z, by simpa only [LinearMap.mem_ker, lmapDomain_apply] using hz, rfl⟩
 
-/-- With distinct labels no exceptional ambiguity remains. Conversely two
-centres with the same label give a nonzero difference in a Picard marking. -/
+/-- For pairwise distinct exceptional classes the difference span vanishes
+exactly when no two centres have the same label. -/
 theorem exceptionalDifferenceSpan_eq_bot_iff
-    (hinj : Function.Injective T.picardHom) :
+    (hinj : Function.Injective T.exceptionalClass) :
     T.exceptionalDifferenceSpan s = ⊥ ↔ Function.Injective s := by
   constructor
   · intro h i j hij
-    have hm : E i - E j ∈ T.exceptionalDifferenceSpan s :=
-      T.exceptionalClass_sub_mem_exceptionalDifferenceSpan s hij
-    rw [h, Submodule.mem_bot, sub_eq_zero, ← picardHom_apply_single,
-      ← picardHom_apply_single] at hm
-    have he := congrFun (congrArg Prod.snd (hinj hm)) i
-    by_contra hne
-    simp [hne] at he
+    have hm := T.exceptionalClass_sub_mem_exceptionalDifferenceSpan s hij
+    rw [h, Submodule.mem_bot, sub_eq_zero] at hm
+    exact hinj hm
   · intro h
     apply bot_unique
     rw [exceptionalDifferenceSpan_le_iff]

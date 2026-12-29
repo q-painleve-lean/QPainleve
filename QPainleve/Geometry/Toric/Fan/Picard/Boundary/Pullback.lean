@@ -50,9 +50,7 @@ theorem picardHom_markedBoundaryMap_internalBlowupTower [Fintype Φ.Ray]
     (a : Φ.Ray → ℤ) :
     (U).picardHom (markedBoundaryMap k hΦ s a) = ∑ ρ, a ρ • D ρ := by
   classical
-  have hw : ∑ ρ, a ρ • Pi.single ρ (1 : ℤ) = a := by
-    simpa only [Pi.basisFun_repr, Pi.basisFun_apply] using (Pi.basisFun ℤ Φ.Ray).sum_repr a
-  nth_rw 1 [← hw]
+  conv_lhs => rw [pi_eq_sum_univ' a]
   simp only [map_sum, map_zsmul, picardHom_markedBoundaryMap_single_internalBlowupTower]
 
 /-- Pulling a toric divisor through the whole tower adds the total
