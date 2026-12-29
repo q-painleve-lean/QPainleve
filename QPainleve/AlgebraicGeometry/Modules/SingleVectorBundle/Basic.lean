@@ -64,9 +64,8 @@ instance : (isSingleVectorBundle X n r).IsClosedUnderIsomorphisms := by
 @[simp] theorem _root_.DerivedCategory.isSingleVectorBundle_zero_iff :
     isSingleVectorBundle X n 0 K ↔ IsZero K := by
   rw [isSingleVectorBundle_iff, isVectorBundleOfRank_zero,
-    isZero_iff_forall_isZero_homologyFunctor_obj]
-  exact ⟨fun ⟨h, hn⟩ i ↦ if hi : i = n then hi.symm ▸ hn else h i hi,
-    fun h ↦ ⟨fun i _ ↦ h i, h n⟩⟩
+    isZero_iff_forall_isZero_homologyFunctor_obj, and_comm]
+  exact and_forall_ne (p := fun i ↦ IsZero ((homologyFunctor X.Modules i).obj K)) n
 
 /-- In rank one the coefficient module is a line on the original scheme. -/
 theorem _root_.DerivedCategory.isSingleVectorBundle_one_iff :

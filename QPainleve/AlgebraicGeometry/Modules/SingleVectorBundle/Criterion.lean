@@ -6,8 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Fiber
-import QPainleve.AlgebraicGeometry.Modules.Pullback.Derived
 public import QPainleve.AlgebraicGeometry.Modules.ResidueHomologyRank.Affine
+import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Vanishing
+import QPainleve.AlgebraicGeometry.Modules.Pullback.Derived
 
 /-! # Derived fibre criterion for a vector bundle in one degree -/
 
@@ -104,9 +105,8 @@ theorem mem_singleVectorBundleLocus_zero_iff_exists_isPerfect_and_isZero (x : X)
   let := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
   rw [mem_singleVectorBundleLocus_iff_exists_isPerfect_and_residueHomologyRank n 0]
   refine and_congr_right' ?_
-  simp only [Nat.cast_zero, ite_self, residueHomologyRank_def,
-    isZero_iff_forall_isZero_homologyFunctor_obj, ModuleCat.isZero_iff_subsingleton]
-  exact forall_congr' fun i ↦ by rw [fieldHomologyRank_eq, rank_zero_iff]
+  rw [isZero_derivedExtendScalars_iff_forall_fieldHomologyRank_eq_zero]
+  simp only [Nat.cast_zero, ite_self, residueHomologyRank_def]
 
 /-- Flat pullback preserves bundle presentations locally, for any complex. -/
 theorem preimage_singleVectorBundleLocus_le_mapDerivedCategory_pullback
