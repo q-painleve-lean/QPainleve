@@ -63,10 +63,12 @@ theorem exists_stalk_equiv_pi_quotient_pow_of_spanFinrank_le (p : CodimensionOne
 
 end
 
-variable [IsIntegral X] (hM : genericPoint X ∉ M.stalkSupport)
+section
+
+variable [IrreducibleSpace X] (hM : genericPoint X ∉ M.stalkSupport)
 
 include hM in
-/-- Every square presentation of a torsion sheaf at a point of an integral
+/-- Every square presentation of a torsion sheaf at a point of an irreducible
 scheme has nonzero determinant. -/
 theorem det_ne_zero_of_stalk_presentation (x : X) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι (X.presheaf.stalk x))
@@ -74,10 +76,18 @@ theorem det_ne_zero_of_stalk_presentation (x : X) {ι : Type*} [Fintype ι] [Dec
       ((ι → X.presheaf.stalk x) ⧸ LinearMap.range A.mulVecLin)) :
     A.det ≠ 0 := by
   rw [Ne, ← Ideal.span_singleton_eq_bot, ← A.fittingIdeal_coker_zero_eq_span_det,
-    ← TauCeti.fittingIdeal_congr e, ← stalkIdeal_fittingIdeal, IdealSheafData.stalkIdeal_eq_bot_iff]
+    ← TauCeti.fittingIdeal_congr e, ← stalkIdeal_fittingIdeal]
   intro h
-  rw [stalkSupport_eq_fittingIdeal, h, IdealSheafData.support_bot] at hM
-  exact hM trivial
+  rw [stalkSupport_eq_fittingIdeal] at hM
+  apply hM
+  apply (IdealSheafData.mem_support_iff_stalkIdeal_ne_top _ _).mpr
+  rw [← IdealSheafData.map_stalkSpecializes_stalkIdeal _ (genericPoint_specializes x),
+    h, Ideal.map_bot]
+  exact bot_ne_top
+
+end
+
+variable [IsIntegral X] (hM : genericPoint X ∉ M.stalkSupport)
 
 /-- At a prime divisor, the determinant of any square presentation is a
 local equation with the prescribed order of vanishing. -/

@@ -22,6 +22,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
 
 /-- Fitting ideals commute with passage to the stalk. -/
+@[simp]
 theorem stalkIdeal_fittingIdeal (x : X) (k : ℕ) :
     (M.fittingIdeal (fun U ↦ M.finite_sections_of_isAffineOpen _ U.property) k).stalkIdeal x =
       TauCeti.fittingIdeal (X.presheaf.stalk x) (M.presheaf.stalk x) k := by
