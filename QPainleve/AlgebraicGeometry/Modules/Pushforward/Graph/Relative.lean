@@ -12,7 +12,7 @@ public import TauCeti.CategoryTheory.Bicategory.Functor.SigmaOver
 
 public noncomputable section
 
-open CategoryTheory TauCeti.AlgebraicGeometry
+open CategoryTheory CategoryTheory.Over TauCeti.AlgebraicGeometry
 open scoped Pseudofunctor.StrongTrans
 
 universe u
@@ -24,30 +24,7 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
 local notation "π" => Over.forget (Over.mk f)
 local notation "B" => Over.pullback f ⋙ Over.forget X
 
-/-- The universal graph on the iterated slice of relative points. -/
-@[expose] def relativeGraph : π ⋙ Over.forget S ⟶ π ⋙ B where
-  app T := graphSection T.hom
-  naturality {T U} a := by
-    change a.left.left ≫ graphSection U.hom = graphSection T.hom ≫ baseChangeMap f a.left
-    rw [← graphSection_comp_baseChangeMap, Over.w]
-
-@[simp] theorem relativeGraph_app (T : Over (Over.mk f)) :
-    (relativeGraph f).app T = graphSection T.hom := by rfl
-
-theorem relativeGraph_equifibered : NatTrans.Equifibered (relativeGraph f) := by
-  intro T U a
-  have H := (isPullback_graphSection a.left U.hom).flip
-  rw [Over.w] at H
-  exact H
-
-instance (T : Over (Over.mk f)) : IsImmersion ((relativeGraph f).app T) :=
-  (graphSection T.hom).isImmersion_of_comp_eq_id (graphSection_fst T.hom)
-
 variable [IsAffineHom (Limits.pullback.diagonal f)]
-
-instance (T : Over (Over.mk f)) : IsAffineHom ((relativeGraph f).app T) := by
-  rw [relativeGraph_app]
-  infer_instance
 
 theorem isIso_pushforwardBaseChange_relativeGraph {T U : Over (Over.mk f)} (a : T ⟶ U)
     (M : U.left.left.Modules) [M.IsQuasicoherent] :
@@ -59,11 +36,40 @@ abbrev pointsWithLine :=
   ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core).sigmaOver
 
 /-- Direct image along the varying relative graph, on the slice. -/
+-- Both naturality formulas have the component objects as their endpoints.
 @[expose] def relativeGraphPushforward :
     (linesOn (π ⋙ Over.forget S)).fullsubcategory.core ⟶ (overDiagram (π ⋙ B)).core :=
   (diagramPushforward (relativeGraph f) (linesOn (π ⋙ Over.forget S)) (fun {i _} a M ↦ by
     have hM : M.obj.IsQuasicoherent :=
       InvertibleSheaf.isInvertible_le_isQuasicoherent i.as.unop.left.left _ M.property
     exact @isIso_pushforwardBaseChange_relativeGraph X S f _ _ _ a.as.unop M.obj hM)).core
+
+variable (i : LocallyDiscrete (Over (Over.mk f))ᵒᵖ)
+
+@[simp] theorem relativeGraphPushforward_app_toFunctor :
+    ((relativeGraphPushforward f).app i).toFunctor =
+      ((TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible i.as.unop.left.left).ι ⋙
+        pushforward ((relativeGraph f).app i.as.unop)).core := by rfl
+
+variable {i} {j : LocallyDiscrete (Over (Over.mk f))ᵒᵖ}
+
+@[simp] theorem relativeGraphPushforward_naturality_inv_app_iso_hom (a : i ⟶ j)
+    (M : Core (InvertibleSheaf i.as.unop.left.left)) :
+    (((relativeGraphPushforward f).naturality a).inv.toNatTrans.app M).iso.hom =
+      (pushforwardBaseChange ⟨(relativeGraph f).naturality a.as.unop⟩).app M.of.obj := by
+  unfold relativeGraphPushforward
+  erw [Pseudofunctor.StrongTrans.core_naturality_inv_app_iso, Iso.symm_hom, Iso.app_inv,
+    Cat.Hom.toNatIso_inv, diagramPushforward_naturality_inv_app]
+
+@[simp] theorem relativeGraphPushforward_naturality_hom_app_iso_hom (a : i ⟶ j)
+    (M : Core (InvertibleSheaf i.as.unop.left.left)) :
+    (((relativeGraphPushforward f).naturality a).hom.toNatTrans.app M).iso.hom =
+      letI : M.of.obj.IsQuasicoherent :=
+        InvertibleSheaf.isInvertible_le_isQuasicoherent _ _ M.of.property
+      letI := isIso_pushforwardBaseChange_relativeGraph f a.as.unop M.of.obj
+      inv ((pushforwardBaseChange ⟨(relativeGraph f).naturality a.as.unop⟩).app M.of.obj) := by
+  unfold relativeGraphPushforward
+  erw [Pseudofunctor.StrongTrans.core_naturality_hom_app_iso, Iso.app_hom,
+    Cat.Hom.toNatIso_hom, diagramPushforward_naturality_hom_app]
 
 end AlgebraicGeometry.Scheme.Modules

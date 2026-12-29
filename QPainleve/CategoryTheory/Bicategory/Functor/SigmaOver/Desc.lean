@@ -46,7 +46,7 @@ def descIso (g : T' ⟶ T) :
     map F g ⋙ descApp η T' ≅ descApp η T ⋙ (G.map g.op.toLoc).toFunctor := by
   refine NatIso.ofComponents (fun X ↦ η.naturalityObjIso (lift g X.base).op.toLoc X.fiber) ?_
   intro X Y f
-  induction f using hom_induction with
+  induction f using hom_induction_on with
   | h a i =>
     have H := (ιNatIso F (lift g a)).hom.naturality i
     erw [ιNatIso_lift_hom_app, ιNatIso_lift_hom_app, Category.comp_id, Category.id_comp,
@@ -116,6 +116,7 @@ theorem descIso_hom_app_comp_mapComp_hom_app (f : T' ⟶ T) (g : T'' ⟶ T') (a 
 
 /-- A transformation into the restriction of `G` assembles into a
 transformation from the total family into `G`. -/
+-- The naturality equations compare morphisms between the assembled component objects.
 @[expose] def desc : F.sigmaOver ⟶ G :=
   StrongTrans.ofComponents (F := F.sigmaOver) (H := G)
     (fun i ↦ descApp η i.as.unop) (fun f ↦ descIso η f.as.unop)
@@ -123,15 +124,9 @@ transformation from the total family into `G`. -/
     (fun f g x ↦ descIso_hom_app_comp_mapComp_hom_app η f.as.unop g.as.unop x.base x.fiber)
 
 @[simp] theorem desc_app_toFunctor (i : LocallyDiscrete Cᵒᵖ) :
-    ((desc η).app i).toFunctor = descApp η i.as.unop := by rfl
-
-@[simp] theorem desc_app_map_ι (i : LocallyDiscrete Cᵒᵖ) (a : i.as.unop ⟶ S)
-    {x y : F.obj (.mk (op (Over.mk a)))} (g : x ⟶ y) :
-    ((desc η).app i).toFunctor.map ((ι F a).map g) =
-      (η.app (.mk (op (Over.mk a)))).toFunctor.map g := by
-  change (descApp η i.as.unop).map ((ι F a).map g) = _
-  unfold descApp
-  erw [descFunctor_map_ι]
+    ((desc η).app i).toFunctor =
+      descFunctor (F := F) (T := i.as.unop)
+        (fun a ↦ (η.app (.mk (op (Over.mk a)))).toFunctor) := by rfl
 
 @[simp] theorem desc_naturality_hom_app {i j : LocallyDiscrete Cᵒᵖ}
     (f : i ⟶ j) (X : Obj F i.as.unop) :

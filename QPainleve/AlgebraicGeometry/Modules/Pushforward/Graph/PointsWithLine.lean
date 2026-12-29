@@ -23,7 +23,7 @@ The inverse recovers the graph from the annihilator and the line by direct image
 
 public noncomputable section
 
-open CategoryTheory TauCeti.AlgebraicGeometry Pseudofunctor Opposite
+open CategoryTheory CategoryTheory.Over TauCeti.AlgebraicGeometry Pseudofunctor Opposite
 open scoped Pseudofunctor.StrongTrans
 
 universe u
@@ -38,6 +38,7 @@ local notation "η" => StrongTrans.toCoreOver (Over.mk f) (B)
   Descent.modulesPseudofunctor (relativeGraphPushforward f)
 
 /-- The line coordinate of a point with a line, viewed as a module. -/
+-- The pointwise map and both comparison arrows are typed over the underlying line.
 @[expose] def pointsWithLineForgetPoint : pointsWithLine f ⟶ (overDiagram (Over.forget S)).core :=
   sigmaOver.desc.{u, u + 1, u, u + 1} (S := Over.mk f) (G := (overDiagram (Over.forget S)).core)
     (StrongTrans.toCoreOver (Over.mk f) (Over.forget S) Descent.modulesPseudofunctor
@@ -56,8 +57,29 @@ variable (i : LocallyDiscrete (Over S)ᵒᵖ)
     (((pointsWithLineForgetPoint f).app i).toFunctor.map
       ((sigmaOver.ι ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core) a).map e)).iso.hom =
         e.iso.hom.hom := by
+  let A (b : i.as.unop ⟶ Over.mk f) :=
+    (SheafOfModules.isInvertible i.as.unop.left).ι
+  have h := sigmaOver.descFunctor_map_ι
+    (F := (linesOn (π ⋙ Over.forget S)).fullsubcategory.core) (T := i.as.unop)
+    (fun b ↦ (A b).core) a e
+  exact congrArg (fun z ↦ z.iso.hom) h
+
+@[simp] theorem pointsWithLineForgetPoint_naturality_hom_app_iso_hom
+    {i j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j)
+    (p : sigmaOver.Obj ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core) i.as.unop) :
+    (((pointsWithLineForgetPoint f).naturality a).hom.toNatTrans.app p).iso.hom =
+      𝟙 ((pullback a.as.unop.left).obj p.fiber.of.obj) := by
   unfold pointsWithLineForgetPoint
-  erw [sigmaOver.desc_app_map_ι]
+  erw [sigmaOver.desc_naturality_hom_app, StrongTrans.toCoreOver_naturality]
+  rfl
+
+@[simp] theorem pointsWithLineForgetPoint_naturality_inv_app_iso_hom
+    {i j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j)
+    (p : sigmaOver.Obj ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core) i.as.unop) :
+    (((pointsWithLineForgetPoint f).naturality a).inv.toNatTrans.app p).iso.hom =
+      𝟙 ((pullback a.as.unop.left).obj p.fiber.of.obj) := by
+  unfold pointsWithLineForgetPoint
+  erw [sigmaOver.desc_naturality_inv_app, StrongTrans.toCoreOver_naturality]
   rfl
 
 end
@@ -67,6 +89,7 @@ section
 variable [IsAffineHom (Limits.pullback.diagonal f)]
 
 /-- Send a relative point with a line to the direct image on its graph. -/
+-- The map and base-change formulas use the underlying direct images as endpoints.
 @[expose] def pointsWithLinePushforward : pointsWithLine f ⟶ (overDiagram B).core :=
   sigmaOver.desc.{u, u + 1, u, u + 1} (S := Over.mk f) (G := (overDiagram B).core) (η)
 
@@ -91,9 +114,12 @@ instance faithful_pointsWithLinePushforward_app :
     (((pointsWithLinePushforward f).app i).toFunctor.map
       ((sigmaOver.ι ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core) a).map e)).iso.hom =
         (pushforward (graphSection a)).map e.iso.hom.hom := by
-  unfold pointsWithLinePushforward
-  erw [sigmaOver.desc_app_map_ι]
-  rfl
+  let A (b : i.as.unop ⟶ Over.mk f) :=
+    (SheafOfModules.isInvertible i.as.unop.left).ι ⋙ pushforward (graphSection b)
+  have h := sigmaOver.descFunctor_map_ι
+    (F := (linesOn (π ⋙ Over.forget S)).fullsubcategory.core) (T := i.as.unop)
+    (fun b ↦ (A b).core) a e
+  exact congrArg (fun z ↦ z.iso.hom) h
 
 @[simp] theorem pointsWithLinePushforward_naturality_inv_app_iso_hom
     {i j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j)
@@ -102,10 +128,23 @@ instance faithful_pointsWithLinePushforward_app :
       (pushforwardBaseChange ⟨(relativeGraph f).naturality
         (sigmaOver.lift a.as.unop p.base)⟩).app p.fiber.of.obj := by
   unfold pointsWithLinePushforward
-  erw [sigmaOver.desc_naturality_inv_app]
-  unfold StrongTrans.toCoreOver relativeGraphPushforward
-  erw [StrongTrans.core_naturality_inv_app_iso, Iso.symm_hom, Iso.app_inv,
-    Cat.Hom.toNatIso_inv, diagramPushforward_naturality_inv_app]
+  erw [sigmaOver.desc_naturality_inv_app, StrongTrans.toCoreOver_naturality,
+    relativeGraphPushforward_naturality_inv_app_iso_hom]
+  rfl
+
+@[simp] theorem pointsWithLinePushforward_naturality_hom_app_iso_hom
+    {i j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j)
+    (p : sigmaOver.Obj ((linesOn (π ⋙ Over.forget S)).fullsubcategory.core) i.as.unop) :
+    (((pointsWithLinePushforward f).naturality a).hom.toNatTrans.app p).iso.hom =
+      letI h : p.fiber.of.obj.IsQuasicoherent :=
+        InvertibleSheaf.isInvertible_le_isQuasicoherent _ _ p.fiber.of.property
+      letI := @isIso_pushforwardBaseChange_relativeGraph X S f _ _ _
+        (sigmaOver.lift a.as.unop p.base) p.fiber.of.obj h
+      inv ((pushforwardBaseChange ⟨(relativeGraph f).naturality
+        (sigmaOver.lift a.as.unop p.base)⟩).app p.fiber.of.obj) := by
+  unfold pointsWithLinePushforward
+  erw [sigmaOver.desc_naturality_hom_app, StrongTrans.toCoreOver_naturality,
+    relativeGraphPushforward_naturality_hom_app_iso_hom]
   rfl
 
 /-- Projection after graph direct image recovers the line, naturally in both variables. -/

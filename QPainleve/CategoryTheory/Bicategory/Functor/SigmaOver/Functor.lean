@@ -27,7 +27,7 @@ variable {C : Type u} [Category.{v} C] {S : C}
 
 /-- Every arrow in a total fibre comes from a single summand. -/
 @[elab_as_elim]
-theorem hom_induction {motive : ∀ {X Y : Obj F T}, (X ⟶ Y) → Prop}
+theorem hom_induction_on {motive : ∀ {X Y : Obj F T}, (X ⟶ Y) → Prop}
     {X Y : Obj F T} (f : X ⟶ Y)
     (h : ∀ (a : T ⟶ S) {x y : F.obj (.mk (op (Over.mk a)))} (g : x ⟶ y),
       motive ((ι F a).map g)) : motive f := by
@@ -39,43 +39,46 @@ theorem hom_induction {motive : ∀ {X Y : Obj F T}, (X ⟶ Y) → Prop}
 
 variable {D : Type*} [Category* D] (A : ∀ a : T ⟶ S, F.obj (.mk (op (Over.mk a))) ⥤ D)
 
-/-- Apply the functor at the common base of an arrow. -/
-def descMap {X Y : Obj F T} (f : X ⟶ Y) :
-    (A X.base).obj X.fiber ⟶ (A Y.base).obj Y.fiber := by
-  obtain ⟨a, x⟩ := X
-  obtain ⟨b, y⟩ := Y
-  have he : a = b := Hom.base_eq f
-  subst b
-  exact (A a).map ((fullyFaithfulι F a).preimage (X := x) (Y := y) f)
-
-@[simp] theorem descMap_ι (a : T ⟶ S) {x y : F.obj (.mk (op (Over.mk a)))} (f : x ⟶ y) :
-    descMap A ((ι F a).map f) = (A a).map f := by
-  change (A a).map ((fullyFaithfulι F a).preimage ((ι F a).map f)) = _
-  rw [Functor.FullyFaithful.preimage_map]
-
 /-- Assemble a family of functors from the fibres over each base map. -/
-@[expose] def descFunctor : Obj F T ⥤ D where
-  obj X := (A X.base).obj X.fiber
-  map := descMap A
-  map_id := by
-    rintro ⟨a, x⟩
-    change descMap A (𝟙 ((ι F a).obj x)) = _
-    rw [← Functor.map_id, descMap_ι, Functor.map_id]
-  map_comp := by
-    rintro ⟨a, x⟩ ⟨b, y⟩ ⟨c, z⟩ f g
-    obtain rfl : a = b := Hom.base_eq f
-    obtain rfl : a = c := Hom.base_eq g
-    obtain ⟨i, rfl⟩ := (ι F a).map_surjective (X := x) (Y := y) f
-    obtain ⟨j, rfl⟩ := (ι F a).map_surjective (X := y) (Y := z) g
-    erw [← Functor.map_comp, descMap_ι, descMap_ι, descMap_ι, Functor.map_comp]
+-- Expose the object projection so the map formula has no transports at either end.
+@[expose] def descFunctor : Obj F T ⥤ D := by
+  let descMap {X Y : Obj F T} (f : X ⟶ Y) :
+      (A X.base).obj X.fiber ⟶ (A Y.base).obj Y.fiber := by
+    obtain ⟨a, x⟩ := X
+    obtain ⟨b, y⟩ := Y
+    have he : a = b := Hom.base_eq f
+    subst b
+    exact (A a).map ((fullyFaithfulι F a).preimage (X := x) (Y := y) f)
+  have descMap_ι (a : T ⟶ S) {x y : F.obj (.mk (op (Over.mk a)))} (f : x ⟶ y) :
+      descMap ((ι F a).map f) = (A a).map f := by
+    change (A a).map ((fullyFaithfulι F a).preimage ((ι F a).map f)) = _
+    rw [Functor.FullyFaithful.preimage_map]
+  exact {
+    obj X := (A X.base).obj X.fiber
+    map := @descMap
+    map_id := by
+      rintro ⟨a, x⟩
+      change descMap (𝟙 ((ι F a).obj x)) = _
+      rw [← Functor.map_id]
+      exact (descMap_ι a (𝟙 x)).trans ((A a).map_id x)
+    map_comp := by
+      rintro ⟨a, x⟩ ⟨b, y⟩ ⟨c, z⟩ f g
+      obtain rfl : a = b := Hom.base_eq f
+      obtain rfl : a = c := Hom.base_eq g
+      obtain ⟨i, rfl⟩ := (ι F a).map_surjective (X := x) (Y := y) f
+      obtain ⟨j, rfl⟩ := (ι F a).map_surjective (X := y) (Y := z) g
+      erw [← Functor.map_comp]
+      exact (descMap_ι a (i ≫ j)).trans (((A a).map_comp i j).trans
+        (congrArg₂ (· ≫ ·) (descMap_ι a i).symm (descMap_ι a j).symm)) }
 
 @[simp] theorem descFunctor_obj (X : Obj F T) :
-    (descFunctor A).obj X = (A X.base).obj X.fiber := rfl
+    (descFunctor A).obj X = (A X.base).obj X.fiber := by rfl
 
 @[simp] theorem descFunctor_map_ι (a : T ⟶ S)
     {x y : F.obj (.mk (op (Over.mk a)))} (f : x ⟶ y) :
-    (descFunctor A).map ((ι F a).map f) = (A a).map f :=
-  descMap_ι A a f
+    (descFunctor A).map ((ι F a).map f) = (A a).map f := by
+  change (A a).map ((fullyFaithfulι F a).preimage ((ι F a).map f)) = _
+  rw [Functor.FullyFaithful.preimage_map]
 
 /-- Compare a composite out of the total fibre by giving one natural
 isomorphism for each base map. -/
@@ -84,7 +87,7 @@ def descFunctorCompIso {E : Type*} [Category* E] (G : D ⥤ E)
     (e : ∀ a, A a ⋙ G ≅ B a) : descFunctor A ⋙ G ≅ descFunctor B := by
   refine NatIso.ofComponents (fun X ↦ (e X.base).app X.fiber) ?_
   intro X Y f
-  induction f using hom_induction with
+  induction f using hom_induction_on with
   | h a g =>
     erw [Functor.comp_map, descFunctor_map_ι, descFunctor_map_ι]
     exact (e a).hom.naturality g

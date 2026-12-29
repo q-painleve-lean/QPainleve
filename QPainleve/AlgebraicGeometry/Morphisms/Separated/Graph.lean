@@ -55,4 +55,34 @@ instance isAffineHom_graph [IsAffineHom (Limits.pullback.diagonal f)] (T : Over 
   rw [graph_app]
   infer_instance
 
+local notation "π" => Over.forget (Over.mk f)
+local notation "B" => Over.pullback f ⋙ Over.forget X
+
+/-- The universal graph on the iterated slice of relative points. -/
+-- Its components are the endpoints of the base-change morphisms for graph sections.
+@[expose] def relativeGraph : π ⋙ Over.forget S ⟶ π ⋙ B where
+  app T := graphSection T.hom
+  naturality {T U} a := by
+    change a.left.left ≫ graphSection U.hom = graphSection T.hom ≫ baseChangeMap f a.left
+    rw [← graphSection_comp_baseChangeMap, Over.w]
+
+@[simp] theorem relativeGraph_app (T : Over (Over.mk f)) :
+    (relativeGraph f).app T = graphSection T.hom := by rfl
+
+theorem relativeGraph_equifibered : NatTrans.Equifibered (relativeGraph f) := by
+  intro T U a
+  have H := (isPullback_graphSection a.left U.hom).flip
+  rw [Over.w] at H
+  exact H
+
+instance (T : Over (Over.mk f)) : IsImmersion ((relativeGraph f).app T) := by
+  rw [relativeGraph_app]
+  exact (graphSection T.hom).isImmersion_of_comp_eq_id (graphSection_fst T.hom)
+
+variable [IsAffineHom (Limits.pullback.diagonal f)]
+
+instance (T : Over (Over.mk f)) : IsAffineHom ((relativeGraph f).app T) := by
+  rw [relativeGraph_app]
+  infer_instance
+
 end CategoryTheory.Over
