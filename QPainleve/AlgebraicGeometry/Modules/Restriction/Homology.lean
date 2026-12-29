@@ -33,4 +33,20 @@ theorem isZero_homology_iff_of_iSup_eq_top
   exact (((Scheme.Modules.restrictFunctor
     (U i).ι).mapDerivedCategoryCompHomologyFunctorIso n).app K).isZero_iff.symm
 
+/-- Removing an open on which the complex is zero detects vanishing in each degree. -/
+theorem isZero_homology_restrict_iff_of_isZero_restrict {U V : X.Opens}
+    [HasDerivedCategory.{v'} U.toScheme.Modules] [HasDerivedCategory.{v'} V.toScheme.Modules]
+    (hUV : U ⊔ V = ⊤) {K : DerivedCategory X.Modules} (hU : IsZero (U.ι.derivedRestrict.obj K))
+    (n : ℤ) :
+    IsZero ((homologyFunctor V.toScheme.Modules n).obj (V.ι.derivedRestrict.obj K)) ↔
+      IsZero ((homologyFunctor X.Modules n).obj K) := by
+  let A : Bool → X.Opens := fun b ↦ bif b then U else V
+  let (b : Bool) : HasDerivedCategory.{v'} (A b).toScheme.Modules := by
+    cases b <;> assumption
+  rw [Scheme.Modules.isZero_homology_iff_of_iSup_eq_top A (by simpa [A, iSup_bool_eq] using hUV)]
+  refine ⟨fun hz b ↦ ?_, fun h ↦ h false⟩
+  cases b
+  · exact hz
+  · exact (homologyFunctor U.toScheme.Modules n).map_isZero hU
+
 end AlgebraicGeometry.Scheme.Modules

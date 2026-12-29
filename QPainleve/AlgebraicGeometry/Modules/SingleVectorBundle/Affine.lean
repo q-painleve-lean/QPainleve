@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Basic
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Equivalence
-import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleDegree
+import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Single.Degree
 public import QPainleve.AlgebraicGeometry.VectorBundle.Affine
 
 /-! # Recognition on an affine scheme by derived fibre ranks -/

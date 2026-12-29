@@ -49,14 +49,7 @@ theorem isZero_homology_totalDirectImage_iff_of_isZero_restrict (n : ℤ) :
   obtain ⟨e⟩ := f.nonempty_totalDirectImage_iso_of_isZero_restrict hUV hU
   rw [((homologyFunctor Y.Modules n).mapIso e).isZero_iff,
     (V.ι ≫ f).isZero_homology_totalDirectImage_iff hV]
-  let A : Bool → X.Opens := fun b ↦ bif b then U else V
-  let (b : Bool) : HasDerivedCategory.{w} (A b).toScheme.Modules := by
-    cases b <;> assumption
-  rw [Scheme.Modules.isZero_homology_iff_of_iSup_eq_top A (by simpa [A, iSup_bool_eq] using hUV)]
-  refine ⟨fun hz b ↦ ?_, fun h ↦ h false⟩
-  cases b
-  · exact hz
-  · exact (homologyFunctor U.toScheme.Modules n).map_isZero hU
+  exact isZero_homology_restrict_iff_of_isZero_restrict hUV hU n
 
 /-- Compute cohomology on the ambient scheme using an open that is
 affine over the base, without a quasi-compactness condition on the open immersion. -/
