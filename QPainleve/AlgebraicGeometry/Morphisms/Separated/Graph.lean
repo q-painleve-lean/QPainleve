@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Graph
 public import QPainleve.CategoryTheory.Comma.Over.Graph
-import TauCeti.AlgebraicGeometry.Morphisms.Separated
 
 /-! # Graphs in families of points of a scheme -/
 
