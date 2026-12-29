@@ -9,6 +9,7 @@ public import QPainleve.ToricQConnection.Exceptional.Weight
 import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Effective
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 public import QPainleve.ToricQConnection.Exceptional.Vanishing
+import QPainleve.LinearAlgebra.Exact.Finiteness
 
 /-! # The exceptional contribution in degree zero -/
 
@@ -73,7 +74,7 @@ theorem eq_markedExceptionalContribution_of_finite [Fintype Φ.Ray] [Module.Fini
   have hf : ∀ r, (A r).FiniteEdges := by
     intro r
     have := LinearMap.isNoetherian_of_gluingDifference (fun i ↦ (A i).toTorus) r
-    have hv := BoundaryChain.finite_vertex (V := fun j ↦ ↥((A r).vertex j)) (A r).edge (hk r)
+    have hv := LinearMap.finite_vertex (V := fun j ↦ ↥((A r).vertex j)) (A r).edge (hk r)
     refine (A r).finiteEdges_iff.mpr fun j ↦ ⟨hk r j, ?_⟩
     have := hv j.castSucc
     infer_instance
@@ -95,7 +96,7 @@ include hedge hord hlabel
 /-- In degree zero a nonpositive Euler characteristic forces the torus to
 vanish. The negative of the boundary-orthogonal class is then effective,
 and is nonzero whenever some vertex survives. -/
-theorem exceptionalDegrees_sign_of_finite [Module.Finite K W]
+theorem neg_mem_effectiveClasses_of_finite_of_index_nonpos [Module.Finite K W]
     (C : Pic Y) (hC : ∀ ρ, ⟪D ρ, C⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C⟫ = nₑ r j)
     (hχ : χ ≤ 0) :
@@ -139,8 +140,8 @@ theorem eq_zero_of_finite_of_effective [Module.Finite K W]
       (fun r ↦ (A r).toTorus) (fun r ↦ (A r).surjective_toTorus_of_finite))]
     exact Int.natCast_nonneg _
   simp only [hχ, zero_smul, add_zero] at hy he
-  obtain ⟨hw, hn, hv⟩ := exceptionalDegrees_sign_of_finite k hΦ hc b s c A σ hs hk
-    D₀ hedge hord hlabel C hy he hχ.le
+  obtain ⟨hw, hn, hv⟩ := neg_mem_effectiveClasses_of_finite_of_index_nonpos k hΦ hc b s c A σ
+    hs hk D₀ hedge hord hlabel C hy he hχ.le
   let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
   obtain ⟨hp, hi, _, hu, hd⟩ := internalBlowupTower_surface k hΦ hc b s c
   have hz := eq_zero_of_mem_effectiveClasses_of_neg_mem k hd heff hn

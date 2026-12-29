@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Eigenspace.RoundTrip
 import Mathlib.LinearAlgebra.Eigenspace.Zero
 import TauCeti.Algebra.BigOperators.Fin
-import TauCeti.LinearAlgebra.Exact
+import QPainleve.LinearAlgebra.Exact.Finiteness
 
 /-!
 # Exceptional contributions from a chain with vanishing endpoints
@@ -74,19 +74,6 @@ end Ring
 
 namespace BoundaryChain
 
-/-- Finite kernels suffice to propagate finiteness outward from the base. -/
-theorem finite_vertex {K : Type*} [Ring K] [IsNoetherianRing K] {V : Fin (n + 1) → Type*}
-    [∀ i, AddCommGroup (V i)] [∀ i, Module K (V i)] [Module.Finite K (V 0)]
-    (forward : ∀ i : Fin n, V i.succ →ₗ[K] V i.castSucc)
-    (hk : ∀ i, Module.Finite K (ker (forward i))) (j : Fin (n + 1)) :
-    Module.Finite K (V j) := by
-  induction j using Fin.induction with
-  | zero => infer_instance
-  | succ i ih =>
-    have := hk i
-    exact Module.Finite.of_exact (forward i).exact_subtype_rangeRestrict
-      (forward i).surjective_rangeRestrict
-
 section
 
 variable [Field K] {t} {V : Fin (n + 1) → Type*}
@@ -96,7 +83,7 @@ variable [Field K] {t} {V : Fin (n + 1) → Type*}
 theorem forall_index_eq_zero_iff [Subsingleton (V 0)]
     (hk : ∀ i, Module.Finite K (ker (D.forward i))) :
     (∀ i, (D.forward i).index = 0) ↔ ∀ j, Subsingleton (V j) := by
-  have : ∀ j, Module.Finite K (V j) := finite_vertex D.forward hk
+  have : ∀ j, Module.Finite K (V j) := LinearMap.finite_vertex D.forward hk
   constructor
   · intro h j
     induction j using Fin.induction with

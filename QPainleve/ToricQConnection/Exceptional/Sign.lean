@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Order
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.ToricQConnection.Exceptional.Chain
+import QPainleve.LinearAlgebra.Exact.Finiteness
 
 /-!
 # Sign of the exceptional part for vanishing endpoints
@@ -108,7 +109,7 @@ theorem exceptional_sign_alongBoundary [∀ r, Subsingleton (V r (Fin.last (n r)
   rw [markedExceptionalContribution_eq_sum, ← Finset.sum_neg_distrib]
   apply M.1.effectiveClasses.sum_mem
   intro r _
-  have : ∀ j, Module.Finite K (V r j) := finite_vertex (A r).forward (hk r)
+  have : ∀ j, Module.Finite K (V r j) := LinearMap.finite_vertex (A r).forward (hk r)
   apply (A r).neg_sum_index_smul_mem (fun j ↦ E ⟨r, j⟩)
   intro a b hab
   obtain ⟨-, heq, -⟩ := (consecutiveCenters_iff (t r)).mp hab
