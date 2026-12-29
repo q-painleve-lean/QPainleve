@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.Cat
+import Mathlib.CategoryTheory.Bicategory.Strict.Basic
 
 /-!
 # Pointwise binary products of category-valued pseudofunctors
@@ -288,6 +289,32 @@ variable {α α' : H ⟶ F} {β β' : H ⟶ G} (m : α ⟶ α') (n : β ⟶ β')
   simp only [StrongTrans.homCategory_comp_as_app, StrongTrans.eqToHom_as_app]
   erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
   rfl
+
+section
+
+variable {γ δ : H ⟶ pointwiseProd F G}
+    (p : γ ≫ fst F G ⟶ δ ≫ fst F G) (q : γ ≫ snd F G ⟶ δ ≫ snd F G)
+
+/-- Assemble a modification between arbitrary product-valued transformations
+from its two projections. -/
+def liftModification : γ ⟶ δ :=
+  eqToHom (lift_fst_snd γ).symm ≫ lift₂ p q ≫ eqToHom (lift_fst_snd δ)
+
+@[simp] theorem liftModification_fst : liftModification p q ▷ fst F G = p := by
+  simp only [liftModification, comp_whiskerRight, eqToHom_whiskerRight, lift₂_fst,
+    Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    Category.comp_id]
+
+@[simp] theorem liftModification_snd : liftModification p q ▷ snd F G = q := by
+  simp only [liftModification, comp_whiskerRight, eqToHom_whiskerRight, lift₂_snd,
+    Category.assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    Category.comp_id]
+
+@[simp] theorem liftModification_whiskerRight (η : γ ⟶ δ) :
+    liftModification (η ▷ fst F G) (η ▷ snd F G) = η :=
+  modification_ext (liftModification_fst _ _) (liftModification_snd _ _)
+
+end
 
 end pointwiseProd
 

@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Diagram.LineFrame
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Subfamily
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Window.Frame
 import QPainleve.CategoryTheory.Comma.StructuredArrow
+import QPainleve.CategoryTheory.EqToHom
 
 /-! # The relative frame equivalence for a line-valued window -/
 
@@ -72,21 +73,27 @@ local notation "E" => windowFrameSplitting P h L σ t hw e
   rw [windowFrameSplitting_hom, TauCeti.Stack.frames.act_app_toFunctor, Functor.comp_obj]
   exact tensorLines_app_obj_obj P h i (M.fst, K)
 
-/-- Express a frame of the relative line functor as a frame of the window
-on the same fibre by transporting the target and the window identification. -/
-def windowFrameFiberFunctor (i : J) :
-    (lineFrames L).obj ⟨op i⟩ ⥤
-      CategoryTheory.ObjectProperty.WindowFrame (labelledPropertyAt P i) σ t (hw i) := by
+private def windowFrameFiberEquivalence (i : J) :
+    CategoryTheory.Equivalence ((lineFrames L).obj ⟨op i⟩)
+      (CategoryTheory.ObjectProperty.WindowFrame (labelledPropertyAt P i) σ t (hw i)) := by
   let F : (labelledPropertyAt P i).FullSubcategory ⥤ Core (InvertibleSheaf (X.obj i)) :=
     (L.app ⟨op i⟩).toFunctor
   let d : Core (InvertibleSheaf (X.obj i)) :=
     ((unitLine X).app ⟨op i⟩).toFunctor.obj default
   let u : d = 𝟙_ (Core (InvertibleSheaf (X.obj i))) := unitLine_app_obj X ⟨op i⟩ default
-  exact (TauCeti.Stack.frames.fiberEquivalence.{max v w + 1, max v w}
-      L (unitLine X) ⟨op i⟩).functor ⋙
-      CostructuredArrow.map (S := F) (eqToHom u) ⋙
-      (CostructuredArrow.mapNatIso (T := 𝟙_ (Core (InvertibleSheaf (X.obj i))))
-        (show F ≅ (labelledPropertyAt P i).windowLine σ t (hw i) from e i)).functor
+  let a := TauCeti.Stack.frames.fiberEquivalence.{max v w + 1, max v w}
+    L (unitLine X) ⟨op i⟩
+  let b := CostructuredArrow.mapIso (S := F) (eqToIso u)
+  let c := CostructuredArrow.mapNatIso (T := 𝟙_ (Core (InvertibleSheaf (X.obj i))))
+    (show F ≅ (labelledPropertyAt P i).windowLine σ t (hw i) from e i)
+  exact a.trans (b.trans c)
+
+/-- Express a frame of the relative line functor as a frame of the window
+on the same fibre by transporting the target and the window identification. -/
+def windowFrameFiberFunctor (i : J) :
+    (lineFrames L).obj ⟨op i⟩ ⥤
+      CategoryTheory.ObjectProperty.WindowFrame (labelledPropertyAt P i) σ t (hw i) := by
+  exact (windowFrameFiberEquivalence P L σ t hw e i).functor
 
 variable (i : J)
 
@@ -95,20 +102,14 @@ omit [P.IsClosedUnderIsomorphisms]
 
 local notation "V" => windowFrameFiberFunctor P L σ t hw e i
 
+instance : (V).IsEquivalence :=
+  (windowFrameFiberEquivalence P L σ t hw e i).isEquivalence_functor
+
 /-- Transporting a frame preserves its underlying labelled object. -/
 @[simp] theorem windowFrameFiberFunctor_obj_left (M : (lineFrames L).obj ⟨op i⟩) :
     ((V).obj M).left = M.fst :=
   TauCeti.Stack.frames.fiberEquivalence_functor_obj_left.{max v w + 1, max v w}
     L (unitLine X) ⟨op i⟩ M
-
-private theorem transport_frame_hom {C D : Type*} [Category* C] [Category* D]
-    {F G : C ⥤ D} (α : G ⟶ F) {x y : C} (p : x = y) {a b d : D}
-    (q : a = d) (r : b = d) (f : F.obj x ⟶ b) (g : F.obj y ⟶ a)
-    (hf : f = eqToHom (congrArg F.obj p) ≫ g ≫ eqToHom (q.trans r.symm)) :
-    α.app x ≫ f ≫ eqToHom r =
-      eqToHom (congrArg G.obj p) ≫ α.app y ≫ g ≫ eqToHom q := by
-  subst y b a
-  simp [hf]
 
 /-- The window trivialization compares the window with the chosen line,
 then uses the given frame and identifies its target with the unit. -/
@@ -117,7 +118,7 @@ then uses the given frame and identifies its target with the unit. -/
       eqToHom (congrArg ((labelledPropertyAt P i).windowLine σ t (hw i)).obj
         (windowFrameFiberFunctor_obj_left P L σ t hw e i M)) ≫
       (e i).inv.app M.fst ≫ M.iso.hom ≫ eqToHom (unitLine_app_obj X ⟨op i⟩ M.snd) :=
-  transport_frame_hom (e i).inv
+  (e i).inv.app_comp_eqToHom_of_eq
     (TauCeti.Stack.frames.fiberEquivalence_functor_obj_left.{max v w + 1, max v w}
       L (unitLine X) ⟨op i⟩ M)
     (unitLine_app_obj X ⟨op i⟩ M.snd) (unitLine_app_obj X ⟨op i⟩ default)
@@ -196,5 +197,62 @@ local notation "μ₀" => windowFrameSplittingInverseLineIso P h L σ t hw e i
     (μ₀).inv.app M = (F).map (((E).appEquivalence ⟨op i⟩).counitIso.inv.app M) ≫
       (λ₀).hom.app (((E).inv.app ⟨op i⟩).toFunctor.obj M) :=
   Iso.inverseCompIso_inv_app (G := (E).appEquivalence ⟨op i⟩) (λ₀).symm M
+
+local notation "π₂" => pointwiseProd.snd (lineFrames L) (𝓛)
+local notation "U" => pointwiseProd (lineFrames L) (𝓛)
+
+/-- The forward line comparison at a base object, with the second projection
+written as a strong transformation. -/
+def windowFrameSplittingLineApp (j : LocallyDiscrete Jᵒᵖ) :
+    ((E).hom ≫ L).app j ≅ (π₂).app j :=
+  Cat.Hom.isoMk (windowFrameSplittingLineIso P h L σ t hw e j.as.unop ≪≫
+    eqToIso (pointwiseProd.snd_app_toFunctor (lineFrames L) (𝓛) j).symm)
+
+theorem windowFrameSplittingLineApp_toNatIso (j : LocallyDiscrete Jᵒᵖ) :
+    Cat.Hom.toNatIso (windowFrameSplittingLineApp P h L σ t hw e j) =
+      windowFrameSplittingLineIso P h L σ t hw e j.as.unop ≪≫
+        eqToIso (pointwiseProd.snd_app_toFunctor (lineFrames L) (𝓛) j).symm := (rfl)
+
+local notation "δ" => windowFrameSplittingLineApp P h L σ t hw e
+
+/-- The window tensor comparison intertwines the two pullback constraints. -/
+abbrev WindowFrameLineCompatible : Prop :=
+  ∀ {a b : LocallyDiscrete Jᵒᵖ} (f : a ⟶ b),
+    (U).map f ◁ (δ b).hom ≫ ((π₂).naturality f).hom =
+      (((E).hom ≫ L).naturality f).hom ≫ (δ a).hom ▷ (𝓛).map f
+
+variable (hc : WindowFrameLineCompatible P h L σ t hw e)
+
+/-- When the fibrewise line comparisons commute with pullback, reconstruction
+identifies the line transformation with the second projection over the base. -/
+def windowFrameSplittingLineModification : (E).hom ≫ L ≅ π₂ :=
+  StrongTrans.isoMk δ (fun f ↦ hc f)
+
+local notation "Δ" => windowFrameSplittingLineModification P h L σ t hw e hc
+
+@[simp] theorem windowFrameSplittingLineModification_hom_app (j : LocallyDiscrete Jᵒᵖ) :
+    (Δ).hom.as.app j = (δ j).hom := (rfl)
+
+@[simp] theorem windowFrameSplittingLineModification_inv_app (j : LocallyDiscrete Jᵒᵖ) :
+    (Δ).inv.as.app j = (δ j).inv := (rfl)
+
+/-- The inverse splitting recovers the original line transformation by the
+counit, with no additional pullback compatibility hypothesis. -/
+def windowFrameSplittingInverseLineModification : (E).inv ≫ π₂ ≅ L :=
+  Bicategory.whiskerLeftIso (E).inv (Δ).symm ≪≫
+    (Bicategory.associator _ _ _).symm ≪≫
+    Bicategory.whiskerRightIso (E).counit L ≪≫ Bicategory.leftUnitor L
+
+local notation "Δ'" => windowFrameSplittingInverseLineModification P h L σ t hw e hc
+
+theorem windowFrameSplittingInverseLineModification_hom :
+    (Δ').hom = (E).inv ◁ (Δ).inv ≫ (Bicategory.associator _ _ _).inv ≫
+      (E).counit.hom ▷ L ≫ (Bicategory.leftUnitor L).hom := (rfl)
+
+theorem windowFrameSplittingInverseLineModification_inv :
+    (Δ').inv = ((Bicategory.leftUnitor L).inv ≫ (E).counit.inv ▷ L) ≫
+      (Bicategory.associator _ _ _).hom ≫ (E).inv ◁ (Δ).hom := by
+  simp only [windowFrameSplittingInverseLineModification, Iso.trans_inv, Iso.symm_inv,
+    Bicategory.whiskerRightIso_inv, Bicategory.whiskerLeftIso_inv, Category.assoc]
 
 end CategoryTheory.Pseudofunctor.ObjectProperty

@@ -53,4 +53,14 @@ theorem Iso.hom_inv_of_eqToIso_trans {C : Type*} [Category* C] {x y x' y' : C}
   subst e
   exact ⟨rfl, Category.assoc _ _ _⟩
 
+/-- Transport a composite with a natural transformation along equalities at both ends. -/
+theorem NatTrans.app_comp_eqToHom_of_eq {C D : Type*} [Category* C] [Category* D]
+    {F G : C ⥤ D} (α : G ⟶ F) {x y : C} (p : x = y) {a b d : D}
+    (q : a = d) (r : b = d) (f : F.obj x ⟶ b) (g : F.obj y ⟶ a)
+    (hf : f = eqToHom (congrArg F.obj p) ≫ g ≫ eqToHom (q.trans r.symm)) :
+    α.app x ≫ f ≫ eqToHom r =
+      eqToHom (congrArg G.obj p) ≫ α.app y ≫ g ≫ eqToHom q := by
+  subst y b a
+  simp [hf]
+
 end CategoryTheory
