@@ -8,8 +8,7 @@ module
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import QPainleve.Algebra.Module.LinearMap.Gluing
 import TauCeti.Algebra.Exact.Pi
-import TauCeti.LinearAlgebra.Exact
-import QPainleve.Algebra.Module.LinearMap.Index
+import TauCeti.Algebra.Module.SnakeLemma
 
 /-!
 # Gluing defects of subobjects and quotients
@@ -24,6 +23,32 @@ public section
 universe u
 
 open LinearMap Function
+
+/-- For a map of short exact sequences with finite-dimensional middle kernel and
+cokernel, the left kernel and right cokernel are finite-dimensional. The other
+two defects are finite-dimensional together, in which case the indices add. -/
+private theorem finiteDimensional_and_index_of_exact {K : Type*} [Field K]
+    {U V D L M N : Type*} [AddCommGroup U] [AddCommGroup V] [AddCommGroup D]
+    [AddCommGroup L] [AddCommGroup M] [AddCommGroup N]
+    [Module K U] [Module K V] [Module K D] [Module K L] [Module K M] [Module K N]
+    {f₁ : U →ₗ[K] V} {f₂ : V →ₗ[K] D} {g₁ : L →ₗ[K] M} {g₂ : M →ₗ[K] N}
+    {i₁ : U →ₗ[K] L} {i₂ : V →ₗ[K] M} {i₃ : D →ₗ[K] N}
+    [FiniteDimensional K (ker i₂)] [FiniteDimensional K (M ⧸ range i₂)]
+    (hf : Function.Exact f₁ f₂) (hg : Function.Exact g₁ g₂)
+    (hf₁ : Function.Injective f₁) (hf₂ : Surjective f₂)
+    (hg₁ : Function.Injective g₁) (hg₂ : Surjective g₂)
+    (h₁ : g₁ ∘ₗ i₁ = i₂ ∘ₗ f₁) (h₂ : g₂ ∘ₗ i₂ = i₃ ∘ₗ f₂) :
+    FiniteDimensional K (ker i₁) ∧ FiniteDimensional K (N ⧸ range i₃) ∧
+    (FiniteDimensional K (L ⧸ range i₁) ↔ FiniteDimensional K (ker i₃)) ∧
+    (FiniteDimensional K (L ⧸ range i₁) → i₂.index = i₁.index + i₃.index) := by
+  have ha := finiteDimensional_ker₁_of_finiteDimensional_ker₂ hf₁ h₁
+  have hb := finiteDimensional_coker₃_of_finiteDimensional_coker₂ hg₂ h₂
+  have hc : FiniteDimensional K (L ⧸ range i₁) ↔ FiniteDimensional K (ker i₃) :=
+    ⟨fun _ ↦ finiteDimensional_ker₃_of_finiteDimensional_ker₂_coker₁ hf hg hf₂ hg₁ h₁ h₂,
+      fun _ ↦ finiteDimensional_coker₁_of_finiteDimensional_ker₃_coker₂ hf hg hf₂ hg₁ h₁ h₂⟩
+  refine ⟨ha, hb, hc, fun h ↦ ?_⟩
+  have := hc.mp h
+  exact index_eq_add_of_exact hf hg hf₁ hf₂ hg₁ hg₂ h₁ h₂
 
 namespace CategoryTheory.ShortComplex
 

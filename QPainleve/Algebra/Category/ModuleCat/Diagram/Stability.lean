@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Category.ModuleCat.Diagram.Intersection
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Saturation
 import QPainleve.Algebra.Category.ModuleCat.Diagram.Edge
-import Mathlib.Algebra.Category.ModuleCat.Limits
 import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
 /-!
@@ -35,12 +34,12 @@ local notation "A" => (fun g : w ⟶ w ↦ ModuleCat.Hom.hom (Functor.map X g))
 local notation "P" => (fun i ↦ LinearMap.range (ModuleCat.Hom.hom (Functor.map X (p i))))
 local notation "G" Y:arg => (gluingDifference fun i ↦ ModuleCat.Hom.hom (Functor.map Y (p i)))
 
-variable {Y : J ⥤ ModuleCat.{u} K} (f : Y ⟶ X) [Mono f]
+variable {Y : J ⥤ ModuleCat.{u} K} (f : Y ⟶ X)
 
 /-- For a saturated subdiagram, finite diagonal defects of its common
 image give finite gluing defects, and the two indices agree. -/
 theorem finiteDimensional_and_index_gluingDifference_of_saturated
-    (hq : ∀ i, Injective (X.map (p i)).hom)
+    [Mono (f.app w)] (hy : ∀ i, Injective (Y.map (p i)).hom)
     (hs : ∀ i, range (f.app (j i)).hom = (range (f.app w).hom).comap (X.map (p i)).hom)
     (S : Submodule K (X.obj w)) (he : range (f.app w).hom = S)
     [FiniteDimensional K (ker (LinearMap.pi fun i ↦ ((P i).comap S.subtype).mkQ))]
@@ -53,7 +52,6 @@ theorem finiteDimensional_and_index_gluingDifference_of_saturated
   let Q := fun i ↦ (P i).comap (range (f.app w).hom).subtype
   have heq : (fun i ↦ range (Y.map (p i)).hom) = fun i ↦ (Q i).comap e.toLinearMap :=
     funext fun i ↦ X.range_map_eq_comap_of_range_app_eq f (p i) (hs i)
-  have hy := fun l ↦ f.injective_map_of_mono (p l) (hq l)
   unfold FiniteDimensional
   rw [Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hy),
     Module.Finite.equiv_iff (cokernelGluingDifferenceEquiv _),
@@ -105,7 +103,8 @@ theorem isIndexStable_iff_forall_mono
     have hu (l : ι) : range (i.app (j l)).hom = (range (i.app w).hom).comap (X.map (p l)).hom :=
       hs' _ _ (p l) (hp l)
     obtain ⟨-, hcz, hi'⟩ :=
-      X.finiteDimensional_and_index_gluingDifference_of_saturated p i hq hu S he
+      X.finiteDimensional_and_index_gluingDifference_of_saturated p i
+        (fun l ↦ i.injective_map_of_mono (p l) (hq l)) hu S he
     have hn : ¬ Surjective (i.app w).hom := fun h ↦ hs (he.symm.trans (range_eq_top.mpr h))
     exact ⟨hk, hc, hi'.symm.trans_le
       (ht Z i hi hn (fun _ _ a ha ↦ hs' _ _ a (hd a ha)) hcz)⟩

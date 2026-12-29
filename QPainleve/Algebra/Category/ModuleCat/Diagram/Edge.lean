@@ -6,8 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-import Mathlib.Algebra.Category.ModuleCat.Limits
-import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
 /-! # Injective edges in subdiagrams and quotients -/
 
@@ -19,15 +17,15 @@ universe u
 
 namespace CategoryTheory.NatTrans
 
-variable {J R : Type*} [Category* J] [Ring R] {X Y : J ⥤ ModuleCat.{u} R} (f : Y ⟶ X) [Mono f]
+variable {J R : Type*} [Category* J] [Ring R] {X Y : J ⥤ ModuleCat.{u} R} (f : Y ⟶ X)
 
-/-- Every component of a monomorphism of module diagrams is injective. -/
-theorem injective_app (k : J) : Function.Injective (f.app k).hom :=
-  (ModuleCat.mono_iff_injective _).mp ((NatTrans.mono_iff_mono_app f).mp inferInstance k)
+/-- A monic component of a transformation of module diagrams is injective. -/
+theorem injective_app (k : J) [Mono (f.app k)] : Function.Injective (f.app k).hom :=
+  (ModuleCat.mono_iff_injective _).mp inferInstance
 
-include f in
 /-- An injective arrow of a module diagram restricts to an injective arrow of a subdiagram. -/
-theorem injective_map_of_mono {k l : J} (a : k ⟶ l) (h : Function.Injective (X.map a).hom) :
+theorem injective_map_of_mono {k l : J} (a : k ⟶ l) [Mono (f.app k)]
+    (h : Function.Injective (X.map a).hom) :
     Function.Injective (Y.map a).hom := by
   apply Function.Injective.of_comp (f := (f.app l).hom)
   change Function.Injective ((f.app l).hom ∘ₗ (Y.map a).hom)

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.EpiMono
+import TauCeti.LinearAlgebra.LinearMap.Range
 
 /-!
 # Largest subdiagram subject to a bound at one vertex
@@ -26,11 +27,25 @@ variable {J : Type*} [Category* J] {R : Type*} [Ring R]
 theorem NatTrans.range_app_le_iInf_comap {X Z : J ⥤ ModuleCat.{u} R} (g : Z ⟶ X)
     {w : J} {S : Submodule R (X.obj w)} (hg : LinearMap.range (g.app w).hom ≤ S) (j : J) :
     LinearMap.range (g.app j).hom ≤ ⨅ f : j ⟶ w, S.comap (X.map f).hom := by
-  refine le_iInf fun f ↦ ?_
-  rintro _ ⟨x, rfl⟩
-  exact hg ⟨Z.map f x, g.naturality_apply f x⟩
+  exact le_iInf fun f ↦ (LinearMap.range_le_comap_range_of_comp_eq
+    (congrArg ModuleCat.Hom.hom (g.naturality f).symm)).trans (Submodule.comap_mono hg)
 
 namespace Functor
+
+/-- Precomposition preserves the bounds imposed by all arrows to the chosen vertex. -/
+theorem iInf_comap_le_comap_iInf (X : J ⥤ ModuleCat.{u} R) {w j k : J}
+    (S : Submodule R (X.obj w)) (a : j ⟶ k) :
+    (⨅ f : j ⟶ w, S.comap (X.map f).hom) ≤
+      (⨅ g : k ⟶ w, S.comap (X.map g).hom).comap (X.map a).hom := by
+  rw [Submodule.comap_iInf]
+  refine le_iInf fun g ↦ ?_
+  have h := iInf_le (fun f : j ⟶ w ↦ S.comap (X.map f).hom) (a ≫ g)
+  rwa [X.map_comp, ModuleCat.hom_comp, Submodule.comap_comp] at h
+
+/-- The identity loop recovers the original bound at the chosen vertex. -/
+theorem iInf_comap_end_le (X : J ⥤ ModuleCat.{u} R) {w : J} (S : Submodule R (X.obj w)) :
+    (⨅ f : w ⟶ w, S.comap (X.map f).hom) ≤ S := by
+  simpa using iInf_le (fun f : w ⟶ w ↦ S.comap (X.map f).hom) (𝟙 w)
 
 /-- The largest subdiagram whose image at `w` lies in `S`. A map factors through
 its inclusion exactly when its image at `w` lies in `S`. -/
@@ -42,11 +57,7 @@ theorem exists_largest_subdiagram (X : J ⥤ ModuleCat.{u} R) (w : J)
         (∃ h : Z ⟶ Y, h ≫ i = g) ↔ LinearMap.range (g.app w).hom ≤ S) := by
   let P (j : J) := ⨅ f : j ⟶ w, S.comap (X.map f).hom
   have stable {j k : J} (a : j ⟶ k) (x : X.obj j) (hx : x ∈ P j) :
-      X.map a x ∈ P k := by
-    refine (Submodule.mem_iInf _).mpr fun f ↦ ?_
-    have h : X.map (a ≫ f) x ∈ S := (Submodule.mem_iInf _).mp hx (a ≫ f)
-    rw [X.map_comp] at h
-    exact h
+      X.map a x ∈ P k := X.iInf_comap_le_comap_iInf S a hx
   let Y : J ⥤ ModuleCat.{u} R :=
     { obj := fun j ↦ ModuleCat.of R (P j)
       map := fun a ↦ ModuleCat.ofHom ((X.map a).hom.restrict (stable a))
@@ -66,10 +77,7 @@ theorem exists_largest_subdiagram (X : J ⥤ ModuleCat.{u} R) (w : J)
   refine ⟨Y, i, NatTrans.mono_of_mono_app i, fun j ↦ (P j).range_subtype, fun Z g ↦ ?_⟩
   constructor
   · rintro ⟨h, rfl⟩ _ ⟨x, rfl⟩
-    have hx : X.map (𝟙 w) (i.app w (h.app w x)) ∈ S :=
-      (Submodule.mem_iInf _).mp (h.app w x).property (𝟙 w)
-    rw [X.map_id] at hx
-    exact hx
+    exact X.iInf_comap_end_le S (h.app w x).property
   · intro hg
     refine ⟨{ app := fun j ↦ ModuleCat.ofHom ((g.app j).hom.codRestrict (P j) fun x ↦
                 g.range_app_le_iInf_comap hg j (LinearMap.mem_range_self _ x))

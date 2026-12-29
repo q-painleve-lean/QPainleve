@@ -54,15 +54,12 @@ theorem iInf_comap_eq_comap_iInf {k : J} (p : j ⟶ k)
     (hp : ∀ f : j ⟶ w, ∃ g : k ⟶ w, X.map f = X.map p ≫ X.map g) :
     (⨅ f : j ⟶ w, S.comap (X.map f).hom) =
       (⨅ g : k ⟶ w, S.comap (X.map g).hom).comap (X.map p).hom := by
+  refine le_antisymm (X.iInf_comap_le_comap_iInf S p) ?_
   rw [Submodule.comap_iInf]
-  apply le_antisymm
-  · refine le_iInf fun g ↦ ?_
-    have h := iInf_le (fun f : j ⟶ w ↦ S.comap (X.map f).hom) (p ≫ g)
-    rwa [X.map_comp, ModuleCat.hom_comp, Submodule.comap_comp] at h
-  · refine le_iInf fun f ↦ ?_
-    obtain ⟨g, hg⟩ := hp f
-    rw [hg, ModuleCat.hom_comp, Submodule.comap_comp]
-    exact iInf_le _ g
+  refine le_iInf fun f ↦ ?_
+  obtain ⟨g, hg⟩ := hp f
+  rw [hg, ModuleCat.hom_comp, Submodule.comap_comp]
+  exact iInf_le _ g
 
 /-- A submodule of the common module occurs as the image of a subdiagram
 if and only if it is invariant under every loop. The largest such subdiagram
@@ -80,7 +77,7 @@ theorem invariant_iff_exists_saturated_subdiagram :
     refine ⟨Y, i, hi, ?_, ?_, hf⟩
     · rw [he]
       apply le_antisymm
-      · simpa using iInf_le (fun f : w ⟶ w ↦ S.comap (X.map f).hom) (𝟙 w)
+      · exact X.iInf_comap_end_le S
       · exact le_iInf fun g ↦ (Module.End.mem_invtSubmodule _).mp (hs g)
     · intro k l p hp
       rw [he, he, X.iInf_comap_eq_comap_iInf S p hp]
