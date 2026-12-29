@@ -6,13 +6,14 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.LineBundle.Ample
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
 import QPainleve.AlgebraicGeometry.LineBundle.NonvanishingLocus
+import TauCeti.AlgebraicGeometry.Modules.Stalk.Pushforward
 
 /-!
-# Nonvanishing covers from bases of sections
+# Global generation and nonvanishing sections
 
 A basis of global sections of a globally generated line bundle gives a nonvanishing cover.
+Global sections also detect maps from closed pushforwards and lift nonvanishing at image points.
 -/
 
 public section
@@ -59,5 +60,46 @@ theorem IsGloballyGenerated.iSup_nonvanishingLocus_basis_eq_top
   exact Finset.sum_eq_zero fun i _ ↦ by
     rw [base_smul_globalSections, map_smulₛₗ, hzero, smul_zero]
     rfl
+
+open _root_.AlgebraicGeometry.Scheme.Modules
+
+/-- A map out of the closed pushforward of a globally generated line bundle
+vanishes if it kills all global sections. -/
+theorem IsGloballyGenerated.eq_zero_of_pushforward_top {X Y : Scheme.{u}}
+    {M : InvertibleSheaf Y} (hM : M.IsGloballyGenerated) (i : Y ⟶ X) [IsClosedImmersion i]
+    {N : Y.Modules}
+    (f : (pushforward i).obj M.obj ⟶ (pushforward i).obj N)
+    (hf : ∀ s, f.app ⊤ s = 0) : f = 0 := by
+  let g := (pushforward i).preimage f
+  have hg : (pushforward i).map g = f := (pushforward i).map_preimage f
+  rw [← hg] at hf ⊢
+  have he : g = 0 := by
+    apply hM.hom_ext
+    intro s
+    rw [Scheme.Modules.Hom.zero_app]
+    simp only [pushforward_map_app, Scheme.Hom.preimage_top] at hf
+    exact hf s
+  rw [he, Functor.map_zero]
+
+/-- Surjectivity onto sections of a globally generated line bundle supplies
+a nonvanishing section at every point of the image. -/
+theorem IsGloballyGenerated.exists_nonvanishing_of_surjective_app {X Y : Scheme.{u}}
+    {N : InvertibleSheaf Y} (hN : N.IsGloballyGenerated) (i : Y ⟶ X) {M : InvertibleSheaf X}
+    (φ : M.obj ⟶ (pushforward i).obj N.obj) (hφ : Function.Surjective (φ.app ⊤)) (y : Y) :
+    ∃ s : Γ(M.obj, ⊤), i y ∈ M.obj.nonvanishingLocus s := by
+  obtain ⟨t, ht⟩ := InvertibleSheaf.isGloballyGenerated_iff.mp hN y
+  obtain ⟨s, hs⟩ := hφ t
+  refine ⟨s, ?_⟩
+  let ψ := ((pullbackPushforwardAdjunction i).homEquiv M.obj N.obj).symm φ
+  have he : ψ.app ⊤ (i.pullbackSectionsLE M.obj ⊤ ⊤ le_top s) = t := by
+    have hu := pullbackPushforwardAdjunction_homEquiv_symm_app_pullbackSectionsLE i φ ⊤ ⊤ le_top s
+    rw [hs] at hu
+    simpa [ψ] using! hu
+  change y ∈ i ⁻¹ᵁ M.obj.nonvanishingLocus s
+  rw [← i.nonvanishingLocus_pullbackSectionsLE_top,
+    mem_nonvanishingLocus_iff_pullbackSectionsLE_ne_zero _ (show y ∈ (⊤ : Y.Opens) from True.intro)]
+  rw [← he, mem_nonvanishingLocus_iff_pullbackSectionsLE_ne_zero _
+    (show y ∈ (⊤ : Y.Opens) from True.intro), ← Scheme.Hom.pullbackSectionsLE_naturality] at ht
+  exact fun hz ↦ ht (by rw [hz, map_zero])
 
 end TauCeti.AlgebraicGeometry.InvertibleSheaf

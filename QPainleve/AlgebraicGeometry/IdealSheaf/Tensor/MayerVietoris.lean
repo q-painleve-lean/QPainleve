@@ -193,12 +193,13 @@ theorem surjective_tensorRestrictionMap_inf_le_left
 
 omit [X.Over (Spec (.of k))] in
 /-- Dimensions of sections add on a union after subtracting the dimension on the
-intersection, provided the restriction from the first piece is onto. -/
+intersection, provided differences of restrictions cover the intersection. -/
 theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_inf_add
     {K : Type u} [Field K] [X.Over (Spec (.of K))]
     [FiniteDimensional K (Cohomology (E ⊗ A) 0)]
     [FiniteDimensional K (Cohomology (E ⊗ B) 0)]
-    (h : Function.Surjective (tensorRestrictionMap K E (le_sup_left : I ≤ I ⊔ J))) :
+    (h : Function.Surjective ((tensorRestrictionMap K E (le_sup_left : I ≤ I ⊔ J)).coprod
+      (-tensorRestrictionMap K E (le_sup_right : J ≤ I ⊔ J)))) :
     Module.finrank K (Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0) +
       Module.finrank K (Cohomology (E ⊗ (I ⊔ J).pushforwardSubscheme) 0) =
       Module.finrank K (Cohomology (E ⊗ A) 0) +
@@ -219,14 +220,7 @@ theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_inf_add
     · rintro ⟨z, hz⟩
       rw [← show _ = x from congrArg Prod.fst hz, ← show _ = y from congrArg Prod.snd hz]
       exact tensorRestrictionMap_inf_sup (k := K) z
-  have hs : Function.Surjective g := by
-    intro z
-    obtain ⟨x, rfl⟩ := h z
-    exact ⟨(x, 0), by simp [g]⟩
-  have hr := g.finrank_range_add_finrank_ker
-  rw [he.linearMap_ker_eq, LinearMap.finrank_range_of_inj hi, LinearMap.range_eq_top.mpr hs,
-    finrank_top, Module.finrank_prod, add_comm] at hr
-  exact hr
+  simpa only [Module.finrank_prod] using (he.finrank_eq_add hi h).symm
 
 /-- Attaching a piece whose sections are uniquely determined by arbitrary values on the
 intersection does not change the module of sections. -/
@@ -248,10 +242,21 @@ theorem surjective_tensorRestrictionMap_inf_le_right
   obtain ⟨z, -, hz⟩ := exists_tensorRestrictionMap_eq x y hx
   exact ⟨z, hz⟩
 
-/-- The first cohomology on the union vanishes if it does on both pieces and sections
-from the second piece cover the intersection. -/
+/-- Unique extension from the second piece when sections on the first piece
+are determined bijectively by their restriction to the intersection. -/
+theorem bijective_tensorRestrictionMap_inf_le_right
+    (h : Bijective (res (le_sup_left : I ≤ I ⊔ J))) :
+    Bijective (res (inf_le_right : I ⊓ J ≤ J)) := by
+  refine ⟨?_, surjective_tensorRestrictionMap_inf_le_right h.2⟩
+  intro x y he
+  refine tensorRestrictionMap_ext (k := k) (h.1 ?_) he
+  rw [tensorRestrictionMap_inf_sup, tensorRestrictionMap_inf_sup, he]
+
+/-- First cohomology vanishes on the union if it does on both pieces and
+differences of restrictions cover the intersection. -/
 theorem subsingleton_cohomology_one_tensor_pushforwardSubscheme_inf
-    (h : Function.Surjective (res (le_sup_right : J ≤ I ⊔ J)))
+    (h : Function.Surjective ((res (le_sup_left : I ≤ I ⊔ J)).coprod
+      (-res (le_sup_right : J ≤ I ⊔ J))))
     (h₁ : Subsingleton (Cohomology (E ⊗ A) 1))
     (h₂ : Subsingleton (Cohomology (E ⊗ B) 1)) :
     Subsingleton (Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 1) := by
@@ -267,11 +272,13 @@ theorem subsingleton_cohomology_one_tensor_pushforwardSubscheme_inf
     · exact h₂.elim _ _
   obtain ⟨z, rfl⟩ := (he x).mp hx
   apply (exact_cohomologyMapBaseLinear_cohomologyδBaseLinear k X hs 0 z).mpr
-  obtain ⟨y, hy⟩ := h z
-  refine ⟨cohomologyMapBaseLinear k X ((T).map (biprod.inr : B ⟶ A ⊞ B)) 0 y, ?_⟩
-  change cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).g) 0 _ = z
-  erw [map_comp_apply, mayerVietoris_g, biprod.inr_desc]
-  exact hy
+  obtain ⟨⟨x, y⟩, rfl⟩ := h z
+  refine ⟨cohomologyMapBaseLinear k X ((T).map (biprod.inl : A ⟶ A ⊞ B)) 0 x -
+    cohomologyMapBaseLinear k X ((T).map biprod.inr) 0 y, ?_⟩
+  change cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).g) 0 _ = _
+  erw [map_sub, map_comp_apply, map_comp_apply, mayerVietoris_g, biprod.inl_desc,
+    biprod.inr_desc, LinearMap.coprod_apply, LinearMap.neg_apply, sub_eq_add_neg]
+  rfl
 
 end
 

@@ -10,6 +10,8 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Coho
 
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.TwistingSheaf.Basic
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.GlobalGeneration
+import TauCeti.LinearAlgebra.Dimension.Submodule
+import TauCeti.LinearAlgebra.Prod
 
 /-!
 # Sections on trees of projective lines
@@ -81,12 +83,13 @@ theorem subsingleton_cohomology_one (h : HasNonnegativeTreeDegree k L I d) :
   | @line I d f _ hd =>
     exact subsingleton_cohomology_one_tensor_pushforwardSubscheme_of_projectiveLine L f
       (by rw [hd]; omega)
-  | union _ hJ hi hj =>
+  | @union I J _ _ _ hI _ hi hj =>
     have : PreservesLimits (tensorLeft L.obj) :=
       SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
     exact subsingleton_cohomology_one_tensor_pushforwardSubscheme_inf
-      (surjective_tensorRestrictionMap_of_isGloballyGenerated
-        (k := k) le_sup_right hJ.isGloballyGenerated) hi hj
+      (LinearMap.surjective_coprod_of_surjective_left _
+        (surjective_tensorRestrictionMap_of_isGloballyGenerated
+          (k := k) (le_sup_left : I ≤ I ⊔ J) hI.isGloballyGenerated)) hi hj
 
 /-- The number of independent sections on the tree is one plus the total degree. Each
 joining point removes exactly one degree of freedom. -/
@@ -103,8 +106,9 @@ theorem finrank_cohomology_zero (h : HasNonnegativeTreeDegree k L I d) :
     have : PreservesLimits (tensorLeft L.obj) :=
       SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
     have hr := finrank_cohomology_zero_tensor_pushforwardSubscheme_inf_add
-      (surjective_tensorRestrictionMap_of_isGloballyGenerated
-        (k := k) (le_sup_left : I ≤ I ⊔ J) hI.isGloballyGenerated)
+      (LinearMap.surjective_coprod_of_surjective_left _
+        (surjective_tensorRestrictionMap_of_isGloballyGenerated
+          (k := k) (le_sup_left : I ≤ I ⊔ J) hI.isGloballyGenerated))
     rw [finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso k L (I ⊔ J), hi, hj] at hr
     omega
 
@@ -116,10 +120,8 @@ theorem finrank_ker_tensorRestrictionMap (h : HasNonnegativeTreeDegree k L I d)
   have := Module.finite_of_finrank_eq_succ h.finrank_cohomology_zero
   have hs := surjective_tensorRestrictionMap_of_isGloballyGenerated
     (k := k) hp h.isGloballyGenerated
-  have hr := (tensorRestrictionMap k L.obj hp).finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr hs, finrank_top,
-    finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso, h.finrank_cohomology_zero] at hr
-  omega
+  rw [LinearMap.finrank_ker_eq_sub_of_surjective _ hs, h.finrank_cohomology_zero,
+    finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso, Nat.add_sub_cancel]
 
 /-- On a degree-zero tree the value at any rational point determines a unique section. -/
 theorem bijective_tensorRestrictionMap_of_zero (h : HasNonnegativeTreeDegree k L I 0)
@@ -131,7 +133,7 @@ theorem bijective_tensorRestrictionMap_of_zero (h : HasNonnegativeTreeDegree k L
   have := Module.finite_of_finrank_eq_succ (n := 0) hr
   have hs := surjective_tensorRestrictionMap_of_isGloballyGenerated
     (k := k) hp h.isGloballyGenerated
-  exact ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank (hd.trans hr.symm)).mpr hs, hs⟩
+  exact OrzechProperty.bijective_of_surjective_of_finrank_le _ hs (hd.trans hr.symm).le
 
 /-- Attaching a tree at one point gives unique extension of arbitrary sections exactly
 when the attached tree has total degree zero. No condition on the original subscheme or
