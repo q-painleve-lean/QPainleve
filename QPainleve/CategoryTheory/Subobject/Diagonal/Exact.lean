@@ -5,9 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Basic
 
-/-! # Intersections under a right exact functor
+/-! # Intersections as kernels and their images under a right exact functor
 
 A right exact functor need not preserve kernels. If the simultaneous quotient map
 is epic, the image of the mapped kernel inclusion is nevertheless the full intersection
@@ -35,6 +36,36 @@ variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
     kernelSubobject (quotientDiagonal U) = ⨅ i, U i := by
   rw [quotientDiagonal_def]
   exact (isGLB_kernelSubobject_piLift_of_isNormalMonoCategory U).unique isGLB_iInf
+
+namespace Subobject
+
+variable {A : C} {S : I → Subobject M} [HasProduct fun i ↦ cokernel (S i).arrow]
+    {a : A ⟶ M} [Mono a] {z : a ≫ quotientDiagonal S = 0}
+
+/-- An exact pair ending in the simultaneous quotient presents the
+intersection when its first arrow is monic. -/
+theorem iInf_eq_mk_of_exact_quotientDiagonal
+    (h : (ShortComplex.mk a (quotientDiagonal S) z).Exact) :
+    (⨅ i, S i) = Subobject.mk a := by
+  rw [ShortComplex.exact_iff_image_eq_kernel] at h
+  change imageSubobject a = kernelSubobject (quotientDiagonal S) at h
+  rw [imageSubobject_mono, kernelSubobject_quotientDiagonal] at h
+  exact h.symm
+
+/-- A monic first arrow in an exact pair ending in the simultaneous quotient
+identifies its source with the intersection. -/
+def iInfIsoOfExactQuotientDiagonal
+    (h : (ShortComplex.mk a (quotientDiagonal S) z).Exact) :
+    A ≅ Subobject.underlying.obj (⨅ i, S i) :=
+  Subobject.isoOfMkEq _ _ (iInf_eq_mk_of_exact_quotientDiagonal h).symm
+
+@[reassoc (attr := simp)]
+theorem iInfIsoOfExactQuotientDiagonal_hom_arrow
+    (h : (ShortComplex.mk a (quotientDiagonal S) z).Exact) :
+    (iInfIsoOfExactQuotientDiagonal h).hom ≫ (⨅ i, S i).arrow = a := by
+  simp [iInfIsoOfExactQuotientDiagonal]
+
+end Subobject
 
 namespace Functor
 

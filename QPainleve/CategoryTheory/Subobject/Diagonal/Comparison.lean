@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 
 /-!
@@ -48,10 +47,6 @@ private theorem comparison_component (i : I) :
     · simp [hr, comp_sub]
   rw [← F.map_comp, he, F.map_sub, F.map_comp, F.map_comp, Category.assoc]
 
-private noncomputable def mappedFan (N : I → C) [HasBiproduct N] :
-    IsLimit (Fan.mk (F.obj (⨁ N)) (fun i ↦ F.map (biproduct.π N i))) :=
-  isLimitFanMkObjOfIsLimit F N _ (biproduct.isLimit N)
-
 include hl hr in
 private theorem comp_comparison_eq_zero_iff {A : D} (a : A ⟶ F.obj ((⨁ M) ⊞ W)) :
     a ≫ F.map Δ = 0 ↔ ∀ i, (a ≫ (q i)) ≫ F.map (ρ i) = a ≫ p := by
@@ -60,7 +55,8 @@ private theorem comp_comparison_eq_zero_iff {A : D} (a : A ⟶ F.obj ((⨁ M) �
     rw [← sub_eq_zero, Category.assoc, ← comp_sub, ← F.comparison_component hl hr,
       ← Category.assoc, h, zero_comp]
   · intro h
-    refine Fan.IsLimit.hom_ext (F.mappedFan (fun _ : I ↦ W)) _ _ ?_
+    refine Fan.IsLimit.hom_ext
+      (isLimitFanMkObjOfIsLimit F _ _ (biproduct.isLimit (fun _ : I ↦ W))) _ _ ?_
     intro i
     change (_ ≫ F.map Δ) ≫ F.map (biproduct.π _ i) = 0 ≫ _
     rw [Category.assoc, F.comparison_component hl hr, comp_sub, ← Category.assoc, h, sub_self,
@@ -74,10 +70,10 @@ of the individual quotients. -/
 theorem epi_quotientDiagonal_of_comparison [Epi (F.map Δ)] :
     Epi (Subobject.quotientDiagonal (U)) := by
   let : HasFiniteBiproducts D := Abelian.hasFiniteBiproducts
-  let e := (F.mappedFan (fun _ : I ↦ W)).conePointUniqueUpToIso
-    (productIsProduct (fun _ : I ↦ F.obj W))
+  let t := isLimitFanMkObjOfIsLimit F _ _ (biproduct.isLimit (fun _ : I ↦ W))
+  let e := t.conePointUniqueUpToIso (productIsProduct (fun _ : I ↦ F.obj W))
   have heπ (i : I) : e.hom ≫ Pi.π _ i = F.map (biproduct.π _ i) :=
-    IsLimit.conePointUniqueUpToIso_hom_comp (F.mappedFan (fun _ : I ↦ W))
+    IsLimit.conePointUniqueUpToIso_hom_comp t
       (productIsProduct (fun _ : I ↦ F.obj W)) ⟨i⟩
   have hz (i : I) : F.map (ρ i) ≫ cokernel.π ((U) i).arrow = 0 := by
     rw [← imageSubobject_arrow_comp (F.map (ρ i)), Category.assoc, cokernel.condition, comp_zero]
@@ -98,18 +94,15 @@ theorem epi_quotientDiagonal_of_comparison [Epi (F.map Δ)] :
 variable [∀ i, Mono (F.map (ρ i))] {w : F.map α ≫ F.map Δ = 0}
     (hs : (ShortComplex.mk (F.map α) (F.map Δ) w).ShortExact)
 
-private noncomputable def mappedPair :
-    IsLimit (BinaryFan.mk (F.map (biprod.fst : (⨁ M) ⊞ W ⟶ ⨁ M)) p) :=
-  mapIsLimitOfPreservesOfIsLimit F _ _ (BinaryBiproduct.isLimit _ _)
-
 include hl hr hs in
 private theorem mono_section_projection : Mono (F.map α ≫ p) := by
   have : Mono (F.map α) := hs.mono_f
   constructor
   intro A a b h
   apply (cancel_mono (F.map α)).mp
-  refine BinaryFan.IsLimit.hom_ext (F.mappedPair (M := M) (W := W)) ?_ ?_
-  · refine Fan.IsLimit.hom_ext (F.mappedFan M) _ _ ?_
+  refine BinaryFan.IsLimit.hom_ext
+    (mapIsLimitOfPreservesOfIsLimit F _ _ (BinaryBiproduct.isLimit (⨁ M) W)) ?_ ?_
+  · refine Fan.IsLimit.hom_ext (isLimitFanMkObjOfIsLimit F _ _ (biproduct.isLimit M)) _ _ ?_
     intro i
     apply (cancel_mono (F.map (ρ i))).mp
     have hc := (F.comp_comparison_eq_zero_iff hl hr _).mp w i
@@ -147,58 +140,19 @@ theorem shortExact_quotientDiagonal_of_comparison :
   have hg (i : I) : g i ≫ F.map (ρ i) = k := by
     unfold g
     rw [Category.assoc, Subobject.isoOfEqMk_hom, Subobject.ofLEMk_comp, Abelian.monoLift_comp]
-  let l := Fan.IsLimit.lift (F.mappedFan M) g
-  obtain ⟨a, ha₁, ha₂⟩ := BinaryFan.IsLimit.lift' (F.mappedPair (M := M) (W := W)) l k
+  let t := isLimitFanMkObjOfIsLimit F _ _ (biproduct.isLimit M)
+  let l := Fan.IsLimit.lift t g
+  obtain ⟨a, ha₁, ha₂⟩ := BinaryFan.IsLimit.lift'
+    (mapIsLimitOfPreservesOfIsLimit F _ _ (BinaryBiproduct.isLimit (⨁ M) W)) l k
   change a ≫ F.map biprod.fst = l at ha₁
   change a ≫ p = k at ha₂
   have haz : a ≫ F.map Δ = 0 := by
     rw [F.comp_comparison_eq_zero_iff hl hr]
     intro i
-    have hli : l ≫ F.map (biproduct.π M i) = g i := Fan.IsLimit.fac (F.mappedFan M) g i
+    have hli : l ≫ F.map (biproduct.π M i) = g i := Fan.IsLimit.fac t g i
     rw [← Category.assoc, ha₁, hli, hg, ha₂]
   have : Mono (F.map α) := hs.mono_f
   refine ⟨hs.exact.lift a haz, ?_⟩
   rw [← Category.assoc, hs.exact.lift_f, ha₂]
 
 end CategoryTheory.Functor
-
-namespace CategoryTheory.Subobject
-
-universe w
-
-variable {D : Type*} [Category* D] [Abelian D]
-    [LocallySmall.{w} D] [WellPowered.{w} D] [HasWidePullbacks.{w} D] [HasCoproducts.{w} D]
-    {I : Type*} {A W : D} {S : I → Subobject W} [HasProduct fun i ↦ cokernel (S i).arrow]
-    {a : A ⟶ W} [Mono a] {z : a ≫ quotientDiagonal S = 0}
-
-/-- An exact pair ending in the simultaneous quotient presents the
-intersection when its first arrow is monic. -/
-theorem iInf_eq_mk_of_exact_quotientDiagonal
-    (h : (ShortComplex.mk a (quotientDiagonal S) z).Exact) :
-    (⨅ i, S i) = Subobject.mk a := by
-  rw [ShortComplex.exact_iff_image_eq_kernel] at h
-  change imageSubobject a = kernelSubobject (quotientDiagonal S) at h
-  rw [imageSubobject_mono, kernelSubobject_quotientDiagonal] at h
-  exact h.symm
-
-section
-
-variable {B : D} {b : B ⟶ W}
-
-/-- The identification of the first term of a short exact simultaneous
-quotient sequence with the intersection of the subobjects. -/
-noncomputable def iInfIsoOfShortExactQuotientDiagonal (hs :
-    ∃ h, (ShortComplex.mk b (quotientDiagonal S) h).ShortExact) :
-    B ≅ Subobject.underlying.obj (⨅ i, S i) :=
-  have : Mono b := hs.choose_spec.mono_f
-  Subobject.isoOfMkEq _ _ (iInf_eq_mk_of_exact_quotientDiagonal hs.choose_spec.exact).symm
-
-@[reassoc (attr := simp)]
-theorem iInfIsoOfShortExactQuotientDiagonal_hom_arrow
-    (hs : ∃ h, (ShortComplex.mk b (quotientDiagonal S) h).ShortExact) :
-    (iInfIsoOfShortExactQuotientDiagonal hs).hom ≫ (⨅ i, S i).arrow = b := by
-  simp [iInfIsoOfShortExactQuotientDiagonal]
-
-end
-
-end CategoryTheory.Subobject

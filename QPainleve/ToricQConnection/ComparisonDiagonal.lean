@@ -71,14 +71,15 @@ theorem shortExact_quotientDiagonal_of_layers :
 /-- Global sections as the intersection of the initial vertices. -/
 noncomputable def sectionsIsoIntersection :
     (H).obj Γ ≅ Subobject.underlying.obj (⨅ i, (U) i) :=
-  Subobject.iInfIsoOfShortExactQuotientDiagonal.{v}
-    (shortExact_quotientDiagonal_of_layers hc e hT hl hr hΓ ht)
+  have hs := (shortExact_quotientDiagonal_of_layers hc e hT hl hr hΓ ht).choose_spec
+  have := hs.mono_f
+  Subobject.iInfIsoOfExactQuotientDiagonal.{v} hs.exact
 
 @[reassoc (attr := simp)]
 theorem sectionsIsoIntersection_hom_arrow :
     (sectionsIsoIntersection hc e hT hl hr hΓ ht).hom ≫ (⨅ i, (U) i).arrow =
-      (H).map (α ≫ biprod.snd) :=
-  Subobject.iInfIsoOfShortExactQuotientDiagonal_hom_arrow.{v} _
+      (H).map (α ≫ biprod.snd) := by
+  simp [sectionsIsoIntersection]
 
 variable {S : Type t} [CommRing S] (f : R →+* S)
 
@@ -96,7 +97,7 @@ theorem shortExact_quotientDiagonal_extendScalars_of_layers :
     (flatInDegree R d).prop_of_isLimit_fan (biproduct.isLimit _) (fun _ ↦ hw)
   have ha := flatInDegree.isPure_homology hT hy (hΓ.isZero_homology _ (by lia))
   have hm (i : ι) : Mono (((H) ⋙ B).map (ρ i)) :=
-    ModuleCat.mono_extendScalars_of_isPure f (hv i 0).2.1
+    f.mono_extendScalars_of_isPure (hv i 0).2.1
   refine ((H) ⋙ B).shortExact_quotientDiagonal_of_comparison hl hr
     (w := by rw [← Functor.map_comp, show α ≫ Δ = 0 from comp_distTriang_mor_zero₁₂ _ hT,
       Functor.map_zero]) ?_
@@ -106,13 +107,14 @@ theorem shortExact_quotientDiagonal_extendScalars_of_layers :
 the intersection recomputed inside the new ambient module. -/
 noncomputable def extendScalarsSectionsIsoIntersection :
     (B).obj ((H).obj Γ) ≅ Subobject.underlying.obj (⨅ i, (V) i) :=
-  Subobject.iInfIsoOfShortExactQuotientDiagonal.{max v t}
-    (shortExact_quotientDiagonal_extendScalars_of_layers hc e hT hl hr hΓ ht f)
+  have hs := (shortExact_quotientDiagonal_extendScalars_of_layers hc e hT hl hr hΓ ht f).choose_spec
+  have := hs.mono_f
+  Subobject.iInfIsoOfExactQuotientDiagonal.{max v t} hs.exact
 
 @[reassoc (attr := simp)]
 theorem extendScalarsSectionsIsoIntersection_hom_arrow :
     (extendScalarsSectionsIsoIntersection hc e hT hl hr hΓ ht f).hom ≫ (⨅ i, (V) i).arrow =
-      (B).map ((H).map (α ≫ biprod.snd)) :=
-  Subobject.iInfIsoOfShortExactQuotientDiagonal_hom_arrow.{max v t} _
+      (B).map ((H).map (α ≫ biprod.snd)) := by
+  simp [extendScalarsSectionsIsoIntersection]
 
 end QPainleve.ToricQConnection

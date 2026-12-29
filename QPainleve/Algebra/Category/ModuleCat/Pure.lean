@@ -19,7 +19,7 @@ universe u v t
 variable {R : Type u} [CommRing R] {S : Type t} [CommRing S]
 
 /-- A pure linear map gives a monomorphism after arbitrary scalar extension. -/
-theorem ModuleCat.mono_extendScalars_of_isPure (f : R →+* S)
+theorem RingHom.mono_extendScalars_of_isPure (f : R →+* S)
     {X Y : ModuleCat.{v} R} {g : X ⟶ Y} (hg : g.hom.IsPure) :
     Mono ((ModuleCat.extendScalars f).map g) := by
   let _ := f.toAlgebra
@@ -31,7 +31,7 @@ theorem CategoryTheory.ShortComplex.ShortExact.extendScalars_of_isPure
     {T : ShortComplex (ModuleCat.{v} R)} (h : T.ShortExact) (f : R →+* S)
     (hp : T.f.hom.IsPure) : (T.map (ModuleCat.extendScalars f)).ShortExact := by
   let _ := f.toAlgebra
-  refine ShortComplex.ShortExact.mk' ?_ (ModuleCat.mono_extendScalars_of_isPure f hp) ?_
+  refine ShortComplex.ShortExact.mk' ?_ (f.mono_extendScalars_of_isPure hp) ?_
   · rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
     exact lTensor_exact S
       ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact T).mp h.exact)
