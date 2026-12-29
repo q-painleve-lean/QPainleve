@@ -32,7 +32,7 @@ theorem isFinite_annihilator_pullback_comp_of_iso_pushforward
   have K := IsPullback.of_hasPullback i p
   have : IsFinite (j ≫ q) :=
     MorphismProperty.of_isPullback (P := @IsFinite) (K.paste_vert H) inferInstance
-  obtain ⟨a⟩ := M.nonempty_iso_pushforward_of_isPullback_of_isClosedImmersion K e
+  let a := M.pullbackIsoPushforwardOfIsClosedImmersion K e
   obtain ⟨l, hl, he⟩ := ((pullback p).obj M).exists_isClosedImmersion_annihilator hP j a
   rw [← he, Category.assoc]
   infer_instance

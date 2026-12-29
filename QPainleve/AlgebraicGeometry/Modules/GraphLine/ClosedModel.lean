@@ -53,7 +53,7 @@ theorem graphLineProperty_pullback_iff_of_iso_pushforward
     MorphismProperty.of_isPullback (P := @IsAffineHom) (K.paste_vert H) inferInstance
   have := M.of.isQuasicoherent_of_iso_pushforward e
   have := isIso_pushforwardBaseChange_app_of_iso_pushforward H i e
-  obtain ⟨a⟩ := M.of.nonempty_iso_pushforward_of_isPullback_of_isClosedImmersion K e
+  let a := M.of.pullbackIsoPushforwardOfIsClosedImmersion K e
   refine (q.graphLineProperty_iff_of_iso_pushforward _ j a).trans ?_
   exact (SheafOfModules.isInvertible T).prop_iff_of_iso
     (asIso ((pushforwardBaseChange H.toCommSq).app M.of)).symm
