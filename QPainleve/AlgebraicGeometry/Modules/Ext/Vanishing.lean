@@ -102,7 +102,9 @@ theorem Hom.comp_mk₀_eq_zero_iff_mem_support_imageIdealSheaf
       comp_mk₀_eq_zero_of_not_isIso_linearStalkFunctor_map hx e (unitStalkLinearEquiv x) s h a) h)
     infer_instance
   · intro h he
+    have := Module.Finite.equiv (unitStalkLinearEquiv x)
+    let i := e.symm.trans (unitStalkLinearEquiv x)
     exact not_isIso_linearStalkFunctor_map_of_comp_mk₀_eq_zero hx s ha he
-      (s.isIso_linearStalkFunctor_map_of_epi e (unitStalkLinearEquiv x))
+      (s.isIso_linearStalkFunctor_map_of_epi i.toLinearMap i.injective)
 
 end AlgebraicGeometry.Scheme.Modules

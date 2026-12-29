@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Image.Basic
+import TauCeti.Algebra.Module.Equiv.SpanSingleton
 
 /-! # The support of an image ideal via the map on stalks -/
 
@@ -53,20 +54,17 @@ theorem mem_support_imageIdealSheaf_iff_residue_eq_zero [M.IsQuasicoherent]
       IsLocalRing.residue (X.presheaf.stalk x)
         ((unitStalkLinearEquiv x).symm (s.stalkₗ x (e 1))) = 0 := by
   let := stalkModule (SheafOfModules.unit X.ringCatSheaf : X.Modules) x
-  let f := (unitStalkLinearEquiv x).symm.toLinearMap.comp ((s.stalkₗ x).comp e.toLinearMap)
+  let R := X.presheaf.stalk x
+  let φ := (unitStalkLinearEquiv x).symm.toLinearMap.comp (s.stalkₗ x)
   rw [← not_iff_not, ← s.epi_linearStalkFunctor_map_iff_notMem_support_imageIdealSheaf,
     ModuleCat.epi_iff_surjective, ← ne_eq, residue_ne_zero_iff_isUnit]
-  change Function.Surjective ((linearStalkFunctor x).map s).hom ↔ IsUnit (f 1)
+  change Function.Surjective ((linearStalkFunctor x).map s).hom ↔ IsUnit (φ (e 1))
   rw [linearStalkFunctor_map_hom]
-  have hs : Function.Surjective f ↔ Function.Surjective (s.stalkₗ x) := by
-    change Function.Surjective ((unitStalkLinearEquiv x).symm ∘ s.stalkₗ x ∘ e) ↔ _
-    erw [EquivLike.comp_surjective, EquivLike.surjective_comp]
-  erw [← hs]
-  have he : f = LinearMap.toSpanSingleton _ _ (f 1) := by
-    apply LinearMap.ext_ring
-    simp
-  rw [← LinearMap.range_eq_top, he, LinearMap.range_toSpanSingleton, Ideal.span_singleton_eq_top]
-  simp
+  refine (EquivLike.comp_surjective (s.stalkₗ x) (unitStalkLinearEquiv x).symm).symm.trans ?_
+  change Function.Surjective φ ↔ _
+  rw [← e.span_singleton_eq_top_iff_surjective φ]
+  exact ((e.symm.arrowCongr (LinearEquiv.refl R R)).trans
+    (LinearMap.ringLmapEquivSelf R R R)).span_singleton_eq_top_iff_isUnit
 
 end Modules.Hom
 

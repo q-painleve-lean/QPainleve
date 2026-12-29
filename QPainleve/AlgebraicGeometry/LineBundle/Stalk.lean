@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
 
-/-! # Isomorphisms between free stalks of rank one -/
+/-! # Isomorphisms from surjections onto finite stalks -/
 
 public section
 
@@ -23,18 +23,19 @@ variable {X : Scheme.{u}}
 
 namespace Modules.Hom
 
-/-- A surjection between free stalks of rank one is an isomorphism. -/
+/-- A surjection onto a finite stalk is an isomorphism if the source stalk also embeds
+into the target stalk. -/
 theorem isIso_linearStalkFunctor_map_of_epi
     {M N : X.Modules} (φ : M ⟶ N) {x : X}
-    (eM : X.presheaf.stalk x ≃ₗ[X.presheaf.stalk x] M.presheaf.stalk x)
-    (eN : X.presheaf.stalk x ≃ₗ[X.presheaf.stalk x] N.presheaf.stalk x)
+    [Module.Finite (X.presheaf.stalk x) (N.presheaf.stalk x)]
+    (i : M.presheaf.stalk x →ₗ[X.presheaf.stalk x] N.presheaf.stalk x)
+    (hi : Function.Injective i)
     [Epi ((linearStalkFunctor x).map φ)] :
     IsIso ((linearStalkFunctor x).map φ) := by
-  have := Module.Finite.equiv eN
   apply (ConcreteCategory.isIso_iff_bijective _).mpr
   exact OrzechProperty.bijective_of_surjective_of_injective
-    (eM.symm.trans eN).toLinearMap ((linearStalkFunctor x).map φ).hom
-    (eM.symm.trans eN).injective ((ModuleCat.epi_iff_surjective _).mp inferInstance)
+    i ((linearStalkFunctor x).map φ).hom
+    hi ((ModuleCat.epi_iff_surjective _).mp inferInstance)
 
 end Modules.Hom
 
