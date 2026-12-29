@@ -64,15 +64,29 @@ theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso
 variable {k L}
 
 omit [X.Over S] in
+private def tensorLineIso (I : X.IdealSheafData) (L : InvertibleSheaf X) :
+    L.obj ⊗ I.pushforwardSubscheme ≅
+      (pushforward I.subschemeι).obj ((InvertibleSheaf.pullback I.subschemeι).obj L).obj := by
+  have e := I.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
+  rw [InvertibleSheaf.pullback_toFiniteLocallyFree_obj_obj] at e
+  exact e
+
+omit [X.Over S] in
 private def restrictionIsoPushforwardInclusion (h : I ≤ J) (L : InvertibleSheaf X) :
     L.obj ⊗ J.pushforwardSubscheme ≅ (pushforward I.subschemeι).obj
       ((pushforward (inclusion h)).obj ((InvertibleSheaf.pullback J.subschemeι).obj L).obj) := by
   let N := (InvertibleSheaf.pullback J.subschemeι).obj L
-  have e := J.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
-  rw [InvertibleSheaf.pullback_toFiniteLocallyFree_obj_obj] at e
-  exact e ≪≫
+  exact tensorLineIso J L ≪≫
     ((pushforwardCongr (inclusion_subschemeι h)).app N.obj).symm ≪≫
     ((pushforwardComp (inclusion h) I.subschemeι).app N.obj).symm
+
+omit [X.Over S] in
+private def pushforwardLineRestriction (h : I ≤ J) (L : InvertibleSheaf X) :
+    (pushforward I.subschemeι).obj ((InvertibleSheaf.pullback I.subschemeι).obj L).obj ⟶
+      (pushforward I.subschemeι).obj
+        ((pushforward (inclusion h)).obj ((InvertibleSheaf.pullback J.subschemeι).obj L).obj) :=
+  (tensorLineIso I L).inv ≫ (tensorLeft L.obj).map (pushforwardSubschemeMap h) ≫
+    (restrictionIsoPushforwardInclusion h L).hom
 
 /-- Restriction to a rational closed point is surjective when the line bundle is globally
 generated on the source subscheme. The ambient scheme need not be proper or reduced. -/
@@ -90,18 +104,17 @@ theorem surjective_tensorRestrictionMap_of_isGloballyGenerated
     rw [tensorRestrictionMap_def] at he
     rw [he, LinearMap.zero_apply, map_zero, cohomologyZeroBaseLinearEquiv_apply] at hz
     exact hz.symm
-  have e := I.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
-  rw [InvertibleSheaf.pullback_toFiniteLocallyFree_obj_obj] at e
   let N := (InvertibleSheaf.pullback P.subschemeι).obj L
-  let e' := restrictionIsoPushforwardInclusion h L
-  have hg : e.inv ≫ f ≫ e'.hom = 0 := by
+  have hg : pushforwardLineRestriction h L = 0 := by
     apply hL.eq_zero_of_pushforward_top I.subschemeι (N := (pushforward (inclusion h)).obj N.obj)
     intro s
+    unfold pushforwardLineRestriction
     rw [Modules.Hom.comp_app, Modules.Hom.comp_app, ConcreteCategory.comp_apply,
       ConcreteCategory.comp_apply, hf, map_zero]
   have hzero : f = 0 := by
-    apply (cancel_mono e'.hom).mp
-    apply (cancel_epi e.inv).mp
+    apply (cancel_mono (restrictionIsoPushforwardInclusion h L).hom).mp
+    apply (cancel_epi (tensorLineIso I L).inv).mp
+    unfold pushforwardLineRestriction at hg
     rw [hg, zero_comp, comp_zero]
   have hsub : Subsingleton (Cohomology (L.obj ⊗ P.pushforwardSubscheme) 0) :=
     subsingleton_cohomology_of_isZero (IsZero.of_epi_eq_zero f hzero) 0
@@ -117,18 +130,18 @@ private theorem exists_nonvanishing_of_surjective_tensorRestrictionMap
   let f := (tensorLeft L.obj).map (pushforwardSubschemeMap h)
   rw [tensorRestrictionMap_def, coe_cohomologyMapBaseLinear] at hs
   have hf := f.surjective_app_top_of_surjective_cohomologyMap hs
-  have e := I.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
-  rw [InvertibleSheaf.pullback_toFiniteLocallyFree_obj_obj] at e
   let N := (InvertibleSheaf.pullback J.subschemeι).obj L
-  let e' := restrictionIsoPushforwardInclusion h L
   let g := (pushforward I.subschemeι).preimage
-    (Y := (pushforward (inclusion h)).obj N.obj) (e.inv ≫ f ≫ e'.hom)
+    (Y := (pushforward (inclusion h)).obj N.obj) (pushforwardLineRestriction h L)
   have hg : Function.Surjective (((pushforward I.subschemeι).map g).app ⊤) := by
     unfold g
     rw [Functor.map_preimage]
+    unfold pushforwardLineRestriction
     rw [Modules.Hom.comp_app, Modules.Hom.comp_app]
-    exact ((ConcreteCategory.bijective_of_isIso (e'.hom.app ⊤)).2.comp hf).comp
-      (ConcreteCategory.bijective_of_isIso (e.inv.app ⊤)).2
+    have ht := ConcreteCategory.bijective_of_isIso
+      ((restrictionIsoPushforwardInclusion h L).hom.app ⊤)
+    exact (ht.2.comp hf).comp
+      (ConcreteCategory.bijective_of_isIso ((tensorLineIso I L).inv.app ⊤)).2
   rw [pushforward_map_app] at hg
   obtain ⟨y, hy⟩ := J.range_subschemeι.ge hx
   have he : inclusion h y = x := I.subschemeι.injective (by

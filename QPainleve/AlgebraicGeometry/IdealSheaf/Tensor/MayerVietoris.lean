@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Cohomology.Biproduct
 public import TauCeti.AlgebraicGeometry.IdealSheaf.MayerVietoris
 
 import QPainleve.AlgebraicGeometry.Cohomology.Module.Base
-import TauCeti.LinearAlgebra.Dimension.Prod
 
 /-!
 # Gluing sections on a union of closed subschemes
@@ -178,10 +177,8 @@ theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_inf_add
     · rintro ⟨z, hz⟩
       rw [← show _ = x from congrArg Prod.fst hz, ← show _ = y from congrArg Prod.snd hz]
       exact tensorRestrictionMap_inf_sup (k := K) z
-  have hprod := Module.finrank_prod_of_hasRankNullity
-    (Module.rank_lt_aleph0 K (Cohomology (E ⊗ A) 0))
-    (Module.rank_lt_aleph0 K (Cohomology (E ⊗ B) 0))
-  exact (he.finrank_eq_add hi h).symm.trans hprod
+  rw [(he.linearEquivOfInjective hi).finrank_eq]
+  exact LinearMap.finrank_ker_coprod_neg_add h
 
 /-- Attaching a piece whose sections are uniquely determined by arbitrary values on the
 intersection does not change the module of sections. -/
