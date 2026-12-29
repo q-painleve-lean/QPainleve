@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.Intermediate
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Heart
 import QPainleve.Algebra.Homology.ShortComplex.ModuleCat.Weight
 import QPainleve.CategoryTheory.Functor.Monomorphism
@@ -58,7 +57,7 @@ theorem derivedWeightedEulerChar_pos_of_mono [P.ι.PreservesMonomorphisms] [IsNo
     have h := (ObjectProperty.FullSubcategory.isZero_iff_isZero_obj_of_mono f w hi).mpr hz
     exact ha ((E.functor ⋙ v.heart.ι ⋙ D.ι).map_isZero h)
 
-variable [D.HasInducedTStructure t] [IsProper (X ↘ Spec (.of k))]
+variable [IsProper (X ↘ Spec (.of k))]
 
 /-- At a vertex where evaluation is exact, positivity detecting nonzero
 values turns the open weight interval into the nonzero proper image test.
@@ -66,7 +65,8 @@ The source and quotient may have zero value without being zero objects. -/
 theorem derivedWeightedEulerChar_mem_Ioo_iff_range
     [PreservesFiniteLimits (P.ι ⋙ (evaluation J (ModuleCat k)).obj w)]
     [PreservesFiniteColimits (P.ι ⋙ (evaluation J (ModuleCat k)).obj w)]
-    (hX : topologicalKrullDim X ≤ 2) {n : ℤ} (hI : v.IsIntermediate (D.tStructure t) n)
+    (hX : topologicalKrullDim X ≤ 2)
+    (hb : ∀ A : P.FullSubcategory, t.bounded (K A))
     (hD : ∀ A : P.FullSubcategory, homologyIn (coherentTorsion X) (K A))
     (hY : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
           r (K Y) = d)
@@ -83,8 +83,7 @@ theorem derivedWeightedEulerChar_mem_Ioo_iff_range
   have hs : S.ShortExact := TauCeti.cokernelSequence_shortExact f
   have he : r (K Y) = r (K A) + r (K S.X₃) :=
     derivedWeightedEulerChar_eq_add_of_shortExact k H d hX (hs.map_of_exact E.functor)
-      (hD A) (hD S.X₃) (hI.bounded_obj_obj (E.functor.obj A))
-      (hI.bounded_obj_obj (E.functor.obj S.X₃))
+      (hD A) (hD S.X₃) (hb A) (hb S.X₃)
   exact (hs.map_of_exact (P.ι ⋙ (evaluation J (ModuleCat k)).obj w)).mem_Ioo_iff_range
     (hY.symm.trans he) (hw A) (hw S.X₃)
 

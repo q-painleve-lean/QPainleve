@@ -102,7 +102,8 @@ theorem derivedGraphLineProperty_iff_torsionClass_eq_zero_and_isIndexStable
   have hY : r (K Y) = d := by
     rw [derivedWeightedEulerChar_eq_of_derivedTorsionClass_eq_zero k H d hc, he, mul_one]
   exact (isIndexStable_iff_passesEulerTest p Y E hq hp h
-    (fun _ f hf ↦ Y.derivedWeightedEulerChar_mem_Ioo_iff_range w E hX.le hI hD hY hpw f)
+    (fun _ f hf ↦ Y.derivedWeightedEulerChar_mem_Ioo_iff_range w E hX.le
+      (fun A ↦ hI.bounded_obj_obj (E.functor.obj A)) hD hY hpw f)
     (fun A f hf _ ↦ ⟨hcoh A, hG f hf⟩)).symm
 
 end QPainleve.ToricQConnection

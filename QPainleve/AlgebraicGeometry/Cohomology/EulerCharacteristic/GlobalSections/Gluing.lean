@@ -6,9 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.GlobalSections.Derived
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Stability
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Gluing
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Gluing
 
-/-! # The Euler characteristic of an intersection subobject -/
+/-! # The Euler characteristic of a diagram with a gluing fibre -/
 
 public section
 
@@ -39,20 +40,5 @@ theorem Functor.derivedLengthEulerChar_eq_diagonalIndex_top (A : J ⥤ ModuleCat
     derivedLengthEulerChar k K = diagonalIndex (Steps A p) ⊤ := by
   rw [← homologyEulerChar_derivedGlobalSections k hK, hG.homologyEulerChar_eq_index,
     index_gluingDifference_of_injective _ hq, diagonalIndex_top]
-
-variable {P : ObjectProperty (J ⥤ ModuleCat.{u} k)} [P.ι.PreservesMonomorphisms]
-    (Y : P.FullSubcategory) (hq : ∀ i, Function.Injective (Y.obj.map (p i)).hom)
-
-include hq in
-/-- For every invariant subspace, a geometric realization of the largest lift
-has Euler characteristic equal to the restricted index. -/
-theorem ObjectProperty.FullSubcategory.derivedLengthEulerChar_invariantVertexEmbedding
-    (hp : ∀ i (f : j i ⟶ w), ∃ g : w ⟶ w, Y.obj.map f = Y.obj.map (p i) ≫ Y.obj.map g)
-    (h : Y.HasVertexIntersections w) (S : Y.obj.invariantSubmodules w)
-    (hK : DCohBounded X K)
-    (hG : (Subobject.underlying.obj (Y.invariantVertexEmbedding w h S)).obj.IsGluingFiber p (Γ)) :
-    derivedLengthEulerChar k K = diagonalIndex (Steps Y.obj p) S.val := by
-  rw [← homologyEulerChar_derivedGlobalSections k hK]
-  exact Y.homologyEulerChar_invariantVertexEmbedding p hq hp h S hG
 
 end CategoryTheory
