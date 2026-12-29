@@ -7,7 +7,7 @@ module
 
 public import TauCeti.LinearAlgebra.Exact
 
-/-! # Finiteness of cokernels under composition -/
+/-! # Finiteness along chains of linear maps -/
 
 public section
 
@@ -24,5 +24,18 @@ theorem finite_cokernel_of_comp
     Module.Finite R (N ⧸ LinearMap.range f) := by
   exact Module.Finite.of_exact (f.exact_kerToCoker_cokerToCokerComp p).rangeRestrict
     (surjective_rangeRestrict _)
+
+/-- Finite kernels propagate finite generation along a chain of maps pointing
+toward the initial vertex. No reverse maps or endomorphisms are needed. -/
+theorem finite_vertex_of_finite_ker {n : ℕ} [IsNoetherianRing R]
+    {V : Fin (n + 1) → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Module R (V i)]
+    (f : ∀ i : Fin n, V i.succ →ₗ[R] V i.castSucc) [Module.Finite R (V 0)]
+    (hk : ∀ i, Module.Finite R (ker (f i))) (j : Fin (n + 1)) :
+    Module.Finite R (V j) := by
+  induction j using Fin.induction with
+  | zero => infer_instance
+  | succ i ih =>
+    have := hk i
+    exact Module.Finite.of_exact (f i).exact_subtype_rangeRestrict (f i).surjective_rangeRestrict
 
 end LinearMap

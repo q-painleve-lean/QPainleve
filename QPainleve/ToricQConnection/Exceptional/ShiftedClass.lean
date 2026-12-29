@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Exceptional.Degree
 public import QPainleve.ToricQConnection.Exceptional.Vanishing
 import QPainleve.ToricQConnection.Ray.Marked.Degree
+import QPainleve.LinearAlgebra.Exact.Finiteness
 
 /-!
 # The shifted class of a marked diagram on an internal blowup
@@ -95,15 +96,9 @@ theorem eq_markedExceptionalContribution_of_finite [Fintype ι] [Module.Finite K
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), y⟫ = -ind r j) :
     y = exc := by
   have hf (r) : (A r).FiniteEdges := by
-    have hv (j) : Module.Finite K ((A r).vertex j) := by
-      induction j using Fin.induction with
-      | zero =>
-        have := LinearMap.isNoetherian_of_gluingDifference (fun i ↦ (A i).toTorus) r
-        infer_instance
-      | succ i ih =>
-        have := hk r i
-        exact Module.Finite.of_exact ((A r).edge i).exact_subtype_rangeRestrict
-          ((A r).edge i).surjective_rangeRestrict
+    have := LinearMap.isNoetherian_of_gluingDifference (fun i ↦ (A i).toTorus) r
+    have hv (j) : Module.Finite K ((A r).vertex j) :=
+      LinearMap.finite_vertex_of_finite_ker (V := fun j ↦ ↥((A r).vertex j)) (A r).edge (hk r) j
     exact (A r).finiteEdges_iff.mpr fun j ↦ ⟨hk r j, inferInstance⟩
   have hz := (mapDomain_eq_zero_iff_finite_of_edge_index A σ s ρ hs (degE y) he hf).mpr
     inferInstance

@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Eigenspace.RoundTrip
 import Mathlib.LinearAlgebra.Eigenspace.Zero
 import TauCeti.Algebra.BigOperators.Fin
-import TauCeti.LinearAlgebra.Exact
+import QPainleve.LinearAlgebra.Exact.Finiteness
 
 /-!
 # Exceptional contributions from a chain with vanishing endpoints
@@ -77,13 +77,8 @@ variable {t V} (D : BoundaryChain t V)
 /-- Finite kernels suffice to propagate finiteness outward from the base. -/
 theorem finite_vertex [IsNoetherianRing K] [Module.Finite K (V 0)]
     (hk : ∀ i, Module.Finite K (ker (D.forward i))) (j : Fin (n + 1)) :
-    Module.Finite K (V j) := by
-  induction j using Fin.induction with
-  | zero => infer_instance
-  | succ i ih =>
-    have := hk i
-    exact Module.Finite.of_exact (D.forward i).exact_subtype_rangeRestrict
-      (D.forward i).surjective_rangeRestrict
+    Module.Finite K (V j) :=
+  LinearMap.finite_vertex_of_finite_ker D.forward hk j
 
 end BoundaryChain
 
