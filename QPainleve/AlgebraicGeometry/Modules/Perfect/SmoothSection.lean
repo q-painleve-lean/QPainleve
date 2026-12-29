@@ -36,7 +36,7 @@ theorem isPerfect_pushforward_of_smooth_section {s : S ⟶ X}
     [IsClosedImmersion s] (hs : s ≫ f = 𝟙 S)
     {M : S.Modules} (hM : isFiniteLocallyFree S M) (n : ℤ) :
     isPerfect X ((singleFunctor X.Modules n).obj ((pushforward s).obj M)) := by
-  apply isPerfect_pushforward_of_locally_regular s _ hM n
+  apply s.isPerfect_pushforward_of_locally_regular _ hM n
   intro y
   obtain ⟨d, hchart⟩ := f.exists_isStandardSmoothOfRelativeDimension_of_smooth (s y)
   obtain ⟨V, hx, rs, -, hreg, he⟩ := exists_isRegular_and_ker_ideal_eq_ofList hs hchart
@@ -48,7 +48,7 @@ theorem isPerfect_totalDirectImage_of_smooth_section [HasDerivedCategory.{w'} S.
     {s : S ⟶ X} [IsClosedImmersion s] (hs : s ≫ f = 𝟙 S)
     {E : DerivedCategory S.Modules} (hE : isPerfect S E) :
     isPerfect X (s.totalDirectImage.obj E) :=
-  (isPerfect_totalDirectImage_iff s).mpr
+  (s.isPerfect_totalDirectImage_iff).mpr
     (isPerfect_pushforward_of_smooth_section hs (isFiniteLocallyFree S).prop_unit 0) E hE
 
 omit [HasDerivedCategory X.Modules] in

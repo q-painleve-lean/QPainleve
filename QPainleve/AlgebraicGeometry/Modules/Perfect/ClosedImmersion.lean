@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.Single
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.TotalDirectImage
 public import TauCeti.AlgebraicGeometry.Morphisms.RegularImmersion
 import QPainleve.Algebra.Module.FiniteProjectiveDimension
@@ -25,7 +26,9 @@ open CategoryTheory DerivedCategory RingTheory.Sequence
 
 universe w w' u
 
-namespace AlgebraicGeometry.Scheme.Modules
+namespace AlgebraicGeometry.Scheme.Hom
+
+open AlgebraicGeometry.Scheme.Modules
 
 variable {X Y : Scheme.{u}} (i : Y ⟶ X) [IsClosedImmersion i]
 
@@ -68,7 +71,7 @@ theorem isPerfect_pushforward_of_locally_isFPD {M : Y.Modules} [M.IsQuasicoheren
   by_cases hx : x ∈ Set.range i
   · obtain ⟨y, rfl⟩ := hx
     obtain ⟨U, hU, rs, hrs, he, m, hm⟩ := h y
-    exact ⟨U, hU, _, isFPD_sections_pushforward_of_ker_eq_ofList i hrs he hm⟩
+    exact ⟨U, hU, _, i.isFPD_sections_pushforward_of_ker_eq_ofList hrs he hm⟩
   · exact exists_isFPD_sections_pushforward_off_range i M hx
 
 /-- Perfection of vector bundles pushed forward along a closed immersion
@@ -90,7 +93,7 @@ free sheaves to perfect objects over an arbitrary base. -/
 theorem isPerfect_pushforward_of_isRegularImmersion {d : ℕ} (hi : i.IsRegularImmersion d)
     {M : Y.Modules} (hM : isFiniteLocallyFree Y M) (n : ℤ) :
     isPerfect X ((singleFunctor X.Modules n).obj ((pushforward i).obj M)) := by
-  apply isPerfect_pushforward_of_locally_regular i _ hM n
+  apply i.isPerfect_pushforward_of_locally_regular _ hM n
   intro y
   have hy : i y ∈ i.ker.support := by
     rw [← SetLike.mem_coe, Hom.support_ker]
@@ -105,7 +108,7 @@ without a global bound on the amplitude of the input. -/
 theorem isPerfect_totalDirectImage_of_isRegularImmersion [HasDerivedCategory.{w'} Y.Modules]
     {d : ℕ} (hi : i.IsRegularImmersion d) {E : DerivedCategory Y.Modules} (hE : isPerfect Y E) :
     isPerfect X (i.totalDirectImage.obj E) :=
-  (isPerfect_totalDirectImage_iff i).mpr
-    (isPerfect_pushforward_of_isRegularImmersion i hi (isFiniteLocallyFree Y).prop_unit 0) E hE
+  (i.isPerfect_totalDirectImage_iff).mpr
+    (i.isPerfect_pushforward_of_isRegularImmersion hi (isFiniteLocallyFree Y).prop_unit 0) E hE
 
-end AlgebraicGeometry.Scheme.Modules
+end AlgebraicGeometry.Scheme.Hom

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.FiniteProjectiveDimension
-public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.Locality
 
 /-!
 # Perfection from affine resolutions
@@ -25,23 +25,6 @@ universe w u
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
-
-/-- A complex is perfect if it becomes perfect on some open neighbourhood
-of each point. The neighbourhoods can be arbitrary open immersions. -/
-theorem isPerfect_of_locally_derivedRestrict {E : DerivedCategory X.Modules}
-    (h : ∀ x : X, ∃ (Y : Scheme.{u}) (j : Y ⟶ X) (_ : IsOpenImmersion j),
-      x ∈ j.opensRange ∧
-        letI := HasDerivedCategory.standard Y.Modules
-        isPerfect Y (j.derivedRestrict.obj E)) :
-    isPerfect X E := by
-  apply (isPerfect_iff_exists_isOpenImmersion E).mpr
-  intro x
-  obtain ⟨Y, j, _, ⟨y, rfl⟩, hY⟩ := h x
-  let := HasDerivedCategory.standard Y.Modules
-  obtain ⟨U, hy, P, hP, ⟨e⟩⟩ := (isPerfect_iff _).mp hY y
-  let := HasDerivedCategory.standard U.toScheme.Modules
-  exact ⟨U, U.ι ≫ j, inferInstance, ⟨⟨y, hy⟩, rfl⟩, P, hP,
-    ⟨e ≪≫ (Scheme.Hom.derivedRestrictComp U.ι j _ rfl).app E⟩⟩
 
 /-- On an affine open where the sections have a finite projective
 resolution, the restriction of the sheaf placed in any degree is perfect. -/

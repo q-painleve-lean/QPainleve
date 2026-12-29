@@ -37,7 +37,7 @@ theorem isPerfect_graphLine [IsSeparated f]
     isPerfect X ((singleFunctor X.Modules n).obj (f.graphLine.obj p).of) := by
   have h : f.graphLineProperty (f.graphLine.obj p) := by
     rw [← f.graphLine_essImage]
-    exact ⟨p, ⟨Iso.refl _⟩⟩
+    exact f.graphLine.obj_mem_essImage p
   exact h.isPerfect n
 
 end AlgebraicGeometry.Scheme.Hom

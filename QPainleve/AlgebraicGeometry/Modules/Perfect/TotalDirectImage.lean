@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Perfect.Single
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.Locality
 public import TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
 import QPainleve.Algebra.Homology.DerivedCategory.BoundedTerms
 public import TauCeti.AlgebraicGeometry.Modules.ClosedImmersion
@@ -28,7 +28,9 @@ open CategoryTheory DerivedCategory Limits
 
 universe w w' u
 
-namespace AlgebraicGeometry.Scheme.Modules
+namespace AlgebraicGeometry.Scheme.Hom
+
+open AlgebraicGeometry.Scheme.Modules
 
 variable {X Y : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
   [HasDerivedCategory.{w'} Y.Modules] (i : Y ⟶ X)
@@ -59,24 +61,6 @@ private theorem isPerfect_totalDirectImage_of_free_terms
     ((singleFunctor Y.Modules 0 ⋙ i.totalDirectImage).mapIso e.symm)
     (isPerfect_totalDirectImage_free i h I)
 
-private theorem exists_free_model_on_open {E : DerivedCategory Y.Modules}
-    (h : isPerfect Y E) (y : Y) :
-    ∃ V : Y.Opens, y ∈ V ∧ ∃ P : CochainComplex V.toScheme.Modules ℤ,
-      CochainComplex.bounded _ P ∧
-        (∀ n : ℤ, ∃ I : Type u, Finite I ∧ Nonempty (P.X n ≅ SheafOfModules.free I)) ∧
-        letI := HasDerivedCategory.standard V.toScheme.Modules
-        Nonempty (Q.obj P ≅ V.ι.derivedRestrict.obj E) := by
-  obtain ⟨Z, j, _, hy, P, hb, hf, ⟨e⟩⟩ := (isPerfect_iff_exists_free E).mp h y
-  let := HasDerivedCategory.standard Z.Modules
-  let := HasDerivedCategory.standard j.opensRange.toScheme.Modules
-  let g := j.isoOpensRange.inv
-  refine ⟨j.opensRange, hy, _,
-    (restrictFunctor g).bounded_mapHomologicalComplex hb, ?_,
-    ⟨Hom.restrictIsoDerivedRestrict j g _ j.isoOpensRange_inv_comp e⟩⟩
-  intro n
-  obtain ⟨I, hI, ⟨a⟩⟩ := hf n
-  exact ⟨I, hI, ⟨(restrictFunctor g).mapIso a ≪≫ restrictFreeIso g I⟩⟩
-
 private theorem isPerfect_totalDirectImage_unit_restrict
     (h : isPerfect X (i.totalDirectImage.obj
       ((singleFunctor Y.Modules 0).obj (SheafOfModules.unit Y.ringCatSheaf))))
@@ -86,7 +70,7 @@ private theorem isPerfect_totalDirectImage_unit_restrict
       ((singleFunctor (i ⁻¹ᵁ U).toScheme.Modules 0).obj
         (SheafOfModules.unit (i ⁻¹ᵁ U).toScheme.ringCatSheaf))) := by
   let j := (i ⁻¹ᵁ U).ι
-  let e := ((restrictFunctor j).mapDerivedCategorySingleFunctor 0).app
+  let e := ((Modules.restrictFunctor j).mapDerivedCategorySingleFunctor 0).app
     (SheafOfModules.unit Y.ringCatSheaf)
   exact (isPerfect U).prop_of_iso
     ((i.restrictTotalDirectImageIso U).app _ ≪≫ (i ∣_ U).totalDirectImage.mapIso
@@ -106,7 +90,7 @@ theorem isPerfect_totalDirectImage_of_unit
   intro x
   by_cases hx : x ∈ Set.range i
   · obtain ⟨y, rfl⟩ := hx
-    obtain ⟨V, hy, hv⟩ := exists_free_model_on_open hE y
+    obtain ⟨V, hy, hv⟩ := hE.exists_free_model_on_open y
     obtain ⟨U, hU, he⟩ := hi.isInducing.isOpen_iff.mp V.isOpen
     let W : X.Opens := ⟨U, hU⟩
     have hW : i ⁻¹ᵁ W = V := TopologicalSpace.Opens.ext he
@@ -143,7 +127,7 @@ theorem isPerfect_totalDirectImage_iff [IsClosedImmersion i] :
     exact (isPerfect X).prop_of_iso e
       (h _ (isPerfect_singleFunctor_obj (isFiniteLocallyFree Y).prop_unit 0))
   · intro h E hE
-    exact isPerfect_totalDirectImage_of_unit i i.isClosedEmbedding
+    exact i.isPerfect_totalDirectImage_of_unit i.isClosedEmbedding
       ((isPerfect X).prop_of_iso e.symm h) hE
 
-end AlgebraicGeometry.Scheme.Modules
+end AlgebraicGeometry.Scheme.Hom
