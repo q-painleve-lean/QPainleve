@@ -79,8 +79,7 @@ theorem diagonalIndex_nonpos_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
   let p := fun r ↦ (A r).toTorus
   by_cases hd : Module.Finite K (LinearMap.ker
       (LinearMap.pi fun r ↦ (LinearMap.range (p r)).mkQ))
-  · have := Module.Finite.of_exact (LinearMap.exact_gluingKerInclusion_gluingProjection p)
-      (LinearMap.surjective_gluingProjection p)
+  · have := (LinearMap.finite_ker_gluingDifference_iff p).mpr ⟨hd, inferInstance⟩
     rw [LinearMap.index_gluingDifference_eq_add_finrank_ker] at hχ
     exact (le_add_of_nonneg_right (Int.natCast_nonneg _)).trans hχ
   · -- An infinite-dimensional diagonal kernel has finrank zero.

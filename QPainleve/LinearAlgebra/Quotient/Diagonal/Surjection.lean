@@ -41,7 +41,7 @@ theorem diagonalIndex_ker_add_index_gluingDifference
     diagonalIndex P (ker g) + (gluingDifference p).index =
       (D).index + finrank K (∀ i, ((R) i).Subquotient ((Q) i)) +
         finrank K (∀ i, ker (p i)) := by
-  have hr := Module.Finite.of_surjective _ (surjective_gluingProjection p)
+  have := ((finite_ker_gluingDifference_iff p).mp inferInstance).1
   rw [index_gluingDifference_eq_add_finrank_ker, ← add_assoc,
     diagonalIndex_ker_add_of_surjective P (R) g h hg]
 
