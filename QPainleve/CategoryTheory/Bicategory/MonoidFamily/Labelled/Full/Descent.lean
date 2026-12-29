@@ -77,6 +77,16 @@ def labelledDescentIso :
 @[simp] theorem labelledDescentIso_hom_hom (i : J) :
     (labelledDescentIso f P D M t comm).hom.hom i = t i := by rfl
 
+@[simp] theorem labelledDescentIso_inv_hom (i : J) :
+    let : IsIso (t i) := by
+      simpa only [DescentData.isoApp_hom, labelledDescentIso_hom_hom] using
+        (DescentData.isoApp (labelledDescentIso f P D M t comm) i).isIso_hom
+    (labelledDescentIso f P D M t comm).inv.hom i = inv (t i) := by
+  intro inst
+  apply IsIso.eq_inv_of_hom_inv_id
+  simpa only [DescentData.isoApp_hom, DescentData.isoApp_inv, labelledDescentIso_hom_hom] using
+    (DescentData.isoApp (labelledDescentIso f P D M t comm) i).hom_inv_id
+
 end
 
 end CategoryTheory.Pseudofunctor.MonoidFamily
