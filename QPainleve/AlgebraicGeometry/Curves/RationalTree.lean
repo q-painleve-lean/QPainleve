@@ -146,12 +146,7 @@ theorem bijective_restriction_iff (hJ : HasNonnegativeTreeDegree k L J e)
   refine ⟨fun hb ↦ ?_, fun he ↦ bijective_tensorRestrictionMap_inf_le_left
     ((he ▸ hJ : HasNonnegativeTreeDegree k L J 0).bijective_tensorRestrictionMap_of_zero
       le_sup_right)⟩
-  let f := tensorRestrictionMap k L.obj (le_sup_right : J ≤ I ⊔ J)
-  have hk : LinearMap.ker f = ⊥ := by
-    refine LinearMap.ker_eq_bot'.mpr fun y hy ↦ ?_
-    have he : tensorRestrictionMap k L.obj le_sup_left (0 : H⁰(I)) = f y := by rw [map_zero, hy]
-    obtain ⟨z, hz, rfl⟩ := exists_tensorRestrictionMap_eq _ y he
-    rw [hb.1 (hz.trans (map_zero _).symm), map_zero]
+  have hk := LinearMap.ker_eq_bot.mpr (injective_tensorRestrictionMap_inf_le_left_iff.mp hb.1)
   have hr := hJ.finrank_ker_tensorRestrictionMap (le_sup_right : J ≤ I ⊔ J)
   rw [← hr, hk, finrank_bot]
 

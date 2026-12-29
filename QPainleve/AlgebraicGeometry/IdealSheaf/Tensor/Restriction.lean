@@ -57,6 +57,14 @@ theorem tensorRestrictionSection_def (I : X.IdealSheafData)
       (I.tensorPushforwardSubschemeHom M).app ⊤ (cohomologyZeroEquiv _ x) := (rfl)
 
 @[simp]
+theorem tensorRestrictionSection_add (I : X.IdealSheafData)
+    (x y : Cohomology (M ⊗ I.pushforwardSubscheme) 0) :
+    tensorRestrictionSection M I (x + y) =
+      tensorRestrictionSection M I x + tensorRestrictionSection M I y := by
+  simp only [tensorRestrictionSection_def, map_add]
+  rfl
+
+@[simp]
 theorem tensorRestrictionSection_zero (I : X.IdealSheafData) :
     tensorRestrictionSection M I 0 = 0 := by
   rw [tensorRestrictionSection_def, map_zero, map_zero]

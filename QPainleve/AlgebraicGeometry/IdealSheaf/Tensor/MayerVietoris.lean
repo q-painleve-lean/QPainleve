@@ -107,12 +107,6 @@ private theorem map_g_tensorBiprodEquiv_symm
   simp only [map_neg, tensorRestrictionMap]
   exact (sub_eq_add_neg _ _).symm
 
-/-- The two restrictions of a section agree on the scheme-theoretic intersection. -/
-theorem tensorRestrictionMap_inf_sup
-    (z : Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0) :
-    res (le_sup_left : I ≤ I ⊔ J) (res inf_le_left z) = res le_sup_right (res inf_le_right z) := by
-  simp only [tensorRestrictionMap_comp_apply]
-
 variable [PreservesFiniteLimits (tensorLeft E)]
 
 /-- Two sections on a scheme-theoretic union are equal if they agree on both pieces. -/
@@ -184,19 +178,43 @@ theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_inf_add
       exact ⟨z, Prod.ext hx hy⟩
     · rintro ⟨z, hz⟩
       rw [← show _ = x from congrArg Prod.fst hz, ← show _ = y from congrArg Prod.snd hz]
-      exact tensorRestrictionMap_inf_sup (k := K) z
+      simp only [f, LinearMap.prod_apply, Function.prod, tensorRestrictionMap_comp_apply]
   rw [(he.linearEquivOfInjective hi).finrank_eq]
   exact LinearMap.finrank_ker_coprod_neg_add h
+
+/-- A section on a union is determined by the first piece exactly when sections
+on the second piece are determined by the intersection. -/
+theorem injective_tensorRestrictionMap_inf_le_left_iff :
+    Injective (res (inf_le_left : I ⊓ J ≤ I)) ↔ Injective (res (le_sup_right : J ≤ I ⊔ J)) := by
+  constructor
+  · intro h
+    apply LinearMap.ker_eq_bot.mp
+    refine LinearMap.ker_eq_bot'.mpr fun y hy ↦ ?_
+    have he : res le_sup_left (0 : Cohomology (E ⊗ A) 0) = res le_sup_right y := by
+      rw [map_zero, hy]
+    obtain ⟨z, hz, rfl⟩ := exists_tensorRestrictionMap_eq _ y he
+    rw [h (hz.trans (map_zero _).symm), map_zero]
+  · intro h x y he
+    refine tensorRestrictionMap_ext (k := k) he (h ?_)
+    simpa only [tensorRestrictionMap_comp_apply] using
+      congrArg (res (le_sup_left : I ≤ I ⊔ J)) he
+
+/-- The symmetric injectivity criterion for restriction to the second piece. -/
+theorem injective_tensorRestrictionMap_inf_le_right_iff :
+    Injective (res (inf_le_right : I ⊓ J ≤ J)) ↔ Injective (res (le_sup_left : I ≤ I ⊔ J)) := by
+  suffices ∀ (U V : X.IdealSheafData), U = J ⊓ I → V = J ⊔ I →
+      ∀ (hl : U ≤ J) (hr : I ≤ V), Injective (res hl) ↔ Injective (res hr) from
+    this _ _ (inf_comm I J) (sup_comm I J) _ _
+  rintro _ _ rfl rfl _ _
+  exact injective_tensorRestrictionMap_inf_le_left_iff
 
 /-- Attaching a piece whose sections are uniquely determined by arbitrary values on the
 intersection does not change the module of sections. -/
 theorem bijective_tensorRestrictionMap_inf_le_left
     (h : Bijective (res (le_sup_right : J ≤ I ⊔ J))) :
-    Bijective (res (inf_le_left : I ⊓ J ≤ I)) := by
-  refine ⟨?_, surjective_tensorRestrictionMap_inf_le_left h.2⟩
-  intro x y he
-  refine tensorRestrictionMap_ext (k := k) he (h.1 ?_)
-  rw [← tensorRestrictionMap_inf_sup, ← tensorRestrictionMap_inf_sup, he]
+    Bijective (res (inf_le_left : I ⊓ J ≤ I)) :=
+  ⟨injective_tensorRestrictionMap_inf_le_left_iff.mpr h.1,
+    surjective_tensorRestrictionMap_inf_le_left h.2⟩
 
 /-- If every section on the intersection comes from the first piece, every section on the
 second piece extends to the union. -/
@@ -212,11 +230,9 @@ theorem surjective_tensorRestrictionMap_inf_le_right
 are determined bijectively by their restriction to the intersection. -/
 theorem bijective_tensorRestrictionMap_inf_le_right
     (h : Bijective (res (le_sup_left : I ≤ I ⊔ J))) :
-    Bijective (res (inf_le_right : I ⊓ J ≤ J)) := by
-  refine ⟨?_, surjective_tensorRestrictionMap_inf_le_right h.2⟩
-  intro x y he
-  refine tensorRestrictionMap_ext (k := k) (h.1 ?_) he
-  rw [tensorRestrictionMap_inf_sup, tensorRestrictionMap_inf_sup, he]
+    Bijective (res (inf_le_right : I ⊓ J ≤ J)) :=
+  ⟨injective_tensorRestrictionMap_inf_le_right_iff.mpr h.1,
+    surjective_tensorRestrictionMap_inf_le_right h.2⟩
 
 /-- First cohomology vanishes on the union if it does on both pieces and
 differences of restrictions cover the intersection. -/
