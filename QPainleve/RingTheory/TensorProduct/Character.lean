@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.IsTensorProduct.Pushout
-public import Mathlib.Algebra.Category.Ring.Constructions
 import QPainleve.RingTheory.Ideal.Section
 import TauCeti.RingTheory.FiniteType.EqualizerIdeal
 
@@ -20,8 +19,6 @@ formulas apply to towers of changes of rings.
 -/
 
 public noncomputable section
-
-universe u
 
 namespace Algebra.IsPushout
 
@@ -47,6 +44,17 @@ theorem baseChangeCharacter_self (χ : A →ₐ[R] R) : baseChangeCharacter R A 
   ext a
   exact baseChangeCharacter_algebraMap R A R A χ a
 
+/-- Pasting two base changes along the base rings gives the outer pushout. -/
+theorem comp_baseChange
+    (T C : Type*) [CommSemiring T] [CommSemiring C] [Algebra R T] [Algebra S T]
+    [IsScalarTower R S T] [Algebra R C] [Algebra S C] [Algebra A C] [Algebra B C] [Algebra T C]
+    [IsScalarTower R A C] [IsScalarTower R T C] [IsScalarTower A B C]
+    [IsScalarTower S B C] [IsScalarTower S T C] [Algebra.IsPushout S B T C] :
+    Algebra.IsPushout R A T C := by
+  have : IsScalarTower R B C := .to₁₃₄ R A B C
+  have : Algebra.IsPushout R S A B := .symm inferInstance
+  exact .symm ((Algebra.IsPushout.comp_iff R S A B).mpr (.symm inferInstance))
+
 /-- Composition of arbitrary changes of base sends characters to the
 same character as the direct change of base. -/
 theorem baseChangeCharacter_comp
@@ -54,8 +62,10 @@ theorem baseChangeCharacter_comp
     [IsScalarTower R S T] [Algebra R C] [Algebra S C] [Algebra A C] [Algebra B C] [Algebra T C]
     [IsScalarTower R A C] [IsScalarTower R T C] [IsScalarTower A B C]
     [IsScalarTower S B C] [IsScalarTower S T C] [Algebra.IsPushout S B T C]
-    [Algebra.IsPushout R A T C] (χ : A →ₐ[R] R) :
+    (χ : A →ₐ[R] R) :
+    letI := comp_baseChange R A S B T C
     baseChangeCharacter T C (baseChangeCharacter S B χ) = baseChangeCharacter T C χ := by
+  have := comp_baseChange R A S B T C
   apply algHom_ext' (R := R) (S := A)
   ext a
   change baseChangeCharacter T C _ (algebraMap A C a) =
@@ -64,25 +74,24 @@ theorem baseChangeCharacter_comp
     baseChangeCharacter_algebraMap, baseChangeCharacter_algebraMap,
     IsScalarTower.algebraMap_apply R S T]
 
-end Semiring
+variable {R A S B} in
+/-- The pullback square of the sections themselves is also a pushout. -/
+theorem isPushout_baseChangeCharacter (χ : A →ₐ[R] R) :
+    let := χ.toRingHom.toAlgebra
+    let := (baseChangeCharacter S B χ).toRingHom.toAlgebra
+    let := ((algebraMap R S).comp χ.toRingHom).toAlgebra
+    let : IsScalarTower A R S := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+    let : IsScalarTower A B S := IsScalarTower.of_algebraMap_eq fun a ↦
+      (baseChangeCharacter_algebraMap R A S B χ a).symm
+    Algebra.IsPushout A R B S := by
+  intro _ _ _ _ _
+  have : IsScalarTower R A R := .of_algebraMap_eq fun r ↦ (χ.commutes r).symm
+  have : IsScalarTower R B S := .of_algebraMap_eq fun r ↦ by
+    rw [IsScalarTower.algebraMap_apply R S B]
+    exact ((baseChangeCharacter S B χ).commutes _).symm
+  exact (Algebra.IsPushout.comp_iff R A S B).mp inferInstance
 
-/-- The pullback square of the sections themselves is also a pushout
-of the corresponding commutative rings. -/
-theorem isPushout_baseChangeCharacter {R A S B : Type u}
-    [CommRing R] [CommRing A] [CommRing S] [CommRing B]
-    [Algebra R A] [Algebra R S] [Algebra R B] [Algebra A B] [Algebra S B]
-    [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R A S B]
-    (χ : A →ₐ[R] R) :
-    CategoryTheory.IsPushout (CommRingCat.ofHom χ.toRingHom)
-      (CommRingCat.ofHom (algebraMap A B)) (CommRingCat.ofHom (algebraMap R S))
-      (CommRingCat.ofHom (baseChangeCharacter S B χ).toRingHom) := by
-  refine CategoryTheory.IsPushout.of_left ?_ ?_ (CommRingCat.isPushout_iff_isPushout.mpr
-    (inferInstance : Algebra.IsPushout R A S B))
-  · simp only [← CommRingCat.ofHom_comp, AlgHom.toRingHom_eq_coe,
-      AlgHom.comp_algebraMap]
-    exact CategoryTheory.IsPushout.of_id_fst
-  · ext a
-    exact (baseChangeCharacter_algebraMap R A S B χ a).symm
+end Semiring
 
 variable (R A S B : Type*) [CommRing R] [CommRing A] [CommRing S] [CommRing B]
   [Algebra R A] [Algebra R S] [Algebra R B] [Algebra A B] [Algebra S B]

@@ -125,7 +125,7 @@ def restrictCharacterExtendIso (χ : A →ₐ[R] R) :
   have : IsScalarTower A B S := IsScalarTower.of_algebraMap_eq fun a ↦
     (baseChangeCharacter_algebraMap R A S B χ a).symm
   have : Algebra.IsPushout A R B S :=
-    CommRingCat.isPushout_iff_isPushout.mp (isPushout_baseChangeCharacter χ)
+    isPushout_baseChangeCharacter (S := S) (B := B) χ
   exact restrictExtendPushoutIso A R B S
 
 @[simp]
@@ -144,7 +144,7 @@ lemma restrictCharacterExtendIso_hom_app_tmul (χ : A →ₐ[R] R) (M : ModuleCa
   have : IsScalarTower A B S := IsScalarTower.of_algebraMap_eq fun a ↦
     (baseChangeCharacter_algebraMap R A S B χ a).symm
   have : Algebra.IsPushout A R B S :=
-    CommRingCat.isPushout_iff_isPushout.mp (isPushout_baseChangeCharacter χ)
+    isPushout_baseChangeCharacter (S := S) (B := B) χ
   exact restrictExtendPushoutIso_hom_app_tmul A R B S M b m
 
 @[simp]
@@ -167,18 +167,19 @@ variable (T C : Type u) [CommRing T] [CommRing C] [Algebra R T] [Algebra S T]
   [IsScalarTower R S T] [Algebra R C] [Algebra S C] [Algebra A C] [Algebra B C] [Algebra T C]
   [IsScalarTower R A C] [IsScalarTower R T C] [IsScalarTower A B C]
   [IsScalarTower S B C] [IsScalarTower S T C] [Algebra.IsPushout S B T C]
-  [Algebra.IsPushout R A T C]
 
 /-- Cancelling tensor products before or after a second pushout gives
 the same isomorphism under the canonical composition maps. -/
 @[reassoc]
 theorem restrictExtendPushoutIso_hom_app_comp (M : ModuleCat.{u} A) :
+    letI := Algebra.IsPushout.comp_baseChange R A S B T C
     (restrictExtendPushoutIso R A T C).hom.app M ≫
       (restrictScalars (algebraMap T C)).map
         ((extendScalarsComp' _ _ _ (IsScalarTower.algebraMap_eq A B C)).hom.app M) =
     (extendScalarsComp' _ _ _ (IsScalarTower.algebraMap_eq R S T)).hom.app ((F).obj M) ≫
       (extendScalars (algebraMap S T)).map ((restrictExtendPushoutIso R A S B).hom.app M) ≫
         (restrictExtendPushoutIso S B T C).hom.app ((Q).obj M) := by
+  have := Algebra.IsPushout.comp_baseChange R A S B T C
   apply ExtendScalars.hom_ext
   intro m
   have he := extendScalarsComp'_hom_app_one_tmul _ _ _ (IsScalarTower.algebraMap_eq R S T)

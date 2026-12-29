@@ -76,12 +76,13 @@ theorem linePairBaseChangeComp_obj_snd_obj (p : Pairs) :
 
 variable [Algebra R T] [IsScalarTower R S T] [Algebra R C] [Algebra A C]
   [IsScalarTower R A C] [IsScalarTower R T C] [IsScalarTower A B C]
-  [Algebra.IsPushout R A T C]
 
 /-- The direct change of base is naturally isomorphic to the iterated
 change of base. -/
 def linePairBaseChangeComp :
+    letI := comp_baseChange R A S B T C
     linePairBaseChange R A T C ≅ linePairBaseChange R A S B ⋙ linePairBaseChange S B T C := by
+  have := comp_baseChange R A S B T C
   refine eqToIso (linePairBaseChange_def R A T C) ≪≫ ?_ ≪≫
     eqToIso (congrArg₂ (· ⋙ ·) (linePairBaseChange_def R A S B)
       (linePairBaseChange_def S B T C)).symm
@@ -98,18 +99,22 @@ def linePairBaseChangeComp :
   exact NatIso.prod k e.core
 
 @[simp] theorem linePairBaseChangeComp_hom_app_snd (p : Pairs) :
+    letI := comp_baseChange R A S B T C
     ((linePairBaseChangeComp R A S B T C).hom.app p).2.iso.hom.hom =
       eqToHom (linePairBaseChange_obj_snd_obj R A T C p) ≫
         (extendScalarsComp' _ _ _ (IsScalarTower.algebraMap_eq R S T)).hom.app p.2.of.obj ≫
           eqToHom (linePairBaseChangeComp_obj_snd_obj R A S B T C p).symm := by
+  have := comp_baseChange R A S B T C
   simp [linePairBaseChangeComp, Core.eqToHom_iso, NatTrans.comp_app, eqToIso.hom, eqToHom_app]
   rfl
 
 @[simp] theorem linePairBaseChangeComp_inv_app_snd (p : Pairs) :
+    letI := comp_baseChange R A S B T C
     ((linePairBaseChangeComp R A S B T C).inv.app p).2.iso.hom.hom =
       eqToHom (linePairBaseChangeComp_obj_snd_obj R A S B T C p) ≫
         (extendScalarsComp' _ _ _ (IsScalarTower.algebraMap_eq R S T)).inv.app p.2.of.obj ≫
           eqToHom (linePairBaseChange_obj_snd_obj R A T C p).symm := by
+  have := comp_baseChange R A S B T C
   simp [linePairBaseChangeComp, Core.eqToHom_iso, NatTrans.comp_app, eqToIso.inv, eqToHom_app]
   rfl
 

@@ -63,16 +63,12 @@ local notation "J₂" => singleFunctor (ModuleCat C) j
 local notation "Q₂" => ModuleCat.extendScalars (algebraMap B C)
 
 private def iteratedComparison : W ⋙ I₂ ≅ V ⋙ V₂ ⋙ I₂ :=
-  (lineRepresentationProperty T C j).liftCompιIso
-    (I ⋙ (H).core ⋙ (ModuleCat.extendScalars (algebraMap A C)).core ⋙ (J₂).core)
-    (fun K ↦ ((W).obj K).property) ≪≫
+  lineRepresentationBaseChangeιIso R A T C j ≪≫
     Functor.isoWhiskerLeft (I ⋙ (H).core) (Functor.isoWhiskerRight
       (extendScalarsComp' _ _ _ (IsScalarTower.algebraMap_eq A B C)).core (J₂).core) ≪≫
     Functor.isoWhiskerRight (lineRepresentationBaseChangeHomologyIso R A S B j).symm
       ((Q₂).core ⋙ (J₂).core) ≪≫
-    Functor.isoWhiskerLeft V ((lineRepresentationProperty T C j).liftCompιIso
-      ((lineRepresentationProperty S B j).ι ⋙ (homologyFunctor (ModuleCat B) j).core ⋙
-        (Q₂).core ⋙ (J₂).core) (fun K ↦ ((V₂).obj K).property)).symm
+    Functor.isoWhiskerLeft V (lineRepresentationBaseChangeιIso S B T C j).symm
 
 /-- Composition of arbitrary changes of base agrees naturally with the
 direct change of base. -/
@@ -88,6 +84,7 @@ def lineRepresentationBaseChangeComp : W ≅ V ⋙ V₂ :=
         (J₂).core.map ((Q₂).core.map
           ((lineRepresentationBaseChangeHomologyIso R A S B j).inv.app K)) ≫
         eqToHom (lineRepresentationBaseChange_obj_obj S B T C j ((V).obj K)).symm := by
+  rw [← lineRepresentationBaseChangeιIso_hom_app, ← lineRepresentationBaseChangeιIso_inv_app]
   let t := (lineRepresentationProperty T C j).fullyFaithfulι.whiskeringRight D
   exact congrArg (fun a ↦ a.app K) (t.map_preimage (X := W) (Y := V ⋙ V₂)
     (iteratedComparison R A S B j T C).hom)
@@ -100,6 +97,7 @@ def lineRepresentationBaseChangeComp : W ≅ V ⋙ V₂ :=
         (J₂).core.map ((extendScalarsComp' _ _ _ (IsScalarTower.algebraMap_eq A B C)).core.inv.app
           ((H).core.obj K.obj))) ≫
         eqToHom (lineRepresentationBaseChange_obj_obj R A T C j K).symm := by
+  rw [← lineRepresentationBaseChangeιIso_hom_app, ← lineRepresentationBaseChangeιIso_inv_app]
   let t := (lineRepresentationProperty T C j).fullyFaithfulι.whiskeringRight D
   exact congrArg (fun a ↦ a.app K) (t.map_preimage (X := V ⋙ V₂) (Y := W)
     (iteratedComparison R A S B j T C).inv)
