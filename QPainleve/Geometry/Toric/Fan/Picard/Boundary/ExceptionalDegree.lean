@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.Pullback
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.ExceptionalDifference
+import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
@@ -80,7 +81,9 @@ theorem mem_exceptionalDifferenceSpan_iff_mapDomain_eq_zero
   have hd (ρ) : Qf y (D ρ) = 0 := (hQ _ _).trans (hy ρ)
   have hp := forall_apply_pullback_eq_zero_iff_mapDomain_eq_zero k hΦ b s c (Qf y) hd
   simp only [LinearMap.BilinForm.flip_apply, hQ] at hp
-  rw [(hU).mem_exceptionalDifferenceSpan_iff k s y, hp]
+  have hsep := (isPerfPair_intersectionBilinForm_of_isRationalOver k
+    (Φ.finiteFanScheme k)).separatingRight
+  rw [(hU).mem_exceptionalDifferenceSpan_iff k hsep s y, hp]
   exact ⟨And.left, fun h ↦ ⟨h, h⟩⟩
 
 /-- A positive boundary weight detects the exceptional difference span on

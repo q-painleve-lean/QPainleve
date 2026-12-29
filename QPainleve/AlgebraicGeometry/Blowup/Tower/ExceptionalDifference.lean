@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 public import QPainleve.LinearAlgebra.Finsupp.TendstoCofinite
-import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 
 /-!
 # Differences of total exceptional classes
@@ -79,17 +78,12 @@ theorem picardHom_mem_exceptionalDifferenceSpan_iff
     (hinj : Function.Injective T.picardHom) (x : Pic X × (Fin n → ℤ)) :
     T.picardHom x ∈ T.exceptionalDifferenceSpan s ↔
       x.1 = 0 ∧ mapDomain s x.2 = 0 := by
-  rw [exceptionalDifferenceSpan_eq_map_ker, Submodule.mem_map]
-  constructor
-  · rintro ⟨z, hz, he⟩
-    have : (0, z) = x := hinj he
-    subst x
-    exact ⟨rfl, by simpa only [LinearMap.mem_ker, lmapDomain_apply] using hz⟩
-  · obtain ⟨x, z⟩ := x
-    rintro ⟨h, hz⟩
-    change x = 0 at h
-    subst x
-    exact ⟨z, by simpa only [LinearMap.mem_ker, lmapDomain_apply] using hz, rfl⟩
+  change T.picardHom.toIntLinearMap x ∈ T.exceptionalDifferenceSpan s ↔ _
+  rw [exceptionalDifferenceSpan_eq_map_ker, Submodule.map_comp, Submodule.map_inr,
+    ← Submodule.mem_comap (f := T.picardHom.toIntLinearMap),
+    Submodule.comap_map_eq_of_injective (f := T.picardHom.toIntLinearMap) hinj,
+    Submodule.mem_prod, Submodule.mem_bot,
+    LinearMap.mem_ker, lmapDomain_apply]
 
 /-- For pairwise distinct exceptional classes the difference span vanishes
 exactly when no two centres have the same label. -/
@@ -132,11 +126,11 @@ theorem IsClosedPointTower.eq_picardHom_of_mem_exceptionalDifferenceSpan
   rw [Pi.neg_apply, classIntersectionNumber_comm]
   rw [classIntersectionNumber_picardHom_exceptionalClass (k := k) hT, neg_neg]
 
-/-- On a rational surface, a class is a sum of exceptional differences within
-fibres if and only if it pairs trivially with every base class and has zero
-total exceptional degree in each fibre. -/
+/-- If the base intersection form separates on the right, a class is a sum of
+exceptional differences within fibres if and only if it pairs trivially with
+every base class and has zero total exceptional degree in each fibre. -/
 theorem IsClosedPointTower.mem_exceptionalDifferenceSpan_iff
-    [Scheme.IsRationalOver f] (s : Fin n → ι) (y : Pic Y) :
+    (hsep : (intersectionBilinForm k X).SeparatingRight) (s : Fin n → ι) (y : Pic Y) :
     letI : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
     y ∈ T.exceptionalDifferenceSpan s ↔
       (∀ x : Pic X, B (P x).toMul y.toMul = 0) ∧
@@ -159,7 +153,7 @@ theorem IsClosedPointTower.mem_exceptionalDifferenceSpan_iff
   · constructor
     · intro h x
       rw [h, map_zero]
-    · exact (isPerfPair_intersectionBilinForm_of_isRationalOver k X).separatingRight _
+    · exact hsep _
   · change mapDomain s a.2 = 0 ↔ mapDomain s (-a.2) = 0
     rw [← lmapDomain_apply (R := ℤ), ← lmapDomain_apply (R := ℤ), map_neg, neg_eq_zero]
 
