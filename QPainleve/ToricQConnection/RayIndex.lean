@@ -145,6 +145,17 @@ theorem multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf : D.FiniteEdges)
   erw [Nat.cast_eq_zero, finrank_zero_iff, Submodule.Quotient.subsingleton_iff, range_eq_top]
   exact IsLocalizedModule.Away.surjective_smul_range_iff D.restriction D.parameter
 
+/-- A ray surjects onto a finite-dimensional torus module. No finiteness
+of the edges or of the localization kernel is needed. -/
+theorem surjective_toTorus_of_finite [Module.Finite K W] : Surjective D.toTorus := by
+  let := D.baseModule
+  let := D.baseTower
+  let := D.torusModule
+  let := D.torusTower
+  let := D.localized
+  have : IsArtinian R W := isArtinian_of_tower K inferInstance
+  exact IsLocalizedModule.Away.surjective_of_isArtinian_range D.restriction D.parameter
+
 variable {ι : Type*} (A : ι → LocalizedRay K R W)
     [Module.Finite K (ker (gluingDifference (fun i ↦ (A i).toTorus)))]
 
@@ -156,6 +167,20 @@ theorem multiplicity_nonneg_and_eq_zero_iff (i : ι) (hfi : (A i).FiniteEdges) :
   have := isNoetherian_ker_of_gluingDifference (fun i ↦ (A i).toTorus) i
   exact (A i).multiplicity_nonneg_and_eq_zero_iff_of_finite_ker hfi
 
+/-- For a finite-dimensional torus, the index counts its dimension once
+and the dimension of each restriction kernel. -/
+theorem index_gluingDifference_of_finite [Fintype ι] [Module.Finite K W] :
+    (gluingDifference (fun i ↦ (A i).toTorus)).index =
+      finrank K W + ∑ i, (finrank K (ker (A i).toTorus) : ℤ) :=
+  index_gluingDifference_of_surjective _ fun i ↦ (A i).surjective_toTorus_of_finite
+
+/-- With a finite-dimensional torus, a nonpositive gluing index detects
+vanishing of the torus and all base vertices, even for an infinite family. -/
+theorem index_gluingDifference_nonpos_iff_of_finite [Module.Finite K W] :
+    (gluingDifference (fun i ↦ (A i).toTorus)).index ≤ 0 ↔
+      Subsingleton W ∧ ∀ i, Subsingleton ((A i).vertex 0) :=
+  index_gluingDifference_nonpos_iff_of_surjective _ fun i ↦ (A i).surjective_toTorus_of_finite
+
 variable (hf : ∀ i, (A i).FiniteEdges)
 
 include hf
@@ -165,15 +190,7 @@ module. This criterion does not depend on the order of the twist. -/
 theorem forall_multiplicity_eq_zero_iff_finite :
     (∀ i, (A i).multiplicity = 0) ↔ Module.Finite K W := by
   simp_rw [fun i ↦ (multiplicity_nonneg_and_eq_zero_iff A i (hf i)).2]
-  refine ⟨finite_of_surjective_of_gluingDifference _, fun _ i ↦ ?_⟩
-  let D := A i
-  let := D.baseModule
-  let := D.baseTower
-  let := D.torusModule
-  let := D.torusTower
-  let := D.localized
-  have : IsArtinian R W := isArtinian_of_tower K inferInstance
-  exact IsLocalizedModule.Away.surjective_of_isArtinian_range D.restriction D.parameter
+  exact ⟨finite_of_surjective_of_gluingDifference _, fun _ i ↦ (A i).surjective_toTorus_of_finite⟩
 
 variable [Fintype ι] (h : ι → ℤ) (hh : ∀ i, 0 < h i)
 
@@ -198,11 +215,12 @@ theorem sum_mul_multiplicity_eq_zero_iff_subsingleton
   exact ⟨fun _ ↦ subsingleton_of_twisted_commute_of_injective hq hb hu hc,
     fun _ ↦ inferInstance⟩
 
-private theorem surjective_toTorus_of_degree_zero
+/-- Positive weights and degree zero ensure that every torus element
+has a lift at the base of each ray. -/
+theorem surjective_toTorus_of_degree_zero
     (hr : ∑ i, h i * (A i).multiplicity = 0) : ∀ i, Surjective (A i).toTorus := by
-  have ha := (forall_multiplicity_eq_zero_iff_finite A hf).mpr
-    ((sum_mul_multiplicity_eq_zero_iff_finite A hf h hh).mp hr)
-  exact fun i ↦ (multiplicity_nonneg_and_eq_zero_iff A i (hf i)).2.mp (ha i)
+  have := (sum_mul_multiplicity_eq_zero_iff_finite A hf h hh).mp hr
+  exact fun i ↦ (A i).surjective_toTorus_of_finite
 
 /-- In degree zero the Euler characteristic counts the common value and
 the independent choices of lifts at the base vertices. In particular
@@ -211,7 +229,8 @@ theorem index_gluingDifference_of_sum_mul_multiplicity_eq_zero
     (hr : ∑ i, h i * (A i).multiplicity = 0) :
     (gluingDifference (fun i ↦ (A i).toTorus)).index =
       finrank K W + ∑ i, (finrank K (ker (A i).toTorus) : ℤ) := by
-  exact index_gluingDifference_of_surjective _ (surjective_toTorus_of_degree_zero A hf h hh hr)
+  have := (sum_mul_multiplicity_eq_zero_iff_finite A hf h hh).mp hr
+  exact index_gluingDifference_of_finite A
 
 /-- The nonpositive Euler characteristic test in degree zero: both the
 torus module and every base vertex must vanish. This works for the empty
@@ -220,8 +239,8 @@ theorem index_gluingDifference_nonpos_iff_of_sum_mul_multiplicity_eq_zero
     (hr : ∑ i, h i * (A i).multiplicity = 0) :
     (gluingDifference (fun i ↦ (A i).toTorus)).index ≤ 0 ↔
       Subsingleton W ∧ ∀ i, Subsingleton ((A i).vertex 0) := by
-  exact index_gluingDifference_nonpos_iff_of_surjective _
-    (surjective_toTorus_of_degree_zero A hf h hh hr)
+  have := (sum_mul_multiplicity_eq_zero_iff_finite A hf h hh).mp hr
+  exact index_gluingDifference_nonpos_iff_of_finite A
 
 end LocalizedRay
 

@@ -135,18 +135,6 @@ theorem index_gluingDifference_of_subsingleton [Fintype ι] [Subsingleton W]
   rw [index_gluingDifference]
   simp [index_eq_of_finiteDimensional, finrank_zero_of_subsingleton]
 
-/-- For vanishing common module, zero Euler characteristic forces all local
-modules to vanish, including for an empty family. -/
-theorem index_gluingDifference_eq_zero_iff_of_subsingleton [Subsingleton W]
-    [Module.Finite K (ker (gluingDifference q))] :
-    (gluingDifference q).index = 0 ↔ ∀ i, Subsingleton (M i) := by
-  have hs : Surjective (gluingDifference q) := fun y ↦ ⟨0, Subsingleton.elim _ y⟩
-  rw [index_of_surjective hs, Nat.cast_eq_zero, finrank_zero_iff,
-    ker_eq_top.mpr (Subsingleton.elim (gluingDifference q) 0)]
-  rw [Submodule.topEquiv.toEquiv.subsingleton_congr]
-  exact ⟨fun _ i ↦ ((surjective_eval (β := M) i).comp (Prod.snd_surjective (α := W))).subsingleton,
-    fun _ ↦ inferInstance⟩
-
 /-- For surjective restrictions, the index counts a common value and a choice of
 lift along each restriction. -/
 theorem index_gluingDifference_of_surjective [Fintype ι]
@@ -161,20 +149,31 @@ forces the common module and every local module to vanish. -/
 theorem index_gluingDifference_nonpos_iff_of_surjective
     [Module.Finite K (ker (gluingDifference q))] (hq : ∀ i, Surjective (q i)) :
     (gluingDifference q).index ≤ 0 ↔ Subsingleton W ∧ ∀ i, Subsingleton (M i) := by
+  rw [index_of_surjective (surjective_gluingDifference q hq), ← Nat.cast_zero (R := ℤ),
+    Nat.cast_le, nonpos_iff_eq_zero, finrank_zero_iff]
   constructor
-  · intro h
-    have hz : (gluingDifference q).index = 0 := h.antisymm (by
-      rw [index_of_surjective (surjective_gluingDifference q hq)]
-      exact Int.natCast_nonneg _)
-    have : Subsingleton (ker (gluingDifference q)) := by
-      rwa [index_of_surjective (surjective_gluingDifference q hq), Nat.cast_eq_zero,
-        finrank_zero_iff] at hz
+  · intro hk
     have hs : Surjective ((fst K W _).domRestrict (ker (gluingDifference q))) := by
       rw [← range_eq_top, range_fst_ker_gluingDifference]
       simp [fun i ↦ range_eq_top.mpr (hq i)]
-    have := hs.subsingleton
-    exact ⟨this, (index_gluingDifference_eq_zero_iff_of_subsingleton q).mp hz⟩
+    have hw := hs.subsingleton
+    rw [ker_eq_top.mpr (Subsingleton.elim (gluingDifference q) 0),
+      Submodule.topEquiv.toEquiv.subsingleton_congr] at hk
+    exact ⟨hw, fun i ↦
+      ((surjective_eval (β := M) i).comp (Prod.snd_surjective (α := W))).subsingleton⟩
   · rintro ⟨hw, hm⟩
-    exact ((index_gluingDifference_eq_zero_iff_of_subsingleton q).mpr hm).le
+    infer_instance
+
+/-- For vanishing common module, zero Euler characteristic forces all local
+modules to vanish, including for an empty family. -/
+theorem index_gluingDifference_eq_zero_iff_of_subsingleton [Subsingleton W]
+    [Module.Finite K (ker (gluingDifference q))] :
+    (gluingDifference q).index = 0 ↔ ∀ i, Subsingleton (M i) := by
+  have hq : ∀ i, Surjective (q i) := fun _ ↦ surjective_to_subsingleton _
+  have h := index_gluingDifference_nonpos_iff_of_surjective q hq
+  have hn : 0 ≤ (gluingDifference q).index := by
+    rw [index_of_surjective (surjective_gluingDifference q hq)]
+    exact Int.natCast_nonneg _
+  exact ⟨fun hz ↦ (h.mp hz.le).2, fun hm ↦ (h.mpr ⟨inferInstance, hm⟩).antisymm hn⟩
 
 end LinearMap
