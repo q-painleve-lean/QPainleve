@@ -30,6 +30,15 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{max u v}}
 /-- The labels of the integer steps, omitting the intermediate flag labels. -/
 abbrev integerLabels (i : I) (k : ℤ) : RayIndex n × Unit := (.inl (i, k), ())
 
+/-- A window on the selected integer labels ignores all intermediate flag steps. -/
+@[simp] theorem window_select_integerLabels {Y : Scheme.{u}} {J : Type*}
+    {m : J → ℕ} {R : Y.Modules} [MonObj R] (M : RayDiagram m R) (c : J → ℤ) :
+    Mod.Labelled.window ((Mod.Labelled.select (integerLabels m)).obj M) c =
+      ⨅ i, filtration M i (c i) := by
+  rw [Mod.Labelled.window_eq_iInf]
+  simp only [filtration_def, Mod.Labelled.select_obj_step]
+  rfl
+
 -- The step formula compares subobjects of the same ambient module,
 -- and both comparisons have identity components. Their types use this reduction.
 /-- Keep the entire integer filtration on each ray. Pullbacks on both
