@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.LocallyConstantRank
-import TauCeti.AlgebraicGeometry.Cohomology.PushforwardAcyclic.Affine
+public import QPainleve.AlgebraicGeometry.VectorBundle.EulerCharacteristic
 import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Degree
 import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Pullback
 
@@ -78,12 +78,7 @@ theorem eulerCharBelow_tensor_pushforward_eq_intersectionNumber_det_add
     (L : InvertibleSheaf C) :
     eulerCharBelow k X (E.obj ⊗ (pushforward i).obj L.obj) 2 =
       intersectionNumber k i (LineBundleClass.mk E.det) + r * eulerCharBelow k C L.obj 2 := by
-  let e : E.obj ⊗ (pushforward i).obj L.obj ≅
-      (pushforward i).obj ((pullback i).obj E.obj ⊗ L.obj) :=
-    (FiniteLocallyFreeSheaf.pushforwardTensorLeftIso i E).app L.obj ≪≫
-      (pushforward i).mapIso (whiskerRightIso
-        ((FiniteLocallyFreeSheaf.pullbackCompιIso i).app E) L.obj)
-  rw [eulerCharBelow_congr k e, i.eulerCharBelow_pushforward_of_isAffineHom,
+  rw [eulerCharBelow_tensor_pushforward_eq_pullback_tensor,
     E.eulerCharBelow_pullback_tensor_eq_intersectionNumber_det_add k hC i hE]
 
 end AlgebraicGeometry.Scheme.Modules

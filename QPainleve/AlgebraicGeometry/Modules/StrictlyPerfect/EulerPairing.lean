@@ -11,6 +11,9 @@ public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection.Cartier
 import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Zero
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Dual
+import TauCeti.AlgebraicGeometry.Cohomology.ConnectedComponents.Basic
+import TauCeti.AlgebraicGeometry.Cohomology.Proper.Basic
+import TauCeti.AlgebraicGeometry.Noetherian
 import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
 
 /-!
@@ -45,6 +48,13 @@ def eulerPairingBelow (h : isStrictlyPerfect X K) (M : X.Modules) (b : ℕ) : �
 theorem eulerPairingBelow_def (h : isStrictlyPerfect X K) (M : X.Modules) (b : ℕ) :
     h.eulerPairingBelow k M b =
       ∑ᶠ n : ℤ, (n.negOnePow : ℤ) * eulerCharBelow k X ((h.term n).dual.obj ⊗ M) b := (rfl)
+
+/-- Isomorphic coefficient sheaves give the same pairing at every cutoff. -/
+theorem eulerPairingBelow_congr (h : isStrictlyPerfect X K) {M N : X.Modules}
+    (e : M ≅ N) (b : ℕ) : h.eulerPairingBelow k M b = h.eulerPairingBelow k N b := by
+  rw [eulerPairingBelow_def, eulerPairingBelow_def]
+  exact finsum_congr fun n ↦ congrArg (_ * ·)
+    (eulerCharBelow_congr k ((tensorLeft (h.term n).dual.obj).mapIso e) b)
 
 @[simp] theorem eulerPairingBelow_zero (h : isStrictlyPerfect X K) (M : X.Modules) :
     h.eulerPairingBelow k M 0 = 0 := by
@@ -150,28 +160,77 @@ theorem eulerPairingBelow_pushforward_eq (h : isStrictlyPerfect X K) (L : Invert
   rw [he, mk_det_dual, intersectionNumber_inv_of_topologicalKrullDim_le_one k hC]
   ring
 
-variable (hi : ∀ c d : C, i c ∈ connectedComponent (i d))
+private theorem eulerPairingBelow_pushforward_eq_of_mem_connectedComponent
+    (hi : ∀ c d : C, i c ∈ connectedComponent (i d)) (d : C)
+    (h : isStrictlyPerfect X K) (L : InvertibleSheaf C) :
+    h.eulerPairingBelow k ((pushforward i).obj L.obj) 2 =
+      h.virtualRank (i d) * eulerCharBelow k C L.obj 2 -
+        intersectionNumber k i h.determinantClass :=
+  h.eulerPairingBelow_pushforward_eq k hC i L (i d) fun n c ↦
+    (h.term n).rank.apply_eq_of_isPreconnected
+      isPreconnected_connectedComponent (hi c d) mem_connectedComponent
 
-include hi
+omit hC in
+private theorem eulerPairingBelow_pushforward_eq_sum_connectedComponents
+    [LocallyConnectedSpace C] [Fintype (ConnectedComponents C)]
+    (h : isStrictlyPerfect X K) (L : InvertibleSheaf C) (b : ℕ) :
+    h.eulerPairingBelow k ((pushforward i).obj L.obj) b =
+      ∑ D : ConnectedComponents C, h.eulerPairingBelow k
+        ((pushforward (Scheme.Opens.ι D.opens ≫ i)).obj
+          ((InvertibleSheaf.pullback (Scheme.Opens.ι D.opens)).obj L).obj) b := by
+  obtain ⟨s, hs⟩ := h.support
+  simp only [h.eulerPairingBelow_eq_sum k _ _ hs]
+  rw [Finset.sum_comm (s := Finset.univ)]
+  refine Finset.sum_congr rfl fun n _ ↦ ?_
+  let E := (h.term n).dual
+  let M := (pullback i).obj E.obj ⊗ L.obj
+  have e (D : ConnectedComponents C) :
+      (restrictFunctor (Scheme.Opens.ι D.opens)).obj M ≅
+        (pullback (Scheme.Opens.ι D.opens ≫ i)).obj E.obj ⊗
+          ((InvertibleSheaf.pullback (Scheme.Opens.ι D.opens)).obj L).obj :=
+    (restrictFunctorIsoPullback (Scheme.Opens.ι D.opens)).app M ≪≫
+      (Functor.Monoidal.μIso (pullback (Scheme.Opens.ι D.opens)) _ _).symm ≪≫
+      whiskerRightIso ((pullbackComp (Scheme.Opens.ι D.opens) i).app E.obj) _
+  have hfin (j : ℕ) (_ : j < b) (D : ConnectedComponents C) :
+      FiniteDimensional k (Cohomology ((restrictFunctor (Scheme.Opens.ι D.opens)).obj M) j) := by
+    have : IsProper ((Scheme.Opens.toScheme D.opens) ↘ Spec (.of k)) :=
+      inferInstanceAs (IsProper (Scheme.Opens.ι D.opens ≫ (C ↘ Spec (.of k))))
+    exact (finiteDimensional_cohomology_congr k (e D) j).mpr
+      (finite_cohomology_of_isProper k _ j)
+  rw [eulerCharBelow_tensor_pushforward_eq_pullback_tensor k i E L.obj b,
+    eulerCharBelow_eq_sum_connectedComponents k M b hfin, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun D _ ↦ ?_
+  rw [eulerCharBelow_tensor_pushforward_eq_pullback_tensor k (Scheme.Opens.ι D.opens ≫ i) E,
+    eulerCharBelow_congr k (e D)]
 
-/-- For curves mapping into one connected component, cutoff two gives a pairing
-invariant under quasi-isomorphisms of strictly perfect complexes. -/
+/-- At cutoff two the pairing with a line pushed forward from a proper curve
+is invariant under quasi-isomorphisms, even for disconnected curves. -/
 theorem eulerPairingBelow_pushforward_eq_of_quasiIso
     {K' : CochainComplex X.Modules ℤ} (h : isStrictlyPerfect X K) (h' : isStrictlyPerfect X K')
     (f : K ⟶ K') [QuasiIso f] (L : InvertibleSheaf C) :
     h.eulerPairingBelow k ((pushforward i).obj L.obj) 2 =
       h'.eulerPairingBelow k ((pushforward i).obj L.obj) 2 := by
-  rcases isEmpty_or_nonempty C with he | ⟨⟨d⟩⟩
-  · have hz := (pushforward i).map_isZero (Scheme.Modules.isZero_of_isEmpty L.obj)
-    rw [h.eulerPairingBelow_eq_zero_of_isZero k hz, h'.eulerPairingBelow_eq_zero_of_isZero k hz]
-  · rw [h.eulerPairingBelow_pushforward_eq k hC i L (i d)
-      (fun n c ↦ (h.term n).rank.apply_eq_of_isPreconnected
-        isPreconnected_connectedComponent (hi c d) mem_connectedComponent),
-      h'.eulerPairingBelow_pushforward_eq k hC i L (i d)
-      (fun n c ↦ (h'.term n).rank.apply_eq_of_isPreconnected
-        isPreconnected_connectedComponent (hi c d) mem_connectedComponent),
-      h.virtualRank_eq_of_quasiIso h' f, h.determinantClass_eq_of_quasiIso h' f]
+  have : IsNoetherian C := isNoetherian_of_finiteType (C ↘ Spec (.of k))
+  let := Fintype.ofFinite (ConnectedComponents C)
+  rw [h.eulerPairingBelow_pushforward_eq_sum_connectedComponents k i,
+    h'.eulerPairingBelow_pushforward_eq_sum_connectedComponents k i]
+  refine Finset.sum_congr rfl fun D _ ↦ ?_
+  have : IsProper ((Scheme.Opens.toScheme D.opens) ↘ Spec (.of k)) :=
+    inferInstanceAs (IsProper (Scheme.Opens.ι D.opens ≫ (C ↘ Spec (.of k))))
+  have hd : topologicalKrullDim (Scheme.Opens.toScheme D.opens) ≤ 1 :=
+    (topologicalKrullDim_subspace_le C D.opens).trans hC
+  let j := Scheme.Opens.ι D.opens ≫ i
+  have hj (c d : (Scheme.Opens.toScheme D.opens)) : j c ∈ connectedComponent (j d) :=
+    (isPreconnected_range j.continuous).subset_connectedComponent
+      (Set.mem_range_self d) (Set.mem_range_self c)
+  obtain ⟨d⟩ := (inferInstance : Nonempty (Scheme.Opens.toScheme D.opens))
+  rw [h.eulerPairingBelow_pushforward_eq_of_mem_connectedComponent k hd j hj d,
+    h'.eulerPairingBelow_pushforward_eq_of_mem_connectedComponent k hd j hj d,
+    h.virtualRank_eq_of_quasiIso h' f, h.determinantClass_eq_of_quasiIso h' f]
 
+variable (hi : ∀ c d : C, i c ∈ connectedComponent (i d))
+
+include hi in
 /-- When the image lies in one connected component, an Euler-zero line
 pairs by the negative of the intersection with the determinant. -/
 theorem eulerPairingBelow_pushforward_of_eulerCharBelow_eq_zero
@@ -181,9 +240,8 @@ theorem eulerPairingBelow_pushforward_of_eulerCharBelow_eq_zero
   rcases isEmpty_or_nonempty C with he | ⟨⟨d⟩⟩
   · have hz := (pushforward i).map_isZero (Scheme.Modules.isZero_of_isEmpty L.obj)
     rw [h.eulerPairingBelow_eq_zero_of_isZero k hz, intersectionNumber_eq_zero_of_isEmpty, neg_zero]
-  · rw [h.eulerPairingBelow_pushforward_eq k hC i L (i d)
-      (fun n c ↦ (h.term n).rank.apply_eq_of_isPreconnected
-        isPreconnected_connectedComponent (hi c d) mem_connectedComponent), hL, mul_zero, zero_sub]
+  · rw [h.eulerPairingBelow_pushforward_eq_of_mem_connectedComponent k hC i hi d,
+      hL, mul_zero, zero_sub]
 
 end isStrictlyPerfect
 
