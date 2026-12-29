@@ -30,7 +30,11 @@ local notation "Pic" => Additive (LineBundleClass X)
 
 /-- The Picard class of the codimension-one cycle of a coherent torsion sheaf.
 The multiplicities are the generic lengths, including on nonreduced curves. -/
-@[expose] def torsionClass : Pic := weilToLineBundleClassHom X (M.torsionDivisor hM)
+def torsionClass : Pic := weilToLineBundleClassHom X (M.torsionDivisor hM)
+
+/-- The torsion class is the Picard image of the stalk-length divisor. -/
+theorem torsionClass_def :
+    M.torsionClass hM = weilToLineBundleClassHom X (M.torsionDivisor hM) := (rfl)
 
 /-- The class of a torsion sheaf is effective. -/
 theorem torsionClass_mem_effectiveClasses : M.torsionClass hM ∈ X.effectiveClasses :=
@@ -83,7 +87,7 @@ theorem graphLineProperty_iff_torsionClass_eq_zero_and_lengthEulerChar_eq_one :
     torsionClass_eq_zero_iff_finite_stalkSupport M hM k hX]
   refine and_congr_right fun h ↦ ?_
   have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
-  rw [lengthEulerChar_eq_eulerCharBelow_of_finite_stalkSupport k M h]
+  rw [lengthEulerChar_eq_eulerCharBelow_of_finite_stalkSupport k M h 0]
 
 include hX in
 /-- A sheaf whose class is anti-effective cannot contribute a nonpositive Euler
@@ -94,7 +98,25 @@ theorem isZero_of_neg_torsionClass_mem_effectiveClasses_of_lengthEulerChar_nonpo
   have hf := (M.torsionClass_eq_zero_iff_finite_stalkSupport hM k hX).mp
     (eq_zero_of_mem_effectiveClasses_of_neg_mem k hX (M.torsionClass_mem_effectiveClasses hM) he)
   have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
-  rw [lengthEulerChar_eq_eulerCharBelow_of_finite_stalkSupport k M hf] at hχ
+  rw [lengthEulerChar_eq_eulerCharBelow_of_finite_stalkSupport k M hf 0] at hχ
   exact M.isZero_of_finite_stalkSupport_of_eulerCharBelow_nonpos k hf (n := 0) hχ
+
+variable {F : X.Modules} [F.IsQuasicoherent] [F.IsFiniteType]
+    (hF : genericPoint X ∉ F.stalkSupport)
+
+include hX in
+/-- Of two sheaves with equal torsion class, the one with strictly larger Euler
+characteristic cannot vanish. -/
+theorem not_isZero_of_torsionClass_eq_of_lengthEulerChar_lt
+    (hc : M.torsionClass hM = F.torsionClass hF)
+    (hχ : lengthEulerChar k F < lengthEulerChar k M) : ¬IsZero M := by
+  intro hz
+  rw [lengthEulerChar_eq_zero_of_isZero k hz] at hχ
+  have he : -F.torsionClass hF ∈ X.effectiveClasses := by
+    rw [← hc, M.torsionClass_eq_zero_of_isZero hM hz, neg_zero]
+    exact X.effectiveClasses.zero_mem
+  have hzero := F.isZero_of_neg_torsionClass_mem_effectiveClasses_of_lengthEulerChar_nonpos
+    hF k hX he hχ.le
+  exact hχ.ne (lengthEulerChar_eq_zero_of_isZero k hzero)
 
 end AlgebraicGeometry.Scheme.Modules

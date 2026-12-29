@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
+import TauCeti.LinearAlgebra.Exact
 
 /-! # Stalk support in a short exact sequence -/
 
@@ -29,8 +30,7 @@ theorem stalkSupport_eq_union_of_shortExact {X : Scheme.{u}} {S : ShortComplex X
     (fun hx ↦ S.g.setOf_nontrivial_stalk_subset_of_epi hx)⟩
   by_contra! hz
   obtain ⟨h₁, h₃⟩ := hz
-  obtain ⟨y, hy⟩ := exists_ne (0 : S.X₂.presheaf.stalk x)
-  obtain ⟨z, rfl⟩ := (exact_stalkₗ_of_exact hs.exact x y).mp (Subsingleton.elim _ _)
-  exact hy (by rw [Subsingleton.elim z 0, map_zero])
+  exact (not_subsingleton_iff_nontrivial.mpr h)
+    (TauCeti.subsingleton_of_exact (exact_stalkₗ_of_exact hs.exact x))
 
 end AlgebraicGeometry.Scheme.Modules

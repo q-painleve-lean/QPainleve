@@ -25,10 +25,11 @@ theorem lengthEulerChar_eq_zero_of_isZero (R : Type u) [CommRing R] {X : Scheme.
   rw [lengthEulerChar_eq_sum_range R M (n := 0) fun i _ ↦ subsingleton_cohomology_of_isZero h i,
     Finset.sum_range_zero]
 
-/-- Finite support makes the full Euler characteristic agree with its first term. -/
+/-- Finite support makes the full Euler characteristic agree with every positive truncation. -/
 theorem lengthEulerChar_eq_eulerCharBelow_of_finite_stalkSupport (k : Type u) [Field k]
     {X : Scheme.{u}} [X.Over (Spec (.of k))] [JacobsonSpace X] (M : X.Modules)
-    (h : M.stalkSupport.Finite) : lengthEulerChar k M = eulerCharBelow k X M 1 := by
+    (h : M.stalkSupport.Finite) (n : ℕ) :
+    lengthEulerChar k M = eulerCharBelow k X M (n + 1) := by
   refine lengthEulerChar_eq_eulerCharBelow k M ?_
   rintro (_ | i) hi
   · omega
