@@ -28,7 +28,7 @@ smooth or projective. In particular it applies to the exceptional chains of mult
 
 public section
 
-open CategoryTheory MonoidalCategory
+open CategoryTheory MonoidalCategory CategoryTheory.Limits
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 open AlgebraicGeometry.Scheme.Modules LineBundleClass
 
@@ -82,6 +82,8 @@ theorem subsingleton_cohomology_one (h : HasNonnegativeTreeDegree k L I d) :
     exact subsingleton_cohomology_one_tensor_pushforwardSubscheme_of_projectiveLine L f
       (by rw [hd]; omega)
   | union _ hJ hi hj =>
+    have : PreservesLimits (tensorLeft L.obj) :=
+      SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
     exact subsingleton_cohomology_one_tensor_pushforwardSubscheme_inf
       (surjective_tensorRestrictionMap_of_isGloballyGenerated
         (k := k) le_sup_right hJ.isGloballyGenerated) hi hj
@@ -98,6 +100,8 @@ theorem finrank_cohomology_zero (h : HasNonnegativeTreeDegree k L I d) :
   | @union I J d e _ hI _ hi hj =>
     have := Module.finite_of_finrank_eq_succ hi
     have := Module.finite_of_finrank_eq_succ hj
+    have : PreservesLimits (tensorLeft L.obj) :=
+      SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
     have hr := finrank_cohomology_zero_tensor_pushforwardSubscheme_inf_add
       (surjective_tensorRestrictionMap_of_isGloballyGenerated
         (k := k) (le_sup_left : I ≤ I ⊔ J) hI.isGloballyGenerated)
@@ -108,11 +112,11 @@ theorem finrank_cohomology_zero (h : HasNonnegativeTreeDegree k L I d) :
 total degree, including when the point is shared by several components. -/
 theorem finrank_ker_tensorRestrictionMap (h : HasNonnegativeTreeDegree k L I d)
     (hp : I ≤ P) [IsIso (P.subscheme ↘ S)] :
-    Module.finrank k (LinearMap.ker (tensorRestrictionMap k L hp)) = d := by
+    Module.finrank k (LinearMap.ker (tensorRestrictionMap k L.obj hp)) = d := by
   have := Module.finite_of_finrank_eq_succ h.finrank_cohomology_zero
   have hs := surjective_tensorRestrictionMap_of_isGloballyGenerated
     (k := k) hp h.isGloballyGenerated
-  have hr := (tensorRestrictionMap k L hp).finrank_range_add_finrank_ker
+  have hr := (tensorRestrictionMap k L.obj hp).finrank_range_add_finrank_ker
   rw [LinearMap.range_eq_top.mpr hs, finrank_top,
     finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso, h.finrank_cohomology_zero] at hr
   omega
@@ -120,7 +124,7 @@ theorem finrank_ker_tensorRestrictionMap (h : HasNonnegativeTreeDegree k L I d)
 /-- On a degree-zero tree the value at any rational point determines a unique section. -/
 theorem bijective_tensorRestrictionMap_of_zero (h : HasNonnegativeTreeDegree k L I 0)
     (hp : I ≤ P) [IsIso (P.subscheme ↘ S)] :
-    Function.Bijective (tensorRestrictionMap k L hp) := by
+    Function.Bijective (tensorRestrictionMap k L.obj hp) := by
   have hd := h.finrank_cohomology_zero
   have hr := finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso k L P
   have := Module.finite_of_finrank_eq_succ hd
@@ -134,14 +138,16 @@ when the attached tree has total degree zero. No condition on the original subsc
 its degree is needed. -/
 theorem bijective_restriction_iff (hJ : HasNonnegativeTreeDegree k L J e)
     (I : X.IdealSheafData) [IsIso ((I ⊔ J).subscheme ↘ S)] :
-    Function.Bijective (tensorRestrictionMap k L (inf_le_left : I ⊓ J ≤ I)) ↔ e = 0 := by
+    Function.Bijective (tensorRestrictionMap k L.obj (inf_le_left : I ⊓ J ≤ I)) ↔ e = 0 := by
+  have : PreservesLimits (tensorLeft L.obj) :=
+    SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
   refine ⟨fun hb ↦ ?_, fun he ↦ bijective_tensorRestrictionMap_inf_le_left
     ((he ▸ hJ : HasNonnegativeTreeDegree k L J 0).bijective_tensorRestrictionMap_of_zero
       le_sup_right)⟩
-  let f := tensorRestrictionMap k L (le_sup_right : J ≤ I ⊔ J)
+  let f := tensorRestrictionMap k L.obj (le_sup_right : J ≤ I ⊔ J)
   have hk : LinearMap.ker f = ⊥ := by
     refine LinearMap.ker_eq_bot'.mpr fun y hy ↦ ?_
-    have he : tensorRestrictionMap k L le_sup_left (0 : H⁰(I)) = f y := by rw [map_zero, hy]
+    have he : tensorRestrictionMap k L.obj le_sup_left (0 : H⁰(I)) = f y := by rw [map_zero, hy]
     obtain ⟨z, hz, rfl⟩ := exists_tensorRestrictionMap_eq _ y he
     rw [hb.1 (hz.trans (map_zero _).symm), map_zero]
   have hr := hJ.finrank_ker_tensorRestrictionMap (le_sup_right : J ≤ I ⊔ J)

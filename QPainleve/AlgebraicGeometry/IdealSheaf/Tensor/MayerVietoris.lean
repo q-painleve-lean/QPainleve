@@ -9,13 +9,13 @@ public import TauCeti.AlgebraicGeometry.Cohomology.Module.Base
 public import TauCeti.AlgebraicGeometry.IdealSheaf.MayerVietoris
 
 import TauCeti.AlgebraicGeometry.Cohomology.LongExactSequence
-import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Basic
 
 /-!
 # Gluing sections on a union of closed subschemes
 
-For a line bundle on the ambient scheme we work with its restrictions extended by zero.
-Tensoring the closed Mayer–Vietoris sequence gives existence and uniqueness of sections
+Restriction maps are defined for arbitrary sheaves of modules. For gluing we assume that
+tensoring with the coefficient sheaf preserves finite limits, as it does for a vector bundle.
+Tensoring the closed Mayer–Vietoris sequence then gives existence and uniqueness of sections
 with prescribed, compatible restrictions. In particular, if one component has exactly one
 extension of each section on the intersection, restriction to the other component is a
 linear isomorphism. The intersection and union are scheme theoretic throughout.
@@ -35,30 +35,61 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 noncomputable section
 
 variable {X : Scheme.{u}} (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
-  (L : InvertibleSheaf X) {I J P : X.IdealSheafData}
+  (E : X.Modules) {I J P : X.IdealSheafData}
 
-/-- Restriction of sections from `V(I)` to `V(J)`, using the projection formula model of
-the restrictions as sheaves on the ambient scheme. -/
-@[expose] def tensorRestrictionMap (h : I ≤ J) :
-    Cohomology (L.obj ⊗ I.pushforwardSubscheme) 0 →ₗ[k]
-      Cohomology (L.obj ⊗ J.pushforwardSubscheme) 0 :=
-  cohomologyMapBaseLinear k X ((tensorLeft L.obj).map (pushforwardSubschemeMap h)) 0
+/-- Restriction of sections from `V(I)` to `V(J)`, with both restrictions represented
+by tensoring on the ambient scheme. -/
+def tensorRestrictionMap (h : I ≤ J) :
+    Cohomology (E ⊗ I.pushforwardSubscheme) 0 →ₗ[k]
+      Cohomology (E ⊗ J.pushforwardSubscheme) 0 :=
+  cohomologyMapBaseLinear k X ((tensorLeft E).map (pushforwardSubschemeMap h)) 0
+
+/-- The restriction is induced by tensoring the quotient of structure sheaves with `E`. -/
+theorem tensorRestrictionMap_apply (h : I ≤ J)
+    (x : Cohomology (E ⊗ I.pushforwardSubscheme) 0) :
+    tensorRestrictionMap k E h x =
+      cohomologyMapBaseLinear k X ((tensorLeft E).map (pushforwardSubschemeMap h)) 0 x := by
+  rw [tensorRestrictionMap]
+
+/-- Under the identification of zeroth cohomology with sections, restriction acts by the
+map of sheaves evaluated on the whole space. -/
+theorem cohomologyZeroEquiv_tensorRestrictionMap (h : I ≤ J)
+    (x : Cohomology (E ⊗ I.pushforwardSubscheme) 0) :
+    cohomologyZeroEquiv _ (tensorRestrictionMap k E h x) =
+      ((tensorLeft E).map (pushforwardSubschemeMap h)).app ⊤ (cohomologyZeroEquiv _ x) := by
+  rw [tensorRestrictionMap_apply, coe_cohomologyMapBaseLinear,
+    cohomologyZeroEquiv_cohomologyMap]
+
+/-- Restricting to the same subscheme gives the identity. -/
+@[simp]
+theorem tensorRestrictionMap_refl (I : X.IdealSheafData) :
+    tensorRestrictionMap k E (le_refl I) = LinearMap.id := by
+  rw [tensorRestrictionMap, pushforwardSubschemeMap_refl, CategoryTheory.Functor.map_id,
+    cohomologyMapBaseLinear_id]
 
 /-- Restrictions through nested closed subschemes compose. -/
 @[simp]
 theorem tensorRestrictionMap_comp (h : I ≤ J) (h' : J ≤ P) :
-    tensorRestrictionMap k L h' ∘ₗ tensorRestrictionMap k L h =
-      tensorRestrictionMap k L (h.trans h') := by
+    tensorRestrictionMap k E h' ∘ₗ tensorRestrictionMap k E h =
+      tensorRestrictionMap k E (h.trans h') := by
   rw [tensorRestrictionMap, tensorRestrictionMap, ← cohomologyMapBaseLinear_comp,
     ← Functor.map_comp, pushforwardSubschemeMap_comp]
   rfl
 
-variable {k L}
+/-- Successive restrictions of a section agree with its direct restriction. -/
+@[simp]
+theorem tensorRestrictionMap_comp_apply (h : I ≤ J) (h' : J ≤ P)
+    (x : Cohomology (E ⊗ I.pushforwardSubscheme) 0) :
+    tensorRestrictionMap k E h' (tensorRestrictionMap k E h x) =
+      tensorRestrictionMap k E (h.trans h') x :=
+  DFunLike.congr_fun (tensorRestrictionMap_comp k E h h') x
 
-local notation "T" => tensorLeft L.obj
+variable {k E}
+
+local notation "T" => tensorLeft E
 
 private theorem map_comp_apply {A B C : X.Modules} (f : A ⟶ B) (g : B ⟶ C)
-    (n : ℕ) (x : Cohomology (L.obj ⊗ A) n) :
+    (n : ℕ) (x : Cohomology (E ⊗ A) n) :
     cohomologyMapBaseLinear k X ((T).map g) n (cohomologyMapBaseLinear k X ((T).map f) n x) =
       cohomologyMapBaseLinear k X ((T).map (f ≫ g)) n x := by
   rw [Functor.map_comp, cohomologyMapBaseLinear_comp, LinearMap.comp_apply]
@@ -70,7 +101,7 @@ private theorem map_neg {A B : X.Modules} (f : A ⟶ B) (n : ℕ) :
     cohomologyMapBaseLinear_zero]
 
 private theorem eq_zero_of_projections {M N : X.Modules} {n : ℕ}
-    (x : Cohomology (L.obj ⊗ (M ⊞ N)) n)
+    (x : Cohomology (E ⊗ (M ⊞ N)) n)
     (h₁ : cohomologyMapBaseLinear k X ((T).map biprod.fst) n x = 0)
     (h₂ : cohomologyMapBaseLinear k X ((T).map biprod.snd) n x = 0) : x = 0 := by
   have h := congrArg (fun f ↦ cohomologyMapBaseLinear k X ((T).map f) n x)
@@ -82,15 +113,24 @@ private theorem eq_zero_of_projections {M N : X.Modules} {n : ℕ}
 
 local notation "A" => I.pushforwardSubscheme
 local notation "B" => J.pushforwardSubscheme
-local notation "res" => tensorRestrictionMap k L
+local notation "res" => tensorRestrictionMap k E
+
+/-- The two restrictions of a section agree on the scheme-theoretic intersection. -/
+theorem tensorRestrictionMap_inf_sup
+    (z : Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0) :
+    res (le_sup_left : I ≤ I ⊔ J) (res inf_le_left z) = res le_sup_right (res inf_le_right z) := by
+  rw [← LinearMap.comp_apply, ← LinearMap.comp_apply, tensorRestrictionMap_comp,
+    tensorRestrictionMap_comp]
+
+variable [PreservesFiniteLimits (tensorLeft E)]
 
 /-- Two sections on a scheme-theoretic union are equal if they agree on both pieces. -/
 theorem tensorRestrictionMap_ext
-    {x y : Cohomology (L.obj ⊗ (I ⊓ J).pushforwardSubscheme) 0}
+    {x y : Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0}
     (h₁ : res inf_le_left x = res inf_le_left y)
     (h₂ : res inf_le_right x = res inf_le_right y) : x = y := by
   let S := (mayerVietoris I J).map T
-  have hs : S.ShortExact := shortExact_map_tensorLeft L.obj (shortExact_mayerVietoris I J)
+  have hs : S.ShortExact := (shortExact_mayerVietoris I J).map_of_exact T
   have := hs.mono_f
   apply sub_eq_zero.mp
   have hi : Injective (cohomologyMapBaseLinear k X S.f 0) := by
@@ -99,7 +139,7 @@ theorem tensorRestrictionMap_ext
   apply hi
   erw [map_zero]
   change cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).f) 0 (x - y) = 0
-  apply eq_zero_of_projections (M := A) (N := B) (L := L) (k := k)
+  apply eq_zero_of_projections (M := A) (N := B) (E := E) (k := k)
   · erw [map_comp_apply, mayerVietoris_f, biprod.lift_fst, map_sub, sub_eq_zero]
     exact h₁
   · erw [map_comp_apply, mayerVietoris_f, biprod.lift_snd, map_neg, LinearMap.neg_apply,
@@ -108,11 +148,11 @@ theorem tensorRestrictionMap_ext
 
 /-- Existence of a section on a union with prescribed compatible restrictions. -/
 theorem exists_tensorRestrictionMap_eq
-    (x : Cohomology (L.obj ⊗ A) 0) (y : Cohomology (L.obj ⊗ B) 0)
+    (x : Cohomology (E ⊗ A) 0) (y : Cohomology (E ⊗ B) 0)
     (h : res le_sup_left x = res le_sup_right y) :
-    ∃ z : Cohomology (L.obj ⊗ (I ⊓ J).pushforwardSubscheme) 0,
+    ∃ z : Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0,
       res inf_le_left z = x ∧ res inf_le_right z = y := by
-  have hs := shortExact_map_tensorLeft L.obj (shortExact_mayerVietoris I J)
+  have hs := (shortExact_mayerVietoris I J).map_of_exact T
   -- The second summand of the first Mayer–Vietoris map carries a minus sign.
   let w := cohomologyMapBaseLinear k X ((T).map (biprod.inl : A ⟶ A ⊞ B)) 0 x -
     cohomologyMapBaseLinear k X ((T).map biprod.inr) 0 y
@@ -141,13 +181,6 @@ theorem exists_tensorRestrictionMap_eq
       CategoryTheory.Functor.map_id, cohomologyMapBaseLinear_id, neg_inj] at hh
     exact hh
 
-/-- The two restrictions of a section agree on the scheme-theoretic intersection. -/
-theorem tensorRestrictionMap_inf_sup
-    (z : Cohomology (L.obj ⊗ (I ⊓ J).pushforwardSubscheme) 0) :
-    res (le_sup_left : I ≤ I ⊔ J) (res inf_le_left z) = res le_sup_right (res inf_le_right z) := by
-  rw [← LinearMap.comp_apply, ← LinearMap.comp_apply, tensorRestrictionMap_comp,
-    tensorRestrictionMap_comp]
-
 /-- If every section on the intersection comes from the second piece, every section on the
 first piece extends to the union. -/
 theorem surjective_tensorRestrictionMap_inf_le_left
@@ -163,17 +196,17 @@ omit [X.Over (Spec (.of k))] in
 intersection, provided the restriction from the first piece is onto. -/
 theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_inf_add
     {K : Type u} [Field K] [X.Over (Spec (.of K))]
-    [FiniteDimensional K (Cohomology (L.obj ⊗ A) 0)]
-    [FiniteDimensional K (Cohomology (L.obj ⊗ B) 0)]
-    (h : Function.Surjective (tensorRestrictionMap K L (le_sup_left : I ≤ I ⊔ J))) :
-    Module.finrank K (Cohomology (L.obj ⊗ (I ⊓ J).pushforwardSubscheme) 0) +
-      Module.finrank K (Cohomology (L.obj ⊗ (I ⊔ J).pushforwardSubscheme) 0) =
-      Module.finrank K (Cohomology (L.obj ⊗ A) 0) +
-      Module.finrank K (Cohomology (L.obj ⊗ B) 0) := by
-  let f := (tensorRestrictionMap K L (inf_le_left : I ⊓ J ≤ I)).prod
-    (tensorRestrictionMap K L (inf_le_right : I ⊓ J ≤ J))
-  let g := (tensorRestrictionMap K L (le_sup_left : I ≤ I ⊔ J)).coprod
-    (-tensorRestrictionMap K L (le_sup_right : J ≤ I ⊔ J))
+    [FiniteDimensional K (Cohomology (E ⊗ A) 0)]
+    [FiniteDimensional K (Cohomology (E ⊗ B) 0)]
+    (h : Function.Surjective (tensorRestrictionMap K E (le_sup_left : I ≤ I ⊔ J))) :
+    Module.finrank K (Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0) +
+      Module.finrank K (Cohomology (E ⊗ (I ⊔ J).pushforwardSubscheme) 0) =
+      Module.finrank K (Cohomology (E ⊗ A) 0) +
+      Module.finrank K (Cohomology (E ⊗ B) 0) := by
+  let f := (tensorRestrictionMap K E (inf_le_left : I ⊓ J ≤ I)).prod
+    (tensorRestrictionMap K E (inf_le_right : I ⊓ J ≤ J))
+  let g := (tensorRestrictionMap K E (le_sup_left : I ≤ I ⊔ J)).coprod
+    (-tensorRestrictionMap K E (le_sup_right : J ≤ I ⊔ J))
   have hi : Function.Injective f := fun _ _ he ↦
     tensorRestrictionMap_ext (k := K) (congrArg Prod.fst he) (congrArg Prod.snd he)
   have he : Function.Exact f g := by
@@ -219,17 +252,17 @@ theorem surjective_tensorRestrictionMap_inf_le_right
 from the second piece cover the intersection. -/
 theorem subsingleton_cohomology_one_tensor_pushforwardSubscheme_inf
     (h : Function.Surjective (res (le_sup_right : J ≤ I ⊔ J)))
-    (h₁ : Subsingleton (Cohomology (L.obj ⊗ A) 1))
-    (h₂ : Subsingleton (Cohomology (L.obj ⊗ B) 1)) :
-    Subsingleton (Cohomology (L.obj ⊗ (I ⊓ J).pushforwardSubscheme) 1) := by
+    (h₁ : Subsingleton (Cohomology (E ⊗ A) 1))
+    (h₂ : Subsingleton (Cohomology (E ⊗ B) 1)) :
+    Subsingleton (Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 1) := by
   let S := (mayerVietoris I J).map T
-  have hs : S.ShortExact := shortExact_map_tensorLeft L.obj (shortExact_mayerVietoris I J)
+  have hs : S.ShortExact := (shortExact_mayerVietoris I J).map_of_exact T
   have he := exact_cohomologyδBaseLinear_cohomologyMapBaseLinear k X hs 0 1 rfl
   suffices ∀ x : Cohomology S.X₁ 1, x = 0 from
     ⟨fun x y ↦ (this x).trans (this y).symm⟩
   intro x
   have hx : cohomologyMapBaseLinear k X S.f 1 x = 0 := by
-    apply eq_zero_of_projections (M := A) (N := B) (L := L) (k := k)
+    apply eq_zero_of_projections (M := A) (N := B) (E := E) (k := k)
     · exact h₁.elim _ _
     · exact h₂.elim _ _
   obtain ⟨z, rfl⟩ := (he x).mp hx

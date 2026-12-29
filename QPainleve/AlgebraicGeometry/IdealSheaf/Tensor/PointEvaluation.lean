@@ -105,16 +105,16 @@ generated on the source subscheme. The ambient scheme need not be proper or redu
 theorem surjective_tensorRestrictionMap_of_isGloballyGenerated
     (h : I ≤ P) [IsIso (P.subscheme ↘ S)]
     (hL : ((InvertibleSheaf.pullback I.subschemeι).obj L).IsGloballyGenerated) :
-    Function.Surjective (tensorRestrictionMap k L h) := by
+    Function.Surjective (tensorRestrictionMap k L.obj h) := by
   have hd := finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso k L P
   apply surjective_of_ne_zero_of_finrank_eq_one hd
   intro he
   let f := (tensorLeft L.obj).map (pushforwardSubschemeMap h)
   have hf (s : Γ(L.obj ⊗ I.pushforwardSubscheme, ⊤)) : f.app ⊤ s = 0 := by
     obtain ⟨x, rfl⟩ := (cohomologyZeroEquiv _).surjective s
-    have hz : cohomologyMapBaseLinear k X f 0 x = 0 := DFunLike.congr_fun he x
-    rw [coe_cohomologyMapBaseLinear] at hz
-    erw [← cohomologyZeroEquiv_cohomologyMap, hz, map_zero]
+    have hz := cohomologyZeroEquiv_tensorRestrictionMap k L.obj h x
+    rw [he, LinearMap.zero_apply, map_zero] at hz
+    exact hz.symm
   let e := restrictionIsoPushforward I L
   let N := (InvertibleSheaf.pullback P.subschemeι).obj L
   let e' := restrictionIsoPushforwardInclusion h L
@@ -153,7 +153,7 @@ private theorem exists_nonvanishing_of_surjective_app {Y : Scheme.{u}} (i : Y �
   exact fun hz ↦ ht (by rw [hz, map_zero])
 
 private theorem exists_nonvanishing_of_surjective_tensorRestrictionMap
-    (h : I ≤ J) (hs : Function.Surjective (tensorRestrictionMap k L h))
+    (h : I ≤ J) (hs : Function.Surjective (tensorRestrictionMap k L.obj h))
     (hJ : ((InvertibleSheaf.pullback J.subschemeι).obj L).IsGloballyGenerated)
     (x : I.subscheme) (hx : I.subschemeι x ∈ J.support) :
     ∃ s, x ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus
@@ -163,9 +163,9 @@ private theorem exists_nonvanishing_of_surjective_tensorRestrictionMap
     intro t
     obtain ⟨y, rfl⟩ := (cohomologyZeroEquiv _).surjective t
     obtain ⟨z, hz⟩ := hs y
-    change cohomologyMapBaseLinear k X f 0 z = y at hz
-    rw [coe_cohomologyMapBaseLinear] at hz
-    exact ⟨cohomologyZeroEquiv _ z, by rw [← cohomologyZeroEquiv_cohomologyMap, hz]⟩
+    exact ⟨cohomologyZeroEquiv _ z,
+      (cohomologyZeroEquiv_tensorRestrictionMap k L.obj h z).symm.trans
+        (congrArg (cohomologyZeroEquiv _) hz)⟩
   let e := restrictionIsoPushforward I L
   let N := (InvertibleSheaf.pullback J.subschemeι).obj L
   let e' := restrictionIsoPushforwardInclusion h L
@@ -190,6 +190,8 @@ theorem isGloballyGenerated_pullback_inf_of_isIso [IsIso ((I ⊔ J).subscheme �
     (hI : ((InvertibleSheaf.pullback I.subschemeι).obj L).IsGloballyGenerated)
     (hJ : ((InvertibleSheaf.pullback J.subschemeι).obj L).IsGloballyGenerated) :
     ((InvertibleSheaf.pullback (I ⊓ J).subschemeι).obj L).IsGloballyGenerated := by
+  have : PreservesLimits (tensorLeft L.obj) :=
+    SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
   apply InvertibleSheaf.isGloballyGenerated_iff.mpr
   intro x
   have hx : (I ⊓ J).subschemeι x ∈ (I ⊓ J).support :=
@@ -210,7 +212,7 @@ and rank zero off it. In particular a node in a union contributes just one value
 theorem finrank_range_tensorRestrictionMap_sup_of_isGloballyGenerated
     (hI : ((InvertibleSheaf.pullback I.subschemeι).obj L).IsGloballyGenerated)
     (P : X.IdealSheafData) [IsIso (P.subscheme ↘ S)] [Decidable (I ≤ P)] :
-    finrank k (LinearMap.range (tensorRestrictionMap k L (le_sup_left : I ≤ I ⊔ P))) =
+    finrank k (LinearMap.range (tensorRestrictionMap k L.obj (le_sup_left : I ≤ I ⊔ P))) =
       if I ≤ P then 1 else 0 := by
   split
   next h =>
