@@ -78,6 +78,14 @@ variable [HasDerivedCategory.{w} (ModuleCat.{v} R)]
   {Δ : (⨁ fun i ↦ Q.obj ((D i).obj 0)) ⊞ W ⟶ ⨁ fun _ : ι ↦ W}
   {δ : (⨁ fun _ : ι ↦ W) ⟶ Γ⟦(1 : ℤ)⟧}
 
+omit [Finite ι] in
+/-- Each stage maps to the common torus with flat cofiber in the supporting degree. -/
+theorem trW_of_layers (hc : ∀ i, IsColimit (c i)) (e : ∀ i, Q.obj (c i).pt ≅ W)
+    (ht : ∀ i j, (flatInDegree R d).trW (Q.map ((D i).map (homOfLE (Nat.le_succ j)))))
+    (j : ℕ) (i : ι) : (flatInDegree R d).trW (Q.map ((c i).ι.app j) ≫ (e i).hom) :=
+  (flatInDegree R d).trW.comp_mem _ _ ((hc i).trW_ι_of_succ (ht i) j)
+    ((flatInDegree R d).trW.of_isIso (e i).hom)
+
 /-- Flatness and concentration of global sections and elementary layers imply
 the same at the torus and every ray vertex. The maps of modules to the torus
 and the transition maps along each ray are universally injective. No amplitude
@@ -95,14 +103,11 @@ theorem flatInDegree_vertices_of_layers
       ∀ i j, flatInDegree R d (Q.obj ((D i).obj j)) ∧
         ((H d).map (Q.map ((c i).ι.app j) ≫ (e i).hom)).hom.IsPure ∧
         ∀ ⦃k⦄ (f : j ⟶ k), ((H d).map (Q.map ((D i).map f))).hom.IsPure := by
-  let P := flatInDegree R d
   obtain ⟨hw, hm, hs⟩ := flatInDegree_torus_of_comparison hT hΔ hΓ
-    (fun i ↦ P.trW.comp_mem _ _ ((hc i).trW_ι_of_trW_map 0
-      (fun _ f ↦ flatInDegree.trW_map_of_succ f (fun m _ _ ↦ ht i m)))
-      (P.trW.of_isIso (e i).hom))
+    (trW_of_layers hc e ht 0)
   refine ⟨hw, hs, fun i j ↦ ?_⟩
   obtain ⟨hv, hp, _⟩ := (hc i).flatInDegree_stages_of_succ (ht i)
-    (P.prop_of_iso (e i).symm hw) ((hm i).isZero_homology _ (by lia)) j
+    ((flatInDegree R d).prop_of_iso (e i).symm hw) ((hm i).isZero_homology _ (by lia)) j
   have hv' := hv.isZero_homology (d + 1) (by lia)
   refine ⟨hv, ?_,
     fun _ f ↦ flatInDegree.isPure_homologyMap
