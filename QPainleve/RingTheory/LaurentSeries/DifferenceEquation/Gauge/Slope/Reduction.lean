@@ -58,11 +58,6 @@ theorem existsUnique_isSlopeReduction
 
 variable {a u q} {c d : ℚ}
 
-/-- The transformed system has no couplings between distinct slopes. -/
-theorem IsSlopeReduction.noncompactPart_eq_zero {e : U} {p : U × U}
-    (h : IsSlopeReduction a u q c e p) : noncompactPart (λₘ ∘ Sigma.fst) ((1 + p.2) * D) = 0 := by
-  simp [noncompactPart_add, h.residual_diag]
-
 /-- A normalized reduction is also one at any weaker precision. -/
 theorem IsSlopeReduction.mono {e : U} {p : U × U}
     (h : IsSlopeReduction a u q c e p) (hd : d ≤ c) :

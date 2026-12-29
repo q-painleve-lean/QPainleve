@@ -59,10 +59,4 @@ variable [NonUnitalNonAssocSemiring V] [Fintype (Σ i, r i)]
       noncompactPart (s ∘ Sigma.fst) X * blockDiagonal' D :=
   noncompactPart_mul_of_compactPart_eq_right (compactPart_blockDiagonal' s D) X
 
-/-- Left multiplication by a block model respects the noncompact part. -/
-@[simp] theorem noncompactPart_blockDiagonal'_mul (X : Matrix I I V) :
-    noncompactPart (s ∘ Sigma.fst) (blockDiagonal' D * X : Matrix I I V) =
-      blockDiagonal' D * noncompactPart (s ∘ Sigma.fst) X :=
-  noncompactPart_mul_of_compactPart_eq_left (compactPart_blockDiagonal' s D) X
-
 end Matrix
