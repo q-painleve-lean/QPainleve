@@ -24,6 +24,16 @@ variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
     (hu : Pairwise fun i j ↦ IsUnit (a i - a j))
     (hn : ∀ i, d i ≠ 0 → IsNilpotent (c i - a (b i)))
 
+/-- At the bottom of a nonempty scalar filtration, a splitting into generalized
+eigenspaces gives lifting at any centre separated from the others by units.
+Each component may have its own exponent. -/
+theorem _root_.Monotone.first_le_map_sup_of_split (hm : Monotone F) (h₀ : F 0 = Q)
+    (hs : ∀ (i : Fin n) (x : M), x ∈ F i.succ → T x - c i • x ∈ F i.castSucc)
+    {m : ι → ℕ∞} (hQ : (⨆ i, Q ⊓ T.genEigenspace (a i) (m i)) = Q)
+    (j : ι) (hsep : ∀ i, i ≠ j → IsUnit (a i - a j)) (hn : 0 < n) :
+    Q ≤ Q.map (T - a j • (1 : Module.End R M)) ⊔ T.genEigenspace (a j) (m j) :=
+  Q.le_map_sup_of_iSup_inf_genEigenspace j hsep (Q.first_le_comap_of_scalar h₀ hm hs hn) hQ
+
 variable (hQ : (⨆ i, Q ⊓ T.maxGenEigenspace (a i)) = Q)
 
 include hu hn hQ
@@ -40,8 +50,8 @@ theorem _root_.QPainleve.iSup_inf_maxGenEigenspace (h₀ : F 0 = Q) (hm : Monoto
     (⨆ j, F k ⊓ T.maxGenEigenspace (a j)) = F k := by
   have he := hm.eq_sup_iSup_inf_maxGenEigenspace h₀ hs k hn
     (fun i hi hne _ _ _ h ↦ hsep i hi hne _ h)
-    (fun i hi hne ↦ Q.le_map_sup_of_iSup_inf_genEigenspace (n := fun _ ↦ ⊤) (b i) (hsep i hi hne)
-      (Q.first_le_comap_of_scalar h₀ hm hs (Nat.zero_lt_of_lt i.isLt)) hQ)
+    (fun i hi hne ↦ hm.first_le_map_sup_of_split h₀ hs (m := fun _ ↦ ⊤) hQ (b i)
+      (hsep i hi hne) (Nat.zero_lt_of_lt i.isLt))
   have hl : Q ≤ ⨆ j, F k ⊓ T.maxGenEigenspace (a j) :=
     hQ.ge.trans (iSup_mono fun j ↦ inf_le_inf_right _ (h₀ ▸ hm (Fin.zero_le k)))
   exact (sup_eq_right.mpr hl).symm.trans he.symm
@@ -58,8 +68,8 @@ theorem IsScalarFlag.primary_of_split (H : IsScalarFlag T c d Q P F) (j : ι)
       (fun k ↦ F k ⊓ T.maxGenEigenspace (a j)) := by
   refine H.inf_maxGenEigenspace p ?_ hn hu
   rintro ⟨i, -⟩
-  exact Q.le_map_sup_of_iSup_inf_genEigenspace (n := fun _ ↦ ⊤) j hs
-    (Q.first_le_comap_of_scalar H.first H.monotone H.scalar (Nat.zero_lt_of_lt i.isLt)) hQ
+  exact H.monotone.first_le_map_sup_of_split H.first H.scalar (m := fun _ ↦ ⊤) hQ j hs
+    (Nat.zero_lt_of_lt i.isLt)
 
 variable [DecidableEq ι] (hP : (⨆ i, P ⊓ T.maxGenEigenspace (a i)) = P)
 
