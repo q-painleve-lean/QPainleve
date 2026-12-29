@@ -117,13 +117,21 @@ private theorem vertex_terminal (S : Subobject (X.obj.obj w)) :
   change _ = (Subobject.pullback (X.obj.map (hw.from w))).obj S at h
   rwa [hw.from_self, Functor.map_id, Subobject.pullback_id] at h
 
+private noncomputable def intersectionInsertion :
+    GaloisInsertion (X.vertexSubobject w) (intersectAt hP hw X) := by
+  refine GaloisInsertion.monotoneIntro (intersectAt hP hw X).monotone
+    (X.vertexSubobject w).monotone ?_ (vertex_terminal hP hw X)
+  intro S
+  rw [le_iff_vertexSubobject_le]
+  intro j
+  exact (vertexSubobject_le_pullback S (hw.from j)).trans_eq
+    (vertexSubobject_pullback_const hP X (toConstant hP hw X) (X.vertexSubobject w S) j).symm
+
 /-- The subdiagram obtained by intersecting the vertices with a subobject at
 the terminal vertex, using the pullback in the full subcategory. -/
 noncomputable def diagramIntersection : Subobject (X.obj.obj w) ↪o Subobject X :=
-  OrderEmbedding.ofMapLEIff (intersectAt hP hw X)
-    fun _ _ ↦ by
-      refine ⟨fun h ↦ ?_, fun h ↦ (intersectAt hP hw X).monotone h⟩
-      simpa only [vertex_terminal] using (X.vertexSubobject w).monotone h
+  let gi := intersectionInsertion hP hw X
+  OrderEmbedding.ofMapLEIff (intersectAt hP hw X) fun _ _ ↦ gi.u_le_u_iff
 
 /-- Each component is the inverse image along the map to the terminal vertex. -/
 @[simp] theorem vertexSubobject_diagramIntersection (S : Subobject (X.obj.obj w)) (j : J) :
@@ -133,15 +141,8 @@ noncomputable def diagramIntersection : Subobject (X.obj.obj w) ↪o Subobject X
 
 /-- Terminal evaluation and intersection form a Galois insertion. -/
 noncomputable def diagramIntersectionInsertion :
-    GaloisInsertion (X.vertexSubobject w) (diagramIntersection hP hw X) := by
-  have terminal := vertex_terminal hP hw X
-  refine GaloisConnection.toGaloisInsertion ?_ (fun S ↦ (terminal S).ge)
-  intro Y S
-  refine ⟨fun h ↦ ?_, fun h ↦ ((X.vertexSubobject w).monotone h).trans_eq (terminal S)⟩
-  rw [le_iff_vertexSubobject_le]
-  intro j
-  rw [vertexSubobject_diagramIntersection]
-  exact (vertexSubobject_le_pullback Y (hw.from j)).trans ((Subobject.pullback _).monotone h)
+    GaloisInsertion (X.vertexSubobject w) (diagramIntersection hP hw X) :=
+  intersectionInsertion hP hw X
 
 end Intersection
 
