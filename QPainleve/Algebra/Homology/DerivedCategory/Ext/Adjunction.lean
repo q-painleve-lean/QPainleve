@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.MapAdjunction
 public import TauCeti.Algebra.Homology.Ext.Basic
 import Mathlib.CategoryTheory.Adjunction.Additive
+import TauCeti.Algebra.Homology.Ext.EquivFor.Basic
 
 /-!
 # Exact adjunctions and Ext with fixed source
@@ -52,10 +53,6 @@ on Ext in every degree and for every target. -/
 theorem mapExt_bijective_of_isIso_counit_app (adj : F ⊣ G) (X Y : D) (n : ℕ)
     [IsIso (adj.counit.app X)] : Function.Bijective (G.mapExtAddHom.{w', w} X Y n) := by
   apply (adj.mapExt_bijective_iff_precomp_counit_app X Y n).mpr
-  let e := TauCeti.extAddEquivOfIso (asIso (adj.counit.app X)).symm (Iso.refl Y) n
-  have he : ⇑e = ⇑((Ext.mk₀ (adj.counit.app X)).precomp Y (zero_add n)) := by
-    funext α
-    simp [e]
-  exact he ▸ e.bijective
+  exact (CategoryTheory.isExtEquivFor_of_isIso (F := Y) (adj.counit.app X)).bijective n
 
 end CategoryTheory.Adjunction

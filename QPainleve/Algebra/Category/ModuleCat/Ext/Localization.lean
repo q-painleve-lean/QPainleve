@@ -8,6 +8,8 @@ module
 public import Mathlib.RingTheory.Flat.Localization
 public import QPainleve.RingTheory.Support.Scalar
 public import TauCeti.Algebra.Category.ModuleCat.Ext.ExtendScalars
+import QPainleve.Algebra.Homology.DerivedCategory.Ext.Linear
+import TauCeti.Algebra.Module.LocalizedModule.Basic
 
 /-!
 # Localization of Ext with local source
@@ -28,17 +30,6 @@ namespace ModuleCat
 variable {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
   (M N : ModuleCat.{u} R) (n : ℕ)
 
-/-- An invertible scalar action on the source induces an invertible action on Ext. -/
-theorem bijective_smul_ext_of_left {r : R} (h : Function.Bijective (r • · : M → M)) :
-    Function.Bijective (r • · : Ext M N n → Ext M N n) := by
-  have : IsIso (r • 𝟙 M) := (ConcreteCategory.isIso_iff_bijective _).mpr h
-  have he : (r • · : Ext M N n → Ext M N n) =
-      fun x ↦ (Ext.mk₀ (r • 𝟙 M)).comp x (zero_add n) := by
-    funext x
-    simp [Ext.mk₀_smul]
-  rw [he]
-  exact ConcreteCategory.bijective_of_isIso (((extFunctor n).map (r • 𝟙 M).op).app N)
-
 variable [IsNoetherianRing R] [Module.Finite R M]
 
 /-- Localization preserves Ext out of a finite module on which all denominators
@@ -49,16 +40,12 @@ theorem mapExtAddHom_extendScalars_bijective_of_isLocalization
     letI := IsLocalization.flat S T
     Function.Bijective ((extendScalars (algebraMap R S)).mapExtAddHom M N n) := by
   have := IsLocalization.flat S T
-  have : IsLocalizedModule T (LinearMap.id : Ext M N n →ₗ[R] Ext M N n) := {
-    map_units t := (Module.End.isUnit_iff _).mpr (bijective_smul_ext_of_left M N n (h t))
-    surj x := ⟨(x, 1), one_smul _ _⟩
-    exists_of_eq hx := ⟨1, congrArg (fun x ↦ (1 : T) • x) hx⟩ }
   let f := TensorProduct.mk R S (Ext M N n) 1
   have hf : Function.Bijective f := by
-    have he : ⇑(IsLocalizedModule.linearEquiv T LinearMap.id f) = f :=
-      funext (IsLocalizedModule.linearEquiv_apply T LinearMap.id f)
-    rw [← he]
-    exact LinearEquiv.bijective _
+    refine (IsLocalizedModule.bijective_iff_forall_isUnit T f).mpr fun t ↦
+      (Module.End.isUnit_iff _).mpr ?_
+    exact Ext.bijective_smul_of_isIso_left M N n (r := (t : R))
+      ((ConcreteCategory.isIso_iff_bijective _).mpr (h t))
   let a := extendScalarsExtLinearEquiv M (of S (S ⊗[R] N)) n
   have hb := ConcreteCategory.bijective_of_isIso
     ((extFunctorObj ((extendScalars (algebraMap R S)).obj M) n).map
