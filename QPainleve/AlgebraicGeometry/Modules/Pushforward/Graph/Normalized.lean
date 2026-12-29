@@ -35,7 +35,7 @@ local notation "D" => Over.forget (Over.mk f) ⋙ Over.forget S
 local notation "R" => InvertibleSheaf.pullback
 
 /-- Classify graph lines by their point and prescribed line over the test scheme. -/
-def normalizedGraphEquivalence :
+@[expose] def normalizedGraphEquivalence :
     Bicategory.Equivalence (pointsWithLine f) (P).essImageObjectProperty.fullsubcategory :=
   (N).trans (P).essImageEquivalence
 
@@ -112,13 +112,17 @@ local notation "U" => Functor.toPseudofunctor (Functor.op (Over.forget (Over.mk 
 variable (W : (pointsWithLinePushforward f).essImageObjectProperty.fullsubcategory ⟶
     (overDiagram (Over.forget S)).core)
 
+/-- A pullback-compatible comparison of evaluation with the prescribed line on the slice. -/
+abbrev GraphEvaluationComparison :=
+  sigmaOver.ιStrongTrans.{u, u + 1, u, u + 1} L ≫
+    (U).whiskerLeft ((P).essImageEquivalence.hom ≫ W) ≅
+  sigmaOver.ιStrongTrans.{u, u + 1, u, u + 1} L ≫ (U).whiskerLeft ((N).inv ≫ π)
+
 /-- A comparison on the universal graph suffices to identify evaluation with
 the prescribed line. The comparison is a modification, so it respects pullback
 as well as line isomorphisms. -/
 def normalizedGraphEvaluationIso
-    (e : sigmaOver.ιStrongTrans.{u, u + 1, u, u + 1} L ≫
-        (U).whiskerLeft ((P).essImageEquivalence.hom ≫ W) ≅
-      sigmaOver.ιStrongTrans.{u, u + 1, u, u + 1} L ≫ (U).whiskerLeft ((N).inv ≫ π)) :
+    (e : GraphEvaluationComparison f V W) :
     (E).hom ≫ W ≅ π := by
   let A := (P).essImageEquivalence.hom ≫ W
   let B := (N).inv ≫ π
@@ -129,6 +133,52 @@ def normalizedGraphEvaluationIso
   exact associator (N).hom (P).essImageEquivalence.hom W ≪≫
     whiskerLeftIso (N).hom d ≪≫ (associator (N).hom (N).inv π).symm ≪≫
       whiskerRightIso (N).unit.symm π ≪≫ leftUnitor π
+
+@[simp] theorem normalizedGraphEvaluationIso_hom_app
+    (e : GraphEvaluationComparison f V W)
+    (p : sigmaOver.Obj L i.as.unop) :
+    ((normalizedGraphEvaluationIso f V W e).hom.as.app i).toNatTrans.app p =
+      let q := ((N).hom.app i).toFunctor.obj p
+      (e.hom.as.app (.mk (Opposite.op (Over.mk q.base)))).toNatTrans.app q.fiber ≫
+        ((π).app i).toFunctor.map (((N).unit.inv.as.app i).toNatTrans.app p) := by
+  let q := ((N).hom.app i).toFunctor.obj p
+  let A := (P).essImageEquivalence.hom ≫ W
+  let B := (N).inv ≫ π
+  let η := sigmaOver.ιStrongTrans.{u, u + 1, u, u + 1} L ≫ (U).whiskerLeft B
+  let d := sigmaOver.descUniq.{u, u + 1, u, u + 1} (G := H) η A e
+  let r := sigmaOver.descUniq.{u, u + 1, u, u + 1} (G := H) η B (Iso.refl _)
+  let t := ((π).app i).toFunctor.map (((N).unit.inv.as.app i).toNatTrans.app p)
+  change 𝟙 _ ≫ ((d.hom.as.app i).toNatTrans.app q ≫ (r.inv.as.app i).toNatTrans.app q) ≫
+    𝟙 _ ≫ t ≫ 𝟙 _ = _
+  unfold d r
+  erw [sigmaOver.descUniq_hom_app, sigmaOver.descUniq_inv_app]
+  simp only [Iso.refl_inv, StrongTrans.homCategory_id_as_app, Cat.Hom.toNatTrans_id,
+    NatTrans.id_app, Category.id_comp]
+  erw [Category.comp_id, Category.comp_id]
+  rfl
+
+@[simp] theorem normalizedGraphEvaluationIso_inv_app
+    (e : GraphEvaluationComparison f V W)
+    (p : sigmaOver.Obj L i.as.unop) :
+    ((normalizedGraphEvaluationIso f V W e).inv.as.app i).toNatTrans.app p =
+      let q := ((N).hom.app i).toFunctor.obj p
+      ((π).app i).toFunctor.map (((N).unit.hom.as.app i).toNatTrans.app p) ≫
+        (e.inv.as.app (.mk (Opposite.op (Over.mk q.base)))).toNatTrans.app q.fiber := by
+  let q := ((N).hom.app i).toFunctor.obj p
+  let A := (P).essImageEquivalence.hom ≫ W
+  let B := (N).inv ≫ π
+  let η := sigmaOver.ιStrongTrans.{u, u + 1, u, u + 1} L ≫ (U).whiskerLeft B
+  let d := sigmaOver.descUniq.{u, u + 1, u, u + 1} (G := H) η A e
+  let r := sigmaOver.descUniq.{u, u + 1, u, u + 1} (G := H) η B (Iso.refl _)
+  let t := ((π).app i).toFunctor.map (((N).unit.hom.as.app i).toNatTrans.app p)
+  change (((𝟙 _ ≫ t) ≫ 𝟙 _) ≫
+    ((r.hom.as.app i).toNatTrans.app q ≫ (d.inv.as.app i).toNatTrans.app q)) ≫ 𝟙 _ = _
+  unfold d r
+  erw [sigmaOver.descUniq_hom_app, sigmaOver.descUniq_inv_app]
+  simp only [Iso.refl_hom, StrongTrans.homCategory_id_as_app, Cat.Hom.toNatTrans_id,
+    NatTrans.id_app, Category.comp_id]
+  erw [Category.id_comp, Category.id_comp]
+  rfl
 
 end Evaluation
 
