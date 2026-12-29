@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
+import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Regular
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.RegularCurve
@@ -61,8 +62,7 @@ theorem WithBoundary.hasBoundaryCurve_exceptional
   have hInt := hE.isIntegral_subscheme
   have hDim := hE.topologicalKrullDim_subscheme
   obtain ⟨_, F, _, e, -⟩ := hE
-  have : Smooth (projectiveLine F ↘ Spec (.of F)) := SmoothOfRelativeDimension.smooth 1 _
-  have : IsRegular (projectiveLine F) := IsRegular.of_smooth (projectiveLine F ↘ Spec (.of F))
+  have : IsRegular (projectiveLine F) := inferInstance
   apply hasBoundaryCurve_iff.mpr
   exact ⟨C, I.isEffectiveCartier_comap_blowupToBase, IsRegular.of_isOpenImmersion e.inv,
     hInt, hDim, T.comap_exceptional_boundaryι_snoc J hpC, I.blowupExceptionalClass_def.symm⟩

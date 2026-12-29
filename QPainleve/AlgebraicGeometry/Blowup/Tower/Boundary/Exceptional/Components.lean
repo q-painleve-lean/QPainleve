@@ -121,7 +121,7 @@ theorem hasExceptionalComponents_alongBoundary [IsClosedImmersion i] [IsNoetheri
     have hp := (Set.ext_iff.mp T.boundaryι.isClosedEmbedding.preimage_closedPoints p).mp hq
     have hj : (J (Fin.last n)).val = (D.fromSpecResidueField p).ker := by
       rw [← comap_map_of_isClosedImmersion_comp (J (Fin.last n)).val T.boundaryι,
-        he, ← T.boundaryι.map_ker_fromSpecResidueField, comap_map_of_isClosedImmersion_comp]
+        he, T.boundaryι.comap_ker_fromSpecResidueField_apply]
     refine ⟨Fin.lastCases ⟨p, hp, hj⟩ hJ, ?_⟩
     have hpC := hj ▸ (J (Fin.last n)).property
     have hl : J (Fin.last n) = ⟨(D.fromSpecResidueField p).ker, hpC⟩ := Subtype.ext hj
