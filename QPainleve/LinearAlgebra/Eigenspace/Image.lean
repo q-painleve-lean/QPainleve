@@ -37,11 +37,11 @@ theorem LinearMap.mapsTo_genEigenspace (f : M →ₛₗ[σ] N) (hf : U.comp f = 
 
 namespace Submodule
 
-variable [RingHomSurjective σ] (P : Submodule R M) {a : ι → R} {f : M →ₛₗ[σ] N}
+variable (P : Submodule R M) {a : ι → R} {f : M →ₛₗ[σ] N}
 
 /-- The primary parts of a decomposed submodule map onto the primary
 parts of its image. The intertwiner need not be injective. -/
-theorem map_inf_genEigenspace (n : ℕ∞)
+theorem map_inf_genEigenspace [RingHomSurjective σ] (n : ℕ∞)
     (he : (⨆ i, P ⊓ T.genEigenspace (a i) n) = P) (hf : U.comp f = f.comp T)
     (j : ι) (hu : ∀ i, i ≠ j → IsUnit (σ (a i) - σ (a j))) :
     (P ⊓ T.genEigenspace (a j) n).map f = P.map f ⊓ U.genEigenspace (σ (a j)) n :=
@@ -52,13 +52,25 @@ theorem map_inf_genEigenspace (n : ℕ∞)
     (U.disjoint_genEigenspace_iSup_of_isUnit_sub n (a := fun i ↦ σ (a i)) j
       hu)
 
-/-- Containment of the image of a decomposed submodule is tested
-component by component. Only the source has to split. -/
-theorem map_le_iff_forall_genEigenspace (n : ℕ∞)
+/-- Test containment component by component along an arbitrary semilinear
+intertwiner. Only the source has to split. -/
+theorem le_comap_iff_forall_genEigenspace (n : ℕ∞)
     (he : (⨆ i, P ⊓ T.genEigenspace (a i) n) = P) (hf : U.comp f = f.comp T)
     {Q : Submodule S N} :
-    P.map f ≤ Q ↔ ∀ i, (P ⊓ T.genEigenspace (a i) n).map f ≤ Q ⊓ U.genEigenspace (σ (a i)) n :=
-  (gc_map_comap f).l_le_iff_of_iSup_eq he (B := fun i ↦ U.genEigenspace (σ (a i)) n) fun i ↦
-    map_le_iff_le_comap.mpr (fun _ hx ↦ LinearMap.mapsTo_genEigenspace f hf (a i) n hx.2)
+    P ≤ Q.comap f ↔
+      ∀ i, P ⊓ T.genEigenspace (a i) n ≤ (Q ⊓ U.genEigenspace (σ (a i)) n).comap f := by
+  have gc : GaloisConnection (fun V : Submodule R M ↦ span S (f '' (V : Set M))) (comap f) :=
+    fun _ _ ↦ span_le.trans Set.image_subset_iff
+  rw [← gc, gc.l_le_iff_of_iSup_eq he (B := fun i ↦ U.genEigenspace (σ (a i)) n)]
+  · exact forall_congr' fun i ↦ gc _ _
+  · exact fun i ↦ (gc _ _).mpr fun _ hx ↦ LinearMap.mapsTo_genEigenspace f hf (a i) n hx.2
+
+/-- Containment of the image of a decomposed submodule is tested
+component by component. Only the source has to split. -/
+theorem map_le_iff_forall_genEigenspace [RingHomSurjective σ] (n : ℕ∞)
+    (he : (⨆ i, P ⊓ T.genEigenspace (a i) n) = P) (hf : U.comp f = f.comp T)
+    {Q : Submodule S N} :
+    P.map f ≤ Q ↔ ∀ i, (P ⊓ T.genEigenspace (a i) n).map f ≤ Q ⊓ U.genEigenspace (σ (a i)) n := by
+  simp only [map_le_iff_le_comap, P.le_comap_iff_forall_genEigenspace n he hf]
 
 end Submodule
