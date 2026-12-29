@@ -43,9 +43,9 @@ private theorem projective_of_le {I J : Y.IdealSheafData} [I.subscheme.IsProject
   exact Scheme.IsProjectiveOver.of_isClosedImmersion k (inclusion hIJ)
 
 include h in
-private theorem projective_total [(E 0).subscheme.IsProjectiveOver k] (l : Fin (m + 1)) :
-    (E l).subscheme.IsProjectiveOver k :=
-  projective_of_le k (h.mono (Fin.zero_le l))
+private theorem projective_succ (j : Fin m) [(E j.castSucc).subscheme.IsProjectiveOver k] :
+    (E j.succ).subscheme.IsProjectiveOver k :=
+  projective_of_le k (h.mono j.castSucc_lt_succ.le)
 
 private theorem projective_residual (l : Fin (m + 1)) [(E l).subscheme.IsProjectiveOver k] :
     (D l).subscheme.IsProjectiveOver k := by
@@ -89,16 +89,15 @@ theorem eulerCharBelow_residual_eq_intersectionNumber_add (L : LineBundleClass Y
   rw [intersectionNumber_def, eulerDegree_eq_eulerCharBelow_sub,
     h.eulerCharBelow_residual_one k ht hd l, sub_add_cancel]
 
-variable [h₀ : (E 0).subscheme.IsProjectiveOver k]
-
 /-- At each step the Euler characteristic of the earlier total transform
 is the sum for its two factors minus the residue degree of the later center. -/
-theorem eulerCharBelow_total_castSucc (L : LineBundleClass Y) (j : Fin m) :
+theorem eulerCharBelow_total_castSucc (L : LineBundleClass Y) (j : Fin m)
+    [(E j.castSucc).subscheme.IsProjectiveOver k] :
     eulerCharBelow k (pullback (E j.castSucc).subschemeι L) 2 =
       eulerCharBelow k (pullback (D j.castSucc).subschemeι L) 2 +
       eulerCharBelow k (pullback (E j.succ).subschemeι L) 2 - δ j.succ := by
   have hD := isEffectiveCartier_residualFactors h.cartier h.mono
-  have hE := h.projective_total k
+  have hE := h.projective_succ k j
   have hR := projective_residual (E := E) k j.castSucc
   have hdim (I : Y.IdealSheafData) (hi : I.IsEffectiveCartier) :
       topologicalKrullDim I.subscheme ≤ 1 :=
@@ -112,7 +111,8 @@ theorem eulerCharBelow_total_castSucc (L : LineBundleClass Y) (j : Fin m) :
   have ha := intersectionNumber_eq_add_of_mk_eq_mul k (h.cartier j.castSucc)
     (h.cartier j.succ) (hD j.castSucc) (hdim _ (h.cartier _)) (hdim _ (h.cartier _))
     (hdim _ (hD _)) (by rw [hc, mul_div_cancel]) L
-  have hz (l : Fin (m + 1)) : eulerCharBelow k (X := (E l).subscheme) 1 2 = δ l := by
+  have hz (l : Fin (m + 1)) [(E l).subscheme.IsProjectiveOver k] :
+      eulerCharBelow k (X := (E l).subscheme) 1 2 = δ l := by
     simpa using ht.eulerCharBelow_pullback_of_exceptionalClass k (h.cartier l)
       ((hdim _ (h.cartier l)).trans_lt (by norm_num)) (h.class_eq l) 0
   simp only [intersectionNumber_def, eulerDegree_eq_eulerCharBelow_sub, hz,
@@ -121,19 +121,23 @@ theorem eulerCharBelow_total_castSucc (L : LineBundleClass Y) (j : Fin m) :
 
 /-- Euler characteristic of a total transform from its residual factors,
 including all residue-degree corrections. -/
-theorem eulerCharBelow_total_eq_sum (L : LineBundleClass Y) (l : Fin (m + 1)) :
+theorem eulerCharBelow_total_eq_sum (L : LineBundleClass Y) (l : Fin (m + 1))
+    [hP : (E l).subscheme.IsProjectiveOver k] :
     eulerCharBelow k (pullback (E l).subschemeι L) 2 =
       (∑ j ∈ Finset.Ici l,
         (eulerCharBelow k (pullback (D j).subschemeι L) 2 - δ j)) + δ l := by
+  revert hP
   induction l using Fin.reverseInduction with
   | last =>
+    intro _
     rw [← Fin.top_eq_last, Finset.Ici_top, Finset.sum_singleton, Fin.top_eq_last,
       residualFactors_last, sub_add_cancel]
   | cast j ih =>
+    intro hP
+    have := h.projective_succ k j
     rw [h.eulerCharBelow_total_castSucc k ht hd L j, ih, Fin.sum_Ici_castSucc]
     abel
 
-omit h₀ in
 /-- On a selected total transform, the tail twist converts Euler
 characteristic into the untwisted intersection with its class. -/
 theorem eulerCharBelow_total_mul_exceptionalTail (L : LineBundleClass Y)
@@ -148,11 +152,12 @@ theorem eulerCharBelow_total_mul_exceptionalTail (L : LineBundleClass Y)
 /-- On a nonfinal factor the twisted degree is the difference of the
 two successive total intersections corrected by their residue degrees. -/
 theorem intersectionNumber_residual_castSucc_mul_exceptionalTail (L : LineBundleClass Y)
-    {i : Fin n} (j : Fin m) (hi : i ≤ σ j.castSucc) :
+    {i : Fin n} (j : Fin m) [(E j.castSucc).subscheme.IsProjectiveOver k]
+    (hi : i ≤ σ j.castSucc) :
     intersectionNumber k (D j.castSucc).subschemeι (L * T.exceptionalTail i) =
       (Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.castSucc)) - δ j.castSucc) -
       (Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.succ)) - δ j.succ) := by
-  have hE := h.projective_total k
+  have hE := h.projective_succ k j
   have hR := projective_residual (E := E) k j.castSucc
   have hs := h.eulerCharBelow_total_castSucc k ht hd (L * T.exceptionalTail i) j
   rw [h.eulerCharBelow_total_mul_exceptionalTail k ht hd L _ hi,
@@ -164,11 +169,10 @@ theorem intersectionNumber_residual_castSucc_mul_exceptionalTail (L : LineBundle
 /-- On the final factor the twisted degree is the last total intersection
 minus its residue degree. -/
 theorem intersectionNumber_residual_last_mul_exceptionalTail (L : LineBundleClass Y)
-    {i : Fin n} (hi : i ≤ σ (Fin.last m)) :
+    {i : Fin n} [(E (Fin.last m)).subscheme.IsProjectiveOver k] (hi : i ≤ σ (Fin.last m)) :
     intersectionNumber k (D (Fin.last m)).subschemeι (L * T.exceptionalTail i) =
       Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ (Fin.last m))) -
         δ (Fin.last m) := by
-  have hE := h.projective_total k (Fin.last m)
   have hR := projective_residual (E := E) k (Fin.last m)
   rw [eq_sub_iff_add_eq, ← h.eulerCharBelow_residual_eq_intersectionNumber_add k ht hd,
     residualFactors_last, h.eulerCharBelow_total_mul_exceptionalTail k ht hd L _ hi]
@@ -178,11 +182,13 @@ twist concentrates that degree on the final factor. This applies to every
 nested choice of representatives, independently of the incidence of their
 irreducible components. -/
 theorem intersectionNumber_residual_mul_exceptionalTail (L : LineBundleClass Y)
-    {i : Fin n} (hi : i ≤ σ 0) {c : ℤ}
+    [(E 0).subscheme.IsProjectiveOver k] {i : Fin n} (hi : i ≤ σ 0) {c : ℤ}
     (ha : ∀ l, Chow.classIntersectionNumber k Y L
       (T.exceptionalClass (σ l)) - δ l = c) (l : Fin (m + 1)) :
     intersectionNumber k (D l).subschemeι (L * T.exceptionalTail i) =
       if l = Fin.last m then c else 0 := by
+  have hE (j : Fin (m + 1)) : (E j).subscheme.IsProjectiveOver k :=
+    projective_of_le k (h.mono (Fin.zero_le j))
   induction l using Fin.lastCases with
   | last =>
     rw [h.intersectionNumber_residual_last_mul_exceptionalTail k ht hd L
