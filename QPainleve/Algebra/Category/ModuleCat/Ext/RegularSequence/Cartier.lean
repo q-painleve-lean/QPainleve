@@ -52,7 +52,7 @@ def extQuotSpanSingletonEquivTorsionBy (h : IsWeaklyRegular R rs)
     (Ideal.ofList rs).quotSMulTopSelfEquiv.restrictScalars R
   have hv : Subsingleton (Ext.{u} M (of R R) n) :=
     subsingleton_ext_of_lt_length_of_isWeaklyRegular (X := of R R) h
-      ((Ideal.forall_mem_radical_annihilator_quotient_iff rs _).mpr le_rfl) (by lia)
+      (((Ideal.ofList rs).forall_mem_radical_annihilator_quotient_iff rs).mpr le_rfl) (by lia)
   have hi : Function.Injective δ := hx.injective_postcompOfLinear_smulShortComplex hv hn
   have he : Function.Exact (e.toLinearMap ∘ₗ δ)
       (DistribSMul.toLinearMap R (R ⧸ Ideal.ofList rs) x) := by
@@ -162,7 +162,7 @@ theorem nontrivial_ext_quotSpanSingleton_iff :
   · exact subsingleton_ext_quotient_of_length_lt h _ hu
   rw [← Submodule.smul_top_eq_span_singleton]
   exact subsingleton_ext_quotSMulTop_of_succ_lt_length (X := of R R) h
-    ((Ideal.forall_mem_radical_annihilator_quotient_iff rs _).mpr le_rfl) hx (by lia)
+    (((Ideal.ofList rs).forall_mem_radical_annihilator_quotient_iff rs).mpr le_rfl) hx (by lia)
 
 end
 

@@ -16,8 +16,8 @@ namespace Ideal
 variable {R : Type*} [CommRing R]
 
 /-- Every generator acts nilpotently on the quotient precisely when the
-radical of the generated ideal is contained in the radical of the divisor ideal. -/
-theorem forall_mem_radical_annihilator_quotient_iff (rs : List R) (I : Ideal R) :
+radical of the generated ideal is contained in the radical of the quotient ideal. -/
+theorem forall_mem_radical_annihilator_quotient_iff (I : Ideal R) (rs : List R) :
     (∀ r ∈ rs, r ∈ (Module.annihilator R (R ⧸ I)).radical) ↔
       (ofList rs).radical ≤ I.radical := by
   rw [annihilator_quotient, radical_le_radical_iff, ofList, span_le]
