@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Primes
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup
+public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Basic
 
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian

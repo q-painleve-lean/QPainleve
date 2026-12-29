@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.BaseStalk
-public import TauCeti.AlgebraicGeometry.Modules.Linear
 
 /-! # The germ of a global section over an affine base -/
 
@@ -34,16 +33,5 @@ def globalGerm : Γ(M, ⊤) →ₗ[k] M.presheaf.stalk p := by
 @[simp] theorem globalGerm_apply (s : Γ(M, ⊤)) :
     M.globalGerm k p s = M.presheaf.germ ⊤ p trivial s := by
   exact M.germₗ_apply (⟨p, trivial⟩ : (⊤ : X.Opens)) s
-
-variable {k} in
-/-- Taking stalks sends scalar multiplication on sheaf maps to multiplication
-by the image of the scalar in the local ring. -/
-@[simp] theorem Hom.stalkₗ_smul {M N : X.Modules} (r : k) (f : M ⟶ N) (x : X) :
-    (r • f).stalkₗ x = X.baseRingToStalk k x r • f.stalkₗ x := by
-  ext m
-  obtain ⟨U, hxU, m, rfl⟩ := M.presheaf.exists_germ_eq m
-  rw [smul_eq_comp_globalSectionsSmul, Hom.stalkₗ_comp, LinearMap.comp_apply,
-    LinearMap.smul_apply, Hom.stalkₗ_germ, Hom.stalkₗ_germ, globalSectionsSmul_app,
-    smul_apply, germ_smul, Scheme.baseRingToStalk_apply, X.presheaf.germ_res_apply]
 
 end AlgebraicGeometry.Scheme.Modules

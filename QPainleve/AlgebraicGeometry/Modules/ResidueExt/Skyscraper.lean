@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Ext.Skyscraper
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Stalk.Germ
+public import QPainleve.AlgebraicGeometry.Modules.Stalk.Scalar
 
 /-! # Base linearity of the closed point Ext comparison -/
 

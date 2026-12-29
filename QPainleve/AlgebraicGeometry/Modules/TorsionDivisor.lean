@@ -107,12 +107,19 @@ theorem torsionDivisor_eq_zero_iff :
     exact absurd this (by norm_num)
 
 /-- On a scheme of dimension at most two, a torsion sheaf with zero divisor
-is supported on finitely many closed points. -/
-theorem finite_stalkSupport_of_torsionDivisor_eq_zero (hX : ∀ x : X, coheight x ≤ 2)
-    (h : M.torsionDivisor hM = 0) : M.stalkSupport.Finite := by
-  refine M.isClosed_stalkSupport.finite_of_subset_closedPoints fun x hx ↦ ?_
+is supported on closed points. -/
+theorem stalkSupport_subset_closedPoints_of_torsionDivisor_eq_zero (hX : ∀ x : X, coheight x ≤ 2)
+    (h : M.torsionDivisor hM = 0) : M.stalkSupport ⊆ closedPoints X := by
+  intro x hx
   exact TauCeti.isClosed_singleton_of_forall_coheight_le_of_coheight_eq (n := 2) hX
     (le_antisymm (hX x) ((M.torsionDivisor_eq_zero_iff hM).mp h x hx))
+
+/-- On a scheme of dimension at most two, a torsion sheaf with zero divisor
+is supported on finitely many closed points. -/
+theorem finite_stalkSupport_of_torsionDivisor_eq_zero (hX : ∀ x : X, coheight x ≤ 2)
+    (h : M.torsionDivisor hM = 0) : M.stalkSupport.Finite :=
+  M.isClosed_stalkSupport.finite_of_subset_closedPoints
+    (M.stalkSupport_subset_closedPoints_of_torsionDivisor_eq_zero hM hX h)
 
 /-- The torsion divisor is invariant under isomorphism. -/
 theorem torsionDivisor_eq_of_iso {N : X.Modules} [N.IsQuasicoherent] [N.IsFiniteType]

@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.Pullback
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Difference
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
+import QPainleve.Geometry.Toric.Fan.InternalBlowup.Surface
 import QPainleve.Geometry.Toric.Fan.Rationality
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
 
@@ -65,15 +66,11 @@ variable [PerfectField k]
 /-- The integral intersection pairing on the internal blowup of a complete regular fan. -/
 def internalBlowupIntersectionForm : LinearMap.BilinForm ℤ (Pic Y) :=
   letI : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
-  letI : (π).IsOver (Spec (.of k)) := ⟨rfl⟩
-  letI := projZ
-  letI := (U).isProjectiveOver k
-  letI := isIntegral_internalBlowupTower k b s c hΦ
-  let hs : SmoothOfRelativeDimension 2 (π ≫ fZ) := by
-    rw [Φ.finiteFanScheme_over k]
-    exact smoothOfRelativeDimension_internalBlowupTower k b s c hΦ
-  @intersectionBilinForm k _ Y _ inferInstance inferInstance hs
+  let h := isProjectiveOver_and_isIntegral_and_smoothOfRelativeDimension_internalBlowupTower
+    k hΦ hc b s c
+  @intersectionBilinForm k _ Y _ h.1 h.2.1 h.2.2
 
+omit [Nonempty Φ.cones] in
 @[simp] theorem internalBlowupIntersectionForm_apply (x y : Pic Y) :
     internalBlowupIntersectionForm k hΦ hc b s c x y = ⟪x, y⟫ := by
   dsimp only [internalBlowupIntersectionForm]

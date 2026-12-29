@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Eigenspace.RoundTrip
 import Mathlib.LinearAlgebra.Eigenspace.Zero
 import TauCeti.Algebra.BigOperators.Fin
-import TauCeti.LinearAlgebra.Exact
+import QPainleve.LinearAlgebra.Exact.Finiteness
 
 /-!
 # Exceptional contributions from a chain with vanishing endpoints
@@ -70,23 +70,6 @@ and `D.target i`. For the backward arrow reverse the order. -/
   /-- Round trip starting at the vertex closer to the base. -/
   target : ∀ i, forward i ∘ₗ backward i = coordinate i.castSucc - t i • 1
 
-namespace BoundaryChain
-
-variable {t V} (D : BoundaryChain t V)
-
-/-- Finite kernels suffice to propagate finiteness outward from the base. -/
-theorem finite_vertex [IsNoetherianRing K] [Module.Finite K (V 0)]
-    (hk : ∀ i, Module.Finite K (ker (D.forward i))) (j : Fin (n + 1)) :
-    Module.Finite K (V j) := by
-  induction j using Fin.induction with
-  | zero => infer_instance
-  | succ i ih =>
-    have := hk i
-    exact Module.Finite.of_exact (D.forward i).exact_subtype_rangeRestrict
-      (D.forward i).surjective_rangeRestrict
-
-end BoundaryChain
-
 end Ring
 
 namespace BoundaryChain
@@ -100,7 +83,7 @@ variable [Field K] {t} {V : Fin (n + 1) → Type*}
 theorem forall_index_eq_zero_iff [Subsingleton (V 0)]
     (hk : ∀ i, Module.Finite K (ker (D.forward i))) :
     (∀ i, (D.forward i).index = 0) ↔ ∀ j, Subsingleton (V j) := by
-  have : ∀ j, Module.Finite K (V j) := D.finite_vertex hk
+  have : ∀ j, Module.Finite K (V j) := LinearMap.finite_of_forall_finite_ker D.forward hk
   constructor
   · intro h j
     induction j using Fin.induction with
@@ -291,7 +274,7 @@ theorem neg_sum_index_smul_mem [Subsingleton (V 0)] [Subsingleton (V (Fin.last n
 
 end
 
-variable {ρ : Type*} [Field K] [Fintype ρ] {n : ρ → ℕ}
+variable {ρ : Type*} [Field K] {n : ρ → ℕ}
     {t : ∀ r, Fin (n r) → K} {V : ∀ r, Fin (n r + 1) → Type*}
     [∀ r j, AddCommGroup (V r j)] [∀ r j, Module K (V r j)]
     (A : ∀ r, BoundaryChain (t r) (V r))
@@ -302,17 +285,17 @@ include hk in
 /-- In independent exceptional coordinates the total point part vanishes
 exactly when every vertex vanishes. Only the base vertices need to be zero
 for this detection result. -/
-theorem sum_index_smul_eq_zero_iff {G : Type*} [AddCommGroup G]
+theorem sum_index_smul_eq_zero_iff [Fintype (Σ r, Fin (n r))] {G : Type*} [AddCommGroup G]
     (E : (Σ r, Fin (n r)) → G) (hE : LinearIndependent ℤ E) :
-    (∑ r, ∑ j, ((A r).forward j).index • E ⟨r, j⟩) = 0 ↔
+    (∑ p : Σ r, Fin (n r), ((A p.1).forward p.2).index • E p) = 0 ↔
       ∀ r j, Subsingleton (V r j) := by
   constructor
   · intro h r
     have hc := (Fintype.linearIndependent_iff.mp hE)
-      (fun p ↦ ((A p.1).forward p.2).index) (by rwa [Fintype.sum_sigma])
+      (fun p ↦ ((A p.1).forward p.2).index) h
     exact ((A r).forall_index_eq_zero_iff (hk r)).mp fun j ↦ hc ⟨r, j⟩
   · intro h
-    exact Finset.sum_eq_zero fun r _ ↦ Finset.sum_eq_zero fun j _ ↦ by
+    exact Finset.sum_eq_zero fun ⟨r, j⟩ _ ↦ by
       rw [((A r).forall_index_eq_zero_iff (hk r)).mpr (h r) j, zero_smul]
 
 end BoundaryChain

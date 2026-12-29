@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import QPainleve.Geometry.Toric.Fan.Boundary.SmoothPoint
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup
+public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Recovery
 import QPainleve.AlgebraicGeometry.Blowup.Tower.DistinctCentres
