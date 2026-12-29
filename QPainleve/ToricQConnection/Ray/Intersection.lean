@@ -155,6 +155,16 @@ noncomputable abbrev restrict : LocalizedRay K R ↥S := by
 
 @[simp] theorem parameter_restrict : (D.restrict L hL).parameter = D.parameter := rfl
 
+@[simp] theorem coe_base_smul_restrict (r : R) (x : P 0) :
+    letI := D.baseModule
+    letI := (D.restrict L hL).baseModule
+    ((r • x : (D.restrict L hL).vertex 0) : D.vertex 0) = r • (x : D.vertex 0) := by rfl
+
+@[simp] theorem coe_torus_smul_restrict (r : R) (x : S) :
+    letI := D.torusModule
+    letI := (D.restrict L hL).torusModule
+    ((r • x : S) : W) = r • (x : W) := by rfl
+
 /-- The subray's R-linear restriction agrees with the original map after inclusion. -/
 @[simp↓] theorem coe_restriction_restrict (x : P 0) :
     ((D.restrict L hL).restriction x : W) = D.restriction x.val := by rfl

@@ -62,6 +62,17 @@ noncomputable abbrev quotient : LocalizedRay K R (W ⧸ S) := by
 
 @[simp] theorem parameter_quotient : (D.quotient L hL).parameter = D.parameter := rfl
 
+@[simp] theorem base_smul_quotient_mk (r : R) (x : D.vertex 0) :
+    letI := D.baseModule
+    letI := (D.quotient L hL).baseModule
+    r • (Submodule.Quotient.mk x : (D.quotient L hL).vertex 0) =
+      Submodule.Quotient.mk (r • x) := by rfl
+
+@[simp] theorem torus_smul_quotient_mk (r : R) (x : W) :
+    letI := D.torusModule
+    letI := (D.quotient L hL).torusModule
+    r • (Submodule.Quotient.mk x : W ⧸ S) = Submodule.Quotient.mk (r • x) := by rfl
+
 /-- The quotient ray's R-linear restriction sends representatives to their images. -/
 @[simp↓] theorem restriction_quotient_mk (x : D.vertex 0) :
     (D.quotient L hL).restriction (Submodule.Quotient.mk x) =
