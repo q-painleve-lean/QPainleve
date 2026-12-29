@@ -28,15 +28,13 @@ variable {X S : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCatego
 /-- The original direct image line determines the coefficient globally,
 even if the affine neighbourhood of the support exists only locally.
 There is no separatedness assumption on the ambient morphism. -/
-theorem
-  nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_closed_section_of_affineNeighborhood
+theorem existsUnique_closed_section_iff_of_hasLocallyAffineNeighborhood
     (hK : DQCoh X K) (h : f.HasLocallyAffineNeighborhood (closure (cohomologySupport K)))
     (n : ℤ) (L : InvertibleSheaf S) :
-    Nonempty (f.totalDirectImage.obj K ≅ (singleFunctor S.Modules n).obj L.obj) ↔
-      ∃! s : SplitEpi f, IsClosedImmersion s.section_ ∧ Nonempty (K ≅
-        (singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj)) := by
+    (∃! s : SplitEpi f, IsClosedImmersion s.section_ ∧ Nonempty (K ≅
+      (singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj))) ↔
+      Nonempty (f.totalDirectImage.obj K ≅ (singleFunctor S.Modules n).obj L.obj) := by
   rw [f.nonempty_iso_singleFunctor_totalDirectImage_iff_of_hasLocallyAffineNeighborhood hK h]
-  symm
   apply existsUnique_closed_section_iff_exists_singleFunctor_pushforward
   intro M e d
   have : M.IsQuasicoherent :=
