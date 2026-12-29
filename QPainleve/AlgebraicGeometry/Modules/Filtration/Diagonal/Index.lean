@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Rank
 import QPainleve.Algebra.BigOperators.Finset.Int
 import QPainleve.Order.Int
 import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Basic
-import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 
 /-! # The index condition on a system of decreasing filtrations
 

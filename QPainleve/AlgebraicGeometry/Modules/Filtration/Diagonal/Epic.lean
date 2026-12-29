@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Obstruction
-import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 
 /-! # The expected kernel rank at epic cuts -/
 
