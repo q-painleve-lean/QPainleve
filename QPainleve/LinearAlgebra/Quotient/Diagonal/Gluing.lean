@@ -71,6 +71,14 @@ def cokernelGluingDifferenceEquiv :
         Submodule.Quotient.mk y :=
   (cokernelGluingDifferenceEquiv p).symm_apply_eq.mpr (cokernelGluingDifferenceEquiv_mk p y).symm
 
+/-- The gluing equation is solvable for every right hand side precisely when
+the simultaneous quotient map is surjective, even for noninjective edges. -/
+theorem surjective_gluingDifference_iff :
+    Surjective (gluingDifference p) ↔ Surjective (LinearMap.pi fun i ↦ (range (p i)).mkQ) := by
+  rw [← range_eq_top, ← range_eq_top,
+    ← Submodule.Quotient.subsingleton_iff, ← Submodule.Quotient.subsingleton_iff]
+  exact (cokernelGluingDifferenceEquiv p).toEquiv.subsingleton_congr
+
 /-- Project a global section to its value in the simultaneous kernel. -/
 def gluingProjection : ker (G) →ₗ[R] ker D :=
   (exact_neg_piMap_mkQ p).kerCoprodToKer (f₂ := LinearMap.id) (i₂ := Δ) (i₃ := D) rfl ∘ₗ
@@ -138,6 +146,26 @@ def kerGluingDifferenceEquiv (hp : ∀ i, Injective (p i)) :
     p i (((kerGluingDifferenceEquiv p hp).symm w).val.2 i) = w.val := by
   rw [← (mem_ker_gluingDifference p).mp ((kerGluingDifferenceEquiv p hp).symm w).property,
     fst_kerGluingDifferenceEquiv_symm_apply]
+
+/-- An injective gluing problem has the common intersection as its solution module. -/
+def kerGluingDifferenceEquivIInf (hp : ∀ i, Injective (p i)) :
+    ker (gluingDifference p) ≃ₗ[R] ↥(⨅ i, range (p i)) :=
+  kerGluingDifferenceEquiv p hp ≪≫ₗ LinearEquiv.ofEq _ _ (by simp [ker_pi])
+
+@[simp] theorem kerGluingDifferenceEquivIInf_apply (hp : ∀ i, Injective (p i))
+    (x : ker (gluingDifference p)) :
+    (kerGluingDifferenceEquivIInf p hp x).val = x.val.1 := by
+  simp [kerGluingDifferenceEquivIInf]
+
+@[simp] theorem fst_kerGluingDifferenceEquivIInf_symm_apply (hp : ∀ i, Injective (p i))
+    (x : ↥(⨅ i, range (p i))) :
+    ((kerGluingDifferenceEquivIInf p hp).symm x).val.1 = x.val :=
+  fst_kerGluingDifferenceEquiv_symm_apply p hp _
+
+@[simp] theorem apply_snd_kerGluingDifferenceEquivIInf_symm_apply (hp : ∀ i, Injective (p i))
+    (x : ↥(⨅ i, range (p i))) (i : ι) :
+    p i (((kerGluingDifferenceEquivIInf p hp).symm x).val.2 i) = x.val :=
+  apply_snd_kerGluingDifferenceEquiv_symm_apply p hp _ i
 
 /-- For injections, replacing gluing with the simultaneous quotient
 preserves the index without any finiteness hypothesis. -/

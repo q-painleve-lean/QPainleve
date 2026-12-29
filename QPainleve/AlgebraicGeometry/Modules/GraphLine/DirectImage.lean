@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.SingleDegree
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Excision
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived
 import TauCeti.AlgebraicGeometry.Modules.Derived.Locality
 
 /-! # Recognition of a graph from a prescribed line in the derived direct image -/
@@ -23,42 +24,7 @@ universe u v v' w
 namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
-
-/-- Comparison with a presentation on a closed section detects both the
-section and the coefficient module. Only the first coefficient need be a line. -/
-theorem _root_.CategoryTheory.SplitEpi.nonempty_iso_singleFunctor_pushforward_line_iff
-    {f : X ⟶ Y} (s t : SplitEpi f)
-    [IsClosedImmersion t.section_] (L : InvertibleSheaf Y) (M : Y.Modules) (n : ℤ) :
-    Nonempty ((singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj) ≅
-      (singleFunctor X.Modules n).obj ((pushforward t.section_).obj M)) ↔
-      s = t ∧ Nonempty (L.obj ≅ M) := by
-  let h := Functor.FullyFaithful.ofFullyFaithful (singleFunctor X.Modules n)
-  exact h.isoEquiv.nonempty_congr.symm.trans
-    (s.nonempty_iso_pushforward_line_iff t L M)
-
-/-- In a single-degree presentation, reconstruction of the closed
-section reduces to recognition of the coefficient sheaf as a graph line. -/
-theorem existsUnique_closed_section_iff_exists_singleFunctor_pushforward
-    {f : X ⟶ Y} {K : DerivedCategory X.Modules} (n : ℤ) (L : InvertibleSheaf Y)
-    (h : ∀ M, (K ≅ (singleFunctor X.Modules n).obj M) →
-      ((pushforward f).obj M ≅ L.obj) → f.graphLineProperty (Core.mk M)) :
-    (∃! s : SplitEpi f, IsClosedImmersion s.section_ ∧ Nonempty (K ≅
-      (singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj))) ↔
-      ∃ M, Nonempty ((pushforward f).obj M ≅ L.obj) ∧
-        Nonempty (K ≅ (singleFunctor X.Modules n).obj M) := by
-  symm
-  constructor
-  · rintro ⟨M, ⟨d⟩, ⟨e⟩⟩
-    have hM := h M e d
-    obtain ⟨hq, hM, ha, hL⟩ := (f.graphLineProperty_iff _).1 hM
-    obtain ⟨s, hs, _, ⟨a⟩⟩ := f.exists_section_of_invertible_pushforward M hM hL
-    let b := e ≪≫ (singleFunctor X.Modules n).mapIso (a ≪≫ (pushforward s.section_).mapIso d)
-    refine ⟨s, ⟨hs, ⟨b⟩⟩, ?_⟩
-    rintro t ⟨_, ⟨c⟩⟩
-    exact ((t.nonempty_iso_singleFunctor_pushforward_line_iff s L L.obj n).1 ⟨c.symm ≪≫ b⟩).1
-  · rintro ⟨s, ⟨-, h⟩, -⟩
-    exact ⟨_, ⟨(pushforwardSectionIso f s).app L.obj⟩, h⟩
-
+section
 
 variable [HasDerivedCategory.{v'} Y.Modules]
     (f : X ⟶ Y) {U V : X.Opens}
@@ -113,5 +79,7 @@ theorem nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_section
   rw [f.nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_closed_section
     (bot_sup_eq (⊤ : X.Opens)) hz (DQCoh.restrict (⊤ : X.Opens).ι hK)]
   exact existsUnique_congr fun s ↦ and_iff_right (s.section_.isClosedImmersion_of_comp_eq_id s.id)
+
+end
 
 end AlgebraicGeometry.Scheme.Hom

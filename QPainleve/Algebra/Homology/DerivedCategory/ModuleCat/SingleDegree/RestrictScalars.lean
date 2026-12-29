@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleDegree
+public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Single.Degree
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Equivalence
 public import TauCeti.Algebra.Category.ModuleCat.Invertible
 

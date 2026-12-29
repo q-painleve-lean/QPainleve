@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Homology
+import TauCeti.CategoryTheory.Shift.CommShift.Zero
 
 /-! # Right derived functors on objects placed in an arbitrary degree -/
 
@@ -77,5 +78,19 @@ def rightDerivedFunctorSingleSelfIso :
     (F.rightDerivedFunctorSingleSelfIso n).inv.app M =
       F.toRightDerivedZero.app M ≫
         (F.rightDerivedFunctorSingleHomologyIso n 0 n (add_zero n)).inv.app M := by rfl
+
+/-- In degree zero the single-object comparison has no shift factors. -/
+@[simp↓] theorem rightDerivedFunctorSingleSelfIso_zero_hom_app (M : C) :
+    (F.rightDerivedFunctorSingleSelfIso 0).hom.app M =
+      (F.rightDerivedFunctorHomologyIso 0).hom.app M ≫
+        CategoryTheory.inv (F.toRightDerivedZero.app M) := by
+  rw [rightDerivedFunctorSingleSelfIso_hom_app]
+  congr 1
+  simp only [rightDerivedFunctorSingleHomologyIso_hom_app, SingleFunctors.shiftIso_zero_hom_app,
+    Int.cast_ofNat_Int, comp_obj]
+  rw [← Functor.map_comp_assoc, Functor.commShiftIso_zero_inv_app_comp_map_shiftFunctorZero_hom_app,
+    shiftIso_zero_inv_app]
+  exact Iso.inv_hom_id_map_assoc ((shiftFunctorZero _ ℤ).app
+    (F.rightDerivedFunctor.obj ((singleFunctor C 0).obj M))) (homologyFunctor D 0) _
 
 end CategoryTheory.Functor
