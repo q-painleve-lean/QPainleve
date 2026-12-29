@@ -7,7 +7,6 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.WeightedLattice.Basic
 import QPainleve.LinearAlgebra.Submodule.ProjectedGauge
-import QPainleve.RingTheory.LaurentSeries.WeightedLattice.Multiplication
 
 /-!
 # Correcting a Laurent matrix gauge

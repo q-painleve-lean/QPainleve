@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Data.Matrix.Block
-import Mathlib.Algebra.Group.Pi.Units
+public import QPainleve.Data.Matrix.Block.Basic
 
 /-!
 # Bijections assembled from rectangular blocks
@@ -17,17 +16,6 @@ public section
 namespace Matrix
 
 variable {ι κ A B : Type*} {m m' : ι → Type*} {n n' : κ → Type*}
-
-/-- Two matrices on dependent sums agree exactly when all their rectangular blocks agree. -/
-theorem eq_iff_submatrix_eq {X Y : Matrix (Σ i, m i) (Σ j, n j) A} :
-    X = Y ↔ ∀ i j, X.submatrix (Sigma.mk i) (Sigma.mk j) =
-      Y.submatrix (Sigma.mk i) (Sigma.mk j) := by
-  constructor
-  · rintro rfl i j
-    rfl
-  · intro h
-    ext ⟨i, s⟩ ⟨j, t⟩
-    exact Matrix.ext_iff.mpr (h i j) s t
 
 /-- Extend a family of bijections on rectangular blocks to a bijection on
 matrices with independent block conditions. No finiteness is required. -/
@@ -54,13 +42,5 @@ theorem bijOn_of_submatrix
       Matrix.of fun i j ↦ X i.1 j.1 i.2 j.2
     refine ⟨Z, fun i j ↦ hx i j, ?_⟩
     exact eq_iff_submatrix_eq.mpr fun i j ↦ (h Z i j).trans (he i j)
-
-/-- A block diagonal sum of units is a unit. -/
-theorem isUnit_blockDiagonal' {r : ι → Type*} {S : Type*} [Semiring S]
-    [Fintype ι] [DecidableEq ι] [∀ i, Fintype (r i)] [∀ i, DecidableEq (r i)]
-    (D : ∀ i, Matrix (r i) (r i) S) (h : ∀ i, IsUnit (D i)) :
-    IsUnit (blockDiagonal' D) := by
-  rw [← blockDiagonal'RingHom_apply]
-  exact IsUnit.map _ (Pi.isUnit_iff.mpr h)
 
 end Matrix

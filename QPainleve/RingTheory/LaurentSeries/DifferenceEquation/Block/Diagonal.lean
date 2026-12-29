@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Data.Matrix.BlockBijection
+import QPainleve.Data.Matrix.Block.Bijection
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Block.Weights
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.PrimitivePair
 public import TauCeti.LinearAlgebra.Matrix.Block.Resolvent

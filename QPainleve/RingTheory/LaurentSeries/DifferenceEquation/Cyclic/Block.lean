@@ -23,27 +23,6 @@ open HahnSeries Matrix
 
 namespace TauCeti.LaurentSeries
 
-section
-
-variable {R S : Type*} [CommSemiring R] [CommSemiring S] (f : R →+* S)
-
-local notation "φ" => (HahnSeries.mapRingHom f : R⸨X⸩ →+* S⸨X⸩)
-local notation "ψ" => Units.map f.toMonoidHom
-
-/-- Scalar extension acts entrywise on the units of a cyclic block. -/
-@[simp] theorem mapRingHom_cyclicMonomialMatrix {m : ℕ} [NeZero m] (a : ℤ)
-    (u : ZMod m → Rˣ) :
-    (cyclicMonomialMatrix a u).map φ = cyclicMonomialMatrix a (fun i ↦ ψ (u i)) := by
-  apply Matrix.ext
-  intro i j
-  rw [map_apply, cyclicMonomialMatrix_apply, cyclicMonomialMatrix_apply]
-  split
-  · rw [mapRingHom_apply]
-    exact HahnSeries.map_single f.toZeroHom
-  · exact map_zero _
-
-end
-
 /-- Cyclic block lattices are weighted matrix lattices for the cyclic offsets. -/
 theorem cyclicMatrixLattice_eq_weightedMatrixLattice (R V : Type*) [Semiring R]
     [AddCommMonoid V] [Module R V] (m n : ℕ) (c : ℚ) :

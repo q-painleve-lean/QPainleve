@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Block.Projection
+public import QPainleve.Data.Matrix.Block.Projection
+import QPainleve.Data.Matrix.Block.Bijection
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Block.Weights
 import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Block.Diagonal
 
@@ -33,10 +34,11 @@ variable {m} (a : ι → ℤ)
 
 local notation "λₘ" => fun i ↦ (a i : ℚ) / m i
 
-/-- Removing the equal-slope blocks preserves every system of block cutoffs. -/
+/-- Removing all blocks with equal labels preserves every system of block cutoffs. -/
 theorem offSlope_mem_blockCutoffs {S V : Type*} [Semiring S] [AddCommMonoid V] [Module S V]
+    {L : Type*} [DecidableEq L] (s : ι → L)
     {d : ι → ι → ℚ} {X : Matrix I I (HahnSeries ℤ V)} (hx : X ∈ blockCutoffs S V m d) :
-    offSlope λₘ X ∈ blockCutoffs S V m d := by
+    offSlope s X ∈ blockCutoffs S V m d := by
   rw [mem_blockCutoffs_iff] at hx ⊢
   intro i j
   rw [submatrix_offSlope]

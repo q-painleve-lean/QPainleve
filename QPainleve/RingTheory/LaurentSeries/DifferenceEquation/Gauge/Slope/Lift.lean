@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge.Slope.Reduction
+import QPainleve.Data.Matrix.Block.Diagonal
 import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge.Frame
 
 /-! # Exact reduction starting from an approximate frame -/
@@ -44,9 +45,8 @@ theorem isSlopeReduction_iff_of_frame {G : Matrix n I R⸨X⸩} {H : Matrix I n 
       gaugeDifference q A ((1 + p.2) * D) (G * (1 + p.1)) = 0 := by
   have hd := (Matrix.isUnit_iff_isUnit_det _).mp
     (isUnit_blockDiagonal' _ fun i ↦ isUnit_cyclicMonomialMatrix (a i) (u i))
-  rw [gaugeDifference_mul_eq_zero_iff_of_frame_of_mul_eq_one q A D hl hr
-    (Matrix.nonsing_inv_mul _ hd)]
-  rw [isSlopeReduction_iff]
+  rw [isSlopeReduction_iff, gaugeDifference_mul_eq_zero_iff_of_frame q A hl hr,
+    add_sub_cancel, Matrix.mul_assoc _ D⁻¹ D, Matrix.nonsing_inv_mul _ hd, Matrix.mul_one]
 
 /-- Correct a frame known modulo order `N` to an exact gauge to a
 system with no terms between different slopes. The input precision

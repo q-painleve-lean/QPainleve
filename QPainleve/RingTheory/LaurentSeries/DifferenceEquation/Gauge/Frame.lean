@@ -40,16 +40,6 @@ theorem gaugeDifference_mul_eq_zero_iff_of_frame [DecidableEq n]
     ((Matrix.mul_right_injective_of_inv G H hg).eq_iff
       (a := gaugeDifference q A B (G * X)) (b := 0)).symm
 
-/-- Write the transformed source as a multiplicative error times a model
-with a chosen left inverse. -/
-theorem gaugeDifference_mul_eq_zero_iff_of_frame_of_mul_eq_one [DecidableEq n]
-    (D : Matrix l l R⸨X⸩) (hh : H * G = 1) (hg : G * H = 1)
-    {L : Matrix l l R⸨X⸩} (hl : L * D = 1) (B : Matrix k k R⸨X⸩) (X : Matrix l k R⸨X⸩) :
-    gaugeDifference q A B (G * X) = 0 ↔
-      gaugeDifference q ((1 + (H * A * G.map (rescale q) * L - 1)) * D) B X = 0 := by
-  rw [add_sub_cancel, Matrix.mul_assoc _ L D, hl, Matrix.mul_one]
-  exact gaugeDifference_mul_eq_zero_iff_of_frame q A hh hg B X
-
 /-- A gauge between two left multiples of an invertible model gives
 an equivalent factorization after twisted conjugation. -/
 theorem gaugeDifference_eq_zero_iff_of_isUnit {n : Type*} [Fintype n] [DecidableEq n]

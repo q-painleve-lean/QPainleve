@@ -57,7 +57,7 @@ theorem existsUnique_offSlope_correction
   · intro d _ X hx
     unfold r at hx ⊢
     rw [← blockCutoffs_const_eq_weightedMatrixLattice] at hx ⊢
-    exact offSlope_mem_blockCutoffs a hx
+    exact offSlope_mem_blockCutoffs λₘ hx
   · intro d _
     unfold w r
     rw [← blockCutoffs_const_eq_weightedMatrixLattice, ← blockCutoffs_eq_weightedMatrixLattice]

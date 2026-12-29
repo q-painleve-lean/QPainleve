@@ -5,16 +5,15 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Data.Matrix.BlockBijection
+public import Mathlib.Data.Matrix.Block
+import QPainleve.Data.Matrix.Block.Basic
 import TauCeti.Data.Matrix.Block
 
 /-! # Blocks supported between distinct labels -/
 
 public section
 
-open Matrix
-
-namespace TauCeti.LaurentSeries
+namespace Matrix
 
 variable {ι L : Type*} {r : ι → Type*} [DecidableEq L] (s : ι → L)
 
@@ -25,7 +24,7 @@ section Projection
 
 variable {V : Type*} [AddZeroClass V]
 
-/-- Keep exactly the rectangular blocks between different slopes. -/
+/-- Keep exactly the rectangular blocks between different labels. -/
 def offSlope : Matrix I I V →+ Matrix I I V where
   toFun X := Matrix.of fun i j ↦
     if s i.1 = s j.1 then 0 else X i j
@@ -45,14 +44,14 @@ theorem offSlope_apply (X : Matrix I I V) (i j : I) :
       if s i = s j then 0 else X.submatrix (ιᵣ i) (ιᵣ j) := by
   by_cases h : s i = s j <;> ext <;> simp [h]
 
-/-- The kernel consists of matrices supported on equal-slope blocks. -/
+/-- The kernel consists of matrices supported on equal-label blocks. -/
 theorem offSlope_eq_zero_iff (X : Matrix I I V) :
     offSlope s X = 0 ↔ ∀ i j, s i ≠ s j →
       X.submatrix (ιᵣ i) (ιᵣ j) = 0 := by
   rw [eq_iff_submatrix_eq]
   simp only [submatrix_offSlope, submatrix_zero, Pi.zero_apply, ite_eq_left_iff, ne_eq]
 
-/-- The projection fixes precisely the matrices vanishing between equal slopes. -/
+/-- The projection fixes precisely the matrices vanishing between equal labels. -/
 theorem offSlope_eq_self_iff (X : Matrix I I V) :
     offSlope s X = X ↔ ∀ i j, s i = s j →
       X.submatrix (ιᵣ i) (ιᵣ j) = 0 := by
@@ -67,7 +66,7 @@ theorem offSlope_eq_self_iff (X : Matrix I I V) :
 
 end Projection
 
-/-- Deleting the equal-slope blocks commutes with every zero-preserving map. -/
+/-- Deleting the equal-label blocks commutes with every zero-preserving map. -/
 @[simp] theorem map_offSlope {V W : Type*} [AddZeroClass V] [AddZeroClass W]
     (X : Matrix I I V) (f : V → W) (hf : f 0 = 0) :
     (offSlope s X).map f = offSlope s (X.map f) := by
@@ -90,8 +89,8 @@ end Projection
     submatrix_offSlope]
   split <;> simp
 
-/-- A multiplier supported within each slope leaves the model supported
-within each slope, even when a slope consists of several blocks. -/
+/-- A multiplier supported within each label leaves the model supported
+within each label, even when a label comprises several blocks. -/
 theorem offSlope_one_add_mul_blockDiagonal' {V : Type*} [NonAssocSemiring V]
     [∀ i, DecidableEq (r i)]
     [∀ i, Fintype (r i)] [Fintype ι] [DecidableEq ι]
@@ -122,4 +121,4 @@ theorem offSlope_mul_eq_zero {V : Type*} [NonUnitalNonAssocSemiring V] [Fintype 
       simp only [offSlope_apply, ite_eq_right he, Matrix.zero_apply] at hx'
       rw [hx', zero_mul]
 
-end TauCeti.LaurentSeries
+end Matrix

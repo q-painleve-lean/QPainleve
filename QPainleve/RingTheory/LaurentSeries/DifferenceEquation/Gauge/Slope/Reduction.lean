@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge.Slope.Correction
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge.Basic
+import QPainleve.Data.Matrix.Block.Diagonal
 import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge.Frame
 
 /-! # The gauge equation for the reduced system -/
