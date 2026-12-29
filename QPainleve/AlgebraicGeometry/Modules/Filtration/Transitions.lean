@@ -55,4 +55,18 @@ variable {P}
     (labelledScalars_hom _ ((windowTransition P f).obj V)
       (Units.map (S.map f).appTop.hom.toMonoidHom u)).symm
 
+variable (P)
+
+local notation "p" X:arg => labelledPropertyAt P X
+
+/-- Reindexing carries the action of a unit to a scalar action in the target. -/
+theorem exists_map_labelledScalarAction {X Y : C} (f : X ⟶ Y)
+    (V : (p Y).FullSubcategory) (u : Γ(S.obj Y, ⊤)ˣ) :
+    ∃ k : Γ(S.obj X, ⊤)ˣ,
+      (windowTransition P f).map ((labelledScalarAction (p Y) u).asIso.hom.app V) =
+        (labelledScalarAction (p X) k).asIso.hom.app ((windowTransition P f).obj V) := by
+  refine ⟨Units.map (S.map f).appTop.hom.toMonoidHom u, ?_⟩
+  rw [labelledScalarAction_hom_app, labelledScalarAction_hom_app, ← mapAut_labelledScalars,
+    Functor.mapAut_apply_asIso, Functor.mapIso_hom]
+
 end AlgebraicGeometry.Scheme.Modules.Filtration
