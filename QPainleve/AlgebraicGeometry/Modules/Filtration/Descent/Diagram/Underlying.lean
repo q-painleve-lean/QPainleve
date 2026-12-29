@@ -30,7 +30,7 @@ local notation "O" X:arg => LocallyDiscrete.mk (op X)
 variable (D : P.fullsubcategory.DescentData f)
     (hq : ∀ i, (D.obj i).obj.W.X.IsQuasicoherent)
 
-open Pseudofunctor.DescentData
+open Pseudofunctor.DescentData Pseudofunctor.MonoidFamily
 
 /-- Underlying quasi-coherent descent datum of a labelled descent datum.
 Only the components of this particular datum must be quasi-coherent. -/
@@ -39,9 +39,9 @@ def underlyingDatum :
   isQuasicoherent.ι.liftDescentData _
     (fun X ↦ (isQuasicoherent.prop (O X)).fullyFaithfulι)
     ((overFunctor modulesPseudofunctor f).obj
-      (((underlyingSheaves.{u, v, w} P).mapDescentData f).obj D))
+      (((forgetLabelsAndAction.{max u v w + 1} A P).mapDescentData f).obj D))
     (M := fun i ↦ ⟨(D.obj i).obj.W.X, hq i⟩)
-    (fun i ↦ eqToIso (underlyingSheaves_obj.{u, v, w} P (D.obj i)).symm)
+    (fun i ↦ eqToIso (forgetLabelsAndAction_obj.{max u v w + 1} A P (D.obj i)).symm)
 
 @[simp] theorem underlyingDatum_obj (i : J) :
     ((underlyingDatum.{u, v, w} f P D hq).obj i).obj = (D.obj i).obj.W.X := by rfl
@@ -57,11 +57,11 @@ theorem underlyingDatum_hom {X : Over B} (r : X ⟶ Y)
           (pullback q.left).map (eqToHom (underlyingDatum_obj.{u, v, w} f P D hq j).symm) := by
   erw [eqToHom_refl, eqToHom_refl, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
     Category.id_comp, Category.comp_id]
-  let L := ((underlyingSheaves.{u, v, w} P).mapDescentData f).obj D
+  let L := ((forgetLabelsAndAction.{max u v w + 1} A P).mapDescentData f).obj D
   let E := (overFunctor modulesPseudofunctor f).obj L
   let Z (i : J) : QuasicoherentSheaf (T i).left := ⟨(D.obj i).obj.W.X, hq i⟩
   let e (i : J) : (isQuasicoherent.ι.app (O (T i).left)).toFunctor.obj (Z i) ≅ E.obj i :=
-    eqToIso (underlyingSheaves_obj.{u, v, w} P (D.obj i)).symm
+    eqToIso (forgetLabelsAndAction_obj.{max u v w + 1} A P (D.obj i)).symm
   have ht := isQuasicoherent.ι.map_liftDescentData_hom _
     (fun X ↦ (isQuasicoherent.prop (O X)).fullyFaithfulι) E (M := Z) e r.left
       p.left q.left (congrArg Over.Hom.left hp) (congrArg Over.Hom.left hq')
@@ -71,13 +71,13 @@ theorem underlyingDatum_hom {X : Over B} (r : X ⟶ Y)
     show (isQuasicoherent.ι.naturality q.left.op.toLoc).inv.toNatTrans.app (Z j) = 𝟙 _ from rfl,
     Category.id_comp, Category.comp_id] at ht
   refine ht.trans ?_
-  have h := underlyingSheaves_mapPullHom.{u, v, w} P (D.hom r p q hp hq')
+  have h := forgetLabelsAndAction_mapPullHom.{max u v w + 1} A P (D.hom r p q hp hq')
   have hh := hom_eq_hom_homMk L r p q hp hq'
   dsimp only [E, e]
   erw [overFunctor_obj_hom, ← hh, eqToIso.hom, eqToIso.inv]
   dsimp only [L]
   apply (cancel_epi ((pullback p.left).mapIso (eqToIso
-    (underlyingSheaves_obj.{u, v, w} P (D.obj i)))).hom).mp
+    (forgetLabelsAndAction_obj.{max u v w + 1} A P (D.obj i)))).hom).mp
   erw [CategoryTheory.Functor.mapIso_hom, eqToIso.hom]
   erw [← Category.assoc, ← CategoryTheory.Functor.map_comp, eqToHom_trans,
     eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp,
