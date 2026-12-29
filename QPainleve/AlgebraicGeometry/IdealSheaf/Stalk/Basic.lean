@@ -8,14 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.Artinian
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 
-/-!
-# Stalks of ideal sheaves
-
-The stalk of an arbitrary sum is the sum of the stalk ideals. Its order of vanishing
-is the infimum of the orders of the summands. We also compare stalk ideals in a
-commutative square of closed subschemes and show that localization preserves closed subschemes
-supported over a closed point.
--/
+/-! # Stalk ideals on reduced Artinian subschemes and orders of vanishing -/
 
 public section
 
@@ -87,12 +80,4 @@ theorem stalkOrder_lt_top_of_ne_bot [IsIntegral X] [IsLocallyNoetherian X]
     I.stalkIdeal_eq_map ⟨U, hU⟩ _ hx]
   exact mt ((Ideal.map_eq_bot_iff_of_injective (germ_injective_of_isIntegral X x hx)).mp) hU'
 
-variable {Y : Scheme.{u}}
-
 end AlgebraicGeometry.Scheme.IdealSheafData
-
-namespace AlgebraicGeometry.Scheme.Hom
-
-open IdealSheafData TauCeti.AlgebraicGeometry
-
-end AlgebraicGeometry.Scheme.Hom
