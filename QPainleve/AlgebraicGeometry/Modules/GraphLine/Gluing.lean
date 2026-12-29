@@ -76,9 +76,8 @@ theorem existsUnique_section_of_local_iso_pushforward_line
   let w : SplitEpi f := ⟨t, ht'⟩
   have hw (i : I) : (H i).baseChangeSection w = s i :=
     ((H i).eq_baseChangeSection_iff w _).mpr (ht i).symm |>.symm
-  have hp : Sieve.ofArrows Y p ∈ Scheme.fpqcTopology X := by
-    rw [Sieve.ofArrows_eq_pullback_of_isPullback g H]
-    exact Scheme.fpqcTopology.pullback_stable f hg
+  have hp : Sieve.ofArrows Y p ∈ Scheme.fpqcTopology X :=
+    Precoverage.mem_coverings_of_isPullback (J := Scheme.fpqcTopology.toPrecoverage) g hg f p q H
   refine ⟨w, ⟨?_, hw⟩, ?_⟩
   · have := IsFpqcCover.descendsAlong (@IsClosedImmersion.{u})
     apply (MorphismProperty.iff_of_mem_fpqcTopology (P := @IsClosedImmersion)

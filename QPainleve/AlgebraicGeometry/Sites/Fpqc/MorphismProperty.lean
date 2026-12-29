@@ -73,8 +73,6 @@ theorem iff_of_mem_fpqcTopology [P.IsStableUnderBaseChange] {I : Type*}
     of_pullback_snd_of_mem_fpqcTopology f hg ?_⟩
   intro U r hr
   obtain ⟨i, a, rfl⟩ := (Sieve.mem_ofArrows_iff T g r).mp hr
-  have K := (IsPullback.of_hasPullback (q i) a).paste_horiz (H i)
-  rw [← K.isoPullback_inv_snd, P.cancel_left_of_respectsIso]
-  exact P.pullback_snd _ _ (h i)
+  exact P.of_isPullback (IsPullback.of_right' (.of_hasPullback f (a ≫ g i)) (H i)) (h i)
 
 end CategoryTheory.MorphismProperty

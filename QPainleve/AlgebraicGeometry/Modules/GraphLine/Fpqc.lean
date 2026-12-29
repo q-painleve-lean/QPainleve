@@ -42,9 +42,8 @@ theorem graphLineProperty_iff_of_mem_fpqcTopology [M.of.IsQuasicoherent]
   choose s hs L e using he
   obtain ⟨t, ⟨ht, ht'⟩, -⟩ := M.of.existsUnique_section_of_local_iso_pushforward_line
     H hg s hs L (fun i ↦ (e i).some)
-  have hp : Sieve.ofArrows Y p ∈ Scheme.fpqcTopology X := by
-    rw [Sieve.ofArrows_eq_pullback_of_isPullback g H]
-    exact Scheme.fpqcTopology.pullback_stable f hg
+  have hp : Sieve.ofArrows Y p ∈ Scheme.fpqcTopology X :=
+    Precoverage.mem_coverings_of_isPullback (J := Scheme.fpqcTopology.toPrecoverage) g hg f p q H
   have hL := mem_essImage_pushforward_line_iff_of_mem_fpqcTopology
     (fun i ↦ ((H i).isPullback_baseChangeSection t).flip) hp M
   rw [Functor.mem_essImage_core_iff] at hL
