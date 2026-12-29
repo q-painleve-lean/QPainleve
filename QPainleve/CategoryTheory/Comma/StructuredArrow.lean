@@ -43,3 +43,16 @@ theorem CategoryTheory.CostructuredArrow.isEquivalence_proj_prod_comp_of_iso
     (CategoryTheory.Equivalence.refl (C := B))
   exact CategoryTheory.Functor.isEquivalence_trans t.functor
     ((CostructuredArrow.proj G d).prod (𝟭 B) ⋙ A)
+
+/-- After a full functor, the essential image of the projection still detects
+the existence of an arrow to the chosen object. -/
+theorem CategoryTheory.CostructuredArrow.mem_essImage_proj_comp_iff
+    {C D E : Type*} [Category* C] [Category* D] [Category* E]
+    (F : C ⥤ D) (L : D) (Q : C ⥤ E) [Q.Full] (X : C) :
+    (CostructuredArrow.proj F L ⋙ Q).essImage (Q.obj X) ↔ Nonempty (F.obj X ⟶ L) := by
+  constructor
+  · rintro ⟨Z, ⟨e⟩⟩
+    obtain ⟨f, _⟩ := Q.map_surjective (X := X) (Y := Z.left) e.inv
+    exact ⟨F.map f ≫ Z.hom⟩
+  · rintro ⟨b⟩
+    exact ⟨CostructuredArrow.mk b, ⟨Iso.refl _⟩⟩

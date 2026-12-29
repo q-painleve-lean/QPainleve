@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Algebra.Module.SnakeLemma
 public import QPainleve.LinearAlgebra.Quotient.Pi
+import QPainleve.Algebra.Module.LinearMap.Index
 
 /-!
 # Additivity of the diagonal index
@@ -86,8 +87,7 @@ theorem finite_cokernel_iff_finite_kernel_pi_mkQ (he : Exact f g)
     FiniteDimensional K ((∀ i, L ⧸ (P i).comap f) ⧸ LinearMap.range A) ↔
       FiniteDimensional K (ker B) := by
   obtain ⟨a, b, hab, ha, _, h₁, h₂⟩ := quotientRows P he hg
-  exact ⟨fun _ ↦ finiteDimensional_ker₃_of_finiteDimensional_ker₂_coker₁ he hab hg ha h₁ h₂,
-    fun _ ↦ finiteDimensional_coker₁_of_finiteDimensional_ker₃_coker₂ he hab hg ha h₁ h₂⟩
+  exact LinearMap.finiteDimensional_coker₁_iff_ker₃_of_exact he hab hg ha h₁ h₂
 
 /-- Finiteness of the outer diagonals from the middle one. The additional
 assumption on the right kernel is necessary in infinite dimension. -/
