@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Powers
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Presentation
 import QPainleve.Algebra.Module.Filtration.ExhaustiveShift
-import QPainleve.Algebra.Module.Submodule.Directed
+import QPainleve.Algebra.Module.Submodule.Directed.Basic
 import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-! # Presentations and flatness from a single band of simultaneous lifts

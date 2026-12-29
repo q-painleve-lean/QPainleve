@@ -7,7 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Filtration.Sum
 import Mathlib.LinearAlgebra.Matrix.DotProduct
-import QPainleve.Algebra.Module.Submodule.Directed
+import QPainleve.Algebra.Module.Submodule.Directed.Basic
 
 /-!
 # Recurrence for the pole windows on a chart
