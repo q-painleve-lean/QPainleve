@@ -30,16 +30,6 @@ variable (k : Type u) [Field k] [X.Over (Spec (.of k))] (d : ℕ)
 
 include k d hK
 
-/-- For a bounded-below perfect complex, negative orthogonality from a
-closed point controls maps to that same point above the relative dimension. -/
-theorem subsingleton_hom_skyscraperResidueField_shift_of_gt_of_smoothOfRelativeDimension
-    (hb : TStructure.t.plus K) {x : X} (hx : IsClosed ({x} : Set X))
-    (h : ∀ m : ℤ, m < 0 → Subsingleton (P x ⟶ K⟦m⟧))
-    (n : ℤ) (hn : (d : ℤ) < n) :
-    Subsingleton (K ⟶ (P x)⟦n⟧) :=
-  (subsingleton_hom_to_iff_from_skyscraperResidueField_shift_of_smoothOfRelativeDimension
-    k d hx hK hb n).mpr (h _ (by lia))
-
 variable [CompactSpace X]
 
 /-- The lower bound from point objects does not require the support

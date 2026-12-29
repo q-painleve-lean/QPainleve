@@ -8,6 +8,7 @@ module
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 import TauCeti.CategoryTheory.Triangulated.TStructure.Bounds
 import QPainleve.CategoryTheory.Triangulated.TStructure.MapBijective
+import QPainleve.CategoryTheory.Shift.SingleFunctors
 
 /-! # Maps into the bottom cohomology of a complex -/
 
@@ -59,44 +60,15 @@ theorem isGE_succ_iff_isZero_homology (K : DerivedCategory C) (a : ℤ) [K.IsGE 
     (Int.lt_add_one_iff.mp hi).eq_or_lt.elim (fun e ↦ e.symm ▸ ha)
       (fun e ↦ isZero_of_isGE K a i e)⟩
 
-/-- At the lowest possible degree of `K`, taking cohomology identifies
-maps from `M[0]` to `K[a]` with maps from `M` to `H^a(K)`. -/
-noncomputable def homSingleShiftAddEquivOfIsGE
-    (M : C) (K : DerivedCategory C) (a : ℤ) [K.IsGE a] :
-    ((singleFunctor C 0).obj M ⟶ K⟦a⟧) ≃+ (M ⟶ (homologyFunctor C a).obj K) := by
-  have := TStructure.t.isGE_shift K a a 0
-  exact (AddEquiv.ofBijective (homologyFunctor C 0).mapAddHom
-    (homologyFunctor_map_bijective_of_isLE_of_isGE _ _ 0)).trans
-      (Linear.homCongr ℤ ((singleFunctorCompHomologyFunctorIso C 0).app M)
-        (((homologyFunctor C 0).isoShift a).app K)).toAddEquiv
-
-@[simp]
-theorem homSingleShiftAddEquivOfIsGE_apply (M : C) (K : DerivedCategory C) (a : ℤ)
-    [K.IsGE a] (f : (singleFunctor C 0).obj M ⟶ K⟦a⟧) :
-    homSingleShiftAddEquivOfIsGE M K a f =
-      (singleFunctorCompHomologyFunctorIso C 0).inv.app M ≫
-        (homologyFunctor C 0).map f ≫ ((homologyFunctor C 0).isoShift a).hom.app K := by
-  exact Category.assoc _ _ _
-
-/-- The comparison at the lowest degree is natural in both variables. -/
-theorem homSingleShiftAddEquivOfIsGE_naturality {M N : C} {K L : DerivedCategory C}
-    (a : ℤ) [K.IsGE a] [L.IsGE a] (u : M ⟶ N)
-    (f : (singleFunctor C 0).obj N ⟶ K⟦a⟧) (v : K ⟶ L) :
-    homSingleShiftAddEquivOfIsGE M L a ((singleFunctor C 0).map u ≫ f ≫ v⟦a⟧') =
-      u ≫ homSingleShiftAddEquivOfIsGE N K a f ≫ (homologyFunctor C a).map v := by
-  simp only [homSingleShiftAddEquivOfIsGE_apply, Functor.map_comp, Category.assoc]
-  have h₁ := (singleFunctorCompHomologyFunctorIso C 0).inv.naturality u
-  have h₂ := ((homologyFunctor C 0).isoShift a).hom.naturality v
-  simp only [Functor.comp_map, Functor.id_map, shift_homologyFunctor] at h₁ h₂
-  rw [← Category.assoc, ← h₁, h₂, Category.assoc]
-
 /-- If `K` has no cohomology below `a - 1`, vanishing of maps from `M` to
 every shift of `K` by less than `a` is detected by `H^{a-1}(K)`. -/
 theorem forall_subsingleton_hom_singleFunctor_shift_iff_of_isGE
     (M : C) (K : DerivedCategory C) (a : ℤ) [K.IsGE (a - 1)] :
     (∀ n < a, Subsingleton ((singleFunctor C 0).obj M ⟶ K⟦n⟧)) ↔
       Subsingleton (M ⟶ (homologyFunctor C (a - 1)).obj K) := by
-  rw [← (homSingleShiftAddEquivOfIsGE M K (a - 1)).toEquiv.subsingleton_congr]
+  have hshift := (singleFunctors C).subsingleton_hom_shift_iff M K 0 (a - 1)
+  rw [add_zero] at hshift
+  rw [← subsingleton_hom_singleFunctor_iff_of_isGE, ← hshift]
   refine ⟨fun h ↦ h (a - 1) (by lia), fun h n hn ↦ ?_⟩
   obtain rfl | hlt := eq_or_lt_of_le (show n ≤ a - 1 by lia)
   · exact h
