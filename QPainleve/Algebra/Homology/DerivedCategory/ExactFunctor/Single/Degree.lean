@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
-public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
+import QPainleve.Algebra.Homology.DerivedCategory.Homology.SingleDegree
 
 /-! # Single-degree objects under a faithful exact functor -/
 
@@ -29,11 +29,9 @@ property in the target category. -/
 theorem exists_iso_singleFunctor_mapDerivedCategory_obj_iff
     (P : ObjectProperty D) [P.IsClosedUnderIsomorphisms] (K : DerivedCategory C) (j : ℤ) :
     (∃ L, P L ∧ Nonempty (F.mapDerivedCategory.obj K ≅ (singleFunctor D j).obj L)) ↔
-      ∃ M, P (F.obj M) ∧ Nonempty (K ≅ (singleFunctor C j).obj M) := by
-  rw [exists_iso_singleFunctor_iff]
-  change _ ↔ ∃ M, P.inverseImage F M ∧ _
-  rw [exists_iso_singleFunctor_iff]
-  simp only [isZero_homologyFunctor_obj_mapDerivedCategory_obj_iff]
-  exact and_congr Iff.rfl (P.prop_iff_of_iso ((F.mapDerivedCategoryCompHomologyFunctorIso j).app K))
+      ∃ M, P (F.obj M) ∧ Nonempty (K ≅ (singleFunctor C j).obj M) :=
+  F.exists_iso_singleFunctor_iff_of_homology (K := K) (L := F.mapDerivedCategory.obj K) j
+    (fun i _ ↦ F.isZero_homologyFunctor_obj_mapDerivedCategory_obj_iff K i)
+    ((F.mapDerivedCategoryCompHomologyFunctorIso j).app K) P
 
 end CategoryTheory.Functor

@@ -56,12 +56,8 @@ theorem subsingleton_ext_of_disjoint_stalkSupport_closure
   have hs : M.stalkSupport ⊆ Set.range U.ι := by
     simpa using (show M.stalkSupport ⊆ (U : Set X) from Set.disjoint_left.mp h)
   have hz : Limits.IsZero (N.restrict U.ι) := by
-    apply (isZero_iff_forall_subsingleton_stalk _).mpr
-    intro x
-    apply not_nontrivial_iff_subsingleton.mp
-    intro hx
-    exact x.property (subset_closure (mem_stalkSupport.mpr
-      ((restrictStalkAddEquiv U.ι N x).toEquiv.nontrivial_congr.mp hx)))
+    rw [U.ι.isZero_restrict_iff_disjoint_stalkSupport, Scheme.Opens.range_ι]
+    exact disjoint_compl_left.mono_right subset_closure
   have := TauCeti.subsingleton_ext_of_isZero_right.{u} (M.restrict U.ι) hz n
   exact (mapExt_restrictFunctor_bijective_of_stalkSupport_subset U.ι M N hs n).1.subsingleton
 
