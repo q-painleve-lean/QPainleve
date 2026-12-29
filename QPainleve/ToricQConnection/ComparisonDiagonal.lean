@@ -8,8 +8,11 @@ module
 public import Mathlib.Algebra.Category.ModuleCat.Subobject
 public import QPainleve.Algebra.Category.ModuleCat.Pure
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Comparison
-public import QPainleve.ToricQConnection.DerivedStages
+public import QPainleve.ToricQConnection.DerivedStages.Basic
 
+public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Sequence
+import QPainleve.Algebra.Category.ModuleCat.Functor.Diagonal.Exact
+import TauCeti.RingTheory.Flat.Pi
 import TauCeti.CategoryTheory.Triangulated.ExtensionClosed
 
 /-!
@@ -77,6 +80,8 @@ theorem sectionsIsoIntersectionOfComparison_hom_arrow :
       (H).map (α ≫ biprod.snd) := by
   simp [sectionsIsoIntersectionOfComparison]
 
+section Extension
+
 variable {S : Type t} [CommRing S] (f : R →+* S)
 
 local notation "B" => ModuleCat.extendScalars f
@@ -112,5 +117,52 @@ theorem extendScalarsSectionsIsoIntersectionOfComparison_hom_arrow :
     (extendScalarsSectionsIsoIntersectionOfComparison hT hl hr hΓ hρ f).hom ≫ (⨅ i, (V) i).arrow =
       (B).map ((H).map (α ≫ biprod.snd)) := by
   simp [extendScalarsSectionsIsoIntersectionOfComparison]
+
+end Extension
+
+open LinearMap TensorProduct
+
+local notation "P" i:arg =>
+  LinearMap.range (ModuleCat.Hom.hom (CategoryTheory.Functor.map (H) (ρ i)))
+local notation "D" => LinearMap.pi fun i ↦ Submodule.mkQ (P i)
+local notation "v₀" => ModuleCat.Hom.hom (CategoryTheory.Functor.map (H) (α ≫ biprod.snd))
+
+/-- The diagonal is surjective, its kernel is the image of the projection
+from global sections, and every local quotient is flat and the projection is pure. -/
+theorem isPure_projection_and_exact_quotientDiagonal_of_comparison :
+    (v₀).IsPure ∧ Function.Exact (v₀) (D) ∧ Function.Surjective (D) ∧
+      ∀ i, Module.Flat R ((H).obj W ⧸ P i) := by
+  obtain ⟨hw, hm, -⟩ := flatInDegree_torus_of_comparison hT hl hΓ hρ
+  have := hw.flat_homology
+  have hp (i : ι) := flatInDegree.isPure_homologyMap (hρ i)
+    ((hm i).isZero_homology _ (by lia))
+  have hq (i : ι) : Module.Flat R ((H).obj W ⧸ P i) :=
+    (hp i).flat_of_exact (exact_map_mkQ_range _) (P i).mkQ_surjective
+  have hs := (shortExact_quotientDiagonal_of_comparison hT hl hr hΓ hρ).choose_spec
+  obtain ⟨he, ht⟩ :=
+    hs.exact.exact_and_surjective_pi_mkQ hs.epi_g
+  exact ⟨isPure_of_exact_of_flat hs.moduleCat_injective_f he ht, he, ht, hq⟩
+
+variable (S : Type*) [Ring S] [Algebra R S]
+
+local notation "Dₛ" => LinearMap.pi fun i ↦ Submodule.mkQ (Submodule.baseChange S (P i))
+
+/-- The diagonal kernel over the new base is canonically the scalar
+extension of global sections in the supporting degree. -/
+noncomputable def diagonalKernelEquiv :
+    S ⊗[R] (H).obj Γ ≃ₗ[S] ker (Dₛ) :=
+  let h := isPure_projection_and_exact_quotientDiagonal_of_comparison hT hl hr hΓ hρ
+  have : Module.Flat R ((∀ i, (H).obj W ⧸ P i) ⧸ LinearMap.range (D)) := by
+    rw [range_eq_top.mpr h.2.2.1]
+    infer_instance
+  h.2.1.piMkQKerBaseChangeEquiv S (h.1.lTensor_injective S)
+
+@[simp] theorem coe_diagonalKernelEquiv_apply (x : S ⊗[R] (H).obj Γ) :
+    (diagonalKernelEquiv hT hl hr hΓ hρ S x).val = (v₀).baseChange S x := by
+  simp [diagonalKernelEquiv]
+
+@[simp↓] theorem baseChange_diagonalKernelEquiv_symm (x : ker (Dₛ)) :
+    (v₀).baseChange S ((diagonalKernelEquiv hT hl hr hΓ hρ S).symm x) = x.val := by
+  simp [diagonalKernelEquiv]
 
 end QPainleve.ToricQConnection

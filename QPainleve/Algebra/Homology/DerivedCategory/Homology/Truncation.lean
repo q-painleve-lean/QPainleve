@@ -5,72 +5,51 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.CategoryTheory.Triangulated.TStructure.Amplitude.Truncation
+import TauCeti.Algebra.Homology.DerivedCategory.Heart
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
-import TauCeti.CategoryTheory.Triangulated.TStructure.Bounds
 
-/-! # Extreme cohomology objects of one-sided truncations -/
+/-!
+# Computing a cohomology object after a triangulated functor
 
-public noncomputable section
+A functor preserving cohomology vanishing on a class of complexes
+need not be t-exact on the whole derived category. Apply it to the
+two truncation triangles cutting out a single graded piece.
+-/
 
-open CategoryTheory DerivedCategory.TStructure
+public section
 
-universe w
+open CategoryTheory DerivedCategory DerivedCategory.TStructure
 
-namespace DerivedCategory
+universe v v'
 
-variable {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory.{w} C]
-    (K : DerivedCategory C) (q : ℤ)
+namespace CategoryTheory.Functor
 
-/-- Truncate below the successor of a lower bound to retain only the lowest degree. -/
-def truncLTIsoSingleFunctor [K.IsGE q] :
-    (t.truncLT (q + 1)).obj K ≅ (singleFunctor C q).obj ((homologyFunctor C q).obj K) := by
-  let A := (t.truncLT (q + 1)).obj K
-  have ha : A.IsGE q := t.isGE_truncLT_obj K q (q + 1)
-  have := (t.isGE_iff_isIso_truncGEπ_app q A).mp ha
-  exact asIso ((t.truncGEπ q).app A) ≪≫ truncGETruncLTIsoSingleFunctor K q
+variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
+    [HasDerivedCategory.{v} C] [HasDerivedCategory.{v'} D]
+    (F : DerivedCategory C ⥤ DerivedCategory D) [F.CommShift ℤ] [F.IsTriangulated]
+    (K : DerivedCategory C) (n : ℤ)
 
-@[simp] theorem truncLTIsoSingleFunctor_hom [K.IsGE q] :
-    (truncLTIsoSingleFunctor K q).hom =
-      (t.truncGEπ q).app ((t.truncLT (q + 1)).obj K) ≫
-        (truncGETruncLTIsoSingleFunctor K q).hom := (rfl)
+/-- Compare with a single cohomology object given bounds on just the
+two discarded pieces, without requiring global t-exactness of `F`. -/
+theorem nonempty_homology_obj_iso_homology_singleFunctor_of_bounds
+    (h₁ : (F.obj ((t.truncGE (n + 1)).obj K)).IsGE (n + 1))
+    (h₂ : (F.obj ((t.truncLT n).obj ((t.truncLT (n + 1)).obj K))).IsLE (n - 1)) :
+    Nonempty ((homologyFunctor D n).obj (F.obj K) ≅ (homologyFunctor D n).obj
+      (F.obj ((singleFunctor C n).obj ((homologyFunctor C n).obj K)))) := by
+  let L := (t.truncLT (n + 1)).obj K
+  have hi : IsIso ((homologyFunctor D n).map (F.map ((t.truncLTι (n + 1)).app K))) := by
+    have := t.isIso_homologyZero_shift_map_map_truncLTι t F K (n + 1) n h₁
+    rw [← NatIso.isIso_map_iff (homologyZeroShiftCompHeartEquivalenceInverseIso n),
+      Functor.comp_map]
+    infer_instance
+  have hj : IsIso ((homologyFunctor D n).map (F.map ((t.truncGEπ n).app L))) := by
+    have := t.isIso_homologyZero_shift_map_map_truncGEπ t F L n n h₂
+    rw [← NatIso.isIso_map_iff (homologyZeroShiftCompHeartEquivalenceInverseIso n),
+      Functor.comp_map]
+    infer_instance
+  exact ⟨(asIso ((homologyFunctor D n).map (F.map ((t.truncLTι (n + 1)).app K)))).symm ≪≫
+    asIso ((homologyFunctor D n).map (F.map ((t.truncGEπ n).app L))) ≪≫
+    (homologyFunctor D n).mapIso (F.mapIso (truncGETruncLTIsoSingleFunctor K n))⟩
 
-/-- Truncate at an upper bound to retain only the highest degree. -/
-def truncGEIsoSingleFunctor [K.IsLE q] :
-    (t.truncGE q).obj K ≅ (singleFunctor C q).obj ((homologyFunctor C q).obj K) := by
-  have := isIso_homologyFunctor_map_truncGEπ_app K (le_refl q)
-  exact isoSingleFunctorHomology ((t.truncGE q).obj K) q ≪≫
-    (singleFunctor C q).mapIso (asIso ((homologyFunctor C q).map ((t.truncGEπ q).app K))).symm
-
-@[simp] theorem truncGEIsoSingleFunctor_hom [K.IsLE q] :
-    letI := isIso_homologyFunctor_map_truncGEπ_app K (le_refl q)
-    (truncGEIsoSingleFunctor K q).hom =
-      (isoSingleFunctorHomology ((t.truncGE q).obj K) q).hom ≫
-        (singleFunctor C q).map (inv ((homologyFunctor C q).map ((t.truncGEπ q).app K))) :=
-  (rfl)
-
-variable {K L : DerivedCategory C}
-
-@[reassoc] theorem truncLTIsoSingleFunctor_hom_naturality [K.IsGE q] [L.IsGE q] (f : K ⟶ L) :
-    (t.truncLT (q + 1)).map f ≫ (truncLTIsoSingleFunctor L q).hom =
-      (truncLTIsoSingleFunctor K q).hom ≫
-        (singleFunctor C q).map ((homologyFunctor C q).map f) := by
-  have he := (t.truncGEπ q).naturality ((t.truncLT (q + 1)).map f)
-  simp only [Functor.id_map] at he
-  rw [truncLTIsoSingleFunctor_hom, truncLTIsoSingleFunctor_hom, ← Category.assoc,
-    he, Category.assoc, truncGETruncLTIsoSingleFunctor_hom_naturality,
-    Category.assoc]
-
-@[reassoc] theorem truncGEIsoSingleFunctor_hom_naturality [K.IsLE q] [L.IsLE q] (f : K ⟶ L) :
-    (t.truncGE q).map f ≫ (truncGEIsoSingleFunctor L q).hom =
-      (truncGEIsoSingleFunctor K q).hom ≫
-        (singleFunctor C q).map ((homologyFunctor C q).map f) := by
-  have := isIso_homologyFunctor_map_truncGEπ_app K (le_refl q)
-  have := isIso_homologyFunctor_map_truncGEπ_app L (le_refl q)
-  rw [truncGEIsoSingleFunctor_hom, truncGEIsoSingleFunctor_hom,
-    isoSingleFunctorHomology_hom_naturality_assoc, Category.assoc, ← Functor.map_comp,
-    ← Functor.map_comp]
-  congr 2
-  rw [eq_comm, IsIso.inv_comp_eq, ← Category.assoc, ← Functor.map_comp, ← (t.truncGEπ q).naturality,
-    Functor.id_map, Functor.map_comp, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
-
-end DerivedCategory
+end CategoryTheory.Functor

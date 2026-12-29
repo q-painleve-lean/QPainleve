@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.TStructure.Intermediate.Basic
-public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Truncation
+public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Extremal
 public import TauCeti.CategoryTheory.Triangulated.TStructure.Induced
 import TauCeti.CategoryTheory.Triangulated.TStructure.TExact
 

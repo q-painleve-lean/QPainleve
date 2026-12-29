@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 
-/-! # Restriction of scalars along a character and its section -/
+/-! # Restriction of scalars for bilinear maps and characters -/
 
 public noncomputable section
 
@@ -16,6 +16,32 @@ open CategoryTheory
 universe u v w
 
 namespace ModuleCat
+
+section
+
+variable {k : Type u} {R : Type v} [CommRing k] [CommRing R] (f : k →+* R)
+
+variable {A B C : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
+    [Module R A] [Module R B] [Module R C]
+
+/-- View a bilinear map over the target ring as a bilinear map between the
+corresponding restrictions of scalars. -/
+def restrictScalarsBilinear (b : A →ₗ[R] B →ₗ[R] C) :
+    (restrictScalars f).obj (of R A) →ₗ[k] (restrictScalars f).obj (of R B) →ₗ[k]
+      (restrictScalars f).obj (of R C) := by
+  letI := f.toAlgebra
+  letI := Module.compHom A f
+  letI := Module.compHom B f
+  letI := Module.compHom C f
+  have := IsScalarTower.of_compHom k R A
+  have := IsScalarTower.of_compHom k R B
+  have := IsScalarTower.of_compHom k R C
+  exact b.restrictScalars₁₂ k k
+
+@[simp] theorem restrictScalarsBilinear_apply (b : A →ₗ[R] B →ₗ[R] C) (a : A) (x : B) :
+    restrictScalarsBilinear f b a x = b a x := by rfl
+
+end
 
 variable (R : Type u) [CommRing R] {A : Type v} [Ring A] [Algebra R A]
 
