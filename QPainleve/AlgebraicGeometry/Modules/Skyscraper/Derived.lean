@@ -38,6 +38,22 @@ def singleSkyscraperResidueFieldIso (i : ℤ) :
     eqToIso (SheafOfModules.skyscraperFunctor_obj X.sheaf x κx).symm) ≪≫
     (((linearSkyscraperFunctor x).mapDerivedCategorySingleFunctor i).app κx).symm
 
+/-- The forward comparison in degree `i` is induced by the residue-field sheaf comparison. -/
+@[simp] theorem singleSkyscraperResidueFieldIso_hom (i : ℤ) :
+    (singleSkyscraperResidueFieldIso x i).hom =
+      (singleFunctor X.Modules i).map ((skyscraperResidueFieldIsoSkyscraper x).hom ≫
+        eqToHom (SheafOfModules.skyscraperFunctor_obj X.sheaf x κx).symm) ≫
+      ((linearSkyscraperFunctor x).mapDerivedCategorySingleFunctor i).inv.app κx :=
+  (rfl)
+
+/-- The inverse comparison in degree `i` uses the inverse residue-field sheaf comparison. -/
+@[simp] theorem singleSkyscraperResidueFieldIso_inv (i : ℤ) :
+    (singleSkyscraperResidueFieldIso x i).inv =
+      ((linearSkyscraperFunctor x).mapDerivedCategorySingleFunctor i).hom.app κx ≫
+      (singleFunctor X.Modules i).map (eqToHom (SheafOfModules.skyscraperFunctor_obj X.sheaf x κx) ≫
+        (skyscraperResidueFieldIsoSkyscraper x).inv) :=
+  (rfl)
+
 /-- Maps to the point sheaf are maps of derived stalks to the residue field. -/
 def homToSkyscraperResidueFieldAddEquiv (K : DerivedCategory X.Modules) (i : ℤ) :
     (K ⟶ (singleFunctor X.Modules i).obj (skyscraperResidueField x)) ≃+

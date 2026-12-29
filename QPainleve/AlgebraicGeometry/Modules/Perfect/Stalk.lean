@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Restriction.DerivedStalk
 public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.BaseChange
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.LocalBasis
-import TauCeti.CategoryTheory.Adjunction.Additive
 
 /-! # Perfect complexes on stalks -/
 
@@ -29,15 +28,16 @@ theorem isPerfect_linearStalkFunctor_Q_obj (x : X)
     {P : CochainComplex X.Modules ℤ} (hP : isStrictlyPerfect X P) :
     IsPerfect (X.presheaf.stalk x) ((linearStalkFunctor x).mapDerivedCategory.obj (Q.obj P)) := by
   obtain ⟨hb, hf⟩ := (isStrictlyPerfect_iff P).mp hP
-  obtain ⟨a, b, ha, hb⟩ := (CochainComplex.bounded_iff _ _).mp
-    ((linearStalkFunctor x).bounded_mapHomologicalComplex hb)
-  refine (DerivedCategory.isPerfect_iff _).mpr
-    ⟨_, a, b, ha, hb, fun i ↦ ?_, fun i ↦ ?_,
-      ⟨((linearStalkFunctor x).mapDerivedCategoryFactors.app P).symm⟩⟩
-  · exact SheafOfModules.finite_stalk_of_isFiniteLocallyFree (R := X.sheaf) (hf i) x
-  · have : Module.Free (X.presheaf.stalk x) ((P.X i).presheaf.stalk x) :=
+  let L := ((linearStalkFunctor x).mapHomologicalComplex (.up ℤ)).obj P
+  have (i : ℤ) : Module.Finite (X.presheaf.stalk x) (L.X i) :=
+    SheafOfModules.finite_stalk_of_isFiniteLocallyFree (R := X.sheaf) (hf i) x
+  have (i : ℤ) : Module.Projective (X.presheaf.stalk x) (L.X i) := by
+    have : Module.Free (X.presheaf.stalk x) (L.X i) :=
       SheafOfModules.free_stalk_of_isFiniteLocallyFree (R := X.sheaf) (hf i) x
-    exact inferInstanceAs (Module.Projective (X.presheaf.stalk x) ((P.X i).presheaf.stalk x))
+    infer_instance
+  exact (CochainComplex.isPerfect_Q_obj L
+    ((linearStalkFunctor x).bounded_mapHomologicalComplex hb)).of_iso
+      ((linearStalkFunctor x).mapDerivedCategoryFactors.app P).symm
 
 /-- The derived stalk of a perfect complex is perfect over the local ring. -/
 theorem isPerfect_linearStalkFunctor_obj (x : X)
