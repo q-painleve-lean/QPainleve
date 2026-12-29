@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Category.FGModuleCat.Basic
 public import TauCeti.CategoryTheory.ObjectProperty.AdditiveFunction
 import TauCeti.Algebra.Category.ModuleCat.Finrank
 
-/-! # Dimension as an additive function on finite modules -/
+/-! # Finrank as an additive function on finite modules -/
 
 public section
 
@@ -17,10 +17,11 @@ open CategoryTheory
 
 universe u
 
-/-- Dimension, viewed as an integer, is additive on finite modules. -/
-theorem ModuleCat.isAdditiveOn_finrank (k : Type*) [DivisionRing k] :
-    (isFG.{u} k).IsAdditiveOn (fun M ↦ (Module.finrank k M : ℤ)) := by
+/-- Finrank, viewed as an integer, is additive on finite modules. -/
+theorem ModuleCat.isAdditiveOn_finrank (R : Type*) [Ring R] [StrongRankCondition R]
+    [HasRankNullity.{u} R] :
+    (isFG.{u} R).IsAdditiveOn (fun M ↦ (Module.finrank R M : ℤ)) := by
   rw [ObjectProperty.isAdditiveOn_iff]
   intro S hS _ h _
-  have : Module.Finite k S.X₂ := h
+  have : Module.Finite R S.X₂ := h
   rw [hS.moduleCat_finrank_eq_add, Nat.cast_add]
