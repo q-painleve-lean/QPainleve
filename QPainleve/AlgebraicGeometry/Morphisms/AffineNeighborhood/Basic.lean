@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Affine
+import TauCeti.AlgebraicGeometry.Pullback.OpenImmersion
 import QPainleve.Topology.Sets.Opens
 
 /-! # Relatively affine neighbourhoods of a subset, locally on the base -/
@@ -20,33 +21,54 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (Z : Set X)
 
+/-- The largest open over which there are relative affine neighbourhoods
+of the given subset locally on the base. -/
+def affineNeighborhoodLocus : S.Opens where
+  carrier := {s | ∃ B : S.Opens, s ∈ B ∧ ∃ V : (f ⁻¹ᵁ B).toScheme.Opens,
+    IsAffineHom (V.ι ≫ f ∣_ B) ∧ (f ⁻¹ᵁ B).ι ⁻¹' Z ⊆ V}
+  is_open' := isOpen_iff_forall_mem_open.mpr fun _ ⟨B, hs, hB⟩ ↦
+    ⟨B, fun _ ht ↦ ⟨B, ht, hB⟩, B.isOpen, hs⟩
+
+theorem mem_affineNeighborhoodLocus_iff {s : S} :
+    s ∈ f.affineNeighborhoodLocus Z ↔
+      ∃ B : S.Opens, s ∈ B ∧ ∃ V : (f ⁻¹ᵁ B).toScheme.Opens,
+        IsAffineHom (V.ι ≫ f ∣_ B) ∧ (f ⁻¹ᵁ B).ι ⁻¹' Z ⊆ V := Iff.rfl
+
 /-- Over a neighbourhood of each point of the base the set lies in a
 relatively affine open. This need not be a single affine open of `X`. -/
 def HasLocallyAffineNeighborhood : Prop :=
-  ∀ s : S, ∃ B : S.Opens, s ∈ B ∧ ∃ V : (f ⁻¹ᵁ B).toScheme.Opens,
-    IsAffineHom (V.ι ≫ f ∣_ B) ∧ (f ⁻¹ᵁ B).ι ⁻¹' Z ⊆ V
+  ∀ s : S, s ∈ f.affineNeighborhoodLocus Z
 
 theorem hasLocallyAffineNeighborhood_iff :
     f.HasLocallyAffineNeighborhood Z ↔
       ∀ s : S, ∃ B : S.Opens, s ∈ B ∧ ∃ V : (f ⁻¹ᵁ B).toScheme.Opens,
         IsAffineHom (V.ι ≫ f ∣_ B) ∧ (f ⁻¹ᵁ B).ι ⁻¹' Z ⊆ V := Iff.rfl
 
+@[simp] theorem affineNeighborhoodLocus_eq_top_iff :
+    f.affineNeighborhoodLocus Z = ⊤ ↔ f.HasLocallyAffineNeighborhood Z :=
+  ⟨fun h s ↦ (show s ∈ f.affineNeighborhoodLocus Z by rw [h]; trivial),
+    fun h ↦ top_unique fun s _ ↦ h s⟩
+
+/-- Smaller subsets admit at least the same affine charts. -/
+theorem affineNeighborhoodLocus_antitone : Antitone f.affineNeighborhoodLocus := by
+  rintro W Z hW s ⟨B, hs, V, hV, hz⟩
+  exact ⟨B, hs, V, hV, (Set.preimage_mono hW).trans hz⟩
+
 variable {f Z}
 
 /-- Shrinking the supported set preserves the same affine charts. -/
 theorem HasLocallyAffineNeighborhood.mono (h : f.HasLocallyAffineNeighborhood Z)
     {W : Set X} (hW : W ⊆ Z) : f.HasLocallyAffineNeighborhood W := by
-  intro s
-  obtain ⟨B, hs, V, hV, hz⟩ := h s
-  exact ⟨B, hs, V, hV, (Set.preimage_mono hW).trans hz⟩
+  rw [← affineNeighborhoodLocus_eq_top_iff] at h ⊢
+  exact top_unique (h.ge.trans (f.affineNeighborhoodLocus_antitone hW))
 
 /-- Around a base point, refine a relative chart inside any prescribed
 neighbourhood to affine opens of both the base and the source. -/
-theorem HasLocallyAffineNeighborhood.exists_affineOpen (h : f.HasLocallyAffineNeighborhood Z)
-    {s : S} {B : S.Opens} (hs : s ∈ B) :
+theorem exists_affineOpen_of_mem_affineNeighborhoodLocus (f : X ⟶ S)
+    {s : S} (h : s ∈ f.affineNeighborhoodLocus Z) {B : S.Opens} (hs : s ∈ B) :
     ∃ D : S.Opens, s ∈ D ∧ D ≤ B ∧ IsAffineOpen D ∧
       ∃ W : X.Opens, IsAffineOpen W ∧ W ≤ f ⁻¹ᵁ D ∧ f ⁻¹' (D : Set S) ∩ Z ⊆ W := by
-  obtain ⟨A, ha, V, hv, hz⟩ := h s
+  obtain ⟨A, ha, V, hv, hz⟩ := h
   obtain ⟨D, hd, hsD, hle⟩ := exists_isAffineOpen_mem_and_subset
     (show s ∈ A ⊓ B from ⟨ha, hs⟩)
   let g := V.ι ≫ (f ⁻¹ᵁ A).ι
@@ -61,26 +83,49 @@ theorem HasLocallyAffineNeighborhood.exists_affineOpen (h : f.HasLocallyAffineNe
     let y : (f ⁻¹ᵁ A).toScheme := ⟨x, (hle hx.1).1⟩
     exact ⟨⟨⟨y, hz (show y ∈ (f ⁻¹ᵁ A).ι ⁻¹' Z from hx.2)⟩, rfl⟩, hx.1⟩
 
+/-- A global system of charts gives arbitrarily small affine refinements. -/
+theorem HasLocallyAffineNeighborhood.exists_affineOpen (h : f.HasLocallyAffineNeighborhood Z)
+    {s : S} {B : S.Opens} (hs : s ∈ B) :
+    ∃ D : S.Opens, s ∈ D ∧ D ≤ B ∧ IsAffineOpen D ∧
+      ∃ W : X.Opens, IsAffineOpen W ∧ W ≤ f ⁻¹ᵁ D ∧ f ⁻¹' (D : Set S) ∩ Z ⊆ W :=
+  f.exists_affineOpen_of_mem_affineNeighborhoodLocus (h s) hs
+
+/-- Affine opens in the source and base give a relative chart if they
+contain the supported set over the base open. -/
+theorem le_affineNeighborhoodLocus_of_isAffineOpen (f : X ⟶ S)
+    {D : S.Opens} (hd : IsAffineOpen D) {W : X.Opens} (hw : IsAffineOpen W)
+    (hle : W ≤ f ⁻¹ᵁ D) (hz : f ⁻¹' (D : Set S) ∩ Z ⊆ W) :
+    D ≤ f.affineNeighborhoodLocus Z := by
+  have : IsAffine D.toScheme := hd
+  have : IsAffine ((f ⁻¹ᵁ D).ι ⁻¹ᵁ W).toScheme :=
+    hw.preimage_of_isOpenImmersion _ (by rw [Scheme.Opens.opensRange_ι]; exact hle)
+  exact fun _ hs ↦ ⟨D, hs, (f ⁻¹ᵁ D).ι ⁻¹ᵁ W, isAffineHom_of_isAffine _,
+    fun x hx ↦ hz ⟨x.property, hx⟩⟩
+
+/-- Relative affine neighbourhoods pull back along every change of base. -/
+theorem _root_.CategoryTheory.IsPullback.preimage_affineNeighborhoodLocus_le
+    {Y T : Scheme.{u}} {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S}
+    (H : IsPullback p q f g) (Z : Set X) :
+    g ⁻¹ᵁ f.affineNeighborhoodLocus Z ≤ q.affineNeighborhoodLocus (p ⁻¹' Z) := by
+  intro t ht
+  obtain ⟨B, hs, -, hb, W, hw, hle, hz⟩ := f.exists_affineOpen_of_mem_affineNeighborhoodLocus
+    (Z := Z) (s := g t) ht (TopologicalSpace.Opens.mem_top _)
+  obtain ⟨D, hd, htD, hD⟩ := exists_isAffineOpen_mem_and_subset (show t ∈ g ⁻¹ᵁ B from hs)
+  refine q.le_affineNeighborhoodLocus_of_isAffineOpen hd
+    (H.isAffineOpen_preimage_inf_preimage hb hw hd hle hD) inf_le_right ?_ htD
+  intro y hy
+  refine ⟨hz ⟨?_, hy.2⟩, hy.1⟩
+  change f (p y) ∈ B
+  rw [← Scheme.Hom.comp_apply, H.w, Scheme.Hom.comp_apply]
+  exact hD hy.1
+
 /-- Relative affine neighbourhoods persist on restriction to any open of the base. -/
 theorem HasLocallyAffineNeighborhood.restrict (h : f.HasLocallyAffineNeighborhood Z)
     (B : S.Opens) : (f ∣_ B).HasLocallyAffineNeighborhood ((f ⁻¹ᵁ B).ι ⁻¹' Z) := by
-  intro s
-  obtain ⟨D, hs, hDB, hd, W, hw, hW, hz⟩ := h.exists_affineOpen s.property
-  let A := B.ι ⁻¹ᵁ D
-  let U := (f ∣_ B) ⁻¹ᵁ A
-  let g := U.ι ≫ (f ⁻¹ᵁ B).ι
-  have he : g.opensRange = f ⁻¹ᵁ D := by
-    unfold g U A
-    rw [Scheme.Hom.opensRange_comp, Scheme.Opens.opensRange_ι]
-    rw [image_morphismRestrict_preimage, B.ι.image_preimage_eq_opensRange_inf,
-      B.opensRange_ι, inf_eq_right.mpr hDB]
-  have : IsAffine A.toScheme := hd.preimage_of_isOpenImmersion B.ι (by
-    rw [B.opensRange_ι]; exact hDB)
-  have : IsAffine (g ⁻¹ᵁ W).toScheme := hw.preimage_of_isOpenImmersion g (he ▸ hW)
-  refine ⟨A, hs, g ⁻¹ᵁ W, isAffineHom_of_isAffine _, fun x hx ↦ hz ⟨?_, hx⟩⟩
-  change f x.val.val ∈ D
-  rw [← morphismRestrict_base_coe f B x.val]
-  exact x.property
+  rw [← affineNeighborhoodLocus_eq_top_iff] at h ⊢
+  have e := (isPullback_morphismRestrict f B).flip.preimage_affineNeighborhoodLocus_le Z
+  rw [h, preimage_top] at e
+  exact top_unique e
 
 /-- On a closed subset the chart can be complemented by an open disjoint
 from the subset. This form is adapted to excision. -/
@@ -90,7 +135,7 @@ theorem HasLocallyAffineNeighborhood.exists_cover
       ∃ U V : ∀ s, (f ⁻¹ᵁ B s).toScheme.Opens, ∀ s,
         U s ⊔ V s = ⊤ ∧ IsAffineHom ((V s).ι ≫ f ∣_ B s) ∧
           Disjoint (U s : Set (f ⁻¹ᵁ B s).toScheme) ((f ⁻¹ᵁ B s).ι ⁻¹' Z) := by
-  choose B hb V hv hsub using h
+  choose B hb V hv hsub using (f.hasLocallyAffineNeighborhood_iff Z).mp h
   choose U hu hd using fun s ↦ (TopologicalSpace.Opens.closure_subset_iff_exists_disjoint
     (V s)).mp (by rw [(hc.preimage (f ⁻¹ᵁ B s).ι.continuous).closure_eq]; exact hsub s)
   exact ⟨B, top_unique fun s _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨s, hb s⟩,
