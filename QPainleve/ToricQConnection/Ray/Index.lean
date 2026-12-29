@@ -9,7 +9,6 @@ public import QPainleve.Algebra.Module.LocalizedModule.Away.Index
 public import QPainleve.Algebra.Module.LinearMap.Gluing
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
-public import TauCeti.Order.Filter.TendstoCofinite
 import TauCeti.Algebra.Module.LinearMap.Index
 import TauCeti.Logic.Equiv.Basic
 import TauCeti.RingTheory.Finiteness.Finsupp
@@ -89,31 +88,6 @@ def toTorus : D.vertex 0 →ₗ[K] W :=
 noncomputable def multiplicity : ℤ := ∑ i, -(D.edge i).index
 
 theorem multiplicity_def : D.multiplicity = ∑ i, -(D.edge i).index := by rfl
-
-open Filter.TendstoCofinite in
-/-- Each marked fiber computes the multiplicity of its ray, even when
-the set of rays itself is infinite. -/
-theorem mapDomain_eq_multiplicity {ι : Type*} {J : Type*} [Finite J]
-    (A : ι → LocalizedRay K R W) (s : J → ι)
-    (σ : (Σ r, Fin (A r).length) ↪ J) (hs : ∀ r j, s (σ ⟨r, j⟩) = r)
-    (d : J → ℤ) (hzero : ∀ i ∉ Set.range σ, d i = 0)
-    (hd : ∀ r j, d (σ ⟨r, j⟩) = -((A r).edge j).index) :
-    mapDomain s d = fun r ↦ (A r).multiplicity := by
-  classical
-  let := Fintype.ofFinite J
-  funext r
-  rw [mapDomain_eq_sum_filter, multiplicity_def]
-  symm
-  refine Finset.sum_of_injOn (fun j ↦ σ ⟨r, j⟩)
-    (fun _ _ _ _ h ↦ (Sigma.mk.inj (σ.injective h)).2.eq)
-    (fun j _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hs r j⟩) ?_
-    (fun j _ ↦ (hd r j).symm)
-  intro i hi him
-  apply hzero
-  rintro ⟨⟨a, j⟩, rfl⟩
-  have ha := (hs a j).symm.trans (Finset.mem_filter.mp hi).2
-  subst a
-  exact him ⟨j, Finset.mem_univ _, rfl⟩
 
 /-- Both cohomology groups of each edge cofiber are finite. -/
 def FiniteEdges : Prop :=
@@ -210,7 +184,16 @@ theorem surjective_toTorus_of_finite [Module.Finite K W] : Surjective D.toTorus 
   exact IsLocalizedModule.Away.surjective_of_isArtinian_range D.restriction D.parameter
 
 variable {ι : Type*} (A : ι → LocalizedRay K R W)
-    [Module.Finite K (ker (gluingDifference (fun i ↦ (A i).toTorus)))]
+
+/-- A finite-dimensional torus makes the gluing difference surjective,
+so its index is nonnegative. -/
+theorem index_gluingDifference_nonneg_of_finite [Module.Finite K W] :
+    0 ≤ (gluingDifference (fun i ↦ (A i).toTorus)).index := by
+  rw [index_of_surjective (surjective_gluingDifference _
+    fun i ↦ (A i).surjective_toTorus_of_finite)]
+  exact Int.natCast_nonneg _
+
+variable [Module.Finite K (ker (gluingDifference (fun i ↦ (A i).toTorus)))]
 
 /-- Each ray sum is nonnegative. It vanishes exactly when the base surjects
 onto its localization. Gluing gives finiteness of the torsion removed in

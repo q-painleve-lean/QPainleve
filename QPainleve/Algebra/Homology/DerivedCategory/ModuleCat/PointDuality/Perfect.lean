@@ -1,0 +1,71 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Shift
+public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Thick
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.PointDuality.Generator
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Perfect.Generation
+import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.ResidueField
+import QPainleve.RingTheory.LocalRing.Module
+
+/-!
+# Point duality over a regular local ring
+
+Let `P` be the residue field in degree zero over a regular local ring of
+dimension `d`. A nonzero residue-valued trace on its top self-Ext gives a
+natural duality in complementary degrees. For finite residue extensions
+there is also a duality over the base field. Neither a base field nor a
+choice of trace occurs in the vanishing criterion.
+-/
+
+public section
+
+open CategoryTheory CategoryTheory.Abelian IsLocalRing ModuleCat DerivedCategory
+open CategoryTheory.Linear TauCeti.DerivedDeRham
+open scoped ModuleCat.Algebra
+
+universe u w
+
+namespace IsRegularLocalRing
+
+variable {R : Type u} [CommRing R] [IsRegularLocalRing R]
+  {k : Type*} [Field k] [Algebra k R]
+  [HasDerivedCategory.{w} (ModuleCat.{u} R)] {d : ℕ}
+
+local notation "κ" => ResidueField R
+local notation "P" => (Functor.obj (singleFunctor (ModuleCat R) 0) (of R κ))
+
+variable (hd : ringKrullDim R = d)
+include hd
+
+variable {K : DerivedCategory (ModuleCat.{u} R)}
+
+/-- Every nonzero trace induces a perfect pairing on perfect complexes. -/
+theorem hasTraceDuality_of_isPerfect [Module.Finite k κ]
+    {τ : Module.Dual k (P ⟶ (P)⟦(d : ℤ)⟧)} (hτ : τ ≠ 0) (hK : IsPerfect R K) :
+    hasTraceDuality τ K :=
+  (hasTraceDuality τ).prop_of_isPerfect (hasTraceDuality_regularModule hd hτ) hK
+
+/-- Every nonzero residue-valued trace induces duality, including in mixed characteristic. -/
+theorem hasTraceDuality_of_isPerfect_of_residueFieldValued
+    {τ : (P ⟶ (P)⟦(d : ℤ)⟧) →ₗ[R] κ} (hτ : τ ≠ 0) (hK : IsPerfect R K) :
+    hasTraceDuality τ K := by
+  have : ∀ X : DerivedCategory (ModuleCat.{u} R), IsSemisimpleModule R (P ⟶ X) :=
+    fun X ↦ isSemisimpleModule_of_maximalIdeal_smul_eq_zero
+      (maximalIdeal_smul_hom_from_residueField_eq_zero X)
+  exact (hasTraceDuality τ).prop_of_isPerfect
+    (hasTraceDuality_regularModule_of_residueFieldValued hd hτ) hK
+
+/-- Vanishing in complementary degrees over an arbitrary regular local ring. -/
+theorem subsingleton_hom_shift_residueField_iff (hK : IsPerfect R K) (n : ℤ) :
+    Subsingleton (K ⟶ (P)⟦n⟧) ↔ Subsingleton (P ⟶ K⟦(d : ℤ) - n⟧) := by
+  obtain ⟨τ, ht⟩ := exists_residueField_trace_ne_zero (R := R) hd
+  let a := (hasTraceDuality_of_isPerfect_of_residueFieldValued hd ht hK).homShiftEquivDual n
+  exact a.toEquiv.subsingleton_congr.trans
+    (subsingleton_linearMap_residueField_iff (maximalIdeal_smul_hom_from_residueField_eq_zero _))
+
+end IsRegularLocalRing

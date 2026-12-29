@@ -25,15 +25,22 @@ open CategoryTheory.Limits
 /-- The open where a perfect complex vanishes after derived pullback. -/
 def vanishingLocus : Set (PrimeSpectrum R) := K.singleDegreeHomologyRankLocus 0 0
 
+/-- The derived fibre at a field-valued point vanishes exactly when all its ranks vanish. -/
+theorem isZero_derivedExtendScalars_iff_forall_fieldHomologyRank_eq_zero
+    {F : Type u} [Field F] [HasDerivedCategory.{w'} (ModuleCat.{u} F)] (f : R →+* F) :
+    IsZero ((derivedExtendScalars f).obj K) ↔ ∀ i, K.fieldHomologyRank f i = 0 := by
+  rw [isZero_iff_forall_isZero_homologyFunctor_obj]
+  exact forall_congr' fun i ↦ by
+    rw [fieldHomologyRank_eq, rank_zero_iff, ModuleCat.isZero_iff_subsingleton]
+
 /-- Test the vanishing locus using any field over the point. -/
 theorem mem_vanishingLocus_iff {F : Type u} [Field F]
     [HasDerivedCategory.{w'} (ModuleCat.{u} F)] (f : R →+* F)
     {p : PrimeSpectrum R} (hp : p.asIdeal = RingHom.ker f) :
     p ∈ K.vanishingLocus ↔ IsZero ((derivedExtendScalars f).obj K) := by
   rw [vanishingLocus, K.mem_singleDegreeHomologyRankLocus_iff f hp,
-    isZero_iff_forall_isZero_homologyFunctor_obj]
-  simp only [Nat.cast_zero, ite_self, ModuleCat.isZero_iff_subsingleton]
-  exact forall_congr' fun i ↦ by rw [fieldHomologyRank_eq, rank_zero_iff]
+    K.isZero_derivedExtendScalars_iff_forall_fieldHomologyRank_eq_zero]
+  simp only [Nat.cast_zero, ite_self]
 
 theorem isOpen_vanishingLocus (hK : IsPerfect R K) : IsOpen K.vanishingLocus :=
   K.isOpen_singleDegreeHomologyRankLocus hK _ _
@@ -44,8 +51,8 @@ theorem vanishingLocus_eq_univ_iff (hK : IsPerfect R K) :
   erw [vanishingLocus, K.singleDegreeHomologyRankLocus_eq_univ_iff hK,
     exists_iso_singleFunctor_iff, CommAlgCat.finiteProjectiveOfRank_zero_iff,
     isZero_iff_forall_isZero_homologyFunctor_obj]
-  exact ⟨fun ⟨h, h₀⟩ i ↦ if hi : i = 0 then hi.symm ▸ h₀ else h i hi,
-    fun h ↦ ⟨fun i _ ↦ h i, h 0⟩⟩
+  rw [and_comm]
+  exact and_forall_ne (p := fun i ↦ IsZero ((homologyFunctor (ModuleCat R) i).obj K)) 0
 
 variable [HasDerivedCategory.{w'} (ModuleCat.{u} S)]
 

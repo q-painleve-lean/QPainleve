@@ -36,6 +36,19 @@ def stalkSupport (N : Y.Modules) : Set Y := {y | Nontrivial (N.presheaf.stalk y)
   rw [Set.mem_preimage, mem_stalkSupport, mem_stalkSupport]
   exact (restrictStalkAddEquiv j M y).toEquiv.nontrivial_congr
 
+@[simp] theorem stalkSupport_eq_empty_iff (M : X.Modules) :
+    M.stalkSupport = ∅ ↔ Limits.IsZero M := by
+  rw [Set.eq_empty_iff_forall_notMem, isZero_iff_forall_subsingleton_stalk]
+  simp only [mem_stalkSupport, not_nontrivial_iff_subsingleton]
+
+theorem _root_.AlgebraicGeometry.Scheme.Hom.isZero_restrict_iff_disjoint_stalkSupport
+    (j : Y ⟶ X) [IsOpenImmersion j]
+    (M : X.Modules) :
+    Limits.IsZero (M.restrict j) ↔ Disjoint (Set.range j) M.stalkSupport := by
+  rw [← stalkSupport_eq_empty_iff]
+  change ((Scheme.Modules.restrictFunctor j).obj M).stalkSupport = ∅ ↔ _
+  rw [stalkSupport_restrictFunctor, Set.preimage_eq_empty_iff, disjoint_comm]
+
 /-- The stalk support of a finite type quasi-coherent module is closed. -/
 theorem isClosed_stalkSupport : IsClosed M.stalkSupport :=
   M.isClosed_setOf_nontrivial_stalk (fun U ↦ M.finite_sections_of_isAffineOpen _ U.property)
