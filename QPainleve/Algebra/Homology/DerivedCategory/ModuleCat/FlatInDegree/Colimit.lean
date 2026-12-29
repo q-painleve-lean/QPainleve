@@ -136,3 +136,17 @@ theorem flatInDegree_stages_of_succ (hlim : flatInDegree R d (Q.obj c.pt))
 end Sequence
 
 end CategoryTheory.Limits.IsColimit
+
+namespace QPainleve
+
+variable {ι : Type*} {W : DerivedCategory (ModuleCat.{u} R)}
+  {D : ι → ℕ ⥤ CochainComplex (ModuleCat.{u} R) ℤ} {c : ∀ i, Cocone (D i)}
+
+/-- Each stage maps to the common target with flat cofiber in the supporting degree. -/
+theorem trW_of_layers (hc : ∀ i, IsColimit (c i)) (e : ∀ i, Q.obj (c i).pt ≅ W)
+    (ht : ∀ i j, (flatInDegree R d).trW (Q.map ((D i).map (homOfLE (Nat.le_succ j)))))
+    (j : ℕ) (i : ι) : (flatInDegree R d).trW (Q.map ((c i).ι.app j) ≫ (e i).hom) :=
+  (flatInDegree R d).trW.comp_mem _ _ ((hc i).trW_ι_of_succ (ht i) j)
+    ((flatInDegree R d).trW.of_isIso (e i).hom)
+
+end QPainleve

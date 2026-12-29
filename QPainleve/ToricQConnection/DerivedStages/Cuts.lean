@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Stage
-public import QPainleve.ToricQConnection.DerivedStages.Recovery
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Comparison.Rank
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Steps
 
 /-!
@@ -61,7 +61,7 @@ theorem hasDiagonalRank_of_layers {s : ℕ} (hΓr : homologyFiniteProjectiveOfRa
   refine Submodule.HasDiagonalRank.of_steps
     (P := fun i n ↦ LinearMap.range ((p i n).baseChange S))
     (hasDiagonalRank_of_comparison hT hl hr hΓ hρ S hΓr) m r fun i j ↦ ?_
-  have hinit := (flatInDegree_torus_of_comparison hT hl hΓ hρ).2.1 i
+  have hinit := (flatInDegree_target_of_comparison hT hl hΓ hρ).2.1 i
   exact (hc i).rankAtStalk_stageSubquotient_of_layer (e i) (ht i) (hinit.isZero_homology _ (by lia))
     j.val S (hL i j)
 
