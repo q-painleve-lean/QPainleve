@@ -26,6 +26,7 @@ variable {C J : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
   {c : Cocone F} {c' : Cocone G} (φ : c.pt ⟶ c'.pt)
   (w : ∀ j, τ.app j ≫ c'.ι.app j = c.ι.app j ≫ φ)
 
+-- The leg formulas require the cocone point to reduce definitionally to the mapping cone.
 /-- The cocone induced by commuting squares with common bottom edge `φ`. -/
 @[expose, simps]
 noncomputable def cocone : Cocone τ.mappingConeFunctor where

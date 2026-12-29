@@ -63,7 +63,7 @@ theorem flatInDegree_torus_of_comparison
   have hy : P (⨁ fun _ : ι ↦ W) :=
     P.prop_of_iso (biproduct.isoProduct _).symm (P.prop_product (fun _ ↦ hw))
   have hs : P ((⨁ M) ⊞ W) := P.ext_of_isTriangulatedClosed₂ _ hT hΓ hy
-  refine ⟨hw, fun i ↦ ?_, flatInDegree.shortExact_homology hT hy (hΓ.1 _ (by lia))⟩
+  refine ⟨hw, fun i ↦ ?_, flatInDegree.shortExact_homology hT hy (hΓ.isZero_homology _ (by lia))⟩
   exact P.prop_of_retract
     ⟨biproduct.ι M i ≫ biprod.inl, biprod.fst ≫ biproduct.π M i, by simp⟩ hs
 
@@ -103,8 +103,8 @@ theorem flatInDegree_vertices_of_layers
       (P.trW.of_isIso (e i).hom))
   refine ⟨hw, hs, fun i j ↦ ?_⟩
   obtain ⟨hv, _, hl⟩ := flatInDegree.stages_of_isColimit_of_succ (hc i) (ht i)
-    (P.prop_of_iso (e i).symm hw) ((hm i).1 _ (by lia)) j
-  have hv' := hv.1 (d + 1) (by lia)
+    (P.prop_of_iso (e i).symm hw) ((hm i).isZero_homology _ (by lia)) j
+  have hv' := hv.isZero_homology (d + 1) (by lia)
   exact ⟨hv, flatInDegree.isPure_homologyMap
     (P.trW.comp_mem _ _ hl (P.trW.of_isIso (e i).hom)) hv',
     fun _ f ↦ flatInDegree.isPure_homologyMap (flatInDegree.trW_map_of_succ (ht i) f) hv'⟩

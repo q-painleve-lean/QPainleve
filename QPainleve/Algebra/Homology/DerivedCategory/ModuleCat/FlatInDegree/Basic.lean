@@ -35,7 +35,6 @@ variable {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{v} R)]
 local notation "H" => homologyFunctor (ModuleCat R)
 
 /-- The objects concentrated in degree `d` with a flat cohomology module there. -/
-@[expose]
 def flatInDegree (R : Type u) [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{v} R)]
     (d : ℤ) : ObjectProperty (DerivedCategory (ModuleCat.{v} R)) :=
   fun X ↦ (∀ i : ℤ, i ≠ d → IsZero ((homologyFunctor (ModuleCat R) i).obj X)) ∧
@@ -44,6 +43,20 @@ def flatInDegree (R : Type u) [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{v
 namespace flatInDegree
 
 variable {d : ℤ} {X Y : DerivedCategory (ModuleCat.{v} R)}
+
+/-- Recognize a flat object in one degree by its cohomology. -/
+theorem iff : flatInDegree R d X ↔
+    (∀ i : ℤ, i ≠ d → IsZero ((H i).obj X)) ∧ Module.Flat R ((H d).obj X) :=
+  Iff.rfl
+
+/-- Cohomology vanishes outside the supporting degree. -/
+theorem isZero_homology (h : flatInDegree R d X) (i : ℤ) (hi : i ≠ d) :
+    IsZero ((H i).obj X) :=
+  (iff.mp h).1 i hi
+
+/-- Cohomology in the supporting degree is flat. -/
+theorem flat_homology (h : flatInDegree R d X) : Module.Flat R ((H d).obj X) :=
+  (iff.mp h).2
 
 /-- An object satisfies `flatInDegree R d` exactly when it is a flat module
 placed in degree `d`. -/
@@ -56,18 +69,18 @@ theorem iff_exists_iso_singleFunctor :
     intro A B e h
     have : Module.Flat R _ := h
     exact Module.Flat.of_linearEquiv e.symm.toLinearEquiv
-  exact (exists_iso_singleFunctor_iff P X d).symm
+  exact iff.trans (exists_iso_singleFunctor_iff P X d).symm
 
 instance (d : ℤ) : (flatInDegree.{w, v, u} R d).IsStableUnderRetracts where
   of_retract r h := by
-    refine ⟨fun i hi ↦ IsZero.of_mono (r.map (H i)).i (h.1 i hi), ?_⟩
-    have := h.2
+    refine iff.mpr ⟨fun i hi ↦ IsZero.of_mono (r.map (H i)).i (h.isZero_homology i hi), ?_⟩
+    have := h.flat_homology
     exact Module.Flat.of_retract (r.map (H d)).i.hom (r.map (H d)).r.hom (by
       rw [← ModuleCat.hom_comp, Retract.retract, ModuleCat.hom_id])
 
 instance (d : ℤ) : (flatInDegree.{w, v, u} R d).ContainsZero where
   exists_zero := by
-    refine ⟨0, isZero_zero _, fun i _ ↦ (H i).map_isZero (isZero_zero _), ?_⟩
+    refine ⟨0, isZero_zero _, iff.mpr ⟨fun i _ ↦ (H i).map_isZero (isZero_zero _), ?_⟩⟩
     have := ModuleCat.isZero_iff_subsingleton.mp ((H d).map_isZero (isZero_zero _))
     infer_instance
 
@@ -85,14 +98,14 @@ theorem shortExact_homology (hz : IsZero ((H (d + 1)).obj T.obj₁)) :
       (by rw [← Functor.map_comp, comp_distTriang_mor_zero₁₂ _ hT, Functor.map_zero])).ShortExact :=
   ShortComplex.ShortExact.mk' (HomologySequence.exact₂ _ hT d)
     ((HomologySequence.mono_homologyMap_mor₁_iff _ hT (d - 1) d).2
-      ((h₃.1 _ (by lia)).eq_of_src _ _))
+      ((h₃.isZero_homology _ (by lia)).eq_of_src _ _))
     ((HomologySequence.epi_homologyMap_mor₂_iff _ hT d (d + 1)).2 (hz.eq_of_tgt _ _))
 
 /-- The extension inclusion remains injective after tensoring with any module. -/
 theorem isPure_homology (hz : IsZero ((H (d + 1)).obj T.obj₁)) :
     ((H d).map T.mor₁).hom.IsPure := by
   have hs := shortExact_homology hT h₃ hz
-  have := h₃.2
+  have := h₃.flat_homology
   exact LinearMap.isPure_of_exact_of_flat hs.moduleCat_injective_f
     ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp hs.exact)
     hs.moduleCat_surjective_g
@@ -101,11 +114,11 @@ end Triangle
 
 instance (d : ℤ) : (flatInDegree.{w, v, u} R d).IsTriangulatedClosed₂ :=
   .mk' fun T hT h₁ h₃ ↦ by
-    refine ⟨fun i hi ↦ (HomologySequence.exact₂ T hT i).isZero_of_both_zeros
-      ((h₁.1 i hi).eq_of_src _ _) ((h₃.1 i hi).eq_of_tgt _ _), ?_⟩
-    have hs := shortExact_homology hT h₃ (h₁.1 _ (by lia))
-    have := h₁.2
-    have := h₃.2
+    refine iff.mpr ⟨fun i hi ↦ (HomologySequence.exact₂ T hT i).isZero_of_both_zeros
+      ((h₁.isZero_homology i hi).eq_of_src _ _) ((h₃.isZero_homology i hi).eq_of_tgt _ _), ?_⟩
+    have hs := shortExact_homology hT h₃ (h₁.isZero_homology _ (by lia))
+    have := h₁.flat_homology
+    have := h₃.flat_homology
     exact ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp hs.exact)
       |>.flat_of_injective_of_surjective hs.moduleCat_injective_f hs.moduleCat_surjective_g
 
@@ -126,13 +139,13 @@ include hf
 theorem mono_homologyMap (i : ℤ) (hi : i ≠ d + 1) : Mono ((H i).map f) := by
   obtain ⟨_, _, _, hT, hZ⟩ := hf
   exact (HomologySequence.mono_homologyMap_mor₁_iff _ hT (i - 1) i).2
-    ((hZ.1 _ (by lia)).eq_of_src _ _)
+    ((hZ.isZero_homology _ (by lia)).eq_of_src _ _)
 
 /-- Cohomology is surjective outside the supporting degree of the cofiber. -/
 theorem epi_homologyMap (i : ℤ) (hi : i ≠ d) : Epi ((H i).map f) := by
   obtain ⟨_, _, _, hT, hZ⟩ := hf
   exact (HomologySequence.epi_homologyMap_mor₁_iff _ hT i).2
-    ((hZ.1 i hi).eq_of_tgt _ _)
+    ((hZ.isZero_homology i hi).eq_of_tgt _ _)
 
 /-- The supporting cohomology map is pure once the connecting map has zero target. -/
 theorem isPure_homologyMap (hz : IsZero ((H (d + 1)).obj X)) : ((H d).map f).hom.IsPure := by
@@ -148,12 +161,12 @@ theorem of_source (hX : flatInDegree R d X) : flatInDegree R d Y := by
 vanishing in the next degree suffices for flatness in degree `d` at the source. -/
 theorem of_target (hY : flatInDegree R d Y) (hz : IsZero ((H (d + 1)).obj X)) :
     flatInDegree R d X := by
-  have := hY.2
-  refine ⟨fun i hi ↦ ?_, (isPure_homologyMap hf hz).flat_of_flat⟩
+  have := hY.flat_homology
+  refine iff.mpr ⟨fun i hi ↦ ?_, (isPure_homologyMap hf hz).flat_of_flat⟩
   by_cases h : i = d + 1
   · exact h.symm ▸ hz
   have := mono_homologyMap hf i h
-  exact IsZero.of_mono ((H i).map f) (hY.1 i hi)
+  exact IsZero.of_mono ((H i).map f) (hY.isZero_homology i hi)
 
 end Arrow
 
@@ -165,14 +178,14 @@ theorem trW_iff_isPure (f : X ⟶ Y) (hX : ∀ i : ℤ, i ≠ d → IsZero ((H i
   refine ⟨fun hf ↦ isPure_homologyMap hf (hX _ (by lia)), fun hp ↦ ?_⟩
   obtain ⟨Z, g, δ, hT⟩ := distinguished_cocone_triangle f
   have hm : Mono ((H d).map f) := (ModuleCat.mono_iff_injective _).mpr hp.injective
-  refine ⟨Z, g, δ, hT, fun i hi ↦ ?_, ?_⟩
+  refine ⟨Z, g, δ, hT, iff.mpr ⟨fun i hi ↦ ?_, ?_⟩⟩
   · apply (HomologySequence.exact₃ _ hT i (i + 1)).isZero_of_both_zeros
-      ((hY.1 i hi).eq_of_src _ _)
+      ((hY.isZero_homology i hi).eq_of_src _ _)
     by_cases h : i + 1 = d
     · subst d
       exact (HomologySequence.mono_homologyMap_mor₁_iff _ hT i (i + 1)).mp hm
     · exact (hX _ h).eq_of_tgt _ _
-  · have := hY.2
+  · have := hY.flat_homology
     have hg : Epi ((H d).map g) :=
       (HomologySequence.epi_homologyMap_mor₂_iff _ hT d (d + 1)).mpr
         ((hX _ (by lia)).eq_of_tgt _ _)

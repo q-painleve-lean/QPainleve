@@ -56,12 +56,12 @@ private noncomputable def homologyColimit [UnivLE.{v, u}] (hc : IsColimit c) (i 
 represents a flat module in that degree. -/
 theorem of_isColimit [UnivLE.{v, u}] (hc : IsColimit c)
     (h : ∀ j, flatInDegree R d (Q.obj (D.obj j))) : flatInDegree R d (Q.obj c.pt) := by
-  refine ⟨fun i hi ↦ (homologyColimit hc i).isZero_pt (Functor.isZero _ fun j ↦
-    (h j).1 i hi), ?_⟩
+  refine iff.mpr ⟨fun i hi ↦ (homologyColimit hc i).isZero_pt (Functor.isZero _ fun j ↦
+    (h j).isZero_homology i hi), ?_⟩
   have := preservesFilteredColimitsOfSize_of_univLE.{u, u, v', v}
     (forget (ModuleCat.{u} R))
   exact Module.Flat.of_isColimit_of_eventually_flat (homologyColimit hc d)
-    fun j ↦ ⟨j, ⟨𝟙 j⟩, (h j).2⟩
+    fun j ↦ ⟨j, ⟨𝟙 j⟩, (h j).flat_homology⟩
 
 /-- Every leg to a filtered colimit has flat cofiber in degree `d` if all
 transition maps do. For a fixed stage `j`, take the colimit of the mapping
