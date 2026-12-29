@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Pushforward
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Sequence
 import TauCeti.AlgebraicGeometry.LineBundle.Pullback
 import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
-import TauCeti.Algebra.Category.ModuleCat.Sheaf.TensorProduct.Stalk
 
 /-! # Support of a line bundle restricted to a closed subscheme -/
 

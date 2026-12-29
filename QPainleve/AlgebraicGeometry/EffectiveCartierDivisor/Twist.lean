@@ -6,17 +6,16 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Inclusion
-public import TauCeti.AlgebraicGeometry.LineBundle.Dual
-public import TauCeti.AlgebraicGeometry.LineBundle.Power
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.CanonicalSection
-public import TauCeti.AlgebraicGeometry.Modules.Tensor.Sections
 
 /-!
-# Twisting a line bundle by a Cartier divisor
+# Twisting modules by a Cartier divisor
 
 Canceling the invertible Cartier ideal against its dual identifies
 maps `M(-D) ⟶ W` with maps `M ⟶ W(D)`. The cancellation uses the evaluation
-of the ideal sheaf against its dual.
+of the ideal sheaf against its dual. For arbitrary modules the positive
+twist map is induced by the canonical section. When tensoring preserves
+finite limits this map starts the Cartier short exact sequence.
 -/
 
 public noncomputable section

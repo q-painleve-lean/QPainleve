@@ -5,17 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
-public import TauCeti.AlgebraicGeometry.Cohomology.Basic
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Basic
 import QPainleve.AlgebraicGeometry.Cohomology.ProjectiveSpace.Acyclic
-import TauCeti.AlgebraicGeometry.IdealSheaf.EulerCharacteristic
 
 /-!
 # Cohomology of exceptional Cartier quotients

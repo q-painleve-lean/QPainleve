@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Higher.Fiber
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Cohomology
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Support
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.Fibers.Composition
 
 /-! # Higher direct images of exceptional quotients -/
 
