@@ -94,12 +94,9 @@ theorem subsingleton_hom_pushforward_of_two_le_depth (y : Y)
     refine ⟨n, (Submodule.mem_torsionBySet_iff _ _).mpr ?_⟩
     rintro ⟨r, hr⟩
     rw [← LinearMap.map_smul, Module.mem_annihilator.mp (hkill _ (hn hr)) t, map_zero]
-  · have hj : J.stalkIdeal x = ⊤ := by
-      simpa only [J.mem_support_iff_stalkIdeal_ne_top, ne_eq, not_not] using hx
-    have ht := Module.mem_annihilator.mp
-      (hkill x (show (1 : X.presheaf.stalk x) ∈ J.stalkIdeal x by rw [hj]; trivial)) t
-    rw [one_smul] at ht
-    rw [ht, map_zero]
+  · have := Module.annihilator_eq_top_iff.mp
+      (top_unique ((J.stalkIdeal_eq_top_of_notMem_support hx).symm.le.trans (hkill x)))
+    rw [Subsingleton.elim t 0, map_zero]
 
 end AlgebraicGeometry.Scheme.Hom
 
