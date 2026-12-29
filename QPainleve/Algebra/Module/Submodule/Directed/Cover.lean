@@ -7,6 +7,7 @@ module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.Algebra.Module.Submodule.Finite
+import TauCeti.LinearAlgebra.Submodule.Quotient
 
 /-! # Covering a module by opposite filtrations
 
@@ -27,11 +28,8 @@ theorem exists_le_sup_of_finite_subquotient {ι : Type*} [Nonempty ι]
     {A : ι → Submodule R M} (ha : Directed (· ≤ ·) A)
     {P Q : Submodule R M} (hp : P ≤ (⨆ i, A i) ⊔ Q)
     [Module.Finite R (P.Subquotient Q)] : ∃ i, P ≤ A i ⊔ Q := by
-  have hf : (P.map Q.mkQ).FG := by
-    have hg : P ⊓ Q ≤ LinearMap.ker Q.mkQ := by rw [ker_mkQ]; exact inf_le_right
-    have hm : P ≤ (P.map Q.mkQ).comap Q.mkQ := le_comap_map _ _
-    exact Module.Finite.iff_fg.mp (Module.Finite.of_surjective
-      (Subquotient.lift Q.mkQ hm hg) (Subquotient.lift_surjective_iff.mpr le_rfl))
+  have hf : (P.map Q.mkQ).FG :=
+    Module.Finite.iff_fg.mp (Module.Finite.equiv (P.quotientComapSubtypeEquivMapMkQ Q))
   have hd : Directed (· ≤ ·) (fun i ↦ (A i).map Q.mkQ) :=
     ha.mono_comp (· ≤ ·) (g := map Q.mkQ) (fun _ _ h ↦ map_mono h)
   obtain ⟨i, hi⟩ := hf.exists_le_of_le_iSup hd (by

@@ -9,7 +9,7 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.Algebra.Module.Filtration.Diagonal.Lattice
 import TauCeti.LinearAlgebra.LinearMap.Ker
-import QPainleve.Algebra.Module.Submodule.Directed
+import QPainleve.Algebra.Module.Submodule.Directed.Basic
 
 /-!
 # Induced diagonals on torus submodules

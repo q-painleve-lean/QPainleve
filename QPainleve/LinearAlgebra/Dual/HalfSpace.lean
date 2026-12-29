@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
+import TauCeti.LinearAlgebra.LinearMap.Avoidance
 
 /-!
 # Ordering primitive vectors in a half-space
@@ -25,28 +26,8 @@ theorem exists_forall_apply_ne_zero_of_projective (R : Type*) [CommRing R] [IsDo
     [Infinite R] {ι M : Type*} [Finite ι] [AddCommGroup M] [Module R M] [Module.Projective R M]
     {v : ι → M} (hv : ∀ i, v i ≠ 0) :
     ∃ x : Module.Dual R M, ∀ i, x (v i) ≠ 0 := by
-  suffices ∀ s : Set ι, s.Finite → ∃ x : Module.Dual R M, ∀ i ∈ s, x (v i) ≠ 0 by
-    simpa using this Set.univ Set.finite_univ
-  intro s hs
-  induction s, hs using Set.Finite.induction_on with
-  | empty => exact ⟨0, by simp⟩
-  | @insert i s _ hs ih =>
-    obtain ⟨x, hx⟩ := ih
-    by_cases hi : x (v i) = 0
-    · obtain ⟨y, hy⟩ := Module.Projective.exists_dual_ne_zero R (hv i)
-      -- For each old vector at most one coefficient is forbidden.
-      let bad (j : ι) := {n : R | y (v j) + n * x (v j) = 0}
-      have hbad : (⋃ j ∈ s, bad j).Finite := by
-        refine hs.biUnion fun j hj ↦ Set.Subsingleton.finite ?_
-        intro a ha b hb
-        exact mul_right_cancel₀ (hx j hj) (add_left_cancel
-          (show y (v j) + a * x (v j) = y (v j) + b * x (v j) from ha.trans hb.symm))
-      obtain ⟨n, hn⟩ := hbad.exists_notMem
-      refine ⟨y + n • x, ?_⟩
-      rintro j (rfl | hj)
-      · simpa [hi] using hy
-      · exact fun h ↦ hn (Set.mem_biUnion (t := bad) hj (by simpa [bad] using h))
-    · exact ⟨x, Set.forall_mem_insert.mpr ⟨hi, hx⟩⟩
+  exact LinearMap.exists_forall_apply_ne (fun i ↦ Dual.eval R M (v i)) (fun _ ↦ 0)
+    (fun i ↦ Module.Projective.exists_dual_ne_zero R (hv i))
 
 variable {ι N : Type*} [AddCommGroup N] [Module.Projective ℤ N] {v : ι → N}
 

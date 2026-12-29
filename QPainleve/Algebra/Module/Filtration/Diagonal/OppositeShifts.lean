@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Finiteness
 import QPainleve.Algebra.Module.Filtration.Grade.Interval
-import QPainleve.Algebra.Module.Submodule.DirectedCover
+import QPainleve.Algebra.Module.Submodule.Directed.Cover
 
 /-!
 # Diagonal finiteness by splitting a family of filtrations

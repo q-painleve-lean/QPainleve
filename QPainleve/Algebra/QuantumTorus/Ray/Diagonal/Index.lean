@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal
+public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Index
-import QPainleve.Algebra.Module.Filtration.Diagonal.Lattice
+import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 
 /-!
 # Diagonal indices of torus submodules

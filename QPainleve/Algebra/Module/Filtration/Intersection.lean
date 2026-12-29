@@ -10,7 +10,7 @@ public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import Mathlib.RingTheory.Noetherian.Basic
 import TauCeti.Algebra.Group.Action.Pow
 import QPainleve.Order.CompleteLattice
-import QPainleve.Algebra.Module.Submodule.Directed
+import QPainleve.Algebra.Module.Submodule.Directed.Basic
 
 /-!
 # Simultaneous lower bounds on decreasing filtrations
