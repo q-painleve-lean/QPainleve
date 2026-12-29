@@ -54,20 +54,18 @@ theorem IsIndexStable.index_le_index_gluingDifference_of_surjective
     [FiniteDimensional K (ker (gluingDifference p))] :
     (D).index ≤ (gluingDifference p).index := by
   have : FiniteDimensional K (ker D) := by
-    refine Module.Finite.iff_fg.mpr (fg_of_fg_map_of_fg_inf_ker g ?_ ?_)
-    · have := finite_ker_pi_mkQ_of_le_range (p := p) (S := Q) h
-      have hle : (ker D).map g ≤ ker (LinearMap.pi fun i ↦ mkQ ((Q) i)) := by
-        simp only [ker_pi, ker_mkQ]
-        exact le_iInf fun i ↦ map_mono (iInf_le P i)
-      have := isNoetherian_of_le hle
-      exact Module.Finite.iff_fg.mp (IsNoetherian.finite _ _)
-    · by_cases hb : ker g = ⊥
-      · rw [hb, inf_bot_eq]
-        exact fg_bot
-      have hfin := (isIndexStable_iff.mp hs _ hb ht hinv).1
-      rw [inf_comm, ← map_comap_subtype]
-      apply Submodule.FG.map
-      simpa only [ker_pi, ker_mkQ, comap_iInf] using Module.Finite.iff_fg.mp hfin
+    have : FiniteDimensional K (ker (LinearMap.pi fun i ↦
+        ((P i).comap (ker g).subtype).mkQ)) := by
+      by_cases hb : ker g = ⊥
+      · have := subsingleton_iff_eq_bot.mpr hb
+        infer_instance
+      exact (isIndexStable_iff.mp hs _ hb ht hinv).1
+    have := finite_ker_pi_mkQ_of_le_range (p := p) (S := Q) h
+    exact finiteDimensional_ker₂_of_finiteDimensional_ker₁₃ (exact_subtype_ker_map g)
+      (injective_piMap_mapQ_comap P (fun _ ↦ (ker g).subtype))
+      (i₁ := LinearMap.pi fun i ↦ ((P i).comap (ker g).subtype).mkQ)
+      (i₃ := LinearMap.pi fun i ↦ mkQ ((Q) i))
+      (g₂ := LinearMap.piMap fun i ↦ mapQ (P i) ((Q) i) g (le_comap_map _ _)) rfl rfl
   have he := diagonalIndex_ker_add_index_gluingDifference hg h
   have hn := hs.nonpos ht hinv
   omega
