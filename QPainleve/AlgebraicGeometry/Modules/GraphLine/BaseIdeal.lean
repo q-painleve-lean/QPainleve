@@ -52,7 +52,6 @@ theorem _root_.AlgebraicGeometry.Scheme.Hom.graphLineProperty_iff_isIso_support_
   let s : SplitEpi f := ⟨I.sectionOfIsIso f, I.sectionOfIsIso_comp f⟩
   have : IsClosedImmersion s.section_ := by dsimp [s]; infer_instance
   have he : s.section_.ker = I := I.ker_sectionOfIsIso f
-  obtain ⟨e⟩ := (f.exists_iso_pushforward_section_iff s M finM).mpr he.le
   let N := (pullback s.section_).obj M
   have htop : N.fittingIdeal (finPull s.section_) 1 = ⊤ := by
     apply (M.range_subset_fiberRankLELocus_iff_fittingIdeal_eq_top s.section_ 1).mp
@@ -67,10 +66,11 @@ theorem _root_.AlgebraicGeometry.Scheme.Hom.graphLineProperty_iff_isIso_support_
     rw [annihilator_pullback_of_locally_cyclic M s.section_ htop, le_bot_iff,
       ← IdealSheafData.le_ker_iff_comap_eq_bot]
     exact he.ge
-  let a : N ≅ (pushforward f).obj M := (pullback s.section_).mapIso e ≪≫
-    asIso ((pullbackPushforwardAdjunction s.section_).counit.app _)
+  have := isIso_unit_app_of_ker_ideal_le_annihilator s.section_ M fun U ↦
+    (IdealSheafData.le_def.mp he.le U).trans_eq (M.annihilator_ideal finM U)
   exact (f.graphLineProperty_iff_exists_closed ⟨M⟩).mpr
-    ⟨s, inferInstance, ⟨N, hN⟩, ⟨e ≪≫ (pushforward s.section_).mapIso a.symm⟩⟩
+    ⟨s, inferInstance, ⟨N, hN⟩,
+      ⟨asIso ((pullbackPushforwardAdjunction s.section_).unit.app M)⟩⟩
 
 include h
 

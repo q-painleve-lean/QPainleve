@@ -28,7 +28,7 @@ variable {X Y : Scheme.{u}} {M : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
 
 /-- A closed immersion preserves the generator bound exactly, including
 at points of the ambient scheme outside its image. -/
-theorem fiberRankLELocus_pushforward_eq_top_iff (i : X ⟶ Y) [IsClosedImmersion i] (n : ℕ) :
+@[simp] theorem fiberRankLELocus_pushforward_eq_top_iff (i : X ⟶ Y) [IsClosedImmersion i] (n : ℕ) :
     ((pushforward i).obj M).fiberRankLELocus n = ⊤ ↔ M.fiberRankLELocus n = ⊤ := by
   let e : (pullback i).obj ((pushforward i).obj M) ≅ M :=
     asIso ((pullbackPushforwardAdjunction i).counit.app M)
@@ -40,7 +40,7 @@ theorem fiberRankLELocus_pushforward_eq_top_iff (i : X ⟶ Y) [IsClosedImmersion
   exact hn (h (Set.image_subset_range _ _ hs))
 
 /-- A line on a closed subscheme is locally cyclic on the ambient scheme. -/
-theorem fiberRankLELocus_pushforward_line_eq_top (i : X ⟶ Y) [IsClosedImmersion i]
+@[simp high] theorem fiberRankLELocus_pushforward_line_eq_top (i : X ⟶ Y) [IsClosedImmersion i]
     (L : InvertibleSheaf X) : ((pushforward i).obj L.obj).fiberRankLELocus 1 = ⊤ := by
   rw [fiberRankLELocus_pushforward_eq_top_iff, fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top]
   let E := (InvertibleSheaf.toFiniteLocallyFree X).obj L
