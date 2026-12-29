@@ -38,7 +38,7 @@ theorem isPure_stage (j : ℕ) : (p j).IsPure :=
   flatInDegree.isPure_homologyMap
     ((flatInDegree R d).trW.comp_mem _ _ (hc.trW_ι_of_succ ht j)
       ((flatInDegree R d).trW.of_isIso e.hom))
-    (flatInDegree.isZero_homology_stage_of_succ ht h₀ j)
+    (flatInDegree.isZero_homology_stage_of_succ (Nat.zero_le j) h₀ (fun m _ _ ↦ ht m))
 
 variable (n : ℕ) {Z : DerivedCategory (ModuleCat.{v} R)}
     {g : Q.obj (D.obj (n + 1)) ⟶ Z}
@@ -57,7 +57,7 @@ def stageLayerEquiv :
   have he : Q.map (D.map (homOfLE (Nat.le_succ n))) ≫
       (Q.map (c.ι.app (n + 1)) ≫ e.hom) = Q.map (c.ι.app n) ≫ e.hom :=
     ((Q.mapCocone c).extend e.hom).w (homOfLE (Nat.le_succ n))
-  have hz := flatInDegree.isZero_homology_stage_of_succ ht h₀ n
+  have hz := flatInDegree.isZero_homology_stage_of_succ (Nat.zero_le n) h₀ (fun m _ _ ↦ ht m)
   exact QPainleve.layerEquiv hL (QPainleve.surjective_layer hL hz) he S
     ((LinearMap.ker_eq_bot.mpr (show Function.Injective ((p (n + 1)).baseChange S) from
       hp.lTensor_injective S)).le.trans bot_le)

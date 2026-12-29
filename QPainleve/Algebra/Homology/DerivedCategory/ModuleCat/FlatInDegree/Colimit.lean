@@ -97,17 +97,17 @@ theorem _root_.DerivedCategory.flatInDegree.trW_map_of_succ {j k : ℕ} (f : j �
     (flatInDegree R d).trW (Q.map (D.map f)) :=
   Functor.map_homOfLE_op_mem (F := (D ⋙ Q).op) (flatInDegree R d).trW.op (leOfHom f) ht
 
+/-- Vanishing one degree above the layers propagates along any finite segment. -/
+theorem _root_.DerivedCategory.flatInDegree.isZero_homology_stage_of_succ
+    {i j : ℕ} (hij : i ≤ j) (hi : IsZero ((H (d + 1)).obj (Q.obj (D.obj i))))
+    (ht : ∀ m, i ≤ m → m < j →
+      (flatInDegree R d).trW (Q.map (D.map (homOfLE (Nat.le_succ m))))) :
+    IsZero ((H (d + 1)).obj (Q.obj (D.obj j))) := by
+  have := epi_homologyMap (trW_map_of_succ (homOfLE hij) ht) (d + 1) (by lia)
+  exact IsZero.of_epi ((H (d + 1)).map (Q.map (D.map (homOfLE hij)))) hi
+
 variable (hc : IsColimit c)
   (ht : ∀ j, (flatInDegree R d).trW (Q.map (D.map (homOfLE (Nat.le_succ j)))))
-
-include ht in
-/-- Vanishing one degree above the layers propagates from the initial stage. -/
-theorem _root_.DerivedCategory.flatInDegree.isZero_homology_stage_of_succ
-    (h₀ : IsZero ((H (d + 1)).obj (Q.obj (D.obj 0)))) (j : ℕ) :
-    IsZero ((H (d + 1)).obj (Q.obj (D.obj j))) := by
-  have := epi_homologyMap
-    (trW_map_of_succ (homOfLE (Nat.zero_le j)) (fun m _ _ ↦ ht m)) (d + 1) (by lia)
-  exact IsZero.of_epi ((H (d + 1)).map (Q.map (D.map (homOfLE (Nat.zero_le j))))) h₀
 
 include hc ht
 
@@ -129,7 +129,7 @@ theorem flatInDegree_stages_of_succ (hlim : flatInDegree R d (Q.obj c.pt))
     flatInDegree R d (Q.obj (D.obj j)) ∧ ((H d).map (Q.map (c.ι.app j))).hom.IsPure ∧
       (flatInDegree R d).trW (Q.map (c.ι.app j)) := by
   have hl := hc.trW_ι_of_succ ht j
-  have hz := isZero_homology_stage_of_succ ht h₀ j
+  have hz := isZero_homology_stage_of_succ (Nat.zero_le j) h₀ (fun m _ _ ↦ ht m)
   obtain ⟨hv, hp⟩ := of_target hl hlim hz
   exact ⟨hv, hp, hl⟩
 
