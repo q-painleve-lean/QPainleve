@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Criterion
+import TauCeti.Topology.Compactness.Compact
 
 /-! # Recovering a line bundle from pointwise tests -/
 
@@ -72,12 +73,9 @@ theorem isSingleVectorBundle_iff_forall_isClosed_singleton [CompactSpace X] (r :
       ∀ i, residueHomologyRank K x i = if i = n then (r : Cardinal) else 0 := by
   rw [← singleVectorBundleLocus_eq_top_iff]
   simp only [← mem_singleVectorBundleLocus_iff_residueHomologyRank n r hK]
-  refine ⟨fun h x _ ↦ by rw [h]; exact TopologicalSpace.Opens.mem_top x,
-    fun h ↦ top_unique fun x _ ↦ ?_⟩
-  by_contra hx
-  obtain ⟨z, hz, hc⟩ :=
-    (singleVectorBundleLocus K n r).isOpen.isClosed_compl.exists_closed_singleton ⟨x, hx⟩
-  exact hz (h z hc)
+  exact ⟨fun h x _ ↦ by rw [h]; exact TopologicalSpace.Opens.mem_top x,
+    fun h ↦ top_unique (isCompact_univ.subset_of_isClosed_of_forall_isClosed_singleton
+      isClosed_univ (singleVectorBundleLocus K n r).isOpen fun z _ hz ↦ h z hz)⟩
 
 /-- Over a quasi-compact flat test scheme only the images of closed points
 of the source enter. The images need not be closed in the target. -/

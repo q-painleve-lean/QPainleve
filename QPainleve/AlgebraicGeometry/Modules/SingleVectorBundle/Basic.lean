@@ -26,34 +26,34 @@ variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
 /-- Derived objects represented by a rank `r` vector bundle in degree `n`. -/
 def isSingleVectorBundle (X : Scheme.{u}) [HasDerivedCategory.{v} X.Modules]
     (n : ℤ) (r : ℕ) : ObjectProperty (DerivedCategory X.Modules) :=
-  fun K ↦ ∃ M, isVectorBundleOfRank X r M ∧ Nonempty (K ≅ (singleFunctor X.Modules n).obj M)
+  (isVectorBundleOfRank X r).map (singleFunctor X.Modules n)
 
 variable (K : DerivedCategory X.Modules) (n : ℤ) (r : ℕ)
 
 theorem _root_.DerivedCategory.isSingleVectorBundle_iff_exists_iso :
     isSingleVectorBundle X n r K ↔
       ∃ M, isVectorBundleOfRank X r M ∧ Nonempty (K ≅ (singleFunctor X.Modules n).obj M) :=
-  Iff.rfl
+  (ObjectProperty.prop_map_iff _ _ _).trans
+    (exists_congr fun _ ↦ and_congr_right fun _ ↦ Iso.nonempty_iso_symm _ _)
 
 /-- Only the cohomology in degree `n` can survive, and it must have the prescribed rank. -/
 theorem _root_.DerivedCategory.isSingleVectorBundle_iff :
     isSingleVectorBundle X n r K ↔
       (∀ i : ℤ, i ≠ n → IsZero ((homologyFunctor X.Modules i).obj K)) ∧
         isVectorBundleOfRank X r ((homologyFunctor X.Modules n).obj K) :=
-  exists_iso_singleFunctor_iff _ _ _
+  (K.isSingleVectorBundle_iff_exists_iso n r).trans (exists_iso_singleFunctor_iff _ _ _)
 
-instance : (isSingleVectorBundle X n r).IsClosedUnderIsomorphisms where
-  of_iso e h := by
-    obtain ⟨M, hM, ⟨d⟩⟩ := (isSingleVectorBundle_iff_exists_iso _ _ _).mp h
-    exact (isSingleVectorBundle_iff_exists_iso _ _ _).mpr ⟨M, hM, ⟨e.symm ≪≫ d⟩⟩
+instance : (isSingleVectorBundle X n r).IsClosedUnderIsomorphisms := by
+  unfold isSingleVectorBundle
+  infer_instance
 
 /-- On an object already presented in the given degree, only the sheaf condition remains. -/
 @[simp] theorem isSingleVectorBundle_singleFunctor_iff (M : X.Modules) :
     isSingleVectorBundle X n r ((singleFunctor X.Modules n).obj M) ↔
       isVectorBundleOfRank X r M := by
-  rw [isSingleVectorBundle_iff_exists_iso]
-  exact ⟨fun ⟨N, hN, ⟨e⟩⟩ ↦ (isVectorBundleOfRank X r).prop_of_iso
-    ((singleFunctor X.Modules n).preimageIso e).symm hN, fun h ↦ ⟨M, h, ⟨Iso.refl _⟩⟩⟩
+  refine ⟨?_, (isVectorBundleOfRank X r).prop_map_obj (singleFunctor X.Modules n)⟩
+  rintro ⟨N, hN, ⟨e⟩⟩
+  exact (isVectorBundleOfRank X r).prop_of_iso ((singleFunctor X.Modules n).preimageIso e) hN
 
 /-- In rank zero the choice of degree is immaterial. -/
 @[simp] theorem _root_.DerivedCategory.isSingleVectorBundle_zero_iff :
