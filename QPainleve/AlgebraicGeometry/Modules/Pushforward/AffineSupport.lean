@@ -38,6 +38,20 @@ theorem isFiniteType_pushforward_of_iso_pushforward
   SheafOfModules.IsFiniteType.of_iso (R := S.ringCatSheaf)
     ((pushforward f).mapIso e ≪≫ (pushforwardComp i f).app N).symm
 
+/-- On finite support, the direct image of a quasi-coherent module of finite
+type is again quasi-coherent of finite type. -/
+theorem isQuasicoherent_and_isFiniteType_pushforward_of_finite_support
+    (M : X.Modules) [M.IsQuasicoherent]
+    (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M, U))
+    [IsFinite ((M.annihilator hM).subschemeι ≫ f)] :
+    ((pushforward f).obj M).IsQuasicoherent ∧ ((pushforward f).obj M).IsFiniteType := by
+  have := M.isFiniteType_of_finite_sections fun U hU ↦ hM ⟨U, hU⟩
+  let i := (M.annihilator hM).subschemeι
+  let e : M ≅ (pushforward i).obj ((pullback i).obj M) :=
+    asIso ((pullbackPushforwardAdjunction i).unit.app M)
+  exact ⟨isQuasicoherent_pushforward_of_iso_pushforward f i e,
+    isFiniteType_pushforward_of_iso_pushforward f i e⟩
+
 /-- For an affine direct image from a scheme affine over the target,
 flatness over any further base can be tested after pushforward. -/
 theorem isFlatOver_pushforward_iff_of_iso_pushforward
