@@ -22,20 +22,6 @@ namespace CategoryTheory.Triangulated.TStructure
 
 open Category Limits
 
-private theorem shift_back_naturality {C : Type*} [Category* C] [HasShift C ℤ]
-    {X Y A B : C} (f : X ⟶ Y) (g : A ⟶ B) (i j : ℤ)
-    (h : i + j = 0) (e : X⟦i⟧ ≅ A) (e' : Y⟦i⟧ ≅ B) (w : f⟦i⟧' ≫ e'.hom = e.hom ≫ g) :
-    f ≫ (((shiftFunctorCompIsoId C i j h).app Y).symm ≪≫
-      (shiftFunctor C j).mapIso e').hom =
-    (((shiftFunctorCompIsoId C i j h).app X).symm ≪≫
-      (shiftFunctor C j).mapIso e).hom ≫ g⟦j⟧' := by
-  dsimp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  have hf := (shiftFunctorCompIsoId C i j h).inv.naturality f
-  dsimp only [Functor.id_map, Functor.comp_map] at hf
-  erw [← assoc, hf]
-  rw [assoc, assoc, ← Functor.map_comp, ← Functor.map_comp, w]
-  rfl
-
 variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
 
@@ -48,10 +34,8 @@ noncomputable def shiftIsoHomologyZeroShift (X : C) (i : ℤ)
     X⟦i⟧ ≅ ((t.homologyZero.shift i).obj X).obj := by
   have := t.isLE_shift X i i 0
   have := t.isGE_shift X i i 0
-  let Y : t.heart.FullSubcategory :=
-    ⟨X⟦i⟧, (t.mem_heart_iff _).2 ⟨inferInstance, inferInstance⟩⟩
-  exact t.heart.ι.mapIso ((t.heartιCompHomologyZeroIso.app Y).symm ≪≫
-    (t.homologyZero.isoShift i).app X)
+  exact asIso (t.toHomologyZero (X⟦i⟧)) ≪≫
+    t.heart.ι.mapIso ((t.homologyZero.isoShift i).app X)
 
 /-- Naturality of the identification with cohomology for objects of a single degree. -/
 @[reassoc]
@@ -63,17 +47,10 @@ theorem shiftIsoHomologyZeroShift_hom_naturality {X Y : C} (f : X ⟶ Y) (i : �
   have := t.isGE_shift X i i 0
   have := t.isLE_shift Y i i 0
   have := t.isGE_shift Y i i 0
-  let X' : t.heart.FullSubcategory :=
-    ⟨X⟦i⟧, (t.mem_heart_iff _).2 ⟨inferInstance, inferInstance⟩⟩
-  let Y' : t.heart.FullSubcategory :=
-    ⟨Y⟦i⟧, (t.mem_heart_iff _).2 ⟨inferInstance, inferInstance⟩⟩
-  let g : X' ⟶ Y' := ObjectProperty.homMk (f⟦i⟧')
-  have e := t.heartιCompHomologyZeroIso.inv.naturality_assoc g
-    ((t.homologyZero.isoShift i).hom.app Y)
-  dsimp only [Functor.id_map, Functor.comp_map] at e
-  have e' := (t.homologyZero.isoShift i).hom.naturality f
-  rw [show t.homologyZero.map (t.heart.ι.map g) ≫ _ = _ from e'] at e
-  exact congrArg (fun k ↦ k.hom) (e.trans (assoc _ _ _).symm)
+  dsimp only [shiftIsoHomologyZeroShift, Iso.trans_hom, asIso_hom, Functor.mapIso_hom]
+  rw [t.toHomologyZero_naturality_assoc, assoc]
+  exact congrArg (t.toHomologyZero (X⟦i⟧) ≫ ·)
+    (congrArg (fun k ↦ k.hom) (t.homologyZero.isoShift_hom_naturality i f))
 
 variable [IsTriangulated C]
 
@@ -134,8 +111,8 @@ theorem truncLTIsoShiftHomologyZero_hom_naturality {X Y : C} (f : X ⟶ Y) (n : 
   have := t.isLE_truncLT_obj X n (n - 1)
   have := t.isLE_truncLT_obj Y n (n - 1)
   unfold truncLTIsoShiftHomologyZero
-  apply shift_back_naturality
-  dsimp only [Iso.trans_hom, Functor.mapIso_hom, asIso_hom]
+  apply (shiftEquiv' C (n - 1) (1 - n) (by lia)).toAdjunction.homEquiv_naturality_left_square
+  dsimp only [shiftEquiv', Iso.trans_hom, Functor.mapIso_hom, asIso_hom]
   rw [t.shiftIsoHomologyZeroShift_hom_naturality_assoc, assoc]
   congr 1
   change t.heart.ι.map _ ≫ t.heart.ι.map _ = t.heart.ι.map _ ≫ t.heart.ι.map _
@@ -151,8 +128,8 @@ theorem truncGEIsoShiftHomologyZero_hom_naturality {X Y : C} (f : X ⟶ Y) (n : 
   have := t.isIso_homologyZero_shift_map_truncGEπ X n n le_rfl
   have := t.isIso_homologyZero_shift_map_truncGEπ Y n n le_rfl
   unfold truncGEIsoShiftHomologyZero
-  apply shift_back_naturality
-  dsimp only [Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]
+  apply (shiftEquiv' C n (-n) (by lia)).toAdjunction.homEquiv_naturality_left_square
+  dsimp only [shiftEquiv', Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]
   rw [t.shiftIsoHomologyZeroShift_hom_naturality_assoc, assoc]
   congr 1
   change t.heart.ι.map _ ≫ t.heart.ι.map _ = t.heart.ι.map _ ≫ t.heart.ι.map _
