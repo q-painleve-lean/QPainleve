@@ -28,15 +28,6 @@ def stalkSupport (N : Y.Modules) : Set Y := {y | Nontrivial (N.presheaf.stalk y)
 @[simp] theorem mem_stalkSupport {N : Y.Modules} {y : Y} :
     y ∈ N.stalkSupport ↔ Nontrivial (N.presheaf.stalk y) := Iff.rfl
 
-/-- Express stalk support as a set of points for finite-support criteria on stalks. -/
-theorem stalkSupport_def (N : Y.Modules) :
-    N.stalkSupport = {y | Nontrivial (N.presheaf.stalk y)} :=
-  Set.ext fun _ ↦ mem_stalkSupport
-
-/-- The stalk support of a finite type quasi-coherent module is closed. -/
-theorem isClosed_stalkSupport : IsClosed M.stalkSupport :=
-  M.isClosed_setOf_nontrivial_stalk fun U ↦ M.finite_sections_of_isAffineOpen _ U.property
-
 /-- Isomorphic modules have the same stalk support. -/
 theorem stalkSupport_eq_of_iso {M N : X.Modules} (e : M ≅ N) :
     M.stalkSupport = N.stalkSupport :=
