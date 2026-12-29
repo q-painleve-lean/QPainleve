@@ -37,6 +37,26 @@ noncomputable def mapDerivedCategoryPullbackCompIso [Flat i] [Flat j] :
     NatIso.mapDerivedCategory (pullbackCompIsoOfCommSq sq) ≪≫
     (Functor.mapDerivedCategoryCompIso _ _).symm
 
+@[reassoc] theorem mapDerivedCategoryPullbackCompIso_hom_app [Flat i] [Flat j]
+    (K : DerivedCategory X.Modules) :
+    sq.mapDerivedCategoryPullbackCompIso.hom.app K =
+      (Functor.mapDerivedCategoryCompIso (Scheme.Modules.pullback f)
+        (Scheme.Modules.pullback j)).hom.app K ≫
+      (NatIso.mapDerivedCategory (pullbackCompIsoOfCommSq sq)).hom.app K ≫
+      (Functor.mapDerivedCategoryCompIso (Scheme.Modules.pullback i)
+        (Scheme.Modules.pullback g)).inv.app K := by
+  simp [mapDerivedCategoryPullbackCompIso]
+
+@[reassoc] theorem mapDerivedCategoryPullbackCompIso_inv_app [Flat i] [Flat j]
+    (K : DerivedCategory X.Modules) :
+    sq.mapDerivedCategoryPullbackCompIso.inv.app K =
+      (Functor.mapDerivedCategoryCompIso (Scheme.Modules.pullback i)
+        (Scheme.Modules.pullback g)).hom.app K ≫
+      (NatIso.mapDerivedCategory (pullbackCompIsoOfCommSq sq)).inv.app K ≫
+      (Functor.mapDerivedCategoryCompIso (Scheme.Modules.pullback f)
+        (Scheme.Modules.pullback j)).inv.app K := by
+  simp [mapDerivedCategoryPullbackCompIso]
+
 variable [IsOpenImmersion i] [IsOpenImmersion j]
 
 /-- Flat pullback commutes with restriction around any commuting square of opens. -/
@@ -46,5 +66,25 @@ noncomputable def derivedRestrictMapDerivedCategoryPullbackIso :
   Functor.isoWhiskerLeft _ (NatIso.mapDerivedCategory (restrictFunctorIsoPullback j)) ≪≫
     sq.mapDerivedCategoryPullbackCompIso ≪≫
     Functor.isoWhiskerRight (NatIso.mapDerivedCategory (restrictFunctorIsoPullback i)).symm _
+
+@[reassoc] theorem derivedRestrictMapDerivedCategoryPullbackIso_hom_app
+    (K : DerivedCategory X.Modules) :
+    sq.derivedRestrictMapDerivedCategoryPullbackIso.hom.app K =
+      (NatIso.mapDerivedCategory (restrictFunctorIsoPullback j)).hom.app
+        ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) ≫
+      sq.mapDerivedCategoryPullbackCompIso.hom.app K ≫
+      (Scheme.Modules.pullback g).mapDerivedCategory.map
+        ((NatIso.mapDerivedCategory (restrictFunctorIsoPullback i)).inv.app K) := by
+  simp [derivedRestrictMapDerivedCategoryPullbackIso]
+
+@[reassoc] theorem derivedRestrictMapDerivedCategoryPullbackIso_inv_app
+    (K : DerivedCategory X.Modules) :
+    sq.derivedRestrictMapDerivedCategoryPullbackIso.inv.app K =
+      (Scheme.Modules.pullback g).mapDerivedCategory.map
+        ((NatIso.mapDerivedCategory (restrictFunctorIsoPullback i)).hom.app K) ≫
+      sq.mapDerivedCategoryPullbackCompIso.inv.app K ≫
+      (NatIso.mapDerivedCategory (restrictFunctorIsoPullback j)).inv.app
+        ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) := by
+  simp [derivedRestrictMapDerivedCategoryPullbackIso]
 
 end CategoryTheory.CommSq

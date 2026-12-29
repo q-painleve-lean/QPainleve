@@ -40,6 +40,36 @@ noncomputable def mapDerivedCategoryPullbackTildeIso (φ : R ⟶ S) [Flat (Spec.
     (Functor.mapDerivedCategoryCompIso _ _).symm ≪≫
     Functor.isoWhiskerRight φ.hom.derivedExtendScalarsIsoMapDerivedCategory.symm _
 
+@[reassoc] theorem mapDerivedCategoryPullbackTildeIso_hom_app (φ : R ⟶ S)
+    [Flat (Spec.map φ)] [HasDerivedCategory (ModuleCat.{u} S)]
+    (K : DerivedCategory (ModuleCat.{u} R)) :
+    letI := ModuleCat.preservesFiniteLimits_extendScalars_of_flat
+      (Flat.SpecMap_iff.mp (inferInstance : Flat (Spec.map φ)))
+    (mapDerivedCategoryPullbackTildeIso φ).hom.app K =
+      (Functor.mapDerivedCategoryCompIso (tilde.functor R)
+        (Scheme.Modules.pullback (Spec.map φ))).hom.app K ≫
+      (NatIso.mapDerivedCategory (tildeFunctorCompPullbackIso φ)).hom.app K ≫
+      (Functor.mapDerivedCategoryCompIso (ModuleCat.extendScalars φ.hom)
+        (tilde.functor S)).inv.app K ≫
+      (tilde.functor S).mapDerivedCategory.map
+        (φ.hom.derivedExtendScalarsIsoMapDerivedCategory.inv.app K) := by
+  simp [mapDerivedCategoryPullbackTildeIso]
+
+@[reassoc] theorem mapDerivedCategoryPullbackTildeIso_inv_app (φ : R ⟶ S)
+    [Flat (Spec.map φ)] [HasDerivedCategory (ModuleCat.{u} S)]
+    (K : DerivedCategory (ModuleCat.{u} R)) :
+    letI := ModuleCat.preservesFiniteLimits_extendScalars_of_flat
+      (Flat.SpecMap_iff.mp (inferInstance : Flat (Spec.map φ)))
+    (mapDerivedCategoryPullbackTildeIso φ).inv.app K =
+      (tilde.functor S).mapDerivedCategory.map
+        (φ.hom.derivedExtendScalarsIsoMapDerivedCategory.hom.app K) ≫
+      (Functor.mapDerivedCategoryCompIso (ModuleCat.extendScalars φ.hom)
+        (tilde.functor S)).hom.app K ≫
+      (NatIso.mapDerivedCategory (tildeFunctorCompPullbackIso φ)).inv.app K ≫
+      (Functor.mapDerivedCategoryCompIso (tilde.functor R)
+        (Scheme.Modules.pullback (Spec.map φ))).inv.app K := by
+  simp [mapDerivedCategoryPullbackTildeIso]
+
 /-- Derived global sections after flat pullback of an associated sheaf
 recover derived scalar extension, naturally in the module complex. -/
 noncomputable def derivedModuleSpecΓFunctorIsoDerivedExtendScalars (φ : R ⟶ S)
@@ -52,5 +82,21 @@ noncomputable def derivedModuleSpecΓFunctorIsoDerivedExtendScalars (φ : R ⟶ 
     Functor.isoWhiskerLeft (derivedExtendScalars φ.hom)
       (asIso (tildeDerivedAdjunction S).unit).symm ≪≫
     Functor.rightUnitor _
+
+@[reassoc] theorem derivedModuleSpecΓFunctorIsoDerivedExtendScalars_hom_app (φ : R ⟶ S)
+    [Flat (Spec.map φ)] [HasDerivedCategory (ModuleCat.{u} S)]
+    (K : DerivedCategory (ModuleCat.{u} R)) :
+    (derivedModuleSpecΓFunctorIsoDerivedExtendScalars φ).hom.app K =
+      (derivedModuleSpecΓFunctor S).map ((mapDerivedCategoryPullbackTildeIso φ).hom.app K) ≫
+      (asIso (tildeDerivedAdjunction S).unit).inv.app ((derivedExtendScalars φ.hom).obj K) := by
+  simp [derivedModuleSpecΓFunctorIsoDerivedExtendScalars]
+
+@[reassoc] theorem derivedModuleSpecΓFunctorIsoDerivedExtendScalars_inv_app (φ : R ⟶ S)
+    [Flat (Spec.map φ)] [HasDerivedCategory (ModuleCat.{u} S)]
+    (K : DerivedCategory (ModuleCat.{u} R)) :
+    (derivedModuleSpecΓFunctorIsoDerivedExtendScalars φ).inv.app K =
+      (asIso (tildeDerivedAdjunction S).unit).hom.app ((derivedExtendScalars φ.hom).obj K) ≫
+      (derivedModuleSpecΓFunctor S).map ((mapDerivedCategoryPullbackTildeIso φ).inv.app K) := by
+  simp [derivedModuleSpecΓFunctorIsoDerivedExtendScalars]
 
 end AlgebraicGeometry.Scheme.Modules
