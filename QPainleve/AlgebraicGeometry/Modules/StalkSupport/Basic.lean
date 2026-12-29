@@ -25,6 +25,9 @@ variable {X Y S T : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteT
 /-- The points where the stalk of a module is nonzero. -/
 def stalkSupport (N : Y.Modules) : Set Y := {y | Nontrivial (N.presheaf.stalk y)}
 
+theorem stalkSupport_def (N : Y.Modules) :
+    N.stalkSupport = {y | Nontrivial (N.presheaf.stalk y)} := by rfl
+
 @[simp] theorem mem_stalkSupport {N : Y.Modules} {y : Y} :
     y ∈ N.stalkSupport ↔ Nontrivial (N.presheaf.stalk y) := Iff.rfl
 

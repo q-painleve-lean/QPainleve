@@ -49,17 +49,13 @@ theorem length_stalk_cokernel_eq_length_quotient_localLattice (x : X) :
       Module.length (X.stalkSubring x) (F.localLattice x ⧸
         (modifiedLattice (asIso ((genericFiber X).map f)).symm x).comap
           (F.localLattice x).subtype) := by
-  rw [← (f.hom.cokernelStalkLinearEquiv x).length_eq, modifiedLattice_symm]
-  let e := (F.stalkToGenericFiber x).codRestrict (F.localLattice x)
-    (fun m ↦ (F.mem_localLattice_iff x _).mpr ⟨m, rfl⟩)
-  have he : Function.Surjective e := by
-    intro v
-    obtain ⟨m, hm⟩ := (F.mem_localLattice_iff x _).mp v.property
-    exact ⟨m, Subtype.ext hm⟩
+  rw [← (f.hom.cokernelStalkLinearEquiv x).length_eq, modifiedLattice_symm,
+    F.localLattice_def]
+  let e := (F.stalkToGenericFiber x).rangeRestrict
   let P := LinearMap.range (f.hom.stalkₗ x)
   let Q := ((E.localLattice x).map
     (((genericFiber X).map f).hom.hom.restrictScalars (X.stalkSubring x))).comap
-      (F.localLattice x).subtype
+      (F.stalkToGenericFiber x).range.subtype
   have heq : P = Q.comap e := by
     ext v
     constructor
@@ -71,7 +67,8 @@ theorem length_stalk_cokernel_eq_length_quotient_localLattice (x : X) :
       exact ⟨m, F.stalkToGenericFiber_injective x
         ((stalkToGenericFiber_naturality f x m).trans hwv)⟩
   exact (P.mapQ Q e heq.le).length_eq_of_bijective
-    ⟨(P.mapQ_injective_iff Q e heq.le).mpr heq.ge, P.mapQ_surjective Q e heq.le he⟩
+    ⟨(P.mapQ_injective_iff Q e heq.le).mpr heq.ge,
+      P.mapQ_surjective Q e heq.le (F.stalkToGenericFiber x).surjective_rangeRestrict⟩
 
 /-- The determinant divisor of a generically invertible morphism is the
 effective Weil divisor of its cokernel. -/

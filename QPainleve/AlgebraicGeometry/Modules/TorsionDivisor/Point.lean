@@ -30,40 +30,36 @@ open CategoryTheory Limits TopologicalSpace Order TauCeti.AlgebraicGeometry.Sche
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
-  [LocallyOfFiniteType (X ↘ Spec (.of k))] (M : X.Modules)
+    (M : X.Modules)
 
-private theorem eulerCharBelow_eq_finrank (h : M.stalkSupport.Finite) (n : ℕ) :
-    eulerCharBelow k X M (n + 1) = Module.finrank k Γ(M, ⊤) := by
-  have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
-  exact M.eulerCharBelow_eq_finrank_globalSections_of_finite_support k
-    (h.subset fun _ hx ↦ mem_stalkSupport.mpr hx) n
-
-variable [M.IsQuasicoherent] [M.IsFiniteType]
-
-/-- For coherent sheaves supported on finitely many points, nonpositive
-Euler characteristic forces vanishing. -/
-theorem isZero_of_finite_stalkSupport_of_eulerCharBelow_nonpos
-    (h : M.stalkSupport.Finite) {n : ℕ} (hχ : eulerCharBelow k X M (n + 1) ≤ 0) : IsZero M := by
-  have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
-  have hfin : {x : X | Nontrivial (M.presheaf.stalk x)}.Finite :=
-    h.subset fun _ hx ↦ mem_stalkSupport.mpr hx
-  have := M.moduleFinite_globalSections_of_finite_support k hfin
-  have := M.isFlasque_of_finite_support hfin
-  rw [eulerCharBelow_eq_finrank k M h] at hχ
-  have : Subsingleton Γ(M, ⊤) :=
-    (Module.finrank_eq_zero_iff_of_free k _).mp (by omega)
-  exact M.isZero_of_subsingleton_globalSections_of_isFlasque
-
-omit [M.IsQuasicoherent] [M.IsFiniteType] in
-private theorem isInvertible_pushforward_iff (h : M.stalkSupport.Finite) (n : ℕ) :
+/-- On a Jacobson scheme over a field, finite support makes Euler characteristic
+one equivalent to invertibility of the direct image. -/
+theorem isInvertible_pushforward_iff_eulerCharBelow_eq_one [JacobsonSpace X]
+    (h : M.stalkSupport.Finite) (n : ℕ) :
     TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible _
       ((pushforward (X ↘ Spec (.of k))).obj M) ↔ eulerCharBelow k X M (n + 1) = 1 := by
   let f := X ↘ Spec (.of k)
   let : f.IsOver (Spec (.of k)) := ⟨by simp [f, specOverSpec_over]⟩
   let e := ((pushforward f).obj M).globalSectionsModuleSpecΓLinearEquiv.symm.trans
     (pushforwardGlobalSectionsBaseLinearEquiv k f M)
-  rw [isInvertible_iff_finrank_eq_one, eulerCharBelow_eq_finrank k M h, e.finrank_eq]
+  rw [stalkSupport_def] at h
+  rw [isInvertible_iff_finrank_eq_one,
+    M.eulerCharBelow_eq_finrank_globalSections_of_finite_support k h n, e.finrank_eq]
   exact_mod_cast Iff.rfl
+
+variable [LocallyOfFiniteType (X ↘ Spec (.of k))] [M.IsQuasicoherent] [M.IsFiniteType]
+
+/-- For coherent sheaves supported on finitely many points, nonpositive
+Euler characteristic forces vanishing. -/
+theorem isZero_of_finite_stalkSupport_of_eulerCharBelow_nonpos
+    (h : M.stalkSupport.Finite) {n : ℕ} (hχ : eulerCharBelow k X M (n + 1) ≤ 0) : IsZero M := by
+  have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
+  rw [stalkSupport_def] at h
+  have := M.moduleFinite_globalSections_of_finite_support k h
+  rw [M.eulerCharBelow_eq_finrank_globalSections_of_finite_support k h n] at hχ
+  have : Subsingleton Γ(M, ⊤) :=
+    (Module.finrank_eq_zero_iff_of_free k _).mp (by omega)
+  exact M.isZero_of_subsingleton_globalSections_of_finite_support h
 
 /-- Over a field a coherent sheaf is the direct image of a line on a
 rational point exactly when it has finite support and Euler characteristic one. -/
@@ -71,6 +67,7 @@ theorem graphLineProperty_iff_finite_stalkSupport_and_eulerCharBelow_eq_one (n :
     (X ↘ Spec (.of k)).graphLineProperty (Core.mk M) ↔
       M.stalkSupport.Finite ∧ eulerCharBelow k X M (n + 1) = 1 := by
   let f := X ↘ Spec (.of k)
+  have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace f
   let hM := fun U : X.affineOpens ↦ M.finite_sections_of_isAffineOpen _ U.property
   constructor
   · intro hg
@@ -81,13 +78,13 @@ theorem graphLineProperty_iff_finite_stalkSupport_and_eulerCharBelow_eq_one (n :
     have h : M.stalkSupport.Finite := by
       rw [← M.range_subschemeι_annihilator hM]
       exact Set.finite_range _
-    exact ⟨h, (isInvertible_pushforward_iff k M h n).mp hg.isInvertible_pushforward⟩
+    exact ⟨h, (M.isInvertible_pushforward_iff_eulerCharBelow_eq_one k h n).mp
+      hg.isInvertible_pushforward⟩
   · rintro ⟨h, hχ⟩
     have : IsLocallyArtinian (Spec (.of k)) := Scheme.isLocallyArtinianScheme_Spec.mpr inferInstance
-    have := M.isFinite_subschemeι_annihilator_comp hM f
-      (h.subset fun _ hx ↦ mem_stalkSupport.mpr hx)
+    have := M.isFinite_subschemeι_annihilator_comp hM f (M.stalkSupport_def ▸ h)
     exact (f.graphLineProperty_iff _).mpr ⟨inferInstance, hM, inferInstance,
-      (isInvertible_pushforward_iff k M h n).mpr hχ⟩
+      (M.isInvertible_pushforward_iff_eulerCharBelow_eq_one k h n).mpr hχ⟩
 
 variable [IrreducibleSpace X] [IsNoetherian X] (hX : topologicalKrullDim X = 2)
   (hM : genericPoint X ∉ M.stalkSupport)
@@ -104,8 +101,9 @@ theorem torsionDivisor_eq_zero_iff_finite_stalkSupport :
   · intro h
     have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
     have hc : IsClosed M.stalkSupport := by
-      rw [stalkSupport_eq_fittingIdeal]
-      exact Closeds.isClosed _
+      rw [stalkSupport_def]
+      exact M.isClosed_setOf_nontrivial_stalk fun U ↦
+        M.finite_sections_of_isAffineOpen _ U.property
     have hs : M.stalkSupport ∩ closedPoints X = M.stalkSupport :=
       ((h.inter_of_left _).isClosed_of_subset_closedPoints
         Set.inter_subset_right).closure_eq.symm.trans
