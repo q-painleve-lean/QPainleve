@@ -25,11 +25,10 @@ variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCatego
 /-- Pullback along a flat map preserves quasi-coherence of cohomology in every degree. -/
 theorem mapDerivedCategory_pullback (hK : DQCoh X K) (f : Y ⟶ X) [Flat f] :
     DQCoh Y ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) := by
-  refine mem_iff.mpr fun n ↦ ?_
-  have := mem_iff.mp hK n
-  exact (_root_.SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
-    (((Scheme.Modules.pullback f).mapDerivedCategoryCompHomologyFunctorIso n).app K).symm
-    (show ((Scheme.Modules.pullback f).obj ((homologyFunctor X.Modules n).obj K)).IsQuasicoherent
-      from inferInstance)
+  rw [mem_iff] at hK ⊢
+  exact (homologyIn_iff (P := Scheme.Modules.isQuasicoherent Y) _).mp
+    (homologyIn_mapDerivedCategory_obj (P := Scheme.Modules.isQuasicoherent X)
+      (Scheme.Modules.pullback f) (fun M (_ : M.IsQuasicoherent) ↦
+        Scheme.Modules.isQuasicoherent_pullback f M) ((homologyIn_iff K).mpr hK))
 
 end TauCeti.AlgebraicGeometry.Coherent.DQCoh

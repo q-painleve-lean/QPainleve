@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Basic
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Equivalence
 import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleDegree
 public import QPainleve.AlgebraicGeometry.VectorBundle.Affine
-import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Affine
 
 /-! # Recognition on an affine scheme by derived fibre ranks -/
 
