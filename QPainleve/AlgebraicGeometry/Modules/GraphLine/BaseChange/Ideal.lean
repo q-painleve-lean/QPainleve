@@ -36,11 +36,10 @@ theorem existsUnique_section_graphLineIdeal :
   obtain ⟨s, hs, he⟩ := f.exists_closed_section_graphLineIdeal M
   simp only [he, H.ker_section_le_ker_iff_eq, existsUnique_eq]
 
-/-- For an affine section, the ideal test is equivalent to a presentation
+/-- For any section, the ideal test is equivalent to a presentation
 of the pulled sheaf on that section by the pullback of its original
 direct image. -/
-theorem graphLineIdeal_le_ker_iff_iso_pushforward (t : SplitEpi q)
-    [IsAffineHom t.section_] :
+theorem graphLineIdeal_le_ker_iff_iso_pushforward (t : SplitEpi q) :
     f.graphLineIdeal M ≤ (t.section_ ≫ p).ker ↔
       Nonempty ((pullback p).obj M.obj.of ≅
         (pushforward t.section_).obj ((pullback g).obj ((pushforward f).obj M.obj.of))) := by
