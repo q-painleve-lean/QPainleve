@@ -74,13 +74,15 @@ inverse image of the subobject at the target. -/
 theorem vertexSubobject_le_pullback (S : Subobject X) {j k : J} (f : j ⟶ k) :
     vertexSubobject X j S ≤ (Subobject.pullback (X.obj.map f)).obj (vertexSubobject X k S) := by
   have : Mono S.arrow.hom := P.ι.map_mono S.arrow
-  have h := Subobject.pullback_obj_mk (IsPullback.of_hasPullback
-    (S.arrow.hom.app k) (X.obj.map f))
-  change Subobject.mk (S.arrow.hom.app j) ≤
-    (Subobject.pullback (X.obj.map f)).obj (Subobject.mk (S.arrow.hom.app k))
-  rw [h]
-  exact Subobject.mk_le_mk_of_comm
-    (pullback.lift _ _ (S.arrow.hom.naturality f)) (pullback.lift_snd _ _ _)
+  rw [Subobject.pullback_obj]
+  change Subobject.mk (S.arrow.hom.app j) ≤ _
+  let a := (Subobject.underlying.obj S).obj.map f
+  let i := S.arrow.hom.app k
+  have h : (a ≫ (Subobject.underlyingIso i).inv) ≫ (Subobject.mk i).arrow =
+      S.arrow.hom.app j ≫ X.obj.map f := by
+    rw [Category.assoc, Subobject.underlyingIso_arrow]
+    exact S.arrow.hom.naturality f
+  exact Subobject.mk_le_mk_of_comm (pullback.lift _ _ h) (pullback.lift_snd _ _ h)
 
 end Evaluation
 

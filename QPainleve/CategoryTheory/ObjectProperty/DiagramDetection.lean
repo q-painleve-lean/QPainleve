@@ -9,6 +9,8 @@ public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
+import TauCeti.Algebra.Homology.ShortComplex.ShortExact
+
 /-!
 # Detecting exactness in full subcategories of diagrams
 
@@ -72,15 +74,16 @@ the vertex sequences are short exact. -/
 theorem shortExact_iff_shortExact_evaluation [P.ι.PreservesMonomorphisms]
     [P.ι.PreservesEpimorphisms] :
     S.ShortExact ↔ ∀ j, ((S.map P.ι).map ((evaluation J A).obj j)).ShortExact := by
+  refine Iff.trans ?_ (S.map P.ι).shortExact_iff_forall_evaluation
   constructor
-  · intro h j
-    exact ShortComplex.ShortExact.mk' ((P.exact_iff_exact_evaluation S).mp h.exact j)
-      ((P.mono_iff_mono_app S.f).mp h.mono_f j)
-      ((P.epi_iff_epi_app S.g).mp h.epi_g j)
   · intro h
-    exact ShortComplex.ShortExact.mk' ((P.exact_iff_exact_evaluation S).mpr fun j ↦ (h j).exact)
-      ((P.mono_iff_mono_app S.f).mpr fun j ↦ (h j).mono_f)
-      ((P.epi_iff_epi_app S.g).mpr fun j ↦ (h j).epi_g)
+    have := h.mono_f
+    have := h.epi_g
+    exact ShortComplex.ShortExact.mk' ((S.exact_map_iff_of_faithful P.ι).mpr h.exact)
+      (P.ι.map_mono S.f) (P.ι.map_epi S.g)
+  · intro h
+    exact ShortComplex.ShortExact.mk' ((S.exact_map_iff_of_faithful P.ι).mp h.exact)
+      (P.ι.mono_of_mono_map h.mono_f) (P.ι.epi_of_epi_map h.epi_g)
 
 end ObjectProperty
 

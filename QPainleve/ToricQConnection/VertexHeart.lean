@@ -68,15 +68,15 @@ section Derived
 
 variable [HasDerivedCategory.{w} (J ⥤ A)] [HasDerivedCategory.{w'} A]
 
-local notation "P" => vertexBounded J A ⊓ derivedIsoLocus (edgeComparison e L)
+local notation "P" => vertexBounded J A ⊓ homologyIn (commonIsoLocus (edgeComparison e L))
 
 /-- A derived diagram is in the comparison subcategory exactly when each
 vertex is bounded and the edge tests hold on every cohomology diagram. -/
 theorem mem_edgeComparison_iff (X : DerivedCategory (J ⥤ A)) :
     P X ↔ (∀ j, t.bounded (((evaluation J A).obj j).mapDerivedCategory.obj X)) ∧
       ∀ n : ℤ, ∀ i, IsIso ((L i).map (((homologyFunctor _ n).obj X).map (e i))) := by
-  change (vertexBounded J A X ∧ derivedIsoLocus (edgeComparison e L) X) ↔ _
-  simp only [vertexBounded_iff, derivedIsoLocus_iff,
+  change (vertexBounded J A X ∧ homologyIn (commonIsoLocus (edgeComparison e L)) X) ↔ _
+  simp only [vertexBounded_iff, homologyIn_iff,
     commonIsoLocus_iff, edgeComparison_app]
 
 variable [∀ i, Abelian (D i)] [∀ i, (L i).Additive]

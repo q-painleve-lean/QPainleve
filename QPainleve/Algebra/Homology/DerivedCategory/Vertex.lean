@@ -124,21 +124,11 @@ variable {J A I : Type*} [Category* J] [Category* A] [Abelian A]
 /-- Requiring separate bounds at every vertex does not change the ordinary
 heart of comparisons, even when the vertex set is infinite. -/
 noncomputable instance [HasDerivedCategory.{w} (J ⥤ A)] [HasDerivedCategory.{w'} A] :
-    ((vertexBounded J A ⊓ derivedIsoLocus τ).tStructure t).Heart
+    ((vertexBounded J A ⊓ homologyIn (commonIsoLocus τ)).tStructure t).Heart
       (commonIsoLocus τ).FullSubcategory :=
-  (vertexBounded J A ⊓ derivedIsoLocus τ).tStructureHeart t _ fun X ↦ by
+  (vertexBounded J A ⊓ homologyIn (commonIsoLocus τ)).tStructureHeart t _ fun X ↦ by
     change vertexBounded J A ((singleFunctor _ 0).obj X) ∧
-      derivedIsoLocus τ ((singleFunctor _ 0).obj X) ↔ _
+      homologyIn (commonIsoLocus τ) ((singleFunctor _ 0).obj X) ↔ _
     simp
-
-/-- The induced heart inclusion followed by the inclusion of diagrams into
-the ambient derived category is the ordinary single-degree functor. -/
-theorem ιHeart_vertexBounded_comp_ι
-    [HasDerivedCategory.{w} (J ⥤ A)] [HasDerivedCategory.{w'} A] :
-    ((vertexBounded J A ⊓ derivedIsoLocus τ).tStructure t).ιHeart
-        (H := (commonIsoLocus τ).FullSubcategory) ⋙
-      (vertexBounded J A ⊓ derivedIsoLocus τ).ι =
-        (commonIsoLocus τ).ι ⋙ singleFunctor (J ⥤ A) 0 := by
-  rfl
 
 end CategoryTheory.NatTrans
