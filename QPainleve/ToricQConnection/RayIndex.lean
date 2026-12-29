@@ -9,6 +9,7 @@ public import QPainleve.LinearAlgebra.End.LocalizationIndex
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Gluing
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
+import TauCeti.Algebra.Module.LinearMap.Index
 
 /-!
 # Signs of ray indices
@@ -69,19 +70,30 @@ variable {K R W : Type*} [Field K] [CommRing R] [Algebra K R]
     [AddCommGroup W] [Module K W] (D : LocalizedRay K R W)
 
 /-- The map to the common torus module over the ground field. -/
-@[expose] def toTorus : D.vertex 0 →ₗ[K] W :=
+def toTorus : D.vertex 0 →ₗ[K] W :=
   letI := D.baseModule
   letI := D.baseTower
   letI := D.torusModule
   letI := D.torusTower
   D.restriction.restrictScalars K
 
+@[simp] theorem toTorus_apply (x : D.vertex 0) :
+    letI := D.baseModule
+    letI := D.torusModule
+    D.toTorus x = D.restriction x := by rfl
+
 /-- Sum of the Euler characteristics of the edge cofibers on this ray. -/
-@[expose] noncomputable def multiplicity : ℤ := ∑ i, -(D.edge i).index
+noncomputable def multiplicity : ℤ := ∑ i, -(D.edge i).index
+
+theorem multiplicity_def : D.multiplicity = ∑ i, -(D.edge i).index := by rfl
 
 /-- Both cohomology groups of each edge cofiber are finite. -/
-@[expose] def FiniteEdges : Prop :=
+def FiniteEdges : Prop :=
   ∀ i, Module.Finite K (ker (D.edge i)) ∧ Module.Finite K (D.vertex i.castSucc ⧸ range (D.edge i))
+
+theorem finiteEdges_iff :
+    D.FiniteEdges ↔ ∀ i, Module.Finite K (ker (D.edge i)) ∧
+      Module.Finite K (D.vertex i.castSucc ⧸ range (D.edge i)) := Iff.rfl
 
 /-- The sum of the signed edge contributions is the dimension of one step
 on the localization image. This computes the sum without choosing a
@@ -101,11 +113,9 @@ theorem finite_and_multiplicity_eq_finrank (hf : D.FiniteEdges)
   let := D.localized
   obtain ⟨hk, hc, hi⟩ := finite_and_index_compFin (fun i ↦ ↥(D.vertex i)) D.edge
     (fun i ↦ (hf i).1) (fun i ↦ (hf i).2)
-  have he : ker D.close.toLinearMap = ⊥ := ker_eq_bot.mpr D.close.injective
   have hr : range D.close.toLinearMap = ⊤ := range_eq_top.mpr D.close.surjective
-  have : Module.Finite K (ker D.close.toLinearMap) := by rw [he]; infer_instance
   have : Module.Finite K (ker (Algebra.lsmul K K (D.vertex 0) D.parameter)) := by
-    rw [← D.circuit, ker_comp]
+    rw [← D.circuit, ker_comp, comap_equiv_eq_map_symm]
     infer_instance
   have : Module.Finite K (D.vertex 0 ⧸ range (Algebra.lsmul K K (D.vertex 0) D.parameter)) := by
     rw [← D.circuit, range_comp_of_range_eq_top _ hr]
@@ -113,11 +123,24 @@ theorem finite_and_multiplicity_eq_finrank (hf : D.FiniteEdges)
   have : Module.Finite K (ker (D.restriction.restrictScalars K)) :=
     inferInstanceAs (Module.Finite K (ker D.toTorus))
   obtain ⟨hfin, hd⟩ := IsLocalizedModule.Away.neg_index_lsmul D.restriction D.parameter K
-  have : Module.Finite K (D.vertex (Fin.last D.length) ⧸ range D.close.toLinearMap) := by
-    rw [hr]
-    infer_instance
-  rw [← D.circuit, index_comp, LinearEquiv.index_eq_zero, add_zero, hi] at hd
+  rw [← D.circuit, index_comp_equiv, hi] at hd
   exact ⟨hfin, by rw [multiplicity, Finset.sum_neg_distrib, hd]⟩
+
+/-- On one ray, a finite localization kernel suffices for nonnegativity and
+the surjectivity criterion, independently of any gluing data. -/
+theorem multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf : D.FiniteEdges)
+    [Module.Finite K (ker D.toTorus)] :
+    0 ≤ D.multiplicity ∧ (D.multiplicity = 0 ↔ Surjective D.toTorus) := by
+  let := D.baseModule
+  let := D.baseTower
+  let := D.torusModule
+  let := D.torusTower
+  let := D.localized
+  obtain ⟨hfin, hd⟩ := D.finite_and_multiplicity_eq_finrank hf
+  rw [hd]
+  refine ⟨Int.natCast_nonneg _, ?_⟩
+  rw [Nat.cast_eq_zero, finrank_zero_iff, Submodule.Quotient.subsingleton_iff, range_eq_top]
+  exact IsLocalizedModule.Away.surjective_smul_range_iff D.restriction D.parameter
 
 variable {ι : Type*} (A : ι → LocalizedRay K R W)
     (hf : ∀ i, (A i).FiniteEdges)
@@ -131,17 +154,7 @@ computing the sum. -/
 theorem multiplicity_nonneg_and_eq_zero_iff (i : ι) :
     0 ≤ (A i).multiplicity ∧ ((A i).multiplicity = 0 ↔ Surjective (A i).toTorus) := by
   have := finite_ker_of_gluingDifference (fun i ↦ (A i).toTorus) i
-  let D := A i
-  let := D.baseModule
-  let := D.baseTower
-  let := D.torusModule
-  let := D.torusTower
-  let := D.localized
-  obtain ⟨hfin, hd⟩ := (A i).finite_and_multiplicity_eq_finrank (hf i)
-  rw [hd]
-  refine ⟨Int.natCast_nonneg _, ?_⟩
-  rw [Nat.cast_eq_zero, finrank_zero_iff, Submodule.Quotient.subsingleton_iff, range_eq_top]
-  exact IsLocalizedModule.Away.surjective_smul_range_iff D.restriction D.parameter
+  exact (A i).multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf i)
 
 /-- Vanishing of every ray sum is equivalent to finite dimension of the torus
 module. This criterion does not depend on the order of the twist. -/
@@ -158,7 +171,7 @@ theorem forall_multiplicity_eq_zero_iff_finite :
   have : Module.Finite K (range D.restriction) :=
     Module.Finite.of_injective (D.restriction.range.subtype.restrictScalars K)
       D.restriction.range.subtype_injective
-  exact IsLocalizedModule.Away.surjective_of_finite_range D.restriction D.parameter K
+  exact IsLocalizedModule.Away.surjective_of_isArtinian_range D.restriction D.parameter K
 
 /-- For positive weights, the weighted sum detects vanishing of the torus module
 when it admits two injective generators commuting up to a twist of infinite order. -/

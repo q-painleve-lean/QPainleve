@@ -27,14 +27,18 @@ variable {ι R W : Type*} [Ring R] [AddCommGroup W] [Module R W]
     (p : ∀ i, M i →ₗ[R] W)
 
 /-- The difference between the common value and the restrictions of the local values. -/
-@[expose] def gluingDifference : W × (∀ i, M i) →ₗ[R] (ι → W) :=
+def gluingDifference : W × (∀ i, M i) →ₗ[R] (ι → W) :=
   (LinearMap.pi fun _ ↦ LinearMap.id).coprod (-LinearMap.piMap p)
+
+@[simp] theorem gluingDifference_apply (x : W × (∀ i, M i)) (i : ι) :
+    gluingDifference p x i = x.1 - p i (x.2 i) := by
+  simp [gluingDifference, sub_eq_add_neg]
 
 /-- A tuple represents a global section exactly when the restrictions agree with
 the specified common value. -/
-theorem mem_ker_gluingDifference {x : W × (∀ i, M i)} :
+@[simp↓] theorem mem_ker_gluingDifference {x : W × (∀ i, M i)} :
     x ∈ ker (gluingDifference p) ↔ ∀ i, x.1 = p i (x.2 i) := by
-  simp [mem_ker, gluingDifference, funext_iff, ← sub_eq_add_neg, sub_eq_zero]
+  simp [mem_ker, funext_iff, sub_eq_zero]
 
 /-- The possible common values are exactly the intersection of the images. -/
 theorem range_fst_ker_gluingDifference :
@@ -61,9 +65,8 @@ theorem finite_ker_of_gluingDifference [IsNoetherian R (ker (gluingDifference p)
       simp [f, mem_ker.mp x.property]
     · simp [f, Pi.single_eq_of_ne h]
   apply Module.Finite.of_injective (f.codRestrict _ hf)
-  intro x y he
-  have he' : (f x).2 i = (f y).2 i := congrArg (fun z ↦ z.val.2 i) he
-  exact Subtype.ext (by simpa [f] using he')
+  apply (LinearMap.injective_codRestrict_iff hf).2
+  exact LinearMap.inr_injective.comp ((Pi.single_injective i).comp (ker (p i)).injective_subtype)
 
 /-- Surjective restrictions make the common module a quotient of global sections. -/
 theorem finite_of_surjective_of_gluingDifference [Module.Finite R (ker (gluingDifference p))]
