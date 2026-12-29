@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
+public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Exact
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Basic
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Stalk.FiniteLength
-public import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 import TauCeti.AlgebraicGeometry.WeilDivisor.FiniteSum
 import TauCeti.Topology.KrullDimension.Basic
 
@@ -122,14 +121,10 @@ theorem torsionDivisor_eq_add_of_shortExact {S : ShortComplex X.Modules}
     [S.X₁.IsQuasicoherent] [S.X₁.IsFiniteType] [S.X₂.IsQuasicoherent] [S.X₂.IsFiniteType]
     [S.X₃.IsQuasicoherent] [S.X₃.IsFiniteType] (hs : S.ShortExact)
     (h : genericPoint X ∉ S.X₂.stalkSupport) :
-    S.X₂.torsionDivisor h = S.X₁.torsionDivisor (by
-      have := hs.mono_f
-      exact fun hx ↦ h (mem_stalkSupport.mpr
-        (S.f.setOf_nontrivial_stalk_subset_of_mono (mem_stalkSupport.mp hx)))) +
-      S.X₃.torsionDivisor (by
-        have := hs.epi_g
-        exact fun hx ↦ h (mem_stalkSupport.mpr
-          (S.g.setOf_nontrivial_stalk_subset_of_epi (mem_stalkSupport.mp hx)))) := by
+    S.X₂.torsionDivisor h = S.X₁.torsionDivisor (fun hx ↦
+      h (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inl hx)) +
+      S.X₃.torsionDivisor (fun hx ↦
+        h (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inr hx)) := by
   have := hs.mono_f
   have := hs.epi_g
   apply WeilDivisor.ext
