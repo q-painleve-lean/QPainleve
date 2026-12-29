@@ -1,0 +1,69 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import Mathlib.Algebra.Homology.EulerCharacteristic
+public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+import Mathlib.LinearAlgebra.Dimension.Finite
+
+/-!
+# Euler characteristic in the derived category of modules
+
+Use the Euler characteristic of the graded cohomology. As with the
+Euler characteristic of complexes, the definition uses totalized ranks
+and a finite sum over the support. Its numerical interpretation requires
+finite-dimensional cohomology and bounded support.
+-/
+
+public noncomputable section
+
+open CategoryTheory CategoryTheory.Limits Module
+
+universe u w
+
+namespace DerivedCategory
+
+variable {R : Type*} [Ring R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
+    {X Y : DerivedCategory (ModuleCat.{u} R)}
+
+local notation "H" => homologyFunctor (ModuleCat R)
+
+/-- The Euler characteristic of the cohomology of a derived object. -/
+def homologyEulerChar (X : DerivedCategory (ModuleCat.{u} R)) : ℤ :=
+  GradedObject.eulerChar (ComplexShape.up ℤ) fun i ↦ (H i).obj X
+
+theorem homologyEulerChar_eq_of_iso (e : X ≅ Y) :
+    homologyEulerChar X = homologyEulerChar Y :=
+  finsum_congr fun i ↦ by rw [((H i).mapIso e).toLinearEquiv.finrank_eq]
+
+@[simp] theorem homologyEulerChar_Q_obj (K : CochainComplex (ModuleCat.{u} R) ℤ) :
+    homologyEulerChar (Q.obj K) = K.homologyEulerChar := by
+  apply finsum_congr
+  intro i
+  exact congrArg (fun n : ℕ ↦ ((ComplexShape.up ℤ).χ i : ℤ) * n)
+    (((homologyFunctorFactors (ModuleCat R) i).app K).toLinearEquiv.finrank_eq)
+
+variable [Nontrivial R]
+
+theorem homologyEulerChar_eq_sum (X : DerivedCategory (ModuleCat.{u} R)) (s : Finset ℤ)
+    (h : ∀ i ∉ s, IsZero ((H i).obj X)) :
+    homologyEulerChar X = ∑ i ∈ s, (i.negOnePow : ℤ) * finrank R ((H i).obj X) := by
+  refine GradedObject.eulerChar_eq_sum_finSet_of_finrankSupport_subset (ComplexShape.up ℤ)
+    (fun i ↦ (H i).obj X) s ((GradedObject.finrankSupport_subset_iff _ _).mpr ?_)
+  intro i hi
+  have := ModuleCat.subsingleton_of_isZero (h i hi)
+  exact finrank_zero_of_subsingleton
+
+/-- Two consecutive degrees contribute with opposite signs. -/
+theorem homologyEulerChar_of_two_degrees (X : DerivedCategory (ModuleCat.{u} R)) (d : ℤ)
+    (h : ∀ i, i ≠ d → i ≠ d + 1 → IsZero ((H i).obj X)) :
+    homologyEulerChar X = (d.negOnePow : ℤ) *
+      ((finrank R ((H d).obj X) : ℤ) - finrank R ((H (d + 1)).obj X)) := by
+  rw [homologyEulerChar_eq_sum X {d, d + 1} (by simpa using h)]
+  simp [Int.negOnePow_succ, mul_add, sub_eq_add_neg]
+
+end DerivedCategory
