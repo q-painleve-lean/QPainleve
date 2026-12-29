@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
 public import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
 
+import QPainleve.AlgebraicGeometry.Cohomology.LongExactSequence
 import TauCeti.AlgebraicGeometry.Cohomology.Spec
 import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
 import TauCeti.AlgebraicGeometry.IdealSheaf.Product
@@ -89,7 +90,7 @@ theorem surjective_tensorRestrictionMap_of_isGloballyGenerated
   have hf (s : Γ(L.obj ⊗ I.pushforwardSubscheme, ⊤)) : f.app ⊤ s = 0 := by
     obtain ⟨x, rfl⟩ := (cohomologyZeroEquiv _).surjective s
     have hz := cohomologyZeroBaseLinearEquiv_naturality k X f x
-    change cohomologyMapBaseLinear k X f 0 = 0 at he
+    rw [tensorRestrictionMap_def] at he
     rw [he, LinearMap.zero_apply, map_zero, cohomologyZeroBaseLinearEquiv_apply] at hz
     exact hz.symm
   have e := I.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
@@ -117,13 +118,8 @@ private theorem exists_nonvanishing_of_surjective_tensorRestrictionMap
     ∃ s, x ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus
       (U := ⊤) s := by
   let f := (tensorLeft L.obj).map (pushforwardSubschemeMap h)
-  have hf : Function.Surjective (f.app ⊤) := by
-    intro t
-    obtain ⟨y, rfl⟩ := (cohomologyZeroEquiv _).surjective t
-    obtain ⟨z, hz⟩ := hs y
-    refine ⟨cohomologyZeroBaseLinearEquiv k X _ z, ?_⟩
-    rw [← cohomologyZeroBaseLinearEquiv_naturality, cohomologyZeroBaseLinearEquiv_apply]
-    exact congrArg (cohomologyZeroEquiv _) hz
+  rw [tensorRestrictionMap_def, coe_cohomologyMapBaseLinear] at hs
+  have hf := f.surjective_app_top_of_surjective_cohomologyMap hs
   have e := I.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
   rw [InvertibleSheaf.pullback_toFiniteLocallyFree_obj_obj] at e
   let N := (InvertibleSheaf.pullback J.subschemeι).obj L

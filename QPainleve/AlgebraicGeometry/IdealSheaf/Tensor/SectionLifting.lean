@@ -12,7 +12,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import Mathlib.Order.OrderIsoNat
 import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
-import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Twist
+import QPainleve.AlgebraicGeometry.Cohomology.LongExactSequence
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 
 /-!
@@ -56,11 +56,7 @@ theorem surjective_pullbackSectionsLE_of_injective_cohomologyMap (M : Invertible
       |>.trans (map_zero _).symm)
   have hs : Function.Surjective (cohomologyMap (M.obj ◁ I.toPushforwardSubscheme) 0) :=
     fun y ↦ (exact_cohomologyMap_cohomologyδ hS 0 1 rfl y).mp (hδ y)
-  have hq : Function.Surjective ((M.obj ◁ I.toPushforwardSubscheme).app ⊤) := by
-    intro y
-    obtain ⟨x, hx⟩ := hs ((cohomologyZeroEquiv _).symm y)
-    refine ⟨cohomologyZeroEquiv _ x, ?_⟩
-    rw [← cohomologyZeroEquiv_cohomologyMap, hx, AddEquiv.apply_symm_apply]
+  have hq := (M.obj ◁ I.toPushforwardSubscheme).surjective_app_top_of_surjective_cohomologyMap hs
   have hunit := (ConcreteCategory.bijective_of_isIso ((ρ_ M.obj).inv.app ⊤)).2
   exact I.surjective_pullbackSectionsLE_of_surjective_tensorRestriction
     ((InvertibleSheaf.toFiniteLocallyFree _).obj M) (hq.comp hunit)

@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Cohomology.Module.Base
+public import QPainleve.AlgebraicGeometry.Cohomology.Biproduct
 public import TauCeti.AlgebraicGeometry.IdealSheaf.MayerVietoris
 
-import TauCeti.AlgebraicGeometry.Cohomology.Biproduct
+import TauCeti.LinearAlgebra.Dimension.Prod
 
 /-!
 # Gluing sections on a union of closed subschemes
@@ -39,11 +39,16 @@ variable {X : Scheme.{u}} (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
 
 /-- Restriction of sections from `V(I)` to `V(J)`, with both restrictions represented
 by tensoring on the ambient scheme. -/
--- Expose the map so clients can apply cohomology naturality directly.
-@[expose] def tensorRestrictionMap (h : I ≤ J) :
+def tensorRestrictionMap (h : I ≤ J) :
     Cohomology (E ⊗ I.pushforwardSubscheme) 0 →ₗ[k]
       Cohomology (E ⊗ J.pushforwardSubscheme) 0 :=
   cohomologyMapBaseLinear k X ((tensorLeft E).map (pushforwardSubschemeMap h)) 0
+
+theorem tensorRestrictionMap_def (h : I ≤ J) :
+    tensorRestrictionMap k E h =
+      cohomologyMapBaseLinear k X ((tensorLeft E).map (pushforwardSubschemeMap h)) 0 := by
+  ext x
+  rfl
 
 /-- Restricting to the same subscheme gives the identity. -/
 @[simp]
@@ -65,48 +70,29 @@ variable {k E}
 
 local notation "T" => tensorLeft E
 
-private theorem map_comp_apply {M N P : X.Modules} (f : M ⟶ N) (g : N ⟶ P) (n : ℕ)
-    (x : Cohomology M n) :
-    cohomologyMapBaseLinear k X g n (cohomologyMapBaseLinear k X f n x) =
-      cohomologyMapBaseLinear k X (f ≫ g) n x := by
-  rw [cohomologyMapBaseLinear_comp, LinearMap.comp_apply]
-
-private theorem tensor_map_neg {A B : X.Modules} (f : A ⟶ B) (n : ℕ) :
-    cohomologyMapBaseLinear k X ((T).map (-f)) n = -cohomologyMapBaseLinear k X ((T).map f) n := by
-  apply eq_neg_of_add_eq_zero_left
-  rw [← cohomologyMapBaseLinear_add, ← Functor.map_add, neg_add_cancel, Functor.map_zero,
-    cohomologyMapBaseLinear_zero]
-
 local notation "A" => I.pushforwardSubscheme
 local notation "B" => J.pushforwardSubscheme
 local notation "res" => tensorRestrictionMap k E
 
-attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryCoproducts
-
-private def tensorBiprodEquiv (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
-    (E M N : X.Modules) (n : ℕ) :
-    Cohomology (E ⊗ (M ⊞ N)) n ≃ₗ[k] Cohomology (E ⊗ M) n × Cohomology (E ⊗ N) n :=
-  (cohomologyBaseLinearEquivOfIso k ((tensorLeft E).mapBiprod M N) n).trans
-    (cohomologyBiprodLinearEquiv k _ _ n)
-
 private theorem tensorBiprodEquiv_map_f
     (z : Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0) :
-    tensorBiprodEquiv k E A B 0 (cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).f) 0 z) =
+    cohomologyTensorBiprodLinearEquiv k E A B 0
+        (cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).f) 0 z) =
       (res inf_le_left z, -res inf_le_right z) := by
-  erw [tensorBiprodEquiv, LinearEquiv.trans_apply, cohomologyBaseLinearEquivOfIso_apply,
-    map_comp_apply, mayerVietoris_f,
-    biprod.map_lift_mapBiprod, cohomologyBiprodLinearEquiv_apply,
-    map_comp_apply, map_comp_apply, biprod.lift_fst, biprod.lift_snd, tensor_map_neg]
+  erw [cohomologyTensorBiprodLinearEquiv_apply, mayerVietoris_f,
+    ← cohomologyMapBaseLinear_comp_apply, ← cohomologyMapBaseLinear_comp_apply,
+    ← Functor.map_comp, ← Functor.map_comp, biprod.lift_fst, biprod.lift_snd,
+    Functor.map_neg, cohomologyMapBaseLinear_neg]
   rfl
 
 private theorem map_g_tensorBiprodEquiv_symm
     (x : Cohomology (E ⊗ A) 0) (y : Cohomology (E ⊗ B) 0) :
     cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).g) 0
-      ((tensorBiprodEquiv k E A B 0).symm (x, -y)) = res le_sup_left x - res le_sup_right y := by
-  erw [tensorBiprodEquiv, LinearEquiv.symm_trans_apply, cohomologyBaseLinearEquivOfIso_symm_apply,
-    map_comp_apply, mayerVietoris_g,
-    biprod.mapBiprod_inv_map_desc, cohomologyBiprodLinearEquiv_symm_apply, map_add,
-    map_comp_apply, map_comp_apply, biprod.inl_desc, biprod.inr_desc]
+      ((cohomologyTensorBiprodLinearEquiv k E A B 0).symm (x, -y)) =
+        res le_sup_left x - res le_sup_right y := by
+  erw [cohomologyTensorBiprodLinearEquiv_symm_apply, mayerVietoris_g, map_add,
+    ← cohomologyMapBaseLinear_comp_apply, ← cohomologyMapBaseLinear_comp_apply,
+    ← Functor.map_comp, ← Functor.map_comp, biprod.inl_desc, biprod.inr_desc]
   simp only [map_neg, tensorRestrictionMap]
   exact (sub_eq_add_neg _ _).symm
 
@@ -130,7 +116,7 @@ theorem tensorRestrictionMap_ext
   have hi : Injective (cohomologyMapBaseLinear k X S.f 0) := by
     rw [coe_cohomologyMapBaseLinear]
     exact cohomologyMap_injective S.f
-  exact hi ((tensorBiprodEquiv k E A B 0).injective
+  exact hi ((cohomologyTensorBiprodLinearEquiv k E A B 0).injective
     ((tensorBiprodEquiv_map_f x).trans ((Prod.ext h₁ (congrArg Neg.neg h₂)).trans
       (tensorBiprodEquiv_map_f y).symm)))
 
@@ -141,11 +127,11 @@ theorem exists_tensorRestrictionMap_eq
     ∃ z : Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0,
       res inf_le_left z = x ∧ res inf_le_right z = y := by
   have hs := (shortExact_mayerVietoris I J).map_of_exact T
-  let w := (tensorBiprodEquiv k E A B 0).symm (x, -y)
+  let w := (cohomologyTensorBiprodLinearEquiv k E A B 0).symm (x, -y)
   have hw : cohomologyMapBaseLinear k X ((T).map (mayerVietoris I J).g) 0 w = 0 :=
     (map_g_tensorBiprodEquiv_symm x y).trans (sub_eq_zero.mpr h)
   obtain ⟨z, hz⟩ := (exact_cohomologyMapBaseLinear_cohomologyMapBaseLinear k X hs 0 w).mp hw
-  have he := congrArg (tensorBiprodEquiv k E A B 0) hz
+  have he := congrArg (cohomologyTensorBiprodLinearEquiv k E A B 0) hz
   unfold w at he
   erw [tensorBiprodEquiv_map_f, LinearEquiv.apply_symm_apply, Prod.mk.injEq, neg_inj] at he
   exact ⟨z, he⟩
@@ -164,9 +150,9 @@ omit [X.Over (Spec (.of k))] in
 /-- Dimensions of sections add on a union after subtracting the dimension on the
 intersection, provided differences of restrictions cover the intersection. -/
 theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_inf_add
-    {K : Type u} [Field K] [X.Over (Spec (.of K))]
-    [FiniteDimensional K (Cohomology (E ⊗ A) 0)]
-    [FiniteDimensional K (Cohomology (E ⊗ B) 0)]
+    {K : Type u} [CommRing K] [IsDomain K] [X.Over (Spec (.of K))]
+    [Module.Finite K (Cohomology (E ⊗ A) 0)]
+    [Module.Finite K (Cohomology (E ⊗ B) 0)]
     (h : Function.Surjective ((tensorRestrictionMap K E (le_sup_left : I ≤ I ⊔ J)).coprod
       (-tensorRestrictionMap K E (le_sup_right : J ≤ I ⊔ J)))) :
     Module.finrank K (Cohomology (E ⊗ (I ⊓ J).pushforwardSubscheme) 0) +
@@ -189,7 +175,10 @@ theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_inf_add
     · rintro ⟨z, hz⟩
       rw [← show _ = x from congrArg Prod.fst hz, ← show _ = y from congrArg Prod.snd hz]
       exact tensorRestrictionMap_inf_sup (k := K) z
-  simpa only [Module.finrank_prod] using (he.finrank_eq_add hi h).symm
+  have hprod := Module.finrank_prod_of_hasRankNullity
+    (Module.rank_lt_aleph0 K (Cohomology (E ⊗ A) 0))
+    (Module.rank_lt_aleph0 K (Cohomology (E ⊗ B) 0))
+  exact (he.finrank_eq_add hi h).symm.trans hprod
 
 /-- Attaching a piece whose sections are uniquely determined by arbitrary values on the
 intersection does not change the module of sections. -/
@@ -232,7 +221,7 @@ theorem subsingleton_cohomology_one_tensor_pushforwardSubscheme_inf
   let S := (mayerVietoris I J).map T
   have hs : S.ShortExact := (shortExact_mayerVietoris I J).map_of_exact T
   have hm : Subsingleton (Cohomology S.X₂ 1) :=
-    (tensorBiprodEquiv k E A B 1).injective.subsingleton
+    (cohomologyTensorBiprodLinearEquiv k E A B 1).injective.subsingleton
   suffices ∀ x : Cohomology S.X₁ 1, x = 0 from
     ⟨fun x y ↦ (this x).trans (this y).symm⟩
   intro x
