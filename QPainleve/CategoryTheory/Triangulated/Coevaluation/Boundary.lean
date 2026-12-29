@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Line
-import TauCeti.CategoryTheory.Triangulated.Triangle.Iso
+import QPainleve.CategoryTheory.Triangulated.Fiber
 
 /-! # Prescribing the boundary of a coevaluation triangle -/
 
@@ -19,21 +19,6 @@ namespace CategoryTheory
 
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
-
-/-- If the third vertex of a triangle is identified with a suspension,
-realize the prescribed identification by a boundary, keeping the first
-arrow unchanged. -/
-theorem Pretriangulated.exists_distinguished_mk_of_iso_shift
-    {T : Triangle C} (hT : T ∈ distTriang _) {Y : C} (e : T.obj₃ ≅ Y⟦(1 : ℤ)⟧) :
-    ∃ i : Y ⟶ T.obj₁, Triangle.mk i T.mor₁ (T.mor₂ ≫ e.hom) ∈ distTriang _ := by
-  let f := e.inv ≫ T.mor₃
-  refine ⟨(shiftFunctor C (1 : ℤ)).preimage (-f), ?_⟩
-  apply (rotate_distinguished_triangle _).mpr
-  change Triangle.mk T.mor₁ (T.mor₂ ≫ e.hom)
-    (-((shiftFunctor C (1 : ℤ)).map ((shiftFunctor C (1 : ℤ)).preimage (-f)))) ∈ distTriang _
-  rw [Functor.map_preimage, neg_neg]
-  simpa only [Iso.refl_hom, Iso.refl_inv, Functor.map_id, Category.id_comp,
-    Category.comp_id] using distinguished_mk_of_iso hT (Iso.refl _) (Iso.refl _) e
 
 namespace ObjectProperty
 

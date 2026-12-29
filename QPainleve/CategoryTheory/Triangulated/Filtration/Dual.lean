@@ -8,7 +8,6 @@ module
 public import QPainleve.CategoryTheory.Triangulated.Filtration.Factors
 public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Postcomposition
 public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Generator
-import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
 import Mathlib.CategoryTheory.ObjectProperty.OrthogonalLimits
 
 /-! # Isolating a filtered coefficient by a dual object -/
@@ -31,12 +30,6 @@ variable (T : M.DistinguishedFactors)
     (i : Fin n) {F : C}
     (h₀ : ∀ d : ℤ, Subsingleton (M.left ⟶ F⟦d⟧))
     (h : ∀ j, j ≠ i → ∀ d : ℤ, Subsingleton (E j ⟶ F⟦d⟧))
-
-private theorem leftOrthogonal_of_subsingleton {X : C}
-    (hv : ∀ d : ℤ, Subsingleton (X ⟶ F⟦d⟧)) :
-    (singleton F).triangEnvelope.leftOrthogonal X := by
-  rw [leftOrthogonal_triangEnvelope, leftOrthogonal_shiftClosure_singleton_iff]
-  exact fun d a ↦ (hv d).elim a 0
 
 include hE h in
 /-- All other factors are invisible to the test object when the

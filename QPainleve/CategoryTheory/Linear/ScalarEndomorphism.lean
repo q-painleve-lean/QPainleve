@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.Shift.Basic
 public import TauCeti.CategoryTheory.Linear.Endomorphism
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
@@ -58,5 +59,41 @@ theorem Linear.bijective_precomp_iff_ne_zero_of_finrank_eq_one
   · intro g
     obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hn).mp hr g
     exact ⟨c • e.hom, by simpa using hc⟩
+
+open Opposite
+
+variable [HasShift C ℤ] {E F : C} {f : E ⟶ F}
+
+/-- A nonzero map from an object with scalar endomorphisms generates a one-dimensional
+Hom space. Concentration in degree zero gives the graded statement. -/
+theorem Linear.bijective_postcomp_shift_of_finrank_eq_one {k : Type*} [Field k] [Linear k C]
+    (hEnd : Function.Surjective (algebraMap k (End E)))
+    (hE : ∀ n : ℤ, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧))
+    (hF : ∀ n : ℤ, n ≠ 0 → Subsingleton (E ⟶ F⟦n⟧))
+    (hr : Module.finrank k (E ⟶ F) = 1) (hf : f ≠ 0) (n : ℤ) :
+    Function.Bijective (fun g : E ⟶ E⟦n⟧ ↦ g ≫ f⟦n⟧') := by
+  by_cases hn : n = 0
+  · subst n
+    have hb : Function.Bijective (fun g : E ⟶ E ↦ g ≫ f) := by
+      have he : Function.Surjective (algebraMap k (End (op E))) := by
+        intro a
+        obtain ⟨r, hr⟩ := End.exists_smul_id_eq_of_surjective hEnd a.asHom.unop
+        refine ⟨r, End.ext ?_⟩
+        rw [End.algebraMap_asHom]
+        exact Quiver.Hom.unop_inj hr
+      let u : (op F ⟶ op E) ≃ₗ[k] (E ⟶ F) :=
+        { opEquiv _ _ with map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+      have h := (Linear.bijective_precomp_iff_ne_zero_of_finrank_eq_one (Iso.refl (op E))
+        he (u.finrank_eq.trans hr) f.op).mpr (fun h ↦ hf (Quiver.Hom.op_inj h))
+      exact u.bijective.comp (h.comp (opEquiv (op E) (op E)).symm.bijective)
+    let e := shiftFunctorZero C ℤ
+    rw [← Function.Bijective.of_comp_iff' ((e.app F).homToEquiv (Z := E)).bijective,
+      ← Function.Bijective.of_comp_iff _ ((e.app E).symm.homToEquiv (Z := E)).bijective]
+    convert! hb using 1
+    funext g
+    simp [e]
+  · have := hE n hn
+    have := hF n hn
+    exact Function.bijective_of_subsingleton' _
 
 end CategoryTheory

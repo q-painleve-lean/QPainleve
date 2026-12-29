@@ -50,6 +50,13 @@ theorem ObjectProperty.leftOrthogonal_triangEnvelope (P : ObjectProperty C) :
   · rw [le_leftOrthogonal_iff_le_rightOrthogonal, triangEnvelope_le_iff]
     exact (P.le_shiftClosure (A := ℤ)).trans (le_rightOrthogonal_leftOrthogonal _)
 
+/-- Graded Hom vanishing against a generator gives left orthogonality to its envelope. -/
+theorem ObjectProperty.leftOrthogonal_of_subsingleton {X F : C}
+    (hv : ∀ d : ℤ, Subsingleton (X ⟶ F⟦d⟧)) :
+    (singleton F).triangEnvelope.leftOrthogonal X := by
+  rw [leftOrthogonal_triangEnvelope, leftOrthogonal_shiftClosure_singleton_iff]
+  exact fun d a ↦ (hv d).elim a 0
+
 /-- Test the coevaluation map of a distinguished triangle just on the shifts of E. -/
 theorem ObjectProperty.leftOrthogonal_obj₁_iff_bijective_precomp {T : Triangle C}
     (hT : T ∈ distTriang _) (E : C) :

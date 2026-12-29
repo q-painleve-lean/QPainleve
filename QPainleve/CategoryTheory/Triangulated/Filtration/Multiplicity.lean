@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Triangulated.Filtration.Dual
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Basis
+import QPainleve.CategoryTheory.Linear.ScalarEndomorphism
 
 /-! # Recovering the rank and degree of a filtered coefficient -/
 

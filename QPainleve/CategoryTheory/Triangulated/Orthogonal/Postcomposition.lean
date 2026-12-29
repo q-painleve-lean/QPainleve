@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Triangulated.Generators
-public import TauCeti.CategoryTheory.Linear.Endomorphism
-public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.Algebra.Module.Submodule.Equiv
 public import Mathlib.CategoryTheory.Triangulated.Orthogonal
 import TauCeti.CategoryTheory.Triangulated.Orthogonal.Generators
 import TauCeti.CategoryTheory.Triangulated.Orthogonal.Basic
@@ -63,35 +62,5 @@ noncomputable def postcompShiftLinearEquivOfTriangEnvelope (k : Type*) [Semiring
     postcompShiftLinearEquivOfTriangEnvelope k h hX n g = g ≫ f⟦n⟧' := by rfl
 
 end ObjectProperty
-
-/-- A nonzero map from an object with scalar endomorphisms generates a one-dimensional
-Hom space. Concentration in degree zero gives the graded statement. -/
-theorem Linear.bijective_postcomp_shift_of_finrank_eq_one {k : Type*} [Field k] [Linear k C]
-    (hEnd : Function.Surjective (algebraMap k (End E)))
-    (hE : ∀ n : ℤ, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧))
-    (hF : ∀ n : ℤ, n ≠ 0 → Subsingleton (E ⟶ F⟦n⟧))
-    (hr : Module.finrank k (E ⟶ F) = 1) (hf : f ≠ 0) (n : ℤ) :
-    Function.Bijective (fun g : E ⟶ E⟦n⟧ ↦ g ≫ f⟦n⟧') := by
-  by_cases hn : n = 0
-  · subst n
-    have hb : Function.Bijective (fun g : E ⟶ E ↦ g ≫ f) := by
-      constructor
-      · intro a b hab
-        obtain ⟨x, rfl⟩ := End.exists_smul_id_eq_of_surjective hEnd a
-        obtain ⟨y, rfl⟩ := End.exists_smul_id_eq_of_surjective hEnd b
-        exact congrArg (· • 𝟙 E) (smul_left_injective k hf (a₁ := x) (a₂ := y)
-          (by simpa using hab))
-      · intro g
-        obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hf).mp hr g
-        exact ⟨c • 𝟙 E, by simpa using hc⟩
-    let e := shiftFunctorZero C ℤ
-    rw [← Function.Bijective.of_comp_iff' ((e.app F).homToEquiv (Z := E)).bijective,
-      ← Function.Bijective.of_comp_iff _ ((e.app E).symm.homToEquiv (Z := E)).bijective]
-    convert! hb using 1
-    funext g
-    simp [e]
-  · have := hE n hn
-    have := hF n hn
-    exact Function.bijective_of_subsingleton' _
 
 end CategoryTheory

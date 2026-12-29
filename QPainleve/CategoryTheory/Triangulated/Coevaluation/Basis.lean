@@ -5,10 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import QPainleve.CategoryTheory.Linear.Coevaluation.Basis
-public import QPainleve.CategoryTheory.Linear.ScalarEndomorphism
 public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Generator
 public import TauCeti.CategoryTheory.Triangulated.Orthogonal.Basic
+import QPainleve.CategoryTheory.Linear.ScalarEndomorphism
 import TauCeti.CategoryTheory.ObjectProperty.FiniteProducts.Retract
 import Mathlib.CategoryTheory.ObjectProperty.ClosureShift
 
