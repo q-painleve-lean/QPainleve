@@ -46,6 +46,18 @@ def totalFamilyMap : totalFamily F G ⟶ totalFamily F H :=
 @[simp] theorem totalFamilyMap_app (U : LocallyDiscrete Sᵒᵖ) :
     (totalFamilyMap F η).app U = ((towerMap F η).fiberFunctor U.as.unop).toCatHom := by rfl
 
+@[simp] theorem totalFamilyMap_naturality {X Y : LocallyDiscrete Sᵒᵖ} (f : X ⟶ Y) :
+    (totalFamilyMap F η).naturality f =
+      eqToIso (by rw [totalFamilyMap_app]; rfl) ≪≫
+        Cat.Hom.isoMk ((towerMap F η).fiberFunctorPullbackIso
+          (towerCleavage F G) (towerCleavage F H) f.as.unop).symm ≪≫
+        eqToIso (by rw [totalFamilyMap_app]; rfl) := by
+  unfold totalFamilyMap
+  erw [BasedFunctor.pseudofunctorStrongTrans_naturality]
+  apply Iso.ext
+  erw [Iso.trans_hom, Iso.trans_hom, eqToIso.hom, eqToIso.hom, eqToHom_refl, eqToHom_refl,
+    Category.id_comp, Category.comp_id]
+
 section Projection
 
 variable (A : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{max v v₁ v₂, max u u₁ u₂})

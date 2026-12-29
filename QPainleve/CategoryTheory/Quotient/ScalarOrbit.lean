@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Quotient
+public import QPainleve.CategoryTheory.Quotient.Lift
 import TauCeti.CategoryTheory.EpiMono
 public import QPainleve.CategoryTheory.Functor.MapIso
 public import Mathlib.GroupTheory.QuotientGroup.Basic
@@ -76,30 +76,15 @@ theorem respects_scalarOrbit_iff (F : C ⥤ D) :
 /-- Every functor killing the action factors uniquely through the quotient. -/
 theorem existsUnique_lift_scalarOrbit_iff (F : C ⥤ D) :
     (∃! H : Quotient (R) ⥤ D, (Q) ⋙ H = F) ↔
-      ∀ g X, F.map (a g X) = 𝟙 _ := by
-  constructor
-  · rintro ⟨H, rfl, _⟩ g X
-    rw [Functor.comp_map, functor_map_scalarOrbit, H.map_id]
-    rfl
-  · intro h
-    have H := (respects_scalarOrbit_iff s F).mpr h
-    exact ⟨lift _ F H, lift_spec _ _ _, fun K ↦ lift_unique _ F H K⟩
+      ∀ g X, F.map (a g X) = 𝟙 _ :=
+  (existsUnique_lift_iff (R) F).trans (respects_scalarOrbit_iff s F)
 
 /-- Precomposition is fully faithful by the general quotient construction.
 Its essential image consists exactly of functors killing the action. -/
 theorem mem_essImage_whiskeringLeft_scalarOrbit_iff (F : C ⥤ D) :
     ((Functor.whiskeringLeft _ _ D).obj (Q)).essImage F ↔
-      ∀ g X, F.map (a g X) = 𝟙 _ := by
-  constructor
-  · rintro ⟨H, ⟨e⟩⟩ g X
-    apply (cancel_epi (e.hom.app X)).mp
-    have he := e.hom.naturality (a g X)
-    change H.map ((Q).map (a g X)) ≫ e.hom.app X = e.hom.app X ≫ F.map (a g X) at he
-    rw [functor_map_scalarOrbit, H.map_id, Category.id_comp] at he
-    exact he.symm.trans (Category.comp_id _).symm
-  · intro h
-    obtain ⟨H, e, _⟩ := (existsUnique_lift_scalarOrbit_iff s F).mpr h
-    exact ⟨H, ⟨eqToIso e⟩⟩
+      ∀ g X, F.map (a g X) = 𝟙 _ :=
+  (mem_essImage_whiskeringLeft_iff (R) F).trans (respects_scalarOrbit_iff s F)
 
 /-- An inverse modulo scalars already gives an inverse in the original category. -/
 instance : (Q).ReflectsIsomorphisms where
@@ -122,16 +107,15 @@ theorem scalarSubgroup_def (X : C) :
 local notation "H" X:arg => scalarSubgroup s X
 
 theorem mem_scalarSubgroup_iff {X : C} (z : Aut X) :
-    z ∈ H X ↔ ∃ g, a g X = z.asIso.hom := by
-  exact exists_congr fun g ↦ ⟨fun h ↦ congrArg (fun z ↦ (Aut.asIso z).hom) h,
-    fun h ↦ Aut.ext (Iso.ext h)⟩
+    z ∈ H X ↔ ∃ g, a g X = z.asIso.hom :=
+  exists_congr fun _ ↦ Aut.ext_iff.trans Iso.ext_iff
 
 /-- The kernel on automorphisms is the image of the action at that object. -/
 theorem ker_mapAut_scalarOrbit (X : C) :
     ((Q).mapAut X).ker = H X := by
   ext e
   rw [MonoidHom.mem_ker, mem_scalarSubgroup_iff, ← functor_map_eq_id_iff_scalarOrbit]
-  exact ⟨fun h ↦ congrArg (fun z ↦ (Aut.asIso z).hom) h, fun h ↦ Aut.ext (Iso.ext h)⟩
+  exact Aut.ext_iff.trans Iso.ext_iff
 
 instance normal_scalarOrbit (X : C) : (H X).Normal := by
   rw [← ker_mapAut_scalarOrbit]

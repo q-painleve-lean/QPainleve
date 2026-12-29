@@ -38,32 +38,25 @@ variable (η : F ⟶ D) (h : R.Respects η)
 
 /-- Factor a strong transformation by descending its naturality isomorphisms. -/
 def lift : R.quotient ⟶ D :=
-  StrongTrans.ofComponents (fun i ↦ Quotient.lift _ (η.app i).toFunctor (h i))
-    (fun f ↦ Quotient.natIsoLift _ (Cat.Hom.toNatIso (η.naturality f)))
-    (fun i X ↦ by
-      change (η.naturality (𝟙 i)).hom.toNatTrans.app X.as ≫
-        (D.mapId i).hom.toNatTrans.app ((η.app i).toFunctor.obj X.as) =
-          (η.app i).toFunctor.map ((F.mapId i).hom.toNatTrans.app X.as)
-      simpa only [mapId'_eq_mapId] using
-        StrongTrans.naturality_id'_hom_app_comp_mapId'_hom_app η (𝟙 i) rfl X.as)
-    (fun f g X ↦ by
-      obtain ⟨M⟩ := X
-      erw [R.quotient_mapComp_hom_app f g M]
-      change (η.naturality (f ≫ g)).hom.toNatTrans.app M ≫
-        (D.mapComp f g).hom.toNatTrans.app ((η.app _).toFunctor.obj M) =
-          (η.app _).toFunctor.map ((F.mapComp f g).hom.toNatTrans.app M) ≫
-            (η.naturality g).hom.toNatTrans.app ((F.map f).toFunctor.obj M) ≫
-              (D.map g).toFunctor.map ((η.naturality f).hom.toNatTrans.app M)
-      simp only [StrongTrans.naturality_comp_hom_app, Category.assoc,
-        Cat.Hom.inv_hom_id_toNatTrans_app]
-      erw [Category.comp_id])
+  R.extension.lift
+    (fun i ↦ Quotient.lift _ (η.app i).toFunctor (h i))
+    (fun ⦃_ _⦄ f ↦ Quotient.natIsoLift _ (Cat.Hom.toNatIso (η.naturality f)))
+    ⟨η, fun _ ↦ Iso.refl _, fun ⦃_ _⦄ f M ↦ by
+      erw [Functor.map_id, Functor.map_id, Category.id_comp, Category.id_comp, Category.comp_id]
+      rfl⟩
+
+@[simp↓] theorem projection_comp_naturality_hom_app (ψ : R.quotient ⟶ D) (f : i ⟶ j) (M : F.obj i) :
+    ((R.projection ≫ ψ).naturality f).hom.toNatTrans.app M =
+      (ψ.naturality f).hom.toNatTrans.app ((Q i).obj M) := by
+  rw [StrongTrans.comp_naturality_hom_app, projection_naturality_hom_app]
+  erw [Functor.map_id, Category.id_comp]
+  rfl
 
 @[simp] theorem projection_lift : R.projection ≫ R.lift η h = η := by
   refine StrongTrans.ext (fun i ↦ rfl) fun {i j} f ↦ heq_of_eq ?_
   apply Iso.ext
   ext M
-  rw [StrongTrans.comp_naturality_hom_app, projection_naturality_hom_app]
-  erw [Functor.map_id, Category.id_comp]
+  rw [projection_comp_naturality_hom_app]
   rfl
 
 @[simp] theorem lift_app_toFunctor (i : LocallyDiscrete B) :
@@ -88,13 +81,6 @@ def lift : R.quotient ⟶ D :=
 
 theorem respects_projection_comp (ψ : R.quotient ⟶ D) : R.Respects (R.projection ≫ ψ) :=
   fun i _ _ _ _ h ↦ congrArg (ψ.app i).toFunctor.map (Quotient.sound _ h)
-
-@[simp↓] theorem projection_comp_naturality_hom_app (ψ : R.quotient ⟶ D) (f : i ⟶ j) (M : F.obj i) :
-    ((R.projection ≫ ψ).naturality f).hom.toNatTrans.app M =
-      (ψ.naturality f).hom.toNatTrans.app ((Q i).obj M) := by
-  rw [StrongTrans.comp_naturality_hom_app, projection_naturality_hom_app]
-  erw [Functor.map_id, Category.id_comp]
-  rfl
 
 /-- Strict factorizations through the projection are unique. -/
 theorem projection_comp_injective :

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Quotient.Groupoid
-public import TauCeti.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.EssSurj
 public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.Cat
 import TauCeti.CategoryTheory.Bicategory.Functor.Cat
 
@@ -49,25 +49,22 @@ local notation "Q" i:arg => Quotient.functor (R.rel i)
 @[simp] theorem transition_map (f : i ⟶ j) {M N : F.obj i} (a : M ⟶ N) :
     (R.transition f).map ((Q i).map a) = (Q j).map ((F.map f).toFunctor.map a) := by rfl
 
+/-- The extension along the quotient functors with strict transition squares. -/
+@[expose] def extension : F.EssSurjExtension :=
+  EssSurjExtension.ofStrict
+    (fun i ↦ Cat.of (Quotient (R.rel (.mk i))))
+    (fun i ↦ Q (.mk i)) (fun i ↦ Quotient.essSurj_functor (R.rel (.mk i)))
+    (fun ⦃_ _⦄ f ↦ R.transition f.toLoc)
+    (fun i ↦ Quotient.natIsoLift _ (isoWhiskerRight (Cat.Hom.toNatIso (F.mapId (.mk i))) (Q _)))
+    (fun ⦃_ _ _⦄ f g h w ↦ Quotient.natIsoLift _ (isoWhiskerRight (Cat.Hom.toNatIso
+      (F.mapComp' f.toLoc g.toLoc h.toLoc (congrArg Quiver.Hom.toLoc w))) (Q _)))
+    (fun ⦃_ _⦄ _ _ ↦ rfl) (fun ⦃_ _⦄ _ ⦃_ _⦄ _ ↦ HEq.rfl)
+    (fun i _ ↦ by erw [mapId'_eq_mapId]; rfl)
+    (fun ⦃_ _ _⦄ _ _ _ _ _ ↦ HEq.rfl)
+
 /-- Quotient all fibres, inheriting both comparison maps from the given pseudofunctor. -/
 @[expose] def quotient : LocallyDiscrete B ⥤ᵖ Cat.{v, u} :=
-  LocallyDiscrete.mkCatPseudofunctor (B₀ := B)
-    (obj := fun i ↦ Cat.of (Quotient (R.rel (.mk i))))
-    (fun f ↦ R.transition f.toLoc)
-    (fun i ↦ Quotient.natIsoLift _ (isoWhiskerRight (Cat.Hom.toNatIso (F.mapId (.mk i))) (Q _)))
-    (fun f g h w ↦ Quotient.natIsoLift _ (isoWhiskerRight (Cat.Hom.toNatIso
-      (F.mapComp' f.toLoc g.toLoc h.toLoc (by rw [← Quiver.Hom.comp_toLoc, w]))) (Q _)))
-    (fun f g h fg gh fgh hfg hgh hfgh M ↦ by
-      have e := F.compIso_hom_comp_map_compIso_hom f g h fg gh fgh hfg hgh hfgh M.as
-      exact congrArg (Q _).map e)
-    (fun f M ↦ by
-      have e := F.mapComp'_hom_app_comp_map_mapId'_hom_app (𝟙 _) rfl f.toLoc M.as
-      rw [mapId'_eq_mapId] at e
-      exact congrArg (Q _).map e)
-    (fun f M ↦ by
-      have e := F.mapComp'_hom_app_comp_mapId'_hom_app (𝟙 _) rfl f.toLoc M.as
-      rw [mapId'_eq_mapId] at e
-      exact congrArg (Q _).map e)
+  R.extension.pseudofunctor
 
 @[simp] theorem quotient_obj (i : LocallyDiscrete B) :
     R.quotient.obj i = Cat.of (Quotient (R.rel i)) := by rfl
@@ -97,12 +94,7 @@ local notation "Q" i:arg => Quotient.functor (R.rel i)
 
 /-- The projections commute with reindexing on the nose. -/
 @[expose] def projection : F ⟶ R.quotient :=
-  StrongTrans.ofComponents (fun i ↦ Q i) (fun _ ↦ Iso.refl _)
-    (fun i M ↦ by erw [Iso.refl_hom, NatTrans.id_app, Category.id_comp, quotient_mapId_hom_app])
-    (fun f g M ↦ by
-      erw [Iso.refl_hom, NatTrans.id_app, Category.id_comp, quotient_mapComp_hom_app,
-        Iso.refl_hom, NatTrans.id_app, Iso.refl_hom, NatTrans.id_app, Functor.map_id,
-        Category.id_comp, Category.comp_id])
+  R.extension.strongTrans
 
 @[simp] theorem projection_app_toFunctor (i : LocallyDiscrete B) :
     (R.projection.app i).toFunctor = Q i := by rfl
