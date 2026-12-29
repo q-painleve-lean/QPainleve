@@ -91,8 +91,10 @@ theorem eq_zero_of_isIndexStable_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
     (hnef : LineBundleClass.IsNef k (fZ) (Additive.toMul (H a)))
     (heff : have := isIntegral_internalBlowupTower k b s c hΦ
             C ∈ (Y).effectiveClasses)
-    (href : 0 < r₀) (hlt : (deg) < r₀) :
+    (href : 0 ≤ r₀) (hlt : (deg) < r₀) :
     χ = 0 ∧ C = 0 ∧ Subsingleton W ∧ ∀ r j, Subsingleton ((A r).vertex j) := by
+  have hχ := index_nonpos_of_sum_mul_multiplicity_lt
+    k hΦ hc b s c A σ hs C δ a hy he hnef heff href hlt
   have hw : Subsingleton W := by
     by_contra! h
     have ht : LinearMap.ker g ≠ ⊤ :=
@@ -100,10 +102,9 @@ theorem eq_zero_of_isIndexStable_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
     have := Module.finite_of_finrank_pos (LinearMap.finrank_ker_pos_of_index_pos hpos)
     have hle := hst.index_le_index_gluingDifference_of_surjective hg ht hinv
       (p := fun r ↦ (A r).toTorus) hmap
-    exact (hpos.trans_le hle).not_ge (index_nonpos_of_sum_mul_multiplicity_lt
-      k hΦ hc b s c A σ hs C δ a hy he hnef heff href.le hlt)
+    exact (hpos.trans_le hle).not_ge hχ
   exact eq_zero_of_finite_of_effective k hΦ hc b s c A σ hs hf D₀ hedge hord hlabel
-    C δ a hy he hnef heff href
+    C δ hy he heff hχ
 
 open _root_.CategoryTheory.Limits _root_.AlgebraicGeometry.Scheme.Modules
 open _root_.TauCeti.AlgebraicGeometry.Scheme.Modules
@@ -117,13 +118,13 @@ the reference degree vanishes, including when its support is contracted
 by the nef class. -/
 theorem isZero_of_isIndexStable_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
     (hnef : LineBundleClass.IsNef k (fZ) (Additive.toMul (H a)))
-    (href : 0 < r₀) (hlt : (deg) < r₀) :
+    (href : 0 ≤ r₀) (hlt : (deg) < r₀) :
     let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
     have := (geom).2.1
     have := (geom).2.2.1
     have := (geom).2.2.2.1
     ∀ hM : genericPoint ↥(Y) ∉ M.stalkSupport,
-      lengthEulerChar k M = χ →
+      lengthEulerChar k M ≤ χ →
       (∀ ρ, ⟪D ρ, M.torsionClass hM + χ • δ⟫ = 0) →
       (∀ r j, ⟪E(σ ⟨r, j⟩), M.torsionClass hM + χ • δ⟫ = nₑ r j) →
       IsZero M := by
@@ -135,7 +136,7 @@ theorem isZero_of_isIndexStable_of_sum_mul_multiplicity_lt [Fintype Φ.Ray]
     k hΦ hc b s c A σ hs hf D₀ hedge hord hlabel (M.torsionClass hM) δ a hst hpos hg hinv hmap
     hy he hnef (M.torsionClass_mem_effectiveClasses hM) href hlt
   exact M.isZero_of_finite_stalkSupport_of_lengthEulerChar_nonpos k
-    ((M.torsionClass_eq_zero_iff_finite_stalkSupport hM k hd).mp hz) (hχ.trans hi).le
+    ((M.torsionClass_eq_zero_iff_finite_stalkSupport hM k hd).mp hz) (hχ.trans hi.le)
 
 variable {F : (internalBlowupTower k b s c).1.Modules} [F.IsQuasicoherent] [F.IsFiniteType]
 
@@ -165,7 +166,7 @@ theorem isZero_and_graphLineProperty_of_isIndexStable
       (∀ r j, ⟪E(τ ⟨r, j⟩), M.torsionClass hM - F.torsionClass hF + δ⟫ =
         -((G r).edge j).index) →
       lengthEulerChar k M - lengthEulerChar k F = 1 →
-      lengthEulerChar k M = χ →
+      lengthEulerChar k M ≤ χ →
       (∀ ρ, ⟪D ρ, M.torsionClass hM + χ • δ⟫ = 0) →
       (∀ r j, ⟪E(σ ⟨r, j⟩), M.torsionClass hM + χ • δ⟫ = nₑ r j) →
       IsZero F ∧ (π ≫ fZ).graphLineProperty (Core.mk M) := by
@@ -188,7 +189,7 @@ theorem isZero_and_graphLineProperty_of_isIndexStable
     have href := lt_of_le_of_lt (Finset.sum_nonneg fun r _ ↦ mul_nonneg (ha r).le
       (multiplicity_nonneg_and_eq_zero_iff A r (hf r)).1) hlt
     have hm := isZero_of_isIndexStable_of_sum_mul_multiplicity_lt k hΦ hc b s c A σ hs hf
-      D₀ hedge hord hlabel δ a hst hpos hg hinv hmap M hnef href hlt hM hχ hy he
+      D₀ hedge hord hlabel δ a hst hpos hg hinv hmap M hnef href.le hlt hM hχ hy he
     exact M.not_isZero_of_torsionClass_eq_of_lengthEulerChar_lt hM k hd hF hcl
       (sub_pos.mp (hdiff.symm ▸ zero_lt_one)) hm
   rw [F.torsionClass_eq_zero_of_isZero hF hz] at hcl

@@ -9,6 +9,7 @@ public import QPainleve.Algebra.Module.LocalizedModule.Away.Index
 public import QPainleve.Algebra.Module.LinearMap.Gluing
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
+public import TauCeti.Order.Filter.TendstoCofinite
 import TauCeti.Algebra.Module.LinearMap.Index
 import TauCeti.RingTheory.Finiteness.Finsupp
 
@@ -87,6 +88,28 @@ def toTorus : D.vertex 0 →ₗ[K] W :=
 noncomputable def multiplicity : ℤ := ∑ i, -(D.edge i).index
 
 theorem multiplicity_def : D.multiplicity = ∑ i, -(D.edge i).index := by rfl
+
+open Filter.TendstoCofinite in
+/-- Each marked fiber computes the multiplicity of its ray, even when
+the set of rays itself is infinite. -/
+theorem mapDomain_eq_multiplicity {ι : Type*} {n : ℕ}
+    (A : ι → LocalizedRay K R W) (s : Fin n → ι)
+    (σ : (Σ r, Fin (A r).length) ≃ Fin n) (hs : ∀ r j, s (σ ⟨r, j⟩) = r)
+    (d : Fin n → ℤ) (hd : ∀ r j, d (σ ⟨r, j⟩) = -((A r).edge j).index) :
+    mapDomain s d = fun r ↦ (A r).multiplicity := by
+  classical
+  funext r
+  rw [mapDomain_eq_sum_filter, multiplicity_def]
+  symm
+  refine Finset.sum_bij (fun j _ ↦ σ ⟨r, j⟩) (fun j _ ↦ by simp [hs]) ?_ ?_ ?_
+  · intro j _ k _ he
+    simpa using σ.injective he
+  · intro i hi
+    obtain ⟨⟨r', j⟩, rfl⟩ := σ.surjective i
+    have hr := (hs r' j).symm.trans (Finset.mem_filter.mp hi).2
+    subst r'
+    exact ⟨j, Finset.mem_univ _, rfl⟩
+  · exact fun j _ ↦ (hd r j).symm
 
 /-- Both cohomology groups of each edge cofiber are finite. -/
 def FiniteEdges : Prop :=

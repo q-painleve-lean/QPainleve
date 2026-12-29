@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.Geometry.Toric.Fan.Mutation.Boundary
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Pivot
 
-import QPainleve.Geometry.Toric.Fan.InternalBlowup
+import QPainleve.Geometry.Toric.Fan.InternalBlowup.Basic
 import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Ruling
 import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 import QPainleve.Geometry.Toric.BaseChange.Fan.Basic

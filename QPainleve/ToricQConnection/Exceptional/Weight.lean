@@ -5,11 +5,15 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.Picard.Boundary.Nef
-public import QPainleve.ToricQConnection.Exceptional.Marking
+public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Surface
+public import TauCeti.AlgebraicGeometry.CartierDivisor.Effective.LineBundleClass
+import QPainleve.AlgebraicGeometry.Chow.EffectiveClass
+import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
+import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
+public import QPainleve.ToricQConnection.Ray.Index
 public import QPainleve.ToricQConnection.Exceptional.Degree
 
-/-! # The weighted degree inequality for the ordinary and shifted sides -/
+/-! # Weighted degrees and the sign of the gluing index -/
 
 public noncomputable section
 
@@ -71,19 +75,6 @@ theorem sum_mul_multiplicity_eq_add_index_mul
     mapDomain_eq_multiplicity A s σ hs _ he]
   rfl
 
-/-- An effective class bounds the index from above, even if individual
-exceptional degrees have either sign. -/
-theorem index_mul_le_sum_mul_multiplicity
-    (hy : ∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0)
-    (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = nₑ r j)
-    (hnef : LineBundleClass.IsNef k (fZ) (Additive.toMul (H a)))
-    (heff : have := isIntegral_internalBlowupTower k b s c hΦ
-            C ∈ (Y).effectiveClasses) :
-    χ * r₀ ≤ (deg) := by
-  rw [sum_mul_multiplicity_eq_add_index_mul k hΦ hc b s c A σ hs C δ a hy he]
-  exact le_add_of_nonneg_left
-    (classIntersectionNumber_pullback_nonneg_of_isNef k hΦ hc b s c hnef heff)
-
 /-- Below the reference degree the gluing index of an effective class cannot
 be positive. -/
 theorem index_nonpos_of_sum_mul_multiplicity_lt
@@ -94,28 +85,14 @@ theorem index_nonpos_of_sum_mul_multiplicity_lt
             C ∈ (Y).effectiveClasses)
     (href : 0 ≤ r₀) (hlt : (deg) < r₀) :
     χ ≤ 0 := by
+  let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
+  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
+  obtain ⟨hp, hi, _, hu, hd⟩ := internalBlowupTower_surface k hΦ hc b s c
   refine shift_nonpos_of_dotProduct_lt_classIntersectionNumber_pullback
     k hΦ hc b s c C δ hy href
-    (classIntersectionNumber_pullback_nonneg_of_isNef k hΦ hc b s c hnef heff) ?_
+    (intersection_nonneg_of_mem_effectiveClasses k hd (hnef.pullback π) heff) ?_
   rw [mapDomain_eq_multiplicity A s σ hs _ he]
   exact hlt
-
-/-- An anti-effective class bounds the index in the opposite direction. -/
-theorem sum_mul_multiplicity_le_index_mul
-    (hy : ∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0)
-    (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = nₑ r j)
-    (hnef : LineBundleClass.IsNef k (fZ) (Additive.toMul (H a)))
-    (hneg : have := isIntegral_internalBlowupTower k b s c hΦ
-            (-C) ∈ (Y).effectiveClasses) :
-    (deg) ≤ χ * r₀ := by
-  have hn := classIntersectionNumber_pullback_nonneg_of_isNef k
-    hΦ hc b s c hnef (a := -C) hneg
-  rw [sum_mul_multiplicity_eq_add_index_mul k hΦ hc b s c A σ hs C δ a hy he]
-  apply add_le_of_nonpos_left
-  change 0 ≤ ⟪P(H a), -C⟫ at hn
-  rw [← internalBlowupIntersectionForm_apply k hΦ hc b s c, map_neg, neg_nonneg,
-    internalBlowupIntersectionForm_apply] at hn
-  exact hn
 
 /-- The weighted degree of the reference diagram can be read off from the
 reference class. Only ray sums, not the signs of individual indices, enter. -/

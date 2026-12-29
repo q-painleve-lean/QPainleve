@@ -8,7 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Fan.Subdivision.Basic
 
 public import Mathlib.Combinatorics.Quiver.Path.Vertices
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup
+public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Basic
 public import QPainleve.Geometry.Toric.Fan.Logarithmic.StarFactorization
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 

@@ -37,11 +37,9 @@ local notation "U" => WithBoundary.toTower (Sigma.snd model)
 local notation "hU" => isClosedPointTower_internalBlowupTower k b s c
 local notation "D" ρ:arg => strictRayBoundaryClass k hΦ d₂ U hU ρ
 local notation "E" j:arg => Additive.ofMul (BlowupTower.exceptionalClass U j)
-local notation "H" a:arg => Φ.rayChartDivisorToPicard k hΦ a
 local notation "π" => BlowupTower.toBase U
 
 local notation "Y" => Sigma.fst (internalBlowupTower k b s c)
-local notation "P" x:arg => Additive.ofMul (LineBundleClass.pullback π (Additive.toMul x))
 local notation "fZ" => ((Φ.finiteFanScheme k) ↘ Spec (CommRingCat.of k))
 local notation "B" => (@classIntersectionNumber k _ Y ⟨π ≫ fZ⟩)
 local notation "⟪" x ", " y "⟫" => B (Additive.toMul x) (Additive.toMul y)
@@ -119,28 +117,19 @@ theorem exceptionalDegrees_sign_of_finite [Module.Finite K W]
   rw [internalBlowupTower_eq_alongBoundary]
   exact fun _ ↦ hg
 
-variable (C δ : Additive (LineBundleClass (internalBlowupTower k b s c).1)) (a : Φ.Ray → ℤ)
+variable (C δ : Additive (LineBundleClass (internalBlowupTower k b s c).1))
 
-local notation "r₀" => ⟪P(H a), δ⟫
-local notation "deg" => ∑ ρ, a ρ * LocalizedRay.multiplicity (A ρ)
-
-/-- A finite torus forces vanishing on the effective side. The positivity
-assumption concerns only the reference degree. No positivity of the individual
-weights or infinite-order condition on a twist is needed. -/
+/-- A finite torus with nonpositive gluing index forces vanishing on
+the effective side. No choice of weights is required. -/
 theorem eq_zero_of_finite_of_effective [Module.Finite K W]
     (hy : ∀ ρ, ⟪D ρ, C + χ • δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χ • δ⟫ = nₑ r j)
-    (hnef : LineBundleClass.IsNef k (fZ) (Additive.toMul (H a)))
     (heff : have := isIntegral_internalBlowupTower k b s c hΦ
             C ∈ (Y).effectiveClasses)
-    (href : 0 < r₀) :
+    (hnonpos : χ ≤ 0) :
     χ = 0 ∧ C = 0 ∧ Subsingleton W ∧ ∀ r j, Subsingleton ((A r).vertex j) := by
-  let := Fintype.ofFinite Φ.Ray
-  have hr : (deg) = 0 := by
-    simp [(forall_multiplicity_eq_zero_iff_finite A hf).mpr inferInstance]
   have hχ : χ = 0 := by
-    refine le_antisymm (index_nonpos_of_sum_mul_multiplicity_lt k hΦ hc b s c A σ hs
-      C δ a hy he hnef heff href.le (hr ▸ href)) ?_
+    refine le_antisymm hnonpos ?_
     rw [LinearMap.index_of_surjective (LinearMap.surjective_gluingDifference
       (fun r ↦ (A r).toTorus) (fun r ↦ (A r).surjective_toTorus_of_finite))]
     exact Int.natCast_nonneg _

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup
+public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Basic
 public import QPainleve.Geometry.Toric.Fan.Mutation.Evaluation
 public import QPainleve.Geometry.Toric.Fan.Mutation.OrderedBlowup
 public import QPainleve.Geometry.Toric.Fan.Picard.Mutation.Basic

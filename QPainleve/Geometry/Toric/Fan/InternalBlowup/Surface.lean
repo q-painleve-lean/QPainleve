@@ -5,20 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup
-public import TauCeti.AlgebraicGeometry.CartierDivisor.Effective.LineBundleClass
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
-import QPainleve.AlgebraicGeometry.Chow.EffectiveClass
+public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Basic
+import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import QPainleve.Geometry.Toric.Fan.Subdivision.Projective
-import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
 
-/-! # Nef classes on internal blowups of complete regular toric surfaces -/
+/-! # Surface properties of internal blowups of complete regular fans -/
 
 public section
 
 open AlgebraicGeometry CategoryTheory
 open QPainleve TauCeti.AlgebraicGeometry.BlowupTower TauCeti.AlgebraicGeometry
-open TauCeti.AlgebraicGeometry.Chow
 
 namespace TauCeti.Toric.Fan
 
@@ -56,18 +52,5 @@ theorem internalBlowupTower_surface :
   exact ⟨hp, hi, isNoetherian_of_finiteType (Y ↘ Spec (.of k)),
     (π ≫ fZ).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two,
     topologicalKrullDim_eq_of_smoothOfRelativeDimension (π ≫ fZ) (n := 2)⟩
-
-/-- A nef class on the toric base pulls back to a class meeting every effective class
-on the internal blowup nonnegatively. -/
-theorem classIntersectionNumber_pullback_nonneg_of_isNef
-    {H : LineBundleClass (Φ.finiteFanScheme k)} (hH : LineBundleClass.IsNef k fZ H)
-    {a : Additive (LineBundleClass Y)} (ha :
-      have := isIntegral_internalBlowupTower k b s c hΦ
-      a ∈ (Y).effectiveClasses) :
-    0 ≤ @classIntersectionNumber k _ Y ⟨π ≫ fZ⟩ (LineBundleClass.pullback π H) a.toMul := by
-  let : (Y).Over (Spec (.of k)) := ⟨π ≫ fZ⟩
-  have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
-  obtain ⟨hp, hi, _, hu, hd⟩ := internalBlowupTower_surface k hΦ hc b s c
-  exact intersection_nonneg_of_mem_effectiveClasses k hd (hH.pullback π) ha
 
 end TauCeti.Toric.Fan

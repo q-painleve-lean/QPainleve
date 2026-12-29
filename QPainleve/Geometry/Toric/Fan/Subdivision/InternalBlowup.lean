@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup
+public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange

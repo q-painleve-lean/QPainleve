@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Exceptional.Weight
-public import QPainleve.LinearAlgebra.Quotient.Diagonal.Surjection
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Gluing
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
 public import QPainleve.ToricQConnection.Ray.Additivity
 
 /-! # Index stability from the degrees of invariant subspaces -/
