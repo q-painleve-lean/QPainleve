@@ -33,7 +33,7 @@ variable {X : Scheme.{u}} {k : Type u} [Field k] [X.Over (Spec (.of k))]
     {p : X} [IsRegularLocalRing (X.presheaf.stalk p)]
     {N : InvertibleSheaf X} {I : X.IdealSheafData} {d : ℕ}
     (hN : HasNonnegativeTreeDegree k N I d) (D : InvertibleSheaf X)
-    (h₀ : Function.Bijective (baseRingToGlobalSections k X))
+    (h₀ : Function.Surjective (baseRingToGlobalSections k X))
     (hH : ∀ i : ℕ, Subsingleton (Cohomology (𝟙_ X.Modules) (i + 1)))
 
 local notation "tree(" D ", " N ", " I ")" =>
@@ -75,15 +75,15 @@ theorem nonempty_iso_factor_of_coevaluation :
   exact T.nonempty_iso_biproduct_shift_of_dual hE i ht h ho hEnd hQ h₁ hv hf hm
 
 /-- Any additive coefficient functor taking the shifted generator to
-a line in degree zero gives a rank `d + 1` bundle in degree zero.
+a line gives a rank `d + 1` bundle in the same degree.
 This conclusion also works over a general coefficient ring. -/
 theorem singleDegreeProperty_factor_of_coevaluation
     {S : Type z} [CommRing S] [HasDerivedCategory.{w} (ModuleCat.{z} S)]
     (G : DerivedCategory X.Modules ⥤ DerivedCategory (ModuleCat.{z} S)) [G.Additive]
-    (hG : singleDegreeProperty S 0 1 (G.obj ((E i)⟦(1 : ℤ)⟧))) :
-    singleDegreeProperty S 0 (d + 1) (G.obj (T.obj i)) := by
+    {j : ℤ} (hG : singleDegreeProperty S j 1 (G.obj ((E i)⟦(1 : ℤ)⟧))) :
+    singleDegreeProperty S j (d + 1) (G.obj (T.obj i)) := by
   obtain ⟨e⟩ := hN.nonempty_iso_factor_of_coevaluation
     D h₀ hH hd hr hI hT hA hY T hE i ht h ho hEnd hQ h₁
-  exact singleDegreeProperty.of_iso_biproduct G e hG
+  simpa using singleDegreeProperty.of_iso_biproduct G e (r := fun _ ↦ 1) (fun _ ↦ hG)
 
 end AlgebraicGeometry.Scheme.IdealSheafData.HasNonnegativeTreeDegree

@@ -40,15 +40,14 @@ theorem biproduct {X : ι → DerivedCategory (ModuleCat.{u} R)} {r : ι → ℕ
   rw [Module.rankAtStalk_pi, finsum_eq_sum_of_fintype]
   exact Finset.sum_congr rfl fun i _ ↦ (hm i).2 p
 
-/-- An additive realization sending one copy of the generator to a
-line sends a sum of `r` copies to a rank `r` complex in the same degree. -/
+/-- An additive realization sends a finite direct sum to a complex of the
+same degree with the sum of the individual ranks. -/
 theorem of_iso_biproduct {C : Type*} [Category* C] [Preadditive C]
-    {E X : C} {r : ℕ} [HasBiproduct (fun _ : Fin r ↦ E)]
+    {E : ι → C} {X : C} {r : ι → ℕ} [HasBiproduct E]
     (S : C ⥤ DerivedCategory (ModuleCat.{u} R)) [S.Additive]
-    (e : X ≅ ⨁ fun _ : Fin r ↦ E) (h : singleDegreeProperty R j 1 (S.obj E)) :
-    singleDegreeProperty R j r (S.obj X) := by
-  let t := S.mapIso e ≪≫ S.mapBiproduct _
-  apply (singleDegreeProperty R j r).prop_of_iso t.symm
-  simpa [Function.comp_def] using biproduct (fun _ : Fin r ↦ h)
+    (e : X ≅ ⨁ E) (h : ∀ i, singleDegreeProperty R j (r i) (S.obj (E i))) :
+    singleDegreeProperty R j (∑ i, r i) (S.obj X) :=
+  (singleDegreeProperty R j _).prop_of_iso (S.mapIso e ≪≫ S.mapBiproduct E).symm
+    (biproduct (X := S.obj ∘ E) h)
 
 end DerivedCategory.singleDegreeProperty

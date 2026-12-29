@@ -26,7 +26,7 @@ variable {X : Scheme.{u}} {k : Type u} [Field k] [X.Over (Spec (.of k))]
     {p : X} [IsRegularLocalRing (X.presheaf.stalk p)]
     {N : InvertibleSheaf X} {I : X.IdealSheafData} {d : ℕ}
     (hN : HasNonnegativeTreeDegree k N I d) (D : InvertibleSheaf X)
-    (h₀ : Function.Bijective (baseRingToGlobalSections k X))
+    (h₀ : Function.Surjective (baseRingToGlobalSections k X))
     (hH : ∀ i : ℕ, Subsingleton (Cohomology (𝟙_ X.Modules) (i + 1)))
 
 local notation "R" => (X.presheaf.stalk p)
@@ -52,7 +52,8 @@ theorem finite_and_finrank_hom_shift_one_and_subsingleton_of_coevaluation
     Module.finrank k (A ⟶ (Q)⟦(1 : ℤ)⟧) = d + 1 ∧
     ∀ j : ℤ, j ≠ 1 → Subsingleton (A ⟶ (Q)⟦j⟧) := by
   obtain ⟨i, f, ht, hf⟩ :=
-    exists_distinguished_skyscraperResidueField_of_leftOrthogonal D h₀ hH hd hr hT hA hY
+    exists_distinguished_skyscraperResidueField_of_leftOrthogonal D h₀ hH
+      (n := 2) (m := 1) (by simpa using hd) (by decide) hr hT hA hY
   exact hN.finite_and_finrank_hom_shift_one_and_subsingleton_of_distTriang_of_ne_zero
     D hd hr hI ht hf
 

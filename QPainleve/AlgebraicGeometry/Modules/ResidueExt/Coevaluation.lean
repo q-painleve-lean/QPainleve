@@ -31,7 +31,7 @@ variable {X : Scheme.{u}} {k : Type u} [Field k] [X.Over (Spec (.of k))]
     [IsLocallyNoetherian X] [HasDerivedCategory.{v} X.Modules]
     {p : X} [IsRegularLocalRing (X.presheaf.stalk p)]
     (D : InvertibleSheaf X)
-    (h₀ : Function.Bijective (baseRingToGlobalSections k X))
+    (h₀ : Function.Surjective (baseRingToGlobalSections k X))
     (hH : ∀ i : ℕ, Subsingleton (Cohomology (𝟙_ X.Modules) (i + 1)))
 
 local notation "R" => (X.presheaf.stalk p)
@@ -52,24 +52,23 @@ theorem exists_coevaluation_skyscraperResidueField
   obtain ⟨-, hdim, hv⟩ :=
     finite_and_finrank_eq_one_and_subsingleton_hom_shift_of_invertible hd hr D
   exact exists_coevaluation_to_shift (subsingleton_hom_singleFunctor_shift D hH)
-    (bijective_algebraMap_end_singleFunctor D h₀).surjective hv hdim
+    (surjective_algebraMap_end_singleFunctor D h₀) hv hdim
 
-/-- On a surface, an arbitrary coevaluation of a point rotates back to
-a triangle with first term the line shifted by one. The arrow into
-the point stays fixed and the boundary is nonzero. -/
+/-- Rotating a point coevaluation back shifts the line by one less than
+the local dimension, preserving the arrow into the point and a nonzero boundary. -/
 theorem exists_distinguished_skyscraperResidueField_of_leftOrthogonal
-    (hd : ringKrullDim R = 2) (hr : (X ↘ Spec (.of k)).residueDegree p = 1)
+    {n : ℕ} {m : ℤ} (hd : ringKrullDim R = n) (hm : m + 1 = n)
+    (hr : (X ↘ Spec (.of k)).residueDegree p = 1)
     {A Y : C} {π : A ⟶ P} {δ : P ⟶ Y} {w : Y ⟶ A⟦(1 : ℤ)⟧}
     (hT : Triangle.mk π δ w ∈ distTriang _)
     (hA : (L).leftOrthogonal A) (hY : (L) Y) :
-    ∃ (i : (B)⟦(1 : ℤ)⟧ ⟶ A) (f : P ⟶ (B)⟦(1 : ℤ)⟧⟦(1 : ℤ)⟧),
+    ∃ (i : (B)⟦m⟧ ⟶ A) (f : P ⟶ (B)⟦m⟧⟦(1 : ℤ)⟧),
       Triangle.mk i π f ∈ distTriang _ ∧ f ≠ 0 := by
   obtain ⟨-, hdim, hv⟩ :=
-    finite_and_finrank_eq_one_and_subsingleton_hom_shift_of_invertible (n := 2)
-      (by simpa using hd) hr D
+    finite_and_finrank_eq_one_and_subsingleton_hom_shift_of_invertible hd hr D
   exact exists_distinguished_mk_of_leftOrthogonal_of_finrank_eq_one
     (subsingleton_hom_singleFunctor_shift D hH)
-    (bijective_algebraMap_end_singleFunctor D h₀).surjective hT hA hY hv hdim
-    ((shiftFunctorAdd' _ (1 : ℤ) 1 2 (by decide)).app B)
+    (surjective_algebraMap_end_singleFunctor D h₀) hT hA hY hv hdim
+    ((shiftFunctorAdd' _ m 1 n hm).app B)
 
 end AlgebraicGeometry.Scheme.Modules

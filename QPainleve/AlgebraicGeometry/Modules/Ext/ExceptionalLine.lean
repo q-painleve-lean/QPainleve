@@ -27,19 +27,37 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] (D : InvertibleShea
 local notation "F" => (singleFunctor X.Modules (0 : ℤ))
 local notation "E" => (Functor.obj F D.obj)
 
+private theorem algebraMap_end_singleFunctor_eq_comp (k : Type u) [CommRing k]
+    [X.Over (Spec (.of k))] :
+    ⇑(algebraMap k (End E)) =
+      (Functor.FullyFaithful.ofFullyFaithful F).algEquivEnd k D.obj ∘
+        globalSectionsAction D.obj ∘ baseRingToGlobalSections k X := by
+  let e := (Functor.FullyFaithful.ofFullyFaithful F).algEquivEnd k D.obj
+  funext r
+  change algebraMap k (End E) r = e _
+  rw [← e.commutes]
+  apply congrArg e
+  apply End.ext
+  rw [End.algebraMap_asHom, smul_eq_comp_globalSectionsSmul, Category.id_comp,
+    Function.comp_apply, globalSectionsAction_apply]
+
+/-- Constant global functions suffice for every derived endomorphism
+of a line bundle to be scalar. -/
+theorem surjective_algebraMap_end_singleFunctor {k : Type u} [CommRing k]
+    [X.Over (Spec (.of k))] (h : Function.Surjective (baseRingToGlobalSections k X)) :
+    Function.Surjective (algebraMap k (End E)) := by
+  rw [algebraMap_end_singleFunctor_eq_comp]
+  exact ((Functor.FullyFaithful.ofFullyFaithful F).algEquivEnd k D.obj).surjective.comp
+    ((globalSectionsAction_bijective D.obj).surjective.comp h)
+
 /-- If every global function is a unique constant, every derived endomorphism of a
 line bundle is multiplication by a unique scalar. -/
 theorem bijective_algebraMap_end_singleFunctor {k : Type u} [CommRing k]
     [X.Over (Spec (.of k))] (h : Function.Bijective (baseRingToGlobalSections k X)) :
     Function.Bijective (algebraMap k (End E)) := by
-  let e := (Functor.FullyFaithful.ofFullyFaithful F).algEquivEnd k D.obj
-  convert e.bijective.comp ((globalSectionsAction_bijective D.obj).comp h) using 1
-  funext r
-  rw [Function.comp_apply, Function.comp_apply, ← e.commutes]
-  apply congrArg e
-  apply End.ext
-  rw [End.algebraMap_asHom, smul_eq_comp_globalSectionsSmul, Category.id_comp,
-    globalSectionsAction_apply]
+  rw [algebraMap_end_singleFunctor_eq_comp]
+  exact ((Functor.FullyFaithful.ofFullyFaithful F).algEquivEnd k D.obj).bijective.comp
+    ((globalSectionsAction_bijective D.obj).comp h)
 
 /-- Vanishing of positive structure sheaf cohomology makes a line bundle orthogonal
 to all its nonzero shifts. -/

@@ -62,6 +62,27 @@ theorem isLocal_triangEnvelope_biproduct_lift_basis
   dsimp only [Triangle.mk_obj₃, Triangle.mk_obj₂]
   exact Function.bijective_of_subsingleton' _
 
+/-- Inside the thick envelope the universal arrow associated to any finite
+basis is an isomorphism. -/
+theorem isIso_biproduct_lift_basis
+    {R : Type*} [CommSemiring R] [Linear R C] [(shiftFunctor C d).Linear R]
+    {ι : Type*} [Finite ι] (hEnd : Function.Surjective (algebraMap R (End E)))
+    (hX : (singleton E).triangEnvelope X)
+    (hx : ∀ n : ℤ, n ≠ d → Subsingleton (X ⟶ E⟦n⟧))
+    (b : Module.Basis ι R (X ⟶ E⟦d⟧)) :
+    IsIso (biproduct.lift (fun i ↦ b i) : X ⟶ ⨁ fun _ : ι ↦ E⟦d⟧) := by
+  have hb := isLocal_triangEnvelope_biproduct_lift_basis ho hEnd hx b
+  let P := singleton E
+  have : (P.triangEnvelopeIter 0).IsClosedUnderFiniteProducts := by
+    rw [triangEnvelopeIter_zero]
+    exact IsClosedUnderFiniteProducts.mk'
+  have hE := (P.triangEnvelopeIter 0).le_shift d E
+    (P.le_triangEnvelopeIter 0 E (by simp [P]))
+  have hY : (singleton E).triangEnvelope (⨁ fun _ : ι ↦ E⟦d⟧) :=
+    P.triangEnvelopeIter_le_triangEnvelope 0 _
+      ((P.triangEnvelopeIter 0).prop_of_isLimit_fan (biproduct.isLimit _) (fun _ ↦ hE))
+  exact ((singleton E).triangEnvelope.isLocal_iff_isIso _ hX hY).mp hb
+
 /-- Inside the thick envelope, a finite-dimensional Hom space in a single
 degree determines the object as a sum of shifts, including the empty sum. -/
 theorem nonempty_iso_biproduct_shift_of_finrank_eq
@@ -72,17 +93,7 @@ theorem nonempty_iso_biproduct_shift_of_finrank_eq
     (hf : Module.Finite k (X ⟶ E⟦d⟧)) (hr : Module.finrank k (X ⟶ E⟦d⟧) = r) :
     Nonempty (X ≅ ⨁ fun _ : Fin r ↦ E⟦d⟧) := by
   let b := Module.finBasisOfFinrankEq k (X ⟶ E⟦d⟧) hr
-  have hb := isLocal_triangEnvelope_biproduct_lift_basis ho hEnd hx b
-  let P := singleton E
-  have : (P.triangEnvelopeIter 0).IsClosedUnderFiniteProducts := by
-    rw [triangEnvelopeIter_zero]
-    exact IsClosedUnderFiniteProducts.mk'
-  have hE := (P.triangEnvelopeIter 0).le_shift d E
-    (P.le_triangEnvelopeIter 0 E (by simp [P]))
-  have hY : (singleton E).triangEnvelope (⨁ fun _ : Fin r ↦ E⟦d⟧) :=
-    P.triangEnvelopeIter_le_triangEnvelope 0 _
-      ((P.triangEnvelopeIter 0).prop_of_isLimit_fan (biproduct.isLimit _) (fun _ ↦ hE))
-  have := ((singleton E).triangEnvelope.isLocal_iff_isIso _ hX hY).mp hb
+  have := isIso_biproduct_lift_basis ho hEnd hX hx b
   exact ⟨asIso (biproduct.lift (fun i ↦ b i))⟩
 
 end ObjectProperty

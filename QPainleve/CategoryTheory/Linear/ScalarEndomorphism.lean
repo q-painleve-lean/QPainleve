@@ -62,6 +62,26 @@ theorem Linear.bijective_precomp_iff_ne_zero_of_finrank_eq_one
 
 open Opposite
 
+/-- The dual Hom-line criterion for postcomposition, with any source
+isomorphic to the object with scalar endomorphisms. -/
+theorem Linear.bijective_postcomp_iff_ne_zero_of_finrank_eq_one
+    {k : Type*} [Field k] [Linear k C] {X Y E : C} (e : Y ≅ E)
+    (h : Function.Surjective (algebraMap k (End E)))
+    (hr : Module.finrank k (E ⟶ X) = 1) (f : Y ⟶ X) :
+    Function.Bijective (fun g : E ⟶ Y ↦ g ≫ f) ↔ f ≠ 0 := by
+  have he : Function.Surjective (algebraMap k (End (op E))) := by
+    intro a
+    obtain ⟨r, hr⟩ := End.exists_smul_id_eq_of_surjective h a.asHom.unop
+    refine ⟨r, End.ext ?_⟩
+    rw [End.algebraMap_asHom]
+    exact Quiver.Hom.unop_inj hr
+  let u : (op X ⟶ op E) ≃ₗ[k] (E ⟶ X) :=
+    { opEquiv _ _ with map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+  rw [← Function.Bijective.of_comp_iff _ (opEquiv (op Y) (op E)).bijective,
+    ← Function.Bijective.of_comp_iff' u.symm.bijective]
+  exact (Linear.bijective_precomp_iff_ne_zero_of_finrank_eq_one e.symm.op
+    he (u.finrank_eq.trans hr) f.op).trans (not_congr Quiver.Hom.op_inj.eq_iff)
+
 variable [HasShift C ℤ] {E F : C} {f : E ⟶ F}
 
 /-- A nonzero map from an object with scalar endomorphisms generates a one-dimensional
@@ -74,18 +94,8 @@ theorem Linear.bijective_postcomp_shift_of_finrank_eq_one {k : Type*} [Field k] 
     Function.Bijective (fun g : E ⟶ E⟦n⟧ ↦ g ≫ f⟦n⟧') := by
   by_cases hn : n = 0
   · subst n
-    have hb : Function.Bijective (fun g : E ⟶ E ↦ g ≫ f) := by
-      have he : Function.Surjective (algebraMap k (End (op E))) := by
-        intro a
-        obtain ⟨r, hr⟩ := End.exists_smul_id_eq_of_surjective hEnd a.asHom.unop
-        refine ⟨r, End.ext ?_⟩
-        rw [End.algebraMap_asHom]
-        exact Quiver.Hom.unop_inj hr
-      let u : (op F ⟶ op E) ≃ₗ[k] (E ⟶ F) :=
-        { opEquiv _ _ with map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-      have h := (Linear.bijective_precomp_iff_ne_zero_of_finrank_eq_one (Iso.refl (op E))
-        he (u.finrank_eq.trans hr) f.op).mpr (fun h ↦ hf (Quiver.Hom.op_inj h))
-      exact u.bijective.comp (h.comp (opEquiv (op E) (op E)).symm.bijective)
+    have hb := (Linear.bijective_postcomp_iff_ne_zero_of_finrank_eq_one
+      (Iso.refl E) hEnd hr f).mpr hf
     let e := shiftFunctorZero C ℤ
     rw [← Function.Bijective.of_comp_iff' ((e.app F).homToEquiv (Z := E)).bijective,
       ← Function.Bijective.of_comp_iff _ ((e.app E).symm.homToEquiv (Z := E)).bijective]

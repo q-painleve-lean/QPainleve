@@ -8,7 +8,6 @@ module
 public import QPainleve.CategoryTheory.Triangulated.Filtration.Factors
 public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Postcomposition
 public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Generator
-import Mathlib.CategoryTheory.ObjectProperty.OrthogonalLimits
 
 /-! # Isolating a filtered coefficient by a dual object -/
 
@@ -31,16 +30,6 @@ variable (T : M.DistinguishedFactors)
     (h₀ : ∀ d : ℤ, Subsingleton (M.left ⟶ F⟦d⟧))
     (h : ∀ j, j ≠ i → ∀ d : ℤ, Subsingleton (E j ⟶ F⟦d⟧))
 
-include hE h in
-/-- All other factors are invisible to the test object when the
-corresponding generators are. -/
-theorem leftOrthogonal_obj_of_ne {j : Fin n} (hj : j ≠ i) :
-    (singleton F).triangEnvelope.leftOrthogonal (T.obj j) := by
-  have he : (singleton (E j)).triangEnvelope ≤ (singleton F).triangEnvelope.leftOrthogonal := by
-    rw [triangEnvelope_le_iff, singleton_le_iff]
-    exact leftOrthogonal_of_subsingleton (h j hj)
-  exact he _ (hE j)
-
 variable (R : Type*) [Semiring R] [Linear R C] {f : E i ⟶ F}
     (hf : ∀ d : ℤ, Function.Bijective (fun g : E i ⟶ (E i)⟦d⟧ ↦ g ≫ f⟦d⟧'))
 
@@ -50,7 +39,7 @@ def dualHomLinearEquiv (d : ℤ) :
     (T.obj i ⟶ (E i)⟦d⟧) ≃ₗ[R] (M.right ⟶ F⟦d⟧) :=
   (postcompShiftLinearEquivOfTriangEnvelope R hf (hE i) d).trans
     (T.homLinearEquiv i (leftOrthogonal_of_subsingleton h₀)
-      (fun _ hj ↦ T.leftOrthogonal_obj_of_ne hE i h hj) R
+      (fun j hj ↦ triangEnvelope_le_leftOrthogonal_of_subsingleton (h j hj) _ (hE j)) R
       ((singleton F).triangEnvelope.le_shift d _ ((singleton F).le_triangEnvelope _ (by simp))))
 
 @[reassoc (attr := simp)]

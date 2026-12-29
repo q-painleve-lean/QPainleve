@@ -57,6 +57,13 @@ theorem ObjectProperty.leftOrthogonal_of_subsingleton {X F : C}
   rw [leftOrthogonal_triangEnvelope, leftOrthogonal_shiftClosure_singleton_iff]
   exact fun d a ↦ (hv d).elim a 0
 
+/-- Orthogonality in every degree extends to both thick envelopes. -/
+theorem ObjectProperty.triangEnvelope_le_leftOrthogonal_of_subsingleton {E F : C}
+    (hv : ∀ d : ℤ, Subsingleton (E ⟶ F⟦d⟧)) :
+    (singleton E).triangEnvelope ≤ (singleton F).triangEnvelope.leftOrthogonal := by
+  rw [triangEnvelope_le_iff, singleton_le_iff]
+  exact leftOrthogonal_of_subsingleton hv
+
 /-- Test the coevaluation map of a distinguished triangle just on the shifts of E. -/
 theorem ObjectProperty.leftOrthogonal_obj₁_iff_bijective_precomp {T : Triangle C}
     (hT : T ∈ distTriang _) (E : C) :

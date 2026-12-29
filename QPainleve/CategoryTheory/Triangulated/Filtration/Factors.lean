@@ -68,35 +68,35 @@ theorem isLocal_map_to_last (j : Fin (n + 1))
       (T.distinguished i)).mp (h i le_rfl)) (ih fun j hj ↦ h j (i.castSucc_le_succ.trans hj))
 
 variable (i : Fin n) (h₀ : P.leftOrthogonal M.left)
-    (h : ∀ j, j ≠ i → P.leftOrthogonal (T.obj j))
 
-include h₀ h in
+include h₀ in
 /-- At the selected step, the projection to the factor induces a
 bijection on maps to the test class. -/
-theorem isLocal_π : P.isLocal (T.π i) :=
+theorem isLocal_π (h : ∀ j, j < i → P.leftOrthogonal (T.obj j)) : P.isLocal (T.π i) :=
   (P.leftOrthogonal_obj₁_iff_isLocal (T.distinguished i)).mp
-    (T.prop_obj h₀ _ (fun j hj ↦ h j (by rintro rfl; exact Fin.castSucc_lt_succ.not_ge hj)))
+    (T.prop_obj h₀ _ (fun j hj ↦ h j (Fin.succ_le_castSucc_iff.mp hj)))
 
-include h in
 /-- Restriction to the selected step is a bijection on maps to the test class. -/
-theorem isLocal_succ_to_last :
+theorem isLocal_succ_to_last (h : ∀ j, i < j → P.leftOrthogonal (T.obj j)) :
     P.isLocal (M.map (homOfLE (Fin.le_last i.succ))) :=
-  T.isLocal_map_to_last _ (fun j hj ↦ h j (by rintro rfl; exact Fin.castSucc_lt_succ.not_ge hj))
+  T.isLocal_map_to_last _ (fun j hj ↦ h j (Fin.succ_le_castSucc_iff.mp hj))
 
-variable (R : Type*) [Semiring R] [Linear R C] {F : C} (hF : P F)
+variable (h : ∀ j, j ≠ i → P.leftOrthogonal (T.obj j))
+    (R : Type*) [Semiring R] [Linear R C] {F : C} (hF : P F)
 
 /-- Identify maps out of the selected factor with maps out of the final object,
 using restriction along the filtration and the projection to the factor. -/
 def homLinearEquiv : (T.obj i ⟶ F) ≃ₗ[R] (M.right ⟶ F) :=
-  (LinearEquiv.ofBijective (Linear.leftComp R F (T.π i)) (T.isLocal_π i h₀ h F hF)).trans
+  (LinearEquiv.ofBijective (Linear.leftComp R F (T.π i))
+    (T.isLocal_π i h₀ (fun j hj ↦ h j hj.ne) F hF)).trans
     (LinearEquiv.ofBijective (Linear.leftComp R F (M.map (homOfLE (Fin.le_last i.succ))))
-      (T.isLocal_succ_to_last i h F hF)).symm
+      (T.isLocal_succ_to_last i (fun j hj ↦ h j hj.ne') F hF)).symm
 
 @[reassoc (attr := simp)]
 theorem comp_homLinearEquiv (f : T.obj i ⟶ F) :
     M.map (homOfLE (Fin.le_last i.succ)) ≫ T.homLinearEquiv i h₀ h R hF f = T.π i ≫ f :=
   (LinearEquiv.ofBijective (Linear.leftComp R F (M.map (homOfLE (Fin.le_last i.succ))))
-    (T.isLocal_succ_to_last i h F hF)).apply_symm_apply _
+    (T.isLocal_succ_to_last i (fun j hj ↦ h j hj.ne') F hF)).apply_symm_apply _
 
 end DistinguishedFactors
 
