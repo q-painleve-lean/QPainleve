@@ -119,29 +119,30 @@ local notation "R" => Φ.rayChartDivisorToPicard k hΦ
 
 /-- A class of positive degree on every invariant curve has, for each consecutive
 pair of rays, a boundary representative vanishing on that pair and strictly positive
-on all other rays. The hypotheses do not require a choice of ample line bundle. -/
-theorem exists_rayChartDivisor_pos_off_pair
+on all other rays. The rays can be supplied in either order. -/
+theorem exists_rayChartDivisor_pos_off_pair (hdim : finrank ℤ N = 2)
     (L : LineBundleClass X)
     (hL : letI := hc.nonempty_cones
           letI := hΦ.uniqueFactorizationMonoid_stalk k
           ∀ ρ, 0 < classIntersectionNumber k X
             (LineBundleClass.primeDivisorClass (Φ.rayGenericPoint k ρ)) L)
-    {ρ τ : Φ.Ray}
-    (hpair : b.detDualEquiv ρ.primitiveGenerator τ.primitiveGenerator = 1 ∧
-      ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) :
+    {ρ τ : Φ.Ray} (hne : ρ ≠ τ) (hcone : ∃ σ : Φ.cones, ρ.toCone ≤ σ ∧ τ.toCone ≤ σ) :
     letI := hc.nonempty_cones
     ∃ a : Φ.Ray → ℤ, R a = Additive.ofMul L ∧ ∀ r, 0 ≤ a r ∧
       (a r = 0 ↔ r = ρ ∨ r = τ) := by
   classical
+  obtain ⟨σ, hρ, hτ⟩ := hcone
+  obtain ⟨b, hb, hb'⟩ := exists_basis_of_ray_ne_of_le
+    ((isRegular_iff.mp hΦ) _ σ.property) hdim hne hρ hτ
   have : Nonempty Φ.Ray := ⟨ρ⟩
   have : NeZero (Nat.card Φ.Ray) := ⟨Nat.card_pos.ne'⟩
   obtain ⟨e, he₀, he⟩ := (existsUnique_cyclicRayNumbering b hΦ hc ρ).exists
   have he₁ : e (0 + 1) = τ := by
-    apply (exists_unique_ray_neighbor_on_each_side b hΦ hc ρ).1.unique _ hpair
-    simpa only [he₀] using he 0
+    refine (exists_unique_ray_neighbor_on_each_side b hΦ hc ρ).1.unique ?_ ⟨?_, σ, hρ, hτ⟩
+    · simpa only [he₀] using he 0
+    · rw [← hb, ← hb', b.detDualEquiv_apply_basis_zero_one]
   have := hc.nonempty_cones
   have := Φ.isProjectiveOver_finiteFanScheme_of_isComplete k hΦ hc b
-  have hdim : finrank ℤ N = 2 := by simpa using finrank_eq_card_basis b
   have : SmoothOfRelativeDimension 2 (X ↘ Spec (.of k)) := by
     rw [← hdim]
     exact hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
@@ -184,7 +185,9 @@ theorem exists_pos_rayChartDivisor_pow_of_intersection_pos
     ∃ a : Φ.Ray → ℤ, (∀ ρ, 0 < a ρ) ∧ (R a).toMul = L ^ d := by
   have := hc.nonempty_cones
   obtain ⟨n, hn, e, he⟩ := exists_cyclicRayNumbering b hΦ hc
-  choose a ha hzero using fun j ↦ exists_rayChartDivisor_pos_off_pair k hΦ hc b L hL (he j)
+  have hne (j : ZMod n) := Ray.ne_of_detDualEquiv_ne_zero b ((he j).1.trans_ne one_ne_zero)
+  choose a ha hzero using fun j ↦ exists_rayChartDivisor_pos_off_pair k hΦ hc
+    (by simpa using finrank_eq_card_basis b) L hL (hne j) (he j).2
   induction d, hd using Nat.le_induction with
   | base =>
     let j : ZMod n := 0
@@ -194,7 +197,6 @@ theorem exists_pos_rayChartDivisor_pow_of_intersection_pos
       obtain ⟨h₁, e₁⟩ := hzero (j + 1) r
       obtain ⟨h₂, e₂⟩ := hzero (j + 1 + 1) r
       by_contra! h
-      have hne (t : ZMod n) := Ray.ne_of_detDualEquiv_ne_zero b ((he t).1.trans_ne one_ne_zero)
       rcases e₀.mp (by omega) with rfl | rfl
       · exact (e₁.mp (by omega)).elim (hne j)
           (b.ray_neighbors_ne_of_det (he j).1 (he (j + 1)).1)
