@@ -14,6 +14,7 @@ import QPainleve.AlgebraicGeometry.Modules.Subobject.PullbackComparison
 public noncomputable section
 
 open CategoryTheory MonoidalCategory
+open CategoryTheory.Limits (imageSubobject_mono)
 open scoped CategoryTheory.Obj
 open CategoryTheory.Mod (Labelled)
 open CategoryTheory.Functor.LaxMonoidal
@@ -49,28 +50,35 @@ theorem mono_window (M : M₀) (h : e - t ⬝ᵥ d ≠ 0) : Mono ((pullback f).m
 /-- Recomputing the intersection after base change gives the pullback of a nonzero window. -/
 def windowBaseChange (M : M₀) :
     (window ((F).obj M) t : T.Modules) ≅ (pullback f).obj (window M t) :=
-  pulledIsoOfEq f (baseChange_window_of_ne_zero f a p hp hq hc M t ht) (mono_window f t M ht)
+  @Subobject.isoOfEqMk _ _ _ _ (window ((F).obj M) t)
+    ((pullback f).map (window M t).arrow) (mono_window f t M ht) (by
+      have := mono_window f t M ht
+      rw [baseChange_window_of_ne_zero f a p hp hq hc M t ht, pulled_eq_imageSubobject,
+        imageSubobject_mono]
+      rfl)
 
 local notation "T₀" => windowBaseChange (w := w) (d := d) (e := e) f a p hp hq hc t ht
 
 @[reassoc (attr := simp)]
 theorem windowBaseChange_inv_arrow (M : M₀) :
     (T₀ M).inv ≫ (window ((F).obj M) t).arrow = (pullback f).map (window M t).arrow := by
-  exact pulledIsoOfEq_inv_arrow f (baseChange_window_of_ne_zero f a p hp hq hc M t ht)
-    (mono_window f t M ht)
+  erw [windowBaseChange, Subobject.isoOfEqMk_inv]
+  exact @Subobject.ofMkLE_arrow _ _ _ _ _ (mono_window f t M ht) _ _
 
 @[reassoc (attr := simp)]
 theorem windowBaseChange_hom_arrow (M : M₀) :
     (T₀ M).hom ≫ (pullback f).map (window M t).arrow = (window ((F).obj M) t).arrow := by
-  symm
-  exact ((T₀ M).inv_comp_eq).mp (windowBaseChange_inv_arrow f a p hp hq hc t ht M)
+  have := mono_window f t M ht
+  erw [windowBaseChange, Subobject.isoOfEqMk_hom, Subobject.ofLEMk_comp]
+  rfl
 
 @[reassoc] theorem windowBaseChange_naturality {M N : M₀} (g : M ⟶ N) :
     (Mod.Labelled.windowIso t ((F).map g).hom).hom ≫ (T₀ N).hom =
       (T₀ M).hom ≫ (pullback f).map (Mod.Labelled.windowIso t g.hom).hom := by
-  exact pulledIsoOfEq_naturality f
-    (baseChange_window_of_ne_zero f a p hp hq hc M t ht) (mono_window f t M ht)
-    (baseChange_window_of_ne_zero f a p hp hq hc N t ht) (mono_window f t N ht)
+  have := mono_window f t N ht
+  exact pullback_restriction_naturality f (T₀ M) (T₀ N)
+    (windowBaseChange_hom_arrow f a p hp hq hc t ht M)
+    (windowBaseChange_hom_arrow f a p hp hq hc t ht N)
     g.hom.iso.hom.hom _ _ (Mod.Labelled.windowIso_hom_arrow t g.hom)
     (Mod.Labelled.windowIso_hom_arrow t ((F).map g).hom)
 

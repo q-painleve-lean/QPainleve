@@ -48,18 +48,14 @@ instance windowProperty_closedUnderIsomorphisms :
     erw [he] at H
     exact H
 
-theorem labelledMap_step_pulled {X Y : LocallyDiscrete Cᵒᵖ} (f : X ⟶ Y)
-    (M : Labelled I G (A.obj X).X) (i : I) (k : G) :
-    ((A.labelledMap I G f).obj M).step i k = pulled (S.map f.as.unop) (M.step i k) := by
-  exact (A.labelledMap_obj_step f M i k).trans
-    (pulled_eq_imageSubobject (S.map f.as.unop) (M.step i k)).symm
-
 instance windowProperty_closedUnderMapObj : (windowProperty A t r).IsClosedUnderMapObj where
   map_obj {X _ M} h f := by
     change Window r (fun i ↦ ((A.labelledMap I G f).obj M).step i (t i))
     rw [show (fun i ↦ ((A.labelledMap I G f).obj M).step i (t i)) =
-      (fun i ↦ pulled (S.map f.as.unop) (M.step i (t i))) from
-        funext fun i ↦ labelledMap_step_pulled A f M i (t i)]
+      (fun i ↦ pulled (S.map f.as.unop) (M.step i (t i))) by
+        funext i
+        exact (A.labelledMap_obj_step f M i (t i)).trans
+          (pulled_eq_imageSubobject (S.map f.as.unop) (M.step i (t i))).symm]
     exact ((windowProperty_iff A t r X M).mp h).baseChange _
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

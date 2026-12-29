@@ -14,6 +14,7 @@ public noncomputable section
 
 open CategoryTheory.Mod.Labelled.Restricted
 open CategoryTheory Bicategory Opposite AlgebraicGeometry
+open CategoryTheory.Limits (imageSubobject_mono)
 open AlgebraicGeometry.Scheme.Modules
 open scoped CategoryTheory.Obj Pseudofunctor.StrongTrans
 
@@ -62,7 +63,10 @@ theorem preservesWindow_of_forall
   eq_pulled f M := by
     obtain ⟨r, hr, hw⟩ := h _ M
     rw [window_eq_iInf, window_eq_iInf, hw.comparison_of_ne_zero hr]
-    exact congrArg iInf (funext fun i ↦ labelledMap_step_pulled A f.op.toLoc M.obj i (t i))
+    apply congrArg iInf
+    funext i
+    rw [pulled_eq_imageSubobject]
+    exact A.labelledMap_obj_step f.op.toLoc M.obj i (t i)
 
 namespace PreservesWindow
 
@@ -73,25 +77,33 @@ include h in
 def comparison (f : X ⟶ Y) (M : F Y) :
     (window ((B f).obj M) t : (S.obj X).Modules) ≅
       (pullback (S.map f)).obj (window M t) :=
-  pulledIsoOfEq _ (h.eq_pulled f M) (h.mono f M)
+  @Subobject.isoOfEqMk _ _ _ _ (window ((B f).obj M) t)
+    ((pullback (S.map f)).map (window M t).arrow) (h.mono f M) (by
+      have := h.mono f M
+      rw [h.eq_pulled, pulled_eq_imageSubobject, imageSubobject_mono]
+      rfl)
 
 @[reassoc (attr := simp)]
 theorem comparison_inv_arrow (f : X ⟶ Y) (M : F Y) :
     (h.comparison f M).inv ≫ (window ((B f).obj M) t).arrow =
       (pullback (S.map f)).map (window M t).arrow := by
-  exact pulledIsoOfEq_inv_arrow _ (h.eq_pulled f M) (h.mono f M)
+  erw [comparison, Subobject.isoOfEqMk_inv]
+  exact @Subobject.ofMkLE_arrow _ _ _ _ _ (h.mono f M) _ _
 
 @[reassoc (attr := simp)]
 theorem comparison_hom_arrow (f : X ⟶ Y) (M : F Y) :
     (h.comparison f M).hom ≫ (pullback (S.map f)).map (window M t).arrow =
       (window ((B f).obj M) t).arrow := by
-  exact ((h.comparison f M).inv_comp_eq.mp (h.comparison_inv_arrow f M)).symm
+  have := h.mono f M
+  erw [comparison, Subobject.isoOfEqMk_hom, Subobject.ofLEMk_comp]
+  rfl
 
 @[reassoc] theorem comparison_naturality (f : X ⟶ Y) {M N : F Y} (a : M ⟶ N) :
     (Mod.Labelled.windowIso t ((B f).map a).hom).hom ≫ (h.comparison f N).hom =
       (h.comparison f M).hom ≫ (pullback (S.map f)).map (Mod.Labelled.windowIso t a.hom).hom := by
-  exact pulledIsoOfEq_naturality _ (h.eq_pulled f M) (h.mono f M)
-    (h.eq_pulled f N) (h.mono f N) a.hom.iso.hom.hom _ _
+  have := h.mono f N
+  exact pullback_restriction_naturality (S.map f) (h.comparison f M) (h.comparison f N)
+    (h.comparison_hom_arrow f M) (h.comparison_hom_arrow f N) a.hom.iso.hom.hom _ _
     (Mod.Labelled.windowIso_hom_arrow t a.hom)
     (Mod.Labelled.windowIso_hom_arrow t ((B f).map a).hom)
 

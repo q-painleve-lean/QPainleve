@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Coherence
-public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.Contravariant
 
 /-! # Evaluation of a preserved window as a strong transformation -/
 
@@ -38,10 +37,25 @@ local notation "W" X:arg =>
 
 /-- The selected intersection, with its canonical pullback comparisons. -/
 @[expose] def evaluation : P.fullsubcategory ⟶ overDiagram S :=
-  Pseudofunctor.StrongTrans.ofContravariantComponents (F := P.fullsubcategory) (H := overDiagram S)
+  -- Reverse composition before specializing the diagrams. Otherwise checking
+  -- the last coherence unfolds the entire labelled fibre.
+  (fun {F H : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{_, _}}
+    (φ : ∀ a : C, F.obj (O a) ⥤ H.obj (O a))
+    (e : ∀ {a b : C} (f : a ⟶ b),
+      (F.map f.op.toLoc).toFunctor ⋙ φ a ≅ φ b ⋙ (H.map f.op.toLoc).toFunctor)
+    (hid : ∀ a x, (e (𝟙 a)).hom.app x ≫ (H.mapId (O a)).hom.toNatTrans.app ((φ a).obj x) =
+      (φ a).map ((F.mapId (O a)).hom.toNatTrans.app x))
+    (hcomp : ∀ {a b c : C} (f : a ⟶ b) (g : b ⟶ c) x,
+      (e (f ≫ g)).hom.app x ≫ (H.mapComp g.op.toLoc f.op.toLoc).hom.toNatTrans.app ((φ c).obj x) =
+        (φ a).map ((F.mapComp g.op.toLoc f.op.toLoc).hom.toNatTrans.app x) ≫
+          (e f).hom.app ((F.map g.op.toLoc).toFunctor.obj x) ≫
+            (H.map f.op.toLoc).toFunctor.map ((e g).hom.app x)) ↦
+    Pseudofunctor.StrongTrans.ofComponents (F := F) (H := H)
+      (fun X ↦ φ X.as.unop) (fun f ↦ e f.as.unop)
+      (fun X ↦ hid X.as.unop) (fun f g ↦ hcomp g.as.unop f.as.unop))
+    (F := P.fullsubcategory) (H := overDiagram S)
     (fun X ↦ W X) (fun f ↦ h.naturality f)
-    (fun _ M ↦ h.naturality_hom_id M)
-    (fun f g M ↦ h.naturality_hom_comp f g M)
+    (fun _ M ↦ h.naturality_hom_id M) (fun f g M ↦ h.naturality_hom_comp f g M)
 
 @[simp] theorem evaluation_app_toFunctor (X : C) :
     ((evaluation.{u,v,w} h).app (O X)).toFunctor = W X := by rfl
