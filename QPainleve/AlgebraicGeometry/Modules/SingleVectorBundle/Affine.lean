@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Basic
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Basic
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Equivalence
 import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleDegree
 public import QPainleve.AlgebraicGeometry.VectorBundle.Affine
 import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Affine
@@ -27,14 +27,14 @@ namespace DerivedCategory
 variable {R : CommRingCat.{u}} [HasDerivedCategory.{v} (ModuleCat.{u} R)]
     [HasDerivedCategory.{w} (Spec R).Modules] (K : DerivedCategory (ModuleCat.{u} R))
 
-/-- A perfect complex on an affine scheme represents a single bundle
-if and only if all its derived fibres have the indicated rank profile. -/
-theorem isSingleVectorBundle_mapDerivedCategory_tilde_iff (hK : IsPerfect R K) (n : ℤ) (r : ℕ) :
+/-- An affine complex represents a single bundle exactly when it is perfect
+and all its derived fibres have the indicated rank profile. -/
+theorem isSingleVectorBundle_mapDerivedCategory_tilde_iff (n : ℤ) (r : ℕ) :
     isSingleVectorBundle (Spec R) n r ((tilde.functor R).mapDerivedCategory.obj K) ↔
-      K.singleDegreeHomologyRankLocus n r = Set.univ := by
+      singleDegreeProperty R n r K := by
   rw [isSingleVectorBundle_iff_exists_iso,
     (tilde.functor R).exists_iso_singleFunctor_mapDerivedCategory_obj_iff,
-    singleDegreeHomologyRankLocus_eq_univ_iff K hK]
+    singleDegreeProperty_iff]
   refine exists_congr fun M ↦ and_congr_left' ?_
   rw [CommAlgCat.finiteProjectiveOfRank_prop_iff, and_assoc]
   exact isVectorBundleOfRank_tilde_iff M r

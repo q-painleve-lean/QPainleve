@@ -38,10 +38,11 @@ theorem isSingleVectorBundle_mapDerivedCategory_pullback_tilde_iff
   have e : (Scheme.Modules.pullback (Spec.map φ)).mapDerivedCategory.obj
       ((tilde.functor R).mapDerivedCategory.obj K) ≅
       (tilde.functor S).mapDerivedCategory.obj ((derivedExtendScalars φ.hom).obj K) :=
-    (mapDerivedCategoryPullbackTildeIso φ).app K
+    (derivedTildeCompDerivedPullbackIso φ).app K
   rw [(isSingleVectorBundle _ _ _).prop_iff_of_iso e,
-    isSingleVectorBundle_mapDerivedCategory_tilde_iff _
-      (hK.baseChange φ.hom (derivedExtendScalars φ.hom) (derivedExtendScalarsCounit φ.hom)),
+    isSingleVectorBundle_mapDerivedCategory_tilde_iff, singleDegreeProperty_def,
+    and_iff_right (hK.baseChange φ.hom (derivedExtendScalars φ.hom)
+      (derivedExtendScalarsCounit φ.hom)),
     singleDegreeHomologyRankLocus_derivedExtendScalars, Set.preimage_eq_univ_iff]
   rfl
 

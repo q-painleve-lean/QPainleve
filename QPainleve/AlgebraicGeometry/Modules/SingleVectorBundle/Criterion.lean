@@ -54,6 +54,60 @@ theorem mem_singleVectorBundleLocus_iff_residueHomologyRank
   simp only [residueHomologyRank_eq_of_tilde d a hp]
   exact M.mem_singleDegreeHomologyRankLocus_iff a hp n r
 
+/-- It suffices to know perfection near the point being tested. -/
+theorem mem_singleVectorBundleLocus_iff_residueHomologyRank_of_isPerfect_derivedRestrict
+    {U : X.Opens} [HasDerivedCategory.{w} U.toScheme.Modules] {x : X} (hx : x ∈ U)
+    (hU : isPerfect U.toScheme (U.ι.derivedRestrict.obj K)) :
+    x ∈ singleVectorBundleLocus K n r ↔
+      ∀ i, residueHomologyRank K x i = if i = n then (r : Cardinal) else 0 := by
+  have h := mem_singleVectorBundleLocus_iff_residueHomologyRank n r hU ⟨x, hx⟩
+  simp only [singleVectorBundleLocus_derivedRestrict,
+    residueHomologyRank_derivedRestrict (K := K) U.ι ⟨x, hx⟩] at h
+  exact h
+
+/-- A bundle presentation supplies both local perfection and the fibre ranks. -/
+theorem mem_singleVectorBundleLocus_iff_exists_isPerfect_and_residueHomologyRank (x : X) :
+    x ∈ singleVectorBundleLocus K n r ↔
+      (∃ U : X.Opens, x ∈ U ∧
+        letI := HasDerivedCategory.standard U.toScheme.Modules
+        isPerfect U.toScheme (U.ι.derivedRestrict.obj K)) ∧
+      ∀ i, residueHomologyRank K x i = if i = n then (r : Cardinal) else 0 := by
+  constructor
+  · intro h
+    obtain ⟨U, hx, hU⟩ := (mem_singleVectorBundleLocus_iff K n r).mp h
+    let := HasDerivedCategory.standard U.toScheme.Modules
+    have hp := isSingleVectorBundle.isPerfect hU
+    exact ⟨⟨U, hx, hp⟩,
+      (mem_singleVectorBundleLocus_iff_residueHomologyRank_of_isPerfect_derivedRestrict
+        n r hx hp).mp h⟩
+  · rintro ⟨⟨U, hx, hp⟩, hr⟩
+    let := HasDerivedCategory.standard U.toScheme.Modules
+    exact (mem_singleVectorBundleLocus_iff_residueHomologyRank_of_isPerfect_derivedRestrict
+      n r hx hp).mpr hr
+
+/-- A local bundle presentation determines the ranks without global perfection. -/
+theorem residueHomologyRank_of_mem_singleVectorBundleLocus {n : ℤ} {r : ℕ} {x : X}
+    (h : x ∈ singleVectorBundleLocus K n r) (i : ℤ) :
+    residueHomologyRank K x i = if i = n then (r : Cardinal) else 0 :=
+  ((mem_singleVectorBundleLocus_iff_exists_isPerfect_and_residueHomologyRank n r x).mp h).2 i
+
+/-- The rank-zero test is vanishing of the derived residue fibre. -/
+theorem mem_singleVectorBundleLocus_zero_iff_exists_isPerfect_and_isZero (x : X)
+    [HasDerivedCategory.{v'} (ModuleCat.{u} (IsLocalRing.ResidueField (X.presheaf.stalk x)))] :
+    x ∈ singleVectorBundleLocus K n 0 ↔
+      (∃ U : X.Opens, x ∈ U ∧
+        letI := HasDerivedCategory.standard U.toScheme.Modules
+        isPerfect U.toScheme (U.ι.derivedRestrict.obj K)) ∧
+      letI := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
+      IsZero ((derivedExtendScalars (IsLocalRing.residue (X.presheaf.stalk x))).obj
+        ((linearStalkFunctor x).mapDerivedCategory.obj K)) := by
+  let := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
+  rw [mem_singleVectorBundleLocus_iff_exists_isPerfect_and_residueHomologyRank n 0]
+  refine and_congr_right' ?_
+  simp only [Nat.cast_zero, ite_self, residueHomologyRank_def,
+    isZero_iff_forall_isZero_homologyFunctor_obj, ModuleCat.isZero_iff_subsingleton]
+  exact forall_congr' fun i ↦ by rw [fieldHomologyRank_eq, rank_zero_iff]
+
 /-- Flat pullback preserves the entire bundle locus, in both directions. -/
 @[simp] theorem singleVectorBundleLocus_mapDerivedCategory_pullback
     (hK : isPerfect X K) (f : Y ⟶ X) [Flat f] :

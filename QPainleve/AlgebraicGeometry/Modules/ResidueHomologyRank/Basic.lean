@@ -15,7 +15,7 @@ public import TauCeti.AlgebraicGeometry.Modules.Derived.Restrict
 public section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategory
-open TauCeti TauCeti.AlgebraicGeometry
+open TauCeti TauCeti.AlgebraicGeometry TauCeti.DerivedDeRham
 
 universe u v w
 
@@ -39,6 +39,21 @@ theorem residueHomologyRank_def (x : X) (i : ℤ) :
       letI := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
       ((linearStalkFunctor x).mapDerivedCategory.obj K).fieldHomologyRank
         (IsLocalRing.residue (X.presheaf.stalk x)) i := by rfl
+
+/-- If the stalk complex is K-flat, ordinary scalar extension computes the fibre. -/
+theorem residueHomologyRank_Q_obj (P : CochainComplex X.Modules ℤ) (x : X)
+    [CochainComplex.IsKFlat
+      (((linearStalkFunctor x).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)]
+    (i : ℤ) :
+    residueHomologyRank (Q.obj P) x i =
+      Module.rank (IsLocalRing.ResidueField (X.presheaf.stalk x))
+        (((complexBaseChange (IsLocalRing.residue (X.presheaf.stalk x))).obj
+          (((linearStalkFunctor x).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj P)).homology i) := by
+  let := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
+  rw [residueHomologyRank_def]
+  exact (fieldHomologyRank_eq_of_iso _ ((linearStalkFunctor x).mapDerivedCategoryFactors.app P)
+    _ i).trans (fieldHomologyRank_Q_obj _ _ i)
 
 /-- The ranks depend only on the isomorphism class in the derived category. -/
 theorem residueHomologyRank_eq_of_iso {L : DerivedCategory X.Modules}
