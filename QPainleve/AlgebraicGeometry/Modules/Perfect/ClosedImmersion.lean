@@ -7,10 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.TotalDirectImage
 public import TauCeti.AlgebraicGeometry.Morphisms.RegularImmersion
-public import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
 import QPainleve.Algebra.Module.FiniteProjectiveDimension
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.Finite
-import TauCeti.AlgebraicGeometry.Modules.Sections
 
 /-!
 # Perfect direct images along regular closed immersions

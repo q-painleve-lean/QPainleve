@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.FiniteProjectiveDimension
 public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
-import Mathlib.AlgebraicGeometry.Modules.Tilde
 
 /-!
 # Perfection from affine resolutions

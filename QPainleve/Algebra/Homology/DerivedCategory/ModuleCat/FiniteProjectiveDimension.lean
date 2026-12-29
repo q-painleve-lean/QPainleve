@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.Basic
 public import TauCeti.Algebra.Module.PseudoCoherent.FiniteProjectiveDimension
-import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
 
 /-!
 # Perfect objects from finite projective resolutions
