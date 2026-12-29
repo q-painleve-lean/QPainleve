@@ -152,7 +152,7 @@ theorem rightDerivedFunctorSingleIsoOfAcyclic_hom_naturality {M N : C}
 
 /-- In degree zero the inverse comparison for a left exact functor
 is the canonical derived unit. -/
-@[reassoc (attr := simp)]
+@[reassoc, simp]
 theorem rightDerivedFunctorSingleIsoOfAcyclic_zero_inv (M : C)
     (h : ∀ i : ℕ, IsZero ((F.rightDerived (i + 1)).obj M)) :
     (F.rightDerivedFunctorSingleIsoOfAcyclic 0 M h).inv =

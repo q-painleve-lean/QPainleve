@@ -189,7 +189,7 @@ theorem IsEffectiveCartier.positiveTwistIdealIso_hom_comp_toPositiveTwist
     whiskerLeft_comp, ← associator_naturality_right_assoc]
 
 /-- The canonical map vanishes after restriction to the divisor. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem IsEffectiveCartier.toPositiveTwist_comp_restriction
     (hI : I.IsEffectiveCartier) (M : X.Modules) :
     let N := M ⊗ hI.toInvertibleSheaf.dual.obj
