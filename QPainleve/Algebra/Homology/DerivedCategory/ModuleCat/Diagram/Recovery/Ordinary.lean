@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Diagram.Recovery.Circuit
 
+import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Layer.Quotient
+
 /-!
 # Ordinary diagrams from localized circuits with prescribed layers
 
@@ -73,14 +75,9 @@ theorem ordinary_diagram_of_localized_circuits {r : ℕ} (m : I → ℕ)
       Module.Finite S Q ∧ Module.Projective S Q ∧
         ∀ x : PrimeSpectrum S, Module.rankAtStalk Q x = m k := by
   have hflat := (singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp hΓ).1
-  have hedge (k : I) := ObjectProperty.trW_monotone
-    (show singleDegreeProperty R d (m k) ≤ flatInDegree R d from
-      fun _ h ↦ (singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp h).1)
-    _ (he k)
-  have hrank (k : I) := ObjectProperty.trW_monotone
-    (show singleDegreeProperty R d (m k) ≤ homologyFiniteProjectiveOfRank R d (m k) from
-      fun _ h ↦ (singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp h).2)
-    _ (he k)
+  have hlayers (k : I) :=
+    singleDegreeProperty.trW_flatInDegree_and_homologyFiniteProjectiveOfRank (he k)
+  have hedge (k : I) := (hlayers k).1
   have hv := X.flatInDegree_all_vertices_of_localized_circuits p s t hp hT ht hl e hs hc hedge hflat
   have hm := (X.flatInDegree_of_localized_circuits p s t hp hT ht hl e hs hedge hflat).2
   obtain ⟨_, _⟩ := X.isGE_and_isLE_of_vertexDiagram d fun y ↦ (hv y).isZero_homology
@@ -89,7 +86,8 @@ theorem ordinary_diagram_of_localized_circuits {r : ℕ} (m : I → ℕ)
     fun k ↦ ⟨((evaluation J (ModuleCat R)).map (e k)).isPure_app_homology_of_trW
         (X := X) (hedge k)
         ((hv _).isZero_homology _ (by lia)),
-      X.rankAtStalk_quotient_range_vertexDiagram_of_trW (hrank k)
+      ((evaluation J (ModuleCat R)).map (e k)).rankAtStalk_quotient_range_app_homology_of_trW
+        (X := X) (hlayers k).2
         ((hv _).isZero_homology _ (by lia)) S⟩⟩
   intro y
   have : Module.Flat R ((X.vertexDiagram ⋙ homologyFunctor (ModuleCat R) d).obj y) :=

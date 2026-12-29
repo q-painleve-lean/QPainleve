@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Layer.Basic
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.HomologyRank
 public import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
 
 /-! # The ordinary quotient at an edge of a derived diagram -/
@@ -73,6 +74,8 @@ local notation "q" =>
   NatTrans.app (Iso.inv (Functor.mapDerivedCategoryCompHomologyFunctorIso G d)) X ≫
     Functor.map (H) g
 
+section
+
 include hT hg
 
 /-- Extending scalars and then taking the ordinary cokernel gives the
@@ -101,5 +104,24 @@ def quotientRangeAppHomologyEquiv (S : Type*) [Ring S] [Algebra R S] :
     (f.quotientRangeAppHomologyEquiv hT hg S).symm ((q).hom.baseChange S x) =
       Submodule.Quotient.mk x := by
   rw [← f.quotientRangeAppHomologyEquiv_mk hT hg, LinearEquiv.symm_apply_apply]
+
+end
+
+/-- If the layer has finite projective cohomology of rank r in degree d, the ordinary
+quotient has the same rank and is finite projective after every scalar extension. -/
+theorem rankAtStalk_quotient_range_app_homology_of_trW {r : ℕ}
+    (hf : (homologyFiniteProjectiveOfRank R d r).trW (f.mapDerivedCategory.app X))
+    (ha : IsZero ((homologyFunctor _ (d + 1)).obj (F.mapDerivedCategory.obj X)))
+    (S : Type*) [CommRing S] [Algebra R S] :
+    let Q := (S ⊗[R] G.obj (A)) ⧸ LinearMap.range ((f.app (A)).hom.baseChange S)
+    Module.Finite S Q ∧ Module.Projective S Q ∧
+      ∀ p : PrimeSpectrum S, Module.rankAtStalk Q p = r := by
+  obtain ⟨Z, g, δ, hT, hZ⟩ := hf
+  obtain ⟨hfin, hproj, hr⟩ := homologyFiniteProjectiveOfRank_iff.mp hZ
+  let e := f.quotientRangeAppHomologyEquiv (X := X) (d := d)
+    hT (QPainleve.surjective_layer hT ha) S
+  refine ⟨Module.Finite.equiv e.symm, Module.Projective.of_equiv e.symm, fun p ↦ ?_⟩
+  refine (congrFun (Module.rankAtStalk_eq_of_equiv e) p).trans ?_
+  rw [Module.rankAtStalk_baseChange, hr]
 
 end CategoryTheory.NatTrans

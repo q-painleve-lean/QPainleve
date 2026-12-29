@@ -48,20 +48,21 @@ variable {I : Type*} {a b : I → J} (e : ∀ k, a k ⟶ b k)
     (hs : ∀ i, (MorphismProperty.ofHoms e).multiplicativeClosure (s i))
     (he : ∀ k, (flatInDegree R d).trW (X.vertexDiagram.map (e k)))
 
-include ht hl hs he
-
 omit [Finite ι] in
 /-- The arrow to the common vertex has flat cofiber without assuming
 concentration of either endpoint or specifying a model for the colimit. -/
-theorem trW_vertexDiagram_of_localized_circuit (i : ι) :
+theorem trW_vertexDiagram_of_localized_circuit (i : ι)
+    (ht : IsIso (X.vertexDiagram.map (t i)))
+    (hl : IsIso ((NatTrans.iterateEdgeComparison (R := R) s t p hp i).mapDerivedCategory.app X))
+    (hs : (MorphismProperty.ofHoms e).multiplicativeClosure (s i))
+    (he : ∀ k, (flatInDegree R d).trW (X.vertexDiagram.map (e k))) :
     (flatInDegree R d).trW (X.vertexDiagram.map (p i)) := by
-  have hi := hl i
-  rw [NatTrans.iterateEdgeComparison_eq] at hi
+  rw [NatTrans.iterateEdgeComparison_eq] at hl
   exact NatTrans.trW_mapDerivedCategory_app_of_isIso_mapIterateColimit
-    ((ev).map (s i)) ((ev).map (t i)) ((ev).map (p i)) _ X (ht i) hi
-    (X.trW_vertexDiagram_of_multiplicativeClosure e he (hs i))
+    ((ev).map (s i)) ((ev).map (t i)) ((ev).map (p i)) _ X ht hl
+    (X.trW_vertexDiagram_of_multiplicativeClosure e he hs)
 
-include hT
+include hT ht hl hs he
 
 /-- The common vertex and each initial vertex recover flat modules. The ordinary
 restriction maps are universally injective. -/
@@ -70,7 +71,7 @@ theorem flatInDegree_of_localized_circuits (hΓ : flatInDegree R d Γ) :
       ∀ i, flatInDegree R d (X.vertexDiagram.obj (j i)) ∧ ((A).map (p i)).hom.IsPure := by
   obtain ⟨_, _, h⟩ := hT
   exact QPainleve.flatInDegree_of_gluingDifference h
-    (X.trW_vertexDiagram_of_localized_circuit p s t hp ht hl e hs he) hΓ
+    (fun i ↦ X.trW_vertexDiagram_of_localized_circuit p s t hp e i (ht i) (hl i) (hs i) he) hΓ
 
 /-- The simultaneous quotient test on the actual cohomology diagram
 survives arbitrary base change. -/
@@ -82,6 +83,7 @@ theorem hasDiagonalRank_of_localized_circuits {r : ℕ} (hΓ : singleDegreePrope
   obtain ⟨hflat, hr⟩ :=
     singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp hΓ
   exact QPainleve.hasDiagonalRank_of_gluingDifference h
-    (X.trW_vertexDiagram_of_localized_circuit p s t hp ht hl e hs he) hflat hr S
+    (fun i ↦ X.trW_vertexDiagram_of_localized_circuit p s t hp e i (ht i) (hl i) (hs i) he)
+    hflat hr S
 
 end DerivedCategory

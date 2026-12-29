@@ -68,16 +68,10 @@ theorem hasDiagonalRank_and_isScalarFlag_of_singleDegree
       (U i 0) (U i (m i)) (fun j ↦ U i j.val) := by
   obtain ⟨hflat, hline⟩ :=
     singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp hΓ
-  have hstep (i : ι) (n : ℕ) := ObjectProperty.trW_monotone
-    (show singleDegreeProperty R d (r i n) ≤ flatInDegree R d from
-      fun _ h ↦
-        (singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp h).1)
-      _ (ht i n)
-  have hrk (i : ι) (n : ℕ) := ObjectProperty.trW_monotone
-    (show singleDegreeProperty R d (r i n) ≤ homologyFiniteProjectiveOfRank R d (r i n) from
-      fun _ h ↦
-        (singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp h).2)
-      _ (ht i n)
+  have hlayers (i : ι) (n : ℕ) :=
+    singleDegreeProperty.trW_flatInDegree_and_homologyFiniteProjectiveOfRank (ht i n)
+  have hstep (i : ι) (n : ℕ) := (hlayers i n).1
+  have hrk (i : ι) (n : ℕ) := (hlayers i n).2
   refine ⟨hasDiagonalRank_of_layers hc e hT hl hflat hstep hr S hline m
     (fun i j ↦ r i j.val) (fun i j ↦ hrk i j.val), fun i ↦ ?_⟩
   have hinit := (flatInDegree_target_of_comparison hT hl hflat
