@@ -67,9 +67,7 @@ theorem isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface
   let f := X ↘ Spec (.of k)
   obtain ⟨hf, hd⟩ := (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance
   have := isNoetherian_of_finiteType f
-  have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
-  have hX (x : X) : coheight x ≤ 2 :=
-    WithBot.coe_le_coe.mp ((TauCeti.coheight_le_topologicalKrullDim x).trans hdim.le)
+  have hX := coheight_le_of_relativeDimensionLE_of_field (d := 2) f
   exact isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_isRegularLocalRing hX hK
     (fun x hx _ ↦ ⟨isRegularLocalRing_stalk_of_smooth f x, (hd x hx).le⟩) hs ht h
 

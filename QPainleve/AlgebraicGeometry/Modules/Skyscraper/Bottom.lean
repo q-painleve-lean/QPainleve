@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Source
 public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Bottom
-public import QPainleve.Algebra.Category.ModuleCat.ResidueField
 import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
 import QPainleve.AlgebraicGeometry.Modules.StalkSupport.ClosedPoints
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
