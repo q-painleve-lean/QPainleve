@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
+import TauCeti.Algebra.Module.Submodule.Finite
 
 /-!
 # Gluing along a common module
@@ -60,10 +61,7 @@ theorem finite_ker_of_gluingDifference [IsNoetherian R (ker (gluingDifference p)
   have hf (x : ker (p i)) : f x ∈ ker (gluingDifference p) := by
     rw [mem_ker_gluingDifference]
     intro j
-    by_cases h : j = i
-    · subst j
-      simp [f, mem_ker.mp x.property]
-    · simp [f, Pi.single_eq_of_ne h]
+    simpa [f, mem_ker.mp x.property] using (LinearMap.apply_single p i j x.val).symm
   apply Module.Finite.of_injective (f.codRestrict _ hf)
   apply (LinearMap.injective_codRestrict_iff hf).2
   exact LinearMap.inr_injective.comp ((Pi.single_injective i).comp (ker (p i)).injective_subtype)
@@ -78,12 +76,9 @@ theorem finite_of_surjective_of_gluingDifference [Module.Finite R (ker (gluingDi
 /-- With Noetherian common module and Noetherian global sections, each local
 module is finite, by the exact sequence of its restriction map. -/
 theorem finite_vertex_of_gluingDifference [IsNoetherian R W]
-    [IsNoetherian R (ker (gluingDifference p))] (i : ι) : Module.Finite R (M i) := by
-  have : Module.Finite R (ker (p i).rangeRestrict) := by
-    rw [ker_rangeRestrict]
-    exact finite_ker_of_gluingDifference p i
-  exact Module.Finite.of_exact (exact_subtype_ker_map (p i).rangeRestrict)
-    (p i).surjective_rangeRestrict
+    [IsNoetherian R (ker (gluingDifference p))] (i : ι) : Module.Finite R (M i) :=
+  Module.Finite.of_fg_range_of_fg_ker (p i) (isNoetherian_def.mp inferInstance _)
+    (Module.Finite.iff_fg.mp (finite_ker_of_gluingDifference p i))
 
 variable {K : Type*} [DivisionRing K] [Module K W] [∀ i, Module K (M i)]
     (q : ∀ i, M i →ₗ[K] W)

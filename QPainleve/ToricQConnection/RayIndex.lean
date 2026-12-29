@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.End.LocalizationIndex
+public import QPainleve.Algebra.Module.LocalizedModule.Away.Index
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Gluing
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
