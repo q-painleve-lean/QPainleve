@@ -30,10 +30,14 @@ variable {X S Y T Z : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFinit
 /-- The base points over which the generator bound holds everywhere. -/
 def relativeGeneratorLocus : Set S := M.supportInside f (M.generatorLocus n)
 
+/-- Express the relative bound as containment of the support in the generator locus. -/
+theorem relativeGeneratorLocus_def :
+    M.relativeGeneratorLocus f n = M.supportInside f (M.generatorLocus n) := by rfl
+
 /-- Equivalently, the bound holds at every point of the entire fibre. -/
 theorem subset_relativeGeneratorLocus_iff (V : Set S) :
     V ⊆ M.relativeGeneratorLocus f n ↔ f ⁻¹' V ⊆ M.generatorLocus n := by
-  rw [relativeGeneratorLocus, subset_supportInside_iff]
+  rw [relativeGeneratorLocus_def, subset_supportInside_iff]
   refine ⟨fun h x hx ↦ ?_, fun h _ hx ↦ h hx.1⟩
   by_contra hn
   exact hn (h ⟨hx, M.mem_stalkSupport_of_notMem_generatorLocus hn⟩)
@@ -57,7 +61,7 @@ include H in
 /-- The relative generator locus commutes with arbitrary base change. -/
 theorem relativeGeneratorLocus_of_isPullback :
     ((pullback p).obj M).relativeGeneratorLocus q n = g ⁻¹' M.relativeGeneratorLocus f n := by
-  rw [relativeGeneratorLocus, relativeGeneratorLocus, generatorLocus_pullback,
+  rw [relativeGeneratorLocus_def, relativeGeneratorLocus_def, generatorLocus_pullback,
     M.supportInside_of_isPullback f H]
 
 include H in
