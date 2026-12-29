@@ -29,7 +29,7 @@ variable {X S : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCatego
 even if the affine neighbourhood of the support exists only locally.
 There is no separatedness assumption on the ambient morphism. -/
 theorem
-    nonempty_iso_totalDirectImage_iff_existsUnique_closed_section_of_hasLocallyAffineNeighborhood
+  nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_closed_section_of_affineNeighborhood
     (hK : DQCoh X K) (h : f.HasLocallyAffineNeighborhood (closure (cohomologySupport K)))
     (n : ℤ) (L : InvertibleSheaf S) :
     Nonempty (f.totalDirectImage.obj K ≅ (singleFunctor S.Modules n).obj L.obj) ↔

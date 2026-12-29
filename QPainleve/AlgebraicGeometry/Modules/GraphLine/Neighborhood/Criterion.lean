@@ -29,7 +29,8 @@ variable {X S : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCatego
 The topological map on supports need only be a closed embedding. Its
 surjectivity follows from the condition on the direct image. The section
 and the presentation are over the original schemes. -/
-theorem existsUnique_closed_section_iff_DQCoh_closedSupport_closedEmbedding_totalDirectImage
+theorem
+    existsUnique_closed_section_iff_isClosed_cohomologySupport_isClosedEmbedding_iso_singleFunctor
     (K : DerivedCategory X.Modules) (n : ℤ) (L : InvertibleSheaf S) :
     (∃! s : SplitEpi f, IsClosedImmersion s.section_ ∧ Nonempty (K ≅
       (singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj))) ↔

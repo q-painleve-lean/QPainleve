@@ -38,7 +38,7 @@ theorem nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_closed_sect
       ∃! s : SplitEpi f, IsClosedImmersion s.section_ ∧ Nonempty (K ≅
         (singleFunctor X.Modules n).obj ((pushforward s.section_).obj L.obj)) := by
   apply
-    nonempty_iso_totalDirectImage_iff_existsUnique_closed_section_of_hasLocallyAffineNeighborhood
+   nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_closed_section_of_affineNeighborhood
       f hK
   rw [hc.closure_eq]
   exact f.hasLocallyAffineNeighborhood_of_isClosedMap_of_injOn hf hi
@@ -47,7 +47,7 @@ theorem nonempty_iso_singleFunctor_totalDirectImage_iff_existsUnique_closed_sect
 common affine base neighbourhood, as small as prescribed, on which the
 test works for every line and every degree. No control of the cardinality
 of nearby support fibers is required. -/
-theorem exists_affineOpen_graphLine_criterion_of_subsingleton
+theorem exists_affineOpen_nonempty_iso_singleFunctor_iff_existsUnique_closed_section_of_subsingleton
     {s : S} (hi : (f ⁻¹' {s} ∩ cohomologySupport K).Subsingleton)
     {D : S.Opens} (hsD : s ∈ D) :
     ∃ B : S.Opens, s ∈ B ∧ B ≤ D ∧ IsAffineOpen B ∧
