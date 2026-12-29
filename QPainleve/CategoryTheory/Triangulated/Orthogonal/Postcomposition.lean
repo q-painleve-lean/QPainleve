@@ -7,7 +7,6 @@ module
 
 public import Mathlib.CategoryTheory.Triangulated.Generators
 public import Mathlib.Algebra.Module.Submodule.Equiv
-public import Mathlib.CategoryTheory.Triangulated.Orthogonal
 import TauCeti.CategoryTheory.Triangulated.Orthogonal.Generators
 import TauCeti.CategoryTheory.Triangulated.Orthogonal.Basic
 

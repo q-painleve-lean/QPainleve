@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Skyscraper
 public import QPainleve.AlgebraicGeometry.Scheme.ClosedPoint
 import QPainleve.Algebra.Category.ModuleCat.Ext.RegularLocalRing.ResidueField
 import TauCeti.AlgebraicGeometry.LineBundle.Stalk
-import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+import TauCeti.Algebra.Homology.DerivedCategory.Heart
 
 /-! # Derived morphisms from a regular closed point into a line bundle -/
 
@@ -47,8 +47,9 @@ theorem nonempty_linearEquiv_residueField_and_subsingleton_hom_shift_of_stalkEqu
   refine ⟨⟨(E n).trans b⟩, ?_⟩
   intro j hj
   obtain hneg | hpos := lt_or_ge j 0
-  · have := TStructure.t.isGE_shift ((F).obj D) 0 j (-j)
-    exact ⟨fun f g ↦ (TStructure.t.zero f 0 (-j)).trans (TStructure.t.zero g 0 (-j)).symm⟩
+  · rw [← ιHeart_eq_singleFunctor]
+    exact (subsingleton_iff_forall_eq 0).mpr fun f ↦
+      TStructure.t.eq_zero_of_hom_ιHeart_obj_shift_neg f hneg
   obtain ⟨i, rfl⟩ := Int.eq_ofNat_of_zero_le hpos
   have : Subsingleton (residueExt k p D i) :=
     (isSimpleModule_ext_residueField_stalk_and_subsingleton_of_nonempty_linearEquiv

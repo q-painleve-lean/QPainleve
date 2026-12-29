@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.CategoryTheory.Triangulated.Orthogonal.Basic
-public import TauCeti.CategoryTheory.Linear.FullyFaithful
+public import Mathlib.Algebra.Module.Submodule.Equiv
 
 /-! # Testing a single factor of a finite filtration
 
