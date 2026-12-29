@@ -56,9 +56,9 @@ variable (K : (f.graphLineProperty.singleCore n).FullSubcategory)
     ((H.derivedGraphLinePullback n).map a).hom =
       eqToHom (H.derivedGraphLinePullback_obj_obj n K) ≫
         (pullback p).mapDerivedCategory.core.map a.hom ≫
-        eqToHom (H.derivedGraphLinePullback_obj_obj n L).symm := by
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  rfl
+        eqToHom (H.derivedGraphLinePullback_obj_obj n L).symm :=
+  ObjectProperty.map_hom_of_comp_ι_eq (H.derivedGraphLinePullback_comp_ι n) a
+    (H.derivedGraphLinePullback_obj_obj n K) (H.derivedGraphLinePullback_obj_obj n L)
 
 /-- Cohomology identifies pullback of a graph-line complex with pullback
 of its graph sheaf, naturally in the complex. -/

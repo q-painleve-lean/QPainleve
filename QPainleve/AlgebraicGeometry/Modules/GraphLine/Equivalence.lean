@@ -30,6 +30,10 @@ def graphLineEquiv : Discrete (SplitEpi f) × Core (InvertibleSheaf S) ≌
   f.graphLine.toEssImage.asEquivalence.trans
     (ObjectProperty.fullSubcategoryCongr f.graphLine_essImage)
 
+/-- The forward equivalence lifts the graph functor to the full subcategory. -/
+theorem graphLineEquiv_functor_comp_ι :
+    f.graphLineEquiv.functor ⋙ f.graphLineProperty.ι = f.graphLine := by rfl
+
 @[simp] theorem graphLineEquiv_functor_obj_obj
     (p : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
     (f.graphLineEquiv.functor.obj p).obj = f.graphLine.obj p := by rfl
@@ -38,9 +42,9 @@ def graphLineEquiv : Discrete (SplitEpi f) × Core (InvertibleSheaf S) ≌
     {p q : Discrete (SplitEpi f) × Core (InvertibleSheaf S)} (a : p ⟶ q) :
     (f.graphLineEquiv.functor.map a).hom =
       eqToHom (f.graphLineEquiv_functor_obj_obj p) ≫ f.graphLine.map a ≫
-        eqToHom (f.graphLineEquiv_functor_obj_obj q).symm := by
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  rfl
+        eqToHom (f.graphLineEquiv_functor_obj_obj q).symm :=
+  ObjectProperty.map_hom_of_comp_ι_eq f.graphLineEquiv_functor_comp_ι a
+    (f.graphLineEquiv_functor_obj_obj p) (f.graphLineEquiv_functor_obj_obj q)
 
 /-- The forward equivalence followed by the inclusion is the graph functor. -/
 def graphLineEquivCompιIso :

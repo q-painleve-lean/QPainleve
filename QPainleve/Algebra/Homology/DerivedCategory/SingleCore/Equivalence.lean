@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.SingleCore.Basic
+import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-! # The single-degree equivalence on groupoids -/
 
@@ -66,9 +67,9 @@ theorem singleCoreEquiv_inverse_comp_ι :
     ((P.singleCoreEquiv n).functor.map a).hom =
       eqToHom (P.singleCoreEquiv_functor_obj_obj n K) ≫
         (homologyFunctor C n).core.map a.hom ≫
-        eqToHom (P.singleCoreEquiv_functor_obj_obj n L).symm := by
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  rfl
+        eqToHom (P.singleCoreEquiv_functor_obj_obj n L).symm :=
+  ObjectProperty.map_hom_of_comp_ι_eq (P.singleCoreEquiv_functor_comp_ι n) a
+    (P.singleCoreEquiv_functor_obj_obj n K) (P.singleCoreEquiv_functor_obj_obj n L)
 
 @[simp] theorem singleCoreEquiv_inverse_obj_obj (M : P.FullSubcategory) :
     ((P.singleCoreEquiv n).inverse.obj M).obj =
@@ -78,8 +79,8 @@ theorem singleCoreEquiv_inverse_comp_ι :
     ((P.singleCoreEquiv n).inverse.map a).hom =
       eqToHom (P.singleCoreEquiv_inverse_obj_obj n M) ≫
         (singleFunctor C n).core.map a.hom ≫
-        eqToHom (P.singleCoreEquiv_inverse_obj_obj n N).symm := by
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  rfl
+        eqToHom (P.singleCoreEquiv_inverse_obj_obj n N).symm :=
+  ObjectProperty.map_hom_of_comp_ι_eq (P.singleCoreEquiv_inverse_comp_ι n) a
+    (P.singleCoreEquiv_inverse_obj_obj n M) (P.singleCoreEquiv_inverse_obj_obj n N)
 
 end CategoryTheory.ObjectProperty

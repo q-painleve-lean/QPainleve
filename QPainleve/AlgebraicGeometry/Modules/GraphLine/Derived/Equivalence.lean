@@ -38,6 +38,13 @@ theorem derivedGraphLineEquiv_inverse :
     (f.derivedGraphLineEquiv n).inverse =
       (f.graphLineProperty.singleCoreEquiv n).functor ⋙ f.graphLineEquiv.inverse := by rfl
 
+/-- Forgetting the graph condition gives the graph sheaf placed in degree `n`. -/
+theorem derivedGraphLineEquiv_functor_comp_ι :
+    (f.derivedGraphLineEquiv n).functor ⋙ (f.graphLineProperty.singleCore n).ι =
+      f.graphLine ⋙ (singleFunctor X.Modules n).core := by
+  rw [derivedGraphLineEquiv_functor, Functor.assoc,
+    ObjectProperty.singleCoreEquiv_inverse_comp_ι, ← Functor.assoc, graphLineEquiv_functor_comp_ι]
+
 @[simp] theorem derivedGraphLineEquiv_functor_obj_obj
     (x : Discrete (SplitEpi f) × Core (InvertibleSheaf S)) :
     ((f.derivedGraphLineEquiv n).functor.obj x).obj =
@@ -50,13 +57,9 @@ theorem derivedGraphLineEquiv_inverse :
     ((f.derivedGraphLineEquiv n).functor.map a).hom =
       eqToHom (f.derivedGraphLineEquiv_functor_obj_obj n x) ≫
         (singleFunctor X.Modules n).core.map (f.graphLine.map a) ≫
-        eqToHom (f.derivedGraphLineEquiv_functor_obj_obj n y).symm := by
-  change ((f.graphLineProperty.singleCoreEquiv n).inverse.map
-    (f.graphLineEquiv.functor.map a)).hom = _
-  rw [ObjectProperty.singleCoreEquiv_inverse_map_hom, graphLineEquiv_functor_map_hom,
-    Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
-  simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
-  rfl
+        eqToHom (f.derivedGraphLineEquiv_functor_obj_obj n y).symm :=
+  ObjectProperty.map_hom_of_comp_ι_eq (f.derivedGraphLineEquiv_functor_comp_ι n) a
+    (f.derivedGraphLineEquiv_functor_obj_obj n x) (f.derivedGraphLineEquiv_functor_obj_obj n y)
 
 variable (K : (f.graphLineProperty.singleCore n).FullSubcategory)
 
@@ -69,9 +72,8 @@ theorem derivedGraphLineEquiv_inverse_obj :
     (f.derivedGraphLineEquiv n).inverse.map a =
       eqToHom (f.derivedGraphLineEquiv_inverse_obj n K) ≫
         f.graphLineEquiv.inverse.map ((f.graphLineProperty.singleCoreEquiv n).functor.map a) ≫
-        eqToHom (f.derivedGraphLineEquiv_inverse_obj n L).symm := by
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  rfl
+        eqToHom (f.derivedGraphLineEquiv_inverse_obj n L).symm :=
+  Functor.congr_hom (f.derivedGraphLineEquiv_inverse n) a
 
 /-- The equation of the reconstructed section is the annihilator of the
 cohomology sheaf in the specified degree. -/
