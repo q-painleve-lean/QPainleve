@@ -60,7 +60,7 @@ defining ideal and its open. -/
       ((Subobject.pullback g).obj (I.openPart U)).Factors p ↔
         ((I.comap g).openPart (g ⁻¹ᵁ U)).Factors p := by
     rw [Limits.pullback_factors_iff, openPart_factors_iff, openPart_factors_iff,
-      ← map_bot p, ← le_map_iff_comap_le, ← map_comp, map_bot,
+      ← map_ker p g, le_map_iff_comap_le,
       Set.range_subset_iff, Set.range_subset_iff]
     rfl
   exact le_antisymm (Subobject.le_of_factors ((he _).mp (Subobject.factors_self _)))

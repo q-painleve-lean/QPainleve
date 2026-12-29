@@ -11,6 +11,7 @@ import QPainleve.RingTheory.FittingIdeal.FixedRank
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
 import TauCeti.AlgebraicGeometry.VectorBundle.Stalk
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
+import TauCeti.AlgebraicGeometry.IdealSheaf.Locality
 
 /-! # Fitting equations for vector bundles of fixed rank -/
 
@@ -64,7 +65,6 @@ theorem isVectorBundleOfRank_pullback_iff_fittingIdeal (g : Y ⟶ X) (r : ℕ) :
     fittingIdeal_pullback, IdealSheafData.comap_eq_top_iff,
     Scheme.Hom.preimage_eq_top_iff_range_subset]
   refine and_congr Iff.rfl (forall_congr' fun k ↦ forall_congr' fun _ ↦ ?_)
-  rw [fittingIdeal_pullback, ← IdealSheafData.map_bot, IdealSheafData.le_map_iff_comap_le,
-    le_bot_iff]
+  rw [fittingIdeal_pullback, ← IdealSheafData.le_ker_iff_comap_eq_bot]
 
 end AlgebraicGeometry.Scheme.Modules
