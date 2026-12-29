@@ -20,8 +20,36 @@ images, the latter only the chosen cohomology sheaf.
 public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules DerivedCategory
+open TauCeti.AlgebraicGeometry
 
 universe u w w'
+
+namespace AlgebraicGeometry.Scheme.Hom
+
+/-- On an affine-support chart with bundle direct image, a point has a
+graph-line neighbourhood precisely when the bundle has rank one there and
+the fibre misses the supports in all other degrees. The closed-image
+hypothesis gives a common neighbourhood for these vanishings. -/
+theorem mem_derivedGraphLineLocus_iff_of_isFiniteLocallyFree
+    {X S : Scheme.{u}} [HasDerivedCategory.{w} X.Modules] (f : X ⟶ S)
+    (n : ℤ) (K : Core (DerivedCategory X.Modules))
+    [((homologyFunctor X.Modules n).obj K.of).IsQuasicoherent]
+    (hM : ∀ U : X.affineOpens,
+      Module.Finite Γ(X, U) Γ((homologyFunctor X.Modules n).obj K.of, U))
+    [IsAffineHom ((((homologyFunctor X.Modules n).obj K.of).annihilator hM).subschemeι ≫ f)]
+    (hF : isFiniteLocallyFree S ((pushforward f).obj ((homologyFunctor X.Modules n).obj K.of)))
+    (hc : IsClosed (⋃ j : ℤ, ⋃ _ : j ≠ n,
+      f '' ((homologyFunctor X.Modules j).obj K.of).stalkSupport)) (s : S) :
+    s ∈ f.derivedGraphLineLocus n K ↔
+      s ∈ (FiniteLocallyFreeSheaf.rankLocus ⟨_, hF⟩ 1).toOpens ∧
+        ∀ j : ℤ, j ≠ n → s ∉ f '' ((homologyFunctor X.Modules j).obj K.of).stalkSupport := by
+  erw [derivedGraphLineLocus_eq_inf_interior,
+    f.derivedGraphLineLocus_singleFunctor_eq_rankLocus n _ hM hF, TopologicalSpace.Opens.mem_inf]
+  apply and_congr_right'
+  rw [← SetLike.mem_coe, TopologicalSpace.Opens.coe_interior, hc.isOpen_compl.interior_eq]
+  simp
+
+end AlgebraicGeometry.Scheme.Hom
 
 namespace CategoryTheory.IsPullback
 

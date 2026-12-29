@@ -60,4 +60,21 @@ theorem le_derivedGraphLineLocus_singleFunctor_pullback_iff (p : Y ⟶ X)
   exact ((q ∣_ V).graphLineProperty).prop_iff_of_iso
     (Core.isoMk ((pullbackComp (q ⁻¹ᵁ V).ι p).app M.of))
 
+/-- If an open represents the graph-line condition on test schemes, the largest
+graph neighbourhood of the pulled-back sheaf is its inverse image. -/
+theorem derivedGraphLineLocus_singleFunctor_pullback_eq_preimage_of_range
+    {S : Scheme.{u}} (f : X ⟶ S) (n : ℤ) (M : Core X.Modules) (U : S.Opens)
+    (h : ∀ {Z W : Scheme.{u}} {a : Z ⟶ X} {b : Z ⟶ W} {i : W ⟶ S},
+      IsPullback a b f i → (b.graphLineProperty ((pullback a).core.obj M) ↔ Set.range i ⊆ U))
+    {p : Y ⟶ X} {g : T ⟶ S} (H : IsPullback p q f g) :
+    q.derivedGraphLineLocus n ((singleFunctor _ n).core.obj ((pullback p).core.obj M)) =
+      g ⁻¹ᵁ U := by
+  apply eq_of_forall_le_iff
+  intro V
+  rw [le_derivedGraphLineLocus_singleFunctor_pullback_iff,
+    h ((isPullback_morphismRestrict q V).flip.paste_horiz H),
+    Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι,
+    Set.image_subset_iff]
+  rfl
+
 end AlgebraicGeometry.Scheme.Hom

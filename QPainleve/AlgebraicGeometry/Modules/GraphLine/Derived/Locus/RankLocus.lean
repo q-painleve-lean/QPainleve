@@ -34,14 +34,8 @@ theorem derivedGraphLineLocus_singleFunctor_pullback_eq_preimage_rankLocus
     [HasDerivedCategory.{w'} Y.Modules] (H : IsPullback p q f g) :
     q.derivedGraphLineLocus n ((singleFunctor _ n).core.obj ((pullback p).core.obj ⟨M⟩)) =
       g ⁻¹ᵁ (FiniteLocallyFreeSheaf.rankLocus ⟨_, hF⟩ 1).toOpens := by
-  apply eq_of_forall_le_iff
-  intro V
-  rw [le_derivedGraphLineLocus_singleFunctor_pullback_iff,
-    f.graphLineProperty_pullback_iff_range_subset M hM hF
-      ((isPullback_morphismRestrict q V).flip.paste_horiz H),
-    Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, Scheme.Opens.range_ι,
-    Set.image_subset_iff]
-  rfl
+  exact q.derivedGraphLineLocus_singleFunctor_pullback_eq_preimage_of_range f n ⟨M⟩ _
+    (fun H ↦ f.graphLineProperty_pullback_iff_range_subset M hM hF H) H
 
 include hM in
 /-- For affine support and a bundle direct image, the largest graph
