@@ -5,10 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Subobject.Basic
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-
-import QPainleve.CategoryTheory.Subobject.Functor
+public import QPainleve.CategoryTheory.Subobject.Functor
 
 /-!
 # Intersecting a diagram with a subobject at a terminal vertex
@@ -35,15 +33,12 @@ variable [P.ι.PreservesMonomorphisms]
 
 /-- Evaluation of a diagram subobject at one vertex, as a monotone map. -/
 noncomputable def FullSubcategory.vertexSubobject (X : P.FullSubcategory) (j : J) :
-    Subobject X →o Subobject (X.obj.obj j) where
-  toFun S := Subobject.mk ((P.ι ⋙ (evaluation J A).obj j).map S.arrow)
-  monotone' := by
-    intro S T h
-    let V := P.ι ⋙ (evaluation J A).obj j
-    exact V.subobjectMk_map_arrow_le h
+    Subobject X →o Subobject (X.obj.obj j) :=
+  (P.ι ⋙ (evaluation J A).obj j).subobjectOrderHom X
 
 theorem FullSubcategory.vertexSubobject_apply (S : Subobject X) (j : J) :
     X.vertexSubobject j S = Subobject.mk ((P.ι ⋙ (evaluation J A).obj j).map S.arrow) := by
+  rw [← Functor.subobjectOrderHom_mk, Subobject.mk_arrow]
   rfl
 
 /-- On a representative, vertex evaluation takes the component of the mono. -/
@@ -51,7 +46,7 @@ theorem FullSubcategory.vertexSubobject_apply (S : Subobject X) (j : J) :
 theorem vertexSubobject_mk {Y : P.FullSubcategory} (f : Y ⟶ X) [Mono f] (j : J) :
     X.vertexSubobject j (Subobject.mk f) =
       Subobject.mk ((P.ι ⋙ (evaluation J A).obj j).map f) := by
-  exact (P.ι ⋙ (evaluation J A).obj j).subobjectMk_map_arrow_mk f
+  exact (P.ι ⋙ (evaluation J A).obj j).subobjectOrderHom_mk f
 
 /-- Subobject containment is detected by all vertex subobjects. Componentwise
 factorizations are automatically natural by cancellation against a mono. -/
@@ -60,6 +55,7 @@ theorem le_iff_vertexSubobject_le (S T : Subobject X) :
   refine ⟨fun h j ↦ (X.vertexSubobject j).monotone h, fun h ↦ ?_⟩
   have hm : Mono T.arrow.hom := P.ι.map_mono T.arrow
   have hs : Mono S.arrow.hom := P.ι.map_mono S.arrow
+  simp only [FullSubcategory.vertexSubobject_apply] at h
   let a (j : J) := Subobject.ofMkLEMk (S.arrow.hom.app j) (T.arrow.hom.app j) (h j)
   have ha (j : J) : a j ≫ T.arrow.hom.app j = S.arrow.hom.app j :=
     Subobject.ofMkLEMk_comp _
@@ -74,13 +70,15 @@ theorem le_iff_vertexSubobject_le (S T : Subobject X) :
 inverse image of the subobject at the target. -/
 theorem vertexSubobject_le_pullback (S : Subobject X) {j k : J} (f : j ⟶ k) :
     X.vertexSubobject j S ≤ (Subobject.pullback (X.obj.map f)).obj (X.vertexSubobject k S) := by
-  have : Mono S.arrow.hom := P.ι.map_mono S.arrow
-  refine Subobject.le_pullback_of_comm _ ((Subobject.underlyingIso (S.arrow.hom.app j)).hom ≫
-    (Subobject.underlying.obj S).obj.map f ≫ (Subobject.underlyingIso (S.arrow.hom.app k)).inv) ?_
-  change _ ≫ (Subobject.mk (S.arrow.hom.app k)).arrow =
-    (Subobject.mk (S.arrow.hom.app j)).arrow ≫ X.obj.map f
-  erw [Category.assoc, Category.assoc, Subobject.underlyingIso_arrow, S.arrow.hom.naturality,
-    ← Category.assoc, Subobject.underlyingIso_hom_comp_eq_mk]
+  induction S using Subobject.ind with
+  | h m =>
+    have : Mono m.hom := P.ι.map_mono m
+    rw [vertexSubobject_mk, vertexSubobject_mk]
+    change Subobject.mk (m.hom.app j) ≤ (Subobject.pullback _).obj (Subobject.mk (m.hom.app k))
+    rw [Subobject.pullback_obj_mk (IsPullback.of_hasPullback _ _)]
+    exact Subobject.mk_le_mk_of_comm
+      (pullback.lift _ _ (m.hom.naturality f)) (pullback.lift_snd _ _ _)
+
 
 end Evaluation
 
@@ -94,26 +92,21 @@ variable [HasPullbacks P.FullSubcategory]
 private noncomputable abbrev toConstant : X ⟶ (P.lift (Functor.const J) hP).obj (X.obj.obj w) :=
   homMk (coconeOfDiagramTerminal hw X.obj).ι
 
-private noncomputable abbrev constantMono (S : Subobject (X.obj.obj w)) :=
-  (P.lift (Functor.const J) hP).map S.arrow
-
-private instance mono_constantMono (S : Subobject (X.obj.obj w)) :
-    Mono (constantMono hP X S) :=
-  P.ι.mono_of_mono_map (NatTrans.mono_of_mono_app ((Functor.const J).map S.arrow))
+private instance : (P.lift (Functor.const J) hP).PreservesMonomorphisms where
+  preserves f := P.ι.mono_of_mono_map (NatTrans.mono_of_mono_app ((Functor.const J).map f))
 
 private noncomputable def intersectAt (S : Subobject (X.obj.obj w)) : Subobject X :=
-  Subobject.mk (pullback.snd (constantMono hP X S) (toConstant hP hw X))
+  (Subobject.pullback (toConstant hP hw X)).obj
+    ((P.lift (Functor.const J) hP).subobjectOrderHom _ S)
 
 private theorem vertex_intersectAt (S : Subobject (X.obj.obj w)) (j : J) :
     X.vertexSubobject j (intersectAt hP hw X S) =
       (Subobject.pullback (X.obj.map (hw.from j))).obj S := by
-  rw [intersectAt, vertexSubobject_mk]
-  have h := (IsPullback.of_hasPullback (constantMono hP X S) (toConstant hP hw X)).map
-    (P.ι ⋙ (evaluation J A).obj j)
-  have e := Subobject.pullback_obj_mk h
-  change (Subobject.pullback (X.obj.map (hw.from j))).obj (Subobject.mk S.arrow) = _ at e
-  rw [Subobject.mk_arrow] at e
-  exact e.symm
+  induction S using Subobject.ind with
+  | h m =>
+    have h := IsPullback.of_hasPullback ((P.lift (Functor.const J) hP).map m) (toConstant hP hw X)
+    rw [intersectAt, Functor.subobjectOrderHom_mk, Subobject.pullback_obj_mk h, vertexSubobject_mk]
+    exact (Subobject.pullback_obj_mk (h.map (P.ι ⋙ (evaluation J A).obj j))).symm
 
 private noncomputable def intersectAtInsertion :
     GaloisInsertion (X.vertexSubobject w) (intersectAt hP hw X) := by
@@ -139,18 +132,6 @@ noncomputable def diagramIntersection : Subobject (X.obj.obj w) ↪o Subobject X
     X.vertexSubobject j (diagramIntersection hP hw X S) =
       (Subobject.pullback (X.obj.map (hw.from j))).obj S := by
   exact vertex_intersectAt hP hw X S j
-
-/-- The subdiagram recovers the prescribed subobject at the terminal vertex. -/
-@[simp high]
-theorem vertexSubobject_diagramIntersection_self (S : Subobject (X.obj.obj w)) :
-    X.vertexSubobject w (diagramIntersection hP hw X S) = S :=
-  (intersectAtInsertion hP hw X).l_u_eq S
-
-/-- Intersection gives the largest subdiagram whose terminal value is contained
-in the prescribed subobject. -/
-theorem le_diagramIntersection_iff (Y : Subobject X) (S : Subobject (X.obj.obj w)) :
-    Y ≤ diagramIntersection hP hw X S ↔ X.vertexSubobject w Y ≤ S :=
-  ((intersectAtInsertion hP hw X).gc Y S).symm
 
 /-- Terminal evaluation and intersection form a Galois insertion. -/
 noncomputable def diagramIntersectionInsertion :

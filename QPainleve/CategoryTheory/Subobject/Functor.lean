@@ -32,4 +32,14 @@ mapping the original mono. -/
   apply Subobject.mk_eq_mk_of_comm _ _ (F.mapIso (Subobject.underlyingIso m))
   rw [Functor.mapIso_hom, ← F.map_comp, Subobject.underlyingIso_hom_comp_eq_mk]
 
+/-- A functor preserving monomorphisms acts on subobjects by applying it to the mono. -/
+def subobjectOrderHom [F.PreservesMonomorphisms] (X : C) :
+    Subobject X →o Subobject (F.obj X) :=
+  (Subobject.lower (MonoOver.lift (Over.post F) fun m ↦ F.map_mono m.arrow)).toOrderHom
+
+@[simp] theorem subobjectOrderHom_mk [F.PreservesMonomorphisms] {A : C}
+    (m : A ⟶ X) [Mono m] :
+    F.subobjectOrderHom X (Subobject.mk m) = Subobject.mk (F.map m) := by
+  rfl
+
 end CategoryTheory.Functor

@@ -105,9 +105,10 @@ cohomology condition, even for an infinite diagram. -/
 noncomputable instance instHeartVertexBoundedInfHomologyIn
     (R : ObjectProperty (J ⥤ A))
     [R.IsClosedUnderIsomorphisms] [(homologyIn.{w} R).IsTriangulated] :
-    ((vertexBounded J A ⊓ homologyIn R).tStructure t).Heart R.FullSubcategory :=
-  have := R.containsZero_of_homologyIn.{w}
-  (vertexBounded J A ⊓ homologyIn R).tStructureHeart t _ fun X ↦ by
+    letI := R.containsZero_of_homologyIn.{w}
+    ((vertexBounded J A ⊓ homologyIn R).tStructure t).Heart R.FullSubcategory := by
+  letI := R.containsZero_of_homologyIn.{w}
+  exact (vertexBounded J A ⊓ homologyIn R).tStructureHeart t _ fun X ↦ by
     change vertexBounded J A ((singleFunctor _ 0).obj X) ∧
       homologyIn R ((singleFunctor _ 0).obj X) ↔ _
     simp

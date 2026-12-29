@@ -47,19 +47,6 @@ theorem ObjectProperty.bounded_tStructure_iff_le_bounded :
 
 end
 
-/-- Restricting a t-exact functor to a triangulated subcategory with an
-induced t-structure remains t-exact. In particular the usual truncation
-comparison isomorphisms apply directly to the restricted vertex functors. -/
-instance ObjectProperty.tExact_ι_comp {C : Type*} [Category* C] [Preadditive C]
-    [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
-    [Pretriangulated C] {D : Type*} [Category* D] [Preadditive D]
-    [HasZeroObject D] [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive]
-    [Pretriangulated D] (P : ObjectProperty C) [P.IsTriangulated]
-    (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] (t : TStructure C)
-    (u : TStructure D) [P.HasInducedTStructure t] [F.TExact t u] :
-    (P.ι ⋙ F).TExact (P.tStructure t) u :=
-  (P.tExact_ι t).comp inferInstance
-
 namespace JointlyReflectIsomorphisms
 
 variable {C I : Type*} {D : I → Type*} [Category* C] [∀ i, Category* (D i)]
@@ -85,6 +72,7 @@ theorem hasInducedTStructure_iff_exists_truncLE
   constructor
   · intro ht X
     refine ⟨_, ((P.tStructure t).truncLEι 0).app X, fun i ↦ ?_⟩
+    let := (P.tExact_ι t).comp (inferInstance : (F i).TExact t (u i))
     exact ⟨((P.ι ⋙ F i).truncLECompIso (P.tStructure t) (u i) 0).app X,
       ((P.ι ⋙ F i).truncLECompIso_hom_app_truncLEι_app (P.tStructure t) (u i) 0 X).symm⟩
   · intro h
