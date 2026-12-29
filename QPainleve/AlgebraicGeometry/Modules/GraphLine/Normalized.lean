@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.LineBundle.TensorDualFamily
+public import QPainleve.AlgebraicGeometry.LineBundle.TensorDual.Family
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Bare
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Equivalence
 

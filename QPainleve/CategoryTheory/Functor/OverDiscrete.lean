@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Functor.UncurryDiscrete
+import TauCeti.CategoryTheory.Functor.Currying
 
 /-! # Equivalences varying over a discrete parameter -/
 
@@ -33,33 +34,20 @@ variable (F : I → C ⥤ D)
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   simp [overDiscrete, uncurry_obj_map]
 
-private def isoByFibre {H K : Discrete I × C ⥤ D}
-    (e : ∀ i : Discrete I, (curry.obj H).obj i ≅ (curry.obj K).obj i) : H ≅ K :=
-  fullyFaithfulCurry.preimageIso (Discrete.natIso e)
-
-private theorem isoByFibre_hom_app {H K : Discrete I × C ⥤ D}
-    (e : ∀ i : Discrete I, (curry.obj H).obj i ≅ (curry.obj K).obj i) (p : Discrete I × C) :
-    (isoByFibre e).hom.app p = (e p.1).hom.app p.2 := by
-  exact congrArg (fun t ↦ (t.app p.1).app p.2)
-    (fullyFaithfulCurry.map_preimage (Discrete.natIso e).hom)
-
 /-- Assemble the comparison with the second projection after applying
 a functor on each fibre. This only uses naturality within one fibre. -/
 def isoOverDiscreteSnd (H : Discrete I × C ⥤ D)
     (e : ∀ i, CategoryTheory.Prod.sectR (Discrete.mk i) C ⋙ H ≅ F i) :
     H ≅ overDiscrete F ⋙ CategoryTheory.Prod.snd _ _ :=
-  isoByFibre fun i ↦ by
-    refine (e i.as) ≪≫ NatIso.ofComponents (fun _ ↦ Iso.refl _) ?_
-    intro X Y b
-    simp [overDiscrete, uncurry_obj_map]
+  isoByFibre fun i ↦ e i.as ≪≫
+    (eqToIso (const_obj_prod'_comp_uncurry_obj (Discrete.functor F) i (𝟭 C))).symm
 
 @[simp] theorem isoOverDiscreteSnd_hom_app (H : Discrete I × C ⥤ D)
     (e : ∀ i, CategoryTheory.Prod.sectR (Discrete.mk i) C ⋙ H ≅ F i) (p : Discrete I × C) :
     (isoOverDiscreteSnd F H e).hom.app p =
       (e p.1.as).hom.app p.2 ≫ eqToHom (by simp) := by
-  erw [eqToHom_refl, Category.comp_id]
-  rw [isoOverDiscreteSnd, isoByFibre_hom_app, Iso.trans_hom, NatTrans.comp_app]
-  exact Category.comp_id _
+  erw [isoOverDiscreteSnd, isoByFibre_hom_app, Iso.trans_hom, NatTrans.comp_app,
+    Iso.symm_hom, eqToIso.inv, CategoryTheory.eqToHom_app]
 
 variable {J C' D' : Type*} [Category* C'] [Category* D'] (G : J → C' ⥤ D')
     (φ : Discrete I ⥤ Discrete J) (A : C ⥤ C') (B : D ⥤ D')

@@ -37,17 +37,37 @@ local notation "π" => CategoryTheory.Prod.snd (Discrete (SplitEpi f)) C
 
 /-- On all graphs together, evaluation is the second projection after
 restoring the reference line of the section. -/
-def graphLineEvaluationIso : f.graphLineEquiv.functor ⋙ W ≅ (E).inverse ⋙ π := by
-  rw [InvertibleSheaf.tensorDualFamilyEquivalence_inverse]
-  exact Functor.isoOverDiscreteSnd _ _ e
+def graphLineEvaluationIso : f.graphLineEquiv.functor ⋙ W ≅ (E).inverse ⋙ π :=
+  Functor.isoOverDiscreteSnd _ _ e ≪≫
+    (eqToIso (congrArg (· ⋙ π) (InvertibleSheaf.tensorDualFamilyEquivalence_inverse V))).symm
+
+@[simp] theorem graphLineEvaluationIso_hom_app (p : P) :
+    (f.graphLineEvaluationIso V W e).hom.app p =
+      (e p.1.as).hom.app p.2 ≫ eqToHom (by
+        rw [Functor.comp_obj, InvertibleSheaf.tensorDualFamilyEquivalence_inverse,
+          Functor.overDiscrete_obj]
+        rfl) := by
+  simp only [graphLineEvaluationIso, Iso.trans_hom, NatTrans.comp_app, Iso.symm_hom,
+    eqToIso.inv, CategoryTheory.eqToHom_app, Functor.isoOverDiscreteSnd_hom_app,
+    Category.assoc, eqToHom_trans]
 
 /-- The prescribed line is recovered functorially by evaluation, including
 the action on automorphisms. -/
 def normalizedGraphLineEvaluationIso :
-    (f.normalizedGraphLineEquiv V).functor ⋙ W ≅ π := by
-  rw [normalizedGraphLineEquiv_functor]
-  exact Functor.associator _ _ _ ≪≫
-    Iso.inverseCompIso (G := (E).symm) (f.graphLineEvaluationIso V W e)
+    (f.normalizedGraphLineEquiv V).functor ⋙ W ≅ π :=
+  (eqToIso (congrArg (· ⋙ W) (f.normalizedGraphLineEquiv_functor V))) ≪≫
+    Functor.associator _ _ _ ≪≫
+      Iso.inverseCompIso (G := (E).symm) (f.graphLineEvaluationIso V W e)
+
+@[simp] theorem normalizedGraphLineEvaluationIso_hom_app (p : P) :
+    (f.normalizedGraphLineEvaluationIso V W e).hom.app p =
+      eqToHom (by rw [normalizedGraphLineEquiv_functor]; rfl) ≫
+        (f.graphLineEvaluationIso V W e).hom.app ((E).functor.obj p) ≫
+          (π).map ((E).unitIso.inv.app p) := by
+  simp only [normalizedGraphLineEvaluationIso, Iso.trans_hom, NatTrans.comp_app,
+    eqToIso.hom, CategoryTheory.eqToHom_app, Functor.associator_hom_app, Category.id_comp,
+    Iso.inverseCompIso_hom_app, Equivalence.symm_counitIso, Iso.symm_hom]
+  rfl
 
 /-- Conversely the recovered coefficient of a graph sheaf is its
 evaluation, naturally in all isomorphisms of sheaves. -/
@@ -55,5 +75,13 @@ def normalizedGraphLineInverseSndIso :
     (f.normalizedGraphLineEquiv V).inverse ⋙ π ≅ W :=
   (Iso.isoInverseComp (G := f.normalizedGraphLineEquiv V)
     (f.normalizedGraphLineEvaluationIso V W e)).symm
+
+@[simp] theorem normalizedGraphLineInverseSndIso_hom_app
+    (M : f.graphLineProperty.FullSubcategory) :
+    (f.normalizedGraphLineInverseSndIso V W e).hom.app M =
+      (f.normalizedGraphLineEvaluationIso V W e).inv.app
+        ((f.normalizedGraphLineEquiv V).inverse.obj M) ≫
+          W.map ((f.normalizedGraphLineEquiv V).counitIso.hom.app M) := by
+  rw [normalizedGraphLineInverseSndIso, Iso.symm_hom, Iso.isoInverseComp_inv_app]
 
 end AlgebraicGeometry.Scheme.Hom

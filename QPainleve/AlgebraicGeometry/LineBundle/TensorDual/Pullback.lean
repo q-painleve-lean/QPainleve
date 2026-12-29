@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.LineBundle.TensorDualFamily
+public import QPainleve.AlgebraicGeometry.LineBundle.TensorDual.Family
 public import TauCeti.AlgebraicGeometry.LineBundle.Pullback.Dual
 
 /-! # Pullback of a line normalized by a reference line -/
@@ -48,8 +48,21 @@ change, since the map of parameters need not be injective. -/
 def tensorDualFamilyPullbackIso :
     (tensorDualFamilyEquivalence L).functor ⋙ (F).prod (pullback g).core ≅
       (F).prod (pullback g).core ⋙ (tensorDualFamilyEquivalence K).functor := by
-  rw [tensorDualFamilyEquivalence_functor, tensorDualFamilyEquivalence_functor]
+  refine eqToIso (congrArg (· ⋙ (F).prod (pullback g).core)
+    (tensorDualFamilyEquivalence_functor L)) ≪≫ ?_ ≪≫
+    (eqToIso (congrArg ((F).prod (pullback g).core ⋙ ·)
+      (tensorDualFamilyEquivalence_functor K))).symm
   exact Functor.overDiscreteCompIso _ _ _ _ _ fun i ↦ (tensorDualPullbackIso g (a i)).core
+
+@[simp] theorem tensorDualFamilyPullbackIso_hom_app
+    (p : Discrete I × Core (InvertibleSheaf S)) :
+    (tensorDualFamilyPullbackIso g φ L K a).hom.app p =
+      eqToHom (by simp; rfl) ≫
+        CategoryTheory.Prod.mkHom (𝟙 ((F).obj p.1))
+          ((tensorDualPullbackIso g (a p.1.as)).core.hom.app p.2) ≫ eqToHom (by simp; rfl) := by
+  simp only [tensorDualFamilyPullbackIso, Iso.trans_hom, NatTrans.comp_app, eqToIso.hom,
+    Iso.symm_hom, eqToIso.inv, CategoryTheory.eqToHom_app,
+    Functor.overDiscreteCompIso_hom_app, Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
 
 end Family
 
