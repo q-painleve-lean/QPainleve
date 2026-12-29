@@ -65,6 +65,15 @@ theorem graphLineIdeal_eq (M : f.graphLineProperty.FullSubcategory)
     (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M.obj.of, U)) :
     f.graphLineIdeal M = M.obj.of.annihilator hM := by rfl
 
+/-- The scheme structure of the graph is invariant under isomorphisms
+of the ambient modules. -/
+theorem graphLineIdeal_congr {M N : f.graphLineProperty.FullSubcategory}
+    (e : M.obj.of ≅ N.obj.of) : f.graphLineIdeal M = f.graphLineIdeal N := by
+  obtain ⟨hQ, hM, -⟩ := (f.graphLineProperty_iff M.obj).mp M.property
+  obtain ⟨hR, hN, -⟩ := (f.graphLineProperty_iff N.obj).mp N.property
+  rw [f.graphLineIdeal_eq M hM, f.graphLineIdeal_eq N hN]
+  exact annihilator_congr hM e
+
 theorem exists_closed_section_graphLineIdeal (M : f.graphLineProperty.FullSubcategory) :
     ∃ s : SplitEpi f, IsClosedImmersion s.section_ ∧ f.graphLineIdeal M = s.section_.ker := by
   obtain ⟨hQ, hM, hA, hL⟩ := (f.graphLineProperty_iff M.obj).mp M.property

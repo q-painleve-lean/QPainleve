@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.OpenImmersion
+public import TauCeti.AlgebraicGeometry.Morphisms.OpenImmersion
 public import Mathlib.CategoryTheory.Subobject.FactorThru
 
-/-! # Factoring through an open immersion -/
+/-! # Open immersions and open covers -/
 
 public section
 
@@ -26,5 +26,17 @@ variable {X Y T : Scheme.{u}}
   change (∃ l : T ⟶ X, l ≫ i = g) ↔ _
   exact ⟨by rintro ⟨l, rfl⟩; exact Set.range_comp_subset_range l i,
     fun h ↦ ⟨IsOpenImmersion.lift _ _ h, IsOpenImmersion.lift_fac _ _ h⟩⟩
+
+/-- An open cover pulls back to an open cover in any choice of cartesian squares. -/
+theorem Scheme.Hom.isOpenCover_opensRange_of_isPullback {S : Scheme.{u}} (f : X ⟶ S)
+    {I : Type*} {T Y : I → Scheme.{u}}
+    {g : ∀ i, T i ⟶ S} {p : ∀ i, Y i ⟶ X} {q : ∀ i, Y i ⟶ T i}
+    [∀ i, IsOpenImmersion (g i)] [∀ i, IsOpenImmersion (p i)]
+    (H : ∀ i, IsPullback (p i) (q i) f (g i))
+    (hg : TopologicalSpace.IsOpenCover fun i ↦ (g i).opensRange) :
+    TopologicalSpace.IsOpenCover fun i ↦ (p i).opensRange := by
+  apply TopologicalSpace.IsOpenCover.mk
+  simp_rw [← Scheme.preimage_opensRange_of_isPullback (H _).flip]
+  rw [← Scheme.Hom.preimage_iSup, hg, Scheme.Hom.preimage_top]
 
 end AlgebraicGeometry
