@@ -123,14 +123,6 @@ private theorem tensorLines_naturality_app {i j : LocallyDiscrete Jᵒᵖ} (f : 
     (inclusion_obj P j (((D).map f).toFunctor.obj M))) ≫ ·)
     (eqToHom_naturality ((α).naturality f).hom.toNatTrans.app (inclusion_obj P i M).symm).symm
 
-private theorem transport_components {C : Type*} [Category* C] {x y x' y' : C}
-    {e : x ≅ y} {d : x' ≅ y'} {hx : x = x'} {hy : y' = y}
-    (he : e = eqToIso hx ≪≫ d ≪≫ eqToIso hy) :
-    e.hom = eqToHom hx ≫ d.hom ≫ eqToHom hy ∧
-    e.inv = eqToHom hy.symm ≫ d.inv ≫ eqToHom hx.symm := by
-  subst e
-  exact ⟨rfl, Category.assoc _ _ _⟩
-
 /-- The forward comparison retains the tensorator of pullback. -/
 @[simp] theorem tensorLines_naturality_hom_app_hom_iso_hom_hom
     {i j : J} (f : i ⟶ j) (M : (D).obj (O j)) :
@@ -140,7 +132,7 @@ private theorem transport_components {C : Type*} [Category* C] {x y x' y' : C}
         Functor.LaxMonoidal.μ (pullback (X.map f)) M.1.obj.W.X M.2.of.obj ≫
         eqToHom (congrArg (fun m ↦ (pullback (X.map f)).obj m.W.X)
           (tensorLines_app_obj_obj P h j M).symm) := by
-  have H := (transport_components (tensorLines_naturality_app P h f.op.toLoc M)).1
+  have H := (Iso.hom_inv_of_eqToIso_trans (tensorLines_naturality_app P h f.op.toLoc M)).1
   let V := Mod.Labelled.forget (I := I) (G := G) ⋙ Mod.forget (algebraAt A i).X
   have hc := V.map_eqToHom_comp_of_eq
     (A.labelledTensorAction_naturality_hom_app I G (linesOn X) f.op.toLoc (M.1.obj, M.2))
@@ -156,7 +148,7 @@ private theorem transport_components {C : Type*} [Category* C] {x y x' y' : C}
         Functor.OplaxMonoidal.δ (pullback (X.map f)) M.1.obj.W.X M.2.of.obj ≫
         eqToHom (congrArg (fun m ↦ m.W.X)
         (tensorLines_app_obj_obj P h i (((D).map f.op.toLoc).toFunctor.obj M)).symm) := by
-  have H := (transport_components (tensorLines_naturality_app P h f.op.toLoc M)).2
+  have H := (Iso.hom_inv_of_eqToIso_trans (tensorLines_naturality_app P h f.op.toLoc M)).2
   let V := Mod.Labelled.forget (I := I) (G := G) ⋙ Mod.forget (algebraAt A i).X
   have hc := V.map_eqToHom_comp_of_eq
     (A.labelledTensorAction_naturality_inv_app I G (linesOn X) f.op.toLoc (M.1.obj, M.2))

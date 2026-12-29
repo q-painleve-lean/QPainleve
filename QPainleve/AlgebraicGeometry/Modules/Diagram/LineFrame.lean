@@ -40,10 +40,11 @@ local notation "𝓛" => Pseudofunctor.core (Pseudofunctor.ObjectProperty.fullsu
 @[simp↓] theorem fiberEquivalence_functor_obj_hom (i : LocallyDiscrete Jᵒᵖ) (M : (E).obj i) :
     ((frames.fiberEquivalence.{u+1,u} L (unitLine X) i).functor.obj M).hom =
       eqToHom (congrArg (L.app i).toFunctor.obj
-        (frames.fiberEquivalence_functor_obj_left.{u+1,u} L (unitLine X) i M)) ≫ M.iso.hom := by
+        (frames.fiberEquivalence_functor_obj_left.{u+1,u} L (unitLine X) i M)) ≫
+          M.iso.hom ≫ eqToHom ((unitLine_app_obj X i M.snd).trans
+            (unitLine_app_obj X i default).symm) := by
   rw [frames.fiberEquivalence_functor_obj_hom]
-  erw [Functor.const_obj_map, Category.comp_id]
-  rfl
+  rw [eqToHom_map]
 
 /-- The transported frame first compares the line with the pulled-back line,
 then pulls back the frame and uses the monoidal unit comparison. -/
@@ -53,12 +54,17 @@ theorem fiberEquivalence_map_obj_hom {i j : LocallyDiscrete Jᵒᵖ}
       (((E).map a).toFunctor.obj M)).hom =
       eqToHom (congrArg (L.app j).toFunctor.obj (frames.fiberEquivalence_functor_obj_left.{u+1,u}
         L (unitLine X) j (((E).map a).toFunctor.obj M))) ≫
-      (L.naturality a).hom.toNatTrans.app M.fst ≫
+      ((L.naturality a).hom.toNatTrans.app M.fst ≫
         ((𝓛).map a).toFunctor.map M.iso.hom ≫
+          eqToHom (congrArg ((𝓛).map a).toFunctor.obj (unitLine_app_obj X i M.snd)) ≫
           (Core.isoMk (Functor.Monoidal.εIso
-            (InvertibleSheaf.pullback (X.map a.as.unop)))).inv := by
+            (InvertibleSheaf.pullback (X.map a.as.unop)))).inv ≫
+          eqToHom (unitLine_app_obj X j
+            ((TauCeti.Stack.terminal.map a).toFunctor.obj M.snd)).symm) ≫
+        eqToHom ((unitLine_app_obj X j ((TauCeti.Stack.terminal.map a).toFunctor.obj M.snd)).trans
+          (unitLine_app_obj X j default).symm) := by
   rw [fiberEquivalence_functor_obj_hom, twoFiberProduct.map_obj_iso']
-  erw [twoFiberProduct.mapIso_hom]
+  erw [twoFiberProduct.mapIso_hom, unitLine_naturality_inv_app]
   rfl
 
 end lineFrames

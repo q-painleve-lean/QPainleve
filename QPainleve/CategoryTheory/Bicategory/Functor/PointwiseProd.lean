@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Bicategory.NaturalTransformation.Pseudo
+public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.Cat
 
 /-!
 # Pointwise binary products of category-valued pseudofunctors
@@ -25,10 +25,19 @@ open scoped StrongTrans
 
 variable {B : Type u} [Bicategory.{w, v} B] (F G : B ⥤ᵖ Cat.{v', u'})
 
-private lemma prod_congr {C D E H : Cat.{v', u'}} {f g : C ⟶ D} {h k : E ⟶ H}
+/-- Products of equal pairs of 2-cells in Cat agree. -/
+theorem _root_.CategoryTheory.Cat.Hom₂.prod_congr {C D E H : Cat.{v', u'}}
+    {f g : C ⟶ D} {h k : E ⟶ H}
     {α β : f ⟶ g} {γ δ : h ⟶ k} (p : α = β) (q : γ = δ) :
     (α.toNatTrans.prod γ.toNatTrans).toCatHom₂ =
       (β.toNatTrans.prod δ.toNatTrans).toCatHom₂ := by rw [p, q]
+
+/-- Pairings of equal pairs of 2-cells in Cat agree. -/
+theorem _root_.CategoryTheory.Cat.Hom₂.prod'_congr {C D H : Cat.{v', u'}}
+    {f g : C ⟶ D} {h k : C ⟶ H}
+    {α β : f ⟶ g} {γ δ : h ⟶ k} (p : α = β) (q : γ = δ) :
+    (α.toNatTrans.prod' γ.toNatTrans).toCatHom₂ =
+      (β.toNatTrans.prod' δ.toNatTrans).toCatHom₂ := by rw [p, q]
 
 /-- The binary product of two category-valued pseudofunctors on a common base. -/
 @[simps! -isSimp map_toFunctor_obj map_toFunctor_map map₂_toNatTrans_app
@@ -43,19 +52,19 @@ abbrev pointwiseProd : B ⥤ᵖ Cat.{v', u'} where
   mapComp f g := Cat.Hom.isoMk
     (NatIso.prod (Cat.Hom.toNatIso (F.mapComp f g)) (Cat.Hom.toNatIso (G.mapComp f g)))
   map₂_id f := by
-    exact prod_congr (F.map₂_id f) (G.map₂_id f)
+    exact Cat.Hom₂.prod_congr (F.map₂_id f) (G.map₂_id f)
   map₂_comp η θ := by
-    exact prod_congr (F.map₂_comp η θ) (G.map₂_comp η θ)
+    exact Cat.Hom₂.prod_congr (F.map₂_comp η θ) (G.map₂_comp η θ)
   map₂_whisker_left {_ _ _} f {_ _} η := by
-    exact prod_congr (F.map₂_whisker_left f η) (G.map₂_whisker_left f η)
+    exact Cat.Hom₂.prod_congr (F.map₂_whisker_left f η) (G.map₂_whisker_left f η)
   map₂_whisker_right η f := by
-    exact prod_congr (F.map₂_whisker_right η f) (G.map₂_whisker_right η f)
+    exact Cat.Hom₂.prod_congr (F.map₂_whisker_right η f) (G.map₂_whisker_right η f)
   map₂_associator f g h := by
-    exact prod_congr (F.map₂_associator f g h) (G.map₂_associator f g h)
+    exact Cat.Hom₂.prod_congr (F.map₂_associator f g h) (G.map₂_associator f g h)
   map₂_left_unitor f := by
-    exact prod_congr (F.map₂_left_unitor f) (G.map₂_left_unitor f)
+    exact Cat.Hom₂.prod_congr (F.map₂_left_unitor f) (G.map₂_left_unitor f)
   map₂_right_unitor f := by
-    exact prod_congr (F.map₂_right_unitor f) (G.map₂_right_unitor f)
+    exact Cat.Hom₂.prod_congr (F.map₂_right_unitor f) (G.map₂_right_unitor f)
 
 attribute [simp] pointwiseProd_map_toFunctor_obj pointwiseProd_map_toFunctor_map
 attribute [simp↓] pointwiseProd_map₂_toNatTrans_app
@@ -117,11 +126,11 @@ def map (η : F ⟶ F') (θ : G ⟶ G') : pointwiseProd F G ⟶ pointwiseProd F'
   naturality f := Cat.Hom.isoMk
     (NatIso.prod (Cat.Hom.toNatIso (η.naturality f)) (Cat.Hom.toNatIso (θ.naturality f)))
   naturality_naturality α := by
-    exact prod_congr (η.naturality_naturality α) (θ.naturality_naturality α)
+    exact Cat.Hom₂.prod_congr (η.naturality_naturality α) (θ.naturality_naturality α)
   naturality_id i := by
-    exact prod_congr (η.naturality_id i) (θ.naturality_id i)
+    exact Cat.Hom₂.prod_congr (η.naturality_id i) (θ.naturality_id i)
   naturality_comp f g := by
-    exact prod_congr (η.naturality_comp f g) (θ.naturality_comp f g)
+    exact Cat.Hom₂.prod_congr (η.naturality_comp f g) (θ.naturality_comp f g)
 
 variable (η : F ⟶ F') (θ : G ⟶ G')
 
@@ -149,6 +158,88 @@ variable (η : F ⟶ F') (θ : G ⟶ G')
         ((θ.naturality f).inv.toNatTrans.app X.2) ≫
       eqToHom (Functor.congr_obj (map_app_toFunctor η θ j)
         (((pointwiseProd F G).map f).toFunctor.obj X)).symm := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
+
+variable {H : B ⥤ᵖ Cat.{v', u'}}
+
+/-- Pair two strong transformations with a common source. -/
+def lift (α : H ⟶ F) (β : H ⟶ G) : H ⟶ pointwiseProd F G where
+  app i := ((α.app i).toFunctor.prod' (β.app i).toFunctor).toCatHom
+  naturality f := Cat.Hom.isoMk ((prodFunctorToFunctorProd _ _ _).mapIso
+    (Iso.prod (Cat.Hom.toNatIso (α.naturality f)) (Cat.Hom.toNatIso (β.naturality f))))
+  naturality_naturality p := by
+    exact Cat.Hom₂.prod'_congr (α.naturality_naturality p) (β.naturality_naturality p)
+  naturality_id i := by
+    exact Cat.Hom₂.prod'_congr (α.naturality_id i) (β.naturality_id i)
+  naturality_comp f g := by
+    exact Cat.Hom₂.prod'_congr (α.naturality_comp f g) (β.naturality_comp f g)
+
+@[simp] theorem lift_app_toFunctor (α : H ⟶ F) (β : H ⟶ G) (i : B) :
+    ((lift α β).app i).toFunctor = (α.app i).toFunctor.prod' (β.app i).toFunctor := by rfl
+
+@[simp] theorem lift_fst (α : H ⟶ F) (β : H ⟶ G) : lift α β ≫ fst F G = α := by
+  refine StrongTrans.ext (fun i ↦ rfl) fun {i j} f ↦ heq_of_eq ?_
+  apply Iso.ext
+  ext x
+  rw [StrongTrans.comp_naturality_hom_app]
+  exact Category.comp_id _
+
+@[simp] theorem lift_snd (α : H ⟶ F) (β : H ⟶ G) : lift α β ≫ snd F G = β := by
+  refine StrongTrans.ext (fun i ↦ rfl) fun {i j} f ↦ heq_of_eq ?_
+  apply Iso.ext
+  ext x
+  rw [StrongTrans.comp_naturality_hom_app]
+  exact Category.comp_id _
+
+@[simp] theorem lift_fst_snd (α : H ⟶ pointwiseProd F G) :
+    lift (α ≫ fst F G) (α ≫ snd F G) = α := by
+  refine StrongTrans.ext (fun i ↦ rfl) fun {i j} f ↦ heq_of_eq ?_
+  apply Iso.ext
+  ext x
+  change Prod.mkHom (((α ≫ fst F G).naturality f).hom.toNatTrans.app x)
+    (((α ≫ snd F G).naturality f).hom.toNatTrans.app x) = _
+  rw [StrongTrans.comp_naturality_hom_app, StrongTrans.comp_naturality_hom_app]
+  exact CategoryTheory.Prod.hom_ext (Category.comp_id _) (Category.comp_id _)
+
+/-- The projections jointly determine a strong transformation into the product. -/
+theorem hom_ext {α β : H ⟶ pointwiseProd F G}
+    (p : α ≫ fst F G = β ≫ fst F G) (q : α ≫ snd F G = β ≫ snd F G) : α = β := by
+  rw [← lift_fst_snd α, p, q, lift_fst_snd]
+
+/-- The projections jointly determine a modification into the product. -/
+theorem modification_ext {α β : H ⟶ pointwiseProd F G} {m n : α ⟶ β}
+    (p : m ▷ fst F G = n ▷ fst F G) (q : m ▷ snd F G = n ▷ snd F G) : m = n := by
+  apply StrongTrans.homCategory.ext
+  intro i
+  ext x
+  exact CategoryTheory.Prod.hom_ext
+    (congrArg (fun z ↦ (z.as.app i).toNatTrans.app x) p)
+    (congrArg (fun z ↦ (z.as.app i).toNatTrans.app x) q)
+
+/-- Pair modifications between the two components of a lift. -/
+def lift₂ {α α' : H ⟶ F} {β β' : H ⟶ G} (m : α ⟶ α') (n : β ⟶ β') :
+    lift α β ⟶ lift α' β' where
+  as.app i := ((m.as.app i).toNatTrans.prod' (n.as.app i).toNatTrans).toCatHom₂
+  as.naturality f := Cat.Hom₂.prod'_congr (m.as.naturality f) (n.as.naturality f)
+
+variable {α α' : H ⟶ F} {β β' : H ⟶ G} (m : α ⟶ α') (n : β ⟶ β')
+
+@[simp] theorem lift₂_fst :
+    lift₂ m n ▷ fst F G =
+      eqToHom (lift_fst α β) ≫ m ≫ eqToHom (lift_fst α' β').symm := by
+  apply StrongTrans.homCategory.ext
+  intro i
+  simp only [StrongTrans.homCategory_comp_as_app, StrongTrans.eqToHom_as_app]
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
+
+@[simp] theorem lift₂_snd :
+    lift₂ m n ▷ snd F G =
+      eqToHom (lift_snd α β) ≫ n ≫ eqToHom (lift_snd α' β').symm := by
+  apply StrongTrans.homCategory.ext
+  intro i
+  simp only [StrongTrans.homCategory_comp_as_app, StrongTrans.eqToHom_as_app]
   erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
   rfl
 

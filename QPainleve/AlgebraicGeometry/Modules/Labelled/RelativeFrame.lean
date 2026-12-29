@@ -45,7 +45,7 @@ def windowFrameSplitting :
   refine TauCeti.Stack.frames.equivalence.{max v w + 1, max v w} L (unitLine X)
       (P.tensorLines h) ?_
   rintro ⟨⟨i⟩⟩
-  rw [tensorLines_app_toFunctor]
+  rw [tensorLines_app_toFunctor, unitLine_app_obj]
   have : (labelledPropertyAt P i).IsClosedUnderIsomorphisms :=
     inferInstanceAs ((P.prop ⟨op i⟩).IsClosedUnderIsomorphisms)
   have H := (CategoryTheory.ObjectProperty.windowFrameEquivalence (labelledPropertyAt P i)
@@ -71,5 +71,41 @@ local notation "E" => windowFrameSplitting P h L σ t hw e
       (tensorBy (A := (algebraAt A i).X) K.of.obj).obj M.fst.obj := by
   rw [windowFrameSplitting_hom, TauCeti.Stack.frames.act_app_toFunctor, Functor.comp_obj]
   exact tensorLines_app_obj_obj P h i (M.fst, K)
+
+/-- The line coordinate of the inverse splitting recovers the specified window
+naturally on each fibre. -/
+def windowFrameSplittingInverseLineIso (i : J) :
+    ((E).inv.app ⟨op i⟩).toFunctor ⋙ CategoryTheory.Prod.snd _ _ ≅
+      (L.app ⟨op i⟩).toFunctor := by
+  have : (labelledPropertyAt P i).IsClosedUnderIsomorphisms :=
+    inferInstanceAs ((P.prop ⟨op i⟩).IsClosedUnderIsomorphisms)
+  let W := CategoryTheory.ObjectProperty.windowFrameEquivalence (labelledPropertyAt P i)
+    (h i) σ t (hw i)
+  let F : (labelledPropertyAt P i).FullSubcategory ⥤ Core (InvertibleSheaf (X.obj i)) :=
+    (L.app ⟨op i⟩).toFunctor
+  let d : Core (InvertibleSheaf (X.obj i)) :=
+    ((unitLine X).app ⟨op i⟩).toFunctor.obj default
+  let u : d = 𝟙_ (Core (InvertibleSheaf (X.obj i))) := unitLine_app_obj X ⟨op i⟩ default
+  let C : (lineFrames L).obj ⟨op i⟩ ⥤
+      CategoryTheory.ObjectProperty.WindowFrame (labelledPropertyAt P i) σ t (hw i) :=
+    (TauCeti.Stack.frames.fiberEquivalence.{max v w + 1, max v w}
+      L (unitLine X) ⟨op i⟩).functor ⋙
+      CostructuredArrow.map (S := F) (eqToHom u) ⋙
+      (CostructuredArrow.mapNatIso (T := 𝟙_ (Core (InvertibleSheaf (X.obj i))))
+        (show F ≅ (labelledPropertyAt P i).windowLine σ t (hw i) from e i)).functor
+  let D := C.prod (𝟭 (Core (InvertibleSheaf (X.obj i))))
+  have hD : ((E).hom.app ⟨op i⟩).toFunctor = D ⋙ W.functor := by
+    dsimp only [W]
+    rw [windowFrameSplitting_hom, TauCeti.Stack.frames.act_app_toFunctor_eq_comp,
+      tensorLines_app_toFunctor, CategoryTheory.ObjectProperty.windowFrameEquivalence_functor,
+      CategoryTheory.Functor.tensorAction_def]
+    rfl
+  refine Iso.inverseCompIso (G := (E).appEquivalence ⟨op i⟩) ?_
+  change CategoryTheory.Prod.snd _ _ ≅ ((E).hom.app ⟨op i⟩).toFunctor ⋙ _
+  rw [hD]
+  exact CategoryTheory.Functor.isoWhiskerLeft D
+    (CategoryTheory.ObjectProperty.windowFrameLineIso (labelledPropertyAt P i)
+      (h i) σ t (hw i)).symm ≪≫
+    CategoryTheory.Functor.isoWhiskerLeft (D ⋙ W.functor) (e i).symm
 
 end CategoryTheory.Pseudofunctor.ObjectProperty

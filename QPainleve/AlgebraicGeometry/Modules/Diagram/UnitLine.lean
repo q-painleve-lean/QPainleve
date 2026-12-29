@@ -44,7 +44,7 @@ theorem unitLine_comp {S T U : Scheme.{u}} {f : S ⟶ T} {g : T ⟶ U} {h : S �
 variable {J : Type*} [Category* J] (X : J ⥤ Scheme.{u})
 
 /-- The tensor unit in each fibre, with its canonical pullback comparisons. -/
-@[expose] def unitLine : TauCeti.Stack.terminal ⟶ (linesOn X).fullsubcategory.core := by
+def unitLine : TauCeti.Stack.terminal ⟶ (linesOn X).fullsubcategory.core := by
   refine TauCeti.Stack.terminal.point
     (fun i ↦ 𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop))))
     (fun a ↦ Core.isoMk (Functor.Monoidal.εIso (P (X.map a.as.unop)))) ?_ ?_
@@ -71,16 +71,34 @@ variable {J : Type*} [Category* J] (X : J ⥤ Scheme.{u})
     ((unitLine X).app i).toFunctor =
       (Functor.const _).obj (𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop)))) := by rfl
 
+/-- The value of the unit section at any object of the terminal fibre. -/
+theorem unitLine_app_obj (i : LocallyDiscrete Jᵒᵖ)
+    (x : (TauCeti.Stack.terminal (C := J)).obj i) :
+    ((unitLine X).app i).toFunctor.obj x =
+      𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop))) := by
+  rw [unitLine_app_toFunctor]
+  rfl
+
+local notation "𝓛" => Pseudofunctor.core (Pseudofunctor.ObjectProperty.fullsubcategory (linesOn X))
+
 /-- Pullback carries the unit line by its monoidal unit comparison. -/
 @[simp] theorem unitLine_naturality_hom_app {i j : LocallyDiscrete Jᵒᵖ} (a : i ⟶ j)
     (x : (TauCeti.Stack.terminal (C := J)).obj i) :
     ((unitLine X).naturality a).hom.toNatTrans.app x =
-      (Core.isoMk (Functor.Monoidal.εIso (P (X.map a.as.unop)))).hom := by rfl
+      eqToHom (unitLine_app_obj X j ((TauCeti.Stack.terminal.map a).toFunctor.obj x)) ≫
+        (Core.isoMk (Functor.Monoidal.εIso (P (X.map a.as.unop)))).hom ≫
+        eqToHom (congrArg ((𝓛).map a).toFunctor.obj (unitLine_app_obj X i x).symm) := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
 
 /-- The inverse comparison from the pulled-back unit line. -/
 @[simp] theorem unitLine_naturality_inv_app {i j : LocallyDiscrete Jᵒᵖ} (a : i ⟶ j)
     (x : (TauCeti.Stack.terminal (C := J)).obj i) :
     ((unitLine X).naturality a).inv.toNatTrans.app x =
-      (Core.isoMk (Functor.Monoidal.εIso (P (X.map a.as.unop)))).inv := by rfl
+      eqToHom (congrArg ((𝓛).map a).toFunctor.obj (unitLine_app_obj X i x)) ≫
+        (Core.isoMk (Functor.Monoidal.εIso (P (X.map a.as.unop)))).inv ≫
+        eqToHom (unitLine_app_obj X j ((TauCeti.Stack.terminal.map a).toFunctor.obj x)).symm := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
 
 end AlgebraicGeometry.Scheme.Modules

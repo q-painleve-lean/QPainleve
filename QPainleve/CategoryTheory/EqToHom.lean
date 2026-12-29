@@ -44,4 +44,13 @@ theorem Functor.map_eqToHom_comp_of_eq {C B : Type*} [Category* C] [Category* B]
   subst x y a b
   simp [hu, hv]
 
+/-- Both components of an isomorphism transported along endpoint equalities. -/
+theorem Iso.hom_inv_of_eqToIso_trans {C : Type*} [Category* C] {x y x' y' : C}
+    {e : x ≅ y} {d : x' ≅ y'} {hx : x = x'} {hy : y' = y}
+    (he : e = eqToIso hx ≪≫ d ≪≫ eqToIso hy) :
+    e.hom = eqToHom hx ≫ d.hom ≫ eqToHom hy ∧
+    e.inv = eqToHom hy.symm ≫ d.inv ≫ eqToHom hx.symm := by
+  subst e
+  exact ⟨rfl, Category.assoc _ _ _⟩
+
 end CategoryTheory
