@@ -18,19 +18,19 @@ variable {C D I : Type*} [Category* C] [Category* D] (F : I → C ⥤ D)
 
 /-- A natural isomorphism on each fibre of a discrete parameter category
 assembles to a natural isomorphism on the entire product. -/
-def isoByFibre {H K : Discrete I × C ⥤ D}
+def isoByFiber {H K : Discrete I × C ⥤ D}
     (e : ∀ i : Discrete I, (curry.obj H).obj i ≅ (curry.obj K).obj i) : H ≅ K :=
   fullyFaithfulCurry.preimageIso (Discrete.natIso e)
 
-@[simp] theorem isoByFibre_hom_app {H K : Discrete I × C ⥤ D}
+@[simp] theorem isoByFiber_hom_app {H K : Discrete I × C ⥤ D}
     (e : ∀ i : Discrete I, (curry.obj H).obj i ≅ (curry.obj K).obj i) (p : Discrete I × C) :
-    (isoByFibre e).hom.app p = (e p.1).hom.app p.2 := by
+    (isoByFiber e).hom.app p = (e p.1).hom.app p.2 := by
   exact congrArg (fun t ↦ (t.app p.1).app p.2)
     (fullyFaithfulCurry.map_preimage (Discrete.natIso e).hom)
 
-@[simp] theorem isoByFibre_inv_app {H K : Discrete I × C ⥤ D}
+@[simp] theorem isoByFiber_inv_app {H K : Discrete I × C ⥤ D}
     (e : ∀ i : Discrete I, (curry.obj H).obj i ≅ (curry.obj K).obj i) (p : Discrete I × C) :
-    (isoByFibre e).inv.app p = (e p.1).inv.app p.2 := by
+    (isoByFiber e).inv.app p = (e p.1).inv.app p.2 := by
   exact congrArg (fun t ↦ (t.app p.1).app p.2)
     (fullyFaithfulCurry.map_preimage (Discrete.natIso e).inv)
 

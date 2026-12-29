@@ -84,7 +84,7 @@ def bareGraphTwistIso : f.bareGraphTwist ≅ f.graphLine :=
     (G := Discrete.functor fun t : SplitEpi f ↦
       ((SheafOfModules.isInvertible S).ι ⋙ pushforward t.section_).core)
     fun t ↦ (f.tensorBareGraphIso t.as).core) ≪≫
-    (eqToIso f.graphLine_eq).symm
+    (eqToIso f.graphLine_def).symm
 
 instance bareGraphTwist_faithful : f.bareGraphTwist.Faithful :=
   Functor.Faithful.of_iso f.bareGraphTwistIso.symm

@@ -68,15 +68,15 @@ of the dual reference line, pushed along the unchanged section. -/
     (f.normalizedGraphLine_obj_of V (Discrete.mk s, M))
     (by rw [normalizedGraphLine, InvertibleSheaf.tensorDualFamilyEquivalence_functor])
 
-theorem normalizedGraphLine_eq :
+theorem normalizedGraphLine_def :
     f.normalizedGraphLine V = (E).functor ⋙ f.graphLine := by rfl
 
 instance normalizedGraphLine_faithful : (f.normalizedGraphLine V).Faithful := by
-  rw [normalizedGraphLine_eq]
+  rw [normalizedGraphLine_def]
   infer_instance
 
 instance normalizedGraphLine_full [IsSeparated f] : (f.normalizedGraphLine V).Full := by
-  rw [normalizedGraphLine_eq]
+  rw [normalizedGraphLine_def]
   infer_instance
 
 /-- After twisting by the pullback of the corrected coefficient, the
@@ -87,7 +87,7 @@ def normalizedBareGraphIso : (E).functor ⋙ f.bareGraphTwist ≅ f.normalizedGr
 @[simp] theorem normalizedBareGraphIso_hom_app (p : P) :
     (f.normalizedBareGraphIso V).hom.app p =
       f.bareGraphTwistIso.hom.app ((E).functor.obj p) ≫
-        eqToHom (by rw [normalizedGraphLine_eq]; rfl) := by
+        eqToHom (by rw [normalizedGraphLine_def]; rfl) := by
   erw [eqToHom_refl, Category.comp_id]
   rfl
 
@@ -116,8 +116,12 @@ def normalizedGraphLineAtIso :
 variable [IsSeparated f]
 
 /-- Classify graph lines by the section and their prescribed evaluation. -/
+@[simps! unitIso_hom_app unitIso_inv_app counitIso_hom_app counitIso_inv_app]
 def normalizedGraphLineEquiv : P ≌ f.graphLineProperty.FullSubcategory :=
   (E).trans f.graphLineEquiv
+
+theorem normalizedGraphLineEquiv_def :
+    f.normalizedGraphLineEquiv V = (E).trans f.graphLineEquiv := by rfl
 
 theorem normalizedGraphLineEquiv_functor :
     (f.normalizedGraphLineEquiv V).functor = (E).functor ⋙ f.graphLineEquiv.functor := by rfl
@@ -128,6 +132,18 @@ theorem normalizedGraphLineEquiv_inverse :
 @[simp] theorem normalizedGraphLineEquiv_functor_obj_obj (p : P) :
     ((f.normalizedGraphLineEquiv V).functor.obj p).obj = (f.normalizedGraphLine V).obj p := by
   rw [normalizedGraphLineEquiv_functor, Functor.comp_obj, graphLineEquiv_functor_obj_obj]
+  rfl
+
+@[simp] theorem normalizedGraphLineEquiv_functor_map_hom {p q : P} (a : p ⟶ q) :
+    ((f.normalizedGraphLineEquiv V).functor.map a).hom =
+      eqToHom (f.normalizedGraphLineEquiv_functor_obj_obj V p) ≫
+        (f.normalizedGraphLine V).map a ≫
+          eqToHom (f.normalizedGraphLineEquiv_functor_obj_obj V q).symm := by
+  rw [Functor.congr_hom (normalizedGraphLineEquiv_functor f V),
+    Functor.comp_map, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom, graphLineEquiv_functor_map_hom]
+  simp only [ObjectProperty.eqToHom_hom, Category.assoc, eqToHom_trans_assoc,
+    eqToHom_trans]
   rfl
 
 /-- The section is obtained by the same annihilator construction, and

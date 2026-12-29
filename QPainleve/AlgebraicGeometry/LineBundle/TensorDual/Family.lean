@@ -52,6 +52,26 @@ theorem tensorDualFamilyEquivalence_inverse :
   rw [tensorDualFamilyEquivalence_inverse, Functor.overDiscrete_obj]
   rfl
 
+@[simp] theorem tensorDualFamilyEquivalence_functor_map {i : Discrete I} {L M : C}
+    (a : L ⟶ M) :
+    (E).functor.map (X := (i, L)) (Y := (i, M)) ⟨𝟙 _, a⟩ =
+      eqToHom (tensorDualFamilyEquivalence_functor_obj V (i, L)) ≫
+        CategoryTheory.Prod.mkHom (𝟙 i) ((tensorRight (V i.as).dual).core.map a) ≫
+          eqToHom (tensorDualFamilyEquivalence_functor_obj V (i, M)).symm := by
+  rw [Functor.congr_hom (tensorDualFamilyEquivalence_functor V),
+    Functor.overDiscrete_map]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
+
+@[simp] theorem tensorDualFamilyEquivalence_inverse_map {i : Discrete I} {L M : C}
+    (a : L ⟶ M) :
+    (E).inverse.map (X := (i, L)) (Y := (i, M)) ⟨𝟙 _, a⟩ =
+      eqToHom (tensorDualFamilyEquivalence_inverse_obj V (i, L)) ≫
+        CategoryTheory.Prod.mkHom (𝟙 i) ((tensorRight (V i.as)).core.map a) ≫
+          eqToHom (tensorDualFamilyEquivalence_inverse_obj V (i, M)).symm := by
+  rw [Functor.congr_hom (tensorDualFamilyEquivalence_inverse V),
+    Functor.overDiscrete_map]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
+
 @[simp] theorem tensorDualFamilyEquivalence_unitIso_hom_app (p : Discrete I × C) :
     (E).unitIso.hom.app p =
       CategoryTheory.Prod.mkHom (𝟙 p.1)
