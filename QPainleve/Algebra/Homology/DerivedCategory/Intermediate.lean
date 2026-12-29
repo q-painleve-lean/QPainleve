@@ -8,7 +8,7 @@ module
 public import QPainleve.CategoryTheory.Triangulated.TStructure.Intermediate.Basic
 public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Extremal
 public import TauCeti.CategoryTheory.Triangulated.TStructure.Induced
-import TauCeti.CategoryTheory.Triangulated.TStructure.TExact
+public import TauCeti.CategoryTheory.Triangulated.TStructure.TExact
 
 /-! # The two cohomology objects of an intermediate heart in a derived category -/
 
@@ -48,6 +48,14 @@ noncomputable def truncationπ₁IsoSingleFunctor :
         have := h.isGE_obj_obj L
         exact truncLTIsoSingleFunctor_hom_naturality (n - 1) f.hom.hom
 
+@[simp] theorem truncationπ₁IsoSingleFunctor_hom_app :
+    letI := h.isGE_obj_obj K
+    h.truncationπ₁IsoSingleFunctor.hom.app K =
+      D.ι.map (((D.tStructure t).truncLEIsoTruncLT (n - 1) n (by lia)).inv.app K.obj) ≫
+        (D.ι.truncLECompIso (D.tStructure t) t (n - 1)).hom.app K.obj ≫
+          (truncLTIsoSingleFunctor K.obj.obj (n - 1)).hom := by
+  exact Category.assoc _ _ _
+
 /-- The upper endpoint of the truncation sequence is naturally the upper
 cohomology sheaf placed in degree `n`. -/
 noncomputable def truncationπ₃IsoSingleFunctor :
@@ -60,5 +68,11 @@ noncomputable def truncationπ₃IsoSingleFunctor :
         have := h.isLE_obj_obj K
         have := h.isLE_obj_obj L
         exact truncGEIsoSingleFunctor_hom_naturality n f.hom.hom
+
+@[simp] theorem truncationπ₃IsoSingleFunctor_hom_app :
+    letI := h.isLE_obj_obj K
+    h.truncationπ₃IsoSingleFunctor.hom.app K =
+      (D.ι.truncGECompIso (D.tStructure t) t n).hom.app K.obj ≫
+        (truncGEIsoSingleFunctor K.obj.obj n).hom := (rfl)
 
 end CategoryTheory.Triangulated.TStructure.IsIntermediate
