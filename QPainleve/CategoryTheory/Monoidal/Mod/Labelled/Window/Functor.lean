@@ -105,4 +105,19 @@ def windowFunctor : P.FullSubcategory ⥤ C := P.ι ⋙ Mod.Labelled.windowFunct
       (Mod.Labelled.windowIso t a.hom).hom ≫ eqToHom (windowFunctor_obj t W).symm :=
   Mod.Labelled.windowFunctor_map t a.hom
 
+/-- Include the selected window into the underlying object. -/
+def inclusion (V : P.FullSubcategory) : (windowFunctor t).obj V ⟶ V.obj.W.X :=
+  (Mod.Labelled.windowInclusion t).app V.obj
+
+@[simp] theorem inclusion_eq (V : P.FullSubcategory) :
+    inclusion t V = eqToHom (windowFunctor_obj t V) ≫ (window V t).arrow := by rfl
+
+instance mono_inclusion (V : P.FullSubcategory) : Mono (inclusion t V) := by
+  rw [inclusion_eq]
+  infer_instance
+
+@[reassoc] theorem map_inclusion (a : V ⟶ W) :
+    (windowFunctor t).map a ≫ inclusion t W = inclusion t V ≫ a.hom.iso.hom.hom := by
+  exact (Mod.Labelled.windowInclusion t).naturality a.hom
+
 end CategoryTheory.Mod.Labelled.Restricted
