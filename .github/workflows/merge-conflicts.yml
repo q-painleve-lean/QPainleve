@@ -112,10 +112,10 @@ jobs:
           sparse-checkout: scripts/pr_status
           persist-credentials: false
       - name: Prepare pinned shared tools
-        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@96453fcac4be24d13c0fe4b094d7cb262a5eba50
+        uses: q-painleve-lean/TauCetiTools/.github/actions/setup@b512db163e80d3e1526f74d0a59c8523e0b3bb1e
         with:
           tools-repository: q-painleve-lean/TauCetiTools
-          tools-ref: 96453fcac4be24d13c0fe4b094d7cb262a5eba50
+          tools-ref: b512db163e80d3e1526f74d0a59c8523e0b3bb1e
           project-directory: .
       - name: Label conflicting PRs
         env:
