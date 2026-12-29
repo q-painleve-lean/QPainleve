@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
-import QPainleve.AlgebraicGeometry.Modules.Stalk.Flat
 
 /-! # Stalk support of arbitrary modules under flat pullback -/
 
@@ -26,7 +25,9 @@ which are neither quasi-coherent nor of finite type. -/
 theorem mem_stalkSupport_pullback_iff_of_flat {y : Y} (hp : (p.stalkMap y).hom.Flat) :
     y ∈ ((pullback p).obj M).stalkSupport ↔ p y ∈ M.stalkSupport := by
   let := stalkAlgebra p.toRingCatSheafHom y
-  have : Module.FaithfullyFlat _ _ := p.faithfullyFlat_ringStalkMap y hp
+  have hff : (ringStalkMap p.toRingCatSheafHom y).hom.FaithfullyFlat := by
+    simpa only [Scheme.Hom.ringStalkMap_toRingCatSheafHom] using p.faithfullyFlat_stalkMap y hp
+  have : Module.FaithfullyFlat _ _ := hff
   rw [mem_stalkSupport, mem_stalkSupport]
   exact (pullbackStalkEquiv p.toRingCatSheafHom M y).symm.toEquiv.nontrivial_congr.trans
     (Module.FaithfullyFlat.nontrivial_tensorProduct_iff_right _ _)

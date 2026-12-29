@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Flat.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
-import QPainleve.AlgebraicGeometry.Modules.Stalk.Flat
+import TauCeti.AlgebraicGeometry.Morphisms.Flat.Basic
 
 /-! # Stalkwise detection of flatness by pullback -/
 
@@ -40,7 +40,9 @@ theorem flat_stalk_pullback_iff (hf : (f.stalkMap x).hom.Flat) :
     Module.Flat (X.presheaf.stalk x) (((pullback f).obj M).presheaf.stalk x) ↔
       Module.Flat (Y.presheaf.stalk (f x)) (M.presheaf.stalk (f x)) := by
   let := stalkAlgebra f.toRingCatSheafHom x
-  have : Module.FaithfullyFlat _ _ := f.faithfullyFlat_ringStalkMap x hf
+  have hff : (ringStalkMap f.toRingCatSheafHom x).hom.FaithfullyFlat := by
+    simpa only [Scheme.Hom.ringStalkMap_toRingCatSheafHom] using f.faithfullyFlat_stalkMap x hf
+  have : Module.FaithfullyFlat _ _ := hff
   exact (Module.Flat.equiv_iff (pullbackStalkEquiv f.toRingCatSheafHom M x).symm).trans
     (Module.Flat.iff_flat_tensorProduct _ _ _)
 
