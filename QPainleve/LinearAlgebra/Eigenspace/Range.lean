@@ -38,14 +38,14 @@ theorem inf_genEigenspace_le_map_of_isUnit (n : ℕ∞)
 
 /-- A stable sum of generalized eigenspaces satisfies the lifting condition at
 a centre separated by a unit from the other centres. -/
-theorem le_map_sup_of_iSup_inf_genEigenspace {ι : Type*} {r : ι → R} {n : ℕ∞}
+theorem le_map_sup_of_iSup_inf_genEigenspace {ι : Type*} {r : ι → R} {n : ι → ℕ∞}
     (j : ι) (hu : ∀ i, i ≠ j → IsUnit (r i - r j)) (hQ : Q ≤ Q.comap T)
-    (he : (⨆ i, Q ⊓ T.genEigenspace (r i) n) = Q) :
-    Q ≤ Q.map (T - r j • (1 : Module.End R M)) ⊔ T.genEigenspace (r j) n := by
+    (he : (⨆ i, Q ⊓ T.genEigenspace (r i) (n i)) = Q) :
+    Q ≤ Q.map (T - r j • (1 : Module.End R M)) ⊔ T.genEigenspace (r j) (n j) := by
   refine he.ge.trans (iSup_le fun i ↦ ?_)
   by_cases hij : i = j
   · subst i
     exact le_sup_of_le_right inf_le_right
-  · exact le_sup_of_le_left (Q.inf_genEigenspace_le_map_of_isUnit n hQ (hu i hij))
+  · exact le_sup_of_le_left (Q.inf_genEigenspace_le_map_of_isUnit (n i) hQ (hu i hij))
 
 end Submodule

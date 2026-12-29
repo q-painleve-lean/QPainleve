@@ -37,7 +37,7 @@ theorem _root_.QPainleve.iSup_inf_maxGenEigenspace (h₀ : F 0 = Q) (hm : Monoto
     (⨆ j, F k ⊓ T.maxGenEigenspace (a j)) = F k := by
   have he := hm.eq_sup_iSup_inf_maxGenEigenspace h₀ hs k hn
     (fun i hi _ _ h ↦ hsep i hi _ h)
-    (fun i hi ↦ Q.le_map_sup_of_iSup_inf_genEigenspace (b i) (hsep i hi)
+    (fun i hi ↦ Q.le_map_sup_of_iSup_inf_genEigenspace (n := fun _ ↦ ⊤) (b i) (hsep i hi)
       (Q.first_le_comap_of_scalar h₀ hm hs (Nat.zero_lt_of_lt i.isLt)) hQ)
   have hl : Q ≤ ⨆ j, F k ⊓ T.maxGenEigenspace (a j) :=
     hQ.ge.trans (iSup_mono fun j ↦ inf_le_inf_right _ (h₀ ▸ hm (Fin.zero_le k)))
@@ -54,7 +54,7 @@ theorem IsScalarFlag.primary_of_split (H : IsScalarFlag T c d Q P F) (j : ι)
       (fun k ↦ F k ⊓ T.maxGenEigenspace (a j)) := by
   refine H.inf_maxGenEigenspace p ?_ hn hu
   rintro ⟨i, -⟩
-  exact Q.le_map_sup_of_iSup_inf_genEigenspace j hs
+  exact Q.le_map_sup_of_iSup_inf_genEigenspace (n := fun _ ↦ ⊤) j hs
     (Q.first_le_comap_of_scalar H.first H.monotone H.scalar (Nat.zero_lt_of_lt i.isLt)) hQ
 
 variable [DecidableEq ι] (hP : (⨆ i, P ⊓ T.maxGenEigenspace (a i)) = P)
@@ -73,7 +73,7 @@ def _root_.Pairwise.scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
       (fun i _ ↦ by
         rw [inf_comm]
         exact (inf_le_inf_left _ (((G (b i)).property.mem_Icc i.succ).2.trans inf_le_right)).trans
-          ((T.iSupIndep_genEigenspace_of_isUnit_sub ⊤ hu).iSup_inf_eq_of_le
+          ((T.iSupIndep_genEigenspace_of_isUnit_sub (fun _ ↦ ⊤) hu).iSup_inf_eq_of_le
             (f := fun j ↦ (G j).val i.castSucc)
             (fun j ↦ ((G j).property.mem_Icc i.castSucc).2.trans inf_le_right) (b i)).le)
     rwa [hQ, hP] at H⟩
@@ -83,7 +83,7 @@ def _root_.Pairwise.scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
   right_inv G := by
     funext j
     refine Subtype.ext (funext fun k ↦ ?_)
-    exact (T.iSupIndep_genEigenspace_of_isUnit_sub ⊤ hu).iSup_inf_eq_of_le
+    exact (T.iSupIndep_genEigenspace_of_isUnit_sub (fun _ ↦ ⊤) hu).iSup_inf_eq_of_le
       (f := fun i ↦ (G i).val k) (fun i ↦ ((G i).property.mem_Icc k).2.trans inf_le_right) j
 
 include hP

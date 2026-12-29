@@ -21,10 +21,10 @@ variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     (T : Module.End R M) {a : ι → R}
 
 /-- A centre with unit differences from the others separates its entire
-generalized eigenspace at any order from their sum. The other centres may repeat. -/
-theorem disjoint_genEigenspace_iSup_of_isUnit_sub (n : ℕ∞) (j : ι)
+generalized eigenspace from their sum. The orders may vary and the other centres may repeat. -/
+theorem disjoint_genEigenspace_iSup_of_isUnit_sub (n : ι → ℕ∞) (j : ι)
     (hu : ∀ i, i ≠ j → IsUnit (a i - a j)) :
-    Disjoint (T.genEigenspace (a j) n) (⨆ i, ⨆ _ : i ≠ j, T.genEigenspace (a i) n) := by
+    Disjoint (T.genEigenspace (a j) (n j)) (⨆ i, ⨆ _ : i ≠ j, T.genEigenspace (a i) (n i)) := by
   let p (i : ι) := Ideal.span {X - C (a i)}
   have hd := QPainleve.disjoint_primaryComponent_iSup_of_isCoprime (AEval' T) (p := p) j
     fun i hi ↦ ((Ideal.isCoprime_span_singleton_iff _ _).mpr
@@ -33,10 +33,10 @@ theorem disjoint_genEigenspace_iSup_of_isUnit_sub (n : ℕ∞) (j : ι)
   have hr := (Submodule.disjoint_restrictScalars_iff R).mpr hd
   rw [Submodule.restrictScalars_iSup] at hr
   let E (i : ι) := ((p i).primaryComponent (AEval' T)).restrictScalars R
-  have he (i : ι) : (T.genEigenspace (a i) n).map (AEval'.of T).toLinearMap ≤ E i := by
+  have he (i : ι) : (T.genEigenspace (a i) (n i)).map (AEval'.of T).toLinearMap ≤ E i := by
     simpa only [E, p, restrictScalars_primaryComponent_aeval'] using
       Submodule.map_mono (f := (AEval'.of T).toLinearMap)
-        ((T.genEigenspace (a i)).monotone (show n ≤ ⊤ from le_top))
+        ((T.genEigenspace (a i)).monotone (show n i ≤ ⊤ from le_top))
   have hf := Submodule.map_injective_of_injective (AEval'.of T).injective
   rw [disjoint_iff, ← hf.eq_iff, Submodule.map_inf _ (AEval'.of T).injective, Submodule.map_iSup,
     Submodule.map_bot]
@@ -44,9 +44,9 @@ theorem disjoint_genEigenspace_iSup_of_isUnit_sub (n : ℕ∞) (j : ι)
 
 /-- Pairwise unit differences suffice for independence of the corresponding
 generalized eigenspaces over a commutative ring. -/
-theorem iSupIndep_genEigenspace_of_isUnit_sub (n : ℕ∞)
+theorem iSupIndep_genEigenspace_of_isUnit_sub (n : ι → ℕ∞)
     (hu : Pairwise fun i j ↦ IsUnit (a i - a j)) :
-    iSupIndep fun i ↦ T.genEigenspace (a i) n :=
+    iSupIndep fun i ↦ T.genEigenspace (a i) (n i) :=
   fun j ↦ T.disjoint_genEigenspace_iSup_of_isUnit_sub n j fun _ h ↦ hu h
 
 end Module.End

@@ -111,12 +111,12 @@ theorem _root_.QPainleve.baseChange_inf_primary_of_split (h₀ : F 0 = Q) (hm : 
     (hd : ∀ i : Fin n, i.succ ≤ k → IsNilpotent (c i - a j) ∨ IsUnit (c i - a j)) :
     (F k ⊓ T.maxGenEigenspace (a j)).baseChange S =
       (F k).baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)) := by
-  have hb := Q.baseChange_inf_genEigenspace S ⊤ hQ j (fun i hi ↦ by
+  have hb := Q.baseChange_inf_genEigenspace S (fun _ ↦ ⊤) hQ j (fun i hi ↦ by
     rw [← map_sub]
     exact (hu i hi).map _)
   refine QPainleve.baseChange_inf_primary S (a j) hb h₀ hm hs k hd ?_
   rintro ⟨i, -⟩
-  exact Q.le_map_sup_of_iSup_inf_genEigenspace j hu
+  exact Q.le_map_sup_of_iSup_inf_genEigenspace (n := fun _ ↦ ⊤) j hu
     (Q.first_le_comap_of_scalar h₀ hm hs (Nat.zero_lt_of_lt i.isLt)) hQ
 
 /-- The expected ranks hold after extension if the upper primary
@@ -132,12 +132,12 @@ theorem IsScalarFlag.primary_baseChange_of_split (H : IsScalarFlag T c d Q P F)
       (P.baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)))
       (fun k ↦ (F k).baseChange S ⊓
         maxGenEigenspace (T.baseChange S) (algebraMap R S (a j))) := by
-  have hb := Q.baseChange_inf_genEigenspace S ⊤ hQ j (fun i hi ↦ by
+  have hb := Q.baseChange_inf_genEigenspace S (fun _ ↦ ⊤) hQ j (fun i hi ↦ by
     rw [← map_sub]
     exact (hs i hi).map _)
   refine H.primary_baseChange S (a j) hb p hn hu ?_ hp
   rintro ⟨i, -⟩
-  exact Q.le_map_sup_of_iSup_inf_genEigenspace j hs
+  exact Q.le_map_sup_of_iSup_inf_genEigenspace (n := fun _ ↦ ⊤) j hs
     (Q.first_le_comap_of_scalar H.first H.monotone H.scalar (Nat.zero_lt_of_lt i.isLt)) hQ
 
 end Submodule
