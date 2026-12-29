@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.LineRepresentation.Functor
-public import QPainleve.Algebra.Category.ModuleCat.Pushout
+public import QPainleve.Algebra.Category.ModuleCat.Character
 import TauCeti.RingTheory.Finite.FiberPoints
 import TauCeti.RingTheory.Ideal.TensorProduct
 

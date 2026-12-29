@@ -5,9 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.IsTensorProduct.Pushout
-import QPainleve.RingTheory.Ideal.Section
-import TauCeti.RingTheory.FiniteType.EqualizerIdeal
+public import QPainleve.RingTheory.TensorProduct.Pushout
 
 /-!
 # Base change of algebra characters along pushouts
@@ -38,22 +36,19 @@ theorem baseChangeCharacter_algebraMap (χ : A →ₐ[R] R) (a : A) :
     baseChangeCharacter S B χ (algebraMap A B a) = algebraMap R S (χ a) :=
   lift_algebraMap ((Algebra.ofId R S).comp χ) a
 
+/-- A character on the pushout is determined by its values on the original algebra. -/
+theorem eq_baseChangeCharacter_iff (χ : A →ₐ[R] R) (ψ : B →ₐ[S] S) :
+    ψ = baseChangeCharacter S B χ ↔ ∀ a, ψ (algebraMap A B a) = algebraMap R S (χ a) := by
+  refine ⟨fun h a ↦ h.symm ▸ baseChangeCharacter_algebraMap R A S B χ a, fun h ↦ ?_⟩
+  apply algHom_ext' (R := R) (S := A)
+  ext a
+  exact (h a).trans (baseChangeCharacter_algebraMap R A S B χ a).symm
+
 /-- The identity change of base fixes the character. -/
 @[simp]
 theorem baseChangeCharacter_self (χ : A →ₐ[R] R) : baseChangeCharacter R A χ = χ := by
   ext a
   exact baseChangeCharacter_algebraMap R A R A χ a
-
-/-- Pasting two base changes along the base rings gives the outer pushout. -/
-theorem comp_baseChange
-    (T C : Type*) [CommSemiring T] [CommSemiring C] [Algebra R T] [Algebra S T]
-    [IsScalarTower R S T] [Algebra R C] [Algebra S C] [Algebra A C] [Algebra B C] [Algebra T C]
-    [IsScalarTower R A C] [IsScalarTower R T C] [IsScalarTower A B C]
-    [IsScalarTower S B C] [IsScalarTower S T C] [Algebra.IsPushout S B T C] :
-    Algebra.IsPushout R A T C := by
-  have : IsScalarTower R B C := .to₁₃₄ R A B C
-  have : Algebra.IsPushout R S A B := .symm inferInstance
-  exact .symm ((Algebra.IsPushout.comp_iff R S A B).mpr (.symm inferInstance))
 
 /-- Composition of arbitrary changes of base sends characters to the
 same character as the direct change of base. -/
@@ -66,11 +61,9 @@ theorem baseChangeCharacter_comp
     letI := comp_baseChange R A S B T C
     baseChangeCharacter T C (baseChangeCharacter S B χ) = baseChangeCharacter T C χ := by
   have := comp_baseChange R A S B T C
-  apply algHom_ext' (R := R) (S := A)
-  ext a
-  change baseChangeCharacter T C _ (algebraMap A C a) =
-    baseChangeCharacter T C χ (algebraMap A C a)
-  rw [baseChangeCharacter_algebraMap R A T C, IsScalarTower.algebraMap_apply A B C,
+  apply (eq_baseChangeCharacter_iff R A T C χ _).mpr
+  intro a
+  rw [IsScalarTower.algebraMap_apply A B C,
     baseChangeCharacter_algebraMap, baseChangeCharacter_algebraMap,
     IsScalarTower.algebraMap_apply R S T]
 
@@ -102,11 +95,13 @@ of the original ideal, including over nonreduced bases. -/
 theorem ker_baseChangeCharacter (χ : A →ₐ[R] R) :
     RingHom.ker (baseChangeCharacter S B χ).toRingHom =
       (RingHom.ker χ.toRingHom).map (algebraMap A B) := by
-  have hs : Algebra.adjoin R (Set.univ : Set A) = ⊤ := Algebra.adjoin_univ R A
-  have he := χ.map_ker_eq_span_sub (IsScalarTower.toAlgHom R A B) hs
-  refine ((baseChangeCharacter S B χ).ker_eq_span_image_sub_algebraMap_of_adjoin_eq_top
-    (adjoin_image_eq_top (R' := S) (S' := B) hs)).trans ?_
-  rw [Set.image_image]
-  simpa only [baseChangeCharacter_algebraMap, ← IsScalarTower.algebraMap_apply R S B] using! he.symm
+  let := χ.toRingHom.toAlgebra
+  let := (baseChangeCharacter S B χ).toRingHom.toAlgebra
+  let := ((algebraMap R S).comp χ.toRingHom).toAlgebra
+  have : IsScalarTower A R S := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower A B S := IsScalarTower.of_algebraMap_eq fun a ↦
+    (baseChangeCharacter_algebraMap R A S B χ a).symm
+  have := isPushout_baseChangeCharacter (S := S) (B := B) χ
+  exact ker_algebraMap_of_surjective A R B S fun r ↦ ⟨algebraMap R A r, χ.commutes r⟩
 
 end Algebra.IsPushout
