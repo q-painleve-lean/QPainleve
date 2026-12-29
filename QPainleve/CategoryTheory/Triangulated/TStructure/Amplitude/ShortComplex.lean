@@ -24,14 +24,15 @@ namespace Triangulated.TStructure
 
 variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
   [∀ i : ℤ, (shiftFunctor C i).Additive] [Pretriangulated C]
-  (v : TStructure C) (t : TStructure D) (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated]
+  (v : TStructure C) (t : TStructure D) (F : C ⥤ D)
 
 /-- The short complex obtained by applying degree-`k` cohomology after `F` to the
 truncation triangle at `n`, functorially in the original object. The three objects
 are exposed so the projection maps have the indicated cohomology objects as their
 definitional sources and targets. -/
 @[expose, simps!]
-def homologyTruncationShortComplex (n k : ℤ) : C ⥤ ShortComplex t.heart.FullSubcategory :=
+def homologyTruncationShortComplex [F.PreservesZeroMorphisms] (n k : ℤ) :
+    C ⥤ ShortComplex t.heart.FullSubcategory :=
   (ShortComplex.functorEquivalence C C).functor.obj
     (ShortComplex.mk _ _ (v.truncLTι_comp_truncGEπ n)) ⋙
       (F ⋙ t.homologyZero.shift k).mapShortComplex
@@ -40,6 +41,7 @@ def homologyTruncationShortComplex (n k : ℤ) : C ⥤ ShortComplex t.heart.Full
 below and at or above degree `k`, their cohomology in that degree forms a short exact
 sequence with the cohomology of the image of the original object. -/
 theorem homologyTruncationShortComplex_shortExact [IsTriangulated D]
+    [F.CommShift ℤ] [F.IsTriangulated]
     (n k : ℤ) (X : C) (hLT : t.IsLE (F.obj ((v.truncLT n).obj X)) k)
     (hGE : t.IsGE (F.obj ((v.truncGE n).obj X)) k) :
     ((v.homologyTruncationShortComplex t F n k).obj X).ShortExact :=
