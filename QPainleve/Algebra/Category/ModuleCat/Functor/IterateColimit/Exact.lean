@@ -40,10 +40,12 @@ end Exact
 
 section Abelian
 
-variable [Abelian C] [F.Additive]
+variable [Abelian C]
 
-instance [F.PreservesHomology] : τ.iterateColimit.PreservesHomology :=
+instance [F.PreservesZeroMorphisms] [F.PreservesHomology] : τ.iterateColimit.PreservesHomology :=
   Functor.preservesHomology_of_map_exact _ fun S h ↦ τ.exact_map_iterateColimit S (h.map F)
+
+variable [F.Additive]
 
 instance [PreservesFiniteLimits F] : PreservesFiniteLimits τ.iterateColimit := by
   refine τ.iterateColimit.preservesFiniteLimits_iff_forall_exact_map_and_mono.mpr fun S h ↦ ?_
