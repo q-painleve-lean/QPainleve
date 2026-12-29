@@ -76,7 +76,7 @@ namespace IsRegularPointTower
 
 variable [IsProper (X ↘ Spec (.of k))] (hT : IsRegularPointTower X T)
   [Y.Over (Spec (.of k))] [T.toBase.IsOver (Spec (.of k))]
-  {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier) [I.subscheme.IsProjectiveOver k]
+  {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier)
   (hdim : topologicalKrullDim I.subscheme < 2)
 
 include hdim
@@ -120,6 +120,15 @@ theorem eulerCharBelow_pullback_mul_exceptionalTail {i j : Fin n} (hij : i ≤ j
   ring
 
 include hT in
+/-- The restriction of an exceptional tail has Euler characteristic zero
+on every total transform from its starting stage onward. -/
+theorem eulerCharBelow_pullback_exceptionalTail {i j : Fin n} (hij : i ≤ j)
+    (hj : (mk hI.toInvertibleSheaf)⁻¹ = T.exceptionalClass j) :
+    eulerCharBelow k (pullback I.subschemeι (T.exceptionalTail i)) 2 = 0 := by
+  have he := hT.eulerCharBelow_pullback_mul_exceptionalTail k hI hdim hij hj 0
+  simpa only [map_zero, toMul_zero, one_mul, Prod.snd_zero, Pi.zero_apply, mul_zero] using he
+
+include hT in
 /-- The twisted line is numerically right orthogonal to pullbacks from
 the base. The Euler pairing with the pullback of a line is zero. -/
 theorem eulerCharBelow_pullback_exceptionalTail_div_pullback {i : Fin n}
@@ -141,11 +150,9 @@ theorem eulerCharBelow_pullback_exceptionalTail_div_exceptionalClass_sub {i : Fi
         if i = j then (hT.centreResidueDegree k i : ℤ) else 0 := by
   have he := hT.eulerCharBelow_pullback_mul_exceptionalTail k hI hdim le_rfl hi
     (-(0, Pi.single j 1))
-  have hz := hT.eulerCharBelow_pullback_mul_exceptionalTail k hI hdim le_rfl hi 0
-  simp only [map_zero, toMul_zero, one_mul, Prod.snd_zero, Pi.zero_apply, mul_zero] at hz
   simp only [map_neg, picardHom_apply_single, toMul_neg, toMul_ofMul, Prod.snd_neg,
     Pi.neg_apply, neg_mul_neg, mul_comm _ (T.exceptionalTail i), ← div_eq_mul_inv] at he
-  rw [hz, sub_zero, he]
+  rw [hT.eulerCharBelow_pullback_exceptionalTail k hI hdim le_rfl hi, sub_zero, he]
   simp [Pi.single_apply]
 
 end IsRegularPointTower

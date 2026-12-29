@@ -72,16 +72,6 @@ section
 variable (k : Type u) [Field k] {X : Scheme.{u}}
   [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
 
-/-- The surface intersection with the class of an integral effective Cartier curve equals
-the degree of restriction to that curve. -/
-public theorem classIntersectionNumber_eq_intersectionNumber_subschemeι
-    {I : X.IdealSheafData} (hI : I.IsEffectiveCartier)
-    [IsIntegral I.subscheme] (hC : topologicalKrullDim I.subscheme = 1) (a : LineBundleClass X) :
-    classIntersectionNumber k X a (LineBundleClass.mk hI.toInvertibleSheaf)⁻¹ =
-      LineBundleClass.intersectionNumber k I.subschemeι a :=
-  (classIntersectionNumber_comm _ _).trans
-    (classIntersectionNumber_inv_mk_toInvertibleSheaf k I hI hC.le a)
-
 /-- The surface intersection with a closed integral Cartier curve equals the degree on the
 given curve, with its specified immersion over the base field. -/
 public theorem classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier_ker

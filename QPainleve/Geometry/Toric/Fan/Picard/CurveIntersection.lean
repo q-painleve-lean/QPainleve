@@ -12,6 +12,7 @@ public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Picard.FiniteFanScheme
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
+import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 import QPainleve.Geometry.Toric.Fan.Boundary.ProjectiveLine
 
@@ -70,8 +71,8 @@ theorem sum_first_base_orders_le_ray_degree {Y : Scheme.{u}} {n : ℕ} {T : Blow
   have hC := Φ.isEffectiveCartier_rayIdealSheaf K hΦ ρ
   let := hΦ.uniqueFactorizationMonoid_stalk K
   have hdimX := topologicalKrullDim_eq_of_smoothOfRelativeDimension (X ↘ S) (n := 2)
-  have hpair := classIntersectionNumber_eq_intersectionNumber_subschemeι
-    K hC (Scheme.IsCurveOver.topologicalKrullDim_eq_one K) a.toMul
+  have hpair := classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier
+    K hC (Scheme.IsCurveOver.topologicalKrullDim_eq_one K).le a.toMul
   rw [intersectionBilinForm_apply, Fan.rayChartDivisorToPicard_single, one_zsmul, toMul_ofMul,
     primeDivisorClass_def,
     mk_toInvertibleSheaf_congr _ hC (Φ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint K ρ).symm,

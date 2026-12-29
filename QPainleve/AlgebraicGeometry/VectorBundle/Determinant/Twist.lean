@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.ProjectiveBundle.Pushforward
 public import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Pullback
 public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Biproduct
 import QPainleve.AlgebraicGeometry.LineBundle.Clopen
-import TauCeti.AlgebraicGeometry.ProjectiveBundle.TautologicalSequence
+import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Induction
 
 /-!
 # Determinant of a vector bundle twisted by a line bundle
@@ -57,33 +57,18 @@ determinant class by the `r`-th power of the class of the line bundle. -/
 theorem mk_det_tensor (E : FiniteLocallyFreeSheaf X) (L : InvertibleSheaf X)
     (r : ℕ) (h : ∀ x, E.rank x = r) :
     mk (E ⊗ (InvertibleSheaf.toFiniteLocallyFree X).obj L).det = mk E.det * mk L ^ r := by
-  induction r generalizing X with
-  | zero =>
-    have he := (isZero_obj_iff_forall_rank_eq_zero E).mpr h
+  refine rank_induction (fun {X} E r ↦ ∀ L : InvertibleSheaf X,
+    mk (E ⊗ (InvertibleSheaf.toFiniteLocallyFree X).obj L).det =
+      mk E.det * mk L ^ r) ?_ ?_ ?_ E r h L
+  · intro X E he L
     have ht := (tensorRight L.obj).map_isZero he
     rw [mk_det_eq_one_of_isZero (E := E) he, mk_det_eq_one_of_isZero ht, pow_zero, mul_one]
-  | succ r ih =>
-    let π := projection X E.obj
-    let B : FiniteLocallyFreeSheaf (projectiveBundle X E.obj) :=
-      ⟨kernel (universalQuotient X E.obj), isFiniteLocallyFree_kernel_universalQuotient E⟩
-    let M := twistingSheaf X E.obj 1
-    let F := (FiniteLocallyFreeSheaf.pullback π).obj E
-    let e : (Scheme.Modules.pullback π).obj E.obj ≅ F.obj :=
-      eqToIso (pullback_obj_obj π E).symm
-    let g := universalQuotient X E.obj
-    have hz : (kernel.ι g ≫ e.hom) ≫ (e.inv ≫ g) = 0 := by simp
-    have hs : (ShortComplex.mk _ _ hz).ShortExact := by
-      refine ShortComplex.shortExact_of_iso ?_ (shortExact_universalQuotient E.obj)
-      exact ShortComplex.isoMk (Iso.refl _) e (Iso.refl _) (by simp [g]) (by simp [g])
-    have hb (x : projectiveBundle X E.obj) : B.rank x = r := by
-      have hh := rank_apply_of_shortExact (E := B) (F := F)
-        (G := (InvertibleSheaf.toFiniteLocallyFree _).obj M) hs x
-      rw [InvertibleSheaf.rank_toFiniteLocallyFree_apply, show F.rank x = r + 1 from
-        (rank_pullback_apply π E x).trans (h _)] at hh
-      lia
-    apply pullback_projection_injective E (fun x ↦ by rw [h]; lia)
+  · intro X E F M f g hz hs r _ ih L
+    exact mk_det_tensor_of_shortExact (E := E) (F := F) (M := M) hs L r (ih L)
+  · intro X E r hr ih L
+    apply pullback_projection_injective E (fun x ↦ by rw [hr]; lia)
     rw [pullback_mk_det_tensor, pullback_mul, pullback_mk_det, pullback_pow, pullback_mk]
-    exact mk_det_tensor_of_shortExact (E := B) (F := F) (M := M) hs _ _ (ih B _ hb)
+    exact ih _
 
 /-- A weighted product of determinants twists by the total rank. Only
 the weighted rank needs to be constant. The individual ranks may vary. -/

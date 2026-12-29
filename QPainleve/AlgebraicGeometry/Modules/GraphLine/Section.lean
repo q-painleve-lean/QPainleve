@@ -54,6 +54,19 @@ theorem eq_of_iso_pushforward_line (L : InvertibleSheaf S) {M : S.Modules}
   exact ((t.section_.ker_le_ker_iff_of_comp_eq_id s.section_ t.id s.id).mp
     (s.section_.ker_le_of_iso_pushforward_line L t.section_ e)).symm
 
+/-- A line on a section agrees with a sheaf on a closed section exactly
+when the sections agree and the coefficients are isomorphic. -/
+theorem _root_.CategoryTheory.SplitEpi.nonempty_iso_pushforward_line_iff
+    (L : InvertibleSheaf S) (M : S.Modules) :
+    Nonempty ((pushforward s.section_).obj L.obj ≅ (pushforward t.section_).obj M) ↔
+      s = t ∧ Nonempty (L.obj ≅ M) := by
+  constructor
+  · rintro ⟨e⟩
+    exact ⟨eq_of_iso_pushforward_line s t L e, ⟨((pushforwardSectionIso f s).app L.obj).symm ≪≫
+      (pushforward f).mapIso e ≪≫ (pushforwardSectionIso f t).app M⟩⟩
+  · rintro ⟨rfl, ⟨e⟩⟩
+    exact ⟨(pushforward s.section_).mapIso e⟩
+
 /-- For a line pushed forward by a section, the action of base scalars
 is bijective exactly when pushforward induces a bijection on
 endomorphisms of that line. -/

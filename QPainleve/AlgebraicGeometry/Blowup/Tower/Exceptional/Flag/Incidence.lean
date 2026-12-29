@@ -35,7 +35,7 @@ include h ht
 /-- A residual component pairs negatively with its own stage and positively
 with the next selected stage. All other stages, including skipped ones, contribute zero. -/
 theorem intersectionNumber_residual_exceptionalClass_of_stage (i : Fin (m + 1)) (j : Fin n)
-    [hP : (D i).subscheme.IsProjectiveOver k] (hd : topologicalKrullDim (D i).subscheme ≤ 1) :
+    (hd : topologicalKrullDim (D i).subscheme ≤ 1) :
     intersectionNumber k (D i).subschemeι (T.exceptionalClass j) =
       (if ∃ l : Fin (m + 1), i.val + 1 = l.val ∧ σ l = j
         then (ht.centreResidueDegree k j : ℤ) else 0) -
@@ -45,17 +45,14 @@ theorem intersectionNumber_residual_exceptionalClass_of_stage (i : Fin (m + 1)) 
       (ht.centreResidueDegree k a : ℤ) * (Pi.single j 1 : Fin n → ℤ) a =
         if a = j then (ht.centreResidueDegree k j : ℤ) else 0 := by
     by_cases he : a = j <;> simp [he]
-  revert hP hd
   induction i using Fin.lastCases with
   | last =>
-    intro hP hd
     have H := ht.intersectionNumber_of_exceptionalClass k (hc _)
       (hd.trans_lt (by norm_num)) h.class_residual_last (0, Pi.single j 1)
     rw [picardHom_apply_single, toMul_ofMul] at H
     rw [H, ite_eq_right (by rintro ⟨l, hl, -⟩; rw [Fin.val_last] at hl; omega),
       zero_sub, neg_mul, aux]
   | cast l =>
-    intro hP hd
     have H := ht.intersectionNumber_of_exceptionalClass_div k (hc _)
       (hd.trans_lt (by norm_num)) (σ.strictMono l.castSucc_lt_succ).ne
       (h.class_residual_castSucc l) (0, Pi.single j 1)
@@ -70,7 +67,7 @@ theorem intersectionNumber_residual_exceptionalClass_of_stage (i : Fin (m + 1)) 
 
 /-- At selected stages the pairing is the signed incidence matrix weighted by residue degrees. -/
 theorem intersectionNumber_residual_exceptionalClass (i j : Fin (m + 1))
-    [(D i).subscheme.IsProjectiveOver k] (hd : topologicalKrullDim (D i).subscheme ≤ 1) :
+    (hd : topologicalKrullDim (D i).subscheme ≤ 1) :
     intersectionNumber k (D i).subschemeι (T.exceptionalClass (σ j)) =
       (if i.val + 1 = j.val then δ j else 0) - (if i = j then δ j else 0) := by
   simpa only [EmbeddingLike.apply_eq_iff_eq, exists_eq_right] using
@@ -79,7 +76,6 @@ theorem intersectionNumber_residual_exceptionalClass (i j : Fin (m + 1))
 /-- The selected total transform meets the previous residual component
 with degree equal to the residue degree of the new centre. -/
 theorem intersectionNumber_residual_succ (j : Fin m)
-    [(D j.castSucc).subscheme.IsProjectiveOver k]
     (hd : topologicalKrullDim (D j.castSucc).subscheme ≤ 1) :
     intersectionNumber k (D j.castSucc).subschemeι
       (LineBundleClass.mk (h.cartier j.succ).toInvertibleSheaf)⁻¹ = δ j.succ := by

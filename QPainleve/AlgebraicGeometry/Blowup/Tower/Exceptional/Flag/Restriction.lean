@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Chain
-import QPainleve.AlgebraicGeometry.IdealSheaf.ProjectiveCurve
 
 /-! # Restriction of sections after the exceptional tail twist -/
 
@@ -49,13 +48,10 @@ theorem treeDegree_and_bijective_restriction_mul_exceptionalTail
       ∀ j, ∀ hij : i ≤ j, Function.Bijective (tensorRestrictionMap k N.obj (h.mono hij)) := by
   choose e he using fun i ↦
     (h.exists_iso_projectiveLine_iff_centreResidueDegree_eq_one k ht i (hd i)).mpr (hr i)
-  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
-  have := T.toBase.isProper_over (Spec (.of k))
   have H (j) : Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j)) - δ j = d := by
     rw [ha, hr j, Nat.cast_one, add_sub_cancel_right]
   let r (j : Fin (m + 1)) := if j = Fin.last m then d else 0
   have hdeg (j) : intersectionNumber k (D j).subschemeι (LineBundleClass.mk N) = r j := by
-    have := isProjectiveOver_subscheme_of_topologicalKrullDim_le_one k (D j) (hd j)
     rw [hN, h.intersectionNumber_residual_mul_exceptionalTail k ht L hl H j (hd j)]
     simp [r]
   constructor

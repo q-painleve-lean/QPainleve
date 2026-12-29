@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Euler
-import QPainleve.AlgebraicGeometry.IdealSheaf.ProjectiveCurve
+import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 import QPainleve.AlgebraicGeometry.Curves.GenusZero.Degree
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Incidence
 
@@ -37,7 +37,6 @@ theorem centreResidueDegree_eq_one_of_iso_projectiveLine
     (j : Fin (m + 1))
     (e : projectiveLine k ≅ (residualFactors E j).subscheme) [e.hom.IsOver (Spec (.of k))] :
     ht.centreResidueDegree k (σ j) = 1 := by
-  have := Scheme.IsProjectiveOver.of_isClosedImmersion k e.inv
   have hd : topologicalKrullDim (residualFactors E j).subscheme = 1 :=
     e.hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.symm.trans
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one k)
@@ -60,13 +59,10 @@ theorem exists_iso_projectiveLine_iff_centreResidueDegree_eq_one (i : Fin (m + 1
   intro hr
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   have := T.toBase.isProper_over (Spec (.of k))
-  have := isProjectiveOver_subscheme_of_topologicalKrullDim_le_one k (D i) hd
   have hχ := h.eulerCharBelow_residual_one k ht i hd
   rw [hr, Nat.cast_one] at hχ
-  have : RelativeDimensionLE 1 ((D i).subscheme ↘ Spec (.of k)) :=
-    (relativeDimensionLE_iff_of_field _).mpr hd
   have hdeg : (pullback (D i).subschemeι (T.exceptionalClass (σ i))⁻¹).eulerDegree k = 1 := by
-    rw [← intersectionNumber_def, intersectionNumber_inv_of_isIntegral,
+    rw [← intersectionNumber_def, intersectionNumber_inv_of_topologicalKrullDim_le_one k hd,
       h.intersectionNumber_residual_exceptionalClass k ht i i hd,
       ite_eq_right (show i.val + 1 ≠ i.val by omega), ite_eq_left rfl, hr, Nat.cast_one,
       zero_sub, neg_neg]

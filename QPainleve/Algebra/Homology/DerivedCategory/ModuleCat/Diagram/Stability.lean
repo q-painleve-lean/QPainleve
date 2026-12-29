@@ -128,6 +128,33 @@ theorem isIndexStable_iff_forall_mono_weight_mem_Ioo
   obtain ⟨U, hU, he⟩ := hχ f hf hy
   rw [he, hU.homologyEulerChar_eq_index]
 
+include hq hp in
+/-- It suffices to realize the numerical character on the open weight interval
+by perfect gluing fibres. Intersection subobjects in the interval supply the
+necessary kernel bounds even when other subobjects are not saturated. -/
+theorem isIndexStable_iff_of_perfect_gluingFiber
+    (h : X.HasVertexIntersections w) {B : Type*} [Preorder B] [Zero B]
+    (r : P.FullSubcategory → B) (d : B) (χ : P.FullSubcategory → ℤ)
+    (hr : ∀ ⦃A : P.FullSubcategory⦄ (f : A ⟶ X), Mono f →
+      r A ∈ Set.Ioo 0 d → range (f.hom.app w).hom ≠ ⊤)
+    (hl : ∀ S : X.obj.invariantSubmodules w, S.val ≠ ⊥ → S.val ≠ ⊤ →
+      r (Subobject.underlying.obj (X.invariantVertexEmbedding w h S)) ∈ Set.Ioo 0 d)
+    (hχ : ∀ ⦃A : P.FullSubcategory⦄ (f : A ⟶ X), Mono f → r A ∈ Set.Ioo 0 d →
+      ∃ U, A.obj.IsGluingFiber p U ∧ IsPerfect R U ∧ χ A = homologyEulerChar U) :
+    IsIndexStable (Loops X.obj w) (Steps X.obj p) ↔
+      ∀ ⦃A : P.FullSubcategory⦄ (f : A ⟶ X), Mono f → r A ∈ Set.Ioo 0 d → χ A ≤ 0 := by
+  refine X.isIndexStable_iff_forall_mono_weight_mem_Ioo p hq hp h r d χ hr hl ?_ ?_ ?_
+  · intro S h₀ h₁
+    let T := X.invariantVertexEmbedding w h S
+    obtain ⟨_, hG, hU, -⟩ := hχ T.arrow inferInstance (hl S h₀ h₁)
+    exact (hG.isPerfect_iff.mp hU).1
+  · intro A f hf hw
+    obtain ⟨_, hG, hU, -⟩ := hχ f hf hw
+    exact (hG.isPerfect_iff.mp hU).2
+  · intro A f hf hw
+    obtain ⟨U, hG, -, hu⟩ := hχ f hf hw
+    exact ⟨U, hG, hu⟩
+
 end CategoryTheory.ObjectProperty.FullSubcategory
 
 namespace CategoryTheory.ObjectProperty.FullSubcategory

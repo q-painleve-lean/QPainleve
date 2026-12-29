@@ -35,4 +35,12 @@ theorem singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank
     exact ⟨⟨hz, inferInstance⟩, hf, hp, hr⟩
   · exact fun ⟨⟨hz, _⟩, hf, hp, hr⟩ ↦ ⟨hz, ⟨hf, hp⟩, hr⟩
 
+/-- A single-degree cofiber supplies both the flatness and the rank conditions. -/
+theorem singleDegreeProperty.trW_flatInDegree_and_homologyFiniteProjectiveOfRank
+    {Y : DerivedCategory (ModuleCat.{u} R)} {f : X ⟶ Y} (h : (singleDegreeProperty R d r).trW f) :
+    (flatInDegree R d).trW f ∧ (homologyFiniteProjectiveOfRank R d r).trW f := by
+  obtain ⟨Z, g, δ, hT, hZ⟩ := h
+  obtain ⟨hf, hr⟩ := singleDegreeProperty_iff_flatInDegree_and_homologyFiniteProjectiveOfRank.mp hZ
+  exact ⟨⟨Z, g, δ, hT, hf⟩, ⟨Z, g, δ, hT, hr⟩⟩
+
 end DerivedCategory

@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Incidenc
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ResidualFactors.Union
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Restriction
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Cartier
-import QPainleve.AlgebraicGeometry.LineBundle.EulerDegree
+import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 import QPainleve.AlgebraicGeometry.IdealSheaf.ProjectiveCurve
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.Finite
 
@@ -38,7 +38,6 @@ include h ht in
 /-- Only the next component contributes to the intersection of a
 residual curve with a later residual divisor. -/
 theorem intersectionNumber_residual_of_lt {i j : Fin (m + 1)}
-    [(D i).subscheme.IsProjectiveOver k]
     (hd : topologicalKrullDim (D i).subscheme ≤ 1) (hij : i < j) :
     intersectionNumber k (D i).subschemeι
       (LineBundleClass.mk
@@ -53,14 +52,12 @@ theorem intersectionNumber_residual_of_lt {i j : Fin (m + 1)}
       rw [Fin.val_succ]
       exact Nat.succ_ne_succ_iff.mpr (show i.val < l.val from hij).ne
     rw [h.class_residual_castSucc]
-    have ha := eulerDegree_mul_of_topologicalKrullDim_le_one k hd
-      (pullback (D i).subschemeι
-        (T.exceptionalClass (σ l.castSucc) / T.exceptionalClass (σ l.succ)))
-      (pullback (D i).subschemeι (T.exceptionalClass (σ l.succ)))
-    rw [← pullback_mul, div_mul_cancel, ← intersectionNumber_def, ← intersectionNumber_def,
-      ← intersectionNumber_def, H _ hd, H l.succ hd, ite_eq_right hs.ne, ite_eq_right hij.ne,
-      ite_eq_right hn, sub_zero, sub_zero, add_zero] at ha
-    exact ha.symm
+    have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+    have := T.toBase.isProper_over (Spec (.of k))
+    rw [div_eq_mul_inv, intersectionNumber_mul_of_topologicalKrullDim_le_one k hd,
+      intersectionNumber_inv_of_topologicalKrullDim_le_one k hd, H _ hd, H _ hd,
+      ite_eq_right hs.ne, ite_eq_right hij.ne, ite_eq_right hn,
+      sub_zero, sub_zero, neg_zero, add_zero]
 
 include h k ht
 
