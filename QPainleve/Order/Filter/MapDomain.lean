@@ -6,16 +6,20 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Order.Filter.TendstoCofinite
-import Mathlib.Data.Fintype.BigOperators
+import QPainleve.LinearAlgebra.Finsupp.TendstoCofinite
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 
-/-! # Summing a finite family by groups of labels -/
+/-! # Summing a family with finite fibers by groups of labels -/
 
 public section
 
-namespace Filter.TendstoCofinite
+open Filter Filter.TendstoCofinite
 
-variable {α β ι M : Type*} [Finite α] [Finite ι] {J : ι → Type*} [∀ i, Fintype (J i)]
-  [AddCommMonoid M] (s : α → β) (r : ι → β) (e : (Σ i, J i) ≃ α)
+namespace QPainleve
+
+variable {α β ι M : Type*} {J : ι → Type*} [∀ i, Fintype (J i)]
+  [AddCommMonoid M] (s : α → β) (r : ι → β) [TendstoCofinite s] [TendstoCofinite r]
+  (e : (Σ i, J i) ≃ α)
   (he : ∀ i j, s (e ⟨i, j⟩) = r i)
 
 include he in
@@ -23,14 +27,15 @@ include he in
 distinct labels and the family need not exhaust the target. -/
 theorem mapDomain_eq_mapDomain_sum_of_sigmaEquiv (v : α → M) :
     mapDomain s v = mapDomain r (fun i ↦ ∑ j, v (e ⟨i, j⟩)) := by
-  classical
-  let := Fintype.ofFinite α
-  let := Fintype.ofFinite ι
-  ext b
-  rw [mapDomain_eq_sum_filter, mapDomain_eq_sum_filter, Finset.sum_filter, Finset.sum_filter,
-    ← e.sum_comp, Fintype.sum_sigma]
-  exact Finset.sum_congr rfl fun i _ ↦ by
-    by_cases h : r i = b <;> simp [he, h]
+  funext b
+  rw [mapDomain_apply, mapDomain_apply,
+    ← Finset.sum_sigma _ (fun i ↦ (Finset.univ : Finset (J i))) (fun p ↦ v (e p))]
+  symm
+  apply Finset.sum_equiv e
+  · rintro ⟨i, j⟩
+    simp [he]
+  · intro p _
+    rfl
 
 /-- A nonnegative family vanishes if its sums over fibers do.
 There is no finiteness assumption on the target. -/
@@ -44,7 +49,6 @@ theorem mapDomain_eq_zero_iff_of_nonneg {A B G : Type*} [AddCommMonoid G] [Parti
     rw [mapDomain_apply] at hz
     exact (Finset.sum_eq_zero_iff_of_nonneg (fun i _ ↦ hg i)).mp hz a (by simp)
   · rintro rfl
-    ext b
-    simp
+    exact mapDomain_zero f
 
-end Filter.TendstoCofinite
+end QPainleve

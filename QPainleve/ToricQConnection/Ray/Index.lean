@@ -183,7 +183,16 @@ theorem surjective_toTorus_of_finite [Module.Finite K W] : Surjective D.toTorus 
   exact IsLocalizedModule.Away.surjective_of_isArtinian_range D.restriction D.parameter
 
 variable {ι : Type*} (A : ι → LocalizedRay K R W)
-    [Module.Finite K (ker (gluingDifference (fun i ↦ (A i).toTorus)))]
+
+/-- A finite-dimensional torus makes the gluing difference surjective,
+so its index is nonnegative. -/
+theorem index_gluingDifference_nonneg_of_finite [Module.Finite K W] :
+    0 ≤ (gluingDifference (fun i ↦ (A i).toTorus)).index := by
+  rw [index_of_surjective (surjective_gluingDifference _
+    fun i ↦ (A i).surjective_toTorus_of_finite)]
+  exact Int.natCast_nonneg _
+
+variable [Module.Finite K (ker (gluingDifference (fun i ↦ (A i).toTorus)))]
 
 /-- Each ray sum is nonnegative. It vanishes exactly when the base surjects
 onto its localization. Gluing gives finiteness of the torsion removed in

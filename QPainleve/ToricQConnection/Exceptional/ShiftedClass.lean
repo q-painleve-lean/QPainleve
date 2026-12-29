@@ -7,8 +7,7 @@ module
 
 public import QPainleve.ToricQConnection.Exceptional.Degree
 public import QPainleve.ToricQConnection.Exceptional.Vanishing
-import QPainleve.ToricQConnection.Exceptional.Coordinates
-import QPainleve.ToricQConnection.Ray.MarkedDegree
+import QPainleve.ToricQConnection.Ray.Marked.Degree
 
 /-!
 # The shifted class of a marked diagram on an internal blowup
@@ -98,10 +97,13 @@ theorem eq_markedExceptionalContribution_of_finite [Fintype ι] [Module.Finite K
   have hz := (mapDomain_eq_zero_iff_finite_of_edge_index A σ s ρ hs (degE y) he hf).mpr
     inferInstance
   rw [eq_picardHom_of_mapDomain_eq_zero k hΦ hc b s c y hy hz]
-  symm
-  apply markedExceptionalContribution_eq_picardHom (V := fun r j ↦ ↥((A r).vertex j))
-  intro r j
-  simp only [Pi.neg_apply, he, neg_neg]
+  rw [markedExceptionalContribution_eq_picardHom]
+  congr 2
+  funext j
+  obtain ⟨⟨r, l⟩, rfl⟩ := σ.surjective j
+  rw [mapDomain_eq_sum_filter, Finset.sum_eq_single_of_mem ⟨r, l⟩ (by simp)]
+  · simp only [Pi.neg_apply, he, neg_neg]
+  · exact fun p hp h ↦ False.elim (h (σ.injective (Finset.mem_filter.mp hp).2))
 
 variable {t : ∀ r, Fin (A r).length → K}
     (L : ∀ r, BoundaryChain (t r) (fun j ↦ ↥((A r).vertex j)))
@@ -116,11 +118,12 @@ include hf hedge hord hlabel
 /-- A boundary-orthogonal class with the marked edge degrees is anti-effective
 when the torus is finite-dimensional and the gluing index is nonpositive.
 It is nonzero as soon as one vertex is nonzero. -/
-theorem neg_mem_effectiveClasses_and_eq_zero_iff_of_finite_of_index_nonpos
+theorem subsingleton_and_class_sign_of_finite_of_index_nonpos
     [Module.Finite K W] (y : Pic Y) (hy : ∀ p, ⟪D p, y⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), y⟫ = -ind r j) (hχ : χA ≤ 0) :
     letI := isIntegral_internalBlowupTower k b s c hΦ
-    (-y) ∈ (Y).effectiveClasses ∧ (y = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j)) := by
+    Subsingleton W ∧ (-y) ∈ (Y).effectiveClasses ∧
+      (y = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j)) := by
   let := Fintype.ofFinite ι
   let f := Φ.finiteFanSchemeToSpec k
   have : SmoothOfRelativeDimension 2 f := by
@@ -137,22 +140,19 @@ theorem neg_mem_effectiveClasses_and_eq_zero_iff_of_finite_of_index_nonpos
     rw [hs, hs, hlabel r a b' h]
   have hk := fun r j ↦ ((A r).finiteEdges_iff.mp (hf r) j).1
   rw [eq_markedExceptionalContribution_of_finite k hΦ hc b s c A ρ σ hs hf y hy he]
-  suffices ∀ (M : Σ S, WithBoundary Z.subschemeι n S), M = alongBoundary Z.subschemeι J →
-      ∀ [IsIntegral M.1],
-      let z := markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
-        (fun r ↦ (A r).edge) M.2.toTower σ
-      (-z) ∈ M.1.effectiveClasses ∧ (z = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j)) from
-    @this model (internalBlowupTower_eq_alongBoundary k b s c)
-      (isIntegral_internalBlowupTower k b s c hΦ)
-  rintro M rfl _
-  exact (exceptional_sign_of_index_nonpos A hk L hedge Z.subschemeι J σ.toEmbedding
-    hJ hord hj f hχ).2
+  suffices ∀ [IsIntegral Y], Subsingleton W ∧ -exc ∈ (Y).effectiveClasses ∧
+      (exc = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j)) from
+    @this (isIntegral_internalBlowupTower k b s c hΦ)
+  rw [internalBlowupTower_eq_alongBoundary]
+  intro
+  exact exceptional_sign_of_index_nonpos A hk L hedge Z.subschemeι J σ.toEmbedding
+    hJ hord hj f hχ
 
 /-- Zero weight forces nonnegative Euler characteristic. In the equality
 case the original class is anti-effective and detects all nonzero vertices.
 Only rays indexed by the diagram need positive weights.
 The torus twist can have any order. -/
-theorem index_and_class_of_weight_eq_zero (C δ : Pic Y)
+theorem index_nonneg_and_class_sign_of_weight_eq_zero (C δ : Pic Y)
     (hy : ∀ p, ⟪D p, C + χA • δ⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C + χA • δ⟫ = -ind r j)
     (a : Φ.Ray → ℤ) (ha : ∀ r, 0 < a (ρ r))
@@ -163,14 +163,9 @@ theorem index_and_class_of_weight_eq_zero (C δ : Pic Y)
   let := Fintype.ofFinite ι
   rw [← sum_mul_multiplicity_eq_degree_add_mul k hΦ hc b s c A ρ σ hs C δ χA hy he] at hz
   have := (sum_mul_multiplicity_eq_zero_iff_finite A hf (a ∘ ρ) ha).mp hz
-  constructor
-  · rw [LinearMap.index_gluingDifference_of_surjective _
-      (fun r ↦ (A r).surjective_toTorus_of_finite)]
-    exact add_nonneg (Int.natCast_nonneg _) (Finset.sum_nonneg fun _ _ ↦ Int.natCast_nonneg _)
-  · intro hχ
-    have hsign := neg_mem_effectiveClasses_and_eq_zero_iff_of_finite_of_index_nonpos
-      k hΦ hc b s c A ρ σ hs hf L hedge hord hlabel _ hy he hχ.le
-    refine ⟨((index_gluingDifference_nonpos_iff_of_finite A).mp hχ.le).1, ?_⟩
-    simpa only [hχ, zero_smul, add_zero] using hsign
+  refine ⟨index_gluingDifference_nonneg_of_finite A, fun hχ ↦ ?_⟩
+  have hsign := subsingleton_and_class_sign_of_finite_of_index_nonpos
+    k hΦ hc b s c A ρ σ hs hf L hedge hord hlabel _ hy he hχ.le
+  simpa only [hχ, zero_smul, add_zero] using hsign
 
 end QPainleve.ToricQConnection.LocalizedRay

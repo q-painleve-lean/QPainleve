@@ -12,7 +12,7 @@ public import QPainleve.Order.Filter.MapDomain
 
 public section
 
-open Filter.TendstoCofinite LinearMap
+open Filter Filter.TendstoCofinite LinearMap
 
 namespace QPainleve.ToricQConnection.LocalizedRay
 
@@ -26,7 +26,7 @@ include hs hv
 
 /-- Summing the marked degrees over a label gives the total multiplicity
 of the rays carrying that label, including zero on unused labels. -/
-theorem mapDomain_eq_mapDomain_multiplicity [Finite ι] :
+theorem mapDomain_eq_mapDomain_multiplicity [TendstoCofinite ρ] :
     mapDomain s v = mapDomain ρ (fun r ↦ (A r).multiplicity) := by
   rw [mapDomain_eq_mapDomain_sum_of_sigmaEquiv s ρ σ hs]
   simp only [hv, multiplicity_def]
@@ -38,20 +38,23 @@ theorem dotProduct_mapDomain_eq_sum_mul_multiplicity [Fintype ι] [Fintype β] (
     sum_mul_mapDomain ρ h (fun r ↦ (A r).multiplicity)]
   rfl
 
-variable [Finite ι] [Module.Finite K (ker (gluingDifference (fun r ↦ (A r).toTorus)))]
+variable [TendstoCofinite ρ]
     (hf : ∀ r, (A r).FiniteEdges)
 
 include hf
 
 /-- Individual signed edge degrees may cancel, but the totals are nonnegative. -/
-theorem mapDomain_nonneg_of_edge_index : 0 ≤ mapDomain s v := by
+theorem mapDomain_nonneg_of_edge_index [∀ r, Module.Finite K (ker (A r).toTorus)] :
+    0 ≤ mapDomain s v := by
   rw [mapDomain_eq_mapDomain_multiplicity A σ s ρ hs v hv]
   intro b
   rw [mapDomain_apply]
-  exact Finset.sum_nonneg fun r _ ↦ (multiplicity_nonneg_and_eq_zero_iff A r (hf r)).1
+  exact Finset.sum_nonneg fun r _ ↦
+    ((A r).multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf r)).1
 
 /-- All grouped degrees vanish precisely for a finite-dimensional torus. -/
-theorem mapDomain_eq_zero_iff_finite_of_edge_index :
+theorem mapDomain_eq_zero_iff_finite_of_edge_index
+    [Module.Finite K (ker (gluingDifference (fun r ↦ (A r).toTorus)))] :
     mapDomain s v = 0 ↔ Module.Finite K W := by
   rw [mapDomain_eq_mapDomain_multiplicity A σ s ρ hs v hv,
     ← forall_multiplicity_eq_zero_iff_finite A hf]

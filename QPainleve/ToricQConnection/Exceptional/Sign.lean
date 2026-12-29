@@ -8,6 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Order
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.ToricQConnection.Exceptional.Chain
+public import TauCeti.Order.Filter.TendstoCofinite
+import TauCeti.Algebra.BigOperators.ZPow
 
 /-!
 # Sign of the exceptional part for vanishing endpoints
@@ -47,6 +49,22 @@ noncomputable def markedExceptionalContribution : Additive (LineBundleClass Y) :
 theorem markedExceptionalContribution_eq_sum :
     markedExceptionalContribution (V := V) edge T σ =
       ∑ r, ∑ j, (edge r j).index • Additive.ofMul (T.exceptionalClass (σ ⟨r, j⟩)) := by rfl
+
+open Filter.TendstoCofinite in
+/-- Each exceptional coordinate sums the indices of the edges marked at
+that center. Unmarked centers have coordinate zero. -/
+theorem markedExceptionalContribution_eq_picardHom :
+    markedExceptionalContribution (V := V) edge T σ =
+      T.picardHom (0, mapDomain σ (fun p ↦ (edge p.1 p.2).index)) := by
+  apply Additive.toMul.injective
+  rw [markedExceptionalContribution_eq_sum, picardHom_apply_toMul]
+  simp only [toMul_sum, toMul_zsmul, toMul_ofMul,
+    toMul_zero, LineBundleClass.pullback_one, one_mul]
+  rw [← Fintype.prod_sigma' (fun r j ↦ T.exceptionalClass (σ ⟨r, j⟩) ^ (edge r j).index),
+    ← Finset.prod_fiberwise Finset.univ σ]
+  refine Finset.prod_congr rfl fun j _ ↦ ?_
+  rw [mapDomain_eq_sum_filter, ← Finset.prod_zpow_eq_zpow_sum]
+  exact Finset.prod_congr rfl fun p hp ↦ by rw [(Finset.mem_filter.mp hp).2]
 
 @[simp] theorem markedExceptionalContribution_eq_zero [∀ r j, Subsingleton (V r j)] :
     markedExceptionalContribution (V := V) edge T σ = 0 := by
