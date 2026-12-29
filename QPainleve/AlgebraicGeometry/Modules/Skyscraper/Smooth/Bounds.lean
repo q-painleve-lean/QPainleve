@@ -26,23 +26,22 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules] {K : DerivedCategor
 local notation "P" x:arg =>
   (Functor.obj (singleFunctor X.Modules (0 : ℤ)) (skyscraperResidueField x))
 
-variable [CompactSpace X] (k : Type u) [Field k] [X.Over (Spec (.of k))] (d : ℕ)
+variable (k : Type u) [Field k] [X.Over (Spec (.of k))] (d : ℕ)
     [SmoothOfRelativeDimension d (X ↘ Spec (.of k))] (hK : isPerfect X K)
 
 include k d hK
 
-/-- On a smooth scheme, negative orthogonality from the closed
-points controls maps to those points above the dimension. -/
+/-- For a bounded-below perfect complex, negative orthogonality from a
+closed point controls maps to that same point above the relative dimension. -/
 theorem subsingleton_hom_skyscraperResidueField_shift_of_gt_of_smoothOfRelativeDimension
-    (h : ∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport K →
-      ∀ n : ℤ, n < 0 → Subsingleton (P x ⟶ K⟦n⟧))
-    (x : X) (hx : IsClosed ({x} : Set X)) (hxK : x ∈ cohomologySupport K)
+    (hb : TStructure.t.plus K) {x : X} (hx : IsClosed ({x} : Set X))
+    (h : ∀ m : ℤ, m < 0 → Subsingleton (P x ⟶ K⟦m⟧))
     (n : ℤ) (hn : (d : ℤ) < n) :
-    Subsingleton (K ⟶ (P x)⟦n⟧) := by
-  have hb := bounded_of_isPerfect_of_isCompact_cohomologySupport hK
-    (isClosed_cohomologySupport hK).isCompact
-  exact (subsingleton_hom_to_iff_from_skyscraperResidueField_shift_of_smoothOfRelativeDimension
-    k d hx hK hb.1 n).mpr (h x hx hxK _ (by lia))
+    Subsingleton (K ⟶ (P x)⟦n⟧) :=
+  (subsingleton_hom_to_iff_from_skyscraperResidueField_shift_of_smoothOfRelativeDimension
+    k d hx hK hb n).mpr (h _ (by lia))
+
+variable [CompactSpace X]
 
 /-- The lower bound from point objects does not require the support
 to miss a point or the scheme to be irreducible. -/
@@ -52,8 +51,11 @@ theorem isGE_of_subsingleton_hom_from_skyscraperResidueField_shift_of_smoothOfRe
     K.IsGE (-(d : ℤ)) := by
   apply isGE_of_subsingleton_hom_skyscraperResidueField_shift hK
   rw [neg_neg]
-  exact subsingleton_hom_skyscraperResidueField_shift_of_gt_of_smoothOfRelativeDimension
-    k d hK h
+  have hb := bounded_of_isPerfect_of_isCompact_cohomologySupport hK
+    (isClosed_cohomologySupport hK).isCompact
+  exact fun x hx hxK ↦
+    subsingleton_hom_skyscraperResidueField_shift_of_gt_of_smoothOfRelativeDimension
+      k d hK hb.1 hx (h x hx hxK)
 
 /-- On an integral smooth scheme the lower bound improves by one
 precisely when the lowest possible cohomology has a zero stalk. -/
@@ -65,7 +67,10 @@ theorem isGE_one_sub_iff_stalkSupport_ne_univ_of_smoothOfRelativeDimension [IsIn
   rw [sub_eq_neg_add]
   apply isGE_succ_iff_stalkSupport_ne_univ_of_subsingleton_hom_skyscraperResidueField_shift hK
   rw [neg_neg]
-  exact subsingleton_hom_skyscraperResidueField_shift_of_gt_of_smoothOfRelativeDimension
-    k d hK h
+  have hb := bounded_of_isPerfect_of_isCompact_cohomologySupport hK
+    (isClosed_cohomologySupport hK).isCompact
+  exact fun x hx hxK ↦
+    subsingleton_hom_skyscraperResidueField_shift_of_gt_of_smoothOfRelativeDimension
+      k d hK hb.1 hx (h x hx hxK)
 
 end AlgebraicGeometry.Scheme.Modules
