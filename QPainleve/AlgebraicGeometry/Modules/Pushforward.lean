@@ -8,7 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 
 /-!
-# Direct image along a morphism with one-point image
+# Direct images along sections and constant morphisms
 
 A module with vanishing global sections has zero direct image along a morphism
 whose underlying map has image contained in a point.
@@ -23,6 +23,21 @@ namespace AlgebraicGeometry.Scheme.Hom
 open Scheme.Modules
 
 universe u
+
+/-- Projection splits the direct image along a section. -/
+noncomputable def pushforwardSectionIso {X S : Scheme.{u}} (f : X ⟶ S) (s : SplitEpi f) :
+    pushforward s.section_ ⋙ pushforward f ≅ 𝟭 S.Modules :=
+  pushforwardComp s.section_ f ≪≫ pushforwardCongr s.id ≪≫ pushforwardId S
+
+@[simp] theorem pushforwardSectionIso_hom_app_app {X S : Scheme.{u}} (f : X ⟶ S)
+    (s : SplitEpi f) (M : S.Modules) (U : S.Opens) :
+    ((f.pushforwardSectionIso s).hom.app M).app U =
+      M.presheaf.map (eqToHom (congrArg (fun g : S ⟶ S ↦ g ⁻¹ᵁ U) s.id).symm).op := by rfl
+
+@[simp] theorem pushforwardSectionIso_inv_app_app {X S : Scheme.{u}} (f : X ⟶ S)
+    (s : SplitEpi f) (M : S.Modules) (U : S.Opens) :
+    ((f.pushforwardSectionIso s).inv.app M).app U =
+      M.presheaf.map (eqToHom (congrArg (fun g : S ⟶ S ↦ g ⁻¹ᵁ U) s.id)).op := by rfl
 
 /-- A sheaf of modules with vanishing global sections pushes forward to zero along
 a morphism with constant underlying map. -/

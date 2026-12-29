@@ -28,7 +28,7 @@ completed_dir = "Completed"
 # branch is upstream main plus the fixes listed in its DOWNSTREAM.md.
 [tools.tools]
 repo = "q-painleve-lean/TauCetiTools"
-ref = "96453fcac4be24d13c0fe4b094d7cb262a5eba50"
+ref = "e211faae7711d2a9686f5d5b9cfedc06f5e322b6"
 [tools.review]
 # Review runs from this org's fork: its `downstream` branch is upstream main plus the fixes
 # listed in its DOWNSTREAM.md.
@@ -40,13 +40,11 @@ ref = "ddaaed27a70d9f376d300edf32d521843c27cc16"
 
 # Workers submit finished PRs (`full_quality = true`); review checks that the mathematics is
 # right and well placed, and that its public API is minimal, complete and stated at its natural
-# generality. Every listed rubric must be green on the head before auto-merge.
+# generality, with names that describe each result. Every listed rubric must be green on
+# the head before auto-merge.
 # Order matters: a block halts the round, so the block-capable angles run first.
-# `scope` is off while the library is rebuilt on the native model (from #966): each PR of that
-# refactor is one step of a larger plan, not a self-contained roadmap item. Restore it, after
-# `reuse`, when the rebuild ends.
 [review]
-rubrics = ["correctness", "reuse", "api-design", "generality", "placement"]
+rubrics = ["correctness", "reuse", "scope", "api-design", "generality", "placement", "naming"]
 
 [merge]
 backend = "github-queue"
@@ -82,6 +80,10 @@ progress = false
 zulip = false
 fleet = false
 security_audit = true
+# PRs, merge groups and main verify newly compiled modules together.
+# Nightly rebuilds with standard Lean and compares the same commit's CI bundle.
+# Set the Actions variable CI_STANDARD_KERNEL=true for standard compilation.
+ci_con_ron = true
 roadmap_authoring = false
 
 [services.github_state]

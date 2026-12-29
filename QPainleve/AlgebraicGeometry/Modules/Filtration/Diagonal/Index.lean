@@ -110,17 +110,17 @@ theorem HasDiagonalIndex.unique [Nonempty Y] {e' : ℤ}
         (isVectorBundleOfRank_iff.mp hs.rank).choose_spec x)
   omega
 
-/-- At every requested cut, the restriction from any sufficiently low cut
-is a map between bundles of the asserted rank difference. Its
-kernel and cokernel are identified by `intervalRestrictionKernelIso` and
+/-- One bound works for every requested cut. Each sufficiently low interval
+restriction is a map between bundles of the asserted rank difference.
+Its kernel and cokernel are identified by `intervalRestrictionKernelIso` and
 `intervalRestrictionCokernelIso`; neither of these objects has to be a bundle. -/
-theorem HasDiagonalIndex.exists_interval (h : HasDiagonalIndex P d e) (c : I → ℤ) :
-    ∃ n : ℕ, ∀ (l : I → ℤ) (hl : l ≤ c), l ≤ (fun _ ↦ -(n : ℤ)) → ∃ r s : ℕ,
+theorem HasDiagonalIndex.exists_uniform_interval (h : HasDiagonalIndex P d e) :
+    ∃ n : ℕ, ∀ (c l : I → ℤ) (hl : l ≤ c), l ≤ (fun _ ↦ -(n : ℤ)) → ∃ r s : ℕ,
       HasDiagonalRank (fun i ↦ P i (l i)) r ∧
       isVectorBundleOfRank Y s (∏ᶜ fun i ↦ cokernel (ofLE _ _ (ha i (hl i)))) ∧
       (r : ℤ) - s = e - ∑ i, c i * (d i : ℤ) := by
   obtain ⟨n, hn⟩ := h.exists_lower ha hg
-  refine ⟨n, fun l hl hlow ↦ ?_⟩
+  refine ⟨n, fun c l hl hlow ↦ ?_⟩
   obtain ⟨r, hr, er⟩ := hn l hlow
   refine ⟨r, _, hr, interval_product_rank ha hl (d := d) (fun i j _ ↦ hg i j), ?_⟩
   rw [er, ← Finset.interval_index d hl, add_sub_cancel_right]

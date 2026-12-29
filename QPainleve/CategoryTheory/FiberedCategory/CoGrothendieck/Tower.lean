@@ -85,8 +85,14 @@ The formula for the lifted arrow uses definitional reduction of the chosen sourc
 
 variable (y : G.obj ⟨op (⟨V, x⟩ : ∫ᶜ F)⟩)
 
-local notation "pair " x:arg y:arg =>
-  Fiber.mk (p := towerForget F G) (a := ⟨⟨_, x⟩, y⟩) rfl
+/-- Put a parameter and its dependent datum together over the original base. -/
+abbrev totalPair : Fiber (towerForget F G) V :=
+  Fiber.mk (p := towerForget F G) (a := ⟨⟨V, x⟩, y⟩) rfl
+
+/-- The projection of a pair recovers its parameter. -/
+@[simp] theorem totalPair_configuration :
+    fiberInclusion.obj ((Fiber.projection (forget G) (forget F) V).obj (totalPair F x G y)) =
+      (⟨V, x⟩ : ∫ᶜ F) := by rfl
 
 /-- The fibre projection retains the base component of a vertical arrow. -/
 @[simp] theorem fiberInclusion_map_projection_map
@@ -96,12 +102,12 @@ local notation "pair " x:arg y:arg =>
 
 /-- The pullback of a pair is computed by the two original pseudofunctors. -/
 @[simp] theorem towerCleavage_obj :
-    fiberInclusion.obj ((towerCleavage F G).obj f (pair x y)) =
+    fiberInclusion.obj ((towerCleavage F G).obj f (totalPair F x G y)) =
       domainCartesianLift y (cartesianLift x f) := by rfl
 
 /-- The lift of a pair is the iterated canonical lift. -/
 @[simp] theorem towerCleavage_hom :
-    (towerCleavage F G).hom f (pair x y) = cartesianLift y (cartesianLift x f) := by rfl
+    (towerCleavage F G).hom f (totalPair F x G y) = cartesianLift y (cartesianLift x f) := by rfl
 
 /-- The resulting family over the original base. Arrows over the identity may
 move the parameter by any vertical arrow. -/
@@ -109,9 +115,20 @@ abbrev totalFamily := (towerCleavage F G).pseudofunctor
 
 /-- Computation of reindexing all the way from the pseudofunctor to the total category. -/
 @[simp↓] theorem totalFamily_map_obj :
-    fiberInclusion.obj (((totalFamily F G).map f.op.toLoc).toFunctor.obj (pair x y)) =
+    fiberInclusion.obj (((totalFamily F G).map f.op.toLoc).toFunctor.obj (totalPair F x G y)) =
       ⟨⟨U, (F.map f.op.toLoc).toFunctor.obj x⟩,
         (G.map (cartesianLift x f).op.toLoc).toFunctor.obj y⟩ := by rfl
+
+/-- Reindexing a pair pulls back its parameter along the base arrow. -/
+theorem totalPair_pullback_base :
+    (fiberInclusion.obj (((totalFamily F G).map f.op.toLoc).toFunctor.obj
+      (totalPair F x G y))).base = (⟨U, (F.map f.op.toLoc).toFunctor.obj x⟩ : ∫ᶜ F) :=
+  congrArg (fun Z ↦ Z.base) (totalFamily_map_obj F f x G y)
+
+instance totalFamily_isGroupoid [∀ X : S, IsGroupoid (F.obj ⟨op X⟩)]
+    [∀ Y : ∫ᶜ F, IsGroupoid (G.obj ⟨op Y⟩)] (U : LocallyDiscrete Sᵒᵖ) :
+    IsGroupoid ((totalFamily F G).obj U) :=
+  inferInstanceAs (IsGroupoid (Fiber (towerForget F G) U.as.unop))
 
 /-- If every parameter supports some data, the total family is groupoid-valued
 precisely when both original families are groupoid-valued. Without nonemptiness,

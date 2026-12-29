@@ -35,7 +35,7 @@ variable {A} (E : Diagram A I D) (w : D → I → ℤ) [Fintype I] (d : I → �
 
 /-- Filtered modules at one vertex of the diagram. -/
 abbrev Fibre (X : C) :=
-  (E.property w d e).Obj (O X)
+  Filtered (A := (algebraAt A X).X) (E.j X) w (E.q X) (E.sectionMap X) d e
 
 local notation "F" => E.Fibre w d e
 

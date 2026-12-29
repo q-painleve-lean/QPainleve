@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Joint
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.ScalarFlag.Rank
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Basic
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
 
 /-! # The groupoid of ray filtrations with ordered flags

@@ -63,4 +63,11 @@ local notation "L" => weight k o v d roots
 instance : IsIso ((D).map f) := by
   exact (inferInstance : IsIso (((χ).weightDiagram (M := Module.Dual ℤ N) hJ hZ).map ((π₀).map f)))
 
+/-- The transition on each weight line is an isomorphism, also when
+the configuration arrow changes the torsor. -/
+theorem isIso_weight_map_fiber (m : Module.Dual ℤ N) :
+    IsIso (((L ⟨ofAdd m⟩).map f).fiber) := by
+  have h := weights_map_app k o v d roots f ⟨m⟩
+  exact h ▸ (inferInstance : IsIso (((D).map f).app ⟨m⟩))
+
 end QPainleve.ToricQConnection.configurationStack

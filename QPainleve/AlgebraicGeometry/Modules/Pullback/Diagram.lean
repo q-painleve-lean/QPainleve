@@ -26,18 +26,6 @@ variable {C : Type*} [Category* C] (S : C ⥤ Scheme.{u}) {X Y Z : C}
 abbrev overDiagram : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{u, u + 1} :=
   S.op.toPseudofunctor.comp modulesPseudofunctor
 
--- Keep the original tensor and pullback data on the diagram. Rebuilding the structures
--- field by field makes conversions between a fibre and its sheaf category expensive.
-instance (X : LocallyDiscrete Cᵒᵖ) : MonoidalCategory ((overDiagram S).obj X) :=
-  (inferInstance : MonoidalCategory (S.obj X.as.unop).Modules)
-
-instance {X Y : LocallyDiscrete Cᵒᵖ} (f : X ⟶ Y) :
-    ((overDiagram S).map f).toFunctor.Monoidal :=
-  (inferInstance : (pullback (S.map f.as.unop)).Monoidal)
-
-instance : (overDiagram S).IsMonoidal :=
-  Pseudofunctor.compIsMonoidal S.op.toPseudofunctor modulesPseudofunctor
-
 instance (X : LocallyDiscrete Cᵒᵖ) : Balanced ((overDiagram S).obj X) :=
   inferInstanceAs (Balanced (S.obj X.as.unop).Modules)
 

@@ -7,6 +7,9 @@ module
 
 public import QPainleve.CategoryTheory.Abelian.SubquotientPresentation
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
+public import QPainleve.CategoryTheory.Subobject.Quotient.Functor
+public import QPainleve.CategoryTheory.Subobject.Quotient.Map
+public import TauCeti.CategoryTheory.Subobject.Cokernel
 
 /-! # Pullback of presented subquotients and intermediate steps -/
 
@@ -30,13 +33,8 @@ def pulledCokernelIso {U V : Subobject M} (h : U ≤ V)
     (hv : Mono ((pullback f).map V.arrow)) :
     (pullback f).obj (cokernel (ofLE U V h)) ≅
       cokernel (ofLE _ _ (pulled_mono f h)) :=
-  PreservesCokernel.iso (pullback f) _ ≪≫
-    cokernel.mapIso _ (pulledEpi f U ≫ ofLE _ _ (pulled_mono f h))
-      (Iso.refl _) (pulledIso f V hv) (by
-      apply (cancel_mono (pulled f V).arrow).mp
-      rw [Category.assoc, pulledIso_hom_arrow, ← Functor.map_comp, ofLE_arrow,
-        Iso.refl_hom, Category.id_comp, Category.assoc, ofLE_arrow, pulledEpi_arrow]) ≪≫
-      cokernelEpiComp (ofLE _ _ (pulled_mono f h)) (pulledEpi f U)
+  (pullback f).mapCokernelOfLEIso h (pulled_mono f h) (pulledEpi f U) (pulledIso f V hv)
+    (pulledEpi_arrow f U) (pulledIso_hom_arrow f V hv)
 
 /-- The comparison respects the quotient projections. -/
 @[reassoc (attr := simp)]
@@ -44,9 +42,54 @@ theorem map_π_pulledCokernelIso_hom {U V : Subobject M} (h : U ≤ V)
     (hv : Mono ((pullback f).map V.arrow)) :
     (pullback f).map (cokernel.π (ofLE U V h)) ≫ (pulledCokernelIso f h hv).hom =
       (pulledIso f V hv).hom ≫ cokernel.π (ofLE _ _ (pulled_mono f h)) := by
-  rw [pulledCokernelIso, Iso.trans_hom, PreservesCokernel.π_iso_hom_assoc,
-    Iso.trans_hom, cokernel.mapIso_hom, cokernel.π_desc_assoc, cokernelEpiComp_hom,
-    Category.assoc, cokernel.π_desc]
+  rw [pulledCokernelIso, Functor.map_π_mapCokernelOfLEIso_hom]
+
+variable (g : T ⟶ Y)
+
+section
+
+variable {S L S' L' : Subobject M} (h : S ≤ L) (h' : S' ≤ L') (u : S ≤ S') (v : L ≤ L')
+    (hl : Mono ((pullback g).map L.arrow)) (hl' : Mono ((pullback g).map L'.arrow))
+
+/-- Pullback of a map on subquotients. No monicity is needed for either denominator. -/
+@[reassoc (attr := simp)]
+theorem map_intervalMap :
+    (pullback g).map (intervalMap h h' u v) ≫ (pulledCokernelIso g h' hl').hom =
+      (pulledCokernelIso g h hl).hom ≫ intervalMap (pulled_mono g h) (pulled_mono g h')
+        (pulled_mono g u) (pulled_mono g v) := by
+  rw [← cancel_epi ((pullback g).map (cokernel.π (ofLE _ _ h))), ← Category.assoc,
+    ← Functor.map_comp, π_intervalMap, Functor.map_comp, Category.assoc,
+    map_π_pulledCokernelIso_hom, map_ofLE_pulledIso_hom_assoc g v hl hl']
+  simp
+
+end
+
+variable {I : Type*} {U V : I → Subobject M} (h : U ≤ V)
+    (hu : pulled g (⨅ i, U i : Subobject M) = ⨅ i, pulled g (U i))
+    (hv : pulled g (⨅ i, V i : Subobject M) = ⨅ i, pulled g (V i))
+    (hm : Mono ((pullback g).map (⨅ i, V i : Subobject M).arrow))
+
+local notation "incl" =>
+  ((fun i ↦ pulled_mono g (h i)) : (fun i ↦ pulled g (U i)) ≤ (fun i ↦ pulled g (V i)))
+
+/-- Pullback of a quotient of intersections. Only the larger intersection
+needs to inject into the ambient sheaf after pullback. -/
+def pulledIntersectionQuotientIso :
+    (pullback g).obj (cokernel (ofLE _ _ (iInf_mono h))) ≅
+      cokernel (ofLE _ _ (iInf_mono (incl))) :=
+  pulledCokernelIso g (iInf_mono h) hm ≪≫
+    cokernelOfLEIsoOfEq hu hv _ _
+
+@[reassoc (attr := simp)]
+theorem map_π_pulledIntersectionQuotientIso_hom :
+    (pullback g).map (cokernel.π (ofLE _ _ (iInf_mono h))) ≫
+        (pulledIntersectionQuotientIso g h hu hv hm).hom =
+      (pulledInfIso g hv hm).hom ≫ cokernel.π (ofLE _ _ (iInf_mono (incl))) := by
+  rw [pulledIntersectionQuotientIso, Iso.trans_hom, map_π_pulledCokernelIso_hom_assoc,
+    π_cokernelOfLEIsoOfEq_hom, ← Category.assoc]
+  congr 1
+  rw [← cancel_mono (⨅ i, pulled g (V i) : Subobject _).arrow]
+  simp
 
 end AlgebraicGeometry.Scheme.Modules
 
