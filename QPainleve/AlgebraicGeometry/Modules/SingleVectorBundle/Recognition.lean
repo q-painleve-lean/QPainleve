@@ -1,0 +1,83 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Criterion
+
+/-! # Recovering a line bundle from pointwise tests -/
+
+public section
+
+open CategoryTheory CategoryTheory.Limits DerivedCategory
+open TauCeti.AlgebraicGeometry
+
+universe u v w
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
+
+variable {K : DerivedCategory X.Modules} (hK : isPerfect X K) (n : ℤ)
+
+include hK
+
+/-- A rank-one derived fibre gives a line on some affine neighborhood
+inside any prescribed open. Conversely, such a presentation tests the fibre. -/
+theorem exists_isAffineOpen_iso_singleFunctor_invertible_iff_residueHomologyRank
+    {U : X.Opens} {x : X} (hx : x ∈ U) :
+    (∃ W : X.Opens, IsAffineOpen W ∧ x ∈ W ∧ W ≤ U ∧
+      letI := HasDerivedCategory.standard W.toScheme.Modules
+      ∃ L : InvertibleSheaf W.toScheme, Nonempty (W.ι.derivedRestrict.obj K ≅
+        (singleFunctor W.toScheme.Modules n).obj L.obj)) ↔
+      ∀ i, residueHomologyRank K x i = if i = n then 1 else 0 := by
+  rw [← Nat.cast_one (R := Cardinal.{u}),
+    ← mem_singleVectorBundleLocus_iff_residueHomologyRank n 1 hK]
+  constructor
+  · rintro ⟨W, _, hw, _, e⟩
+    let := HasDerivedCategory.standard W.toScheme.Modules
+    exact (mem_singleVectorBundleLocus_iff K n 1).mpr
+      ⟨W, hw, (isSingleVectorBundle_one_iff _ _).mpr e⟩
+  · intro h
+    let V : X.Opens := ⟨_, isOpen_singleVectorBundleLocus K n 1⟩
+    obtain ⟨W, hw, hy, hW⟩ :=
+      exists_isAffineOpen_mem_and_subset (show x ∈ U ⊓ V from ⟨hx, h⟩)
+    let := HasDerivedCategory.standard W.toScheme.Modules
+    refine ⟨W, hw, hy, hW.trans inf_le_left, (isSingleVectorBundle_one_iff _ _).mp ?_⟩
+    rw [← range_subset_singleVectorBundleLocus_iff, W.range_ι]
+    exact hW.trans inf_le_right
+
+/-- A flat test map factors through the rank open exactly when the pullback
+is a single bundle on its source. -/
+theorem range_subset_singleVectorBundleLocus_iff_of_flat (r : ℕ)
+    [HasDerivedCategory.{w} Y.Modules] (f : Y ⟶ X) [Flat f] :
+    Set.range f ⊆ singleVectorBundleLocus K n r ↔
+      isSingleVectorBundle Y n r ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) := by
+  rw [← singleVectorBundleLocus_eq_univ_iff, singleVectorBundleLocus_mapDerivedCategory_pullback
+    n r hK f, Set.preimage_eq_univ_iff]
+
+/-- Closed points suffice for the rank test on a quasi-compact scheme. -/
+theorem isSingleVectorBundle_iff_forall_isClosed [CompactSpace X] (r : ℕ) :
+    isSingleVectorBundle X n r K ↔ ∀ x : X, IsClosed ({x} : Set X) →
+      ∀ i, residueHomologyRank K x i = if i = n then (r : Cardinal) else 0 := by
+  rw [← singleVectorBundleLocus_eq_univ_iff]
+  simp only [← mem_singleVectorBundleLocus_iff_residueHomologyRank n r hK]
+  refine ⟨fun h x _ ↦ h.symm ▸ Set.mem_univ _, fun h ↦ Set.eq_univ_of_forall fun x ↦ ?_⟩
+  by_contra hx
+  obtain ⟨z, hz, hc⟩ :=
+    (isOpen_singleVectorBundleLocus K n r).isClosed_compl.exists_closed_singleton ⟨x, hx⟩
+  exact hz (h z hc)
+
+/-- Over a quasi-compact flat test scheme only the images of closed points
+of the source enter. The images need not be closed in the target. -/
+theorem isSingleVectorBundle_mapDerivedCategory_pullback_iff_forall_isClosed (r : ℕ)
+    [HasDerivedCategory.{w} Y.Modules] [CompactSpace Y] (f : Y ⟶ X) [Flat f] :
+    isSingleVectorBundle Y n r ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) ↔
+      ∀ y : Y, IsClosed ({y} : Set Y) →
+        ∀ i, residueHomologyRank K (f y) i = if i = n then (r : Cardinal) else 0 := by
+  rw [isSingleVectorBundle_iff_forall_isClosed (isPerfect_mapDerivedCategory_pullback hK f)]
+  simp only [residueHomologyRank_mapDerivedCategory_pullback (Coherent.DQCoh.of_isPerfect hK)]
+
+end AlgebraicGeometry.Scheme.Modules

@@ -1,0 +1,99 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.OpenCover
+public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
+public import TauCeti.AlgebraicGeometry.Modules.Derived.Restrict
+import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
+
+/-! # A vector bundle placed in one degree -/
+
+public section
+
+open CategoryTheory CategoryTheory.Limits DerivedCategory
+open TauCeti.AlgebraicGeometry
+
+universe u v w
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
+
+/-- Derived objects represented by a rank `r` vector bundle in degree `n`. -/
+def isSingleVectorBundle (X : Scheme.{u}) [HasDerivedCategory.{v} X.Modules]
+    (n : ℤ) (r : ℕ) : ObjectProperty (DerivedCategory X.Modules) :=
+  fun K ↦ ∃ M, isVectorBundleOfRank X r M ∧ Nonempty (K ≅ (singleFunctor X.Modules n).obj M)
+
+variable (K : DerivedCategory X.Modules) (n : ℤ) (r : ℕ)
+
+theorem isSingleVectorBundle_iff_exists_iso :
+    isSingleVectorBundle X n r K ↔
+      ∃ M, isVectorBundleOfRank X r M ∧ Nonempty (K ≅ (singleFunctor X.Modules n).obj M) :=
+  Iff.rfl
+
+/-- Only the cohomology in degree `n` can survive, and it must have the prescribed rank. -/
+theorem isSingleVectorBundle_iff :
+    isSingleVectorBundle X n r K ↔
+      (∀ i : ℤ, i ≠ n → IsZero ((homologyFunctor X.Modules i).obj K)) ∧
+        isVectorBundleOfRank X r ((homologyFunctor X.Modules n).obj K) :=
+  exists_iso_singleFunctor_iff _ _ _
+
+instance : (isSingleVectorBundle X n r).IsClosedUnderIsomorphisms where
+  of_iso e h := by
+    obtain ⟨M, hM, ⟨d⟩⟩ := (isSingleVectorBundle_iff_exists_iso _ _ _).mp h
+    exact (isSingleVectorBundle_iff_exists_iso _ _ _).mpr ⟨M, hM, ⟨e.symm ≪≫ d⟩⟩
+
+/-- On an object already presented in the given degree, only the sheaf condition remains. -/
+@[simp] theorem isSingleVectorBundle_singleFunctor_iff (M : X.Modules) :
+    isSingleVectorBundle X n r ((singleFunctor X.Modules n).obj M) ↔
+      isVectorBundleOfRank X r M := by
+  rw [isSingleVectorBundle_iff_exists_iso]
+  exact ⟨fun ⟨N, hN, ⟨e⟩⟩ ↦ (isVectorBundleOfRank X r).prop_of_iso
+    ((singleFunctor X.Modules n).preimageIso e).symm hN, fun h ↦ ⟨M, h, ⟨Iso.refl _⟩⟩⟩
+
+/-- In rank one the coefficient module is a line on the original scheme. -/
+theorem isSingleVectorBundle_one_iff :
+    isSingleVectorBundle X n 1 K ↔
+      ∃ L : InvertibleSheaf X, Nonempty (K ≅ (singleFunctor X.Modules n).obj L.obj) := by
+  rw [isSingleVectorBundle_iff_exists_iso, isVectorBundleOfRank_one]
+  exact ⟨fun ⟨M, h, e⟩ ↦ ⟨⟨M, h⟩, e⟩, fun ⟨L, e⟩ ↦ ⟨L.obj, L.property, e⟩⟩
+
+variable [HasDerivedCategory.{w} Y.Modules]
+
+/-- Restriction is computed on the individual cohomology sheaves. -/
+theorem isSingleVectorBundle_derivedRestrict_iff (j : Y ⟶ X) [IsOpenImmersion j] :
+    isSingleVectorBundle Y n r (j.derivedRestrict.obj K) ↔
+      (∀ i : ℤ, i ≠ n → IsZero (((homologyFunctor X.Modules i).obj K).restrict j)) ∧
+        isVectorBundleOfRank Y r (((homologyFunctor X.Modules n).obj K).restrict j) := by
+  rw [isSingleVectorBundle_iff]
+  let e (i : ℤ) := ((restrictFunctor j).mapDerivedCategoryCompHomologyFunctorIso i).app K
+  exact and_congr (forall_congr' fun i ↦ forall_congr' fun _ ↦ (e i).isZero_iff)
+    ((isVectorBundleOfRank _ _).prop_iff_of_iso (e n))
+
+/-- Restricting a bundle in one degree preserves the degree and the rank. -/
+theorem isSingleVectorBundle.derivedRestrict {n : ℤ} {r : ℕ} {K : DerivedCategory X.Modules}
+    (hK : isSingleVectorBundle X n r K) (j : Y ⟶ X) [IsOpenImmersion j] :
+    isSingleVectorBundle Y n r (j.derivedRestrict.obj K) := by
+  rw [isSingleVectorBundle_derivedRestrict_iff]
+  obtain ⟨hz, hr⟩ := (isSingleVectorBundle_iff K n r).mp hK
+  exact ⟨fun i hi ↦ (restrictFunctor j).map_isZero (hz i hi),
+    (isVectorBundleOfRank _ _).prop_of_iso ((restrictFunctorIsoPullback j).app _).symm
+      (isVectorBundleOfRank_pullback j hr)⟩
+
+/-- Concentration and rank descend without a chosen bundle or descent datum. -/
+theorem isSingleVectorBundle_iff_of_iSup_eq_top {ι : Type*}
+    (U : ι → X.Opens) (hU : iSup U = ⊤)
+    [∀ i, HasDerivedCategory.{w} (U i).toScheme.Modules] :
+    isSingleVectorBundle X n r K ↔ ∀ i,
+      isSingleVectorBundle (U i).toScheme n r ((U i).ι.derivedRestrict.obj K) := by
+  simp only [isSingleVectorBundle_derivedRestrict_iff]
+  rw [isSingleVectorBundle_iff, isVectorBundleOfRank_iff_of_iSup_eq_top U hU]
+  simp only [isZero_iff_of_iSup_eq_top U hU]
+  exact ⟨fun h i ↦ ⟨fun j hj ↦ h.1 j hj i, h.2 i⟩,
+    fun h ↦ ⟨fun j hj i ↦ (h i).1 j hj, fun i ↦ (h i).2⟩⟩
+
+end AlgebraicGeometry.Scheme.Modules
