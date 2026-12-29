@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Gluing
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.BaseChange.Equivalence
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Preimmersion.Fpqc
 
 /-!
@@ -39,8 +40,8 @@ theorem graphLineProperty_iff_of_mem_fpqcTopology [M.of.IsQuasicoherent]
   refine ⟨fun h i ↦ (H i).graphLineProperty_pullback h, fun h ↦ ?_⟩
   have he (i : I) := ((q i).graphLineProperty_iff_exists_closed _).mp (h i)
   choose s hs L e using he
-  obtain ⟨t, ⟨ht, ht'⟩, -⟩ := existsUnique_section_of_local_iso_pushforward_line
-    M.of H hg s hs L (fun i ↦ (e i).some)
+  obtain ⟨t, ⟨ht, ht'⟩, -⟩ := M.of.existsUnique_section_of_local_iso_pushforward_line
+    H hg s hs L (fun i ↦ (e i).some)
   have hp : Sieve.ofArrows Y p ∈ Scheme.fpqcTopology X := by
     rw [Sieve.ofArrows_eq_pullback_of_isPullback g H]
     exact Scheme.fpqcTopology.pullback_stable f hg

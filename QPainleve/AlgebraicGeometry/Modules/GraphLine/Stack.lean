@@ -11,6 +11,7 @@ public import TauCeti.CategoryTheory.Sites.Descent.Mapping.Basic
 public import TauCeti.CategoryTheory.Sites.Descent.Core
 public import TauCeti.AlgebraicGeometry.BaseChangeSection
 import TauCeti.CategoryTheory.Sites.Over.Basic
+import TauCeti.CategoryTheory.Core
 
 /-!
 # The fpqc stack of lines on varying closed sections
@@ -29,14 +30,21 @@ open scoped Pseudofunctor.StrongTrans
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry.Scheme.Modules
+
+namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
 /-- The property of a quasi-coherent sheaf on `T ×[S] X` of being a line
 on a closed section over `T`. No presentation is part of the data. -/
-@[expose] def graphLines : (qcohPseudofunctor.mapping (Over.mk f)).ObjectProperty where
+def graphLines : (qcohPseudofunctor.mapping (Over.mk f)).ObjectProperty where
   prop i M := (Limits.pullback.fst i.as.unop.hom f).graphLineProperty (Core.mk M.obj)
+
+@[simp] theorem graphLines_prop_iff (i : LocallyDiscrete (Over S)ᵒᵖ)
+    (M : (qcohPseudofunctor.mapping (Over.mk f)).obj i) :
+    (graphLines f).prop i M ↔
+      (Limits.pullback.fst i.as.unop.hom f).graphLineProperty (Core.mk M.obj) := Iff.rfl
 
 instance : (graphLines f).IsClosedUnderMapObj where
   map_obj {_ _ M} h a :=
@@ -61,9 +69,13 @@ instance : (graphLines f).IsLocal (Scheme.fpqcTopology.over S) where
 
 /-- The groupoid of graph lines in the ambient module groupoid over each
 test scheme. Its arrows are isomorphisms of the sheaves on the product. -/
-@[expose] def graphLineGroupoids :
+def graphLineGroupoids :
     (modulesPseudofunctor.mapping (Over.mk f)).core.ObjectProperty where
   prop i := (Limits.pullback.fst i.as.unop.hom f).graphLineProperty
+
+@[simp] theorem graphLineGroupoids_prop (i : LocallyDiscrete (Over S)ᵒᵖ) :
+    (graphLineGroupoids f).prop i =
+      (Limits.pullback.fst i.as.unop.hom f).graphLineProperty := by rfl
 
 instance : (graphLineGroupoids f).IsClosedUnderMapObj where
   map_obj {_ _ M} h a :=
@@ -82,7 +94,9 @@ instance : (graphLineGroupoids f).IsClosedUnderIsomorphisms where
       (Pseudofunctor.ObjectProperty.ι isQuasicoherent)
   let ι : (graphLines f).fullsubcategory ⟶ qcohPseudofunctor.mapping (Over.mk f) :=
     Pseudofunctor.ObjectProperty.ι (graphLines f)
-  (graphLineGroupoids f).lift (ι ≫ η).core (fun _ M ↦ M.of.property)
+  (graphLineGroupoids f).lift (ι ≫ η).core (fun i M ↦ by
+    rw [graphLineGroupoids_prop]
+    exact (f.graphLines_prop_iff i M.of.obj).mp M.of.property)
 
 @[simp] theorem graphLinesToGroupoids_app_obj_obj (i : LocallyDiscrete (Over S)ᵒᵖ)
     (M : (graphLines f).fullsubcategory.core.obj i) :
@@ -113,8 +127,9 @@ instance : (graphLineGroupoids f).IsClosedUnderIsomorphisms where
 instance graphLinesToGroupoids_isEquivalence (i : LocallyDiscrete (Over S)ᵒᵖ) :
     ((graphLinesToGroupoids f).app i).toFunctor.IsEquivalence := by
   let p := Limits.pullback.fst i.as.unop.hom f
-  let F := (graphLines f).prop i
-  let G := isQuasicoherent.prop (.mk (op (Limits.pullback i.as.unop.hom f)))
+  let Y := Limits.pullback i.as.unop.hom f
+  let G : ObjectProperty Y.Modules := isQuasicoherent.prop (.mk (op Y))
+  let F : ObjectProperty G.FullSubcategory := (graphLines f).prop i
   let L := p.graphLineProperty.lift (F.ι ⋙ G.ι).core (fun M ↦ M.of.property)
   change L.IsEquivalence
   have : L.EssSurj := by
@@ -122,11 +137,10 @@ instance graphLinesToGroupoids_isEquivalence (i : LocallyDiscrete (Over S)ᵒᵖ
     intro M
     obtain ⟨h, -⟩ := (p.graphLineProperty_iff M.obj).mp M.property
     exact ⟨⟨⟨⟨M.obj.of, h⟩, M.property⟩⟩, ⟨Iso.refl _⟩⟩
-  have ff := (F.fullyFaithfulι.comp G.fullyFaithfulι).core
-  have : (L ⋙ p.graphLineProperty.ι).Faithful := ff.faithful
-  have : (L ⋙ p.graphLineProperty.ι).Full := ff.full
-  exact { faithful := Functor.Faithful.of_comp L p.graphLineProperty.ι
-          full := Functor.Full.of_comp_faithful L p.graphLineProperty.ι }
+  exact
+    { essSurj := ‹L.EssSurj›
+      faithful := ObjectProperty.instFaithfulFullSubcategoryLift _ _ _
+      full := ObjectProperty.instFullFullSubcategoryLift _ _ _ }
 
 /-- Graph lines, with no presentation or quasi-coherence witness included as data,
 form an fpqc stack over the base of any scheme morphism. -/
@@ -135,4 +149,4 @@ instance graphLineGroupoids_isStack :
   (Pseudofunctor.isStack_iff_of_isEquivalence (graphLinesToGroupoids f)
     (fun _ ↦ inferInstance)).mp inferInstance
 
-end AlgebraicGeometry.Scheme.Modules
+end AlgebraicGeometry.Scheme.Hom

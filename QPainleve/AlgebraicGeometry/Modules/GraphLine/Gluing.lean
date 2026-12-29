@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.BaseChange.Equivalence
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.BaseChange.Section
 public import QPainleve.AlgebraicGeometry.Sites.Fpqc.MorphismProperty
 import TauCeti.AlgebraicGeometry.Descent.MorphismProperty
 import TauCeti.CategoryTheory.Sites.IsSheafFor
@@ -15,11 +15,10 @@ import TauCeti.CategoryTheory.Sites.IsSheafFor
 public section
 
 open CategoryTheory TauCeti.AlgebraicGeometry
-open AlgebraicGeometry.Scheme.Modules
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Hom
+namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X S : Scheme.{u}} {f : X ⟶ S} (M : X.Modules)
 
@@ -68,7 +67,7 @@ theorem existsUnique_section_of_local_iso_pushforward_line
         exists_section_of_refinement M (H i) (s i) (L i) (e i) K a h
       obtain ⟨v, _, hv, ⟨ev⟩⟩ :=
         exists_section_of_refinement M (H j) (s j) (L j) (e j) K b rfl
-      have huv := eq_of_iso_pushforward_line u v ((InvertibleSheaf.pullback a).obj (L i))
+      have huv := Hom.eq_of_iso_pushforward_line u v ((InvertibleSheaf.pullback a).obj (L i))
         (eu.symm ≪≫ ev)
       rw [← hu, ← hv, huv])
   have ht' : t ≫ f = 𝟙 S := (sheaf S).hom_ext_ofArrows g hg fun i ↦ by
@@ -91,4 +90,4 @@ theorem existsUnique_section_of_local_iso_pushforward_line
     refine SplitEpi.ext ((sheaf X).hom_ext_ofArrows g hg fun i ↦ ?_)
     rw [← (H i).baseChangeSection_fst z, hz, ← (H i).baseChangeSection_fst w, hw]
 
-end AlgebraicGeometry.Scheme.Hom
+end AlgebraicGeometry.Scheme.Modules
