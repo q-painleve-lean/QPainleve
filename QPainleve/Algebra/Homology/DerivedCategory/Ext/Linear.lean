@@ -16,12 +16,6 @@ namespace CategoryTheory.Abelian.Ext
 
 universe w
 
-/-- The linear comparison in degree zero recovers the original morphism. -/
-@[simp] theorem linearEquiv₀_mk₀ {R : Type*} [Ring R] {C : Type*} [Category* C]
-    [Abelian C] [Linear R C] [HasExt.{w} C] {M N : C} (f : M ⟶ N) :
-    linearEquiv₀ (R := R) (mk₀.{w} f) = f :=
-  (mk₀_bijective _ _).1 (mk₀_linearEquiv₀_apply _)
-
 /-- An invertible scalar action on the source induces an invertible action on Ext. -/
 theorem bijective_smul_of_isIso_left {R : Type*} [Ring R] {C : Type*} [Category* C]
     [Abelian C] [Linear R C] [HasExt.{w} C] (M N : C) (n : ℕ) {r : R}

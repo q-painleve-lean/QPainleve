@@ -29,15 +29,13 @@ def cotangentHomEquiv : (I.Cotangent →ₗ[R ⧸ I] M) ≃ₗ[R] (I →ₗ[R] M
   (LinearMap.extendScalarsOfSurjectiveEquiv
     (show Function.Surjective (algebraMap R (R ⧸ I)) from Quotient.mk_surjective)).symm.trans <|
     LinearEquiv.ofBijective (LinearMap.lcomp R M I.toCotangent) <| by
-      constructor
-      · intro f g h
-        exact LinearMap.ext (I.toCotangent_surjective.forall.mpr fun x ↦
-          LinearMap.congr_fun h x)
-      · intro f
-        have hf (x y : I) : f (x * y) = 0 := by
-          change f ((x : R) • y) = 0
-          rw [map_smul, I.smul_eq_zero_of_quotient_module M x.property]
-        exact ⟨Cotangent.lift f hf, LinearMap.ext (Cotangent.lift_toCotangent f hf)⟩
+      refine ⟨LinearMap.lcomp_injective_of_surjective I.toCotangent
+        I.toCotangent_surjective, ?_⟩
+      intro f
+      have hf (x y : I) : f (x * y) = 0 := by
+        change f ((x : R) • y) = 0
+        rw [map_smul, I.smul_eq_zero_of_quotient_module M x.property]
+      exact ⟨Cotangent.lift f hf, Cotangent.lift_comp_toCotangent f hf⟩
 
 @[simp] theorem cotangentHomEquiv_apply (f : I.Cotangent →ₗ[R ⧸ I] M) (x : I) :
     I.cotangentHomEquiv M f x = f (I.toCotangent x) := by rfl

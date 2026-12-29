@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Self
 public import QPainleve.Algebra.Category.ModuleCat.Ext.Quotient
-import QPainleve.Algebra.Homology.DerivedCategory.Ext.Linear
 
 /-! # The residue field and the dual cotangent space as self-extensions -/
 
@@ -60,7 +59,7 @@ theorem skyscraperResidueFieldExtZeroEquiv_apply (a : Ext.{u} P P 0) :
 @[simp] theorem skyscraperResidueFieldExtZeroEquiv_mk₀_id :
     skyscraperResidueFieldExtZeroEquiv p k (Ext.mk₀ (𝟙 P)) = 1 := by
   rw [skyscraperResidueFieldExtZeroEquiv_apply, skyscraperResidueFieldSelfExtAddEquiv_mk₀_id]
-  rw [Ext.linearEquiv₀_mk₀]
+  erw [Ext.addEquiv₀_mk₀]
   rfl
 
 /-- The inverse sends a functional to the extension obtained by pushing out

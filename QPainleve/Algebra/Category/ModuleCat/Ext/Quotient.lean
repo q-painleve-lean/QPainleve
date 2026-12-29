@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Ideal.CotangentHom
-import QPainleve.Algebra.Homology.DerivedCategory.Ext.Linear
 public import TauCeti.Algebra.Category.ModuleCat.Quotient
 public import TauCeti.Algebra.Homology.Ext.Presentation
 public import TauCeti.Algebra.Category.ModuleCat.Ext.Basic
@@ -39,7 +38,7 @@ theorem extZeroQuotientEquiv_apply (a : Ext.{u} Q N 0) :
 
 @[simp] theorem extZeroQuotientEquiv_mk₀ (f : Q ⟶ N) :
     I.extZeroQuotientEquiv M (Ext.mk₀ f) = f (1 : R ⧸ I) := by
-  rw [extZeroQuotientEquiv_apply, Ext.linearEquiv₀_mk₀]
+  exact congrArg (fun g : Q ⟶ N ↦ g (1 : R ⧸ I)) (Ext.addEquiv₀_mk₀ f)
 
 /-- Exactly the lifts of the scalar obtained by evaluation at one give the
 original degree-zero endomorphism. -/
