@@ -40,4 +40,17 @@ noncomputable instance instHeartHomologyIn
   letI := P.containsZero_of_homologyIn.{w}
   exact (homologyIn P).tStructureHeart t _ fun A ↦ homologyIn_singleFunctor_obj_iff A 0
 
+variable {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory.{w} C]
+
+theorem homologyIn_inf (P Q : ObjectProperty C) :
+    homologyIn (P ⊓ Q) = homologyIn P ⊓ homologyIn Q := by
+  ext X
+  simp only [homologyIn_iff, ObjectProperty.prop_inf_iff, forall_and]
+
+instance (P Q : ObjectProperty C) [P.IsClosedUnderIsomorphisms]
+    [(homologyIn.{w} P).IsTriangulated]
+    [(homologyIn Q).IsTriangulated] : (homologyIn (P ⊓ Q)).IsTriangulated := by
+  rw [homologyIn_inf]
+  infer_instance
+
 end DerivedCategory
