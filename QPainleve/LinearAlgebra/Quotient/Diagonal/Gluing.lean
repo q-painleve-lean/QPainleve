@@ -6,8 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.LinearMap.Gluing
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
+import QPainleve.Algebra.Module.LinearMap.Restriction
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Exact
 import TauCeti.Algebra.Exact.Coprod
-import QPainleve.LinearAlgebra.Quotient.Pi
 
 /-!
 # Gluing and simultaneous quotients
@@ -16,6 +18,10 @@ Projecting a section to its common value gives a surjection from the
 kernel of the gluing difference to the kernel of the quotient diagonal.
 Its kernel is the product of the local kernels. The two cokernels are
 canonically isomorphic. These comparisons work for arbitrary families.
+
+For inverse images of a submodule the kernel correction is unchanged.
+The quotient maps are injective, so their gluing index is just the index
+of the diagonal on the quotient. With finite defects the indices add.
 -/
 
 public noncomputable section
@@ -23,6 +29,8 @@ public noncomputable section
 open Function Module Submodule
 
 namespace LinearMap
+
+section
 
 universe u v w z
 
@@ -137,5 +145,133 @@ theorem index_gluingDifference_eq_add_finrank_ker [StrongRankCondition R]
     (exact_gluingKerInclusion_gluingProjection p).finrank_eq_add (injective_gluingKerInclusion p)
       (surjective_gluingProjection p), (cokernelGluingDifferenceEquiv p).finrank_eq]
   omega
+
+end
+
+section
+
+variable {ι W R : Type*} [Ring R] [AddCommGroup W] [Module R W]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
+    (p : ∀ i, M i →ₗ[R] W)
+
+local notation "G" => gluingDifference p
+local notation "D" => (LinearMap.pi fun i ↦ mkQ (LinearMap.range (p i)))
+
+/-- Finite generation of global sections is detected by the simultaneous
+kernel and the space of choices of local lifts. -/
+theorem finite_ker_gluingDifference_iff [IsNoetherianRing R] :
+    Module.Finite R (ker (G)) ↔
+      Module.Finite R (ker D) ∧ Module.Finite R (∀ i, ker (p i)) := by
+  constructor
+  · intro h
+    exact ⟨Module.Finite.of_surjective _ (surjective_gluingProjection p),
+      Module.Finite.of_injective _ (injective_gluingKerInclusion p)⟩
+  · rintro ⟨hk, hl⟩
+    exact Module.Finite.of_exact (exact_gluingKerInclusion_gluingProjection p)
+      (surjective_gluingProjection p)
+
+/-- Finiteness of the two comparison defects in terms of any prescribed
+family of image submodules. -/
+theorem finite_defects_gluingDifference_iff [IsNoetherianRing R]
+    (P : ι → Submodule R W) (hP : ∀ i, LinearMap.range (p i) = P i) :
+    Module.Finite R (ker (G)) ∧ Module.Finite R ((ι → W) ⧸ range (G)) ↔
+      Module.Finite R (ker (LinearMap.pi fun i ↦ (P i).mkQ)) ∧
+      Module.Finite R ((∀ i, W ⧸ P i) ⧸ range (LinearMap.pi fun i ↦ (P i).mkQ)) ∧
+      Module.Finite R (∀ i, ker (p i)) := by
+  rw [← funext hP, finite_ker_gluingDifference_iff,
+    Module.Finite.equiv_iff (cokernelGluingDifferenceEquiv p), and_assoc]
+  exact and_congr_right fun _ ↦ and_comm
+
+end
+
+section
+
+variable {ι W K : Type*} [DivisionRing K] [AddCommGroup W] [Module K W]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module K (M i)]
+    (p : ∀ i, M i →ₗ[K] W) (S : Submodule K W)
+    [Module.Finite K (ker (gluingDifference p))]
+
+local notation "res" => (fun i ↦ LinearMap.submoduleComap (p i) S)
+
+/-- Restricting to inverse images retains the entire local kernel term.
+It can be nonzero even on the zero subspace. -/
+theorem index_gluingDifference_submoduleComap :
+    (gluingDifference res).index =
+      diagonalIndex (fun i ↦ LinearMap.range (p i)) S + finrank K (∀ i, ker (p i)) := by
+  have := Module.Finite.of_injective _
+    (injective_kerGluingDifferenceSubmoduleComapInclusion p S)
+  have he := LinearEquiv.piCongrRight fun i ↦ kerSubmoduleComapEquiv (p i) S
+  rw [index_gluingDifference_eq_add_finrank_ker, he.finrank_eq, diagonalIndex_def]
+  congr 1
+  exact congrArg (fun P : ι → Submodule K S ↦ (LinearMap.pi fun i ↦ (P i).mkQ).index)
+    (funext fun i ↦ range_submoduleComap (p i) S)
+
+end
+section
+
+variable {ι W K : Type*} [Ring K] [AddCommGroup W] [Module K W]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module K (M i)]
+    (p : ∀ i, M i →ₗ[K] W) (S : Submodule K W)
+
+local notation "quot" => (fun i ↦ Submodule.mapQ (Submodule.comap (p i) S) S (p i) le_rfl)
+local notation "G" a:arg => gluingDifference a
+
+/-- The quotient gluing index is the diagonal index of the image
+steps, even for non-injective local maps. -/
+theorem index_gluingDifference_mapQ :
+    (G quot).index = (LinearMap.pi fun i ↦ ((LinearMap.range (p i)).map S.mkQ).mkQ).index := by
+  rw [index_gluingDifference_of_injective _ fun i ↦
+    (mapQ_injective_iff _ _ _ le_rfl).mpr le_rfl]
+  exact congrArg (fun U : ι → Submodule K (W ⧸ S) ↦ (LinearMap.pi fun i ↦ (U i).mkQ).index)
+    (funext fun i ↦ range_mapQ (S.comap (p i)) S (p i) le_rfl)
+
+end
+
+section
+
+variable {ι W K : Type*} [Field K] [AddCommGroup W] [Module K W]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module K (M i)]
+    (p : ∀ i, M i →ₗ[K] W) (S : Submodule K W)
+
+local notation "res" => (fun i ↦ LinearMap.submoduleComap (p i) S)
+local notation "quot" => (fun i ↦ Submodule.mapQ (Submodule.comap (p i) S) S (p i) le_rfl)
+local notation "G" a:arg => gluingDifference a
+local notation "P" => (fun i ↦ LinearMap.range (p i))
+
+variable [hk₀ : Module.Finite K (ker (gluingDifference p))]
+    [hc₀ : Module.Finite K ((ι → W) ⧸ range (gluingDifference p))]
+    [ht₀ : Module.Finite K ((∀ i, S ⧸ (LinearMap.range (p i)).comap S.subtype) ⧸
+      range (LinearMap.pi fun i ↦ ((LinearMap.range (p i)).comap S.subtype).mkQ))]
+
+/-- Finiteness of all four induced defects. Only the diagonal cokernel
+on the subspace is needed in addition to the ambient hypotheses.
+The local kernel terms cancel in the index identity. -/
+theorem finite_and_index_gluingDifference_submoduleComap_mapQ :
+    Module.Finite K (ker (G res)) ∧ Module.Finite K ((ι → S) ⧸ range (G res)) ∧
+    Module.Finite K (ker (G quot)) ∧ Module.Finite K ((ι → W ⧸ S) ⧸ range (G quot)) ∧
+    (G p).index = (G res).index + (G quot).index := by
+  obtain ⟨hk, hc, hl⟩ := (finite_defects_gluingDifference_iff p (P) (fun _ ↦ rfl)).mp
+    ⟨hk₀, hc₀⟩
+  have he := exact_subtype_mkQ S
+  have hq := (finite_cokernel_iff_finite_kernel_pi_mkQ (P) he S.mkQ_surjective).mp ht₀
+  obtain ⟨_, _, _⟩ := finite_pi_mkQ_of_exact (P) he S.injective_subtype S.mkQ_surjective
+  have hsub := (finite_defects_gluingDifference_iff res
+    (fun i ↦ (LinearMap.range (p i)).comap S.subtype)
+    (fun i ↦ (p i).range_submoduleComap S)).mpr
+      ⟨inferInstance, ht₀,
+        Module.Finite.equiv (LinearEquiv.piCongrRight fun i ↦
+          (kerSubmoduleComapEquiv (p i) S).symm)⟩
+  have (i : ι) : Subsingleton (ker ((quot) i)) :=
+    subsingleton_iff_eq_bot.mpr (ker_eq_bot.mpr
+      ((mapQ_injective_iff _ _ _ le_rfl).mpr le_rfl))
+  have hquot := (finite_defects_gluingDifference_iff quot
+    (fun i ↦ (LinearMap.range (p i)).map S.mkQ) (fun i ↦ range_mapQ _ _ _ _)).mpr
+      ⟨hq, inferInstance, inferInstance⟩
+  refine ⟨hsub.1, hsub.2, hquot.1, hquot.2, ?_⟩
+  rw [index_gluingDifference_submoduleComap, index_gluingDifference_mapQ,
+    index_gluingDifference_eq_add_finrank_ker, diagonalIndex_def,
+    index_pi_mkQ_of_exact (P) he S.injective_subtype S.mkQ_surjective, add_right_comm]
+
+end
 
 end LinearMap
