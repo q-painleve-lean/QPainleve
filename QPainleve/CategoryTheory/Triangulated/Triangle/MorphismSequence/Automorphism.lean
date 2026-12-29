@@ -9,6 +9,7 @@ public import QPainleve.CategoryTheory.Triangulated.Triangle.Automorphism
 public import QPainleve.CategoryTheory.Triangulated.Triangle.MorphismSequence.Exact
 public import QPainleve.CategoryTheory.Triangulated.Triangle.MorphismSequence.SquareZero
 public import QPainleve.LinearAlgebra.Exact.QuotRange
+import QPainleve.CategoryTheory.Triangulated.Triangle.MorphismSequence.Lifts
 
 /-! # Automorphisms inducing the identity on the outer vertices
 
@@ -86,6 +87,20 @@ def kerOuterComponentsEquivKerOuterAut :
 @[simp] theorem kerOuterComponentsEquivKerOuterAut_symm_apply (u : (outerAut T).ker) :
     ((kerOuterComponentsEquivKerOuterAut T R hT).symm u).toAdd.val =
       u.val.asIso.hom - 𝟙 T := by rfl
+
+include hT ho in
+/-- The two end actions detect automorphisms precisely when every cross term
+comes from the connecting relation. -/
+theorem outerAut_injective_iff_connectingRelation_surjective :
+    Function.Injective (outerAut T) ↔ Function.Surjective (connectingRelation T R T) := by
+  rw [← outerComponents_injective_iff_connectingRelation_surjective T R hT hT ho,
+    ← MonoidHom.ker_eq_bot_iff]
+  change _ ↔ Function.Injective (outerComponents T R T).toAddMonoidHom
+  rw [← AddMonoidHom.ker_eq_bot_iff, ← not_iff_not, ← ne_eq, ← ne_eq,
+    ← Subgroup.nontrivial_iff_ne_bot,
+    ← AddSubgroup.nontrivial_iff_ne_bot]
+  exact (Multiplicative.ofAdd.trans
+    (kerOuterComponentsEquivKerOuterAut T R hT).toEquiv).nontrivial_congr.symm
 
 section
 
