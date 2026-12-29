@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularLocalRing
-public import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
-public import TauCeti.AlgebraicGeometry.Modules.Stalk
+public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularLocalRing.Basic
+public import TauCeti.AlgebraicGeometry.Modules.BaseStalk
+import TauCeti.LinearAlgebra.Span.Basic
 
 /-!
 # Evaluating a point Ext class on global sections
@@ -50,27 +50,98 @@ theorem residueExtEquivOfStalkEquiv_apply {A B : X.Modules}
     residueExtEquivOfStalkEquiv k p e i x =
       TauCeti.extLinearEquivOfIso R (Iso.refl κ) e.toModuleIso i x := by rfl
 
+@[simp] theorem residueExtEquivOfStalkEquiv_refl (i : ℕ) :
+    residueExtEquivOfStalkEquiv k p (A := M) (B := M) (LinearEquiv.refl R _) i =
+      LinearEquiv.refl k _ := by
+  ext x
+  suffices ∀ z : Ext.{u} κ V i, TauCeti.extLinearEquivOfIso R (Iso.refl κ) (Iso.refl V) i z = z
+    from this x
+  simp
+
+@[simp] theorem residueExtEquivOfStalkEquiv_trans {A B C : X.Modules}
+    (e : A.presheaf.stalk p ≃ₗ[R] B.presheaf.stalk p)
+    (f : B.presheaf.stalk p ≃ₗ[R] C.presheaf.stalk p) (i : ℕ) :
+    (residueExtEquivOfStalkEquiv k p e i).trans (residueExtEquivOfStalkEquiv k p f i) =
+      residueExtEquivOfStalkEquiv k p (e.trans f) i := by
+  ext x
+  suffices ∀ z : Ext.{u} κ (of R (A.presheaf.stalk p)) i,
+      TauCeti.extLinearEquivOfIso R (Iso.refl κ) f.toModuleIso i
+        (TauCeti.extLinearEquivOfIso R (Iso.refl κ) e.toModuleIso i z) =
+      TauCeti.extLinearEquivOfIso R (Iso.refl κ) (e.trans f).toModuleIso i z from this x
+  intro z
+  simp only [TauCeti.extLinearEquivOfIso_apply, Iso.refl_inv, Ext.mk₀_id_comp,
+    Ext.comp_assoc_of_second_deg_zero, Ext.mk₀_comp_mk₀]
+  rfl
+
+@[simp] theorem residueExtEquivOfStalkEquiv_apply_apply {A B C : X.Modules}
+    (e : A.presheaf.stalk p ≃ₗ[R] B.presheaf.stalk p)
+    (f : B.presheaf.stalk p ≃ₗ[R] C.presheaf.stalk p) (i : ℕ) (x : residueExt k p A i) :
+    residueExtEquivOfStalkEquiv k p f i (residueExtEquivOfStalkEquiv k p e i x) =
+      residueExtEquivOfStalkEquiv k p (e.trans f) i x :=
+  DFunLike.congr_fun (residueExtEquivOfStalkEquiv_trans k p e f i) x
+
 variable (η : Ext.{u}
   (of (X.presheaf.stalk p) (X.presheaf.stalk p ⧸ maximalIdeal (X.presheaf.stalk p)))
   (of (X.presheaf.stalk p) (X.presheaf.stalk p)) d)
 
 /-- Push a local extension class along the germ of a global section. -/
-def residueExtEvaluation : Γ(M, ⊤) →ₗ[k] residueExt k p M d where
-  toFun s := η.extSectionMap V (M.presheaf.germ ⊤ p trivial s)
-  map_add' s t := by simp only [map_add]; rfl
-  map_smul' c s := by
-    erw [base_smul_globalSections, germ_smul M p ⊤ trivial, _root_.map_smul]
-    erw [← Scheme.baseRingToStalk_apply k X p c]
-    rfl
+def residueExtEvaluation : Γ(M, ⊤) →ₗ[k] residueExt k p M d := by
+  let x : (⊤ : X.Opens) := ⟨p, trivial⟩
+  letI := M.moduleSectionStalk x
+  letI : Algebra k Γ(X, ⊤) := X.algebraOfOver k ⊤
+  have : IsScalarTower k Γ(X, ⊤) Γ(M, ⊤) :=
+    IsScalarTower.of_algebraMap_smul fun c s ↦
+      (base_smul_globalSections_eq_baseRingToStructurePresheaf_smul k X M c s).symm
+  have := M.isScalarTower_base_section_moduleStalk k x
+  exact ((restrictScalars (X.baseRingToStalk k p)).map (ofHom (η.extSectionMap V))).hom ∘ₗ
+    (M.germₗ x).restrictScalars k
 
 theorem residueExtEvaluation_apply (s : Γ(M, ⊤)) :
     residueExtEvaluation k p M η s =
-      η.extSectionMap V (M.presheaf.germ ⊤ p trivial s) := by rfl
+      η.extSectionMap V (M.presheaf.germ ⊤ p trivial s) := by
+  exact congrArg (η.extSectionMap V) (M.germₗ_apply (⟨p, trivial⟩ : (⊤ : X.Opens)) s)
+
+/-- Evaluation is linear in the extension class as well as in the section. -/
+def residueExtEvaluationLinear (d : ℕ) :
+    (restrictScalars (X.baseRingToStalk k p)).obj (of R (Ext.{u} κ (of R R) d)) →ₗ[k]
+      Γ(M, ⊤) →ₗ[k] residueExt k p M d where
+  toFun ξ := residueExtEvaluation k p M ξ
+  map_add' ξ ζ := by
+    ext s
+    erw [LinearMap.add_apply, residueExtEvaluation_apply, residueExtEvaluation_apply,
+      residueExtEvaluation_apply, Ext.extSectionMap_apply, Ext.extSectionMap_apply,
+      Ext.extSectionMap_apply, Ext.add_comp]
+    rfl
+  map_smul' c ξ := by
+    ext s
+    erw [LinearMap.smul_apply, residueExtEvaluation_apply, residueExtEvaluation_apply]
+    exact DFunLike.congr_fun (Ext.extSectionMap_smul (show Ext.{u} κ (of R R) d from ξ)
+      V (X.baseRingToStalk k p c)) (M.presheaf.germ ⊤ p trivial s)
+
+@[simp] theorem residueExtEvaluationLinear_apply :
+    residueExtEvaluationLinear k p M d η = residueExtEvaluation k p M η := by rfl
 
 variable [IsRegularLocalRing (X.presheaf.stalk p)]
   (hd : ringKrullDim (X.presheaf.stalk p) = d) (hη : η ≠ 0)
 
 include hd hη
+
+/-- The nonzero top class identifies the fiber of the stalk with top local Ext. -/
+def fiberEquivResidueExt (hd : ringKrullDim R = d) (hη : η ≠ 0) :
+    (V ⧸ (maximalIdeal R • ⊤ : Submodule R V)) ≃ₗ[R] Ext.{u} κ V d :=
+  let h := IsRegularLocalRing.surjective_extSectionMap_and_ker_eq hd hη V
+  (Submodule.quotEquivOfEq _ _ h.2.symm).trans
+    ((η.extSectionMap V).quotKerEquivOfSurjective h.1)
+
+@[simp] theorem fiberEquivResidueExt_mk (x : M.presheaf.stalk p) :
+    fiberEquivResidueExt p M η hd hη (Submodule.Quotient.mk x) = η.extSectionMap V x := by rfl
+
+/-- Evaluation factors through the class of the germ in the fiber. -/
+theorem residueExtEvaluation_eq_fiberEquivResidueExt (s : Γ(M, ⊤)) :
+    residueExtEvaluation k p M η s =
+      fiberEquivResidueExt p M η hd hη
+        (Submodule.Quotient.mk (M.presheaf.germ ⊤ p trivial s)) := by
+  rw [residueExtEvaluation_apply, fiberEquivResidueExt_mk]
 
 /-- The kernel consists exactly of sections whose germ vanishes in the fiber. -/
 theorem mem_ker_residueExtEvaluation_iff (s : Γ(M, ⊤)) :
@@ -87,34 +158,35 @@ theorem surjective_residueExtEvaluation
     (hv : Function.Surjective (X.Γevaluation p))
     (hs : Submodule.span R (Set.range (M.presheaf.germ ⊤ p trivial)) = ⊤) :
     Function.Surjective (residueExtEvaluation k p M η) := by
+  obtain ⟨hsurj, hker⟩ := IsRegularLocalRing.surjective_extSectionMap_and_ker_eq hd hη V
+  let F := η.extSectionMap V
+  let g := M.presheaf.germ ⊤ p trivial
+  let P : Submodule R (Ext.{u} κ V d) :=
+    { carrier := Set.range (F ∘ g)
+      zero_mem' := ⟨0, by simp [g]⟩
+      add_mem' := by
+        rintro _ _ ⟨s, rfl⟩ ⟨t, rfl⟩
+        exact ⟨s + t, by simp [g]⟩
+      smul_mem' := by
+        rintro r _ ⟨s, rfl⟩
+        obtain ⟨a, ha⟩ := hv (X.residue p r)
+        have hm : X.presheaf.germ ⊤ p trivial a - r ∈ maximalIdeal R := by
+          rw [← residue_eq_zero_iff, map_sub, sub_eq_zero]
+          exact ha
+        refine ⟨a • s, ?_⟩
+        dsimp only [Function.comp_apply, g, F]
+        erw [germ_smul M p ⊤ trivial, ← _root_.map_smul (η.extSectionMap V) r, ← sub_eq_zero,
+          ← map_sub, ← sub_smul, ← LinearMap.mem_ker, hker]
+        exact Submodule.smul_mem_smul hm Submodule.mem_top }
+  have htop : P = ⊤ := by
+    apply top_unique
+    have h := Submodule.span_range_eq_span_range_comp_of_span_eq_top (S := R) hs F
+    rw [Set.range_eq_univ.mpr hsurj, Submodule.span_univ] at h
+    exact h.le.trans (Submodule.span_le.mpr (fun _ hx ↦ hx))
   intro y
-  obtain ⟨x, hx⟩ := (IsRegularLocalRing.surjective_extSectionMap_and_ker_eq hd hη V).1
-    (show Ext.{u} κ V d from y)
-  suffices ∃ s : Γ(M, ⊤), η.extSectionMap V (M.presheaf.germ ⊤ p trivial s) =
-      η.extSectionMap V x from by
-    obtain ⟨s, hs⟩ := this
-    exact ⟨s, hs.trans hx⟩
-  have hx' : x ∈ Submodule.span R (Set.range (M.presheaf.germ ⊤ p trivial)) := by
-    rw [hs]; exact Submodule.mem_top
-  clear hx
-  induction hx' using Submodule.span_induction with
-  | mem x hx => obtain ⟨s, rfl⟩ := hx; exact ⟨s, rfl⟩
-  | zero => exact ⟨0, by rw [map_zero]⟩
-  | add x y _ _ hx hy =>
-    obtain ⟨s, hs⟩ := hx
-    obtain ⟨t, ht⟩ := hy
-    exact ⟨s + t, by erw [map_add, map_add, hs, ht, map_add]⟩
-  | smul r x _ hx =>
-    obtain ⟨s, hs⟩ := hx
-    obtain ⟨a, ha⟩ := hv (X.residue p r)
-    have hm : X.presheaf.germ ⊤ p trivial a - r ∈ maximalIdeal R := by
-      rw [← residue_eq_zero_iff, map_sub, sub_eq_zero]
-      exact ha
-    refine ⟨a • s, ?_⟩
-    erw [germ_smul M p ⊤ trivial, _root_.map_smul, hs, ← _root_.map_smul,
-      ← sub_eq_zero, ← map_sub, ← sub_smul, ← LinearMap.mem_ker,
-      (IsRegularLocalRing.surjective_extSectionMap_and_ker_eq hd hη V).2]
-    exact Submodule.smul_mem_smul hm Submodule.mem_top
+  have hy : (show Ext.{u} κ V d from y) ∈ P := by rw [htop]; exact Submodule.mem_top
+  obtain ⟨s, hs⟩ := hy
+  exact ⟨s, (residueExtEvaluation_apply k p M η s).trans hs⟩
 
 /-- At a finite stalk, surjectivity detects generation by global sections. -/
 theorem span_germ_eq_top_of_surjective_residueExtEvaluation
@@ -130,6 +202,7 @@ theorem span_germ_eq_top_of_surjective_residueExtEvaluation
     x - M.presheaf.germ ⊤ p trivial s, ?_, add_sub_cancel _ _⟩
   erw [← (IsRegularLocalRing.surjective_extSectionMap_and_ker_eq hd hη V).2,
     LinearMap.mem_ker, map_sub, sub_eq_zero]
+  rw [residueExtEvaluation_apply] at hs
   exact hs.symm
 
 end AlgebraicGeometry.Scheme.Modules

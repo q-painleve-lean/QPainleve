@@ -23,16 +23,16 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} (p : X)
 
-/-- A line bundle generated on a closed subscheme has a single global
-section of its extension by zero generating the stalk at any given point. -/
+/-- A section generating the restricted line bundle at a point gives a
+global section of the direct image generating its stalk there. -/
 theorem exists_span_germ_tensor_pushforwardSubscheme_eq_top
-    (I : X.IdealSheafData) (L : InvertibleSheaf X)
-    (hL : ((InvertibleSheaf.pullback I.subschemeι).obj L).IsGloballyGenerated)
-    (hp : p ∈ I.support) :
+    (I : X.IdealSheafData) (L : InvertibleSheaf X) (y : I.subscheme)
+    (hy : I.subschemeι y = p)
+    (s : Γ(((InvertibleSheaf.pullback I.subschemeι).obj L).obj, ⊤))
+    (hs : y ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus s) :
     ∃ s : Γ(L.obj ⊗ I.pushforwardSubscheme, ⊤), Submodule.span (X.presheaf.stalk p)
       {(L.obj ⊗ I.pushforwardSubscheme).presheaf.germ ⊤ p trivial s} = ⊤ := by
-  obtain ⟨y, rfl⟩ : p ∈ Set.range I.subschemeι := by rw [I.range_subschemeι]; exact hp
-  obtain ⟨s, hs⟩ := InvertibleSheaf.isGloballyGenerated_iff.mp hL y
+  subst p
   have : IsIso (I.tensorPushforwardSubschemeHom L.obj) :=
     I.isIso_tensorPushforwardSubschemeHom ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
   let e := asIso (I.tensorPushforwardSubschemeHom L.obj)

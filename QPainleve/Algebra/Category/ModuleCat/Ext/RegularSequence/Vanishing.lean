@@ -38,6 +38,13 @@ noncomputable section
 variable {R : Type u} [CommRing R] [Small.{v} R] {M X : ModuleCat.{v} R} {n : ℕ}
   {rs : List R} {x : R}
 
+omit [Small.{v} R] in
+/-- Each generator lies in the radical of the annihilator of the quotient. -/
+theorem Ideal.mem_radical_annihilator_quotient (rs : List R) :
+    ∀ r ∈ rs, r ∈ (Module.annihilator R (R ⧸ Ideal.ofList rs)).radical := by
+  rw [Ideal.annihilator_quotient]
+  exact fun _ hr => Ideal.le_radical (Ideal.subset_span hr)
+
 namespace IsSMulRegular
 
 /-- If the previous Ext into the quotient vanishes, a regular element on the

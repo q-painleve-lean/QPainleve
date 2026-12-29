@@ -26,12 +26,12 @@ theorem span_germ_pushforward_eq_top (f : X ⟶ Y) [IsPreimmersion f]
       {M.presheaf.germ (f ⁻¹ᵁ U) p hp s} = ⊤) :
     Submodule.span (Y.presheaf.stalk (f p))
       {((pushforward f).obj M).presheaf.germ U (f p) hp s} = ⊤ := by
-  rw [Submodule.span_singleton_eq_top_iff] at hs ⊢
-  intro v
-  obtain ⟨r, hr⟩ := hs (stalkPushforwardₛₗ f M p v)
-  obtain ⟨a, rfl⟩ := f.stalkMap_surjective p r
-  refine ⟨a, (stalkPushforwardₛₗ_bijective f M p (IsPreimmersion.isEmbedding f).isInducing).1 ?_⟩
-  erw [map_smulₛₗ, stalkPushforwardₛₗ_germ f M p U hp s]
-  exact hr
+  have : RingHomSurjective (f.stalkMap p).hom := ⟨f.stalkMap_surjective p⟩
+  apply top_unique
+  intro v _
+  rw [← Submodule.apply_mem_span_image_iff_mem_span
+    (stalkPushforwardₛₗ_bijective f M p (IsPreimmersion.isEmbedding f).isInducing).1,
+    Set.image_singleton, stalkPushforwardₛₗ_germ f M p U hp s, hs]
+  exact Submodule.mem_top
 
 end AlgebraicGeometry.Scheme.Modules

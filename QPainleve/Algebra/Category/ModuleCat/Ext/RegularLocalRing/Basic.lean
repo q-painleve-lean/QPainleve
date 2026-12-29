@@ -5,15 +5,15 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Cartier
+public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Evaluation
+public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Vanishing
 public import QPainleve.RingTheory.RegularLocalRing.Parameters
 
 /-!
 # Evaluation at the closed point of a regular local ring
 
 Every nonzero top Ext class for the residue field computes reduction of sections
-modulo the maximal ideal. With coefficients in a Cartier divisor through the point,
-the two surviving Ext groups are copies of the residue field.
+modulo the maximal ideal.
 -/
 
 public section
@@ -31,6 +31,7 @@ variable {R : Type u} [CommRing R] [IsRegularLocalRing R] {d : ℕ}
 theorem isSimpleModule_ext_residueField (hd : ringKrullDim R = d) :
     IsSimpleModule R (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R R) d) := by
   obtain ⟨rs, hs, rfl, hr⟩ := exists_parameters hd
+  have hr := hr.toIsWeaklyRegular
   rw [← hs, hr.isSimpleModule_topExt_iff, hs]
   infer_instance
 
@@ -39,10 +40,11 @@ theorem subsingleton_ext_residueField_of_ne (hd : ringKrullDim R = d)
     {i : ℕ} (hi : i ≠ d) :
     Subsingleton (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R R) i) := by
   obtain ⟨rs, hs, rfl, hr⟩ := exists_parameters hd
+  have hr := hr.toIsWeaklyRegular
   rw [← hs]
   rcases hi.lt_or_gt with h | h
   · exact hr.subsingleton_ext_of_lt_length_of_isWeaklyRegular (X := of R R)
-      (IsWeaklyRegular.mem_radical_annihilator_quotient rs) h
+      (Ideal.mem_radical_annihilator_quotient rs) h
   · exact hr.subsingleton_ext_quotient_of_length_lt _ h
 
 /-- Pushing any nonzero top class along sections of a module gives a quotient
@@ -55,30 +57,10 @@ theorem surjective_extSectionMap_and_ker_eq (hd : ringKrullDim R = d)
   have := isSimpleModule_ext_residueField hd
   have hgen := IsSimpleModule.span_singleton_eq_top R hη
   obtain ⟨rs, hs, rfl, hr⟩ := exists_parameters hd
+  have hr := hr.toIsWeaklyRegular
   clear hη
   revert η
   rw [← hs]
   exact fun {_} h ↦ hr.surjective_extSectionMap_and_ker_eq h N
-
-/-- For a Cartier divisor through the closed point, Ext into its local ring
-is a copy of the residue field in the top two degrees and vanishes elsewhere. -/
-theorem ext_residueField_quotSpanSingleton {n : ℕ} (hd : ringKrullDim R = ↑(n + 1 : ℕ))
-    {x : R} (hx : IsSMulRegular R x) (hm : x ∈ maximalIdeal R) :
-    Nonempty (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R (R ⧸ Ideal.span {x})) n ≃ₗ[R]
-      R ⧸ maximalIdeal R) ∧
-    Nonempty (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R (R ⧸ Ideal.span {x})) (n + 1) ≃ₗ[R]
-      R ⧸ maximalIdeal R) ∧
-    ∀ i : ℕ, i ≠ n → i ≠ n + 1 →
-      Subsingleton (Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R (R ⧸ Ideal.span {x})) i) := by
-  obtain ⟨rs, hs, hl, hr⟩ := exists_parameters hd
-  rw [← hs] at hm ⊢
-  obtain ⟨η, hη⟩ := hr.exists_span_singleton_eq_top_ext_quotient
-  refine ⟨⟨hr.extQuotSpanSingletonEquivOfMem hη hx hl.symm hm⟩, ?_, ?_⟩
-  · rw [← hl]
-    exact ⟨hr.topExtQuotientEquiv hη (Ideal.span {x}) ≪≫ₗ
-      Submodule.quotEquivOfEq _ _ (sup_eq_right.mpr ((Ideal.span_singleton_le_iff_mem _).mpr hm))⟩
-  · intro i hi hi'
-    rw [← not_nontrivial_iff_subsingleton, hr.nontrivial_ext_quotSpanSingleton_iff hx, hl]
-    simp [hi, hi']
 
 end IsRegularLocalRing

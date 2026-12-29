@@ -37,16 +37,18 @@ variable {d : ℕ} (η : Ext.{u}
   (of (X.presheaf.stalk p) (X.presheaf.stalk p ⧸ maximalIdeal (X.presheaf.stalk p)))
   (of (X.presheaf.stalk p) (D.presheaf.stalk p)) d)
 
-/-- Compose an extension class into `D` with the stalk of the morphism
-`D ⟶ D ⊗ M` defined by a global section of `M`. -/
-def residueExtTensorEvaluation : Γ(M, ⊤) →ₗ[k] residueExt k p (D ⊗ M) d where
-  toFun s := η.comp (Ext.mk₀ (ofHom ((tensorWithSection D s).stalkₗ p))) (add_zero d)
+local notation "W" => (of R (D.presheaf.stalk p))
+local notation "T" => (of R (TopCat.Presheaf.stalk (presheaf (D ⊗ M)) p : Ab))
+
+private def stalkTensorWithSection :
+    Γ(M, ⊤) →ₗ[k] (restrictScalars (X.baseRingToStalk k p)).obj (of R (W →ₗ[R] T)) where
+  toFun s := (tensorWithSection D s).stalkₗ p
   map_add' s t := by
-    erw [tensorWithSection_add, Hom.stalkₗ_add, ofHom_add, Ext.mk₀_add, Ext.comp_add]
+    erw [tensorWithSection_add, Hom.stalkₗ_add]
     rfl
   map_smul' c s := by
-    have hc : ofHom ((tensorWithSection D (c • s)).stalkₗ p) =
-        X.baseRingToStalk k p c • ofHom ((tensorWithSection D s).stalkₗ p) := by
+    have hc : (tensorWithSection D (c • s)).stalkₗ p =
+        X.baseRingToStalk k p c • (tensorWithSection D s).stalkₗ p := by
       ext x
       change (tensorWithSection D (c • s)).stalkₗ p x =
         X.baseRingToStalk k p c • (tensorWithSection D s).stalkₗ p x
@@ -57,12 +59,45 @@ def residueExtTensorEvaluation : Γ(M, ⊤) →ₗ[k] residueExt k p (D ⊗ M) d
         germ_smul M p ⊤ trivial,
         Scheme.baseRingToStalk_apply, TensorProduct.tmul_smul]
       rfl
-    erw [hc, Ext.mk₀_smul, Ext.comp_smul]
-    rfl
+    exact hc
+
+/-- Compose an extension class into `D` with the stalk of the morphism
+`D ⟶ D ⊗ M` defined by a global section of `M`. -/
+def residueExtTensorEvaluation : Γ(M, ⊤) →ₗ[k] residueExt k p (D ⊗ M) d :=
+  let e : (W →ₗ[R] T) ≃ₗ[R] Ext.{u} W T 0 :=
+    ModuleCat.homLinearEquiv.symm.trans Ext.linearEquiv₀.symm
+  ((restrictScalars (X.baseRingToStalk k p)).map
+    (ofHom (η.precompOfLinear R T (add_zero d) ∘ₗ e.toLinearMap))).hom ∘ₗ
+      stalkTensorWithSection k p D M
 
 theorem residueExtTensorEvaluation_apply (s : Γ(M, ⊤)) :
     residueExtTensorEvaluation k p D M η s =
-      η.comp (Ext.mk₀ (ofHom ((tensorWithSection D s).stalkₗ p))) (add_zero d) := by rfl
+      η.comp (Ext.mk₀ (ofHom ((tensorWithSection D s).stalkₗ p))) (add_zero d) := by
+  let e : (W →ₗ[R] T) ≃ₗ[R] Ext.{u} W T 0 :=
+    ModuleCat.homLinearEquiv.symm.trans Ext.linearEquiv₀.symm
+  change η.comp (e ((tensorWithSection D s).stalkₗ p)) (add_zero d) = _
+  unfold e
+  rw [LinearEquiv.trans_apply, Ext.linearEquiv₀_symm_apply]
+  rfl
+
+/-- Tensor evaluation is linear in the extension class. -/
+def residueExtTensorEvaluationLinear (d : ℕ) :
+    residueExt k p D d →ₗ[k] Γ(M, ⊤) →ₗ[k] residueExt k p (D ⊗ M) d where
+  toFun ξ := residueExtTensorEvaluation k p D M ξ
+  map_add' ξ ζ := by
+    ext s
+    erw [LinearMap.add_apply, residueExtTensorEvaluation_apply, residueExtTensorEvaluation_apply,
+      residueExtTensorEvaluation_apply]
+    exact Ext.add_comp (show Ext.{u} κ W d from ξ) (show Ext.{u} κ W d from ζ)
+      (Ext.mk₀ (ofHom ((tensorWithSection D s).stalkₗ p))) (add_zero d)
+  map_smul' c ξ := by
+    ext s
+    erw [LinearMap.smul_apply, residueExtTensorEvaluation_apply, residueExtTensorEvaluation_apply]
+    exact Ext.smul_comp (show Ext.{u} κ W d from ξ)
+      (Ext.mk₀ (ofHom ((tensorWithSection D s).stalkₗ p))) (add_zero d) (X.baseRingToStalk k p c)
+
+@[simp] theorem residueExtTensorEvaluationLinear_apply :
+    residueExtTensorEvaluationLinear k p D M d η = residueExtTensorEvaluation k p D M η := by rfl
 
 /-- Over any frame of the coefficient stalk, tensor evaluation is
 ordinary evaluation on the transported class. -/
@@ -89,6 +124,46 @@ ordinary evaluation on the transported class. -/
   erw [Ext.extSectionMap_apply]
   simp only [a, b, TauCeti.extLinearEquivOfIso_apply, Iso.refl_inv, Ext.mk₀_id_comp,
     Ext.comp_assoc_of_second_deg_zero, Ext.mk₀_comp_mk₀, he]
+
+section Fiber
+
+variable (e : D.presheaf.stalk p ≃ₗ[(X.presheaf.stalk p)] (X.presheaf.stalk p))
+  [IsRegularLocalRing (X.presheaf.stalk p)]
+  (hd : ringKrullDim (X.presheaf.stalk p) = d) (hη : η ≠ 0)
+
+/-- In a frame of the coefficient stalk, a nonzero class identifies the
+fiber of the second factor with the top Ext of the tensor product. -/
+def fiberEquivResidueExtTensor (e : D.presheaf.stalk p ≃ₗ[R] R)
+    (hd : ringKrullDim R = d) (hη : η ≠ 0) :
+    (M.presheaf.stalk p ⧸ (maximalIdeal R • ⊤ : Submodule R (M.presheaf.stalk p))) ≃ₗ[R]
+      Ext.{u} κ T d :=
+  let a := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.toModuleIso d
+  let t := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ)
+    (tensorStalkEquivOfLeft p D M e).toModuleIso d
+  (fiberEquivResidueExt p M (a η) hd ((map_ne_zero_iff a a.injective).mpr hη)).trans t.symm
+
+include hd hη
+
+@[simp] theorem fiberEquivResidueExtTensor_mk (x : M.presheaf.stalk p) :
+    fiberEquivResidueExtTensor p D M η e hd hη (Submodule.Quotient.mk x) =
+      (TauCeti.extLinearEquivOfIso R (Iso.refl κ)
+        (tensorStalkEquivOfLeft p D M e).toModuleIso d).symm
+          ((TauCeti.extLinearEquivOfIso R (Iso.refl κ) e.toModuleIso d η).extSectionMap
+            (of R (M.presheaf.stalk p)) x) := by
+  unfold fiberEquivResidueExtTensor
+  erw [LinearEquiv.trans_apply, fiberEquivResidueExt_mk]
+
+/-- Tensor evaluation factors through the class of the germ in the fiber. -/
+theorem residueExtTensorEvaluation_eq_fiberEquivResidueExtTensor (s : Γ(M, ⊤)) :
+    residueExtTensorEvaluation k p D M η s =
+      fiberEquivResidueExtTensor p D M η e hd hη
+        (Submodule.Quotient.mk (M.presheaf.germ ⊤ p trivial s)) := by
+  have h := residueExtEquivOfStalkEquiv_residueExtTensorEvaluation k p D M η e s
+  rw [residueExtEquivOfStalkEquiv_apply, residueExtEvaluation_apply] at h
+  erw [fiberEquivResidueExtTensor_mk]
+  exact (LinearEquiv.eq_symm_apply _).mpr h
+
+end Fiber
 
 /-- For an invertible coefficient sheaf at a regular point the top local
 Ext is simple, so nonzero classes for tensor evaluation exist. All the

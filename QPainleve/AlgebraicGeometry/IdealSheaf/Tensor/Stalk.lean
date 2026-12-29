@@ -35,8 +35,8 @@ theorem nonempty_linearEquiv_stalk_tensor_pushforwardSubscheme (L : InvertibleSh
     Nonempty ((L.obj ⊗ I.pushforwardSubscheme).presheaf.stalk p ≃ₗ[X.presheaf.stalk p]
       (X.presheaf.stalk p ⧸ I.stalkIdeal p)) := by
   obtain ⟨e⟩ := nonempty_linearEquiv_stalk_of_isInvertible L.obj p
-  obtain ⟨g⟩ := I.nonempty_linearEquiv_stalk_pushforwardSubscheme p
-  exact ⟨tensorStalkEquivOfLeft p L.obj I.pushforwardSubscheme e.symm ≪≫ₗ g⟩
+  exact ⟨tensorStalkEquivOfLeft p L.obj I.pushforwardSubscheme e.symm ≪≫ₗ
+    (I.stalkQuotientEquivPushforwardSubscheme p).symm⟩
 
 /-- A single regular equation presents the stalk of the twisted structure sheaf of
 an effective Cartier divisor. The equation is a nonunit exactly on the support. -/
