@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 public import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
 import TauCeti.AlgebraicGeometry.Modules.Sheaf
 
