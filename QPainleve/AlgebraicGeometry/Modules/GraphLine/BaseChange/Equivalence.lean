@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.BaseChange.Section
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Equivalence
-import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport.Line
+import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-! # Base change of the reconstruction equivalence -/
 
@@ -56,12 +56,16 @@ pullback, with no flatness hypothesis on the change of base. -/
   obtain ⟨hR, hN, -⟩ := (q.graphLineProperty_iff _).mp
     (H.graphLinePullback.obj M).property
   rw [f.graphLineIdeal_eq M hM, q.graphLineIdeal_eq _ hN]
-  obtain ⟨s, hs, L, ⟨e⟩⟩ := (q.graphLineProperty_iff_exists_closed _).mp
-    (H.graphLinePullback.obj M).property
-  have := isFiniteType_of_finite_sections M.obj.of fun U hU ↦ hM ⟨U, hU⟩
-  exact (s.section_.annihilator_eq_ker_of_iso_pushforward_line L hN e).trans
-    (M.obj.of.comap_annihilator_eq_ker_of_iso_pushforward_line p s.section_ L
-      (eqToIso (congrArg Core.of (H.graphLinePullback_obj_obj M)).symm ≪≫ e)).symm
+  obtain ⟨s, hs, L, ⟨e⟩⟩ := (f.graphLineProperty_iff_exists_closed M.obj).mp M.property
+  have ht : IsClosedImmersion (H.baseChangeSection s).section_ :=
+    MorphismProperty.of_isPullback (H.isPullback_baseChangeSection s).flip hs
+  rw [s.section_.annihilator_eq_ker_of_iso_pushforward_line L hM e,
+    (H.baseChangeSection s).section_.annihilator_eq_ker_of_iso_pushforward_line
+      ((InvertibleSheaf.pullback g).obj L) hN (eqToIso (congrArg Core.of
+        (H.graphLinePullback_obj_obj M)) ≪≫ (pullback p).mapIso e ≪≫
+          (H.isPullback_baseChangeSection s).flip.pushforwardLineIso.app L)]
+  exact Scheme.IdealSheafData.ker_eq_comap_of_isPullback s.section_
+    (H.isPullback_baseChangeSection s)
 
 variable [IsSeparated f] [IsSeparated q]
 

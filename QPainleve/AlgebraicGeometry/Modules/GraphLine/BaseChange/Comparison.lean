@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.BaseChange.Ideal
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Graph
-import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Pushforward
 
 /-! # Comparison opens for graph lines on a test scheme -/
 

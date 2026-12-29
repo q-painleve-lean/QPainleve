@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.BaseIdeal
+public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Graph
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.FiniteSupport.Criterion
+import QPainleve.AlgebraicGeometry.Modules.Pushforward
 
 /-! # The direct image line of a family of point sheaves -/
 
@@ -33,8 +34,7 @@ image to be a line bundle. No choice of a global section is needed. -/
 theorem isInvertible_pushforward_iff_flat_of_geometric_graph_lines
     (h : M.HasGeometricGraphLines f) :
     isInvertible S ((pushforward f).obj M) ↔ M.IsFlatOver f := by
-  have := M.isFiniteType_of_finite_sections fun U hU ↦ hM ⟨U, hU⟩
-  have := h.isThickening_support
+  have := (M.finite_support_of_geometric_graph_lines f hM h).1
   rw [← isVectorBundleOfRank_one, isVectorBundleOfRank_pushforward_iff f M hM 1]
   refine and_iff_left ?_
   intro K _ _ g

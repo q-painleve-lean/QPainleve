@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.BaseChange.Composition
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.BaseChange
-public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport.Basic
+public import QPainleve.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 
 /-! # Arbitrary base change for direct image on affine support -/
 

@@ -7,23 +7,21 @@ module
 
 public import TauCeti.AlgebraicGeometry.Fibers.Composition
 
-import TauCeti.AlgebraicGeometry.Morphisms.Finite.ContractedCurve
-import TauCeti.AlgebraicGeometry.Descent.MorphismProperty
-import TauCeti.AlgebraicGeometry.Fibers.Finite
 import QPainleve.AlgebraicGeometry.Fiber
 import QPainleve.RingTheory.LocalProperties.Fiber.Basic
+import TauCeti.AlgebraicGeometry.Morphisms.Finite.ContractedCurve
 import TauCeti.AlgebraicGeometry.ResidueField
 
 /-!
-# Detecting closed immersions on fibers
+# Closed fibers of proper morphisms
 
 Over a quasi-compact Jacobson target, a proper morphism is a closed immersion
 if its fibers over closed points are closed subschemes of the corresponding
 residue spectra. For a reduced target, this also gives a way to recognize an
 isomorphism over a base from isomorphisms on closed fibers of the base.
 
-Over an arbitrary target, use all geometric fibers, descending the property
-of being a closed immersion from the algebraic closure of each residue field.
+The proper-to-finite step uses `isFinite_iff_forall_isClosed_finite_preimage_singleton`,
+the closed-point form of [Stacks Project, Lemma 30.21.2](https://stacks.math.columbia.edu/tag/02OH).
 On affine opens, Nakayama's lemma detects the surjectivity of the coordinate map
 from the residue rings at closed points.
 -/
@@ -65,11 +63,17 @@ private theorem isClosedImmersion_specMap_of_closed_fibers {A B : CommRingCat.{u
   obtain ⟨a, ha⟩ := hs x
   exact ⟨a ⊗ₜ[A] (1 : A), by simpa [φ, Algebra.TensorProduct.algebraMap_def] using ha⟩
 
-private theorem isClosedImmersion_of_affineCover_closed_fibers
-    (f : X ⟶ Y) [IsFinite f] (h : ∀ a (y : Y.affineCover.X a),
-      IsClosed ({y} : Set (Y.affineCover.X a)) →
-        IsClosedImmersion (f.fiberToSpecResidueField (Y.affineCover.f a y))) :
+/-- A proper morphism to a quasi-compact Jacobson scheme is a closed immersion
+if the structural morphisms of its closed fibers are closed immersions. -/
+theorem isClosedImmersion_of_isClosedImmersion_closed_fibers
+    (f : X ⟶ Y) [IsProper f] [CompactSpace Y] [JacobsonSpace Y]
+    (h : ∀ y : Y, IsClosed ({y} : Set Y) → IsClosedImmersion (f.fiberToSpecResidueField y)) :
     IsClosedImmersion f := by
+  have : IsFinite f := f.isFinite_iff_forall_isClosed_finite_preimage_singleton.mpr fun y hy ↦ by
+    let := h y hy
+    let : Subsingleton (f.fiber y) :=
+      (f.fiberToSpecResidueField y).isClosedEmbedding.injective.subsingleton
+    exact Set.finite_coe_iff.mp (Finite.of_equiv (f.fiber y) (f.fiberHomeo y).toEquiv)
   refine (IsZariskiLocalAtTarget.iff_of_openCover (P := @IsClosedImmersion) Y.affineCover).mpr
     fun a ↦ ?_
   let j := Y.affineCover.f a
@@ -84,6 +88,9 @@ private theorem isClosedImmersion_of_affineCover_closed_fibers
   refine hφ ▸ ?_
   have : IsFinite (Spec.map φ) := hφ ▸ inferInstanceAs (IsFinite (e.inv ≫ F))
   refine isClosedImmersion_specMap_of_closed_fibers φ fun y hy ↦ ?_
+  have hj : IsClosed ({j y} : Set Y) := by
+    have hy' : y ∈ closedPoints (Y.affineCover.X a) := hy
+    rwa [← j.isOpenEmbedding.preimage_closedPoints] at hy'
   have H : IsPullback ((e.inv ≫ pullback.fst f j)) (Spec.map φ) f j := by
     rw [hφ]
     exact (IsPullback.of_hasPullback f j).of_iso e (.refl _) (.refl _) (.refl _)
@@ -94,50 +101,10 @@ private theorem isClosedImmersion_of_affineCover_closed_fibers
   obtain ⟨E⟩ := @IsPullback.nonempty_iso_fiberToSpecResidueField _ _ _ _ _ _ _ _ H y hres
   have hEq : E.hom.left ≫ f.fiberToSpecResidueField (j y) =
       (Spec.map φ).fiberToSpecResidueField y ≫ Spec.map (j.residueFieldMap y) := Over.w E.hom
-  have : IsClosedImmersion (f.fiberToSpecResidueField (j y)) := h a y hy
+  have : IsClosedImmersion (f.fiberToSpecResidueField (j y)) := h _ hj
   have : IsClosedImmersion (E.hom.left ≫ f.fiberToSpecResidueField (j y)) := inferInstance
   rw [hEq] at this
   exact .of_comp _ (Spec.map (j.residueFieldMap y))
-
-/-- A proper morphism to a quasi-compact Jacobson scheme is a closed immersion
-if the structural morphisms of its closed fibers are closed immersions. -/
-theorem isClosedImmersion_of_isClosedImmersion_closed_fibers
-    (f : X ⟶ Y) [IsProper f] [CompactSpace Y] [JacobsonSpace Y]
-    (h : ∀ y : Y, IsClosed ({y} : Set Y) → IsClosedImmersion (f.fiberToSpecResidueField y)) :
-    IsClosedImmersion f := by
-  have : IsFinite f := f.isFinite_iff_forall_isClosed_finite_preimage_singleton.mpr fun y hy ↦ by
-    let := h y hy
-    let : Subsingleton (f.fiber y) :=
-      (f.fiberToSpecResidueField y).isClosedEmbedding.injective.subsingleton
-    exact Set.finite_coe_iff.mp (Finite.of_equiv (f.fiber y) (f.fiberHomeo y).toEquiv)
-  refine f.isClosedImmersion_of_affineCover_closed_fibers fun a y hy ↦ h _ ?_
-  have hy' : y ∈ closedPoints (Y.affineCover.X a) := hy
-  rwa [← (Y.affineCover.f a).isOpenEmbedding.preimage_closedPoints] at hy'
-
-/-- For an arbitrary target, test a proper morphism over all residue fields. -/
-theorem isClosedImmersion_of_isClosedImmersion_fibers (f : X ⟶ Y) [IsProper f]
-    (h : ∀ y : Y, IsClosedImmersion (f.fiberToSpecResidueField y)) : IsClosedImmersion f := by
-  have : LocallyQuasiFinite f := locallyQuasiFinite_iff_isFinite_fiber.mpr fun y ↦ by
-    have := h y
-    infer_instance
-  have := IsFinite.of_isProper_of_locallyQuasiFinite f
-  exact f.isClosedImmersion_of_affineCover_closed_fibers fun _ _ _ ↦ h _
-
-/-- Geometric fibers detect closed immersions among proper morphisms.
-The descent step is faithfully flat over each residue field. -/
-theorem isClosedImmersion_iff_geometric (f : X ⟶ Y) [IsProper f] :
-    IsClosedImmersion f ↔ ∀ (K : Type u) [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ Y),
-      IsClosedImmersion (pullback.snd f x) := by
-  refine ⟨fun _ _ _ _ _ ↦ by infer_instance, fun h ↦ ?_⟩
-  apply f.isClosedImmersion_of_isClosedImmersion_fibers
-  intro y
-  let g := Spec.map (CommRingCat.ofHom
-    (algebraMap (Y.residueField y) (AlgebraicClosure (Y.residueField y))))
-  exact MorphismProperty.of_isPullback_of_descendsAlong (P := @IsClosedImmersion)
-    (Q := @Surjective ⊓ @Flat ⊓ @QuasiCompact)
-    ((IsPullback.of_hasPullback f (g ≫ Y.fromSpecResidueField y)).of_right'
-      (IsPullback.of_hasPullback f (Y.fromSpecResidueField y))).flip
-    ⟨⟨inferInstance, inferInstance⟩, inferInstance⟩ (h _ (g ≫ Y.fromSpecResidueField y))
 
 /-- A proper morphism of schemes over a base is an isomorphism if it induces an
 isomorphism on every fiber over a closed point of that base, provided the target

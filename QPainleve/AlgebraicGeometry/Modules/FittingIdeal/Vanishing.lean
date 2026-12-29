@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
+import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 
 /-!
 # Testing generation after a jointly surjective family of pullbacks
@@ -89,9 +90,10 @@ theorem Hom.epiLocus_eq_preimage (g : T ⟶ Y) {M' N' : T.Modules} (ψ : M' ⟶ 
 pullback of the map is surjective. -/
 theorem Hom.epi_pullback_iff (g : T ⟶ Y) :
     Epi ((pullback g).map φ) ↔ Set.range g ⊆ φ.epiLocus := by
-  rw [epiLocus_eq_fiberRankLELocus, range_subset_fiberRankLELocus_iff_fittingIdeal_eq_top,
-    Preadditive.epi_iff_isZero_cokernel, ← (PreservesCokernel.iso (pullback g) φ).isZero_iff,
-    fittingIdeal_zero_eq_top_iff]
+  rw [epiLocus_def, Preadditive.epi_iff_isZero_cokernel,
+    ← (PreservesCokernel.iso (pullback g) φ).isZero_iff,
+    ← fittingIdeal_zero_eq_top_iff, fittingIdeal_pullback, IdealSheafData.comap_eq_top_iff,
+    Scheme.Hom.preimage_eq_top_iff_range_subset]
 
 /-- At a point, membership is equivalent to surjectivity on the residue field fibre. -/
 theorem Hom.mem_epiLocus_iff (y : Y) :
@@ -101,9 +103,12 @@ theorem Hom.mem_epiLocus_iff (y : Y) :
 
 /-- The locus is the whole scheme precisely when the original map is epic. -/
 @[simp] theorem Hom.epiLocus_eq_top_iff : φ.epiLocus = ⊤ ↔ Epi φ := by
-  rw [epiLocus_eq_fiberRankLELocus]
-  exact (fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top _ 0).trans
-    (Hom.fittingIdeal_cokernel_zero_eq_top_iff φ)
+  let I := (cokernel φ).fittingIdeal
+    (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) 0
+  have h := I.comap_eq_top_iff (𝟙 Y)
+  rw [IdealSheafData.comap_id, Scheme.Hom.id_preimage] at h
+  rw [epiLocus_def]
+  exact h.symm.trans (Hom.fittingIdeal_cokernel_zero_eq_top_iff φ)
 
 /-- A jointly surjective family detects epimorphy when the cokernel
 is quasicoherent of finite type. The testing maps need not be flat. -/

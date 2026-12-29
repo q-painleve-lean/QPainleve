@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.Field
-public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
+public import TauCeti.AlgebraicGeometry.Modules.FittingIdeal.Pullback
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.VectorBundle.FittingIdeal
 
@@ -84,32 +84,6 @@ theorem fiberRankLELocus_monotone : Monotone M.fiberRankLELocus := by
   exact (TopologicalSpace.Closeds.complOrderIso Y).monotone
     (IdealSheafData.support_antitone (M.fittingIdeal_monotone
       (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) hij))
-
-/-- A global bound on local generators means the Fitting ideal is the unit ideal. -/
-theorem fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top (n : ℕ) :
-    M.fiberRankLELocus n = ⊤ ↔
-      M.fittingIdeal (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) n = ⊤ := by
-  rw [fiberRankLELocus_def, ← IdealSheafData.support_eq_bot_iff]
-  rw [← TopologicalSpace.Opens.coe_eq_univ, ← TopologicalSpace.Closeds.coe_eq_empty]
-  exact Set.compl_univ_iff
-
-/-- On an arbitrary test scheme the generator bound is detected by
-the corresponding Fitting ideal. -/
-theorem range_subset_fiberRankLELocus_iff_fittingIdeal_eq_top (p : T ⟶ Y) (n : ℕ) :
-    Set.range p ⊆ M.fiberRankLELocus n ↔
-      ((pullback p).obj M).fittingIdeal
-        (fun U ↦ finite_sections_of_isAffineOpen _ U.val U.property) n = ⊤ := by
-  rw [← fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top, fiberRankLELocus_pullback,
-    Scheme.Hom.preimage_eq_top_iff_range_subset]
-
-/-- Outside the support every generator bound holds. -/
-theorem mem_stalkSupport_of_notMem_fiberRankLELocus {x : Y} {n : ℕ}
-    (h : x ∉ M.fiberRankLELocus n) : x ∈ M.stalkSupport := by
-  rw [stalkSupport_eq_fittingIdeal]
-  have h₀ := mt (fun hx : x ∈ M.fiberRankLELocus 0 ↦
-    M.fiberRankLELocus_monotone (Nat.zero_le n) hx) h
-  rw [fiberRankLELocus_def] at h₀
-  exact not_not.mp h₀
 
 end Modules
 
