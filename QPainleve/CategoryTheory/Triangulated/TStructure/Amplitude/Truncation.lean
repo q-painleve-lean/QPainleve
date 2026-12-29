@@ -110,14 +110,14 @@ theorem homologyZeroShiftObjIsoOfIsGE_hom_naturality {X Y : C} (f : X ⟶ Y) (n 
       (v.homologyZeroShiftObjIsoOfIsGE t F X n k hX).hom ≫
         (t.homologyZero.shift k).map
           (F.map (((v.homologyZero.shift (n - 1)).map f).hom⟦1 - n⟧')) := by
-  have := v.isIso_homologyZero_shift_map_map_truncLTι t F X n k hX
-  have := v.isIso_homologyZero_shift_map_map_truncLTι t F Y n k hY
   dsimp only [homologyZeroShiftObjIsoOfIsGE, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  have hi := (v.truncLTι n).naturality f
-  dsimp only [Functor.id_map] at hi
-  rw [assoc, Iso.eq_inv_comp, asIso_hom, ← assoc, ← Functor.map_comp, ← Functor.map_comp,
-    ← hi, Functor.map_comp, Functor.map_comp,
-    assoc, asIso_inv, IsIso.hom_inv_id_assoc, ← Functor.map_comp, ← Functor.map_comp,
+  let α := Functor.whiskerRight (v.truncLTι n) (F ⋙ t.homologyZero.shift k)
+  have : IsIso (α.app X) := v.isIso_homologyZero_shift_map_map_truncLTι t F X n k hX
+  have : IsIso (α.app Y) := v.isIso_homologyZero_shift_map_map_truncLTι t F Y n k hY
+  refine (α.naturality_inv_assoc f _).symm.trans ?_
+  dsimp only [Functor.comp_map]
+  rw [assoc, ← Functor.map_comp, ← Functor.map_comp,
     v.truncLTIsoShiftHomologyZero_hom_naturality, Functor.map_comp, Functor.map_comp]
+  rfl
 
 end CategoryTheory.Triangulated.TStructure

@@ -17,7 +17,7 @@ namespace CategoryTheory.ShortComplex
 
 /-- In a short exact sequence the middle object vanishes precisely when
 both end objects vanish. -/
-theorem ShortExact.isZero_X₂_iff {C : Type*} [Category* C] [Preadditive C]
+theorem ShortExact.isZero_X₂_iff {C : Type*} [Category* C] [HasZeroMorphisms C]
     {S : ShortComplex C} (h : S.ShortExact) :
     IsZero S.X₂ ↔ IsZero S.X₁ ∧ IsZero S.X₃ := by
   have := h.mono_f

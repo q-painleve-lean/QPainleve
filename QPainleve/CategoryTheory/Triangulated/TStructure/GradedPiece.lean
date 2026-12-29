@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.TStructure.TruncationCohomology
-public import TauCeti.CategoryTheory.Triangulated.TStructure.Bounded
 import TauCeti.CategoryTheory.Triangulated.VerdierLocalization
 
 /-! # Testing extension-closed properties on cohomology in a finite interval -/
@@ -59,6 +58,15 @@ noncomputable def truncGELTIsoShiftHomologyZero (i : ℤ) :
     (v.truncGELTIsoShiftHomologyZero i).hom.app X =
       (v.truncGEIsoShiftHomologyZero ((v.truncLT (i + 1)).obj X) i).hom ≫
         (((v.homologyZero.shift i).map ((v.truncLTι (i + 1)).app X)).hom)⟦-i⟧' := by
+  unfold truncGELTIsoShiftHomologyZero
+  rfl
+
+@[simp] theorem truncGELTIsoShiftHomologyZero_inv_app (i : ℤ) (X : C) :
+    letI : v.IsLE ((v.truncLT (i + 1)).obj X) i := v.isLE_of_le _ (i + 1 - 1) i
+    letI := v.isIso_homologyZero_shift_map_truncLTι X i (i + 1) (by lia)
+    (v.truncGELTIsoShiftHomologyZero i).inv.app X =
+      (inv ((v.homologyZero.shift i).map ((v.truncLTι (i + 1)).app X))).hom⟦-i⟧' ≫
+        (v.truncGEIsoShiftHomologyZero ((v.truncLT (i + 1)).obj X) i).inv := by
   unfold truncGELTIsoShiftHomologyZero
   rfl
 

@@ -104,12 +104,11 @@ theorem bottomHomologyTruncGEIso_hom_naturality [CategoryTheory.IsTriangulated C
   rw [F.bottomHomologyIso_hom_naturality_assoc v t h _ (v.minus_truncGE_obj hX n),
     Category.assoc]
   congr 1
-  have := v.isIso_homologyZero_shift_map_truncGEπ X n n le_rfl
-  have := v.isIso_homologyZero_shift_map_truncGEπ Y n n le_rfl
+  let α := whiskerRight (v.truncGEπ n) (v.homologyZero.shift n)
+  have : IsIso (α.app X) := v.isIso_homologyZero_shift_map_truncGEπ X n n le_rfl
+  have : IsIso (α.app Y) := v.isIso_homologyZero_shift_map_truncGEπ Y n n le_rfl
   let G := v.heart.ι ⋙ F ⋙ t.homologyZero.shift p
-  refine (G.map_comp _ _).symm.trans ((congrArg G.map ?_).trans (G.map_comp _ _))
-  rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp, asIso_hom, asIso_hom,
-    ← Functor.map_comp, ← Functor.map_comp]
-  exact congrArg (v.homologyZero.shift n).map ((v.truncGEπ n).naturality f).symm
+  exact (G.map_comp _ _).symm.trans
+    ((congrArg G.map (α.naturality_inv f).symm).trans (G.map_comp _ _))
 
 end CategoryTheory.Functor
