@@ -109,11 +109,12 @@ include hv in
 with arbitrary base change. -/
 theorem framedStableEpiAtZero_window (U : Over B) (M : E U) :
     Window 1 (fun i ↦ filtration (A := (alg U).X) M.obj i 0) := by
-  let Z : (P).obj (O U) := ⟨M.obj, M.property.1⟩
+  obtain ⟨hs, he⟩ := StableOrdered.epiAtZero_iff.mp M.property
+  let Z : (P).obj (O U) := ⟨M.obj, hs⟩
   have hw := Z.property.index.window_of_epi Z.property.toIsOrdered.steps.antitone
     (fun ρ ↦ rayDiagram_grade_rank k o v d ∅ s (r) (fun _ ↦ s.first)
       ((F).obj U) (StableOrdered.forget.obj Z) ρ (hv ρ))
-    Z.property.toIsOrdered.steps.iSup_eq_top 0 M.property.2
+    Z.property.toIsOrdered.steps.iSup_eq_top 0 he
   simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hw
   exact hw
 

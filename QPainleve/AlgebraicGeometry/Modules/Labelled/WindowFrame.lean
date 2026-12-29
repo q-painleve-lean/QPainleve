@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Labelled.TensorLines
+public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Lines
 public import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 public import QPainleve.CategoryTheory.Comma.TensorAction
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Select
@@ -110,7 +110,7 @@ instance : (A₀).IsEquivalence := by
     (fun g M ↦ windowLineTensorIso_naturality P h σ t hw g M)
 
 /-- Recover all diagrams by tensoring a framed one by an arbitrary line. -/
-@[expose] def windowFrameEquivalence : WindowFrame P σ t hw × 𝓛 ≌ P.FullSubcategory :=
+def windowFrameEquivalence : WindowFrame P σ t hw × 𝓛 ≌ P.FullSubcategory :=
   (A₀).asEquivalence
 
 local notation "B₀" => windowFrameEquivalence P h σ t hw
@@ -119,52 +119,53 @@ local notation "B₀" => windowFrameEquivalence P h σ t hw
 
 /-- Under this equivalence the window line is the second coordinate. -/
 def windowFrameLineIso : (B₀).functor ⋙ (F) ≅ CategoryTheory.Prod.snd _ _ :=
-  CostructuredArrow.tensorActionCompIso (F) (T) (E)
-    (fun g M ↦ windowLineTensorIso_naturality P h σ t hw g M)
+  CategoryTheory.Functor.isoWhiskerRight (eqToIso (windowFrameEquivalence_functor P h σ t hw))
+    (F) ≪≫ CostructuredArrow.tensorActionCompIso (F) (T) (E)
+      (fun g M ↦ windowLineTensorIso_naturality P h σ t hw g M)
 
 @[simp] theorem windowFrameLineIso_hom_app (X : WindowFrame P σ t hw × 𝓛) :
     (windowFrameLineIso P h σ t hw).hom.app X =
-      ((E) X.2).inv.app X.1.left ≫ X.1.hom ▷ X.2 ≫ (λ_ X.2).hom := by
+      (F).map ((eqToHom (windowFrameEquivalence_functor P h σ t hw)).app X) ≫
+        ((E) X.2).inv.app X.1.left ≫ X.1.hom ▷ X.2 ≫ (λ_ X.2).hom := by
+  simp [windowFrameLineIso]
   rfl
 
 @[simp] theorem windowFrameLineIso_inv_app (X : WindowFrame P σ t hw × 𝓛) :
     (windowFrameLineIso P h σ t hw).inv.app X =
-      (λ_ X.2).inv ≫ inv X.1.hom ▷ X.2 ≫ ((E) X.2).hom.app X.1.left := by
+      ((λ_ X.2).inv ≫ inv X.1.hom ▷ X.2 ≫ ((E) X.2).hom.app X.1.left) ≫
+        (F).map ((eqToHom (windowFrameEquivalence_functor P h σ t hw).symm).app X) := by
+  simp [windowFrameLineIso]
   rfl
 
 /-- Projection to the line after taking the inverse recovers the original
 intersection, naturally in the labelled module. -/
 def windowFrameInverseLineIso :
     (B₀).inverse ⋙ CategoryTheory.Prod.snd _ _ ≅ (F) :=
-  CategoryTheory.Functor.isoWhiskerLeft (B₀).inverse (windowFrameLineIso P h σ t hw).symm ≪≫
-    (CategoryTheory.Functor.associator _ _ _).symm ≪≫
-    CategoryTheory.Functor.isoWhiskerRight (B₀).counitIso (F) ≪≫
-    CategoryTheory.Functor.leftUnitor _
+  Iso.inverseCompIso (G := (B₀)) (windowFrameLineIso P h σ t hw).symm
 
 @[simp] theorem windowFrameInverseLineIso_hom_app (M : P.FullSubcategory) :
     (windowFrameInverseLineIso P h σ t hw).hom.app M =
       (windowFrameLineIso P h σ t hw).inv.app ((B₀).inverse.obj M) ≫
         (F).map ((B₀).counitIso.hom.app M) := by
-  simp [windowFrameInverseLineIso]
+  exact Iso.inverseCompIso_hom_app (G := (B₀)) (windowFrameLineIso P h σ t hw).symm M
 
 @[simp] theorem windowFrameInverseLineIso_inv_app (M : P.FullSubcategory) :
     (windowFrameInverseLineIso P h σ t hw).inv.app M =
       (F).map ((B₀).counitIso.inv.app M) ≫
         (windowFrameLineIso P h σ t hw).hom.app ((B₀).inverse.obj M) := by
-  simp [windowFrameInverseLineIso, -windowFrameLineIso_hom_app]
+  exact Iso.inverseCompIso_inv_app (G := (B₀)) (windowFrameLineIso P h σ t hw).symm M
 
 /-- The diagram underlying the inverse frame is the original diagram
 twisted by the dual of its own window line. -/
-@[expose, simps! hom inv] def windowFrameInverseIso (M : P.FullSubcategory) :
-    ((B₀).inverse.obj M).1.left ≅ ((T).obj (Core.mk ((F).obj M).of.dual)).obj M := by
+@[simps! hom inv] def windowFrameInverseIso (M : P.FullSubcategory) :
+    ((B₀).inverse.obj M).1.left ≅ ((T).obj (Core.mk ((F).obj M).of.dual)).obj M :=
   let L := (F).obj M
-  let e := tensorLineEquivalence L.of P (h L.of) (h L.of.dual)
   let a := (windowFrameInverseLineIso P h σ t hw).app M
   let N := ((B₀).inverse.obj M).1.left
   let i : ((T).obj L).obj N ≅ M :=
-    ((T).mapIso a.symm).app N ≪≫ (B₀).counitIso.app M
-  exact e.unitIso.app N ≪≫ e.inverse.mapIso
-    (eqToIso (congrArg (fun G ↦ G.obj N) (tensorLines_obj P h L).symm) ≪≫ i) ≪≫
-      eqToIso (congrArg (fun G ↦ G.obj M) (tensorLines_obj_dual P h L))
+    ((T).mapIso a.symm).app N ≪≫
+      (eqToIso (windowFrameEquivalence_functor P h σ t hw)).symm.app ((B₀).inverse.obj M) ≪≫
+      (B₀).counitIso.app M
+  (tensorLinesUnitIso P h L).app N ≪≫ ((T).obj (Core.mk L.of.dual)).mapIso i
 
 end AlgebraicGeometry.Scheme.Modules

@@ -41,8 +41,7 @@ variable (e : ∀ L, F ⋙ tensorRight L ≅ T.obj L ⋙ F)
 local notation "P" => CostructuredArrow F (𝟙_ D) × D
 
 /-- The comparison at an object of the product. -/
-@[expose, simps!]
-def tensorActionComparison (X : P) : F.obj ((T.obj X.2).obj X.1.left) ≅ X.2 :=
+private def tensorActionComparison (X : P) : F.obj ((T.obj X.2).obj X.1.left) ≅ X.2 :=
   ((e X.2).app X.1.left).symm ≪≫ whiskerRightIso (asIso X.1.hom) X.2 ≪≫ λ_ X.2
 
 include he in
@@ -62,13 +61,22 @@ private theorem comparison_iff {X Y : P} (f : X.1.left ⟶ Y.1.left) (g : X.2 �
   rw [← Category.assoc, cancel_mono]
 
 /-- The trivialization of the first factor identifies the image under `F` with the second. -/
-@[expose, simps! hom_app inv_app]
 def tensorActionCompIso (he : ∀ {L K} (g : L ⟶ K) (X : C),
     F.obj X ◁ g ≫ (e K).hom.app X = (e L).hom.app X ≫ F.map ((T.map g).app X)) :
     tensorAction F T ⋙ F ≅ Prod.snd _ _ :=
   NatIso.ofComponents (tensorActionComparison F T e) fun {X Y} f ↦ by
     rw [Functor.comp_map, tensorAction_map, Prod.snd_map]
     exact (comparison_iff F T e he (X := X) (Y := Y) f.1.left f.2).mpr (by rw [w f.1])
+
+@[simp] theorem tensorActionCompIso_hom_app (X : P) :
+    (tensorActionCompIso F T e he).hom.app X =
+      (e X.2).inv.app X.1.left ≫ X.1.hom ▷ X.2 ≫ (λ_ X.2).hom := by rfl
+
+@[simp] theorem tensorActionCompIso_inv_app (X : P) :
+    (tensorActionCompIso F T e he).inv.app X =
+      (λ_ X.2).inv ≫ inv X.1.hom ▷ X.2 ≫ (e X.2).hom.app X.1.left := by
+  change (tensorActionComparison F T e X).inv = _
+  simp [tensorActionComparison]
 
 include e he in
 /-- Equivariant autoequivalences split off the monoidal groupoid as a direct factor. -/

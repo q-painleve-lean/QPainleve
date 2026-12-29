@@ -7,8 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.WindowFrame
 public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Tensor
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Intersection
-public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Tensor
+public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Integer
 import QPainleve.CategoryTheory.Subobject.Diagonal.Iso
 
 /-!
@@ -39,7 +38,7 @@ variable {Y : Scheme.{u}} {I D : Type*} [Fintype I] {A : Y.Modules} [MonObj A]
     {t : ∀ i, Fin (n i) → Γ(Y, ⊤)} {d : ∀ i, Fin (n i) → ℕ}
 
 /-- Stable ordered diagrams with simultaneous lifting at zero. -/
-@[expose] def epiAtZero (j : ∀ m, H m ⟶ A) (w : D → I → ℤ)
+def epiAtZero (j : ∀ m, H m ⟶ A) (w : D → I → ℤ)
     (b : I → (𝟙_ Y.Modules ⟶ A)) (t : ∀ i, Fin (n i) → Γ(Y, ⊤)) (d : ∀ i, Fin (n i) → ℕ) :
     ObjectProperty (RayDiagram n A) :=
   fun M ↦ IsStableOrdered j w b t d M ∧
@@ -48,8 +47,13 @@ variable {Y : Scheme.{u}} {I D : Type*} [Fintype I] {A : Y.Modules} [MonObj A]
 local notation "P" => epiAtZero j w b t d
 local notation "S" => ObjectProperty.FullSubcategory (epiAtZero j w b t d)
 
+theorem epiAtZero_iff {M : RayDiagram n A} :
+    (P) M ↔ IsStableOrdered j w b t d M ∧
+      Epi (Subobject.quotientDiagonal (fun i ↦ filtration M i 0)) := by rfl
+
 instance : (P).IsClosedUnderIsomorphisms where
   of_iso {M N} e h := by
+    rw [epiAtZero_iff] at h ⊢
     refine ⟨ObjectProperty.prop_of_iso (IsStableOrdered j w b t d) e h.1, ?_⟩
     exact (Subobject.epi_quotientDiagonal_iff_of_iso ((Mod.forget A).mapIso e.hom.iso)
       (U := fun i ↦ filtration M i 0) (V := fun i ↦ filtration N i 0)
@@ -57,11 +61,12 @@ instance : (P).IsClosedUnderIsomorphisms where
 
 /-- The full inclusion of diagrams with surjective zero diagonal. -/
 abbrev forgetEpiAtZero : S ⥤ StableOrdered j w b t d :=
-  ObjectProperty.ιOfLE (fun _ h ↦ h.1)
+  ObjectProperty.ιOfLE (fun _ h ↦ (epiAtZero_iff.mp h).1)
 
 /-- Twisting preserves simultaneous lifting of the principal parts. -/
 theorem epiAtZero_tensor_line (L : InvertibleSheaf Y) {M : RayDiagram n A} (h : (P) M) :
     (P) ((tensorBy L.obj).obj M) := by
+  rw [epiAtZero_iff] at h ⊢
   refine ⟨h.1.tensor_line L, ?_⟩
   refine (congrArg (fun Z ↦ Epi (Subobject.quotientDiagonal Z))
     (congrArg (fun p ↦ fun i ↦ p i 0) (filtration_tensorBy L M))).mpr ?_
@@ -99,12 +104,22 @@ abbrev frameEquivalence : WithFrame h × 𝓛 ≌ S :=
 
 local notation "E" => frameEquivalence h
 
+theorem frameEquivalence_functor_obj_obj (X : WithFrame h × 𝓛) :
+    ((E).functor.obj X).obj = (tensorBy X.2.of.obj).obj X.1.left.obj := by
+  simp only [windowFrameEquivalence_functor, CostructuredArrow.tensorAction_obj,
+    tensorLines_obj_obj]
+
 @[simp] theorem frameEquivalence_functor_map {X Z : WithFrame h × 𝓛} (f : X ⟶ Z) :
     ((E).functor.map f).hom =
-      (tensorByIso ((Inv).ι.mapIso f.2.iso)).hom.app X.1.left.obj ≫
-        (tensorBy Z.2.of.obj).map f.1.left.hom := by
-  exact congrArg (fun a : (E).functor.obj X ⟶ (E).functor.obj Z ↦ a.hom)
-    (CostructuredArrow.tensorAction_map (F) (tensorLines (P) (tw)) f)
+      eqToHom (frameEquivalence_functor_obj_obj h X) ≫
+        ((tensorByIso ((Inv).ι.mapIso f.2.iso)).hom.app X.1.left.obj ≫
+        (tensorBy Z.2.of.obj).map f.1.left.hom) ≫
+        eqToHom (frameEquivalence_functor_obj_obj h Z).symm := by
+  rw [CategoryTheory.Functor.congr_hom (windowFrameEquivalence_functor (P) (tw)
+    (integerLabels n) 0 (hw)), ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.eqToHom_hom, ObjectProperty.eqToHom_hom,
+    CostructuredArrow.tensorAction_map, ObjectProperty.FullSubcategory.comp_hom]
+  rfl
 
 /-- The projection on the second factor is the common zero step,
 including the maps on that step. -/
@@ -114,7 +129,7 @@ abbrev frameLineIso :
 
 /-- The first coordinate of the inverse has underlying labelled module
 given by tensoring every step by the dual of the common line. -/
-@[expose, simps! hom inv]
+@[simps! hom inv]
 def frameInverseIso (M : S) :
     ((E).inverse.obj M).1.left.obj ≅ (tensorBy ((F).obj M).of.dual.obj).obj M.obj :=
   (ObjectProperty.ι (P)).mapIso

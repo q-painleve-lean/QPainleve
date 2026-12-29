@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor
+public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Monoidal
 public import TauCeti.CategoryTheory.Monoidal.Core
 
@@ -69,6 +69,13 @@ theorem tensorLines_obj_dual [P.IsClosedUnderIsomorphisms] :
       (T).obj (Core.mk L.of.dual) :=
   CategoryTheory.Functor.ext (fun M ↦ ObjectProperty.FullSubcategory.ext
     (tensorLineEquivalence_inverse_obj L.of P (h L.of) (h L.of.dual) M))
+
+/-- Twisting by a line and then by its dual recovers the labelled module naturally. -/
+def tensorLinesUnitIso [P.IsClosedUnderIsomorphisms] :
+    𝟭 P.FullSubcategory ≅ (T).obj L ⋙ (T).obj (Core.mk L.of.dual) :=
+  (tensorLineEquivalence L.of P (h L.of) (h L.of.dual)).unitIso ≪≫
+    CategoryTheory.Functor.isoWhiskerLeft _ (eqToIso (tensorLines_obj_dual P h L)) ≪≫
+    CategoryTheory.Functor.isoWhiskerRight (eqToIso (tensorLines_obj P h L)).symm _
 
 instance [P.IsClosedUnderIsomorphisms] : ((T).obj L).IsEquivalence := by
   rw [tensorLines_obj]

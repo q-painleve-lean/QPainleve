@@ -22,15 +22,6 @@ universe u v
 
 namespace AlgebraicGeometry.Scheme.Modules.Filtration.RayDiagram
 
-/-- A window on the selected integer labels ignores all intermediate flag steps. -/
-@[simp] theorem window_select_integerLabels {Y : Scheme.{u}} {J : Type*}
-    {m : J → ℕ} {R : Y.Modules} [MonObj R] (M : RayDiagram m R) (c : J → ℤ) :
-    Mod.Labelled.window ((Mod.Labelled.select (integerLabels m)).obj M) c =
-      ⨅ i, filtration M i (c i) := by
-  rw [Mod.Labelled.window_eq_iInf]
-  simp only [filtration_def, Mod.Labelled.select_obj_step]
-  rfl
-
 variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{max u v}}
     {A : Pseudofunctor.MonoidFamily (overDiagram S)} {I : Type v} {n : I → ℕ}
     (P : (A.labelled (RayIndex n) Unit).ObjectProperty) [P.IsClosedUnderMapObj]
