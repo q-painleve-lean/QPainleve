@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Diagram.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Transitions
 import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
@@ -52,7 +53,7 @@ instance : (E.property w d e).IsClosedUnderMapObj where
 
 /-- Reindex filtered modules by restricting the transition of labelled modules. -/
 abbrev baseChange (f : X ⟶ Y) : F Y ⥤ F X :=
-  (E.property w d e).map f.op.toLoc
+  windowTransition (E.property w d e) f
 
 /-- The diagram transition is filtered base change on a single arrow. -/
 theorem baseChange_eq (f : X ⟶ Y) :
