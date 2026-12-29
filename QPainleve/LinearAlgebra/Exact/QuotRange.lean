@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Exact.Basic
+import TauCeti.Algebra.Exact.Basic
 
 /-! # The cokernel and kernel at the two ends of an exact middle arrow -/
 
@@ -25,13 +26,11 @@ variable {R A B C D : Type*} [Ring R]
 cokernel of the first map with the kernel of the last. -/
 def quotRangeEquivKer : (B ⧸ range f) ≃ₗ[R] ker h :=
   let p := g.codRestrict (ker h) (fun x ↦ hgh.apply_apply_eq_zero x)
-  have he : Function.Exact f p := fun x ↦ by
-    rw [← hfg x]
-    exact ⟨fun e ↦ congrArg Subtype.val e, fun e ↦ Subtype.ext e⟩
-  he.linearEquivOfSurjective (by
-    rintro ⟨x, hx⟩
-    obtain ⟨b, hb⟩ := (hgh x).mp hx
-    exact ⟨b, Subtype.ext hb⟩)
+  have he : Function.Exact f p :=
+    Function.Exact.codRestrict (f := f.toAddMonoidHom) (g := g.toAddMonoidHom) hfg
+      (ker h) (fun x ↦ hgh.apply_apply_eq_zero x)
+  he.linearEquivOfSurjective (Function.Exact.surjective_codRestrict_ker
+    (f := g.toAddMonoidHom) (g := h.toAddMonoidHom) hgh)
 
 @[simp] theorem quotRangeEquivKer_mk (b : B) :
     (hfg.quotRangeEquivKer hgh (Submodule.Quotient.mk b) : C) = g b := by rfl

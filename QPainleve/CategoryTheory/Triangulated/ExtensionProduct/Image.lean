@@ -18,9 +18,10 @@ namespace CategoryTheory.ObjectProperty
 
 variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive D]
     [HasShift C ℤ] [HasShift D ℤ] [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive]
-    [∀ n : ℤ, (CategoryTheory.shiftFunctor D n).Additive] (F : C ⥤ D) [F.CommShift ℤ]
+    [∀ n : ℤ, (CategoryTheory.shiftFunctor D n).Additive]
+    (P Q : ObjectProperty C) (F : C ⥤ D) [F.CommShift ℤ]
     [HasZeroObject C] [HasZeroObject D] [Pretriangulated C] [Pretriangulated D]
-    [F.IsTriangulated] (P Q : ObjectProperty C)
+    [F.IsTriangulated]
 
 /-- A triangulated functor preserves presentations by a single extension. -/
 theorem map_extensionProduct_le :
@@ -37,7 +38,7 @@ all extensions of the two essential images. -/
 theorem map_extensionProduct_eq_of_surjective
     (hs : ∀ A B, P A → Q B → Function.Surjective (F.map : (B ⟶ A⟦(1 : ℤ)⟧) → _)) :
     (P.extensionProduct Q).map F = (P.map F).extensionProduct (Q.map F) := by
-  apply le_antisymm (map_extensionProduct_le F P Q)
+  apply le_antisymm (map_extensionProduct_le P Q F)
   intro Y hY
   obtain ⟨A', B', i, p, d, hU, ⟨A, hA, ⟨a⟩⟩, ⟨B, hB, ⟨b⟩⟩⟩ :=
     (extensionProduct_iff _ _ _).mp hY

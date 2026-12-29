@@ -20,17 +20,17 @@ namespace CategoryTheory.Pretriangulated.Triangle
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive]
 
-variable (R : Type*) [Semiring R] [Linear R C]
+variable (T : Triangle C) (R : Type*) [Semiring R] [Linear R C]
     [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Linear R]
 
-variable [HasZeroObject C] [Pretriangulated C] {T U : Triangle C}
+variable [HasZeroObject C] [Pretriangulated C] {U : Triangle C}
     (hT : T ∈ distTriang _) (hU : U ∈ distTriang _)
     (ho : ∀ g : T.obj₁⟦(1 : ℤ)⟧ ⟶ U.obj₃, g = 0)
 
 include ho in
 /-- Only the shifted vanishing is needed to describe all maps zero on both ends. -/
 theorem exact_crossMap_outerComponents :
-    Function.Exact (crossMap R hT hU) (outerComponents R T U) := by
+    Function.Exact (crossMap T R hT hU) (outerComponents T R U) := by
   intro f
   constructor
   · intro hf
@@ -50,7 +50,7 @@ include ho in
 /-- Two cross terms give the same map precisely modulo the preceding
 connecting relation. -/
 theorem exact_connectingRelation_crossMap :
-    Function.Exact (connectingRelation R T U) (crossMap R hT hU) := by
+    Function.Exact (connectingRelation T R U) (crossMap T R hT hU) := by
   intro c
   constructor
   · intro hc

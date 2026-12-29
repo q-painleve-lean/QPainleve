@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
-import TauCeti.CategoryTheory.Triangulated.Triangle.Map
+import QPainleve.CategoryTheory.Triangulated.Triangle.MorphismSequence.Middle
+import TauCeti.CategoryTheory.Endomorphism
 
 /-! # Automorphisms of a triangle and of its vertices -/
 
@@ -64,16 +65,13 @@ variable (ho : ∀ g : T.obj₁⟦(1 : ℤ)⟧ ⟶ T.obj₃, g = 0)
 /-- Under the two reverse vanishings every automorphism of the middle
 term extends uniquely to the triangle. -/
 def middleAutEquiv : Aut T ≃* Aut T.obj₂ :=
-  MulEquiv.ofBijective (π₂.mapAut T) (by
-    constructor
-    · intro a b hab
-      exact Aut.ext (Iso.ext (triangle_map_ext hT hT ho (congrArg (fun v ↦ v.asIso.hom) hab)))
-    · intro a
-      obtain ⟨f, hf, _⟩ := existsUnique_triangle_map hT hT ho a.asIso.hom (hz _)
-      obtain ⟨g, hg, _⟩ := existsUnique_triangle_map hT hT ho a.asIso.inv (hz _)
-      have hfg : f ≫ g = 𝟙 T := triangle_map_ext hT hT ho (by simp [hf, hg])
-      have hgf : g ≫ f = 𝟙 T := triangle_map_ext hT hT ho (by simp [hf, hg])
-      exact ⟨Aut.of ⟨f, g, hfg, hgf⟩, Aut.ext (Iso.ext hf)⟩)
+  let e := MulEquiv.ofBijective (π₂.mapEnd T)
+    ((π₂.mapEnd_bijective_iff T).mpr (by
+      rw [show (π₂.map : (T ⟶ T) → _) = ⇑(middleEquiv T ℤ hT hT ho hz) from
+        funext fun f ↦ (middleEquiv_apply T ℤ hT hT ho hz f).symm]
+      exact LinearEquiv.bijective _))
+  (Aut.unitsEndEquivAut T).symm.trans <|
+    (Units.mapEquiv e).trans (Aut.unitsEndEquivAut T.obj₂)
 
 @[simp] theorem middleAutEquiv_apply (u : Aut T) :
     middleAutEquiv hT ho hz u = π₂.mapAut T u := by rfl

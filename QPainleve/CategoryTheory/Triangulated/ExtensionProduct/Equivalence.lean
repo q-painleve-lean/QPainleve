@@ -8,6 +8,7 @@ module
 public import QPainleve.CategoryTheory.Triangulated.Triangle.MorphismSequence.Comparison
 public import QPainleve.CategoryTheory.Triangulated.ExtensionProduct.Image
 public import Mathlib.CategoryTheory.Triangulated.Orthogonal
+import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-! # Equivalence on a semiorthogonal extension product
 
@@ -27,26 +28,35 @@ namespace CategoryTheory.ObjectProperty
 
 variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive D]
     [HasShift C ℤ] [HasShift D ℤ] [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive]
-    [∀ n : ℤ, (CategoryTheory.shiftFunctor D n).Additive] (F : C ⥤ D) [F.CommShift ℤ]
+    [∀ n : ℤ, (CategoryTheory.shiftFunctor D n).Additive]
+    (P Q : ObjectProperty C) (F : C ⥤ D) [F.CommShift ℤ]
     [HasZeroObject C] [HasZeroObject D] [Pretriangulated C] [Pretriangulated D]
-    [F.IsTriangulated] (P Q : ObjectProperty C)
+    [F.IsTriangulated]
 
 /-- The induced functor between extension products. -/
-@[expose, simps!]
 def extensionProductFunctor :
     (P.extensionProduct Q).FullSubcategory ⥤
       ((P.map F).extensionProduct (Q.map F)).FullSubcategory :=
   ((P.map F).extensionProduct (Q.map F)).lift ((P.extensionProduct Q).ι ⋙ F) fun X ↦
-    map_extensionProduct_le F P Q _ ((P.extensionProduct Q).prop_map_obj F X.property)
+    map_extensionProduct_le P Q F _ ((P.extensionProduct Q).prop_map_obj F X.property)
+
+@[simp] theorem extensionProductFunctor_obj_obj (X : (P.extensionProduct Q).FullSubcategory) :
+    ((extensionProductFunctor P Q F).obj X).obj = F.obj X.obj := by rfl
+
+@[simp] theorem extensionProductFunctor_map_hom
+    {X Y : (P.extensionProduct Q).FullSubcategory} (f : X ⟶ Y) :
+    ((extensionProductFunctor P Q F).map f).hom =
+      eqToHom (extensionProductFunctor_obj_obj P Q F X) ≫ F.map f.hom ≫
+        eqToHom (extensionProductFunctor_obj_obj P Q F Y).symm := by
+  change F.map f.hom = 𝟙 _ ≫ F.map f.hom ≫ 𝟙 _
+  simp
 
 /-- Essential surjectivity requires comparison only on connecting morphisms. -/
 theorem essSurj_extensionProductFunctor
     (hs : ∀ A B, P A → Q B → Function.Surjective (F.map : (B ⟶ A⟦(1 : ℤ)⟧) → _)) :
-    (extensionProductFunctor F P Q).EssSurj where
-  mem_essImage Y := by
-    have hY := (congrFun (map_extensionProduct_eq_of_surjective F P Q hs) Y.obj).mpr Y.property
-    obtain ⟨X, hX, ⟨e⟩⟩ := hY
-    exact ⟨⟨X, hX⟩, ⟨isoMk _ e⟩⟩
+    (extensionProductFunctor P Q F).EssSurj := by
+  rw [extensionProductFunctor, essSurj_lift_iff, Functor.essImage_ι_comp,
+    map_extensionProduct_eq_of_surjective P Q F hs]
 
 variable [P.IsStableUnderShiftBy (1 : ℤ)] [Q.IsStableUnderShiftBy (-1 : ℤ)]
     (ho : Q ≤ P.rightOrthogonal)
@@ -76,26 +86,26 @@ theorem map_bijective_of_extensionProduct {X Y : C}
     (fun g ↦ ho _ hB' g hA) (fun g ↦ hb' g (P.prop_map_obj F hA))
 
 theorem isEquivalence_extensionProductFunctor :
-    (extensionProductFunctor F P Q).IsEquivalence where
+    (extensionProductFunctor P Q F).IsEquivalence where
   faithful := ⟨fun {X Y f g} h ↦ hom_ext _
-    ((map_bijective_of_extensionProduct F P Q ho ho' hP hQ hc X.property Y.property).injective
+    ((map_bijective_of_extensionProduct P Q F ho ho' hP hQ hc X.property Y.property).injective
       (congrArg (fun u ↦ u.hom) h))⟩
   full := ⟨fun {X Y} f ↦ by
-    obtain ⟨g, hg⟩ := (map_bijective_of_extensionProduct F P Q ho ho' hP hQ hc
+    obtain ⟨g, hg⟩ := (map_bijective_of_extensionProduct P Q F ho ho' hP hQ hc
       X.property Y.property).surjective f.hom
     exact ⟨homMk g, hom_ext _ hg⟩⟩
-  essSurj := essSurj_extensionProductFunctor F P Q fun A B hA hB ↦
+  essSurj := essSurj_extensionProductFunctor P Q F fun A B hA hB ↦
     (hc B _ hB (P.le_shift (1 : ℤ) A hA)).surjective
 
 /-- Equivalence with the extension product of the essential images. -/
 def extensionProductEquivalence :
     (P.extensionProduct Q).FullSubcategory ≌
       ((P.map F).extensionProduct (Q.map F)).FullSubcategory :=
-  have := isEquivalence_extensionProductFunctor F P Q ho ho' hP hQ hc
-  (extensionProductFunctor F P Q).asEquivalence
+  have := isEquivalence_extensionProductFunctor P Q F ho ho' hP hQ hc
+  (extensionProductFunctor P Q F).asEquivalence
 
 @[simp] theorem extensionProductEquivalence_functor :
-    (extensionProductEquivalence F P Q ho ho' hP hQ hc).functor =
-      extensionProductFunctor F P Q := by rfl
+    (extensionProductEquivalence P Q F ho ho' hP hQ hc).functor =
+      extensionProductFunctor P Q F := by rfl
 
 end CategoryTheory.ObjectProperty
