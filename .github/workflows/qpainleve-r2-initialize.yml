@@ -1,0 +1,37 @@
+name: Inspect or administer QPainleve R2 budget
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Initialize an empty bucket, or conservatively account for existing objects after stopping external writers'
+        type: choice
+        options: [inspect, initialize-empty, adopt-existing]
+        default: inspect
+        required: true
+      confirmation:
+        description: 'Type qpainleve-cache to confirm the selected budget operation'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  initialize:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'qpainleve-cache'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency:
+      group: qpainleve-r2-publisher
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          sparse-checkout: scripts/qpainleve_r2_publish.py
+          sparse-checkout-cone-mode: false
+      - name: Run explicit budget administration
+        env:
+          OPERATION: ${{ inputs.operation }}
+          QPAINLEVE_R2_BUCKET_ENDPOINT: ${{ vars.QPAINLEVE_R2_BUCKET_ENDPOINT }}
+          LAKE_CACHE_KEY_RAW: ${{ secrets.QPAINLEVE_R2_KEY }}
+        run: python3 scripts/qpainleve_r2_publish.py "$OPERATION"
