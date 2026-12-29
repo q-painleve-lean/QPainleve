@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.Exact
+public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Exact
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Basic
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Stalk.FiniteLength
-public import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 import TauCeti.AlgebraicGeometry.WeilDivisor.FiniteSum
 import TauCeti.Topology.KrullDimension.Basic
 
@@ -25,7 +25,7 @@ public noncomputable section
 
 universe u
 
-open CategoryTheory TopologicalSpace Order TauCeti.AlgebraicGeometry
+open CategoryTheory Limits TopologicalSpace Order TauCeti.AlgebraicGeometry
 
 namespace AlgebraicGeometry.Scheme.Modules
 
@@ -79,6 +79,14 @@ theorem coeff_torsionDivisor_eq_zero_iff (p : CodimensionOnePoint X) :
     p ∈ (M.torsionDivisor hM).support ↔ (p : X) ∈ M.stalkSupport := by
   rw [WeilDivisor.mem_support_iff, Ne, coeff_torsionDivisor_eq_zero_iff, not_not]
 
+/-- A zero sheaf has no codimension-one multiplicities. -/
+@[simp] theorem torsionDivisor_eq_zero_of_isZero (hz : IsZero M) : M.torsionDivisor hM = 0 := by
+  apply WeilDivisor.ext
+  intro p
+  rw [WeilDivisor.coeff_zero, coeff_torsionDivisor_eq_zero_iff, mem_stalkSupport,
+    not_nontrivial_iff_subsingleton]
+  exact (isZero_iff_forall_subsingleton_stalk _).mp hz _
+
 /-- Vanishing of the divisor means that the entire support has codimension at least two. -/
 theorem torsionDivisor_eq_zero_iff :
     M.torsionDivisor hM = 0 ↔ ∀ x ∈ M.stalkSupport, 2 ≤ coheight x := by
@@ -120,18 +128,18 @@ theorem torsionDivisor_eq_of_iso {N : X.Modules} [N.IsQuasicoherent] [N.IsFinite
 /-- Additivity in a short exact sequence of coherent torsion sheaves. -/
 theorem torsionDivisor_eq_add_of_shortExact {S : ShortComplex X.Modules}
     [S.X₁.IsQuasicoherent] [S.X₁.IsFiniteType] [S.X₂.IsQuasicoherent] [S.X₂.IsFiniteType]
-    [S.X₃.IsQuasicoherent] [S.X₃.IsFiniteType] (hs : S.ShortExact)
+    (hs : S.ShortExact)
     (h : genericPoint X ∉ S.X₂.stalkSupport) :
-    S.X₂.torsionDivisor h = S.X₁.torsionDivisor (by
-      have := hs.mono_f
-      exact fun hx ↦ h (mem_stalkSupport.mpr
-        (S.f.setOf_nontrivial_stalk_subset_of_mono (mem_stalkSupport.mp hx)))) +
-      S.X₃.torsionDivisor (by
-        have := hs.epi_g
-        exact fun hx ↦ h (mem_stalkSupport.mpr
-          (S.g.setOf_nontrivial_stalk_subset_of_epi (mem_stalkSupport.mp hx)))) := by
-  have := hs.mono_f
+    letI := hs.epi_g
+    letI := hs.exact.isQuasicoherent_and_isFiniteType_X₃.1
+    letI := hs.exact.isQuasicoherent_and_isFiniteType_X₃.2
+    S.X₂.torsionDivisor h = S.X₁.torsionDivisor (fun hx ↦
+      h (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inl hx)) +
+      S.X₃.torsionDivisor (fun hx ↦
+        h (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inr hx)) := by
   have := hs.epi_g
+  obtain ⟨_, _⟩ := hs.exact.isQuasicoherent_and_isFiniteType_X₃
+  have := hs.mono_f
   apply WeilDivisor.ext
   intro p
   have he := Module.length_eq_add_of_exact _ _ (S.f.stalkₗ_injective_of_mono (p : X))

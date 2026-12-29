@@ -8,6 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Tail
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
+import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection.Cartier
+import QPainleve.AlgebraicGeometry.LineBundle.EulerDegree
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 
 /-!
@@ -40,18 +42,26 @@ namespace IsRegularPointTower
 variable [IsProper (X ↘ Spec (.of k))] (hT : IsRegularPointTower X T)
   [Y.Over (Spec (.of k))] [T.toBase.IsOver (Spec (.of k))]
   {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier)
-  (hdim : topologicalKrullDim I.subscheme < 2)
 
-include hT hdim in
-/-- The Euler pairing of a marked line with the twisted total transform
-agrees with its exceptional intersection number over any field. -/
+include hT in
+/-- On every total transform at or after the start of the tail, the Euler
+pairing of an arbitrary twisted line is its untwisted intersection number. -/
 theorem eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber
-    {i : Fin n} (hi : (mk hI.toInvertibleSheaf)⁻¹ = T.exceptionalClass i)
-    (a : Pic X × (Fin n → ℤ)) :
-    eulerCharBelow k (pullback I.subschemeι ((T.picardHom a).toMul * T.exceptionalTail i)) 2 =
-      Chow.classIntersectionNumber k Y (T.picardHom a).toMul (T.exceptionalClass i) := by
-  rw [hT.eulerCharBelow_pullback_mul_exceptionalTail k hI hdim le_rfl hi]
-  exact (hT.classIntersectionNumber_picardHom_exceptionalClass k a i).symm
+    (hdim : topologicalKrullDim I.subscheme ≤ 1) {i j : Fin n} (hij : i ≤ j)
+    (hj : (mk hI.toInvertibleSheaf)⁻¹ = T.exceptionalClass j) (L : LineBundleClass Y) :
+    eulerCharBelow k (pullback I.subschemeι (L * T.exceptionalTail i)) 2 =
+      Chow.classIntersectionNumber k Y L (T.exceptionalClass j) := by
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
+  have : IsProper (Y ↘ Spec (.of k)) := by
+    rw [← comp_over T.toBase (Spec (.of k))]
+    infer_instance
+  have hz := hT.eulerCharBelow_pullback_exceptionalTail k hI (hdim.trans_lt (by decide)) hij hj
+  rw [← hj, Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hdim,
+    intersectionNumber_def, pullback_mul]
+  have ha := eulerDegree_mul_of_topologicalKrullDim_le_one k hdim
+    (pullback I.subschemeι L) (pullback I.subschemeι (T.exceptionalTail i))
+  simp only [eulerDegree_eq_eulerCharBelow_sub, hz] at ha ⊢
+  lia
 
 /-- Suppose the components have the successive difference classes and the
 last total class of a chain of blowups. If intersection minus residue degree
@@ -123,16 +133,10 @@ theorem exists_exceptional_eulerCharBelow_eq_classIntersectionNumber (i : Fin n)
   let : Y.Over (Spec (.of k)) := ⟨T.toBase ≫ f⟩
   let : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
   have : IsNoetherian X := isNoetherian_of_finiteType f
-  have : IsProper (Y ↘ Spec (.of k)) := by
-    rw [← comp_over T.toBase (Spec (.of k))]
-    infer_instance
   obtain ⟨I, hI, hi, hbase, hd⟩ := hT.exists_isEffectiveCartier_exceptionalClass_dim_le_one f i
-  have hdim : topologicalKrullDim I.subscheme < 2 := hd.trans_lt (by decide)
-  refine ⟨I, hI, hi, hbase, fun L ↦ ?_⟩
+  refine ⟨I, hI, hi, hbase, ?_⟩
   have h := hT.isRegularPointTower f
-  obtain ⟨a, ha⟩ := (hT.bijective_picardHom f).surjective (Additive.ofMul L)
-  simpa only [ha, toMul_ofMul] using
-    h.eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber k hI hdim hi a
+  exact h.eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber k hI hd le_rfl hi
 
 end IsClosedPointTower
 

@@ -58,9 +58,7 @@ theorem intersectionLine_obj (M : R X) :
     ((intersectionLine.{u,v} P h).app (O X)).toFunctor.obj M =
       ((⨅ i, filtration M.obj i 0 : Subobject M.obj.W.X) : (S.obj X).Modules) := by
   refine (windowFunctor_obj (0 : I → ℤ) ((zeroStages.{u,v} P h X).obj M)).trans ?_
-  rw [window_eq_iInf]
-  simp only [filtration_def]
-  rfl
+  exact congrArg Subobject.underlying.obj (window_select_integerLabels M.obj 0)
 
 /-- The resulting module is invertible, including over nonreduced schemes. -/
 theorem intersectionLine_invertible (M : R X) :
@@ -79,9 +77,7 @@ theorem intersectionInclusion_eq (M : R X) :
       eqToHom (intersectionLine_obj.{u,v} P h M) ≫ (⨅ i, filtration M.obj i 0).arrow := by
   have e : window ((zeroStages.{u,v} P h X).obj M) (0 : I → ℤ) =
       (⨅ i, filtration M.obj i 0 : Subobject M.obj.W.X) := by
-    rw [window_eq_iInf]
-    simp only [filtration_def]
-    rfl
+    exact window_select_integerLabels M.obj 0
   unfold intersectionInclusion
   erw [inclusion_eq, ← Subobject.arrow_congr _ _ e, ← Category.assoc, eqToHom_trans]
   rfl

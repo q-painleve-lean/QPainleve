@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
-import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.EulerCharacteristic
-import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.ShortExact.LocallyConstantRank
+import QPainleve.AlgebraicGeometry.LineBundle.EulerDegree
 
 /-!
 # Intersection with a possibly reducible curve
@@ -25,20 +24,6 @@ namespace TauCeti.AlgebraicGeometry.LineBundleClass
 
 variable (k : Type u) [Field k] {C : Scheme.{u}} [C.Over (Spec (.of k))]
   [IsProper (C ↘ Spec (.of k))] (hC : topologicalKrullDim C ≤ 1)
-
-include hC in
-/-- Euler degree is additive on any proper scheme of dimension at most one. -/
-theorem eulerDegree_mul_of_topologicalKrullDim_le_one (a b : LineBundleClass C) :
-    eulerDegree k (a * b) = eulerDegree k a + eulerDegree k b := by
-  obtain ⟨A, rfl⟩ := mk_surjective a
-  obtain ⟨B, rfl⟩ := mk_surjective b
-  have h := FiniteLocallyFreeSheaf.eulerCharBelow_tensor_eq_eulerDegree_det_add k hC
-    ((InvertibleSheaf.toFiniteLocallyFree C).obj A) A.rank_toFiniteLocallyFree_apply B
-  rw [mk_det_toFiniteLocallyFree A,
-    Nat.cast_one, one_mul, ObjectProperty.ιOfLE_obj_obj] at h
-  rw [← mk_tensorProduct, eulerDegree_mk, eulerDegree_mk k B,
-    InvertibleSheaf.eulerDegree_def, InvertibleSheaf.eulerDegree_def k B, ← add_sub_assoc,
-    Scheme.Modules.eulerCharBelow_congr k (A.tensorProductObjIso B), h]
 
 variable {X : Scheme.{u}} (i : C ⟶ X)
 

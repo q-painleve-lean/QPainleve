@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Subobject.Basic
+public import QPainleve.CategoryTheory.Subobject.Functor
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 
 /-! # Mapping a quotient between subobjects -/
@@ -18,12 +18,6 @@ namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
     {X : C} {U V : Subobject X} (h : U ≤ V)
-
-include h in
-/-- Order is preserved as soon as both inclusions stay monic. -/
-theorem subobjectMk_map_arrow_le [Mono (F.map U.arrow)] [Mono (F.map V.arrow)] :
-    Subobject.mk (F.map U.arrow) ≤ Subobject.mk (F.map V.arrow) :=
-  mk_le_mk_of_comm (F.map (ofLE U V h)) (by rw [← F.map_comp, ofLE_arrow])
 
 variable {U' V' : Subobject (F.obj X)} (k : U' ≤ V')
     (e : F.obj (U : C) ⟶ U') [Epi e] (i : F.obj (V : C) ≅ V')
