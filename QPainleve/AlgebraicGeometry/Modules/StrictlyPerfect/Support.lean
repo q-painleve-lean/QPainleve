@@ -19,7 +19,7 @@ open TauCeti.AlgebraicGeometry
 
 universe u
 
-open DerivedCategory
+open DerivedCategory Order
 
 namespace AlgebraicGeometry.Scheme.Modules
 
@@ -58,6 +58,21 @@ theorem determinantClass_eq_one_of_forall_notMem_cohomologySupport
   rw [← h.determinantClass_map_pullback, LineBundleClass.pullback_one]
   exact (h.map_pullback U.ι).determinantClass_eq_one_of_acyclic
     ((acyclic_map_pullback_iff K U.ι).mpr (by rw [U.range_ι]; exact disjoint_compl_right))
+
+/-- The virtual rank and determinant class both vanish for a complex supported
+in codimension at least two. -/
+theorem virtualRank_eq_zero_and_determinantClass_eq_one_of_two_le_coheight
+    (h : isStrictlyPerfect X K)
+    (hs : ∀ x ∈ cohomologySupport (Q.obj K), 2 ≤ coheight x) :
+    h.virtualRank = 0 ∧ h.determinantClass = 1 := by
+  constructor
+  · apply h.virtualRank_eq_zero_of_notMem_cohomologySupport (x := genericPoint X)
+    intro hx
+    have he := hs _ hx
+    rw [coheight_eq_zero.mpr TauCeti.AlgebraicGeometry.Scheme.isMax_genericPoint] at he
+    exact (by decide : ¬(2 : ℕ∞) ≤ 0) he
+  · apply h.determinantClass_eq_one_of_forall_notMem_cohomologySupport
+    exact fun p hp ↦ (by decide : ¬(2 : ℕ∞) ≤ 1) ((hs _ hp).trans p.property.le)
 
 end isStrictlyPerfect
 

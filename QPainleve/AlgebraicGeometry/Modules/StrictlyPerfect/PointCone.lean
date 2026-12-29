@@ -40,7 +40,7 @@ theorem virtualRank_and_determinantClass_of_two_le_coheight_mappingCone
   let hc := (isStrictlyPerfect X).prop_mappingCone g
     ((isStrictlyPerfect X).le_shift (1 : ℤ) _ hP)
     (hA.map_tensorRight ((InvertibleSheaf.toFiniteLocallyFree X).obj L))
-  obtain ⟨hr, hd⟩ := hc.virtualRank_and_determinantClass_of_two_le_coheight hs
+  obtain ⟨hr, hd⟩ := hc.virtualRank_eq_zero_and_determinantClass_eq_one_of_two_le_coheight hs
   have he := hA.virtualRank_and_determinantClass_of_mappingCone hP L g y
     (fun z ↦ hA.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace z y) (congrFun hr y)
   rw [hd, one_mul] at he
@@ -59,7 +59,7 @@ theorem virtualRank_and_determinantClass_of_mappingCone_iso_skyscraperResidueFie
     (∀ y : X, hA.virtualRank y = -1) ∧ hA.determinantClass = LineBundleClass.mk L := by
   have he := hA.virtualRank_and_determinantClass_of_two_le_coheight_mappingCone hP L g
     (fun _ hy ↦ hx.trans
-      (le_coheight_of_mem_cohomologySupport_of_iso_skyscraperResidueField e hy)) x
+      (coheight_le_coheight_of_iso_skyscraperResidueField_of_mem_cohomologySupport e hy)) x
   rw [hr, hd, inv_one, one_mul, zpow_one] at he
   exact ⟨fun y ↦ (hA.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace y x).trans he.1,
     he.2⟩
