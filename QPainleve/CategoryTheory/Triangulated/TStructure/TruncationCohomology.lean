@@ -121,10 +121,10 @@ theorem isIso_homologyZero_shift_map_truncGEπ_of_isLE (X : C) (n : ℤ) [t.IsLE
     rw [t.isIso_truncGE_map_iff _ (-1) 0 rfl]
     refine ⟨_, ((t.truncLTι n).app X)⟦n⟧', inv ((t.truncGEπ 0).app (((t.truncGE n).obj X)⟦n⟧)) ≫
       ((shiftFunctor C n).mapTriangle.obj ((t.triangleLTGE n).obj X)).mor₃,
-      Pretriangulated.isomorphic_distinguished _ hT _ ?_,
+      ?_,
       t.isLE_shift ((t.truncLT n).obj X) (n - 1) n (-1)⟩
-    exact Iso.symm (Pretriangulated.Triangle.isoMk _ _ (Iso.refl _) (Iso.refl _)
-      (asIso ((t.truncGEπ 0).app (((t.truncGE n).obj X)⟦n⟧))) (by simp) (by simp) (by simp))
+    simpa using Pretriangulated.distinguished_mk_of_iso hT (Iso.refl _) (Iso.refl _)
+      (asIso ((t.truncGEπ 0).app (((t.truncGE n).obj X)⟦n⟧)))
   exact t.isIso_homologyZero_map_of_isIso_truncGE_map_of_isLE (X := X⟦n⟧) _
 
 /-- If `X` is bounded below by `n - 1`, its lower truncation
