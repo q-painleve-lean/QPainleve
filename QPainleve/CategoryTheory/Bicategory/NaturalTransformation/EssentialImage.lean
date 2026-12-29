@@ -30,7 +30,7 @@ retains every morphism in the full subcategory of each target fibre. -/
 
 /-- The factorization followed by the inclusion is strictly the original
 transformation, including its naturality isomorphisms. -/
-theorem toEssImageObjectProperty_comp_ι :
+@[simp] theorem toEssImageObjectProperty_comp_ι :
     η.toEssImageObjectProperty ≫ Pseudofunctor.ObjectProperty.ι η.essImageObjectProperty = η := by
   refine StrongTrans.ext (fun i ↦ rfl) fun a ↦ ?_
   apply heq_of_eq
@@ -68,9 +68,12 @@ variable [∀ i, (η.app i).toFunctor.Full] [∀ i, (η.app i).toFunctor.Faithfu
 
 /-- Fibrewise full faithfulness gives an equivalence with the essential
 image, including all pullback comparisons for the inverse. -/
-@[expose] def essImageEquivalence :
+def essImageEquivalence :
     Bicategory.Equivalence F η.essImageObjectProperty.fullsubcategory :=
   η.toEssImageObjectProperty.equivalenceOfIsEquivalence
+
+theorem essImageEquivalence_eq :
+    η.essImageEquivalence = η.toEssImageObjectProperty.equivalenceOfIsEquivalence := by rfl
 
 @[simp] theorem essImageEquivalence_hom :
     η.essImageEquivalence.hom = η.toEssImageObjectProperty := by rfl
@@ -78,5 +81,45 @@ image, including all pullback comparisons for the inverse. -/
 @[simp] theorem essImageEquivalence_inv_app (i : B) :
     η.essImageEquivalence.inv.app i =
       (η.toEssImageObjectProperty.app i).toFunctor.inv.toCatHom := by rfl
+
+/-- The comparison from the reconstructed object to the original object
+in the essential image, with the factorization as forward functor. -/
+@[expose] def essImageCounitIso (i : B) :
+    (η.essImageEquivalence.inv.app i).toFunctor ⋙
+      (η.toEssImageObjectProperty.app i).toFunctor ≅ 𝟭 _ := by
+  rw [essImageEquivalence_eq]
+  exact (η.toEssImageObjectProperty.app i).toFunctor.asEquivalence.counitIso
+
+/-- The pullback comparison of the inverse is compatible with the
+original naturality map and with reconstruction in both fibres. -/
+@[reassoc] theorem essImageCounitIso_inv_app_naturality {i j : B} (a : i ⟶ j)
+    (M : η.essImageObjectProperty.Obj i) :
+    (η.essImageCounitIso j).inv.app
+        ((η.essImageObjectProperty.fullsubcategory.map a).toFunctor.obj M) ≫
+      (η.toEssImageObjectProperty.app j).toFunctor.map
+        ((η.essImageEquivalence.inv.naturality a).hom.toNatTrans.app M) =
+    (η.essImageObjectProperty.fullsubcategory.map a).toFunctor.map
+        ((η.essImageCounitIso i).inv.app M) ≫
+      (η.toEssImageObjectProperty.naturality a).inv.toNatTrans.app
+        ((η.essImageEquivalence.inv.app i).toFunctor.obj M) := by
+  unfold essImageCounitIso
+  generalize_proofs _ _ h₁ _ h₂
+  revert h₁ h₂
+  rw [essImageEquivalence_eq]
+  intro h₁ h₂
+  have hh₁ : h₁ = rfl := rfl
+  have hh₂ : h₂ = rfl := rfl
+  rw [hh₁, hh₂]
+  let θ := η.toEssImageObjectProperty
+  have hc := θ.map_equivalenceOfIsEquivalence_inv_naturality_hom_app_comp a M
+  refine (cancel_mono (θ.naturalityObjIso a ((θ.app i).toFunctor.inv.obj M)).hom).mp ?_
+  rw [← naturalityObjIso_inv]
+  erw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  apply (cancel_mono (((η.essImageObjectProperty.fullsubcategory.map a).toFunctor.mapIso
+    ((θ.app i).toFunctor.asEquivalence.counitIso.app M)).hom)).mp
+  rw [Functor.mapIso_hom, naturalityObjIso_hom]
+  erw [Category.assoc, Category.assoc, hc, Iso.inv_hom_id_app, ← Functor.map_comp,
+    Iso.inv_hom_id_app, Functor.map_id]
+  rfl
 
 end CategoryTheory.Pseudofunctor.StrongTrans

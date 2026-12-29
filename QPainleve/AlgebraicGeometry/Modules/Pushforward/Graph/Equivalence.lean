@@ -41,6 +41,7 @@ def graphPushforwardInverseIso :
       pullback ((Over.graph f).app i.as.unop) ≅
     ((graphPushforward f).essImageEquivalence.inv.app i).toFunctor ⋙
       Core.inclusion (InvertibleSheaf i.as.unop.left) ⋙ (isInvertible i.as.unop.left).ι := by
+  rw [Pseudofunctor.StrongTrans.essImageEquivalence_eq]
   let e := ((graphPushforward f).toEssImageObjectProperty.app i).toFunctor.asEquivalence
   let p := (Over.graph f).app i.as.unop
   let D := ((graphPushforward f).essImageObjectProperty.prop i).ι ⋙ Core.inclusion _ ⋙ pullback p
@@ -53,10 +54,14 @@ variable (M : (graphPushforward f).essImageObjectProperty.Obj i)
 @[simp] theorem graphPushforwardInverseIso_hom_app :
     (graphPushforwardInverseIso f i).hom.app M =
       (pullback ((Over.graph f).app i.as.unop)).map
-        ((((graphPushforward f).essImageEquivalence.counit.inv.as.app i).toNatTrans.app
-          M).hom.iso.hom) ≫
+        ((((graphPushforward f).essImageCounitIso i).inv.app M).hom.iso.hom) ≫
       (pullbackPushforwardAdjunction ((Over.graph f).app i.as.unop)).counit.app
         (((graphPushforward f).essImageEquivalence.inv.app i).toFunctor.obj M).of.obj := by
+  unfold graphPushforwardInverseIso Pseudofunctor.StrongTrans.essImageCounitIso
+  generalize_proofs _ _ _ _ _ _ _ h₁ _ _ h₂
+  revert h₁ h₂
+  rw [Pseudofunctor.StrongTrans.essImageEquivalence_eq]
+  intros
   rfl
 
 @[simp] theorem graphPushforwardInverseIso_inv_app :
@@ -64,8 +69,39 @@ variable (M : (graphPushforward f).essImageObjectProperty.Obj i)
       (inv (pullbackPushforwardAdjunction ((Over.graph f).app i.as.unop)).counit).app
         (((graphPushforward f).essImageEquivalence.inv.app i).toFunctor.obj M).of.obj ≫
         (pullback ((Over.graph f).app i.as.unop)).map
-          ((((graphPushforward f).essImageEquivalence.counit.hom.as.app i).toNatTrans.app
-            M).hom.iso.hom) := by
+          ((((graphPushforward f).essImageCounitIso i).hom.app M).hom.iso.hom) := by
+  unfold graphPushforwardInverseIso Pseudofunctor.StrongTrans.essImageCounitIso
+  generalize_proofs _ _ _ _ _ _ _ h₁ _ _ _ h₂
+  revert h₁ h₂
+  rw [Pseudofunctor.StrongTrans.essImageEquivalence_eq]
+  intros
+  rfl
+
+/-- Restricting the pulled-back sheaf recovers the pullback of its line,
+via the inverse naturality comparison of the relative equivalence. -/
+@[reassoc] theorem graphPushforwardInverseIso_hom_app_baseChange
+    {j : LocallyDiscrete (Over X)ᵒᵖ} (a : i ⟶ j) :
+    (pullbackCompIsoOfCommSq ⟨(Over.graph f).naturality a.as.unop⟩).inv.app M.obj.of ≫
+      (pullback a.as.unop.left).map ((graphPushforwardInverseIso f i).hom.app M) =
+    (graphPushforwardInverseIso f j).hom.app
+        (((graphPushforward f).essImageObjectProperty.fullsubcategory.map a).toFunctor.obj M) ≫
+      (((graphPushforward f).essImageEquivalence.inv.naturality a).hom.toNatTrans.app
+        M).iso.hom.hom := by
+  have hc := (graphPushforward f).essImageCounitIso_inv_app_naturality a M
+  have hm := pullback_map_pushforwardBaseChange_app_comp_counit
+    (CommSq.mk ((Over.graph f).naturality a.as.unop))
+    ((((graphPushforward f).essImageEquivalence.inv.app i).toFunctor.obj M).of.obj)
+  have hh := congrArg (fun u ↦ u.hom.iso.hom) hc
+  erw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    coreCategory_comp_iso, coreCategory_comp_iso, Iso.trans_hom, Iso.trans_hom,
+    Pseudofunctor.StrongTrans.toEssImageObjectProperty_app_map_hom,
+    Pseudofunctor.StrongTrans.toEssImageObjectProperty_naturality_inv_app_hom,
+    graphPushforward_app_map_iso_hom, graphPushforward_naturality_inv_app_iso_hom] at hh
+  erw [graphPushforwardInverseIso_hom_app f i M, graphPushforwardInverseIso_hom_app f j]
+  erw [Functor.map_comp, ← Category.assoc, ← NatTrans.naturality, Category.assoc]
+  erw [← hm, Category.assoc, ← NatTrans.naturality, ← Category.assoc, ← Category.assoc,
+    ← Functor.map_comp]
+  erw [hh, Functor.map_comp]
   rfl
 
 end AlgebraicGeometry.Scheme.Modules
