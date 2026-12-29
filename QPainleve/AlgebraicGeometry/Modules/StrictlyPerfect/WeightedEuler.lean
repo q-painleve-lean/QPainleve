@@ -31,7 +31,8 @@ variable {X : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
 
 /-- The weight uses the same class as the alternating determinant of a strictly
 perfect representative. -/
-theorem derivedWeightedEulerChar_eq (h : isStrictlyPerfect X K)
+theorem derivedWeightedEulerChar_eq_classIntersectionNumber_determinantClass_add
+    (h : isStrictlyPerfect X K)
     (hd : ∀ (i : ℤ) (x : X), HasProjectiveDimensionLE
       (ModuleCat.of (X.presheaf.stalk x) ((K.homology i).presheaf.stalk x)) 1)
     (ht : ∀ i, genericPoint X ∉ (K.homology i).stalkSupport)
@@ -56,8 +57,9 @@ theorem derivedWeightedEulerChar_eq_neg_eulerPairingBelow_add
         d * derivedLengthEulerChar k (Q.obj K) := by
   have hr (c : I.subscheme) : h.virtualRank (I.subschemeι c) = 0 :=
     (h.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace _ _).trans
-      (h.virtualRank_eq_zero_of_boundaries (h.isFiniteLocallyFree_boundaries_iff.mpr hd) _ ht)
-  rw [h.derivedWeightedEulerChar_eq k hd ht, classIntersectionNumber_comm,
+      (h.virtualRank_eq_zero_of_notMem_stalkSupport _ ht)
+  rw [h.derivedWeightedEulerChar_eq_classIntersectionNumber_determinantClass_add k hd ht,
+    classIntersectionNumber_comm,
     classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hC,
     h.eulerPairingBelow_pushforward_eq k hC I.subschemeι L hr, zero_mul, zero_sub, neg_neg]
 

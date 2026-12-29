@@ -10,6 +10,9 @@ public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Resolution
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Determinant
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Basic
 import QPainleve.Algebra.Homology.Boundaries
+import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Pullback
+import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
+import TauCeti.AlgebraicGeometry.Scheme.LocalSpectrum
 import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Biproduct
 
 /-!
@@ -56,30 +59,24 @@ private lemma sum_eq_of_boundary_terms {G : Type*} [AddCommGroup G]
   rw [Finset.sum_add_distrib, sum_Icc_negOnePow_smul_add (fun i ↦ v ⟨_, hb i⟩) _ _ (by lia),
     hzero (a - 1) (by lia), hzero (b + 1) (by lia), smul_zero, smul_zero, add_zero, add_zero]
 
-/-- A strictly perfect complex with locally free boundaries has virtual rank zero
-at every point outside the supports of its cohomology. -/
-theorem virtualRank_eq_zero_of_boundaries (h : isStrictlyPerfect X K)
-    (hb : ∀ i, isFiniteLocallyFree X (kernel (K.homologyπ i)))
-    (x : X) (ht : ∀ i, x ∉ (K.homology i).stalkSupport) :
+/-- The virtual rank vanishes outside the supports of the cohomology sheaves. -/
+theorem virtualRank_eq_zero_of_notMem_stalkSupport [IsLocallyNoetherian X]
+    (h : isStrictlyPerfect X K) (x : X) (ht : ∀ i, x ∉ (K.homology i).stalkSupport) :
     h.virtualRank x = 0 := by
-  obtain ⟨⟨a, b, hab, hs⟩, _⟩ := (isStrictlyPerfect_iff_exists_bounds K).mp h
-  have hz (i : ℤ) (hi : i ∉ Finset.Icc (a - 1) b) : IsZero (K.X i) := by
-    rw [Finset.mem_Icc] at hi
-    exact hs _ (by lia)
-  rw [h.virtualRank_eq_sum hz]
-  simp only [← smul_eq_mul]
-  have hzero (E : FiniteLocallyFreeSheaf X) (hE : IsZero E.obj) : (E.rank x : ℤ) = 0 := by
-    rw [(isZero_obj_iff_forall_rank_eq_zero E).mp hE, Nat.cast_zero]
-  refine (sum_eq_of_boundary_terms hab hs hb (fun E ↦ (E.rank x : ℤ)) hzero
-    (fun i ↦ ((h.term i).rank x : ℤ)) (fun _ ↦ 0) ?_).trans (by simp)
-  intro i
-  let Z : FiniteLocallyFreeSheaf X := ⟨_, h.isFiniteLocallyFree_cycles_of_boundaries i (hb _)⟩
-  let F : FiniteLocallyFreeSheaf X := ⟨K.X i, (isStrictlyPerfect_iff _).mp h |>.2 i⟩
-  have hF : h.term i = F := ObjectProperty.FullSubcategory.ext (h.term_obj i)
-  have hc := (TauCeti.kernelSequence_shortExact (K.homologyπ i)).rank_eq_of_notMem_stalkSupport
-    (E := ⟨_, hb i⟩) (F := Z) (ht i)
-  rw [hF, rank_apply_of_shortExact (E := Z) (G := ⟨_, hb (i + 1)⟩)
-    (K.shortExact_mk_iCycles_toBoundaries (i := i) (j := i + 1) rfl), Nat.cast_add, hc, zero_add]
+  let f := X.fromSpecStalk x
+  have hex : (((pullback f).mapHomologicalComplex (.up ℤ)).obj K).Acyclic := by
+    intro i
+    have := h.isFinitePresentation_homology i
+    rw [HomologicalComplex.exactAt_iff_isZero_homology]
+    apply IsZero.of_iso _ ((K.sc i).mapHomologyIso (pullback f))
+    change IsZero ((pullback f).obj (K.homology i))
+    rw [← stalkSupport_eq_empty_iff, stalkSupport_pullback, Set.preimage_eq_empty_iff,
+      Scheme.range_fromSpecStalk]
+    exact Set.disjoint_left.mpr fun _ hy hs ↦
+      ht i (Specializes.mem_closed hs (K.homology i).isClosed_stalkSupport hy)
+  have he := h.virtualRank_map_pullback f (IsLocalRing.closedPoint (X.presheaf.stalk x))
+  rw [(h.map_pullback f).virtualRank_eq_zero_of_acyclic hex, Scheme.fromSpecStalk_closedPoint] at he
+  exact he.symm
 
 variable [IsIntegral X] [IsNoetherian X]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
@@ -99,7 +96,7 @@ private lemma determinant_term (h : isStrictlyPerfect X K)
   have := h.isFinitePresentation_homology i
   have e : (homologyFunctor X.Modules i).obj (Q.obj K) ≅ K.homology i :=
     (homologyFunctorFactors X.Modules i).app K
-  have hc := (TauCeti.kernelSequence_shortExact (K.homologyπ i)).torsionClass_eq_det
+  have hc := (TauCeti.kernelSequence_shortExact (K.homologyπ i)).torsionClass_eq_mk_det_div_mk_det
     (E := ⟨_, hb i⟩) (F := Z) ht
   have hd := mk_det_of_shortExact (E := Z) (F := F) (G := ⟨_, hb (i + 1)⟩)
     (K.shortExact_mk_iCycles_toBoundaries (i := i) (j := i + 1) rfl)

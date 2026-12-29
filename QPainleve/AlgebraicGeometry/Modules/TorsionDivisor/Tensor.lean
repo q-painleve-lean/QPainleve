@@ -23,6 +23,8 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X : Scheme.{u}} (M : X.Modules) (L : X.Modules)
     [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X L]
 
+section
+
 variable [IrreducibleSpace X] [IsNoetherian X] [M.IsQuasicoherent] [M.IsFiniteType]
     (hM : genericPoint X ∉ M.stalkSupport)
 
@@ -31,5 +33,16 @@ variable [IrreducibleSpace X] [IsNoetherian X] [M.IsQuasicoherent] [M.IsFiniteTy
   apply WeilDivisor.ext
   intro p
   rw [coeff_torsionDivisor, coeff_torsionDivisor, length_stalk_tensor_of_isInvertible]
+
+end
+
+variable [IsIntegral X] [IsNoetherian X]
+    [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
+    [M.IsQuasicoherent] [M.IsFiniteType] (hM : genericPoint X ∉ M.stalkSupport)
+
+/-- Twisting a coherent torsion sheaf by a line bundle preserves its Picard class. -/
+@[simp] theorem torsionClass_tensor_of_isInvertible :
+    (L ⊗ M).torsionClass (by simpa using hM) = M.torsionClass hM := by
+  rw [torsionClass_def, torsionClass_def, torsionDivisor_tensor_of_isInvertible]
 
 end AlgebraicGeometry.Scheme.Modules

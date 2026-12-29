@@ -40,7 +40,7 @@ theorem FixedRank.torsionClass_cokernel {r : ℕ} {E F : FixedRank X r} (φ : E 
 
 /-- A torsion quotient of two vector bundles has the determinant class of
 its two-term resolution. Equal ranks follow from exactness at the generic point. -/
-theorem _root_.CategoryTheory.ShortComplex.ShortExact.torsionClass_eq_det
+theorem _root_.CategoryTheory.ShortComplex.ShortExact.torsionClass_eq_mk_det_div_mk_det
     {E F : FiniteLocallyFreeSheaf X}
     {M : X.Modules}
     {f : E.obj ⟶ F.obj} {g : F.obj ⟶ M} {w : f ≫ g = 0}

@@ -7,9 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.FinitePresentation.ProjectiveDimension
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Basic
-public import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Abelian
 import QPainleve.Algebra.Homology.Boundaries
-import TauCeti.CategoryTheory.ObjectProperty.Homology
 
 /-! # Vector bundle boundaries of a strictly perfect complex -/
 
@@ -32,14 +30,6 @@ theorem isFiniteLocallyFree_cycles_of_boundaries (h : isStrictlyPerfect X K) (n 
     ((isStrictlyPerfect_iff _).mp h |>.2 n) hb
 
 variable [IsLocallyNoetherian X]
-
-/-- Cohomology sheaves of a strictly perfect complex are coherent. -/
-theorem isFinitePresentation_homology (h : isStrictlyPerfect X K) (n : ℤ) :
-    (K.homology n).IsFinitePresentation := by
-  have ht (i : ℤ) : isFinitePresentation X (K.X i) := by
-    rw [← h.term_obj i]
-    exact inferInstanceAs (h.term i).obj.IsFinitePresentation
-  exact (isFinitePresentation X).prop_homology_of_prop_X_prev_X_next K n (ht _) (ht _) (ht _)
 
 /-- Local freeness of all boundaries is intrinsic to the cohomology. The reverse
 implication starts above the last nonzero term and descends through the cycles. -/
