@@ -1,0 +1,91 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Euler
+import QPainleve.AlgebraicGeometry.Blowup.Tower.ResidueDegree
+
+/-! # Incidence of a residual component with total exceptional divisors -/
+
+public section
+
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry LineBundleClass
+open AlgebraicGeometry.Scheme.IdealSheafData
+
+universe u
+
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag
+
+variable {X Y : Scheme.{u}} {n m : ℕ} {T : BlowupTower X n Y}
+    {σ : Fin (m + 1) ↪o Fin n} {E : Fin (m + 1) → Y.IdealSheafData}
+    (h : T.IsExceptionalFlag σ E) (k : Type u) [Field k]
+    [Y.Over (Spec (.of k))] [X.Over (Spec (.of k))]
+    [T.toBase.IsOver (Spec (.of k))] [IsProper (X ↘ Spec (.of k))]
+    (ht : IsRegularPointTower X T)
+
+local notation "D " l:arg => residualFactors E l
+local notation "δ " l:arg => (IsRegularPointTower.centreResidueDegree k ht (σ l) : ℤ)
+
+include h ht
+
+/-- Pairing with a total exceptional class only sees its own residual
+divisor and the preceding one, with opposite signs. -/
+theorem intersectionNumber_residual_exceptionalClass (i j : Fin (m + 1))
+    [hP : (D i).subscheme.IsProjectiveOver k] (hd : topologicalKrullDim (D i).subscheme ≤ 1) :
+    intersectionNumber k (D i).subschemeι (T.exceptionalClass (σ j)) =
+      (if i.val + 1 = j.val then δ j else 0) - (if i = j then δ j else 0) := by
+  have hc := isEffectiveCartier_residualFactors h.cartier h.mono
+  revert hP hd
+  induction i using Fin.lastCases with
+  | last =>
+    intro hP hd
+    have H := ht.intersectionNumber_of_exceptionalClass k (hc _)
+      (hd.trans_lt (by norm_num)) h.class_residual_last (0, Pi.single (σ j) 1)
+    rw [picardHom_apply_single, toMul_ofMul] at H
+    rw [H, ite_eq_right (by rw [Fin.val_last]; lia)]
+    simp only [Pi.single_apply, EmbeddingLike.apply_eq_iff_eq]
+    by_cases he : Fin.last m = j <;> simp [he]
+  | cast l =>
+    intro hP hd
+    have H := ht.intersectionNumber_of_exceptionalClass_div k (hc _)
+      (hd.trans_lt (by norm_num)) (σ.strictMono l.castSucc_lt_succ).ne
+      (h.class_residual_castSucc l) (0, Pi.single (σ j) 1)
+    rw [picardHom_apply_single, toMul_ofMul] at H
+    rw [H]
+    simp only [Pi.single_apply, EmbeddingLike.apply_eq_iff_eq]
+    have aux (a : Fin (m + 1)) :
+        δ a * (if a = j then 1 else 0) = (if a = j then δ j else 0) := by
+      by_cases he : a = j <;> simp [he]
+    rw [aux, aux]
+    simp only [Fin.ext_iff, Fin.val_castSucc, Fin.val_succ]
+
+/-- The selected total transform meets the previous residual component
+with degree equal to the residue degree of the new centre. -/
+theorem intersectionNumber_residual_succ (j : Fin m)
+    [(D j.castSucc).subscheme.IsProjectiveOver k]
+    (hd : topologicalKrullDim (D j.castSucc).subscheme ≤ 1) :
+    intersectionNumber k (D j.castSucc).subschemeι
+      (LineBundleClass.mk (h.cartier j.succ).toInvertibleSheaf)⁻¹ = δ j.succ := by
+  rw [h.class_eq, h.intersectionNumber_residual_exceptionalClass k ht _ _ hd,
+    Fin.val_castSucc, Fin.val_succ, ite_eq_left rfl, ite_eq_right j.castSucc_lt_succ.ne, sub_zero]
+
+/-- The residual divisors are distinguished by their degrees against
+the total classes, even before a description of their components. -/
+theorem injective_residualFactors
+    (hp : ∀ i, (D i).subscheme.IsProjectiveOver k)
+    (hd : ∀ i, topologicalKrullDim (D i).subscheme ≤ 1) :
+    Function.Injective (residualFactors E) := by
+  suffices ∀ i j, i < j → D i ≠ D j from
+    fun i j he ↦ le_antisymm (le_of_not_gt fun h ↦ this _ _ h he.symm)
+      (le_of_not_gt fun h ↦ this _ _ h he)
+  intro i j hij he
+  have H := h.intersectionNumber_residual_exceptionalClass k ht i i (hd i)
+  rw [he, h.intersectionNumber_residual_exceptionalClass k ht _ _ (hd j),
+    ite_eq_right (show j.val + 1 ≠ i.val by omega), ite_eq_right hij.ne',
+    ite_eq_right (show i.val + 1 ≠ i.val by lia), ite_eq_left rfl] at H
+  exact ht.centreResidueDegree_ne_zero k (σ i) (by simpa using H)
+
+end TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag
