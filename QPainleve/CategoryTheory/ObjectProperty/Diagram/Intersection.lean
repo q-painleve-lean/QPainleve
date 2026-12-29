@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 public import QPainleve.CategoryTheory.Subobject.Functor
+import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-!
 # Intersecting a diagram with a subobject at a terminal vertex
@@ -75,11 +76,9 @@ theorem vertexSubobject_le_pullback (S : Subobject X) {j k : J} (f : j ⟶ k) :
     have : Mono m.hom := P.ι.map_mono m
     rw [vertexSubobject_mk, vertexSubobject_mk]
     change Subobject.mk (m.hom.app j) ≤ (Subobject.pullback _).obj (Subobject.mk (m.hom.app k))
-    refine Subobject.le_pullback_of_comm _
-      ((Subobject.underlyingIso (m.hom.app j)).hom ≫ Y.obj.map f ≫
-        (Subobject.underlyingIso (m.hom.app k)).inv) ?_
-    rw [Category.assoc, Category.assoc, Subobject.underlyingIso_arrow, m.hom.naturality,
-      Subobject.underlyingIso_hom_comp_eq_mk_assoc]
+    rw [Subobject.pullback_obj_mk (IsPullback.of_hasPullback (m.hom.app k) (X.obj.map f))]
+    exact Subobject.mk_le_mk_of_comm
+      (pullback.lift (Y.obj.map f) (m.hom.app j) (m.hom.naturality f)) (pullback.lift_snd _ _ _)
 
 end Evaluation
 
@@ -92,9 +91,6 @@ variable [HasPullbacks P.FullSubcategory]
 
 private noncomputable abbrev toConstant : X ⟶ (P.lift (Functor.const J) hP).obj (X.obj.obj w) :=
   homMk (coconeOfDiagramTerminal hw X.obj).ι
-
-private instance : (P.lift (Functor.const J) hP).PreservesMonomorphisms where
-  preserves f := P.ι.mono_of_mono_map (NatTrans.mono_of_mono_app ((Functor.const J).map f))
 
 private theorem vertexSubobject_pullback_const {B : A}
     (f : X ⟶ (P.lift (Functor.const J) hP).obj B) (S : Subobject B) (j : J) :
