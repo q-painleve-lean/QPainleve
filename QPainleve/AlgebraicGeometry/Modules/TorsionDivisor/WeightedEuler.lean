@@ -64,14 +64,16 @@ theorem weightedEulerChar_eq_add_of_shortExact [IsProper (X ↘ Spec (.of k))]
     [S.X₁.IsQuasicoherent] [S.X₁.IsFiniteType] [S.X₂.IsQuasicoherent] [S.X₂.IsFiniteType]
     (hs : S.ShortExact)
     (h₂ : genericPoint X ∉ S.X₂.stalkSupport) :
-    letI := hs.isQuasicoherent_and_isFiniteType_X₃.1
-    letI := hs.isQuasicoherent_and_isFiniteType_X₃.2
+    letI := hs.epi_g
+    letI := hs.exact.isQuasicoherent_and_isFiniteType_X₃.1
+    letI := hs.exact.isQuasicoherent_and_isFiniteType_X₃.2
     weightedEulerChar k H d S.X₂ h₂ =
       weightedEulerChar k H d S.X₁ (fun hx ↦
         h₂ (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inl hx)) +
       weightedEulerChar k H d S.X₃ (fun hx ↦
         h₂ (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inr hx)) := by
-  obtain ⟨_, _⟩ := hs.isQuasicoherent_and_isFiniteType_X₃
+  have := hs.epi_g
+  obtain ⟨_, _⟩ := hs.exact.isQuasicoherent_and_isFiniteType_X₃
   have hfp (N : X.Modules) [N.IsQuasicoherent] [N.IsFiniteType] : N.IsFinitePresentation :=
     (SheafOfModules.isFinitePresentation X.ringCatSheaf).prop_of_iso
       kernelZeroIsoSource (isFinitePresentation_kernel (0 : N ⟶ N))

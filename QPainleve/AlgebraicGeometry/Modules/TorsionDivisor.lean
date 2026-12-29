@@ -130,15 +130,16 @@ theorem torsionDivisor_eq_add_of_shortExact {S : ShortComplex X.Modules}
     [S.X₁.IsQuasicoherent] [S.X₁.IsFiniteType] [S.X₂.IsQuasicoherent] [S.X₂.IsFiniteType]
     (hs : S.ShortExact)
     (h : genericPoint X ∉ S.X₂.stalkSupport) :
-    letI := hs.isQuasicoherent_and_isFiniteType_X₃.1
-    letI := hs.isQuasicoherent_and_isFiniteType_X₃.2
+    letI := hs.epi_g
+    letI := hs.exact.isQuasicoherent_and_isFiniteType_X₃.1
+    letI := hs.exact.isQuasicoherent_and_isFiniteType_X₃.2
     S.X₂.torsionDivisor h = S.X₁.torsionDivisor (fun hx ↦
       h (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inl hx)) +
       S.X₃.torsionDivisor (fun hx ↦
         h (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inr hx)) := by
-  obtain ⟨_, _⟩ := hs.isQuasicoherent_and_isFiniteType_X₃
-  have := hs.mono_f
   have := hs.epi_g
+  obtain ⟨_, _⟩ := hs.exact.isQuasicoherent_and_isFiniteType_X₃
+  have := hs.mono_f
   apply WeilDivisor.ext
   intro p
   have he := Module.length_eq_add_of_exact _ _ (S.f.stalkₗ_injective_of_mono (p : X))
