@@ -89,18 +89,21 @@ theorem sum_mul_multiplicity_eq_degree_add_mul [Fintype ι] [PerfectField k] (C 
   exact dotProduct_mapDomain_exceptional_eq_add_mul k hΦ hc b s c C δ χ hy a
 
 variable [IsAlgClosed k]
-    [Module.Finite K (LinearMap.ker (LinearMap.gluingDifference (fun r ↦ (A r).toTorus)))]
     (hk : ∀ r j, Module.Finite K (LinearMap.ker ((A r).edge j)))
 
 include hk in
 /-- A finite-dimensional torus leaves no component from the base surface
-in a boundary-orthogonal class with the given marked degrees. -/
+in a boundary-orthogonal class with the given marked degrees. Only the
+individual localization kernels need be finite-dimensional. -/
 theorem eq_markedExceptionalContribution_of_finite [Module.Finite K W]
+    [∀ r, Module.Finite K (LinearMap.ker (A r).toTorus)]
     (y : Pic Y) (hy : ∀ p, ⟪D p, y⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), y⟫ = -ind r j) :
     y = exc := by
   have hf (r) : (A r).FiniteEdges := by
-    have := LinearMap.isNoetherian_of_gluingDifference (fun i ↦ (A i).toTorus) r
+    have : Module.Finite K ((A r).vertex 0) :=
+      Module.Finite.of_exact (A r).toTorus.exact_subtype_rangeRestrict
+        (A r).toTorus.surjective_rangeRestrict
     have hv (j) : Module.Finite K ((A r).vertex j) :=
       LinearMap.finite_of_forall_finite_ker (V := fun j ↦ ↥((A r).vertex j)) (A r).edge (hk r) j
     exact (A r).finiteEdges_iff.mpr fun j ↦ ⟨hk r j, inferInstance⟩
@@ -110,7 +113,8 @@ theorem eq_markedExceptionalContribution_of_finite [Module.Finite K W]
     fun i hi ↦ (hi (σ.surjective i)).elim
   have hz : mapDomain r (degE y) = 0 :=
     (mapDomain_eq_multiplicity A r σ.toEmbedding hr (degE y) hzero he).trans
-      (funext ((forall_multiplicity_eq_zero_iff_finite A hf).mpr inferInstance))
+      (funext fun i ↦ ((A i).multiplicity_nonneg_and_eq_zero_iff_of_finite_ker (hf i)).2.mpr
+        (A i).surjective_toTorus_of_finite)
   have hs' : s = ρ ∘ r := by
     funext j
     obtain ⟨⟨a, l⟩, rfl⟩ := σ.surjective j
@@ -123,7 +127,8 @@ theorem eq_markedExceptionalContribution_of_finite [Module.Finite K W]
     (picardHom_eq_markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
       (fun r ↦ (A r).edge) (U) σ.toEmbedding (degE y) hzero he)
 
-variable (hf : ∀ r, (A r).FiniteEdges)
+variable [Module.Finite K (LinearMap.ker (LinearMap.gluingDifference (fun r ↦ (A r).toTorus)))]
+    (hf : ∀ r, (A r).FiniteEdges)
     {t : ∀ r, Fin (A r).length → K}
     (L : ∀ r, BoundaryChain (t r) (fun j ↦ ↥((A r).vertex j)))
     (hedge : ∀ r, (L r).forward = (A r).edge)
@@ -156,6 +161,9 @@ theorem subsingleton_and_class_sign_of_finite_of_index_nonpos
   have hj (r a b') (h : t r a = t r b') : J (σ ⟨r, a⟩) = J (σ ⟨r, b'⟩) := by
     dsimp only [J]
     rw [hs, hs, hlabel r a b' h]
+  have hker (r) : Module.Finite K (LinearMap.ker (A r).toTorus) := by
+    have := LinearMap.isNoetherian_ker_of_gluingDifference (fun i ↦ (A i).toTorus) r
+    infer_instance
   rw [eq_markedExceptionalContribution_of_finite k hΦ hc b s c A ρ σ hs hk y hy he]
   suffices ∀ [IsIntegral Y], Subsingleton W ∧ -exc ∈ (Y).effectiveClasses ∧
       (exc = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j)) from
