@@ -38,6 +38,19 @@ theorem finiteDimensional_ker_pi_mkQ_comap (hf : Injective f)
     (show (LinearMap.piMap fun i ↦ mapQ ((P i).comap f) (P i) f le_rfl) ∘ₗ
       (LinearMap.pi fun i ↦ mkQ ((P i).comap f)) = (LinearMap.pi fun i ↦ mkQ (P i)) ∘ₗ f from rfl)
 
+/-- If the induced intersection on the range of an injection is finite-dimensional,
+so is the intersection pulled back to its source. -/
+theorem finiteDimensional_ker_pi_mkQ_of_range (hf : Injective f)
+    [FiniteDimensional K (ker (LinearMap.pi fun i ↦
+      mkQ ((P i).comap (LinearMap.range f).subtype)))] :
+    FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ ((P i).comap f))) := by
+  let e := LinearEquiv.ofInjective f hf
+  let H (Q : ι → Submodule K L) := FiniteDimensional K (ker (LinearMap.pi fun i ↦ (Q i).mkQ))
+  change H (fun i ↦ (P i).comap f)
+  rw [show (fun i ↦ (P i).comap f) =
+    (fun i ↦ ((P i).comap (LinearMap.range f).subtype).comap e.toLinearMap) by rfl]
+  exact finiteDimensional_ker_pi_mkQ_comap _ e.injective
+
 /-- Pushing a family along a surjection preserves finiteness of the diagonal cokernel. -/
 theorem finiteDimensional_coker_pi_mkQ_map (hg : Surjective g)
     [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))] :

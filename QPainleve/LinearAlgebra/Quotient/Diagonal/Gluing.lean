@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.LinearMap.Gluing
+import TauCeti.Algebra.Exact.Coprod
 import TauCeti.LinearAlgebra.Exact
+import TauCeti.LinearAlgebra.Pi.Map
 
 /-!
 # Gluing and simultaneous quotients
@@ -32,32 +34,41 @@ variable {ι : Type z} {R : Type u} {W : Type v} [Ring R] [AddCommGroup W] [Modu
 local notation "D" => (LinearMap.pi fun i ↦ mkQ (LinearMap.range (p i)))
 local notation "G" => gluingDifference p
 
+local notation "Δ" => (LinearMap.const : W →ₗ[R] (ι → W))
+local notation "Q" => (LinearMap.piMap fun i ↦ mkQ (LinearMap.range (p i)))
+
+private theorem exact_neg_piMap_mkQ : Exact (-(piMap p)) (Q) := by
+  rw [LinearMap.exact_iff, range_neg, ker_piMap, range_piMap]
+  simp only [ker_mkQ]
+
 /-- A tuple represents zero in the simultaneous obstruction space exactly
 when it is the difference of a common value and local restrictions. -/
 theorem exact_gluingDifference_mkQ :
     Exact (G) ((range D).mkQ ∘ₗ piMap fun i ↦ (range (p i)).mkQ) := by
-  intro y
-  rw [comp_apply, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, mem_range]
-  constructor
-  · rintro ⟨w, hw⟩
-    have hl (i : ι) : w - y i ∈ range (p i) :=
-      (Submodule.Quotient.eq _).mp (congrFun hw i)
-    choose x hx using hl
-    exact ⟨(w, x), funext fun i ↦ by simp [hx]⟩
-  · rintro ⟨⟨w, x⟩, rfl⟩
-    refine ⟨w, funext fun i ↦ (Submodule.Quotient.eq _).mpr ?_⟩
-    simp
+  rw [LinearMap.exact_iff, ker_comp, ker_mkQ, gluingDifference_eq_coprod]
+  exact ((exact_neg_piMap_mkQ p).range_coprod_eq_comap
+    (f₂ := LinearMap.id) (i₃ := D) (i₂ := Δ) Function.surjective_id rfl).symm
 
 /-- Componentwise reduction modulo the local images identifies the
 obstructions to gluing with the cokernel of the quotient diagonal. -/
 def cokernelGluingDifferenceEquiv :
     ((ι → W) ⧸ range (G)) ≃ₗ[R] (∀ i, W ⧸ range (p i)) ⧸ range D :=
-  (exact_gluingDifference_mkQ p).linearEquivOfSurjective
-    ((range D).mkQ_surjective.comp (Surjective.piMap fun i ↦ (range (p i)).mkQ_surjective))
+  (Submodule.quotEquivOfEq _ _ (congrArg LinearMap.range (gluingDifference_eq_coprod p))).trans
+    ((exact_neg_piMap_mkQ p).cokerCoprodEquiv (f₂ := LinearMap.id) (i₃ := D)
+      Function.surjective_id (Surjective.piMap fun i ↦ (range (p i)).mkQ_surjective) rfl)
 
 @[simp] theorem cokernelGluingDifferenceEquiv_mk (y : ι → W) :
     cokernelGluingDifferenceEquiv p (Submodule.Quotient.mk y) =
-      Submodule.Quotient.mk (fun i ↦ (range (p i)).mkQ (y i)) := by rfl
+      Submodule.Quotient.mk (fun i ↦ Submodule.Quotient.mk (p := range (p i)) (y i)) := by
+  rw [cokernelGluingDifferenceEquiv, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk]
+  exact (exact_neg_piMap_mkQ p).cokerCoprodEquiv_mk (f₂ := LinearMap.id) (i₃ := D)
+    (i₂ := Δ) Function.surjective_id (Surjective.piMap fun i ↦ (range (p i)).mkQ_surjective) rfl y
+
+@[simp] theorem cokernelGluingDifferenceEquiv_symm_mk (y : ι → W) :
+    (cokernelGluingDifferenceEquiv p).symm
+      (Submodule.Quotient.mk (fun i ↦ Submodule.Quotient.mk (p := range (p i)) (y i))) =
+        Submodule.Quotient.mk y :=
+  (cokernelGluingDifferenceEquiv p).symm_apply_eq.mpr (cokernelGluingDifferenceEquiv_mk p y).symm
 
 local notation "π" => (domRestrict (fst R W _) (ker (G)))
 
@@ -99,18 +110,17 @@ theorem exact_gluingKerInclusion_gluingProjection :
 def kerGluingDifferenceEquiv (hp : ∀ i, Injective (p i)) :
     ker (G) ≃ₗ[R] ker D :=
   LinearEquiv.ofBijective (gluingProjection p) ⟨by
-    intro x y he
-    have hw : x.val.1 = y.val.1 := congrArg Subtype.val he
-    refine Subtype.ext (Prod.ext hw (funext fun i ↦ hp i ?_))
-    rw [← (mem_ker_gluingDifference p).mp x.property,
-      ← (mem_ker_gluingDifference p).mp y.property, hw], surjective_gluingProjection p⟩
+    apply (injective_iff_eq_zero_of_exact (exact_gluingKerInclusion_gluingProjection p)).2
+    have (i : ι) : Subsingleton (ker (p i)) :=
+      Submodule.subsingleton_iff_eq_bot.mpr (ker_eq_bot.mpr (hp i))
+    exact Subsingleton.elim _ _, surjective_gluingProjection p⟩
 
-@[simp] theorem coe_kerGluingDifferenceEquiv_apply (hp : ∀ i, Injective (p i)) (x : ker (G)) :
-    (kerGluingDifferenceEquiv p hp x).val = x.val.1 := by rfl
+@[simp] theorem kerGluingDifferenceEquiv_apply (hp : ∀ i, Injective (p i)) (x : ker (G)) :
+    kerGluingDifferenceEquiv p hp x = gluingProjection p x := by rfl
 
 @[simp] theorem fst_kerGluingDifferenceEquiv_symm_apply (hp : ∀ i, Injective (p i)) (w : ker D) :
     ((kerGluingDifferenceEquiv p hp).symm w).val.1 = w.val := by
-  rw [← coe_kerGluingDifferenceEquiv_apply p hp, LinearEquiv.apply_symm_apply]
+  rw [← coe_gluingProjection, ← kerGluingDifferenceEquiv_apply p hp, LinearEquiv.apply_symm_apply]
 
 @[simp] theorem apply_snd_kerGluingDifferenceEquiv_symm_apply
     (hp : ∀ i, Injective (p i)) (w : ker D) (i : ι) :

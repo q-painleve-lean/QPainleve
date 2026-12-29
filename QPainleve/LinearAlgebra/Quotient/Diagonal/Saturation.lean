@@ -66,7 +66,6 @@ variable {V : Type*} [AddCommGroup V] [Module K V]
     {f : V →ₗ[K] W} {p : ∀ i, M i →ₗ[K] V}
 
 local notation "L" => (fun i ↦ Submodule.comap f (P i))
-local notation "D" => (LinearMap.pi fun i ↦ mkQ ((L) i))
 local notation "I" => (LinearMap.pi fun i ↦
   mkQ (Submodule.comap (Submodule.subtype (LinearMap.range f)) (P i)))
 
@@ -80,14 +79,6 @@ variable (hf : Injective f)
 
 include hf h
 
-omit h in
-private theorem finite_ker_pi_mkQ_of_range : FiniteDimensional K (ker D) := by
-  let e := LinearEquiv.ofInjective f hf
-  let H (Q : ι → Submodule K V) := FiniteDimensional K (ker (LinearMap.pi fun i ↦ (Q i).mkQ))
-  change H (L)
-  rw [show (L) = (fun i ↦ ((P i).comap (LinearMap.range f).subtype).comap e.toLinearMap) by rfl]
-  exact finiteDimensional_ker_pi_mkQ_comap _ e.injective
-
 /-- Enlarging local images to the induced steps costs the product of the
 missing quotients. The local kernels contribute with the opposite sign. -/
 theorem diagonalIndex_range_add_finrank_ker
@@ -95,7 +86,7 @@ theorem diagonalIndex_range_add_finrank_ker
     diagonalIndex P (LinearMap.range f) + finrank K (∀ i, ker (p i)) =
       (gluingDifference p).index +
         finrank K (∀ i, ((P i).comap f).Subquotient (LinearMap.range (p i))) := by
-  have := finite_ker_pi_mkQ_of_range (P := P) hf
+  have := finiteDimensional_ker_pi_mkQ_of_range P hf
   have := (finite_cokernel_gluingDifference_iff p).mp inferInstance
   rw [diagonalIndex_range_of_injective P hf, Subquotient.index_pi_mkQ_eq_add_finrank h,
     index_gluingDifference_eq_add_finrank_ker, add_right_comm]
@@ -106,7 +97,7 @@ theorem index_gluingDifference_le_diagonalIndex_range (hp : ∀ i, Injective (p 
     (gluingDifference p).index ≤ diagonalIndex P (LinearMap.range f) ∧
       (diagonalIndex P (LinearMap.range f) = (gluingDifference p).index ↔
         (fun i ↦ LinearMap.range (p i)) = L) := by
-  have := finite_ker_pi_mkQ_of_range (P := P) hf
+  have := finiteDimensional_ker_pi_mkQ_of_range P hf
   have := (finite_cokernel_gluingDifference_iff p).mp inferInstance
   rw [index_gluingDifference_of_injective p hp, diagonalIndex_range_of_injective P hf]
   refine ⟨?_, Subquotient.index_pi_mkQ_eq_iff h⟩

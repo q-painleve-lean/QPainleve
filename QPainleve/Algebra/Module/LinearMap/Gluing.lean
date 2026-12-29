@@ -40,6 +40,13 @@ def gluingDifference : W × (∀ i, M i) →ₗ[R] (ι → W) :=
     gluingDifference p x i = x.1 - p i (x.2 i) := by
   rfl
 
+/-- The gluing difference as a coproduct with the negative of the local maps. -/
+theorem gluingDifference_eq_coprod : gluingDifference p = (Δ).coprod (-(piMap p)) := by
+  apply LinearMap.ext
+  intro x
+  funext i
+  exact sub_eq_add_neg _ _
+
 /-- A morphism of gluing data induces a commutative square of gluing differences. -/
 theorem gluingDifference_comp_prodMap
     {ι R W V : Type*} [Semiring R] [AddCommGroup W] [Module R W] [AddCommGroup V] [Module R V]
