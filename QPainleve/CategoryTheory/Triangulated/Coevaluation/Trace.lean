@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Criterion
-public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Reflexive
+public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Finite
+public import Mathlib.LinearAlgebra.PerfectPairing.Basic
 
 /-! # Trace comparison for coevaluation coefficients -/
 
@@ -34,15 +35,16 @@ of the trace pairing. -/
 theorem finite_hom_shift_of_coevaluation
     (h : Function.Surjective (algebraMap k (End E))) (j : J) :
     Module.Finite k (P ⟶ (X.obj j)⟦d - n⟧) :=
-  (Module.finite_dual_iff k).mp ((Module.Finite.equiv_iff
-    ((hX j).homShiftEquivDual n)).mp (finite_hom_of_coevaluation ho e hT n h j))
+  ((hX j).finite_hom_shift_iff_of_bijective_precomp n (s := 𝟙 P)
+    (by simp only [Category.id_comp]; exact Function.bijective_id)).mp
+      (finite_hom_of_coevaluation ho e hT n h j)
 
 /-- Express each coefficient in terms of morphisms from the trace source
 in the complementary degree. -/
 def diagramCoefficientTraceEquiv (j : J) :
     (P ⟶ (X.obj j)⟦d - n⟧) ≃ₗ[k] (E ⟶ (T.obj j).obj₃⟦-n⟧) :=
   have := finite_hom_shift_of_coevaluation ho e hT hX n hEnd.surjective j
-  ((hX j).covariantHomShiftEquivDual n).trans (diagramCoefficientDualEquiv ho hEnd e hT n j).symm
+  ((hX j).homShiftEquivDual n).flip.trans (diagramCoefficientDualEquiv ho hEnd e hT n j).symm
 
 /-- Characterization of the comparison by the trace. -/
 theorem diagramCoefficientDualEquiv_apply_traceEquiv (j : J) (a : P ⟶ (X.obj j)⟦d - n⟧)
@@ -51,8 +53,8 @@ theorem diagramCoefficientDualEquiv_apply_traceEquiv (j : J) (a : P ⟶ (X.obj j
       (diagramCoefficientTraceEquiv ho hEnd e hT hX n j a) b =
       τ (a ≫ b⟦d - n⟧' ≫ (shiftFunctorAdd' C n (d - n) d (by lia)).inv.app E) := by
   have := finite_hom_shift_of_coevaluation ho e hT hX n hEnd.surjective j
-  rw [diagramCoefficientTraceEquiv, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
-  exact (hX j).covariantHomShiftEquivDual_apply n a b
+  rw [diagramCoefficientTraceEquiv, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply,
+    LinearEquiv.flip_apply, (hX j).homShiftEquivDual_apply]
 
 theorem trace_apply_diagramCoefficientTraceEquiv_symm (j : J) (a : E ⟶ (T.obj j).obj₃⟦-n⟧)
     (b : X.obj j ⟶ E⟦n⟧) :
