@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Inclusion
+public import TauCeti.AlgebraicGeometry.LineBundle.Power
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.CanonicalSection
 
 /-!
@@ -28,6 +29,61 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 universe u
 
 variable {X : Scheme.{u}} {I : X.IdealSheafData}
+
+/-- Evaluation of the dual of an invertible ideal on that ideal. -/
+def IsEffectiveCartier.dualTensorIdealIso (hI : I.IsEffectiveCartier) :
+    hI.toInvertibleSheaf.dual.obj ⊗ I.sheaf ≅ 𝟙_ X.Modules :=
+  let L := hI.toInvertibleSheaf
+  (L.dual.obj ◁ᵢ eqToIso hI.toInvertibleSheaf_obj.symm) ≪≫
+    β_ L.dual.obj L.obj ≪≫ L.evaluationDualIso
+
+/-- The forward map evaluates the dual after identifying the Cartier ideal. -/
+theorem IsEffectiveCartier.dualTensorIdealIso_hom (hI : I.IsEffectiveCartier) :
+    hI.dualTensorIdealIso.hom =
+      (hI.toInvertibleSheaf.dual.obj ◁ eqToHom hI.toInvertibleSheaf_obj.symm) ≫
+        (β_ _ _).hom ≫ hI.toInvertibleSheaf.evaluationDualIso.hom := by rfl
+
+/-- The inverse map identifies the ideal after inverse evaluation and braiding. -/
+theorem IsEffectiveCartier.dualTensorIdealIso_inv (hI : I.IsEffectiveCartier) :
+    hI.dualTensorIdealIso.inv =
+      (hI.toInvertibleSheaf.evaluationDualIso.inv ≫ (β_ _ _).inv) ≫
+        (hI.toInvertibleSheaf.dual.obj ◁ eqToHom hI.toInvertibleSheaf_obj) := by rfl
+
+/-- Cancel the Cartier ideal against its dual in the twist `W(D)(-D)`. -/
+def IsEffectiveCartier.tensorDualCancelIso (hI : I.IsEffectiveCartier) (W : InvertibleSheaf X) :
+    (W.tensorProduct hI.toInvertibleSheaf.dual).obj ⊗ I.sheaf ≅ W.obj :=
+  let L := hI.toInvertibleSheaf
+  (tensorRight I.sheaf).mapIso (InvertibleSheaf.tensorProductObjIso W L.dual) ≪≫
+    α_ W.obj L.dual.obj I.sheaf ≪≫ (W.obj ◁ᵢ hI.dualTensorIdealIso) ≪≫ ρ_ W.obj
+
+/-- Tensoring `𝒪_X(D)^{⊗(n + 1)}` with the Cartier ideal `𝒪_X(-D)` cancels one copy of
+`𝒪_X(D)`. -/
+def IsEffectiveCartier.tensorPowSuccIdealIso (hI : I.IsEffectiveCartier) (n : ℕ) :
+    (TauCeti.tensorPow hI.toInvertibleSheaf.dual (n + 1)).obj ⊗ I.sheaf ≅
+      (TauCeti.tensorPow hI.toInvertibleSheaf.dual n).obj :=
+  let D := hI.toInvertibleSheaf.dual
+  let C := TauCeti.tensorPow D n
+  let e : (TauCeti.tensorPow D (n + 1)).obj ≅ (C.tensorProduct D).obj :=
+    eqToIso (InvertibleSheaf.tensorPow_obj D (n + 1)) ≪≫
+      (TauCeti.tensorPowSuccIso D.obj n).symm ≪≫
+      (tensorRight D.obj).mapIso (eqToIso (InvertibleSheaf.tensorPow_obj D n).symm) ≪≫
+      (C.tensorProductObjIso D).symm
+  (tensorRight I.sheaf).mapIso e ≪≫ hI.tensorDualCancelIso C
+
+/-- Tensoring `L((n + 1)D)` with the Cartier ideal gives `L(nD)`. -/
+def IsEffectiveCartier.tensorProductTensorPowSuccIdealIso (hI : I.IsEffectiveCartier)
+    (L : InvertibleSheaf X) (n : ℕ) :
+    (L.tensorProduct (TauCeti.tensorPow hI.toInvertibleSheaf.dual (n + 1))).obj ⊗ I.sheaf ≅
+      (L.tensorProduct (TauCeti.tensorPow hI.toInvertibleSheaf.dual n)).obj :=
+  (tensorRight I.sheaf).mapIso (L.tensorProductObjIso _) ≪≫
+    α_ L.obj (TauCeti.tensorPow hI.toInvertibleSheaf.dual (n + 1)).obj I.sheaf ≪≫
+    (tensorLeft L.obj).mapIso (hI.tensorPowSuccIdealIso n) ≪≫
+    (L.tensorProductObjIso _).symm
+
+private def IsEffectiveCartier.tensorRightFullyFaithful (hI : I.IsEffectiveCartier) :
+    (tensorRight I.sheaf).FullyFaithful := by
+  rw [← hI.toInvertibleSheaf_obj, ← InvertibleSheaf.tensorRightDualEquivalence_inverse]
+  exact hI.toInvertibleSheaf.tensorRightDualEquivalence.fullyFaithfulInverse
 
 open CategoryTheory.MonoidalClosed
 
@@ -54,17 +110,6 @@ theorem IsEffectiveCartier.dual_toInvertibleSheaf_obj (hI : I.IsEffectiveCartier
   rw [InvertibleSheaf.dual_obj, hI.toInvertibleSheaf_obj]
   rfl
 
-/-- Evaluation identifies the positive twist tensored with the Cartier ideal
-with the structure sheaf. -/
-def IsEffectiveCartier.dualTensorIdealIso (hI : I.IsEffectiveCartier) :
-    hI.toInvertibleSheaf.dual.obj ⊗ I.sheaf ≅ 𝟙_ X.Modules :=
-  let _ : TauCeti.SheafOfModules.IsInvertible (R := X.ringCatSheaf) I.sheaf :=
-    hI.isInvertible_sheaf
-  have : IsIso ((ihom.ev (C := X.Modules) I.sheaf).app (𝟙_ X.Modules)) :=
-    SheafOfModules.isIso_evaluation_dual_of_isInvertible (R := X.sheaf) I.sheaf
-  (tensorRight I.sheaf).mapIso (eqToIso hI.dual_toInvertibleSheaf_obj) ≪≫
-    β_ (dualIdeal I) I.sheaf ≪≫ asIso ((ihom.ev (C := X.Modules) I.sheaf).app (𝟙_ X.Modules))
-
 /-- The map to the positive twist is tensoring with the canonical Cartier section.
 It need not be injective for an arbitrary module. -/
 def IsEffectiveCartier.toPositiveTwist (hI : I.IsEffectiveCartier) (M : X.Modules) :
@@ -82,10 +127,15 @@ theorem IsEffectiveCartier.toPositiveTwist_eq_tensorWithSection
   rw [toPositiveTwist_eq_tensorWithSection, toPositiveTwist_eq_tensorWithSection,
     Modules.tensorWithSection_comp_whiskerRight]
 
-private def IsEffectiveCartier.tensorRightFullyFaithful (hI : I.IsEffectiveCartier) :
-    (tensorRight I.sheaf).FullyFaithful := by
-  rw [← hI.toInvertibleSheaf_obj, ← InvertibleSheaf.tensorRightDualEquivalence_inverse]
-  exact hI.toInvertibleSheaf.tensorRightDualEquivalence.fullyFaithfulInverse
+private theorem evaluation_dual_transport (L : InvertibleSheaf X) (J : X.Modules)
+    (e : L.obj = J) (d : L.dual.obj = (ihom J).obj (𝟙_ X.Modules)) :
+    L.dual.obj ◁ eqToHom e.symm ≫ (β_ _ _).hom ≫ L.evaluationDualIso.hom =
+      eqToHom d ▷ J ≫ (β_ _ _).hom ≫ (ihom.ev J).app (𝟙_ X.Modules) := by
+  subst J
+  rw [InvertibleSheaf.evaluationDualIso_hom, InvertibleSheaf.evaluationDualIsoSheaf_hom,
+    eqToIso.hom, eqToHom_refl, whiskerLeft_id, Category.id_comp,
+    BraidedCategory.braiding_naturality_left_assoc, whiskerLeft_eqToHom]
+  rfl
 
 private theorem IsEffectiveCartier.section_whiskerRight (hI : I.IsEffectiveCartier) :
     let s := (dualIdeal I).unitHomEquivTop.symm I.dualSheafSection
@@ -94,8 +144,8 @@ private theorem IsEffectiveCartier.section_whiskerRight (hI : I.IsEffectiveCarti
   dsimp only
   have he := I.tensorWithSection_dualSheafSection_comp_evaluation
   erw [Modules.tensorWithSection_def, Category.assoc] at he
-  dsimp only [dualTensorIdealIso, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom,
-    asIso_hom, tensorRight]
+  rw [dualTensorIdealIso_hom, evaluation_dual_transport _ _ hI.toInvertibleSheaf_obj
+    hI.dual_toInvertibleSheaf_obj]
   erw [← comp_whiskerRight_assoc, Category.assoc, eqToHom_trans, eqToHom_refl,
     Category.comp_id, BraidedCategory.braiding_naturality_left_assoc,
     braiding_tensorUnit_left_assoc, he, tensorSheafι_eq_whiskerLeft_sheafιUnit,
@@ -169,36 +219,6 @@ theorem IsEffectiveCartier.shortExact_toPositiveTwist
   refine ShortComplex.isoMk (hI.positiveTwistIdealIso M) (ρ_ N) (Iso.refl _) ?_ ?_
   · exact (hI.positiveTwistIdealIso_hom_comp_toPositiveTwist M).trans (I.tensorSheafι_def N)
   · exact (Iso.hom_inv_id_assoc (ρ_ N) _).trans (Category.comp_id _).symm
-
-/-- Cancel the Cartier ideal against its dual in the twist `W(D)(-D)`. -/
-def IsEffectiveCartier.tensorDualCancelIso (hI : I.IsEffectiveCartier) (W : InvertibleSheaf X) :
-    (W.tensorProduct hI.toInvertibleSheaf.dual).obj ⊗ I.sheaf ≅ W.obj :=
-  (tensorRight I.sheaf).mapIso (W.tensorProductObjIso hI.toInvertibleSheaf.dual) ≪≫
-    hI.positiveTwistIdealIso W.obj
-
-/-- Tensoring `𝒪_X(D)^{⊗(n + 1)}` with the Cartier ideal `𝒪_X(-D)` cancels one copy of
-`𝒪_X(D)`. -/
-def IsEffectiveCartier.tensorPowSuccIdealIso (hI : I.IsEffectiveCartier) (n : ℕ) :
-    (TauCeti.tensorPow hI.toInvertibleSheaf.dual (n + 1)).obj ⊗ I.sheaf ≅
-      (TauCeti.tensorPow hI.toInvertibleSheaf.dual n).obj :=
-  let D := hI.toInvertibleSheaf.dual
-  let C := TauCeti.tensorPow D n
-  let e : (TauCeti.tensorPow D (n + 1)).obj ≅ (C.tensorProduct D).obj :=
-    eqToIso (InvertibleSheaf.tensorPow_obj D (n + 1)) ≪≫
-      (TauCeti.tensorPowSuccIso D.obj n).symm ≪≫
-      (tensorRight D.obj).mapIso (eqToIso (InvertibleSheaf.tensorPow_obj D n).symm) ≪≫
-      (C.tensorProductObjIso D).symm
-  (tensorRight I.sheaf).mapIso e ≪≫ hI.tensorDualCancelIso C
-
-/-- Tensoring `L((n + 1)D)` with the Cartier ideal gives `L(nD)`. -/
-def IsEffectiveCartier.tensorProductTensorPowSuccIdealIso (hI : I.IsEffectiveCartier)
-    (L : InvertibleSheaf X) (n : ℕ) :
-    (L.tensorProduct (TauCeti.tensorPow hI.toInvertibleSheaf.dual (n + 1))).obj ⊗ I.sheaf ≅
-      (L.tensorProduct (TauCeti.tensorPow hI.toInvertibleSheaf.dual n)).obj :=
-  (tensorRight I.sheaf).mapIso (L.tensorProductObjIso _) ≪≫
-    α_ L.obj (TauCeti.tensorPow hI.toInvertibleSheaf.dual (n + 1)).obj I.sheaf ≪≫
-    (tensorLeft L.obj).mapIso (hI.tensorPowSuccIdealIso n) ≪≫
-    (L.tensorProductObjIso _).symm
 
 /-- A map `M(-D) ⟶ W`, or equivalently a section of its `W`-valued dual, twisted
 by the inverse Cartier ideal to give a map `M ⟶ W(D)`. -/
