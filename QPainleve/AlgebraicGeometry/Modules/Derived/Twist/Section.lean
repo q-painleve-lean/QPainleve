@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Isomorphism
+public import QPainleve.AlgebraicGeometry.Modules.Tensor.Sections
 public import TauCeti.AlgebraicGeometry.LineBundle.NonvanishingLocus
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Basic
 
@@ -23,18 +24,6 @@ universe u v w
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}}
-
-/-- Tensoring by a global section is natural in the module being twisted. -/
-def tensorWithSectionNatTrans {L : X.Modules} (s : Γ(L, ⊤)) : 𝟭 X.Modules ⟶ tensorRight L where
-  app M := M.tensorWithSection s
-  naturality M N f := by
-    change f ≫ N.tensorWithSection s = M.tensorWithSection s ≫ f ▷ L
-    rw [tensorWithSection_def, tensorWithSection_def, rightUnitor_inv_naturality_assoc,
-      Category.assoc]
-    exact congrArg ((ρ_ M).inv ≫ ·) (whisker_exchange f (L.unitHomEquivTop.symm s)).symm
-
-@[simp] theorem tensorWithSectionNatTrans_app {L : X.Modules} (s : Γ(L, ⊤)) (M : X.Modules) :
-    (tensorWithSectionNatTrans s).app M = M.tensorWithSection s := by rfl
 
 variable [HasDerivedCategory.{v} X.Modules] (L : InvertibleSheaf X)
 
@@ -61,7 +50,8 @@ theorem isIso_derivedTensorWithSection_app_iff :
     IsIso ((derivedTensorWithSection L s).app K) ↔
       ∀ n : ℤ, IsIso (((homologyFunctor X.Modules n).obj K).tensorWithSection s) := by
   rw [derivedTensorWithSection_app, isIso_comp_left_iff]
-  exact NatTrans.isIso_mapDerivedCategory_app_iff (tensorWithSectionNatTrans s) K
+  simpa only [tensorWithSectionNatTrans_app] using
+    NatTrans.isIso_mapDerivedCategory_app_iff (tensorWithSectionNatTrans s) K
 
 /-- A line bundle twist preserves quasi-coherence of cohomology in every degree. -/
 theorem _root_.TauCeti.AlgebraicGeometry.Coherent.DQCoh.derivedTensorRight
@@ -80,7 +70,7 @@ theorem isIso_derivedRestrict_map_derivedTensorWithSection_app
     IsIso (U.ι.derivedRestrict.map ((derivedTensorWithSection L s).app K)) := by
   rw [derivedTensorWithSection_app, CategoryTheory.Functor.map_comp,
     isIso_comp_left_iff]
-  refine (NatTrans.isIso_map_mapDerivedCategory_app_iff (restrictFunctor U.ι) _ K).mpr ?_
+  refine (NatTrans.isIso_map_mapDerivedCategory_app_iff _ (restrictFunctor U.ι) K).mpr ?_
   intro n
   rw [tensorWithSectionNatTrans_app]
   exact isIso_restrictFunctor_map_of_isIso_app _ U fun V hV ↦

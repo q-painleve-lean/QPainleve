@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Section
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.JointDetection
 import QPainleve.AlgebraicGeometry.Modules.Restriction.DerivedUnit
-import QPainleve.AlgebraicGeometry.Modules.Restriction.Section
 
 /-! # Detecting derived objects by two direct images
 
@@ -26,7 +25,7 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Derived
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
 open TauCeti.AlgebraicGeometry.Coherent
 
-universe u v v' w
+universe u v v'
 
 open TauCeti.AlgebraicGeometry
 
@@ -39,19 +38,6 @@ variable (L : InvertibleSheaf X) (s : Γ(L.obj, ⊤))
 
 local notation "U" => (L.obj.nonvanishingLocus s)
 local notation "T" => (derivedTensorRight L)
-
-/-- Invertibility of a line bundle section on a quasi-coherent complex identifies
-it with the derived direct image of its restriction to the nonvanishing locus. -/
-theorem _root_.AlgebraicGeometry.Scheme.Modules.isIso_unit_app_of_isIso_derivedTensorWithSection
-    [HasDerivedCategory.{w} (U).toScheme.Modules]
-    {K : DerivedCategory X.Modules} (hK : DQCoh X K)
-    (hs : IsIso ((derivedTensorWithSection L s).app K)) :
-    IsIso ((U).ι.derivedRestrictAdjunction.unit.app K) := by
-  refine ((U).ι.isIso_derivedRestrictAdjunction_unit_app_iff
-    (DQCoh.restrict _ hK)).mpr fun n ↦ ?_
-  have := DQCoh.mem_iff.mp hK n
-  have := (isIso_derivedTensorWithSection_app_iff L s K).mp hs n
-  exact isIso_restrictAdjunction_unit_app_of_isIso_tensorWithSection _ s
 
 /-- If the complement of the nonvanishing locus is contained in a relatively
 affine open, the direct image detects invertibility of the section action. -/

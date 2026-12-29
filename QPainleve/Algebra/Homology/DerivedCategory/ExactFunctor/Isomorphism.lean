@@ -36,7 +36,8 @@ transformation can still be checked on the homology objects. -/
 theorem NatTrans.isIso_map_mapDerivedCategory_app_iff
     {F G : C ⥤ D} [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
     [G.Additive] [PreservesFiniteLimits G] [PreservesFiniteColimits G]
-    (τ : F ⟶ G) (K : DerivedCategory C) :
+    (τ : F ⟶ G) (H : D ⥤ E) [H.Additive] [PreservesFiniteLimits H] [PreservesFiniteColimits H]
+    (K : DerivedCategory C) :
     IsIso (H.mapDerivedCategory.map ((NatTrans.mapDerivedCategory τ).app K)) ↔
       ∀ n : ℤ, IsIso (H.map (τ.app ((homologyFunctor C n).obj K))) := by
   rw [H.isIso_mapDerivedCategory_map_iff]

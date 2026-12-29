@@ -38,12 +38,11 @@ theorem isIso_map_basicOpen_of_bijective_smul {U : X.Opens} (hU : IsAffineOpen U
   have := hr.isLocalizedModule_id_powers
   have := M.isLocalizedModule_basicOpenRestrict hU r
   apply (ConcreteCategory.isIso_iff_bijective _).mpr
-  let i := (LinearMap.id : Γ(M, U) →ₗ[Γ(X, U)] Γ(M, U))
-  convert (IsLocalizedModule.linearEquiv (Submonoid.powers r) i (M.basicOpenRestrict r)).bijective
-    using 1
+  convert (IsLocalizedModule.bijective_iff_forall_isUnit (Submonoid.powers r)
+    (M.basicOpenRestrict r)).mpr
+      (IsLocalizedModule.map_units (LinearMap.id : Γ(M, U) →ₗ[Γ(X, U)] Γ(M, U))) using 1
   funext x
-  rw [← basicOpenRestrict_apply]
-  exact (IsLocalizedModule.linearEquiv_apply (Submonoid.powers r) i (M.basicOpenRestrict r) x).symm
+  rw [basicOpenRestrict_apply]
 
 /-- If tensoring a quasi-coherent module with a line bundle section is invertible, then
 the module is the direct image of its restriction to the nonvanishing locus. -/

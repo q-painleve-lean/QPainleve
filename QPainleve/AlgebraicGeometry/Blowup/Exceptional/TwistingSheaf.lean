@@ -17,7 +17,9 @@ open CategoryTheory AlgebraicGeometry TauCeti.AlgebraicGeometry reesAlgebra
 
 universe u
 
-namespace AlgebraicGeometry.Proj
+namespace Ideal
+
+open AlgebraicGeometry.Proj
 
 variable {R : Type u} [CommRing R] (I : Ideal R)
 
@@ -42,7 +44,7 @@ theorem exists_sections_affine_cover_twistingSheaf_reesAlgebra
   exact ⟨s ⟨a, Ideal.subset_span (by simp)⟩, s ⟨b, Ideal.subset_span (by simp)⟩, ha _, ha _,
     sup_nonvanishingLocus_toTwistingSheaf_monomialDegreeOne_span_pair a b⟩
 
-end AlgebraicGeometry.Proj
+end Ideal
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 

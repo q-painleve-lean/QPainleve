@@ -46,6 +46,6 @@ theorem isZero_derivedRestrict_preimage_blowupToBase_of_span_pair
     ?_ hU ?_ hK h₀ h₁
   · rw [IsEffectiveCartier.toInvertibleSheaf_obj]
     exact I.restrictExceptionalIdealIsoTwistingSheaf hU
-  · exact Proj.exists_sections_affine_cover_twistingSheaf_reesAlgebra J hab
+  · exact J.exists_sections_affine_cover_twistingSheaf_reesAlgebra hab
 
 end AlgebraicGeometry.Scheme.IdealSheafData
