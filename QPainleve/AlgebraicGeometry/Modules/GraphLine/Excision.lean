@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Affine
 import QPainleve.AlgebraicGeometry.Modules.Restriction.Unit
 import QPainleve.AlgebraicGeometry.Modules.Pushforward.ClosedImmersion
-import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Pushforward
 
 /-! # Recognition of graph lines on a relatively affine open -/
 

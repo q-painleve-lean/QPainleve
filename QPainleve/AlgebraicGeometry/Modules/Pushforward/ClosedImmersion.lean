@@ -34,10 +34,8 @@ theorem isClosedImmersion_comp_ι_of_isZero_restrict_pushforward_of_stalkSupport
   obtain ⟨C, hC, e⟩ := V.ι.isOpenEmbedding.isInducing.image_eq_isClosed_inter_range
     i.isClosedEmbedding.isClosed_range
   have hv : (U : Set X)ᶜ ⊆ Set.range V.ι := by
-    rw [V.range_ι]
-    intro x hx
-    have hx' : x ∈ U ⊔ V := hUV.symm ▸ TopologicalSpace.Opens.mem_top x
-    exact Or.resolve_left hx' hx
+    rw [V.range_ι, Set.compl_subset_iff_union, ← TopologicalSpace.Opens.coe_sup, hUV,
+      TopologicalSpace.Opens.coe_top]
   refine IsClosedImmersion.of_isPreimmersion _ ?_
   rw [show ⇑(i ≫ V.ι) = V.ι ∘ i from rfl, Set.range_comp, e] at hr ⊢
   rw [show C ∩ Set.range V.ι = C ∩ (U : Set X)ᶜ from

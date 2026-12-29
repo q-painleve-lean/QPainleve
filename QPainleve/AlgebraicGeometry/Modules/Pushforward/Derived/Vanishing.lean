@@ -53,9 +53,7 @@ theorem isZero_homology_totalDirectImage_iff
       IsZero ((homologyFunctor X.Modules n).obj K) := by
   let V (i : Y.affineOpens) := i.val
   let U (i : Y.affineOpens) := f ⁻¹ᵁ V i
-  have hU : iSup U = ⊤ := by
-    rw [show U = fun i ↦ f ⁻¹ᵁ V i from rfl, ← Scheme.Hom.preimage_iSup,
-      show iSup V = ⊤ from iSup_affineOpens_eq_top Y, Scheme.Hom.preimage_top]
+  have hU : iSup U = ⊤ := f.iSup_preimage_eq_top (iSup_affineOpens_eq_top Y)
   let := fun i ↦ HasDerivedCategory.standard (V i).toScheme.Modules
   let := fun i ↦ HasDerivedCategory.standard (U i).toScheme.Modules
   rw [Scheme.Modules.isZero_homology_iff_of_iSup_eq_top V (iSup_affineOpens_eq_top Y),
