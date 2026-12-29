@@ -49,8 +49,8 @@ local notation "P" => E.filtered w d e
 /-- Each step after base change is the image of the pullback of that step. -/
 @[simp] theorem baseChange_step (f : X ⟶ Y) (M : F Y) (i : I) (n : ℤ) :
     ((E.baseChange w d e f).obj M).obj.step i n = pulled (S.map f) (M.obj.step i n) := by
-  exact Filtered.baseChange_step (S.map f) (algebraAtMap A f).hom (E.transition f)
-    (E.transition_map f) (E.map_q f) (E.map_section f) M i n
+  exact (A.labelledMap_obj_step f.op.toLoc M.obj i n).trans
+    (pulled_eq_imageSubobject (S.map f) (M.obj.step i n)).symm
 
 /-- The identity comparison is induced by the comparison on sheaves. -/
 @[simp] theorem filtered_mapId_hom (M : F X) :
