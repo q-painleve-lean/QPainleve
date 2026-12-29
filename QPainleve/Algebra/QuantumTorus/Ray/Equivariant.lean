@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Operators
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
+import TauCeti.Algebra.Module.Submodule.Map
 import TauCeti.Algebra.Module.Submodule.Pointwise
 import TauCeti.Algebra.Group.Action.Pow
 
@@ -87,13 +88,8 @@ theorem exists_ray_shift_on_submodule
     ∃ T : S ≃ₗ[R] S, ∀ i n, ((F i n).comap S.subtype).map T.toLinearMap =
       (F i (n + m (v i))).comap S.subtype := by
   obtain ⟨e, ht, hS⟩ := exists_ray_shift heq m
-  let T := e.ofSubmodules S S (hS S hs)
-  refine ⟨T, fun i n ↦ ?_⟩
-  apply comap_injective_of_surjective (f := T.toLinearMap) T.surjective
-  rw [comap_map_eq_of_injective T.injective]
-  rw [← ht]
-  change _ = ((F i n).map e.toLinearMap |>.comap e.toLinearMap).comap S.subtype
-  rw [comap_map_eq_of_injective e.injective]
+  exact ⟨e.ofSubmodules S S (hS S hs), fun i n ↦
+    e.map_comap_subtype_ofSubmodules (hS S hs) (ht i n)⟩
 
 end
 

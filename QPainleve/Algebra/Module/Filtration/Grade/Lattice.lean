@@ -16,18 +16,23 @@ namespace Submodule
 
 open Module
 
-variable {ι N R M : Type*} [AddCommGroup N] [Ring R]
-    [AddCommGroup M] [Module R M] {v : ι → N} {F : ι → ℤ → Submodule R M}
-    (ht : ∀ m : Dual ℤ N, ∃ T : M ≃ₗ[R] M, ∀ i n, (F i n).map T.toLinearMap = F i (n + m (v i)))
+/-- Transport a grade using only the two adjacent steps, without a global shift. -/
+theorem nonempty_gradeEquiv_of_map {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+    {F : ℤ → Submodule R M} {a b : ℤ} (T : M ≃ₗ[R] M)
+    (h₀ : (F a).map T.toLinearMap = F b)
+    (h₁ : (F (a + 1)).map T.toLinearMap = F (b + 1)) :
+    Nonempty ((F a).Subquotient (F (a + 1)) ≃ₗ[R] (F b).Subquotient (F (b + 1))) :=
+  ⟨Subquotient.congr T h₀ h₁⟩
 
-include ht in
 /-- In a primitive direction all grades are isomorphic to the initial one. -/
-theorem nonempty_gradeEquiv_of_lattice_shifts (i : ι) (h : ∃ d : Dual ℤ N, d (v i) = 1)
-    (n : ℤ) :
-    Nonempty ((F i 0).Subquotient (F i 1) ≃ₗ[R] (F i n).Subquotient (F i (n + 1))) := by
+theorem nonempty_gradeEquiv_of_lattice_shifts {N R M : Type*} [AddCommGroup N] [Ring R]
+    [AddCommGroup M] [Module R M] {v : N} {F : ℤ → Submodule R M}
+    (ht : ∀ m : Dual ℤ N, ∃ T : M ≃ₗ[R] M, ∀ n, (F n).map T.toLinearMap = F (n + m v))
+    (h : ∃ d : Dual ℤ N, d v = 1) (n : ℤ) :
+    Nonempty ((F 0).Subquotient (F 1) ≃ₗ[R] (F n).Subquotient (F (n + 1))) := by
   obtain ⟨d, hd⟩ := h
   obtain ⟨T, hT⟩ := ht (n • d)
-  exact ⟨Subquotient.congr T (by simpa [hd] using hT i 0)
-    (by simpa [hd, add_comm] using hT i 1)⟩
+  exact nonempty_gradeEquiv_of_map (F := F) (a := 0) (b := n) T
+    (by simpa [hd] using hT 0) (by simpa [hd, add_comm] using hT 1)
 
 end Submodule

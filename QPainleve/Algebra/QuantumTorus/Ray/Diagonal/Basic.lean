@@ -44,7 +44,7 @@ theorem isNoetherian_ker_filtrationDiagonal_of_rayEquivariant [Finite ι]
     IsNoetherian R (LinearMap.ker (filtrationDiagonal F c)) := by
   rw [ker_filtrationDiagonal]
   exact isNoetherian_intersectionStep_of_lattice_shifts ha
-    (fun m ↦ (exists_ray_shift heq m).imp fun _ h ↦ h.1) hf hprim hb c
+    (fun i m ↦ (exists_ray_shift heq m).imp fun _ h ↦ h.1 i) hf hprim hb c
 
 include heq ha he hf hinj hprim
 

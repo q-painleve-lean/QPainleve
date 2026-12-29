@@ -49,8 +49,8 @@ theorem diagonalIndex_of_rayEquivariant [Fintype ι] (c : ι → ℤ) :
   obtain ⟨hk, hq⟩ := finite_defects_comap_of_rayEquivariant
     heq hs ha he (fun _ ↦ inferInstance) hinj hprim (b := b) inferInstance b
   rw [ker_filtrationDiagonal] at hk
-  have hg (i) (n) := nonempty_gradeEquiv_of_lattice_shifts (F := G)
-    (exists_ray_shift_on_submodule heq hs) i (hprim i) n
+  have hg (i) (n) := nonempty_gradeEquiv_of_lattice_shifts (F := G i)
+    (fun m ↦ (exists_ray_shift_on_submodule heq hs m).imp fun _ h ↦ h i) (hprim i) n
   rw [diagonalIndex_def, diagonalIndex_def, ← filtrationDiagonal_def G, ← filtrationDiagonal_def G]
   refine index_filtrationDiagonal_weighted (F := G)
     (fun i _ _ h ↦ comap_mono (ha i h)) ?_ ?_ hk hq c

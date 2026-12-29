@@ -37,6 +37,29 @@ variable {ι K M : Type*} [Ring K] [AddCommGroup M] [Module K M]
     (ha : ∀ i, Antitone (F i))
 
 include ha in
+/-- Moving a Noetherian intersection to another cut needs Noetherian grades
+only where the new cut relaxes the old bound. -/
+theorem isNoetherian_intersectionStep_of_grades [Finite ι] {b c : ι → ℤ}
+    (hb : IsNoetherian K (intersectionStep F b))
+    (hf : ∀ i n, c i ≤ n → n < b i → IsNoetherian K ((F i n).Subquotient (F i (n + 1)))) :
+    IsNoetherian K (intersectionStep F c) := by
+  let l := b ⊓ c
+  have hi (i) : IsNoetherian K ((F i (l i)).Subquotient (F i (b i))) := by
+    apply isNoetherian_filtrationInterval (fun _ _ _ ↦ ha i (by omega)) inf_le_left
+    intro n hn hnb
+    exact hf i n (by change min (b i) (c i) ≤ n at hn; omega) hnb
+  have hl : IsNoetherian K (intersectionStep F l) := by
+    apply (isNoetherian_iff_submodule_quotient
+      ((intersectionStep F b).comap (intersectionStep F l).subtype)).mpr
+    refine ⟨isNoetherian_of_linearEquiv (comapSubtypeEquivOfLe
+      (antitone_intersectionStep F ha (show l ≤ b from inf_le_left))).symm, ?_⟩
+    rw [intersectionStep_def, intersectionStep_def]
+    exact isNoetherian_of_injective _ (Subquotient.simultaneous_injective
+      (fun i ↦ F i (l i)) (fun i ↦ F i (b i)))
+  exact isNoetherian_of_injective _ (inclusion_injective
+    (antitone_intersectionStep F ha (show l ≤ c from inf_le_right)))
+
+include ha in
 /-- Finite cokernel propagates to tighter bounds with finite coordinate intervals. -/
 theorem finite_cokernel_filtrationDiagonal_of_le [Finite ι] {l c : ι → ℤ} (h : l ≤ c)
     (ht : ∀ i, Module.Finite K ((F i (l i)).Subquotient (F i (c i))))
