@@ -143,7 +143,9 @@ theorem mem_heart_iff (X : C) :
       (by dsimp; exact v.heart.prop_of_iso (t.truncLTIsoShiftHomologyZero X n).symm h₁)
       (by dsimp; exact v.heart.prop_of_iso (t.truncGEIsoShiftHomologyZero X n).symm h₂)
 
-/-- The two truncation maps as a functorial short complex in the intermediate heart. -/
+/-- The two truncation maps as a functorial short complex in the intermediate heart.
+The endpoint objects must reduce definitionally for the morphism and comparison
+formulas below to typecheck without transports. -/
 @[expose, simps! obj_X₁_obj obj_X₂ obj_X₃_obj obj_f_hom obj_g_hom
     map_τ₁_hom map_τ₂ map_τ₃_hom]
 noncomputable def truncation :
@@ -176,6 +178,18 @@ noncomputable def truncationπ₁Iso :
       have : t.IsGE Y.obj (n - 1) := ⟨h.ge _ Y.property.2⟩
       exact v.heart.hom_ext (t.truncLTIsoShiftHomologyZero_hom_naturality f.hom n))
 
+/-- The lower comparison in the heart induces the canonical map in `C`. -/
+@[simp] theorem truncationπ₁Iso_hom_app_hom (X : v.heart.FullSubcategory) :
+    (h.truncationπ₁Iso.hom.app X).hom =
+      (by have : t.IsGE X.obj (n - 1) := ⟨h.ge _ X.property.2⟩
+          exact (t.truncLTIsoShiftHomologyZero X.obj n).hom) := (rfl)
+
+/-- The inverse lower comparison in the heart induces the canonical inverse map in `C`. -/
+@[simp] theorem truncationπ₁Iso_inv_app_hom (X : v.heart.FullSubcategory) :
+    (h.truncationπ₁Iso.inv.app X).hom =
+      (by have : t.IsGE X.obj (n - 1) := ⟨h.ge _ X.property.2⟩
+          exact (t.truncLTIsoShiftHomologyZero X.obj n).inv) := (rfl)
+
 /-- The last term of truncation is naturally the upper cohomology placed in degree
 `n`, inside the intermediate heart. -/
 noncomputable def truncationπ₃Iso :
@@ -189,6 +203,18 @@ noncomputable def truncationπ₃Iso :
       have : t.IsLE X.obj n := ⟨h.le _ X.property.1⟩
       have : t.IsLE Y.obj n := ⟨h.le _ Y.property.1⟩
       exact v.heart.hom_ext (t.truncGEIsoShiftHomologyZero_hom_naturality f.hom n))
+
+/-- The upper comparison in the heart induces the canonical map in `C`. -/
+@[simp] theorem truncationπ₃Iso_hom_app_hom (X : v.heart.FullSubcategory) :
+    (h.truncationπ₃Iso.hom.app X).hom =
+      (by have : t.IsLE X.obj n := ⟨h.le _ X.property.1⟩
+          exact (t.truncGEIsoShiftHomologyZero X.obj n).hom) := (rfl)
+
+/-- The inverse upper comparison in the heart induces the canonical inverse map in `C`. -/
+@[simp] theorem truncationπ₃Iso_inv_app_hom (X : v.heart.FullSubcategory) :
+    (h.truncationπ₃Iso.inv.app X).hom =
+      (by have : t.IsLE X.obj n := ⟨h.le _ X.property.1⟩
+          exact (t.truncGEIsoShiftHomologyZero X.obj n).inv) := (rfl)
 
 /-- The ordinary truncation triangle gives a short exact sequence in the intermediate heart. -/
 theorem shortExact_truncation [IsTriangulated C] (X : v.heart.FullSubcategory) :
