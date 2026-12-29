@@ -5,9 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Divisor
-public import QPainleve.CategoryTheory.Triangulated.TStructure.PointDuality
-public import QPainleve.CategoryTheory.Triangulated.TStructure.Intermediate.Detection
+public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Heart
 
 /-!
 # An intermediate heart on a smooth surface from lifts of points
@@ -52,9 +50,11 @@ theorem isGE_and_isLE_and_subsingleton_hom_of_heart_of_smooth_surface
       ∀ (N : X.Modules) [N.IsQuasicoherent] [N.IsFiniteType],
         N.stalkSupport ⊆ closedPoints X →
           Subsingleton (N ⟶ (homologyFunctor X.Modules (-1)).obj (F.obj Y)) := by
-  apply (forall_subsingleton_hom_shift_skyscraperResidueField_iff_of_smooth_surface
-    k hK hs).mp
-  exact fun x hx hxK ↦ F.subsingleton_hom_shift_of_heart v hY (hp x hx hxK)
+  let f := X ↘ Spec (.of k)
+  obtain ⟨hf, hd⟩ := (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance
+  have := isNoetherian_of_finiteType f
+  exact F.isGE_and_isLE_and_subsingleton_hom_of_heart_of_isRegularLocalRing v hY hK
+    (fun x hx _ ↦ ⟨isRegularLocalRing_stalk_of_smooth f x, (hd x hx).le⟩) hs hp
 
 variable [F.ReflectsIsomorphisms] [F.IsTriangulated]
   (t : TStructure C) [F.TExact t DerivedCategory.TStructure.t]
@@ -70,17 +70,11 @@ theorem isIntermediate_iff_stalkSupport_ne_univ_of_smooth_surface
     v.IsIntermediate t 0 ↔
       ∀ Y, v.heart Y →
         ((homologyFunctor X.Modules (-2)).obj (F.obj Y)).stalkSupport ≠ Set.univ := by
-  rw [F.isIntermediate_iff_isGE_isLE_obj_heart v t DerivedCategory.TStructure.t hv 0]
-  constructor
-  · intro h Y hY
-    have he := isGE_one_sub_iff_stalkSupport_ne_univ_of_smoothOfRelativeDimension
-      k 2 (hK Y hY) (fun x hx hxK n hn ↦
-        (F.subsingleton_hom_shift_of_heart v hY (hp Y hY x hx hxK) n hn).2)
-    exact he.mp (by simpa using (h Y hY).1)
-  · intro h Y hY
-    obtain ⟨hl, hu, -⟩ := F.isGE_and_isLE_and_subsingleton_hom_of_heart_of_smooth_surface
-      v k hY (hK Y hY) (h Y hY) (hp Y hY)
-    exact ⟨hl, hu⟩
+  let f := X ↘ Spec (.of k)
+  obtain ⟨hf, hd⟩ := (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance
+  have := isNoetherian_of_finiteType f
+  exact F.isIntermediate_iff_stalkSupport_ne_univ_of_isRegularLocalRing v t hv hK
+    (fun _ _ x hx _ ↦ ⟨isRegularLocalRing_stalk_of_smooth f x, (hd x hx).le⟩) hp
 
 /-- In particular, if every heart object has support missing at least
 one point, the ordinary truncation gives the intermediate heart sequence. -/
@@ -91,10 +85,11 @@ theorem isIntermediate_of_smooth_surface
     (hp : ∀ Y, v.heart Y → ∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport (F.obj Y) →
       ∃ Z, v.heart Z ∧ Nonempty (F.obj Z ≅ P x)) :
     v.IsIntermediate t 0 := by
-  apply (F.isIntermediate_iff_stalkSupport_ne_univ_of_smooth_surface v k t hv hK hp).mpr
-  intro Y hY he
-  exact hs Y hY (Set.eq_univ_of_forall fun x ↦ mem_cohomologySupport_iff.mpr
-    ⟨-2, he.symm ▸ Set.mem_univ x⟩)
+  let f := X ↘ Spec (.of k)
+  obtain ⟨hf, hd⟩ := (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance
+  have := isNoetherian_of_finiteType f
+  exact F.isIntermediate_of_isRegularLocalRing v t hv hK
+    (fun _ _ x hx _ ↦ ⟨isRegularLocalRing_stalk_of_smooth f x, (hd x hx).le⟩) hs hp
 
 /-- For a heart object with perfect image, suppose degree minus two misses
 a point and degree minus one is torsion. The object lies in the ordinary
@@ -108,13 +103,13 @@ theorem mem_heart_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface
     letI := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of k))
     letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
     t.heart Y ↔ ((homologyFunctor X.Modules (-1)).obj (F.obj Y)).torsionDivisorOrZero = 0 := by
-  have h := fun x hx hxK ↦ F.subsingleton_hom_shift_of_heart v hY (hp x hx hxK)
-  rw [t.mem_heart_iff, F.isLE_iff_isLE_obj t DerivedCategory.TStructure.t,
-    F.isGE_iff_isGE_obj t DerivedCategory.TStructure.t,
-    ← isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface k hK hs ht
-      (fun x hx hxK n hn ↦ (h x hx hxK n hn).2)]
-  have hu := (isLE_iff_subsingleton_hom_skyscraperResidueField_shift hK 0).mpr
-    (fun x hx hxK n hn ↦ (h x hx hxK n (by simpa using hn)).1)
-  exact and_iff_right hu
+  let f := X ↘ Spec (.of k)
+  obtain ⟨hf, hd⟩ := (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance
+  have := isNoetherian_of_finiteType f
+  have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
+  have hX (x : X) : Order.coheight x ≤ 2 :=
+    WithBot.coe_le_coe.mp ((TauCeti.coheight_le_topologicalKrullDim x).trans hdim.le)
+  exact F.mem_heart_iff_torsionDivisorOrZero_eq_zero_of_isRegularLocalRing v t hX hY hK
+    (fun x hx _ ↦ ⟨isRegularLocalRing_stalk_of_smooth f x, (hd x hx).le⟩) hs ht hp
 
 end CategoryTheory.Functor

@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Additive
 public import TauCeti.AlgebraicGeometry.Noetherian
 import QPainleve.AlgebraicGeometry.Modules.Perfect.Coherent
 
-/-! # The obstruction in degree minus one on a smooth surface -/
+/-! # The obstruction in degree minus one on a surface -/
 
 public section
 
@@ -28,6 +28,29 @@ local notation "P" x:arg =>
 
 open Order
 
+/-- On an integral Noetherian scheme with regular closed stalks of dimension
+at most two on the support, suppose there are no negative maps from closed points to a
+perfect complex,
+degree minus two misses a point and degree minus one is torsion. The divisor of
+degree minus one vanishes exactly when the complex has no negative cohomology. -/
+theorem isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_isRegularLocalRing
+    [IsNoetherian X] [IsIntegral X] (hX : ∀ x : X, coheight x ≤ 2) (hK : isPerfect X K)
+    (hd : ∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport K →
+      IsRegularLocalRing (X.presheaf.stalk x) ∧ ringKrullDim (X.presheaf.stalk x) ≤ 2)
+    (hs : ((homologyFunctor X.Modules (-2)).obj K).stalkSupport ≠ Set.univ)
+    (ht : genericPoint X ∉ ((homologyFunctor X.Modules (-1)).obj K).stalkSupport)
+    (h : ∀ x : X, IsClosed ({x} : Set X) → x ∈ cohomologySupport K →
+      ∀ n : ℤ, n < 0 → Subsingleton (P x ⟶ K⟦n⟧)) :
+    K.IsGE 0 ↔ ((homologyFunctor _ (-1)).obj K).torsionDivisorOrZero = 0 := by
+  obtain ⟨hge, hp⟩ :=
+    (forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_isRegularLocalRing
+      hK hd hs).mp h
+  have := DCoh.mem_iff.mp (DCoh.of_isPerfect hK) (-1)
+  have := DQCoh.mem_iff.mp (DQCoh.of_isPerfect hK) (-1)
+  rw [torsionDivisorOrZero_eq ht,
+    ← isZero_iff_torsionDivisor_eq_zero_of_subsingleton_hom hX _ ht hp]
+  exact isGE_succ_iff_isZero_homology K (-1)
+
 /-- Suppose there are no negative maps from closed points to a perfect complex,
 degree minus two misses a point and degree minus one is torsion. The divisor of
 degree minus one vanishes exactly when the complex has no negative cohomology. -/
@@ -41,19 +64,13 @@ theorem isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_smooth_surface
     letI := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of k))
     letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
     K.IsGE 0 ↔ ((homologyFunctor _ (-1)).obj K).torsionDivisorOrZero = 0 := by
-  have := SmoothOfRelativeDimension.smooth 2 (X ↘ Spec (.of k))
-  have := isNoetherian_of_finiteType (X ↘ Spec (.of k))
-  obtain ⟨hge, hp⟩ :=
-    (forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_smooth_surface
-      k hK hs).mp h
-  have := DCoh.mem_iff.mp (DCoh.of_isPerfect hK) (-1)
-  have := DQCoh.mem_iff.mp (DQCoh.of_isPerfect hK) (-1)
-  have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension
-    (X ↘ Spec (.of k)) (n := 2)
+  let f := X ↘ Spec (.of k)
+  obtain ⟨hf, hd⟩ := (smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f 2).mp inferInstance
+  have := isNoetherian_of_finiteType f
+  have hdim := topologicalKrullDim_eq_of_smoothOfRelativeDimension f (n := 2)
   have hX (x : X) : coheight x ≤ 2 :=
     WithBot.coe_le_coe.mp ((TauCeti.coheight_le_topologicalKrullDim x).trans hdim.le)
-  rw [torsionDivisorOrZero_eq ht,
-    ← isZero_iff_torsionDivisor_eq_zero_of_subsingleton_hom hX _ ht hp]
-  exact isGE_succ_iff_isZero_homology K (-1)
+  exact isGE_zero_iff_torsionDivisorOrZero_eq_zero_of_isRegularLocalRing hX hK
+    (fun x hx _ ↦ ⟨isRegularLocalRing_stalk_of_smooth f x, (hd x hx).le⟩) hs ht h
 
 end AlgebraicGeometry.Scheme.Modules
