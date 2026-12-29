@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.RayIndex
+public import QPainleve.ToricQConnection.Ray.Index
 public import QPainleve.Algebra.Module.LocalizedModule.Saturation
 public import QPainleve.Algebra.Module.LinearMap.CompFin
 

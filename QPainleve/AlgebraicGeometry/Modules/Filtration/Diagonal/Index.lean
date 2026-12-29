@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Rank
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Rank.Basic
 import QPainleve.Algebra.BigOperators.Finset.Int
 import QPainleve.Order.Int
 import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Basic

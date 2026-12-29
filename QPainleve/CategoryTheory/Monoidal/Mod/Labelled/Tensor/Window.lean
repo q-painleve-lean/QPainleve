@@ -132,4 +132,15 @@ def windowFunctorTensorIso : windowFunctor (A := A) t ⋙ R L ≅ tensorBy L ⋙
   simp only [windowFunctorTensorIso, NatIso.ofComponents_inv_app, Iso.trans_inv,
     Iso.symm_inv, eqToIso.hom, Functor.mapIso_inv, eqToIso.inv, Category.assoc]
 
+/-- The window functor comparison is natural in isomorphisms of the tensor factor. -/
+@[reassoc] theorem windowFunctorTensorIso_naturality_right {K : C} [(R K).IsEquivalence]
+    (e : L ≅ K) (M : F) :
+    (windowFunctor t).obj M ◁ e.hom ≫ (windowFunctorTensorIso t K).hom.app M =
+      (windowFunctorTensorIso t L).hom.app M ≫
+        (windowFunctor t).map ((tensorByIso e).hom.app M) := by
+  rw [windowFunctor_map, windowFunctorTensorIso_hom_app, windowFunctorTensorIso_hom_app,
+    Category.assoc, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  erw [whisker_exchange_assoc, windowTensorIso_naturality_right_assoc]
+  rfl
+
 end CategoryTheory.Mod.Labelled

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Torus
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window.Basic
 
 /-! # The common line of an ordered diagram for a primitive ray family -/
 
