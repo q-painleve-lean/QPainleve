@@ -109,4 +109,15 @@ theorem surjective_extSectionMap_and_ker_eq (hd : ringKrullDim R = d)
       LinearMap.ker (extSectionMap η N) = maximalIdeal R • ⊤ :=
   (fiber_and_sectionMap hd hη N).2
 
+/-- Pushing a nonzero top class along a family of elements spans Ext exactly
+when their images span the closed fiber. The module need not be finite. -/
+theorem span_range_extSectionMap_comp_eq_top_iff (hd : ringKrullDim R = d)
+    {η : Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R R) d} (hη : η ≠ 0)
+    (N : ModuleCat.{u} R) {ι : Type*} (g : ι → N) :
+    Submodule.span R (Set.range (η.extSectionMap N ∘ g)) = ⊤ ↔
+      (Submodule.span R (Set.range g)).map (Submodule.mkQ (maximalIdeal R • ⊤)) = ⊤ := by
+  obtain ⟨hs, hker⟩ := surjective_extSectionMap_and_ker_eq hd hη N
+  rw [Set.range_comp, Submodule.span_image, LinearMap.map_eq_top_iff
+    (LinearMap.range_eq_top.mpr hs), hker, sup_comm, Submodule.map_mkQ_eq_top]
+
 end IsRegularLocalRing

@@ -102,17 +102,8 @@ theorem surjective_residueExtEvaluation
   let F := η.extSectionMap V
   let g := M.presheaf.germ ⊤ p trivial
   let f := F.toAddMonoidHom.comp g.hom
-  have hspan : Submodule.span R (Set.range f) = ⊤ := by
-    rw [Submodule.map_span, ← Set.range_comp] at hs
-    let e := IsRegularLocalRing.fiberEquivExt hd hη V
-    have h := Submodule.span_range_eq_span_range_comp_of_span_eq_top (S := R) hs e.toLinearMap
-    rw [Set.range_eq_univ.mpr (show Function.Surjective e.toLinearMap from
-      e.surjective), Submodule.span_univ] at h
-    have he : ⇑f = e.toLinearMap ∘
-        (Submodule.mkQ (maximalIdeal R • ⊤ : Submodule R (M.presheaf.stalk p)) ∘ g) :=
-      funext fun s ↦ (IsRegularLocalRing.fiberEquivExt_mk hd hη V (g s)).symm
-    rw [he]
-    exact h.symm
+  have hspan : Submodule.span R (Set.range f) = ⊤ :=
+    (IsRegularLocalRing.span_range_extSectionMap_comp_eq_top_iff hd hη V g).mpr hs
   have hclosed : ∀ r : R, ∀ x ∈ Set.range f, r • x ∈ Set.range f := by
     rintro r _ ⟨s, rfl⟩
     obtain ⟨a, ha⟩ := hv (X.residue p r)
@@ -137,13 +128,11 @@ theorem span_germ_eq_top_of_surjective_residueExtEvaluation
     [Module.Finite R (M.presheaf.stalk p)]
     (hs : Function.Surjective (residueExtEvaluation k p M η)) :
     Submodule.span R (Set.range (M.presheaf.germ ⊤ p trivial)) = ⊤ := by
-  rw [← IsLocalRing.map_mkQ_eq_top, Submodule.map_span]
-  apply top_unique
-  intro q _
-  obtain ⟨s, hs⟩ := hs (IsRegularLocalRing.fiberEquivExt hd hη V q)
-  refine Submodule.subset_span ⟨_, Set.mem_range_self s, ?_⟩
-  apply (IsRegularLocalRing.fiberEquivExt hd hη V).injective
-  rw [residueExtEvaluation_eq_fiberEquivExt k p M η hd hη] at hs
-  exact hs
+  rw [← IsLocalRing.map_mkQ_eq_top,
+    ← IsRegularLocalRing.span_range_extSectionMap_comp_eq_top_iff hd hη V]
+  rw [Set.range_eq_univ.mpr, Submodule.span_univ]
+  intro y
+  obtain ⟨s, hs⟩ := hs y
+  exact ⟨s, (residueExtEvaluation_apply k p M η s).symm.trans hs⟩
 
 end AlgebraicGeometry.Scheme.Modules
