@@ -61,9 +61,7 @@ private theorem normalization {V W : P.FullSubcategory}
     (existsUnique_scalar_normalization W t hW f (j.symm ≪≫ e.iso ≪≫ i))
   intro u
   rw [labelledScalarAction_hom_app]
-  have h : ∀ {g k : (F).obj V ⟶ (F).obj W}, g = k ↔ g.iso.hom = k.iso.hom :=
-    fun {_ _} ↦ ⟨by rintro rfl; rfl, Core.hom_ext⟩
-  rw [h]
+  rw [← Functor.map_injective_iff (Core.inclusion _) _ e]
   change _ ↔ (windowFunctor t).map _ = _
   rw [windowFunctor_map, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, Iso.eq_inv_comp,
     ← Iso.comp_inv_eq, Category.assoc]

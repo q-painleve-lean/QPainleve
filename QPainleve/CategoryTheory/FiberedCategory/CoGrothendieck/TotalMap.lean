@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Tower
-import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.Cat
 
 /-! # Maps of total families over the original base -/
 

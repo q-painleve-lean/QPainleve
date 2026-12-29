@@ -44,8 +44,8 @@ def lift : R.quotient ⟶ D :=
       change (η.naturality (𝟙 i)).hom.toNatTrans.app X.as ≫
         (D.mapId i).hom.toNatTrans.app ((η.app i).toFunctor.obj X.as) =
           (η.app i).toFunctor.map ((F.mapId i).hom.toNatTrans.app X.as)
-      rw [StrongTrans.naturality_id_hom_app, Category.assoc]
-      erw [← Cat.Hom₂.comp_app, Iso.inv_hom_id, Cat.Hom₂.id_app, Category.comp_id])
+      simpa only [mapId'_eq_mapId] using
+        StrongTrans.naturality_id'_hom_app_comp_mapId'_hom_app η (𝟙 i) rfl X.as)
     (fun f g X ↦ by
       obtain ⟨M⟩ := X
       erw [R.quotient_mapComp_hom_app f g M]
@@ -54,8 +54,9 @@ def lift : R.quotient ⟶ D :=
           (η.app _).toFunctor.map ((F.mapComp f g).hom.toNatTrans.app M) ≫
             (η.naturality g).hom.toNatTrans.app ((F.map f).toFunctor.obj M) ≫
               (D.map g).toFunctor.map ((η.naturality f).hom.toNatTrans.app M)
-      rw [StrongTrans.naturality_comp_hom_app, Category.assoc, Category.assoc, Category.assoc]
-      erw [← Cat.Hom₂.comp_app, Iso.inv_hom_id, Cat.Hom₂.id_app, Category.comp_id])
+      simp only [StrongTrans.naturality_comp_hom_app, Category.assoc,
+        Cat.Hom.inv_hom_id_toNatTrans_app]
+      erw [Category.comp_id])
 
 @[simp] theorem projection_lift : R.projection ≫ R.lift η h = η := by
   refine StrongTrans.ext (fun i ↦ rfl) fun {i j} f ↦ heq_of_eq ?_
@@ -137,8 +138,8 @@ instance : (precomp D R.projection).Full where
       (m.as.app i).toNatTrans).toCatHom₂, ?_⟩⟩, ?_⟩
     · intro i j f
       ext ⟨M⟩
-      have e := congrArg (fun t ↦ t.toNatTrans.app M) (m.as.naturality f)
-      simp only [Cat.Hom₂.comp_app, Cat.whiskerLeft_app, Cat.whiskerRight_app] at e
+      have e := StrongTrans.app_comp_naturalityObjIso_hom m f M
+      simp only [StrongTrans.naturalityObjIso_hom] at e
       erw [projection_comp_naturality_hom_app R α, projection_comp_naturality_hom_app R β] at e
       exact e
     · ext i M

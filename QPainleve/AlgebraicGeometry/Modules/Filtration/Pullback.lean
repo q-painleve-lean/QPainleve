@@ -7,7 +7,6 @@ module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Image
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Image
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Basic
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Comap
 

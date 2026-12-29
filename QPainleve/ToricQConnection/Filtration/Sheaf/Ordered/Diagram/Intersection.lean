@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Diagram.Integer
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Evaluation
 
 /-! # The common line at zero on diagrams of ray filtrations -/

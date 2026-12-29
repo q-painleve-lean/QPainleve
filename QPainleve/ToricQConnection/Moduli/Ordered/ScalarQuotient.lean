@@ -84,10 +84,4 @@ its global units. In particular `ker_scalarProjection_mapAut` computes its kerne
 theorem stableScalarProjection_app (X : ∫ᶜ Ω) :
     ((π).app (O X)).toFunctor = scalarProjection (labelledPropertyAt (P) X) := by rfl
 
-/-- All flags, intermediate steps and configurations are retained under base change. -/
-theorem stableScalarOver_map (X Y : ∫ᶜ Ω) (f : X ⟶ Y)
-    {M N : (A).obj (O Y)} (a : M ⟶ N) :
-    ((R).map f.op.toLoc).toFunctor.map (((π).app (O Y)).toFunctor.map a) =
-      ((π).app (O X)).toFunctor.map (((A).map f.op.toLoc).toFunctor.map a) := by rfl
-
 end QPainleve.ToricQConnection.configurationStack
