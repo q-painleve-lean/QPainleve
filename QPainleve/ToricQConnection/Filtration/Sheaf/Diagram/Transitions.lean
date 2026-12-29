@@ -46,11 +46,29 @@ local notation "P" => E.filtered w d e
 @[simp] theorem filtered_map_toFunctor (f : X ⟶ Y) :
     ((P).map f.op.toLoc).toFunctor = E.baseChange w d e f := by rfl
 
+/-- The module action is obtained by reindexing along the algebra family. -/
+@[simp↓] theorem baseChange_module (f : X ⟶ Y) (M : F Y) :
+    ((E.baseChange w d e f).obj M).obj.W = (A.reindex f.op.toLoc).obj M.obj.W := by
+  exact A.labelledMap_obj_W f.op.toLoc M.obj
+
+/-- On underlying sheaves the transition acts by pullback. -/
+@[simp↓] theorem baseChange_map_hom (f : X ⟶ Y) {M N : F Y} (g : M ⟶ N) :
+    ((E.baseChange w d e f).map g).hom.iso.hom.hom =
+      ((overDiagram S).map f.op.toLoc).toFunctor.map g.hom.iso.hom.hom := by rfl
+
 /-- Each step after base change is the image of the pullback of that step. -/
 @[simp] theorem baseChange_step (f : X ⟶ Y) (M : F Y) (i : I) (n : ℤ) :
     ((E.baseChange w d e f).obj M).obj.step i n = pulled (S.map f) (M.obj.step i n) := by
   exact (A.labelledMap_obj_step f.op.toLoc M.obj i n).trans
     (pulled_eq_imageSubobject (S.map f) (M.obj.step i n)).symm
+
+/-- Every window is computed by intersecting the pulled steps, including at Euler
+characteristic zero. -/
+@[simp↓] theorem baseChange_window (f : X ⟶ Y) (M : F Y) (t : I → ℤ) :
+    Mod.Labelled.Restricted.window ((E.baseChange w d e f).obj M) t =
+      ⨅ i, pulled (S.map f) (M.obj.step i (t i)) := by
+  erw [Mod.Labelled.Restricted.window_eq_iInf]
+  exact iInf_congr fun i ↦ E.baseChange_step w d e f M i (t i)
 
 /-- The identity comparison is induced by the comparison on sheaves. -/
 @[simp] theorem filtered_mapId_hom (M : F X) :

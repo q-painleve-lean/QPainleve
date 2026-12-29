@@ -29,12 +29,6 @@ variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{u}}
     (E : Diagram A I D) (w : D → I → ℤ) (d : I → ℤ) (e : ℤ)
     (t : I → ℤ) (ht : e - t ⬝ᵥ d ≠ 0) {X Y : C}
 
-scoped instance (X : LocallyDiscrete Cᵒᵖ) : WellPowered.{u} ((overDiagram S).obj X) :=
-  inferInstanceAs (WellPowered.{u} (S.obj X.as.unop).Modules)
-
-scoped instance (X : LocallyDiscrete Cᵒᵖ) : Limits.HasWidePullbacks.{u} ((overDiagram S).obj X) :=
-  inferInstanceAs (Limits.HasWidePullbacks.{u} (S.obj X.as.unop).Modules)
-
 local notation "H" => overDiagram S
 local notation "O" X:arg => LocallyDiscrete.mk (op X)
 local notation "B" => E.baseChange w d e
@@ -50,8 +44,8 @@ include ht in
 /-- For nonzero Euler characteristic, the reindexed steps intersect in the pulled window. -/
 theorem window_baseChange (f : X ⟶ Y) (M : E.Fibre w d e Y) :
     window ((B f).obj M) t = pulled (S.map f) (window M t) := by
-  erw [window_eq_iInf, window_eq_iInf]
-  refine Eq.trans (iInf_congr fun i ↦ E.baseChange_step w d e f M i (t i)) ?_
+  refine (E.baseChange_window w d e f M t).trans ?_
+  erw [window_eq_iInf]
   exact ((allWindows_iff.mp (filteredAt_iff.mp M.property).2 t).comparison_of_ne_zero ht
     (S.map f)).symm
 
