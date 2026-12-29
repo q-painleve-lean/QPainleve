@@ -9,7 +9,6 @@ public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Evaluatio
 public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularSequence.Vanishing
 public import TauCeti.RingTheory.QuotSMulTop
 
-import QPainleve.RingTheory.Ideal.OfList
 import TauCeti.LinearAlgebra.Exact
 
 /-!
@@ -38,6 +37,11 @@ noncomputable section
 variable {R : Type u} [CommRing R] {rs : List R} {n : ℕ} {x : R}
   {η : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) (of R R) rs.length}
 
+private theorem mem_radical_annihilator_quotient (rs : List R) :
+    ∀ r ∈ rs, r ∈ (Module.annihilator R (R ⧸ Ideal.ofList rs)).radical := by
+  rw [Ideal.annihilator_quotient]
+  exact fun _ hr => Ideal.le_radical (Ideal.subset_span hr)
+
 /-- The connecting map for a regular equation, evaluated in the coordinates
 given by a generator of top Ext, identifies the preceding Ext group with
 the elements of the residue ring killed by the equation. -/
@@ -52,7 +56,7 @@ def extQuotSpanSingletonEquivTorsionBy (h : IsWeaklyRegular R rs)
     (Ideal.ofList rs).quotSMulTopSelfEquiv.restrictScalars R
   have hv : Subsingleton (Ext.{u} M (of R R) n) :=
     subsingleton_ext_of_lt_length_of_isWeaklyRegular (X := of R R) h
-      (((Ideal.ofList rs).forall_mem_radical_annihilator_quotient_iff rs).mpr le_rfl) (by lia)
+      (mem_radical_annihilator_quotient rs) (by lia)
   have hi : Function.Injective δ := hx.injective_postcompOfLinear_smulShortComplex hv hn
   have he : Function.Exact (e.toLinearMap ∘ₗ δ)
       (DistribSMul.toLinearMap R (R ⧸ Ideal.ofList rs) x) := by
@@ -84,17 +88,6 @@ theorem coe_extQuotSpanSingletonEquivTorsionBy
   erw [LinearEquiv.trans_apply, Function.Exact.coe_linearEquivOfInjective_apply]
   rfl
 
-/-- The boundary of the class lifted from a torsion element has the prescribed value. -/
-@[simp↓] theorem eval_extQuotSpanSingletonEquivTorsionBy_symm
-    (a : Submodule.torsionBy R (R ⧸ Ideal.ofList rs) x) :
-    ((Ideal.ofList rs).quotSMulTopSelfEquiv.restrictScalars R)
-      (topExtEquiv h hη (of R R)
-        ((TauCeti.extLinearEquivOfIso R (Iso.refl _)
-          (QuotSMulTop.equivQuotSpanSingleton x).symm.toModuleIso n
-          ((extQuotSpanSingletonEquivTorsionBy h hη hx hn).symm a)).comp
-          (hx.smulShortComplex_shortExact (M := of R R)).extClass hn)) = a := by
-  rw [← coe_extQuotSpanSingletonEquivTorsionBy h hη hx hn, LinearEquiv.apply_symm_apply]
-
 /-- If the closed subscheme lies on the Cartier divisor, its whole coordinate
 ring occurs in the degree just below the top. -/
 def extQuotSpanSingletonEquivOfMem (h : IsWeaklyRegular R rs)
@@ -103,9 +96,9 @@ def extQuotSpanSingletonEquivOfMem (h : IsWeaklyRegular R rs)
     Ext.{u} (of R (R ⧸ Ideal.ofList rs)) (of R (R ⧸ Ideal.span {x})) n ≃ₗ[R]
       R ⧸ Ideal.ofList rs :=
   extQuotSpanSingletonEquivTorsionBy h hη hx hn ≪≫ₗ
-    LinearEquiv.ofEq _ ⊤ (by
+    LinearEquiv.ofTop _ (by
       rwa [← Module.isTorsionBy_iff_torsionBy_eq_top, Module.isTorsionBy_iff_mem_annihilator,
-        Ideal.annihilator_quotient]) ≪≫ₗ Submodule.topEquiv
+        Ideal.annihilator_quotient])
 
 /-- The on-divisor coordinates forget the torsion condition. -/
 @[simp]
@@ -114,19 +107,6 @@ theorem extQuotSpanSingletonEquivOfMem_apply (hm : x ∈ Ideal.ofList rs)
     extQuotSpanSingletonEquivOfMem h hη hx hn hm a =
       (extQuotSpanSingletonEquivTorsionBy h hη hx hn a : R ⧸ Ideal.ofList rs) := by
   rfl
-
-/-- On the divisor every residue lifts to a class with that boundary value. -/
-@[simp↓] theorem eval_extQuotSpanSingletonEquivOfMem_symm
-    (hm : x ∈ Ideal.ofList rs) (a : R ⧸ Ideal.ofList rs) :
-    ((Ideal.ofList rs).quotSMulTopSelfEquiv.restrictScalars R)
-      (topExtEquiv h hη (of R R)
-        ((TauCeti.extLinearEquivOfIso R (Iso.refl _)
-          (QuotSMulTop.equivQuotSpanSingleton x).symm.toModuleIso n
-          ((extQuotSpanSingletonEquivOfMem h hη hx hn hm).symm a)).comp
-          (hx.smulShortComplex_shortExact (M := of R R)).extClass hn)) = a := by
-  rw [← coe_extQuotSpanSingletonEquivTorsionBy h hη hx hn,
-    ← extQuotSpanSingletonEquivOfMem_apply h hη hx hn hm,
-    LinearEquiv.apply_symm_apply]
 
 /-- Scaling the generator changes the coordinates in the lower degree by
 the same rule as in the top degree. -/
@@ -139,6 +119,17 @@ theorem extQuotSpanSingletonEquivTorsionBy_eq_smul_of_smul
   rw [Submodule.coe_smul_of_tower]
   rw [coe_extQuotSpanSingletonEquivTorsionBy, coe_extQuotSpanSingletonEquivTorsionBy,
     topExtEquiv_eq_smul_of_smul h hη r hr, map_smul]
+
+/-- On the divisor, rescaling the top Ext generator rescales the residue-ring
+coordinates in the preceding degree by the inverse change of coordinates. -/
+theorem extQuotSpanSingletonEquivOfMem_eq_smul_of_smul (hm : x ∈ Ideal.ofList rs)
+    (r : R) (hr : Submodule.span R {r • η} = ⊤)
+    (a : Ext.{u} (of R (R ⧸ Ideal.ofList rs)) (of R (R ⧸ Ideal.span {x})) n) :
+    extQuotSpanSingletonEquivOfMem h hη hx hn hm a =
+      r • extQuotSpanSingletonEquivOfMem h hr hx hn hm a := by
+  rw [extQuotSpanSingletonEquivOfMem_apply, extQuotSpanSingletonEquivOfMem_apply,
+    extQuotSpanSingletonEquivTorsionBy_eq_smul_of_smul h hη hx hn r hr,
+    Submodule.coe_smul_of_tower]
 
 include h hx in
 /-- The nonzero degrees are detected by the cokernel and kernel of the
@@ -162,7 +153,7 @@ theorem nontrivial_ext_quotSpanSingleton_iff :
   · exact subsingleton_ext_quotient_of_length_lt h _ hu
   rw [← Submodule.smul_top_eq_span_singleton]
   exact subsingleton_ext_quotSMulTop_of_succ_lt_length (X := of R R) h
-    (((Ideal.ofList rs).forall_mem_radical_annihilator_quotient_iff rs).mpr le_rfl) hx (by lia)
+    (mem_radical_annihilator_quotient rs) hx (by lia)
 
 end
 
