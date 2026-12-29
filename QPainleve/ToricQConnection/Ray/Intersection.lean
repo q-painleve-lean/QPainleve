@@ -59,7 +59,7 @@ variable (S : Submodule K W)
 abbrev intersection (j : Fin (D.length + 1)) : Submodule K (D.vertex j) :=
   S.comap (D.vertexToTorus j)
 
-theorem mem_intersection_iff {j} {x : D.vertex j} :
+@[simp↓] theorem mem_intersection_iff {j} {x : D.vertex j} :
     x ∈ D.intersection S j ↔ D.vertexToTorus j x ∈ S := Iff.rfl
 
 @[simp] theorem intersection_zero : D.intersection S 0 = S.comap D.toTorus := by
@@ -150,6 +150,15 @@ noncomputable abbrev restrict : LocalizedRay K R ↥S := by
   apply LinearMap.ext
   intro x
   exact Subtype.ext ((DFunLike.congr_fun hn (c x)).trans (DFunLike.congr_fun D.circuit x.val))
+
+@[simp] theorem coe_edge_restrict (i : Fin D.length) (x : P i.succ) :
+    ((D.restrict L hL).edge i x : D.vertex i.castSucc) = D.edge i x := by rfl
+
+@[simp] theorem coe_close_restrict (x : P 0) :
+    ((D.restrict L hL).close x : D.vertex (Fin.last D.length)) = D.close x := by rfl
+
+@[simp] theorem coe_close_symm_restrict (x : P (Fin.last D.length)) :
+    ((D.restrict L hL).close.symm x : D.vertex 0) = D.close.symm x := by rfl
 
 /-- The subray maps to the chosen torus submodule by the original vertex maps. -/
 @[simp] theorem coe_vertexToTorus_restrict (j : Fin (D.length + 1)) (x : P j) :

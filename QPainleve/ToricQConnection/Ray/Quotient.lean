@@ -58,6 +58,18 @@ noncomputable abbrev quotient : LocalizedRay K R (W ⧸ S) := by
   exact (DFunLike.congr_fun hn (D.close y)).symm.trans
     (congrArg (P 0).mkQ (DFunLike.congr_fun D.circuit y))
 
+@[simp] theorem edge_quotient_mk (i : Fin D.length) (x : D.vertex i.succ) :
+    (D.quotient L hL).edge i (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (D.edge i x) := by rfl
+
+@[simp] theorem close_quotient_mk (x : D.vertex 0) :
+    (D.quotient L hL).close (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (D.close x) := by rfl
+
+@[simp] theorem close_symm_quotient_mk (x : D.vertex (Fin.last D.length)) :
+    (D.quotient L hL).close.symm (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (D.close.symm x) := by rfl
+
 /-- Computing a torus value commutes with the vertex quotient. -/
 @[simp] theorem vertexToTorus_quotient_mk (j : Fin (D.length + 1)) (x : D.vertex j) :
     (D.quotient L hL).vertexToTorus j (Submodule.Quotient.mk x) =

@@ -88,8 +88,7 @@ theorem exists_boundaryChain_restrict
   apply LinearMap.ext
   intro x
   apply Subtype.ext
-  rw [B.coe_restrict_forward, he]
-  rfl
+  rw [B.coe_restrict_forward, he, coe_edge_restrict]
 
 end Restrict
 
@@ -123,8 +122,7 @@ theorem exists_boundaryChain_quotient
   apply LinearMap.ext
   intro x
   obtain ⟨y, rfl⟩ := (P i.succ).mkQ_surjective x
-  rw [mkQ_apply, B.quotient_forward_mk, he]
-  rfl
+  rw [mkQ_apply, B.quotient_forward_mk, he, edge_quotient_mk]
 
 end Quotient
 

@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import TauCeti.LinearAlgebra.Quotient.Basic
 public import QPainleve.ToricQConnection.Exceptional.Chain
 
 /-! # Restriction and quotient of a chain of marked factorizations
@@ -65,21 +66,17 @@ def quotient : BoundaryChain t (fun j ↦ V j ⧸ P j) where
   backward i := (P i.castSucc).mapQ (P i.succ) (B.backward i) fun _ hx ↦
     B.backward_mem_of_comap hp h₀ i _ hx
   source i := by
-    apply LinearMap.ext
-    intro x
-    obtain ⟨y, rfl⟩ := (P i.succ).mkQ_surjective x
-    have h := congrArg (P i.succ).mkQ (DFunLike.congr_fun (B.source i) y)
-    change _ = (P _).mkQ (B.coordinate _ y - t i • y) at h
-    rw [map_sub, map_smul] at h
-    exact h
+    rw [← Submodule.mapQ_comp]
+    simp only [B.source i]
+    exact Submodule.mapQ_sub_algebraMap
+      (p := P i.succ) (T := B.coordinate i.succ)
+      (fun _ hx ↦ B.coordinate_mem_of_comap hp h₀ _ _ hx) (t i)
   target i := by
-    apply LinearMap.ext
-    intro x
-    obtain ⟨y, rfl⟩ := (P i.castSucc).mkQ_surjective x
-    have h := congrArg (P i.castSucc).mkQ (DFunLike.congr_fun (B.target i) y)
-    change _ = (P _).mkQ (B.coordinate _ y - t i • y) at h
-    rw [map_sub, map_smul] at h
-    exact h
+    rw [← Submodule.mapQ_comp]
+    simp only [B.target i]
+    exact Submodule.mapQ_sub_algebraMap
+      (p := P i.castSucc) (T := B.coordinate i.castSucc)
+      (fun _ hx ↦ B.coordinate_mem_of_comap hp h₀ _ _ hx) (t i)
 
 variable (j : Fin (n + 1)) (i : Fin n)
 
