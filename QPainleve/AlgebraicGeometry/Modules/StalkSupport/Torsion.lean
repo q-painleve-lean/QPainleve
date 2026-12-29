@@ -7,13 +7,14 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Specialization
 public import QPainleve.Algebra.Module.Torsion.Free
-public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Stalk
+import TauCeti.Algebra.Module.Torsion.Localization
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Stalk
 
 /-! # Torsion in stalks from vanishing at the generic point -/
 
 public section
 
-open CategoryTheory
+open TopologicalSpace
 
 universe u
 
@@ -26,27 +27,26 @@ point has torsion stalks everywhere. -/
 theorem isTorsion_stalk_of_subsingleton_stalk_genericPoint
     (h : Subsingleton (M.presheaf.stalk (genericPoint X))) (x : X) :
     Module.IsTorsion (X.presheaf.stalk x) (M.presheaf.stalk x) := by
-  intro t
-  obtain ⟨V, hx, s, rfl⟩ := M.presheaf.exists_germ_eq t
-  obtain ⟨U, hU, hxU, hUV⟩ := exists_isAffineOpen_mem_and_subset hx
-  let i : U ⟶ V := homOfLE hUV
-  let m := M.presheaf.map i.op s
-  rw [← M.presheaf.germ_res_apply i x hxU]
+  obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top x)
   have hη : genericPoint X ∈ U :=
     ((genericPoint_spec X).mem_open_set_iff U.isOpen).mpr ⟨x, trivial, hxU⟩
-  let y : U := ⟨genericPoint X, hη⟩
+  let η : U := ⟨genericPoint X, hη⟩
+  have ht : Module.IsTorsion Γ(X, U) Γ(M, U) := by
+    have : Nonempty U := ⟨η⟩
+    have := IsIntegral.component_integral U
+    let := M.moduleSectionStalk η
+    have := M.isLocalizedModule_germₗ η hU
+    intro m
+    obtain ⟨r, hr, hm⟩ := (IsLocalizedModule.subsingleton_iff
+      (hU.primeIdealOf η).asIdeal.primeCompl (M.germₗ η)).mp h m
+    exact ⟨⟨r, (hU.primeIdealOf η).asIdeal.primeCompl_le_nonZeroDivisors hr⟩, hm⟩
+  let y : U := ⟨x, hxU⟩
+  let := X.presheaf.algebra_section_stalk y
+  let := M.moduleSectionStalk y
+  let := M.isScalarTower_sectionStalk y
+  have := hU.isLocalization_stalk y
   have := M.isLocalizedModule_germₗ y hU
-  obtain ⟨r, hr⟩ := IsLocalizedModule.exists_of_eq (S := (hU.primeIdealOf y).asIdeal.primeCompl)
-    (f := M.germₗ y)
-    (show M.germₗ y m = M.germₗ y 0 from h.elim _ _)
-  have hn : X.presheaf.germ U x hxU r.val ≠ 0 := by
-    rw [← map_zero (X.presheaf.germ U x hxU).hom, ne_eq,
-      (germ_injective_of_isIntegral X x hxU).eq_iff]
-    exact fun he ↦ r.property (he ▸ Ideal.zero_mem _)
-  refine ⟨⟨_, mem_nonZeroDivisors_of_ne_zero hn⟩, ?_⟩
-  rw [smul_zero] at hr
-  change X.presheaf.germ U x hxU r.val • M.presheaf.germ U x hxU m = 0
-  rw [← M.germ_smul, show r.val • m = 0 from hr, map_zero]
+  exact ht.of_isLocalizedModule (hU.primeIdealOf y).asIdeal.primeCompl (M.germₗ y)
 
 /-- Having a zero stalk anywhere on an integral scheme forces all stalks
 of a quasi-coherent module to be torsion. -/
