@@ -104,7 +104,8 @@ abbrev frameEquivalence : WithFrame h × 𝓛 ≌ S :=
 
 local notation "E" => frameEquivalence h
 
-theorem frameEquivalence_functor_obj_obj (X : WithFrame h × 𝓛) :
+/-- Compute the stable diagram before simplifying the underlying window functor. -/
+@[simp↓] theorem frameEquivalence_functor_obj_obj (X : WithFrame h × 𝓛) :
     ((E).functor.obj X).obj = (tensorBy X.2.of.obj).obj X.1.left.obj := by
   simp only [windowFrameEquivalence_functor, CostructuredArrow.tensorAction_obj,
     tensorLines_obj_obj]

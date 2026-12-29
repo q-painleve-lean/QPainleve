@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Monoidal
-public import TauCeti.CategoryTheory.Monoidal.Core
+public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Tensor.Action
 
 /-! # Varying the line in a twist of labelled modules -/
 
@@ -30,30 +30,18 @@ local notation "𝓛" => Core (InvertibleSheaf Y)
 
 /-- Tensor the labelled module by a varying line, including changes
 of the line by arbitrary isomorphisms. -/
-@[expose] def tensorLines : 𝓛 ⥤ P.FullSubcategory ⥤ P.FullSubcategory where
-  obj L := P.lift (P.ι ⋙ tensorBy L.of.obj) (fun M ↦ h L.of _ M.property)
-  map g :=
-    { app M := ObjectProperty.homMk
-        ((tensorByIso ((TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible Y).ι.mapIso
-          g.iso)).hom.app M.obj)
-      naturality _ _ a := P.hom_ext ((tensorByIso _).hom.naturality a.hom) }
-  map_id L := by
-    apply NatTrans.ext
-    funext M
-    apply P.hom_ext
-    apply Mod.Labelled.hom_ext
-    simp only [ObjectProperty.homMk_hom, tensorByIso_hom_app_iso]
-    apply Iso.ext
-    exact M.obj.W.tensorLeft.map_id L.of.obj
-  map_comp g k := by
-    apply NatTrans.ext
-    funext M
-    apply P.hom_ext
-    apply Mod.Labelled.hom_ext
-    simp only [NatTrans.comp_app, ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.homMk_hom,
-      comp_iso, tensorByIso_hom_app_iso]
-    apply Iso.ext
-    exact M.obj.W.tensorLeft.map_comp g.iso.hom.hom k.iso.hom.hom
+@[expose] def tensorLines : 𝓛 ⥤ P.FullSubcategory ⥤ P.FullSubcategory :=
+  letI := Mod.Labelled.tensorAction (I := I) (G := G) (A := A)
+  let T := (SheafOfModules.isInvertible Y).ι.core ⋙
+    MonoidalRightAction.curriedAction (Core Y.Modules) (Mod.Labelled I G A)
+  { obj L := P.lift (P.ι ⋙ tensorBy L.of.obj) (fun M ↦ h L.of _ M.property)
+    map g :=
+      { app M := ObjectProperty.homMk ((T.map g).app M.obj)
+        naturality _ _ a := P.hom_ext ((T.map g).naturality a.hom) }
+    map_id L := NatTrans.ext (funext fun M ↦
+      P.hom_ext (NatTrans.congr_app (T.map_id L) M.obj))
+    map_comp g k := NatTrans.ext (funext fun M ↦
+      P.hom_ext (NatTrans.congr_app (T.map_comp g k) M.obj)) }
 
 local notation "T" => tensorLines P h
 
@@ -74,8 +62,29 @@ theorem tensorLines_obj_dual [P.IsClosedUnderIsomorphisms] :
 def tensorLinesUnitIso [P.IsClosedUnderIsomorphisms] :
     𝟭 P.FullSubcategory ≅ (T).obj L ⋙ (T).obj (Core.mk L.of.dual) :=
   (tensorLineEquivalence L.of P (h L.of) (h L.of.dual)).unitIso ≪≫
-    CategoryTheory.Functor.isoWhiskerLeft _ (eqToIso (tensorLines_obj_dual P h L)) ≪≫
-    CategoryTheory.Functor.isoWhiskerRight (eqToIso (tensorLines_obj P h L)).symm _
+    eqToIso (by rw [tensorLines_obj_dual, tensorLines_obj P h L])
+
+section
+
+variable [P.IsClosedUnderIsomorphisms] (M : P.FullSubcategory)
+
+local notation "E" => tensorLineEquivalence L.of P (h L.of) (h L.of.dual)
+
+@[simp] theorem tensorLinesUnitIso_hom_app_hom :
+    ((tensorLinesUnitIso P h L).hom.app M).hom =
+      ((E).unitIso.hom.app M).hom ≫
+        eqToHom (by rw [tensorLines_obj_dual, tensorLines_obj P h L]) := by
+  simp only [tensorLinesUnitIso, Iso.trans_hom, NatTrans.comp_app, eqToIso.hom, eqToHom_app,
+    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.eqToHom_hom]
+
+@[simp] theorem tensorLinesUnitIso_inv_app_hom :
+    ((tensorLinesUnitIso P h L).inv.app M).hom =
+      eqToHom (by rw [tensorLines_obj_dual, tensorLines_obj P h L]) ≫
+        ((E).unitIso.inv.app M).hom := by
+  simp only [tensorLinesUnitIso, Iso.trans_inv, NatTrans.comp_app, eqToIso.inv, eqToHom_app,
+    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.eqToHom_hom]
+
+end
 
 instance [P.IsClosedUnderIsomorphisms] : ((T).obj L).IsEquivalence := by
   rw [tensorLines_obj]
