@@ -20,8 +20,8 @@ universe u v w
 
 namespace CategoryTheory.Pseudofunctor.MonoidFamily
 
-variable {J : Type*} [Category* J] {X : J ⥤ Scheme.{max v w}}
-    (A : MonoidFamily (overDiagram X)) (I : Type v) (G : Type w) {i j : LocallyDiscrete Jᵒᵖ}
+variable {J : Type*} [Category* J] {i : LocallyDiscrete Jᵒᵖ} {X : J ⥤ Scheme.{max v w}}
+    (A : MonoidFamily (overDiagram X)) (I : Type v) (G : Type w)
 
 scoped instance tensorRight_preservesImageSubobjects {Y : J ⥤ Scheme.{u}}
     (Z : (overDiagram Y).obj i) : (tensorRight Z).PreservesImageSubobjects :=
@@ -31,9 +31,5 @@ scoped instance tensorRight_preservesImageSubobjects {Y : J ⥤ Scheme.{u}}
 abbrev labelledLineAction :
     pointwiseProd (A.labelled I G) (linesOn X).fullsubcategory.core ⟶ A.labelled I G :=
   A.labelledTensorAction I G (linesOn X)
-
-theorem labelledLineAction_app_toFunctor (i : LocallyDiscrete Jᵒᵖ) :
-    ((A.labelledLineAction I G).app i).toFunctor = A.labelledTensor I G (linesOn X) i :=
-  A.labelledTensorAction_app_toFunctor I G (linesOn X) i
 
 end CategoryTheory.Pseudofunctor.MonoidFamily
