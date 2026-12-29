@@ -13,6 +13,7 @@ public import TauCeti.Algebra.Category.ModuleCat.Ext.Basic
 import Mathlib.Algebra.Category.Grp.Zero
 import TauCeti.Algebra.Homology.Ext.Basic
 import TauCeti.LinearAlgebra.Exact
+import TauCeti.RingTheory.Depth.Vanishing
 
 /-!
 # Lower vanishing of Ext along a weakly regular sequence
@@ -64,17 +65,12 @@ whose elements act nilpotently on the source. Neither module need be finite. -/
 theorem subsingleton_ext_of_lt_length_of_isWeaklyRegular (h : IsWeaklyRegular X rs)
     (hm : ∀ x ∈ rs, x ∈ (Module.annihilator R M).radical) (hn : n < rs.length) :
     Subsingleton (Ext.{v} M X n) := by
-  induction rs generalizing n X with
-  | nil => simp at hn
-  | cons x rs ih =>
-    rw [isWeaklyRegular_cons_iff] at h
-    obtain ⟨k, hk⟩ := hm x List.mem_cons_self
-    have hr : IsSMulRegular (Ext.{v} M X n) x :=
-      h.1.isSMulRegular_ext fun i hi ↦
-        ih (X := of R (QuotSMulTop x X)) h.2 (fun y hy ↦ hm y (List.mem_cons_of_mem _ hy))
-          (by simp only [List.length_cons] at hn; lia)
-    exact ⟨fun a b ↦ (hr.pow k) ((Ext.smul_eq_zero_of_mem_annihilator_left hk a).trans
-      (Ext.smul_eq_zero_of_mem_annihilator_left hk b).symm)⟩
+  refine h.subsingleton_of_lt_length (fun i N ↦ of R (Ext.{v} M N i)) ?_ ?_ hn
+  · intro r hr i N a
+    obtain ⟨k, hk⟩ := hm r hr
+    exact ⟨k, Ext.smul_eq_zero_of_mem_annihilator_left hk a⟩
+  · intro r _ i N hx hlow
+    exact hx.isSMulRegular_ext fun j hj ↦ hlow j (by lia)
 
 /-- Passing to the quotient of the coefficient module by a nonzerodivisor
 lowers the vanishing bound by at most one. -/
