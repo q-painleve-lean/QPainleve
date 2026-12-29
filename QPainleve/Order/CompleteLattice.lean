@@ -8,7 +8,7 @@ module
 public import Mathlib.Order.CompleteLattice.Basic
 
 /-!
-# Intersections of decreasing families
+# Intersections and joins of indexed families
 -/
 
 public section
