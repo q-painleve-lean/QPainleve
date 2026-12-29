@@ -20,18 +20,13 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (s : SplitEpi f)
 
-private theorem isIso_projection (L : FiniteLocallyFreeSheaf S) (N : S.Modules) :
-    IsIso (s.section_.tensorPushforwardHom ((pullback f).obj L.obj) N) := by
-  rw [← FiniteLocallyFreeSheaf.pullback_obj_obj]
-  exact isIso_tensorPushforwardHom s.section_
-    ((FiniteLocallyFreeSheaf.pullback f).obj L) N
-
 /-- A vector bundle pulled up from the base acts on a sheaf carried by a section
 by tensoring the original module on the base. -/
 def tensorPushforwardSectionIso (L : FiniteLocallyFreeSheaf S) (N : S.Modules) :
     (pullback f).obj L.obj ⊗ (pushforward s.section_).obj N ≅
       (pushforward s.section_).obj (L.obj ⊗ N) := by
-  have := isIso_projection f s L N
+  have h := isIso_tensorPushforwardHom s.section_ ((FiniteLocallyFreeSheaf.pullback f).obj L) N
+  rw [FiniteLocallyFreeSheaf.pullback_obj_obj] at h
   exact asIso (s.section_.tensorPushforwardHom ((pullback f).obj L.obj) N) ≪≫
     (pushforward s.section_).mapIso
       ((tensorRight N).mapIso ((pullbackCompIsoId s.id).app L.obj))
