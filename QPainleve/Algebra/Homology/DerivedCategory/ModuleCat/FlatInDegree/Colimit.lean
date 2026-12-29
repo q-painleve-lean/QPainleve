@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.FlatInDegree.Basic
 
-import QPainleve.Algebra.Category.ModuleCat.FlatColimit
+import QPainleve.RingTheory.Flat.Colimit
 import QPainleve.Algebra.Homology.MappingConeColimit
 import QPainleve.Algebra.Homology.DerivedCategory.Colimit
 import TauCeti.Algebra.Category.ModuleCat.AB

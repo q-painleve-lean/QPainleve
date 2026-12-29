@@ -7,7 +7,6 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.FlatInDegree.Colimit
 
-import QPainleve.CategoryTheory.Triangulated.ExtensionSummand
 import TauCeti.CategoryTheory.Triangulated.ExtensionClosed
 
 /-!

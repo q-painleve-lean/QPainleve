@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import QPainleve.CategoryTheory.Triangulated.ExtensionSummand
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 public import TauCeti.RingTheory.Pure.Basic
 
@@ -121,13 +122,6 @@ instance (d : ℤ) : (flatInDegree.{w, v, u} R d).IsTriangulatedClosed₂ :=
     have := h₃.flat_homology
     exact ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).mp hs.exact)
       |>.flat_of_injective_of_surjective hs.moduleCat_injective_f hs.moduleCat_surjective_g
-
-instance (d : ℤ) : (flatInDegree.{w, v, u} R d).trW.IsMultiplicative where
-  comp_mem := by
-    rintro A B C f g ⟨Z₁, u, v, h₁, hZ₁⟩ ⟨Z₂, p, q, h₂, hZ₂⟩
-    obtain ⟨Z, i, δ, h⟩ := distinguished_cocone_triangle (f ≫ g)
-    exact ⟨Z, i, δ, h, (flatInDegree R d).ext_of_isTriangulatedClosed₂ _
-      (Triangulated.someOctahedron rfl h₁ h₂ h).mem hZ₁ hZ₂⟩
 
 section Arrow
 

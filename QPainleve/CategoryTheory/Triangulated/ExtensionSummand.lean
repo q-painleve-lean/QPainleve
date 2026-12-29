@@ -26,6 +26,17 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [HasZeroObject C] [Preadditi
   [∀ i : ℤ, (shiftFunctor C i).Additive] [Pretriangulated C]
   (P : ObjectProperty C)
 
+/-- Cones in an extension-closed class containing zero are stable under composition.
+No stability under shifts is required. -/
+instance (priority := low) [IsTriangulated C] [P.ContainsZero] [P.IsTriangulatedClosed₂] :
+    P.trW.IsMultiplicative where
+  comp_mem := by
+    rw [← trW_isoClosure]
+    rintro A B C f g ⟨Z₁, u, v, h₁, hZ₁⟩ ⟨Z₂, p, q, h₂, hZ₂⟩
+    obtain ⟨Z, i, δ, h⟩ := distinguished_cocone_triangle (f ≫ g)
+    exact ⟨Z, i, δ, h, P.isoClosure.ext_of_isTriangulatedClosed₂ _
+      (Triangulated.someOctahedron rfl h₁ h₂ h).mem hZ₁ hZ₂⟩
+
 /-- A finite direct sum of arrows with cones in `P` again has cone in `P` if
 `P` is closed under finite products. -/
 theorem trW_biproduct_map [P.IsClosedUnderFiniteProducts] {ι : Type*} [Finite ι]
