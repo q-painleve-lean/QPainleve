@@ -22,6 +22,15 @@ universe u v
 
 namespace AlgebraicGeometry.Scheme.Modules.Filtration.RayDiagram
 
+/-- A window on the selected integer labels ignores all intermediate flag steps. -/
+@[simp] theorem window_select_integerLabels {Y : Scheme.{u}} {J : Type*}
+    {m : J → ℕ} {R : Y.Modules} [MonObj R] (M : RayDiagram m R) (c : J → ℤ) :
+    Mod.Labelled.window ((Mod.Labelled.select (integerLabels m)).obj M) c =
+      ⨅ i, filtration M i (c i) := by
+  rw [Mod.Labelled.window_eq_iInf]
+  simp only [filtration_def, Mod.Labelled.select_obj_step]
+  rfl
+
 variable {C : Type*} [Category* C] {S : C ⥤ Scheme.{max u v}}
     {A : Pseudofunctor.MonoidFamily (overDiagram S)} {I : Type v} {n : I → ℕ}
     (P : (A.labelled (RayIndex n) Unit).ObjectProperty) [P.IsClosedUnderMapObj]
@@ -58,9 +67,7 @@ theorem intersectionLine_obj (M : R X) :
     ((intersectionLine.{u,v} P h).app (O X)).toFunctor.obj M =
       ((⨅ i, filtration M.obj i 0 : Subobject M.obj.W.X) : (S.obj X).Modules) := by
   refine (windowFunctor_obj (0 : I → ℤ) ((zeroStages.{u,v} P h X).obj M)).trans ?_
-  rw [window_eq_iInf]
-  simp only [filtration_def]
-  rfl
+  exact congrArg Subobject.underlying.obj (window_select_integerLabels M.obj 0)
 
 /-- The resulting module is invertible, including over nonreduced schemes. -/
 theorem intersectionLine_invertible (M : R X) :
@@ -79,9 +86,7 @@ theorem intersectionInclusion_eq (M : R X) :
       eqToHom (intersectionLine_obj.{u,v} P h M) ≫ (⨅ i, filtration M.obj i 0).arrow := by
   have e : window ((zeroStages.{u,v} P h X).obj M) (0 : I → ℤ) =
       (⨅ i, filtration M.obj i 0 : Subobject M.obj.W.X) := by
-    rw [window_eq_iInf]
-    simp only [filtration_def]
-    rfl
+    exact window_select_integerLabels M.obj 0
   unfold intersectionInclusion
   erw [inclusion_eq, ← Subobject.arrow_congr _ _ e, ← Category.assoc, eqToHom_trans]
   rfl
