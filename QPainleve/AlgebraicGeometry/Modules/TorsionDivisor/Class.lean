@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.Exact
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Point
 public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Length
 public import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Effective
@@ -53,12 +54,15 @@ theorem torsionClass_eq_zero_of_isZero (hz : IsZero M) : M.torsionClass hM = 0 :
 /-- Additivity in a short exact sequence of coherent torsion sheaves. -/
 theorem torsionClass_eq_add_of_shortExact {S : ShortComplex X.Modules}
     [S.X₁.IsQuasicoherent] [S.X₁.IsFiniteType] [S.X₂.IsQuasicoherent] [S.X₂.IsFiniteType]
-    [S.X₃.IsQuasicoherent] [S.X₃.IsFiniteType] (hs : S.ShortExact)
+    (hs : S.ShortExact)
     (h₂ : genericPoint X ∉ S.X₂.stalkSupport) :
+    letI := hs.isQuasicoherent_and_isFiniteType_X₃.1
+    letI := hs.isQuasicoherent_and_isFiniteType_X₃.2
     S.X₂.torsionClass h₂ = S.X₁.torsionClass (fun hx ↦
       h₂ (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inl hx)) +
       S.X₃.torsionClass (fun hx ↦
         h₂ (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inr hx)) := by
+  obtain ⟨_, _⟩ := hs.isQuasicoherent_and_isFiniteType_X₃
   simp only [torsionClass, torsionDivisor_eq_add_of_shortExact hs h₂, map_add]
 
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k]

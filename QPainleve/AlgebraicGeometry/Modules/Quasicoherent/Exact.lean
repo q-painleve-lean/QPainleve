@@ -8,8 +8,10 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Exact
 
 import TauCeti.Algebra.Category.FGModuleCat.Exact
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
+import TauCeti.AlgebraicGeometry.Modules.FiniteType
 
-/-! # Finite generation of affine sections in a short exact sequence -/
+/-! # Quasi-coherence and finite generation in short exact sequences -/
 
 public section
 
@@ -20,6 +22,15 @@ universe u
 namespace CategoryTheory.ShortComplex.ShortExact
 
 variable {X : Scheme.{u}} {S : ShortComplex X.Modules}
+
+/-- A quotient of quasi-coherent sheaves is quasi-coherent, and inherits finite
+type from the middle term alone. -/
+theorem isQuasicoherent_and_isFiniteType_X₃ (hs : S.ShortExact)
+    [S.X₁.IsQuasicoherent] [S.X₂.IsQuasicoherent] [S.X₂.IsFiniteType] :
+    S.X₃.IsQuasicoherent ∧ S.X₃.IsFiniteType := by
+  have := hs.epi_g
+  exact ⟨(SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_isColimit_cokernelCofork
+    hs.gIsCokernel ‹S.X₁.IsQuasicoherent› ‹S.X₂.IsQuasicoherent›, isFiniteType_of_epi S.g⟩
 
 /-- If both end terms are quasi-coherent and their sections on an affine open
 are finitely generated, the middle term has finitely generated sections there. -/

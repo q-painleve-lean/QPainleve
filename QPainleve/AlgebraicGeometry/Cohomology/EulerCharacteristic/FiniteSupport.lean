@@ -11,7 +11,7 @@ public import TauCeti.AlgebraicGeometry.Cohomology.EulerCharacteristic.Length
 import QPainleve.AlgebraicGeometry.VectorBundle.Field
 import TauCeti.AlgebraicGeometry.Cohomology.Flasque
 
-/-! # Euler characteristic of modules with finite support over a field -/
+/-! # Euler characteristic of modules with finite support over Artinian bases -/
 
 public section
 
@@ -66,11 +66,25 @@ theorem isZero_of_finite_stalkSupport_of_eulerCharBelow_nonpos
     (Module.finrank_eq_zero_iff_of_free k _).mp (by omega)
   exact M.isZero_of_subsingleton_globalSections_of_finite_support h
 
-/-- A finite-support coherent sheaf with nonpositive length Euler characteristic vanishes. -/
+/-- On a scheme locally of finite type over an Artinian ring, a finite-support
+coherent sheaf with nonpositive length Euler characteristic vanishes. -/
 theorem isZero_of_finite_stalkSupport_of_lengthEulerChar_nonpos
-    (h : M.stalkSupport.Finite) (hχ : lengthEulerChar k M ≤ 0) : IsZero M := by
-  have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
-  rw [lengthEulerChar_eq_eulerCharBelow_of_finite_stalkSupport k M h 0] at hχ
-  exact M.isZero_of_finite_stalkSupport_of_eulerCharBelow_nonpos k h hχ
+    (R : Type u) [CommRing R] [IsArtinianRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
+    [LocallyOfFiniteType (X ↘ Spec (.of R))] (M : X.Modules) [M.IsQuasicoherent]
+    [M.IsFiniteType] (h : M.stalkSupport.Finite) (hχ : lengthEulerChar R M ≤ 0) : IsZero M := by
+  have : JacobsonSpace X := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of R))
+  replace h : {x | Nontrivial (M.presheaf.stalk x)}.Finite :=
+    h.subset fun _ hx ↦ mem_stalkSupport.mpr hx
+  have := M.moduleFinite_cohomology_of_finite_support R h 0
+  rw [lengthEulerChar_eq_sum_range R M (n := 1) (by
+    rintro (_ | j) hj
+    · omega
+    · exact M.subsingleton_cohomology_succ_of_finite_support h j),
+    Finset.sum_range_one, pow_zero, one_mul] at hχ
+  have hz : (Module.length R (Cohomology M 0)).toNat = 0 := by omega
+  have : Subsingleton (Cohomology M 0) :=
+    Module.length_eq_zero_iff.mp ((ENat.toNat_eq_zero.mp hz).resolve_right Module.length_ne_top)
+  have := (cohomologyZeroBaseLinearEquiv R X M).surjective.subsingleton
+  exact M.isZero_of_subsingleton_globalSections_of_finite_support h
 
 end AlgebraicGeometry.Scheme.Modules
