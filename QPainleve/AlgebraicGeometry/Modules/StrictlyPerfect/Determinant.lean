@@ -171,6 +171,7 @@ private lemma alternating_mappingCone (hK : isStrictlyPerfect X K) (hL : isStric
 
 /-- The determinant class of a cone is the quotient of the determinant
 classes of the target and the source. -/
+@[simp]
 theorem determinantClass_mappingCone (hK : isStrictlyPerfect X K) (hL : isStrictlyPerfect X L)
     (f : K ⟶ L) :
     determinantClass ((isStrictlyPerfect X).prop_mappingCone f hK hL) =
@@ -180,6 +181,7 @@ theorem determinantClass_mappingCone (hK : isStrictlyPerfect X K) (hL : isStrict
   exact congrArg Prod.fst (alternating_mappingCone hK hL f _)
 
 /-- Virtual ranks subtract in a mapping cone. -/
+@[simp]
 theorem virtualRank_mappingCone (hK : isStrictlyPerfect X K) (hL : isStrictlyPerfect X L)
     (f : K ⟶ L) (x : X) :
     virtualRank ((isStrictlyPerfect X).prop_mappingCone f hK hL) x =
