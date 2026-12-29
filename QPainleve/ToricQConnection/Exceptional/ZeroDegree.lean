@@ -57,9 +57,9 @@ local notation "ctr" => fun j ↦ Ray.internalCenter k b (s j) (c j)
 local notation "bdy" => Scheme.IdealSheafData.subschemeι (Φ.boundaryIdealSheaf k)
 
 variable [Module.Finite K (LinearMap.ker (LinearMap.gluingDifference (fun r ↦ (A r).toTorus)))]
-    (hf : ∀ r, (A r).FiniteEdges)
+    (hk : ∀ r j, Module.Finite K (LinearMap.ker ((A r).edge j)))
 
-include hc hs hf
+include hc hs hk
 
 variable [IsAlgClosed k]
 
@@ -70,16 +70,19 @@ theorem eq_markedExceptionalContribution_of_finite [Fintype Φ.Ray] [Module.Fini
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), C⟫ = nₑ r j) :
     C = markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
       (edge) (U) σ.toEmbedding := by
+  have hf : ∀ r, (A r).FiniteEdges := by
+    intro r
+    have := LinearMap.isNoetherian_of_gluingDifference (fun i ↦ (A i).toTorus) r
+    have hv := BoundaryChain.finite_vertex (V := fun j ↦ ↥((A r).vertex j)) (A r).edge (hk r)
+    refine (A r).finiteEdges_iff.mpr fun j ↦ ⟨hk r j, ?_⟩
+    have := hv j.castSucc
+    infer_instance
   have hz : mapDomain s (degE C) = 0 :=
     (mapDomain_eq_multiplicity A s σ hs (degE C) he).trans
       (funext ((forall_multiplicity_eq_zero_iff_finite A hf).mpr inferInstance))
   exact (eq_picardHom_of_mapDomain_eq_zero k hΦ hc b s c C hC hz).trans
     (picardHom_eq_markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
       (edge) (U) σ (degE C) he)
-
-omit hf
-variable (hk : ∀ r j, Module.Finite K (LinearMap.ker ((A r).edge j)))
-include hk
 
 variable {t : ∀ r, Fin (A r).length → K}
   (D₀ : ∀ r, BoundaryChain (t r) (fun j ↦ ↥((A r).vertex j)))
@@ -111,16 +114,9 @@ theorem exceptionalDegrees_sign_of_finite [Module.Finite K W]
       (s j).exists_closedPoint_formallySmooth_internalCenter k b (c j)
     exact ⟨p, hp, hker⟩
   have : IsNoetherian (Φ.finiteFanScheme k) := isNoetherian_of_finiteType fZ
-  have hf : ∀ r, (A r).FiniteEdges := by
-    intro r
-    have := ((index_gluingDifference_nonpos_iff_of_finite A).mp hχ).2 r
-    have hv := (D₀ r).finite_vertex (by rw [hedge]; exact hk r)
-    refine (A r).finiteEdges_iff.mpr fun j ↦ ⟨hk r j, ?_⟩
-    have := hv j.castSucc
-    infer_instance
   have hg := exceptional_sign_of_index_nonpos A hk D₀ hedge (bdy) (ctr) σ.toEmbedding hJ hord
     (fun r l j h ↦ by simp only [Equiv.toEmbedding_apply, hs, hlabel r l j h]) fZ hχ
-  rw [eq_markedExceptionalContribution_of_finite k hΦ hc b s c A σ hs hf C hC he]
+  rw [eq_markedExceptionalContribution_of_finite k hΦ hc b s c A σ hs hk C hC he]
   generalize isIntegral_internalBlowupTower k b s c hΦ = h
   revert h
   rw [internalBlowupTower_eq_alongBoundary]

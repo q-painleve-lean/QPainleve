@@ -11,6 +11,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import QPainleve.LinearAlgebra.End.TwistedCommute.Determinant
 public import TauCeti.Order.Filter.TendstoCofinite
 import TauCeti.Algebra.Module.LinearMap.Index
+import TauCeti.Logic.Equiv.Basic
 import TauCeti.RingTheory.Finiteness.Finsupp
 
 /-!
@@ -101,16 +102,14 @@ theorem mapDomain_eq_multiplicity {ι : Type*} {J : Type*} [Finite J]
   let := Fintype.ofFinite J
   funext r
   rw [mapDomain_eq_sum_filter, multiplicity_def]
-  symm
-  refine Finset.sum_bij (fun j _ ↦ σ ⟨r, j⟩) (fun j _ ↦ by simp [hs]) ?_ ?_ ?_
-  · intro j _ k _ he
-    simpa using σ.injective he
-  · intro i hi
-    obtain ⟨⟨r', j⟩, rfl⟩ := σ.surjective i
-    have hr := (hs r' j).symm.trans (Finset.mem_filter.mp hi).2
-    subst r'
-    exact ⟨j, Finset.mem_univ _, rfl⟩
-  · exact fun j _ ↦ (hd r j).symm
+  rw [Finset.sum_subtype (p := fun i ↦ s i = r) _ (by simp)]
+  refine (Fintype.sum_equiv (Equiv.fiberEquivSigma s ⟨σ.symm, ?_⟩ r).symm _ _ ?_).symm
+  · intro i
+    obtain ⟨⟨a, j⟩, rfl⟩ := σ.surjective i
+    simp [hs]
+  · intro j
+    rw [Equiv.coe_fiberEquivSigma_apply_symm_apply]
+    exact (hd r j).symm
 
 /-- Both cohomology groups of each edge cofiber are finite. -/
 def FiniteEdges : Prop :=
