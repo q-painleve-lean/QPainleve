@@ -25,11 +25,12 @@ variable {X Y S T : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteT
 /-- The points where the stalk of a module is nonzero. -/
 def stalkSupport (N : Y.Modules) : Set Y := {y | Nontrivial (N.presheaf.stalk y)}
 
-theorem stalkSupport_def (N : Y.Modules) :
-    N.stalkSupport = {y | Nontrivial (N.presheaf.stalk y)} := by rfl
-
 @[simp] theorem mem_stalkSupport {N : Y.Modules} {y : Y} :
     y ∈ N.stalkSupport ↔ Nontrivial (N.presheaf.stalk y) := Iff.rfl
+
+/-- The stalk support of a finite type quasi-coherent module is closed. -/
+theorem isClosed_stalkSupport : IsClosed M.stalkSupport :=
+  M.isClosed_setOf_nontrivial_stalk fun U ↦ M.finite_sections_of_isAffineOpen _ U.property
 
 /-- Isomorphic modules have the same stalk support. -/
 theorem stalkSupport_eq_of_iso {M N : X.Modules} (e : M ≅ N) :

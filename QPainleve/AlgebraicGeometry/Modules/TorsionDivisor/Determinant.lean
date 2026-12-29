@@ -27,30 +27,31 @@ open AlgebraicGeometry.Scheme.Modules
 namespace TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf
 
 variable {X : Scheme.{u}} [IsIntegral X] {E F : FiniteLocallyFreeSheaf X}
-  (f : E ⟶ F) [IsIso ((genericFiber X).map f)]
+  (f : E ⟶ F)
 
-/-- A generically invertible bundle map has torsion cokernel. -/
-theorem genericPoint_notMem_stalkSupport_cokernel :
+/-- A generically surjective bundle map has torsion cokernel. -/
+theorem genericPoint_notMem_stalkSupport_cokernel
+    (hf : Function.Surjective ((genericFiber X).map f).hom) :
     genericPoint X ∉ (cokernel f.hom).stalkSupport := by
   rw [mem_stalkSupport, not_nontrivial_iff_subsingleton]
   apply f.hom.subsingleton_stalk_cokernel_of_surjective_stalkₗ
   intro v
-  let g := asIso ((genericFiber X).map f)
-  refine ⟨E.genericStalkEquiv.symm (g.inv.hom (F.genericStalkEquiv v)), ?_⟩
+  obtain ⟨w, hw⟩ := hf (F.genericStalkEquiv v)
+  refine ⟨E.genericStalkEquiv.symm w, ?_⟩
   apply F.genericStalkEquiv.injective
   rw [genericStalkEquiv_apply, stalkToGenericFiber_naturality,
     ← genericStalkEquiv_apply, LinearEquiv.apply_symm_apply]
-  exact g.inv_hom_id_apply _
+  exact hw
 
 /-- At every point the colength of the image lattice is the length of
 the cokernel stalk, including when both lengths are infinite. -/
 theorem length_stalk_cokernel_eq_length_quotient_localLattice (x : X) :
     Module.length (X.presheaf.stalk x) ((cokernel f.hom).presheaf.stalk x) =
       Module.length (X.stalkSubring x) (F.localLattice x ⧸
-        (modifiedLattice (asIso ((genericFiber X).map f)).symm x).comap
-          (F.localLattice x).subtype) := by
-  rw [← (f.hom.cokernelStalkLinearEquiv x).length_eq, modifiedLattice_symm,
-    F.localLattice_def]
+        ((E.localLattice x).map
+          (((genericFiber X).map f).hom.hom.restrictScalars (X.stalkSubring x))).comap
+            (F.localLattice x).subtype) := by
+  rw [← (f.hom.cokernelStalkLinearEquiv x).length_eq, F.localLattice_def]
   let e := (F.stalkToGenericFiber x).rangeRestrict
   let P := LinearMap.range (f.hom.stalkₗ x)
   let Q := ((E.localLattice x).map
@@ -72,12 +73,16 @@ theorem length_stalk_cokernel_eq_length_quotient_localLattice (x : X) :
 
 /-- The determinant divisor of a generically invertible morphism is the
 effective Weil divisor of its cokernel. -/
-theorem determinantDivisor_eq_torsionDivisor_cokernel [IsNoetherian X] :
+theorem determinantDivisor_eq_torsionDivisor_cokernel [IsNoetherian X]
+    [IsIso ((genericFiber X).map f)] :
     determinantDivisor (asIso ((genericFiber X).map f)) =
-      (cokernel f.hom).torsionDivisor (genericPoint_notMem_stalkSupport_cokernel f) := by
+      (cokernel f.hom).torsionDivisor (genericPoint_notMem_stalkSupport_cokernel f
+        (fun v ↦ ⟨(asIso ((genericFiber X).map f)).inv.hom v,
+          (asIso ((genericFiber X).map f)).inv_hom_id_apply v⟩)) := by
   apply WeilDivisor.ext
   intro p
   rw [coeff_determinantDivisor_eq_length _ p (fun _ hv ↦ genericFiber_map_mem_localLattice f p hv),
-    coeff_torsionDivisor, length_stalk_cokernel_eq_length_quotient_localLattice]
+    modifiedLattice_symm, asIso_hom, coeff_torsionDivisor,
+    length_stalk_cokernel_eq_length_quotient_localLattice]
 
 end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf
