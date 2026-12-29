@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Algebra.Module.Torsion.Basic
 public import Mathlib.RingTheory.LocalProperties.Submodule
-import Mathlib.RingTheory.Flat.Localization
-import Mathlib.RingTheory.Flat.TorsionFree
 
 /-! # Torsion-freeness at maximal ideals and vanishing of torsion modules -/
 
@@ -24,22 +22,22 @@ theorem IsTorsion.subsingleton {R M : Type*} [Ring R] [AddCommMonoid M] [Module 
   obtain ⟨r, hr⟩ := @h x
   exact (isRegular_iff_mem_nonZeroDivisors.mpr r.property).smul_eq_zero_iff_right.mp hr
 
-/-- Torsion-freeness can be checked at all maximal ideals. Flatness of each localization
-ensures that regular scalars still act injectively after localization. -/
+/-- Torsion-freeness over the original ring descends from any family of
+localization maps at all maximal ideals. -/
 theorem IsTorsionFree.of_localization_maximal {R M : Type*} [CommSemiring R]
     [AddCommMonoid M] [Module R M]
-    (h : ∀ (I : Ideal R) [I.IsMaximal],
-      IsTorsionFree (Localization.AtPrime I) (LocalizedModule I.primeCompl M)) :
+    (Mₚ : ∀ (I : Ideal R) [I.IsMaximal], Type*)
+    [∀ (I : Ideal R) [I.IsMaximal], AddCommMonoid (Mₚ I)]
+    [∀ (I : Ideal R) [I.IsMaximal], Module R (Mₚ I)]
+    (f : ∀ (I : Ideal R) [I.IsMaximal], M →ₗ[R] Mₚ I)
+    [∀ (I : Ideal R) [I.IsMaximal], IsLocalizedModule I.primeCompl (f I)]
+    (h : ∀ (I : Ideal R) [I.IsMaximal], IsTorsionFree R (Mₚ I)) :
     IsTorsionFree R M where
   isSMulRegular r hr x y hxy := by
-    apply eq_of_localization_maximal (R := R) (fun I _ ↦ LocalizedModule I.primeCompl M)
-      (fun I _ ↦ LocalizedModule.mkLinearMap I.primeCompl M)
+    apply eq_of_localization_maximal Mₚ f
     intro I hI
     have := h I
-    have := IsLocalization.flat (Localization.AtPrime I) I.primeCompl
-    have : IsTorsionFree R (LocalizedModule I.primeCompl M) :=
-      IsTorsionFree.trans (Localization.AtPrime I)
-    apply hr.smul_right_injective (LocalizedModule I.primeCompl M)
-    simpa only [map_smul] using congrArg (LocalizedModule.mkLinearMap I.primeCompl M) hxy
+    apply hr.smul_right_injective (Mₚ I)
+    simpa only [map_smul] using congrArg (f I) hxy
 
 end Module

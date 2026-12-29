@@ -36,7 +36,7 @@ theorem torAmplitude_of_localization_maximal {a b : ℤ}
   let := HasDerivedCategory.standard (ModuleCat.{u} (Localization.AtPrime I))
   let f := algebraMap R (Localization.AtPrime I)
   exact IsZero.of_iso (torAmplitude_iff.mp (h I) ((ModuleCat.extendScalars f).obj M) i hi)
-    ((homologyFunctor _ i).mapIso (derivedExtendScalarsTensorSingleIso f K M 0))
+    ((homologyFunctor _ i).mapIso (f.derivedExtendScalarsTensorSingleIso K M 0))
 
 end DerivedCategory
 

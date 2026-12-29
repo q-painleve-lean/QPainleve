@@ -17,7 +17,9 @@ open CategoryTheory Limits MonoidalCategory CochainComplex
 
 universe u w w'
 
-namespace TauCeti
+open TauCeti
+
+namespace RingHom
 
 variable {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S)
 
@@ -75,4 +77,25 @@ def derivedExtendScalarsTensorSingleIso [PreservesFiniteLimits (ModuleCat.extend
       ((derivedExtendScalarsIsoMapDerivedCategory f).app _ ≪≫
         ((ModuleCat.extendScalars f).mapDerivedCategorySingleFunctor i).app M)
 
-end TauCeti
+variable [PreservesFiniteLimits (ModuleCat.extendScalars.{u} f)]
+    (K : DerivedCategory (ModuleCat.{u} R)) (M : ModuleCat.{u} R) (i : ℤ)
+
+local notation "X" => Functor.obj (DerivedCategory.singleFunctor (ModuleCat R) i) M
+local notation "T" => Functor.obj (derivedTensor (ModuleCat S))
+  (Functor.obj (derivedExtendScalars f) K)
+
+@[simp] theorem derivedExtendScalarsTensorSingleIso_hom :
+    (f.derivedExtendScalarsTensorSingleIso K M i).hom =
+      (f.derivedExtendScalarsTensorIso.hom.app K).app (X) ≫
+        (T).map (f.derivedExtendScalarsIsoMapDerivedCategory.hom.app (X) ≫
+          ((ModuleCat.extendScalars f).mapDerivedCategorySingleFunctor i).hom.app M) := by
+  rfl
+
+@[simp] theorem derivedExtendScalarsTensorSingleIso_inv :
+    (f.derivedExtendScalarsTensorSingleIso K M i).inv =
+      (T).map (((ModuleCat.extendScalars f).mapDerivedCategorySingleFunctor i).inv.app M ≫
+        f.derivedExtendScalarsIsoMapDerivedCategory.inv.app (X)) ≫
+          (f.derivedExtendScalarsTensorIso.inv.app K).app (X) := by
+  rfl
+
+end RingHom

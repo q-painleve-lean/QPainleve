@@ -18,7 +18,9 @@ open CategoryTheory Limits DerivedCategory
 
 universe u w w'
 
-namespace TauCeti
+open TauCeti
+
+namespace RingHom
 
 variable {R S : Type u} [CommRing R] [CommRing S]
   [HasDerivedCategory.{w} (ModuleCat.{u} R)] [HasDerivedCategory.{w'} (ModuleCat.{u} S)]
@@ -32,6 +34,15 @@ noncomputable def derivedExtendScalarsIsoMapDerivedCategory :
   (derivedExtendScalarsAdj f).leftAdjointUniq
     (ModuleCat.extendRestrictScalarsAdj f).mapDerivedCategory
 
+/-- The comparison identifies the two units of scalar extension. -/
+@[reassoc (attr := simp)] theorem unit_derivedExtendScalarsIsoMapDerivedCategory_hom_app
+    (K : DerivedCategory (ModuleCat.{u} R)) :
+    (derivedExtendScalarsAdj f).unit.app K ≫
+      (ModuleCat.restrictScalars f).mapDerivedCategory.map
+        (f.derivedExtendScalarsIsoMapDerivedCategory.hom.app K) =
+      (ModuleCat.extendRestrictScalarsAdj f).mapDerivedCategory.unit.app K :=
+  Adjunction.unit_leftAdjointUniq_hom_app _ _ K
+
 /-- Flat base change commutes with cohomology, naturally in the derived object. -/
 noncomputable def derivedExtendScalarsCompHomologyFunctorIso (i : ℤ) :
     derivedExtendScalars f ⋙ homologyFunctor (ModuleCat S) i ≅
@@ -39,4 +50,20 @@ noncomputable def derivedExtendScalarsCompHomologyFunctorIso (i : ℤ) :
   Functor.isoWhiskerRight (derivedExtendScalarsIsoMapDerivedCategory f) _ ≪≫
     (ModuleCat.extendScalars f).mapDerivedCategoryCompHomologyFunctorIso i
 
-end TauCeti
+@[simp] theorem derivedExtendScalarsCompHomologyFunctorIso_hom_app (i : ℤ)
+    (K : DerivedCategory (ModuleCat.{u} R)) :
+    (f.derivedExtendScalarsCompHomologyFunctorIso i).hom.app K =
+      (homologyFunctor (ModuleCat S) i).map
+        (f.derivedExtendScalarsIsoMapDerivedCategory.hom.app K) ≫
+        ((ModuleCat.extendScalars f).mapDerivedCategoryCompHomologyFunctorIso i).hom.app K := by
+  rfl
+
+@[simp] theorem derivedExtendScalarsCompHomologyFunctorIso_inv_app (i : ℤ)
+    (K : DerivedCategory (ModuleCat.{u} R)) :
+    (f.derivedExtendScalarsCompHomologyFunctorIso i).inv.app K =
+      ((ModuleCat.extendScalars f).mapDerivedCategoryCompHomologyFunctorIso i).inv.app K ≫
+        (homologyFunctor (ModuleCat S) i).map
+          (f.derivedExtendScalarsIsoMapDerivedCategory.inv.app K) := by
+  rfl
+
+end RingHom
