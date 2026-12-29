@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Local
 public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Kernel
+import QPainleve.AlgebraicGeometry.VectorBundle.Zero
 
 /-! # The expected kernel rank at cuts with bundle obstruction -/
 
@@ -83,6 +84,25 @@ theorem HasLocalDiagonalIndex.exists_rank_of_cokernel [Nonempty Y]
     obtain ⟨m, hm, he⟩ := aux j
     rwa [show n = m by omega]
 
+omit ha hg in
+private theorem rank_of_index {N : Y.Modules} {r : ℤ} {k : ℕ}
+    (h : Nonempty Y → ∃ n : ℕ, isVectorBundleOfRank Y n N ∧ (n : ℤ) - k = r) :
+    isVectorBundleOfRank Y (r + (k : ℤ)).toNat N := by
+  cases isEmpty_or_nonempty Y with
+  | inl he => exact isVectorBundleOfRank_of_isEmpty
+  | inr hne =>
+    obtain ⟨n, hn, he⟩ := h hne
+    convert hn using 1
+    omega
+
+/-- A bundle obstruction of rank `k` contributes `k` to the intersection rank. -/
+theorem HasDiagonalIndex.rank_of_cokernel (h : HasDiagonalIndex P d e)
+    (c : I → ℤ) {k : ℕ}
+    (hk : isVectorBundleOfRank Y k (cokernel (quotientDiagonal (cut c)))) :
+    isVectorBundleOfRank Y (e - ∑ i, c i * (d i : ℤ) + (k : ℤ)).toNat
+      (⨅ i, P i (c i) : Subobject M) := by
+  exact rank_of_index fun _ ↦ h.exists_rank_of_cokernel ha hg c hk
+
 /-- A bundle obstruction of rank `k` contributes `k` to the expected
 intersection rank, with only local index witnesses. -/
 theorem HasLocalDiagonalIndex.rank_of_cokernel (h : HasLocalDiagonalIndex P d e)
@@ -90,12 +110,7 @@ theorem HasLocalDiagonalIndex.rank_of_cokernel (h : HasLocalDiagonalIndex P d e)
     (hk : isVectorBundleOfRank Y k (cokernel (quotientDiagonal (cut c)))) :
     isVectorBundleOfRank Y (e - ∑ i, c i * (d i : ℤ) + (k : ℤ)).toNat
       (⨅ i, P i (c i) : Subobject M) := by
-  cases isEmpty_or_nonempty Y with
-  | inl he => exact isVectorBundleOfRank_of_isEmpty
-  | inr hne =>
-    obtain ⟨n, hn, he⟩ := h.exists_rank_of_cokernel ha hg c hk
-    convert hn using 1
-    omega
+  exact rank_of_index fun _ ↦ h.exists_rank_of_cokernel ha hg c hk
 
 /-- Raising the cut subtracts the ranks of the intervening grades
 provided that the new diagonal is still epic. -/
@@ -103,13 +118,8 @@ theorem HasDiagonalIndex.rank_of_epi (h : HasDiagonalIndex P d e)
     (c : I → ℤ) (hc : Epi (quotientDiagonal (fun i ↦ P i (c i)))) :
     HasDiagonalRank (fun i ↦ P i (c i)) (e - ∑ i, c i * (d i : ℤ)).toNat := by
   refine ⟨hc, ?_⟩
-  cases isEmpty_or_nonempty Y with
-  | inl he => exact isVectorBundleOfRank_of_isEmpty
-  | inr hne =>
-    obtain ⟨n, hn, he⟩ := h.exists_rank_of_cokernel ha hg c
-      (isVectorBundleOfRank_of_isZero (isZero_cokernel_of_epi _))
-    convert hn using 1
-    omega
+  simpa using h.rank_of_cokernel ha hg c
+    (isVectorBundleOfRank_of_isZero (isZero_cokernel_of_epi _))
 
 /-- Local witnesses suffice on an arbitrary base. The formula applies
 to each epic cut, irrespective of how low the local witnesses are. -/

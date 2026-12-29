@@ -7,6 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Abelian.Exact
 public import TauCeti.CategoryTheory.Subobject.Limits
+import TauCeti.Algebra.Homology.ShortComplex.Exact
 
 /-!
 # Functorial comparison of kernels and quotients
@@ -100,16 +101,24 @@ section
 
 variable {X Y Z : C}
 
+private theorem exact_kernelSubobject_arrow (p : X ⟶ Y) :
+    (ShortComplex.mk (kernelSubobject p).arrow p (kernelSubobject_arrow_comp p)).Exact := by
+  rw [ShortComplex.exact_iff_image_eq_kernel]
+  change imageSubobject (kernelSubobject p).arrow = kernelSubobject p
+  rw [imageSubobject_mono, Subobject.mk_arrow]
+
 /-- Postcomposition preserves the kernel of an epimorphism precisely
 when the second morphism is monic. -/
 theorem Limits.kernelSubobject_comp_eq_iff_of_epi (p : X ⟶ Y) [Epi p] (i : Y ⟶ Z) :
     kernelSubobject (p ≫ i) = kernelSubobject p ↔ Mono i := by
-  refine ⟨fun h ↦ Preadditive.mono_of_cancel_zero _ ?_, fun _ ↦ kernelSubobject_comp_mono _ _⟩
-  intro T a ha
-  have hh : pullback.fst a p ≫ a = 0 := by
-    rw [pullback.condition, ← kernelSubobject_factors_iff, ← h, kernelSubobject_factors_iff,
-      ← Category.assoc, ← pullback.condition, Category.assoc, ha, comp_zero]
-  exact zero_of_epi_comp _ hh
+  refine ⟨fun h ↦ ?_, fun _ ↦ kernelSubobject_comp_mono _ _⟩
+  let S := ShortComplex.mk (kernelSubobject p).arrow p (kernelSubobject_arrow_comp p)
+  have hS : S.Exact := exact_kernelSubobject_arrow p
+  have : Epi S.g := show Epi p by infer_instance
+  apply hS.mono_of_exact_comp i (by rw [← Category.assoc, S.zero, zero_comp])
+  rw [ShortComplex.exact_iff_image_eq_kernel]
+  change imageSubobject (kernelSubobject p).arrow = kernelSubobject (p ≫ i)
+  rw [imageSubobject_mono, Subobject.mk_arrow, h]
 
 /-- Preserving just the cokernel of the kernel inclusion suffices to
 preserve an epimorphism and exactness at its source. -/
@@ -119,10 +128,7 @@ theorem Functor.imageSubobject_map_kernelSubobject_and_epi_map_of_epi (F : C ⥤
     imageSubobject (F.map (kernelSubobject f).arrow) = kernelSubobject (F.map f) ∧
       Epi (F.map f) := by
   let S := ShortComplex.mk (kernelSubobject f).arrow f (kernelSubobject_arrow_comp f)
-  have he : S.Exact := by
-    rw [ShortComplex.exact_iff_image_eq_kernel]
-    change imageSubobject (kernelSubobject f).arrow = kernelSubobject f
-    rw [imageSubobject_mono, Subobject.mk_arrow]
+  have he : S.Exact := exact_kernelSubobject_arrow f
   have : Epi S.g := show Epi f by infer_instance
   have : PreservesColimit (parallelPair S.f 0) F :=
     show PreservesColimit (parallelPair (kernelSubobject f).arrow 0) F by infer_instance
@@ -131,7 +137,7 @@ theorem Functor.imageSubobject_map_kernelSubobject_and_epi_map_of_epi (F : C ⥤
     epi_of_isColimit_cofork hm⟩
 
 /-- Factoring a map through its image leaves its kernel subobject unchanged. -/
-theorem Limits.kernelSubobject_abelian_factorThruImage (a : X ⟶ Y) :
+@[simp] theorem Limits.kernelSubobject_abelian_factorThruImage (a : X ⟶ Y) :
     kernelSubobject (Abelian.factorThruImage a) = kernelSubobject a := by
   simpa only [Abelian.image.fac] using
     (kernelSubobject_comp_mono (Abelian.factorThruImage a) (Abelian.image.ι a)).symm
@@ -155,18 +161,6 @@ theorem Functor.imageSubobject_map_kernelSubobject_eq_iff (F : C ⥤ D)
     ← F.map_comp, Abelian.image.fac]
 
 end
-
-namespace Functor
-
-variable (F : C ⥤ D) [F.PreservesZeroMorphisms]
-
-/-- Right exactness at the kernel of an epimorphism, as an equality of subobjects. -/
-theorem imageSubobject_map_kernelSubobject_of_epi {N : C} (f : M ⟶ N) [Epi f]
-    [PreservesColimit (parallelPair (kernelSubobject f).arrow 0) F] :
-    imageSubobject (F.map (kernelSubobject f).arrow) = kernelSubobject (F.map f) :=
-  (F.imageSubobject_map_kernelSubobject_and_epi_map_of_epi f).1
-
-end Functor
 
 namespace Subobject
 

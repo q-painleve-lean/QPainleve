@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.ShortExact
-public import QPainleve.AlgebraicGeometry.VectorBundle.Zero
+public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Basic
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.CategoryTheory.Abelian.Images
 
@@ -21,16 +21,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {Y T : Scheme.{u}} {M N : Y.Modules}
-
-/-- Over a nonempty scheme the rank of a vector bundle is unique. -/
-theorem eq_of_isVectorBundleOfRank [Nonempty Y] {r s : ℕ}
-    (hr : isVectorBundleOfRank Y r M) (hs : isVectorBundleOfRank Y s M) : r = s := by
-  obtain ⟨x⟩ := ‹Nonempty Y›
-  exact ((FiniteLocallyFreeSheaf.isConstantRank_iff _ _).mp
-    (isVectorBundleOfRank_iff.mp hr).choose_spec x).symm.trans
-      ((FiniteLocallyFreeSheaf.isConstantRank_iff _ _).mp
-        (isVectorBundleOfRank_iff.mp hs).choose_spec x)
+variable {Y : Scheme.{u}} {M N : Y.Modules}
 
 /-- A morphism between bundles with bundle cokernel has bundle kernel.
 The integer relation records both rank bounds on nonempty schemes. -/

@@ -78,6 +78,14 @@ theorem preservesIntersection_of_epi_quotientDiagonal [Epi (quotientDiagonal U)]
   rw [preservesIntersection_iff]
   exact fun _ ↦ Functor.imageSubobject_map_iInf_arrow_of_epi (pullback _) U
 
+/-- The images commute with intersection exactly when pullback
+preserves the inclusion of the image of the diagonal. -/
+theorem pulled_iInf_eq_iff_mono_pullback_image_ι :
+    pulled g (⨅ i, U i) = ⨅ i, pulled g (U i) ↔
+      Mono ((pullback g).map (Abelian.image.ι (quotientDiagonal U))) := by
+  simp only [pulled_eq_imageSubobject]
+  exact (pullback g).imageSubobject_map_iInf_arrow_eq_iff U
+
 /-- For an epic diagonal, pulling the intersection as an image commutes
 with taking the intersection of the individual pulled images. -/
 theorem pulled_iInf_of_epi_quotientDiagonal [Epi (quotientDiagonal U)] :
