@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.TensorProduct.Pushout
+public import QPainleve.RingTheory.IsTensorProduct.Pushout
 
 /-!
 # Base change of algebra characters along pushouts

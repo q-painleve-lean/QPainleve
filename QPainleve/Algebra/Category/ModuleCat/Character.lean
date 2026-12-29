@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.Pushout
-public import QPainleve.RingTheory.TensorProduct.Character
+public import QPainleve.RingTheory.IsTensorProduct.Character
 
 /-! # Extending modules with scalar action through a character -/
 
@@ -64,6 +64,20 @@ lemma restrictCharacterExtendIso_hom_app_tmul (χ : A →ₐ[R] R) (M : ModuleCa
   exact restrictExtendPushoutIso_hom_app_tmul A R B S M b m
 
 @[simp]
+lemma restrictCharacterExtendIso_inv_app_tmul (χ : A →ₐ[R] R) (M : ModuleCat.{u} R)
+    (s : S) (m : M) :
+    (show (restrictScalars (baseChangeCharacter S B χ : B →+* S)).obj ((P).obj M) ⟶
+      (Q).obj ((restrictScalars (χ : A →+* R)).obj M) from
+      (restrictCharacterExtendIso R A S B χ).inv.app M)
+      (show (restrictScalars (baseChangeCharacter S B χ : B →+* S)).obj ((P).obj M)
+        from s ⊗ₜ[R, algebraMap R S] m) =
+      (algebraMap S B s ⊗ₜ[A, algebraMap A B]
+        (show (restrictScalars (χ : A →+* R)).obj M from m)) := by
+  have h := restrictCharacterExtendIso_hom_app_tmul R A S B χ M (algebraMap S B s) m
+  rw [AlgHom.commutes] at h
+  exact (congrArg ((restrictCharacterExtendIso R A S B χ).inv.app M) h.symm).trans
+    (((restrictCharacterExtendIso R A S B χ).app M).hom_inv_id_apply _)
+
 lemma restrictCharacterExtendIso_inv_app_one_tmul (χ : A →ₐ[R] R) (M : ModuleCat.{u} R)
     (m : M) :
     (show (restrictScalars (baseChangeCharacter S B χ : B →+* S)).obj ((P).obj M) ⟶
@@ -72,9 +86,6 @@ lemma restrictCharacterExtendIso_inv_app_one_tmul (χ : A →ₐ[R] R) (M : Modu
       (show (restrictScalars (baseChangeCharacter S B χ : B →+* S)).obj ((P).obj M)
         from (1 : S) ⊗ₜ[R, algebraMap R S] m) =
       ((1 : B) ⊗ₜ[A, algebraMap A B] (show (restrictScalars (χ : A →+* R)).obj M from m)) := by
-  have h := restrictCharacterExtendIso_hom_app_tmul R A S B χ M 1 m
-  rw [map_one] at h
-  exact (congrArg ((restrictCharacterExtendIso R A S B χ).inv.app M) h.symm).trans
-    (((restrictCharacterExtendIso R A S B χ).app M).hom_inv_id_apply _)
+  simpa only [map_one] using restrictCharacterExtendIso_inv_app_tmul R A S B χ M 1 m
 
 end ModuleCat

@@ -42,13 +42,6 @@ def linePairBaseChangeId :
       𝟭 _ := Discrete.natIso fun χ ↦ Discrete.eqToIso (baseChangeCharacter_self R A χ.as)
   exact NatIso.prod k e.core
 
-/-- The line coordinate computes the usual scalar extension. -/
-theorem linePairBaseChange_obj_snd_obj (p : Pairs) :
-    ((linePairBaseChange R A S B).obj p).2.of.obj =
-      (extendScalars (algebraMap R S)).obj p.2.of.obj := by
-  rw [linePairBaseChange_obj_snd]
-  rfl
-
 @[simp] theorem linePairBaseChangeId_hom_app_snd (p : Pairs) :
     ((linePairBaseChangeId R A).hom.app p).2.iso.hom.hom =
       eqToHom (linePairBaseChange_obj_snd_obj R A R A p) ≫

@@ -29,21 +29,25 @@ variable (R A S B : Type u) [CommRing R] [CommRing A] [CommRing S] [CommRing B]
   [Algebra R A] [Algebra R S] [Algebra R B] [Algebra A B] [Algebra S B]
   [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R A S B]
   [HasDerivedCategory.{w} (ModuleCat.{u} R)] [HasDerivedCategory.{w'} (ModuleCat.{u} A)]
-  [HasDerivedCategory.{w₁} (ModuleCat.{u} S)] [HasDerivedCategory.{w₂} (ModuleCat.{u} B)]
+  [HasDerivedCategory.{w₂} (ModuleCat.{u} B)]
   (j : ℤ)
+
+variable [Module.Flat R A]
 
 local notation "I" => ObjectProperty.ι (lineRepresentationProperty R A j)
 local notation "I'" => ObjectProperty.ι (lineRepresentationProperty S B j)
 local notation "H" => homologyFunctor (ModuleCat A) j
-local notation "J" => singleFunctor (ModuleCat B) j
 local notation "E" => lineRepresentationEquiv R A j
+local notation "D" => ObjectProperty.FullSubcategory (lineRepresentationProperty R A j)
+local notation "T" => derivedExtendScalars (algebraMap A B)
+
+section
+
+variable [HasDerivedCategory.{w₁} (ModuleCat.{u} S)]
 
 local notation "V" => lineRepresentationBaseChange R A S B j
 
-local notation "T" => derivedExtendScalars (algebraMap A B)
 local notation "Σ" => singleFunctor (ModuleCat A) j
-
-variable [Module.Flat R A]
 
 local notation "ι" => Core.inclusion _
 
@@ -60,11 +64,7 @@ def lineRepresentationBaseChangeDerivedIso :
     have := invertible_restrictScalars_homology_of_lineRepresentationProperty R A j K
     isIso_derivedExtendScalarsSingleHom_of_flat R A S B j ((H).obj K.obj.of)
   exact Functor.isoWhiskerRight e (ι ⋙ T) ≪≫ asIso a ≪≫
-    Functor.isoWhiskerRight ((lineRepresentationProperty S B j).liftCompιIso
-      (I ⋙ (H).core ⋙ (ModuleCat.extendScalars (algebraMap A B)).core ⋙ (J).core)
-      (fun K ↦ ((V).obj K).property)).symm ι
-
-local notation "D" => ObjectProperty.FullSubcategory (lineRepresentationProperty R A j)
+    Functor.isoWhiskerRight (lineRepresentationBaseChangeCompιIso R A S B j).symm ι
 
 @[simp] theorem lineRepresentationBaseChangeDerivedIso_hom_app (K : D) :
     (lineRepresentationBaseChangeDerivedIso R A S B j).hom.app K =
@@ -73,6 +73,9 @@ local notation "D" => ObjectProperty.FullSubcategory (lineRepresentationProperty
         (Σ).core.map ((lineRepresentationEquivHomologyIso R A j).hom.app K)).iso.hom ≫
       ((algebraMap A B).derivedExtendScalarsSingleHom j).app ((H).obj K.obj.of) ≫
       (eqToHom (lineRepresentationBaseChange_obj_obj R A S B j K).symm).iso.hom := by
+  simp only [lineRepresentationBaseChangeDerivedIso, Iso.trans_hom, NatTrans.comp_app,
+    Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, Iso.symm_hom,
+    lineRepresentationBaseChangeCompιIso_inv_app]
   rfl
 
 @[simp] theorem lineRepresentationBaseChangeDerivedIso_inv_app (K : D) :
@@ -92,12 +95,15 @@ local notation "D" => ObjectProperty.FullSubcategory (lineRepresentationProperty
   exact ((Core.inclusion _).mapIso
     (eqToIso (lineRepresentationBaseChange_obj_obj R A S B j K))).hom_inv_id.symm
 
+end
+
 include S in
 /-- Under derived extension the scheme-theoretic support of the surviving
 module is given by the extended annihilator ideal. -/
 theorem annihilator_homology_derivedExtendScalars_of_lineRepresentation (K : D) :
     Module.annihilator B ((homologyFunctor (ModuleCat B) j).obj ((T).obj K.obj.of)) =
       (Module.annihilator A ((H).obj K.obj.of)).map (algebraMap A B) := by
+  let := HasDerivedCategory.standard (ModuleCat.{u} S)
   let e := (homologyFunctor (ModuleCat B) j).mapIso
     ((lineRepresentationBaseChangeDerivedIso R A S B j).app K)
   exact e.toLinearEquiv.annihilator_eq.trans (lineRepresentationBaseChange_annihilator R A S B j K)

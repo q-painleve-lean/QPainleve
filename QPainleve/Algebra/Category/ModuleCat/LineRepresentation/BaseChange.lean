@@ -87,6 +87,13 @@ def linePairBaseChange : Pairs ⥤ Pairs' :=
     ((linePairBaseChange R A S B).obj p).2 =
       (InvertibleModules.extendScalars (algebraMap R S)).core.obj p.2 := by rfl
 
+/-- The line coordinate computes the usual scalar extension. -/
+theorem linePairBaseChange_obj_snd_obj (p : Pairs) :
+    ((linePairBaseChange R A S B).obj p).2.of.obj =
+      (extendScalars (algebraMap R S)).obj p.2.of.obj := by
+  rw [linePairBaseChange_obj_snd]
+  rfl
+
 @[simp] theorem linePairBaseChange_map_snd {p q : Pairs} (a : p ⟶ q) :
     ((linePairBaseChange R A S B).map a).2 =
       eqToHom (linePairBaseChange_obj_snd R A S B p) ≫

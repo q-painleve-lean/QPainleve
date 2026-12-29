@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.RingTheory.TensorProduct.Pushout
+public import QPainleve.RingTheory.IsTensorProduct.Pushout
 public import TauCeti.Algebra.Category.ModuleCat.ExtendScalars.Comp
 
 /-!

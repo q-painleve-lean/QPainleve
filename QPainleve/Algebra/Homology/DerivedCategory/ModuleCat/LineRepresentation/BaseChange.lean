@@ -54,7 +54,7 @@ local notation "E'" => lineRepresentationEquiv S B j
 local notation "U" => linePairBaseChange R A S B
 
 /-- Base change on the groupoid of derived line representations in degree `j`. -/
-@[expose] def lineRepresentationBaseChange : D ⥤ D' :=
+def lineRepresentationBaseChange : D ⥤ D' :=
   (lineRepresentationProperty S B j).lift (I ⋙ (H).core ⋙ (Q').core ⋙ (J).core) fun K ↦ by
     rw [lineRepresentationProperty_iff, singleDegreeProperty_one_restrictScalars_iff]
     exact ⟨_, invertible_restrictScalars_extendScalars R A S B _
@@ -72,6 +72,20 @@ local notation "V" => lineRepresentationBaseChange R A S B j
         eqToHom (lineRepresentationBaseChange_obj_obj R A S B j L).symm := by
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   rfl
+
+/-- Forgetting the line property identifies base change with extending the
+surviving homology and placing it back in its original degree. -/
+def lineRepresentationBaseChangeCompιIso :
+    V ⋙ I' ≅ I ⋙ (H).core ⋙ (Q').core ⋙ (J).core :=
+  (lineRepresentationProperty S B j).liftCompιIso _ (fun K ↦ ((V).obj K).property)
+
+@[simp] theorem lineRepresentationBaseChangeCompιIso_hom_app (K : D) :
+    (lineRepresentationBaseChangeCompιIso R A S B j).hom.app K =
+      eqToHom (lineRepresentationBaseChange_obj_obj R A S B j K) := by rfl
+
+@[simp] theorem lineRepresentationBaseChangeCompιIso_inv_app (K : D) :
+    (lineRepresentationBaseChangeCompιIso R A S B j).inv.app K =
+      eqToHom (lineRepresentationBaseChange_obj_obj R A S B j K).symm := by rfl
 
 /-- Homology of the changed representation is the extension of homology,
 naturally in the derived representation. -/
@@ -146,10 +160,9 @@ original line. The comparison is natural on the whole groupoid. -/
 def lineRepresentationBaseChangeInverseSndIso :
     V ⋙ (E').inverse ⋙ CategoryTheory.Prod.snd _ _ ⋙ (invertibleModules S).ι.core ≅
       (E).inverse ⋙ CategoryTheory.Prod.snd _ _ ⋙ (invertibleModules R).ι.core ⋙ (P).core :=
-  Functor.isoWhiskerLeft V (lineRepresentationEquivInverseSndIso S B j) ≪≫
-    Functor.isoWhiskerRight (lineRepresentationBaseChangeHomologyIso R A S B j) (G).core ≪≫
-    Functor.isoWhiskerLeft (I ⋙ (H).core) (restrictExtendPushoutIso R A S B).symm.core ≪≫
-    Functor.isoWhiskerRight (lineRepresentationEquivInverseSndIso R A j).symm (P).core
+  Functor.isoWhiskerRight (lineRepresentationBaseChangeInverseIso R A S B j)
+    (CategoryTheory.Prod.snd _ _ ⋙ (invertibleModules S).ι.core) ≪≫
+      eqToIso (by rw [linePairBaseChange_def]; rfl)
 
 @[simp] theorem lineRepresentationBaseChangeHomologyIso_hom_app_iso (K : D) :
     ((lineRepresentationBaseChangeHomologyIso R A S B j).hom.app K).iso =
@@ -206,17 +219,23 @@ local notation "Pairs" => Discrete (A →ₐ[R] R) ×
 
 @[simp] theorem lineRepresentationBaseChangeInverseSndIso_hom_app (K : D) :
     (lineRepresentationBaseChangeInverseSndIso R A S B j).hom.app K =
-      (lineRepresentationEquivInverseSndIso S B j).hom.app ((V).obj K) ≫
-        (G).core.map ((lineRepresentationBaseChangeHomologyIso R A S B j).hom.app K) ≫
-        (restrictExtendPushoutIso R A S B).core.inv.app ((H).core.obj K.obj) ≫
-        (P).core.map ((lineRepresentationEquivInverseSndIso R A j).inv.app K) := by rfl
+      (invertibleModules S).ι.core.map
+        ((lineRepresentationBaseChangeInverseIso R A S B j).hom.app K).2 ≫
+      eqToHom (congrArg (invertibleModules S).ι.core.obj
+        (linePairBaseChange_obj_snd R A S B ((E).inverse.obj K))) := by
+  simp only [lineRepresentationBaseChangeInverseSndIso, Iso.trans_hom,
+    NatTrans.comp_app, eqToIso.hom, eqToHom_app]
+  rfl
 
 @[simp] theorem lineRepresentationBaseChangeInverseSndIso_inv_app (K : D) :
     (lineRepresentationBaseChangeInverseSndIso R A S B j).inv.app K =
-      (((P).core.map ((lineRepresentationEquivInverseSndIso R A j).hom.app K) ≫
-        (restrictExtendPushoutIso R A S B).core.hom.app ((H).core.obj K.obj)) ≫
-        (G).core.map ((lineRepresentationBaseChangeHomologyIso R A S B j).inv.app K)) ≫
-        (lineRepresentationEquivInverseSndIso S B j).inv.app ((V).obj K) := by rfl
+      eqToHom (congrArg (invertibleModules S).ι.core.obj
+        (linePairBaseChange_obj_snd R A S B ((E).inverse.obj K)).symm) ≫
+      (invertibleModules S).ι.core.map
+        ((lineRepresentationBaseChangeInverseIso R A S B j).inv.app K).2 := by
+  simp only [lineRepresentationBaseChangeInverseSndIso, Iso.trans_inv,
+    NatTrans.comp_app, eqToIso.inv, eqToHom_app]
+  rfl
 
 @[simp] theorem lineRepresentationBaseChangeRestrictIso_hom_app (K : D) :
     (lineRepresentationBaseChangeRestrictIso R A S B j).hom.app K =

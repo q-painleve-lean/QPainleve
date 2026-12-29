@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.LineRepresentation.Pushout
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Pushout
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.LineRepresentation.Criterion
 
 /-!
@@ -22,7 +22,7 @@ public noncomputable section
 open CategoryTheory TauCeti ModuleCat
 open TauCeti.DerivedDeRham
 
-universe u w w' w₁ w₂
+universe u w w' w₂
 
 namespace DerivedCategory
 
@@ -30,7 +30,7 @@ variable (R A S B : Type u) [CommRing R] [CommRing A] [CommRing S] [CommRing B]
   [Algebra R A] [Algebra R S] [Algebra R B] [Algebra A B] [Algebra S B]
   [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R A S B]
   [HasDerivedCategory.{w} (ModuleCat.{u} R)] [HasDerivedCategory.{w'} (ModuleCat.{u} A)]
-  [HasDerivedCategory.{w₁} (ModuleCat.{u} S)] [HasDerivedCategory.{w₂} (ModuleCat.{u} B)]
+  [HasDerivedCategory.{w₂} (ModuleCat.{u} B)]
   (j : ℤ)
 
 local notation "F" => ModuleCat.restrictScalars (algebraMap R A)
@@ -48,6 +48,7 @@ theorem existsUnique_character_derivedExtendScalars_iff_geometric
       ∀ (k : Type u) [Field k] [IsAlgClosed k] (g : S →+* k) (i : ℤ),
         ((F).mapDerivedCategory.obj K).fieldHomologyRank (g.comp (algebraMap R S)) i =
           if i = j then 1 else 0 := by
+  let := HasDerivedCategory.standard (ModuleCat.{u} S)
   refine (singleDegreeProperty_one_restrictScalars_iff_existsUnique S ((T).obj K) j).symm.trans ?_
   refine ((singleDegreeProperty S j 1).prop_iff_of_iso
     ((derivedRestrictExtendPushoutIso R A S B).app K)).symm.trans ?_

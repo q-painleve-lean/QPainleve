@@ -17,15 +17,15 @@ public section
 
 open CategoryTheory TauCeti ModuleCat
 
-universe u w w' w₁ w₂
+universe u w' w₂
 
 namespace DerivedCategory
 
 variable (R A S B : Type u) [CommRing R] [CommRing A] [CommRing S] [CommRing B]
   [Algebra R A] [Algebra R S] [Algebra R B] [Algebra A B] [Algebra S B]
   [IsScalarTower R A B] [IsScalarTower R S B] [Algebra.IsPushout R A S B]
-  [HasDerivedCategory.{w} (ModuleCat.{u} R)] [HasDerivedCategory.{w'} (ModuleCat.{u} A)]
-  [HasDerivedCategory.{w₁} (ModuleCat.{u} S)] [HasDerivedCategory.{w₂} (ModuleCat.{u} B)]
+  [HasDerivedCategory.{w'} (ModuleCat.{u} A)]
+  [HasDerivedCategory.{w₂} (ModuleCat.{u} B)]
   (j : ℤ)
 
 local notation "F" => ModuleCat.restrictScalars (algebraMap R A)
@@ -37,6 +37,8 @@ derived extension across a pushout, without flatness over the algebra. -/
 theorem isIso_derivedExtendScalarsSingleHom_of_flat [Module.Flat R A]
     (M : ModuleCat.{u} A) [Module.Flat R ((F).obj M)] :
     IsIso (((algebraMap A B).derivedExtendScalarsSingleHom j).app M) := by
+  let := HasDerivedCategory.standard (ModuleCat.{u} R)
+  let := HasDerivedCategory.standard (ModuleCat.{u} S)
   let e := (derivedRestrictExtendPushoutIso R A S B).symm.app
     ((singleFunctor (ModuleCat A) j).obj M) ≪≫
       (derivedExtendScalars (algebraMap R S)).mapIso

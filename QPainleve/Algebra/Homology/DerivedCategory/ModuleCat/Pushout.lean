@@ -58,70 +58,42 @@ private def extendRestrictToComplex : Q ⋙ Y ⟶ Z :=
   Functor.whiskerRight (derivedExtendScalarsCounit (algebraMap A B)) (G).mapDerivedCategory ≫
     Functor.whiskerLeft (complexBaseChange (algebraMap A B)) (G).mapDerivedCategoryFactors.hom
 
-private def restrictExtendIso [Module.Flat R A] : L ⋙ Q ⋙ X ≅ L ⋙ Z := by
-  let α := Functor.whiskerLeft (L) (restrictExtendToComplex R A S B)
-  haveI : IsIso α := by
-    refine (NatTrans.isIso_iff_isIso_app _).mpr (fun K ↦ ?_)
-    have := isKFlat_restrictScalars_kFlatResolutionFunctor_obj
-      (RingHom.flat_algebraMap_iff.mpr (inferInstance : Module.Flat R A)) K
-    dsimp only [α, restrictExtendToComplex, Functor.whiskerLeft_app, NatTrans.comp_app,
-      Functor.whiskerRight_app]
-    infer_instance
-  exact asIso α
+local notation "W" => HomologicalComplex.quasiIso (ModuleCat A) (ComplexShape.up ℤ)
 
-private def extendRestrictIso : L ⋙ Q ⋙ Y ≅ L ⋙ Z := by
-  let β := Functor.whiskerLeft (L) (extendRestrictToComplex A S B)
-  haveI : IsIso β := by
-    refine (NatTrans.isIso_iff_isIso_app _).mpr (fun K ↦ ?_)
-    dsimp only [β, extendRestrictToComplex, Functor.whiskerLeft_app, NatTrans.comp_app,
-      Functor.whiskerRight_app]
-    infer_instance
-  exact asIso β
+private theorem isIso_extendRestrictToComplex_app
+    (K : CochainComplex (ModuleCat.{u} A) ℤ) [K.IsKFlat] :
+    IsIso ((extendRestrictToComplex A S B).app K) := by
+  dsimp only [extendRestrictToComplex, NatTrans.comp_app, Functor.whiskerRight_app,
+    Functor.whiskerLeft_app]
+  infer_instance
 
-private def resolvedComparison [Module.Flat R A] : L ⋙ Q ⋙ X ≅ L ⋙ Q ⋙ Y :=
-  restrictExtendIso R A S B ≪≫ (extendRestrictIso A S B).symm
+private instance : (Y).IsLeftDerivedFunctor (extendRestrictToComplex A S B) W := by
+  apply (isLeftDerivedFunctor_extendScalars_iff_isIso (algebraMap A B) _
+    ((G).mapHomologicalComplex_upToQuasiIso_Q_inverts_quasiIso (.up ℤ)) _).mpr
+  intro K hK
+  exact isIso_extendRestrictToComplex_app A S B K
 
-private def resolutionQIso : L ⋙ Q ≅ 𝟭 _ ⋙ Q := by
-  haveI : IsIso (Functor.whiskerRight (q) Q) :=
-    (NatTrans.isIso_iff_isIso_app _).mpr (fun K ↦ by
-      change IsIso (Q.map ((q).app K))
-      infer_instance)
-  exact asIso (Functor.whiskerRight (q) Q)
+private def pushoutComparison : X ⟶ Y :=
+  (Y).leftDerivedLift (extendRestrictToComplex A S B) W (X) (restrictExtendToComplex R A S B)
 
-private def pushoutComparison [Module.Flat R A] : Q ⋙ X ≅ Q ⋙ Y := by
-  let e := resolutionQIso A
-  exact Functor.isoWhiskerRight e.symm (X) ≪≫ resolvedComparison R A S B ≪≫
-    Functor.isoWhiskerRight e (Y)
+private instance [Module.Flat R A] : IsIso (pushoutComparison R A S B) := by
+  rw [(CochainComplex.KFlat.localizerMorphism (ModuleCat A)).isIso_iff_of_hasLeftResolutions Q]
+  intro K
+  rw [CochainComplex.KFlat.localizerMorphism_functor, ObjectProperty.ι_obj]
+  refine (NatTrans.isIso_app_iff_of_iso (pushoutComparison R A S B)
+    (asIso (Q.map ((q).app K.obj)))).mp ?_
+  have := isKFlat_restrictScalars_kFlatResolutionFunctor_obj
+    (RingHom.flat_algebraMap_iff.mpr (inferInstance : Module.Flat R A)) K.obj
+  have := isIso_extendRestrictToComplex_app A S B ((L).obj K.obj)
+  refine IsIso.of_isIso_fac_right ((Y).leftDerived_fac_app (extendRestrictToComplex A S B)
+    W (X) (restrictExtendToComplex R A S B) ((L).obj K.obj)) (hh := ?_)
+  dsimp only [restrictExtendToComplex, NatTrans.comp_app, Functor.whiskerLeft_app,
+    Functor.whiskerRight_app]
+  infer_instance
 
 /-- Derived base change for a flat algebra and an arbitrary base map. -/
 def derivedRestrictExtendPushoutIso [Module.Flat R A] : X ≅ Y :=
-  (Localization.fullyFaithfulWhiskeringLeft Q (HomologicalComplex.quasiIso _ _) _).preimageIso
-    (pushoutComparison R A S B)
-
-private theorem resolvedComparison_comp [Module.Flat R A]
-    (K : CochainComplex (ModuleCat.{u} A) ℤ) :
-    (resolvedComparison R A S B).hom.app K ≫
-      (extendRestrictToComplex A S B).app ((L).obj K) =
-        (restrictExtendToComplex R A S B).app ((L).obj K) := by
-  change ((restrictExtendIso R A S B).hom.app K ≫ (extendRestrictIso A S B).inv.app K) ≫
-    (extendRestrictIso A S B).hom.app K = (restrictExtendIso R A S B).hom.app K
-  rw [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
-
-private theorem pushoutComparison_comp [Module.Flat R A]
-    (K : CochainComplex (ModuleCat.{u} A) ℤ) :
-    (pushoutComparison R A S B).hom.app K ≫ (extendRestrictToComplex A S B).app K =
-      (restrictExtendToComplex R A S B).app K := by
-  let e := resolutionQIso A
-  change ((X).map (e.inv.app K) ≫ (resolvedComparison R A S B).hom.app K ≫
-    (Y).map (e.hom.app K)) ≫ _ = _
-  rw [Category.assoc, Category.assoc]
-  change _ ≫ _ ≫ (Q ⋙ Y).map ((q).app K) ≫ _ = _
-  erw [(extendRestrictToComplex A S B).naturality ((q).app K), ← Category.assoc
-    ((resolvedComparison R A S B).hom.app K), resolvedComparison_comp,
-    ← (restrictExtendToComplex R A S B).naturality]
-  change (X).map (e.inv.app K) ≫ (X).map (e.hom.app K) ≫ _ = _
-  rw [← Category.assoc, ← Functor.map_comp, e.inv_hom_id_app, (X).map_id, Category.id_comp]
-  rfl
+  asIso (pushoutComparison R A S B)
 
 /-- The comparison on any representative is compatible with both derived
 counits and ordinary tensor cancellation. On a K-flat representative whose
@@ -137,12 +109,7 @@ theorem derivedRestrictExtendPushoutIso_hom_app_comp [Module.Flat R A]
         (((F).mapHomologicalComplex (.up ℤ)).obj K) ≫
       Q.map ((NatIso.mapHomologicalComplex (restrictExtendPushoutIso R A S B)
         (.up ℤ)).hom.app K) := by
-  have he : Functor.whiskerLeft Q (derivedRestrictExtendPushoutIso R A S B).hom =
-      (pushoutComparison R A S B).hom :=
-    (Localization.fullyFaithfulWhiskeringLeft Q (HomologicalComplex.quasiIso _ _) _).map_preimage _
-  have h := NatTrans.congr_app he K
-  rw [Functor.whiskerLeft_app] at h
-  rw [h]
-  exact pushoutComparison_comp R A S B K
+  exact (Y).leftDerived_fac_app (extendRestrictToComplex A S B) W (X)
+    (restrictExtendToComplex R A S B) K
 
 end DerivedCategory
