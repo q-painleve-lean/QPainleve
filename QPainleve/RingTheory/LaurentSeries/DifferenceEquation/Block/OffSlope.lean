@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Data.Matrix.Block.Projection
 import QPainleve.Data.Matrix.Block.Bijection
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Block.Weights
 import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Block.Diagonal
@@ -32,18 +31,6 @@ local notation "I" => (Σ i, ZMod (m i))
 variable {m} (a : ι → ℤ)
 
 local notation "λₘ" => fun i ↦ (a i : ℚ) / m i
-
-/-- Removing all blocks with equal labels preserves every system of block cutoffs. -/
-theorem noncompactPart_mem_blockCutoffs {S V : Type*} [Semiring S] [AddCommMonoid V] [Module S V]
-    {L : Type*} [DecidableEq L] (s : ι → L)
-    {d : ι → ι → ℚ} {X : Matrix I I (HahnSeries ℤ V)} (hx : X ∈ blockCutoffs S V m d) :
-    noncompactPart (s ∘ Sigma.fst) X ∈ blockCutoffs S V m d := by
-  rw [mem_blockCutoffs_iff] at hx ⊢
-  intro i j
-  rw [submatrix_noncompactPart]
-  split
-  · exact Submodule.zero_mem _
-  · exact hx i j
 
 variable {R : Type*} [CommRing R] [∀ i, NeZero (m i)] [Fintype ι] [DecidableEq ι]
     (u : ∀ i, ZMod (m i) → Rˣ) (q : Rˣ) (d : ι → ι → ℚ)

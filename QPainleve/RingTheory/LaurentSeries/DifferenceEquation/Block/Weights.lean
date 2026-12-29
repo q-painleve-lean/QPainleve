@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Data.Matrix.Block.Projection
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Cyclic.Block
 public import TauCeti.LinearAlgebra.Matrix.Submatrix.Basic
 
@@ -43,6 +44,18 @@ def blockCutoffs (S V : Type*) [Semiring S] [AddCommMonoid V] [Module S V]
     X ∈ blockCutoffs S V m d ↔ ∀ i j,
       X.submatrix (Sigma.mk i) (Sigma.mk j) ∈ cyclicMatrixLattice S V (m i) (m j) (d i j) :=
   Iff.rfl
+
+/-- Removing all blocks with equal labels preserves every system of block cutoffs. -/
+theorem noncompactPart_mem_blockCutoffs
+    {L : Type*} [DecidableEq L] (s : ι → L)
+    {d : ι → ι → ℚ} {X : Matrix I I (HahnSeries ℤ V)} (hx : X ∈ blockCutoffs S V m d) :
+    noncompactPart (s ∘ Sigma.fst) X ∈ blockCutoffs S V m d := by
+  rw [mem_blockCutoffs_iff] at hx ⊢
+  intro i j
+  rw [submatrix_noncompactPart]
+  split
+  · exact Submodule.zero_mem _
+  · exact hx i j
 
 /-- The underlying set of a cutoff lattice is a blockwise constraint. -/
 theorem coe_blockCutoffs (d : ι → ι → ℚ) :
