@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Detection
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Geometric.Fiber
 public import QPainleve.AlgebraicGeometry.VectorBundle.Field
 import QPainleve.AlgebraicGeometry.Modules.Pushforward.FiniteSupport.Criterion
 import QPainleve.AlgebraicGeometry.Modules.StalkSupport.GeometricFiber
@@ -25,6 +26,25 @@ open AlgebraicGeometry.Scheme.Modules
 
 universe u
 
+namespace AlgebraicGeometry.Scheme.Modules
+
+/-- The presentation by a section on each geometric fibre is equivalent to
+the intrinsic graph-line property there. Sections over a field are closed. -/
+theorem hasGeometricGraphLines_iff_graphLineProperty {X S : Scheme.{u}} (M : X.Modules)
+    (f : X ⟶ S) :
+    M.HasGeometricGraphLines f ↔
+      ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
+        (Limits.pullback.snd f g).graphLineProperty
+          ((pullback (Limits.pullback.fst f g)).core.obj ⟨M⟩) := by
+  rw [M.hasGeometricGraphLines_iff]
+  refine forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun g ↦ ?_
+  rw [Scheme.Hom.graphLineProperty_iff_exists_closed]
+  exact ⟨fun ⟨σ, L, e⟩ ↦
+    ⟨σ, isClosedImmersion_of_comp_eq_id _ σ.section_ σ.id, L, e⟩,
+    fun ⟨σ, _, L, e⟩ ↦ ⟨σ, L, e⟩⟩
+
+end AlgebraicGeometry.Scheme.Modules
+
 namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (M : Core X.Modules)
@@ -36,21 +56,20 @@ theorem graphLineProperty_iff_geometric :
       ∃ (_ : M.of.IsQuasicoherent)
         (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M.of, U)),
         IsProper ((M.of.annihilator hM).subschemeι ≫ f) ∧ M.of.IsFlatOver f ∧
-        ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
-          (Limits.pullback.snd f g).graphLineProperty
-            ((pullback (Limits.pullback.fst f g)).core.obj M) := by
+        M.of.HasGeometricGraphLines f := by
   constructor
   · intro h
     obtain ⟨hQ, hM, -⟩ := (f.graphLineProperty_iff M).mp h
     have := h.isIso_support hM
     exact ⟨hQ, hM, inferInstance, h.isFlatOver,
-      fun _ _ _ g ↦ (IsPullback.of_hasPullback f g).graphLineProperty_pullback h⟩
+      (M.of.hasGeometricGraphLines_iff_graphLineProperty f).mpr fun _ _ _ g ↦
+        (IsPullback.of_hasPullback f g).graphLineProperty_pullback h⟩
   rintro ⟨hQ, hM, hp, hf, h⟩
   apply f.graphLineProperty_of_flat_of_exists M hM hf
   intro s
   let g := S.fromSpecAlgebraicClosure s
   exact ⟨_, _, g, _, _, ⟨default, S.fromSpecAlgebraicClosure_apply s _⟩,
-    IsPullback.of_hasPullback f g, h _ g⟩
+    IsPullback.of_hasPullback f g, (M.of.hasGeometricGraphLines_iff_graphLineProperty f).mp h _ g⟩
 
 /-- A numerical version of the fibre test. On a finite set of points
 it suffices that the space of sections have dimension one. In particular
