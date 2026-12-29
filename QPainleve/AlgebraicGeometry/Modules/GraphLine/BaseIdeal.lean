@@ -39,8 +39,8 @@ include h
 
 /-- At most one generator is needed locally on the ambient space.
 This uses no properness assumption. -/
-theorem cyclic [M.IsFiniteType] : M.generatorLocus 1 = ⊤ := by
-  apply (M.generatorLocus_eq_top_iff_geometric_fibres f 1).mpr
+theorem generatorLocus_one_eq_top [M.IsFiniteType] : M.generatorLocus 1 = ⊤ := by
+  apply (M.generatorLocus_eq_top_iff_geometric_fibers f 1).mpr
   intro K _ _ g
   obtain ⟨σ, L, ⟨e⟩⟩ := h K g
   have := isClosedImmersion_of_comp_eq_id _ σ.section_ σ.id
@@ -52,9 +52,9 @@ theorem annihilator_pullback (p : Y ⟶ X)
     (hN : ∀ V : Y.affineOpens, Module.Finite Γ(Y, V) Γ((pullback p).obj M, V)) :
     ((pullback p).obj M).annihilator hN = (M.annihilator hM).comap p := by
   have := isFiniteType_of_finite_sections M fun U hU ↦ hM ⟨U, hU⟩
-  apply annihilator_pullback_of_cyclic p M hM hN
+  apply annihilator_pullback_of_locally_cyclic p M hM hN
   apply (M.range_subset_generatorLocus_iff p 1).mp
-  rw [h.cyclic]
+  rw [h.generatorLocus_one_eq_top]
   exact Set.subset_univ _
 
 variable [IsProper ((M.annihilator hM).subschemeι ≫ f)]
@@ -85,8 +85,8 @@ theorem ker_support_baseChange :
     ((((pullback p).obj M).annihilator hN).subschemeι ≫ q).ker =
       ((M.annihilator hM).subschemeι ≫ f).ker.comap g := by
   have := h.isThickening_support hM
-  exact ker_support_baseChange_of_annihilator_eq p M hM hN f H
-    (h.annihilator_pullback hM p hN)
+  exact IdealSheafData.ker_eq_comap_of_isPullback _
+    (IdealSheafData.isPullback_subschemeMap_of_eq (h.annihilator_pullback hM p hN) H).flip
 
 /-- A test family has support isomorphic to its base exactly when its
 structure map kills the base ideal. -/

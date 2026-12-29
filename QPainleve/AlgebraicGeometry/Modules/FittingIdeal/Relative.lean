@@ -75,7 +75,7 @@ theorem range_subset_relativeGeneratorLocus_iff :
 
 /-- A global bound is equivalent to the same bound on all geometric fibres
 of any given morphism. -/
-theorem generatorLocus_eq_top_iff_geometric_fibres :
+theorem generatorLocus_eq_top_iff_geometric_fibers :
     M.generatorLocus n = ⊤ ↔
       ∀ (K : Type u) [Field K] [IsAlgClosed K] (x : Spec (.of K) ⟶ S),
         ((pullback (Limits.pullback.fst f x)).obj M).generatorLocus n = ⊤ := by

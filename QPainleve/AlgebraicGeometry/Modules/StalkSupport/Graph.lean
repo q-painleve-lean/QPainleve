@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.ContinuousSection
-public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Pushforward
 
 /-! # Families with geometric point sheaves as fibres
 

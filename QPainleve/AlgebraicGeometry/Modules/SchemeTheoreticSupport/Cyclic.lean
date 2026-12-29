@@ -35,9 +35,9 @@ theorem ker_supportComparison_pow_eq_bot {n : ℕ}
     IdealSheafData.ker_subschemeι]
   exact annihilator_pullback_pow_le_comap p M hM hN h
 
-/-- A cyclic pullback suffices for exact base change. Neither the map
+/-- A locally cyclic pullback suffices for exact base change. Neither the map
 nor the module is required to be flat. -/
-theorem annihilator_pullback_of_cyclic
+theorem annihilator_pullback_of_locally_cyclic
     (h : ((pullback p).obj M).fittingIdeal hN 1 = ⊤) :
     (J) = (I) := by
   refine le_antisymm ?_ (comap_annihilator_le p M hM hN)
