@@ -54,7 +54,7 @@ theorem finite_cokernel_filtrationDiagonal_of_rayEquivariant [Finite ι] (c : ι
     Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
   exact finite_cokernel_filtrationDiagonal_of_lattice_shifts ha he
     (fun m ↦ (exists_ray_shift heq m).imp fun _ h ↦ h.1)
-    (fun i ↦ Or.inl ⟨inferInstance, hfin i⟩) hinj hprim c
+    hfin hinj hprim c
 
 include heq ha he hf hinj hprim
 
@@ -70,7 +70,8 @@ theorem finite_cokernel_filtrationDiagonal_comap_of_rayEquivariant [Finite ι] (
   · intro i
     rw [← comap_iSup_of_directed S.subtype (ha i).directed_le, he, comap_top]
   · intro i
-    exact Or.inr (Subquotient.isNoetherian_comap (F i 0) (F i 1) S.subtype)
+    have := Subquotient.isNoetherian_comap (F i 0) (F i 1) S.subtype
+    infer_instance
 
 include hs in
 /-- Both defects on every invariant submodule are finite at every cut.

@@ -49,14 +49,11 @@ theorem isNoetherian_intersectionStep_of_lattice_shifts [Finite ι]
 variable [Projective ℤ N]
 
 include ha he ht in
-/-- Shifts by all lattice characters give a finitely generated diagonal cokernel
-for distinct primitive rays with Noetherian initial grades. Over an Orzech
-ring, finitely generated initial grades suffice.
-This allows opposite pairs and makes no assumption on the kernel. -/
-theorem finite_cokernel_filtrationDiagonal_of_lattice_shifts [Finite ι]
-    (hf : ∀ i, (OrzechProperty R ∧ Module.Finite R ((F i 0).Subquotient (F i 1))) ∨
-      IsNoetherian R ((F i 0).Subquotient (F i 1)))
-    (hinj : Function.Injective v) (hprim : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1) (c : ι → ℤ) :
+private theorem finite_cokernel_filtrationDiagonal_of_halfSpace [Finite ι]
+    (hf : ∀ i, Module.Finite R ((F i 0).Subquotient (F i 1)))
+    (hs : ∀ (s : Finset ι) (m : Dual ℤ N), (∀ i ∈ s, 0 < m (v i)) →
+      ∀ (l : ι → ℤ) (z : ι → M), ∃ y, ∀ i ∈ s, z i - y ∈ F i (l i))
+    (hprim : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1) (c : ι → ℤ) :
     Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
   classical
   let := Fintype.ofFinite ι
@@ -66,21 +63,45 @@ theorem finite_cokernel_filtrationDiagonal_of_lattice_shifts [Finite ι]
   have side (m : Dual ℤ N) (l : ι → ℤ) (z : ι → M) :
       ∃ y, ∀ i, 0 < m (v i) → z i - y ∈ F i (l i) := by
     let s := Finset.univ.filter (fun i ↦ 0 < m (v i))
-    simpa [s] using exists_simultaneous_approximation_of_halfSpace s
-      (fun d ↦ by
-        obtain ⟨U, hU⟩ := ht d
-        exact ⟨U, fun i _ ↦ hU i⟩)
-      (fun i _ ↦ ha i) (fun i _ ↦ he i)
-      (fun i _ ↦ hf i)
-      hinj.injOn (fun i _ ↦ hprim i) (x := m) (fun i hi ↦ (Finset.mem_filter.mp hi).2) l z
+    simpa [s] using hs s m (fun i hi ↦ (Finset.mem_filter.mp hi).2) l z
   have hg (i) (n : ℤ) : Module.Finite R ((F i n).Subquotient (F i (n + 1))) := by
     obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts
       (F := F i) (fun m ↦ (ht m).imp fun _ h ↦ h i) (hprim i) n
-    have : Module.Finite R ((F i 0).Subquotient (F i 1)) := by
-      rcases hf i with ⟨_, h⟩ | h <;> infer_instance
+    have := hf i
     exact Module.Finite.equiv e
   exact finite_cokernel_filtrationDiagonal_of_opposite_shifts ha he
-    (b := fun i ↦ x (v i)) hx hT (side x) (by simpa using side (-x)) c
+    (b := fun i ↦ x (v i)) hx hT (side x) c (by simpa using side (-x) c)
     (fun i _ n _ ↦ hg i n) (fun i _ n _ _ ↦ hg i n)
+
+include ha he ht in
+/-- Lattice shifts give a finite diagonal cokernel for distinct primitive rays
+with finite initial grades over an Orzech ring, allowing opposite pairs. -/
+theorem finite_cokernel_filtrationDiagonal_of_lattice_shifts [OrzechProperty R] [Finite ι]
+    (hf : ∀ i, Module.Finite R ((F i 0).Subquotient (F i 1)))
+    (hinj : Function.Injective v) (hprim : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1) (c : ι → ℤ) :
+    Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
+  refine finite_cokernel_filtrationDiagonal_of_halfSpace ha he ht hf ?_ hprim c
+  intro s m hm
+  exact exists_simultaneous_approximation_of_halfSpace s
+    (fun d ↦ (ht d).imp fun _ h i _ ↦ h i)
+    (fun i _ ↦ ha i) (fun i _ ↦ he i)
+    (fun i _ ↦ hf i)
+    hinj.injOn (fun i _ ↦ hprim i) (x := m) hm
+
+include ha he ht in
+/-- Lattice shifts give a finite diagonal cokernel for distinct primitive rays
+with Noetherian initial grades, allowing opposite pairs. -/
+theorem finite_cokernel_filtrationDiagonal_of_lattice_shifts_of_noetherian_grades [Finite ι]
+    (hf : ∀ i, IsNoetherian R ((F i 0).Subquotient (F i 1)))
+    (hinj : Function.Injective v) (hprim : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1) (c : ι → ℤ) :
+    Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
+  refine finite_cokernel_filtrationDiagonal_of_halfSpace ha he ht
+    (fun i ↦ by have := hf i; infer_instance) ?_ hprim c
+  intro s m hm
+  exact exists_simultaneous_approximation_of_halfSpace_of_noetherian_grades s
+    (fun d ↦ (ht d).imp fun _ h i _ ↦ h i)
+    (fun i _ ↦ ha i) (fun i _ ↦ he i)
+    (fun i _ ↦ hf i)
+    hinj.injOn (fun i _ ↦ hprim i) (x := m) hm
 
 end Submodule

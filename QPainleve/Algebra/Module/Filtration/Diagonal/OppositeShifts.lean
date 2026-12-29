@@ -37,7 +37,9 @@ variable
 
 include ha he hg hex hb hs ht
 
-private theorem exists_sup_intersectionStep_eq_top_of_finite
+/-- A common shift gives a covering after relaxing the first family if the
+translated intersection modulo the original second intersection is finite. -/
+theorem exists_sup_intersectionStep_eq_top_of_finite
     (hf : Module.Finite R ((intersectionStep G (d + b)).Subquotient (intersectionStep G d))) :
     ∃ k : ℕ, intersectionStep F (fun i ↦ c i - k) ⊔ intersectionStep G d = ⊤ := by
   let a : ι → ℤ := fun _ ↦ -1
@@ -88,14 +90,13 @@ variable {b : ι → ℤ} {T : M ≃ₗ[R] M}
     (ha : ∀ i, Antitone (F i)) (he : ∀ i, (⨆ n, F i n) = ⊤)
     (hb : ∀ i, b i ≠ 0) (ht : ∀ i n, (F i n).map T.toLinearMap = F i (n + b i))
     (hp : ∀ c : ι → ℤ, ∀ x : ι → M, ∃ y, ∀ i, 0 < b i → x i - y ∈ F i (c i))
-    (hm : ∀ c : ι → ℤ, ∀ x : ι → M, ∃ y, ∀ i, b i < 0 → x i - y ∈ F i (c i))
+    (c : ι → ℤ) (hm : ∀ x : ι → M, ∃ y, ∀ i, b i < 0 → x i - y ∈ F i (c i))
 
-include ha he hb ht hp hm
+include ha he hb ht hp c hm
 
 /-- Patch the approximations on the two sides of a shift. Bounds at the negative
 indices can be left unchanged, even if the positive family is empty. -/
 theorem exists_surjective_filtrationDiagonal_of_opposite_shifts
-    (c : ι → ℤ)
     (hf : ∀ i, b i < 0 → ∀ n, c i + b i ≤ n → n < c i →
       Module.Finite R ((F i n).Subquotient (F i (n + 1)))) :
     ∃ l ≤ c, (∀ i, b i < 0 → l i = c i) ∧ Function.Surjective (filtrationDiagonal F l) := by
@@ -112,7 +113,7 @@ theorem exists_surjective_filtrationDiagonal_of_opposite_shifts
         (fun j ↦ ha j (add_le_of_nonpos_right j.property.le)) ?_
       intro z
       choose x hx using fun j ↦ Quotient.mk_surjective _ (z j)
-      obtain ⟨y, hy⟩ := hm c (fun i ↦ if h : b i < 0 then x ⟨i, h⟩ else 0)
+      obtain ⟨y, hy⟩ := hm (fun i ↦ if h : b i < 0 then x ⟨i, h⟩ else 0)
       refine ⟨y, funext fun j ↦ ?_⟩
       change Quotient.mk y = z j
       rw [← hx j, eq_comm, Quotient.eq]
@@ -132,7 +133,7 @@ theorem exists_surjective_filtrationDiagonal_of_opposite_shifts
     split <;> omega
   choose x hx using fun i ↦ Quotient.mk_surjective _ (z i)
   obtain ⟨u, hu⟩ := hp l x
-  obtain ⟨v, hv⟩ := hm l x
+  obtain ⟨v, hv⟩ := hm x
   obtain ⟨p, hpp, q, hqq, heq⟩ := mem_sup.mp (hk.ge (mem_top (x := u - v)))
   refine ⟨u - p, funext fun i ↦ ?_⟩
   rw [filtrationDiagonal_apply, ← hx i, eq_comm, Quotient.eq]
@@ -141,10 +142,9 @@ theorem exists_surjective_filtrationDiagonal_of_opposite_shifts
       calc
         _ = v + (u - v) - p := by abel
         _ = _ := by rw [← heq]; abel
-    rw [h, ← sub_sub]
+    rw [h, ← sub_sub, show l i = c i from ite_eq_right (not_lt.mpr hi.le)]
     refine sub_mem (hv i hi) ?_
-    simpa only [l, ite_eq_right (not_lt.mpr hi.le)] using
-      (mem_intersectionStep _).mp hqq ⟨i, hi⟩
+    exact (mem_intersectionStep _).mp hqq ⟨i, hi⟩
   · rw [sub_sub_eq_add_sub, add_sub_right_comm]
     refine add_mem (hu i hi) ?_
     simpa only [l, ite_eq_left hi] using (mem_intersectionStep _).mp hpp ⟨i, hi⟩
@@ -153,13 +153,12 @@ theorem exists_surjective_filtrationDiagonal_of_opposite_shifts
 grades below the cut and negative shifts have finite grades in the single
 band immediately below the cut. -/
 theorem finite_cokernel_filtrationDiagonal_of_opposite_shifts
-    (c : ι → ℤ)
     (hf : ∀ i, 0 < b i → ∀ n, n < c i → Module.Finite R ((F i n).Subquotient (F i (n + 1))))
     (hn : ∀ i, b i < 0 → ∀ n, c i + b i ≤ n → n < c i →
       Module.Finite R ((F i n).Subquotient (F i (n + 1)))) :
     Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
   obtain ⟨l, hl, heq, hs⟩ := exists_surjective_filtrationDiagonal_of_opposite_shifts
-    ha he hb ht hp hm c hn
+    ha he hb ht hp c hm hn
   refine finite_cokernel_filtrationDiagonal_of_le ha hl ?_ ?_
   · intro i
     apply finite_filtrationInterval (fun _ _ _ ↦ ha i (by omega)) (hl i)
