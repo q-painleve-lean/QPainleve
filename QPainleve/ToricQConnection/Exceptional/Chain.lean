@@ -21,7 +21,9 @@ the Euler characteristic of its cofiber has the opposite sign.
 For any scalar, the generalized dimension is unchanged across edges bearing
 a different label. Between two successive occurrences of the same label
 the common dimension counts copies of the difference of the exceptional
-classes, with the later blowup entering positively.
+classes, with the later blowup entering positively. Conversely the dimension
+at any intermediate vertex is the sum of the multiplicities of precisely
+those intervals containing the vertex.
 -/
 
 public section
@@ -39,6 +41,13 @@ def ConsecutiveCenters (i j : Fin n) : Prop :=
 
 @[grind =] theorem consecutiveCenters_iff {i j : Fin n} :
     ConsecutiveCenters t i j ↔ i < j ∧ t i = t j ∧ ∀ k, i < k → k < j → t k ≠ t j := by rfl
+
+/-- Two consecutive intervals ending at the same occurrence have the same start. -/
+@[grind →] theorem ConsecutiveCenters.left_unique {t : Fin n → K} {a b c : Fin n}
+    (ha : ConsecutiveCenters t a c) (hb : ConsecutiveCenters t b c) : a = b := by
+  obtain ⟨hac, hta, h₁⟩ := (consecutiveCenters_iff t).mp ha
+  obtain ⟨hbc, htb, h₂⟩ := (consecutiveCenters_iff t).mp hb
+  exact le_antisymm (le_of_not_gt fun h ↦ h₂ _ h hac hta) (le_of_not_gt fun h ↦ h₁ _ h hbc htb)
 
 section Ring
 
@@ -207,23 +216,64 @@ theorem exists_consecutive_decomposition [Subsingleton (V 0)] [Subsingleton (V (
   · simp [h]
   · rw [(hp i h).2, ← smul_neg, neg_sub]
 
-/-- A nonzero chain with zero endpoints requires a repeated center. More
-precisely, some consecutive pair carries a positive generalized dimension.
-Thus distinct centers exclude all such nonzero chains. -/
-theorem exists_consecutive_of_nontrivial [Subsingleton (V 0)] [Subsingleton (V (Fin.last n))]
-    (j : Fin (n + 1)) [Nontrivial (V j)] :
-    ∃ a b, ConsecutiveCenters t a b ∧ 0 < D.copies b := by
-  have hi : ¬ ∀ i, (D.forward i).index = 0 := by
-    rw [D.forall_index_eq_zero_iff (fun _ ↦ inferInstance)]
-    exact fun h ↦ not_subsingleton (V j) (h j)
-  obtain ⟨i, hi⟩ := not_forall.mp hi
-  obtain ⟨p, hp, he⟩ :=
-    D.exists_consecutive_decomposition (fun l ↦ if i = l then (1 : ℤ) else 0)
-  have hex : ¬ ∀ b, D.copies b = 0 := by
-    intro hz
-    exact hi (by simpa [hz, smul_ite] using he)
-  obtain ⟨b, hb⟩ := not_forall.mp hex
-  exact ⟨p b, b, hp b hb, Nat.pos_of_ne_zero hb⟩
+open scoped Classical in
+/-- The dimension at a cut counts precisely the copies of intervals
+covering it. Each interval starts just after the first equal label and
+ends immediately before the second. -/
+theorem finrank_eq_sum_copies [Subsingleton (V 0)] [Subsingleton (V (Fin.last n))]
+    (j : Fin (n + 1)) :
+    finrank K (V j) = ∑ b : Fin n, if ∃ a, ConsecutiveCenters t a b ∧
+        a.castSucc < j ∧ j ≤ b.castSucc then D.copies b else 0 := by
+  let E (i : Fin n) : ℤ := if i.castSucc < j then 1 else 0
+  obtain ⟨p, hp, he⟩ := D.exists_consecutive_decomposition E
+  let d (l : Fin (n + 1)) : ℤ := finrank K (V (min l j))
+  -- Pair with the indicator of the edges preceding the cut.
+  -- On the left the indices telescope, on the right only crossing intervals survive.
+  have hd : (finrank K (V j) : ℤ) = ∑ i, (D.forward i).index • E i := by
+    have h := Fin.sum_univ_succ_sub_castSucc d
+    unfold d at h
+    rw [min_eq_right (Fin.le_last j), min_eq_left (Fin.zero_le j),
+      finrank_zero_of_subsingleton (M := V 0), Nat.cast_zero, sub_zero] at h
+    rw [← h]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    by_cases hij : i.castSucc < j
+    · rw [min_eq_left hij.le, min_eq_left (show i.succ ≤ j from hij)]
+      simp [E, hij, index_eq_of_finiteDimensional]
+    · rw [min_eq_right (not_lt.mp hij),
+        min_eq_right ((not_lt.mp hij).trans Fin.castSucc_lt_succ.le)]
+      simp [E, hij]
+  apply Nat.cast_injective (R := ℤ)
+  rw [hd, he, Nat.cast_sum]
+  refine Finset.sum_congr rfl fun b _ ↦ ?_
+  by_cases hb : D.copies b = 0
+  · simp [hb]
+  have hpc := hp b hb
+  have hc : (∃ a, ConsecutiveCenters t a b ∧ a.castSucc < j ∧ j ≤ b.castSucc) ↔
+      (p b).castSucc < j ∧ j ≤ b.castSucc :=
+    ⟨fun ⟨_, ha, hj⟩ ↦ ha.left_unique hpc ▸ hj, fun hj ↦ ⟨_, hpc, hj⟩⟩
+  have hpb := ((consecutiveCenters_iff t).mp hpc).1
+  simp only [hc]
+  by_cases hj : b.castSucc < j
+  · simp [E, hj, hj.not_ge, (Fin.castSucc_lt_castSucc_iff.mpr hpb).trans hj]
+  · by_cases hl : (p b).castSucc < j <;> simp [E, hj, not_lt.mp hj, hl]
+
+/-- A vertex is nonzero exactly when it lies in an interval of positive
+multiplicity between two successive occurrences of the same center. -/
+theorem nontrivial_iff_exists_consecutive [Subsingleton (V 0)] [Subsingleton (V (Fin.last n))]
+    (j : Fin (n + 1)) :
+    Nontrivial (V j) ↔ ∃ a b, ConsecutiveCenters t a b ∧
+      a.castSucc < j ∧ j ≤ b.castSucc ∧ 0 < D.copies b := by
+  rw [← finrank_pos_iff (R := K), D.finrank_eq_sum_copies j, Finset.sum_pos_iff]
+  constructor
+  · rintro ⟨b, -, hb⟩
+    split at hb
+    · next h =>
+        obtain ⟨a, ha, hl, hr⟩ := h
+        exact ⟨a, b, ha, hl, hr, hb⟩
+    · exact (lt_irrefl _ hb).elim
+  · rintro ⟨a, b, ha, hl, hr, hb⟩
+    refine ⟨b, Finset.mem_univ _, ?_⟩
+    rwa [ite_eq_left ⟨a, ha, hl, hr⟩]
 
 /-- If the class lost at each successive occurrence of a center is in an
 additive submonoid, so is the negative of the total exceptional contribution. -/
