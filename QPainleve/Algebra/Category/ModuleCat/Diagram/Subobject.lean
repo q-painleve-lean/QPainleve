@@ -49,7 +49,7 @@ variable {X : (NatTrans.commonIsoLocus (NatTrans.edgeComparison r L) ⊓
 include he hr in
 /-- The only obstruction to membership of an inverse-image subdiagram
 is the cokernel of the gluing difference. -/
-theorem mem_iff_finite_gluingCokernel :
+theorem commonIsoLocus_inf_finiteDiagramDefects_iff_finite_gluingCokernel :
     (P) Y ↔ Module.Finite R ((ι → Y.obj w₀) ⧸ range (G Y)) := by
   rw [ObjectProperty.prop_inf_iff, and_iff_right
     (NatTrans.commonIsoLocus_edgeComparison_of_range_eq_comap r L i X.property.1 hr)]
@@ -63,7 +63,7 @@ variable (hc : Module.Finite R ((ι → Y.obj w₀) ⧸
 the localization and finiteness conditions. -/
 def intersectionSubobject : Subobject X :=
   X.subobjectOfMono i <| by
-    apply (mem_iff_finite_gluingCokernel p e r L i he hr).mpr
+    apply (commonIsoLocus_inf_finiteDiagramDefects_iff_finite_gluingCokernel p e r L i he hr).mpr
     exact hc
 
 variable [(NatTrans.commonIsoLocus (NatTrans.edgeComparison r L) ⊓
@@ -74,7 +74,8 @@ include he hr in
 theorem exists_intersectionSubobject_iff :
     (∃ S, (P).ι.subobjectOrderHom X S = Subobject.mk i) ↔
       Module.Finite R ((ι → Y.obj w₀) ⧸ range (G Y)) :=
-  (X.exists_subobject_iff i).trans (mem_iff_finite_gluingCokernel p e r L i he hr)
+  (X.exists_subobject_iff i).trans
+    (commonIsoLocus_inf_finiteDiagramDefects_iff_finite_gluingCokernel p e r L i he hr)
 
 /-- The lifted intersection has the prescribed ambient subobject. -/
 @[simp↓] theorem subobjectOrderHom_intersectionSubobject :

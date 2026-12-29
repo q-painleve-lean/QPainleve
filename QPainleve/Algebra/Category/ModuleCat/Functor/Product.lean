@@ -9,8 +9,8 @@ public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import QPainleve.Algebra.Module.LinearMap.Gluing
 import Mathlib.Algebra.Category.ModuleCat.Biproducts
 import Mathlib.Algebra.Category.ModuleCat.Products
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+import TauCeti.Algebra.Category.ModuleCat.AB
 import TauCeti.Algebra.Exact.Pi
 import TauCeti.LinearAlgebra.Exact
 
@@ -48,16 +48,20 @@ def prodFunctor : C ⥤ ModuleCat.{u} R where
     ((W.prodFunctor V).map f).hom = (W.map f).hom.prodMap (V.map f).hom := rfl
 
 /-- First projection from the pointwise product. -/
-@[expose, simps! app_hom]
 def prodFunctorFst : W.prodFunctor V ⟶ W where
   app X := ofHom (LinearMap.fst R (W.obj X) (V.obj X))
   naturality _ _ _ := rfl
 
+@[simp] theorem prodFunctorFst_app_hom (X : C) :
+    ((W.prodFunctorFst V).app X).hom = LinearMap.fst R (W.obj X) (V.obj X) := (rfl)
+
 /-- Second projection from the pointwise product. -/
-@[expose, simps! app_hom]
 def prodFunctorSnd : W.prodFunctor V ⟶ V where
   app X := ofHom (LinearMap.snd R (W.obj X) (V.obj X))
   naturality _ _ _ := rfl
+
+@[simp] theorem prodFunctorSnd_app_hom (X : C) :
+    ((W.prodFunctorSnd V).app X).hom = LinearMap.snd R (W.obj X) (V.obj X) := (rfl)
 
 /-- The concrete product represents the binary product in the functor category. -/
 noncomputable def prodFunctorIsLimit :
@@ -83,10 +87,13 @@ def piFunctor : C ⥤ ModuleCat.{u} R where
     ((piFunctor M).map f).hom = piMap fun i ↦ ((M i).map f).hom := rfl
 
 /-- The projection onto a member of the pointwise family. -/
-@[expose, simps! app_hom]
 def piFunctorπ (i : ι) : piFunctor M ⟶ M i where
   app X := ofHom (LinearMap.proj i : (∀ j, (M j).obj X) →ₗ[R] (M i).obj X)
   naturality _ _ _ := rfl
+
+@[simp] theorem piFunctorπ_app_hom (i : ι) (X : C) :
+    ((piFunctorπ M i).app X).hom =
+      (LinearMap.proj i : (∀ j, (M j).obj X) →ₗ[R] (M i).obj X) := (rfl)
 
 /-- The concrete family product is limiting, including for an empty family. -/
 noncomputable def piFunctorIsLimit :
@@ -152,60 +159,44 @@ end
 
 section
 
-variable [Abelian C]
+variable {J D : Type*} [Category* J] [Category* D] [HasLimitsOfShape J D]
+    {F : J ⥤ C ⥤ D} {c : Cone F}
 
-attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
-  preservesBinaryBiproducts_of_preservesBinaryCoproducts
+private theorem preservesFiniteLimits_of_isLimit (hc : IsLimit c)
+    (h : ∀ j, PreservesFiniteLimits (F.obj j)) : PreservesFiniteLimits c.pt := by
+  have : PreservesFiniteLimits F.flip := preservesFiniteLimits_of_evaluation _ h
+  exact preservesFiniteLimits_of_natIso (hc.conePointUniqueUpToIso (limit.isLimit F) ≪≫
+    limitIsoFlipCompLim F).symm
+
+private theorem preservesFiniteColimits_of_isLimit [HasExactLimitsOfShape J D] (hc : IsLimit c)
+    (h : ∀ j, PreservesFiniteColimits (F.obj j)) : PreservesFiniteColimits c.pt := by
+  have : PreservesFiniteColimits F.flip := preservesFiniteColimits_of_evaluation _ h
+  exact preservesFiniteColimits_of_natIso (hc.conePointUniqueUpToIso (limit.isLimit F) ≪≫
+    limitIsoFlipCompLim F).symm
+
+end
 
 instance [PreservesFiniteLimits W] [PreservesFiniteLimits V] :
     PreservesFiniteLimits (W.prodFunctor V) := by
-  have := W.additive_of_preservesBinaryBiproducts
-  have := V.additive_of_preservesBinaryBiproducts
-  apply (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono _).mpr
-  intro S h
-  obtain ⟨hW, mW⟩ := W.preservesFiniteLimits_iff_forall_exact_map_and_mono.mp inferInstance S h
-  obtain ⟨hV, mV⟩ := V.preservesFiniteLimits_iff_forall_exact_map_and_mono.mp inferInstance S h
-  constructor
-  · exact W.exact_map_prodFunctor V S hW hV
-  · exact (mono_iff_injective _).mpr
-      (((mono_iff_injective _).mp mW).prodMap ((mono_iff_injective _).mp mV))
+  apply preservesFiniteLimits_of_isLimit (W.prodFunctorIsLimit V)
+  rintro ⟨_ | _⟩
+  · exact inferInstanceAs (PreservesFiniteLimits W)
+  · exact inferInstanceAs (PreservesFiniteLimits V)
 
 instance [∀ i, PreservesFiniteLimits (M i)] : PreservesFiniteLimits (piFunctor M) := by
-  have := fun i ↦ (M i).additive_of_preservesBinaryBiproducts
-  apply (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono _).mpr
-  intro S h
-  have H (i : ι) :=
-    (M i).preservesFiniteLimits_iff_forall_exact_map_and_mono.mp inferInstance S h
-  constructor
-  · exact exact_map_piFunctor M S fun i ↦ (H i).1
-  · exact (mono_iff_injective _).mpr
-      (Function.Injective.piMap fun i ↦ (mono_iff_injective _).mp (H i).2)
+  apply preservesFiniteLimits_of_isLimit (piFunctorIsLimit M)
+  exact fun ⟨i⟩ ↦ inferInstanceAs (PreservesFiniteLimits (M i))
 
 instance [PreservesFiniteColimits W] [PreservesFiniteColimits V] :
     PreservesFiniteColimits (W.prodFunctor V) := by
-  have := W.additive_of_preservesBinaryBiproducts
-  have := V.additive_of_preservesBinaryBiproducts
-  apply (Functor.preservesFiniteColimits_iff_forall_exact_map_and_epi _).mpr
-  intro S h
-  obtain ⟨hW, mW⟩ := W.preservesFiniteColimits_iff_forall_exact_map_and_epi.mp inferInstance S h
-  obtain ⟨hV, mV⟩ := V.preservesFiniteColimits_iff_forall_exact_map_and_epi.mp inferInstance S h
-  constructor
-  · exact W.exact_map_prodFunctor V S hW hV
-  · exact (epi_iff_surjective _).mpr
-      (((epi_iff_surjective _).mp mW).prodMap ((epi_iff_surjective _).mp mV))
+  apply preservesFiniteColimits_of_isLimit (W.prodFunctorIsLimit V)
+  rintro ⟨_ | _⟩
+  · exact inferInstanceAs (PreservesFiniteColimits W)
+  · exact inferInstanceAs (PreservesFiniteColimits V)
 
 instance [∀ i, PreservesFiniteColimits (M i)] : PreservesFiniteColimits (piFunctor M) := by
-  have := fun i ↦ (M i).additive_of_preservesBinaryBiproducts
-  apply (Functor.preservesFiniteColimits_iff_forall_exact_map_and_epi _).mpr
-  intro S h
-  have H (i : ι) :=
-    (M i).preservesFiniteColimits_iff_forall_exact_map_and_epi.mp inferInstance S h
-  constructor
-  · exact exact_map_piFunctor M S fun i ↦ (H i).1
-  · exact (epi_iff_surjective _).mpr
-      (Function.Surjective.piMap fun i ↦ (epi_iff_surjective _).mp (H i).2)
-
-end
+  apply preservesFiniteColimits_of_isLimit (piFunctorIsLimit M)
+  exact fun ⟨i⟩ ↦ inferInstanceAs (PreservesFiniteColimits (M i))
 
 end ModuleCat
 
