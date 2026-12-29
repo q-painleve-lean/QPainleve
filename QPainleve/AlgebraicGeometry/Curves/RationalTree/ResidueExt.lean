@@ -42,68 +42,53 @@ local notation "M" => (L.obj ⊗ I.pushforwardSubscheme)
 
 open scoped Classical in
 private theorem evaluation_dimensions (h : HasNonnegativeTreeDegree k L I d)
-    {V : Type u} [AddCommGroup V] [Module k V] (f : Γ(M, ⊤) →ₗ[k] V) {r : ℕ} (m : ℕ)
+    {V : Type u} [AddCommGroup V] [Module k V] (f : Γ(M, ⊤) →ₗ[k] V) {r : ℕ}
     (he : ∀ [Module.Finite k Γ(M, ⊤)], Function.Surjective f ∧
       r = (if p ∈ I.support then 1 else 0) ∧
       Module.finrank k (LinearMap.ker f) =
-        Module.finrank k Γ(M, ⊤) - (if p ∈ I.support then 1 else 0) ∧
-      Module.finrank k (LinearMap.ker f) + m = Module.finrank k Γ(M, ⊤)) :
+        Module.finrank k Γ(M, ⊤) - (if p ∈ I.support then 1 else 0)) :
     Function.Surjective f ∧
     r = (if p ∈ I.support then 1 else 0) ∧
-    Module.finrank k (LinearMap.ker f) = (if p ∈ I.support then d else d + 1) ∧
-    Module.finrank k (LinearMap.ker f) + m = d + 1 := by
+    Module.finrank k (LinearMap.ker f) = (if p ∈ I.support then d else d + 1) := by
   have hdim := h.finrank_cohomology_zero
   rw [finrank_cohomology_zero_eq_finrank_globalSections] at hdim
   have := Module.finite_of_finrank_eq_succ hdim
-  obtain ⟨hs, hr, hk, ha⟩ := he
-  refine ⟨hs, hr, ?_, ha.trans hdim⟩
+  obtain ⟨hs, hr, hk⟩ := he
+  refine ⟨hs, hr, ?_⟩
   rw [hk, hdim]
   by_cases hp : p ∈ I.support <;> simp [hp]
 
 open scoped Classical in
-/-- For any nonzero top class at a rational regular point, evaluation is
-onto. The kernel loses one dimension precisely on the tree. The local Ext
-group one degree below the top accounts for exactly this loss. -/
+/-- The kernel drops by one precisely on the tree in every local dimension. -/
 theorem surjective_residueExtEvaluation_and_finrank_ker
     (h : HasNonnegativeTreeDegree k L I d)
-    (hI : p ∈ I.support → ∃ x : R, IsSMulRegular R x ∧ I.stalkIdeal p = Ideal.span {x})
-    [IsRegularLocalRing R] (hd : ringKrullDim R = ↑(n + 1 : ℕ)) (hr : (X ↘ S).residueDegree p = 1)
-    {η : Ext.{u} κ (of R R) (n + 1)} (hη : η ≠ 0) :
+    [IsRegularLocalRing R] (hd : ringKrullDim R = n) (hr : (X ↘ S).residueDegree p = 1)
+    {η : Ext.{u} κ (of R R) n} (hη : η ≠ 0) :
     Function.Surjective (residueExtEvaluation k p M η) ∧
     Module.finrank k (LinearMap.ker (residueExtEvaluation k p M η)) =
-      (if p ∈ I.support then d else d + 1) ∧
-    Module.finrank k (LinearMap.ker (residueExtEvaluation k p M η)) +
-      Module.finrank k (residueExt k p M n) = d + 1 := by
+      (if p ∈ I.support then d else d + 1) := by
   have he := h.evaluation_dimensions (p := p) (residueExtEvaluation k p M η)
-    (r := Module.finrank k (residueExt k p M (n + 1)))
-    (Module.finrank k (residueExt k p M n)) fun [_] ↦
-      IdealSheafData.surjective_residueExtEvaluation_and_finrank_ker (I := I) (L := L) hI
+    (r := Module.finrank k (residueExt k p M n)) fun [_] ↦
+      IdealSheafData.surjective_residueExtEvaluation_and_finrank_ker (I := I) (L := L)
         (fun y _ ↦ InvertibleSheaf.isGloballyGenerated_iff.mp h.isGloballyGenerated y) hd hr hη
   exact ⟨he.1, he.2.2⟩
 
 open scoped Classical in
-/-- At a rational regular point, tensor evaluation is onto and has rank one
-on the tree and zero elsewhere. The preceding Ext group accounts for the
-dimension lost by the kernel on the tree. -/
-theorem surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_one
+/-- Tensor evaluation drops one dimension on the tree and none off it. -/
+theorem surjective_residueExtTensorEvaluation_and_finrank_ker
     (h : HasNonnegativeTreeDegree k L I d)
-    (hI : p ∈ I.support → ∃ x : R, IsSMulRegular R x ∧ I.stalkIdeal p = Ideal.span {x})
-    [IsRegularLocalRing R] (hd : ringKrullDim R = ↑(n + 1 : ℕ)) (hr : (X ↘ S).residueDegree p = 1)
+    [IsRegularLocalRing R] (hd : ringKrullDim R = n) (hr : (X ↘ S).residueDegree p = 1)
     (D : X.Modules) (hD : Nonempty (D.presheaf.stalk p ≃ₗ[R] R))
-    {η : Ext.{u} κ (of R (D.presheaf.stalk p)) (n + 1)} (hη : η ≠ 0) :
+    {η : Ext.{u} κ (of R (D.presheaf.stalk p)) n} (hη : η ≠ 0) :
     Function.Surjective (residueExtTensorEvaluation k p D M η) ∧
     Module.finrank k (LinearMap.range (residueExtTensorEvaluation k p D M η)) =
       (if p ∈ I.support then 1 else 0) ∧
     Module.finrank k (LinearMap.ker (residueExtTensorEvaluation k p D M η)) =
-      (if p ∈ I.support then d else d + 1) ∧
-    Module.finrank k (LinearMap.ker (residueExtTensorEvaluation k p D M η)) +
-      Module.finrank k (residueExt k p (D ⊗ M) n) = d + 1 := by
+      (if p ∈ I.support then d else d + 1) := by
   apply h.evaluation_dimensions
   intro
-  exact
-    IdealSheafData.surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_one
-      (I := I) (L := L) hI
-      (fun y _ ↦ InvertibleSheaf.isGloballyGenerated_iff.mp h.isGloballyGenerated y) hd hr D hD hη
+  exact IdealSheafData.surjective_residueExtTensorEvaluation_and_finrank_ker (I := I) (L := L)
+    (fun y _ ↦ InvertibleSheaf.isGloballyGenerated_iff.mp h.isGloballyGenerated y) hd hr D hD hη
 
 open scoped Classical in
 /-- On a smooth variety over an algebraically closed field, composition
@@ -127,10 +112,15 @@ theorem surjective_residueExtTensorEvaluation_and_finrank
   have := isRegularLocalRing_stalk_of_smooth f p
   have hd := ((smoothOfRelativeDimension_iff_ringKrullDim_stalk_eq f (n + 1)).mp
     inferInstance).2 p hp
-  exact h.surjective_residueExtTensorEvaluation_and_finrank_of_residueDegree_eq_one
-    (fun _ ↦ hI.exists_stalkIdeal_eq_span_singleton p) hd
-    (f.residueDegree_eq_one_of_isClosed hp) D.obj
-      ((nonempty_linearEquiv_stalk_of_isInvertible D.obj p).map LinearEquiv.symm) hη
+  have hD := (nonempty_linearEquiv_stalk_of_isInvertible D.obj p).map LinearEquiv.symm
+  obtain ⟨hs, hr, hk⟩ := h.surjective_residueExtTensorEvaluation_and_finrank_ker hd
+    (f.residueDegree_eq_one_of_isClosed hp) D.obj hD hη
+  have hdim := h.finrank_cohomology_zero
+  rw [finrank_cohomology_zero_eq_finrank_globalSections] at hdim
+  have := Module.finite_of_finrank_eq_succ hdim
+  exact ⟨hs, hr, hk, (finrank_ker_add_finrank_residueExt_of_surjective_tensor
+    (fun _ ↦ hI.exists_stalkIdeal_eq_span_singleton p) hd L.obj D.obj
+    ((nonempty_linearEquiv_stalk_of_isInvertible L.obj p).map LinearEquiv.symm) hD hs).trans hdim⟩
 
 end IdealSheafData.HasNonnegativeTreeDegree
 
