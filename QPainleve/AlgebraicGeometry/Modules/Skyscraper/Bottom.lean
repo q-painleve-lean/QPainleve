@@ -38,15 +38,12 @@ theorem subsingleton_hom_from_skyscraperResidueField_iff_of_isGE
   let := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
   let F := linearStalkFunctor x
   have := F.mapDerivedCategory.isGE_obj TStructure.t TStructure.t K a
-  have hb := mapDerivedCategory_map_bijective_linearStalkFunctor_skyscraperResidueField
-    hx (K := K) a a (by
-      intro i hi
-      obtain rfl : i = a := le_antisymm hi.2 hi.1
-      infer_instance)
-  refine (Equiv.ofBijective _ hb).subsingleton_congr.trans ?_
-  exact (derivedStalkSingleSkyscraperIso x a).homFromEquiv.subsingleton_congr.trans
-    ((subsingleton_hom_singleFunctor_iff_of_isGE _ _ a).trans
-      ((F.mapDerivedCategoryCompHomologyFunctorIso a).app K).homToEquiv.subsingleton_congr)
+  have hK : ∀ i ∈ Set.Icc a a, ((homologyFunctor _ i).obj K).IsQuasicoherent := by
+    simp only [Set.Icc_self, Set.mem_singleton_iff, forall_eq]
+    infer_instance
+  refine (homFromSkyscraperResidueFieldAddEquiv hx a a hK).toEquiv.subsingleton_congr.trans ?_
+  exact (subsingleton_hom_singleFunctor_iff_of_isGE _ _ a).trans
+    ((F.mapDerivedCategoryCompHomologyFunctorIso a).app K).homToEquiv.subsingleton_congr
 
 /-- When the lowest possible cohomology sheaf is coherent with support on
 closed points, maps from those points detect whether the sheaf vanishes. -/

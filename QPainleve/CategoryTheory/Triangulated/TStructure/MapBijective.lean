@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Triangulated.TStructure.TExact
+import TauCeti.CategoryTheory.Triangulated.HomExact
 import TauCeti.CategoryTheory.Triangulated.TStructure.Bounds
 
 /-!
@@ -32,12 +33,9 @@ theorem Triangulated.TStructure.bijective_precomp_mor₂_of_isLE (v : TStructure
     (hT : T ∈ distTriang C) (Y : C) (b : ℤ) (h : v.IsLE T.obj₁ (b - 1)) [v.IsGE Y b] :
     Bijective fun f : T.obj₃ ⟶ Y ↦ T.mor₂ ≫ f := by
   constructor
-  · intro f g e
-    obtain ⟨k, hk⟩ := Triangle.yoneda_exact₃ _ hT (f - g)
-      (by rw [Preadditive.comp_sub, sub_eq_zero]; exact e)
-    have := v.isLE_shift T.obj₁ (b - 1) 1 (b - 2) (by lia)
-    rw [← sub_eq_zero, hk, v.zero_of_isLE_of_isGE k (b - 2) b (by lia) this inferInstance,
-      comp_zero]
+  · have := v.isLE_shift T.obj₁ (b - 1) 1 (b - 2) (by lia)
+    exact T.mor₂_comp_injective hT fun k ↦
+      v.zero_of_isLE_of_isGE k (b - 2) b (by lia) this inferInstance
   · intro f
     obtain ⟨g, hg⟩ := Triangle.yoneda_exact₂ _ hT f
       (v.zero_of_isLE_of_isGE _ (b - 1) b (by lia) h inferInstance)
@@ -49,12 +47,9 @@ theorem Triangulated.TStructure.bijective_postcomp_mor₁_of_isGE (v : TStructur
     (hT : T ∈ distTriang C) (X : C) (a : ℤ) (h : v.IsGE T.obj₃ (a + 1)) [v.IsLE X a] :
     Bijective fun f : X ⟶ T.obj₁ ↦ f ≫ T.mor₁ := by
   constructor
-  · intro f g e
-    obtain ⟨k, hk⟩ := Triangle.coyoneda_exact₂ _ (inv_rot_of_distTriang _ hT) (f - g)
-      (by rw [Preadditive.sub_comp, sub_eq_zero]; exact e)
-    have := v.isGE_shift T.obj₃ (a + 1) (-1) (a + 2) (by lia)
-    rw [← sub_eq_zero, hk, v.zero_of_isLE_of_isGE k a (a + 2) (by lia) inferInstance this,
-      zero_comp]
+  · have := v.isGE_shift T.obj₃ (a + 1) (-1) (a + 2) (by lia)
+    exact T.comp_mor₁_injective hT fun k ↦
+      v.zero_of_isLE_of_isGE k a (a + 2) (by lia) inferInstance this
   · intro f
     obtain ⟨g, hg⟩ := Triangle.coyoneda_exact₂ _ hT f
       (v.zero_of_isLE_of_isGE _ a (a + 1) (by lia) inferInstance h)
