@@ -117,6 +117,24 @@ local notation "B₀" => windowFrameEquivalence P h σ t hw
 
 @[simp] theorem windowFrameEquivalence_functor : (B₀).functor = (A₀) := by rfl
 
+/-- Compute the labelled module before simplifying the underlying window functor. -/
+@[simp↓] theorem windowFrameEquivalence_functor_obj_obj (X : WindowFrame P σ t hw × 𝓛) :
+    ((B₀).functor.obj X).obj = (tensorBy X.2.of.obj).obj X.1.left.obj := by
+  simp only [windowFrameEquivalence_functor, CostructuredArrow.tensorAction_obj,
+    tensorLines_obj_obj]
+
+@[simp] theorem windowFrameEquivalence_functor_map {X Z : WindowFrame P σ t hw × 𝓛} (f : X ⟶ Z) :
+    ((B₀).functor.map f).hom =
+      eqToHom (windowFrameEquivalence_functor_obj_obj P h σ t hw X) ≫
+        ((tensorByIso ((Inv).ι.mapIso f.2.iso)).hom.app X.1.left.obj ≫
+        (tensorBy Z.2.of.obj).map f.1.left.hom) ≫
+        eqToHom (windowFrameEquivalence_functor_obj_obj P h σ t hw Z).symm := by
+  rw [CategoryTheory.Functor.congr_hom (windowFrameEquivalence_functor P h σ t hw),
+    ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.eqToHom_hom, ObjectProperty.eqToHom_hom,
+    CostructuredArrow.tensorAction_map, ObjectProperty.FullSubcategory.comp_hom]
+  rfl
+
 /-- Under this equivalence the window line is the second coordinate. -/
 def windowFrameLineIso : (B₀).functor ⋙ (F) ≅ CategoryTheory.Prod.snd _ _ :=
   CategoryTheory.Functor.isoWhiskerRight (eqToIso (windowFrameEquivalence_functor P h σ t hw))

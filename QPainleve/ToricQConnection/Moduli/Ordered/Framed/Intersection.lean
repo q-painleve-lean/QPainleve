@@ -118,14 +118,20 @@ theorem framedStableEpiAtZero_window (U : Over B) (M : E U) :
   simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hw
   exact hw
 
-local notation "line" U:arg => fun M ↦ Eq.mp (congrFun isVectorBundleOfRank_one _)
-  (Window.fixedRank (framedStableEpiAtZero_window k o v d s hv U M) (by decide))
+include hv in
+/-- The common zero step of a diagram on the surjective locus is invertible. -/
+theorem framedStableEpiAtZero_isInvertible (U : Over B) (M : E U) :
+    TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible _
+      (Subobject.underlying.obj (⨅ i, filtration (A := (alg U).X) M.obj i 0)) :=
+  (congrFun isVectorBundleOfRank_one _).mp
+    (Window.fixedRank (framedStableEpiAtZero_window k o v d s hv U M) (by decide))
 
 /-- Over each test scheme, stable diagrams with epic zero diagonal are
 equivalent to such diagrams framed on the common line times arbitrary lines. -/
 abbrev framedStableEpiAtZeroFrameEquivalence (U : Over B) :
-    StableOrdered.WithFrame (A := (alg U).X) (line U) ×
+    StableOrdered.WithFrame (A := (alg U).X) (framedStableEpiAtZero_isInvertible k o v d s hv U) ×
       Core (TauCeti.AlgebraicGeometry.InvertibleSheaf U.left.left) ≌ E U :=
-  StableOrdered.frameEquivalence (A := (alg U).X) (line U)
+  StableOrdered.frameEquivalence (A := (alg U).X)
+    (framedStableEpiAtZero_isInvertible k o v d s hv U)
 
 end QPainleve.ToricQConnection.configurationStack

@@ -47,7 +47,7 @@ def epiAtZero (j : ∀ m, H m ⟶ A) (w : D → I → ℤ)
 local notation "P" => epiAtZero j w b t d
 local notation "S" => ObjectProperty.FullSubcategory (epiAtZero j w b t d)
 
-theorem epiAtZero_iff {M : RayDiagram n A} :
+@[simp] theorem epiAtZero_iff {M : RayDiagram n A} :
     (P) M ↔ IsStableOrdered j w b t d M ∧
       Epi (Subobject.quotientDiagonal (fun i ↦ filtration M i 0)) := by rfl
 
@@ -104,29 +104,16 @@ abbrev frameEquivalence : WithFrame h × 𝓛 ≌ S :=
 
 local notation "E" => frameEquivalence h
 
-/-- Compute the stable diagram before simplifying the underlying window functor. -/
-@[simp↓] theorem frameEquivalence_functor_obj_obj (X : WithFrame h × 𝓛) :
-    ((E).functor.obj X).obj = (tensorBy X.2.of.obj).obj X.1.left.obj := by
-  simp only [windowFrameEquivalence_functor, CostructuredArrow.tensorAction_obj,
-    tensorLines_obj_obj]
-
-@[simp] theorem frameEquivalence_functor_map {X Z : WithFrame h × 𝓛} (f : X ⟶ Z) :
-    ((E).functor.map f).hom =
-      eqToHom (frameEquivalence_functor_obj_obj h X) ≫
-        ((tensorByIso ((Inv).ι.mapIso f.2.iso)).hom.app X.1.left.obj ≫
-        (tensorBy Z.2.of.obj).map f.1.left.hom) ≫
-        eqToHom (frameEquivalence_functor_obj_obj h Z).symm := by
-  rw [CategoryTheory.Functor.congr_hom (windowFrameEquivalence_functor (P) (tw)
-    (integerLabels n) 0 (hw)), ObjectProperty.FullSubcategory.comp_hom,
-    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.eqToHom_hom, ObjectProperty.eqToHom_hom,
-    CostructuredArrow.tensorAction_map, ObjectProperty.FullSubcategory.comp_hom]
-  rfl
-
 /-- The projection on the second factor is the common zero step,
 including the maps on that step. -/
 abbrev frameLineIso :
     (E).functor ⋙ (F) ≅ CategoryTheory.Prod.snd _ _ :=
   windowFrameLineIso (P) (tw) (integerLabels n) 0 (hw)
+
+/-- The second coordinate of the inverse is the common zero line. -/
+abbrev frameInverseLineIso :
+    (E).inverse ⋙ CategoryTheory.Prod.snd _ _ ≅ (F) :=
+  windowFrameInverseLineIso (P) (tw) (integerLabels n) 0 (hw)
 
 /-- The first coordinate of the inverse has underlying labelled module
 given by tensoring every step by the dual of the common line. -/
