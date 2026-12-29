@@ -7,6 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.RingTheory.Flat.TorsionFree
+import TauCeti.Algebra.Module.Primitive.Basic
 import TauCeti.LinearAlgebra.LinearMap.Avoidance
 
 /-!
@@ -44,17 +45,13 @@ theorem exists_slope_tangent (s : Finset ι) (hinj : Set.InjOn v s)
   have hw : ∀ p, w p ≠ 0 := by
     rintro ⟨⟨⟨i, hi⟩, ⟨j, hj⟩⟩, hji⟩ he
     have h : x (v j) • v i = x (v i) • v j := sub_eq_zero.mp he
-    obtain ⟨di, hdi⟩ := hprim i hi
-    obtain ⟨dj, hdj⟩ := hprim j hj
-    have heq : x (v i) = x (v j) := by
-      apply Int.dvd_antisymm (hx i hi).le (hx j hj).le
-      · exact ⟨di (v j), by simpa [hdi] using congrArg di h⟩
-      · exact ⟨dj (v i), by simpa [hdj] using congrArg dj h.symm⟩
-    rw [heq] at h
+    let : HasUniqueDiv N := .of_isTorsionFree ℤ N
     apply hji
     apply Subtype.ext
     apply hinj hj hi
-    exact smul_right_injective N (hx j hj).ne' h.symm
+    exact TauCeti.IsPrimitive.eq_of_pos_zsmul_eq (TauCeti.isPrimitive_def.mpr (hprim j hj))
+      (TauCeti.isPrimitive_def.mpr (hprim i hi))
+      (hx i hi) (hx j hj) h.symm
   obtain ⟨y, hy⟩ := exists_forall_apply_ne_zero_of_projective ℤ hw
   refine ⟨fun i ↦ (y (v i) : ℚ) / x (v i), fun i hi ↦
     ⟨y (v i) • x - x (v i) • y, by simp [mul_comm], ?_⟩⟩

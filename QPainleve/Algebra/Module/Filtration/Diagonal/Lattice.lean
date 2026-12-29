@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
+import TauCeti.Algebra.Module.Primitive.Basic
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 import QPainleve.Algebra.Module.Filtration.Simultaneous.Lattice
 import QPainleve.Algebra.Module.Filtration.Diagonal.OppositeShifts
@@ -59,9 +60,7 @@ theorem finite_cokernel_filtrationDiagonal_of_lattice_shifts [Finite ι]
     Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
   classical
   let := Fintype.ofFinite ι
-  have hv (i) : v i ≠ 0 := by
-    obtain ⟨d, hd⟩ := hprim i
-    exact fun h ↦ by simp [h] at hd
+  have hv (i) : v i ≠ 0 := TauCeti.IsPrimitive.ne_zero (TauCeti.isPrimitive_def.mpr (hprim i))
   obtain ⟨x, hx⟩ := Dual.exists_forall_apply_ne_zero_of_projective ℤ hv
   obtain ⟨T, hT⟩ := ht x
   have side (m : Dual ℤ N) (l : ι → ℤ) (z : ι → M) :
