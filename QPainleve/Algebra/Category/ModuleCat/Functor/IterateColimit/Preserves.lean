@@ -123,12 +123,4 @@ theorem isPullback_mapIterateColimit_app
     (τ.iterateColimitIso.hom.naturality i) (σ.iterateColimitIso.hom.naturality i)
     (congr_app comm X)
 
-/-- A cartesian square inherits invertibility after localization. Neither vertical map
-needs to be injective. -/
-theorem isIso_mapIterateColimit_app_of_isPullback
-    [IsIso ((τ.mapIterateColimit σ f hf).app X)]
-    (h : IsPullback (f.app Y) (F.map i) (G.map i) (f.app X)) :
-    IsIso ((τ.mapIterateColimit σ f hf).app Y) :=
-  (τ.isPullback_mapIterateColimit_app σ f hf i h).isIso_fst_of_isIso
-
 end CategoryTheory.NatTrans
