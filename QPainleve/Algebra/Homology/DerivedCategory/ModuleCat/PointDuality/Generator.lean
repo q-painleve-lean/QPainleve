@@ -12,8 +12,8 @@ public import QPainleve.RingTheory.LocalRing.ResidueDual
 import QPainleve.LinearAlgebra.Pairing.Simple
 import TauCeti.Algebra.Homology.DerivedCategory.Ext.Stalk
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-public import TauCeti.Algebra.Homology.DerivedCategory.Linear
-import TauCeti.Algebra.Homology.ModuleCat.DerivedCategory.Generator
+import Mathlib.LinearAlgebra.Dual.Lemmas
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.ResidueField
 
 /-! # The trace pairing on the shifted regular module -/
 
@@ -62,24 +62,8 @@ private theorem compPairing_regularModule_shift_flip_injective
   change τ β.hom = 0
   erw [← hx, Ext.comp_hom, Ext.mk₀_hom, ShiftedHom.comp_mk₀]
   simpa only [LinearMap.flip_apply, compPairing_apply, LinearMap.zero_apply,
-    TauCeti.homSingleSelfEquiv_symm_apply_of] using
-    LinearMap.congr_fun hg (((TauCeti.homSingleSelfEquiv k R (of R κ) 0).symm x)⟦(d : ℤ)⟧')
-
-omit hd in
-private noncomputable def regularModuleShiftHomEquiv (k : Type*) [CommRing k] [Algebra k R]
-    (d : ℕ) : ((B)⟦(d : ℤ)⟧ ⟶ (P)⟦(d : ℤ)⟧) ≃ₗ[k] κ := by
-  -- Evaluation uses restriction along the algebra map on the bundled module.
-  -- Compare that action with the native scalar action on the residue field.
-  let b₁ : (B ⟶ P) ≃ₗ[k] κ := by
-    let e₀ := TauCeti.homSingleSelfEquiv k R (of R κ) 0
-    let a₀ : (B ⟶ P) ≃+ κ := by
-      let : Module k (of R κ) := ModuleCat.Algebra.instModuleCarrier
-      exact e₀.toAddEquiv
-    refine { toAddEquiv := a₀, map_smul' := fun c f ↦ ?_ }
-    have hc (x : κ) := IsScalarTower.algebraMap_smul R c x
-    let : Module k (of R κ) := ModuleCat.Algebra.instModuleCarrier
-    exact (LinearEquiv.map_smul e₀ c f).trans (hc (e₀ f))
-  exact ((shiftFunctor _ (d : ℤ)).homLinearEquiv k B P).symm.trans b₁
+    regularModuleShiftHomEquiv_symm_apply] using
+    LinearMap.congr_fun hg ((regularModuleShiftHomEquiv (R := R) k d).symm x)
 
 variable {k : Type*} [Field k] [Algebra k R]
 

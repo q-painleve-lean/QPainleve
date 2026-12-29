@@ -12,16 +12,14 @@ public import TauCeti.LinearAlgebra.Exact
 
 /-- A functional on the image of the second arrow extends to its whole target
 when the image has a complement. -/
-public theorem Function.Exact.lcomp_of_isSemisimpleModule {R M N P : Type*} (E : Type*)
-    [CommRing R] [AddCommGroup M] [AddCommGroup N] [AddCommGroup P] [AddCommGroup E]
-    [Module R M] [Module R N] [Module R P] [Module R E] [IsSemisimpleModule R P]
+public theorem Function.Exact.lcomp_of_isSemisimpleModule {R T M N P : Type*} (E : Type*)
+    [Ring R] [Semiring T] [AddCommMonoid M] [AddCommGroup N] [AddCommGroup P] [AddCommGroup E]
+    [Module R M] [Module R N] [Module R P] [Module R E]
+    [Module T E] [SMulCommClass R T E] [IsSemisimpleModule R P]
     {f : M →ₗ[R] N} {g : N →ₗ[R] P} (h : Function.Exact f g) :
-    Function.Exact (LinearMap.lcomp R E g) (LinearMap.lcomp R E f) := by
-  have hr : Function.Exact f g.rangeRestrict := fun x ↦ by
-    rw [← h x, Subtype.ext_iff]
-    rfl
+    Function.Exact (LinearMap.lcomp T E g) (LinearMap.lcomp T E f) := by
   intro u
-  rw [hr.lcomp_of_surjective (T := R) E g.surjective_rangeRestrict u]
+  rw [h.rangeRestrict.lcomp_of_surjective (T := T) E g.surjective_rangeRestrict u]
   constructor
   · rintro ⟨v, rfl⟩
     obtain ⟨w, hw⟩ := IsSemisimpleModule.extension_property (LinearMap.range g).subtype

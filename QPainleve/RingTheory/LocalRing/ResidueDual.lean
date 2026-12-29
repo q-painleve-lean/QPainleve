@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.Algebra.Module.Torsion.Basic
 
 /-! # Duality with values in the residue field for modules killed by the maximal ideal -/
 
@@ -37,16 +37,10 @@ private theorem exists_residueField_embedding {x : M} (hx : x ≠ 0) :
 
 /-- Modules annihilated by the maximal ideal are sums of copies of the residue field. -/
 theorem isSemisimpleModule_of_maximalIdeal_smul_eq_zero : IsSemisimpleModule R M := by
-  apply IsSemisimpleModule.of_sSup_simples_eq_top
-  rw [eq_top_iff]
-  intro x _
-  by_cases hx : x = 0
-  · exact hx.symm ▸ Submodule.zero_mem _
-  obtain ⟨f, hf, he⟩ := exists_residueField_embedding h hx
-  have hs := (LinearEquiv.ofInjective f hf).isSimpleModule_iff.mp
-    (isSimpleModule_residueField R)
-  exact (le_sSup (s := {m : Submodule R M | IsSimpleModule R m}) (a := LinearMap.range f)
-    hs) (show x ∈ LinearMap.range f from ⟨1, he⟩)
+  have ht : Module.IsTorsionBySet R M (maximalIdeal R) := fun x a ↦ h a a.property x
+  let := Ideal.Quotient.field (maximalIdeal R)
+  let := ht.module
+  exact ht.isSemisimpleModule_iff.mp inferInstance
 
 /-- The residue dual detects vanishing without a finite generation hypothesis. -/
 theorem subsingleton_linearMap_residueField_iff :

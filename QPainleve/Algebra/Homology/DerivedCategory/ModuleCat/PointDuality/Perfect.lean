@@ -57,19 +57,6 @@ theorem hasTraceDuality_of_isPerfect [Module.Finite k κ]
     hasTraceDuality τ K :=
   (hasTraceDuality τ).prop_of_isPerfect (hasTraceDuality_regularModule hd hτ) hK
 
-omit hd in
-private theorem maximalIdeal_smul_hom_eq_zero (X : DerivedCategory (ModuleCat.{u} R))
-    (r : R) (hr : r ∈ maximalIdeal R) (f : P ⟶ X) : r • f = 0 := by
-  have he : r • 𝟙 (of R κ) = 0 := by
-    ext x
-    change r • (x : κ) = 0
-    rw [Algebra.smul_def]
-    change residue R r * x = 0
-    rw [(residue_eq_zero_iff r).mpr hr, zero_mul]
-  have hid : r • 𝟙 P = 0 := by
-    simpa using congrArg (singleFunctor (ModuleCat R) 0).map he
-  rw [← Category.id_comp f, ← Linear.smul_comp, hid, Limits.zero_comp]
-
 /-- Every nonzero residue-valued trace induces duality, including in mixed characteristic. -/
 theorem hasTraceDuality_residueField_of_isPerfect
     {τ : (P ⟶ (P)⟦(d : ℤ)⟧) →ₗ[R] κ} (hτ : τ ≠ 0) (hK : IsPerfect R K) :
