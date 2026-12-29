@@ -10,6 +10,7 @@ import QPainleve.AlgebraicGeometry.Modules.Flat.Extensions
 import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Rank
 import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
+public import QPainleve.CategoryTheory.Subobject.Diagonal.Restriction
 
 /-! # Universal injectivity at an epic diagonal -/
 
@@ -24,7 +25,31 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {Y T : Scheme.{u}} {M : Y.Modules}
 
-variable {I : Type*} [Finite I]
+variable {I : Type*}
+
+/-- An epic interval restriction keeps the intersection inclusion monic if
+the target of the restriction is flat at the image points of the base change. -/
+theorem mono_pullback_ofLE_iInf_of_flat_stalk [HasProductsOfShape I Y.Modules]
+    {U V : I → Subobject M} (h : U ≤ V)
+    [Epi (intervalRestriction h)] (g : T ⟶ Y)
+    (hf : ∀ x : T, Module.Flat (Y.presheaf.stalk (g x))
+      ((∏ᶜ fun i ↦ cokernel (ofLE _ _ (h i))).presheaf.stalk (g x))) :
+    Mono ((pullback g).map (ofLE _ _ (iInf_mono h))) := by
+  have := mono_pullback_kernelSubobject_of_flat (intervalRestriction h) g hf
+  rw [← intervalRestrictionKernelIso_hom_ι h, ← kernelSubobject_arrow',
+    Functor.map_comp, Functor.map_comp]
+  infer_instance
+
+variable [Finite I]
+
+/-- Flat interval quotients and an epic restriction give universal
+injectivity of the inclusion of intersections. -/
+theorem mono_pullback_ofLE_iInf_of_epi {U V : I → Subobject M} (h : U ≤ V)
+    [Epi (intervalRestriction h)]
+    (hg : ∀ i, IsFlatOver (cokernel (ofLE _ _ (h i))) (𝟙 Y)) (g : T ⟶ Y) :
+    Mono ((pullback g).map (ofLE _ _ (iInf_mono h))) :=
+  mono_pullback_ofLE_iInf_of_flat_stalk h g fun x ↦
+    isFlatOver_id_iff.mp ((flatOver _).prop_product hg) (g x)
 
 /-- An epic diagonal with a bundle kernel and flat principal parts makes
 the ambient sheaf flat over every base over which its scheme is flat. -/
