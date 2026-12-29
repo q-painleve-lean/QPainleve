@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Regular.RegularSequence
-public import Mathlib.RingTheory.Ideal.Colon
 
 /-! # Testing radical containment on a list of generators -/
 
