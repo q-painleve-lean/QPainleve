@@ -42,6 +42,10 @@ noncomputable def FullSubcategory.vertexSubobject (X : P.FullSubcategory) (j : J
     let V := P.ι ⋙ (evaluation J A).obj j
     exact V.subobjectMk_map_arrow_le h
 
+theorem FullSubcategory.vertexSubobject_apply (S : Subobject X) (j : J) :
+    X.vertexSubobject j S = Subobject.mk ((P.ι ⋙ (evaluation J A).obj j).map S.arrow) := by
+  rfl
+
 /-- On a representative, vertex evaluation takes the component of the mono. -/
 @[simp]
 theorem vertexSubobject_mk {Y : P.FullSubcategory} (f : Y ⟶ X) [Mono f] (j : J) :
@@ -97,22 +101,34 @@ private instance mono_constantMono (S : Subobject (X.obj.obj w)) :
     Mono (constantMono hP X S) :=
   P.ι.mono_of_mono_map (NatTrans.mono_of_mono_app ((Functor.const J).map S.arrow))
 
-/-- The subdiagram obtained by intersecting the vertices with a subobject at
-the terminal vertex, using the pullback in the full subcategory. -/
-noncomputable def diagramIntersection (S : Subobject (X.obj.obj w)) : Subobject X :=
+private noncomputable def intersectAt (S : Subobject (X.obj.obj w)) : Subobject X :=
   Subobject.mk (pullback.snd (constantMono hP X S) (toConstant hP hw X))
 
-/-- Each component is the inverse image along the map to the terminal vertex. -/
-@[simp] theorem vertexSubobject_diagramIntersection (S : Subobject (X.obj.obj w)) (j : J) :
-    X.vertexSubobject j (diagramIntersection hP hw X S) =
+private theorem vertex_intersectAt (S : Subobject (X.obj.obj w)) (j : J) :
+    X.vertexSubobject j (intersectAt hP hw X S) =
       (Subobject.pullback (X.obj.map (hw.from j))).obj S := by
-  rw [diagramIntersection, vertexSubobject_mk]
+  rw [intersectAt, vertexSubobject_mk]
   have h := (IsPullback.of_hasPullback (constantMono hP X S) (toConstant hP hw X)).map
     (P.ι ⋙ (evaluation J A).obj j)
   have e := Subobject.pullback_obj_mk h
   change (Subobject.pullback (X.obj.map (hw.from j))).obj (Subobject.mk S.arrow) = _ at e
   rw [Subobject.mk_arrow] at e
   exact e.symm
+
+/-- The subdiagram obtained by intersecting the vertices with a subobject at
+the terminal vertex, using the pullback in the full subcategory. -/
+noncomputable def diagramIntersection : Subobject (X.obj.obj w) ↪o Subobject X :=
+  OrderEmbedding.ofMapLEIff (intersectAt hP hw X) fun S T ↦ by
+    rw [le_iff_vertexSubobject_le]
+    simp only [vertex_intersectAt]
+    exact ⟨fun h ↦ by simpa only [hw.from_self, Functor.map_id, Subobject.pullback_id] using h w,
+      fun h _ ↦ (Subobject.pullback _).monotone h⟩
+
+/-- Each component is the inverse image along the map to the terminal vertex. -/
+@[simp] theorem vertexSubobject_diagramIntersection (S : Subobject (X.obj.obj w)) (j : J) :
+    X.vertexSubobject j (diagramIntersection hP hw X S) =
+      (Subobject.pullback (X.obj.map (hw.from j))).obj S := by
+  exact vertex_intersectAt hP hw X S j
 
 /-- The subdiagram recovers the prescribed subobject at the terminal vertex. -/
 @[simp high]

@@ -27,7 +27,8 @@ theorem subobjectMk_map_arrow_le [Mono (F.map U.arrow)] [Mono (F.map V.arrow)] :
 
 /-- Mapping the canonical representative of a mono gives the same subobject as
 mapping the original mono. -/
-theorem subobjectMk_map_arrow_mk [F.PreservesMonomorphisms] {A : C} (m : A ⟶ X) [Mono m] :
+@[simp] theorem subobjectMk_map_arrow_mk {A : C} (m : A ⟶ X) [Mono m]
+    [Mono (F.map m)] [Mono (F.map (Subobject.mk m).arrow)] :
     Subobject.mk (F.map (Subobject.mk m).arrow) = Subobject.mk (F.map m) := by
   apply Subobject.mk_eq_mk_of_comm _ _ (F.mapIso (Subobject.underlyingIso m))
   rw [Functor.mapIso_hom, ← F.map_comp, Subobject.underlyingIso_hom_comp_eq_mk]

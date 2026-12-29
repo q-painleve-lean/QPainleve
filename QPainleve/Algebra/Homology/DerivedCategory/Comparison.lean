@@ -6,11 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.NatTrans.IsoLocus
-public import QPainleve.CategoryTheory.Triangulated.TStructure.HeartDetection
-public import QPainleve.CategoryTheory.Triangulated.TStructure.IsoLocus
-public import QPainleve.CategoryTheory.Triangulated.TStructure.VertexRestriction
-public import TauCeti.Algebra.Homology.DerivedCategory.Heart
-public import TauCeti.Algebra.Homology.DerivedCategory.Homology.In
+public import QPainleve.Algebra.Homology.DerivedCategory.Homology.In
+public import TauCeti.CategoryTheory.Triangulated.IsoLocus
 
 /-!
 # A derived category with comparison maps required to be invertible
@@ -60,32 +57,6 @@ instance : (homologyIn.{w} (commonIsoLocus τ)).IsTriangulated := by
   rw [homologyIn_commonIsoLocus_eq τ]
   infer_instance
 
-/-- The ordinary comparison subcategory is a heart of the induced t-structure. -/
-noncomputable instance :
-    ((homologyIn.{w} (commonIsoLocus τ)).tStructure t).Heart (commonIsoLocus τ).FullSubcategory :=
-  (homologyIn (commonIsoLocus τ)).tStructureHeart t _ fun A ↦
-    homologyIn_singleFunctor_obj_iff A 0
-
 end Derived
-
-variable [Abelian C] [∀ i, Abelian (D i)]
-  [∀ i, (F i).Additive] [∀ i, PreservesFiniteLimits (F i)]
-  [∀ i, PreservesFiniteColimits (F i)] [∀ i, (G i).Additive]
-  [∀ i, PreservesFiniteLimits (G i)] [∀ i, PreservesFiniteColimits (G i)]
-
-noncomputable instance : Abelian (commonIsoLocus τ).FullSubcategory := by
-  let := HasDerivedCategory.standard C
-  exact ((homologyIn (commonIsoLocus τ)).tStructure t).heartAbelian _
-
-/-- The inclusion into the ambient category is exact. -/
-theorem exact_commonIsoLocus_ι :
-    PreservesFiniteLimits (commonIsoLocus τ).ι ∧ PreservesFiniteColimits (commonIsoLocus τ).ι := by
-  let := HasDerivedCategory.standard C
-  exact (homologyIn (commonIsoLocus τ)).exact_ι_of_tStructureHeart t _
-    fun A ↦ homologyIn_singleFunctor_obj_iff A 0
-
-instance : PreservesFiniteLimits (commonIsoLocus τ).ι := (exact_commonIsoLocus_ι τ).1
-
-instance : PreservesFiniteColimits (commonIsoLocus τ).ι := (exact_commonIsoLocus_ι τ).2
 
 end CategoryTheory.NatTrans

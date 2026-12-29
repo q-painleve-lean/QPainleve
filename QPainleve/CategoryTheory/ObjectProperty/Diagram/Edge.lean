@@ -32,7 +32,7 @@ theorem edgeComparison_app (i : I) (X : J ⥤ A) :
   rfl
 
 /-- Every constant diagram satisfies the edge conditions. -/
-theorem commonIsoLocus_const (B : A) :
+theorem commonIsoLocus_edgeComparison_const (B : A) :
     commonIsoLocus (edgeComparison e L) ((Functor.const J).obj B) := by
   rw [commonIsoLocus_iff]
   intro i
@@ -41,7 +41,8 @@ theorem commonIsoLocus_const (B : A) :
 
 /-- A subdiagram cartesian along the specified edges still satisfies the
 comparison conditions if the functors preserve pullbacks. -/
-theorem commonIsoLocus_of_isPullback [∀ i, PreservesLimitsOfShape WalkingCospan (L i)]
+theorem commonIsoLocus_edgeComparison_of_isPullback
+    [∀ i, PreservesLimitsOfShape WalkingCospan (L i)]
     {X Y : J ⥤ A} (f : Y ⟶ X) (hX : commonIsoLocus (edgeComparison e L) X)
     (h : ∀ i, IsPullback (Y.map (e i)) (f.app (a i)) (f.app (b i)) (X.map (e i))) :
     commonIsoLocus (edgeComparison e L) Y := by

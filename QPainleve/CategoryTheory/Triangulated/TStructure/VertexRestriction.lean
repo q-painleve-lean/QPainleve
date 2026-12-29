@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Triangulated.TStructure.Detection
 public import TauCeti.CategoryTheory.Triangulated.TStructure.Induced
+public import TauCeti.CategoryTheory.Triangulated.TStructure.Bounded
 
 /-!
 # Restricting a t-structure by vertex truncations
@@ -26,6 +27,25 @@ public section
 open CategoryTheory Limits Pretriangulated Triangulated
 
 namespace CategoryTheory
+
+section
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
+    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+    (P : ObjectProperty C) [P.IsTriangulated] (t : TStructure C) [P.HasInducedTStructure t]
+
+/-- Boundedness in the induced t-structure is detected in the ambient category. -/
+theorem ObjectProperty.tStructure_bounded_iff (X : P.FullSubcategory) :
+    (P.tStructure t).bounded X ↔ t.bounded X.obj := by
+  simp only [TStructure.mem_bounded_iff, P.tStructure_isGE_iff, P.tStructure_isLE_iff]
+
+/-- The induced t-structure is bounded precisely on subcategories of bounded objects. -/
+theorem ObjectProperty.bounded_tStructure_iff_le_bounded :
+    (∀ X, (P.tStructure t).bounded X) ↔ P ≤ t.bounded :=
+  ⟨fun h X hX ↦ (P.tStructure_bounded_iff t ⟨X, hX⟩).mp (h _),
+    fun h X ↦ (P.tStructure_bounded_iff t X).mpr (h _ X.property)⟩
+
+end
 
 /-- Restricting a t-exact functor to a triangulated subcategory with an
 induced t-structure remains t-exact. In particular the usual truncation
