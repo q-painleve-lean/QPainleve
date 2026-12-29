@@ -24,24 +24,26 @@ namespace CategoryTheory.ObjectProperty
 
 variable {C : Type*} [Category* C] [HasShift C ℤ] [HasZeroObject C] [Preadditive C]
   [∀ i : ℤ, (shiftFunctor C i).Additive] [Pretriangulated C]
-  (P : ObjectProperty C) [P.IsClosedUnderIsomorphisms]
+  (P : ObjectProperty C)
 
 /-- A finite direct sum of arrows with cones in `P` again has cone in `P` if
 `P` is closed under finite products. -/
 theorem trW_biproduct_map [P.IsClosedUnderFiniteProducts] {ι : Type*} [Finite ι]
     {X Y : ι → C} (f : ∀ i, X i ⟶ Y i) (h : ∀ i, P.trW (f i)) :
     P.trW (biproduct.map f) := by
-  choose Z g δ hT hZ using fun i ↦ (P.trW_iff (f i)).mp (h i)
-  have hc : P (∐ Z) := P.prop_of_iso
-    ((biproduct.isoProduct Z).symm ≪≫ biproduct.isoCoproduct Z) (P.prop_product hZ)
-  have hf : P.trW (Limits.Sigma.map f) :=
-    (P.trW_iff_of_distinguished _ (coproductTriangle_distinguished hT)).mpr hc
-  refine (P.trW.arrow_mk_iso_iff (Arrow.isoMk (biproduct.isoCoproduct X)
-    (biproduct.isoCoproduct Y) ?_)).mpr hf
-  dsimp
-  apply biproduct.hom_ext'
-  intro i
-  simp
+  let := Fintype.ofFinite ι
+  have : P.IsClosedUnderColimitsOfShape (Discrete ι) := by
+    constructor
+    rintro W ⟨c⟩
+    let hc := (IsColimit.precomposeInvEquiv Discrete.natIsoFunctor _).symm c.isColimit
+    exact P.prop_of_isLimit_fan (biconeIsBilimitOfColimitCoconeOfIsColimit hc).isLimit
+      (fun i ↦ c.prop_diag_obj ⟨i⟩)
+  exact MorphismProperty.IsStableUnderColimitsOfShape.condition
+    (W := P.trW) _ _ _ _ (biproduct.isColimit X) (biproduct.isColimit Y)
+    (Discrete.natTrans (fun j ↦ f j.as)) (fun j ↦ h j.as) _
+    (fun j ↦ biproduct.ι_map f j.as)
+
+variable [P.IsClosedUnderIsomorphisms]
 
 /-- If the fiber and the cofiber of the restriction to the first summand
 satisfy `P`, the second summand satisfies `P` by extension closure. -/

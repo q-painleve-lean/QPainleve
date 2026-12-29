@@ -61,11 +61,11 @@ theorem flatInDegree_torus_of_comparison
   let P := flatInDegree R d
   have hw := P.prop_summand_of_trW hT hΓ (hΔ.symm ▸ P.trW_biproduct_map ρ hρ)
   have hy : P (⨁ fun _ : ι ↦ W) :=
-    P.prop_of_iso (biproduct.isoProduct _).symm (P.prop_product (fun _ ↦ hw))
+    P.prop_of_isLimit_fan (biproduct.isLimit _) (fun _ ↦ hw)
   have hs : P ((⨁ M) ⊞ W) := P.ext_of_isTriangulatedClosed₂ _ hT hΓ hy
   refine ⟨hw, fun i ↦ ?_, flatInDegree.shortExact_homology hT hy (hΓ.isZero_homology _ (by lia))⟩
-  exact P.prop_of_retract
-    ⟨biproduct.ι M i ≫ biprod.inl, biprod.fst ≫ biproduct.π M i, by simp⟩ hs
+  exact ObjectProperty.IsStableUnderRetracts.of_biproduct P M
+    (ObjectProperty.IsStableUnderRetracts.of_biprod_left P hs) i
 
 end Comparison
 

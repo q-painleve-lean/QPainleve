@@ -61,7 +61,9 @@ private noncomputable abbrev rightCocone (i : ℤ)
         rw [Category.comp_id, ← inr_f_map_f_assoc _ _ (F.map f) _ (τ.naturality f).symm, h] }
 
 /-- Taking the mapping cone of the colimit map computes the colimit of the cones. -/
-noncomputable def isColimitCocone [HasColimitsOfShape J C]
+noncomputable def isColimitCocone
+    [∀ i : ℤ, PreservesColimit F (eval C (ComplexShape.up ℤ) i)]
+    [∀ i : ℤ, PreservesColimit G (eval C (ComplexShape.up ℤ) i)]
     (hc : IsColimit c) (hc' : IsColimit c') : IsColimit (cocone τ φ w) := by
   apply isColimitOfEval
   intro i

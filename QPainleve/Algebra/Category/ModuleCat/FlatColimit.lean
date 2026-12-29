@@ -49,7 +49,7 @@ theorem exists_rep_relation_of_isColimit (hc : IsColimit c)
 end ModuleCat
 
 /-- A filtered colimit is flat if every stage admits a map to a flat stage. -/
-theorem Module.Flat.of_isColimit_of_eventually_flat {R : Type*} [CommRing R]
+theorem Module.Flat.of_isColimit_of_cofinally_flat {R : Type*} [CommRing R]
     {J : Type*} [Category* J] [IsFiltered J] {D : J ⥤ ModuleCat.{v} R}
     [PreservesColimit D (forget (ModuleCat R))] {c : Cocone D} (hc : IsColimit c)
     (h : ∀ j, ∃ k, Nonempty (j ⟶ k) ∧ Module.Flat R (D.obj k)) :

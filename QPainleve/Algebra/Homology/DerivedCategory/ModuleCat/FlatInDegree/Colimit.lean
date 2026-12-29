@@ -9,6 +9,7 @@ public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.FlatInDegree.
 
 import QPainleve.Algebra.Category.ModuleCat.FlatColimit
 import QPainleve.Algebra.Homology.MappingConeColimit
+import QPainleve.Algebra.Homology.DerivedCategory.Colimit
 import TauCeti.Algebra.Category.ModuleCat.AB
 import TauCeti.Algebra.Homology.HomologicalComplex.Colimits
 
@@ -46,12 +47,6 @@ section Filtered
 variable {J : Type v} [Category.{v'} J] [IsFiltered J] [UnivLE.{v', u}]
   {D : J ⥤ CochainComplex (ModuleCat.{u} R) ℤ} {c : Cocone D}
 
-private noncomputable def homologyColimit [UnivLE.{v, u}] (hc : IsColimit c) (i : ℤ) :
-    IsColimit ((Q ⋙ H i).mapCocone c) := by
-  have : PreservesColimitsOfShape J (Q ⋙ H i) :=
-    preservesColimitsOfShape_of_natIso (homologyFunctorFactors _ i).symm
-  exact isColimitOfPreserves _ hc
-
 /-- A filtered colimit of complexes representing flat modules in degree `d`
 represents a flat module in that degree. -/
 theorem of_isColimit [UnivLE.{v, u}] (hc : IsColimit c)
@@ -60,7 +55,7 @@ theorem of_isColimit [UnivLE.{v, u}] (hc : IsColimit c)
     (h j).isZero_homology i hi), ?_⟩
   have := preservesFilteredColimitsOfSize_of_univLE.{u, u, v', v}
     (forget (ModuleCat.{u} R))
-  exact Module.Flat.of_isColimit_of_eventually_flat (homologyColimit hc d)
+  exact Module.Flat.of_isColimit_of_cofinally_flat (homologyColimit hc d)
     fun j ↦ ⟨j, ⟨𝟙 j⟩, (h j).flat_homology⟩
 
 /-- Every leg to a filtered colimit has flat cofiber in degree `d` if all
