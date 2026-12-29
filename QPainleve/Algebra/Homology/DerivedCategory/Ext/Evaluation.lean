@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
 public import QPainleve.CategoryTheory.Triangulated.HomShift
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
 
@@ -23,7 +24,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
 
 local notation "F" => singleFunctor C (0 : ℤ)
 
-variable (k : Type*) [CommRing k] [Linear k C]
+variable (k : Type*) [Ring k] [Linear k C]
 
 /-- Every nonzero connecting morphism to a double shift is represented by
 a nonzero two-extension. Its evaluation is Yoneda composition in degree zero. -/
@@ -40,9 +41,9 @@ theorem exists_ne_zero_hom_comp_mk₀_eq_evaluation
     rw [h, zero_hom] at hη
     exact hδ ((cancel_mono e.inv).mp (by rw [Limits.zero_comp, hη]))
   · intro N s
-    rw [comp_hom, mk₀_hom, ShiftedHom.comp_mk₀, hη, Category.assoc,
-      HomShift.evaluation_apply, Category.assoc]
-    exact congrArg (δ ≫ ·) ((shiftFunctorAdd' (DerivedCategory C) (1 : ℤ) 1 2 rfl).inv.naturality
-      ((F).map s)).symm
+    rw [← hom_comp_singleFunctor_map_shift, hη]
+    simpa only [Category.id_comp, HomShift.evaluation_apply, Functor.map_id,
+      Category.comp_id] using!
+      (HomShift.evaluation_comp (k := k) (δ := δ) (𝟙 ((F).obj D)) ((F).map s)).symm
 
 end CategoryTheory.Abelian.Ext

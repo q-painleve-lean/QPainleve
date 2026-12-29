@@ -9,6 +9,7 @@ import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Boundary
 import QPainleve.AlgebraicGeometry.Modules.Tensor.Sections
 import TauCeti.CategoryTheory.Linear.FullyFaithful
+import TauCeti.LinearAlgebra.LinearMap.Ker
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.ResidueExt
 
 /-! # Evaluation of a two-extension against a rational tree -/
@@ -68,13 +69,11 @@ theorem surjective_evaluation_and_finrank_of_ne_zero
     exact e.finrank_eq.trans hrank
   · refine (a.ofSubmodules (LinearMap.ker (residueExtTensorEvaluation k p D.obj M η))
         (LinearMap.ker (HomShift.evaluation k Q δ)) ?_).finrank_eq.symm.trans hk
-    rw [Submodule.map_equiv_eq_comap_symm]
-    ext f
-    obtain ⟨s, rfl⟩ := a.surjective f
-    rw [Submodule.mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply,
-      LinearMap.mem_ker, LinearMap.mem_ker,
-      he M s, map_eq_zero_iff _ e.injective]
-    simp only [a, LinearEquiv.trans_apply, tensorWithSectionEquiv_apply,
-      Functor.homLinearEquiv_apply]
+    refine LinearMap.map_ker_eq_ker_of_comp_eq _ a.surjective e.symm.injective ?_
+    apply LinearMap.ext
+    intro s
+    simp only [LinearMap.comp_apply, a, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
+      tensorWithSectionEquiv_apply, Functor.homLinearEquiv_apply]
+    exact (e.eq_symm_apply).mpr (he M s).symm
 
 end AlgebraicGeometry.Scheme.IdealSheafData.HasNonnegativeTreeDegree
