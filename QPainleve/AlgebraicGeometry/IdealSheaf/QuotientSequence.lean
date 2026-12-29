@@ -21,7 +21,7 @@ variable {X : Scheme.{u}} {I : X.IdealSheafData}
 
 /-- For an embedded structure sheaf of a closed subscheme, the image of the unit
 section has exactly the defining ideal as its annihilator on every open. -/
-theorem torsionOf_unit_eq_sections {M : X.Modules} (f : I.pushforwardSubscheme ⟶ M)
+@[simp] theorem torsionOf_unit_eq_sections {M : X.Modules} (f : I.pushforwardSubscheme ⟶ M)
     [Mono f] (U : X.Opens) :
     Ideal.torsionOf Γ(X, U) Γ(M, U)
       (f.app U (I.toPushforwardSubscheme.app U (1 : Γ(X, U)))) = I.sections U := by

@@ -129,14 +129,20 @@ theorem exists_annihilator_eq_of_skyscraper_extension
   rw [annihilator_ideal]
   exact hI.annihilator_sections_eq_of_skyscraper_extension hp hc hd hS e q U
 
+/-- At a closed point of ambient depth at least two, the extension descends to a closed
+subscheme exactly when it contains the Cartier divisor scheme-theoretically. -/
+theorem exists_iso_pushforward_iff_of_two_le_depth_skyscraper_extension
+    (hI : I.IsEffectiveCartier) (hp : p ∈ I.support) (hc : IsClosed ({p} : Set X))
+    (hd : 2 ≤ depth (ModuleCat.of (X.presheaf.stalk p) (X.presheaf.stalk p)))
+    (hS : S.ShortExact) (e : S.X₁ ≅ (pushforward I.subschemeι).obj L.obj)
+    (q : S.X₃ ≅ skyscraperResidueField p) {Z : Scheme.{u}} (j : Z ⟶ X) [IsClosedImmersion j] :
+    (∃ F : Z.Modules, Nonempty (S.X₂ ≅ (pushforward j).obj F)) ↔ j.ker ≤ I := by
+  obtain ⟨hqc, hf, he⟩ := hI.exists_annihilator_eq_of_skyscraper_extension hp hc hd hS e q
+  exact (exists_iso_pushforward_iff_ker_le_annihilator hf j).trans (by rw [he])
+
 /-- On a smooth scheme of dimension at least two over a field, the extension comes from a
 closed subscheme exactly when that subscheme contains the entire Cartier divisor. This rules
-out descent to the reduction when the divisor is nonreduced.
-
-With only the depth bound at the point, apply
-`exists_iso_pushforward_iff_ker_le_annihilator` to the finiteness proof returned by
-`exists_annihilator_eq_of_skyscraper_extension` and rewrite by the resulting equality.
-Here smoothness supplies the depth bound at every closed point. -/
+out descent to the reduction when the divisor is nonreduced. -/
 theorem exists_iso_pushforward_iff_of_smooth_skyscraper_extension
     (hI : I.IsEffectiveCartier) {k : Type u} [Field k] (f : X ⟶ Spec (.of k))
     {n : ℕ} [SmoothOfRelativeDimension n f] (hn : 2 ≤ n) (hp : p ∈ I.support)
@@ -151,7 +157,6 @@ theorem exists_iso_pushforward_iff_of_smooth_skyscraper_extension
     apply WithBot.coe_le_coe.mp
     rw [TauCeti.IsRegularLocalRing.depth_eq_ringKrullDim, hdim p hc]
     exact_mod_cast hn
-  obtain ⟨hqc, hf, he⟩ := hI.exists_annihilator_eq_of_skyscraper_extension hp hc hd hS e q
-  exact (exists_iso_pushforward_iff_ker_le_annihilator hf j).trans (by rw [he])
+  exact hI.exists_iso_pushforward_iff_of_two_le_depth_skyscraper_extension hp hc hd hS e q j
 
 end AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier

@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Skyscraper
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 public import TauCeti.RingTheory.Depth.Basic
 
+import TauCeti.Algebra.Module.Torsion.PrimaryComponent
 import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.Modules.SchemeTheoreticSupport
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Pushforward
@@ -83,23 +84,16 @@ theorem subsingleton_hom_pushforward_of_two_le_depth (y : Y)
   rw [LinearMap.zero_apply]
   by_cases hx : x ∈ J.support
   · obtain rfl : x = i y := hJ hx
-    suffices ∀ m : ℕ, ∀ s : ((pushforward i).obj M).presheaf.stalk (i y),
-        (∀ r ∈ maximalIdeal (X.presheaf.stalk (i y)) ^ m, r • s = 0) → s = 0 by
-      exact this n _ fun r hr ↦ by
-        rw [← LinearMap.map_smul, Module.mem_annihilator.mp (hkill _ (hn hr)) t, map_zero]
-    intro m
-    induction m with
-    | zero =>
-      intro s hs
-      simpa only [one_smul] using hs 1 (by simp)
-    | succ m ih =>
-      intro s hs
-      apply i.eq_zero_of_maximalIdeal_smul_stalk_pushforward M y hd ha hi
-      intro r hr
-      apply ih
-      intro b hb
-      rw [smul_smul]
-      exact hs _ (by rw [pow_succ]; exact Ideal.mul_mem_mul hb hr)
+    let P := ((pushforward i).obj M).presheaf.stalk (i y)
+    have hbot : (maximalIdeal (X.presheaf.stalk (i y))).primaryComponent P = ⊥ := by
+      rw [Ideal.primaryComponent_eq_bot_iff_torsionBySet_eq_bot]
+      refine eq_bot_iff.mpr fun s hs ↦ ?_
+      exact i.eq_zero_of_maximalIdeal_smul_stalk_pushforward M y hd ha hi s
+        fun r hr ↦ (Submodule.mem_torsionBySet_iff _ _).mp hs ⟨r, hr⟩
+    rw [← Submodule.mem_bot (X.presheaf.stalk (i y)), ← hbot, Ideal.primaryComponent_mem]
+    refine ⟨n, (Submodule.mem_torsionBySet_iff _ _).mpr ?_⟩
+    rintro ⟨r, hr⟩
+    rw [← LinearMap.map_smul, Module.mem_annihilator.mp (hkill _ (hn hr)) t, map_zero]
   · have hj : J.stalkIdeal x = ⊤ := by
       simpa only [J.mem_support_iff_stalkIdeal_ne_top, ne_eq, not_not] using hx
     have ht := Module.mem_annihilator.mp
