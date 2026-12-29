@@ -13,6 +13,7 @@ import TauCeti.AlgebraicGeometry.Fibers.Finite
 import QPainleve.AlgebraicGeometry.Fiber
 import QPainleve.RingTheory.LocalProperties.Fiber.Basic
 import TauCeti.AlgebraicGeometry.ResidueField
+import TauCeti.Topology.JacobsonSpace
 
 /-!
 # Detecting closed immersions on fibers
@@ -108,13 +109,10 @@ theorem isClosedImmersion_of_isClosedImmersion_closed_fibers
     (h : ∀ y : Y, IsClosed ({y} : Set Y) → IsClosedImmersion (f.fiberToSpecResidueField y)) :
     IsClosedImmersion f := by
   have : IsFinite f := by
-    refine f.finiteLocus_eq_top_iff.mp (top_unique fun x _ ↦ ?_)
-    by_contra hx
-    obtain ⟨y, hy, hc⟩ := nonempty_inter_closedPoints
-      (Z := (f.finiteLocus : Set Y)ᶜ) ⟨x, hx⟩ f.finiteLocus.isOpen.isClosed_compl.isLocallyClosed
+    refine f.finiteLocus_eq_top_iff.mp (top_unique
+      (TopologicalSpace.Opens.le_of_forall_closedPoints fun y hc _ ↦ ?_))
     have := h y hc
-    apply hy
-    rw [SetLike.mem_coe, mem_finiteLocus]
+    rw [mem_finiteLocus]
     exact f.finite_preimage_singleton_of_isFinite_fiberToSpecResidueField y
   refine f.isClosedImmersion_of_affineCover_closed_fibers fun a y hy ↦ h _ ?_
   have hy' : y ∈ closedPoints (Y.affineCover.X a) := hy

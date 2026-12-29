@@ -76,7 +76,7 @@ variable {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
 include H in
 /-- The base ideal classifies graph lines on every test scheme, including
 nilpotent thickenings. The recovered line need not be chosen in advance. -/
-theorem graphLineProperty_pullback_iff_of_locally_cyclic
+theorem _root_.CategoryTheory.IsPullback.graphLineProperty_pullback_iff_of_locally_cyclic
     (hc : ((pullback p).obj M).fiberRankLELocus 1 = ⊤)
     [IsClosedImmersion ((M.annihilator finM).subschemeι ≫ f)] :
     q.graphLineProperty ((pullback p).core.obj ⟨M⟩) ↔
@@ -129,7 +129,7 @@ theorem graphLineProperty_pullback_iff :
     q.graphLineProperty ((pullback p).core.obj ⟨M⟩) ↔
       ((M.annihilator finM).subschemeι ≫ f).ker ≤ g.ker := by
   have := h.isThickening_support
-  exact graphLineProperty_pullback_iff_of_locally_cyclic H
+  exact H.graphLineProperty_pullback_iff_of_locally_cyclic
     (h.of_isPullback H).fiberRankLELocus_one_eq_top
 
 end HasGeometricGraphLines
