@@ -90,10 +90,8 @@ theorem neg_eulerPairingBelow_exceptionalTail_of_acyclic_pullback_mappingCone
     hA (fun _ _ ↦ hA.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace _ _),
     he.2, ← hj]
   simp only [Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hd]
-  have h := map_add (intersectionNumberHomOfDimLEOne k hd I.subschemeι)
-    (Additive.ofMul hc.determinantClass) (χ • Additive.ofMul (LineBundleClass.mk δ))
-  simpa only [map_zsmul, intersectionNumberHomOfDimLEOne_apply, toMul_add, toMul_zsmul,
-    toMul_ofMul, smul_eq_mul] using h
+  rw [intersectionNumber_mul_of_topologicalKrullDim_le_one k hd,
+    intersectionNumber_zpow_of_topologicalKrullDim_le_one k hd]
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower
 

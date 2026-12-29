@@ -39,7 +39,32 @@ lemma intersectionNumberHomOfDimLEOne_apply (a : Additive (LineBundleClass X)) :
     intersectionNumberHomOfDimLEOne k hC i a = intersectionNumber k i a.toMul :=
   (rfl)
 
-include hC in
+include hC
+
+@[simp]
+theorem intersectionNumber_mul_of_topologicalKrullDim_le_one (a b : LineBundleClass X) :
+    intersectionNumber k i (a * b) = intersectionNumber k i a + intersectionNumber k i b :=
+  map_add (intersectionNumberHomOfDimLEOne k hC i) (Additive.ofMul a) (Additive.ofMul b)
+
+@[simp]
+theorem intersectionNumber_pow_of_topologicalKrullDim_le_one (a : LineBundleClass X) (n : ℕ) :
+    intersectionNumber k i (a ^ n) = n * intersectionNumber k i a := by
+  simpa only [intersectionNumberHomOfDimLEOne_apply, toMul_nsmul, toMul_ofMul, nsmul_eq_mul] using
+    map_nsmul (intersectionNumberHomOfDimLEOne k hC i) n (Additive.ofMul a)
+
+@[simp]
+theorem intersectionNumber_zpow_of_topologicalKrullDim_le_one (a : LineBundleClass X) (n : ℤ) :
+    intersectionNumber k i (a ^ n) = n * intersectionNumber k i a := by
+  simpa only [intersectionNumberHomOfDimLEOne_apply, toMul_zsmul, toMul_ofMul, smul_eq_mul] using
+    map_zsmul (intersectionNumberHomOfDimLEOne k hC i) n (Additive.ofMul a)
+
+@[simp]
+theorem intersectionNumber_prod_of_topologicalKrullDim_le_one {α : Type*} (s : Finset α)
+    (a : α → LineBundleClass X) :
+    intersectionNumber k i (∏ j ∈ s, a j) = ∑ j ∈ s, intersectionNumber k i (a j) := by
+  simpa only [intersectionNumberHomOfDimLEOne_apply, toMul_sum, toMul_ofMul] using
+    map_sum (intersectionNumberHomOfDimLEOne k hC i) (fun j ↦ Additive.ofMul (a j)) s
+
 /-- Duality reverses the degree even when the curve is reducible. -/
 @[simp]
 theorem intersectionNumber_inv_of_topologicalKrullDim_le_one (a : LineBundleClass X) :

@@ -169,17 +169,14 @@ private theorem eulerPairingBelow_pushforward_eq_of_term_rank
       h.virtualRank x * eulerCharBelow k C L.obj 2 -
         intersectionNumber k i h.determinantClass := by
   obtain ⟨s, hs⟩ := h.support
-  let d := intersectionNumberHomOfDimLEOne k hC i
   have he (n : ℤ) := eulerCharBelow_tensor_pushforward_eq_intersectionNumber_det_add k hC i
     (h.term n).dual (r := (h.term n).rank x)
     (fun c ↦ (FiniteLocallyFreeSheaf.rank_dual_apply _ _).trans (hr n c)) L
   have hd : intersectionNumber k i h.determinantClass =
       ∑ n ∈ s, (n.negOnePow : ℤ) * intersectionNumber k i (LineBundleClass.mk (h.term n).det) := by
-    rw [← show d (Additive.ofMul h.determinantClass) =
-      intersectionNumber k i h.determinantClass from intersectionNumberHomOfDimLEOne_apply _ _ _ _]
-    rw [h.determinantClass_eq_prod hs, ofMul_prod, map_sum]
-    simp only [ofMul_zpow, map_zsmul, smul_eq_mul, d,
-      intersectionNumberHomOfDimLEOne_apply, toMul_ofMul]
+    simp only [h.determinantClass_eq_prod hs,
+      intersectionNumber_prod_of_topologicalKrullDim_le_one k hC,
+      intersectionNumber_zpow_of_topologicalKrullDim_le_one k hC]
   rw [h.eulerPairingBelow_eq_sum k _ _ hs, h.virtualRank_eq_sum hs, Finset.sum_mul, hd,
     ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun n _ ↦ ?_
