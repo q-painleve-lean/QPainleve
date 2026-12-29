@@ -43,26 +43,29 @@ of the individual quotients. -/
 theorem epi_quotientDiagonal_of_comparison [Preadditive D] [F.Additive]
     [∀ i, HasImage (F.map (ρ i))] [∀ i, HasCokernel ((U) i).arrow]
     [HasBiproduct fun _ : I ↦ F.obj W] [HasBiproduct fun i ↦ cokernel ((U) i).arrow]
-    [PreservesLimit (Discrete.functor fun _ : I ↦ W) F] [Epi (F.map Δ)] :
+    [Epi (F.map Δ)] :
     Epi (Subobject.quotientDiagonal (U)) := by
-  let t := isLimitFanMkObjOfIsLimit F _ _ (biproduct.isLimit (fun _ : I ↦ W))
-  let e := t.conePointUniqueUpToIso (productIsProduct (fun _ : I ↦ F.obj W))
-  have heπ (i : I) : e.hom ≫ Pi.π _ i = F.map (biproduct.π _ i) :=
-    IsLimit.conePointUniqueUpToIso_hom_comp t
-      (productIsProduct (fun _ : I ↦ F.obj W)) ⟨i⟩
+  have : HasBiproduct (F.obj ∘ fun _ : I ↦ W) :=
+    inferInstanceAs (HasBiproduct fun _ : I ↦ F.obj W)
+  let e := F.biproductComparison (fun _ : I ↦ W) ≫
+    (biproduct.isoProduct (fun _ : I ↦ F.obj W)).hom
+  have heπ (i : I) : e ≫ Pi.π _ i = F.map (biproduct.π _ i) := by
+    unfold e
+    rw [Category.assoc, biproduct.isoProduct_hom, Pi.lift_comp_π]
+    exact F.biproductComparison_π (fun _ : I ↦ W) i
   have hz (i : I) : F.map (ρ i) ≫ cokernel.π ((U) i).arrow = 0 := by
     rw [← imageSubobject_arrow_comp (F.map (ρ i)), Category.assoc, cokernel.condition, comp_zero]
   let f := Limits.Pi.map (f := fun _ : I ↦ F.obj W) (fun i ↦ cokernel.π ((U) i).arrow)
-  have he : (-p) ≫ Subobject.quotientDiagonal (U) = F.map Δ ≫ e.hom ≫ f := by
+  have he : (-p) ≫ Subobject.quotientDiagonal (U) = F.map Δ ≫ e ≫ f := by
     apply Pi.hom_ext
     intro i
     rw [Category.assoc, Subobject.quotientDiagonal_π, Category.assoc, Category.assoc,
-      show f ≫ Pi.π _ i = _ from Pi.map_π _ i, ← Category.assoc e.hom, heπ,
+      show f ≫ Pi.π _ i = _ from Pi.map_π _ i, ← Category.assoc e, heπ,
       ← Category.assoc, F.comparison_component hl hr, sub_comp, Category.assoc,
       hz, comp_zero, zero_sub, neg_comp]
   have : Epi ((-p) ≫ Subobject.quotientDiagonal (U)) := by
     rw [he]
-    unfold f
+    unfold e f
     infer_instance
   exact epi_of_epi (-p) _
 
