@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.LinearMap.Gluing
-public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Image
 import QPainleve.Algebra.Module.LinearMap.Restriction
-import QPainleve.LinearAlgebra.Quotient.Diagonal.Exact
 import TauCeti.Algebra.Exact.Coprod
 
 /-!
@@ -86,6 +85,17 @@ theorem surjective_gluingProjection : Surjective (gluingProjection p) :=
   ((exact_neg_piMap_mkQ p).kerCoprodToKer_surjective (f₂ := LinearMap.id) (i₂ := Δ) (i₃ := D)
     Function.surjective_id rfl).comp
       (LinearEquiv.ofEq _ _ (congrArg ker (gluingDifference_eq_coprod p))).surjective
+
+/-- A family contained in the local images has finitely generated intersection
+whenever the module of compatible lifts is Noetherian. -/
+theorem _root_.Submodule.finite_ker_pi_mkQ_of_le_range
+    {p : ∀ i, M i →ₗ[R] W} {S : ι → Submodule R W}
+    (h : S ≤ fun i ↦ range (p i)) [IsNoetherian R (ker (gluingDifference p))] :
+    Module.Finite R (ker (LinearMap.pi fun i ↦ mkQ (S i))) := by
+  have hr := isNoetherian_of_surjective (gluingProjection p)
+    (range_eq_top.mpr (surjective_gluingProjection p))
+  have := isNoetherian_of_le (Subquotient.ker_pi_mkQ_le_of_le h)
+  exact IsNoetherian.finite _ _
 
 /-- All ambiguity in the choice of local lifts comes from local kernels. -/
 theorem exact_gluingKerInclusion_gluingProjection :
@@ -266,3 +276,32 @@ theorem finite_and_index_gluingDifference_submoduleComap_mapQ :
 end
 
 end LinearMap
+
+open LinearMap Module Function
+
+namespace Submodule
+
+variable {ι K W V : Type*} [Field K] [AddCommGroup W] [Module K W]
+    [AddCommGroup V] [Module K V] {P : ι → Submodule K W}
+    {g : W →ₗ[K] V} {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module K (M i)]
+    {p : ∀ i, M i →ₗ[K] V}
+
+local notation "D" => (LinearMap.pi fun i ↦ mkQ (P i))
+local notation "Q" => (fun i ↦ map g (P i))
+local notation "R" => (fun i ↦ LinearMap.range (p i))
+
+/-- The diagonal index decomposes as the index on the kernel plus the gluing
+index on the target, less the two defects at the local spaces. -/
+theorem diagonalIndex_ker_add_index_gluingDifference
+    (hg : Surjective g) (h : Q ≤ R)
+    [FiniteDimensional K ((∀ i, W ⧸ P i) ⧸ LinearMap.range D)]
+    [FiniteDimensional K (ker (gluingDifference p))]
+    [FiniteDimensional K (ker D)] :
+    diagonalIndex P (ker g) + (gluingDifference p).index =
+      (D).index + finrank K (∀ i, ((R) i).Subquotient ((Q) i)) +
+        finrank K (∀ i, ker (p i)) := by
+  have := ((finite_ker_gluingDifference_iff p).mp inferInstance).1
+  rw [index_gluingDifference_eq_add_finrank_ker, ← add_assoc,
+    diagonalIndex_ker_add_of_surjective P (R) g h hg]
+
+end Submodule

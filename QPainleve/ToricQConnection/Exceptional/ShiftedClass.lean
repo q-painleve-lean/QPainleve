@@ -69,7 +69,7 @@ local notation "ind" r:arg j:arg => LinearMap.index (edge (A r) j)
 
 local notation "exc" =>
   markedExceptionalContribution (V := fun r j ↦ (vertex (A r) j : Type _))
-    (fun r ↦ edge (A r)) U σ
+    (fun r ↦ edge (A r)) U σ.toEmbedding
 
 include hc hs
 
@@ -91,27 +91,21 @@ variable [IsAlgClosed k]
 include hk in
 /-- A finite-dimensional torus leaves no component from the base surface
 in a boundary-orthogonal class with the given marked degrees. -/
-theorem eq_markedExceptionalContribution_of_finite [Fintype ι] [Module.Finite K W]
+theorem eq_markedExceptionalContribution_of_finite [Finite ι] [Module.Finite K W]
     (y : Pic Y) (hy : ∀ p, ⟪D p, y⟫ = 0)
     (he : ∀ r j, ⟪E(σ ⟨r, j⟩), y⟫ = -ind r j) :
     y = exc := by
   have hf (r) : (A r).FiniteEdges := by
     have := LinearMap.isNoetherian_of_gluingDifference (fun i ↦ (A i).toTorus) r
     have hv (j) : Module.Finite K ((A r).vertex j) :=
-      LinearMap.finite_vertex_of_finite_ker (V := fun j ↦ ↥((A r).vertex j)) (A r).edge (hk r) j
+      LinearMap.finite_of_forall_finite_ker (V := fun j ↦ ↥((A r).vertex j)) (A r).edge (hk r) j
     exact (A r).finiteEdges_iff.mpr fun j ↦ ⟨hk r j, inferInstance⟩
   have hz := (mapDomain_eq_zero_iff_finite_of_edge_index A σ s ρ hs (degE y) he hf).mpr
     inferInstance
-  rw [eq_picardHom_of_mapDomain_eq_zero k hΦ hc b s c y hy hz]
-  rw [markedExceptionalContribution_eq_picardHom]
-  congr 2
-  funext j
-  obtain ⟨⟨r, l⟩, rfl⟩ := σ.surjective j
-  let v := fun p : (Σ r, Fin (A r).length) ↦ ind p.1 p.2
-  change _ = mapDomain σ (⇑(Finsupp.equivFunOnFinite.symm v)) (σ ⟨r, l⟩)
-  rw [mapDomain_coe_finsupp,
-    Finsupp.mapDomain_apply_of_injective σ.injective, Finsupp.coe_equivFunOnFinite_symm]
-  simp only [Pi.neg_apply, he, neg_neg, v]
+  exact (eq_picardHom_of_mapDomain_eq_zero k hΦ hc b s c y hy hz).trans
+    (picardHom_eq_markedExceptionalContribution (V := fun r j ↦ ↥((A r).vertex j))
+      (fun r ↦ (A r).edge) (U) σ.toEmbedding (degE y)
+      (fun i hi ↦ (hi (σ.surjective i)).elim) he)
 
 variable (hf : ∀ r, (A r).FiniteEdges)
     {t : ∀ r, Fin (A r).length → K}
@@ -134,7 +128,6 @@ theorem subsingleton_and_class_sign_of_finite_of_index_nonpos
     letI := isIntegral_internalBlowupTower k b s c hΦ
     Subsingleton W ∧ (-y) ∈ (Y).effectiveClasses ∧
       (y = 0 ↔ ∀ r j, Subsingleton ((A r).vertex j)) := by
-  let := Fintype.ofFinite ι
   let f := Φ.finiteFanSchemeToSpec k
   have : SmoothOfRelativeDimension 2 f := by
     exact d₂ ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k

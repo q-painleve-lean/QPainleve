@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Quotient
 public import QPainleve.Geometry.Toric.Fan.Boundary.StrictTransform
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup
+public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Basic
 public import QPainleve.Geometry.Toric.Fan.Picard.StrictTransform
 
 import Mathlib.AlgebraicGeometry.FunctionField

@@ -67,15 +67,26 @@ variable {ι K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [AddCommGrou
     (h : ∀ i, (P i).map f ≤ Q i)
     [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (P i)))]
     [FiniteDimensional K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ mkQ (P i)))]
-    [FiniteDimensional K (ker (LinearMap.pi fun i ↦
-      mkQ ((Q i).comap (LinearMap.range f).subtype)))]
 
 local notation "D" => (LinearMap.pi fun i ↦ mkQ (P i))
-local notation "T" => (LinearMap.pi fun i ↦
-  mkQ (comap (Submodule.subtype (LinearMap.range f)) (Q i)))
-local notation "R" => (LinearMap.pi fun i ↦ mkQ (map (LinearMap.rangeRestrict f) (P i)))
-
 include h
+
+/-- For a surjection, enlarging the image steps adds the total dimension
+of the local defects to the sum of the kernel and quotient indices. -/
+theorem diagonalIndex_ker_add_of_surjective (hf : Surjective f)
+    [FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ (Q i)))] :
+    diagonalIndex P (ker f) + (LinearMap.pi fun i ↦ mkQ (Q i)).index =
+      (D).index + finrank K (∀ i, (Q i).Subquotient ((P i).map f)) := by
+  have he := LinearMap.exact_subtype_ker_map f
+  have hi : (fun i ↦ (P i).map f) ≤ Q := h
+  have hr : FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ ((P i).map f))) := by
+    exact Submodule.finiteDimensional_of_le (Subquotient.ker_pi_mkQ_le_of_le hi)
+  obtain ⟨hl, hc, hq⟩ := finite_pi_mkQ_of_exact P he (ker f).injective_subtype hf
+  rw [diagonalIndex_def, index_pi_mkQ_of_exact P he (ker f).injective_subtype hf,
+    Subquotient.index_pi_mkQ_eq_add_finrank hi, add_assoc]
+
+variable [FiniteDimensional K (ker (LinearMap.pi fun i ↦
+      mkQ ((Q i).comap (LinearMap.range f).subtype)))]
 
 /-- The diagonal of the image with the induced steps can have a larger
 index than with the image steps. The correction is the rank of the
@@ -84,22 +95,9 @@ theorem diagonalIndex_ker_add_range :
     diagonalIndex P (ker f) + diagonalIndex Q (LinearMap.range f) = (D).index +
       finrank K (∀ i, ((Q i).comap (LinearMap.range f).subtype).Subquotient
         ((P i).map f.rangeRestrict)) := by
-  let a := (ker f).subtype
-  let b := f.rangeRestrict
-  have he : Exact a b := by
-    rw [LinearMap.exact_iff, ker_rangeRestrict, range_subtype]
-  have hi : (fun i ↦ (P i).map f.rangeRestrict) ≤
-      (fun i ↦ (Q i).comap (LinearMap.range f).subtype) :=
-    fun i ↦ f.map_rangeRestrict_le_comap_subtype_iff.mpr (h i)
-  have hr : FiniteDimensional K (ker R) := by
-    apply Submodule.finiteDimensional_of_le (show ker R ≤ ker T from ?_)
-    rw [← Subquotient.piMap_factor_comp_pi_mkQ _ _ hi]
-    exact ker_le_ker_comp _ _
-  obtain ⟨hl, hc, hq⟩ := finite_pi_mkQ_of_exact P he (ker f).injective_subtype
-    f.surjective_rangeRestrict
-  rw [diagonalIndex_def, diagonalIndex_def,
-    index_pi_mkQ_of_exact P he (ker f).injective_subtype f.surjective_rangeRestrict,
-    Subquotient.index_pi_mkQ_eq_add_finrank hi, add_assoc]
+  rw [diagonalIndex_def Q, ← LinearMap.ker_rangeRestrict f]
+  exact diagonalIndex_ker_add_of_surjective P _ f.rangeRestrict
+    (fun i ↦ f.map_rangeRestrict_le_comap_subtype_iff.mpr (h i)) f.surjective_rangeRestrict
 
 /-- The diagonal index is additive exactly when the map is strict
 on each step, i.e. every vector in the image lying in a target step has

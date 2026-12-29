@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup
+public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Basic
 public import TauCeti.AlgebraicGeometry.Curves.Node.Relative
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Basic
