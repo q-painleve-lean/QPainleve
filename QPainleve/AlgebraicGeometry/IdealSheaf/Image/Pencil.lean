@@ -43,11 +43,11 @@ theorem existsUnique_mem_support_imageIdealSheaf_sub_smul
   obtain ⟨c, hc⟩ := hx.surjective (v s / v b)
   exact ⟨c, (he c).mpr hc, fun y hy ↦ hx.injective (((he y).mp hy).trans hc.symm)⟩
 
-variable {R : Type u} [CommRing R] [X.Over (Spec (.of R))]
+variable {R : Type*}
 
 /-- The common zero scheme of two sections is unchanged by subtracting
 a multiple of one from the other. The source may have arbitrary rank. -/
-theorem imageIdealSheaf_sub_smul_sup [M.IsQuasicoherent]
+theorem imageIdealSheaf_sub_smul_sup [Semiring R] [Linear R X.Modules] [M.IsQuasicoherent]
     (s b : M ⟶ Modules.unit X) (c : R) :
     (s - c • b).imageIdealSheaf ⊔ b.imageIdealSheaf =
       s.imageIdealSheaf ⊔ b.imageIdealSheaf := by
@@ -65,7 +65,8 @@ theorem imageIdealSheaf_sub_smul_sup [M.IsQuasicoherent]
 
 /-- Members of a pencil with parameters differing by a unit intersect
 scheme-theoretically in the base locus. -/
-theorem imageIdealSheaf_sub_smul_sup_sub_smul [M.IsQuasicoherent]
+theorem imageIdealSheaf_sub_smul_sup_sub_smul [Ring R] [Linear R X.Modules]
+    [M.IsQuasicoherent]
     (s b : M ⟶ Modules.unit X) {c d : R} (h : IsUnit (d - c)) :
     (s - c • b).imageIdealSheaf ⊔ (s - d • b).imageIdealSheaf =
       s.imageIdealSheaf ⊔ b.imageIdealSheaf := by
