@@ -122,12 +122,10 @@ theorem finite_and_index_eq_of_surjective_intertwiner {s : End K M} {t : End K N
   have : Module.Finite K (N ⧸ range t) := by
     rw [← map_range_eq_range_of_comp_eq s hp h.symm]
     infer_instance
-  have he : ker t = (ker (p ∘ₗ s)).map p := by
-    rw [h, ker_comp, map_comap_eq_of_surjective hp]
-  have : Module.Finite K (ker t) := by
-    have := Module.Finite.ker_comp s p
-    rw [he]
-    infer_instance
+  have hcomp := Module.Finite.ker_comp s p
+  rw [h] at hcomp
+  have : Module.Finite K (ker t) :=
+    Module.Finite.of_surjective _ (surjective_kerCompToKer p t hp)
   refine ⟨inferInstance, inferInstance, ?_⟩
   have hi := congrArg LinearMap.index h
   rw [index_comp, index_comp] at hi

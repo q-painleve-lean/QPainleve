@@ -29,7 +29,7 @@ variable {ι R W : Type*} [Ring R] [AddCommGroup W] [Module R W]
     {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module R (M i)]
     (p : ∀ i, M i →ₗ[R] W)
 
-local notation "Δ" => (LinearMap.pi fun _ : ι ↦ LinearMap.id : W →ₗ[R] (ι → W))
+local notation "Δ" => (LinearMap.const : W →ₗ[R] (ι → W))
 
 /-- The difference between the common value and the restrictions of the local values. -/
 def gluingDifference : W × (∀ i, M i) →ₗ[R] (ι → W) :=
