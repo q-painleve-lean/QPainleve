@@ -28,7 +28,7 @@ universe w
 namespace CategoryTheory.Subobject
 
 variable {C : Type*} [Category* C] [Abelian C] [LocallySmall.{w} C] [WellPowered.{w} C]
-    [HasWidePullbacks.{w} C] [HasCoproducts.{w} C] {M : C}
+    [HasWidePullbacks.{w} C] {M : C}
     {I : Type*} [HasProductsOfShape I C] {U V : I → Subobject M} (h : U ≤ V)
 
 local notation "A" => quotientDiagonal U
@@ -38,6 +38,8 @@ local notation "D" => (⨅ i, U i : Subobject M)
 
 private theorem eq_ker_comp : L = kernelSubobject (A ≫ B) := by
   rw [quotientDiagonal_projection, kernelSubobject_quotientDiagonal]
+
+variable [HasCoproducts.{w} C]
 
 /-- Restricting the diagonal to an intersection, with the smaller interval target. -/
 def intervalRestriction : (L : C) ⟶ ∏ᶜ fun i ↦ cokernel (ofLE _ _ (h i)) :=
@@ -82,6 +84,7 @@ of the smaller diagonal and the projection to the larger quotients. -/
 def intersectionIso : (L : C) ≅ kernel (A ≫ B) :=
   isoOfEq _ _ (eq_ker_comp h) ≪≫ kernelSubobjectIso _
 
+omit [HasCoproducts.{w} C] in
 @[reassoc (attr := simp)]
 theorem intersectionIso_hom_ι :
     (intersectionIso h).hom ≫ kernel.ι _ = (L).arrow := by

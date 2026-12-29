@@ -73,7 +73,7 @@ noncomputable def sectionsIsoIntersection :
     (H).obj Γ ≅ Subobject.underlying.obj (⨅ i, (U) i) :=
   have hs := (shortExact_quotientDiagonal_of_layers hc e hT hl hr hΓ ht).choose_spec
   have := hs.mono_f
-  Subobject.iInfIsoOfExactQuotientDiagonal.{v} hs.exact
+  hs.exact.iInfIsoOfExactQuotientDiagonal.{v}
 
 @[reassoc (attr := simp)]
 theorem sectionsIsoIntersection_hom_arrow :
@@ -109,7 +109,7 @@ noncomputable def extendScalarsSectionsIsoIntersection :
     (B).obj ((H).obj Γ) ≅ Subobject.underlying.obj (⨅ i, (V) i) :=
   have hs := (shortExact_quotientDiagonal_extendScalars_of_layers hc e hT hl hr hΓ ht f).choose_spec
   have := hs.mono_f
-  Subobject.iInfIsoOfExactQuotientDiagonal.{max v t} hs.exact
+  hs.exact.iInfIsoOfExactQuotientDiagonal.{max v t}
 
 @[reassoc (attr := simp)]
 theorem extendScalarsSectionsIsoIntersection_hom_arrow :

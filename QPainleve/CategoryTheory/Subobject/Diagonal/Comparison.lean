@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.Limits.BiproductComparison
 public import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 
 /-!
@@ -33,35 +34,6 @@ variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Abelian D]
     (hr : ∀ i, biprod.inr ≫ Δ ≫ biproduct.π _ i = -𝟙 W)
 
 local notation "p" => F.map (biprod.snd : (⨁ M) ⊞ W ⟶ W)
-local notation "q" i:arg => F.map (biprod.fst : (⨁ M) ⊞ W ⟶ ⨁ M) ≫ F.map (biproduct.π M i)
-
-omit [Finite I] in
-include hl hr in
-private theorem comparison_component (i : I) :
-    F.map Δ ≫ F.map (biproduct.π _ i) = ((q i) ≫ F.map (ρ i)) - p := by
-  have he : Δ ≫ biproduct.π _ i =
-      (biprod.fst ≫ biproduct.π M i ≫ ρ i) - biprod.snd := by
-    apply biprod.hom_ext'
-    · rw [← Category.assoc, hl, biproduct.map_π]
-      simp [comp_sub]
-    · simp [hr, comp_sub]
-  rw [← F.map_comp, he, F.map_sub, F.map_comp, F.map_comp, Category.assoc]
-
-include hl hr in
-private theorem comp_comparison_eq_zero_iff {A : D} (a : A ⟶ F.obj ((⨁ M) ⊞ W)) :
-    a ≫ F.map Δ = 0 ↔ ∀ i, (a ≫ (q i)) ≫ F.map (ρ i) = a ≫ p := by
-  constructor
-  · intro h i
-    rw [← sub_eq_zero, Category.assoc, ← comp_sub, ← F.comparison_component hl hr,
-      ← Category.assoc, h, zero_comp]
-  · intro h
-    refine Fan.IsLimit.hom_ext
-      (isLimitFanMkObjOfIsLimit F _ _ (biproduct.isLimit (fun _ : I ↦ W))) _ _ ?_
-    intro i
-    change (_ ≫ F.map Δ) ≫ F.map (biproduct.π _ i) = 0 ≫ _
-    rw [Category.assoc, F.comparison_component hl hr, comp_sub, ← Category.assoc, h, sub_self,
-      zero_comp]
-
 local notation "U" => fun i ↦ imageSubobject (F.map (ρ i))
 
 include hl hr in

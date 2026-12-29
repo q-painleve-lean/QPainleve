@@ -27,17 +27,18 @@ variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
     {M : C} {I : Type*}
 
 variable [LocallySmall.{w} C] [WellPowered.{w} C] [HasWidePullbacks.{w} C]
-    [HasCoproducts.{w} C] [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]
-    [HasCoproducts.{w'} D]
+    [LocallySmall.{w'} D] [WellPowered.{w'} D] [HasWidePullbacks.{w'} D]
 
 /-- The subobject kernel of a simultaneous quotient is the intersection. -/
 @[simp] theorem Subobject.kernelSubobject_quotientDiagonal (U : I → Subobject M)
     [HasProduct fun i ↦ cokernel (U i).arrow] :
     kernelSubobject (quotientDiagonal U) = ⨅ i, U i := by
   rw [quotientDiagonal_def]
-  exact (isGLB_kernelSubobject_piLift_of_isNormalMonoCategory U).unique isGLB_iInf
+  exact (isGLB_kernelSubobject_piLift_of_isNormalMonoCategory U).unique (isGLB_sInf (Set.range U))
 
-namespace Subobject
+namespace ShortComplex.Exact
+
+open Subobject
 
 variable {A : C} {S : I → Subobject M} [HasProduct fun i ↦ cokernel (S i).arrow]
     {a : A ⟶ M} [Mono a] {z : a ≫ quotientDiagonal S = 0}
@@ -65,7 +66,7 @@ theorem iInfIsoOfExactQuotientDiagonal_hom_arrow
     (iInfIsoOfExactQuotientDiagonal h).hom ≫ (⨅ i, S i).arrow = a := by
   simp [iInfIsoOfExactQuotientDiagonal]
 
-end Subobject
+end ShortComplex.Exact
 
 namespace Functor
 
