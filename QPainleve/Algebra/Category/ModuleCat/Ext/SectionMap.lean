@@ -23,7 +23,9 @@ open CategoryTheory CategoryTheory.Abelian
 
 universe u
 
-namespace ModuleCat
+open ModuleCat
+
+namespace CategoryTheory.Abelian.Ext
 
 noncomputable section
 
@@ -57,6 +59,7 @@ theorem extSectionMap_one (η : Ext.{u} M (of R R) n) :
   simpa using extSectionMap_hom_one η (𝟙 (of R R))
 
 /-- The section map commutes with changes of coefficients. -/
+@[simp]
 theorem extSectionMap_comp_mk₀ (η : Ext.{u} M (of R R) n) (f : X ⟶ Y) (x : X) :
     (extSectionMap η X x).comp (Ext.mk₀ f) (add_zero n) = extSectionMap η Y (f.hom x) := by
   simp [extSectionMap_apply, Ext.comp_assoc_of_second_deg_zero, ofHom_toSpanSingleton_comp]
@@ -70,6 +73,7 @@ theorem extSectionMap_smul (η : Ext.{u} M (of R R) n) (X : ModuleCat.{u} R) (r 
 
 /-- With coefficients in the base ring, pushing a class along a scalar
 is scalar multiplication on Ext. -/
+@[simp]
 theorem extSectionMap_self (η : Ext.{u} M (of R R) n) (r : R) :
     extSectionMap η (of R R) r = r • η := by
   have hs := map_smul (extSectionMap η (of R R)) r (1 : R)
@@ -78,4 +82,4 @@ theorem extSectionMap_self (η : Ext.{u} M (of R R) n) (r : R) :
 
 end
 
-end ModuleCat
+end CategoryTheory.Abelian.Ext

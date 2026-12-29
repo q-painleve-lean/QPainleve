@@ -28,12 +28,14 @@ open CategoryTheory CategoryTheory.Abelian Pointwise RingTheory.Sequence
 
 universe u v w
 
-namespace ModuleCat
+open ModuleCat
 
 noncomputable section
 
 variable {R : Type u} [CommRing R] [HasExt.{w} (ModuleCat.{v} R)]
   {M X Y : ModuleCat.{v} R} {n : ℕ} {x : R}
+
+namespace IsSMulRegular
 
 /-- The kernel of the connecting map for multiplication by a regular element is
 the image of multiplication by that element on the previous Ext group. -/
@@ -58,6 +60,10 @@ theorem surjective_precompOfLinear_smulShortComplex (hx : IsSMulRegular M x)
   intro e
   exact Ext.contravariant_sequence_exact₃ (hx.smulShortComplex_shortExact (M := M)) X e
     (h.elim _ _) (add_comm 1 n)
+
+end IsSMulRegular
+
+namespace RingTheory.Sequence.IsWeaklyRegular
 
 variable {P : ModuleCat.{v} R} {I : Ideal R}
 
@@ -96,12 +102,12 @@ private theorem Presents.succ {η : Ext.{w} M P n} (h : Presents I η) (hx : IsS
     ext y
     exact Ext.comp_assoc hS.extClass η y (add_comm 1 n) (add_comm n k) (by lia)
   rw [eq]
-  refine ⟨?_, (surjective_precompOfLinear_smulShortComplex hx (hv _ (lt_add_one _))).comp hs, ?_⟩
+  refine ⟨?_, (hx.surjective_precompOfLinear_smulShortComplex (hv _ (lt_add_one _))).comp hs, ?_⟩
   · rintro (_ | j) hj
     · lia
     have : Subsingleton (Ext.{w} (M.smulShortComplex x).X₁ X j) := hv _ (by lia)
-    exact (surjective_precompOfLinear_smulShortComplex hx (hv (j + 1) (by lia))).subsingleton
-  · rw [LinearMap.ker_comp, ker_precompOfLinear_smulShortComplex hx X _,
+    exact (hx.surjective_precompOfLinear_smulShortComplex (hv (j + 1) (by lia))).subsingleton
+  · rw [LinearMap.ker_comp, hx.ker_precompOfLinear_smulShortComplex X _,
       ← Submodule.ideal_span_singleton_smul, Submodule.comap_smul_top_of_surjective _ _ hs,
       he, Submodule.sup_smul, sup_comm]
 
@@ -142,6 +148,6 @@ theorem exists_extClass_of_isWeaklyRegular {rs : List R} (h : IsWeaklyRegular P 
     rw [← Ideal.ofList_singleton, ← Ideal.ofList_append] at ht
     exact ⟨_, ht⟩
 
-end
+end RingTheory.Sequence.IsWeaklyRegular
 
-end ModuleCat
+end

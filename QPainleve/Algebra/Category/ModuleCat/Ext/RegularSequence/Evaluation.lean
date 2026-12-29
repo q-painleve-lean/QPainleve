@@ -29,7 +29,9 @@ open CategoryTheory CategoryTheory.Abelian Pointwise RingTheory.Sequence
 
 universe u
 
-namespace ModuleCat
+open ModuleCat CategoryTheory.Abelian.Ext
+
+namespace RingTheory.Sequence.IsWeaklyRegular
 
 noncomputable section
 
@@ -118,25 +120,33 @@ def topExtQuotientEquiv (h : IsWeaklyRegular R rs) (hη : Submodule.span R {η} 
     Submodule.quotientQuotientEquivQuotientSup J (Ideal.ofList rs)
 
 /-- Even when the second subscheme is singular, the terminal class evaluates
-a section represented by `r` by restricting `r` to the intersection. -/
+a section by restricting it to the intersection. -/
 @[simp]
-theorem topExtQuotientEquiv_extSectionMap (J : Ideal R) (r : R) :
-    topExtQuotientEquiv h hη J
-        (extSectionMap η (of R (R ⧸ J)) (Ideal.Quotient.mk J r)) =
-      Ideal.Quotient.mk (J ⊔ Ideal.ofList rs) r := by
-  rw [topExtQuotientEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
-    topExtEquiv_extSectionMap, Submodule.quotEquivOfEq_mk, ← Ideal.Quotient.mk_eq_mk,
+theorem topExtQuotientEquiv_extSectionMap (J : Ideal R) (x : R ⧸ J) :
+    topExtQuotientEquiv h hη J (extSectionMap η (of R (R ⧸ J)) x) =
+      Ideal.Quotient.factor (show J ≤ J ⊔ Ideal.ofList rs from le_sup_left) x := by
+  obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
+  rw [Ideal.Quotient.factor_mk, topExtQuotientEquiv, LinearEquiv.trans_apply,
+    LinearEquiv.trans_apply, topExtEquiv_extSectionMap, Submodule.quotEquivOfEq_mk,
+    ← Ideal.Quotient.mk_eq_mk,
     Submodule.quotientQuotientEquivQuotientSup_mk_mk, Ideal.Quotient.mk_eq_mk]
+
+/-- Evaluate a coefficient map into the quotient without choosing a lift
+of the value of its unit section. -/
+@[simp]
+theorem topExtQuotientEquiv_comp_mk₀ (J : Ideal R) (g : of R R ⟶ of R (R ⧸ J)) :
+    topExtQuotientEquiv h hη J (η.comp (Ext.mk₀ g) (add_zero _)) =
+      Ideal.Quotient.factor (show J ≤ J ⊔ Ideal.ofList rs from le_sup_left) (g.hom 1) := by
+  rw [← extSectionMap_hom_one, topExtQuotientEquiv_extSectionMap]
 
 /-- The inverse sends a function on the intersection represented by `r`
 to the pushforward along the class of `r` modulo the coefficient ideal. -/
 @[simp]
 theorem topExtQuotientEquiv_symm_mk (J : Ideal R) (r : R) :
     (topExtQuotientEquiv h hη J).symm (Ideal.Quotient.mk (J ⊔ Ideal.ofList rs) r) =
-      extSectionMap η (of R (R ⧸ J)) (Ideal.Quotient.mk J r) :=
-  (topExtQuotientEquiv h hη J).symm_apply_eq.mpr
-    (topExtQuotientEquiv_extSectionMap h hη J r).symm
+      extSectionMap η (of R (R ⧸ J)) (Ideal.Quotient.mk J r) := by
+  rw [LinearEquiv.symm_apply_eq, topExtQuotientEquiv_extSectionMap, Ideal.Quotient.factor_mk]
 
 end
 
-end ModuleCat
+end RingTheory.Sequence.IsWeaklyRegular

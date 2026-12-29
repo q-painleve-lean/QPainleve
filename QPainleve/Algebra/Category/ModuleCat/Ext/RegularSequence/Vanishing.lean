@@ -11,6 +11,8 @@ public import Mathlib.RingTheory.Regular.RegularSequence
 public import TauCeti.Algebra.Category.ModuleCat.Ext.Basic
 
 import Mathlib.Algebra.Category.Grp.Zero
+import TauCeti.Algebra.Homology.Ext.Basic
+import TauCeti.LinearAlgebra.Exact
 
 /-!
 # Lower vanishing of Ext along a weakly regular sequence
@@ -28,12 +30,14 @@ open CategoryTheory CategoryTheory.Abelian Pointwise RingTheory.Sequence
 
 universe u v
 
-namespace ModuleCat
+open ModuleCat
 
 noncomputable section
 
 variable {R : Type u} [CommRing R] [Small.{v} R] {M X : ModuleCat.{v} R} {n : ℕ}
   {rs : List R} {x : R}
+
+namespace IsSMulRegular
 
 /-- If the previous Ext into the quotient vanishes, a regular element on the
 coefficient module stays regular on Ext. At degree zero there is no condition. -/
@@ -51,6 +55,10 @@ theorem isSMulRegular_ext (hx : IsSMulRegular X x)
     exact (Ext.covariant_sequence_exact₁' M hS i (i + 1) rfl).mono_g
       ((AddCommGrpCat.isZero_of_iff_subsingleton.mpr (h i rfl)).eq_zero_of_src _)
 
+end IsSMulRegular
+
+namespace RingTheory.Sequence.IsWeaklyRegular
+
 /-- Ext vanishes below the length of any weakly regular sequence on the target
 whose elements act nilpotently on the source. Neither module need be finite. -/
 theorem subsingleton_ext_of_lt_length_of_isWeaklyRegular (h : IsWeaklyRegular X rs)
@@ -62,7 +70,7 @@ theorem subsingleton_ext_of_lt_length_of_isWeaklyRegular (h : IsWeaklyRegular X 
     rw [isWeaklyRegular_cons_iff] at h
     obtain ⟨k, hk⟩ := hm x List.mem_cons_self
     have hr : IsSMulRegular (Ext.{v} M X n) x :=
-      isSMulRegular_ext h.1 fun i hi ↦
+      h.1.isSMulRegular_ext fun i hi ↦
         ih (X := of R (QuotSMulTop x X)) h.2 (fun y hy ↦ hm y (List.mem_cons_of_mem _ hy))
           (by simp only [List.length_cons] at hn; lia)
     exact ⟨fun a b ↦ (hr.pow k) ((Ext.smul_eq_zero_of_mem_annihilator_left hk a).trans
@@ -77,10 +85,13 @@ theorem subsingleton_ext_quotSMulTop_of_succ_lt_length
   let hS := hx.smulShortComplex_shortExact (M := X)
   have hv := subsingleton_ext_of_lt_length_of_isWeaklyRegular h hm hn
   have hw := subsingleton_ext_of_lt_length_of_isWeaklyRegular h hm (Nat.lt_of_succ_lt hn)
-  have hz (a : Ext.{v} M (of R (QuotSMulTop x X)) n) : a = 0 := by
-    obtain ⟨b, rfl⟩ := Ext.covariant_sequence_exact₃ M hS a rfl (hv.elim _ _)
-    rw [hw.elim b 0, Ext.zero_comp]
-  exact ⟨fun a b ↦ (hz a).trans (hz b).symm⟩
+  have : Subsingleton (Ext.{v} M (X.smulShortComplex x).X₂ n) := hw
+  have : Subsingleton (Ext.{v} M (X.smulShortComplex x).X₁ (n + 1)) := hv
+  exact TauCeti.subsingleton_of_exact (TauCeti.exact_postcomp₃ hS M n (n + 1) rfl)
+
+end RingTheory.Sequence.IsWeaklyRegular
+
+namespace IsSMulRegular
 
 /-- If the equation also kills the source, the connecting homomorphism
 identifies the first possibly nonzero Ext of the quotient with that of the
@@ -91,15 +102,15 @@ theorem bijective_postcompOfLinear_smulShortComplex (hx : IsSMulRegular X x)
       R M (show n + 1 = n + 1 from rfl)) := by
   let hS := hx.smulShortComplex_shortExact (M := X)
   constructor
-  · rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro a ha
-    obtain ⟨b, rfl⟩ := Ext.covariant_sequence_exact₃ M hS a rfl ha
-    rw [hv.elim b 0, Ext.zero_comp]
+  · exact (LinearMap.injective_iff_eq_zero_of_exact
+      (TauCeti.exact_postcompOfLinear₃ R hS M n (n + 1) rfl)).mpr (by
+        ext b
+        rw [hv.elim b 0, map_zero, LinearMap.zero_apply])
   · intro a
     refine Ext.covariant_sequence_exact₁ M hS a ?_ rfl
     change Ext.comp (a : Ext.{v} M X (n + 1)) (Ext.mk₀ (x • 𝟙 X)) (add_zero _) = _
     rw [Ext.mk₀_smul, Ext.comp_smul, Ext.smul_eq_zero_of_mem_annihilator_left hm]
 
-end
+end IsSMulRegular
 
-end ModuleCat
+end

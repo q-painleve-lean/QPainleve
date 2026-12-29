@@ -25,7 +25,9 @@ open CategoryTheory CategoryTheory.Abelian Pointwise RingTheory.Sequence
 
 universe u
 
-namespace ModuleCat
+open ModuleCat CategoryTheory.Abelian.Ext
+
+namespace RingTheory.Sequence.IsWeaklyRegular
 
 noncomputable section
 
@@ -113,4 +115,4 @@ theorem surjective_extSectionMap_and_ker_eq (h : IsWeaklyRegular R rs)
 
 end
 
-end ModuleCat
+end RingTheory.Sequence.IsWeaklyRegular
