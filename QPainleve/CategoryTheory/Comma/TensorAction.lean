@@ -30,15 +30,24 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Groupoid.{v₂} D]
     (F : C ⥤ D) (T : D ⥤ C ⥤ C)
 
 /-- Apply the family of endofunctors to the fiber over the tensor unit. -/
-@[expose, simps!]
 def tensorAction : CostructuredArrow F (𝟙_ D) × D ⥤ C :=
   (proj F (𝟙_ D)).prod (𝟭 D) ⋙ Functor.uncurry.obj T.flip
+
+local notation "P" => CostructuredArrow F (𝟙_ D) × D
+
+@[simp] theorem tensorAction_obj (X : P) :
+    (tensorAction F T).obj X = (T.obj X.2).obj X.1.left := by rfl
+
+@[simp] theorem tensorAction_map {X Y : P} (f : X ⟶ Y) :
+    (tensorAction F T).map f =
+      eqToHom (tensorAction_obj F T X) ≫ (T.map f.2).app X.1.left ≫
+        (T.obj Y.2).map f.1.left ≫ eqToHom (tensorAction_obj F T Y).symm := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  simp [tensorAction]
 
 variable (e : ∀ L, F ⋙ tensorRight L ≅ T.obj L ⋙ F)
     (he : ∀ {L K} (g : L ⟶ K) (X : C),
       F.obj X ◁ g ≫ (e K).hom.app X = (e L).hom.app X ≫ F.map ((T.map g).app X))
-
-local notation "P" => CostructuredArrow F (𝟙_ D) × D
 
 /-- The comparison at an object of the product. -/
 private def tensorActionComparison (X : P) : F.obj ((T.obj X.2).obj X.1.left) ≅ X.2 :=
@@ -66,17 +75,24 @@ def tensorActionCompIso (he : ∀ {L K} (g : L ⟶ K) (X : C),
     tensorAction F T ⋙ F ≅ Prod.snd _ _ :=
   NatIso.ofComponents (tensorActionComparison F T e) fun {X Y} f ↦ by
     rw [Functor.comp_map, tensorAction_map, Prod.snd_map]
+    erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
     exact (comparison_iff F T e he (X := X) (Y := Y) f.1.left f.2).mpr (by rw [w f.1])
 
 @[simp] theorem tensorActionCompIso_hom_app (X : P) :
     (tensorActionCompIso F T e he).hom.app X =
-      (e X.2).inv.app X.1.left ≫ X.1.hom ▷ X.2 ≫ (λ_ X.2).hom := by rfl
+      F.map (eqToHom (tensorAction_obj F T X)) ≫
+        (e X.2).inv.app X.1.left ≫ X.1.hom ▷ X.2 ≫ (λ_ X.2).hom := by
+  erw [eqToHom_refl, Functor.map_id, Category.id_comp]
+  rfl
 
 @[simp] theorem tensorActionCompIso_inv_app (X : P) :
     (tensorActionCompIso F T e he).inv.app X =
-      (λ_ X.2).inv ≫ inv X.1.hom ▷ X.2 ≫ (e X.2).hom.app X.1.left := by
+      (λ_ X.2).inv ≫ inv X.1.hom ▷ X.2 ≫ (e X.2).hom.app X.1.left ≫
+        F.map (eqToHom (tensorAction_obj F T X).symm) := by
+  erw [eqToHom_refl, Functor.map_id, Category.comp_id]
   change (tensorActionComparison F T e X).inv = _
   simp [tensorActionComparison]
+  rfl
 
 include e he in
 /-- Equivariant autoequivalences split off the monoidal groupoid as a direct factor. -/
@@ -91,6 +107,8 @@ theorem isEquivalence_tensorAction [∀ L, (T.obj L).IsEquivalence]
       apply (cancel_epi ((tensorActionCompIso F T e he).hom.app X)).mp
       exact (n f).symm.trans ((congrArg (fun t ↦ F.map t ≫ _) h).trans (n g))
     rw [tensorAction_map, tensorAction_map, h₂] at h
+    erw [eqToHom_refl, Category.id_comp, Category.id_comp, eqToHom_refl, Category.comp_id,
+      Category.comp_id] at h
     exact Prod.hom_ext (ext _ _ ((T.obj Y.2).map_injective ((cancel_epi _).mp h))) h₂
   full := by
     constructor
@@ -108,6 +126,7 @@ theorem isEquivalence_tensorAction [∀ L, (T.obj L).IsEquivalence]
       exact (Iso.hom_inv_id_assoc (a X) _).symm
     refine ⟨Prod.mkHom (homMk f hf) g, ?_⟩
     rw [tensorAction_map]
+    erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
     exact hk
   essSurj := by
     constructor

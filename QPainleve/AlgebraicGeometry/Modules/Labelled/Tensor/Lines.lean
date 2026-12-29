@@ -30,7 +30,7 @@ local notation "𝓛" => Core (InvertibleSheaf Y)
 
 /-- Tensor the labelled module by a varying line, including changes
 of the line by arbitrary isomorphisms. -/
-@[expose] def tensorLines : 𝓛 ⥤ P.FullSubcategory ⥤ P.FullSubcategory :=
+def tensorLines : 𝓛 ⥤ P.FullSubcategory ⥤ P.FullSubcategory :=
   letI := Mod.Labelled.tensorAction (I := I) (G := G) (A := A)
   let T := (SheafOfModules.isInvertible Y).ι.core ⋙
     MonoidalRightAction.curriedAction (Core Y.Modules) (Mod.Labelled I G A)
@@ -94,11 +94,20 @@ instance [P.IsClosedUnderIsomorphisms] : ((T).obj L).IsEquivalence := by
     (((T).obj L).obj M).obj = (tensorBy L.of.obj).obj M.obj := by rfl
 
 @[simp] theorem tensorLines_obj_map {M N : P.FullSubcategory} (a : M ⟶ N) :
-    (((T).obj L).map a).hom = (tensorBy L.of.obj).map a.hom := by rfl
+    (((T).obj L).map a).hom =
+      eqToHom (tensorLines_obj_obj P h L M) ≫ (tensorBy L.of.obj).map a.hom ≫
+        eqToHom (tensorLines_obj_obj P h L N).symm := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
 
 @[simp] theorem tensorLines_map_app {K L : Core (InvertibleSheaf Y)} (g : K ⟶ L)
     (M : P.FullSubcategory) :
     (((T).map g).app M).hom =
-      (tensorByIso ((SheafOfModules.isInvertible Y).ι.mapIso g.iso)).hom.app M.obj := by rfl
+      eqToHom (tensorLines_obj_obj P h K M) ≫
+        (tensorByIso ((SheafOfModules.isInvertible Y).ι.mapIso g.iso)).hom.app M.obj ≫
+        eqToHom (tensorLines_obj_obj P h L M).symm := by
+  erw [eqToHom_refl, Category.id_comp,
+    eqToHom_refl, Category.comp_id]
+  rfl
 
 end AlgebraicGeometry.Scheme.Modules

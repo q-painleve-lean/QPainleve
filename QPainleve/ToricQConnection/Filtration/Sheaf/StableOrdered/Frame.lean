@@ -117,10 +117,21 @@ abbrev frameInverseLineIso :
 
 /-- The first coordinate of the inverse has underlying labelled module
 given by tensoring every step by the dual of the common line. -/
-@[simps! hom inv]
 def frameInverseIso (M : S) :
     ((E).inverse.obj M).1.left.obj ≅ (tensorBy ((F).obj M).of.dual.obj).obj M.obj :=
   (ObjectProperty.ι (P)).mapIso
-    (windowFrameInverseIso (P) (tw) (integerLabels n) 0 (hw) M)
+    (windowFrameInverseIso (P) (tw) (integerLabels n) 0 (hw) M) ≪≫
+      eqToIso (tensorLines_obj_obj (P) (tw) (Core.mk ((F).obj M).of.dual) M)
+
+local notation "J" M:arg => windowFrameInverseIso (P) (tw) (integerLabels n) 0 (hw) M
+
+@[simp] theorem frameInverseIso_hom (M : S) :
+    (frameInverseIso h M).hom = (J M).hom.hom ≫
+      eqToHom (tensorLines_obj_obj (P) (tw) (Core.mk ((F).obj M).of.dual) M) := by rfl
+
+@[simp] theorem frameInverseIso_inv (M : S) :
+    (frameInverseIso h M).inv =
+      eqToHom (tensorLines_obj_obj (P) (tw) (Core.mk ((F).obj M).of.dual) M).symm ≫
+        (J M).inv.hom := by rfl
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.StableOrdered
