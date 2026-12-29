@@ -80,14 +80,6 @@ def homToSkyscraperResidueFieldAddEquiv (K : DerivedCategory X.Modules) (i : ℤ
         (singleSkyscraperResidueFieldIso x i).inv :=
   Adjunction.homAddEquivOfIso_symm_apply _ _ _ _
 
-/-- Precomposition on the sheaf side corresponds to precomposition on derived stalks. -/
-theorem homToSkyscraperResidueFieldAddEquiv_naturality {K L : DerivedCategory X.Modules}
-    (i : ℤ) (g : K ⟶ L) (f : L ⟶ (singleFunctor X.Modules i).obj (skyscraperResidueField x)) :
-    homToSkyscraperResidueFieldAddEquiv x K i (g ≫ f) =
-      (linearStalkFunctor x).mapDerivedCategory.map g ≫
-        homToSkyscraperResidueFieldAddEquiv x L i f := by
-  simp [Functor.map_comp]
-
 /-- Vanishing of maps to a shifted residue field skyscraper is a stalk-local condition. -/
 theorem subsingleton_hom_skyscraperResidueField_shift_iff
     (K : DerivedCategory X.Modules) (n : ℤ) :
