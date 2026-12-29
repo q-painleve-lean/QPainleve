@@ -11,7 +11,6 @@ public import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Biproduct
 public import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Pullback
 import QPainleve.AlgebraicGeometry.LineBundle.Clopen
 import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Induction
-import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
 import TauCeti.AlgebraicGeometry.VectorBundle.InternalHom.ShortExact
 
 /-!

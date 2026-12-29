@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Cohomology.ConnectedComponents.Basic
 public import TauCeti.AlgebraicGeometry.Cohomology.Proper.Basic
-public import TauCeti.AlgebraicGeometry.Scheme.Connected.Component
 import TauCeti.AlgebraicGeometry.Modules.Restriction.FinitePresentation
 
 /-! # Finite cohomology on connected components of a proper scheme -/
@@ -30,5 +30,20 @@ theorem finite_cohomology_restrict_connectedComponent (R : Type u) [CommRing R] 
   have : IsProper ((Scheme.Opens.toScheme D.opens) ↘ Spec (.of R)) :=
     inferInstanceAs (IsProper (Scheme.Opens.ι D.opens ≫ (C ↘ Spec (.of R))))
   exact finite_cohomology_of_isProper R (M.restrict (Scheme.Opens.ι D.opens)) j
+
+variable (k : Type u) [Field k] {C : Scheme.{u}} [C.Over (Spec (.of k))]
+  [IsProper (C ↘ Spec (.of k))] [LocallyConnectedSpace C] [Fintype (ConnectedComponents C)]
+
+/-- The truncated Euler characteristic of a finitely presented module on a proper scheme is the sum
+of those of its pullbacks to the connected components. -/
+theorem eulerCharBelow_eq_sum_pullback_connectedComponents
+    (M : C.Modules) [M.IsFinitePresentation] (b : ℕ) :
+    eulerCharBelow k C M b = ∑ D : ConnectedComponents C,
+      eulerCharBelow k _ ((pullback (Scheme.Opens.ι D.opens)).obj M) b := by
+  have e (D : ConnectedComponents C) :=
+    (restrictFunctorIsoPullback (Scheme.Opens.ι D.opens)).app M
+  rw [TauCeti.AlgebraicGeometry.Scheme.Modules.eulerCharBelow_eq_sum_connectedComponents k M b]
+  · exact Finset.sum_congr rfl fun D _ ↦ eulerCharBelow_congr k (e D) _
+  · exact fun j _ ↦ finite_cohomology_restrict_connectedComponent k M j
 
 end AlgebraicGeometry.Scheme.Modules

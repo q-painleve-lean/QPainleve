@@ -7,7 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.EulerPairing
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Cone
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Pairing
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Tail
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 
 /-!
@@ -59,6 +60,41 @@ theorem neg_eulerPairingBelow_exceptionalTail
   rw [← eulerCharBelow_mk, hL]
   exact hT.eulerCharBelow_pullback_exceptionalTail k hI (hd.trans_lt (by decide)) hij hj
 
+/-- For a cone acyclic on a nonempty test scheme, the exceptional pairing
+is the intersection of its determinant with the total class, corrected by
+the twist times the virtual rank of the coefficient complex. -/
+theorem neg_eulerPairingBelow_exceptionalTail_of_acyclic_pullback_mappingCone
+    [PreconnectedSpace Y] {S : Scheme.{u}} [Subsingleton (LineBundleClass S)]
+    {V : CochainComplex S.Modules ℤ} (hA : isStrictlyPerfect Y A)
+    (hV : isStrictlyPerfect S V) (π : Y ⟶ S) (δ : InvertibleSheaf Y)
+    (g : (((Scheme.Modules.pullback π).mapHomologicalComplex (.up ℤ)).obj V)⟦(1 : ℤ)⟧ ⟶
+      ((tensorRight δ.obj).mapHomologicalComplex (.up ℤ)).obj A)
+    {B : Scheme.{u}} [Nonempty B] (b : B ⟶ Y)
+    (hb : (((Scheme.Modules.pullback b).mapHomologicalComplex (.up ℤ)).obj (mappingCone g)).Acyclic)
+    (y : Y) :
+    let hc := (isStrictlyPerfect Y).prop_mappingCone g
+      ((isStrictlyPerfect Y).le_shift (1 : ℤ) _ (hV.map_pullback π))
+      (hA.map_tensorRight ((InvertibleSheaf.toFiniteLocallyFree Y).obj δ))
+    let χ := hV.virtualRank (π y)
+    (-hA.eulerPairingBelow k ((pushforward I.subschemeι).obj L.obj) 2) =
+      Chow.classIntersectionNumber k Y hc.determinantClass (T.exceptionalClass j) +
+        χ * Chow.classIntersectionNumber k Y (LineBundleClass.mk δ) (T.exceptionalClass j) := by
+  intro hc χ
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
+  have : IsProper (Y ↘ Spec (.of k)) := by
+    rw [← comp_over T.toBase (Spec (.of k))]
+    infer_instance
+  have he := hA.virtualRank_and_determinantClass_of_acyclic_pullback_mappingCone hV
+    π δ g b hb y
+  rw [hT.neg_eulerPairingBelow_exceptionalTail k hI hd hij hj L hL
+    hA (fun _ _ ↦ hA.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace _ _),
+    he.2, ← hj]
+  simp only [Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hd]
+  have h := map_add (intersectionNumberHomOfDimLEOne k hd I.subschemeι)
+    (Additive.ofMul hc.determinantClass) (χ • Additive.ofMul (LineBundleClass.mk δ))
+  simpa only [map_zsmul, intersectionNumberHomOfDimLEOne_apply, toMul_add, toMul_zsmul,
+    toMul_ofMul, smul_eq_mul] using h
+
 end TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower
 
 namespace TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
@@ -108,16 +144,9 @@ theorem exists_exceptional_neg_eulerPairingBelow_eq_classIntersectionNumber
   obtain ⟨I, hI, hi, hbase, hd⟩ := hT.exists_isEffectiveCartier_exceptionalClass_dim_le_one f j
   obtain ⟨L, hL⟩ := mk_surjective (LineBundleClass.pullback I.subschemeι (T.exceptionalTail j))
   refine ⟨I, hI, L, hi, hbase, hL, ?_⟩
-  intro A V hA hV δ g B _ b hb y hc χ
-  have he := hA.virtualRank_and_determinantClass_of_acyclic_pullback_mappingCone hV
-    (Y ↘ S) δ g b hb y
-  rw [(hT.isRegularPointTower f).neg_eulerPairingBelow_exceptionalTail k hI hd le_rfl hi L hL
-    hA (fun _ _ ↦ hA.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace _ _),
-    he.2, ← hi]
-  simp only [Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hd]
-  have h := map_add (intersectionNumberHomOfDimLEOne k hd I.subschemeι)
-    (Additive.ofMul hc.determinantClass) (χ • Additive.ofMul (LineBundleClass.mk δ))
-  simpa only [map_zsmul, intersectionNumberHomOfDimLEOne_apply, toMul_add, toMul_zsmul,
-    toMul_ofMul, smul_eq_mul] using h
+  intro A V hA hV δ g B _ b hb y
+  have h := hT.isRegularPointTower f
+  exact h.neg_eulerPairingBelow_exceptionalTail_of_acyclic_pullback_mappingCone
+    k hI hd le_rfl hi L hL hA hV (Y ↘ S) δ g b hb y
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower

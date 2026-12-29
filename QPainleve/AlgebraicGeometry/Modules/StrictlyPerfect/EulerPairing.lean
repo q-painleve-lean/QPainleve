@@ -7,11 +7,11 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Determinant
 public import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.EulerCharacteristic
-public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection.Cartier
+public import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
 public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Zero
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ConnectedComponents
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
-import QPainleve.AlgebraicGeometry.LineBundle.EulerCharacteristic
+import QPainleve.AlgebraicGeometry.Cohomology.ConnectedComponents
 import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Dual
 import TauCeti.AlgebraicGeometry.VectorBundle.Dual.Rank
 
@@ -173,15 +173,13 @@ private theorem eulerPairingBelow_pushforward_eq_sum_connectedComponents
   let E := (h.term n).dual
   let M := (pullback i).obj E.obj ⊗ L.obj
   have e (D : ConnectedComponents C) :
-      (restrictFunctor (Scheme.Opens.ι D.opens)).obj M ≅
+      (pullback (Scheme.Opens.ι D.opens)).obj M ≅
         (pullback (Scheme.Opens.ι D.opens ≫ i)).obj E.obj ⊗
           ((InvertibleSheaf.pullback (Scheme.Opens.ι D.opens)).obj L).obj :=
-    (restrictFunctorIsoPullback (Scheme.Opens.ι D.opens)).app M ≪≫
       (Functor.Monoidal.μIso (pullback (Scheme.Opens.ι D.opens)) _ _).symm ≪≫
       whiskerRightIso ((pullbackComp (Scheme.Opens.ι D.opens) i).app E.obj) _
   rw [eulerCharBelow_tensor_pushforward_eq_pullback_tensor k i E L.obj b,
-    eulerCharBelow_eq_sum_connectedComponents k M b
-      (fun j _ ↦ finite_cohomology_restrict_connectedComponent k M j), Finset.mul_sum]
+    eulerCharBelow_eq_sum_pullback_connectedComponents k M b, Finset.mul_sum]
   refine Finset.sum_congr rfl fun D _ ↦ ?_
   rw [eulerCharBelow_tensor_pushforward_eq_pullback_tensor k (Scheme.Opens.ι D.opens ≫ i) E,
     eulerCharBelow_congr k (e D)]
@@ -210,15 +208,15 @@ private theorem eulerPairingBelow_pushforward_eq_sum_sub [LocallyConnectedSpace 
 /-- For an affine map from a proper curve, only the virtual rank needs to be
 constant along the curve to compute the pairing from the rank and determinant. -/
 theorem eulerPairingBelow_pushforward_eq (h : isStrictlyPerfect X K) (L : InvertibleSheaf C)
-    (x : X) (hr : ∀ c, h.virtualRank (i c) = h.virtualRank x) :
+    {r : ℤ} (hr : ∀ c, h.virtualRank (i c) = r) :
     h.eulerPairingBelow k ((pushforward i).obj L.obj) 2 =
-      h.virtualRank x * eulerCharBelow k C L.obj 2 -
+      r * eulerCharBelow k C L.obj 2 -
         intersectionNumber k i h.determinantClass := by
   have : IsNoetherian C := isNoetherian_of_finiteType (C ↘ Spec (.of k))
   let := Fintype.ofFinite (ConnectedComponents C)
   rw [h.eulerPairingBelow_pushforward_eq_sum_sub k hC i,
-    L.eulerCharBelow_eq_sum_connectedComponents k 2, Finset.mul_sum]
-  simp only [hr]
+    eulerCharBelow_eq_sum_pullback_connectedComponents k L.obj 2, Finset.mul_sum]
+  simp only [hr, InvertibleSheaf.pullback_obj_obj]
 
 /-- At cutoff two the pairing with a line pushed forward from a proper curve
 is invariant under quasi-isomorphisms, even for disconnected curves. -/
@@ -240,11 +238,10 @@ theorem eulerPairingBelow_pushforward_of_eulerCharBelow_eq_zero
     (L : InvertibleSheaf C) (hL : eulerCharBelow k C L.obj 2 = 0) :
     h.eulerPairingBelow k ((pushforward i).obj L.obj) 2 =
       -intersectionNumber k i h.determinantClass := by
-  rcases isEmpty_or_nonempty C with he | ⟨⟨d⟩⟩
-  · have hz := (pushforward i).map_isZero (Scheme.Modules.isZero_of_isEmpty L.obj)
-    rw [h.eulerPairingBelow_eq_zero_of_isZero k hz, intersectionNumber_eq_zero_of_isEmpty, neg_zero]
-  · rw [h.eulerPairingBelow_pushforward_eq k hC i L (i d) (fun c ↦ hi c d),
-      hL, mul_zero, zero_sub]
+  obtain ⟨r, hr⟩ := Function.isConst_iff_exists_forall_eq.mp
+    (show Function.IsConst (fun c ↦ h.virtualRank (i c)) from hi)
+  rw [h.eulerPairingBelow_pushforward_eq k hC i L (r := r) hr,
+    hL, mul_zero, zero_sub]
 
 end isStrictlyPerfect
 

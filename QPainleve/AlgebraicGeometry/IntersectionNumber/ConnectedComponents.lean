@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.Basic
 public import TauCeti.AlgebraicGeometry.Scheme.Connected.Component
-import QPainleve.AlgebraicGeometry.LineBundle.EulerCharacteristic
+import QPainleve.AlgebraicGeometry.Cohomology.ConnectedComponents
 
 /-! # Intersection numbers on connected components -/
 
@@ -31,8 +31,9 @@ theorem intersectionNumber_eq_sum_connectedComponents {X : Scheme.{u}} (i : C �
   simp only [← intersectionNumber_pullback k (Scheme.Opens.ι _) i, intersectionNumber_def k i]
   obtain ⟨L, hL⟩ := mk_surjective (LineBundleClass.pullback i a)
   rw [← hL, eulerDegree_mk, InvertibleSheaf.eulerDegree_def,
-    L.eulerCharBelow_eq_sum_connectedComponents k 2,
-    (InvertibleSheaf.trivial C).eulerCharBelow_eq_sum_connectedComponents k 2,
+    Scheme.Modules.eulerCharBelow_eq_sum_pullback_connectedComponents k L.obj 2,
+    Scheme.Modules.eulerCharBelow_eq_sum_pullback_connectedComponents k
+      (InvertibleSheaf.trivial C).obj 2,
     ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun D _ ↦
     (intersectionNumber_mk_eq_eulerCharBelow_sub k (Scheme.Opens.ι D.opens) L).symm
