@@ -56,6 +56,12 @@ theorem tensorRestrictionSection_def (I : X.IdealSheafData)
     tensorRestrictionSection M I x =
       (I.tensorPushforwardSubschemeHom M).app ⊤ (cohomologyZeroEquiv _ x) := (rfl)
 
+@[simp]
+theorem tensorRestrictionSection_zero (I : X.IdealSheafData) :
+    tensorRestrictionSection M I 0 = 0 := by
+  rw [tensorRestrictionSection_def, map_zero, map_zero]
+  rfl
+
 /-- Tensor restriction on degree-zero classes pulls sections back along the inclusion. -/
 theorem tensorRestrictionSection_map (x : Cohomology (M ⊗ I.pushforwardSubscheme) 0) :
     (((pullbackCongr e).inv.app M ≫ (pullbackComp F I.subschemeι).inv.app M).app ⊤)

@@ -6,14 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
-public import QPainleve.AlgebraicGeometry.LineBundle.GlobalGeneration
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Restriction
+public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
 
-import QPainleve.AlgebraicGeometry.Cohomology.LongExactSequence
 import TauCeti.AlgebraicGeometry.IdealSheaf.GenericPoint
 import TauCeti.AlgebraicGeometry.IdealSheaf.Product
 import TauCeti.AlgebraicGeometry.LineBundle.Affine.Basic
-import TauCeti.AlgebraicGeometry.Modules.Stalk.Pushforward
 
 /-!
 # Evaluation on closed subschemes
@@ -23,8 +21,8 @@ sections. Here both the source and the point are closed subschemes of the same a
 scheme. The restriction map is the one used for Mayer–Vietoris gluing.
 
 The same comparison proves global generation on a union glued at a rational point.
-We do not need global generation on the ambient scheme. Fullness of pushforward
-along closed immersions allows us to detect a nonzero morphism on the source subscheme.
+We do not need global generation on the ambient scheme. The comparison
+with pullback carries nonvanishing sections across the inclusion.
 -/
 
 public section
@@ -63,31 +61,6 @@ theorem finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso
 
 variable {k L}
 
-omit [X.Over S] in
-private def tensorLineIso (I : X.IdealSheafData) (L : InvertibleSheaf X) :
-    L.obj ⊗ I.pushforwardSubscheme ≅
-      (pushforward I.subschemeι).obj ((InvertibleSheaf.pullback I.subschemeι).obj L).obj := by
-  have e := I.tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
-  rw [InvertibleSheaf.pullback_toFiniteLocallyFree_obj_obj] at e
-  exact e
-
-omit [X.Over S] in
-private def restrictionIsoPushforwardInclusion (h : I ≤ J) (L : InvertibleSheaf X) :
-    L.obj ⊗ J.pushforwardSubscheme ≅ (pushforward I.subschemeι).obj
-      ((pushforward (inclusion h)).obj ((InvertibleSheaf.pullback J.subschemeι).obj L).obj) := by
-  let N := (InvertibleSheaf.pullback J.subschemeι).obj L
-  exact tensorLineIso J L ≪≫
-    ((pushforwardCongr (inclusion_subschemeι h)).app N.obj).symm ≪≫
-    ((pushforwardComp (inclusion h) I.subschemeι).app N.obj).symm
-
-omit [X.Over S] in
-private def pushforwardLineRestriction (h : I ≤ J) (L : InvertibleSheaf X) :
-    (pushforward I.subschemeι).obj ((InvertibleSheaf.pullback I.subschemeι).obj L).obj ⟶
-      (pushforward I.subschemeι).obj
-        ((pushforward (inclusion h)).obj ((InvertibleSheaf.pullback J.subschemeι).obj L).obj) :=
-  (tensorLineIso I L).inv ≫ (tensorLeft L.obj).map (pushforwardSubschemeMap h) ≫
-    (restrictionIsoPushforwardInclusion h L).hom
-
 /-- Restriction to a rational closed point is surjective when the line bundle is globally
 generated on the source subscheme. The ambient scheme need not be proper or reduced. -/
 theorem surjective_tensorRestrictionMap_of_isGloballyGenerated
@@ -97,29 +70,18 @@ theorem surjective_tensorRestrictionMap_of_isGloballyGenerated
   have hd := finrank_cohomology_zero_tensor_pushforwardSubscheme_of_isIso k L P
   apply surjective_of_ne_zero_of_finrank_eq_one hd
   intro he
-  let f := (tensorLeft L.obj).map (pushforwardSubschemeMap h)
-  have hf (s : Γ(L.obj ⊗ I.pushforwardSubscheme, ⊤)) : f.app ⊤ s = 0 := by
-    obtain ⟨x, rfl⟩ := (cohomologyZeroEquiv _).surjective s
-    have hz := cohomologyZeroBaseLinearEquiv_naturality k X f x
-    rw [tensorRestrictionMap_def] at he
-    rw [he, LinearMap.zero_apply, map_zero, cohomologyZeroBaseLinearEquiv_apply] at hz
-    exact hz.symm
-  let N := (InvertibleSheaf.pullback P.subschemeι).obj L
-  have hg : pushforwardLineRestriction h L = 0 := by
-    apply hL.eq_zero_of_pushforward_top I.subschemeι (N := (pushforward (inclusion h)).obj N.obj)
-    intro s
-    unfold pushforwardLineRestriction
-    rw [Modules.Hom.comp_app, Modules.Hom.comp_app, ConcreteCategory.comp_apply,
-      ConcreteCategory.comp_apply, hf, map_zero]
-  have hzero : f = 0 := by
-    apply (cancel_mono (restrictionIsoPushforwardInclusion h L).hom).mp
-    apply (cancel_epi (tensorLineIso I L).inv).mp
-    unfold pushforwardLineRestriction at hg
-    rw [hg, zero_comp, comp_zero]
-  have hsub : Subsingleton (Cohomology (L.obj ⊗ P.pushforwardSubscheme) 0) :=
-    subsingleton_cohomology_of_isZero (IsZero.of_epi_eq_zero f hzero) 0
-  rw [Module.finrank_zero_of_subsingleton] at hd
-  exact zero_ne_one hd
+  have : IsIntegral P.subscheme := IsIntegral.of_isIso (inv (P.subscheme ↘ S))
+  let y := genericPoint P.subscheme
+  obtain ⟨s, hs⟩ := InvertibleSheaf.isGloballyGenerated_iff.mp hL (inclusion h y)
+  obtain ⟨x, hx⟩ := (bijective_tensorRestrictionSection I
+    ((InvertibleSheaf.toFiniteLocallyFree X).obj L)).surjective s
+  have ht := tensorRestrictionSection_map h L.obj k x
+  change tensorRestrictionSection L.obj I x = _ at hx
+  rw [hx, he, LinearMap.zero_apply, tensorRestrictionSection_zero, map_zero] at ht
+  change y ∈ (inclusion h) ⁻¹ᵁ ((Modules.pullback I.subschemeι).obj L.obj).nonvanishingLocus s at hs
+  erw [← Scheme.Hom.nonvanishingLocus_pullbackSectionsLE_top, ← ht,
+    nonvanishingLocus_zero] at hs
+  exact hs
 
 private theorem exists_nonvanishing_of_surjective_tensorRestrictionMap
     (h : I ≤ J) (hs : Function.Surjective (tensorRestrictionMap k L.obj h))
@@ -127,27 +89,22 @@ private theorem exists_nonvanishing_of_surjective_tensorRestrictionMap
     (x : I.subscheme) (hx : I.subschemeι x ∈ J.support) :
     ∃ s, x ∈ ((InvertibleSheaf.pullback I.subschemeι).obj L).obj.nonvanishingLocus
       (U := ⊤) s := by
-  let f := (tensorLeft L.obj).map (pushforwardSubschemeMap h)
-  rw [tensorRestrictionMap_def, coe_cohomologyMapBaseLinear] at hs
-  have hf := f.surjective_app_top_of_surjective_cohomologyMap hs
-  let N := (InvertibleSheaf.pullback J.subschemeι).obj L
-  let g := (pushforward I.subschemeι).preimage
-    (Y := (pushforward (inclusion h)).obj N.obj) (pushforwardLineRestriction h L)
-  have hg : Function.Surjective (((pushforward I.subschemeι).map g).app ⊤) := by
-    unfold g
-    rw [Functor.map_preimage]
-    unfold pushforwardLineRestriction
-    rw [Modules.Hom.comp_app, Modules.Hom.comp_app]
-    have ht := ConcreteCategory.bijective_of_isIso
-      ((restrictionIsoPushforwardInclusion h L).hom.app ⊤)
-    exact (ht.2.comp hf).comp
-      (ConcreteCategory.bijective_of_isIso ((tensorLineIso I L).inv.app ⊤)).2
-  rw [pushforward_map_app] at hg
+  let N := (InvertibleSheaf.pullback I.subschemeι).obj L
+  have hp := (surjective_tensorRestrictionMap_iff_pullbackSectionsLE h k
+    ((InvertibleSheaf.toFiniteLocallyFree X).obj L)).mp hs
+  have hg : ((InvertibleSheaf.pullback (inclusion h)).obj N).IsGloballyGenerated :=
+    (InvertibleSheaf.isGloballyGenerated_iff_of_iso
+      ((ObjectProperty.ι _).mapIso
+        ((InvertibleSheaf.pullbackCompIsoOfEq (inclusion_subschemeι h)).app L))).mpr hJ
   obtain ⟨y, hy⟩ := J.range_subschemeι.ge hx
   have he : inclusion h y = x := I.subschemeι.injective (by
     rw [← Scheme.Hom.comp_apply, inclusion_subschemeι, hy])
   rw [← he]
-  exact hJ.exists_nonvanishing_of_surjective_app (inclusion h) g hg y
+  obtain ⟨t, ht⟩ := InvertibleSheaf.isGloballyGenerated_iff.mp hg y
+  obtain ⟨s, hs⟩ :=
+    (inclusion h).exists_preimage_nonvanishingLocus_eq_of_surjective_pullbackSectionsLE
+      N hp t
+  exact ⟨s, show y ∈ (inclusion h) ⁻¹ᵁ N.obj.nonvanishingLocus s from hs.symm ▸ ht⟩
 
 /-- Global generation on both pieces implies global generation on the union when the
 scheme-theoretic intersection is a rational point. -/
