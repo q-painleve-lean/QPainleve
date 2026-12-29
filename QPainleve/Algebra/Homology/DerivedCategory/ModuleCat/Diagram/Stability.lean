@@ -75,7 +75,9 @@ include hq in
 /-- The intersection index bounds the Euler characteristic even for
 nonsaturated subobjects. Equality detects cartesian squares at the selected edges. -/
 theorem homologyEulerChar_le_diagonalIndex_vertexRange (T : Subobject X)
-    [Module.Finite R (ker (G X.obj p))] [Module.Finite R (SubCoker T p)]
+    [Module.Finite R (ker (LinearMap.pi fun i ↦
+      (((Steps X.obj p) i).comap (X.vertexRange w T).subtype).mkQ))]
+    [Module.Finite R (SubCoker T p)]
     {U : DerivedCategory (ModuleCat.{u} R)} (hU : (Underlying T).IsGluingFiber p U) :
     homologyEulerChar U ≤ diagonalIndex (Steps X.obj p) (X.vertexRange w T) ∧
       (diagonalIndex (Steps X.obj p) (X.vertexRange w T) = homologyEulerChar U ↔

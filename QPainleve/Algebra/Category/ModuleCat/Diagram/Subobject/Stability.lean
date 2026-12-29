@@ -90,7 +90,9 @@ include hq in
 only increase the gluing index. Equality detects the inverse image
 condition at each of the selected vertices separately. -/
 theorem index_gluingDifference_le_diagonalIndex_vertexRange
-    (T : Subobject X) [hk : Module.Finite R (ker (G X.obj p))]
+    (T : Subobject X)
+    [hk : Module.Finite R (ker (LinearMap.pi fun i ↦
+      (((Steps X.obj p) i).comap (X.vertexRange w T).subtype).mkQ))]
     [Module.Finite R (SubCoker T p)] :
     (G (Underlying T) p).index ≤ diagonalIndex (Steps X.obj p) (X.vertexRange w T) ∧
       (diagonalIndex (Steps X.obj p) (X.vertexRange w T) = (G (Underlying T) p).index ↔
@@ -99,9 +101,7 @@ theorem index_gluingDifference_le_diagonalIndex_vertexRange
   have (i : ι) : Mono (X.obj.map (p i)) := (ModuleCat.mono_iff_injective _).mpr (hq i)
   have hy (i : ι) : Mono ((Underlying T).map (p i)) :=
     mono_of_mono_fac (T.arrow.hom.naturality (p i))
-  rw [Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hq)] at hk
-  have := finiteDimensional_ker_pi_mkQ_comap (Steps X.obj p)
-    (range (T.arrow.hom.app w).hom).injective_subtype
+  rw [vertexRange_apply] at hk
   obtain ⟨hl, he⟩ := index_gluingDifference_le_diagonalIndex_range
     (P := Steps X.obj p) (p := fun i ↦ ((Underlying T).map (p i)).hom)
     ((ModuleCat.mono_iff_injective (T.arrow.hom.app w)).mp inferInstance)
