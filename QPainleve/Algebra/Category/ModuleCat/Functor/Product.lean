@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import QPainleve.Algebra.Module.LinearMap.Gluing
 import Mathlib.Algebra.Category.ModuleCat.Biproducts
 import Mathlib.Algebra.Category.ModuleCat.Products
-import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+import QPainleve.CategoryTheory.Limits.Preserves.FunctorCategory
 import TauCeti.Algebra.Category.ModuleCat.AB
 import TauCeti.Algebra.Exact.Pi
 import TauCeti.CategoryTheory.Limits.Preserves.FunctorCategory
@@ -158,28 +158,15 @@ theorem exact_map_piFunctor (S : ShortComplex C) (h : ∀ i, (S.map (M i)).Exact
 
 end
 
-section
-
-variable {J D : Type*} [Category* J] [Category* D] [HasLimitsOfShape J D]
-    {F : J ⥤ C ⥤ D} {c : Cone F}
-
-private theorem preservesFiniteLimits_of_isLimit (hc : IsLimit c)
-    (h : ∀ j, PreservesFiniteLimits (F.obj j)) : PreservesFiniteLimits c.pt := by
-  have : PreservesFiniteLimits F.flip := preservesFiniteLimits_of_evaluation _ h
-  exact preservesFiniteLimits_of_natIso (hc.conePointUniqueUpToIso (limit.isLimit F) ≪≫
-    limitIsoFlipCompLim F).symm
-
-end
-
 instance [PreservesFiniteLimits W] [PreservesFiniteLimits V] :
     PreservesFiniteLimits (W.prodFunctor V) := by
-  apply preservesFiniteLimits_of_isLimit (W.prodFunctorIsLimit V)
+  apply IsLimit.preservesFiniteLimits (W.prodFunctorIsLimit V)
   rintro ⟨_ | _⟩
   · exact inferInstanceAs (PreservesFiniteLimits W)
   · exact inferInstanceAs (PreservesFiniteLimits V)
 
 instance [∀ i, PreservesFiniteLimits (M i)] : PreservesFiniteLimits (piFunctor M) := by
-  apply preservesFiniteLimits_of_isLimit (piFunctorIsLimit M)
+  apply IsLimit.preservesFiniteLimits (piFunctorIsLimit M)
   exact fun ⟨i⟩ ↦ inferInstanceAs (PreservesFiniteLimits (M i))
 
 instance [PreservesFiniteColimits W] [PreservesFiniteColimits V] :
