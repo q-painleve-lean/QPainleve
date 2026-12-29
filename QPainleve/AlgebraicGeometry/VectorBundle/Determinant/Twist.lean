@@ -36,20 +36,6 @@ variable {X Y : Scheme.{u}}
 
 namespace LineBundleClass
 
-private lemma pullback_mk_det_tensor (f : Y ⟶ X) (E : FiniteLocallyFreeSheaf X)
-    (L : InvertibleSheaf X) :
-    pullback f (mk (E ⊗ (InvertibleSheaf.toFiniteLocallyFree X).obj L).det) =
-      mk (((FiniteLocallyFreeSheaf.pullback f).obj E) ⊗
-        (InvertibleSheaf.toFiniteLocallyFree Y).obj ((InvertibleSheaf.pullback f).obj L)).det := by
-  rw [pullback_mk_det]
-  refine mk_eq_mk_iff.mpr ⟨(SheafOfModules.isInvertible Y).ι.mapIso
-    (detCongr ((Scheme.Modules.isFiniteLocallyFree Y).isoMk ?_))⟩
-  rw [pullback_obj_obj]
-  change _ ≅ ((FiniteLocallyFreeSheaf.pullback f).obj E).obj ⊗
-    ((InvertibleSheaf.pullback f).obj L).obj
-  rw [pullback_obj_obj, InvertibleSheaf.pullback_obj_obj]
-  exact (Functor.Monoidal.μIso (Scheme.Modules.pullback f) E.obj L.obj).symm
-
 private lemma mk_det_tensor_of_shortExact {E F : FiniteLocallyFreeSheaf X}
     {M : InvertibleSheaf X} {f : E.obj ⟶ F.obj} {g : F.obj ⟶ M.obj} {hz : f ≫ g = 0}
     (hs : (ShortComplex.mk f g hz).ShortExact) (L : InvertibleSheaf X) (r : ℕ)
