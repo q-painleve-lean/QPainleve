@@ -120,7 +120,7 @@ theorem index_gluingDifference_le_diagonalIndex_vertexRange
   refine ⟨hl, he.trans (funext_iff.trans (forall_congr' fun i ↦ ?_))⟩
   let sq := CommSq.mk (T.arrow.hom.naturality (p i))
   exact sq.flip.isPullback_iff_range_eq_comap.symm.trans
-    ((Iff.intro IsPullback.flip IsPullback.flip).trans sq.isPullback_iff_range_eq_comap)
+    (IsPullback.flip_iff.trans sq.isPullback_iff_range_eq_comap)
 
 include hP hq in
 /-- Stability bounds all subobjects with deficient common image. The

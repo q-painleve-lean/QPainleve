@@ -137,13 +137,6 @@ theorem le_invariantVertexEmbedding_iff (A : Subobject X) (S : X.obj.invariantSu
     X.vertexRange w (X.invariantVertexEmbedding w h S) = S.val :=
   ((h S).choose_spec w).trans (X.obj.iInf_comap_eq_of_invariant S.val S.property)
 
-/-- Identify the lift with any subobject satisfying its universal property. -/
-theorem invariantVertexEmbedding_eq_of_forall_le_iff
-    (S : X.obj.invariantSubmodules w) (T : Subobject X)
-    (hT : ∀ A : Subobject X, A ≤ T ↔ X.vertexRange w A ≤ S.val) :
-    X.invariantVertexEmbedding w h S = T :=
-  eq_of_forall_le_iff fun A ↦ (X.le_invariantVertexEmbedding_iff w h A S).trans (hT A).symm
-
 /-- Vertex evaluation and largest lift form a Galois insertion. -/
 def invariantVertexInsertion :
     GaloisInsertion (X.invariantVertexRange w) (X.invariantVertexEmbedding w h) :=
