@@ -81,9 +81,9 @@ theorem HasFiniteDiagonalDefects.finite_of_invariant (hf : HasFiniteDiagonalDefe
     exact ⟨inferInstance, inferInstance⟩
   by_cases ht : S = ⊤
   · subst S
-    obtain ⟨hk, hc, -⟩ := finite_and_index_pi_mkQ_of_equiv P topEquiv
-      (Q := fun i ↦ (P i).comap (⊤ : Submodule K M).subtype) (fun _ ↦ rfl)
-    exact ⟨hk, hc⟩
+    exact (finite_iff_and_index_pi_mkQ_of_equiv P topEquiv
+      (Q := fun i ↦ (P i).comap (⊤ : Submodule K M).subtype) (fun _ ↦ rfl)).1.mpr
+        ⟨inferInstance, inferInstance⟩
   exact hasFiniteDiagonalDefects_iff.mp hf S hb ht hv
 
 /-- The inequality extends to the zero subspace. -/

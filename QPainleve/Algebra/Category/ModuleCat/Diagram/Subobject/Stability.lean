@@ -123,7 +123,10 @@ theorem index_gluingDifference_nonpos_of_vertexRange_ne_top
     [Module.Finite R (SubCoker T p)] : (G (Underlying T) p).index ≤ 0 := by
   rw [vertexRange_apply] at ht
   have : Mono T.arrow.hom := P.ι.map_mono T.arrow
-  exact X.obj.index_gluingDifference_nonpos_of_not_surjective p hq hs T.arrow.hom
+  have (l : ι) : Mono (X.obj.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
+  exact X.obj.index_gluingDifference_nonpos_of_not_surjective p hs T.arrow.hom
+    (fun l ↦ (ModuleCat.mono_iff_injective _).mp
+      (mono_of_mono_fac (T.arrow.hom.naturality (p l))))
     (mt range_eq_top.mpr ht)
 
 include hq hp in
@@ -171,7 +174,10 @@ theorem isIndexStable_iff_forall_selected_mono
   · intro hs Y f hf hy
     have := hc f hf hy
     have : Mono f.hom := P.ι.map_mono f
-    exact X.obj.index_gluingDifference_nonpos_of_not_surjective p hq hs f.hom
+    have (l : ι) : Mono (X.obj.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
+    exact X.obj.index_gluingDifference_nonpos_of_not_surjective p hs f.hom
+      (fun l ↦ (ModuleCat.mono_iff_injective _).mp
+        (mono_of_mono_fac (f.hom.naturality (p l))))
       (mt range_eq_top.mpr (hq₁ f hf hy))
   · intro ht
     rw [X.isIndexStable_iff_forall_invariantVertexEmbedding p hq hp h

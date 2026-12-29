@@ -39,19 +39,19 @@ theorem index_pi_mkQ_comap_equiv (e : N ≃ₗ[K] M) :
 
 /-- A linear equivalence matching the steps transports both finite defects and
 the index of the diagonal, with no restriction on the size of the family. -/
-theorem finite_and_index_pi_mkQ_of_equiv (e : N ≃ₗ[K] M) {Q : ι → Submodule K N}
-    (hq : ∀ i, Q i = (P i).comap e.toLinearMap)
-    [Module.Finite K (ker (LinearMap.pi fun i ↦ (P i).mkQ))]
-    [Module.Finite K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (P i).mkQ))] :
-    Module.Finite K (ker (LinearMap.pi fun i ↦ (Q i).mkQ)) ∧
-    Module.Finite K ((∀ i, N ⧸ Q i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (Q i).mkQ)) ∧
+theorem finite_iff_and_index_pi_mkQ_of_equiv (e : N ≃ₗ[K] M) {Q : ι → Submodule K N}
+    (hq : ∀ i, Q i = (P i).comap e.toLinearMap) :
+    (Module.Finite K (ker (LinearMap.pi fun i ↦ (Q i).mkQ)) ∧
+      Module.Finite K ((∀ i, N ⧸ Q i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (Q i).mkQ)) ↔
+      Module.Finite K (ker (LinearMap.pi fun i ↦ (P i).mkQ)) ∧
+      Module.Finite K ((∀ i, M ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (P i).mkQ))) ∧
     (LinearMap.pi fun i ↦ (Q i).mkQ).index = (LinearMap.pi fun i ↦ (P i).mkQ).index := by
   rw [funext hq]
   obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P e
   have hk := map_ker_eq_ker_of_comp_eq _ e.surjective b.injective hb
   have hr := map_range_eq_range_of_comp_eq _ e.surjective hb
-  exact ⟨(Module.Finite.equiv_iff (e.ofSubmodules _ _ hk)).mpr inferInstance,
-    (Module.Finite.equiv_iff (Submodule.Quotient.equiv _ _ b hr)).mpr inferInstance,
+  exact ⟨and_congr (Module.Finite.equiv_iff (e.ofSubmodules _ _ hk))
+      (Module.Finite.equiv_iff (Submodule.Quotient.equiv _ _ b hr)),
     index_pi_mkQ_comap_equiv P e⟩
 
 @[simp] theorem diagonalIndex_top :
