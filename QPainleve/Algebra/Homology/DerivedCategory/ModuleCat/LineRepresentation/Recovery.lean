@@ -45,15 +45,14 @@ def lineRepresentationEquivInverseSndIso :
         ((lineRepresentationRestrictIso R A).hom.app ((E).inverse.obj K)).iso := by rfl
 
 /-- The surviving homology is invertible on restriction to the base. -/
-theorem invertible_homology_of_lineRepresentationProperty (K : D) :
+theorem invertible_restrictScalars_homology_of_lineRepresentationProperty (K : D) :
     Module.Invertible R ((F).obj ((H).obj K.obj.of)) :=
-  (lineRepresentation_essImage_iff R A ⟨(H).obj K.obj.of⟩).mp
-    ⟨(E).inverse.obj K, ⟨Core.isoMk ((lineRepresentationEquivHomologyIso R A j).hom.app K).iso⟩⟩
+  ((lineRepresentationProperty_iff_homology R A j K.obj).mp K.property).2
 
 /-- The first coordinate is the action of the algebra on homology. -/
 theorem lineRepresentationEquiv_inverse_fst (K : D) :
     ((E).inverse.obj K).1.as = lineCharacter R ((H).obj K.obj.of)
-      (invertible_homology_of_lineRepresentationProperty R A j K) := by
+      (invertible_restrictScalars_homology_of_lineRepresentationProperty R A j K) := by
   let p := (E).inverse.obj K
   let a := (eqToIso (lineRepresentation_obj_of R A p)).symm ≪≫
     ((lineRepresentationEquivHomologyIso R A j).hom.app K).iso

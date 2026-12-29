@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.LineRepresentation.Presentation
+public import TauCeti.Algebra.Category.ModuleCat.Invertible
 public import TauCeti.CategoryTheory.Core
 public import QPainleve.CategoryTheory.Functor.UncurryDiscrete
 
@@ -56,17 +57,14 @@ instance lineRepresentation_full : (lineRepresentation R A).Full := by
 theorem lineRepresentation_essImage_iff (M : Core (ModuleCat.{u} A)) :
     (lineRepresentation R A).essImage M ↔
       Module.Invertible R ((restrictScalars (algebraMap R A)).obj M.of) := by
+  rw [invertible_restrictScalars_iff_exists]
   constructor
   · rintro ⟨p, ⟨e⟩⟩
-    have := invertible_restrictScalars_character p.1.as p.2.of.obj
-    let a := (eqToIso (lineRepresentation_obj_of R A p)).symm ≪≫ e.hom.iso
-    exact Module.Invertible.congr ((restrictScalars (algebraMap R A)).mapIso a).toLinearEquiv
-  intro h
-  let L : (invertibleModules R).FullSubcategory :=
-    ⟨_, (invertibleModules_iff _ _).mpr h⟩
-  let p : Discrete (A →ₐ[R] R) × Lines := (Discrete.mk (lineCharacter R M.of h), ⟨L⟩)
-  exact ⟨p, ⟨Core.isoMk (eqToIso (lineRepresentation_obj_of R A p) ≪≫
-    (lineCharacterIso R M.of h).symm)⟩⟩
+    exact ⟨p.1.as, p.2.of.obj, (invertibleModules_iff _ _).mp p.2.of.property,
+      ⟨e.hom.iso.symm ≪≫ eqToIso (lineRepresentation_obj_of R A p)⟩⟩
+  rintro ⟨χ, L, hL, ⟨e⟩⟩
+  let p : Discrete (A →ₐ[R] R) × Lines := (Discrete.mk χ, ⟨⟨L, (invertibleModules_iff _ _).mpr hL⟩⟩)
+  exact ⟨p, ⟨Core.isoMk (eqToIso (lineRepresentation_obj_of R A p) ≪≫ e.symm)⟩⟩
 
 /-- Restricting the representation back to the base recovers the
 line, naturally in both inputs. -/

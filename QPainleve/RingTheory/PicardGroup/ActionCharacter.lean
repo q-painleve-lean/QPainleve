@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.PicardGroup
+import TauCeti.RingTheory.Morita.ModuleEnd
 
 /-! # The character of an algebra acting on a line -/
 
@@ -25,10 +26,8 @@ def actionCharacter : A →ₐ[R] R :=
 
 /-- Evaluation of the character recovers the action. -/
 @[simp] theorem actionCharacter_smul (a : A) (m : M) :
-    actionCharacter R A M a • m = a • m := by
-  let e := AlgEquiv.ofBijective (Algebra.lsmul R R M : R →ₐ[R] Module.End R M)
-    (toModuleEnd_bijective R M)
-  exact LinearMap.congr_fun (e.apply_symm_apply (Algebra.lsmul R R M a)) m
+    actionCharacter R A M a • m = a • m :=
+  TauCeti.ofBijective_lsmul_symm_smul (toModuleEnd_bijective R M) (Algebra.lsmul R R M a) m
 
 /-- An algebra map is the character exactly when it gives the prescribed action. -/
 theorem eq_actionCharacter_iff (χ : A →ₐ[R] R) :

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Category.ModuleCat.LineRepresentation.Functor
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.LineRepresentation.Criterion
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.RestrictScalars
 
 /-! # The affine groupoid of derived line representations -/
 
@@ -34,6 +34,16 @@ def lineRepresentationProperty : ObjectProperty (Core (DerivedCategory (ModuleCa
 theorem lineRepresentationProperty_iff (K : Core (DerivedCategory (ModuleCat.{u} A))) :
     lineRepresentationProperty R A j K ↔
       singleDegreeProperty R j 1 ((F).mapDerivedCategory.obj K.of) := by rfl
+
+/-- The only nonzero homology may occur in degree `j`, where the
+underlying module over the base must be invertible. -/
+theorem lineRepresentationProperty_iff_homology (K : Core (DerivedCategory (ModuleCat.{u} A))) :
+    lineRepresentationProperty R A j K ↔
+      (∀ i, i ≠ j → Limits.IsZero ((homologyFunctor _ i).obj K.of)) ∧
+        Module.Invertible R ((F).obj ((homologyFunctor _ j).obj K.of)) := by
+  rw [lineRepresentationProperty_iff, singleDegreeProperty_one_restrictScalars_iff]
+  simpa only [ObjectProperty.prop_inverseImage_iff, invertibleModules_iff] using
+    exists_iso_singleFunctor_iff ((invertibleModules R).inverseImage (F)) K.of j
 
 instance : (lineRepresentationProperty R A j).IsClosedUnderIsomorphisms := by
   unfold lineRepresentationProperty
@@ -76,14 +86,29 @@ local notation "D" => ObjectProperty.FullSubcategory (lineRepresentationProperty
 local notation "E" => lineRepresentationEquiv R A j
 local notation "H" => homologyFunctor (ModuleCat A) j
 
+/-- Forgetting the property identifies the forward functor with the single-degree
+construction, naturally in both the character and the line. -/
+def lineRepresentationEquivFunctorIso :
+    (E).functor ⋙ (lineRepresentationProperty R A j).ι ≅
+      lineRepresentation R A ⋙ (singleFunctor _ j).core :=
+  Iso.refl _
+
+@[simp] theorem lineRepresentationEquivFunctorIso_hom_app (p : Pairs) :
+    (lineRepresentationEquivFunctorIso R A j).hom.app p =
+      eqToHom (lineRepresentationEquiv_functor_obj_obj R A j p) := by rfl
+
+@[simp] theorem lineRepresentationEquivFunctorIso_inv_app (p : Pairs) :
+    (lineRepresentationEquivFunctorIso R A j).inv.app p =
+      eqToHom (lineRepresentationEquiv_functor_obj_obj R A j p).symm := by rfl
+
 /-- Homology recovers the original algebra representation, naturally
 in the derived object. -/
 def lineRepresentationEquivHomologyIso :
     (E).inverse ⋙ lineRepresentation R A ≅
       (lineRepresentationProperty R A j).ι ⋙ (H).core :=
-  Functor.isoWhiskerLeft ((E).inverse ⋙ lineRepresentation R A)
-    (singleFunctorCompHomologyFunctorIso _ j).symm.core ≪≫
-    Functor.isoWhiskerRight (E).counitIso ((lineRepresentationProperty R A j).ι ⋙ (H).core)
+  Iso.inverseCompIso (G := E)
+    (Functor.isoWhiskerLeft (lineRepresentation R A)
+      (singleFunctorCompHomologyFunctorIso _ j).core).symm
 
 @[simp] theorem lineRepresentationEquivHomologyIso_hom_app_iso (K : D) :
     let p := (E).inverse.obj K

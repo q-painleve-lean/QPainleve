@@ -33,10 +33,4 @@ theorem singleDegreeProperty_iff_geometric (hK : IsPerfect R K) (j : ℤ) (r : �
   rw [singleDegreeProperty_iff]
   exact K.exists_single_projective_iff_geometric (RingHom.id R) hK j r
 
-/-- At rank one, the surviving module is invertible. -/
-theorem singleDegreeProperty_one_iff (j : ℤ) :
-    singleDegreeProperty R j 1 K ↔ ∃ L : ModuleCat.{u} R, Module.Invertible R L ∧
-      Nonempty (K ≅ (singleFunctor _ j).obj L) := by
-  simpa only [CommAlgCat.finiteProjectiveOfRank_one_iff] using singleDegreeProperty_iff R j 1 K
-
 end DerivedCategory

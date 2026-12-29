@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleDegree
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.RestrictScalars
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Geometric
 public import QPainleve.Algebra.Category.ModuleCat.LineRepresentation.Presentation
 
@@ -30,17 +30,6 @@ variable (R : Type u) [CommRing R] {A : Type v} [Ring A] [Algebra R A]
 
 local notation "F" => ModuleCat.restrictScalars (algebraMap R A)
 
-/-- A derived module is a line over the base in one degree precisely
-when it is represented in that degree by an ordinary module which is
-invertible after restriction of scalars. -/
-theorem singleDegreeProperty_one_restrictScalars_iff :
-    singleDegreeProperty R j 1 ((F).mapDerivedCategory.obj K) ↔
-      ∃ M : ModuleCat.{u} A, Module.Invertible R ((F).obj M) ∧
-        Nonempty (K ≅ (singleFunctor _ j).obj M) := by
-  rw [singleDegreeProperty_one_iff]
-  simpa only [invertibleModules_iff] using
-    (F).exists_iso_singleFunctor_mapDerivedCategory_obj_iff (invertibleModules R) K j
-
 /-- The character of a derived line representation is unique, even
 over a nonreduced base and with no global generator for the line. -/
 theorem singleDegreeProperty_one_restrictScalars_iff_existsUnique :
@@ -61,7 +50,8 @@ theorem singleDegreeProperty_one_restrictScalars_iff_existsUnique :
 perfect over the base a unique character and a line in degree `j`
 exist exactly when the derived geometric fibres have dimension one
 in that degree and vanish in the others. -/
-theorem existsUnique_character_iff_geometric (hK : IsPerfect R ((F).mapDerivedCategory.obj K)) :
+theorem existsUnique_character_single_line_iff_geometric
+    (hK : IsPerfect R ((F).mapDerivedCategory.obj K)) :
     (∃! χ : A →ₐ[R] R, ∃ L : ModuleCat.{u} R, Module.Invertible R L ∧
       Nonempty (K ≅ (singleFunctor _ j).obj ((restrictScalars (χ : A →+* R)).obj L))) ↔
       ∀ (k : Type u) [Field k] [IsAlgClosed k] (g : R →+* k) (i : ℤ),

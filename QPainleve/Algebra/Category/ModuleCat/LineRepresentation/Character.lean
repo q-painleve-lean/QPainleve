@@ -6,37 +6,19 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.PicardGroup.ActionCharacter
-public import TauCeti.Algebra.Category.ModuleCat.Invertible
+public import TauCeti.Algebra.Category.ModuleCat.RestrictScalars
 
 /-! # Modules which become lines on restriction of scalars -/
 
 public noncomputable section
 
-open CategoryTheory TauCeti
+open CategoryTheory
 
 universe u v w
 
 namespace ModuleCat
 
 variable (R : Type u) [CommRing R] {A : Type v} [Ring A] [Algebra R A]
-
-/-- Restricting along a character and then back to the base recovers
-the original module, naturally in the module. -/
-def restrictScalarsCharacterIso (χ : A →ₐ[R] R) :
-    restrictScalars.{w} (χ : A →+* R) ⋙ restrictScalars (algebraMap R A) ≅ 𝟭 _ :=
-  (restrictScalarsComp' _ _ (RingHom.id R) χ.comp_algebraMap.symm).symm ≪≫ restrictScalarsId R
-
-@[simp] theorem restrictScalarsCharacterIso_hom_app_apply (χ : A →ₐ[R] R)
-    (L : ModuleCat.{w} R) (x : L) :
-    ConcreteCategory.hom (Y := L)
-      (X := (restrictScalars (algebraMap R A)).obj ((restrictScalars (χ : A →+* R)).obj L))
-      ((restrictScalarsCharacterIso R χ).hom.app L) x = x := by rfl
-
-@[simp] theorem restrictScalarsCharacterIso_inv_app_apply (χ : A →ₐ[R] R)
-    (L : ModuleCat.{w} R) (x : L) :
-    ConcreteCategory.hom (X := L)
-      (Y := (restrictScalars (algebraMap R A)).obj ((restrictScalars (χ : A →+* R)).obj L))
-      ((restrictScalarsCharacterIso R χ).inv.app L) x = x := by rfl
 
 variable (M : ModuleCat.{w} A)
     (hM : Module.Invertible R ((restrictScalars (algebraMap R A)).obj M))
@@ -54,6 +36,14 @@ def lineCharacter : A →ₐ[R] R := by
   have : IsScalarTower R A M := isScalarTower_restrictScalars_algebraMap M
   have : Module.Invertible R M := hM
   exact Module.Invertible.actionCharacter_smul R A M a m
+
+/-- The character is uniquely specified by the action of its values on the module. -/
+theorem eq_lineCharacter_iff (χ : A →ₐ[R] R) :
+    χ = lineCharacter R M hM ↔ ∀ (a : A) (m : M), algebraMap R A (χ a) • m = a • m := by
+  let : Module R M := Module.compHom M (algebraMap R A)
+  have : IsScalarTower R A M := isScalarTower_restrictScalars_algebraMap M
+  have : Module.Invertible R M := hM
+  exact Module.Invertible.eq_actionCharacter_iff R A M χ
 
 /-- The graph ideal is the annihilator of the module. -/
 theorem ker_lineCharacter :
@@ -81,12 +71,8 @@ reconstructed character is the original one. -/
     (hL : Module.Invertible R ((restrictScalars (algebraMap R A)).obj
       ((restrictScalars (χ : A →+* R)).obj L))) :
     lineCharacter R ((restrictScalars (χ : A →+* R)).obj L) hL = χ := by
-  let N := (restrictScalars (χ : A →+* R)).obj L
-  let : Module R N := Module.compHom N (algebraMap R A)
-  have : IsScalarTower R A N := isScalarTower_restrictScalars_algebraMap N
-  have : Module.Invertible R N := hL
   symm
-  apply (Module.Invertible.eq_actionCharacter_iff R A N χ).mpr
+  apply (eq_lineCharacter_iff R _ hL χ).mpr
   intro a m
   change χ (algebraMap R A (χ a)) • (show L from m) = χ a • (show L from m)
   rw [χ.commutes]

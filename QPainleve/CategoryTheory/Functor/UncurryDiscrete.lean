@@ -18,6 +18,7 @@ variable {C D I : Type*} [Category* C] [Category* D] (F : I → C ⥤ D)
 
 /-- On one fibre of a discrete family, uncurrying acts by the
 corresponding component functor. -/
+@[simp↓]
 theorem uncurry_discrete_map (i : I) {X Y : C} (a : (Discrete.mk i, X) ⟶ (Discrete.mk i, Y)) :
     (uncurry.obj (Discrete.functor F)).map a = (F i).map a.2 := by
   simp only [uncurry_obj_map, Discrete.functor_map, NatTrans.id_app,
