@@ -31,7 +31,8 @@ noncomputable def iSupGradeEquiv :
     · exact (he i hij).ge
   have hA : (⨆ i, A i) ⊓ B j = A j :=
     (inf_comm _ _).trans (le_antisymm hd (le_inf h (le_iSup A j)))
-  exact (infSubquotientEquivOfLeSup (iSup_mono hm) (iSup_eq_sup_of_eq_off j h he).le).symm.trans
+  exact (infSubquotientEquivOfLeSup (iSup_mono hm)
+    (QPainleve.iSup_eq_sup_of_eq_off j h he).le).symm.trans
     (subquotientEquivOfEq _ _ _ _ hA (inf_eq_right.mpr (le_iSup B j)))
 
 /-- The inverse sends a representative in the active summand to its
