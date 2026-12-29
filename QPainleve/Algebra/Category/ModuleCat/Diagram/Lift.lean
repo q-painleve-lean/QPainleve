@@ -69,7 +69,7 @@ theorem exists_shortExact_of_invariant
   have := (Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hq)).mp hker
   have := finiteDimensional_ker_pi_mkQ_comap P S.injective_subtype
   have (l : ι) : Mono (X.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
-  obtain ⟨hk, hc, hy⟩ := X.finiteDimensional_and_index_gluingDifference_of_saturated p i
+  obtain ⟨hk, hc, hy⟩ := X.finite_and_index_gluingDifference_of_saturated p i
     (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l))))
     (fun l ↦ hs _ _ (p l) (hp l)) S he
   let T := ShortComplex.cokernelSequence i

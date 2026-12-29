@@ -43,7 +43,7 @@ theorem IsIndexStable.of_equiv (h : IsIndexStable A P) (e : M ≃ₗ[K] N)
     ext x
     change (x : N) ∈ Q i ↔ e.symm (x : N) ∈ P i
     rw [← hp, mem_comap, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
-  obtain ⟨hk', hc', hi'⟩ := finiteDimensional_and_index_pi_mkQ_of_equiv U g.symm hq
+  obtain ⟨hk', hc', hi'⟩ := finite_and_index_pi_mkQ_of_equiv U g.symm hq
   rw [diagonalIndex_def] at hi ⊢
   exact ⟨hk', hc', hi'.trans_le hi⟩
 
