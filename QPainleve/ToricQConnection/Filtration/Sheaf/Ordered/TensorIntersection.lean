@@ -43,26 +43,39 @@ theorem tensorBy_intersection :
   exact tensorBy_iInf_step (I := RayIndex n) (G := Unit) L.obj
     (fun i ↦ .inl (i, c i)) (fun _ ↦ ()) M
 
+-- Transport the comparison and its two inclusion formulas together.
+private def tensorLineIntersectionComparison :
+    { e : (R).obj (⨅ i, filtration M i (c i) : Subobject M.W.X) ≅
+        (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i) :
+          Subobject ((tensorBy L.obj).obj M).W.X) //
+      e.hom ≫ (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i)).arrow =
+        (⨅ i, filtration M i (c i)).arrow ▷ L.obj ∧
+      e.inv ≫ (⨅ i, filtration M i (c i)).arrow ▷ L.obj =
+        (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i)).arrow } := by
+  rw [iInf_filtration, iInf_filtration]
+  let p : I → RayIndex n := fun i ↦ .inl (i, c i)
+  exact ⟨iInfStepTensorIso L.obj p (fun _ ↦ ()) M,
+    iInfStepTensorIso_hom_arrow L.obj p (fun _ ↦ ()) M,
+    iInfStepTensorIso_inv_arrow L.obj p (fun _ ↦ ()) M⟩
+
 /-- Tensoring by a line commutes with the common intersection, without
 a surjectivity or rank hypothesis on the diagonal. -/
 def tensorLineIntersectionIso :
     (R).obj (⨅ i, filtration M i (c i) : Subobject M.W.X) ≅
       (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i) :
         Subobject ((tensorBy L.obj).obj M).W.X) :=
-  Subobject.isoOfMkEq ((R).map (⨅ i, filtration M i (c i)).arrow) _
-    (tensorBy_intersection L M c).symm
+  (tensorLineIntersectionComparison L M c).val
 
 @[reassoc (attr := simp)] theorem tensorLineIntersectionIso_hom_arrow :
     (tensorLineIntersectionIso L M c).hom ≫
       (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i)).arrow =
-        (⨅ i, filtration M i (c i)).arrow ▷ L.obj := by
-  exact Subobject.ofMkLE_arrow (tensorBy_intersection L M c).ge
+        (⨅ i, filtration M i (c i)).arrow ▷ L.obj :=
+  (tensorLineIntersectionComparison L M c).property.1
 
 @[reassoc (attr := simp)] theorem tensorLineIntersectionIso_inv_arrow :
     (tensorLineIntersectionIso L M c).inv ≫ (⨅ i, filtration M i (c i)).arrow ▷ L.obj =
-      (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i)).arrow := by
-  exact Subobject.ofLEMk_comp (f := (R).map (⨅ i, filtration M i (c i)).arrow)
-    (tensorBy_intersection L M c).le
+      (⨅ i, filtration ((tensorBy L.obj).obj M) i (c i)).arrow :=
+  (tensorLineIntersectionComparison L M c).property.2
 
 end RayDiagram
 

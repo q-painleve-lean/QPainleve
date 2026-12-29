@@ -123,15 +123,28 @@ instance [HasImages C] [HasImages D] [F.IsEquivalence] : F.PreservesImageSubobje
 variable {E : Type*} [Category* E] {F} {G : D ⥤ E} {H : C ⥤ E}
 
 /-- An iterated image agrees with the direct image via a comparison
+of functors when the second functor preserves the indicated image. -/
+theorem imageSubobject_map_comp_of_iso_of_map_image [HasImages E]
+    (e : F ⋙ G ≅ H) {A M : C}
+    (m : A ⟶ M) [HasImage (F.map m)]
+    (h : imageSubobject (G.map (imageSubobject (F.map m)).arrow) =
+      imageSubobject (G.map (F.map m))) :
+    Subobject.mapIsoToOrderIso (e.app M)
+      (imageSubobject (G.map (imageSubobject (F.map m)).arrow)) =
+        imageSubobject (H.map m) := by
+  rw [h]
+  exact Subobject.map_imageSubobject_of_natIso e m
+
+/-- An iterated image agrees with the direct image via a comparison
 of functors, provided the second functor preserves the relevant epi. -/
 theorem imageSubobject_map_comp_of_iso [Balanced E] [HasImages E] [HasEqualizers E]
     (e : F ⋙ G ≅ H) {A M : C}
     (m : A ⟶ M) [HasImage (F.map m)] [Epi (G.map (factorThruImageSubobject (F.map m)))] :
     Subobject.mapIsoToOrderIso (e.app M)
       (imageSubobject (G.map (imageSubobject (F.map m)).arrow)) =
-        imageSubobject (H.map m) := by
-  rw [imageSubobject_map_imageSubobject_arrow]
-  exact Subobject.map_imageSubobject_of_natIso e m
+        imageSubobject (H.map m) :=
+  imageSubobject_map_comp_of_iso_of_map_image e m
+    (G.imageSubobject_map_imageSubobject_arrow (F.map m))
 
 /-- A functor maps a mono and its image inclusion to monomorphisms simultaneously. -/
 @[simp] theorem mono_map_imageSubobject_arrow_iff (G : D ⥤ E) {M N : D} (m : M ⟶ N) [Mono m] :

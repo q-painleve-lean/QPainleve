@@ -45,8 +45,9 @@ theorem hasLocalDiagonalIndex_tensor_line_iff :
   simp only [hasLocalDiagonalIndex_iff]
   refine forall_congr' fun T ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦
     forall_congr' fun f ↦ ?_
-  exact (hasDiagonalIndex_iff_of_iso ((pullbackTensorLineIso L f).app M)
-    (fun i n ↦ pulled_tensor_line L f (P i n))).trans
+  exact (hasDiagonalIndex_iff_of_iso
+      ((Functor.Monoidal.commTensorRight (pullback f) L.obj).symm.app M)
+      (fun i n ↦ pulled_tensor_line L f (P i n))).trans
       (hasDiagonalIndex_tensor_line_iff ((InvertibleSheaf.pullback f).obj L)
         (fun i n ↦ pulled f (P i n)) d e)
 

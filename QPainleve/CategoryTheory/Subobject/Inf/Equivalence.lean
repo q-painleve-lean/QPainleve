@@ -7,7 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Subobject.Limits
 import TauCeti.CategoryTheory.Subobject.Equivalence
-import Mathlib.Order.Bounds.OrderIso
+import Mathlib.Order.CompleteLattice.Basic
 
 /-! # Arbitrary intersections under an equivalence -/
 
@@ -33,9 +33,8 @@ theorem mk_map_iInf_arrow_of_equivalence :
     rw [Subobject.mk_arrow] at h
     exact h
   simp only [← he]
-  have h := e.isGLB_image'.mpr ((Subobject.completeSemilatticeInf.{v} (B := M)).isGLB_sInf
-    (Set.range U))
-  rw [← Set.range_comp] at h
-  exact h.unique ((Subobject.completeSemilatticeInf.{w} (B := F.obj M)).isGLB_sInf _)
+  let := completeLatticeOfCompleteSemilatticeInf (Subobject M)
+  let := completeLatticeOfCompleteSemilatticeInf (Subobject (F.obj M))
+  exact OrderIso.map_iInf (α := Subobject M) (β := Subobject (F.obj M)) e U
 
 end CategoryTheory.Functor

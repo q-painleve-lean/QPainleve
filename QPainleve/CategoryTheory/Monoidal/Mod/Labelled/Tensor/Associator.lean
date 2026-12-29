@@ -52,19 +52,15 @@ def tensorByAssocIso :
   · have he : (Mod.forget A).mapIso (M.W.tensorLeftAssocIso L K) =
         (tensorRightTensor L K).app M.W.X := Iso.ext (Mod.tensorLeftAssocIso_hom_hom M.W L K)
     erw [he, ← OrderIso.eq_symm_apply]
-    refine (Subobject.map_imageSubobject_of_natIso (tensorRightTensor L K).symm
-      (M.step i k).arrow).symm.trans ?_
-    exact congrArg (Subobject.mapIsoToOrderIso ((tensorRightTensor L K).symm.app M.W.X))
-      (Functor.PreservesImageSubobjects.map_image_arrow (F := R K)
-        ((R L).map (M.step i k).arrow)).symm
+    exact (Functor.imageSubobject_map_comp_of_iso_of_map_image (tensorRightTensor L K).symm
+      (M.step i k).arrow (Functor.PreservesImageSubobjects.map_image_arrow _)).symm
   · intro M N a
     apply hom_ext
     apply Iso.ext
-    apply Mod.hom_ext
-    change a.iso.hom.hom ▷ (L ⊗ K) ≫ (N.W.tensorLeftAssocIso L K).hom.hom =
-      (M.W.tensorLeftAssocIso L K).hom.hom ≫ (a.iso.hom.hom ▷ L) ▷ K
-    rw [Mod.tensorLeftAssocIso_hom_hom, Mod.tensorLeftAssocIso_hom_hom]
-    simp
+    have h := Mod.tensorLeftAssocIso_naturality a.iso.hom (𝟙 L) (𝟙 K)
+    rw [id_tensorHom, whiskerLeft_id, Functor.map_id, Category.comp_id,
+      Functor.map_id, Category.comp_id, Functor.map_id, Category.comp_id] at h
+    exact h
 
 @[simp] theorem tensorByAssocIso_hom_app_iso (M : Lab) :
     ((tensorByAssocIso L K).hom.app M).iso = M.W.tensorLeftAssocIso L K := by rfl
