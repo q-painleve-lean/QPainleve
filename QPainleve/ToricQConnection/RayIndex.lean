@@ -198,6 +198,12 @@ theorem sum_mul_multiplicity_eq_zero_iff_subsingleton
   exact ⟨fun _ ↦ subsingleton_of_twisted_commute_of_injective hq hb hu hc,
     fun _ ↦ inferInstance⟩
 
+private theorem surjective_toTorus_of_degree_zero
+    (hr : ∑ i, h i * (A i).multiplicity = 0) : ∀ i, Surjective (A i).toTorus := by
+  have ha := (forall_multiplicity_eq_zero_iff_finite A hf).mpr
+    ((sum_mul_multiplicity_eq_zero_iff_finite A hf h hh).mp hr)
+  exact fun i ↦ (multiplicity_nonneg_and_eq_zero_iff A i (hf i)).2.mp (ha i)
+
 /-- In degree zero the Euler characteristic counts the common value and
 the independent choices of lifts at the base vertices. In particular
 finite-dimensional torus summands are counted even at a root of unity. -/
@@ -205,12 +211,7 @@ theorem index_gluingDifference_of_sum_mul_multiplicity_eq_zero
     (hr : ∑ i, h i * (A i).multiplicity = 0) :
     (gluingDifference (fun i ↦ (A i).toTorus)).index =
       finrank K W + ∑ i, (finrank K (ker (A i).toTorus) : ℤ) := by
-  have := (sum_mul_multiplicity_eq_zero_iff_finite A hf h hh).mp hr
-  have ha := (forall_multiplicity_eq_zero_iff_finite A hf).mpr this
-  rw [index_gluingDifference]
-  congr 1
-  exact Finset.sum_congr rfl fun i _ ↦
-    index_of_surjective ((multiplicity_nonneg_and_eq_zero_iff A i (hf i)).2.mp (ha i))
+  exact index_gluingDifference_of_surjective _ (surjective_toTorus_of_degree_zero A hf h hh hr)
 
 /-- The nonpositive Euler characteristic test in degree zero: both the
 torus module and every base vertex must vanish. This works for the empty
@@ -219,22 +220,8 @@ theorem index_gluingDifference_nonpos_iff_of_sum_mul_multiplicity_eq_zero
     (hr : ∑ i, h i * (A i).multiplicity = 0) :
     (gluingDifference (fun i ↦ (A i).toTorus)).index ≤ 0 ↔
       Subsingleton W ∧ ∀ i, Subsingleton ((A i).vertex 0) := by
-  constructor
-  · intro hχ
-    have := (sum_mul_multiplicity_eq_zero_iff_finite A hf h hh).mp hr
-    have hw : Subsingleton W := by
-      rw [index_gluingDifference_of_sum_mul_multiplicity_eq_zero A hf h hh hr] at hχ
-      have hsum : 0 ≤ ∑ i, (finrank K (ker (A i).toTorus) : ℤ) :=
-        Finset.sum_nonneg fun _ _ ↦ Int.natCast_nonneg _
-      exact (finrank_zero_iff (R := K)).mp (by omega)
-    refine ⟨hw, (index_gluingDifference_eq_zero_iff_of_subsingleton
-      (fun i ↦ (A i).toTorus)).mp ?_⟩
-    refine hχ.antisymm ?_
-    rw [index_gluingDifference_of_subsingleton]
-    exact Finset.sum_nonneg fun _ _ ↦ Int.natCast_nonneg _
-  · rintro ⟨hw, hv⟩
-    exact ((index_gluingDifference_eq_zero_iff_of_subsingleton
-      (fun i ↦ (A i).toTorus)).mpr hv).le
+  exact index_gluingDifference_nonpos_iff_of_surjective _
+    (surjective_toTorus_of_degree_zero A hf h hh hr)
 
 end LocalizedRay
 

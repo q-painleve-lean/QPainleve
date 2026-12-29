@@ -83,6 +83,15 @@ theorem isNoetherian_ker_of_gluingDifference
   rw [coe_pullbackLift_apply, coe_pullbackLift_apply] at he
   exact (ker (p i)).injective_subtype (Pi.single_injective i (congrArg Prod.snd he))
 
+/-- Surjective restrictions allow any prescribed differences, even for an infinite family. -/
+theorem surjective_gluingDifference (hp : ∀ i, Surjective (p i)) :
+    Surjective (gluingDifference p) := by
+  intro y
+  obtain ⟨x, hx⟩ := Function.Surjective.piMap hp (-y)
+  exact ⟨(0, x), funext fun i ↦ by
+    change 0 - p i (x i) = y i
+    rw [show p i (x i) = -y i from congrFun hx i, zero_sub, neg_neg]⟩
+
 /-- Surjective restrictions make the common module a quotient of global sections. -/
 theorem finite_of_surjective_of_gluingDifference [hg : Module.Finite R (ker (gluingDifference p))]
     (hp : ∀ i, Surjective (p i)) : Module.Finite R W := by
@@ -137,5 +146,35 @@ theorem index_gluingDifference_eq_zero_iff_of_subsingleton [Subsingleton W]
   rw [Submodule.topEquiv.toEquiv.subsingleton_congr]
   exact ⟨fun _ i ↦ ((surjective_eval (β := M) i).comp (Prod.snd_surjective (α := W))).subsingleton,
     fun _ ↦ inferInstance⟩
+
+/-- For surjective restrictions, the index counts a common value and a choice of
+lift along each restriction. -/
+theorem index_gluingDifference_of_surjective [Fintype ι]
+    [Module.Finite K (ker (gluingDifference q))] (hq : ∀ i, Surjective (q i)) :
+    (gluingDifference q).index = finrank K W + ∑ i, (finrank K (ker (q i)) : ℤ) := by
+  have := finite_of_surjective_of_gluingDifference q hq
+  rw [index_gluingDifference]
+  exact congrArg (_ + ·) (Finset.sum_congr rfl fun i _ ↦ index_of_surjective (hq i))
+
+/-- For surjective restrictions and finite global sections, a nonpositive index
+forces the common module and every local module to vanish. -/
+theorem index_gluingDifference_nonpos_iff_of_surjective
+    [Module.Finite K (ker (gluingDifference q))] (hq : ∀ i, Surjective (q i)) :
+    (gluingDifference q).index ≤ 0 ↔ Subsingleton W ∧ ∀ i, Subsingleton (M i) := by
+  constructor
+  · intro h
+    have hz : (gluingDifference q).index = 0 := h.antisymm (by
+      rw [index_of_surjective (surjective_gluingDifference q hq)]
+      exact Int.natCast_nonneg _)
+    have : Subsingleton (ker (gluingDifference q)) := by
+      rwa [index_of_surjective (surjective_gluingDifference q hq), Nat.cast_eq_zero,
+        finrank_zero_iff] at hz
+    have hs : Surjective ((fst K W _).domRestrict (ker (gluingDifference q))) := by
+      rw [← range_eq_top, range_fst_ker_gluingDifference]
+      simp [fun i ↦ range_eq_top.mpr (hq i)]
+    have := hs.subsingleton
+    exact ⟨this, (index_gluingDifference_eq_zero_iff_of_subsingleton q).mp hz⟩
+  · rintro ⟨hw, hm⟩
+    exact ((index_gluingDifference_eq_zero_iff_of_subsingleton q).mpr hm).le
 
 end LinearMap

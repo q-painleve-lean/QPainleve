@@ -275,15 +275,6 @@ theorem nontrivial_iff_exists_consecutive [Subsingleton (V 0)] [Subsingleton (V 
     refine ⟨b, Finset.mem_univ _, ?_⟩
     rwa [ite_eq_left ⟨a, ha, hl, hr⟩]
 
-/-- A nonzero chain with zero endpoints requires a repeated center. More
-precisely, some consecutive pair carries a positive generalized dimension.
-Thus distinct centers exclude all such nonzero chains. -/
-theorem exists_consecutive_of_nontrivial [Subsingleton (V 0)] [Subsingleton (V (Fin.last n))]
-    (j : Fin (n + 1)) [Nontrivial (V j)] :
-    ∃ a b, ConsecutiveCenters t a b ∧ 0 < D.copies b := by
-  obtain ⟨a, b, hab, -, -, hb⟩ := (D.nontrivial_iff_exists_consecutive j).mp inferInstance
-  exact ⟨a, b, hab, hb⟩
-
 /-- If the class lost at each successive occurrence of a center is in an
 additive submonoid, so is the negative of the total exceptional contribution. -/
 theorem neg_sum_index_smul_mem [Subsingleton (V 0)] [Subsingleton (V (Fin.last n))]
