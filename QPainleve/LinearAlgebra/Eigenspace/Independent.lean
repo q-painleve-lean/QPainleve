@@ -7,7 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import QPainleve.Algebra.Module.Torsion.PrimaryComponent
-import TauCeti.LinearAlgebra.Eigenspace.Aeval
+import TauCeti.LinearAlgebra.Eigenspace.PrimaryComponent
 
 /-! # Independence of primary components for unit differences -/
 
@@ -34,14 +34,9 @@ theorem disjoint_genEigenspace_iSup_of_isUnit_sub (n : ℕ∞) (j : ι)
   rw [Submodule.restrictScalars_iSup] at hr
   let E (i : ι) := ((p i).primaryComponent (AEval' T)).restrictScalars R
   have he (i : ι) : (T.genEigenspace (a i) n).map (AEval'.of T).toLinearMap ≤ E i := by
-    rw [Submodule.map_le_iff_le_comap, genEigenspace_eq_iSup_genEigenspace_nat]
-    refine iSup_le fun k ↦ ?_
-    rw [genEigenspace_nat_eq_ker_aeval]
-    intro x hx
-    change AEval'.of T x ∈ (Ideal.span {X - C (a i)}).primaryComponent (AEval' T)
-    refine (Ideal.mem_primaryComponent_span_singleton_iff _).mpr ⟨k.val, ?_⟩
-    change AEval'.of T ((aeval T ((X - C (a i)) ^ k.val)) x) = 0
-    rw [LinearMap.mem_ker.mp hx, map_zero]
+    simpa only [E, p, restrictScalars_primaryComponent_aeval'] using
+      Submodule.map_mono (f := (AEval'.of T).toLinearMap)
+        ((T.genEigenspace (a i)).monotone (show n ≤ ⊤ from le_top))
   have hf := Submodule.map_injective_of_injective (AEval'.of T).injective
   rw [disjoint_iff, ← hf.eq_iff, Submodule.map_inf _ (AEval'.of T).injective, Submodule.map_iSup,
     Submodule.map_bot]

@@ -13,7 +13,9 @@ import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 public section
 
-namespace Submodule
+namespace QPainleve
+
+open Submodule
 
 variable {R M ι : Type*} [Ring R] [AddCommGroup M] [Module R M]
     {A B : ι → Submodule R M} (j : ι) (h : A j ≤ B j)
@@ -38,8 +40,8 @@ noncomputable def iSupGradeEquiv :
 /-- The inverse sends a representative in the active summand to its
 class in the whole quotient. -/
 @[simp] theorem iSupGradeEquiv_symm_mk (x : B j) :
-    (iSupGradeEquiv j h he hd).symm (Quotient.mk x) =
-      Quotient.mk (inclusion (le_iSup B j) x) := by
+    (iSupGradeEquiv j h he hd).symm (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (inclusion (le_iSup B j) x) := by
   simp only [iSupGradeEquiv, LinearEquiv.symm_trans_apply, subquotientEquivOfEq_symm_mk,
     LinearEquiv.symm_symm, infSubquotientEquivOfLeSup_apply_mk]
   rfl
@@ -47,8 +49,8 @@ class in the whole quotient. -/
 /-- A representative from the active summand maps to its class in
 the quotient of that summand. -/
 @[simp] theorem iSupGradeEquiv_mk (x : B j) :
-    iSupGradeEquiv j h he hd (Quotient.mk (inclusion (le_iSup B j) x)) =
-      Quotient.mk x := by
+    iSupGradeEquiv j h he hd (Submodule.Quotient.mk (inclusion (le_iSup B j) x)) =
+      Submodule.Quotient.mk x := by
   rw [← iSupGradeEquiv_symm_mk j h he hd, LinearEquiv.apply_symm_apply]
 
-end Submodule
+end QPainleve
