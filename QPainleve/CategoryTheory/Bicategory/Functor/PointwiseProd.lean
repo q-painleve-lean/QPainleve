@@ -14,7 +14,7 @@ The fibre over each object is a product category. Reindexing and the action on s
 transformations use the ordinary binary product of functors.
 -/
 
-@[expose] public section
+public section
 
 universe w v u v' u'
 
@@ -31,7 +31,9 @@ private lemma prod_congr {C D E H : Cat.{v', u'}} {f g : C ⟶ D} {h k : E ⟶ H
       (β.toNatTrans.prod δ.toNatTrans).toCatHom₂ := by rw [p, q]
 
 /-- The binary product of two category-valued pseudofunctors on a common base. -/
-@[simps! map_toFunctor_obj map_toFunctor_map]
+@[simps! -isSimp map_toFunctor_obj map_toFunctor_map map₂_toNatTrans_app
+  mapId_hom_toNatTrans_app mapId_inv_toNatTrans_app
+  mapComp_hom_toNatTrans_app mapComp_inv_toNatTrans_app]
 abbrev pointwiseProd : B ⥤ᵖ Cat.{v', u'} where
   obj i := Cat.of (F.obj i × G.obj i)
   map f := ((F.map f).toFunctor.prod (G.map f).toFunctor).toCatHom
@@ -55,6 +57,11 @@ abbrev pointwiseProd : B ⥤ᵖ Cat.{v', u'} where
   map₂_right_unitor f := by
     exact prod_congr (F.map₂_right_unitor f) (G.map₂_right_unitor f)
 
+attribute [simp] pointwiseProd_map_toFunctor_obj pointwiseProd_map_toFunctor_map
+attribute [simp↓] pointwiseProd_map₂_toNatTrans_app
+  pointwiseProd_mapId_hom_toNatTrans_app pointwiseProd_mapId_inv_toNatTrans_app
+  pointwiseProd_mapComp_hom_toNatTrans_app pointwiseProd_mapComp_inv_toNatTrans_app
+
 namespace pointwiseProd
 
 /-- Products preserve groupoid fibres. -/
@@ -63,7 +70,8 @@ instance (i : B) [IsGroupoid (F.obj i)] [IsGroupoid (G.obj i)] :
   inferInstanceAs (IsGroupoid (F.obj i × G.obj i))
 
 /-- The first projection of the pointwise product. -/
-@[simps! app_toFunctor_obj app_toFunctor_map]
+@[expose, simps! app_toFunctor_obj app_toFunctor_map
+  naturality_hom_toNatTrans_app naturality_inv_toNatTrans_app]
 def fst : pointwiseProd F G ⟶ F where
   app i := (Prod.fst (F.obj i) (G.obj i)).toCatHom
   naturality _ := Iso.refl _
@@ -81,7 +89,8 @@ def fst : pointwiseProd F G ⟶ F where
     simp
 
 /-- The second projection of the pointwise product. -/
-@[simps! app_toFunctor_obj app_toFunctor_map]
+@[expose, simps! app_toFunctor_obj app_toFunctor_map
+  naturality_hom_toNatTrans_app naturality_inv_toNatTrans_app]
 def snd : pointwiseProd F G ⟶ G where
   app i := (Prod.snd (F.obj i) (G.obj i)).toCatHom
   naturality _ := Iso.refl _
@@ -101,7 +110,8 @@ def snd : pointwiseProd F G ⟶ G where
 variable {F G} {F' G' : B ⥤ᵖ Cat.{v', u'}}
 
 /-- The product of two strong transformations on the same base. -/
-@[simps! app_toFunctor_obj app_toFunctor_map]
+@[expose, simps! app_toFunctor_obj app_toFunctor_map
+  naturality_hom_toNatTrans_app naturality_inv_toNatTrans_app]
 def map (η : F ⟶ F') (θ : G ⟶ G') : pointwiseProd F G ⟶ pointwiseProd F' G' where
   app i := ((η.app i).toFunctor.prod (θ.app i).toFunctor).toCatHom
   naturality f := Cat.Hom.isoMk

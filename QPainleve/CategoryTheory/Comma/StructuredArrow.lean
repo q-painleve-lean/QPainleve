@@ -8,7 +8,7 @@ module
 public import Mathlib.CategoryTheory.Comma.StructuredArrow.Basic
 
 /-!
-# Postcomposition of costructured arrows
+# Functors on costructured arrows
 -/
 
 public noncomputable section
@@ -31,3 +31,15 @@ def CategoryTheory.CostructuredArrow.mapFullyFaithful {C D : Type*} [Category* C
     {T T' : D} (m : T ⟶ T') [Mono m] {A B : CostructuredArrow S T}
     (g : (CostructuredArrow.map m).obj A ⟶ (CostructuredArrow.map m).obj B) :
     ((CostructuredArrow.mapFullyFaithful m).preimage g).left = g.left := by rfl
+
+/-- Replacing a functor by a naturally isomorphic one preserves equivalences
+obtained by projecting a costructured arrow and retaining an auxiliary factor. -/
+theorem CategoryTheory.CostructuredArrow.isEquivalence_proj_prod_comp_of_iso
+    {C D B E : Type*} [Category* C] [Category* D] [Category* B] [Category* E]
+    {F G : C ⥤ D} (e : F ≅ G) (d : D) (A : C × B ⥤ E)
+    (h : ((CostructuredArrow.proj G d).prod (𝟭 B) ⋙ A).IsEquivalence) :
+    ((CostructuredArrow.proj F d).prod (𝟭 B) ⋙ A).IsEquivalence := by
+  let t := (CostructuredArrow.mapNatIso (T := d) e).prod
+    (CategoryTheory.Equivalence.refl (C := B))
+  exact CategoryTheory.Functor.isEquivalence_trans t.functor
+    ((CostructuredArrow.proj G d).prod (𝟭 B) ⋙ A)

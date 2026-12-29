@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Action
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Transitions
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Lines
 public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.ObjectProperty
+import QPainleve.CategoryTheory.EqToHom
 import TauCeti.CategoryTheory.Functor.LiftFaithful
 
 /-! # Tensoring a full subfamily of labelled modules by lines -/
@@ -34,7 +35,7 @@ variable {J : Type*} [Category* J] {X : J ⥤ Scheme.{max v w}}
 local notation "𝓛" => Pseudofunctor.core (Pseudofunctor.ObjectProperty.fullsubcategory (linesOn X))
 
 /-- The line action on any full pullback-stable family closed under twisting. -/
-@[expose] def tensorLines :
+def tensorLines :
     pointwiseProd P.fullsubcategory (𝓛) ⟶ P.fullsubcategory :=
   P.lift (pointwiseProd.map P.ι (𝟙 (𝓛)) ≫ A.labelledLineAction I G) (fun i M ↦ by
     obtain ⟨⟨j⟩⟩ := i
@@ -62,7 +63,7 @@ local notation "D" => Pseudofunctor.pointwiseProd
   (Pseudofunctor.ObjectProperty.fullsubcategory P) (𝓛)
 local notation "O" i:arg => LocallyDiscrete.mk (op i)
 
-theorem tensorLines_app_obj_obj (i : J) (M : (D).obj (O i)) :
+@[simp] theorem tensorLines_app_obj_obj (i : J) (M : (D).obj (O i)) :
     (((T).app (O i)).toFunctor.obj M).obj =
       (tensorBy (A := (algebraAt A i).X) M.2.of.obj).obj M.1.obj :=
   (Functor.congr_obj (A.labelledTensorAction_app_toFunctor I G (linesOn X) (O i))
@@ -78,22 +79,16 @@ theorem tensorLines_app_obj_obj (i : J) (M : (D).obj (O i)) :
   let x := (M.1.obj, M.2)
   let y := (N.1.obj, N.2)
   let a : x ⟶ y := (g.1.hom, g.2)
-  suffices ∀ (B : _ ⥤ _) (e : B = A.labelledTensor I G (linesOn X) (O i)),
-      (B.map a).iso.hom.hom =
-        eqToHom (congrArg (fun m ↦ m.W.X) ((Functor.congr_obj e x).trans
-          (A.labelledTensor_obj I G (linesOn X) x))) ≫
-          (g.1.hom.iso.hom.hom ⊗ₘ g.2.iso.hom.hom) ≫
-          eqToHom (congrArg (fun m ↦ m.W.X) ((Functor.congr_obj e y).trans
-            (A.labelledTensor_obj I G (linesOn X) y)).symm) from
-    this _ (A.labelledTensorAction_app_toFunctor I G (linesOn X) (O i))
-  rintro _ rfl
-  exact A.labelledTensor_map_iso_hom_hom I G (linesOn X) a
+  let V := Mod.Labelled.forget (I := I) (G := G) ⋙ Mod.forget (algebraAt A i).X
+  exact V.map_eqToHom_comp_of_eq
+    (Functor.congr_hom (A.labelledTensorAction_app_toFunctor I G (linesOn X) (O i)) a)
+    (A.labelledTensor_map_iso_hom_hom I G (linesOn X) a)
 
 local notation "ι" => pointwiseProd.map P.ι (𝟙 (𝓛))
 local notation "α" => MonoidFamily.labelledLineAction A I G
 
 /-- After forgetting the property the pullback comparison is the original tensorator. -/
-theorem tensorLines_naturality_app {i j : LocallyDiscrete Jᵒᵖ} (f : i ⟶ j)
+private theorem tensorLines_naturality_app {i j : LocallyDiscrete Jᵒᵖ} (f : i ⟶ j)
     (M : (D).obj i) :
     (P.prop j).ι.mapIso ((Cat.Hom.toNatIso ((T).naturality f)).app M) =
       (Cat.Hom.toNatIso ((α).naturality f)).app (M.1.obj, M.2) := by
@@ -106,16 +101,6 @@ theorem tensorLines_naturality_app {i j : LocallyDiscrete Jᵒᵖ} (f : i ⟶ j)
   erw [hid, Functor.map_id, Category.id_comp]
   rfl
 
-private theorem map_transport {C B : Type*} [Category* C] [Category* B] (V : C ⥤ B)
-    {x y x' y' : C} {a b : B} {u : x ⟶ y} {v : x' ⟶ y'} {g : a ⟶ b}
-    {hx : x = x'} {hy : y' = y} {ha : V.obj x' = a} {hb : b = V.obj y'}
-    (hu : u = eqToHom hx ≫ v ≫ eqToHom hy)
-    (hv : V.map v = eqToHom ha ≫ g ≫ eqToHom hb) :
-    V.map u = eqToHom ((congrArg V.obj hx).trans ha) ≫ g ≫
-      eqToHom (hb.trans (congrArg V.obj hy)) := by
-  subst x y a b
-  simp [hu, hv]
-
 /-- The forward comparison retains the tensorator of pullback. -/
 @[simp] theorem tensorLines_naturality_hom_app_hom_iso_hom_hom
     {i j : J} (f : i ⟶ j) (M : (D).obj (O j)) :
@@ -127,7 +112,7 @@ private theorem map_transport {C B : Type*} [Category* C] [Category* B] (V : C �
           (tensorLines_app_obj_obj P h j M).symm) := by
   have H := congrArg (fun u ↦ u.hom.iso.hom.hom) (tensorLines_naturality_app P h f.op.toLoc M)
   let V := Mod.Labelled.forget (I := I) (G := G) ⋙ Mod.forget (algebraAt A i).X
-  have hc := map_transport V
+  have hc := V.map_eqToHom_comp_of_eq
     (A.labelledTensorAction_naturality_hom_app I G (linesOn X) f.op.toLoc (M.1.obj, M.2))
     (A.labelledTensorIso_hom_iso_hom_hom I G (linesOn X) f.op.toLoc (M.1.obj, M.2))
   exact H.trans hc
@@ -143,7 +128,7 @@ private theorem map_transport {C B : Type*} [Category* C] [Category* B] (V : C �
         (tensorLines_app_obj_obj P h i (((D).map f.op.toLoc).toFunctor.obj M)).symm) := by
   have H := congrArg (fun u ↦ u.inv.iso.hom.hom) (tensorLines_naturality_app P h f.op.toLoc M)
   let V := Mod.Labelled.forget (I := I) (G := G) ⋙ Mod.forget (algebraAt A i).X
-  have hc := map_transport V
+  have hc := V.map_eqToHom_comp_of_eq
     (A.labelledTensorAction_naturality_inv_app I G (linesOn X) f.op.toLoc (M.1.obj, M.2))
     (A.labelledTensorIso_inv_iso_hom_hom I G (linesOn X) f.op.toLoc (M.1.obj, M.2))
   exact H.trans hc

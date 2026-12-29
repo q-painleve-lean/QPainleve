@@ -32,4 +32,16 @@ theorem NatTrans.eqToHom_comp_map_conjugate {C₀ C₁ C₂ : Type*} [Category* 
   erw [Category.id_comp, Category.id_comp, Category.id_comp, Category.id_comp, Category.comp_id]
   exact h
 
+/-- A functor preserves a transported morphism, composing the endpoint
+equalities with those already present in the image. -/
+theorem Functor.map_eqToHom_comp_of_eq {C B : Type*} [Category* C] [Category* B] (V : C ⥤ B)
+    {x y x' y' : C} {a b : B} {u : x ⟶ y} {v : x' ⟶ y'} {g : a ⟶ b}
+    {hx : x = x'} {hy : y' = y} {ha : V.obj x' = a} {hb : b = V.obj y'}
+    (hu : u = eqToHom hx ≫ v ≫ eqToHom hy)
+    (hv : V.map v = eqToHom ha ≫ g ≫ eqToHom hb) :
+    V.map u = eqToHom ((congrArg V.obj hx).trans ha) ≫ g ≫
+      eqToHom (hb.trans (congrArg V.obj hy)) := by
+  subst x y a b
+  simp [hu, hv]
+
 end CategoryTheory

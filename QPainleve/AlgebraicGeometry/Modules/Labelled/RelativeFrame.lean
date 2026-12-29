@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Diagram.LineFrame
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Subfamily
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.WindowFrame
+import QPainleve.CategoryTheory.Comma.StructuredArrow
 
 /-! # The relative frame equivalence for a line-valued window -/
 
@@ -33,7 +34,7 @@ variable {J : Type*} [Category* J] {X : J ⥤ Scheme.{max v w}}
     (hw : ∀ i : J, ∀ M : (labelledPropertyAt P i).FullSubcategory,
       TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible (X.obj i)
         ((windowFunctor t).obj ((Mod.Labelled.select σ).obj M.obj)))
-    (e : ∀ i : J, (L.app ⟨op i⟩).toFunctor = (labelledPropertyAt P i).windowLine σ t (hw i))
+    (e : ∀ i : J, (L.app ⟨op i⟩).toFunctor ≅ (labelledPropertyAt P i).windowLine σ t (hw i))
     [P.IsClosedUnderIsomorphisms]
 
 local notation "𝓛" => Pseudofunctor.core (Pseudofunctor.ObjectProperty.fullsubcategory (linesOn X))
@@ -44,13 +45,14 @@ def windowFrameSplitting :
   refine TauCeti.Stack.frames.equivalence.{max v w + 1, max v w} L (unitLine X)
       (P.tensorLines h) ?_
   rintro ⟨⟨i⟩⟩
-  rw [tensorLines_app_toFunctor, e i]
+  rw [tensorLines_app_toFunctor]
   have : (labelledPropertyAt P i).IsClosedUnderIsomorphisms :=
     inferInstanceAs ((P.prop ⟨op i⟩).IsClosedUnderIsomorphisms)
   have H := (CategoryTheory.ObjectProperty.windowFrameEquivalence (labelledPropertyAt P i)
     (h i) σ t (hw i)).isEquivalence_functor
   rw [CategoryTheory.ObjectProperty.windowFrameEquivalence_functor,
     CategoryTheory.Functor.tensorAction_def] at H
+  apply CostructuredArrow.isEquivalence_proj_prod_comp_of_iso (e i)
   exact H
 
 local notation "E" => windowFrameSplitting P h L σ t hw e
