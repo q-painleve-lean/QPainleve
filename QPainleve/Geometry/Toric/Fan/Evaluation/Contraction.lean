@@ -8,7 +8,7 @@ module
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 public import QPainleve.Geometry.Toric.Fan.Evaluation
-public import QPainleve.Geometry.Toric.Fan.InternalBlowup
+public import QPainleve.Geometry.Toric.Fan.InternalBlowup.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition

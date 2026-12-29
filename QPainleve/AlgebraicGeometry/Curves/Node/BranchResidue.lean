@@ -13,7 +13,7 @@ import QPainleve.AlgebraicGeometry.Curves.Node.PointBlowup
 import QPainleve.AlgebraicGeometry.Morphisms.Etale.GlobalSections
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Affine
-import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
+import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk.Basic
 import QPainleve.AlgebraicGeometry.Scheme.Stalk
 import TauCeti.AlgebraicGeometry.IdealSheaf.Conductor.BaseChange
 import TauCeti.AlgebraicGeometry.Morphisms.Etale.Basic

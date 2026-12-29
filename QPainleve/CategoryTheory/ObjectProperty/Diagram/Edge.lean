@@ -41,4 +41,18 @@ theorem commonIsoLocus_edgeComparison_of_isPullback
   simp only [commonIsoLocus_iff, edgeComparison_app] at hX ⊢
   exact fun i ↦ ((h i).map (L i)).isIso_fst_of_isIso (hX i)
 
+/-- If the comparison functors also reflect these pullbacks, the comparison
+isomorphisms on the source characterize cartesianness along the selected edges. -/
+theorem commonIsoLocus_edgeComparison_iff_isPullback
+    {X Y : J ⥤ A} (f : Y ⟶ X)
+    [∀ i, PreservesLimit (cospan (f.app (b i)) (X.map (e i))) (L i)]
+    [∀ i, ReflectsLimit (cospan (f.app (b i)) (X.map (e i))) (L i)]
+    (hX : commonIsoLocus (edgeComparison e L) X) :
+    commonIsoLocus (edgeComparison e L) Y ↔
+      ∀ i, IsPullback (Y.map (e i)) (f.app (a i)) (f.app (b i)) (X.map (e i)) := by
+  refine ⟨fun hY i ↦ ?_, commonIsoLocus_edgeComparison_of_isPullback e L f hX⟩
+  simp only [commonIsoLocus_iff, edgeComparison_app] at hX hY
+  apply IsPullback.of_map (L i) (f.naturality (e i))
+  exact IsPullback.of_horiz_isIso (CommSq.map (L i) ⟨f.naturality (e i)⟩)
+
 end CategoryTheory.NatTrans

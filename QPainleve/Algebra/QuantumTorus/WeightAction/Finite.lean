@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
 public import QPainleve.LinearAlgebra.End.TwistedCommute.Fiber.Basic
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Action
+import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-!
 # Finite representations of the oriented quantum torus
@@ -62,5 +63,26 @@ theorem le_of_finite_subquotient {P Q : Submodule R M} [Module.Finite R (P.Subqu
     P ≤ Q :=
   Subquotient.subsingleton_iff.mp
     (subsingleton_of_finite (Subquotient.action ρ hP hQ) hq)
+
+variable {ρ} {S : Submodule R M} (hs : ∀ l, S ∈ (ρ l).invtSubmodule)
+    (hq : ∀ (m : Ideal R) [m.IsMaximal], ¬ IsOfFinOrder (algebraMap R m.ResidueField (q : R)))
+
+include hs hq
+
+/-- A finite invariant submodule vanishes at a parameter of infinite
+order in every closed fibre. -/
+theorem finite_submodule_iff_eq_bot_of_invariant :
+    Module.Finite R S ↔ S = ⊥ := by
+  refine ⟨fun hfin ↦ bot_unique ?_, fun hzero ↦ by rw [hzero]; infer_instance⟩
+  exact le_of_finite_subquotient ρ (P := S) (Q := ⊥) hq hs (fun _ ↦ by simp)
+
+/-- The same obstruction applies to finite quotients. The base need
+not be Noetherian. -/
+theorem finite_quotient_iff_eq_top_of_invariant :
+    Module.Finite R (M ⧸ S) ↔ S = ⊤ := by
+  refine ⟨fun hfin ↦ top_unique ?_, fun htop ↦ by rw [htop]; infer_instance⟩
+  have := Module.Finite.equiv (subquotientEquivOfEqTop S rfl).symm
+  exact le_of_finite_subquotient ρ (P := ⊤) (Q := S) hq
+    (fun _ ↦ by simp) (fun l ↦ inf_le_right.trans (hs l))
 
 end QPainleve.IntegralTorus

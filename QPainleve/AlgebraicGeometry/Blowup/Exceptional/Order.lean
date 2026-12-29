@@ -18,7 +18,6 @@ import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Factorial
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Scheme.ClosedPoint
 import TauCeti.AlgebraicGeometry.Blowup.Pullback

@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.Modules.Differentials.Ramification
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
-import QPainleve.AlgebraicGeometry.IdealSheaf.Image
+import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.Image.Cokernel
 
 /-!

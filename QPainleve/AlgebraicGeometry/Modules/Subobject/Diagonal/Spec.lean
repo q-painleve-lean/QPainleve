@@ -10,7 +10,7 @@ public import QPainleve.LinearAlgebra.Quotient.Diagonal.Rank
 public import QPainleve.AlgebraicGeometry.Modules.Point
 import QPainleve.Algebra.Category.ModuleCat.Functor.Intersection
 import QPainleve.AlgebraicGeometry.VectorBundle.Affine
-import QPainleve.Algebra.Category.ModuleCat.Functor.Diagonal
+import QPainleve.Algebra.Category.ModuleCat.Functor.Diagonal.Basic
 
 /-! # The sheaf and linear diagonal rank tests on a one-point spectrum -/
 

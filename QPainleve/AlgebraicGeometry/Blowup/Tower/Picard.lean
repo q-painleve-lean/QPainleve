@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
+public import Mathlib.Algebra.Module.LinearMap.Index
 import TauCeti.LinearAlgebra.Dimension.Prod
 import TauCeti.LinearAlgebra.FreeModule.PID
 
@@ -34,6 +35,57 @@ universe u
 namespace TauCeti.AlgebraicGeometry.BlowupTower
 
 open QPainleve
+
+section
+
+variable {K ρ : Type*} [Ring K] {n : ρ → ℕ}
+    {V : ∀ r, Fin (n r + 1) → Type*}
+    [∀ r j, AddCommGroup (V r j)] [∀ r j, Module K (V r j)]
+    (edge : ∀ r (j : Fin (n r)), V r j.succ →ₗ[K] V r j.castSucc)
+    {X Y : Scheme.{u}} {m : ℕ} (T : BlowupTower X m Y)
+    (σ : (Σ r, Fin (n r)) → Fin m)
+
+/-- The contribution of the marked ray edges to the Picard group of the
+blowup. Each edge contributes its forward index times the corresponding
+total exceptional class. The index is the negative Euler characteristic
+of the edge cofiber. We sum over the edges, so a finite marking suffices
+even if infinitely many rays have no edges. As usual for a finitely supported
+sum, the value is zero if infinitely many summands are nonzero. -/
+noncomputable def markedExceptionalContribution : Additive (LineBundleClass Y) :=
+  ∑ᶠ p : Σ r, Fin (n r), (edge p.1 p.2).index • Additive.ofMul (T.exceptionalClass (σ p))
+
+theorem markedExceptionalContribution_eq_finsum :
+    markedExceptionalContribution (V := V) edge T σ =
+      ∑ᶠ p : Σ r, Fin (n r), (edge p.1 p.2).index • Additive.ofMul (T.exceptionalClass (σ p)) :=
+  (rfl)
+
+/-- The negative coefficients at the marked centres give the exceptional
+contribution when all unmarked coefficients vanish. -/
+theorem picardHom_eq_markedExceptionalContribution
+    (σ : (Σ r, Fin (n r)) ↪ Fin m) (d : Fin m → ℤ)
+    (hzero : ∀ i ∉ Set.range σ, d i = 0)
+    (hd : ∀ r j, d (σ ⟨r, j⟩) = -(edge r j).index) :
+    T.picardHom (0, -d) = markedExceptionalContribution (V := V) edge T σ := by
+  let := Fintype.ofInjective σ σ.injective
+  apply Additive.toMul.injective
+  simp only [BlowupTower.picardHom_apply_toMul, toMul_zero, LineBundleClass.pullback_one,
+    one_mul, markedExceptionalContribution_eq_finsum, finsum_eq_sum_of_fintype,
+    toMul_sum, toMul_zsmul,
+    toMul_ofMul]
+  refine (Fintype.prod_of_injective σ σ.injective _ _ ?_ ?_).symm
+  · intro i hi
+    simp [hzero i hi]
+  · intro p
+    simp [hd]
+
+@[simp] theorem markedExceptionalContribution_eq_zero [∀ r j, Subsingleton (V r j)] :
+    markedExceptionalContribution (V := V) edge T σ = 0 := by
+  have h (r) (j) : (edge r j).index = 0 := by
+    nontriviality K
+    simp [LinearMap.index_eq_finrank_sub, Module.finrank_zero_of_subsingleton]
+  simp [markedExceptionalContribution_eq_finsum, h]
+
+end
 
 section Marking
 

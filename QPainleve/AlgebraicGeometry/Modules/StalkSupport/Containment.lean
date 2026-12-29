@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
+import QPainleve.Data.Set.KernImage
+import QPainleve.Topology.Maps.KernImage
 
 /-! # The locus where a family is supported inside an open -/
 
@@ -36,17 +38,15 @@ theorem subset_supportInside_iff (U : X.Opens) (V : Set S) :
 /-- The locus consists of points whose full inverse image on the support model
 lies over the prescribed open. -/
 theorem supportInside_eq (i : Z ⟶ X) (h : Set.range i = M.stalkSupport) (U : X.Opens) :
-    M.supportInside f U = Set.kernImage (i ≫ f) (i ⁻¹ᵁ U) := by
-  ext s
-  rw [mem_supportInside, ← h, ← Set.image_preimage_eq_inter_range, Set.image_subset_iff]
-  rfl
+    M.supportInside f U = Set.kernImage (i ≫ f) (i ⁻¹ᵁ U) :=
+  Set.setOf_preimage_singleton_inter_subset_eq_kernImage f i h U
 
 /-- A support model closed over the base makes the containment locus open. -/
 theorem isOpen_supportInside (i : Z ⟶ X) (h : Set.range i = M.stalkSupport)
     (hi : IsClosedMap (i ≫ f)) (U : X.Opens) :
-    IsOpen (M.supportInside f U) := by
-  rw [M.supportInside_eq f i h]
-  exact isClosedMap_iff_kernImage.mp hi (i ⁻¹ᵁ U).isOpen
+    IsOpen (M.supportInside f U) :=
+  IsClosedMap.isOpen_setOf_preimage_singleton_inter_subset (f := f) (i := i) hi h
+    (i ⁻¹ᵁ U).isOpen
 
 variable [M.IsQuasicoherent] [M.IsFiniteType]
 

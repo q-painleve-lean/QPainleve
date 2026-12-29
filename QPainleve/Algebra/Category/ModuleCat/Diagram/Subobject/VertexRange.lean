@@ -1,0 +1,151 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Algebra.Category.ModuleCat.Diagram.Intersection
+public import QPainleve.CategoryTheory.ObjectProperty.Diagram.Intersection
+public import TauCeti.Algebra.Category.ModuleCat.Subobject
+
+/-!
+# Evaluating subobjects of module diagrams at a vertex
+
+The range of a subobject at a vertex is invariant under every loop there.
+When each invariant submodule admits a largest lift among subobjects whose
+range it bounds, taking these lifts gives a right adjoint to evaluation.
+-/
+
+public noncomputable section
+
+open CategoryTheory LinearMap
+
+universe u
+
+namespace CategoryTheory.ObjectProperty.FullSubcategory
+
+variable {J R : Type*} [Category* J] [Ring R]
+    {P : ObjectProperty (J ⥤ ModuleCat.{u} R)} (X : P.FullSubcategory)
+
+variable [P.ι.PreservesMonomorphisms]
+
+/-- Evaluation of a diagram subobject as a submodule at the given vertex. -/
+def vertexRange (w : J) : Subobject X →o Submodule R (X.obj.obj w) :=
+  (ModuleCat.subobjectModule (X.obj.obj w)).toOrderHom.comp (X.vertexSubobject w)
+
+theorem vertexRange_eq (w : J) (S : Subobject X) :
+    X.vertexRange w S = ModuleCat.subobjectModule (X.obj.obj w) (X.vertexSubobject w S) :=
+  (rfl)
+
+theorem vertexRange_apply (S : Subobject X) (w : J) :
+    X.vertexRange w S = range (S.arrow.hom.app w).hom := by
+  rw [vertexRange_eq, vertexSubobject_apply, ModuleCat.subobjectModule_mk]
+  rfl
+
+@[simp] theorem vertexRange_mk {Y : P.FullSubcategory} (f : Y ⟶ X) [Mono f] (w : J) :
+    X.vertexRange w (Subobject.mk f) = range (f.hom.app w).hom := by
+  rw [vertexRange_eq, vertexSubobject_mk, ModuleCat.subobjectModule_mk]
+  rfl
+
+/-- Naturality makes the range stable under every loop. -/
+theorem vertexRange_mem_invtSubmodule (S : Subobject X) {w : J} (g : w ⟶ w) :
+    X.vertexRange w S ∈ Module.End.invtSubmodule (X.obj.map g).hom := by
+  rw [vertexRange_apply]
+  exact S.arrow.hom.range_app_mem_invtSubmodule g
+
+/-- Evaluation with codomain restricted to invariant submodules. -/
+def invariantVertexRange (w : J) : Subobject X →o X.obj.invariantSubmodules w where
+  toFun S := ⟨X.vertexRange w S, X.vertexRange_mem_invtSubmodule S⟩
+  monotone' _ _ h := (X.vertexRange w).monotone h
+
+theorem invariantVertexRange_apply (w : J) (S : Subobject X) :
+    X.invariantVertexRange w S = ⟨X.vertexRange w S, X.vertexRange_mem_invtSubmodule S⟩ :=
+  (rfl)
+
+@[simp] theorem invariantVertexRange_val (w : J) (S : Subobject X) :
+    (X.invariantVertexRange w S).val = X.vertexRange w S :=
+  (rfl)
+
+theorem le_iff_vertexRange_le (S T : Subobject X) :
+    S ≤ T ↔ ∀ k, X.vertexRange k S ≤ X.vertexRange k T := by
+  simp only [vertexRange_eq, OrderIso.le_iff_le, le_iff_vertexSubobject_le]
+
+@[simp] theorem vertexRange_top (w : J) : X.vertexRange w ⊤ = ⊤ := by
+  rw [← Subobject.mk_eq_top_of_isIso (𝟙 X), vertexRange_mk]
+  exact LinearMap.range_id
+
+theorem eq_top_iff_vertexRange_eq_top (T : Subobject X) :
+    T = ⊤ ↔ ∀ k, X.vertexRange k T = ⊤ := by
+  rw [← top_le_iff, le_iff_vertexRange_le]
+  simp only [vertexRange_top, top_le_iff]
+
+variable (w : J)
+
+/-- Every invariant submodule has a lift obtained by taking the inverse images
+along *all* arrows to the chosen vertex, including its loops. -/
+def HasVertexIntersections : Prop :=
+  ∀ S : X.obj.invariantSubmodules w, ∃ T : Subobject X, ∀ k,
+    X.vertexRange k T = ⨅ f : k ⟶ w, S.val.comap (X.obj.map f).hom
+
+theorem hasVertexIntersections_iff :
+    X.HasVertexIntersections w ↔ ∀ S : X.obj.invariantSubmodules w, ∃ T : Subobject X, ∀ k,
+      X.vertexRange k T = ⨅ f : k ⟶ w, S.val.comap (X.obj.map f).hom := Iff.rfl
+
+theorem le_iff_vertexRange_le_of_iInf (S : X.obj.invariantSubmodules w) (T : Subobject X)
+    (hT : ∀ k, X.vertexRange k T = ⨅ f : k ⟶ w, S.val.comap (X.obj.map f).hom)
+    (A : Subobject X) :
+    A ≤ T ↔ X.vertexRange w A ≤ S.val := by
+  refine ⟨fun h ↦ ((X.vertexRange w).monotone h).trans_eq
+    ((hT w).trans (X.obj.iInf_comap_eq_of_invariant S.val S.property)), fun h ↦ ?_⟩
+  rw [le_iff_vertexRange_le]
+  rw [vertexRange_apply] at h
+  intro k
+  rw [hT, vertexRange_apply]
+  exact A.arrow.hom.range_app_le_iInf_comap h k
+
+variable (h : X.HasVertexIntersections w)
+
+/-- Taking the largest lift embeds the invariant submodules into diagram subobjects. -/
+def invariantVertexEmbedding : X.obj.invariantSubmodules w ↪o Subobject X :=
+  OrderEmbedding.ofMapLEIff (fun S ↦ (h S).choose) fun S T ↦ by
+    rw [X.le_iff_vertexRange_le_of_iInf w T _ (h T).choose_spec, (h S).choose_spec,
+      X.obj.iInf_comap_eq_of_invariant S.val S.property]
+    rfl
+
+theorem vertexRange_invariantVertexEmbedding_eq_iInf (S : X.obj.invariantSubmodules w) (k : J) :
+    X.vertexRange k (X.invariantVertexEmbedding w h S) =
+      ⨅ f : k ⟶ w, S.val.comap (X.obj.map f).hom :=
+  (h S).choose_spec k
+
+/-- Along an edge which generates all maps to the chosen vertex, the lift is cartesian. -/
+theorem vertexRange_invariantVertexEmbedding_eq_comap (S : X.obj.invariantSubmodules w)
+    {k l : J} (p : k ⟶ l)
+    (hp : ∀ f : k ⟶ w, ∃ g : l ⟶ w, X.obj.map f = X.obj.map p ≫ X.obj.map g) :
+    X.vertexRange k (X.invariantVertexEmbedding w h S) =
+      (X.vertexRange l (X.invariantVertexEmbedding w h S)).comap (X.obj.map p).hom := by
+  rw [vertexRange_invariantVertexEmbedding_eq_iInf, vertexRange_invariantVertexEmbedding_eq_iInf,
+    X.obj.iInf_comap_eq_comap_iInf S.val p hp]
+
+/-- Containment in the largest lift is detected at the chosen vertex. -/
+theorem le_invariantVertexEmbedding_iff (A : Subobject X) (S : X.obj.invariantSubmodules w) :
+    A ≤ X.invariantVertexEmbedding w h S ↔ X.vertexRange w A ≤ S.val :=
+  X.le_iff_vertexRange_le_of_iInf w S _ (h S).choose_spec A
+
+/-- Evaluation at the chosen vertex recovers the prescribed submodule. -/
+@[simp] theorem vertexRange_invariantVertexEmbedding (S : X.obj.invariantSubmodules w) :
+    X.vertexRange w (X.invariantVertexEmbedding w h S) = S.val :=
+  ((h S).choose_spec w).trans (X.obj.iInf_comap_eq_of_invariant S.val S.property)
+
+/-- Vertex evaluation and largest lift form a Galois insertion. -/
+def invariantVertexInsertion :
+    GaloisInsertion (X.invariantVertexRange w) (X.invariantVertexEmbedding w h) :=
+  GaloisConnection.toGaloisInsertion
+    (fun A S ↦ (X.le_invariantVertexEmbedding_iff w h A S).symm)
+    (fun S ↦ (X.vertexRange_invariantVertexEmbedding w h S).ge)
+
+@[simp] theorem invariantVertexRange_invariantVertexEmbedding (S : X.obj.invariantSubmodules w) :
+    X.invariantVertexRange w (X.invariantVertexEmbedding w h S) = S :=
+  (X.invariantVertexInsertion w h).l_u_eq S
+
+end CategoryTheory.ObjectProperty.FullSubcategory

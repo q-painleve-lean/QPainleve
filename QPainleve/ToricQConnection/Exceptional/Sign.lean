@@ -8,6 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Order
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.ToricQConnection.Exceptional.Chain
+import QPainleve.LinearAlgebra.Exact.Finiteness
+import TauCeti.Algebra.BigOperators.Finprod
 
 /-!
 # Sign of the exceptional part for vanishing endpoints
@@ -28,38 +30,9 @@ namespace QPainleve.ToricQConnection
 
 universe u
 
-section
-
-variable {K ρ : Type*} [Ring K] [Fintype ρ] {n : ρ → ℕ}
-    {V : ∀ r, Fin (n r + 1) → Type*}
-    [∀ r j, AddCommGroup (V r j)] [∀ r j, Module K (V r j)]
-    (edge : ∀ r (j : Fin (n r)), V r j.succ →ₗ[K] V r j.castSucc)
-    {X Y : Scheme.{u}} {m : ℕ} (T : BlowupTower X m Y)
-    (σ : (Σ r, Fin (n r)) → Fin m)
-
-/-- The contribution of the marked ray edges to the Picard group of the
-blowup. Each edge contributes its forward index times the corresponding
-total exceptional class. The index is the negative Euler characteristic
-of the edge cofiber. -/
-noncomputable def markedExceptionalContribution : Additive (LineBundleClass Y) :=
-  ∑ r, ∑ j, (edge r j).index • Additive.ofMul (T.exceptionalClass (σ ⟨r, j⟩))
-
-theorem markedExceptionalContribution_eq_sum :
-    markedExceptionalContribution (V := V) edge T σ =
-      ∑ r, ∑ j, (edge r j).index • Additive.ofMul (T.exceptionalClass (σ ⟨r, j⟩)) := by rfl
-
-@[simp] theorem markedExceptionalContribution_eq_zero [∀ r j, Subsingleton (V r j)] :
-    markedExceptionalContribution (V := V) edge T σ = 0 := by
-  have h (r) (j) : (edge r j).index = 0 := by
-    nontriviality K
-    simp [LinearMap.index_eq_finrank_sub, Module.finrank_zero_of_subsingleton]
-  simp [markedExceptionalContribution_eq_sum, h]
-
-end
-
 namespace BoundaryChain
 
-variable {K ρ : Type*} [Field K] [Fintype ρ] {n : ρ → ℕ}
+variable {K ρ : Type*} [Field K] {n : ρ → ℕ}
     {t : ∀ r, Fin (n r) → K} {V : ∀ r, Fin (n r + 1) → Type*}
     [∀ r j, AddCommGroup (V r j)] [∀ r j, Module K (V r j)]
     (A : ∀ r, BoundaryChain (t r) (V r))
@@ -86,16 +59,23 @@ theorem exceptional_sign_alongBoundary [∀ r, Subsingleton (V r (Fin.last (n r)
     letI : IsIntegral M.1 := (isClosedPointTower_alongBoundary i J hJ).isIntegral f
     let c := markedExceptionalContribution (V := V) (fun r ↦ (A r).forward) M.2.toTower σ
     (-c) ∈ M.1.effectiveClasses ∧ (c = 0 ↔ ∀ r j, Subsingleton (V r j)) := by
+  classical
+  let := Fintype.ofInjective σ σ.injective
   let M := alongBoundary i J
   have ht := isClosedPointTower_alongBoundary i J hJ
   have : IsIntegral M.1 := ht.isIntegral f
   let E (p : Σ r, Fin (n r)) := Additive.ofMul (M.2.toTower.exceptionalClass (σ p))
-  refine ⟨?_, sum_index_smul_eq_zero_iff A hk E
-    ((linearIndependent_exceptionalClass (ht.bijective_picardHom f).injective).comp σ σ.injective)⟩
-  rw [markedExceptionalContribution_eq_sum, ← Finset.sum_neg_distrib]
-  apply M.1.effectiveClasses.sum_mem
-  intro r _
-  have : ∀ j, Module.Finite K (V r j) := (A r).finite_vertex (hk r)
+  constructor
+  case right =>
+    rw [markedExceptionalContribution_eq_finsum, finsum_eq_sum_of_fintype]
+    exact sum_index_smul_eq_zero_iff A hk E
+      ((linearIndependent_exceptionalClass (ht.bijective_picardHom f).injective).comp σ σ.injective)
+  rw [markedExceptionalContribution_eq_finsum, TauCeti.finsum_sigma _ (Set.toFinite _)]
+  refine finsum_induction (fun x ↦ -x ∈ M.1.effectiveClasses) (by simp)
+    (fun x y hx hy ↦ by rw [neg_add]; exact M.1.effectiveClasses.add_mem hx hy) ?_
+  intro r
+  rw [finsum_eq_sum_of_fintype]
+  have : ∀ j, Module.Finite K (V r j) := LinearMap.finite_of_forall_finite_ker (A r).forward (hk r)
   apply (A r).neg_sum_index_smul_mem (fun j ↦ E ⟨r, j⟩)
   intro a b hab
   obtain ⟨-, heq, -⟩ := (consecutiveCenters_iff (t r)).mp hab

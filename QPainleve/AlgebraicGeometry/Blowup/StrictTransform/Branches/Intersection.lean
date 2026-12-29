@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Branches.Basic
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange

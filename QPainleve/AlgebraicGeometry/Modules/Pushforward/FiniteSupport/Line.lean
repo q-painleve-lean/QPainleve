@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Graph
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.FiniteSupport.Criterion
 import QPainleve.AlgebraicGeometry.Modules.Pushforward
 
@@ -23,7 +24,7 @@ variable {X S : Scheme.{u}}
 
 variable (f : X ⟶ S) (M : X.Modules) [M.IsQuasicoherent]
     (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(M, U.val))
-    [IsFinite ((M.annihilator hM).subschemeι ≫ f)]
+    [IsProper ((M.annihilator hM).subschemeι ≫ f)]
 
 include hM
 
@@ -31,15 +32,13 @@ include hM
 relative flatness is exactly the missing condition for the direct
 image to be a line bundle. No choice of a global section is needed. -/
 theorem isInvertible_pushforward_iff_flat_of_geometric_graph_lines
-    (h : ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
-      ∃ (σ : SplitEpi (Limits.pullback.snd f g)) (L : InvertibleSheaf (Spec (.of K))),
-        Nonempty ((pullback (Limits.pullback.fst f g)).obj M ≅
-          (pushforward σ.section_).obj L.obj)) :
+    (h : M.HasGeometricGraphLines f) :
     isInvertible S ((pushforward f).obj M) ↔ M.IsFlatOver f := by
+  have := (M.finite_support_of_geometric_graph_lines f hM h).1
   rw [← isVectorBundleOfRank_one, isVectorBundleOfRank_pushforward_iff f M hM 1]
   refine and_iff_left ?_
   intro K _ _ g
-  obtain ⟨σ, L, ⟨e⟩⟩ := h K g
+  obtain ⟨σ, L, ⟨e⟩⟩ := (M.hasGeometricGraphLines_iff f).mp h K g
   rw [isVectorBundleOfRank_one]
   exact (isInvertible _).prop_of_iso
     ((pushforward (Limits.pullback.snd f g)).mapIso e ≪≫

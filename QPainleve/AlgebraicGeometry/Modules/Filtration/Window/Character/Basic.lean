@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Window.Functor
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
 
 /-! # Scalar automorphisms and the character on a rank-one window -/

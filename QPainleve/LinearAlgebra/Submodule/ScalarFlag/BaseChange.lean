@@ -27,13 +27,22 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
     {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ} {Q P : Submodule R M}
     (S : Type*) [CommRing S] [Algebra R S]
 
-/-- A scalar step extends over any algebra for which the upper submodule stays embedded. -/
+open scoped TensorProduct
+
+/-- Extending a scalar step requires injectivity on its upper submodule only in
+nonzero rank. A rank-zero step remains stationary over every algebra. -/
 theorem IsScalarStep.baseChange {a : R} {r : ℕ} (f : IsScalarStep T a r Q P)
-    (hp : Function.Injective (P.subtype.lTensor S)) :
+    (hp : r ≠ 0 → Function.Injective (P.subtype.lTensor S)) :
     IsScalarStep (T.baseChange S) (algebraMap R S a) r (Q.baseChange S) (P.baseChange S) := by
   have := f.finite
   have := f.projective
-  let e := baseChangeSubquotientEquiv hp (Or.inl f.le)
+  let e : S ⊗[R] P.Subquotient Q ≃ₗ[S] (P.baseChange S).Subquotient (Q.baseChange S) := by
+    by_cases hr : r = 0
+    · have h := eq_of_rankAtStalk_subquotient_eq_zero f.le (funext fun x ↦ (f.rank x).trans hr)
+      have := Subquotient.subsingleton_iff.mpr h.le
+      have := Subquotient.subsingleton_iff.mpr (baseChange_mono S h.le)
+      exact LinearEquiv.ofSubsingleton _ _
+    exact baseChangeSubquotientEquiv (hp hr) (Or.inl f.le)
   refine ⟨baseChange_mono S f.le, Module.Finite.equiv e, Module.Projective.of_equiv e, ?_,
     fun _ hx ↦ baseChange_apply_sub_smul_mem S a f.scalar hx⟩
   intro p
@@ -48,14 +57,15 @@ theorem injective_lTensor_subtype {F : Fin (n + 1) → Submodule R M} (H : IsSca
     (j : Fin (n + 1)) : Function.Injective ((F j).subtype.lTensor A) :=
   injective_lTensor_subtype_of_isPure_inclusion (H.isPure_inclusion j) hp
 
-/-- Extend an entire scalar flag by taking the images of the stages. -/
+/-- Extend a scalar flag by taking the images of its stages. Injectivity on
+the upper endpoint is needed only if some step has nonzero rank. -/
 theorem baseChange {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q P F)
-    (hp : Function.Injective (P.subtype.lTensor S)) :
+    (hp : (∃ i, d i ≠ 0) → Function.Injective (P.subtype.lTensor S)) :
     IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i)) d
       (Q.baseChange S) (P.baseChange S) (fun j ↦ (F j).baseChange S) := by
   refine isScalarFlag_iff_forall_step.mpr ⟨congrArg _ H.first, congrArg _ H.last, fun i ↦ ?_⟩
   exact ((isScalarFlag_iff_forall_step.mp H).2.2 i).baseChange S
-    (H.injective_lTensor_subtype hp i.succ)
+    (fun hd ↦ H.injective_lTensor_subtype (hp ⟨i, hd⟩) i.succ)
 
 open Subquotient
 
@@ -74,7 +84,7 @@ theorem baseChange_subquotient (h : Q ≤ P) (hp : P ≤ P.comap T) (hq : Q ≤ 
         (baseChangeSubquotientEquiv hP (Or.inl h)).toLinearMap) := by
   apply (isScalarFlag_intermediate_iff (baseChange_mono S h) _ _ _ _ _ _).mp
   simp only [← baseChange_intermediate]
-  exact ((isScalarFlag_intermediate_iff h T hp hq c d A).mpr H).baseChange S hP
+  exact ((isScalarFlag_intermediate_iff h T hp hq c d A).mpr H).baseChange S (fun _ ↦ hP)
 
 end IsScalarFlag
 

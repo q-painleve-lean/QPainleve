@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Stalk
-import QPainleve.Algebra.Module.Submodule.Directed
+import QPainleve.Algebra.Module.Submodule.Directed.Basic
 
 /-! # Exhaustion by simultaneous intersections of sheaves -/
 

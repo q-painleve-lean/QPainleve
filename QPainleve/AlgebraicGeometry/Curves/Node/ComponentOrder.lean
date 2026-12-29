@@ -10,7 +10,6 @@ public import QPainleve.AlgebraicGeometry.Curves.Node.Order
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import QPainleve.AlgebraicGeometry.IdealSheaf.Stalk
 import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
