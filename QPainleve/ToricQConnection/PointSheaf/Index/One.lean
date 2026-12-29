@@ -52,8 +52,7 @@ local notation "Steps" X:arg p:arg =>
 local notation "Loops" X:arg w:arg =>
   fun g : w ⟶ w ↦ ModuleCat.Hom.hom (CategoryTheory.Functor.map X g)
 
-variable (hq : ∀ i, Function.Injective (Y.obj.map (p i)).hom)
-    (hp : ∀ i (f : j i ⟶ w), ∃ g : w ⟶ w, Y.obj.map f = Y.obj.map (p i) ≫ Y.obj.map g)
+variable (hp : ∀ i (f : j i ⟶ w), ∃ g : w ⟶ w, Y.obj.map f = Y.obj.map (p i) ≫ Y.obj.map g)
 
 variable [X.IsProjectiveOver k]
     [PreservesFiniteLimits (P.ι ⋙ (evaluation J (ModuleCat k)).obj w)]
@@ -61,7 +60,7 @@ variable [X.IsProjectiveOver k]
     (hX : topologicalKrullDim X = 2) (hH : H.IsNef k (X ↘ Spec (.of k)))
     (h : Y.HasVertexIntersections w) (hI : v.IsIntermediate (D.tStructure t) 0)
 
-include hq hp hX hH h hI in
+include hp hX hH h hI in
 /-- For an index-one diagram with vertex injections, the graph-line
 condition is equivalent to vanishing of the torsion class and stability
 against all loop-invariant subspaces. No independent bounds on the gluing
@@ -86,6 +85,10 @@ theorem derivedGraphLineProperty_iff_torsionClass_eq_zero_and_isIndexStable
       (hI.bounded_obj_obj (E.functor.obj A))
   have hpw (A : P.FullSubcategory) : 0 < r (K A) ↔ ¬IsZero (A.obj.obj w) := by
     rw [← (hw A).2, lt_iff_le_and_ne, and_iff_right (hw A).1, ne_comm]
+  have hq (i : ι) : Function.Injective (Y.obj.map (p i)).hom := by
+    obtain ⟨f, hf⟩ := hi (j i)
+    obtain ⟨g, hg⟩ := hp i f
+    exact (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac hg.symm)
   have he : χ (K Y) = 1 :=
     (Y.obj.derivedLengthEulerChar_eq_diagonalIndex_top p hq (hcoh Y)
       (hG (𝟙 Y) inferInstance)).trans hind
