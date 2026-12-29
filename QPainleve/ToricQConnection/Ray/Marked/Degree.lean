@@ -34,15 +34,36 @@ theorem mapDomain_eq_mapDomain_multiplicity [TendstoCofinite ρ] :
   rw [mapDomain_eq_mapDomain_sum_of_sigmaEmbedding s ρ σ hs v hzero]
   simp only [hv, multiplicity_def]
 
-variable [TendstoCofinite ρ]
-    (hf : ∀ r, (A r).FiniteEdges)
+-- Choosing the first edge embeds each nonempty ray into its label's finite fiber.
+private theorem mapDomain_eq_on_nonempty_rays :
+    ∃ _ : TendstoCofinite (fun r : {r // 0 < (A r).length} ↦ ρ r),
+      mapDomain s v = mapDomain (fun r : {r // 0 < (A r).length} ↦ ρ r)
+        (fun r ↦ (A r).multiplicity) := by
+  let I := {r // 0 < (A r).length}
+  let first : I ↪ (Σ r, Fin (A r).length) :=
+    ⟨fun r ↦ ⟨r, ⟨0, r.property⟩⟩, fun _ _ h ↦ Subtype.ext (congrArg Sigma.fst h)⟩
+  have ht : TendstoCofinite (fun r : I ↦ ρ r) := by
+    rw [show (fun r : I ↦ ρ r) = s ∘ (first.trans σ) from
+      funext fun r ↦ (hs r ⟨0, r.property⟩).symm]
+    infer_instance
+  let e : (Σ r : I, Fin (A r).length) ↪ (Σ r, Fin (A r).length) :=
+    (Function.Embedding.subtype _).sigmaMap (fun _ ↦ Function.Embedding.refl _)
+  refine ⟨ht, mapDomain_eq_mapDomain_multiplicity (fun r : I ↦ A r) (e.trans σ)
+    s (fun r ↦ ρ r) (fun r ↦ hs r) v ?_ (fun r ↦ hv r)⟩
+  intro a ha
+  apply hzero
+  rintro ⟨⟨r, j⟩, rfl⟩
+  exact ha ⟨⟨⟨r, Nat.zero_lt_of_lt j.isLt⟩, j⟩, rfl⟩
+
+variable (hf : ∀ r, (A r).FiniteEdges)
 
 include hf
 
 /-- Individual signed edge degrees may cancel, but the totals are nonnegative. -/
 theorem mapDomain_nonneg_of_edge_index [∀ r, Module.Finite K (ker (A r).toTorus)] :
     0 ≤ mapDomain s v := by
-  rw [mapDomain_eq_mapDomain_multiplicity A σ s ρ hs v hzero hv]
+  obtain ⟨ht, he⟩ := mapDomain_eq_on_nonempty_rays A σ s ρ hs v hzero hv
+  rw [he]
   intro b
   rw [mapDomain_apply]
   exact Finset.sum_nonneg fun r _ ↦
@@ -52,11 +73,18 @@ theorem mapDomain_nonneg_of_edge_index [∀ r, Module.Finite K (ker (A r).toToru
 theorem mapDomain_eq_zero_iff_finite_of_edge_index
     [Module.Finite K (ker (gluingDifference (fun r ↦ (A r).toTorus)))] :
     mapDomain s v = 0 ↔ Module.Finite K W := by
-  rw [mapDomain_eq_mapDomain_multiplicity A σ s ρ hs v hzero hv,
+  obtain ⟨ht, he⟩ := mapDomain_eq_on_nonempty_rays A σ s ρ hs v hzero hv
+  rw [he,
     ← forall_multiplicity_eq_zero_iff_finite A hf]
-  rw [mapDomain_eq_zero_iff_of_nonneg ρ (fun r ↦
+  rw [mapDomain_eq_zero_iff_of_nonneg (fun r : {r // 0 < (A r).length} ↦ ρ r) (fun r ↦
     (multiplicity_nonneg_and_eq_zero_iff A r (hf r)).1)]
-  exact funext_iff
+  constructor
+  · intro h r
+    by_cases hr : 0 < (A r).length
+    · exact congrFun h ⟨r, hr⟩
+    · have : IsEmpty (Fin (A r).length) := ⟨fun j ↦ hr (Nat.zero_lt_of_lt j.isLt)⟩
+      rw [multiplicity_def, Finset.sum_of_isEmpty]
+  · exact fun h ↦ funext fun r ↦ h r
 
 end
 
