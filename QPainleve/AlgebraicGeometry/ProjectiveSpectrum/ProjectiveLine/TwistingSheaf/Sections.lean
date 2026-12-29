@@ -26,6 +26,7 @@ variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 local notation "𝒜(" T ")" => TauCeti.SymmetricAlgebra.homogeneousSubmodule T (Fin 2 → T)
 
 /-- Scalar extension acts by applying the coefficient map to a homogeneous section. -/
+@[simp↓] -- Apply before Opens.map_top changes the pullback section’s type.
 theorem pullbackBaseChangeProjectionTwistingSheafIso_hom_app_toTwistingSheaf
     (n : ℕ) (r : 𝒜(R) n) :
     (pullbackBaseChangeProjectionTwistingSheafIso R A n).hom.app ⊤

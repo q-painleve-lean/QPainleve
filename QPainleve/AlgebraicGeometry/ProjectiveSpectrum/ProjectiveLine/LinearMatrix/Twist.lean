@@ -25,6 +25,7 @@ namespace TauCeti.AlgebraicGeometry.projectiveLine
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 
 /-- The pullback of a linear section has the two scalar-extended coefficients. -/
+@[simp↓] -- Apply before Opens.map_top changes the pullback section’s type.
 theorem pullbackTwistingLineBundleOneIso_hom_app_linearSectionEquiv (v : Fin 2 → R) :
     (pullbackTwistingLineBundleOneIso R A).hom.app ⊤
         ((baseChangeProjection R A).pullbackSections (twistingLineBundleOne R).obj ⊤

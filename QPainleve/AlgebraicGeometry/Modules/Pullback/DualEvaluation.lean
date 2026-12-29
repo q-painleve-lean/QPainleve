@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.InternalHom.Evaluation
-public import TauCeti.AlgebraicGeometry.Modules.Dual
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.InternalHom.Coherence
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Sections
 
 /-! # Evaluation of a linear functional after pullback -/
@@ -22,8 +21,6 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y : Scheme.{u}} (p : Y ⟶ X) (M : X.Modules) [M.IsLocallyFree] [M.IsFiniteType]
 
-open Functor.OplaxMonoidal
-
 /-- Under the comparison with the dual of the pulled back bundle, a
 section gives the pullback of its original functional. -/
 @[reassoc]
@@ -31,17 +28,8 @@ theorem pullbackInternalDualComparison_comp_dualHomUnitEquiv_symm (s : 𝟙_ X.M
     p.pullbackInternalDualComparison M ≫ ((pullback p).obj M).dualHomUnitEquiv.symm
         ((pullbackObjUnitIso p).inv ≫ (pullback p).map s) =
       (pullback p).map (M.dualHomUnitEquiv.symm s) ≫ (pullbackObjUnitIso p).hom := by
-  let D := (ihom M).obj (𝟙_ X.Modules)
-  have hu : (λ_ ((pullback p).obj D)).inv ≫ (pullbackObjUnitIso p).inv ▷ _ =
-      (pullback p).map (λ_ D).inv ≫ δ (pullback p) _ _ := by
-    rw [Functor.OplaxMonoidal.left_unitality (pullback p) D, pullback_η]
-    simp only [Category.assoc, ← MonoidalCategory.comp_whiskerRight, Iso.hom_inv_id,
-      MonoidalCategory.id_whiskerRight, Category.comp_id]
-  rw [dualHomUnitEquiv_symm_apply, dualHomUnitEquiv_symm_apply,
-    leftUnitor_inv_naturality_assoc, whisker_exchange_assoc, comp_whiskerRight,
-    Category.assoc, reassoc_of% hu]
-  simp only [D, Functor.map_comp, Category.assoc, δ_natural_left_assoc,
-    ← id_tensorHom, pullbackInternalDualComparison_evaluation]
+  simpa only [dualHomUnitEquiv_symm_apply, Scheme.Hom.pullbackInternalDualComparison_def,
+    Category.assoc] using (p.pullback_map_evaluation_comp_pullbackObjUnitIso_hom M s).symm
 
 /-- Evaluation commutes with pulling back a section and identifying
 the pulled back bundle with a prescribed one. -/

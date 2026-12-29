@@ -120,4 +120,43 @@ theorem _root_.CategoryTheory.ShortComplex.ShortExact.exists_shortExact_linearMa
   refine ⟨B, by rw [hB]; simp, ShortComplex.shortExact_of_iso ?_ hS⟩
   exact ShortComplex.isoMk a b (Iso.refl _) (by simp [hB]) (by simp)
 
+variable (R) (B : Matrix J I (Fin 2 → R)) {M : (projectiveLine R).Modules}
+
+/-- The matrix, with rows indexing generators and columns indexing
+relations, presents the sheaf by a short exact sequence. -/
+def HasLinearPresentation (M : (projectiveLine R).Modules) (B : Matrix J I (Fin 2 → R)) : Prop :=
+  ∃ (g : (⨁ fun _ : J ↦ 𝒪) ⟶ M) (w : linearMatrixEquiv R I J B ≫ g = 0),
+    (ShortComplex.mk _ _ w).ShortExact
+
+/-- Unpack a linear presentation into its quotient map and exactness. -/
+theorem hasLinearPresentation_iff :
+    HasLinearPresentation R M B ↔
+      ∃ (g : (⨁ fun _ : J ↦ 𝒪) ⟶ M) (w : linearMatrixEquiv R I J B ≫ g = 0),
+        (ShortComplex.mk _ _ w).ShortExact := Iff.rfl
+
+variable {R B}
+
+/-- Change the target of an exact presentation by an isomorphism. -/
+theorem HasLinearPresentation.of_iso (h : HasLinearPresentation R M B)
+    {N : (projectiveLine R).Modules}
+    (i : M ≅ N) : HasLinearPresentation R N B := by
+  obtain ⟨g, w, hs⟩ := h
+  refine ⟨g ≫ i.hom, by rw [← Category.assoc, w, Limits.zero_comp],
+    ShortComplex.shortExact_of_iso ?_ hs⟩
+  exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) i (by simp) (by simp)
+
+/-- The presented sheaf is determined up to isomorphism by the matrix.
+The monomorphism condition records exactness at the relations. -/
+theorem hasLinearPresentation_iff_mono_and_nonempty_iso_cokernel :
+    HasLinearPresentation R M B ↔ Mono (linearMatrixEquiv R I J B) ∧
+      Nonempty (M ≅ Limits.cokernel (linearMatrixEquiv R I J B)) := by
+  constructor
+  · rintro ⟨g, w, hs⟩
+    exact ⟨hs.mono_f, ⟨hs.gIsCokernel.coconePointUniqueUpToIso
+      (Limits.colimit.isColimit _)⟩⟩
+  rintro ⟨hm, ⟨i⟩⟩
+  refine HasLinearPresentation.of_iso ?_ i.symm
+  exact ⟨Limits.cokernel.π _, Limits.cokernel.condition _,
+    TauCeti.cokernelSequence_shortExact (linearMatrixEquiv R I J B)⟩
+
 end TauCeti.AlgebraicGeometry.projectiveLine

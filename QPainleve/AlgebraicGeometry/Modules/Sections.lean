@@ -19,9 +19,9 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 /-- Transporting a linear parametrization of sections back along an equality
 of sheaves is undone by the induced map on sections. -/
-theorem eqToHom_app_apply (R : Type u) [CommRing R] {X : Scheme.{u}}
+theorem eqToHom_app_apply (R : Type*) [Semiring R] {X : Scheme.{u}}
     (U : X.Opens) [∀ M : X.Modules, Module R Γ(M, U)] {M N : X.Modules} (e : M = N)
-    {V : Type*} [AddCommGroup V] [Module R V]
+    {V : Type*} [AddCommMonoid V] [Module R V]
     (φ : V ≃ₗ[R] Γ(N, U)) (v : V) :
     (eqToHom e).app U ((e.symm ▸ φ : V ≃ₗ[R] Γ(M, U)) v) = φ v := by
   subst M

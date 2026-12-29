@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearMatrix.Exact
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.LinearMatrix
 public import TauCeti.AlgebraicGeometry.VectorBundle.ShortExact
 import QPainleve.AlgebraicGeometry.VectorBundle.Product
 

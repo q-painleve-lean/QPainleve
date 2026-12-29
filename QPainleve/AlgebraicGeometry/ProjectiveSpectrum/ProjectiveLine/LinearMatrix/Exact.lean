@@ -59,42 +59,7 @@ theorem exists_iso_map_linearMatrixEquiv
       Limits.comp_zero]
   exact ⟨g', w', ⟨ShortComplex.isoMk a b e h.symm he⟩, he⟩
 
-/-- The matrix, with rows indexing generators and columns indexing
-relations, presents the sheaf by a short exact sequence. -/
-def HasLinearPresentation (M : (projectiveLine R).Modules) (B : Matrix J I (Fin 2 → R)) : Prop :=
-  ∃ (g : (⨁ fun _ : J ↦ 𝒪(R)) ⟶ M) (w : linearMatrixEquiv R I J B ≫ g = 0),
-    (ShortComplex.mk _ _ w).ShortExact
-
-/-- Unpack a linear presentation into its quotient map and exactness. -/
-theorem hasLinearPresentation_iff :
-    HasLinearPresentation R M B ↔
-      ∃ (g : (⨁ fun _ : J ↦ 𝒪(R)) ⟶ M) (w : linearMatrixEquiv R I J B ≫ g = 0),
-        (ShortComplex.mk _ _ w).ShortExact := Iff.rfl
-
 variable {R A B}
-
-/-- Change the target of an exact presentation by an isomorphism. -/
-theorem HasLinearPresentation.of_iso (h : HasLinearPresentation R M B)
-    {N : (projectiveLine R).Modules}
-    (i : M ≅ N) : HasLinearPresentation R N B := by
-  obtain ⟨g, w, hs⟩ := h
-  refine ⟨g ≫ i.hom, by rw [← Category.assoc, w, Limits.zero_comp],
-    ShortComplex.shortExact_of_iso ?_ hs⟩
-  exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) i (by simp) (by simp)
-
-/-- The presented sheaf is determined up to isomorphism by the matrix.
-The monomorphism condition records exactness at the relations. -/
-theorem hasLinearPresentation_iff_mono_and_nonempty_iso_cokernel :
-    HasLinearPresentation R M B ↔ Mono (linearMatrixEquiv R I J B) ∧
-      Nonempty (M ≅ Limits.cokernel (linearMatrixEquiv R I J B)) := by
-  constructor
-  · rintro ⟨g, w, hs⟩
-    exact ⟨hs.mono_f, ⟨hs.gIsCokernel.coconePointUniqueUpToIso
-      (Limits.colimit.isColimit _)⟩⟩
-  rintro ⟨hm, ⟨i⟩⟩
-  refine HasLinearPresentation.of_iso ?_ i.symm
-  exact ⟨Limits.cokernel.π _, Limits.cokernel.condition _,
-    TauCeti.cokernelSequence_shortExact (linearMatrixEquiv R I J B)⟩
 
 /-- A sheaf with a linear presentation is finitely presented, even
 without any Noetherian hypothesis on the base. -/
@@ -112,8 +77,9 @@ theorem HasLinearPresentation.baseChange (h : HasLinearPresentation R M B)
     HasLinearPresentation A ((pullback (baseChangeProjection R A)).obj M)
       (B.map fun v i ↦ algebraMap R A (v i)) := by
   have := h.isFinitePresentation
-  obtain ⟨g, w, hs⟩ := h
+  obtain ⟨g, w, hs⟩ := (hasLinearPresentation_iff R B).mp h
   obtain ⟨g', w', ⟨i⟩, -⟩ := exists_iso_map_linearMatrixEquiv R A B g w (Iso.refl _)
+  apply (hasLinearPresentation_iff A _).mpr
   exact ⟨g', w', ShortComplex.shortExact_of_iso i
     (shortExact_map_pullback_of_isPullback_of_isFlatOver_X₃
       (isPullback_baseChangeProjection R A) hs hM)⟩
