@@ -29,11 +29,18 @@ def derivedGraphLineLocus : S.Opens :=
   ⨆ U : S.Opens, ⨆ (_ : letI := HasDerivedCategory.standard (f ⁻¹ᵁ U).toScheme.Modules
       (f ∣_ U).graphLineProperty.singleCore n ((f ⁻¹ᵁ U).ι.derivedRestrict.core.obj K)), U
 
+/-- The locus is the supremum of all admissible open charts. -/
+theorem derivedGraphLineLocus_def :
+    f.derivedGraphLineLocus n K =
+      ⨆ U : S.Opens, ⨆ (_ : letI := HasDerivedCategory.standard (f ⁻¹ᵁ U).toScheme.Modules
+          (f ∣_ U).graphLineProperty.singleCore n ((f ⁻¹ᵁ U).ι.derivedRestrict.core.obj K)), U := by
+  rfl
+
 theorem mem_derivedGraphLineLocus_iff {s : S} :
     s ∈ f.derivedGraphLineLocus n K ↔ ∃ U : S.Opens, s ∈ U ∧
       letI := HasDerivedCategory.standard (f ⁻¹ᵁ U).toScheme.Modules
       (f ∣_ U).graphLineProperty.singleCore n ((f ⁻¹ᵁ U).ι.derivedRestrict.core.obj K) := by
-  simp only [derivedGraphLineLocus, TopologicalSpace.Opens.mem_iSup]
+  simp only [derivedGraphLineLocus_def, TopologicalSpace.Opens.mem_iSup]
   exact exists_congr fun _ ↦ by simp [and_comm]
 
 variable {T Y : Scheme.{u}} [HasDerivedCategory.{w'} Y.Modules]

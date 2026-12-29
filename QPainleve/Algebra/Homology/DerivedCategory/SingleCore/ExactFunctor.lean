@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Homology.DerivedCategory.SingleCore.Basic
 public import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
+import Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
 
 /-! # Exact functors and descent for objects concentrated in a single degree -/
 
@@ -67,10 +68,6 @@ theorem singleCore_iff_of_jointlyFaithful (hF : JointlyFaithful F)
       ∀ i, Q i ((F i).core.obj ((homologyFunctor C n).core.obj K))) :
     P.singleCore n K ↔ ∀ i, (Q i).singleCore n ((F i).mapDerivedCategory.core.obj K) := by
   simp only [singleCore_mapDerivedCategory_iff, P.singleCore_iff, hP, forall_and]
-  refine and_congr_left' ⟨fun h i j hj ↦ (F i).map_isZero (h j hj), fun h j hj ↦ ?_⟩
-  rw [IsZero.iff_id_eq_zero]
-  exact hF.map_injective fun i ↦ by
-    rw [Functor.map_id, Functor.map_zero]
-    exact (h i j hj).eq_of_src _ _
+  simp only [hF.jointlyReflectsIsomorphisms.isZero_iff, forall_comm (α := I)]
 
 end CategoryTheory.ObjectProperty

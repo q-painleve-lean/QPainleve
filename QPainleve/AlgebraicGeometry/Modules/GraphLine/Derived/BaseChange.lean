@@ -30,21 +30,33 @@ by the inverse cohomology comparison. -/
 def derivedGraphLineInverseIso :
     (f.derivedGraphLineEquiv n).inverse ⋙ H.sectionLinePullback ≅
       H.derivedGraphLinePullback n ⋙ (q.derivedGraphLineEquiv n).inverse :=
-  Functor.isoWhiskerLeft (f.graphLineProperty.singleCoreEquiv n).functor H.graphLineInverseIso ≪≫
-    Functor.isoWhiskerRight (H.derivedGraphLinePullbackHomologyIso n).symm q.graphLineEquiv.inverse
+  eqToIso (congrArg (· ⋙ H.sectionLinePullback) (f.derivedGraphLineEquiv_inverse n)) ≪≫
+    Functor.isoWhiskerLeft (f.graphLineProperty.singleCoreEquiv n).functor H.graphLineInverseIso ≪≫
+    Functor.isoWhiskerRight (H.derivedGraphLinePullbackHomologyIso n).symm
+      q.graphLineEquiv.inverse ≪≫
+    eqToIso (congrArg (H.derivedGraphLinePullback n ⋙ ·) (q.derivedGraphLineEquiv_inverse n).symm)
 
 variable (K : (f.graphLineProperty.singleCore n).FullSubcategory)
 
 @[simp] theorem derivedGraphLineInverseIso_hom_app :
     (H.derivedGraphLineInverseIso n).hom.app K =
+      eqToHom (by rw [Scheme.Hom.derivedGraphLineEquiv_inverse]; rfl) ≫
       H.graphLineInverseIso.hom.app ((f.graphLineProperty.singleCoreEquiv n).functor.obj K) ≫
-        q.graphLineEquiv.inverse.map
-          ((H.derivedGraphLinePullbackHomologyIso n).inv.app K) := by rfl
+      q.graphLineEquiv.inverse.map
+          ((H.derivedGraphLinePullbackHomologyIso n).inv.app K) ≫
+      eqToHom (by rw [Scheme.Hom.derivedGraphLineEquiv_inverse]; rfl) := by
+  simp only [derivedGraphLineInverseIso, Iso.trans_hom, NatTrans.comp_app,
+    eqToIso.hom, CategoryTheory.eqToHom_app]
+  rfl
 
 @[simp] theorem derivedGraphLineInverseIso_inv_app :
     (H.derivedGraphLineInverseIso n).inv.app K =
+      eqToHom (by rw [Scheme.Hom.derivedGraphLineEquiv_inverse]; rfl) ≫
       q.graphLineEquiv.inverse.map ((H.derivedGraphLinePullbackHomologyIso n).hom.app K) ≫
-        H.graphLineInverseIso.inv.app ((f.graphLineProperty.singleCoreEquiv n).functor.obj K) := by
+      H.graphLineInverseIso.inv.app ((f.graphLineProperty.singleCoreEquiv n).functor.obj K) ≫
+      eqToHom (by rw [Scheme.Hom.derivedGraphLineEquiv_inverse]; rfl) := by
+  simp only [derivedGraphLineInverseIso, Iso.trans_inv, NatTrans.comp_app,
+    eqToIso.inv, CategoryTheory.eqToHom_app, Category.assoc]
   rfl
 
 /-- Equality of sections, including on nonreduced bases. -/

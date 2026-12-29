@@ -24,7 +24,6 @@ variable [P.IsClosedUnderIsomorphisms]
 
 /-- Cohomology in the specified degree recovers the original groupoid.
 The inverse puts an object in that degree and both functors act on isomorphisms. -/
-@[expose, simps!]
 def singleCoreEquiv : (P.singleCore n).FullSubcategory ≌ P.FullSubcategory := by
   let F := P.lift ((P.singleCore n).ι ⋙ (homologyFunctor C n).core)
     (fun K ↦ ((P.singleCore_iff n K.obj).mp K.property).2)
@@ -37,19 +36,50 @@ def singleCoreEquiv : (P.singleCore n).FullSubcategory ≌ P.FullSubcategory := 
   refine Equivalence.mk' F G
     (NatIso.ofComponents (fun K ↦ (P.singleCore n).isoMk
       (Core.isoMk (isoSingleFunctorHomology K.obj.of n))) ?_)
-    (NatIso.ofComponents (fun M ↦ P.isoMk
-      (Core.isoMk ((singleFunctorCompHomologyFunctorIso C n).app M.obj.of))) ?_) ?_
+    ((P.fullyFaithfulι.whiskeringRight _).preimageIso
+      (Functor.isoWhiskerLeft P.ι (singleFunctorCompHomologyFunctorIso C n).core)) ?_
   · intro K L f
     apply (P.singleCore n).hom_ext
     apply Core.hom_ext
     exact isoSingleFunctorHomology_hom_naturality (q := n) f.hom.iso.hom
-  · intro M N f
-    apply P.hom_ext
-    apply Core.hom_ext
-    exact (singleFunctorCompHomologyFunctorIso C n).hom.naturality f.hom.iso.hom
   · intro K
     apply P.hom_ext
     apply Core.hom_ext
     exact homologyFunctor_map_isoSingleFunctorHomology_hom K.obj.of n
+
+/-- Forgetting the property after reconstruction gives cohomology. -/
+theorem singleCoreEquiv_functor_comp_ι :
+    (P.singleCoreEquiv n).functor ⋙ P.ι =
+      (P.singleCore n).ι ⋙ (homologyFunctor C n).core := by rfl
+
+/-- Forgetting the property after the inverse gives the single complex. -/
+theorem singleCoreEquiv_inverse_comp_ι :
+    (P.singleCoreEquiv n).inverse ⋙ (P.singleCore n).ι =
+      P.ι ⋙ (singleFunctor C n).core := by rfl
+
+@[simp] theorem singleCoreEquiv_functor_obj_obj (K : (P.singleCore n).FullSubcategory) :
+    ((P.singleCoreEquiv n).functor.obj K).obj =
+      (homologyFunctor C n).core.obj K.obj := by rfl
+
+@[simp] theorem singleCoreEquiv_functor_map_hom
+    {K L : (P.singleCore n).FullSubcategory} (a : K ⟶ L) :
+    ((P.singleCoreEquiv n).functor.map a).hom =
+      eqToHom (P.singleCoreEquiv_functor_obj_obj n K) ≫
+        (homologyFunctor C n).core.map a.hom ≫
+        eqToHom (P.singleCoreEquiv_functor_obj_obj n L).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
+
+@[simp] theorem singleCoreEquiv_inverse_obj_obj (M : P.FullSubcategory) :
+    ((P.singleCoreEquiv n).inverse.obj M).obj =
+      (singleFunctor C n).core.obj M.obj := by rfl
+
+@[simp] theorem singleCoreEquiv_inverse_map_hom {M N : P.FullSubcategory} (a : M ⟶ N) :
+    ((P.singleCoreEquiv n).inverse.map a).hom =
+      eqToHom (P.singleCoreEquiv_inverse_obj_obj n M) ≫
+        (singleFunctor C n).core.map a.hom ≫
+        eqToHom (P.singleCoreEquiv_inverse_obj_obj n N).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
 
 end CategoryTheory.ObjectProperty
