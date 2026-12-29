@@ -152,7 +152,10 @@ extension of global sections in the supporting degree. -/
 noncomputable def diagonalKernelEquiv :
     S ⊗[R] (H).obj Γ ≃ₗ[S] ker (Dₛ) :=
   let h := isPure_projection_and_exact_quotientDiagonal_of_comparison hT hl hr hΓ hρ
-  h.2.1.piMkQKerBaseChangeEquiv S h.2.2.1 (h.1.lTensor_injective S)
+  have : Module.Flat R ((∀ i, (H).obj W ⧸ P i) ⧸ LinearMap.range (D)) := by
+    rw [range_eq_top.mpr h.2.2.1]
+    infer_instance
+  h.2.1.piMkQKerBaseChangeEquiv S (h.1.lTensor_injective S)
 
 @[simp] theorem coe_diagonalKernelEquiv_apply (x : S ⊗[R] (H).obj Γ) :
     (diagonalKernelEquiv hT hl hr hΓ hρ S x).val = (v₀).baseChange S x := by

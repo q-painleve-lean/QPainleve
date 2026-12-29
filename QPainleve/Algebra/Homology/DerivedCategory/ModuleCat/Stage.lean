@@ -48,14 +48,6 @@ variable (n : ℕ) {Z : DerivedCategory (ModuleCat.{v} R)}
 
 local notation "P" m:arg => LinearMap.range (LinearMap.baseChange S (p m))
 
-include ht h₀ hL in
-/-- The layer map is onto in the supporting degree. -/
-theorem _root_.DerivedCategory.flatInDegree.surjective_layer :
-    Function.Surjective ((H).map g).hom := by
-  have hz := flatInDegree.isZero_homology_stage_of_succ ht h₀ n
-  exact (ModuleCat.epi_iff_surjective _).mp
-      ((HomologySequence.epi_homologyMap_mor₂_iff _ hL d (d + 1)).mpr (hz.eq_of_tgt _ _))
-
 /-- The layer and the successive quotient inside the common module
 agree after every base change. Thus a rank condition on the layer
 can be read directly on the flag. -/
@@ -65,7 +57,8 @@ def stageLayerEquiv :
   have he : Q.map (D.map (homOfLE (Nat.le_succ n))) ≫
       (Q.map (c.ι.app (n + 1)) ≫ e.hom) = Q.map (c.ι.app n) ≫ e.hom :=
     ((Q.mapCocone c).extend e.hom).w (homOfLE (Nat.le_succ n))
-  exact QPainleve.layerEquiv hL (flatInDegree.surjective_layer ht h₀ n hL) he S
+  have hz := flatInDegree.isZero_homology_stage_of_succ ht h₀ n
+  exact QPainleve.layerEquiv hL (QPainleve.surjective_layer hL hz) he S
     (show Function.Injective ((p (n + 1)).baseChange S) from
       hp.lTensor_injective S)
 

@@ -31,32 +31,32 @@ include he in
 theorem pi_mkQ_baseChange_of_flat_cokernel
     [Module.Flat R ((∀ i, W ⧸ P i) ⧸ LinearMap.range (D))] :
     Exact (f.baseChange S) (Dₛ) := by
-  rw [← Submodule.piQuotientBaseChange_comp S P, LinearEquiv.postcomp_exact_iff_exact,
-    LinearMap.exact_iff, ker_baseChange_of_flat_quotient_range, he.linearMap_ker_eq,
-    range_baseChange]
+  rw [LinearMap.exact_iff, range_baseChange, ← he.linearMap_ker_eq]
+  simpa only [ker_pi, Submodule.ker_mkQ] using
+    (Submodule.baseChange_iInf_of_flat_cokernel_pi_mkQ S P).symm
 
 include he hs in
 /-- A surjective diagonal has zero cokernel, so the presentation stays exact. -/
 theorem pi_mkQ_baseChange : Exact (f.baseChange S) (Dₛ) := by
-  have : Module.Flat R ((∀ i, W ⧸ P i) ⧸ LinearMap.range (D)) := by
-    rw [range_eq_top.mpr hs]
-    infer_instance
-  exact he.pi_mkQ_baseChange_of_flat_cokernel S
+  rw [LinearMap.exact_iff, range_baseChange, ← he.linearMap_ker_eq]
+  simpa only [ker_pi, Submodule.ker_mkQ] using
+    (Submodule.baseChange_iInf_of_surjective_pi_mkQ S P hs).symm
 
-variable (hi : Injective (f.baseChange S))
+variable [Module.Flat R ((∀ i, W ⧸ P i) ⧸ LinearMap.range (LinearMap.pi fun i ↦ (P i).mkQ))]
+    (hi : Injective (f.baseChange S))
 
 /-- If the presentation map stays injective over `S`, it identifies the recomputed kernel. -/
 def piMkQKerBaseChangeEquiv :
     S ⊗[R] V ≃ₗ[S] ker (Dₛ) :=
-  (he.pi_mkQ_baseChange S hs).linearEquivOfInjective hi
+  (he.pi_mkQ_baseChange_of_flat_cokernel S).linearEquivOfInjective hi
 
 @[simp] theorem coe_piMkQKerBaseChangeEquiv (x : S ⊗[R] V) :
-    (he.piMkQKerBaseChangeEquiv S hs hi x).val = (f.baseChange S) x := by
+    (he.piMkQKerBaseChangeEquiv S hi x).val = (f.baseChange S) x := by
   unfold piMkQKerBaseChangeEquiv
   simp
 
 @[simp] theorem baseChange_piMkQKerBaseChangeEquiv_symm (x : ker (Dₛ)) :
-    f.baseChange S ((he.piMkQKerBaseChangeEquiv S hs hi).symm x) = x.val := by
+    f.baseChange S ((he.piMkQKerBaseChangeEquiv S hi).symm x) = x.val := by
   unfold piMkQKerBaseChangeEquiv
   simp
 
