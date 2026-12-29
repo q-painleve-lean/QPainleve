@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Descent.Overlap
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Diagram.Underlying
 
 /-! # Transition maps of the underlying quasi-coherent descent datum -/
@@ -30,25 +31,6 @@ variable (D : P.fullsubcategory.DescentData f)
     (hq : ∀ i, (D.obj i).obj.W.X.IsQuasicoherent)
 
 open CategoryTheory.Mod (Labelled)
-
-/-- Lift both projections of a test square to the slice over the base,
-using their common composite as structure morphism. -/
-abbrev sliceOverlap {B : Scheme.{u}} {Y : Over B} {T : J → Over B}
-    (f : ∀ i, T i ⟶ Y) {X : Scheme.{u}} {i j : J}
-    {p : X ⟶ (T i).left} {q : X ⟶ (T j).left}
-    (s : CommSq p q (f i).left (f j).left) :
-    let U := Over.mk ((p ≫ (f i).left) ≫ Y.hom)
-    {t : (U ⟶ T i) × (U ⟶ T j) // t.2 ≫ f j = t.1 ≫ f i} :=
-  ⟨⟨Over.homMk p (by simp), Over.homMk q (by
-    change q ≫ (T j).hom = (p ≫ (f i).left) ≫ Y.hom
-    rw [s.w, Category.assoc, Over.w])⟩, Over.OverMorphism.ext s.w.symm⟩
-
-open CategoryTheory.Limits hiding pullback
-
-/-- The projections of a pairwise overlap of the covering family, as slice arrows. -/
-abbrev coverOverlap {B : Scheme.{u}} {Y : Over B} {T : J → Over B}
-    (f : ∀ i, T i ⟶ Y) (i j : J) :=
-  sliceOverlap f (i := i) (j := j) (IsPullback.of_hasPullback (f i).left (f j).left).toCommSq
 
 /-- On any common test scheme, the transition of the underlying datum
 is induced by an isomorphism respecting the scalar action and all steps. -/

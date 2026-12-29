@@ -32,6 +32,20 @@ abbrev MapsAgreeOnOverlaps {M N : Y.Modules}
     (pullbackCompIsoOfCommSq ⟨pullback.condition⟩).hom.app M ≫
       (pullback (pullback.snd (f i) (f j))).map (b j)
 
+/-- Change the chosen representatives of the source and target of a
+compatible family. -/
+theorem MapsAgreeOnOverlaps.changeObjects {g : ∀ i, T i ⟶ Y}
+    {M N M' N' : Y.Modules} {a : ∀ i, (pullback (g i)).obj M ⟶ (pullback (g i)).obj N}
+    (h : MapsAgreeOnOverlaps g a) (hM : M = M') (hN : N = N')
+    (b : ∀ i, (pullback (g i)).obj M' ⟶ (pullback (g i)).obj N')
+    (hb : ∀ i, a i ≫ (pullback (g i)).map (eqToHom hN) =
+      (pullback (g i)).map (eqToHom hM) ≫ b i) :
+    MapsAgreeOnOverlaps g b := by
+  subst M' N'
+  simp only [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp,
+    Category.comp_id] at hb
+  exact (funext hb : a = b) ▸ h
+
 /-- Restrictions of a single map agree on every overlap. -/
 theorem mapsAgreeOnOverlaps_map {M N : Y.Modules} (b : M ⟶ N) :
     MapsAgreeOnOverlaps f (fun j ↦ (pullback (f j)).map b) :=

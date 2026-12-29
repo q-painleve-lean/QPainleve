@@ -73,7 +73,7 @@ private theorem effective_lifts {Y : Scheme.{u}} {J : Type*} {T : J → Scheme.{
   erw [V.map_comp, eqToHom_map]
   exact congrArg (eqToHom (congrArg (fun N ↦ N.W.X) (hW i)).symm ≫ ·) (ht i)
 
-variable [P.IsClosedUnderIsomorphisms]
+variable [∀ i, (P.prop (LocallyDiscrete.mk (op (T i)))).IsClosedUnderIsomorphisms]
 
 /-- Realize the labels and scalar actions on a quasi-coherent realization
 of the sheaf datum. The detection hypothesis is needed only for modules

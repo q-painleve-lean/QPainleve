@@ -31,8 +31,7 @@ local notation "O" X:arg => LocallyDiscrete.mk (op X)
 
 open CategoryTheory.Mod (Labelled)
 
-variable [P.IsClosedUnderIsomorphisms]
-    (ha : ∀ {U V : Over B} (a : U ⟶ V), IsIso (algebraAtMap A a).hom)
+variable (ha : ∀ {U V : Over B} (a : U ⟶ V), IsIso (algebraAtMap A a).hom)
     (hq : ∀ (X : Over B) (M : P.Obj (O X)), M.obj.W.X.IsQuasicoherent)
     (hs : ∀ (X : Over B) (M : P.Obj (O X)) l k,
       (Subobject.underlying.obj (M.obj.step l k)).IsQuasicoherent)
@@ -41,6 +40,7 @@ variable [P.IsClosedUnderIsomorphisms]
 Quasi-coherence of the steps is required only on the cover. The comparison
 maps need only be invertible on the members and epic on overlap projections. -/
 theorem labelled_isStackFor [∀ i, Flat (f i).left]
+    [∀ i, (P.prop (LocallyDiscrete.mk (op (T i)))).IsClosedUnderIsomorphisms]
     (ha : ∀ i, IsIso (algebraAtMap A (f i)).hom)
     (he : ∀ i j, Epi (algebraAtMap A (coverOverlap f i j).val.1).hom)
     (hY : ∀ M : P.Obj (O Y), M.obj.W.X.IsQuasicoherent)
@@ -70,7 +70,7 @@ include ha hq hs
 
 /-- A local condition on labelled quasi-coherent modules and quasi-coherent
 steps defines an fpqc stack for a cartesian algebra family. -/
-theorem labelled_isStack
+theorem labelled_isStack [P.IsClosedUnderIsomorphisms]
     (detect : ∀ {Y : Over B} {J : Type (max u v w + 1)} {T : J → Over B}
       (g : ∀ i, T i ⟶ Y) [∀ i, Flat (g i).left],
       Sieve.ofArrows _ (fun i ↦ (g i).left) ∈ Scheme.fpqcTopology Y.left →

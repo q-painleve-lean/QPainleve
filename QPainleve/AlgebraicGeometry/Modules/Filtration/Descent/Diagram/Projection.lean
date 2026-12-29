@@ -64,25 +64,11 @@ theorem underlyingSheaves_mapPullHom {X Z : Over B} {p : X ⟶ Y} {q : X ⟶ Z}
   erw [Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
   rfl
 
-/-- Change the chosen representatives of the source and target of a
-compatible family. -/
-private theorem changeObjects {Y : Scheme.{u}} {T : J → Scheme.{u}} {g : ∀ i, T i ⟶ Y}
-    {M N M' N' : Y.Modules} {a : ∀ i, (pullback (g i)).obj M ⟶ (pullback (g i)).obj N}
-    (h : MapsAgreeOnOverlaps g a) (hM : M = M') (hN : N = N')
-    (b : ∀ i, (pullback (g i)).obj M' ⟶ (pullback (g i)).obj N')
-    (hb : ∀ i, a i ≫ (pullback (g i)).map (eqToHom hN) =
-      (pullback (g i)).map (eqToHom hM) ≫ b i) :
-    MapsAgreeOnOverlaps g b := by
-  subst M' N'
-  simp only [eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp,
-    Category.comp_id] at hb
-  exact (funext hb : a = b) ▸ h
-
 theorem labelled_mapsAgreeOnOverlaps {M N : P.Obj (O Y)}
     (a : (P.fullsubcategory.toDescentData f).obj M ⟶ (P.fullsubcategory.toDescentData f).obj N) :
     MapsAgreeOnOverlaps (fun i ↦ (f i).left) (M := M.obj.W.X) (N := N.obj.W.X)
       (fun i ↦ (a.hom i).hom.iso.hom.hom) := by
-  refine changeObjects (mapsAgreeOnOverlaps_of_descentHom f (underlyingSheaves.{u,v,w} P) a)
+  refine (mapsAgreeOnOverlaps_of_descentHom f (underlyingSheaves.{u,v,w} P) a).changeObjects
     (underlyingSheaves_obj.{u,v,w} P M) (underlyingSheaves_obj.{u,v,w} P N) _ ?_
   exact fun i ↦ underlyingSheaves_mapPullHom.{u,v,w} P (a.hom i)
 

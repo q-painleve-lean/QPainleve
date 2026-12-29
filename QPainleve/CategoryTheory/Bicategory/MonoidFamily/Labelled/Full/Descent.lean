@@ -53,6 +53,7 @@ private theorem canonical_hom {X : B} (r : X ⟶ Y)
 
 /-- The transition of the canonical datum on a labelled module induces
 the canonical transition on the underlying object. -/
+@[simp↓]
 theorem labelled_toDescentData_obj_hom (M : P.Obj (O Y)) {X : B} (r : X ⟶ Y)
     {i j : J} (p : X ⟶ T i) (q : X ⟶ T j) (hp : p ≫ f i = r) (hq' : q ≫ f j = r) :
     (((P.fullsubcategory.toDescentData f).obj M).hom r p q hp hq').hom.iso.hom.hom =
