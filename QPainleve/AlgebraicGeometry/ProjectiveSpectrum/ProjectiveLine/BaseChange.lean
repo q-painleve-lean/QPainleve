@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Morphisms.RelativeDimension
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 
 import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine.Basic
 
@@ -15,7 +15,8 @@ import TauCeti.AlgebraicGeometry.Curves.ProjectiveLine.Basic
 
 The native coefficient extensions of the projective line compose along a tower
 of algebras. This identifies successive chart restrictions with a single
-restriction on the coefficients. The fiber over a point of an affine base is the
+restriction on the coefficients and compares twists along the tower.
+The fiber over a point of an affine base is the
 projective line over its residue field.
 -/
 
@@ -28,7 +29,7 @@ universe u
 namespace TauCeti.AlgebraicGeometry.projectiveLine
 
 variable (R A B : Type u) [CommRing R] [CommRing A] [CommRing B]
-  [Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
+  [hRA : Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
 
 /-- Successive coefficient extensions induce the projection for the composite extension. -/
 @[reassoc (attr := simp)]
@@ -43,6 +44,56 @@ theorem baseChangeProjection_comp_baseChangeProjection :
     simp [GradedRingHom.coe_toRingHom, ← IsScalarTower.algebraMap_apply R A B]
   · intro m
     simp [GradedRingHom.coe_toRingHom, ← IsScalarTower.algebraMap_apply R A B]
+
+section
+
+open CategoryTheory.MonoidalCategory _root_.AlgebraicGeometry.Scheme.Modules
+
+local notation "𝒪(" T "," n ")" =>
+  Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule T (Fin 2 → T)) n
+local notation "PB(" R "," A ")" => pullback (baseChangeProjection R A)
+
+variable (C : Type u) [CommRing C]
+
+/-- Pulling a twisted module through a coefficient extension commutes with
+twisting the pullback. -/
+@[simps! hom inv]
+noncomputable def pullbackTensorTwistingSheafIso (M : (projectiveLine R).Modules) (n : ℤ) :
+    (PB(R,A)).obj (M ⊗ 𝒪(R,n)) ≅ (PB(R,A)).obj M ⊗ 𝒪(A,n) :=
+  (Functor.Monoidal.μIso (PB(R,A)) M 𝒪(R,n)).symm ≪≫
+    tensorIso (Iso.refl _) (pullbackBaseChangeProjectionTwistingSheafIso R A n)
+
+/-- A comparison over an intermediate ring induces a comparison at
+every twist after any further coefficient extension. -/
+@[simps! hom inv]
+noncomputable def pullbackTwistIsoOfTower [Algebra A C] [Algebra R C] [IsScalarTower R A C]
+    {M : (projectiveLine R).Modules} {N : (projectiveLine A).Modules}
+    (e : (PB(R,A)).obj M ≅ N) (n : ℤ) :
+    (PB(R,C)).obj (M ⊗ 𝒪(R,n)) ≅ (PB(A,C)).obj (N ⊗ 𝒪(A,n)) :=
+  (pullbackCongr (baseChangeProjection_comp_baseChangeProjection R A C)).symm.app _ ≪≫
+    (pullbackComp _ _).symm.app _ ≪≫
+    (PB(A,C)).mapIso (pullbackTensorTwistingSheafIso R A M n ≪≫
+      (tensorRight 𝒪(A,n)).mapIso e)
+
+/-- Over an affine test scheme the composite uses the algebra supplied
+by the actual composite map of spectra. -/
+theorem nonempty_pullback_twist_iso_of_spec
+    (p : Spec (.of A) ⟶ Spec (.of R))
+    (hp : Spec.map (CommRingCat.ofHom (algebraMap R A)) = p)
+    (q : Spec (.of C) ⟶ Spec (.of A))
+    {M : (projectiveLine R).Modules} {N : (projectiveLine A).Modules}
+    (e : (PB(R,A)).obj M ≅ N) (n : ℤ) :
+    let : Algebra A C := (Spec.preimage q).hom.toAlgebra
+    let : Algebra R C := (Spec.preimage (q ≫ p)).hom.toAlgebra
+    Nonempty ((PB(R,C)).obj (M ⊗ 𝒪(R,n)) ≅ (PB(A,C)).obj (N ⊗ 𝒪(A,n))) := by
+  intro _ _
+  have : IsScalarTower R A C := IsScalarTower.of_algebraMap_eq fun r ↦ by
+    change (Spec.preimage (q ≫ p)).hom r = (Spec.preimage q).hom (algebraMap R A r)
+    rw [Spec.preimage_comp, ← hp, Spec.preimage_map]
+    rfl
+  exact ⟨pullbackTwistIsoOfTower R A C e n⟩
+
+end
 
 local notation "π" => (projectiveLine R ↘ Spec (CommRingCat.of R))
 
