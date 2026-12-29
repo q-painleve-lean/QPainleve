@@ -44,20 +44,13 @@ theorem isSlopeReduction_slopeReduction (e : U) (he : e ∈ B(c + b)) :
     IsSlopeReduction a u q c e (slopeReduction a u q hc hb e he) :=
   (existsUnique_isSlopeReduction a u q hc hb he).choose_spec.1
 
-/-- Characterization independent of the choice of solution. -/
-theorem eq_slopeReduction_iff (e : U) (he : e ∈ B(c + b)) (p : U × U) :
-    p = slopeReduction a u q hc hb e he ↔ IsSlopeReduction a u q c e p := by
-  refine ⟨fun h ↦ h.symm ▸ isSlopeReduction_slopeReduction a u q hc hb e he, fun h ↦ ?_⟩
-  exact (existsUnique_isSlopeReduction a u q hc hb he).unique h
-    (isSlopeReduction_slopeReduction a u q hc hb e he)
-
 /-- An error confined to equal slopes is retained exactly, even in
 the presence of repeated blocks. -/
 theorem slopeReduction_eq_of_offSlope_eq_zero (e : U) (he : e ∈ B(c + b))
     (h : offSlope m a e = 0) : slopeReduction a u q hc hb e he = (0, e) := by
   have he' : e ∈ B(c) :=
     blockCutoffs_antitone (fun i _ ↦ le_add_of_nonneg_right (by simpa using hb i i)) he
-  rw [eq_comm, eq_slopeReduction_iff]
+  apply (existsUnique_isSlopeReduction a u q hc hb he).choose_eq_iff.mpr
   refine ⟨Submodule.zero_mem _, he', map_zero _, h, by simp, ?_, ?_⟩
   · rw [blockCutoffs_const_eq_weightedMatrixLattice] at he'
     exact isUnit_one_add_of_mem_weightedMatrixLattice_sub hc he'
@@ -71,7 +64,9 @@ theorem map_slopeReduction (e : U) (he : e ∈ B(c + b))
         (slopeReduction a u q hc hb e he) =
       slopeReduction a (fun i j ↦ Units.map f.toMonoidHom (u i j))
         (Units.map f.toMonoidHom q) hc hb _ (mapRingHom_mem_blockCutoffs f he) := by
-  rw [eq_slopeReduction_iff]
+  symm
+  apply (existsUnique_isSlopeReduction a _ _ hc hb
+    (mapRingHom_mem_blockCutoffs f he)).choose_eq_iff.mpr
   exact (isSlopeReduction_slopeReduction a u q hc hb e he).map f
 
 end TauCeti.LaurentSeries

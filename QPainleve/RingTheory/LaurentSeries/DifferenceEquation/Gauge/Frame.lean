@@ -39,9 +39,9 @@ theorem gaugeDifference_mul_eq_zero_iff_of_frame [DecidableEq n]
     gaugeDifference q A (Y * D) (G * X) = 0 ↔
       gaugeDifference q ((1 + (H * A * G.map (rescale q) * L - 1)) * D) (Y * D) X = 0 := by
   rw [← mul_gaugeDifference_mul_of_frame q A D hh hl]
-  refine ⟨fun h ↦ by rw [h, Matrix.mul_zero], fun h ↦ ?_⟩
-  have he := congrArg (G * ·) h
-  rwa [← Matrix.mul_assoc, hg, Matrix.one_mul, Matrix.mul_zero] at he
+  simpa only [Matrix.mul_zero] using
+    ((Matrix.mul_right_injective_of_inv G H hg).eq_iff
+      (a := gaugeDifference q A (Y * D) (G * X)) (b := 0)).symm
 
 /-- A gauge from a system with error term to a system with residual
 error is equivalently a factorization after twisted conjugation. -/
