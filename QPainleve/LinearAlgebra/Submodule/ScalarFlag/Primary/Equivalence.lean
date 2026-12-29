@@ -43,12 +43,13 @@ theorem iSup_inf_maxGenEigenspace (h₀ : F 0 = Q) (hm : Monotone F)
     hQ.ge.trans (iSup_mono fun j ↦ inf_le_inf_right _ (h₀ ▸ hm (Fin.zero_le k)))
   exact (sup_eq_right.mpr hl).symm.trans he.symm
 
-omit hu in
+omit hu hn in
 /-- A split bottom suffices to restrict a scalar flag to a primary
 component. A length-zero flag has just its common endpoint. -/
-theorem IsScalarFlag.primary_of_split [DecidableEq ι] (H : IsScalarFlag T c d Q P F) (j : ι)
-    (hs : ∀ i, i ≠ j → IsUnit (a i - a j)) :
-    IsScalarFlag T c (fun i ↦ if b i = j then d i else 0)
+theorem IsScalarFlag.primary_of_split (H : IsScalarFlag T c d Q P F) (j : ι)
+    (hs : ∀ i, i ≠ j → IsUnit (a i - a j)) (p : Fin n → Prop) [DecidablePred p]
+    (hn : ∀ i, p i → IsNilpotent (c i - a j)) (hu : ∀ i, ¬ p i → IsUnit (c i - a j)) :
+    IsScalarFlag T c (fun i ↦ if p i then d i else 0)
       (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j))
       (fun k ↦ F k ⊓ T.maxGenEigenspace (a j)) := by
   cases n with
@@ -56,9 +57,8 @@ theorem IsScalarFlag.primary_of_split [DecidableEq ι] (H : IsScalarFlag T c d Q
     refine ⟨by rw [H.first], by rw [H.last], fun _ _ h ↦ inf_le_inf_right _ (H.monotone h),
       ?_, ?_, ?_, ?_⟩ <;> intro i <;> exact Fin.elim0 i
   | succ n =>
-    exact H.primary hn j (fun _ h ↦ hs _ h)
-      (le_map_sup_of_iSup_inf_maxGenEigenspace j hs
-        (first_le_comap_of_scalar H.first H.monotone H.scalar (Nat.succ_pos n)) hQ)
+    exact H.inf_maxGenEigenspace (le_map_sup_of_iSup_inf_maxGenEigenspace j hs
+      (first_le_comap_of_scalar H.first H.monotone H.scalar (Nat.succ_pos n)) hQ) p hn hu
 
 variable [DecidableEq ι] (hP : (⨆ i, P ⊓ T.maxGenEigenspace (a i)) = P)
 
@@ -69,7 +69,8 @@ def scalarFlagPrimaryEquiv (d : Fin n → ℕ) :
     {F // IsScalarFlag T c d Q P F} ≃
       ∀ j, {G // IsScalarFlag T c (fun i ↦ if b i = j then d i else 0)
         (Q ⊓ T.maxGenEigenspace (a j)) (P ⊓ T.maxGenEigenspace (a j)) G} where
-  toFun F j := ⟨_, F.property.primary_of_split hn hQ j (fun _ h ↦ hu h)⟩
+  toFun F j := ⟨_, F.property.primary_of_split hQ j (fun _ h ↦ hu h) (fun i ↦ b i = j)
+    (fun i h ↦ h ▸ hn i) (fun i h ↦ (hn i).isUnit_sub_of_isUnit_sub (hu h))⟩
   invFun G := ⟨fun k ↦ ⨆ j, (G j).val k, by
     have H := IsScalarFlag.iSup (fun j ↦ (G j).property)
       (fun i _ ↦ by

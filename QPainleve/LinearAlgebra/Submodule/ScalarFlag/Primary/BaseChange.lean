@@ -80,7 +80,7 @@ theorem IsScalarFlag.primary_baseChange (H : IsScalarFlag T c d Q P F)
 
 omit hl he
 
-variable {a : ι → R} {b : Fin n → ι} (hQ : (⨆ i, Q ⊓ T.maxGenEigenspace (a i)) = Q)
+variable {a : ι → R} (hQ : (⨆ i, Q ⊓ T.maxGenEigenspace (a i)) = Q)
 
 include hQ
 
@@ -103,29 +103,27 @@ theorem baseChange_inf_primary_of_split (h₀ : F 0 = Q) (hm : Monotone F)
     exact baseChange_inf_primary S (a j) (le_map_sup_of_iSup_inf_maxGenEigenspace j hu
       (first_le_comap_of_scalar h₀ hm hs (Nat.succ_pos n)) hQ) hb h₀ hm hs k hd
 
-variable (hn : ∀ i, IsNilpotent (c i - a (b i)))
-
-include hn
-
 /-- The expected ranks hold after extension if the upper primary
 component remains embedded. Other components need not stay embedded. -/
-theorem IsScalarFlag.primary_baseChange_of_split [DecidableEq ι] (H : IsScalarFlag T c d Q P F)
-    (j : ι) (hu : ∀ i, i ≠ j → IsUnit (a i - a j))
+theorem IsScalarFlag.primary_baseChange_of_split (H : IsScalarFlag T c d Q P F)
+    (j : ι) (hs : ∀ i, i ≠ j → IsUnit (a i - a j)) (p : Fin n → Prop) [DecidablePred p]
+    (hn : ∀ i, p i → IsNilpotent (c i - a j)) (hu : ∀ i, ¬ p i → IsUnit (c i - a j))
     (hp : Function.Injective ((P ⊓ T.maxGenEigenspace (a j)).subtype.lTensor S)) :
     IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i))
-      (fun i ↦ if b i = j then d i else 0)
+      (fun i ↦ if p i then d i else 0)
       (Q.baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)))
       (P.baseChange S ⊓ maxGenEigenspace (T.baseChange S) (algebraMap R S (a j)))
       (fun k ↦ (F k).baseChange S ⊓
         maxGenEigenspace (T.baseChange S) (algebraMap R S (a j))) := by
-  have hd (i : Fin n) : IsNilpotent (c i - a j) ∨ IsUnit (c i - a j) := by
-    by_cases h : b i = j
-    · exact .inl (h ▸ hn i)
-    · exact .inr ((hn i).isUnit_sub_of_isUnit_sub (hu _ h))
-  have H' := H.primary_of_split hn hQ j hu
-  have H'' := H'.baseChange S hp
-  simpa only [← H.first, ← H.last,
-    baseChange_inf_primary_of_split S hQ H.first H.monotone H.scalar j hu
-      (hd := fun t _ ↦ hd t)] using H''
+  cases n with
+  | zero =>
+    refine ⟨by rw [H.first], by rw [H.last], fun _ _ h ↦ inf_le_inf_right _
+      (baseChange_mono S (H.monotone h)), ?_, ?_, ?_, ?_⟩ <;> intro i <;> exact Fin.elim0 i
+  | succ n =>
+    exact H.primary_baseChange S (a j) (le_map_sup_of_iSup_inf_maxGenEigenspace j hs
+      (first_le_comap_of_scalar H.first H.monotone H.scalar (Nat.succ_pos n)) hQ)
+      (baseChange_inf_genEigenspace S ⊤ hQ j (fun i hi ↦ by
+        rw [← map_sub]
+        exact (hs i hi).map _)) p hn hu hp
 
 end Submodule
