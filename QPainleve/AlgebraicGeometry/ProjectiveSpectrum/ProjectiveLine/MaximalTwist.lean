@@ -14,6 +14,7 @@ import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ClosedPoint
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.GlobalGeneration
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf
 import QPainleve.AlgebraicGeometry.VectorBundle.SectionZeroLocus
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TwistingSheaf
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ClosedPoint
@@ -73,10 +74,6 @@ local instance [CommRing k] (a : ℤ) : (tensorRight (𝒪(a))).IsEquivalence :=
 section CommRing
 
 variable [CommRing k]
-
-/-- Opposite twists on the projective line tensor to the structure sheaf. -/
-noncomputable def twistingSheafTensorNegIso (a : ℤ) : 𝒪(a) ⊗ 𝒪(-a) ≅ 𝟙_ (P).Modules :=
-  tensorIso a (-a) ≪≫ eqToIso (by rw [add_neg_cancel]) ≪≫ (Proj.unitIsoTwistingSheafZero 𝒜).symm
 
 /-- A higher-degree twist has only the zero morphism to a lower-degree twist. -/
 theorem hom_twistingSheaf_eq_zero_of_lt {a b : ℤ} (h : b < a)
