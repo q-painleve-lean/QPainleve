@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import QPainleve.Algebra.Module.LinearMap.Gluing
 import TauCeti.Algebra.Exact.Pi
-import TauCeti.Algebra.Module.SnakeLemma
+import TauCeti.LinearAlgebra.Exact
 import QPainleve.Algebra.Module.LinearMap.Index
 
 /-!
@@ -52,18 +52,11 @@ theorem finiteDimensional_and_index_app_of_finiteDimensional_ker
   have h₁ := congrArg ModuleCat.Hom.hom (p.naturality S.f).symm
   have h₂ := congrArg ModuleCat.Hom.hom (p.naturality S.g).symm
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp] at h₁ h₂
-  have hk₁ : FiniteDimensional K (ker (p.app S.X₁).hom) :=
-    finiteDimensional_ker₁_of_finiteDimensional_ker₂
-      (i₂ := (p.app S.X₂).hom) hm.moduleCat_injective_f h₁
-  have hc₃ : FiniteDimensional K (W.obj S.X₃ ⧸ range (p.app S.X₃).hom) :=
-    finiteDimensional_coker₃_of_finiteDimensional_coker₂
-      (i₂ := (p.app S.X₂).hom) hw.moduleCat_surjective_g h₂
-  have he := finiteDimensional_coker₁_iff_ker₃_of_exact (i₂ := (p.app S.X₂).hom)
-    hf hg hm.moduleCat_surjective_g hw.moduleCat_injective_f h₁ h₂
-  have hc₁ : FiniteDimensional K (W.obj S.X₁ ⧸ range (p.app S.X₁).hom) := he.mpr hi
-  exact ⟨hk₁, hc₁, hc₃, index_eq_add_of_exact (i₁ := (p.app S.X₁).hom)
-    (i₂ := (p.app S.X₂).hom) (i₃ := (p.app S.X₃).hom) hf hg hm.moduleCat_injective_f
-    hm.moduleCat_surjective_g hw.moduleCat_injective_f hw.moduleCat_surjective_g h₁ h₂⟩
+  obtain ⟨hk₁, hc₃, he, hadd⟩ := finiteDimensional_and_index_of_shortExact
+    (i₂ := (p.app S.X₂).hom) hf hg hm.moduleCat_injective_f hm.moduleCat_surjective_g
+    hw.moduleCat_injective_f hw.moduleCat_surjective_g h₁ h₂
+  have hc₁ := he.mpr hi
+  exact ⟨hk₁, hc₁, hc₃, hadd hc₁⟩
 
 end
 
@@ -100,11 +93,6 @@ theorem finiteDimensional_and_index_gluingDifference_of_shortExact
     congrArg ModuleCat.Hom.hom ((p i).naturality S.f).symm).symm
   have h₂ := (gluingDifference_comp_prodMap fun i ↦
     congrArg ModuleCat.Hom.hom ((p i).naturality S.g).symm).symm
-  have hk₁ := finiteDimensional_ker₁_of_finiteDimensional_ker₂ hf₁ h₁
-  have hc₃ := finiteDimensional_coker₃_of_finiteDimensional_coker₂ hg₂ h₂
-  have h := finiteDimensional_coker₁_iff_ker₃_of_exact hf hg hf₂ hg₁ h₁ h₂
-  refine ⟨hk₁, hc₃, h, fun hc₁ ↦ ?_⟩
-  have := h.mp hc₁
-  exact index_eq_add_of_exact hf hg hf₁ hf₂ hg₁ hg₂ h₁ h₂
+  exact finiteDimensional_and_index_of_shortExact hf hg hf₁ hf₂ hg₁ hg₂ h₁ h₂
 
 end CategoryTheory.ShortComplex
