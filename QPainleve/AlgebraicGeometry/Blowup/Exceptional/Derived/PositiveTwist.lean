@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Derived.Filtration
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.VectorBundle
-public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.PositiveTwist
+public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Twist
 
 /-! # Adding the exceptional divisor to a pulled-back vector bundle -/
 
@@ -22,7 +22,9 @@ universe u v w
 
 open CategoryTheory.MonoidalCategory
 
-namespace AlgebraicGeometry.Scheme.IdealSheafData
+open AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace QPainleve
 
 variable {X : Scheme.{u}} {p : X}
 
@@ -58,4 +60,4 @@ theorem isIso_totalDirectImage_map_toPositiveTwist_pointBlowup
   rwa [tensorSheafι_def, Functor.map_comp, Functor.map_comp, isIso_comp_left_iff,
     Functor.map_comp, Functor.map_comp, isIso_comp_right_iff]
 
-end AlgebraicGeometry.Scheme.IdealSheafData
+end QPainleve

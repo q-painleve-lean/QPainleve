@@ -7,9 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Restriction
 import QPainleve.AlgebraicGeometry.Blowup.Point.Cohomology
-import QPainleve.AlgebraicGeometry.Blowup.Exceptional.HigherDirectImage
+import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Derived.Degrees
 import TauCeti.AlgebraicGeometry.Cohomology.AffinePushforward
-import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TwistingSheaf
 
 /-!
 # Global sections of nonnegative exceptional twists
@@ -53,11 +52,9 @@ theorem isZero_pushforward_pointBlowup_exceptional_quotient
     (hM : LineBundleClass.mk M = twist[a, m]) :
     IsZero ((pushforward π).obj (M.obj ⊗ (E).pushforwardSubscheme)) := by
   refine ((π).higherDirectImageZeroIso.app _).isZero_iff.mp
-    (isZero_higherDirectImage_pointBlowup_exceptional_quotient_of_subsingleton
-      hp hdim a m M ?_ 0 ?_)
-  · simpa only [blowupExceptionalClass_def, inv_zpow'] using hM
-  · exact TauCeti.SymmetricAlgebra.subsingleton_cohomology_zero_twistingSheaf_of_neg
-      (neg_lt_zero.mpr hm) (Pi.basisFun (X.residueField p) (Fin 2))
+    ((QPainleve.isZero_higherDirectImage_pointBlowup_exceptional_quotient_iff
+      hp hdim a m M ?_ 0).mpr ⟨fun _ ↦ hm, by simp⟩)
+  simpa only [blowupExceptionalClass_def, inv_zpow'] using hM
 
 /-- The direct image of the first arrow in the Cartier sequence of a positive exceptional
 twist is an isomorphism. The arrow is induced by the inclusion of the exceptional ideal. -/

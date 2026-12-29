@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Higher.Fiber
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Cohomology
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Support
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import TauCeti.AlgebraicGeometry.Fibers.Composition
 
 /-! # Higher direct images of exceptional quotients -/
 
@@ -22,7 +23,9 @@ universe u
 
 open CategoryTheory.MonoidalCategory TopologicalSpace
 
-namespace AlgebraicGeometry.Scheme.IdealSheafData
+open AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace QPainleve
 
 variable {X : Scheme.{u}} {p : X}
 
@@ -33,13 +36,10 @@ local notation "E" => comap Iₚ π
 
 /-- The restriction quotient lies over the blowup center. -/
 theorem closure_stalkSupport_tensor_exceptional_subset_fiber (hp : IsClosed ({p} : Set X))
-    (M : InvertibleSheaf Y) :
-    closure (M.obj ⊗ (E).pushforwardSubscheme).stalkSupport ⊆ (π) ⁻¹' {p} := by
-  rw [stalkSupport_tensor_pushforwardSubscheme, (E).support.isClosed.closure_eq, support_comap]
-  have hs : ((Iₚ).support : Set X) = {p} := by
-    rw [ker_fromSpecResidueField_eq_vanishingIdeal, coe_support_vanishingIdeal,
-      Closeds.coe_mk, hp.closure_eq]
-  exact Set.preimage_mono hs.le
+    (M : (Y).Modules) :
+    closure (M ⊗ (E).pushforwardSubscheme).stalkSupport ⊆ (π) ⁻¹' {p} := by
+  exact (closure_minimal ((E).stalkSupport_tensor_pushforwardSubscheme_subset M)
+    (E).support.isClosed).trans ((π).coe_support_comap_ker_fromSpecResidueField hp).le
 
 /-- For a closed point of local dimension two with regular local ring,
 vanishing in degree `q` of the corresponding projective-line cohomology
@@ -55,7 +55,7 @@ theorem isZero_higherDirectImage_pointBlowup_exceptional_quotient_of_subsingleto
     IsZero (((π).higherDirectImage q).obj (M.obj ⊗ (E).pushforwardSubscheme)) := by
   obtain ⟨e⟩ := nonempty_cohomologyAddEquiv_pointBlowup_exceptional_quotient hp hdim a m M hM q
   exact (π).isZero_higherDirectImage_of_closure_stalkSupport_subset_fiber _
-    (closure_stalkSupport_tensor_exceptional_subset_fiber hp M) q
+    (closure_stalkSupport_tensor_exceptional_subset_fiber hp M.obj) q
     (Function.Injective.subsingleton e.injective)
 
-end AlgebraicGeometry.Scheme.IdealSheafData
+end QPainleve

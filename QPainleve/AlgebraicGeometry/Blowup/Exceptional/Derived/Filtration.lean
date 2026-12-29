@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.HigherDirectImage
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Fiber
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Cohomology.Acyclic
+public import QPainleve.AlgebraicGeometry.Cohomology.ProjectiveSpace.Acyclic
 
 /-! # Derived direct image of the exceptional filtration -/
 
@@ -23,7 +23,9 @@ universe u v w
 
 open CategoryTheory.MonoidalCategory TopologicalSpace
 
-namespace AlgebraicGeometry.Scheme.IdealSheafData
+open AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace QPainleve
 
 variable {X : Scheme.{u}} {p : X}
 
@@ -46,7 +48,7 @@ theorem isZero_totalDirectImage_pointBlowup_exceptional_quotient_iff
     (hM : LineBundleClass.mk M = LineBundleClass.pullback π a * (Iₚ).blowupExceptionalClass ^ m) :
     IsZero ((Rπ).obj ((S).obj (M.obj ⊗ (E).pushforwardSubscheme))) ↔ m = 1 := by
   rw [(π).isZero_totalDirectImage_iff_of_closure_stalkSupport_subset_fiber _
-    (closure_stalkSupport_tensor_exceptional_subset_fiber hp M)]
+    (closure_stalkSupport_tensor_exceptional_subset_fiber hp M.obj)]
   let b := Pi.basisFun (X.residueField p) (Fin 2)
   refine Iff.trans ?_ ((b.forall_subsingleton_cohomology_twistingSheaf_iff (-m)).trans ?_)
   · refine forall_congr' fun q ↦ ?_
@@ -68,4 +70,4 @@ theorem isIso_totalDirectImage_map_tensor_exceptional_ideal_iff
   exact (Triangle.isZero₃_iff_isIso₁ _ hd).symm.trans
     (isZero_totalDirectImage_pointBlowup_exceptional_quotient_iff hp hdim a m M hM)
 
-end AlgebraicGeometry.Scheme.IdealSheafData
+end QPainleve

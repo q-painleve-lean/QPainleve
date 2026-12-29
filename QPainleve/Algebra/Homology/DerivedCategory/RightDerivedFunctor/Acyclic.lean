@@ -54,24 +54,28 @@ theorem isIso_rightDerivedFunctor_map_singleFunctor_map_iff {M N : C} (φ : M �
   exact (NatIso.isIso_map_iff (F.rightDerivedFunctorHomologyIso i) φ).mpr (h i)
 
 /-- The comparison from the ordinary to the total right derived functor is
-invertible exactly when the object has vanishing positive derived functors. -/
-theorem isIso_rightDerivedFunctorSingleUnit_app_iff [PreservesFiniteLimits F] :
+invertible exactly when the zeroth comparison is invertible and the
+positive derived functors vanish at the object. -/
+theorem isIso_rightDerivedFunctorSingleUnit_app_iff :
     IsIso ((F.rightDerivedFunctorSingleUnit 0).app M) ↔
-      ∀ n : ℕ, IsZero ((F.rightDerived (n + 1)).obj M) := by
+      IsIso (F.toRightDerivedZero.app M) ∧ ∀ n : ℕ, IsZero ((F.rightDerived (n + 1)).obj M) := by
   rw [DerivedCategory.isIso_iff]
   constructor
-  · intro h n
+  · intro h
+    refine ⟨?_, fun n ↦ ?_⟩
+    · rw [F.toRightDerivedZero_app_eq_homologyFunctor_map_rightDerivedFunctorSingleUnit,
+        isIso_comp_left_iff, isIso_comp_right_iff]
+      exact h 0
     refine ((F.rightDerivedFunctorHomologyIso (n + 1)).app M).isZero_iff.mp ?_
     exact (isZero_homologyFunctor_obj_singleFunctor_obj (F.obj M)
       (by omega : ((n + 1 : ℕ) : ℤ) ≠ 0)).of_iso (asIso
         ((homologyFunctor D (↑(n + 1 : ℕ))).map ((F.rightDerivedFunctorSingleUnit 0).app M))).symm
-  intro h i
+  rintro ⟨h₀, h⟩ i
   obtain hi | rfl | hi := lt_trichotomy i 0
   · have := F.isGE_rightDerivedFunctor_obj_singleFunctor_obj M
     exact (isZero_homologyFunctor_obj_singleFunctor_obj (F.obj M) hi.ne).isIso
       (isZero_of_isGE (F.rightDerivedFunctor.obj ((singleFunctor C 0).obj M)) 0 i hi) _
-  · have h₀ : IsIso (F.toRightDerivedZero.app M) := by infer_instance
-    rwa [F.toRightDerivedZero_app_eq_homologyFunctor_map_rightDerivedFunctorSingleUnit,
+  · rwa [F.toRightDerivedZero_app_eq_homologyFunctor_map_rightDerivedFunctorSingleUnit,
       isIso_comp_left_iff, isIso_comp_right_iff] at h₀
   · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hi.le
     cases n with
@@ -79,5 +83,16 @@ theorem isIso_rightDerivedFunctorSingleUnit_app_iff [PreservesFiniteLimits F] :
     | succ n =>
       exact (isZero_homologyFunctor_obj_singleFunctor_obj (F.obj M) hi.ne').isIso
         (((F.rightDerivedFunctorHomologyIso (n + 1)).app M).isZero_iff.mpr (h n)) _
+
+/-- The canonical derived comparison on an acyclic object. -/
+noncomputable def rightDerivedFunctorSingleIso [IsIso (F.toRightDerivedZero.app M)]
+    (h : ∀ n : ℕ, IsZero ((F.rightDerived (n + 1)).obj M)) :
+    (singleFunctor D 0).obj (F.obj M) ≅ F.rightDerivedFunctor.obj ((singleFunctor C 0).obj M) :=
+  have := (F.isIso_rightDerivedFunctorSingleUnit_app_iff M).mpr ⟨inferInstance, h⟩
+  asIso ((F.rightDerivedFunctorSingleUnit 0).app M)
+
+@[simp] theorem rightDerivedFunctorSingleIso_hom [IsIso (F.toRightDerivedZero.app M)]
+    (h : ∀ n : ℕ, IsZero ((F.rightDerived (n + 1)).obj M)) :
+    (F.rightDerivedFunctorSingleIso M h).hom = (F.rightDerivedFunctorSingleUnit 0).app M := by rfl
 
 end CategoryTheory.Functor

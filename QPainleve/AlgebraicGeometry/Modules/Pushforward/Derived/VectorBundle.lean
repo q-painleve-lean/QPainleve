@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Acyclic
-public import TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Acyclic
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.ProjectionFormula
-public import TauCeti.AlgebraicGeometry.VectorBundle.ProjectionFormula
+import QPainleve.AlgebraicGeometry.Modules.Pullback.FiniteLocallyFree
 
 /-! # Derived direct image and tensoring with a vector bundle -/
 
@@ -40,20 +39,6 @@ theorem isIso_totalDirectImage_map_pullback_whiskerLeft (V : FiniteLocallyFreeSh
   exact (NatIso.isIso_map_iff (FiniteLocallyFreeSheaf.higherDirectImageTensorLeftIso f V n) φ).mp
     ((tensorLeft V.obj).map_isIso _)
 
-/-- The canonical comparison from ordinary to derived direct image for
-a sheaf with vanishing positive higher direct images. -/
-noncomputable def totalDirectImageSingleIso (M : X.Modules)
-    (hM : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj M)) :
-    (singleFunctor Y.Modules 0).obj ((pushforward f).obj M) ≅
-      f.totalDirectImage.obj ((singleFunctor X.Modules 0).obj M) :=
-  have := ((pushforward f).isIso_rightDerivedFunctorSingleUnit_app_iff M).mpr hM
-  asIso (((pushforward f).rightDerivedFunctorSingleUnit 0).app M)
-
-@[simp] theorem totalDirectImageSingleIso_hom (M : X.Modules)
-    (hM : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj M)) :
-    (f.totalDirectImageSingleIso M hM).hom =
-      ((pushforward f).rightDerivedFunctorSingleUnit 0).app M := by rfl
-
 /-- If the direct image of the structure sheaf is the structure sheaf via
 the canonical map and higher direct images vanish, derived direct image
 recovers every vector bundle from its pullback. -/
@@ -64,11 +49,11 @@ noncomputable def totalDirectImagePullbackIsoOfIsIsoApp
     (singleFunctor Y.Modules 0).obj V.obj ≅
       f.totalDirectImage.obj ((singleFunctor X.Modules 0).obj
         ((Scheme.Modules.pullback f).obj V.obj)) :=
-  (singleFunctor Y.Modules 0).mapIso (f.pushforwardPullbackIsoOfIsIsoApp hf V) ≪≫
-    f.totalDirectImageSingleIso _ (fun n ↦
-      FiniteLocallyFreeSheaf.isZero_higherDirectImage_pullback f V _ (h n)) ≪≫
-    f.totalDirectImage.mapIso ((singleFunctor X.Modules 0).mapIso
-      (eqToIso (FiniteLocallyFreeSheaf.pullback_obj_obj f V)))
+  have := f.isIso_unit_app_of_isFiniteLocallyFree hf V
+  (singleFunctor Y.Modules 0).mapIso (asIso ((pullbackPushforwardAdjunction f).unit.app V.obj)) ≪≫
+    f.totalDirectImageSingleIso _ (fun n ↦ by
+      rw [← FiniteLocallyFreeSheaf.pullback_obj_obj]
+      exact FiniteLocallyFreeSheaf.isZero_higherDirectImage_pullback f V _ (h n))
 
 @[reassoc, simp]
 theorem totalDirectImagePullbackIsoOfIsIsoApp_hom
@@ -76,10 +61,26 @@ theorem totalDirectImagePullbackIsoOfIsIsoApp_hom
     (h : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj (𝟙_ X.Modules)))
     (V : FiniteLocallyFreeSheaf Y) :
     (f.totalDirectImagePullbackIsoOfIsIsoApp hf h V).hom =
-      (singleFunctor Y.Modules 0).map (f.pushforwardPullbackIsoOfIsIsoApp hf V).hom ≫
+      (singleFunctor Y.Modules 0).map ((pullbackPushforwardAdjunction f).unit.app V.obj) ≫
         ((pushforward f).rightDerivedFunctorSingleUnit 0).app
-          ((FiniteLocallyFreeSheaf.pullback f).obj V).obj ≫
+          ((Scheme.Modules.pullback f).obj V.obj) := by
+  simp only [totalDirectImagePullbackIsoOfIsIsoApp, Iso.trans_hom, Functor.mapIso_hom,
+    totalDirectImageSingleIso_hom, asIso_hom]
+
+/-- Pullback recovery is natural in morphisms of the underlying modules. -/
+@[reassoc]
+theorem totalDirectImagePullbackIsoOfIsIsoApp_naturality
+    (hf : ∀ U, IsIso (f.app U))
+    (h : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj (𝟙_ X.Modules)))
+    {V W : FiniteLocallyFreeSheaf Y} (φ : V.obj ⟶ W.obj) :
+    (singleFunctor Y.Modules 0).map φ ≫ (f.totalDirectImagePullbackIsoOfIsIsoApp hf h W).hom =
+      (f.totalDirectImagePullbackIsoOfIsIsoApp hf h V).hom ≫
         f.totalDirectImage.map ((singleFunctor X.Modules 0).map
-          (eqToHom (FiniteLocallyFreeSheaf.pullback_obj_obj f V))) := by rfl
+          ((Scheme.Modules.pullback f).map φ)) := by
+  rw [totalDirectImagePullbackIsoOfIsIsoApp_hom, totalDirectImagePullbackIsoOfIsIsoApp_hom,
+    ← Functor.map_comp_assoc, ← (pullbackPushforwardAdjunction f).unit_naturality,
+    Functor.map_comp, Category.assoc, Category.assoc]
+  exact congrArg (_ ≫ ·) (((pushforward f).rightDerivedFunctorSingleUnit 0).naturality
+    ((Scheme.Modules.pullback f).map φ))
 
 end AlgebraicGeometry.Scheme.Hom

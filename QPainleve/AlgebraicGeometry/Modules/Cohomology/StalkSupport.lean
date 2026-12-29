@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Cohomology.MayerVietoris
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris
 public import TauCeti.AlgebraicGeometry.Cohomology.OpenImmersion
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 
@@ -33,19 +33,6 @@ theorem subsingleton_cohomologyOn_of_disjoint_stalkSupport
   rw [Scheme.Opens.opensRange_ι] at e
   exact AddCommGrpCat.isZero_iff_subsingleton.mp
     (((cohomologyFunctor _ q).map_isZero hz).of_iso e)
-
-/-- Vanishing on a union and on the intersection implies vanishing on
-each member of a two-open cover in the same degree. -/
-theorem subsingleton_cohomologyOn_of_sup_of_inf (q : ℕ)
-    (h : Subsingleton (cohomologyOn M q (U ⊔ V)))
-    (hi : Subsingleton (cohomologyOn M q (U ⊓ V))) :
-    Subsingleton (cohomologyOn M q U) := by
-  have h₁ := AddCommGrpCat.isZero_iff_subsingleton.mpr h
-  have h₂ := AddCommGrpCat.isZero_iff_subsingleton.mpr hi
-  have hex := (mayerVietorisSequence_exact M U V q (q + 1) rfl).exact 0
-  have hzero : IsZero (cohomologyOn M q U ⊞ cohomologyOn M q V) :=
-    hex.isZero_X₂ (h₁.eq_of_src _ _) (h₂.eq_of_tgt _ _)
-  exact AddCommGrpCat.isZero_iff_subsingleton.mp (hzero.of_mono biprod.inl)
 
 /-- If the closure of the support lies over a single point, vanishing of global cohomology
 implies vanishing over the preimage of every open in the base. -/
