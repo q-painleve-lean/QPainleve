@@ -65,7 +65,8 @@ theorem treeDegree_and_bijective_restriction_mul_exceptionalTail
   constructor
   · simpa [r, Fin.le_last] using h.hasNonnegativeTreeDegree k ht i e N r hdeg
   intro j hij
-  refine (h.bijective_tensorRestrictionMap_iff k ht i e N r hij
+  refine (h.bijective_tensorRestrictionMap_iff k ht i N r hij hi (fun _ ↦ hr j hij)
+    (fun a ha ↦ e a (Finset.mem_Ico.mp ha).1)
     (fun a ha ↦ hdeg a (Finset.mem_Ico.mp ha).1)).mpr fun l hl ↦ ?_
   exact ite_eq_right (((Finset.mem_Ico.mp hl).2.trans_le (Fin.le_last _)).ne)
 
