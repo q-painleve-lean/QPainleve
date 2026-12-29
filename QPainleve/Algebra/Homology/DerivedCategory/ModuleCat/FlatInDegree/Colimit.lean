@@ -119,7 +119,8 @@ theorem flatInDegree_stages_of_succ (hlim : flatInDegree R d (Q.obj c.pt))
   have := epi_homologyMap
     (trW_map_of_succ (homOfLE (Nat.zero_le j)) (fun m _ _ ↦ ht m)) (d + 1) (by lia)
   have hz := IsZero.of_epi ((H (d + 1)).map (Q.map (D.map (homOfLE (Nat.zero_le j))))) h₀
-  exact ⟨of_target hl hlim hz, isPure_homologyMap hl hz, hl⟩
+  obtain ⟨hv, hp⟩ := of_target hl hlim hz
+  exact ⟨hv, hp, hl⟩
 
 end Sequence
 

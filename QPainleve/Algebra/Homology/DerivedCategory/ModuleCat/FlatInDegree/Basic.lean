@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import QPainleve.CategoryTheory.Triangulated.ExtensionSummand
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 public import TauCeti.RingTheory.Pure.Basic
+import TauCeti.CategoryTheory.Triangulated.HomologyShortExactSequence
 
 /-!
 # Flat modules in one degree and extensions in the derived category
@@ -107,10 +108,8 @@ provided the next cohomology of the source vanishes. -/
 theorem shortExact_homology (hz : IsZero ((H (d + 1)).obj T.obj₁)) :
     (ShortComplex.mk ((H d).map T.mor₁) ((H d).map T.mor₂)
       (by rw [← Functor.map_comp, comp_distTriang_mor_zero₁₂ _ hT, Functor.map_zero])).ShortExact :=
-  ShortComplex.ShortExact.mk' (HomologySequence.exact₂ _ hT d)
-    ((HomologySequence.mono_homologyMap_mor₁_iff _ hT (d - 1) d).2
-      ((h₃.isZero_homology _ (by lia)).eq_of_src _ _))
-    ((HomologySequence.epi_homologyMap_mor₂_iff _ hT d (d + 1)).2 (hz.eq_of_tgt _ _))
+  ((H 0).homologySequence_shortExact_iff T hT (d - 1) d (d + 1) (by lia) rfl).2
+    ⟨(h₃.isZero_homology (d - 1) (by lia)).eq_of_src _ _, hz.eq_of_tgt _ _⟩
 
 /-- The extension inclusion remains injective after tensoring with any module. -/
 theorem isPure_homology (hz : IsZero ((H (d + 1)).obj T.obj₁)) :
@@ -162,11 +161,12 @@ theorem of_source (hX : flatInDegree R d X) : flatInDegree R d Y := by
   exact (flatInDegree R d).ext_of_isTriangulatedClosed₂ _ hT hX hZ
 
 /-- For an arrow with flat target and cofiber in degree `d`, a single
-vanishing in the next degree suffices for flatness in degree `d` at the source. -/
+vanishing in the next degree gives flatness at the source and purity in degree `d`. -/
 theorem of_target (hY : flatInDegree R d Y) (hz : IsZero ((H (d + 1)).obj X)) :
-    flatInDegree R d X := by
+    flatInDegree R d X ∧ ((H d).map f).hom.IsPure := by
   have := hY.flat_homology
-  refine iff.mpr ⟨fun i hi ↦ ?_, (isPure_homologyMap hf hz).flat_of_flat⟩
+  have hp := isPure_homologyMap hf hz
+  refine ⟨iff.mpr ⟨fun i hi ↦ ?_, hp.flat_of_flat⟩, hp⟩
   by_cases h : i = d + 1
   · exact h.symm ▸ hz
   have := mono_homologyMap hf i h

@@ -101,13 +101,16 @@ theorem flatInDegree_vertices_of_layers
       (fun _ f ↦ flatInDegree.trW_map_of_succ f (fun m _ _ ↦ ht i m)))
       (P.trW.of_isIso (e i).hom))
   refine ⟨hw, hs, fun i j ↦ ?_⟩
-  obtain ⟨hv, _, hl⟩ := (hc i).flatInDegree_stages_of_succ (ht i)
+  obtain ⟨hv, hp, _⟩ := (hc i).flatInDegree_stages_of_succ (ht i)
     (P.prop_of_iso (e i).symm hw) ((hm i).isZero_homology _ (by lia)) j
   have hv' := hv.isZero_homology (d + 1) (by lia)
-  exact ⟨hv, flatInDegree.isPure_homologyMap
-    (P.trW.comp_mem _ _ hl (P.trW.of_isIso (e i).hom)) hv',
+  refine ⟨hv, ?_,
     fun _ f ↦ flatInDegree.isPure_homologyMap
       (flatInDegree.trW_map_of_succ f (fun m _ _ ↦ ht i m)) hv'⟩
+  rw [Functor.map_comp, ModuleCat.hom_comp]
+  refine LinearMap.IsPure.comp ?_ hp
+  apply LinearMap.isPure_of_comp_eq_id (g := ((H d).map (e i).inv).hom)
+  simp [← ModuleCat.hom_comp, ← Functor.map_comp]
 
 end Sequences
 
