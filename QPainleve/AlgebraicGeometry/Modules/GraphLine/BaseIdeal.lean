@@ -73,28 +73,12 @@ theorem _root_.AlgebraicGeometry.Scheme.Hom.graphLineProperty_iff_isIso_support_
 
 variable {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S} (H : IsPullback p q f g)
 
-include H
-
-section
-
-variable (hc : ((pullback p).obj M).fiberRankLELocus 1 = ⊤)
-    [IsClosedImmersion
-      ((M.annihilator (fun U ↦ M.finite_sections_of_isAffineOpen U.val U.property)).subschemeι ≫ f)]
-
-include hc
-
-/-- The defining ideal of the closed immersion into the base also pulls
-back exactly. -/
-theorem ker_support_baseChange :
-    ((((pullback p).obj M).annihilator (finPull p)).subschemeι ≫ q).ker =
-      ((M.annihilator finM).subschemeι ≫ f).ker.comap g := by
-  rw [annihilator_pullback_of_locally_cyclic M p
-    ((fiberRankLELocus_eq_top_iff_fittingIdeal_eq_top _ 1).mp hc)]
-  exact ((M.annihilator finM).comap_map_of_isPullback_of_isClosedImmersion_comp f H).symm
-
+include H in
 /-- The base ideal classifies graph lines on every test scheme, including
 nilpotent thickenings. The recovered line need not be chosen in advance. -/
-theorem graphLineProperty_pullback_iff_of_locally_cyclic :
+theorem graphLineProperty_pullback_iff_of_locally_cyclic
+    (hc : ((pullback p).obj M).fiberRankLELocus 1 = ⊤)
+    [IsClosedImmersion ((M.annihilator finM).subschemeι ≫ f)] :
     q.graphLineProperty ((pullback p).core.obj ⟨M⟩) ↔
       ((M.annihilator finM).subschemeι ≫ f).ker ≤ g.ker := by
   have hp := IdealSheafData.isPullback_subschemeMap_of_eq
@@ -104,12 +88,8 @@ theorem graphLineProperty_pullback_iff_of_locally_cyclic :
     MorphismProperty.of_isPullback (P := @IsClosedImmersion) hp inferInstance
   change q.graphLineProperty ⟨(pullback p).obj M⟩ ↔ _
   rw [q.graphLineProperty_iff_isIso_support_of_locally_cyclic hc,
-    IsClosedImmersion.isIso_iff_ker_eq_bot, ker_support_baseChange H hc,
+    IsClosedImmersion.isIso_iff_ker_eq_bot, IdealSheafData.ker_eq_comap_of_isPullback _ hp.flip,
     IdealSheafData.le_ker_iff_comap_eq_bot]
-
-end
-
-omit H
 
 namespace HasGeometricGraphLines
 
@@ -124,7 +104,7 @@ theorem fiberRankLELocus_one_eq_top : M.fiberRankLELocus 1 = ⊤ := by
   obtain ⟨σ, L, ⟨e⟩⟩ := (M.hasGeometricGraphLines_iff f).mp h K g
   have := isClosedImmersion_of_comp_eq_id _ σ.section_ σ.id
   have ht := Scheme.Hom.fiberRankLELocus_pushforward_line_eq_top σ.section_ L
-  rw [← fiberRankLELocus_congr e, fiberRankLELocus_pullback,
+  rw [M.fiberRankLELocus_eq_preimage 1 _ e,
     Scheme.Hom.preimage_eq_top_iff_range_subset] at ht
   rintro _ ⟨y, rfl⟩
   let l := Limits.pullback.lift x (𝟙 _) (show x ≫ f = 𝟙 _ ≫ g by simp [g])

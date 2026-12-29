@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Detection
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Geometric.Fiber
 public import QPainleve.AlgebraicGeometry.VectorBundle.Field
 import QPainleve.AlgebraicGeometry.Modules.Pushforward.FiniteSupport.Criterion
 import QPainleve.AlgebraicGeometry.Modules.StalkSupport.GeometricFiber
@@ -36,21 +37,25 @@ theorem graphLineProperty_iff_geometric :
       ∃ (_ : M.of.IsQuasicoherent)
         (hM : ∀ U : X.affineOpens, Module.Finite Γ(X, U) Γ(M.of, U)),
         IsProper ((M.of.annihilator hM).subschemeι ≫ f) ∧ M.of.IsFlatOver f ∧
-        ∀ (K : Type u) [Field K] [IsAlgClosed K] (g : Spec (.of K) ⟶ S),
-          (Limits.pullback.snd f g).graphLineProperty
-            ((pullback (Limits.pullback.fst f g)).core.obj M) := by
+        M.of.HasGeometricGraphLines f := by
   constructor
   · intro h
     obtain ⟨hQ, hM, -⟩ := (f.graphLineProperty_iff M).mp h
     have := h.isIso_support hM
-    exact ⟨hQ, hM, inferInstance, h.isFlatOver,
-      fun _ _ _ g ↦ (IsPullback.of_hasPullback f g).graphLineProperty_pullback h⟩
+    refine ⟨hQ, hM, inferInstance, h.isFlatOver, (M.of.hasGeometricGraphLines_iff f).mpr ?_⟩
+    intro K _ _ g
+    obtain ⟨σ, _, L, e⟩ := ((Limits.pullback.snd f g).graphLineProperty_iff_exists_closed _).mp
+      ((IsPullback.of_hasPullback f g).graphLineProperty_pullback h)
+    exact ⟨σ, L, e⟩
   rintro ⟨hQ, hM, hp, hf, h⟩
   apply f.graphLineProperty_of_flat_of_exists M hM hf
   intro s
   let g := S.fromSpecAlgebraicClosure s
-  exact ⟨_, _, g, _, _, ⟨default, S.fromSpecAlgebraicClosure_apply s _⟩,
-    IsPullback.of_hasPullback f g, h _ g⟩
+  obtain ⟨σ, L, e⟩ := (M.of.hasGeometricGraphLines_iff f).mp h _ g
+  refine ⟨_, _, g, _, _, ⟨default, S.fromSpecAlgebraicClosure_apply s _⟩,
+    IsPullback.of_hasPullback f g, ?_⟩
+  exact ((Limits.pullback.snd f g).graphLineProperty_iff_exists_closed _).mpr
+    ⟨σ, AlgebraicGeometry.isClosedImmersion_of_comp_eq_id _ σ.section_ σ.id, L, e⟩
 
 /-- A numerical version of the fibre test. On a finite set of points
 it suffices that the space of sections have dimension one. In particular
