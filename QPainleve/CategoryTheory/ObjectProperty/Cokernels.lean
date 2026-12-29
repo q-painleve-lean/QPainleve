@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.ObjectProperty.Kernels
-public import Mathlib.CategoryTheory.ObjectProperty.FiniteLimits
 
 /-! # Closure under cokernels from closure under coequalizers -/
 

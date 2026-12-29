@@ -57,11 +57,6 @@ theorem isGE_iff (X : C) (n : ℤ) :
   rw [(u i).isGE_iff_isZero_truncLE_obj (n - 1) n (by lia)]
   exact (((F i).truncLECompIso t (u i) (n - 1)).app X).isZero_iff
 
-/-- Membership in the heart is equivalent to membership at every vertex. -/
-theorem mem_heart_iff (X : C) :
-    t.heart X ↔ ∀ i, (u i).heart ((F i).obj X) := by
-  simp only [TStructure.mem_heart_iff, hF.isLE_iff t u, hF.isGE_iff t u, forall_and]
-
 /-- A finite family detects boundedness. The extrema of the vertex bounds
 give common bounds, including when the index type is empty. -/
 theorem mem_bounded_iff [Finite I] (X : C) :

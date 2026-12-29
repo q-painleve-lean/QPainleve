@@ -30,14 +30,6 @@ theorem edgeComparison_app (i : I) (X : J ⥤ A) :
     (edgeComparison e L i).app X = (L i).map (X.map (e i)) := by
   rfl
 
-/-- Every constant diagram satisfies the edge conditions. -/
-theorem commonIsoLocus_edgeComparison_const (B : A) :
-    commonIsoLocus (edgeComparison e L) ((Functor.const J).obj B) := by
-  rw [commonIsoLocus_iff]
-  intro i
-  rw [edgeComparison_app]
-  exact (L i).map_isIso (𝟙 B)
-
 /-- A subdiagram cartesian along the specified edges still satisfies the
 comparison conditions if the functors preserve pullbacks. -/
 theorem commonIsoLocus_edgeComparison_of_isPullback

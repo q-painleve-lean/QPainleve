@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.CategoryTheory.Abelian.FunctorCategory
-public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor
+public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Basic
 public import QPainleve.Algebra.Homology.DerivedCategory.Homology.In
 public import QPainleve.CategoryTheory.Functor.ReflectsIso.Jointly
 public import QPainleve.CategoryTheory.Triangulated.TStructure.VertexRestriction
@@ -89,15 +89,6 @@ theorem vertexBounded_eq_bounded [Finite J] :
   exact ((jointlyReflectIsomorphisms_evaluation J A).mapDerivedCategory.mem_bounded_iff
     t (fun _ ↦ t) X).symm
 
-/-- A triangulated subcategory of derived diagrams stable under truncations
-has bounded induced t-structure exactly when its objects are vertexwise
-bounded, provided there are only finitely many vertices. -/
-theorem bounded_tStructure_iff_le_vertexBounded [Finite J]
-    (P : ObjectProperty (DerivedCategory (J ⥤ A))) [P.IsTriangulated]
-    [P.HasInducedTStructure t] :
-    (∀ X, (P.tStructure t).bounded X) ↔ P ≤ vertexBounded J A := by
-  rw [vertexBounded_eq_bounded, P.bounded_tStructure_iff_le_bounded]
-
 /-- All ordinary diagrams placed in one degree are vertexwise bounded. -/
 @[simp]
 theorem vertexBounded_singleFunctor (X : J ⥤ A) (n : ℤ) :
@@ -112,9 +103,10 @@ theorem vertexBounded_singleFunctor (X : J ⥤ A) (n : ℤ) :
 /-- Vertexwise bounds preserve the ordinary heart of any triangulated
 cohomology condition, even for an infinite diagram. -/
 noncomputable instance instHeartVertexBoundedInfHomologyIn
-    (R : ObjectProperty (J ⥤ A)) [R.ContainsZero]
+    (R : ObjectProperty (J ⥤ A))
     [R.IsClosedUnderIsomorphisms] [(homologyIn.{w} R).IsTriangulated] :
     ((vertexBounded J A ⊓ homologyIn R).tStructure t).Heart R.FullSubcategory :=
+  have := R.containsZero_of_homologyIn.{w}
   (vertexBounded J A ⊓ homologyIn R).tStructureHeart t _ fun X ↦ by
     change vertexBounded J A ((singleFunctor _ 0).obj X) ∧
       homologyIn R ((singleFunctor _ 0).obj X) ↔ _
