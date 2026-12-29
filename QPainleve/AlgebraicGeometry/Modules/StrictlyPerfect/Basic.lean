@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.StrictlyPerfect.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.ShortExact
-import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 
 /-!
 # Terms and operations on strictly perfect complexes
@@ -46,12 +45,26 @@ theorem isFiniteLocallyFree_cycles_of_isStrictlyLE (b n : ℤ) [K.IsStrictlyLE b
 namespace isStrictlyPerfect
 
 /-- The bundle in degree `n` of a strictly perfect complex. -/
-@[expose]
 def term (h : isStrictlyPerfect X K) (n : ℤ) : FiniteLocallyFreeSheaf X :=
   ⟨K.X n, (isStrictlyPerfect_iff K).mp h |>.2 n⟩
 
 @[simp]
-lemma term_obj (h : isStrictlyPerfect X K) (n : ℤ) : (h.term n).obj = K.X n := by rfl
+lemma term_obj (h : isStrictlyPerfect X K) (n : ℤ) : (h.term n).obj = K.X n := (rfl)
+
+/-- Shifting a complex reindexes its bundled terms. -/
+@[simp]
+lemma term_shift (h : isStrictlyPerfect X K) (m n : ℤ) :
+    term (K := K⟦m⟧) ((isStrictlyPerfect X).le_shift m K h) n = h.term (n + m) := by
+  apply ObjectProperty.FullSubcategory.ext
+  exact (term_obj (K := K⟦m⟧) _ n).trans
+    ((shiftFunctor_obj_X' K m n).trans (h.term_obj _).symm)
+
+/-- The term in the occupied degree of a single complex is the original bundle. -/
+@[simp]
+lemma term_single (E : FiniteLocallyFreeSheaf X) (n : ℤ) :
+    (isStrictlyPerfect_single n E.property).term n = E := by
+  apply ObjectProperty.FullSubcategory.ext
+  rw [term_obj, single_obj_X_self]
 
 /-- Cycles are finite locally free from the last possible nonvanishing
 cohomology degree onwards. -/

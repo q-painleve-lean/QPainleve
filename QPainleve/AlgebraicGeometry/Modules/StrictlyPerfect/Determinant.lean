@@ -44,16 +44,11 @@ private noncomputable def value (E : FiniteLocallyFreeSheaf X) :
     Additive (LineBundleClass X) × (X → ℤ) :=
   (Additive.ofMul (LineBundleClass.mk E.det), fun x ↦ E.rank x)
 
-private lemma value_iso {E F : FiniteLocallyFreeSheaf X} (e : E.obj ≅ F.obj) :
-    value E = value F := by
-  have h : LineBundleClass.mk E.det = LineBundleClass.mk F.det :=
-    mk_eq_mk_iff.mpr ⟨(SheafOfModules.isInvertible X).ι.mapIso (detCongr
-      ((isFiniteLocallyFree X).isoMk e))⟩
-  simp only [value, h, rank_eq_of_iso (E := E) (F := F) e]
-
-private lemma value_add {E F G : FiniteLocallyFreeSheaf X}
-    {f : E.obj ⟶ F.obj} {g : F.obj ⟶ G.obj} {hz : f ≫ g = 0}
+private lemma value_add {E F G : FiniteLocallyFreeSheaf X} {A B C : X.Modules}
+    (hE : E.obj = A) (hF : F.obj = B) (hG : G.obj = C)
+    {f : A ⟶ B} {g : B ⟶ C} {hz : f ≫ g = 0}
     (hs : (ShortComplex.mk f g hz).ShortExact) : value F = value E + value G := by
+  subst A B C
   refine Prod.ext ?_ (funext fun x ↦ ?_)
   · exact (congrArg Additive.ofMul (mk_det_of_shortExact hs)).trans (ofMul_mul _ _)
   · change (F.rank x : ℤ) = E.rank x + (G.rank x : ℤ)
@@ -62,7 +57,8 @@ private lemma value_add {E F G : FiniteLocallyFreeSheaf X}
 private lemma value_zero {E : FiniteLocallyFreeSheaf X} (h : IsZero E.obj) : value E = 0 := by
   have hs : (ShortComplex.mk (𝟙 E.obj) (𝟙 E.obj) (h.eq_of_src _ _)).ShortExact :=
     ⟨ShortComplex.exact_of_isZero_X₂ _ h⟩
-  exact add_left_cancel ((value_add hs).symm.trans (add_zero _).symm)
+  have hv := value_add (E := E) (F := E) (G := E) rfl rfl rfl hs
+  exact add_left_cancel (hv.symm.trans (add_zero _).symm)
 
 private noncomputable def alternating (h : isStrictlyPerfect X K) :=
   ∑ᶠ n : ℤ, (n.negOnePow : ℤ) • value (h.term n)
@@ -70,7 +66,7 @@ private noncomputable def alternating (h : isStrictlyPerfect X K) :=
 private lemma alternating_sum (h : isStrictlyPerfect X K)
     {s : Finset ℤ} (hs : ∀ n ∉ s, IsZero (K.X n)) :
     h.alternating = finiteEulerSum (fun n ↦ value (h.term n)) s :=
-  (finiteEulerSum_eq_finsum _ fun n hn ↦ value_zero (hs n hn)).symm
+  (finiteEulerSum_eq_finsum _ fun n hn ↦ value_zero (by rw [term_obj]; exact hs n hn)).symm
 
 /-- The alternating product of determinant classes, in the Picard group of `X`. -/
 noncomputable def determinantClass (h : isStrictlyPerfect X K) : LineBundleClass X :=
@@ -106,7 +102,7 @@ private lemma alternating_shift (h : isStrictlyPerfect X K) (m : ℤ)
     have hu : n - m ∉ s := fun hu ↦ hn (Finset.mem_map.mpr ⟨n - m, hu, sub_add_cancel _ _⟩)
     exact (hs _ hu).of_iso (K.shiftFunctorObjXIso m (n - m) n (by lia)).symm
   rw [h'.alternating_sum hs, h.alternating_sum ht, ← finiteEulerSum_reindex_add]
-  exact finiteEulerSum_congr fun n _ ↦ value_iso (K.shiftFunctorObjXIso m n _ rfl)
+  exact finiteEulerSum_congr fun n _ ↦ congrArg value (h.term_shift m n)
 
 /-- Shifting by an odd number of degrees dualizes the determinant class. -/
 @[simp]
@@ -146,8 +142,8 @@ private lemma alternating_add : h₂.alternating = h₁.alternating + h₃.alter
     exact (h n hn).of_epi ((S.map (eval _ _ n)).g)
   rw [h₂.alternating_sum h, h₁.alternating_sum hz₁, h₃.alternating_sum hz₃,
     ← finiteEulerSum_add]
-  exact finiteEulerSum_congr fun n _ ↦ value_add (E := h₁.term n) (F := h₂.term n)
-    (G := h₃.term n) (ht n)
+  exact finiteEulerSum_congr fun n _ ↦ value_add (h₁.term_obj n)
+    (h₂.term_obj n) (h₃.term_obj n) (ht n)
 
 /-- Determinant classes multiply along short exact sequences of strictly perfect complexes. -/
 theorem _root_.CategoryTheory.ShortComplex.ShortExact.determinantClass_eq :
@@ -197,7 +193,7 @@ private lemma alternating_zero (h : isStrictlyPerfect X K) (hex : K.Acyclic) :
   let Z (n : ℤ) : FiniteLocallyFreeSheaf X :=
     ⟨K.cycles n, h.isFiniteLocallyFree_cycles n fun i _ ↦ hex i⟩
   have he (n : ℤ) : value (h.term n) = value (Z n) + value (Z (n + 1)) :=
-    value_add (E := Z n) (G := Z (n + 1))
+    value_add (E := Z n) (G := Z (n + 1)) rfl (h.term_obj n) rfl
       (K.shortExact_mk_iCycles_toCycles n (n + 1) rfl (hex _))
   have hz (n : ℤ) (hn : n < a ∨ b < n) : value (Z n) = 0 :=
     value_zero ((hs n hn).of_mono (K.iCycles n))
@@ -267,10 +263,9 @@ theorem determinantClass_single (E : FiniteLocallyFreeSheaf X) (n : ℤ) :
   have he := isStrictlyPerfect_single n E.property
   have hs (i : ℤ) (hi : i ∉ ({n} : Finset ℤ)) :=
     isZero_single_obj_X (.up ℤ) n E.obj i (by simpa using hi)
-  have ht := value_iso (E := he.term n) (F := E) (singleObjXSelf (.up ℤ) n E.obj)
   apply Additive.ofMul.injective
   change he.alternating.1 = _
-  rw [he.alternating_sum hs, finiteEulerSum_def, Finset.sum_singleton, ht, ofMul_zpow]
+  rw [he.alternating_sum hs, finiteEulerSum_def, Finset.sum_singleton, term_single, ofMul_zpow]
   rfl
 
 /-- A bundle placed in degree `n` contributes its rank with sign `(-1)ⁿ`. -/
@@ -281,8 +276,7 @@ theorem virtualRank_single (E : FiniteLocallyFreeSheaf X) (n : ℤ) (x : X) :
   have he := isStrictlyPerfect_single n E.property
   have hs (i : ℤ) (hi : i ∉ ({n} : Finset ℤ)) :=
     isZero_single_obj_X (.up ℤ) n E.obj i (by simpa using hi)
-  rw [he.virtualRank_eq_sum hs, Finset.sum_singleton,
-    rank_eq_of_iso (E := he.term n) (F := E) (singleObjXSelf (.up ℤ) n E.obj)]
+  rw [he.virtualRank_eq_sum hs, Finset.sum_singleton, term_single]
 
 end isStrictlyPerfect
 

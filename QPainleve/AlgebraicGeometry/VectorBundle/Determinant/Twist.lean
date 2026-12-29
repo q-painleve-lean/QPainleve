@@ -106,28 +106,23 @@ theorem prod_mk_det_tensor {I : Type*} (s : Finset I) (E : I → FiniteLocallyFr
     (h : ∀ x, ∑ i ∈ s, w i * (E i).rank x = r) :
     (∏ i ∈ s, mk (E i ⊗ (InvertibleSheaf.toFiniteLocallyFree X).obj L).det ^ w i) =
       (∏ i ∈ s, mk (E i).det ^ w i) * mk L ^ r := by
-  let p : X → (s → ℕ) := fun x i ↦ (E i).rank x
+  let p := LocallyConstant.unflip (fun i : s ↦ (E i).rank)
   let e := (equivShrink.{u} (Set.range p)).symm
-  let U (v : Shrink.{u} (Set.range p)) : X.Opens :=
-    ⟨⋂ i : s, {x | (E i).rank x = (e v).val i},
-      isOpen_iInter_of_finite fun i ↦ (E i).rank.isLocallyConstant.isOpen_fiber _⟩
-  have mem (x : X) (v) : x ∈ U v ↔ p x = (e v).val :=
-    Set.mem_iInter.trans funext_iff.symm
-  have hc : ⨆ v, U v = ⊤ :=
-    top_unique fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr
-      ⟨e.symm ⟨p x, x, rfl⟩, (mem x _).mpr (by simp)⟩
-  have hd : Pairwise (Function.onFun Disjoint U) := by
-    intro v v' hv
-    refine disjoint_iff_inf_le.mpr fun x hx ↦ hv (e.injective (Subtype.ext ?_))
-    exact ((mem x v).mp hx.1).symm.trans ((mem x v').mp hx.2)
-  apply eq_of_pullback_eq_of_clopenCover (U := U) hc hd
+  let q := LocallyConstant.desc (Set.rangeFactorization p) p rfl Subtype.val_injective
+  let g := q.map e.symm
+  let U (v) : X.Opens := (g.fiberClopens v).toOpens
+  apply eq_of_pullback_eq_of_clopenCover (U := U) g.iSup_toOpens_fiberClopens
+    (fun _ _ h ↦ TopologicalSpace.Opens.coe_disjoint.mp
+      (TopologicalSpace.Clopens.coe_disjoint.mpr (g.pairwise_disjoint_fiberClopens h)))
   intro v
   obtain ⟨x, hx⟩ := (e v).property
   let j := (U v).ι
   have hr (i : I) (hi : i ∈ s) (y : (U v : Scheme)) :
       ((FiniteLocallyFreeSheaf.pullback j).obj (E i)).rank y = (E i).rank x := by
     rw [rank_pullback_apply]
-    exact congrFun (((mem (j y) v).mp y.property).trans hx.symm) ⟨i, hi⟩
+    have hy : e.symm (q (j y)) = v := LocallyConstant.mem_fiberClopens.mp
+      (show j y ∈ g.fiberClopens v from y.property)
+    exact congrFun ((congrArg Subtype.val (e.symm_apply_eq.mp hy)).trans hx.symm) ⟨i, hi⟩
   rw [← pullbackHom_apply, ← pullbackHom_apply, map_mul, map_prod, map_prod]
   simp only [map_zpow, pullbackHom_apply]
   rw [← h x]
