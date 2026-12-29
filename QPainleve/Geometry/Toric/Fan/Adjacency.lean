@@ -32,16 +32,6 @@ namespace TauCeti.Toric.Fan
 variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
 
-/-- The two neighbours of a ray are distinct when both successive determinants
-in the given orientation are one. -/
-theorem ray_neighbors_ne_of_det (b : Module.Basis (Fin 2) ℤ N)
-    {ρ τ υ : Φ.Ray}
-    (h : b.detDualEquiv ρ.primitiveGenerator τ.primitiveGenerator = 1)
-    (h' : b.detDualEquiv τ.primitiveGenerator υ.primitiveGenerator = 1) : ρ ≠ υ := by
-  rintro rfl
-  rw [b.detDualEquiv_swap, h] at h'
-  omega
-
 /-- Two distinct rays sharing a cone of a regular rank-two fan have primitive generators
 which, in the given order, form an integral basis. -/
 theorem exists_basis_of_ray_ne_of_le {ρ τ : Φ.Ray} {σ : Φ.cones}

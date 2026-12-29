@@ -60,6 +60,15 @@ theorem Ray.ne_of_detDualEquiv_ne_zero (b : Module.Basis (Fin 2) ℤ N) {ρ τ :
   rintro rfl
   exact hd (b.detDualEquiv_self _)
 
+/-- The first and third rays are distinct if both successive determinants are one. -/
+theorem ray_neighbors_ne_of_det (b : Module.Basis (Fin 2) ℤ N)
+    {ρ τ υ : Φ.Ray}
+    (h : b.detDualEquiv ρ.primitiveGenerator τ.primitiveGenerator = 1)
+    (h' : b.detDualEquiv τ.primitiveGenerator υ.primitiveGenerator = 1) : ρ ≠ υ := by
+  rintro rfl
+  rw [b.detDualEquiv_swap, h] at h'
+  omega
+
 /-- A character lies in the dual semigroup of a ray exactly when it pairs nonnegatively
 with the primitive generator. -/
 theorem Ray.mem_rayDualSemigroup_iff (ρ : Φ.Ray) (a : N →+ ℤ) :
