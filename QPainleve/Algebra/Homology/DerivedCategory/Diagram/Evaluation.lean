@@ -8,6 +8,9 @@ module
 public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
 import TauCeti.Algebra.Homology.DerivedCategory.Functoriality
+import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Basic
+import QPainleve.CategoryTheory.Functor.ReflectsIso.Jointly
+import QPainleve.CategoryTheory.Triangulated.TStructure.Detection
 
 /-! # Evaluation of a derived diagram and its cohomology -/
 
@@ -16,6 +19,8 @@ public noncomputable section
 open CategoryTheory CategoryTheory.Limits
 
 namespace DerivedCategory
+
+open DerivedCategory.TStructure
 
 universe v w
 
@@ -49,21 +54,15 @@ def vertexDiagramCompHomologyFunctorIso (d : ℤ) :
     (X.vertexDiagramCompHomologyFunctorIso d).inv.app j =
       (((evaluation J A).obj j).mapDerivedCategoryCompHomologyFunctorIso d).inv.app X := (rfl)
 
-/-- Vanishing of a cohomology object is detected at all vertices. -/
-theorem isZero_homology_iff_vertexDiagram (d : ℤ) :
-    IsZero ((homologyFunctor _ d).obj X) ↔
-      ∀ j, IsZero ((homologyFunctor A d).obj (X.vertexDiagram.obj j)) := by
-  rw [← (X.vertexDiagramCompHomologyFunctorIso d).isZero_iff]
-  exact Functor.isZero_iff _
-
 /-- Pointwise concentration gives both bounds in the derived category
 of diagrams, enabling the natural comparison with a single object. -/
 theorem isGE_and_isLE_of_vertexDiagram (d : ℤ)
     (h : ∀ j n, n ≠ d → IsZero ((homologyFunctor A n).obj (X.vertexDiagram.obj j))) :
     X.IsGE d ∧ X.IsLE d := by
-  have hz (n : ℤ) (hn : n ≠ d) :=
-    (X.isZero_homology_iff_vertexDiagram n).mpr fun j ↦ h j n hn
-  exact ⟨(isGE_iff _ _).mpr fun n hn ↦ hz n (by lia),
-    (isLE_iff _ _).mpr fun n hn ↦ hz n (by lia)⟩
+  have hF := (jointlyReflectIsomorphisms_evaluation J A).mapDerivedCategory
+  exact ⟨(hF.isGE_iff t (fun _ ↦ t) X d).mpr fun j ↦
+      (isGE_iff _ _).mpr fun n hn ↦ h j n (by lia),
+    (hF.isLE_iff t (fun _ ↦ t) X d).mpr fun j ↦
+      (isLE_iff _ _).mpr fun n hn ↦ h j n (by lia)⟩
 
 end DerivedCategory

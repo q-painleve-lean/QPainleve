@@ -41,23 +41,20 @@ def mapDerivedCategoryFanIso :
   let ρ (i : ι) : M i ⟶ F := B.ι i
   have hs : ∑ i, π i ≫ ρ i = 𝟙 F :=
     IsBilimit.total (biconeIsBilimitOfLimitConeOfIsLimit h)
-  refine ⟨biproduct.lift (fun i ↦ (π i).mapDerivedCategory.app X),
-    biproduct.desc (fun i ↦ (ρ i).mapDerivedCategory.app X), ?_, ?_⟩
-  · rw [biproduct.lift_desc]
-    simpa only [mapDerivedCategory_sum, mapDerivedCategory_comp, app_sum, comp_app,
-      mapDerivedCategory_id, id_app] using congr_app (congrArg mapDerivedCategory hs) X
-  · apply biproduct.hom_ext'
-    intro i
-    apply biproduct.hom_ext
-    intro j
-    rw [biproduct.ι_desc_assoc, Category.assoc, biproduct.lift_π,
-      ← comp_app, ← mapDerivedCategory_comp, Category.comp_id]
-    by_cases hij : i = j
-    · subst j
-      rw [show ρ i ≫ π i = 𝟙 _ from bicone_ι_π_self B i]
-      simp
-    · rw [show ρ i ≫ π j = 0 from bicone_ι_π_ne B hij]
-      simp [biproduct.ι_π_ne _ hij]
+  let b : Bicone (fun i ↦ (M i).mapDerivedCategory.obj X) :=
+    { pt := F.mapDerivedCategory.obj X
+      π := fun i ↦ (π i).mapDerivedCategory.app X
+      ι := fun i ↦ (ρ i).mapDerivedCategory.app X
+      ι_π := by
+        intro i j
+        rw [← comp_app, ← mapDerivedCategory_comp]
+        by_cases hij : i = j
+        · subst j
+          simp [show ρ i ≫ π i = 𝟙 _ from bicone_ι_π_self B i]
+        · simp [hij, show ρ i ≫ π j = 0 from bicone_ι_π_ne B hij] }
+  refine biproduct.uniqueUpToIso _ (isBilimitOfTotal b ?_)
+  simpa only [b, mapDerivedCategory_sum, mapDerivedCategory_comp, app_sum, comp_app,
+    mapDerivedCategory_id, id_app] using congr_app (congrArg mapDerivedCategory hs) X
 
 @[reassoc (attr := simp)] theorem mapDerivedCategoryFanIso_hom_π (i : ι) :
     (h.mapDerivedCategoryFanIso X).hom ≫ biproduct.π _ i = (π i).mapDerivedCategory.app X :=
@@ -90,14 +87,18 @@ def mapDerivedCategoryBinaryFanIso :
   have iq : i ≫ q = 0 := B.inl_snd
   have jp : j ≫ p = 0 := B.inr_fst
   have jq : j ≫ q = 𝟙 _ := B.inr_snd
-  refine ⟨biprod.lift (p.mapDerivedCategory.app X) (q.mapDerivedCategory.app X),
-    biprod.desc (i.mapDerivedCategory.app X) (j.mapDerivedCategory.app X), ?_, ?_⟩
-  · rw [biprod.lift_desc]
-    simpa using congr_app (congrArg mapDerivedCategory hs) X
-  · apply biprod.hom_ext' <;> apply biprod.hom_ext <;>
-      simp only [biprod.inl_desc_assoc, biprod.inr_desc_assoc, Category.assoc,
-        biprod.lift_fst, biprod.lift_snd, Category.comp_id, ← comp_app,
-        ← mapDerivedCategory_comp] <;> simp [ip, iq, jp, jq]
+  let b : BinaryBicone (G.mapDerivedCategory.obj X) (H.mapDerivedCategory.obj X) :=
+    { pt := F.mapDerivedCategory.obj X
+      fst := p.mapDerivedCategory.app X
+      snd := q.mapDerivedCategory.app X
+      inl := i.mapDerivedCategory.app X
+      inr := j.mapDerivedCategory.app X
+      inl_fst := by simpa using congr_app (congrArg mapDerivedCategory ip) X
+      inl_snd := by simpa using congr_app (congrArg mapDerivedCategory iq) X
+      inr_fst := by simpa using congr_app (congrArg mapDerivedCategory jp) X
+      inr_snd := by simpa using congr_app (congrArg mapDerivedCategory jq) X }
+  refine biprod.uniqueUpToIso _ _ (isBinaryBilimitOfTotal b ?_)
+  simpa [b] using congr_app (congrArg mapDerivedCategory hs) X
 
 @[reassoc (attr := simp)] theorem mapDerivedCategoryBinaryFanIso_hom_fst :
     (h.mapDerivedCategoryBinaryFanIso X).hom ≫ biprod.fst = p.mapDerivedCategory.app X :=
