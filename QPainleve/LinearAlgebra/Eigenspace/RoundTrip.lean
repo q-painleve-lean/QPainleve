@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Module.LinearMap.Index
 public import QPainleve.LinearAlgebra.Eigenspace.Shift
-import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Eigenspace.Zero
 import TauCeti.LinearAlgebra.Charpoly.Comp
 import TauCeti.LinearAlgebra.Eigenspace.Range

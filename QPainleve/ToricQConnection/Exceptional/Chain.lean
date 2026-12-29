@@ -46,7 +46,7 @@ variable [CommRing K] (V : Fin (n + 1) → Type*)
 
 /-- Linear data at the vertices of a boundary chain. The two factorizations
 at each edge imply that both arrows intertwine the vertex operators. -/
-structure BoundaryChain where
+@[ext] structure BoundaryChain where
   /-- Tangential coordinate at each vertex. -/
   coordinate : ∀ j, End K (V j)
   /-- Arrow toward the base vertex. -/
