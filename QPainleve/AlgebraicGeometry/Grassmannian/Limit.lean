@@ -74,12 +74,9 @@ theorem exists_pullback_obj_iso_of_generatingSections
       Nonempty ((Scheme.Modules.pullback (c.π.app i)).obj V.obj ≅ Q.obj) := by
   let S := ⊤_ Scheme.{u}
   let g : c.pt ⟶ S := terminal.from _
-  let t : D ⟶ (Functor.const I).obj S :=
-    { app i := terminal.from _
-      naturality _ _ _ := terminal.hom_ext _ _ }
-  have ht : c.π ≫ t = (Functor.const I).map g := by
-    ext i : 2
-    exact terminal.hom_ext _ _
+  let h := Functor.isTerminalConst I (terminalIsTerminal (C := Scheme.{u}))
+  let t := h.from D
+  have ht : c.π ≫ t = (Functor.const I).map g := h.hom_ext _ _
   let M : S.Modules := SheafOfModules.free σ.I
   let N : c.pt.Modules := SheafOfModules.free σ.I
   have : Finite σ.I := hσ.finite
