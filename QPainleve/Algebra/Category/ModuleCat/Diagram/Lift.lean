@@ -9,7 +9,6 @@ public import QPainleve.Algebra.Category.ModuleCat.Diagram.Stability
 public import QPainleve.Algebra.Homology.ShortComplex.ModuleCat.Index
 import QPainleve.Algebra.Category.ModuleCat.Diagram.Edge
 import TauCeti.Algebra.Homology.ShortComplex.ShortExact
-import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
 /-!
 # Realizing the diagonal on an invariant submodule
@@ -68,14 +67,15 @@ theorem exists_shortExact_of_invariant
   obtain ⟨Y, i, hi, he, hs, hmax⟩ := (X.invariant_iff_exists_saturated_subdiagram S).mp hv
   have := (Module.Finite.equiv_iff (kerGluingDifferenceEquiv _ hq)).mp hker
   have := finiteDimensional_ker_pi_mkQ_comap P S.injective_subtype
-  have (l : ι) : Mono (X.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
-  obtain ⟨hk, hc, hy⟩ := X.finite_and_index_gluingDifference_of_saturated p i
-    (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l))))
-    (fun l ↦ hs _ _ (p l) (hp l)) S he
   let T := ShortComplex.cokernelSequence i
   have ht : T.ShortExact := TauCeti.cokernelSequence_shortExact i
   let E := evaluation J (ModuleCat.{u} K)
   have hu (k : J) := ht.map_of_exact (E.obj k)
+  have (k : J) : Mono (i.app k) := (hu k).mono_f
+  have (l : ι) : Mono (X.map (p l)) := (ModuleCat.mono_iff_injective _).mpr (hq l)
+  obtain ⟨hk, hc, hy⟩ := X.finite_and_index_gluingDifference_of_saturated p i
+    (fun l ↦ (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac (i.naturality (p l))))
+    (fun l ↦ hs _ _ (p l) (hp l)) S he
   obtain ⟨-, hz, hf, ha⟩ :=
     ShortComplex.finiteDimensional_and_index_gluingDifference_of_shortExact
       (M := fun l ↦ E.obj (j l)) (W := E.obj w) (fun l ↦ E.map (p l))
