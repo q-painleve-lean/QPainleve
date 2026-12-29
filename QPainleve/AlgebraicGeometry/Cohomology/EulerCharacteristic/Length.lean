@@ -18,7 +18,7 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules
 
 /-- Euler characteristic of an object isomorphic to zero. -/
-theorem lengthEulerChar_eq_zero_of_isZero (R : Type u) [CommRing R] {X : Scheme.{u}}
+@[simp] theorem lengthEulerChar_eq_zero_of_isZero (R : Type u) [CommRing R] {X : Scheme.{u}}
     [X.Over (Spec (.of R))] {M : X.Modules} (h : IsZero M) : lengthEulerChar R M = 0 := by
   rw [lengthEulerChar_eq_sum_range R M (n := 0) fun i _ ↦ subsingleton_cohomology_of_isZero h i,
     Finset.sum_range_zero]

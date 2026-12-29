@@ -47,7 +47,7 @@ theorem torsionClass_eq_of_iso {N : X.Modules} [N.IsQuasicoherent] [N.IsFiniteTy
   congrArg (weilToLineBundleClassHom X) (M.torsionDivisor_eq_of_iso hM e)
 
 /-- The zero sheaf contributes no codimension-one multiplicities. -/
-theorem torsionClass_eq_zero_of_isZero (hz : IsZero M) : M.torsionClass hM = 0 := by
+@[simp] theorem torsionClass_eq_zero_of_isZero (hz : IsZero M) : M.torsionClass hM = 0 := by
   rw [torsionClass, M.torsionDivisor_eq_zero_of_isZero hM hz, map_zero]
 
 /-- Additivity in a short exact sequence of coherent torsion sheaves. -/

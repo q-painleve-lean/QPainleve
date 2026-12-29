@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Class
 public import QPainleve.AlgebraicGeometry.Chow.EffectiveClass
 import TauCeti.AlgebraicGeometry.Cohomology.EulerCharacteristic.Twist
-import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Abelian
+import TauCeti.AlgebraicGeometry.Modules.PseudoCoherent.Noetherian
 
 /-! # The surface functional given by a divisor and an Euler characteristic
 
@@ -53,7 +53,7 @@ theorem weightedEulerChar_eq_of_iso {N : X.Modules} [N.IsQuasicoherent] [N.IsFin
     lengthEulerChar_congr k e]
 
 /-- A zero sheaf has weight zero. -/
-theorem weightedEulerChar_eq_zero_of_isZero (hz : IsZero M) :
+@[simp] theorem weightedEulerChar_eq_zero_of_isZero (hz : IsZero M) :
     weightedEulerChar k H d M hM = 0 := by
   rw [weightedEulerChar, M.torsionClass_eq_zero_of_isZero hM hz, toMul_zero,
     classIntersectionNumber_one_right, lengthEulerChar_eq_zero_of_isZero k hz, mul_zero, add_zero]
@@ -74,11 +74,8 @@ theorem weightedEulerChar_eq_add_of_shortExact [IsProper (X ↘ Spec (.of k))]
         h₂ (by rw [stalkSupport_eq_union_of_shortExact hs]; exact Or.inr hx)) := by
   have := hs.epi_g
   obtain ⟨_, _⟩ := hs.exact.isQuasicoherent_and_isFiniteType_X₃
-  have hfp (N : X.Modules) [N.IsQuasicoherent] [N.IsFiniteType] : N.IsFinitePresentation :=
-    (SheafOfModules.isFinitePresentation X.ringCatSheaf).prop_of_iso
-      kernelZeroIsoSource (isFinitePresentation_kernel (0 : N ⟶ N))
-  have := hfp S.X₁
-  have := hfp S.X₂
+  have := (isPseudoCoherent_of_isLocallyNoetherian S.X₁).isFinitePresentation
+  have := (isPseudoCoherent_of_isLocallyNoetherian S.X₂).isFinitePresentation
   have he := twistedEulerChar_eq_add k hs 1
   simp only [twistedEulerChar_one] at he
   simp only [weightedEulerChar, torsionClass_eq_add_of_shortExact hs h₂, toMul_add,

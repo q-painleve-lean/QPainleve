@@ -80,7 +80,7 @@ theorem coeff_torsionDivisor_eq_zero_iff (p : CodimensionOnePoint X) :
   rw [WeilDivisor.mem_support_iff, Ne, coeff_torsionDivisor_eq_zero_iff, not_not]
 
 /-- A zero sheaf has no codimension-one multiplicities. -/
-theorem torsionDivisor_eq_zero_of_isZero (hz : IsZero M) : M.torsionDivisor hM = 0 := by
+@[simp] theorem torsionDivisor_eq_zero_of_isZero (hz : IsZero M) : M.torsionDivisor hM = 0 := by
   apply WeilDivisor.ext
   intro p
   rw [WeilDivisor.coeff_zero, coeff_torsionDivisor_eq_zero_iff, mem_stalkSupport,
