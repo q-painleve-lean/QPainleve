@@ -38,6 +38,12 @@ noncomputable def residualFactors : Fin (m + 1) → X.IdealSheafData :=
     residualFactors E (Fin.last m) = E (Fin.last m) :=
   Fin.snoc_last ..
 
+/-- Each residual divisor is a closed subscheme of the corresponding total divisor. -/
+theorem le_residualFactors (l : Fin (m + 1)) : E l ≤ residualFactors E l := by
+  induction l using Fin.lastCases with
+  | last => rw [residualFactors_last]
+  | cast j => rw [residualFactors_castSucc]; exact le_colon _ _
+
 variable {E} (hc : ∀ i, (E i).IsEffectiveCartier) (hm : Monotone E)
 
 include hc hm in

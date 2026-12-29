@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Euler
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Flag
+import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 
 /-! # The exceptional twist at a repeated geometric point
 
@@ -75,11 +76,16 @@ theorem exists_exceptionalFlag_degree_alongBoundary
       Chow.classIntersectionNumber k M.1 L (T.exceptionalClass (σ j)) -
         (hr.centreResidueDegree k (σ j) : ℤ) = d - 1 := by
     rw [hL, hr.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one]
-  have hi := h.intersectionNumber_residual_mul_exceptionalTail k hr hd.le L le_rfl hnum l
+  have hdim (j : Fin (m + 1)) : topologicalKrullDim (E j).subscheme ≤ 1 :=
+    (h.cartier j).topologicalKrullDim_subscheme_le (d := 1) hd.le
+  have hR :=
+    (inclusion (le_residualFactors E l)).isClosedEmbedding.isInducing.topologicalKrullDim_le
+  have hi := h.intersectionNumber_residual_mul_exceptionalTail k hr L (hdim 0) le_rfl hnum l
   refine ⟨?_, hi, ?_⟩
-  · exact (h.eulerCharBelow_total_mul_exceptionalTail k hr hd.le L l
+  · exact (h.eulerCharBelow_total_mul_exceptionalTail k hr L l (hdim l)
       (σ.monotone (Fin.zero_le l))).trans (hL l)
-  · rw [h.eulerCharBelow_residual_eq_intersectionNumber_add k hr hd.le, hi,
+  · rw [h.eulerCharBelow_residual_eq_intersectionNumber_add k hr _ l (hR.trans (hdim l)),
+      hi,
       hr.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one]
     split <;> simp
 
