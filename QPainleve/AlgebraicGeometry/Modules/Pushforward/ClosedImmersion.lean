@@ -5,10 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
-import TauCeti.AlgebraicGeometry.Modules.Stalk.Pushforward
-import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
-import TauCeti.AlgebraicGeometry.Modules.Restriction.Stalk
+public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Pushforward
 
 /-! # Closedness of an immersion from the support of a module -/
 
@@ -22,18 +19,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y : Scheme.{u}} {U V : X.Opens}
-
-/-- Where the pushforward vanishes, no point of the stalk support can map. -/
-theorem image_stalkSupport_subset_compl_of_isZero_restrict_pushforward (i : Y ⟶ X)
-    (hi : Topology.IsInducing i.base) (M : Y.Modules)
-    (h : IsZero (((pushforward i).obj M).restrict U.ι)) :
-    i '' M.stalkSupport ⊆ (U : Set X)ᶜ := by
-  rintro _ ⟨y, hM, rfl⟩ hy
-  have := mem_stalkSupport.mp hM
-  have hn := (stalkPushforwardₛₗ_bijective i M y hi).surjective.nontrivial
-  have hs := (isZero_iff_forall_subsingleton_stalk _).mp h ⟨i y, hy⟩
-  exact not_nontrivial_iff_subsingleton.mpr hs
-    ((restrictStalkAddEquiv U.ι _ ⟨i y, hy⟩).toEquiv.nontrivial_congr.mpr hn)
 
 /-- A closed immersion into one member of a two-open cover is closed in the
 ambient scheme if the direct image of a module of full support vanishes
