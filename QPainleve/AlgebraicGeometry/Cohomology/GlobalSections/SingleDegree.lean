@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.Derived.GlobalSections
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Basic
-public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.SingleDegree
+public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Acyclic
 
 /-! # Recovering coefficients from derived global sections in a single degree -/
 
@@ -21,7 +21,84 @@ universe u v w
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable (R : Type u) [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
-    [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
+
+private theorem isZero_rightDerived_globalSectionsBaseFunctor_succ (M : X.Modules)
+    (h : ∀ k : ℕ, Subsingleton (Cohomology M (k + 1))) (k : ℕ) :
+    IsZero (((globalSectionsBaseFunctor R X).rightDerived (k + 1)).obj M) := by
+  refine IsZero.of_iso ?_ ((rightDerivedGlobalSectionsBaseFunctorIso R X (k + 1)).app M)
+  exact ModuleCat.isZero_iff_subsingleton.mpr (h k)
+
+variable [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
+
+/-- For a sheaf with vanishing higher cohomology, derived global sections
+in any single degree are computed by ordinary global sections. -/
+def derivedGlobalSectionsSingleIsoOfAcyclic (M : X.Modules)
+    (h : ∀ k : ℕ, Subsingleton (Cohomology M (k + 1))) (n : ℤ) :
+    (derivedGlobalSections R X).obj ((singleFunctor X.Modules n).obj M) ≅
+      (singleFunctor (ModuleCat R) n).obj ((globalSectionsBaseFunctor R X).obj M) :=
+  (globalSectionsBaseFunctor R X).rightDerivedFunctorSingleIsoOfAcyclic n M
+    (isZero_rightDerived_globalSectionsBaseFunctor_succ R M h)
+
+/-- The acyclic comparison carries derived maps to maps of ordinary sections. -/
+@[reassoc (attr := simp)]
+theorem derivedGlobalSectionsSingleIsoOfAcyclic_hom_naturality {M N : X.Modules}
+    (hM : ∀ k : ℕ, Subsingleton (Cohomology M (k + 1)))
+    (hN : ∀ k : ℕ, Subsingleton (Cohomology N (k + 1))) (n : ℤ) (f : M ⟶ N) :
+    (derivedGlobalSections R X).map ((singleFunctor X.Modules n).map f) ≫
+        (derivedGlobalSectionsSingleIsoOfAcyclic R N hN n).hom =
+      (derivedGlobalSectionsSingleIsoOfAcyclic R M hM n).hom ≫
+        (singleFunctor (ModuleCat R) n).map ((globalSectionsBaseFunctor R X).map f) :=
+  (globalSectionsBaseFunctor R X).rightDerivedFunctorSingleIsoOfAcyclic_hom_naturality n
+    (isZero_rightDerived_globalSectionsBaseFunctor_succ R M hM)
+    (isZero_rightDerived_globalSectionsBaseFunctor_succ R N hN) f
+
+-- Match before evaluation at ⊤ simplifies, giving the degree-zero formulas priority.
+/-- On homology in degree `n`, the acyclic comparison recovers ordinary sections. -/
+@[reassoc (attr := simp↓ low)]
+theorem homologyFunctor_map_derivedGlobalSectionsSingleIsoOfAcyclic_hom (M : X.Modules)
+    (h : ∀ k : ℕ, Subsingleton (Cohomology M (k + 1))) (n : ℤ) :
+    (homologyFunctor _ n).map (derivedGlobalSectionsSingleIsoOfAcyclic R M h n).hom ≫
+        (singleFunctorCompHomologyFunctorIso _ n).hom.app _ =
+      ((globalSectionsBaseFunctor R X).rightDerivedFunctorSingleSelfIso n).hom.app M :=
+  (globalSectionsBaseFunctor R X).homologyFunctor_map_rightDerivedFunctorSingleIsoOfAcyclic_hom
+    n M (isZero_rightDerived_globalSectionsBaseFunctor_succ R M h)
+
+/-- In degree zero the canonical comparison for a single sheaf factors through
+zeroth cohomology and the identification with ordinary sections. -/
+theorem rightDerivedFunctorSingleSelfIso_zero_hom_app_globalSectionsBaseFunctor
+    (M : X.Modules) :
+    ((globalSectionsBaseFunctor R X).rightDerivedFunctorSingleSelfIso 0).hom.app M =
+      (derivedGlobalSectionsHomologyIso R X 0).hom.app M ≫
+        ((cohomologyZeroBaseLinearEquiv R X M).trans
+          (globalSectionsLinearEquivSectionsBaseTop R M)).toModuleIso.hom := by
+  let F := globalSectionsBaseFunctor R X
+  have he : derivedGlobalSectionsHomologyIso R X 0 =
+      F.rightDerivedFunctorHomologyIso 0 ≪≫ rightDerivedGlobalSectionsBaseFunctorIso R X 0 :=
+    derivedGlobalSectionsHomologyIso_natCast R X 0
+  rw [Functor.rightDerivedFunctorSingleSelfIso_zero_hom_app, he, Iso.trans_hom,
+    NatTrans.comp_app]
+  erw [Category.assoc]
+  congr 1
+  apply (cancel_epi (F.toRightDerivedZero.app M)).mp
+  rw [IsIso.hom_inv_id]
+  ext x
+  exact ((globalSectionsLinearEquivSectionsBaseTop_apply R M _).trans
+    ((cohomologyZeroBaseLinearEquiv_apply R X M _).trans
+      ((congrArg (cohomologyZeroEquiv M)
+        (rightDerivedGlobalSectionsBaseFunctorIso_hom_app_toRightDerivedZero_app R X M x)).trans
+          ((cohomologyZeroEquiv M).apply_symm_apply x)))).symm
+
+/-- In degree zero the comparison is the canonical identification with ordinary sections. -/
+@[reassoc (attr := simp↓)]
+theorem homologyFunctor_map_derivedGlobalSectionsSingleIsoOfAcyclic_zero_hom (M : X.Modules)
+    (h : ∀ k : ℕ, Subsingleton (Cohomology M (k + 1))) :
+    (homologyFunctor _ 0).map (derivedGlobalSectionsSingleIsoOfAcyclic R M h 0).hom ≫
+        (singleFunctorCompHomologyFunctorIso _ 0).hom.app _ =
+      (derivedGlobalSectionsHomologyIso R X 0).hom.app M ≫
+        ((cohomologyZeroBaseLinearEquiv R X M).trans
+          (globalSectionsLinearEquivSectionsBaseTop R M)).toModuleIso.hom := by
+  rw [homologyFunctor_map_derivedGlobalSectionsSingleIsoOfAcyclic_hom,
+    rightDerivedFunctorSingleSelfIso_zero_hom_app_globalSectionsBaseFunctor]
 
 /-- Recover any coefficient module on a section from the cohomology in its
 presentation degree. No acyclicity or quasi-coherence is required. -/
