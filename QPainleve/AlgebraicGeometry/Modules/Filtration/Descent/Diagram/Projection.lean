@@ -31,11 +31,11 @@ open Pseudofunctor.MonoidFamily
 
 /-- Projection of a full groupoid of labelled modules to the underlying
 sheaves, forgetting both the labels and the scalar action. -/
-abbrev underlyingSheaves : P.fullsubcategory ⟶ overDiagram (Over.forget B) :=
+def underlyingSheaves : P.fullsubcategory ⟶ overDiagram (Over.forget B) :=
   forgetLabelsOfProperty.{max u v w + 1, max u v w, v, w} A P ≫
     Pseudofunctor.MonoidFamily.forget.{max u v w + 1, max u v w} A
 
-theorem underlyingSheaves_obj (M : P.Obj (O Y)) :
+@[simp] theorem underlyingSheaves_obj (M : P.Obj (O Y)) :
     ((underlyingSheaves.{u,v,w} P).app (O Y)).toFunctor.obj M = M.obj.W.X := by
   unfold underlyingSheaves
   erw [Pseudofunctor.StrongTrans.comp_app, Cat.Hom.comp_toFunctor,

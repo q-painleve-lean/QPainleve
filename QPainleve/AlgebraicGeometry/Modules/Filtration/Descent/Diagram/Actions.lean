@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Descent.Diagram.Steps
-public import QPainleve.CategoryTheory.Monoidal.Mod.BaseChange.Intertwine
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Diagram.Square
 
 /-! # Descent of the scalar action and labelled structure -/
@@ -34,46 +33,45 @@ variable (D : P.fullsubcategory.DescentData f)
 open CategoryTheory.Limits hiding pullback
 open MonoidalCategory
 
-/-- A descent datum for a cartesian algebra family satisfies both
-structure conditions for effective descent. -/
+/-- The cover comparisons identify the algebras. On the first projections
+of pairwise overlaps even epimorphisms suffice for action compatibility. -/
 theorem localStructures_descent
-    (ha : ∀ {U V : Over B} (a : U ⟶ V), IsIso (algebraAtMap A a).hom) :
+    (ha : ∀ i, IsIso (algebraAtMap A (f i)).hom)
+    (he : ∀ i j, Epi (algebraAtMap A (coverOverlap f i j).val.1).hom) :
     @HasDescentStructure Y.left J (fun i ↦ (T i).left) (fun i ↦ (f i).left) I G
       (algebraAt A Y).X (fun i ↦ (algebraAt A (T i)).X) (fun i ↦ (algebraAt A (T i)).mon)
-      (fun i ↦ (algebraAtMap A (f i)).hom) _ (localStructures.{u,v,w} f P D hq)
-      (fun i ↦ ha (f i)) := by
-  refine @HasDescentStructure.mk _ _ _ _ _ _ _ _ _ _ _ _ (fun i ↦ ha (f i))
-    ?_ (localStructures_steps.{u,v,w} f P D hq)
+      (fun i ↦ (algebraAtMap A (f i)).hom) _ (localStructures.{u, v, w} f P D hq)
+      ha := by
+  refine @HasDescentStructure.mk _ _ _ _ _ _ _ _ _ _ _ _ ha
+    ?_ (localStructures_steps.{u, v, w} f P D hq)
   intro i j
+  let z := coverOverlap f i j
   let p := pullback.fst (f i).left (f j).left
   let q := pullback.snd (f i).left (f j).left
-  let X := Over.mk ((p ≫ (f i).left) ≫ Y.hom)
-  let a : X ⟶ T i := Over.homMk p (by simp [X])
-  let b : X ⟶ T j := Over.homMk q (by
-    change q ≫ (T j).hom = (p ≫ (f i).left) ≫ Y.hom
-    rw [show p ≫ (f i).left = q ≫ (f j).left from pullback.condition, Category.assoc, Over.w])
-  have he : b ≫ f j = a ≫ f i := Over.OverMorphism.ext pullback.condition.symm
-  let t := D.hom (a ≫ f i) a b rfl he
-  have hi : IsIso (C := (T j).left.Modules) (algebraAtMap A (f j)).hom := ha (f j)
-  have hai : IsIso (C := X.left.Modules) (algebraAtMap A a).hom := ha a
+  let U := Over.mk ((p ≫ (f i).left) ≫ Y.hom)
+  let a : U ⟶ T i := z.val.1
+  let b : U ⟶ T j := z.val.2
+  obtain ⟨t, ht⟩ := exists_labelled_transition.{u, v, w} f P D hq a b z.property
+  have hi : IsIso (C := (T j).left.Modules) (algebraAtMap A (f j)).hom := ha j
+  have hai : Epi (C := U.left.Modules) (algebraAtMap A a).hom := he i j
   let c := ((pullback p).map (algebraAtMap A (f i)).hom ≫
     (pullbackCompIsoOfCommSq (IsPullback.of_hasPullback (f i).left (f j).left).toCommSq).hom.app
       (algebraAt A Y).X) ≫ (pullback q).map (@inv _ _ _ _ (algebraAtMap A (f j)).hom hi)
   have hc : (algebraAtMap A a).hom ≫ c = (algebraAtMap A b).hom := by
-    have H := algebraAtMap_commSq A (show CommSq a b (f i) (f j) from ⟨he.symm⟩)
+    have H := algebraAtMap_commSq A (show CommSq a b (f i) (f j) from ⟨z.property.symm⟩)
     unfold c
     refine (Category.assoc _ _ _).symm.trans ?_
     erw [H, Category.assoc,
       ← CategoryTheory.Functor.map_comp, @IsIso.hom_inv_id _ _ _ _ _ hi,
       CategoryTheory.Functor.map_id, Category.comp_id]
-  have ht := underlyingDatum_hom.{u,v,w} f P D hq _ a b rfl he
-  unfold ActionsCommute descentTransition
-  erw [ht]
-  refine @Mod.baseChange_intertwine (T i).left.Modules (T j).left.Modules X.left.Modules
-    _ _ _ _ _ _ _ (algebraAt A (T i)).mon _ (algebraAt A (T j)).mon _ (algebraAt A X).mon
+  unfold ActionsCommute
+  erw [← ht]
+  refine @Mod.baseChange_intertwine (T i).left.Modules (T j).left.Modules U.left.Modules
+    _ _ _ _ _ _ _ (algebraAt A (T i)).mon _ (algebraAt A (T j)).mon _ (algebraAt A U).mon
     (pullback p) (pullback q) _ _ (algebraAtMap A a).hom (algebraAtMap A b).hom
     (algebraAtMap_isMonHom A a) (algebraAtMap_isMonHom A b)
-    (D.obj i).obj.W (D.obj j).obj.W ?_ c hc t.hom.iso.hom
-  exact (whiskerRightIso (@asIso _ _ _ _ _ hai) _).isIso_hom.epi_of_iso
+    (localStructures.{u, v, w} f P D hq i).labelled.W
+    (localStructures.{u, v, w} f P D hq j).labelled.W ?_ c hc t.iso.hom
+  exact (tensorRight _).map_epi (algebraAtMap A a).hom
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

@@ -34,4 +34,16 @@ universe u
     pullback_map_pullbackComp_hom_app_comp_pullbackComp_hom_app_assoc]
   simp [pullbackCongr]
 
+/-- Comparing two iterated pullbacks of a morphism with a common target
+along the two paths of a commutative square. -/
+theorem pullbackCompIsoOfCommSq_compare_paths {X Y Z W : Scheme.{u}} {p : X ⟶ Y}
+    {q : X ⟶ Z} {f : Y ⟶ W} {g : Z ⟶ W} {r : X ⟶ W} (s : CommSq p q f g)
+    (hp : p ≫ f = r) (hq : q ≫ g = r) (M : W.Modules) {N : X.Modules}
+    (a : N ⟶ (pullback r).obj M) :
+    (a ≫ (pullbackCongr hp).inv.app M ≫ (pullbackComp p f).inv.app M) ≫
+        (pullbackCompIsoOfCommSq s).hom.app M =
+      a ≫ (pullbackCongr hq).inv.app M ≫ (pullbackComp q g).inv.app M := by
+  rw [pullbackCompIsoOfCommSq_hom_app, Category.assoc, Category.assoc, Iso.inv_hom_id_app_assoc]
+  simp only [pullbackCongr, eqToIso.inv, eqToIso.hom, eqToHom_app, eqToHom_trans_assoc]
+
 end AlgebraicGeometry.Scheme.Modules

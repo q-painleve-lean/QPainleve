@@ -29,41 +29,50 @@ local notation "O" X:arg => LocallyDiscrete.mk (op X)
 variable (D : P.fullsubcategory.DescentData f)
     (hq : ∀ i, (D.obj i).obj.W.X.IsQuasicoherent)
 
-open Pseudofunctor.DescentData
+open CategoryTheory.Mod (Labelled)
 
-/-- The transition of the underlying sheaves over a test scheme in the slice
-is the forward sheaf map of the labelled transition. -/
-theorem underlyingDatum_hom {X : Over B} (r : X ⟶ Y)
-    {i j : J} (p : X ⟶ T i) (q : X ⟶ T j) (hp : p ≫ f i = r) (hq' : q ≫ f j = r) :
-    ((underlyingDatum.{u,v,w} f P D hq).hom r.left p.left q.left
-      (congrArg Over.Hom.left hp) (congrArg Over.Hom.left hq')).hom =
-        (D.hom r p q hp hq').hom.iso.hom.hom := by
-  let L := ((underlyingSheaves.{u,v,w} P).mapDescentData f).obj D
-  let E := (overFunctor modulesPseudofunctor f).obj L
-  let Z (i : J) : QuasicoherentSheaf (T i).left := ⟨(D.obj i).obj.W.X, hq i⟩
-  let e (i : J) : (isQuasicoherent.ι.app (O (T i).left)).toFunctor.obj (Z i) ≅ E.obj i :=
-    eqToIso (underlyingSheaves_obj.{u,v,w} P (D.obj i)).symm
-  have ht := isQuasicoherent.ι.mapPullHom_liftDescentData_hom _
-    (fun X ↦ (isQuasicoherent.prop (O X)).fullyFaithfulι) E (M := Z) e r.left
-      p.left q.left (congrArg Over.Hom.left hp) (congrArg Over.Hom.left hq')
-  erw [Pseudofunctor.StrongTrans.mapPullHom_def, show
-      (isQuasicoherent.ι.naturality p.left.op.toLoc).inv.toNatTrans.app (Z i) = 𝟙 _ from rfl,
-    show (isQuasicoherent.ι.naturality q.left.op.toLoc).hom.toNatTrans.app (Z j) = 𝟙 _ from rfl,
-    Category.id_comp, Category.comp_id] at ht
-  refine ht.trans ?_
-  apply (cancel_mono ((modulesPseudofunctor.map q.left.op.toLoc).toFunctor.map (e j).hom)).mp
-  erw [Pseudofunctor.StrongTrans.liftDescentDataHom_comp]
-  have h := underlyingSheaves_mapPullHom.{u,v,w} P (D.hom r p q hp hq')
-  have hh := hom_eq_hom_homMk L r p q hp hq'
-  dsimp only [E, e]
-  erw [overFunctor_obj_hom, ← hh, eqToIso.hom, eqToIso.hom]
-  dsimp only [L]
-  apply (cancel_epi ((pullback p.left).mapIso (eqToIso
-    (underlyingSheaves_obj.{u,v,w} P (D.obj i)))).hom).mp
-  erw [CategoryTheory.Functor.mapIso_hom, eqToIso.hom]
-  erw [← Category.assoc, ← CategoryTheory.Functor.map_comp, eqToHom_trans,
-    eqToHom_refl, CategoryTheory.Functor.map_id, Category.id_comp,
-    ← Category.assoc, ← h, Category.assoc, ← CategoryTheory.Functor.map_comp, eqToHom_trans,
-    eqToHom_refl, CategoryTheory.Functor.map_id, Category.comp_id]
+/-- Lift both projections of a test square to the slice over the base,
+using their common composite as structure morphism. -/
+abbrev sliceOverlap {B : Scheme.{u}} {Y : Over B} {T : J → Over B}
+    (f : ∀ i, T i ⟶ Y) {X : Scheme.{u}} {i j : J}
+    {p : X ⟶ (T i).left} {q : X ⟶ (T j).left}
+    (s : CommSq p q (f i).left (f j).left) :
+    let U := Over.mk ((p ≫ (f i).left) ≫ Y.hom)
+    {t : (U ⟶ T i) × (U ⟶ T j) // t.2 ≫ f j = t.1 ≫ f i} :=
+  ⟨⟨Over.homMk p (by simp), Over.homMk q (by
+    change q ≫ (T j).hom = (p ≫ (f i).left) ≫ Y.hom
+    rw [s.w, Category.assoc, Over.w])⟩, Over.OverMorphism.ext s.w.symm⟩
+
+open CategoryTheory.Limits hiding pullback
+
+/-- The projections of a pairwise overlap of the covering family, as slice arrows. -/
+abbrev coverOverlap {B : Scheme.{u}} {Y : Over B} {T : J → Over B}
+    (f : ∀ i, T i ⟶ Y) (i j : J) :=
+  sliceOverlap f (i := i) (j := j) (IsPullback.of_hasPullback (f i).left (f j).left).toCommSq
+
+/-- On any common test scheme, the transition of the underlying datum
+is induced by an isomorphism respecting the scalar action and all steps. -/
+theorem exists_labelled_transition {X : Over B} {i j : J} (p : X ⟶ T i) (q : X ⟶ T j)
+    (h : q ≫ f j = p ≫ f i) :
+    ∃ t : (A.labelledMap I G p.op.toLoc).obj (localStructures.{u, v, w} f P D hq i).labelled ⟶
+        (A.labelledMap I G q.op.toLoc).obj (localStructures.{u, v, w} f P D hq j).labelled,
+      t.iso.hom.hom =
+        descentTransition (underlyingDatum.{u, v, w} f P D hq)
+          (show CommSq p.left q.left (f i).left (f j).left from
+            ⟨congrArg Over.Hom.left h.symm⟩) := by
+  let a := localStructures_labelled.{u, v, w} f P D hq i
+  let b := localStructures_labelled.{u, v, w} f P D hq j
+  refine ⟨(A.labelledMap I G p.op.toLoc).map (eqToHom a) ≫
+    (D.hom (p ≫ f i) p q rfl h).hom ≫ (A.labelledMap I G q.op.toLoc).map (eqToHom b.symm), ?_⟩
+  have he {U : Over B} {L M : Labelled I G (algebraAt A U).X} (e : L = M) :
+      (eqToHom e).iso.hom.hom = eqToHom (congrArg (fun Z ↦ Z.W.X) e) := by
+    subst M
+    rfl
+  unfold descentTransition
+  erw [underlyingDatum_hom.{u, v, w} f P D hq _ p q rfl h]
+  change (pullback p.left).map (eqToHom a).iso.hom.hom ≫
+    (D.hom (p ≫ f i) p q rfl h).hom.iso.hom.hom ≫
+      (pullback q.left).map (eqToHom b.symm).iso.hom.hom = _
+  erw [he, he]
 
 end AlgebraicGeometry.Scheme.Modules.Filtration

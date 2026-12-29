@@ -39,14 +39,23 @@ theorem nonempty_iso_of_lifts (M : P.Obj (O Y)) (hM : M.obj.W.X.IsQuasicoherent)
     (e : (qcohPseudofunctor.toDescentData (fun i ↦ (f i).left)).obj ⟨M.obj.W.X, hM⟩ ≅
       underlyingDatum.{u, v, w} f P D hq)
     (t : ∀ i, D.obj i ⟶ ((P.fullsubcategory.toDescentData f).obj M).obj i)
-    (ht : ∀ i, (t i).hom.iso.hom.hom = (qcohPullbackIsoOfToDescentDataIso e i).inv) :
+    (ht : ∀ i, (t i).hom.iso.hom.hom =
+      eqToHom (underlyingDatum_obj.{u, v, w} f P D hq i).symm ≫
+        (qcohPullbackIsoOfToDescentDataIso e i).inv) :
     Nonempty (D ≅ (P.fullsubcategory.toDescentData f).obj M) := by
   refine Pseudofunctor.MonoidFamily.labelled_nonempty_iso f P D M t ?_
   intro X r i j p q hp hq'
   subst r
-  erw [ht, ht, ← underlyingDatum_hom.{u, v, w} f P D hq,
-    over_toDescentData_obj_hom f M.obj.W.X _ p q rfl hq']
-  exact descentTransition_comm (underlyingDatum.{u, v, w} f P D hq)
+  have hh := descentTransition_comm (underlyingDatum.{u, v, w} f P D hq)
     (show CommSq p.left q.left (f i).left (f j).left from ⟨congrArg Over.Hom.left hq'.symm⟩) e
+  unfold descentTransition at hh
+  erw [underlyingDatum_hom.{u, v, w} f P D hq _ p q rfl hq'] at hh
+  erw [ht, ht, over_toDescentData_obj_hom f M.obj.W.X _ p q rfl hq',
+    CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp, Category.assoc, hh]
+  have hi := underlyingDatum_obj.{u, v, w} f P D hq i
+  have hc : (pullback p.left).map (eqToHom hi.symm) ≫
+      (pullback p.left).map (eqToHom hi) = 𝟙 _ := by
+    exact ((pullback p.left).mapIso (eqToIso hi)).inv_hom_id
+  erw [← Category.assoc, ← Category.assoc, hc, Category.id_comp, Category.assoc]
 
 end AlgebraicGeometry.Scheme.Modules.Filtration
