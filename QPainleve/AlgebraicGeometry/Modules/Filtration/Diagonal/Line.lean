@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Bounds
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Epic
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Window
 
 /-! # The common line at an index-one cut

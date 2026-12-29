@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Abelian.Exact
+public import QPainleve.CategoryTheory.Subobject.Exact
 public import TauCeti.CategoryTheory.Subobject.Limits
 
 /-!
@@ -96,24 +96,45 @@ end Functor
 
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D] {M : C}
 
-namespace Functor
+section
 
-variable (F : C ⥤ D) [F.PreservesZeroMorphisms]
+variable {X Y : C}
 
-/-- Right exactness at the kernel of an epimorphism, as an equality of subobjects. -/
-theorem imageSubobject_map_kernelSubobject_of_epi {N : C} (f : M ⟶ N) [Epi f]
+/-- Preserving just the cokernel of the kernel inclusion suffices to
+preserve an epimorphism and exactness at its source. -/
+theorem Functor.imageSubobject_map_kernelSubobject_and_epi_map_of_epi (F : C ⥤ D)
+    [F.PreservesZeroMorphisms] (f : X ⟶ Y) [Epi f]
     [PreservesColimit (parallelPair (kernelSubobject f).arrow 0) F] :
-    imageSubobject (F.map (kernelSubobject f).arrow) = kernelSubobject (F.map f) := by
+    imageSubobject (F.map (kernelSubobject f).arrow) = kernelSubobject (F.map f) ∧
+      Epi (F.map f) := by
   let S := ShortComplex.mk (kernelSubobject f).arrow f (kernelSubobject_arrow_comp f)
-  have he : S.Exact := by
-    rw [ShortComplex.exact_iff_image_eq_kernel]
-    change imageSubobject (kernelSubobject f).arrow = kernelSubobject f
-    rw [imageSubobject_mono, Subobject.mk_arrow]
-  exact ((S.map F).exact_iff_image_eq_kernel).mp
-    (he.map_of_epi_of_preservesCokernel F (show Epi f by infer_instance)
-      (show PreservesColimit (parallelPair (kernelSubobject f).arrow 0) F by infer_instance))
+  have he : S.Exact := exact_kernelSubobject_arrow f
+  have : Epi S.g := show Epi f by infer_instance
+  have : PreservesColimit (parallelPair S.f 0) F :=
+    show PreservesColimit (parallelPair (kernelSubobject f).arrow 0) F by infer_instance
+  have hm := CokernelCofork.mapIsColimit _ he.gIsCokernel F
+  exact ⟨((S.map F).exact_iff_image_eq_kernel).mp ((S.map F).exact_of_g_is_cokernel hm),
+    epi_of_isColimit_cofork hm⟩
 
-end Functor
+/-- A right exact functor carries the kernel onto the new kernel
+precisely when it keeps the image inclusion monic. -/
+theorem Functor.imageSubobject_map_kernelSubobject_eq_iff (F : C ⥤ D)
+    [F.PreservesZeroMorphisms] (a : X ⟶ Y)
+    [PreservesColimit (parallelPair (kernelSubobject a).arrow 0) F] :
+    imageSubobject (F.map (kernelSubobject a).arrow) = kernelSubobject (F.map a) ↔
+      Mono (F.map (Abelian.image.ι a)) := by
+  have hc : PreservesColimit
+      (parallelPair (kernelSubobject (Abelian.factorThruImage a)).arrow 0) F := by
+    rw [kernelSubobject_abelian_factorThruImage]
+    infer_instance
+  obtain ⟨he, hepi⟩ :=
+    F.imageSubobject_map_kernelSubobject_and_epi_map_of_epi (Abelian.factorThruImage a)
+  rw [kernelSubobject_abelian_factorThruImage] at he
+  rw [he, eq_comm,
+    ← kernelSubobject_comp_eq_iff_of_epi (F.map (Abelian.factorThruImage a)),
+    ← F.map_comp, Abelian.image.fac]
+
+end
 
 namespace Subobject
 

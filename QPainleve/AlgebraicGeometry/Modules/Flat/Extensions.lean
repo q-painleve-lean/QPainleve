@@ -5,13 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat.Basic
 public import TauCeti.CategoryTheory.ObjectProperty.Extensions
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 import TauCeti.RingTheory.Flat.Extensions
 
-/-! # Extension closure of relative flatness -/
+/-! # Stalkwise and relative flatness in short exact sequences -/
 
 public section
 
@@ -20,6 +19,25 @@ open CategoryTheory CategoryTheory.Limits
 open scoped ZeroObject
 
 universe u
+
+open AlgebraicGeometry Scheme.Modules
+
+namespace CategoryTheory.ShortComplex.ShortExact
+
+variable {Y : Scheme.{u}}
+
+/-- The kernel in a short exact sequence is flat wherever the last
+two terms are flat. -/
+theorem flat_stalk_X₁_of_shortExact {S : ShortComplex Y.Modules} (h : S.ShortExact)
+    (x : Y) (h₂ : Module.Flat (Y.presheaf.stalk x) (S.X₂.presheaf.stalk x))
+    (h₃ : Module.Flat (Y.presheaf.stalk x) (S.X₃.presheaf.stalk x)) :
+    Module.Flat (Y.presheaf.stalk x) (S.X₁.presheaf.stalk x) := by
+  have := h.mono_f
+  have := h.epi_g
+  exact (exact_stalkₗ_of_exact h.exact x).flat_left_of_injective_of_surjective
+    (S.f.stalkₗ_injective_of_mono x) (S.g.stalkₗ_surjective_of_epi x)
+
+end CategoryTheory.ShortComplex.ShortExact
 
 namespace AlgebraicGeometry.Scheme.Modules
 

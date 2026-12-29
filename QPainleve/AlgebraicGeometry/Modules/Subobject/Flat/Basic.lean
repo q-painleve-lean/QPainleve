@@ -9,6 +9,7 @@ public import QPainleve.CategoryTheory.Subobject.Inf
 import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public import QPainleve.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
+import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
 import TauCeti.CategoryTheory.ObjectProperty.Extensions
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.WeakSerre
 
@@ -68,6 +69,23 @@ end Quasicoherent
 variable {Y : Scheme.{u}} {M : Y.Modules} {I : Type v} [Finite I]
     (U : I → Subobject M) {ι : Type w} {S : ι → Scheme.{u}} (p : ∀ i, S i ⟶ Y)
     [∀ i, Flat (p i)] (hp : Sieve.ofArrows S p ∈ Scheme.fpqcTopology Y)
+
+/-- Fixed rank of an intersection descends along open covers without
+a quasi-coherence assumption on the ambient sheaf or the steps. -/
+theorem isVectorBundleOfRank_iInf_of_forall_openCover {U : I → Subobject M} {r : ℕ}
+    (𝒰 : Y.OpenCover) (h : ∀ j, isVectorBundleOfRank (𝒰.X j) r
+      (⨅ i, img(𝒰.f j)(U i) : Subobject _)) :
+    isVectorBundleOfRank Y r (⨅ i, U i : Subobject M) := by
+  have hp := Scheme.zariskiTopology_le_fpqcTopology _ 𝒰.mem_grothendieckTopology
+  have hr (j) : isVectorBundleOfRank (𝒰.X j) r
+      ((pullback (𝒰.f j)).obj (⨅ i, U i : Subobject M)) := by
+    have hj := h j
+    simp only [imageSubobject_mono] at hj
+    exact (isVectorBundleOfRank _ _).prop_of_iso ((pullback (𝒰.f j)).mapInfIso U).symm hj
+  have hf := (isFiniteLocallyFree_iff_forall_pullback 𝒰 (⨅ i, U i : Subobject M)).mpr
+    fun j ↦ (isVectorBundleOfRank_iff.mp (hr j)).choose
+  have := isQuasicoherent_of_isFiniteLocallyFree _ hf
+  exact (isVectorBundleOfRank_iff_forall_pullback_of_mem_fpqcTopology 𝒰.f hp _ r).mpr hr
 
 include hp
 
