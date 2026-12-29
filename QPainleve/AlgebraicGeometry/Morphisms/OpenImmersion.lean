@@ -37,6 +37,6 @@ theorem Scheme.Hom.isOpenCover_opensRange_of_isPullback {S : Scheme.{u}} (f : X 
     TopologicalSpace.IsOpenCover fun i ↦ (p i).opensRange := by
   apply TopologicalSpace.IsOpenCover.mk
   simp_rw [← Scheme.preimage_opensRange_of_isPullback (H _).flip]
-  rw [← Scheme.Hom.preimage_iSup, hg, Scheme.Hom.preimage_top]
+  exact f.iSup_preimage_eq_top hg
 
 end AlgebraicGeometry

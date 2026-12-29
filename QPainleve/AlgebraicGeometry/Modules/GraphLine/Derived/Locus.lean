@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Restriction
+import TauCeti.Topology.Sets.OpenCover
 
 /-! # The largest open on which a complex is a graph line
 
@@ -58,8 +59,7 @@ theorem opensRange_le_derivedGraphLineLocus_iff (H : IsPullback p q f g) :
       (f.mem_derivedGraphLineLocus_iff n K).mp (h (show g t ∈ g.opensRange from ⟨t, rfl⟩))
     let V (t : T) := g ⁻¹ᵁ U t
     have hc : TopologicalSpace.IsOpenCover fun t ↦ (V t).ι.opensRange := by
-      apply TopologicalSpace.IsOpenCover.mk
-      refine top_unique fun t _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨t, ?_⟩
+      refine TopologicalSpace.IsOpenCover.of_forall_exists_mem fun t ↦ ⟨t, ?_⟩
       rw [Scheme.Opens.opensRange_ι]
       exact hu t
     let := fun t : T ↦ HasDerivedCategory.standard (q ⁻¹ᵁ V t).toScheme.Modules
