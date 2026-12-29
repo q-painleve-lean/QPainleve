@@ -29,6 +29,23 @@ namespace QPainleve
 
 universe u v w
 
+section
+
+variable {R : Type u} [Ring R] {d : ℤ} [HasDerivedCategory.{w} (ModuleCat.{v} R)]
+    {X Y Z : DerivedCategory (ModuleCat.{v} R)}
+    {f : X ⟶ Y} {g : Y ⟶ Z} {δ : Z ⟶ X⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk f g δ ∈ distTriang _)
+
+include hT in
+/-- The layer map in a distinguished triangle is onto if the next cohomology of
+the first term vanishes. -/
+theorem surjective_layer (hz : IsZero ((homologyFunctor _ (d + 1)).obj X)) :
+    Function.Surjective ((homologyFunctor _ d).map g).hom :=
+  (ModuleCat.epi_iff_surjective _).mp
+    ((HomologySequence.epi_homologyMap_mor₂_iff _ hT d (d + 1)).mpr (hz.eq_of_tgt _ _))
+
+end
+
 variable {R : Type u} [CommRing R] {d : ℤ} [HasDerivedCategory.{w} (ModuleCat.{v} R)]
     {X Y Z W : DerivedCategory (ModuleCat.{v} R)}
     {f : X ⟶ Y} {g : Y ⟶ Z} {δ : Z ⟶ X⟦(1 : ℤ)⟧} {i : Y ⟶ W} {j : X ⟶ W}
@@ -41,14 +58,6 @@ variable {R : Type u} [CommRing R] {d : ℤ} [HasDerivedCategory.{w} (ModuleCat.
 local notation "H" => homologyFunctor (ModuleCat R) d
 local notation "ext" a:arg =>
   LinearMap.baseChange S (ModuleCat.Hom.hom (CategoryTheory.Functor.map (H) a))
-
-include hT in
-/-- The layer map in a distinguished triangle is onto if the next cohomology of
-the first term vanishes. -/
-theorem surjective_layer (hz : IsZero ((homologyFunctor _ (d + 1)).obj X)) :
-    Function.Surjective ((H).map g).hom :=
-  (ModuleCat.epi_iff_surjective _).mp
-    ((HomologySequence.epi_homologyMap_mor₂_iff _ hT d (d + 1)).mpr (hz.eq_of_tgt _ _))
 
 /-- The subquotient is formed inside the extended common module. In
 particular, the chosen extension need not preserve arbitrary kernels. -/
