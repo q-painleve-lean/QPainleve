@@ -74,6 +74,12 @@ theorem mem_fiberRankLELocus_iff (y : Y) :
   erw [Scheme.range_fromSpecResidueField, Set.singleton_subset_iff] at hmem
   exact hmem
 
+/-- Increasing the bound enlarges the fibre rank open. -/
+theorem fiberRankLELocus_monotone : Monotone M.fiberRankLELocus := by
+  intro i j hij y hy
+  obtain ⟨r, hr, hri⟩ := (M.mem_fiberRankLELocus_iff i y).mp hy
+  exact (M.mem_fiberRankLELocus_iff j y).mpr ⟨r, hr, hri.trans hij⟩
+
 end Modules
 
 end AlgebraicGeometry.Scheme

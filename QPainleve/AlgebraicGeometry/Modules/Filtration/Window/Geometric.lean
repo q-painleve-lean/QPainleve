@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Window.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Window.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window.Locus
 
 /-! # Detecting the full integer window condition

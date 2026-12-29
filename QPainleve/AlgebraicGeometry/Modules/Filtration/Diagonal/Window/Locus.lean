@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window.Rank
 import QPainleve.AlgebraicGeometry.Scheme.GeometricPoint
-import QPainleve.AlgebraicGeometry.Modules.Subobject.Sup
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
 
 /-! # The open representing the window condition at one cut
@@ -61,7 +60,7 @@ theorem windowLocus_eq_epiLocus (hc : 0 < χ) :
     h.windowLocus ha hg c = h.epiLocus ha hg c := by
   have := h.isFinitePresentation_cokernel ha hg c
   rw [h.windowLocus_of_ne_zero ha hg c hc.ne', Int.toNat_eq_zero.mpr (neg_nonpos.mpr hc.le),
-    epiLocus_def, Hom.epiLocus_def, fiberRankLELocus_def]
+    epiLocus_def, Hom.epiLocus_eq_fiberRankLELocus]
 
 /-- At the balanced cut the window never excludes points. -/
 @[simp] theorem windowLocus_eq_top_of_eq_zero (hc : χ = 0) : h.windowLocus ha hg c = ⊤ := by
@@ -90,30 +89,21 @@ include he
 /-- A window holds on the base exactly when its open contains all points. -/
 @[simp] theorem windowLocus_eq_top_iff :
     h.windowLocus ha hg c = ⊤ ↔ Window χ U := by
-  rcases lt_trichotomy 0 (χ) with hp | hz | hn
-  · rw [h.windowLocus_eq_epiLocus ha hg c hp, epiLocus_eq_top_iff,
-      h.window_iff_epi ha hg he c hp]
-  · rw [h.windowLocus_eq_top_of_eq_zero ha hg c hz.symm, ← hz]
+  by_cases hc : χ = 0
+  · rw [h.windowLocus_eq_top_of_eq_zero ha hg c hc, hc]
     exact iff_of_true rfl (window_zero _)
-  have hk : χ = -(((-χ).toNat : ℕ) : ℤ) := by omega
   have := h.isFinitePresentation_cokernel ha hg c
-  rw [h.window_iff_isVectorBundleOfRank_cokernel ha hg he c hn.ne,
-    h.isVectorBundleOfRank_cokernel_iff_geometric_iInf_eq_bot ha hg he c hk,
-    h.windowLocus_of_ne_zero ha hg c hn.ne]
-  rw [Scheme.Opens.eq_top_iff_forall_geometric]
-  simp only [range_subset_fiberRankLELocus_iff,
-    h.iInf_pulled_eq_bot_iff_rank_le ha hg he c hk]
+  rw [h.window_iff_forall_geometric_rank ha hg he c hc,
+    h.windowLocus_of_ne_zero ha hg c hc, Scheme.Opens.eq_top_iff_forall_geometric]
+  simp only [range_subset_fiberRankLELocus_iff, h.minimal_iInf_rank_iff_cokernel_rank_le ha hg he c]
 
 /-- The window open represents the full condition on arbitrary test
 schemes, with the filtration pulled back by taking images. -/
 theorem window_pulled_iff {T : Scheme.{u}} (g : T ⟶ Y) :
     Window χ (fun i ↦ pulled g (P i (c i))) ↔ Set.range g ⊆ h.windowLocus ha hg c := by
-  have hg' := fun i n ↦ grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i)
-    (ha i) (he i) g n (fun j _ ↦ hg i j)
+  obtain ⟨ha', hg', he'⟩ := pulled_filtration_of_grade_rank ha hg he g
   rw [← Scheme.Hom.preimage_eq_top_iff_range_subset, ← h.windowLocus_baseChange ha hg c g hg']
-  exact ((h.baseChange g).windowLocus_eq_top_iff
-    (fun i ↦ (pulled_mono g).comp_antitone (ha i)) hg'
-    (fun i ↦ by rw [← pulled_iSup, he, pulled_top]) c).symm
+  exact ((h.baseChange g).windowLocus_eq_top_iff ha' hg' he' c).symm
 
 /-- A point belongs to the window open precisely when its residue-field cut is a window. -/
 theorem mem_windowLocus_iff (y : Y) :

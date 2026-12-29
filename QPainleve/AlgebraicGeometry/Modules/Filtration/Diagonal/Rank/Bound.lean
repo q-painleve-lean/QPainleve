@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Obstruction
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Presentation
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Sup
 import QPainleve.AlgebraicGeometry.VectorBundle.Field
 public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.FiniteFlat
 
@@ -32,6 +33,19 @@ local notation "χ" => e - ∑ i, c i * (d i : ℤ)
 local notation "U" => fun i ↦ P i (c i)
 local notation "Δ" => quotientDiagonal U
 
+omit [Fintype I] in
+include ha hg he in
+/-- Pullback by images preserves antitonicity, the grade ranks and exhaustiveness. -/
+theorem pulled_filtration_of_grade_rank {T : Scheme.{u}} (g : T ⟶ Y) :
+    (∀ i, Antitone (fun n ↦ pulled g (P i n))) ∧
+    (∀ i n, isVectorBundleOfRank T (d i)
+      (cokernel (ofLE _ _ (pulled_mono g (ha i (Int.le_add_one (le_refl n))))))) ∧
+    ∀ i, ⨆ n, pulled g (P i n) = ⊤ :=
+  ⟨fun i ↦ (pulled_mono g).comp_antitone (ha i),
+    fun i n ↦ grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) g n
+      (fun j _ ↦ hg i j),
+    fun i ↦ by rw [← pulled_iSup, he, pulled_top]⟩
+
 include h ha hg he
 
 /-- On a field fibre both defects have finite rank, and the difference is
@@ -44,10 +58,8 @@ theorem exists_ranks_at_field {K : Type u} [Field K] (x : Spec (.of K) ⟶ Y) :
       (n : ℤ) - k = χ := by
   have := h.isFinitePresentation_cokernel ha hg c
   obtain ⟨k, hk⟩ := exists_isVectorBundleOfRank_of_field ((pullback x).obj (cokernel (Δ)))
-  obtain ⟨n, hn, heq⟩ := (hasLocalDiagonalIndex_iff.mp h x).exists_rank_of_cokernel
-    (fun i ↦ (pulled_mono x).comp_antitone (ha i))
-    (fun i n ↦ grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) x n
-      (fun j _ ↦ hg i j)) c
+  obtain ⟨ha', hg', -⟩ := pulled_filtration_of_grade_rank ha hg he x
+  obtain ⟨n, hn, heq⟩ := (hasLocalDiagonalIndex_iff.mp h x).exists_rank_of_cokernel ha' hg' c
     ((isVectorBundleOfRank _ k).prop_of_iso (pulledDiagonalCokernelIso U x) hk)
   exact ⟨n, k, hn, hk, heq⟩
 
@@ -65,6 +77,37 @@ theorem isVectorBundleOfRank_cokernel_of_geometric_rank {n k : ℕ}
   have := eq_of_isVectorBundleOfRank hr (hn K x)
   rwa [show s = k by omega] at hs
 
+/-- Bounds on the two ranks are equivalent when their difference is the index. -/
+theorem iInf_rank_le_iff_cokernel_rank_le {n k : ℕ} (hnk : (n : ℤ) - k = χ)
+    {K : Type u} [Field K] (x : Spec (.of K) ⟶ Y) :
+    (∃ r : ℕ, isVectorBundleOfRank (Spec (.of K)) r
+      (⨅ i, pulled x (P i (c i)) : Subobject _) ∧ r ≤ n) ↔
+      ∃ s : ℕ, isVectorBundleOfRank (Spec (.of K)) s ((pullback x).obj (cokernel (Δ))) ∧
+        s ≤ k := by
+  obtain ⟨p, q, hp, hq, heq⟩ := h.exists_ranks_at_field ha hg he c x
+  constructor
+  · rintro ⟨r, hr, hle⟩
+    have := eq_of_isVectorBundleOfRank hp hr
+    exact ⟨q, hq, by omega⟩
+  · rintro ⟨s, hs, hle⟩
+    have := eq_of_isVectorBundleOfRank hq hs
+    exact ⟨p, hp, by omega⟩
+
+/-- At the minimal pair the intersection bound forces equality. -/
+theorem minimal_iInf_rank_iff_cokernel_rank_le {K : Type u} [Field K]
+    (x : Spec (.of K) ⟶ Y) :
+    isVectorBundleOfRank (Spec (.of K)) (χ).toNat
+      (⨅ i, pulled x (P i (c i)) : Subobject _) ↔
+      ∃ s : ℕ, isVectorBundleOfRank (Spec (.of K)) s ((pullback x).obj (cokernel (Δ))) ∧
+        s ≤ (-χ).toNat := by
+  rw [← h.iInf_rank_le_iff_cokernel_rank_le ha hg he c (n := (χ).toNat)
+    (k := (-χ).toNat) (by omega) x]
+  refine ⟨fun hr ↦ ⟨_, hr, le_rfl⟩, ?_⟩
+  rintro ⟨r, hr, hle⟩
+  obtain ⟨p, q, hp, -, heq⟩ := h.exists_ranks_at_field ha hg he c x
+  have := eq_of_isVectorBundleOfRank hp hr
+  rwa [show r = (χ).toNat by omega] at hr
+
 /-- For nonpositive index the fibre intersection vanishes exactly at the
 minimal possible obstruction rank. This includes the balanced cut. -/
 theorem iInf_pulled_eq_bot_iff_rank_le {k : ℕ} (hk : χ = -(k : ℤ))
@@ -72,14 +115,8 @@ theorem iInf_pulled_eq_bot_iff_rank_le {k : ℕ} (hk : χ = -(k : ℤ))
     (⨅ i, pulled x (P i (c i))) = ⊥ ↔
       ∃ r : ℕ, isVectorBundleOfRank (Spec (.of K)) r ((pullback x).obj (cokernel (Δ))) ∧
         r ≤ k := by
-  obtain ⟨n, r, hn, hr, heq⟩ := h.exists_ranks_at_field ha hg he c x
-  rw [eq_bot_iff_isVectorBundleOfRank_zero]
-  constructor
-  · intro hz
-    have := eq_of_isVectorBundleOfRank hn hz
-    exact ⟨r, hr, by omega⟩
-  · rintro ⟨s, hs, hle⟩
-    have := eq_of_isVectorBundleOfRank hr hs
-    rwa [show n = 0 by omega] at hn
+  rw [← h.iInf_rank_le_iff_cokernel_rank_le ha hg he c (n := 0) (k := k) (by omega) x,
+    eq_bot_iff_isVectorBundleOfRank_zero]
+  simp
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.HasLocalDiagonalIndex

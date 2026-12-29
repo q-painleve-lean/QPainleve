@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Rank.Bound
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Universal.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Universal.Rank
+import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Intersection
 
 /-! # Universal vanishing of intersections at nonpositive index
 
@@ -43,12 +43,10 @@ No flatness of the individual principal parts is needed in this direction. -/
 theorem iInf_pulled_eq_bot_of_rank
     (hr : isVectorBundleOfRank Y k (cokernel (Δ)))
     {T : Scheme.{u}} (g : T ⟶ Y) : (⨅ i, pulled g (P i (c i))) = ⊥ := by
-  have hf := isFlatOver_of_isFiniteLocallyFree (𝟙 Y) (isVectorBundleOfRank_iff.mp hr).choose
-  have hz := h.rank_of_cokernel ha hg c hr
-  rw [hk, neg_add_cancel, Int.toNat_zero] at hz
-  rw [← pulled_iInf_of_flat_cokernel_quotientDiagonal U g
-    (fun _ ↦ isFlatOver_id_iff.mp hf _), (eq_bot_iff_isVectorBundleOfRank_zero _).mpr hz,
-    pulled_bot]
+  obtain ⟨hp, hz⟩ := h.universal_iInf_rank_of_cokernel ha hg c (n := 0) (by omega) hr
+  have eq : pulled g (⨅ i, P i (c i)) = ⨅ i, pulled g (P i (c i)) := by
+    simpa only [pulled_eq_imageSubobject] using (preservesIntersection_iff U).mp hp g
+  rw [← eq, (eq_bot_iff_isVectorBundleOfRank_zero _).mpr hz, pulled_bot]
 
 include h ha hg he hk
 
@@ -82,8 +80,8 @@ theorem forall_iInf_pulled_eq_bot_iff_geometric :
   | inr ht =>
     obtain ⟨t⟩ := ht
     let x := Y.fromSpecAlgebraicClosure (g t)
-    obtain ⟨n, r, hr, -, heq⟩ := h.exists_ranks_at_field ha hg he c x
-    have := eq_of_isVectorBundleOfRank hr ((eq_bot_iff_isVectorBundleOfRank_zero _).mp (hz x))
-    omega
+    obtain ⟨ha', hg', -⟩ := pulled_filtration_of_grade_rank ha hg he x
+    exact ((hasLocalDiagonalIndex_iff.mp h x).iInf_ne_bot ha' c (fun i n _ ↦ hg' i n)
+      (lt_of_not_ge hn) (hz x)).elim
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.HasLocalDiagonalIndex

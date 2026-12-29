@@ -7,6 +7,9 @@ module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.FittingIdeal
 public import QPainleve.AlgebraicGeometry.IdealSheaf.OpenPart
+public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
+import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
+import TauCeti.AlgebraicGeometry.ResidueField
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 
 /-! # The locally closed stratum of constant rank -/
@@ -51,6 +54,32 @@ theorem rankStratum_succ (r : ℕ) :
   rw [rankStratum_def, IdealSheafData.openPart_factors_iff,
     M.isVectorBundleOfRank_pullback_iff_fittingIdeal hM]
   simp only [iSup_le_iff]
+
+/-- A point lies in the stratum precisely when the fibre over its residue field
+has the prescribed rank. -/
+theorem mem_range_rankStratum_iff (r : ℕ) (x : X) :
+    x ∈ Set.range (M.rankStratum hM r).arrow ↔
+      isVectorBundleOfRank (Spec (X.residueField x)) r
+        ((pullback (X.fromSpecResidueField x)).obj M) := by
+  rw [← rankStratum_factors_iff (hM := hM), Subobject.factors_iff]
+  refine ⟨?_, ?_⟩
+  · rintro ⟨y, hy⟩
+    exact (M.rankStratum hM r).arrow.exists_comp_eq_fromSpecResidueField hy
+  · rintro ⟨g, hg⟩
+    refine ⟨g default, ?_⟩
+    exact (congrArg (fun f : Spec (X.residueField x) ⟶ X ↦ f default) hg).trans
+      (X.fromSpecResidueField_apply x _)
+
+/-- The zero stratum is the open where the fibre vanishes. -/
+theorem rankStratum_zero [M.IsFiniteType] :
+    M.rankStratum hM 0 = Subobject.mk (M.fiberRankLELocus 0).ι := by
+  have aux {T : Scheme.{u}} (g : T ⟶ X) :
+      (M.rankStratum hM 0).Factors g ↔ (Subobject.mk (M.fiberRankLELocus 0).ι).Factors g := by
+    rw [rankStratum_def, IdealSheafData.openPart_factors_iff,
+      IsOpenImmersion.mk_factors_iff, Scheme.Opens.range_ι, fiberRankLELocus_def]
+    simp
+  exact le_antisymm (Subobject.le_of_factors ((aux _).mp (Subobject.factors_self _)))
+    (Subobject.le_of_factors ((aux _).mpr (Subobject.factors_self _)))
 
 /-- Pulling the sheaf to its rank stratum gives a bundle of the specified rank. -/
 theorem isVectorBundleOfRank_rankStratum (r : ℕ) :

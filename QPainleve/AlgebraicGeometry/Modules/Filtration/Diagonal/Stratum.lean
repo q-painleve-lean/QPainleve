@@ -6,10 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Universal.Rank
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window.Locus
 public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.Stratum
-import QPainleve.AlgebraicGeometry.Modules.Subobject.Sup
-import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
 
 /-! # The locally closed strata of universal intersections -/
 
@@ -44,6 +41,22 @@ theorem obstructionStratum_def (k : ℕ)
     [(cokernel (Δ)).IsQuasicoherent] [(cokernel (Δ)).IsFiniteType] :
     h.obstructionStratum ha hg c k = (cokernel (Δ)).rankStratum
       (fun V ↦ finite_sections_of_isAffineOpen _ V.val V.property) k := by rfl
+
+/-- The zero stratum is the open where the diagonal has zero obstruction. -/
+theorem obstructionStratum_zero
+    [(cokernel (Δ)).IsQuasicoherent] [(cokernel (Δ)).IsFiniteType] :
+    h.obstructionStratum ha hg c 0 = Subobject.mk ((cokernel (Δ)).fiberRankLELocus 0).ι := by
+  rw [obstructionStratum_def, rankStratum_zero]
+
+/-- Membership tests the obstruction recomputed on the residue-field fibre. -/
+theorem mem_range_obstructionStratum_iff (k : ℕ) (y : Y) :
+    y ∈ Set.range (h.obstructionStratum ha hg c k).arrow ↔
+      isVectorBundleOfRank (Spec (Y.residueField y)) k
+        (cokernel (quotientDiagonal (fun i ↦ pulled (Y.fromSpecResidueField y) (P i (c i))))) := by
+  have := h.isFinitePresentation_cokernel ha hg c
+  rw [obstructionStratum_def, mem_range_rankStratum_iff]
+  exact (isVectorBundleOfRank _ k).prop_iff_of_iso
+    (pulledDiagonalCokernelIso U (Y.fromSpecResidueField y))
 
 instance isImmersion_obstructionStratum (k : ℕ) :
     IsImmersion (h.obstructionStratum ha hg c k).arrow := by
@@ -84,27 +97,18 @@ theorem obstructionStratum_factors_iff_universal_iInf_rank {n k : ℕ}
       PreservesIntersection (fun i ↦ pulled g (P i (c i))) ∧
         isVectorBundleOfRank T n (⨅ i, pulled g (P i (c i)) : Subobject _) := by
   rw [obstructionStratum_factors_iff]
-  exact (h.baseChange g).isVectorBundleOfRank_cokernel_iff_universal_iInf_rank
-    (fun i ↦ (pulled_mono g).comp_antitone (ha i))
-    (fun i m ↦ grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) g m
-      (fun j _ ↦ hg i j))
-    (fun i ↦ by rw [← pulled_iSup, he, pulled_top]) c hnk
+  obtain ⟨ha', hg', he'⟩ := pulled_filtration_of_grade_rank ha hg he g
+  exact (h.baseChange g).isVectorBundleOfRank_cokernel_iff_universal_iInf_rank ha' hg' he' c hnk
 
-/-- For nonzero index, the minimal stratum is precisely the window open
-as a subobject of the base. This identifies the scheme structure as well. -/
-theorem obstructionStratum_eq_windowLocus (hc : χ ≠ 0) :
-    h.obstructionStratum ha hg c (-χ).toNat = Subobject.mk (h.windowLocus ha hg c).ι := by
-  have aux {T : Scheme.{u}} (g : T ⟶ Y) :
-      (h.obstructionStratum ha hg c (-χ).toNat).Factors g ↔
-        (Subobject.mk (h.windowLocus ha hg c).ι).Factors g := by
-    rw [obstructionStratum_factors_iff,
-      ← (h.baseChange g).window_iff_isVectorBundleOfRank_cokernel
-        (fun i ↦ (pulled_mono g).comp_antitone (ha i))
-        (fun i n ↦ grade_rank_pulled_of_grade_rank (r := fun _ ↦ d i) (ha i) (he i) g n
-          (fun j _ ↦ hg i j))
-        (fun i ↦ by rw [← pulled_iSup, he, pulled_top]) c hc,
-      h.window_pulled_iff ha hg he c g, IsOpenImmersion.mk_factors_iff, Scheme.Opens.range_ι]
-  exact le_antisymm (le_of_factors ((aux _).mp (factors_self _)))
-    (le_of_factors ((aux _).mpr (factors_self _)))
+include h ha hg in
+/-- At a balanced cut the open zero stratum represents universal vanishing. -/
+theorem zeroStratum_factors_iff_of_index_zero (hc : χ = 0)
+    [(cokernel (Δ)).IsQuasicoherent] [(cokernel (Δ)).IsFiniteType]
+    {T : Scheme.{u}} (g : T ⟶ Y) :
+    (Subobject.mk ((cokernel (Δ)).fiberRankLELocus 0).ι).Factors g ↔
+      PreservesIntersection (fun i ↦ pulled g (P i (c i))) ∧
+        (⨅ i, pulled g (P i (c i))) = ⊥ := by
+  rw [← h.obstructionStratum_zero ha hg c, eq_bot_iff_isVectorBundleOfRank_zero]
+  exact h.obstructionStratum_factors_iff_universal_iInf_rank ha hg he c (by omega) g
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.HasLocalDiagonalIndex

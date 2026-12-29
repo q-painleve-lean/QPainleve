@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Vanishing
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Universal.Vanishing
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window.Basic
 
 /-! # Bundle ranks for windows of either sign -/
@@ -67,12 +67,11 @@ theorem ranks_pulled_of_window (hc : χ ≠ 0) (hw : Window χ U)
     isVectorBundleOfRank T (χ).toNat (⨅ i, pulled g (P i (c i)) : Subobject _) ∧
       isVectorBundleOfRank T (-χ).toNat
         (cokernel (quotientDiagonal (fun i ↦ pulled g (P i (c i))))) := by
-  refine ⟨?_, (isVectorBundleOfRank _ _).prop_of_iso (pulledDiagonalCokernelIso U g)
+  obtain ⟨ha', hg', -⟩ := pulled_filtration_of_grade_rank ha hg he g
+  have hk := (isVectorBundleOfRank _ _).prop_of_iso (pulledDiagonalCokernelIso U g)
     (isVectorBundleOfRank_pullback g
-      ((h.window_iff_isVectorBundleOfRank_cokernel ha hg he c hc).mp hw))⟩
-  rcases hc.lt_or_gt with hn | hp
-  · rw [Int.toNat_eq_zero.mpr hn.le, ← eq_bot_iff_isVectorBundleOfRank_zero]
-    exact hw.vanish hn g
-  · exact (hw.baseChange g).fixedRank hp
+      ((h.window_iff_isVectorBundleOfRank_cokernel ha hg he c hc).mp hw))
+  exact ⟨((h.baseChange g).universal_iInf_rank_of_cokernel ha' hg' c
+    (n := (χ).toNat) (by omega) hk).2, hk⟩
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.HasLocalDiagonalIndex
