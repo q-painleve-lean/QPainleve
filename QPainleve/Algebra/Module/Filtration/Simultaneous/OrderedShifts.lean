@@ -8,6 +8,7 @@ module
 public import Mathlib.RingTheory.Noetherian.Defs
 import QPainleve.Algebra.Module.Filtration.Grade.Interval
 import QPainleve.Algebra.Module.Filtration.Intersection
+import QPainleve.Order.Int
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Orzech
 
 /-! # Simultaneous approximation for ordered filtrations -/
@@ -97,11 +98,10 @@ theorem exists_simultaneous_approximation_of_ordered_shifts_of_finite_or_noether
           (shift j hj _ ⟨z, hz j hj, rfl⟩)
     obtain ⟨l, hl⟩ := exists_mem_intersectionStep_of_iSup_eq_top
       (P := fun j : s ↦ F j) (fun j ↦ ha' j j.property) (fun j ↦ he' j j.property) (x i - y)
-    let D := fun j : s ↦ (c j - l j).toNat
-    obtain ⟨u, hu', v, hv, he⟩ := mem_sup.mp (corr (s.attach.sup D) (x i - y) (by
+    obtain ⟨d, hd⟩ := Int.exists_uniform_lower (l - fun j : s ↦ c j)
+    obtain ⟨u, hu', v, hv, he⟩ := mem_sup.mp (corr d (x i - y) (by
       intro j hj
-      have : D ⟨j, hj⟩ ≤ s.attach.sup D := Finset.le_sup (Finset.mem_attach ..)
-      change (c j - l ⟨j, hj⟩).toNat ≤ s.attach.sup D at this
+      have : -(d : ℤ) ≤ l ⟨j, hj⟩ - c j := hd ⟨j, hj⟩
       exact ha' j hj (by omega) ((mem_intersectionStep _).mp hl ⟨j, hj⟩)))
     refine ⟨y + v, fun j hj ↦ ?_⟩
     rw [sub_add_eq_sub_sub]

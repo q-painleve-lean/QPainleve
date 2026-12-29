@@ -34,6 +34,7 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
 
 variable (ha : ∀ i, Antitone (F i)) (he : ∀ i, (⨆ n, F i n) = ⊤)
     (hf : ∀ i, IsNoetherian R ((F i 0).Subquotient (F i 1)))
+    (hfin : ∀ i, Module.Finite R ((F i 0).Subquotient (F i 1)))
     (hinj : Function.Injective v) (hprim : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1)
 
 include heq ha hf hprim in
@@ -46,14 +47,16 @@ theorem isNoetherian_ker_filtrationDiagonal_of_rayEquivariant [Finite ι]
   exact isNoetherian_intersectionStep_of_lattice_shifts ha
     (fun i m ↦ (exists_ray_shift heq m).imp fun _ h ↦ h.1 i) hf hprim hb c
 
-include heq ha he hf hinj hprim
-
+include heq ha he hfin hinj hprim in
 /-- Finiteness of the ambient diagonal cokernel follows from the ray data alone.
 In particular no choice of a transverse character is part of the input. -/
 theorem finite_cokernel_filtrationDiagonal_of_rayEquivariant [Finite ι] (c : ι → ℤ) :
     Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
   exact finite_cokernel_filtrationDiagonal_of_lattice_shifts ha he
-    (fun m ↦ (exists_ray_shift heq m).imp fun _ h ↦ h.1) hf hinj hprim c
+    (fun m ↦ (exists_ray_shift heq m).imp fun _ h ↦ h.1)
+    (fun i ↦ Or.inl ⟨inferInstance, hfin i⟩) hinj hprim c
+
+include heq ha he hf hinj hprim
 
 include hs in
 /-- The diagonal cokernel on every invariant submodule is finitely generated at
@@ -67,7 +70,7 @@ theorem finite_cokernel_filtrationDiagonal_comap_of_rayEquivariant [Finite ι] (
   · intro i
     rw [← comap_iSup_of_directed S.subtype (ha i).directed_le, he, comap_top]
   · intro i
-    exact Subquotient.isNoetherian_comap (F i 0) (F i 1) S.subtype
+    exact Or.inr (Subquotient.isNoetherian_comap (F i 0) (F i 1) S.subtype)
 
 include hs in
 /-- Both defects on every invariant submodule are finite at every cut.

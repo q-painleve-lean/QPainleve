@@ -14,8 +14,8 @@ import QPainleve.Algebra.Module.Submodule.Directed.Cover
 
 Separate the filtrations by the signs of their shifts under one automorphism.
 If approximation holds on either side separately then relaxing just the
-positive side suffices for simultaneous approximation. Only the negative
-side needs Noetherian grades for this step.
+positive side suffices for simultaneous approximation. The negative side
+needs finite grades only in one translated band for this step.
 -/
 
 public section
@@ -25,18 +25,20 @@ namespace Submodule
 variable {ι κ R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     [Finite ι] [Finite κ] {F : ι → ℤ → Submodule R M} {G : κ → ℤ → Submodule R M}
 
-/-- A common shift preserving the first family and lowering every bound in the
-second makes the two intersections cover the module after a uniform relaxation
-of the first family. -/
-theorem exists_sup_intersectionStep_eq_top
+section
+
+variable
     (ha : ∀ i, Antitone (F i)) (he : ∀ i, (⨆ n, F i n) = ⊤)
     (hg : ∀ j, Antitone (G j)) (hex : ∀ j, (⨆ n, G j n) = ⊤)
     {T : M ≃ₗ[R] M} {b : κ → ℤ} (hb : ∀ j, b j < 0)
     (hs : ∀ i n, (F i n).map T.toLinearMap ≤ F i n)
     (ht : ∀ j n, (G j n).map T.toLinearMap = G j (n + b j))
     (c : ι → ℤ) (d : κ → ℤ)
-    (hf : ∀ j n, d j + b j ≤ n → n < d j →
-      IsNoetherian R ((G j n).Subquotient (G j (n + 1)))) :
+
+include ha he hg hex hb hs ht
+
+private theorem exists_sup_intersectionStep_eq_top_of_finite
+    (hf : Module.Finite R ((intersectionStep G (d + b)).Subquotient (intersectionStep G d))) :
     ∃ k : ℕ, intersectionStep F (fun i ↦ c i - k) ⊔ intersectionStep G d = ⊤ := by
   let a : ι → ℤ := fun _ ↦ -1
   have hn : ∀ i, a i < 0 := fun _ ↦ neg_one_lt_zero
@@ -58,16 +60,29 @@ theorem exists_sup_intersectionStep_eq_top
     simp only [B, map_intersectionStep ht, succ_nsmul, add_assoc]
   have : Module.Finite R ((B 1).Subquotient (B 0)) := by
     unfold B
-    rw [one_smul, zero_smul, add_zero, intersectionStep_def, intersectionStep_def]
-    have hi (j) : IsNoetherian R ((G j ((d + b) j)).Subquotient (G j (d j))) :=
-      isNoetherian_filtrationInterval (fun _ _ _ ↦ hg j (by omega))
-        (add_le_of_nonpos_right (hb j).le) (hf j)
-    exact Module.Finite.of_injective _ (Subquotient.simultaneous_injective
-      (fun j ↦ G j ((d + b) j)) (fun j ↦ G j (d j)))
+    rw [one_smul, zero_smul, add_zero]
+    exact hf
   obtain ⟨k, hk⟩ := exists_sup_eq_top_of_shift hm.directed_le hea heb hta htb
   refine ⟨k, ?_⟩
   have hk' : c + k • a = fun i ↦ c i - k := by ext; simp [a, sub_eq_add_neg]
   simpa only [A, B, hk', zero_smul, add_zero] using hk
+
+/-- A common shift preserving the first family and lowering every bound in the
+second makes the two intersections cover the module after a uniform relaxation
+of the first family. -/
+theorem exists_sup_intersectionStep_eq_top
+    (hf : ∀ j n, d j + b j ≤ n → n < d j →
+      IsNoetherian R ((G j n).Subquotient (G j (n + 1)))) :
+    ∃ k : ℕ, intersectionStep F (fun i ↦ c i - k) ⊔ intersectionStep G d = ⊤ := by
+  apply exists_sup_intersectionStep_eq_top_of_finite ha he hg hex hb hs ht c d
+  rw [intersectionStep_def, intersectionStep_def]
+  have hi (j) : IsNoetherian R ((G j ((d + b) j)).Subquotient (G j (d j))) :=
+    isNoetherian_filtrationInterval (fun _ _ _ ↦ hg j (by omega))
+      (add_le_of_nonpos_right (hb j).le) (hf j)
+  exact Module.Finite.of_injective _ (Subquotient.simultaneous_injective
+    (fun j ↦ G j ((d + b) j)) (fun j ↦ G j (d j)))
+
+end
 
 variable {b : ι → ℤ} {T : M ≃ₗ[R] M}
     (ha : ∀ i, Antitone (F i)) (he : ∀ i, (⨆ n, F i n) = ⊤)
@@ -82,16 +97,34 @@ indices can be left unchanged, even if the positive family is empty. -/
 theorem exists_surjective_filtrationDiagonal_of_opposite_shifts
     (c : ι → ℤ)
     (hf : ∀ i, b i < 0 → ∀ n, c i + b i ≤ n → n < c i →
-      IsNoetherian R ((F i n).Subquotient (F i (n + 1)))) :
+      Module.Finite R ((F i n).Subquotient (F i (n + 1)))) :
     ∃ l ≤ c, (∀ i, b i < 0 → l i = c i) ∧ Function.Surjective (filtrationDiagonal F l) := by
   let P := {i // 0 < b i}
   let N := {i // b i < 0}
-  obtain ⟨k, hk⟩ := exists_sup_intersectionStep_eq_top
+  let P' (j : N) := F j (c j + b j)
+  let Q (j : N) := F j (c j)
+  have band : Module.Finite R ((⨅ j, P' j).Subquotient (⨅ j, Q j)) := by
+    have hi (j : N) : Module.Finite R ((P' j).Subquotient (Q j)) :=
+      finite_filtrationInterval (fun _ _ _ ↦ ha j (by omega))
+        (add_le_of_nonpos_right j.property.le) (hf j j.property)
+    have hl : Subquotient.IndependentLifts P' Q := by
+      refine Subquotient.independentLifts_of_surjective_pi_mkQ P' Q
+        (fun j ↦ ha j (add_le_of_nonpos_right j.property.le)) ?_
+      intro z
+      choose x hx using fun j ↦ Quotient.mk_surjective _ (z j)
+      obtain ⟨y, hy⟩ := hm c (fun i ↦ if h : b i < 0 then x ⟨i, h⟩ else 0)
+      refine ⟨y, funext fun j ↦ ?_⟩
+      change Quotient.mk y = z j
+      rw [← hx j, eq_comm, Quotient.eq]
+      simpa only [dite_eq_left j.property] using hy j j.property
+    exact Module.Finite.equiv (Subquotient.simultaneousEquiv P' Q hl).symm
+  obtain ⟨k, hk⟩ := exists_sup_intersectionStep_eq_top_of_finite
     (F := fun i : P ↦ F i) (G := fun j : N ↦ F j)
     (fun i ↦ ha i) (fun i ↦ he i) (fun j ↦ ha j) (fun j ↦ he j)
     (T := T) (b := fun j ↦ b j) (fun j ↦ j.property)
     (fun i n ↦ (ht i n).le.trans (ha i (le_add_of_nonneg_right i.property.le)))
-    (fun j ↦ ht j) (fun i ↦ c i) (fun j ↦ c j) (fun j ↦ hf j j.property)
+    (fun j ↦ ht j) (fun i ↦ c i) (fun j ↦ c j) (by
+      rw [intersectionStep_def, intersectionStep_def]; exact band)
   let l i := if 0 < b i then c i - (k : ℤ) else c i
   refine ⟨l, fun i ↦ ?_, fun i hi ↦ ite_eq_right (not_lt.mpr hi.le), fun z ↦ ?_⟩
   · change l i ≤ c i
@@ -117,13 +150,13 @@ theorem exists_surjective_filtrationDiagonal_of_opposite_shifts
     simpa only [l, ite_eq_left hi] using (mem_intersectionStep _).mp hpp ⟨i, hi⟩
 
 /-- The diagonal cokernel is finitely generated if positive shifts have finite
-grades below the cut and negative shifts have Noetherian grades in the single
+grades below the cut and negative shifts have finite grades in the single
 band immediately below the cut. -/
 theorem finite_cokernel_filtrationDiagonal_of_opposite_shifts
     (c : ι → ℤ)
     (hf : ∀ i, 0 < b i → ∀ n, n < c i → Module.Finite R ((F i n).Subquotient (F i (n + 1))))
     (hn : ∀ i, b i < 0 → ∀ n, c i + b i ≤ n → n < c i →
-      IsNoetherian R ((F i n).Subquotient (F i (n + 1)))) :
+      Module.Finite R ((F i n).Subquotient (F i (n + 1)))) :
     Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
   obtain ⟨l, hl, heq, hs⟩ := exists_surjective_filtrationDiagonal_of_opposite_shifts
     ha he hb ht hp hm c hn

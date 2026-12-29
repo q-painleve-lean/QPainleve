@@ -48,11 +48,13 @@ theorem isNoetherian_intersectionStep_of_lattice_shifts [Finite ι]
 variable [Projective ℤ N]
 
 include ha he ht in
-/-- Noetherian initial grades and shifts by all characters of a lattice imply finite
-generation of the diagonal cokernel for distinct primitive ray directions.
+/-- Shifts by all lattice characters give a finitely generated diagonal cokernel
+for distinct primitive rays with Noetherian initial grades. Over an Orzech
+ring, finitely generated initial grades suffice.
 This allows opposite pairs and makes no assumption on the kernel. -/
 theorem finite_cokernel_filtrationDiagonal_of_lattice_shifts [Finite ι]
-    (hf : ∀ i, IsNoetherian R ((F i 0).Subquotient (F i 1)))
+    (hf : ∀ i, (OrzechProperty R ∧ Module.Finite R ((F i 0).Subquotient (F i 1))) ∨
+      IsNoetherian R ((F i 0).Subquotient (F i 1)))
     (hinj : Function.Injective v) (hprim : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1) (c : ι → ℤ) :
     Module.Finite R ((∀ i, M ⧸ F i (c i)) ⧸ LinearMap.range (filtrationDiagonal F c)) := by
   classical
@@ -70,14 +72,16 @@ theorem finite_cokernel_filtrationDiagonal_of_lattice_shifts [Finite ι]
         obtain ⟨U, hU⟩ := ht d
         exact ⟨U, fun i _ ↦ hU i⟩)
       (fun i _ ↦ ha i) (fun i _ ↦ he i)
-      (fun i _ ↦ Or.inr (hf i))
+      (fun i _ ↦ hf i)
       hinj.injOn (fun i _ ↦ hprim i) (x := m) (fun i hi ↦ (Finset.mem_filter.mp hi).2) l z
-  have hg (i) (n : ℤ) : IsNoetherian R ((F i n).Subquotient (F i (n + 1))) := by
+  have hg (i) (n : ℤ) : Module.Finite R ((F i n).Subquotient (F i (n + 1))) := by
     obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts
       (F := F i) (fun m ↦ (ht m).imp fun _ h ↦ h i) (hprim i) n
-    exact isNoetherian_of_linearEquiv e
+    have : Module.Finite R ((F i 0).Subquotient (F i 1)) := by
+      rcases hf i with ⟨_, h⟩ | h <;> infer_instance
+    exact Module.Finite.equiv e
   exact finite_cokernel_filtrationDiagonal_of_opposite_shifts ha he
     (b := fun i ↦ x (v i)) hx hT (side x) (by simpa using side (-x)) c
-    (fun i _ n _ ↦ by have := hg i n; infer_instance) (fun i _ n _ _ ↦ hg i n)
+    (fun i _ n _ ↦ hg i n) (fun i _ n _ _ ↦ hg i n)
 
 end Submodule
