@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Lines
+public import TauCeti.AlgebraicGeometry.LineBundle.Monoidal
 public import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 public import QPainleve.CategoryTheory.Comma.TensorAction
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Select

@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Labelled.Tensor.Basic
-public import TauCeti.AlgebraicGeometry.LineBundle.Monoidal
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Tensor.Action
 
 /-! # Varying the line in a twist of labelled modules -/
