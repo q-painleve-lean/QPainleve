@@ -13,10 +13,10 @@ public import QPainleve.ToricQConnection.PointSheaf.VertexWeight
 # The point-sheaf criterion for an ordinary diagram of index one
 
 Use a comparison of the diagram category with the intermediate heart and
-a gluing triangle computing derived global sections for subobjects. At the
-distinguished vertex the evaluation functor must be exact, but is allowed to
-kill nonzero quotients. The sign condition at weight zero is needed only for
-the upper truncation.
+gluing triangles for the diagram and subobjects of weight strictly between
+zero and the total weight. Evaluation at the distinguished vertex must be exact,
+but may kill nonzero quotients. Only the upper truncation needs the sign
+condition at weight zero.
 -/
 
 public section
@@ -63,8 +63,8 @@ variable [X.IsProjectiveOver k]
 include hp hX hH h hI in
 /-- For an index-one diagram with vertex injections, the graph-line
 condition is equivalent to vanishing of the torsion class and stability
-against all loop-invariant subspaces. No independent bounds on the gluing
-kernels or cokernels are required. -/
+against all loop-invariant subspaces. Gluing is required only for the diagram
+itself and subobjects of weight strictly between zero and d. -/
 theorem derivedGraphLineProperty_iff_torsionClass_eq_zero_and_isIndexStable
     (hD : ∀ A : P.FullSubcategory, homologyIn (coherentTorsion X) (K A))
     (hi : ∀ a : J, ∃ g : a ⟶ w, Mono (Y.obj.map g))
@@ -74,8 +74,10 @@ theorem derivedGraphLineProperty_iff_torsionClass_eq_zero_and_isIndexStable
     (hs : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
           let U := (hI.truncation.obj (E.functor.obj Y)).X₃.obj.obj
           r U = 0 → 0 ≤ χ U ∧ (χ U = 0 → -derivedTorsionClass U ∈ X.effectiveClasses))
-    (hG : ∀ ⦃A : P.FullSubcategory⦄ (f : A ⟶ Y), Mono f →
-      A.obj.IsGluingFiber p ((derivedGlobalSections k X).obj (K A))) :
+    (hGY : Y.obj.IsGluingFiber p ((derivedGlobalSections k X).obj (K Y)))
+    (hG : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+          ∀ ⦃A : P.FullSubcategory⦄ (f : A ⟶ Y), Mono f → r (K A) ∈ Set.Ioo 0 d →
+            A.obj.IsGluingFiber p ((derivedGlobalSections k X).obj (K A))) :
     letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
     (X ↘ Spec (.of k)).derivedGraphLineProperty (K Y) ↔
       derivedTorsionClass (K Y) = 0 ∧ IsIndexStable (Loops Y.obj w) (Steps Y.obj p) := by
@@ -90,8 +92,7 @@ theorem derivedGraphLineProperty_iff_torsionClass_eq_zero_and_isIndexStable
     obtain ⟨g, hg⟩ := hp i f
     exact (ModuleCat.mono_iff_injective _).mp (mono_of_mono_fac hg.symm)
   have he : χ (K Y) = 1 :=
-    (Y.obj.derivedLengthEulerChar_eq_diagonalIndex_top p hq (hcoh Y)
-      (hG (𝟙 Y) inferInstance)).trans hind
+    (Y.obj.derivedLengthEulerChar_eq_diagonalIndex_top p hq (hcoh Y) hGY).trans hind
   have hl := Y.derivedWeightedEulerChar_pos_of_mono w E hi (fun A ↦ (hpw A).mpr)
     (hI.truncation.obj (E.functor.obj Y)).f (hI.shortExact_truncation _).mono_f
   have hu : 0 ≤ r (hI.truncation.obj (E.functor.obj Y)).X₃.obj.obj := by
@@ -107,6 +108,6 @@ theorem derivedGraphLineProperty_iff_torsionClass_eq_zero_and_isIndexStable
   exact (isIndexStable_iff_passesEulerTest p Y E hq hp h
     (fun _ f hf ↦ Y.derivedWeightedEulerChar_mem_Ioo_iff_range w E hX.le
       (fun A ↦ hI.bounded_obj_obj (E.functor.obj A)) hD hY hpw f)
-    (fun A f hf _ ↦ ⟨hcoh A, hG f hf⟩)).symm
+    (fun A f hf ha ↦ ⟨hcoh A, hG f hf ha⟩)).symm
 
 end QPainleve.ToricQConnection
