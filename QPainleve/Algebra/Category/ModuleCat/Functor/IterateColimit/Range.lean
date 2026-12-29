@@ -90,9 +90,10 @@ theorem isIso_mapIterateColimit_app_iff_of_mono
 
 /-- In particular, cartesian subobjects inherit the comparison. -/
 theorem isIso_mapIterateColimit_app_of_isPullback
-    [Mono (F.map i)] [Mono (G.map i)] [IsIso ((τ.mapIterateColimit σ f hf).app X)]
+    [Mono (G.map i)] [IsIso ((τ.mapIterateColimit σ f hf).app X)]
     (h : IsPullback (f.app Y) (F.map i) (G.map i) (f.app X)) :
     IsIso ((τ.mapIterateColimit σ f hf).app Y) := by
+  have : Mono (F.map i) := h.mono_snd_of_mono
   rw [isIso_mapIterateColimit_app_iff_of_mono τ σ f hf i]
   intro x hx
   rw [(CommSq.mk (f.naturality i).symm).isPullback_iff_range_eq_comap.mp h]

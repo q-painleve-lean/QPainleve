@@ -38,22 +38,6 @@ theorem of_bijective_iff : Function.Bijective (of T) ↔ Function.Bijective T :=
   rw [← h.of_comp_iff', he]
   exact (linearEquiv T).bijective.comp h
 
-/-- An exact pair of intertwining maps induces an exact pair on iterate colimits. -/
-theorem map_exact (g : N →ₗ[R] P) (hg : U ∘ₗ g = g ∘ₗ S) (h : Function.Exact f g) :
-    Function.Exact (map T S f hf) (map S U g hg) := by
-  intro z
-  constructor
-  · obtain ⟨n, y, rfl⟩ := exists_eq_mk z
-    rw [map_mk, mk_eq_zero_iff]
-    rintro ⟨k, hk⟩
-    have hy : g ((S ^ k) y) = 0 :=
-      (LinearMap.congr_fun (Module.End.commute_pow_left_of_commute hg k) y).symm.trans hk
-    obtain ⟨x, hx⟩ := (h _).mp hy
-    exact ⟨mk T (n + k) x, by rw [map_mk, hx, mk_add_pow_apply]⟩
-  · rintro ⟨w, rfl⟩
-    obtain ⟨n, x, rfl⟩ := exists_eq_mk w
-    rw [map_mk, map_mk, h.apply_apply_eq_zero, map_zero]
-
 /-- A representative at any stage belongs to the induced range if and
 only if a power takes it into the original range. -/
 theorem mk_mem_range_map_iff (n : ℕ) (y : N) :
@@ -72,6 +56,18 @@ theorem mk_mem_range_map_iff (n : ℕ) (y : N) :
     exact hk
   · rintro ⟨k, x, hx⟩
     exact ⟨mk T (n + k) x, by rw [map_mk, hx, mk_add_pow_apply]⟩
+
+/-- An exact pair of intertwining maps induces an exact pair on iterate colimits. -/
+theorem map_exact (g : N →ₗ[R] P) (hg : U ∘ₗ g = g ∘ₗ S) (h : Function.Exact f g) :
+    Function.Exact (map T S f hf) (map S U g hg) := by
+  intro z
+  obtain ⟨n, y, rfl⟩ := exists_eq_mk z
+  change map S U g hg (mk S n y) = 0 ↔ mk S n y ∈ LinearMap.range (map T S f hf)
+  rw [map_mk, mk_eq_zero_iff, mk_mem_range_map_iff]
+  refine exists_congr fun k ↦ ?_
+  rw [show (U ^ k) (g y) = g ((S ^ k) y) from
+    LinearMap.congr_fun (Module.End.commute_pow_left_of_commute hg k) y]
+  exact h ((S ^ k) y)
 
 /-- Surjectivity on iterate colimits means that every element eventually enters the range. -/
 theorem map_surjective_iff :

@@ -27,24 +27,18 @@ namespace CategoryTheory.NatTrans
 variable {C R : Type*} [Category* C] [Ring R]
     {F G H : C ⥤ ModuleCat.{u} R} (τ : F ⟶ F) (σ : G ⟶ G) (ρ : H ⟶ H)
 
-/-- The arrow on pointwise colimits. Its implementation stays opaque to clients. -/
-def iterateColimitMap {X Y : C} (f : X ⟶ Y) :
-    ModuleCat.of R (IterateColimit (τ.app X).hom) ⟶
-      ModuleCat.of R (IterateColimit (τ.app Y).hom) :=
-  ModuleCat.ofHom (map (τ.app X).hom (τ.app Y).hom (F.map f).hom
-    (congrArg ModuleCat.Hom.hom (τ.naturality f)))
-
-/-- Invert a natural endomorphism pointwise. Only the object representation
-computes directly. Use `iterateColimit_map` for the action on arrows. -/
+/-- Invert a natural endomorphism pointwise.
+Use `iterateColimit_map` for the action on arrows. -/
 @[expose] def iterateColimit : C ⥤ ModuleCat.{u} R where
   obj X := ModuleCat.of R (IterateColimit (τ.app X).hom)
-  map f := τ.iterateColimitMap f
+  map {X Y} f := ModuleCat.ofHom (map (τ.app X).hom (τ.app Y).hom (F.map f).hom
+    (congrArg ModuleCat.Hom.hom (τ.naturality f)))
   map_id X := by
     apply ModuleCat.hom_ext
-    simp only [iterateColimitMap, F.map_id, ModuleCat.hom_ofHom, ModuleCat.hom_id, map_id]
+    simp only [F.map_id, ModuleCat.hom_ofHom, ModuleCat.hom_id, map_id]
   map_comp {X Y Z} f g := by
     apply ModuleCat.hom_ext
-    simp only [iterateColimitMap, F.map_comp, ModuleCat.hom_ofHom, ModuleCat.hom_comp]
+    simp only [F.map_comp, ModuleCat.hom_ofHom, ModuleCat.hom_comp]
     exact IterateColimit.map_comp _ (congrArg ModuleCat.Hom.hom (τ.naturality f))
       _ (congrArg ModuleCat.Hom.hom (τ.naturality g))
 
@@ -60,6 +54,12 @@ theorem iterateColimit_map {X Y : C} (f : X ⟶ Y) :
     (τ.iterateColimit.map f).hom (IterateColimit.mk (τ.app X).hom n x) =
       IterateColimit.mk (τ.app Y).hom n ((F.map f).hom x) :=
   IterateColimit.map_mk _ (congrArg ModuleCat.Hom.hom (τ.naturality f)) n x
+
+@[simp] theorem iterateColimit_map_of {X Y : C} (f : X ⟶ Y) (x : F.obj X) :
+    (τ.iterateColimit.map f).hom (IterateColimit.of (τ.app X).hom x) =
+      IterateColimit.of (τ.app Y).hom ((F.map f).hom x) := by
+  simpa only [mk_zero] using
+    τ.iterateColimit_map_mk f 0 x
 
 instance [Preadditive C] [F.Additive] : τ.iterateColimit.Additive where
   map_add {X Y} f g := by
@@ -100,7 +100,7 @@ def iterateColimitDesc : τ.iterateColimit ⟶ G where
   app X := ModuleCat.ofHom (IterateColimit.lift (τ.app X).hom (fun n ↦ ((g n).app X).hom)
     (fun n x ↦ ConcreteCategory.congr_hom (congr_app (hg n) X) x))
   naturality X Y f := by
-    dsimp only [iterateColimit, iterateColimitMap]
+    dsimp only [iterateColimit]
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro z
@@ -114,6 +114,12 @@ def iterateColimitDesc : τ.iterateColimit ⟶ G where
       ((g n).app X).hom x :=
   lift_mk (fun m ↦ ((g m).app X).hom)
     (fun m y ↦ ConcreteCategory.congr_hom (congr_app (hg m) X) y) n x
+
+@[simp] theorem iterateColimitDesc_app_of (X : C) (x : F.obj X) :
+    ((τ.iterateColimitDesc g hg).app X).hom (IterateColimit.of (τ.app X).hom x) =
+      ((g 0).app X).hom x := by
+  simpa only [mk_zero] using
+    τ.iterateColimitDesc_app_mk g hg X 0 x
 
 @[reassoc (attr := simp)] theorem iterateColimitι_iterateColimitDesc (n : ℕ) :
     τ.iterateColimitι n ≫ τ.iterateColimitDesc g hg = g n := by
@@ -129,7 +135,7 @@ def mapIterateColimit : τ.iterateColimit ⟶ σ.iterateColimit where
   app X := ModuleCat.ofHom (map (τ.app X).hom (σ.app X).hom (f.app X).hom
     (congrArg ModuleCat.Hom.hom (congr_app hf X)))
   naturality X Y g := by
-    dsimp only [iterateColimit, iterateColimitMap]
+    dsimp only [iterateColimit]
     apply ModuleCat.hom_ext
     ext n x
     simp only [ModuleCat.hom_ofHom, IterateColimit.map_mk, LinearMap.comp_apply, ModuleCat.hom_comp]
@@ -147,6 +153,12 @@ theorem mapIterateColimit_app (X : C) :
       IterateColimit.mk (σ.app X).hom n ((f.app X).hom x) := by
   rw [mapIterateColimit_app]
   exact IterateColimit.map_mk _ (congrArg ModuleCat.Hom.hom (congr_app hf X)) n x
+
+@[simp] theorem mapIterateColimit_app_of (X : C) (x : F.obj X) :
+    ((τ.mapIterateColimit σ f hf).app X).hom (IterateColimit.of (τ.app X).hom x) =
+      IterateColimit.of (σ.app X).hom ((f.app X).hom x) := by
+  simpa only [mk_zero] using
+    τ.mapIterateColimit_app_mk σ f hf X 0 x
 
 @[reassoc (attr := simp)] theorem iterateColimitι_mapIterateColimit (n : ℕ) :
     τ.iterateColimitι n ≫ τ.mapIterateColimit σ f hf = f ≫ σ.iterateColimitι n := by

@@ -61,6 +61,14 @@ theorem iterateEdgeComparison_app (l : K) (X : J ⥤ ModuleCat.{u} R) :
   exact mapIterateColimit_app_mk ((ev).map (s l)) ((ev).map (t l)) ((ev).map (r l))
     (by rw [← Functor.map_comp, h, Functor.map_comp]) X n x
 
+@[simp] theorem iterateEdgeComparison_app_of (l : K) (X : J ⥤ ModuleCat.{u} R)
+    (x : X.obj (a l)) :
+    ((iterateEdgeComparison (R := R) s t r h l).app X).hom
+        (Module.End.IterateColimit.of (X.map (s l)).hom x) =
+      Module.End.IterateColimit.of (X.map (t l)).hom ((X.map (r l)).hom x) := by
+  simpa only [Module.End.IterateColimit.mk_zero] using
+    iterateEdgeComparison_app_mk s t r h l X 0 x
+
 theorem commonIsoLocus_iterateEdgeComparison_iff (X : J ⥤ ModuleCat.{u} R) :
     commonIsoLocus (iterateEdgeComparison (R := R) s t r h) X ↔
       ∀ l, (∀ x, (X.map (r l)).hom x = 0 → ∃ k : ℕ, ((X.map (s l)).hom ^ k) x = 0) ∧
