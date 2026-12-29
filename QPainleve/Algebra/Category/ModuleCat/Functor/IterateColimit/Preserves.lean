@@ -8,8 +8,7 @@ module
 public import QPainleve.Algebra.Category.ModuleCat.Functor.IterateColimit.Basic
 public import Mathlib.CategoryTheory.Functor.OfSequence
 public import Mathlib.Algebra.Homology.ShortComplex.PreservesHomology
-import Mathlib.Algebra.Category.ModuleCat.Colimits
-import Mathlib.Algebra.Category.Grp.AB
+import TauCeti.Algebra.Category.ModuleCat.AB
 
 /-! # Limits and colimits of functors with an endomorphism inverted
 
@@ -62,8 +61,6 @@ private def iterateColimitIso :
 
 instance {J : Type*} [SmallCategory J] [FinCategory J] (K : J ⥤ C) [PreservesLimit K F] :
     PreservesLimit K τ.iterateColimit := by
-  have : HasExactColimitsOfShape ℕ (ModuleCat.{u} R) :=
-    HasExactColimitsOfShape.domain_of_functor ℕ (forget₂ (ModuleCat R) AddCommGrpCat)
   have : PreservesLimit K (Functor.ofSequence (X := fun _ ↦ F) fun _ ↦ τ).flip :=
     preservesLimit_of_evaluation _ _ fun _ ↦ inferInstanceAs (PreservesLimit K F)
   exact preservesLimit_of_natIso K τ.iterateColimitIso
