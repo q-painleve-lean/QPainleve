@@ -121,4 +121,48 @@ theorem weightedEulerChar_pos_of_nonneg (hd : 0 < d) (hne : ¬IsZero M)
   exact M.isZero_of_neg_torsionClass_mem_effectiveClasses_of_lengthEulerChar_nonpos
     hM k hX (he (le_antisymm hnonpos hpos)) hnonpos
 
+include hX hH in
+/-- An ordinary sheaf of weight below the Euler coefficient has
+nonpositive Euler characteristic. -/
+theorem lengthEulerChar_nonpos_of_weightedEulerChar_lt (hd : 0 < d)
+    (hlt : weightedEulerChar k H d M hM < d) : χ M ≤ 0 := by
+  by_contra! h
+  exact hlt.not_ge ((le_mul_of_one_le_right hd.le (show 1 ≤ χ M by lia)).trans
+    (mul_lengthEulerChar_le_weightedEulerChar k H d M hM hX hH))
+
+include hX hH in
+/-- The numerical test on a pair of ordinary torsion sheaves. Suppose
+a nonzero lower term has strictly negative weight and the upper term has
+nonnegative weight with the indicated sign at weight zero. At total class
+zero and Euler difference one, the shifted lower term is the only term
+one needs to test. If present, it has strictly intermediate weight and
+positive signed Euler characteristic. -/
+theorem isZero_and_graphLineProperty_iff (hd : 0 < d)
+    (hl : ¬IsZero F → weightedEulerChar k H d F hF < 0)
+    (hu : 0 ≤ weightedEulerChar k H d M hM)
+    (hs : weightedEulerChar k H d M hM = 0 →
+      0 ≤ χ M ∧ (χ M = 0 → -M.torsionClass hM ∈ X.effectiveClasses)) :
+    IsZero F ∧ (X ↘ Spec (.of k)).graphLineProperty (Core.mk M) ↔
+      M.torsionClass hM = F.torsionClass hF ∧ χ M - χ F = 1 ∧
+        (-weightedEulerChar k H d F hF ∈ Set.Ioo 0 d → -χ F ≤ 0) := by
+  rw [graphLineProperty_iff_torsionClass_eq_zero_and_lengthEulerChar_eq_one M hM k hX]
+  constructor
+  · rintro ⟨hz, hc, he⟩
+    rw [F.torsionClass_eq_zero_of_isZero hF hz, lengthEulerChar_eq_zero_of_isZero k hz, sub_zero]
+    exact ⟨hc, he, fun _ ↦ by simp⟩
+  · rintro ⟨hc, he, ht⟩
+    have hz : IsZero F := by
+      by_contra hn
+      have hm := not_isZero_of_torsionClass_eq_of_lengthEulerChar_lt k M hM hX hF hc
+        (sub_pos.mp (he.symm ▸ zero_lt_one))
+      have hp := weightedEulerChar_pos_of_nonneg k M hM hX hH hd hm hu hs
+      have hw := weightedEulerChar_sub_eq_of_torsionClass_eq k M hM hF H d hc he
+      have hf := hl hn
+      have hneg := neg_of_mul_neg_right (lt_of_le_of_lt
+        (mul_lengthEulerChar_le_weightedEulerChar k H d F hF hX hH) hf) hd.le
+      exact (neg_pos.mpr hneg).not_ge (ht ⟨neg_pos.mpr hf, by lia⟩)
+    rw [F.torsionClass_eq_zero_of_isZero hF hz] at hc
+    rw [lengthEulerChar_eq_zero_of_isZero k hz, sub_zero] at he
+    exact ⟨hz, hc, he⟩
+
 end AlgebraicGeometry.Scheme.Modules
