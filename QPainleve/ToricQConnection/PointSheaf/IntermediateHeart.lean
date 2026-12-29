@@ -34,7 +34,7 @@ universe w u
 
 namespace QPainleve.ToricQConnection
 
-variable {X : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
+variable {X : Scheme.{u}} [IsIntegral X]
     [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
     [HasDerivedCategory.{w} X.Modules]
     (k : Type u) [Field k] [X.Over (Spec (.of k))] (H : LineBundleClass X) (d : ℤ)
@@ -43,6 +43,10 @@ variable {X : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
 
 local notation "χ" E:arg => derivedLengthEulerChar k E
 local notation "r" E:arg => derivedWeightedEulerChar k H d E
+
+section
+
+variable [IsNoetherian X]
 
 /-- Subobjects whose weight is strictly between zero and `d` must have
 nonpositive Euler characteristic. A monomorphism is taken in the heart. -/
@@ -57,6 +61,8 @@ theorem passesEulerTest_iff (K : v.heart.FullSubcategory) :
       ∀ ⦃A : v.heart.FullSubcategory⦄ (i : A ⟶ K), Mono i →
         r A.obj.obj ∈ Set.Ioo 0 d → χ A.obj.obj ≤ 0 := by rfl
 
+end
+
 variable {H d} (hX : topologicalKrullDim X = 2) [X.IsProjectiveOver k]
     (hH : H.IsNef k (X ↘ Spec (.of k)))
     (h : v.IsIntermediate (D.tStructure t) 0)
@@ -66,7 +72,9 @@ include hX hH h in
 /-- Each subobject of an ordinary sheaf is ordinary, so the nef inequality
 for its effective curve class gives the test. -/
 theorem passesEulerTest_of_isGE_zero [K.obj.obj.IsGE 0] :
+    letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
     passesEulerTest k H d K := by
+  have := isNoetherian_of_finiteType (X ↘ Spec (.of k))
   intro A i hi hw
   have : (D.tStructure t).IsGE K.obj 0 :=
     (D.tStructure_isGE_iff t _ 0).mpr inferInstance
@@ -93,22 +101,30 @@ Then the complex is a graph line exactly when its `derivedTorsionClass` vanishes
 theorem derivedGraphLineProperty_iff_of_isIntermediate
     (hK : homologyIn (coherentTorsion X) K.obj.obj)
     (hd : 0 < d)
-    (hl : let L := (h.truncation.obj K).X₁.obj.obj
+    (hl : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+          let L := (h.truncation.obj K).X₁.obj.obj
           ¬IsZero L → 0 < r L)
-    (hu : 0 ≤ derivedWeightedEulerChar k H d (h.truncation.obj K).X₃.obj.obj)
-    (hs : let U := (h.truncation.obj K).X₃.obj.obj
+    (hu : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+          0 ≤ derivedWeightedEulerChar k H d (h.truncation.obj K).X₃.obj.obj)
+    (hs : letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+          let U := (h.truncation.obj K).X₃.obj.obj
           r U = 0 → 0 ≤ χ U ∧ (χ U = 0 → -derivedTorsionClass U ∈ X.effectiveClasses)) :
+    letI := isNoetherian_of_finiteType (X ↘ Spec (.of k))
     (X ↘ Spec (.of k)).derivedGraphLineProperty K.obj.obj ↔
       derivedTorsionClass K.obj.obj = 0 ∧ χ K.obj.obj = 1 ∧ passesEulerTest k H d K := by
-  dsimp only at hl hs
-  have hge : K.obj.obj.IsGE (-1) := h.isGE_obj_obj K
+  have := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+  dsimp only at hl hu hs ⊢
+  have hge := h.isGE_obj_obj K
   have hle := h.isLE_obj_obj K
   have hK := (homologyIn_iff _).mp hK
   obtain ⟨_, _, hF⟩ := coherentTorsion_iff.mp (hK (-1))
   obtain ⟨_, _, hM⟩ := coherentTorsion_iff.mp (hK 0)
-  obtain ⟨eL⟩ := h.nonempty_iso_truncation_X₁_singleFunctor K
-  obtain ⟨eU⟩ := h.nonempty_iso_truncation_X₃_singleFunctor K
-  rw [zero_sub] at eL
+  have eL : (h.truncation.obj K).X₁.obj.obj ≅
+      (singleFunctor X.Modules (-1)).obj ((homologyFunctor X.Modules (-1)).obj K.obj.obj) :=
+    h.truncationπ₁IsoSingleFunctor.app K
+  have eU : (h.truncation.obj K).X₃.obj.obj ≅
+      (singleFunctor X.Modules 0).obj ((homologyFunctor X.Modules 0).obj K.obj.obj) :=
+    h.truncationπ₃IsoSingleFunctor.app K
   have hrL := (derivedWeightedEulerChar_eq_of_iso k H d eL).trans
     (derivedWeightedEulerChar_singleFunctor k H d hX.le (-1) hF)
   rw [show ((-1 : ℤ).negOnePow : ℤ) = -1 by decide, neg_one_smul] at hrL
@@ -123,8 +139,10 @@ theorem derivedGraphLineProperty_iff_of_isIntermediate
     have hz : ¬IsZero (h.truncation.obj K).X₁.obj.obj := fun hz ↦ hn
       (IsZero.of_full_of_faithful_of_isZero (singleFunctor X.Modules (-1)) _ (hz.of_iso eL.symm))
     exact neg_pos.mp (hrL ▸ hl hz)) hu hs
+  obtain ⟨_, _, hF'⟩ := coherentTorsion_iff.mp (hK (0 - 1))
   rw [Scheme.Hom.derivedGraphLineProperty_iff, and_iff_right hle,
-    derivedTorsionClass_eq_sub hM hF, sub_eq_zero, derivedLengthEulerChar_eq_sub k K.obj.obj]
+    derivedTorsionClass_eq_smul_sub 0 hM hF', derivedLengthEulerChar_eq_smul_sub k K.obj.obj 0,
+    Int.negOnePow_zero, Units.val_one, one_smul, one_smul, sub_eq_zero]
   constructor
   · rintro ⟨h₀, hg⟩
     obtain ⟨hc, hχ, -⟩ := he.mp ⟨isZero_of_isGE K.obj.obj 0 (-1) (by decide), hg⟩
@@ -136,6 +154,6 @@ theorem derivedGraphLineProperty_iff_of_isIntermediate
     refine ⟨(isGE_iff K.obj.obj 0).mpr fun i hi ↦ ?_, hg⟩
     rcases (show i = -1 ∨ i < -1 by lia) with rfl | hi'
     · exact hz
-    · exact isZero_of_isGE K.obj.obj (-1) i hi'
+    · exact isZero_of_isGE K.obj.obj (0 - 1) i (by lia)
 
 end QPainleve.ToricQConnection

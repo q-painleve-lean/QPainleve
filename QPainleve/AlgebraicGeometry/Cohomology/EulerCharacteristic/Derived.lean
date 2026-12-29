@@ -44,6 +44,10 @@ def derivedLengthEulerChar (K : DerivedCategory X.Modules) : ℤ :=
 theorem derivedLengthEulerChar_def (K : DerivedCategory X.Modules) :
     derivedLengthEulerChar R K = homologyEulerSum (lengthEulerChar R) K := by rfl
 
+@[simp] theorem derivedLengthEulerChar_eq_zero_of_isZero (hK : IsZero K) :
+    derivedLengthEulerChar R K = 0 :=
+  homologyEulerSum_eq_zero_of_isZero (lengthEulerChar_eq_zero_of_isZero R) hK
+
 theorem derivedLengthEulerChar_eq_of_iso (e : K ≅ L) :
     derivedLengthEulerChar R K = derivedLengthEulerChar R L :=
   homologyEulerSum_eq_of_iso (P := ⊤) (fun i _ ↦ lengthEulerChar_congr R i) e
@@ -60,10 +64,12 @@ theorem derivedLengthEulerChar_eq_of_iso (e : K ≅ L) :
   homologyEulerSum_singleFunctor (P := ⊤) (lengthEulerChar_eq_zero_of_isZero R)
     (fun e _ ↦ lengthEulerChar_congr R e) i (M := M) trivial
 
-theorem derivedLengthEulerChar_eq_sub (K : DerivedCategory X.Modules) [K.IsGE (-1)] [K.IsLE 0] :
-    derivedLengthEulerChar R K = lengthEulerChar R ((homologyFunctor X.Modules 0).obj K) -
-      lengthEulerChar R ((homologyFunctor X.Modules (-1)).obj K) :=
-  homologyEulerSum_eq_sub (lengthEulerChar_eq_zero_of_isZero R) K
+theorem derivedLengthEulerChar_eq_smul_sub (K : DerivedCategory X.Modules) (n : ℤ)
+    [K.IsGE (n - 1)] [K.IsLE n] :
+    derivedLengthEulerChar R K = (n.negOnePow : ℤ) •
+      (lengthEulerChar R ((homologyFunctor X.Modules n).obj K) -
+        lengthEulerChar R ((homologyFunctor X.Modules (n - 1)).obj K)) :=
+  homologyEulerSum_eq_smul_sub (lengthEulerChar_eq_zero_of_isZero R) K n
 
 end Length
 

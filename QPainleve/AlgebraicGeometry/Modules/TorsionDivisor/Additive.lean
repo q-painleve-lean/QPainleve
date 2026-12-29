@@ -13,7 +13,7 @@ public import TauCeti.CategoryTheory.ObjectProperty.AdditiveFunction
 
 public noncomputable section
 
-open CategoryTheory TauCeti.AlgebraicGeometry
+open CategoryTheory Limits TauCeti.AlgebraicGeometry
 
 universe u
 
@@ -31,7 +31,7 @@ def torsionDivisorOrZero (M : X.Modules) : SchemeWeilDivisor X := by
     M.torsionDivisor (coherentTorsion_iff.mp h).2.2
   else 0
 
-theorem torsionDivisorOrZero_eq {M : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
+@[simp] theorem torsionDivisorOrZero_eq {M : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
     (hM : genericPoint X ∉ M.stalkSupport) :
     M.torsionDivisorOrZero = M.torsionDivisor hM := by
   unfold torsionDivisorOrZero
@@ -51,6 +51,10 @@ theorem isAdditiveOn_torsionDivisorOrZero :
   obtain ⟨_, _, h₃⟩ := coherentTorsion_iff.mp h₃
   rw [torsionDivisorOrZero_eq h₂, torsionDivisorOrZero_eq h₁, torsionDivisorOrZero_eq h₃]
   exact torsionDivisor_eq_add_of_shortExact hs h₂
+
+@[simp] theorem torsionDivisorOrZero_eq_zero_of_isZero {M : X.Modules} (h : IsZero M) :
+    M.torsionDivisorOrZero = 0 :=
+  isAdditiveOn_torsionDivisorOrZero.eq_zero_of_isZero h
 
 /-- The zero extension respects isomorphisms of arbitrary sheaves. -/
 theorem torsionDivisorOrZero_eq_of_iso {M N : X.Modules} (e : M ≅ N) :

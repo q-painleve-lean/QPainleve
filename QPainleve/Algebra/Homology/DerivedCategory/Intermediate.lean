@@ -33,23 +33,32 @@ theorem isGE_obj_obj : K.obj.obj.IsGE (n - 1) :=
 theorem isLE_obj_obj : K.obj.obj.IsLE n :=
   (D.tStructure_isLE_iff t _ _).mp ⟨h.le _ K.property.1⟩
 
-/-- The subobject in the truncation sequence is the lower cohomology
-sheaf placed in degree `n - 1` in the ambient derived category. -/
-theorem nonempty_iso_truncation_X₁_singleFunctor :
-    Nonempty ((h.truncation.obj K).X₁.obj.obj ≅
-      (singleFunctor C (n - 1)).obj ((homologyFunctor C (n - 1)).obj K.obj.obj)) := by
-  have := h.isGE_obj_obj K
-  exact ⟨D.ι.mapIso (((D.tStructure t).truncLEIsoTruncLT (n - 1) n (by lia)).symm.app K.obj) ≪≫
-    (D.ι.truncLECompIso (D.tStructure t) t (n - 1)).app K.obj ≪≫
-      truncLTIsoSingleFunctor K.obj.obj (n - 1)⟩
+/-- The lower endpoint of the truncation sequence is naturally the lower
+cohomology sheaf placed in degree `n - 1` in the ambient derived category. -/
+noncomputable def truncationπ₁IsoSingleFunctor :
+    h.truncation ⋙ ShortComplex.π₁ ⋙ v.heart.ι ⋙ D.ι ≅
+      v.heart.ι ⋙ D.ι ⋙ homologyFunctor C (n - 1) ⋙ singleFunctor C (n - 1) :=
+  Functor.isoWhiskerLeft v.heart.ι
+    (Functor.isoWhiskerRight ((D.tStructure t).truncLEIsoTruncLT (n - 1) n (by lia)).symm D.ι ≪≫
+      D.ι.truncLECompIso (D.tStructure t) t (n - 1)) ≪≫
+    NatIso.ofComponents (fun K ↦ by
+      have := h.isGE_obj_obj K
+      exact truncLTIsoSingleFunctor K.obj.obj (n - 1)) fun {K L} f ↦ by
+        have := h.isGE_obj_obj K
+        have := h.isGE_obj_obj L
+        exact truncLTIsoSingleFunctor_hom_naturality (n - 1) f.hom.hom
 
-/-- The quotient in the truncation sequence is the upper cohomology
-sheaf placed in degree `n`. -/
-theorem nonempty_iso_truncation_X₃_singleFunctor :
-    Nonempty ((h.truncation.obj K).X₃.obj.obj ≅
-      (singleFunctor C n).obj ((homologyFunctor C n).obj K.obj.obj)) := by
-  have := h.isLE_obj_obj K
-  exact ⟨(D.ι.truncGECompIso (D.tStructure t) t n).app K.obj ≪≫
-    truncGEIsoSingleFunctor K.obj.obj n⟩
+/-- The upper endpoint of the truncation sequence is naturally the upper
+cohomology sheaf placed in degree `n`. -/
+noncomputable def truncationπ₃IsoSingleFunctor :
+    h.truncation ⋙ ShortComplex.π₃ ⋙ v.heart.ι ⋙ D.ι ≅
+      v.heart.ι ⋙ D.ι ⋙ homologyFunctor C n ⋙ singleFunctor C n :=
+  Functor.isoWhiskerLeft v.heart.ι (D.ι.truncGECompIso (D.tStructure t) t n) ≪≫
+    NatIso.ofComponents (fun K ↦ by
+      have := h.isLE_obj_obj K
+      exact truncGEIsoSingleFunctor K.obj.obj n) fun {K L} f ↦ by
+        have := h.isLE_obj_obj K
+        have := h.isLE_obj_obj L
+        exact truncGEIsoSingleFunctor_hom_naturality n f.hom.hom
 
 end CategoryTheory.Triangulated.TStructure.IsIntermediate

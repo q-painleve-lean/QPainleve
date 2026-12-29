@@ -84,11 +84,23 @@ theorem homologyEulerSum_eq_sum (K : DerivedCategory C) (a b : ℤ) [K.IsGE a] [
       (isZero_homologyFunctor_obj_of_notMem_Icc K a b hi)).symm
 
 include hz in
-theorem homologyEulerSum_eq_sub (K : DerivedCategory C) [K.IsGE (-1)] [K.IsLE 0] :
-    homologyEulerSum v K =
-      v ((homologyFunctor C 0).obj K) - v ((homologyFunctor C (-1)).obj K) := by
-  rw [homologyEulerSum_eq_sum hz K (-1) 0, show Finset.Icc (-1 : ℤ) 0 = {-1, 0} by decide]
-  simp [sub_eq_add_neg, add_comm]
+@[simp] theorem homologyEulerSum_eq_zero_of_isZero (hK : IsZero K) :
+    homologyEulerSum v K = 0 := by
+  unfold homologyEulerSum
+  exact finsum_eq_zero_of_forall_eq_zero fun i ↦ by
+    rw [hz ((homologyFunctor C i).map_isZero hK), smul_zero]
+
+include hz in
+theorem homologyEulerSum_eq_smul_sub (K : DerivedCategory C) (n : ℤ)
+    [K.IsGE (n - 1)] [K.IsLE n] :
+    homologyEulerSum v K = (n.negOnePow : ℤ) •
+      (v ((homologyFunctor C n).obj K) - v ((homologyFunctor C (n - 1)).obj K)) := by
+  rw [homologyEulerSum_eq_sum hz K (n - 1) n,
+    show Finset.Icc (n - 1) n = {n, n - 1} by
+      ext i
+      simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_singleton]
+      lia, Finset.sum_insert (by simp; lia), Finset.sum_singleton, Int.negOnePow_sub]
+  simp [sub_eq_add_neg]
 
 include hz in
 theorem homologyEulerSum_singleFunctor {P : ObjectProperty C}
@@ -123,12 +135,15 @@ theorem prop_homology_and_exists_homologyEulerSum_eq_sum_of_iso_Q
 
 /-- The alternating invariant is additive on distinguished triangles of bounded
 objects with cohomology in `P`. -/
-theorem homologyEulerSum_eq_add_of_distTriang [P.ContainsZero] [P.IsClosedUnderKernels]
+theorem homologyEulerSum_eq_add_of_distTriang [P.IsClosedUnderKernels]
     [P.IsClosedUnderCokernels] (hv : P.IsAdditiveOn v)
     {T : Triangle (DerivedCategory C)} (hT : T ∈ distTriang _)
     (h₁ : homologyIn P T.obj₁) (h₂ : homologyIn P T.obj₂) (h₃ : homologyIn P T.obj₃)
     (b₁ : TStructure.t.bounded T.obj₁) (b₃ : TStructure.t.bounded T.obj₃) :
     homologyEulerSum v T.obj₂ = homologyEulerSum v T.obj₁ + homologyEulerSum v T.obj₃ := by
+  have h₀ := (homologyIn_iff _).mp h₁ 0
+  have : P.ContainsZero :=
+    ⟨_, isZero_kernel_of_mono (𝟙 _), P.prop_kernel (𝟙 _) h₀ h₀⟩
   have b₂ := TStructure.t.bounded.ext_of_isTriangulatedClosed₂ T hT b₁ b₃
   obtain ⟨A, B, f, ⟨e⟩⟩ := (mem_distTriang_iff T).mp hT
   let e₁ : T.obj₁⟦(1 : ℤ)⟧ ≅ Q.obj (A⟦(1 : ℤ)⟧) :=

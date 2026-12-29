@@ -41,6 +41,10 @@ def derivedTorsionDivisor (K : DerivedCategory X.Modules) : SchemeWeilDivisor X 
 theorem derivedTorsionDivisor_def (K : DerivedCategory X.Modules) :
     derivedTorsionDivisor K = homologyEulerSum torsionDivisorOrZero K := by rfl
 
+@[simp] theorem derivedTorsionDivisor_eq_zero_of_isZero (hK : IsZero K) :
+    derivedTorsionDivisor K = 0 :=
+  homologyEulerSum_eq_zero_of_isZero torsionDivisorOrZero_eq_zero_of_isZero hK
+
 theorem derivedTorsionDivisor_eq_of_iso (e : K ≅ L) :
     derivedTorsionDivisor K = derivedTorsionDivisor L :=
   homologyEulerSum_eq_of_iso (P := ⊤) (fun i _ ↦ torsionDivisorOrZero_eq_of_iso i) e
@@ -106,6 +110,10 @@ def derivedTorsionClass (K : DerivedCategory X.Modules) : Additive (LineBundleCl
 theorem derivedTorsionClass_def (K : DerivedCategory X.Modules) :
     derivedTorsionClass K = weilToLineBundleClassHom X (derivedTorsionDivisor K) := by rfl
 
+@[simp] theorem derivedTorsionClass_eq_zero_of_isZero (hK : IsZero K) :
+    derivedTorsionClass K = 0 :=
+  by rw [derivedTorsionClass, derivedTorsionDivisor_eq_zero_of_isZero hK, map_zero]
+
 theorem derivedTorsionClass_eq_of_iso {L : DerivedCategory X.Modules}
     (e : K ≅ L) :
     derivedTorsionClass K = derivedTorsionClass L :=
@@ -121,7 +129,7 @@ theorem derivedTorsionClass_eq_of_iso {L : DerivedCategory X.Modules}
   rw [derivedTorsionClass, derivedTorsionDivisor_singleFunctor_eq_smul,
     torsionDivisorOrZero_eq_zero hM, smul_zero, map_zero]
 
-theorem derivedTorsionClass_singleFunctor (i : ℤ) {M : X.Modules} [M.IsQuasicoherent]
+@[simp] theorem derivedTorsionClass_singleFunctor (i : ℤ) {M : X.Modules} [M.IsQuasicoherent]
     [M.IsFiniteType] (hM : genericPoint X ∉ M.stalkSupport) :
     derivedTorsionClass ((singleFunctor X.Modules i).obj M) =
       (i.negOnePow : ℤ) • M.torsionClass hM := by
@@ -135,20 +143,20 @@ theorem derivedTorsionClass_eq_add_of_distTriang {T : Triangle (DerivedCategory 
   simp only [derivedTorsionClass,
     derivedTorsionDivisor_eq_add_of_distTriang hT h₁ h₃ b₁ b₃, map_add]
 
-variable [K.IsGE (-1)] [K.IsLE 0]
-    [((homologyFunctor X.Modules 0).obj K).IsQuasicoherent]
-    [((homologyFunctor X.Modules 0).obj K).IsFiniteType]
-    [((homologyFunctor X.Modules (-1)).obj K).IsQuasicoherent]
-    [((homologyFunctor X.Modules (-1)).obj K).IsFiniteType]
-    (hM : genericPoint X ∉ ((homologyFunctor X.Modules 0).obj K).stalkSupport)
-    (hF : genericPoint X ∉ ((homologyFunctor X.Modules (-1)).obj K).stalkSupport)
+variable (n : ℤ) [K.IsGE (n - 1)] [K.IsLE n]
+    [((homologyFunctor X.Modules n).obj K).IsQuasicoherent]
+    [((homologyFunctor X.Modules n).obj K).IsFiniteType]
+    [((homologyFunctor X.Modules (n - 1)).obj K).IsQuasicoherent]
+    [((homologyFunctor X.Modules (n - 1)).obj K).IsFiniteType]
+    (hM : genericPoint X ∉ ((homologyFunctor X.Modules n).obj K).stalkSupport)
+    (hF : genericPoint X ∉ ((homologyFunctor X.Modules (n - 1)).obj K).stalkSupport)
 
-theorem derivedTorsionClass_eq_sub :
-    derivedTorsionClass K =
-      ((homologyFunctor X.Modules 0).obj K).torsionClass hM -
-        ((homologyFunctor X.Modules (-1)).obj K).torsionClass hF := by
+theorem derivedTorsionClass_eq_smul_sub :
+    derivedTorsionClass K = (n.negOnePow : ℤ) •
+      (((homologyFunctor X.Modules n).obj K).torsionClass hM -
+        ((homologyFunctor X.Modules (n - 1)).obj K).torsionClass hF) := by
   rw [derivedTorsionClass, derivedTorsionDivisor,
-    homologyEulerSum_eq_sub isAdditiveOn_torsionDivisorOrZero.eq_zero_of_isZero K, map_sub,
+    homologyEulerSum_eq_smul_sub torsionDivisorOrZero_eq_zero_of_isZero K n, map_zsmul, map_sub,
     torsionDivisorOrZero_eq hM, torsionDivisorOrZero_eq hF, torsionClass_def, torsionClass_def]
 
 end Class

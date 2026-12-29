@@ -48,4 +48,29 @@ def truncGEIsoSingleFunctor [K.IsLE q] :
         (singleFunctor C q).map (inv ((homologyFunctor C q).map ((t.truncGEπ q).app K))) :=
   (rfl)
 
+variable {K L : DerivedCategory C}
+
+@[reassoc] theorem truncLTIsoSingleFunctor_hom_naturality [K.IsGE q] [L.IsGE q] (f : K ⟶ L) :
+    (t.truncLT (q + 1)).map f ≫ (truncLTIsoSingleFunctor L q).hom =
+      (truncLTIsoSingleFunctor K q).hom ≫
+        (singleFunctor C q).map ((homologyFunctor C q).map f) := by
+  have he := (t.truncGEπ q).naturality ((t.truncLT (q + 1)).map f)
+  simp only [Functor.id_map] at he
+  rw [truncLTIsoSingleFunctor_hom, truncLTIsoSingleFunctor_hom, ← Category.assoc,
+    he, Category.assoc, truncGETruncLTIsoSingleFunctor_hom_naturality,
+    Category.assoc]
+
+@[reassoc] theorem truncGEIsoSingleFunctor_hom_naturality [K.IsLE q] [L.IsLE q] (f : K ⟶ L) :
+    (t.truncGE q).map f ≫ (truncGEIsoSingleFunctor L q).hom =
+      (truncGEIsoSingleFunctor K q).hom ≫
+        (singleFunctor C q).map ((homologyFunctor C q).map f) := by
+  have := isIso_homologyFunctor_map_truncGEπ_app K (le_refl q)
+  have := isIso_homologyFunctor_map_truncGEπ_app L (le_refl q)
+  rw [truncGEIsoSingleFunctor_hom, truncGEIsoSingleFunctor_hom,
+    isoSingleFunctorHomology_hom_naturality_assoc, Category.assoc, ← Functor.map_comp,
+    ← Functor.map_comp]
+  congr 2
+  rw [eq_comm, IsIso.inv_comp_eq, ← Category.assoc, ← Functor.map_comp, ← (t.truncGEπ q).naturality,
+    Functor.id_map, Functor.map_comp, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
+
 end DerivedCategory
