@@ -44,9 +44,9 @@ theorem disjoint_genEigenspace_iSup_of_isUnit_sub (n : ℕ∞) (j : ι)
 
 /-- Pairwise unit differences suffice for independence of the corresponding
 generalized eigenspaces over a commutative ring. -/
-theorem iSupIndep_maxGenEigenspace_of_isUnit_sub
+theorem iSupIndep_genEigenspace_of_isUnit_sub (n : ℕ∞)
     (hu : Pairwise fun i j ↦ IsUnit (a i - a j)) :
-    iSupIndep fun i ↦ T.maxGenEigenspace (a i) :=
-  fun j ↦ T.disjoint_genEigenspace_iSup_of_isUnit_sub ⊤ j fun _ h ↦ hu h
+    iSupIndep fun i ↦ T.genEigenspace (a i) n :=
+  fun j ↦ T.disjoint_genEigenspace_iSup_of_isUnit_sub n j fun _ h ↦ hu h
 
 end Module.End
