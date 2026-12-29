@@ -54,13 +54,13 @@ theorem singleDegreeProperty_of_distTriang_of_hom_equiv
     singleDegreeProperty k 0 (d + 1) U := by
   have hδ : δ ≠ 0 := by
     intro hz
-    obtain ⟨f, hf⟩ := Triangle.yoneda_exact₂ _ (inv_rot_of_distTriang _ hT) (𝟙 _) (by simp [hz])
+    have : Mono i := Triangle.mono₁ _ hT hz
+    have := SplitMonoCategory.isSplitMono_of_mono i
     have : Nonempty X := ⟨p⟩
     apply not_isZero_of_isInvertible D.obj
     apply Limits.IsZero.of_full_of_faithful_of_isZero (F) D.obj
     apply Limits.IsZero.of_full_of_faithful_of_isZero (shiftFunctor _ (1 : ℤ))
-    rw [hA.elim f 0, Limits.comp_zero] at hf
-    exact (Limits.IsZero.iff_id_eq_zero _).mpr hf
+    exact Limits.IsZero.of_epi_eq_zero (retraction i) (hA.elim _ 0)
   obtain ⟨hf, hd, hv⟩ := h.hom_shift_of_distTriang_of_ne_zero D hd hp hr hI hT hδ
   rw [singleDegreeProperty_iff_hom_to_field]
   have e₀ := e 0
