@@ -80,13 +80,6 @@ theorem map_injective_iff :
   refine ⟨fun h x y he ↦ of_eq_of_iff.mp (h ?_), map_injective f hf⟩
   rw [map_of, map_of, he]
 
-/-- Eventual equality and eventual membership in the range characterize bijectivity. -/
-theorem map_bijective_iff :
-    Function.Bijective (map T S f hf) ↔
-      (∀ x y, f x = f y → ∃ k : ℕ, (T ^ k) x = (T ^ k) y) ∧
-        ∀ y, ∃ k : ℕ, (S ^ k) y ∈ LinearMap.range f :=
-  and_congr (map_injective_iff T S f hf) (map_surjective_iff T S f hf)
-
 end
 
 variable [AddCommGroup M] [Module R M] [AddCommMonoid N] [Module R N]

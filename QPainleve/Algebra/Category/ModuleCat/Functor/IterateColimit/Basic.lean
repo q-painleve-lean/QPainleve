@@ -23,6 +23,23 @@ open CategoryTheory Module.End Module.End.IterateColimit
 
 universe u
 
+namespace ModuleCat
+
+variable {R : Type*} [Ring R] {M N : ModuleCat.{u} R}
+    (T : M ⟶ M) (S : N ⟶ N) (f : M ⟶ N) (hf : f ≫ S = T ≫ f)
+
+/-- Send an intertwining morphism of bundled modules to the induced morphism
+on iterate colimits. This is used for both reindexing and transformation components. -/
+def mapIterateColimit : ModuleCat.of R (IterateColimit T.hom) ⟶
+    ModuleCat.of R (IterateColimit S.hom) :=
+  ofHom (map T.hom S.hom f.hom (congrArg ModuleCat.Hom.hom hf))
+
+@[simp] theorem mapIterateColimit_hom :
+    (mapIterateColimit T S f hf).hom =
+      map T.hom S.hom f.hom (congrArg ModuleCat.Hom.hom hf) := (rfl)
+
+end ModuleCat
+
 namespace CategoryTheory.NatTrans
 
 variable {C R : Type*} [Category* C] [Ring R]
@@ -32,14 +49,13 @@ variable {C R : Type*} [Category* C] [Ring R]
 Use `iterateColimit_map` for the action on arrows. -/
 @[expose] def iterateColimit : C ⥤ ModuleCat.{u} R where
   obj X := ModuleCat.of R (IterateColimit (τ.app X).hom)
-  map {X Y} f := ModuleCat.ofHom (map (τ.app X).hom (τ.app Y).hom (F.map f).hom
-    (congrArg ModuleCat.Hom.hom (τ.naturality f)))
+  map {X Y} f := ModuleCat.mapIterateColimit (τ.app X) (τ.app Y) (F.map f) (τ.naturality f)
   map_id X := by
     apply ModuleCat.hom_ext
-    simp only [F.map_id, ModuleCat.hom_ofHom, ModuleCat.hom_id, map_id]
+    simp only [ModuleCat.mapIterateColimit_hom, F.map_id, ModuleCat.hom_id, map_id]
   map_comp {X Y Z} f g := by
     apply ModuleCat.hom_ext
-    simp only [F.map_comp, ModuleCat.hom_ofHom, ModuleCat.hom_comp]
+    simp only [ModuleCat.mapIterateColimit_hom, F.map_comp, ModuleCat.hom_comp]
     exact IterateColimit.map_comp _ (congrArg ModuleCat.Hom.hom (τ.naturality f))
       _ (congrArg ModuleCat.Hom.hom (τ.naturality g))
 
@@ -115,7 +131,7 @@ def iterateColimitDesc : τ.iterateColimit ⟶ G where
   app X := ModuleCat.ofHom (IterateColimit.lift (τ.app X).hom (fun n ↦ ((g n).app X).hom)
     (fun n x ↦ ConcreteCategory.congr_hom (congr_app (hg n) X) x))
   naturality X Y f := by
-    dsimp only [iterateColimit]
+    dsimp only [iterateColimit, ModuleCat.mapIterateColimit]
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro z
@@ -147,10 +163,9 @@ variable (f : F ⟶ G) (hf : f ≫ σ = τ ≫ f)
 
 /-- A morphism compatible with the endomorphisms induces a map after inversion. -/
 def mapIterateColimit : τ.iterateColimit ⟶ σ.iterateColimit where
-  app X := ModuleCat.ofHom (map (τ.app X).hom (σ.app X).hom (f.app X).hom
-    (congrArg ModuleCat.Hom.hom (congr_app hf X)))
+  app X := ModuleCat.mapIterateColimit (τ.app X) (σ.app X) (f.app X) (congr_app hf X)
   naturality X Y g := by
-    dsimp only [iterateColimit]
+    dsimp only [iterateColimit, ModuleCat.mapIterateColimit]
     apply ModuleCat.hom_ext
     ext n x
     simp only [ModuleCat.hom_ofHom, IterateColimit.map_mk, LinearMap.comp_apply, ModuleCat.hom_comp]

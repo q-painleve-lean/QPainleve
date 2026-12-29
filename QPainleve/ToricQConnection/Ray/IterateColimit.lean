@@ -43,8 +43,9 @@ theorem bijective_torusParameter_and_iterateColimit_map :
 /-- The iterate colimit of the forward circuit recovers the torus module. -/
 def iterateColimitEquiv : IterateColimit A.circuitMap ≃ₗ[K] V := by
   have h := A.bijective_torusParameter_and_iterateColimit_map
-  have p := (map_bijective_iff _ _ A.toTorus A.toTorus_comp_circuitMap.symm).mp h.2
-  exact equivOfBijective A.toTorus A.toTorus_comp_circuitMap.symm h.1 p.1 p.2
+  exact equivOfBijective A.toTorus A.toTorus_comp_circuitMap.symm h.1
+    ((map_injective_iff _ _ _ _).mp h.2.injective)
+    ((map_surjective_iff _ _ _ _).mp h.2.surjective)
 
 @[simp] theorem iterateColimitEquiv_of (x : A.vertex 0) :
     A.iterateColimitEquiv (of A.circuitMap x) = A.toTorus x := by
