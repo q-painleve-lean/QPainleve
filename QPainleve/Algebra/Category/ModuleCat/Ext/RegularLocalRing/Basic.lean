@@ -87,11 +87,18 @@ noncomputable def fiberEquivExt (hd : ringKrullDim R = d)
       Ext.{u} (of R (R ⧸ maximalIdeal R)) N d :=
   (fiber_and_sectionMap hd hη N).1.choose
 
-@[simp] theorem fiberEquivExt_mk (hd : ringKrullDim R = d)
+@[simp↓] theorem fiberEquivExt_mk (hd : ringKrullDim R = d)
     {η : Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R R) d} (hη : η ≠ 0)
     (N : ModuleCat.{u} R) (x : N) :
     fiberEquivExt hd hη N (Submodule.Quotient.mk x) = extSectionMap η N x :=
   (fiber_and_sectionMap hd hη N).1.choose_spec x
+
+/-- The inverse comparison recovers the fiber coordinate of a pushed class. -/
+@[simp↓] theorem fiberEquivExt_symm_extSectionMap (hd : ringKrullDim R = d)
+    {η : Ext.{u} (of R (R ⧸ maximalIdeal R)) (of R R) d} (hη : η ≠ 0)
+    (N : ModuleCat.{u} R) (x : N) :
+    (fiberEquivExt hd hη N).symm (extSectionMap η N x) = Submodule.Quotient.mk x :=
+  (LinearEquiv.symm_apply_eq _).mpr (fiberEquivExt_mk hd hη N x).symm
 
 /-- Pushing any nonzero top class along sections of a module gives a quotient
 map whose kernel consists of sections vanishing at the closed point. -/

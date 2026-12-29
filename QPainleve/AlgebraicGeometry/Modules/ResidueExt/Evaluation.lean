@@ -75,27 +75,12 @@ variable [IsRegularLocalRing (X.presheaf.stalk p)]
 
 include hd hη
 
-/-- The nonzero top class identifies the fiber of the stalk with top local Ext. -/
-def fiberEquivResidueExt (hd : ringKrullDim R = d) (hη : η ≠ 0) :
-    (V ⧸ (maximalIdeal R • ⊤ : Submodule R V)) ≃ₗ[R] Ext.{u} κ V d :=
-  IsRegularLocalRing.fiberEquivExt hd hη V
-
-@[simp] theorem fiberEquivResidueExt_mk (x : M.presheaf.stalk p) :
-    fiberEquivResidueExt p M η hd hη (Submodule.Quotient.mk x) = η.extSectionMap V x :=
-  IsRegularLocalRing.fiberEquivExt_mk hd hη V x
-
-/-- The inverse comparison recovers the fiber coordinate of a pushed class. -/
-@[simp↓] theorem fiberEquivResidueExt_symm_extSectionMap (x : M.presheaf.stalk p) :
-    (fiberEquivResidueExt p M η hd hη).symm (η.extSectionMap V x) =
-      Submodule.Quotient.mk x :=
-  (LinearEquiv.symm_apply_eq _).mpr (fiberEquivResidueExt_mk p M η hd hη x).symm
-
 /-- Evaluation factors through the class of the germ in the fiber. -/
-theorem residueExtEvaluation_eq_fiberEquivResidueExt (s : Γ(M, ⊤)) :
+theorem residueExtEvaluation_eq_fiberEquivExt (s : Γ(M, ⊤)) :
     residueExtEvaluation k p M η s =
-      fiberEquivResidueExt p M η hd hη
+      IsRegularLocalRing.fiberEquivExt hd hη V
         (Submodule.Quotient.mk (M.presheaf.germ ⊤ p trivial s)) := by
-  rw [residueExtEvaluation_apply, fiberEquivResidueExt_mk]
+  rw [residueExtEvaluation_apply, IsRegularLocalRing.fiberEquivExt_mk]
 
 /-- The kernel consists exactly of sections whose germ vanishes in the fiber. -/
 @[simp↓] theorem mem_ker_residueExtEvaluation_iff (s : Γ(M, ⊤)) :
@@ -119,13 +104,13 @@ theorem surjective_residueExtEvaluation
   let f := F.toAddMonoidHom.comp g.hom
   have hspan : Submodule.span R (Set.range f) = ⊤ := by
     rw [Submodule.map_span, ← Set.range_comp] at hs
-    let e := fiberEquivResidueExt p M η hd hη
+    let e := IsRegularLocalRing.fiberEquivExt hd hη V
     have h := Submodule.span_range_eq_span_range_comp_of_span_eq_top (S := R) hs e.toLinearMap
     rw [Set.range_eq_univ.mpr (show Function.Surjective e.toLinearMap from
       e.surjective), Submodule.span_univ] at h
     have he : ⇑f = e.toLinearMap ∘
         (Submodule.mkQ (maximalIdeal R • ⊤ : Submodule R (M.presheaf.stalk p)) ∘ g) :=
-      funext fun s ↦ (fiberEquivResidueExt_mk p M η hd hη (g s)).symm
+      funext fun s ↦ (IsRegularLocalRing.fiberEquivExt_mk hd hη V (g s)).symm
     rw [he]
     exact h.symm
   have hclosed : ∀ r : R, ∀ x ∈ Set.range f, r • x ∈ Set.range f := by
@@ -155,10 +140,10 @@ theorem span_germ_eq_top_of_surjective_residueExtEvaluation
   rw [← IsLocalRing.map_mkQ_eq_top, Submodule.map_span]
   apply top_unique
   intro q _
-  obtain ⟨s, hs⟩ := hs (fiberEquivResidueExt p M η hd hη q)
+  obtain ⟨s, hs⟩ := hs (IsRegularLocalRing.fiberEquivExt hd hη V q)
   refine Submodule.subset_span ⟨_, Set.mem_range_self s, ?_⟩
-  apply (fiberEquivResidueExt p M η hd hη).injective
-  rw [residueExtEvaluation_eq_fiberEquivResidueExt k p M η hd hη] at hs
+  apply (IsRegularLocalRing.fiberEquivExt hd hη V).injective
+  rw [residueExtEvaluation_eq_fiberEquivExt k p M η hd hη] at hs
   exact hs
 
 end AlgebraicGeometry.Scheme.Modules

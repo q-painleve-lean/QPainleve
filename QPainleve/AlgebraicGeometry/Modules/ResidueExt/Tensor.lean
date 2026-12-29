@@ -117,7 +117,8 @@ def fiberEquivResidueExtTensor (hD : Nonempty (D.presheaf.stalk p ≃ₗ[R] R))
   let a := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ) e.toModuleIso d
   let t := TauCeti.extLinearEquivOfIso.{u} R (Iso.refl κ)
     (tensorStalkEquivOfLeft p D M e).toModuleIso d
-  (fiberEquivResidueExt p M (a η) hd ((map_ne_zero_iff a a.injective).mpr hη)).trans t.symm
+  (IsRegularLocalRing.fiberEquivExt hd ((map_ne_zero_iff a a.injective).mpr hη)
+    (of R (M.presheaf.stalk p))).trans t.symm
 
 include hD hd hη
 
@@ -125,7 +126,7 @@ include hD hd hη
     fiberEquivResidueExtTensor p D M η hD hd hη (Submodule.Quotient.mk x) =
       η.comp (Ext.mk₀ (ofHom (stalkTensorRight p D M x))) (add_zero d) := by
   unfold fiberEquivResidueExtTensor
-  erw [LinearEquiv.trans_apply, fiberEquivResidueExt_mk]
+  erw [LinearEquiv.trans_apply, IsRegularLocalRing.fiberEquivExt_mk]
   exact (LinearEquiv.symm_apply_eq _).mpr
     (extLinearEquivOfIso_comp_stalkTensorRight p D M η hD.some x).symm
 
