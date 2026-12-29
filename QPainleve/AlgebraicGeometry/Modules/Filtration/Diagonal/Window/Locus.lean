@@ -100,7 +100,8 @@ include he
 schemes, with the filtration pulled back by taking images. -/
 theorem window_pulled_iff {T : Scheme.{u}} (g : T ⟶ Y) :
     Window χ (fun i ↦ pulled g (P i (c i))) ↔ Set.range g ⊆ h.windowLocus ha hg c := by
-  obtain ⟨ha', hg', he'⟩ := pulled_filtration_of_grade_rank ha hg he g
+  obtain ⟨ha', hg', he'⟩ :=
+    pulled_filtration_of_grade_rank (d := fun i _ ↦ d i) ha hg he g
   rw [← Scheme.Hom.preimage_eq_top_iff_range_subset, ← h.windowLocus_baseChange ha hg c g hg']
   exact ((h.baseChange g).windowLocus_eq_top_iff ha' hg' he' c).symm
 

@@ -80,7 +80,8 @@ theorem forall_iInf_pulled_eq_bot_iff_geometric :
   | inr ht =>
     obtain ⟨t⟩ := ht
     let x := Y.fromSpecAlgebraicClosure (g t)
-    obtain ⟨ha', hg', -⟩ := pulled_filtration_of_grade_rank ha hg he x
+    obtain ⟨ha', hg', -⟩ :=
+      pulled_filtration_of_grade_rank (d := fun i _ ↦ d i) ha hg he x
     exact ((hasLocalDiagonalIndex_iff.mp h x).iInf_ne_bot ha' c (fun i n _ ↦ hg' i n)
       (lt_of_not_ge hn) (hz x)).elim
 

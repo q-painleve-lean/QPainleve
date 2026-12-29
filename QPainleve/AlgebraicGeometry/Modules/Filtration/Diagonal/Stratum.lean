@@ -91,7 +91,8 @@ theorem obstructionStratum_factors_iff_universal_iInf_rank {n k : ℕ}
       PreservesIntersection (fun i ↦ pulled g (P i (c i))) ∧
         isVectorBundleOfRank T n (⨅ i, pulled g (P i (c i)) : Subobject _) := by
   rw [obstructionStratum_factors_iff]
-  obtain ⟨ha', hg', he'⟩ := pulled_filtration_of_grade_rank ha hg he g
+  obtain ⟨ha', hg', he'⟩ :=
+    pulled_filtration_of_grade_rank (d := fun i _ ↦ d i) ha hg he g
   exact (h.baseChange g).isVectorBundleOfRank_cokernel_iff_universal_iInf_rank ha' hg' he' c hnk
 
 end AlgebraicGeometry.Scheme.Modules.Filtration.HasLocalDiagonalIndex

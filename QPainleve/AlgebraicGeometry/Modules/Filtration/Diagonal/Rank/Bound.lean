@@ -44,7 +44,8 @@ theorem exists_ranks_at_field {K : Type u} [Field K] (x : Spec (.of K) ⟶ Y) :
       (n : ℤ) - k = χ := by
   have := h.isFinitePresentation_cokernel ha hg c
   obtain ⟨k, hk⟩ := exists_isVectorBundleOfRank_of_field ((pullback x).obj (cokernel (Δ)))
-  obtain ⟨ha', hg', -⟩ := pulled_filtration_of_grade_rank ha hg he x
+  obtain ⟨ha', hg', -⟩ :=
+    pulled_filtration_of_grade_rank (d := fun i _ ↦ d i) ha hg he x
   obtain ⟨n, hn, heq⟩ := (hasLocalDiagonalIndex_iff.mp h x).exists_rank_of_cokernel ha' hg' c
     ((isVectorBundleOfRank _ k).prop_of_iso (pulledDiagonalCokernelIso U x) hk)
   exact ⟨n, k, hn, hk, heq⟩

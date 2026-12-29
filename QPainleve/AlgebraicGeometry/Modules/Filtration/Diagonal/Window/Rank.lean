@@ -67,7 +67,8 @@ theorem ranks_pulled_of_window (hc : χ ≠ 0) (hw : Window χ U)
     isVectorBundleOfRank T (χ).toNat (⨅ i, pulled g (P i (c i)) : Subobject _) ∧
       isVectorBundleOfRank T (-χ).toNat
         (cokernel (quotientDiagonal (fun i ↦ pulled g (P i (c i))))) := by
-  obtain ⟨ha', hg', he'⟩ := pulled_filtration_of_grade_rank ha hg he g
+  obtain ⟨ha', hg', he'⟩ :=
+    pulled_filtration_of_grade_rank (d := fun i _ ↦ d i) ha hg he g
   have hk := ((h.baseChange g).window_iff_isVectorBundleOfRank_cokernel ha' hg' he' c hc).mp
     (hw.baseChange g)
   exact ⟨((h.baseChange g).universal_iInf_rank_of_cokernel ha' hg' c

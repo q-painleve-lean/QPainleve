@@ -38,7 +38,8 @@ theorem obstructionStratum_eq_windowLocus (hc : χ ≠ 0) :
     h.obstructionStratum ha hg c (-χ).toNat = Subobject.mk (h.windowLocus ha hg c).ι := by
   apply Subobject.eq_of_factors_iff
   intro T g
-  obtain ⟨ha', hg', he'⟩ := pulled_filtration_of_grade_rank ha hg he g
+  obtain ⟨ha', hg', he'⟩ :=
+    pulled_filtration_of_grade_rank (d := fun i _ ↦ d i) ha hg he g
   rw [obstructionStratum_factors_iff,
     ← (h.baseChange g).window_iff_isVectorBundleOfRank_cokernel
       ha' hg' he' c hc,
