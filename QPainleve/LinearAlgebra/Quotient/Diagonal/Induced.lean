@@ -41,13 +41,6 @@ theorem index_pi_mkQ_comap_equiv (e : N ≃ₗ[K] M) :
   funext i
   exact LinearMap.quotientComapEquivOfSupEqTop_mk _ _ _ _
 
-/-- Pulling the steps back along an injection computes the index of the
-image with its induced steps, without choosing an inverse on the ambient space. -/
-theorem diagonalIndex_range_of_injective {f : N →ₗ[K] M} (hf : Function.Injective f) :
-    diagonalIndex P (LinearMap.range f) = (LinearMap.pi fun i ↦ ((P i).comap f).mkQ).index := by
-  rw [diagonalIndex_def]
-  exact (index_pi_mkQ_comap_equiv _ (LinearEquiv.ofInjective f hf)).symm
-
 @[simp] theorem diagonalIndex_top :
     diagonalIndex P ⊤ = (LinearMap.pi fun i ↦ (P i).mkQ).index := by
   rw [diagonalIndex_def]

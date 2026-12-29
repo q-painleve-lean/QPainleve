@@ -80,15 +80,22 @@ variable (hf : Injective f)
 
 include hf h
 
-private theorem diagonalIndex_range_eq_add_finrank_subquotient :
-    FiniteDimensional K (∀ i, ((P i).comap f).Subquotient (LinearMap.range (p i))) ∧
-      diagonalIndex P (LinearMap.range f) =
-        (LinearMap.pi fun i ↦ (LinearMap.range (p i)).mkQ).index +
-          finrank K (∀ i, ((P i).comap f).Subquotient (LinearMap.range (p i))) := by
-  have := finiteDimensional_ker_pi_mkQ_of_range P hf
+local notation "D" => (LinearMap.pi fun i ↦ mkQ (LinearMap.range (p i)))
+
+private theorem diagonalIndex_range_comparison :
+    diagonalIndex P (LinearMap.range f) = (D).index +
+      finrank K (∀ i, ((P i).comap f).Subquotient (LinearMap.range (p i))) ∧
+    (diagonalIndex P (LinearMap.range f) = (D).index ↔ (fun i ↦ LinearMap.range (p i)) = L) := by
+  have : FiniteDimensional K (ker (LinearMap.pi fun i ↦ mkQ ((P i).comap f))) :=
+    finiteDimensional_ker_pi_mkQ_comap (fun i ↦ (P i).comap (LinearMap.range f).subtype)
+      (f := f.rangeRestrict) ((LinearMap.injective_rangeRestrict_iff f).mpr hf)
   have := (Module.Finite.equiv_iff (cokernelGluingDifferenceEquiv p)).mp inferInstance
-  rw [diagonalIndex_range_of_injective P hf]
-  exact ⟨Subquotient.finite_pi_of_le h, Subquotient.index_pi_mkQ_eq_add_finrank h⟩
+  have he : diagonalIndex P (LinearMap.range f) =
+      (LinearMap.pi fun i ↦ ((P i).comap f).mkQ).index := by
+    rw [diagonalIndex_def]
+    exact (index_pi_mkQ_comap_equiv _ (LinearEquiv.ofInjective f hf)).symm
+  rw [he]
+  exact ⟨Subquotient.index_pi_mkQ_eq_add_finrank h, Subquotient.index_pi_mkQ_eq_iff h⟩
 
 /-- Enlarging local images to the induced steps costs the product of the
 missing quotients. The local kernels contribute with the opposite sign. -/
@@ -97,7 +104,7 @@ theorem diagonalIndex_range_add_finrank_ker
     diagonalIndex P (LinearMap.range f) + finrank K (∀ i, ker (p i)) =
       (gluingDifference p).index +
         finrank K (∀ i, ((P i).comap f).Subquotient (LinearMap.range (p i))) := by
-  rw [(diagonalIndex_range_eq_add_finrank_subquotient hf h).2,
+  rw [(diagonalIndex_range_comparison hf h).1,
     index_gluingDifference_eq_add_finrank_ker, add_right_comm]
 
 /-- For monic restrictions saturation can only increase the index. Equality
@@ -106,10 +113,11 @@ theorem index_gluingDifference_le_diagonalIndex_range (hp : ∀ i, Injective (p 
     (gluingDifference p).index ≤ diagonalIndex P (LinearMap.range f) ∧
       (diagonalIndex P (LinearMap.range f) = (gluingDifference p).index ↔
         (fun i ↦ LinearMap.range (p i)) = L) := by
-  obtain ⟨hfin, he⟩ := diagonalIndex_range_eq_add_finrank_subquotient hf h
-  rw [index_gluingDifference_of_injective p hp, he, add_eq_left, Nat.cast_eq_zero,
-    Subquotient.finrank_pi_eq_zero_iff h]
-  exact ⟨le_add_of_nonneg_right (Int.natCast_nonneg _), Iff.rfl⟩
+  obtain ⟨he, hiff⟩ := diagonalIndex_range_comparison hf h
+  rw [index_gluingDifference_of_injective p hp]
+  refine ⟨?_, hiff⟩
+  rw [he]
+  exact le_add_of_nonneg_right (Int.natCast_nonneg _)
 
 end
 
