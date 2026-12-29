@@ -5,9 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Ext.Skyscraper
+public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Stalk
+public import QPainleve.AlgebraicGeometry.Modules.Ext.Stalk
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Bounded
 import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.SingleSource
+import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Basic
 
 /-! # Morphisms from a closed point to a bounded-below complex -/
 
@@ -52,6 +54,21 @@ theorem derivedStalkSingleSkyscraperIso_inv (i : ℤ) :
 
 variable [IsLocallyNoetherian X] (hx : IsClosed ({x} : Set X))
 
+/-- The derived stalk computes maps from a finite-type quasi-coherent module
+in degree `i` when every point of its support specializes to `x`. Only the
+target cohomology in the common range needs to be quasi-coherent. -/
+theorem mapDerivedCategory_map_bijective_linearStalkFunctor_of_specializes
+    (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType] (h : ∀ q ∈ M.stalkSupport, q ⤳ x)
+    {K : DerivedCategory X.Modules} (a i : ℤ) [K.IsGE a]
+    (hK : ∀ j ∈ Set.Icc a i, ((homologyFunctor _ j).obj K).IsQuasicoherent) :
+    Function.Bijective ((linearStalkFunctor x).mapDerivedCategory.map :
+      ((singleFunctor _ i).obj M ⟶ K) → _) := by
+  apply (linearStalkFunctor x).mapDerivedCategory_map_bijective_singleFunctor_of_isGE.{u, u}
+    _ a i
+  intro j hj n
+  have := hK j hj
+  exact mapExt_linearStalkFunctor_bijective_of_specializes x M _ h n
+
 include hx in
 /-- The stalk functor is bijective on morphisms from a closed point in any
 degree to a bounded-below complex with quasi-coherent cohomology in the common range. -/
@@ -60,11 +77,10 @@ theorem mapDerivedCategory_map_bijective_linearStalkFunctor_skyscraperResidueFie
     (hK : ∀ j ∈ Set.Icc a i, ((homologyFunctor _ j).obj K).IsQuasicoherent) :
     Function.Bijective ((linearStalkFunctor x).mapDerivedCategory.map :
       ((singleFunctor _ i).obj (skyscraperResidueField x) ⟶ K) → _) := by
-  apply (linearStalkFunctor x).mapDerivedCategory_map_bijective_singleFunctor_of_isGE.{u, u}
-    _ a i
-  intro j hj n
-  have := hK j hj
-  exact mapExt_linearStalkFunctor_bijective_skyscraperResidueField hx _ n
+  have := isFiniteType_skyscraperResidueField hx
+  refine mapDerivedCategory_map_bijective_linearStalkFunctor_of_specializes _ ?_ a i hK
+  rw [stalkSupport_skyscraperResidueField, hx.closure_eq]
+  simp [specializes_refl]
 
 variable {K L : DerivedCategory X.Modules} (hK : DQCohPlus X K)
 

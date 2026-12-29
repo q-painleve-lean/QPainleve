@@ -56,10 +56,11 @@ theorem mapDerivedCategory_map_bijective_of_mapExt_homologyFunctor
       (h i hi j hj n)
   · have := F.mapDerivedCategory.isLE_obj TStructure.t TStructure.t X b
     have := F.mapDerivedCategory.isGE_obj TStructure.t TStructure.t Y a
-    have hz (f : X ⟶ Y) : f = 0 :=
+    have : Subsingleton (X ⟶ Y) := subsingleton_of_forall_eq 0 fun f ↦
       TStructure.t.zero_of_isLE_of_isGE f b a hab inferInstance inferInstance
-    refine ⟨fun {f g} _ ↦ (hz f).trans (hz g).symm, fun g ↦ ⟨0, ?_⟩⟩
-    rw [Functor.map_zero]
-    exact (TStructure.t.zero_of_isLE_of_isGE g b a hab inferInstance inferInstance).symm
+    have : Subsingleton (F.mapDerivedCategory.obj X ⟶ F.mapDerivedCategory.obj Y) :=
+      subsingleton_of_forall_eq 0 fun f ↦
+        TStructure.t.zero_of_isLE_of_isGE f b a hab inferInstance inferInstance
+    exact Function.bijective_of_subsingleton' _
 
 end CategoryTheory.Functor

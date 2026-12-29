@@ -41,6 +41,6 @@ theorem mapDerivedCategory_map_bijective_singleFunctor_of_isGE
     have := TauCeti.subsingleton_ext_of_isZero_left.{w} hz ((homologyFunctor C j).obj Y) n
     have := TauCeti.subsingleton_ext_of_isZero_left.{w'} (F.map_isZero hz)
       (F.obj ((homologyFunctor C j).obj Y)) n
-    exact ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦ ⟨0, Subsingleton.elim _ _⟩⟩
+    exact Function.bijective_of_subsingleton' _
 
 end CategoryTheory.Functor
