@@ -16,9 +16,9 @@ namespace CategoryTheory.Linear.hasTraceDuality
 
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
   {k : Type*} [CommSemiring k] [Linear k C]
-  [∀ i : ℤ, (shiftFunctor C i).Additive] [∀ i : ℤ, (shiftFunctor C i).Linear k]
   {E : Type*} [AddCommMonoid E] [Module k E] {P Q X : C} {d : ℤ} {τ : (P ⟶ Q⟦d⟧) →ₗ[k] E}
   (hX : hasTraceDuality τ X) (n : ℤ)
+  [(shiftFunctor C (d - n)).Additive] [(shiftFunctor C (d - n)).Linear k]
 
 /-- A trace in degree `d` pairs morphisms in complementary degrees. -/
 def homShiftEquivDual : (X ⟶ Q⟦n⟧) ≃ₗ[k] ((P ⟶ X⟦d - n⟧) →ₗ[k] E) :=
@@ -35,5 +35,13 @@ def homShiftEquivDual : (X ⟶ Q⟦n⟧) ≃ₗ[k] ((P ⟶ X⟦d - n⟧) →ₗ[
     τ (g ≫ ((hX.homShiftEquivDual n).symm φ)⟦d - n⟧' ≫
       (shiftFunctorAdd' C n (d - n) d (by lia)).inv.app Q) = φ g := by
   rw [← hX.homShiftEquivDual_apply, LinearEquiv.apply_symm_apply]
+
+/-- Precomposition acts on the whole dual functional by the opposite composition. -/
+@[simp] theorem homShiftEquivDual_comp {Y : C} (hY : hasTraceDuality τ Y)
+    (u : X ⟶ Y) (f : Y ⟶ Q⟦n⟧) :
+    hX.homShiftEquivDual n (u ≫ f) =
+      LinearMap.lcomp k E (rightComp k P (u⟦d - n⟧')) (hY.homShiftEquivDual n f) := by
+  ext g
+  simp
 
 end CategoryTheory.Linear.hasTraceDuality

@@ -8,14 +8,12 @@ module
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Basic
 public import QPainleve.Algebra.Category.ModuleCat.Ext.RegularLocalRing.ResidueField
 import QPainleve.CategoryTheory.Linear.Shift
-public import QPainleve.RingTheory.LocalRing.ResidueDual
 import QPainleve.LinearAlgebra.Pairing.Simple
 import TauCeti.Algebra.Homology.DerivedCategory.Ext.Stalk
 import TauCeti.RingTheory.Length
-import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+import TauCeti.Algebra.Homology.DerivedCategory.Heart
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.RegularModule
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.ResidueField
 
 /-! # The trace pairing on the shifted regular module -/
 
@@ -39,6 +37,21 @@ local notation "B" => (Functor.obj F (of R R))
 
 variable (hd : ringKrullDim R = d)
 include hd
+
+/-- A nonzero trace exists without a rationality or separability hypothesis. -/
+theorem exists_trace_ne_zero (k : Type*) [Field k] [Algebra k R] :
+    ∃ τ : Module.Dual k (P ⟶ (P)⟦(d : ℤ)⟧), τ ≠ 0 := by
+  obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField_quotient hd le_rfl
+  have : Nontrivial (Ext.{u} (of R κ) (of R κ) d) := e.toEquiv.nontrivial
+  have := (Ext.homEquiv.{w, u} (X := of R κ) (Y := of R κ) (n := d)).symm.nontrivial
+  exact exists_ne 0
+
+/-- The top self-Ext admits a nonzero residue-valued trace even in mixed characteristic. -/
+theorem exists_residueField_trace_ne_zero :
+    ∃ τ : (P ⟶ (P)⟦(d : ℤ)⟧) →ₗ[R] κ, τ ≠ 0 := by
+  obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField_quotient hd le_rfl
+  let t : (P ⟶ (P)⟦(d : ℤ)⟧) ≃ₗ[R] κ := Ext.homLinearEquiv.symm.trans e
+  exact ⟨t.toLinearMap, LinearMap.ne_zero_of_surjective t.surjective⟩
 
 /-- Any nonzero class with values in the local ring admits a
 postcomposition on which the given functional does not vanish. -/
@@ -94,8 +107,9 @@ private theorem hasTraceDuality_regularModule_of_bijective
     exact h
   have : Subsingleton (P ⟶ (B)⟦n⟧) := by
     obtain hneg | hpos := lt_or_ge n 0
-    · have := TStructure.t.isGE_shift B 0 n (-n)
-      exact ⟨fun f g ↦ (TStructure.t.zero f 0 (-n)).trans (TStructure.t.zero g 0 (-n)).symm⟩
+    · rw [← ιHeart_eq_singleFunctor]
+      exact (subsingleton_iff_forall_eq 0).mpr fun f ↦
+        TStructure.t.eq_zero_of_hom_ιHeart_obj_shift_neg f hneg
     obtain ⟨i, rfl⟩ := Int.eq_ofNat_of_zero_le hpos
     have : Subsingleton (Ext.{u} (of R κ) (of R R) i) :=
       subsingleton_ext_residueField_of_ne hd (i := i) (by lia)
@@ -121,10 +135,12 @@ theorem hasTraceDuality_regularModule_residueField
   obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField R hd
   let a : (P ⟶ (B)⟦(d : ℤ)⟧) ≃ₗ[R] κ := Ext.homLinearEquiv.symm.trans e
   have hs : IsSimpleModule R κ := Module.length_eq_one_iff.mp TauCeti.length_residueField_eq_one
+  have := a.toEquiv.nontrivial
   have := a.isSimpleModule_iff.mpr hs
   have := (regularModuleShiftHomEquiv (R := R) R κ d).isSimpleModule_iff.mpr hs
   exact hasTraceDuality_regularModule_of_bijective hd
-    (LinearMap.bijective_of_injective_flip_of_isSimpleModule
-      (compPairing_regularModule_shift_flip_injective hd hτ))
+    (LinearMap.bijective_of_ne_zero_of_isSimpleModule fun h ↦
+      LinearMap.ne_zero_of_injective (compPairing_regularModule_shift_flip_injective hd hτ)
+        (by rw [h]; rfl))
 
 end IsRegularLocalRing

@@ -9,6 +9,7 @@ public import TauCeti.Algebra.Homology.DerivedCategory.Linear
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 import TauCeti.Algebra.Homology.ModuleCat.DerivedCategory.Generator
 import TauCeti.CategoryTheory.Linear.FullyFaithful
+import TauCeti.Algebra.Algebra.Tower
 
 /-! # Evaluation at one for maps from the shifted regular module -/
 
@@ -23,29 +24,28 @@ namespace DerivedCategory
 
 variable {R : Type u} [Ring R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
   (k : Type*) [CommRing k] [Algebra k R] (N : Type u) [AddCommGroup N]
-  [Module R N] [Module k N] [IsScalarTower k R N] (d : ℤ)
+  [Module R N] [mN : Module k N] [hN : IsScalarTower k R N] (d : ℤ)
 
 local notation "F" => singleFunctor (ModuleCat R) (0 : ℤ)
 local notation "P" => (Functor.obj F (of R N))
 local notation "B" => (Functor.obj F (of R R))
 
+omit [HasDerivedCategory (ModuleCat R)] in
+private theorem moduleCarrier_eq :
+    ModuleCat.Algebra.instModuleCarrier (M := of R N) = mN :=
+  Module.ext_of_isScalarTower (S := R) _ _
+    (ModuleCat.Algebra.instIsScalarTowerCarrier (M := of R N)) hN
+
 /-- Undo a common shift and evaluate a map from the regular module at one. -/
 noncomputable def regularModuleShiftHomEquiv : ((B)⟦d⟧ ⟶ (P)⟦d⟧) ≃ₗ[k] N := by
-  -- Evaluation uses restriction along the algebra map on the bundled module.
-  -- Compare that action with the native scalar action on N.
-  let b₁ : (B ⟶ P) ≃ₗ[k] N := by
-    let e₀ := TauCeti.homSingleSelfEquiv k R (of R N) 0
-    let a₀ : (B ⟶ P) ≃+ N := by
-      let : Module k (of R N) := ModuleCat.Algebra.instModuleCarrier
-      exact e₀.toAddEquiv
-    refine { toAddEquiv := a₀, map_smul' := fun c f ↦ ?_ }
-    have hc (x : N) := IsScalarTower.algebraMap_smul R c x
-    let : Module k (of R N) := ModuleCat.Algebra.instModuleCarrier
-    exact (LinearEquiv.map_smul e₀ c f).trans (hc (e₀ f))
-  exact ((shiftFunctor _ d).homLinearEquiv k B P).symm.trans b₁
+  have h := moduleCarrier_eq (R := R) k N
+  exact ((shiftFunctor _ d).homLinearEquiv k B P).symm.trans
+    (h ▸ TauCeti.homSingleSelfEquiv k R (of R N) 0)
 
 @[simp] theorem regularModuleShiftHomEquiv_map (f : of R R ⟶ of R N) :
     regularModuleShiftHomEquiv k N d (((F).map f)⟦d⟧') = f.hom 1 := by
+  have h := moduleCarrier_eq (R := R) k N
+  subst mN
   simp [regularModuleShiftHomEquiv]
 
 @[simp] theorem regularModuleShiftHomEquiv_symm_apply (x : N) :

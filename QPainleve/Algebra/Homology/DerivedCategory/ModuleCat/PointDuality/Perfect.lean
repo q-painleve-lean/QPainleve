@@ -9,7 +9,8 @@ public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Shift
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Thick
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.PointDuality.Generator
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Perfect.Generation
-import Mathlib.LinearAlgebra.Dual.Lemmas
+import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.ResidueField
+import QPainleve.RingTheory.LocalRing.Module
 
 /-!
 # Point duality over a regular local ring
@@ -41,14 +42,6 @@ local notation "P" => (Functor.obj (singleFunctor (ModuleCat R) 0) (of R κ))
 variable (hd : ringKrullDim R = d)
 include hd
 
-/-- A nonzero trace exists without a rationality or separability hypothesis. -/
-theorem exists_trace_ne_zero (k : Type*) [Field k] [Algebra k R] :
-    ∃ τ : Module.Dual k (P ⟶ (P)⟦(d : ℤ)⟧), τ ≠ 0 := by
-  obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField_quotient hd le_rfl
-  have : Nontrivial (Ext.{u} (of R κ) (of R κ) d) := e.toEquiv.nontrivial
-  have := (Ext.homEquiv.{w, u} (X := of R κ) (Y := of R κ) (n := d)).symm.nontrivial
-  exact exists_ne 0
-
 variable {K : DerivedCategory (ModuleCat.{u} R)}
 
 /-- Every nonzero trace induces a perfect pairing on perfect complexes. -/
@@ -68,9 +61,7 @@ theorem hasTraceDuality_residueField_of_isPerfect
 /-- Vanishing in complementary degrees over an arbitrary regular local ring. -/
 theorem subsingleton_hom_shift_residueField_iff (hK : IsPerfect R K) (n : ℤ) :
     Subsingleton (K ⟶ (P)⟦n⟧) ↔ Subsingleton (P ⟶ K⟦(d : ℤ) - n⟧) := by
-  obtain ⟨e⟩ := nonempty_linearEquiv_ext_residueField_quotient hd le_rfl
-  let t : (P ⟶ (P)⟦(d : ℤ)⟧) ≃ₗ[R] κ := Ext.homLinearEquiv.symm.trans e
-  have ht : t.toLinearMap ≠ 0 := LinearMap.ne_zero_of_surjective t.surjective
+  obtain ⟨τ, ht⟩ := exists_residueField_trace_ne_zero (R := R) hd
   let a := (hasTraceDuality_residueField_of_isPerfect hd ht hK).homShiftEquivDual n
   exact a.toEquiv.subsingleton_congr.trans
     (subsingleton_linearMap_residueField_iff (maximalIdeal_smul_hom_eq_zero _))

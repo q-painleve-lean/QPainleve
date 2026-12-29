@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.Basic
 import QPainleve.Algebra.Homology.DerivedCategory.BoundedTerms
-import Mathlib.Algebra.Category.ModuleCat.Biproducts
+import Mathlib.Algebra.Category.ModuleCat.Products
 import TauCeti.Algebra.Category.ModuleCat.Generator
 
 /-! # Generation of perfect complexes by the regular module -/
@@ -31,11 +31,11 @@ theorem prop_of_isPerfect (P : ObjectProperty (DerivedCategory (ModuleCat.{u} R)
   obtain ⟨L, a, b, ha, hb, hf, hp, ⟨e⟩⟩ := (DerivedCategory.isPerfect_iff K).mp hK
   have hL := (CochainComplex.bounded_iff _ _).mpr ⟨a, b, ha, hb⟩
   refine P.prop_of_iso e (P.prop_Q_obj_of_bounded hL fun i ↦ ?_)
-  -- Every term is a retract of a finite biproduct of copies of the regular module.
+  -- Every term is a retract of a finite product of copies of the regular module.
   let S := P.inverseImage (singleFunctor (ModuleCat R) 0)
   obtain ⟨n, ⟨r⟩⟩ := ModuleCat.exists_retract_pi_of_projective (L.X i)
   let f := fun _ : Fin n ↦ ModuleCat.of R R
-  exact S.prop_of_retract r (S.prop_of_iso (ModuleCat.biproductIsoPi f)
-    (S.prop_of_isLimit (biproduct.isLimit f) fun _ ↦ hR))
+  have : S.IsClosedUnderFiniteProducts := ⟨fun _ _ ↦ inferInstance⟩
+  exact S.prop_of_retract r (S.prop_of_isLimit_fan (ModuleCat.productConeIsLimit f) fun _ ↦ hR)
 
 end CategoryTheory.ObjectProperty

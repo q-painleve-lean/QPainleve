@@ -27,7 +27,7 @@ local notation "P" =>
 /-- For a bounded-below perfect complex on a smooth scheme of pure relative
 dimension `d` over a field, closed points exchange degrees `n` and `d - n`.
 The point need not be rational. -/
-theorem subsingleton_hom_to_iff_from_skyscraperResidueField_shift_of_smooth
+theorem subsingleton_hom_to_iff_from_skyscraperResidueField_shift_of_smoothOfRelativeDimension
     (k : Type u) [Field k] [X.Over (Spec (.of k))] (d : ℕ)
     [SmoothOfRelativeDimension d (X ↘ Spec (.of k))]
     (hx : IsClosed ({x} : Set X)) (hK : isPerfect X K) (hbounded : TStructure.t.plus K)
