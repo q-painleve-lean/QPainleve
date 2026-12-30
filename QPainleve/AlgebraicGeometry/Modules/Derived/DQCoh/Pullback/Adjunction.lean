@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Basic
 public import QPainleve.CategoryTheory.Adjunction.Shift
 public import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Coproduct
-public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.DirectImage
 import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-! # The pullback adjunction on quasi-coherent complexes -/

@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Basic
 public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Complex
-import TauCeti.Algebra.Homology.HomotopyCategory.Functor
 
 /-! # Derived pullback is left adjoint to total direct image -/
 

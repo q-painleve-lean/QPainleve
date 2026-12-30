@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Basic
 import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Adjunction
-import TauCeti.Algebra.Homology.HomotopyCategory.Functor
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Identity
 import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Composition
 

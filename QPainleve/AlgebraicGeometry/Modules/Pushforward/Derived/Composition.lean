@@ -8,7 +8,6 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.Derived.Pullback
 public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Complex
 import all TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
-import TauCeti.Algebra.Homology.HomotopyCategory.Functor
 
 /-! # Total direct image along composites of scheme morphisms -/
 
