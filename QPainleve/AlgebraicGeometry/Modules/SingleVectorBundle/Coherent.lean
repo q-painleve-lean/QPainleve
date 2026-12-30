@@ -100,4 +100,20 @@ theorem mem_singleVectorBundleLocus_iff_residueHomologyRank_of_DCohBounded
   rw [residueHomologyRank_derivedRestrict]
   exact (Set.image_preimage_subset j V y.property : y.val ∈ V) i
 
+/-- The residue test at a point only needs bounded coherent cohomology on
+some neighbourhood. Neither bound needs to be uniform on the whole scheme. -/
+theorem mem_singleVectorBundleLocus_iff_residueHomologyRank_of_exists_DCohBounded
+    (x : X) (hK : ∃ U : X.Opens, x ∈ U ∧
+      letI := HasDerivedCategory.standard U.toScheme.Modules
+      DCohBounded U (U.ι.derivedRestrict.obj K)) :
+    x ∈ singleVectorBundleLocus K n r ↔
+      ∀ i, residueHomologyRank K x i = if i = n then (r : Cardinal) else 0 := by
+  obtain ⟨U, hx, hc⟩ := hK
+  let := HasDerivedCategory.standard U.toScheme.Modules
+  have e := mem_singleVectorBundleLocus_iff_residueHomologyRank_of_DCohBounded n r hc ⟨x, hx⟩
+  rw [singleVectorBundleLocus_derivedRestrict] at e
+  refine e.trans (forall_congr' fun i ↦ ?_)
+  exact Iff.of_eq (congrArg (· = if i = n then (r : Cardinal) else 0)
+    (residueHomologyRank_derivedRestrict (K := K) U.ι ⟨x, hx⟩ i))
+
 end AlgebraicGeometry.Scheme.Modules

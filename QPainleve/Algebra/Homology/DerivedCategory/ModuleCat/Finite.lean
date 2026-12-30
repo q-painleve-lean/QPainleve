@@ -18,7 +18,9 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 universe u v w
 
-namespace DerivedCategory
+open DerivedCategory
+
+namespace CategoryTheory.Pretriangulated.Triangle
 
 variable {R : Type u} [Ring R] [HasDerivedCategory.{w} (ModuleCat.{v} R)]
 
@@ -47,4 +49,4 @@ theorem finite_homology_obj₃_of_isZero (T : Triangle (DerivedCategory (ModuleC
   exact ((ShortComplex.moduleCat_exact_iff_range_eq_ker _).mp
     (HomologySequence.exact₃ T ht i (i + 1))).symm
 
-end DerivedCategory
+end CategoryTheory.Pretriangulated.Triangle

@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Coherent
+public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.CoherentPullback
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.ProperRestriction
-import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Pullback
 
 /-! # The single-bundle locus of a proper direct image -/
 
@@ -33,17 +32,9 @@ that direct image commutes with restriction to the scheme-theoretic fibre. -/
 theorem mem_singleVectorBundleLocus_totalDirectImage_iff (s : S) :
     s ∈ singleVectorBundleLocus (f.totalDirectImage.obj K) n r ↔
       ∀ i, residueHomologyRank (f.totalDirectImage.obj K) s i =
-        if i = n then (r : Cardinal) else 0 := by
-  obtain ⟨U, hU, hs, -⟩ :=
-    exists_isAffineOpen_mem_and_subset (TopologicalSpace.Opens.mem_top s)
-  let := HasDerivedCategory.standard U.toScheme.Modules
-  have : IsAffine U := hU
-  have hc := f.derivedRestrict_totalDirectImage_mem_DCohBounded hK U
-  have e := mem_singleVectorBundleLocus_iff_residueHomologyRank_of_DCohBounded n r hc ⟨s, hs⟩
-  rw [singleVectorBundleLocus_derivedRestrict] at e
-  refine e.trans (forall_congr' fun i ↦ ?_)
-  exact Iff.of_eq (congrArg (· = if i = n then (r : Cardinal) else 0)
-    (residueHomologyRank_derivedRestrict (K := f.totalDirectImage.obj K) U.ι ⟨s, hs⟩ i))
+        if i = n then (r : Cardinal) else 0 :=
+  mem_singleVectorBundleLocus_iff_residueHomologyRank_of_exists_DCohBounded n r s
+    (f.exists_derivedRestrict_totalDirectImage_mem_DCohBounded hK s)
 
 /-- Formation of this locus commutes with arbitrary derived pullback on
 the base, even to a non-Noetherian scheme. -/
@@ -51,11 +42,8 @@ the base, even to a non-Noetherian scheme. -/
 theorem singleVectorBundleLocus_derivedPullback_totalDirectImage
     {T : Scheme.{u}} [HasDerivedCategory.{w'} T.Modules] (g : T ⟶ S) :
     singleVectorBundleLocus (g.derivedPullback.obj (f.totalDirectImage.obj K)) n r =
-      g ⁻¹ᵁ singleVectorBundleLocus (f.totalDirectImage.obj K) n r := by
-  refine le_antisymm ?_ (preimage_singleVectorBundleLocus_le_derivedPullback n r g)
-  intro t ht
-  apply (f.mem_singleVectorBundleLocus_totalDirectImage_iff n r hK (g t)).mpr
-  simpa only [residueHomologyRank_derivedPullback] using
-    residueHomologyRank_of_mem_singleVectorBundleLocus ht
+      g ⁻¹ᵁ singleVectorBundleLocus (f.totalDirectImage.obj K) n r :=
+  singleVectorBundleLocus_derivedPullback_of_exists_DCohBounded n r g
+    fun t ↦ f.exists_derivedRestrict_totalDirectImage_mem_DCohBounded hK (g t)
 
 end AlgebraicGeometry.Scheme.Hom

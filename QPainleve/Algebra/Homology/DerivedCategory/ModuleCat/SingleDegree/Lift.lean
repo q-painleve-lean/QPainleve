@@ -28,7 +28,7 @@ local notation "red" => derivedExtendScalars (Ideal.Quotient.mk I)
 
 /-- Maps from a projective placed at an upper cohomological bound lift
 modulo every ideal. No finiteness is needed for lifting maps. -/
-theorem surjective_derivedExtendScalars_mk_map_singleFunctor [K.IsLE n] :
+theorem _root_.Ideal.surjective_derivedExtendScalars_mk_map_singleFunctor [K.IsLE n] :
     Function.Surjective ((red).map : ((singleFunctor _ n).obj P ⟶ K) → _) := by
   let a := extendRestrictScalarsAdj (Ideal.Quotient.mk I)
   have : Epi (a.unit.app ((homologyFunctor _ n).obj K)) :=
@@ -54,7 +54,7 @@ theorem surjective_derivedExtendScalars_mk_mapIso_singleFunctor
       infer_instance
     · have : ((red).obj A).IsLE n := (red).isLE_obj TStructure.t TStructure.t A n
       exact TStructure.t.isLE_of_iso e n
-  obtain ⟨f, hf⟩ := surjective_derivedExtendScalars_mk_map_singleFunctor I n P e.hom
+  obtain ⟨f, hf⟩ := I.surjective_derivedExtendScalars_mk_map_singleFunctor n P e.hom
   have hA (i : ℤ) : Module.Finite R ((homologyFunctor (ModuleCat R) i).obj A) := by
     by_cases h : i = n
     · subst i
