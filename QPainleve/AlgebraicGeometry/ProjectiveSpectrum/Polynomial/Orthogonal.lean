@@ -6,11 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Acyclic
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Interval
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Ext.TensorOrthogonal
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinates
 
-/-! # Sharpness of the length of the collection of consecutive twists -/
+/-! # Backward orthogonality of consecutive twists -/
 
 public noncomputable section
 
@@ -43,20 +42,5 @@ theorem subsingleton_hom_twistingSheaf_shift {a b : ℤ} (hab : a < b)
   exact subsingleton_hom_shift_of_tensor_add (twistingSheaf 𝒜)
     (polynomialTwistingSheafTensorIso R I)
     (subsingleton_cohomology_polynomial_twistingSheaf R I (by lia) (by lia)) j
-
-/-- Over any nonzero base ring, a consecutive interval generates the thick
-subcategory of all twists exactly when its length is at least the number of
-homogeneous coordinates. -/
-theorem triangEnvelope_consecutive_twistingSheaf_eq_iff [Nonempty I] [Nontrivial R]
-    (a b : ℤ) :
-    (ObjectProperty.ofObj (fun i : Set.Ico a b ↦ (O) i.val)).triangEnvelope =
-      (ObjectProperty.ofObj (O)).triangEnvelope ↔ a + Fintype.card I ≤ b := by
-  have := nonempty_polynomial R I
-  let s : I → (𝟙_ (X).Modules ⟶ twistingSheaf 𝒜 1) := polynomialCoordinate R I
-  have hs : ∀ x : X, ∃ i, IsIso ((linearStalkFunctor x).map (s i)) :=
-    exists_isIso_linearStalkFunctor_map_polynomialCoordinate R I
-  exact Scheme.Modules.triangEnvelope_singleFunctor_Ico_eq_iff (twistingSheaf 𝒜)
-    (polynomialTwistingSheafTensorIso R I) s hs
-    (fun _ ↦ subsingleton_cohomology_polynomial_twistingSheaf R I) a b
 
 end AlgebraicGeometry.Proj

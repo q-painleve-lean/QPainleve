@@ -7,9 +7,9 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Section
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.TensorProduct
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinate.Section
+public import TauCeti.RingTheory.MvPolynomial.HomogeneousLocalization
 
-/-! # Coordinate sections as local frames of the hyperplane bundle -/
+/-! # Tensor products and invertibility of twists on polynomial projective space -/
 
 public noncomputable section
 
@@ -62,43 +62,5 @@ instance (priority := low) (n : ℤ) :
     TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible (Proj 𝒜) (twistingSheaf 𝒜 n) :=
   isInvertible_twistingSheaf_of_degreeOne_cover MvPolynomial.X
     (MvPolynomial.X_mem_homogeneousSubmodule (R := R)) (hX) n
-
-open Scheme.Modules
-
-/-- The section of the hyperplane bundle given by the i-th homogeneous coordinate. -/
-def polynomialCoordinate (i : I) : 𝟙_ (Proj 𝒜).Modules ⟶ twistingSheaf 𝒜 1 :=
-  degreeOneSection («𝒜» := 𝒜)
-    ⟨MvPolynomial.X i, MvPolynomial.X_mem_homogeneousSubmodule (R := R) i⟩
-
-theorem polynomialCoordinate_def (i : I) :
-    polynomialCoordinate R I i = degreeOneSection («𝒜» := 𝒜)
-      ⟨MvPolynomial.X i, MvPolynomial.X_mem_homogeneousSubmodule (R := R) i⟩ := by rfl
-
-@[simp low] theorem unitHomEquivTop_polynomialCoordinate_eq_toTwistingSheaf (i : I) :
-    (twistingSheaf 𝒜 1).unitHomEquivTop (polynomialCoordinate R I i) =
-      toTwistingSheaf 𝒜 (j := 1) rfl ⊤
-        ⟨MvPolynomial.X i, MvPolynomial.X_mem_homogeneousSubmodule (R := R) i⟩ := by
-  rw [polynomialCoordinate_def, unitHomEquivTop_degreeOneSection]
-
-/-- Use the coordinate section when the coefficient ring and variables
-share a universe, so restriction and nonvanishing simplify directly. -/
-@[simp] theorem unitHomEquivTop_polynomialCoordinate {S J : Type u} [CommRing S] (i : J) :
-    (twistingSheaf (MvPolynomial.homogeneousSubmodule J S) 1).unitHomEquivTop
-        (polynomialCoordinate S J i) = polynomialCoordinateSection ⊤ i := by
-  rw [unitHomEquivTop_polynomialCoordinate_eq_toTwistingSheaf, polynomialCoordinateSection_def]
-
-/-- A homogeneous coordinate gives a frame exactly on its standard chart. -/
-@[simp] theorem isIso_linearStalkFunctor_map_polynomialCoordinate_iff (i : I) (x : Proj 𝒜) :
-    IsIso ((linearStalkFunctor x).map (polynomialCoordinate R I i)) ↔
-      x ∈ basicOpen 𝒜 (MvPolynomial.X i) :=
-  isIso_linearStalkFunctor_map_degreeOneSection_iff MvPolynomial.X
-    (MvPolynomial.X_mem_homogeneousSubmodule (R := R)) (hX)
-    ⟨_, MvPolynomial.X_mem_homogeneousSubmodule (R := R) i⟩ x
-
-/-- At each point some homogeneous coordinate trivializes the hyperplane bundle. -/
-theorem exists_isIso_linearStalkFunctor_map_polynomialCoordinate (x : Proj 𝒜) :
-    ∃ i, IsIso ((linearStalkFunctor x).map (polynomialCoordinate R I i)) :=
-  exists_isIso_linearStalkFunctor_map_degreeOneSection MvPolynomial.X
-    (MvPolynomial.X_mem_homogeneousSubmodule (R := R)) (hX) x
 
 end AlgebraicGeometry.Proj
