@@ -38,14 +38,13 @@ variable (T : M.DistinguishedFactors) (U : N.DistinguishedFactors)
 commutation with the projection from the next stage. -/
 def map (h : P.leftOrthogonal (M.obj i.castSucc)) (hu : P (U.obj i)) (f : M ⟶ N) :
     T.obj i ⟶ U.obj i :=
-  (Equiv.ofBijective _ ((P.isLocal_of_leftOrthogonal_obj₁ (T.distinguished i) h)
-    _ hu)).symm (f.app i.succ ≫ U.π i)
+  ((P.isLocal_of_leftOrthogonal_obj₁ (T.distinguished i) h).homEquiv _ hu).symm
+    (f.app i.succ ≫ U.π i)
 
 @[reassoc (attr := simp)]
 lemma π_map (f : M ⟶ N) :
     T.π i ≫ T.map U i h hu f = f.app i.succ ≫ U.π i :=
-  (Equiv.ofBijective _ ((P.isLocal_of_leftOrthogonal_obj₁ (T.distinguished i) h)
-    _ hu)).apply_symm_apply _
+  ((P.isLocal_of_leftOrthogonal_obj₁ (T.distinguished i) h).homEquiv _ hu).apply_symm_apply _
 
 /-- The projection square determines the factor map. In particular it is
 independent of which class witnesses orthogonality. -/
