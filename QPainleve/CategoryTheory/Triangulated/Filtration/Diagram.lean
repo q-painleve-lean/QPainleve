@@ -22,7 +22,7 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     {n : ℕ}
     {J : Type*} [Category* J] {L : J ⥤ ComposableArrows C n}
     (T : ∀ x, (L.obj x).DistinguishedFactors) (i : Fin n)
-    {P : ObjectProperty C} [P.IsStableUnderShift ℤ]
+    {P : ObjectProperty C} [P.IsStableUnderShiftBy (-1 : ℤ)]
     (h : ∀ x, P.leftOrthogonal ((L.obj x).obj i.castSucc))
     (ht : ∀ x, P ((T x).obj i))
 

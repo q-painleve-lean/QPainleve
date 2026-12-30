@@ -33,6 +33,12 @@ theorem finiteHomShifts_iff (A : C) :
       Set.Finite {d : ℤ | Nontrivial (A ⟶ E⟦d⟧)} ∧ ∀ d : ℤ, Module.Finite R (A ⟶ E⟦d⟧) :=
   Iff.rfl
 
+/-- Graded orthogonality implies finiteness with empty support. -/
+theorem finiteHomShifts_of_subsingleton (R : Type*) [Semiring R] [Linear R C] {X Y : C}
+    (h : ∀ d : ℤ, Subsingleton (X ⟶ Y⟦d⟧)) : finiteHomShifts R Y X := by
+  exact (finiteHomShifts_iff _ _ _).mpr ⟨Set.finite_empty.subset fun d hd ↦
+    (not_nontrivial_iff_subsingleton.mpr (h d) hd).elim, fun d ↦ by have := h d; infer_instance⟩
+
 instance : (finiteHomShifts R E).IsStableUnderRetracts where
   of_retract {A B} r h := by
     have hs (d : ℤ) : Function.Surjective (Linear.leftComp R (E⟦d⟧) r.i) :=
@@ -62,10 +68,8 @@ instance [∀ n : ℤ, (shiftFunctor C n).Linear R] :
 variable [HasZeroObject C]
 
 instance : (finiteHomShifts R E).ContainsZero where
-  exists_zero := by
-    have (d : ℤ) : Subsingleton ((0 : C) ⟶ E⟦d⟧) := ⟨(isZero_zero _).eq_of_src⟩
-    refine ⟨0, isZero_zero _, Set.finite_empty.subset fun d hd ↦ ?_, fun d ↦ inferInstance⟩
-    exact (not_nontrivial_iff_subsingleton.mpr (this d) hd).elim
+  exists_zero := ⟨0, isZero_zero _, finiteHomShifts_of_subsingleton R
+    fun _ ↦ ⟨(isZero_zero _).eq_of_src⟩⟩
 
 variable [Pretriangulated C] {S : Type*} [Ring S] [Linear S C] [IsNoetherianRing S]
 

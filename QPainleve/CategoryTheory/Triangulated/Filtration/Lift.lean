@@ -22,7 +22,7 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
     {n : ℕ}
     {J : Type*} [Category* J] {P Q : Fin n → ObjectProperty C}
-    [∀ i, (P i).IsStableUnderShift ℤ]
+    [∀ i, (P i).IsStableUnderShiftBy (-1 : ℤ)]
 
 /-- Pointwise filtrations can be assembled into a diagram. The initial class
 and the prescribed factor classes are retained, even if they are not closed

@@ -26,7 +26,7 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     {n : ℕ}
 
 variable {D : Fin (n + 1) → ObjectProperty C}
-    {P Q : Fin n → ObjectProperty C} [∀ i, (P i).IsStableUnderShift ℤ]
+    {P Q : Fin n → ObjectProperty C} [∀ i, (P i).leftOrthogonal.IsTriangulatedClosed₁]
 
 /-- Decompositions between successive classes give a filtration with all
 the prescribed factors. Its left endpoint is left orthogonal to all test classes.

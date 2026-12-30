@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.Filtration.Factors
+import QPainleve.CategoryTheory.Triangulated.Orthogonal.Desuspension
 import QPainleve.CategoryTheory.ComposableArrows.Last
 
 /-!
@@ -39,15 +40,15 @@ theorem leftOrthogonal_obj_castSucc (T : M.DistinguishedFactors)
     (P j).leftOrthogonal (M.obj j.castSucc) :=
   T.prop_obj (h₀ j) _ (fun i hi ↦ ho i j (Fin.succ_le_castSucc_iff.mp hi))
 
-variable [∀ i, (P i).IsStableUnderShift ℤ]
+variable [∀ i, (P i).IsStableUnderShiftBy (-1 : ℤ)]
 
 /-- Orthogonality to each target factor makes the map at the final vertex
 lift uniquely through the entire filtration. -/
 theorem bijective_app_last (U : N.DistinguishedFactors)
     (h : ∀ i, (P i).leftOrthogonal (M.obj i.castSucc)) (hu : ∀ i, P i (U.obj i)) :
     Function.Bijective (fun f : M ⟶ N ↦ f.app (Fin.last n)) := by
-  have hb (i : Fin n) := ((P i).leftOrthogonal.rightOrthogonal_obj₃_iff_isColocal
-    (U.distinguished i)).mp ((P i).le_rightOrthogonal_leftOrthogonal _ (hu i)) _ (h i)
+  have hb (i : Fin n) := (P i).isColocal_leftOrthogonal_of_obj₃
+    (U.distinguished i) (hu i) _ (h i)
   exact ⟨injective_app_last_of_injective_postcomp fun i ↦ (hb i).1,
     surjective_app_last_of_surjective_postcomp fun i ↦ (hb i).2⟩
 
@@ -64,7 +65,7 @@ theorem semiorthogonalFiltrations_iff :
     semiorthogonalFiltrations P M ↔ ∃ T : M.DistinguishedFactors, ∀ i,
       (P i).leftOrthogonal (M.obj i.castSucc) ∧ P i (T.obj i) := Iff.rfl
 
-variable [∀ i, (P i).IsStableUnderShift ℤ]
+variable [∀ i, (P i).IsStableUnderShiftBy (-1 : ℤ)]
 
 /-- Evaluation at the last vertex is fully faithful even on any smaller
 class of semiorthogonal filtrations. -/
