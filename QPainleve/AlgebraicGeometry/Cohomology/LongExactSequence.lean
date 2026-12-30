@@ -39,6 +39,17 @@ theorem bijective_cohomologyMap_of_subsingleton_quotient {X : Scheme.{u}}
       fun y ↦ (exact_cohomologyMap_cohomologyMap hS 0 y).mp (h₃.elim _ _)⟩
   | succ q => exact cohomologyMap_f_bijective hS q (q + 1) rfl (hprev q.succ_ne_zero) h₃
 
+/-- A quotient induces a bijection in degree `q` if its kernel has vanishing cohomology
+in degrees `q` and `q + 1`. -/
+theorem bijective_cohomologyMap_of_subsingleton_kernel {X : Scheme.{u}}
+    {S : ShortComplex X.Modules} (hS : S.ShortExact) (q : ℕ)
+    (h₁ : Subsingleton (Cohomology S.X₁ q)) (hnext : Subsingleton (Cohomology S.X₁ (q + 1))) :
+    Function.Bijective (cohomologyMap S.g q) := by
+  refine ⟨(injective_iff_map_eq_zero _).mpr fun x hx ↦ ?_,
+    cohomologyMap_surjective hS q (q + 1) rfl hnext⟩
+  obtain ⟨z, rfl⟩ := (exact_cohomologyMap_cohomologyMap hS q x).mp hx
+  exact (congrArg _ (h₁.elim z 0)).trans (map_zero _)
+
 /-- If the middle term has vanishing first cohomology, bijectivity on global
 sections detects simultaneous vanishing of the first two cohomology groups
 of the kernel. -/
