@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicGeometry.Modules.Pushforward.Unit
 public import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
 
 import QPainleve.AlgebraicGeometry.Modules.Pushforward.BaseChange
-import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+import TauCeti.CategoryTheory.Limits.Preserves.NatTrans
 
 /-!
 # Recovering finite locally free sheaves from their pullbacks
@@ -24,7 +24,6 @@ to finite free sheaves follows the degree-zero projection argument in the
 public section
 
 open CategoryTheory MonoidalCategory TopologicalSpace
-open CategoryTheory.Limits (isIso_app_coconePt_of_preservesColimit)
 
 namespace AlgebraicGeometry.Scheme.Hom
 
@@ -46,12 +45,11 @@ private theorem isIso_unit_app_unit_of_isIso_app (hf : ∀ U, IsIso (f.app U)) :
 
 private theorem isIso_unit_app_free_of_isIso_app (hf : ∀ U, IsIso (f.app U))
     (I : Type u) [Finite I] :
-    IsIso ((pullbackPushforwardAdjunction f).unit.app (SheafOfModules.free I)) := by
-  let K : Discrete I ⥤ Y.Modules := (Functor.const _).obj (𝟙_ Y.Modules)
-  let η := (pullbackPushforwardAdjunction f).unit
-  have : IsIso (Functor.whiskerLeft K η) := (NatTrans.isIso_iff_isIso_app _).mpr
-    fun _ ↦ isIso_unit_app_unit_of_isIso_app f hf
-  exact isIso_app_coconePt_of_preservesColimit K η _ (SheafOfModules.isColimitFreeCofan I)
+    IsIso ((pullbackPushforwardAdjunction f).unit.app (SheafOfModules.free I)) :=
+  TauCeti.isIso_app_coconePt_of_forall_isIso_app
+    (pullbackPushforwardAdjunction f).unit
+    (K := (Functor.const (Discrete I)).obj (𝟙_ Y.Modules))
+    (SheafOfModules.isColimitFreeCofan I) fun _ ↦ isIso_unit_app_unit_of_isIso_app f hf
 
 private theorem isIso_app_morphismRestrict (hf : ∀ U, IsIso (f.app U))
     (U : Y.Opens) (V : U.toScheme.Opens) : IsIso ((f ∣_ U).app V) := by

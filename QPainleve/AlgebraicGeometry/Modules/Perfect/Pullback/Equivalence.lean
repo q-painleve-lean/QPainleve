@@ -36,7 +36,7 @@ noncomputable def perfectEquivalenceTriangEnvelopePullback :
   f.derivedPullbackAdj.equivalenceOfIsoLocus _ _
     ((map_le_iff _ _ _).mp (f.map_isPerfect_derivedPullback_eq hH hf h).le)
     (fun K hK ↦ ((f.triangEnvelope_pullback_iff hH hf h K).mp hK).1)
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit hH hf h)
+    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit hf h)
     (fun K hK ↦ (NatTrans.isoLocus_iff _ _).mpr ((f.triangEnvelope_pullback_iff hH hf h K).mp hK).2)
 
 local notation "E" => perfectEquivalenceTriangEnvelopePullback f hH hf h
@@ -94,7 +94,7 @@ lemma perfectEquivalenceTriangEnvelopePullback_counitIso_hom_app_hom
 lemma perfectEquivalenceTriangEnvelopePullback_unitIso_inv_app_hom
     (V : (isPerfect Y).FullSubcategory) :
     have := (NatTrans.isoLocus_iff _ _).mp
-      (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit hH hf h _ V.property)
+      (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit hf h _ V.property)
     ((E).unitIso.inv.app V).hom =
       eqToHom (by simp) ≫ inv (f.derivedPullbackAdj.unit.app V.obj) := by
   exact Adjunction.equivalenceOfIsoLocus_unitIso_inv_app_hom _ _ _ _ _ _ _ _

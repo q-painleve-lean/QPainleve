@@ -48,4 +48,17 @@ theorem extensionProduct_map_inf_kernel_eq {P : ObjectProperty C} {Q : ObjectPro
       Q.ext_of_isTriangulatedClosed₃ _ hT (hL _ hY) hQ,
       (Triangle.isZero₃_iff_isIso₁ _ (R.map_distinguished _ hT)).mpr hc⟩
 
+include a in
+/-- An exact right adjoint with fully faithful left adjoint decomposes every object
+into a term from the left adjoint and a term in the kernel. -/
+theorem extensionProduct_essImage_kernel_eq_top [L.Full] [L.Faithful] :
+    L.essImage.extensionProduct R.kernel = ⊤ := by
+  have h : (⊤ : ObjectProperty C) ≤ NatTrans.isoLocus a.unit :=
+    fun X _ ↦ (NatTrans.isoLocus_iff _ _).mpr inferInstance
+  have : (⊤ : ObjectProperty D).IsTriangulatedClosed₂ := .mk' fun _ _ _ _ ↦ trivial
+  have : (⊤ : ObjectProperty D).IsTriangulatedClosed₃ := .mk' fun _ _ _ _ ↦ trivial
+  have he := a.extensionProduct_map_inf_kernel_eq (Q := ⊤) h (fun _ _ ↦ trivial)
+  rw [ObjectProperty.map_top, top_inf_eq, top_inf_eq] at he
+  exact he
+
 end CategoryTheory.Adjunction

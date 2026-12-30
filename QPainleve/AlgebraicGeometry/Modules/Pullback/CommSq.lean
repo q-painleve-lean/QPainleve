@@ -46,4 +46,13 @@ theorem pullbackCompIsoOfCommSq_compare_paths {X Y Z W : Scheme.{u}} {p : X ⟶ 
   rw [pullbackCompIsoOfCommSq_hom_app, Category.assoc, Category.assoc, Iso.inv_hom_id_app_assoc]
   simp only [pullbackCongr, eqToIso.inv, eqToIso.hom, eqToHom_app, eqToHom_trans_assoc]
 
+/-- For a commuting square with vertical open immersions, restriction followed by
+pullback agrees with pullback followed by restriction. -/
+def restrictCompPullbackIso {X Y S T : Scheme.{u}}
+    {j : S ⟶ X} {g : S ⟶ T} {f : X ⟶ Y} {i : T ⟶ Y}
+    [IsOpenImmersion i] [IsOpenImmersion j] (h : CommSq j g f i) :
+    restrictFunctor i ⋙ pullback g ≅ pullback f ⋙ restrictFunctor j :=
+  Functor.isoWhiskerRight (restrictFunctorIsoPullback i) _ ≪≫
+    pullbackCompIsoOfCommSq h.flip ≪≫ Functor.isoWhiskerLeft _ (restrictFunctorIsoPullback j).symm
+
 end AlgebraicGeometry.Scheme.Modules

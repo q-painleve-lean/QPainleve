@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
+import QPainleve.AlgebraicGeometry.Modules.Pullback.CommSq
 import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Basic
 import TauCeti.AlgebraicGeometry.Modules.Derived.KFlat
 import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.KFlat
@@ -33,11 +34,7 @@ theorem isPerfectComplex_map_pullback {K : CochainComplex Y.Modules ℤ} [K.IsKF
   intro x
   obtain ⟨U, hx, P, hP, g, hg⟩ := (isPerfectComplex_iff K).mp hK (f x)
   have := hP.isKFlat
-  let e : Scheme.Modules.restrictFunctor U.ι ⋙ pullback (f ∣_ U) ≅
-      pullback f ⋙ Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U).ι :=
-    Functor.isoWhiskerRight (restrictFunctorIsoPullback U.ι) _ ≪≫
-      pullbackCompIsoOfCommSq (CommSq.mk (morphismRestrict_ι f U)) ≪≫
-      Functor.isoWhiskerLeft _ (restrictFunctorIsoPullback (f ⁻¹ᵁ U).ι).symm
+  let e := restrictCompPullbackIso (CommSq.mk (morphismRestrict_ι f U)).flip
   exact ⟨f ⁻¹ᵁ U, hx, _, hP.map_pullback (f ∣_ U),
     ((pullback (f ∣_ U)).mapHomologicalComplex _).map g ≫
       (Functor.mapHomologicalComplexCompIso e _).hom.app K, inferInstance⟩

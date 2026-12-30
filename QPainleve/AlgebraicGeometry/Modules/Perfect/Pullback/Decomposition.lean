@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Basic
 import TauCeti.CategoryTheory.Triangulated.Orthogonal.Adjoint
-import QPainleve.CategoryTheory.Triangulated.ExtensionProduct.Adjunction
 
 /-! # Decomposition and the partial right adjoint for perfect pullbacks -/
 
@@ -49,7 +48,7 @@ theorem extensionProduct_pullback_inf_rightOrthogonal_eq
   rw [he, ← f.map_isPerfect_derivedPullback_eq hH hf h]
   rw [← f.map_isPerfect_derivedPullback_eq hH hf h, map_le_iff] at hL
   exact f.derivedPullbackAdj.extensionProduct_map_inf_kernel_eq
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit hH hf h) hL
+    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit hf h) hL
 
 include hH hf h in
 /-- On objects with quasi-coherent direct image, the inclusion of the pullback
