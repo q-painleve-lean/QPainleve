@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Square
+public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Complex
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.ProjectionFormula
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.VectorBundle
 public import TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
@@ -31,12 +32,48 @@ variable [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
 
 /-- The projection formula for an arbitrary scheme morphism, a finite locally
 free sheaf on the target and an unbounded complex on the source. -/
-@[expose]
 def totalDirectImageTensorLeftIso (V : FiniteLocallyFreeSheaf Y) :
     f.totalDirectImage ⋙ (derivedTensorLeft Y).obj V ≅
       (derivedTensorLeft X).obj ((pullback f).obj V) ⋙ f.totalDirectImage :=
   NatIso.rightDerivedFunctorCompMapDerivedCategoryIso (pushforwardTensorLeftIso f V)
     (isKInjective_tensorLeft _)
+
+/-- On any complex model, applying the ordinary projection formula in every
+degree agrees with the derived comparison after the canonical maps from
+termwise direct images. No K-injectivity hypothesis is needed. -/
+@[reassoc]
+lemma totalDirectImageTensorLeftIso_hom_app_Q_obj (V : FiniteLocallyFreeSheaf Y)
+    (K : CochainComplex X.Modules ℤ) :
+    ((derivedTensorLeft Y).obj V).map ((pushforward f).rightDerivedFunctorUnit.app K) ≫
+        (totalDirectImageTensorLeftIso f V).hom.app (Q.obj K) ≫
+        f.totalDirectImage.map
+          ((tensorLeft ((pullback f).obj V).obj).mapDerivedCategoryFactors.hom.app K) =
+      (tensorLeft V.obj).mapDerivedCategoryFactors.hom.app
+        (((pushforward f).mapHomologicalComplex (.up ℤ)).obj K) ≫
+        Q.map ((NatTrans.mapHomologicalComplex (pushforwardTensorLeftIso f V).hom _).app K) ≫
+        (pushforward f).rightDerivedFunctorUnit.app
+          (((tensorLeft ((pullback f).obj V).obj).mapHomologicalComplex (.up ℤ)).obj K) := by
+  let S := tensorLeft ((pullback f).obj V).obj
+  let e := totalDirectImageTensorLeftIso f V
+  have hn := e.hom.naturality ((quotientCompQhIso X.Modules).hom.app K)
+  simp only [Functor.comp_map] at hn
+  rw [Functor.rightDerivedFunctorUnit_app, Functor.rightDerivedFunctorUnit_app,
+    Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, reassoc_of% hn]
+  erw [NatIso.rightDerivedFunctorCompMapDerivedCategoryIso_hom_app_quotient_assoc
+    (pushforwardTensorLeftIso f V) (isKInjective_tensorLeft _) K]
+  have hs : S.mapDerivedCategoryFactorsh.inv.app ((HomotopyCategory.quotient _ _).obj K) ≫
+      S.mapDerivedCategory.map ((quotientCompQhIso X.Modules).hom.app K) ≫
+        S.mapDerivedCategoryFactors.hom.app K =
+      (quotientCompQhIso X.Modules).hom.app ((S.mapHomologicalComplex (.up ℤ)).obj K) := by
+    rw [← cancel_epi (S.mapDerivedCategoryFactorsh.hom.app _), Iso.hom_inv_id_app_assoc]
+    simp [Functor.mapDerivedCategoryFactorsh_hom_app, Functor.mapHomotopyCategoryFactors_inv_app]
+  erw [← f.totalDirectImage.map_comp, ← f.totalDirectImage.map_comp, hs]
+  simp only [Functor.mapHomologicalComplexCompQIso_hom_app,
+    Functor.mapDerivedCategoryFactorsh_hom_app, Functor.mapHomotopyCategoryFactors_inv_app,
+    Category.assoc]
+  erw [Qh.map_id, Qh.map_id, Qh.map_id, Category.comp_id, Category.id_comp, Category.id_comp,
+    ← Functor.map_comp_assoc, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id, Category.id_comp,
+    quotientCompQhIso_inv_naturality_assoc]
 
 /-- The unbounded projection formula is natural in morphisms of vector bundles. -/
 theorem totalDirectImageTensorLeftIso_hom_naturality_left

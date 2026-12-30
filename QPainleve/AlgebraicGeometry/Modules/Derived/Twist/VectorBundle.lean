@@ -56,7 +56,6 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
 
 /-- Braiding identifies the right line bundle twist with the left action of the
 associated vector bundle. -/
-@[expose]
 def derivedTensorRightIsoDerivedTensorLeft (L : InvertibleSheaf X) :
     derivedTensorRight L ≅
       (FiniteLocallyFreeSheaf.derivedTensorLeft X).obj
@@ -65,6 +64,19 @@ def derivedTensorRightIsoDerivedTensorLeft (L : InvertibleSheaf X) :
     SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
   (NatIso.mapDerivedCategory (BraidedCategory.tensorLeftIsoTensorRight L.obj).symm :
     (tensorRight L.obj).mapDerivedCategory ≅ (tensorLeft L.obj).mapDerivedCategory)
+
+/-- On complex models, the change from right to left tensoring is induced
+by the inverse braiding in every degree. -/
+@[reassoc]
+lemma derivedTensorRightIsoDerivedTensorLeft_hom_app_Q_obj (L : InvertibleSheaf X)
+    (K : CochainComplex X.Modules ℤ) :
+    (derivedTensorRightIsoDerivedTensorLeft L).hom.app (Q.obj K) =
+      (tensorRight L.obj).mapDerivedCategoryFactors.hom.app K ≫
+        Q.map ((NatTrans.mapHomologicalComplex
+          (BraidedCategory.tensorLeftIsoTensorRight L.obj).inv (.up ℤ)).app K) ≫
+        (tensorLeft L.obj).mapDerivedCategoryFactors.inv.app K := by
+  simp only [derivedTensorRightIsoDerivedTensorLeft, NatIso.mapDerivedCategory_hom,
+    Iso.symm_hom, NatTrans.mapDerivedCategory_app_Q_obj]
 
 /-- Braiding commutes with a change of line bundle. -/
 lemma derivedTensorRightIsoDerivedTensorLeft_naturality

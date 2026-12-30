@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.ProjectionFormula
 
-/-! # The projection formula over a common base and along a section -/
+/-! # The projection formula for families of coefficients and sections -/
 
 public noncomputable section
 
@@ -17,7 +17,7 @@ universe u v w
 
 namespace TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf
 
-variable {X Y S : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
+variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
     (f : X ⟶ Y)
 
 /-- Transport the projection formula along an identification of a family of
@@ -42,24 +42,6 @@ lemma totalDirectImageTensorLeftIsoOfIso_hom_app_app {C : Type*} [Category* C]
     NatTrans.comp_app, whiskerLeft_app, Iso.symm_hom, associator_inv_app, isoWhiskerRight_hom,
     whiskerRight_app, Category.id_comp, Functor.comp_map, whiskeringRight_obj_map]
   rw [← Iso.app_hom, totalDirectImageTensorLeftNatIso_app]
-
-/-- For a morphism over a common base, the total direct image commutes with
-tensoring by bundles from the base. -/
-def totalDirectImageTensorLeftIsoOfCompEq {p : X ⟶ S} {q : Y ⟶ S} (h : f ≫ q = p) :
-    pullback q ⋙ derivedTensorLeft Y ⋙ (whiskeringLeft _ _ _).obj f.totalDirectImage ≅
-      pullback p ⋙ derivedTensorLeft X ⋙ (whiskeringRight _ _ _).obj f.totalDirectImage :=
-  totalDirectImageTensorLeftIsoOfIso f (pullbackCompIsoOfEq h)
-
-/-- Over a common base the coefficient map inside the direct image is the
-pullback comparison for the given triangle. -/
-@[reassoc]
-lemma totalDirectImageTensorLeftIsoOfCompEq_hom_app_app {p : X ⟶ S} {q : Y ⟶ S}
-    (h : f ≫ q = p) (V : FiniteLocallyFreeSheaf S) (K : DerivedCategory X.Modules) :
-    ((totalDirectImageTensorLeftIsoOfCompEq f h).hom.app V).app K =
-      (totalDirectImageTensorLeftIso f ((pullback q).obj V)).hom.app K ≫
-        f.totalDirectImage.map (((derivedTensorLeft X).map
-          ((pullbackCompIsoOfEq h).hom.app V)).app K) :=
-  totalDirectImageTensorLeftIsoOfIso_hom_app_app f (pullbackCompIsoOfEq h) V K
 
 /-- A bundle from the base acts on a complex pushed forward along a section
 by tensoring the original complex on the base. -/
