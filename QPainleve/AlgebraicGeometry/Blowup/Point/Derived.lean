@@ -53,14 +53,14 @@ def pointBlowupTotalDirectImagePullbackIso (V : FiniteLocallyFreeSheaf X) :
   · rw [X.ker_fromSpecResidueField_eq_vanishingIdeal]
     exact isZero_higherDirectImage_blowupToBase_vanishingIdeal_closure_singleton hp hdim
 
-/-- Identify the comparison with the general pullback comparison for
-any proofs of the structure-sheaf direct image properties. -/
-theorem pointBlowupTotalDirectImagePullbackIso_eq
-    (hf : ∀ U, IsIso ((π).app U))
-    (h : ∀ q : ℕ, IsZero (((π).higherDirectImage (q + 1)).obj (𝟙_ (Y).Modules)))
-    (V : FiniteLocallyFreeSheaf X) :
-    pointBlowupTotalDirectImagePullbackIso hp hdim V =
-      (π).totalDirectImagePullbackIsoOfIsIsoApp hf h V := by rfl
+/-- The comparison is induced by the pullback unit followed by the derived unit. -/
+@[reassoc, simp]
+theorem pointBlowupTotalDirectImagePullbackIso_hom (V : FiniteLocallyFreeSheaf X) :
+    (pointBlowupTotalDirectImagePullbackIso hp hdim V).hom =
+      (singleFunctor X.Modules 0).map ((pullbackPushforwardAdjunction π).unit.app V.obj) ≫
+        ((pushforward π).rightDerivedFunctorSingleUnit 0).app ((P).obj V.obj) := by
+  unfold pointBlowupTotalDirectImagePullbackIso
+  exact (π).totalDirectImagePullbackIsoOfIsIsoApp_hom _ _ V
 
 /-- The pullback comparison on a point blowup respects all bundle maps. -/
 @[reassoc]

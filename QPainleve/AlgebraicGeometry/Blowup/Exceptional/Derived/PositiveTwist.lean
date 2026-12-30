@@ -54,7 +54,8 @@ theorem isIso_totalDirectImage_map_toPositiveTwist_pointBlowup
     rw [LineBundleClass.pullback_one, one_mul, zpow_one, blowupExceptionalClass_def,
       LineBundleClass.inv_mk]
   have := (isIso_totalDirectImage_map_tensor_exceptional_ideal_iff hp hdim 1 1 L hL).mpr rfl
-  rw [IsEffectiveCartier.toPositiveTwist_def, Functor.map_comp, Functor.map_comp,
+  rw [IsEffectiveCartier.toPositiveTwist_eq_whiskerLeft_tensorSheafι, Functor.map_comp,
+    Functor.map_comp,
     isIso_comp_left_iff]
   refine (π).isIso_totalDirectImage_map_pullback_whiskerLeft V _ ?_
   rwa [tensorSheafι_def, Functor.map_comp, Functor.map_comp, isIso_comp_left_iff,

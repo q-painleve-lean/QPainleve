@@ -71,4 +71,11 @@ theorem pullback_map_eq_zero_iff_exists_comp_tensorSheafι
         rfl
       _ = 0 := by simp only [S.zero, comp_zero]
 
+/-- If the tensor inclusion is monic, tensoring it on the right by the ideal
+agrees with the inclusion for the twisted module. -/
+theorem tensorSheafι_whiskerRight {I : X.IdealSheafData} (N : X.Modules)
+    [Mono (I.tensorSheafι N)] :
+    I.tensorSheafι N ▷ I.sheaf = I.tensorSheafι (N ⊗ I.sheaf) :=
+  (cancel_mono (I.tensorSheafι N)).mp (I.tensorSheafι_naturality (I.tensorSheafι N))
+
 end AlgebraicGeometry.Scheme.IdealSheafData

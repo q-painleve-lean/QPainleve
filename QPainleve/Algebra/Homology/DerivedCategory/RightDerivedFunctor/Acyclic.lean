@@ -97,17 +97,6 @@ theorem isIso_rightDerivedFunctorSingleUnit_app_iff :
       exact (isZero_homologyFunctor_obj_singleFunctor_obj (F.obj M) hi.ne').isIso
         (((F.rightDerivedFunctorHomologyIso (n + 1)).app M).isZero_iff.mpr (h n)) _
 
-/-- The canonical derived comparison on an acyclic object. -/
-def rightDerivedFunctorSingleIso [IsIso (F.toRightDerivedZero.app M)]
-    (h : ∀ n : ℕ, IsZero ((F.rightDerived (n + 1)).obj M)) :
-    (singleFunctor D 0).obj (F.obj M) ≅ F.rightDerivedFunctor.obj ((singleFunctor C 0).obj M) :=
-  have := (F.isIso_rightDerivedFunctorSingleUnit_app_iff M).mpr ⟨inferInstance, h⟩
-  asIso ((F.rightDerivedFunctorSingleUnit 0).app M)
-
-@[simp] theorem rightDerivedFunctorSingleIso_hom [IsIso (F.toRightDerivedZero.app M)]
-    (h : ∀ n : ℕ, IsZero ((F.rightDerived (n + 1)).obj M)) :
-    (F.rightDerivedFunctorSingleIso M h).hom = (F.rightDerivedFunctorSingleUnit 0).app M := by rfl
-
 end
 
 variable [PreservesFiniteLimits F]

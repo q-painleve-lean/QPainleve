@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Cohomology.StalkSupport
+public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Cohomology
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Affine
 
 /-! # Higher direct images of sheaves concentrated over a point -/
