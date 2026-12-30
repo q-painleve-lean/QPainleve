@@ -8,6 +8,7 @@ module
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 import TauCeti.CategoryTheory.Triangulated.TStructure.Bounds
 import QPainleve.CategoryTheory.Triangulated.TStructure.MapBijective
+import QPainleve.CategoryTheory.Shift.SingleFunctors
 
 /-! # Maps into the bottom cohomology of a complex -/
 
@@ -49,5 +50,29 @@ theorem subsingleton_hom_singleFunctor_iff_of_isGE (M : C) (K : DerivedCategory 
   have hb := homologyFunctor_map_bijective_of_isLE_of_isGE ((singleFunctor C a).obj M) K a
   exact (Equiv.ofBijective _ hb).subsingleton_congr.trans
     ((singleFunctorCompHomologyFunctorIso C a).app M).homFromEquiv.subsingleton_congr
+
+/-- A lower bound improves by one exactly when cohomology at the
+bound vanishes. -/
+theorem isGE_succ_iff_isZero_homology (K : DerivedCategory C) (a : ℤ) [K.IsGE a] :
+    K.IsGE (a + 1) ↔ IsZero ((homologyFunctor C a).obj K) := by
+  rw [isGE_iff]
+  exact ⟨fun hz ↦ hz a (by lia), fun ha i hi ↦
+    (Int.lt_add_one_iff.mp hi).eq_or_lt.elim (fun e ↦ e.symm ▸ ha)
+      (fun e ↦ isZero_of_isGE K a i e)⟩
+
+/-- If `K` has no cohomology below `a - 1`, vanishing of maps from `M` to
+every shift of `K` by less than `a` is detected by `H^{a-1}(K)`. -/
+theorem forall_subsingleton_hom_singleFunctor_shift_iff_of_isGE
+    (M : C) (K : DerivedCategory C) (a : ℤ) [K.IsGE (a - 1)] :
+    (∀ n < a, Subsingleton ((singleFunctor C 0).obj M ⟶ K⟦n⟧)) ↔
+      Subsingleton (M ⟶ (homologyFunctor C (a - 1)).obj K) := by
+  have hshift := (singleFunctors C).subsingleton_hom_shift_iff M K 0 (a - 1)
+  rw [add_zero] at hshift
+  rw [← subsingleton_hom_singleFunctor_iff_of_isGE, ← hshift]
+  refine ⟨fun h ↦ h (a - 1) (by lia), fun h n hn ↦ ?_⟩
+  obtain rfl | hlt := eq_or_lt_of_le (show n ≤ a - 1 by lia)
+  · exact h
+  · have := TStructure.t.isGE_shift K (a - 1) n (a - 1 - n)
+    exact subsingleton_of_forall_eq 0 fun f ↦ TStructure.t.zero f 0 (a - 1 - n)
 
 end DerivedCategory

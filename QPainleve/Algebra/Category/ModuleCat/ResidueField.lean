@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.EpiMono
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.RingTheory.Artinian.Module
 import TauCeti.RingTheory.LocalRing.ResidueField.Quotient
 
 /-! # Maps from the residue field detect modules with atomic submodule lattices -/
@@ -44,5 +44,20 @@ theorem isZero_iff_subsingleton_hom_residueField (M : ModuleCat.{u} R)
   have h₀ : f = 0 := Subsingleton.elim _ _
   have hi := (ModuleCat.mono_iff_injective f).mp hf
   exact one_ne_zero (show (1 : ResidueField R) = 0 from hi (by simp [h₀]))
+
+/-- If a module over a local ring receives no nonzero maps from the residue field,
+it receives no nonzero maps from any Artinian module. -/
+theorem subsingleton_hom_of_isArtinian_of_subsingleton_hom_residueField
+    (N : ModuleCat.{u} R) [IsArtinian R N] {M : ModuleCat.{u} R}
+    (h : Subsingleton (ModuleCat.of R (ResidueField R) ⟶ M)) :
+    Subsingleton (N ⟶ M) := by
+  refine subsingleton_of_forall_eq 0 fun f ↦ ?_
+  let S := LinearMap.range f.hom
+  let i : ModuleCat.of R S ⟶ M := ModuleCat.ofHom S.subtype
+  have : Mono i := (mono_iff_injective _).mpr S.injective_subtype
+  have hz := (isZero_iff_subsingleton_hom_residueField (ModuleCat.of R S)).mpr
+    ⟨fun g k ↦ (cancel_mono i).mp (Subsingleton.elim _ _)⟩
+  change ModuleCat.ofHom f.hom.rangeRestrict ≫ i = 0
+  rw [hz.eq_zero_of_src i, Limits.comp_zero]
 
 end ModuleCat

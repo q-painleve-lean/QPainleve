@@ -29,13 +29,8 @@ theorem isIntermediate_iff_isGE_isLE_obj_heart (F : C ⥤ D)
     (hv : ∀ X, v.bounded X) (n : ℤ) :
     v.IsIntermediate t n ↔
       ∀ Y, v.heart Y → s.IsGE (F.obj Y) (n - 1) ∧ s.IsLE (F.obj Y) n := by
-  have hF : JointlyReflectIsomorphisms (fun _ : Unit ↦ F) :=
-    ⟨fun f h ↦ by
-      have := h ()
-      exact isIso_of_reflects_iso f F⟩
   rw [v.isIntermediate_iff_heart_le t hv n]
   change (∀ Y, v.heart Y → t.ge (n - 1) Y ∧ t.le n Y) ↔ _
-  simp only [t.ge_iff_isGE, t.le_iff_isLE, hF.isGE_iff t (fun _ ↦ s),
-    hF.isLE_iff t (fun _ ↦ s), forall_const]
+  simp only [t.ge_iff_isGE, t.le_iff_isLE, F.isGE_iff_isGE_obj t s, F.isLE_iff_isLE_obj t s]
 
 end CategoryTheory.Functor
