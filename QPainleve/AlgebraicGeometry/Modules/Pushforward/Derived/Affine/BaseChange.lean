@@ -56,11 +56,11 @@ theorem nonempty_iso_totalDirectImage_derivedPullback_of_flat
     (h.imp (fun hf ↦ RingHom.flat_algebraMap_iff.mp hf)
       (fun hg ↦ RingHom.flat_algebraMap_iff.mp hg))
   let i : T A ⋙ D f ⋙ P g ≅ T A ⋙ P p ⋙ D q :=
-    (associator _ _ _).symm ≪≫ isoWhiskerRight (derivedRestrictScalarsCompTildeIso f).symm _ ≪≫
-    associator _ _ _ ≪≫ isoWhiskerLeft _ (derivedTildeCompDerivedPullbackIso g) ≪≫
+    (associator _ _ _).symm ≪≫ isoWhiskerRight f.derivedRestrictScalarsCompTildeIso.symm _ ≪≫
+    associator _ _ _ ≪≫ isoWhiskerLeft _ g.derivedTildeCompDerivedPullbackIso ≪≫
     (associator _ _ _).symm ≪≫ isoWhiskerRight a _ ≪≫ associator _ _ _ ≪≫
-    isoWhiskerLeft _ (derivedRestrictScalarsCompTildeIso q) ≪≫ (associator _ _ _).symm ≪≫
-    isoWhiskerRight (derivedTildeCompDerivedPullbackIso p).symm _ ≪≫ associator _ _ _
+    isoWhiskerLeft _ q.derivedRestrictScalarsCompTildeIso ≪≫ (associator _ _ _).symm ≪≫
+    isoWhiskerRight p.derivedTildeCompDerivedPullbackIso.symm _ ≪≫ associator _ _ _
   refine ⟨(DQCoh.affineEquiv A).congrLeft.fullyFaithfulInverse.preimageIso ?_⟩
   exact (associator _ _ _).symm ≪≫ isoWhiskerRight (DQCoh.affineEquivFunctorIso A) _ ≪≫
     i ≪≫ isoWhiskerRight (DQCoh.affineEquivFunctorIso A).symm _ ≪≫ associator _ _ _

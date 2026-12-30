@@ -15,10 +15,11 @@ public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor DerivedCategory AlgebraicGeometry
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Coherent
+open AlgebraicGeometry.Scheme.Modules
 
 universe u v w v' w'
 
-namespace AlgebraicGeometry.Scheme.Modules
+namespace CommRingCat.Hom
 
 variable {R S : CommRingCat.{u}} [HasDerivedCategory.{v} (ModuleCat.{u} R)]
     [HasDerivedCategory.{w} (ModuleCat.{u} S)]
@@ -33,20 +34,20 @@ def totalDirectImageCompDerivedModuleSpecΓFunctorIso :
       derivedModuleSpecΓFunctor S ⋙ (ModuleCat.restrictScalars φ.hom).mapDerivedCategory :=
   conjugateIsoEquiv ((tildeDerivedAdjunction R).comp (Spec.map φ).derivedPullbackAdj)
     ((derivedExtendScalarsAdj φ.hom).comp (tildeDerivedAdjunction S))
-    (derivedTildeCompDerivedPullbackIso φ).symm
+    φ.derivedTildeCompDerivedPullbackIso.symm
 
 @[simp] theorem conjugateEquiv_derivedTildeCompDerivedPullbackIso_inv :
     conjugateEquiv ((tildeDerivedAdjunction R).comp (Spec.map φ).derivedPullbackAdj)
       ((derivedExtendScalarsAdj φ.hom).comp (tildeDerivedAdjunction S))
-      (derivedTildeCompDerivedPullbackIso φ).inv =
-        (totalDirectImageCompDerivedModuleSpecΓFunctorIso φ).hom := by
+      φ.derivedTildeCompDerivedPullbackIso.inv =
+        φ.totalDirectImageCompDerivedModuleSpecΓFunctorIso.hom := by
   simp [totalDirectImageCompDerivedModuleSpecΓFunctorIso]
 
 @[simp] theorem conjugateEquiv_derivedTildeCompDerivedPullbackIso_hom :
     conjugateEquiv ((derivedExtendScalarsAdj φ.hom).comp (tildeDerivedAdjunction S))
       ((tildeDerivedAdjunction R).comp (Spec.map φ).derivedPullbackAdj)
-      (derivedTildeCompDerivedPullbackIso φ).hom =
-        (totalDirectImageCompDerivedModuleSpecΓFunctorIso φ).inv := by
+      φ.derivedTildeCompDerivedPullbackIso.hom =
+        φ.totalDirectImageCompDerivedModuleSpecΓFunctorIso.inv := by
   simp [totalDirectImageCompDerivedModuleSpecΓFunctorIso]
 
 /-- Pulling back an associated complex and taking derived sections computes
@@ -55,7 +56,7 @@ def derivedTildeCompDerivedPullbackCompDerivedModuleSpecΓFunctorIso :
     (tilde.functor R).mapDerivedCategory ⋙ (Spec.map φ).derivedPullback ⋙
       derivedModuleSpecΓFunctor S ≅ derivedExtendScalars φ.hom :=
   (associator _ _ _).symm ≪≫
-    isoWhiskerRight (derivedTildeCompDerivedPullbackIso φ) _ ≪≫
+    isoWhiskerRight φ.derivedTildeCompDerivedPullbackIso _ ≪≫
     associator _ _ _ ≪≫
     isoWhiskerLeft _ (asIso (tildeDerivedAdjunction S).unit).symm ≪≫
     rightUnitor _
@@ -63,17 +64,17 @@ def derivedTildeCompDerivedPullbackCompDerivedModuleSpecΓFunctorIso :
 @[reassoc, simp]
 theorem derivedTildeCompDerivedPullbackCompDerivedModuleSpecΓFunctorIso_hom_app
     (K : DerivedCategory (ModuleCat.{u} R)) :
-    (derivedTildeCompDerivedPullbackCompDerivedModuleSpecΓFunctorIso φ).hom.app K =
-      (derivedModuleSpecΓFunctor S).map ((derivedTildeCompDerivedPullbackIso φ).hom.app K) ≫
+    φ.derivedTildeCompDerivedPullbackCompDerivedModuleSpecΓFunctorIso.hom.app K =
+      (derivedModuleSpecΓFunctor S).map (φ.derivedTildeCompDerivedPullbackIso.hom.app K) ≫
         inv ((tildeDerivedAdjunction S).unit.app ((derivedExtendScalars φ.hom).obj K)) := by
   simp [derivedTildeCompDerivedPullbackCompDerivedModuleSpecΓFunctorIso]
 
 @[reassoc, simp]
 theorem derivedTildeCompDerivedPullbackCompDerivedModuleSpecΓFunctorIso_inv_app
     (K : DerivedCategory (ModuleCat.{u} R)) :
-    (derivedTildeCompDerivedPullbackCompDerivedModuleSpecΓFunctorIso φ).inv.app K =
+    φ.derivedTildeCompDerivedPullbackCompDerivedModuleSpecΓFunctorIso.inv.app K =
       (tildeDerivedAdjunction S).unit.app ((derivedExtendScalars φ.hom).obj K) ≫
-        (derivedModuleSpecΓFunctor S).map ((derivedTildeCompDerivedPullbackIso φ).inv.app K) := by
+        (derivedModuleSpecΓFunctor S).map (φ.derivedTildeCompDerivedPullbackIso.inv.app K) := by
   simp [derivedTildeCompDerivedPullbackCompDerivedModuleSpecΓFunctorIso]
 
-end AlgebraicGeometry.Scheme.Modules
+end CommRingCat.Hom

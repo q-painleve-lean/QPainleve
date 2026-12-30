@@ -91,6 +91,11 @@ def derivedRestrictExtendPushoutIso (h : Module.Flat R A ∨ Module.Flat R S) : 
   have := isIso_derivedRestrictExtendPushoutHom_of_flat R A S B h
   asIso (derivedRestrictExtendPushoutHom R A S B)
 
+@[simp]
+theorem derivedRestrictExtendPushoutIso_hom (h : Module.Flat R A ∨ Module.Flat R S) :
+    (derivedRestrictExtendPushoutIso R A S B h).hom = derivedRestrictExtendPushoutHom R A S B := by
+  rfl
+
 /-- The comparison on any representative is compatible with both derived
 counits and ordinary tensor cancellation. On a K-flat representative whose
 restriction is K-flat, both vertical comparisons are invertible. -/
@@ -106,8 +111,7 @@ theorem derivedRestrictExtendPushoutIso_hom_app_comp
         (((F).mapHomologicalComplex (.up ℤ)).obj K) ≫
       Q.map ((NatIso.mapHomologicalComplex (restrictExtendPushoutIso R A S B)
         (.up ℤ)).hom.app K) := by
-  unfold derivedRestrictExtendPushoutIso
-  rw [asIso_hom, derivedRestrictExtendPushoutHom_app_comp_assoc]
+  rw [derivedRestrictExtendPushoutIso_hom, derivedRestrictExtendPushoutHom_app_comp_assoc]
   erw [Iso.inv_hom_id_app, Category.comp_id]
 
 end DerivedCategory

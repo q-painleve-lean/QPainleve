@@ -40,7 +40,7 @@ theorem isSingleVectorBundle_derivedPullback_tilde_iff
   have e : (Spec.map φ).derivedPullback.obj
       ((tilde.functor R).mapDerivedCategory.obj K) ≅
       (tilde.functor S).mapDerivedCategory.obj ((derivedExtendScalars φ.hom).obj K) :=
-    (derivedTildeCompDerivedPullbackIso φ).app K
+    φ.derivedTildeCompDerivedPullbackIso.app K
   rw [(isSingleVectorBundle _ _ _).prop_iff_of_iso e,
     isSingleVectorBundle_mapDerivedCategory_tilde_iff, singleDegreeProperty_def,
     singleDegreeHomologyRankLocus_derivedExtendScalars, Set.preimage_eq_univ_iff]

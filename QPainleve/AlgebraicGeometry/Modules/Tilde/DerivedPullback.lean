@@ -17,10 +17,11 @@ public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor DerivedCategory CochainComplex
 open AlgebraicGeometry TauCeti TauCeti.AlgebraicGeometry
+open AlgebraicGeometry.Scheme.Modules
 
 universe u v w v' w'
 
-namespace AlgebraicGeometry.Scheme.Modules
+namespace CommRingCat.Hom
 
 variable {R S : CommRingCat.{u}} [HasDerivedCategory.{v} (ModuleCat.{u} R)]
     [HasDerivedCategory.{w} (ModuleCat.{u} S)]
@@ -42,7 +43,7 @@ private def tildePullbackComparison : T R ⋙ L ⟶ E ⋙ T S :=
   leftDerivedSquareComparison _ _ (tildeFunctorCompPullbackIso φ)
     (derivedExtendScalarsCounit φ.hom) (Spec.map φ).derivedPullbackCounit
 
-private instance : IsIso (tildePullbackComparison φ) := by
+private instance : IsIso φ.tildePullbackComparison := by
   apply isIso_leftDerivedSquareComparison _ _ (tildeFunctorCompPullbackIso φ)
     (derivedExtendScalarsCounit φ.hom) (Spec.map φ).derivedPullbackCounit
   intro K
@@ -53,11 +54,11 @@ private instance : IsIso (tildePullbackComparison φ) := by
 /-- On a spectrum, arbitrary derived pullback of an associated sheaf
 is computed by derived extension of scalars on the module complex. -/
 def derivedTildeCompDerivedPullbackIso : T R ⋙ L ≅ E ⋙ T S :=
-  asIso (tildePullbackComparison φ)
+  asIso φ.tildePullbackComparison
 
 @[reassoc (attr := simp)]
 theorem derivedTildeCompDerivedPullbackIso_hom_app_comp (K : CochainComplex (ModuleCat.{u} R) ℤ) :
-    (derivedTildeCompDerivedPullbackIso φ).hom.app (Q.obj K) ≫
+    φ.derivedTildeCompDerivedPullbackIso.hom.app (Q.obj K) ≫
       (T S).map ((derivedExtendScalarsCounit φ.hom).app K) =
     (L).map ((tilde.functor R).mapDerivedCategoryFactors.hom.app K) ≫
       (Spec.map φ).derivedPullbackCounit.app ((A R).obj K) ≫
@@ -69,17 +70,17 @@ theorem derivedTildeCompDerivedPullbackIso_hom_app_comp (K : CochainComplex (Mod
 @[reassoc, simp]
 theorem derivedTildeCompDerivedPullbackIso_inv_app (K : CochainComplex (ModuleCat.{u} R) ℤ)
     [IsIso ((Spec.map φ).derivedPullbackCounit.app ((A R).obj K))] :
-    (derivedTildeCompDerivedPullbackIso φ).inv.app (Q.obj K) =
+    φ.derivedTildeCompDerivedPullbackIso.inv.app (Q.obj K) =
       (T S).map ((derivedExtendScalarsCounit φ.hom).app K) ≫
       (tilde.functor S).mapDerivedCategoryFactors.hom.app ((complexBaseChange φ.hom).obj K) ≫
       Q.map ((NatIso.mapHomologicalComplex (tildeFunctorCompPullbackIso φ) (.up ℤ)).inv.app K) ≫
       inv ((Spec.map φ).derivedPullbackCounit.app ((A R).obj K)) ≫
       (L).map ((tilde.functor R).mapDerivedCategoryFactors.inv.app K) := by
-  rw [← cancel_epi ((derivedTildeCompDerivedPullbackIso φ).hom.app (Q.obj K)),
+  rw [← cancel_epi (φ.derivedTildeCompDerivedPullbackIso.hom.app (Q.obj K)),
     Iso.hom_inv_id_app, derivedTildeCompDerivedPullbackIso_hom_app_comp_assoc]
   simp only [Iso.inv_hom_id_app_assoc, ← Q.map_comp_assoc, Iso.hom_inv_id_app]
   erw [Q.map_id, Category.id_comp, IsIso.hom_inv_id_assoc, ← Functor.map_comp,
     Iso.hom_inv_id_app, (L).map_id]
   rfl
 
-end AlgebraicGeometry.Scheme.Modules
+end CommRingCat.Hom
