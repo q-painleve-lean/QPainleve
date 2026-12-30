@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Target
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ResidueField
 public import QPainleve.AlgebraicGeometry.Modules.Stalk.Scalar
-import TauCeti.Algebra.Homology.Ext.Basic
 
 /-! # Extensions into the residue field skyscraper -/
 

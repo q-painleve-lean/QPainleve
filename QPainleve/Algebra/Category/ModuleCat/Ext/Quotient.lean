@@ -10,7 +10,6 @@ public import TauCeti.Algebra.Category.ModuleCat.Quotient
 public import TauCeti.Algebra.Homology.Ext.Presentation
 public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
 import TauCeti.Algebra.Module.Torsion.QuotientLinearMap
-import TauCeti.RingTheory.Ideal.Quotient.Defs
 
 /-! # Ext in low degrees from a quotient to a module over it -/
 
@@ -41,24 +40,20 @@ theorem extZeroQuotientEquiv_apply (a : Ext.{u} Q N 0) :
   exact I.coe_quotientLinearMapEquivTorsionBySet_apply M
     (homLinearEquiv (S := R) (Ext.linearEquiv₀ (R := R) a))
 
+@[simp] theorem extZeroQuotientEquiv_mk₀ (f : Q ⟶ N) :
+    I.extZeroQuotientEquiv M (Ext.mk₀ f) = f (1 : R ⧸ I) := by
+  rw [extZeroQuotientEquiv_apply]
+  exact congrArg (fun g : Q ⟶ N ↦ g (1 : R ⧸ I)) (Ext.addEquiv₀_mk₀ f)
+
 /-- The extension corresponding to an element sends each quotient scalar to
 its action on that element. -/
 @[simp] theorem linearEquiv₀_extZeroQuotientEquiv_symm_apply (m : M) :
     Ext.linearEquiv₀ (R := R) ((I.extZeroQuotientEquiv M).symm m) =
       ofHom ((Algebra.lsmul R (R ⧸ I) M).toLinearMap.flip m) := by
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro q
-  obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective q
-  change (Ext.linearEquiv₀ (R := R) ((I.extZeroQuotientEquiv M).symm m)).hom
-    (Ideal.Quotient.mk I r) = Ideal.Quotient.mk I r • m
-  rw [TauCeti.map_idealQuotient_mk_eq_smul_map_one, TauCeti.quotient_mk_smul_of_isScalarTower,
-    ← extZeroQuotientEquiv_apply, LinearEquiv.apply_symm_apply]
-
-@[simp] theorem extZeroQuotientEquiv_mk₀ (f : Q ⟶ N) :
-    I.extZeroQuotientEquiv M (Ext.mk₀ f) = f (1 : R ⧸ I) := by
-  rw [extZeroQuotientEquiv_apply]
-  exact congrArg (fun g : Q ⟶ N ↦ g (1 : R ⧸ I)) (Ext.addEquiv₀_mk₀ f)
+  apply (Ext.linearEquiv₀ (R := R)).symm.injective
+  rw [LinearEquiv.symm_apply_apply, Ext.linearEquiv₀_symm_apply, LinearEquiv.symm_apply_eq,
+    extZeroQuotientEquiv_mk₀]
+  exact (one_smul (R ⧸ I) m).symm
 
 /-- Exactly the lifts of the scalar obtained by evaluation at one give the
 original degree-zero endomorphism. -/

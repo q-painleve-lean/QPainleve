@@ -68,18 +68,12 @@ variable (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
 
 /-- The comparison on self-extensions is linear over the base ring. -/
 def skyscraperResidueFieldSelfExtEquiv (n : ℕ) :
-    Ext.{u} P P n ≃ₗ[k] Ext.{u} K K n where
-  __ := skyscraperResidueFieldSelfExtAddEquiv p n
-  map_smul' r a := by
-    change skyscraperResidueFieldSelfExtAddEquiv p n (r • a) =
-      r • skyscraperResidueFieldSelfExtAddEquiv p n a
-    have h := (extToSkyscraperResidueFieldEquivOfStalkIso p k P e n).map_smul r a
-    erw [extToSkyscraperResidueFieldEquivOfStalkIso_apply,
-      extToSkyscraperResidueFieldEquivOfStalkIso_apply] at h
-    simpa only [skyscraperResidueFieldSelfExtAddEquiv_apply] using! h
+    Ext.{u} P P n ≃ₗ[k] Ext.{u} K K n :=
+  extToSkyscraperResidueFieldEquivOfStalkIso p k P e n
 
 @[simp] theorem skyscraperResidueFieldSelfExtEquiv_apply (n : ℕ) (a : Ext.{u} P P n) :
     skyscraperResidueFieldSelfExtEquiv p k n a = skyscraperResidueFieldSelfExtAddEquiv p n a :=
-  by rfl
+  (extToSkyscraperResidueFieldEquivOfStalkIso_apply p k P e n a).trans
+    (skyscraperResidueFieldSelfExtAddEquiv_apply p n a).symm
 
 end AlgebraicGeometry.Scheme.Modules
