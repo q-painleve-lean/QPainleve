@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero.Basic
-public import QPainleve.CategoryTheory.Triangulated.HasHomInDegreeZero
+public import QPainleve.CategoryTheory.Linear.HasHomInDegreeZero
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 public import TauCeti.AlgebraicGeometry.Modules.Linear
 import QPainleve.AlgebraicGeometry.Modules.Ext.Cohomology

@@ -5,10 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.Torsion.Free
 public import Mathlib.CategoryTheory.Shift.Basic
 public import Mathlib.CategoryTheory.Linear.Basic
-public import Mathlib.RingTheory.Finiteness.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.InvariantBasisNumber
 import Mathlib.LinearAlgebra.Dimension.Finite
