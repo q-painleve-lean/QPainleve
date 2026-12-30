@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.CartierDivisor.CodimensionOne
+public import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Complex
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Perfect
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Pullback
@@ -29,16 +29,24 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules] {K : CochainComplex
 
 namespace isStrictlyPerfect
 
+/-- The virtual rank is zero at each point outside the cohomology support. -/
+theorem virtualRank_apply_eq_zero_of_notMem_cohomologySupport
+    (h : isStrictlyPerfect X K) {x : X} (hx : x ∉ cohomologySupport (Q.obj K)) :
+    h.virtualRank x = 0 := by
+  let U : X.Opens := ⟨_, (isClosed_cohomologySupport
+    (isPerfect_Q_obj_of_isStrictlyPerfect h)).isOpen_compl⟩
+  have he := (acyclic_map_pullback_iff K U.ι).mpr (by rw [U.range_ι]; exact disjoint_compl_right)
+  exact (h.virtualRank_map_pullback U.ι ⟨x, hx⟩).symm.trans
+    (congrFun ((h.map_pullback U.ι).virtualRank_eq_zero_of_acyclic he) _)
+
 /-- Virtual rank vanishes on a connected scheme if the complex is exact at even
 one point. -/
 theorem virtualRank_eq_zero_of_notMem_cohomologySupport [PreconnectedSpace X]
     (h : isStrictlyPerfect X K) {x : X} (hx : x ∉ cohomologySupport (Q.obj K)) :
     h.virtualRank = 0 := by
-  let U : X.Opens := ⟨_, (isClosed_cohomologySupport
-    (isPerfect_Q_obj_of_isStrictlyPerfect h)).isOpen_compl⟩
-  have : Nonempty U.toScheme := ⟨⟨x, hx⟩⟩
-  exact h.virtualRank_eq_zero_of_acyclic_pullback U.ι
-    ((acyclic_map_pullback_iff K U.ι).mpr (by rw [U.range_ι]; exact disjoint_compl_right))
+  funext y
+  exact (h.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace y x).trans
+    (h.virtualRank_apply_eq_zero_of_notMem_cohomologySupport hx)
 
 variable [IsIntegral X] [IsNoetherian X]
     [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]

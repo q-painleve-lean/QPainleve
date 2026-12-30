@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Skyscraper
+public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Support
+public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Skyscraper
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Cone
 
 /-! # Recovering a complex from a cone supported in codimension two -/

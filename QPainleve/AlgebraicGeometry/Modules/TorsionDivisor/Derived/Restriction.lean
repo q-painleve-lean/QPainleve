@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.CartierDivisor.CodimensionOne
+public import QPainleve.AlgebraicGeometry.WeilDivisor.OpenImmersion
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Restriction
 public import QPainleve.Algebra.Homology.DerivedCategory.Homology.EulerSum.Map
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Basic

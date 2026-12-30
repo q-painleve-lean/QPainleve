@@ -26,13 +26,14 @@ universe w
 variable {X Y : Scheme.{u}}
 
 /-- Flat pullback pulls back the support of the cohomology sheaves degree by degree. -/
-@[simp] theorem stalkSupport_homology_map_pullback (K : CochainComplex X.Modules ℤ)
-    (f : Y ⟶ X) [Flat f] (i : ℤ) :
-    ((((pullback f).mapHomologicalComplex (.up ℤ)).obj K).homology i).stalkSupport =
+@[simp] theorem stalkSupport_homology_map_pullback {ι : Type*} {c : ComplexShape ι}
+    (K : HomologicalComplex X.Modules c)
+    (f : Y ⟶ X) [Flat f] (i : ι) :
+    ((((pullback f).mapHomologicalComplex c).obj K).homology i).stalkSupport =
       f ⁻¹' (K.homology i).stalkSupport := by
-  have e : (((pullback f).mapHomologicalComplex (.up ℤ)).obj K).homology i ≅
+  have e : (((pullback f).mapHomologicalComplex c).obj K).homology i ≅
       (pullback f).obj (K.homology i) :=
-    ((pullback f).mapHomologicalComplexCompHomologyFunctorIso (.up ℤ) i).app K
+    ((pullback f).mapHomologicalComplexCompHomologyFunctorIso c i).app K
   rw [stalkSupport_eq_of_iso e, stalkSupport_pullback_of_flat]
 
 /-- A flat test map kills a complex precisely when it avoids its cohomology support. -/

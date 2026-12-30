@@ -5,9 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Exact.Basic
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
-import Mathlib.LinearAlgebra.Isomorphisms
 import TauCeti.AlgebraicGeometry.CartierDivisor.BoundarySequence
 
 /-!
@@ -254,5 +252,14 @@ theorem exact_weilToLineBundleClassHom_of_complement
       (congrArg (WeilDivisor.coeff · i) hf)
   · rintro ⟨m, rfl⟩
     exact (ker_weilToLineBundleClassHom (X := X)).ge (hprincipal m)
+
+/-- Restriction identifies the Picard groups across a complement of codimension
+at least two on a locally factorial integral Noetherian scheme. -/
+theorem pullback_bijective_of_forall_mem_range (j : U ⟶ X) [IsOpenImmersion j]
+    (hj : ∀ p : CodimensionOnePoint X, (p : X) ∈ Set.range j) :
+    Function.Bijective (pullback j) := by
+  refine ⟨fun a b hab ↦ div_eq_one.mp ?_, pullback_surjective_of_isOpenImmersion j⟩
+  have he : pullback j (a / b) = 1 := by rw [pullback_div, div_eq_one, hab]
+  simpa [hj] using (pullback_eq_one_iff_mem_closure_of_isOpenImmersion j).mp he
 
 end TauCeti.AlgebraicGeometry.LineBundleClass

@@ -64,15 +64,8 @@ theorem exists_isFiniteLocallyFree_pullback_of_free_stalk
   let W := U.ι ⁻¹ᵁ V x
   refine ⟨W, hy, (isFiniteLocallyFree _).prop_of_iso
     ((restrictFunctorIsoPullback W.ι).app _).symm ?_⟩
-  have h : Set.range ⇑(W.ι ≫ U.ι) ⊆ Set.range ⇑(V x).ι := by
-    rw [Scheme.Opens.range_ι]
-    rintro _ ⟨z, rfl⟩
-    exact z.property
-  have hp := isFiniteLocallyFree_pullback (IsOpenImmersion.lift (V x).ι (W.ι ≫ U.ι) h)
+  exact isFiniteLocallyFree_pullback_preimage U.ι M (V x)
     ((isFiniteLocallyFree _).prop_of_iso ((restrictFunctorIsoPullback _).app M) (hV x))
-  rw [← isFiniteLocallyFree_pullback_comp_iff, IsOpenImmersion.lift_fac,
-    isFiniteLocallyFree_pullback_comp_iff] at hp
-  exact hp
 
 variable [IsIntegral X] [IsLocallyNoetherian X] [IsNormalScheme X]
 

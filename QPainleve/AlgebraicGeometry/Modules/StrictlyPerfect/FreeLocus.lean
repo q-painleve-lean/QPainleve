@@ -37,9 +37,10 @@ theorem isFinitePresentation_boundaries (h : isStrictlyPerfect X K) (i : ℤ) :
 /-- Finite local freeness of boundaries on an open can be checked either before
 or after forming the restricted complex. -/
 theorem _root_.AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_boundaries_pullback_iff
-    {X U : Scheme.{u}} (j : U ⟶ X) [Flat j] (K : CochainComplex X.Modules ℤ) (i : ℤ) :
+    {X U : Scheme.{u}} {ι : Type*} {c : ComplexShape ι}
+    (j : U ⟶ X) [Flat j] (K : HomologicalComplex X.Modules c) (i : ι) :
     isFiniteLocallyFree U (kernel
-      ((((pullback j).mapHomologicalComplex (.up ℤ)).obj K).homologyπ i)) ↔
+      ((((pullback j).mapHomologicalComplex c).obj K).homologyπ i)) ↔
       isFiniteLocallyFree U ((pullback j).obj (kernel (K.homologyπ i))) :=
   (isFiniteLocallyFree U).prop_iff_of_iso ((pullback j).mapBoundariesIso K i)
 

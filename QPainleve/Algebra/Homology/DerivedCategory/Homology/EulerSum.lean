@@ -73,6 +73,19 @@ theorem homologyEulerSum_shift (hK : homologyIn P K) (n : ℤ) :
 
 end
 
+/-- Values vanishing on zero objects have finite support on bounded cohomology. -/
+theorem hasFiniteSupport_homologyEulerSum
+    (hz : ∀ {M}, IsZero M → v M = 0) (hb : TStructure.t.bounded K) :
+    Function.HasFiniteSupport
+      (fun i : ℤ ↦ (i.negOnePow : ℤ) • v ((homologyFunctor C i).obj K)) := by
+  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := hb
+  have : K.IsGE a := ha
+  have : K.IsLE b := hb
+  refine (Finset.Icc a b).finite_toSet.subset fun i hi ↦ ?_
+  by_contra hn
+  exact hi ((congrArg ((i.negOnePow : ℤ) • ·)
+    (hz (isZero_homologyFunctor_obj_of_notMem_Icc K a b hn))).trans (smul_zero _))
+
 include hz in
 /-- A finite computation using cohomological bounds. -/
 theorem homologyEulerSum_eq_sum (K : DerivedCategory C) (a b : ℤ) [K.IsGE a] [K.IsLE b] :

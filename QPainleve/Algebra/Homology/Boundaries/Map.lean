@@ -33,7 +33,7 @@ def mapBoundariesIso :
       (PreservesKernel.iso F (K.homologyπ i)).symm
 
 /-- Compatibility with the inclusion into the cycles. -/
-@[reassoc, simp]
+@[reassoc (attr := simp)]
 lemma mapBoundariesIso_hom_map_ι :
     (F.mapBoundariesIso K i).hom ≫ F.map (kernel.ι (K.homologyπ i)) =
       kernel.ι (((F.mapHomologicalComplex c).obj K).homologyπ i) ≫
@@ -42,14 +42,14 @@ lemma mapBoundariesIso_hom_map_ι :
   simp [mapBoundariesIso]
 
 /-- The inverse comparison also respects the inclusion into cycles. -/
-@[reassoc, simp]
+@[reassoc (attr := simp)]
 lemma mapBoundariesIso_inv_ι :
     (F.mapBoundariesIso K i).inv ≫ kernel.ι (((F.mapHomologicalComplex c).obj K).homologyπ i) =
       F.map (kernel.ι (K.homologyπ i)) ≫ ((K.sc i).mapCyclesIso F).inv := by
   rw [Iso.inv_comp_eq, F.mapBoundariesIso_hom_map_ι_assoc, Iso.hom_inv_id, Category.comp_id]
 
 /-- Compatibility of the inverse with the differential onto boundaries. -/
-@[reassoc, simp]
+@[reassoc (attr := simp)]
 lemma map_toBoundaries_mapBoundariesIso_inv (j : ι) :
     F.map (K.toBoundaries j i) ≫ (F.mapBoundariesIso K i).inv =
       ((F.mapHomologicalComplex c).obj K).toBoundaries j i := by
@@ -62,7 +62,7 @@ lemma map_toBoundaries_mapBoundariesIso_inv (j : ι) :
   rfl
 
 /-- The factorization of the differential through boundaries is preserved. -/
-@[reassoc, simp]
+@[reassoc (attr := simp)]
 lemma toBoundaries_mapBoundariesIso_hom (j : ι) :
     ((F.mapHomologicalComplex c).obj K).toBoundaries j i ≫
       (F.mapBoundariesIso K i).hom = F.map (K.toBoundaries j i) := by

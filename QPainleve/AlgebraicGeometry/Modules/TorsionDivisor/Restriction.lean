@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Restriction.LinearStalk
+public import QPainleve.AlgebraicGeometry.Modules.Restriction.Length
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.OpenImmersion
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Additive
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Class
@@ -32,11 +32,10 @@ variable [IsNoetherian X] [IsNoetherian U]
 
 /-- The torsion cycle restricts with its generic lengths, including multiplicities. -/
 @[simp]
-theorem torsionDivisor_pullback (hM : genericPoint X ∉ M.stalkSupport) :
-    ((pullback j).obj M).torsionDivisor
-      (mt (genericPoint_mem_stalkSupport_pullback_iff j M).mp hM) =
+theorem torsionDivisor_pullback (hM : genericPoint U ∉ ((pullback j).obj M).stalkSupport) :
+    ((pullback j).obj M).torsionDivisor hM =
       WeilDivisor.pullback (CodimensionOnePoint.mapOfIsOpenImmersion_injective j)
-        (M.torsionDivisor hM) := by
+        (M.torsionDivisor (mt (genericPoint_mem_stalkSupport_pullback_iff j M).mpr hM)) := by
   apply WeilDivisor.ext
   intro p
   rw [WeilDivisor.coeff_pullback, coeff_torsionDivisor, coeff_torsionDivisor,
