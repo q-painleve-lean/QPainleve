@@ -118,13 +118,10 @@ theorem hasCohomologyInDegreeZero_of_projectiveLine_of_le
       intersectionNumber_comp_of_isIso e.hom HomIsOver.comp_over]
     exact projectiveLine.twistingSheafCohomologyRankFormula_zero _
   · apply (t (n + 1)).toEquiv.subsingleton_congr.mpr
-    rw [← Module.finrank_zero_iff (R := k), projectiveLine.finrank_cohomology_twistingSheaf,
-      intersectionNumber_comp_of_isIso e.hom HomIsOver.comp_over]
-    cases n with
-    | zero =>
-      rw [projectiveLine.twistingSheafCohomologyRankFormula_one]
-      omega
-    | succ => exact projectiveLine.twistingSheafCohomologyRankFormula_succ_succ _ _
+    apply (Pi.basisFun k (Fin 2)).subsingleton_cohomology_twistingSheaf_of_neg_card_lt _
+      (Nat.succ_pos n)
+    rw [intersectionNumber_comp_of_isIso e.hom HomIsOver.comp_over, Fintype.card_fin]
+    omega
 
 /-- This includes the acyclic degree `-1` case, as well as all nonnegative degrees. -/
 theorem hasCohomologyInDegreeZero_of_projectiveLine

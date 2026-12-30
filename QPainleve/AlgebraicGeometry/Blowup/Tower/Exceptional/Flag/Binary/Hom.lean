@@ -100,16 +100,14 @@ theorem hasHomInDegreeZero_of_binary {J : Y.IdealSheafData}
     · simp [b, h, hpos l hl h]
     · simpa [b, h] using ha l hl
   have hc := h.hasCohomologyInDegreeZero_of_binary k ht i he b hb (B.tensorProduct L) (by
-    unfold b
-    rw [mk_tensorProduct, hL, map_sub, toMul_sub, picardHom_apply_single, toMul_ofMul,
-      ← hj, div_inv_eq_mul, mul_comm])
+    rw [mk_tensorProduct, mul_comm, ← mk_tensorProduct]
+    exact mk_tensorProduct_total hL hJ hj)
   have hd : b.2 (σ i) = 0 ↔ σ i = j := by
     by_cases he : σ i = j
     · subst j
       simp [b, hi]
     · simp [b, hi, he]
   rw [if_congr hd rfl rfl] at hc
-  exact hc.of_equiv fun n ↦ ⟨cohomologyBaseLinearEquivOfIso k
-    ((α_ _ _ _).symm ≪≫ ((B.tensorProductObjIso L).symm ▷ᵢ _)) n⟩
+  exact hc.of_iso ((α_ _ _ _).symm ≪≫ ((B.tensorProductObjIso L).symm ▷ᵢ _))
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag

@@ -33,6 +33,18 @@ structure IsExceptionalFlag : Prop where
   /-- Each representative has the prescribed total class. -/
   class_eq : ∀ l, (mk (cartier l).toInvertibleSheaf)⁻¹ = T.exceptionalClass (σ l)
 
+/-- Tensoring by an ideal representing a total exceptional divisor subtracts one
+from the corresponding Picard coordinate. -/
+theorem mk_tensorProduct_total {T : BlowupTower X n Y} {L : InvertibleSheaf Y}
+    {a : Additive (LineBundleClass X) × (Fin n → ℤ)}
+    (ha : LineBundleClass.mk L = (T.picardHom a).toMul)
+    {J : Y.IdealSheafData} (hJ : J.IsEffectiveCartier) {j : Fin n}
+    (hj : (LineBundleClass.mk hJ.toInvertibleSheaf)⁻¹ = T.exceptionalClass j) :
+    LineBundleClass.mk (L.tensorProduct hJ.toInvertibleSheaf) =
+      (T.picardHom (a - (0, Pi.single j (1 : ℤ)))).toMul := by
+  rw [mk_tensorProduct, ha, map_sub, toMul_sub, picardHom_apply_single, toMul_ofMul,
+    ← hj, div_inv_eq_mul]
+
 namespace IsExceptionalFlag
 
 variable {T σ E} (h : T.IsExceptionalFlag σ E)
@@ -55,6 +67,21 @@ theorem class_residual_last :
       T.exceptionalClass (σ (Fin.last m)) := by
   rw [mk_toInvertibleSheaf_congr _ (h.cartier _) (residualFactors_last E)]
   exact h.class_eq _
+
+local notation "P" => Additive (LineBundleClass X) × (Fin n → ℤ)
+local notation "C " l:arg => ((0, Pi.single (σ l) (1 : ℤ)) : P)
+
+variable {L : InvertibleSheaf Y} {a : Additive (LineBundleClass X) × (Fin n → ℤ)}
+
+/-- Subtracting one residual divisor moves a unit to the next coordinate. -/
+theorem mk_tensorProduct_residual (ha : LineBundleClass.mk L = (T.picardHom a).toMul)
+    (j : Fin m) :
+    LineBundleClass.mk (L.tensorProduct
+      (isEffectiveCartier_residualFactors h.cartier h.mono j.castSucc).toInvertibleSheaf) =
+      (T.picardHom (a - (C j.castSucc - C j.succ))).toMul := by
+  rw [mk_tensorProduct, ha, map_sub, map_sub T.picardHom, toMul_sub, toMul_sub,
+    picardHom_apply_single, picardHom_apply_single, toMul_ofMul, toMul_ofMul,
+    ← h.class_residual_castSucc, div_inv_eq_mul]
 
 end IsExceptionalFlag
 

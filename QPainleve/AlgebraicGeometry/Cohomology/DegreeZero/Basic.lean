@@ -43,6 +43,11 @@ theorem of_equiv (h : HasCohomologyInDegreeZero k N d)
   refine ⟨Module.Finite.equiv e₀.symm, e₀.finrank_eq.trans h.finrank, fun n ↦ ?_⟩
   exact (e (n + 1)).some.toEquiv.subsingleton_congr.mpr (h.vanishing n)
 
+/-- Transport concentration and the rank of sections along a sheaf isomorphism. -/
+theorem of_iso (h : HasCohomologyInDegreeZero k N d) (e : M ≅ N) :
+    HasCohomologyInDegreeZero k M d :=
+  h.of_equiv fun q ↦ ⟨cohomologyBaseLinearEquivOfIso k e q⟩
+
 end HasCohomologyInDegreeZero
 
 end

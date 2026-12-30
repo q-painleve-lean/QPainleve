@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Picard
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Euler
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.SumCohomology
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
@@ -92,7 +92,7 @@ theorem hasCohomologyInDegreeZero_of_binary (i : Fin (m + 1))
         · simp [he, hdesc.2]
         · simpa [he] using has l hl
       rw [mul_comm]
-      refine .mul_of_acyclic_quotient
+      refine .mul_of_subsingleton_cohomology_quotient
         (.of_tensorProduct_ideal
           (isEffectiveCartier_residualFactors h.cartier h.mono j.castSucc) ?_) ?_
       · simpa [hb _ le_rfl, hdesc.1, hdesc.2] using
@@ -102,10 +102,10 @@ theorem hasCohomologyInDegreeZero_of_binary (i : Fin (m + 1))
         rw [hL, H, hdesc.1, hdesc.2]
         simp
     · have htail := ih hes a has L hL hrs
-      have hk := h.mk_tensorProduct_total hL j.succ
+      have hk := mk_tensorProduct_total hL (h.cartier j.succ) (h.class_eq j.succ)
       by_cases he : a.2 (σ j.castSucc) = a.2 (σ j.succ)
       · rw [he]
-        refine .mul_of_acyclic_kernel ?_ htail
+        refine .mul_of_subsingleton_cohomology_kernel ?_ htail
         apply (HasCohomologyInDegreeZero.zero_iff (k := k)).mp
         refine .of_tensorProduct_ideal (h.cartier j.succ) ?_
         apply hasCohomologyInDegreeZero_of_projectiveLine _ e
@@ -114,7 +114,8 @@ theorem hasCohomologyInDegreeZero_of_binary (i : Fin (m + 1))
       · have h₀ := ha _ le_rfl
         have h₁ := ha _ hle
         have hlt : a.2 (σ j.castSucc) = 0 ∧ a.2 (σ j.succ) = 1 := by omega
-        refine .mul_of_acyclic_quotient (.of_tensorProduct_ideal (h.cartier j.succ) ?_)
+        refine .mul_of_subsingleton_cohomology_quotient
+          (.of_tensorProduct_ideal (h.cartier j.succ) ?_)
           ((HasCohomologyInDegreeZero.zero_iff (k := k)).mp (by simpa [hlt.2] using htail))
         apply hasCohomologyInDegreeZero_of_projectiveLine _ e
         rw [hk, H]

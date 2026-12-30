@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero
+public import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero.ShortExact
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
 public import TauCeti.AlgebraicGeometry.LineBundle.TensorProduct
 public import TauCeti.AlgebraicGeometry.IdealSheaf.MulSequence
@@ -33,14 +33,12 @@ theorem of_tensorProduct_ideal (hJ : J.IsEffectiveCartier)
     {L : InvertibleSheaf X} {M : X.Modules}
     (hi : HasCohomologyInDegreeZero k
       ((L.tensorProduct hJ.toInvertibleSheaf).obj ⊗ M) d) :
-    HasCohomologyInDegreeZero k (L.obj ⊗ (J.sheaf ⊗ M)) d :=
-  hi.of_equiv fun n ↦ ⟨cohomologyBaseLinearEquivOfIso k
-    ((α_ L.obj J.sheaf M).symm ≪≫
-      whiskerRightIso (whiskerLeftIso L.obj (eqToIso hJ.toInvertibleSheaf_obj.symm) ≪≫
-        (L.tensorProductObjIso hJ.toInvertibleSheaf).symm) _) n⟩
+    HasCohomologyInDegreeZero k (L.obj ⊗ (J.sheaf ⊗ M)) d := by
+  rw [← hJ.toInvertibleSheaf_obj]
+  exact hi.of_iso ((α_ _ _ _).symm ≪≫ ((L.tensorProductObjIso _).symm ▷ᵢ M))
 
 /-- The quotient computes the sections if the kernel has no cohomology. -/
-theorem mul_of_acyclic_kernel
+theorem mul_of_subsingleton_cohomology_kernel
     (hi : ∀ n : ℕ, Subsingleton (Cohomology (F ⊗ (J.sheaf ⊗ I.pushforwardSubscheme)) n))
     (hj : HasCohomologyInDegreeZero k (F ⊗ J.pushforwardSubscheme) d) :
     HasCohomologyInDegreeZero k (F ⊗ (I * J).pushforwardSubscheme) d :=
@@ -48,7 +46,7 @@ theorem mul_of_acyclic_kernel
     hi hj
 
 /-- The kernel computes the sections if the quotient has no cohomology. -/
-theorem mul_of_acyclic_quotient
+theorem mul_of_subsingleton_cohomology_quotient
     (hi : HasCohomologyInDegreeZero k (F ⊗ (J.sheaf ⊗ I.pushforwardSubscheme)) d)
     (hj : ∀ n : ℕ, Subsingleton (Cohomology (F ⊗ J.pushforwardSubscheme) n)) :
     HasCohomologyInDegreeZero k (F ⊗ (I * J).pushforwardSubscheme) d :=
