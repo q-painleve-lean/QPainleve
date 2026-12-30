@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.Filtration.Dual
+public import QPainleve.CategoryTheory.Triangulated.Filtration.Dual.Basic
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Coefficients.Envelope
 
 /-! # Computing a coevaluation coefficient on a distinguished factor -/

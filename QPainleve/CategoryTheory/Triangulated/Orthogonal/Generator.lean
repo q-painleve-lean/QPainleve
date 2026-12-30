@@ -78,6 +78,17 @@ theorem ObjectProperty.triangEnvelope_le_leftOrthogonal_of_subsingleton {E F : C
   rw [triangEnvelope_le_iff, singleton_le_iff]
   exact leftOrthogonal_of_subsingleton hv
 
+/-- Orthogonality to the thick envelope of a family can be checked one generator at a time. -/
+theorem ObjectProperty.leftOrthogonal_triangEnvelope_ofObj_iff {ι : Type*} (D : ι → C) (A : C) :
+    (ofObj D).triangEnvelope.leftOrthogonal A ↔
+      ∀ i, (singleton (D i)).triangEnvelope.leftOrthogonal A := by
+  simp only [leftOrthogonal_triangEnvelope]
+  constructor
+  · rintro h i Y f ⟨_, n, e, ⟨⟩⟩
+    exact h f ⟨D i, n, e, ofObj_apply _ i⟩
+  · rintro h Y f ⟨_, n, e, ⟨i⟩⟩
+    exact h i f ⟨D i, n, e, by simp⟩
+
 /-- Test the coevaluation map of a distinguished triangle just on the shifts of E. -/
 theorem ObjectProperty.leftOrthogonal_obj₁_iff_bijective_precomp {T : Triangle C}
     (hT : T ∈ distTriang _) (E : C) :

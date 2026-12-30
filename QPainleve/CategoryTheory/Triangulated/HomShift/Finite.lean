@@ -39,6 +39,33 @@ theorem finiteHomShifts_of_subsingleton (R : Type*) [Semiring R] [Linear R C] {X
   exact (finiteHomShifts_iff _ _ _).mpr ⟨Set.finite_empty.subset fun d hd ↦
     (not_nontrivial_iff_subsingleton.mpr (h d) hd).elim, fun d ↦ by have := h d; infer_instance⟩
 
+section
+
+variable {R : Type*} [Semiring R] [Linear R C]
+
+/-- Concentration in one degree reduces graded finiteness to that single module. -/
+theorem finiteHomShifts_of_subsingleton_of_ne {X Y : C} {j : ℤ}
+    (ht : ∀ d : ℤ, d ≠ j → Subsingleton (X ⟶ Y⟦d⟧))
+    (hf : Module.Finite R (X ⟶ Y⟦j⟧)) : finiteHomShifts R Y X := by
+  rw [finiteHomShifts_iff]
+  refine ⟨(Set.finite_singleton j).subset fun d hd ↦ ?_, fun d ↦ ?_⟩
+  · by_contra h
+    exact not_nontrivial_iff_subsingleton.mpr (ht d h) hd
+  · by_cases h : d = j
+    · exact h.symm ▸ hf
+    · have := ht d h
+      infer_instance
+
+/-- When all nonzero degrees vanish, finite generation in degree zero
+suffices. In particular one may take `X = Y` with finite endomorphism module. -/
+theorem finiteHomShifts_of_subsingleton_of_ne_zero {X Y : C}
+    (ht : ∀ d : ℤ, d ≠ 0 → Subsingleton (X ⟶ Y⟦d⟧))
+    (hf : Module.Finite R (X ⟶ Y)) : finiteHomShifts R Y X := by
+  exact finiteHomShifts_of_subsingleton_of_ne ht ((Module.Finite.equiv_iff
+    (Linear.homCongr R (Iso.refl X) ((shiftFunctorZero C ℤ).app Y))).mpr hf)
+
+end
+
 instance : (finiteHomShifts R E).IsStableUnderRetracts where
   of_retract {A B} r h := by
     have hs (d : ℤ) : Function.Surjective (Linear.leftComp R (E⟦d⟧) r.i) :=

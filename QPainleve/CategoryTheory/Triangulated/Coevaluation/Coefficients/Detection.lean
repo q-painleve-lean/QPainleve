@@ -30,6 +30,25 @@ variable (k : Type u) [CommRing k] {C : Type*} [Category.{v} C] [Preadditive C] 
 
 local notation "V" => coevaluationCoefficients k E d
 
+private theorem isIso_homology_coevaluationCoefficients_map_iff_bijective_dualMap
+    {X Y : C} (f : X ⟶ Y) (i : ℤ) :
+    IsIso ((homologyFunctor _ i).map ((V).map f)) ↔
+      Function.Bijective (Linear.leftComp k (E⟦d - i⟧) f).dualMap := by
+  rw [← isIso_comp_right_iff _ (coevaluationCoefficientsHomologyIso k E d Y i).hom,
+    coevaluationCoefficientsHomologyIso_hom_naturality, isIso_comp_left_iff,
+    ConcreteCategory.isIso_iff_bijective]
+  rfl
+
+/-- A bijection on maps into all shifts induces an isomorphism of coefficients
+over any commutative ring. The converse over a field uses faithfulness of duality. -/
+theorem isIso_coevaluationCoefficients_map_of_bijective_precomp {X Y : C} (f : X ⟶ Y)
+    (h : ∀ n : ℤ, Function.Bijective (fun b : Y ⟶ E⟦n⟧ ↦ f ≫ b)) :
+    IsIso ((V).map f) := by
+  rw [DerivedCategory.isIso_iff]
+  intro i
+  rw [isIso_homology_coevaluationCoefficients_map_iff_bijective_dualMap]
+  exact (LinearEquiv.ofBijective (Linear.leftComp k (E⟦d - i⟧) f) (h _)).dualMap.bijective
+
 variable (X : C)
 
 theorem isZero_homology_coevaluationCoefficients_iff (i : ℤ)
@@ -74,9 +93,7 @@ variable {X Y : C} (f : X ⟶ Y)
 theorem isIso_homology_coevaluationCoefficients_map_iff (i : ℤ) :
     IsIso ((homologyFunctor _ i).map ((V).map f)) ↔
       Function.Bijective (fun b : Y ⟶ E⟦d - i⟧ ↦ f ≫ b) := by
-  rw [← isIso_comp_right_iff _ (coevaluationCoefficientsHomologyIso k E d Y i).hom,
-    coevaluationCoefficientsHomologyIso_hom_naturality, isIso_comp_left_iff,
-    ConcreteCategory.isIso_iff_bijective]
+  rw [isIso_homology_coevaluationCoefficients_map_iff_bijective_dualMap]
   exact LinearMap.dualMap_bijective_iff
 
 /-- A morphism gives an isomorphism of coefficient complexes exactly when
