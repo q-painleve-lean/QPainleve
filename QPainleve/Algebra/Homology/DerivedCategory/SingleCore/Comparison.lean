@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Homology.DerivedCategory.Single.Comparison
 public import QPainleve.Algebra.Homology.DerivedCategory.SingleCore.Basic
 
 /-! # Comparisons on complexes concentrated in one degree -/
@@ -27,29 +28,28 @@ it identifies the two functors on the entire single-degree groupoid. -/
 def singleCoreComparisonIso :
     (P.singleCore n).ι ⋙ Core.inclusion _ ⋙ F ≅
       (P.singleCore n).ι ⋙ Core.inclusion _ ⋙ homologyFunctor C n ⋙ G :=
-  NatIso.ofComponents (fun K ↦
-    have : IsIso (α.app ((homologyFunctor C n).obj K.obj.of)) :=
-      hα _ ((P.singleCore_iff n K.obj).mp K.property).2
-    F.mapIso (isoSingleFunctorHomology K.obj.of n) ≪≫
-      asIso (α.app ((homologyFunctor C n).obj K.obj.of))) (by
-    intro K L a
-    simp only [Functor.comp_map, Iso.trans_hom, Functor.mapIso_hom, asIso_hom,
-      Core.inclusion_map, ι_map]
-    rw [← F.map_comp_assoc,
-      isoSingleFunctorHomology_hom_naturality (q := n) a.hom.iso.hom,
-      F.map_comp, Category.assoc, Category.assoc]
-    exact congrArg (_ ≫ ·) (α.naturality ((homologyFunctor C n).map a.hom.iso.hom)))
+  have (K : (P.singleCore n).FullSubcategory) :
+      IsIso (α.app ((homologyFunctor C n).obj K.obj.of)) :=
+    hα _ ((P.singleCore_iff n K.obj).mp K.property).2
+  NatIso.ofComponents (fun K ↦ singleFunctorComparisonIso α K.obj.of)
+    fun {_ _} a ↦ singleFunctorComparisonIso_hom_naturality α a.hom.iso.hom
 
 @[simp] theorem singleCoreComparisonIso_hom_app (K : (P.singleCore n).FullSubcategory) :
     (P.singleCoreComparisonIso n α hα).hom.app K =
       F.map (isoSingleFunctorHomology K.obj.of n).hom ≫
-        α.app ((homologyFunctor C n).obj K.obj.of) := by rfl
+        α.app ((homologyFunctor C n).obj K.obj.of) := by
+  have : IsIso (α.app ((homologyFunctor C n).obj K.obj.of)) :=
+    hα _ ((P.singleCore_iff n K.obj).mp K.property).2
+  exact singleFunctorComparisonIso_hom α K.obj.of
 
 @[simp] theorem singleCoreComparisonIso_inv_app (K : (P.singleCore n).FullSubcategory) :
     (P.singleCoreComparisonIso n α hα).inv.app K =
       have : IsIso (α.app ((homologyFunctor C n).obj K.obj.of)) :=
         hα _ ((P.singleCore_iff n K.obj).mp K.property).2
       inv (α.app ((homologyFunctor C n).obj K.obj.of)) ≫
-        F.map (isoSingleFunctorHomology K.obj.of n).inv := by rfl
+        F.map (isoSingleFunctorHomology K.obj.of n).inv := by
+  have : IsIso (α.app ((homologyFunctor C n).obj K.obj.of)) :=
+    hα _ ((P.singleCore_iff n K.obj).mp K.property).2
+  exact singleFunctorComparisonIso_inv α K.obj.of
 
 end CategoryTheory.ObjectProperty
