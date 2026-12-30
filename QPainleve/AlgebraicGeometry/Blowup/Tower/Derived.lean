@@ -5,42 +5,23 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Blowup.Tower.RegularPoint
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Cohomology
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Decomposition
-import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Affine
 import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.DirectImage
-import QPainleve.AlgebraicGeometry.Modules.Pushforward.Higher.Composition
 
 /-! # Decomposition along the projection of a regular point tower -/
 
 public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
-open CategoryTheory.Pretriangulated CategoryTheory.MonoidalCategory DerivedCategory
+open DerivedCategory
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
 open TauCeti.AlgebraicGeometry.Coherent
 
 universe u v
 
 namespace TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower
-open AlgebraicGeometry.Scheme.IdealSheafData
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
-
-/-- All positive higher direct images of the structure sheaf vanish along a tower
-of blowups of regular closed points of local dimension two. -/
-theorem isZero_higherDirectImage_toBase [IsLocallyNoetherian X]
-    (hT : IsRegularPointTower X T) (q : ℕ) :
-    IsZero ((T.toBase.higherDirectImage (q + 1)).obj (𝟙_ Y.Modules)) := by
-  induction hT with
-  | nil =>
-    rw [toBase_nil]
-    exact Scheme.Hom.isZero_higherDirectImage_succ_of_isAffineHom (𝟙 X) _ q
-  | @snoc n Y T _ p hp _ hdim ih =>
-    have := T.isLocallyNoetherian
-    rw [toBase_snoc, Scheme.Hom.isZero_higherDirectImage_comp_unit_iff _
-      T.toBase (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim)
-      (isZero_higherDirectImage_blowupToBase_vanishingIdeal_closure_singleton hp hdim)]
-    exact ih
 
 variable [IsLocallyNoetherian X] [HasDerivedCategory.{u} X.Modules]
     [HasDerivedCategory.{v} Y.Modules] (hT : IsRegularPointTower X T)

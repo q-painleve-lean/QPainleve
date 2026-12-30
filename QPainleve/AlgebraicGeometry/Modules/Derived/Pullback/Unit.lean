@@ -43,7 +43,8 @@ theorem derivedPullbackAdj_unit_app_single_comp (n : ℤ) (M : Y.Modules) :
     (((P).mapCochainComplexSingleFunctor n).hom.app M)
   simp only [Functor.comp_map] at h'
   erw [← reassoc_of% h']
-  rw [← Q.map_comp_assoc, (a).mapHomologicalComplex_unit_app_single, Q.map_comp_assoc]
+  erw [← Q.map_comp_assoc, (a).mapHomologicalComplex_unit_app_single (.up ℤ) n M,
+    Q.map_comp_assoc]
   exact (singleFunctorIsoCompQ _ n).hom.naturality_assoc ((a).unit.app M) _ |>.symm
 
 open CategoryTheory.Limits CategoryTheory.MonoidalCategory CategoryTheory.ObjectProperty

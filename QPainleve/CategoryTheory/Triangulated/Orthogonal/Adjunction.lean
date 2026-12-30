@@ -29,17 +29,17 @@ The map is invertible exactly when its target is left orthogonal to the kernel.
 It suffices to test objects in a class containing the endpoints and closed under cones. -/
 theorem isIso_iff_leftOrthogonal_of_isIso_map {X : C} {Y : D} (f : L.obj X ⟶ Y)
     (h : IsIso (R.map f)) {Q : ObjectProperty D}
-    [Q.IsClosedUnderIsomorphisms] [Q.IsTriangulatedClosed₃]
+    [Q.IsTriangulatedClosed₃]
     (hX : Q (L.obj X)) (hY : Q Y) :
     IsIso f ↔ (Q ⊓ R.kernel).leftOrthogonal Y := by
   constructor
   · intro hf Z g hZ
     exact (a.rightOrthogonal_essImage_iff Z).mpr hZ.2 g ⟨X, ⟨asIso f⟩⟩
   · intro ho
-    obtain ⟨Z, g, δ, hT⟩ := distinguished_cocone_triangle f
+    obtain ⟨Z, hZ, g, δ, hT⟩ := Q.distinguished_cocone_triangle f hX hY
     have hz := a.isZero_obj_obj₃_of_isIso_map hT h
     obtain ⟨s, hs : 𝟙 Y = s ≫ f⟩ := Triangle.coyoneda_exact₂ _ hT (𝟙 Y) (by
-      simpa using ho g ⟨Q.ext_of_isTriangulatedClosed₃ _ hT hX hY, hz⟩)
+      simpa using ho g ⟨hZ, hz⟩)
     have hi := (a.comp_map_bijective_iff f X).mp
       (ObjectProperty.isColocal_of_isIso ⊤ (R.map f) X trivial)
     refine ⟨s, hi.1 ?_, hs.symm⟩
@@ -50,7 +50,7 @@ theorem isIso_iff_leftOrthogonal_of_isIso_map {X : C} {Y : D} (f : L.obj X ⟶ Y
 recovering the object by the counit is a map to an object of the kernel. -/
 theorem isIso_counit_app_iff_leftOrthogonal {Y : D}
     (h : IsIso (a.unit.app (R.obj Y))) {Q : ObjectProperty D}
-    [Q.IsClosedUnderIsomorphisms] [Q.IsTriangulatedClosed₃]
+    [Q.IsTriangulatedClosed₃]
     (hX : Q (L.obj (R.obj Y))) (hY : Q Y) :
     IsIso (a.counit.app Y) ↔ (Q ⊓ R.kernel).leftOrthogonal Y :=
   a.isIso_iff_leftOrthogonal_of_isIso_map _
