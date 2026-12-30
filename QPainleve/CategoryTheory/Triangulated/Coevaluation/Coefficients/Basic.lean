@@ -25,7 +25,7 @@ variable (R : Type u) [CommRing R] {C : Type*} [Category.{v} C] [Preadditive C] 
 
 /-- The graded dual of maps to shifts of E, with the surface convention when d = 2.
 In degree i the input is a map to E[d-i]. -/
-private def dualShiftGrading : C ⥤ GradedObject ℤ (ModuleCat.{max u v} R) where
+def dualShiftGrading : C ⥤ GradedObject ℤ (ModuleCat.{max u v} R) where
   obj X i := ModuleCat.of R (Module.Dual R (X ⟶ E⟦d - i⟧))
   map f i := ModuleCat.ofHom (Linear.leftComp R (E⟦d - i⟧) f).dualMap
   map_id X := by
@@ -43,12 +43,26 @@ private def dualShiftGrading : C ⥤ GradedObject ℤ (ModuleCat.{max u v} R) wh
     change a ((f ≫ g) ≫ b) = a (f ≫ g ≫ b)
     rw [Category.assoc]
 
+@[simp] lemma dualShiftGrading_obj (X : C) (i : ℤ) :
+    (dualShiftGrading R E d).obj X i = ModuleCat.of R (Module.Dual R (X ⟶ E⟦d - i⟧)) := by rfl
+
+@[simp] lemma dualShiftGrading_map {X Y : C} (f : X ⟶ Y) (i : ℤ) :
+    (dualShiftGrading R E d).map f i =
+      eqToHom (dualShiftGrading_obj R E d X i) ≫
+        ModuleCat.ofHom (Linear.leftComp R (E⟦d - i⟧) f).dualMap ≫
+        eqToHom (dualShiftGrading_obj R E d Y i).symm := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
+
 variable [HasDerivedCategory.{w} (ModuleCat.{max u v} R)]
 
 /-- The coefficient complex is defined directly on objects and morphisms, independently
 of any coevaluation triangle. This is the zero-differential realization of the graded dual. -/
 def coevaluationCoefficients : C ⥤ DerivedCategory (ModuleCat.{max u v} R) :=
   dualShiftGrading R E d ⋙ ofGradedObject _
+
+lemma coevaluationCoefficients_def :
+    coevaluationCoefficients R E d = dualShiftGrading R E d ⋙ ofGradedObject _ := by rfl
 
 /-- Identify the cohomology in each degree with the specified dual module. -/
 def coevaluationCoefficientsHomologyIso (X : C) (i : ℤ) :

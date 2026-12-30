@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.Graded.Realization
-public import QPainleve.Algebra.Homology.DerivedCategory.Graded.Projective
+public import QPainleve.Algebra.Homology.DerivedCategory.KProjective
 import TauCeti.Algebra.Homology.Split
 
 /-! # Equivalence with graded objects when all objects are projective -/

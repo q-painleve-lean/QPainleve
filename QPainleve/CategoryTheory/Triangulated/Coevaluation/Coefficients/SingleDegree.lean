@@ -45,18 +45,4 @@ theorem singleDegreeProperty_coevaluationCoefficients_iff (i : ℤ) (r : ℕ) :
     (p := fun n ↦ n ≠ d - i → Subsingleton (X ⟶ E⟦n⟧))]
   exact forall_congr' fun n ↦ imp_congr_left (by simp)
 
-/-- A one-dimensional top Ext group with all other degrees zero contributes
-one to the Euler characteristic after the compensating shift. -/
-theorem homologyEulerChar_coevaluationCoefficients_eq_one
-    (hz : ∀ n : ℤ, n ≠ d → Subsingleton (X ⟶ E⟦n⟧))
-    (hr : Module.finrank k (X ⟶ E⟦d⟧) = 1) :
-    homologyEulerChar ((V).obj X) = 1 := by
-  rw [homologyEulerChar_coevaluationCoefficients]
-  have h (n : ℤ) (hn : n ≠ d) :
-      (n.negOnePow : ℤ) * Module.finrank k (X ⟶ E⟦n⟧) = 0 := by
-    have := hz n hn
-    simp [Module.finrank_zero_of_subsingleton]
-  rw [finsum_eq_single _ d h, hr]
-  simp [← Units.val_mul, Int.units_mul_self]
-
 end CategoryTheory

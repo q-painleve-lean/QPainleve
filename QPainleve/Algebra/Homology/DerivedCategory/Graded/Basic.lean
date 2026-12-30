@@ -23,6 +23,10 @@ variable (C : Type u) [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
 abbrev gradedHomologyFunctor : DerivedCategory C ⥤ GradedObject ℤ C :=
   Functor.pi' (C := fun _ ↦ C) (homologyFunctor C)
 
+instance : (gradedHomologyFunctor C).ReflectsIsomorphisms where
+  reflects f _ := (DerivedCategory.isIso_iff C f).mpr fun i ↦
+    GradedObject.isIso_apply_of_isIso ((gradedHomologyFunctor C).map f) i
+
 /-- Computing graded cohomology on complexes agrees with computing it in the localization. -/
 def gradedHomologyFunctorFactors :
     Q ⋙ gradedHomologyFunctor C ≅ HomologicalComplex.gradedHomologyFunctor C (.up ℤ) :=

@@ -17,13 +17,13 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 open DerivedCategory
 
-universe u w
+universe u v w
 
 namespace CategoryTheory.ObjectProperty
 
-variable {R : Type u} [CommRing R] {C : Type*} [Category.{u} C] [Preadditive C] [Linear R C]
+variable {R : Type u} [CommRing R] {C : Type*} [Category.{max u v} C] [Preadditive C] [Linear R C]
     [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
+    [HasDerivedCategory.{w} (ModuleCat.{max u v} R)]
     {E : C} {J : Type*} [Category* J] {T : J ⥤ Triangle C} {X : J ⥤ C}
     (ho : ∀ n : ℤ, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧))
     (hEnd : Function.Bijective (algebraMap R (End E)))
@@ -34,7 +34,7 @@ variable {R : Type u} [CommRing R] {C : Type*} [Category.{u} C] [Preadditive C] 
 
 local notation "V" => coevaluationCoefficients R E d
 
-variable {Y : J ⥤ DerivedCategory (ModuleCat.{u} R)}
+variable {Y : J ⥤ DerivedCategory (ModuleCat.{max u v} R)}
     (a : ∀ i : ℤ, Y ⋙ homologyFunctor _ i ≅
       T ⋙ Triangle.π₃ ⋙ shiftFunctor C (-(d - i)) ⋙ (linearCoyoneda R C).obj (.op E))
 
@@ -43,7 +43,7 @@ transition maps. No uniform bound or choice of bases enters the isomorphism. -/
 def diagramCoefficientIso : Y ≅ X ⋙ (V) :=
   isoOfHomologyFunctorIso (fun i ↦ a i ≪≫ diagramCoefficientHomologyIso ho hEnd e hT d i)
 
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma diagramCoefficientIso_hom_app (j : J) (i : ℤ) :
     (homologyFunctor _ i).map ((diagramCoefficientIso ho hEnd e hT d a).hom.app j) ≫
         (coevaluationCoefficientsHomologyIso R E d (X.obj j) i).hom =
@@ -51,7 +51,7 @@ lemma diagramCoefficientIso_hom_app (j : J) (i : ℤ) :
   rw [diagramCoefficientIso, homologyFunctor_map_isoOfHomologyFunctorIso_hom_app,
     Iso.trans_hom, NatTrans.comp_app, Category.assoc, diagramCoefficientHomologyIso_hom_app]
 
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma diagramCoefficientIso_inv_app (j : J) (i : ℤ) :
     (coevaluationCoefficientsHomologyIso R E d (X.obj j) i).inv ≫
         (homologyFunctor _ i).map ((diagramCoefficientIso ho hEnd e hT d a).inv.app j) =

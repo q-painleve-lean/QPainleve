@@ -17,13 +17,13 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 open DerivedCategory
 
-universe u w
+universe u v w
 
 namespace CategoryTheory.ObjectProperty
 
-variable {R : Type u} [CommRing R] {C : Type*} [Category.{u} C] [Preadditive C] [Linear R C]
+variable {R : Type u} [CommRing R] {C : Type*} [Category.{max u v} C] [Preadditive C] [Linear R C]
     [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
-    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
+    [HasDerivedCategory.{w} (ModuleCat.{max u v} R)]
     {E : C} {J : Type*} [Category* J] {T : J ⥤ Triangle C} {X : J ⥤ C}
     (ho : ∀ n : ℤ, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧))
     (hEnd : Function.Bijective (algebraMap R (End E)))
@@ -54,14 +54,14 @@ def diagramCoefficientHomologyIso :
       ext a b
       exact diagramCoefficientDualEquiv_naturality ho hEnd e hT (d - i) f a b)
 
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma diagramCoefficientHomologyIso_hom_app (j : J) :
     (diagramCoefficientHomologyIso ho hEnd e hT d i).hom.app j ≫
         (coevaluationCoefficientsHomologyIso R E d (X.obj j) i).hom =
       (diagramCoefficientDualEquiv ho hEnd e hT (d - i) j).toModuleIso.hom := by
   simp [diagramCoefficientHomologyIso]
 
-@[reassoc]
+@[reassoc (attr := simp)]
 lemma diagramCoefficientHomologyIso_inv_app (j : J) :
     (coevaluationCoefficientsHomologyIso R E d (X.obj j) i).inv ≫
         (diagramCoefficientHomologyIso ho hEnd e hT d i).inv.app j =
