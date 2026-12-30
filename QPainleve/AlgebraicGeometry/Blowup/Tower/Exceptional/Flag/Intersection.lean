@@ -41,7 +41,7 @@ theorem intersectionNumber_residual_of_lt {i j : Fin (m + 1)}
       (LineBundleClass.mk
         (isEffectiveCartier_residualFactors h.cartier h.mono j).toInvertibleSheaf)⁻¹ =
       if i.val + 1 = j.val then δ j else 0 := by
-  have H := h.intersectionNumber_residual_exceptionalClass k ht i
+  have H := h.intersectionNumber_residual_exceptionalClass_apply k ht i
   induction j using Fin.lastCases with
   | last => rw [h.class_residual_last, H _ hd, ite_eq_right hij.ne, sub_zero]
   | cast l =>
@@ -81,7 +81,7 @@ theorem sup_residual_eq_top_of_gap {i j : Fin (m + 1)}
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   have := T.toBase.isProper_over (Spec (.of k))
   have hc := h.isEffectiveCartier_comap_residual k ht he.ne
-  rw [← (hC.intersectionNumber_zero_one_of_proper k hc hi).1,
+  rw [← hC.intersectionNumber_eq_zero_iff_sup_eq_top_of_isProper k hc hi,
     h.intersectionNumber_residual_of_lt k ht hi he, ite_eq_right hij.ne]
 
 /-- Consecutive factors meet at a single reduced rational point when
@@ -96,7 +96,7 @@ theorem isIso_sup_residual_succ_iff (j : Fin m)
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   have := T.toBase.isProper_over (Spec (.of k))
   have hc := h.isEffectiveCartier_comap_residual k ht hs.ne
-  rw [← (hC.intersectionNumber_zero_one_of_proper k hc hi).2,
+  rw [← hC.intersectionNumber_eq_one_iff_isIso_sup_of_isProper k hc hi,
     h.intersectionNumber_residual_of_lt k ht hi hs,
     Fin.val_castSucc, Fin.val_succ, ite_eq_left rfl, Nat.cast_eq_one]
 
@@ -118,7 +118,7 @@ theorem isIso_sup_residual_total_iff (j : Fin m) [IsIntegral (D j.castSucc).subs
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   have := T.toBase.isProper_over (Spec (.of k))
   have hc := (h.cartier j.succ).comap_subschemeι_of_not_le hn
-  rw [← ((h.cartier j.succ).intersectionNumber_zero_one_of_proper k hc hd).2,
-    h.intersectionNumber_residual_succ k ht _ hd, Nat.cast_eq_one]
+  rw [← (h.cartier j.succ).intersectionNumber_eq_one_iff_isIso_sup_of_isProper k hc hd,
+    h.intersectionNumber_residual_total_succ k ht _ hd, Nat.cast_eq_one]
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag

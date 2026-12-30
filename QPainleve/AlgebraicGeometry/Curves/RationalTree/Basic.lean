@@ -143,6 +143,20 @@ theorem bijective_tensorRestrictionMap_iff (h : HasNonnegativeTreeDegree k L I d
   rw [Function.Bijective, and_iff_left hs, ← h.finrank_ker_tensorRestrictionMap hp,
     Submodule.finrank_eq_zero, LinearMap.ker_eq_bot]
 
+/-- When a tree meets a closed subscheme at one rational point, the kernel of
+restriction from their union to the subscheme is finite of dimension the tree degree. -/
+theorem finite_and_finrank_ker_restriction (h : HasNonnegativeTreeDegree k L I d)
+    (J : X.IdealSheafData) [IsIso ((I ⊔ J).subscheme ↘ S)] :
+    Module.Finite k (LinearMap.ker (tensorRestrictionMap k L.obj (inf_le_right : I ⊓ J ≤ J))) ∧
+    Module.finrank k (LinearMap.ker (tensorRestrictionMap k L.obj (inf_le_right : I ⊓ J ≤ J))) =
+      d := by
+  have : PreservesLimits (tensorLeft L.obj) :=
+    SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
+  obtain ⟨e⟩ := nonempty_ker_tensorRestrictionMap_inf_le_right_equiv
+    (k := k) (E := L.obj) (I := I) (J := J)
+  have := Module.finite_of_finrank_eq_succ h.finrank_cohomology_zero
+  exact ⟨Module.Finite.equiv e.symm, e.finrank_eq.trans (h.finrank_ker_tensorRestrictionMap _)⟩
+
 /-- Attaching a tree at one point gives unique extension of arbitrary sections exactly
 when the attached tree has total degree zero. No condition on the original subscheme or
 its degree is needed. -/

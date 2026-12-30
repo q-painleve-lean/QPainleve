@@ -63,7 +63,7 @@ theorem exists_iso_projectiveLine_iff_centreResidueDegree_eq_one (i : Fin (m + 1
   rw [hr, Nat.cast_one] at hχ
   have hdeg : (pullback (D i).subschemeι (T.exceptionalClass (σ i))⁻¹).eulerDegree k = 1 := by
     rw [← intersectionNumber_def, intersectionNumber_inv_of_topologicalKrullDim_le_one k hd,
-      h.intersectionNumber_residual_exceptionalClass k ht i i hd,
+      h.intersectionNumber_residual_exceptionalClass_apply k ht i i hd,
       ite_eq_right (show i.val + 1 ≠ i.val by omega), ite_eq_left rfl, hr, Nat.cast_one,
       zero_sub, neg_neg]
   obtain ⟨e, he⟩ := Scheme.exists_iso_projectiveLine_of_eulerCharBelow_eq_one_of_eulerDegree_eq_one

@@ -35,7 +35,7 @@ include h ht
 
 /-- The class pairing records both signed incidence coefficients, even when
 the residual divisor is not known to be a curve. -/
-theorem classIntersectionNumber_residual_exceptionalClass_of_stage
+theorem classIntersectionNumber_residual_exceptionalClass
     (i : Fin (m + 1)) (j : Fin n) :
     Chow.classIntersectionNumber k Y
       (LineBundleClass.mk
@@ -69,7 +69,7 @@ theorem classIntersectionNumber_residual_exceptionalClass_of_stage
 
 /-- A residual component pairs negatively with its own stage and positively
 with the next selected stage. All other stages, including skipped ones, contribute zero. -/
-theorem intersectionNumber_residual_exceptionalClass_of_stage (i : Fin (m + 1)) (j : Fin n)
+theorem intersectionNumber_residual_exceptionalClass (i : Fin (m + 1)) (j : Fin n)
     (hd : topologicalKrullDim (D i).subscheme ≤ 1) :
     intersectionNumber k (D i).subschemeι (T.exceptionalClass j) =
       (if ∃ l : Fin (m + 1), i.val + 1 = l.val ∧ σ l = j
@@ -80,23 +80,23 @@ theorem intersectionNumber_residual_exceptionalClass_of_stage (i : Fin (m + 1)) 
   rw [← Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k
     (isEffectiveCartier_residualFactors h.cartier h.mono i) hd,
     Chow.classIntersectionNumber_comm,
-    h.classIntersectionNumber_residual_exceptionalClass_of_stage k ht]
+    h.classIntersectionNumber_residual_exceptionalClass k ht]
 
 /-- At selected stages the pairing is the signed incidence matrix weighted by residue degrees. -/
-theorem intersectionNumber_residual_exceptionalClass (i j : Fin (m + 1))
+theorem intersectionNumber_residual_exceptionalClass_apply (i j : Fin (m + 1))
     (hd : topologicalKrullDim (D i).subscheme ≤ 1) :
     intersectionNumber k (D i).subschemeι (T.exceptionalClass (σ j)) =
       (if i.val + 1 = j.val then δ j else 0) - (if i = j then δ j else 0) := by
   simpa only [EmbeddingLike.apply_eq_iff_eq, exists_eq_right] using
-    h.intersectionNumber_residual_exceptionalClass_of_stage k ht i (σ j) hd
+    h.intersectionNumber_residual_exceptionalClass k ht i (σ j) hd
 
 /-- The selected total transform meets the previous residual component
 with degree equal to the residue degree of the new centre. -/
-theorem intersectionNumber_residual_succ (j : Fin m)
+theorem intersectionNumber_residual_total_succ (j : Fin m)
     (hd : topologicalKrullDim (D j.castSucc).subscheme ≤ 1) :
     intersectionNumber k (D j.castSucc).subschemeι
       (LineBundleClass.mk (h.cartier j.succ).toInvertibleSheaf)⁻¹ = δ j.succ := by
-  rw [h.class_eq, h.intersectionNumber_residual_exceptionalClass k ht _ _ hd,
+  rw [h.class_eq, h.intersectionNumber_residual_exceptionalClass_apply k ht _ _ hd,
     Fin.val_castSucc, Fin.val_succ, ite_eq_left rfl, ite_eq_right j.castSucc_lt_succ.ne, sub_zero]
 
 /-- The selected stage is the unique total exceptional class with negative pairing
@@ -107,7 +107,7 @@ theorem classIntersectionNumber_residual_exceptionalClass_neg_iff
       (LineBundleClass.mk
         (isEffectiveCartier_residualFactors h.cartier h.mono i).toInvertibleSheaf)⁻¹
       (T.exceptionalClass j) < 0 ↔ σ i = j := by
-  rw [h.classIntersectionNumber_residual_exceptionalClass_of_stage k ht]
+  rw [h.classIntersectionNumber_residual_exceptionalClass k ht]
   by_cases he : σ i = j
   · subst j
     have hn := ht.centreResidueDegree_ne_zero k (σ i)

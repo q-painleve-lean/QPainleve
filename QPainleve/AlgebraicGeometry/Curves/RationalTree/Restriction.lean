@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Residual
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.ResidualFactors
-import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
 import TauCeti.Order.Fin.Induction
 
 /-! # Restriction to tails of a chain with nonnegative degrees -/
@@ -18,8 +17,6 @@ open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry LineBundleClass
 open AlgebraicGeometry.Scheme.IdealSheafData
 
 universe u
-
-open CategoryTheory.Limits MonoidalCategory
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
@@ -45,19 +42,6 @@ private theorem surjective_of_treeDegree :
   surjective_tensorRestrictionMap_of_isGloballyGenerated_residualFactors hij hu hp
     (fun _ hl hl' ↦ (ha _ (Finset.mem_Ico.mpr ⟨hl, hl'⟩)).isGloballyGenerated)
 
-omit hp ha in
-private theorem ker_step {A B C : X.IdealSheafData} {r : ℕ}
-    (he : A = B ⊓ C) (h : HasNonnegativeTreeDegree k L B r)
-    [IsIso ((B ⊔ C).subscheme ↘ Spec (.of k))] (hle : A ≤ C) :
-    Module.Finite k (LinearMap.ker (res hle)) ∧ Module.finrank k (LinearMap.ker (res hle)) = r := by
-  subst A
-  have : PreservesLimits (tensorLeft L.obj) :=
-    SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
-  obtain ⟨e⟩ := nonempty_ker_tensorRestrictionMap_inf_le_right_equiv
-    (k := k) (E := L.obj) (I := B) (J := C)
-  have := Module.finite_of_finrank_eq_succ h.finrank_cohomology_zero
-  exact ⟨Module.Finite.equiv e.symm, e.finrank_eq.trans (h.finrank_ker_tensorRestrictionMap _)⟩
-
 /-- The restriction kernel is finite even if the retained tail has infinitely
 many sections. Its dimension is the sum of the discarded degrees. -/
 theorem finite_and_finrank_ker_tensorRestrictionMap_of_residualFactors :
@@ -78,7 +62,12 @@ theorem finite_and_finrank_ker_tensorRestrictionMap_of_residualFactors :
     have hs := surjective_of_treeDegree hle hu' hp' ha'
     have := hp l hle hlt
     have h₂ : E l.castSucc ≤ E l.succ := (hu l hle hlt).le.trans inf_le_right
-    obtain ⟨hf', hr'⟩ := ker_step (hu l hle hlt) (ha _ (Finset.mem_Ico.mpr ⟨hle, hlt⟩)) h₂
+    obtain ⟨hf', hr'⟩ : Module.Finite k (LinearMap.ker (res h₂)) ∧
+        Module.finrank k (LinearMap.ker (res h₂)) = d l.castSucc := by
+      revert h₂
+      rw [hu l hle hlt]
+      intro _
+      exact (ha _ (Finset.mem_Ico.mpr ⟨hle, hlt⟩)).finite_and_finrank_ker_restriction _
     let f := res (le_of_eq_residualFactors_inf_succ hle hu')
     let g := res h₂
     have : Module.Finite k (LinearMap.ker (g ∘ₗ f)) :=
