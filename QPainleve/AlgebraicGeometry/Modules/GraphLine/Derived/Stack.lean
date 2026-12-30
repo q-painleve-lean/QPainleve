@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Stack
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.TotalPullback
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single.Family
 public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.EssentialImage
+import QPainleve.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
 
 /-!
 # The fpqc stack of derived graph lines
@@ -24,14 +25,42 @@ public noncomputable section
 open CategoryTheory DerivedCategory AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
 open scoped Pseudofunctor.StrongTrans
 
-universe u
+universe u v
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-variable [∀ U : Scheme.{u}, HasDerivedCategory.{u} U.Modules]
-    {X S : Scheme.{u}} (f : X ⟶ S) [Flat f] (n : ℤ)
+variable {X S : Scheme.{u}} (f : X ⟶ S) (n : ℤ)
 
 local notation "B" => Functor.obj (Over.fiberProduct S) (Over.mk f)
+
+section
+
+variable [∀ U : Scheme.{u}, HasDerivedCategory.{v} U.Modules]
+
+/-- Graph lines in degree `n` on each test scheme, defined without a flatness assumption. -/
+def derivedGraphLineGroupoids : (derivedOverDiagram B).core.ObjectProperty where
+  prop i := (Limits.pullback.fst i.as.unop.hom f).graphLineProperty.singleCore n
+
+variable (i : LocallyDiscrete (Over S)ᵒᵖ)
+
+@[simp] theorem derivedGraphLineGroupoids_prop :
+    (f.derivedGraphLineGroupoids n).prop i =
+      (Limits.pullback.fst i.as.unop.hom f).graphLineProperty.singleCore n := by rfl
+
+/-- Cohomology recovers an intrinsic graph line on the test scheme. -/
+theorem graphLineProperty_homology (K : (f.derivedGraphLineGroupoids n).Obj i) :
+    (Limits.pullback.fst i.as.unop.hom f).graphLineProperty
+      ((homologyFunctor (Limits.pullback i.as.unop.hom f).Modules n).core.obj K.obj) :=
+  (((Limits.pullback.fst i.as.unop.hom f).graphLineProperty.singleCore_iff n K.obj).mp K.property).2
+
+instance derivedGraphLineGroupoids_closedUnderMapObj [Flat f] :
+    (f.derivedGraphLineGroupoids n).IsClosedUnderMapObj where
+  map_obj h a := (isPullback_baseChangeMap f a.as.unop).singleCore_graphLineProperty_derivedPullback
+    n h
+
+end
+
+variable [∀ U : Scheme.{u}, HasDerivedCategory.{u} U.Modules] [Flat f]
 
 /-- Place a line on a varying closed section in cohomological degree `n`. -/
 abbrev singleGraphLines :
@@ -41,17 +70,6 @@ abbrev singleGraphLines :
     have H := isPullback_baseChangeMap f a.as.unop
     have hM := (congrFun (f.graphLineGroupoids_prop _) M.obj).mp M.property
     exact H.isIso_derivedPullbackSingleHom_app_of_graphLineProperty n hM
-
-/-- Graph lines in degree `n` as a full subfamily of the derived module groupoids. -/
-def derivedGraphLineGroupoids : (derivedOverDiagram B).core.ObjectProperty :=
-  (f.singleGraphLines n).essImageObjectProperty
-
-theorem derivedGraphLineGroupoids_eq :
-    f.derivedGraphLineGroupoids n = (f.singleGraphLines n).essImageObjectProperty := by rfl
-
-instance derivedGraphLineGroupoids_closedUnderMapObj :
-    (f.derivedGraphLineGroupoids n).IsClosedUnderMapObj :=
-  inferInstanceAs (f.singleGraphLines n).essImageObjectProperty.IsClosedUnderMapObj
 
 variable (i : LocallyDiscrete (Over S)ᵒᵖ)
 
@@ -66,11 +84,12 @@ local notation "L" => derivedGraphLineGroupoids f n
   erw [singleFamily_app_toFunctor]
   rfl
 
-/-- Membership on a test scheme is the intrinsic single-degree condition. -/
-@[simp] theorem derivedGraphLineGroupoids_prop :
-    (f.derivedGraphLineGroupoids n).prop i =
-      (Limits.pullback.fst i.as.unop.hom f).graphLineProperty.singleCore n := by
-  rw [derivedGraphLineGroupoids_eq, Pseudofunctor.StrongTrans.essImageObjectProperty_prop,
+/-- The intrinsic property agrees with the image of the single-degree comparison. -/
+theorem derivedGraphLineGroupoids_eq :
+    f.derivedGraphLineGroupoids n = (f.singleGraphLines n).essImageObjectProperty := by
+  apply Pseudofunctor.ObjectProperty.ext
+  intro i M
+  rw [derivedGraphLineGroupoids_prop, Pseudofunctor.StrongTrans.essImageObjectProperty_prop,
     singleGraphLines_app_toFunctor, ObjectProperty.singleCore_def, ← graphLineGroupoids_prop f i]
   rfl
 
@@ -87,7 +106,7 @@ determined by the essential image. -/
 def singleGraphLinesEquivalence :
     Bicategory.Equivalence f.graphLineGroupoids.fullsubcategory
       (f.derivedGraphLineGroupoids n).fullsubcategory :=
-  (f.singleGraphLines n).essImageEquivalence
+  (f.singleGraphLines n).essImageEquivalenceOfEq (f.derivedGraphLineGroupoids_eq n)
 
 local notation "E" => singleGraphLinesEquivalence f n
 
@@ -97,14 +116,12 @@ theorem singleGraphLinesEquivalence_eq :
     letI := (E).isEquivalence_hom_app
     (E) = (E).hom.equivalenceOfIsEquivalence := by
   unfold singleGraphLinesEquivalence
-  rw [Pseudofunctor.StrongTrans.essImageEquivalence_eq]
-  rfl
+  exact (G).essImageEquivalenceOfEq_eq (f.derivedGraphLineGroupoids_eq n)
 
 @[simp] theorem singleGraphLinesEquivalence_hom_comp_ι :
     (E).hom ≫ (f.derivedGraphLineGroupoids n).ι = f.singleGraphLines n := by
   unfold singleGraphLinesEquivalence
-  rw [Pseudofunctor.StrongTrans.essImageEquivalence_hom]
-  exact (G).toEssImageObjectProperty_comp_ι
+  exact (G).essImageEquivalenceOfEq_hom_comp_ι (f.derivedGraphLineGroupoids_eq n)
 
 instance derivedGraphLineGroupoids_isStack :
     (f.derivedGraphLineGroupoids n).fullsubcategory.IsStack (Scheme.fpqcTopology.over S) :=
@@ -143,13 +160,6 @@ def singleGraphLinesInverseIso :
         (((L).prop i).ι ⋙ (homologyFunctor (Y).Modules n).core)
 
 variable (K : (f.derivedGraphLineGroupoids n).Obj i)
-
-/-- Cohomology recovers an intrinsic graph line on the test scheme. -/
-theorem graphLineProperty_homology :
-    (Limits.pullback.fst i.as.unop.hom f).graphLineProperty
-      ((homologyFunctor (Y).Modules n).core.obj K.obj) := by
-  have h := (congrFun (f.derivedGraphLineGroupoids_prop n i) K.obj).mp K.property
-  exact (((Limits.pullback.fst i.as.unop.hom f).graphLineProperty.singleCore_iff n K.obj).mp h).2
 
 @[simp] theorem singleGraphLinesInverseIso_hom_app :
     (f.singleGraphLinesInverseIso n i).hom.app K =

@@ -82,6 +82,32 @@ theorem essImageEquivalence_eq :
     η.essImageEquivalence.inv.app i =
       (η.toEssImageObjectProperty.app i).toFunctor.inv.toCatHom := by rfl
 
+section
+
+variable {P : G.ObjectProperty} [P.IsClosedUnderMapObj] (h : P = η.essImageObjectProperty)
+
+/-- The essential image equivalence with an independently defined target property. -/
+def essImageEquivalenceOfEq : Bicategory.Equivalence F P.fullsubcategory := by
+  subst P
+  exact η.essImageEquivalence
+
+/-- The transported equivalence still uses the componentwise inverse, unit and counit. -/
+theorem essImageEquivalenceOfEq_eq :
+    let e := η.essImageEquivalenceOfEq h
+    letI := e.isEquivalence_hom_app
+    e = e.hom.equivalenceOfIsEquivalence := by
+  subst P
+  change η.essImageEquivalence = _
+  rw [essImageEquivalence_eq]
+  rfl
+
+@[simp] theorem essImageEquivalenceOfEq_hom_comp_ι :
+    (η.essImageEquivalenceOfEq h).hom ≫ P.ι = η := by
+  subst P
+  exact η.toEssImageObjectProperty_comp_ι
+
+end
+
 /-- The comparison from the reconstructed object to the original object
 in the essential image, with the factorization as forward functor. -/
 def essImageCounitIso (i : B) :

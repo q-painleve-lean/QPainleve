@@ -20,9 +20,8 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X S : Scheme.{u}} (f : X ⟶ S) [IsSeparated f]
+variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-local notation "PP" => StrongTrans.essImageObjectProperty (pointsWithLinePushforward f)
 local notation "QQ" => Hom.graphLineGroupoids f
 
 open Pseudofunctor.ObjectProperty
@@ -33,6 +32,10 @@ instance graphLineGroupoids_closedUnderMapObj_overDiagram :
     @Pseudofunctor.ObjectProperty.IsClosedUnderMapObj _ _
     (overDiagram (Over.pullback f ⋙ Over.forget X)).core (QQ) :=
   inferInstanceAs (QQ).IsClosedUnderMapObj
+
+variable [IsSeparated f]
+
+local notation "PP" => StrongTrans.essImageObjectProperty (pointsWithLinePushforward f)
 
 /-- The essential image of graph pushforward is precisely the intrinsic graph condition. -/
 theorem graphLineImage_iff (i : LocallyDiscrete (Over S)ᵒᵖ)
