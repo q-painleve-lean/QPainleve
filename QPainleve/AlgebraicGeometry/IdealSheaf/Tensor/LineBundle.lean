@@ -24,7 +24,6 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 open LineBundleClass
 
 /-- The projection formula for a line bundle restricted to a closed subscheme. -/
-@[expose, simps! hom inv]
 noncomputable def tensorPushforwardSubschemeIsoOfInvertibleSheaf (L : InvertibleSheaf X) :
     L.obj ⊗ I.pushforwardSubscheme ≅
       (pushforward I.subschemeι).obj ((InvertibleSheaf.pullback I.subschemeι).obj L).obj :=
@@ -33,6 +32,23 @@ noncomputable def tensorPushforwardSubschemeIsoOfInvertibleSheaf (L : Invertible
   asIso (I.tensorPushforwardSubschemeHom L.obj) ≪≫
     (pushforward I.subschemeι).mapIso
       (eqToIso (InvertibleSheaf.pullback_obj_obj I.subschemeι L)).symm
+
+@[simp]
+lemma tensorPushforwardSubschemeIsoOfInvertibleSheaf_hom (L : InvertibleSheaf X) :
+    (I.tensorPushforwardSubschemeIsoOfInvertibleSheaf L).hom =
+      I.tensorPushforwardSubschemeHom L.obj ≫
+        (pushforward I.subschemeι).map
+          (eqToHom (InvertibleSheaf.pullback_obj_obj I.subschemeι L).symm) := by
+  simp [tensorPushforwardSubschemeIsoOfInvertibleSheaf]
+
+@[simp]
+lemma tensorPushforwardSubschemeIsoOfInvertibleSheaf_inv (L : InvertibleSheaf X) :
+    (I.tensorPushforwardSubschemeIsoOfInvertibleSheaf L).inv =
+      letI : IsIso (I.tensorPushforwardSubschemeHom L.obj) :=
+        I.isIso_tensorPushforwardSubschemeHom ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
+      (pushforward I.subschemeι).map (eqToHom (InvertibleSheaf.pullback_obj_obj I.subschemeι L)) ≫
+        inv (I.tensorPushforwardSubschemeHom L.obj) := by
+  simp [tensorPushforwardSubschemeIsoOfInvertibleSheaf]
 
 /-- Equal restricted classes yield isomorphic restrictions pushed to the ambient scheme. -/
 theorem nonempty_iso_tensor_pushforwardSubscheme_of_pullback_eq

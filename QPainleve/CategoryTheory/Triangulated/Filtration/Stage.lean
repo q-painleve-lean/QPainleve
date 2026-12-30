@@ -59,12 +59,9 @@ lemma stageCoefficientIso_inv_app (d : ℤ) (x : J) :
       letI := isIso_coevaluationCoefficients_map_of_bijective_precomp R E d ((T x).π i)
         ((leftOrthogonal_obj₁_iff_bijective_precomp ((T x).distinguished i) E).mp (h x))
       inv ((coevaluationCoefficients R E d).map ((T x).π i)) := by
-  have hi : IsIso ((coevaluationCoefficients R E d).map ((T x).π i)) :=
-    isIso_coevaluationCoefficients_map_of_bijective_precomp R E d ((T x).π i)
-      ((leftOrthogonal_obj₁_iff_bijective_precomp ((T x).distinguished i) E).mp (h x))
-  apply (cancel_epi ((stageCoefficientIso R T i h ht d).hom.app x)).mp
-  rw [Iso.hom_inv_id_app, stageCoefficientIso_hom_app]
-  exact (IsIso.hom_inv_id ((coevaluationCoefficients R E d).map ((T x).π i))).symm
+  rw [← NatIso.inv_hom_app]
+  congr 1
+  exact stageCoefficientIso_hom_app R T i h ht d x
 
 include h ht in
 /-- A rank-one dual test on the final objects computes the coefficient
