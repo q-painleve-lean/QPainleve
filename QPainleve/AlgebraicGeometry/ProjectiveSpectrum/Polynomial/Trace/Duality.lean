@@ -24,7 +24,7 @@ open Scheme.Modules
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-variable (R : Type (max u v)) (I : Type v) [CommRing R] [Fintype I]
+variable (R : Type u) (I : Type v) [CommRing R] [Fintype I]
 
 local notation "𝒜" => MvPolynomial.homogeneousSubmodule I R
 local notation "X" => Proj 𝒜
@@ -48,11 +48,12 @@ terms of the generating interval are orthogonal on both sides. -/
 theorem triangEnvelope_twistingSheaf_le_hasTraceDuality_iff
     [∀ Y, IsSemisimpleModule k ((P₀) ⟶ Y)] (τ : ((P₀) ⟶ ((O) a)⟦d⟧) →ₗ[k] E) :
     (ofObj (O)).triangEnvelope ≤ hasTraceDuality τ ↔ hasTraceDuality τ (P₀) := by
-  refine triangEnvelope_le_hasTraceDuality_iff_of_consecutive (d := d)
+  refine triangEnvelope_le_hasTraceDuality_iff_of_consecutive
     (O) a (Fintype.card I) τ ?_ ?_
   · exact fun S _ _ ↦ prop_singleFunctor_twistingSheaf_of_consecutive R I S (a + 1)
   · intro m hm hm'
     exact ⟨subsingleton_hom_twistingSheaf_shift.{u, v, w} R I hm' (by lia),
-      subsingleton_hom_twistingSheaf_shift.{u, v, w} R I hm hm'⟩
+      fun j ↦ ((shiftFunctorAdd _ d j).app ((O) a)).homToEquiv.subsingleton_congr.mp
+        (subsingleton_hom_twistingSheaf_shift.{u, v, w} R I hm hm' (d + j))⟩
 
 end AlgebraicGeometry.Proj

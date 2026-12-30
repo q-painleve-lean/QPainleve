@@ -53,7 +53,11 @@ def derivedTwistBySection :
   (Functor.mapDerivedCategoryIdIso X.Modules).inv ≫
     NatTrans.mapDerivedCategory (twistBySection N s)
 
-@[reassoc, simp]
+instance : NatTrans.CommShift (derivedTwistBySection N s) ℤ := by
+  unfold derivedTwistBySection
+  infer_instance
+
+@[reassoc]
 lemma derivedTwistBySection_app :
     (derivedTwistBySection N s).app K =
       (Functor.mapDerivedCategoryIdIso X.Modules).inv.app K ≫
@@ -61,7 +65,7 @@ lemma derivedTwistBySection_app :
 
 /-- On a sheaf placed in any single degree, the derived action is the ordinary
 section map placed in that degree. -/
-@[reassoc (attr := simp↓)]
+@[reassoc (attr := simp)]
 lemma derivedTwistBySection_app_singleFunctor_obj (M : X.Modules) (j : ℤ) :
     (derivedTwistBySection N s).app ((singleFunctor _ j).obj M) ≫
         ((tensorLeft N).mapDerivedCategorySingleFunctor j).hom.app M =

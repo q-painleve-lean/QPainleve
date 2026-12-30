@@ -55,13 +55,13 @@ variable (N : X.Modules) (s : 𝟙_ X.Modules ⟶ N)
 def twistBySection : 𝟭 X.Modules ⟶ tensorLeft N :=
   (leftUnitorNatIso X.Modules).inv ≫ (tensoringLeft X.Modules).map s
 
-@[reassoc, simp]
+@[reassoc]
 lemma twistBySection_app (M : X.Modules) :
     (twistBySection N s).app M = (λ_ M).inv ≫ s ▷ M := by rfl
 
 /-- The section acts on local sections by tensoring on the left with its restriction. -/
-@[simp↓] lemma twistBySection_app_apply (M : X.Modules) (U : X.Opens) (t : Γ(M, U)) :
-    ((twistBySection N s).app M).app U t =
+@[simp] lemma twistBySection_app_apply (M : X.Modules) (U : X.Opens) (t : Γ(M, U)) :
+    Hom.app (M := M) (N := N ⊗ M) ((twistBySection N s).app M) U t =
       tmulRight N t (N.presheaf.map U.leTop.op (N.unitHomEquivTop s)) := by
   have h : (twistBySection N s).app M =
       tensorWithSection M (N.unitHomEquivTop s) ≫ (β_ M N).hom := by

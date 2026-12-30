@@ -21,7 +21,7 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
 /-- A nonempty interval generates the whole orbit if membership in a triangulated
 subcategory propagates from its terms. -/
 theorem triangEnvelope_ofObj_Ico_eq [IsTriangulated C] (K : ℤ → C) {a b : ℤ} (hab : a < b)
-    (h : ∀ (P : ObjectProperty C) [P.IsTriangulated] [P.IsClosedUnderIsomorphisms],
+    (h : ∀ (P : ObjectProperty C) [P.IsTriangulated] [P.IsStableUnderRetracts],
       (∀ m : ℤ, a ≤ m → m < b → P (K m)) → ∀ m : ℤ, P (K m)) :
     (ofObj (fun i : Set.Ico a b ↦ K i.val)).triangEnvelope = (ofObj K).triangEnvelope := by
   let L : Set.Ico a b → C := fun i ↦ K i.val
@@ -38,7 +38,7 @@ theorem triangEnvelope_ofObj_Ico_eq [IsTriangulated C] (K : ℤ → C) {a b : �
 a nonzero right endpoint orthogonal to that interval when it is too short. -/
 theorem triangEnvelope_ofObj_Ico_eq_iff [IsTriangulated C] (K : ℤ → C)
     (a b : ℤ) (n : ℕ) (hn : 0 < n)
-    (hprop : ∀ (P : ObjectProperty C) [P.IsTriangulated] [P.IsClosedUnderIsomorphisms],
+    (hprop : ∀ (P : ObjectProperty C) [P.IsTriangulated] [P.IsStableUnderRetracts],
       (∀ m : ℤ, a ≤ m → m < a + n → P (K m)) → ∀ m : ℤ, P (K m))
     (hne : b < a + n → ¬ IsZero (K b))
     (horth : b < a + n → ∀ i : Set.Ico a b, ∀ j : ℤ, Subsingleton (K b ⟶ (K i.val)⟦j⟧)) :
