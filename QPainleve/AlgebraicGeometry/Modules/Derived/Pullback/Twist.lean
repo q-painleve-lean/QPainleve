@@ -54,6 +54,7 @@ theorem derivedPullback_map_totalDirectImageDerivedTensorRightIso_hom_app
     (f.totalDirectImageDerivedTensorRightIso L).hom K
 
 /-- A line bundle twist on the base preserves and reflects invertibility of the unit. -/
+@[simp]
 theorem isIso_derivedPullbackAdj_unit_app_derivedTensorRight_iff (K : DerivedCategory Y.Modules) :
     IsIso (f.derivedPullbackAdj.unit.app ((T).obj K)) ↔
       IsIso (f.derivedPullbackAdj.unit.app K) := by
@@ -65,6 +66,7 @@ theorem isIso_derivedPullbackAdj_unit_app_derivedTensorRight_iff (K : DerivedCat
 
 /-- Twisting by a line bundle from the base preserves and reflects invertibility
 of the counit. -/
+@[simp]
 theorem isIso_derivedPullbackAdj_counit_app_derivedTensorRight_iff (K : DerivedCategory X.Modules) :
     IsIso (f.derivedPullbackAdj.counit.app ((U).obj K)) ↔
       IsIso (f.derivedPullbackAdj.counit.app K) := by

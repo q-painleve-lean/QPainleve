@@ -53,6 +53,7 @@ theorem totalDirectImageDerivedTensorRightIso_hom_app (K : DerivedCategory X.Mod
 
 /-- Twisting by a line bundle from the target preserves and reflects morphisms
 inverted by the total direct image. -/
+@[simp]
 theorem isIso_totalDirectImage_map_derivedTensorRight_iff
     {K M : DerivedCategory X.Modules} (φ : K ⟶ M) :
     IsIso (f.totalDirectImage.map ((derivedTensorRight
@@ -62,6 +63,7 @@ theorem isIso_totalDirectImage_map_derivedTensorRight_iff
 
 /-- A pulled-back line bundle twist preserves and reflects vanishing of the
 total direct image. -/
+@[simp]
 theorem isZero_totalDirectImage_derivedTensorRight_iff (K : DerivedCategory X.Modules) :
     IsZero (f.totalDirectImage.obj ((derivedTensorRight
       ((InvertibleSheaf.pullback f).obj L)).obj K)) ↔ IsZero (f.totalDirectImage.obj K) := by
