@@ -24,7 +24,7 @@ variable {C D : Type*} [Category* C] [Category* D] {L : C ⥤ D} {R : D ⥤ C} (
 variable [HasZeroObject C] [HasShift C ℤ] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] [HasZeroObject D] [HasShift D ℤ] [Preadditive D]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
-    [L.CommShift ℤ] [R.CommShift ℤ] [a.CommShift ℤ] [L.IsTriangulated] [R.IsTriangulated]
+    [L.CommShift ℤ] [R.CommShift ℤ] [a.CommShift ℤ] [L.IsTriangulated]
 
 /-- If the unit is invertible on the generators, the image of their thick envelope
 is already closed under shifts, triangles and retracts. -/
@@ -32,6 +32,7 @@ theorem map_triangEnvelope_eq_of_le_isoLocus_unit
     [CategoryTheory.IsTriangulated C] [CategoryTheory.IsTriangulated D] {P : ObjectProperty C}
     (h : P ≤ NatTrans.isoLocus a.unit) :
     P.triangEnvelope.map L = (P.map L).triangEnvelope := by
+  have := a.isTriangulated_rightAdjoint
   rw [← L.triangEnvelope_map_triangEnvelope]
   by_cases hP : P.Nonempty
   · have hu := (NatTrans.triangEnvelope_le_isoLocus_iff _).mpr h
