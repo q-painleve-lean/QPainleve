@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Coherent
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Regular
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.TotalDirectImage
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Coherent
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
@@ -27,15 +28,6 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
     [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
-
-/-- The direct image along an isomorphism preserves perfection by restriction along
-the inverse. -/
-theorem isPerfect_totalDirectImage_of_isIso [IsIso f]
-    {K : DerivedCategory X.Modules} (hK : isPerfect X K) :
-    isPerfect Y (f.totalDirectImage.obj K) := by
-  let e := (derivedRestrictEquivalence (asIso f)).toAdjunction.rightAdjointUniq
-    f.derivedRestrictAdjunction
-  exact (isPerfect Y).prop_of_iso (e.app K) (isPerfect_derivedRestrict (inv f) hK)
 
 /-- Proper direct image preserves perfection when the target is locally Noetherian
 and regular at every point outside the isomorphism locus. The target may be singular

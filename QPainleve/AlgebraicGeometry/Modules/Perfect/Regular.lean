@@ -22,7 +22,7 @@ open TauCeti.AlgebraicGeometry.Coherent
 
 universe u v w
 
-open TensorProduct
+open TensorProduct TauCeti.Huber
 
 namespace AlgebraicGeometry.Scheme.Modules
 
@@ -58,11 +58,12 @@ theorem exists_isPerfect_derivedRestrict_of_isRegularLocalRing
     exact (IsRegularLocalRing.spanFinrank_maximalIdeal (R := S)).ge
   let D := fun i : ℤ ↦ TauCeti.Module.fpdLocus Γ(X, U) Γ(M i, U) n
   let W := ⋂ i ∈ Finset.Icc a b, D i
-  have ho : IsOpen W := isOpen_biInter_finset fun i _ ↦ TauCeti.Module.isOpen_fpdLocus _ n
+  have ho : IsOpen W := isOpen_biInter_finset fun i _ ↦
+    TauCeti.Module.isOpen_fpdLocus n (IsPseudoCoherentOver.of_isCoherentRing.mono le_top)
   have hp : p ∈ W := by
     refine Set.mem_iInter₂.mpr fun i _ ↦ ?_
     have := Module.finitePresentation_of_finite S (S ⊗[Γ(X, U)] Γ(M i, U))
-    exact (TauCeti.Module.mem_fpdLocus_iff _ p n).mpr
+    exact (TauCeti.Module.mem_fpdLocus_iff p n).mpr
       (TauCeti.Module.IsFPD.of_globalDimension_le hd (S ⊗[Γ(X, U)] Γ(M i, U)))
   obtain ⟨_, ⟨_, ⟨s, rfl⟩, rfl⟩, hps, hs⟩ :=
     PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hp ho
@@ -79,7 +80,8 @@ theorem exists_isPerfect_derivedRestrict_of_isRegularLocalRing
   · have := isQuasicoherent_of_isFinitePresentation (M i)
     have := (M i).finitePresentation_sections_of_isAffineOpen _ hV
     exact isPerfect_derivedRestrict_single_of_isFPD hV
-      ((isFPD_sections_basicOpen_iff (M i) hU.isCompact hU.isQuasiSeparated s n).mpr fun _ hz ↦
+      ((isFPD_sections_basicOpen_iff (M i) hU.isCompact hU.isQuasiSeparated s n
+        (IsPseudoCoherentOver.of_isCoherentRing.mono le_top)).mpr fun _ hz ↦
         Set.mem_iInter₂.mp (hs hz) i hi) i
   · have hz : IsZero (M i) := by
       rw [Finset.mem_Icc, not_and_or, not_le, not_le] at hi

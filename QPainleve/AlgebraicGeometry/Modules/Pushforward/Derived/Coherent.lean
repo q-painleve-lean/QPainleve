@@ -29,10 +29,13 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
     [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
 
 /-- The derived direct image of a coherent sheaf under a proper morphism has coherent
-cohomology in every degree. -/
+cohomology in every degree, for any placement of the sheaf. -/
 theorem totalDirectImage_mem_DCoh_of_single [IsProper f] [IsLocallyNoetherian Y]
-    (M : X.Modules) [M.IsFinitePresentation] :
-    DCoh Y (f.totalDirectImage.obj ((singleFunctor _ 0).obj M)) := by
+    (M : X.Modules) [M.IsFinitePresentation] {n : ℤ} :
+    DCoh Y (f.totalDirectImage.obj ((singleFunctor _ n).obj M)) := by
+  let P := (DCoh Y).inverseImage f.totalDirectImage
+  refine P.prop_of_iso (((singleFunctors X.Modules).shiftIso (-n) n 0 (neg_add_cancel n)).app M)
+    (P.le_shift (-n) ((singleFunctor X.Modules 0).obj M) ?_)
   let K := f.totalDirectImage.obj ((singleFunctor _ 0).obj M)
   apply DCoh.mem_iff.mpr
   rintro (q | q)
@@ -40,11 +43,23 @@ theorem totalDirectImage_mem_DCoh_of_single [IsProper f] [IsLocallyNoetherian Y]
       (f.isFinitePresentation_higherDirectImage_of_isProper M q)
   · exact (isFinitePresentation Y).prop_of_isZero (isZero_of_isGE K 0 _ (Int.negSucc_lt_zero q))
 
+/-- Proper direct image of a bounded coherent complex has coherent cohomology,
+even when the target is not quasi-compact. -/
+theorem totalDirectImage_mem_DCoh [IsProper f] [IsLocallyNoetherian Y]
+    {K : DerivedCategory X.Modules} (hK : DCohBounded X K) :
+    DCoh Y (f.totalDirectImage.obj K) := by
+  let P := (DCoh Y).inverseImage f.totalDirectImage
+  obtain ⟨hcoh, hb⟩ := DCohBounded.mem_iff.mp hK
+  refine P.prop_of_bounded_of_homology (X := K) hb fun i ↦ ?_
+  have := DCoh.mem_iff.mp hcoh i
+  exact f.totalDirectImage_mem_DCoh_of_single ((homologyFunctor X.Modules i).obj K)
+
 /-- Proper direct image preserves bounded coherent cohomology over a Noetherian base. -/
 theorem totalDirectImage_mem_DCohBounded [IsProper f] [IsLocallyNoetherian Y] [CompactSpace Y]
     {K : DerivedCategory X.Modules} (hK : DCohBounded X K) :
     DCohBounded Y (f.totalDirectImage.obj K) := by
-  let P := (DCohBounded Y).inverseImage f.totalDirectImage
+  refine DCohBounded.mem_iff.mpr ⟨f.totalDirectImage_mem_DCoh hK, ?_⟩
+  let P := TStructure.t.bounded.inverseImage f.totalDirectImage
   obtain ⟨hcoh, hb⟩ := DCohBounded.mem_iff.mp hK
   refine P.prop_of_bounded_of_homology (X := K) hb fun i ↦ ?_
   let M := (homologyFunctor X.Modules i).obj K
@@ -52,8 +67,7 @@ theorem totalDirectImage_mem_DCohBounded [IsProper f] [IsLocallyNoetherian Y] [C
   refine P.prop_of_iso (((singleFunctors X.Modules).shiftIso (-i) i 0 (neg_add_cancel i)).app M)
     (P.le_shift (-i) ((singleFunctor X.Modules 0).obj M) ?_)
   obtain ⟨N, hN⟩ := f.exists_isZero_higherDirectImage
-  refine DCohBounded.mem_iff.mpr ⟨f.totalDirectImage_mem_DCoh_of_single M, ⟨0, inferInstance⟩,
-    N, (isLE_iff _ _).mpr ?_⟩
+  refine ⟨⟨0, inferInstance⟩, N, (isLE_iff _ _).mpr ?_⟩
   intro j hj
   lift j to ℕ using (Int.natCast_nonneg N).trans hj.le
   exact IsZero.of_iso (hN M j (by exact_mod_cast hj.le))

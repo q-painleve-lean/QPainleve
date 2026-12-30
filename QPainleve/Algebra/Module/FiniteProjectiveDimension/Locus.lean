@@ -21,7 +21,7 @@ open TensorProduct LinearMap
 
 namespace TauCeti.Module
 
-variable {R : Type u} [CommRing R] (M : Type v) [AddCommGroup M] [Module R M]
+variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
 
 /-- The primes where the localized module admits a resolution of length at most `n` by
 finite projective modules. -/
@@ -36,8 +36,19 @@ theorem mem_fpdLocus_iff (p : PrimeSpectrum R) (n : ℕ) :
       IsFPD (Localization.AtPrime p.asIdeal) ((Localization.AtPrime p.asIdeal) ⊗[R] M) n :=
   Iff.rfl
 
+/-- Increasing the length bound enlarges the locus. -/
+theorem monotone_fpdLocus : Monotone (fpdLocus R M) :=
+  fun _ _ h _ hp ↦ IsFPD.mono hp h
+
+/-- A global bound on a finite projective resolution holds at every prime. -/
+theorem fpdLocus_eq_univ {n : ℕ} (h : IsFPD R M n) : fpdLocus R M n = Set.univ := by
+  refine Set.eq_univ_of_forall fun p ↦ ?_
+  have : Module.Flat R (Localization.AtPrime p.asIdeal) :=
+    IsLocalization.flat _ p.asIdeal.primeCompl
+  exact h.baseChange (Localization.AtPrime p.asIdeal)
+
 /-- For a finite module the zero bound cuts out the free locus. -/
-theorem fpdLocus_zero [Module.Finite R M] :
+@[simp] theorem fpdLocus_zero [Module.Finite R M] :
     fpdLocus R M 0 = Module.freeLocus R M := by
   ext p
   rw [Module.mem_freeLocus_iff_tensor p (Localization.AtPrime p.asIdeal)]
@@ -85,51 +96,54 @@ theorem comap_fpdLocus (S : Type*) [CommRing S] [Algebra R S] [Module.Flat R S] 
   rw [← isFPD_baseChange_iff (R := A) (M := A ⊗[R] M) B]
   exact ⟨IsFPD.of_equiv e, IsFPD.of_equiv e.symm⟩
 
-variable [IsCoherentRing R] [Module.FinitePresentation R M]
+open TauCeti.Huber
 
 private theorem isOpen_and_eq_univ_iff_aux (M : Type u) [AddCommGroup M] [Module R M]
-    [Module.FinitePresentation R M] (n : ℕ) :
+    (n : ℕ) (hM : IsPseudoCoherentOver R M (n + 1)) :
     IsOpen (fpdLocus R M n) ∧ (fpdLocus R M n = Set.univ ↔ IsFPD R M n) := by
   induction n generalizing M with
   | zero =>
+    have : Module.FinitePresentation R M := IsPseudoCoherentOver.one_iff.mp (by simpa using hM)
     rw [fpdLocus_zero, Module.freeLocus_eq_univ_iff, IsFPD.zero_iff, and_iff_right
       (inferInstance : Module.Finite R M)]
     exact ⟨Module.isOpen_freeLocus, Iff.rfl⟩
   | succ n ih =>
+    have := hM.finite
     obtain ⟨k, f, hf⟩ := Module.Finite.exists_fin' R M
-    have := IsCoherentRing.isCoherent_of_finitePresentation (R := R) (M := M)
-    have := IsCoherentRing.isCoherent_of_finitePresentation (R := R) (M := Fin k → R)
-    rw [fpdLocus_succ_of_surjective M hf, IsFPD.succ_iff_ker hf]
-    exact ih (ker f)
+    rw [fpdLocus_succ_of_surjective hf, IsFPD.succ_iff_ker hf]
+    rw [Nat.cast_succ] at hM
+    exact ih (ker f) (hM.ker_of_projective hf)
 
-private theorem isOpen_and_eq_univ_iff (n : ℕ) :
+private theorem isOpen_and_eq_univ_iff (n : ℕ) (hM : IsPseudoCoherentOver R M (n + 1)) :
     IsOpen (fpdLocus R M n) ∧ (fpdLocus R M n = Set.univ ↔ IsFPD R M n) := by
+  have := hM.finite
   have : Small.{u} M := Module.Finite.small.{u} R M
   let e := Shrink.linearEquiv.{u} R M
-  have : Module.FinitePresentation R (Shrink.{u} M) := .of_equiv e.symm
-  rw [← fpdLocus_congr _ e, ← show IsFPD R (Shrink.{u} M) n ↔ IsFPD R M n from
+  rw [← fpdLocus_congr e, ← show IsFPD R (Shrink.{u} M) n ↔ IsFPD R M n from
     ⟨IsFPD.of_equiv e, IsFPD.of_equiv e.symm⟩]
-  exact isOpen_and_eq_univ_iff_aux _ _
+  exact isOpen_and_eq_univ_iff_aux _ _ (hM.of_equiv e.symm)
 
-/-- The locus of a given bound is open for a finitely presented module over a coherent
-ring. Repeated passage to kernels reduces this to openness of the free locus. -/
-theorem isOpen_fpdLocus (n : ℕ) : IsOpen (fpdLocus R M n) :=
-  (isOpen_and_eq_univ_iff M n).1
+/-- The locus of a resolution bound is open if the module is pseudocoherent through
+one more step. After taking `n` kernels this is openness of the free locus. -/
+theorem isOpen_fpdLocus (n : ℕ) (hM : IsPseudoCoherentOver R M (n + 1)) :
+    IsOpen (fpdLocus R M n) :=
+  (isOpen_and_eq_univ_iff n hM).1
 
-/-- For a finitely presented module over a coherent ring, a uniform local bound on the
-length of a finite projective resolution holds globally. -/
-theorem fpdLocus_eq_univ_iff (n : ℕ) : fpdLocus R M n = Set.univ ↔ IsFPD R M n :=
-  (isOpen_and_eq_univ_iff M n).2
+/-- For an `(n + 1)`-pseudocoherent module, a uniform local bound `n` on the length
+of a finite projective resolution holds globally. -/
+theorem fpdLocus_eq_univ_iff (n : ℕ) (hM : IsPseudoCoherentOver R M (n + 1)) :
+    fpdLocus R M n = Set.univ ↔ IsFPD R M n :=
+  (isOpen_and_eq_univ_iff n hM).2
 
-omit [IsCoherentRing R] [Module.FinitePresentation R M] in
-/-- A bound holds after inverting `f` precisely when it holds throughout `D(f)`. -/
+/-- A bound holds after inverting `f` precisely when it holds throughout `D(f)`.
+Only the localized module needs to be pseudocoherent through the next step. -/
 theorem isFPD_away_iff (S : Type*) [CommRing S] [Algebra R S]
-    [IsCoherentRing S] [Module.FinitePresentation S (S ⊗[R] M)]
-    (f : R) [IsLocalization.Away f S] (n : ℕ) :
+    (f : R) [IsLocalization.Away f S] (n : ℕ)
+    (hM : IsPseudoCoherentOver S (S ⊗[R] M) (n + 1)) :
     IsFPD S (S ⊗[R] M) n ↔
       (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum R)) ⊆ fpdLocus R M n := by
   have : Module.Flat R S := IsLocalization.flat S (Submonoid.powers f)
-  rw [← fpdLocus_eq_univ_iff, ← comap_fpdLocus, Set.preimage_eq_univ_iff,
+  rw [← fpdLocus_eq_univ_iff n hM, ← comap_fpdLocus, Set.preimage_eq_univ_iff,
     PrimeSpectrum.localization_away_comap_range S f]
 
 end TauCeti.Module
