@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Basic
 
@@ -26,6 +27,23 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] (L : InvertibleShea
 /-- Twisting complexes by a line bundle using the exact tensor functor. -/
 abbrev derivedTensorRight : DerivedCategory X.Modules ⥤ DerivedCategory X.Modules :=
   (tensorRight L.obj).mapDerivedCategory
+
+/-- The action of a morphism of line bundles on derived twists. -/
+abbrev derivedTensorRightMap {L M : InvertibleSheaf X} (φ : L ⟶ M) :
+    derivedTensorRight L ⟶ derivedTensorRight M :=
+  NatTrans.mapDerivedCategory ((tensoringRight X.Modules).map φ.hom)
+
+@[simp]
+lemma derivedTensorRightMap_id (L : InvertibleSheaf X) :
+    derivedTensorRightMap (𝟙 L) = 𝟙 (derivedTensorRight L) := by
+  rw [derivedTensorRightMap, ObjectProperty.FullSubcategory.id_hom, CategoryTheory.Functor.map_id,
+    NatTrans.mapDerivedCategory_id]
+
+@[simp]
+lemma derivedTensorRightMap_comp {L M N : InvertibleSheaf X} (φ : L ⟶ M) (ψ : M ⟶ N) :
+    derivedTensorRightMap (φ ≫ ψ) = derivedTensorRightMap φ ≫ derivedTensorRightMap ψ := by
+  rw [derivedTensorRightMap, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
+    NatTrans.mapDerivedCategory_comp]
 
 /-- A line bundle twist preserves quasi-coherence of cohomology in every degree. -/
 theorem _root_.TauCeti.AlgebraicGeometry.Coherent.DQCoh.derivedTensorRight

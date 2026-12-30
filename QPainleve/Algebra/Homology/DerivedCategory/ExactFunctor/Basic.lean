@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Isomorphism
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
+import TauCeti.Algebra.Homology.DerivedCategory.Equivalence
 
 /-! # Testing morphisms of exact functors and joint conservativity -/
 
@@ -31,6 +32,14 @@ theorem JointlyReflectIsomorphisms.mapDerivedCategory
     refine (DerivedCategory.isIso_iff _ _).mpr fun n ↦ (hF.isIso_iff _).mpr fun i ↦ ?_
     exact ((F i).isIso_mapDerivedCategory_map_iff f).mp (hf i) n
 
+/-- An additive equivalence induces an equivalence on unbounded derived categories. -/
+instance Functor.isEquivalence_mapDerivedCategory
+    {C D : Type*} [Category* C] [Abelian C] [Category* D] [Abelian D]
+    [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} D]
+    (F : C ⥤ D) [F.Additive] [F.IsEquivalence] : F.mapDerivedCategory.IsEquivalence := by
+  have : F.asEquivalence.functor.Additive := inferInstanceAs F.Additive
+  exact F.asEquivalence.mapDerivedCategory.isEquivalence_functor
+
 open CategoryTheory.NatTrans DerivedCategory
 
 /-- Test an isomorphism-invariant arrow property on a complex representing X. -/
@@ -48,5 +57,25 @@ theorem MorphismProperty.mapDerivedCategory_app_iff
     (Arrow.isoMk (L.mapDerivedCategory.mapIso e.symm)
       (M.mapDerivedCategory.mapIso e.symm) (f.mapDerivedCategory.naturality e.inv)),
     mapDerivedCategory_app_Q_obj, P.cancel_left_of_respectsIso, P.cancel_right_of_respectsIso]
+
+open DerivedCategory in
+/-- The transformation induced by a map of exact functors acts termwise on the
+image of a complex through the homotopy category. -/
+@[reassoc]
+lemma NatTrans.mapDerivedCategory_app_Qh_obj_fac
+    {C E : Type*} [Category* C] [Abelian C] [Category* E] [Abelian E]
+    [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} E]
+    {S S' : C ⥤ E} [S.Additive] [S'.Additive]
+    [PreservesFiniteLimits S] [PreservesFiniteColimits S]
+    [PreservesFiniteLimits S'] [PreservesFiniteColimits S']
+    (σ : S ⟶ S') (K : HomotopyCategory C (.up ℤ)) :
+    (NatTrans.mapDerivedCategory σ).app (Qh.obj K) ≫ S'.mapDerivedCategoryFactorsh.hom.app K =
+      S.mapDerivedCategoryFactorsh.hom.app K ≫
+        Qh.map ((NatTrans.mapHomotopyCategory σ _).app K) := by
+  obtain ⟨K, rfl⟩ := HomotopyCategory.quotient_obj_surjective K
+  rw [Functor.mapDerivedCategoryFactorsh_hom_app, Functor.mapDerivedCategoryFactorsh_hom_app,
+    ← NatTrans.naturality_assoc, NatTrans.mapDerivedCategory_app_Q_obj]
+  simp [Functor.mapHomotopyCategoryFactors_inv_app]
+  rfl
 
 end CategoryTheory

@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Acyclic
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.ProjectionFormula
 import QPainleve.AlgebraicGeometry.Modules.Pullback.FiniteLocallyFree
+import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.ProjectionFormula
 
 /-! # Derived direct image and tensoring with a vector bundle -/
 
@@ -26,18 +27,20 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
     [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
 
 /-- Tensoring a sheaf map with a pulled-back vector bundle preserves
-invertibility after derived direct image. -/
+invertibility after derived direct image for sheaves placed in any degree. -/
 theorem isIso_totalDirectImage_map_pullback_whiskerLeft (V : FiniteLocallyFreeSheaf Y)
-    {M N : X.Modules} (φ : M ⟶ N)
-    (h : IsIso (f.totalDirectImage.map ((singleFunctor X.Modules 0).map φ))) :
-    IsIso (f.totalDirectImage.map ((singleFunctor X.Modules 0).map
+    {M N : X.Modules} (φ : M ⟶ N) {n : ℤ}
+    (h : IsIso (f.totalDirectImage.map ((singleFunctor X.Modules n).map φ))) :
+    IsIso (f.totalDirectImage.map ((singleFunctor X.Modules n).map
       ((Scheme.Modules.pullback f).obj V.obj ◁ φ))) := by
   rw [← FiniteLocallyFreeSheaf.pullback_obj_obj]
-  refine ((pushforward f).isIso_rightDerivedFunctor_map_singleFunctor_map_iff _).mpr fun n ↦ ?_
-  have hn : IsIso ((f.higherDirectImage n).map φ) :=
-    ((pushforward f).isIso_rightDerivedFunctor_map_singleFunctor_map_iff φ).mp h n
-  exact (NatIso.isIso_map_iff (FiniteLocallyFreeSheaf.higherDirectImageTensorLeftIso f V n) φ).mp
-    ((tensorLeft V.obj).map_isIso _)
+  let W := (FiniteLocallyFreeSheaf.pullback f).obj V
+  have : PreservesLimits (tensorLeft W.obj) :=
+    SheafOfModules.preservesLimits_tensorLeft_of_isFiniteLocallyFree W.obj W.property
+  let e := Functor.isoWhiskerRight
+    ((tensorLeft W.obj).mapDerivedCategorySingleFunctor n) f.totalDirectImage
+  exact (NatIso.isIso_map_iff e φ).mp
+    (FiniteLocallyFreeSheaf.isIso_totalDirectImage_map_derivedTensoringLeft f V _ h)
 
 /-- If the direct image of the structure sheaf is the structure sheaf via
 the canonical map and higher direct images vanish, derived direct image
