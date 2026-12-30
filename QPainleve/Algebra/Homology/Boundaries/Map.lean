@@ -18,7 +18,7 @@ namespace CategoryTheory.Functor
 
 variable {C D ι : Type*} [Category* C] [Category* D]
     [HasZeroMorphisms C] [HasZeroMorphisms D] [CategoryWithHomology C] [CategoryWithHomology D]
-    [HasKernels C] [HasKernels D] {c : ComplexShape ι}
+    {c : ComplexShape ι}
     (F : C ⥤ D) [F.PreservesZeroMorphisms] [F.PreservesHomology]
     (K : HomologicalComplex C c) (i : ι)
 
