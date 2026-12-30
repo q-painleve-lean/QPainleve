@@ -10,6 +10,7 @@ public import TauCeti.CategoryTheory.Linear.Biproduct
 public import Mathlib.CategoryTheory.ObjectProperty.ClosureShift
 
 import TauCeti.CategoryTheory.ObjectProperty.FiniteProducts
+import TauCeti.CategoryTheory.Linear.FullyFaithful
 
 /-! # Finiteness of morphisms from summands of sums of shifts -/
 
@@ -48,25 +49,30 @@ theorem finite_hom_of_triangEnvelopeIter_zero {P : ObjectProperty C} {X Y : C}
   rintro A ⟨B, i, e, hB⟩
   exact Q.prop_of_iso e.symm (h _ hB i)
 
-/-- A scalar endomorphism algebra and vanishing between distinct shifts give
-finite coefficients for the whole additive closure. -/
+omit [HasZeroObject C] [Pretriangulated C] in
+/-- A linear shift preserves finiteness of the endomorphism space of a generator
+whose endomorphisms are all scalars. -/
+theorem finite_end_shift_of_surjective_algebraMap {E : C}
+    (h : Function.Surjective (algebraMap R (End E))) (n : ℤ)
+    [(shiftFunctor C n).Linear R] : Module.Finite R (E⟦n⟧ ⟶ E⟦n⟧) := by
+  have he : Module.Finite R (End E) := Module.Finite.of_surjective
+    (Algebra.linearMap R (End E)) h
+  exact (Module.Finite.equiv_iff ((shiftFunctor C n).homLinearEquiv R E E)).mp
+    ((Module.Finite.equiv_iff (End.linearEquiv (R := R))).mp he)
+
+/-- Finiteness of endomorphisms in the target degree suffices for finite
+coefficients, even if the shift is not linear. -/
 theorem finite_hom_of_triangEnvelopeIter_zero_singleton {E Y : C}
     (ho : ∀ n : ℤ, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧))
-    (hEnd : Function.Surjective (algebraMap R (End E)))
+    {n : ℤ} (hEnd : Module.Finite R (E⟦n⟧ ⟶ E⟦n⟧))
     (hY : (singleton E).triangEnvelopeIter 0 Y) :
-    Module.Finite R (Y ⟶ E) := by
+    Module.Finite R (Y ⟶ E⟦n⟧) := by
   apply finite_hom_of_triangEnvelopeIter_zero hY
   rintro _ ⟨⟩ i
-  have he : Module.Finite R (End E) := Module.Finite.of_surjective
-    (Algebra.linearMap R (End E)) hEnd
-  let e := (shiftFunctorZero C ℤ).app E
-  by_cases hi : i = 0
+  by_cases hi : i = n
   · subst i
-    exact (Module.Finite.equiv_iff (Linear.homCongr R e (Iso.refl E))).mpr
-      ((Module.Finite.equiv_iff (End.linearEquiv (R := R))).mp he)
+    exact hEnd
   have := homOrthogonal_shifts ho hi
-  have : Subsingleton (E⟦i⟧ ⟶ E) :=
-    (e.symm.homToEquiv (Z := E⟦i⟧)).injective.subsingleton
   infer_instance
 
 /-- Only finitely many shifts of an exceptional object can receive maps

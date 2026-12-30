@@ -21,21 +21,22 @@ namespace CategoryTheory.Linear.hasTraceDuality
 
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
-    {k : Type*} [Field k] [Linear k C] {F P E : C} {d : ℤ}
+
+section
+
+variable
+    {k : Type*} [CommSemiring k] [Linear k C] {F P E : C} {d : ℤ}
     {τ : (P ⟶ E⟦d⟧) →ₗ[k] k} {T : Triangle C}
     (hX : hasTraceDuality τ T.obj₂)
     (hT : T ∈ distTriang _) (hB : (singleton E).triangEnvelope.leftOrthogonal T.obj₁)
     {s : F ⟶ P}
-
-section
-
-variable (n : ℤ) [(shiftFunctor C (d - n)).Linear k]
+    (n : ℤ) [(shiftFunctor C (d - n)).Linear k]
     (hs : Function.Bijective (fun g : P ⟶ T.obj₂⟦d - n⟧ ↦ s ≫ g))
 
 include hX hT hB hs
 
 /-- The arrow out of the input identifies the dual of maps from F with the maps
-out of the last term. This only uses the fibre condition. -/
+out of the last term. This only uses the fiber condition. -/
 def coevaluationHomEquivDual :
     (T.obj₃ ⟶ E⟦n⟧) ≃ₗ[k] Module.Dual k (F ⟶ T.obj₂⟦d - n⟧) :=
   let a := LinearEquiv.ofBijective (leftComp k _ T.mor₂)
@@ -63,7 +64,13 @@ def coevaluationHomEquivDual :
 
 end
 
-variable (hs : ∀ i : ℤ, Function.Bijective (fun g : P ⟶ T.obj₂⟦i⟧ ↦ s ≫ g))
+variable
+    {k : Type*} [Field k] [Linear k C] {F P E : C} {d : ℤ}
+    {τ : (P ⟶ E⟦d⟧) →ₗ[k] k} {T : Triangle C}
+    (hX : hasTraceDuality τ T.obj₂)
+    (hT : T ∈ distTriang _) (hB : (singleton E).triangEnvelope.leftOrthogonal T.obj₁)
+    {s : F ⟶ P}
+    (hs : ∀ i : ℤ, Function.Bijective (fun g : P ⟶ T.obj₂⟦i⟧ ↦ s ≫ g))
 
 include hX hT hB hs in
 /-- If the covariant test is concentrated in one degree, the last term is a sum

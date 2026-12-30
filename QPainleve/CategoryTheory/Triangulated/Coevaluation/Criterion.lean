@@ -24,7 +24,7 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     {T : J ⥤ Triangle C} (e : T ⋙ Triangle.π₂ ≅ X)
     (hT : ∀ j, (singleton E).triangEnvelope.leftOrthogonal.extensionTriangles
       ((singleton E).triangEnvelopeIter 0) (T.obj j))
-    (n : ℤ) [(shiftFunctor C n).Linear k]
+    (n : ℤ)
 
 include ho e hT in
 /-- Only finitely many shifts receive maps from any given vertex. -/
@@ -40,12 +40,12 @@ theorem finite_support_of_coevaluation (j : J) :
 include ho e hT in
 /-- Coevaluation with values in the additive closure forces finiteness
 of every graded component. -/
-theorem finite_hom_of_coevaluation (h : Function.Surjective (algebraMap k (End E)))
+theorem finite_hom_of_coevaluation (h : Module.Finite k (E⟦n⟧ ⟶ E⟦n⟧))
     (j : J) : Module.Finite k (X.obj j ⟶ E⟦n⟧) := by
   have hj := (extensionTriangles_iff _ _ _).mp (hT j)
-  have hy := finite_hom_of_triangEnvelopeIter_zero_singleton ho h
-    (((singleton E).triangEnvelopeIter 0).le_shift (-n) _ hj.2.2)
-  let a := coefficientHomEquiv k hj.1 hj.2.1 ((singleton E).le_triangEnvelope E (by simp)) n
+  have hy := finite_hom_of_triangEnvelopeIter_zero_singleton ho h hj.2.2
+  let a := LinearEquiv.ofBijective (Linear.leftComp k _ (T.obj j).mor₂)
+    ((leftOrthogonal_obj₁_iff_bijective_precomp hj.1 E).mp hj.2.1 n)
   let b := Linear.homCongr k (e.app j) (Iso.refl (E⟦n⟧))
   exact (Module.Finite.equiv_iff (a.trans b)).mp hy
 
@@ -65,7 +65,8 @@ theorem exists_coevaluation_triangle_diagram_iff [IsIdempotentComplete C]
   constructor
   · rintro ⟨T, ⟨e⟩, hT⟩ j
     exact ⟨finite_support_of_coevaluation ho e hT j,
-      fun n ↦ finite_hom_of_coevaluation ho e hT n h j⟩
+      fun n ↦ finite_hom_of_coevaluation ho e hT n
+        (finite_end_shift_of_surjective_algebraMap h n) j⟩
   · intro hx
     exact exists_coevaluation_triangle_diagram ho h (fun j ↦ (hx j).1) (fun j ↦ (hx j).2)
       (fun _ _ ↦ inferInstance)

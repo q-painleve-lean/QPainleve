@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Trace
+public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Trace.Basic
 public import Mathlib.CategoryTheory.Linear.Yoneda
 
 /-! # A natural isomorphism for coefficient diagrams -/

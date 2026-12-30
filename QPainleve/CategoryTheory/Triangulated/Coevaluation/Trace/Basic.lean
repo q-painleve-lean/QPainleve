@@ -7,7 +7,6 @@ module
 
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Criterion
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Finite
-public import Mathlib.LinearAlgebra.PerfectPairing.Basic
 
 /-! # Trace comparison for coevaluation coefficients -/
 
@@ -20,6 +19,31 @@ namespace CategoryTheory.ObjectProperty
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
     {J : Type*} [Category* J] {X : J ⥤ C} {P E : C} {d : ℤ}
+
+section
+
+variable
+    {k : Type*} [CommSemiring k] [Linear k C] {τ : (P ⟶ E⟦d⟧) →ₗ[k] k}
+    (ho : ∀ n : ℤ, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧))
+    {T : J ⥤ Triangle C} (e : T ⋙ Triangle.π₂ ≅ X)
+    (hT : ∀ j, (singleton E).triangEnvelope.leftOrthogonal.extensionTriangles
+      ((singleton E).triangEnvelopeIter 0) (T.obj j))
+    (hX : ∀ j, Linear.hasTraceDuality τ (X.obj j))
+    (n : ℤ) [(shiftFunctor C (d - n)).Linear k]
+
+include ho e hT hX in
+/-- Existence of the triangles implies finiteness on the covariant side
+of the trace pairing. -/
+theorem finite_hom_shift_of_coevaluation
+    (h : Module.Finite k (E⟦n⟧ ⟶ E⟦n⟧)) (j : J) [Module.Free k (P ⟶ (X.obj j)⟦d - n⟧)] :
+    Module.Finite k (P ⟶ (X.obj j)⟦d - n⟧) :=
+  ((hX j).finite_hom_shift_iff_of_bijective_precomp n (s := 𝟙 P)
+    (by simp only [Category.id_comp]; exact Function.bijective_id)).mp
+      (finite_hom_of_coevaluation ho e hT n h j)
+
+end
+
+variable
     {k : Type*} [Field k] [Linear k C] {τ : (P ⟶ E⟦d⟧) →ₗ[k] k}
     (ho : ∀ n : ℤ, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧))
     (hEnd : Function.Bijective (algebraMap k (End E)))
@@ -29,34 +53,26 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     (hX : ∀ j, Linear.hasTraceDuality τ (X.obj j))
     (n : ℤ) [(shiftFunctor C n).Linear k] [(shiftFunctor C (d - n)).Linear k]
 
-include ho e hT hX in
-/-- Existence of the triangles implies finiteness on the covariant side
-of the trace pairing. -/
-theorem finite_hom_shift_of_coevaluation
-    (h : Function.Surjective (algebraMap k (End E))) (j : J) :
-    Module.Finite k (P ⟶ (X.obj j)⟦d - n⟧) :=
-  ((hX j).finite_hom_shift_iff_of_bijective_precomp n (s := 𝟙 P)
-    (by simp only [Category.id_comp]; exact Function.bijective_id)).mp
-      (finite_hom_of_coevaluation ho e hT n h j)
-
 /-- Express each coefficient in terms of morphisms from the trace source
 in the complementary degree. -/
 def diagramCoefficientTraceEquiv (j : J) :
     (P ⟶ (X.obj j)⟦d - n⟧) ≃ₗ[k] (E ⟶ (T.obj j).obj₃⟦-n⟧) :=
-  have := finite_hom_shift_of_coevaluation ho e hT hX n hEnd.surjective j
+  have := finite_hom_shift_of_coevaluation ho e hT hX n
+    (finite_end_shift_of_surjective_algebraMap hEnd.surjective n) j
   ((hX j).homShiftEquivDual n).flip.trans (diagramCoefficientDualEquiv ho hEnd e hT n j).symm
 
 /-- Characterization of the comparison by the trace. -/
-theorem diagramCoefficientDualEquiv_apply_traceEquiv (j : J) (a : P ⟶ (X.obj j)⟦d - n⟧)
+@[simp high] theorem diagramCoefficientDualEquiv_apply_traceEquiv (j : J) (a : P ⟶ (X.obj j)⟦d - n⟧)
     (b : X.obj j ⟶ E⟦n⟧) :
     diagramCoefficientDualEquiv ho hEnd e hT n j
       (diagramCoefficientTraceEquiv ho hEnd e hT hX n j a) b =
       τ (a ≫ b⟦d - n⟧' ≫ (shiftFunctorAdd' C n (d - n) d (by lia)).inv.app E) := by
-  have := finite_hom_shift_of_coevaluation ho e hT hX n hEnd.surjective j
+  have := finite_hom_shift_of_coevaluation ho e hT hX n
+    (finite_end_shift_of_surjective_algebraMap hEnd.surjective n) j
   rw [diagramCoefficientTraceEquiv, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply,
     LinearEquiv.flip_apply, (hX j).homShiftEquivDual_apply]
 
-theorem trace_apply_diagramCoefficientTraceEquiv_symm (j : J) (a : E ⟶ (T.obj j).obj₃⟦-n⟧)
+@[simp] theorem trace_apply_diagramCoefficientTraceEquiv_symm (j : J) (a : E ⟶ (T.obj j).obj₃⟦-n⟧)
     (b : X.obj j ⟶ E⟦n⟧) :
     τ ((diagramCoefficientTraceEquiv ho hEnd e hT hX n j).symm a ≫ b⟦d - n⟧' ≫
       (shiftFunctorAdd' C n (d - n) d (by lia)).inv.app E) =

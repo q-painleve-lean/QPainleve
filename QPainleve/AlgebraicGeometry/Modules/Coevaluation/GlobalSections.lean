@@ -5,13 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.Coevaluation.TraceCriterion
+public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Trace.Criterion
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Concentration
-public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Fibre
-public import QPainleve.CategoryTheory.Triangulated.Coevaluation.TraceDiagram
+public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Trace.Diagram
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Cartier
 public import QPainleve.AlgebraicGeometry.Modules.Ext.ExceptionalLine
 public import TauCeti.Algebra.Homology.DerivedCategory.IdempotentComplete
+import QPainleve.CategoryTheory.Triangulated.TraceDuality.Thick
 
 /-! # Coevaluation and global sections away from a Cartier divisor -/
 
@@ -100,7 +100,7 @@ def coevaluationGlobalSectionsIso :
   exact diagramCoefficientIsoOfBijectivePrecomp_inv_app_comp _ _ _ _ _ _ _ _ _
 
 include hI hH in
-/-- For a candidate triangle whose fibre is acyclic against the trace source,
+/-- For a candidate triangle whose fiber is acyclic against the trace source,
 concentration of global sections determines the last term itself. For instance,
 degree-zero sections of dimension one and a trace in degree two give a single
 copy of the structure sheaf shifted by two. -/
@@ -115,7 +115,7 @@ theorem nonempty_iso_biproduct_shift_of_concentrated_globalSections
     (hv : ∀ i : ℤ, i ≠ m → Subsingleton (E ⟶ U.obj₂⟦i⟧))
     (hf : Module.Finite k (E ⟶ U.obj₂⟦m⟧)) :
     Nonempty (U.obj₃ ≅ ⨁ fun _ : Fin (Module.finrank k (E ⟶ U.obj₂⟦m⟧)) ↦ E⟦d - m⟧) := by
-  have hb := (hE.of_fibre hD h hY).forall_subsingleton_hom_shift_iff.mpr hB
+  have hb := (hE.fiber hD h hY).forall_subsingleton_hom_shift_iff.mpr hB
   exact hD.nonempty_iso_biproduct_shift_of_coevaluation h (leftOrthogonal_of_subsingleton hb)
     (s := σ) (bijective_precomp_dualSheafSection_of_isPerfect hI hK hU)
     (subsingleton_hom_singleFunctor_shift (𝟙_ (InvertibleSheaf X)) hH)
