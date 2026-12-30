@@ -48,6 +48,32 @@ theorem comp_dualHomLinearEquiv (d : ℤ) (g : T.obj i ⟶ E⟦d⟧) :
   rw [dualHomLinearEquiv, LinearEquiv.trans_apply, postcompShiftLinearEquivOfTriangEnvelope_apply]
   exact T.comp_homLinearEquiv (P := (singleton F).triangEnvelope) i _ _ R _ _
 
+variable {m : ℕ} {N : ComposableArrows C m}
+    (U : N.DistinguishedFactors) (j : Fin m)
+    (hE' : (singleton E).triangEnvelope (U.obj j))
+    (h₀' : ∀ t : ℤ, Subsingleton (N.left ⟶ F⟦t⟧))
+    (h' : ∀ l, l ≠ j → (singleton F).triangEnvelope.leftOrthogonal (U.obj l))
+    {a : M.obj i.succ ⟶ N.obj j.succ} {b : M.right ⟶ N.right} {c : T.obj i ⟶ U.obj j}
+    (hb : M.map (homOfLE (Fin.le_last i.succ)) ≫ b =
+      a ≫ N.map (homOfLE (Fin.le_last j.succ)))
+    (hc : T.π i ≫ c = a ≫ U.π j)
+
+include hb hc in
+/-- The extension of a map from the selected factor commutes with any compatible
+pair of squares at the selected and final stages. The two filtrations can have
+different lengths. -/
+theorem dualHomLinearEquiv_naturality (t : ℤ) (g : U.obj j ⟶ E⟦t⟧) :
+    T.dualHomLinearEquiv i hE h₀ h R hf t (c ≫ g) =
+      b ≫ U.dualHomLinearEquiv j hE' h₀' h' R hf t g := by
+  apply (T.isLocal_succ_to_last (P := (singleton F).triangEnvelope) i
+    (fun l hl ↦ h l hl.ne') _ ((singleton F).triangEnvelope.le_shift t F
+      ((singleton F).le_triangEnvelope _ (by simp)))).injective
+  change M.map (homOfLE (Fin.le_last i.succ)) ≫ _ =
+    M.map (homOfLE (Fin.le_last i.succ)) ≫ b ≫ _
+  rw [comp_dualHomLinearEquiv, ← Category.assoc _ b, hb, Category.assoc a,
+    comp_dualHomLinearEquiv, Category.assoc c, ← Category.assoc _ c, hc]
+  simp only [Category.assoc]
+
 end DistinguishedFactors
 
 end CategoryTheory.ComposableArrows

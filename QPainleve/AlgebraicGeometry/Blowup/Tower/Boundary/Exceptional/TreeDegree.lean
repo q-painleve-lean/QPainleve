@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Generation
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Integral
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Rigidity
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.IntegralTotal
 
 /-! # Tree degree on the total transform at a boundary centre -/
 
@@ -49,18 +48,15 @@ theorem hasNonnegativeTreeDegree_totalExceptional_alongBoundary
   have hr := ht.isRegularPointTower f
   have h₀ :=
     X.bijective_baseRingToGlobalSections_of_isAlgClosed_of_isReduced_of_connectedSpace k
-  obtain ⟨m, σ, E, ha, hs, h, -, hc⟩ :=
-    exists_isExceptionalFlag_integral_alongBoundary (i := i) J hr a
+  obtain ⟨m, σ, ha, hs, h, -, hc⟩ :=
+    exists_isExceptionalFlag_totalExceptional_integral_alongBoundary (i := i) J k ht
+      h₀.surjective a
   intro _ _ L N q S hm hp hN
   have hσ (j) : σ j ∈ S := (hs _).mp ⟨j, rfl⟩
-  have he : E 0 = (T.totalExceptional a).val :=
-    ht.eq_totalExceptional_of_mk_eq k h₀.surjective a (h.cartier 0)
-      ((h.class_eq 0).trans (congrArg _ ha))
-  rw [← he]
-  have hdeg := h.hasNonnegativeTreeDegree_mul_exceptionalTail k hr 0
+  subst a
+  exact h.hasNonnegativeTreeDegree_mul_exceptionalTail k hr 0
     (fun j _ ↦ (hc j).2.1) (fun j _ ↦ hr.centreResidueDegree_eq_one_of_isAlgClosed k (σ j))
-    (fun j _ ↦ (hc j).2.2.le) ha.ge L
+    (fun j _ ↦ (hc j).2.2.le) le_rfl L
     (fun {_ _} _ _ hle ↦ hm (hσ _) (hσ _) (σ.monotone hle)) (hp _ (hσ _)) N hN
-  simpa only [ha] using hdeg
 
 end TauCeti.AlgebraicGeometry.BlowupTower
