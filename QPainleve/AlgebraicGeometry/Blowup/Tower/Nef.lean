@@ -5,15 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 
 /-!
 # Nef classes in ordered point-blowup coordinates

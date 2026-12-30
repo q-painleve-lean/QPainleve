@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import TauCeti.AlgebraicGeometry.IdealSheaf.SubschemeMap
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Pushforward.BaseChange
 
 /-! # The sheaf of a closed subscheme commutes with arbitrary pullback -/
@@ -24,23 +24,18 @@ variable {X Y : Scheme.{u}} (I : Y.IdealSheafData) (f : X ⟶ Y)
 
 local notation "F" => Scheme.Modules.pullback f
 
-private theorem subschemeComap_isPullback :
-    IsPullback (I.comap f).subschemeι (subschemeMap (I.comap f) I f (I.le_map_comap f))
-      f I.subschemeι :=
-  isPullback_of_isClosedImmersion _ _ _ _ (by simp) (by simp)
-
 /-- Pullback identifies the structure sheaf of a closed subscheme viewed
 on the ambient scheme with the quotient by the inverse image ideal. -/
 def pullbackPushforwardSubschemeIso :
     (F).obj I.pushforwardSubscheme ≅ (I.comap f).pushforwardSubscheme :=
-  (I.subschemeComap_isPullback f).flip.pullbackPushforwardUnitIso
+  (I.isPullback_comap_subschemeι f).flip.pullbackPushforwardUnitIso
 
 @[reassoc (attr := simp)]
 theorem map_toPushforwardSubscheme_pullbackPushforwardSubschemeIso_hom :
     (F).map I.toPushforwardSubscheme ≫ (I.pullbackPushforwardSubschemeIso f).hom =
       (pullbackObjUnitIso f).hom ≫ (I.comap f).toPushforwardSubscheme := by
   rw [toPushforwardSubscheme_def, toPushforwardSubscheme_def]
-  have hp := (I.subschemeComap_isPullback f).flip
+  have hp := (I.isPullback_comap_subschemeι f).flip
   exact hp.pullback_map_unitToPushforwardObjUnit_comp_pullbackPushforwardUnitIso_hom
 
 @[reassoc (attr := simp)]

@@ -63,15 +63,4 @@ instance isIso_derivedPullbackCounit_app (P : CochainComplex Y.Modules ℤ) [P.I
       (CochainComplex.KFlat.mk P) = P := by simp
   rwa [NatTrans.isIso_app_iff_of_iso f.derivedPullbackCounit (eqToIso e)] at h
 
-/-- K-flat complexes compute derived pullback without any flatness condition on `f`. -/
-def derivedPullbackKFlatIso (P : CochainComplex Y.Modules ℤ) [P.IsKFlat] :
-    f.derivedPullback.obj (Q.obj P) ≅ Q.obj ((F).obj P) :=
-  asIso (f.derivedPullbackCounit.app P)
-
-@[simp] theorem derivedPullbackKFlatIso_hom (P : CochainComplex Y.Modules ℤ) [P.IsKFlat] :
-    (f.derivedPullbackKFlatIso P).hom = f.derivedPullbackCounit.app P := (rfl)
-
-@[simp] theorem derivedPullbackKFlatIso_inv (P : CochainComplex Y.Modules ℤ) [P.IsKFlat] :
-    (f.derivedPullbackKFlatIso P).inv = inv (f.derivedPullbackCounit.app P) := (rfl)
-
 end AlgebraicGeometry.Scheme.Hom

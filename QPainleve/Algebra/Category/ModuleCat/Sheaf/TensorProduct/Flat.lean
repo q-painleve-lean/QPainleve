@@ -9,8 +9,7 @@ public import Mathlib.RingTheory.Flat.Basic
 public import TauCeti.Algebra.Category.ModuleCat.Sheaf.TensorProduct.Closed
 public import TauCeti.Algebra.Category.ModuleCat.Sheaf.Pullback.Stalk
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.TensorProduct.Stalk
-import TauCeti.Algebra.Category.ModuleCat.Sheaf.Skyscraper
-import TauCeti.Algebra.Category.ModuleCat.Sheaf.Stalk
+import QPainleve.Algebra.Category.ModuleCat.Sheaf.Skyscraper.Adjunction
 import TauCeti.CategoryTheory.Abelian.Exact
 
 /-! # Flatness of sheaves of modules on ringed spaces -/
@@ -48,18 +47,6 @@ private theorem injective_stalk_whiskerLeft_iff {N P : SheafOfModules.{u} (ringC
   refine (e.toEquiv.injective_comp _).symm.trans (Iff.trans ?_ (d.toEquiv.comp_injective _))
   exact iff_of_eq (congrArg Function.Injective (congrArg DFunLike.coe h))
 
-private theorem skyscraperStalkEquiv_comp (x : X) (T : Type u) [AddCommGroup T]
-    [Module ↑(TopCat.Presheaf.stalk R.obj x) T]
-    (g : M ⟶ skyscraper R x T) :
-    (skyscraperStalkEquiv R x T).toLinearMap.comp (stalkMapCommRing (S := R.obj) x g.val) =
-      (skyscraperHomEquiv x T M).symm g := by
-  ext s
-  obtain ⟨U, hx, m, rfl⟩ := TopCat.Presheaf.exists_germ_eq M.val.presheaf s
-  exact (congrArg (skyscraperStalkEquiv R x T)
-    (stalkMapCommRing_germ (S := R.obj) x g.val U hx m)).trans
-    ((skyscraperStalkEquiv_germ (R := R) x T U hx (g.val.app _ m)).trans
-      (skyscraperHomEquiv_symm_apply_germ x T M g U hx m).symm)
-
 /-- Tensoring with a sheaf is exact precisely when all its stalks are flat. -/
 theorem preservesFiniteLimits_tensorLeft_iff_flat_stalk :
     PreservesFiniteLimits (tensorLeft M) ↔ ∀ x : X,
@@ -68,27 +55,22 @@ theorem preservesFiniteLimits_tensorLeft_iff_flat_stalk :
   · intro h x
     apply Module.Flat.iff_lTensor_preserves_injective_linearMap.mpr
     intro N P _ _ _ _ g hg
-    -- Test exactness on the map of skyscrapers induced by the injection at x.
-    let e := skyscraperStalkEquiv R x N
-    let d := skyscraperStalkEquiv R x P
-    let a := skyscraperHomEquiv x P (skyscraper R x N) (g.comp e.toLinearMap)
-    have ha : Mono a := by
-      constructor
-      intro Z b c he
-      apply (skyscraperHomEquiv x N Z).symm.injective
-      rw [← skyscraperStalkEquiv_comp, ← skyscraperStalkEquiv_comp]
-      change b ≫ skyscraperHomEquiv x P _ _ = c ≫ skyscraperHomEquiv x P _ _ at he
-      rw [← skyscraperHomEquiv_naturality_left, ← skyscraperHomEquiv_naturality_left] at he
-      have hh := (skyscraperHomEquiv x P Z).injective he
-      exact LinearMap.ext fun s ↦ hg (DFunLike.congr_fun hh s)
+    -- The skyscraper functor preserves injections. The stalk of the induced
+    -- map is identified with the original injection by the adjunction counit.
+    let f := ModuleCat.ofHom g
+    have : Mono f := (ModuleCat.mono_iff_injective f).mpr hg
+    let a := (skyscraperFunctor R x).map f
     have hi := (injective_stalk_whiskerLeft_iff M a x).mp
       ((mono_iff_forall_injective_stalkMapCommRing (M ◁ a)).mp ((tensorLeft M).map_mono a) x)
-    have he := skyscraperStalkEquiv_comp _ x P a
-    rw [show (skyscraperHomEquiv x P _).symm a = g.comp e.toLinearMap from
-      Equiv.symm_apply_apply _ _] at he
+    let ε := (stalkSkyscraperAdjunction R x).counit
+    let e := (asIso (ε.app (ModuleCat.of _ N))).toLinearEquiv
+    let d := (asIso (ε.app (ModuleCat.of _ P))).toLinearEquiv
+    have he : d.toLinearMap.comp (stalkMapCommRing (S := R.obj) x a.val) =
+        g.comp e.toLinearMap :=
+      congrArg ModuleCat.Hom.hom (ε.naturality f)
     let L := ↑(TopCat.Presheaf.stalk M.val.presheaf x)
     have hi' : Function.Injective ((g.comp e.toLinearMap).lTensor L) := by
-      rw [← he, LinearMap.lTensor_comp]
+      erw [← he, LinearMap.lTensor_comp]
       exact (d.lTensor L).injective.comp hi
     rw [LinearMap.lTensor_comp] at hi'
     exact ((e.lTensor L).toEquiv.injective_comp _).mp hi'
