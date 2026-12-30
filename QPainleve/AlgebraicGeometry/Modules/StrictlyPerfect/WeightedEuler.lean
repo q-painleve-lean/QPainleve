@@ -34,22 +34,18 @@ variable {X : Scheme.{u}} [IsIntegral X]
 perfect representative. -/
 theorem derivedWeightedEulerChar_eq_classIntersectionNumber_determinantClass_add
     [IsNoetherian X] (h : isStrictlyPerfect X K)
-    (hd : ∀ (i : ℤ) (x : X), HasProjectiveDimensionLE
-      (ModuleCat.of (X.presheaf.stalk x) ((K.homology i).presheaf.stalk x)) 1)
     (ht : ∀ i, genericPoint X ∉ (K.homology i).stalkSupport)
     (H : LineBundleClass X) (d : ℤ) :
     derivedWeightedEulerChar k H d (Q.obj K) =
       classIntersectionNumber k X H h.determinantClass +
         d * derivedLengthEulerChar k (Q.obj K) := by
-  rw [derivedWeightedEulerChar_def, h.derivedTorsionClass_eq_determinantClass hd ht]
+  rw [derivedWeightedEulerChar_def, h.derivedTorsionClass_eq_determinantClass ht]
   rfl
 
 /-- For an effective Cartier curve the intersection term is minus the Euler pairing
 with any line on the curve, since generic exactness kills the virtual rank. -/
 theorem derivedWeightedEulerChar_eq_neg_eulerPairingBelow_add
     [IsProper (X ↘ Spec (.of k))] (h : isStrictlyPerfect X K)
-    (hd : ∀ (i : ℤ) (x : X), HasProjectiveDimensionLE
-      (ModuleCat.of (X.presheaf.stalk x) ((K.homology i).presheaf.stalk x)) 1)
     (ht : ∀ i, genericPoint X ∉ (K.homology i).stalkSupport)
     {I : X.IdealSheafData} (hI : I.IsEffectiveCartier) (hC : topologicalKrullDim I.subscheme ≤ 1)
     (L : InvertibleSheaf I.subscheme) (d : ℤ) :
@@ -61,7 +57,7 @@ theorem derivedWeightedEulerChar_eq_neg_eulerPairingBelow_add
   have hr (c : I.subscheme) : h.virtualRank (I.subschemeι c) = 0 :=
     (h.isLocallyConstant_virtualRank.apply_eq_of_preconnectedSpace _ _).trans
       (h.virtualRank_eq_zero_of_notMem_stalkSupport _ ht)
-  rw [h.derivedWeightedEulerChar_eq_classIntersectionNumber_determinantClass_add k hd ht,
+  rw [h.derivedWeightedEulerChar_eq_classIntersectionNumber_determinantClass_add k ht,
     classIntersectionNumber_comm,
     classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k hI hC,
     h.eulerPairingBelow_pushforward_eq k hC I.subschemeι L hr, zero_mul, zero_sub, neg_neg]

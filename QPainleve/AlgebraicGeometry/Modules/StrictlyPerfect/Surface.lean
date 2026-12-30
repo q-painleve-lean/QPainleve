@@ -7,9 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.TorsionDivisor
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ProjectiveDimension
-public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 
-/-! # The determinant comparison on a smooth surface -/
+/-! # Boundaries and point sheaves on surfaces -/
 
 public section
 
@@ -20,13 +19,14 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
 
+section
+
 variable {X : Scheme.{u}}
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))]
     [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
     {K : CochainComplex X.Modules ℤ}
 
-include k
-
+include k in
 /-- Pointwise test for the vector bundle boundaries on a smooth surface.
 It is enough to test ordinary maps into the individual cohomology sheaves. -/
 theorem isFiniteLocallyFree_boundaries_iff_subsingleton_hom_skyscraperResidueField
@@ -41,21 +41,29 @@ theorem isFiniteLocallyFree_boundaries_iff_subsingleton_hom_skyscraperResidueFie
   have := h.isFinitePresentation_homology i
   exact stalk_hasProjectiveDimensionLE_one_iff_subsingleton_hom_skyscraperResidueField k _
 
+end
+
 universe w
 
-/-- On a smooth integral surface the determinant computes the class of the
-alternating cycle for torsion cohomology without point subobjects. -/
-theorem derivedTorsionClass_eq_determinantClass_of_subsingleton_hom_skyscraperResidueField
-    [IsIntegral X] [IsNoetherian X] [HasDerivedCategory.{w} X.Modules]
-    (h : isStrictlyPerfect X K)
-    (ht : ∀ i, genericPoint X ∉ (K.homology i).stalkSupport)
-    (hp : ∀ (i : ℤ) (x : X), IsClosed ({x} : Set X) →
-      Subsingleton (skyscraperResidueField x ⟶ K.homology i)) :
-    letI := (X ↘ Spec (.of k)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-    DerivedCategory.derivedTorsionClass (DerivedCategory.Q.obj K) =
-      Additive.ofMul h.determinantClass :=
-  letI := (X ↘ Spec (.of k)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
-  h.derivedTorsionClass_eq_determinantClass_of_boundaries
-    ((h.isFiniteLocallyFree_boundaries_iff_subsingleton_hom_skyscraperResidueField k).mpr hp) ht
+open DerivedCategory
+
+variable {X : Scheme.{u}} [IsIntegral X] [IsNoetherian X]
+    [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
+    [HasDerivedCategory.{w} X.Modules] {K : CochainComplex X.Modules ℤ}
+    {M : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
+
+/-- On a projective surface, trivial determinant and Euler characteristic one
+detect the graph of a rational point among coherent torsion sheaves. -/
+theorem graphLineProperty_iff_determinantClass_eq_one_and_lengthEulerChar_eq_one
+    (h : isStrictlyPerfect X K) {i : ℤ} (e : Q.obj K ≅ (singleFunctor X.Modules i).obj M)
+    (ht : genericPoint X ∉ M.stalkSupport)
+    (k : Type u) [Field k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
+    (hd : topologicalKrullDim X = 2) :
+    (X ↘ Spec (.of k)).graphLineProperty (Core.mk M) ↔
+      h.determinantClass = 1 ∧ lengthEulerChar k M = 1 := by
+  rw [M.graphLineProperty_iff_torsionClass_eq_zero_and_lengthEulerChar_eq_one ht k hd,
+    ← Additive.ofMul.injective.eq_iff (a := h.determinantClass) (b := 1),
+    h.ofMul_determinantClass_eq_smul_torsionClass e ht, ofMul_one,
+    i.negOnePow.isUnit.smul_eq_zero]
 
 end AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
