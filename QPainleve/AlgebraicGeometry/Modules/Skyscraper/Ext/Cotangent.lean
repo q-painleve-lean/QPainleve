@@ -65,7 +65,7 @@ theorem skyscraperResidueFieldExtZeroEquiv_apply (a : Ext.{u} P P 0) :
 
 /-- The inverse degree-zero comparison acts on the stalk by multiplication
 by the given residue scalar. -/
-@[simp] theorem skyscraperResidueFieldExtZeroEquiv_symm_apply (r : κ) :
+@[simp] theorem skyscraperResidueFieldSelfExtAddEquiv_extZeroEquiv_symm_apply (r : κ) :
     skyscraperResidueFieldSelfExtAddEquiv p 0 ((skyscraperResidueFieldExtZeroEquiv p k).symm r) =
       Ext.mk₀ (ModuleCat.ofHom (LinearMap.mulLeft A r)) := by
   apply ((maximalIdeal A).extZeroQuotientEquiv (A ⧸ maximalIdeal A)).injective
@@ -75,7 +75,7 @@ by the given residue scalar. -/
 
 /-- The inverse sends a functional to the extension obtained by pushing out
 the maximal ideal sequence along the induced linear map. -/
-@[simp] theorem skyscraperResidueFieldExtOneEquiv_symm_apply
+@[simp] theorem skyscraperResidueFieldSelfExtAddEquiv_extOneEquiv_symm_apply
     (φ : Module.Dual κ (CotangentSpace A)) :
     skyscraperResidueFieldSelfExtAddEquiv p 1 ((skyscraperResidueFieldExtOneEquiv p k).symm φ) =
       (maximalIdeal A).cotangentHomEquivExtOne (A ⧸ maximalIdeal A) φ := by
@@ -91,6 +91,7 @@ theorem skyscraperResidueFieldExtOneEquiv_apply (a : Ext.{u} P P 1) :
     skyscraperResidueFieldExtOneEquiv p k a =
       ((m).cotangentHomEquivExtOne (A ⧸ m)).symm (skyscraperResidueFieldSelfExtAddEquiv p 1 a) := by
   exact ((m).cotangentHomEquivExtOne (A ⧸ m)).eq_symm_apply.mpr (by
-    rw [← skyscraperResidueFieldExtOneEquiv_symm_apply p k, LinearEquiv.symm_apply_apply])
+    rw [← skyscraperResidueFieldSelfExtAddEquiv_extOneEquiv_symm_apply p k,
+      LinearEquiv.symm_apply_apply])
 
 end AlgebraicGeometry.Scheme.Modules
