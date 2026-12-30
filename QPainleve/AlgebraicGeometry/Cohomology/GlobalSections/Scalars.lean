@@ -5,13 +5,13 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
+public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Adjunction
 
 /-! # The adjunction comparison with global functions -/
 
 public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+open CategoryTheory
 
 open CategoryTheory.MonoidalCategory
 open TauCeti.AlgebraicGeometry.Scheme.Modules
