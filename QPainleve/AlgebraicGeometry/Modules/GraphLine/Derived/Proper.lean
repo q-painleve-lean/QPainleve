@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Fiber
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Proper.Fiber
 import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Section
 
 /-! # Reconstructing sections from point sheaves in proper flat families -/

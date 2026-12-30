@@ -9,7 +9,7 @@ public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.TExact
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 public import Mathlib.Algebra.Module.FinitePresentation
 public import Mathlib.RingTheory.Nakayama
-import QPainleve.CategoryTheory.Triangulated.Homology.Index
+import QPainleve.CategoryTheory.Triangulated.Homology.Finite
 import TauCeti.Algebra.Category.ModuleCat.ExtendScalars.Quotient
 import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Adjunction
 

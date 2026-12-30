@@ -8,7 +8,7 @@ module
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.BaseChange
 public import TauCeti.Algebra.Homology.ModuleCat.RankLocus
 import TauCeti.Algebra.Homology.ModuleCat.KFlat.ExtendScalarsComp
-import TauCeti.Algebra.Homology.DerivedCategory.TStructure
+import QPainleve.Algebra.Homology.DerivedCategory.Homology.SingleDegree
 
 /-! # Fibre ranks of a derived object -/
 
@@ -110,13 +110,7 @@ theorem mem_singleDegreeHomologyRankLocus_iff_nonempty_iso {F : Type u} [Field F
   rw [mem_singleDegreeHomologyRankLocus_iff K f hp]
   let L := (derivedExtendScalars f).obj K
   simp only [fieldHomologyRank_eq, Module.finrank_eq_rank]
-  have hs := exists_iso_singleFunctor_iff (ObjectProperty.singleton M).isoClosure L n
-  simp only [Iso.nonempty_iso_symm L, ← ObjectProperty.prop_map_iff,
-    ObjectProperty.map_isoClosure] at hs
-  rw [← ObjectProperty.isoClosure_strictMap, ObjectProperty.strictMap_singleton] at hs
-  simp only [ObjectProperty.prop_isoClosure_iff,
-    ObjectProperty.singleton_iff, exists_prop, exists_eq_left'] at hs
-  rw [Iso.nonempty_iso_symm, hs]
+  rw [Iso.nonempty_iso_symm, nonempty_iso_singleFunctor_iff]
   constructor
   · intro h
     let e := LinearEquiv.ofRankEq (R := F) ((homologyFunctor (ModuleCat F) n).obj L) M
