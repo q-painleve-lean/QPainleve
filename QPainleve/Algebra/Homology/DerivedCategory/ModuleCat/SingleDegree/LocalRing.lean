@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Basic
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.RankLocus
+public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Lift
 
 /-! # Single-degree presentations detected by one derived fibre -/

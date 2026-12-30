@@ -56,4 +56,21 @@ theorem residueHomologyRank_eq_of_tilde
     ((fieldHomologyRank_derivedExtendScalars P φ (IsLocalRing.residue S) n).trans
       (P.fieldHomologyRank_eq_of_ker_eq _ a hk n))
 
+/-- In an affine chart the prescribed residue rank profile pulls back
+to the single-degree rank locus of the presenting complex. -/
+theorem preimage_setOf_residueHomologyRank (n : ℤ) (r : ℕ)
+    {R : CommRingCat.{u}} [HasDerivedCategory.{w'} (Spec R).Modules]
+    [HasDerivedCategory.{v'} (ModuleCat.{u} R)] {j : Spec R ⟶ X} [IsOpenImmersion j]
+    {P : DerivedCategory (ModuleCat.{u} R)}
+    (e : (tilde.functor R).mapDerivedCategory.obj P ≅ j.derivedRestrict.obj K) :
+    j ⁻¹' {x | ∀ i, residueHomologyRank K x i = if i = n then (r : Cardinal) else 0} =
+      P.singleDegreeHomologyRankLocus n r := by
+  ext p
+  change PrimeSpectrum R at p
+  let a := algebraMap R p.asIdeal.ResidueField
+  have hp : p.asIdeal = RingHom.ker a := p.asIdeal.ker_algebraMap_residueField.symm
+  change (∀ i, residueHomologyRank K (j p) i = if i = n then (r : Cardinal) else 0) ↔ _
+  simp only [residueHomologyRank_eq_of_tilde e a hp]
+  exact (P.mem_singleDegreeHomologyRankLocus_iff a hp n r).symm
+
 end AlgebraicGeometry.Scheme.Modules

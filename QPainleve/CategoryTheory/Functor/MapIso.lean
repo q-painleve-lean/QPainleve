@@ -7,7 +7,7 @@ module
 
 public import Mathlib.CategoryTheory.Endomorphism
 
-/-! # Lifting automorphisms along a full functor -/
+/-! # Isomorphisms between functor values -/
 
 public section
 
@@ -15,7 +15,15 @@ namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D]
 
-variable (F : C ⥤ D) [F.Full] [F.ReflectsIsomorphisms]
+variable (F : C ⥤ D)
+
+/-- An isomorphism to a specified functor value can equivalently be given
+using any isomorphic representative of the input. -/
+theorem nonempty_iso_obj_iff_exists (K : D) (M : C) :
+    Nonempty (K ≅ F.obj M) ↔ ∃ N, Nonempty (N ≅ M) ∧ Nonempty (K ≅ F.obj N) :=
+  ⟨fun h ↦ ⟨M, ⟨Iso.refl M⟩, h⟩, fun ⟨_, ⟨d⟩, ⟨e⟩⟩ ↦ ⟨e ≪≫ F.mapIso d⟩⟩
+
+variable [F.Full] [F.ReflectsIsomorphisms]
 
 /-- Every isomorphism between images lifts along a full functor
 reflecting isomorphisms. -/

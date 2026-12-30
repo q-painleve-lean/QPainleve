@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
+import QPainleve.CategoryTheory.Functor.MapIso
 
 /-! # Transport of a single-degree presentation under cohomology comparison -/
 
@@ -19,12 +20,6 @@ namespace DerivedCategory
 
 variable {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory.{v} C]
 
-private theorem nonempty_iso_singleFunctor_iff_exists (K : DerivedCategory C) (n : ℤ) (M : C) :
-    Nonempty (K ≅ (singleFunctor C n).obj M) ↔
-      ∃ N, Nonempty (N ≅ M) ∧ Nonempty (K ≅ (singleFunctor C n).obj N) :=
-  ⟨fun h ↦ ⟨M, ⟨Iso.refl M⟩, h⟩,
-    fun ⟨_, ⟨d⟩, ⟨e⟩⟩ ↦ ⟨e ≪≫ (singleFunctor C n).mapIso d⟩⟩
-
 /-- Recognition of a single object with a specified coefficient by
 vanishing in the other degrees and identification in its own degree. -/
 theorem nonempty_iso_singleFunctor_iff (K : DerivedCategory C) (n : ℤ) (M : C) :
@@ -33,7 +28,8 @@ theorem nonempty_iso_singleFunctor_iff (K : DerivedCategory C) (n : ℤ) (M : C)
         Nonempty ((homologyFunctor C n).obj K ≅ M) := by
   let P : ObjectProperty C := fun N ↦ Nonempty (N ≅ M)
   have : P.IsClosedUnderIsomorphisms := ⟨fun e ⟨d⟩ ↦ ⟨e.symm ≪≫ d⟩⟩
-  exact (nonempty_iso_singleFunctor_iff_exists K n M).trans (exists_iso_singleFunctor_iff P K n)
+  exact ((singleFunctor C n).nonempty_iso_obj_iff_exists K M).trans
+    (exists_iso_singleFunctor_iff P K n)
 
 end DerivedCategory
 
@@ -64,7 +60,7 @@ theorem nonempty_iso_singleFunctor_iff_of_homology (N : D) :
       ∃ M, Nonempty (G.obj M ≅ N) ∧ Nonempty (K ≅ (singleFunctor C n).obj M) := by
   let P : ObjectProperty D := fun M ↦ Nonempty (M ≅ N)
   have : P.IsClosedUnderIsomorphisms := ⟨fun e ⟨d⟩ ↦ ⟨e.symm ≪≫ d⟩⟩
-  exact (nonempty_iso_singleFunctor_iff_exists L n N).trans
+  exact ((singleFunctor D n).nonempty_iso_obj_iff_exists L N).trans
     (exists_iso_singleFunctor_iff_of_homology G n hz e P)
 
 end CategoryTheory.Functor

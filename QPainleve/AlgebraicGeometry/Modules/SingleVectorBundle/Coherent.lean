@@ -22,27 +22,12 @@ public section
 open CategoryTheory CategoryTheory.Limits DerivedCategory
 open TauCeti TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Coherent
 
-universe u v w w'
+universe u v
 
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
     {K : DerivedCategory X.Modules} (n : ℤ) (r : ℕ)
-
-private theorem preimage_setOf_residueHomologyRank
-    {R : CommRingCat.{u}} [HasDerivedCategory.{w} (Spec R).Modules]
-    [HasDerivedCategory.{w'} (ModuleCat.{u} R)] {j : Spec R ⟶ X} [IsOpenImmersion j]
-    {P : DerivedCategory (ModuleCat.{u} R)}
-    (e : (tilde.functor R).mapDerivedCategory.obj P ≅ j.derivedRestrict.obj K) :
-    j ⁻¹' {x | ∀ i, residueHomologyRank K x i = if i = n then (r : Cardinal) else 0} =
-      P.singleDegreeHomologyRankLocus n r := by
-  ext p
-  change PrimeSpectrum R at p
-  let a := algebraMap R p.asIdeal.ResidueField
-  have hp : p.asIdeal = RingHom.ker a := p.asIdeal.ker_algebraMap_residueField.symm
-  change (∀ i, residueHomologyRank K (j p) i = if i = n then (r : Cardinal) else 0) ↔ _
-  simp only [residueHomologyRank_eq_of_tilde e a hp]
-  exact (P.mem_singleDegreeHomologyRankLocus_iff a hp n r).symm
 
 /-- A bounded above complex with finitely presented cohomology sheaves is
 a shifted vector bundle exactly when all its derived fibres have the required

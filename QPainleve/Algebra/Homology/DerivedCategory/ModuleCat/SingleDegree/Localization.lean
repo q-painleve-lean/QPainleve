@@ -9,6 +9,7 @@ public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.RankLocus
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Localization
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.LocalRing
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.TExact
+import QPainleve.Algebra.Homology.DerivedCategory.Homology.SingleDegree
 import QPainleve.Algebra.Homology.DerivedCategory.Homology.Bounds
 import Mathlib.RingTheory.Spectrum.Prime.Module
 
@@ -102,9 +103,8 @@ theorem isOpen_singleDegreeHomologyRankLocus_of_bounded
   have := hK n
   have ho : IsOpen {p : PrimeSpectrum R | p ∈ U ∧ Module.rankAtStalk (H n) p = r} := by
     have e : {p : PrimeSpectrum R | p ∈ U ∧ Module.rankAtStalk (H n) p = r} =
-        Subtype.val '' {p : U | Module.rankAtStalk (H n) p.val = r} := by
-      ext p
-      exact ⟨fun h ↦ ⟨⟨p, h.1⟩, h.2, rfl⟩, fun ⟨q, hq, e⟩ ↦ e ▸ ⟨q.property, hq⟩⟩
+        Subtype.val '' {p : U | Module.rankAtStalk (H n) p.val = r} :=
+      (Subtype.image_preimage_val U {p | Module.rankAtStalk (H n) p = r}).symm
     rw [e]
     exact Module.isOpen_freeLocus.isOpenMap_subtypeVal _
       (Module.isLocallyConstant_rankAtStalk_freeLocus.isOpen_fiber r)
