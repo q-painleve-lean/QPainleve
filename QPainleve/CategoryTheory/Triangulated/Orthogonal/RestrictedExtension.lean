@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.Orthogonal.ExtensionTriangle
+import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-! # Restriction of a semiorthogonal decomposition to a full subcategory -/
 
@@ -34,9 +35,9 @@ def restrictedExtensionMiddle : W.FullSubcategory ⥤ S.FullSubcategory :=
 @[simp] theorem restrictedExtensionMiddle_map_hom {T U : W.FullSubcategory} (f : T ⟶ U) :
     ((restrictedExtensionMiddle hw).map f).hom =
       eqToHom (restrictedExtensionMiddle_obj_obj hw T) ≫ f.hom.hom₂ ≫
-        eqToHom (restrictedExtensionMiddle_obj_obj hw U).symm := by
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  rfl
+        eqToHom (restrictedExtensionMiddle_obj_obj hw U).symm :=
+  ObjectProperty.map_hom_of_comp_ι_eq (restrictedExtensionMiddle_comp_ι hw) f
+    (restrictedExtensionMiddle_obj_obj hw T) (restrictedExtensionMiddle_obj_obj hw U)
 
 variable [P.IsStableUnderShiftBy (1 : ℤ)] (ho : Q ≤ P.rightOrthogonal)
 

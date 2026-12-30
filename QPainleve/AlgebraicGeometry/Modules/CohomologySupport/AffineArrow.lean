@@ -63,8 +63,9 @@ include hM hN e
 of the arrow on that chart. -/
 theorem preimage_derivedIsoLocus_eq_isoLocus :
     j ⁻¹' derivedIsoLocus (𝟙 X) φ = DerivedCategory.isoLocus a := by
-  obtain ⟨P, hP, g, δ, hT⟩ := ObjectProperty.distinguished_cocone_triangle (IsPerfect R) a hM hN
-  exact preimage_derivedIsoLocus_eq_isoLocus_of_isPerfect_cone hT hP e
+  rw [← derivedIsoLocus_derivedRestrict _ (IsPullback.id_vert j),
+    ← derivedIsoLocus_eq_of_arrow_iso _ e,
+    derivedIsoLocus_mapDerivedCategory_tilde_map a hM hN]
 
 /-- Testing on the entire image of an affine scheme is equivalent to derived
 base change of the local model, also for non-flat and non-reduced test schemes. -/
@@ -72,7 +73,7 @@ theorem image_range_subset_derivedIsoLocus_iff {A : Type u} [CommRing A]
     [HasDerivedCategory (ModuleCat.{u} A)] (f : R →+* A) :
     j '' Set.range (PrimeSpectrum.comap f) ⊆ derivedIsoLocus (𝟙 X) φ ↔
       IsIso ((derivedExtendScalars f).map a) := by
-  obtain ⟨P, hP, g, δ, hT⟩ := ObjectProperty.distinguished_cocone_triangle (IsPerfect R) a hM hN
-  exact image_range_subset_derivedIsoLocus_iff_of_isPerfect_cone hT hP e f
+  rw [Set.image_subset_iff, preimage_derivedIsoLocus_eq_isoLocus hM hN e]
+  exact DerivedCategory.range_subset_isoLocus_iff a hM hN f
 
 end AlgebraicGeometry.Scheme.Modules

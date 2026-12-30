@@ -73,9 +73,9 @@ def perfectRestrict :
     {K L : (perfectWithClosedSupport U).FullSubcategory} (f : K ⟶ L) :
     ((perfectExtendByZero U).map f).hom =
       eqToHom (perfectExtendByZero_obj_obj U K) ≫ (derivedExtendByZero U).map f.hom ≫
-        eqToHom (perfectExtendByZero_obj_obj U L).symm := by
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  rfl
+        eqToHom (perfectExtendByZero_obj_obj U L).symm :=
+  ObjectProperty.map_hom_of_comp_ι_eq (perfectExtendByZero_comp_ι U) f
+    (perfectExtendByZero_obj_obj U K) (perfectExtendByZero_obj_obj U L)
 
 @[simp] theorem perfectRestrict_obj_obj (K : (perfectAway (U : Set X)ᶜ).FullSubcategory) :
     ((perfectRestrict U).obj K).obj = U.ι.derivedRestrict.obj K.obj := by rfl
@@ -84,9 +84,9 @@ def perfectRestrict :
     {K L : (perfectAway (U : Set X)ᶜ).FullSubcategory} (f : K ⟶ L) :
     ((perfectRestrict U).map f).hom =
       eqToHom (perfectRestrict_obj_obj U K) ≫ U.ι.derivedRestrict.map f.hom ≫
-        eqToHom (perfectRestrict_obj_obj U L).symm := by
-  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  rfl
+        eqToHom (perfectRestrict_obj_obj U L).symm :=
+  ObjectProperty.map_hom_of_comp_ι_eq (perfectRestrict_comp_ι U) f
+    (perfectRestrict_obj_obj U K) (perfectRestrict_obj_obj U L)
 
 /-- Adjunction induced by extension by zero and restriction on the two full subcategories. -/
 def perfectExtendByZeroAdjunction : perfectExtendByZero U ⊣ perfectRestrict U :=

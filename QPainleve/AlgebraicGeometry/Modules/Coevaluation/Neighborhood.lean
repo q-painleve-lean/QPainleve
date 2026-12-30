@@ -59,8 +59,33 @@ theorem exists_open_boundaryTriangles [Finite J] :
     (isClosed_iUnion_of_finite fun j ↦ isClosed_cohomologySupport (hp j).1).closure_eq]
   exact Set.disjoint_iUnion_right.mpr fun j ↦ (hp j).2
 
-include hA hT in
+include hT in
 /-- On one open containing D, the connecting maps identify the whole
+diagram of fibres with the coefficient diagram shifted back by one. -/
+theorem exists_open_iso_derivedRestrict_of_boundaryTriangles_of_disjoint
+    (hd : Disjoint D (closure (⋃ j, cohomologySupport (T.obj j).obj₂))) :
+    ∃ V : X.Opens, D ⊆ V ∧
+      letI := HasDerivedCategory.standard V.toScheme.Modules
+      ∃ e : ((T ⋙ Triangle.π₃) ⋙ V.ι.derivedRestrict) ⋙
+          shiftFunctor (DerivedCategory V.toScheme.Modules) (-1 : ℤ) ≅
+            (T ⋙ Triangle.π₁) ⋙ V.ι.derivedRestrict,
+        ∀ j, e.hom.app j =
+          (V.ι.derivedRestrict.map (T.obj j).mor₃ ≫
+            (V.ι.derivedRestrict.commShiftIso (1 : ℤ)).hom.app (T.obj j).obj₁)⟦(-1 : ℤ)⟧' ≫
+            (shiftFunctorCompIsoId (DerivedCategory V.toScheme.Modules)
+              (1 : ℤ) (-1) (by decide)).hom.app (V.ι.derivedRestrict.obj (T.obj j).obj₁) := by
+  obtain ⟨V, hd, hv⟩ := (exists_open_boundaryTriangles_iff hT).mpr hd
+  let := HasDerivedCategory.standard V.toScheme.Modules
+  have hz (j : J) : IsZero (V.ι.derivedRestrict.obj (T.obj j).obj₂) := by
+    obtain ⟨h, _, _, _, he⟩ := (boundaryTriangles_iff _ _ _).mp (hv j)
+    rw [isZero_derivedRestrict_iff_disjoint_cohomologySupport, V.range_ι]
+    exact (subset_derivedIsoLocus_mor₃_iff h _).mp he
+  exact ⟨V, hd, V.ι.derivedRestrict.shiftMapTriangleMor₃Iso
+    (fun j ↦ ((boundaryTriangles_iff _ _ _).mp (hT j)).1) hz,
+    fun j ↦ V.ι.derivedRestrict.shiftMapTriangleMor₃Iso_hom_app _ _ j⟩
+
+include hA hT in
+/-- For a finite diagram, on one open containing D, the connecting maps identify the whole
 diagram of fibres with the coefficient diagram shifted back by one. -/
 theorem exists_open_iso_derivedRestrict_of_boundaryTriangles [Finite J] :
     ∃ V : X.Opens, D ⊆ V ∧
@@ -73,14 +98,7 @@ theorem exists_open_iso_derivedRestrict_of_boundaryTriangles [Finite J] :
             (V.ι.derivedRestrict.commShiftIso (1 : ℤ)).hom.app (T.obj j).obj₁)⟦(-1 : ℤ)⟧' ≫
             (shiftFunctorCompIsoId (DerivedCategory V.toScheme.Modules)
               (1 : ℤ) (-1) (by decide)).hom.app (V.ι.derivedRestrict.obj (T.obj j).obj₁) := by
-  obtain ⟨V, hd, hv⟩ := exists_open_boundaryTriangles hA hT
-  let := HasDerivedCategory.standard V.toScheme.Modules
-  have hz (j : J) : IsZero (V.ι.derivedRestrict.obj (T.obj j).obj₂) := by
-    obtain ⟨h, _, _, _, he⟩ := (boundaryTriangles_iff _ _ _).mp (hv j)
-    rw [isZero_derivedRestrict_iff_disjoint_cohomologySupport, V.range_ι]
-    exact (subset_derivedIsoLocus_mor₃_iff h _).mp he
-  exact ⟨V, hd, V.ι.derivedRestrict.shiftMapTriangleMor₃Iso
-    (fun j ↦ ((boundaryTriangles_iff _ _ _).mp (hT j)).1) hz,
-    fun j ↦ V.ι.derivedRestrict.shiftMapTriangleMor₃Iso_hom_app _ _ j⟩
+  exact exists_open_iso_derivedRestrict_of_boundaryTriangles_of_disjoint hT
+    ((exists_open_boundaryTriangles_iff hT).mp (exists_open_boundaryTriangles hA hT))
 
 end AlgebraicGeometry.Scheme.Modules

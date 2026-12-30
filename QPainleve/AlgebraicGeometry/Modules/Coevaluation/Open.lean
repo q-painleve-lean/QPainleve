@@ -46,6 +46,48 @@ def boundaryTrianglesOpenEquivalence :
       perfectExtendByZero U ⋙ (boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).inverse := by
   simp [boundaryTrianglesOpenEquivalence]
 
+@[simp] theorem boundaryTrianglesOpenEquivalence_unitIso_hom_app
+    (T : (boundaryTriangles (U : Set X)ᶜ A).FullSubcategory) :
+    (boundaryTrianglesOpenEquivalence U hA ha).unitIso.hom.app T =
+      (boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).unitIso.hom.app T ≫
+      (boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).inverse.map
+        ((perfectExtendByZeroEquivalence U).counitIso.inv.app
+          ((boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).functor.obj T)) ≫
+      eqToHom (by simp) := by
+  simp [boundaryTrianglesOpenEquivalence]
+
+@[simp] theorem boundaryTrianglesOpenEquivalence_unitIso_inv_app
+    (T : (boundaryTriangles (U : Set X)ᶜ A).FullSubcategory) :
+    (boundaryTrianglesOpenEquivalence U hA ha).unitIso.inv.app T =
+      eqToHom (by simp) ≫
+      (boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).inverse.map
+        ((perfectExtendByZeroEquivalence U).counitIso.hom.app
+          ((boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).functor.obj T)) ≫
+      (boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).unitIso.inv.app T := by
+  erw [eqToHom_refl, Category.id_comp]
+  simp [boundaryTrianglesOpenEquivalence]
+
+@[simp] theorem boundaryTrianglesOpenEquivalence_counitIso_hom_app
+    (K : (perfectWithClosedSupport U).FullSubcategory) :
+    (boundaryTrianglesOpenEquivalence U hA ha).counitIso.hom.app K =
+      eqToHom (by simp) ≫
+      (perfectExtendByZeroEquivalence U).inverse.map
+        ((boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).counitIso.hom.app
+          ((perfectExtendByZeroEquivalence U).functor.obj K)) ≫
+      (perfectExtendByZeroEquivalence U).unitIso.inv.app K := by
+  erw [eqToHom_refl, Category.id_comp]
+  simp [boundaryTrianglesOpenEquivalence]
+
+@[simp] theorem boundaryTrianglesOpenEquivalence_counitIso_inv_app
+    (K : (perfectWithClosedSupport U).FullSubcategory) :
+    (boundaryTrianglesOpenEquivalence U hA ha).counitIso.inv.app K =
+      (perfectExtendByZeroEquivalence U).unitIso.hom.app K ≫
+      (perfectExtendByZeroEquivalence U).inverse.map
+        ((boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).counitIso.inv.app
+          ((perfectExtendByZeroEquivalence U).functor.obj K)) ≫
+      eqToHom (by simp) := by
+  simp [boundaryTrianglesOpenEquivalence]
+
 /-- The middle vertices of the inverse recover the extensions by zero,
 naturally over the whole category of interior complexes. -/
 def boundaryTrianglesOpenEquivalenceInverseMiddleIso :
