@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.IsoLocus
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Arrow
-import QPainleve.AlgebraicGeometry.IdealSheaf.Affine
 
 /-! # Testing a perfect arrow on a closed subscheme -/
 
@@ -42,9 +41,11 @@ theorem inter_subset_derivedIsoLocus_iff_isIso_quotient_of_isPerfect_cone
       Arrow.mk (hW.fromSpec.derivedRestrict.map φ)) :
     (I.support : Set X) ∩ W ⊆ derivedIsoLocus (𝟙 X) φ ↔
       IsIso ((derivedExtendScalars (Ideal.Quotient.mk (I.ideal ⟨W, hW⟩))).map a) := by
-  rw [← image_range_subset_derivedIsoLocus_iff_of_isPerfect_cone hT hP e,
-    I.image_range_comap_quotientMk]
-
+  have h := I.range_glueDataObjι_ι_eq_support_inter ⟨W, hW⟩
+  rw [I.glueDataObjι_ι] at h
+  rw [← image_range_subset_derivedIsoLocus_iff_of_isPerfect_cone hT hP e]
+  erw [← Set.range_comp]
+  exact iff_of_eq (congrArg (· ⊆ derivedIsoLocus (𝟙 X) φ) h.symm)
 
 /-- On one affine chart test the isomorphism locus along the closed
 subscheme by derived extension to its full quotient ring. -/
