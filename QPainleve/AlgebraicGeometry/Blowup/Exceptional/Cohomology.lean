@@ -5,17 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
-public import TauCeti.AlgebraicGeometry.Cohomology.Basic
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Sequence
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Restriction
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Basic
-import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TwistingSheaf
-import TauCeti.AlgebraicGeometry.IdealSheaf.EulerCharacteristic
+import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.AlgebraicGeometry.Cohomology.ProjectiveSpace.Acyclic
 
 /-!
 # Cohomology of exceptional Cartier quotients
@@ -92,12 +86,6 @@ theorem subsingleton_cohomology_pointBlowup_exceptional_quotient_of_twist_one
     (by simpa only [zpow_one] using hM) q
   let b := Pi.basisFun (X.residueField p) (Fin 2)
   refine @Function.Injective.subsingleton _ _ _ e.injective ?_
-  cases q with
-  | zero =>
-    exact TauCeti.SymmetricAlgebra.subsingleton_cohomology_zero_twistingSheaf_of_neg
-      (by decide : (-1 : ℤ) < 0) b
-  | succ q =>
-    exact b.subsingleton_cohomology_twistingSheaf_of_neg_card_lt
-      (m := -1) (by decide) (Nat.succ_pos q)
+  exact (b.forall_subsingleton_cohomology_twistingSheaf_iff (-1)).mpr (by decide) q
 
 end AlgebraicGeometry.Scheme.IdealSheafData

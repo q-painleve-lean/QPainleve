@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Class
 public import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.IdealSheaf
 public import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
 import QPainleve.AlgebraicGeometry.IdealSheaf.QuotientSequence
+import QPainleve.AlgebraicGeometry.IdealSheaf.Support
 
 /-! # Torsion divisors of structure sheaves of effective Cartier divisors -/
 
@@ -23,9 +24,9 @@ variable {X : Scheme.{u}} [IsIntegral X] {I : X.IdealSheafData} (hI : I.IsEffect
 include hI in
 /-- The structure sheaf of an effective Cartier divisor is torsion on the ambient scheme. -/
 theorem genericPoint_notMem_stalkSupport_pushforwardSubscheme :
-    genericPoint X ∉ I.pushforwardSubscheme.stalkSupport :=
-  fun hx ↦ hI.genericPoint_notMem_support
-    (I.nontrivial_stalk_pushforwardSubscheme_iff.mp (Modules.mem_stalkSupport.mp hx))
+    genericPoint X ∉ I.pushforwardSubscheme.stalkSupport := by
+  rw [I.stalkSupport_pushforwardSubscheme]
+  exact hI.genericPoint_notMem_support
 
 variable [IsNoetherian X]
 

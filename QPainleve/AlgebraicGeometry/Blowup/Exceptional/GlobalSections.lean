@@ -6,16 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Restriction
-public import TauCeti.AlgebraicGeometry.Cohomology.Module.Base
-public import Mathlib.AlgebraicGeometry.Noetherian
 import QPainleve.AlgebraicGeometry.Blowup.Point.Cohomology
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.AlgebraicGeometry.Modules.Pushforward
+import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Derived.Degrees
 import TauCeti.AlgebraicGeometry.Cohomology.AffinePushforward
-import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TwistingSheaf
-import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Linear
-import TauCeti.AlgebraicGeometry.IdealSheaf.EulerCharacteristic
-import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Sequence
+import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-!
 # Global sections of nonnegative exceptional twists
@@ -45,7 +39,6 @@ local notation "Iₚ" => Scheme.Hom.ker (Scheme.fromSpecResidueField X p)
 local notation "Y" => blowup Iₚ
 local notation "π" => blowupToBase Iₚ
 local notation "E" => comap Iₚ π
-local notation "ι" => subschemeι E
 local notation "𝒥" =>
   IsEffectiveCartier.toInvertibleSheaf (isEffectiveCartier_comap_blowupToBase Iₚ)
 local notation:max "twist[" a ", " m "]" =>
@@ -59,35 +52,10 @@ theorem isZero_pushforward_pointBlowup_exceptional_quotient
     (a : LineBundleClass X) (m : ℤ) (hm : 0 < m) (M : InvertibleSheaf Y)
     (hM : LineBundleClass.mk M = twist[a, m]) :
     IsZero ((pushforward π).obj (M.obj ⊗ (E).pushforwardSubscheme)) := by
-  let κ : Type u := X.residueField p
-  obtain ⟨e, he, htwist⟩ := exists_iso_projectiveLine_residueField_exceptional_twist
-    p hp hdim
-  obtain ⟨t⟩ := htwist a m M hM
-  let X₀ := projectiveLine κ
-  let : (E).subscheme.Over (Spec (.of κ)) := ⟨e.inv ≫ X₀ ↘ Spec (.of κ)⟩
-  let : e.hom.IsOver (Spec (.of κ)) := ⟨by
-    -- Unfold the structure morphism of the exceptional subscheme chosen just above.
-    change e.hom ≫ e.inv ≫ (X₀ ↘ Spec (.of κ)) = _
-    rw [← Category.assoc, e.hom_inv_id, Category.id_comp]⟩
-  let N := (Scheme.Modules.pullback ι).obj M.obj
-  let qIso : M.obj ⊗ (E).pushforwardSubscheme ≅ (pushforward ι).obj N := by
-    simpa only [N, FiniteLocallyFreeSheaf.pullback_obj_obj, ObjectProperty.ιOfLE_obj_obj] using
-      (E).tensorPushforwardSubschemeIso ((InvertibleSheaf.toFiniteLocallyFree Y).obj M)
-  let c := ((e.hom.cohomologyPullbackBaseLinearEquivOfIsIso κ N 0).symm.trans
-    (cohomologyBaseLinearEquivOfIso κ ((Scheme.Modules.pullbackComp e.hom ι).app M.obj) 0)).trans
-      (cohomologyBaseLinearEquivOfIso κ t 0)
-  have := TauCeti.SymmetricAlgebra.subsingleton_cohomology_zero_twistingSheaf_of_neg
-    (R := κ) (neg_lt_zero.mpr hm) (Pi.basisFun κ (Fin 2))
-  let : Subsingleton (Cohomology N 0) := c.injective.subsingleton
-  let : Subsingleton Γ(N, ⊤) := (cohomologyZeroEquiv _).surjective.subsingleton
-  have hfac : ι ≫ π = (e.inv ≫ (X₀ ↘ Spec (.of κ))) ≫ X.fromSpecResidueField p := by
-    simpa only [← Category.assoc, e.inv_hom_id, Category.id_comp] using
-      congrArg (e.inv ≫ ·) he.w
-  have hι (y : (E).subscheme) : (ι ≫ π) y = p := by
-    rw [hfac, Scheme.Hom.comp_apply]
-    exact X.fromSpecResidueField_apply p _
-  exact ((ι ≫ π).isZero_pushforward_of_constant N p hι).of_iso
-    ((pushforward π).mapIso qIso ≪≫ (pushforwardComp ι π).app N)
+  refine ((π).higherDirectImageZeroIso.app _).isZero_iff.mp
+    ((hp.isZero_higherDirectImage_pointBlowup_exceptional_quotient_iff
+      hdim a m M ?_ 0).mpr ⟨fun _ ↦ hm, by simp⟩)
+  simpa only [blowupExceptionalClass_def, inv_zpow'] using hM
 
 /-- The direct image of the first arrow in the Cartier sequence of a positive exceptional
 twist is an isomorphism. The arrow is induced by the inclusion of the exceptional ideal. -/

@@ -19,10 +19,14 @@ universe u v w u' v' w'
 
 namespace CategoryTheory.Functor
 
-variable {C : Type u} [Category.{v} C] [Abelian C] [EnoughInjectives C]
+variable {C : Type u} [Category.{v} C] [Abelian C]
     [HasDerivedCategory.{w} C] [TauCeti.HasKInjectiveResolutions C]
     {D : Type u'} [Category.{v'} D] [Abelian D] [HasDerivedCategory.{w'} D]
     (F : C ⥤ D) [F.Additive] (n : ℤ)
+
+section
+
+variable [HasInjectiveResolutions C]
 
 /-- Acyclicity alone bounds the derived image of a single object from above. -/
 theorem isLE_rightDerivedFunctor_single_of_acyclic (M : C)
@@ -32,7 +36,72 @@ theorem isLE_rightDerivedFunctor_single_of_acyclic (M : C)
   exact (h ((j - n).toNat - 1)).of_iso
     ((F.rightDerivedFunctorSingleHomologyIso n _ j (by omega)).app M)
 
-variable [PreservesFiniteLimits F]
+variable (M : C)
+
+/-- On a single object the total right derived functor vanishes exactly
+when all classical right derived functors, including the zeroth, vanish. -/
+theorem isZero_rightDerivedFunctor_singleFunctor_obj_iff :
+    IsZero (F.rightDerivedFunctor.obj ((singleFunctor C 0).obj M)) ↔
+      ∀ n : ℕ, IsZero ((F.rightDerived n).obj M) := by
+  rw [isZero_iff_forall_isZero_homologyFunctor_obj]
+  refine ⟨fun h n ↦ ((F.rightDerivedFunctorHomologyIso n).app M).isZero_iff.mp (h n), ?_⟩
+  intro h i
+  have := F.isGE_rightDerivedFunctor_obj_singleFunctor_obj M
+  obtain hi | hi := lt_or_ge i 0
+  · exact isZero_of_isGE _ 0 i hi
+  lift i to ℕ using hi
+  exact ((F.rightDerivedFunctorHomologyIso i).app M).isZero_iff.mpr (h i)
+
+/-- A map of objects becomes invertible under the total right derived
+functor if and only if every classical right derived functor inverts it. -/
+theorem isIso_rightDerivedFunctor_map_singleFunctor_map_iff {M N : C} (φ : M ⟶ N) :
+    IsIso (F.rightDerivedFunctor.map ((singleFunctor C 0).map φ)) ↔
+      ∀ n : ℕ, IsIso ((F.rightDerived n).map φ) := by
+  rw [DerivedCategory.isIso_iff]
+  refine ⟨fun h n ↦ (NatIso.isIso_map_iff (F.rightDerivedFunctorHomologyIso n) φ).mp (h n), ?_⟩
+  intro h i
+  obtain hi | hi := lt_or_ge i 0
+  · have := F.isGE_rightDerivedFunctor_obj_singleFunctor_obj M
+    have := F.isGE_rightDerivedFunctor_obj_singleFunctor_obj N
+    exact (isZero_of_isGE (F.rightDerivedFunctor.obj ((singleFunctor C 0).obj M)) 0 i hi).isIso
+      (isZero_of_isGE (F.rightDerivedFunctor.obj ((singleFunctor C 0).obj N)) 0 i hi) _
+  lift i to ℕ using hi
+  exact (NatIso.isIso_map_iff (F.rightDerivedFunctorHomologyIso i) φ).mpr (h i)
+
+/-- The comparison from the ordinary to the total right derived functor is
+invertible exactly when the zeroth comparison is invertible and the
+positive derived functors vanish at the object. -/
+theorem isIso_rightDerivedFunctorSingleUnit_app_iff :
+    IsIso ((F.rightDerivedFunctorSingleUnit 0).app M) ↔
+      IsIso (F.toRightDerivedZero.app M) ∧ ∀ n : ℕ, IsZero ((F.rightDerived (n + 1)).obj M) := by
+  rw [DerivedCategory.isIso_iff]
+  constructor
+  · intro h
+    refine ⟨?_, fun n ↦ ?_⟩
+    · rw [F.toRightDerivedZero_app_eq_homologyFunctor_map_rightDerivedFunctorSingleUnit,
+        isIso_comp_left_iff, isIso_comp_right_iff]
+      exact h 0
+    refine ((F.rightDerivedFunctorHomologyIso (n + 1)).app M).isZero_iff.mp ?_
+    exact (isZero_homologyFunctor_obj_singleFunctor_obj (F.obj M)
+      (by omega : ((n + 1 : ℕ) : ℤ) ≠ 0)).of_iso (asIso
+        ((homologyFunctor D (↑(n + 1 : ℕ))).map ((F.rightDerivedFunctorSingleUnit 0).app M))).symm
+  rintro ⟨h₀, h⟩ i
+  obtain hi | rfl | hi := lt_trichotomy i 0
+  · have := F.isGE_rightDerivedFunctor_obj_singleFunctor_obj M
+    exact (isZero_homologyFunctor_obj_singleFunctor_obj (F.obj M) hi.ne).isIso
+      (isZero_of_isGE (F.rightDerivedFunctor.obj ((singleFunctor C 0).obj M)) 0 i hi) _
+  · rwa [F.toRightDerivedZero_app_eq_homologyFunctor_map_rightDerivedFunctorSingleUnit,
+      isIso_comp_left_iff, isIso_comp_right_iff] at h₀
+  · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hi.le
+    cases n with
+    | zero => simp at hi
+    | succ n =>
+      exact (isZero_homologyFunctor_obj_singleFunctor_obj (F.obj M) hi.ne').isIso
+        (((F.rightDerivedFunctorHomologyIso (n + 1)).app M).isZero_iff.mpr (h n)) _
+
+end
+
+variable [EnoughInjectives C] [PreservesFiniteLimits F]
 
 /-- On an acyclic object in degree `n`, the total right derived functor of
 a left exact functor is the ordinary functor in the same degree. -/
@@ -71,5 +140,24 @@ theorem rightDerivedFunctorSingleIsoOfAcyclic_hom_naturality {M N : C}
     (F.rightDerivedFunctor.map ((singleFunctor C n).map f)))).vert_comp
       ((singleFunctor D n).map_commSq
         (CommSq.mk ((F.rightDerivedFunctorSingleSelfIso n).hom.naturality f)))).w
+
+/-- In degree zero the inverse comparison for a left exact functor
+is the canonical derived unit. -/
+@[reassoc, simp]
+theorem rightDerivedFunctorSingleIsoOfAcyclic_zero_inv (M : C)
+    (h : ∀ i : ℕ, IsZero ((F.rightDerived (i + 1)).obj M)) :
+    (F.rightDerivedFunctorSingleIsoOfAcyclic 0 M h).inv =
+      (F.rightDerivedFunctorSingleUnit 0).app M := by
+  apply (cancel_mono (F.rightDerivedFunctorSingleIsoOfAcyclic 0 M h).hom).mp
+  rw [Iso.inv_hom_id]
+  apply hom_ext_of_isLE
+  rw [Functor.map_comp, Functor.map_id,
+    ← cancel_mono ((singleFunctorCompHomologyFunctorIso D 0).hom.app (F.obj M)),
+    Category.id_comp, Category.assoc,
+    homologyFunctor_map_rightDerivedFunctorSingleIsoOfAcyclic_hom,
+    rightDerivedFunctorSingleSelfIso_zero_hom_app, ← Category.assoc,
+    ← IsIso.comp_inv_eq, IsIso.inv_inv,
+    F.toRightDerivedZero_app_eq_homologyFunctor_map_rightDerivedFunctorSingleUnit,
+    Iso.hom_inv_id_app_assoc]
 
 end CategoryTheory.Functor

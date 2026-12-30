@@ -6,19 +6,21 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Inclusion
-public import TauCeti.AlgebraicGeometry.LineBundle.Power
+import QPainleve.AlgebraicGeometry.LineBundle.TensorDual.Evaluation
 
 /-!
-# Twisting a line bundle by a Cartier divisor
+# Twisting modules by a Cartier divisor
 
 Canceling the invertible Cartier ideal against its dual identifies
 maps `M(-D) ⟶ W` with maps `M ⟶ W(D)`. The cancellation uses the evaluation
-of the ideal sheaf against its dual.
+of the ideal sheaf against its dual. For arbitrary modules the positive
+twist map is induced by the canonical section. The resulting Cartier sequence
+is right exact and is short exact precisely when this map is monic.
 -/
 
 public noncomputable section
 
-open CategoryTheory MonoidalCategory
+open CategoryTheory MonoidalCategory Limits
 open TauCeti.AlgebraicGeometry
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
@@ -49,30 +51,24 @@ theorem IsEffectiveCartier.dualTensorIdealIso_inv (hI : I.IsEffectiveCartier) :
 /-- Cancelling the ideal against the positive twist on a module. -/
 def IsEffectiveCartier.positiveTwistIdealIso (hI : I.IsEffectiveCartier) (M : X.Modules) :
     (M ⊗ hI.toInvertibleSheaf.dual.obj) ⊗ I.sheaf ≅ M :=
-  α_ _ _ _ ≪≫ (M ◁ᵢ hI.dualTensorIdealIso) ≪≫ ρ_ M
+  let a := hI.dualTensorIdealIso
+  (tensorRightEquivalenceOfIso (β_ _ _ ≪≫ a) a).counitIso.app M
 
 /-- The forward map reassociates and evaluates the dual on the Cartier ideal. -/
 theorem IsEffectiveCartier.positiveTwistIdealIso_hom (hI : I.IsEffectiveCartier)
     (M : X.Modules) :
     (hI.positiveTwistIdealIso M).hom =
       (α_ M _ _).hom ≫ M ◁ hI.dualTensorIdealIso.hom ≫ (ρ_ M).hom :=
-  by rfl
+  tensorRightEquivalenceOfIso_counitIso_hom_app
+    (β_ _ _ ≪≫ hI.dualTensorIdealIso) hI.dualTensorIdealIso M
 
 /-- The inverse map inserts the dual and the Cartier ideal by inverse evaluation. -/
 theorem IsEffectiveCartier.positiveTwistIdealIso_inv (hI : I.IsEffectiveCartier)
     (M : X.Modules) :
     (hI.positiveTwistIdealIso M).inv =
       (ρ_ M).inv ≫ M ◁ hI.dualTensorIdealIso.inv ≫ (α_ M _ _).inv :=
-  by simp [positiveTwistIdealIso]
-
-/-- Cancelling the positive twist commutes with module morphisms. -/
-@[reassoc]
-theorem IsEffectiveCartier.positiveTwistIdealIso_hom_naturality (hI : I.IsEffectiveCartier)
-    {M N : X.Modules} (f : M ⟶ N) :
-    f ▷ hI.toInvertibleSheaf.dual.obj ▷ I.sheaf ≫ (hI.positiveTwistIdealIso N).hom =
-      (hI.positiveTwistIdealIso M).hom ≫ f := by
-  rw [positiveTwistIdealIso_hom, positiveTwistIdealIso_hom, associator_naturality_left_assoc,
-    ← whisker_exchange_assoc, rightUnitor_naturality, Category.assoc, Category.assoc]
+  tensorRightEquivalenceOfIso_counitIso_inv_app
+    (β_ _ _ ≪≫ hI.dualTensorIdealIso) hI.dualTensorIdealIso M
 
 /-- Cancel the Cartier ideal against its dual in the twist `W(D)(-D)`. -/
 def IsEffectiveCartier.tensorDualCancelIso (hI : I.IsEffectiveCartier) (W : InvertibleSheaf X) :
@@ -117,6 +113,132 @@ private def IsEffectiveCartier.tensorRightFullyFaithful (hI : I.IsEffectiveCarti
   rw [← hI.toInvertibleSheaf_obj, ← InvertibleSheaf.tensorRightDualEquivalence_inverse]
   exact hI.toInvertibleSheaf.tensorRightDualEquivalence.fullyFaithfulInverse
 
+/-- Cancelling the positive twist commutes with every module morphism. -/
+@[reassoc]
+theorem IsEffectiveCartier.positiveTwistIdealIso_hom_naturality (hI : I.IsEffectiveCartier)
+    {M N : X.Modules} (f : M ⟶ N) :
+    f ▷ hI.toInvertibleSheaf.dual.obj ▷ I.sheaf ≫ (hI.positiveTwistIdealIso N).hom =
+      (hI.positiveTwistIdealIso M).hom ≫ f := by
+  let a := hI.dualTensorIdealIso
+  exact (tensorRightEquivalenceOfIso (β_ _ _ ≪≫ a) a).counitIso.hom.naturality f
+
+open CategoryTheory.MonoidalClosed
+
+/-- The positive Cartier twist is the dual of the ideal sheaf. -/
+theorem IsEffectiveCartier.dual_toInvertibleSheaf_obj (hI : I.IsEffectiveCartier) :
+    hI.toInvertibleSheaf.dual.obj = (ihom I.sheaf).obj (𝟙_ X.Modules) := by
+  rw [InvertibleSheaf.dual_obj, hI.toInvertibleSheaf_obj]
+  rfl
+
+/-- The map to the positive twist is tensoring with the canonical Cartier section.
+It need not be injective for an arbitrary module. -/
+def IsEffectiveCartier.toPositiveTwist (hI : I.IsEffectiveCartier) (M : X.Modules) :
+    M ⟶ M ⊗ hI.toInvertibleSheaf.dual.obj :=
+  M.tensorWithSection ((eqToHom hI.dual_toInvertibleSheaf_obj.symm).app ⊤ I.dualSheafSection)
+
+theorem IsEffectiveCartier.toPositiveTwist_eq_tensorWithSection
+    (hI : I.IsEffectiveCartier) (M : X.Modules) :
+    hI.toPositiveTwist M = M.tensorWithSection
+      ((eqToHom hI.dual_toInvertibleSheaf_obj.symm).app ⊤ I.dualSheafSection) := by rfl
+
+@[reassoc] theorem IsEffectiveCartier.toPositiveTwist_naturality
+    (hI : I.IsEffectiveCartier) {M N : X.Modules} (φ : M ⟶ N) :
+    φ ≫ hI.toPositiveTwist N = hI.toPositiveTwist M ≫ φ ▷ hI.toInvertibleSheaf.dual.obj := by
+  rw [toPositiveTwist_eq_tensorWithSection, toPositiveTwist_eq_tensorWithSection,
+    Modules.tensorWithSection_comp_whiskerRight]
+
+private theorem IsEffectiveCartier.section_whiskerRight (hI : I.IsEffectiveCartier) :
+    let s := ((ihom I.sheaf).obj (𝟙_ X.Modules)).unitHomEquivTop.symm I.dualSheafSection
+    (s ≫ eqToHom hI.dual_toInvertibleSheaf_obj.symm) ▷ I.sheaf ≫
+      hI.dualTensorIdealIso.hom = I.tensorSheafι (𝟙_ X.Modules) := by
+  dsimp only
+  have he := I.tensorWithSection_dualSheafSection_comp_evaluation
+  erw [Modules.tensorWithSection_def, Category.assoc] at he
+  rw [dualTensorIdealIso_hom,
+    InvertibleSheaf.evaluationDualIso_hom_eq_ihom_ev_of_eq _ _ hI.toInvertibleSheaf_obj
+      hI.dual_toInvertibleSheaf_obj]
+  erw [← comp_whiskerRight_assoc, Category.assoc, eqToHom_trans, eqToHom_refl,
+    Category.comp_id, BraidedCategory.braiding_naturality_left_assoc,
+    braiding_tensorUnit_left_assoc, he, tensorSheafι_eq_whiskerLeft_sheafιUnit,
+    ← unitors_equal, leftUnitor_naturality, sheafιUnit_def]
+  rfl
+
+/-- After evaluation, the canonical section is the tensor of the ideal
+inclusion with its dual. -/
+theorem IsEffectiveCartier.toPositiveTwist_eq_whiskerLeft_tensorSheafι
+    (hI : I.IsEffectiveCartier) (M : X.Modules) :
+    hI.toPositiveTwist M =
+      (ρ_ M).inv ≫ M ◁
+        (hI.dualTensorIdealIso.inv ≫ I.tensorSheafι hI.toInvertibleSheaf.dual.obj) := by
+  erw [toPositiveTwist_eq_tensorWithSection, ← Modules.tensorWithSection_comp_whiskerLeft,
+    Modules.tensorWithSection_def, Category.assoc, ← whiskerLeft_comp]
+  refine congrArg (fun s ↦ (ρ_ M).inv ≫ M ◁ s) ?_
+  let L := hI.toInvertibleSheaf.dual.obj
+  apply hI.tensorRightFullyFaithful.map_injective
+  apply (cancel_mono hI.dualTensorIdealIso.hom).mp
+  erw [hI.section_whiskerRight]
+  change _ = (hI.dualTensorIdealIso.inv ≫ I.tensorSheafι L) ▷ I.sheaf ≫ _
+  rw [comp_whiskerRight,
+    tensorSheafι_whiskerRight L, Category.assoc, tensorSheafι_naturality_assoc,
+    Iso.inv_hom_id, Category.comp_id]
+
+@[reassoc]
+theorem IsEffectiveCartier.positiveTwistIdealIso_hom_comp_toPositiveTwist
+    (hI : I.IsEffectiveCartier) (M : X.Modules) :
+    (hI.positiveTwistIdealIso M).hom ≫ hI.toPositiveTwist M =
+      I.tensorSheafι (M ⊗ hI.toInvertibleSheaf.dual.obj) := by
+  rw [toPositiveTwist_eq_whiskerLeft_tensorSheafι, positiveTwistIdealIso_hom]
+  rw [Category.assoc, Category.assoc, Iso.hom_inv_id_assoc, ← whiskerLeft_comp,
+    Iso.hom_inv_id_assoc, tensorSheafι_eq_whiskerLeft_sheafιUnit,
+    tensorSheafι_eq_whiskerLeft_sheafιUnit, rightUnitor_tensor_hom,
+    whiskerLeft_comp, ← associator_naturality_right_assoc]
+
+/-- The canonical map vanishes after restriction to the divisor. -/
+-- Simplify before whiskering by a tensor product expands into associators.
+@[simp↓, reassoc (attr := simp↓)]
+theorem IsEffectiveCartier.toPositiveTwist_comp_restriction
+    (hI : I.IsEffectiveCartier) (M : X.Modules) :
+    let N := M ⊗ hI.toInvertibleSheaf.dual.obj
+    hI.toPositiveTwist M ≫ (ρ_ N).inv ≫ N ◁ I.toPushforwardSubscheme = 0 := by
+  dsimp only
+  apply (cancel_epi (hI.positiveTwistIdealIso M).hom).mp
+  rw [positiveTwistIdealIso_hom_comp_toPositiveTwist_assoc, tensorSheafι_def,
+    Category.assoc, Iso.hom_inv_id_assoc, comp_zero]
+  exact ((ShortComplex.mk _ _ I.sheafι_toPushforwardSubscheme).map
+    (tensorLeft (M ⊗ hI.toInvertibleSheaf.dual.obj))).zero
+
+/-- The positive Cartier sequence is right exact for every module. -/
+theorem IsEffectiveCartier.exact_and_epi_toPositiveTwist
+    (hI : I.IsEffectiveCartier) (M : X.Modules) :
+    let N := M ⊗ hI.toInvertibleSheaf.dual.obj
+    let S := ShortComplex.mk (hI.toPositiveTwist M) ((ρ_ N).inv ≫ N ◁ I.toPushforwardSubscheme)
+      (hI.toPositiveTwist_comp_restriction M)
+    S.Exact ∧ Epi S.g := by
+  let N := M ⊗ hI.toInvertibleSheaf.dual.obj
+  have h := (Functor.preservesFiniteColimits_iff_forall_exact_map_and_epi (tensorLeft N)).mp
+    inferInstance _ I.shortExact_toPushforwardSubscheme
+  refine (ShortComplex.exact_and_epi_g_iff_of_iso ?_).mp h
+  refine ShortComplex.isoMk (hI.positiveTwistIdealIso M) (ρ_ N) (Iso.refl _) ?_ ?_
+  · exact (hI.positiveTwistIdealIso_hom_comp_toPositiveTwist M).trans (I.tensorSheafι_def N)
+  · exact (Iso.hom_inv_id_assoc (ρ_ N) _).trans (Category.comp_id _).symm
+
+instance IsEffectiveCartier.mono_toPositiveTwist (hI : I.IsEffectiveCartier) (M : X.Modules)
+    [(tensorLeft M).PreservesMonomorphisms] : Mono (hI.toPositiveTwist M) := by
+  rw [hI.toPositiveTwist_eq_whiskerLeft_tensorSheafι]
+  let f := hI.dualTensorIdealIso.inv ≫ I.tensorSheafι hI.toInvertibleSheaf.dual.obj
+  have : Mono (M ◁ f) := (tensorLeft M).map_mono f
+  exact mono_comp (ρ_ M).inv (M ◁ f)
+
+/-- The positive Cartier sequence is short exact when the defining section
+acts injectively on the module. -/
+theorem IsEffectiveCartier.shortExact_toPositiveTwist
+    (hI : I.IsEffectiveCartier) (M : X.Modules) [Mono (hI.toPositiveTwist M)] :
+    let N := M ⊗ hI.toInvertibleSheaf.dual.obj
+    (ShortComplex.mk (hI.toPositiveTwist M) ((ρ_ N).inv ≫ N ◁ I.toPushforwardSubscheme)
+      (hI.toPositiveTwist_comp_restriction M)).ShortExact := by
+  obtain ⟨he, hp⟩ := hI.exact_and_epi_toPositiveTwist M
+  exact ShortComplex.ShortExact.mk' he (by assumption) hp
+
 /-- A map `M(-D) ⟶ W`, or equivalently a section of its `W`-valued dual, twisted
 by the inverse Cartier ideal to give a map `M ⟶ W(D)`. -/
 def IsEffectiveCartier.dualSectionTwist (hI : I.IsEffectiveCartier)
@@ -149,13 +271,10 @@ theorem IsEffectiveCartier.dualSectionTwist_comp_inclusion
   let e := hI.tensorDualCancelIso W
   let t := hI.dualSectionTwist M W
   let c := b ≫ e.inv
-  have hshift : I.tensorSheafι N.obj ▷ I.sheaf =
-      I.tensorSheafι (N.obj ⊗ I.sheaf) :=
-    (cancel_mono (I.tensorSheafι N.obj)).mp
-      (I.tensorSheafι_naturality (I.tensorSheafι N.obj))
   have hcomp : (c ≫ I.tensorSheafι N.obj) ▷ I.sheaf ≫ e.hom =
       I.tensorSheafι M ≫ b := by
-    rw [comp_whiskerRight, hshift, Category.assoc, tensorSheafι_naturality_assoc]
+    rw [comp_whiskerRight, tensorSheafι_whiskerRight N.obj, Category.assoc,
+      tensorSheafι_naturality_assoc]
     simp [c]
   have he (a : M ⟶ N.obj) : t.symm a = a ▷ I.sheaf ≫ e.hom := by
     rw [← IsEffectiveCartier.dualSectionTwist_whiskerRight hI M W (t.symm a),

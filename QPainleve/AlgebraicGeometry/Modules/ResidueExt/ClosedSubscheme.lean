@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Basic
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Stalk
-import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
+import QPainleve.AlgebraicGeometry.IdealSheaf.Support
 
 /-! # Local Ext on closed subschemes -/
 
@@ -31,14 +31,9 @@ local notation "M" => (L.obj ⊗ I.pushforwardSubscheme)
 theorem subsingleton_residueExt_tensor_pushforwardSubscheme_of_notMem
     (L : X.Modules) (hp : p ∉ I.support) (i : ℕ) :
     Subsingleton (residueExt k p (L ⊗ I.pushforwardSubscheme) i) := by
-  have hzero := not_nontrivial_iff_subsingleton.mp
-    (mt I.nontrivial_stalk_pushforwardSubscheme_iff.mp hp)
-  have : Subsingleton
-      (TopCat.Presheaf.stalk I.pushforwardSubscheme.val.presheaf p : Ab) := hzero
   let V := of R ((L ⊗ I.pushforwardSubscheme).presheaf.stalk p)
-  have : Subsingleton V :=
-    (TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf L
-      I.pushforwardSubscheme p).injective.subsingleton
+  have : Subsingleton V := not_nontrivial_iff_subsingleton.mp fun h ↦
+    hp (I.stalkSupport_tensor_pushforwardSubscheme_subset L (mem_stalkSupport.mpr h))
   change Subsingleton (Ext.{u} κ V i)
   exact TauCeti.subsingleton_ext_of_isZero_right κ (ModuleCat.isZero_of_subsingleton V) i
 
