@@ -55,26 +55,21 @@ def IsEffectiveCartier.positiveTwistIdealIso (hI : I.IsEffectiveCartier) (M : X.
   let a := hI.dualTensorIdealIso
   (tensorRightEquivalenceOfIso (β_ _ _ ≪≫ a) a).counitIso.app M
 
-/-- The forward map evaluates the dual ideal against the ideal. -/
-theorem IsEffectiveCartier.positiveTwistIdealIso_hom (hI : I.IsEffectiveCartier) (M : X.Modules) :
+/-- The forward map reassociates and evaluates the dual on the Cartier ideal. -/
+theorem IsEffectiveCartier.positiveTwistIdealIso_hom (hI : I.IsEffectiveCartier)
+    (M : X.Modules) :
     (hI.positiveTwistIdealIso M).hom =
-      (α_ M _ _).hom ≫ M ◁ hI.dualTensorIdealIso.hom ≫ (ρ_ M).hom := by rfl
+      (α_ M _ _).hom ≫ M ◁ hI.dualTensorIdealIso.hom ≫ (ρ_ M).hom :=
+  tensorRightEquivalenceOfIso_counitIso_hom_app
+    (β_ _ _ ≪≫ hI.dualTensorIdealIso) hI.dualTensorIdealIso M
 
-/-- The inverse inserts the dual ideal and the ideal via inverse evaluation. -/
-theorem IsEffectiveCartier.positiveTwistIdealIso_inv (hI : I.IsEffectiveCartier) (M : X.Modules) :
+/-- The inverse map inserts the dual and the Cartier ideal by inverse evaluation. -/
+theorem IsEffectiveCartier.positiveTwistIdealIso_inv (hI : I.IsEffectiveCartier)
+    (M : X.Modules) :
     (hI.positiveTwistIdealIso M).inv =
-      (ρ_ M).inv ≫ M ◁ hI.dualTensorIdealIso.inv ≫ (α_ M _ _).inv := by
-  rw [← Category.assoc]
-  rfl
-
-/-- Cancelling the positive twist commutes with every module morphism. -/
-@[reassoc]
-theorem IsEffectiveCartier.positiveTwistIdealIso_naturality (hI : I.IsEffectiveCartier)
-    {M N : X.Modules} (f : M ⟶ N) :
-    f ▷ hI.toInvertibleSheaf.dual.obj ▷ I.sheaf ≫ (hI.positiveTwistIdealIso N).hom =
-      (hI.positiveTwistIdealIso M).hom ≫ f := by
-  let a := hI.dualTensorIdealIso
-  exact (tensorRightEquivalenceOfIso (β_ _ _ ≪≫ a) a).counitIso.hom.naturality f
+      (ρ_ M).inv ≫ M ◁ hI.dualTensorIdealIso.inv ≫ (α_ M _ _).inv :=
+  tensorRightEquivalenceOfIso_counitIso_inv_app
+    (β_ _ _ ≪≫ hI.dualTensorIdealIso) hI.dualTensorIdealIso M
 
 /-- Cancel the Cartier ideal against its dual in the twist `W(D)(-D)`. -/
 def IsEffectiveCartier.tensorDualCancelIso (hI : I.IsEffectiveCartier) (W : InvertibleSheaf X) :
@@ -83,7 +78,7 @@ def IsEffectiveCartier.tensorDualCancelIso (hI : I.IsEffectiveCartier) (W : Inve
   (tensorRight I.sheaf).mapIso (InvertibleSheaf.tensorProductObjIso W L.dual) ≪≫
     hI.positiveTwistIdealIso W.obj
 
-/-- For a line bundle, first identify the tensor product object, then cancel on modules. -/
+/-- Cancellation for line bundles factors through cancellation on the underlying module. -/
 theorem IsEffectiveCartier.tensorDualCancelIso_eq (hI : I.IsEffectiveCartier)
     (W : InvertibleSheaf X) :
     hI.tensorDualCancelIso W =
@@ -118,6 +113,15 @@ private def IsEffectiveCartier.tensorRightFullyFaithful (hI : I.IsEffectiveCarti
     (tensorRight I.sheaf).FullyFaithful := by
   rw [← hI.toInvertibleSheaf_obj, ← InvertibleSheaf.tensorRightDualEquivalence_inverse]
   exact hI.toInvertibleSheaf.tensorRightDualEquivalence.fullyFaithfulInverse
+
+/-- Cancelling the positive twist commutes with every module morphism. -/
+@[reassoc]
+theorem IsEffectiveCartier.positiveTwistIdealIso_naturality (hI : I.IsEffectiveCartier)
+    {M N : X.Modules} (f : M ⟶ N) :
+    f ▷ hI.toInvertibleSheaf.dual.obj ▷ I.sheaf ≫ (hI.positiveTwistIdealIso N).hom =
+      (hI.positiveTwistIdealIso M).hom ≫ f := by
+  let a := hI.dualTensorIdealIso
+  exact (tensorRightEquivalenceOfIso (β_ _ _ ≪≫ a) a).counitIso.hom.naturality f
 
 open CategoryTheory.MonoidalClosed
 
