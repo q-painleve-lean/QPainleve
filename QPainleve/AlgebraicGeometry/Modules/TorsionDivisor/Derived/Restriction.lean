@@ -29,7 +29,7 @@ variable {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j]
 
 section Cycle
 
-variable [IrreducibleSpace X] [IrreducibleSpace U] [IsNoetherian X] [IsNoetherian U]
+variable [IrreducibleSpace X] [IrreducibleSpace U] [IsNoetherian X]
 
 /-- Restricting coherent cohomology commutes with the signed cycle for bounded
 complexes. The same holds for unbounded cohomology if the open contains all
@@ -37,9 +37,11 @@ codimension-one points, since restriction then preserves nonzero cycles. -/
 theorem derivedTorsionDivisor_mapDerivedCategory_pullback
     (hk : homologyIn (isFinitePresentation X) K)
     (hs : TStructure.t.bounded K ∨ ∀ p : CodimensionOnePoint X, (p : X) ∈ Set.range j) :
+    letI : IsNoetherian U := isNoetherian_of_finiteType j
     derivedTorsionDivisor ((pullback j).mapDerivedCategory.obj K) =
       WeilDivisor.pullback (CodimensionOnePoint.mapOfIsOpenImmersion_injective j)
         (derivedTorsionDivisor K) := by
+  have : IsNoetherian U := isNoetherian_of_finiteType j
   rw [derivedTorsionDivisor_def, derivedTorsionDivisor_def]
   refine homologyEulerSum_mapDerivedCategory_obj _ _ (fun e ↦ torsionDivisorOrZero_eq_of_iso e)
     (fun i ↦ ?_) (hs.imp
@@ -55,9 +57,11 @@ theorem derivedTorsionDivisor_eq_iff_mapDerivedCategory_pullback
     (hj : ∀ p : CodimensionOnePoint X, (p : X) ∈ Set.range j)
     {L : DerivedCategory X.Modules} (hk : homologyIn (isFinitePresentation X) K)
     (hl : homologyIn (isFinitePresentation X) L) :
+    letI : IsNoetherian U := isNoetherian_of_finiteType j
     derivedTorsionDivisor K = derivedTorsionDivisor L ↔
       derivedTorsionDivisor ((pullback j).mapDerivedCategory.obj K) =
         derivedTorsionDivisor ((pullback j).mapDerivedCategory.obj L) := by
+  have : IsNoetherian U := isNoetherian_of_finiteType j
   rw [derivedTorsionDivisor_mapDerivedCategory_pullback j hk (Or.inr hj),
     derivedTorsionDivisor_mapDerivedCategory_pullback j hl (Or.inr hj),
     (WeilDivisor.pullback_bijective_of_forall_mem_range j hj).1.eq_iff]

@@ -32,7 +32,9 @@ universe u
 
 variable {X : Scheme.{u}}
 
-private theorem exists_isFiniteLocallyFree_of_free_stalk
+/-- A finitely presented module with a free stalk is finite locally free
+on some open neighbourhood of that point. -/
+theorem exists_isFiniteLocallyFree_of_free_stalk
     (M : X.Modules) [M.IsFinitePresentation] (x : X)
     (hx : Module.Free (X.presheaf.stalk x) (M.presheaf.stalk x)) :
     ∃ U : X.Opens, x ∈ U ∧ isFiniteLocallyFree U.toScheme (M.restrict U.ι) := by

@@ -28,14 +28,16 @@ section Cycle
 
 variable [IrreducibleSpace X] [IrreducibleSpace U]
 
-variable [IsNoetherian X] [IsNoetherian U]
+variable [IsNoetherian X]
 
 /-- The torsion cycle restricts with its generic lengths, including multiplicities. -/
 @[simp]
 theorem torsionDivisor_pullback (hM : genericPoint U ∉ ((pullback j).obj M).stalkSupport) :
+    letI : IsNoetherian U := isNoetherian_of_finiteType j
     ((pullback j).obj M).torsionDivisor hM =
       WeilDivisor.pullback (CodimensionOnePoint.mapOfIsOpenImmersion_injective j)
         (M.torsionDivisor (mt (genericPoint_mem_stalkSupport_pullback_iff j M).mpr hM)) := by
+  have : IsNoetherian U := isNoetherian_of_finiteType j
   apply WeilDivisor.ext
   intro p
   rw [WeilDivisor.coeff_pullback, coeff_torsionDivisor, coeff_torsionDivisor,
@@ -45,9 +47,11 @@ theorem torsionDivisor_pullback (hM : genericPoint U ∉ ((pullback j).obj M).st
 of positive generic rank, since the rank cannot drop on a nonempty open. -/
 @[simp]
 theorem torsionDivisorOrZero_pullback :
+    letI : IsNoetherian U := isNoetherian_of_finiteType j
     ((pullback j).obj M).torsionDivisorOrZero =
       WeilDivisor.pullback (CodimensionOnePoint.mapOfIsOpenImmersion_injective j)
         M.torsionDivisorOrZero := by
+  have : IsNoetherian U := isNoetherian_of_finiteType j
   by_cases h : genericPoint X ∈ M.stalkSupport
   · have hs : ¬coherentTorsion X M := fun hm ↦ (coherentTorsion_iff.mp hm).2.2 h
     have hu : ¬coherentTorsion U ((pullback j).obj M) := fun hm ↦
