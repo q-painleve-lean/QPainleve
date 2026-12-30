@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Blowup.Tower.Picard
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Colon
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ResidualFactors
 
@@ -55,6 +55,21 @@ theorem class_residual_last :
       T.exceptionalClass (σ (Fin.last m)) := by
   rw [mk_toInvertibleSheaf_congr _ (h.cartier _) (residualFactors_last E)]
   exact h.class_eq _
+
+local notation "P" => Additive (LineBundleClass X) × (Fin n → ℤ)
+local notation "C " l:arg => ((0, Pi.single (σ l) (1 : ℤ)) : P)
+
+variable {L : InvertibleSheaf Y} {a : Additive (LineBundleClass X) × (Fin n → ℤ)}
+
+/-- Subtracting one residual divisor moves a unit to the next coordinate. -/
+theorem mk_tensorProduct_residual (ha : LineBundleClass.mk L = (T.picardHom a).toMul)
+    (j : Fin m) :
+    LineBundleClass.mk (L.tensorProduct
+      (isEffectiveCartier_residualFactors h.cartier h.mono j.castSucc).toInvertibleSheaf) =
+      (T.picardHom (a - (C j.castSucc - C j.succ))).toMul := by
+  rw [mk_tensorProduct, ha, map_sub, map_sub T.picardHom, toMul_sub, toMul_sub,
+    picardHom_apply_single, picardHom_apply_single, toMul_ofMul, toMul_ofMul,
+    ← h.class_residual_castSucc, div_inv_eq_mul]
 
 end IsExceptionalFlag
 

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Triangle
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Basic
-public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import Mathlib.CategoryTheory.Triangulated.Generators
 
 /-! # The thick subcategory on which a trace pairing gives duality -/
 
@@ -62,5 +62,17 @@ instance : (hasTraceDuality t).IsTriangulatedClosed₂ :=
       (e₁ 1).surjective (e₃ (-1)).injective
 
 instance : (hasTraceDuality t).IsTriangulated where
+
+open CategoryTheory.ObjectProperty
+
+/-- Duality on a generator and on the middle term gives duality on the fiber
+when the last term belongs to the thick envelope of the generator. -/
+theorem hasTraceDuality.fiber {t : (P ⟶ Q) →ₗ[l] N} {A : C} {T : Triangle C}
+    (hA : hasTraceDuality t A) (hX : hasTraceDuality t T.obj₂)
+    (hT : T ∈ distTriang _) (hY : (singleton A).triangEnvelope T.obj₃) :
+    hasTraceDuality t T.obj₁ := by
+  have h : (singleton A).triangEnvelope ≤ hasTraceDuality t :=
+    (triangEnvelope_le_iff _).mpr (singleton_le_iff.mpr hA)
+  exact (hasTraceDuality t).ext_of_isTriangulatedClosed₁ T hT hX (h _ hY)
 
 end CategoryTheory.Linear

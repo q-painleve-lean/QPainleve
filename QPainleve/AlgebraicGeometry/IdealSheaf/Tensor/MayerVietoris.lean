@@ -165,6 +165,15 @@ theorem exists_tensorRestrictionMap_eq
   refine ⟨z, Prod.mk.inj ?_⟩
   simpa only [coe_tensorRestrictionPullbackEquiv_apply] using congrArg Subtype.val hz
 
+/-- A section of a union vanishing on the right piece is precisely a section
+of the left piece vanishing on the overlap. -/
+theorem nonempty_ker_tensorRestrictionMap_inf_le_right_equiv :
+    Nonempty (LinearMap.ker (res (inf_le_right : I ⊓ J ≤ J)) ≃ₗ[k]
+      LinearMap.ker (res (le_sup_left : I ≤ I ⊔ J))) :=
+  ⟨LinearEquiv.ofBijective _
+    (Function.Exact.bijective_restrict_ker_of_prod_coprod
+      injective_prod_tensorRestrictionMap exact_tensorRestrictionMap)⟩
+
 /-- If every section on the intersection comes from the second piece, every section on the
 first piece extends to the union. -/
 theorem surjective_tensorRestrictionMap_inf_le_left

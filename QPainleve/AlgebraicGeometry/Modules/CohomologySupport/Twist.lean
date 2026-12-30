@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.LeftSection
 public import QPainleve.AlgebraicGeometry.Modules.Tensor.Stalk.Linear
 import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
 

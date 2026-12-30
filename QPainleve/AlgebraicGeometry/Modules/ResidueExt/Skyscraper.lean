@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+import QPainleve.Algebra.Category.ModuleCat.Ext.ScalarTower
 public import QPainleve.AlgebraicGeometry.Modules.Ext.Skyscraper
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Stalk.Scalar
@@ -19,6 +20,8 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
+open scoped ModuleCat.Algebra
+
 variable {X : Scheme.{u}} (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
 
 variable [IsLocallyNoetherian X] {x : X} (hx : IsClosed ({x} : Set X))
@@ -32,8 +35,14 @@ def skyscraperResidueFieldExtLinearEquiv (n : ℕ) :
   map_smul' r a := by
     change skyscraperResidueFieldExtAddEquiv hx M n (r • a) =
       X.baseRingToStalk k x r • skyscraperResidueFieldExtAddEquiv hx M n a
-    rw [Ext.smul_eq_comp_mk₀, skyscraperResidueFieldExtAddEquiv_comp_mk₀,
-      Hom.stalkₗ_smul, Hom.stalkₗ_id, Ext.smul_eq_comp_mk₀]
+    rw [skyscraperResidueFieldExtAddEquiv_apply, skyscraperResidueFieldExtAddEquiv_apply,
+      Functor.mapExactFunctor_smul]
+    have := Ext.isScalarTower_moduleCat.{u, u, u} k
+      (N := (linearStalkFunctor x).obj (skyscraperResidueField x))
+      (M := (linearStalkFunctor x).obj M) n
+    rw [← IsScalarTower.algebraMap_smul (X.presheaf.stalk x) r
+      (a.mapExactFunctor (linearStalkFunctor x)), algebraMap_stalk_eq_baseRingToStalk]
+    erw [Ext.comp_smul]
     rfl
 
 /-- The linear comparison has the same underlying map as the additive comparison. -/

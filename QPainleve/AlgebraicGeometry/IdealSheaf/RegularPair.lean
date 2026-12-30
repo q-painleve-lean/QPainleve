@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.RingTheory.Regular.RegularSequence
 public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Regular
 import Mathlib.RingTheory.Regular.Flat
+import TauCeti.RingTheory.Regular.RegularSequence
 import TauCeti.AlgebraicGeometry.IdealSheaf.Affine
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal.Regular
 
@@ -30,6 +29,15 @@ universe u
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}} {p : X}
+
+variable {I : X.IdealSheafData}
+
+/-- A regular immersion of codimension two has locally two-generated ideal. -/
+theorem IsLocallyRegular.exists_span_pair (hI : I.IsLocallyRegular 2) (x : X) (hx : x ∈ I.support) :
+    ∃ U : X.affineOpens, x ∈ U.val ∧ ∃ a b : Γ(X, U), Ideal.span {a, b} = I.ideal U := by
+  obtain ⟨U, hxU, rs, hl, -, he⟩ := isLocallyRegular_iff.mp hI x hx
+  obtain ⟨a, b, rfl⟩ := List.length_eq_two.mp hl
+  exact ⟨U, hxU, a, b, (Ideal.ofList_pair a b).symm.trans he.symm⟩
 
 local notation "Iₚ" =>
   vanishingIdeal (Closeds.mk (closure (Set.singleton p)) isClosed_closure)

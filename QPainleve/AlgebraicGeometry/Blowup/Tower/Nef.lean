@@ -5,15 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
-public import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Chow.Nef.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
-import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 
 /-!
 # Nef classes in ordered point-blowup coordinates
@@ -91,7 +87,7 @@ theorem exceptionalCoeff_nonpos_of_isNef_picardHom (hT : IsClosedPointTower X T)
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)
-  obtain ⟨D, hD, hclass, -⟩ := hT.exists_isEffectiveCartier_exceptionalClass f j
+  obtain ⟨D, hD, hclass, -⟩ := hT.exists_isEffectiveCartier_exceptionalClass j
   have h := classIntersectionNumber_nonneg_of_isNef_of_isEffectiveCartier k hY ha hD
   rw [hclass, classIntersectionNumber_picardHom_exceptionalClass hT] at h
   exact neg_nonneg.mp h
@@ -111,7 +107,7 @@ theorem neg_exceptionalCoeff_le_classIntersectionNumber_of_mem_support
   have : SmoothOfRelativeDimension 2 (Y ↘ S) := hT.smoothOfRelativeDimension f
   have := (Y ↘ S).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   have hY := topologicalKrullDim_eq_of_smoothOfRelativeDimension (Y ↘ S) (n := 2)
-  obtain ⟨E, hE, hExc, hle⟩ := hT.exists_isEffectiveCartier_exceptionalClass f j
+  obtain ⟨E, hE, hExc, hle⟩ := hT.exists_isEffectiveCartier_exceptionalClass j
   have hTotal := T.isEffectiveCartier_comap_toBase hD
   obtain ⟨R, hR, hProd⟩ := (hTotal.le_iff_exists_eq_mul hE.locallyPrincipal).mp (hle D hj)
   have hClass := (mk_toInvertibleSheaf_congr hTotal

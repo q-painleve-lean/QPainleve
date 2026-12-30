@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Total
 public import QPainleve.AlgebraicGeometry.Blowup.Boundary
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Effective.LineBundleClass
 import QPainleve.AlgebraicGeometry.CartierDivisor.Comparison
@@ -32,58 +33,49 @@ universe u
 variable {D X : Scheme.{u}} (i : D ⟶ X) [IsClosedImmersion i] {n : ℕ}
     (J : Fin n → {I : D.IdealSheafData // I.IsEffectiveCartier})
 
-/-- The total exceptional classes have simultaneous effective representatives
-restricting to the prescribed center ideals. If a later center is a subscheme
-of an earlier one on the boundary, their ideals retain the same inclusion
-on the final model. -/
-theorem exists_ordered_exceptional_ideals_alongBoundary :
+/-- Every total transform cuts out its original centre on the final boundary. -/
+@[simp] theorem comap_totalExceptional_alongBoundary (j : Fin n) :
     let M := alongBoundary i J
-    ∃ E : Fin n → {I : M.1.IdealSheafData // I.IsEffectiveCartier},
-      (∀ j, (E j).val.comap M.2.boundaryι = (J j).val) ∧
-      (∀ j, (mk (E j).property.toInvertibleSheaf)⁻¹ = M.2.toTower.exceptionalClass j) ∧
-      ∀ a b, a < b → (J a).val ≤ (J b).val → (E a).val ≤ (E b).val := by
+    (M.2.toTower.totalExceptional j).val.comap M.2.boundaryι = (J j).val := by
   induction n with
-  | zero =>
-    exact ⟨fun j ↦ j.elim0, fun j ↦ j.elim0, fun j ↦ j.elim0, fun j ↦ j.elim0⟩
+  | zero => exact Fin.elim0 j
   | succ n ih =>
     rw [alongBoundary_succ]
-    obtain ⟨E, hres, hclass, horder⟩ := ih (fun j ↦ J j.castSucc)
     let T := (alongBoundary i (fun j ↦ J j.castSucc)).2
     let C := J (Fin.last n)
-    let I := C.val.map T.boundaryι
-    let F (j : Fin n) : {L : I.blowup.IdealSheafData // L.IsEffectiveCartier} :=
-      ⟨(E j).val.comap I.blowupToBase, (E j).property.comap_blowupToBase I⟩
-    let B : {L : I.blowup.IdealSheafData // L.IsEffectiveCartier} :=
-      ⟨_, I.isEffectiveCartier_comap_blowupToBase⟩
-    refine ⟨Fin.snoc F B, ?_, ?_, ?_⟩
-    · intro j
-      refine Fin.lastCases ?_ (fun k ↦ ?_) j
-      · rw [Fin.snoc_last]
-        exact T.comap_exceptional_boundaryι_snoc C.val C.property
-      · rw [Fin.snoc_castSucc]
-        change ((E k).val.comap I.blowupToBase).comap (T.snoc C.val C.property).boundaryι = _
-        rw [← comap_comp, WithBoundary.boundaryι_snoc_blowupToBase]
-        exact hres k
-    · intro j
-      refine Fin.lastCases ?_ (fun k ↦ ?_) j
-      · rw [Fin.snoc_last]
-        simp only [WithBoundary.toTower_snoc, exceptionalClass_snoc_last]
-        exact I.blowupExceptionalClass_def.symm
-      · rw [Fin.snoc_castSucc]
-        simp only [WithBoundary.toTower_snoc, exceptionalClass_snoc_castSucc]
-        rw [← hclass, pullback_inv]
-        exact congrArg Inv.inv ((E k).property.pullback_mk_toInvertibleSheaf (F k).property).symm
-    · intro a b
-      refine Fin.lastCases (fun ha ↦ (not_lt_of_ge (Fin.le_last b) ha).elim)
-        (fun k ↦ ?_) a
-      rw [Fin.snoc_castSucc]
-      refine Fin.lastCases ?_ (fun l ↦ ?_) b
-      · intro _ h
-        rw [Fin.snoc_last]
-        exact comap_mono I.blowupToBase (le_map_iff_comap_le.mpr ((hres k).le.trans h))
-      · intro hkl h
-        rw [Fin.snoc_castSucc]
-        exact comap_mono I.blowupToBase (horder k l (Fin.castSucc_lt_castSucc_iff.mp hkl) h)
+    induction j using Fin.lastCases with
+    | last =>
+      simp only [WithBoundary.toTower_snoc, totalExceptional_snoc_last]
+      exact T.comap_exceptional_boundaryι_snoc C.val C.property
+    | cast j =>
+      simp only [WithBoundary.toTower_snoc, totalExceptional_snoc_castSucc,
+        ← comap_comp, WithBoundary.boundaryι_snoc_blowupToBase]
+      exact ih (fun l ↦ J l.castSucc) j
+
+/-- At nested boundary centres the total transform ideals retain their order. -/
+theorem totalExceptional_le_alongBoundary {a b : Fin n} (hab : a < b)
+    (h : (J a).val ≤ (J b).val) :
+    let T := (alongBoundary i J).2.toTower
+    (T.totalExceptional a).val ≤ (T.totalExceptional b).val := by
+  induction n with
+  | zero => exact Fin.elim0 a
+  | succ n ih =>
+    rw [alongBoundary_succ]
+    let T := (alongBoundary i (fun j ↦ J j.castSucc)).2
+    let I := (J (Fin.last n)).val.map T.boundaryι
+    induction a using Fin.lastCases with
+    | last => exact (not_lt_of_ge (Fin.le_last b) hab).elim
+    | cast k =>
+      induction b using Fin.lastCases with
+      | last =>
+        simp only [WithBoundary.toTower_snoc, totalExceptional_snoc_castSucc,
+          totalExceptional_snoc_last]
+        exact comap_mono I.blowupToBase (le_map_iff_comap_le.mpr
+          ((comap_totalExceptional_alongBoundary i (fun j ↦ J j.castSucc) k).le.trans h))
+      | cast l =>
+        simp only [WithBoundary.toTower_snoc, totalExceptional_snoc_castSucc]
+        exact comap_mono I.blowupToBase (ih (fun j ↦ J j.castSucc)
+          (Fin.castSucc_lt_castSucc_iff.mp hab) h)
 
 /-- The earlier total exceptional class minus the later one is effective
 for nested boundary centers. In particular this applies at a repeated point. -/
@@ -93,14 +85,16 @@ theorem sub_exceptionalClass_mem_effectiveClasses_alongBoundary
     Additive.ofMul ((alongBoundary i J).2.toTower.exceptionalClass a) -
       Additive.ofMul ((alongBoundary i J).2.toTower.exceptionalClass b) ∈
         (alongBoundary i J).1.effectiveClasses := by
-  obtain ⟨E, _, hc, ho⟩ := exists_ordered_exceptional_ideals_alongBoundary i J
-  have he := ((E a).property.le_iff_isEffective_sub (E b).property).mp (ho a b hab h)
+  let E := (alongBoundary i J).2.toTower.totalExceptional
+  have ho : (E a).val ≤ (E b).val := totalExceptional_le_alongBoundary i J hab h
+  have he := ((E a).property.le_iff_isEffective_sub (E b).property).mp ho
   have hs := Scheme.ofMul_toLineBundleClass_mem_effectiveClasses he
   rw [← Scheme.CartierDivisor.toLineBundleClassHom_apply, map_sub,
     Scheme.CartierDivisor.toLineBundleClassHom_apply,
     Scheme.CartierDivisor.toLineBundleClassHom_apply,
     (E a).property.toLineBundleClass_toCartierDivisor,
-    (E b).property.toLineBundleClass_toCartierDivisor, hc, hc] at hs
+    (E b).property.toLineBundleClass_toCartierDivisor,
+    inv_mk, inv_mk, mk_dual_totalExceptional, mk_dual_totalExceptional] at hs
   exact hs
 
 end TauCeti.AlgebraicGeometry.BlowupTower

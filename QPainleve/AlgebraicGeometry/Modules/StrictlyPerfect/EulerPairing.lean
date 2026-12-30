@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Determinant
 public import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.EulerCharacteristic
-public import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
+public import QPainleve.AlgebraicGeometry.Chow.Cartier.Intersection
 public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.Zero
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ConnectedComponents
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom

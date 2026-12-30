@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.Skyscraper
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
 
 /-! # The residue field skyscraper and its stalk -/
 
@@ -68,6 +69,47 @@ theorem stalkSupport_skyscraperResidueField (x : X) :
       (subsingleton_stalk_skyscraperResidueField hn)) h,
     fun h ↦ (skyscraperResidueFieldStalkAddEquiv h).toEquiv.nontrivial_congr.mpr inferInstance⟩
 
+/-- Along a specialization the stalk identification is semilinear for the map
+from the local ring of the special point to that of the general point. -/
+@[simp] theorem skyscraperResidueFieldStalkAddEquiv_smul (h : x ⤳ y)
+    (r : X.presheaf.stalk y) (m : (skyscraperResidueField x).presheaf.stalk y) :
+    skyscraperResidueFieldStalkAddEquiv h (r • m) =
+      X.presheaf.stalkSpecializes h r • skyscraperResidueFieldStalkAddEquiv h m := by
+  obtain ⟨U, hy, r, rfl⟩ := X.presheaf.exists_germ_eq r
+  let i : U ⟶ ⊤ := homOfLE le_top
+  obtain ⟨s, rfl⟩ := (bijective_germ_skyscraperResidueField h).2 m
+  rw [← TopCat.Presheaf.germ_res_apply _ i y hy, ← Modules.germ_smul,
+    skyscraperResidueFieldStalkAddEquiv_germ, skyscraperResidueFieldStalkAddEquiv_germ,
+    skyscraperResidueFieldEquiv_smul, ← ConcreteCategory.comp_apply,
+    TopCat.Presheaf.germ_stalkSpecializes]
+  rfl
+
+namespace Modules
+
+open IsLocalRing
+
+variable {p q : X}
+
+/-- A scalar surviving at a generalization acts invertibly on its skyscraper stalk. -/
+theorem isIso_smul_stalk_skyscraperResidueField (h : p ⤳ q)
+    (r : X.presheaf.stalk q)
+    (hr : X.presheaf.stalkSpecializes h r ∉ maximalIdeal (X.presheaf.stalk p)) :
+    IsIso (r • 𝟙 ((linearStalkFunctor q).obj (skyscraperResidueField p))) := by
+  let e := skyscraperResidueFieldStalkAddEquiv h
+  let a : X.residueField p := IsLocalRing.residue _ (X.presheaf.stalkSpecializes h r)
+  have ha : IsUnit a := isUnit_iff_ne_zero.mpr (mt (residue_eq_zero_iff _).mp hr)
+  apply (ConcreteCategory.isIso_iff_bijective _).mpr
+  change Function.Bijective (fun m : (skyscraperResidueField p).presheaf.stalk q ↦ r • m)
+  rw [← Function.Bijective.of_comp_iff' e.bijective]
+  suffices (e ∘ fun m ↦ r • m) = (fun b ↦ a • b) ∘ e by
+    rw [this]
+    exact ha.smul_bijective.comp e.bijective
+  funext m
+  change e (r • m) = a * e m
+  exact skyscraperResidueFieldStalkAddEquiv_smul h r m
+
+end Modules
+
 /-- At the point itself the stalk identifies linearly with the residue field of the
 local ring. -/
 def skyscraperResidueFieldStalkLinearEquiv (x : X) :
@@ -75,12 +117,7 @@ def skyscraperResidueFieldStalkLinearEquiv (x : X) :
       IsLocalRing.ResidueField (X.presheaf.stalk x) := by
   refine (skyscraperResidueFieldStalkAddEquiv (specializes_refl x)).toLinearEquiv ?_
   intro r m
-  obtain ⟨U, hx, r, rfl⟩ := X.presheaf.exists_germ_eq r
-  let i : U ⟶ ⊤ := homOfLE le_top
-  obtain ⟨s, rfl⟩ := (bijective_germ_skyscraperResidueField (specializes_refl x)).2 m
-  rw [← TopCat.Presheaf.germ_res_apply _ i x hx, ← Modules.germ_smul,
-    skyscraperResidueFieldStalkAddEquiv_germ, skyscraperResidueFieldStalkAddEquiv_germ,
-    skyscraperResidueFieldEquiv_smul]
+  rw [skyscraperResidueFieldStalkAddEquiv_smul, TopCat.Presheaf.stalkSpecializes_refl]
   rfl
 
 @[simp]

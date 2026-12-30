@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 import QPainleve.Algebra.BigOperators.Fin
+import TauCeti.Order.Fin.Induction
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 
 /-! # Successive differences of nested effective Cartier divisors
@@ -97,5 +98,18 @@ theorem eq_residualFactors_iff (hs : ∀ j : Fin m, (E j.succ).IsEffectiveCartie
     have h := hd j.castSucc
     rw [Fin.prod_Ici_castSucc, hd] at h
     rw [residualFactors_castSucc, ← h, (hs j).mul_colon_cancel_right]
+
+variable {i j : Fin (m + 1)} (hij : i ≤ j)
+    (hu : ∀ l : Fin m, i ≤ l.castSucc → l.castSucc < j →
+      E l.castSucc = residualFactors E l.castSucc ⊓ E l.succ)
+
+include hu hij in
+/-- Gluing on the discarded interval gives the endpoint inclusion. -/
+theorem le_of_eq_residualFactors_inf_succ : E i ≤ E j := by
+  induction i, j, hij using Fin.le_induction_castSucc with
+  | refl => exact le_rfl
+  | succ i l hle ih =>
+    exact (ih (fun a ha hb ↦ hu a ha (hb.trans l.castSucc_lt_succ))).trans
+      ((hu l hle l.castSucc_lt_succ).le.trans inf_le_right)
 
 end AlgebraicGeometry.Scheme.IdealSheafData
