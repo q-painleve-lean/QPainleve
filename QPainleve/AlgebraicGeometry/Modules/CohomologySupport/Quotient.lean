@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.AffineArrow
+public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.IsoLocus
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Arrow
 import QPainleve.AlgebraicGeometry.IdealSheaf.Affine
 

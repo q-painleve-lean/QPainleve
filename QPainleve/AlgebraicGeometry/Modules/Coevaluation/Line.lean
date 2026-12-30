@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.PartialAdjoint
 public import QPainleve.AlgebraicGeometry.Modules.Ext.ExceptionalLine
 public import Mathlib.CategoryTheory.Triangulated.Generators
 public import Mathlib.RingTheory.SimpleModule.InjectiveProjective

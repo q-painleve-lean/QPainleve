@@ -193,4 +193,33 @@ theorem derivedIsoLocus_mapDerivedCategory_tilde_map {R : CommRingCat.{u}}
   obtain ⟨P, hP, g, δ, hT⟩ := ObjectProperty.distinguished_cocone_triangle (IsPerfect R) a hM hN
   exact derivedIsoLocus_mapDerivedCategory_tilde_map_of_isPerfect_cone hT hP
 
+open TauCeti
+
+variable {R : CommRingCat.{u}} [HasDerivedCategory.{w'} (Spec R).Modules]
+    [HasDerivedCategory.{w''} (ModuleCat.{u} R)] {j : Spec R ⟶ X} [IsOpenImmersion j]
+    {M N : DerivedCategory (ModuleCat.{u} R)} {a : M ⟶ N}
+    {P : DerivedCategory (ModuleCat.{u} R)} {b : N ⟶ P} {c : P ⟶ M⟦(1 : ℤ)⟧}
+    (hΔ : Triangle.mk a b c ∈ distTriang _) (hP : IsPerfect R P)
+    (e : Arrow.mk ((tilde.functor R).mapDerivedCategory.map a) ≅
+      Arrow.mk (j.derivedRestrict.map φ))
+
+include hΔ hP e
+
+/-- On an affine chart the comparison locus is computed by any model
+whose cone is perfect. -/
+theorem preimage_derivedIsoLocus_eq_isoLocus_of_isPerfect_cone :
+    j ⁻¹' derivedIsoLocus (𝟙 X) φ = DerivedCategory.isoLocus a := by
+  rw [← derivedIsoLocus_derivedRestrict _ (IsPullback.id_vert j),
+    ← derivedIsoLocus_eq_of_arrow_iso _ e,
+    derivedIsoLocus_mapDerivedCategory_tilde_map_of_isPerfect_cone hΔ hP]
+
+/-- For a perfect cone, invertibility along the image of any affine test scheme
+is equivalent to invertibility after derived base change. -/
+theorem image_range_subset_derivedIsoLocus_iff_of_isPerfect_cone {A : Type u} [CommRing A]
+    [HasDerivedCategory (ModuleCat.{u} A)] (f : R →+* A) :
+    j '' Set.range (PrimeSpectrum.comap f) ⊆ derivedIsoLocus (𝟙 X) φ ↔
+      IsIso ((derivedExtendScalars f).map a) := by
+  rw [Set.image_subset_iff, preimage_derivedIsoLocus_eq_isoLocus_of_isPerfect_cone hΔ hP e]
+  exact DerivedCategory.range_subset_isoLocus_iff_of_isPerfect_cone hΔ hP f
+
 end AlgebraicGeometry.Scheme.Modules
