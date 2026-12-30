@@ -32,24 +32,6 @@ variable {X : Scheme.{u}} {p q : X}
 
 open IsLocalRing
 
-/-- A scalar surviving at a generalization acts invertibly on its skyscraper stalk. -/
-theorem isIso_smul_stalk_skyscraperResidueField (h : p ⤳ q)
-    (r : X.presheaf.stalk q)
-    (hr : X.presheaf.stalkSpecializes h r ∉ maximalIdeal (X.presheaf.stalk p)) :
-    IsIso (r • 𝟙 ((linearStalkFunctor q).obj (skyscraperResidueField p))) := by
-  let e := skyscraperResidueFieldStalkAddEquiv h
-  let a : X.residueField p := IsLocalRing.residue _ (X.presheaf.stalkSpecializes h r)
-  have ha : IsUnit a := isUnit_iff_ne_zero.mpr (mt (residue_eq_zero_iff _).mp hr)
-  apply (ConcreteCategory.isIso_iff_bijective _).mpr
-  change Function.Bijective (fun m : (skyscraperResidueField p).presheaf.stalk q ↦ r • m)
-  rw [← Function.Bijective.of_comp_iff' e.bijective]
-  suffices (e ∘ fun m ↦ r • m) = (fun b ↦ a • b) ∘ e by
-    rw [this]
-    exact ha.smul_bijective.comp e.bijective
-  funext m
-  change e (r • m) = a * e m
-  exact skyscraperResidueFieldStalkAddEquiv_smul h r m
-
 /-- Ext between residue field skyscrapers of distinct points vanishes in every degree. -/
 theorem subsingleton_ext_skyscraperResidueField_of_ne (hne : p ≠ q) (n : ℕ) :
     Subsingleton (Ext.{u} (skyscraperResidueField p) (skyscraperResidueField q) n) := by
