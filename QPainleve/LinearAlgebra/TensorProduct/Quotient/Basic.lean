@@ -40,4 +40,9 @@ theorem quotientBaseChangeEquiv_comp_mkQ (P : Submodule R M) :
   ext x
   simp
 
+@[simp] theorem quotientBaseChangeEquiv_symm_mk (P : Submodule R M) (y : S ⊗[R] M) :
+    (quotientBaseChangeEquiv S P).symm (Quotient.mk y) = P.mkQ.baseChange S y := by
+  rw [LinearEquiv.symm_apply_eq]
+  exact (LinearMap.congr_fun (quotientBaseChangeEquiv_comp_mkQ S P) y).symm
+
 end Submodule
