@@ -37,6 +37,30 @@ theorem flat_stalk_X₁_of_shortExact {S : ShortComplex Y.Modules} (h : S.ShortE
   exact (exact_stalkₗ_of_exact h.exact x).flat_left_of_injective_of_surjective
     (S.f.stalkₗ_injective_of_mono x) (S.g.stalkₗ_surjective_of_epi x)
 
+/-- With relatively flat quotient, relative flatness of the middle term
+is equivalent to relative flatness of the kernel. No quasi-coherence is needed. -/
+theorem isFlatOver_X₂_iff_of_isFlatOver_X₃ {T : Scheme.{u}} {π : Y ⟶ T}
+    {K : ShortComplex Y.Modules} (hK : K.ShortExact) (h₃ : K.X₃.IsFlatOver π) :
+    K.X₂.IsFlatOver π ↔ K.X₁.IsFlatOver π := by
+  rw [isFlatOver_iff, isFlatOver_iff]
+  apply forall_congr'
+  intro x
+  let R := T.presheaf.stalk (π x)
+  let A := Y.presheaf.stalk x
+  let : Algebra R A := (π.stalkMap x).hom.toAlgebra
+  let (N : Y.Modules) : Module R (N.presheaf.stalk x) := Module.compHom _ (π.stalkMap x).hom
+  have (N : Y.Modules) : IsScalarTower R A (N.presheaf.stalk x) :=
+    IsScalarTower.of_compHom _ _ _
+  have := isFlatOver_iff.mp h₃ x
+  have := hK.mono_f
+  have := hK.epi_g
+  have h : Function.Exact ((K.f.stalkₗ x).restrictScalars R)
+      ((K.g.stalkₗ x).restrictScalars R) := exact_stalkₗ_of_exact hK.exact x
+  have hi := K.f.stalkₗ_injective_of_mono x
+  have hs := K.g.stalkₗ_surjective_of_epi x
+  exact ⟨fun _ ↦ h.flat_left_of_injective_of_surjective hi hs,
+    fun _ ↦ h.flat_of_injective_of_surjective hi hs⟩
+
 end CategoryTheory.ShortComplex.ShortExact
 
 namespace AlgebraicGeometry.Scheme.Modules
@@ -54,23 +78,7 @@ instance : (flatOver π).ContainsZero where
     infer_instance
 
 instance : (flatOver π).IsClosedUnderExtensions where
-  prop_X₂_of_shortExact {K} hK h₁ h₃ := by
-    apply isFlatOver_iff.mpr
-    intro x
-    let R := S.presheaf.stalk (π x)
-    let A := X.presheaf.stalk x
-    let : Algebra R A := (π.stalkMap x).hom.toAlgebra
-    let (N : X.Modules) : Module R (N.presheaf.stalk x) := Module.compHom _ (π.stalkMap x).hom
-    have (N : X.Modules) : IsScalarTower R A (N.presheaf.stalk x) :=
-      IsScalarTower.of_compHom _ _ _
-    have := isFlatOver_iff.mp h₁ x
-    have := isFlatOver_iff.mp h₃ x
-    have := hK.mono_f
-    have := hK.epi_g
-    have h : Function.Exact ((K.f.stalkₗ x).restrictScalars R)
-        ((K.g.stalkₗ x).restrictScalars R) := exact_stalkₗ_of_exact hK.exact x
-    exact h.flat_of_injective_of_surjective (K.f.stalkₗ_injective_of_mono x)
-      (K.g.stalkₗ_surjective_of_epi x)
+  prop_X₂_of_shortExact hK h₁ h₃ := (hK.isFlatOver_X₂_iff_of_isFlatOver_X₃ h₃).mpr h₁
 
 instance : (flatOver π).IsClosedUnderIsomorphisms :=
   (flatOver π).isClosedUnderIsomorphisms_of_isClosedUnderExtensions
