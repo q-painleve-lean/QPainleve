@@ -19,13 +19,6 @@ public section
 
 namespace TauCeti.AlgebraicGeometry.WeilDivisor
 
-/-- Reindexing Weil divisors by a bijection preserves all coefficients. -/
-theorem pullback_bijective {α β : Type*} {f : α → β} (hf : Function.Bijective f) :
-    Function.Bijective (pullback hf.1) :=
-  ⟨Function.LeftInverse.injective (g := pushforward f)
-    (fun D ↦ pushforward_pullback_of_support_subset hf.1 D fun p _ ↦ hf.2 p),
-    fun D ↦ ⟨_, pullback_pushforward hf.1 D⟩⟩
-
 /-- A point of positive coefficient contributes at least one copy of its prime divisor
 to a nonnegative Weil divisor. -/
 theorem single_one_le_of_coeff_pos {X : Type*} {D : WeilDivisor X} (hD : 0 ≤ D)
