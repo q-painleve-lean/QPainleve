@@ -5,13 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Perfect.Coherent
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Regular
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.TotalDirectImage
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Coherent
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.ProperRestriction
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
-import TauCeti.AlgebraicGeometry.Noetherian
 import TauCeti.AlgebraicGeometry.Modules.Derived.BaseChange
 
 /-! # Perfect direct images for proper morphisms with regular base along the centre -/
@@ -48,15 +46,8 @@ theorem isPerfect_totalDirectImage_of_isProper_of_isRegularLocalRing [IsProper f
   obtain ⟨U, hU, hyU, -⟩ :=
     exists_isAffineOpen_mem_and_subset (TopologicalSpace.Opens.mem_top y)
   let := HasDerivedCategory.standard U.toScheme.Modules
-  let := HasDerivedCategory.standard (f ⁻¹ᵁ U).toScheme.Modules
   have : IsAffine U := hU
-  have : IsNoetherian U := {}
-  have := isNoetherian_of_finiteType (f ∣_ U)
-  have hc : DCohBounded U (U.ι.derivedRestrict.obj (f.totalDirectImage.obj K)) :=
-    (DCohBounded U).prop_of_iso ((f.restrictTotalDirectImageIso U).symm.app K)
-      ((f ∣_ U).totalDirectImage_mem_DCohBounded
-        (DCohBounded.of_isPerfect_of_isCompact_cohomologySupport
-          (isPerfect_derivedRestrict _ hK) (TopologicalSpace.NoetherianSpace.isCompact _)))
+  have hc := f.derivedRestrict_totalDirectImage_mem_DCohBounded hK U
   let z : U.toScheme := ⟨y, hyU⟩
   have := (isRegularLocalRing_stalk_iff_of_isOpenImmersion U.ι z).mp (hr y (by rwa [centre_def]))
   have ht : IsAffineOpen (⊤ : U.toScheme.Opens) := isAffineOpen_top _
