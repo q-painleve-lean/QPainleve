@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.Derived.Pullback
+import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Complex
 
 /-! # Unbounded derived pullback of scheme modules by K-flat resolutions -/
 
@@ -47,9 +48,8 @@ variable [HasDerivedCategory.{w} Y.Modules]
 homotopy category along the canonical quotient isomorphisms. -/
 def derivedPullbackComplexCounit : Q ⋙ f.derivedPullback ⟶ F ⋙ Q :=
   whiskerRight (quotientCompQhIso Y.Modules).inv _ ≫ (associator _ _ _).hom ≫
-    whiskerLeft _ f.derivedPullbackCounit ≫ (associator _ _ _).inv ≫
-    whiskerRight ((Scheme.Modules.pullback f).mapHomotopyCategoryFactors (.up ℤ)).hom _ ≫
-    (associator _ _ _).hom ≫ whiskerLeft _ (quotientCompQhIso X.Modules).hom
+    whiskerLeft _ f.derivedPullbackCounit ≫
+    (Scheme.Modules.pullback f).mapHomologicalComplexCompQIso.inv
 
 @[reassoc]
 lemma derivedPullbackComplexCounit_app (K : CochainComplex Y.Modules ℤ) :
@@ -57,8 +57,7 @@ lemma derivedPullbackComplexCounit_app (K : CochainComplex Y.Modules ℤ) :
       f.derivedPullback.map ((quotientCompQhIso _).inv.app K) ≫
         f.derivedPullbackCounit.app ((HomotopyCategory.quotient _ _).obj K) ≫
         (quotientCompQhIso _).hom.app ((F).obj K) := by
-  have h : ((Scheme.Modules.pullback f).mapHomotopyCategoryFactors (.up ℤ)).hom.app K = 𝟙 _ := rfl
-  simp [derivedPullbackComplexCounit, h]
+  simp [derivedPullbackComplexCounit, mapHomotopyCategoryFactors_hom_app]
 
 instance isIso_derivedPullbackComplexCounit_app (K : CochainComplex Y.Modules ℤ) [K.IsKFlat] :
     IsIso (f.derivedPullbackComplexCounit.app K) := by

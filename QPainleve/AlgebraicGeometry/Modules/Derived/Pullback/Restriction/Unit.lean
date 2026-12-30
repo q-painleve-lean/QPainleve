@@ -28,9 +28,11 @@ variable (U : Y.Opens) [HasDerivedCategory.{v'} (f ⁻¹ᵁ U).toScheme.Modules]
 map is invertible at the restricted object. -/
 theorem isIso_derivedRestrict_map_derivedPullbackAdj_unit_app_iff
     (K : DerivedCategory Y.Modules) :
-    IsIso (U.ι.derivedRestrict.map (f.derivedPullbackAdj.unit.app K)) ↔
-      IsIso ((f ∣_ U).derivedPullbackAdj.unit.app (U.ι.derivedRestrict.obj K)) :=
-  f.derivedPullbackAdj.isIso_map_unit_app_iff_of_comp (f ∣_ U).derivedPullbackAdj
+    IsIso (U.ι.derivedRestrict.map (f.derivedPullbackTotalDirectImageAdjunction.unit.app K)) ↔
+      IsIso ((f ∣_ U).derivedPullbackTotalDirectImageAdjunction.unit.app
+        (U.ι.derivedRestrict.obj K)) :=
+  f.derivedPullbackTotalDirectImageAdjunction.isIso_map_unit_app_iff_of_comp
+    (f ∣_ U).derivedPullbackTotalDirectImageAdjunction
     U.ι.derivedRestrictAdjunction (f ⁻¹ᵁ U).ι.derivedRestrictAdjunction
     (CommSq.derivedPullbackCompDerivedRestrictIso (CommSq.mk (morphismRestrict_ι f U)).flip)
     (f.restrictTotalDirectImageIso U) K

@@ -25,7 +25,8 @@ namespace AlgebraicGeometry.Scheme.Hom
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
     [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
     [IsLocallyNoetherian Y] {H : InvertibleSheaf Y} (hH : (LineBundleClass.mk H).IsAmple)
-    (h : IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))))
+    (h : IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app
+      ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))))
 
 local notation "B" => ObjectProperty.triangEnvelope (ofObj fun L : InvertibleSheaf Y ↦
   Functor.obj (singleFunctor (Scheme.Modules X) 0)
@@ -36,7 +37,7 @@ include hH h in
 theorem map_isPerfect_derivedPullback_eq :
     (isPerfect Y).map f.derivedPullback = (B) := by
   rw [← triangEnvelope_invertibleSheaf_eq_isPerfect hH]
-  apply f.derivedPullbackAdj.map_triangEnvelope_ofObj_eq
+  apply f.derivedPullbackTotalDirectImageAdjunction.map_triangEnvelope_ofObj_eq
   · exact fun L ↦ (NatTrans.isoLocus_iff _ _).mp
       (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h _
         (isPerfect_singleFunctor_obj (Y.isInvertible_le_isFiniteLocallyFree _ L.property) _))
@@ -50,7 +51,8 @@ theorem isZero_totalDirectImage_iff_rightOrthogonal_pullback
     IsZero (f.totalDirectImage.obj K) ↔ (B).rightOrthogonal K := by
   have : CompactSpace Y := hH.compactSpace
   have : IsNoetherian Y := {}
-  exact f.derivedPullbackAdj.isZero_iff_rightOrthogonal_of_triangEnvelope_eq_isPerfect _ _
+  let adj := f.derivedPullbackTotalDirectImageAdjunction
+  exact adj.isZero_iff_rightOrthogonal_of_triangEnvelope_eq_isPerfect _ _
     (triangEnvelope_invertibleSheaf_eq_isPerfect hH)
     (fun L ↦ f.nonempty_iso_derivedPullback_singleFunctor_invertibleSheaf L 0) hK
 

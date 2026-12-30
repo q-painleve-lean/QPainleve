@@ -45,7 +45,7 @@ theorem nonempty_iso_totalDirectImage_exceptionalSheaf_snoc_castSucc
       rw [T.exceptionalSheaf_def]
       exact (T.totalExceptional j).property.isPerfect_normalPushforward)
   have hi := (NatTrans.isoLocus_iff _ _).mp hu
-  exact ⟨asIso (I.blowupToBase.derivedPullbackAdj.unit.app
+  exact ⟨asIso (I.blowupToBase.derivedPullbackTotalDirectImageAdjunction.unit.app
       ((singleFunctor _ 0).obj (T.exceptionalSheaf j))) ≪≫
     I.blowupToBase.totalDirectImage.mapIso (T.derivedPullbackExceptionalSheafIso I j 0)⟩
 
@@ -100,7 +100,8 @@ private theorem exceptionalOrthogonality_snoc
     have e (M : InvertibleSheaf X) : Nonempty (f.derivedPullback.obj (A M) ≅ D M) :=
       f.nonempty_iso_derivedPullback_singleFunctor_pullback_of_comp
         (T.toBase_snoc I).symm M 0
-    exact (f.derivedPullbackAdj.rightOrthogonal_triangEnvelope_ofObj_iff A D e _).mpr
+    exact (f.derivedPullbackTotalDirectImageAdjunction.rightOrthogonal_triangEnvelope_ofObj_iff
+        A D e _).mpr
       (hpush _ fun k _ ↦ (ih k).1)
   · intro i hij
     induction i using Fin.lastCases with
@@ -108,7 +109,8 @@ private theorem exceptionalOrthogonality_snoc
     | cast i =>
       let A (_ : Unit) := (S[Y]).obj (T.exceptionalSheaf i)
       let D (_ : Unit) := (S[I.blowup]).obj ((T.snoc I).exceptionalSheaf i.castSucc)
-      refine (f.derivedPullbackAdj.rightOrthogonal_triangEnvelope_ofObj_iff A D
+      refine (f.derivedPullbackTotalDirectImageAdjunction.rightOrthogonal_triangEnvelope_ofObj_iff
+          A D
         (fun _ ↦ ⟨T.derivedPullbackExceptionalSheafIso I i 0⟩) _).mpr (hpush _ ?_)
       rintro k rfl
       exact (ih k).2 i (Fin.castSucc_lt_castSucc_iff.mp hij)

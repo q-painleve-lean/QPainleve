@@ -22,6 +22,7 @@ namespace AlgebraicGeometry.Scheme.Hom
 variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
     (f : X ⟶ Y) (L : InvertibleSheaf Y)
 
+local notation "A" => f.derivedPullbackTotalDirectImageAdjunction
 local notation "T" => derivedTensorRight L
 local notation "U" => derivedTensorRight (Functor.obj (InvertibleSheaf.pullback f) L)
 
@@ -29,17 +30,17 @@ local notation "U" => derivedTensorRight (Functor.obj (InvertibleSheaf.pullback 
 mate of the projection formula for the total direct image. -/
 def derivedPullbackDerivedTensorRightIso :
     (T) ⋙ f.derivedPullback ≅ f.derivedPullback ⋙ (U) :=
-  asIso ((mateEquiv f.derivedPullbackAdj f.derivedPullbackAdj).symm
+  asIso ((mateEquiv (A) (A)).symm
     (f.totalDirectImageDerivedTensorRightIso L).hom)
 
 /-- The pullback and pushforward comparisons intertwine the adjunction unit. -/
 @[reassoc]
 theorem derivedTensorRight_map_derivedPullbackAdj_unit_app_comp (K : DerivedCategory Y.Modules) :
-    (T).map (f.derivedPullbackAdj.unit.app K) ≫
+    (T).map ((A).unit.app K) ≫
         (f.totalDirectImageDerivedTensorRightIso L).hom.app (f.derivedPullback.obj K) =
-      f.derivedPullbackAdj.unit.app ((T).obj K) ≫
+      (A).unit.app ((T).obj K) ≫
         f.totalDirectImage.map ((f.derivedPullbackDerivedTensorRightIso L).hom.app K) :=
-  unit_mateEquiv_symm f.derivedPullbackAdj f.derivedPullbackAdj
+  unit_mateEquiv_symm (A) (A)
     (f.totalDirectImageDerivedTensorRightIso L).hom K
 
 /-- The two twist comparisons intertwine the adjunction counit. -/
@@ -47,17 +48,17 @@ theorem derivedTensorRight_map_derivedPullbackAdj_unit_app_comp (K : DerivedCate
 theorem derivedPullback_map_totalDirectImageDerivedTensorRightIso_hom_app_comp_counit
     (K : DerivedCategory X.Modules) :
     f.derivedPullback.map ((f.totalDirectImageDerivedTensorRightIso L).hom.app K) ≫
-        f.derivedPullbackAdj.counit.app ((U).obj K) =
+        (A).counit.app ((U).obj K) =
       (f.derivedPullbackDerivedTensorRightIso L).hom.app (f.totalDirectImage.obj K) ≫
-        (U).map (f.derivedPullbackAdj.counit.app K) :=
-  mateEquiv_counit_symm f.derivedPullbackAdj f.derivedPullbackAdj
+        (U).map ((A).counit.app K) :=
+  mateEquiv_counit_symm (A) (A)
     (f.totalDirectImageDerivedTensorRightIso L).hom K
 
 /-- A line bundle twist on the base preserves and reflects invertibility of the unit. -/
 @[simp]
 theorem isIso_derivedPullbackAdj_unit_app_derivedTensorRight_iff (K : DerivedCategory Y.Modules) :
-    IsIso (f.derivedPullbackAdj.unit.app ((T).obj K)) ↔
-      IsIso (f.derivedPullbackAdj.unit.app K) := by
+    IsIso ((A).unit.app ((T).obj K)) ↔
+      IsIso ((A).unit.app K) := by
   rw [← isIso_comp_right_iff _
       (f.totalDirectImage.map ((f.derivedPullbackDerivedTensorRightIso L).hom.app K)),
     ← f.derivedTensorRight_map_derivedPullbackAdj_unit_app_comp,
@@ -68,8 +69,8 @@ theorem isIso_derivedPullbackAdj_unit_app_derivedTensorRight_iff (K : DerivedCat
 of the counit. -/
 @[simp]
 theorem isIso_derivedPullbackAdj_counit_app_derivedTensorRight_iff (K : DerivedCategory X.Modules) :
-    IsIso (f.derivedPullbackAdj.counit.app ((U).obj K)) ↔
-      IsIso (f.derivedPullbackAdj.counit.app K) := by
+    IsIso ((A).counit.app ((U).obj K)) ↔
+      IsIso ((A).counit.app K) := by
   rw [← isIso_comp_left_iff
       (f.derivedPullback.map ((f.totalDirectImageDerivedTensorRightIso L).hom.app K)) _,
     f.derivedPullback_map_totalDirectImageDerivedTensorRightIso_hom_app_comp_counit,
@@ -85,9 +86,9 @@ theorem derivedPullbackDerivedTensorRightIso_hom_naturality_left
       (f.derivedPullbackDerivedTensorRightIso L).hom.app K ≫
         (derivedTensorRightMap ((InvertibleSheaf.pullback f).map φ)).app
           (f.derivedPullback.obj K) := by
-  apply (f.derivedPullbackAdj.homEquiv _ _).injective
+  apply ((A).homEquiv _ _).injective
   simp only [Adjunction.homEquiv_unit, Functor.map_comp]
-  erw [f.derivedPullbackAdj.unit_naturality_assoc,
+  erw [(A).unit_naturality_assoc,
     ← f.derivedTensorRight_map_derivedPullbackAdj_unit_app_comp,
     ← f.derivedTensorRight_map_derivedPullbackAdj_unit_app_comp_assoc,
     ← (derivedTensorRightMap φ).naturality_assoc,

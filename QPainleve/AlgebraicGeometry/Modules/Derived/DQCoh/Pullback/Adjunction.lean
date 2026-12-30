@@ -37,7 +37,7 @@ lemma isZero_totalDirectImageDQCoh_obj_iff (K : (DQCoh X).FullSubcategory) :
 
 /-- The unbounded derived pullback and direct image adjunction on quasi-coherent complexes. -/
 def derivedPullbackDQCohAdj : f.derivedPullbackDQCoh ⊣ f.totalDirectImageDQCoh :=
-  f.derivedPullbackAdj.fullSubcategory (P := DQCoh Y) (Q := DQCoh X)
+  f.derivedPullbackTotalDirectImageAdjunction.fullSubcategory (P := DQCoh Y) (Q := DQCoh X)
     (fun K ↦ f.derivedPullback_mem_DQCoh K.property)
     (fun K ↦ f.totalDirectImage_mem_DQCoh K.property)
 
@@ -60,13 +60,15 @@ instance (J : Type*) [_root_.Small.{u} J] :
 /-- Forgetting quasi-coherence recovers the original unit. -/
 @[simp]
 lemma derivedPullbackDQCohAdj_unit_app_hom (K : (DQCoh Y).FullSubcategory) :
-    (f.derivedPullbackDQCohAdj.unit.app K).hom = f.derivedPullbackAdj.unit.app K.obj := by
+    (f.derivedPullbackDQCohAdj.unit.app K).hom =
+      f.derivedPullbackTotalDirectImageAdjunction.unit.app K.obj := by
   simp [derivedPullbackDQCohAdj]
 
 /-- Forgetting quasi-coherence recovers the original counit. -/
 @[simp]
 lemma derivedPullbackDQCohAdj_counit_app_hom (K : (DQCoh X).FullSubcategory) :
-    (f.derivedPullbackDQCohAdj.counit.app K).hom = f.derivedPullbackAdj.counit.app K.obj := by
+    (f.derivedPullbackDQCohAdj.counit.app K).hom =
+      f.derivedPullbackTotalDirectImageAdjunction.counit.app K.obj := by
   simp [derivedPullbackDQCohAdj]
 
 /-- The forward adjunction bijection computes on the underlying morphism. -/
@@ -75,7 +77,7 @@ lemma derivedPullbackDQCohAdj_homEquiv_apply_hom
     {K : (DQCoh Y).FullSubcategory} {M : (DQCoh X).FullSubcategory}
     (φ : f.derivedPullbackDQCoh.obj K ⟶ M) :
     (f.derivedPullbackDQCohAdj.homEquiv K M φ).hom =
-      f.derivedPullbackAdj.homEquiv K.obj M.obj φ.hom := by
+      f.derivedPullbackTotalDirectImageAdjunction.homEquiv K.obj M.obj φ.hom := by
   simp [derivedPullbackDQCohAdj]
 
 /-- The inverse adjunction bijection computes on the underlying morphism. -/
@@ -84,7 +86,7 @@ lemma derivedPullbackDQCohAdj_homEquiv_symm_apply_hom
     {K : (DQCoh Y).FullSubcategory} {M : (DQCoh X).FullSubcategory}
     (φ : K ⟶ f.totalDirectImageDQCoh.obj M) :
     ((f.derivedPullbackDQCohAdj.homEquiv K M).symm φ).hom =
-      (f.derivedPullbackAdj.homEquiv K.obj M.obj).symm φ.hom := by
+      (f.derivedPullbackTotalDirectImageAdjunction.homEquiv K.obj M.obj).symm φ.hom := by
   simp [derivedPullbackDQCohAdj]
 
 end AlgebraicGeometry.Scheme.Hom

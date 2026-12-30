@@ -28,7 +28,7 @@ variable (f : X ⟶ Y)
 /-- Left unitality of the composition comparison. -/
 theorem derivedPullback_id_comp :
     (derivedPullbackCompIso (𝟙 X) f).symm ≪≫ (Category.id_comp f).derivedPullbackCongr =
-      isoWhiskerLeft f.derivedPullback (X.derivedPullbackId) ≪≫ rightUnitor _ := by
+      isoWhiskerLeft f.derivedPullback (derivedPullbackIdIso X) ≪≫ rightUnitor _ := by
   ext : 1
   apply leftDerived_ext _ f.derivedPullbackComplexCounit (W Y)
   ext K
@@ -36,8 +36,8 @@ theorem derivedPullback_id_comp :
     Eq.derivedPullbackCongr_hom_app_comp, derivedPullbackCompIso_inv_app_comp_assoc,
     isoWhiskerLeft_hom, rightUnitor_hom_app]
   erw [Category.id_comp (f.derivedPullbackComplexCounit.app K),
-    ← (X.derivedPullbackId).hom.naturality (f.derivedPullbackComplexCounit.app K),
-    CochainComplex.derivedPullbackId_hom_app, ← Q.map_comp]
+    ← (derivedPullbackIdIso X).hom.naturality (f.derivedPullbackComplexCounit.app K),
+    CochainComplex.derivedPullbackIdIso_hom_app, ← Q.map_comp]
   congr 3
   ext n : 1
   have e := NatTrans.congr_app (congrArg Iso.hom (pullback_id_comp f)) (K.X n)
@@ -46,7 +46,7 @@ theorem derivedPullback_id_comp :
 /-- Right unitality of the composition comparison. -/
 theorem derivedPullback_comp_id :
     (derivedPullbackCompIso f (𝟙 Y)).symm ≪≫ (Category.comp_id f).derivedPullbackCongr =
-      isoWhiskerRight (Y.derivedPullbackId) f.derivedPullback ≪≫ leftUnitor _ := by
+      isoWhiskerRight (derivedPullbackIdIso Y) f.derivedPullback ≪≫ leftUnitor _ := by
   ext : 1
   apply leftDerived_ext _ f.derivedPullbackComplexCounit (W Y)
   ext K
@@ -54,7 +54,7 @@ theorem derivedPullback_comp_id :
     Eq.derivedPullbackCongr_hom_app_comp, derivedPullbackCompIso_inv_app_comp_assoc,
     isoWhiskerRight_hom, whiskerRight_app, leftUnitor_hom_app]
   erw [Category.id_comp (f.derivedPullbackComplexCounit.app K),
-    CochainComplex.derivedPullbackId_hom_app, map_comp, Category.assoc,
+    CochainComplex.derivedPullbackIdIso_hom_app, map_comp, Category.assoc,
     f.derivedPullbackComplexCounit.naturality, ← Q.map_comp]
   congr 3
   ext n : 1

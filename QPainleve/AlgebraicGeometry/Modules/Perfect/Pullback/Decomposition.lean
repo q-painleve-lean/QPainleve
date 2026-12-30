@@ -25,15 +25,16 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
     [HasDerivedCategory.{w} Y.Modules] (f : X ⟶ Y)
-    (h : IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))))
+    (h : IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app
+      ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))))
 
 /-- The cone of the evaluation map is perfect when the complex and its direct
 image are perfect. -/
 theorem isPerfect_derivedPullbackAdj_counitCone {K : DerivedCategory X.Modules}
     (hK : isPerfect X K) (hR : isPerfect Y (f.totalDirectImage.obj K)) :
-    isPerfect X (f.derivedPullbackAdj.counitCone K) :=
+    isPerfect X (f.derivedPullbackTotalDirectImageAdjunction.counitCone K) :=
   (isPerfect X).ext_of_isTriangulatedClosed₃ _
-    (f.derivedPullbackAdj.exists_distTriang_toCounitCone K).choose_spec
+    (f.derivedPullbackTotalDirectImageAdjunction.exists_distTriang_toCounitCone K).choose_spec
     (f.isPerfect_le_inverseImage_derivedPullback _ hR) hK
 
 include h in
@@ -43,7 +44,7 @@ theorem extensionProduct_map_isPerfect_derivedPullback_inf_kernel_eq :
     ((isPerfect Y).map f.derivedPullback).extensionProduct
         (isPerfect X ⊓ f.totalDirectImage.kernel) =
       isPerfect X ⊓ (isPerfect Y).inverseImage f.totalDirectImage :=
-  f.derivedPullbackAdj.extensionProduct_map_inf_kernel_eq
+  f.derivedPullbackTotalDirectImageAdjunction.extensionProduct_map_inf_kernel_eq
     (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h)
     f.isPerfect_le_inverseImage_derivedPullback
 
@@ -65,10 +66,11 @@ theorem extensionProduct_map_isPerfect_derivedPullback_inf_rightOrthogonal_eq
   have he : Q ⊓ (B).rightOrthogonal = Q ⊓ f.totalDirectImage.kernel := by
     ext K
     exact and_congr_right fun hK ↦
-      (f.derivedPullbackAdj.isZero_iff_rightOrthogonal_map_isPerfect (hR _ hK)).symm
+      (f.derivedPullbackTotalDirectImageAdjunction.isZero_iff_rightOrthogonal_map_isPerfect
+        (hR _ hK)).symm
   rw [he]
   rw [map_le_iff] at hL
-  exact f.derivedPullbackAdj.extensionProduct_map_inf_kernel_eq
+  exact f.derivedPullbackTotalDirectImageAdjunction.extensionProduct_map_inf_kernel_eq
     (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h) hL
 
 include h in

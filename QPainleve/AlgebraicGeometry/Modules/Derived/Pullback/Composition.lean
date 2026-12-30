@@ -5,8 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Adjunction
 import TauCeti.Algebra.Homology.HomotopyCategory.Functor
+import QPainleve.AlgebraicGeometry.Modules.Pullback.Identity
+import all TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
 
 /-! # Composition of derived pullbacks -/
 
@@ -25,7 +27,6 @@ variable {X Y Z : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
 local notation "P" f:arg => mapHomologicalComplex (Scheme.Modules.pullback f) (ComplexShape.up ℤ)
 local notation "C" f:arg g:arg =>
   mapHomologicalComplexCompIso (pullbackComp f g) (ComplexShape.up ℤ)
-local notation "W" X:arg => HomologicalComplex.quasiIso (Scheme.Modules X) (ComplexShape.up ℤ)
 
 variable (f : X ⟶ Y) (g : Y ⟶ Z)
 
@@ -49,26 +50,43 @@ theorem derivedPullbackCompIso_inv_app_comp (K : CochainComplex Z.Modules ℤ) :
 local notation "I" X:arg => NatIso.mapHomologicalComplex (pullbackId X) (ComplexShape.up ℤ) ≪≫
   mapHomologicalComplexIdIso (Scheme.Modules X) (ComplexShape.up ℤ)
 
-/-- Derived pullback by the identity is the identity functor. -/
-def _root_.AlgebraicGeometry.Scheme.derivedPullbackId
-    (X : Scheme.{u}) [HasDerivedCategory.{v} X.Modules] :
-    derivedPullback (𝟙 X) ≅ 𝟭 _ :=
-  let e : Q ⋙ 𝟭 (DerivedCategory X.Modules) ≅ P (𝟙 X) ⋙ Q :=
-    rightUnitor Q ≪≫ (leftUnitor Q).symm ≪≫ isoWhiskerRight (I X).symm Q
-  have := isLeftDerivedFunctor_of_inverts (W X) _ e
-  leftDerivedUnique _ _ (derivedPullbackComplexCounit (𝟙 X)) e.hom (W X)
+local notation "G" f:arg => mapHomologicalComplex (Scheme.Modules.pushforward f) (ComplexShape.up ℤ)
+local notation "R" f:arg => rightDerivedFunctorUnit (Scheme.Modules.pushforward f)
+local notation "J" X:arg => NatIso.mapHomologicalComplex (pushforwardId X) (ComplexShape.up ℤ) ≪≫
+  mapHomologicalComplexIdIso (Scheme.Modules X) (ComplexShape.up ℤ)
+
+/-- The identification for the identity recovers ordinary identity pushforward
+after the map from the termwise image. -/
+@[reassoc (attr := simp)]
+theorem _root_.CochainComplex.totalDirectImageIdIso_hom_app_fac
+    (K : CochainComplex X.Modules ℤ) :
+    (R (𝟙 X)).app K ≫ (totalDirectImageIdIso X).hom.app (Q.obj K) =
+      Q.map ((J X).hom.app K) := by
+  simp [totalDirectImageIdIso]
 
 /-- The identification for the identity on a complex model. -/
 @[reassoc]
-theorem _root_.CochainComplex.derivedPullbackId_hom_app (K : CochainComplex X.Modules ℤ) :
-    (X.derivedPullbackId).hom.app (Q.obj K) =
+theorem _root_.CochainComplex.derivedPullbackIdIso_hom_app (K : CochainComplex X.Modules ℤ) :
+    (derivedPullbackIdIso X).hom.app (Q.obj K) =
       (derivedPullbackComplexCounit (𝟙 X)).app K ≫ Q.map ((I X).hom.app K) := by
-  have h : (X.derivedPullbackId).inv.app (Q.obj K) ≫
-      (derivedPullbackComplexCounit (𝟙 X)).app K = Q.map ((I X).inv.app K) := by
-    simp [Scheme.derivedPullbackId, leftDerivedUnique, leftDerivedNatIso]
-  rw [← cancel_epi ((X.derivedPullbackId).inv.app (Q.obj K)), Iso.inv_hom_id_app, ← Category.assoc,
-    h, ← Q.map_comp, Iso.inv_hom_id_app, map_id]
-  rfl
+  have hJ : Q.map ((J X).hom.app K) ≫ (totalDirectImageIdIso X).inv.app (Q.obj K) =
+      (R (𝟙 X)).app K := by
+    erw [← CochainComplex.totalDirectImageIdIso_hom_app_fac, Category.assoc,
+      Iso.hom_inv_id_app, Category.comp_id]
+  rw [← cancel_epi ((derivedPullback (𝟙 X)).map (Q.map ((J X).hom.app K))),
+    Scheme.Hom.derivedPullbackIdIso_hom_app, ← map_comp_assoc, hJ,
+    map_comp_derivedPullbackAdj_counit_app]
+  erw [(derivedPullbackComplexCounit (𝟙 X)).naturality_assoc, ← Q.map_comp,
+    (I X).hom.naturality, Functor.id_map]
+  suffices (I X).hom.app ((G (𝟙 X)).obj K) ≫ (J X).hom.app K =
+      ((pullbackPushforwardAdjunction (𝟙 X)).mapHomologicalComplex (.up ℤ)).counit.app K by
+    rw [← this]
+    rfl
+  ext n : 1
+  simpa only [Iso.trans_hom, NatTrans.comp_app, HomologicalComplex.comp_f,
+    NatIso.mapHomologicalComplex_hom_app_f, mapHomologicalComplexIdIso_hom_app_f,
+    Category.comp_id, Adjunction.mapHomologicalComplex_counit_app_f] using!
+    pullbackId_comp_pushforwardId (K.X n)
 
 /-- Transport derived pullback along an equality of scheme morphisms. -/
 def _root_.Eq.derivedPullbackCongr

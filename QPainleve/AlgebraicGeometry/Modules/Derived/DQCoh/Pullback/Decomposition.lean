@@ -27,7 +27,7 @@ variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
     [HasDerivedCategory.{w} Y.Modules] (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f]
 
-variable (h : IsIso (f.derivedPullbackAdj.unit.app
+variable (h : IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app
   ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))))
 
 include h in

@@ -29,13 +29,14 @@ local notation "a" => Scheme.Modules.pullbackPushforwardAdjunction f
 is the ordinary unit followed by the direct image comparison. -/
 @[reassoc]
 theorem derivedPullbackAdj_unit_app_single_comp (n : ℤ) (M : Y.Modules) :
-    f.derivedPullbackAdj.unit.app ((singleFunctor _ n).obj M) ≫
+    f.derivedPullbackTotalDirectImageAdjunction.unit.app ((singleFunctor _ n).obj M) ≫
       f.totalDirectImage.map ((f.derivedPullbackSingleHom n).app M) =
     (singleFunctor _ n).map ((a).unit.app M) ≫
       ((G).rightDerivedFunctorSingleUnit n).app ((P).obj M) := by
   rw [derivedPullbackSingleHom_app, Functor.rightDerivedFunctorSingleUnit_app_eq]
   simp only [Functor.map_comp]
-  have h := f.derivedPullbackAdj.unit.naturality ((singleFunctorIsoCompQ _ n).hom.app M)
+  have h := f.derivedPullbackTotalDirectImageAdjunction.unit.naturality
+      ((singleFunctorIsoCompQ _ n).hom.app M)
   simp only [Functor.id_map, Functor.comp_map] at h
   rw [← reassoc_of% h, derivedPullbackAdj_unit_app_comp_assoc]
   have h' := (G).rightDerivedFunctorUnit.naturality
@@ -53,7 +54,7 @@ open TauCeti.AlgebraicGeometry
 the derived adjunction unit. -/
 theorem isIso_derivedPullbackAdj_unit_app_single_iff_of_flat (M : Y.Modules) (n : ℤ)
     [PreservesFiniteLimits (tensorLeft M)] :
-    IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor _ n).obj M)) ↔
+    IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app ((singleFunctor _ n).obj M)) ↔
       IsIso ((singleFunctor _ n).map ((a).unit.app M) ≫
         ((G).rightDerivedFunctorSingleUnit n).app ((P).obj M)) := by
   have := f.isIso_derivedPullbackSingleHom_app_of_flat M n
@@ -64,12 +65,14 @@ invertibility of the derived adjunction unit at the structure sheaf. -/
 theorem isIso_derivedPullbackAdj_unit_app_unit
     (hf : ∀ U, IsIso (f.app U))
     (h : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj (𝟙_ X.Modules))) :
-    IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))) := by
+    IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app
+      ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))) := by
   let V : FiniteLocallyFreeSheaf Y :=
     ⟨_, Y.isInvertible_le_isFiniteLocallyFree _ (SheafOfModules.isInvertible_unit _)⟩
   have : PreservesLimits (tensorLeft (𝟙_ Y.Modules)) :=
     SheafOfModules.preservesLimits_tensorLeft_of_isFiniteLocallyFree V.obj V.property
-  change IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj V.obj))
+  change IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app
+      ((singleFunctor Y.Modules 0).obj V.obj))
   rw [f.isIso_derivedPullbackAdj_unit_app_single_iff_of_flat,
     ← f.totalDirectImagePullbackIsoOfIsIsoApp_hom hf h V]
   infer_instance

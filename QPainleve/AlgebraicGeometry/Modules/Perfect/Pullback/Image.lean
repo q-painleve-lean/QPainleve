@@ -24,15 +24,16 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
     [HasDerivedCategory.{w} Y.Modules] (f : X ⟶ Y)
-    (h : IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))))
+    (h : IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app
+      ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))))
 
 include h in
 /-- An object is pulled back from a perfect complex exactly when its direct image
 is perfect and the counit is an isomorphism. -/
 theorem map_isPerfect_derivedPullback_iff (K : DerivedCategory X.Modules) :
     (isPerfect Y).map f.derivedPullback K ↔ isPerfect Y (f.totalDirectImage.obj K) ∧
-      IsIso (f.derivedPullbackAdj.counit.app K) := by
-  rw [f.derivedPullbackAdj.map_eq_inverseImage_inf_isoLocus_counit
+      IsIso (f.derivedPullbackTotalDirectImageAdjunction.counit.app K) := by
+  rw [f.derivedPullbackTotalDirectImageAdjunction.map_eq_inverseImage_inf_isoLocus_counit
     (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h)]
   exact and_congr_right fun _ ↦ NatTrans.isoLocus_iff _ _
 
@@ -44,7 +45,8 @@ theorem map_isPerfect_derivedPullback_iff_leftOrthogonal
     (isPerfect Y).map f.derivedPullback K ↔ isPerfect Y (f.totalDirectImage.obj K) ∧
       (isPerfect X ⊓ f.totalDirectImage.kernel).leftOrthogonal K := by
   rw [f.map_isPerfect_derivedPullback_iff h]
-  refine and_congr_right fun hk ↦ f.derivedPullbackAdj.isIso_counit_app_iff_leftOrthogonal ?_
+  refine and_congr_right fun hk ↦
+      f.derivedPullbackTotalDirectImageAdjunction.isIso_counit_app_iff_leftOrthogonal ?_
     (f.isPerfect_le_inverseImage_derivedPullback _ hk) hK
   exact (NatTrans.isoLocus_iff _ _).mp
     (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h _ hk)
