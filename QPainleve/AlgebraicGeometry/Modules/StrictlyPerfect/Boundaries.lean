@@ -40,7 +40,7 @@ theorem isFiniteLocallyFree_boundaries_iff (h : isStrictlyPerfect X K) :
   constructor
   · intro hb i
     exact (TauCeti.kernelSequence_shortExact
-      (K.homologyπ i)).stalk_hasProjectiveDimensionLE_of_isFiniteLocallyFree (hb i)
+      (K.homologyπ i)).stalk_hasProjectiveDimensionLE_one_of_isFiniteLocallyFree (hb i)
         (h.isFiniteLocallyFree_cycles_of_boundaries i (hb _))
   intro hd i
   obtain ⟨⟨_, b, _, hs⟩, _⟩ := (isStrictlyPerfect_iff_exists_bounds K).mp h
@@ -52,7 +52,7 @@ theorem isFiniteLocallyFree_boundaries_iff (h : isStrictlyPerfect X K) :
   | succ i hi _ => exact above _ (by lia)
   | pred i _ ih =>
     refine (TauCeti.kernelSequence_shortExact
-      (K.homologyπ (i - 1))).isFiniteLocallyFree_X₁_of_stalk_hasProjectiveDimensionLE
+      (K.homologyπ (i - 1))).isFiniteLocallyFree_X₁_of_stalk_hasProjectiveDimensionLE_one
         (h.isFiniteLocallyFree_cycles_of_boundaries (i - 1) ?_) (h.isFinitePresentation_homology _)
         (hd _)
     rwa [sub_add_cancel]
