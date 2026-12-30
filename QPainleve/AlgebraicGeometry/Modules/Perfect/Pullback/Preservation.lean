@@ -47,7 +47,7 @@ theorem isPerfect_le_inverseImage_derivedPullback [HasDerivedCategory.{v} X.Modu
   obtain ⟨P, _, ⟨e⟩⟩ := K.exists_isKFlat_Q_obj_iso
   have hp := (isPerfect_Q_obj_iff P).mp ((isPerfect Y).prop_of_iso e.symm hK)
   exact (isPerfect X).prop_of_iso
-    ((asIso (f.derivedPullbackCounit.app P)).symm ≪≫ f.derivedPullback.mapIso e)
+    ((asIso (f.derivedPullbackComplexCounit.app P)).symm ≪≫ f.derivedPullback.mapIso e)
     ((isPerfect_Q_obj_iff _).mpr (f.isPerfectComplex_map_pullback hp))
 
 end AlgebraicGeometry.Scheme.Hom

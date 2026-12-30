@@ -34,7 +34,7 @@ theorem stalkSupport_pushforward (i : X ⟶ Y) (hi : Topology.IsClosedEmbedding 
     rw [hi.injective.mem_set_image, mem_stalkSupport, mem_stalkSupport]
     have h := stalkPushforwardₛₗ_bijective i M x hi.isInducing
     exact ⟨fun _ ↦ h.injective.nontrivial, fun _ ↦ h.surjective.nontrivial⟩
-  · have := subsingleton_stalk_pushforward_of_notMem_closure_range i M
+  · have := subsingleton_stalk_pushforward i M
       (y := y) (by rwa [hi.isClosed_range.closure_eq])
     rw [mem_stalkSupport]
     exact iff_of_false (not_nontrivial_iff_subsingleton.mpr this)

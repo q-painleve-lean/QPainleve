@@ -40,7 +40,7 @@ def restrictTotalDirectImageHom :
   let r := (f ⁻¹ᵁ U).ι.derivedRestrict
   let t := (f ∣_ U).totalDirectImage
   let e := a.derivedRestrictComp (f ⁻¹ᵁ U).ι j hj
-  let d := a.totalDirectImageCompIsoOfIsOpenImmersionOfEq (f ∣_ U) hg
+  let d := a.totalDirectImageCompIsoOfEq (f ∣_ U) hg
   (f.restrictTotalDirectImageIso U).hom ≫
     Functor.whiskerRight ((Functor.rightUnitor r).inv ≫
       Functor.whiskerLeft r a.derivedRestrictAdjunction.unit ≫ (Functor.associator _ _ _).inv ≫
@@ -55,7 +55,7 @@ lemma restrictTotalDirectImageHom_app (K : DerivedCategory X.Modules) :
           (a.derivedRestrictAdjunction.unit.app ((f ⁻¹ᵁ U).ι.derivedRestrict.obj K)) ≫
         (f ∣_ U).totalDirectImage.map (a.totalDirectImage.map
           ((a.derivedRestrictComp (f ⁻¹ᵁ U).ι j hj).hom.app K)) ≫
-        (a.totalDirectImageCompIsoOfIsOpenImmersionOfEq (f ∣_ U) hg).inv.app
+        (a.totalDirectImageCompIsoOfEq (f ∣_ U) hg).inv.app
           (j.derivedRestrict.obj K) := by
   simp [restrictTotalDirectImageHom]
 

@@ -33,16 +33,16 @@ existing functor of exact pullback. -/
 def derivedPullbackIsoOfFlat : f.derivedPullback ≅ (G).mapDerivedCategory :=
   have : (G).mapDerivedCategory.IsLeftDerivedFunctor (G).mapDerivedCategoryFactors.hom W :=
     isLeftDerivedFunctor_of_inverts W _ (G).mapDerivedCategoryFactors
-  leftDerivedUnique _ _ f.derivedPullbackCounit (G).mapDerivedCategoryFactors.hom W
+  leftDerivedUnique _ _ f.derivedPullbackComplexCounit (G).mapDerivedCategoryFactors.hom W
 
 @[reassoc (attr := simp)]
 theorem derivedPullbackIsoOfFlat_hom_app_comp (K : CochainComplex Y.Modules ℤ) :
     f.derivedPullbackIsoOfFlat.hom.app (Q.obj K) ≫ (G).mapDerivedCategoryFactors.hom.app K =
-      f.derivedPullbackCounit.app K := by
+      f.derivedPullbackComplexCounit.app K := by
   simp [derivedPullbackIsoOfFlat, leftDerivedUnique, leftDerivedNatIso]
 
-instance isIso_derivedPullbackCounit_app_of_flat (K : CochainComplex Y.Modules ℤ) :
-    IsIso (f.derivedPullbackCounit.app K) := by
+instance isIso_derivedPullbackComplexCounit_app_of_flat (K : CochainComplex Y.Modules ℤ) :
+    IsIso (f.derivedPullbackComplexCounit.app K) := by
   rw [← derivedPullbackIsoOfFlat_hom_app_comp]
   infer_instance
 

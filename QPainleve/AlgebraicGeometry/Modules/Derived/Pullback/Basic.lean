@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.Derived.Tensor
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.KFlat
+public import TauCeti.AlgebraicGeometry.Modules.Derived.Pullback
 
 /-! # Unbounded derived pullback of scheme modules by K-flat resolutions -/
 
@@ -44,33 +43,42 @@ instance : (F ⋙ Q (C := X.Modules)).HasLeftDerivedFunctor W := by
 
 variable [HasDerivedCategory.{w} Y.Modules]
 
-/-- The total left derived pullback `Lf^*` of module sheaves. -/
-def derivedPullback : DerivedCategory Y.Modules ⥤ DerivedCategory X.Modules :=
-  (F ⋙ Q).totalLeftDerived Q W
+/-- The comparison with termwise pullback on complexes, transported from the
+homotopy category along the canonical quotient isomorphisms. -/
+def derivedPullbackComplexCounit : Q ⋙ f.derivedPullback ⟶ F ⋙ Q :=
+  whiskerRight (quotientCompQhIso Y.Modules).inv _ ≫ (associator _ _ _).hom ≫
+    whiskerLeft _ f.derivedPullbackCounit ≫ (associator _ _ _).inv ≫
+    whiskerRight ((Scheme.Modules.pullback f).mapHomotopyCategoryFactors (.up ℤ)).hom _ ≫
+    (associator _ _ _).hom ≫ whiskerLeft _ (quotientCompQhIso X.Modules).hom
 
-/-- Comparison from derived pullback to termwise pullback. -/
-def derivedPullbackCounit : Q ⋙ f.derivedPullback ⟶ F ⋙ Q :=
-  (F ⋙ Q).totalLeftDerivedCounit Q W
+@[reassoc]
+lemma derivedPullbackComplexCounit_app (K : CochainComplex Y.Modules ℤ) :
+    f.derivedPullbackComplexCounit.app K =
+      f.derivedPullback.map ((quotientCompQhIso _).inv.app K) ≫
+        f.derivedPullbackCounit.app ((HomotopyCategory.quotient _ _).obj K) ≫
+        (quotientCompQhIso _).hom.app ((F).obj K) := by
+  have h : ((Scheme.Modules.pullback f).mapHomotopyCategoryFactors (.up ℤ)).hom.app K = 𝟙 _ := rfl
+  simp [derivedPullbackComplexCounit, h]
 
-instance : f.derivedPullback.IsLeftDerivedFunctor f.derivedPullbackCounit W := by
-  dsimp only [derivedPullback, derivedPullbackCounit]
+instance isIso_derivedPullbackComplexCounit_app (K : CochainComplex Y.Modules ℤ) [K.IsKFlat] :
+    IsIso (f.derivedPullbackComplexCounit.app K) := by
+  rw [derivedPullbackComplexCounit_app]
   infer_instance
 
-instance isIso_derivedPullbackCounit_app (P : CochainComplex Y.Modules ℤ) [P.IsKFlat] :
-    IsIso (f.derivedPullbackCounit.app P) := by
-  have h := f.derives_pullback.isIso' f.derivedPullbackCounit (CochainComplex.KFlat.mk P)
-  have e : (CochainComplex.KFlat.localizerMorphism Y.Modules).functor.obj
-      (CochainComplex.KFlat.mk P) = P := by simp
-  rwa [NatTrans.isIso_app_iff_of_iso f.derivedPullbackCounit (eqToIso e)] at h
+instance : f.derivedPullback.IsLeftDerivedFunctor f.derivedPullbackComplexCounit W := by
+  apply f.derives_pullback.isLeftDerivedFunctor_of_isIso
+  intro K
+  erw [CochainComplex.KFlat.localizerMorphism_functor, ObjectProperty.ι_obj]
+  infer_instance
 
 /-- A K-flat resolution computes the comparison with ordinary pullback:
 the comparison is invertible exactly when the augmentation remains a quasi-isomorphism. -/
-theorem isIso_derivedPullbackCounit_app_iff_quasiIso_map
+theorem isIso_derivedPullbackComplexCounit_app_iff_quasiIso_map
     {L K : CochainComplex Y.Modules ℤ} (π : L ⟶ K) [L.IsKFlat] [QuasiIso π] :
-    IsIso (f.derivedPullbackCounit.app K) ↔ QuasiIso ((F).map π) := by
+    IsIso (f.derivedPullbackComplexCounit.app K) ↔ QuasiIso ((F).map π) := by
   rw [← isIso_Q_map_iff_quasiIso, ← isIso_comp_left_iff
-    (f.derivedPullback.map (Q.map π)) (f.derivedPullbackCounit.app K)]
-  have h := f.derivedPullbackCounit.naturality π
+    (f.derivedPullback.map (Q.map π)) (f.derivedPullbackComplexCounit.app K)]
+  have h := f.derivedPullbackComplexCounit.naturality π
   simp only [Functor.comp_map] at h
   rw [h, isIso_comp_left_iff]
 

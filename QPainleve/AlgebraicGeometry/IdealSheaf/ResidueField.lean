@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.Localization
 public import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 public import Mathlib.AlgebraicGeometry.ResidueField
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
-public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
+public import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 import TauCeti.AlgebraicGeometry.ResidueField
 
@@ -70,32 +70,6 @@ theorem ker_fromSpecResidueField_inj {X : Scheme} {p q : X} :
     Closeds.coe_mk] at hs
   exact ((specializes_iff_closure_subset.mpr hs.ge).antisymm
     (specializes_iff_closure_subset.mpr hs.le)).eq
-
-/-- A closed immersion maps a reduced point ideal to the reduced ideal of its image point. -/
-@[simp]
-theorem Hom.map_ker_fromSpecResidueField {X Y : Scheme} (i : X ⟶ Y) [IsClosedImmersion i]
-    (p : X) : (X.fromSpecResidueField p).ker.map i = (Y.fromSpecResidueField (i p)).ker := by
-  rw [IdealSheafData.map_ker, ← i.SpecMap_residueFieldMap_fromSpecResidueField p,
-    Hom.ker_comp_of_isIso]
-
-/-- If a point lies over a closed point in the isomorphism locus, its residue-field
-ideal is the inverse image of the ideal of that closed point. -/
-theorem Hom.comap_ker_fromSpecResidueField_of_mem_isoLocus {X Y : Scheme}
-    (f : Y ⟶ X) {q : Y} (hq : IsClosed ({f q} : Set X)) (hqU : f q ∈ f.isoLocus) :
-    (X.fromSpecResidueField (f q)).ker.comap f = (Y.fromSpecResidueField q).ker := by
-  have : IsClosedImmersion (X.fromSpecResidueField (f q)) :=
-    isClosed_singleton_iff_isClosedImmersion.mp hq
-  have : IsIso (f.stalkMap q) := f.isIso_stalkMap_of_mem_isoLocus hqU
-  have : IsIso (f.residueFieldMap q) := (ConcreteCategory.isIso_iff_bijective _).mpr
-    ⟨RingHom.injective _, fun z ↦ by
-      obtain ⟨z, rfl⟩ := IsLocalRing.residue_surjective z
-      obtain ⟨w, rfl⟩ := (ConcreteCategory.bijective_of_isIso (f.stalkMap q)).surjective z
-      exact ⟨IsLocalRing.residue _ w, rfl⟩⟩
-  have h := f.isPullback_of_isIso_of_range_subset_isoLocus
-    (f.SpecMap_residueFieldMap_fromSpecResidueField q).symm
-    (by rw [Scheme.range_fromSpecResidueField]; rintro _ rfl; exact hqU)
-  rw [← Scheme.IdealSheafData.ker_fst_of_isClosedImmersion, ← h.isoPullback_hom_fst,
-    Scheme.Hom.ker_comp_of_isIso]
 
 /-- Over an open on which a morphism is an isomorphism, the inverse image of a reduced
 closed point is a reduced closed point, with its residue-field ideal. -/

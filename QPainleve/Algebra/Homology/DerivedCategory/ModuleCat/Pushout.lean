@@ -51,7 +51,8 @@ local notation "β" => derivedExtendScalarsCounit (algebraMap R S)
 private instance : (Y).IsLeftDerivedFunctor
     ((Functor.associator _ _ _).inv ≫ Functor.whiskerRight α (G).mapDerivedCategory)
     (HomologicalComplex.quasiIso (ModuleCat A) (.up ℤ)) :=
-  (localizerMorphism_derives_complexBaseChange (algebraMap A B)).isLeftDerivedFunctor_comp
+  isLeftDerivedFunctor_comp_of_isLeftDerivedFunctor_extendScalars (algebraMap A B)
+    Q (Localization.inverts _ _)
     α (G).mapDerivedCategory
 
 /-- Canonical comparison for an arbitrary pushout, before imposing flatness. -/

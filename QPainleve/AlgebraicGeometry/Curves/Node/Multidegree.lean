@@ -60,7 +60,7 @@ theorem pullback_blowupToBase_singularLocus_eq_one_iff
     refine LineBundleClass.eulerDegree_eq_zero_iff_of_genus_eq_zero ?_ (hgenus v) b
     intro x
     exact_mod_cast (coheight_le_topologicalKrullDim x).trans
-      (X.topologicalKrullDim_blowupComponent_le_one v)
+      (X.isCurveOver_blowupComponent v).topologicalKrullDim_eq_one.le
   simp only [← LineBundleClass.pullback_comp, hdegree]
   exact ⟨fun h v ↦ by rw [h, LineBundleClass.pullback_one],
     fun h ↦ LineBundleClass.eq_of_pullback_eq_of_clopenCover hcover hdisj

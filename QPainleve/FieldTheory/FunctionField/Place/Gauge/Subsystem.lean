@@ -183,7 +183,7 @@ theorem signed_finsum_ord_det_bounds_of_intertwiner
   · rw [one_mul, one_mul]
     rw [zpow_one] at hA
     exact finsum_ord_det_bounds_of_intertwiner hF e s hs hE h hA
-  · rw [zpow_neg_one] at hA
+  · rw [_root_.zpow_neg_one] at hA
     have he : Function.Injective (E.map e).mulVec := by
       let : Algebra F F := e.toRingEquiv.toRingHom.toAlgebra
       exact (Matrix.injective_mulVecLin_map_algebraMap_iff (S := F) (A := E)).mpr hE

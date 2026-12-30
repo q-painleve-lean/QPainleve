@@ -41,7 +41,7 @@ private def restrictComparison (h : CommSq j g f i) :
   exact
     (associator _ _ _).inv ≫
       whiskerRight (Scheme.Modules.restrictFunctor i).mapDerivedCategoryFactors.hom _ ≫
-      (associator _ _ _).hom ≫ whiskerLeft A g.derivedPullbackCounit ≫
+      (associator _ _ _).hom ≫ whiskerLeft A g.derivedPullbackComplexCounit ≫
       (associator _ _ _).inv ≫
       whiskerRight q.hom Q ≫
       (associator _ _ _).hom ≫
@@ -61,9 +61,11 @@ Restriction preserves K-flat complexes, so the comparison requires neither flatn
 of the horizontal maps nor a cartesian square. -/
 def derivedPullbackCompDerivedRestrictIso (h : CommSq j g f i) :
     f.derivedPullback ⋙ j.derivedRestrict ≅ i.derivedRestrict ⋙ g.derivedPullback := by
-  have := f.derives_pullback.isLeftDerivedFunctor_comp f.derivedPullbackCounit j.derivedRestrict
+  have := f.derives_pullback.isLeftDerivedFunctor_comp f.derivedPullbackComplexCounit
+    j.derivedRestrict
   exact leftDerivedUnique _ _
-    ((associator _ _ _).inv ≫ whiskerRight f.derivedPullbackCounit j.derivedRestrict)
+    ((associator _ _ _).inv ≫ whiskerRight f.derivedPullbackComplexCounit
+    j.derivedRestrict)
     (restrictComparison h) W
 
 /-- On a complex the comparison intertwines the derived counits with the ordinary
@@ -74,16 +76,18 @@ lemma derivedPullbackCompDerivedRestrictIso_hom_app_fac (h : CommSq j g f i)
     (derivedPullbackCompDerivedRestrictIso h).hom.app (Q.obj K) ≫
       g.derivedPullback.map
         ((Scheme.Modules.restrictFunctor i).mapDerivedCategoryFactors.hom.app K) ≫
-      g.derivedPullbackCounit.app
+      g.derivedPullbackComplexCounit.app
         (((Scheme.Modules.restrictFunctor i).mapHomologicalComplex (.up ℤ)).obj K) ≫
       Q.map ((NatIso.mapHomologicalComplex (restrictCompPullbackIso h) (.up ℤ)).hom.app K) ≫
       (Scheme.Modules.restrictFunctor j).mapDerivedCategoryFactors.inv.app
         (((pullback f).mapHomologicalComplex (.up ℤ)).obj K) =
-      j.derivedRestrict.map (f.derivedPullbackCounit.app K) := by
-  have := f.derives_pullback.isLeftDerivedFunctor_comp f.derivedPullbackCounit j.derivedRestrict
+      j.derivedRestrict.map (f.derivedPullbackComplexCounit.app K) := by
+  have := f.derives_pullback.isLeftDerivedFunctor_comp f.derivedPullbackComplexCounit
+    j.derivedRestrict
   have he := leftDerivedNatTrans_app (f.derivedPullback ⋙ j.derivedRestrict)
     (i.derivedRestrict ⋙ g.derivedPullback)
-    ((associator _ _ _).inv ≫ whiskerRight f.derivedPullbackCounit j.derivedRestrict)
+    ((associator _ _ _).inv ≫ whiskerRight f.derivedPullbackComplexCounit
+    j.derivedRestrict)
     (restrictComparison h) W (𝟙 _) K
   simpa only [derivedPullbackCompDerivedRestrictIso, leftDerivedUnique, leftDerivedNatIso,
     restrictComparison, NatTrans.comp_app, whiskerLeft_app, whiskerRight_app,
@@ -94,14 +98,14 @@ variable (h : CommSq j g f i) (K : CochainComplex Y.Modules ℤ)
 
 @[reassoc, simp]
 lemma derivedPullbackCompDerivedRestrictIso_hom_app
-    [IsIso (g.derivedPullbackCounit.app
+    [IsIso (g.derivedPullbackComplexCounit.app
       (((Scheme.Modules.restrictFunctor i).mapHomologicalComplex (.up ℤ)).obj K))] :
     (derivedPullbackCompDerivedRestrictIso h).hom.app (Q.obj K) =
-      j.derivedRestrict.map (f.derivedPullbackCounit.app K) ≫
+      j.derivedRestrict.map (f.derivedPullbackComplexCounit.app K) ≫
       (Scheme.Modules.restrictFunctor j).mapDerivedCategoryFactors.hom.app
         (((pullback f).mapHomologicalComplex (.up ℤ)).obj K) ≫
       Q.map ((NatIso.mapHomologicalComplex (restrictCompPullbackIso h) (.up ℤ)).inv.app K) ≫
-      inv (g.derivedPullbackCounit.app
+      inv (g.derivedPullbackComplexCounit.app
         (((Scheme.Modules.restrictFunctor i).mapHomologicalComplex (.up ℤ)).obj K)) ≫
       g.derivedPullback.map
         ((Scheme.Modules.restrictFunctor i).mapDerivedCategoryFactors.inv.app K) := by
@@ -112,16 +116,17 @@ lemma derivedPullbackCompDerivedRestrictIso_hom_app
     Iso.hom_inv_id_app, Functor.map_id, Category.comp_id]
 
 @[reassoc, simp]
-lemma derivedPullbackCompDerivedRestrictIso_inv_app [IsIso (f.derivedPullbackCounit.app K)] :
+lemma derivedPullbackCompDerivedRestrictIso_inv_app
+    [IsIso (f.derivedPullbackComplexCounit.app K)] :
     (derivedPullbackCompDerivedRestrictIso h).inv.app (Q.obj K) =
       g.derivedPullback.map
         ((Scheme.Modules.restrictFunctor i).mapDerivedCategoryFactors.hom.app K) ≫
-      g.derivedPullbackCounit.app
+      g.derivedPullbackComplexCounit.app
         (((Scheme.Modules.restrictFunctor i).mapHomologicalComplex (.up ℤ)).obj K) ≫
       Q.map ((NatIso.mapHomologicalComplex (restrictCompPullbackIso h) (.up ℤ)).hom.app K) ≫
       (Scheme.Modules.restrictFunctor j).mapDerivedCategoryFactors.inv.app
         (((pullback f).mapHomologicalComplex (.up ℤ)).obj K) ≫
-      j.derivedRestrict.map (inv (f.derivedPullbackCounit.app K)) := by
+      j.derivedRestrict.map (inv (f.derivedPullbackComplexCounit.app K)) := by
   rw [← cancel_epi ((derivedPullbackCompDerivedRestrictIso h).hom.app (Q.obj K)),
     Iso.hom_inv_id_app, derivedPullbackCompDerivedRestrictIso_hom_app_fac_assoc,
     ← Functor.map_comp, IsIso.hom_inv_id, Functor.map_id]

@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Basis.Lifting
 import TauCeti.LinearAlgebra.LinearMap.Ker
 import TauCeti.Algebra.Algebra.Hom
-import TauCeti.Algebra.Module.LinearMap.CompHom
+import TauCeti.Algebra.Module.LinearMap.Semilinear.Tower
 import TauCeti.LinearAlgebra.Basis.SMul
 import TauCeti.LinearAlgebra.LinearMap.Range
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
@@ -137,14 +137,11 @@ theorem quotient_of_diagonal :
     intro j
     simp
   let f : M →ₗ[R] J →₀ R :=
-    (blockProjection ε c).toLinearMapOfMapAlgebraMap ε.commutes
+    (blockProjection ε c).restrictScalarsₛₗ ε.commutes
   have hf (y : M) (j : J) : f y j = ε (c.repr y (.inl j)) := by
-    rw [show ⇑f = _ from LinearMap.coe_toLinearMapOfMapAlgebraMap _ ε.commutes]
-    exact blockProjection_apply ε c y j
+    simp only [f, LinearMap.coe_restrictScalarsₛₗ, blockProjection_apply]
   have hs (j : J) : f (c (.inl j)) = Finsupp.basisSingleOne (R := R) (ι := J) j := by
-    rw [Finsupp.coe_basisSingleOne, show ⇑f = _ from
-      LinearMap.coe_toLinearMapOfMapAlgebraMap _ ε.commutes]
-    exact blockProjection_inl ε c j
+    simp only [f, LinearMap.coe_restrictScalarsₛₗ, blockProjection_inl, Finsupp.coe_basisSingleOne]
   have hsurj := f.surjective_of_span_range_eq_top
     (Finsupp.basisSingleOne (R := R) (ι := J)).span_eq fun j ↦ ⟨_, hs j⟩
   let g := N.mkQ.restrictScalars R

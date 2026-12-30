@@ -58,10 +58,7 @@ local notation "I" => Scheme.Hom.ker s
 
 private theorem newRay_le_centerCone : (ρ).toCone.val ≤ σ.val := by
   rw [coe_toCone_starSubdivisionAlongRay, Submodule.span_singleton_le_iff_mem]
-  simpa only [starSubdivisionGenerator_none] using
-    starSubdivisionGenerator_mem Φ.lattice
-      (ToricRay.faceFinset (PointedCone.IsFaceOf.refl σ.val) (Φ.isToricCone σ.property).fg)
-      (Φ.isToricCone σ.property) none
+  exact barycenter_mem Φ.lattice (Φ.isToricCone σ.property)
 
 private theorem pos_on_newRay_of_pos_on_ray (m : dualSemigroup Φ.lattice σ.val)
     (r : ToricRay σ.val) (hm : 0 < (m : N →+ ℤ) (primitiveGenerator Φ.lattice

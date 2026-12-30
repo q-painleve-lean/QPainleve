@@ -84,19 +84,13 @@ theorem pullbackLineQuotient_comp_pullbackToQuasicoherentIso :
 instance epi_pullbackLineQuotient [Epi q'.hom] : Epi (E'.pullbackLineQuotient f q').hom := by
   let : (Scheme.Modules.pullback f).PreservesEpimorphisms :=
     Functor.preservesEpimorphisms_of_adjunction (Scheme.Modules.pullbackPushforwardAdjunction f)
-  let source := (QuasicoherentSheaf.pullbackCompιIso f).app F'
-  let target := (QuasicoherentSheaf.pullbackCompιIso f).app ℒ[E']
-  have hmap : ((FP).map q').hom =
-      source.hom ≫ (Scheme.Modules.pullback f).map q'.hom ≫ target.inv := by
-    rw [QuasicoherentSheaf.pullback_map_hom, ← QuasicoherentSheaf.pullbackCompιIso_hom_app,
-      ← QuasicoherentSheaf.pullbackCompιIso_inv_app]
-    rfl
-  rw [pullbackLineQuotient, ObjectProperty.FullSubcategory.comp_hom, hmap]
+  rw [pullbackLineQuotient, ObjectProperty.FullSubcategory.comp_hom,
+    QuasicoherentSheaf.pullback_map_hom]
   let : Epi (C := Y.Modules) q'.hom := ‹Epi q'.hom›
   let lineIso := (ObjectProperty.ι _).mapIso linePullbackIso
-  exact epi_comp'
-    (epi_comp' source.isIso_hom.epi_of_iso
-      (epi_comp' (Functor.map_epi (Scheme.Modules.pullback f) q'.hom) target.isIso_inv.epi_of_iso))
+  have epi_transport {A B : X.Modules} (h : A = B) : Epi (eqToHom h) := inferInstance
+  exact epi_comp' (epi_comp' (epi_transport _)
+    (epi_comp' (Functor.map_epi (Scheme.Modules.pullback f) q'.hom) (epi_transport _)))
     lineIso.isIso_inv.epi_of_iso
 
 /-- The section associated to a pulled-back line quotient is the scheme-theoretic

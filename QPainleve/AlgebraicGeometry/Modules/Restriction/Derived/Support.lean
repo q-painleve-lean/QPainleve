@@ -41,6 +41,6 @@ theorem isIso_derivedRestrictAdjunction_unit_app_of_closure_cohomologySupport_su
   have he : j.isoOpensRange.inv ≫ j = j.opensRange.ι := by simp
   exact j.derivedRestrictAdjunction.isIso_unit_app_of_iso
     (asIso (j.opensRange.ι.derivedRestrictAdjunction.unit.app K) ≪≫
-      (j.isoOpensRange.inv.totalDirectImageCompIsoOfIsOpenImmersionOfEq j he).app _)
+      (j.isoOpensRange.inv.totalDirectImageCompIsoOfEq j he).app _)
 
 end AlgebraicGeometry.Scheme.Hom

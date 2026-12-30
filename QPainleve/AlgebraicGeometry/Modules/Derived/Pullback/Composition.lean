@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Basic
-import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Resolution
+import TauCeti.Algebra.Homology.HomotopyCategory.Functor
 
 /-! # Composition of derived pullbacks -/
 
@@ -29,45 +29,22 @@ local notation "W" X:arg => HomologicalComplex.quasiIso (Scheme.Modules X) (Comp
 
 variable (f : X ⟶ Y) (g : Y ⟶ Z)
 
-private def compCounit :
-    Q ⋙ g.derivedPullback ⋙ f.derivedPullback ⟶ P (f ≫ g) ⋙ Q :=
-  (associator _ _ _).inv ≫ whiskerRight g.derivedPullbackCounit _ ≫
-    (associator _ _ _).hom ≫ whiskerLeft _ f.derivedPullbackCounit ≫
-    (associator _ _ _).inv ≫ whiskerRight (C f g).hom _
-
-private def compComparison :
-    g.derivedPullback ⋙ f.derivedPullback ⟶ (f ≫ g).derivedPullback :=
-  (f ≫ g).derivedPullback.leftDerivedLift (f ≫ g).derivedPullbackCounit (W Z) _
-    (compCounit f g)
-
-private theorem compComparison_fac (K : CochainComplex Z.Modules ℤ) :
-    (compComparison f g).app (Q.obj K) ≫ (f ≫ g).derivedPullbackCounit.app K =
-      f.derivedPullback.map (g.derivedPullbackCounit.app K) ≫
-        f.derivedPullbackCounit.app ((P g).obj K) ≫ Q.map ((C f g).hom.app K) := by
-  simp [compComparison, compCounit]
-
-private instance : IsIso (compComparison f g) := by
-  have (K : DerivedCategory Z.Modules) : IsIso ((compComparison f g).app K) := by
-    obtain ⟨L, π, hπ, hL, h⟩ := (Q.objPreimage K).exists_quasiIso_isKFlat_pullback
-    have := h g
-    rw [← NatTrans.isIso_app_iff_of_iso _ (asIso (Q.map π) ≪≫ Q.objObjPreimageIso K),
-      ← isIso_comp_right_iff ((compComparison f g).app (Q.obj L))
-        ((f ≫ g).derivedPullbackCounit.app L), compComparison_fac]
-    infer_instance
-  exact NatIso.isIso_of_isIso_app _
-
-/-- Composition of arbitrary derived pullbacks on unbounded complexes. -/
-def derivedPullbackComp :
-    g.derivedPullback ⋙ f.derivedPullback ≅ (f ≫ g).derivedPullback :=
-  asIso (compComparison f g)
-
 /-- The composition comparison intertwines the maps to termwise pullbacks. -/
 @[reassoc (attr := simp)]
-theorem derivedPullbackComp_hom_app_comp (K : CochainComplex Z.Modules ℤ) :
-    (derivedPullbackComp f g).hom.app (Q.obj K) ≫ (f ≫ g).derivedPullbackCounit.app K =
-      f.derivedPullback.map (g.derivedPullbackCounit.app K) ≫
-        f.derivedPullbackCounit.app ((P g).obj K) ≫ Q.map ((C f g).hom.app K) :=
-  compComparison_fac f g K
+theorem derivedPullbackCompIso_inv_app_comp (K : CochainComplex Z.Modules ℤ) :
+    (derivedPullbackCompIso f g).inv.app (Q.obj K) ≫ (f ≫ g).derivedPullbackComplexCounit.app K =
+      f.derivedPullback.map (g.derivedPullbackComplexCounit.app K) ≫
+        f.derivedPullbackComplexCounit.app ((P g).obj K) ≫ Q.map ((C f g).hom.app K) := by
+    rw [← cancel_epi ((derivedPullbackCompIso f g).hom.app (Q.obj K))]
+    simp only [Iso.hom_inv_id_app_assoc,
+      derivedPullbackComplexCounit_app, map_comp, Category.assoc]
+    erw [← (derivedPullbackCompIso f g).hom.naturality_assoc]
+    simp only [← map_comp_assoc, Iso.hom_inv_id_app]
+    erw [Category.comp_id]
+    have h := derivedPullbackCompIso_hom_app_fac f g
+      ((HomotopyCategory.quotient _ _).obj K)
+    rw [mapHomotopyCategoryCompIso_hom_app_quotient_obj] at h
+    erw [← quotientCompQhIso_hom_naturality, reassoc_of% h]
 
 local notation "I" X:arg => NatIso.mapHomologicalComplex (pullbackId X) (ComplexShape.up ℤ) ≪≫
   mapHomologicalComplexIdIso (Scheme.Modules X) (ComplexShape.up ℤ)
@@ -79,15 +56,15 @@ def _root_.AlgebraicGeometry.Scheme.derivedPullbackId
   let e : Q ⋙ 𝟭 (DerivedCategory X.Modules) ≅ P (𝟙 X) ⋙ Q :=
     rightUnitor Q ≪≫ (leftUnitor Q).symm ≪≫ isoWhiskerRight (I X).symm Q
   have := isLeftDerivedFunctor_of_inverts (W X) _ e
-  leftDerivedUnique _ _ (derivedPullbackCounit (𝟙 X)) e.hom (W X)
+  leftDerivedUnique _ _ (derivedPullbackComplexCounit (𝟙 X)) e.hom (W X)
 
 /-- The identification for the identity on a complex model. -/
 @[reassoc]
 theorem _root_.CochainComplex.derivedPullbackId_hom_app (K : CochainComplex X.Modules ℤ) :
     (X.derivedPullbackId).hom.app (Q.obj K) =
-      (derivedPullbackCounit (𝟙 X)).app K ≫ Q.map ((I X).hom.app K) := by
+      (derivedPullbackComplexCounit (𝟙 X)).app K ≫ Q.map ((I X).hom.app K) := by
   have h : (X.derivedPullbackId).inv.app (Q.obj K) ≫
-      (derivedPullbackCounit (𝟙 X)).app K = Q.map ((I X).inv.app K) := by
+      (derivedPullbackComplexCounit (𝟙 X)).app K = Q.map ((I X).inv.app K) := by
     simp [Scheme.derivedPullbackId, leftDerivedUnique, leftDerivedNatIso]
   rw [← cancel_epi ((X.derivedPullbackId).inv.app (Q.obj K)), Iso.inv_hom_id_app, ← Category.assoc,
     h, ← Q.map_comp, Iso.inv_hom_id_app, map_id]
@@ -107,8 +84,8 @@ theorem derivedPullbackCongr_refl (f : X ⟶ Y) :
 @[reassoc (attr := simp)]
 theorem _root_.Eq.derivedPullbackCongr_hom_app_comp {f g : X ⟶ Y} (e : f = g)
     (K : CochainComplex Y.Modules ℤ) :
-    e.derivedPullbackCongr.hom.app (Q.obj K) ≫ g.derivedPullbackCounit.app K =
-      f.derivedPullbackCounit.app K ≫
+    e.derivedPullbackCongr.hom.app (Q.obj K) ≫ g.derivedPullbackComplexCounit.app K =
+      f.derivedPullbackComplexCounit.app K ≫
         Q.map ((NatIso.mapHomologicalComplex (pullbackCongr e) (.up ℤ)).hom.app K) := by
   subst e
   have h : (NatIso.mapHomologicalComplex (pullbackCongr (rfl : f = f)) (.up ℤ)).hom.app K =

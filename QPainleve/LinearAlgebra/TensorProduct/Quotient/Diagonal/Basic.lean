@@ -35,11 +35,11 @@ variable [Finite ι] {V : ι → Type*} [∀ i, AddCommGroup (V i)] [∀ i, Modu
 def piQuotientBaseChange :
     S ⊗[R] (∀ i, V i ⧸ P i) ≃ₗ[S] ∀ i, (S ⊗[R] V i) ⧸ (P i).baseChange S :=
   (piRightBaseChange R S (fun i ↦ V i ⧸ P i)).trans
-    (LinearEquiv.piCongrRight fun i ↦ baseChangeQuotientEquiv S (P i))
+    (LinearEquiv.piCongrRight fun i ↦ quotientBaseChangeEquiv S (P i))
 
 @[simp] theorem piQuotientBaseChange_tmul (s : S) (x : ∀ i, V i ⧸ P i) (i : ι) :
     piQuotientBaseChange S P (s ⊗ₜ[R] x) i =
-      baseChangeQuotientEquiv S (P i) (s ⊗ₜ[R] x i) := by
+      quotientBaseChangeEquiv S (P i) (s ⊗ₜ[R] x i) := by
   simp [piQuotientBaseChange]
 
 end
@@ -84,7 +84,7 @@ local instance extendedGroup : AddCommGroup (S ⊗[R] M) := TensorProduct.addCom
 def piMkQCokernelBaseChange :
     S ⊗[R] ((∀ i, M ⧸ P i) ⧸ LinearMap.range Δ) ≃ₗ[S]
       (∀ i, (S ⊗[R] M) ⧸ (P i).baseChange S) ⧸ LinearMap.range ΔS :=
-  ((baseChangeQuotientEquiv S (LinearMap.range Δ)).trans
+  ((quotientBaseChangeEquiv S (LinearMap.range Δ)).trans
     (quotEquivOfEq _ _ (LinearMap.range_baseChange Δ).symm)).trans
     (Quotient.equiv _ _ (piQuotientBaseChange S P) (by
       rw [← range_comp, piQuotientBaseChange_comp]))

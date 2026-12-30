@@ -8,7 +8,7 @@ module
 public import QPainleve.CategoryTheory.Subobject.Inf.Basic
 import QPainleve.CategoryTheory.Subobject.Diagonal.Exact
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
-public import QPainleve.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
+public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
 import QPainleve.AlgebraicGeometry.VectorBundle.Rank.OpenCover
 import TauCeti.CategoryTheory.ObjectProperty.Extensions
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.WeakSerre

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.Image
 public import TauCeti.CategoryTheory.Monoidal.Mod.Action
-public import TauCeti.CategoryTheory.Monoidal.Mod.Map
+public import TauCeti.CategoryTheory.Monoidal.Mod.Map.Basic
 
 /-! # Transporting module twists along monoidal functors -/
 

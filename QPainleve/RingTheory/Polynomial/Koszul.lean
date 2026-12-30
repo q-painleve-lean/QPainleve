@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.RingTheory.Polynomial.Projective
-public import QPainleve.Algebra.Polynomial.Basis
+public import TauCeti.Algebra.Polynomial.Basis
 public import TauCeti.LinearAlgebra.TensorProduct.Basis
 
 /-! # Restricting the polynomial Koszul differential to a submodule -/

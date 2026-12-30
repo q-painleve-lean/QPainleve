@@ -30,14 +30,14 @@ presented by any isomorphic line bundle on the open. -/
 def derivedTensorRightRestrictIso :
     derivedTensorRight L ⋙ j.derivedRestrict ≅ j.derivedRestrict ⋙ derivedTensorRight M :=
   Functor.mapDerivedCategoryCompIso _ _ ≪≫
-    NatIso.mapDerivedCategory (tensorRightRestrictIso j e) ≪≫
+    NatIso.mapDerivedCategory (tensorRightRestrictIsoOfIso j e) ≪≫
     (Functor.mapDerivedCategoryCompIso _ _).symm
 
 @[reassoc, simp]
 lemma derivedTensorRightRestrictIso_hom_app (K : DerivedCategory X.Modules) :
     (derivedTensorRightRestrictIso j (L := L) (M := M) e).hom.app K =
       (Functor.mapDerivedCategoryCompIso (tensorRight L.obj) (restrictFunctor j)).hom.app K ≫
-        (NatTrans.mapDerivedCategory (tensorRightRestrictIso j e).hom).app K ≫
+        (NatTrans.mapDerivedCategory (tensorRightRestrictIsoOfIso j e).hom).app K ≫
         (Functor.mapDerivedCategoryCompIso (restrictFunctor j) (tensorRight M.obj)).inv.app K := by
   simp [derivedTensorRightRestrictIso]
 

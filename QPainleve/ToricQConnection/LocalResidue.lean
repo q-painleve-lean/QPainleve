@@ -54,7 +54,7 @@ theorem mem_endpoint_annihilator_iff (q : Rˣ) (A : (Matrix n n R⸨X⸩)ˣ)
           ∀ i j, G i j ∈ lattice R R (1 - a) := by
   have h := traceResidue_nondegenerate (unitX : R⸨X⸩ˣ)⁻¹ n
   have hw : ((unitX : R⸨X⸩ˣ)⁻¹).val ∈ lattice R R (-1) := by
-    rw [← zpow_neg_one unitX, val_unitX_zpow]
+    rw [← _root_.zpow_neg_one unitX, val_unitX_zpow]
     exact single_mem_lattice le_rfl _
   have hinv : (((unitX : R⸨X⸩ˣ)⁻¹)⁻¹).val ∈ lattice R R (-(-1)) := by
     rw [inv_inv, val_unitX]

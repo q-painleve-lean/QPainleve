@@ -39,7 +39,7 @@ theorem totalDirectImage_id_comp :
       (leftUnitor f.totalDirectImage).symm ≪≫
         isoWhiskerRight (totalDirectImageIdIso X).symm f.totalDirectImage := by
   have e := congrArg Iso.hom (derivedPullback_id_comp f)
-  simp only [Iso.trans_hom, isoWhiskerLeft_hom] at e
+  simp only [Iso.trans_hom, isoWhiskerLeft_hom, Iso.symm_hom] at e
   have h := congrArg (conjugateEquiv f.derivedPullbackAdj
     (f.derivedPullbackAdj.comp (derivedPullbackAdj (𝟙 X)))) e
   rw [← conjugateEquiv_comp _ (derivedPullbackAdj (𝟙 X ≫ f)),
@@ -47,7 +47,7 @@ theorem totalDirectImage_id_comp :
   ext : 1
   simpa only [Eq.conjugateEquiv_derivedPullbackCongr_hom, conjugateEquiv_whiskerLeft,
     conjugateEquiv_rightUnitor_hom, Scheme.conjugateEquiv_derivedPullbackId_hom,
-    conjugateEquiv_derivedPullbackComp_hom, Iso.trans_hom, Iso.symm_hom,
+    conjugateEquiv_derivedPullbackCompIso_inv, Iso.trans_hom, Iso.symm_hom,
     isoWhiskerRight_hom] using h
 
 /-- Right unitality of the comparison for total direct images. -/
@@ -57,7 +57,7 @@ theorem totalDirectImage_comp_id :
       (rightUnitor f.totalDirectImage).symm ≪≫
         isoWhiskerLeft f.totalDirectImage (totalDirectImageIdIso Y).symm := by
   have e := congrArg Iso.hom (derivedPullback_comp_id f)
-  simp only [Iso.trans_hom, isoWhiskerRight_hom] at e
+  simp only [Iso.trans_hom, isoWhiskerRight_hom, Iso.symm_hom] at e
   have h := congrArg (conjugateEquiv f.derivedPullbackAdj
     ((derivedPullbackAdj (𝟙 Y)).comp f.derivedPullbackAdj)) e
   rw [← conjugateEquiv_comp _ (derivedPullbackAdj (f ≫ 𝟙 Y)),
@@ -65,7 +65,7 @@ theorem totalDirectImage_comp_id :
   ext : 1
   simpa only [Eq.conjugateEquiv_derivedPullbackCongr_hom, conjugateEquiv_whiskerRight,
     conjugateEquiv_leftUnitor_hom, Scheme.conjugateEquiv_derivedPullbackId_hom,
-    conjugateEquiv_derivedPullbackComp_hom, Iso.trans_hom, Iso.symm_hom,
+    conjugateEquiv_derivedPullbackCompIso_inv, Iso.trans_hom, Iso.symm_hom,
     isoWhiskerLeft_hom] using h
 
 /-- Both ways of splitting a triple direct image into three successive
@@ -93,7 +93,7 @@ theorem totalDirectImage_assoc {T : Scheme.{u}} [HasDerivedCategory.{s} T.Module
   ext : 1
   simpa only [Eq.conjugateEquiv_derivedPullbackCongr_hom, conjugateEquiv_whiskerLeft,
     conjugateEquiv_whiskerRight,
-    conjugateEquiv_associator_hom, conjugateEquiv_derivedPullbackComp_hom,
+    conjugateEquiv_associator_hom, conjugateEquiv_derivedPullbackCompIso_inv,
     Category.assoc, Iso.trans_hom, isoWhiskerLeft_hom, isoWhiskerRight_hom] using b
 
 end AlgebraicGeometry.Scheme.Hom

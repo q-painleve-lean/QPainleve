@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Dual.BaseChange
+public import TauCeti.LinearAlgebra.BilinearMap.BaseChange
 
 /-!
 # Scalar extension of bilinear maps with distinct source modules
@@ -24,21 +25,11 @@ variable {R : Type*} [CommSemiring R] (S : Type*) [CommSemiring S] [Algebra R S]
 
 namespace LinearMap
 
-/-- Extend scalars in both inputs and the target of a bilinear map. The two
-source modules can be distinct, unlike those in `LinearMap.BilinMap.baseChange`. -/
-def baseChange₂ (f : L →ₗ[R] M →ₗ[R] N) :
-    S ⊗[R] L →ₗ[S] S ⊗[R] M →ₗ[S] S ⊗[R] N :=
-  (baseChangeHom R S M N ∘ₗ f).liftBaseChange S
-
 /-- A pure first argument gives the scalar multiple of the extended partial map. -/
-@[simp] theorem baseChange₂_tmul (f : L →ₗ[R] M →ₗ[R] N) (s : S) (x : L) :
+theorem baseChange₂_tmul (f : L →ₗ[R] M →ₗ[R] N) (s : S) (x : L) :
     f.baseChange₂ S (s ⊗ₜ[R] x) = s • (f x).baseChange S := by
-  simp [baseChange₂]
-
-/-- Evaluate the extended bilinear map on two pure tensors. -/
-@[simp↓] theorem baseChange₂_tmul_tmul (f : L →ₗ[R] M →ₗ[R] N) (s t : S) (x : L) (y : M) :
-    f.baseChange₂ S (s ⊗ₜ[R] x) (t ⊗ₜ[R] y) = (s * t) ⊗ₜ[R] f x y := by
-  rw [baseChange₂_tmul, LinearMap.smul_apply, baseChange_tmul, TensorProduct.smul_tmul',
+  refine AlgebraTensorModule.ext fun t y ↦ ?_
+  rw [baseChange₂_tmul_tmul, LinearMap.smul_apply, baseChange_tmul, TensorProduct.smul_tmul',
     smul_eq_mul]
 
 @[simp] theorem baseChange₂_zero :
@@ -49,7 +40,7 @@ def baseChange₂ (f : L →ₗ[R] M →ₗ[R] N) :
 @[simp] theorem baseChange₂_add (f g : L →ₗ[R] M →ₗ[R] N) :
     (f + g).baseChange₂ S = f.baseChange₂ S + g.baseChange₂ S := by
   ext
-  simp
+  simp [tmul_add]
 
 @[simp] theorem baseChange₂_smul (r : R) (f : L →ₗ[R] M →ₗ[R] N) :
     (r • f).baseChange₂ S = r • f.baseChange₂ S := by

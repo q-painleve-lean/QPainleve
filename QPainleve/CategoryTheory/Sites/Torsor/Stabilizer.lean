@@ -57,7 +57,7 @@ theorem translationHom_comp_iff (g : G.obj.obj (op U)) :
     rintro ⟨T, ⟨p⟩⟩
     dsimp only
     rw [overSectionsMulEquiv_symm_apply_val, overSectionsMulEquiv_symm_apply_val, map_one]
-    exact (aux (op T) p).mp (by rw [h]; rfl) i
+    exact (aux (op T) p).mp (by rw [h]) i
   · intro h
     ext T p
     exact (aux T p).mpr (fun i ↦ by rw [h, map_one])

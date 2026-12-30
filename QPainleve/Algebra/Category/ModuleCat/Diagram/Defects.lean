@@ -12,7 +12,7 @@ public import TauCeti.CategoryTheory.ObjectProperty.Inf
 public import QPainleve.CategoryTheory.NatTrans.Serre
 public import QPainleve.Algebra.Category.ModuleCat.SerreClass
 public import TauCeti.CategoryTheory.ObjectProperty.Kernels
-import QPainleve.CategoryTheory.ObjectProperty.Cokernels
+import TauCeti.CategoryTheory.ObjectProperty.Kernels
 import TauCeti.CategoryTheory.Abelian.SerreClass.MorphismProperty
 
 /-!

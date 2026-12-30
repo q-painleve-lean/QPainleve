@@ -208,7 +208,7 @@ private theorem node_under_iso (F : OrderedFactorization D s T P c)
       F.iso.hom q = (F.iso.inv ≫ F.iso.hom) p := (Scheme.Hom.comp_apply _ _ _).symm
       _ = p := by rw [F.iso.inv_hom_id]; rfl
   have hJ : I.comap F.iso.hom = J := by
-    have h := F.iso.hom.comap_ker_fromSpecResidueField_of_mem_isoLocus (q := q)
+    have h := F.iso.hom.comap_ker_fromSpecResidueField_of_mem_isoLocus (x := q)
       (by rwa [hqp]) (by rw [(F.iso.hom.isoLocus_eq_top_iff).mpr inferInstance]; trivial)
     calc
       I.comap F.iso.hom = (Y.fromSpecResidueField (F.iso.hom q)).ker.comap F.iso.hom :=

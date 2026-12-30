@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
+public import TauCeti.AlgebraicGeometry.Modules.Restriction.Tensor
 
 /-! # Restriction of a tensor product -/
 
@@ -24,22 +24,14 @@ variable {X Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
 variable {N : X.Modules} {P : Y.Modules} (e : N.restrict j ≅ P)
 
 /-- Restricting a tensor product and identifying the restricted right factor via `e`. -/
-def tensorRightRestrictIso :
+def tensorRightRestrictIsoOfIso :
     tensorRight N ⋙ restrictFunctor j ≅ restrictFunctor j ⋙ tensorRight P :=
-  let a := restrictFunctorIsoPullback j
-  Functor.isoWhiskerLeft _ a ≪≫
-    (Functor.Monoidal.commTensorRight (Scheme.Modules.pullback j) N).symm ≪≫
-    Functor.isoWhiskerLeft _ ((tensoringRight _).mapIso (a.symm.app N ≪≫ e)) ≪≫
-    Functor.isoWhiskerRight a.symm _
+  tensorRightRestrictIso j N ≪≫ Functor.isoWhiskerLeft _ ((tensoringRight _).mapIso e)
 
 @[reassoc, simp]
-lemma tensorRightRestrictIso_hom_app (F : X.Modules) :
-    (tensorRightRestrictIso j e).hom.app F =
-      (restrictFunctorIsoPullback j).hom.app (F ⊗ N) ≫
-        (Functor.Monoidal.μIso (Scheme.Modules.pullback j) F N).inv ≫
-        (Scheme.Modules.pullback j).obj F ◁ (restrictFunctorIsoPullback j).inv.app N ≫
-        (Scheme.Modules.pullback j).obj F ◁ e.hom ≫
-        (restrictFunctorIsoPullback j).inv.app F ▷ P := by
-  simp [tensorRightRestrictIso, Functor.Monoidal.commTensorRight]
+lemma tensorRightRestrictIsoOfIso_hom_app (F : X.Modules) :
+    (tensorRightRestrictIsoOfIso j e).hom.app F =
+      (tensorRightRestrictIso j N).hom.app F ≫ F.restrict j ◁ e.hom := by
+  rfl
 
 end AlgebraicGeometry.Scheme.Modules

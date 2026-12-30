@@ -56,7 +56,7 @@ theorem isEffectiveCartier_ker_fromSpecResidueField_of_mem_smoothLocus
   have hU : U ≤ U.ι.isoLocus :=
     U.ι.le_isoLocus_iff.mpr (U.ι.isIso_morphismRestrict_of_le_opensRange U.opensRange_ι.ge)
   have hqι : U.ι q = p := rfl
-  have hcomap := U.ι.comap_ker_fromSpecResidueField_of_mem_isoLocus (q := q)
+  have hcomap := U.ι.comap_ker_fromSpecResidueField_of_mem_isoLocus (x := q)
     (by simpa only [hqι] using hp) (hqι.symm ▸ hU hs)
   have hcart : (J.comap U.ι).IsEffectiveCartier := by
     rw [hqι] at hcomap

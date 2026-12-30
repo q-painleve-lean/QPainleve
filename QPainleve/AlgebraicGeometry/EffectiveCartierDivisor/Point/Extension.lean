@@ -66,7 +66,7 @@ theorem annihilator_sections_eq_of_extension_of_two_le_depth
     have hp : p ∈ I.support := support_antitone hIJ (hJ.ge (Set.mem_singleton p))
     obtain ⟨y, rfl⟩ := I.range_subschemeι.ge hp
     exact I.subschemeι.subsingleton_hom_pushforward_of_two_le_depth L.obj y hd ha
-      (by rw [I.ker_subschemeι, hi]) hJ.le hn (tensorSheafι_tensor_eq_zero_left hQ _)
+      (by rw [I.ker_subschemeι, hi]) hJ.le hn (J.tensorSheafι_tensor_eq_zero_left hQ _)
 
 end CategoryTheory.ShortComplex.ShortExact
 

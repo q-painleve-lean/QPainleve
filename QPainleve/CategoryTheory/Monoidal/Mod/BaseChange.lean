@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Monoidal.Mod.LiftIso
-public import TauCeti.CategoryTheory.Monoidal.Mod.Map
+public import TauCeti.CategoryTheory.Monoidal.Mod.Map.Functoriality
 import TauCeti.CategoryTheory.Monoidal.Mod.OfMap
 
 /-!

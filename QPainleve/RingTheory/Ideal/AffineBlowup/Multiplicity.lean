@@ -49,7 +49,7 @@ theorem algebraMap_mem_map_pow_affineBlowup_iff {rs : List R}
   have hStep (k : ℕ) {x : R} (hx : a * x ∈ I ^ (k + 1)) : x ∈ I ^ k := by
     have heq : span {a} ⊓ I ^ (k + 1) = I ^ k * span {a} := by
       simpa [ofList_cons, hI, mul_comm (span {a} : Ideal R)] using
-        h.isDSequence.inf_pow_smul_top_eq 1 (n := k + 1) (Nat.succ_ne_zero k)
+        h.isDSequence.inf_pow_smul_top_eq 1 (k + 1)
     have hx' : a * x ∈ I ^ k * span {a} := heq ▸
       mem_inf.mpr ⟨mem_span_singleton.mpr (dvd_mul_right a x), hx⟩
     obtain ⟨y, hy, hxy⟩ := mem_mul_span_singleton.mp hx'

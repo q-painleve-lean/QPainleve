@@ -27,16 +27,16 @@ variable (f : X ⟶ Y)
 
 /-- Left unitality of the composition comparison. -/
 theorem derivedPullback_id_comp :
-    derivedPullbackComp (𝟙 X) f ≪≫ (Category.id_comp f).derivedPullbackCongr =
+    (derivedPullbackCompIso (𝟙 X) f).symm ≪≫ (Category.id_comp f).derivedPullbackCongr =
       isoWhiskerLeft f.derivedPullback (X.derivedPullbackId) ≪≫ rightUnitor _ := by
   ext : 1
-  apply leftDerived_ext _ f.derivedPullbackCounit (W Y)
+  apply leftDerived_ext _ f.derivedPullbackComplexCounit (W Y)
   ext K
-  simp only [NatTrans.comp_app, whiskerLeft_app, Iso.trans_hom, Category.assoc,
-    Eq.derivedPullbackCongr_hom_app_comp, derivedPullbackComp_hom_app_comp_assoc,
+  simp only [NatTrans.comp_app, whiskerLeft_app, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    Eq.derivedPullbackCongr_hom_app_comp, derivedPullbackCompIso_inv_app_comp_assoc,
     isoWhiskerLeft_hom, rightUnitor_hom_app]
-  erw [Category.id_comp (f.derivedPullbackCounit.app K),
-    ← (X.derivedPullbackId).hom.naturality (f.derivedPullbackCounit.app K),
+  erw [Category.id_comp (f.derivedPullbackComplexCounit.app K),
+    ← (X.derivedPullbackId).hom.naturality (f.derivedPullbackComplexCounit.app K),
     CochainComplex.derivedPullbackId_hom_app, ← Q.map_comp]
   congr 3
   ext n : 1
@@ -45,17 +45,17 @@ theorem derivedPullback_id_comp :
 
 /-- Right unitality of the composition comparison. -/
 theorem derivedPullback_comp_id :
-    derivedPullbackComp f (𝟙 Y) ≪≫ (Category.comp_id f).derivedPullbackCongr =
+    (derivedPullbackCompIso f (𝟙 Y)).symm ≪≫ (Category.comp_id f).derivedPullbackCongr =
       isoWhiskerRight (Y.derivedPullbackId) f.derivedPullback ≪≫ leftUnitor _ := by
   ext : 1
-  apply leftDerived_ext _ f.derivedPullbackCounit (W Y)
+  apply leftDerived_ext _ f.derivedPullbackComplexCounit (W Y)
   ext K
-  simp only [NatTrans.comp_app, whiskerLeft_app, Iso.trans_hom, Category.assoc,
-    Eq.derivedPullbackCongr_hom_app_comp, derivedPullbackComp_hom_app_comp_assoc,
+  simp only [NatTrans.comp_app, whiskerLeft_app, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    Eq.derivedPullbackCongr_hom_app_comp, derivedPullbackCompIso_inv_app_comp_assoc,
     isoWhiskerRight_hom, whiskerRight_app, leftUnitor_hom_app]
-  erw [Category.id_comp (f.derivedPullbackCounit.app K),
+  erw [Category.id_comp (f.derivedPullbackComplexCounit.app K),
     CochainComplex.derivedPullbackId_hom_app, map_comp, Category.assoc,
-    f.derivedPullbackCounit.naturality, ← Q.map_comp]
+    f.derivedPullbackComplexCounit.naturality, ← Q.map_comp]
   congr 3
   ext n : 1
   have e := NatTrans.congr_app (congrArg Iso.hom (pullback_comp_id f)) (K.X n)
@@ -64,23 +64,23 @@ theorem derivedPullback_comp_id :
 /-- Both parenthesizations of a triple pullback give the same comparison. -/
 theorem derivedPullback_assoc {T : Scheme.{u}} [HasDerivedCategory.{s} T.Modules]
     (g : Y ⟶ Z) (h : Z ⟶ T) :
-    isoWhiskerLeft h.derivedPullback (derivedPullbackComp f g) ≪≫
-        derivedPullbackComp (f ≫ g) h ≪≫ (Category.assoc f g h).derivedPullbackCongr =
+    isoWhiskerLeft h.derivedPullback (derivedPullbackCompIso f g).symm ≪≫
+        (derivedPullbackCompIso (f ≫ g) h).symm ≪≫ (Category.assoc f g h).derivedPullbackCongr =
       (associator h.derivedPullback g.derivedPullback f.derivedPullback).symm ≪≫
-        isoWhiskerRight (derivedPullbackComp g h) f.derivedPullback ≪≫
-          derivedPullbackComp f (g ≫ h) := by
+        isoWhiskerRight (derivedPullbackCompIso g h).symm f.derivedPullback ≪≫
+          (derivedPullbackCompIso f (g ≫ h)).symm := by
   ext : 1
-  apply leftDerived_ext _ (f ≫ g ≫ h).derivedPullbackCounit (W T)
+  apply leftDerived_ext _ (f ≫ g ≫ h).derivedPullbackComplexCounit (W T)
   ext K
-  simp only [NatTrans.comp_app, whiskerLeft_app, Iso.trans_hom, Category.assoc,
-    Eq.derivedPullbackCongr_hom_app_comp, derivedPullbackComp_hom_app_comp_assoc,
-    derivedPullbackComp_hom_app_comp, isoWhiskerLeft_hom, isoWhiskerRight_hom, whiskerRight_app,
-    Iso.symm_hom, associator_inv_app, Category.id_comp]
-  rw [← (derivedPullbackComp f g).hom.naturality_assoc,
-    derivedPullbackComp_hom_app_comp_assoc, ← f.derivedPullback.map_comp_assoc,
-    derivedPullbackComp_hom_app_comp]
+  simp only [NatTrans.comp_app, whiskerLeft_app, Iso.trans_hom, Iso.symm_hom, Category.assoc,
+    Eq.derivedPullbackCongr_hom_app_comp, derivedPullbackCompIso_inv_app_comp_assoc,
+    derivedPullbackCompIso_inv_app_comp, isoWhiskerLeft_hom, isoWhiskerRight_hom, whiskerRight_app,
+    associator_inv_app, Category.id_comp]
+  rw [← (derivedPullbackCompIso f g).inv.naturality_assoc,
+    derivedPullbackCompIso_inv_app_comp_assoc, ← f.derivedPullback.map_comp_assoc,
+    derivedPullbackCompIso_inv_app_comp]
   simp only [Functor.comp_map, Functor.map_comp, Category.assoc]
-  erw [f.derivedPullbackCounit.naturality_assoc, ← Q.map_comp, ← Q.map_comp]
+  erw [f.derivedPullbackComplexCounit.naturality_assoc, ← Q.map_comp, ← Q.map_comp]
   congr 5
   rw [Functor.comp_map, ← Q.map_comp]
   congr 1

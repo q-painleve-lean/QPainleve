@@ -39,9 +39,9 @@ private def directImageIsoSpec : D f ⋙ E Y ≅ E X ⋙ D (Spec.map f.appTop) :
 
 private def pullbackIsoSpec : P f ⋙ E X ≅ E Y ⋙ P (Spec.map f.appTop) :=
   isoWhiskerLeft _ (totalDirectImageIsoDerivedPullbackInv X.isoSpec.hom) ≪≫
-    derivedPullbackComp X.isoSpec.inv f ≪≫
+    (derivedPullbackCompIso X.isoSpec.inv f).symm ≪≫
     (Scheme.isoSpec_inv_naturality f).symm.derivedPullbackCongr ≪≫
-    (derivedPullbackComp _ _).symm ≪≫
+    derivedPullbackCompIso _ _ ≪≫
     isoWhiskerRight (totalDirectImageIsoDerivedPullbackInv Y.isoSpec.hom).symm _
 
 end

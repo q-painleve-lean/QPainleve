@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.BaseChange
 public import TauCeti.Algebra.Homology.ModuleCat.RankLocus
-import TauCeti.Algebra.Homology.ModuleCat.KFlat.ExtendScalarsComp
+import TauCeti.Algebra.Homology.ModuleCat.KFlat.ExtendScalars.Comp
 import QPainleve.Algebra.Homology.DerivedCategory.Homology.SingleDegree
 
 /-! # Fibre ranks of a derived object -/

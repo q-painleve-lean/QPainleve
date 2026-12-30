@@ -7,6 +7,7 @@ module
 
 public import TauCeti.CategoryTheory.Triangulated.Orthogonal.Adjunction
 public import TauCeti.CategoryTheory.Triangulated.Orthogonal.Generators
+import TauCeti.CategoryTheory.Localization.Bousfield
 
 /-! # Orthogonality and the kernel of a right adjoint -/
 
@@ -40,8 +41,7 @@ theorem isIso_iff_leftOrthogonal_of_isIso_map {X : C} {Y : D} (f : L.obj X ⟶ Y
     have hz := a.isZero_obj_obj₃_of_isIso_map hT h
     obtain ⟨s, hs : 𝟙 Y = s ≫ f⟩ := Triangle.coyoneda_exact₂ _ hT (𝟙 Y) (by
       simpa using ho g ⟨hZ, hz⟩)
-    have hi := (a.comp_map_bijective_iff f X).mp
-      (ObjectProperty.isColocal_of_isIso ⊤ (R.map f) X trivial)
+    have hi := (a.isColocal_essImage_iff f).mpr h _ (L.obj_mem_essImage X)
     refine ⟨s, hi.1 ?_, hs.symm⟩
     change (f ≫ s) ≫ f = 𝟙 _ ≫ f
     rw [Category.assoc, ← hs, Category.comp_id, Category.id_comp]
@@ -86,11 +86,8 @@ include a in
 when it kills the third object, provided the left adjoint has shift-stable image. -/
 theorem isZero_obj_obj₃_iff_isIso_map {T : Triangle D} (hT : T ∈ distTriang D) :
     IsZero (R.obj T.obj₃) ↔ IsIso (R.map T.mor₁) := by
-  refine ⟨fun h ↦ ?_, a.isZero_obj_obj₃_of_isIso_map hT⟩
-  have hc := (L.essImage.rightOrthogonal_obj₃_iff_isColocal hT).mp
-    ((a.rightOrthogonal_essImage_iff _).mpr h)
-  exact isIso_of_yoneda_map_bijective _ fun X ↦
-    (a.comp_map_bijective_iff T.mor₁ X).mpr (hc _ (L.obj_mem_essImage X))
+  rw [← a.rightOrthogonal_essImage_iff, L.essImage.rightOrthogonal_obj₃_iff_isColocal hT,
+    a.isColocal_essImage_iff]
 
 end
 

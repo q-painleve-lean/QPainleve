@@ -59,10 +59,10 @@ of scalars over the map on local rings. No boundedness, quasi-coherence
 or flatness hypothesis is needed. -/
 def derivedPullbackCompLinearStalkIso :
     f.derivedPullback ⋙ (T).mapDerivedCategory ≅ (S).mapDerivedCategory ⋙ E := by
-  have := f.derives_pullback.isLeftDerivedFunctor_comp f.derivedPullbackCounit
+  have := f.derives_pullback.isLeftDerivedFunctor_comp f.derivedPullbackComplexCounit
     (T).mapDerivedCategory
   exact leftDerivedUnique _ _
-    ((associator _ _ _).inv ≫ whiskerRight f.derivedPullbackCounit (T).mapDerivedCategory)
+    ((associator _ _ _).inv ≫ whiskerRight f.derivedPullbackComplexCounit (T).mapDerivedCategory)
     (stalkComparison f x) W
 
 /-- The comparison intertwines the derived counits with ordinary stalkwise base change. -/
@@ -74,12 +74,12 @@ theorem derivedPullbackCompLinearStalkIso_hom_app_fac (K : CochainComplex Y.Modu
         (((S).mapHomologicalComplex (.up ℤ)).obj K) ≫
       Q.map ((NatIso.mapHomologicalComplex (pullbackCompLinearStalkIso f x) (.up ℤ)).inv.app K) ≫
       (T).mapDerivedCategoryFactors.inv.app (((pullback f).mapHomologicalComplex (.up ℤ)).obj K) =
-    (T).mapDerivedCategory.map (f.derivedPullbackCounit.app K) := by
-  have := f.derives_pullback.isLeftDerivedFunctor_comp f.derivedPullbackCounit
+    (T).mapDerivedCategory.map (f.derivedPullbackComplexCounit.app K) := by
+  have := f.derives_pullback.isLeftDerivedFunctor_comp f.derivedPullbackComplexCounit
     (T).mapDerivedCategory
   have he := leftDerivedNatTrans_app (f.derivedPullback ⋙ (T).mapDerivedCategory)
     ((S).mapDerivedCategory ⋙ E)
-    ((associator _ _ _).inv ≫ whiskerRight f.derivedPullbackCounit (T).mapDerivedCategory)
+    ((associator _ _ _).inv ≫ whiskerRight f.derivedPullbackComplexCounit (T).mapDerivedCategory)
     (stalkComparison f x) W (𝟙 _) K
   simpa only [derivedPullbackCompLinearStalkIso, leftDerivedUnique, leftDerivedNatIso,
     stalkComparison, NatTrans.comp_app, whiskerLeft_app, whiskerRight_app,
@@ -89,7 +89,7 @@ theorem derivedPullbackCompLinearStalkIso_hom_app_fac (K : CochainComplex Y.Modu
 @[reassoc (attr := simp)]
 theorem derivedPullbackCompLinearStalkIso_inv_app_comp (K : CochainComplex Y.Modules ℤ) :
     (f.derivedPullbackCompLinearStalkIso x).inv.app (Q.obj K) ≫
-      (T).mapDerivedCategory.map (f.derivedPullbackCounit.app K) =
+      (T).mapDerivedCategory.map (f.derivedPullbackComplexCounit.app K) =
     (E).map ((S).mapDerivedCategoryFactors.hom.app K) ≫
       (derivedExtendScalarsCounit (f.stalkMap x).hom).app
         (((S).mapHomologicalComplex (.up ℤ)).obj K) ≫
@@ -105,7 +105,7 @@ theorem derivedPullbackCompLinearStalkIso_hom_app (K : CochainComplex Y.Modules 
     [IsIso ((derivedExtendScalarsCounit (f.stalkMap x).hom).app
       (((S).mapHomologicalComplex (.up ℤ)).obj K))] :
     (f.derivedPullbackCompLinearStalkIso x).hom.app (Q.obj K) =
-      (T).mapDerivedCategory.map (f.derivedPullbackCounit.app K) ≫
+      (T).mapDerivedCategory.map (f.derivedPullbackComplexCounit.app K) ≫
       (T).mapDerivedCategoryFactors.hom.app (((pullback f).mapHomologicalComplex (.up ℤ)).obj K) ≫
       Q.map ((NatIso.mapHomologicalComplex (pullbackCompLinearStalkIso f x) (.up ℤ)).hom.app K) ≫
       inv ((derivedExtendScalarsCounit (f.stalkMap x).hom).app

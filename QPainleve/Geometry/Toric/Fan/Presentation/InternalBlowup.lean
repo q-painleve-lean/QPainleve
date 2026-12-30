@@ -107,7 +107,7 @@ private theorem exists_center_of_internalBlowup
     rw [← Scheme.Hom.comp_apply, ← hd, Scheme.Hom.comp_apply, hz]
   rw [← hpoint]
   exact (f.comap_ker_fromSpecResidueField_of_mem_isoLocus
-    (q := (j) z) (hpoint.symm ▸ hclosed) (hpoint.symm ▸ hiso)).symm
+    (x := (j) z) (hpoint.symm ▸ hclosed) (hpoint.symm ▸ hiso)).symm
 
 include hΦ hc in
 private theorem exists_isPullback_snoc_internalBlowupTower [IsReduced D.subscheme]

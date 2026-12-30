@@ -7,7 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Subobject.Image
 public import QPainleve.CategoryTheory.Monoidal.Mod.Labelled.Basic
-public import TauCeti.CategoryTheory.Monoidal.Mod.Map
+public import TauCeti.CategoryTheory.Monoidal.Mod.Map.Basic
 
 /-!
 # Images of labelled modules under lax monoidal functors

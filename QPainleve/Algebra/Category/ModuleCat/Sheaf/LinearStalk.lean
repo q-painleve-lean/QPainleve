@@ -35,12 +35,6 @@ theorem stalkFunctor_comp_forget₂ : F ⋙ forget₂ _ AddCommGrpCat.{u} =
   ext t
   exact congrFun (PresheafOfModules.coe_stalkMapCommRing (S := R.obj) x f.val) t
 
-instance preservesFiniteLimits_stalkFunctor : PreservesFiniteLimits (stalkFunctor R x) := by
-  have : PreservesFiniteLimits (F ⋙ forget₂ _ AddCommGrpCat.{u}) := by
-    rw [stalkFunctor_comp_forget₂]
-    infer_instance
-  exact preservesFiniteLimits_of_reflects_of_preserves (F) (forget₂ _ AddCommGrpCat.{u})
-
 instance preservesColimitsOfShape_stalkFunctor {J : Type*} [Category* J]
     [HasColimitsOfShape J AddCommGrpCat.{u}] :
     PreservesColimitsOfShape J (stalkFunctor R x) := by

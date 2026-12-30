@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.PerfectPairing.Basic
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.Basic
 import TauCeti.AlgebraicGeometry.Curves.Differentials
 import TauCeti.AlgebraicGeometry.Geometrically.Irreducible
+import TauCeti.AlgebraicGeometry.Noetherian
 
 /-!
 # The residue pairing on the projective line
