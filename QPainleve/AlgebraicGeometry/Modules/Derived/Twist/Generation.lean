@@ -58,24 +58,23 @@ theorem prop_singleFunctor_of_consecutive_twists (M : ℤ → X.Modules)
       (singleFunctor _ j).mapIso (e m)) ?_ a h b
   simpa only [cohomologySupport_singleFunctor] using hs
 
-/-- For a multiplicative family it suffices to cover the scheme by frames of
-the degree-one term and test membership over one interval of that length. -/
-theorem prop_singleFunctor_of_tensor_add (M : ℤ → X.Modules)
-    (e : ∀ a b, M a ⊗ M b ≅ M (a + b))
-    (s : ι → (𝟙_ X.Modules ⟶ M 1)) (hs : ∀ x : X, ∃ i, IsIso ((linearStalkFunctor x).map (s i)))
+omit [PreservesFiniteLimits (tensorLeft N)] in
+/-- A cover by frames of the twisting sheaf gives generation for any family
+of successive twists, including twists of a fixed coefficient sheaf. -/
+theorem prop_singleFunctor_of_frame_cover (M : ℤ → X.Modules)
+    (e : ∀ m : ℤ, N ⊗ M m ≅ M (m + 1))
+    (hs : ∀ x : X, ∃ i, IsIso ((linearStalkFunctor x).map (s i)))
     (j a : ℤ) (h : ∀ m : ℤ, a ≤ m → m < a + Fintype.card ι →
       P ((singleFunctor _ j).obj (M m))) (b : ℤ) :
     P ((singleFunctor _ j).obj (M b)) := by
-  have : PreservesFiniteLimits (tensorLeft (M 1)) := by
+  have : PreservesFiniteLimits (tensorLeft N) := by
     refine (SheafOfModules.preservesFiniteLimits_tensorLeft_iff_flat_stalk
-      (R := X.sheaf) (M 1)).mpr ?_
+      (R := X.sheaf) N).mpr ?_
     intro x
     obtain ⟨i, hi⟩ := hs x
     have hflat := Module.Flat.of_linearEquiv ((unitStalkLinearEquiv x).trans
       (asIso ((linearStalkFunctor x).map (s i))).toLinearEquiv).symm
     exact hflat
-  exact P.prop_singleFunctor_of_consecutive_twists (M 1) s M
-    (fun m ↦ e 1 m ≪≫ eqToIso (congrArg M (add_comm 1 m)))
-    (fun _ x _ ↦ hs x) j a h b
+  exact P.prop_singleFunctor_of_consecutive_twists N s M e (fun _ x _ ↦ hs x) j a h b
 
 end CategoryTheory.ObjectProperty

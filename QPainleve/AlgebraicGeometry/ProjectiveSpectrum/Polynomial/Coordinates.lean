@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Section
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.TensorProduct
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.TensorProduct
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
 
 /-! # Coordinate sections as local frames of the hyperplane bundle -/
@@ -42,9 +42,8 @@ theorem polynomialTwistingSheafTensorIso_hom_app_tmulRight (m n : ℤ)
 theorem polynomialTwistingSheafTensorIso_inv_app_mul (m n : ℤ)
     (U : (Proj 𝒜).Opens) (s : Γ(twistingSheaf 𝒜 m, U)) (t : Γ(twistingSheaf 𝒜 n, U)) :
     (polynomialTwistingSheafTensorIso R I m n).inv.app U (twistingSheaf.mul 𝒜 U m n s t) =
-      Scheme.Modules.tmulRight (twistingSheaf 𝒜 m) t s := by
-  rw [← polynomialTwistingSheafTensorIso_hom_app_tmulRight R I m n U s t]
-  exact Iso.modules_hom_inv_id_app_apply _ _ _
+      Scheme.Modules.tmulRight (twistingSheaf 𝒜 m) t s :=
+  twistingSheaf.tensorObjIso_inv_app_mul _ _ _ m n U s t
 
 /-- All polynomial twists are invertible, with independent universes for the variables
 and the coefficient ring. -/

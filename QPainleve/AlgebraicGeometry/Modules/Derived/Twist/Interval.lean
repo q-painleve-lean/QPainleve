@@ -44,7 +44,8 @@ theorem triangEnvelope_singleFunctor_Ico_eq_iff [Nonempty X]
   obtain ⟨i, -⟩ := hs x
   have : Nonempty ι := ⟨i⟩
   refine ObjectProperty.triangEnvelope_ofObj_Ico_eq_iff (O) a b (Fintype.card ι) Fintype.card_pos
-    (fun P _ _ ↦ P.prop_singleFunctor_of_tensor_add M e s hs 0 a) ?_ ?_
+    (fun P _ _ ↦ P.prop_singleFunctor_of_frame_cover (M 1) s M
+      (fun m ↦ e 1 m ≪≫ eqToIso (congrArg M (add_comm 1 m))) hs 0 a) ?_ ?_
   · intro _
     rw [← cohomologySupport_eq_empty_iff, cohomologySupport_singleFunctor,
       stalkSupport_eq_univ_of_isInvertible]
