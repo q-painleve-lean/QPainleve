@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus.GeometricFiber
 public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Pullback
+import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Basic
 import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Perfect
 import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Pullback
 import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Preservation
@@ -79,25 +80,78 @@ theorem range_subset_derivedGraphLineLocus_iff_injOn_and_isSingleVectorBundle :
       exact TopologicalSpace.Opens.mem_top t⟩
 
 omit hK hf hF in
+/-- Pullback preserves graph presentations at a point if the line condition
+on the pulled back direct image transfers to the direct image after base change.
+It suffices to check this on the affine neighbourhood locus of the support. -/
+theorem mem_derivedGraphLineLocus_derivedPullback_of_mem
+    (hX : DQCoh X K) {t : T} (ht : g t ∈ f.derivedGraphLineLocus n (Core.mk K))
+    (e : g t ∈ f.affineNeighborhoodLocus (closure (cohomologySupport K)) →
+      t ∈ singleVectorBundleLocus (g.derivedPullback.obj (f.totalDirectImage.obj K)) n 1 →
+      t ∈ singleVectorBundleLocus (q.totalDirectImage.obj (p.derivedPullback.obj K)) n 1) :
+    t ∈ q.derivedGraphLineLocus n (Core.mk (p.derivedPullback.obj K)) := by
+  rw [f.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n K hX] at ht
+  rw [q.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n _ (p.derivedPullback_mem_DQCoh hX)]
+  exact ⟨q.affineNeighborhoodLocus_antitone (p.closure_cohomologySupport_derivedPullback_subset K)
+    (H.preimage_affineNeighborhoodLocus_le _ ht.1),
+    e ht.1 (preimage_singleVectorBundleLocus_le_derivedPullback n 1 g ht.2)⟩
+
+omit hK hf hF in
+/-- The comparison of line conditions is needed only on the relative
+affine neighbourhood locus. On that open the only additional condition
+for descent is perfection of the original direct image near the point. -/
+theorem mem_derivedGraphLineLocus_iff_of_singleVectorBundleLocus
+    (hX : DQCoh X K) {t : T}
+    (e : g t ∈ f.affineNeighborhoodLocus (closure (cohomologySupport K)) →
+      (t ∈ singleVectorBundleLocus (q.totalDirectImage.obj (p.derivedPullback.obj K)) n 1 ↔
+       t ∈ singleVectorBundleLocus (g.derivedPullback.obj (f.totalDirectImage.obj K)) n 1)) :
+    g t ∈ f.derivedGraphLineLocus n (Core.mk K) ↔
+      t ∈ q.derivedGraphLineLocus n (Core.mk (p.derivedPullback.obj K)) ∧
+        g t ∈ f.affineNeighborhoodLocus (closure (cohomologySupport K)) ∧
+        ∃ U : S.Opens, g t ∈ U ∧
+          letI := HasDerivedCategory.standard U.toScheme.Modules
+          isPerfect U.toScheme (U.ι.derivedRestrict.obj (f.totalDirectImage.obj K)) := by
+  constructor
+  · intro ht
+    refine ⟨H.mem_derivedGraphLineLocus_derivedPullback_of_mem n hX ht (fun h ↦ (e h).mpr), ?_⟩
+    rw [f.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n _ hX] at ht
+    exact ⟨ht.1, ((mem_singleVectorBundleLocus_iff_exists_isPerfect_and_residueHomologyRank
+      n 1 (g t)).mp ht.2).1⟩
+  · rintro ⟨ht, ha, hFt⟩
+    rw [q.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n _ (p.derivedPullback_mem_DQCoh hX)]
+      at ht
+    rw [f.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n _ hX]
+    exact ⟨ha, (mem_singleVectorBundleLocus_derivedPullback_iff n 1 g t hFt).mp ((e ha).mp ht.2)⟩
+
+omit hF [HasDerivedCategory S.Modules] [HasDerivedCategory T.Modules] in
+/-- A graph after base change forces the supported fibre downstairs into
+an affine chart when the original support maps closedly. -/
+theorem mem_affineNeighborhoodLocus_of_mem_derivedGraphLineLocus_derivedPullback {t : T}
+    (ht : t ∈ q.derivedGraphLineLocus n (Core.mk (p.derivedPullback.obj K))) :
+    g t ∈ f.affineNeighborhoodLocus (closure (cohomologySupport K)) := by
+  obtain ⟨y, -, hy, -⟩ :=
+    q.exists_singleton_and_isIso_residueFieldMap_of_mem_derivedGraphLineLocus n _ ht
+  have hp := p.isPerfect_le_inverseImage_derivedPullback _ hK
+  rw [(isClosed_cohomologySupport hp).closure_eq, p.cohomologySupport_derivedPullback hK] at hy
+  rw [(isClosed_cohomologySupport hK).closure_eq]
+  apply f.mem_affineNeighborhoodLocus_of_subsingleton hf
+  have hi := (hy.symm ▸ Set.subsingleton_singleton (a := y)).image p
+  rwa [Set.image_inter_preimage, Scheme.image_preimage_eq_of_isPullback H.flip,
+    Set.image_singleton] at hi
+
+omit hK hf hF in
 /-- Graph presentations pull back wherever the direct image comparison
 is available. Neither perfection nor closedness of the supports is needed
 for this direction. -/
 theorem preimage_derivedGraphLineLocus_le_of_iso
-    (hX : DQCoh X K) (hY : DQCoh Y (p.derivedPullback.obj K))
+    (hX : DQCoh X K)
     (e : q.totalDirectImage.obj (p.derivedPullback.obj K) ≅
       g.derivedPullback.obj (f.totalDirectImage.obj K)) :
     g ⁻¹ᵁ f.derivedGraphLineLocus n (Core.mk K) ≤
       q.derivedGraphLineLocus n (Core.mk (p.derivedPullback.obj K)) := by
-  rw [f.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n K hX,
-    q.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n _ hY,
-    singleVectorBundleLocus_eq_of_iso _ n 1 e]
-  have h : closure (cohomologySupport (p.derivedPullback.obj K)) ⊆
-      p ⁻¹' closure (cohomologySupport K) :=
-    closure_minimal ((p.cohomologySupport_derivedPullback_subset K).trans
-      (Set.preimage_mono subset_closure)) (isClosed_closure.preimage p.continuous)
-  exact fun _ ht ↦ ⟨q.affineNeighborhoodLocus_antitone h
-    (H.preimage_affineNeighborhoodLocus_le _ ht.1),
-    preimage_singleVectorBundleLocus_le_derivedPullback n 1 g ht.2⟩
+  intro t ht
+  apply H.mem_derivedGraphLineLocus_derivedPullback_of_mem n hX ht
+  rw [singleVectorBundleLocus_eq_of_iso _ n 1 e]
+  exact fun _ ↦ id
 
 /-- If the total direct image commutes with the given base change, the graph
 locus itself commutes with base change. Only the original support must map
@@ -107,18 +161,11 @@ theorem derivedGraphLineLocus_derivedPullback_of_iso
       g.derivedPullback.obj (f.totalDirectImage.obj K)) :
     q.derivedGraphLineLocus n (Core.mk (p.derivedPullback.obj K)) =
       g ⁻¹ᵁ f.derivedGraphLineLocus n (Core.mk K) := by
-  have hp : isPerfect Y (p.derivedPullback.obj K) :=
-    p.isPerfect_le_inverseImage_derivedPullback _ hK
-  refine le_antisymm ?_ (H.preimage_derivedGraphLineLocus_le_of_iso n
-    (DQCoh.of_isPerfect hK) (DQCoh.of_isPerfect hp) e)
-  intro t ht
-  apply (H.mem_derivedGraphLineLocus_iff_subsingleton_and_mem_derivedPullback
-    n hK hf t (hF t)).mpr
-  obtain ⟨y, -, hy, -⟩ :=
-    q.exists_singleton_and_isIso_residueFieldMap_of_mem_derivedGraphLineLocus n _ ht
-  rw [(isClosed_cohomologySupport hp).closure_eq] at hy
-  rw [q.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n _ (DQCoh.of_isPerfect hp),
-    singleVectorBundleLocus_eq_of_iso _ n 1 e] at ht
-  exact ⟨hy.symm ▸ Set.subsingleton_singleton, ht.2⟩
+  ext t
+  have e' := H.mem_derivedGraphLineLocus_iff_of_singleVectorBundleLocus n
+    (DQCoh.of_isPerfect hK) (t := t) (fun _ ↦ by rw [singleVectorBundleLocus_eq_of_iso _ n 1 e])
+  exact (e'.trans (and_iff_left_of_imp fun ht ↦
+    ⟨H.mem_affineNeighborhoodLocus_of_mem_derivedGraphLineLocus_derivedPullback n hK hf ht,
+      hF t⟩)).symm
 
 end CategoryTheory.IsPullback
