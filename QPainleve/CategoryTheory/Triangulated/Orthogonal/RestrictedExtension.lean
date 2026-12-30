@@ -65,9 +65,7 @@ theorem isEquivalence_restrictedExtensionMiddle_iff :
   have := e.full
   have := e.faithful
   refine ⟨inferInstance, inferInstance, ⟨fun X ↦ ?_⟩⟩
-  obtain ⟨A, B, f, g, δ, hT, hA, hB⟩ := (extensionProduct_iff _ _ _).mp (hs _ X.property)
-  exact ⟨⟨Triangle.mk f g δ, (hw _).mpr ⟨(extensionTriangles_iff _ _ _).mpr
-    ⟨hT, hA, hB⟩, X.property⟩⟩,
-    ⟨S.isoMk (Iso.refl _)⟩⟩
+  obtain ⟨T, h⟩ := exists_extensionTriangles_obj₂_eq P Q (hs _ X.property)
+  exact ⟨⟨T.obj, (hw _).mpr ⟨T.property, h.symm ▸ X.property⟩⟩, ⟨S.isoMk (eqToIso h)⟩⟩
 
 end CategoryTheory.ObjectProperty

@@ -137,6 +137,14 @@ def perfectExtendByZeroEquivalence :
 @[simp] theorem perfectExtendByZeroEquivalence_inverse :
     (perfectExtendByZeroEquivalence U).inverse = perfectRestrict U := by rfl
 
+instance : (perfectExtendByZero U).IsEquivalence := by
+  rw [← perfectExtendByZeroEquivalence_functor]
+  infer_instance
+
+instance : (perfectRestrict U).IsEquivalence := by
+  rw [← perfectExtendByZeroEquivalence_inverse]
+  infer_instance
+
 @[simp] theorem perfectExtendByZeroEquivalence_unitIso_hom_app
     (K : (perfectWithClosedSupport U).FullSubcategory) :
     (perfectExtendByZeroEquivalence U).unitIso.hom.app K =

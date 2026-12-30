@@ -7,9 +7,10 @@ module
 
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Affine
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
+import TauCeti.RingTheory.Spectrum.Prime.Topology
 
 /-!
-# Kernel ideals on affine schemes
+# Kernel ideals and supports on affine charts
 
 If a morphism from an affine scheme factors through an affine open, its kernel ideal
 is computed by the ring map on that open.
@@ -33,3 +34,19 @@ theorem ideal_ker_eq_of_SpecMap_comp_fromSpec_eq {Y : Scheme} {U : Y.Opens} (hU 
   exact (ofIdealSpec_injective h).symm
 
 end AlgebraicGeometry.IsAffineOpen
+
+namespace AlgebraicGeometry.Scheme.IdealSheafData
+
+/-- On an affine chart the spectrum of the quotient maps onto the support
+of the ideal sheaf inside that chart. -/
+theorem image_range_comap_quotientMk {X : Scheme} (I : X.IdealSheafData)
+    {W : X.Opens} (hW : IsAffineOpen W) :
+    hW.fromSpec '' Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (I.ideal ⟨W, hW⟩))) =
+      (I.support : Set X) ∩ W := by
+  have hr : Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (I.ideal ⟨W, hW⟩))) =
+      hW.fromSpec ⁻¹' (I.support : Set X) := by
+    rw [I.fromSpec_preimage_support hW]
+    exact PrimeSpectrum.range_comap_quotientMk_eq_zeroLocus _
+  erw [hr, Set.image_preimage_eq_inter_range, hW.range_fromSpec]
+
+end AlgebraicGeometry.Scheme.IdealSheafData

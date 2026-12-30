@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.AffineArrow
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Arrow
-public import TauCeti.RingTheory.Spectrum.Prime.Topology
+import QPainleve.AlgebraicGeometry.IdealSheaf.Affine
 
 /-! # Testing a perfect arrow on a closed subscheme -/
 
@@ -28,16 +28,6 @@ open TauCeti TauCeti.DerivedDeRham
 variable {K L : DerivedCategory X.Modules} {φ : K ⟶ L}
     (I : X.IdealSheafData)
 
-omit [HasDerivedCategory X.Modules] in
-private theorem image_range_comap_quotientMk {W : X.Opens} (hW : IsAffineOpen W) :
-    hW.fromSpec '' Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (I.ideal ⟨W, hW⟩))) =
-      (I.support : Set X) ∩ W := by
-  have hr : Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (I.ideal ⟨W, hW⟩))) =
-      hW.fromSpec ⁻¹' (I.support : Set X) := by
-    rw [I.fromSpec_preimage_support hW]
-    exact PrimeSpectrum.range_comap_quotientMk_eq_zeroLocus _
-  erw [hr, Set.image_preimage_eq_inter_range, hW.range_fromSpec]
-
 /-- For an affine arrow with perfect cone, test the isomorphism locus along the closed
 subscheme by derived extension to its full quotient ring. -/
 theorem inter_subset_derivedIsoLocus_iff_isIso_quotient_of_isPerfect_cone
@@ -53,7 +43,7 @@ theorem inter_subset_derivedIsoLocus_iff_isIso_quotient_of_isPerfect_cone
     (I.support : Set X) ∩ W ⊆ derivedIsoLocus (𝟙 X) φ ↔
       IsIso ((derivedExtendScalars (Ideal.Quotient.mk (I.ideal ⟨W, hW⟩))).map a) := by
   rw [← image_range_subset_derivedIsoLocus_iff_of_isPerfect_cone hT hP e,
-    image_range_comap_quotientMk]
+    I.image_range_comap_quotientMk]
 
 
 /-- On one affine chart test the isomorphism locus along the closed
@@ -68,7 +58,9 @@ theorem inter_subset_derivedIsoLocus_iff_isIso_quotient {W : X.Opens} (hW : IsAf
       Arrow.mk (hW.fromSpec.derivedRestrict.map φ)) :
     (I.support : Set X) ∩ W ⊆ derivedIsoLocus (𝟙 X) φ ↔
       IsIso ((derivedExtendScalars (Ideal.Quotient.mk (I.ideal ⟨W, hW⟩))).map a) := by
-  rw [← image_range_subset_derivedIsoLocus_iff hM hN e, image_range_comap_quotientMk]
+  obtain ⟨P, hP, g, δ, hT⟩ :=
+    ObjectProperty.distinguished_cocone_triangle (IsPerfect Γ(X, W)) a hM hN
+  exact inter_subset_derivedIsoLocus_iff_isIso_quotient_of_isPerfect_cone I hW hT hP e
 
 variable (φ : K ⟶ L)
 

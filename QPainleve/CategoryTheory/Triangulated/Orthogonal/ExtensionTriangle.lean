@@ -41,10 +41,17 @@ def extensionTrianglesMiddle :
     (extensionProduct_iff _ _ _).mpr ⟨T.obj.obj₁, T.obj.obj₃, T.obj.mor₁, T.obj.mor₂,
       T.obj.mor₃, ht.1, ht.2⟩
 
+/-- An extension admits a presenting triangle with the specified middle object,
+even when the property imposed on that object is not closed under isomorphism. -/
+theorem exists_extensionTriangles_obj₂_eq {X : C} (hX : P.extensionProduct Q X) :
+    ∃ T : (P.extensionTriangles Q).FullSubcategory, T.obj.obj₂ = X := by
+  obtain ⟨Y, Z, f, g, h, hT, hY, hZ⟩ := (extensionProduct_iff _ _ _).mp hX
+  exact ⟨⟨Triangle.mk f g h, hT, hY, hZ⟩, rfl⟩
+
 instance : (P.extensionTrianglesMiddle Q).EssSurj where
   mem_essImage X := by
-    obtain ⟨Y, Z, f, g, h, hT, hY, hZ⟩ := (extensionProduct_iff _ _ _).mp X.property
-    exact ⟨⟨Triangle.mk f g h, hT, hY, hZ⟩, ⟨(P.extensionProduct Q).isoMk (Iso.refl _)⟩⟩
+    obtain ⟨T, h⟩ := exists_extensionTriangles_obj₂_eq P Q X.property
+    exact ⟨T, ⟨(P.extensionProduct Q).isoMk (eqToIso h)⟩⟩
 
 variable {P Q} [P.IsStableUnderShiftBy (1 : ℤ)] (ho : Q ≤ P.rightOrthogonal)
 
