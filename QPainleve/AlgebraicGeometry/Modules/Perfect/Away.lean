@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Perfect
+public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Perfect.Retract
 import TauCeti.CategoryTheory.Triangulated.ExtensionClosed
 import TauCeti.CategoryTheory.Triangulated.VerdierLocalization

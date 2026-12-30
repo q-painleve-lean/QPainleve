@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 public import TauCeti.AlgebraicGeometry.Modules.Derived.Restrict
+import QPainleve.CategoryTheory.Triangulated.MapTriangle
 import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
 
 /-!
@@ -128,5 +129,32 @@ theorem isIso_derivedRestrict_map_iff_of_cohomologySupport_subset
   exact Set.eq_empty_of_forall_notMem fun _ hx ↦
     Set.disjoint_left.mp
       ((isZero_derivedRestrict_iff_disjoint_cohomologySupport j Z).mp hz) (hs hx) hx
+
+/-- On one open containing D, the connecting maps identify the whole
+diagram of fibres with the coefficient diagram shifted back by one. -/
+theorem exists_open_iso_derivedRestrict_of_disjoint
+    {J : Type*} [Category* J] {T : J ⥤ Triangle (DerivedCategory X.Modules)} {D : Set X}
+    (ht : ∀ j, T.obj j ∈ distTriang _)
+    (hd : Disjoint D (closure (⋃ j, cohomologySupport (T.obj j).obj₂))) :
+    ∃ V : X.Opens, D ⊆ V ∧
+      letI := HasDerivedCategory.standard V.toScheme.Modules
+      ∃ e : ((T ⋙ Triangle.π₃) ⋙ V.ι.derivedRestrict) ⋙
+          shiftFunctor (DerivedCategory V.toScheme.Modules) (-1 : ℤ) ≅
+            (T ⋙ Triangle.π₁) ⋙ V.ι.derivedRestrict,
+        ∀ j, e.hom.app j =
+          (V.ι.derivedRestrict.map (T.obj j).mor₃ ≫
+            (V.ι.derivedRestrict.commShiftIso (1 : ℤ)).hom.app (T.obj j).obj₁)⟦(-1 : ℤ)⟧' ≫
+            (shiftFunctorCompIsoId (DerivedCategory V.toScheme.Modules)
+              (1 : ℤ) (-1) (by decide)).hom.app (V.ι.derivedRestrict.obj (T.obj j).obj₁) := by
+  let V : X.Opens := ⟨(closure (⋃ j, cohomologySupport (T.obj j).obj₂))ᶜ,
+    isClosed_closure.isOpen_compl⟩
+  let := HasDerivedCategory.standard V.toScheme.Modules
+  have hz (j : J) : IsZero (V.ι.derivedRestrict.obj (T.obj j).obj₂) := by
+    rw [isZero_derivedRestrict_iff_disjoint_cohomologySupport, V.range_ι]
+    exact disjoint_compl_left.mono_right
+      ((Set.subset_iUnion (fun j ↦ cohomologySupport (T.obj j).obj₂) j).trans subset_closure)
+  exact ⟨V, Set.subset_compl_iff_disjoint_right.mpr hd,
+    V.ι.derivedRestrict.shiftMapTriangleMor₃Iso ht hz,
+    fun j ↦ V.ι.derivedRestrict.shiftMapTriangleMor₃Iso_hom_app _ _ j⟩
 
 end AlgebraicGeometry.Scheme.Modules
