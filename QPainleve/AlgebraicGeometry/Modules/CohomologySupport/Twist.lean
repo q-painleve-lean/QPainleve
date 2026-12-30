@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Basic
-public import QPainleve.AlgebraicGeometry.Modules.Stalk.Tensor
+public import QPainleve.AlgebraicGeometry.Modules.Tensor.Stalk.Linear
 import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
 
 /-! # Cutting cohomology support by a section -/
