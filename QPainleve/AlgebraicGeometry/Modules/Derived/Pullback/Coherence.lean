@@ -1,0 +1,91 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Composition
+
+/-! # Coherence for unbounded derived pullbacks -/
+
+public noncomputable section
+
+open CategoryTheory CategoryTheory.Functor DerivedCategory AlgebraicGeometry
+open AlgebraicGeometry.Scheme.Modules
+
+universe u v w t s
+
+namespace AlgebraicGeometry.Scheme.Hom
+
+variable {X Y Z : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
+    [HasDerivedCategory.{w} Y.Modules] [HasDerivedCategory.{t} Z.Modules]
+
+local notation "W" X:arg => HomologicalComplex.quasiIso (Scheme.Modules X) (ComplexShape.up ℤ)
+
+variable (f : X ⟶ Y)
+
+/-- Left unitality of the composition comparison. -/
+theorem derivedPullback_id_comp :
+    derivedPullbackComp (𝟙 X) f ≪≫ derivedPullbackCongr (Category.id_comp f) =
+      isoWhiskerLeft f.derivedPullback (derivedPullbackId X) ≪≫ rightUnitor _ := by
+  ext : 1
+  apply leftDerived_ext _ f.derivedPullbackCounit (W Y)
+  ext K
+  simp only [NatTrans.comp_app, whiskerLeft_app, Iso.trans_hom, Category.assoc,
+    derivedPullbackCongr_hom_app_comp, derivedPullbackComp_hom_app_comp_assoc,
+    isoWhiskerLeft_hom, rightUnitor_hom_app]
+  erw [Category.id_comp (f.derivedPullbackCounit.app K),
+    ← (derivedPullbackId X).hom.naturality (f.derivedPullbackCounit.app K),
+    derivedPullbackId_hom_app, ← Q.map_comp]
+  congr 3
+  ext n : 1
+  have e := NatTrans.congr_app (congrArg Iso.hom (pullback_id_comp f)) (K.X n)
+  simpa using e
+
+/-- Right unitality of the composition comparison. -/
+theorem derivedPullback_comp_id :
+    derivedPullbackComp f (𝟙 Y) ≪≫ derivedPullbackCongr (Category.comp_id f) =
+      isoWhiskerRight (derivedPullbackId Y) f.derivedPullback ≪≫ leftUnitor _ := by
+  ext : 1
+  apply leftDerived_ext _ f.derivedPullbackCounit (W Y)
+  ext K
+  simp only [NatTrans.comp_app, whiskerLeft_app, Iso.trans_hom, Category.assoc,
+    derivedPullbackCongr_hom_app_comp, derivedPullbackComp_hom_app_comp_assoc,
+    isoWhiskerRight_hom, whiskerRight_app, leftUnitor_hom_app]
+  erw [Category.id_comp (f.derivedPullbackCounit.app K),
+    derivedPullbackId_hom_app, map_comp, Category.assoc,
+    f.derivedPullbackCounit.naturality, ← Q.map_comp]
+  congr 3
+  ext n : 1
+  have e := NatTrans.congr_app (congrArg Iso.hom (pullback_comp_id f)) (K.X n)
+  simpa using e
+
+/-- Both parenthesizations of a triple pullback give the same comparison. -/
+theorem derivedPullback_assoc {T : Scheme.{u}} [HasDerivedCategory.{s} T.Modules]
+    (g : Y ⟶ Z) (h : Z ⟶ T) :
+    isoWhiskerLeft h.derivedPullback (derivedPullbackComp f g) ≪≫
+        derivedPullbackComp (f ≫ g) h ≪≫ derivedPullbackCongr (Category.assoc f g h) =
+      (associator h.derivedPullback g.derivedPullback f.derivedPullback).symm ≪≫
+        isoWhiskerRight (derivedPullbackComp g h) f.derivedPullback ≪≫
+          derivedPullbackComp f (g ≫ h) := by
+  ext : 1
+  apply leftDerived_ext _ (f ≫ g ≫ h).derivedPullbackCounit (W T)
+  ext K
+  simp only [NatTrans.comp_app, whiskerLeft_app, Iso.trans_hom, Category.assoc,
+    derivedPullbackCongr_hom_app_comp, derivedPullbackComp_hom_app_comp_assoc,
+    derivedPullbackComp_hom_app_comp, isoWhiskerLeft_hom, isoWhiskerRight_hom, whiskerRight_app,
+    Iso.symm_hom, associator_inv_app, Category.id_comp]
+  rw [← (derivedPullbackComp f g).hom.naturality_assoc,
+    derivedPullbackComp_hom_app_comp_assoc, ← f.derivedPullback.map_comp_assoc,
+    derivedPullbackComp_hom_app_comp]
+  simp only [Functor.comp_map, Functor.map_comp, Category.assoc]
+  erw [f.derivedPullbackCounit.naturality_assoc, ← Q.map_comp, ← Q.map_comp]
+  congr 5
+  rw [Functor.comp_map, ← Q.map_comp]
+  congr 1
+  ext n : 1
+  have e := NatTrans.congr_app (congrArg Iso.hom (pullback_assoc f g h)) (K.X n)
+  simpa using e
+
+end AlgebraicGeometry.Scheme.Hom
