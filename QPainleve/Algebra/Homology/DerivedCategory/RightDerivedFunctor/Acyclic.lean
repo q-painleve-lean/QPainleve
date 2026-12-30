@@ -19,10 +19,14 @@ universe u v w u' v' w'
 
 namespace CategoryTheory.Functor
 
-variable {C : Type u} [Category.{v} C] [Abelian C] [EnoughInjectives C]
+variable {C : Type u} [Category.{v} C] [Abelian C]
     [HasDerivedCategory.{w} C] [TauCeti.HasKInjectiveResolutions C]
     {D : Type u'} [Category.{v'} D] [Abelian D] [HasDerivedCategory.{w'} D]
     (F : C ⥤ D) [F.Additive] (n : ℤ)
+
+section
+
+variable [HasInjectiveResolutions C]
 
 /-- Acyclicity alone bounds the derived image of a single object from above. -/
 theorem isLE_rightDerivedFunctor_single_of_acyclic (M : C)
@@ -31,8 +35,6 @@ theorem isLE_rightDerivedFunctor_single_of_acyclic (M : C)
   refine (isLE_iff _ n).mpr fun j hj ↦ ?_
   exact (h ((j - n).toNat - 1)).of_iso
     ((F.rightDerivedFunctorSingleHomologyIso n _ j (by omega)).app M)
-
-section
 
 variable (M : C)
 
@@ -99,7 +101,7 @@ theorem isIso_rightDerivedFunctorSingleUnit_app_iff :
 
 end
 
-variable [PreservesFiniteLimits F]
+variable [EnoughInjectives C] [PreservesFiniteLimits F]
 
 /-- On an acyclic object in degree `n`, the total right derived functor of
 a left exact functor is the ordinary functor in the same degree. -/

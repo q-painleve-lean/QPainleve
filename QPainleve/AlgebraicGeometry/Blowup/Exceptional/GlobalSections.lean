@@ -53,8 +53,8 @@ theorem isZero_pushforward_pointBlowup_exceptional_quotient
     (hM : LineBundleClass.mk M = twist[a, m]) :
     IsZero ((pushforward π).obj (M.obj ⊗ (E).pushforwardSubscheme)) := by
   refine ((π).higherDirectImageZeroIso.app _).isZero_iff.mp
-    ((QPainleve.isZero_higherDirectImage_pointBlowup_exceptional_quotient_iff
-      hp hdim a m M ?_ 0).mpr ⟨fun _ ↦ hm, by simp⟩)
+    ((hp.isZero_higherDirectImage_pointBlowup_exceptional_quotient_iff
+      hdim a m M ?_ 0).mpr ⟨fun _ ↦ hm, by simp⟩)
   simpa only [blowupExceptionalClass_def, inv_zpow'] using hM
 
 /-- The direct image of the first arrow in the Cartier sequence of a positive exceptional

@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Acyclic
 public import TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
 public import TauCeti.AlgebraicGeometry.Cohomology.PushforwardAcyclic.Basic
-import Mathlib.Algebra.Category.Grp.Zero
 
 /-! # Cohomology vanishing from vanishing of the derived direct image -/
 
@@ -35,6 +34,6 @@ theorem subsingleton_cohomology_of_isZero_totalDirectImage (M : X.Modules)
   have h₀ := (f.higherDirectImageZeroIso.app M).isZero_iff.mp (H 0)
   exact (f.subsingleton_cohomology_pushforward_iff_of_isZeroHigherDirectImage M
     (fun n ↦ H (n + 1)) q).mp
-    (AddCommGrpCat.isZero_iff_subsingleton.mp ((cohomologyFunctor Y q).map_isZero h₀))
+    (subsingleton_cohomology_of_isZero h₀ q)
 
 end AlgebraicGeometry.Scheme.Hom

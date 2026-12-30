@@ -23,7 +23,7 @@ open CategoryTheory.MonoidalCategory TopologicalSpace
 
 open AlgebraicGeometry.Scheme.IdealSheafData
 
-namespace QPainleve
+namespace IsClosed
 
 variable {X : Scheme.{u}} {p : X}
 
@@ -39,4 +39,4 @@ theorem closure_stalkSupport_tensor_exceptional_subset_fiber (hp : IsClosed ({p}
   exact (closure_minimal ((E).stalkSupport_tensor_pushforwardSubscheme_subset M)
     (E).support.isClosed).trans ((π).coe_support_comap_ker_fromSpecResidueField hp).le
 
-end QPainleve
+end IsClosed

@@ -31,8 +31,8 @@ theorem subsingleton_cohomologyOn_of_disjoint_stalkSupport
     rwa [U.ι.isZero_restrict_iff_disjoint_stalkSupport, Scheme.Opens.range_ι]
   have e := cohomologyOnOpensRangeIso U.ι M q
   rw [Scheme.Opens.opensRange_ι] at e
-  exact AddCommGrpCat.isZero_iff_subsingleton.mp
-    (((cohomologyFunctor _ q).map_isZero hz).of_iso e)
+  have := subsingleton_cohomology_of_isZero hz q
+  exact e.addCommGroupIsoToAddEquiv.toEquiv.subsingleton
 
 /-- If the closure of the support lies over a single point, vanishing of global cohomology
 implies vanishing over the preimage of every open in the base. -/

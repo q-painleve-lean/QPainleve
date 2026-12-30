@@ -22,7 +22,7 @@ open CategoryTheory.MonoidalCategory TopologicalSpace
 
 open AlgebraicGeometry.Scheme.IdealSheafData
 
-namespace QPainleve
+namespace IsClosed
 
 variable {X : Scheme.{u}} {p : X}
 
@@ -59,7 +59,7 @@ theorem isZero_higherDirectImage_pointBlowup_exceptional_quotient_iff
     (q : ℕ) :
     IsZero (((π).higherDirectImage q).obj (M.obj ⊗ (E).pushforwardSubscheme)) ↔
       (q = 0 → 0 < m) ∧ (q = 1 → m ≤ 1) := by
-  refine iff_of_forall_of_unique_exception
+  refine QPainleve.iff_of_forall_of_unique_exception
     (P := fun n ↦ IsZero (((π).higherDirectImage n).obj (M.obj ⊗ (E).pushforwardSubscheme)))
     (Q := fun n ↦ (n = 0 → 0 < m) ∧ (n = 1 → m ≤ 1)) ?_ ?_ (by intros; omega) q
   · let := HasDerivedCategory.standard X.Modules
@@ -82,4 +82,4 @@ theorem isZero_higherDirectImage_pointBlowup_exceptional_quotient_iff
   | n + 2 =>
     exact b.subsingleton_cohomology_proj_of_card_le _ (n + 2) (by rw [Fintype.card_fin]; omega)
 
-end QPainleve
+end IsClosed

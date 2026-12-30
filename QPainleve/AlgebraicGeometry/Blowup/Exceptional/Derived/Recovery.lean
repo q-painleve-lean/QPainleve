@@ -23,7 +23,7 @@ open CategoryTheory.MonoidalCategory
 
 open AlgebraicGeometry.Scheme.IdealSheafData
 
-namespace QPainleve
+namespace IsClosed
 
 variable {X : Scheme.{u}} {p : X}
 
@@ -89,4 +89,4 @@ theorem pointBlowupTotalDirectImageExceptionalIso_inv :
         (Rπ).map ((S).map ((pullbackObjUnitIso π).hom ▷ (hE).toInvertibleSheaf.dual.obj ≫
           (λ_ (hE).toInvertibleSheaf.dual.obj).hom)) := by rfl
 
-end QPainleve
+end IsClosed

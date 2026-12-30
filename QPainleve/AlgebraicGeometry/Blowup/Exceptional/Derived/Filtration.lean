@@ -26,7 +26,7 @@ open CategoryTheory.MonoidalCategory TopologicalSpace
 
 open AlgebraicGeometry.Scheme.IdealSheafData
 
-namespace QPainleve
+namespace IsClosed
 
 variable {X : Scheme.{u}} {p : X}
 
@@ -71,4 +71,4 @@ theorem isIso_totalDirectImage_map_tensor_exceptional_ideal_iff
   exact (Triangle.isZero₃_iff_isIso₁ _ hd).symm.trans
     (isZero_totalDirectImage_pointBlowup_exceptional_quotient_iff hp hdim a m M hM)
 
-end QPainleve
+end IsClosed

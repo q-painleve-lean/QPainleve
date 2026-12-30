@@ -24,7 +24,7 @@ open CategoryTheory.MonoidalCategory
 
 open AlgebraicGeometry.Scheme.IdealSheafData
 
-namespace QPainleve
+namespace IsClosed
 
 variable {X : Scheme.{u}} {p : X}
 
@@ -61,4 +61,4 @@ theorem isIso_totalDirectImage_map_toPositiveTwist_pointBlowup
   rwa [tensorSheafι_def, Functor.map_comp, Functor.map_comp, isIso_comp_left_iff,
     Functor.map_comp, Functor.map_comp, isIso_comp_right_iff]
 
-end QPainleve
+end IsClosed

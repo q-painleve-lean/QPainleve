@@ -24,7 +24,7 @@ open CategoryTheory.MonoidalCategory
 
 open AlgebraicGeometry.Scheme.IdealSheafData
 
-namespace QPainleve
+namespace IsClosed
 
 variable {X : Scheme.{u}} {p : X}
 
@@ -71,4 +71,4 @@ theorem pointBlowupTotalDirectImagePullbackIso_naturality
   unfold pointBlowupTotalDirectImagePullbackIso
   exact (π).totalDirectImagePullbackIsoOfIsIsoApp_naturality _ _ φ
 
-end QPainleve
+end IsClosed
