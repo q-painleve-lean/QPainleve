@@ -7,7 +7,6 @@ module
 
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Scalar
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Thick
-public import Mathlib.CategoryTheory.Triangulated.Generators
 
 /-! # Testing a trace on the last term of a generating sequence of objects -/
 

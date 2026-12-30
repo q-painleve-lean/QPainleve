@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.LeftSection
 public import QPainleve.AlgebraicGeometry.Modules.Tensor.Stalk.Linear
-import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
+import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Isomorphism
 
 /-! # Cutting cohomology support by a section -/
 
@@ -32,16 +32,9 @@ private lemma isIso_stalk_mapDerivedCategory_twistBySection
     (h : IsIso ((linearStalkFunctor x).map s) ∨ x ∉ cohomologySupport K) :
     IsIso ((linearStalkFunctor x).mapDerivedCategory.map
       ((NatTrans.mapDerivedCategory (twistBySection N s)).app K)) := by
-  rw [DerivedCategory.isIso_iff]
+  refine (NatTrans.isIso_map_mapDerivedCategory_app_iff
+    (twistBySection N s) (linearStalkFunctor x) K).mpr ?_
   intro i
-  apply (NatIso.isIso_map_iff
-    ((linearStalkFunctor x).mapDerivedCategoryCompHomologyFunctorIso i)
-    ((NatTrans.mapDerivedCategory (twistBySection N s)).app K)).mpr
-  simp only [Functor.comp_map]
-  rw [← isIso_comp_right_iff _ ((linearStalkFunctor x).map
-    (((tensorLeft N).mapDerivedCategoryCompHomologyFunctorIso i).hom.app K)),
-    ← Functor.map_comp, NatTrans.homologyFunctor_map_mapDerivedCategory_app, Functor.map_comp,
-    isIso_comp_left_iff]
   apply isIso_linearStalkFunctor_map_twistBySection_app
   apply h.imp_right
   intro hx
