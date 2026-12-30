@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Basic
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Restriction
 import QPainleve.Algebra.BigOperators.Fin
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidualFactors.Projective
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Pairing

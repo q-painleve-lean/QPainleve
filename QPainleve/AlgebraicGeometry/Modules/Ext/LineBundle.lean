@@ -52,13 +52,6 @@ theorem hasHomInDegreeZero : HasHomInDegreeZero k B Q d := by
   obtain ⟨e⟩ := nonempty_extTensorLeftAddEquivCohomology D M (i + 1)
   exact e.injective.subsingleton
 
-/-- Compute derived maps from the structure sheaf. -/
-theorem hasHomInDegreeZero_unit :
-    HasHomInDegreeZero k ((F).obj (𝟙_ X.Modules)) ((F).obj M) d :=
-  (h.hasHomInDegreeZero (InvertibleSheaf.trivial X)).of_iso
-    ((F).mapIso (InvertibleSheaf.trivialObjIsoUnit X))
-    ((F).mapIso ((InvertibleSheaf.trivialObjIsoUnit X ▷ᵢ M) ≪≫ λ_ M))
-
 end
 
 /-- Compute maps from a dual line to an arbitrary sheaf by twisting the sheaf. -/
