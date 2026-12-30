@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Criterion
+public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Pullback
+import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Flat
 import TauCeti.Topology.Compactness.Compact
 
 /-! # Recovering a line bundle from pointwise tests -/
@@ -77,8 +78,8 @@ theorem range_subset_singleVectorBundleLocus_iff_of_flat (r : ℕ)
       isPerfect U.toScheme (U.ι.derivedRestrict.obj K)) :
     Set.range f ⊆ singleVectorBundleLocus K n r ↔
       isSingleVectorBundle Y n r ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) := by
-  rw [← singleVectorBundleLocus_eq_top_iff, singleVectorBundleLocus_mapDerivedCategory_pullback
-    n r f hK, Scheme.Hom.preimage_eq_top_iff_range_subset]
+  rw [range_subset_singleVectorBundleLocus_iff n r f hK]
+  exact (isSingleVectorBundle _ _ _).prop_iff_of_iso (f.derivedPullbackIsoOfFlat.app K)
 
 /-- Closed points suffice for the rank test on a quasi-compact scheme. -/
 theorem isSingleVectorBundle_iff_isPerfect_and_forall_isClosed_singleton

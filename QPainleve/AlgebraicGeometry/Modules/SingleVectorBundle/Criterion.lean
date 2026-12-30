@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Fiber
 public import QPainleve.AlgebraicGeometry.Modules.ResidueHomologyRank.Affine
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Vanishing
-import QPainleve.AlgebraicGeometry.Modules.Pullback.Derived
 
 /-! # Derived fibre criterion for a vector bundle in one degree -/
 
@@ -107,36 +106,5 @@ theorem mem_singleVectorBundleLocus_zero_iff_exists_isPerfect_and_isZero (x : X)
   refine and_congr_right' ?_
   rw [isZero_derivedExtendScalars_iff_forall_fieldHomologyRank_eq_zero]
   simp only [Nat.cast_zero, ite_self, residueHomologyRank_def]
-
-/-- Flat pullback preserves bundle presentations locally, for any complex. -/
-theorem preimage_singleVectorBundleLocus_le_mapDerivedCategory_pullback
-    (f : Y ⟶ X) [Flat f] :
-    f ⁻¹ᵁ singleVectorBundleLocus K n r ≤
-      singleVectorBundleLocus ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) n r := by
-  intro y hy
-  obtain ⟨U, hu, hU⟩ := (mem_singleVectorBundleLocus_iff K n r (x := f y)).mp hy
-  let := HasDerivedCategory.standard U.toScheme.Modules
-  let := HasDerivedCategory.standard (f ⁻¹ᵁ U).toScheme.Modules
-  have sq : CommSq (f ⁻¹ᵁ U).ι (f ∣_ U) f U.ι := ⟨by simp⟩
-  exact (mem_singleVectorBundleLocus_iff _ _ _).mpr ⟨f ⁻¹ᵁ U, hu,
-    (isSingleVectorBundle _ _ _).prop_of_iso
-      (sq.mapDerivedCategoryPullbackCompDerivedRestrictIso.app K).symm
-      (isSingleVectorBundle.mapDerivedCategory_pullback hU (f ∣_ U))⟩
-
-/-- Flat pullback commutes with the bundle locus when the complex is perfect
-near each point of the image. -/
-@[simp] theorem singleVectorBundleLocus_mapDerivedCategory_pullback
-    (f : Y ⟶ X) [Flat f]
-    (hK : ∀ y : Y, ∃ U : X.Opens, f y ∈ U ∧
-      letI := HasDerivedCategory.standard U.toScheme.Modules
-      isPerfect U.toScheme (U.ι.derivedRestrict.obj K)) :
-    singleVectorBundleLocus ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) n r =
-      f ⁻¹ᵁ singleVectorBundleLocus K n r := by
-  refine le_antisymm ?_ (preimage_singleVectorBundleLocus_le_mapDerivedCategory_pullback n r f)
-  intro y hy
-  refine (mem_singleVectorBundleLocus_iff_exists_isPerfect_and_residueHomologyRank
-    n r (f y)).mpr ⟨hK y, fun i ↦ ?_⟩
-  simpa only [residueHomologyRank_mapDerivedCategory_pullback] using
-    residueHomologyRank_of_mem_singleVectorBundleLocus hy i
 
 end AlgebraicGeometry.Scheme.Modules

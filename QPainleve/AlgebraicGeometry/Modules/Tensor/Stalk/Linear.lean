@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
+import QPainleve.Algebra.Category.ModuleCat.Sheaf.TensorProduct.Stalk
 public import QPainleve.AlgebraicGeometry.Modules.Tensor.Sections
 
 /-! # Tensor products of linear stalks -/
@@ -58,11 +59,11 @@ lemma linearStalkTensorIso_inv_naturality {M N M' N' : X.Modules}
     (linearStalkTensorIso x M N).inv ≫ (linearStalkFunctor x).map (f ⊗ₘ g) =
       ((linearStalkFunctor x).map f ⊗ₘ (linearStalkFunctor x).map g) ≫
         (linearStalkTensorIso x M' N').inv := by
-  apply ModuleCat.hom_ext
-  apply TensorProduct.ext
-  ext m n
-  exact TauCeti.SheafOfModules.stalkMapCommRing_tensorHom_tensorStalkEquivMonoidal_symm_tmul
-    X.sheaf M N x f g m n
+  erw [linearStalkTensorIso_inv, linearStalkTensorIso_inv,
+    ← SheafOfModules.stalkFunctorTensorIso_inv_app,
+    ← SheafOfModules.stalkFunctorTensorIso_inv_app]
+  exact ((SheafOfModules.stalkFunctorTensorIso X.sheaf x).inv.naturality
+    (show (M, N) ⟶ (M', N') from (f, g))).symm
 
 @[reassoc]
 lemma linearStalkTensorIso_hom_naturality {M N M' N' : X.Modules}
