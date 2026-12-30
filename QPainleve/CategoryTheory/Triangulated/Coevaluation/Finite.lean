@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.Generators.Finite
-public import QPainleve.CategoryTheory.Triangulated.Orthogonal.ExtensionTriangle
+public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Extension.Triangle
 
 /-! # Finiteness of graded maps from a coevaluation triangle -/
 

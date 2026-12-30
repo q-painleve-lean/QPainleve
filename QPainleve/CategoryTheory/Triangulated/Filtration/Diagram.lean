@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.Filtration.Map
-public import QPainleve.CategoryTheory.Triangulated.Orthogonal.ExtensionTriangle
+public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Extension.Triangle
 
 /-! # Successive factors of a diagram of filtrations -/
 

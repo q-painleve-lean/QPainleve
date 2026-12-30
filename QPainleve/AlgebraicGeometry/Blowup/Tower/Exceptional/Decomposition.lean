@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Generation
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Orthogonal
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Derived
-import QPainleve.CategoryTheory.Triangulated.Orthogonal.ExtensionProduct
+import QPainleve.CategoryTheory.Triangulated.Orthogonal.Extension.Product
 import Mathlib.CategoryTheory.ObjectProperty.OrthogonalLimits
 import QPainleve.CategoryTheory.Triangulated.Orthogonal.Generator
 import TauCeti.Algebra.Homology.DerivedCategory.Grothendieck

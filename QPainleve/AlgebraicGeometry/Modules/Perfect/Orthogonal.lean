@@ -47,23 +47,14 @@ theorem triangEnvelope_of_isPerfect_of_leftOrthogonal_DQCoh_inf_rightOrthogonal
     (fun Z g hZ ↦ h g ⟨Z.property, hZ⟩)
 
 include hB in
-/-- In the derived category of all sheaves, the perfect objects in the double
-orthogonal of a small family of perfect complexes lie in its thick envelope. -/
-theorem triangEnvelope_of_isPerfect_of_leftOrthogonal_rightOrthogonal
-    {K : DerivedCategory X.Modules} (hK : isPerfect X K)
-    (h : (ofObj B).triangEnvelope.rightOrthogonal.leftOrthogonal K) :
-    (ofObj B).triangEnvelope K :=
-  triangEnvelope_of_isPerfect_of_leftOrthogonal_DQCoh_inf_rightOrthogonal B hB hK
-    (fun _ g hZ ↦ h g hZ.2)
-
-include hB in
 /-- The thick envelope of a family of perfect complexes is the perfect part
 of its double orthogonal, calculated in the ambient derived category. -/
 theorem triangEnvelope_eq_isPerfect_inf_leftOrthogonal_rightOrthogonal :
     (ofObj B).triangEnvelope =
       isPerfect X ⊓ (ofObj B).triangEnvelope.rightOrthogonal.leftOrthogonal := by
   refine le_antisymm (le_inf ?_ (ofObj B).triangEnvelope.le_leftOrthogonal_rightOrthogonal)
-    (fun _ h ↦ triangEnvelope_of_isPerfect_of_leftOrthogonal_rightOrthogonal B hB h.1 h.2)
+    (fun _ h ↦ triangEnvelope_of_isPerfect_of_leftOrthogonal_DQCoh_inf_rightOrthogonal
+      B hB h.1 (fun _ g hZ ↦ h.2 g hZ.2))
   rw [triangEnvelope_le_iff, ofObj_le_iff]
   exact hB
 

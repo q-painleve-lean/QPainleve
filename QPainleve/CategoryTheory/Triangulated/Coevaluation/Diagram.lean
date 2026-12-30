@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Existence
-public import QPainleve.CategoryTheory.Triangulated.Orthogonal.ExtensionTriangle
+public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Extension.Triangle
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Dual
 
 /-!
