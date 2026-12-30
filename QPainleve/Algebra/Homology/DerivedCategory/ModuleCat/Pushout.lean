@@ -7,15 +7,16 @@ module
 
 public import QPainleve.Algebra.Category.ModuleCat.Pushout
 public import TauCeti.Algebra.Homology.ModuleCat.KFlat.BaseChange
+import QPainleve.Algebra.Homology.DerivedCategory.LeftDerivedFunctor.Square
 import TauCeti.Algebra.Homology.ModuleCat.KFlat.RestrictScalars
 import TauCeti.Algebra.Category.ModuleCat.AB
 
 /-!
 # Derived scalar extension across a pushout
 
-When the coefficient algebra is flat over the base, its cellular
-resolutions remain K-flat on restriction. Thus extension to a new base
-commutes with restriction without requiring the base change to be flat.
+The derived comparison is invertible when either the coefficient algebra
+or the base change is flat. In the first case cellular resolutions remain
+K-flat on restriction. In the second case extension of scalars is exact.
 -/
 
 public noncomputable section
@@ -44,64 +45,65 @@ local notation "q" => kFlatResolutionNatTrans
 local notation "X" => Functor.mapDerivedCategory F ⋙ P
 local notation "Y" => P' ⋙ Functor.mapDerivedCategory G
 
-local notation "Z" => complexBaseChange (algebraMap A B) ⋙
-  Functor.mapHomologicalComplex G (ComplexShape.up ℤ) ⋙ Q
+local notation "α" => derivedExtendScalarsCounit (algebraMap A B)
+local notation "β" => derivedExtendScalarsCounit (algebraMap R S)
 
-private def restrictExtendToComplex : Q ⋙ X ⟶ Z :=
-  Functor.whiskerRight (F).mapDerivedCategoryFactors.hom (P) ≫
-    Functor.whiskerLeft ((F).mapHomologicalComplex (.up ℤ))
-      (derivedExtendScalarsCounit (algebraMap R S)) ≫
-    Functor.whiskerRight
-      (NatIso.mapHomologicalComplex (restrictExtendPushoutIso R A S B) (.up ℤ)).hom Q
+private instance : (Y).IsLeftDerivedFunctor
+    ((Functor.associator _ _ _).inv ≫ Functor.whiskerRight α (G).mapDerivedCategory)
+    (HomologicalComplex.quasiIso (ModuleCat A) (.up ℤ)) :=
+  (localizerMorphism_derives_complexBaseChange (algebraMap A B)).isLeftDerivedFunctor_comp
+    α (G).mapDerivedCategory
 
-private def extendRestrictToComplex : Q ⋙ Y ⟶ Z :=
-  Functor.whiskerRight (derivedExtendScalarsCounit (algebraMap A B)) (G).mapDerivedCategory ≫
-    Functor.whiskerLeft (complexBaseChange (algebraMap A B)) (G).mapDerivedCategoryFactors.hom
+/-- Canonical comparison for an arbitrary pushout, before imposing flatness. -/
+def derivedRestrictExtendPushoutHom : X ⟶ Y :=
+  Functor.leftDerivedSquareComparison _ _ (restrictExtendPushoutIso R A S B) α β
 
-local notation "W" => HomologicalComplex.quasiIso (ModuleCat A) (ComplexShape.up ℤ)
-
-private theorem isIso_extendRestrictToComplex_app
-    (K : CochainComplex (ModuleCat.{u} A) ℤ) [K.IsKFlat] :
-    IsIso ((extendRestrictToComplex A S B).app K) := by
-  dsimp only [extendRestrictToComplex, NatTrans.comp_app, Functor.whiskerRight_app,
-    Functor.whiskerLeft_app]
-  infer_instance
-
-private instance : (Y).IsLeftDerivedFunctor (extendRestrictToComplex A S B) W := by
-  apply (isLeftDerivedFunctor_extendScalars_iff_isIso (algebraMap A B) _
-    ((G).mapHomologicalComplex_upToQuasiIso_Q_inverts_quasiIso (.up ℤ)) _).mpr
-  intro K hK
-  exact isIso_extendRestrictToComplex_app A S B K
-
-private def pushoutComparison : X ⟶ Y :=
-  (Y).leftDerivedLift (extendRestrictToComplex A S B) W (X) (restrictExtendToComplex R A S B)
-
-private instance [Module.Flat R A] : IsIso (pushoutComparison R A S B) := by
-  rw [(CochainComplex.KFlat.localizerMorphism (ModuleCat A)).isIso_iff_of_hasLeftResolutions Q]
+/-- Either map out of the initial ring may be the flat one. -/
+theorem isIso_derivedRestrictExtendPushoutHom_of_flat
+    (h : Module.Flat R A ∨ Module.Flat R S) : IsIso (derivedRestrictExtendPushoutHom R A S B) := by
+  apply Functor.isIso_leftDerivedSquareComparison _ _ (restrictExtendPushoutIso R A S B) α β
   intro K
-  rw [CochainComplex.KFlat.localizerMorphism_functor, ObjectProperty.ι_obj]
-  refine (NatTrans.isIso_app_iff_of_iso (pushoutComparison R A S B)
-    (asIso (Q.map ((q).app K.obj)))).mp ?_
-  have := isKFlat_restrictScalars_kFlatResolutionFunctor_obj
-    (RingHom.flat_algebraMap_iff.mpr (inferInstance : Module.Flat R A)) K.obj
-  have := isIso_extendRestrictToComplex_app A S B ((L).obj K.obj)
-  refine IsIso.of_isIso_fac_right ((Y).leftDerived_fac_app (extendRestrictToComplex A S B)
-    W (X) (restrictExtendToComplex R A S B) ((L).obj K.obj)) (hh := ?_)
-  dsimp only [restrictExtendToComplex, NatTrans.comp_app, Functor.whiskerLeft_app,
-    Functor.whiskerRight_app]
-  infer_instance
+  let M := Q.objPreimage K
+  refine ⟨(L).obj M, ⟨asIso (Q.map ((q).app M)) ≪≫ Q.objObjPreimageIso K⟩, inferInstance, ?_⟩
+  rcases h with hf | hg
+  · have := isKFlat_restrictScalars_kFlatResolutionFunctor_obj
+      (RingHom.flat_algebraMap_iff.mpr hf) M
+    infer_instance
+  · have := preservesFiniteLimits_extendScalars_of_flat (RingHom.flat_algebraMap_iff.mpr hg)
+    have := Functor.isIso_of_isLeftDerivedFunctor_of_inverts (P) β
+      (((extendScalars (algebraMap R S)).mapHomologicalComplexUpToQuasiIsoLocalizerMorphism
+        (.up ℤ)).inverts Q)
+    infer_instance
 
-/-- Derived base change for a flat algebra and an arbitrary base map. -/
-def derivedRestrictExtendPushoutIso [Module.Flat R A] : X ≅ Y :=
-  asIso (pushoutComparison R A S B)
+/-- Comparison with the two derived counits and ordinary tensor cancellation. -/
+@[reassoc (attr := simp)]
+theorem derivedRestrictExtendPushoutHom_app_comp (K : CochainComplex (ModuleCat.{u} A) ℤ) :
+    (derivedRestrictExtendPushoutHom R A S B).app (Q.obj K) ≫
+      (G).mapDerivedCategory.map ((α).app K) =
+    (P).map ((F).mapDerivedCategoryFactors.hom.app K) ≫
+      (β).app (((F).mapHomologicalComplex (.up ℤ)).obj K) ≫
+      Q.map ((NatIso.mapHomologicalComplex (restrictExtendPushoutIso R A S B) (.up ℤ)).hom.app K) ≫
+      (G).mapDerivedCategoryFactors.inv.app ((complexBaseChange (algebraMap A B)).obj K) := by
+  exact Functor.leftDerivedSquareComparison_app_comp _ _ (restrictExtendPushoutIso R A S B) α β K
+
+/-- Derived base change when either algebra is flat over the base. -/
+def derivedRestrictExtendPushoutIso (h : Module.Flat R A ∨ Module.Flat R S) : X ≅ Y :=
+  have := isIso_derivedRestrictExtendPushoutHom_of_flat R A S B h
+  asIso (derivedRestrictExtendPushoutHom R A S B)
+
+@[simp]
+theorem derivedRestrictExtendPushoutIso_hom (h : Module.Flat R A ∨ Module.Flat R S) :
+    (derivedRestrictExtendPushoutIso R A S B h).hom = derivedRestrictExtendPushoutHom R A S B := by
+  rfl
 
 /-- The comparison on any representative is compatible with both derived
 counits and ordinary tensor cancellation. On a K-flat representative whose
 restriction is K-flat, both vertical comparisons are invertible. -/
 @[reassoc]
-theorem derivedRestrictExtendPushoutIso_hom_app_comp [Module.Flat R A]
+theorem derivedRestrictExtendPushoutIso_hom_app_comp
+    (h : Module.Flat R A ∨ Module.Flat R S)
     (K : CochainComplex (ModuleCat.{u} A) ℤ) :
-    (derivedRestrictExtendPushoutIso R A S B).hom.app (Q.obj K) ≫
+    (derivedRestrictExtendPushoutIso R A S B h).hom.app (Q.obj K) ≫
       (G).mapDerivedCategory.map ((derivedExtendScalarsCounit (algebraMap A B)).app K) ≫
       (G).mapDerivedCategoryFactors.hom.app ((complexBaseChange (algebraMap A B)).obj K) =
     (P).map ((F).mapDerivedCategoryFactors.hom.app K) ≫
@@ -109,7 +111,7 @@ theorem derivedRestrictExtendPushoutIso_hom_app_comp [Module.Flat R A]
         (((F).mapHomologicalComplex (.up ℤ)).obj K) ≫
       Q.map ((NatIso.mapHomologicalComplex (restrictExtendPushoutIso R A S B)
         (.up ℤ)).hom.app K) := by
-  exact (Y).leftDerived_fac_app (extendRestrictToComplex A S B) W (X)
-    (restrictExtendToComplex R A S B) K
+  rw [derivedRestrictExtendPushoutIso_hom, derivedRestrictExtendPushoutHom_app_comp_assoc]
+  erw [Iso.inv_hom_id_app, Category.comp_id]
 
 end DerivedCategory

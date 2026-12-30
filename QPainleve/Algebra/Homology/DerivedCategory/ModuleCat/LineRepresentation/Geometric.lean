@@ -11,8 +11,8 @@ public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.LineRepresent
 /-!
 # Geometric reconstruction after arbitrary change of base
 
-For an algebra flat over the base, the derived pullback along the change
-of coefficient algebras really does compute the change of line representation.
+When either algebra is flat over the base, derived pullback along the change
+of coefficient algebras computes the change of line representation.
 The geometric test only involves points of the new base. In particular,
 a complex can pass the test there without being a line over the old base.
 -/
@@ -37,11 +37,10 @@ local notation "F" => ModuleCat.restrictScalars (algebraMap R A)
 local notation "J" => singleFunctor (ModuleCat B) j
 local notation "T" => derivedExtendScalars (algebraMap A B)
 
-variable [Module.Flat R A]
-
-/-- Geometric reconstruction after an arbitrary affine change of base,
-assuming only perfection on the original base and flatness of its algebra. -/
+/-- Geometric reconstruction after an affine change of base, assuming
+perfection on the original base and flatness of either algebra. -/
 theorem existsUnique_character_derivedExtendScalars_iff_geometric
+    (h : Module.Flat R A ∨ Module.Flat R S)
     (K : DerivedCategory (ModuleCat.{u} A)) (hK : IsPerfect R ((F).mapDerivedCategory.obj K)) :
     (∃! χ : B →ₐ[S] S, ∃ L : ModuleCat.{u} S, Module.Invertible S L ∧
       Nonempty ((T).obj K ≅ (J).obj ((restrictScalars χ.toRingHom).obj L))) ↔
@@ -51,7 +50,7 @@ theorem existsUnique_character_derivedExtendScalars_iff_geometric
   let := HasDerivedCategory.standard (ModuleCat.{u} S)
   refine (singleDegreeProperty_one_restrictScalars_iff_existsUnique S ((T).obj K) j).symm.trans ?_
   refine ((singleDegreeProperty S j 1).prop_iff_of_iso
-    ((derivedRestrictExtendPushoutIso R A S B).app K)).symm.trans ?_
+    ((derivedRestrictExtendPushoutIso R A S B h).app K)).symm.trans ?_
   rw [singleDegreeProperty_iff]
   simpa only [Nat.cast_one, Functor.comp_obj] using
     ((F).mapDerivedCategory.obj K).exists_single_projective_iff_geometric (algebraMap R S) hK j 1
