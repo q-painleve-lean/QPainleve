@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.RankLocus
-public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Basic
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Lift
 
 /-! # Single-degree presentations detected by one derived fibre -/
@@ -15,42 +14,12 @@ public section
 
 open CategoryTheory CategoryTheory.Limits ModuleCat TauCeti
 
-universe u w w'
+universe u w
 
 namespace DerivedCategory
 
 variable {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     (K : DerivedCategory (ModuleCat.{u} R))
-
-/-- Over any field above a point, membership in the single-degree rank locus
-is equivalent to a presentation by a given vector space of that dimension.
-The complex need not be perfect. -/
-theorem mem_singleDegreeHomologyRankLocus_iff_nonempty_iso {F : Type u} [Field F]
-    [HasDerivedCategory.{w'} (ModuleCat.{u} F)] (f : R →+* F)
-    {p : PrimeSpectrum R} (hp : p.asIdeal = RingHom.ker f)
-    (n : ℤ) (M : ModuleCat.{u} F) [Module.Finite F M] :
-    p ∈ K.singleDegreeHomologyRankLocus n (Module.finrank F M) ↔
-      Nonempty ((singleFunctor _ n).obj M ≅ (derivedExtendScalars f).obj K) := by
-  rw [mem_singleDegreeHomologyRankLocus_iff K f hp]
-  let L := (derivedExtendScalars f).obj K
-  simp only [fieldHomologyRank_eq, Module.finrank_eq_rank]
-  constructor
-  · intro h
-    have hz (i : ℤ) (hi : i ≠ n) : IsZero ((homologyFunctor _ i).obj L) :=
-      ModuleCat.isZero_iff_subsingleton.mpr (rank_zero_iff.mp ((h i).trans (ite_eq_right hi)))
-    have : L.IsLE n := (isLE_iff _ _).mpr fun i hi ↦ hz i hi.ne'
-    have : L.IsGE n := (isGE_iff _ _).mpr fun i hi ↦ hz i hi.ne
-    let e := LinearEquiv.ofRankEq (R := F) M ((homologyFunctor (ModuleCat F) n).obj L)
-      ((h n).trans (ite_eq_left rfl)).symm
-    exact ⟨(singleFunctor _ n).mapIso e.toModuleIso ≪≫ (L.isoSingleFunctorHomology n).symm⟩
-  · rintro ⟨e⟩ i
-    let t := (homologyFunctor _ i).mapIso e.symm
-    rw [t.toLinearEquiv.rank_eq]
-    split_ifs with h
-    · subst i
-      exact ((singleFunctorCompHomologyFunctorIso _ n).app M).toLinearEquiv.rank_eq
-    · exact rank_zero_iff.mpr (ModuleCat.isZero_iff_subsingleton.mp
-        (isZero_homologyFunctor_obj_singleFunctor_obj M h))
 
 variable [IsLocalRing R]
 

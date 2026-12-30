@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.RankLocus
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Localization
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.LocalRing
-import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Nakayama
+import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.TExact
 import QPainleve.Algebra.Homology.DerivedCategory.Homology.Bounds
 import Mathlib.RingTheory.Spectrum.Prime.Module
 
@@ -71,7 +71,6 @@ theorem mem_singleDegreeHomologyRankLocus_iff_mem_freeLocus (p : PrimeSpectrum R
   let S := Localization.AtPrime p.asIdeal
   let := HasDerivedCategory.standard (ModuleCat.{u} S)
   let L := (derivedExtendScalars (algebraMap R S)).obj K
-  let P := ModuleCat.of S (Fin r → S)
   have he (i : ℤ) : IsZero ((homologyFunctor _ i).obj L) ↔ p ∉ Module.support R (H i) :=
     (K.homologyLocalizationIso p.asIdeal.primeCompl i).isZero_iff.trans
       (ModuleCat.isZero_iff_subsingleton.trans Module.notMem_support_iff.symm)
@@ -80,22 +79,17 @@ theorem mem_singleDegreeHomologyRankLocus_iff_mem_freeLocus (p : PrimeSpectrum R
   have hr : Module.finrank S (Fin r → S) = r :=
     (Module.finrank_pi S).trans (Fintype.card_fin r)
   rw [mem_singleDegreeHomologyRankLocus_iff_localization K hb hK p n r]
+  rw [Iso.nonempty_iso_symm, nonempty_iso_singleFunctor_iff]
+  refine and_congr (forall_congr' fun i ↦ forall_congr' fun _ ↦ he i) ?_
   constructor
   · rintro ⟨i⟩
-    let u : (Fin r → S) ≃ₗ[S] A :=
-      (((singleFunctorCompHomologyFunctorIso _ n).app P).symm ≪≫
-        (homologyFunctor _ n).mapIso i ≪≫ e).toLinearEquiv
-    refine ⟨fun j hj ↦ (he j).mp ?_, Module.Free.of_equiv u, u.finrank_eq.symm.trans hr⟩
-    exact (isZero_homologyFunctor_obj_singleFunctor_obj P hj).of_iso
-      ((homologyFunctor _ j).mapIso i.symm)
-  · rintro ⟨hz, hf, h⟩
-    have : L.IsLE n := (isLE_iff _ _).mpr fun i hi ↦ (he i).mpr (hz i hi.ne')
-    have : L.IsGE n := (isGE_iff _ _).mpr fun i hi ↦ (he i).mpr (hz i hi.ne)
+    let u : (Fin r → S) ≃ₗ[S] A := (i.symm ≪≫ e).toLinearEquiv
+    exact ⟨Module.Free.of_equiv u, u.finrank_eq.symm.trans hr⟩
+  · rintro ⟨hf, h⟩
     have := hK n
     have : Module.Free S A := hf
-    let u := LinearEquiv.ofFinrankEq (R := S) (Fin r → S) A (hr.trans h.symm)
-    exact ⟨(singleFunctor _ n).mapIso (u.toModuleIso ≪≫ e.symm) ≪≫
-      (L.isoSingleFunctorHomology n).symm⟩
+    let u := LinearEquiv.ofFinrankEq (R := S) A (Fin r → S) (h.trans hr.symm)
+    exact ⟨e ≪≫ u.toModuleIso⟩
 
 omit hb in
 /-- For bounded complexes with finitely presented cohomology the single-degree

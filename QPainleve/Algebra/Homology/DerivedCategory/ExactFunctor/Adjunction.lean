@@ -28,10 +28,17 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
 
 /-- Comparison from applying the ordinary left adjoint to cohomology
 to taking cohomology of the derived left adjoint. -/
-@[expose]
 def homologyComparison :
     homologyFunctor C n ⋙ F ⟶ L ⋙ homologyFunctor D n :=
   (mateEquiv d a).symm (G.mapDerivedCategoryCompHomologyFunctorIso n).hom
+
+/-- The comparison intertwines the ordinary and derived adjunction units. -/
+@[reassoc]
+theorem unit_app_comp_map_homologyComparison_app (X : DerivedCategory C) :
+    (homologyFunctor C n).map (d.unit.app X) ≫
+        (G.mapDerivedCategoryCompHomologyFunctorIso n).hom.app (L.obj X) =
+      a.unit.app ((homologyFunctor C n).obj X) ≫ G.map ((a.homologyComparison d n).app X) :=
+  unit_mateEquiv_symm d a (G.mapDerivedCategoryCompHomologyFunctorIso n).hom X
 
 /-- At the upper bound of a complex the comparison is an isomorphism.
 No projective resolution of the complex is required. -/
@@ -57,7 +64,7 @@ theorem isIso_homologyComparison_app (X : DerivedCategory C) [X.IsLE n] :
   funext f
   have hu : a.homEquiv _ _ ((a.homologyComparison d n).app X) =
       (homologyFunctor C n).map (d.unit.app X) ≫ i.hom.app (L.obj X) :=
-    (a.homEquiv_unit _ _ _).trans (unit_mateEquiv_symm d a i.hom X).symm
+    (a.homEquiv_unit _ _ _).trans (a.unit_app_comp_map_homologyComparison_app d n X).symm
   simp only [Function.comp_apply, Iso.homToEquiv_apply, homEquiv_naturality_right,
     hu, d.homEquiv_unit, Functor.map_comp, Category.assoc, Iso.trans_hom, Functor.mapIso_hom]
   exact congrArg ((homologyFunctor C n).map (d.unit.app X) ≫ ·)
@@ -69,9 +76,7 @@ theorem epi_homologyFunctor_map_unit_app (X : DerivedCategory C) [X.IsLE n]
     [Epi (a.unit.app ((homologyFunctor C n).obj X))] :
     Epi ((homologyFunctor C n).map (d.unit.app X)) := by
   let e := (G.mapDerivedCategoryCompHomologyFunctorIso n).hom.app (L.obj X)
-  have he : (homologyFunctor C n).map (d.unit.app X) ≫ e =
-      a.unit.app ((homologyFunctor C n).obj X) ≫ G.map ((a.homologyComparison d n).app X) :=
-    unit_mateEquiv_symm d a (G.mapDerivedCategoryCompHomologyFunctorIso n).hom X
+  have he := a.unit_app_comp_map_homologyComparison_app d n X
   have := a.isIso_homologyComparison_app d n X
   have : Epi ((homologyFunctor C n).map (d.unit.app X) ≫ e) := by
     rw [he]

@@ -47,6 +47,7 @@ theorem mem_singleVectorBundleLocus_totalDirectImage_iff (s : S) :
 
 /-- Formation of this locus commutes with arbitrary derived pullback on
 the base, even to a non-Noetherian scheme. -/
+@[simp]
 theorem singleVectorBundleLocus_derivedPullback_totalDirectImage
     {T : Scheme.{u}} [HasDerivedCategory.{w'} T.Modules] (g : T ⟶ S) :
     singleVectorBundleLocus (g.derivedPullback.obj (f.totalDirectImage.obj K)) n r =

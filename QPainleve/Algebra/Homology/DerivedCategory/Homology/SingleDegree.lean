@@ -15,6 +15,28 @@ open CategoryTheory CategoryTheory.Limits DerivedCategory
 
 universe v v'
 
+namespace DerivedCategory
+
+variable {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory.{v} C]
+
+private theorem nonempty_iso_singleFunctor_iff_exists (K : DerivedCategory C) (n : ℤ) (M : C) :
+    Nonempty (K ≅ (singleFunctor C n).obj M) ↔
+      ∃ N, Nonempty (N ≅ M) ∧ Nonempty (K ≅ (singleFunctor C n).obj N) :=
+  ⟨fun h ↦ ⟨M, ⟨Iso.refl M⟩, h⟩,
+    fun ⟨_, ⟨d⟩, ⟨e⟩⟩ ↦ ⟨e ≪≫ (singleFunctor C n).mapIso d⟩⟩
+
+/-- Recognition of a single object with a specified coefficient by
+vanishing in the other degrees and identification in its own degree. -/
+theorem nonempty_iso_singleFunctor_iff (K : DerivedCategory C) (n : ℤ) (M : C) :
+    Nonempty (K ≅ (singleFunctor C n).obj M) ↔
+      (∀ i, i ≠ n → IsZero ((homologyFunctor C i).obj K)) ∧
+        Nonempty ((homologyFunctor C n).obj K ≅ M) := by
+  let P : ObjectProperty C := fun N ↦ Nonempty (N ≅ M)
+  have : P.IsClosedUnderIsomorphisms := ⟨fun e ⟨d⟩ ↦ ⟨e.symm ≪≫ d⟩⟩
+  exact (nonempty_iso_singleFunctor_iff_exists K n M).trans (exists_iso_singleFunctor_iff P K n)
+
+end DerivedCategory
+
 namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
@@ -42,8 +64,7 @@ theorem nonempty_iso_singleFunctor_iff_of_homology (N : D) :
       ∃ M, Nonempty (G.obj M ≅ N) ∧ Nonempty (K ≅ (singleFunctor C n).obj M) := by
   let P : ObjectProperty D := fun M ↦ Nonempty (M ≅ N)
   have : P.IsClosedUnderIsomorphisms := ⟨fun e ⟨d⟩ ↦ ⟨e.symm ≪≫ d⟩⟩
-  refine Iff.trans ?_ (exists_iso_singleFunctor_iff_of_homology G n hz e P)
-  exact ⟨fun h ↦ ⟨N, ⟨Iso.refl N⟩, h⟩,
-    fun ⟨M, ⟨d⟩, ⟨a⟩⟩ ↦ ⟨a ≪≫ (singleFunctor D n).mapIso d⟩⟩
+  exact (nonempty_iso_singleFunctor_iff_exists L n N).trans
+    (exists_iso_singleFunctor_iff_of_homology G n hz e P)
 
 end CategoryTheory.Functor

@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Algebra.Homology.ModuleCat.KFlat.BaseChange
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.TExact
+public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Finite
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
-public import TauCeti.CategoryTheory.Triangulated.TStructure.TExact
 public import Mathlib.RingTheory.Nakayama
-public import Mathlib.Algebra.Module.FinitePresentation
 import TauCeti.Algebra.Category.ModuleCat.ExtendScalars.Quotient
 import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Adjunction
 
@@ -29,12 +28,6 @@ universe u w w'
 namespace DerivedCategory
 
 variable {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-
-instance {S : Type u} [CommRing S] [HasDerivedCategory.{w'} (ModuleCat.{u} S)]
-    (f : R →+* S) :
-    (derivedExtendScalars f).RightTExact TStructure.t TStructure.t :=
-  ((derivedExtendScalarsAdj f).rightTExact_iff_leftTExact TStructure.t TStructure.t).mpr
-    inferInstance
 
 variable {I : Ideal R} [HasDerivedCategory.{w'} (ModuleCat.{u} (R ⧸ I))]
     (hI : I ≤ Ring.jacobson R) {K : DerivedCategory (ModuleCat.{u} R)}
@@ -97,27 +90,6 @@ theorem isZero_derivedExtendScalars_mk_iff (hb : TStructure.t.minus K)
       ((isLE_iff _ _).mpr fun j _ ↦ (homologyFunctor _ j).map_isZero h)
   exact K.isZero_of_isLE (i - 1) i (by lia)
 
-omit hI in
-private theorem finite_homology_obj₃_of_isLE (T : Triangle (DerivedCategory (ModuleCat.{u} R)))
-    (ht : T ∈ distTriang _) (i : ℤ) (hi : T.obj₃.IsLE i)
-    (_ : Module.Finite R ((H (i + 1)).obj T.obj₁))
-    (_ : Module.Finite R ((H i).obj T.obj₂))
-    (_ : Module.FinitePresentation R ((H (i + 1)).obj T.obj₂)) :
-    Module.Finite R ((H i).obj T.obj₃) := by
-  have he := (HomologySequence.epi_homologyMap_mor₁_iff T ht (i + 1)).mpr
-    ((T.obj₃.isZero_of_isLE i (i + 1) (by lia)).eq_of_tgt _ _)
-  let δ := (HomologySequence.δ T i (i + 1)).hom
-  have hf : Module.Finite R δ.range := by
-    have e := (ShortComplex.moduleCat_exact_iff_range_eq_ker _).mp
-      (HomologySequence.exact₁ T ht i (i + 1))
-    rw [Module.Finite.iff_fg, show δ.range = _ from e]
-    exact Module.FinitePresentation.fg_ker _
-      ((ModuleCat.epi_iff_surjective ((H (i + 1)).map T.mor₁)).mp he)
-  refine Module.Finite.of_exact (f := ((H i).map T.mor₂).hom) ?_ δ.surjective_rangeRestrict
-  rw [LinearMap.exact_iff, LinearMap.ker_rangeRestrict]
-  exact ((ShortComplex.moduleCat_exact_iff_range_eq_ker _).mp
-    (HomologySequence.exact₃ T ht i (i + 1))).symm
-
 /-- Reduction detects isomorphisms between bounded above complexes when
 the source has finite and the target has finitely presented cohomology.
 At the highest possible nonzero degree of the cone, the map in the next
@@ -140,7 +112,8 @@ theorem isIso_derivedExtendScalars_mk_map_iff {L : DerivedCategory (ModuleCat.{u
     · intro j _ hj
       have := hL j
       have hf : Module.Finite R ((H j).obj L) := inferInstance
-      exact finite_homology_obj₃_of_isLE T ht j hj (hK _) hf (hL _)
+      exact finite_homology_obj₃_of_isZero T ht j (Z.isZero_of_isLE j (j + 1) (by lia))
+        (hK _) hf (hL _)
   exact Z.isZero_of_isLE (i - 1) i (by lia)
 
 end DerivedCategory
