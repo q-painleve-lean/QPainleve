@@ -69,7 +69,6 @@ theorem isPerfect_le_of_pullback_of_exceptionalSheaf :
       · intro j
         exact P.prop_of_iso (T.derivedPullbackExceptionalSheafIso I j 0).symm (he j.castSucc)
     let s : Set ℕ := Set.univ
-    have : Nonempty s := ⟨⟨0, Set.mem_univ _⟩⟩
     let A (i : s) := (TauCeti.tensorPow L i.val).dual
     have hs : ∃ᶠ n in Filter.atTop, n ∈ s := Filter.Frequently.of_forall fun _ ↦ Set.mem_univ _
     refine I.isPerfect_le_of_pullback_of_normalPushforward ?_ A

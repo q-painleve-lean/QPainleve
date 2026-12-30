@@ -12,6 +12,7 @@ import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Preservation
 import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Adjunction
 import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.DirectImage
 import TauCeti.Algebra.Homology.DerivedCategory.Adjunction
+import TauCeti.CategoryTheory.Triangulated.Generators
 
 /-! # Generators from a direct image test with two twists -/
 
@@ -29,7 +30,7 @@ namespace AlgebraicGeometry.Scheme.Hom
 variable {X Y : Scheme.{u}} [HasDerivedCategory.{u} X.Modules]
     [HasDerivedCategory.{v} Y.Modules] (f : X ⟶ Y)
     [CompactSpace Y] [QuasiSeparatedSpace Y] [QuasiCompact f] [QuasiSeparated f]
-    {ι : Type*} [Nonempty ι] [_root_.Small.{u} ι]
+    {ι : Type*} [_root_.Small.{u} ι]
 
 /-- If direct image and direct image after twisting by `L` jointly detect zero on
 quasi-coherent complexes, pullbacks of perfect generators and their twists by `L.dual`
@@ -43,6 +44,13 @@ theorem triangEnvelope_derivedPullback_twist_eq_isPerfect (L : InvertibleSheaf X
       isPerfect X := by
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated f
+  have : Nonempty ι := by
+    rcases isEmpty_or_nonempty ι with he | hn
+    · have hb : ofObj B = ⊥ := bot_unique fun _ ⟨i⟩ ↦ (he.false i).elim
+      have hz := (isPerfect Y).prop_of_isZero (isZero_zero _)
+      rw [← hB, hb, triangEnvelope_bot] at hz
+      exact False.elim hz
+    · exact hn
   let A := f.derivedPullback.obj ∘ B
   let D := (derivedTensorRight L.dual).obj ∘ A
   have hA (i : ι) : isPerfect X (A i) := f.isPerfect_le_inverseImage_derivedPullback _

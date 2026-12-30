@@ -70,67 +70,85 @@ local notation "B[" f ", " L "]" => ObjectProperty.FullSubcategory.obj
 local notation "P[" Z ", " f "]" => ObjectProperty.triangEnvelope (ofObj fun L ↦
   Functor.obj (S[Z]) (B[f, L]))
 
-include hT in
-/-- Each total exceptional sheaf is right orthogonal to the pullback block.
-For earlier exceptional sheaves this follows by adjunction and the unit isomorphism. -/
-theorem rightOrthogonal_pullback_exceptionalSheaf :
-    ∀ [HasDerivedCategory.{u} Y.Modules] (j : Fin n),
-      (P[Y, T.toBase]).rightOrthogonal ((S[Y]).obj (T.exceptionalSheaf j)) := by
-  induction hT with
-  | nil => intro _ j; exact Fin.elim0 j
-  | @snoc n Y T hT p hp hreg hdim ih =>
-    intro _ j
-    let := IsGrothendieckAbelian.hasDerivedCategory Y.Modules
-    have := T.isLocallyNoetherian
+private def ExceptionalOrthogonality (T : BlowupTower X n Y)
+    [HasDerivedCategory.{v} Y.Modules] : Prop :=
+  ∀ j : Fin n,
+    (P[Y, T.toBase]).rightOrthogonal ((S[Y]).obj (T.exceptionalSheaf j)) ∧
+    ∀ i : Fin n, i < j →
+      (singleton ((S[Y]).obj (T.exceptionalSheaf i))).triangEnvelope.rightOrthogonal
+        ((S[Y]).obj (T.exceptionalSheaf j))
+
+private theorem exceptionalOrthogonality_snoc
+    (p : Y) (hp : IsClosed ({p} : Set Y)) [IsRegularLocalRing (Y.presheaf.stalk p)]
+    (hdim : ringKrullDim (Y.presheaf.stalk p) = 2)
+    (ih : ∀ [HasDerivedCategory.{u} Y.Modules], ExceptionalOrthogonality T) :
     let I : Y.IdealSheafData := vanishingIdeal ⟨closure {p}, isClosed_closure⟩
-    let f := I.blowupToBase
-    let A (M : InvertibleSheaf X) := (S[Y]).obj (B[T.toBase, M])
-    let D (M : InvertibleSheaf X) := (S[I.blowup]).obj (B[(T.snoc I).toBase, M])
-    have e (M : InvertibleSheaf X) : Nonempty (f.derivedPullback.obj (A M) ≅ D M) :=
-      Scheme.Hom.nonempty_iso_derivedPullback_singleFunctor_pullback_of_comp
-        (T.toBase_snoc I).symm M 0
-    refine (f.derivedPullbackAdj.rightOrthogonal_triangEnvelope_ofObj_iff A D e _).mpr ?_
+    ∀ [HasDerivedCategory.{v} I.blowup.Modules], ExceptionalOrthogonality (T.snoc I) := by
+  intro I _ j
+  let := IsGrothendieckAbelian.hasDerivedCategory Y.Modules
+  have := T.isLocallyNoetherian
+  let f := I.blowupToBase
+  have hpush (W : ObjectProperty (DerivedCategory Y.Modules))
+      (h : ∀ k : Fin n, j = k.castSucc → W.rightOrthogonal ((S[Y]).obj (T.exceptionalSheaf k))) :
+      W.rightOrthogonal (f.totalDirectImage.obj
+        ((S[I.blowup]).obj ((T.snoc I).exceptionalSheaf j))) := by
     induction j using Fin.lastCases with
     | last =>
       rw [exceptionalSheaf_snoc_last]
       exact fun _ g _ ↦ (isZero_totalDirectImage_normalPushforward_point hp hdim).eq_of_tgt g 0
-    | cast j =>
+    | cast k =>
       obtain ⟨a⟩ := T.nonempty_iso_totalDirectImage_exceptionalSheaf_snoc_castSucc I
         (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim)
-        (isZero_higherDirectImage_blowupToBase_vanishingIdeal_closure_singleton hp hdim) j
-      exact (ofObj A).triangEnvelope.rightOrthogonal.prop_of_iso a (ih j)
-
-include hT in
-/-- There are no maps in any degree from an earlier total exceptional sheaf to a
-later one. Thus the exceptional sheaves are semiorthogonal in reverse blowup order. -/
-theorem rightOrthogonal_exceptionalSheaf_of_lt :
-    ∀ [HasDerivedCategory.{u} Y.Modules] {i j : Fin n}, i < j →
-      (singleton ((S[Y]).obj (T.exceptionalSheaf i))).triangEnvelope.rightOrthogonal
-        ((S[Y]).obj (T.exceptionalSheaf j)) := by
-  induction hT with
-  | nil => intro _ i; exact Fin.elim0 i
-  | @snoc n Y T hT p hp hreg hdim ih =>
-    intro _ i j hij
-    let := IsGrothendieckAbelian.hasDerivedCategory Y.Modules
-    have := T.isLocallyNoetherian
-    let I : Y.IdealSheafData := vanishingIdeal ⟨closure {p}, isClosed_closure⟩
-    let f := I.blowupToBase
+        (isZero_higherDirectImage_blowupToBase_vanishingIdeal_closure_singleton hp hdim) k
+      exact W.rightOrthogonal.prop_of_iso a (h k rfl)
+  constructor
+  · let A (M : InvertibleSheaf X) := (S[Y]).obj (B[T.toBase, M])
+    let D (M : InvertibleSheaf X) := (S[I.blowup]).obj (B[(T.snoc I).toBase, M])
+    have e (M : InvertibleSheaf X) : Nonempty (f.derivedPullback.obj (A M) ≅ D M) :=
+      Scheme.Hom.nonempty_iso_derivedPullback_singleFunctor_pullback_of_comp
+        (T.toBase_snoc I).symm M 0
+    exact (f.derivedPullbackAdj.rightOrthogonal_triangEnvelope_ofObj_iff A D e _).mpr
+      (hpush _ fun k _ ↦ (ih k).1)
+  · intro i hij
     induction i using Fin.lastCases with
     | last => exact False.elim (not_lt_of_ge (Fin.le_last _) hij)
     | cast i =>
       let A (_ : Unit) := (S[Y]).obj (T.exceptionalSheaf i)
       let D (_ : Unit) := (S[I.blowup]).obj ((T.snoc I).exceptionalSheaf i.castSucc)
       refine (f.derivedPullbackAdj.rightOrthogonal_triangEnvelope_ofObj_iff A D
-        (fun _ ↦ ⟨T.derivedPullbackExceptionalSheafIso I i 0⟩) _).mpr ?_
-      induction j using Fin.lastCases with
-      | last =>
-        rw [exceptionalSheaf_snoc_last]
-        exact fun _ g _ ↦ (isZero_totalDirectImage_normalPushforward_point hp hdim).eq_of_tgt g 0
-      | cast j =>
-        obtain ⟨a⟩ := T.nonempty_iso_totalDirectImage_exceptionalSheaf_snoc_castSucc I
-          (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim)
-          (isZero_higherDirectImage_blowupToBase_vanishingIdeal_closure_singleton hp hdim) j
-        exact (ofObj A).triangEnvelope.rightOrthogonal.prop_of_iso a
-          (ih (Fin.castSucc_lt_castSucc_iff.mp hij))
+        (fun _ ↦ ⟨T.derivedPullbackExceptionalSheafIso I i 0⟩) _).mpr (hpush _ ?_)
+      rintro k rfl
+      exact (ih k).2 i (Fin.castSucc_lt_castSucc_iff.mp hij)
+
+include hT in
+private theorem exceptionalOrthogonality :
+    ∀ [HasDerivedCategory.{v} Y.Modules], ExceptionalOrthogonality T := by
+  -- The induction hypothesis is only needed in the small-Hom model of the predecessor.
+  suffices (∀ [HasDerivedCategory.{u} Y.Modules], ExceptionalOrthogonality T) ∧
+      (∀ [HasDerivedCategory.{v} Y.Modules], ExceptionalOrthogonality T) from @this.2
+  induction hT with
+  | nil => exact ⟨fun j ↦ Fin.elim0 j, fun j ↦ Fin.elim0 j⟩
+  | snoc _ p hp _ hdim ih =>
+    exact ⟨exceptionalOrthogonality_snoc p hp hdim ih.1,
+      exceptionalOrthogonality_snoc p hp hdim ih.1⟩
+
+include hT in
+/-- Each total exceptional sheaf is right orthogonal to the pullback block.
+For earlier exceptional sheaves this follows by adjunction and the unit isomorphism. -/
+theorem rightOrthogonal_pullback_exceptionalSheaf :
+    ∀ [HasDerivedCategory.{v} Y.Modules] (j : Fin n),
+      (P[Y, T.toBase]).rightOrthogonal ((S[Y]).obj (T.exceptionalSheaf j)) := by
+  intro _ j
+  exact (hT.exceptionalOrthogonality j).1
+
+include hT in
+/-- There are no maps in any degree from an earlier total exceptional sheaf to a
+later one. Thus the exceptional sheaves are semiorthogonal in reverse blowup order. -/
+theorem rightOrthogonal_exceptionalSheaf_of_lt :
+    ∀ [HasDerivedCategory.{v} Y.Modules] {i j : Fin n}, i < j →
+      (singleton ((S[Y]).obj (T.exceptionalSheaf i))).triangEnvelope.rightOrthogonal
+        ((S[Y]).obj (T.exceptionalSheaf j)) := by
+  intro _ i j hij
+  exact (hT.exceptionalOrthogonality j).2 i hij
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower

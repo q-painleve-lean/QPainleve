@@ -41,7 +41,6 @@ theorem triangEnvelope_eq_isPerfect_of_isZero (B : ι → DerivedCategory X.Modu
     exact fun i ↦ (ofObj B).le_triangEnvelope _ (ofObj_apply B i)
   intro K hK
   let A : (DQCoh X).FullSubcategory := ⟨K, DQCoh.of_isPerfect hK⟩
-  have : ObjectProperty.Small.{u} (ofObj L) := by infer_instance
   have : ObjectProperty.EssentiallySmall.{u} (ofObj L) :=
     ⟨ofObj L, inferInstance, le_isoClosure _⟩
   apply hle A

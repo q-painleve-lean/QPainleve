@@ -24,7 +24,7 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
 variable [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{u} I.blowup.Modules]
-    [CompactSpace X] [QuasiSeparatedSpace X] {ι : Type*} [Nonempty ι] [_root_.Small.{u} ι]
+    [CompactSpace X] [QuasiSeparatedSpace X] {ι : Type*} [_root_.Small.{u} ι]
 
 local notation "π" => (Scheme.IdealSheafData.blowupToBase I)
 local notation "EL" => (Scheme.IdealSheafData.IsEffectiveCartier.toInvertibleSheaf
