@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Pullback.Stalk
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Stalk
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.RankLocus
-import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.FlatBaseChange
+import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Flat
 public import TauCeti.AlgebraicGeometry.Modules.Derived.Restrict
 
-/-! # Derived residue ranks and flat pullback -/
+/-! # Derived residue ranks and arbitrary pullback -/
 
 public section
 
@@ -63,24 +63,17 @@ theorem residueHomologyRank_eq_of_iso {L : DerivedCategory X.Modules}
   simp only [residueHomologyRank_def]
   exact fieldHomologyRank_eq_of_iso _ ((linearStalkFunctor x).mapDerivedCategory.mapIso e) _ _
 
-/-- Flat pullback preserves each derived fibre rank for arbitrary complexes. -/
-@[simp] theorem residueHomologyRank_mapDerivedCategory_pullback
-    (f : Y ⟶ X) [Flat f] (y : Y) (n : ℤ) :
-    residueHomologyRank ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) y n =
-      residueHomologyRank K (f y) n := by
+/-- The ranks of the derived residue fibre commute with arbitrary derived pullback.
+No finiteness of the complex or of its fibre ranks is required. -/
+@[simp] theorem residueHomologyRank_derivedPullback (f : Y ⟶ X) (y : Y) (n : ℤ) :
+    residueHomologyRank (f.derivedPullback.obj K) y n = residueHomologyRank K (f y) n := by
   let R := X.presheaf.stalk (f y)
   let S := Y.presheaf.stalk y
   let := HasDerivedCategory.standard (ModuleCat.{u} R)
   let := HasDerivedCategory.standard (ModuleCat.{u} S)
   let φ := f.stalkMap y
-  have := ModuleCat.preservesFiniteLimits_extendScalars_of_flat (Flat.stalkMap f y)
   let P := (linearStalkFunctor (f y)).mapDerivedCategory.obj K
-  let l := (Functor.mapDerivedCategoryCompIso (Scheme.Modules.pullback f)
-      (linearStalkFunctor y)).app K ≪≫
-    (NatIso.mapDerivedCategory (pullbackCompLinearStalkIso f y)).app K ≪≫
-    ((Functor.mapDerivedCategoryCompIso (linearStalkFunctor (f y))
-      (ModuleCat.extendScalars φ.hom)).app K).symm ≪≫
-    (φ.hom.derivedExtendScalarsIsoMapDerivedCategory.app P).symm
+  let l := (f.derivedPullbackCompLinearStalkIso y).app K
   have hk : RingHom.ker ((IsLocalRing.residue S).comp φ.hom) =
       RingHom.ker (IsLocalRing.residue R) := by
     refine (congrArg (Ideal.comap φ.hom) (IsLocalRing.ker_residue (R := S))).trans ?_
@@ -90,6 +83,14 @@ theorem residueHomologyRank_eq_of_iso {L : DerivedCategory X.Modules}
   exact (fieldHomologyRank_eq_of_iso _ l _ n).trans
     ((fieldHomologyRank_derivedExtendScalars P φ.hom (IsLocalRing.residue S) n).trans
       (P.fieldHomologyRank_eq_of_ker_eq _ _ hk n))
+
+/-- Flat pullback preserves each derived fibre rank for arbitrary complexes. -/
+@[simp] theorem residueHomologyRank_mapDerivedCategory_pullback
+    (f : Y ⟶ X) [Flat f] (y : Y) (n : ℤ) :
+    residueHomologyRank ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) y n =
+      residueHomologyRank K (f y) n := by
+  exact (residueHomologyRank_eq_of_iso (f.derivedPullbackIsoOfFlat.app K).symm y n).trans
+    (residueHomologyRank_derivedPullback f y n)
 
 /-- Restriction computes derived residue ranks at the corresponding points. -/
 @[simp] theorem residueHomologyRank_derivedRestrict
