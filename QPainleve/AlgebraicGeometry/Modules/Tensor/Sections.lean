@@ -57,27 +57,4 @@ def tensorWithSectionEquiv [SheafOfModules.isInvertible X D] :
     (s : Γ(M, ⊤)) :
     tensorWithSectionEquiv k D M s = tensorWithSection D s := by rfl
 
-variable (N : X.Modules) (s : 𝟙_ X.Modules ⟶ N)
-
-/-- Tensoring by the section as a natural transformation. -/
-def twistBySection : 𝟭 X.Modules ⟶ tensorLeft N :=
-  (leftUnitorNatIso X.Modules).inv ≫ (tensoringLeft X.Modules).map s
-
-@[reassoc]
-lemma twistBySection_app (M : X.Modules) :
-    (twistBySection N s).app M = (λ_ M).inv ≫ s ▷ M := by rfl
-
-/-- The section acts on local sections by tensoring on the left with its restriction. -/
-@[simp] lemma twistBySection_app_apply (M : X.Modules) (U : X.Opens) (t : Γ(M, U)) :
-    Hom.app (M := M) (N := N ⊗ M) ((twistBySection N s).app M) U t =
-      tmulRight N t (N.presheaf.map U.leTop.op (N.unitHomEquivTop s)) := by
-  have h : (twistBySection N s).app M =
-      tensorWithSection M (N.unitHomEquivTop s) ≫ (β_ M N).hom := by
-    rw [twistBySection_app, tensorWithSection_def]
-    erw [Equiv.symm_apply_apply]
-    rw [Category.assoc, BraidedCategory.braiding_naturality_right M s, ← Category.assoc,
-      rightUnitor_inv_braiding]
-  erw [h, Hom.comp_app, ConcreteCategory.comp_apply, tensorWithSection_app_apply,
-    braiding_hom_app_tmulRight]
-
 end AlgebraicGeometry.Scheme.Modules

@@ -74,19 +74,20 @@ lemma linearStalkTensorIso_hom_naturality {M N M' N' : X.Modules}
     linearStalkTensorIso_inv_naturality_assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
     Category.comp_id]
 
-variable (N : X.Modules) (s : 𝟙_ X.Modules ⟶ N)
+variable (N : X.Modules) (s : Γ(N, ⊤))
 
 /-- The section acts invertibly on a stalk if it trivializes the target there or the
 coefficient stalk vanishes. -/
-lemma isIso_linearStalkFunctor_map_twistBySection_app (M : X.Modules)
-    (h : IsIso ((linearStalkFunctor x).map s) ∨ IsZero ((linearStalkFunctor x).obj M)) :
-    IsIso ((linearStalkFunctor x).map ((twistBySection N s).app M)) := by
-  rw [twistBySection_app, Functor.map_comp, isIso_comp_left_iff, ← tensorHom_id,
-    ← isIso_comp_left_iff (linearStalkTensorIso x (𝟙_ X.Modules) M).inv,
+lemma isIso_linearStalkFunctor_map_tensorWithSection (M : X.Modules)
+    (h : IsIso ((linearStalkFunctor x).map (N.unitHomEquivTop.symm s)) ∨
+      IsZero ((linearStalkFunctor x).obj M)) :
+    IsIso ((linearStalkFunctor x).map (M.tensorWithSection s)) := by
+  erw [tensorWithSection_def, Functor.map_comp, isIso_comp_left_iff, ← id_tensorHom,
+    ← isIso_comp_left_iff (linearStalkTensorIso x M (𝟙_ X.Modules)).inv,
     linearStalkTensorIso_inv_naturality, isIso_comp_right_iff,
-    (linearStalkFunctor x).map_id, tensorHom_id]
+    (linearStalkFunctor x).map_id, id_tensorHom]
   rcases h with h | h
   · infer_instance
-  · exact ((tensorLeft _).map_isZero h).isIso ((tensorLeft _).map_isZero h) _
+  · exact ((tensorRight _).map_isZero h).isIso ((tensorRight _).map_isZero h) _
 
 end AlgebraicGeometry.Scheme.Modules

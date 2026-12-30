@@ -39,8 +39,7 @@ theorem prop_singleFunctor_twistingSheaf_of_degreeOne_cover
     P ((singleFunctor _ j).obj (twistingSheaf 𝒜 b)) := by
   exact P.prop_singleFunctor_of_frame_cover (twistingSheaf 𝒜 1)
     (fun i ↦ degreeOneSection (𝒜 := 𝒜) ⟨f i, hf i⟩) (twistingSheaf 𝒜)
-    (fun m ↦ twistingSheaf.tensorObjIso f hf hcover 1 m ≪≫
-      eqToIso (congrArg (twistingSheaf 𝒜) (add_comm 1 m)))
+    (fun m ↦ twistingSheaf.tensorObjIso f hf hcover m 1)
     (exists_isIso_linearStalkFunctor_map_degreeOneSection f hf hcover) j a h b
 
 end AlgebraicGeometry.Proj

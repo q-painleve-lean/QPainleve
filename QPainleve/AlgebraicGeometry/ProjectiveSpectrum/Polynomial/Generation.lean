@@ -12,38 +12,31 @@ public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Conse
 
 public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-
-open CategoryTheory.MonoidalCategory DerivedCategory TauCeti.AlgebraicGeometry
+open CategoryTheory DerivedCategory
 
 universe u v w
 
 namespace AlgebraicGeometry.Proj
-
-open Scheme.Modules
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable (R : Type u) (I : Type v) [CommRing R] [Fintype I]
 
 local notation "𝒜" => MvPolynomial.homogeneousSubmodule I R
-local notation "X" => Proj 𝒜
 
 variable [HasDerivedCategory.{w} (Proj (MvPolynomial.homogeneousSubmodule I R)).Modules]
 
-local notation "O" => fun m : ℤ ↦
-  (Functor.obj (singleFunctor (Scheme.Modules X) (0 : ℤ)) (twistingSheaf 𝒜 m))
-
 /-- On projective space, any family of consecutive twists as long as the
-number of homogeneous coordinates generates every twist. -/
+number of homogeneous coordinates generates every twist in the same cohomological degree. -/
 theorem prop_singleFunctor_twistingSheaf_of_consecutive
     (P : ObjectProperty (DerivedCategory (Proj 𝒜).Modules))
     [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
-    (a : ℤ) (h : ∀ m : ℤ, a ≤ m → m < a + Fintype.card I → P ((O) m)) (b : ℤ) :
-    P ((O) b) :=
+    (j a : ℤ) (h : ∀ m : ℤ, a ≤ m → m < a + Fintype.card I →
+      P ((singleFunctor _ j).obj (twistingSheaf 𝒜 m))) (b : ℤ) :
+    P ((singleFunctor _ j).obj (twistingSheaf 𝒜 b)) :=
   prop_singleFunctor_twistingSheaf_of_degreeOne_cover MvPolynomial.X
     (MvPolynomial.X_mem_homogeneousSubmodule (R := R))
     (iSup_basicOpen_eq_top _ MvPolynomial.X (MvPolynomial.irrelevant_eq_span_X I R).le)
-    P 0 a h b
+    P j a h b
 
 end AlgebraicGeometry.Proj

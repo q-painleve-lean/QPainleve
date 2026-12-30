@@ -49,7 +49,7 @@ variable (M : ℤ → X.Modules)
 local notation "O" => fun m : ℤ ↦ (Functor.obj (singleFunctor X.Modules (0 : ℤ)) (M m))
 
 /-- Acyclicity of the difference twist implies graded orthogonality. -/
-theorem subsingleton_hom_shift_of_tensor_add {a b : ℤ}
+theorem subsingleton_hom_shift_of_tensor_sub {a b : ℤ}
     (e : M b ⊗ M (a - b) ≅ M a)
     [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X (M b)]
     (h : ∀ q : ℕ, Subsingleton (Cohomology (M (a - b)) q)) (j : ℤ) :

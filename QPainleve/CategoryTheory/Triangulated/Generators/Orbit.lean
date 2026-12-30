@@ -25,17 +25,17 @@ variable (K : ℤ → C) (e : ∀ m : ℤ, F.obj (K m) ≅ K (m + 1))
 
 variable {α ι : Type*} (σ : C → Set α) (U : ι → Set α)
     (hz : ∀ X, σ X = ∅ → IsZero X)
-    (hs : ∀ i (X : C), ∃ (f : X ⟶ F.obj X), ∀ {Z : C}
-        (g : F.obj X ⟶ Z) (δ : Z ⟶ X⟦(1 : ℤ)⟧),
-        Triangle.mk f g δ ∈ distTriang C → σ Z ⊆ σ X \ U i)
 
-include hz hs
+include hz
 
 include e in
 /-- If n loci cover the supports along a two-sided orbit of F, any n consecutive
 terms generate all terms by shifts and triangles. The support assignment need
 only detect zero and control cones of the chosen maps. -/
 theorem prop_of_consecutive_of_support_subset (s : Finset ι)
+    (hs : ∀ i ∈ s, ∀ X : C, ∃ (f : X ⟶ F.obj X), ∀ {Z : C}
+        (g : F.obj X ⟶ Z) (δ : Z ⟶ X⟦(1 : ℤ)⟧),
+        Triangle.mk f g δ ∈ distTriang C → σ Z ⊆ σ X \ U i)
     (hK : ∀ m, ∀ x ∈ σ (K m), ∃ i ∈ s, x ∈ U i)
     (a : ℤ) (h : ∀ m : ℤ, a ≤ m → m < a + s.card → P (K m)) (b : ℤ) :
     P (K b) := by
@@ -47,7 +47,7 @@ theorem prop_of_consecutive_of_support_subset (s : Finset ι)
     simp [Finset.card_eq_zero.mp hn] at hi
   have step (m : ℤ) (hm : ∀ j : ℤ, m < j → j < m + s.card → P (K j)) :
       P (K m) ↔ P (K (m + s.card)) := by
-    refine (prop_iff_iterate_of_support_subset P F σ U hz hs s (K m) (hK m) ?_).trans
+    refine (prop_iff_iterate_of_support_subset P F σ U hz s hs (K m) (hK m) ?_).trans
       (P.prop_iterate_iff_prop_add F K e m s.card)
     intro i hi hi'
     exact (P.prop_iterate_iff_prop_add F K e m i).mpr (hm _ (by lia) (by lia))

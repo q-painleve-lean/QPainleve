@@ -22,17 +22,18 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
 
 variable {α ι : Type*} (σ : C → Set α) (U : ι → Set α)
     (hz : ∀ X, σ X = ∅ → IsZero X)
-    (hs : ∀ i (X : C), ∃ (f : X ⟶ F.obj X), ∀ {Z : C}
-        (g : F.obj X ⟶ Z) (δ : Z ⟶ X⟦(1 : ℤ)⟧),
-        Triangle.mk f g δ ∈ distTriang C → σ Z ⊆ σ X \ U i)
 
-include hz hs
+include hz
 
 /-- Suppose a family of maps from each object to its image under F cuts the
 support down by the corresponding loci. For an object covered by n such loci,
 the interior n-1 iterates in a triangulated subcategory force membership at
 either endpoint to be equivalent to membership at the other. -/
-theorem prop_iff_iterate_of_support_subset (s : Finset ι) (K : C)
+theorem prop_iff_iterate_of_support_subset (s : Finset ι)
+    (hs : ∀ i ∈ s, ∀ X : C, ∃ (f : X ⟶ F.obj X), ∀ {Z : C}
+        (g : F.obj X ⟶ Z) (δ : Z ⟶ X⟦(1 : ℤ)⟧),
+        Triangle.mk f g δ ∈ distTriang C → σ Z ⊆ σ X \ U i)
+    (K : C)
     (hK : ∀ x ∈ σ K, ∃ i ∈ s, x ∈ U i)
     (h : ∀ j : ℕ, 0 < j → j < s.card → P (F.obj^[j] K)) :
     P K ↔ P (F.obj^[s.card] K) := by
@@ -41,7 +42,7 @@ theorem prop_iff_iterate_of_support_subset (s : Finset ι) (K : C)
   | empty => simp
   | @insert i s hi ih =>
     rw [Finset.card_insert_of_notMem hi] at h ⊢
-    obtain ⟨f, hf⟩ := hs i K
+    obtain ⟨f, hf⟩ := hs i (Finset.mem_insert_self _ _) K
     obtain ⟨Z, g, δ, hT⟩ := distinguished_cocone_triangle f
     have hZ (x : α) (hx : x ∈ σ Z) : ∃ j ∈ s, x ∈ U j := by
       obtain ⟨hxK, hxU⟩ := hf g δ hT hx
@@ -63,7 +64,7 @@ theorem prop_iff_iterate_of_support_subset (s : Finset ι) (K : C)
     have hc : P K ↔ P Z :=
       ⟨fun h₁ ↦ P.ext_of_isTriangulatedClosed₃ _ hT h₁ ha,
         fun h₃ ↦ P.ext_of_isTriangulatedClosed₁ _ hT ha h₃⟩
-    refine hc.trans ((ih Z hZ ?_).trans ?_)
+    refine hc.trans ((ih (fun j hj ↦ hs j (Finset.mem_insert_of_mem hj)) Z hZ ?_).trans ?_)
     · intro j hj hj'
       have h' := h (j + 1) (by lia) (by lia)
       rw [Function.iterate_succ_apply] at h'

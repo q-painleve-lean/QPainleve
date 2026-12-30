@@ -32,12 +32,12 @@ it with the derived direct image of its restriction to the nonvanishing locus. -
 theorem isIso_derivedRestrictAdjunction_unit_app_of_isIso_derivedTensorWithSection
     [HasDerivedCategory.{v'} (U).toScheme.Modules]
     {K : DerivedCategory X.Modules} (hK : DQCoh X K)
-    (hs : IsIso ((derivedTensorWithSection L s).app K)) :
+    (hs : IsIso ((derivedTensorWithSection L.obj s).app K)) :
     IsIso ((U).ι.derivedRestrictAdjunction.unit.app K) := by
   refine ((U).ι.isIso_derivedRestrictAdjunction_unit_app_iff
     (DQCoh.restrict _ hK)).mpr fun n ↦ ?_
   have := DQCoh.mem_iff.mp hK n
-  have := (isIso_derivedTensorWithSection_app_iff L s K).mp hs n
+  have := (isIso_derivedTensorWithSection_app_iff L.obj s K).mp hs n
   exact isIso_restrictAdjunction_unit_app_of_isIso_tensorWithSection _ s
 
 end AlgebraicGeometry.Scheme.Modules

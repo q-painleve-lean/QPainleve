@@ -52,7 +52,7 @@ theorem triangEnvelope_twistingSheaf_le_hasTraceDuality_iff
     (ofObj (O)).triangEnvelope ≤ hasTraceDuality τ ↔ hasTraceDuality τ (P₀) := by
   refine triangEnvelope_le_hasTraceDuality_iff_of_consecutive
     (O) a (Fintype.card I) τ ?_ ?_
-  · exact fun S _ _ ↦ prop_singleFunctor_twistingSheaf_of_consecutive R I S (a + 1)
+  · exact prop_singleFunctor_twistingSheaf_of_consecutive R I (hasTraceDuality τ) 0 (a + 1)
   · intro m hm hm'
     exact ⟨subsingleton_hom_twistingSheaf_shift.{u, v, w} R I hm' (by lia),
       fun j ↦ subsingleton_hom_shift_shift_iff.mpr
