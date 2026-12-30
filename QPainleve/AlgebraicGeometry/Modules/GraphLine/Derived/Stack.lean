@@ -148,6 +148,17 @@ theorem singleGraphLinesEquivalence_hom_app_comp_ι :
       (singleFunctor (Y).Modules n).core.obj M.obj :=
   Functor.congr_obj (f.singleGraphLinesEquivalence_hom_app_comp_ι n i) M
 
+/-- The forward equivalence carries isomorphisms, in particular line automorphisms,
+to their images under the single-degree functor. -/
+@[simp] theorem singleGraphLinesEquivalence_hom_map_hom
+    {M N : f.graphLineGroupoids.Obj i} (φ : M ⟶ N) :
+    (((E).hom.app i).toFunctor.map φ).hom =
+      eqToHom (f.singleGraphLinesEquivalence_hom_obj n i M) ≫
+        (singleFunctor (Y).Modules n).core.map φ.hom ≫
+          eqToHom (f.singleGraphLinesEquivalence_hom_obj n i N).symm :=
+  ObjectProperty.map_hom_of_comp_ι_eq (f.singleGraphLinesEquivalence_hom_app_comp_ι n i) φ
+    (f.singleGraphLinesEquivalence_hom_obj n i M) (f.singleGraphLinesEquivalence_hom_obj n i N)
+
 /-- On every test scheme, the inverse of the stack equivalence is cohomology.
 This comparison is natural in isomorphisms of the derived objects. -/
 def singleGraphLinesInverseIso :
