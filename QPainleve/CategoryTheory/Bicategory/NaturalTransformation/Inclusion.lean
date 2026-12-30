@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
 public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.ObjectProperty
 
 /-! # Inclusions of full subpseudofunctors -/
@@ -19,8 +20,13 @@ universe v u
 namespace CategoryTheory.Pseudofunctor.ObjectProperty
 
 variable {B : Type*} [Bicategory B] {F : B ⥤ᵖ Cat.{v, u}}
-    {P Q : F.ObjectProperty} [P.IsClosedUnderMapObj] [Q.IsClosedUnderMapObj]
-    (h : ∀ i, P.prop i ≤ Q.prop i)
+    {P Q : F.ObjectProperty}
+
+variable [P.IsClosedUnderMapObj] [Q.IsClosedUnderMapObj]
+
+section Inclusion
+
+variable (h : ∀ i, P.prop i ≤ Q.prop i)
 
 /-- The inclusion induced by a fibrewise implication of properties. -/
 def ιOfLE : P.fullsubcategory ⟶ Q.fullsubcategory :=
@@ -65,6 +71,65 @@ theorem ιOfLE_essImage_iff (i : B) [(P.prop i).IsClosedUnderIsomorphisms] (M : 
   erw [CategoryTheory.ObjectProperty.essImage_lift, CategoryTheory.ObjectProperty.essImage_ι,
     CategoryTheory.ObjectProperty.isoClosure_eq_self,
     CategoryTheory.ObjectProperty.prop_inverseImage_iff]
+  rfl
+
+@[simp] theorem ιOfLE_refl (h : ∀ i, P.prop i ≤ P.prop i) :
+    ιOfLE h = 𝟙 P.fullsubcategory := by
+  refine StrongTrans.ext (fun _ ↦ rfl) ?_
+  intro i j a
+  apply heq_of_eq
+  ext M
+  exact (Category.id_comp (𝟙 ((P.map a).obj M))).symm
+
+/-- Composing inclusions amounts to composing their fibrewise implications. -/
+@[simp] theorem ιOfLE_comp {R : F.ObjectProperty} [R.IsClosedUnderMapObj]
+    (k : ∀ i, Q.prop i ≤ R.prop i) :
+    ιOfLE h ≫ ιOfLE k = ιOfLE (fun i ↦ (h i).trans (k i)) := by
+  refine StrongTrans.ext (fun _ ↦ rfl) ?_
+  intro i j a
+  apply heq_of_eq
+  ext M
+  change 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _ =
+    𝟙 ((R.map a).obj (((ιOfLE k).app i).toFunctor.obj (((ιOfLE h).app i).toFunctor.obj M)))
+  simp
+
+end Inclusion
+
+/-- Identifying two pullback-stable conditions does not change the underlying
+objects, arrows, or pullback comparisons of the corresponding families. -/
+def equivalenceOfIff (e : ∀ i M, P.prop i M ↔ Q.prop i M) :
+    Bicategory.Equivalence P.fullsubcategory Q.fullsubcategory := by
+  obtain rfl := ext e
+  exact Bicategory.Equivalence.id _
+
+variable (e : ∀ i M, P.prop i M ↔ Q.prop i M)
+
+@[simp] theorem equivalenceOfIff_hom :
+    (equivalenceOfIff e).hom = ιOfLE (fun i M ↦ (e i M).mp) := by
+  obtain rfl := ext e
+  rw [ιOfLE_refl]
+  rfl
+
+@[simp] theorem equivalenceOfIff_inv :
+    (equivalenceOfIff e).inv = ιOfLE (fun i M ↦ (e i M).mpr) := by
+  obtain rfl := ext e
+  rw [ιOfLE_refl]
+  rfl
+
+/-- The unit is the canonical identification with the composite of the inclusions. -/
+@[simp] theorem equivalenceOfIff_unit :
+    (equivalenceOfIff e).unit = eqToIso (by simp) := by
+  obtain rfl := ext e
+  ext i M
+  rw [eqToIso.hom, StrongTrans.eqToHom_as_app, Cat.eqToHom_app]
+  rfl
+
+/-- The counit is the canonical identification of the reverse composite with the identity. -/
+@[simp] theorem equivalenceOfIff_counit :
+    (equivalenceOfIff e).counit = eqToIso (by simp) := by
+  obtain rfl := ext e
+  ext i M
+  rw [eqToIso.hom, StrongTrans.eqToHom_as_app, Cat.eqToHom_app]
   rfl
 
 end CategoryTheory.Pseudofunctor.ObjectProperty

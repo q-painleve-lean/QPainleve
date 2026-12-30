@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Derived.Generation
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Normal.Derived
-import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single
+import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single.Basic
 
 /-! # Replacing positive twists by the pushed-forward normal line -/
 
