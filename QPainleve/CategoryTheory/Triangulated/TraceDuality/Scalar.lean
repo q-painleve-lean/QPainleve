@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Basic
+import QPainleve.CategoryTheory.Shift.Subsingleton
 
 /-! # Trace duality on orthogonal objects and exceptional sources -/
 
@@ -50,13 +51,6 @@ theorem hasTraceDuality_self_of_bijective (τ : (P ⟶ Q) →ₗ[k] E)
 
 variable {d : ℤ}
 
-/-- Orthogonality to both ends gives duality for a trace in any degree. -/
-theorem hasTraceDuality_of_subsingleton_shift (τ : (P ⟶ Q⟦d⟧) →ₗ[k] E)
-    (h₁ : ∀ n : ℤ, Subsingleton (P ⟶ X⟦n⟧)) (h₂ : ∀ n : ℤ, Subsingleton (X ⟶ Q⟦n⟧)) :
-    hasTraceDuality τ X :=
-  hasTraceDuality_of_subsingleton τ h₁ fun n ↦
-    ((shiftFunctorAdd C d n).app Q).homToEquiv.subsingleton_congr.mp (h₂ (d + n))
-
 /-- For an exceptional source, a bijective trace concentrated in degree `d`
 gives duality on the source. -/
 theorem hasTraceDuality_self_of_bijective_shift (τ : (P ⟶ Q⟦d⟧) →ₗ[k] E)
@@ -65,6 +59,6 @@ theorem hasTraceDuality_self_of_bijective_shift (τ : (P ⟶ Q⟦d⟧) →ₗ[k]
     (h₂ : ∀ n : ℤ, n ≠ d → Subsingleton (P ⟶ Q⟦n⟧)) :
     hasTraceDuality τ P :=
   hasTraceDuality_self_of_bijective τ hτ hP h₁ fun n hn ↦
-    ((shiftFunctorAdd C d n).app Q).homToEquiv.subsingleton_congr.mp (h₂ (d + n) (by lia))
+    subsingleton_hom_shift_shift_iff.mpr (h₂ (d + n) (by lia))
 
 end CategoryTheory.Linear

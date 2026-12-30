@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Orthogonal
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Consecutive
+import QPainleve.CategoryTheory.Shift.Subsingleton
 
 /-! # A one-object test for trace duality on the thick subcategory of twists -/
 
@@ -53,7 +54,7 @@ theorem triangEnvelope_twistingSheaf_le_hasTraceDuality_iff
   · exact fun S _ _ ↦ prop_singleFunctor_twistingSheaf_of_consecutive R I S (a + 1)
   · intro m hm hm'
     exact ⟨subsingleton_hom_twistingSheaf_shift.{u, v, w} R I hm' (by lia),
-      fun j ↦ ((shiftFunctorAdd _ d j).app ((O) a)).homToEquiv.subsingleton_congr.mp
+      fun j ↦ subsingleton_hom_shift_shift_iff.mpr
         (subsingleton_hom_twistingSheaf_shift.{u, v, w} R I hm hm' (d + j))⟩
 
 end AlgebraicGeometry.Proj

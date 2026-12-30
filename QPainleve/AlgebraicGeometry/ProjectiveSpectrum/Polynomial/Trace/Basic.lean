@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.Cech.Top
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Canonical
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Quasicoherent
-import Mathlib.RingTheory.FiniteType
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Linear
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TopDual
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
