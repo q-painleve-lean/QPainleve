@@ -34,26 +34,6 @@ theorem triangEnvelope_ofObj_Ico_eq [IsTriangulated C] (K : ℤ → C) {a b : �
     exact h (ofObj L).triangEnvelope
       (fun m hm hm' ↦ (ofObj L).le_triangEnvelope _ (ofObj_apply L ⟨m, hm, hm'⟩))
 
-/-- Test the left orthogonal of a thick envelope on its original generators. -/
-theorem leftOrthogonal_triangEnvelope_iff (P : ObjectProperty C) (X : C) :
-    P.triangEnvelope.leftOrthogonal X ↔
-      ∀ Y, P Y → ∀ n : ℤ, Subsingleton (X ⟶ Y⟦n⟧) := by
-  rw [leftOrthogonal_triangEnvelope]
-  constructor
-  · intro h Y hY n
-    exact ⟨fun f g ↦ (h f ⟨Y, n, Iso.refl _, hY⟩).trans (h g ⟨Y, n, Iso.refl _, hY⟩).symm⟩
-  · rintro h Z f ⟨Y, n, e, hY⟩
-    rw [← cancel_mono e.hom, zero_comp]
-    exact (h Y hY n).elim _ _
-
-/-- A nonzero object orthogonal to all shifts of the generators cannot belong
-to their thick closure. -/
-theorem not_mem_triangEnvelope_of_subsingleton (P : ObjectProperty C) {X : C}
-    (hx : ¬ IsZero X) (h : ∀ Y, P Y → ∀ n : ℤ, Subsingleton (X ⟶ Y⟦n⟧)) :
-    ¬ P.triangEnvelope X := by
-  intro hX
-  exact hx ((IsZero.iff_id_eq_zero _).mpr ((P.leftOrthogonal_triangEnvelope_iff X).mpr h (𝟙 X) hX))
-
 /-- If n consecutive terms suffice and each term is left orthogonal to its n-1
 immediate predecessors, the bound is sharp on every interval. -/
 theorem triangEnvelope_ofObj_Ico_eq_iff [IsTriangulated C] (K : ℤ → C)
@@ -70,7 +50,7 @@ theorem triangEnvelope_ofObj_Ico_eq_iff [IsTriangulated C] (K : ℤ → C)
     by_contra! hlt
     have hm := (ofObj K).le_triangEnvelope _ (ofObj_apply K b)
     rw [← h] at hm
-    refine not_mem_triangEnvelope_of_subsingleton _ (hne b) ?_ hm
+    refine not_triangEnvelope_of_subsingleton_hom _ (hne b) ?_ hm
     rintro _ ⟨i⟩
     exact horth i.val b i.property.2 (hlt.trans_le (add_le_add_left i.property.1 _))
   · intro h

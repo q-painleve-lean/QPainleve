@@ -25,18 +25,6 @@ variable (R : Type (max u v)) [CommRing R] (I : Type v)
 
 local notation "𝒜" => MvPolynomial.homogeneousSubmodule I R
 
-/-- Polynomial projective space over a nonzero ring is nonempty if there is a coordinate. -/
-theorem nonempty_polynomial [Nontrivial R] [Nonempty I] : Nonempty (Proj 𝒜) := by
-  obtain ⟨i⟩ := ‹Nonempty I›
-  by_contra! h
-  have he : basicOpen 𝒜 (MvPolynomial.X i) = ⊥ := by
-    ext x
-    exact isEmptyElim x
-  obtain ⟨n, hn⟩ := (basicOpen_eq_bot_iff_isNilpotent
-    (MvPolynomial.X_mem_homogeneousSubmodule (R := R) i) one_pos).mp he
-  have := congrArg (MvPolynomial.eval (fun _ : I ↦ (1 : R))) hn
-  simp at this
-
 /-- On projective space of dimension `card I - 1`, every twist strictly between the
 canonical degree and zero has vanishing cohomology in every degree. -/
 theorem subsingleton_cohomology_polynomial_twistingSheaf [Fintype I] {m : ℤ}

@@ -24,7 +24,7 @@ universe u w
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
-    (M : ℤ → X.Modules) [∀ n, TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X (M n)]
+    (M : ℤ → X.Modules)
     (e : ∀ a b, M a ⊗ M b ≅ M (a + b))
     {ι : Type*} [Fintype ι]
 
@@ -33,15 +33,17 @@ local notation "O" => fun m : ℤ ↦ (Functor.obj (singleFunctor X.Modules (0 :
 include e in
 /-- For a multiplicative family it suffices to cover the scheme by frames of
 the degree-one term and test membership over one interval of that length. -/
-theorem prop_singleFunctor_of_tensor_add
+theorem prop_singleFunctor_of_tensor_add [PreservesFiniteLimits (tensorLeft (M 1))]
     (s : ι → (𝟙_ X.Modules ⟶ M 1)) (hs : ∀ x : X, ∃ i, IsIso ((linearStalkFunctor x).map (s i)))
     (P : ObjectProperty (DerivedCategory X.Modules))
     [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
     (a : ℤ) (h : ∀ m : ℤ, a ≤ m → m < a + Fintype.card ι → P ((O) m)) (b : ℤ) :
     P ((O) b) :=
-  prop_singleFunctor_of_consecutive_twists P (⟨M 1, inferInstance⟩ : InvertibleSheaf X) s M
+  prop_singleFunctor_of_consecutive_twists P (M 1) s M
     (fun m ↦ e 1 m ≪≫ eqToIso (congrArg M (add_comm 1 m)))
     (fun _ x _ ↦ hs x) 0 a h b
+
+variable [∀ n, TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X (M n)]
 
 include e in
 /-- Acyclicity of the difference twist implies graded orthogonality. -/

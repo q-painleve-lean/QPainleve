@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinates
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Interval
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Generation
 
 /-! # Consecutive twists on polynomial projective space -/
 
@@ -40,10 +40,9 @@ theorem prop_singleFunctor_twistingSheaf_of_consecutive
     (P : ObjectProperty (DerivedCategory (Proj 𝒜).Modules))
     [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
     (a : ℤ) (h : ∀ m : ℤ, a ≤ m → m < a + Fintype.card I → P ((O) m)) (b : ℤ) :
-    P ((O) b) := by
-  have := isInvertible_polynomialTwistingSheaf R I
-  obtain ⟨s, hs⟩ := exists_generatingSections_polynomialTwistingSheaf_one R I
-  exact prop_singleFunctor_of_tensor_add (twistingSheaf 𝒜)
-    (polynomialTwistingSheafTensorIso R I) s hs P a h b
+    P ((O) b) :=
+  prop_singleFunctor_twistingSheaf_of_degreeOne_cover MvPolynomial.X
+    (MvPolynomial.X_mem_homogeneousSubmodule (R := R)) (iSup_basicOpen_polynomial_eq_top R I)
+    P 0 a h b
 
 end AlgebraicGeometry.Proj

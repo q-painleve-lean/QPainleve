@@ -46,4 +46,19 @@ theorem bijective_compPairing_of_retract (r : Retract X Y)
   change l ((g ≫ r.i) ≫ r.r) = l g
   simp
 
+/-- At an object with only scalar endomorphisms the trace pairing is perfect
+as soon as the trace itself is bijective. -/
+theorem bijective_compPairing_self_of_bijective
+    (hτ : Function.Bijective τ) (hP : ∀ f : P ⟶ P, ∃ r : k, f = r • 𝟙 P) :
+    Function.Bijective (compPairing τ P) := by
+  constructor
+  · intro f g h
+    apply hτ.injective
+    simpa using LinearMap.congr_fun h (𝟙 P)
+  · intro l
+    obtain ⟨f, hf⟩ := hτ.surjective (l (𝟙 P))
+    refine ⟨f, LinearMap.ext fun g ↦ ?_⟩
+    obtain ⟨r, rfl⟩ := hP g
+    simp [hf]
+
 end CategoryTheory.Linear

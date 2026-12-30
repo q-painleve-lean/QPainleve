@@ -17,21 +17,6 @@ variable {C : Type*} [Category* C] [Preadditive C]
     {k : Type*} [CommSemiring k] [Linear k C]
     {E : Type*} [AddCommMonoid E] [Module k E] {P Q X : C}
 
-/-- At an object with only scalar endomorphisms the trace pairing is perfect
-as soon as the trace itself is bijective. -/
-theorem bijective_compPairing_self_of_bijective (τ : (P ⟶ Q) →ₗ[k] E)
-    (hτ : Function.Bijective τ) (hP : ∀ f : P ⟶ P, ∃ r : k, f = r • 𝟙 P) :
-    Function.Bijective (compPairing τ P) := by
-  constructor
-  · intro f g h
-    apply hτ.injective
-    simpa using LinearMap.congr_fun h (𝟙 P)
-  · intro l
-    obtain ⟨f, hf⟩ := hτ.surjective (l (𝟙 P))
-    refine ⟨f, LinearMap.ext fun g ↦ ?_⟩
-    obtain ⟨r, rfl⟩ := hP g
-    simp [hf]
-
 variable [HasShift C ℤ] {d : ℤ}
 
 private theorem bijective_compPairing_shift_of_subsingleton (τ : (P ⟶ Q⟦d⟧) →ₗ[k] E)

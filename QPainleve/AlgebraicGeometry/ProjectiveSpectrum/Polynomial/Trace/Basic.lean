@@ -9,11 +9,9 @@ public import QPainleve.AlgebraicGeometry.Cohomology.Cech.Top
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Canonical
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Quasicoherent
 import Mathlib.RingTheory.FiniteType
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.BasicOpen
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Linear
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TopDual
-import TauCeti.CategoryTheory.Limits.Lattice
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
 
 /-!
 # The coordinate residue on the projective plane
@@ -262,7 +260,7 @@ private theorem affine_planeCover (s : Finset (ULift.{u} (Fin 3))) (hs : s.Nonem
 
 private theorem iSup_planeCover : ⨆ i, planeCover R i = ⊤ := by
   rw [← (ULift.orderIso.toEquiv).symm.iSup_comp]
-  exact iSup_basicOpen_eq_top _ _ (MvPolynomial.irrelevant_eq_span_X (Fin 3) R).le
+  exact iSup_basicOpen_polynomial_eq_top R (Fin 3)
 
 private theorem planeOverlap_eq_product :
     polynomialPlaneOverlap R = ∏ᶜ (planeCover R ∘ planeOrder) := by

@@ -7,6 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Generation
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Acyclic
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Interval
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 
 /-! # Sharpness of the length of the collection of consecutive twists -/
 
@@ -52,7 +54,9 @@ theorem triangEnvelope_consecutive_twistingSheaf_eq_iff [Nonempty I] [Nontrivial
       (ObjectProperty.ofObj (O)).triangEnvelope ↔ a + Fintype.card I ≤ b := by
   have := nonempty_polynomial R I
   have := isInvertible_polynomialTwistingSheaf R I
-  obtain ⟨s, hs⟩ := exists_generatingSections_polynomialTwistingSheaf_one R I
+  let s : I → (𝟙_ (X).Modules ⟶ twistingSheaf 𝒜 1) := polynomialCoordinate R I
+  have hs : ∀ x : X, ∃ i, IsIso ((linearStalkFunctor x).map (s i)) :=
+    exists_isIso_linearStalkFunctor_map_polynomialCoordinate R I
   exact Scheme.Modules.triangEnvelope_singleFunctor_Ico_eq_iff (twistingSheaf 𝒜)
     (polynomialTwistingSheafTensorIso R I) s hs
     (fun _ ↦ subsingleton_cohomology_polynomial_twistingSheaf R I) a b

@@ -50,6 +50,26 @@ theorem ObjectProperty.leftOrthogonal_triangEnvelope (P : ObjectProperty C) :
   · rw [le_leftOrthogonal_iff_le_rightOrthogonal, triangEnvelope_le_iff]
     exact (P.le_shiftClosure (A := ℤ)).trans (le_rightOrthogonal_leftOrthogonal _)
 
+/-- Test the left orthogonal of a thick envelope on its original generators. -/
+theorem ObjectProperty.leftOrthogonal_triangEnvelope_iff (P : ObjectProperty C) (X : C) :
+    P.triangEnvelope.leftOrthogonal X ↔
+      ∀ Y, P Y → ∀ n : ℤ, Subsingleton (X ⟶ Y⟦n⟧) := by
+  rw [leftOrthogonal_triangEnvelope]
+  constructor
+  · intro h Y hY n
+    exact ⟨fun f g ↦ (h f ⟨Y, n, Iso.refl _, hY⟩).trans (h g ⟨Y, n, Iso.refl _, hY⟩).symm⟩
+  · rintro h Z f ⟨Y, n, e, hY⟩
+    rw [← cancel_mono e.hom, zero_comp]
+    exact (h Y hY n).elim _ _
+
+/-- A nonzero object orthogonal to all shifts of the generators cannot belong
+to their thick closure. -/
+theorem ObjectProperty.not_triangEnvelope_of_subsingleton_hom (P : ObjectProperty C) {X : C}
+    (hx : ¬ IsZero X) (h : ∀ Y, P Y → ∀ n : ℤ, Subsingleton (X ⟶ Y⟦n⟧)) :
+    ¬ P.triangEnvelope X := by
+  intro hX
+  exact hx ((IsZero.iff_id_eq_zero _).mpr ((P.leftOrthogonal_triangEnvelope_iff X).mpr h (𝟙 X) hX))
+
 /-- Graded Hom vanishing against a generator gives left orthogonality to its envelope. -/
 theorem ObjectProperty.leftOrthogonal_of_subsingleton {X F : C}
     (hv : ∀ d : ℤ, Subsingleton (X ⟶ F⟦d⟧)) :
