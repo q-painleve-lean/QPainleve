@@ -46,8 +46,8 @@ theorem bijective_compPairing_of_retract (r : Retract X Y)
   change l ((g ≫ r.i) ≫ r.r) = l g
   simp
 
-/-- At an object with only scalar endomorphisms the trace pairing is perfect
-as soon as the trace itself is bijective. -/
+/-- If every endomorphism of `P` is scalar and the trace is bijective, sending
+`f : P ⟶ Q` to `g ↦ τ (g ≫ f)` identifies `P ⟶ Q` with the `E`-valued dual of `P ⟶ P`. -/
 theorem bijective_compPairing_self_of_bijective
     (hτ : Function.Bijective τ) (hP : ∀ f : P ⟶ P, ∃ r : k, f = r • 𝟙 P) :
     Function.Bijective (compPairing τ P) := by
