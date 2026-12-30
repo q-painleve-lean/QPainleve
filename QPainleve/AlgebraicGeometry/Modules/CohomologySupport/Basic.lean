@@ -151,8 +151,8 @@ theorem exists_open_iso_derivedRestrict_of_disjoint
   let := HasDerivedCategory.standard V.toScheme.Modules
   have hz (j : J) : IsZero (V.ι.derivedRestrict.obj (T.obj j).obj₂) := by
     rw [isZero_derivedRestrict_iff_disjoint_cohomologySupport, V.range_ι]
-    exact disjoint_compl_left.mono_right
-      ((Set.subset_iUnion (fun j ↦ cohomologySupport (T.obj j).obj₂) j).trans subset_closure)
+    exact (Set.disjoint_iUnion_right (s := fun j ↦ cohomologySupport (T.obj j).obj₂)).mp
+      (disjoint_compl_left.mono_right subset_closure) j
   exact ⟨V, Set.subset_compl_iff_disjoint_right.mpr hd,
     V.ι.derivedRestrict.shiftMapTriangleMor₃Iso ht hz,
     fun j ↦ V.ι.derivedRestrict.shiftMapTriangleMor₃Iso_hom_app _ _ j⟩

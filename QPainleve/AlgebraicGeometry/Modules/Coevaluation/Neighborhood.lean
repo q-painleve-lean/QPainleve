@@ -33,20 +33,18 @@ theorem exists_open_boundaryTriangles_iff :
       Disjoint D (closure (⋃ j, cohomologySupport (T j).obj₂)) := by
   constructor
   · rintro ⟨V, hd, hv⟩
-    refine (disjoint_compl_right.mono_right
-      (closure_minimal ?_ V.isOpen.isClosed_compl)).mono_left hd
-    apply Set.iUnion_subset
-    intro j
-    obtain ⟨h, _, _, _, he⟩ := (boundaryTriangles_iff _ _ _).mp (hv j)
-    exact Set.subset_compl_iff_disjoint_right.mpr
-      (((subset_derivedIsoLocus_mor₃_iff h _).mp he).symm)
+    have h (j : ι) : Disjoint (V : Set X) (cohomologySupport (T j).obj₂) := by
+      obtain ⟨ht, _, _, _, he⟩ := (boundaryTriangles_iff _ _ _).mp (hv j)
+      exact (subset_derivedIsoLocus_mor₃_iff ht _).mp he
+    exact ((Set.disjoint_iUnion_right.mpr h).closure_right V.isOpen).mono_left hd
   · intro hd
     refine ⟨⟨_, isClosed_closure.isOpen_compl⟩, Set.subset_compl_iff_disjoint_right.mpr hd,
       fun j ↦ ?_⟩
     obtain ⟨h, hB, h₁, h₃, _⟩ := (boundaryTriangles_iff _ _ _).mp (hT j)
     exact (boundaryTriangles_iff _ _ _).mpr ⟨h, hB, h₁, h₃,
-      (subset_derivedIsoLocus_mor₃_iff h _).mpr (disjoint_compl_left.mono_right
-        ((Set.subset_iUnion (fun j ↦ cohomologySupport (T j).obj₂) j).trans subset_closure))⟩
+      (subset_derivedIsoLocus_mor₃_iff h _).mpr
+        ((Set.disjoint_iUnion_right (s := fun j ↦ cohomologySupport (T j).obj₂)).mp
+          (disjoint_compl_left.mono_right subset_closure) j)⟩
 
 include hA hT in
 /-- A common boundary neighborhood for a finite family of triangles. -/
