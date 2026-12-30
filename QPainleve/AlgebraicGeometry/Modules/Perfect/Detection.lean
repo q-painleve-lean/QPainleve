@@ -6,11 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator
-import QPainleve.CategoryTheory.Triangulated.Orthogonal.Functor
+import QPainleve.AlgebraicGeometry.Modules.Perfect.Orthogonal
 import QPainleve.CategoryTheory.Triangulated.Orthogonal.Adjunction
-import TauCeti.CategoryTheory.Triangulated.Compact.Localization
-import TauCeti.AlgebraicGeometry.Modules.Perfect.Compact
-import TauCeti.AlgebraicGeometry.Modules.Perfect.Retract
 import TauCeti.Algebra.Homology.DerivedCategory.Grothendieck
 
 /-! # Generating perfect complexes by detecting vanishing -/
@@ -34,24 +31,9 @@ private theorem triangEnvelope_eq_isPerfect_of_isZero_small (B : ι → DerivedC
     (h : ∀ K, DQCoh X K → (ofObj B).triangEnvelope.rightOrthogonal K → IsZero K) :
     (ofObj B).triangEnvelope = isPerfect X := by
   refine le_antisymm ((triangEnvelope_le_iff _).mpr ((ofObj_le_iff _ _).mpr hB)) ?_
-  let F := (DQCoh X).ι
-  let L : ι → (DQCoh X).FullSubcategory := fun i ↦ ⟨B i, DQCoh.of_isPerfect (hB i)⟩
-  have hle : (ofObj L).triangEnvelope ≤ (ofObj B).triangEnvelope.inverseImage F := by
-    rw [triangEnvelope_le_iff, ofObj_le_iff]
-    exact fun i ↦ (ofObj B).le_triangEnvelope _ (ofObj_apply B i)
   intro K hK
-  let A : (DQCoh X).FullSubcategory := ⟨K, DQCoh.of_isPerfect hK⟩
-  have : ObjectProperty.EssentiallySmall.{u} (ofObj L) :=
-    ⟨ofObj L, inferInstance, le_isoClosure _⟩
-  apply hle A
-  refine (isCompactForCoproducts_iff_triangEnvelope
-    ((ofObj_le_iff L _).mpr (fun i ↦ isCompactForCoproducts_of_isPerfect (hB i))) ?_
-    A).mp (isCompactForCoproducts_of_isPerfect hK)
-  rw [← rightOrthogonal_triangEnvelope]
-  ext Z
-  exact ⟨fun hZ ↦ IsZero.of_full_of_faithful_of_isZero F Z
-    (h _ Z.property (rightOrthogonal_triangEnvelope_obj_of_full F L hZ)),
-    fun hz _ g _ ↦ hz.eq_of_tgt g 0⟩
+  refine triangEnvelope_of_isPerfect_of_leftOrthogonal_DQCoh_inf_rightOrthogonal B hB hK ?_
+  exact fun Z g hZ ↦ (h Z hZ.1 hZ.2).eq_of_tgt g 0
 
 section
 

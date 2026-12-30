@@ -19,12 +19,6 @@ universe u v
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-private theorem isTriangulated_inverseImage_derivedRestrict {X Y : Scheme.{u}}
-    [dx : HasDerivedCategory.{v} X.Modules] [dy : HasDerivedCategory.{u} Y.Modules]
-    (f : X ⟶ Y) [IsOpenImmersion f] (P : ObjectProperty (DerivedCategory X.Modules))
-    [P.IsTriangulated] [P.IsStableUnderRetracts] :
-    (P.inverseImage f.derivedRestrict).IsTriangulated := by infer_instance
-
 /-- To prove that a thick class contains the perfect complexes, one may work
 in the small-Hom derived category, retaining membership of single sheaves. -/
 theorem isPerfect_le_of_changeModel {X : Scheme.{u}} [d : HasDerivedCategory.{v} X.Modules]
@@ -35,10 +29,13 @@ theorem isPerfect_le_of_changeModel {X : Scheme.{u}} [d : HasDerivedCategory.{v}
       (∀ M : X.Modules, P ((@singleFunctor X.Modules _ _ d 0).obj M) →
         W ((singleFunctor _ 0).obj M)) → isPerfect X ≤ W) :
     isPerfect X ≤ P := by
+  have : ∀ n : ℤ, (shiftFunctor (DerivedCategory X.Modules) n).Additive := inferInstance
   let d' := IsGrothendieckAbelian.hasDerivedCategory X.Modules
   let E := @derivedRestrictEquivalence X X d' d (Iso.refl X)
   have hw := @h d' (P.inverseImage E.inverse)
-    (isTriangulated_inverseImage_derivedRestrict (dx := d) (dy := d') (𝟙 X) P) _ (by
+    (by
+      change (P.inverseImage (@Scheme.Hom.derivedRestrict X X d d' (𝟙 X) _)).IsTriangulated
+      infer_instance) _ (by
     intro M hM
     let e := (@Functor.mapDerivedCategorySingleFunctor X.Modules _ _ d' X.Modules _ _ d
       (restrictFunctor (𝟙 X)) _ _ _ 0).app M ≪≫

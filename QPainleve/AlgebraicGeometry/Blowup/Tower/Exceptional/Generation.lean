@@ -11,7 +11,7 @@ import QPainleve.AlgebraicGeometry.Modules.Perfect.Ample
 import QPainleve.AlgebraicGeometry.Modules.Perfect.ChangeModel
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Ample
 import QPainleve.AlgebraicGeometry.IdealSheaf.RegularPair
-import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
+import QPainleve.AlgebraicGeometry.LineBundle.ClosedPoint
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal.Regular
 import TauCeti.Algebra.Homology.DerivedCategory.Grothendieck
 
@@ -73,12 +73,10 @@ private theorem isPerfect_le_of_pullback_of_exceptionalSheaf_small :
     refine I.isPerfect_le_of_pullback_of_normalPushforward ?_ A
       (triangEnvelope_tensorPow_dual_eq_isPerfect hL hs) ?_ ?_ ?_
     · exact (isLocallyRegular_vanishingIdeal_closure_singleton hpc hdim).exists_span_pair
-    · have : IsClosedImmersion (Y.fromSpecResidueField p) :=
-        isClosed_singleton_iff_isClosedImmersion.mp hpc
-      have : Subsingleton (LineBundleClass I.subscheme) := by
+    · have : Subsingleton (LineBundleClass I.subscheme) := by
         unfold I
         rw [← Y.ker_fromSpecResidueField_eq_vanishingIdeal]
-        exact (pullbackEquiv (asIso (Y.fromSpecResidueField p).toImage)).injective.subsingleton
+        exact hpc.subsingleton_lineBundleClass_ker_fromSpecResidueField
       exact fun _ ↦ Subsingleton.elim _ _
     · intro i
       obtain ⟨e⟩ := f.nonempty_iso_derivedPullback_singleFunctor_invertibleSheaf (A i) 0
