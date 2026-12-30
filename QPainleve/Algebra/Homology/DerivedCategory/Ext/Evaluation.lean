@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
-public import QPainleve.CategoryTheory.Triangulated.HomShift
+public import QPainleve.CategoryTheory.Triangulated.HomShift.Basic
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
 
 /-! # Evaluation of a two-extension in the derived category -/

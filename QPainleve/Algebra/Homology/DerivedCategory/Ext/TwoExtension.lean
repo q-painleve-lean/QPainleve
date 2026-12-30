@@ -9,7 +9,7 @@ public import QPainleve.Algebra.Homology.DerivedCategory.Single.Triangle
 public import QPainleve.CategoryTheory.Triangulated.ShiftedComposite
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExtClass
 import TauCeti.CategoryTheory.Triangulated.HomExact
-import QPainleve.CategoryTheory.Triangulated.HomShift
+import QPainleve.CategoryTheory.Triangulated.HomShift.Basic
 
 /-!
 # Lifting a map through a two-extension
