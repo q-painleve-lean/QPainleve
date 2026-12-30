@@ -26,16 +26,9 @@ theorem isIso_map_unit_app_iff_of_comp
     [W.Full] [W.Faithful] [Z.Full] [Z.Faithful]
     (e : L ⋙ V ≅ U ⋙ F) (e' : R ⋙ U ≅ V ⋙ G) (X : C) :
     IsIso (U.map (a.unit.app X)) ↔ IsIso (b.unit.app (U.obj X)) := by
-  have hv : IsIso (V.map (v.unit.app (L.obj X))) := by
-    erw [← isIso_comp_right_iff _ (v.counit.app _), v.left_triangle_components]
-    infer_instance
   have h : IsIso (U.map (R.map (v.unit.app (L.obj X)))) := by
     change IsIso ((R ⋙ U).map (v.unit.app (L.obj X)))
-    erw [← isIso_comp_right_iff _ (e'.hom.app _), e'.hom.naturality, Functor.comp_map]
-    infer_instance
-  have hu : IsIso (U.map (u.unit.app X)) := by
-    erw [← isIso_comp_right_iff _ (u.counit.app _), u.left_triangle_components]
-    infer_instance
+    exact (NatIso.isIso_map_iff e' _).mpr (by rw [Functor.comp_map]; infer_instance)
   let c := (a.comp v).ofNatIsoLeft e
   have hi := c.unit_rightAdjointUniq_hom_app (u.comp b) X
   erw [← isIso_comp_right_iff _ (U.map (R.map (v.unit.app (L.obj X)))),
@@ -45,8 +38,6 @@ theorem isIso_map_unit_app_iff_of_comp
   rw [← isIso_comp_right_iff _
     (U.map ((c.rightAdjointUniq (u.comp b)).hom.app ((U ⋙ F).obj X))), ← U.map_comp, hi,
     comp_unit_app, U.map_comp, isIso_comp_left_iff]
-  rw [← isIso_comp_right_iff _ (u.counit.app _)]
-  change IsIso ((W ⋙ U).map (b.unit.app (U.obj X)) ≫ u.counit.app _) ↔ _
-  rw [u.counit.naturality, isIso_comp_left_iff, Functor.id_map]
+  exact NatIso.isIso_map_iff (asIso u.counit) (b.unit.app (U.obj X))
 
 end CategoryTheory.Adjunction

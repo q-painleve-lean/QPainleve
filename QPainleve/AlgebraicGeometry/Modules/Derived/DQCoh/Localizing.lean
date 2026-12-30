@@ -32,8 +32,7 @@ private theorem eq_top_of_perfect [HasDerivedCategory.{u} X.Modules]
   let A : (DQCoh X).FullSubcategory := ⟨G, DQCoh.of_isPerfect hG⟩
   have ha : ObjectProperty.singleton A ≤ IsCompactForCoproducts :=
     singleton_le_iff.mpr (isCompactForCoproducts_of_isPerfect hG)
-  have : ObjectProperty.EssentiallySmall.{u} (ObjectProperty.singleton A) :=
-    ⟨_, inferInstanceAs (ObjectProperty.Small.{u} (ObjectProperty.singleton A)), le_isoClosure _⟩
+  have := ObjectProperty.instEssentiallySmallOfSmall.{u} (ObjectProperty.singleton A)
   have he : (ObjectProperty.singleton A).localizingClosure = ⊤ := by
     rw [localizingClosure_eq_top_iff ha]
     ext Z
