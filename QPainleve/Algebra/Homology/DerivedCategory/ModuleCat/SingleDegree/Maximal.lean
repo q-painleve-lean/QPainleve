@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Equivalence
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Localization
+import QPainleve.Algebra.Category.ModuleCat.Localization
 
 /-! # Detecting finite projectives in one degree on closed fibres -/
 
@@ -40,12 +41,8 @@ theorem exists_iso_singleFunctor_projective_of_forall_isMaximal (n : ℤ)
     obtain ⟨hz, hf, _⟩ := (K.mem_singleDegreeHomologyRankLocus_iff_mem_freeLocus hb hK
       ⟨I, inferInstance⟩ n r).mp hr
     exact ⟨fun i hi ↦ Module.notMem_support_iff.mp (hz i hi), hf⟩
-  have hz (i : ℤ) (hi : i ≠ n) : IsZero ((homologyFunctor _ i).obj K) := by
-    apply K.isZero_homology_of_localization_maximal i
-    intro I hI
-    let := HasDerivedCategory.standard (ModuleCat.{u} (Localization.AtPrime I))
-    exact (K.homologyLocalizationIso I.primeCompl i).isZero_iff.mpr
-      (ModuleCat.isZero_iff_subsingleton.mpr ((he I).1 i hi))
+  have hz (i : ℤ) (hi : i ≠ n) : IsZero ((homologyFunctor _ i).obj K) :=
+    (ModuleCat.isZero_iff_forall_subsingleton_localizedModule _).mpr fun I _ ↦ (he I).1 i hi
   have := hK n
   refine (exists_iso_singleFunctor_iff (finiteProjectiveModules R) K n).mpr ⟨hz, ?_⟩
   refine finiteProjectiveModules_iff.mpr ⟨inferInstance, ?_⟩
