@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Linear
 public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
+public import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Adjunction
+import TauCeti.CategoryTheory.Adjunction.Linear
 
 /-! # Right derived adjunction on K-projective sources -/
 

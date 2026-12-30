@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Adjunction
 public import TauCeti.CategoryTheory.Linear.FunctorCategory
 public import TauCeti.AlgebraicGeometry.Modules.Linear
-public import TauCeti.CategoryTheory.Adjunction.Linear
+import TauCeti.CategoryTheory.Adjunction.Linear
 
 /-! # Linearity of base sections and their left adjoint -/
 

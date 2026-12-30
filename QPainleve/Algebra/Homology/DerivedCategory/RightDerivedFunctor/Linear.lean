@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Adjunction
-public import TauCeti.CategoryTheory.Adjunction.Linear
-public import TauCeti.Algebra.Homology.DerivedCategory.Linear
+public import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Basic
+import TauCeti.CategoryTheory.Adjunction.Linear
 
 /-! # Linearity of unbounded derived functors -/
 
