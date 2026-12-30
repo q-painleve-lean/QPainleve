@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Derived.Restrict
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.CommSq
-import TauCeti.AlgebraicGeometry.Modules.Derived.KFlat
+public import TauCeti.AlgebraicGeometry.Modules.Derived.KFlat
 
 /-! # Derived pullback on a commutative square of opens -/
 
@@ -90,5 +89,42 @@ lemma derivedPullbackCompDerivedRestrictIso_hom_app_fac (h : CommSq j g f i)
     restrictComparison, NatTrans.comp_app, whiskerLeft_app, whiskerRight_app,
     associator_inv_app, associator_hom_app, NatTrans.id_app, Category.id_comp,
     Category.comp_id, Iso.refl_hom] using he
+
+variable (h : CommSq j g f i) (K : CochainComplex Y.Modules ℤ)
+
+@[reassoc, simp]
+lemma derivedPullbackCompDerivedRestrictIso_hom_app
+    [IsIso (g.derivedPullbackCounit.app
+      (((Scheme.Modules.restrictFunctor i).mapHomologicalComplex (.up ℤ)).obj K))] :
+    (derivedPullbackCompDerivedRestrictIso h).hom.app (Q.obj K) =
+      j.derivedRestrict.map (f.derivedPullbackCounit.app K) ≫
+      (Scheme.Modules.restrictFunctor j).mapDerivedCategoryFactors.hom.app
+        (((pullback f).mapHomologicalComplex (.up ℤ)).obj K) ≫
+      Q.map ((NatIso.mapHomologicalComplex (restrictCompPullbackIso h) (.up ℤ)).inv.app K) ≫
+      inv (g.derivedPullbackCounit.app
+        (((Scheme.Modules.restrictFunctor i).mapHomologicalComplex (.up ℤ)).obj K)) ≫
+      g.derivedPullback.map
+        ((Scheme.Modules.restrictFunctor i).mapDerivedCategoryFactors.inv.app K) := by
+  rw [← derivedPullbackCompDerivedRestrictIso_hom_app_fac h K]
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc, ← Q.map_comp_assoc,
+    Iso.hom_inv_id_app]
+  erw [Q.map_id, Category.id_comp, IsIso.hom_inv_id_assoc, ← Functor.map_comp,
+    Iso.hom_inv_id_app, Functor.map_id, Category.comp_id]
+
+@[reassoc, simp]
+lemma derivedPullbackCompDerivedRestrictIso_inv_app [IsIso (f.derivedPullbackCounit.app K)] :
+    (derivedPullbackCompDerivedRestrictIso h).inv.app (Q.obj K) =
+      g.derivedPullback.map
+        ((Scheme.Modules.restrictFunctor i).mapDerivedCategoryFactors.hom.app K) ≫
+      g.derivedPullbackCounit.app
+        (((Scheme.Modules.restrictFunctor i).mapHomologicalComplex (.up ℤ)).obj K) ≫
+      Q.map ((NatIso.mapHomologicalComplex (restrictCompPullbackIso h) (.up ℤ)).hom.app K) ≫
+      (Scheme.Modules.restrictFunctor j).mapDerivedCategoryFactors.inv.app
+        (((pullback f).mapHomologicalComplex (.up ℤ)).obj K) ≫
+      j.derivedRestrict.map (inv (f.derivedPullbackCounit.app K)) := by
+  rw [← cancel_epi ((derivedPullbackCompDerivedRestrictIso h).hom.app (Q.obj K)),
+    Iso.hom_inv_id_app, derivedPullbackCompDerivedRestrictIso_hom_app_fac_assoc,
+    ← Functor.map_comp, IsIso.hom_inv_id, Functor.map_id]
+  rfl
 
 end CategoryTheory.CommSq

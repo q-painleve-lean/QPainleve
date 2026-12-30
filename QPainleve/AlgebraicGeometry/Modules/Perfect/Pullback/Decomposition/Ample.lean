@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Basic
-import QPainleve.CategoryTheory.Triangulated.ExtensionProduct.Adjunction
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Decomposition.Basic
 import TauCeti.CategoryTheory.Triangulated.Orthogonal.Adjoint
 
 /-! # Decomposition and the partial right adjoint for perfect pullbacks -/
@@ -41,14 +41,10 @@ theorem extensionProduct_pullback_inf_rightOrthogonal_eq
     (hL : (B) ≤ Q) (hR : Q ≤ (DQCoh Y).inverseImage f.totalDirectImage) :
     (B).extensionProduct (Q ⊓ (B).rightOrthogonal) =
       Q ⊓ (isPerfect Y).inverseImage f.totalDirectImage := by
-  have he : Q ⊓ (B).rightOrthogonal = Q ⊓ f.totalDirectImage.kernel := by
-    ext K
-    exact and_congr_right fun hK ↦
-      (f.isZero_totalDirectImage_iff_rightOrthogonal_pullback hH (hR _ hK)).symm
-  rw [he, ← f.map_isPerfect_derivedPullback_eq hH h]
-  rw [← f.map_isPerfect_derivedPullback_eq hH h, map_le_iff] at hL
-  exact f.derivedPullbackAdj.extensionProduct_map_inf_kernel_eq
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h) hL
+  have := hH.compactSpace
+  have : IsNoetherian Y := {}
+  rw [← f.map_isPerfect_derivedPullback_eq hH h] at hL ⊢
+  exact f.extensionProduct_map_isPerfect_derivedPullback_inf_rightOrthogonal_eq h hL hR
 
 include hH h in
 /-- On objects with quasi-coherent direct image, the inclusion of the pullback
@@ -56,20 +52,9 @@ subcategory admits a right adjoint at exactly those objects with perfect direct 
 theorem rightAdjointObjIsDefined_ι_pullback_iff {K : DerivedCategory X.Modules}
     (hK : DQCoh Y (f.totalDirectImage.obj K)) :
     (B).ι.rightAdjointObjIsDefined K ↔ isPerfect Y (f.totalDirectImage.obj K) := by
-  let Q := (DQCoh Y).inverseImage f.totalDirectImage
-  have hL : (B) ≤ Q := fun V hV ↦
-    DQCoh.of_isPerfect ((f.triangEnvelope_pullback_iff hH h V).mp hV).1
-  have he := f.extensionProduct_pullback_inf_rightOrthogonal_eq hH h hL le_rfl
-  rw [rightAdjointObjIsDefined_ι_eq]
-  constructor
-  · rintro ⟨V, Z, a, b, δ, hT, hV, hZ⟩
-    have hQ : Q Z := Q.ext_of_isTriangulatedClosed₃ _ hT (hL _ hV) hK
-    exact (show (Q ⊓ (isPerfect Y).inverseImage f.totalDirectImage) K from by
-      rw [← he]
-      exact ⟨V, Z, a, b, δ, hT, hV, hQ, hZ⟩).2
-  · intro hP
-    have hE : ((B).extensionProduct (Q ⊓ (B).rightOrthogonal)) K := he.symm ▸
-      (show (Q ⊓ (isPerfect Y).inverseImage f.totalDirectImage) K from ⟨hK, hP⟩)
-    exact monotone_extensionProduct_right _ inf_le_right _ hE
+  have := hH.compactSpace
+  have : IsNoetherian Y := {}
+  rw [← f.map_isPerfect_derivedPullback_eq hH h]
+  exact f.rightAdjointObjIsDefined_ι_map_isPerfect_derivedPullback_iff h hK
 
 end AlgebraicGeometry.Scheme.Hom

@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Adjunction.IsoLocus
+public import TauCeti.CategoryTheory.ObjectProperty.Shift
+public import TauCeti.CategoryTheory.Triangulated.CounitResolution
 public import Mathlib.CategoryTheory.Triangulated.Subcategory
 import TauCeti.CategoryTheory.Triangulated.Orthogonal.Adjunction
 
@@ -59,6 +61,13 @@ variable {C D : Type*} [Category* C] [Category* D] [HasZeroMorphisms C]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
     [L.essImage.IsStableUnderShiftBy (-1 : ℤ)]
 
+/-- The cone of the counit is killed by the right adjoint whenever the unit
+is invertible at the direct image. -/
+theorem mem_kernel_counitCone {X : D} (h : IsIso (a.unit.app (R.obj X))) :
+    R.kernel (a.counitCone X) :=
+  a.isZero_obj_obj₃_of_isIso_map (a.exists_distTriang_toCounitCone X).choose_spec
+    (IsIso.of_isIso_fac_left (a.right_triangle_components X))
+
 include a in
 /-- If the left adjoint is fully faithful and its image is stable under inverse shift,
 the counit decomposes every object into an image term and a kernel term. -/
@@ -66,8 +75,7 @@ theorem extensionProduct_essImage_kernel_eq_top [L.Full] [L.Faithful] :
     L.essImage.extensionProduct R.kernel = ⊤ := by
   apply top_unique
   intro Y _
-  obtain ⟨Z, g, δ, hT⟩ := distinguished_cocone_triangle (a.counit.app Y)
-  exact ⟨_, Z, _, g, δ, hT, L.obj_mem_essImage _,
-    a.isZero_obj_obj₃_of_isIso_map hT (IsIso.of_isIso_fac_left (a.right_triangle_components Y))⟩
+  obtain ⟨δ, hT⟩ := a.exists_distTriang_toCounitCone Y
+  exact ⟨_, _, _, _, δ, hT, L.obj_mem_essImage _, a.mem_kernel_counitCone inferInstance⟩
 
 end CategoryTheory.Adjunction

@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Perfect.Ample
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Image
 import QPainleve.CategoryTheory.Triangulated.Generators.Adjunction
 import QPainleve.CategoryTheory.Triangulated.Orthogonal.Adjunction
-import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator
+import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator.Basic
 
 /-! # Perfect pullbacks and the kernel of derived direct image -/
 

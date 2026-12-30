@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Unit
 public import TauCeti.CategoryTheory.Triangulated.IsoLocus
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Restriction.Unit
 import TauCeti.CategoryTheory.Limits.Preserves.NatTrans
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Locality
 import TauCeti.AlgebraicGeometry.Modules.Derived.Locality

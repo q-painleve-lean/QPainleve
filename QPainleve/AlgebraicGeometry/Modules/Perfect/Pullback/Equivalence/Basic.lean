@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Image
 import QPainleve.CategoryTheory.Adjunction.IsoLocus
 
 /-! # Equivalence onto the thick subcategory of perfect pullbacks -/
@@ -14,84 +14,85 @@ public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
 open CategoryTheory.Pretriangulated CategoryTheory.MonoidalCategory DerivedCategory
-open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
-open TauCeti.AlgebraicGeometry.Coherent
+open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
 
-universe u v
+universe u v w
 
 namespace AlgebraicGeometry.Scheme.Hom
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{u} Y.Modules]
-    [IsLocallyNoetherian Y] {H : InvertibleSheaf Y} (hH : (LineBundleClass.mk H).IsAmple)
+    [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
     (h : IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))))
 
-local notation "B" => ObjectProperty.triangEnvelope (ofObj fun L : InvertibleSheaf Y ↦
-  Functor.obj (singleFunctor (Scheme.Modules X) 0)
-    (ObjectProperty.FullSubcategory.obj (Functor.obj (InvertibleSheaf.pullback f) L)))
-
-/-- Derived pullback and total direct image identify perfect complexes on the base
-with the thick envelope of the pulled-back line bundles. -/
-noncomputable def perfectEquivalenceTriangEnvelopePullback :
-    (isPerfect Y).FullSubcategory ≌ (B).FullSubcategory :=
+/-- Derived pullback identifies perfect complexes with their image, with direct
+image as inverse. The optional equality presents the same image by another
+object property without changing the underlying functors. -/
+noncomputable def perfectEquivalenceMapDerivedPullback
+    (P : ObjectProperty (DerivedCategory X.Modules) := (isPerfect Y).map f.derivedPullback)
+    (e : (isPerfect Y).map f.derivedPullback = P := by rfl) :
+    (isPerfect Y).FullSubcategory ≌ P.FullSubcategory :=
   f.derivedPullbackAdj.equivalenceOfIsoLocus _ _
-    ((map_le_iff _ _ _).mp (f.map_isPerfect_derivedPullback_eq hH h).le)
-    (fun K hK ↦ ((f.triangEnvelope_pullback_iff hH h K).mp hK).1)
+    (fun _ hK ↦ e.le _ ((isPerfect Y).prop_map_obj _ hK))
+    (fun K hK ↦ ((f.map_isPerfect_derivedPullback_iff h K).mp (e.ge K hK)).1)
     (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h)
-    (fun K hK ↦ (NatTrans.isoLocus_iff _ _).mpr ((f.triangEnvelope_pullback_iff hH h K).mp hK).2)
+    (fun K hK ↦ (NatTrans.isoLocus_iff _ _).mpr
+      ((f.map_isPerfect_derivedPullback_iff h K).mp (e.ge K hK)).2)
 
-local notation "E" => perfectEquivalenceTriangEnvelopePullback f hH h
+variable (P : ObjectProperty (DerivedCategory X.Modules))
+    (e : (isPerfect Y).map f.derivedPullback = P)
+
+local notation "E" => perfectEquivalenceMapDerivedPullback f h P e
 
 @[simp]
-lemma perfectEquivalenceTriangEnvelopePullback_functor_comp_ι :
-    (E).functor ⋙ (B).ι = ObjectProperty.ι (isPerfect Y) ⋙ f.derivedPullback := by
+lemma perfectEquivalenceMapDerivedPullback_functor_comp_ι :
+    (E).functor ⋙ P.ι = ObjectProperty.ι (isPerfect Y) ⋙ f.derivedPullback := by
   exact Adjunction.equivalenceOfIsoLocus_functor_comp_ι _ _ _ _ _ _ _
 
 @[simp]
-lemma perfectEquivalenceTriangEnvelopePullback_inverse_comp_ι :
-    (E).inverse ⋙ ObjectProperty.ι (isPerfect Y) = (B).ι ⋙ f.totalDirectImage := by
+lemma perfectEquivalenceMapDerivedPullback_inverse_comp_ι :
+    (E).inverse ⋙ ObjectProperty.ι (isPerfect Y) = P.ι ⋙ f.totalDirectImage := by
   exact Adjunction.equivalenceOfIsoLocus_inverse_comp_ι _ _ _ _ _ _ _
 
 @[simp]
-lemma perfectEquivalenceTriangEnvelopePullback_functor_obj_obj
+lemma perfectEquivalenceMapDerivedPullback_functor_obj_obj
     (V : ObjectProperty.FullSubcategory (isPerfect Y)) :
     ((E).functor.obj V).obj = f.derivedPullback.obj V.obj := by
   exact Adjunction.equivalenceOfIsoLocus_functor_obj_obj _ _ _ _ _ _ _ _
 
 @[reassoc]
-lemma perfectEquivalenceTriangEnvelopePullback_functor_map_hom
+lemma perfectEquivalenceMapDerivedPullback_functor_map_hom
     {V V' : ObjectProperty.FullSubcategory (isPerfect Y)} (φ : V ⟶ V') :
     ((E).functor.map φ).hom =
       eqToHom (by simp) ≫ f.derivedPullback.map φ.hom ≫ eqToHom (by simp) := by
   exact Adjunction.equivalenceOfIsoLocus_functor_map_hom _ _ _ _ _ _ _ _
 
 @[simp]
-lemma perfectEquivalenceTriangEnvelopePullback_inverse_obj_obj (K : (B).FullSubcategory) :
+lemma perfectEquivalenceMapDerivedPullback_inverse_obj_obj (K : P.FullSubcategory) :
     ((E).inverse.obj K).obj = f.totalDirectImage.obj K.obj := by
   exact Adjunction.equivalenceOfIsoLocus_inverse_obj_obj _ _ _ _ _ _ _ _
 
 @[reassoc]
-lemma perfectEquivalenceTriangEnvelopePullback_inverse_map_hom
-    {K K' : (B).FullSubcategory} (φ : K ⟶ K') :
+lemma perfectEquivalenceMapDerivedPullback_inverse_map_hom
+    {K K' : P.FullSubcategory} (φ : K ⟶ K') :
     ((E).inverse.map φ).hom =
       eqToHom (by simp) ≫ f.totalDirectImage.map φ.hom ≫ eqToHom (by simp) := by
   exact Adjunction.equivalenceOfIsoLocus_inverse_map_hom _ _ _ _ _ _ _ _
 
 @[reassoc]
-lemma perfectEquivalenceTriangEnvelopePullback_unitIso_hom_app_hom
+lemma perfectEquivalenceMapDerivedPullback_unitIso_hom_app_hom
     (V : ObjectProperty.FullSubcategory (isPerfect Y)) :
     ((E).unitIso.hom.app V).hom =
       f.derivedPullbackAdj.unit.app V.obj ≫ eqToHom (by simp) := by
   exact Adjunction.equivalenceOfIsoLocus_unitIso_hom_app_hom _ _ _ _ _ _ _ _
 
 @[reassoc]
-lemma perfectEquivalenceTriangEnvelopePullback_counitIso_hom_app_hom
-    (K : (B).FullSubcategory) :
+lemma perfectEquivalenceMapDerivedPullback_counitIso_hom_app_hom
+    (K : P.FullSubcategory) :
     ((E).counitIso.hom.app K).hom =
       eqToHom (by simp) ≫ f.derivedPullbackAdj.counit.app K.obj := by
   exact Adjunction.equivalenceOfIsoLocus_counitIso_hom_app_hom _ _ _ _ _ _ _ _
 
 @[reassoc]
-lemma perfectEquivalenceTriangEnvelopePullback_unitIso_inv_app_hom
+lemma perfectEquivalenceMapDerivedPullback_unitIso_inv_app_hom
     (V : (isPerfect Y).FullSubcategory) :
     have := (NatTrans.isoLocus_iff _ _).mp
       (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h _ V.property)
@@ -100,9 +101,9 @@ lemma perfectEquivalenceTriangEnvelopePullback_unitIso_inv_app_hom
   exact Adjunction.equivalenceOfIsoLocus_unitIso_inv_app_hom _ _ _ _ _ _ _ _
 
 @[reassoc]
-lemma perfectEquivalenceTriangEnvelopePullback_counitIso_inv_app_hom
-    (K : (B).FullSubcategory) :
-    have := ((f.triangEnvelope_pullback_iff hH h _).mp K.property).2
+lemma perfectEquivalenceMapDerivedPullback_counitIso_inv_app_hom
+    (K : P.FullSubcategory) :
+    have := ((f.map_isPerfect_derivedPullback_iff h _).mp (e.ge _ K.property)).2
     ((E).counitIso.inv.app K).hom =
       inv (f.derivedPullbackAdj.counit.app K.obj) ≫ eqToHom (by simp) := by
   exact Adjunction.equivalenceOfIsoLocus_counitIso_inv_app_hom _ _ _ _ _ _ _ _
