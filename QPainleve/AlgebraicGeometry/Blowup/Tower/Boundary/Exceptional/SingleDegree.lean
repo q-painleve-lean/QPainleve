@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.SingleDegree
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.IntegralTotal
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Integral.Total
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Rational
 
 /-! # Testing factors for blowups along the boundary -/

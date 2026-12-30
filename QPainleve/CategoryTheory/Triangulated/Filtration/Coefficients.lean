@@ -38,6 +38,27 @@ variable {C : Type*} [Category.{v} C] [HasShift C ℤ] [Preadditive C]
 
 variable (d : ℤ)
 
+/-- The graded test on the last object agrees with the same test on the
+selected factor. This requires no generator for the selected factor. -/
+def dualShiftGradingIsoFactor :
+    (dualShiftGrading R F d).obj M.right ≅ (dualShiftGrading R F d).obj (T.obj i) :=
+  GradedObject.isoMk _ _ fun r ↦
+    eqToIso (dualShiftGrading_obj R F d M.right r) ≪≫
+      (T.homLinearEquiv i (leftOrthogonal_of_subsingleton h₀) h R
+        ((singleton F).triangEnvelope.le_shift (d - r) F
+          ((singleton F).le_triangEnvelope _ (by simp)))).dualMap.toModuleIso ≪≫
+      (eqToIso (dualShiftGrading_obj R F d (T.obj i) r)).symm
+
+@[reassoc (attr := simp)]
+lemma dualShiftGradingIsoFactor_hom_apply (r : ℤ) :
+    (T.dualShiftGradingIsoFactor i h₀ h R d).hom r ≫
+        eqToHom (dualShiftGrading_obj R F d (T.obj i) r) =
+      eqToHom (dualShiftGrading_obj R F d M.right r) ≫
+        (T.homLinearEquiv i (leftOrthogonal_of_subsingleton h₀) h R
+          ((singleton F).triangEnvelope.le_shift (d - r) F
+            ((singleton F).le_triangEnvelope _ (by simp)))).dualMap.toModuleIso.hom := by
+  simp [dualShiftGradingIsoFactor, GradedObject.isoMk]
+
 /-- The graded comparison is dual to extension through the filtration in every
 degree. It is defined over any commutative ring. -/
 def dualShiftGradingIso :
@@ -75,6 +96,21 @@ lemma dualShiftGradingIso_hom_naturality :
 
 variable [HasDerivedCategory.{w} (ModuleCat.{max u v} R)]
 
+/-- The coefficient complex is unchanged when passing to the sole factor
+detected by the test. No projectivity or finiteness of the Hom modules is needed. -/
+def coevaluationCoefficientsIsoFactor :
+    (coevaluationCoefficients R F d).obj M.right ≅
+      (coevaluationCoefficients R F d).obj (T.obj i) :=
+  (eqToIso (coevaluationCoefficients_def R F d)).app M.right ≪≫
+    (ofGradedObject _).mapIso (T.dualShiftGradingIsoFactor i h₀ h R d) ≪≫
+      (eqToIso (coevaluationCoefficients_def R F d)).symm.app (T.obj i)
+
+lemma coevaluationCoefficientsIsoFactor_def :
+    T.coevaluationCoefficientsIsoFactor i h₀ h R d =
+      (eqToIso (coevaluationCoefficients_def R F d)).app M.right ≪≫
+        (ofGradedObject _).mapIso (T.dualShiftGradingIsoFactor i h₀ h R d) ≪≫
+          (eqToIso (coevaluationCoefficients_def R F d)).symm.app (T.obj i) := by rfl
+
 /-- The coefficient of the entire filtration at a dual test object is the
 coefficient of the selected factor at its generator. -/
 def coevaluationCoefficientsIso :
@@ -84,6 +120,14 @@ def coevaluationCoefficientsIso :
     (ofGradedObject _).mapIso (T.dualShiftGradingIso i hE h₀ h R hf d) ≪≫
       (eqToIso (coevaluationCoefficients_def R E d)).symm.app (T.obj i)
 
+/-- The comparison is the realization of the graded isomorphism, including
+over coefficient rings where homology need not determine a morphism. -/
+lemma coevaluationCoefficientsIso_def :
+    T.coevaluationCoefficientsIso i hE h₀ h R hf d =
+      (eqToIso (coevaluationCoefficients_def R F d)).app M.right ≪≫
+        (ofGradedObject _).mapIso (T.dualShiftGradingIso i hE h₀ h R hf d) ≪≫
+          (eqToIso (coevaluationCoefficients_def R E d)).symm.app (T.obj i) := by rfl
+
 include hb hc in
 @[reassoc]
 lemma coevaluationCoefficientsIso_hom_naturality :
@@ -91,7 +135,7 @@ lemma coevaluationCoefficientsIso_hom_naturality :
         (U.coevaluationCoefficientsIso j hE' h₀' h' R hf d).hom =
       (T.coevaluationCoefficientsIso i hE h₀ h R hf d).hom ≫
         (coevaluationCoefficients R E d).map c := by
-  simp only [coevaluationCoefficientsIso, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom,
+  simp only [coevaluationCoefficientsIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom,
     Category.assoc]
   rw [NatTrans.naturality_assoc, ← NatTrans.naturality
     (eqToIso (coevaluationCoefficients_def R E d)).symm.hom c,
@@ -107,7 +151,7 @@ lemma coevaluationCoefficientsIso_hom_homology (r : ℤ) :
         (T.dualHomLinearEquiv i hE h₀ h R hf (d - r)).dualMap.toModuleIso.hom := by
   have hn := congrFun ((ofGradedObjectCompGradedHomologyFunctorIso _).hom.naturality
     (T.dualShiftGradingIso i hE h₀ h R hf d).hom) r
-  simp only [coevaluationCoefficientsIso, coevaluationCoefficientsHomologyIso_hom,
+  simp only [coevaluationCoefficientsIso_def, coevaluationCoefficientsHomologyIso_hom,
     Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.symm_hom, eqToIso.hom,
     eqToIso.inv, eqToHom_app, Functor.map_comp, eqToHom_map, Category.assoc,
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
@@ -122,9 +166,10 @@ lemma coevaluationCoefficientsIso_inv_homology (r : ℤ) :
         (coevaluationCoefficientsHomologyIso R F d M.right r).hom =
       (coevaluationCoefficientsHomologyIso R E d (T.obj i) r).hom ≫
         (T.dualHomLinearEquiv i hE h₀ h R hf (d - r)).dualMap.toModuleIso.inv := by
-  rw [← cancel_epi ((homologyFunctor _ r).map (T.coevaluationCoefficientsIso i hE h₀ h R hf d).hom),
-    ← Functor.map_comp_assoc, Iso.hom_inv_id, Functor.map_id, Category.id_comp,
-    coevaluationCoefficientsIso_hom_homology_assoc, Iso.hom_inv_id, Category.comp_id]
+  exact (CommSq.horiz_inv
+    (f := (homologyFunctor _ r).mapIso (T.coevaluationCoefficientsIso i hE h₀ h R hf d))
+    (i := (T.dualHomLinearEquiv i hE h₀ h R hf (d - r)).dualMap.toModuleIso)
+    ⟨T.coevaluationCoefficientsIso_hom_homology i hE h₀ h R hf d r⟩).w
 
 include hb hc in
 @[reassoc]
@@ -133,9 +178,10 @@ lemma coevaluationCoefficientsIso_inv_naturality :
         (U.coevaluationCoefficientsIso j hE' h₀' h' R hf d).inv =
       (T.coevaluationCoefficientsIso i hE h₀ h R hf d).inv ≫
         (coevaluationCoefficients R F d).map b := by
-  rw [← cancel_epi (T.coevaluationCoefficientsIso i hE h₀ h R hf d).hom,
-    ← T.coevaluationCoefficientsIso_hom_naturality_assoc U i j hE h₀ h hE' h₀' h' R hf hb hc d,
-    Iso.hom_inv_id, Category.comp_id, Iso.hom_inv_id_assoc]
+  exact (CommSq.vert_inv
+    (g := T.coevaluationCoefficientsIso i hE h₀ h R hf d)
+    (h := U.coevaluationCoefficientsIso j hE' h₀' h' R hf d)
+    ⟨T.coevaluationCoefficientsIso_hom_naturality U i j hE h₀ h hE' h₀' h' R hf hb hc d⟩).w
 
 include hb hc hf hE hE' h₀ h₀' h h' in
 /-- The arrow on the selected factors is an isomorphism exactly when the

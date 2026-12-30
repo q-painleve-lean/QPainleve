@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Integral
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Integral.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Rigidity
 
 /-! # Integral flags of the actual total transforms along a boundary -/

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Triangulated.Filtration.Multiplicity
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Coefficients.Biproduct
+import QPainleve.CategoryTheory.Triangulated.Filtration.Coefficients
 
 /-! # The multiplicity of a filtered coefficient -/
 
@@ -21,7 +22,6 @@ namespace CategoryTheory.ComposableArrows.DistinguishedFactors
 
 variable {C : Type*} [Category.{u} C] [Preadditive C] [HasShift C ℤ]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
-    {k : Type u} [Field k] [Linear k C] [HasDerivedCategory.{w} (ModuleCat.{u} k)]
     {n : ℕ} {M : ComposableArrows C n} (T : M.DistinguishedFactors) (i : Fin n)
     {E F : C} (h₀ : ∀ t : ℤ, Subsingleton (M.left ⟶ F⟦t⟧))
     (h : ∀ l, l ≠ i → (singleton F).triangEnvelope.leftOrthogonal (T.obj l))
@@ -29,16 +29,14 @@ variable {C : Type*} [Category.{u} C] [Preadditive C] [HasShift C ℤ]
 include h₀ h in
 /-- A test vanishing on the initial object and on the other factors gives
 the same concentration and rank on the selected factor and the final object. -/
-theorem singleDegreeProperty_coevaluationCoefficients_iff_factor (d j : ℤ) (r : ℕ) :
-    singleDegreeProperty k j r ((coevaluationCoefficients k F d).obj M.right) ↔
-      singleDegreeProperty k j r ((coevaluationCoefficients k F d).obj (T.obj i)) := by
-  let e (t : ℤ) := T.homLinearEquiv i (leftOrthogonal_of_subsingleton h₀) h k
-    ((singleton F).triangEnvelope.le_shift t F ((singleton F).le_triangEnvelope _ (by simp)))
-  rw [singleDegreeProperty_coevaluationCoefficients_iff,
-    singleDegreeProperty_coevaluationCoefficients_iff, Module.Finite.equiv_iff (e (d - j)),
-    (e (d - j)).finrank_eq]
-  exact and_congr_left' (forall_congr' fun t ↦
-    imp_congr_right fun _ ↦ (e t).toEquiv.subsingleton_congr.symm)
+theorem singleDegreeProperty_coevaluationCoefficients_iff_factor
+    {R : Type u} [CommRing R] [Linear R C] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
+    (d j : ℤ) (r : ℕ) :
+    singleDegreeProperty R j r ((coevaluationCoefficients R F d).obj M.right) ↔
+      singleDegreeProperty R j r ((coevaluationCoefficients R F d).obj (T.obj i)) :=
+  (singleDegreeProperty R j r).prop_iff_of_iso (T.coevaluationCoefficientsIsoFactor i h₀ h R d)
+
+variable {k : Type u} [Field k] [Linear k C] [HasDerivedCategory.{w} (ModuleCat.{u} k)]
 
 include h₀ h in
 /-- When the test pairs with the selected exceptional generator in one dimension

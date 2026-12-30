@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.SingleDegree
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.PointCoefficients
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Point.Coefficients
 
 /-! # Normal factors of the coevaluation of a point -/
 

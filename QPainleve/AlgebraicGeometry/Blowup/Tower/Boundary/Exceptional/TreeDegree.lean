@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Generation
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.IntegralTotal
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Integral.Total
 
 /-! # Tree degree on the total transform at a boundary centre -/
 
