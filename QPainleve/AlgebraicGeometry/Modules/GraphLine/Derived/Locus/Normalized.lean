@@ -46,12 +46,7 @@ theorem exists_normalizedDerivedGraph_iff_existsUnique_lift_derivedGraphLineLocu
     (Core.mk ((Limits.pullback.snd g f).derivedPullback.obj K)) ↔ _
   rw [← derivedGraphLineLocus_eq_top_iff,
     H.derivedGraphLineLocus_derivedPullback_of_isProper n h hK,
-    Scheme.Hom.preimage_eq_top_iff_range_subset, ← Scheme.Opens.range_ι]
-  constructor
-  · intro h
-    exact ⟨IsOpenImmersion.lift _ g h, IsOpenImmersion.lift_fac _ g h,
-      IsOpenImmersion.lift_uniq _ g h⟩
-  · rintro ⟨l, hl, -⟩ _ ⟨t, rfl⟩
-    exact ⟨l t, by rw [← Scheme.Hom.comp_apply, hl]⟩
+    Scheme.Hom.preimage_eq_top_iff_range_subset]
+  exact ((f.derivedGraphLineLocus n (Core.mk K)).existsUnique_lift_iff_range_subset g).symm
 
 end AlgebraicGeometry.Scheme.Hom

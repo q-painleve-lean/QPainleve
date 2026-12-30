@@ -27,6 +27,14 @@ variable {X Y T : Scheme.{u}}
   exact ⟨by rintro ⟨l, rfl⟩; exact Set.range_comp_subset_range l i,
     fun h ↦ ⟨IsOpenImmersion.lift _ _ h, IsOpenImmersion.lift_fac _ _ h⟩⟩
 
+/-- A map factors uniquely through an open subscheme exactly when its image lies there. -/
+theorem Scheme.Opens.existsUnique_lift_iff_range_subset (U : Y.Opens) (g : T ⟶ Y) :
+    (∃! l : T ⟶ U.toScheme, l ≫ U.ι = g) ↔ Set.range g ⊆ U := by
+  have h : Function.Injective (fun l : T ⟶ U.toScheme ↦ l ≫ U.ι) :=
+    fun _ _ e ↦ (cancel_mono U.ι).mp e
+  rw [← U.range_ι, ← IsOpenImmersion.mk_factors_iff]
+  exact h.existsUnique_iff_exists
+
 /-- An open cover pulls back to an open cover in any choice of cartesian squares. -/
 theorem Scheme.Hom.isOpenCover_opensRange_of_isPullback {S : Scheme.{u}} (f : X ⟶ S)
     {I : Type*} {T Y : I → Scheme.{u}}
