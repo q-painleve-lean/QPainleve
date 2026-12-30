@@ -70,4 +70,15 @@ theorem exists_isAmple_picardHom (hH : H.IsAmple) (hG : G.IsAmple)
       · exact hTI
       · exact hUJ
 
+/-- The top of a blowup tower over a locally Noetherian base carrying an ample
+line bundle also carries an ample line bundle. -/
+theorem exists_isAmple_top {S Y : Scheme.{u}} {n : ℕ} (T : BlowupTower S n Y)
+    [IsLocallyNoetherian S] {H : InvertibleSheaf S} (hH : (mk H).IsAmple) :
+    ∃ M : InvertibleSheaf Y, (mk M).IsAmple := by
+  have : CompactSpace S := hH.compactSpace
+  have : IsNoetherian S := {}
+  obtain ⟨N, b, -, -, h, -⟩ := exists_isAmple_picardHom hH hH T T
+  obtain ⟨M, hM⟩ := mk_surjective (T.picardHom (Additive.ofMul (mk H ^ N), b)).toMul
+  exact ⟨M, hM.symm ▸ h⟩
+
 end TauCeti.AlgebraicGeometry.BlowupTower

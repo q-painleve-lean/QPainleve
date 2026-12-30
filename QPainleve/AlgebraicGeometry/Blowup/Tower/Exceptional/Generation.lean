@@ -7,12 +7,12 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Sheaf
 public import QPainleve.AlgebraicGeometry.Blowup.Derived.Normal
-import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.LineBundle
 import QPainleve.AlgebraicGeometry.Modules.Perfect.Ample
 import QPainleve.AlgebraicGeometry.Modules.Perfect.ChangeModel
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Ample.Existence
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Ample
 import QPainleve.AlgebraicGeometry.IdealSheaf.RegularPair
 import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
+import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal.Regular
 import TauCeti.Algebra.Homology.DerivedCategory.Grothendieck
 
 /-! # Generation by pullbacks and total exceptional sheaves -/
@@ -72,16 +72,7 @@ private theorem isPerfect_le_of_pullback_of_exceptionalSheaf_small :
     have hs : ∃ᶠ n in Filter.atTop, n ∈ s := Filter.Frequently.of_forall fun _ ↦ Set.mem_univ _
     refine I.isPerfect_le_of_pullback_of_normalPushforward ?_ A
       (triangEnvelope_tensorPow_dual_eq_isPerfect hL hs) ?_ ?_ ?_
-    · intro x hx
-      have heq : x = p := by
-        change x ∈ (I.support : Set Y) at hx
-        simpa only [I, coe_support_vanishingIdeal, TopologicalSpace.Closeds.coe_mk,
-          hpc.closure_eq, Set.mem_singleton_iff] using hx
-      subst x
-      obtain ⟨U, hU, -, a, b, hab, -⟩ :=
-        exists_mem_le_span_pair_vanishingIdeal_closure_singleton hdim
-          (TopologicalSpace.Opens.mem_top p)
-      exact ⟨U, hU, a, b, hab⟩
+    · exact (isLocallyRegular_vanishingIdeal_closure_singleton hpc hdim).exists_span_pair
     · have : IsClosedImmersion (Y.fromSpecResidueField p) :=
         isClosed_singleton_iff_isClosedImmersion.mp hpc
       have : Subsingleton (LineBundleClass I.subscheme) := by

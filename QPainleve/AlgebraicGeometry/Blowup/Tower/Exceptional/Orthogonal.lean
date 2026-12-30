@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Sheaf
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Unit
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Derived.Normal
-import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.LineBundle
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Normal.Derived
 import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 import TauCeti.Algebra.Homology.DerivedCategory.Grothendieck
