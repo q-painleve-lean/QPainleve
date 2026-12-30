@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Unit
+import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Restriction
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Excision
 
 /-! # Detecting derived objects by two direct images
@@ -24,7 +25,7 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Derived
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
 open TauCeti.AlgebraicGeometry.Coherent
 
-universe u v v'
+universe u v v' w
 
 open TauCeti.AlgebraicGeometry
 
@@ -39,17 +40,19 @@ local notation "U" => (L.obj.nonvanishingLocus s)
 local notation "T" => (derivedTensorRight L)
 
 /-- If the complement of the nonvanishing locus is contained in a relatively
-affine open, the direct image detects invertibility of the section action. -/
+affine open where the complex has quasi-coherent cohomology, the direct image
+detects invertibility of the section action. -/
 theorem isIso_totalDirectImage_map_derivedTensorWithSection_iff
     {V : X.Opens} (hUV : U ⊔ V = ⊤) [IsAffineHom (V.ι ≫ f)]
-    {K : DerivedCategory X.Modules} (hK : DQCoh X K) :
+    [HasDerivedCategory.{w} (U).toScheme.Modules] [HasDerivedCategory.{w} V.toScheme.Modules]
+    {K : DerivedCategory X.Modules} (hK : DQCoh V.toScheme (V.ι.derivedRestrict.obj K)) :
     IsIso (f.totalDirectImage.map ((derivedTensorWithSection L s).app K)) ↔
       IsIso ((derivedTensorWithSection L s).app K) := by
-  let := HasDerivedCategory.standard (U).toScheme.Modules
-  let := HasDerivedCategory.standard V.toScheme.Modules
+  let M : InvertibleSheaf V.toScheme := ⟨L.obj.restrict V.ι, inferInstance⟩
+  have e := (derivedTensorRightRestrictIso V.ι (L := L) (M := M) (Iso.refl _)).app K
   exact f.isIso_totalDirectImage_map_iff_of_isIso_restrict hUV _
-    (isIso_derivedRestrict_map_derivedTensorWithSection_app L s K le_rfl)
-    (DQCoh.restrict V.ι hK) (DQCoh.restrict V.ι (hK.derivedTensorRight L))
+    (isIso_derivedRestrict_map_derivedTensorWithSection_app L s K le_rfl) hK
+    ((DQCoh V.toScheme).prop_of_iso e.symm (hK.derivedTensorRight M))
 
 /-- The direct images in twists zero and one jointly detect vanishing.
 Only one section and a relatively affine neighborhood of its zero set are needed. -/
@@ -62,8 +65,9 @@ theorem isZero_iff_isZero_totalDirectImage_and_twist
     f.totalDirectImage.map_isZero ((T).map_isZero h)⟩, ?_⟩
   rintro ⟨h, ht⟩
   let := HasDerivedCategory.standard (U).toScheme.Modules
-  have hs := (f.isIso_totalDirectImage_map_derivedTensorWithSection_iff L s hUV hK).mp
-    (h.isIso ht _)
+  let := HasDerivedCategory.standard V.toScheme.Modules
+  have hs := (f.isIso_totalDirectImage_map_derivedTensorWithSection_iff L s hUV
+    (DQCoh.restrict V.ι hK)).mp (h.isIso ht _)
   exact (f.isZero_totalDirectImage_iff_of_isIso_derivedRestrictAdjunction_unit_app (U).ι
     (isIso_derivedRestrictAdjunction_unit_app_of_isIso_derivedTensorWithSection L s hK hs)
     (DQCoh.restrict _ hK)).mp h

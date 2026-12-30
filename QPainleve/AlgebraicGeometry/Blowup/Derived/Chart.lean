@@ -41,9 +41,12 @@ theorem isZero_derivedRestrict_preimage_blowupToBase_of_span_pair
   let J := I.ideal ⟨U, hU⟩
   let M : InvertibleSheaf (Proj (reesAlgebra.grade J)) :=
     ⟨Proj.twistingSheaf (reesAlgebra.grade J) 1, isInvertible_twistingSheaf_reesAlgebra J 1⟩
+  let := HasDerivedCategory.standard U.toScheme.Modules
+  let := HasDerivedCategory.standard (Proj (reesAlgebra.grade J)).Modules
   refine (π).isZero_derivedRestrict_preimage_of_affine_cover
     (I.isPullback_blowupChart hU) (L := EL) (M := M)
-    ?_ hU ?_ hK h₀ h₁
+    ?_ hU ?_ (DQCoh.restrict (I.blowupChart hU) hK)
+    (U.ι.derivedRestrict.map_isZero h₀) (U.ι.derivedRestrict.map_isZero h₁)
   · rw [IsEffectiveCartier.toInvertibleSheaf_obj]
     exact I.restrictExceptionalIdealIsoTwistingSheaf hU
   · exact J.exists_sections_affine_cover_twistingSheaf_reesAlgebra hab
