@@ -24,7 +24,7 @@ open AlgebraicGeometry TauCeti.AlgebraicGeometry AlgebraicGeometry.Scheme.Module
 
 universe u v
 
-namespace AlgebraicGeometry.Scheme.Modules.HasCohomologyInDegreeZero
+namespace AlgebraicGeometry.Scheme
 
 variable {X : Scheme.{u}} {k : Type u} [CommRing k] [X.Over (Spec (.of k))]
     [HasDerivedCategory.{v} X.Modules] {M : X.Modules} {d : ℕ}
@@ -35,7 +35,8 @@ open CategoryTheory.Pretriangulated TauCeti.AlgebraicGeometry.Scheme.Modules
 
 /-- Precomposition by the Cartier quotient induces a bijection in shift `n`
 when the target has zero cohomology in degrees `n` and `n - 1`. -/
-theorem bijective_precomp_normal {J : X.IdealSheafData} (hJ : J.IsEffectiveCartier)
+theorem IdealSheafData.IsEffectiveCartier.bijective_precomp_normal
+    {J : X.IdealSheafData} (hJ : J.IsEffectiveCartier)
     (n : ℤ) (hz : ∀ q : ℕ, (q : ℤ) = n ∨ (q : ℤ) = n - 1 → Subsingleton (Cohomology M q)) :
     Function.Bijective (fun g : (F).obj (hJ.toInvertibleSheaf.dual.obj ⊗
       J.pushforwardSubscheme) ⟶ ((F).obj M)⟦n⟧ ↦
@@ -66,7 +67,8 @@ theorem bijective_precomp_normal {J : X.IdealSheafData} (hJ : J.IsEffectiveCarti
 
 /-- If `M` is acyclic in all degrees, maps from the normal line on `J` to `M`
 are computed by the cohomology of `M(-J)`. -/
-theorem hasHomInDegreeZero_normal {J : X.IdealSheafData} (hJ : J.IsEffectiveCartier)
+theorem Modules.HasCohomologyInDegreeZero.hasHomInDegreeZero_normal
+    {J : X.IdealSheafData} (hJ : J.IsEffectiveCartier)
     (hz : ∀ q : ℕ, Subsingleton (Cohomology M q))
     (h : HasCohomologyInDegreeZero k (hJ.toInvertibleSheaf.obj ⊗ M) d) :
     HasHomInDegreeZero k
@@ -74,6 +76,6 @@ theorem hasHomInDegreeZero_normal {J : X.IdealSheafData} (hJ : J.IsEffectiveCart
   let B := hJ.toInvertibleSheaf
   exact ((h.hasHomInDegreeZero_dual B).of_iso ((F).mapIso (ρ_ B.dual.obj).symm)
     (Iso.refl _)).of_bijective_precomp _
-      (fun n ↦ bijective_precomp_normal hJ n fun q _ ↦ hz q)
+      (fun n ↦ hJ.bijective_precomp_normal n fun q _ ↦ hz q)
 
-end AlgebraicGeometry.Scheme.Modules.HasCohomologyInDegreeZero
+end AlgebraicGeometry.Scheme
