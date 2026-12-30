@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
 public import TauCeti.CategoryTheory.Bicategory.NaturalTransformation.ObjectProperty
 
 /-! # Inclusions of full subpseudofunctors -/
@@ -20,12 +21,6 @@ namespace CategoryTheory.Pseudofunctor.ObjectProperty
 
 variable {B : Type*} [Bicategory B] {F : B ⥤ᵖ Cat.{v, u}}
     {P Q : F.ObjectProperty}
-
-@[ext] theorem ext (e : ∀ i M, P.prop i M ↔ Q.prop i M) : P = Q := by
-  cases P
-  cases Q
-  congr
-  exact funext fun i ↦ funext fun M ↦ propext (e i M)
 
 variable [P.IsClosedUnderMapObj] [Q.IsClosedUnderMapObj]
 
@@ -121,17 +116,12 @@ variable (e : ∀ i M, P.prop i M ↔ Q.prop i M)
   rw [ιOfLE_refl]
   rfl
 
-private theorem eqToIso_hom_app {G : B ⥤ᵖ Cat.{v, u}} {η θ : G ⟶ F} (h : η = θ) (i : B) :
-    (eqToIso h).hom.as.app i = eqToHom (congrArg (fun τ ↦ StrongTrans.app τ i) h) := by
-  subst h
-  rfl
-
 /-- The unit is the canonical identification with the composite of the inclusions. -/
 @[simp] theorem equivalenceOfIff_unit :
     (equivalenceOfIff e).unit = eqToIso (by simp) := by
   obtain rfl := ext e
   ext i M
-  rw [eqToIso_hom_app, Cat.eqToHom_app]
+  rw [eqToIso.hom, StrongTrans.eqToHom_as_app, Cat.eqToHom_app]
   rfl
 
 /-- The counit is the canonical identification of the reverse composite with the identity. -/
@@ -139,7 +129,7 @@ private theorem eqToIso_hom_app {G : B ⥤ᵖ Cat.{v, u}} {η θ : G ⟶ F} (h :
     (equivalenceOfIff e).counit = eqToIso (by simp) := by
   obtain rfl := ext e
   ext i M
-  rw [eqToIso_hom_app, Cat.eqToHom_app]
+  rw [eqToIso.hom, StrongTrans.eqToHom_as_app, Cat.eqToHom_app]
   rfl
 
 end CategoryTheory.Pseudofunctor.ObjectProperty

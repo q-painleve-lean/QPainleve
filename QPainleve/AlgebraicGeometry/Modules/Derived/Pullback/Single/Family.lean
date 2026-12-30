@@ -55,8 +55,7 @@ def singleFamilyIso (a : i ⟶ j) :
     ((singleFamilyIso P n h a).inv.app M).iso.hom = @inv _ _ _ _ _ (h a M) := by rfl
 
 /-- Place acyclic sheaves in degree `n`, compatibly with all transition maps. -/
--- Expose the components for the object and naturality formulas.
-@[expose] def singleFamily : P.fullsubcategory ⟶ (derivedOverDiagram S).core :=
+def singleFamily : P.fullsubcategory ⟶ (derivedOverDiagram S).core :=
   Pseudofunctor.StrongTrans.ofInverseComponents
     (F := P.fullsubcategory) (G := (derivedOverDiagram S).core)
     (fun i ↦ (P.prop i).ι ⋙ (singleFunctor (S.obj i.as.unop).Modules n).core)
@@ -82,13 +81,19 @@ def singleFamilyIso (a : i ⟶ j) :
 
 @[simp] theorem singleFamily_naturality_inv_app_iso_hom (a : i ⟶ j) (M : P.Obj i) :
     (((singleFamily P n h).naturality a).inv.toNatTrans.app M).iso.hom =
-      ((S.map a.as.unop).derivedPullbackSingleHom n).app M.obj.of :=
-  singleFamilyIso_hom_app_iso_hom P n h a M
+      eqToHom (by rw [Cat.Hom.comp_toFunctor, singleFamily_app_toFunctor]; rfl) ≫
+        ((S.map a.as.unop).derivedPullbackSingleHom n).app M.obj.of ≫
+          eqToHom (by rw [Cat.Hom.comp_toFunctor, singleFamily_app_toFunctor]; rfl) := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  exact singleFamilyIso_hom_app_iso_hom P n h a M
 
 @[simp] theorem singleFamily_naturality_hom_app_iso_hom (a : i ⟶ j) (M : P.Obj i) :
     (((singleFamily P n h).naturality a).hom.toNatTrans.app M).iso.hom =
-      @inv _ _ _ _ _ (h a M) :=
-  singleFamilyIso_inv_app_iso_hom P n h a M
+      eqToHom (by rw [Cat.Hom.comp_toFunctor, singleFamily_app_toFunctor]; rfl) ≫
+        @inv _ _ _ _ _ (h a M) ≫
+          eqToHom (by rw [Cat.Hom.comp_toFunctor, singleFamily_app_toFunctor]; rfl) := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  exact singleFamilyIso_inv_app_iso_hom P n h a M
 
 instance singleFamily_full (i : LocallyDiscrete Jᵒᵖ) :
     ((singleFamily P n h).app i).toFunctor.Full := by
