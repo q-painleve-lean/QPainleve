@@ -8,8 +8,8 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.DirectImage
 public import TauCeti.CategoryTheory.Adjunction.Restrict
+public import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
 import TauCeti.CategoryTheory.Limits.Shapes.ZeroMorphisms
-import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
 
 /-! # The pullback adjunction on quasi-coherent complexes -/
 
@@ -74,12 +74,5 @@ lemma derivedPullbackDQCohAdj_homEquiv_symm_apply_hom
     ((f.derivedPullbackDQCohAdj.homEquiv K M).symm φ).hom =
       (f.derivedPullbackAdj.homEquiv K.obj M.obj).symm φ.hom := by
   simp [derivedPullbackDQCohAdj]
-
-/-- The right orthogonal to pullbacks is the direct image kernel for every
-quasi-compact quasi-separated morphism. -/
-theorem rightOrthogonal_essImage_derivedPullbackDQCoh_eq_kernel :
-    f.derivedPullbackDQCoh.essImage.rightOrthogonal = f.totalDirectImageDQCoh.kernel := by
-  ext K
-  exact f.derivedPullbackDQCohAdj.rightOrthogonal_essImage_iff K
 
 end AlgebraicGeometry.Scheme.Hom
