@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Away
-public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Connecting
+public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.IsoLocus
 public import QPainleve.CategoryTheory.Triangulated.Orthogonal.RestrictedExtension
 public import TauCeti.CategoryTheory.Triangulated.Orthogonal.Adjoint
 
@@ -56,16 +56,25 @@ theorem boundaryTriangles_iff_extensionTriangles_and_perfectAway
       (subset_derivedIsoLocus_mor₃_iff h D).mpr hd⟩
 
 /-- Projection from boundary triangles to perfect complexes away from D. -/
-@[expose] def boundaryTrianglesMiddle :
+def boundaryTrianglesMiddle :
     (boundaryTriangles D A).FullSubcategory ⥤ (perfectAway D).FullSubcategory :=
   restrictedExtensionMiddle (boundaryTriangles_iff_extensionTriangles_and_perfectAway D hA)
 
+@[simp] theorem boundaryTrianglesMiddle_comp_ι :
+    boundaryTrianglesMiddle D hA ⋙ (perfectAway D).ι =
+      (boundaryTriangles D A).ι ⋙ Triangle.π₂ :=
+  restrictedExtensionMiddle_comp_ι _
+
 @[simp] theorem boundaryTrianglesMiddle_obj_obj (U : (boundaryTriangles D A).FullSubcategory) :
-    ((boundaryTrianglesMiddle D hA).obj U).obj = U.obj.obj₂ := by rfl
+    ((boundaryTrianglesMiddle D hA).obj U).obj = U.obj.obj₂ :=
+  restrictedExtensionMiddle_obj_obj _ U
 
 @[simp] theorem boundaryTrianglesMiddle_map_hom
     {U V : (boundaryTriangles D A).FullSubcategory} (f : U ⟶ V) :
-    ((boundaryTrianglesMiddle D hA).map f).hom = f.hom.hom₂ := by rfl
+    ((boundaryTrianglesMiddle D hA).map f).hom =
+      eqToHom (boundaryTrianglesMiddle_obj_obj D hA U) ≫ f.hom.hom₂ ≫
+        eqToHom (boundaryTrianglesMiddle_obj_obj D hA V).symm :=
+  restrictedExtensionMiddle_map_hom _ f
 
 variable [A.IsStableUnderShift ℤ]
 
@@ -89,7 +98,7 @@ variable (ha : perfectAway D ≤ A.ι.leftAdjointObjIsDefined)
 
 /-- The boundary presentation of interior perfect complexes, with all triangle
 morphisms and no choices of representatives of their connecting arrows. -/
-@[expose] def boundaryTrianglesEquivalence :
+def boundaryTrianglesEquivalence :
     (boundaryTriangles D A).FullSubcategory ≌ (perfectAway D).FullSubcategory :=
   have := (isEquivalence_boundaryTrianglesMiddle_iff D hA).mpr ha
   (boundaryTrianglesMiddle D hA).asEquivalence

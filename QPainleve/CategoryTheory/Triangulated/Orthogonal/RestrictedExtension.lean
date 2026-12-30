@@ -22,14 +22,21 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
 
 /-- The middle vertex, restricted by a condition on an extension triangle
 which is equivalent to a condition on its middle term. -/
-@[expose] def restrictedExtensionMiddle : W.FullSubcategory ⥤ S.FullSubcategory :=
+def restrictedExtensionMiddle : W.FullSubcategory ⥤ S.FullSubcategory :=
   S.lift (W.ι ⋙ Triangle.π₂) fun T ↦ ((hw _).mp T.property).2
+
+@[simp] theorem restrictedExtensionMiddle_comp_ι :
+    restrictedExtensionMiddle hw ⋙ S.ι = W.ι ⋙ Triangle.π₂ := by rfl
 
 @[simp] theorem restrictedExtensionMiddle_obj_obj (T : W.FullSubcategory) :
     ((restrictedExtensionMiddle hw).obj T).obj = T.obj.obj₂ := by rfl
 
 @[simp] theorem restrictedExtensionMiddle_map_hom {T U : W.FullSubcategory} (f : T ⟶ U) :
-    ((restrictedExtensionMiddle hw).map f).hom = f.hom.hom₂ := by rfl
+    ((restrictedExtensionMiddle hw).map f).hom =
+      eqToHom (restrictedExtensionMiddle_obj_obj hw T) ≫ f.hom.hom₂ ≫
+        eqToHom (restrictedExtensionMiddle_obj_obj hw U).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
 
 variable [P.IsStableUnderShiftBy (1 : ℤ)] (ho : Q ≤ P.rightOrthogonal)
 

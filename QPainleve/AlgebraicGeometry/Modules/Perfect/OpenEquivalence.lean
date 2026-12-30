@@ -37,7 +37,7 @@ def perfectWithClosedSupport : ObjectProperty (DerivedCategory U.toScheme.Module
 variable [HasDerivedCategory.{w} X.Modules]
 
 /-- Extend across the missing boundary by zero. -/
-@[expose] def perfectExtendByZero :
+def perfectExtendByZero :
     (perfectWithClosedSupport U).FullSubcategory ⥤
       (perfectAway (U : Set X)ᶜ).FullSubcategory :=
   (perfectAway (U : Set X)ᶜ).lift ((perfectWithClosedSupport U).ι ⋙ derivedExtendByZero U)
@@ -46,7 +46,7 @@ variable [HasDerivedCategory.{w} X.Modules]
       disjoint_compl_left.mono_right (cohomologySupport_derivedExtendByZero_subset U K.obj)⟩
 
 /-- Restrict to the interior. -/
-@[expose] def perfectRestrict :
+def perfectRestrict :
     (perfectAway (U : Set X)ᶜ).FullSubcategory ⥤
       (perfectWithClosedSupport U).FullSubcategory :=
   (perfectWithClosedSupport U).lift ((perfectAway (U : Set X)ᶜ).ι ⋙ U.ι.derivedRestrict)
@@ -58,19 +58,35 @@ variable [HasDerivedCategory.{w} X.Modules]
         Set.inter_eq_self_of_subset_left (Set.disjoint_compl_left_iff_subset.mp hd)]
       exact isClosed_cohomologySupport hk
 
+@[simp] theorem perfectExtendByZero_comp_ι :
+    perfectExtendByZero U ⋙ (perfectAway (U : Set X)ᶜ).ι =
+      (perfectWithClosedSupport U).ι ⋙ derivedExtendByZero U := by rfl
+
+@[simp] theorem perfectRestrict_comp_ι :
+    perfectRestrict U ⋙ (perfectWithClosedSupport U).ι =
+      (perfectAway (U : Set X)ᶜ).ι ⋙ U.ι.derivedRestrict := by rfl
+
 @[simp] theorem perfectExtendByZero_obj_obj (K : (perfectWithClosedSupport U).FullSubcategory) :
     ((perfectExtendByZero U).obj K).obj = (derivedExtendByZero U).obj K.obj := by rfl
 
 @[simp] theorem perfectExtendByZero_map_hom
     {K L : (perfectWithClosedSupport U).FullSubcategory} (f : K ⟶ L) :
-    ((perfectExtendByZero U).map f).hom = (derivedExtendByZero U).map f.hom := by rfl
+    ((perfectExtendByZero U).map f).hom =
+      eqToHom (perfectExtendByZero_obj_obj U K) ≫ (derivedExtendByZero U).map f.hom ≫
+        eqToHom (perfectExtendByZero_obj_obj U L).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
 
 @[simp] theorem perfectRestrict_obj_obj (K : (perfectAway (U : Set X)ᶜ).FullSubcategory) :
     ((perfectRestrict U).obj K).obj = U.ι.derivedRestrict.obj K.obj := by rfl
 
 @[simp] theorem perfectRestrict_map_hom
     {K L : (perfectAway (U : Set X)ᶜ).FullSubcategory} (f : K ⟶ L) :
-    ((perfectRestrict U).map f).hom = U.ι.derivedRestrict.map f.hom := by rfl
+    ((perfectRestrict U).map f).hom =
+      eqToHom (perfectRestrict_obj_obj U K) ≫ U.ι.derivedRestrict.map f.hom ≫
+        eqToHom (perfectRestrict_obj_obj U L).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
 
 /-- Adjunction induced by extension by zero and restriction on the two full subcategories. -/
 def perfectExtendByZeroAdjunction : perfectExtendByZero U ⊣ perfectRestrict U :=
@@ -81,7 +97,8 @@ def perfectExtendByZeroAdjunction : perfectExtendByZero U ⊣ perfectRestrict U 
 @[simp] theorem perfectExtendByZeroAdjunction_unit_app_hom
     (K : (perfectWithClosedSupport U).FullSubcategory) :
     ((perfectExtendByZeroAdjunction U).unit.app K).hom =
-      (derivedExtendByZeroAdjunction U).unit.app K.obj := by
+      (derivedExtendByZeroAdjunction U).unit.app K.obj ≫ eqToHom (by simp) := by
+  erw [eqToHom_refl, Category.comp_id]
   change (perfectWithClosedSupport U).ι.map ((perfectExtendByZeroAdjunction U).unit.app K) = _
   erw [perfectExtendByZeroAdjunction, Adjunction.map_restrictFullyFaithful_unit_app]
   simp only [Functor.id_obj, ι_obj, Functor.comp_obj, Iso.refl_hom, NatTrans.id_app]
@@ -90,7 +107,8 @@ def perfectExtendByZeroAdjunction : perfectExtendByZero U ⊣ perfectRestrict U 
 @[simp] theorem perfectExtendByZeroAdjunction_counit_app_hom
     (K : (perfectAway (U : Set X)ᶜ).FullSubcategory) :
     ((perfectExtendByZeroAdjunction U).counit.app K).hom =
-      (derivedExtendByZeroAdjunction U).counit.app K.obj := by
+      eqToHom (by simp) ≫ (derivedExtendByZeroAdjunction U).counit.app K.obj := by
+  erw [eqToHom_refl, Category.id_comp]
   change (perfectAway (U : Set X)ᶜ).ι.map ((perfectExtendByZeroAdjunction U).counit.app K) = _
   erw [perfectExtendByZeroAdjunction, Adjunction.map_restrictFullyFaithful_counit_app]
   simp only [Functor.comp_obj, ι_obj, Functor.id_obj, Iso.refl_inv, NatTrans.id_app]
@@ -99,16 +117,17 @@ def perfectExtendByZeroAdjunction : perfectExtendByZero U ⊣ perfectRestrict U 
 instance (K : (perfectWithClosedSupport U).FullSubcategory) :
     IsIso ((perfectExtendByZeroAdjunction U).unit.app K) := by
   rw [← isIso_hom_iff, perfectExtendByZeroAdjunction_unit_app_hom]
-  exact inferInstanceAs (IsIso ((derivedExtendByZeroAdjunction U).unit.app K.obj))
+  infer_instance
 
 instance (K : (perfectAway (U : Set X)ᶜ).FullSubcategory) :
     IsIso ((perfectExtendByZeroAdjunction U).counit.app K) := by
   rw [← isIso_hom_iff, perfectExtendByZeroAdjunction_counit_app_hom]
+  rw [isIso_comp_left_iff]
   apply (isIso_derivedExtendByZeroAdjunction_counit_app_iff U K.obj).mpr
   exact Set.disjoint_compl_left_iff_subset.mp ((perfectAway_iff _ _).mp K.property).2
 
 /-- Perfect complexes with closed support in X can be computed on the open. -/
-@[expose] def perfectExtendByZeroEquivalence :
+def perfectExtendByZeroEquivalence :
     (perfectWithClosedSupport U).FullSubcategory ≌ (perfectAway (U : Set X)ᶜ).FullSubcategory :=
   (perfectExtendByZeroAdjunction U).toEquivalence
 
@@ -117,5 +136,33 @@ instance (K : (perfectAway (U : Set X)ᶜ).FullSubcategory) :
 
 @[simp] theorem perfectExtendByZeroEquivalence_inverse :
     (perfectExtendByZeroEquivalence U).inverse = perfectRestrict U := by rfl
+
+@[simp] theorem perfectExtendByZeroEquivalence_unitIso_hom_app
+    (K : (perfectWithClosedSupport U).FullSubcategory) :
+    (perfectExtendByZeroEquivalence U).unitIso.hom.app K =
+      (perfectExtendByZeroAdjunction U).unit.app K ≫ eqToHom (by simp) := by
+  erw [eqToHom_refl, Category.comp_id]
+  rfl
+
+@[simp] theorem perfectExtendByZeroEquivalence_counitIso_hom_app
+    (K : (perfectAway (U : Set X)ᶜ).FullSubcategory) :
+    (perfectExtendByZeroEquivalence U).counitIso.hom.app K =
+      eqToHom (by simp) ≫ (perfectExtendByZeroAdjunction U).counit.app K := by
+  erw [eqToHom_refl, Category.id_comp]
+  rfl
+
+@[simp] theorem perfectExtendByZeroEquivalence_unitIso_inv_app
+    (K : (perfectWithClosedSupport U).FullSubcategory) :
+    (perfectExtendByZeroEquivalence U).unitIso.inv.app K =
+      eqToHom (by simp) ≫ inv ((perfectExtendByZeroAdjunction U).unit.app K) := by
+  erw [eqToHom_refl, Category.id_comp]
+  rfl
+
+@[simp] theorem perfectExtendByZeroEquivalence_counitIso_inv_app
+    (K : (perfectAway (U : Set X)ᶜ).FullSubcategory) :
+    (perfectExtendByZeroEquivalence U).counitIso.inv.app K =
+      inv ((perfectExtendByZeroAdjunction U).counit.app K) ≫ eqToHom (by simp) := by
+  erw [eqToHom_refl, Category.comp_id]
+  rfl
 
 end AlgebraicGeometry.Scheme.Modules

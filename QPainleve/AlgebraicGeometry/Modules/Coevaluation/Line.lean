@@ -28,7 +28,7 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
 open CategoryTheory.ObjectProperty CategoryTheory.MonoidalCategory
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 
-variable {k : Type u} [Field k] [X.Over (Spec (.of k))] (L : InvertibleSheaf X)
+variable (L : InvertibleSheaf X)
     (D : Set X)
 
 local notation "E" => (Functor.obj (singleFunctor X.Modules (0 : ℤ)) L.obj)
@@ -40,6 +40,29 @@ theorem triangEnvelope_singleFunctor_invertible_le_isPerfect :
   (triangEnvelope_le_iff _).mpr (singleton_le_iff.mpr
     (isPerfect_singleFunctor_obj (X.isInvertible_le_isFiniteLocallyFree _ L.property) 0))
 
+section
+
+variable {k : Type u} [CommRing k] [X.Over (Spec (.of k))]
+
+/-- Interior finiteness and projectivity suffice for the boundary presentation by the line
+bundle. No adjoint on all perfect complexes is assumed. -/
+theorem perfectAway_le_leftAdjointObjIsDefined_of_finite_projective_hom_shift
+    (h₀ : Function.Surjective (baseRingToGlobalSections k X))
+    (hH : ∀ i : ℕ, Subsingleton (Cohomology (𝟙_ X.Modules) (i + 1)))
+    (hs : ∀ K, perfectAway D K → Set.Finite {n : ℤ | Nontrivial (K ⟶ E⟦n⟧)})
+    (hf : ∀ K, perfectAway D K → ∀ n : ℤ, Module.Finite k (K ⟶ E⟦n⟧))
+    (hp : ∀ K, perfectAway D K → ∀ n : ℤ, Module.Projective k (K ⟶ E⟦n⟧)) :
+    perfectAway D ≤ (A).ι.leftAdjointObjIsDefined := by
+  intro K hK
+  exact leftAdjointObjIsDefined_of_finite_projective_hom_shift
+    (subsingleton_hom_singleFunctor_shift L hH)
+    (surjective_algebraMap_end_singleFunctor L h₀) (hs K hK) (hf K hK)
+    (hp K hK)
+
+end
+
+variable {k : Type u} [Field k] [X.Over (Spec (.of k))]
+
 /-- Interior finiteness suffices for the boundary presentation by the line
 bundle. No adjoint on all perfect complexes is assumed. -/
 theorem perfectAway_le_leftAdjointObjIsDefined_of_finite_hom_shift
@@ -47,11 +70,8 @@ theorem perfectAway_le_leftAdjointObjIsDefined_of_finite_hom_shift
     (hH : ∀ i : ℕ, Subsingleton (Cohomology (𝟙_ X.Modules) (i + 1)))
     (hs : ∀ K, perfectAway D K → Set.Finite {n : ℤ | Nontrivial (K ⟶ E⟦n⟧)})
     (hf : ∀ K, perfectAway D K → ∀ n : ℤ, Module.Finite k (K ⟶ E⟦n⟧)) :
-    perfectAway D ≤ (A).ι.leftAdjointObjIsDefined := by
-  intro K hK
-  exact leftAdjointObjIsDefined_of_finite_projective_hom_shift
-    (subsingleton_hom_singleFunctor_shift L hH)
-    (surjective_algebraMap_end_singleFunctor L h₀) (hs K hK) (hf K hK)
-    (fun _ ↦ inferInstance)
+    perfectAway D ≤ (A).ι.leftAdjointObjIsDefined :=
+  perfectAway_le_leftAdjointObjIsDefined_of_finite_projective_hom_shift L D h₀ hH hs hf
+    (fun _ _ _ ↦ inferInstance)
 
 end AlgebraicGeometry.Scheme.Modules

@@ -78,12 +78,19 @@ theorem isoLocus_derivedExtendScalars (f : R →+* S) :
   rw [isoLocus_eq_vanishingLocus ht, ← Z.vanishingLocus_derivedExtendScalars f]
   exact isoLocus_eq_vanishingLocus ((derivedExtendScalars f).map_distinguished _ ht)
 
+/-- A perfect cone suffices to detect invertibility after arbitrary derived base change. -/
+theorem range_subset_isoLocus_iff_of_isPerfect_cone {φ : K ⟶ L}
+    {Z : DerivedCategory (ModuleCat.{u} R)} {g : L ⟶ Z} {h : Z ⟶ K⟦(1 : ℤ)⟧}
+    (ht : Triangle.mk φ g h ∈ distTriang _) (hZ : IsPerfect R Z) (f : R →+* S) :
+    Set.range (PrimeSpectrum.comap f) ⊆ isoLocus φ ↔ IsIso ((derivedExtendScalars f).map φ) := by
+  rw [isoLocus_eq_vanishingLocus ht, Z.range_subset_vanishingLocus_iff hZ]
+  exact Triangle.isZero₃_iff_isIso₁ _ ((derivedExtendScalars f).map_distinguished _ ht)
+
 /-- Universal property of the isomorphism open. -/
 theorem range_subset_isoLocus_iff (hK : IsPerfect R K) (hL : IsPerfect R L) (f : R →+* S) :
     Set.range (PrimeSpectrum.comap f) ⊆ isoLocus φ ↔ IsIso ((derivedExtendScalars f).map φ) := by
   obtain ⟨Z, hZ, g, h, ht⟩ := ObjectProperty.distinguished_cocone_triangle
     (IsPerfect R) φ hK hL
-  rw [isoLocus_eq_vanishingLocus ht, Z.range_subset_vanishingLocus_iff hZ]
-  exact Triangle.isZero₃_iff_isIso₁ _ ((derivedExtendScalars f).map_distinguished _ ht)
+  exact range_subset_isoLocus_iff_of_isPerfect_cone ht hZ f
 
 end DerivedCategory

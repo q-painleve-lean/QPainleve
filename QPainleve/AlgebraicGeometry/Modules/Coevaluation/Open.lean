@@ -31,18 +31,20 @@ variable {A : ObjectProperty (DerivedCategory X.Modules)} [A.IsStableUnderShift 
 
 /-- Identify a boundary triangle with its interior complex. The inverse first
 extends by zero and then takes the orthogonal decomposition. -/
-@[expose] def boundaryTrianglesOpenEquivalence :
+def boundaryTrianglesOpenEquivalence :
     (boundaryTriangles (U : Set X)ᶜ A).FullSubcategory ≌
       (perfectWithClosedSupport U).FullSubcategory :=
   (boundaryTrianglesEquivalence _ hA ha).trans (perfectExtendByZeroEquivalence U).symm
 
 @[simp] theorem boundaryTrianglesOpenEquivalence_functor :
     (boundaryTrianglesOpenEquivalence U hA ha).functor =
-      boundaryTrianglesMiddle (U : Set X)ᶜ hA ⋙ perfectRestrict U := by rfl
+      boundaryTrianglesMiddle (U : Set X)ᶜ hA ⋙ perfectRestrict U := by
+  simp [boundaryTrianglesOpenEquivalence]
 
 @[simp] theorem boundaryTrianglesOpenEquivalence_inverse :
     (boundaryTrianglesOpenEquivalence U hA ha).inverse =
-      perfectExtendByZero U ⋙ (boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).inverse := by rfl
+      perfectExtendByZero U ⋙ (boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).inverse := by
+  simp [boundaryTrianglesOpenEquivalence]
 
 /-- The middle vertices of the inverse recover the extensions by zero,
 naturally over the whole category of interior complexes. -/
@@ -50,20 +52,34 @@ def boundaryTrianglesOpenEquivalenceInverseMiddleIso :
     (boundaryTrianglesOpenEquivalence U hA ha).inverse ⋙
       (boundaryTriangles (U : Set X)ᶜ A).ι ⋙ Triangle.π₂ ≅
       (perfectWithClosedSupport U).ι ⋙ derivedExtendByZero U :=
-  Functor.isoWhiskerLeft (perfectExtendByZero U)
+  let e := Functor.isoWhiskerLeft (perfectExtendByZero U)
     (Functor.isoWhiskerRight (boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).counitIso
       (perfectAway (U : Set X)ᶜ).ι)
+  (eqToIso (by
+    rw [boundaryTrianglesOpenEquivalence_inverse, boundaryTrianglesEquivalence_functor,
+      ← boundaryTrianglesMiddle_comp_ι]
+    rfl)) ≪≫ e ≪≫ eqToIso (by
+      rw [← perfectExtendByZero_comp_ι]
+      rfl)
 
 @[simp] theorem boundaryTrianglesOpenEquivalenceInverseMiddleIso_hom_app
     (K : (perfectWithClosedSupport U).FullSubcategory) :
     (boundaryTrianglesOpenEquivalenceInverseMiddleIso U hA ha).hom.app K =
-      ((boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).counitIso.hom.app
-        ((perfectExtendByZero U).obj K)).hom := by rfl
+      eqToHom (by simp) ≫
+        ((boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).counitIso.hom.app
+          ((perfectExtendByZero U).obj K)).hom ≫ eqToHom (by simp) := by
+  simp only [boundaryTrianglesOpenEquivalenceInverseMiddleIso, Iso.trans_hom,
+    NatTrans.comp_app, eqToIso.hom, eqToHom_app]
+  rfl
 
 @[simp] theorem boundaryTrianglesOpenEquivalenceInverseMiddleIso_inv_app
     (K : (perfectWithClosedSupport U).FullSubcategory) :
     (boundaryTrianglesOpenEquivalenceInverseMiddleIso U hA ha).inv.app K =
-      ((boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).counitIso.inv.app
-        ((perfectExtendByZero U).obj K)).hom := by rfl
+      eqToHom (by simp) ≫
+        ((boundaryTrianglesEquivalence (U : Set X)ᶜ hA ha).counitIso.inv.app
+          ((perfectExtendByZero U).obj K)).hom ≫ eqToHom (by simp) := by
+  simp only [boundaryTrianglesOpenEquivalenceInverseMiddleIso, Iso.trans_inv,
+    NatTrans.comp_app, eqToIso.inv, eqToHom_app, Category.assoc]
+  rfl
 
 end AlgebraicGeometry.Scheme.Modules
