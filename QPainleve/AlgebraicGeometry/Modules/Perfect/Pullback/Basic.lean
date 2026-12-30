@@ -22,11 +22,11 @@ open CategoryTheory.Pretriangulated CategoryTheory.MonoidalCategory DerivedCateg
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
 open TauCeti.AlgebraicGeometry.Coherent
 
-universe u v
+universe u v w
 
 namespace AlgebraicGeometry.Scheme.Hom
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{u} Y.Modules]
+    [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
     [IsLocallyNoetherian Y] {H : InvertibleSheaf Y} (hH : (LineBundleClass.mk H).IsAmple)
     (hf : ∀ U, IsIso (f.app U))
     (h : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj (𝟙_ X.Modules)))

@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Sheaf
 public import QPainleve.AlgebraicGeometry.Blowup.Derived.Normal
 import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.LineBundle
 import QPainleve.AlgebraicGeometry.Modules.Perfect.Ample
+import QPainleve.AlgebraicGeometry.Modules.Perfect.ChangeModel
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Ample.Existence
 import QPainleve.AlgebraicGeometry.IdealSheaf.RegularPair
 import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
@@ -24,7 +25,7 @@ open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometr
 open AlgebraicGeometry.Scheme.IdealSheafData
 open TauCeti.AlgebraicGeometry.LineBundleClass
 
-universe u
+universe u v
 
 namespace TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower
 
@@ -36,9 +37,7 @@ local notation "S[" Z "]" => singleFunctor (Scheme.Modules Z) 0
 local notation "B[" f ", " L "]" => ObjectProperty.FullSubcategory.obj
   (Functor.obj (InvertibleSheaf.pullback f) L)
 include hH hT in
-/-- A thick subcategory containing pullbacks of line bundles from the base and all
-total exceptional sheaves contains every perfect complex on the top of the tower. -/
-theorem isPerfect_le_of_pullback_of_exceptionalSheaf :
+private theorem isPerfect_le_of_pullback_of_exceptionalSheaf_small :
     ∀ [HasDerivedCategory.{u} Y.Modules]
     (P : ObjectProperty (DerivedCategory Y.Modules)) [P.IsTriangulated] [P.IsStableUnderRetracts]
     (_ : ∀ L, P ((S[Y]).obj (B[T.toBase, L])))
@@ -95,5 +94,20 @@ theorem isPerfect_le_of_pullback_of_exceptionalSheaf :
       exact P.prop_of_iso e (hprev _ (isPerfect_singleFunctor_obj
         (Y.isInvertible_le_isFiniteLocallyFree _ (A i).property) 0))
     · simpa only [exceptionalSheaf_snoc_last] using he (Fin.last n)
+
+include hH hT in
+/-- A thick subcategory containing pullbacks of line bundles from the base and all
+total exceptional sheaves contains every perfect complex on the top of the tower. -/
+theorem isPerfect_le_of_pullback_of_exceptionalSheaf :
+    ∀ [HasDerivedCategory.{v} Y.Modules]
+    (P : ObjectProperty (DerivedCategory Y.Modules)) [P.IsTriangulated] [P.IsStableUnderRetracts]
+    (_ : ∀ L, P ((S[Y]).obj (B[T.toBase, L])))
+    (_ : ∀ j, P ((S[Y]).obj (T.exceptionalSheaf j))),
+    isPerfect Y ≤ P := by
+  intro _ P _ _ hp he
+  apply isPerfect_le_of_changeModel
+  intro _ W _ _ h
+  exact hT.isPerfect_le_of_pullback_of_exceptionalSheaf_small hH W
+    (fun L ↦ h _ (hp L)) (fun j ↦ h _ (he j))
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower

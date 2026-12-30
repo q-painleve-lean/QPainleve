@@ -23,11 +23,11 @@ open CategoryTheory.Pretriangulated CategoryTheory.MonoidalCategory DerivedCateg
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
 open TauCeti.AlgebraicGeometry.Coherent
 
-universe u v
+universe u v w
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-variable {X Y : Scheme.{u}} [HasDerivedCategory.{u} X.Modules]
+variable {X Y : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
     [HasDerivedCategory.{v} Y.Modules] (f : X ⟶ Y)
     [CompactSpace Y] [QuasiSeparatedSpace Y] [QuasiCompact f] [QuasiSeparated f]
     {ι : Type*} [_root_.Small.{u} ι]

@@ -17,12 +17,12 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
 open CategoryTheory.Pretriangulated CategoryTheory.MonoidalCategory DerivedCategory
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
 
-universe u v
+universe u v w
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData) [HasDerivedCategory.{v} X.Modules]
-    [HasDerivedCategory.{u} I.blowup.Modules] [CompactSpace X] [QuasiSeparatedSpace X]
+    [HasDerivedCategory.{w} I.blowup.Modules] [CompactSpace X] [QuasiSeparatedSpace X]
     {ι : Type*} [_root_.Small.{u} ι]
 
 local notation "π" => (Scheme.IdealSheafData.blowupToBase I)
