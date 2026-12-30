@@ -30,6 +30,18 @@ variable (k : Type u) [CommRing k] {C : Type*} [Category.{v} C] [Preadditive C] 
 
 local notation "V" => coevaluationCoefficients k E d
 
+/-- A bijection on maps into all shifts induces an isomorphism of coefficients
+over any commutative ring. The converse over a field uses faithfulness of duality. -/
+theorem isIso_coevaluationCoefficients_map_of_bijective_precomp {X Y : C} (f : X ⟶ Y)
+    (h : ∀ n : ℤ, Function.Bijective (fun b : Y ⟶ E⟦n⟧ ↦ f ≫ b)) :
+    IsIso ((V).map f) := by
+  rw [DerivedCategory.isIso_iff]
+  intro i
+  rw [← isIso_comp_right_iff _ (coevaluationCoefficientsHomologyIso k E d Y i).hom,
+    coevaluationCoefficientsHomologyIso_hom_naturality, isIso_comp_left_iff,
+    ConcreteCategory.isIso_iff_bijective]
+  exact (LinearEquiv.ofBijective (Linear.leftComp k (E⟦d - i⟧) f) (h _)).dualMap.bijective
+
 variable (X : C)
 
 theorem isZero_homology_coevaluationCoefficients_iff (i : ℤ)

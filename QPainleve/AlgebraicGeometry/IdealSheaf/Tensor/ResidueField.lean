@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Sequence
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.LineBundle
 public import TauCeti.AlgebraicGeometry.Modules.Skyscraper
-public import TauCeti.AlgebraicGeometry.LineBundle.Functoriality
 import TauCeti.AlgebraicGeometry.LineBundle.LocalRing
 
 /-! # Restriction of line bundles to residue points -/
@@ -22,19 +21,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData) (L : InvertibleSheaf X)
-
-/-- If a line bundle restricts to the trivial class on a closed subscheme,
-its restriction pushed to the ambient scheme is isomorphic to the quotient. -/
-theorem nonempty_iso_tensor_pushforwardSubscheme_of_pullback_eq_one
-    (h : LineBundleClass.pullback I.subschemeι (LineBundleClass.mk L) = 1) :
-    Nonempty (L.obj ⊗ I.pushforwardSubscheme ≅ I.pushforwardSubscheme) := by
-  rw [LineBundleClass.pullback_mk, LineBundleClass.mk_eq_one_iff,
-    InvertibleSheaf.pullback_obj_obj] at h
-  obtain ⟨e⟩ := h
-  have : IsIso (I.tensorPushforwardSubschemeHom L.obj) :=
-    I.isIso_tensorPushforwardSubschemeHom ((InvertibleSheaf.toFiniteLocallyFree X).obj L)
-  exact ⟨asIso (I.tensorPushforwardSubschemeHom L.obj) ≪≫
-    (pushforward I.subschemeι).mapIso e⟩
 
 /-- A line restricted to a reduced one-point subscheme gives the residue-field
 skyscraper. No trivialization or rationality of the point is required. -/
