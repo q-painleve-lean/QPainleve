@@ -22,6 +22,14 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
 
+/-- Tensoring by a global section is natural in the module being twisted. -/
+def tensorWithSectionNatTrans {L : X.Modules} (s : Γ(L, ⊤)) : 𝟭 X.Modules ⟶ tensorRight L where
+  app M := M.tensorWithSection s
+  naturality M _ f := (tensorWithSection_comp_whiskerRight M s f).symm
+
+@[simp] theorem tensorWithSectionNatTrans_app {L : X.Modules} (s : Γ(L, ⊤)) (M : X.Modules) :
+    (tensorWithSectionNatTrans s).app M = M.tensorWithSection s := by rfl
+
 variable (D M : X.Modules)
 
 /-- Tensoring by a section of the second factor parametrizes all morphisms
