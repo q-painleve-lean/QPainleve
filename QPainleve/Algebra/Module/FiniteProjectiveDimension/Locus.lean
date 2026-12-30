@@ -9,7 +9,7 @@ public import TauCeti.Algebra.Module.PseudoCoherent.FaithfullyFlat
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 import Mathlib.RingTheory.Flat.Equalizer
 import Mathlib.RingTheory.Flat.Localization
-import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+import Mathlib.RingTheory.RingHom.FaithfullyFlat
 
 /-! # Loci of bounds on finite projective resolutions -/
 
@@ -35,6 +35,29 @@ theorem mem_fpdLocus_iff (p : PrimeSpectrum R) (n : ℕ) :
     p ∈ fpdLocus R M n ↔
       IsFPD (Localization.AtPrime p.asIdeal) ((Localization.AtPrime p.asIdeal) ⊗[R] M) n :=
   Iff.rfl
+
+/-- Test the bound using any models of the local ring and the localized module at `p`. -/
+theorem mem_fpdLocus_iff_of_isLocalization (p : PrimeSpectrum R)
+    (Rₚ : Type*) [CommRing Rₚ] [Algebra R Rₚ] [IsLocalization.AtPrime Rₚ p.asIdeal]
+    {Mₚ : Type*} [AddCommGroup Mₚ] [Module R Mₚ] (f : M →ₗ[R] Mₚ)
+    [IsLocalizedModule p.asIdeal.primeCompl f] [Module Rₚ Mₚ] [IsScalarTower R Rₚ Mₚ]
+    (n : ℕ) : p ∈ fpdLocus R M n ↔ IsFPD Rₚ Mₚ n := by
+  let A := Localization.AtPrime p.asIdeal
+  let e := IsLocalization.algEquiv p.asIdeal.primeCompl A Rₚ
+  let := e.toAlgHom.toRingHom.toAlgebra
+  have : IsScalarTower R A Rₚ := IsScalarTower.of_algebraMap_eq fun r ↦ (e.commutes r).symm
+  have : Module.FaithfullyFlat A Rₚ :=
+    RingHom.faithfullyFlat_algebraMap_iff.mp (.of_bijective e.bijective)
+  have h := (isLocalizedModule_iff_isBaseChange p.asIdeal.primeCompl Rₚ f).mp inferInstance
+  let i := AlgebraTensorModule.cancelBaseChange R A Rₚ Rₚ M ≪≫ₗ h.equiv
+  rw [mem_fpdLocus_iff, ← isFPD_baseChange_iff (R := A) (M := A ⊗[R] M) Rₚ]
+  exact ⟨IsFPD.of_equiv i, IsFPD.of_equiv i.symm⟩
+
+/-- Test the bound by tensoring with any local ring at `p`, for example a scheme stalk. -/
+theorem mem_fpdLocus_iff_tensor (p : PrimeSpectrum R)
+    (Rₚ : Type*) [CommRing Rₚ] [Algebra R Rₚ] [IsLocalization.AtPrime Rₚ p.asIdeal]
+    (n : ℕ) : p ∈ fpdLocus R M n ↔ IsFPD Rₚ (Rₚ ⊗[R] M) n :=
+  mem_fpdLocus_iff_of_isLocalization p Rₚ (TensorProduct.mk R Rₚ M 1) n
 
 /-- Increasing the length bound enlarges the locus. -/
 theorem monotone_fpdLocus : Monotone (fpdLocus R M) :=

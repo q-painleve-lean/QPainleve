@@ -47,11 +47,9 @@ theorem exists_isPerfect_derivedRestrict_of_isRegularLocalRing
   have hM (i : ℤ) : (M i).IsFinitePresentation := DCoh.mem_iff.mp hcoh i
   have hfin (i : ℤ) := (M i).finitePresentation_sections_of_isAffineOpen _ hU
   let p := hU.primeIdealOf ⟨x, hx⟩
-  let S := Localization.AtPrime p.asIdeal
+  let S := X.presheaf.stalk x
   let := TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, hx⟩
   have := hU.isLocalization_stalk ⟨x, hx⟩
-  have : IsRegularLocalRing S := .of_ringEquiv (IsLocalization.algEquiv p.asIdeal.primeCompl
-    (X.presheaf.stalk x) S).toRingEquiv
   let n := (IsLocalRing.maximalIdeal S).spanFinrank
   have hd : TauCeti.globalDimension.{u} S ≤ n := by
     rw [TauCeti.IsRegularLocalRing.globalDimension_eq_ringKrullDim]
@@ -63,7 +61,7 @@ theorem exists_isPerfect_derivedRestrict_of_isRegularLocalRing
   have hp : p ∈ W := by
     refine Set.mem_iInter₂.mpr fun i _ ↦ ?_
     have := Module.finitePresentation_of_finite S (S ⊗[Γ(X, U)] Γ(M i, U))
-    exact (TauCeti.Module.mem_fpdLocus_iff p n).mpr
+    exact (TauCeti.Module.mem_fpdLocus_iff_tensor p S n).mpr
       (TauCeti.Module.IsFPD.of_globalDimension_le hd (S ⊗[Γ(X, U)] Γ(M i, U)))
   obtain ⟨_, ⟨_, ⟨s, rfl⟩, rfl⟩, hps, hs⟩ :=
     PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hp ho
