@@ -23,16 +23,6 @@ namespace AlgebraicGeometry.Scheme.IdealSheafData
 variable {X : Scheme.{u}} {m : ℕ} {E : Fin (m + 1) → X.IdealSheafData}
     {k : Type u} [Field k] [X.Over (Spec (.of k))]
 
-/-- A nonnegative intersection number on a projective line gives
-the one-component tree, independently of its parametrization. -/
-theorem HasNonnegativeTreeDegree.of_iso_projectiveLine
-    {L : InvertibleSheaf X} {d : ℕ} {I : X.IdealSheafData}
-    (e : projectiveLine k ≅ I.subscheme) [e.hom.IsOver (Spec (.of k))]
-    (ha : intersectionNumber k I.subschemeι (LineBundleClass.mk L) = d) :
-    HasNonnegativeTreeDegree k L I d :=
-  .line e ((intersectionNumber_comp_of_isIso e.hom
-    (comp_over e.hom (Spec (.of k))) _).trans ha)
-
 /-- If each component meets the union of the later components in a
 single rational point, the total degree on every tail is the sum of
 its component degrees. -/

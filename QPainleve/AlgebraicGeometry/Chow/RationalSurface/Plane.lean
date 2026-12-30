@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.Curves.GenusZero
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinate.Section
 
-import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
+import QPainleve.AlgebraicGeometry.Chow.Cartier.Intersection
 import QPainleve.AlgebraicGeometry.Chow.PrimeDivisor
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Effectivity
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Effectivity

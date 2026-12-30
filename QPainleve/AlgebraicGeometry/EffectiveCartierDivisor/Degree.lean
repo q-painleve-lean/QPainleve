@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Degree.EulerCharacteristic
-import TauCeti.AlgebraicGeometry.IdealSheaf.SubschemeMap
+import QPainleve.AlgebraicGeometry.IdealSheaf.Finite
 
 /-!
 # Finite effective Cartier divisors of degree zero or one
@@ -20,14 +20,6 @@ open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry
 universe u
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
-
-/-- A finite subscheme over a field has rank zero exactly when it is empty. -/
-theorem finrank_subschemeι_comp_eq_zero_iff (k : Type u) [Field k]
-    {X : Scheme.{u}} [X.Over (Spec (.of k))] (I : X.IdealSheafData)
-    [IsFinite (I.subschemeι ≫ X ↘ Spec (.of k))] (s : Spec (.of k)) :
-    (I.subschemeι ≫ X ↘ Spec (.of k)).finrank s = 0 ↔ I = ⊤ := by
-  rw [Scheme.Hom.finrank_eq_zero_iff_notMem_range, ← I.isEmpty_subscheme_iff_eq_top]
-  exact ⟨fun h ↦ ⟨fun p ↦ h ⟨p, Subsingleton.elim _ _⟩⟩, fun h ⟨p, _⟩ ↦ isEmptyElim p⟩
 
 namespace IsEffectiveCartier
 

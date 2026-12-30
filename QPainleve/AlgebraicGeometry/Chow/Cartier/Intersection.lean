@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Chow.CartierTwist
+public import QPainleve.AlgebraicGeometry.Chow.Cartier.Twist
 
 /-! # Surface intersection with a possibly nonreduced Cartier divisor -/
 

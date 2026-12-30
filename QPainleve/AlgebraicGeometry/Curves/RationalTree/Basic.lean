@@ -62,6 +62,15 @@ namespace HasNonnegativeTreeDegree
 
 variable {k L} {I J P : X.IdealSheafData} {d e : ℕ}
 
+/-- A nonnegative intersection number on a projective line gives
+the one-component tree, independently of its parametrization. -/
+theorem of_iso_projectiveLine
+    (e : projectiveLine k ≅ I.subscheme) [e.hom.IsOver (Spec (.of k))]
+    (ha : intersectionNumber k I.subschemeι (LineBundleClass.mk L) = d) :
+    HasNonnegativeTreeDegree k L I d :=
+  .line e ((intersectionNumber_comp_of_isIso e.hom
+    (comp_over e.hom (Spec (.of k))) _).trans ha)
+
 local notation "H⁰(" I ")" => Cohomology (L.obj ⊗ pushforwardSubscheme I) 0
 
 /-- Componentwise nonnegative degree on a rational tree implies global generation. -/
