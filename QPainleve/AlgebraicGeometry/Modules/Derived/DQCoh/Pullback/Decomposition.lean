@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Adjunction
+public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Unit
 public import QPainleve.CategoryTheory.Triangulated.Localization.Adjunction
 import QPainleve.CategoryTheory.Triangulated.Orthogonal.Adjunction
 import QPainleve.CategoryTheory.Triangulated.ExtensionProduct.Adjunction
@@ -26,6 +26,13 @@ namespace AlgebraicGeometry.Scheme.Hom
 variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
     [HasDerivedCategory.{w} Y.Modules] (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f]
+
+/-- The right orthogonal to pullbacks is the direct image kernel for every
+quasi-compact quasi-separated morphism. -/
+theorem rightOrthogonal_essImage_derivedPullbackDQCoh_eq_kernel :
+    f.derivedPullbackDQCoh.essImage.rightOrthogonal = f.totalDirectImageDQCoh.kernel := by
+  ext K
+  exact f.derivedPullbackDQCohAdj.rightOrthogonal_essImage_iff K
 
 variable (h : IsIso (f.derivedPullbackAdj.unit.app
   ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))))

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Cohomology
-public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Decomposition
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Decomposition.Ample
 import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.DirectImage
 
 /-! # Decomposition along the projection of a regular point tower -/
@@ -37,11 +37,11 @@ pullback and a perfect right orthogonal term exactly when its direct image is pe
 theorem extensionProduct_pullback_toBase_inf_rightOrthogonal_eq :
     (B).extensionProduct (isPerfect Y ⊓ (B).rightOrthogonal) =
       isPerfect Y ⊓ (isPerfect X).inverseImage T.toBase.totalDirectImage := by
-  refine T.toBase.extensionProduct_pullback_inf_rightOrthogonal_eq hH hT.isIso_app_toBase
-    hT.isZero_higherDirectImage_toBase ?_ (fun _ hK ↦
-      T.toBase.totalDirectImage_mem_DQCoh (DQCoh.of_isPerfect hK))
-  rw [← T.toBase.map_isPerfect_derivedPullback_eq hH hT.isIso_app_toBase
-    hT.isZero_higherDirectImage_toBase, map_le_iff]
+  have hu := T.toBase.isIso_derivedPullbackAdj_unit_app_unit hT.isIso_app_toBase
+    hT.isZero_higherDirectImage_toBase
+  refine T.toBase.extensionProduct_pullback_inf_rightOrthogonal_eq hH hu ?_ (fun _ hK ↦
+    T.toBase.totalDirectImage_mem_DQCoh (DQCoh.of_isPerfect hK))
+  rw [← T.toBase.map_isPerfect_derivedPullback_eq hH hu, map_le_iff]
   exact T.toBase.isPerfect_le_inverseImage_derivedPullback
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower

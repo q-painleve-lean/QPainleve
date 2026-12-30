@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Unit
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Preservation
-public import QPainleve.CategoryTheory.Triangulated.ExtensionProduct.Adjunction
+import QPainleve.CategoryTheory.Adjunction.IsoLocus
 import QPainleve.CategoryTheory.Triangulated.Orthogonal.Adjunction
 
 /-! # Perfect descent and the direct image kernel -/
@@ -48,16 +48,5 @@ theorem map_isPerfect_derivedPullback_iff_leftOrthogonal
     (f.isPerfect_le_inverseImage_derivedPullback _ hk) hK
   exact (NatTrans.isoLocus_iff _ _).mp
     (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h _ hk)
-
-include h in
-/-- A perfect complex admits a triangle with a perfect pullback followed by a perfect
-object killed by direct image exactly when its direct image is perfect. -/
-theorem extensionProduct_map_isPerfect_derivedPullback_inf_kernel_eq :
-    ((isPerfect Y).map f.derivedPullback).extensionProduct
-        (isPerfect X ⊓ f.totalDirectImage.kernel) =
-      isPerfect X ⊓ (isPerfect Y).inverseImage f.totalDirectImage :=
-  f.derivedPullbackAdj.extensionProduct_map_inf_kernel_eq
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h)
-    f.isPerfect_le_inverseImage_derivedPullback
 
 end AlgebraicGeometry.Scheme.Hom

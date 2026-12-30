@@ -58,7 +58,7 @@ def restrictCompPullbackIso {X Y S T : Scheme.{u}}
 variable {X Y S T : Scheme.{u}} {j : S ⟶ X} {g : S ⟶ T} {f : X ⟶ Y} {i : T ⟶ Y}
     [IsOpenImmersion i] [IsOpenImmersion j] (h : CommSq j g f i) (M : Y.Modules)
 
-@[reassoc]
+@[reassoc, simp]
 lemma restrictCompPullbackIso_hom_app :
     (restrictCompPullbackIso h).hom.app M =
       (pullback g).map ((restrictFunctorIsoPullback i).hom.app M) ≫
@@ -66,7 +66,7 @@ lemma restrictCompPullbackIso_hom_app :
           (restrictFunctorIsoPullback j).inv.app ((pullback f).obj M) := by
   rfl
 
-@[reassoc]
+@[reassoc, simp]
 lemma restrictCompPullbackIso_inv_app :
     (restrictCompPullbackIso h).inv.app M =
       (restrictFunctorIsoPullback j).hom.app ((pullback f).obj M) ≫

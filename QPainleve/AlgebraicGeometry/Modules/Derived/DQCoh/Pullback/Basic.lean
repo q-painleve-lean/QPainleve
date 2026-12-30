@@ -5,16 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Restriction
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Restriction.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Adjunction
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Basic
 import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Preservation
-import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Localizing
+import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator.Localizing
 import TauCeti.Algebra.Homology.DerivedCategory.Grothendieck
 
 /-! # Pullback of unbounded quasi-coherent complexes -/
 
-public section
+public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
@@ -45,5 +45,9 @@ theorem derivedPullback_mem_DQCoh {K : DerivedCategory Y.Modules} (hK : DQCoh Y 
     DQCoh_le_of_isPerfect_le fun _ h ↦ DQCoh.of_isPerfect
       ((f ∣_ V i).isPerfect_le_inverseImage_derivedPullback _ h)
   exact h _ (DQCoh.restrict _ hK)
+
+/-- Unbounded derived pullback restricted to complexes with quasi-coherent cohomology. -/
+abbrev derivedPullbackDQCoh : (DQCoh Y).FullSubcategory ⥤ (DQCoh X).FullSubcategory :=
+  (DQCoh X).lift ((DQCoh Y).ι ⋙ f.derivedPullback) fun K ↦ f.derivedPullback_mem_DQCoh K.property
 
 end AlgebraicGeometry.Scheme.Hom

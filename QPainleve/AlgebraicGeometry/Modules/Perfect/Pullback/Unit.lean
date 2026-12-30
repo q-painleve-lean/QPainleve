@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Unit
+public import TauCeti.CategoryTheory.Triangulated.IsoLocus
 import TauCeti.CategoryTheory.Limits.Preserves.NatTrans
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Locality
 import TauCeti.AlgebraicGeometry.Modules.Derived.Locality
@@ -60,14 +61,5 @@ theorem isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff :
       (SheafOfModules.isColimitFreeCofan I) fun _ ↦ h
   exact (NatTrans.isoLocus_iff _ _).mpr
     ((f.isIso_derivedRestrict_map_derivedPullbackAdj_unit_app_iff (U x) _).mp inferInstance)
-
-/-- If the canonical map on the structure sheaf is invertible and higher direct images
-vanish, the unit is invertible at every perfect complex on the base. -/
-theorem isPerfect_le_isoLocus_derivedPullbackAdj_unit
-    (hf : ∀ U, IsIso (f.app U))
-    (h : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj (𝟙_ X.Modules))) :
-    isPerfect Y ≤ NatTrans.isoLocus f.derivedPullbackAdj.unit := by
-  exact f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr
-    (f.isIso_derivedPullbackAdj_unit_app_unit hf h)
 
 end AlgebraicGeometry.Scheme.Hom

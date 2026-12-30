@@ -28,11 +28,11 @@ theorem Functor.trW_kernel_eq_inverseImage_isomorphisms (R : D ⥤ C)
     [R.CommShift ℤ] [R.IsTriangulated] :
     R.kernel.trW = (MorphismProperty.isomorphisms C).inverseImage R := by
   ext X Y f
-  obtain ⟨Z, g, δ, hT⟩ := distinguished_cocone_triangle f
-  have : R.kernel.IsClosedUnderIsomorphisms :=
-    ⟨fun e hz ↦ IsZero.of_iso hz (R.mapIso e.symm)⟩
-  exact (R.kernel.trW_iff_of_distinguished _ hT).trans
-    (Triangle.isZero₃_iff_isIso₁ _ (R.map_distinguished _ hT))
+  let P : ObjectProperty C := IsZero
+  have : P.IsClosedUnderIsomorphisms := ⟨fun e hz ↦ IsZero.of_iso hz e.symm⟩
+  obtain ⟨Z, g, δ, hT⟩ := distinguished_cocone_triangle (R.map f)
+  exact (P.inverseImage_trW_iff R f).trans
+    ((P.trW_iff_of_distinguished _ hT).trans (Triangle.isZero₃_iff_isIso₁ _ hT))
 
 namespace Adjunction
 

@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Adjunction
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Unit
-import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Localizing
+import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator.Localizing
 import TauCeti.Algebra.Homology.DerivedCategory.Grothendieck
 import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Coproduct
 import TauCeti.AlgebraicGeometry.Modules.Derived.Locality
@@ -73,13 +73,28 @@ theorem DQCoh_le_isoLocus_derivedPullbackAdj_unit_iff :
   exact ((f ∣_ V i).derivedPullbackAdj.unit.isIso_app_iff_of_iso e).mp
     ((f.isIso_derivedRestrict_map_derivedPullbackAdj_unit_app_iff (V i) _).mp inferInstance)
 
-/-- The ordinary structure sheaf conditions give recovery by derived direct image
-after pullback on every unbounded complex with quasi-coherent cohomology. -/
-theorem DQCoh_le_isoLocus_derivedPullbackAdj_unit
-    (hf : ∀ U, IsIso (f.app U))
-    (h : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj (𝟙_ X.Modules))) :
-    DQCoh Y ≤ NatTrans.isoLocus f.derivedPullbackAdj.unit :=
-  f.DQCoh_le_isoLocus_derivedPullbackAdj_unit_iff.mpr
-    (f.isIso_derivedPullbackAdj_unit_app_unit hf h)
+/-- The unit on the quasi-coherent derived category is invertible if and only if the
+ambient unit is invertible at the structure sheaf. -/
+theorem isIso_derivedPullbackDQCohAdj_unit_iff :
+    IsIso f.derivedPullbackDQCohAdj.unit ↔
+      IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))) := by
+  rw [← f.DQCoh_le_isoLocus_derivedPullbackAdj_unit_iff, NatTrans.isIso_iff_isIso_app]
+  simp only [← ObjectProperty.isIso_hom_iff, derivedPullbackDQCohAdj_unit_app_hom]
+  exact ⟨fun h K hK ↦ (NatTrans.isoLocus_iff _ _).mpr (h ⟨K, hK⟩),
+    fun h K ↦ (NatTrans.isoLocus_iff _ _).mp (h _ K.property)⟩
+
+/-- Full faithfulness of pullback on the quasi-coherent derived category can be tested
+on the structure sheaf alone. -/
+theorem fullyFaithful_derivedPullbackDQCoh_iff :
+    Nonempty f.derivedPullbackDQCoh.FullyFaithful ↔
+      IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))) := by
+  rw [← f.isIso_derivedPullbackDQCohAdj_unit_iff]
+  constructor
+  · rintro ⟨h⟩
+    have := h.full
+    have := h.faithful
+    infer_instance
+  · intro h
+    exact ⟨f.derivedPullbackDQCohAdj.fullyFaithfulLOfIsIsoUnit⟩
 
 end AlgebraicGeometry.Scheme.Hom

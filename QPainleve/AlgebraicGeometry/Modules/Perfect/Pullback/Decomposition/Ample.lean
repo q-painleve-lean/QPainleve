@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Basic
+import QPainleve.CategoryTheory.Triangulated.ExtensionProduct.Adjunction
 import TauCeti.CategoryTheory.Triangulated.Orthogonal.Adjoint
 
 /-! # Decomposition and the partial right adjoint for perfect pullbacks -/
@@ -23,14 +24,13 @@ namespace AlgebraicGeometry.Scheme.Hom
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
     [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{u} Y.Modules]
     [IsLocallyNoetherian Y] {H : InvertibleSheaf Y} (hH : (LineBundleClass.mk H).IsAmple)
-    (hf : ∀ U, IsIso (f.app U))
-    (h : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj (𝟙_ X.Modules)))
+    (h : IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))))
 
 local notation "B" => ObjectProperty.triangEnvelope (ofObj fun L : InvertibleSheaf Y ↦
   Functor.obj (singleFunctor (Scheme.Modules X) 0)
     (ObjectProperty.FullSubcategory.obj (Functor.obj (InvertibleSheaf.pullback f) L)))
 
-include hH hf h in
+include hH h in
 /-- In a class closed under extensions and cones containing the perfect pullbacks,
 a decomposition into a perfect pullback and its right orthogonal exists precisely
 when the direct image is perfect. The direct images in this class must have
@@ -45,12 +45,12 @@ theorem extensionProduct_pullback_inf_rightOrthogonal_eq
     ext K
     exact and_congr_right fun hK ↦
       (f.isZero_totalDirectImage_iff_rightOrthogonal_pullback hH (hR _ hK)).symm
-  rw [he, ← f.map_isPerfect_derivedPullback_eq hH hf h]
-  rw [← f.map_isPerfect_derivedPullback_eq hH hf h, map_le_iff] at hL
+  rw [he, ← f.map_isPerfect_derivedPullback_eq hH h]
+  rw [← f.map_isPerfect_derivedPullback_eq hH h, map_le_iff] at hL
   exact f.derivedPullbackAdj.extensionProduct_map_inf_kernel_eq
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit hf h) hL
+    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h) hL
 
-include hH hf h in
+include hH h in
 /-- On objects with quasi-coherent direct image, the inclusion of the pullback
 subcategory admits a right adjoint at exactly those objects with perfect direct image. -/
 theorem rightAdjointObjIsDefined_ι_pullback_iff {K : DerivedCategory X.Modules}
@@ -58,8 +58,8 @@ theorem rightAdjointObjIsDefined_ι_pullback_iff {K : DerivedCategory X.Modules}
     (B).ι.rightAdjointObjIsDefined K ↔ isPerfect Y (f.totalDirectImage.obj K) := by
   let Q := (DQCoh Y).inverseImage f.totalDirectImage
   have hL : (B) ≤ Q := fun V hV ↦
-    DQCoh.of_isPerfect ((f.triangEnvelope_pullback_iff hH hf h V).mp hV).1
-  have he := f.extensionProduct_pullback_inf_rightOrthogonal_eq hH hf h hL le_rfl
+    DQCoh.of_isPerfect ((f.triangEnvelope_pullback_iff hH h V).mp hV).1
+  have he := f.extensionProduct_pullback_inf_rightOrthogonal_eq hH h hL le_rfl
   rw [rightAdjointObjIsDefined_ι_eq]
   constructor
   · rintro ⟨V, Z, a, b, δ, hT, hV, hZ⟩

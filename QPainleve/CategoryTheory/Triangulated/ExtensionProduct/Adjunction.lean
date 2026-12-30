@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Adjunction.IsoLocus
 public import Mathlib.CategoryTheory.Triangulated.Subcategory
+import TauCeti.CategoryTheory.Triangulated.Orthogonal.Adjunction
 
 /-! # Decomposition by the counit inside an extension-closed class -/
 
@@ -16,6 +17,8 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open CategoryTheory.ObjectProperty
 
 namespace CategoryTheory.Adjunction
+
+section
 
 variable {C D : Type*} [Category* C] [Category* D] {L : C ⥤ D} {R : D ⥤ C} (a : L ⊣ R)
     [HasZeroObject C] [HasShift C ℤ] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
@@ -48,17 +51,23 @@ theorem extensionProduct_map_inf_kernel_eq {P : ObjectProperty C} {Q : ObjectPro
       Q.ext_of_isTriangulatedClosed₃ _ hT (hL _ hY) hQ,
       (Triangle.isZero₃_iff_isIso₁ _ (R.map_distinguished _ hT)).mpr hc⟩
 
+end
+
+variable {C D : Type*} [Category* C] [Category* D] [HasZeroMorphisms C]
+    {L : C ⥤ D} {R : D ⥤ C} (a : L ⊣ R)
+    [HasZeroObject D] [HasShift D ℤ] [Preadditive D]
+    [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
+    [L.essImage.IsStableUnderShiftBy (-1 : ℤ)]
+
 include a in
-/-- An exact right adjoint with fully faithful left adjoint decomposes every object
-into a term from the left adjoint and a term in the kernel. -/
+/-- If the left adjoint is fully faithful and its image is stable under inverse shift,
+the counit decomposes every object into an image term and a kernel term. -/
 theorem extensionProduct_essImage_kernel_eq_top [L.Full] [L.Faithful] :
     L.essImage.extensionProduct R.kernel = ⊤ := by
-  have h : (⊤ : ObjectProperty C) ≤ NatTrans.isoLocus a.unit :=
-    fun X _ ↦ (NatTrans.isoLocus_iff _ _).mpr inferInstance
-  have : (⊤ : ObjectProperty D).IsTriangulatedClosed₂ := .mk' fun _ _ _ _ ↦ trivial
-  have : (⊤ : ObjectProperty D).IsTriangulatedClosed₃ := .mk' fun _ _ _ _ ↦ trivial
-  have he := a.extensionProduct_map_inf_kernel_eq (Q := ⊤) h (fun _ _ ↦ trivial)
-  rw [ObjectProperty.map_top, top_inf_eq, top_inf_eq] at he
-  exact he
+  apply top_unique
+  intro Y _
+  obtain ⟨Z, g, δ, hT⟩ := distinguished_cocone_triangle (a.counit.app Y)
+  exact ⟨_, Z, _, g, δ, hT, L.obj_mem_essImage _,
+    a.isZero_obj_obj₃_of_isIso_map hT (IsIso.of_isIso_fac_left (a.right_triangle_components Y))⟩
 
 end CategoryTheory.Adjunction
