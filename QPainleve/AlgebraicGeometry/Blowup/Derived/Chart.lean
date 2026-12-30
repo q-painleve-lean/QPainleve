@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.TwoTwists.Chart
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.TwistingSheaf
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.ReesAlgebra
 
 /-! # Two twists detect complexes on a blowup -/
 

@@ -70,8 +70,7 @@ theorem isIso_restrictAdjunction_unit_app_of_isIso_tensorWithSection
     let j := (L.nonvanishingLocus s).ι
     have hj : j ''ᵁ j ⁻¹ᵁ U = X.basicOpen r := by
       rw [Hom.image_preimage_eq_opensRange_inf, Opens.opensRange_ι, inf_comm,
-        ← nonvanishingLocus_map U.leTop, ← hr, nonvanishingLocus_smul,
-        inf_eq_left.mpr ((X.basicOpen_le r).trans he)]
+        L.basicOpen_eq_inf_nonvanishingLocus U.leTop s he hr]
     rw [restrictAdjunction_unit_app_app]
     exact M.isIso_map_basicOpen_of_bijective_smul hU r h (j.image_preimage_le U) hj
 
