@@ -40,6 +40,20 @@ theorem extZeroQuotientEquiv_apply (a : Ext.{u} Q N 0) :
   exact I.coe_quotientLinearMapEquivTorsionBySet_apply M
     (homLinearEquiv (S := R) (Ext.linearEquiv₀ (R := R) a))
 
+/-- The extension corresponding to an element sends each quotient scalar to
+its action on that element. -/
+@[simp] theorem linearEquiv₀_extZeroQuotientEquiv_symm_apply (m : M) :
+    Ext.linearEquiv₀ (R := R) ((I.extZeroQuotientEquiv M).symm m) =
+      ofHom ((Algebra.lsmul R (R ⧸ I) M).toLinearMap.flip m) := by
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro q
+  obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective q
+  change (Ext.linearEquiv₀ (R := R) ((I.extZeroQuotientEquiv M).symm m))
+    (algebraMap R (R ⧸ I) r) = algebraMap R (R ⧸ I) r • m
+  rw [IsScalarTower.algebraMap_smul, Algebra.algebraMap_eq_smul_one, map_smul,
+    ← extZeroQuotientEquiv_apply, LinearEquiv.apply_symm_apply]
+
 @[simp] theorem extZeroQuotientEquiv_mk₀ (f : Q ⟶ N) :
     I.extZeroQuotientEquiv M (Ext.mk₀ f) = f (1 : R ⧸ I) := by
   rw [extZeroQuotientEquiv_apply]

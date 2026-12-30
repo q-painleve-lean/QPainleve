@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Linear
-public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ResidueField
 public import TauCeti.Algebra.Homology.Ext.Map.Adjunction
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
@@ -24,21 +23,18 @@ namespace AlgebraicGeometry.Scheme.Modules
 variable {X : Scheme.{u}} (p : X)
 
 local notation "R" => (X.presheaf.stalk p)
-local notation "P" => (skyscraperResidueField p)
 
-/-- Ext with values in the residue field skyscraper is computed at the given point,
-which need not be closed. -/
-theorem mapExt_linearStalkFunctor_bijective_to_skyscraperResidueField (M : X.Modules)
-    (n : ℕ) :
-    Function.Bijective ((linearStalkFunctor p).mapExtAddHom.{u, u} M P n) := by
-  let V := (ModuleCat.restrictScalars (IsLocalRing.residue R)).obj
-    (ModuleCat.of (X.residueField p) (X.residueField p))
+/-- With any skyscraper target, taking the stalk at its support point computes
+Ext from arbitrary sheaves. The point need not be closed. -/
+theorem mapExt_linearStalkFunctor_bijective_of_iso_skyscraper (M : X.Modules)
+    {N : X.Modules} {V : Type u} [AddCommGroup V] [inst : Module R V]
+    (e : N ≅ @TauCeti.SheafOfModules.skyscraper X X.sheaf p V _ inst) (n : ℕ) :
+    Function.Bijective ((linearStalkFunctor p).mapExtAddHom.{u, u} M N n) := by
   let adj := linearStalkSkyscraperAdjunction p
-  let e : P ≅ (linearSkyscraperFunctor p).obj V :=
-    skyscraperResidueFieldIsoSkyscraper p ≪≫
-      eqToIso (SheafOfModules.skyscraperFunctor_obj X.sheaf p V).symm
-  have : IsIso (adj.unit.app P) :=
-    (SheafOfModules.stalkSkyscraperAdjunction X.sheaf p).isIso_unit_app_of_iso e
-  exact adj.mapExt_bijective_of_isIso_unit_app M P n
+  have : IsIso (adj.unit.app N) :=
+    (SheafOfModules.stalkSkyscraperAdjunction X.sheaf p).isIso_unit_app_of_iso
+      (X := ModuleCat.of R V) (e ≪≫
+        eqToIso (SheafOfModules.skyscraperFunctor_obj X.sheaf p (ModuleCat.of R V)).symm)
+  exact adj.mapExt_bijective_of_isIso_unit_app M N n
 
 end AlgebraicGeometry.Scheme.Modules

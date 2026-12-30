@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Target
+public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ResidueField
 public import QPainleve.AlgebraicGeometry.Modules.Stalk.Scalar
 public import QPainleve.Algebra.Category.ModuleCat.Ext.ScalarTower
 public import QPainleve.Algebra.Homology.DerivedCategory.Ext.Transport
@@ -36,7 +37,8 @@ local notation "e" => (LinearEquiv.toModuleIso (skyscraperResidueFieldStalkLinea
 def skyscraperResidueFieldSelfExtAddEquiv (n : ℕ) :
     Ext.{u} P P n ≃+ Ext.{u} K K n :=
   (AddEquiv.ofBijective _
-    (mapExt_linearStalkFunctor_bijective_to_skyscraperResidueField p P n)).trans
+    (mapExt_linearStalkFunctor_bijective_of_iso_skyscraper p P
+      (skyscraperResidueFieldIsoSkyscraper p) n)).trans
       (TauCeti.extAddEquivOfIso e e n)
 
 /-- The comparison takes the stalk and conjugates by the identification of the
@@ -71,7 +73,8 @@ variable (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
 def skyscraperResidueFieldSelfExtEquiv (n : ℕ) :
     Ext.{u} P P n ≃ₗ[k] Ext.{u} K K n :=
   (LinearEquiv.ofBijective ((linearStalkFunctor p).mapExtLinearMap k P P n)
-    (mapExt_linearStalkFunctor_bijective_to_skyscraperResidueField p P n)).trans
+    (mapExt_linearStalkFunctor_bijective_of_iso_skyscraper p P
+      (skyscraperResidueFieldIsoSkyscraper p) n)).trans
       (TauCeti.extLinearEquivOfIso k e e n)
 
 @[simp] theorem skyscraperResidueFieldSelfExtEquiv_apply (n : ℕ) (a : Ext.{u} P P n) :

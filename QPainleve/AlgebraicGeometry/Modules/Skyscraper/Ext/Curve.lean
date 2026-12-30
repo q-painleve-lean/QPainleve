@@ -56,12 +56,13 @@ variable (k : Type u) [Field k] [X.Over (Spec (.of k))]
 
 local notation "d" => (Scheme.Hom.residueDegree (X ↘ Spec (CommRingCat.of k)) p)
 
+open Classical in
 /-- This finrank table computes dimensions when the residue extension at the
 regular source point is finite. For an infinite extension and coincident points,
 the zero finrank in degrees zero and one represents infinite-dimensional spaces.
 For distinct points or any other degree the Hom space vanishes. -/
 theorem finrank_hom_skyscraperResidueField_shift_of_dim_one
-    [IsRegularLocalRing A] (hd : ringKrullDim A = 1) (q : X) [Decidable (p = q)] (i : ℤ) :
+    [IsRegularLocalRing A] (hd : ringKrullDim A = 1) (q : X) (i : ℤ) :
     Module.finrank k (D ⟶ (E q)⟦i⟧) =
       if p = q ∧ (i = 0 ∨ i = 1) then d else 0 := by
   split
@@ -76,11 +77,12 @@ theorem finrank_hom_skyscraperResidueField_shift_of_dim_one
     have := subsingleton_hom_skyscraperResidueField_shift_of_dim_le_one p hd.le q i h
     exact Module.finrank_zero_of_subsingleton
 
+open Classical in
 /-- On a smooth curve the complete dimension table applies at every closed point,
 including those of higher residue degree. -/
 theorem moduleFinite_and_finrank_hom_skyscraperResidueField_shift_of_smooth_curve
     [SmoothOfRelativeDimension 1 (X ↘ Spec (.of k))] (hp : IsClosed {p})
-    (q : X) [Decidable (p = q)] (i : ℤ) :
+    (q : X) (i : ℤ) :
     Module.Finite k (D ⟶ (E q)⟦i⟧) ∧
       Module.finrank k (D ⟶ (E q)⟦i⟧) =
         if p = q ∧ (i = 0 ∨ i = 1) then d else 0 := by

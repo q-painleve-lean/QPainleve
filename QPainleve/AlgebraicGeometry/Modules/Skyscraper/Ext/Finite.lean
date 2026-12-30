@@ -9,7 +9,8 @@ public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Self
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Orthogonal
 import Mathlib.Algebra.Category.ModuleCat.Ext.Finite
 import TauCeti.RingTheory.LocalRing.ResidueField.Quotient
-import QPainleve.Algebra.Homology.DerivedCategory.Ext.Vanishing
+import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+import QPainleve.CategoryTheory.Triangulated.TStructure.PointDuality
 
 /-! # Finiteness of point extensions at a Noetherian stalk -/
 
@@ -62,7 +63,8 @@ theorem moduleFinite_hom_skyscraperResidueField_shift
   · subst q
     obtain hi | hi := lt_or_ge i 0
     · have : Subsingleton (D ⟶ (D)⟦i⟧) :=
-        (subsingleton_hom_singleFunctor_shift_iff.{_, _, u, w} _ _ i).mpr fun n hn ↦ by lia
+        (𝟭 (DerivedCategory X.Modules)).subsingleton_hom_shift_obj_of_lt
+          (X := D) (Y := D) TStructure.t 0 0 i (by lia)
       infer_instance
     obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hi
     have := moduleFinite_selfExt_skyscraperResidueField p k n

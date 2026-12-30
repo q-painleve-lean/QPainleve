@@ -62,6 +62,16 @@ theorem skyscraperResidueFieldExtZeroEquiv_apply (a : Ext.{u} P P 0) :
   erw [Ext.addEquiv₀_mk₀]
   rfl
 
+/-- The inverse degree-zero comparison acts on the stalk by multiplication
+by the given residue scalar. -/
+@[simp] theorem skyscraperResidueFieldExtZeroEquiv_symm_apply (r : κ) :
+    skyscraperResidueFieldSelfExtAddEquiv p 0 ((skyscraperResidueFieldExtZeroEquiv p k).symm r) =
+      Ext.mk₀ (ModuleCat.ofHom (LinearMap.mulLeft A r)) := by
+  apply ((maximalIdeal A).extZeroQuotientEquiv (A ⧸ maximalIdeal A)).injective
+  erw [Ideal.extZeroQuotientEquiv_apply, ← skyscraperResidueFieldExtZeroEquiv_apply p k,
+    LinearEquiv.apply_symm_apply, Ideal.extZeroQuotientEquiv_mk₀]
+  exact (mul_one r).symm
+
 /-- The inverse sends a functional to the extension obtained by pushing out
 the maximal ideal sequence along the induced linear map. -/
 theorem skyscraperResidueFieldExtOneEquiv_symm_apply (φ : Module.Dual κ (CotangentSpace A)) :

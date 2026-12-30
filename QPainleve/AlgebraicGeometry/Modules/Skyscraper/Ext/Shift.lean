@@ -7,7 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Product
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Vanishing
-import QPainleve.Algebra.Homology.DerivedCategory.Ext.Vanishing
+import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+import QPainleve.CategoryTheory.Triangulated.TStructure.PointDuality
 
 /-! # Derived endomorphisms of a point in low degrees -/
 
@@ -74,22 +75,13 @@ def skyscraperResidueFieldHomShiftOneEquiv :
   erw [Ext.mk₀_hom, CategoryTheory.Functor.map_id, skyscraperResidueFieldExtZeroEquiv_mk₀_id] at h
   exact h
 
-private theorem homEquiv_symm_comp {i j n : ℕ}
-    (a : D ⟶ (D)⟦(i : ℤ)⟧) (b : D ⟶ (D)⟦(j : ℤ)⟧) (h : i + j = n) :
-    (Ext.homEquiv.{w, u} (n := n) (X := P) (Y := P)).symm (ShiftedHom.comp a b (by lia)) =
-      (Ext.homEquiv.symm a).comp (Ext.homEquiv.symm b) h := by
-  rw [Equiv.symm_apply_eq]
-  change _ = ((Ext.homEquiv.{w, u}.symm a).comp (Ext.homEquiv.symm b) h).hom
-  rw [Ext.comp_hom]
-  simp only [Ext.hom, Equiv.apply_symm_apply]
-
 @[simp] theorem skyscraperResidueFieldHomShiftZeroEquiv_comp
     (a b : D ⟶ (D)⟦(0 : ℤ)⟧) :
     skyscraperResidueFieldHomShiftZeroEquiv p k (ShiftedHom.comp a b (zero_add (0 : ℤ))) =
       skyscraperResidueFieldHomShiftZeroEquiv p k a *
         skyscraperResidueFieldHomShiftZeroEquiv p k b := by
   exact (congrArg (skyscraperResidueFieldExtZeroEquiv p k)
-    (homEquiv_symm_comp p (i := 0) (j := 0) a b (zero_add 0))).trans
+    (Ext.homEquiv_symm_comp.{_, _, u, w} (i := 0) (j := 0) a b (zero_add 0))).trans
       (skyscraperResidueFieldExtZeroEquiv_comp p k _ _)
 
 @[simp] theorem skyscraperResidueFieldHomShiftOneEquiv_comp_of_first_deg_zero
@@ -98,7 +90,7 @@ private theorem homEquiv_symm_comp {i j n : ℕ}
       skyscraperResidueFieldHomShiftZeroEquiv p k a •
         skyscraperResidueFieldHomShiftOneEquiv p k b := by
   exact (congrArg (skyscraperResidueFieldExtOneEquiv p k)
-    (homEquiv_symm_comp p (i := 0) (j := 1) a b (zero_add 1))).trans
+    (Ext.homEquiv_symm_comp.{_, _, u, w} (i := 0) (j := 1) a b (zero_add 1))).trans
       (skyscraperResidueFieldExtOneEquiv_comp_of_first_deg_zero p k _ _)
 
 @[simp] theorem skyscraperResidueFieldHomShiftOneEquiv_comp_of_second_deg_zero
@@ -107,10 +99,22 @@ private theorem homEquiv_symm_comp {i j n : ℕ}
       skyscraperResidueFieldHomShiftZeroEquiv p k a •
         skyscraperResidueFieldHomShiftOneEquiv p k b := by
   exact (congrArg (skyscraperResidueFieldExtOneEquiv p k)
-    (homEquiv_symm_comp p (i := 1) (j := 0) b a (add_zero 1))).trans
+    (Ext.homEquiv_symm_comp.{_, _, u, w} (i := 1) (j := 0) b a (add_zero 1))).trans
       (skyscraperResidueFieldExtOneEquiv_comp_of_second_deg_zero p k _ _)
 
 end Linear
+
+/-- At a regular point only shifts between zero and the local dimension can contribute. -/
+theorem subsingleton_hom_skyscraperResidueField_shift_of_outside
+    [IsRegularLocalRing A] {i : ℤ} (hi : i < 0 ∨ ringKrullDim A < i.toNat) :
+    Subsingleton (D ⟶ (D)⟦i⟧) := by
+  obtain h | h := lt_or_ge i 0
+  · exact (𝟭 (DerivedCategory X.Modules)).subsingleton_hom_shift_obj_of_lt
+      (X := D) (Y := D) TStructure.t 0 0 i (by lia)
+  obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le h
+  exact (Ext.homEquiv.{w, u} (n := n)).subsingleton_congr.mp
+    (subsingleton_selfExt_skyscraperResidueField_of_ringKrullDim_lt p
+      (by simpa using hi.resolve_left (by lia)))
 
 /-- At a regular point of dimension at most one, the shifted product of two
 degree-one endomorphisms vanishes. -/
@@ -118,18 +122,8 @@ degree-one endomorphisms vanishes. -/
     [IsRegularLocalRing A] (hd : ringKrullDim A < 2)
     (a b : D ⟶ (D)⟦(1 : ℤ)⟧) :
     ShiftedHom.comp a b (show (1 : ℤ) + 1 = 2 from rfl) = 0 := by
-  have := subsingleton_selfExt_skyscraperResidueField_of_ringKrullDim_lt p
-    (n := 2) (by simpa using hd)
-  have := (Ext.homEquiv.{w, u} (X := P) (Y := P) (n := 2)).subsingleton_congr.mp this
+  have := subsingleton_hom_skyscraperResidueField_shift_of_outside p
+    (i := 2) (Or.inr (by simpa using hd))
   exact Subsingleton.elim _ _
-
-/-- At a regular point only shifts between zero and the local dimension can contribute. -/
-theorem subsingleton_hom_skyscraperResidueField_shift_of_outside
-    [IsRegularLocalRing A] {i : ℤ} (hi : i < 0 ∨ ringKrullDim A < i.toNat) :
-    Subsingleton (D ⟶ (D)⟦i⟧) := by
-  refine (subsingleton_hom_singleFunctor_shift_iff.{_, _, u, w} _ _ i).mpr ?_
-  rintro n rfl
-  exact subsingleton_selfExt_skyscraperResidueField_of_ringKrullDim_lt p
-    (by simpa using hi.resolve_left (by lia))
 
 end AlgebraicGeometry.Scheme.Modules

@@ -11,7 +11,7 @@ import QPainleve.CategoryTheory.Linear.Shift
 import QPainleve.LinearAlgebra.Pairing.Simple
 import TauCeti.Algebra.Homology.DerivedCategory.Ext.Stalk
 import TauCeti.RingTheory.Length
-import QPainleve.Algebra.Homology.DerivedCategory.Ext.Vanishing
+import TauCeti.Algebra.Homology.DerivedCategory.Heart
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.RegularModule
 
@@ -105,9 +105,15 @@ private theorem hasTraceDuality_regularModule_of_bijective
   by_cases hn : n = (d : ℤ)
   · subst n
     exact h
-  have : Subsingleton (P ⟶ (B)⟦n⟧) :=
-    (subsingleton_hom_singleFunctor_shift_iff.{_, _, u, w} _ _ n).mpr fun i hi ↦
-      subsingleton_ext_residueField_of_ne hd (by lia)
+  have : Subsingleton (P ⟶ (B)⟦n⟧) := by
+    obtain hneg | hpos := lt_or_ge n 0
+    · rw [← ιHeart_eq_singleFunctor]
+      exact (subsingleton_iff_forall_eq 0).mpr fun f ↦
+        TStructure.t.eq_zero_of_hom_ιHeart_obj_shift_neg f hneg
+    obtain ⟨i, rfl⟩ := Int.eq_ofNat_of_zero_le hpos
+    have : Subsingleton (Ext.{u} (of R κ) (of R R) i) :=
+      subsingleton_ext_residueField_of_ne hd (i := i) (by lia)
+    exact (Ext.homEquiv.{w, u} (X := of R κ) (Y := of R R) (n := i)).surjective.subsingleton
   have : Subsingleton (B ⟶ (P)⟦(d : ℤ) - n⟧) :=
     (subsingleton_singleFunctor_shift_iff.{_, _, u, w} (of R R) (of R κ)).mpr
       (Ext.subsingleton_of_projective _ _) _ (by lia)

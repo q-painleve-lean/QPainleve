@@ -6,8 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Target
+public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ResidueField
 import QPainleve.Algebra.Homology.DerivedCategory.Ext.Linear
-import QPainleve.Algebra.Homology.DerivedCategory.Ext.Vanishing
+import TauCeti.Algebra.Homology.DerivedCategory.Ext.Stalk
 import TauCeti.RingTheory.LocalRing.ResidueField.Quotient
 import TauCeti.AlgebraicGeometry.Scheme.Stalk.Specializes
 
@@ -52,8 +53,9 @@ theorem isIso_smul_stalk_skyscraperResidueField (h : p ⤳ q)
 /-- Ext between residue field skyscrapers of distinct points vanishes in every degree. -/
 theorem subsingleton_ext_skyscraperResidueField_of_ne (hne : p ≠ q) (n : ℕ) :
     Subsingleton (Ext.{u} (skyscraperResidueField p) (skyscraperResidueField q) n) := by
-  refine (Equiv.ofBijective _ (mapExt_linearStalkFunctor_bijective_to_skyscraperResidueField
-    q (skyscraperResidueField p) n)).subsingleton_congr.mpr ?_
+  refine (Equiv.ofBijective _
+    (mapExt_linearStalkFunctor_bijective_of_iso_skyscraper q (skyscraperResidueField p)
+      (skyscraperResidueFieldIsoSkyscraper q) n)).subsingleton_congr.mpr ?_
   by_cases h : p ⤳ q
   · let P := (maximalIdeal (X.presheaf.stalk p)).comap (X.presheaf.stalkSpecializes h).hom
     have hP : P < maximalIdeal (X.presheaf.stalk q) :=
@@ -76,8 +78,12 @@ even when one point specializes to the other. -/
 theorem subsingleton_hom_skyscraperResidueField_shift_of_ne
     [HasDerivedCategory.{w} X.Modules] (hne : p ≠ q) (i : ℤ) :
     Subsingleton ((singleFunctor X.Modules 0).obj (skyscraperResidueField p) ⟶
-      ((singleFunctor X.Modules 0).obj (skyscraperResidueField q))⟦i⟧) :=
-  (subsingleton_hom_singleFunctor_shift_iff.{_, _, u, w} _ _ i).mpr fun n _ ↦
-    subsingleton_ext_skyscraperResidueField_of_ne hne n
+      ((singleFunctor X.Modules 0).obj (skyscraperResidueField q))⟦i⟧) := by
+  by_cases hi : i = 0
+  · subst i
+    exact (Ext.homEquiv.{w, u} (n := 0)).subsingleton_congr.mp
+      (subsingleton_ext_skyscraperResidueField_of_ne hne 0)
+  exact (subsingleton_singleFunctor_shift_iff.{_, _, u, w} _ _).mpr
+    (fun n ↦ subsingleton_ext_skyscraperResidueField_of_ne hne (n + 1)) i hi
 
 end AlgebraicGeometry.Scheme.Modules
