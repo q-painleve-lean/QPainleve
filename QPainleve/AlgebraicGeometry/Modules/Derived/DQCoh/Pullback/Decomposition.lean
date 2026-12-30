@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.PullbackAdjunction
+public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Adjunction
 public import QPainleve.CategoryTheory.Triangulated.Localization.Adjunction
 import QPainleve.CategoryTheory.Triangulated.Orthogonal.Adjunction
 import QPainleve.CategoryTheory.Triangulated.ExtensionProduct.Adjunction

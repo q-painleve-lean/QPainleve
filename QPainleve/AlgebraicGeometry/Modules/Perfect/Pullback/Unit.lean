@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.UnitRestriction
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Unit
 import TauCeti.CategoryTheory.Limits.Preserves.NatTrans
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Locality
 import TauCeti.AlgebraicGeometry.Modules.Derived.Locality
@@ -67,11 +67,7 @@ theorem isPerfect_le_isoLocus_derivedPullbackAdj_unit
     (hf : ∀ U, IsIso (f.app U))
     (h : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj (𝟙_ X.Modules))) :
     isPerfect Y ≤ NatTrans.isoLocus f.derivedPullbackAdj.unit := by
-  rw [f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff]
-  exact (NatTrans.isoLocus_iff _ _).mp
-    (f.triangEnvelope_vectorBundle_le_isoLocus_derivedPullbackAdj_unit hf h _
-      (le_triangEnvelope _ _ (ofObj_apply _
-        (⟨_, Y.isInvertible_le_isFiniteLocallyFree _
-          (SheafOfModules.isInvertible_unit _)⟩ : FiniteLocallyFreeSheaf Y))))
+  exact f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr
+    (f.isIso_derivedPullbackAdj_unit_app_unit hf h)
 
 end AlgebraicGeometry.Scheme.Hom

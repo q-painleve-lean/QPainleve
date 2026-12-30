@@ -49,7 +49,8 @@ include hH hf h in
 and invertibility of the counit. -/
 theorem triangEnvelope_pullback_iff (K : DerivedCategory X.Modules) :
     (B) K ↔ isPerfect Y (f.totalDirectImage.obj K) ∧ IsIso (f.derivedPullbackAdj.counit.app K) := by
-  rw [← f.map_isPerfect_derivedPullback_eq hH hf h, f.map_isPerfect_derivedPullback_iff hf h]
+  rw [← f.map_isPerfect_derivedPullback_eq hH hf h,
+    f.map_isPerfect_derivedPullback_iff (f.isIso_derivedPullbackAdj_unit_app_unit hf h)]
 
 include hH hf h in
 /-- For a perfect complex, test the counit using only perfect complexes with zero
@@ -59,7 +60,8 @@ theorem triangEnvelope_pullback_iff_leftOrthogonal {K : DerivedCategory X.Module
     (B) K ↔ isPerfect Y (f.totalDirectImage.obj K) ∧
       (isPerfect X ⊓ f.totalDirectImage.kernel).leftOrthogonal K := by
   rw [← f.map_isPerfect_derivedPullback_eq hH hf h,
-    f.map_isPerfect_derivedPullback_iff_leftOrthogonal hf h hK]
+    f.map_isPerfect_derivedPullback_iff_leftOrthogonal
+      (f.isIso_derivedPullbackAdj_unit_app_unit hf h) hK]
 
 include hH in
 /-- When the direct image has quasi-coherent cohomology, its vanishing is detected

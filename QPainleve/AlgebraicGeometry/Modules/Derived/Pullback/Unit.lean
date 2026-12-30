@@ -7,18 +7,22 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Adjunction
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single
+public import TauCeti.AlgebraicGeometry.Modules.Derived.Restrict
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.VectorBundle
 public import TauCeti.CategoryTheory.Triangulated.IsoLocus
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.Dualizable
+import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Restriction
+import TauCeti.AlgebraicGeometry.Modules.Derived.BaseChange
+import QPainleve.CategoryTheory.Adjunction.Restriction
 import QPainleve.Algebra.Homology.Single.Adjunction
 
-/-! # The derived pullback unit on flat sheaves and vector bundles -/
+/-! # Restriction and invertibility of the derived pullback unit -/
 
 public section
 
 open CategoryTheory DerivedCategory
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
-universe u v w
+universe u v w v' w'
 namespace AlgebraicGeometry.Scheme.Hom
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
     [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
@@ -76,5 +80,31 @@ theorem triangEnvelope_vectorBundle_le_isoLocus_derivedPullbackAdj_unit
   rw [f.isIso_derivedPullbackAdj_unit_app_single_iff_of_flat]
   rw [← f.totalDirectImagePullbackIsoOfIsIsoApp_hom hf h V]
   infer_instance
+
+/-- The structure sheaf comparison and higher direct image vanishing imply
+invertibility of the derived adjunction unit at the structure sheaf. -/
+theorem isIso_derivedPullbackAdj_unit_app_unit
+    (hf : ∀ U, IsIso (f.app U))
+    (h : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj (𝟙_ X.Modules))) :
+    IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))) := by
+  exact (NatTrans.isoLocus_iff _ _).mp
+    (f.triangEnvelope_vectorBundle_le_isoLocus_derivedPullbackAdj_unit hf h _
+      (le_triangEnvelope _ _ (ofObj_apply _
+        (⟨_, Y.isInvertible_le_isFiniteLocallyFree _
+          (SheafOfModules.isInvertible_unit _)⟩ : FiniteLocallyFreeSheaf Y))))
+
+variable (U : Y.Opens) [HasDerivedCategory.{v'} (f ⁻¹ᵁ U).toScheme.Modules]
+    [HasDerivedCategory.{w'} U.toScheme.Modules]
+
+/-- The restriction of the unit is invertible exactly when the unit of the restricted
+map is invertible at the restricted object. -/
+theorem isIso_derivedRestrict_map_derivedPullbackAdj_unit_app_iff
+    (K : DerivedCategory Y.Modules) :
+    IsIso (U.ι.derivedRestrict.map (f.derivedPullbackAdj.unit.app K)) ↔
+      IsIso ((f ∣_ U).derivedPullbackAdj.unit.app (U.ι.derivedRestrict.obj K)) :=
+  f.derivedPullbackAdj.isIso_map_unit_app_iff_of_comp (f ∣_ U).derivedPullbackAdj
+    U.ι.derivedRestrictAdjunction (f ⁻¹ᵁ U).ι.derivedRestrictAdjunction
+    (CommSq.derivedPullbackCompDerivedRestrictIso (CommSq.mk (morphismRestrict_ι f U)).flip)
+    (f.restrictTotalDirectImageIso U) K
 
 end AlgebraicGeometry.Scheme.Hom

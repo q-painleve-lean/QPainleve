@@ -55,4 +55,24 @@ def restrictCompPullbackIso {X Y S T : Scheme.{u}}
   Functor.isoWhiskerRight (restrictFunctorIsoPullback i) _ ≪≫
     pullbackCompIsoOfCommSq h.flip ≪≫ Functor.isoWhiskerLeft _ (restrictFunctorIsoPullback j).symm
 
+variable {X Y S T : Scheme.{u}} {j : S ⟶ X} {g : S ⟶ T} {f : X ⟶ Y} {i : T ⟶ Y}
+    [IsOpenImmersion i] [IsOpenImmersion j] (h : CommSq j g f i) (M : Y.Modules)
+
+@[reassoc]
+lemma restrictCompPullbackIso_hom_app :
+    (restrictCompPullbackIso h).hom.app M =
+      (pullback g).map ((restrictFunctorIsoPullback i).hom.app M) ≫
+        (pullbackCompIsoOfCommSq h.flip).hom.app M ≫
+          (restrictFunctorIsoPullback j).inv.app ((pullback f).obj M) := by
+  rfl
+
+@[reassoc]
+lemma restrictCompPullbackIso_inv_app :
+    (restrictCompPullbackIso h).inv.app M =
+      (restrictFunctorIsoPullback j).hom.app ((pullback f).obj M) ≫
+        (pullbackCompIsoOfCommSq h.flip).inv.app M ≫
+          (pullback g).map ((restrictFunctorIsoPullback i).inv.app M) := by
+  simp only [restrictCompPullbackIso, Iso.trans_inv, NatTrans.comp_app, Category.assoc]
+  rfl
+
 end AlgebraicGeometry.Scheme.Modules

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback
+public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Unit
 import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Localizing
 import TauCeti.Algebra.Homology.DerivedCategory.Grothendieck
@@ -80,7 +80,6 @@ theorem DQCoh_le_isoLocus_derivedPullbackAdj_unit
     (h : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj (𝟙_ X.Modules))) :
     DQCoh Y ≤ NatTrans.isoLocus f.derivedPullbackAdj.unit :=
   f.DQCoh_le_isoLocus_derivedPullbackAdj_unit_iff.mpr
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mp
-      (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit hf h))
+    (f.isIso_derivedPullbackAdj_unit_app_unit hf h)
 
 end AlgebraicGeometry.Scheme.Hom
