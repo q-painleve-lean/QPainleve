@@ -1,0 +1,56 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Orthogonal
+public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Consecutive
+
+/-! # A one-object test for trace duality on the thick subcategory of twists -/
+
+public noncomputable section
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+
+open CategoryTheory.MonoidalCategory DerivedCategory TauCeti.AlgebraicGeometry
+
+universe u v w
+
+namespace AlgebraicGeometry.Proj
+
+open Scheme.Modules
+
+attribute [local instance] MvPolynomial.gradedAlgebra
+
+variable (R : Type (max u v)) (I : Type v) [CommRing R] [Fintype I]
+
+local notation "𝒜" => MvPolynomial.homogeneousSubmodule I R
+local notation "X" => Proj 𝒜
+
+variable [HasDerivedCategory.{w} (Proj (MvPolynomial.homogeneousSubmodule I R)).Modules]
+
+local notation "O" => fun m : ℤ ↦
+  (Functor.obj (singleFunctor (Scheme.Modules X) (0 : ℤ)) (twistingSheaf 𝒜 m))
+
+open CategoryTheory.Linear ObjectProperty
+
+variable {k : Type*} [CommRing k]
+    [Linear k (DerivedCategory (Proj (MvPolynomial.homogeneousSubmodule I R)).Modules)]
+    {E : Type*} [AddCommGroup E] [Module k E] (a : ℤ) {d : ℤ}
+
+local notation "P₀" => (O) (a + Fintype.card I)
+
+/-- For a trace going back by the number of coordinates, duality on the source
+is equivalent to duality on the thick subcategory of all twists. The remaining
+terms of the generating interval are orthogonal on both sides. -/
+theorem triangEnvelope_twistingSheaf_le_hasTraceDuality_iff
+    [∀ Y, IsSemisimpleModule k ((P₀) ⟶ Y)] (τ : ((P₀) ⟶ ((O) a)⟦d⟧) →ₗ[k] E) :
+    (ofObj (O)).triangEnvelope ≤ hasTraceDuality τ ↔ hasTraceDuality τ (P₀) := by
+  refine triangEnvelope_le_hasTraceDuality_iff_of_consecutive (d := d)
+    (O) a (Fintype.card I) τ ?_ ?_
+  · exact fun S _ _ ↦ prop_singleFunctor_twistingSheaf_of_consecutive.{u, v, w} R I S (a + 1)
+  · exact fun x y ↦ subsingleton_hom_twistingSheaf_shift.{u, v, w} R I (a := x) (b := y)
+
+end AlgebraicGeometry.Proj
