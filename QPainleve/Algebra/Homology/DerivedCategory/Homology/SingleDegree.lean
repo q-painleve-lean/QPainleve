@@ -15,6 +15,25 @@ open CategoryTheory CategoryTheory.Limits DerivedCategory
 
 universe v v'
 
+namespace DerivedCategory
+
+variable {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory.{v} C]
+
+/-- Recognition of a single object with a specified coefficient by
+vanishing in the other degrees and identification in its own degree. -/
+theorem nonempty_iso_singleFunctor_iff (K : DerivedCategory C) (n : ℤ) (M : C) :
+    Nonempty (K ≅ (singleFunctor C n).obj M) ↔
+      (∀ i, i ≠ n → IsZero ((homologyFunctor C i).obj K)) ∧
+        Nonempty ((homologyFunctor C n).obj K ≅ M) := by
+  have hs := exists_iso_singleFunctor_iff (ObjectProperty.singleton M).isoClosure K n
+  simp only [Iso.nonempty_iso_symm K, ← ObjectProperty.prop_map_iff,
+    ObjectProperty.map_isoClosure] at hs
+  rw [← ObjectProperty.isoClosure_strictMap, ObjectProperty.strictMap_singleton] at hs
+  simpa only [ObjectProperty.prop_isoClosure_iff, ObjectProperty.singleton_iff, exists_prop,
+    exists_eq_left'] using hs
+
+end DerivedCategory
+
 namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
@@ -40,10 +59,11 @@ theorem exists_iso_singleFunctor_iff_of_homology
 theorem nonempty_iso_singleFunctor_iff_of_homology (N : D) :
     Nonempty (L ≅ (singleFunctor D n).obj N) ↔
       ∃ M, Nonempty (G.obj M ≅ N) ∧ Nonempty (K ≅ (singleFunctor C n).obj M) := by
-  let P : ObjectProperty D := fun M ↦ Nonempty (M ≅ N)
-  have : P.IsClosedUnderIsomorphisms := ⟨fun e ⟨d⟩ ↦ ⟨e.symm ≪≫ d⟩⟩
-  refine Iff.trans ?_ (exists_iso_singleFunctor_iff_of_homology G n hz e P)
-  exact ⟨fun h ↦ ⟨N, ⟨Iso.refl N⟩, h⟩,
-    fun ⟨M, ⟨d⟩, ⟨a⟩⟩ ↦ ⟨a ≪≫ (singleFunctor D n).mapIso d⟩⟩
+  rw [nonempty_iso_singleFunctor_iff]
+  have h := exists_iso_singleFunctor_iff_of_homology G n hz e
+    (ObjectProperty.singleton N).isoClosure
+  rw [exists_iso_singleFunctor_iff] at h
+  simpa only [ObjectProperty.prop_isoClosure_iff, ObjectProperty.singleton_iff, exists_prop,
+    exists_eq_left'] using h
 
 end CategoryTheory.Functor
