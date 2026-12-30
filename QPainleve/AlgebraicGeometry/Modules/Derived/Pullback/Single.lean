@@ -71,7 +71,7 @@ open TauCeti.AlgebraicGeometry in
 /-- The derived pullback of a pulled-back line bundle in any degree agrees with
 pullback along the composite. -/
 theorem nonempty_iso_derivedPullback_singleFunctor_pullback_of_comp
-    {Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} {k : X ⟶ Z}
+    {Z : Scheme.{u}} {g : Y ⟶ Z} {k : X ⟶ Z}
     (e : f ≫ g = k) (M : InvertibleSheaf Z) (d : ℤ) :
     Nonempty (f.derivedPullback.obj
         ((singleFunctor _ d).obj ((InvertibleSheaf.pullback g).obj M).obj) ≅

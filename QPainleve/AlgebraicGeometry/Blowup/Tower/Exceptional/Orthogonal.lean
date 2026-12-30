@@ -93,7 +93,7 @@ private theorem exceptionalOrthogonality_snoc
     induction j using Fin.lastCases with
     | last =>
       rw [exceptionalSheaf_snoc_last]
-      exact fun _ g _ ↦ (isZero_totalDirectImage_normalPushforward_point hp hdim).eq_of_tgt g 0
+      exact fun _ g _ ↦ (hp.isZero_totalDirectImage_normalPushforward_point hdim).eq_of_tgt g 0
     | cast k =>
       obtain ⟨a⟩ := T.nonempty_iso_totalDirectImage_exceptionalSheaf_snoc_castSucc I
         (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim)
@@ -103,7 +103,7 @@ private theorem exceptionalOrthogonality_snoc
   · let A (M : InvertibleSheaf X) := (S[Y]).obj (B[T.toBase, M])
     let D (M : InvertibleSheaf X) := (S[I.blowup]).obj (B[(T.snoc I).toBase, M])
     have e (M : InvertibleSheaf X) : Nonempty (f.derivedPullback.obj (A M) ≅ D M) :=
-      Scheme.Hom.nonempty_iso_derivedPullback_singleFunctor_pullback_of_comp
+      f.nonempty_iso_derivedPullback_singleFunctor_pullback_of_comp
         (T.toBase_snoc I).symm M 0
     exact (f.derivedPullbackAdj.rightOrthogonal_triangEnvelope_ofObj_iff A D e _).mpr
       (hpush _ fun k _ ↦ (ih k).1)

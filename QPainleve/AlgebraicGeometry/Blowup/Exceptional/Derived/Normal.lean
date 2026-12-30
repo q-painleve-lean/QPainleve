@@ -18,7 +18,9 @@ open AlgebraicGeometry TauCeti.AlgebraicGeometry
 
 universe u v w
 
-namespace AlgebraicGeometry.Scheme.IdealSheafData
+open AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace IsClosed
 
 variable {X : Scheme.{u}} {p : X}
 local notation "I" => vanishingIdeal (TopologicalSpace.Closeds.mk
@@ -45,4 +47,4 @@ theorem isZero_totalDirectImage_normalPushforward_point
       LineBundleClass.inv_mk]
   exact (hp.isZero_totalDirectImage_pointBlowup_exceptional_quotient_iff hdim 1 1 L hL).mpr rfl
 
-end AlgebraicGeometry.Scheme.IdealSheafData
+end IsClosed

@@ -62,7 +62,7 @@ private theorem isPerfect_le_of_pullback_of_exceptionalSheaf_small :
     have hprev : isPerfect Y ≤ P.inverseImage f.derivedPullback := by
       refine ih (P.inverseImage f.derivedPullback) ?_ ?_
       · intro M
-        obtain ⟨e⟩ := Scheme.Hom.nonempty_iso_derivedPullback_singleFunctor_pullback_of_comp
+        obtain ⟨e⟩ := f.nonempty_iso_derivedPullback_singleFunctor_pullback_of_comp
           (T.toBase_snoc I).symm M 0
         exact P.prop_of_iso e.symm (hp M)
       · intro j
