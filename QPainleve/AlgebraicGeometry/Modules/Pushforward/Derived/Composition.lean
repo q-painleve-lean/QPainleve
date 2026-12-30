@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Adjunction
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Composition
-import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
+import QPainleve.AlgebraicGeometry.Modules.Pullback.Identity
 import all TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
 import all TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Basic
 
@@ -31,6 +31,27 @@ local notation "R" f:arg => rightDerivedFunctorUnit (Scheme.Modules.pushforward 
 local notation "D" f:arg g:arg =>
   mapHomologicalComplexCompIso (pushforwardComp f g) (ComplexShape.up ℤ)
 local notation "A" f:arg => pullbackPushforwardAdjunction f
+
+/-- Transport total direct image along an equality of scheme morphisms. -/
+def _root_.Eq.totalDirectImageCongr {f g : X ⟶ Y} (e : f = g) :
+    f.totalDirectImage ≅ g.totalDirectImage :=
+  eqToIso (congrArg (fun p : X ⟶ Y ↦ p.totalDirectImage) e)
+
+@[simp]
+theorem totalDirectImageCongr_refl (f : X ⟶ Y) :
+    Eq.totalDirectImageCongr (rfl : f = f) = Iso.refl _ := by
+  simp [Eq.totalDirectImageCongr]
+
+/-- On a complex, transport of total direct images agrees with termwise
+transport through the canonical maps into the derived functors. -/
+@[reassoc (attr := simp)]
+theorem _root_.Eq.totalDirectImageCongr_hom_app_fac {f g : X ⟶ Y} (e : f = g)
+    (K : CochainComplex X.Modules ℤ) :
+    (R f).app K ≫ e.totalDirectImageCongr.hom.app (Q.obj K) =
+      Q.map ((NatIso.mapHomologicalComplex (pushforwardCongr e) (.up ℤ)).hom.app K) ≫
+        (R g).app K := by
+  subst e
+  simp [NatIso.mapHomologicalComplex]
 
 /-- The comparison from the total direct image along a composite to the iterated
 total direct image, obtained by adjunction from composition of derived pullbacks. -/
@@ -90,19 +111,6 @@ theorem _root_.CochainComplex.totalDirectImageIdIso_hom_app_fac
     (R (𝟙 X)).app K ≫ (totalDirectImageIdIso X).hom.app (Q.obj K) =
       Q.map ((J X).hom.app K) := by
   simp [totalDirectImageIdIso, rightDerivedFunctorIdIso, mapDerivedCategoryIdIso_hom_app]
-
-omit [HasDerivedCategory X.Modules] in
-private theorem pullbackId_comp_pushforwardId (M : X.Modules) :
-    (pullbackId X).hom.app ((pushforward (𝟙 X)).obj M) ≫ (pushforwardId X).hom.app M =
-      (A (𝟙 X)).counit.app M := by
-  have hc := conjugateEquiv_counit Adjunction.id (A (𝟙 X)) (pullbackId X).hom M
-  rw [conjugateEquiv_pullbackId_hom] at hc
-  simp only [Adjunction.id_counit, NatTrans.id_app, Functor.id_obj, Functor.comp_obj,
-    Category.comp_id] at hc
-  rw [← Functor.id_map ((pushforwardId X).hom.app M), ← (pullbackId X).hom.naturality]
-  simp only [Functor.id_obj, ← hc]
-  rw [← Functor.map_comp_assoc, Iso.hom_inv_id_app, map_id,
-    Category.id_comp]
 
 /-- The two canonical identity comparisons are mates. -/
 @[simp]

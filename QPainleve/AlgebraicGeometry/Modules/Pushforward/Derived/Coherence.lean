@@ -28,13 +28,13 @@ variable (f : X ⟶ Y) (g : Y ⟶ Z)
 @[simp]
 theorem _root_.Eq.conjugateEquiv_derivedPullbackCongr_hom {f g : X ⟶ Y} (e : f = g) :
     conjugateEquiv g.derivedPullbackAdj f.derivedPullbackAdj e.derivedPullbackCongr.hom =
-      eqToHom (congrArg (fun r : X ⟶ Y ↦ r.totalDirectImage) e.symm) := by
+      e.symm.totalDirectImageCongr.hom := by
   subst e
   simp
 
 /-- Left unitality of the comparison for total direct images. -/
 theorem totalDirectImage_id_comp :
-    eqToIso (congrArg (fun r : X ⟶ Y ↦ r.totalDirectImage) (Category.id_comp f).symm) ≪≫
+    (Category.id_comp f).symm.totalDirectImageCongr ≪≫
       totalDirectImageCompIso (𝟙 X) f =
       (leftUnitor f.totalDirectImage).symm ≪≫
         isoWhiskerRight (totalDirectImageIdIso X).symm f.totalDirectImage := by
@@ -48,11 +48,11 @@ theorem totalDirectImage_id_comp :
   simpa only [Eq.conjugateEquiv_derivedPullbackCongr_hom, conjugateEquiv_whiskerLeft,
     conjugateEquiv_rightUnitor_hom, Scheme.conjugateEquiv_derivedPullbackId_hom,
     conjugateEquiv_derivedPullbackComp_hom, Iso.trans_hom, Iso.symm_hom,
-    isoWhiskerRight_hom, eqToIso.hom] using h
+    isoWhiskerRight_hom] using h
 
 /-- Right unitality of the comparison for total direct images. -/
 theorem totalDirectImage_comp_id :
-    eqToIso (congrArg (fun r : X ⟶ Y ↦ r.totalDirectImage) (Category.comp_id f).symm) ≪≫
+    (Category.comp_id f).symm.totalDirectImageCongr ≪≫
       totalDirectImageCompIso f (𝟙 Y) =
       (rightUnitor f.totalDirectImage).symm ≪≫
         isoWhiskerLeft f.totalDirectImage (totalDirectImageIdIso Y).symm := by
@@ -66,13 +66,13 @@ theorem totalDirectImage_comp_id :
   simpa only [Eq.conjugateEquiv_derivedPullbackCongr_hom, conjugateEquiv_whiskerRight,
     conjugateEquiv_leftUnitor_hom, Scheme.conjugateEquiv_derivedPullbackId_hom,
     conjugateEquiv_derivedPullbackComp_hom, Iso.trans_hom, Iso.symm_hom,
-    isoWhiskerLeft_hom, eqToIso.hom] using h
+    isoWhiskerLeft_hom] using h
 
 /-- Both ways of splitting a triple direct image into three successive
 direct images agree after transporting along associativity. -/
 theorem totalDirectImage_assoc {T : Scheme.{u}} [HasDerivedCategory.{s} T.Modules]
     (h : Z ⟶ T) :
-    eqToIso (congrArg (fun p : X ⟶ T ↦ p.totalDirectImage) (Category.assoc f g h).symm) ≪≫
+    (Category.assoc f g h).symm.totalDirectImageCongr ≪≫
       totalDirectImageCompIso (f ≫ g) h ≪≫
       isoWhiskerRight (totalDirectImageCompIso f g) h.totalDirectImage ≪≫
         associator _ _ _ =
@@ -94,6 +94,6 @@ theorem totalDirectImage_assoc {T : Scheme.{u}} [HasDerivedCategory.{s} T.Module
   simpa only [Eq.conjugateEquiv_derivedPullbackCongr_hom, conjugateEquiv_whiskerLeft,
     conjugateEquiv_whiskerRight,
     conjugateEquiv_associator_hom, conjugateEquiv_derivedPullbackComp_hom,
-    Category.assoc, Iso.trans_hom, isoWhiskerLeft_hom, isoWhiskerRight_hom, eqToIso.hom] using b
+    Category.assoc, Iso.trans_hom, isoWhiskerLeft_hom, isoWhiskerRight_hom] using b
 
 end AlgebraicGeometry.Scheme.Hom
