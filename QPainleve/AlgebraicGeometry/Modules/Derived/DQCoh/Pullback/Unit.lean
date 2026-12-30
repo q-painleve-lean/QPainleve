@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Adjunct
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Unit
 import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator.Localizing
 import TauCeti.Algebra.Homology.DerivedCategory.Grothendieck
-import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Coproduct
 import TauCeti.AlgebraicGeometry.Modules.Derived.Locality
 import TauCeti.CategoryTheory.Limits.Preserves.NatTrans
 

@@ -6,10 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Basic
-public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.DirectImage
 public import TauCeti.CategoryTheory.Adjunction.Restrict
 public import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
-import TauCeti.CategoryTheory.Limits.Shapes.ZeroMorphisms
+public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Coproduct
+import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-! # The pullback adjunction on quasi-coherent complexes -/
 
@@ -44,6 +44,15 @@ def derivedPullbackDQCohAdj : f.derivedPullbackDQCoh ⊣ f.totalDirectImageDQCoh
   f.derivedPullbackAdj.fullSubcategory (P := DQCoh Y) (Q := DQCoh X)
     (fun K ↦ f.derivedPullback_mem_DQCoh K.property)
     (fun K ↦ f.totalDirectImage_mem_DQCoh K.property)
+
+instance : f.derivedPullbackDQCoh.IsLeftAdjoint := f.derivedPullbackDQCohAdj.isLeftAdjoint
+
+instance : f.totalDirectImageDQCoh.IsRightAdjoint := f.derivedPullbackDQCohAdj.isRightAdjoint
+
+instance (J : Type*) [_root_.Small.{u} J] :
+    PreservesColimitsOfShape (Discrete J) f.totalDirectImageDQCoh := by
+  unfold totalDirectImageDQCoh
+  infer_instance
 
 /-- Forgetting quasi-coherence recovers the original unit. -/
 @[simp]

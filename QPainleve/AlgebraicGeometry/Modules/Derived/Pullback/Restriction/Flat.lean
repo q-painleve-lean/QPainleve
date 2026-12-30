@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Restriction.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Flat
-import TauCeti.Algebra.Homology.DerivedCategory.Functoriality
 
 /-! # Restriction of flat pullback on the unbounded derived category -/
 

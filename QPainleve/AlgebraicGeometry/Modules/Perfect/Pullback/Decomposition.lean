@@ -7,9 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Image
 public import QPainleve.CategoryTheory.Triangulated.ExtensionProduct.Adjunction
-import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator.Basic
+import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Adjunction
 import TauCeti.CategoryTheory.Triangulated.Orthogonal.Adjoint
-import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
 
 /-! # Perfect triangles with a pullback and a kernel term -/
 
@@ -52,14 +51,6 @@ variable [CompactSpace Y] [QuasiSeparatedSpace Y]
 
 local notation "B" => ObjectProperty.map (isPerfect Y) (Scheme.Hom.derivedPullback f)
 
-/-- On complexes with quasi-coherent direct image, right orthogonality to
-perfect pullbacks detects vanishing of the direct image. -/
-theorem isZero_totalDirectImage_iff_rightOrthogonal_map_isPerfect
-    {K : DerivedCategory X.Modules} (hK : DQCoh Y (f.totalDirectImage.obj K)) :
-    IsZero (f.totalDirectImage.obj K) ↔ (B).rightOrthogonal K := by
-  rw [f.derivedPullbackAdj.rightOrthogonal_map]
-  exact isZero_iff_rightOrthogonal_isPerfect hK
-
 include h in
 /-- In a class closed under extensions and cones containing the perfect pullbacks,
 a decomposition into a perfect pullback and its right orthogonal exists precisely
@@ -74,7 +65,7 @@ theorem extensionProduct_map_isPerfect_derivedPullback_inf_rightOrthogonal_eq
   have he : Q ⊓ (B).rightOrthogonal = Q ⊓ f.totalDirectImage.kernel := by
     ext K
     exact and_congr_right fun hK ↦
-      (f.isZero_totalDirectImage_iff_rightOrthogonal_map_isPerfect (hR _ hK)).symm
+      (f.derivedPullbackAdj.isZero_iff_rightOrthogonal_map_isPerfect (hR _ hK)).symm
   rw [he]
   rw [map_le_iff] at hL
   exact f.derivedPullbackAdj.extensionProduct_map_inf_kernel_eq
