@@ -28,22 +28,23 @@ variable [CompactSpace X] [QuasiSeparatedSpace X] {ι : Type*} [Nonempty ι] [_r
     (B : ι → DerivedCategory X.Modules) (hB : ∀ i, isPerfect X (B i))
 
 include hB in
-/-- In the derived category of all sheaves, the perfect objects in the double
-orthogonal of a small family of perfect complexes lie in its thick envelope. -/
-theorem triangEnvelope_of_isPerfect_of_leftOrthogonal_rightOrthogonal
+/-- It suffices to test the double orthogonal of a perfect family against
+objects with quasi-coherent cohomology. -/
+theorem triangEnvelope_of_isPerfect_of_leftOrthogonal_DQCoh_inf_rightOrthogonal
     {K : DerivedCategory X.Modules} (hK : isPerfect X K)
-    (h : (ofObj B).triangEnvelope.rightOrthogonal.leftOrthogonal K) :
+    (h : (DQCoh X ⊓ (ofObj B).triangEnvelope.rightOrthogonal).leftOrthogonal K) :
     (ofObj B).triangEnvelope K := by
   let F := (DQCoh X).ι
   let L : ι → (DQCoh X).FullSubcategory := fun i ↦ ⟨B i, DQCoh.of_isPerfect (hB i)⟩
   let A : (DQCoh X).FullSubcategory := ⟨K, DQCoh.of_isPerfect hK⟩
-  have ha := triangEnvelope_of_leftOrthogonal_rightOrthogonal_obj F L
-    (fun i ↦ isCompactForCoproducts_of_isPerfect (hB i))
-    (X := A) (isCompactForCoproducts_of_isPerfect hK) h
   have hle : (ofObj L).triangEnvelope ≤ (ofObj B).triangEnvelope.inverseImage F := by
     rw [triangEnvelope_le_iff, ofObj_le_iff]
     exact fun i ↦ (ofObj B).le_triangEnvelope _ (ofObj_apply B i)
-  exact hle _ ha
+  apply hle A
+  exact triangEnvelope_of_hom_eq_zero_of_rightOrthogonal_obj F L
+    (fun i ↦ isCompactForCoproducts_of_isPerfect (hB i))
+    (X := A) (isCompactForCoproducts_of_isPerfect hK)
+    (fun Z g hZ ↦ h g ⟨Z.property, hZ⟩)
 
 include hB in
 /-- The thick envelope of a family of perfect complexes is the perfect part
@@ -52,7 +53,8 @@ theorem triangEnvelope_eq_isPerfect_inf_leftOrthogonal_rightOrthogonal :
     (ofObj B).triangEnvelope =
       isPerfect X ⊓ (ofObj B).triangEnvelope.rightOrthogonal.leftOrthogonal := by
   refine le_antisymm (le_inf ?_ (ofObj B).triangEnvelope.le_leftOrthogonal_rightOrthogonal)
-    (fun _ h ↦ triangEnvelope_of_isPerfect_of_leftOrthogonal_rightOrthogonal B hB h.1 h.2)
+    (fun _ h ↦ triangEnvelope_of_isPerfect_of_leftOrthogonal_DQCoh_inf_rightOrthogonal
+      B hB h.1 (fun _ g hZ ↦ h.2 g hZ.2))
   rw [triangEnvelope_le_iff, ofObj_le_iff]
   exact hB
 

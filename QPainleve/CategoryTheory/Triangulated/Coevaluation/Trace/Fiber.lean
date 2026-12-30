@@ -8,7 +8,7 @@ module
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Orthogonal
 import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Thick
-public import QPainleve.CategoryTheory.Triangulated.Orthogonal.ExtensionTriangle
+public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Extension.Triangle
 
 /-! # Detecting coevaluation by vanishing from the trace source -/
 

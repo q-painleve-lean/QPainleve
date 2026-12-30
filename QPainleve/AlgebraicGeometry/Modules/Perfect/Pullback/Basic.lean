@@ -11,7 +11,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Unit
 public import QPainleve.CategoryTheory.Adjunction.IsoLocus
 import QPainleve.CategoryTheory.Triangulated.Generators.Adjunction
 import QPainleve.CategoryTheory.Triangulated.Orthogonal.Adjunction
-import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator
+import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Adjunction
 
 /-! # Perfect pullbacks and the kernel of derived direct image -/
 
@@ -22,11 +22,11 @@ open CategoryTheory.Pretriangulated CategoryTheory.MonoidalCategory DerivedCateg
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
 open TauCeti.AlgebraicGeometry.Coherent
 
-universe u v
+universe u v w
 
 namespace AlgebraicGeometry.Scheme.Hom
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
-    [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{u} Y.Modules]
+    [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
     [IsLocallyNoetherian Y] {H : InvertibleSheaf Y} (hH : (LineBundleClass.mk H).IsAmple)
     (hf : ∀ U, IsIso (f.app U))
     (h : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj (𝟙_ X.Modules)))
@@ -87,8 +87,8 @@ theorem isZero_totalDirectImage_iff_rightOrthogonal_pullback
     IsZero (f.totalDirectImage.obj K) ↔ (B).rightOrthogonal K := by
   have : CompactSpace Y := hH.compactSpace
   have : IsNoetherian Y := {}
-  rw [isZero_iff_rightOrthogonal_isPerfect hK, ← triangEnvelope_invertibleSheaf_eq_isPerfect hH]
-  exact (f.derivedPullbackAdj.rightOrthogonal_triangEnvelope_ofObj_iff _ _
-    (fun L ↦ f.nonempty_iso_derivedPullback_singleFunctor_invertibleSheaf L 0) K).symm
+  exact f.derivedPullbackAdj.isZero_iff_rightOrthogonal_of_triangEnvelope_eq_isPerfect _ _
+    (triangEnvelope_invertibleSheaf_eq_isPerfect hH)
+    (fun L ↦ f.nonempty_iso_derivedPullback_singleFunctor_invertibleSheaf L 0) hK
 
 end AlgebraicGeometry.Scheme.Hom
