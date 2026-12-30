@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Away
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.ExtensionByZero
+import TauCeti.CategoryTheory.Adjunction.Restrict
 
 /-! # Perfect complexes on the open with closed support in the ambient scheme -/
 
@@ -53,27 +54,35 @@ instance : (perfectWithClosedSupport U).IsStableUnderRetracts := by
 
 variable [HasDerivedCategory.{w} X.Modules]
 
+private theorem perfectAway_derivedExtendByZero
+    (K : (perfectWithClosedSupport U).FullSubcategory) :
+    perfectAway (U : Set X)ᶜ ((derivedExtendByZero U).obj K.obj) :=
+  (perfectAway_iff _ _).mpr ⟨(isPerfect_derivedExtendByZero_iff U K.obj).mpr
+    ((perfectWithClosedSupport_iff _ _).mp K.property),
+    disjoint_compl_left.mono_right (cohomologySupport_derivedExtendByZero_subset U K.obj)⟩
+
+private theorem perfectWithClosedSupport_derivedRestrict
+    (K : (perfectAway (U : Set X)ᶜ).FullSubcategory) :
+    perfectWithClosedSupport U (U.ι.derivedRestrict.obj K.obj) := by
+  obtain ⟨hk, hd⟩ := (perfectAway_iff _ _).mp K.property
+  refine (perfectWithClosedSupport_iff _ _).mpr ⟨isPerfect_derivedRestrict U.ι hk, ?_⟩
+  rw [cohomologySupport_derivedRestrict, Set.image_preimage_eq_inter_range, U.range_ι,
+    Set.inter_eq_self_of_subset_left (Set.disjoint_compl_left_iff_subset.mp hd)]
+  exact isClosed_cohomologySupport hk
+
 /-- Extend across the missing boundary by zero. -/
 def perfectExtendByZero :
     (perfectWithClosedSupport U).FullSubcategory ⥤
       (perfectAway (U : Set X)ᶜ).FullSubcategory :=
   (perfectAway (U : Set X)ᶜ).lift ((perfectWithClosedSupport U).ι ⋙ derivedExtendByZero U)
-    fun K ↦ (perfectAway_iff _ _).mpr ⟨(isPerfect_derivedExtendByZero_iff U K.obj).mpr
-      ((perfectWithClosedSupport_iff _ _).mp K.property),
-      disjoint_compl_left.mono_right (cohomologySupport_derivedExtendByZero_subset U K.obj)⟩
+    (perfectAway_derivedExtendByZero U)
 
 /-- Restrict to the interior. -/
 def perfectRestrict :
     (perfectAway (U : Set X)ᶜ).FullSubcategory ⥤
       (perfectWithClosedSupport U).FullSubcategory :=
   (perfectWithClosedSupport U).lift ((perfectAway (U : Set X)ᶜ).ι ⋙ U.ι.derivedRestrict)
-    fun K ↦ by
-      obtain ⟨hk, hd⟩ := (perfectAway_iff _ _).mp K.property
-      refine (perfectWithClosedSupport_iff _ _).mpr ⟨isPerfect_derivedRestrict U.ι hk, ?_⟩
-      change IsClosed (U.ι '' cohomologySupport (U.ι.derivedRestrict.obj K.obj))
-      rw [cohomologySupport_derivedRestrict, Set.image_preimage_eq_inter_range, U.range_ι,
-        Set.inter_eq_self_of_subset_left (Set.disjoint_compl_left_iff_subset.mp hd)]
-      exact isClosed_cohomologySupport hk
+    (perfectWithClosedSupport_derivedRestrict U)
 
 @[simp] theorem perfectExtendByZero_comp_ι :
     perfectExtendByZero U ⋙ (perfectAway (U : Set X)ᶜ).ι =
@@ -82,6 +91,26 @@ def perfectRestrict :
 @[simp] theorem perfectRestrict_comp_ι :
     perfectRestrict U ⋙ (perfectWithClosedSupport U).ι =
       (perfectAway (U : Set X)ᶜ).ι ⋙ U.ι.derivedRestrict := by rfl
+
+instance : (perfectExtendByZero U).CommShift ℤ :=
+  Functor.CommShift.ofComp (eqToIso (perfectExtendByZero_comp_ι U)) ℤ
+
+instance : (perfectRestrict U).CommShift ℤ :=
+  Functor.CommShift.ofComp (eqToIso (perfectRestrict_comp_ι U)) ℤ
+
+instance : NatTrans.CommShift (eqToIso (perfectExtendByZero_comp_ι U)).hom ℤ :=
+  Functor.CommShift.ofComp_compatibility _ _
+
+instance : NatTrans.CommShift (eqToIso (perfectRestrict_comp_ι U)).hom ℤ :=
+  Functor.CommShift.ofComp_compatibility _ _
+
+instance : (perfectExtendByZero U).IsTriangulated := by
+  rw [Functor.isTriangulated_iff_comp_right (eqToIso (perfectExtendByZero_comp_ι U))]
+  infer_instance
+
+instance : (perfectRestrict U).IsTriangulated := by
+  rw [Functor.isTriangulated_iff_comp_right (eqToIso (perfectRestrict_comp_ι U))]
+  infer_instance
 
 @[simp] theorem perfectExtendByZero_obj_obj (K : (perfectWithClosedSupport U).FullSubcategory) :
     ((perfectExtendByZero U).obj K).obj = (derivedExtendByZero U).obj K.obj := by rfl
@@ -107,29 +136,42 @@ def perfectRestrict :
 
 /-- Adjunction induced by extension by zero and restriction on the two full subcategories. -/
 def perfectExtendByZeroAdjunction : perfectExtendByZero U ⊣ perfectRestrict U :=
-  (derivedExtendByZeroAdjunction U).restrictFullyFaithful
-    (perfectWithClosedSupport U).fullyFaithfulι (perfectAway (U : Set X)ᶜ).fullyFaithfulι
-      (Iso.refl _) (Iso.refl _)
+  (derivedExtendByZeroAdjunction U).fullSubcategory (P := perfectWithClosedSupport U)
+    (Q := perfectAway (U : Set X)ᶜ) (perfectAway_derivedExtendByZero U)
+    (perfectWithClosedSupport_derivedRestrict U)
 
 @[simp] theorem perfectExtendByZeroAdjunction_unit_app_hom
     (K : (perfectWithClosedSupport U).FullSubcategory) :
     ((perfectExtendByZeroAdjunction U).unit.app K).hom =
       (derivedExtendByZeroAdjunction U).unit.app K.obj ≫ eqToHom (by simp) := by
   erw [eqToHom_refl, Category.comp_id]
-  change (perfectWithClosedSupport U).ι.map ((perfectExtendByZeroAdjunction U).unit.app K) = _
-  erw [perfectExtendByZeroAdjunction, Adjunction.map_restrictFullyFaithful_unit_app]
-  simp only [Functor.id_obj, ι_obj, Functor.comp_obj, Iso.refl_hom, NatTrans.id_app]
-  erw [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+  exact Adjunction.fullSubcategory_unit_app_hom _ _ _ _
 
 @[simp] theorem perfectExtendByZeroAdjunction_counit_app_hom
     (K : (perfectAway (U : Set X)ᶜ).FullSubcategory) :
     ((perfectExtendByZeroAdjunction U).counit.app K).hom =
       eqToHom (by simp) ≫ (derivedExtendByZeroAdjunction U).counit.app K.obj := by
   erw [eqToHom_refl, Category.id_comp]
-  change (perfectAway (U : Set X)ᶜ).ι.map ((perfectExtendByZeroAdjunction U).counit.app K) = _
-  erw [perfectExtendByZeroAdjunction, Adjunction.map_restrictFullyFaithful_counit_app]
-  simp only [Functor.comp_obj, ι_obj, Functor.id_obj, Iso.refl_inv, NatTrans.id_app]
-  erw [CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp]
+  exact Adjunction.fullSubcategory_counit_app_hom _ _ _ _
+
+instance : (perfectExtendByZeroAdjunction U).CommShift ℤ := by
+  apply Adjunction.CommShift.mk'
+  refine NatTrans.CommShift.of_comp_faithful (G := (perfectWithClosedSupport U).ι) ?_
+  let e := eqToIso (perfectExtendByZero_comp_ι U)
+  let r := eqToIso (perfectRestrict_comp_ι U)
+  have h : Functor.whiskerRight (perfectExtendByZeroAdjunction U).unit
+      (perfectWithClosedSupport U).ι =
+      (Functor.leftUnitor _).hom ≫ (Functor.rightUnitor _).inv ≫
+      Functor.whiskerLeft (perfectWithClosedSupport U).ι (derivedExtendByZeroAdjunction U).unit ≫
+      (Functor.associator _ _ _).inv ≫ Functor.whiskerRight e.inv U.ι.derivedRestrict ≫
+      (Functor.associator _ _ _).hom ≫ Functor.whiskerLeft (perfectExtendByZero U) r.inv ≫
+      (Functor.associator _ _ _).inv := by
+    ext K
+    simp [e, r, eqToHom_map]
+  rw [h]
+  infer_instance
+
+instance : (perfectExtendByZeroAdjunction U).IsTriangulated where
 
 instance (K : (perfectWithClosedSupport U).FullSubcategory) :
     IsIso ((perfectExtendByZeroAdjunction U).unit.app K) := by
@@ -153,6 +195,20 @@ def perfectExtendByZeroEquivalence :
 
 @[simp] theorem perfectExtendByZeroEquivalence_inverse :
     (perfectExtendByZeroEquivalence U).inverse = perfectRestrict U := by rfl
+
+instance : (perfectExtendByZeroEquivalence U).functor.CommShift ℤ :=
+  Functor.CommShift.ofIso (eqToIso (perfectExtendByZeroEquivalence_functor U).symm) ℤ
+
+instance : (perfectExtendByZeroEquivalence U).inverse.CommShift ℤ :=
+  Functor.CommShift.ofIso (eqToIso (perfectExtendByZeroEquivalence_inverse U).symm) ℤ
+
+instance : NatTrans.CommShift
+    (eqToIso (perfectExtendByZeroEquivalence_functor U).symm).hom ℤ :=
+  Functor.CommShift.ofIso_compatibility _ _
+
+instance : NatTrans.CommShift
+    (eqToIso (perfectExtendByZeroEquivalence_inverse U).symm).hom ℤ :=
+  Functor.CommShift.ofIso_compatibility _ _
 
 instance : (perfectExtendByZero U).IsEquivalence := by
   rw [← perfectExtendByZeroEquivalence_functor]
@@ -189,5 +245,22 @@ instance : (perfectRestrict U).IsEquivalence := by
       inv ((perfectExtendByZeroAdjunction U).counit.app K) ≫ eqToHom (by simp) := by
   erw [eqToHom_refl, Category.comp_id]
   rfl
+
+instance : (perfectExtendByZeroEquivalence U).CommShift ℤ := by
+  apply Equivalence.CommShift.mk'
+  have h : (perfectExtendByZeroEquivalence U).unitIso.hom =
+      (perfectExtendByZeroAdjunction U).unit ≫
+        Functor.whiskerRight (eqToIso (perfectExtendByZeroEquivalence_functor U).symm).hom
+          (perfectRestrict U) ≫
+        Functor.whiskerLeft (perfectExtendByZeroEquivalence U).functor
+          (eqToIso (perfectExtendByZeroEquivalence_inverse U).symm).hom := by
+    ext K
+    simp [eqToHom_map]
+  rw [h]
+  infer_instance
+
+instance : (perfectExtendByZeroEquivalence U).IsTriangulated :=
+  Equivalence.IsTriangulated.mk' _ (Functor.isTriangulated_of_iso
+    (eqToIso (perfectExtendByZeroEquivalence_functor U).symm))
 
 end AlgebraicGeometry.Scheme.Modules
