@@ -38,17 +38,18 @@ local notation "O" => fun m : ℤ ↦
 
 open CategoryTheory.Linear ObjectProperty
 
-variable {k : Type*} [CommRing k]
+variable {k : Type*} [CommSemiring k]
     [Linear k (DerivedCategory (Proj (MvPolynomial.homogeneousSubmodule I R)).Modules)]
-    {E : Type*} [AddCommGroup E] [Module k E] (a : ℤ) {d : ℤ}
+    {E : Type*} [AddCommMonoid E] [Module k E] (a : ℤ) {d : ℤ}
 
 local notation "P₀" => (O) (a + Fintype.card I)
 
 /-- For a trace going back by the number of coordinates, duality on the source
 is equivalent to duality on the thick subcategory of all twists. The remaining
-terms of the generating interval are orthogonal on both sides. -/
+terms of the generating interval are orthogonal on both sides. For instance inference
+with a concrete number of coordinates, give the trace source degree as `a + Fintype.card I`. -/
 theorem triangEnvelope_twistingSheaf_le_hasTraceDuality_iff
-    [∀ Y, IsSemisimpleModule k ((P₀) ⟶ Y)] (τ : ((P₀) ⟶ ((O) a)⟦d⟧) →ₗ[k] E) :
+    (τ : ((P₀) ⟶ ((O) a)⟦d⟧) →ₗ[k] E) [(hasTraceDuality τ).IsTriangulated] :
     (ofObj (O)).triangEnvelope ≤ hasTraceDuality τ ↔ hasTraceDuality τ (P₀) := by
   refine triangEnvelope_le_hasTraceDuality_iff_of_consecutive
     (O) a (Fintype.card I) τ ?_ ?_

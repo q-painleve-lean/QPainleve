@@ -20,14 +20,16 @@ open ObjectProperty
 
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
-    {k : Type*} [CommRing k] [Linear k C]
-    {E : Type*} [AddCommGroup E] [Module k E]
+    {k : Type*} [CommSemiring k] [Linear k C]
+    {E : Type*} [AddCommMonoid E] [Module k E]
 
 /-- If all earlier generators in a consecutive block are orthogonal to the trace source
-and target, testing duality on the last one suffices for the whole thick envelope. -/
+and target, testing duality on the last one suffices for the whole thick envelope.
+Over a commutative ring, the triangulated closure hypothesis follows from semisimplicity
+of all Hom modules from the source when the trace takes values in a module. -/
 theorem triangEnvelope_le_hasTraceDuality_iff_of_consecutive (K : ℤ → C)
-    (a : ℤ) (n : ℕ) {Q : C} [∀ Y, IsSemisimpleModule k (K (a + n) ⟶ Y)]
-    (τ : (K (a + n) ⟶ Q) →ₗ[k] E)
+    (a : ℤ) (n : ℕ) {Q : C} (τ : (K (a + n) ⟶ Q) →ₗ[k] E)
+    [(hasTraceDuality τ).IsTriangulated]
     (hprop : (∀ m : ℤ, a + 1 ≤ m → m < a + 1 + n → hasTraceDuality τ (K m)) →
       ∀ m : ℤ, hasTraceDuality τ (K m))
     (horth : ∀ m : ℤ, a < m → m < a + n →
