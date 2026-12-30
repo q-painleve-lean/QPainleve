@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.FiniteProjectiveDimension.Locus
+public import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.FiniteProjectiveDimension
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Single
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DCoh
 public import Mathlib.RingTheory.RegularLocalRing.Defs
@@ -20,47 +20,31 @@ open CategoryTheory CategoryTheory.Limits DerivedCategory
 open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometry
 open TauCeti.AlgebraicGeometry.Coherent
 
-universe u v
+universe u v w
 
 open TensorProduct
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X : Scheme.{u}} [IsLocallyNoetherian X]
-
-/-- A uniform bound on the projective dimension locus over a principal open gives
-the same bound on sections there. -/
-theorem isFPD_sections_basicOpen_of_subset (M : X.Modules) [M.IsFinitePresentation]
-    {U : X.Opens} (hU : IsAffineOpen U) (s : Γ(X, U)) {n : ℕ}
-    (h : (PrimeSpectrum.basicOpen s : Set (PrimeSpectrum Γ(X, U))) ⊆
-      TauCeti.Module.fpdLocus Γ(X, U) Γ(M, U) n) :
-    TauCeti.Module.IsFPD Γ(X, X.basicOpen s) Γ(M, X.basicOpen s) n := by
-  have := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
-  have := IsLocallyNoetherian.component_noetherian ⟨_, hU.basicOpen s⟩
-  have := M.finitePresentation_sections_of_isAffineOpen _ hU
-  have := isQuasicoherent_of_isFinitePresentation M
-  have : IsLocalization.Away s Γ(X, X.basicOpen s) := hU.isLocalization_basicOpen s
-  have hb := (isLocalizedModule_iff_isBaseChange (Submonoid.powers s)
-    Γ(X, X.basicOpen s) _).mp (M.isLocalizedModule_basicOpenRestrict hU s)
-  exact ((TauCeti.Module.isFPD_away_iff _ Γ(X, X.basicOpen s) s n).mpr h).of_equiv hb.equiv
+variable {X : Scheme.{u}}
 
 variable [HasDerivedCategory.{v} X.Modules]
 
-/-- A bounded coherent complex is perfect on an affine neighbourhood of any regular
-point. Only finitely many cohomology modules have to be considered, so their resolution
-bounds at the point hold simultaneously on a single principal open of an affine chart. -/
+/-- At a regular point of an affine chart with coherent coordinate ring, a bounded
+complex with finitely presented cohomology becomes perfect on a principal neighbourhood.
+The same open works for all the finitely many nonzero cohomology modules. -/
 theorem exists_isPerfect_derivedRestrict_of_isRegularLocalRing
     {K : DerivedCategory X.Modules} (hK : DCohBounded X K)
-    (x : X) [IsRegularLocalRing (X.presheaf.stalk x)] :
-    ∃ (V : X.Opens) (hV : IsAffineOpen V), x ∈ V ∧
-      letI := HasDerivedCategory.standard (Spec Γ(X, V)).Modules
-      letI := hV.isOpenImmersion_fromSpec
-      isPerfect (Spec Γ(X, V)) (hV.fromSpec.derivedRestrict.obj K) := by
-  obtain ⟨U, hU, hx, -⟩ := exists_isAffineOpen_mem_and_subset (TopologicalSpace.Opens.mem_top x)
+    {U : X.Opens} (hU : IsAffineOpen U) [TauCeti.IsCoherentRing Γ(X, U)]
+    {x : X} (hx : x ∈ U) [IsRegularLocalRing (X.presheaf.stalk x)] :
+    ∃ s : Γ(X, U), x ∈ X.basicOpen s ∧
+      ∀ [HasDerivedCategory.{w} (Spec Γ(X, X.basicOpen s)).Modules],
+      letI := (hU.basicOpen s).isOpenImmersion_fromSpec
+      isPerfect (Spec Γ(X, X.basicOpen s))
+        ((hU.basicOpen s).fromSpec.derivedRestrict.obj K) := by
   obtain ⟨hcoh, ⟨a, ha⟩, b, hb⟩ := DCohBounded.mem_iff.mp hK
   let M (i : ℤ) := (homologyFunctor X.Modules i).obj K
   have hM (i : ℤ) : (M i).IsFinitePresentation := DCoh.mem_iff.mp hcoh i
-  have := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
   have hfin (i : ℤ) := (M i).finitePresentation_sections_of_isAffineOpen _ hU
   let p := hU.primeIdealOf ⟨x, hx⟩
   let S := Localization.AtPrime p.asIdeal
@@ -83,15 +67,20 @@ theorem exists_isPerfect_derivedRestrict_of_isRegularLocalRing
   obtain ⟨_, ⟨_, ⟨s, rfl⟩, rfl⟩, hps, hs⟩ :=
     PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hp ho
   have hV := hU.basicOpen s
-  refine ⟨_, hV, (hU.mem_basicOpen_iff_notMem_primeIdealOf ⟨x, hx⟩ s).mpr hps, ?_⟩
-  let := HasDerivedCategory.standard (Spec Γ(X, X.basicOpen s)).Modules
+  have : IsLocalization.Away s Γ(X, X.basicOpen s) := hU.isLocalization_basicOpen s
+  have : TauCeti.IsCoherentRing Γ(X, X.basicOpen s) :=
+    TauCeti.IsCoherentRing.of_isLocalization (Submonoid.powers s)
+  refine ⟨s, (hU.mem_basicOpen_iff_notMem_primeIdealOf ⟨x, hx⟩ s).mpr hps, ?_⟩
+  intro _
   have := hV.isOpenImmersion_fromSpec
   let P := (isPerfect _).inverseImage hV.fromSpec.derivedRestrict
   refine P.prop_of_bounded_of_homology (X := K) (DCohBounded.mem_iff.mp hK).2 fun i ↦ ?_
   by_cases hi : i ∈ Finset.Icc a b
   · have := isQuasicoherent_of_isFinitePresentation (M i)
-    exact isPerfect_derivedRestrict_single_of_isFPD hV (isFPD_sections_basicOpen_of_subset
-      (M i) hU s (n := n) (fun _ hz ↦ Set.mem_iInter₂.mp (hs hz) i hi)) i
+    have := (M i).finitePresentation_sections_of_isAffineOpen _ hV
+    exact isPerfect_derivedRestrict_single_of_isFPD hV
+      ((isFPD_sections_basicOpen_iff (M i) hU.isCompact hU.isQuasiSeparated s n).mpr fun _ hz ↦
+        Set.mem_iInter₂.mp (hs hz) i hi) i
   · have hz : IsZero (M i) := by
       rw [Finset.mem_Icc, not_and_or, not_le, not_le] at hi
       exact hi.elim (fun h ↦ isZero_of_isGE K a i h) (fun h ↦ isZero_of_isLE K b i h)

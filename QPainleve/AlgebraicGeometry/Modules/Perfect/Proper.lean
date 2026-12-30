@@ -67,7 +67,12 @@ theorem isPerfect_totalDirectImage_of_isProper_of_isRegularLocalRing [IsProper f
           (isPerfect_derivedRestrict _ hK) (TopologicalSpace.NoetherianSpace.isCompact _)))
   let z : U.toScheme := ⟨y, hyU⟩
   have := (isRegularLocalRing_stalk_iff_of_isOpenImmersion U.ι z).mp (hr y (by rwa [centre_def]))
-  obtain ⟨V, hV, hz, hP⟩ := exists_isPerfect_derivedRestrict_of_isRegularLocalRing hc z
+  have ht : IsAffineOpen (⊤ : U.toScheme.Opens) := isAffineOpen_top _
+  have := IsLocallyNoetherian.component_noetherian ⟨_, ht⟩
+  obtain ⟨s, hz, hP⟩ := exists_isPerfect_derivedRestrict_of_isRegularLocalRing hc ht
+    (TopologicalSpace.Opens.mem_top z)
+  let V := U.toScheme.basicOpen s
+  have hV : IsAffineOpen V := ht.basicOpen s
   let := HasDerivedCategory.standard (Spec Γ(U.toScheme, V)).Modules
   have := hV.isOpenImmersion_fromSpec
   have hmem : z ∈ hV.fromSpec.opensRange := by rwa [hV.opensRange_fromSpec]

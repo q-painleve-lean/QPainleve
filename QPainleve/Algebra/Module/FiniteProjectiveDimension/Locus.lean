@@ -121,10 +121,11 @@ length of a finite projective resolution holds globally. -/
 theorem fpdLocus_eq_univ_iff (n : ℕ) : fpdLocus R M n = Set.univ ↔ IsFPD R M n :=
   (isOpen_and_eq_univ_iff M n).2
 
-omit [IsCoherentRing R] in
+omit [IsCoherentRing R] [Module.FinitePresentation R M] in
 /-- A bound holds after inverting `f` precisely when it holds throughout `D(f)`. -/
 theorem isFPD_away_iff (S : Type*) [CommRing S] [Algebra R S]
-    [IsCoherentRing S] (f : R) [IsLocalization.Away f S] (n : ℕ) :
+    [IsCoherentRing S] [Module.FinitePresentation S (S ⊗[R] M)]
+    (f : R) [IsLocalization.Away f S] (n : ℕ) :
     IsFPD S (S ⊗[R] M) n ↔
       (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum R)) ⊆ fpdLocus R M n := by
   have : Module.Flat R S := IsLocalization.flat S (Submonoid.powers f)
