@@ -8,7 +8,8 @@ module
 public import Mathlib.CategoryTheory.Triangulated.HomologicalFunctor
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Module.FinitePresentation
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+import QPainleve.CategoryTheory.Triangulated.Homology.SerreClass
+import TauCeti.Algebra.Category.FGModuleCat.Exact
 
 /-! # Finite generation in the long exact cohomology sequence of a triangle -/
 
@@ -35,16 +36,14 @@ theorem finite_homology_obj₃_of_epi (i : ℤ) (he : Epi ((F.shift (i + 1)).map
     (h₂ : Module.Finite R ((F.shift i).obj T.obj₂))
     (hp : Module.FinitePresentation R ((F.shift (i + 1)).obj T.obj₂)) :
     Module.Finite R ((F.shift i).obj T.obj₃) := by
-  let δ := (F.homologySequenceδ T i (i + 1) rfl).hom
-  have hf : Module.Finite R δ.range := by
-    have e := (ShortComplex.moduleCat_exact_iff_range_eq_ker _).mp
-      (F.homologySequence_exact₁ T hT i (i + 1) rfl)
-    rw [Module.Finite.iff_fg, show δ.range = _ from e]
-    exact Module.FinitePresentation.fg_ker _
-      ((ModuleCat.epi_iff_surjective ((F.shift (i + 1)).map T.mor₁)).mp he)
-  refine Module.Finite.of_exact (f := ((F.shift i).map T.mor₂).hom) ?_ δ.surjective_rangeRestrict
-  rw [LinearMap.exact_iff, LinearMap.ker_rangeRestrict]
-  exact ((ShortComplex.moduleCat_exact_iff_range_eq_ker _).mp
-    (F.homologySequence_exact₃ T hT i (i + 1) rfl)).symm
+  refine (ModuleCat.isFG_iff _).mp ((ModuleCat.isFG R).prop_X₂_of_shortExact
+    (T.cofiberHomologySequence_shortExact F hT i) ?_ ?_)
+  · exact (ModuleCat.isFG R).prop_of_epi (cokernel.π ((F.shift i).map T.mor₁))
+      ((ModuleCat.isFG_iff _).mpr h₂)
+  · let f := (F.shift (i + 1)).map T.mor₁
+    refine ((ModuleCat.isFG R).prop_iff_of_iso (ModuleCat.kernelIsoKer f)).mpr
+      ((ModuleCat.isFG_iff _).mpr ?_)
+    exact Module.Finite.iff_fg.mpr
+      (Module.FinitePresentation.fg_ker f.hom ((ModuleCat.epi_iff_surjective f).mp he))
 
 end CategoryTheory.Pretriangulated.Triangle
