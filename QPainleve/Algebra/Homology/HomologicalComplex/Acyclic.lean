@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.CategoryTheory.ObjectProperty.Cycles
 public import TauCeti.Algebra.Homology.HomologicalComplex.Acyclic
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone.Basic
 public import TauCeti.CategoryTheory.ObjectProperty.Extensions
@@ -24,20 +25,6 @@ variable {C D : Type*} [Category* C] [Abelian C] [Category* D] [Abelian D]
     (hF : ∀ S : ShortComplex C, S.ShortExact → P S.X₂ → P S.X₃ → (S.map F).ShortExact)
     {K : CochainComplex C ℤ}
 
-include hP in
-/-- Cycles of a bounded above acyclic complex lie in any class containing
-its terms and closed under kernels of epimorphisms. -/
-theorem Acyclic.prop_cycles_of_isStrictlyLE (b : ℤ) [K.IsStrictlyLE b] (hK : K.Acyclic)
-    (hKP : ∀ n, P (K.X n)) (n : ℤ) : P (K.cycles n) := by
-  have hz (i : ℤ) (hi : b < i) : P (K.cycles i) := by
-    have h := K.isZero_of_isStrictlyLE b i hi
-    exact P.prop_of_iso (h.iso (h.of_mono (K.iCycles i))) (hKP i)
-  induction n using Int.inductionOn' (b := b + 1) with
-  | zero => exact hz _ (by lia)
-  | succ i hi _ => exact hz _ (by lia)
-  | pred i _ ih =>
-    exact hP _ (K.shortExact_mk_iCycles_toCycles (i - 1) i (by simp) (hK _)) (hKP _) ih
-
 include hP hF in
 /-- An additive functor exact on a class closed under kernels of epimorphisms
 preserves acyclicity of bounded above complexes in that class. -/
@@ -46,7 +33,7 @@ theorem Acyclic.map_of_shortExact_of_isStrictlyLE (b : ℤ) [K.IsStrictlyLE b] (
   intro n
   have hS (i j : ℤ) (h : i + 1 = j) :=
     hF _ (K.shortExact_mk_iCycles_toCycles i j (by simpa using h) (hK _))
-      (hKP i) (hK.prop_cycles_of_isStrictlyLE P hP b hKP j)
+      (hKP i) (P.prop_cycles_of_isStrictlyLE hP b j (fun k _ ↦ hKP k) (fun k _ ↦ hK k))
   have : Epi (F.map (K.toCycles (n - 1) n)) := (hS (n - 1) n (by lia)).epi_g
   have : Mono (F.map (K.iCycles (n + 1))) := (hS (n + 1) (n + 1 + 1) rfl).mono_f
   exact mapHomologicalComplex_obj_exactAt_of_exact_map F K (CochainComplex.prev ℤ n)

@@ -7,8 +7,7 @@ module
 
 public import TauCeti.Algebra.Homology.Monoidal.KFlat.Total
 public import TauCeti.AlgebraicGeometry.Modules.Derived.KFlat
-public import QPainleve.AlgebraicGeometry.Modules.Tilde.Stalk
-import QPainleve.Algebra.Category.ModuleCat.Sheaf.TensorProduct.Flat
+public import QPainleve.AlgebraicGeometry.Modules.Tilde.Flat
 import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
 
 /-! # Bounded above flat resolutions on affine schemes -/
@@ -21,18 +20,6 @@ open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules TauCeti.AlgebraicGeometr
 universe u
 
 variable {R : CommRingCat.{u}}
-
-/-- The sheaf associated to a flat module is flat, without any finiteness hypothesis. -/
-theorem ModuleCat.preservesFiniteLimits_tensorLeft_tilde_of_flat
-    (M : ModuleCat.{u} R) [Module.Flat R M] :
-    PreservesFiniteLimits (tensorLeft ((tilde.functor R).obj M)) := by
-  apply (SheafOfModules.preservesFiniteLimits_tensorLeft_iff_flat_stalk
-    (R := (Spec R).sheaf) _).mpr
-  intro x
-  let : Algebra R ((Spec R).presheaf.stalk x) := StructureSheaf.stalkAlgebra R x
-  have h := Module.Flat.baseChange R ((Spec R).presheaf.stalk x) M
-  exact (Module.Flat.equiv_iff
-    (((tilde.extendScalarsIsoStalkFunctor x).app M).toLinearEquiv)).mp h
 
 namespace CochainComplex
 

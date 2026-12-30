@@ -27,18 +27,6 @@ variable {X Y S T : Scheme.{u}}
 local notation "P" p:arg => Functor.mapHomologicalComplex (Scheme.Modules.pullback p)
   (ComplexShape.up ℤ)
 
-/-- A K-flat resolution computes the comparison with ordinary pullback:
-the comparison is invertible exactly when the augmentation remains a quasi-isomorphism. -/
-theorem AlgebraicGeometry.Scheme.Hom.isIso_derivedPullbackCounit_app_iff_quasiIso_map
-    [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
-    (p : Y ⟶ X) {L K : CochainComplex X.Modules ℤ} (π : L ⟶ K) [L.IsKFlat] [QuasiIso π] :
-    IsIso (p.derivedPullbackCounit.app K) ↔ QuasiIso ((P p).map π) := by
-  rw [← isIso_Q_map_iff_quasiIso, ← isIso_comp_left_iff
-    (p.derivedPullback.map (Q.map π)) (p.derivedPullbackCounit.app K)]
-  have h := p.derivedPullbackCounit.naturality π
-  simp only [Functor.comp_map] at h
-  rw [h, isIso_comp_left_iff]
-
 namespace CategoryTheory.IsPullback
 
 private theorem isIso_derivedPullbackCounit_app_of_spec {R : CommRingCat.{u}}

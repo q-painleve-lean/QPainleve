@@ -6,9 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.Restriction.Exactness
-import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
-import TauCeti.AlgebraicGeometry.Modules.Stalk.Iso
-import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 import TauCeti.Algebra.Homology.HomologicalComplex.QuasiIso
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 
@@ -29,20 +26,12 @@ theorem AlgebraicGeometry.Scheme.OpenCover.quasiIso_of_restrictFunctor_map
     (𝒰 : X.OpenCover.{v}) {K L : HomologicalComplex X.Modules c} (φ : K ⟶ L)
     (h : ∀ i, QuasiIso (((Scheme.Modules.restrictFunctor (𝒰.f i)).mapHomologicalComplex c).map φ)) :
     QuasiIso φ := by
-  rw [quasiIso_iff]
-  intro n
-  rw [quasiIsoAt_iff_isIso_homologyMap, Scheme.Modules.Hom.isIso_iff_forall_bijective_stalkₗ]
-  intro x
-  obtain ⟨i, y, rfl⟩ := 𝒰.exists_eq x
-  let F := Scheme.Modules.restrictFunctor (𝒰.f i)
-  let ψ := (F.mapHomologicalComplex c).map φ
-  have : QuasiIso ψ := h i
-  have : IsIso ((homologyFunctor _ c n).map ψ) :=
-    (quasiIsoAt_iff_isIso_homologyMap ψ n).mp inferInstance
-  have : IsIso (F.map (homologyMap φ n)) :=
-    (NatIso.isIso_map_iff (F.mapHomologicalComplexCompHomologyFunctorIso c n) φ).mp this
-  exact Scheme.Modules.Hom.stalkₗ_bijective_of_isIso_restrictFunctor_map (𝒰.f i) _
-    (show 𝒰.f i y ∈ (𝒰.f i).opensRange from ⟨y, rfl⟩)
+  have hF : JointlyReflectIsomorphisms (fun i ↦ Scheme.Modules.restrictFunctor (𝒰.f i)) := by
+    constructor
+    intro A B ψ hψ
+    exact (isIso_iff_of_isOpenCover_opensRange 𝒰.f 𝒰.isOpenCover_opensRange ψ).mpr fun i ↦
+      (NatIso.isIso_map_iff (restrictFunctorIsoPullback (𝒰.f i)) ψ).mp (hψ i)
+  exact (hF.quasiIso_iff φ).mpr h
 
 /-- In a commutative square of schemes with open horizontal maps, the
 quasi-isomorphism test for pullback commutes with restriction. -/

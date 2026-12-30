@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Abelian
 public import TauCeti.AlgebraicGeometry.Modules.StrictlyPerfect.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.ShortExact
 import QPainleve.CategoryTheory.ObjectProperty.Boundaries
+import QPainleve.CategoryTheory.ObjectProperty.Cycles
 
 /-!
 # Terms and operations on strictly perfect complexes
@@ -33,16 +34,9 @@ variable {X : Scheme.{u}} {K : CochainComplex X.Modules ℤ}
 degrees at least `n` suffices to make the cycles in degree `n` finite locally free. -/
 theorem isFiniteLocallyFree_cycles_of_isStrictlyLE (b n : ℤ) [K.IsStrictlyLE b]
     (hfree : ∀ i, n ≤ i → isFiniteLocallyFree X (K.X i))
-    (hex : ∀ i, n < i → K.ExactAt i) : isFiniteLocallyFree X (K.cycles n) := by
-  have above (i : ℤ) (hi : b < i) : isFiniteLocallyFree X (K.cycles i) :=
-    (isFiniteLocallyFree X).prop_of_isZero ((K.isZero_of_isStrictlyLE b i hi).of_mono (K.iCycles i))
-  induction n using Int.inductionOn' (b := b + 1) with
-  | zero => exact above (b + 1) (by lia)
-  | succ i hi _ => exact above _ (by lia)
-  | pred i _ ih =>
-    have hs := K.shortExact_mk_iCycles_toCycles (i - 1) i (by simp) (hex i (by lia))
-    exact hs.isFiniteLocallyFree_X₁ (hfree _ le_rfl)
-      (ih (fun j hj ↦ hfree j (by lia)) (fun j hj ↦ hex j (by lia)))
+    (hex : ∀ i, n < i → K.ExactAt i) : isFiniteLocallyFree X (K.cycles n) :=
+  (isFiniteLocallyFree X).prop_cycles_of_isStrictlyLE
+    (fun _ hs ↦ hs.isFiniteLocallyFree_X₁) b n hfree hex
 
 namespace isStrictlyPerfect
 
