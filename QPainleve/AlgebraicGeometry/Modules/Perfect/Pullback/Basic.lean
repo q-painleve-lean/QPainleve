@@ -43,24 +43,6 @@ theorem map_isPerfect_derivedPullback_eq :
         (isPerfect_singleFunctor_obj (Y.isInvertible_le_isFiniteLocallyFree _ L.property) _))
   · exact fun L ↦ f.nonempty_iso_derivedPullback_singleFunctor_invertibleSheaf L 0
 
-include hH h in
-/-- Membership in the pullback block is equivalent to perfectness of the direct image
-and invertibility of the counit. -/
-theorem triangEnvelope_pullback_iff (K : DerivedCategory X.Modules) :
-    (B) K ↔ isPerfect Y (f.totalDirectImage.obj K) ∧ IsIso (f.derivedPullbackAdj.counit.app K) := by
-  rw [← f.map_isPerfect_derivedPullback_eq hH h,
-    f.map_isPerfect_derivedPullback_iff h]
-
-include hH h in
-/-- For a perfect complex, test the counit using only perfect complexes with zero
-direct image. -/
-theorem triangEnvelope_pullback_iff_leftOrthogonal {K : DerivedCategory X.Modules}
-    (hK : isPerfect X K) :
-    (B) K ↔ isPerfect Y (f.totalDirectImage.obj K) ∧
-      (isPerfect X ⊓ f.totalDirectImage.kernel).leftOrthogonal K := by
-  rw [← f.map_isPerfect_derivedPullback_eq hH h,
-    f.map_isPerfect_derivedPullback_iff_leftOrthogonal h hK]
-
 include hH in
 /-- When the direct image has quasi-coherent cohomology, its vanishing is detected
 by right orthogonality to pullbacks of line bundles. -/
