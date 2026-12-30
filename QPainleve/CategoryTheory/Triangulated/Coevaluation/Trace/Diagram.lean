@@ -30,15 +30,6 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     {F : C} {s : F ⟶ P} (hs : ∀ j, Function.Bijective
       (fun g : P ⟶ (X.obj j)⟦d - n⟧ ↦ s ≫ g))
 
-/-- The comparison has an inverse natural in the diagram. -/
-theorem diagramCoefficientTraceEquiv_symm_naturality {i j : J} (f : i ⟶ j)
-    (a : E ⟶ (T.obj i).obj₃⟦-n⟧) :
-    (diagramCoefficientTraceEquiv ho hEnd e hT hX n j).symm (a ≫ (T.map f).hom₃⟦-n⟧') =
-      (diagramCoefficientTraceEquiv ho hEnd e hT hX n i).symm a ≫ (X.map f)⟦d - n⟧' := by
-  apply (diagramCoefficientTraceEquiv ho hEnd e hT hX n j).injective
-  rw [LinearEquiv.apply_symm_apply, diagramCoefficientTraceEquiv_naturality,
-    LinearEquiv.apply_symm_apply]
-
 /-- Covariant isomorphism identifying the coefficient diagram with morphisms
 from F, when precomposition along F ⟶ P is invertible in this degree. -/
 def diagramCoefficientIsoOfBijectivePrecomp :

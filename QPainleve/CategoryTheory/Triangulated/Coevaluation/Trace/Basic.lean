@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Criterion
-public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Finite
+public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Diagram
+public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Trace.Finite
 
 /-! # Trace comparison for coevaluation coefficients -/
 
@@ -19,29 +19,6 @@ namespace CategoryTheory.ObjectProperty
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
     {P E : C} {d : ℤ}
-
-section
-
-variable
-    {k : Type*} [CommSemiring k] [Linear k C] {τ : (P ⟶ E⟦d⟧) →ₗ[k] k}
-    (ho : ∀ n : ℤ, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧))
-    {X : C} {T : Triangle C} (e : T.obj₂ ≅ X)
-    (hT : (singleton E).triangEnvelope.leftOrthogonal.extensionTriangles
-      ((singleton E).triangEnvelopeIter 0) T)
-    (hX : Linear.hasTraceDuality τ X)
-    (n : ℤ) [(shiftFunctor C (d - n)).Linear k]
-
-include ho e hT hX in
-/-- A coevaluation triangle gives finiteness on the covariant side
-of the trace pairing. -/
-theorem finite_hom_shift_of_coevaluation
-    (h : Module.Finite k (E⟦n⟧ ⟶ E⟦n⟧)) [Module.Free k (P ⟶ X⟦d - n⟧)] :
-    Module.Finite k (P ⟶ X⟦d - n⟧) :=
-  (hX.finite_hom_shift_iff_of_bijective_precomp n (s := 𝟙 P)
-    (by simp only [Category.id_comp]; exact Function.bijective_id)).mp
-      (finite_hom_of_coevaluation ho e hT n h)
-
-end
 
 variable {J : Type*} [Category* J] {X : J ⥤ C}
     {k : Type*} [Field k] [Linear k C] {τ : (P ⟶ E⟦d⟧) →ₗ[k] k}
@@ -91,5 +68,14 @@ theorem diagramCoefficientTraceEquiv_naturality {i j : J} (f : i ⟶ j)
   rw [diagramCoefficientDualEquiv_naturality, diagramCoefficientDualEquiv_apply_traceEquiv,
     diagramCoefficientDualEquiv_apply_traceEquiv]
   simp
+
+/-- The comparison has an inverse natural in the diagram. -/
+theorem diagramCoefficientTraceEquiv_symm_naturality {i j : J} (f : i ⟶ j)
+    (a : E ⟶ (T.obj i).obj₃⟦-n⟧) :
+    (diagramCoefficientTraceEquiv ho hEnd e hT hX n j).symm (a ≫ (T.map f).hom₃⟦-n⟧') =
+      (diagramCoefficientTraceEquiv ho hEnd e hT hX n i).symm a ≫ (X.map f)⟦d - n⟧' := by
+  apply (diagramCoefficientTraceEquiv ho hEnd e hT hX n j).injective
+  rw [LinearEquiv.apply_symm_apply, diagramCoefficientTraceEquiv_naturality,
+    LinearEquiv.apply_symm_apply]
 
 end CategoryTheory.ObjectProperty

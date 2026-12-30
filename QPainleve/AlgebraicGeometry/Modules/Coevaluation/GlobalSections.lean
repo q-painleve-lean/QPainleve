@@ -6,12 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Trace.Criterion
-public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Concentration
+public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Trace.Concentration
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Trace.Diagram
+public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Trace.Fiber
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Cartier
 public import QPainleve.AlgebraicGeometry.Modules.Ext.ExceptionalLine
 public import TauCeti.Algebra.Homology.DerivedCategory.IdempotentComplete
-import QPainleve.CategoryTheory.Triangulated.TraceDuality.Thick
 
 /-! # Coevaluation and global sections away from a Cartier divisor -/
 
@@ -43,14 +43,14 @@ variable {J : Type*} [Category* J] {K : J ⥤ DerivedCategory X.Modules} {d : �
       ((singleFunctor X.Modules 0).obj (𝟙_ X.Modules))⟦d⟧) →ₗ[k] k}
     (hI : I.IsEffectiveCartier)
     (hH : ∀ i : ℕ, Subsingleton (Cohomology (𝟙_ X.Modules) (i + 1)))
-    (hK : ∀ j, isPerfect X (K.obj j))
-    (hU : ∀ j, Disjoint (I.support : Set X) (cohomologySupport (K.obj j)))
+    (hU : ∀ j, Disjoint (I.support : Set X) (closure (cohomologySupport (K.obj j))))
     (hD : ∀ j, Linear.hasTraceDuality τ (K.obj j))
 
-include hI hH hK hU hD in
-/-- For a diagram of perfect complexes supported off the divisor with a trace pairing
-against the structure sheaf, coevaluation triangles exist exactly when every vertex
-has bounded, degreewise finite-dimensional derived global sections. -/
+include hI hH hU hD in
+/-- When each cohomology support has closure disjoint from the divisor, trace
+duality identifies existence of coevaluation triangles with bounded, degreewise
+finite-dimensional derived global sections at each vertex. For perfect inputs
+`isClosed_cohomologySupport` allows testing the support itself. -/
 theorem exists_coevaluation_triangle_diagram_iff_finite_globalSections
     (h₀ : Function.Surjective (baseRingToGlobalSections k X)) :
     (∃ T : J ⥤ Triangle C, Nonempty (T ⋙ Triangle.π₂ ≅ K) ∧
@@ -62,7 +62,7 @@ theorem exists_coevaluation_triangle_diagram_iff_finite_globalSections
     (subsingleton_hom_singleFunctor_shift (𝟙_ (InvertibleSheaf X)) hH)
     (surjective_algebraMap_end_singleFunctor (𝟙_ (InvertibleSheaf X)) h₀) hD ?_
   intro j
-  exact bijective_precomp_dualSheafSection_of_isPerfect hI (hK j) (hU j)
+  exact bijective_precomp_dualSheafSection hI (hU j)
 
 variable (h₀ : Function.Bijective (baseRingToGlobalSections k X))
     {T : J ⥤ Triangle (DerivedCategory X.Modules)} (e : T ⋙ Triangle.π₂ ≅ K)
@@ -80,11 +80,11 @@ def coevaluationGlobalSectionsIso :
   diagramCoefficientIsoOfBijectivePrecomp
     (subsingleton_hom_singleFunctor_shift (𝟙_ (InvertibleSheaf X)) hH)
     (bijective_algebraMap_end_singleFunctor (𝟙_ (InvertibleSheaf X)) h₀) e hT hD n
-    (s := σ) (fun j ↦ bijective_precomp_dualSheafSection_of_isPerfect hI (hK j) (hU j) _)
+    (s := σ) (fun j ↦ bijective_precomp_dualSheafSection hI (hU j) _)
 
 @[simp] theorem coevaluationGlobalSectionsIso_hom_app (j : J)
     (a : E ⟶ (T.obj j).obj₃⟦-n⟧) :
-    dsimp% (coevaluationGlobalSectionsIso hI hH hK hU hD h₀ e hT n).hom.app j a =
+    dsimp% (coevaluationGlobalSectionsIso hI hH hU hD h₀ e hT n).hom.app j a =
       σ ≫ (diagramCoefficientTraceEquiv
         (subsingleton_hom_singleFunctor_shift (𝟙_ (InvertibleSheaf X)) hH)
         (bijective_algebraMap_end_singleFunctor (𝟙_ (InvertibleSheaf X)) h₀)
@@ -93,7 +93,7 @@ def coevaluationGlobalSectionsIso :
 
 @[simp] theorem coevaluationGlobalSectionsIso_inv_app_comp (j : J)
     (a : P ⟶ (K.obj j)⟦d - n⟧) :
-    dsimp% (coevaluationGlobalSectionsIso hI hH hK hU hD h₀ e hT n).inv.app j (σ ≫ a) =
+    dsimp% (coevaluationGlobalSectionsIso hI hH hU hD h₀ e hT n).inv.app j (σ ≫ a) =
       diagramCoefficientTraceEquiv
         (subsingleton_hom_singleFunctor_shift (𝟙_ (InvertibleSheaf X)) hH)
         (bijective_algebraMap_end_singleFunctor (𝟙_ (InvertibleSheaf X)) h₀) e hT hD n j a := by
@@ -108,16 +108,15 @@ theorem nonempty_iso_biproduct_shift_of_concentrated_globalSections
     (h₀ : Function.Surjective (baseRingToGlobalSections k X))
     {U : Triangle C} (h : U ∈ distTriang _)
     (hE : Linear.hasTraceDuality τ E) (hD : Linear.hasTraceDuality τ U.obj₂)
-    (hK : isPerfect X U.obj₂)
-    (hU : Disjoint (I.support : Set X) (cohomologySupport U.obj₂))
+    (hU : Disjoint (I.support : Set X) (closure (cohomologySupport U.obj₂)))
     (hB : ∀ i : ℤ, Subsingleton (P ⟶ U.obj₁⟦i⟧))
     (hY : (singleton E).triangEnvelope U.obj₃) (m : ℤ)
     (hv : ∀ i : ℤ, i ≠ m → Subsingleton (E ⟶ U.obj₂⟦i⟧))
     (hf : Module.Finite k (E ⟶ U.obj₂⟦m⟧)) :
     Nonempty (U.obj₃ ≅ ⨁ fun _ : Fin (Module.finrank k (E ⟶ U.obj₂⟦m⟧)) ↦ E⟦d - m⟧) := by
-  have hb := (hE.fiber hD h hY).forall_subsingleton_hom_shift_iff.mpr hB
-  exact hD.nonempty_iso_biproduct_shift_of_coevaluation h (leftOrthogonal_of_subsingleton hb)
-    (s := σ) (bijective_precomp_dualSheafSection_of_isPerfect hI hK hU)
+  have hb := (hE.leftOrthogonal_obj₁_iff_subsingleton_hom_shift hD h hY).mpr hB
+  exact hD.nonempty_iso_biproduct_shift_of_coevaluation h hb
+    (s := σ) (bijective_precomp_dualSheafSection hI hU)
     (subsingleton_hom_singleFunctor_shift (𝟙_ (InvertibleSheaf X)) hH)
     (surjective_algebraMap_end_singleFunctor (𝟙_ (InvertibleSheaf X)) h₀) hY m hv hf
 

@@ -19,11 +19,13 @@ namespace CategoryTheory.ObjectProperty
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
     [IsIdempotentComplete C] {J : Type*} [Category* J] {X : J ⥤ C} {F P E : C} {d : ℤ}
-    {k : Type*} [Field k] [Linear k C] [∀ i : ℤ, (shiftFunctor C i).Linear k]
+    {k : Type*} [CommSemiring k] [Linear k C] [∀ i : ℤ, (shiftFunctor C i).Linear k]
     {τ : (P ⟶ E⟦d⟧) →ₗ[k] k}
 
 /-- Existence of coevaluation triangles detected on the covariant side of the pairing. -/
 theorem exists_coevaluation_triangle_diagram_iff_of_bijective_precomp
+    [∀ j (n : ℤ), Module.Projective k (X.obj j ⟶ E⟦n⟧)]
+    [∀ j (n : ℤ), Module.Free k (P ⟶ (X.obj j)⟦n⟧)]
     (ho : ∀ n : ℤ, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧))
     (hEnd : Function.Surjective (algebraMap k (End E)))
     (hX : ∀ j, Linear.hasTraceDuality τ (X.obj j))
