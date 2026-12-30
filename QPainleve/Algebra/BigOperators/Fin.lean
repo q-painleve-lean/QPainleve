@@ -6,9 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Order.SuccPred.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
+import Mathlib.Data.Set.Monotone
+import TauCeti.Order.Fin.Induction
 
-/-! # Products and sums of nonempty suffixes -/
+/-! # Products and sums on finite intervals and suffixes -/
 
 public section
 
@@ -36,5 +39,24 @@ theorem prod_Ici_eq_of_mul_eq
   | last =>
     rw [← Fin.top_eq_last, Finset.Ici_top, Finset.prod_singleton, Fin.top_eq_last, hlast]
   | cast j ih => rw [prod_Ici_castSucc, ih, h]
+
+/-- For an integer sequence decreasing weakly on a closed interval, the sum of
+the natural-number drops on its steps is the drop between its endpoints. -/
+theorem sum_Ico_toNat_sub_succ_of_antitoneOn {i j : Fin m} (hij : i ≤ j)
+    (f : Fin m → ℤ) (hm : AntitoneOn f (Set.Icc i j)) :
+    ∑ a ∈ Finset.Ico i j, (f a - f (Order.succ a)).toNat = (f i - f j).toNat := by
+  obtain _ | m := m
+  · exact Fin.elim0 i
+  induction i, j, hij using Fin.le_induction_castSucc with
+  | refl => simp
+  | succ i a hia ih =>
+    have hlt := a.castSucc_lt_succ
+    have he := (Finset.insert_Ico_right_eq_Ico_succ_of_not_isMax hia hlt.not_isMax).symm
+    rw [Fin.orderSucc_castSucc] at he
+    rw [he, Finset.sum_insert (by simp), Fin.orderSucc_castSucc,
+      ih (hm.mono (Set.Icc_subset_Icc_right hlt.le))]
+    have h₁ := hm ⟨le_rfl, hia.trans hlt.le⟩ ⟨hia, hlt.le⟩ hia
+    have h₂ := hm ⟨hia, hlt.le⟩ ⟨hia.trans hlt.le, le_rfl⟩ hlt.le
+    lia
 
 end Fin

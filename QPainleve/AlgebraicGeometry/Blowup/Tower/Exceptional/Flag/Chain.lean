@@ -34,7 +34,7 @@ include h ht
 variable (i : Fin (m + 1))
 
 private theorem gluing (l : Fin m)
-    (hn : ¬ E l.succ ≤ D l.castSucc)
+    (hn : ¬ E l.succ ≤ residualFactors E l.castSucc)
     (e : projectiveLine k ≅ (D l.castSucc).subscheme)
     (hr : ht.centreResidueDegree k (σ l.succ) = 1) :
     E l.castSucc = D l.castSucc ⊓ E l.succ ∧
@@ -70,27 +70,55 @@ theorem hasNonnegativeTreeDegree (L : InvertibleSheaf Y) (d : Fin (m + 1) → �
 
 end
 
+variable (L : InvertibleSheaf Y) (d : Fin (m + 1) → ℕ)
+    {j : Fin (m + 1)} (hij : i ≤ j)
+    (hn : ∀ l : Fin m, i ≤ l.castSucc → l.castSucc < j → ¬ E l.succ ≤ residualFactors E l.castSucc)
+    (hr : i < j → ht.centreResidueDegree k (σ j) = 1)
+    (e : ∀ l ∈ Finset.Ico i j, projectiveLine k ≅ (residualFactors E l).subscheme)
+    [∀ l (hl : l ∈ Finset.Ico i j), (e l hl).hom.IsOver (Spec (.of k))]
+    (ha : ∀ l ∈ Finset.Ico i j,
+      intersectionNumber k (residualFactors E l).subschemeι (LineBundleClass.mk L) = d l)
+
+include hn hr e
+
+private theorem gluing_Ico (a : Fin m) (ha : i ≤ a.castSucc) (hb : a.castSucc < j) :
+    E a.castSucc = D a.castSucc ⊓ E a.succ ∧
+      IsIso (((D a.castSucc) ⊔ E a.succ).subscheme ↘ Spec (.of k)) := by
+  apply h.gluing k ht a (hn a ha hb) (e _ (Finset.mem_Ico.mpr ⟨ha, hb⟩))
+  rcases (Fin.castSucc_lt_iff_succ_le.mp hb).eq_or_lt with he | hs
+  · rw [he]
+    exact hr (ha.trans_lt hb)
+  exact h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht _
+    (e _ (Finset.mem_Ico.mpr ⟨ha.trans a.castSucc_le_succ, hs⟩))
+
+include ha
+
+/-- On an interval of rational components with nonnegative degree, restriction to the
+remaining tail is onto. Its kernel is finite of dimension the sum of the discarded
+degrees, without any cohomology assumption on the remaining tail. -/
+theorem surjective_and_finrank_ker_tensorRestrictionMap :
+    Function.Surjective (tensorRestrictionMap k L.obj (h.mono hij)) ∧
+      Module.Finite k (LinearMap.ker (tensorRestrictionMap k L.obj (h.mono hij))) ∧
+      Module.finrank k (LinearMap.ker (tensorRestrictionMap k L.obj (h.mono hij))) =
+        ∑ l ∈ Finset.Ico i j, d l := by
+  have glue := h.gluing_Ico k ht i hn hr e
+  have ht' (l) (hl : l ∈ Finset.Ico i j) :
+      HasNonnegativeTreeDegree k L (D l) (d l) :=
+    .of_iso_projectiveLine (e l hl) (ha l hl)
+  exact ⟨surjective_tensorRestrictionMap_of_isGloballyGenerated_residualFactors hij
+    (fun l hl hlt ↦ (glue l hl hlt).1) (fun l hl hlt ↦ (glue l hl hlt).2)
+    (fun l hl hlt ↦ (ht' _ (Finset.mem_Ico.mpr ⟨hl, hlt⟩)).isGloballyGenerated),
+    finite_and_finrank_ker_tensorRestrictionMap_of_residualFactors hij
+      (fun l hl hlt ↦ (glue l hl hlt).1) (fun l hl hlt ↦ (glue l hl hlt).2) ht'⟩
+
 /-- Restriction is bijective exactly when the discarded components have degree zero.
 Only the discarded components must be projective lines of nonnegative degree
 and meet their tails properly. The retained tail may be reducible. For a
 nonempty interval the final gluing point must also be rational. -/
-theorem bijective_tensorRestrictionMap_iff (L : InvertibleSheaf Y) (d : Fin (m + 1) → ℕ)
-    {j : Fin (m + 1)} (hij : i ≤ j)
-    (hn : ∀ l : Fin m, i ≤ l.castSucc → l.castSucc < j → ¬ E l.succ ≤ D l.castSucc)
-    (hr : i < j → ht.centreResidueDegree k (σ j) = 1)
-    (e : ∀ l ∈ Finset.Ico i j, projectiveLine k ≅ (D l).subscheme)
-    [∀ l (hl : l ∈ Finset.Ico i j), (e l hl).hom.IsOver (Spec (.of k))]
-    (ha : ∀ l ∈ Finset.Ico i j,
-      intersectionNumber k (D l).subschemeι (LineBundleClass.mk L) = d l) :
+theorem bijective_tensorRestrictionMap_iff :
     Function.Bijective (tensorRestrictionMap k L.obj (h.mono hij)) ↔
       ∀ l ∈ Finset.Ico i j, d l = 0 := by
-  have glue (l : Fin m) (hl : i ≤ l.castSucc) (hlt : l.castSucc < j) :=
-    h.gluing k ht l (hn l hl hlt) (e _ (Finset.mem_Ico.mpr ⟨hl, hlt⟩)) (by
-      rcases (Fin.castSucc_lt_iff_succ_le.mp hlt).eq_or_lt with he | hs
-      · rw [he]
-        exact hr (hl.trans_lt hlt)
-      exact h.centreResidueDegree_eq_one_of_iso_projectiveLine k ht _
-        (e _ (Finset.mem_Ico.mpr ⟨hl.trans l.castSucc_le_succ, hs⟩)))
+  have glue := h.gluing_Ico k ht i hn hr e
   exact bijective_tensorRestrictionMap_of_residualFactors_iff hij
     (fun l hl hlt ↦ (glue l hl hlt).1) (fun l hl hlt ↦ (glue l hl hlt).2)
     (fun l hl ↦ .of_iso_projectiveLine (e l hl) (ha l hl))
