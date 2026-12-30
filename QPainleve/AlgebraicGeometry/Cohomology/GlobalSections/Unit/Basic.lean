@@ -44,11 +44,11 @@ def unitHomShiftLinearEquivHomologyDerivedGlobalSections :
       (K⟦n⟧)).trans <|
     (Linear.homCongr R (Iso.refl _)
       (((derivedGlobalSections R X).commShiftIso n).app K)).trans
-        (homFromRegularShiftLinearEquiv _ n)
+        (homFromRegularShiftLinearEquiv R _ n)
 
 theorem unitHomShiftLinearEquivHomologyDerivedGlobalSections_apply (f : E ⟶ K⟦n⟧) :
     unitHomShiftLinearEquivHomologyDerivedGlobalSections R K n f =
-      homFromRegularShiftLinearEquiv ((derivedGlobalSections R X).obj K) n
+      homFromRegularShiftLinearEquiv R ((derivedGlobalSections R X).obj K) n
         ((pullbackTildeAdjunction R X).singleHomRightDerivedFunctorEquiv R (ModuleCat.of R R) 0
           (K⟦n⟧) ((singleFunctor X.Modules 0).map (pullbackTildeSelfIso R X).hom ≫ f) ≫
           ((derivedGlobalSections R X).commShiftIso n).hom.app K) := by

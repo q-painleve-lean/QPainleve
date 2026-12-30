@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.KProjective
-public import Mathlib.Algebra.Homology.SingleHomology
 
 /-! # K-projectivity of single complexes -/
 

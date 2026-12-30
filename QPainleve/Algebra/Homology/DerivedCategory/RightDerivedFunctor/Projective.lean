@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Linear
-public import TauCeti.Algebra.Homology.DerivedCategory.HomFromProjective.Basic
+public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
 
 /-! # Right derived adjunction on K-projective sources -/
 
@@ -109,5 +109,37 @@ theorem homRightDerivedFunctorEquiv_symm_naturality_left (v : P' ⟶ P)
   apply (adj.homRightDerivedFunctorEquiv R P' K).injective
   rw [LinearEquiv.apply_symm_apply, homRightDerivedFunctorEquiv_naturality_left,
     LinearEquiv.apply_symm_apply]
+
+variable [PreservesFiniteLimits L]
+
+/-- When the left adjoint is exact, the K-projective comparison computes the
+ordinary derived adjunction after identifying the termwise image of the source. -/
+theorem homRightDerivedFunctorEquiv_eq_homEquiv
+    (f : Q.obj ((L.mapHomologicalComplex (.up ℤ)).obj P) ⟶ K) :
+    letI := adj.isLeftAdjoint
+    adj.homRightDerivedFunctorEquiv R P K f =
+      adj.mapDerivedCategoryAdjunction.homEquiv _ _
+        (L.mapDerivedCategoryFactors.hom.app P ≫ f) := by
+  have := adj.isLeftAdjoint
+  let p := (HomotopyCategory.quotient C (.up ℤ)).obj P
+  let e := Qh.map ((L.mapHomotopyCategoryFactors (.up ℤ)).hom.app P) ≫
+    (quotientCompQhIso D).hom.app ((L.mapHomologicalComplex (.up ℤ)).obj P)
+  have he : L.mapDerivedCategory.map ((quotientCompQhIso C).hom.app P) ≫
+      L.mapDerivedCategoryFactors.hom.app P = L.mapDerivedCategoryFactorsh.hom.app p ≫ e := by
+    dsimp only [p]
+    rw [Functor.mapDerivedCategoryFactorsh_hom_app]
+    simp only [e, Category.assoc, ← Functor.map_comp_assoc, Iso.inv_hom_id_app]
+    erw [Functor.map_id, Category.id_comp, Iso.inv_hom_id_app, Category.comp_id]
+  rw [← cancel_epi ((quotientCompQhIso C).hom.app P), homRightDerivedFunctorEquiv_apply,
+    Iso.hom_inv_id_app_assoc, ← homEquiv_naturality_left, ← Category.assoc, he,
+    adj.mapDerivedCategoryAdjunction.homEquiv_unit, Category.assoc _ e f, Functor.map_comp,
+    ← Category.assoc (adj.mapDerivedCategoryAdjunction.unit.app _)]
+  erw [adj.mapDerivedCategoryAdjunction_unit_fac_app p]
+  rw [Functor.rightDerivedFunctorUnith_app, homEquiv_unit, homEquiv_unit]
+  have hn := G.rightDerivedFunctorIsoKInjectiveReplacement.inv.naturality (e ≫ f)
+  simp only [Functor.comp_map] at hn
+  simp only [Category.assoc]
+  erw [← hn]
+  simp only [Functor.map_comp, Category.assoc, p, e]
 
 end CategoryTheory.Adjunction

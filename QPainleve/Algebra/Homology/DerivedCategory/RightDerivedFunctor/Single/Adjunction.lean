@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Projective
 public import QPainleve.Algebra.Homology.Single.Projective
+import TauCeti.Algebra.Homology.DerivedCategory.Functoriality
 
 /-! # Right derived adjunction on projective stalk complexes -/
 
@@ -87,5 +88,23 @@ theorem singleHomRightDerivedFunctorEquiv_symm_naturality_left (v : P' ⟶ P)
   apply (adj.singleHomRightDerivedFunctorEquiv R P' i K).injective
   rw [LinearEquiv.apply_symm_apply, singleHomRightDerivedFunctorEquiv_naturality_left,
     LinearEquiv.apply_symm_apply]
+
+variable [PreservesFiniteLimits L]
+
+/-- On projective stalks, the comparison is the derived adjunction for an exact
+left adjoint, using its canonical identification on stalk complexes. -/
+theorem singleHomRightDerivedFunctorEquiv_eq_homEquiv
+    (f : (singleFunctor D i).obj (L.obj P) ⟶ K) :
+    letI := adj.isLeftAdjoint
+    adj.singleHomRightDerivedFunctorEquiv R P i K f =
+      adj.mapDerivedCategoryAdjunction.homEquiv _ _
+        ((L.mapDerivedCategorySingleFunctor i).hom.app P ≫ f) := by
+  have := adj.isLeftAdjoint
+  rw [singleHomRightDerivedFunctorEquiv_apply, homRightDerivedFunctorEquiv_eq_homEquiv]
+  erw [← adj.mapDerivedCategoryAdjunction.homEquiv_naturality_left]
+  rw [← Category.assoc _ _ f, ← Category.assoc _ _ f,
+    ← L.mapDerivedCategory_map_comp_mapDerivedCategorySingleFunctor_hom_app P i]
+  simp only [← Category.assoc, ← Functor.map_comp, Iso.hom_inv_id_app, Functor.map_id,
+    Category.id_comp]
 
 end CategoryTheory.Adjunction

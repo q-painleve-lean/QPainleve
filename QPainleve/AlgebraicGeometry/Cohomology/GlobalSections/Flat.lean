@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Scalars
-public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Linear
+public import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Adjunction
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public import TauCeti.AlgebraicGeometry.Modules.Derived.GlobalSections
 
 /-! # Derived extension of scalars on a flat scheme and derived global sections -/
@@ -29,14 +30,9 @@ abbrev derivedPullbackTilde : DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCateg
   (pullbackTilde R X).mapDerivedCategory
 
 /-- Derived extension of scalars is left adjoint to derived global sections. -/
-def derivedPullbackTildeAdjunction :
+abbrev derivedPullbackTildeAdjunction :
     derivedPullbackTilde R X ⊣ derivedGlobalSections R X :=
   (pullbackTildeAdjunction R X).mapDerivedCategoryAdjunction
-
-/-- The derived adjunction is compatible with integer shifts. -/
-instance derivedPullbackTildeAdjunction_commShift :
-    (derivedPullbackTildeAdjunction R X).CommShift ℤ :=
-  (pullbackTildeAdjunction R X).mapDerivedCategoryAdjunction_commShift
 
 /-- The regular module in degree `i` extends to the structure sheaf in the same degree. -/
 def derivedPullbackTildeSingleSelfIso (i : ℤ) :

@@ -6,8 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.Derived.GlobalSections
-public import TauCeti.AlgebraicGeometry.Modules.Derived.DCoh
-public import TauCeti.Algebra.Homology.ModuleCat.Perfect.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Coherent
 import TauCeti.AlgebraicGeometry.Noetherian
 import TauCeti.Algebra.Homology.ModuleCat.Perfect.Semisimple
@@ -15,7 +13,7 @@ import TauCeti.Algebra.Homology.DerivedCategory.Bounded.Generation
 import TauCeti.AlgebraicGeometry.Cohomology.Proper.Basic
 import TauCeti.AlgebraicGeometry.Cohomology.QuasiSeparated
 
-/-! # Perfectness of derived global sections over a field -/
+/-! # Perfectness of derived global sections over a commutative semisimple ring -/
 
 public section
 
@@ -26,12 +24,12 @@ open TauCeti.AlgebraicGeometry.Scheme.Modules
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable (k : Type u) [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
+variable (k : Type u) [CommRing k] [IsSemisimpleRing k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
     [IsProper (X ↘ Spec (.of k))] [HasDerivedCategory.{w} X.Modules]
     [HasDerivedCategory.{w'} (ModuleCat.{u} k)]
 
-/-- On a proper scheme over a field the derived global sections of a finitely presented
-sheaf in degree zero form a perfect complex. -/
+/-- On a proper scheme over a commutative semisimple ring, a
+finitely presented sheaf in degree zero has perfect derived global sections. -/
 theorem isPerfect_derivedGlobalSections_singleFunctor_zero (M : X.Modules)
     [M.IsFinitePresentation] :
     IsPerfect k ((derivedGlobalSections k X).obj ((singleFunctor X.Modules 0).obj M)) := by
@@ -54,8 +52,8 @@ theorem isPerfect_derivedGlobalSections_singleFunctor_zero (M : X.Modules)
 
 open TauCeti.AlgebraicGeometry.Coherent
 
-/-- Derived global sections over a field send bounded coherent complexes on a proper scheme
-to perfect complexes. -/
+/-- Over a commutative semisimple ring, derived global sections send bounded coherent
+complexes on a proper scheme to perfect complexes. -/
 theorem isPerfect_derivedGlobalSections_of_DCohBounded {K : DerivedCategory X.Modules}
     (hK : DCohBounded X K) : IsPerfect k ((derivedGlobalSections k X).obj K) := by
   let P := ObjectProperty.inverseImage (IsPerfect k) (derivedGlobalSections k X)
@@ -69,7 +67,8 @@ theorem isPerfect_derivedGlobalSections_of_DCohBounded {K : DerivedCategory X.Mo
 
 open TauCeti.AlgebraicGeometry
 
-/-- Derived global sections preserve perfection on a proper scheme over a field. -/
+/-- On a proper scheme over a commutative semisimple ring, derived global sections
+preserve perfection. -/
 theorem isPerfect_derivedGlobalSections_of_isPerfect {K : DerivedCategory X.Modules}
     (hK : isPerfect X K) :
     IsPerfect k ((derivedGlobalSections k X).obj K) := by

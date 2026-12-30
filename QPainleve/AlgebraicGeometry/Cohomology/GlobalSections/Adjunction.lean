@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Basic
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Tilde.Basic
 
 /-! # The left adjoint to base-linear global sections -/

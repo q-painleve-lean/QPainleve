@@ -22,20 +22,26 @@ universe u w w'
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable (k : Type u) [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
-    [HasDerivedCategory.{w} X.Modules] [HasDerivedCategory.{w'} (ModuleCat.{u} k)]
-    [IsProper (X ↘ Spec (.of k))]
-
-variable {K : DerivedCategory X.Modules}
+variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules] {K : DerivedCategory X.Modules}
 
 local notation "E" => (Functor.obj (singleFunctor X.Modules (0 : ℤ)) (𝟙_ X.Modules))
 
-/-- The graded vector space of maps from the structure sheaf to a bounded coherent complex
-is finite dimensional and supported in finitely many degrees. -/
+section
+
+variable (k : Type u) [CommRing k] [IsSemisimpleRing k] [X.Over (Spec (.of k))]
+    [HasDerivedCategory.{w'} (ModuleCat.{u} k)] [IsProper (X ↘ Spec (.of k))]
+
+/-- The graded module of maps from the structure sheaf to a bounded coherent complex
+is finitely generated and supported in finitely many degrees. -/
 theorem finite_unitHomShift_of_DCohBounded (hK : DCohBounded X K) :
     (∀ i : ℤ, Module.Finite k (E ⟶ K⟦i⟧)) ∧ {i : ℤ | ¬ Subsingleton (E ⟶ K⟦i⟧)}.Finite :=
   (isPerfect_derivedGlobalSections_iff k K).mp
     (isPerfect_derivedGlobalSections_of_DCohBounded k hK)
+
+end
+
+variable (k : Type u) [Field k] [X.Over (Spec (.of k))]
+    [HasDerivedCategory.{w'} (ModuleCat.{u} k)] [IsProper (X ↘ Spec (.of k))]
 
 /-- The length Euler characteristic is the Euler pairing with the structure sheaf. -/
 theorem derivedLengthEulerChar_eq_finsum_unitHomShift (hK : DCohBounded X K) :

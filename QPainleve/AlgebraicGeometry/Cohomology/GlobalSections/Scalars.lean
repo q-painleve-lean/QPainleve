@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
-import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 
 /-! # The adjunction comparison with global functions -/
 
