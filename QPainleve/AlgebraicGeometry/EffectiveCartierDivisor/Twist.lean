@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Inclusion
-public import TauCeti.AlgebraicGeometry.LineBundle.Power
-public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.CanonicalSection
+import QPainleve.AlgebraicGeometry.LineBundle.TensorDual.Evaluation
 
 /-!
 # Twisting modules by a Cartier divisor
@@ -125,26 +124,9 @@ theorem IsEffectiveCartier.positiveTwistIdealIso_naturality (hI : I.IsEffectiveC
 
 open CategoryTheory.MonoidalClosed
 
-local notation "dualIdeal " J:arg =>
-  Functor.obj (ihom (C := Scheme.Modules X) (sheaf J)) (𝟙_ (Scheme.Modules X))
-
-/-- Evaluation of the canonical section on the ideal is its inclusion. -/
-theorem tensorWithSection_dualSheafSection_comp_evaluation (I : X.IdealSheafData) :
-    Modules.tensorWithSection (L := dualIdeal I) I.sheaf I.dualSheafSection ≫
-      (ihom.ev (C := X.Modules) I.sheaf).app (𝟙_ X.Modules) = I.sheafι := by
-  ext U m
-  erw [Modules.Hom.comp_app, ConcreteCategory.comp_apply, Modules.tensorWithSection_app_apply,
-    Modules.tmulRight_apply]
-  refine (SheafOfModules.ihom_ev_app_tmul (R := X.sheaf) I.sheaf (𝟙_ _) U m
-    ((dualIdeal I).presheaf.map U.leTop.op I.dualSheafSection)).trans ?_
-  refine (I.sheaf.ihomObjEquiv_map_app (SheafOfModules.unit X.ringCatSheaf)
-    I.dualSheafSection U.leTop (𝟙 U) m).trans ?_
-  rw [I.ihomObjEquiv_dualSheafSection]
-  rfl
-
 /-- The positive Cartier twist is the dual of the ideal sheaf. -/
 theorem IsEffectiveCartier.dual_toInvertibleSheaf_obj (hI : I.IsEffectiveCartier) :
-    hI.toInvertibleSheaf.dual.obj = dualIdeal I := by
+    hI.toInvertibleSheaf.dual.obj = (ihom I.sheaf).obj (𝟙_ X.Modules) := by
   rw [InvertibleSheaf.dual_obj, hI.toInvertibleSheaf_obj]
   rfl
 
@@ -165,25 +147,16 @@ theorem IsEffectiveCartier.toPositiveTwist_eq_tensorWithSection
   rw [toPositiveTwist_eq_tensorWithSection, toPositiveTwist_eq_tensorWithSection,
     Modules.tensorWithSection_comp_whiskerRight]
 
-private theorem evaluation_dual_transport (L : InvertibleSheaf X) (J : X.Modules)
-    (e : L.obj = J) (d : L.dual.obj = (ihom J).obj (𝟙_ X.Modules)) :
-    L.dual.obj ◁ eqToHom e.symm ≫ (β_ _ _).hom ≫ L.evaluationDualIso.hom =
-      eqToHom d ▷ J ≫ (β_ _ _).hom ≫ (ihom.ev J).app (𝟙_ X.Modules) := by
-  subst J
-  rw [InvertibleSheaf.evaluationDualIso_hom, InvertibleSheaf.evaluationDualIsoSheaf_hom,
-    eqToIso.hom, eqToHom_refl, whiskerLeft_id, Category.id_comp,
-    BraidedCategory.braiding_naturality_left_assoc, whiskerLeft_eqToHom]
-  rfl
-
 private theorem IsEffectiveCartier.section_whiskerRight (hI : I.IsEffectiveCartier) :
-    let s := (dualIdeal I).unitHomEquivTop.symm I.dualSheafSection
+    let s := ((ihom I.sheaf).obj (𝟙_ X.Modules)).unitHomEquivTop.symm I.dualSheafSection
     (s ≫ eqToHom hI.dual_toInvertibleSheaf_obj.symm) ▷ I.sheaf ≫
       hI.dualTensorIdealIso.hom = I.tensorSheafι (𝟙_ X.Modules) := by
   dsimp only
   have he := I.tensorWithSection_dualSheafSection_comp_evaluation
   erw [Modules.tensorWithSection_def, Category.assoc] at he
-  rw [dualTensorIdealIso_hom, evaluation_dual_transport _ _ hI.toInvertibleSheaf_obj
-    hI.dual_toInvertibleSheaf_obj]
+  rw [dualTensorIdealIso_hom,
+    InvertibleSheaf.evaluationDualIso_hom_eq_ihom_ev_of_eq _ _ hI.toInvertibleSheaf_obj
+      hI.dual_toInvertibleSheaf_obj]
   erw [← comp_whiskerRight_assoc, Category.assoc, eqToHom_trans, eqToHom_refl,
     Category.comp_id, BraidedCategory.braiding_naturality_left_assoc,
     braiding_tensorUnit_left_assoc, he, tensorSheafι_eq_whiskerLeft_sheafιUnit,
@@ -221,7 +194,8 @@ theorem IsEffectiveCartier.positiveTwistIdealIso_hom_comp_toPositiveTwist
     whiskerLeft_comp, ← associator_naturality_right_assoc]
 
 /-- The canonical map vanishes after restriction to the divisor. -/
-@[reassoc]
+-- Simplify before whiskering by a tensor product expands into associators.
+@[simp↓, reassoc (attr := simp↓)]
 theorem IsEffectiveCartier.toPositiveTwist_comp_restriction
     (hI : I.IsEffectiveCartier) (M : X.Modules) :
     let N := M ⊗ hI.toInvertibleSheaf.dual.obj

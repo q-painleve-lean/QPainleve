@@ -32,7 +32,7 @@ theorem subsingleton_cohomologyOn_of_sup_of_inf (q : ℕ)
   have h₂ := AddCommGrpCat.isZero_iff_subsingleton.mpr hi
   have hex := (mayerVietorisSequence_exact M U V q (q + 1) rfl).exact 0
   have hzero : IsZero (cohomologyOn M q U ⊞ cohomologyOn M q V) :=
-    hex.isZero_X₂ (h₁.eq_of_src _ _) (h₂.eq_of_tgt _ _)
+    hex.isZero_of_both_isZero h₁ h₂
   exact AddCommGrpCat.isZero_iff_subsingleton.mp (hzero.of_mono biprod.inl)
 
 end AlgebraicGeometry.Scheme.Modules

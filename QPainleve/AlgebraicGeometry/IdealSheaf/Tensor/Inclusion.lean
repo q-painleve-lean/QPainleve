@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.CanonicalSection
 public import TauCeti.AlgebraicGeometry.IdealSheaf.QuotientSequence
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Sequence
-public import TauCeti.AlgebraicGeometry.VectorBundle.ProjectionFormula
 
 /-!
 # Inclusion of the ideal-sheaf twist
@@ -77,5 +76,24 @@ theorem tensorSheafι_whiskerRight {I : X.IdealSheafData} (N : X.Modules)
     [Mono (I.tensorSheafι N)] :
     I.tensorSheafι N ▷ I.sheaf = I.tensorSheafι (N ⊗ I.sheaf) :=
   (cancel_mono (I.tensorSheafι N)).mp (I.tensorSheafι_naturality (I.tensorSheafι N))
+
+open CategoryTheory.MonoidalClosed
+
+local notation "dualIdeal " J:arg =>
+  Functor.obj (ihom (C := Scheme.Modules X) (sheaf J)) (𝟙_ (Scheme.Modules X))
+
+/-- Evaluation of the canonical section on the ideal is its inclusion. -/
+theorem tensorWithSection_dualSheafSection_comp_evaluation (I : X.IdealSheafData) :
+    Modules.tensorWithSection (L := dualIdeal I) I.sheaf I.dualSheafSection ≫
+      (ihom.ev (C := X.Modules) I.sheaf).app (𝟙_ X.Modules) = I.sheafι := by
+  ext U m
+  erw [Modules.Hom.comp_app, ConcreteCategory.comp_apply, Modules.tensorWithSection_app_apply,
+    Modules.tmulRight_apply]
+  refine (SheafOfModules.ihom_ev_app_tmul (R := X.sheaf) I.sheaf (𝟙_ _) U m
+    ((dualIdeal I).presheaf.map U.leTop.op I.dualSheafSection)).trans ?_
+  refine (I.sheaf.ihomObjEquiv_map_app (SheafOfModules.unit X.ringCatSheaf)
+    I.dualSheafSection U.leTop (𝟙 U) m).trans ?_
+  rw [I.ihomObjEquiv_dualSheafSection]
+  rfl
 
 end AlgebraicGeometry.Scheme.IdealSheafData
