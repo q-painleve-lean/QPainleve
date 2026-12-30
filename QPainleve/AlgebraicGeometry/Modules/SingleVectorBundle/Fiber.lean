@@ -7,7 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Affine
 public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Locus
-public import QPainleve.AlgebraicGeometry.Modules.Tilde.FlatPullback
+public import QPainleve.AlgebraicGeometry.Modules.Tilde.DerivedPullback
+import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Flat
 
 /-! # The single-bundle criterion on affine charts -/
 
@@ -27,16 +28,16 @@ variable {R : CommRingCat.{u}} [HasDerivedCategory.{v} (ModuleCat.{u} R)]
 
 variable {S : CommRingCat.{u}} [HasDerivedCategory (Spec S).Modules]
 
-/-- A flat affine pullback is a bundle in one degree exactly when the extended
+/-- The derived affine pullback is a bundle in one degree exactly when the extended
 complex is perfect and the image lies in the rank locus. -/
-theorem isSingleVectorBundle_mapDerivedCategory_pullback_tilde_iff
-    [HasDerivedCategory (ModuleCat.{u} S)] (φ : R ⟶ S) [Flat (Spec.map φ)] (n : ℤ) (r : ℕ) :
+theorem isSingleVectorBundle_derivedPullback_tilde_iff
+    [HasDerivedCategory (ModuleCat.{u} S)] (φ : R ⟶ S) (n : ℤ) (r : ℕ) :
     isSingleVectorBundle (Spec S) n r
-      ((Scheme.Modules.pullback (Spec.map φ)).mapDerivedCategory.obj
+      ((Spec.map φ).derivedPullback.obj
         ((tilde.functor R).mapDerivedCategory.obj K)) ↔
       IsPerfect S ((derivedExtendScalars φ.hom).obj K) ∧
       Set.range (Spec.map φ) ⊆ K.singleDegreeHomologyRankLocus n r := by
-  have e : (Scheme.Modules.pullback (Spec.map φ)).mapDerivedCategory.obj
+  have e : (Spec.map φ).derivedPullback.obj
       ((tilde.functor R).mapDerivedCategory.obj K) ≅
       (tilde.functor S).mapDerivedCategory.obj ((derivedExtendScalars φ.hom).obj K) :=
     (derivedTildeCompDerivedPullbackIso φ).app K
@@ -56,8 +57,9 @@ theorem isSingleVectorBundle_derivedRestrict_tilde_iff
   obtain ⟨φ, rfl⟩ := Spec.map_surjective j
   rw [Spec.preimage_map]
   exact ((isSingleVectorBundle _ _ _).prop_iff_of_iso
-    ((NatIso.mapDerivedCategory (restrictFunctorIsoPullback (Spec.map φ))).app _)).trans
-      (isSingleVectorBundle_mapDerivedCategory_pullback_tilde_iff K φ n r)
+    ((NatIso.mapDerivedCategory (restrictFunctorIsoPullback (Spec.map φ))).app _ ≪≫
+      ((Spec.map φ).derivedPullbackIsoOfFlat.app _).symm)).trans
+      (isSingleVectorBundle_derivedPullback_tilde_iff K φ n r)
 
 /-- The intrinsic open on a spectrum is the derived fibre rank locus. -/
 theorem singleVectorBundleLocus_mapDerivedCategory_tilde

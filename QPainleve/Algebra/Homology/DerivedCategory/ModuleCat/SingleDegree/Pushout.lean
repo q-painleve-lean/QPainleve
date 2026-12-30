@@ -39,7 +39,7 @@ theorem isIso_derivedExtendScalarsSingleHom_of_flat [Module.Flat R A]
     IsIso (((algebraMap A B).derivedExtendScalarsSingleHom j).app M) := by
   let := HasDerivedCategory.standard (ModuleCat.{u} R)
   let := HasDerivedCategory.standard (ModuleCat.{u} S)
-  let e := (derivedRestrictExtendPushoutIso R A S B).symm.app
+  let e := (derivedRestrictExtendPushoutIso R A S B (.inl inferInstance)).symm.app
     ((singleFunctor (ModuleCat A) j).obj M) ≪≫
       (derivedExtendScalars (algebraMap R S)).mapIso
         (((F).mapDerivedCategorySingleFunctor j).app M) ≪≫
