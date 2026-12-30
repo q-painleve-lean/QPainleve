@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.Generation.Orbit
+public import QPainleve.CategoryTheory.Triangulated.Generators.Orbit
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Twist
 import QPainleve.Algebra.Category.ModuleCat.Sheaf.TensorProduct.Flat
 

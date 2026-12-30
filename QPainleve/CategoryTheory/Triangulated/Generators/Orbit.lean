@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.Generation.Support
+public import QPainleve.CategoryTheory.Triangulated.Generators.Support
 public import QPainleve.CategoryTheory.ObjectProperty.Iterate
 
 /-! # Generation by consecutive terms of an orbit -/

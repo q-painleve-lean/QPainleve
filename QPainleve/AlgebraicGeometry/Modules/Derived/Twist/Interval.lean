@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.Generation.Interval
+public import QPainleve.CategoryTheory.Triangulated.Generators.Interval
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Generation
 public import QPainleve.AlgebraicGeometry.Modules.Ext.TensorOrthogonal
 import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Pushforward
