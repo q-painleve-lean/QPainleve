@@ -40,11 +40,6 @@ theorem triangEnvelope_singleFunctor_Ico_eq_iff [Nonempty X]
     [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X (M b)] :
     (ObjectProperty.ofObj (fun i : Set.Ico a b ↦ (O) i.val)).triangEnvelope =
       (ObjectProperty.ofObj (O)).triangEnvelope ↔ a + Fintype.card ι ≤ b := by
-  obtain ⟨N, ⟨u⟩, -⟩ := MonoidalCategory.IsInvertible.exists_tensorIso (M b)
-  let v : M 1 ⊗ (M (b - 1) ⊗ N) ≅ 𝟙_ X.Modules :=
-    (α_ _ _ _).symm ≪≫ whiskerRightIso (e 1 (b - 1) ≪≫
-      eqToIso (congrArg M (show 1 + (b - 1) = b by lia))) N ≪≫ u
-  have : MonoidalCategory.IsInvertible (M 1) := .of_tensorIso v (β_ _ _ ≪≫ v)
   obtain ⟨x⟩ := ‹Nonempty X›
   obtain ⟨i, -⟩ := hs x
   have : Nonempty ι := ⟨i⟩

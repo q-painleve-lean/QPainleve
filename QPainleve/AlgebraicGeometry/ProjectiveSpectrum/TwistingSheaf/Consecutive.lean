@@ -37,9 +37,6 @@ theorem prop_singleFunctor_twistingSheaf_of_degreeOne_cover
     (h : ∀ m : ℤ, a ≤ m → m < a + Fintype.card ι →
       P ((singleFunctor _ j).obj (twistingSheaf 𝒜 m))) (b : ℤ) :
     P ((singleFunctor _ j).obj (twistingSheaf 𝒜 b)) := by
-  have := isInvertible_twistingSheaf_of_degreeOne_cover f hf hcover 1
-  have : PreservesLimits (tensorLeft (twistingSheaf 𝒜 1)) :=
-    SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree (twistingSheaf 𝒜 1)
   exact P.prop_singleFunctor_of_tensor_add (twistingSheaf 𝒜)
     (twistingSheaf.tensorObjIso f hf hcover)
     (fun i ↦ degreeOneSection (𝒜 := 𝒜) ⟨f i, hf i⟩)
