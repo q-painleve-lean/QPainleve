@@ -112,8 +112,9 @@ theorem isIso_derivedExtendScalars_mk_map_iff {L : DerivedCategory (ModuleCat.{u
     · intro j _ hj
       have := hL j
       have hf : Module.Finite R ((H j).obj L) := inferInstance
-      exact T.finite_homology_obj₃_of_isZero ht j (Z.isZero_of_isLE j (j + 1) (by lia))
-        (hK _) hf (hL _)
+      have he := (HomologySequence.epi_homologyMap_mor₁_iff T ht (j + 1)).mpr
+        ((Z.isZero_of_isLE j (j + 1) (by lia)).eq_of_tgt _ _)
+      exact T.finite_homology_obj₃_of_epi ht j he (hK _) hf (hL _)
   exact Z.isZero_of_isLE (i - 1) i (by lia)
 
 end DerivedCategory

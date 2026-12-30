@@ -14,11 +14,9 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
 public section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+open CategoryTheory CategoryTheory.Pretriangulated DerivedCategory
 
 universe u v w
-
-open DerivedCategory
 
 namespace CategoryTheory.Pretriangulated.Triangle
 
@@ -27,16 +25,14 @@ variable {R : Type u} [Ring R] [HasDerivedCategory.{w} (ModuleCat.{v} R)]
 local notation "H" => homologyFunctor (ModuleCat R)
 
 /-- Finiteness of cohomology of the third term of a triangle in degree `i`.
-Vanishing one degree higher makes the next first-arrow map surjective.
-The finite presentation of its target then controls its kernel over any ring. -/
-theorem finite_homology_obj₃_of_isZero (T : Triangle (DerivedCategory (ModuleCat.{v} R)))
-    (ht : T ∈ distTriang _) (i : ℤ) (hi : IsZero ((H (i + 1)).obj T.obj₃))
+Surjectivity of the first map in degree `i + 1` and finite presentation of
+its target ensure finite generation of its kernel over any ring. -/
+theorem finite_homology_obj₃_of_epi (T : Triangle (DerivedCategory (ModuleCat.{v} R)))
+    (ht : T ∈ distTriang _) (i : ℤ) (he : Epi ((H (i + 1)).map T.mor₁))
     (h₁ : Module.Finite R ((H (i + 1)).obj T.obj₁))
     (h₂ : Module.Finite R ((H i).obj T.obj₂))
     (hp : Module.FinitePresentation R ((H (i + 1)).obj T.obj₂)) :
     Module.Finite R ((H i).obj T.obj₃) := by
-  have he := (HomologySequence.epi_homologyMap_mor₁_iff T ht (i + 1)).mpr
-    (hi.eq_of_tgt _ _)
   let δ := (HomologySequence.δ T i (i + 1)).hom
   have hf : Module.Finite R δ.range := by
     have e := (ShortComplex.moduleCat_exact_iff_range_eq_ker _).mp
