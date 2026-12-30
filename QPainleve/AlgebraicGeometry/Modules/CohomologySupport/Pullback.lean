@@ -35,6 +35,12 @@ theorem cohomologySupport_derivedPullback_subset (K : DerivedCategory X.Modules)
   exact IsZero.of_iso ((derivedExtendScalars (f.stalkMap y).hom).map_isZero
     ((notMem_cohomologySupport_iff K (f y)).mp h)) ((f.derivedPullbackCompLinearStalkIso y).app K)
 
+/-- The same containment holds for the closed supports. -/
+theorem closure_cohomologySupport_derivedPullback_subset (K : DerivedCategory X.Modules) :
+    closure (cohomologySupport (f.derivedPullback.obj K)) ⊆ f ⁻¹' closure (cohomologySupport K) :=
+  closure_minimal ((f.cohomologySupport_derivedPullback_subset K).trans
+    (Set.preimage_mono subset_closure)) (isClosed_closure.preimage f.continuous)
+
 /-- The converse at a point only requires perfection of the original stalk there. -/
 theorem mem_cohomologySupport_derivedPullback_iff_of_isPerfect_stalk (y : Y)
     (h : letI := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk (f y)))
