@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
 public import TauCeti.AlgebraicGeometry.Modules.Linear
 public import TauCeti.AlgebraicGeometry.Modules.BaseStalk
 
@@ -30,5 +31,16 @@ by its image in the local ring. -/
   rw [smul_eq_comp_globalSectionsSmul, Hom.stalkₗ_germ, LinearMap.smul_apply, Hom.stalkₗ_germ,
     Hom.comp_app, ConcreteCategory.comp_apply, globalSectionsSmul_app_apply, N.germ_smul,
     X.presheaf.germ_res_apply, algebraMap_stalk_eq_baseRingToStalk, baseRingToStalk_apply]
+
+open scoped ModuleCat.Algebra
+
+instance (x : X) : (linearStalkFunctor x).Linear R where
+  map_smul := by
+    intro M N f r
+    apply ModuleCat.hom_ext
+    rw [linearStalkFunctor_map_hom, Hom.stalkₗ_smul]
+    change _ = algebraMap R (X.presheaf.stalk x) _ • ((linearStalkFunctor x).map _).hom
+    rw [linearStalkFunctor_map_hom]
+    rfl
 
 end AlgebraicGeometry.Scheme.Modules
