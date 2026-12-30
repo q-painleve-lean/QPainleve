@@ -37,14 +37,15 @@ theorem triangEnvelope_iff_leftOrthogonal_rightOrthogonal_of_isCompactForCoprodu
     leftOrthogonal_rightOrthogonal_localizingClosure hP,
     localizingClosure_iff_triangEnvelope hP hX]
 
-/-- Double orthogonality in a larger category suffices to prove thick generation
-in a full subcategory. Compactness is needed only in the smaller category. -/
-theorem triangEnvelope_of_leftOrthogonal_rightOrthogonal_obj
+/-- To recover compact objects in a full subcategory, one can test the
+double orthogonal using only targets from that subcategory. -/
+theorem triangEnvelope_of_hom_eq_zero_of_rightOrthogonal_obj
     [IsTriangulated C] [HasCoproducts.{v} C]
     (F : C ⥤ D) [F.Full] [F.Faithful] [F.CommShift ℤ]
     {ι : Type*} [Nonempty ι] [_root_.Small.{v} ι] (B : ι → C)
     (hB : ∀ i, IsCompactForCoproducts (B i)) {X : C} (hX : IsCompactForCoproducts X)
-    (h : (ofObj (F.obj ∘ B)).triangEnvelope.rightOrthogonal.leftOrthogonal (F.obj X)) :
+    (h : ∀ ⦃Z : C⦄ (g : F.obj X ⟶ F.obj Z),
+      (ofObj (F.obj ∘ B)).triangEnvelope.rightOrthogonal (F.obj Z) → g = 0) :
     (ofObj B).triangEnvelope X := by
   rw [triangEnvelope_iff_leftOrthogonal_rightOrthogonal_of_isCompactForCoproducts
     ((ofObj_le_iff B _).mpr hB) hX]

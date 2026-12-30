@@ -24,12 +24,12 @@ import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Stalk
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Numerical
 import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.SmoothProjective
+import QPainleve.AlgebraicGeometry.LineBundle.ClosedPoint
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.Chow.SurfaceIntersection.Fiber.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
-import TauCeti.AlgebraicGeometry.LineBundle.LocalRing
 import TauCeti.AlgebraicGeometry.Morphisms.Contraction.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 
@@ -97,10 +97,7 @@ private theorem fiber_self_intersection
     (a : (F[f,y]).subscheme ≅ projectiveLine k) :
     let L := (LineBundleClass.mk hF.toInvertibleSheaf)⁻¹
     Chow.classIntersectionNumber k X L L = 0 := by
-  have : IsClosedImmersion (C.fromSpecResidueField y) :=
-    isClosed_singleton_iff_isClosedImmersion.mp hy
-  have : Subsingleton (LineBundleClass (J[y]).subscheme) :=
-    (pullbackEquiv (asIso (C.fromSpecResidueField y).toImage)).injective.subsingleton
+  have := hy.subsingleton_lineBundleClass_ker_fromSpecResidueField
   exact Chow.classIntersectionNumber_inv_mk_toInvertibleSheaf_comap_self_eq_zero k f hF
     (a.hom.homeomorph.isHomeomorph.topologicalKrullDim_eq.trans
       (Scheme.IsCurveOver.topologicalKrullDim_eq_one (X := projectiveLine k) k)).le hJ

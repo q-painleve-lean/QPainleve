@@ -35,6 +35,15 @@ open AlgebraicGeometry.Scheme.Modules
 variable {X Y : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
   [HasDerivedCategory.{w'} Y.Modules] (i : Y ⟶ X)
 
+/-- The direct image along an isomorphism preserves perfection by restriction along
+the inverse. -/
+theorem isPerfect_totalDirectImage_of_isIso [IsIso i]
+    {K : DerivedCategory Y.Modules} (hK : isPerfect Y K) :
+    isPerfect X (i.totalDirectImage.obj K) := by
+  let e := (derivedRestrictEquivalence (asIso i)).toAdjunction.rightAdjointUniq
+    i.derivedRestrictAdjunction
+  exact (isPerfect X).prop_of_iso (e.app K) (isPerfect_derivedRestrict (inv i) hK)
+
 private theorem isPerfect_totalDirectImage_free
     (h : isPerfect X (i.totalDirectImage.obj
       ((singleFunctor Y.Modules 0).obj (SheafOfModules.unit Y.ringCatSheaf))))

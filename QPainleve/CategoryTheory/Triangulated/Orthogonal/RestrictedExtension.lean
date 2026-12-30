@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.Orthogonal.ExtensionTriangle
+public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Extension.Triangle
 import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
 /-! # Restriction of a semiorthogonal decomposition to a full subcategory -/
