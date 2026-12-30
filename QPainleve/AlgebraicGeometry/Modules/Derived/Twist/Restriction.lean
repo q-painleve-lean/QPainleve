@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Restriction.Tensor
 
 /-! # Restriction of a derived twist -/
 
@@ -19,22 +20,25 @@ universe u v w
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
+variable {X Y : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
 
-variable {Y : Scheme.{u}} [HasDerivedCategory.{w} Y.Modules] (j : Y ⟶ X) [IsOpenImmersion j]
-  {L : InvertibleSheaf X} {M : InvertibleSheaf Y} (e : L.obj.restrict j ≅ M.obj)
+variable [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
+    {L : InvertibleSheaf X} {M : InvertibleSheaf Y} (e : L.obj.restrict j ≅ M.obj)
 
 /-- Restricting the twist by a line bundle is twisting by its restriction,
 presented by any isomorphic line bundle on the open. -/
 def derivedTensorRightRestrictIso :
-    derivedTensorRight L ⋙ j.derivedRestrict ≅ j.derivedRestrict ⋙ derivedTensorRight M := by
-  let a := restrictFunctorIsoPullback j
-  let b := (a.symm.app L.obj) ≪≫ e
-  let d : tensorRight L.obj ⋙ restrictFunctor j ≅ restrictFunctor j ⋙ tensorRight M.obj :=
-    Functor.isoWhiskerLeft _ a ≪≫
-      (Functor.Monoidal.commTensorRight (Scheme.Modules.pullback j) L.obj).symm ≪≫
-      Functor.isoWhiskerLeft _ ((tensoringRight _).mapIso b) ≪≫ Functor.isoWhiskerRight a.symm _
-  exact Functor.mapDerivedCategoryCompIso _ _ ≪≫ NatIso.mapDerivedCategory d ≪≫
+    derivedTensorRight L ⋙ j.derivedRestrict ≅ j.derivedRestrict ⋙ derivedTensorRight M :=
+  Functor.mapDerivedCategoryCompIso _ _ ≪≫
+    NatIso.mapDerivedCategory (tensorRightRestrictIso j e) ≪≫
     (Functor.mapDerivedCategoryCompIso _ _).symm
+
+@[reassoc, simp]
+lemma derivedTensorRightRestrictIso_hom_app (K : DerivedCategory X.Modules) :
+    (derivedTensorRightRestrictIso j (L := L) (M := M) e).hom.app K =
+      (Functor.mapDerivedCategoryCompIso (tensorRight L.obj) (restrictFunctor j)).hom.app K ≫
+        (NatTrans.mapDerivedCategory (tensorRightRestrictIso j e).hom).app K ≫
+        (Functor.mapDerivedCategoryCompIso (restrictFunctor j) (tensorRight M.obj)).inv.app K := by
+  simp [derivedTensorRightRestrictIso]
 
 end AlgebraicGeometry.Scheme.Modules
