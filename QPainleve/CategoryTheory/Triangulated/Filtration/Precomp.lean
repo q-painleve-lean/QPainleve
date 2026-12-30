@@ -47,6 +47,14 @@ variable (T : M.DistinguishedFactors)
 
 @[simp] lemma precomp_obj_succ (i : Fin n) : (T.precomp ht).obj i.succ = T.obj i := by rfl
 
+@[simp] lemma precomp_π_zero : (T.precomp ht).π 0 = v := by rfl
+
+@[simp] lemma precomp_π_succ (i : Fin n) : (T.precomp ht).π i.succ = T.π i := by rfl
+
+@[simp] lemma precomp_δ_zero : (T.precomp ht).δ 0 = w := by rfl
+
+@[simp] lemma precomp_δ_succ (i : Fin n) : (T.precomp ht).δ i.succ = T.δ i := by rfl
+
 end DistinguishedFactors
 
 end CategoryTheory.ComposableArrows
