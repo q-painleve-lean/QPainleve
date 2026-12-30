@@ -111,30 +111,6 @@ instance derivedGraphLineGroupoids_isStack :
   (Pseudofunctor.isStack_iff_of_isEquivalence (E).hom
     (fun _ ↦ (E).isEquivalence_hom_app _)).mp inferInstance
 
-@[simp] theorem singleGraphLines_naturality_inv_app_iso_hom
-    {j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j) (M : f.graphLineGroupoids.Obj i) :
-    (((G).naturality a).inv.toNatTrans.app M).iso.hom =
-      eqToHom (by rw [Cat.Hom.comp_toFunctor, singleGraphLines_app_toFunctor]; rfl) ≫
-        ((baseChangeMap f a.as.unop).derivedPullbackSingleHom n).app M.obj.of ≫
-          eqToHom (by rw [Cat.Hom.comp_toFunctor, singleGraphLines_app_toFunctor]; rfl) := by
-  unfold singleGraphLines
-  erw [singleFamily_naturality_inv_app_iso_hom]
-  rfl
-
-@[simp] theorem singleGraphLines_naturality_hom_app_iso_hom
-    {j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j) (M : f.graphLineGroupoids.Obj i) :
-    (((G).naturality a).hom.toNatTrans.app M).iso.hom =
-      have : IsIso (((baseChangeMap f a.as.unop).derivedPullbackSingleHom n).app M.obj.of) :=
-        let H := isPullback_baseChangeMap f a.as.unop
-        H.isIso_derivedPullbackSingleHom_app_of_graphLineProperty n
-          ((congrFun (f.graphLineGroupoids_prop i) M.obj).mp M.property)
-      eqToHom (by rw [Cat.Hom.comp_toFunctor, singleGraphLines_app_toFunctor]; rfl) ≫
-        inv (((baseChangeMap f a.as.unop).derivedPullbackSingleHom n).app M.obj.of) ≫
-          eqToHom (by rw [Cat.Hom.comp_toFunctor, singleGraphLines_app_toFunctor]; rfl) := by
-  unfold singleGraphLines
-  erw [singleFamily_naturality_hom_app_iso_hom]
-  rfl
-
 theorem singleGraphLinesEquivalence_hom_app_comp_ι :
     ((E).hom.app i).toFunctor ⋙ ((L).prop i).ι =
       (f.graphLineGroupoids.prop i).ι ⋙ (singleFunctor (Y).Modules n).core := by
@@ -147,17 +123,6 @@ theorem singleGraphLinesEquivalence_hom_app_comp_ι :
     (((E).hom.app i).toFunctor.obj M).obj =
       (singleFunctor (Y).Modules n).core.obj M.obj :=
   Functor.congr_obj (f.singleGraphLinesEquivalence_hom_app_comp_ι n i) M
-
-/-- The forward equivalence carries isomorphisms, in particular line automorphisms,
-to their images under the single-degree functor. -/
-@[simp] theorem singleGraphLinesEquivalence_hom_map_hom
-    {M N : f.graphLineGroupoids.Obj i} (φ : M ⟶ N) :
-    (((E).hom.app i).toFunctor.map φ).hom =
-      eqToHom (f.singleGraphLinesEquivalence_hom_obj n i M) ≫
-        (singleFunctor (Y).Modules n).core.map φ.hom ≫
-          eqToHom (f.singleGraphLinesEquivalence_hom_obj n i N).symm :=
-  ObjectProperty.map_hom_of_comp_ι_eq (f.singleGraphLinesEquivalence_hom_app_comp_ι n i) φ
-    (f.singleGraphLinesEquivalence_hom_obj n i M) (f.singleGraphLinesEquivalence_hom_obj n i N)
 
 /-- On every test scheme, the inverse of the stack equivalence is cohomology.
 This comparison is natural in isomorphisms of the derived objects. -/
