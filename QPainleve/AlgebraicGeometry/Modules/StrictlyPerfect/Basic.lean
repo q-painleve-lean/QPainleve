@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Abelian
 public import TauCeti.AlgebraicGeometry.Modules.StrictlyPerfect.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.ShortExact
-import TauCeti.CategoryTheory.ObjectProperty.Homology
+import QPainleve.CategoryTheory.ObjectProperty.Boundaries
 
 /-!
 # Terms and operations on strictly perfect complexes
@@ -60,6 +60,14 @@ theorem isFinitePresentation_homology [IsLocallyNoetherian X] (h : isStrictlyPer
     rw [← h.term_obj i]
     exact inferInstanceAs (h.term i).obj.IsFinitePresentation
   exact (isFinitePresentation X).prop_homology_of_prop_X_prev_X_next K n (ht _) (ht _) (ht _)
+
+/-- The boundary sheaves are coherent, even when they are not vector bundles. -/
+theorem isFinitePresentation_boundaries [IsLocallyNoetherian X]
+    (h : isStrictlyPerfect X K) (i : ℤ) :
+    (kernel (K.homologyπ i)).IsFinitePresentation := by
+  have ht (n : ℤ) : isFinitePresentation X (K.X n) :=
+    (((isStrictlyPerfect_iff K).mp h).2 n).2
+  exact (isFinitePresentation X).prop_boundaries_of_prop_X_prev_X_next K i (ht _) (ht _) (ht _)
 
 /-- Shifting a complex reindexes its bundled terms. -/
 @[simp]

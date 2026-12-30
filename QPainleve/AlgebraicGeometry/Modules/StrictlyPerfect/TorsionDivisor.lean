@@ -10,7 +10,11 @@ public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Resolution
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Determinant
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Basic
 import QPainleve.Algebra.Homology.Boundaries
-import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
+import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Complex
+import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Restriction
+import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Pullback
+import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
+import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.FreeLocus
 import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Biproduct
 
 /-!
@@ -22,9 +26,10 @@ the determinant of the term as the class of the torsion divisor of `Hᵢ` plus
 the two boundary classes, in additive notation. In the alternating sum the
 boundary contributions cancel, including at the endpoints.
 
-The stalkwise projective dimension bound on cohomology is equivalent to this
-bundle condition. This argument does not cover arbitrary finite-length
-cohomology on a surface.
+For the general case we restrict to a common open where all boundaries are
+locally free. It contains the generic point and all codimension-one points,
+so the signed cycle restricts without losing any coefficients and the
+pullback on line bundle classes is injective.
 -/
 
 public section
@@ -39,7 +44,7 @@ open FiniteLocallyFreeSheaf LineBundleClass
 
 namespace AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
 
-universe w
+universe w v
 
 variable {X : Scheme.{u}} {K : CochainComplex X.Modules ℤ}
 
@@ -85,7 +90,8 @@ private lemma determinant_term (h : isStrictlyPerfect X K)
 
 /-- For a generically exact complex with vector bundle boundaries, the signed cycle of
 the cohomology sheaves represents the determinant of the terms. -/
-theorem derivedTorsionClass_eq_determinantClass_of_boundaries (h : isStrictlyPerfect X K)
+private lemma derivedTorsionClass_eq_determinantClass_of_boundaries
+    (h : isStrictlyPerfect X K)
     (hb : ∀ i, isFiniteLocallyFree X (kernel (K.homologyπ i)))
     (ht : ∀ i, genericPoint X ∉ (K.homology i).stalkSupport) :
     derivedTorsionClass (Q.obj K) = Additive.ofMul h.determinantClass := by
@@ -107,45 +113,112 @@ theorem derivedTorsionClass_eq_determinantClass_of_boundaries (h : isStrictlyPer
     (fun E hE ↦ by rw [mk_det_eq_one_of_isZero hE, ofMul_one]) _ _
       (fun i ↦ h.determinant_term hb i (ht i))).symm
 
-/-- Cohomology sheaves of stalkwise projective dimension at most one compute the
-determinant via their alternating divisors. No global bundles presenting the
-individual sheaves need to be supplied. -/
-theorem derivedTorsionClass_eq_determinantClass (h : isStrictlyPerfect X K)
-    (hd : ∀ (i : ℤ) (x : X), HasProjectiveDimensionLE
-      (ModuleCat.of (X.presheaf.stalk x) ((K.homology i).presheaf.stalk x)) 1)
-    (ht : ∀ i, genericPoint X ∉ (K.homology i).stalkSupport) :
-    derivedTorsionClass (Q.obj K) = Additive.ofMul h.determinantClass :=
-  h.derivedTorsionClass_eq_determinantClass_of_boundaries
-    (h.isFiniteLocallyFree_boundaries_iff.mpr hd) ht
+/-- A comparison on any open containing the codimension-one points is equivalent
+to the global comparison. The restriction on the right is termwise, so no separate
+choice of a strictly perfect representative on the open is needed. -/
+private lemma derivedTorsionClass_eq_determinantClass_iff_pullback
+    (h : isStrictlyPerfect X K) {U : Scheme.{u}} [Nonempty U]
+    [HasDerivedCategory.{v} U.Modules] (j : U ⟶ X) [IsOpenImmersion j]
+    (hj : ∀ p : CodimensionOnePoint X, (p : X) ∈ Set.range j) :
+    letI : IsIntegral U := isIntegral_of_isOpenImmersion j
+    letI : IsNoetherian U := isNoetherian_of_finiteType j
+    letI := j.uniqueFactorizationMonoid_stalk_of_isOpenImmersion
+    derivedTorsionClass (Q.obj K) = Additive.ofMul h.determinantClass ↔
+      derivedTorsionClass (Q.obj (((pullback j).mapHomologicalComplex (.up ℤ)).obj K)) =
+        Additive.ofMul (h.map_pullback j).determinantClass := by
+  have : IsIntegral U := isIntegral_of_isOpenImmersion j
+  have : IsNoetherian U := isNoetherian_of_finiteType j
+  have := j.uniqueFactorizationMonoid_stalk_of_isOpenImmersion
+  have hk : homologyIn (isFinitePresentation X) (Q.obj K) :=
+    homologyIn_Q_obj fun i ↦ (((isStrictlyPerfect_iff K).mp h).2 i).2
+  have e : (pullback j).mapDerivedCategory.obj (Q.obj K) ≅
+      Q.obj (((pullback j).mapHomologicalComplex (.up ℤ)).obj K) :=
+    (pullback j).mapDerivedCategoryFactors.app K
+  rw [← derivedTorsionClass_eq_of_iso e,
+    derivedTorsionClass_mapDerivedCategory_pullback j hk (Or.inr hj),
+    h.determinantClass_map_pullback, Additive.ofMul.injective.eq_iff,
+    (LineBundleClass.pullback_bijective_of_forall_mem_range j hj).1.eq_iff]
+  exact Additive.toMul.injective.eq_iff.symm
+
+/-- For every generically exact bounded complex of vector bundles on a locally
+factorial integral Noetherian scheme, the class of the alternating cycle of the
+cohomology sheaves is the determinant class. -/
+theorem derivedTorsionClass_eq_determinantClass
+    (h : isStrictlyPerfect X K) (ht : ∀ i, genericPoint X ∉ (K.homology i).stalkSupport) :
+    derivedTorsionClass (Q.obj K) = Additive.ofMul h.determinantClass := by
+  have : IsNormalScheme X := IsNormalScheme.of_uniqueFactorizationMonoid_stalk
+  obtain ⟨U, hη, hp, hb⟩ := h.exists_isFiniteLocallyFree_boundaries
+  have : Nonempty U.toScheme := ⟨⟨genericPoint X, hη⟩⟩
+  have : IsIntegral U.toScheme := isIntegral_of_isOpenImmersion U.ι
+  have : IsNoetherian U.toScheme := isNoetherian_of_finiteType U.ι
+  have := U.ι.uniqueFactorizationMonoid_stalk_of_isOpenImmersion
+  let := HasDerivedCategory.standard U.toScheme.Modules
+  have hj (p : CodimensionOnePoint X) : (p : X) ∈ Set.range U.ι := by
+    rw [U.range_ι]
+    exact hp p
+  apply (h.derivedTorsionClass_eq_determinantClass_iff_pullback U.ι hj).mpr
+  apply (h.map_pullback U.ι).derivedTorsionClass_eq_determinantClass_of_boundaries hb
+  intro i
+  rw [K.stalkSupport_homology_map_pullback, Set.mem_preimage, genericPoint_eq_of_isOpenImmersion]
+  exact ht i
 
 /-- Compute the class on any derived object given a strictly perfect representative.
-The two tests are on the derived cohomology sheaves, so need only be checked once. -/
+Generic exactness is tested on the derived cohomology sheaves. -/
 theorem derivedTorsionClass_eq_determinantClass_of_iso (h : isStrictlyPerfect X K)
     {A : DerivedCategory X.Modules} (e : A ≅ Q.obj K)
-    (hd : ∀ (i : ℤ) (x : X), HasProjectiveDimensionLE (ModuleCat.of (X.presheaf.stalk x)
-      (((homologyFunctor X.Modules i).obj A).presheaf.stalk x)) 1)
     (ht : ∀ i, genericPoint X ∉ ((homologyFunctor X.Modules i).obj A).stalkSupport) :
     derivedTorsionClass A = Additive.ofMul h.determinantClass := by
   let f (i : ℤ) : (homologyFunctor X.Modules i).obj A ≅ K.homology i :=
     (homologyFunctor X.Modules i).mapIso e ≪≫ (homologyFunctorFactors X.Modules i).app K
   rw [derivedTorsionClass_eq_of_iso e]
-  refine h.derivedTorsionClass_eq_determinantClass ?_ fun i ↦ ?_
-  · intro i x
-    exact @hasProjectiveDimensionLT_of_iso _ _ _ _ _ ((linearStalkFunctor x).mapIso (f i)) 2
-      (hd i x)
-  · rw [← stalkSupport_eq_of_iso (f i)]
-    exact ht i
+  apply h.derivedTorsionClass_eq_determinantClass
+  intro i
+  rw [← stalkSupport_eq_of_iso (f i)]
+  exact ht i
+
+/-- A complex representing a torsion sheaf in one degree has determinant equal
+to the class of its length cycle, with the sign of that degree. -/
+theorem ofMul_determinantClass_eq_smul_torsionClass (h : isStrictlyPerfect X K)
+    {M : X.Modules} [M.IsQuasicoherent] [M.IsFiniteType]
+    {i : ℤ} (e : Q.obj K ≅ (singleFunctor X.Modules i).obj M)
+    (ht : genericPoint X ∉ M.stalkSupport) :
+    Additive.ofMul h.determinantClass = (i.negOnePow : ℤ) • M.torsionClass ht := by
+  rw [← derivedTorsionClass_singleFunctor i ht]
+  apply Eq.symm
+  apply h.derivedTorsionClass_eq_determinantClass_of_iso e.symm
+  rw [← not_exists, ← mem_cohomologySupport_iff, cohomologySupport_singleFunctor]
+  exact ht
+
+omit [IsNoetherian X] in
+/-- On a projective surface, trivial determinant and Euler characteristic one
+detect the graph of a rational point among coherent torsion sheaves. -/
+theorem graphLineProperty_iff_determinantClass_eq_one_and_lengthEulerChar_eq_one
+    {M : X.Modules} (h : isStrictlyPerfect X K) {i : ℤ}
+    (e : Q.obj K ≅ (singleFunctor X.Modules i).obj M)
+    (ht : genericPoint X ∉ M.stalkSupport)
+    (k : Type u) [Field k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
+    (hd : topologicalKrullDim X = 2) :
+    (X ↘ Spec (.of k)).graphLineProperty (Core.mk M) ↔
+      h.determinantClass = 1 ∧ lengthEulerChar k M = 1 := by
+  have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+  have eM : K.homology i ≅ M :=
+    ((homologyFunctorFactors X.Modules i).app K).symm ≪≫
+      (homologyFunctor X.Modules i).mapIso e ≪≫ (singleFunctorCompHomologyFunctorIso _ i).app M
+  have : M.IsFinitePresentation :=
+    (isFinitePresentation X).prop_of_iso eM (h.isFinitePresentation_homology i)
+  rw [M.graphLineProperty_iff_torsionClass_eq_zero_and_lengthEulerChar_eq_one ht k hd,
+    ← Additive.ofMul.injective.eq_iff (a := h.determinantClass) (b := 1),
+    h.ofMul_determinantClass_eq_smul_torsionClass e ht, ofMul_one,
+    i.negOnePow.isUnit.smul_eq_zero]
 
 /-- Two strictly perfect representatives of the same torsion object have the
 same determinant. The comparison needs no chain map between them. -/
 theorem determinantClass_eq_of_iso_Q {L : CochainComplex X.Modules ℤ}
     (h : isStrictlyPerfect X K) (hL : isStrictlyPerfect X L)
     {A : DerivedCategory X.Modules} (e : A ≅ Q.obj K) (f : A ≅ Q.obj L)
-    (hd : ∀ (i : ℤ) (x : X), HasProjectiveDimensionLE (ModuleCat.of (X.presheaf.stalk x)
-      (((homologyFunctor X.Modules i).obj A).presheaf.stalk x)) 1)
     (ht : ∀ i, genericPoint X ∉ ((homologyFunctor X.Modules i).obj A).stalkSupport) :
     h.determinantClass = hL.determinantClass :=
-  Additive.ofMul.injective ((h.derivedTorsionClass_eq_determinantClass_of_iso e hd ht).symm.trans
-    (hL.derivedTorsionClass_eq_determinantClass_of_iso f hd ht))
+  Additive.ofMul.injective ((h.derivedTorsionClass_eq_determinantClass_of_iso e ht).symm.trans
+    (hL.derivedTorsionClass_eq_determinantClass_of_iso f ht))
 
 end AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
