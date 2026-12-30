@@ -35,7 +35,7 @@ include hR
 /-- A short exact sequence in an induced heart remains short exact in the
 ambient heart. This only uses the distinguished triangles representing the
 short exact sequences. -/
-theorem shortExact_map_ι_of_tStructureHeart [IsTriangulated C]
+theorem shortExact_map_ι_of_tStructureHeart
     {S : ShortComplex R.FullSubcategory} (hS : S.ShortExact) :
     (S.map R.ι).ShortExact := by
   let := P.tStructureHeart t R hR
