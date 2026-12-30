@@ -25,7 +25,7 @@ private theorem bijective_compPairing_shift_of_subsingleton (τ : (P ⟶ Q) →�
     Function.Bijective (compPairing τ (X⟦n⟧)) := by
   have : Subsingleton (X⟦n⟧ ⟶ Q) :=
     ((shiftEquiv C n).toAdjunction.homEquiv X Q).subsingleton_congr.mpr h₂
-  exact Function.bijective_of_subsingleton' _
+  exact bijective_compPairing_of_subsingleton τ h₁ this
 
 /-- Duality holds automatically where both graded Hom modules vanish. -/
 theorem hasTraceDuality_of_subsingleton (τ : (P ⟶ Q) →ₗ[k] E)

@@ -27,11 +27,14 @@ variable (s : 𝟙_ X.Modules ⟶ N)
 variable [PreservesFiniteLimits (tensorLeft N)] [HasDerivedCategory.{w} X.Modules]
     (K : DerivedCategory X.Modules)
 
-private lemma isIso_stalk_mapDerivedCategory_twistBySection
+/-- The derived section map is invertible on a stalk wherever the section is a frame
+or the complex has vanishing stalk cohomology. -/
+theorem isIso_linearStalkFunctor_mapDerivedCategory_map_derivedTwistBySection_app
     [HasDerivedCategory (ModuleCat.{u} (X.presheaf.stalk x))]
     (h : IsIso ((linearStalkFunctor x).map s) ∨ x ∉ cohomologySupport K) :
     IsIso ((linearStalkFunctor x).mapDerivedCategory.map
-      ((NatTrans.mapDerivedCategory (twistBySection N s)).app K)) := by
+      ((derivedTwistBySection N s).app K)) := by
+  rw [derivedTwistBySection_app, Functor.map_comp, isIso_comp_left_iff]
   refine (NatTrans.isIso_map_mapDerivedCategory_app_iff
     (twistBySection N s) (linearStalkFunctor x) K).mpr ?_
   intro i
@@ -52,9 +55,7 @@ theorem cohomologySupport_obj₃_subset_of_derivedTwistBySection
   let := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk x))
   by_contra ht
   apply (notMem_cohomologySupport_obj₃_iff hT x).mpr _ hx
-  simp only [Triangle.mk_mor₁, derivedTwistBySection_app, Functor.map_comp,
-    isIso_comp_left_iff]
-  apply isIso_stalk_mapDerivedCategory_twistBySection
+  apply isIso_linearStalkFunctor_mapDerivedCategory_map_derivedTwistBySection_app
   change ¬ (_ ∧ ¬ _) at ht
   tauto
 

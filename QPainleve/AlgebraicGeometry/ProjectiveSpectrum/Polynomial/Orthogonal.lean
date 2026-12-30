@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Acyclic
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Interval
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinates
 
 /-! # Sharpness of the length of the collection of consecutive twists -/
@@ -39,7 +40,6 @@ local notation "O" => fun m : ℤ ↦
 theorem subsingleton_hom_twistingSheaf_shift {a b : ℤ} (hab : a < b)
     (hb : b < a + Fintype.card I) (j : ℤ) :
     Subsingleton ((O) b ⟶ ((O) a)⟦j⟧) := by
-  have := isInvertible_polynomialTwistingSheaf R I
   exact subsingleton_hom_shift_of_tensor_add (twistingSheaf 𝒜)
     (polynomialTwistingSheafTensorIso R I)
     (subsingleton_cohomology_polynomial_twistingSheaf R I (by lia) (by lia)) j
@@ -52,7 +52,6 @@ theorem triangEnvelope_consecutive_twistingSheaf_eq_iff [Nonempty I] [Nontrivial
     (ObjectProperty.ofObj (fun i : Set.Ico a b ↦ (O) i.val)).triangEnvelope =
       (ObjectProperty.ofObj (O)).triangEnvelope ↔ a + Fintype.card I ≤ b := by
   have := nonempty_polynomial R I
-  have := isInvertible_polynomialTwistingSheaf R I
   let s : I → (𝟙_ (X).Modules ⟶ twistingSheaf 𝒜 1) := polynomialCoordinate R I
   have hs : ∀ x : X, ∃ i, IsIso ((linearStalkFunctor x).map (s i)) :=
     exists_isIso_linearStalkFunctor_map_polynomialCoordinate R I

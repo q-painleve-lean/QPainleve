@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
+public import TauCeti.RingTheory.MvPolynomial.HomogeneousLocalization
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Consecutive
 
 /-! # Consecutive twists on polynomial projective space -/
@@ -42,7 +42,8 @@ theorem prop_singleFunctor_twistingSheaf_of_consecutive
     (a : ℤ) (h : ∀ m : ℤ, a ≤ m → m < a + Fintype.card I → P ((O) m)) (b : ℤ) :
     P ((O) b) :=
   prop_singleFunctor_twistingSheaf_of_degreeOne_cover MvPolynomial.X
-    (MvPolynomial.X_mem_homogeneousSubmodule (R := R)) (iSup_basicOpen_polynomial_eq_top R I)
+    (MvPolynomial.X_mem_homogeneousSubmodule (R := R))
+    (iSup_basicOpen_eq_top _ MvPolynomial.X (MvPolynomial.irrelevant_eq_span_X I R).le)
     P 0 a h b
 
 end AlgebraicGeometry.Proj
