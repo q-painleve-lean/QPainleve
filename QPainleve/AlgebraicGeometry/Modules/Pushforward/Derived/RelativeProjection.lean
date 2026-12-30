@@ -50,6 +50,17 @@ def totalDirectImageTensorLeftIsoOfCompEq {p : X ⟶ S} {q : Y ⟶ S} (h : f ≫
       pullback p ⋙ derivedTensorLeft X ⋙ (whiskeringRight _ _ _).obj f.totalDirectImage :=
   totalDirectImageTensorLeftIsoOfIso f (pullbackCompIsoOfEq h)
 
+/-- Over a common base the coefficient map inside the direct image is the
+pullback comparison for the given triangle. -/
+@[reassoc]
+lemma totalDirectImageTensorLeftIsoOfCompEq_hom_app_app {p : X ⟶ S} {q : Y ⟶ S}
+    (h : f ≫ q = p) (V : FiniteLocallyFreeSheaf S) (K : DerivedCategory X.Modules) :
+    ((totalDirectImageTensorLeftIsoOfCompEq f h).hom.app V).app K =
+      (totalDirectImageTensorLeftIso f ((pullback q).obj V)).hom.app K ≫
+        f.totalDirectImage.map (((derivedTensorLeft X).map
+          ((pullbackCompIsoOfEq h).hom.app V)).app K) :=
+  totalDirectImageTensorLeftIsoOfIso_hom_app_app f (pullbackCompIsoOfEq h) V K
+
 /-- A bundle from the base acts on a complex pushed forward along a section
 by tensoring the original complex on the base. -/
 def totalDirectImageTensorLeftSectionIso (s : SplitEpi f) :
@@ -57,5 +68,19 @@ def totalDirectImageTensorLeftSectionIso (s : SplitEpi f) :
       (whiskeringLeft _ _ _).obj s.section_.totalDirectImage ≅
     derivedTensorLeft Y ⋙ (whiskeringRight _ _ _).obj s.section_.totalDirectImage :=
   totalDirectImageTensorLeftIsoOfIso s.section_ (pullbackCompIsoId s.id) ≪≫ leftUnitor _
+
+/-- The comparison along a section uses the identification of the iterated
+pullback with the original bundle, with no remaining unit constraint. -/
+@[reassoc]
+lemma totalDirectImageTensorLeftSectionIso_hom_app_app (s : SplitEpi f)
+    (V : FiniteLocallyFreeSheaf Y) (K : DerivedCategory Y.Modules) :
+    ((totalDirectImageTensorLeftSectionIso f s).hom.app V).app K =
+      (totalDirectImageTensorLeftIso s.section_ ((pullback f).obj V)).hom.app K ≫
+        s.section_.totalDirectImage.map (((derivedTensorLeft Y).map
+          ((pullbackCompIsoId s.id).hom.app V)).app K) := by
+  simp only [totalDirectImageTensorLeftSectionIso, Iso.trans_hom, NatTrans.comp_app,
+    leftUnitor_hom_app, NatTrans.id_app]
+  erw [Category.comp_id]
+  exact totalDirectImageTensorLeftIsoOfIso_hom_app_app s.section_ (pullbackCompIsoId s.id) V K
 
 end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf

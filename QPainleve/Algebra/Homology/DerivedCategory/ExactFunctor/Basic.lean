@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Isomorphism
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
+import TauCeti.Algebra.Homology.HomotopyCategory.Functor
 
 /-! # Testing morphisms of exact functors and joint conservativity -/
 
@@ -48,5 +49,25 @@ theorem MorphismProperty.mapDerivedCategory_app_iff
     (Arrow.isoMk (L.mapDerivedCategory.mapIso e.symm)
       (M.mapDerivedCategory.mapIso e.symm) (f.mapDerivedCategory.naturality e.inv)),
     mapDerivedCategory_app_Q_obj, P.cancel_left_of_respectsIso, P.cancel_right_of_respectsIso]
+
+open DerivedCategory in
+/-- The transformation induced by a map of exact functors acts termwise on the
+image of a complex through the homotopy category. -/
+@[reassoc]
+lemma NatTrans.mapDerivedCategory_app_Qh_obj_fac
+    {C E : Type*} [Category* C] [Abelian C] [Category* E] [Abelian E]
+    [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} E]
+    {S S' : C ⥤ E} [S.Additive] [S'.Additive]
+    [PreservesFiniteLimits S] [PreservesFiniteColimits S]
+    [PreservesFiniteLimits S'] [PreservesFiniteColimits S']
+    (σ : S ⟶ S') (K : CochainComplex C ℤ) :
+    (NatTrans.mapDerivedCategory σ).app (Qh.obj ((HomotopyCategory.quotient _ _).obj K)) ≫
+        S'.mapDerivedCategoryFactorsh.hom.app ((HomotopyCategory.quotient _ _).obj K) =
+      S.mapDerivedCategoryFactorsh.hom.app ((HomotopyCategory.quotient _ _).obj K) ≫
+        Qh.map ((HomotopyCategory.quotient _ _).map
+          ((NatTrans.mapHomologicalComplex σ _).app K)) := by
+  rw [Functor.mapDerivedCategoryFactorsh_hom_app, Functor.mapDerivedCategoryFactorsh_hom_app,
+    ← NatTrans.naturality_assoc, NatTrans.mapDerivedCategory_app_Q_obj]
+  simp [Functor.mapHomotopyCategoryFactors_inv_app]
 
 end CategoryTheory

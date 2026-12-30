@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Comp.Basic
 public import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Comp.Exact
-import TauCeti.Algebra.Homology.DerivedCategory.Functoriality
+import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Basic
 
 /-! # Right derived functors in squares with exact horizontal functors -/
 
@@ -23,27 +23,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
     {D : Type u'} [Category.{v'} D] [Abelian D] [HasDerivedCategory.{w'} D]
     {E : Type a} [Category.{b} E] [Abelian E] [HasDerivedCategory.{c} E]
     {B : Type a'} [Category.{b'} B] [Abelian B] [HasDerivedCategory.{c'} B]
-
-section
-
-variable {S S' : C ⥤ E} [S.Additive] [S'.Additive]
-    [PreservesFiniteLimits S] [PreservesFiniteColimits S]
-    [PreservesFiniteLimits S'] [PreservesFiniteColimits S']
-
-/-- The transformation induced by a map of exact functors acts termwise on the
-image of a complex through the homotopy category. -/
-@[reassoc]
-lemma NatTrans.mapDerivedCategory_app_Qh_obj_fac (σ : S ⟶ S') (K : CochainComplex C ℤ) :
-    (NatTrans.mapDerivedCategory σ).app (Qh.obj ((HomotopyCategory.quotient _ _).obj K)) ≫
-        S'.mapDerivedCategoryFactorsh.hom.app ((HomotopyCategory.quotient _ _).obj K) =
-      S.mapDerivedCategoryFactorsh.hom.app ((HomotopyCategory.quotient _ _).obj K) ≫
-        Qh.map ((HomotopyCategory.quotient _ _).map
-          ((NatTrans.mapHomologicalComplex σ _).app K)) := by
-  rw [Functor.mapDerivedCategoryFactorsh_hom_app, Functor.mapDerivedCategoryFactorsh_hom_app,
-    ← NatTrans.naturality_assoc, NatTrans.mapDerivedCategory_app_Q_obj]
-  simp [Functor.mapHomotopyCategoryFactors_inv_app]
-
-end
 
 variable [HasKInjectiveResolutions C] [HasKInjectiveResolutions E]
     {F : C ⥤ D} [F.Additive] {G : E ⥤ B} [G.Additive]
@@ -133,10 +112,9 @@ lemma NatIso.rightDerivedFunctorCompMapDerivedCategoryIso_naturality
     NatIso.rightDerivedFunctorCompMapDerivedCategoryIso_hom_app_quotient_assoc]
   erw [NatTrans.mapDerivedCategory_app_Qh_obj_fac_assoc τ ((F.mapHomologicalComplex _).obj K)]
   have hs := NatTrans.mapDerivedCategory_app_Qh_obj_fac σ K
-  have hi := congrArg (fun x ↦ S.mapDerivedCategoryFactorsh.inv.app _ ≫
-    x ≫ S'.mapDerivedCategoryFactorsh.inv.app _) hs
-  simp only [Category.assoc, Iso.inv_hom_id_app_assoc, Iso.hom_inv_id_app] at hi
-  erw [Category.comp_id] at hi
+  have hi := (CommSq.vert_inv (g := S.mapDerivedCategoryFactorsh.app _)
+    (h := S'.mapDerivedCategoryFactorsh.app _) ⟨hs⟩).w.symm
+  simp only [Iso.app_inv] at hi
   rw [← Functor.map_comp, hi, Functor.map_comp]
   erw [← G.rightDerivedFunctorUnith.naturality_assoc ((HomotopyCategory.quotient _ _).map
     ((NatTrans.mapHomologicalComplex σ _).app K))]

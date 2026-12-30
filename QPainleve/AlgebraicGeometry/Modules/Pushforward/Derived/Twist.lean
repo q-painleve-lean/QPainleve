@@ -6,8 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.ProjectionFormula
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Basic
-public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 
 /-! # The projection formula for right twists by line bundles -/
 
@@ -18,46 +16,6 @@ open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
 open CategoryTheory.MonoidalCategory TauCeti.AlgebraicGeometry
 
 universe u v w
-
-namespace AlgebraicGeometry.Scheme.Modules
-variable {X : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
-
-/-- Braiding identifies the right line bundle twist with the left action of the
-associated vector bundle. -/
-def derivedTensorRightIsoDerivedTensorLeft (L : InvertibleSheaf X) :
-    derivedTensorRight L ≅
-      (FiniteLocallyFreeSheaf.derivedTensorLeft X).obj
-        ((InvertibleSheaf.toFiniteLocallyFree X).obj L) :=
-  have : PreservesLimits (tensorLeft L.obj) :=
-    SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
-  (NatIso.mapDerivedCategory (BraidedCategory.tensorLeftIsoTensorRight L.obj).symm :
-    (tensorRight L.obj).mapDerivedCategory ≅ (tensorLeft L.obj).mapDerivedCategory)
-
-/-- Braiding commutes with a change of line bundle. -/
-lemma derivedTensorRightIsoDerivedTensorLeft_naturality
-    {L M : InvertibleSheaf X} (φ : L ⟶ M) :
-    derivedTensorRightMap φ ≫ (derivedTensorRightIsoDerivedTensorLeft M).hom =
-      (derivedTensorRightIsoDerivedTensorLeft L).hom ≫
-        (FiniteLocallyFreeSheaf.derivedTensorLeft X).map
-          ((InvertibleSheaf.toFiniteLocallyFree X).map φ) := by
-  have : PreservesLimits (tensorLeft L.obj) :=
-    SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
-  have : PreservesLimits (tensorLeft M.obj) :=
-    SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree M.obj
-  have h : (tensoringRight X.Modules).map φ.hom ≫
-      (BraidedCategory.tensorLeftIsoTensorRight M.obj).inv =
-      (BraidedCategory.tensorLeftIsoTensorRight L.obj).inv ≫
-        (tensoringLeft X.Modules).map φ.hom := by
-    apply NatTrans.ext
-    funext N
-    exact BraidedCategory.braiding_inv_naturality_right N φ.hom
-  have e := congrArg (fun τ : tensorRight L.obj ⟶ tensorLeft M.obj ↦
-    NatTrans.mapDerivedCategory τ) h
-  simp only [NatTrans.mapDerivedCategory_comp] at e
-  simp only [derivedTensorRightIsoDerivedTensorLeft, NatIso.mapDerivedCategory_hom]
-  exact e
-
-end AlgebraicGeometry.Scheme.Modules
 
 namespace AlgebraicGeometry.Scheme.Hom
 
@@ -75,6 +33,23 @@ def totalDirectImageDerivedTensorRightIso :
         ((FiniteLocallyFreeSheaf.derivedTensorLeft X).mapIso
           (InvertibleSheaf.pullbackToFiniteLocallyFreeIso f L) ≪≫
             (derivedTensorRightIsoDerivedTensorLeft _).symm) _
+
+/-- Compute the right twist comparison by braiding to the left, applying the
+projection formula, and transporting the coefficient back inside the direct image. -/
+@[reassoc]
+theorem totalDirectImageDerivedTensorRightIso_hom_app (K : DerivedCategory X.Modules) :
+    (f.totalDirectImageDerivedTensorRightIso L).hom.app K =
+      (derivedTensorRightIsoDerivedTensorLeft L).hom.app (f.totalDirectImage.obj K) ≫
+        (FiniteLocallyFreeSheaf.totalDirectImageTensorLeftIso f
+          ((InvertibleSheaf.toFiniteLocallyFree Y).obj L)).hom.app K ≫
+        f.totalDirectImage.map
+          (((FiniteLocallyFreeSheaf.derivedTensorLeft X).map
+            (InvertibleSheaf.pullbackToFiniteLocallyFreeIso f L).hom).app K ≫
+            (derivedTensorRightIsoDerivedTensorLeft
+              ((InvertibleSheaf.pullback f).obj L)).inv.app K) := by
+  simp only [totalDirectImageDerivedTensorRightIso, Iso.trans_hom, Iso.symm_hom,
+    NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.mapIso_hom]
 
 /-- Twisting by a line bundle from the target preserves and reflects morphisms
 inverted by the total direct image. -/
@@ -115,15 +90,14 @@ theorem totalDirectImageDerivedTensorRightIso_hom_naturality_left
     (derivedTensorRightIsoDerivedTensorLeft_naturality ((InvertibleSheaf.pullback f).map φ)) K
   simp only [A, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app] at hb he hc hd
-  simp only [totalDirectImageDerivedTensorRightIso, Iso.trans_hom, Iso.symm_hom,
-    NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
-    Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.mapIso_hom, Category.assoc]
+  rw [totalDirectImageDerivedTensorRightIso_hom_app,
+    totalDirectImageDerivedTensorRightIso_hom_app_assoc]
   rw [← Category.assoc, hb, Category.assoc, reassoc_of% he,
     ← Functor.map_comp, ← Functor.map_comp, reassoc_of% hc, Category.assoc]
   congr 4
-  rw [← cancel_mono
-    ((derivedTensorRightIsoDerivedTensorLeft ((InvertibleSheaf.pullback f).obj M)).hom.app K),
-    Category.assoc, Iso.inv_hom_id_app, Category.comp_id, Category.assoc, hd,
-    Iso.inv_hom_id_app_assoc]
+  exact (CommSq.vert_inv
+    (g := (derivedTensorRightIsoDerivedTensorLeft ((InvertibleSheaf.pullback f).obj L)).app K)
+    (h := (derivedTensorRightIsoDerivedTensorLeft ((InvertibleSheaf.pullback f).obj M)).app K)
+    ⟨hd⟩).w
 
 end AlgebraicGeometry.Scheme.Hom
