@@ -42,25 +42,6 @@ lemma homFromProjectiveSingleLinearEquiv_apply (k : Type*) [CommRing k] [Linear 
       (singleFunctorCompHomologyFunctorIso C n).inv.app P ≫ (homologyFunctor C n).map f :=
   TauCeti.homFromProjectiveSingleAddEquiv_apply P K n f
 
-/-- Cohomology of a shifted target in degree zero. -/
-def shiftCompHomologyFunctorZeroIso (C : Type u) [Category.{v} C] [Abelian C]
-    [HasDerivedCategory.{w} C] (n : ℤ) :
-    shiftFunctor (DerivedCategory C) n ⋙ homologyFunctor C 0 ≅ homologyFunctor C n :=
-  isoWhiskerLeft _ ((homologyFunctor C 0).isoShiftZero ℤ).symm ≪≫
-    (homologyFunctor C 0).shiftIso n 0 n (add_zero n)
-
-@[reassoc]
-lemma shiftCompHomologyFunctorZeroIso_hom_app (n : ℤ) (K : DerivedCategory C) :
-    (shiftCompHomologyFunctorZeroIso C n).hom.app K =
-      ((homologyFunctor C 0).isoShiftZero ℤ).inv.app (K⟦n⟧) ≫
-        ((homologyFunctor C 0).shiftIso n 0 n (add_zero n)).hom.app K := by rfl
-
-@[reassoc]
-lemma shiftCompHomologyFunctorZeroIso_inv_app (n : ℤ) (K : DerivedCategory C) :
-    (shiftCompHomologyFunctorZeroIso C n).inv.app K =
-      ((homologyFunctor C 0).shiftIso n 0 n (add_zero n)).inv.app K ≫
-        ((homologyFunctor C 0).isoShiftZero ℤ).hom.app (K⟦n⟧) := by rfl
-
 end
 
 variable {k : Type u} [CommRing k] [HasDerivedCategory.{w} (ModuleCat.{u} k)]
@@ -71,13 +52,13 @@ def homFromRegularShiftLinearEquiv (K : DerivedCategory (ModuleCat.{u} k)) (n : 
       (homologyFunctor (ModuleCat.{u} k) n).obj K :=
   (homFromProjectiveSingleLinearEquiv k (ModuleCat.of k k) (K⟦n⟧) 0).trans
     ((ModuleCat.homSelfLinearEquiv k _).trans
-      ((shiftCompHomologyFunctorZeroIso _ n).app K).toLinearEquiv)
+      (((homologyFunctor _ 0).isoShift n).app K).toLinearEquiv)
 
 /-- The comparison takes degree-zero cohomology and evaluates at one. -/
 lemma homFromRegularShiftLinearEquiv_apply (K : DerivedCategory (ModuleCat.{u} k)) (n : ℤ)
     (g : (singleFunctor _ 0).obj (ModuleCat.of k k) ⟶ K⟦n⟧) :
     homFromRegularShiftLinearEquiv K n g =
-      ((shiftCompHomologyFunctorZeroIso _ n).hom.app K)
+      (((homologyFunctor _ 0).isoShift n).hom.app K)
         (((singleFunctorCompHomologyFunctorIso _ 0).inv.app (ModuleCat.of k k) ≫
           (homologyFunctor _ 0).map g).hom (1 : k)) := by
   rw [← TauCeti.homFromProjectiveSingleAddEquiv_apply]
@@ -90,7 +71,7 @@ lemma homFromRegularShiftLinearEquiv_symm_apply (K : DerivedCategory (ModuleCat.
     (homFromRegularShiftLinearEquiv K n).symm x =
       (TauCeti.homFromProjectiveSingleAddEquiv (ModuleCat.of k k) (K⟦n⟧) 0).symm
         (ModuleCat.ofHom (LinearMap.toSpanSingleton k _
-          (((shiftCompHomologyFunctorZeroIso _ n).inv.app K) x))) := by
+          ((((homologyFunctor _ 0).isoShift n).inv.app K) x))) := by
   rw [← ModuleCat.homSelfLinearEquiv_symm_apply (S := k)]
   rfl
 
@@ -102,8 +83,7 @@ lemma homFromRegularShiftLinearEquiv_naturality (f : K ⟶ L) (n : ℤ)
     (g : (singleFunctor _ 0).obj (ModuleCat.of k k) ⟶ K⟦n⟧) :
     homFromRegularShiftLinearEquiv L n (g ≫ f⟦n⟧') =
       (homologyFunctor _ n).map f (homFromRegularShiftLinearEquiv K n g) := by
-  have h := (shiftCompHomologyFunctorZeroIso _ n).hom.naturality f
-  simp only [Functor.comp_map] at h
+  have h := (homologyFunctor _ 0).isoShift_hom_naturality n f
   simp only [homFromRegularShiftLinearEquiv_apply, Functor.map_comp,
     ModuleCat.hom_comp, LinearMap.comp_apply]
   exact DFunLike.congr_fun (congrArg ModuleCat.Hom.hom h) _
