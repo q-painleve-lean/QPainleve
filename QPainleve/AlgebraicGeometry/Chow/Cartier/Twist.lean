@@ -26,12 +26,15 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
 
 include hd
 
-/-- Twisting by a Cartier divisor adds the restricted degree. The divisor may
-be reducible or nonreduced and the ambient scheme need only be proper. -/
-theorem classIntersectionNumber_mul_inv_mk_toInvertibleSheaf_of_isProper
-    (L B : LineBundleClass X) :
-    classIntersectionNumber k X L (B * (mk hI.toInvertibleSheaf)⁻¹) =
-      classIntersectionNumber k X L B + LineBundleClass.intersectionNumber k I.subschemeι L := by
+/-- For a Cartier divisor representing the quotient of two classes, the difference
+of their pairings is the degree on the divisor. Only the divisor needs to have
+dimension at most one. -/
+theorem classIntersectionNumber_sub_of_div_eq_inv_mk
+    {A B : LineBundleClass X}
+    (h : A / B = (mk hI.toInvertibleSheaf)⁻¹) (L : LineBundleClass X) :
+    classIntersectionNumber k X L A - classIntersectionNumber k X L B =
+      LineBundleClass.intersectionNumber k I.subschemeι L := by
+  rw [eq_mul_of_div_eq' h]
   have h₁ := hI.eulerCharBelow_sub_eulerCharBelow_mul_mk_of_dim_lt_two k
     (hd.trans_lt (by norm_num)) B⁻¹
   have h₂ := hI.eulerCharBelow_sub_eulerCharBelow_mul_mk_of_dim_lt_two k
@@ -43,17 +46,5 @@ theorem classIntersectionNumber_mul_inv_mk_toInvertibleSheaf_of_isProper
   simp only [classIntersectionNumber_eq, mul_inv_rev, inv_inv,
     mul_comm (mk hI.toInvertibleSheaf) B⁻¹, ← mul_assoc]
   lia
-
-/-- For a Cartier divisor representing the quotient of two classes, the difference
-of their pairings is the degree on the divisor. Only the divisor needs to have
-dimension at most one. -/
-theorem classIntersectionNumber_sub_of_div_eq_inv_mk
-    {A B : LineBundleClass X}
-    (h : A / B = (mk hI.toInvertibleSheaf)⁻¹) (L : LineBundleClass X) :
-    classIntersectionNumber k X L A - classIntersectionNumber k X L B =
-      LineBundleClass.intersectionNumber k I.subschemeι L := by
-  rw [show A = B * (mk hI.toInvertibleSheaf)⁻¹ by rw [← h, mul_div_cancel],
-    classIntersectionNumber_mul_inv_mk_toInvertibleSheaf_of_isProper k hI hd,
-    add_sub_cancel_left]
 
 end TauCeti.AlgebraicGeometry.Chow

@@ -169,22 +169,10 @@ theorem exists_tensorRestrictionMap_eq
 of the left piece vanishing on the overlap. -/
 theorem nonempty_ker_tensorRestrictionMap_inf_le_right_equiv :
     Nonempty (LinearMap.ker (res (inf_le_right : I ⊓ J ≤ J)) ≃ₗ[k]
-      LinearMap.ker (res (le_sup_left : I ≤ I ⊔ J))) := by
-  let f := (res (inf_le_left : I ⊓ J ≤ I)).domRestrict
-    (LinearMap.ker (res (inf_le_right : I ⊓ J ≤ J)))
-  have hf (z) : f z ∈ LinearMap.ker (res (le_sup_left : I ≤ I ⊔ J)) := by
-    change res le_sup_left (res inf_le_left z.val) = 0
-    have hz : res (inf_le_right : I ⊓ J ≤ J) z.val = 0 := z.property
-    rw [tensorRestrictionMap_comp_apply, ← tensorRestrictionMap_comp_apply
-      (k := k) (E := E) inf_le_right le_sup_right, hz, map_zero]
-  refine ⟨LinearEquiv.ofBijective (f.codRestrict _ hf) ⟨?_, ?_⟩⟩
-  · intro x y he
-    exact Subtype.ext (tensorRestrictionMap_ext (k := k) (congrArg Subtype.val he)
-      (x.property.trans y.property.symm))
-  · rintro ⟨x, hx⟩
-    obtain ⟨z, hz, hz'⟩ := exists_tensorRestrictionMap_eq (k := k) (E := E) (I := I) (J := J)
-      x 0 ((LinearMap.mem_ker.mp hx).trans (map_zero _).symm)
-    exact ⟨⟨z, hz'⟩, Subtype.ext hz⟩
+      LinearMap.ker (res (le_sup_left : I ≤ I ⊔ J))) :=
+  ⟨LinearEquiv.ofBijective _
+    (Function.Exact.bijective_restrict_ker_of_prod_coprod
+      injective_prod_tensorRestrictionMap exact_tensorRestrictionMap)⟩
 
 /-- If every section on the intersection comes from the second piece, every section on the
 first piece extends to the union. -/
