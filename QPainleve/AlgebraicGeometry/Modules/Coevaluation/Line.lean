@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Ext.ExceptionalLine
 public import Mathlib.CategoryTheory.Triangulated.Generators
-public import Mathlib.RingTheory.SimpleModule.InjectiveProjective
 import QPainleve.CategoryTheory.Triangulated.Coevaluation.Existence
 import TauCeti.Algebra.Homology.DerivedCategory.IdempotentComplete
 import TauCeti.Algebra.Homology.ModelCategory.KInjective.Resolution
@@ -52,16 +51,5 @@ theorem leftAdjointObjIsDefined_of_finite_projective_hom_shift
   CategoryTheory.leftAdjointObjIsDefined_of_finite_projective_hom_shift
     (subsingleton_hom_singleFunctor_shift L hH)
     (surjective_algebraMap_end_singleFunctor L h₀) hs hf hp
-
-/-- Over a semisimple base, the graded maps need only be finite and supported
-in finitely many degrees. -/
-theorem leftAdjointObjIsDefined_of_finite_hom_shift [IsSemisimpleRing k]
-    (h₀ : Function.Surjective (baseRingToGlobalSections k X))
-    (hH : ∀ i : ℕ, Subsingleton (Cohomology (𝟙_ X.Modules) (i + 1)))
-    (hs : Set.Finite {n : ℤ | Nontrivial (K ⟶ E⟦n⟧)})
-    (hf : ∀ n : ℤ, Module.Finite k (K ⟶ E⟦n⟧)) :
-    (A).ι.leftAdjointObjIsDefined K :=
-  L.leftAdjointObjIsDefined_of_finite_projective_hom_shift h₀ hH hs hf
-    (fun _ ↦ Module.projective_of_isSemisimpleRing k _)
 
 end TauCeti.AlgebraicGeometry.InvertibleSheaf

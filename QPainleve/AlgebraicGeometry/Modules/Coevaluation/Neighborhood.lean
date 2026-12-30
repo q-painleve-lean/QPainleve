@@ -21,8 +21,6 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
 
-section
-
 variable {ι : Type*} {T : ι → Triangle (DerivedCategory X.Modules)}
     {D : Set X} {A : ObjectProperty (DerivedCategory X.Modules)}
     (hA : A ≤ isPerfect X) (hT : ∀ j, boundaryTriangles D A (T j))
@@ -59,30 +57,5 @@ theorem exists_open_boundaryTriangles [Finite ι] :
   rw [exists_open_boundaryTriangles_iff hT,
     (isClosed_iUnion_of_finite fun j ↦ isClosed_cohomologySupport (hp j).1).closure_eq]
   exact Set.disjoint_iUnion_right.mpr fun j ↦ (hp j).2
-
-end
-
-variable {J : Type*} [Category* J] {T : J ⥤ Triangle (DerivedCategory X.Modules)}
-    {D : Set X} {A : ObjectProperty (DerivedCategory X.Modules)}
-    (hA : A ≤ isPerfect X) (hT : ∀ j, boundaryTriangles D A (T.obj j))
-
-include hA hT in
-/-- For a finite diagram, on one open containing D, the connecting maps identify the whole
-diagram of fibres with the coefficient diagram shifted back by one. -/
-theorem exists_open_iso_derivedRestrict_of_boundaryTriangles [Finite J] :
-    ∃ V : X.Opens, D ⊆ V ∧
-      letI := HasDerivedCategory.standard V.toScheme.Modules
-      ∃ e : ((T ⋙ Triangle.π₃) ⋙ V.ι.derivedRestrict) ⋙
-          shiftFunctor (DerivedCategory V.toScheme.Modules) (-1 : ℤ) ≅
-            (T ⋙ Triangle.π₁) ⋙ V.ι.derivedRestrict,
-        ∀ j, e.hom.app j =
-          (V.ι.derivedRestrict.map (T.obj j).mor₃ ≫
-            (V.ι.derivedRestrict.commShiftIso (1 : ℤ)).hom.app (T.obj j).obj₁)⟦(-1 : ℤ)⟧' ≫
-            (shiftFunctorCompIsoId (DerivedCategory V.toScheme.Modules)
-              (1 : ℤ) (-1) (by decide)).hom.app (V.ι.derivedRestrict.obj (T.obj j).obj₁) := by
-  exact exists_open_iso_derivedRestrict_of_disjoint
-    (fun j ↦ ((boundaryTriangles_iff _ _ _).mp (hT j)).1)
-    ((exists_open_boundaryTriangles_iff (T := T.obj) hT).mp
-      (exists_open_boundaryTriangles (T := T.obj) hA hT))
 
 end AlgebraicGeometry.Scheme.Modules
