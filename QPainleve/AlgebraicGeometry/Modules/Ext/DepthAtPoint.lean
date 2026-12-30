@@ -34,6 +34,16 @@ theorem stalkDepth_eq_iff_ext_skyscraperResidueField
   exact forall_congr' fun i ↦ forall_congr' fun _ ↦
     (skyscraperResidueFieldExtAddEquiv hx M i).toEquiv.subsingleton_congr.symm
 
+/-- A quasi-coherent sheaf has no point subobject at a closed point exactly when
+the stalk has positive depth. -/
+theorem stalkDepth_pos_iff_subsingleton_hom_skyscraperResidueField
+    (M : X.Modules) [M.IsQuasicoherent] (hx : IsClosed ({x} : Set X)) :
+    0 < M.stalkDepth x ↔ Subsingleton (skyscraperResidueField x ⟶ M) := by
+  have he := stalkDepth_eq_iff_ext_skyscraperResidueField (M := M) (n := 0) hx
+  simpa only [Nat.cast_zero, Nat.not_lt_zero, IsEmpty.forall_iff, forall_const, and_true,
+    (Ext.addEquiv₀.{u} (X := skyscraperResidueField x) (Y := M)).toEquiv.nontrivial_congr,
+    not_nontrivial_iff_subsingleton, ← pos_iff_ne_zero] using not_congr he
+
 /-- Ext from a closed point vanishes strictly below the depth of the target at that point. -/
 theorem subsingleton_ext_skyscraperResidueField_of_lt_stalkDepth
     {M : X.Modules} [M.IsQuasicoherent] (hx : IsClosed ({x} : Set X))
