@@ -6,7 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Sheaf
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Unit
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Unit
+public import TauCeti.CategoryTheory.Triangulated.Orthogonal.Generators
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Derived.Normal
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Normal.Derived
 import TauCeti.Algebra.Homology.DerivedCategory.Grothendieck
@@ -38,17 +39,11 @@ theorem nonempty_iso_totalDirectImage_exceptionalSheaf_snoc_castSucc
     Nonempty ((singleFunctor _ 0).obj (T.exceptionalSheaf j) ≅
       I.blowupToBase.totalDirectImage.obj
         ((singleFunctor _ 0).obj ((T.snoc I).exceptionalSheaf j.castSucc))) := by
-  let V (M : FiniteLocallyFreeSheaf Y) := (singleFunctor _ 0).obj M.obj
-  have hk : (ofObj V).triangEnvelope ((singleFunctor _ 0).obj (T.exceptionalSheaf j)) := by
-    rw [T.exceptionalSheaf_def]
-    refine (T.totalExceptional j).property.prop_normalPushforward ?_ ?_
-    · exact le_triangEnvelope _ _ (ofObj_apply V
-        ⟨_, Y.isInvertible_le_isFiniteLocallyFree _ (SheafOfModules.isInvertible_unit _)⟩)
-    · exact le_triangEnvelope _ _ (ofObj_apply V
-        ((InvertibleSheaf.toFiniteLocallyFree Y).obj
-          (T.totalExceptional j).property.toInvertibleSheaf.dual))
-  have hu :=
-    I.blowupToBase.triangEnvelope_vectorBundle_le_isoLocus_derivedPullbackAdj_unit hf h _ hk
+  have hu := I.blowupToBase.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr
+    (I.blowupToBase.isIso_derivedPullbackAdj_unit_app_unit hf h)
+    ((singleFunctor _ 0).obj (T.exceptionalSheaf j)) (by
+      rw [T.exceptionalSheaf_def]
+      exact (T.totalExceptional j).property.isPerfect_normalPushforward)
   have hi := (NatTrans.isoLocus_iff _ _).mp hu
   exact ⟨asIso (I.blowupToBase.derivedPullbackAdj.unit.app
       ((singleFunctor _ 0).obj (T.exceptionalSheaf j))) ≪≫

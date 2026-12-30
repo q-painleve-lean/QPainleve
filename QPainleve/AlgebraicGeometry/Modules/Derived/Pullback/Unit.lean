@@ -8,11 +8,10 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Adjunction
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.VectorBundle
-public import TauCeti.CategoryTheory.Triangulated.IsoLocus
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.Dualizable
 import QPainleve.Algebra.Homology.Single.Adjunction
 
-/-! # The derived pullback unit on flat sheaves and vector bundles -/
+/-! # Restriction and invertibility of the derived pullback unit -/
 
 public section
 
@@ -47,7 +46,7 @@ theorem derivedPullbackAdj_unit_app_single_comp (n : ℤ) (M : Y.Modules) :
     Q.map_comp_assoc]
   exact (singleFunctorIsoCompQ _ n).hom.naturality_assoc ((a).unit.app M) _ |>.symm
 
-open CategoryTheory.Limits CategoryTheory.MonoidalCategory CategoryTheory.ObjectProperty
+open CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open TauCeti.AlgebraicGeometry
 
 /-- For a flat sheaf the two ordinary comparisons together detect invertibility of
@@ -60,21 +59,19 @@ theorem isIso_derivedPullbackAdj_unit_app_single_iff_of_flat (M : Y.Modules) (n 
   have := f.isIso_derivedPullbackSingleHom_app_of_flat M n
   rw [← f.derivedPullbackAdj_unit_app_single_comp n M, isIso_comp_right_iff]
 
-/-- If the structure sheaf is recovered by the canonical map and higher direct images
-vanish, the derived unit is invertible on the thick envelope of vector bundles. -/
-theorem triangEnvelope_vectorBundle_le_isoLocus_derivedPullbackAdj_unit
+/-- The structure sheaf comparison and higher direct image vanishing imply
+invertibility of the derived adjunction unit at the structure sheaf. -/
+theorem isIso_derivedPullbackAdj_unit_app_unit
     (hf : ∀ U, IsIso (f.app U))
     (h : ∀ q : ℕ, IsZero ((f.higherDirectImage (q + 1)).obj (𝟙_ X.Modules))) :
-    (ofObj fun V : FiniteLocallyFreeSheaf Y ↦
-      (singleFunctor Y.Modules 0).obj V.obj).triangEnvelope ≤
-        NatTrans.isoLocus f.derivedPullbackAdj.unit := by
-  rw [NatTrans.triangEnvelope_le_isoLocus_iff, ofObj_le_iff]
-  intro V
-  have : PreservesLimits (tensorLeft V.obj) :=
+    IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))) := by
+  let V : FiniteLocallyFreeSheaf Y :=
+    ⟨_, Y.isInvertible_le_isFiniteLocallyFree _ (SheafOfModules.isInvertible_unit _)⟩
+  have : PreservesLimits (tensorLeft (𝟙_ Y.Modules)) :=
     SheafOfModules.preservesLimits_tensorLeft_of_isFiniteLocallyFree V.obj V.property
-  rw [NatTrans.isoLocus_iff]
-  rw [f.isIso_derivedPullbackAdj_unit_app_single_iff_of_flat]
-  rw [← f.totalDirectImagePullbackIsoOfIsIsoApp_hom hf h V]
+  change IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj V.obj))
+  rw [f.isIso_derivedPullbackAdj_unit_app_single_iff_of_flat,
+    ← f.totalDirectImagePullbackIsoOfIsIsoApp_hom hf h V]
   infer_instance
 
 end AlgebraicGeometry.Scheme.Hom

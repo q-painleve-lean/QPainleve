@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Ample
-public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator
+public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator.Basic
 
 /-! # Detecting unbounded complexes by negative twists -/
 

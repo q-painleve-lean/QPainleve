@@ -96,9 +96,11 @@ theorem isPerfect_le_inverseImage_totalDirectImage_toBase
     isPerfect Y ≤ (isPerfect X).inverseImage T.toBase.totalDirectImage := by
   refine hT.isPerfect_le_of_pullback_of_exceptionalSheaf hH _ ?_ ?_
   · intro L
-    exact ((T.toBase.triangEnvelope_pullback_iff hH hT.isIso_app_toBase
-      hT.isZero_higherDirectImage_toBase _).mp
-      (le_triangEnvelope _ _ (ofObj_apply _ L))).1
+    have hu := T.toBase.isIso_derivedPullbackAdj_unit_app_unit hT.isIso_app_toBase
+      hT.isZero_higherDirectImage_toBase
+    apply And.left ((T.toBase.map_isPerfect_derivedPullback_iff hu _).mp _)
+    rw [T.toBase.map_isPerfect_derivedPullback_eq hH hu]
+    exact le_triangEnvelope _ _ (ofObj_apply _ L)
   · intro j
     have hj : (Q) ((S[Y]).obj (T.exceptionalSheaf j)) :=
       le_triangEnvelope _ _ (Or.inl (ofObj_apply _ j))
@@ -127,8 +129,10 @@ theorem triangEnvelope_pullback_iff_subsingleton_hom_exceptionalSheaf
   let := IsGrothendieckAbelian.hasDerivedCategory X.Modules
   have hk : isPerfect X (T.toBase.totalDirectImage.obj K) :=
     hT.isPerfect_le_inverseImage_totalDirectImage_toBase hH _ hK
-  rw [T.toBase.triangEnvelope_pullback_iff_leftOrthogonal hH hT.isIso_app_toBase
-    hT.isZero_higherDirectImage_toBase hK, and_iff_right hk,
+  have hu := T.toBase.isIso_derivedPullbackAdj_unit_app_unit hT.isIso_app_toBase
+    hT.isZero_higherDirectImage_toBase
+  rw [← T.toBase.map_isPerfect_derivedPullback_eq hH hu,
+    T.toBase.map_isPerfect_derivedPullback_iff_leftOrthogonal hu hK, and_iff_right hk,
     ← hT.triangEnvelope_exceptionalSheaf_eq_isPerfect_inf_kernel hH, leftOrthogonal_triangEnvelope]
   constructor
   · intro h j d

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Cohomology
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Decomposition
 import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.DirectImage
 
@@ -37,11 +38,13 @@ pullback and a perfect right orthogonal term exactly when its direct image is pe
 theorem extensionProduct_pullback_toBase_inf_rightOrthogonal_eq :
     (B).extensionProduct (isPerfect Y ⊓ (B).rightOrthogonal) =
       isPerfect Y ⊓ (isPerfect X).inverseImage T.toBase.totalDirectImage := by
-  refine T.toBase.extensionProduct_pullback_inf_rightOrthogonal_eq hH hT.isIso_app_toBase
-    hT.isZero_higherDirectImage_toBase ?_ (fun _ hK ↦
-      T.toBase.totalDirectImage_mem_DQCoh (DQCoh.of_isPerfect hK))
-  rw [← T.toBase.map_isPerfect_derivedPullback_eq hH hT.isIso_app_toBase
-    hT.isZero_higherDirectImage_toBase, map_le_iff]
-  exact T.toBase.isPerfect_le_inverseImage_derivedPullback
+  have hu := T.toBase.isIso_derivedPullbackAdj_unit_app_unit hT.isIso_app_toBase
+    hT.isZero_higherDirectImage_toBase
+  have := hH.compactSpace
+  have : IsNoetherian X := {}
+  rw [← T.toBase.map_isPerfect_derivedPullback_eq hH hu]
+  exact T.toBase.extensionProduct_map_isPerfect_derivedPullback_inf_rightOrthogonal_eq hu
+    ((map_le_iff _ _ _).mpr T.toBase.isPerfect_le_inverseImage_derivedPullback)
+    (fun _ hK ↦ T.toBase.totalDirectImage_mem_DQCoh (DQCoh.of_isPerfect hK))
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower

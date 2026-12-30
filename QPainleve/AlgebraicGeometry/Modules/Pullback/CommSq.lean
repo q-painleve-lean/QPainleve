@@ -46,4 +46,33 @@ theorem pullbackCompIsoOfCommSq_compare_paths {X Y Z W : Scheme.{u}} {p : X ⟶ 
   rw [pullbackCompIsoOfCommSq_hom_app, Category.assoc, Category.assoc, Iso.inv_hom_id_app_assoc]
   simp only [pullbackCongr, eqToIso.inv, eqToIso.hom, eqToHom_app, eqToHom_trans_assoc]
 
+/-- For a commuting square with vertical open immersions, restriction followed by
+pullback agrees with pullback followed by restriction. -/
+def restrictCompPullbackIso {X Y S T : Scheme.{u}}
+    {j : S ⟶ X} {g : S ⟶ T} {f : X ⟶ Y} {i : T ⟶ Y}
+    [IsOpenImmersion i] [IsOpenImmersion j] (h : CommSq j g f i) :
+    restrictFunctor i ⋙ pullback g ≅ pullback f ⋙ restrictFunctor j :=
+  Functor.isoWhiskerRight (restrictFunctorIsoPullback i) _ ≪≫
+    pullbackCompIsoOfCommSq h.flip ≪≫ Functor.isoWhiskerLeft _ (restrictFunctorIsoPullback j).symm
+
+variable {X Y S T : Scheme.{u}} {j : S ⟶ X} {g : S ⟶ T} {f : X ⟶ Y} {i : T ⟶ Y}
+    [IsOpenImmersion i] [IsOpenImmersion j] (h : CommSq j g f i) (M : Y.Modules)
+
+@[reassoc, simp]
+lemma restrictCompPullbackIso_hom_app :
+    (restrictCompPullbackIso h).hom.app M =
+      (pullback g).map ((restrictFunctorIsoPullback i).hom.app M) ≫
+        (pullbackCompIsoOfCommSq h.flip).hom.app M ≫
+          (restrictFunctorIsoPullback j).inv.app ((pullback f).obj M) := by
+  rfl
+
+@[reassoc, simp]
+lemma restrictCompPullbackIso_inv_app :
+    (restrictCompPullbackIso h).inv.app M =
+      (restrictFunctorIsoPullback j).hom.app ((pullback f).obj M) ≫
+        (pullbackCompIsoOfCommSq h.flip).inv.app M ≫
+          (pullback g).map ((restrictFunctorIsoPullback i).inv.app M) := by
+  simp only [restrictCompPullbackIso, Iso.trans_inv, NatTrans.comp_app, Category.assoc]
+  rfl
+
 end AlgebraicGeometry.Scheme.Modules

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator
+public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator.Basic
 import QPainleve.CategoryTheory.Triangulated.Orthogonal.Adjunction
 
 /-! # Vanishing of quasi-coherent values of a right adjoint -/
@@ -23,7 +23,17 @@ namespace CategoryTheory.Adjunction
 
 variable {X : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
     [CompactSpace X] [QuasiSeparatedSpace X]
-    {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
+
+/-- A quasi-coherent value of a right adjoint vanishes exactly when the original
+object is right orthogonal to the image of the perfect complexes. -/
+theorem isZero_iff_rightOrthogonal_map_isPerfect {C : Type*} [Category* C] [HasZeroMorphisms C]
+    {L : DerivedCategory X.Modules ⥤ C} {R : C ⥤ DerivedCategory X.Modules}
+    (a : L ⊣ R) {K : C} (hK : DQCoh X (R.obj K)) :
+    IsZero (R.obj K) ↔ ((isPerfect X).map L).rightOrthogonal K := by
+  rw [a.rightOrthogonal_map]
+  exact isZero_iff_rightOrthogonal_isPerfect hK
+
+variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
 
 /-- A quasi-coherent value of a right adjoint vanishes precisely when the original

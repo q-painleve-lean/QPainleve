@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator
+public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Generator.Basic
 import QPainleve.AlgebraicGeometry.Modules.Perfect.Orthogonal
 import QPainleve.CategoryTheory.Triangulated.Orthogonal.Adjunction
 import TauCeti.Algebra.Homology.DerivedCategory.Grothendieck

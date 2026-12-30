@@ -6,7 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Adjunction.IsoLocus
-public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import TauCeti.CategoryTheory.ObjectProperty.Shift
+public import QPainleve.CategoryTheory.Triangulated.CounitResolution
+import QPainleve.CategoryTheory.Triangulated.Orthogonal.Adjunction
 
 /-! # Decomposition by the counit inside an extension-closed class -/
 
@@ -17,11 +19,28 @@ open CategoryTheory.ObjectProperty
 
 namespace CategoryTheory.Adjunction
 
-variable {C D : Type*} [Category* C] [Category* D] {L : C ⥤ D} {R : D ⥤ C} (a : L ⊣ R)
-    [HasZeroObject C] [HasShift C ℤ] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
-    [Pretriangulated C] [HasZeroObject D] [HasShift D ℤ] [Preadditive D]
+variable {C D : Type*} [Category* C] [Category* D] [HasZeroMorphisms C]
+    {L : C ⥤ D} {R : D ⥤ C} (a : L ⊣ R)
+    [HasZeroObject D] [HasShift D ℤ] [Preadditive D]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
-    [R.CommShift ℤ] [R.IsTriangulated]
+
+section
+
+variable [L.essImage.IsStableUnderShiftBy (-1 : ℤ)]
+
+/-- If the unit is invertible on values of the right adjoint and the image of
+the left adjoint is stable under inverse shift, the counit decomposes every object
+into an image term and a kernel term. -/
+theorem extensionProduct_essImage_kernel_eq_top (hu : ∀ Y, IsIso (a.unit.app (R.obj Y))) :
+    L.essImage.extensionProduct R.kernel = ⊤ := by
+  apply top_unique
+  intro Y _
+  obtain ⟨δ, hT⟩ := a.exists_distTriang_toCounitCone Y
+  exact ⟨_, _, _, _, δ, hT, L.obj_mem_essImage _, a.mem_kernel_counitCone (hu Y)⟩
+
+end
+
+variable [L.essImage.IsStableUnderShift ℤ]
 
 /-- If the unit is invertible on a class `P`, the counit decomposes objects whose
 direct image lies in `P` into an image term and a term killed by the right adjoint.
@@ -36,16 +55,12 @@ theorem extensionProduct_map_inf_kernel_eq {P : ObjectProperty C} {Q : ObjectPro
   · rintro Y ⟨V, Z, f, g, δ, hT, hV, hZ⟩
     have hQ := (map_le_iff _ _ _).mpr hL _ hV
     rw [a.map_eq_inverseImage_inf_isoLocus_counit hu] at hV
-    have hi : IsIso (R.map f) :=
-      (Triangle.isZero₃_iff_isIso₁ _ (R.map_distinguished _ hT)).mp hZ.2
+    have hi : IsIso (R.map f) := (a.isZero_obj_obj₃_iff_isIso_map hT).mp hZ.2
     exact ⟨Q.ext_of_isTriangulatedClosed₂ _ hT hQ hZ.1, P.prop_of_iso (asIso (R.map f)) hV.1⟩
   · rintro Y ⟨hQ, hY⟩
-    obtain ⟨Z, g, δ, hT⟩ := distinguished_cocone_triangle (a.counit.app Y)
-    have hi := (NatTrans.isoLocus_iff _ _).mp (hu _ hY)
-    have hc : IsIso (R.map (a.counit.app Y)) := IsIso.of_isIso_fac_left
-      (a.right_triangle_components Y)
-    exact ⟨_, Z, _, g, δ, hT, P.prop_map_obj _ hY,
+    obtain ⟨δ, hT⟩ := a.exists_distTriang_toCounitCone Y
+    exact ⟨_, _, _, _, δ, hT, P.prop_map_obj _ hY,
       Q.ext_of_isTriangulatedClosed₃ _ hT (hL _ hY) hQ,
-      (Triangle.isZero₃_iff_isIso₁ _ (R.map_distinguished _ hT)).mpr hc⟩
+      a.mem_kernel_counitCone ((NatTrans.isoLocus_iff _ _).mp (hu _ hY))⟩
 
 end CategoryTheory.Adjunction

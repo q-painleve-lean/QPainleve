@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Basic
-public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
+public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Flat
 
 /-! # Flat pullback preserves complexes with quasi-coherent cohomology -/
 
@@ -24,11 +24,7 @@ variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCatego
 
 /-- Pullback along a flat map preserves quasi-coherence of cohomology in every degree. -/
 theorem mapDerivedCategory_pullback (hK : DQCoh X K) (f : Y ⟶ X) [Flat f] :
-    DQCoh Y ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) := by
-  rw [mem_iff] at hK ⊢
-  exact (homologyIn_iff (P := Scheme.Modules.isQuasicoherent Y) _).mp
-    (homologyIn_mapDerivedCategory_obj (P := Scheme.Modules.isQuasicoherent X)
-      (Scheme.Modules.pullback f) (fun M (_ : M.IsQuasicoherent) ↦
-        Scheme.Modules.isQuasicoherent_pullback f M) ((homologyIn_iff K).mpr hK))
+    DQCoh Y ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) :=
+  (DQCoh Y).prop_of_iso (f.derivedPullbackIsoOfFlat.app K) (f.derivedPullback_mem_DQCoh hK)
 
 end TauCeti.AlgebraicGeometry.Coherent.DQCoh

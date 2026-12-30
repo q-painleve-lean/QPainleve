@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.CategoryTheory.NatTrans.IsoLocus
-import TauCeti.CategoryTheory.Adjunction.Restrict
+public import TauCeti.CategoryTheory.Adjunction.Restrict
 
 /-! # Restricting an adjunction to subcategories with invertible unit and counit -/
 
@@ -23,7 +23,7 @@ variable {C D : Type*} [Category* C] [Category* D] {L : C ⥤ D} {R : D ⥤ C}
 
 /-- Restrict an adjunction to full subcategories on which both comparisons
 are invertible. -/
-def equivalenceOfIsoLocus : P.FullSubcategory ≌ S.FullSubcategory :=
+@[expose] def equivalenceOfIsoLocus : P.FullSubcategory ≌ S.FullSubcategory :=
   let a := adj.fullSubcategory (P := P) (Q := S)
     (fun X ↦ hL X.obj X.property) (fun Y ↦ hR Y.obj Y.property)
   have (X : P.FullSubcategory) : IsIso (a.unit.app X) := by

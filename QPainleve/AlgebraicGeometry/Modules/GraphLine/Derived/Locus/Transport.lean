@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Morphisms.Pullback.Restrict
-public import QPainleve.AlgebraicGeometry.Modules.Derived.RestrictPullback
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Restriction.Flat
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Pullback
 
