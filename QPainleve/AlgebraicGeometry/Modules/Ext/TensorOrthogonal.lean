@@ -42,4 +42,23 @@ theorem subsingleton_hom_singleFunctor_shift_iff_of_tensorIso (e : N ≅ D.obj �
     exact (subsingleton_singleFunctor_shift_iff.{_, _, u, w} _ _).mpr
       (fun i ↦ (he _).mpr (h (i + 1))) n hn
 
+section
+
+variable (M : ℤ → X.Modules) (e : ∀ a b, M a ⊗ M b ≅ M (a + b))
+
+local notation "O" => fun m : ℤ ↦ (Functor.obj (singleFunctor X.Modules (0 : ℤ)) (M m))
+
+include e in
+/-- Acyclicity of the difference twist implies graded orthogonality. -/
+theorem subsingleton_hom_shift_of_tensor_add {a b : ℤ}
+    [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X (M b)]
+    (h : ∀ q : ℕ, Subsingleton (Cohomology (M (a - b)) q)) (j : ℤ) :
+    Subsingleton ((O) b ⟶ ((O) a)⟦j⟧) := by
+  let L : InvertibleSheaf X := ⟨M b, inferInstance⟩
+  let u : L.obj ⊗ M (a - b) ≅ M a :=
+    e b (a - b) ≪≫ eqToIso (congrArg M (by lia : b + (a - b) = a))
+  exact (subsingleton_hom_singleFunctor_shift_iff_of_tensorIso L _ _ u.symm).mpr h j
+
+end
+
 end AlgebraicGeometry.Scheme.Modules

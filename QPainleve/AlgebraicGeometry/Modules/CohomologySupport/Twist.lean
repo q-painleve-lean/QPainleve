@@ -23,27 +23,6 @@ variable {X : Scheme.{u}} (x : X) (N : X.Modules)
 
 variable (s : 𝟙_ X.Modules ⟶ N)
 
-/-- Tensoring by the section as a natural transformation. -/
-def twistBySection : 𝟭 X.Modules ⟶ tensorLeft N :=
-  (leftUnitorNatIso X.Modules).inv ≫ (tensoringLeft X.Modules).map s
-
-@[reassoc]
-lemma twistBySection_app (M : X.Modules) :
-    (twistBySection N s).app M = (λ_ M).inv ≫ s ▷ M := by rfl
-
-/-- The section acts invertibly on a stalk if it trivializes the target there or the
-coefficient stalk vanishes. -/
-lemma isIso_linearStalkFunctor_map_twistBySection_app (M : X.Modules)
-    (h : IsIso ((linearStalkFunctor x).map s) ∨ IsZero ((linearStalkFunctor x).obj M)) :
-    IsIso ((linearStalkFunctor x).map ((twistBySection N s).app M)) := by
-  rw [twistBySection_app, Functor.map_comp, isIso_comp_left_iff, ← tensorHom_id,
-    ← isIso_comp_left_iff (linearStalkTensorIso x (𝟙_ X.Modules) M).inv,
-    linearStalkTensorIso_inv_naturality, isIso_comp_right_iff,
-    (linearStalkFunctor x).map_id, tensorHom_id]
-  rcases h with h | h
-  · infer_instance
-  · exact ((tensorLeft _).map_isZero h).isIso ((tensorLeft _).map_isZero h) _
-
 variable [PreservesFiniteLimits (tensorLeft N)] [HasDerivedCategory.{w} X.Modules]
     (K : DerivedCategory X.Modules)
 
@@ -74,7 +53,7 @@ def derivedTwistBySection :
   (Functor.mapDerivedCategoryIdIso X.Modules).inv ≫
     NatTrans.mapDerivedCategory (twistBySection N s)
 
-@[reassoc]
+@[reassoc, simp]
 lemma derivedTwistBySection_app :
     (derivedTwistBySection N s).app K =
       (Functor.mapDerivedCategoryIdIso X.Modules).inv.app K ≫

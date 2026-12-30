@@ -49,4 +49,14 @@ def tensorWithSectionEquiv [SheafOfModules.isInvertible X D] :
     (s : Γ(M, ⊤)) :
     tensorWithSectionEquiv k D M s = tensorWithSection D s := by rfl
 
+variable (N : X.Modules) (s : 𝟙_ X.Modules ⟶ N)
+
+/-- Tensoring by the section as a natural transformation. -/
+def twistBySection : 𝟭 X.Modules ⟶ tensorLeft N :=
+  (leftUnitorNatIso X.Modules).inv ≫ (tensoringLeft X.Modules).map s
+
+@[reassoc, simp]
+lemma twistBySection_app (M : X.Modules) :
+    (twistBySection N s).app M = (λ_ M).inv ≫ s ▷ M := by rfl
+
 end AlgebraicGeometry.Scheme.Modules

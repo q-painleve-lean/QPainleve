@@ -31,7 +31,9 @@ theorem triangEnvelope_le_hasTraceDuality_iff_of_consecutive (K : ℤ → C)
     (τ : (K (a + n) ⟶ (K a)⟦d⟧) →ₗ[k] E)
     (hprop : ∀ (P : ObjectProperty C) [P.IsTriangulated] [P.IsClosedUnderIsomorphisms],
       (∀ m : ℤ, a + 1 ≤ m → m < a + 1 + n → P (K m)) → ∀ m : ℤ, P (K m))
-    (horth : ∀ x y : ℤ, x < y → y < x + n → ∀ j : ℤ, Subsingleton (K y ⟶ (K x)⟦j⟧)) :
+    (horth : ∀ m : ℤ, a < m → m < a + n →
+      (∀ j : ℤ, Subsingleton (K (a + n) ⟶ (K m)⟦j⟧)) ∧
+        ∀ j : ℤ, Subsingleton (K m ⟶ (K a)⟦j⟧)) :
     (ofObj K).triangEnvelope ≤ hasTraceDuality τ ↔ hasTraceDuality τ (K (a + n)) := by
   rw [triangEnvelope_le_iff, ofObj_le_iff]
   refine ⟨fun h ↦ h _, fun hp ↦ hprop (hasTraceDuality τ) ?_⟩
@@ -39,6 +41,7 @@ theorem triangEnvelope_le_hasTraceDuality_iff_of_consecutive (K : ℤ → C)
   have hm'' : m ≤ a + n := by lia
   rcases hm''.eq_or_lt with rfl | h
   · exact hp
-  · exact hasTraceDuality_of_subsingleton τ (horth m _ h (by lia)) (horth a m (by lia) h)
+  · obtain ⟨hl, hr⟩ := horth m (by lia) h
+    exact hasTraceDuality_of_subsingleton τ hl hr
 
 end CategoryTheory.Linear

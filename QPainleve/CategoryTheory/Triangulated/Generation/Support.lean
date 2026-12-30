@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Triangulated.Subcategory
+public import QPainleve.CategoryTheory.Triangulated.Functor.Iterate
 
 /-! # Propagation along a triangulated endofunctor by cutting down support -/
 
@@ -19,16 +19,6 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
     (P : ObjectProperty C) [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
     (F : C ⥤ C) [F.CommShift ℤ] [F.IsTriangulated]
-
-private theorem prop_iterate_distinguished {T : Triangle C} (hT : T ∈ distTriang C) (n : ℕ) :
-    (P (F.obj^[n] T.obj₁) → P (F.obj^[n] T.obj₂) → P (F.obj^[n] T.obj₃)) ∧
-    (P (F.obj^[n] T.obj₁) → P (F.obj^[n] T.obj₃) → P (F.obj^[n] T.obj₂)) := by
-  induction n generalizing T with
-  | zero =>
-    exact ⟨P.ext_of_isTriangulatedClosed₃ T hT, P.ext_of_isTriangulatedClosed₂ T hT⟩
-  | succ n ih =>
-    simp only [Function.iterate_succ_apply]
-    exact ih (F.map_distinguished T hT)
 
 variable {α ι : Type*} (σ : C → Set α) (U : ι → Set α)
     (hz : ∀ X, σ X = ∅ → IsZero X)
@@ -77,8 +67,8 @@ theorem prop_iff_iterate_of_support_subset (s : Finset ι) (K : C)
     · intro j hj hj'
       have h' := h (j + 1) (by lia) (by lia)
       rw [Function.iterate_succ_apply] at h'
-      exact (prop_iterate_distinguished P F hT j).1 (h j hj (by lia)) h'
-    · have hp := prop_iterate_distinguished P F hT s.card
-      exact ⟨hp.2 hb, hp.1 hb⟩
+      exact P.ext_iterate_of_isTriangulatedClosed₃ F hT j (h j hj (by lia)) h'
+    · exact ⟨P.ext_iterate_of_isTriangulatedClosed₂ F hT s.card hb,
+        P.ext_iterate_of_isTriangulatedClosed₃ F hT s.card hb⟩
 
 end CategoryTheory.ObjectProperty

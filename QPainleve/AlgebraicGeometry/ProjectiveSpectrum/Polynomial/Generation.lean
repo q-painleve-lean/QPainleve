@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Coordinates
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Generation
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Consecutive
 
 /-! # Consecutive twists on polynomial projective space -/
 

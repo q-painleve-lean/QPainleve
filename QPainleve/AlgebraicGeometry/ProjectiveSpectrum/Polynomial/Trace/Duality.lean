@@ -51,6 +51,8 @@ theorem triangEnvelope_twistingSheaf_le_hasTraceDuality_iff
   refine triangEnvelope_le_hasTraceDuality_iff_of_consecutive (d := d)
     (O) a (Fintype.card I) τ ?_ ?_
   · exact fun S _ _ ↦ prop_singleFunctor_twistingSheaf_of_consecutive.{u, v, w} R I S (a + 1)
-  · exact fun x y ↦ subsingleton_hom_twistingSheaf_shift.{u, v, w} R I (a := x) (b := y)
+  · intro m hm hm'
+    exact ⟨subsingleton_hom_twistingSheaf_shift.{u, v, w} R I hm' (by lia),
+      subsingleton_hom_twistingSheaf_shift.{u, v, w} R I hm hm'⟩
 
 end AlgebraicGeometry.Proj

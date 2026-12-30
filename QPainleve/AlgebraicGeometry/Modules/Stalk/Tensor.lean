@@ -6,14 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
-public import TauCeti.AlgebraicGeometry.Modules.Tensor.Product
-public import TauCeti.Algebra.Category.ModuleCat.Sheaf.TensorProduct.Stalk
+public import QPainleve.AlgebraicGeometry.Modules.Tensor.Sections
 
 /-! # Tensor products of linear stalks -/
 
 public noncomputable section
 
-open CategoryTheory MonoidalCategory
+open CategoryTheory Limits MonoidalCategory
 
 universe u
 
@@ -57,5 +56,20 @@ lemma linearStalkTensorIso_hom_naturality {M N M' N' : X.Modules}
   rw [← cancel_epi (linearStalkTensorIso x M N).inv,
     linearStalkTensorIso_inv_naturality_assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
     Category.comp_id]
+
+variable (N : X.Modules) (s : 𝟙_ X.Modules ⟶ N)
+
+/-- The section acts invertibly on a stalk if it trivializes the target there or the
+coefficient stalk vanishes. -/
+lemma isIso_linearStalkFunctor_map_twistBySection_app (M : X.Modules)
+    (h : IsIso ((linearStalkFunctor x).map s) ∨ IsZero ((linearStalkFunctor x).obj M)) :
+    IsIso ((linearStalkFunctor x).map ((twistBySection N s).app M)) := by
+  rw [twistBySection_app, Functor.map_comp, isIso_comp_left_iff, ← tensorHom_id,
+    ← isIso_comp_left_iff (linearStalkTensorIso x (𝟙_ X.Modules) M).inv,
+    linearStalkTensorIso_inv_naturality, isIso_comp_right_iff,
+    (linearStalkFunctor x).map_id, tensorHom_id]
+  rcases h with h | h
+  · infer_instance
+  · exact ((tensorLeft _).map_isZero h).isIso ((tensorLeft _).map_isZero h) _
 
 end AlgebraicGeometry.Scheme.Modules

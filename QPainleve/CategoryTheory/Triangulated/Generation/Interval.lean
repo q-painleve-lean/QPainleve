@@ -34,15 +34,14 @@ theorem triangEnvelope_ofObj_Ico_eq [IsTriangulated C] (K : ℤ → C) {a b : �
     exact h (ofObj L).triangEnvelope
       (fun m hm hm' ↦ (ofObj L).le_triangEnvelope _ (ofObj_apply L ⟨m, hm, hm'⟩))
 
-/-- If n consecutive terms suffice and each term is left orthogonal to its n-1
-immediate predecessors, the bound is sharp on every interval. -/
+/-- If the first n terms from a suffice, sharpness on a given interval only needs
+a nonzero right endpoint orthogonal to that interval when it is too short. -/
 theorem triangEnvelope_ofObj_Ico_eq_iff [IsTriangulated C] (K : ℤ → C)
-    (n : ℕ) (hn : 0 < n)
+    (a b : ℤ) (n : ℕ) (hn : 0 < n)
     (hprop : ∀ (P : ObjectProperty C) [P.IsTriangulated] [P.IsClosedUnderIsomorphisms],
-      ∀ a : ℤ, (∀ m : ℤ, a ≤ m → m < a + n → P (K m)) → ∀ m : ℤ, P (K m))
-    (hne : ∀ b, ¬ IsZero (K b))
-    (horth : ∀ a b : ℤ, a < b → b < a + n → ∀ j : ℤ, Subsingleton (K b ⟶ (K a)⟦j⟧))
-    (a b : ℤ) :
+      (∀ m : ℤ, a ≤ m → m < a + n → P (K m)) → ∀ m : ℤ, P (K m))
+    (hne : b < a + n → ¬ IsZero (K b))
+    (horth : b < a + n → ∀ i : Set.Ico a b, ∀ j : ℤ, Subsingleton (K b ⟶ (K i.val)⟦j⟧)) :
     (ofObj (fun i : Set.Ico a b ↦ K i.val)).triangEnvelope = (ofObj K).triangEnvelope ↔
       a + n ≤ b := by
   constructor
@@ -50,12 +49,12 @@ theorem triangEnvelope_ofObj_Ico_eq_iff [IsTriangulated C] (K : ℤ → C)
     by_contra! hlt
     have hm := (ofObj K).le_triangEnvelope _ (ofObj_apply K b)
     rw [← h] at hm
-    refine not_triangEnvelope_of_subsingleton_hom _ (hne b) ?_ hm
+    refine not_triangEnvelope_of_subsingleton_hom _ (hne hlt) ?_ hm
     rintro _ ⟨i⟩
-    exact horth i.val b i.property.2 (hlt.trans_le (add_le_add_left i.property.1 _))
+    exact horth hlt i
   · intro h
     apply triangEnvelope_ofObj_Ico_eq K (by lia)
     intro P _ _ hP
-    exact hprop P a fun m hm hm' ↦ hP m hm (lt_of_lt_of_le hm' h)
+    exact hprop P fun m hm hm' ↦ hP m hm (lt_of_lt_of_le hm' h)
 
 end CategoryTheory.ObjectProperty

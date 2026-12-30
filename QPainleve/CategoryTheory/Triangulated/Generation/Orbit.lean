@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.Generation.Support
+public import QPainleve.CategoryTheory.ObjectProperty.Iterate
 
 /-! # Generation by consecutive terms of an orbit -/
 
@@ -14,27 +15,6 @@ public noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 namespace CategoryTheory.ObjectProperty
-
-section
-
-variable {C : Type*} [Category* C] (P : ObjectProperty C) [P.IsClosedUnderIsomorphisms]
-    (F : C ⥤ C)
-
-variable (K : ℤ → C) (e : ∀ m : ℤ, F.obj (K m) ≅ K (m + 1))
-
-include e in
-private theorem prop_iterate_iff_prop_add (m : ℤ) (i : ℕ) :
-    P (F.obj^[i] (K m)) ↔ P (K (m + i)) := by
-  suffices Nonempty (F.obj^[i] (K m) ≅ K (m + i)) from P.prop_iff_of_iso this.some
-  induction i with
-  | zero =>
-    rw [Nat.cast_zero, add_zero]
-    exact ⟨Iso.refl _⟩
-  | succ i ih =>
-    rw [Function.iterate_succ_apply', show m + ↑(i + 1) = m + i + 1 by lia]
-    exact ⟨F.mapIso ih.some ≪≫ e _⟩
-
-end
 
 variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [HasZeroObject C] [Pretriangulated C]
@@ -68,9 +48,9 @@ theorem prop_of_consecutive_of_support_subset (s : Finset ι)
   have step (m : ℤ) (hm : ∀ j : ℤ, m < j → j < m + s.card → P (K j)) :
       P (K m) ↔ P (K (m + s.card)) := by
     refine (prop_iff_iterate_of_support_subset P F σ U hz hs s (K m) (hK m) ?_).trans
-      (prop_iterate_iff_prop_add P F K e m s.card)
+      (P.prop_iterate_iff_prop_add F K e m s.card)
     intro i hi hi'
-    exact (prop_iterate_iff_prop_add P F K e m i).mpr (hm _ (by lia) (by lia))
+    exact (P.prop_iterate_iff_prop_add F K e m i).mpr (hm _ (by lia) (by lia))
   suffices ∀ m : ℤ, b ≤ m → m < b + s.card → P (K m) from this b le_rfl (by lia)
   induction b using Int.inductionOn' (b := a) with
   | zero => exact h

@@ -16,9 +16,11 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 open DerivedCategory CategoryTheory.MonoidalCategory
 
-universe u v w
+universe u w
 
-namespace AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
+
+namespace CategoryTheory.ObjectProperty
 
 variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
     (P : ObjectProperty (DerivedCategory X.Modules))
@@ -50,9 +52,21 @@ theorem prop_singleFunctor_of_consecutive_twists (M : ℤ → X.Modules)
     (j a : ℤ) (h : ∀ m : ℤ, a ≤ m → m < a + Fintype.card ι →
       P ((singleFunctor _ j).obj (M m))) (b : ℤ) :
     P ((singleFunctor _ j).obj (M b)) := by
-  refine prop_of_consecutive_twists P N s (fun m ↦ (singleFunctor _ j).obj (M m))
+  refine P.prop_of_consecutive_twists N s (fun m ↦ (singleFunctor _ j).obj (M m))
     (fun m ↦ ((tensorLeft N).mapDerivedCategorySingleFunctor j).app (M m) ≪≫
       (singleFunctor _ j).mapIso (e m)) ?_ a h b
   simpa only [cohomologySupport_singleFunctor] using hs
 
-end AlgebraicGeometry.Scheme.Modules
+/-- For a multiplicative family it suffices to cover the scheme by frames of
+the degree-one term and test membership over one interval of that length. -/
+theorem prop_singleFunctor_of_tensor_add (M : ℤ → X.Modules)
+    (e : ∀ a b, M a ⊗ M b ≅ M (a + b)) [PreservesFiniteLimits (tensorLeft (M 1))]
+    (s : ι → (𝟙_ X.Modules ⟶ M 1)) (hs : ∀ x : X, ∃ i, IsIso ((linearStalkFunctor x).map (s i)))
+    (j a : ℤ) (h : ∀ m : ℤ, a ≤ m → m < a + Fintype.card ι →
+      P ((singleFunctor _ j).obj (M m))) (b : ℤ) :
+    P ((singleFunctor _ j).obj (M b)) :=
+  P.prop_singleFunctor_of_consecutive_twists (M 1) s M
+    (fun m ↦ e 1 m ≪≫ eqToIso (congrArg M (add_comm 1 m)))
+    (fun _ x _ ↦ hs x) j a h b
+
+end CategoryTheory.ObjectProperty

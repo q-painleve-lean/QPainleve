@@ -40,10 +40,9 @@ theorem prop_singleFunctor_twistingSheaf_of_degreeOne_cover
   have := isInvertible_twistingSheaf_of_degreeOne_cover f hf hcover 1
   have : PreservesLimits (tensorLeft (twistingSheaf 𝒜 1)) :=
     SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree (twistingSheaf 𝒜 1)
-  exact prop_singleFunctor_of_consecutive_twists P (twistingSheaf 𝒜 1)
-    (fun i ↦ degreeOneSection (𝒜 := 𝒜) ⟨f i, hf i⟩) (twistingSheaf 𝒜)
-    (fun m ↦ twistingSheaf.tensorObjIso f hf hcover 1 m ≪≫
-      eqToIso (congrArg (twistingSheaf 𝒜) (add_comm 1 m)))
-    (fun _ x _ ↦ exists_isIso_linearStalkFunctor_map_degreeOneSection f hf hcover x) j a h b
+  exact P.prop_singleFunctor_of_tensor_add (twistingSheaf 𝒜)
+    (twistingSheaf.tensorObjIso f hf hcover)
+    (fun i ↦ degreeOneSection (𝒜 := 𝒜) ⟨f i, hf i⟩)
+    (exists_isIso_linearStalkFunctor_map_degreeOneSection f hf hcover) j a h b
 
 end AlgebraicGeometry.Proj
