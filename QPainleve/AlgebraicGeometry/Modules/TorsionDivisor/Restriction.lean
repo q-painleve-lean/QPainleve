@@ -66,12 +66,15 @@ variable [IsIntegral X] [IsNoetherian X] [Nonempty U]
   [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
 
 /-- Restriction of the line bundle class of a torsion sheaf. -/
-theorem torsionClass_pullback (hM : genericPoint X ∉ M.stalkSupport) :
+@[simp]
+theorem torsionClass_pullback (hM : letI : IsIntegral U := isIntegral_of_isOpenImmersion j
+    genericPoint U ∉ ((pullback j).obj M).stalkSupport) :
     letI : IsIntegral U := isIntegral_of_isOpenImmersion j
     letI : IsNoetherian U := isNoetherian_of_finiteType j
     letI := j.uniqueFactorizationMonoid_stalk_of_isOpenImmersion
-    ((pullback j).obj M).torsionClass (mt (genericPoint_mem_stalkSupport_pullback_iff j M).mp hM) =
-      Additive.ofMul (LineBundleClass.pullback j (M.torsionClass hM).toMul) := by
+    ((pullback j).obj M).torsionClass hM =
+      Additive.ofMul (LineBundleClass.pullback j
+        (M.torsionClass (mt (genericPoint_mem_stalkSupport_pullback_iff j M).mpr hM)).toMul) := by
   have : IsIntegral U := isIntegral_of_isOpenImmersion j
   have : IsNoetherian U := isNoetherian_of_finiteType j
   have := j.uniqueFactorizationMonoid_stalk_of_isOpenImmersion
