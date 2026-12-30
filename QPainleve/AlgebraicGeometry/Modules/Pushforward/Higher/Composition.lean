@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Presheaf
+public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Basic
+import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Sheafify
 import TauCeti.AlgebraicGeometry.Cohomology.PushforwardAcyclic.Basic
 public import TauCeti.AlgebraicGeometry.Modules.Pushforward.Unit
 import TauCeti.CategoryTheory.Limits.Shapes.ZeroMorphisms
@@ -24,29 +25,15 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y Z : Scheme.{u}} (f : X ⟶ Y)
 
-private noncomputable def higherDirectImageToSheafIso (M : X.Modules) (n : ℕ) :
-    (SheafOfModules.toSheaf Y.ringCatSheaf).obj ((f.higherDirectImage n).obj M) ≅
-      (presheafToSheaf (Opens.grothendieckTopology Y) AddCommGrpCat.{u}).obj
-        ((Opens.map f.base).op ⋙
-          ((SheafOfModules.toSheaf X.ringCatSheaf).obj M).cohomologyPresheaf n) := by
-  let J := Opens.grothendieckTopology Y
-  let a := presheafToSheaf J AddCommGrpCat.{u}
-  let H := (SheafOfModules.toSheaf Y.ringCatSheaf).obj ((f.higherDirectImage n).obj M)
-  let φ := (PresheafOfModules.toPresheaf Y.ringCatSheaf.obj).map
-    ((f.higherDirectImagePresheafToSheaf n).app M)
-  have : IsIso (a.map φ) := (J.W_iff _).mp (f.higherDirectImagePresheafToSheaf_mem_W n M)
-  exact (asIso ((sheafificationAdjunction J AddCommGrpCat.{u}).counit.app H)).symm ≪≫
-    (asIso (a.map φ)).symm ≪≫ a.mapIso (f.higherDirectImagePresheafToPresheafIso M n)
-
 private noncomputable def higherDirectImageCompToSheafIso (g : Y ⟶ Z) (M : X.Modules)
     (hM : ∀ q, IsZero ((f.higherDirectImage (q + 1)).obj M)) (n : ℕ) :
     (SheafOfModules.toSheaf Z.ringCatSheaf).obj
         ((g.higherDirectImage n).obj ((pushforward f).obj M)) ≅
       (SheafOfModules.toSheaf Z.ringCatSheaf).obj (((f ≫ g).higherDirectImage n).obj M) :=
-  g.higherDirectImageToSheafIso _ _ ≪≫
+  g.toSheafHigherDirectImageObjIsoSheafify _ _ ≪≫
     (presheafToSheaf _ _).mapIso (Functor.isoWhiskerLeft (Opens.map g.base).op
       (f.cohomologyPresheafPushforwardIsoOfIsZeroHigherDirectImage M hM n)) ≪≫
-    ((f ≫ g).higherDirectImageToSheafIso M n).symm
+    ((f ≫ g).toSheafHigherDirectImageObjIsoSheafify M n).symm
 
 /-- After an acyclic first direct image, vanishing in any degree can be tested after
 pushing the sheaf forward along the first morphism. -/
