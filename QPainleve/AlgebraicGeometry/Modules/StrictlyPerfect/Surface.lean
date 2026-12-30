@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.TorsionDivisor
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ProjectiveDimension
+public import QPainleve.AlgebraicGeometry.Morphisms.Smooth.Factorial
 
 /-! # The determinant comparison on a smooth surface -/
 
@@ -46,13 +47,14 @@ universe w
 alternating cycle for torsion cohomology without point subobjects. -/
 theorem derivedTorsionClass_eq_determinantClass_of_subsingleton_hom_skyscraperResidueField
     [IsIntegral X] [IsNoetherian X] [HasDerivedCategory.{w} X.Modules]
-    [∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)]
     (h : isStrictlyPerfect X K)
     (ht : ∀ i, genericPoint X ∉ (K.homology i).stalkSupport)
     (hp : ∀ (i : ℤ) (x : X), IsClosed ({x} : Set X) →
       Subsingleton (skyscraperResidueField x ⟶ K.homology i)) :
+    letI := (X ↘ Spec (.of k)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
     DerivedCategory.derivedTorsionClass (DerivedCategory.Q.obj K) =
       Additive.ofMul h.determinantClass :=
+  letI := (X ↘ Spec (.of k)).uniqueFactorizationMonoid_stalk_of_smoothOfRelativeDimension_two
   h.derivedTorsionClass_eq_determinantClass_of_boundaries
     ((h.isFiniteLocallyFree_boundaries_iff_subsingleton_hom_skyscraperResidueField k).mpr hp) ht
 
