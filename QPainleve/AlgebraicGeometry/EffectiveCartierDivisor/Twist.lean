@@ -14,8 +14,8 @@ import QPainleve.AlgebraicGeometry.LineBundle.TensorDual.Evaluation
 Canceling the invertible Cartier ideal against its dual identifies
 maps `M(-D) ⟶ W` with maps `M ⟶ W(D)`. The cancellation uses the evaluation
 of the ideal sheaf against its dual. For arbitrary modules the positive
-twist map is induced by the canonical section. When tensoring preserves
-finite limits this map starts the Cartier short exact sequence.
+twist map is induced by the canonical section. The resulting Cartier sequence
+is right exact and is short exact precisely when this map is monic.
 -/
 
 public noncomputable section
@@ -207,24 +207,37 @@ theorem IsEffectiveCartier.toPositiveTwist_comp_restriction
   exact ((ShortComplex.mk _ _ I.sheafι_toPushforwardSubscheme).map
     (tensorLeft (M ⊗ hI.toInvertibleSheaf.dual.obj))).zero
 
-/-- The positive Cartier sequence for a module whose tensor functor
-preserves finite limits, in particular for a finite locally free sheaf. -/
-theorem IsEffectiveCartier.shortExact_toPositiveTwist
-    (hI : I.IsEffectiveCartier) (M : X.Modules) [PreservesFiniteLimits (tensorLeft M)] :
+/-- The positive Cartier sequence is right exact for every module. -/
+theorem IsEffectiveCartier.exact_and_epi_toPositiveTwist
+    (hI : I.IsEffectiveCartier) (M : X.Modules) :
     let N := M ⊗ hI.toInvertibleSheaf.dual.obj
-    (ShortComplex.mk (hI.toPositiveTwist M) ((ρ_ N).inv ≫ N ◁ I.toPushforwardSubscheme)
-      (hI.toPositiveTwist_comp_restriction M)).ShortExact := by
-  let L := hI.toInvertibleSheaf.dual.obj
-  let N := M ⊗ L
-  have : PreservesLimits (tensorLeft L) :=
-    SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree hI.toInvertibleSheaf.dual.obj
-  have : PreservesFiniteLimits (tensorLeft N) :=
-    preservesFiniteLimits_of_natIso (tensorLeftTensor M L).symm
-  refine ShortComplex.shortExact_of_iso ?_
-    (I.shortExact_toPushforwardSubscheme.map_of_exact (tensorLeft N))
+    let S := ShortComplex.mk (hI.toPositiveTwist M) ((ρ_ N).inv ≫ N ◁ I.toPushforwardSubscheme)
+      (hI.toPositiveTwist_comp_restriction M)
+    S.Exact ∧ Epi S.g := by
+  let N := M ⊗ hI.toInvertibleSheaf.dual.obj
+  have h := (Functor.preservesFiniteColimits_iff_forall_exact_map_and_epi (tensorLeft N)).mp
+    inferInstance _ I.shortExact_toPushforwardSubscheme
+  refine (ShortComplex.exact_and_epi_g_iff_of_iso ?_).mp h
   refine ShortComplex.isoMk (hI.positiveTwistIdealIso M) (ρ_ N) (Iso.refl _) ?_ ?_
   · exact (hI.positiveTwistIdealIso_hom_comp_toPositiveTwist M).trans (I.tensorSheafι_def N)
   · exact (Iso.hom_inv_id_assoc (ρ_ N) _).trans (Category.comp_id _).symm
+
+instance IsEffectiveCartier.mono_toPositiveTwist (hI : I.IsEffectiveCartier) (M : X.Modules)
+    [(tensorLeft M).PreservesMonomorphisms] : Mono (hI.toPositiveTwist M) := by
+  rw [hI.toPositiveTwist_eq_whiskerLeft_tensorSheafι]
+  let f := hI.dualTensorIdealIso.inv ≫ I.tensorSheafι hI.toInvertibleSheaf.dual.obj
+  have : Mono (M ◁ f) := (tensorLeft M).map_mono f
+  exact mono_comp (ρ_ M).inv (M ◁ f)
+
+/-- The positive Cartier sequence is short exact when the defining section
+acts injectively on the module. -/
+theorem IsEffectiveCartier.shortExact_toPositiveTwist
+    (hI : I.IsEffectiveCartier) (M : X.Modules) [Mono (hI.toPositiveTwist M)] :
+    let N := M ⊗ hI.toInvertibleSheaf.dual.obj
+    (ShortComplex.mk (hI.toPositiveTwist M) ((ρ_ N).inv ≫ N ◁ I.toPushforwardSubscheme)
+      (hI.toPositiveTwist_comp_restriction M)).ShortExact := by
+  obtain ⟨he, hp⟩ := hI.exact_and_epi_toPositiveTwist M
+  exact ShortComplex.ShortExact.mk' he (by assumption) hp
 
 /-- A map `M(-D) ⟶ W`, or equivalently a section of its `W`-valued dual, twisted
 by the inverse Cartier ideal to give a map `M ⟶ W(D)`. -/
