@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus.Point
-import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Preservation
 
 /-! # Geometric point sheaves detect derived graph lines -/
 

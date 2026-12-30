@@ -97,24 +97,6 @@ lemma restrictTotalDirectImageIsoOfIsPullback_hom :
         (IsPullback.isoIsPullback_hom_fst _ _ h h') := by
   rfl
 
-/-- The comparison is ordinary open base change followed by transport through
-the canonical isomorphism from the chosen pullback to the preimage. -/
-@[reassoc]
-lemma restrictTotalDirectImageIsoOfIsPullback_hom_app (K : DerivedCategory X.Modules) :
-    let := HasDerivedCategory.standard (f ⁻¹ᵁ U).toScheme.Modules
-    let h' := isPullback_morphismRestrict f U
-    let a := (IsPullback.isoIsPullback _ _ h h').hom
-    (f.restrictTotalDirectImageIsoOfIsPullback h).hom.app K =
-      (f.restrictTotalDirectImageIso U).hom.app K ≫
-        (f ∣_ U).totalDirectImage.map
-          (a.derivedRestrictAdjunction.unit.app ((f ⁻¹ᵁ U).ι.derivedRestrict.obj K)) ≫
-        (f ∣_ U).totalDirectImage.map (a.totalDirectImage.map
-          ((a.derivedRestrictComp (f ⁻¹ᵁ U).ι j
-            (IsPullback.isoIsPullback_hom_snd _ _ h h')).hom.app K)) ≫
-        (a.totalDirectImageCompIsoOfIsOpenImmersionOfEq (f ∣_ U)
-          (IsPullback.isoIsPullback_hom_fst _ _ h h')).inv.app (j.derivedRestrict.obj K) := by
-  simp
-
 omit [HasDerivedCategory Y.Modules] [HasDerivedCategory U.toScheme.Modules] in
 include h in
 /-- Vanishing on a preimage can be checked in any Cartesian presentation of it. -/
