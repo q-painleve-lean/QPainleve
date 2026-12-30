@@ -5,10 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Target
-public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.ResidueField
-public import QPainleve.AlgebraicGeometry.Modules.Stalk.Scalar
-public import QPainleve.Algebra.Category.ModuleCat.Ext.ScalarTower
+public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.ResidueField
 public import QPainleve.Algebra.Homology.DerivedCategory.Ext.Transport
 
 /-! # Self-extensions of a point and of its residue field -/
@@ -71,17 +68,18 @@ variable (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
 
 /-- The comparison on self-extensions is linear over the base ring. -/
 def skyscraperResidueFieldSelfExtEquiv (n : ℕ) :
-    Ext.{u} P P n ≃ₗ[k] Ext.{u} K K n :=
-  (LinearEquiv.ofBijective ((linearStalkFunctor p).mapExtLinearMap k P P n)
-    (mapExt_linearStalkFunctor_bijective_of_iso_skyscraper p P
-      (skyscraperResidueFieldIsoSkyscraper p) n)).trans
-      (TauCeti.extLinearEquivOfIso k e e n)
+    Ext.{u} P P n ≃ₗ[k] Ext.{u} K K n where
+  __ := skyscraperResidueFieldSelfExtAddEquiv p n
+  map_smul' r a := by
+    change skyscraperResidueFieldSelfExtAddEquiv p n (r • a) =
+      r • skyscraperResidueFieldSelfExtAddEquiv p n a
+    have h := (extToSkyscraperResidueFieldEquivOfStalkIso p k P e n).map_smul r a
+    erw [extToSkyscraperResidueFieldEquivOfStalkIso_apply,
+      extToSkyscraperResidueFieldEquivOfStalkIso_apply] at h
+    simpa only [skyscraperResidueFieldSelfExtAddEquiv_apply] using! h
 
 @[simp] theorem skyscraperResidueFieldSelfExtEquiv_apply (n : ℕ) (a : Ext.{u} P P n) :
     skyscraperResidueFieldSelfExtEquiv p k n a = skyscraperResidueFieldSelfExtAddEquiv p n a :=
-  by
-    change TauCeti.extLinearEquivOfIso k e e n (a.mapExactFunctor (linearStalkFunctor p)) = _
-    erw [TauCeti.extLinearEquivOfIso_apply, skyscraperResidueFieldSelfExtAddEquiv_apply]
-    rfl
+  by rfl
 
 end AlgebraicGeometry.Scheme.Modules

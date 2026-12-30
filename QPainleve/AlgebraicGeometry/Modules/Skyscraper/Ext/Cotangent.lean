@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Self
 public import QPainleve.Algebra.Category.ModuleCat.Ext.Quotient
+import QPainleve.Algebra.Category.ModuleCat.Ext.ScalarTower
 
 /-! # The residue field and the dual cotangent space as self-extensions -/
 
