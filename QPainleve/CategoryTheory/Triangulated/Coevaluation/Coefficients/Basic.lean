@@ -71,6 +71,22 @@ def coevaluationCoefficientsHomologyIso (X : C) (i : ℤ) :
   (GradedObject.eval i).mapIso
     ((ofGradedObjectCompGradedHomologyFunctorIso _).app ((dualShiftGrading R E d).obj X))
 
+lemma coevaluationCoefficientsHomologyIso_hom (X : C) (i : ℤ) :
+    (coevaluationCoefficientsHomologyIso R E d X i).hom =
+      eqToHom (by rw [coevaluationCoefficients_def]; rfl) ≫
+        (ofGradedObjectCompGradedHomologyFunctorIso _).hom.app ((dualShiftGrading R E d).obj X) i ≫
+        eqToHom (dualShiftGrading_obj R E d X i) := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
+
+lemma coevaluationCoefficientsHomologyIso_inv (X : C) (i : ℤ) :
+    (coevaluationCoefficientsHomologyIso R E d X i).inv =
+      eqToHom (dualShiftGrading_obj R E d X i).symm ≫
+        (ofGradedObjectCompGradedHomologyFunctorIso _).inv.app ((dualShiftGrading R E d).obj X) i ≫
+        eqToHom (by rw [coevaluationCoefficients_def]; rfl) := by
+  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
+  rfl
+
 @[reassoc (attr := simp)]
 lemma coevaluationCoefficientsHomologyIso_hom_naturality {X Y : C} (f : X ⟶ Y) (i : ℤ) :
     (homologyFunctor _ i).map ((coevaluationCoefficients R E d).map f) ≫

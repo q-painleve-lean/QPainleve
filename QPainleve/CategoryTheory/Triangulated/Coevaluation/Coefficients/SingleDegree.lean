@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Coefficients.Numerical
+public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Coefficients.Detection
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Equivalence
 import QPainleve.RingTheory.Spectrum.Prime.Rank
 
