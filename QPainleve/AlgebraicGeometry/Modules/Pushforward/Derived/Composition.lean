@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Adjunction
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Composition
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Identity
 import all TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
-import all TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Basic
 
 /-! # Total direct image along composites of scheme morphisms -/
 
@@ -110,7 +109,7 @@ theorem _root_.CochainComplex.totalDirectImageIdIso_hom_app_fac
     (K : CochainComplex X.Modules ℤ) :
     (R (𝟙 X)).app K ≫ (totalDirectImageIdIso X).hom.app (Q.obj K) =
       Q.map ((J X).hom.app K) := by
-  simp [totalDirectImageIdIso, rightDerivedFunctorIdIso, mapDerivedCategoryIdIso_hom_app]
+  simp [totalDirectImageIdIso]
 
 /-- The two canonical identity comparisons are mates. -/
 @[simp]

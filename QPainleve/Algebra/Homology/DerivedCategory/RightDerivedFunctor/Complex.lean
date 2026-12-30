@@ -7,6 +7,7 @@ module
 
 import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
 public import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Basic
+import all TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Basic
 
 /-! # The right derived functor as an absolute derived functor on complexes
 
@@ -142,6 +143,15 @@ lemma rightDerivedFunctorUnit_app_comp_rightDerivedFunctorIsoMapDerivedCategory_
     F.mapHomologicalComplexCompQIso.inv.app K)]
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc, Iso.hom_inv_id_app_assoc]
   simp [mapDerivedCategoryFactorsh_hom_app]
+
+/-- The right derived unit for the identity functor recovers the termwise
+identity comparison after localization. -/
+@[reassoc (attr := simp)]
+lemma _root_.CochainComplex.rightDerivedFunctorUnit_app_comp_rightDerivedFunctorIdIso_hom_app
+    (K : CochainComplex C ℤ) :
+    (𝟭 C).rightDerivedFunctorUnit.app K ≫ (rightDerivedFunctorIdIso C).hom.app (Q.obj K) =
+      Q.map ((mapHomologicalComplexIdIso C (.up ℤ)).hom.app K) := by
+  simp [rightDerivedFunctorIdIso, mapDerivedCategoryIdIso_hom_app]
 
 end CategoryTheory.Functor
 
