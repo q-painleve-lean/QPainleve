@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.HigherDirectImage
+public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Cohomology
+public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Support
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Fiber
 public import QPainleve.AlgebraicGeometry.Cohomology.ProjectiveSpace.Acyclic
 

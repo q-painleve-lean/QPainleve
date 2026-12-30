@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Restriction
-import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
+import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.Cohomology.ProjectiveSpace.Acyclic
 
 /-!

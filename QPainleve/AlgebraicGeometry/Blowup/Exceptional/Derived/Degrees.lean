@@ -31,6 +31,23 @@ local notation "Y" => blowup Iₚ
 local notation "π" => blowupToBase Iₚ
 local notation "E" => comap Iₚ π
 
+/-- For a closed point of local dimension two with regular local ring,
+vanishing in degree `q` of the corresponding projective-line cohomology
+gives vanishing in degree `q` of the direct image of the Cartier quotient. -/
+private theorem isZero_higherDirectImage_pointBlowup_exceptional_quotient_of_subsingleton
+    (hp : IsClosed ({p} : Set X)) [IsRegularLocalRing (X.presheaf.stalk p)]
+    (hdim : ringKrullDim (X.presheaf.stalk p) = 2)
+    (a : LineBundleClass X) (m : ℤ) (M : InvertibleSheaf Y)
+    (hM : LineBundleClass.mk M = LineBundleClass.pullback π a * (Iₚ).blowupExceptionalClass ^ m)
+    (q : ℕ) (hq : Subsingleton (Cohomology (Proj.twistingSheaf
+      (TauCeti.SymmetricAlgebra.homogeneousSubmodule (X.residueField p)
+        (Fin 2 → X.residueField p)) (-m)) q)) :
+    IsZero (((π).higherDirectImage q).obj (M.obj ⊗ (E).pushforwardSubscheme)) := by
+  obtain ⟨e⟩ := nonempty_cohomologyAddEquiv_pointBlowup_exceptional_quotient hp hdim a m M hM q
+  exact (π).isZero_higherDirectImage_of_closure_stalkSupport_subset_fiber _
+    (closure_stalkSupport_tensor_exceptional_subset_fiber hp M.obj) q
+    (Function.Injective.subsingleton e.injective)
+
 /-- For the restriction quotient of the twist by `mE`, degree zero survives
 exactly for `m ≤ 0` and degree one exactly for `2 ≤ m`. All other higher direct
 images vanish. -/

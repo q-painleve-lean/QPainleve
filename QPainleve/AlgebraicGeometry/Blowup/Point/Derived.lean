@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.VectorBundle
-public import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 public import TauCeti.AlgebraicGeometry.Blowup.Cohomology
+import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-! # Derived pullback recovery on a point blowup -/
 

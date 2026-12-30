@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Restriction
 import QPainleve.AlgebraicGeometry.Blowup.Point.Cohomology
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Derived.Degrees
 import TauCeti.AlgebraicGeometry.Cohomology.AffinePushforward
+import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 
 /-!
 # Global sections of nonnegative exceptional twists
