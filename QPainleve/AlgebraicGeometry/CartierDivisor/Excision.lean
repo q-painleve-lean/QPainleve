@@ -258,8 +258,11 @@ at least two on a locally factorial integral Noetherian scheme. -/
 theorem pullback_bijective_of_forall_mem_range (j : U ⟶ X) [IsOpenImmersion j]
     (hj : ∀ p : CodimensionOnePoint X, (p : X) ∈ Set.range j) :
     Function.Bijective (pullback j) := by
-  refine ⟨fun a b hab ↦ div_eq_one.mp ?_, pullback_surjective_of_isOpenImmersion j⟩
-  have he : pullback j (a / b) = 1 := by rw [pullback_div, div_eq_one, hab]
+  refine ⟨?_, pullback_surjective_of_isOpenImmersion j⟩
+  rw [← show ⇑(pullbackHom j) = pullback j from funext (pullbackHom_apply j)]
+  apply (injective_iff_map_eq_one (pullbackHom j)).mpr
+  intro a he
+  rw [pullbackHom_apply] at he
   simpa [hj] using (pullback_eq_one_iff_mem_closure_of_isOpenImmersion j).mp he
 
 end TauCeti.AlgebraicGeometry.LineBundleClass

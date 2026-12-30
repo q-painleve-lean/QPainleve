@@ -35,7 +35,7 @@ theorem virtualRank_apply_eq_zero_of_notMem_cohomologySupport
     h.virtualRank x = 0 := by
   let U : X.Opens := ⟨_, (isClosed_cohomologySupport
     (isPerfect_Q_obj_of_isStrictlyPerfect h)).isOpen_compl⟩
-  have he := (acyclic_map_pullback_iff K U.ι).mpr (by rw [U.range_ι]; exact disjoint_compl_right)
+  have he := (K.acyclic_map_pullback_iff U.ι).mpr (by rw [U.range_ι]; exact disjoint_compl_right)
   exact (h.virtualRank_map_pullback U.ι ⟨x, hx⟩).symm.trans
     (congrFun ((h.map_pullback U.ι).virtualRank_eq_zero_of_acyclic he) _)
 
@@ -65,7 +65,7 @@ theorem determinantClass_eq_one_of_forall_notMem_cohomologySupport
   apply (LineBundleClass.pullback_bijective_of_forall_mem_range U.ι hj).1
   rw [← h.determinantClass_map_pullback, LineBundleClass.pullback_one]
   exact (h.map_pullback U.ι).determinantClass_eq_one_of_acyclic
-    ((acyclic_map_pullback_iff K U.ι).mpr (by rw [U.range_ι]; exact disjoint_compl_right))
+    ((K.acyclic_map_pullback_iff U.ι).mpr (by rw [U.range_ι]; exact disjoint_compl_right))
 
 /-- The virtual rank and determinant class both vanish for a complex supported
 in codimension at least two. -/
