@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Coherent
+public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Coherent.Basic
 import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Pullback
 
 /-! # Derived pullback of the single-bundle locus for locally bounded coherent complexes -/

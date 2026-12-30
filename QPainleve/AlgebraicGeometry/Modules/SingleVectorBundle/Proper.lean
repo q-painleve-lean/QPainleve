@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.CoherentPullback
+public import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Coherent.Pullback
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.ProperRestriction
 
 /-! # The single-bundle locus of a proper direct image -/

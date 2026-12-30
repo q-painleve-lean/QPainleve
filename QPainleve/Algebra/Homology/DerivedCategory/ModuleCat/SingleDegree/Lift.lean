@@ -7,7 +7,9 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Nakayama
 import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Adjunction
+import TauCeti.Algebra.Category.FGModuleCat.Basic
 import TauCeti.Algebra.Category.ModuleCat.ExtendScalars.Quotient
+import TauCeti.Algebra.Homology.DerivedCategory.Homology.In
 
 /-! # Lifting single-degree presentations through reduction -/
 
@@ -55,16 +57,9 @@ theorem surjective_derivedExtendScalars_mk_mapIso_singleFunctor
     · have : ((red).obj A).IsLE n := (red).isLE_obj TStructure.t TStructure.t A n
       exact TStructure.t.isLE_of_iso e n
   obtain ⟨f, hf⟩ := I.surjective_derivedExtendScalars_mk_map_singleFunctor n P e.hom
-  have hA (i : ℤ) : Module.Finite R ((homologyFunctor (ModuleCat R) i).obj A) := by
-    by_cases h : i = n
-    · subst i
-      have : Module.Finite R ((𝟭 (ModuleCat R)).obj P) := ‹Module.Finite R P›
-      exact Module.Finite.equiv
-        ((singleFunctorCompHomologyFunctorIso (ModuleCat R) n).app P).symm.toLinearEquiv
-    · have := ModuleCat.isZero_iff_subsingleton.mp
-        (isZero_homologyFunctor_obj_singleFunctor_obj P h)
-      dsimp [A]
-      infer_instance
+  have hfg : homologyIn (ModuleCat.isFG R) A :=
+    (homologyIn_singleFunctor_obj_iff P n).mpr ((ModuleCat.isFG_iff P).mpr ‹Module.Finite R P›)
+  have hA (i : ℤ) := (ModuleCat.isFG_iff _).mp ((homologyIn_iff A).mp hfg i)
   have : IsIso f := (isIso_derivedExtendScalars_mk_map_iff hI ⟨n, ha⟩ hb hA hK f).mp
     (by rw [hf]; infer_instance)
   exact ⟨asIso f, Iso.ext hf⟩
