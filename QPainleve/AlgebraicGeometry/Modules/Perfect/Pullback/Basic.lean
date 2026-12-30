@@ -87,7 +87,7 @@ theorem isZero_totalDirectImage_iff_rightOrthogonal_pullback
     IsZero (f.totalDirectImage.obj K) ↔ (B).rightOrthogonal K := by
   have : CompactSpace Y := hH.compactSpace
   have : IsNoetherian Y := {}
-  exact f.derivedPullbackAdj.isZero_iff_rightOrthogonal_of_perfect_generators _ _
+  exact f.derivedPullbackAdj.isZero_iff_rightOrthogonal_of_triangEnvelope_eq_isPerfect _ _
     (triangEnvelope_invertibleSheaf_eq_isPerfect hH)
     (fun L ↦ f.nonempty_iso_derivedPullback_singleFunctor_invertibleSheaf L 0) hK
 

@@ -67,14 +67,15 @@ theorem triangEnvelope_derivedPullback_twist_eq_isPerfect (L : InvertibleSheaf X
     monotone_triangEnvelope ((ofObj_le_iff _ _).mpr fun i ↦
       ofObj_apply (Sum.elim A D) (.inr i))
   apply h K hK
-  · exact (f.derivedPullbackAdj.isZero_iff_rightOrthogonal_of_perfect_generators B A hB
+  · exact (f.derivedPullbackAdj.isZero_iff_rightOrthogonal_of_triangEnvelope_eq_isPerfect B A hB
       (fun _ ↦ ⟨Iso.refl _⟩) (K := K) (f.totalDirectImage_mem_DQCoh hK)).mpr
       fun _ g hg ↦ ho g (h₀ _ hg)
   · let a₀ : tensorRight L.dual.obj ⊣ tensorRight L.obj := by
       rw [← L.tensorRightDualEquivalence_functor, ← L.tensorRightDualEquivalence_inverse]
       exact L.tensorRightDualEquivalence.toAdjunction
     let a : derivedTensorRight L.dual ⊣ derivedTensorRight L := a₀.mapDerivedCategory
-    exact ((f.derivedPullbackAdj.comp a).isZero_iff_rightOrthogonal_of_perfect_generators B D hB
+    exact ((f.derivedPullbackAdj.comp a).isZero_iff_rightOrthogonal_of_triangEnvelope_eq_isPerfect
+      B D hB
       (fun _ ↦ ⟨Iso.refl _⟩) (K := K) (f.totalDirectImage_mem_DQCoh (hK.derivedTensorRight L))).mpr
       fun _ g hg ↦ ho g (h₁ _ hg)
 

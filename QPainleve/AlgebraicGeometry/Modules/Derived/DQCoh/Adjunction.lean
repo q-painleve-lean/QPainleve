@@ -28,7 +28,7 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
 
 /-- A quasi-coherent value of a right adjoint vanishes precisely when the original
 object is right orthogonal to the thick envelope of the images of perfect generators. -/
-theorem isZero_iff_rightOrthogonal_of_perfect_generators
+theorem isZero_iff_rightOrthogonal_of_triangEnvelope_eq_isPerfect
     {L : DerivedCategory X.Modules ⥤ C} {R : C ⥤ DerivedCategory X.Modules}
     (a : L ⊣ R) [R.CommShift ℤ] {ι : Type*}
     (B : ι → DerivedCategory X.Modules) (D : ι → C)
