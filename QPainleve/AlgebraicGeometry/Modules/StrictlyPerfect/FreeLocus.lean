@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.VectorBundle.FreeLocus
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Boundaries
 public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Basic
-import QPainleve.CategoryTheory.ObjectProperty.Boundaries
 
 /-! # Vector bundle boundaries on an open containing the codimension-one points -/
 
@@ -24,13 +23,6 @@ namespace AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
 variable {X : Scheme.{u}} {K : CochainComplex X.Modules ℤ}
 
 variable [IsLocallyNoetherian X]
-
-/-- The boundary sheaves are coherent, even when they are not vector bundles. -/
-theorem isFinitePresentation_boundaries (h : isStrictlyPerfect X K) (i : ℤ) :
-    (kernel (K.homologyπ i)).IsFinitePresentation := by
-  have ht (n : ℤ) : isFinitePresentation X (K.X n) :=
-    (((isStrictlyPerfect_iff K).mp h).2 n).2
-  exact (isFinitePresentation X).prop_boundaries_of_prop_X_prev_X_next K i (ht _) (ht _) (ht _)
 
 /-- A bounded complex of bundles on a normal integral scheme can be restricted
 to one open containing every point of codimension at most one so that all the

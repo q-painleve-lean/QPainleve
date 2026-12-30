@@ -11,7 +11,9 @@ public import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Determinant
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Basic
 import QPainleve.Algebra.Homology.Boundaries
 import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Complex
-import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Restriction
+import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Derived.Restriction
+import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Pullback
+import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
 import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.FreeLocus
 import TauCeti.AlgebraicGeometry.VectorBundle.Determinant.Biproduct
 
@@ -42,7 +44,7 @@ open FiniteLocallyFreeSheaf LineBundleClass
 
 namespace AlgebraicGeometry.Scheme.Modules.isStrictlyPerfect
 
-universe w
+universe w v
 
 variable {X : Scheme.{u}} {K : CochainComplex X.Modules ℤ}
 
@@ -88,7 +90,8 @@ private lemma determinant_term (h : isStrictlyPerfect X K)
 
 /-- For a generically exact complex with vector bundle boundaries, the signed cycle of
 the cohomology sheaves represents the determinant of the terms. -/
-theorem derivedTorsionClass_eq_determinantClass_of_boundaries (h : isStrictlyPerfect X K)
+private lemma derivedTorsionClass_eq_determinantClass_of_boundaries
+    (h : isStrictlyPerfect X K)
     (hb : ∀ i, isFiniteLocallyFree X (kernel (K.homologyπ i)))
     (ht : ∀ i, genericPoint X ∉ (K.homology i).stalkSupport) :
     derivedTorsionClass (Q.obj K) = Additive.ofMul h.determinantClass := by
@@ -109,6 +112,33 @@ theorem derivedTorsionClass_eq_determinantClass_of_boundaries (h : isStrictlyPer
   exact (sum_eq_of_boundary_terms hab hs hb (fun E ↦ Additive.ofMul (LineBundleClass.mk E.det))
     (fun E hE ↦ by rw [mk_det_eq_one_of_isZero hE, ofMul_one]) _ _
       (fun i ↦ h.determinant_term hb i (ht i))).symm
+
+/-- A comparison on any open containing the codimension-one points is equivalent
+to the global comparison. The restriction on the right is termwise, so no separate
+choice of a strictly perfect representative on the open is needed. -/
+private lemma derivedTorsionClass_eq_determinantClass_iff_pullback
+    (h : isStrictlyPerfect X K) {U : Scheme.{u}} [Nonempty U]
+    [HasDerivedCategory.{v} U.Modules] (j : U ⟶ X) [IsOpenImmersion j]
+    (hj : ∀ p : CodimensionOnePoint X, (p : X) ∈ Set.range j) :
+    letI : IsIntegral U := isIntegral_of_isOpenImmersion j
+    letI : IsNoetherian U := isNoetherian_of_finiteType j
+    letI := j.uniqueFactorizationMonoid_stalk_of_isOpenImmersion
+    derivedTorsionClass (Q.obj K) = Additive.ofMul h.determinantClass ↔
+      derivedTorsionClass (Q.obj (((pullback j).mapHomologicalComplex (.up ℤ)).obj K)) =
+        Additive.ofMul (h.map_pullback j).determinantClass := by
+  have : IsIntegral U := isIntegral_of_isOpenImmersion j
+  have : IsNoetherian U := isNoetherian_of_finiteType j
+  have := j.uniqueFactorizationMonoid_stalk_of_isOpenImmersion
+  have hk : homologyIn (isFinitePresentation X) (Q.obj K) :=
+    homologyIn_Q_obj fun i ↦ (((isStrictlyPerfect_iff K).mp h).2 i).2
+  have e : (pullback j).mapDerivedCategory.obj (Q.obj K) ≅
+      Q.obj (((pullback j).mapHomologicalComplex (.up ℤ)).obj K) :=
+    (pullback j).mapDerivedCategoryFactors.app K
+  rw [← derivedTorsionClass_eq_of_iso e,
+    derivedTorsionClass_mapDerivedCategory_pullback j hk (Or.inr hj),
+    h.determinantClass_map_pullback, Additive.ofMul.injective.eq_iff,
+    (LineBundleClass.pullback_bijective_of_forall_mem_range j hj).1.eq_iff]
+  exact Additive.toMul.injective.eq_iff.symm
 
 /-- For every generically exact bounded complex of vector bundles on a locally
 factorial integral Noetherian scheme, the class of the alternating cycle of the
@@ -158,6 +188,28 @@ theorem ofMul_determinantClass_eq_smul_torsionClass (h : isStrictlyPerfect X K)
   apply h.derivedTorsionClass_eq_determinantClass_of_iso e.symm
   rw [← not_exists, ← mem_cohomologySupport_iff, cohomologySupport_singleFunctor]
   exact ht
+
+omit [IsNoetherian X] in
+/-- On a projective surface, trivial determinant and Euler characteristic one
+detect the graph of a rational point among coherent torsion sheaves. -/
+theorem graphLineProperty_iff_determinantClass_eq_one_and_lengthEulerChar_eq_one
+    {M : X.Modules} (h : isStrictlyPerfect X K) {i : ℤ}
+    (e : Q.obj K ≅ (singleFunctor X.Modules i).obj M)
+    (ht : genericPoint X ∉ M.stalkSupport)
+    (k : Type u) [Field k] [X.Over (Spec (.of k))] [X.IsProjectiveOver k]
+    (hd : topologicalKrullDim X = 2) :
+    (X ↘ Spec (.of k)).graphLineProperty (Core.mk M) ↔
+      h.determinantClass = 1 ∧ lengthEulerChar k M = 1 := by
+  have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+  have eM : K.homology i ≅ M :=
+    ((homologyFunctorFactors X.Modules i).app K).symm ≪≫
+      (homologyFunctor X.Modules i).mapIso e ≪≫ (singleFunctorCompHomologyFunctorIso _ i).app M
+  have : M.IsFinitePresentation :=
+    (isFinitePresentation X).prop_of_iso eM (h.isFinitePresentation_homology i)
+  rw [M.graphLineProperty_iff_torsionClass_eq_zero_and_lengthEulerChar_eq_one ht k hd,
+    ← Additive.ofMul.injective.eq_iff (a := h.determinantClass) (b := 1),
+    h.ofMul_determinantClass_eq_smul_torsionClass e ht, ofMul_one,
+    i.negOnePow.isUnit.smul_eq_zero]
 
 /-- Two strictly perfect representatives of the same torsion object have the
 same determinant. The comparison needs no chain map between them. -/

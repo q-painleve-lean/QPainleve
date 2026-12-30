@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Restriction.Length
+public import QPainleve.AlgebraicGeometry.Modules.Pullback.Length
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.OpenImmersion
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Additive
 public import QPainleve.AlgebraicGeometry.Modules.TorsionDivisor.Class
@@ -39,7 +39,7 @@ theorem torsionDivisor_pullback (hM : genericPoint U ∉ ((pullback j).obj M).st
   apply WeilDivisor.ext
   intro p
   rw [WeilDivisor.coeff_pullback, coeff_torsionDivisor, coeff_torsionDivisor,
-    CodimensionOnePoint.coe_mapOfIsOpenImmersion, length_stalk_pullback_of_isOpenImmersion]
+    CodimensionOnePoint.coe_mapOfIsOpenImmersion, length_stalk_pullback_of_isIso_stalkMap]
 
 /-- The extension of the cycle by zero also restricts for coherent sheaves
 of positive generic rank, since the rank cannot drop on a nonempty open. -/

@@ -51,7 +51,7 @@ theorem derivedTorsionDivisor_mapDerivedCategory_pullback
 
 /-- Equality of signed cycles can be tested after deleting a closed set of
 codimension at least two, even for unbounded complexes. -/
-theorem derivedTorsionDivisor_eq_iff_of_forall_mem_range
+theorem derivedTorsionDivisor_eq_iff_mapDerivedCategory_pullback
     (hj : ∀ p : CodimensionOnePoint X, (p : X) ∈ Set.range j)
     {L : DerivedCategory X.Modules} (hk : homologyIn (isFinitePresentation X) K)
     (hl : homologyIn (isFinitePresentation X) L) :
