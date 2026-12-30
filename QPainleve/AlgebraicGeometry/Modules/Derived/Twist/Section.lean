@@ -34,7 +34,7 @@ def derivedTensorWithSection (s : Γ(L.obj, ⊤)) :
 
 variable (s : Γ(L.obj, ⊤)) (K : DerivedCategory X.Modules)
 
-@[reassoc] theorem derivedTensorWithSection_app :
+@[reassoc, simp] theorem derivedTensorWithSection_app :
     (derivedTensorWithSection L s).app K =
       (Functor.mapDerivedCategoryIdIso X.Modules).inv.app K ≫
         (NatTrans.mapDerivedCategory (tensorWithSectionNatTrans s)).app K := by rfl
