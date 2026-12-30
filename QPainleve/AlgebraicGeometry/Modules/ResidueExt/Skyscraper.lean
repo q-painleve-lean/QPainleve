@@ -39,14 +39,20 @@ def skyscraperResidueFieldExtLinearEquiv (n : ℕ) :
     let V := (linearStalkFunctor x).obj M
     have := Ext.isScalarTower_moduleCat.{u, u, u} k (M := V)
       (N := ModuleCat.of (X.presheaf.stalk x) (IsLocalRing.ResidueField (X.presheaf.stalk x))) n
-    have he := (TauCeti.extLinearEquivOfIso k e (Iso.refl V) n).map_smul r
-      (a.mapExactFunctor (linearStalkFunctor x))
-    erw [← IsScalarTower.algebraMap_smul (X.presheaf.stalk x) r
-      (TauCeti.extLinearEquivOfIso k e (Iso.refl V) n _), algebraMap_stalk_eq_baseRingToStalk] at he
-    erw [TauCeti.extLinearEquivOfIso_apply, TauCeti.extLinearEquivOfIso_apply, Iso.refl_hom,
-      Ext.comp_mk₀_id, Ext.comp_mk₀_id] at he
-    rw [skyscraperResidueFieldExtAddEquiv_apply, skyscraperResidueFieldExtAddEquiv_apply,
-      Functor.mapExactFunctor_smul]
+    let l := (LinearEquiv.ofBijective
+      ((linearStalkFunctor x).mapExtLinearMap k (skyscraperResidueField x) M n)
+      (mapExt_linearStalkFunctor_bijective_skyscraperResidueField hx M n)).trans
+        (TauCeti.extLinearEquivOfIso k e (Iso.refl V) n)
+    have he := l.map_smul r a
+    erw [← IsScalarTower.algebraMap_smul (X.presheaf.stalk x) r (l a),
+      algebraMap_stalk_eq_baseRingToStalk] at he
+    have hl (b : Ext.{u} (skyscraperResidueField x) M n) :
+        l b = skyscraperResidueFieldExtAddEquiv hx M n b := by
+      change TauCeti.extLinearEquivOfIso k e (Iso.refl V) n
+        (b.mapExactFunctor (linearStalkFunctor x)) = _
+      erw [TauCeti.extLinearEquivOfIso_apply, Iso.refl_hom, Ext.comp_mk₀_id,
+        skyscraperResidueFieldExtAddEquiv_apply]
+    rw [hl, hl] at he
     exact he
 
 /-- The linear comparison has the same underlying map as the additive comparison. -/

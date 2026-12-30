@@ -70,22 +70,28 @@ theorem finrank_ext_one_skyscraperResidueField :
 
 /-- At a regular point the local dimension replaces the embedding dimension. -/
 theorem finrank_ext_one_skyscraperResidueField_of_regular
-    [IsRegularLocalRing R] {n : ℕ} (hn : ringKrullDim R = n) :
-    Module.finrank k (Ext.{u} P P 1) = d * n := by
+    [IsRegularLocalRing R] :
+    Module.finrank k (Ext.{u} P P 1) = d * ((ringKrullDim R).unbotD 0).toNat := by
   rw [finrank_ext_one_skyscraperResidueField]
-  congr 1
-  exact_mod_cast ((IsRegularLocalRing.iff_finrank_cotangentSpace R).mp inferInstance).trans hn
+  rw [← (IsRegularLocalRing.iff_finrank_cotangentSpace R).mp inferInstance]
+  simp
 
 /-- At a point with finite residue field extension, the weighted dimension
 in degree one detects whether the local ring is regular. -/
 theorem isRegularLocalRing_iff_finrank_ext_one_skyscraperResidueField
-    [IsNoetherianRing R] [Module.Finite k κ] {n : ℕ} (hn : ringKrullDim R = n) :
-    IsRegularLocalRing R ↔ Module.finrank k (Ext.{u} P P 1) = d * n := by
+    [IsNoetherianRing R] [Module.Finite k κ] :
+    IsRegularLocalRing R ↔
+      Module.finrank k (Ext.{u} P P 1) = d * ((ringKrullDim R).unbotD 0).toNat := by
   have hd : 0 < d := by
     rw [X.residueDegree_over_eq_finrank]
     exact (show 0 < Module.finrank k κ from Module.finrank_pos)
-  rw [IsRegularLocalRing.iff_finrank_cotangentSpace, hn, finrank_ext_one_skyscraperResidueField,
+  have hn : ringKrullDim R = (((ringKrullDim R).unbotD 0).toNat : ℕ) := by
+    rw [← IsLocalRing.maximalIdeal_height_eq_ringKrullDim, WithBot.unbotD_coe,
+      ← WithBot.coe_natCast, ENat.natCast_toNat (Ideal.height_ne_top
+        Ideal.IsPrime.ne_top')]
+  rw [IsRegularLocalRing.iff_finrank_cotangentSpace, finrank_ext_one_skyscraperResidueField,
     Nat.mul_right_inj hd.ne']
+  nth_rw 1 [hn]
   norm_cast
 
 end AlgebraicGeometry.Scheme.Modules

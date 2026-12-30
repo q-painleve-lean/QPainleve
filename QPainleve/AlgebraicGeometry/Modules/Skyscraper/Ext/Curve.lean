@@ -71,8 +71,7 @@ theorem finrank_hom_skyscraperResidueField_shift_of_dim_one
         (finrank_ext_zero_skyscraperResidueField p k)
     · refine (Ext.homLinearEquiv.{w, u} (R := k) (X := P) (Y := P)
         (n := 1)).finrank_eq.symm.trans ?_
-      simpa using finrank_ext_one_skyscraperResidueField_of_regular p k
-        (n := 1) (by simpa using hd)
+      simpa [hd] using finrank_ext_one_skyscraperResidueField_of_regular p k
   next h =>
     have := subsingleton_hom_skyscraperResidueField_shift_of_dim_le_one p hd.le q i h
     exact Module.finrank_zero_of_subsingleton
@@ -93,16 +92,14 @@ theorem moduleFinite_and_finrank_hom_skyscraperResidueField_shift_of_smooth_curv
   exact ⟨moduleFinite_hom_skyscraperResidueField_shift p k q i,
     finrank_hom_skyscraperResidueField_shift_of_dim_one p k h q i⟩
 
-/-- For a rational regular point on a curve, exactly the two indicated shifts
-give a copy of the ground field. A basis of the tangent line is not specified. -/
+/-- A shifted Hom space on a regular curve is one-dimensional precisely at
+coincident rational points in degree zero or one. -/
 theorem nonempty_linearEquiv_hom_skyscraperResidueField_shift_iff
-    [IsRegularLocalRing A] (hd : ringKrullDim A = 1) (hr : d = 1) (q : X) (i : ℤ) :
-    Nonempty (k ≃ₗ[k] (D ⟶ (E q)⟦i⟧)) ↔ p = q ∧ (i = 0 ∨ i = 1) := by
+    [IsRegularLocalRing A] (hd : ringKrullDim A = 1) (q : X) (i : ℤ) :
+    Nonempty (k ≃ₗ[k] (D ⟶ (E q)⟦i⟧)) ↔ p = q ∧ (i = 0 ∨ i = 1) ∧ d = 1 := by
   classical
   rw [Module.nonempty_linearEquiv_iff_finrank_eq_one,
-    finrank_hom_skyscraperResidueField_shift_of_dim_one p k hd, hr]
-  split
-  next h => exact iff_of_true rfl h
-  next h => exact iff_of_false zero_ne_one h
+    finrank_hom_skyscraperResidueField_shift_of_dim_one p k hd, ← and_assoc]
+  split <;> simp_all
 
 end AlgebraicGeometry.Scheme.Modules

@@ -49,7 +49,7 @@ local notation "A" => (X.presheaf.stalk p)
 local notation "P" => (skyscraperResidueField p)
 
 /-- Products of two first self-extensions at a regular point of dimension at most one vanish. -/
-theorem ext_one_comp_ext_one_skyscraperResidueField_eq_zero
+@[simp] theorem ext_one_comp_ext_one_skyscraperResidueField_eq_zero
     [IsRegularLocalRing A] (hd : ringKrullDim A < 2)
     (a b : Ext.{u} P P 1) : a.comp b (show 1 + 1 = 2 from rfl) = 0 := by
   have := subsingleton_selfExt_skyscraperResidueField_of_ringKrullDim_lt p

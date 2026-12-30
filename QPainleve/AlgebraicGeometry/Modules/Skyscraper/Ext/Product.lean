@@ -32,7 +32,7 @@ local notation "m" => (maximalIdeal A)
 variable (k : Type u) [CommRing k] [X.Over (Spec (.of k))]
 
 /-- A lift of the degree-zero scalar acts on the stalk by scalar multiplication. -/
-theorem skyscraperResidueFieldSelfExtAddEquiv_zero_eq_smul
+private theorem skyscraperResidueFieldSelfExtAddEquiv_zero_eq_smul
     (a : Ext.{u} P P 0) {r : A}
     (hr : IsLocalRing.residue A r = skyscraperResidueFieldExtZeroEquiv p k a) :
     skyscraperResidueFieldSelfExtAddEquiv p 0 a = r • Ext.mk₀ (𝟙 K) := by
