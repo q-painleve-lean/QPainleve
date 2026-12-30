@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Orthogonal
 public import QPainleve.CategoryTheory.Triangulated.TraceDuality.Consecutive
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Generation
 import QPainleve.CategoryTheory.Shift.Subsingleton
 
 /-! # A one-object test for trace duality on the thick subcategory of twists -/

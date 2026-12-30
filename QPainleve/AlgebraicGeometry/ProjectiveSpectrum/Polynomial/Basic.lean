@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.MvPolynomial.HomogeneousLocalization
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Basic
+import TauCeti.RingTheory.MvPolynomial.MonomialOrder
 
 /-! # The standard cover of polynomial projective space -/
 
@@ -37,7 +38,6 @@ theorem nonempty_polynomial [Nontrivial R] [Nonempty I] : Nonempty (Proj 𝒜) :
     exact isEmptyElim x
   obtain ⟨n, hn⟩ := (basicOpen_eq_bot_iff_isNilpotent
     (MvPolynomial.X_mem_homogeneousSubmodule (R := R) i) one_pos).mp he
-  have := congrArg (MvPolynomial.eval (fun _ : I ↦ (1 : R))) hn
-  simp at this
+  exact MvPolynomial.X_pow_ne_zero i n hn
 
 end AlgebraicGeometry.Proj
