@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 import Mathlib.RingTheory.Spectrum.Prime.Module
+import QPainleve.Topology.ClosedPoints
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Stalk
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 
@@ -43,15 +44,23 @@ theorem stableUnderSpecialization_stalkSupport : StableUnderSpecialization M.sta
     (Module.stableUnderSpecialization_support hpq
       ((M.mem_stalkSupport_iff_primeIdealOf_mem_support hU ⟨x, hxU⟩).mp hx))
 
-/-- On a quasi-compact scheme, vanishing of a quasi-coherent module can be tested at
-closed points. -/
-theorem isZero_iff_forall_subsingleton_stalk_of_isClosed [CompactSpace X] :
+/-- A quasi-coherent module supported in a compact closed set vanishes if and only if
+its stalks at closed points vanish. The stalk support itself need not be closed. -/
+theorem isZero_iff_forall_subsingleton_stalk_of_isCompact {s : Set X}
+    (hsc : IsCompact s) (hs : IsClosed s) (hm : M.stalkSupport ⊆ s) :
     IsZero M ↔ ∀ x : X, IsClosed ({x} : Set X) → Subsingleton (M.presheaf.stalk x) := by
   rw [isZero_iff_forall_subsingleton_stalk]
   refine ⟨fun h x _ ↦ h x, fun h x ↦ not_nontrivial_iff_subsingleton.mp fun hx ↦ ?_⟩
-  obtain ⟨y, hxy, hy⟩ := isClosed_closure.exists_closed_singleton (Set.singleton_nonempty x).closure
+  have hmem : x ∈ M.stalkSupport := mem_stalkSupport.mpr hx
+  obtain ⟨y, _, hxy, hy⟩ := hsc.exists_specializes_isClosed hs (hm hmem)
   exact not_nontrivial_iff_subsingleton.mpr (h y hy)
-    (mem_stalkSupport.mp (M.stableUnderSpecialization_stalkSupport
-      (specializes_iff_mem_closure.mpr hxy) (mem_stalkSupport.mpr hx)))
+    (mem_stalkSupport.mp (M.stableUnderSpecialization_stalkSupport hxy hmem))
+
+/-- On a quasi-compact scheme, vanishing of a quasi-coherent module can be tested at
+closed points. -/
+theorem isZero_iff_forall_subsingleton_stalk_of_isClosed [CompactSpace X] :
+    IsZero M ↔ ∀ x : X, IsClosed ({x} : Set X) → Subsingleton (M.presheaf.stalk x) :=
+  M.isZero_iff_forall_subsingleton_stalk_of_isCompact isCompact_univ isClosed_univ
+    (Set.subset_univ _)
 
 end AlgebraicGeometry.Scheme.Modules

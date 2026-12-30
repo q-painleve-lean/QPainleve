@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.CategoryTheory.NatTrans.IsoLocus
+import TauCeti.CategoryTheory.Adjunction.Restrict
 
 /-! # Restricting an adjunction to subcategories with invertible unit and counit -/
 
@@ -22,18 +23,16 @@ variable {C D : Type*} [Category* C] [Category* D] {L : C ⥤ D} {R : D ⥤ C}
 
 /-- Restrict an adjunction to full subcategories on which both comparisons
 are invertible. -/
-def equivalenceOfIsoLocus : P.FullSubcategory ≌ S.FullSubcategory where
-  functor := S.lift (P.ι ⋙ L) (fun X ↦ hL X.obj X.property)
-  inverse := P.lift (S.ι ⋙ R) (fun Y ↦ hR Y.obj Y.property)
-  unitIso := NatIso.ofComponents (fun X ↦
-    have := (adj.unit.isoLocus_iff X.obj).mp (hu _ X.property)
-    P.isoMk (asIso (adj.unit.app X.obj)))
-    (fun f ↦ P.hom_ext (adj.unit.naturality f.hom))
-  counitIso := NatIso.ofComponents (fun Y ↦
-    have := (adj.counit.isoLocus_iff Y.obj).mp (hc _ Y.property)
-    S.isoMk (asIso (adj.counit.app Y.obj)))
-    (fun f ↦ S.hom_ext (adj.counit.naturality f.hom))
-  functor_unitIso_comp X := S.hom_ext (adj.left_triangle_components X.obj)
+def equivalenceOfIsoLocus : P.FullSubcategory ≌ S.FullSubcategory :=
+  let a := adj.fullSubcategory (P := P) (Q := S)
+    (fun X ↦ hL X.obj X.property) (fun Y ↦ hR Y.obj Y.property)
+  have (X : P.FullSubcategory) : IsIso (a.unit.app X) := by
+    erw [← ObjectProperty.isIso_hom_iff, fullSubcategory_unit_app_hom]
+    exact (adj.unit.isoLocus_iff X.obj).mp (hu _ X.property)
+  have (Y : S.FullSubcategory) : IsIso (a.counit.app Y) := by
+    erw [← ObjectProperty.isIso_hom_iff, fullSubcategory_counit_app_hom]
+    exact (adj.counit.isoLocus_iff Y.obj).mp (hc _ Y.property)
+  a.toEquivalence
 
 local notation "E" => equivalenceOfIsoLocus adj P S hL hR hu hc
 
@@ -57,13 +56,14 @@ lemma equivalenceOfIsoLocus_inverse_obj_obj (Y : S.FullSubcategory) :
 lemma equivalenceOfIsoLocus_unitIso_hom_app_hom (X : P.FullSubcategory) :
     ((E).unitIso.hom.app X).hom =
       adj.unit.app X.obj ≫ eqToHom (by simp) := by
-  simp [equivalenceOfIsoLocus]
+  simp only [equivalenceOfIsoLocus, Functor.comp_obj, Functor.id_obj]
+  erw [fullSubcategory_unit_app_hom, eqToHom_refl, Category.comp_id]
 
 @[reassoc]
 lemma equivalenceOfIsoLocus_counitIso_hom_app_hom (Y : S.FullSubcategory) :
     ((E).counitIso.hom.app Y).hom =
       eqToHom (by simp) ≫ adj.counit.app Y.obj := by
-  change adj.counit.app Y.obj = eqToHom (rfl : L.obj (R.obj Y.obj) = _) ≫ adj.counit.app Y.obj
-  simp
+  simp only [equivalenceOfIsoLocus, Functor.comp_obj, Functor.id_obj]
+  erw [fullSubcategory_counit_app_hom, eqToHom_refl, Category.id_comp]
 
 end CategoryTheory.Adjunction

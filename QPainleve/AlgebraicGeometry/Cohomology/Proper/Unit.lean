@@ -37,7 +37,9 @@ local notation "F" => derivedGlobalSections k X
 theorem isPerfect_derivedGlobalSections_of_isPerfect (hK : isPerfect X K) :
     IsPerfect k ((F).obj K) := by
   have := isNoetherian_of_finiteType (X ↘ Spec (.of k))
-  exact isPerfect_derivedGlobalSections_of_DCohBounded k (DCohBounded.of_isPerfect hK)
+  exact isPerfect_derivedGlobalSections_of_DCohBounded k
+    (DCohBounded.of_isPerfect_of_isCompact_cohomologySupport hK
+      (TopologicalSpace.NoetherianSpace.isCompact _))
 
 /-- The graded vector space of maps from the structure sheaf to a bounded coherent complex
 is finite dimensional and supported in finitely many degrees. -/

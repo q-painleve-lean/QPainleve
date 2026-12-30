@@ -52,7 +52,7 @@ theorem torsionDivisor_eq_zero_iff_finite_stalkSupport :
     M.torsionDivisor hM = 0 ↔ M.stalkSupport.Finite := by
   constructor
   · apply M.finite_stalkSupport_of_torsionDivisor_eq_zero hM
-    intro x
+    intro x _ _
     exact WithBot.coe_le_coe.mp ((TauCeti.coheight_le_topologicalKrullDim x).trans hX.le)
   · exact M.torsionDivisor_eq_zero_of_finite_stalkSupport k hM hX le_rfl
 

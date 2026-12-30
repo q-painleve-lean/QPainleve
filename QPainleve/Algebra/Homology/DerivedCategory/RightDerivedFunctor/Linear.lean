@@ -34,9 +34,4 @@ instance rightDerivedFunctor_linear [HasKInjectiveResolutions C] :
     F.rightDerivedFunctor.Linear R :=
   linear_of_iso R F.rightDerivedFunctorIsoKInjectiveReplacement.symm
 
-instance mapDerivedCategory_linear [PreservesFiniteLimits F] [PreservesFiniteColimits F] :
-    F.mapDerivedCategory.Linear R := by
-  have : (Q ⋙ F.mapDerivedCategory).Linear R := linear_of_iso R F.mapDerivedCategoryFactors.symm
-  exact linear_of_Q_comp R _
-
 end CategoryTheory.Functor

@@ -5,8 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Abelian
 public import TauCeti.AlgebraicGeometry.Modules.StrictlyPerfect.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.ShortExact
+import TauCeti.CategoryTheory.ObjectProperty.Homology
 
 /-!
 # Terms and operations on strictly perfect complexes
@@ -50,6 +52,14 @@ def term (h : isStrictlyPerfect X K) (n : ℤ) : FiniteLocallyFreeSheaf X :=
 
 @[simp]
 lemma term_obj (h : isStrictlyPerfect X K) (n : ℤ) : (h.term n).obj = K.X n := (rfl)
+
+/-- Cohomology sheaves of a strictly perfect complex are coherent. -/
+theorem isFinitePresentation_homology [IsLocallyNoetherian X] (h : isStrictlyPerfect X K) (n : ℤ) :
+    (K.homology n).IsFinitePresentation := by
+  have ht (i : ℤ) : isFinitePresentation X (K.X i) := by
+    rw [← h.term_obj i]
+    exact inferInstanceAs (h.term i).obj.IsFinitePresentation
+  exact (isFinitePresentation X).prop_homology_of_prop_X_prev_X_next K n (ht _) (ht _) (ht _)
 
 /-- Shifting a complex reindexes its bundled terms. -/
 @[simp]
