@@ -70,12 +70,16 @@ theorem pullback_map_eq_zero_iff_exists_comp_tensorSheafι
         rfl
       _ = 0 := by simp only [S.zero, comp_zero]
 
-/-- If the tensor inclusion is monic, tensoring it on the right by the ideal
-agrees with the inclusion for the twisted module. -/
-theorem tensorSheafι_whiskerRight {I : X.IdealSheafData} (N : X.Modules)
-    [Mono (I.tensorSheafι N)] :
-    I.tensorSheafι N ▷ I.sheaf = I.tensorSheafι (N ⊗ I.sheaf) :=
-  (cancel_mono (I.tensorSheafι N)).mp (I.tensorSheafι_naturality (I.tensorSheafι N))
+/-- On the double twist, the two maps dropping one ideal factor agree,
+even when tensoring the inclusion with the original module is not monic. -/
+theorem tensorSheafι_whiskerRight {I : X.IdealSheafData} (N : X.Modules) :
+    I.tensorSheafι N ▷ I.sheaf = I.tensorSheafι (N ⊗ I.sheaf) := by
+  have h : I.sheafιUnit ▷ I.sheaf ≫ (λ_ I.sheaf).hom = I.tensorSheafι I.sheaf := by
+    apply (cancel_mono I.sheafιUnit).mp
+    rw [Category.assoc, ← I.tensorSheafι_naturality, tensorSheafι_eq_whiskerLeft_sheafιUnit,
+      ← unitors_equal, leftUnitor_naturality]
+  rw [tensorSheafι_tensor, ← h]
+  simp [tensorSheafι_eq_whiskerLeft_sheafιUnit]
 
 open CategoryTheory.MonoidalClosed
 
