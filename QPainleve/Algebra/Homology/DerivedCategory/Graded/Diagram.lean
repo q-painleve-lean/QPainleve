@@ -29,24 +29,16 @@ theorem hom_ext_of_homologyFunctor_map [Functor.Faithful (gradedHomologyFunctor 
 /-- Degreewise comparison of two diagrams, with no common boundedness requirement. -/
 def homologyNatTransEquiv [Functor.Full (gradedHomologyFunctor C)]
     [Functor.Faithful (gradedHomologyFunctor C)] :
-    (F ⟶ G) ≃ (∀ i : ℤ, F ⋙ homologyFunctor C i ⟶ G ⋙ homologyFunctor C i) where
-  toFun f i := Functor.whiskerRight f (homologyFunctor C i)
-  invFun g :=
-    { app := fun j ↦ (gradedHomologyFunctor C).preimage (fun i ↦ (g i).app j)
-      naturality := by
-        intro j j' f
-        apply (gradedHomologyFunctor C).map_injective
-        rw [Functor.map_comp, Functor.map_comp, Functor.map_preimage, Functor.map_preimage]
-        exact GradedObject.hom_ext _ _ fun i ↦ (g i).naturality f }
-  left_inv f := by
-    ext j
-    apply (gradedHomologyFunctor C).map_injective
-    exact (gradedHomologyFunctor C).map_preimage _
-  right_inv g := by
-    funext i
-    ext j
-    exact congrFun ((gradedHomologyFunctor C).map_preimage (X := F.obj j) (Y := G.obj j)
-      (fun i ↦ (g i).app j)) i
+    (F ⟶ G) ≃ (∀ i : ℤ, F ⋙ homologyFunctor C i ⟶ G ⋙ homologyFunctor C i) :=
+  let H := (Functor.FullyFaithful.ofFullyFaithful (gradedHomologyFunctor C)).whiskeringRight J
+  { toFun f i := Functor.whiskerRight f (homologyFunctor C i)
+    invFun g := H.preimage (NatTrans.pi' (C := fun _ ↦ C) g)
+    left_inv f := H.preimage_map f
+    right_inv g := by
+      have h := H.map_preimage (X := F) (Y := G) (NatTrans.pi' (C := fun _ ↦ C) g)
+      funext i
+      ext j
+      exact congrFun (NatTrans.congr_app h j) i }
 
 variable [Functor.Full (gradedHomologyFunctor C)] [Functor.Faithful (gradedHomologyFunctor C)]
 

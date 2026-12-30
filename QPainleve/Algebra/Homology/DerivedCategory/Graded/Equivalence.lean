@@ -27,12 +27,9 @@ theorem mem_essImage_ofGradedObject_of_isSplitMono_iCycles (K : CochainComplex C
     [∀ i, IsSplitMono (K.iCycles i)] :
     (ofGradedObject C).essImage (Q.obj K) := by
   let X : GradedObject ℤ C := fun i ↦ K.homology i
-  let e : (HomologicalComplex.ofGradedObject C (.up ℤ)).obj X ≅ K.homologyComplex :=
-    HomologicalComplex.Hom.isoOfComponents
-      (fun i ↦ eqToIso (ofGradedObject_obj_X (.up ℤ) X i)) (by simp [homologyComplex])
   have := (isIso_Q_map_iff_quasiIso _ K.toHomologyComplex).2
     ⟨fun i ↦ by rw [quasiIsoAt_iff_isIso_homologyMap]; infer_instance⟩
-  exact ⟨X, ⟨Q.mapIso e ≪≫ (asIso (Q.map K.toHomologyComplex)).symm⟩⟩
+  exact ⟨X, ⟨(asIso (Q.map K.toHomologyComplex)).symm⟩⟩
 
 /-- If all objects are projective, there are no additional derived maps between
 complexes with zero differential, and all complexes are formal. -/

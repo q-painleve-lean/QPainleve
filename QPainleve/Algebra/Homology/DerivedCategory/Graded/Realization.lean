@@ -38,13 +38,13 @@ lemma ofGradedObjectCompGradedHomologyFunctorIso_hom_app :
     (ofGradedObjectCompGradedHomologyFunctorIso C).hom.app X i =
       (homologyFunctorFactors C i).hom.app
         ((HomologicalComplex.ofGradedObject C (.up ℤ)).obj X) ≫
-      (HomologicalComplex.ofGradedObjectHomologyIso (.up ℤ) X i).hom := by
+      ((HomologicalComplex.graded (.up ℤ) X).XIsoHomologyOfDEqZero i rfl rfl).inv := by
   simp [ofGradedObjectCompGradedHomologyFunctorIso]
 
 @[simp]
 lemma ofGradedObjectCompGradedHomologyFunctorIso_inv_app :
     (ofGradedObjectCompGradedHomologyFunctorIso C).inv.app X i =
-      (HomologicalComplex.ofGradedObjectHomologyIso (.up ℤ) X i).inv ≫
+      ((HomologicalComplex.graded (.up ℤ) X).XIsoHomologyOfDEqZero i rfl rfl).hom ≫
         (homologyFunctorFactors C i).inv.app
           ((HomologicalComplex.ofGradedObject C (.up ℤ)).obj X) := by
   simp [ofGradedObjectCompGradedHomologyFunctorIso]
