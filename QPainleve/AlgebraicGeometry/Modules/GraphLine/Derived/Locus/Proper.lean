@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus.FlatBaseChange
-import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Proper
+import QPainleve.AlgebraicGeometry.Modules.SingleVectorBundle.Coherent.Pullback
+import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Coherent.Restriction
 import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Perfect
-import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Basic
 
 /-! # Base change for graph lines over locally Noetherian schemes -/
 
@@ -38,12 +38,10 @@ theorem derivedGraphLineLocus_derivedPullback_of_isProper
   intro t ht
   have ha := H.mem_affineNeighborhoodLocus_of_mem_derivedGraphLineLocus_derivedPullback n hK
     (f.isClosedMap.domRestrict (isClosed_cohomologySupport hK)) ht
-  rw [q.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n _
-    (p.derivedPullback_mem_DQCoh hc)] at ht
-  rw [f.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n _ hc]
-  refine ⟨ha, ?_⟩
-  change t ∈ g ⁻¹ᵁ singleVectorBundleLocus (f.totalDirectImage.obj K) n 1
-  rw [← f.singleVectorBundleLocus_derivedPullback_totalDirectImage n 1 hK g]
-  exact (H.mem_singleVectorBundleLocus_totalDirectImage_derivedPullback_iff n 1 h hc ha).mp ht.2
+  refine f.mem_derivedGraphLineLocus_of_mem_derivedPullback n hc ht ha
+    (H.mem_singleVectorBundleLocus_totalDirectImage_derivedPullback_iff n 1 h hc ha).mp ?_
+  rw [singleVectorBundleLocus_derivedPullback_of_exists_DCohBounded n 1 g
+    (fun t ↦ f.exists_derivedRestrict_totalDirectImage_mem_DCohBounded hK (g t))]
+  exact id
 
 end CategoryTheory.IsPullback

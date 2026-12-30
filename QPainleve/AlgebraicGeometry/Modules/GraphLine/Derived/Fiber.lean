@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.FlatDetection
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus.Point
+import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus.Proper
 
 /-! # Recognition of graph lines by derived fibres
 
@@ -47,6 +48,27 @@ theorem mem_derivedGraphLineLocus_iff_exists_section_fiber [Flat f]
   obtain ⟨t⟩ := (inferInstance : Nonempty (Spec (S.residueField s)))
   simpa only [Scheme.fromSpecResidueField_apply] using
     H.mem_derivedGraphLineLocus_iff_exists_section_of_subsingleton n (.inl inferInstance) hK hf t
+
+/-- The open graph locus of a proper flat family consists of exactly
+those points where the fibre is a shifted rational point sheaf. -/
+theorem mem_derivedGraphLineLocus_iff_exists_section_fiber_of_isProper
+    [IsProper f] [Flat f] [IsLocallyNoetherian S] (s : S)
+    [HasDerivedCategory.{v'} (f.fiber s).Modules] :
+    s ∈ f.derivedGraphLineLocus n (Core.mk K) ↔
+      ∃ a : SplitEpi (f.fiberToSpecResidueField s),
+        Nonempty ((f.fiberι s).derivedPullback.obj K ≅
+          (singleFunctor (f.fiber s).Modules n).obj
+            ((pushforward a.section_).obj (𝟙_ (Spec (S.residueField s)).Modules))) := by
+  let := HasDerivedCategory.standard (Spec (S.residueField s)).Modules
+  have H : IsPullback (f.fiberι s) (f.fiberToSpecResidueField s) f (S.fromSpecResidueField s) :=
+    .of_hasPullback _ _
+  rw [← singleCore_graphLineProperty_iff_exists_section_of_subsingleton _ n
+      (Core.mk ((f.fiberι s).derivedPullback.obj K)),
+    ← derivedGraphLineLocus_eq_top_iff,
+    H.derivedGraphLineLocus_derivedPullback_of_isProper n (.inl inferInstance) hK,
+    Scheme.Hom.preimage_eq_top_iff_range_subset, Set.range_subset_iff]
+  simp only [Scheme.fromSpecResidueField_apply, forall_const]
+  rfl
 
 /-- The recognition criterion for an arbitrary collection of residue
 fibres. It is enough for the chosen points to include one specialization

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Coherent
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Coherent
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Coherent.Basic
 import TauCeti.AlgebraicGeometry.Noetherian
 import TauCeti.AlgebraicGeometry.Modules.Derived.BaseChange
 

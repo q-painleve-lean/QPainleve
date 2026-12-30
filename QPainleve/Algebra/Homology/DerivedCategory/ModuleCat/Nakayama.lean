@@ -6,9 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.TExact
-public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Finite
 public import TauCeti.Algebra.Homology.DerivedCategory.TStructure
+public import Mathlib.Algebra.Module.FinitePresentation
 public import Mathlib.RingTheory.Nakayama
+import QPainleve.CategoryTheory.Triangulated.Homology.Index
 import TauCeti.Algebra.Category.ModuleCat.ExtendScalars.Quotient
 import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Adjunction
 
@@ -114,7 +115,7 @@ theorem isIso_derivedExtendScalars_mk_map_iff {L : DerivedCategory (ModuleCat.{u
       have hf : Module.Finite R ((H j).obj L) := inferInstance
       have he := (HomologySequence.epi_homologyMap_mor₁_iff T ht (j + 1)).mpr
         ((Z.isZero_of_isLE j (j + 1) (by lia)).eq_of_tgt _ _)
-      exact T.finite_homology_obj₃_of_epi ht j he (hK _) hf (hL _)
+      exact T.finite_homology_obj₃_of_epi (H 0) ht j he (hK _) hf (hL _)
   exact Z.isZero_of_isLE (i - 1) i (by lia)
 
 end DerivedCategory

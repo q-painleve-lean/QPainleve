@@ -41,10 +41,11 @@ theorem exists_iso_singleFunctor_projective_of_forall_isMaximal (n : ℤ)
       ⟨I, inferInstance⟩ n r).mp hr
     exact ⟨fun i hi ↦ Module.notMem_support_iff.mp (hz i hi), hf⟩
   have hz (i : ℤ) (hi : i ≠ n) : IsZero ((homologyFunctor _ i).obj K) := by
-    let M := (homologyFunctor (ModuleCat R) i).obj K
-    exact ModuleCat.isZero_iff_subsingleton.mpr (Module.subsingleton_of_localization_maximal
-      (R := R) (fun I _ ↦ LocalizedModule I.primeCompl M)
-      (fun I _ ↦ LocalizedModule.mkLinearMap I.primeCompl M) (fun I _ ↦ (he I).1 i hi))
+    apply K.isZero_homology_of_localization_maximal i
+    intro I hI
+    let := HasDerivedCategory.standard (ModuleCat.{u} (Localization.AtPrime I))
+    exact (K.homologyLocalizationIso I.primeCompl i).isZero_iff.mpr
+      (ModuleCat.isZero_iff_subsingleton.mpr ((he I).1 i hi))
   have := hK n
   refine (exists_iso_singleFunctor_iff (finiteProjectiveModules R) K n).mpr ⟨hz, ?_⟩
   refine finiteProjectiveModules_iff.mpr ⟨inferInstance, ?_⟩

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Regular
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.TotalDirectImage
-public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.ProperRestriction
+public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Coherent.Restriction
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 import TauCeti.AlgebraicGeometry.Modules.Derived.BaseChange

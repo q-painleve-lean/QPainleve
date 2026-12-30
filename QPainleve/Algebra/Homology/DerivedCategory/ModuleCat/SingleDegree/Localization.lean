@@ -9,8 +9,8 @@ public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.RankLocus
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Localization
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.LocalRing
 import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.TExact
-import QPainleve.Algebra.Homology.DerivedCategory.Homology.SingleDegree
 import QPainleve.Algebra.Homology.DerivedCategory.Homology.Bounds
+import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 import Mathlib.RingTheory.Spectrum.Prime.Module
 
 /-! # The single-degree locus in terms of ordinary cohomology -/
@@ -80,7 +80,14 @@ theorem mem_singleDegreeHomologyRankLocus_iff_mem_freeLocus (p : PrimeSpectrum R
   have hr : Module.finrank S (Fin r → S) = r :=
     (Module.finrank_pi S).trans (Fintype.card_fin r)
   rw [mem_singleDegreeHomologyRankLocus_iff_localization K hb hK p n r]
-  rw [Iso.nonempty_iso_symm, nonempty_iso_singleFunctor_iff]
+  let M := ModuleCat.of S (Fin r → S)
+  have hs := exists_iso_singleFunctor_iff (ObjectProperty.singleton M).isoClosure L n
+  simp only [Iso.nonempty_iso_symm L, ← ObjectProperty.prop_map_iff,
+    ObjectProperty.map_isoClosure] at hs
+  rw [← ObjectProperty.isoClosure_strictMap, ObjectProperty.strictMap_singleton] at hs
+  simp only [ObjectProperty.prop_isoClosure_iff,
+    ObjectProperty.singleton_iff, exists_prop, exists_eq_left'] at hs
+  rw [Iso.nonempty_iso_symm, hs]
   refine and_congr (forall_congr' fun i ↦ forall_congr' fun _ ↦ he i) ?_
   constructor
   · rintro ⟨i⟩
