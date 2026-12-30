@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.DirectImage
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Truncation
-import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.SingleDegree
+import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Single.Degree
 import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.TStructure
 import QPainleve.Algebra.Homology.DerivedCategory.Homology.Truncation
 

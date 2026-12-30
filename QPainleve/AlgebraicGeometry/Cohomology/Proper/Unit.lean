@@ -5,10 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.UnitEuler
-public import QPainleve.AlgebraicGeometry.Modules.Perfect.Coherent
+public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Unit.Euler
 public import QPainleve.AlgebraicGeometry.Cohomology.EulerCharacteristic.GlobalSections.Derived
-import TauCeti.AlgebraicGeometry.Noetherian
 
 /-! # The graded structure-sheaf test for perfect complexes on proper schemes -/
 
@@ -31,15 +29,6 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
 variable {K : DerivedCategory X.Modules}
 
 local notation "E" => (Functor.obj (singleFunctor X.Modules (0 : ℤ)) (𝟙_ X.Modules))
-local notation "F" => derivedGlobalSections k X
-
-/-- Derived global sections preserve perfection on a proper scheme over a field. -/
-theorem isPerfect_derivedGlobalSections_of_isPerfect (hK : isPerfect X K) :
-    IsPerfect k ((F).obj K) := by
-  have := isNoetherian_of_finiteType (X ↘ Spec (.of k))
-  exact isPerfect_derivedGlobalSections_of_DCohBounded k
-    (DCohBounded.of_isPerfect_of_isCompact_cohomologySupport hK
-      (TopologicalSpace.NoetherianSpace.isCompact _))
 
 /-- The graded vector space of maps from the structure sheaf to a bounded coherent complex
 is finite dimensional and supported in finitely many degrees. -/

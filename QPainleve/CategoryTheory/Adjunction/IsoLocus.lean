@@ -53,6 +53,22 @@ lemma equivalenceOfIsoLocus_inverse_obj_obj (Y : S.FullSubcategory) :
     ((E).inverse.obj Y).obj = R.obj Y.obj := by rfl
 
 @[reassoc]
+lemma equivalenceOfIsoLocus_functor_map_hom {X X' : P.FullSubcategory} (f : X ⟶ X') :
+    ((E).functor.map f).hom =
+      eqToHom (by simp) ≫ L.map f.hom ≫ eqToHom (by simp) := by
+  unfold equivalenceOfIsoLocus
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
+
+@[reassoc]
+lemma equivalenceOfIsoLocus_inverse_map_hom {Y Y' : S.FullSubcategory} (f : Y ⟶ Y') :
+    ((E).inverse.map f).hom =
+      eqToHom (by simp) ≫ R.map f.hom ≫ eqToHom (by simp) := by
+  unfold equivalenceOfIsoLocus
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
+
+@[reassoc]
 lemma equivalenceOfIsoLocus_unitIso_hom_app_hom (X : P.FullSubcategory) :
     ((E).unitIso.hom.app X).hom =
       adj.unit.app X.obj ≫ eqToHom (by simp) := by

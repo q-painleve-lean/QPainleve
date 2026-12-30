@@ -8,6 +8,8 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.Derived.GlobalSections
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DCoh
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.Coherent
+import TauCeti.AlgebraicGeometry.Noetherian
 import TauCeti.Algebra.Homology.ModuleCat.Perfect.Semisimple
 import TauCeti.Algebra.Homology.DerivedCategory.Bounded.Generation
 import TauCeti.AlgebraicGeometry.Cohomology.Proper.Basic
@@ -64,5 +66,16 @@ theorem isPerfect_derivedGlobalSections_of_DCohBounded {K : DerivedCategory X.Mo
   exact P.prop_of_iso (((singleFunctors X.Modules).shiftIso (-i) i 0 (neg_add_cancel i)).app M)
     (P.le_shift (-i) ((singleFunctor X.Modules 0).obj M)
       (isPerfect_derivedGlobalSections_singleFunctor_zero k M))
+
+open TauCeti.AlgebraicGeometry
+
+/-- Derived global sections preserve perfection on a proper scheme over a field. -/
+theorem isPerfect_derivedGlobalSections_of_isPerfect {K : DerivedCategory X.Modules}
+    (hK : isPerfect X K) :
+    IsPerfect k ((derivedGlobalSections k X).obj K) := by
+  have := isNoetherian_of_finiteType (X ↘ Spec (.of k))
+  exact isPerfect_derivedGlobalSections_of_DCohBounded k
+    (DCohBounded.of_isPerfect_of_isCompact_cohomologySupport hK
+      (TopologicalSpace.NoetherianSpace.isCompact _))
 
 end AlgebraicGeometry.Scheme.Modules

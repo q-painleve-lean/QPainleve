@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.UnitDetection
+public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Unit.Detection
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.Basic
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Euler.Basic
 import TauCeti.Algebra.Homology.ModuleCat.Perfect.Semisimple
@@ -40,7 +40,7 @@ theorem isPerfect_derivedGlobalSections_iff [IsSemisimpleRing R] :
   rw [isPerfect_iff_of_isSemisimpleRing]
   simp only [isZero_homology_derivedGlobalSections_iff]
   exact and_congr_left' (forall_congr' fun i ↦
-    (Module.Finite.equiv_iff (unitHomShiftEquivDerivedGlobalSections R K i)).symm)
+    (Module.Finite.equiv_iff (unitHomShiftLinearEquivHomologyDerivedGlobalSections R K i)).symm)
 
 /-- Alternating rank sum computed on maps from the structure sheaf. The two
 totalized Euler characteristics agree even without finiteness assumptions. -/
@@ -49,6 +49,6 @@ theorem homologyEulerChar_derivedGlobalSections_eq_finsum :
       ∑ᶠ i : ℤ, (i.negOnePow : ℤ) * Module.finrank R (E ⟶ K⟦i⟧) := by
   rw [homologyEulerChar_def]
   exact finsum_congr fun i ↦ congrArg (fun r : ℕ ↦ (i.negOnePow : ℤ) * r)
-    (unitHomShiftEquivDerivedGlobalSections R K i).finrank_eq.symm
+    (unitHomShiftLinearEquivHomologyDerivedGlobalSections R K i).finrank_eq.symm
 
 end AlgebraicGeometry.Scheme.Modules

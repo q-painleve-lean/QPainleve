@@ -7,8 +7,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
-public import TauCeti.Algebra.Homology.DerivedCategory.HomFromProjective.Basic
-public import TauCeti.Algebra.Homology.DerivedCategory.Linear
+public import QPainleve.Algebra.Homology.DerivedCategory.HomFromProjective.Linear
 
 /-! # The regular module represents graded cohomology -/
 
@@ -19,30 +18,6 @@ open CategoryTheory CategoryTheory.Functor
 universe w v u
 
 namespace DerivedCategory
-
-section
-
-variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
-
-/-- Linear form of the comparison between maps from a projective stalk and cohomology. -/
-def homFromProjectiveSingleLinearEquiv (k : Type*) [CommRing k] [Linear k C]
-    (P : C) [Projective P] (K : DerivedCategory C) (n : ℤ) :
-    ((singleFunctor C n).obj P ⟶ K) ≃ₗ[k] (P ⟶ (homologyFunctor C n).obj K) where
-  __ := TauCeti.homFromProjectiveSingleAddEquiv P K n
-  map_smul' a f := by
-    change TauCeti.homFromProjectiveSingleAddEquiv P K n (a • f) =
-      a • TauCeti.homFromProjectiveSingleAddEquiv P K n f
-    simp only [TauCeti.homFromProjectiveSingleAddEquiv_apply, Functor.map_smul,
-      Linear.comp_smul]
-
-lemma homFromProjectiveSingleLinearEquiv_apply (k : Type*) [CommRing k] [Linear k C]
-    (P : C) [Projective P] (K : DerivedCategory C) (n : ℤ)
-    (f : (singleFunctor C n).obj P ⟶ K) :
-    homFromProjectiveSingleLinearEquiv k P K n f =
-      (singleFunctorCompHomologyFunctorIso C n).inv.app P ≫ (homologyFunctor C n).map f :=
-  TauCeti.homFromProjectiveSingleAddEquiv_apply P K n f
-
-end
 
 variable {k : Type u} [CommRing k] [HasDerivedCategory.{w} (ModuleCat.{u} k)]
 
@@ -61,7 +36,7 @@ lemma homFromRegularShiftLinearEquiv_apply (K : DerivedCategory (ModuleCat.{u} k
       (((homologyFunctor _ 0).isoShift n).hom.app K)
         (((singleFunctorCompHomologyFunctorIso _ 0).inv.app (ModuleCat.of k k) ≫
           (homologyFunctor _ 0).map g).hom (1 : k)) := by
-  rw [← TauCeti.homFromProjectiveSingleAddEquiv_apply]
+  rw [← homFromProjectiveSingleLinearEquiv_apply k]
   rw [← ModuleCat.homSelfLinearEquiv_apply (S := k)]
   rfl
 
@@ -69,7 +44,7 @@ lemma homFromRegularShiftLinearEquiv_apply (K : DerivedCategory (ModuleCat.{u} k
 lemma homFromRegularShiftLinearEquiv_symm_apply (K : DerivedCategory (ModuleCat.{u} k))
     (n : ℤ) (x : (homologyFunctor (ModuleCat.{u} k) n).obj K) :
     (homFromRegularShiftLinearEquiv K n).symm x =
-      (TauCeti.homFromProjectiveSingleAddEquiv (ModuleCat.of k k) (K⟦n⟧) 0).symm
+      (homFromProjectiveSingleLinearEquiv k (ModuleCat.of k k) (K⟦n⟧) 0).symm
         (ModuleCat.ofHom (LinearMap.toSpanSingleton k _
           ((((homologyFunctor _ 0).isoShift n).inv.app K) x))) := by
   rw [← ModuleCat.homSelfLinearEquiv_symm_apply (S := k)]

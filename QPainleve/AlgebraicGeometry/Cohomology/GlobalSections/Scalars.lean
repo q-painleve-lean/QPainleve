@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
-import TauCeti.AlgebraicGeometry.LineBundle.Endomorphisms
-import TauCeti.Algebra.Category.ModuleCat.SpanSingleton
+import TauCeti.AlgebraicGeometry.Modules.Pullback.Basic
 
 /-! # The adjunction comparison with global functions -/
 
@@ -24,36 +23,45 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable (R : Type u) [CommRing R] (X : Scheme.{u}) [X.Over (Spec (.of R))]
 
+/-- The mate of the regular module comparison sends each scalar to the
+corresponding global function on the scheme. -/
+@[simp]
+lemma pullbackTildeAdjunction_homEquiv_self_apply (r : R) :
+    dsimp% only [Functor.comp_obj, evaluation_obj_obj]
+      ((pullbackTildeAdjunction R X).homEquiv _ _ (pullbackTildeSelfIso R X).hom).hom r =
+      baseRingToGlobalSections R X r := by
+  let g := (pullbackTildeAdjunction R X).homEquiv _ _ (pullbackTildeSelfIso R X).hom
+  have h : g.hom (1 : R) = (1 : Γ(X, ⊤)) := by
+    dsimp only [g]
+    rw [pullbackTildeAdjunction_homEquiv, pullbackTildeSelfIso_hom]
+    erw [(pullbackPushforwardAdjunction (X ↘ Spec (.of R))).homEquiv_naturality_left
+      (tildeSelf (R := .of R)).hom (pullbackObjUnitIso _).hom,
+      pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitIso_hom,
+      Adjunction.homEquiv_unit]
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply, globalSectionsBaseSpecIso_inv_app_apply,
+      globalSectionsModuleSpecΓLinearEquiv_symm_apply]
+    erw [Hom.moduleSpecΓAddEquiv_naturality, TauCeti.AlgebraicGeometry.tilde_adjunction_unit]
+    have ht (M : ModuleCat.{u} (.of R : CommRingCat)) (m : M) :
+        (tilde M).moduleSpecΓAddEquiv ((tilde.toTildeΓNatIso (R := .of R)).hom.app M m) =
+          tilde.toOpen M ⊤ m :=
+      moduleSpecΓAddEquiv_toOpen_top M m
+    erw [ht, TauCeti.AlgebraicGeometry.tilde_toOpen_one,
+      pushforwardCompGlobalSectionsBaseIso_hom_app_apply]
+    exact map_one (X ↘ Spec (.of R)).appTop.hom
+  change g.hom r = _
+  have hh := g.hom.map_smul r (1 : R)
+  rw [smul_eq_mul, mul_one, h] at hh
+  refine hh.trans ?_
+  change ((X.baseRingToStructurePresheaf R).app (.op ⊤)) r * 1 = _
+  rw [Scheme.baseRingToStructurePresheaf_app_top, CommRingCat.ofHom_apply, mul_one]
+
 /-- The mate of the identification of the free rank-one sheaf with the structure
 sheaf is invertible exactly when every global function is a unique scalar. -/
 theorem isIso_pullbackTildeAdjunction_homEquiv_self_iff :
     IsIso ((pullbackTildeAdjunction R X).homEquiv _ _ (pullbackTildeSelfIso R X).hom) ↔
       Function.Bijective (baseRingToGlobalSections R X) := by
-  let M := 𝟙_ X.Modules
-  let e := (Linear.homCongr R (pullbackTildeSelfIso R X).symm (Iso.refl M)).trans
-    (((pullbackTildeAdjunction R X).homLinearEquiv R (ModuleCat.of R R) M).trans
-      (ModuleCat.homSelfLinearEquiv R _))
-  let g := (pullbackTildeAdjunction R X).homEquiv _ _ (pullbackTildeSelfIso R X).hom
-  have he : e (𝟙 M) = g.hom 1 := by
-    simp only [e, LinearEquiv.trans_apply, Linear.homCongr_apply, Category.comp_id,
-      Iso.refl_hom, Iso.symm_inv, Adjunction.homLinearEquiv_apply,
-      ModuleCat.homSelfLinearEquiv_apply]
-    rfl
-  have hg : ⇑g.hom = e ∘ (fun f : End M ↦ f.asHom) ∘
-      globalSectionsAction M ∘ baseRingToGlobalSections R X := by
-    funext r
-    change g.hom r = e ((globalSectionsAction M (baseRingToGlobalSections R X r)).asHom)
-    rw [globalSectionsAction_apply, ← Category.id_comp (globalSectionsSmul _ _),
-      ← smul_eq_comp_globalSectionsSmul]
-    change g.hom r = e (r • 𝟙 M)
-    rw [_root_.map_smul, he, ← _root_.map_smul]
-    simp
   rw [ConcreteCategory.isIso_iff_bijective]
-  change Function.Bijective g.hom ↔ _
-  rw [hg, Function.Bijective.of_comp_iff' e.bijective]
-  have hb : Function.Bijective (fun f : End M ↦ f.asHom) :=
-    Function.bijective_iff_has_inverse.mpr ⟨End.of, fun _ ↦ rfl, fun _ ↦ rfl⟩
-  rw [Function.Bijective.of_comp_iff' hb, Function.Bijective.of_comp_iff'
-    (globalSectionsAction_bijective M)]
+  exact Iff.of_eq (congrArg Function.Bijective
+    (funext (pullbackTildeAdjunction_homEquiv_self_apply R X)))
 
 end AlgebraicGeometry.Scheme.Modules

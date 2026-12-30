@@ -62,7 +62,7 @@ theorem homRightDerivedFunctorEquiv_apply
   rfl
 
 /-- Naturality in the derived target. -/
-theorem homRightDerivedFunctorEquiv_naturality
+theorem homRightDerivedFunctorEquiv_naturality_right
     (f : Q.obj ((L.mapHomologicalComplex (.up ℤ)).obj P) ⟶ K) (u : K ⟶ K') :
     adj.homRightDerivedFunctorEquiv R P K' (f ≫ u) =
       adj.homRightDerivedFunctorEquiv R P K f ≫ G.rightDerivedFunctor.map u := by
@@ -71,5 +71,43 @@ theorem homRightDerivedFunctorEquiv_naturality
   simp only [homRightDerivedFunctorEquiv_apply, ← Category.assoc, homEquiv_naturality_right,
     Functor.map_comp]
   simp only [Category.assoc, h]
+
+/-- The inverse comparison commutes with maps in the derived target. -/
+theorem homRightDerivedFunctorEquiv_symm_naturality_right
+    (f : Q.obj P ⟶ G.rightDerivedFunctor.obj K) (u : K ⟶ K') :
+    (adj.homRightDerivedFunctorEquiv R P K').symm (f ≫ G.rightDerivedFunctor.map u) =
+      (adj.homRightDerivedFunctorEquiv R P K).symm f ≫ u := by
+  apply (adj.homRightDerivedFunctorEquiv R P K').injective
+  rw [LinearEquiv.apply_symm_apply, homRightDerivedFunctorEquiv_naturality_right,
+    LinearEquiv.apply_symm_apply]
+
+variable {P} {P' : CochainComplex C ℤ} [P'.IsKProjective]
+
+/-- Precomposition by a chain map corresponds to precomposition by its image. -/
+theorem homRightDerivedFunctorEquiv_naturality_left (v : P' ⟶ P)
+    (f : Q.obj ((L.mapHomologicalComplex (.up ℤ)).obj P) ⟶ K) :
+    adj.homRightDerivedFunctorEquiv R P' K
+        (Q.map ((L.mapHomologicalComplex (.up ℤ)).map v) ≫ f) =
+      Q.map v ≫ adj.homRightDerivedFunctorEquiv R P K f := by
+  have hd := (quotientCompQhIso D).hom.naturality ((L.mapHomologicalComplex (.up ℤ)).map v)
+  have hc := (quotientCompQhIso C).inv.naturality v
+  have hl := (L.mapHomotopyCategoryFactors (.up ℤ)).hom.naturality v
+  simp only [Functor.comp_map] at hd hc hl
+  rw [homRightDerivedFunctorEquiv_apply, homRightDerivedFunctorEquiv_apply,
+    ← Category.assoc (Q.map v), hc, Category.assoc _ (Qh.map _), ← Functor.map_comp_assoc,
+    ← homEquiv_naturality_left, ← homEquiv_naturality_left,
+    Category.assoc _ _ f, ← Category.assoc (Qh.map _) (Qh.map _),
+    ← Functor.map_comp, hl, Functor.map_comp]
+  simp only [Category.assoc, ← reassoc_of% hd]
+
+/-- Inverse mates commute with precomposition by maps of K-projective complexes. -/
+theorem homRightDerivedFunctorEquiv_symm_naturality_left (v : P' ⟶ P)
+    (f : Q.obj P ⟶ G.rightDerivedFunctor.obj K) :
+    (adj.homRightDerivedFunctorEquiv R P' K).symm (Q.map v ≫ f) =
+      Q.map ((L.mapHomologicalComplex (.up ℤ)).map v) ≫
+        (adj.homRightDerivedFunctorEquiv R P K).symm f := by
+  apply (adj.homRightDerivedFunctorEquiv R P' K).injective
+  rw [LinearEquiv.apply_symm_apply, homRightDerivedFunctorEquiv_naturality_left,
+    LinearEquiv.apply_symm_apply]
 
 end CategoryTheory.Adjunction

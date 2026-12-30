@@ -26,13 +26,26 @@ variable (R : Type u) [CommRing R] (X : Scheme.{u}) [X.Over (Spec (.of R))]
 abbrev pullbackTilde : ModuleCat.{u} R ⥤ X.Modules :=
   tilde.functor (.of R) ⋙ pullback (X ↘ Spec (.of R))
 
+local instance : (X ↘ Spec (.of R)).IsOver (Spec (.of R)) :=
+    ⟨by rw [show (Spec (.of R) ↘ Spec (.of R)) = 𝟙 _ from Spec.map_id _, Category.comp_id]⟩
+
 /-- Extension of scalars to the structure sheaf is left adjoint to global sections. -/
 def pullbackTildeAdjunction : pullbackTilde R X ⊣ globalSectionsBaseFunctor R X :=
-  letI : (X ↘ Spec (.of R)).IsOver (Spec (.of R)) :=
-    ⟨by rw [show (Spec (.of R) ↘ Spec (.of R)) = 𝟙 _ from Spec.map_id _, Category.comp_id]⟩
   (tilde.adjunction.comp (pullbackPushforwardAdjunction (X ↘ Spec (.of R)))).ofNatIsoRight
     (Functor.isoWhiskerLeft (pushforward (X ↘ Spec (.of R))) (globalSectionsBaseSpecIso R).symm ≪≫
       pushforwardCompGlobalSectionsBaseIso (R := R) (X ↘ Spec (.of R)))
+
+/-- Compute the mate by the pullback and affine sheafification adjunctions. -/
+theorem pullbackTildeAdjunction_homEquiv {M : ModuleCat.{u} R} {N : X.Modules}
+    (f : (pullbackTilde R X).obj M ⟶ N) :
+    (pullbackTildeAdjunction R X).homEquiv M N f =
+      tilde.adjunction.homEquiv _ _
+        ((pullbackPushforwardAdjunction (X ↘ Spec (.of R))).homEquiv _ _ f) ≫
+        (globalSectionsBaseSpecIso R).inv.app _ ≫
+        (pushforwardCompGlobalSectionsBaseIso (R := R) (X ↘ Spec (.of R))).hom.app N := by
+  rw [pullbackTildeAdjunction, Adjunction.homEquiv_ofNatIsoRight_apply,
+    Adjunction.comp_homEquiv]
+  rfl
 
 /-- The free module of rank one gives the structure sheaf. -/
 def pullbackTildeSelfIso :
