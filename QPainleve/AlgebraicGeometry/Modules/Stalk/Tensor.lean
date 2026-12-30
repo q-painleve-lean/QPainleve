@@ -34,6 +34,23 @@ theorem linearStalkTensorIso_inv (M N : X.Modules) :
     (linearStalkTensorIso x M N).inv =
       (TauCeti.SheafOfModules.tensorStalkEquivMonoidal X.sheaf M N x).toModuleIso.inv := by rfl
 
+open scoped TensorProduct
+
+/-- On a pure tensor of sections the comparison takes germs in each factor. -/
+@[simp] theorem linearStalkTensorIso_hom_germ_tmulRight (M N : X.Modules)
+    {U : X.Opens} (hx : x ∈ U) (s : Γ(M, U)) (t : Γ(N, U)) :
+    (linearStalkTensorIso x M N).hom ((M ⊗ N).presheaf.germ U x hx (tmulRight M t s)) =
+      M.presheaf.germ U x hx s ⊗ₜ[X.presheaf.stalk x] N.presheaf.germ U x hx t :=
+  tensorStalkEquiv_germ_tmulRight M s t hx
+
+/-- The inverse comparison sends a tensor of germs to the germ of a tensor. -/
+@[simp] theorem linearStalkTensorIso_inv_tmul_germ (M N : X.Modules)
+    {U : X.Opens} (hx : x ∈ U) (s : Γ(M, U)) (t : Γ(N, U)) :
+    (linearStalkTensorIso x M N).inv
+        (M.presheaf.germ U x hx s ⊗ₜ[X.presheaf.stalk x] N.presheaf.germ U x hx t) =
+      (M ⊗ N).presheaf.germ U x hx (tmulRight M t s) := by
+  erw [← linearStalkTensorIso_hom_germ_tmulRight x M N hx s t, Iso.hom_inv_id_apply]
+
 /-- The tensor comparison on stalks is natural in both sheaf arguments. -/
 @[reassoc]
 lemma linearStalkTensorIso_inv_naturality {M N M' N' : X.Modules}
