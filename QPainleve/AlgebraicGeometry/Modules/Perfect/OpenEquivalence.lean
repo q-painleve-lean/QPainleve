@@ -92,25 +92,35 @@ def perfectRestrict :
     perfectRestrict U ⋙ (perfectWithClosedSupport U).ι =
       (perfectAway (U : Set X)ᶜ).ι ⋙ U.ι.derivedRestrict := by rfl
 
-instance : (perfectExtendByZero U).CommShift ℤ :=
-  Functor.CommShift.ofComp (eqToIso (perfectExtendByZero_comp_ι U)) ℤ
+@[no_expose] instance : (perfectExtendByZero U).CommShift ℤ :=
+  inferInstanceAs (((perfectAway (U : Set X)ᶜ).lift
+    ((perfectWithClosedSupport U).ι ⋙ derivedExtendByZero U)
+    (perfectAway_derivedExtendByZero U)).CommShift ℤ)
 
-instance : (perfectRestrict U).CommShift ℤ :=
-  Functor.CommShift.ofComp (eqToIso (perfectRestrict_comp_ι U)) ℤ
+instance : (perfectExtendByZero U).IsTriangulated :=
+  inferInstanceAs (((perfectAway (U : Set X)ᶜ).lift
+    ((perfectWithClosedSupport U).ι ⋙ derivedExtendByZero U)
+    (perfectAway_derivedExtendByZero U)).IsTriangulated)
 
 instance : NatTrans.CommShift (eqToIso (perfectExtendByZero_comp_ι U)).hom ℤ :=
-  Functor.CommShift.ofComp_compatibility _ _
+  ObjectProperty.commShift_liftCompιIso_hom (perfectAway (U : Set X)ᶜ)
+    ((perfectWithClosedSupport U).ι ⋙ derivedExtendByZero U)
+    (perfectAway_derivedExtendByZero U)
+
+@[no_expose] instance : (perfectRestrict U).CommShift ℤ :=
+  inferInstanceAs (((perfectWithClosedSupport U).lift
+    ((perfectAway (U : Set X)ᶜ).ι ⋙ U.ι.derivedRestrict)
+    (perfectWithClosedSupport_derivedRestrict U)).CommShift ℤ)
+
+instance : (perfectRestrict U).IsTriangulated :=
+  inferInstanceAs (((perfectWithClosedSupport U).lift
+    ((perfectAway (U : Set X)ᶜ).ι ⋙ U.ι.derivedRestrict)
+    (perfectWithClosedSupport_derivedRestrict U)).IsTriangulated)
 
 instance : NatTrans.CommShift (eqToIso (perfectRestrict_comp_ι U)).hom ℤ :=
-  Functor.CommShift.ofComp_compatibility _ _
-
-instance : (perfectExtendByZero U).IsTriangulated := by
-  rw [Functor.isTriangulated_iff_comp_right (eqToIso (perfectExtendByZero_comp_ι U))]
-  infer_instance
-
-instance : (perfectRestrict U).IsTriangulated := by
-  rw [Functor.isTriangulated_iff_comp_right (eqToIso (perfectRestrict_comp_ι U))]
-  infer_instance
+  ObjectProperty.commShift_liftCompιIso_hom (perfectWithClosedSupport U)
+    ((perfectAway (U : Set X)ᶜ).ι ⋙ U.ι.derivedRestrict)
+    (perfectWithClosedSupport_derivedRestrict U)
 
 @[simp] theorem perfectExtendByZero_obj_obj (K : (perfectWithClosedSupport U).FullSubcategory) :
     ((perfectExtendByZero U).obj K).obj = (derivedExtendByZero U).obj K.obj := by rfl
