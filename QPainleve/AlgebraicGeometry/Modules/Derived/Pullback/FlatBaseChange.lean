@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Flat.Complex
 import QPainleve.AlgebraicGeometry.Modules.Tilde.Resolution
 import QPainleve.Algebra.Category.ModuleCat.Sheaf.TensorProduct.Flat

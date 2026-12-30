@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
+import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
 import QPainleve.Data.Set.KernImage
 import QPainleve.Topology.Maps.KernImage
 
@@ -82,15 +83,7 @@ theorem range_subset_supportInside_iff_lift {p : Y ⟶ X} {q : Y ⟶ T}
   let i := (((pullback p).obj M).annihilator hN).subschemeι
   have hr : Set.range (i ≫ p) = p '' ((pullback p).obj M).stalkSupport := by
     rw [← range_subschemeι_annihilator _ hN, Hom.comp_base, TopCat.coe_comp, Set.range_comp]
-  rw [range_subset_supportInside_iff M f H, Hom.coe_preimage, ← Set.image_subset_iff, ← hr,
-    ← U.range_ι]
-  constructor
-  · intro h
-    exact ⟨IsOpenImmersion.lift U.ι (i ≫ p) h, IsOpenImmersion.lift_fac _ _ h,
-      IsOpenImmersion.lift_uniq _ _ h⟩
-  · rintro ⟨l, hl, -⟩
-    change l ≫ U.ι = i ≫ p at hl
-    rw [← hl, Hom.comp_base, TopCat.coe_comp, Set.range_comp]
-    exact Set.image_subset_range _ _
+  rw [range_subset_supportInside_iff M f H, Hom.coe_preimage, ← Set.image_subset_iff, ← hr]
+  exact (U.existsUnique_lift_iff_range_subset (i ≫ p)).symm
 
 end AlgebraicGeometry.Scheme.Modules

@@ -8,14 +8,21 @@ module
 public import Mathlib.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
 public import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
 
-/-! # Groupoid fibers of full subpseudofunctors -/
+/-! # Object properties and groupoid fibers of full subpseudofunctors -/
 
 public section
 
 namespace CategoryTheory.Pseudofunctor.ObjectProperty
 
-variable {B : Type*} [Bicategory B] {F : Pseudofunctor B Cat} (P : F.ObjectProperty)
-    [P.IsClosedUnderMapObj]
+variable {B : Type*} [Bicategory B] {F : Pseudofunctor B Cat} {P Q : F.ObjectProperty}
+
+@[ext] theorem ext (e : ∀ i M, P.prop i M ↔ Q.prop i M) : P = Q := by
+  cases P
+  cases Q
+  congr
+  exact funext fun i ↦ funext fun M ↦ propext (e i M)
+
+variable (P) [P.IsClosedUnderMapObj]
 
 /-- Restricting the objects in a groupoid fiber preserves invertibility of arrows. -/
 instance (i : B) [IsGroupoid (F.obj i)] : IsGroupoid (P.fullsubcategory.obj i) :=
