@@ -40,16 +40,6 @@ theorem homOrthogonal_shifts {E : C}
 
 variable [HasZeroObject C] [Pretriangulated C]
 
-/-- Passing from shifts to their thick closure leaves the left orthogonal unchanged. -/
-theorem ObjectProperty.leftOrthogonal_triangEnvelope (P : ObjectProperty C) :
-    P.triangEnvelope.leftOrthogonal = (P.shiftClosure ℤ).leftOrthogonal := by
-  apply le_antisymm
-  · apply antitone_leftOrthogonal
-    rw [shiftClosure_le_iff]
-    exact P.le_triangEnvelope
-  · rw [le_leftOrthogonal_iff_le_rightOrthogonal, triangEnvelope_le_iff]
-    exact (P.le_shiftClosure (A := ℤ)).trans (le_rightOrthogonal_leftOrthogonal _)
-
 /-- Vanishing of all shifted maps from objects in `P` propagates to its thick closure. -/
 theorem ObjectProperty.subsingleton_hom_shift_of_mem_triangEnvelope
     {P : ObjectProperty C} {A B : C} (ha : P.triangEnvelope A)
@@ -63,6 +53,16 @@ theorem ObjectProperty.subsingleton_hom_shift_of_mem_triangEnvelope
     rwa [shiftClosure_eq_self]
   have hz := (rightOrthogonal_shiftClosure_iff _ _).mp hs A ha n
   exact ⟨fun f g ↦ (hz f).trans (hz g).symm⟩
+
+/-- Passing from shifts to their thick closure leaves the left orthogonal unchanged. -/
+theorem ObjectProperty.leftOrthogonal_triangEnvelope (P : ObjectProperty C) :
+    P.triangEnvelope.leftOrthogonal = (P.shiftClosure ℤ).leftOrthogonal := by
+  apply le_antisymm
+  · apply antitone_leftOrthogonal
+    rw [shiftClosure_le_iff]
+    exact P.le_triangEnvelope
+  · rw [le_leftOrthogonal_iff_le_rightOrthogonal, triangEnvelope_le_iff]
+    exact (P.le_shiftClosure (A := ℤ)).trans (le_rightOrthogonal_leftOrthogonal _)
 
 /-- Graded Hom vanishing against a generator gives left orthogonality to its envelope. -/
 theorem ObjectProperty.leftOrthogonal_of_subsingleton {X F : C}

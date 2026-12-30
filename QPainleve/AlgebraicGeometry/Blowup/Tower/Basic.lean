@@ -120,6 +120,18 @@ theorem exceptionalClass_append_natAdd (T : BlowupTower X m Y) (U : BlowupTower 
     · rw [append_snoc, Fin.natAdd_castSucc, exceptionalClass_snoc_castSucc,
         exceptionalClass_snoc_castSucc, ih]
 
+/-- Tensoring by an ideal representing a total exceptional divisor subtracts one
+from the corresponding Picard coordinate. -/
+theorem mk_tensorProduct_total {T : BlowupTower X n Y} {L : InvertibleSheaf Y}
+    {a : Additive (LineBundleClass X) × (Fin n → ℤ)}
+    (ha : LineBundleClass.mk L = (T.picardHom a).toMul)
+    {J : Y.IdealSheafData} (hJ : J.IsEffectiveCartier) {j : Fin n}
+    (hj : (LineBundleClass.mk hJ.toInvertibleSheaf)⁻¹ = T.exceptionalClass j) :
+    LineBundleClass.mk (L.tensorProduct hJ.toInvertibleSheaf) =
+      (T.picardHom (a - (0, Pi.single j (1 : ℤ)))).toMul := by
+  rw [LineBundleClass.mk_tensorProduct, ha, map_sub, toMul_sub, picardHom_apply_single, toMul_ofMul,
+    ← hj, div_inv_eq_mul]
+
 /-- An isomorphism between the final schemes lifts the base isomorphism through the two ordered
 towers when it arises by matching the center ideals and taking the induced isomorphism at
 each step. -/

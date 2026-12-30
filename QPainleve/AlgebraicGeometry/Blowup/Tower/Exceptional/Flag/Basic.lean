@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Blowup.Tower.Picard
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Colon
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ResidualFactors
 
@@ -32,18 +32,6 @@ structure IsExceptionalFlag : Prop where
   mono : Monotone E
   /-- Each representative has the prescribed total class. -/
   class_eq : ∀ l, (mk (cartier l).toInvertibleSheaf)⁻¹ = T.exceptionalClass (σ l)
-
-/-- Tensoring by an ideal representing a total exceptional divisor subtracts one
-from the corresponding Picard coordinate. -/
-theorem mk_tensorProduct_total {T : BlowupTower X n Y} {L : InvertibleSheaf Y}
-    {a : Additive (LineBundleClass X) × (Fin n → ℤ)}
-    (ha : LineBundleClass.mk L = (T.picardHom a).toMul)
-    {J : Y.IdealSheafData} (hJ : J.IsEffectiveCartier) {j : Fin n}
-    (hj : (LineBundleClass.mk hJ.toInvertibleSheaf)⁻¹ = T.exceptionalClass j) :
-    LineBundleClass.mk (L.tensorProduct hJ.toInvertibleSheaf) =
-      (T.picardHom (a - (0, Pi.single j (1 : ℤ)))).toMul := by
-  rw [mk_tensorProduct, ha, map_sub, toMul_sub, picardHom_apply_single, toMul_ofMul,
-    ← hj, div_inv_eq_mul]
 
 namespace IsExceptionalFlag
 
