@@ -15,7 +15,7 @@ public noncomputable section
 
 open CategoryTheory Limits Pretriangulated DerivedCategory ObjectProperty
 
-universe u w
+universe u v w
 
 namespace AlgebraicGeometry.Scheme.Modules
 
@@ -46,21 +46,30 @@ theorem bijective_precomp_singleFunctor_map_of_disjoint_cokernel
   change Disjoint (cohomologySupport ((singleFunctor X.Modules 0).obj (cokernel f))) _
   rwa [cohomologySupport_singleFunctor]
 
+/-- An isomorphism near the closed support of the target induces a bijection on
+graded maps into it, with no restriction on the source complexes. -/
+theorem bijective_precomp_of_isIso_derivedRestrict_map
+    {A B : DerivedCategory X.Modules} (f : A ⟶ B) (U : X.Opens)
+    [HasDerivedCategory.{v} U.toScheme.Modules] (hf : IsIso (U.ι.derivedRestrict.map f))
+    (h : closure (cohomologySupport K) ⊆ U) (n : ℤ) :
+    Function.Bijective (fun g : B ⟶ K⟦n⟧ ↦ f ≫ g) := by
+  obtain ⟨Z, g, δ, hT⟩ := distinguished_cocone_triangle f
+  refine bijective_precomp_of_disjoint_cohomologySupport hT ?_ n
+  have hz : IsZero (U.ι.derivedRestrict.obj Z) :=
+    (Triangle.isZero₃_iff_isIso₁ _ (U.ι.derivedRestrict.map_distinguished _ hT)).mpr hf
+  rw [isZero_derivedRestrict_iff_disjoint_cohomologySupport, U.range_ι] at hz
+  exact hz.symm.mono_right h
+
 /-- It suffices that a map be invertible on a neighborhood of the target support. -/
 theorem bijective_precomp_singleFunctor_map_of_isIso_restrict
     (f : M ⟶ N) (U : X.Opens) (hf : IsIso ((restrictFunctor U.ι).map f))
     (h : closure (cohomologySupport K) ⊆ U) (n : ℤ) :
     Function.Bijective (fun g : (singleFunctor X.Modules 0).obj N ⟶ K⟦n⟧ ↦
       (singleFunctor X.Modules 0).map f ≫ g) := by
-  obtain ⟨Z, g, δ, hT⟩ := distinguished_cocone_triangle ((singleFunctor X.Modules 0).map f)
-  refine bijective_precomp_of_disjoint_cohomologySupport hT ?_ n
   let := HasDerivedCategory.standard U.toScheme.Modules
-  have hz : IsZero (U.ι.derivedRestrict.obj Z) := by
-    refine (Triangle.isZero₃_iff_isIso₁ _ (U.ι.derivedRestrict.map_distinguished _ hT)).mpr ?_
-    apply (NatIso.isIso_map_iff ((restrictFunctor U.ι).mapDerivedCategorySingleFunctor 0) f).mpr
-    simp only [Functor.comp_map]
-    infer_instance
-  rw [isZero_derivedRestrict_iff_disjoint_cohomologySupport, U.range_ι] at hz
-  exact hz.symm.mono_right h
+  refine bijective_precomp_of_isIso_derivedRestrict_map _ U ?_ h n
+  apply (NatIso.isIso_map_iff ((restrictFunctor U.ι).mapDerivedCategorySingleFunctor 0) f).mpr
+  simp only [Functor.comp_map]
+  infer_instance
 
 end AlgebraicGeometry.Scheme.Modules

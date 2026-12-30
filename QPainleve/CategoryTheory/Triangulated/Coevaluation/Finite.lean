@@ -10,7 +10,6 @@ public import TauCeti.CategoryTheory.Linear.Biproduct
 public import Mathlib.CategoryTheory.ObjectProperty.ClosureShift
 
 import TauCeti.CategoryTheory.ObjectProperty.FiniteProducts
-import TauCeti.CategoryTheory.Linear.FullyFaithful
 
 /-! # Finiteness of morphisms from summands of sums of shifts -/
 
@@ -48,17 +47,6 @@ theorem finite_hom_of_triangEnvelopeIter_zero {P : ObjectProperty C} {X Y : C}
   apply limitsClosure_le
   rintro A ⟨B, i, e, hB⟩
   exact Q.prop_of_iso e.symm (h _ hB i)
-
-omit [HasZeroObject C] [Pretriangulated C] in
-/-- A linear shift preserves finiteness of the endomorphism space of a generator
-whose endomorphisms are all scalars. -/
-theorem finite_end_shift_of_surjective_algebraMap {E : C}
-    (h : Function.Surjective (algebraMap R (End E))) (n : ℤ)
-    [(shiftFunctor C n).Linear R] : Module.Finite R (E⟦n⟧ ⟶ E⟦n⟧) := by
-  have he : Module.Finite R (End E) := Module.Finite.of_surjective
-    (Algebra.linearMap R (End E)) h
-  exact (Module.Finite.equiv_iff ((shiftFunctor C n).homLinearEquiv R E E)).mp
-    ((Module.Finite.equiv_iff (End.linearEquiv (R := R))).mp he)
 
 /-- Finiteness of endomorphisms in the target degree suffices for finite
 coefficients, even if the shift is not linear. -/

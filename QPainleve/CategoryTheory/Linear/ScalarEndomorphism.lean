@@ -32,6 +32,13 @@ theorem Functor.surjective_algebraMap_end {C D : Type*} [Category* C] [Category*
 
 variable {C : Type*} [Category* C] [Preadditive C]
 
+/-- The endomorphism space is finite over the base if all endomorphisms are scalars. -/
+theorem End.finite_of_surjective_algebraMap {R : Type*} [CommSemiring R] [Linear R C]
+    {E : C} (h : Function.Surjective (algebraMap R (End E))) :
+    Module.Finite R (E ⟶ E) :=
+  (Module.Finite.equiv_iff (End.linearEquiv (R := R))).mp
+    (Module.Finite.of_surjective (Algebra.linearMap R (End E)) h)
+
 /-- Test precomposition against an object with scalar endomorphisms when the
 target Hom space is a line. No basis of this line is fixed. -/
 theorem Linear.bijective_precomp_iff_ne_zero_of_finrank_eq_one
