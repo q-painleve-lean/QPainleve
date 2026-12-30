@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DCoh
-public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.Bounded
 
 /-! # Coherent cohomology of perfect complexes -/
 
@@ -33,5 +33,14 @@ theorem DCoh.of_isPerfect {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
   refine (DCoh _).prop_of_iso e (DCoh.mem_iff.mpr ((homologyIn_iff _).mp
     (homologyIn_Q_obj (P := isFinitePresentation _) fun i ↦ ?_)))
   exact (((isStrictlyPerfect_iff _).mp (hP x)).2 i).2
+
+/-- A perfect complex with compact cohomological support on a locally Noetherian
+scheme has bounded coherent cohomology. -/
+theorem DCohBounded.of_isPerfect_of_isCompact_cohomologySupport
+    {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules] [IsLocallyNoetherian X]
+    {K : DerivedCategory X.Modules} (hK : isPerfect X K) (hc : IsCompact (cohomologySupport K)) :
+    DCohBounded X K :=
+  DCohBounded.mem_iff.mpr ⟨DCoh.of_isPerfect hK,
+    bounded_of_isPerfect_of_isCompact_cohomologySupport hK hc⟩
 
 end TauCeti.AlgebraicGeometry.Coherent

@@ -13,7 +13,7 @@ import TauCeti.Algebra.Homology.DerivedCategory.Ext.Stalk
 import TauCeti.RingTheory.Length
 import TauCeti.Algebra.Homology.DerivedCategory.Heart
 import Mathlib.LinearAlgebra.Dual.Lemmas
-import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.RegularModule
+import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Regular.Module
 
 /-! # The trace pairing on the shifted regular module -/
 
