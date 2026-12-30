@@ -92,10 +92,8 @@ lemma derivedTensorRightIsoDerivedTensorLeft_naturality
   have h : (tensoringRight X.Modules).map φ.hom ≫
       (BraidedCategory.tensorLeftIsoTensorRight M.obj).inv =
       (BraidedCategory.tensorLeftIsoTensorRight L.obj).inv ≫
-        (tensoringLeft X.Modules).map φ.hom := by
-    apply NatTrans.ext
-    funext N
-    exact BraidedCategory.braiding_inv_naturality_right N φ.hom
+        (tensoringLeft X.Modules).map φ.hom :=
+    (BraidedCategory.curriedBraidingNatIso X.Modules).inv.naturality φ.hom
   have e := congrArg (fun τ : tensorRight L.obj ⟶ tensorLeft M.obj ↦
     NatTrans.mapDerivedCategory τ) h
   simp only [NatTrans.mapDerivedCategory_comp] at e

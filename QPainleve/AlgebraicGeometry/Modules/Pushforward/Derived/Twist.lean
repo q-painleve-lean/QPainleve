@@ -90,14 +90,12 @@ theorem totalDirectImageDerivedTensorRightIso_hom_naturality_left
     (derivedTensorRightIsoDerivedTensorLeft_naturality ((InvertibleSheaf.pullback f).map φ)) K
   simp only [A, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app] at hb he hc hd
-  rw [totalDirectImageDerivedTensorRightIso_hom_app,
-    totalDirectImageDerivedTensorRightIso_hom_app_assoc]
-  rw [← Category.assoc, hb, Category.assoc, reassoc_of% he,
-    ← Functor.map_comp, ← Functor.map_comp, reassoc_of% hc, Category.assoc]
-  congr 4
-  exact (CommSq.vert_inv
+  have hi := CommSq.vert_inv
     (g := (derivedTensorRightIsoDerivedTensorLeft ((InvertibleSheaf.pullback f).obj L)).app K)
     (h := (derivedTensorRightIsoDerivedTensorLeft ((InvertibleSheaf.pullback f).obj M)).app K)
-    ⟨hd⟩).w
+    ⟨hd⟩
+  have ht := f.totalDirectImage.map_commSq ((CommSq.mk hc).vert_comp hi)
+  simpa only [totalDirectImageDerivedTensorRightIso_hom_app] using!
+    ((CommSq.mk hb).vert_comp ((CommSq.mk he).vert_comp ht)).w
 
 end AlgebraicGeometry.Scheme.Hom

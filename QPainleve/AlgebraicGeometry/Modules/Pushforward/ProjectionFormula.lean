@@ -27,9 +27,10 @@ lemma pushforwardTensorLeftIso_hom_naturality_left
     φ.hom ▷ (pushforward f).obj N ≫ (pushforwardTensorLeftIso f W).hom.app N =
       (pushforwardTensorLeftIso f V).hom.app N ≫
         (pushforward f).map (((pullback f).map φ).hom ▷ N) := by
-  rw [pushforwardTensorLeftIso_hom_app, pushforwardTensorLeftIso_hom_app,
-    f.tensorPushforwardHom_naturality_left_assoc, pullback_map_hom]
-  simp only [comp_whiskerRight, Functor.map_comp, Category.assoc]
-  simp [eqToHom_map]
+  have h := (tensorRight N ⋙ pushforward f).map_commSq
+    (CommSq.mk ((pullbackCompιIso f).inv.naturality φ))
+  have a := CommSq.mk (f.tensorPushforwardHom_naturality_left φ.hom N)
+  simpa only [pushforwardTensorLeftIso_hom_app, pullbackCompιIso_inv_app, eqToHom_map]
+    using! (a.vert_comp h).w
 
 end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf
