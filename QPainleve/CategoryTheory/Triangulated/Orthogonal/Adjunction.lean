@@ -56,17 +56,20 @@ theorem isIso_counit_app_iff_leftOrthogonal {Y : D}
   a.isIso_iff_leftOrthogonal_of_isIso_map _
     (IsIso.of_isIso_fac_left (a.right_triangle_components Y)) hX hY
 
-include a in
-/-- The essential image of a fully faithful left adjoint is the left orthogonal to
-the kernel of its right adjoint, provided the image is stable under inverse shift. -/
-theorem essImage_eq_leftOrthogonal_kernel [L.Full] [L.Faithful] :
+/-- If the unit is invertible on values of the right adjoint and the image of
+the left adjoint is stable under inverse shift, that image is the left orthogonal
+to the kernel. -/
+theorem essImage_eq_leftOrthogonal_kernel (hu : ∀ Y, IsIso (a.unit.app (R.obj Y))) :
     L.essImage = R.kernel.leftOrthogonal := by
-  ext K
-  rw [← a.isIso_counit_app_iff_mem_essImage]
-  have : (⊤ : ObjectProperty D).IsTriangulatedClosed₃ := .mk' fun _ _ _ _ ↦ trivial
-  have he := a.isIso_counit_app_iff_leftOrthogonal (Y := K) (Q := ⊤)
-    inferInstance trivial trivial
-  rwa [top_inf_eq] at he
+  apply le_antisymm
+  · intro Y hY Z g hZ
+    exact (a.rightOrthogonal_essImage_iff Z).mpr hZ g hY
+  · intro Y hY
+    have : (⊤ : ObjectProperty D).IsTriangulatedClosed₃ := .mk' fun _ _ _ _ ↦ trivial
+    have he := a.isIso_counit_app_iff_leftOrthogonal (Q := ⊤) (hu Y) trivial trivial
+    rw [top_inf_eq] at he
+    have := he.mpr hY
+    exact a.mem_essImage_of_counit_isIso Y
 
 end
 

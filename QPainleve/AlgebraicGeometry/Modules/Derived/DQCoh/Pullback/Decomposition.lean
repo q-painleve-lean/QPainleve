@@ -45,19 +45,15 @@ include h in
 and an object killed by direct image as third term. -/
 theorem extensionProduct_essImage_derivedPullbackDQCoh_kernel_eq_top :
     f.derivedPullbackDQCoh.essImage.extensionProduct f.totalDirectImageDQCoh.kernel = ⊤ := by
-  obtain ⟨hl⟩ := f.fullyFaithful_derivedPullbackDQCoh_iff.mpr h
-  have := hl.full
-  have := hl.faithful
-  exact f.derivedPullbackDQCohAdj.extensionProduct_essImage_kernel_eq_top
+  have := f.isIso_derivedPullbackDQCohAdj_unit_iff.mpr h
+  exact f.derivedPullbackDQCohAdj.extensionProduct_essImage_kernel_eq_top fun _ ↦ inferInstance
 
 include h in
 /-- An unbounded quasi-coherent complex descends exactly when it is left orthogonal
 to the kernel of direct image. -/
 theorem essImage_derivedPullbackDQCoh_eq_leftOrthogonal_kernel :
     f.derivedPullbackDQCoh.essImage = f.totalDirectImageDQCoh.kernel.leftOrthogonal := by
-  obtain ⟨hl⟩ := f.fullyFaithful_derivedPullbackDQCoh_iff.mpr h
-  have := hl.full
-  have := hl.faithful
-  exact f.derivedPullbackDQCohAdj.essImage_eq_leftOrthogonal_kernel
+  have := f.isIso_derivedPullbackDQCohAdj_unit_iff.mpr h
+  exact f.derivedPullbackDQCohAdj.essImage_eq_leftOrthogonal_kernel fun _ ↦ inferInstance
 
 end AlgebraicGeometry.Scheme.Hom

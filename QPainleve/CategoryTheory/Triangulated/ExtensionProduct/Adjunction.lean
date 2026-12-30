@@ -68,14 +68,14 @@ theorem mem_kernel_counitCone {X : D} (h : IsIso (a.unit.app (R.obj X))) :
   a.isZero_obj_obj₃_of_isIso_map (a.exists_distTriang_toCounitCone X).choose_spec
     (IsIso.of_isIso_fac_left (a.right_triangle_components X))
 
-include a in
-/-- If the left adjoint is fully faithful and its image is stable under inverse shift,
-the counit decomposes every object into an image term and a kernel term. -/
-theorem extensionProduct_essImage_kernel_eq_top [L.Full] [L.Faithful] :
+/-- If the unit is invertible on values of the right adjoint and the image of
+the left adjoint is stable under inverse shift, the counit decomposes every object
+into an image term and a kernel term. -/
+theorem extensionProduct_essImage_kernel_eq_top (hu : ∀ Y, IsIso (a.unit.app (R.obj Y))) :
     L.essImage.extensionProduct R.kernel = ⊤ := by
   apply top_unique
   intro Y _
   obtain ⟨δ, hT⟩ := a.exists_distTriang_toCounitCone Y
-  exact ⟨_, _, _, _, δ, hT, L.obj_mem_essImage _, a.mem_kernel_counitCone inferInstance⟩
+  exact ⟨_, _, _, _, δ, hT, L.obj_mem_essImage _, a.mem_kernel_counitCone (hu Y)⟩
 
 end CategoryTheory.Adjunction
