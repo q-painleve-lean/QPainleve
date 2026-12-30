@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Triangulated.Filtration.Coevaluation
+public import QPainleve.CategoryTheory.Triangulated.Filtration.Finite
 public import QPainleve.CategoryTheory.Triangulated.HomShift.Orthogonal
 public import Mathlib.RingTheory.SimpleModule.InjectiveProjective
 import TauCeti.CategoryTheory.Triangulated.ExtensionClosed
@@ -39,18 +40,6 @@ variable {n : ℕ} {E : Fin n → C} {R : Type*} [CommRing R] [Linear R C]
 namespace ComposableArrows
 
 include ht he ho hf in
-/-- Over a Noetherian ring, finite graded Hom is necessary at every stage.
-The factors may lie anywhere in the corresponding thick envelopes. -/
-theorem DistinguishedFactors.finiteHomShifts_obj [IsNoetherianRing R]
-    {M : ComposableArrows C n} (T : M.DistinguishedFactors)
-    (j : Fin n) (h₀ : (singleton (E j)).triangEnvelope.leftOrthogonal M.left)
-    (k : Fin (n + 1)) (h : ∀ i : Fin n, i.succ ≤ k → (singleton (E i)).triangEnvelope (T.obj i)) :
-    finiteHomShifts R (E j) (M.obj k) :=
-  T.prop_obj (P := finiteHomShifts R (E j))
-    (leftOrthogonal_triangEnvelope_le_finiteHomShifts _ _ _ h₀) k
-    (fun i hi ↦ triangEnvelope_le_finiteHomShifts_of_semiorthogonal ht he ho hf i j _ (h i hi))
-
-include ht he ho hf in
 /-- Over a commutative semisimple ring, a diagram admits a coevaluation filtration
 exactly when its vertices have finite graded Hom into each test object. Semisimplicity
 ensures projectivity of the Hom modules at the intermediate stages. -/
@@ -62,14 +51,20 @@ theorem exists_coevaluation_filtration_iff [IsSemisimpleRing R] [IsIdempotentCom
           ∀ i, (singleton (E i)).triangEnvelope.leftOrthogonal ((L.obj x).obj i.castSucc) ∧
             (singleton (E i)).triangEnvelopeIter 0 ((T x).obj i)) ↔
       ∀ x i, finiteHomShifts R (E i) (X.obj x) := by
+  have hE (i j : Fin n) : finiteHomShifts R (E j) (E i) :=
+    finiteHomShifts_of_semiorthogonal i j (ht j) (End.finite_of_surjective_algebraMap (he j))
+      (ho i j) (hf i j)
   constructor
   · rintro ⟨L, T, ⟨e⟩, hT⟩ x j
     apply (finiteHomShifts R (E j)).prop_of_iso (e.app x)
-    exact (T x).finiteHomShifts_obj ht he ho hf j ((hT x).1 j) _
+    exact (T x).finiteHomShifts_obj
+      (leftOrthogonal_triangEnvelope_le_finiteHomShifts R _ _ ((hT x).1 j)) _
+      (fun i _ ↦ hE i j)
       (fun i _ ↦ (singleton (E i)).triangEnvelopeIter_le_triangEnvelope 0 _ (((hT x).2 i).2))
   · intro hx
-    have h (i j : Fin n) := ((singleton (E i)).triangEnvelopeIter_le_triangEnvelope 0).trans
-      (triangEnvelope_le_finiteHomShifts_of_semiorthogonal ht he ho hf i j)
+    have h (i j : Fin n) : (singleton (E i)).triangEnvelopeIter 0 ≤ finiteHomShifts R (E j) :=
+      ((singleton (E i)).triangEnvelopeIter_le_triangEnvelope 0).trans
+        ((triangEnvelope_le_iff _).mpr (singleton_le_iff.mpr (hE i j)))
     let D := ⨅ i, finiteHomShifts R (E i)
     have hD (A : C) : D A ↔ ∀ i, finiteHomShifts R (E i) A := by
       simp only [D, iInf_apply, iInf_Prop_eq]
