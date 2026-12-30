@@ -62,7 +62,7 @@ theorem triangEnvelope_tensorPow_dual_eq_isPerfect (hL : (LineBundleClass.mk L).
       (TauCeti.tensorPow L i.val).dual.property) _)) ?_
   let B (i : s) := (singleFunctor X.Modules 0).obj (TauCeti.tensorPow L i.val).dual.obj
   have hm (i : s) := (ofObj B).le_triangEnvelope _ (ofObj_apply _ i)
-  apply isPerfect_le_of_changeModel
+  apply isPerfect_le_of_forall_hasDerivedCategory
   intro _ P _ _ h
   rw [← triangEnvelope_tensorPow_dual_eq_isPerfect_small hL hs,
     triangEnvelope_le_iff, ofObj_le_iff]

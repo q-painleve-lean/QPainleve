@@ -21,7 +21,8 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 /-- To prove that a thick class contains the perfect complexes, one may work
 in the small-Hom derived category, retaining membership of single sheaves. -/
-theorem isPerfect_le_of_changeModel {X : Scheme.{u}} [d : HasDerivedCategory.{v} X.Modules]
+theorem isPerfect_le_of_forall_hasDerivedCategory {X : Scheme.{u}}
+    [d : HasDerivedCategory.{v} X.Modules]
     (P : ObjectProperty (DerivedCategory X.Modules))
     [P.IsTriangulated] [P.IsStableUnderRetracts]
     (h : ∀ [HasDerivedCategory.{u} X.Modules] (W : ObjectProperty (DerivedCategory X.Modules))

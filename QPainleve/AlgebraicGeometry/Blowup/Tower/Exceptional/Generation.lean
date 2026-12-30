@@ -94,7 +94,7 @@ theorem isPerfect_le_of_pullback_of_exceptionalSheaf :
     (_ : ∀ j, P ((S[Y]).obj (T.exceptionalSheaf j))),
     isPerfect Y ≤ P := by
   intro _ P _ _ hp he
-  apply isPerfect_le_of_changeModel
+  apply isPerfect_le_of_forall_hasDerivedCategory
   intro _ W _ _ h
   exact hT.isPerfect_le_of_pullback_of_exceptionalSheaf_small hH W
     (fun L ↦ h _ (hp L)) (fun j ↦ h _ (he j))
