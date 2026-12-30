@@ -33,4 +33,22 @@ theorem isVectorBundleOfRank_product {Y : Scheme.{u}} {I : Type*} [Fintype I]
     (F := ⟨_, he⟩) (biproduct.isBilimit M) (biproduct.isoProduct M).symm x).trans
     (Finset.sum_congr rfl fun i _ ↦ (FiniteLocallyFreeSheaf.isConstantRank_iff _ _).mp (hr i) x)
 
+/-- Rank adds under finite biproducts. -/
+theorem isVectorBundleOfRank_biproduct {Y : Scheme.{u}} {I : Type*} [Fintype I]
+    {M : I → Y.Modules} {d : I → ℕ} (h : ∀ i, isVectorBundleOfRank Y (d i) (M i)) :
+    isVectorBundleOfRank Y (∑ i, d i) (⨁ M) :=
+  (isVectorBundleOfRank _ _).prop_of_iso (biproduct.isoProduct M).symm
+    (isVectorBundleOfRank_product h)
+
+/-- A finite sum of copies of a line bundle has rank the cardinality of the index. -/
+theorem isVectorBundleOfRank_biproduct_invertible {Y : Scheme.{u}} (I : Type*) [Finite I]
+    (L : InvertibleSheaf Y) :
+    isVectorBundleOfRank Y (Nat.card I) (⨁ fun _ : I ↦ L.obj) := by
+  let := Fintype.ofFinite I
+  have h : isVectorBundleOfRank Y 1 L.obj := by
+    rw [isVectorBundleOfRank_one]
+    exact L.property
+  simpa only [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one, Nat.card_eq_fintype_card]
+    using isVectorBundleOfRank_biproduct (fun _ : I ↦ h)
+
 end AlgebraicGeometry.Scheme.Modules

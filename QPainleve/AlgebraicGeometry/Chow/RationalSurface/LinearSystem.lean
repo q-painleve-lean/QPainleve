@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 
-import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
+import QPainleve.AlgebraicGeometry.Chow.Cartier.Intersection
 import QPainleve.AlgebraicGeometry.CartierDivisor.DoublePoint
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Effectivity
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample

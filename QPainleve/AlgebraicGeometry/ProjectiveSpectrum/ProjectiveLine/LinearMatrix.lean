@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalSections
+import QPainleve.AlgebraicGeometry.Modules.Sections
 
 /-! # Matrices of linear forms on the projective line -/
 
@@ -33,20 +34,21 @@ def linearSectionEquiv : (Fin 2 → R) ≃ₗ[R] Γ((L).obj, ⊤) :=
       TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop 1
         (Pi.basisFun R (Fin 2))
 
-private theorem apply_eq_of_eqToHom_app {M N : (projectiveLine R).Modules} (e : M = N)
-    (φ : (Fin 2 → R) ≃ₗ[R] Γ(N, ⊤)) (v : Fin 2 → R) (t : Γ(M, ⊤))
-    (h : φ v = (eqToHom e).app ⊤ t) :
-    (e.symm ▸ φ : (Fin 2 → R) ≃ₗ[R] Γ(M, ⊤)) v = t := by
-  subst M
-  exact h
+/-- In the twisting sheaf model the section is the degree-one homogeneous
+polynomial with the given coefficients. -/
+theorem linearSectionEquiv_toTwistingSheaf (v : Fin 2 → R) :
+    (eqToHom (twistingLineBundleOne_obj R)).app ⊤ (linearSectionEquiv R v) =
+      Proj.toTwistingSheaf 𝒜 (rfl : ((1 : ℕ) : ℤ) = 1) ⊤
+        ((TauCeti.SymmetricAlgebra.homogeneousSubmoduleOneEquiv R (Fin 2 → R)).symm v) := by
+  rw [linearSectionEquiv, eqToHom_app_apply R (X := projectiveLine R) ⊤, LinearEquiv.trans_apply,
+    TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop_apply]
 
 /-- A standard basis vector gives the corresponding homogeneous coordinate. -/
 @[simp] theorem linearSectionEquiv_single_one (i : Fin 2) :
     linearSectionEquiv R (Pi.single i 1) = coordinateSection R i := by
-  unfold linearSectionEquiv
-  apply apply_eq_of_eqToHom_app
-  rw [coordinateSection_def, ← Pi.basisFun_apply, LinearEquiv.trans_apply,
-    TauCeti.SymmetricAlgebra.homogeneousSubmoduleLinearEquivTwistingSheafTop_apply]
+  apply (ConcreteCategory.bijective_of_isIso
+    ((eqToHom (twistingLineBundleOne_obj R)).app ⊤)).injective
+  rw [linearSectionEquiv_toTwistingSheaf, coordinateSection_def, ← Pi.basisFun_apply]
   congr 1
   exact Subtype.ext ((TauCeti.SymmetricAlgebra.coe_homogeneousSubmoduleOneEquiv_symm_apply
     R _ _).trans (coord_eq_ι_basisFun R i).symm)
@@ -117,5 +119,44 @@ theorem _root_.CategoryTheory.ShortComplex.ShortExact.exists_shortExact_linearMa
   obtain ⟨B, hB⟩ := (linearMatrixEquiv R I J).surjective (a.inv ≫ S.f ≫ b.hom)
   refine ⟨B, by rw [hB]; simp, ShortComplex.shortExact_of_iso ?_ hS⟩
   exact ShortComplex.isoMk a b (Iso.refl _) (by simp [hB]) (by simp)
+
+variable (R) (B : Matrix J I (Fin 2 → R)) {M : (projectiveLine R).Modules}
+
+/-- The matrix, with rows indexing generators and columns indexing
+relations, presents the sheaf by a short exact sequence. -/
+def HasLinearPresentation (M : (projectiveLine R).Modules) (B : Matrix J I (Fin 2 → R)) : Prop :=
+  ∃ (g : (⨁ fun _ : J ↦ 𝒪) ⟶ M) (w : linearMatrixEquiv R I J B ≫ g = 0),
+    (ShortComplex.mk _ _ w).ShortExact
+
+/-- Unpack a linear presentation into its quotient map and exactness. -/
+theorem hasLinearPresentation_iff :
+    HasLinearPresentation R M B ↔
+      ∃ (g : (⨁ fun _ : J ↦ 𝒪) ⟶ M) (w : linearMatrixEquiv R I J B ≫ g = 0),
+        (ShortComplex.mk _ _ w).ShortExact := Iff.rfl
+
+variable {R B}
+
+/-- Change the target of an exact presentation by an isomorphism. -/
+theorem HasLinearPresentation.of_iso (h : HasLinearPresentation R M B)
+    {N : (projectiveLine R).Modules}
+    (i : M ≅ N) : HasLinearPresentation R N B := by
+  obtain ⟨g, w, hs⟩ := h
+  refine ⟨g ≫ i.hom, by rw [← Category.assoc, w, Limits.zero_comp],
+    ShortComplex.shortExact_of_iso ?_ hs⟩
+  exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) i (by simp) (by simp)
+
+/-- The presented sheaf is determined up to isomorphism by the matrix.
+The monomorphism condition records exactness at the relations. -/
+theorem hasLinearPresentation_iff_mono_and_nonempty_iso_cokernel :
+    HasLinearPresentation R M B ↔ Mono (linearMatrixEquiv R I J B) ∧
+      Nonempty (M ≅ Limits.cokernel (linearMatrixEquiv R I J B)) := by
+  constructor
+  · rintro ⟨g, w, hs⟩
+    exact ⟨hs.mono_f, ⟨hs.gIsCokernel.coconePointUniqueUpToIso
+      (Limits.colimit.isColimit _)⟩⟩
+  rintro ⟨hm, ⟨i⟩⟩
+  refine HasLinearPresentation.of_iso ?_ i.symm
+  exact ⟨Limits.cokernel.π _, Limits.cokernel.condition _,
+    TauCeti.cokernelSequence_shortExact (linearMatrixEquiv R I J B)⟩
 
 end TauCeti.AlgebraicGeometry.projectiveLine

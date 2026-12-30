@@ -72,14 +72,15 @@ theorem isZero_of_iso_singleFunctor_obj_of_stalkSupport_subset_closedPoints
     (F.subsingleton_hom_singleFunctor_obj_of_isGE (singleFunctors X.Modules) v (hp x hx) Y a b hab)
 
 omit [IsLocallyNoetherian X] in
-/-- On an irreducible Noetherian scheme of dimension at most two, a shifted
+/-- If closed points of the support have codimension at most two, a shifted
 torsion sheaf below the source bound with zero torsion divisor must vanish
 if the point sheaves on its support lift to the nonpositive side. -/
 theorem isZero_of_iso_singleFunctor_obj_of_torsionDivisor_eq_zero
-    [IrreducibleSpace X] [IsNoetherian X] (hX : ∀ x : X, coheight x ≤ 2)
+    [IrreducibleSpace X] [IsNoetherian X]
     (Y : C) (a b : ℤ) (hab : a < b) [v.IsGE Y b]
     (M : X.Modules) [M.IsQuasicoherent] [M.IsFiniteType]
     (e : F.obj Y ≅ (singleFunctor _ a).obj M)
+    (hX : ∀ x : X, IsClosed ({x} : Set X) → x ∈ M.stalkSupport → coheight x ≤ 2)
     (ht : genericPoint X ∉ M.stalkSupport) (hd : M.torsionDivisor ht = 0)
     (hp : ∀ x ∈ M.stalkSupport,
       ∃ Z, v.IsLE Z 0 ∧ Nonempty (F.obj Z ≅ (singleFunctor _ 0).obj (skyscraperResidueField x))) :

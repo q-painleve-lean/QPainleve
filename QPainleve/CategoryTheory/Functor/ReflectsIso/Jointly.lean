@@ -13,6 +13,16 @@ public section
 
 namespace CategoryTheory
 
+/-- Repeating a conservative functor over a nonempty index set gives
+a jointly conservative family. -/
+theorem Functor.jointlyReflectIsomorphisms_const {A B : Type*} [Category* A] [Category* B]
+    (F : A ⥤ B) [F.ReflectsIsomorphisms] (I : Type*) [Nonempty I] :
+    JointlyReflectIsomorphisms (fun _ : I ↦ F) := by
+  obtain ⟨i⟩ := ‹Nonempty I›
+  exact ⟨fun f h ↦ by
+    have := h i
+    exact isIso_of_reflects_iso f F⟩
+
 /-- Precomposing with a conservative functor preserves joint conservativity. -/
 theorem JointlyReflectIsomorphisms.precomp {C B I : Type*} {D : I → Type*}
     [Category* C] [Category* B]

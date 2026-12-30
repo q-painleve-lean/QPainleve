@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.IdealSheaf.Image.TwoExtension
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Point.Extension
 public import QPainleve.AlgebraicGeometry.Modules.Restriction.Ext
 import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Stalk
-import TauCeti.AlgebraicGeometry.IdealSheaf.PushforwardSubscheme
+import QPainleve.AlgebraicGeometry.IdealSheaf.Support
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.ZeroLocus
 
 /-!
@@ -81,13 +81,12 @@ theorem exists_shortExact_annihilator_eq_imageIdealSheaf_of_comp_eq_shift_map
     exists_shortExact_torsionOf_eq_of_comp_eq_shift_map (δ := δ) hA s hG ha
   have hp : x ∈ s.imageIdealSheaf.support := by
     by_contra hn
-    have hs : s.imageIdealSheaf.pushforwardSubscheme.stalkSupport ⊆ s.imageIdealSheaf.support :=
-      fun _ hy ↦ s.imageIdealSheaf.nontrivial_stalk_pushforwardSubscheme_iff.mp
-        (mem_stalkSupport.mp hy)
     have := subsingleton_ext_of_disjoint_stalkSupport_closure (skyscraperResidueField x)
       s.imageIdealSheaf.pushforwardSubscheme (by
         rw [stalkSupport_skyscraperResidueField, hx.closure_eq, Set.disjoint_singleton_left]
-        exact fun h ↦ hn (closure_minimal hs s.imageIdealSheaf.support.isClosed h)) 1
+        rw [Scheme.IdealSheafData.stalkSupport_pushforwardSubscheme,
+          s.imageIdealSheaf.support.isClosed.closure_eq]
+        exact hn) 1
     rw [Subsingleton.elim h.extClass 0, Ext.zero_comp] at hc
     exact hδ (neg_eq_zero.mp hc.symm)
   have hI := InvertibleSheaf.isEffectiveCartier_imageIdealSheaf ⟨L, inferInstance⟩ s

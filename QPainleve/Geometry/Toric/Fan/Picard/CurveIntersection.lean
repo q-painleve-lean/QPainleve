@@ -12,7 +12,7 @@ public import QPainleve.Geometry.Toric.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Fan.Picard.FiniteFanScheme
 public import QPainleve.Geometry.Toric.BaseChange.Fan.Basic
 
-import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
+import QPainleve.AlgebraicGeometry.Chow.Cartier.Intersection
 import QPainleve.Geometry.Toric.Fan.Boundary.InternalCenter
 import QPainleve.Geometry.Toric.Fan.Boundary.ProjectiveLine
 

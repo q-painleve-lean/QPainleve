@@ -5,66 +5,18 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Submodule.FilteredPerturbation
 public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.PositiveWeight
+public import QPainleve.RingTheory.LaurentSeries.DifferenceEquation.Gauge.Weighted
 
-/-!
-# Correcting a Laurent matrix gauge
+/-! # Correcting a primitive cyclic Laurent matrix gauge -/
 
-A loss of precision depending on the pair of indices is encoded by changing the
-entry weights in the target lattice. A uniform bound on the loss suffices even
-when multiplication by the error mixes blocks with different slopes.
--/
-
-public noncomputable section
+public section
 
 open scoped LaurentSeries
 
 namespace TauCeti.LaurentSeries
 
-variable {Γ : Type*} [Ring Γ] [LinearOrder Γ] [IsOrderedAddMonoid Γ] [FloorRing Γ]
-    [Archimedean Γ] {ι : Type*}
-variable {S : Type*} [Fintype ι] [DecidableEq ι]
-
-/-- For entry weights given by differences of offsets, a bounded loss in the
-target of the difference operator can be absorbed by an error of sufficiently
-high weight. The corrected factor is invertible over the Laurent ring. -/
-theorem existsUnique_weighted_gauge_correction [Ring S]
-    (u : ι → Γ) (w : ι × ι → Γ)
-    {b c : Γ} (hc : 0 < c)
-    (hw : ∀ i, u i.1 - u i.2 ≤ w i ∧ w i ≤ u i.1 - u i.2 + b)
-    (T : Matrix ι ι S⸨X⸩ →+ Matrix ι ι S⸨X⸩) {e : Matrix ι ι S⸨X⸩}
-    (he : e ∈ weightedMatrixLattice S S (fun i ↦ u i.1 - u i.2) (c + b))
-    (hT : ∀ d ≥ c, Set.BijOn (fun X ↦ X - T X)
-      (weightedMatrixLattice S S (fun i ↦ u i.1 - u i.2) d)
-      (weightedMatrixLattice S S w d)) :
-    ∃! v, v ∈ weightedMatrixLattice S S (fun i ↦ u i.1 - u i.2) c ∧
-      IsUnit (1 + v) ∧ 1 + v = (1 + e) * (1 + T v) := by
-  let a (i : ι × ι) := u i.1 - u i.2
-  have hf := isCompleteFiltration_weightedMatrixLattice (R := S) (V := S) hc a c
-  have hle (d : Γ) : weightedMatrixLattice S S a d ≤ weightedMatrixLattice S S w d :=
-    weightedMatrixLattice_le fun i ↦ sub_le_sub_left (hw i).1 _
-  have he' : e ∈ weightedMatrixLattice S S w (c + ↑(0 : ℕ) * c) :=
-    weightedMatrixLattice_le (w := a) (c := c + b) (fun i ↦ by
-      simp only [Nat.cast_zero, zero_mul, add_zero]
-      exact (sub_le_sub_left (hw i).1 _).trans (sub_le_sub_right
-        (le_add_of_nonneg_right (by simpa using (hw i).1.trans (hw i).2)) _)) he
-  suffices ∃! v, v ∈ weightedMatrixLattice S S a (c + ↑(0 : ℕ) * c) ∧
-      IsUnit (1 + v) ∧ 1 + v = (1 + e) * (1 + T v) by simpa [a] using this
-  refine hf.existsUnique_gauge_correction
-    (fun n ↦ hle _) ?_
-    (fun n ↦ hT _ (le_add_of_nonneg_right (by rw [← nsmul_eq_mul]; exact nsmul_nonneg hc.le _)))
-    he' ?_
-  · intro n x hx y hy
-    simp only [Nat.cast_zero, zero_mul, add_zero] at hx
-    rw [Nat.cast_succ, add_mul, one_mul, ← add_assoc]
-    exact mul_mem_weightedMatrixLattice hx hy fun _ _ _ ↦ le_of_eq (by unfold a; abel)
-  · intro n x hx
-    apply hle
-    refine mul_mem_weightedMatrixLattice he hx fun i j t ↦ ?_
-    rw [Nat.cast_succ, add_mul, one_mul]
-    refine le_trans ?_ (add_le_add le_rfl (sub_le_sub_left (hw (t, j)).2 _))
-    exact le_of_eq (by unfold a; abel)
+variable {S : Type*}
 
 /-- For a single primitive block the nonresonance test on its allowed degrees
 suffices, with no loss of precision. -/

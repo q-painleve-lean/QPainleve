@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.SingleDegree
+public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Single.Degree
 import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.TStructure
 import TauCeti.Algebra.Homology.DerivedCategory.TStructure
 

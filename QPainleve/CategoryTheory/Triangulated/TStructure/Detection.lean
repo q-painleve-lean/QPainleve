@@ -8,6 +8,7 @@ module
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
 public import TauCeti.CategoryTheory.Triangulated.TStructure.Heart.Functor
 
+import QPainleve.CategoryTheory.Functor.ReflectsIso.Jointly
 import TauCeti.CategoryTheory.Triangulated.TStructure.Bounded
 
 /-!
@@ -103,3 +104,28 @@ theorem heartFunctor :
     exact isIso_of_reflects_iso f t.heart.ι
 
 end CategoryTheory.JointlyReflectIsomorphisms
+
+namespace CategoryTheory.Functor
+
+variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive D]
+  [HasZeroObject C] [HasZeroObject D] [HasShift C ℤ] [HasShift D ℤ]
+  [∀ i : ℤ, (shiftFunctor C i).Additive] [Pretriangulated C]
+  [∀ i : ℤ, (shiftFunctor D i).Additive] [Pretriangulated D]
+
+/-- A conservative t-exact triangulated functor detects upper bounds. -/
+theorem isLE_iff_isLE_obj (F : C ⥤ D)
+    [F.ReflectsIsomorphisms] [F.CommShift ℤ] [F.IsTriangulated]
+    (t : TStructure C) (s : TStructure D) [F.TExact t s] (X : C) (n : ℤ) :
+    t.IsLE X n ↔ s.IsLE (F.obj X) n := by
+  simpa only [forall_const] using
+    (F.jointlyReflectIsomorphisms_const Unit).isLE_iff t (fun _ ↦ s) X n
+
+/-- A conservative t-exact triangulated functor detects lower bounds. -/
+theorem isGE_iff_isGE_obj (F : C ⥤ D)
+    [F.ReflectsIsomorphisms] [F.CommShift ℤ] [F.IsTriangulated]
+    (t : TStructure C) (s : TStructure D) [F.TExact t s] (X : C) (n : ℤ) :
+    t.IsGE X n ↔ s.IsGE (F.obj X) n := by
+  simpa only [forall_const] using
+    (F.jointlyReflectIsomorphisms_const Unit).isGE_iff t (fun _ ↦ s) X n
+
+end CategoryTheory.Functor

@@ -69,14 +69,16 @@ theorem exists_exceptionalFlag_degree_alongBoundary
   obtain ⟨E, h, hres, hdisj⟩ := exists_isExceptionalFlag_alongBoundary σ i J he
   refine ⟨E, h, hres, hdisj, ?_⟩
   intro L d hL l
-  have hnum (j : Fin (m + 1)) :
-      Chow.classIntersectionNumber k M.1 L (T.exceptionalClass (σ j)) -
-        (hr.centreResidueDegree k (σ j) : ℤ) = d - 1 := by
-    rw [hL, hr.centreResidueDegree_eq_one_of_isAlgClosed k, Nat.cast_one]
   have hdim (j : Fin (m + 1)) : topologicalKrullDim (E j).subscheme ≤ 1 :=
     (h.cartier j).topologicalKrullDim_subscheme_le (d := 1) hd.le
   have hR := topologicalKrullDim_subscheme_le_of_le (le_residualFactors E l)
-  have hi := h.intersectionNumber_residual_mul_exceptionalTail k hr L (hdim 0) le_rfl hnum l
+  have hi : intersectionNumber k (residualFactors E l).subschemeι (L * T.exceptionalTail (σ 0)) =
+      if l = Fin.last m then d - 1 else 0 := by
+    rw [h.intersectionNumber_residual_mul_exceptionalTail k hr L l
+      (σ.monotone (Fin.zero_le l)) (hR.trans (hdim l))]
+    induction l using Fin.lastCases with
+    | last => simp [hL, hr.centreResidueDegree_eq_one_of_isAlgClosed k]
+    | cast j => simp [hL, hr.centreResidueDegree_eq_one_of_isAlgClosed k, j.castSucc_ne_last]
   refine ⟨?_, hi, ?_⟩
   · exact (h.eulerCharBelow_total_mul_exceptionalTail k hr L l (hdim l)
       (σ.monotone (Fin.zero_le l))).trans (hL l)

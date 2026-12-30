@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
-public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Support
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Support
 import TauCeti.AlgebraicGeometry.Fibers.Composition
 
 /-! # Support of exceptional quotients on the center fiber -/

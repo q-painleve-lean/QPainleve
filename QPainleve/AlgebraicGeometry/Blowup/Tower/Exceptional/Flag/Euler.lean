@@ -133,57 +133,18 @@ theorem eulerCharBelow_total_mul_exceptionalTail (L : LineBundleClass Y)
   exact ht.eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber k
     (h.cartier j) hd hi (h.class_eq j) L
 
-/-- On a nonfinal factor the twisted degree is the difference of the
-two successive total intersections corrected by their residue degrees. -/
-theorem intersectionNumber_residual_castSucc_mul_exceptionalTail (L : LineBundleClass Y)
-    {i : Fin n} (j : Fin m) [(E j.castSucc).subscheme.IsProjectiveOver k]
-    (hd : topologicalKrullDim (E j.castSucc).subscheme ≤ 1) (hi : i ≤ σ j.castSucc) :
-    intersectionNumber k (D j.castSucc).subschemeι (L * T.exceptionalTail i) =
-      (Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.castSucc)) - δ j.castSucc) -
-      (Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j.succ)) - δ j.succ) := by
-  have hs := h.eulerCharBelow_total_castSucc k ht (L * T.exceptionalTail i) j hd
-  rw [h.eulerCharBelow_total_mul_exceptionalTail k ht L _ hd hi,
-    h.eulerCharBelow_total_mul_exceptionalTail k ht L _
-      ((topologicalKrullDim_subscheme_le_of_le (h.mono j.castSucc_lt_succ.le)).trans hd)
-      (hi.trans (σ.monotone j.castSucc_lt_succ.le)),
-    h.eulerCharBelow_residual_eq_intersectionNumber_add k ht _ _
-      ((topologicalKrullDim_subscheme_le_of_le (le_residualFactors E j.castSucc)).trans hd)] at hs
-  lia
-
-/-- On the final factor the twisted degree is the last total intersection
-minus its residue degree. -/
-theorem intersectionNumber_residual_last_mul_exceptionalTail (L : LineBundleClass Y)
-    {i : Fin n}
-    (hd : topologicalKrullDim (E (Fin.last m)).subscheme ≤ 1) (hi : i ≤ σ (Fin.last m)) :
-    intersectionNumber k (D (Fin.last m)).subschemeι (L * T.exceptionalTail i) =
-      Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ (Fin.last m))) -
-        δ (Fin.last m) := by
-  rw [eq_sub_iff_add_eq, ← h.eulerCharBelow_residual_eq_intersectionNumber_add k ht _ _
-    ((topologicalKrullDim_subscheme_le_of_le (le_residualFactors E (Fin.last m))).trans hd),
-    residualFactors_last,
-    h.eulerCharBelow_total_mul_exceptionalTail k ht L _ hd hi]
-
-/-- When intersection minus residue degree is constant, the dual exceptional
-twist concentrates that degree on the final factor. This applies to every
-nested choice of representatives, independently of the incidence of their
-irreducible components. -/
-theorem intersectionNumber_residual_mul_exceptionalTail (L : LineBundleClass Y)
-    [(E 0).subscheme.IsProjectiveOver k] (hd : topologicalKrullDim (E 0).subscheme ≤ 1)
-    {i : Fin n} (hi : i ≤ σ 0) {c : ℤ}
-    (ha : ∀ l, Chow.classIntersectionNumber k Y L
-      (T.exceptionalClass (σ l)) - δ l = c) (l : Fin (m + 1)) :
+/-- The twisted degree is the difference of successive total pairings corrected
+by their residue degrees. The last component has the final corrected pairing. -/
+theorem intersectionNumber_residual_mul_exceptionalTail (L : LineBundleClass Y) (l : Fin (m + 1))
+    {i : Fin n} (hi : i ≤ σ l)
+    (hd : topologicalKrullDim (D l).subscheme ≤ 1) :
+    let p := fun j ↦ Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j)) -
+      δ j
     intersectionNumber k (D l).subschemeι (L * T.exceptionalTail i) =
-      if l = Fin.last m then c else 0 := by
-  have hE (j : Fin (m + 1)) : (E j).subscheme.IsProjectiveOver k :=
-    isProjectiveOver_subscheme_of_le k (h.mono (Fin.zero_le j))
-  induction l using Fin.lastCases with
-  | last =>
-    rw [h.intersectionNumber_residual_last_mul_exceptionalTail k ht L
-      ((topologicalKrullDim_subscheme_le_of_le (h.mono (Fin.zero_le _))).trans hd)
-      (hi.trans (σ.monotone (Fin.zero_le _))), ha, ite_eq_left rfl]
-  | cast j =>
-    rw [h.intersectionNumber_residual_castSucc_mul_exceptionalTail k ht L j
-      ((topologicalKrullDim_subscheme_le_of_le (h.mono (Fin.zero_le _))).trans hd)
-      (hi.trans (σ.monotone (Fin.zero_le _))), ha, ha, sub_self, ite_eq_right j.castSucc_ne_last]
+      Fin.lastCases (motive := fun _ ↦ ℤ) (p (Fin.last m))
+        (fun j ↦ p j.castSucc - p j.succ) l :=
+  ht.intersectionNumber_mul_exceptionalTail_chain k σ (residualFactors E)
+    (isEffectiveCartier_residualFactors h.cartier h.mono) h.class_residual_castSucc
+    h.class_residual_last L l hi hd
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsExceptionalFlag

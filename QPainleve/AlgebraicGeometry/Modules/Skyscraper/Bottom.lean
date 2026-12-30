@@ -7,9 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Source
 public import QPainleve.Algebra.Homology.DerivedCategory.Homology.Bottom
-public import QPainleve.Algebra.Category.ModuleCat.ResidueField
 import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Stalk.FiniteLength
+import QPainleve.AlgebraicGeometry.Modules.StalkSupport.ClosedPoints
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 
 /-! # Closed points detect the lowest cohomology on zero-dimensional support -/
@@ -60,21 +59,24 @@ theorem isZero_homology_iff_subsingleton_hom_from_skyscraperResidueField
   · intro h x _
     exact (subsingleton_hom_singleFunctor_iff_of_isGE _ _ a).mpr ⟨h.eq_of_tgt⟩
   · intro h
-    apply (isZero_iff_forall_subsingleton_stalk M).mpr
-    intro x
-    by_contra! hne
-    have hxs : x ∈ M.stalkSupport := mem_stalkSupport.mpr hne
-    have hx : IsClosed ({x} : Set X) := hs hxs
-    have hlen : IsFiniteLength (X.presheaf.stalk x) (M.presheaf.stalk x) := by
-      apply M.isFiniteLength_stalk_of_forall_specializes
-      intro y hy he
-      have hy' : IsClosed ({y} : Set X) := hs (mem_stalkSupport.mpr hy)
-      exact (Set.mem_singleton_iff.mp (hy'.closure_eq ▸ specializes_iff_mem_closure.mp he)).symm
-    have : IsArtinian (X.presheaf.stalk x) ((linearStalkFunctor x).obj M) :=
-      (isFiniteLength_iff_isNoetherian_isArtinian.mp hlen).2
-    have hz := (ModuleCat.isZero_iff_subsingleton_hom_residueField
-      ((linearStalkFunctor x).obj M)).mpr
-      ((subsingleton_hom_from_skyscraperResidueField_iff_of_isGE hx a).mp (h x hxs))
-    exact not_nontrivial_iff_subsingleton.mpr (ModuleCat.isZero_iff_subsingleton.mp hz) hne
+    let M := (homologyFunctor X.Modules a).obj K
+    have := subsingleton_hom_of_stalkSupport_subset_closedPoints (M := M) hs
+      fun x hx ↦ (subsingleton_hom_from_skyscraperResidueField_iff_of_isGE
+        (hs hx) a).mp (h x hx)
+    exact (IsZero.iff_id_eq_zero M).mpr (Subsingleton.elim _ _)
+
+/-- Maps from the skyscraper at a closed point to all shifts below `a`
+vanish exactly when the stalk of the lowest possible cohomology sheaf
+has zero socle at that point. -/
+theorem forall_subsingleton_hom_from_skyscraperResidueField_shift_iff_of_isGE
+    {x : X} (hx : IsClosed ({x} : Set X)) (a : ℤ) [K.IsGE (a - 1)]
+    [((homologyFunctor _ (a - 1)).obj K).IsQuasicoherent] :
+    (∀ n < a, Subsingleton ((singleFunctor _ 0).obj (skyscraperResidueField x) ⟶ K⟦n⟧)) ↔
+      Subsingleton (ModuleCat.of (X.presheaf.stalk x)
+        (IsLocalRing.ResidueField (X.presheaf.stalk x)) ⟶
+          (linearStalkFunctor x).obj ((homologyFunctor _ (a - 1)).obj K)) := by
+  rw [forall_subsingleton_hom_singleFunctor_shift_iff_of_isGE,
+    ← subsingleton_hom_singleFunctor_iff_of_isGE,
+    subsingleton_hom_from_skyscraperResidueField_iff_of_isGE hx]
 
 end AlgebraicGeometry.Scheme.Modules

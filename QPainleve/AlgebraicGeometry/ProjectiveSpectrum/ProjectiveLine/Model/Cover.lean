@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Model.Local
+import QPainleve.Topology.Sets.Opens
 
 /-!
 # A finite affine cover with Noetherian models
@@ -42,17 +43,12 @@ theorem exists_finite_isAffineOpen_cover_pullback_twist_iso
             let : Algebra B C := (Spec.preimage (q ≫ p)).hom.toAlgebra
             let : Algebra R C := (Spec.preimage (q ≫ hU.fromSpec)).hom.toAlgebra
             Nonempty ((PB(B,C)).obj (V.obj ⊗ 𝒪(B,n)) ≅ (PB(R,C)).obj (E.obj ⊗ 𝒪(R,n))) := by
-  classical
-  choose U hs h using exists_isAffineOpen_pullback_iso_adjoin R E
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun s ↦ (U s).carrier)
-    (fun s ↦ (U s).isOpen) (fun s _ ↦ Set.mem_iUnion.mpr ⟨s, hs s⟩)
-  refine ⟨t.image U, fun s ↦ ?_, ?_⟩
-  · obtain ⟨x, hx, hxs⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ s))
-    exact ⟨U x, Finset.mem_image_of_mem _ hx, hxs⟩
+  obtain ⟨𝒰, hu, h⟩ := CompactSpace.exists_finset_opens_cover
+    (exists_isAffineOpen_pullback_iso_adjoin R E)
+  refine ⟨𝒰, hu, ?_⟩
   intro W hW
-  obtain ⟨s, _, rfl⟩ := Finset.mem_image.mp hW
-  obtain ⟨hU, a, V, r, hV, ⟨e⟩⟩ := h s
-  let A := Γ(Spec (.of R), U s)
+  obtain ⟨hU, a, V, r, hV, ⟨e⟩⟩ := h W hW
+  let A := Γ(Spec (.of R), W)
   let hRA : Algebra R A := (Spec.preimage hU.fromSpec).hom.toAlgebra
   let B := Algebra.adjoin ℤ (a : Set A)
   let p := Spec.map (CommRingCat.ofHom (algebraMap B A))

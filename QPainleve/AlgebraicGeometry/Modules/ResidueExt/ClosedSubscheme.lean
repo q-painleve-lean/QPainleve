@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.ResidueExt.Basic
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Stalk
-import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.Support
+import QPainleve.AlgebraicGeometry.IdealSheaf.Support
 
 /-! # Local Ext on closed subschemes -/
 

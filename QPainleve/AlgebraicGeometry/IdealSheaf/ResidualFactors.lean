@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 import QPainleve.Algebra.BigOperators.Fin
+import TauCeti.Order.Fin.Induction
 public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 
 /-! # Successive differences of nested effective Cartier divisors
@@ -63,12 +64,10 @@ include hm hp in
 /-- Every divisor is the scheme-theoretic sum of the remaining factors. -/
 theorem prod_Ici_residualFactors (i : Fin (m + 1)) :
     ∏ j ∈ Finset.Ici i, residualFactors E j = E i := by
-  induction i using Fin.reverseInduction with
-  | last => rw [← Fin.top_eq_last, Finset.Ici_top, Finset.prod_singleton, Fin.top_eq_last,
-      residualFactors_last]
-  | cast j ih =>
-    rw [Fin.prod_Ici_castSucc, ih, residualFactors_castSucc]
-    exact ((E _).eq_colon_mul _ (hp j) (hm j.castSucc_lt_succ.le)).symm
+  refine Fin.prod_Ici_eq_of_mul_eq ?_ (residualFactors_last E) i
+  intro j
+  rw [residualFactors_castSucc]
+  exact ((E _).eq_colon_mul _ (hp j) (hm j.castSucc_lt_succ.le)).symm
 
 include hm hp in
 /-- Taking residual factors commutes with any pullback retaining
@@ -99,5 +98,18 @@ theorem eq_residualFactors_iff (hs : ∀ j : Fin m, (E j.succ).IsEffectiveCartie
     have h := hd j.castSucc
     rw [Fin.prod_Ici_castSucc, hd] at h
     rw [residualFactors_castSucc, ← h, (hs j).mul_colon_cancel_right]
+
+variable {i j : Fin (m + 1)} (hij : i ≤ j)
+    (hu : ∀ l : Fin m, i ≤ l.castSucc → l.castSucc < j →
+      E l.castSucc = residualFactors E l.castSucc ⊓ E l.succ)
+
+include hu hij in
+/-- Gluing on the discarded interval gives the endpoint inclusion. -/
+theorem le_of_eq_residualFactors_inf_succ : E i ≤ E j := by
+  induction i, j, hij using Fin.le_induction_castSucc with
+  | refl => exact le_rfl
+  | succ i l hle ih =>
+    exact (ih (fun a ha hb ↦ hu a ha (hb.trans l.castSucc_lt_succ))).trans
+      ((hu l hle l.castSucc_lt_succ).le.trans inf_le_right)
 
 end AlgebraicGeometry.Scheme.IdealSheafData

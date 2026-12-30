@@ -57,19 +57,20 @@ theorem isTorsion_stalk_of_stalkSupport_ne_univ (h : M.stalkSupport ≠ Set.univ
   exact fun hη ↦ h (Set.eq_univ_of_forall fun y ↦
     M.stableUnderSpecialization_stalkSupport (genericPoint_specializes y) hη)
 
-/-- A quasi-coherent module torsion-free at all closed points on a
-quasi-compact integral scheme is either zero or supported everywhere. -/
-theorem isZero_iff_stalkSupport_ne_univ_of_isTorsionFree [CompactSpace X]
+/-- A quasi-coherent module on an integral scheme, supported in a compact closed set
+and torsion-free at the closed points, is either zero or supported everywhere. -/
+theorem isZero_iff_stalkSupport_ne_univ_of_isTorsionFree {s : Set X}
+    (hsc : IsCompact s) (hs : IsClosed s) (hm : M.stalkSupport ⊆ s)
     (ht : ∀ x : X, IsClosed ({x} : Set X) →
       Module.IsTorsionFree (X.presheaf.stalk x) (M.presheaf.stalk x)) :
     CategoryTheory.Limits.IsZero M ↔ M.stalkSupport ≠ Set.univ := by
-  rw [isZero_iff_forall_subsingleton_stalk_of_isClosed]
   constructor
-  · intro h he
-    obtain ⟨x, _, hx⟩ := isClosed_univ.exists_closed_singleton (Set.univ_nonempty (α := X))
-    exact not_nontrivial_iff_subsingleton.mpr (h x hx)
-      (mem_stalkSupport.mp (he.symm ▸ Set.mem_univ x))
-  · intro h x hx
+  · intro h
+    rw [(stalkSupport_eq_empty_iff M).mpr h]
+    exact Set.empty_ne_univ
+  · intro h
+    apply (M.isZero_iff_forall_subsingleton_stalk_of_isCompact hsc hs hm).mpr
+    intro x hx
     have := ht x hx
     exact (M.isTorsion_stalk_of_stalkSupport_ne_univ h x).subsingleton
 

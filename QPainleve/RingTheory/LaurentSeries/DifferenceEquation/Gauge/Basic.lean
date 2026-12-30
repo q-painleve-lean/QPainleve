@@ -36,6 +36,25 @@ def gaugeDifference : Module.End R (Matrix m n R⸨X⸩) :=
 @[simp] theorem gaugeDifference_apply (G : Matrix m n R⸨X⸩) :
     gaugeDifference q A B G = A * G.map (rescale q) - G * B := by rfl
 
+section
+
+variable {S : Type*} [CommRing S] (f : R →+* S)
+
+local notation "φ" => (HahnSeries.mapRingHom f : R⸨X⸩ →+* S⸨X⸩)
+local notation "ψ" => Units.map f.toMonoidHom
+
+/-- Extension of coefficients commutes with the rectangular gauge operator. -/
+@[simp↓] theorem mapRingHom_gaugeDifference {m n : Type*} [Fintype m] [Fintype n] (q : Rˣ)
+    (A : Matrix m m R⸨X⸩) (B : Matrix n n R⸨X⸩) (G : Matrix m n R⸨X⸩) :
+    (gaugeDifference q A B G).map φ =
+      gaugeDifference (ψ q) (A.map φ) (B.map φ) (G.map φ) := by
+  have he : (G.map (rescale q)).map φ = (G.map φ).map (rescale (ψ q)) :=
+    Matrix.ext fun _ _ ↦ mapRingHom_rescale f q _
+  rw [gaugeDifference_apply, gaugeDifference_apply, Matrix.map_sub _ (map_sub _),
+    Matrix.map_mul, Matrix.map_mul, he]
+
+end
+
 variable {A B} {N M : ℤ}
 
 /-- Computing the gauge equation to precision N requires only N + M

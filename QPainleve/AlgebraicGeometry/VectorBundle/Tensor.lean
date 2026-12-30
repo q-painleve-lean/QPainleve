@@ -32,6 +32,12 @@ theorem isVectorBundleOfRank_tensor {r s : ℕ} (hL : isVectorBundleOfRank Y r L
 
 variable (K : InvertibleSheaf Y)
 
+/-- Tensoring with a line bundle preserves finite local freeness, even when
+the rank of the module varies across the base. -/
+theorem isFiniteLocallyFree_tensor_line (hM : isFiniteLocallyFree Y M) :
+    isFiniteLocallyFree Y (M ⊗ K.obj) :=
+  (isFiniteLocallyFree Y).prop_tensor hM (Y.isInvertible_le_isFiniteLocallyFree _ K.property)
+
 /-- Twisting preserves and reflects every prescribed vector bundle rank. -/
 theorem isVectorBundleOfRank_tensor_line_iff {r : ℕ} :
     isVectorBundleOfRank Y r (M ⊗ K.obj) ↔ isVectorBundleOfRank Y r M := by
