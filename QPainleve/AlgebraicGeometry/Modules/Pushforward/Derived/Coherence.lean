@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Composition
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Coherence
-import all TauCeti.AlgebraicGeometry.Modules.Derived.Pullback
 
 /-! # Unit laws and associativity of total direct images -/
 
@@ -49,8 +48,7 @@ theorem totalDirectImage_id_comp :
     ← conjugateEquiv_comp _ ((A f).comp Adjunction.id)] at h
   ext : 1
   simpa only [Eq.conjugateEquiv_derivedPullbackCongr_hom, conjugateEquiv_whiskerLeft,
-    conjugateEquiv_rightUnitor_hom, derivedPullbackIdIso,
-    Adjunction.conjugateEquiv_leftAdjointIdIso_hom,
+    conjugateEquiv_rightUnitor_hom, Scheme.conjugateEquiv_derivedPullbackIdIso_hom,
     conjugateEquiv_derivedPullbackCompIso_inv, Iso.trans_hom, Iso.symm_hom,
     isoWhiskerRight_hom] using h
 
@@ -68,8 +66,7 @@ theorem totalDirectImage_comp_id :
     ← conjugateEquiv_comp _ (Adjunction.id.comp (A f))] at h
   ext : 1
   simpa only [Eq.conjugateEquiv_derivedPullbackCongr_hom, conjugateEquiv_whiskerRight,
-    conjugateEquiv_leftUnitor_hom, derivedPullbackIdIso,
-    Adjunction.conjugateEquiv_leftAdjointIdIso_hom,
+    conjugateEquiv_leftUnitor_hom, Scheme.conjugateEquiv_derivedPullbackIdIso_hom,
     conjugateEquiv_derivedPullbackCompIso_inv, Iso.trans_hom, Iso.symm_hom,
     isoWhiskerLeft_hom] using h
 

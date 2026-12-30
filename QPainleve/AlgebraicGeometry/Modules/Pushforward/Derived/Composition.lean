@@ -96,4 +96,16 @@ theorem _root_.CochainComplex.totalDirectImageIdIso_hom_app_fac
       Q.map ((J X).hom.app K) := by
   simp [totalDirectImageIdIso]
 
+/-- The canonical identity comparisons for pullback and direct image are mates. -/
+@[simp]
+theorem _root_.AlgebraicGeometry.Scheme.conjugateEquiv_derivedPullbackIdIso_hom
+    (X : Scheme.{u}) [HasDerivedCategory.{v} X.Modules] :
+    conjugateEquiv Adjunction.id (A (𝟙 X)) (derivedPullbackIdIso X).hom =
+      (totalDirectImageIdIso X).inv := by
+  have h : (derivedPullbackIdIso X).hom =
+      ((A (𝟙 X)).leftAdjointIdIso (totalDirectImageIdIso X)).hom := by
+    ext K
+    rw [derivedPullbackIdIso_hom_app, Adjunction.leftAdjointIdIso_hom_app]
+  rw [h, Adjunction.conjugateEquiv_leftAdjointIdIso_hom]
+
 end AlgebraicGeometry.Scheme.Hom
