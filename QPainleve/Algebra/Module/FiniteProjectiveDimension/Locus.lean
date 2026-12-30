@@ -1,0 +1,134 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.Algebra.Module.PseudoCoherent.FaithfullyFlat
+public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
+import Mathlib.RingTheory.Flat.Equalizer
+import Mathlib.RingTheory.Flat.Localization
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+
+/-! # Loci of bounds on finite projective resolutions -/
+
+public section
+
+universe u v
+
+open TensorProduct LinearMap
+
+namespace TauCeti.Module
+
+variable {R : Type u} [CommRing R] (M : Type v) [AddCommGroup M] [Module R M]
+
+/-- The primes where the localized module admits a resolution of length at most `n` by
+finite projective modules. -/
+def fpdLocus (R : Type u) [CommRing R] (M : Type v) [AddCommGroup M] [Module R M] (n : ℕ) :
+    Set (PrimeSpectrum R) :=
+  {p | IsFPD (Localization.AtPrime p.asIdeal) ((Localization.AtPrime p.asIdeal) ⊗[R] M) n}
+
+/-- Membership is the finite projective resolution condition after tensoring with the
+local ring at the prime. -/
+theorem mem_fpdLocus_iff (p : PrimeSpectrum R) (n : ℕ) :
+    p ∈ fpdLocus R M n ↔
+      IsFPD (Localization.AtPrime p.asIdeal) ((Localization.AtPrime p.asIdeal) ⊗[R] M) n :=
+  Iff.rfl
+
+/-- For a finite module the zero bound cuts out the free locus. -/
+theorem fpdLocus_zero [Module.Finite R M] :
+    fpdLocus R M 0 = Module.freeLocus R M := by
+  ext p
+  rw [Module.mem_freeLocus_iff_tensor p (Localization.AtPrime p.asIdeal)]
+  constructor
+  · intro h
+    obtain ⟨_, _⟩ := IsFPD.zero_iff.mp h
+    exact Module.free_of_flat_of_isLocalRing
+  · intro h
+    exact IsFPD.of_projective
+
+/-- A finite projective presentation lowers a positive bound by one on the kernel. -/
+theorem fpdLocus_succ_of_surjective {P : Type*} [AddCommGroup P] [Module R P]
+    [Module.Finite R P] [Module.Projective R P] {f : P →ₗ[R] M}
+    (hf : Function.Surjective f) (n : ℕ) :
+    fpdLocus R M (n + 1) = fpdLocus R (ker f) n := by
+  ext p
+  let S := Localization.AtPrime p.asIdeal
+  have : Module.Flat R S := IsLocalization.flat S p.asIdeal.primeCompl
+  have hs : Function.Surjective (AlgebraTensorModule.lTensor S S f) :=
+    LinearMap.lTensor_surjective S hf
+  change IsFPD S (S ⊗[R] M) (n + 1) ↔ IsFPD S (S ⊗[R] ker f) n
+  rw [IsFPD.succ_iff_ker hs]
+  exact ⟨IsFPD.of_equiv (tensorKerEquiv S S f).symm, IsFPD.of_equiv (tensorKerEquiv S S f)⟩
+
+/-- Linearly equivalent modules have the same finite projective dimension loci. -/
+theorem fpdLocus_congr {N : Type*} [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N)
+    (n : ℕ) : fpdLocus R M n = fpdLocus R N n := by
+  ext p
+  let e' := LinearEquiv.baseChange R (Localization.AtPrime p.asIdeal) _ _ e
+  exact ⟨IsFPD.of_equiv e', IsFPD.of_equiv e'.symm⟩
+
+/-- These loci commute with arbitrary flat base change. The induced map of local
+rings at each prime of `S` is faithfully flat. -/
+theorem comap_fpdLocus (S : Type*) [CommRing S] [Algebra R S] [Module.Flat R S] (n : ℕ) :
+    PrimeSpectrum.comap (algebraMap R S) ⁻¹' fpdLocus R M n = fpdLocus S (S ⊗[R] M) n := by
+  ext q
+  let p := (PrimeSpectrum.comap (algebraMap R S) q).asIdeal
+  have : q.asIdeal.LiesOver p := ⟨rfl⟩
+  let := Localization.AtPrime.algebraOfLiesOver p q.asIdeal
+  let A := Localization.AtPrime p
+  let B := Localization.AtPrime q.asIdeal
+  let e := AlgebraTensorModule.cancelBaseChange R A B B M ≪≫ₗ
+    (AlgebraTensorModule.cancelBaseChange R S B B M).symm
+  change IsFPD A (A ⊗[R] M) n ↔ IsFPD B (B ⊗[S] (S ⊗[R] M)) n
+  rw [← isFPD_baseChange_iff (R := A) (M := A ⊗[R] M) B]
+  exact ⟨IsFPD.of_equiv e, IsFPD.of_equiv e.symm⟩
+
+variable [IsCoherentRing R] [Module.FinitePresentation R M]
+
+private theorem isOpen_and_eq_univ_iff_aux (M : Type u) [AddCommGroup M] [Module R M]
+    [Module.FinitePresentation R M] (n : ℕ) :
+    IsOpen (fpdLocus R M n) ∧ (fpdLocus R M n = Set.univ ↔ IsFPD R M n) := by
+  induction n generalizing M with
+  | zero =>
+    rw [fpdLocus_zero, Module.freeLocus_eq_univ_iff, IsFPD.zero_iff, and_iff_right
+      (inferInstance : Module.Finite R M)]
+    exact ⟨Module.isOpen_freeLocus, Iff.rfl⟩
+  | succ n ih =>
+    obtain ⟨k, f, hf⟩ := Module.Finite.exists_fin' R M
+    have := IsCoherentRing.isCoherent_of_finitePresentation (R := R) (M := M)
+    have := IsCoherentRing.isCoherent_of_finitePresentation (R := R) (M := Fin k → R)
+    rw [fpdLocus_succ_of_surjective M hf, IsFPD.succ_iff_ker hf]
+    exact ih (ker f)
+
+private theorem isOpen_and_eq_univ_iff (n : ℕ) :
+    IsOpen (fpdLocus R M n) ∧ (fpdLocus R M n = Set.univ ↔ IsFPD R M n) := by
+  have : Small.{u} M := Module.Finite.small.{u} R M
+  let e := Shrink.linearEquiv.{u} R M
+  have : Module.FinitePresentation R (Shrink.{u} M) := .of_equiv e.symm
+  rw [← fpdLocus_congr _ e, ← show IsFPD R (Shrink.{u} M) n ↔ IsFPD R M n from
+    ⟨IsFPD.of_equiv e, IsFPD.of_equiv e.symm⟩]
+  exact isOpen_and_eq_univ_iff_aux _ _
+
+/-- The locus of a given bound is open for a finitely presented module over a coherent
+ring. Repeated passage to kernels reduces this to openness of the free locus. -/
+theorem isOpen_fpdLocus (n : ℕ) : IsOpen (fpdLocus R M n) :=
+  (isOpen_and_eq_univ_iff M n).1
+
+/-- For a finitely presented module over a coherent ring, a uniform local bound on the
+length of a finite projective resolution holds globally. -/
+theorem fpdLocus_eq_univ_iff (n : ℕ) : fpdLocus R M n = Set.univ ↔ IsFPD R M n :=
+  (isOpen_and_eq_univ_iff M n).2
+
+omit [IsCoherentRing R] in
+/-- A bound holds after inverting `f` precisely when it holds throughout `D(f)`. -/
+theorem isFPD_away_iff (S : Type*) [CommRing S] [Algebra R S]
+    [IsCoherentRing S] (f : R) [IsLocalization.Away f S] (n : ℕ) :
+    IsFPD S (S ⊗[R] M) n ↔
+      (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum R)) ⊆ fpdLocus R M n := by
+  have : Module.Flat R S := IsLocalization.flat S (Submonoid.powers f)
+  rw [← fpdLocus_eq_univ_iff, ← comap_fpdLocus, Set.preimage_eq_univ_iff,
+    PrimeSpectrum.localization_away_comap_range S f]
+
+end TauCeti.Module
