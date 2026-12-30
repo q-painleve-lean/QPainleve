@@ -54,15 +54,4 @@ theorem triangEnvelope_of_hom_eq_zero_of_rightOrthogonal_obj
   rw [F.map_zero]
   exact h (F.map g) (rightOrthogonal_triangEnvelope_obj_of_full F B hZ)
 
-/-- Double orthogonality in a larger category suffices to prove thick generation
-in a full subcategory. Compactness is needed only in the smaller category. -/
-theorem triangEnvelope_of_leftOrthogonal_rightOrthogonal_obj
-    [IsTriangulated C] [HasCoproducts.{v} C]
-    (F : C ⥤ D) [F.Full] [F.Faithful] [F.CommShift ℤ]
-    {ι : Type*} [Nonempty ι] [_root_.Small.{v} ι] (B : ι → C)
-    (hB : ∀ i, IsCompactForCoproducts (B i)) {X : C} (hX : IsCompactForCoproducts X)
-    (h : (ofObj (F.obj ∘ B)).triangEnvelope.rightOrthogonal.leftOrthogonal (F.obj X)) :
-    (ofObj B).triangEnvelope X :=
-  triangEnvelope_of_hom_eq_zero_of_rightOrthogonal_obj F B hB hX (fun _ g ↦ h g)
-
 end CategoryTheory.ObjectProperty
