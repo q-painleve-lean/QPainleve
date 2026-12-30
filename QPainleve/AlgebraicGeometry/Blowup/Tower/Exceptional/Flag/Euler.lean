@@ -47,6 +47,24 @@ local notation "δ " l:arg => (IsRegularPointTower.centreResidueDegree k ht (σ 
 
 include h ht
 
+/-- The degree on a residual divisor is the forward difference of the exceptional
+coefficients weighted by residue degrees, with zero beyond the last stage. -/
+theorem intersectionNumber_residual_picardHom (i : Fin (m + 1))
+    (hd : topologicalKrullDim (D i).subscheme < 2)
+    (a : Additive (LineBundleClass X) × (Fin n → ℤ)) :
+    intersectionNumber k (D i).subschemeι (T.picardHom a).toMul =
+      Fin.lastCases (motive := fun _ ↦ ℤ) 0 (fun j ↦ δ j.succ * a.2 (σ j.succ)) i -
+        δ i * a.2 (σ i) := by
+  have hD := isEffectiveCartier_residualFactors h.cartier h.mono
+  induction i using Fin.lastCases with
+  | last =>
+    rw [ht.intersectionNumber_of_exceptionalClass k (hD _) hd h.class_residual_last,
+      Fin.lastCases_last, zero_sub, neg_mul]
+  | cast j =>
+    rw [ht.intersectionNumber_of_exceptionalClass_div k (hD _) hd
+      (σ.strictMono j.castSucc_lt_succ).ne (h.class_residual_castSucc j),
+      Fin.lastCases_castSucc]
+
 /-- The arithmetic Euler characteristic of each residual divisor. -/
 theorem eulerCharBelow_residual_one (l : Fin (m + 1))
     (hd : topologicalKrullDim (D l).subscheme ≤ 1) :

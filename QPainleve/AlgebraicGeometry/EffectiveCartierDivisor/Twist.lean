@@ -115,7 +115,7 @@ private def IsEffectiveCartier.tensorRightFullyFaithful (hI : I.IsEffectiveCarti
 
 /-- Cancelling the positive twist commutes with every module morphism. -/
 @[reassoc]
-theorem IsEffectiveCartier.positiveTwistIdealIso_naturality (hI : I.IsEffectiveCartier)
+theorem IsEffectiveCartier.positiveTwistIdealIso_hom_naturality (hI : I.IsEffectiveCartier)
     {M N : X.Modules} (f : M ⟶ N) :
     f ▷ hI.toInvertibleSheaf.dual.obj ▷ I.sheaf ≫ (hI.positiveTwistIdealIso N).hom =
       (hI.positiveTwistIdealIso M).hom ≫ f := by

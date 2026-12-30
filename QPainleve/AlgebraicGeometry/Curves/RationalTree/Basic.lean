@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.PointEvaluation
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
-import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.TwistingSheaf.Basic
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.GlobalGeneration
 import TauCeti.LinearAlgebra.Dimension.Submodule
 import TauCeti.LinearAlgebra.Prod
@@ -91,8 +90,8 @@ theorem subsingleton_cohomology_one (h : HasNonnegativeTreeDegree k L I d) :
     Subsingleton (Cohomology (L.obj ⊗ I.pushforwardSubscheme) 1) := by
   induction h with
   | @line I d f _ hd =>
-    exact subsingleton_cohomology_one_tensor_pushforwardSubscheme_of_projectiveLine L f
-      (by rw [hd]; omega)
+    rw [intersectionNumber_comp_of_isIso f.hom HomIsOver.comp_over] at hd
+    exact (hasCohomologyInDegreeZero_of_projectiveLine_of_le L f (by rw [hd]; omega)).vanishing 0
   | @union I J _ _ _ hI _ hi hj =>
     have : PreservesLimits (tensorLeft L.obj) :=
       SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
@@ -107,9 +106,9 @@ theorem finrank_cohomology_zero (h : HasNonnegativeTreeDegree k L I d) :
     Module.finrank k H⁰(I) = d + 1 := by
   induction h with
   | @line I d f _ hd =>
-    rw [(I.cohomologyTensorPushforwardSubschemeEquivTwistingSheaf f L 0).finrank_eq, hd,
-      projectiveLine.finrank_cohomology_zero_twistingSheaf]
-    omega
+    rw [intersectionNumber_comp_of_isIso f.hom HomIsOver.comp_over] at hd
+    have H := hasCohomologyInDegreeZero_of_projectiveLine_of_le L f (by rw [hd]; omega)
+    simpa [hd] using H.finrank
   | @union I J d e _ hI _ hi hj =>
     have := Module.finite_of_finrank_eq_succ hi
     have := Module.finite_of_finrank_eq_succ hj

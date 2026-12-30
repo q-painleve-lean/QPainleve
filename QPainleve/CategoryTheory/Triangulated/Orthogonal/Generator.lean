@@ -10,8 +10,8 @@ public import Mathlib.CategoryTheory.Triangulated.Generators
 public import Mathlib.CategoryTheory.Triangulated.Orthogonal
 import Mathlib.CategoryTheory.ObjectProperty.OrthogonalLimits
 import TauCeti.CategoryTheory.ObjectProperty.Retract
-import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
 import TauCeti.CategoryTheory.Triangulated.Orthogonal.Basic
+import TauCeti.CategoryTheory.Triangulated.Orthogonal.Generators
 
 /-! # Testing the left orthogonal and coevaluation on the shifts of a generator -/
 
@@ -39,6 +39,20 @@ theorem homOrthogonal_shifts {E : C}
   exact (e.homToEquiv (Z := E)).symm.injective (Subsingleton.elim _ _)
 
 variable [HasZeroObject C] [Pretriangulated C]
+
+/-- Vanishing of all shifted maps from objects in `P` propagates to its thick closure. -/
+theorem ObjectProperty.subsingleton_hom_shift_of_mem_triangEnvelope
+    {P : ObjectProperty C} {A B : C} (ha : P.triangEnvelope A)
+    (hv : ∀ X, P X → ∀ n : ℤ, Subsingleton (X ⟶ B⟦n⟧)) (n : ℤ) :
+    Subsingleton (A ⟶ B⟦n⟧) := by
+  have ho : P.triangEnvelope.rightOrthogonal B := by
+    rw [rightOrthogonal_triangEnvelope, rightOrthogonal_shiftClosure_iff]
+    intro X hx j f
+    exact (hv X hx j).elim f 0
+  have hs : (P.triangEnvelope.shiftClosure ℤ).rightOrthogonal B := by
+    rwa [shiftClosure_eq_self]
+  have hz := (rightOrthogonal_shiftClosure_iff _ _).mp hs A ha n
+  exact ⟨fun f g ↦ (hz f).trans (hz g).symm⟩
 
 /-- Passing from shifts to their thick closure leaves the left orthogonal unchanged. -/
 theorem ObjectProperty.leftOrthogonal_triangEnvelope (P : ObjectProperty C) :

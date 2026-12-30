@@ -1,0 +1,58 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Cohomology.DegreeZero.ShortExact
+public import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Invertible
+public import TauCeti.AlgebraicGeometry.LineBundle.TensorProduct
+public import TauCeti.AlgebraicGeometry.IdealSheaf.MulSequence
+
+/-! # Cohomology on a sum of divisors when one term has vanishing cohomology -/
+
+public section
+
+open CategoryTheory CategoryTheory.Limits MonoidalCategory
+open AlgebraicGeometry TauCeti.AlgebraicGeometry
+open TauCeti.AlgebraicGeometry.Scheme.Modules Scheme.Modules Scheme.IdealSheafData
+
+universe u
+
+namespace AlgebraicGeometry.Scheme.Modules
+
+namespace HasCohomologyInDegreeZero
+
+variable {k : Type u} [CommRing k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
+    {I J : X.IdealSheafData} {F : X.Modules} [PreservesFiniteLimits (tensorLeft F)] {d : ℕ}
+
+/-- Compute the kernel term in the divisor sum sequence by twisting the line
+bundle by the Cartier ideal before restricting to the other divisor. -/
+theorem of_tensorProduct_ideal (hJ : J.IsEffectiveCartier)
+    {L : InvertibleSheaf X} {M : X.Modules}
+    (hi : HasCohomologyInDegreeZero k
+      ((L.tensorProduct hJ.toInvertibleSheaf).obj ⊗ M) d) :
+    HasCohomologyInDegreeZero k (L.obj ⊗ (J.sheaf ⊗ M)) d := by
+  rw [← hJ.toInvertibleSheaf_obj]
+  exact hi.of_iso ((α_ _ _ _).symm ≪≫ ((L.tensorProductObjIso _).symm ▷ᵢ M))
+
+/-- The quotient computes the sections if the kernel has no cohomology. -/
+theorem mul_of_subsingleton_cohomology_kernel
+    (hi : ∀ n : ℕ, Subsingleton (Cohomology (F ⊗ (J.sheaf ⊗ I.pushforwardSubscheme)) n))
+    (hj : HasCohomologyInDegreeZero k (F ⊗ J.pushforwardSubscheme) d) :
+    HasCohomologyInDegreeZero k (F ⊗ (I * J).pushforwardSubscheme) d :=
+  of_shortExact_of_subsingleton_left ((shortExact_mulSequence I J).map_of_exact (tensorLeft F))
+    hi hj
+
+/-- The kernel computes the sections if the quotient has no cohomology. -/
+theorem mul_of_subsingleton_cohomology_quotient
+    (hi : HasCohomologyInDegreeZero k (F ⊗ (J.sheaf ⊗ I.pushforwardSubscheme)) d)
+    (hj : ∀ n : ℕ, Subsingleton (Cohomology (F ⊗ J.pushforwardSubscheme) n)) :
+    HasCohomologyInDegreeZero k (F ⊗ (I * J).pushforwardSubscheme) d :=
+  of_shortExact_of_subsingleton_right ((shortExact_mulSequence I J).map_of_exact (tensorLeft F))
+    hi hj
+
+end HasCohomologyInDegreeZero
+
+end AlgebraicGeometry.Scheme.Modules

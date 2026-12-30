@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
+public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Isomorphism
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 
 /-! # Testing morphisms of exact functors and joint conservativity -/
@@ -29,8 +29,7 @@ theorem JointlyReflectIsomorphisms.mapDerivedCategory
     JointlyReflectIsomorphisms (fun i ↦ (F i).mapDerivedCategory) where
   isIso f hf := by
     refine (DerivedCategory.isIso_iff _ _).mpr fun n ↦ (hF.isIso_iff _).mpr fun i ↦ ?_
-    exact (NatIso.isIso_map_iff ((F i).mapDerivedCategoryCompHomologyFunctorIso n) f).mp
-      ((DerivedCategory.isIso_iff _ _).mp (hf i) n)
+    exact ((F i).isIso_mapDerivedCategory_map_iff f).mp (hf i) n
 
 open CategoryTheory.NatTrans DerivedCategory
 

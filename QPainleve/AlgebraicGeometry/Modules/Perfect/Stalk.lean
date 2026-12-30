@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Restriction.DerivedStalk
+public import QPainleve.AlgebraicGeometry.Modules.Restriction.Derived.Stalk
 public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.BaseChange
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.LocalBasis
