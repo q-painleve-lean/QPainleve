@@ -52,7 +52,7 @@ theorem mem_derivedGraphLineLocus_iff_subsingleton_and_mem_derivedPullback (t : 
   have hc := (isClosed_cohomologySupport hK).closure_eq
   rw [f.mem_derivedGraphLineLocus_iff_subsingleton_preimage_and_mem_singleVectorBundleLocus
       n H (DQCoh.of_isPerfect hK) (by rwa [hc]),
-    hc, cohomologySupport_derivedPullback p hK,
+    hc, p.cohomologySupport_derivedPullback hK,
     mem_singleVectorBundleLocus_derivedPullback_iff n 1 g t hFt]
 
 include hF
@@ -93,7 +93,7 @@ theorem preimage_derivedGraphLineLocus_le_of_iso
     singleVectorBundleLocus_eq_of_iso _ n 1 e]
   have h : closure (cohomologySupport (p.derivedPullback.obj K)) ⊆
       p ⁻¹' closure (cohomologySupport K) :=
-    closure_minimal ((cohomologySupport_derivedPullback_subset p K).trans
+    closure_minimal ((p.cohomologySupport_derivedPullback_subset K).trans
       (Set.preimage_mono subset_closure)) (isClosed_closure.preimage p.continuous)
   exact fun _ ht ↦ ⟨q.affineNeighborhoodLocus_antitone h
     (H.preimage_affineNeighborhoodLocus_le _ ht.1),

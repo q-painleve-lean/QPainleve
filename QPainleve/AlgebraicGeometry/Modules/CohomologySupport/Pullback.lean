@@ -15,7 +15,9 @@ open CategoryTheory CategoryTheory.Limits DerivedCategory TauCeti TauCeti.Derive
 
 universe u v w
 
-namespace AlgebraicGeometry.Scheme.Modules
+open AlgebraicGeometry.Scheme.Modules
+
+namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
     {K : DerivedCategory X.Modules} (f : Y ⟶ X)
@@ -38,7 +40,7 @@ theorem mem_cohomologySupport_derivedPullback_iff_of_isPerfect_stalk (y : Y)
     (h : letI := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk (f y)))
          IsPerfect (X.presheaf.stalk (f y)) ((linearStalkFunctor (f y)).mapDerivedCategory.obj K)) :
     y ∈ cohomologySupport (f.derivedPullback.obj K) ↔ f y ∈ cohomologySupport K := by
-  refine ⟨fun hy ↦ cohomologySupport_derivedPullback_subset f K hy, ?_⟩
+  refine ⟨fun hy ↦ f.cohomologySupport_derivedPullback_subset K hy, ?_⟩
   contrapose
   intro hy
   rw [notMem_cohomologySupport_iff_residueHomologyRank_eq_zero_of_isPerfect_stalk h]
@@ -51,7 +53,7 @@ theorem mem_cohomologySupport_derivedPullback_iff_of_isPerfect_stalk (y : Y)
     cohomologySupport (f.derivedPullback.obj K) = f ⁻¹' cohomologySupport K := by
   ext y
   let := HasDerivedCategory.standard (ModuleCat.{u} (X.presheaf.stalk (f y)))
-  exact mem_cohomologySupport_derivedPullback_iff_of_isPerfect_stalk f y
+  exact f.mem_cohomologySupport_derivedPullback_iff_of_isPerfect_stalk y
     (isPerfect_linearStalkFunctor_obj (f y) hK)
 
-end AlgebraicGeometry.Scheme.Modules
+end AlgebraicGeometry.Scheme.Hom

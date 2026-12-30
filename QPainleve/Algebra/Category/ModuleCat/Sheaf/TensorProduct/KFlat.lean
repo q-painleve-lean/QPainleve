@@ -32,11 +32,7 @@ instance isKFlat_stalkFunctor_mapHomologicalComplex_obj
   let G := skyscraperFunctor R x
   let ε : G ⋙ L ≅ 𝟭 _ := asIso (stalkSkyscraperAdjunction R x).counit
   let e : (G.prod (𝟭 _) ⋙ L.prod L) ≅ (𝟭 _).prod L :=
-    NatIso.ofComponents (fun M ↦ (ε.app M.1).prod (Iso.refl _)) (by
-      intro M N f
-      apply Prod.ext
-      · exact ε.hom.naturality f.1
-      · exact (Category.comp_id _).trans (Category.id_comp _).symm)
+    NatIso.prod ε (Iso.refl L)
   exact L.isKFlat_mapHomologicalComplex_obj_of_projectionFormula_of_exact G
     (Functor.isoWhiskerLeft (G.prod (𝟭 _)) (stalkFunctorTensorIso R x) ≪≫
       Functor.isoWhiskerRight e (tensor _)) K

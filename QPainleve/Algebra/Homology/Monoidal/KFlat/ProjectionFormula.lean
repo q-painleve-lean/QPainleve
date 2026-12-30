@@ -37,9 +37,7 @@ theorem isKFlat_mapHomologicalComplex_obj_of_projectionFormula_of_exact
     CochainComplex.IsKFlat ((L.mapHomologicalComplex (.up ℤ)).obj K) := by
   rw [CochainComplex.isKFlat_iff]
   intro A hA
-  have hGA : ((G.mapHomologicalComplex (.up ℤ)).obj A).Acyclic := fun n ↦
-    (G.mapHomologicalComplex_obj_exactAt_iff A n).2 ((hA n).map G)
-  have h := CochainComplex.IsKFlat.acyclic_tensor (K := K) _ hGA
+  have h := CochainComplex.IsKFlat.acyclic_tensor (K := K) _ (hA.map G)
   intro n
   refine ExactAt.of_iso ?_ (L.projectionFormulaHomologicalComplexIso G e A K ≪≫
     tensorBraiding _ _)

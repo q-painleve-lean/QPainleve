@@ -83,26 +83,4 @@ theorem range_subset_singleVectorBundleLocus_iff
   rw [← singleVectorBundleLocus_eq_top_iff, singleVectorBundleLocus_derivedPullback n r f hK,
     Scheme.Hom.preimage_eq_top_iff_range_subset]
 
-variable {f}
-
-/-- Flat pullback preserves bundle presentations locally, for any complex. -/
-theorem preimage_singleVectorBundleLocus_le_mapDerivedCategory_pullback
-    (f : Y ⟶ X) [Flat f] :
-    f ⁻¹ᵁ singleVectorBundleLocus K n r ≤
-      singleVectorBundleLocus ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) n r := by
-  rw [← singleVectorBundleLocus_eq_of_iso _ n r (f.derivedPullbackIsoOfFlat.app K)]
-  exact preimage_singleVectorBundleLocus_le_derivedPullback n r f
-
-/-- Flat pullback commutes with the bundle locus when the complex is perfect
-near each point of the image. -/
-@[simp] theorem singleVectorBundleLocus_mapDerivedCategory_pullback
-    (f : Y ⟶ X) [Flat f]
-    (hK : ∀ y : Y, ∃ U : X.Opens, f y ∈ U ∧
-      letI := HasDerivedCategory.standard U.toScheme.Modules
-      isPerfect U.toScheme (U.ι.derivedRestrict.obj K)) :
-    singleVectorBundleLocus ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) n r =
-      f ⁻¹ᵁ singleVectorBundleLocus K n r := by
-  rw [← singleVectorBundleLocus_eq_of_iso _ n r (f.derivedPullbackIsoOfFlat.app K)]
-  exact singleVectorBundleLocus_derivedPullback n r f hK
-
 end AlgebraicGeometry.Scheme.Modules
