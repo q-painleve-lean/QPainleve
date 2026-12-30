@@ -21,7 +21,7 @@ variable {C : Type*} [Category* C] [HasShift C ℤ] [Preadditive C]
     {P E : C} {d : ℤ}
 
 variable {J : Type*} [Category* J] {X : J ⥤ C}
-    {k : Type*} [Field k] [Linear k C] {τ : (P ⟶ E⟦d⟧) →ₗ[k] k}
+    {k : Type*} [CommSemiring k] [Linear k C] {τ : (P ⟶ E⟦d⟧) →ₗ[k] k}
     (ho : ∀ n : ℤ, n ≠ 0 → Subsingleton (E ⟶ E⟦n⟧))
     (hEnd : Function.Bijective (algebraMap k (End E)))
     {T : J ⥤ Triangle C} (e : T ⋙ Triangle.π₂ ≅ X)
@@ -29,6 +29,7 @@ variable {J : Type*} [Category* J] {X : J ⥤ C}
       ((singleton E).triangEnvelopeIter 0) (T.obj j))
     (hX : ∀ j, Linear.hasTraceDuality τ (X.obj j))
     (n : ℤ) [(shiftFunctor C n).Linear k] [(shiftFunctor C (d - n)).Linear k]
+    [∀ j, Module.Free k (P ⟶ (X.obj j)⟦d - n⟧)]
 
 /-- Express each coefficient in terms of morphisms from the trace source
 in the complementary degree. -/

@@ -65,7 +65,7 @@ def coevaluationHomEquivDual :
 end
 
 variable
-    {k : Type*} [Field k] [Linear k C] {F P E : C} {d : ℤ}
+    {k : Type*} [CommSemiring k] [StrongRankCondition k] [Linear k C] {F P E : C} {d : ℤ}
     {τ : (P ⟶ E⟦d⟧) →ₗ[k] k} {T : Triangle C}
     (hX : hasTraceDuality τ T.obj₂)
     (hT : T ∈ distTriang _) (hB : (singleton E).triangEnvelope.leftOrthogonal T.obj₁)
@@ -80,19 +80,21 @@ theorem nonempty_iso_biproduct_shift_of_coevaluation
     (hEnd : Function.Surjective (algebraMap k (End E)))
     (hY : (singleton E).triangEnvelope T.obj₃)
     (m : ℤ) [(shiftFunctor C (d - m)).Linear k] [(shiftFunctor C m).Linear k]
+    [Module.Free k (P ⟶ T.obj₂⟦m⟧)]
     (hv : ∀ i : ℤ, i ≠ m → Subsingleton (F ⟶ T.obj₂⟦i⟧))
     (hf : Module.Finite k (F ⟶ T.obj₂⟦m⟧)) :
     Nonempty (T.obj₃ ≅ ⨁ fun _ : Fin (Module.finrank k (F ⟶ T.obj₂⟦m⟧)) ↦ E⟦d - m⟧) := by
   have : (shiftFunctor C (d - (d - m))).Linear k := by rwa [sub_sub_cancel]
   let a := hX.coevaluationHomEquivDual hT hB (d - m) (hs _)
+  have := Module.Free.of_equiv (LinearEquiv.ofBijective (leftComp k _ s) (hs m))
+  rw [sub_sub_cancel] at a
+  let e := a.trans (Module.finBasis k (F ⟶ T.obj₂⟦m⟧)).toDualEquiv.symm
+  have := Module.Free.of_equiv e.symm
   refine nonempty_iso_biproduct_shift_of_finrank_eq ho hEnd hY ?_
-    ((Module.Finite.equiv_iff a).mpr ?_) (a.finrank_eq.trans ?_)
-  · intro i hi
-    let e := Equiv.ofBijective _ ((leftOrthogonal_obj₁_iff_bijective_precomp hT E).mp hB i)
-    exact e.subsingleton_congr.mpr ((hX.subsingleton_hom_shift_iff i).mpr
-      ((Equiv.ofBijective _ (hs _)).subsingleton_congr.mpr (hv _ (by lia))))
-  · rw [sub_sub_cancel]
-    infer_instance
-  · rw [sub_sub_cancel, Subspace.dual_finrank_eq]
+    ((Module.Finite.equiv_iff e).mpr hf) e.finrank_eq
+  intro i hi
+  have := (Equiv.ofBijective _ (hs (d - i))).subsingleton_congr.mpr (hv _ (by lia))
+  let b := Equiv.ofBijective _ ((leftOrthogonal_obj₁_iff_bijective_precomp hT E).mp hB i)
+  exact b.subsingleton_congr.mpr ((hX.subsingleton_hom_shift_iff i).mpr this)
 
 end CategoryTheory.Linear.hasTraceDuality
