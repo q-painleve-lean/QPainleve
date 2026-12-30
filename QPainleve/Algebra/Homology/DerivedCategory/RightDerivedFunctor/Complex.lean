@@ -7,6 +7,7 @@ module
 
 import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
 public import TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Basic
+import all TauCeti.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Basic
 
 /-! # The right derived functor as an absolute derived functor on complexes
 
@@ -127,4 +128,54 @@ instance isRightDerivedFunctor_comp_of_rightDerivedFunctorUnit
     ← isRightDerivedFunctor_iff_isLeftKanExtension _ _ (HomotopyCategory.quasiIso C (.up ℤ))]
   infer_instance
 
+/-- The comparison to the right derived functor of an exact functor recovers
+the localization comparison on complexes. -/
+@[reassoc (attr := simp)]
+lemma rightDerivedFunctorUnit_app_comp_rightDerivedFunctorIsoMapDerivedCategory_hom_app
+    [Limits.PreservesFiniteLimits F] [Limits.PreservesFiniteColimits F]
+    (K : CochainComplex C ℤ) :
+    F.rightDerivedFunctorUnit.app K ≫ F.rightDerivedFunctorIsoMapDerivedCategory.hom.app (Q.obj K) =
+      F.mapDerivedCategoryFactors.inv.app K := by
+  rw [rightDerivedFunctorUnit_app, Category.assoc, Category.assoc,
+    F.rightDerivedFunctorIsoMapDerivedCategory.hom.naturality,
+    F.comp_rightDerivedFunctorIsoMapDerivedCategory_hom_app_assoc]
+  rw [← cancel_epi (F.mapDerivedCategoryFactorsh.hom.app ((π C).obj K) ≫
+    F.mapHomologicalComplexCompQIso.inv.app K)]
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc, Iso.hom_inv_id_app_assoc]
+  simp [mapDerivedCategoryFactorsh_hom_app]
+
+/-- The right derived unit for the identity functor recovers the termwise
+identity comparison after localization. -/
+@[reassoc (attr := simp)]
+lemma _root_.CochainComplex.rightDerivedFunctorUnit_app_comp_rightDerivedFunctorIdIso_hom_app
+    (K : CochainComplex C ℤ) :
+    (𝟭 C).rightDerivedFunctorUnit.app K ≫ (rightDerivedFunctorIdIso C).hom.app (Q.obj K) =
+      Q.map ((mapHomologicalComplexIdIso C (.up ℤ)).hom.app K) := by
+  simp [rightDerivedFunctorIdIso, mapDerivedCategoryIdIso_hom_app]
+
 end CategoryTheory.Functor
+
+namespace CategoryTheory.NatIso
+
+open CategoryTheory.Functor
+
+variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
+    [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} D] [TauCeti.HasKInjectiveResolutions C]
+    {F G : C ⥤ D} [F.Additive] [G.Additive]
+
+/-- Compatibility of the right derived comparison on complexes with an
+isomorphism of additive functors. -/
+@[reassoc (attr := simp)]
+lemma rightDerivedFunctorUnit_app_comp_rightDerivedFunctor_hom_app
+    (e : F ≅ G) (K : CochainComplex C ℤ) :
+    F.rightDerivedFunctorUnit.app K ≫ (rightDerivedFunctor e).hom.app (Q.obj K) =
+      Q.map ((mapHomologicalComplex e (.up ℤ)).hom.app K) ≫ G.rightDerivedFunctorUnit.app K := by
+  rw [rightDerivedFunctorUnit_app, Category.assoc, Category.assoc,
+    (rightDerivedFunctor e).hom.naturality, comp_rightDerivedFunctor_hom_app_assoc,
+    rightDerivedFunctorUnit_app]
+  have h (H : C ⥤ D) [H.Additive] :
+      (H.mapHomotopyCategoryFactors (.up ℤ)).inv.app K = 𝟙 _ := rfl
+  simp [h]
+  rfl
+
+end CategoryTheory.NatIso
