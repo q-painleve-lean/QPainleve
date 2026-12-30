@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Modules.Derived.BaseChange
+import TauCeti.CategoryTheory.Limits.Shapes.ZeroMorphisms
 
 /-! # Open base change with an arbitrary model of the preimage -/
 
@@ -72,7 +73,6 @@ theorem isZero_derivedRestrict_preimage_iff_of_isPullback
   let a := (IsPullback.isoIsPullback _ _ h h').hom
   let e := a.derivedRestrictComp (f ⁻¹ᵁ U).ι j (IsPullback.isoIsPullback_hom_snd _ _ h h')
   rw [← (e.app K).isZero_iff]
-  exact ⟨a.derivedRestrict.map_isZero,
-    IsZero.of_full_of_faithful_of_isZero a.derivedRestrict _⟩
+  exact (a.derivedRestrict.isZero_obj_iff_of_isEquivalence _).symm
 
 end AlgebraicGeometry.Scheme.Hom

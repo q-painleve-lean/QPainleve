@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Section
-public import QPainleve.AlgebraicGeometry.Modules.Restriction.DerivedUnit
+public import QPainleve.AlgebraicGeometry.Modules.Restriction.Derived.Unit
 import QPainleve.AlgebraicGeometry.Modules.Restriction.Section
 
 /-! # The derived restriction unit on the nonvanishing locus of a section -/
