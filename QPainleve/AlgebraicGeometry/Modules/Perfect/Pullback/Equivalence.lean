@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Image
-public import Mathlib.CategoryTheory.Triangulated.Adjunction
-import QPainleve.CategoryTheory.Adjunction.IsoLocus
+public import QPainleve.CategoryTheory.Adjunction.IsoLocus.Triangulated
 
 /-! # Equivalence onto the thick subcategory of perfect pullbacks -/
 
@@ -27,7 +26,7 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 /-- Derived pullback identifies perfect complexes with their image, with direct
 image as inverse. The optional equality presents the same image by another
 object property without changing the underlying functors. -/
-noncomputable def perfectEquivalenceMapDerivedPullback
+@[expose] noncomputable def perfectEquivalenceMapDerivedPullback
     (P : ObjectProperty (DerivedCategory X.Modules) := (isPerfect Y).map f.derivedPullback)
     (e : (isPerfect Y).map f.derivedPullback = P := by rfl) :
     (isPerfect Y).FullSubcategory ≌ P.FullSubcategory :=
@@ -126,22 +125,24 @@ theorem isTriangulated_of_map_isPerfect_derivedPullback_eq : P.IsTriangulated :=
 
 section
 
-variable [P.IsTriangulated]
+variable [P.IsStableUnderShift ℤ]
 
-noncomputable instance : (E).functor.CommShift ℤ :=
-  Functor.CommShift.ofComp
-    (eqToIso (f.perfectEquivalenceMapDerivedPullback_functor_comp_ι h P e)) ℤ
+noncomputable instance : (E).functor.CommShift ℤ := by
+  exact Adjunction.instCommShiftEquivalenceOfIsoLocusFunctor
+    f.derivedPullbackAdj (isPerfect Y) P _ _ _ _ ℤ
 
-noncomputable instance : (E).inverse.CommShift ℤ := (E).commShiftInverse ℤ
+noncomputable instance : (E).inverse.CommShift ℤ := by
+  exact Adjunction.instCommShiftEquivalenceOfIsoLocusInverse
+    f.derivedPullbackAdj (isPerfect Y) P _ _ _ _ ℤ
 
-instance : (E).CommShift ℤ := (E).commShift_of_functor ℤ
-
-instance : (E).IsTriangulated := by
-  let i := eqToIso (f.perfectEquivalenceMapDerivedPullback_functor_comp_ι h P e)
-  have : NatTrans.CommShift i.hom ℤ := Functor.CommShift.ofComp_compatibility i ℤ
-  exact Equivalence.IsTriangulated.mk' _ ((Functor.isTriangulated_iff_comp_right i).mpr
-    inferInstance)
+instance : (E).CommShift ℤ := by
+  exact Adjunction.instCommShiftEquivalenceOfIsoLocus
+    f.derivedPullbackAdj (isPerfect Y) P _ _ _ _ ℤ
 
 end
+
+instance [P.IsTriangulated] : (E).IsTriangulated := by
+  exact Adjunction.instIsTriangulatedEquivalenceOfIsoLocus
+    f.derivedPullbackAdj (isPerfect Y) P _ _ _ _
 
 end AlgebraicGeometry.Scheme.Hom
