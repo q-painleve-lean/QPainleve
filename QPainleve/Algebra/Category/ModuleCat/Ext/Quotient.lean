@@ -10,6 +10,7 @@ public import TauCeti.Algebra.Category.ModuleCat.Quotient
 public import TauCeti.Algebra.Homology.Ext.Presentation
 public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
 import TauCeti.Algebra.Module.Torsion.QuotientLinearMap
+import TauCeti.RingTheory.Ideal.Quotient.Defs
 
 /-! # Ext in low degrees from a quotient to a module over it -/
 
@@ -49,9 +50,9 @@ its action on that element. -/
   apply LinearMap.ext
   intro q
   obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective q
-  change (Ext.linearEquiv₀ (R := R) ((I.extZeroQuotientEquiv M).symm m))
-    (algebraMap R (R ⧸ I) r) = algebraMap R (R ⧸ I) r • m
-  rw [IsScalarTower.algebraMap_smul, Algebra.algebraMap_eq_smul_one, map_smul,
+  change (Ext.linearEquiv₀ (R := R) ((I.extZeroQuotientEquiv M).symm m)).hom
+    (Ideal.Quotient.mk I r) = Ideal.Quotient.mk I r • m
+  rw [TauCeti.map_idealQuotient_mk_eq_smul_map_one, TauCeti.quotient_mk_smul_of_isScalarTower,
     ← extZeroQuotientEquiv_apply, LinearEquiv.apply_symm_apply]
 
 @[simp] theorem extZeroQuotientEquiv_mk₀ (f : Q ⟶ N) :

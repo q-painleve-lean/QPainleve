@@ -8,9 +8,9 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Stalk.Scalar
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Orthogonal
 import QPainleve.Algebra.Category.ModuleCat.Ext.ScalarTower
-import TauCeti.Algebra.Homology.Ext.Basic
+import TauCeti.Algebra.Category.ModuleCat.Ext.Basic
 import Mathlib.Algebra.Category.ModuleCat.Ext.Finite
-import TauCeti.RingTheory.LocalRing.ResidueField.Quotient
+import Mathlib.RingTheory.Ideal.Colon
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 import QPainleve.CategoryTheory.Triangulated.TStructure.PointDuality
 
@@ -41,11 +41,9 @@ theorem moduleFinite_ext_to_skyscraperResidueField [IsNoetherianRing R]
   let V := (linearStalkFunctor p).obj M
   let K := ModuleCat.of R κ
   have := Ext.isScalarTower_moduleCat.{u, u, u} (N := V) (M := K) k n
-  have ht : Module.IsTorsionBySet R (Ext.{u} V K n) (maximalIdeal R) := by
-    intro x r
-    refine Ext.smul_eq_zero_of_smul_id_eq_zero ?_ x
-    ext y
-    exact ResidueField.smul_eq_zero_of_mem_maximalIdeal r.property y
+  have hK : maximalIdeal R ≤ Module.annihilator R K := le_of_eq Ideal.annihilator_quotient.symm
+  have ht : Module.IsTorsionBySet R (Ext.{u} V K n) (maximalIdeal R) :=
+    fun x r ↦ Ext.smul_eq_zero_of_mem_annihilator_right (hK r.property) x
   let : Module κ (Ext.{u} V K n) := ht.module
   have : IsScalarTower R κ (Ext.{u} V K n) := ht.isScalarTower
   have : IsScalarTower k κ (Ext.{u} V K n) := ht.isScalarTower
