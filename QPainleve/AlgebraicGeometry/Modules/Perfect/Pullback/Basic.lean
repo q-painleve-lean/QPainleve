@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Ample
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Preservation
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Unit
 public import QPainleve.CategoryTheory.Adjunction.IsoLocus
 import QPainleve.CategoryTheory.Triangulated.Generators.Adjunction
@@ -65,16 +66,6 @@ theorem triangEnvelope_pullback_iff (K : DerivedCategory X.Modules) :
       (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit hH hf h)]
   exact and_congr_right fun _ ↦ NatTrans.isoLocus_iff _ _
 
-include hH in
-/-- Derived pullback preserves perfect complexes when the base admits an ample line bundle. -/
-theorem isPerfect_le_inverseImage_derivedPullback :
-    isPerfect Y ≤ (isPerfect X).inverseImage f.derivedPullback := by
-  rw [← triangEnvelope_invertibleSheaf_eq_isPerfect hH, triangEnvelope_le_iff, ofObj_le_iff]
-  intro L
-  obtain ⟨e⟩ := f.nonempty_iso_derivedPullback_singleFunctor_invertibleSheaf L 0
-  exact (isPerfect X).prop_of_iso e.symm (isPerfect_singleFunctor_obj
-    (X.isInvertible_le_isFiniteLocallyFree _ ((InvertibleSheaf.pullback f).obj L).property) 0)
-
 include hH hf h in
 /-- For a perfect complex, test the counit using only perfect complexes with zero
 direct image. -/
@@ -84,7 +75,7 @@ theorem triangEnvelope_pullback_iff_leftOrthogonal {K : DerivedCategory X.Module
       (isPerfect X ⊓ f.totalDirectImage.kernel).leftOrthogonal K := by
   rw [f.triangEnvelope_pullback_iff hH hf h]
   refine and_congr_right fun hk ↦ f.derivedPullbackAdj.isIso_counit_app_iff_leftOrthogonal ?_
-    (f.isPerfect_le_inverseImage_derivedPullback hH _ hk) hK
+    (f.isPerfect_le_inverseImage_derivedPullback _ hk) hK
   exact (NatTrans.isoLocus_iff _ _).mp
     (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit hH hf h _ hk)
 

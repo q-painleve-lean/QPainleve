@@ -61,6 +61,6 @@ theorem extensionProduct_pullback_toBase_inf_rightOrthogonal_eq :
       T.toBase.totalDirectImage_mem_DQCoh (DQCoh.of_isPerfect hK))
   rw [← T.toBase.map_isPerfect_derivedPullback_eq hH hT.isIso_app_toBase
     hT.isZero_higherDirectImage_toBase, map_le_iff]
-  exact T.toBase.isPerfect_le_inverseImage_derivedPullback hH
+  exact T.toBase.isPerfect_le_inverseImage_derivedPullback
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower

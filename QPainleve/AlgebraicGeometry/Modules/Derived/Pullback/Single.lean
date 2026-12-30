@@ -7,6 +7,8 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Basic
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
+public import TauCeti.AlgebraicGeometry.LineBundle.Pullback
+import TauCeti.Algebra.Category.ModuleCat.Sheaf.Dualizable
 
 /-! # Computing derived pullback of a single sheaf by a short flat resolution -/
 
@@ -52,6 +54,18 @@ theorem isIso_derivedPullbackSingleHom_app_of_flat (M : Y.Modules) (n : ℤ)
     IsIso ((f.derivedPullbackSingleHom n).app M) := by
   have := CochainComplex.isKFlat_single_of_flat M n
   infer_instance
+
+open TauCeti.AlgebraicGeometry in
+/-- Derived pullback of a line bundle placed in any degree agrees with ordinary pullback. -/
+theorem nonempty_iso_derivedPullback_singleFunctor_invertibleSheaf
+    (L : InvertibleSheaf Y) (n : ℤ) :
+    Nonempty (f.derivedPullback.obj ((singleFunctor _ n).obj L.obj) ≅
+      (singleFunctor _ n).obj ((InvertibleSheaf.pullback f).obj L).obj) := by
+  have : PreservesLimits (tensorLeft L.obj) :=
+    SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
+  have := f.isIso_derivedPullbackSingleHom_app_of_flat L.obj n
+  exact ⟨asIso ((f.derivedPullbackSingleHom n).app L.obj) ≪≫
+    (singleFunctor _ n).mapIso (eqToIso (InvertibleSheaf.pullback_obj_obj f L).symm)⟩
 
 open CochainComplex.mappingCone
 

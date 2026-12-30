@@ -9,7 +9,6 @@ public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Adjunction
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.VectorBundle
 public import TauCeti.CategoryTheory.Triangulated.IsoLocus
-public import TauCeti.AlgebraicGeometry.LineBundle.Pullback
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.Dualizable
 import QPainleve.Algebra.Homology.Single.Adjunction
 
@@ -76,17 +75,5 @@ theorem triangEnvelope_vectorBundle_le_isoLocus_derivedPullbackAdj_unit
   rw [f.isIso_derivedPullbackAdj_unit_app_single_iff_of_flat]
   rw [← f.totalDirectImagePullbackIsoOfIsIsoApp_hom hf h V]
   infer_instance
-
-/-- Derived pullback of a line bundle placed in any degree agrees with ordinary pullback. -/
-theorem nonempty_iso_derivedPullback_singleFunctor_invertibleSheaf
-    (L : InvertibleSheaf Y) (n : ℤ) :
-    Nonempty (f.derivedPullback.obj ((singleFunctor _ n).obj L.obj) ≅
-      (singleFunctor _ n).obj ((InvertibleSheaf.pullback f).obj L).obj) := by
-  have : PreservesLimits (tensorLeft L.obj) :=
-    SheafOfModules.preservesLimits_tensorLeft_of_isFiniteLocallyFree L.obj
-      (Y.isInvertible_le_isFiniteLocallyFree _ L.property)
-  have := f.isIso_derivedPullbackSingleHom_app_of_flat L.obj n
-  exact ⟨asIso ((f.derivedPullbackSingleHom n).app L.obj) ≪≫
-    (singleFunctor _ n).mapIso (eqToIso (InvertibleSheaf.pullback_obj_obj f L).symm)⟩
 
 end AlgebraicGeometry.Scheme.Hom
