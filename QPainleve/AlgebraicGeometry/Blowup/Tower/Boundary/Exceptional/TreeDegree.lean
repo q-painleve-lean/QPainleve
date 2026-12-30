@@ -47,7 +47,6 @@ theorem hasNonnegativeTreeDegree_totalExceptional_alongBoundary
   let : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
   have : IsNoetherian X := isNoetherian_of_finiteType f
   have hr := ht.isRegularPointTower f
-  have : IsIntegral M.1 := hr.isIntegral
   have h₀ :=
     X.bijective_baseRingToGlobalSections_of_isAlgClosed_of_isReduced_of_connectedSpace k
   obtain ⟨m, σ, E, ha, hs, h, -, hc⟩ :=

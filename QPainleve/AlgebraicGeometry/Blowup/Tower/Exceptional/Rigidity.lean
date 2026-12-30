@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Total
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.GlobalSections
+import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Rigidity
 
 /-! # Rigidity of total exceptional divisors -/
@@ -27,7 +28,7 @@ variable [PerfectField k] [smooth : SmoothOfRelativeDimension 2 (X ↘ Spec (.of
 
 include smooth in
 /-- Each total exceptional class has just one effective representative. -/
-theorem eq_totalExceptional_of_mk_eq [IsIntegral Y]
+theorem eq_totalExceptional_of_mk_eq
     (ht : IsClosedPointTower X T)
     (h₀ : Function.Surjective (Scheme.Modules.baseRingToGlobalSections k X))
     (i : Fin n) {I : Y.IdealSheafData} (hI : I.IsEffectiveCartier)
@@ -36,7 +37,7 @@ theorem eq_totalExceptional_of_mk_eq [IsIntegral Y]
   refine hI.eq_of_mk_eq_of_finrank_eq_one k (T.totalExceptional i).property
     (inv_injective (hc.trans ?_)) ?_
   · rw [inv_mk, mk_dual_totalExceptional]
-  have : Nonempty X := Nonempty.map T.toBase (inferInstance : Nonempty Y)
+  have : Nonempty X := ⟨ht.baseCenter i⟩
   obtain ⟨e⟩ := ht.nonempty_cohomologyZeroLinearEquiv_picardHom k (InvertibleSheaf.trivial X)
     (Pi.single i 1) (fun j ↦ by simp [Pi.single_apply]; split <;> simp)
     (T.totalExceptional i).property.toInvertibleSheaf.dual

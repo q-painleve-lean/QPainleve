@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Generation
-import TauCeti.Order.Fin.Induction
+import QPainleve.Algebra.BigOperators.Fin
 
 /-! # Restriction of sections after the exceptional tail twist -/
 
@@ -27,21 +27,6 @@ variable {X Y : Scheme.{u}} {n m : ℕ} {T : BlowupTower X n Y}
     (ht : IsRegularPointTower X T)
 
 local notation "D " l:arg => residualFactors E l
-
-private theorem sum_drops_Ico {i j : Fin (m + 1)} (hij : i ≤ j)
-    (f : Fin (m + 1) → ℤ) (hm : AntitoneOn f (Set.Icc i j)) :
-    ∑ a ∈ Finset.Ico i j, (f a - f (Order.succ a)).toNat = (f i - f j).toNat := by
-  induction i, j, hij using Fin.le_induction_castSucc with
-  | refl => simp
-  | succ i a hia ih =>
-    have hlt := a.castSucc_lt_succ
-    have he := (Finset.insert_Ico_right_eq_Ico_succ_of_not_isMax hia hlt.not_isMax).symm
-    rw [Fin.orderSucc_castSucc] at he
-    rw [he, Finset.sum_insert (by simp), Fin.orderSucc_castSucc,
-      ih (hm.mono (Set.Icc_subset_Icc_right hlt.le))]
-    have h₁ := hm ⟨le_rfl, hia.trans hlt.le⟩ ⟨hia, hlt.le⟩ hia
-    have h₂ := hm ⟨hia, hlt.le⟩ ⟨hia.trans hlt.le, le_rfl⟩ hlt.le
-    lia
 
 include h ht
 
@@ -86,7 +71,7 @@ theorem surjective_and_finrank_ker_tensorRestrictionMap_mul_exceptionalTail
         hr _ (Finset.mem_Icc.mpr ⟨hs', hs⟩), d, Fin.orderSucc_castSucc,
         Int.toNat_of_nonneg (sub_nonneg.mpr hm'), sub_sub_sub_cancel_right]
   have hs : ∑ a ∈ Finset.Ico i j, d a = ((q L) i - (q L) j).toNat :=
-    sum_drops_Ico hij (q L) hm
+    Fin.sum_Ico_toNat_sub_succ_of_antitoneOn hij (q L) hm
   rw [← hs]
   exact h.surjective_and_finrank_ker_tensorRestrictionMap k ht i N d hij hn
     (fun h ↦ hr h _ (Finset.mem_Icc.mpr ⟨hij, le_rfl⟩)) e hd'

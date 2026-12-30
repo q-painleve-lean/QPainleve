@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Chain
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Class
 import QPainleve.Algebra.BigOperators.Fin
+import TauCeti.Algebra.BigOperators.Ring.Int
 import TauCeti.AlgebraicGeometry.LineBundle.Semiample.Basic
 
 /-! # Global generation on an exceptional chain from total intersection numbers -/
@@ -72,9 +73,8 @@ theorem hasNonnegativeTreeDegree_mul_exceptionalTail
   have hs : (∑ j ∈ Finset.Ici i, ((r) j).toNat) = ((p) i).toNat := by
     have heq : ∑ j ∈ Finset.Ici i, (r) j = (p) i :=
       Fin.sum_Ici_eq_of_add_eq (g := (p)) (fun j ↦ by simp) (by simp) i
-    rw [← heq, ← Int.toNat_natCast (∑ j ∈ Finset.Ici i, ((r) j).toNat), Nat.cast_sum]
-    exact congrArg Int.toNat (Finset.sum_congr rfl fun j hj ↦
-      Int.toNat_of_nonneg (hn j (Finset.mem_Ici.mp hj)))
+    rw [← heq]
+    exact (Int.toNat_sum_of_nonneg (fun j hj ↦ hn j (Finset.mem_Ici.mp hj))).symm
   rw [← hs]
   apply h.hasNonnegativeTreeDegree k ht i e
   intro j hj
