@@ -73,7 +73,8 @@ local notation "I" X:arg => NatIso.mapHomologicalComplex (pullbackId X) (Complex
   mapHomologicalComplexIdIso (Scheme.Modules X) (ComplexShape.up ℤ)
 
 /-- Derived pullback by the identity is the identity functor. -/
-def derivedPullbackId (X : Scheme.{u}) [HasDerivedCategory.{v} X.Modules] :
+def _root_.AlgebraicGeometry.Scheme.derivedPullbackId
+    (X : Scheme.{u}) [HasDerivedCategory.{v} X.Modules] :
     derivedPullback (𝟙 X) ≅ 𝟭 _ :=
   let e : Q ⋙ 𝟭 (DerivedCategory X.Modules) ≅ P (𝟙 X) ⋙ Q :=
     rightUnitor Q ≪≫ (leftUnitor Q).symm ≪≫ isoWhiskerRight (I X).symm Q
@@ -82,36 +83,37 @@ def derivedPullbackId (X : Scheme.{u}) [HasDerivedCategory.{v} X.Modules] :
 
 /-- The identification for the identity on a complex model. -/
 @[reassoc]
-theorem derivedPullbackId_hom_app (K : CochainComplex X.Modules ℤ) :
-    (derivedPullbackId X).hom.app (Q.obj K) =
+theorem _root_.CochainComplex.derivedPullbackId_hom_app (K : CochainComplex X.Modules ℤ) :
+    (X.derivedPullbackId).hom.app (Q.obj K) =
       (derivedPullbackCounit (𝟙 X)).app K ≫ Q.map ((I X).hom.app K) := by
-  have h : (derivedPullbackId X).inv.app (Q.obj K) ≫
+  have h : (X.derivedPullbackId).inv.app (Q.obj K) ≫
       (derivedPullbackCounit (𝟙 X)).app K = Q.map ((I X).inv.app K) := by
-    simp [derivedPullbackId, leftDerivedUnique, leftDerivedNatIso]
-  rw [← cancel_epi ((derivedPullbackId X).inv.app (Q.obj K)), Iso.inv_hom_id_app, ← Category.assoc,
+    simp [Scheme.derivedPullbackId, leftDerivedUnique, leftDerivedNatIso]
+  rw [← cancel_epi ((X.derivedPullbackId).inv.app (Q.obj K)), Iso.inv_hom_id_app, ← Category.assoc,
     h, ← Q.map_comp, Iso.inv_hom_id_app, map_id]
   rfl
 
 /-- Transport derived pullback along an equality of scheme morphisms. -/
-def derivedPullbackCongr {f g : X ⟶ Y} (e : f = g) : f.derivedPullback ≅ g.derivedPullback :=
+def _root_.Eq.derivedPullbackCongr
+    {f g : X ⟶ Y} (e : f = g) : f.derivedPullback ≅ g.derivedPullback :=
   eqToIso (congrArg (fun p : X ⟶ Y ↦ p.derivedPullback) e)
 
 @[simp]
 theorem derivedPullbackCongr_refl (f : X ⟶ Y) :
-    derivedPullbackCongr (rfl : f = f) = Iso.refl _ := by
-  simp [derivedPullbackCongr]
+    Eq.derivedPullbackCongr (rfl : f = f) = Iso.refl _ := by
+  simp [Eq.derivedPullbackCongr]
 
 /-- Comparison with termwise transport on a complex model. -/
 @[reassoc (attr := simp)]
-theorem derivedPullbackCongr_hom_app_comp {f g : X ⟶ Y} (e : f = g)
+theorem _root_.Eq.derivedPullbackCongr_hom_app_comp {f g : X ⟶ Y} (e : f = g)
     (K : CochainComplex Y.Modules ℤ) :
-    (derivedPullbackCongr e).hom.app (Q.obj K) ≫ g.derivedPullbackCounit.app K =
+    e.derivedPullbackCongr.hom.app (Q.obj K) ≫ g.derivedPullbackCounit.app K =
       f.derivedPullbackCounit.app K ≫
         Q.map ((NatIso.mapHomologicalComplex (pullbackCongr e) (.up ℤ)).hom.app K) := by
   subst e
   have h : (NatIso.mapHomologicalComplex (pullbackCongr (rfl : f = f)) (.up ℤ)).hom.app K =
       𝟙 _ := by ext; simp [pullbackCongr]
   rw [h]
-  simp [derivedPullbackCongr]
+  simp [Eq.derivedPullbackCongr]
 
 end AlgebraicGeometry.Scheme.Hom

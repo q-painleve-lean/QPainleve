@@ -7,7 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Descent
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Section
-import TauCeti.AlgebraicGeometry.Modules.ClosedImmersion
 
 /-! # Recognition of graph lines by the essential image of a section -/
 
@@ -23,20 +22,6 @@ namespace AlgebraicGeometry.Scheme.Hom
 variable {X S : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
     [HasDerivedCategory.{w} S.Modules] (f : X ⟶ S) (n : ℤ)
     (K : DerivedCategory X.Modules)
-
-/-- If a complex pushes forward to a given module in degree `n`, membership in
-the essential image of any closed section is equivalent to the corresponding
-ordinary section presentation. No assumption on the support of the complex is needed. -/
-theorem mem_essImage_totalDirectImage_section_iff_of_iso_singleFunctor
-    {M : S.Modules} (e : f.totalDirectImage.obj K ≅ (singleFunctor _ n).obj M)
-    (s : SplitEpi f) [IsClosedImmersion s.section_] :
-    s.section_.totalDirectImage.essImage K ↔
-      Nonempty (K ≅ (singleFunctor X.Modules n).obj ((pushforward s.section_).obj M)) := by
-  let G := pushforward s.section_
-  let a := s.section_.totalDirectImage.mapIso e ≪≫
-    G.rightDerivedFunctorIsoMapDerivedCategory.app _ ≪≫ (G.mapDerivedCategorySingleFunctor n).app _
-  rw [f.mem_essImage_totalDirectImage_section_iff]
-  exact ⟨fun ⟨i⟩ ↦ ⟨i ≪≫ a⟩, fun ⟨i⟩ ↦ ⟨i ≪≫ a.symm⟩⟩
 
 /-- If just one cohomology sheaf of the total direct image is invertible,
 at most one closed section can carry the complex. Other cohomology sheaves
