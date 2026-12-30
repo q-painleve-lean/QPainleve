@@ -40,7 +40,8 @@ theorem subsingleton_hom_twistingSheaf_shift {a b : ℤ} (hab : a < b)
     (hb : b < a + Fintype.card I) (j : ℤ) :
     Subsingleton ((O) b ⟶ ((O) a)⟦j⟧) := by
   exact subsingleton_hom_shift_of_tensor_add (twistingSheaf 𝒜)
-    (polynomialTwistingSheafTensorIso R I)
+    (polynomialTwistingSheafTensorIso R I b (a - b) ≪≫
+      eqToIso (congrArg (twistingSheaf 𝒜) (add_sub_cancel _ _)))
     (subsingleton_cohomology_polynomial_twistingSheaf R I (by lia) (by lia)) j
 
 end AlgebraicGeometry.Proj
