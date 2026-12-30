@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Coevaluation.Boundary
-import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Perfect
 
 /-! # Common boundary neighborhoods for diagrams -/
 
