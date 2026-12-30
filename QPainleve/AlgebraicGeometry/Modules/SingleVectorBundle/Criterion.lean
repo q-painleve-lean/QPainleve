@@ -47,12 +47,10 @@ theorem mem_singleVectorBundleLocus_iff_residueHomologyRank
   obtain ⟨(p : PrimeSpectrum Γ(X, U)), rfl⟩ : x ∈ Set.range hU.fromSpec := by
     rw [hU.range_fromSpec]
     exact hx
-  let a := algebraMap Γ(X, U) p.asIdeal.ResidueField
-  have hp : p.asIdeal = RingHom.ker a := p.asIdeal.ker_algebraMap_residueField.symm
-  change p ∈ (hU.fromSpec ⁻¹ᵁ singleVectorBundleLocus K n r : Set (Spec Γ(X, U))) ↔ _
-  rw [preimage_singleVectorBundleLocus_eq_of_tilde n r hM d]
-  simp only [residueHomologyRank_eq_of_tilde d a hp]
-  exact M.mem_singleDegreeHomologyRankLocus_iff a hp n r
+  change p ∈ (hU.fromSpec ⁻¹ᵁ singleVectorBundleLocus K n r : Set (Spec Γ(X, U))) ↔
+    p ∈ hU.fromSpec ⁻¹' {x | ∀ i, residueHomologyRank K x i = if i = n then (r : Cardinal) else 0}
+  rw [preimage_singleVectorBundleLocus_eq_of_tilde n r hM d,
+    preimage_setOf_residueHomologyRank n r d]
 
 /-- It suffices to know perfection near the point being tested. -/
 theorem mem_singleVectorBundleLocus_iff_residueHomologyRank_of_isPerfect_derivedRestrict

@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.FlatBaseChange
 public import QPainleve.Algebra.Module.Torsion.Free
 public import Mathlib.RingTheory.Flat.Localization
+import QPainleve.Algebra.Category.ModuleCat.Localization
 import Mathlib.RingTheory.Flat.TorsionFree
 
 /-! # Detecting cohomology after localization at maximal ideals -/
@@ -52,11 +53,7 @@ theorem isZero_homology_of_localization_maximal (i : ℤ)
       IsZero ((homologyFunctor _ i).obj
         ((derivedExtendScalars (algebraMap R (Localization.AtPrime I))).obj K))) :
     IsZero ((homologyFunctor _ i).obj K) := by
-  let M := (homologyFunctor (ModuleCat R) i).obj K
-  apply ModuleCat.isZero_iff_subsingleton.mpr
-  apply Module.subsingleton_of_localization_maximal (R := R)
-    (fun I _ ↦ LocalizedModule I.primeCompl M)
-    (fun I _ ↦ LocalizedModule.mkLinearMap I.primeCompl M)
+  rw [ModuleCat.isZero_iff_forall_subsingleton_localizedModule]
   intro I hI
   let := HasDerivedCategory.standard (ModuleCat.{u} (Localization.AtPrime I))
   exact ModuleCat.isZero_iff_subsingleton.mp

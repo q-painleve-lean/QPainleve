@@ -27,6 +27,31 @@ open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Coherent
 
 universe u v w v' w'
 
+namespace AlgebraicGeometry.Scheme.Hom
+
+/-- A graph presentation descends at a point in the affine neighbourhood locus
+if the line condition transfers to the pulled back direct image and is reflected
+by pullback there. -/
+theorem mem_derivedGraphLineLocus_of_mem_derivedPullback
+    {X S Y T : Scheme.{u}} (f : X ⟶ S) {p : Y ⟶ X} {q : Y ⟶ T} {g : T ⟶ S}
+    [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} S.Modules]
+    [HasDerivedCategory.{v'} Y.Modules] [HasDerivedCategory.{w'} T.Modules]
+    (n : ℤ) {K : DerivedCategory X.Modules}
+    (hX : DQCoh X K) {t : T}
+    (ht : t ∈ q.derivedGraphLineLocus n (Core.mk (p.derivedPullback.obj K)))
+    (ha : g t ∈ f.affineNeighborhoodLocus (closure (cohomologySupport K)))
+    (e : t ∈ singleVectorBundleLocus (q.totalDirectImage.obj (p.derivedPullback.obj K)) n 1 →
+      t ∈ singleVectorBundleLocus (g.derivedPullback.obj (f.totalDirectImage.obj K)) n 1)
+    (hr : t ∈ singleVectorBundleLocus (g.derivedPullback.obj (f.totalDirectImage.obj K)) n 1 →
+      g t ∈ singleVectorBundleLocus (f.totalDirectImage.obj K) n 1) :
+    g t ∈ f.derivedGraphLineLocus n (Core.mk K) := by
+  rw [q.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n _ (p.derivedPullback_mem_DQCoh hX)]
+    at ht
+  rw [f.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n _ hX]
+  exact ⟨ha, hr (e ht.2)⟩
+
+end AlgebraicGeometry.Scheme.Hom
+
 namespace CategoryTheory.IsPullback
 
 variable {X S Y T : Scheme.{u}} {p : Y ⟶ X} {q : Y ⟶ T} {f : X ⟶ S} {g : T ⟶ S}
@@ -117,10 +142,8 @@ theorem mem_derivedGraphLineLocus_iff_of_singleVectorBundleLocus
     exact ⟨ht.1, ((mem_singleVectorBundleLocus_iff_exists_isPerfect_and_residueHomologyRank
       n 1 (g t)).mp ht.2).1⟩
   · rintro ⟨ht, ha, hFt⟩
-    rw [q.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n _ (p.derivedPullback_mem_DQCoh hX)]
-      at ht
-    rw [f.derivedGraphLineLocus_eq_inf_singleVectorBundleLocus n _ hX]
-    exact ⟨ha, (mem_singleVectorBundleLocus_derivedPullback_iff n 1 g t hFt).mp ((e ha).mp ht.2)⟩
+    exact f.mem_derivedGraphLineLocus_of_mem_derivedPullback n hX ht ha (e ha).mp
+      (mem_singleVectorBundleLocus_derivedPullback_iff n 1 g t hFt).mp
 
 omit hF [HasDerivedCategory S.Modules] [HasDerivedCategory T.Modules] in
 /-- A graph after base change forces the supported fibre downstairs into

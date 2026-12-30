@@ -5,10 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Fiber
-public import QPainleve.AlgebraicGeometry.Modules.Perfect.Proper
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Proper.Fiber
 import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Section
-import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Perfect
 
 /-! # Reconstructing sections from point sheaves in proper flat families -/
 
@@ -21,15 +19,17 @@ universe u v w
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-/-- For a proper flat family over a locally Noetherian base regular off the
-isomorphism locus, a perfect complex comes from a section and a line bundle
-exactly when its tested fibres are shifted structure sheaves of rational points.
-The section is unique and the coefficient line is recovered by direct image. -/
-theorem existsUnique_section_iff_exists_section_fiber_of_isProper
-    {X S : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} S.Modules]
+variable {X S : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} S.Modules]
     (f : X ⟶ S) [IsProper f] [Flat f] [IsLocallyNoetherian S]
-    (hr : ∀ s ∈ f.centre, IsRegularLocalRing (S.presheaf.stalk s))
     (n : ℤ) {K : DerivedCategory X.Modules} (hK : isPerfect X K)
+
+include hK
+
+/-- For a proper flat family over a locally Noetherian base, a perfect
+complex comes from a section and a line bundle exactly when its tested
+fibres are shifted structure sheaves of rational points. The section is
+unique and the coefficient line is recovered by direct image. -/
+theorem existsUnique_section_iff_exists_section_fiber_of_isProper
     (Z : Set S) (hZ : ∀ s : S, ∃ z ∈ Z, s ⤳ z)
     [∀ s : Z, HasDerivedCategory (f.fiber s.val).Modules] :
     ((∃ L : InvertibleSheaf S,
@@ -44,8 +44,15 @@ theorem existsUnique_section_iff_exists_section_fiber_of_isProper
     a.section_.isClosedImmersion_of_comp_eq_id a.id
   have h := f.singleCore_graphLineProperty_iff_existsUnique_essImage_totalDirectImage n K
   simp only [hc, true_and, mem_essImage_totalDirectImage_section_iff] at h
-  rw [← h, f.singleCore_graphLineProperty_iff_exists_section_fiber n hK Z hZ,
-    and_iff_right (f.isClosedMap.domRestrict (isClosed_cohomologySupport hK)),
-    and_iff_right (f.isPerfect_totalDirectImage_of_isProper_of_isRegularLocalRing hr hK)]
+  rw [← h, ← derivedGraphLineLocus_eq_top_iff]
+  simp only [← f.mem_derivedGraphLineLocus_iff_exists_section_fiber_of_isProper n hK]
+  constructor
+  · intro he z
+    rw [he]
+    trivial
+  · intro hz
+    refine top_unique fun s _ ↦ ?_
+    obtain ⟨z, hmem, hs⟩ := hZ s
+    exact hs.mem_open (f.derivedGraphLineLocus n (Core.mk K)).isOpen (hz ⟨z, hmem⟩)
 
 end AlgebraicGeometry.Scheme.Hom
