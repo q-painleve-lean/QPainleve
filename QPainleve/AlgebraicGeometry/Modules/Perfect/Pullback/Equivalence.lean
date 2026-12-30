@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Image
+public import Mathlib.CategoryTheory.Triangulated.Adjunction
 import QPainleve.CategoryTheory.Adjunction.IsoLocus
 
 /-! # Equivalence onto the thick subcategory of perfect pullbacks -/
@@ -107,5 +108,40 @@ lemma perfectEquivalenceMapDerivedPullback_counitIso_inv_app_hom
     ((E).counitIso.inv.app K).hom =
       inv (f.derivedPullbackAdj.counit.app K.obj) ≫ eqToHom (by simp) := by
   exact Adjunction.equivalenceOfIsoLocus_counitIso_inv_app_hom _ _ _ _ _ _ _ _
+
+/-- The pullback image of the perfect complexes is triangulated as soon as the
+unit is invertible at the structure sheaf. -/
+instance [hu : IsIso (f.derivedPullbackAdj.unit.app
+    ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules)))] :
+    ((isPerfect Y).map f.derivedPullback).IsTriangulated := by
+  rw [f.derivedPullbackAdj.map_eq_inverseImage_inf_isoLocus_counit
+    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr hu)]
+  infer_instance
+
+include h e in
+/-- Transport the triangulated structure to any presentation of the pullback image. -/
+theorem isTriangulated_of_map_isPerfect_derivedPullback_eq : P.IsTriangulated := by
+  rw [← e]
+  infer_instance
+
+section
+
+variable [P.IsTriangulated]
+
+noncomputable instance : (E).functor.CommShift ℤ :=
+  Functor.CommShift.ofComp
+    (eqToIso (f.perfectEquivalenceMapDerivedPullback_functor_comp_ι h P e)) ℤ
+
+noncomputable instance : (E).inverse.CommShift ℤ := (E).commShiftInverse ℤ
+
+instance : (E).CommShift ℤ := (E).commShift_of_functor ℤ
+
+instance : (E).IsTriangulated := by
+  let i := eqToIso (f.perfectEquivalenceMapDerivedPullback_functor_comp_ι h P e)
+  have : NatTrans.CommShift i.hom ℤ := Functor.CommShift.ofComp_compatibility i ℤ
+  exact Equivalence.IsTriangulated.mk' _ ((Functor.isTriangulated_iff_comp_right i).mpr
+    inferInstance)
+
+end
 
 end AlgebraicGeometry.Scheme.Hom

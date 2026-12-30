@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.DQCoh.Pullback.Basic
-public import TauCeti.CategoryTheory.Adjunction.Restrict
+public import QPainleve.CategoryTheory.Adjunction.Shift
 public import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Coproduct
 import TauCeti.CategoryTheory.ObjectProperty.FullSubcategory
@@ -44,6 +44,13 @@ def derivedPullbackDQCohAdj : f.derivedPullbackDQCoh ⊣ f.totalDirectImageDQCoh
   f.derivedPullbackAdj.fullSubcategory (P := DQCoh Y) (Q := DQCoh X)
     (fun K ↦ f.derivedPullback_mem_DQCoh K.property)
     (fun K ↦ f.totalDirectImage_mem_DQCoh K.property)
+
+instance : f.derivedPullbackDQCohAdj.CommShift ℤ := by
+  unfold derivedPullbackDQCohAdj
+  infer_instance
+
+instance : f.derivedPullbackDQCohAdj.IsTriangulated :=
+  Adjunction.IsTriangulated.mk' _
 
 instance : f.derivedPullbackDQCoh.IsLeftAdjoint := f.derivedPullbackDQCohAdj.isLeftAdjoint
 

@@ -7,9 +7,8 @@ module
 
 public import QPainleve.CategoryTheory.Adjunction.IsoLocus
 public import TauCeti.CategoryTheory.ObjectProperty.Shift
-public import TauCeti.CategoryTheory.Triangulated.CounitResolution
-import TauCeti.CategoryTheory.ObjectProperty.Orthogonal
-import TauCeti.CategoryTheory.Triangulated.Orthogonal.Adjunction
+public import QPainleve.CategoryTheory.Triangulated.CounitResolution
+import QPainleve.CategoryTheory.Triangulated.Orthogonal.Adjunction
 
 /-! # Decomposition by the counit inside an extension-closed class -/
 
@@ -28,13 +27,6 @@ variable {C D : Type*} [Category* C] [Category* D] [HasZeroMorphisms C]
 section
 
 variable [L.essImage.IsStableUnderShiftBy (-1 : ℤ)]
-
-/-- The cone of the counit is killed by the right adjoint whenever the unit
-is invertible at the direct image. -/
-theorem mem_kernel_counitCone {X : D} (h : IsIso (a.unit.app (R.obj X))) :
-    R.kernel (a.counitCone X) :=
-  a.isZero_obj_obj₃_of_isIso_map (a.exists_distTriang_toCounitCone X).choose_spec
-    (IsIso.of_isIso_fac_left (a.right_triangle_components X))
 
 /-- If the unit is invertible on values of the right adjoint and the image of
 the left adjoint is stable under inverse shift, the counit decomposes every object
@@ -63,10 +55,7 @@ theorem extensionProduct_map_inf_kernel_eq {P : ObjectProperty C} {Q : ObjectPro
   · rintro Y ⟨V, Z, f, g, δ, hT, hV, hZ⟩
     have hQ := (map_le_iff _ _ _).mpr hL _ hV
     rw [a.map_eq_inverseImage_inf_isoLocus_counit hu] at hV
-    have hc := (L.essImage.rightOrthogonal_obj₃_iff_isColocal hT).mp
-      ((a.rightOrthogonal_essImage_iff Z).mpr hZ.2)
-    have hi : IsIso (R.map f) := isIso_of_yoneda_map_bijective _ fun X ↦
-      (a.comp_map_bijective_iff f X).mpr (hc _ (L.obj_mem_essImage X))
+    have hi : IsIso (R.map f) := (a.isZero_obj_obj₃_iff_isIso_map hT).mp hZ.2
     exact ⟨Q.ext_of_isTriangulatedClosed₂ _ hT hQ hZ.1, P.prop_of_iso (asIso (R.map f)) hV.1⟩
   · rintro Y ⟨hQ, hY⟩
     obtain ⟨δ, hT⟩ := a.exists_distTriang_toCounitCone Y

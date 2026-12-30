@@ -73,6 +73,27 @@ theorem essImage_eq_leftOrthogonal_kernel (hu : ∀ Y, IsIso (a.unit.app (R.obj 
 
 end
 
+section
+
+variable {C D : Type*} [Category* C] [Category* D] [HasZeroMorphisms C]
+    {L : C ⥤ D} {R : D ⥤ C} (a : L ⊣ R)
+    [HasZeroObject D] [HasShift D ℤ] [Preadditive D]
+    [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
+    [L.essImage.IsStableUnderShift ℤ]
+
+include a in
+/-- A right adjoint inverts the first map of a distinguished triangle precisely
+when it kills the third object, provided the left adjoint has shift-stable image. -/
+theorem isZero_obj_obj₃_iff_isIso_map {T : Triangle D} (hT : T ∈ distTriang D) :
+    IsZero (R.obj T.obj₃) ↔ IsIso (R.map T.mor₁) := by
+  refine ⟨fun h ↦ ?_, a.isZero_obj_obj₃_of_isIso_map hT⟩
+  have hc := (L.essImage.rightOrthogonal_obj₃_iff_isColocal hT).mp
+    ((a.rightOrthogonal_essImage_iff _).mpr h)
+  exact isIso_of_yoneda_map_bijective _ fun X ↦
+    (a.comp_map_bijective_iff T.mor₁ X).mpr (hc _ (L.obj_mem_essImage X))
+
+end
+
 variable {C D : Type*} [Category* C] [Category* D] {L : C ⥤ D} {R : D ⥤ C} (a : L ⊣ R)
 
 variable [HasZeroObject C] [HasShift C ℤ] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
