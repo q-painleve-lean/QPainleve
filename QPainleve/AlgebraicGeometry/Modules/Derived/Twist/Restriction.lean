@@ -41,4 +41,12 @@ lemma derivedTensorRightRestrictIso_hom_app (K : DerivedCategory X.Modules) :
         (Functor.mapDerivedCategoryCompIso (restrictFunctor j) (tensorRight M.obj)).inv.app K := by
   simp [derivedTensorRightRestrictIso]
 
+@[reassoc, simp]
+lemma derivedTensorRightRestrictIso_inv_app (K : DerivedCategory X.Modules) :
+    (derivedTensorRightRestrictIso j (L := L) (M := M) e).inv.app K =
+      (Functor.mapDerivedCategoryCompIso (restrictFunctor j) (tensorRight M.obj)).hom.app K ≫
+        (NatTrans.mapDerivedCategory (tensorRightRestrictIsoOfIso j e).inv).app K ≫
+        (Functor.mapDerivedCategoryCompIso (tensorRight L.obj) (restrictFunctor j)).inv.app K := by
+  simp [derivedTensorRightRestrictIso]
+
 end AlgebraicGeometry.Scheme.Modules

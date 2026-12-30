@@ -34,4 +34,10 @@ lemma tensorRightRestrictIsoOfIso_hom_app (F : X.Modules) :
       (tensorRightRestrictIso j N).hom.app F ≫ F.restrict j ◁ e.hom := by
   rfl
 
+@[reassoc, simp]
+lemma tensorRightRestrictIsoOfIso_inv_app (F : X.Modules) :
+    (tensorRightRestrictIsoOfIso j e).inv.app F =
+      F.restrict j ◁ e.inv ≫ (tensorRightRestrictIso j N).inv.app F := by
+  rfl
+
 end AlgebraicGeometry.Scheme.Modules
