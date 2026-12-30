@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Away
 public import QPainleve.AlgebraicGeometry.Modules.Ext.ExceptionalLine
-public import QPainleve.AlgebraicGeometry.Modules.Perfect.Line
+public import QPainleve.AlgebraicGeometry.Modules.Perfect.Generators
 import QPainleve.CategoryTheory.Triangulated.Coevaluation.Existence
 import TauCeti.Algebra.Homology.DerivedCategory.IdempotentComplete
 

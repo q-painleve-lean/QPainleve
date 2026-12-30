@@ -34,6 +34,23 @@ def perfectWithClosedSupport : ObjectProperty (DerivedCategory U.toScheme.Module
     perfectWithClosedSupport U K ↔ isPerfect U K ∧ IsClosed (U.ι '' cohomologySupport K) :=
   Iff.rfl
 
+/-- Closed ambient support is exactly the additional condition for
+extension by zero of a perfect complex to be perfect. -/
+theorem perfectWithClosedSupport_eq_inverseImage [HasDerivedCategory.{w} X.Modules] :
+    perfectWithClosedSupport U = (isPerfect X).inverseImage (derivedExtendByZero U) := by
+  ext K
+  exact (isPerfect_derivedExtendByZero_iff U K).symm
+
+instance : (perfectWithClosedSupport U).IsTriangulated := by
+  let := HasDerivedCategory.standard X.Modules
+  rw [perfectWithClosedSupport_eq_inverseImage]
+  infer_instance
+
+instance : (perfectWithClosedSupport U).IsStableUnderRetracts := by
+  let := HasDerivedCategory.standard X.Modules
+  rw [perfectWithClosedSupport_eq_inverseImage]
+  infer_instance
+
 variable [HasDerivedCategory.{w} X.Modules]
 
 /-- Extend across the missing boundary by zero. -/

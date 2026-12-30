@@ -42,11 +42,8 @@ of the ideal sheaf inside that chart. -/
 theorem image_range_comap_quotientMk {X : Scheme} (I : X.IdealSheafData)
     {W : X.Opens} (hW : IsAffineOpen W) :
     hW.fromSpec '' Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (I.ideal ⟨W, hW⟩))) =
-      (I.support : Set X) ∩ W := by
-  have hr : Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (I.ideal ⟨W, hW⟩))) =
-      hW.fromSpec ⁻¹' (I.support : Set X) := by
-    rw [I.fromSpec_preimage_support hW]
-    exact PrimeSpectrum.range_comap_quotientMk_eq_zeroLocus _
-  erw [hr, Set.image_preimage_eq_inter_range, hW.range_fromSpec]
+      (I.support : Set X) ∩ W :=
+  (congrArg (hW.fromSpec '' ·) (PrimeSpectrum.range_comap_quotientMk_eq_zeroLocus _)).trans
+    ((hW.fromSpec_image_zeroLocus _).trans (I.coe_support_inter ⟨W, hW⟩).symm)
 
 end AlgebraicGeometry.Scheme.IdealSheafData
