@@ -63,4 +63,15 @@ instance isIso_derivedPullbackCounit_app (P : CochainComplex Y.Modules ℤ) [P.I
       (CochainComplex.KFlat.mk P) = P := by simp
   rwa [NatTrans.isIso_app_iff_of_iso f.derivedPullbackCounit (eqToIso e)] at h
 
+/-- A K-flat resolution computes the comparison with ordinary pullback:
+the comparison is invertible exactly when the augmentation remains a quasi-isomorphism. -/
+theorem isIso_derivedPullbackCounit_app_iff_quasiIso_map
+    {L K : CochainComplex Y.Modules ℤ} (π : L ⟶ K) [L.IsKFlat] [QuasiIso π] :
+    IsIso (f.derivedPullbackCounit.app K) ↔ QuasiIso ((F).map π) := by
+  rw [← isIso_Q_map_iff_quasiIso, ← isIso_comp_left_iff
+    (f.derivedPullback.map (Q.map π)) (f.derivedPullbackCounit.app K)]
+  have h := f.derivedPullbackCounit.naturality π
+  simp only [Functor.comp_map] at h
+  rw [h, isIso_comp_left_iff]
+
 end AlgebraicGeometry.Scheme.Hom

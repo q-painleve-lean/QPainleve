@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Homology.DerivedCategory.Single.Comparison
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Equivalence
 
 /-! # Base change of the recovered projective module -/
@@ -36,12 +37,22 @@ variable (K : DerivedCategory (ModuleCat.{u} R)) [K.IsGE j] [K.IsLE j]
 
 /-- An object concentrated in degree `j` with flat homology stays concentrated
 in that degree after an arbitrary derived change of rings. -/
-@[expose, simps! hom inv]
 def flatSingleBaseChangeIso :
     (derivedExtendScalars f).obj K ≅
       (Σ').obj ((ModuleCat.extendScalars f).obj ((H).obj K)) :=
-  (derivedExtendScalars f).mapIso (isoSingleFunctorHomology K j) ≪≫
-    f.derivedExtendScalarsSingleIso ((H).obj K) j
+  singleFunctorComparisonIso (f.derivedExtendScalarsSingleHom j) K
+
+@[simp] theorem flatSingleBaseChangeIso_hom :
+    (flatSingleBaseChangeIso f j K).hom =
+      (derivedExtendScalars f).map (isoSingleFunctorHomology K j).hom ≫
+        (f.derivedExtendScalarsSingleHom j).app ((H).obj K) :=
+  singleFunctorComparisonIso_hom _ _
+
+@[simp] theorem flatSingleBaseChangeIso_inv :
+    (flatSingleBaseChangeIso f j K).inv =
+      inv ((f.derivedExtendScalarsSingleHom j).app ((H).obj K)) ≫
+        (derivedExtendScalars f).map (isoSingleFunctorHomology K j).inv :=
+  singleFunctorComparisonIso_inv _ _
 
 /-- Identify the homology after derived base change with ordinary extension of
 scalars when the only homology module is flat. -/
@@ -59,13 +70,8 @@ variable {K} {L : DerivedCategory (ModuleCat.{u} R)} [L.IsGE j] [L.IsLE j]
 theorem flatSingleBaseChangeIso_hom_naturality (a : K ⟶ L) :
     (derivedExtendScalars f).map a ≫ (flatSingleBaseChangeIso f j L).hom =
       (flatSingleBaseChangeIso f j K).hom ≫
-        (Σ').map ((ModuleCat.extendScalars f).map ((H).map a)) := by
-  dsimp only [flatSingleBaseChangeIso, Iso.trans_hom, CategoryTheory.Functor.mapIso_hom]
-  rw [← Category.assoc, ← CategoryTheory.Functor.map_comp,
-    isoSingleFunctorHomology_hom_naturality (q := j) a, CategoryTheory.Functor.map_comp,
-    Category.assoc, Category.assoc, RingHom.derivedExtendScalarsSingleIso_hom,
-    RingHom.derivedExtendScalarsSingleIso_hom]
-  exact congrArg (_ ≫ ·) ((f.derivedExtendScalarsSingleHom j).naturality ((H).map a))
+        (Σ').map ((ModuleCat.extendScalars f).map ((H).map a)) :=
+  singleFunctorComparisonIso_hom_naturality (f.derivedExtendScalarsSingleHom j) a
 
 @[reassoc]
 theorem flatHomologyBaseChangeIso_hom_naturality (a : K ⟶ L) :
@@ -97,13 +103,13 @@ def fixedRankSingleBaseChangeIso :
     (fixedRankSingleBaseChangeIso f j r).hom.app K =
       (derivedExtendScalars f).map (isoSingleFunctorHomology K.obj j).hom ≫
         (f.derivedExtendScalarsSingleHom j).app ((H).obj K.obj) := by
-  simp [fixedRankSingleBaseChangeIso, flatSingleBaseChangeIso]
+  simp [fixedRankSingleBaseChangeIso]
 
 @[simp] theorem fixedRankSingleBaseChangeIso_inv_app (K : D) :
     (fixedRankSingleBaseChangeIso f j r).inv.app K =
       inv ((f.derivedExtendScalarsSingleHom j).app ((H).obj K.obj)) ≫
         (derivedExtendScalars f).map (isoSingleFunctorHomology K.obj j).inv := by
-  simp [fixedRankSingleBaseChangeIso, flatSingleBaseChangeIso]
+  simp [fixedRankSingleBaseChangeIso]
 
 /-- Homology commutes naturally with every base change on the rank locus. -/
 def fixedRankHomologyBaseChangeIso :
