@@ -96,4 +96,12 @@ def cotangentHomEquivExtOne :
   exact TauCeti.homBoundary_apply R I.shortExact_quotientShortComplex N
     (ofHom (I.cotangentHomEquiv M f))
 
+/-- The pushout of the quotient sequence along a map out of the ideal
+corresponds to that map descended to the conormal module. -/
+@[simp] theorem cotangentHomEquivExtOne_symm_extClass_comp_mk₀ (g : I →ₗ[R] M) :
+    (I.cotangentHomEquivExtOne M).symm
+      (I.shortExact_quotientShortComplex.extClass.comp (Ext.mk₀ (ofHom g)) (add_zero 1)) =
+      (I.cotangentHomEquiv M).symm g := by
+  rw [LinearEquiv.symm_apply_eq, cotangentHomEquivExtOne_apply, LinearEquiv.apply_symm_apply]
+
 end Ideal

@@ -5,8 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Self
+public import QPainleve.AlgebraicGeometry.Modules.Stalk.Scalar
 public import QPainleve.AlgebraicGeometry.Modules.Skyscraper.Ext.Orthogonal
+import QPainleve.Algebra.Category.ModuleCat.Ext.ScalarTower
+import TauCeti.Algebra.Homology.Ext.Basic
 import Mathlib.Algebra.Category.ModuleCat.Ext.Finite
 import TauCeti.RingTheory.LocalRing.ResidueField.Quotient
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure
@@ -30,23 +32,38 @@ local notation "P" => (skyscraperResidueField p)
 
 open scoped ModuleCat.Algebra
 
-/-- For a Noetherian stalk with module-finite residue field, self-extensions
-are finite over the base in every degree, even at a singularity. -/
-theorem moduleFinite_selfExt_skyscraperResidueField [IsNoetherianRing R]
-    [Module.Finite k κ] (n : ℕ) : Module.Finite k (Ext.{u} P P n) := by
+/-- Ext into a residue field skyscraper is finite over the base in every degree
+if the source stalk is finite over its Noetherian local ring and the residue
+field is finite over the base. -/
+theorem moduleFinite_ext_to_skyscraperResidueField [IsNoetherianRing R]
+    [Module.Finite k κ] (M : X.Modules) [Module.Finite R ((linearStalkFunctor p).obj M)]
+    (n : ℕ) : Module.Finite k (Ext.{u} M P n) := by
+  let V := (linearStalkFunctor p).obj M
   let K := ModuleCat.of R κ
-  have := Ext.isScalarTower_moduleCat.{u, u, u} (N := K) (M := K) k n
-  have ht : Module.IsTorsionBySet R (Ext.{u} K K n) (maximalIdeal R) := by
+  have := Ext.isScalarTower_moduleCat.{u, u, u} (N := V) (M := K) k n
+  have ht : Module.IsTorsionBySet R (Ext.{u} V K n) (maximalIdeal R) := by
     intro x r
     refine Ext.smul_eq_zero_of_smul_id_eq_zero ?_ x
     ext y
     exact ResidueField.smul_eq_zero_of_mem_maximalIdeal r.property y
-  let : Module κ (Ext.{u} K K n) := ht.module
-  have : IsScalarTower R κ (Ext.{u} K K n) := ht.isScalarTower
-  have : IsScalarTower k κ (Ext.{u} K K n) := ht.isScalarTower
-  have : Module.Finite κ (Ext.{u} K K n) := Module.Finite.of_restrictScalars_finite R _ _
-  have : Module.Finite k (Ext.{u} K K n) := Module.Finite.trans κ _
-  exact Module.Finite.equiv (skyscraperResidueFieldSelfExtEquiv p k n).symm
+  let : Module κ (Ext.{u} V K n) := ht.module
+  have : IsScalarTower R κ (Ext.{u} V K n) := ht.isScalarTower
+  have : IsScalarTower k κ (Ext.{u} V K n) := ht.isScalarTower
+  have : Module.Finite κ (Ext.{u} V K n) := Module.Finite.of_restrictScalars_finite R _ _
+  have : Module.Finite k (Ext.{u} V K n) := Module.Finite.trans κ _
+  let e := LinearEquiv.ofBijective ((linearStalkFunctor p).mapExtLinearMap k M P n)
+    (mapExt_linearStalkFunctor_bijective_of_iso_skyscraper p M
+      (skyscraperResidueFieldIsoSkyscraper p) n)
+  exact Module.Finite.equiv (e.trans (TauCeti.extLinearEquivOfIso k (Iso.refl V)
+    (skyscraperResidueFieldStalkLinearEquiv p).toModuleIso n)).symm
+
+/-- At a Noetherian stalk with module-finite residue field, self-extensions
+are finite over the base even at a singularity. -/
+theorem moduleFinite_selfExt_skyscraperResidueField [IsNoetherianRing R]
+    [Module.Finite k κ] (n : ℕ) : Module.Finite k (Ext.{u} P P n) := by
+  have : Module.Finite R ((linearStalkFunctor p).obj P) :=
+    Module.Finite.equiv (skyscraperResidueFieldStalkLinearEquiv p).symm
+  exact moduleFinite_ext_to_skyscraperResidueField p k P n
 
 variable [HasDerivedCategory.{w} X.Modules]
 

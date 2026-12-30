@@ -113,8 +113,8 @@ theorem subsingleton_hom_skyscraperResidueField_shift_of_outside
       (X := D) (Y := D) TStructure.t 0 0 i (by lia)
   obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le h
   exact (Ext.homEquiv.{w, u} (n := n)).subsingleton_congr.mp
-    (subsingleton_selfExt_skyscraperResidueField_of_ringKrullDim_lt p
-      (by simpa using hi.resolve_left (by lia)))
+    (subsingleton_ext_of_iso_skyscraper_of_ringKrullDim_lt p P
+      (skyscraperResidueFieldIsoSkyscraper p) (by simpa using hi.resolve_left (by lia)))
 
 /-- At a regular point of dimension at most one, the shifted product of two
 degree-one endomorphisms vanishes. -/

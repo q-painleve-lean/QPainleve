@@ -74,7 +74,8 @@ by the given residue scalar. -/
 
 /-- The inverse sends a functional to the extension obtained by pushing out
 the maximal ideal sequence along the induced linear map. -/
-theorem skyscraperResidueFieldExtOneEquiv_symm_apply (φ : Module.Dual κ (CotangentSpace A)) :
+@[simp] theorem skyscraperResidueFieldExtOneEquiv_symm_apply
+    (φ : Module.Dual κ (CotangentSpace A)) :
     skyscraperResidueFieldSelfExtAddEquiv p 1 ((skyscraperResidueFieldExtOneEquiv p k).symm φ) =
       (maximalIdeal A).cotangentHomEquivExtOne (A ⧸ maximalIdeal A) φ := by
   rw [← skyscraperResidueFieldSelfExtEquiv_apply p k]
