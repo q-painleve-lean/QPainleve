@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.LineBundle.Ample
 import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Ample
 import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Abelian
 
-/-! # Epimorphisms from negative twists in a triangulated subcategory -/
+/-! # Epimorphisms from sums of negative twists -/
 
 public section
 
@@ -22,11 +22,11 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} [IsLocallyNoetherian X] [HasDerivedCategory.{w} X.Modules]
     (P : ObjectProperty (DerivedCategory X.Modules))
-    [P.IsTriangulated] [P.IsClosedUnderIsomorphisms] {L : InvertibleSheaf X}
+    [P.IsClosedUnderFiniteProducts] [P.IsClosedUnderIsomorphisms] {L : InvertibleSheaf X}
 
-/-- If a triangulated subcategory contains infinitely many negative powers of an
-ample line bundle, every coherent sheaf is a quotient of a coherent sheaf in the
-subcategory, with coherent kernel. -/
+/-- If a class closed under isomorphisms and finite products contains arbitrarily
+negative powers of an ample line bundle, every coherent sheaf is a quotient of
+a coherent sheaf in the class, with coherent kernel. -/
 theorem exists_epi_singleFunctor_of_isAmple (hL : (LineBundleClass.mk L).IsAmple)
     (h : ∃ᶠ n in atTop, P ((singleFunctor X.Modules 0).obj (TauCeti.tensorPow L n).dual.obj))
     (M : X.Modules) [M.IsFinitePresentation] :

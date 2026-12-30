@@ -30,14 +30,8 @@ theorem rightOrthogonal_triangEnvelope_ofObj_obj₃_iff {ι : Type*} (B : ι →
   · intro h i n
     exact h _ ⟨_, n, Iso.refl _, ofObj_apply B i⟩
   · rintro h Y ⟨_, n, e, ⟨i⟩⟩
-    constructor
-    · intro a b hab
-      rw [← cancel_epi e.inv]
-      apply (h i n).injective
-      simp only [Category.assoc, hab]
-    · intro a
-      obtain ⟨b, hb⟩ := (h i n).surjective (e.inv ≫ a)
-      change b ≫ T.mor₁ = _ at hb
-      exact ⟨e.hom ≫ b, by simp only [Category.assoc, hb, Iso.hom_inv_id_assoc]⟩
+    exact (MorphismProperty.isColocal_single_iff_bijective T.mor₁ Y).mp
+      ((MorphismProperty.single T.mor₁).isColocal.prop_of_iso e.symm
+        ((MorphismProperty.isColocal_single_iff_bijective T.mor₁ _).mpr (h i n)))
 
 end CategoryTheory.ObjectProperty

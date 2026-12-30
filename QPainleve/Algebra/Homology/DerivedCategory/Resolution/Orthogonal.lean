@@ -7,6 +7,7 @@ module
 
 public import QPainleve.CategoryTheory.Triangulated.Orthogonal.Telescope
 public import TauCeti.Algebra.Homology.DerivedCategory.Bounded.Generation
+import QPainleve.Algebra.Homology.DerivedCategory.Homology.Bounds
 import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
 import Mathlib.CategoryTheory.Abelian.Exact
 
@@ -21,17 +22,6 @@ universe w v u
 namespace DerivedCategory
 
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
-
-private theorem homologyFunctor_map_eq_zero_of_shift_single {M N : C} (i : ℕ)
-    (f : ((singleFunctor C 0).obj M)⟦(i : ℤ)⟧ ⟶
-      ((singleFunctor C 0).obj N)⟦((i + 1 : ℕ) : ℤ)⟧) (n : ℤ) :
-    (homologyFunctor C n).map f = 0 := by
-  by_cases hn : n < -(i : ℤ)
-  · have := TStructure.t.isGE_shift ((singleFunctor C 0).obj M) 0 i (-i)
-    exact (isZero_of_isGE _ (-i) n hn).eq_of_src _ _
-  · have := TStructure.t.isLE_shift ((singleFunctor C 0).obj N) 0
-      ((i + 1 : ℕ) : ℤ) (-((i + 1 : ℕ) : ℤ))
-    exact (isZero_of_isLE _ (-((i + 1 : ℕ) : ℤ)) n (by lia)).eq_of_tgt _ _
 
 /-- If every object of `D` admits an epimorphism from an object lying in `P` in degree
 zero with kernel again in `D`, then all objects of `D` in degree zero belong to the
@@ -63,8 +53,13 @@ theorem leftOrthogonal_rightOrthogonal_singleFunctor_of_epi
     ⟨fun g hg ↦ (isIso_iff C g).mpr hg⟩
   apply P.rightOrthogonal.leftOrthogonal.prop_of_iso
     ((shiftFunctorZero (DerivedCategory C) ℤ).app _)
-  exact P.leftOrthogonal_rightOrthogonal_of_map_eq_zero hH (Y := Y) f hf
-    (fun n i ↦ homologyFunctor_map_eq_zero_of_shift_single i (f i) n)
+  refine P.leftOrthogonal_rightOrthogonal_of_map_eq_zero hH (Y := Y) f hf ?_
+  intro n i
+  have := TStructure.t.isGE_shift ((singleFunctor C 0).obj (X i).val) 0 i (-i)
+  have := TStructure.t.isLE_shift ((singleFunctor C 0).obj (X (i + 1)).val) 0
+    ((i + 1 : ℕ) : ℤ) (-((i + 1 : ℕ) : ℤ))
+  exact homologyFunctor_map_eq_zero_of_isGE_of_isLE (f i) (-i) (-((i + 1 : ℕ) : ℤ))
+    (by lia) n
 
 /-- A class admitting resolutions by objects of a shift-stable class controls
 all bounded complexes whose homology belongs to the resolved class. -/

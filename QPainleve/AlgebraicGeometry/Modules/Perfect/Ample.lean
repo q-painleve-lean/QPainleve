@@ -28,7 +28,7 @@ open Filter
 variable [IsLocallyNoetherian X] {L : InvertibleSheaf X}
 
 /-- Any unbounded set of exponents suffices for generation by negative powers.
-The scheme need not be regular or separated. -/
+No regularity hypothesis is required. -/
 theorem triangEnvelope_tensorPow_dual_eq_isPerfect (hL : (LineBundleClass.mk L).IsAmple)
     {s : Set ℕ} (hs : ∃ᶠ n in atTop, n ∈ s) :
     (ofObj (fun i : s ↦ (singleFunctor X.Modules 0).obj
