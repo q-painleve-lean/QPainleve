@@ -7,8 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Tail
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
-import QPainleve.AlgebraicGeometry.Chow.CartierIntersection
+import QPainleve.AlgebraicGeometry.Chow.Cartier.Intersection
 import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 
 /-!
@@ -31,8 +30,6 @@ namespace TauCeti.AlgebraicGeometry.BlowupTower
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
   (k : Type u) [Field k] [X.Over (Spec (.of k))]
-
-local notation "Pic" Z:arg => Additive (LineBundleClass Z)
 
 local notation "f" => (X ↘ Spec (CommRingCat.of k))
 
@@ -61,34 +58,42 @@ theorem eulerCharBelow_pullback_mul_exceptionalTail_eq_classIntersectionNumber
   simpa only [intersectionNumber_def, eulerDegree_eq_eulerCharBelow_sub, hz, zero_sub,
     ← sub_eq_add_neg, sub_left_inj] using ha
 
-/-- Suppose the components have the successive difference classes and the
-last total class of a chain of blowups. If intersection minus residue degree
-is constant along the chain, the twist has that degree on the last component
-and degree zero on the others. The indices may skip blowups away from the chain. -/
+/-- The twisted degree is the difference of successive total pairings corrected
+by their residue degrees. The last component has the final corrected pairing. -/
 theorem intersectionNumber_mul_exceptionalTail_chain
     {m : ℕ} (σ : Fin (m + 1) ↪o Fin n)
     (D : Fin (m + 1) → Y.IdealSheafData) (hD : ∀ l, (D l).IsEffectiveCartier)
-    (hd : ∀ l, topologicalKrullDim (D l).subscheme < 2)
     (hstep : ∀ l : Fin m, (mk (hD l.castSucc).toInvertibleSheaf)⁻¹ =
       T.exceptionalClass (σ l.castSucc) / T.exceptionalClass (σ l.succ))
     (hlast : (mk (hD (Fin.last m)).toInvertibleSheaf)⁻¹ = T.exceptionalClass (σ (Fin.last m)))
-    (a : Pic X × (Fin n → ℤ)) {c : ℤ}
-    (ha : ∀ l, Chow.classIntersectionNumber k Y (T.picardHom a).toMul
-      (T.exceptionalClass (σ l)) - (hT.centreResidueDegree k (σ l) : ℤ) = c)
-    (l : Fin (m + 1)) :
-    intersectionNumber k (D l).subschemeι ((T.picardHom a).toMul * T.exceptionalTail (σ 0)) =
-      if l = Fin.last m then c else 0 := by
-  have hw (j : Fin (m + 1)) : (hT.centreResidueDegree k (σ j) : ℤ) * (-a.2 (σ j) - 1) = c := by
-    rw [← ha j, hT.classIntersectionNumber_picardHom_exceptionalClass k a]
-    ring
+    (L : LineBundleClass Y) (l : Fin (m + 1))
+    {i : Fin n} (hi : i ≤ σ l)
+    (hd : topologicalKrullDim (D l).subscheme ≤ 1) :
+    let p := fun j ↦ Chow.classIntersectionNumber k Y L (T.exceptionalClass (σ j)) -
+      (hT.centreResidueDegree k (σ j) : ℤ)
+    intersectionNumber k (D l).subschemeι (L * T.exceptionalTail i) =
+      Fin.lastCases (motive := fun _ ↦ ℤ) (p (Fin.last m))
+        (fun j ↦ p j.castSucc - p j.succ) l := by
+  have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
+  have := T.toBase.isProper_over (Spec (.of k))
+  dsimp only
+  rw [intersectionNumber_mul_of_topologicalKrullDim_le_one k hd]
   induction l using Fin.lastCases with
   | last =>
-    rw [ite_eq_left rfl, hT.intersectionNumber_mul_exceptionalTail k (hD _) (hd _)
-      (σ.monotone (Fin.zero_le _)) hlast, hw]
-  | cast l =>
-    rw [ite_eq_right l.castSucc_ne_last, hT.intersectionNumber_mul_exceptionalTail_of_div k
-      (hD _) (hd _) (σ.monotone (Fin.zero_le _)) (σ.monotone (Fin.zero_le _))
-      (σ.strictMono l.castSucc_lt_succ).ne (hstep l), hw, hw, sub_self]
+    have ht := hT.intersectionNumber_mul_exceptionalTail k (hD _)
+      (hd.trans_lt (by decide)) hi hlast 0
+    simp only [map_zero, toMul_zero, one_mul, Prod.snd_zero, Pi.zero_apply] at ht
+    rw [← Chow.classIntersectionNumber_eq_intersectionNumber_of_isEffectiveCartier k (hD _) hd,
+      hlast, ht, Fin.lastCases_last]
+    ring
+  | cast j =>
+    have he := Chow.classIntersectionNumber_sub_of_div_eq_inv_mk k (hD _) hd (hstep j).symm L
+    have ht := hT.intersectionNumber_mul_exceptionalTail_of_div k (hD _)
+      (hd.trans_lt (by decide)) hi (hi.trans (σ.monotone j.castSucc_lt_succ.le))
+      (σ.strictMono j.castSucc_lt_succ).ne (hstep j) 0
+    simp only [map_zero, toMul_zero, one_mul, Prod.snd_zero, Pi.zero_apply] at ht
+    rw [← he, ht, Fin.lastCases_castSucc]
+    ring
 
 end IsRegularPointTower
 

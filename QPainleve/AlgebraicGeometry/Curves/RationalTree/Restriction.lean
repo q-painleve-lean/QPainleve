@@ -1,0 +1,91 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Residual
+public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.ResidualFactors
+import TauCeti.Order.Fin.Induction
+
+/-! # Restriction to tails of a chain with nonnegative degrees -/
+
+public section
+
+open AlgebraicGeometry CategoryTheory TauCeti.AlgebraicGeometry LineBundleClass
+open AlgebraicGeometry.Scheme.IdealSheafData
+
+universe u
+
+namespace AlgebraicGeometry.Scheme.IdealSheafData
+
+variable {X : Scheme.{u}} {m : ℕ} {E : Fin (m + 1) → X.IdealSheafData}
+    {k : Type u} [Field k] [X.Over (Spec (.of k))]
+    {L : InvertibleSheaf X}
+
+variable {i j : Fin (m + 1)} (hij : i ≤ j)
+    (hu : ∀ l : Fin m, i ≤ l.castSucc → l.castSucc < j →
+      E l.castSucc = residualFactors E l.castSucc ⊓ E l.succ)
+
+local notation "res " h:arg => tensorRestrictionMap k L.obj h
+
+variable (hp : ∀ l : Fin m, i ≤ l.castSucc → l.castSucc < j →
+      IsIso ((residualFactors E l.castSucc ⊔ E l.succ).subscheme ↘ Spec (.of k)))
+    {d : Fin (m + 1) → ℕ}
+    (ha : ∀ l ∈ Finset.Ico i j, HasNonnegativeTreeDegree k L (residualFactors E l) (d l))
+
+include hp ha
+
+private theorem surjective_of_treeDegree :
+    Function.Surjective (res (le_of_eq_residualFactors_inf_succ hij hu)) :=
+  surjective_tensorRestrictionMap_of_isGloballyGenerated_residualFactors hij hu hp
+    (fun _ hl hl' ↦ (ha _ (Finset.mem_Ico.mpr ⟨hl, hl'⟩)).isGloballyGenerated)
+
+/-- The restriction kernel is finite even if the retained tail has infinitely
+many sections. Its dimension is the sum of the discarded degrees. -/
+theorem finite_and_finrank_ker_tensorRestrictionMap_of_residualFactors :
+    Module.Finite k (LinearMap.ker (res (le_of_eq_residualFactors_inf_succ hij hu))) ∧
+    Module.finrank k (LinearMap.ker (res (le_of_eq_residualFactors_inf_succ hij hu))) =
+      ∑ l ∈ Finset.Ico i j, d l := by
+  induction i, j, hij using Fin.le_induction_castSucc with
+  | refl =>
+    rw [tensorRestrictionMap_refl, LinearMap.ker_id]
+    exact ⟨inferInstance, by simp⟩
+  | succ i l hle ih =>
+    have hlt := l.castSucc_lt_succ
+    have hu' := fun a ha (hb : Fin.castSucc a < l.castSucc) ↦ hu a ha (hb.trans hlt)
+    have hp' := fun a ha (hb : Fin.castSucc a < l.castSucc) ↦ hp a ha (hb.trans hlt)
+    have ha' := fun a (h : a ∈ Finset.Ico i l.castSucc) ↦
+      ha a (Finset.Ico_subset_Ico_right hlt.le h)
+    obtain ⟨hf, hr⟩ := ih hu' hp' ha'
+    have hs := surjective_of_treeDegree hle hu' hp' ha'
+    have := hp l hle hlt
+    have h₂ : E l.castSucc ≤ E l.succ := (hu l hle hlt).le.trans inf_le_right
+    obtain ⟨hf', hr'⟩ : Module.Finite k (LinearMap.ker (res h₂)) ∧
+        Module.finrank k (LinearMap.ker (res h₂)) = d l.castSucc := by
+      revert h₂
+      rw [hu l hle hlt]
+      intro _
+      exact (ha _ (Finset.mem_Ico.mpr ⟨hle, hlt⟩)).finite_and_finrank_ker_restriction _
+    let f := res (le_of_eq_residualFactors_inf_succ hle hu')
+    let g := res h₂
+    have : Module.Finite k (LinearMap.ker (g ∘ₗ f)) :=
+      Module.Finite.of_exact (f.exact_inclusion_kerCompToKer g) (f.surjective_kerCompToKer g hs)
+    have he := (Finset.insert_Ico_right_eq_Ico_succ_of_not_isMax hle hlt.not_isMax).symm
+    rw [Fin.orderSucc_castSucc] at he
+    rw [← tensorRestrictionMap_comp k L.obj (le_of_eq_residualFactors_inf_succ hle hu') h₂]
+    refine ⟨this, ?_⟩
+    rw [LinearMap.finrank_ker_comp_of_surjective _ hs, hr, hr', he, Finset.sum_insert (by simp),
+      add_comm]
+
+/-- Sections extend uniquely exactly when all discarded degrees vanish. -/
+theorem bijective_tensorRestrictionMap_of_residualFactors_iff :
+    Function.Bijective (res (le_of_eq_residualFactors_inf_succ hij hu)) ↔
+      ∀ l ∈ Finset.Ico i j, d l = 0 := by
+  obtain ⟨hf, hr⟩ := finite_and_finrank_ker_tensorRestrictionMap_of_residualFactors hij hu hp ha
+  rw [Function.Bijective, and_iff_left (surjective_of_treeDegree hij hu hp ha),
+    ← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero, hr,
+    Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Nat.zero_le _)]
+
+end AlgebraicGeometry.Scheme.IdealSheafData
