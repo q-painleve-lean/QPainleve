@@ -39,7 +39,7 @@ theorem isKInjective_tensorLeft (V : FiniteLocallyFreeSheaf X)
 
 /-- The action of finite locally free sheaves on unbounded complexes, functorial
 in the coefficient bundle as well as in the complex. -/
-abbrev derivedTensorLeft (X : Scheme.{u}) [HasDerivedCategory.{v} X.Modules] :
+abbrev derivedTensoringLeft (X : Scheme.{u}) [HasDerivedCategory.{v} X.Modules] :
     FiniteLocallyFreeSheaf X ⥤ DerivedCategory X.Modules ⥤ DerivedCategory X.Modules where
   obj V := (tensorLeft V.obj).mapDerivedCategory
   map φ := NatTrans.mapDerivedCategory ((tensoringLeft X.Modules).map φ.hom)
@@ -58,7 +58,7 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
 associated vector bundle. -/
 def derivedTensorRightIsoDerivedTensorLeft (L : InvertibleSheaf X) :
     derivedTensorRight L ≅
-      (FiniteLocallyFreeSheaf.derivedTensorLeft X).obj
+      (FiniteLocallyFreeSheaf.derivedTensoringLeft X).obj
         ((InvertibleSheaf.toFiniteLocallyFree X).obj L) :=
   have : PreservesLimits (tensorLeft L.obj) :=
     SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj
@@ -83,7 +83,7 @@ lemma derivedTensorRightIsoDerivedTensorLeft_naturality
     {L M : InvertibleSheaf X} (φ : L ⟶ M) :
     derivedTensorRightMap φ ≫ (derivedTensorRightIsoDerivedTensorLeft M).hom =
       (derivedTensorRightIsoDerivedTensorLeft L).hom ≫
-        (FiniteLocallyFreeSheaf.derivedTensorLeft X).map
+        (FiniteLocallyFreeSheaf.derivedTensoringLeft X).map
           ((InvertibleSheaf.toFiniteLocallyFree X).map φ) := by
   have : PreservesLimits (tensorLeft L.obj) :=
     SheafOfModules.preservesLimits_tensorLeft_of_isLocallyFree L.obj

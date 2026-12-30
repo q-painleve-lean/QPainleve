@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.Dual
 public import TauCeti.AlgebraicGeometry.Modules.Derived.DQCoh.Basic
 
@@ -26,12 +27,6 @@ variable {X : Scheme.{u}} [HasDerivedCategory.{v} X.Modules] (L : InvertibleShea
 /-- Twisting complexes by a line bundle using the exact tensor functor. -/
 abbrev derivedTensorRight : DerivedCategory X.Modules ⥤ DerivedCategory X.Modules :=
   (tensorRight L.obj).mapDerivedCategory
-
-instance isEquivalence_derivedTensorRight :
-    (derivedTensorRight L).IsEquivalence := by
-  have : (tensorRight L.obj).asEquivalence.functor.Additive :=
-    inferInstanceAs (tensorRight L.obj).Additive
-  exact (tensorRight L.obj).asEquivalence.mapDerivedCategory.isEquivalence_functor
 
 /-- The action of a morphism of line bundles on derived twists. -/
 abbrev derivedTensorRightMap {L M : InvertibleSheaf X} (φ : L ⟶ M) :

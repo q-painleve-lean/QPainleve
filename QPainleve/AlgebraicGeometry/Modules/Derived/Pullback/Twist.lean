@@ -34,7 +34,7 @@ def derivedPullbackDerivedTensorRightIso :
 
 /-- The pullback and pushforward comparisons intertwine the adjunction unit. -/
 @[reassoc]
-theorem derivedTensorRight_map_derivedPullbackAdj_unit_app (K : DerivedCategory Y.Modules) :
+theorem derivedTensorRight_map_derivedPullbackAdj_unit_app_comp (K : DerivedCategory Y.Modules) :
     (T).map (f.derivedPullbackAdj.unit.app K) ≫
         (f.totalDirectImageDerivedTensorRightIso L).hom.app (f.derivedPullback.obj K) =
       f.derivedPullbackAdj.unit.app ((T).obj K) ≫
@@ -44,7 +44,7 @@ theorem derivedTensorRight_map_derivedPullbackAdj_unit_app (K : DerivedCategory 
 
 /-- The two twist comparisons intertwine the adjunction counit. -/
 @[reassoc]
-theorem derivedPullback_map_totalDirectImageDerivedTensorRightIso_hom_app
+theorem derivedPullback_map_totalDirectImageDerivedTensorRightIso_hom_app_comp_counit
     (K : DerivedCategory X.Modules) :
     f.derivedPullback.map ((f.totalDirectImageDerivedTensorRightIso L).hom.app K) ≫
         f.derivedPullbackAdj.counit.app ((U).obj K) =
@@ -60,7 +60,7 @@ theorem isIso_derivedPullbackAdj_unit_app_derivedTensorRight_iff (K : DerivedCat
       IsIso (f.derivedPullbackAdj.unit.app K) := by
   rw [← isIso_comp_right_iff _
       (f.totalDirectImage.map ((f.derivedPullbackDerivedTensorRightIso L).hom.app K)),
-    ← f.derivedTensorRight_map_derivedPullbackAdj_unit_app,
+    ← f.derivedTensorRight_map_derivedPullbackAdj_unit_app_comp,
     isIso_comp_right_iff]
   exact isIso_iff_of_reflects_iso _ (T)
 
@@ -72,7 +72,7 @@ theorem isIso_derivedPullbackAdj_counit_app_derivedTensorRight_iff (K : DerivedC
       IsIso (f.derivedPullbackAdj.counit.app K) := by
   rw [← isIso_comp_left_iff
       (f.derivedPullback.map ((f.totalDirectImageDerivedTensorRightIso L).hom.app K)) _,
-    f.derivedPullback_map_totalDirectImageDerivedTensorRightIso_hom_app,
+    f.derivedPullback_map_totalDirectImageDerivedTensorRightIso_hom_app_comp_counit,
     isIso_comp_left_iff]
   exact isIso_iff_of_reflects_iso _ (U)
 
@@ -88,8 +88,8 @@ theorem derivedPullbackDerivedTensorRightIso_hom_naturality_left
   apply (f.derivedPullbackAdj.homEquiv _ _).injective
   simp only [Adjunction.homEquiv_unit, Functor.map_comp]
   erw [f.derivedPullbackAdj.unit_naturality_assoc,
-    ← f.derivedTensorRight_map_derivedPullbackAdj_unit_app,
-    ← f.derivedTensorRight_map_derivedPullbackAdj_unit_app_assoc,
+    ← f.derivedTensorRight_map_derivedPullbackAdj_unit_app_comp,
+    ← f.derivedTensorRight_map_derivedPullbackAdj_unit_app_comp_assoc,
     ← (derivedTensorRightMap φ).naturality_assoc,
     f.totalDirectImageDerivedTensorRightIso_hom_naturality_left]
 

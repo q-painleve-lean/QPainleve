@@ -25,8 +25,8 @@ coefficients on the source with pullbacks of coefficients on the target. -/
 def totalDirectImageTensorLeftIsoOfIso {C : Type*} [Category* C]
     {A : C ⥤ FiniteLocallyFreeSheaf Y} {B : C ⥤ FiniteLocallyFreeSheaf X}
     (e : A ⋙ pullback f ≅ B) :
-    A ⋙ derivedTensorLeft Y ⋙ (whiskeringLeft _ _ _).obj f.totalDirectImage ≅
-      B ⋙ derivedTensorLeft X ⋙ (whiskeringRight _ _ _).obj f.totalDirectImage :=
+    A ⋙ derivedTensoringLeft Y ⋙ (whiskeringLeft _ _ _).obj f.totalDirectImage ≅
+      B ⋙ derivedTensoringLeft X ⋙ (whiskeringRight _ _ _).obj f.totalDirectImage :=
   isoWhiskerLeft A (totalDirectImageTensorLeftNatIso f) ≪≫
     (associator _ _ _).symm ≪≫ isoWhiskerRight e _
 
@@ -37,7 +37,7 @@ lemma totalDirectImageTensorLeftIsoOfIso_hom_app_app {C : Type*} [Category* C]
     (e : A ⋙ pullback f ≅ B) (V : C) (K : DerivedCategory X.Modules) :
     ((totalDirectImageTensorLeftIsoOfIso f e).hom.app V).app K =
       (totalDirectImageTensorLeftIso f (A.obj V)).hom.app K ≫
-        f.totalDirectImage.map (((derivedTensorLeft X).map (e.hom.app V)).app K) := by
+        f.totalDirectImage.map (((derivedTensoringLeft X).map (e.hom.app V)).app K) := by
   simp only [totalDirectImageTensorLeftIsoOfIso, Iso.trans_hom, isoWhiskerLeft_hom,
     NatTrans.comp_app, whiskerLeft_app, Iso.symm_hom, associator_inv_app, isoWhiskerRight_hom,
     whiskerRight_app, Category.id_comp, Functor.comp_map, whiskeringRight_obj_map]
@@ -46,9 +46,9 @@ lemma totalDirectImageTensorLeftIsoOfIso_hom_app_app {C : Type*} [Category* C]
 /-- A bundle from the base acts on a complex pushed forward along a section
 by tensoring the original complex on the base. -/
 def totalDirectImageTensorLeftSectionIso (s : SplitEpi f) :
-    pullback f ⋙ derivedTensorLeft X ⋙
+    pullback f ⋙ derivedTensoringLeft X ⋙
       (whiskeringLeft _ _ _).obj s.section_.totalDirectImage ≅
-    derivedTensorLeft Y ⋙ (whiskeringRight _ _ _).obj s.section_.totalDirectImage :=
+    derivedTensoringLeft Y ⋙ (whiskeringRight _ _ _).obj s.section_.totalDirectImage :=
   totalDirectImageTensorLeftIsoOfIso s.section_ (pullbackCompIsoId s.id) ≪≫ leftUnitor _
 
 /-- The comparison along a section uses the identification of the iterated
@@ -58,7 +58,7 @@ lemma totalDirectImageTensorLeftSectionIso_hom_app_app (s : SplitEpi f)
     (V : FiniteLocallyFreeSheaf Y) (K : DerivedCategory Y.Modules) :
     ((totalDirectImageTensorLeftSectionIso f s).hom.app V).app K =
       (totalDirectImageTensorLeftIso s.section_ ((pullback f).obj V)).hom.app K ≫
-        s.section_.totalDirectImage.map (((derivedTensorLeft Y).map
+        s.section_.totalDirectImage.map (((derivedTensoringLeft Y).map
           ((pullbackCompIsoId s.id).hom.app V)).app K) := by
   simp only [totalDirectImageTensorLeftSectionIso, Iso.trans_hom, NatTrans.comp_app,
     leftUnitor_hom_app, NatTrans.id_app]

@@ -30,7 +30,7 @@ def totalDirectImageDerivedTensorRightIso :
   Functor.isoWhiskerLeft _ (derivedTensorRightIsoDerivedTensorLeft L) ≪≫
     FiniteLocallyFreeSheaf.totalDirectImageTensorLeftIso f _ ≪≫
       Functor.isoWhiskerRight
-        ((FiniteLocallyFreeSheaf.derivedTensorLeft X).mapIso
+        ((FiniteLocallyFreeSheaf.derivedTensoringLeft X).mapIso
           (InvertibleSheaf.pullbackToFiniteLocallyFreeIso f L) ≪≫
             (derivedTensorRightIsoDerivedTensorLeft _).symm) _
 
@@ -43,7 +43,7 @@ theorem totalDirectImageDerivedTensorRightIso_hom_app (K : DerivedCategory X.Mod
         (FiniteLocallyFreeSheaf.totalDirectImageTensorLeftIso f
           ((InvertibleSheaf.toFiniteLocallyFree Y).obj L)).hom.app K ≫
         f.totalDirectImage.map
-          (((FiniteLocallyFreeSheaf.derivedTensorLeft X).map
+          (((FiniteLocallyFreeSheaf.derivedTensoringLeft X).map
             (InvertibleSheaf.pullbackToFiniteLocallyFreeIso f L).hom).app K ≫
             (derivedTensorRightIsoDerivedTensorLeft
               ((InvertibleSheaf.pullback f).obj L)).inv.app K) := by
@@ -79,7 +79,7 @@ theorem totalDirectImageDerivedTensorRightIso_hom_naturality_left
       (f.totalDirectImageDerivedTensorRightIso L).hom.app K ≫
         f.totalDirectImage.map
           ((derivedTensorRightMap ((InvertibleSheaf.pullback f).map φ)).app K) := by
-  let A := FiniteLocallyFreeSheaf.derivedTensorLeft X
+  let A := FiniteLocallyFreeSheaf.derivedTensoringLeft X
   have hb := NatTrans.congr_app (derivedTensorRightIsoDerivedTensorLeft_naturality φ)
     (f.totalDirectImage.obj K)
   have he := NatTrans.congr_app

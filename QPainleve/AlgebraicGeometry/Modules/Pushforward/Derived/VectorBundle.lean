@@ -40,7 +40,7 @@ theorem isIso_totalDirectImage_map_pullback_whiskerLeft (V : FiniteLocallyFreeSh
   let e := Functor.isoWhiskerRight
     ((tensorLeft W.obj).mapDerivedCategorySingleFunctor n) f.totalDirectImage
   exact (NatIso.isIso_map_iff e φ).mp
-    (FiniteLocallyFreeSheaf.isIso_totalDirectImage_map_derivedTensorLeft f V _ h)
+    (FiniteLocallyFreeSheaf.isIso_totalDirectImage_map_derivedTensoringLeft f V _ h)
 
 /-- If the direct image of the structure sheaf is the structure sheaf via
 the canonical map and higher direct images vanish, derived direct image
