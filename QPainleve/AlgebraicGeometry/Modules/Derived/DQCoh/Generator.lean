@@ -17,11 +17,11 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open DerivedCategory TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Coherent
 open CategoryTheory.ObjectProperty
 
-universe u
+universe u w
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {X : Scheme.{u}} [HasDerivedCategory.{u} X.Modules]
+variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
 
 /-- A complex with quasi-coherent cohomology is zero if it receives
 only zero morphisms from perfect objects. -/

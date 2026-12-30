@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Generation
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Proper
 public import TauCeti.RingTheory.MvPolynomial.HomogeneousLocalization
+import TauCeti.AlgebraicGeometry.Noetherian
 
 /-! # Generation of perfect complexes on polynomial projective space -/
 
@@ -35,10 +36,6 @@ theorem triangEnvelope_polynomialTwistingSheaf_eq_isPerfect :
     (ofObj (fun m : ℤ ↦
       (singleFunctor (Scheme.Modules Y) 0).obj (twistingSheaf 𝒜 m))).triangEnvelope =
       Scheme.Modules.isPerfect Y := by
-  have : IsLocallyNoetherian Y :=
-    LocallyOfFiniteType.isLocallyNoetherian (Proj.toSpecCoeff _)
-  have : CompactSpace Y :=
-    QuasiCompact.compactSpace_of_compactSpace (Proj.toSpecCoeff _)
   -- Index the coordinates by their range to match the universe of the graded ring.
   let x : I → MvPolynomial I R := MvPolynomial.X
   have hx (a : Set.range x) : a.val ∈ 𝒜 1 := by
@@ -47,7 +44,8 @@ theorem triangEnvelope_polynomialTwistingSheaf_eq_isPerfect :
   have hcover : ⨆ a : Set.range x, Proj.basicOpen 𝒜 a.val = ⊤ :=
     (iSup_range' (Proj.basicOpen 𝒜) x).trans
       (Proj.iSup_basicOpen_eq_top 𝒜 x (MvPolynomial.irrelevant_eq_span_X I R).le)
-  have : IsNoetherian Y := {}
+  have : IsNoetherian Y :=
+    TauCeti.AlgebraicGeometry.isNoetherian_of_finiteType (Proj.toSpecCoeff 𝒜)
   exact triangEnvelope_twistingSheaf_eq_isPerfect _ hx hcover
 
 end AlgebraicGeometry.Proj

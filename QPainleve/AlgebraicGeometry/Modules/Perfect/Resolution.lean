@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Orthogonal
-public import QPainleve.Algebra.Homology.DerivedCategory.Resolution.Orthogonal
+public import QPainleve.AlgebraicGeometry.Modules.Derived.DCoh
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Coherent
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Bounded
 
@@ -24,18 +24,6 @@ universe u
 namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} [HasDerivedCategory.{u} X.Modules]
-
-/-- Bounded coherent complexes are in the double orthogonal of a shift-stable
-class as soon as its sheaves admit successive epimorphisms onto coherent sheaves. -/
-theorem DCohBounded_le_leftOrthogonal_rightOrthogonal_of_epi
-    (P : ObjectProperty (DerivedCategory X.Modules)) [P.IsStableUnderShift ℤ]
-    (h : ∀ M : X.Modules, M.IsFinitePresentation → ∃ (B : X.Modules) (p : B ⟶ M),
-      (kernel p).IsFinitePresentation ∧ Epi p ∧ P ((singleFunctor X.Modules 0).obj B)) :
-    DCohBounded X ≤ P.rightOrthogonal.leftOrthogonal := by
-  intro K hK
-  obtain ⟨hc, hb⟩ := DCohBounded.mem_iff.mp hK
-  exact leftOrthogonal_rightOrthogonal_of_bounded_of_epi (isFinitePresentation X) P h hb
-    (DCoh.mem_iff.mp hc)
 
 /-- Over a Noetherian scheme a small family of perfect complexes generates
 all perfect complexes if its thick envelope provides epimorphisms onto all

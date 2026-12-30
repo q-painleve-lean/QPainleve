@@ -7,7 +7,6 @@ module
 
 public import TauCeti.CategoryTheory.Preadditive.Telescope
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 
 /-! # Telescope maps and compatible families -/
 
