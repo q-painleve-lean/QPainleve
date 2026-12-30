@@ -24,6 +24,7 @@ import TauCeti.AlgebraicGeometry.Blowup.Pullback
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 import TauCeti.AlgebraicGeometry.Curves.Degree.Power
+import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 /-!
 # Orders after a point blowup

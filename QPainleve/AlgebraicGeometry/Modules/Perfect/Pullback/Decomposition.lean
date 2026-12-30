@@ -30,7 +30,8 @@ variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
 
 /-- The cone of the evaluation map is perfect when the complex and its direct
 image are perfect. -/
-theorem isPerfect_derivedPullbackAdj_counitCone {K : DerivedCategory X.Modules}
+theorem isPerfect_derivedPullbackTotalDirectImageAdjunction_counitCone
+    {K : DerivedCategory X.Modules}
     (hK : isPerfect X K) (hR : isPerfect Y (f.totalDirectImage.obj K)) :
     isPerfect X (f.derivedPullbackTotalDirectImageAdjunction.counitCone K) :=
   (isPerfect X).ext_of_isTriangulatedClosed₃ _
@@ -45,7 +46,7 @@ theorem extensionProduct_map_isPerfect_derivedPullback_inf_kernel_eq :
         (isPerfect X ⊓ f.totalDirectImage.kernel) =
       isPerfect X ⊓ (isPerfect Y).inverseImage f.totalDirectImage :=
   f.derivedPullbackTotalDirectImageAdjunction.extensionProduct_map_inf_kernel_eq
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h)
+    (f.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mpr h)
     f.isPerfect_le_inverseImage_derivedPullback
 
 variable [CompactSpace Y] [QuasiSeparatedSpace Y]
@@ -71,7 +72,7 @@ theorem extensionProduct_map_isPerfect_derivedPullback_inf_rightOrthogonal_eq
   rw [he]
   rw [map_le_iff] at hL
   exact f.derivedPullbackTotalDirectImageAdjunction.extensionProduct_map_inf_kernel_eq
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h) hL
+    (f.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mpr h) hL
 
 include h in
 /-- On objects with quasi-coherent direct image, the inclusion of the pullback

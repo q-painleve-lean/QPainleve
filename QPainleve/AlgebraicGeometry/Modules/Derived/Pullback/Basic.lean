@@ -59,7 +59,8 @@ lemma derivedPullbackComplexCounit_app (K : CochainComplex Y.Modules ℤ) :
         (quotientCompQhIso _).hom.app ((F).obj K) := by
   simp [derivedPullbackComplexCounit, mapHomotopyCategoryFactors_hom_app]
 
-instance isIso_derivedPullbackComplexCounit_app (K : CochainComplex Y.Modules ℤ) [K.IsKFlat] :
+instance isIso_derivedPullbackComplexCounit_app (K : CochainComplex Y.Modules ℤ)
+    [IsIso (f.derivedPullbackCounit.app ((HomotopyCategory.quotient _ _).obj K))] :
     IsIso (f.derivedPullbackComplexCounit.app K) := by
   rw [derivedPullbackComplexCounit_app]
   infer_instance

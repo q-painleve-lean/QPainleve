@@ -30,7 +30,7 @@ variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
 
 /-- The unit is invertible at every perfect complex if and only if it is invertible
 at the structure sheaf. This can be checked on bounded finite free models locally. -/
-theorem isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff :
+theorem isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff :
     isPerfect Y ≤ NatTrans.isoLocus f.derivedPullbackTotalDirectImageAdjunction.unit ↔
       IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app
         ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))) := by
@@ -46,7 +46,7 @@ theorem isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff :
   intro x
   let := HasDerivedCategory.standard (f ⁻¹ᵁ U x).toScheme.Modules
   let D := NatTrans.isoLocus (f ∣_ U x).derivedPullbackTotalDirectImageAdjunction.unit
-  rw [f.isIso_derivedRestrict_map_derivedPullbackAdj_unit_app_iff]
+  rw [f.isIso_derivedRestrict_map_derivedPullbackTotalDirectImageAdjunction_unit_app_iff]
   obtain ⟨e⟩ := he x
   refine (NatTrans.isoLocus_iff _ _).mp (D.prop_of_iso e (D.prop_Q_obj_of_bounded (hb x) ?_))
   intro n
@@ -63,6 +63,7 @@ theorem isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff :
       (K := (Functor.const (Discrete I)).obj (𝟙_ Y.Modules))
       (SheafOfModules.isColimitFreeCofan I) fun _ ↦ h
   exact (NatTrans.isoLocus_iff _ _).mpr
-    ((f.isIso_derivedRestrict_map_derivedPullbackAdj_unit_app_iff (U x) _).mp inferInstance)
+    ((f.isIso_derivedRestrict_map_derivedPullbackTotalDirectImageAdjunction_unit_app_iff
+        (U x) _).mp inferInstance)
 
 end AlgebraicGeometry.Scheme.Hom

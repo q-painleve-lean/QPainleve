@@ -39,7 +39,7 @@ theorem map_isPerfect_derivedPullback_eq :
   rw [← triangEnvelope_invertibleSheaf_eq_isPerfect hH]
   apply f.derivedPullbackTotalDirectImageAdjunction.map_triangEnvelope_ofObj_eq
   · exact fun L ↦ (NatTrans.isoLocus_iff _ _).mp
-      (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h _
+      (f.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mpr h _
         (isPerfect_singleFunctor_obj (Y.isInvertible_le_isFiniteLocallyFree _ L.property) _))
   · exact fun L ↦ f.nonempty_iso_derivedPullback_singleFunctor_invertibleSheaf L 0
 

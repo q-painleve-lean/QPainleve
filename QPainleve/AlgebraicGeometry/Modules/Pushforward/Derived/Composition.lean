@@ -5,8 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Adjunction
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Composition
+public import TauCeti.AlgebraicGeometry.Modules.Derived.Pullback
+public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Complex
+import all TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
 import TauCeti.Algebra.Homology.HomotopyCategory.Functor
 
 /-! # Total direct image along composites of scheme morphisms -/
@@ -82,5 +83,17 @@ theorem totalDirectImageCompIso_hom_app_Q_fac (K : CochainComplex X.Modules ℤ)
   simp only [Functor.comp_map, ← map_comp_assoc]
   erw [Iso.hom_inv_id_app_assoc, Category.id_comp, Category.id_comp, Category.id_comp]
   rfl
+
+local notation "J" X:arg => NatIso.mapHomologicalComplex (pushforwardId X) (ComplexShape.up ℤ) ≪≫
+  mapHomologicalComplexIdIso (Scheme.Modules X) (ComplexShape.up ℤ)
+
+/-- The identification for the identity recovers ordinary identity pushforward
+after the map from the termwise image. -/
+@[reassoc (attr := simp)]
+theorem _root_.CochainComplex.totalDirectImageIdIso_hom_app_fac
+    (K : CochainComplex X.Modules ℤ) :
+    (R (𝟙 X)).app K ≫ (totalDirectImageIdIso X).hom.app (Q.obj K) =
+      Q.map ((J X).hom.app K) := by
+  simp [totalDirectImageIdIso]
 
 end AlgebraicGeometry.Scheme.Hom

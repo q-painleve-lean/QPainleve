@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Adjunction
 import TauCeti.Algebra.Homology.HomotopyCategory.Functor
 import QPainleve.AlgebraicGeometry.Modules.Pullback.Identity
-import all TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
+import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Composition
 
 /-! # Composition of derived pullbacks -/
 
@@ -55,15 +55,6 @@ local notation "R" f:arg => rightDerivedFunctorUnit (Scheme.Modules.pushforward 
 local notation "J" X:arg => NatIso.mapHomologicalComplex (pushforwardId X) (ComplexShape.up ℤ) ≪≫
   mapHomologicalComplexIdIso (Scheme.Modules X) (ComplexShape.up ℤ)
 
-/-- The identification for the identity recovers ordinary identity pushforward
-after the map from the termwise image. -/
-@[reassoc (attr := simp)]
-theorem _root_.CochainComplex.totalDirectImageIdIso_hom_app_fac
-    (K : CochainComplex X.Modules ℤ) :
-    (R (𝟙 X)).app K ≫ (totalDirectImageIdIso X).hom.app (Q.obj K) =
-      Q.map ((J X).hom.app K) := by
-  simp [totalDirectImageIdIso]
-
 /-- The identification for the identity on a complex model. -/
 @[reassoc]
 theorem _root_.CochainComplex.derivedPullbackIdIso_hom_app (K : CochainComplex X.Modules ℤ) :
@@ -75,7 +66,7 @@ theorem _root_.CochainComplex.derivedPullbackIdIso_hom_app (K : CochainComplex X
       Iso.hom_inv_id_app, Category.comp_id]
   rw [← cancel_epi ((derivedPullback (𝟙 X)).map (Q.map ((J X).hom.app K))),
     Scheme.Hom.derivedPullbackIdIso_hom_app, ← map_comp_assoc, hJ,
-    map_comp_derivedPullbackAdj_counit_app]
+    map_comp_derivedPullbackTotalDirectImageAdjunction_counit_app]
   erw [(derivedPullbackComplexCounit (𝟙 X)).naturality_assoc, ← Q.map_comp,
     (I X).hom.naturality, Functor.id_map]
   suffices (I X).hom.app ((G (𝟙 X)).obj K) ≫ (J X).hom.app K =

@@ -34,7 +34,7 @@ local notation "a" => Scheme.Modules.pullbackPushforwardAdjunction f
 /-- On complex models the derived unit agrees with the termwise unit after
 the left and right comparison maps. -/
 @[reassoc (attr := simp)]
-theorem derivedPullbackAdj_unit_app_comp (K : CochainComplex Y.Modules ℤ) :
+theorem derivedPullbackTotalDirectImageAdjunction_unit_app_comp (K : CochainComplex Y.Modules ℤ) :
     f.derivedPullbackTotalDirectImageAdjunction.unit.app (Q.obj K) ≫
       f.totalDirectImage.map (f.derivedPullbackComplexCounit.app K) =
     Q.map (((a).mapHomologicalComplex (.up ℤ)).unit.app K) ≫
@@ -51,7 +51,8 @@ theorem derivedPullbackAdj_unit_app_comp (K : CochainComplex Y.Modules ℤ) :
 
 /-- Compatibility of the derived counit with the ordinary counit. -/
 @[reassoc (attr := simp)]
-theorem map_comp_derivedPullbackAdj_counit_app (K : CochainComplex X.Modules ℤ) :
+theorem map_comp_derivedPullbackTotalDirectImageAdjunction_counit_app
+    (K : CochainComplex X.Modules ℤ) :
     f.derivedPullback.map ((G).rightDerivedFunctorUnit.app K) ≫
       f.derivedPullbackTotalDirectImageAdjunction.counit.app (Q.obj K) =
     f.derivedPullbackComplexCounit.app (((G).mapHomologicalComplex (.up ℤ)).obj K) ≫

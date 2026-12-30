@@ -14,6 +14,7 @@ import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import TauCeti.AlgebraicGeometry.Restrict
+import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 /-!
 # Closed points in the smooth locus of a curve

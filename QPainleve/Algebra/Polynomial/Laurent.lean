@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Polynomial.Laurent.Augmentation
-public import TauCeti.Algebra.Polynomial.Laurent.Reduced
 
 /-!
 # Binomial evaluation in Laurent polynomial rings

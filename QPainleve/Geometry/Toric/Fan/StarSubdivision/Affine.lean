@@ -355,7 +355,7 @@ private theorem starSubdivisionChart_inf_eq {σ : PointedCone ℝ V}
       PointedCone.hull ℝ {i (b 0 + b 1)} := by
   classical
   let := Fintype.ofEquiv _ e
-  have hsum := hσ.sum_primitiveGenerator_allRays hi b e hb
+  have hsum := hσ.toIsToricCone.sum_primitiveGenerator_allRays hi e
   have hS (k : Fin 2) : ∃ ρ ∈ allRays hσ,
       some ρ ∉ ({none, some (e k.rev)} : Set (Option (ToricRay σ))) :=
     ⟨e k, (ToricRay.mem_faceFinset _ _).2 (e k).val.isFaceOf.le,
@@ -373,7 +373,8 @@ private theorem starSubdivisionChart_inf_eq {σ : PointedCone ℝ V}
       starSubdivisionCone hi (allRays hσ) hσ.toIsToricCone {none, some (e j.rev.rev)} = _
   rw [starSubdivisionCone_inf hi (allRays hσ) hσ.toIsToricCone
     (hσ.linearIndependent_primitiveGenerator hi) (hS j) (hS j.rev), hinter]
-  simp only [starSubdivisionCone_def, Set.image_singleton, starSubdivisionGenerator_none, hsum]
+  simp only [starSubdivisionCone_def, Set.image_singleton, starSubdivisionGenerator_none,
+    hsum, ← hb]
 
 private theorem blowupRatio_eval_sum (j : Fin 2) :
     hi.realCharacter (blowupRatio hi b j : N →+ ℤ) (i (b 0 + b 1)) = 0 := by

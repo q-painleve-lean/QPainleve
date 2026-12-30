@@ -36,7 +36,7 @@ theorem starSubdivisionCone_pair_eq_hull {σ : PointedCone ℝ V}
     starSubdivisionCone hi (ToricRay.faceFinset (PointedCone.IsFaceOf.refl σ) hσ.fg)
         hσ.toIsToricCone {none, some (e j)} =
       PointedCone.hull ℝ {i (b 0 + b 1), i (b j)} := by
-  have hsum := hσ.sum_primitiveGenerator_allRays hi b e hb
+  have hsum := hσ.toIsToricCone.sum_primitiveGenerator_allRays hi e
   simp only [starSubdivisionCone_def, Set.image_insert_eq, Set.image_singleton,
     starSubdivisionGenerator_none, starSubdivisionGenerator_some, hsum, ← hb]
 

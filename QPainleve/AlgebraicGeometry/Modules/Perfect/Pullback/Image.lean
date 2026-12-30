@@ -34,7 +34,7 @@ theorem map_isPerfect_derivedPullback_iff (K : DerivedCategory X.Modules) :
     (isPerfect Y).map f.derivedPullback K ↔ isPerfect Y (f.totalDirectImage.obj K) ∧
       IsIso (f.derivedPullbackTotalDirectImageAdjunction.counit.app K) := by
   rw [f.derivedPullbackTotalDirectImageAdjunction.map_eq_inverseImage_inf_isoLocus_counit
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h)]
+    (f.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mpr h)]
   exact and_congr_right fun _ ↦ NatTrans.isoLocus_iff _ _
 
 include h in
@@ -49,6 +49,6 @@ theorem map_isPerfect_derivedPullback_iff_leftOrthogonal
       f.derivedPullbackTotalDirectImageAdjunction.isIso_counit_app_iff_leftOrthogonal ?_
     (f.isPerfect_le_inverseImage_derivedPullback _ hk) hK
   exact (NatTrans.isoLocus_iff _ _).mp
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h _ hk)
+    (f.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mpr h _ hk)
 
 end AlgebraicGeometry.Scheme.Hom

@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.PicardGroup.Contraction
-public import TauCeti.RingTheory.PicardGroup.LinearMap
+import TauCeti.RingTheory.PicardGroup.LinearMap
 
 /-!
 # Normalizing a module by an invertible module

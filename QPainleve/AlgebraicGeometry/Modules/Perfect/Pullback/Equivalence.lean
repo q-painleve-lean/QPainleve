@@ -34,7 +34,7 @@ object property without changing the underlying functors. -/
   f.derivedPullbackTotalDirectImageAdjunction.equivalenceOfIsoLocus _ _
     (fun _ hK ↦ e.le _ ((isPerfect Y).prop_map_obj _ hK))
     (fun K hK ↦ ((f.map_isPerfect_derivedPullback_iff h K).mp (e.ge K hK)).1)
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h)
+    (f.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mpr h)
     (fun K hK ↦ (NatTrans.isoLocus_iff _ _).mpr
       ((f.map_isPerfect_derivedPullback_iff h K).mp (e.ge K hK)).2)
 
@@ -96,7 +96,8 @@ lemma perfectEquivalenceMapDerivedPullback_counitIso_hom_app_hom
 lemma perfectEquivalenceMapDerivedPullback_unitIso_inv_app_hom
     (V : (isPerfect Y).FullSubcategory) :
     have := (NatTrans.isoLocus_iff _ _).mp
-      (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h _ V.property)
+      (f.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mpr
+          h _ V.property)
     ((E).unitIso.inv.app V).hom =
       eqToHom (by simp) ≫ inv (f.derivedPullbackTotalDirectImageAdjunction.unit.app V.obj) := by
   exact Adjunction.equivalenceOfIsoLocus_unitIso_inv_app_hom _ _ _ _ _ _ _ _
@@ -115,7 +116,7 @@ instance [hu : IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app
     ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules)))] :
     ((isPerfect Y).map f.derivedPullback).IsTriangulated := by
   rw [f.derivedPullbackTotalDirectImageAdjunction.map_eq_inverseImage_inf_isoLocus_counit
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr hu)]
+    (f.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mpr hu)]
   infer_instance
 
 include h e in

@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.Spectrum.Prime.Topology
+public import Mathlib.RingTheory.Spectrum.Prime.Topology
+import TauCeti.RingTheory.Spectrum.Prime.Topology
 import QPainleve.Topology.Sets.Opens
 
 /-!

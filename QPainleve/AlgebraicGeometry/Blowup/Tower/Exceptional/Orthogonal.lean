@@ -39,8 +39,9 @@ theorem nonempty_iso_totalDirectImage_exceptionalSheaf_snoc_castSucc
     Nonempty ((singleFunctor _ 0).obj (T.exceptionalSheaf j) ≅
       I.blowupToBase.totalDirectImage.obj
         ((singleFunctor _ 0).obj ((T.snoc I).exceptionalSheaf j.castSucc))) := by
-  have hu := I.blowupToBase.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr
-    (I.blowupToBase.isIso_derivedPullbackAdj_unit_app_unit hf h)
+  have hu :=
+      I.blowupToBase.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mpr
+    (I.blowupToBase.isIso_derivedPullbackTotalDirectImageAdjunction_unit_app_unit hf h)
     ((singleFunctor _ 0).obj (T.exceptionalSheaf j)) (by
       rw [T.exceptionalSheaf_def]
       exact (T.totalExceptional j).property.isPerfect_normalPushforward)

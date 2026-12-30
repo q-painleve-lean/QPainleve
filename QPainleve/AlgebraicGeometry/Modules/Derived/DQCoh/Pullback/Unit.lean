@@ -54,25 +54,26 @@ private theorem le_isoLocus_unit [CompactSpace Y] [QuasiSeparatedSpace Y]
 
 /-- For a quasi-compact quasi-separated morphism, invertibility of the derived unit
 on the structure sheaf detects invertibility on all quasi-coherent complexes. -/
-theorem DQCoh_le_isoLocus_derivedPullbackAdj_unit_iff :
+theorem DQCoh_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff :
     DQCoh Y ≤ NatTrans.isoLocus f.derivedPullbackTotalDirectImageAdjunction.unit ↔
       IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app
         ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))) := by
-  refine ⟨fun h ↦ f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mp
+  refine ⟨fun h ↦ f.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mp
     (fun _ hK ↦ h _ (DQCoh.of_isPerfect hK)), ?_⟩
   intro h K hK
   let V (i : Y.affineOpens) := i.val
   rw [NatTrans.isoLocus_iff, isIso_derivedCategory_iff_of_iSup_eq_top V (iSup_affineOpens_eq_top Y)]
   intro i
   have : IsAffine (V i) := i.property
-  rw [f.isIso_derivedRestrict_map_derivedPullbackAdj_unit_app_iff]
+  rw [f.isIso_derivedRestrict_map_derivedPullbackTotalDirectImageAdjunction_unit_app_iff]
   refine (NatTrans.isoLocus_iff _ _).mp ((f ∣_ V i).le_isoLocus_unit ?_ _
     (DQCoh.restrict _ hK))
-  rw [(f ∣_ V i).isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff]
+  rw [(f ∣_ V i).isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff]
   let e := ((Scheme.Modules.restrictFunctor (V i).ι).mapDerivedCategorySingleFunctor 0).app
       (𝟙_ Y.Modules) ≪≫ (singleFunctor _ 0).mapIso (restrictUnitIso (V i).ι)
   exact ((f ∣_ V i).derivedPullbackTotalDirectImageAdjunction.unit.isIso_app_iff_of_iso e).mp
-    ((f.isIso_derivedRestrict_map_derivedPullbackAdj_unit_app_iff (V i) _).mp inferInstance)
+    ((f.isIso_derivedRestrict_map_derivedPullbackTotalDirectImageAdjunction_unit_app_iff
+        (V i) _).mp inferInstance)
 
 /-- The unit on the quasi-coherent derived category is invertible if and only if the
 ambient unit is invertible at the structure sheaf. -/
@@ -80,7 +81,8 @@ theorem isIso_derivedPullbackDQCohAdj_unit_iff :
     IsIso f.derivedPullbackDQCohAdj.unit ↔
       IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app
         ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))) := by
-  rw [← f.DQCoh_le_isoLocus_derivedPullbackAdj_unit_iff, NatTrans.isIso_iff_isIso_app]
+  rw [← f.DQCoh_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff,
+      NatTrans.isIso_iff_isIso_app]
   simp only [← ObjectProperty.isIso_hom_iff, derivedPullbackDQCohAdj_unit_app_hom]
   exact ⟨fun h K hK ↦ (NatTrans.isoLocus_iff _ _).mpr (h ⟨K, hK⟩),
     fun h K ↦ (NatTrans.isoLocus_iff _ _).mp (h _ K.property)⟩

@@ -20,6 +20,7 @@ import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 
 import QPainleve.Geometry.Toric.BaseChange.Boundary.Node.Basic
 import QPainleve.Geometry.Toric.Fan.StarSubdivision.Global
+import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 /-!
 # Common nodal refinements of internal toric blowup models

@@ -10,8 +10,7 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.Localization
 public import TauCeti.AlgebraicGeometry.IdealSheaf.ResidueField
 public import Mathlib.AlgebraicGeometry.ResidueField
 public import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
-public import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
-
+import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 import TauCeti.AlgebraicGeometry.ResidueField
 
 /-!

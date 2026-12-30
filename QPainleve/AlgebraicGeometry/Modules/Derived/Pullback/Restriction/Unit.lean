@@ -26,7 +26,7 @@ variable (U : Y.Opens) [HasDerivedCategory.{v'} (f ⁻¹ᵁ U).toScheme.Modules]
 
 /-- The restriction of the unit is invertible exactly when the unit of the restricted
 map is invertible at the restricted object. -/
-theorem isIso_derivedRestrict_map_derivedPullbackAdj_unit_app_iff
+theorem isIso_derivedRestrict_map_derivedPullbackTotalDirectImageAdjunction_unit_app_iff
     (K : DerivedCategory Y.Modules) :
     IsIso (U.ι.derivedRestrict.map (f.derivedPullbackTotalDirectImageAdjunction.unit.app K)) ↔
       IsIso ((f ∣_ U).derivedPullbackTotalDirectImageAdjunction.unit.app

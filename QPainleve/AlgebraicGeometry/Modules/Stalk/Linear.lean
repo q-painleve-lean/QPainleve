@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Category.ModuleCat.Sheaf.LinearStalk
+public import TauCeti.Algebra.Category.ModuleCat.Sheaf.Germ
 public import TauCeti.AlgebraicGeometry.Modules.Stalk
 
 /-! # The exact stalk functor with values in modules over the local ring -/
@@ -14,7 +14,7 @@ public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
-universe u
+universe u v w
 
 namespace AlgebraicGeometry.Scheme.Modules
 
@@ -30,11 +30,8 @@ instance : (linearStalkFunctor x).Additive :=
 instance : PreservesFiniteLimits (linearStalkFunctor x) :=
   SheafOfModules.preservesFiniteLimits_stalkFunctor X.sheaf x
 
-instance {J : Type*} [Category* J] [HasColimitsOfShape J AddCommGrpCat.{u}] :
-    PreservesColimitsOfShape J (linearStalkFunctor x) :=
-  SheafOfModules.preservesColimitsOfShape_stalkFunctor X.sheaf x
-
-instance : PreservesColimits (linearStalkFunctor x) where
+instance : PreservesColimitsOfSize.{v, w} (linearStalkFunctor x) :=
+  SheafOfModules.preservesColimitsOfSize_stalkFunctor X.sheaf x
 
 /-- The stalk functor uses the natural module structure on the abelian stalk. -/
 theorem linearStalkFunctor_obj (M : X.Modules) :

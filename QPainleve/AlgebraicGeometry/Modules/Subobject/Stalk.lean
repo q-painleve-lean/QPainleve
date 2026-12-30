@@ -11,7 +11,7 @@ import TauCeti.Algebra.Category.ModuleCat.Subobject
 import QPainleve.CategoryTheory.Subobject.Inf.Basic
 import TauCeti.CategoryTheory.Subobject.Limits
 import QPainleve.CategoryTheory.Subobject.Sup
-import QPainleve.Algebra.Category.ModuleCat.Sheaf.LinearStalk
+import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
 
 /-! # Stalks of joins and finite intersections of subobjects -/
 
@@ -39,10 +39,7 @@ theorem mem_stalkSubmodule_iff {m : M.presheaf.stalk x} :
 @[simp] theorem stalkSubmodule_bot : stalkSubmodule x (⊥ : Subobject M) = ⊥ := by
   rw [stalkSubmodule_eq_range, Subobject.bot_arrow, Hom.stalkₗ_zero, LinearMap.range_zero]
 
-private abbrev linearStalk (x : X) : X.Modules ⥤ ModuleCat.{u} (X.presheaf.stalk x) :=
-  SheafOfModules.stalkFunctor X.sheaf x
-
-local notation "F" => linearStalk x
+local notation "F" => linearStalkFunctor x
 
 private theorem eq_image :
     stalkSubmodule x U = ModuleCat.subobjectModule ((F).obj M)
@@ -95,12 +92,7 @@ variable {I : Type*} (P : I → Subobject M)
 private theorem stalkSubmodule_iSup_small [Small.{u} I] :
     stalkSubmodule x (⨆ i, P i) = ⨆ i, stalkSubmodule x (P i) := by
   let : HasCoproductsOfShape I X.Modules := hasCoproductsOfShape_of_small _ _
-  let : HasCoproductsOfShape I AddCommGrpCat.{u} := hasCoproductsOfShape_of_small _ _
   let : CompleteLattice (Subobject ((F).obj M)) := Subobject.instCompleteLattice.{u}
-  have : PreservesColimitsOfShape (Discrete I) (F) :=
-    SheafOfModules.preservesColimitsOfShape_stalkFunctor X.sheaf x
-  have : PreservesFiniteColimits (F) :=
-    ⟨fun _ _ _ ↦ SheafOfModules.preservesColimitsOfShape_stalkFunctor X.sheaf x⟩
   rw [eq_image, CategoryTheory.Functor.imageSubobject_map_iSup_arrow.{u,u} (F) P,
     OrderIso.map_iSup]
   exact iSup_congr fun _ ↦ (eq_image _ _).symm
@@ -116,7 +108,6 @@ Reindexing by the range removes any size condition on the index type. -/
 @[simp] theorem stalkSubmodule_iInf [Finite I] :
     stalkSubmodule x (⨅ i, P i) = ⨅ i, stalkSubmodule x (P i) := by
   let : CompleteLattice (Subobject ((F).obj M)) := Subobject.instCompleteLattice.{u}
-  have : PreservesFiniteLimits (F) := SheafOfModules.preservesFiniteLimits_stalkFunctor X.sheaf x
   rw [eq_image, CategoryTheory.Functor.imageSubobject_map_iInf_arrow.{u,u} (F) P,
     OrderIso.map_iInf]
   exact iInf_congr fun _ ↦ (eq_image _ _).symm
