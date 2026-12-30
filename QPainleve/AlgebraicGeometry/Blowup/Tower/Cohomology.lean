@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
-public import TauCeti.AlgebraicGeometry.LineBundle.EulerCharacteristic
-public import TauCeti.AlgebraicGeometry.VectorBundle.FiniteLocallyFree
+import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.Affine
+import QPainleve.AlgebraicGeometry.Modules.Pushforward.Higher.Composition
 
 /-!
 # Cohomology along towers of point blowups
@@ -15,7 +15,9 @@ public import TauCeti.AlgebraicGeometry.VectorBundle.FiniteLocallyFree
 The cohomology of a finite locally free sheaf on a smooth surface agrees in each degree
 with that of its pullback along an ordered tower of closed point blowups. Two such
 towers to a common surface compare the structure-sheaf cohomology of their bases.
-The comparison iterates `Scheme.IdealSheafData.pointBlowupCohomologyLinearEquiv`.
+Positive higher direct images of the structure sheaf vanish for regular point towers
+over locally Noetherian schemes.
+The cohomology comparison iterates `Scheme.IdealSheafData.pointBlowupCohomologyLinearEquiv`.
 -/
 
 public section
@@ -100,3 +102,27 @@ theorem eulerCharBelow_trivial_eq_of_common_resolution
   exact h.symm.trans h'
 
 end TauCeti.AlgebraicGeometry.BlowupTower.IsClosedPointTower
+
+namespace TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower
+
+open AlgebraicGeometry.Scheme.IdealSheafData CategoryTheory.Limits CategoryTheory.MonoidalCategory
+
+variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
+
+/-- All positive higher direct images of the structure sheaf vanish along a tower
+of blowups of regular closed points of local dimension two. -/
+theorem isZero_higherDirectImage_toBase [IsLocallyNoetherian X]
+    (hT : IsRegularPointTower X T) (q : ℕ) :
+    IsZero ((T.toBase.higherDirectImage (q + 1)).obj (𝟙_ Y.Modules)) := by
+  induction hT with
+  | nil =>
+    rw [toBase_nil]
+    exact Scheme.Hom.isZero_higherDirectImage_succ_of_isAffineHom (𝟙 X) _ q
+  | @snoc n Y T _ p hp _ hdim ih =>
+    have := T.isLocallyNoetherian
+    rw [toBase_snoc, Scheme.Hom.isZero_higherDirectImage_comp_unit_iff _
+      T.toBase (isIso_app_blowupToBase_vanishingIdeal_closure_singleton hp hdim)
+      (isZero_higherDirectImage_blowupToBase_vanishingIdeal_closure_singleton hp hdim)]
+    exact ih
+
+end TauCeti.AlgebraicGeometry.BlowupTower.IsRegularPointTower

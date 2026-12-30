@@ -5,16 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Pullback.Derived
+public import TauCeti.AlgebraicGeometry.Modules.Pullback.Flat
 public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
-import QPainleve.AlgebraicGeometry.Modules.StrictlyPerfect.Basic
+import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Flat
+import QPainleve.AlgebraicGeometry.Modules.Perfect.Pullback.Preservation
 
 /-! # Flat pullback preserves perfect complexes -/
 
 public section
 
-open CategoryTheory CategoryTheory.Limits DerivedCategory
-open TauCeti.AlgebraicGeometry
+open CategoryTheory DerivedCategory
 
 universe u v w
 
@@ -24,18 +24,12 @@ variable {X Y : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
 
 variable [HasDerivedCategory.{w} Y.Modules] {K : DerivedCategory X.Modules}
 
-/-- Flat pullback carries a local strictly perfect model to a strictly perfect model. -/
+/-- For a flat morphism, the exact pullback on the derived category preserves perfect
+complexes by comparison with derived pullback. -/
 theorem isPerfect_mapDerivedCategory_pullback
     (hK : isPerfect X K) (f : Y ⟶ X) [Flat f] :
-    isPerfect Y ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) := by
-  refine (isPerfect_iff _).mpr fun y ↦ ?_
-  obtain ⟨U, hy, P, hP, ⟨e⟩⟩ := (isPerfect_iff K).mp hK (f y)
-  let := HasDerivedCategory.standard U.toScheme.Modules
-  let := HasDerivedCategory.standard (f ⁻¹ᵁ U).toScheme.Modules
-  have sq : CommSq (f ⁻¹ᵁ U).ι (f ∣_ U) f U.ι := ⟨by simp⟩
-  let a := sq.mapDerivedCategoryPullbackCompDerivedRestrictIso.app K
-  let F := Scheme.Modules.pullback (f ∣_ U)
-  exact ⟨f ⁻¹ᵁ U, hy, _, hP.map_pullback (f ∣_ U), ⟨(F.mapDerivedCategoryFactors.app P).symm ≪≫
-    F.mapDerivedCategory.mapIso e ≪≫ a.symm⟩⟩
+    isPerfect Y ((Scheme.Modules.pullback f).mapDerivedCategory.obj K) :=
+  (isPerfect Y).prop_of_iso (f.derivedPullbackIsoOfFlat.app K)
+    (f.isPerfect_le_inverseImage_derivedPullback K hK)
 
 end AlgebraicGeometry.Scheme.Modules

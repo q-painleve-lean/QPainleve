@@ -64,4 +64,17 @@ theorem isPerfect_le_iff_of_isAmple (hL : (LineBundleClass.mk L).IsAmple)
       triangEnvelope_le_iff, ofObj_le_iff]
     exact fun i ↦ i.property
 
+/-- On a locally Noetherian scheme carrying an ample line bundle, line bundles
+generate all perfect complexes. -/
+theorem triangEnvelope_invertibleSheaf_eq_isPerfect (hL : (LineBundleClass.mk L).IsAmple) :
+    (ofObj fun L : InvertibleSheaf X ↦ (singleFunctor X.Modules 0).obj L.obj).triangEnvelope =
+      isPerfect X := by
+  apply le_antisymm
+  · rw [triangEnvelope_le_iff, ofObj_le_iff]
+    exact fun L ↦ isPerfect_singleFunctor_obj (X.isInvertible_le_isFiniteLocallyFree _ L.property) _
+  · have : Nonempty (InvertibleSheaf X) := ⟨L⟩
+    rw [isPerfect_le_iff_of_isAmple hL]
+    exact Filter.Frequently.of_forall fun n ↦ le_triangEnvelope _ _ (ofObj_apply _
+      (TauCeti.tensorPow L n).dual)
+
 end AlgebraicGeometry.Scheme.Modules

@@ -82,4 +82,44 @@ lemma equivalenceOfIsoLocus_counitIso_hom_app_hom (Y : S.FullSubcategory) :
   simp only [equivalenceOfIsoLocus, Functor.comp_obj, Functor.id_obj]
   erw [fullSubcategory_counit_app_hom, eqToHom_refl, Category.id_comp]
 
+@[reassoc]
+lemma equivalenceOfIsoLocus_unitIso_inv_app_hom (X : P.FullSubcategory) :
+    have := (adj.unit.isoLocus_iff X.obj).mp (hu _ X.property)
+    ((E).unitIso.inv.app X).hom =
+      eqToHom (by simp) ≫ inv (adj.unit.app X.obj) := by
+  intro hi
+  apply (cancel_epi ((E).unitIso.hom.app X).hom).mp
+  rw [← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id_app,
+    equivalenceOfIsoLocus_unitIso_hom_app_hom, Category.assoc, eqToHom_trans_assoc,
+    eqToHom_refl, Category.id_comp, IsIso.hom_inv_id]
+  rfl
+
+@[reassoc]
+lemma equivalenceOfIsoLocus_counitIso_inv_app_hom (Y : S.FullSubcategory) :
+    have := (adj.counit.isoLocus_iff Y.obj).mp (hc _ Y.property)
+    ((E).counitIso.inv.app Y).hom =
+      inv (adj.counit.app Y.obj) ≫ eqToHom (by simp) := by
+  intro hi
+  apply (cancel_mono ((E).counitIso.hom.app Y).hom).mp
+  rw [← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id_app,
+    equivalenceOfIsoLocus_counitIso_hom_app_hom, Category.assoc, eqToHom_trans_assoc,
+    eqToHom_refl, Category.id_comp, IsIso.inv_hom_id]
+  rfl
+
+/-- When the unit is invertible on a class, membership in its image is detected by
+the right adjoint and the counit. -/
+theorem map_eq_inverseImage_inf_isoLocus_counit {Q : ObjectProperty C}
+    [Q.IsClosedUnderIsomorphisms] (h : Q ≤ NatTrans.isoLocus adj.unit) :
+    Q.map L = Q.inverseImage R ⊓ NatTrans.isoLocus adj.counit := by
+  apply le_antisymm
+  · rintro Y ⟨X, hX, ⟨e⟩⟩
+    have hu := (NatTrans.isoLocus_iff adj.unit X).mp (h X hX)
+    have hc : IsIso (adj.counit.app (L.obj X)) :=
+      IsIso.of_isIso_fac_left (adj.left_triangle_components X)
+    exact ⟨Q.prop_of_iso (asIso (adj.unit.app X) ≪≫ R.mapIso e) hX,
+      (NatTrans.isoLocus_iff _ _).mpr ((adj.counit.isIso_app_iff_of_iso e).mp hc)⟩
+  · rintro Y ⟨hY, he⟩
+    have := (NatTrans.isoLocus_iff _ _).mp he
+    exact ⟨R.obj Y, hY, ⟨asIso (adj.counit.app Y)⟩⟩
+
 end CategoryTheory.Adjunction
