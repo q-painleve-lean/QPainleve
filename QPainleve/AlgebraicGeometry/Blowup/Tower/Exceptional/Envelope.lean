@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
-public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Total
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Tail
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.DivisorSum
 public import Mathlib.CategoryTheory.Triangulated.Generators
@@ -26,43 +25,6 @@ universe u v
 namespace TauCeti.AlgebraicGeometry.BlowupTower
 
 variable {X Y : Scheme.{u}} {n : ℕ} {T : BlowupTower X n Y}
-
-/-- Any class involving only earlier stages restricts trivially to the total
-transform, including its scheme structure. -/
-theorem IsClosedPointTower.pullback_totalExceptional_picardHom_eq_one
-    (ht : IsClosedPointTower X T) (j : Fin n)
-    (a : Additive (LineBundleClass X) × (Fin n → ℤ))
-    (ha : ∀ l, j ≤ l → a.2 l = 0) :
-    pullback (T.totalExceptional j).val.subschemeι (T.picardHom a).toMul = 1 := by
-  induction ht with
-  | nil => exact Fin.elim0 j
-  | @snoc n W S I _ p hp hI ih =>
-    rw [picardHom_snoc_toMul, ha _ (Fin.le_last _), zpow_zero, mul_one]
-    induction j using Fin.lastCases with
-    | last =>
-      have h : (I.support : Set W) = {p} := by
-        simp [hI, Scheme.Hom.support_ker, Scheme.range_fromSpecResidueField]
-      rw [totalExceptional_snoc_last, pullback_comp]
-      exact I.pullback_exceptionalSubschemeι_comp_blowupToBase_eq_one h _
-    | cast j =>
-      let J := (S.totalExceptional j).val
-      let g := I.blowupToBase
-      let c := (J.comapIso g).hom ≫ Limits.pullback.snd g J.subschemeι
-      have hc : c ≫ J.subschemeι = (J.comap g).subschemeι ≫ g := by
-        dsimp only [c]
-        rw [Category.assoc, ← Limits.pullback.condition,
-          ← Category.assoc, comapIso_hom_fst]
-      rw [totalExceptional_snoc_castSucc, pullback_comp, ← hc, ← pullback_comp,
-        ih j _ (fun l hl ↦ ha _ (Fin.castSucc_le_castSucc_iff.mpr hl)), pullback_one]
-
-
-/-- An earlier exceptional class restricts trivially to a later total transform. -/
-theorem IsClosedPointTower.pullback_totalExceptional_exceptionalClass_eq_one
-    (ht : IsClosedPointTower X T) {i j : Fin n} (h : i < j) :
-    LineBundleClass.pullback (T.totalExceptional j).val.subschemeι (T.exceptionalClass i) = 1 := by
-  simpa only [picardHom_apply_single, toMul_ofMul] using
-    ht.pullback_totalExceptional_picardHom_eq_one j (0, Pi.single i 1)
-      (fun l hl ↦ Pi.single_eq_of_ne (h.trans_le hl).ne' _)
 
 variable [HasDerivedCategory.{v} Y.Modules]
 local notation "F" => (singleFunctor Y.Modules (0 : ℤ))

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Triangulated.Filtration.Dual
+public import QPainleve.CategoryTheory.Triangulated.Filtration.Dual.Basic
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Basis
 import QPainleve.CategoryTheory.Linear.ScalarEndomorphism
 

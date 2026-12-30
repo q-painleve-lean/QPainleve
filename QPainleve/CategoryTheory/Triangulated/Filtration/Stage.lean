@@ -32,15 +32,6 @@ variable {C : Type*} [Category.{v} C] [HasShift C ℤ] [Preadditive C]
     (h : ∀ x, (singleton E).triangEnvelope.leftOrthogonal ((L.obj x).obj i.castSucc))
     (ht : ∀ x, (singleton E).triangEnvelope ((T x).obj i))
 
-/-- At one stage the coefficient projection is invertible exactly when
-the preceding object is left orthogonal to the test. -/
-theorem DistinguishedFactors.isIso_coevaluationCoefficients_map_π_iff
-    {M : ComposableArrows C n} (S : M.DistinguishedFactors) (j : Fin n) (E : C) (d : ℤ) :
-    IsIso ((coevaluationCoefficients k E d).map (S.π j)) ↔
-      (singleton E).triangEnvelope.leftOrthogonal (M.obj j.castSucc) := by
-  rw [isIso_coevaluationCoefficients_map_iff_isLocal]
-  exact ((singleton E).triangEnvelope.leftOrthogonal_obj₁_iff_isLocal (S.distinguished j)).symm
-
 /-- Projection gives an isomorphism on coefficients when the preceding
 stage is left orthogonal to the test. -/
 noncomputable def stageCoefficientIso (d : ℤ) :
@@ -61,6 +52,19 @@ lemma stageCoefficientIso_hom_app (d : ℤ) (x : J) :
       (coevaluationCoefficients R E d).map ((T x).π i) := by
   simp [stageCoefficientIso, factorProjection_app]
   rfl
+
+@[simp]
+lemma stageCoefficientIso_inv_app (d : ℤ) (x : J) :
+    (stageCoefficientIso R T i h ht d).inv.app x =
+      letI := isIso_coevaluationCoefficients_map_of_bijective_precomp R E d ((T x).π i)
+        ((leftOrthogonal_obj₁_iff_bijective_precomp ((T x).distinguished i) E).mp (h x))
+      inv ((coevaluationCoefficients R E d).map ((T x).π i)) := by
+  have hi : IsIso ((coevaluationCoefficients R E d).map ((T x).π i)) :=
+    isIso_coevaluationCoefficients_map_of_bijective_precomp R E d ((T x).π i)
+      ((leftOrthogonal_obj₁_iff_bijective_precomp ((T x).distinguished i) E).mp (h x))
+  apply (cancel_epi ((stageCoefficientIso R T i h ht d).hom.app x)).mp
+  rw [Iso.hom_inv_id_app, stageCoefficientIso_hom_app]
+  exact (IsIso.hom_inv_id ((coevaluationCoefficients R E d).map ((T x).π i))).symm
 
 include h ht in
 /-- A rank-one dual test on the final objects computes the coefficient

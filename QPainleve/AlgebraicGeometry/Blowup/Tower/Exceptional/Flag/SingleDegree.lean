@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Duality
 public import QPainleve.CategoryTheory.Triangulated.Filtration.SingleDegree
+import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.LineBundle
 
 /-! # Testing the normal factors of an exceptional flag -/
 
@@ -62,10 +63,8 @@ theorem singleDegreeProperty_iff_nonempty_iso_normal
   obtain ⟨e⟩ := mk_eq_mk_iff.mp
     (show LineBundleClass.mk ((InvertibleSheaf.pullback I.subschemeι).obj N) =
         LineBundleClass.mk L by rw [← pullback_mk, hN, hL])
-  let B := (InvertibleSheaf.toFiniteLocallyFree Y).obj N
-  let u := (F).mapIso (I.tensorPushforwardSubschemeIso B ≪≫ (pushforward I.subschemeι).mapIso
-    (eqToIso (FiniteLocallyFreeSheaf.pullback_obj_obj I.subschemeι B) ≪≫
-      (eqToIso (InvertibleSheaf.pullback_obj_obj I.subschemeι N)).symm ≪≫ e))
+  let u := (F).mapIso (I.tensorPushforwardSubschemeIsoOfInvertibleSheaf N ≪≫
+    (pushforward I.subschemeι).mapIso e)
   have pair (j : Fin n) := (h.hasHomInDegreeZero_exceptionalTail k ht i he N hN
     (hJ j) j (hc j)).of_iso (Iso.refl _) u
   have diag := pair (σ i)

@@ -75,10 +75,7 @@ theorem exists_coevaluation_normal_filtration_alongBoundary
         (F.obj ((L a).obj ⊗ (T.totalExceptional a).val.pushforwardSubscheme)) 1).obj A) := by
     let I := (T.totalExceptional a).val
     let N := (InvertibleSheaf.pullback I.subschemeι).obj (L a)
-    let B := (InvertibleSheaf.toFiniteLocallyFree M.1).obj (L a)
-    let u := F.mapIso (I.tensorPushforwardSubschemeIso B ≪≫ (pushforward I.subschemeι).mapIso
-      (eqToIso (FiniteLocallyFreeSheaf.pullback_obj_obj I.subschemeι B) ≪≫
-        (eqToIso (InvertibleSheaf.pullback_obj_obj I.subschemeι (L a))).symm))
+    let u := F.mapIso (I.tensorPushforwardSubschemeIsoOfInvertibleSheaf (L a))
     have hx := hQ a (fun b hb c hc hbc ↦ hm b c hbc (hb.2.trans hc.2.symm))
       (fun b _ ↦ hpos b) N (by rw [← hL, pullback_mk])
     rw [singleDegreeProperty_coevaluationCoefficients_iff] at hx ⊢
@@ -86,6 +83,9 @@ theorem exists_coevaluation_normal_filtration_alongBoundary
     exact ⟨fun d hd ↦ (e d).toEquiv.subsingleton_congr.mpr (hx.1 d hd),
       (Module.Finite.equiv_iff (e _)).mpr hx.2.1, (e _).finrank_eq.trans hx.2.2⟩
   obtain ⟨V, W, ⟨e⟩, -, hV⟩ := exists_normal_filtration_alongBoundary i J k ht
+    (X.bijective_baseRingToGlobalSections_of_isAlgClosed_of_isReduced_of_connectedSpace
+      k).surjective
+    ((ht.isRegularPointTower f).centreResidueDegree_eq_one_of_isAlgClosed k)
     ((Functor.const (Discrete Unit)).obj A) (fun _ ↦ 1) (fun _ _ ↦ 0)
     (fun _ a ↦ (q a).toNat) L hL (fun _ ↦ hc)
   let x : Discrete Unit := ⟨()⟩

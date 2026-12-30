@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Point
-
-import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Total
+public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Total
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
@@ -152,6 +151,46 @@ theorem exists_isEffectiveCartier_exceptionalClass
       rw [baseCenter_snoc_castSucc] at hD
       rw [totalExceptional_snoc_castSucc, toBase_snoc, comap_comp]
       exact comap_mono _ (ih l D hD)
+
+section
+
+open LineBundleClass
+
+variable {T : BlowupTower X n Y}
+
+/-- Any class involving only earlier stages restricts trivially to the total
+transform, including its scheme structure. -/
+theorem pullback_totalExceptional_picardHom_eq_one
+    (ht : IsClosedPointTower X T) (j : Fin n)
+    (a : Additive (LineBundleClass X) × (Fin n → ℤ))
+    (ha : ∀ l, j ≤ l → a.2 l = 0) :
+    pullback (T.totalExceptional j).val.subschemeι (T.picardHom a).toMul = 1 := by
+  induction ht with
+  | nil => exact Fin.elim0 j
+  | @snoc n W S I _ p hp hI ih =>
+    rw [picardHom_snoc_toMul, ha _ (Fin.le_last _), zpow_zero, mul_one]
+    induction j using Fin.lastCases with
+    | last =>
+      have h : (I.support : Set W) = {p} := by
+        simp [hI, Scheme.Hom.support_ker, Scheme.range_fromSpecResidueField]
+      rw [totalExceptional_snoc_last, pullback_comp]
+      exact I.pullback_exceptionalSubschemeι_comp_blowupToBase_eq_one h _
+    | cast j =>
+      let J := (S.totalExceptional j).val
+      let g := I.blowupToBase
+      rw [totalExceptional_snoc_castSucc, pullback_comp,
+        ← subschemeMap_subschemeι _ J g (J.le_map_comap g), ← pullback_comp,
+        ih j _ (fun l hl ↦ ha _ (Fin.castSucc_le_castSucc_iff.mpr hl)), pullback_one]
+
+/-- An earlier exceptional class restricts trivially to a later total transform. -/
+theorem pullback_totalExceptional_exceptionalClass_eq_one
+    (ht : IsClosedPointTower X T) {i j : Fin n} (h : i < j) :
+    LineBundleClass.pullback (T.totalExceptional j).val.subschemeι (T.exceptionalClass i) = 1 := by
+  simpa only [picardHom_apply_single, toMul_ofMul] using
+    ht.pullback_totalExceptional_picardHom_eq_one j (0, Pi.single i 1)
+      (fun l hl ↦ Pi.single_eq_of_ne (h.trans_le hl).ne' _)
+
+end
 
 /-- Each total exceptional class has a Cartier representative of dimension at most one
 over the projected centre. -/

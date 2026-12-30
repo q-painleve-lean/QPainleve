@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Exceptional.Integral.Total
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Envelope
-public import QPainleve.CategoryTheory.Triangulated.Filtration.DualCriterion
+public import QPainleve.CategoryTheory.Triangulated.Filtration.Dual.Criterion
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Duality
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Flag.Rational
 import TauCeti.Algebra.Homology.DerivedCategory.IdempotentComplete
@@ -29,19 +29,22 @@ namespace TauCeti.AlgebraicGeometry.BlowupTower
 
 variable {B X : Scheme.{u}} (i : B ⟶ X) [IsClosedImmersion i] {n : ℕ}
     (J : Fin n → {I : B.IdealSheafData // I.IsEffectiveCartier})
-    (k : Type u) [Field k] [IsAlgClosed k]
+    (k : Type u) [Field k] [PerfectField k]
     [X.Over (Spec (.of k))] [IsIntegral X] [IsProper (X ↘ Spec (.of k))]
     [smooth : SmoothOfRelativeDimension 2 (X ↘ Spec (.of k))]
     [HasDerivedCategory.{w} (ModuleCat.{u} k)]
 
 include smooth in
 /-- Single-degree tests against the exceptional tails construct the normal
-filtration. Each stage coefficient is naturally identified with the
+filtration over a perfect field with constant global functions and rational centres.
+Each stage coefficient is naturally identified with the
 corresponding test on the full diagram. The shifts and ranks may vary
 with both the vertex and the blowup. -/
 theorem exists_normal_filtration_alongBoundary
     [HasDerivedCategory.{u} (alongBoundary i J).1.Modules]
     (ht : IsClosedPointTower X (alongBoundary i J).2.toTower)
+    (h₀ : Function.Surjective (Scheme.Modules.baseRingToGlobalSections k X))
+    (hdeg : ∀ j, (ht.isRegularPointTower (X ↘ Spec (.of k))).centreResidueDegree k j = 1)
     {K : Type*} [Category* K] (A : K ⥤ DerivedCategory (alongBoundary i J).1.Modules)
     (d : Fin n → ℤ) (t : K → Fin n → ℤ) (r : K → Fin n → ℕ) :
     let M := alongBoundary i J
@@ -74,7 +77,6 @@ theorem exists_normal_filtration_alongBoundary
   let : T.toBase.IsOver (Spec (.of k)) := ⟨rfl⟩
   have : IsNoetherian X := isNoetherian_of_finiteType f
   have hr := ht.isRegularPointTower f
-  have h₀ := X.bijective_baseRingToGlobalSections_of_isAlgClosed_of_isReduced_of_connectedSpace k
   intro _ _ F G L hL hA
   let D := fun j ↦ F.obj ((L j).obj ⊗ (T.totalExceptional j).val.pushforwardSubscheme)
   have he (a : Fin n) : (Function.Bijective (algebraMap k (End (G a))) ∧
@@ -83,7 +85,7 @@ theorem exists_normal_filtration_alongBoundary
       ∀ b, HasHomInDegreeZero k (G b) (D a) (if a = b then 1 else 0) := by
     obtain ⟨m, σ, ha, -, h, -, hc⟩ :=
       exists_isExceptionalFlag_totalExceptional_integral_alongBoundary (i := i) J k ht
-        h₀.surjective a
+        h₀ a
     subst a
     let E := fun j ↦ (T.totalExceptional j).val
     have hrat (j : Fin (m + 1)) (_ : 0 ≤ j) :
@@ -91,7 +93,7 @@ theorem exists_normal_filtration_alongBoundary
           e.hom.IsOver (Spec (.of k)) := by
       have := (hc j).2.1
       exact (h.exists_iso_projectiveLine_iff_centreResidueDegree_eq_one k hr j
-        (hc j).2.2.le).mpr (hr.centreResidueDegree_eq_one_of_isAlgClosed k (σ j))
+        (hc j).2.2.le).mpr (hdeg (σ j))
     have hj (b) :
         (mk (T.totalExceptional b).property.toInvertibleSheaf)⁻¹ = T.exceptionalClass b := by
       rw [inv_mk, mk_dual_totalExceptional]

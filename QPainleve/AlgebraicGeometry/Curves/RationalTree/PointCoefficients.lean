@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Coevaluation
 public import QPainleve.CategoryTheory.Triangulated.Coevaluation.Coefficients.SingleDegree
+import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.LineBundle
 
 /-! # The shifted dual coefficient of a point on a rational tree -/
 
@@ -58,12 +59,9 @@ theorem singleDegreeProperty_coevaluationCoefficients
   obtain ⟨e⟩ := mk_eq_mk_iff.mp
     (show LineBundleClass.mk ((InvertibleSheaf.pullback I.subschemeι).obj L') =
         LineBundleClass.mk M by rw [← pullback_mk, hm, mk_tensorProduct])
-  let E := (InvertibleSheaf.toFiniteLocallyFree X).obj L'
   let u := (F).mapIso ((α_ D.obj N.obj I.pushforwardSubscheme).symm ≪≫
     whiskerRightIso (D.tensorProductObjIso N).symm _ ≪≫
-    I.tensorPushforwardSubschemeIso E ≪≫ (pushforward I.subschemeι).mapIso
-      (eqToIso (FiniteLocallyFreeSheaf.pullback_obj_obj I.subschemeι E) ≪≫
-        (eqToIso (InvertibleSheaf.pullback_obj_obj I.subschemeι L')).symm ≪≫ e))
+    I.tensorPushforwardSubschemeIsoOfInvertibleSheaf L' ≪≫ (pushforward I.subschemeι).mapIso e)
   let v (i : ℤ) := Linear.homCongr k (Iso.refl A) ((shiftFunctor _ i).mapIso u)
   obtain ⟨hf, hrank, hv⟩ := hN.finite_and_finrank_hom_shift_one_and_subsingleton_of_coevaluation
     D h₀ hH hd hr hI hT hA hY
