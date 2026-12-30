@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.CohomologySupport.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Tensor.Stalk.Linear
 import TauCeti.Algebra.Homology.DerivedCategory.ExactFunctor
 
@@ -46,33 +47,6 @@ private lemma isIso_stalk_mapDerivedCategory_twistBySection
   intro hx
   rw [notMem_cohomologySupport_iff, Functor.isZero_mapDerivedCategory_obj_iff] at hx
   exact hx i
-
-/-- Multiplication by a section on the unbounded derived category. -/
-def derivedTwistBySection :
-    𝟭 (DerivedCategory X.Modules) ⟶ (tensorLeft N).mapDerivedCategory :=
-  (Functor.mapDerivedCategoryIdIso X.Modules).inv ≫
-    NatTrans.mapDerivedCategory (twistBySection N s)
-
-instance : NatTrans.CommShift (derivedTwistBySection N s) ℤ := by
-  unfold derivedTwistBySection
-  infer_instance
-
-@[reassoc]
-lemma derivedTwistBySection_app :
-    (derivedTwistBySection N s).app K =
-      (Functor.mapDerivedCategoryIdIso X.Modules).inv.app K ≫
-        (NatTrans.mapDerivedCategory (twistBySection N s)).app K := by rfl
-
-/-- On a sheaf placed in any single degree, the derived action is the ordinary
-section map placed in that degree. -/
-@[reassoc (attr := simp)]
-lemma derivedTwistBySection_app_singleFunctor_obj (M : X.Modules) (j : ℤ) :
-    (derivedTwistBySection N s).app ((singleFunctor _ j).obj M) ≫
-        ((tensorLeft N).mapDerivedCategorySingleFunctor j).hom.app M =
-      (singleFunctor _ j).map ((twistBySection N s).app M) := by
-  erw [derivedTwistBySection_app, Category.assoc,
-    NatTrans.mapDerivedCategory_app_singleFunctor_obj_assoc, Iso.inv_hom_id_app, Category.comp_id,
-    ← Functor.mapDerivedCategoryIdIso_hom_app_singleFunctor_obj', Iso.inv_hom_id_app_assoc]
 
 /-- For an unbounded complex, the cone of tensoring by a section is
 supported on the original cohomology support outside the invertibility locus of the section. -/
