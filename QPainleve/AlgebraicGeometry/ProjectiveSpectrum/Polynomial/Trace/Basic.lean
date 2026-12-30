@@ -8,12 +8,9 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.Cech.Top
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Canonical
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Quasicoherent
-import Mathlib.RingTheory.FiniteType
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.BasicOpen
 import TauCeti.AlgebraicGeometry.Cohomology.ClosedImmersion.Linear
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TopDual
-import TauCeti.CategoryTheory.Limits.Lattice
-import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
+import TauCeti.RingTheory.MvPolynomial.HomogeneousLocalization
 
 /-!
 # The coordinate residue on the projective plane

@@ -35,6 +35,11 @@ def compPairing (X : C) : (X ⟶ Q) →ₗ[k] ((P ⟶ X) →ₗ[k] E) :=
   ext g
   exact congrArg τ (Category.assoc g u f).symm
 
+/-- The composition pairing is bijective when both Hom modules vanish. -/
+theorem bijective_compPairing_of_subsingleton (h₁ : Subsingleton (P ⟶ X))
+    (h₂ : Subsingleton (X ⟶ Q)) : Function.Bijective (compPairing τ X) :=
+  Function.bijective_of_subsingleton' _
+
 /-- A retract inherits the trace duality of the larger object. -/
 theorem bijective_compPairing_of_retract (r : Retract X Y)
     (h : Function.Bijective (compPairing τ Y)) : Function.Bijective (compPairing τ X) := by
@@ -45,5 +50,20 @@ theorem bijective_compPairing_of_retract (r : Retract X Y)
   ext g
   change l ((g ≫ r.i) ≫ r.r) = l g
   simp
+
+/-- If every endomorphism of `P` is scalar and the trace is bijective, sending
+`f : P ⟶ Q` to `g ↦ τ (g ≫ f)` identifies `P ⟶ Q` with the `E`-valued dual of `P ⟶ P`. -/
+theorem bijective_compPairing_self_of_bijective
+    (hτ : Function.Bijective τ) (hP : ∀ f : P ⟶ P, ∃ r : k, f = r • 𝟙 P) :
+    Function.Bijective (compPairing τ P) := by
+  constructor
+  · intro f g h
+    apply hτ.injective
+    simpa using LinearMap.congr_fun h (𝟙 P)
+  · intro l
+    obtain ⟨f, hf⟩ := hτ.surjective (l (𝟙 P))
+    refine ⟨f, LinearMap.ext fun g ↦ ?_⟩
+    obtain ⟨r, rfl⟩ := hP g
+    simp [hf]
 
 end CategoryTheory.Linear

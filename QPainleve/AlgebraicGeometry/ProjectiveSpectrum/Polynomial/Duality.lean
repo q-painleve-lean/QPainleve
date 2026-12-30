@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.TracePairing
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Trace
-public import Mathlib.LinearAlgebra.PerfectPairing.Basic
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Trace.Basic
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Cohomology
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveSpace.TopDual

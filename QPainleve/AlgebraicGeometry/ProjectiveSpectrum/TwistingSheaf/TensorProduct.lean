@@ -1,0 +1,31 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.TensorProduct
+
+/-! # Inverse multiplication on sections of twisting sheaves -/
+
+public section
+
+open CategoryTheory
+
+namespace AlgebraicGeometry.Proj.twistingSheaf
+
+variable {A σ : Type*} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
+    {𝒜 : ℕ → σ} [GradedRing 𝒜] {ι : Type*} (f : ι → A) (hf : ∀ i, f i ∈ 𝒜 1)
+    (hcover : ⨆ i, basicOpen 𝒜 (f i) = ⊤)
+
+/-- Under the inverse tensor isomorphism a product of sections becomes a pure tensor. -/
+@[simp]
+theorem tensorObjIso_inv_app_mul (m n : ℤ) (U : (Proj 𝒜).Opens)
+    (s : Γ(twistingSheaf 𝒜 m, U)) (t : Γ(twistingSheaf 𝒜 n, U)) :
+    (tensorObjIso f hf hcover m n).inv.app U (mul 𝒜 U m n s t) =
+      Scheme.Modules.tmulRight (twistingSheaf 𝒜 m) t s := by
+  rw [← tensorObjIso_hom_app_tmulRight f hf hcover m n U s t]
+  exact Iso.modules_hom_inv_id_app_apply _ _ _
+
+end AlgebraicGeometry.Proj.twistingSheaf

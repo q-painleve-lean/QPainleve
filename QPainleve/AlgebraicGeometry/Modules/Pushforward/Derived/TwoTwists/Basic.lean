@@ -46,8 +46,8 @@ theorem isIso_totalDirectImage_map_derivedTensorWithSection_iff
     {V : X.Opens} (hUV : U ⊔ V = ⊤) [IsAffineHom (V.ι ≫ f)]
     [HasDerivedCategory.{w} (U).toScheme.Modules] [HasDerivedCategory.{w} V.toScheme.Modules]
     {K : DerivedCategory X.Modules} (hK : DQCoh V.toScheme (V.ι.derivedRestrict.obj K)) :
-    IsIso (f.totalDirectImage.map ((derivedTensorWithSection L s).app K)) ↔
-      IsIso ((derivedTensorWithSection L s).app K) := by
+    IsIso (f.totalDirectImage.map ((derivedTensorWithSection L.obj s).app K)) ↔
+      IsIso ((derivedTensorWithSection L.obj s).app K) := by
   let M : InvertibleSheaf V.toScheme := ⟨L.obj.restrict V.ι, inferInstance⟩
   have e := (derivedTensorRightRestrictIso V.ι (L := L) (M := M) (Iso.refl _)).app K
   exact f.isIso_totalDirectImage_map_iff_of_isIso_restrict hUV _
