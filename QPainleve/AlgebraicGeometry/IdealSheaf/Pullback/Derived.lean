@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Normal
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Pullback.Cartier
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single.Basic
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Pullback.Quotient
 public import TauCeti.AlgebraicGeometry.LineBundle.Pullback.Dual
 import QPainleve.Algebra.Category.ModuleCat.Sheaf.TensorProduct.Flat

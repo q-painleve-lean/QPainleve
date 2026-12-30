@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 
-public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Normalized
+public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Presentation
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.Locus.Proper
 
 /-! # The open subfunctor of normalized graph presentations -/
@@ -16,19 +16,20 @@ public section
 open CategoryTheory DerivedCategory MonoidalCategory TauCeti.AlgebraicGeometry
 open AlgebraicGeometry.Scheme.Modules
 
-universe u
+universe u v w
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-variable [∀ U : Scheme.{u}, HasDerivedCategory.{u} U.Modules]
-    {X S T : Scheme.{u}} (f : X ⟶ S) [IsProper f] [Flat f] [IsLocallyNoetherian S]
-    (n : ℤ) (V : InvertibleSheaf X) {K : DerivedCategory X.Modules} (hK : isPerfect X K)
+variable {X S T : Scheme.{u}} (f : X ⟶ S) [IsProper f] [IsLocallyNoetherian S]
+    (n : ℤ) (V : InvertibleSheaf X)
 
-include hK in
 /-- The graph locus represents the condition that the derived pullback
 admit a normalized presentation. The test scheme need not be Noetherian,
-and the change of base need not be flat. -/
-theorem exists_normalized_iff_existsUnique_lift (g : T ⟶ S) :
+and it suffices that either the family or the change of base be flat. -/
+theorem exists_normalizedDerivedGraph_iff_existsUnique_lift_derivedGraphLineLocus
+    (g : T ⟶ S) [HasDerivedCategory.{v} X.Modules]
+    [HasDerivedCategory.{w} (Limits.pullback g f).Modules] {K : DerivedCategory X.Modules}
+    (h : Flat f ∨ Flat g) (hK : isPerfect X K) :
     (∃ (a : Over.mk g ⟶ Over.mk f) (L : InvertibleSheaf T),
       Nonempty ((Limits.pullback.snd g f).derivedPullback.obj K ≅
         (singleFunctor (Limits.pullback g f).Modules n).obj
@@ -36,14 +37,15 @@ theorem exists_normalized_iff_existsUnique_lift (g : T ⟶ S) :
             (L.obj ⊗ ((InvertibleSheaf.pullback a.left).obj V).dual.obj)))) ↔
     ∃! l : T ⟶ (f.derivedGraphLineLocus n (Core.mk K)).toScheme,
       l ≫ (f.derivedGraphLineLocus n (Core.mk K)).ι = g := by
-  let i := LocallyDiscrete.mk (Opposite.op (Over.mk g))
-  refine (singleCore_graphLineProperty_iff_exists_normalized f n V i
+  let := HasDerivedCategory.standard S.Modules
+  let := HasDerivedCategory.standard T.Modules
+  refine (singleCore_graphLineProperty_iff_exists_normalized f n V g
     ((Limits.pullback.snd g f).derivedPullback.obj K)).symm.trans ?_
   have H := (IsPullback.of_hasPullback g f).flip
   change (Limits.pullback.fst g f).graphLineProperty.singleCore n
     (Core.mk ((Limits.pullback.snd g f).derivedPullback.obj K)) ↔ _
   rw [← derivedGraphLineLocus_eq_top_iff,
-    H.derivedGraphLineLocus_derivedPullback_of_isProper n (.inl inferInstance) hK,
+    H.derivedGraphLineLocus_derivedPullback_of_isProper n h hK,
     Scheme.Hom.preimage_eq_top_iff_range_subset, ← Scheme.Opens.range_ι]
   constructor
   · intro h

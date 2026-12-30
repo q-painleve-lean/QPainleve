@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Adjunction
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.VectorBundle
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.Dualizable
 import QPainleve.Algebra.Homology.Single.Adjunction

@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Stack
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Derived.TotalPullback
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.SingleFamily
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single.Family
 public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.EssentialImage
 
 /-!
@@ -43,15 +43,20 @@ abbrev singleGraphLines :
     exact H.isIso_derivedPullbackSingleHom_app_of_graphLineProperty n hM
 
 /-- Graph lines in degree `n` as a full subfamily of the derived module groupoids. -/
-abbrev derivedGraphLineGroupoids : (derivedOverDiagram B).core.ObjectProperty :=
+@[expose] def derivedGraphLineGroupoids : (derivedOverDiagram B).core.ObjectProperty :=
   (f.singleGraphLines n).essImageObjectProperty
+
+instance derivedGraphLineGroupoids_closedUnderMapObj :
+    (f.derivedGraphLineGroupoids n).IsClosedUnderMapObj :=
+  inferInstanceAs (f.singleGraphLines n).essImageObjectProperty.IsClosedUnderMapObj
 
 variable (i : LocallyDiscrete (Over S)ᵒᵖ)
 
 /-- Membership on a test scheme is the intrinsic single-degree condition. -/
-theorem derivedGraphLineGroupoids_prop :
+@[simp] theorem derivedGraphLineGroupoids_prop :
     (f.derivedGraphLineGroupoids n).prop i =
       (Limits.pullback.fst i.as.unop.hom f).graphLineProperty.singleCore n := by
+  unfold derivedGraphLineGroupoids
   rw [ObjectProperty.singleCore_def, ← graphLineGroupoids_prop f i]
   exact (f.singleGraphLines n).essImageObjectProperty_prop i
 
@@ -82,6 +87,18 @@ local notation "L" => derivedGraphLineGroupoids f n
       ((baseChangeMap f a.as.unop).derivedPullbackSingleHom n).app M.obj.of := by
   unfold singleGraphLines
   erw [singleFamily_naturality_inv_app_iso_hom]
+  rfl
+
+@[simp] theorem singleGraphLines_naturality_hom_app_iso_hom
+    {j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j) (M : f.graphLineGroupoids.Obj i) :
+    (((G).naturality a).hom.toNatTrans.app M).iso.hom =
+      have : IsIso (((baseChangeMap f a.as.unop).derivedPullbackSingleHom n).app M.obj.of) :=
+        let H := isPullback_baseChangeMap f a.as.unop
+        H.isIso_derivedPullbackSingleHom_app_of_graphLineProperty n
+          ((congrFun (f.graphLineGroupoids_prop i) M.obj).mp M.property)
+      inv (((baseChangeMap f a.as.unop).derivedPullbackSingleHom n).app M.obj.of) := by
+  unfold singleGraphLines
+  erw [singleFamily_naturality_hom_app_iso_hom]
   rfl
 
 /-- On every test scheme, the inverse of the stack equivalence is cohomology.

@@ -41,7 +41,7 @@ local notation "R" => InvertibleSheaf.pullback
 
 /-- Classify derived graph lines with the normalization determined by `V`.
 The equivalence is over the entire category of test schemes over `S`. -/
-@[expose] def normalizedDerivedGraphEquivalence :
+def normalizedDerivedGraphEquivalence :
     Bicategory.Equivalence (pointsWithLine f) (A).fullsubcategory :=
   (E).trans ((I).trans (G).essImageEquivalence)
 
@@ -52,6 +52,20 @@ theorem normalizedDerivedGraphEquivalence_hom :
 
 theorem normalizedDerivedGraphEquivalence_inv :
     (F).inv = ((G).essImageEquivalence.inv ≫ (I).inv) ≫ (E).inv := by rfl
+
+@[simp] theorem normalizedDerivedGraphEquivalence_unit :
+    (F).unit = ((E).trans ((I).trans (G).essImageEquivalence)).unit ≪≫
+      eqToIso (by
+        rw [normalizedDerivedGraphEquivalence_hom, normalizedDerivedGraphEquivalence_inv]
+        rfl) := by
+  exact (Iso.trans_refl _).symm
+
+@[simp] theorem normalizedDerivedGraphEquivalence_counit :
+    (F).counit =
+      eqToIso (by
+        rw [normalizedDerivedGraphEquivalence_hom, normalizedDerivedGraphEquivalence_inv]
+        rfl) ≪≫ ((E).trans ((I).trans (G).essImageEquivalence)).counit := by
+  exact (Iso.refl_trans _).symm
 
 variable (i : LocallyDiscrete (Over S)ᵒᵖ)
 
@@ -82,32 +96,16 @@ theorem normalizedDerivedGraphEquivalence_essImage :
   rw [CategoryTheory.ObjectProperty.essImage_ι, Hom.derivedGraphLineGroupoids_prop]
   exact CategoryTheory.ObjectProperty.isoClosure_eq_self ((q).graphLineProperty.singleCore n)
 
-/-- A complex admits a normalized presentation if and only if it satisfies
-the intrinsic graph condition. Both the section and line are allowed to vary. -/
-theorem singleCore_graphLineProperty_iff_exists_normalized
-    (C : DerivedCategory (Y).Modules) :
-    (q).graphLineProperty.singleCore n (Core.mk C) ↔
-      ∃ (a : i.as.unop ⟶ Over.mk f) (L : InvertibleSheaf i.as.unop.left),
-        Nonempty (C ≅ (singleFunctor (Y).Modules n).obj
-          ((pushforward (graphSection a)).obj (L.obj ⊗ ((R a.left).obj V).dual.obj))) := by
-  have h := congrFun (normalizedDerivedGraphEquivalence_essImage f n V i) (Core.mk C)
-  rw [StrongTrans.essImageObjectProperty_prop] at h
-  refine h.symm.to_iff.trans ?_
-  constructor
-  · rintro ⟨p, ⟨e⟩⟩
-    refine ⟨p.base, p.fiber.of, ⟨?_⟩⟩
-    erw [← normalizedDerivedGraphEquivalence_hom_obj_of f n V i p]
-    exact e.inv.iso
-  · rintro ⟨a, L, ⟨e⟩⟩
-    let p : sigmaOver.Obj ((linesOn D).fullsubcategory.core) i.as.unop := ⟨a, Core.mk L⟩
-    refine ⟨p, ⟨Core.isoMk ?_⟩⟩
-    change (((F).hom.app i).toFunctor.obj p).obj.of ≅ C
-    rw [normalizedDerivedGraphEquivalence_hom_obj_of]
-    exact e.symm
-
 variable (K : (f.derivedGraphLineGroupoids n).Obj i)
 
 local notation "H" => homologyFunctor (Scheme.Modules Y) n
+
+@[simp] theorem normalizedDerivedGraphEquivalence_inv_obj :
+    ((F).inv.app i).toFunctor.obj K =
+      ((E).inv.app i).toFunctor.obj (((I).inv.app i).toFunctor.obj
+        (((G).essImageEquivalence.inv.app i).toFunctor.obj K)) := by
+  rw [normalizedDerivedGraphEquivalence_inv]
+  rfl
 
 /-- The sheaf used in the inverse construction is the sole cohomology sheaf. -/
 def derivedGraphCoefficientIso :
@@ -137,6 +135,7 @@ theorem normalizedDerivedGraphEquivalence_inv_ker :
       ⟨(H).core.obj K.obj, f.graphLineProperty_homology n i K⟩ := by
   let M := ((I).inv.app i).toFunctor.obj
     (((G).essImageEquivalence.inv.app i).toFunctor.obj K)
+  rw [normalizedDerivedGraphEquivalence_inv_obj]
   refine (normalizedGraphEquivalence_inv_ker f V i M).trans ?_
   exact Hom.graphLineIdeal_congr _ (derivedGraphCoefficientIso f n i K)
 
@@ -148,26 +147,36 @@ def normalizedDerivedGraphInverseLineIso :
   let M := ((I).inv.app i).toFunctor.obj
     (((G).essImageEquivalence.inv.app i).toFunctor.obj K)
   let p := ((E).inv.app i).toFunctor.obj M
-  (tensorRight ((R p.base.left).obj V).obj).mapIso
-    ((pushforward q).mapIso (derivedGraphCoefficientIso f n i K).symm) ≪≫
-      normalizedGraphInverseLineIso f V i M
+  eqToIso (by rw [normalizedDerivedGraphEquivalence_inv_obj]; rfl) ≪≫
+    (tensorRight ((R p.base.left).obj V).obj).mapIso
+      ((pushforward q).mapIso (derivedGraphCoefficientIso f n i K).symm) ≪≫
+        normalizedGraphInverseLineIso f V i M ≪≫
+          eqToIso (by rw [normalizedDerivedGraphEquivalence_inv_obj])
 
 @[simp] theorem normalizedDerivedGraphInverseLineIso_hom :
     let M := ((I).inv.app i).toFunctor.obj
       (((G).essImageEquivalence.inv.app i).toFunctor.obj K)
     let p := ((E).inv.app i).toFunctor.obj M
     (normalizedDerivedGraphInverseLineIso f n V i K).hom =
-      (pushforward q).map (derivedGraphCoefficientIso f n i K).inv ▷
-        ((R p.base.left).obj V).obj ≫ (normalizedGraphInverseLineIso f V i M).hom := by rfl
+      eqToHom (by dsimp only [p, M]; rw [normalizedDerivedGraphEquivalence_inv_obj]) ≫
+        (pushforward q).map (derivedGraphCoefficientIso f n i K).inv ▷
+          ((R p.base.left).obj V).obj ≫ (normalizedGraphInverseLineIso f V i M).hom ≫
+            eqToHom (by dsimp only [p, M]; rw [normalizedDerivedGraphEquivalence_inv_obj]) := by
+  rfl
 
 @[simp] theorem normalizedDerivedGraphInverseLineIso_inv :
     let M := ((I).inv.app i).toFunctor.obj
       (((G).essImageEquivalence.inv.app i).toFunctor.obj K)
     let p := ((E).inv.app i).toFunctor.obj M
     (normalizedDerivedGraphInverseLineIso f n V i K).inv =
-      (normalizedGraphInverseLineIso f V i M).inv ≫
-        (pushforward q).map (derivedGraphCoefficientIso f n i K).hom ▷
-          ((R p.base.left).obj V).obj := by rfl
+      eqToHom (by dsimp only [p, M]; rw [normalizedDerivedGraphEquivalence_inv_obj]) ≫
+        (normalizedGraphInverseLineIso f V i M).inv ≫
+          (pushforward q).map (derivedGraphCoefficientIso f n i K).hom ▷
+            ((R p.base.left).obj V).obj ≫
+              eqToHom (by dsimp only [p, M]; rw [normalizedDerivedGraphEquivalence_inv_obj]) := by
+  dsimp only
+  erw [← Category.assoc, ← Category.assoc]
+  rfl
 
 section Evaluation
 

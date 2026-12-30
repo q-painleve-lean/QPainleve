@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Pseudofunctor
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.SingleCoherence
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single.Coherence
 public import QPainleve.AlgebraicGeometry.Modules.Pullback.Diagram
 
 /-! # Single sheaves in a diagram of derived categories -/
@@ -21,10 +21,6 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable [∀ X : Scheme.{u}, HasDerivedCategory.{v} X.Modules]
     {J : Type*} [Category* J] (S : J ⥤ Scheme.{u}) {i j k : LocallyDiscrete Jᵒᵖ}
-
-/-- The derived categories of a diagram of schemes with total derived pullbacks. -/
-abbrev derivedOverDiagram : LocallyDiscrete Jᵒᵖ ⥤ᵖ Cat.{v, u + 1} :=
-  S.op.toPseudofunctor.comp derivedModulesPseudofunctor
 
 local notation "D" => derivedModulesPseudofunctor
 

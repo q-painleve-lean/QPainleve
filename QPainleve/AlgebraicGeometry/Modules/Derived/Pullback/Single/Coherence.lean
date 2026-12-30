@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Composition
 
 /-! # Compatibility of the single-sheaf pullback comparison with composition -/

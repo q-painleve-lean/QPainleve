@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Diagram
+public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Single.Diagram
 public import QPainleve.CategoryTheory.Bicategory.NaturalTransformation.InverseComponents
 public import TauCeti.CategoryTheory.Bicategory.Functor.Core
 public import Mathlib.CategoryTheory.Groupoid.Discrete

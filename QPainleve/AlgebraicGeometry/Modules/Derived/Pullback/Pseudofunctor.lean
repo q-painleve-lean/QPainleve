@@ -80,4 +80,84 @@ variable {X Y Z : LocallyDiscrete Scheme.{u}ᵒᵖ}
     (Eq.refl _).derivedPullbackCongr).hom = _
   simp
 
+/-- Unit comparison at any representative of the identity map. -/
+theorem derivedModulesPseudofunctor_mapId'_hom_app {T : Scheme.{u}} (f : T ⟶ T)
+    (h : f = 𝟙 T) (K : DerivedCategory T.Modules) :
+    ((D).mapId' f.op.toLoc (by rw [h]; rfl)).hom.toNatTrans.app K =
+      h.derivedPullbackCongr.hom.app K ≫ T.derivedPullbackId.hom.app K := by
+  subst f
+  erw [Pseudofunctor.mapId'_eq_mapId, derivedModulesPseudofunctor_mapId_hom_toNatTrans]
+  simp only [Hom.derivedPullbackCongr_refl, Iso.refl_hom, NatTrans.id_app, Category.id_comp]
+
+/-- Inverse unit comparison at any representative of the identity map. -/
+theorem derivedModulesPseudofunctor_mapId'_inv_app {T : Scheme.{u}} (f : T ⟶ T)
+    (h : f = 𝟙 T) (K : DerivedCategory T.Modules) :
+    ((D).mapId' f.op.toLoc (by rw [h]; rfl)).inv.toNatTrans.app K =
+      T.derivedPullbackId.inv.app K ≫ h.derivedPullbackCongr.inv.app K := by
+  subst f
+  erw [Pseudofunctor.mapId'_eq_mapId, derivedModulesPseudofunctor_mapId_inv_toNatTrans]
+  simp only [Hom.derivedPullbackCongr_refl, Iso.refl_inv, NatTrans.id_app, Category.comp_id]
+
+/-- Composition comparison at a chosen factorization of a scheme morphism. -/
+theorem derivedModulesPseudofunctor_mapComp'_hom_app {A B C : Scheme.{u}} (a : B ⟶ C)
+    (b : A ⟶ B) (c : A ⟶ C) (h : b ≫ a = c) (K : DerivedCategory C.Modules) :
+    ((D).mapComp' a.op.toLoc b.op.toLoc c.op.toLoc (by rw [← h]; rfl)).hom.toNatTrans.app K =
+      h.derivedPullbackCongr.inv.app K ≫ (b.derivedPullbackComp a).inv.app K := by
+  subst c
+  erw [Pseudofunctor.mapComp'_eq_mapComp, derivedModulesPseudofunctor_mapComp_hom_toNatTrans]
+  simp only [Hom.derivedPullbackCongr_refl, Iso.refl_inv, NatTrans.id_app, Category.id_comp]
+  rfl
+
+/-- Inverse composition comparison at a chosen factorization of a scheme morphism. -/
+theorem derivedModulesPseudofunctor_mapComp'_inv_app {A B C : Scheme.{u}} (a : B ⟶ C)
+    (b : A ⟶ B) (c : A ⟶ C) (h : b ≫ a = c) (K : DerivedCategory C.Modules) :
+    ((D).mapComp' a.op.toLoc b.op.toLoc c.op.toLoc (by rw [← h]; rfl)).inv.toNatTrans.app K =
+      (b.derivedPullbackComp a).hom.app K ≫ h.derivedPullbackCongr.hom.app K := by
+  subst c
+  erw [Pseudofunctor.mapComp'_eq_mapComp, derivedModulesPseudofunctor_mapComp_inv_toNatTrans]
+  simp only [Hom.derivedPullbackCongr_refl, Iso.refl_hom, NatTrans.id_app, Category.comp_id]
+  rfl
+
+variable {J : Type*} [Category* J] (S : J ⥤ Scheme.{u}) {i j k : J}
+
+/-- The derived categories of a diagram of schemes with total derived pullbacks. -/
+abbrev derivedOverDiagram : LocallyDiscrete Jᵒᵖ ⥤ᵖ Cat.{v, u + 1} :=
+  S.op.toPseudofunctor.comp derivedModulesPseudofunctor
+
+/-- The unit comparison transports derived pullback along the identity law of the diagram. -/
+@[reassoc] theorem derivedOverDiagram_mapId_hom_app (K : DerivedCategory (S.obj i).Modules) :
+    ((derivedOverDiagram S).mapId (.mk (op i))).hom.toNatTrans.app K =
+      (S.map_id i).derivedPullbackCongr.hom.app K ≫ (S.obj i).derivedPullbackId.hom.app K := by
+  unfold derivedOverDiagram
+  erw [Pseudofunctor.comp_mapId_eq_mapId']
+  exact derivedModulesPseudofunctor_mapId'_hom_app _ (S.map_id i) K
+
+/-- Inverse unit comparison for derived pullbacks along the diagram. -/
+@[reassoc] theorem derivedOverDiagram_mapId_inv_app (K : DerivedCategory (S.obj i).Modules) :
+    ((derivedOverDiagram S).mapId (.mk (op i))).inv.toNatTrans.app K =
+      (S.obj i).derivedPullbackId.inv.app K ≫ (S.map_id i).derivedPullbackCongr.inv.app K := by
+  unfold derivedOverDiagram
+  erw [Pseudofunctor.comp_mapId_eq_mapId']
+  exact derivedModulesPseudofunctor_mapId'_inv_app _ (S.map_id i) K
+
+/-- Composition comparison for derived pullbacks along two arrows of the diagram. -/
+@[reassoc] theorem derivedOverDiagram_mapComp_hom_app (f : i ⟶ j) (g : j ⟶ k)
+    (K : DerivedCategory (S.obj k).Modules) :
+    ((derivedOverDiagram S).mapComp g.op.toLoc f.op.toLoc).hom.toNatTrans.app K =
+      (S.map_comp f g).symm.derivedPullbackCongr.inv.app K ≫
+        ((S.map f).derivedPullbackComp (S.map g)).inv.app K := by
+  unfold derivedOverDiagram
+  erw [Pseudofunctor.comp_mapComp_eq_mapComp']
+  exact derivedModulesPseudofunctor_mapComp'_hom_app _ _ _ (S.map_comp f g).symm K
+
+/-- Inverse composition comparison for derived pullbacks along two arrows of the diagram. -/
+@[reassoc] theorem derivedOverDiagram_mapComp_inv_app (f : i ⟶ j) (g : j ⟶ k)
+    (K : DerivedCategory (S.obj k).Modules) :
+    ((derivedOverDiagram S).mapComp g.op.toLoc f.op.toLoc).inv.toNatTrans.app K =
+      ((S.map f).derivedPullbackComp (S.map g)).hom.app K ≫
+        (S.map_comp f g).symm.derivedPullbackCongr.hom.app K := by
+  unfold derivedOverDiagram
+  erw [Pseudofunctor.comp_mapComp_eq_mapComp']
+  exact derivedModulesPseudofunctor_mapComp'_inv_app _ _ _ (S.map_comp f g).symm K
+
 end AlgebraicGeometry.Scheme.Modules
