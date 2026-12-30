@@ -24,7 +24,7 @@ open Scheme.Modules
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-variable (R : Type (max u v)) (I : Type v) [CommRing R] [Fintype I]
+variable (R : Type u) (I : Type v) [CommRing R] [Fintype I]
 
 local notation "𝒜" => MvPolynomial.homogeneousSubmodule I R
 local notation "X" => Proj 𝒜

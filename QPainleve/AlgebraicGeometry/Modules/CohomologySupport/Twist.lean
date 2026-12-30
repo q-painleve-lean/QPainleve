@@ -59,6 +59,17 @@ lemma derivedTwistBySection_app :
       (Functor.mapDerivedCategoryIdIso X.Modules).inv.app K ≫
         (NatTrans.mapDerivedCategory (twistBySection N s)).app K := by rfl
 
+/-- On a sheaf placed in any single degree, the derived action is the ordinary
+section map placed in that degree. -/
+@[reassoc (attr := simp↓)]
+lemma derivedTwistBySection_app_singleFunctor_obj (M : X.Modules) (j : ℤ) :
+    (derivedTwistBySection N s).app ((singleFunctor _ j).obj M) ≫
+        ((tensorLeft N).mapDerivedCategorySingleFunctor j).hom.app M =
+      (singleFunctor _ j).map ((twistBySection N s).app M) := by
+  erw [derivedTwistBySection_app, Category.assoc,
+    NatTrans.mapDerivedCategory_app_singleFunctor_obj_assoc, Iso.inv_hom_id_app, Category.comp_id,
+    ← Functor.mapDerivedCategoryIdIso_hom_app_singleFunctor_obj', Iso.inv_hom_id_app_assoc]
+
 /-- For an unbounded complex, the cone of tensoring by a section is
 supported on the original cohomology support outside the invertibility locus of the section. -/
 theorem cohomologySupport_obj₃_subset_of_derivedTwistBySection

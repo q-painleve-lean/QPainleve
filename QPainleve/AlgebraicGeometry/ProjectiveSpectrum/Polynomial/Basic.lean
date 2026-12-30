@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
+public import TauCeti.RingTheory.MvPolynomial.HomogeneousLocalization
+public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Basic
 
 /-! # The standard cover of polynomial projective space -/
 
@@ -20,5 +21,23 @@ coefficient ring belong to different universes. -/
 theorem iSup_basicOpen_polynomial_eq_top (R : Type*) (I : Type*) [CommRing R] :
     ⨆ i : I, basicOpen (MvPolynomial.homogeneousSubmodule I R) (MvPolynomial.X i) = ⊤ :=
   iSup_basicOpen_eq_top _ MvPolynomial.X (MvPolynomial.irrelevant_eq_span_X I R).le
+
+universe u v
+
+variable (R : Type u) [CommRing R] (I : Type v)
+
+local notation "𝒜" => MvPolynomial.homogeneousSubmodule I R
+
+/-- Polynomial projective space over a nonzero ring is nonempty if there is a coordinate. -/
+theorem nonempty_polynomial [Nontrivial R] [Nonempty I] : Nonempty (Proj 𝒜) := by
+  obtain ⟨i⟩ := ‹Nonempty I›
+  by_contra! h
+  have he : basicOpen 𝒜 (MvPolynomial.X i) = ⊥ := by
+    ext x
+    exact isEmptyElim x
+  obtain ⟨n, hn⟩ := (basicOpen_eq_bot_iff_isNilpotent
+    (MvPolynomial.X_mem_homogeneousSubmodule (R := R) i) one_pos).mp he
+  have := congrArg (MvPolynomial.eval (fun _ : I ↦ (1 : R))) hn
+  simp at this
 
 end AlgebraicGeometry.Proj

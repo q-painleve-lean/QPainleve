@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Generation
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Acyclic
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Twist.Interval
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Integral
 
 /-! # Sharpness of the length of the collection of consecutive twists -/
 

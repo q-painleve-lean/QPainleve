@@ -21,7 +21,7 @@ namespace AlgebraicGeometry.Proj
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-variable (R : Type (max u v)) (I : Type v) [CommRing R]
+variable (R : Type u) (I : Type v) [CommRing R]
 
 local notation "𝒜" => MvPolynomial.homogeneousSubmodule I R
 
@@ -46,8 +46,8 @@ theorem polynomialTwistingSheafTensorIso_inv_app_mul (m n : ℤ)
   rw [← polynomialTwistingSheafTensorIso_hom_app_tmulRight R I m n U s t]
   exact Iso.modules_hom_inv_id_app_apply _ _ _
 
-/-- All polynomial twists are invertible, including when the variables are
-indexed in a smaller universe than the coefficient ring. -/
+/-- All polynomial twists are invertible, with independent universes for the variables
+and the coefficient ring. -/
 theorem isInvertible_polynomialTwistingSheaf (n : ℤ) :
     TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible (Proj 𝒜) (twistingSheaf 𝒜 n) :=
   isInvertible_twistingSheaf_of_degreeOne_cover MvPolynomial.X
