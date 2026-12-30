@@ -33,8 +33,12 @@ theorem derivedPullbackSingleHom_id (n : ℤ) (M : X.Modules) :
     CochainComplex.derivedPullbackId_hom_app, Category.assoc]
   erw [Category.id_comp, ← Q.map_comp]
   congr 2
-  ext : 1
-  simp [single_map_f_self]
+  rw [Iso.trans_hom, NatTrans.comp_app, ← singleMapHomologicalComplex_id_hom_app]
+  change _ = (NatTrans.mapHomologicalComplex (pullbackId X).hom (.up ℤ)).app
+    ((single X.Modules (.up ℤ) n).obj M) ≫ _
+  rw [natTransMapHomologicalComplex_app_single_obj, Category.assoc, Category.assoc,
+    Iso.inv_hom_id_app]
+  erw [Category.comp_id]
 
 /-- The two comparison maps for successive pullbacks agree with the comparison
 for the composite. No acyclicity is needed for this identity. -/
@@ -54,15 +58,8 @@ theorem derivedPullbackComp_hom_app_comp_derivedPullbackSingleHom
       (pullback g) (.up ℤ) n).hom.app M)]
   simp only [Functor.comp_map, ← Q.map_comp]
   congr 3
-  ext i : 1
-  by_cases hi : i = n
-  · subst i
-    simp only [mapHomologicalComplex_obj_X, comp_obj, comp_f,
-      mapHomologicalComplexCompIso_hom_app_f, singleMapHomologicalComplex_hom_app_self,
-      mapHomologicalComplex_map_f, single_map_f_self, map_comp, Category.assoc,
-      Iso.inv_hom_id_assoc, Iso.inv_hom_id_map_assoc]
-    rw [← Category.assoc, ← Category.assoc, cancel_mono]
-    exact ((pullbackComp f g).hom.naturality _).symm
-  · simp [singleMapHomologicalComplex_hom_app_ne _ _ hi]
+  erw [natTransMapHomologicalComplex_app_single_obj (pullbackComp f g).hom (.up ℤ) n M,
+    Category.assoc, Category.assoc, Iso.inv_hom_id_app, Category.comp_id,
+    singleMapHomologicalComplex_comp_hom_app, Category.id_comp, Category.assoc]
 
 end AlgebraicGeometry.Scheme.Hom
