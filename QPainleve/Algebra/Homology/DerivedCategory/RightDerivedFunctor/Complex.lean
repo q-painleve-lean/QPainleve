@@ -73,6 +73,26 @@ def rightDerivedFunctorUnit :
         F.rightDerivedFunctor.map ((quotientCompQhIso C).hom.app K) := by
   simp [rightDerivedFunctorUnit]
 
+/-- The comparison for a single object is the comparison on its single complex,
+transported along the canonical identifications with single functors. -/
+@[reassoc]
+theorem rightDerivedFunctorSingleUnit_app_eq (n : ℤ) (M : C) :
+    (F.rightDerivedFunctorSingleUnit n).app M =
+      (singleFunctorIsoCompQ D n).hom.app (F.obj M) ≫
+        Q.map ((F.mapCochainComplexSingleFunctor n).inv.app M) ≫
+        F.rightDerivedFunctorUnit.app ((CochainComplex.singleFunctor C n).obj M) ≫
+        F.rightDerivedFunctor.map ((singleFunctorIsoCompQ C n).inv.app M) := by
+  rw [rightDerivedFunctorUnit_app, rightDerivedFunctorSingleUnit_app,
+    mapHomologicalComplexCompQIso_hom_app]
+  simp only [map_comp, Category.assoc]
+  have h := (quotientCompQhIso D).inv.naturality ((F.mapCochainComplexSingleFunctor n).inv.app M)
+  simp only [comp_map] at h
+  rw [reassoc_of% h]
+  have hi (K : CochainComplex C ℤ) :
+      Qh.map ((F.mapHomotopyCategoryFactors (.up ℤ)).inv.app K) = 𝟙 _ := Qh.map_id _
+  rw [hi]
+  exact (congrArg (fun z ↦ _ ≫ _ ≫ _ ≫ z) (Category.id_comp _)).symm
+
 instance isIso_rightDerivedFunctorUnit_app (K : CochainComplex C ℤ)
     [IsIso (F.rightDerivedFunctorUnith.app ((π C).obj K))] :
     IsIso (F.rightDerivedFunctorUnit.app K) := by
