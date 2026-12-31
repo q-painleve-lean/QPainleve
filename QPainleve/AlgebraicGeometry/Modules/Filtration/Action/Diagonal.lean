@@ -10,7 +10,6 @@ public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Shift
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 public import TauCeti.Algebra.Module.Primitive.Basic
-import QPainleve.AlgebraicGeometry.Modules.Subobject.Field
 import QPainleve.Algebra.Category.ModuleCat.Subobject
 import QPainleve.Algebra.Module.Filtration.Diagonal.Index
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec

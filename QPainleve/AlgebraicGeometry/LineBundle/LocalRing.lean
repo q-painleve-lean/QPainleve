@@ -5,8 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.LineBundle.Affine.Basic
-import Mathlib.RingTheory.LocalRing.Module
+public import TauCeti.AlgebraicGeometry.LineBundle.LocalRing
 
 /-! # Invertible modules over a local ring -/
 
@@ -25,12 +24,8 @@ theorem nonempty_iso_unit_of_isInvertible {R : CommRingCat.{u}} [IsLocalRing R]
     (L : (Spec R).Modules) [SheafOfModules.isInvertible (Spec R) L] :
     Nonempty (L ≅ 𝟙_ (Spec R).Modules) := by
   let B : InvertibleSheaf (Spec R) := ⟨L, inferInstance⟩
-  obtain ⟨hfin, hproj⟩ := FiniteLocallyFreeSheaf.finite_projective_moduleSpecΓ
-    ((InvertibleSheaf.toFiniteLocallyFree (Spec R)).obj B)
-  have : Module.Finite R (moduleSpecΓFunctor.obj B.obj) := hfin
-  have : Module.Projective R (moduleSpecΓFunctor.obj B.obj) := hproj
-  obtain ⟨f⟩ := (InvertibleSheaf.nonempty_iso_trivial_iff_free B).mpr
-    Module.free_of_flat_of_isLocalRing
-  exact ⟨(SheafOfModules.isInvertible _).ι.mapIso f ≪≫ InvertibleSheaf.trivialObjIsoUnit _⟩
+  have : Subsingleton (LineBundleClass (Spec R)) :=
+    LineBundleClass.subsingleton_spec_of_isLocalRing R
+  exact LineBundleClass.mk_eq_one_iff.mp (Subsingleton.elim (LineBundleClass.mk B) 1)
 
 end AlgebraicGeometry.Scheme.Modules

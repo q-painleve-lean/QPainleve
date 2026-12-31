@@ -26,7 +26,6 @@ universe u v
 
 namespace AlgebraicGeometry.Scheme.Modules.Filtration.Action
 
-
 section
 
 variable {Y : Scheme.{u}} {R : Type*} [Ring R] (G : Y.Modules ⥤ ModuleCat.{v} R)
@@ -79,7 +78,7 @@ theorem exists_equiv_actionImage_of_invariant (e : 𝟙_ Y.Modules ≅ L)
 
 end
 
-variable {K : Type u} [Field K] {I : Type*}
+variable {K : Type u} [CommRing K] [IsLocalRing K] {I : Type*}
 
 local notation "Y₀" => Spec (CommRingCat.of K)
 local notation "G" => moduleSpecΓFunctor (R := CommRingCat.of K)
@@ -93,8 +92,8 @@ local notation "Fₛ" => fun i k ↦
 
 include h
 
-/-- Each weight line gives a simultaneous shift preserving every invariant
-subspace. Only the regular action is required to be invertible. -/
+/-- Over a local ring each weight line gives a simultaneous shift preserving every
+invariant submodule. Only the regular action is required to be invertible. -/
 theorem exists_shift
     [SheafOfModules.isInvertible (Y₀) L] [IsIso (weightAction (Mod.regular A) j)] :
     ∃ T : (G).obj W.X ≃ₗ[K] (G).obj W.X,
