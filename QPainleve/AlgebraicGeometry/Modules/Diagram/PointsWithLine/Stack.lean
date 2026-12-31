@@ -28,10 +28,8 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
 points glue by subcanonicity, then the lines glue over the resulting point.
 This works for arbitrary morphisms, including nonseparated ones. -/
 instance pointsWithLine_isStack :
-    (pointsWithLine f).IsStack (Scheme.fpqcTopology.over S) := by
-  let Y := Over.forget (Over.mk f) ⋙ Over.forget S
-  have := linesOn_fullsubcategory_core_isStack_of_iteratedSlice Y (Iso.refl _) le_rfl
-  exact isStack_sigmaOver.{u, u + 1, u, u + 1} _
+    (pointsWithLine f).IsStack (Scheme.fpqcTopology.over S) :=
+  isStack_sigmaOver.{u, u + 1, u, u + 1} _
     (GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _)
 
 end AlgebraicGeometry.Scheme.Modules

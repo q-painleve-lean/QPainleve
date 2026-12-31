@@ -10,7 +10,6 @@ public import Mathlib.CategoryTheory.Groupoid.Discrete
 public import Mathlib.CategoryTheory.Sites.Descent.IsStack
 public import QPainleve.AlgebraicGeometry.Modules.Diagram.Invertible.Comparison
 public import TauCeti.CategoryTheory.Bicategory.Functor.Core
-import QPainleve.CategoryTheory.Bicategory.Functor.Core.Composition
 import QPainleve.CategoryTheory.Sites.Descent.Precomposition
 import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
 import TauCeti.CategoryTheory.Sites.Descent.Core
@@ -20,7 +19,7 @@ import TauCeti.CategoryTheory.Sites.Descent.Core
 
 A line on the test scheme need not come with a quasi-coherence witness.
 We transfer descent from the pseudofunctor of invertible quasi-coherent modules,
-both on the diagram itself and after restriction to a family of tests.
+first for module maps and then for the fibrewise groupoid of isomorphisms.
 -/
 
 public section
@@ -32,7 +31,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {I K : Type*} [Category* I] [Category* K] (X : I ⥤ Scheme.{u}) (F : K ⥤ I)
+variable {I : Type*} [Category* I] (X : I ⥤ Scheme.{u})
 
 /-- Effective descent for lines and arbitrary module maps is equivalent to
 descent for the restriction of the stack of invertible modules. -/
@@ -42,17 +41,7 @@ theorem linesOn_fullsubcategory_isStack_iff (J : GrothendieckTopology I) :
   (Pseudofunctor.isStack_iff_of_isEquivalence (linesOnComparison X)
     (fun U ↦ linesOnComparison_isEquivalence X ⟨op U⟩)).symm
 
-/-- After restriction to a family of tests, only the composite diagram of
-underlying schemes matters for effective descent. -/
-theorem comp_linesOn_fullsubcategory_isStack_iff (J : GrothendieckTopology K) :
-    (F.op.toPseudofunctor.comp (linesOn X).fullsubcategory).IsStack J ↔
-      ((F ⋙ X).op.toPseudofunctor.comp invertiblePseudofunctor).IsStack J := by
-  let η := F.op.toPseudofunctor.whiskerLeft (linesOnComparison X)
-  exact (Pseudofunctor.isStack_iff_of_isEquivalence η
-    (fun U ↦ linesOnComparison_isEquivalence X ⟨op (F.obj U)⟩)).symm.trans
-      (invertiblePseudofunctor.isStack_comp_comp_iff F X J)
-
-variable {S : Scheme.{u}} {B : Over S} {J : GrothendieckTopology Scheme.{u}}
+variable {S : Scheme.{u}}
 
 /-- Lines over a base scheme satisfy fpqc descent for arbitrary module maps. -/
 instance linesOn_forget_fullsubcategory_isStack (S : Scheme.{u}) :
@@ -65,44 +54,20 @@ instance linesOn_forget_fullsubcategory_core_isStack (S : Scheme.{u}) :
     (linesOn (Over.forget S)).fullsubcategory.core.IsStack (Scheme.fpqcTopology.over S) :=
   Pseudofunctor.core_isStack _
 
-/-- On the iterated slice, lines and arbitrary module maps satisfy descent
-for every topology coarser than fpqc. -/
-theorem linesOn_fullsubcategory_isStack_of_iteratedSlice
-    (Y : Over B ⥤ Scheme.{u}) (hY : Y ≅ Over.forget B ⋙ Over.forget S)
-    (hJ : J ≤ Scheme.fpqcTopology) :
-    (linesOn Y).fullsubcategory.IsStack ((J.over S).over B) := by
-  have : invertiblePseudofunctor.{u}.IsStack J := Pseudofunctor.IsStack.of_le hJ
-  exact (linesOn_fullsubcategory_isStack_iff Y _).mpr
-    (invertiblePseudofunctor.isStack_comp_of_iso_forget_comp hY (J.over S))
+/-- Lines with arbitrary module maps satisfy fpqc descent on the slice
+over a relative test scheme. -/
+instance linesOn_fullsubcategory_isStack_of_iteratedSlice (B : Over S) :
+    (linesOn (Over.forget B ⋙ Over.forget S)).fullsubcategory.IsStack
+      ((Scheme.fpqcTopology.over S).over B) :=
+  (linesOn_fullsubcategory_isStack_iff _ _).mpr
+    (invertiblePseudofunctor.isStack_comp_of_iso_forget_comp (Iso.refl _)
+      (Scheme.fpqcTopology.over S))
 
-/-- The groupoid of lines on the underlying test scheme is a stack on
-the iterated slice for every topology coarser than fpqc. -/
-theorem linesOn_fullsubcategory_core_isStack_of_iteratedSlice
-    (Y : Over B ⥤ Scheme.{u}) (hY : Y ≅ Over.forget B ⋙ Over.forget S)
-    (hJ : J ≤ Scheme.fpqcTopology) :
-    (linesOn Y).fullsubcategory.core.IsStack ((J.over S).over B) := by
-  have := linesOn_fullsubcategory_isStack_of_iteratedSlice Y hY hJ
-  infer_instance
-
-/-- A family of test objects inherits descent of lines and arbitrary module
-maps when its composite with the diagram gives the underlying test schemes. -/
-theorem comp_linesOn_fullsubcategory_isStack_of_iteratedSlice
-    (Y : Over B ⥤ I) (hY : Y ⋙ X ≅ Over.forget B ⋙ Over.forget S)
-    (hJ : J ≤ Scheme.fpqcTopology) :
-    (Y.op.toPseudofunctor.comp (linesOn X).fullsubcategory).IsStack
-      ((J.over S).over B) := by
-  have : invertiblePseudofunctor.{u}.IsStack J := Pseudofunctor.IsStack.of_le hJ
-  exact (comp_linesOn_fullsubcategory_isStack_iff X Y _).mpr
-    (invertiblePseudofunctor.isStack_comp_of_iso_forget_comp hY (J.over S))
-
-/-- Restricting the same family to isomorphisms gives a stack of groupoids. -/
-theorem comp_linesOn_fullsubcategory_core_isStack_of_iteratedSlice
-    (Y : Over B ⥤ I) (hY : Y ⋙ X ≅ Over.forget B ⋙ Over.forget S)
-    (hJ : J ≤ Scheme.fpqcTopology) :
-    (Y.op.toPseudofunctor.comp (linesOn X).fullsubcategory.core).IsStack
-      ((J.over S).over B) := by
-  rw [← Pseudofunctor.core_comp]
-  have := comp_linesOn_fullsubcategory_isStack_of_iteratedSlice X Y hY hJ
-  infer_instance
+/-- The groupoid of lines on the underlying test scheme is an fpqc stack
+on the same iterated slice. -/
+instance linesOn_fullsubcategory_core_isStack_of_iteratedSlice (B : Over S) :
+    (linesOn (Over.forget B ⋙ Over.forget S)).fullsubcategory.core.IsStack
+      ((Scheme.fpqcTopology.over S).over B) :=
+  Pseudofunctor.core_isStack _
 
 end AlgebraicGeometry.Scheme.Modules
