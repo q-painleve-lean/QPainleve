@@ -23,11 +23,12 @@ variable {K V E F : Type*} [Field K] [IsAlgClosed K] [AddCommGroup V] [Module K 
   [AddCommGroup E] [Module K E] [FiniteDimensional K E] [Nontrivial E]
   [AddCommGroup F] [Module K F] (ev : V →ₗ[K] (E →ₗ[K] F))
 
-/-- If nonzero vectors evaluate to injections and `x` evaluates to a bijection,
-every vector is a unique scalar multiple of `x`. -/
+/-- If `x` evaluates to a bijection, it suffices to test injectivity on
+the nonzero differences `y - c • x` to conclude that `y` is a unique
+scalar multiple of `x`. -/
 theorem existsUnique_eq_smul_of_injective_apply_of_bijective_apply
-    (h : ∀ z, z ≠ 0 → Function.Injective (ev z)) {x : V}
-    (hx : Function.Bijective (ev x)) (y : V) :
+    {x : V} (hx : Function.Bijective (ev x)) (y : V)
+    (h : ∀ c : K, y - c • x ≠ 0 → Function.Injective (ev (y - c • x))) :
     ∃! c : K, y = c • x := by
   let e := LinearEquiv.ofBijective (ev x) hx
   obtain ⟨c, hc⟩ := Module.End.exists_eigenvalue (e.symm.toLinearMap.comp (ev y))
@@ -39,7 +40,7 @@ theorem existsUnique_eq_smul_of_injective_apply_of_bijective_apply
   have hy : y = c • x := by
     by_contra hne
     apply hv.2
-    apply h _ (sub_ne_zero.mpr hne)
+    apply h c (sub_ne_zero.mpr hne)
     rw [map_zero, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, he, sub_self]
   have hx' : x ≠ 0 := fun hzero ↦ ne_zero_of_injective hx.1 (by rw [hzero, map_zero])
   exact ⟨c, hy, fun _ h' ↦ smul_left_injective K hx' (h'.symm.trans hy)⟩
@@ -54,7 +55,8 @@ theorem rank_le_one_of_bijective_apply
   obtain ⟨x, hx⟩ := exists_ne (0 : V)
   refine ⟨x, fun y ↦ ?_⟩
   obtain ⟨c, hc, _⟩ :=
-    ev.existsUnique_eq_smul_of_injective_apply_of_bijective_apply (fun z hz ↦ (h z hz).1) (h x hx) y
+    ev.existsUnique_eq_smul_of_injective_apply_of_bijective_apply (h x hx) y
+      (fun c hc ↦ (h _ hc).1)
   exact ⟨c, hc.symm⟩
 
 end LinearMap

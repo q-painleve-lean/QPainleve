@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-public import TauCeti.CategoryTheory.Linear.Endomorphism
+public import Mathlib.CategoryTheory.Linear.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
 import QPainleve.LinearAlgebra.Eigenspace.Evaluation
 
 /-! # Linear spaces of isomorphisms
@@ -23,24 +23,27 @@ namespace CategoryTheory.Linear
 variable {k C : Type*} [Field k] [IsAlgClosed k] [Category* C] [Preadditive C] [Linear k C]
     {X Y : C} [FiniteDimensional k (X ⟶ X)]
 
+private theorem nontrivial_hom_of_ne_zero {f : X ⟶ Y} (hf : f ≠ 0) : Nontrivial (X ⟶ X) :=
+  nontrivial_of_ne (𝟙 X) 0 fun he ↦ hf <| by
+    simpa using congrArg (fun u : X ⟶ X ↦ u ≫ f) he
+
 /-- Given an isomorphism `f`, the pencil `c • f - g` contains a singular
 member. If every nonzero member is invertible, `g` is a scalar multiple
 of `f`. -/
 theorem existsUnique_smul_eq_of_isIso_sub {f : X ⟶ Y} [IsIso f] (hf : f ≠ 0)
     (g : X ⟶ Y) (h : ∀ c : k, c • f - g ≠ 0 → IsIso (c • f - g)) :
     ∃! c : k, c • f = g := by
-  have : Nontrivial (End X) :=
-    TauCeti.nontrivial_end_of_not_isZero (fun h ↦ hf (h.eq_zero_of_src f))
-  have : FiniteDimensional k (End X) := End.linearEquiv.symm.finiteDimensional
-  obtain ⟨c, hc⟩ := spectrum.nonempty_of_isAlgClosed_of_finiteDimensional k (End.of (g ≫ inv f))
-  rw [spectrum.mem_iff, isUnit_iff_isIso, End.sub_asHom, End.algebraMap_asHom] at hc
-  have he : c • f = g := by
-    by_contra he
-    have := h c (sub_ne_zero.mpr he)
-    apply hc
-    simpa only [Preadditive.sub_comp, smul_comp, IsIso.hom_inv_id] using
-      (inferInstance : IsIso ((c • f - g) ≫ inv f))
-  exact ⟨c, he, fun d hd ↦ smul_left_injective k hf (hd.trans he.symm)⟩
+  have := nontrivial_hom_of_ne_zero hf
+  have hb : Function.Bijective ((Linear.comp (S := k) X X Y).flip f) :=
+    ((asIso f).homToEquiv (Z := X)).bijective
+  obtain ⟨c, hc, hu⟩ := LinearMap.existsUnique_eq_smul_of_injective_apply_of_bijective_apply
+    (Linear.comp X X Y).flip hb g (fun c hc ↦ by
+      have := h c (sub_ne_zero.mpr (sub_ne_zero.mp hc).symm)
+      intro a b hab
+      change a ≫ (g - c • f) = b ≫ (g - c • f) at hab
+      rw [← cancel_mono (c • f - g), ← neg_sub g, Preadditive.comp_neg,
+        Preadditive.comp_neg, hab])
+  exact ⟨c, hc.symm, fun d hd ↦ hu d hd.symm⟩
 
 /-- A linear subspace consisting of zero and isomorphisms has rank at
 most one over an algebraically closed field, assuming only finiteness of
@@ -51,8 +54,7 @@ theorem _root_.Submodule.rank_le_one_of_isIso_of_ne_zero (S : Submodule k (X ⟶
   · simp
   obtain ⟨f, hf⟩ := exists_ne (0 : S)
   have hf' : f.val ≠ 0 := fun e ↦ hf (Subtype.ext e)
-  have : Nontrivial (X ⟶ X) := nontrivial_of_ne (𝟙 X) 0 fun he ↦ hf' <| by
-    simpa using congrArg (fun u : X ⟶ X ↦ u ≫ f.val) he
+  have := nontrivial_hom_of_ne_zero hf'
   apply LinearMap.rank_le_one_of_bijective_apply ((Linear.comp X X Y).flip ∘ₗ S.subtype)
   intro g hg
   have := h g.val g.property fun he ↦ hg (Subtype.ext he)
