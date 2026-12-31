@@ -12,11 +12,10 @@ public import TauCeti.AlgebraicGeometry.Cohomology.SectionsQuotient.Linear
 public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
-open AlgebraicGeometry.Scheme.Modules
 open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
 universe u
 
-namespace TauCeti.AlgebraicGeometry
+namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} (M : X.Modules) {U V : X.Opens}
 
@@ -64,4 +63,4 @@ noncomputable def cohomologyZeroProdEquivOfSubsingletonInf (hUV : U ⊔ V = ⊤)
   simpa only [cohomologyZeroProdEquivOfSubsingletonInf_apply]
     using! congrArg Prod.snd ((cohomologyZeroProdEquivOfSubsingletonInf M hUV h).apply_symm_apply p)
 
-end TauCeti.AlgebraicGeometry
+end AlgebraicGeometry.Scheme.Modules

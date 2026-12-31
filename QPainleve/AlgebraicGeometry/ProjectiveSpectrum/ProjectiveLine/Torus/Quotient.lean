@@ -75,7 +75,7 @@ noncomputable def cokernelCohomologyZeroProdEquiv
   have := isScalarTower_cohomology R P Q 0
   have h := (f.subsingleton_cokernel_iff_surjective_app
     ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))).mpr hf
-  exact (cohomologyZeroProdEquivOfSubsingletonInf Q
+  exact (Q.cohomologyZeroProdEquivOfSubsingletonInf
     (basicOpen_coord_sup_eq_top R) h).restrictScalars R
 
 /-- The forward map restricts the global section to both charts. -/
@@ -84,7 +84,7 @@ noncomputable def cokernelCohomologyZeroProdEquiv
     cokernelCohomologyZeroProdEquiv R f hf x =
       ((cokernel f).presheaf.map D(0).leTop.op (cohomologyZeroEquiv (cokernel f) x),
        (cokernel f).presheaf.map D(1).leTop.op (cohomologyZeroEquiv (cokernel f) x)) := by
-  exact cohomologyZeroProdEquivOfSubsingletonInf_apply (cokernel f)
+  exact (cokernel f).cohomologyZeroProdEquivOfSubsingletonInf_apply
     (basicOpen_coord_sup_eq_top R) ((f.subsingleton_cokernel_iff_surjective_app
       ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))).mpr hf) x
 
@@ -94,7 +94,7 @@ noncomputable def cokernelCohomologyZeroProdEquiv
     (p : Γ(cokernel f, D(0)) × Γ(cokernel f, D(1))) :
     (cokernel f).presheaf.map D(0).leTop.op (cohomologyZeroEquiv (cokernel f)
       ((cokernelCohomologyZeroProdEquiv R f hf).symm p)) = p.1 := by
-  exact cohomologyZeroProdEquivOfSubsingletonInf_symm_left (cokernel f)
+  exact (cokernel f).cohomologyZeroProdEquivOfSubsingletonInf_symm_left
     (basicOpen_coord_sup_eq_top R) ((f.subsingleton_cokernel_iff_surjective_app
       ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))).mpr hf) p
 
@@ -104,7 +104,7 @@ noncomputable def cokernelCohomologyZeroProdEquiv
     (p : Γ(cokernel f, D(0)) × Γ(cokernel f, D(1))) :
     (cokernel f).presheaf.map D(1).leTop.op (cohomologyZeroEquiv (cokernel f)
       ((cokernelCohomologyZeroProdEquiv R f hf).symm p)) = p.2 := by
-  exact cohomologyZeroProdEquivOfSubsingletonInf_symm_right (cokernel f)
+  exact (cokernel f).cohomologyZeroProdEquivOfSubsingletonInf_symm_right
     (basicOpen_coord_sup_eq_top R) ((f.subsingleton_cokernel_iff_surjective_app
       ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))).mpr hf) p
 
