@@ -93,11 +93,11 @@ noncomputable def iInfEquivOfEq (he : (L).baseChange S = ⨅ i, (P i).baseChange
     (iInfEquivOfEq S he hi (s ⊗ₜ[R] x)).val = s ⊗ₜ[R] x.val := by
   simp [iInfEquivOfEq]
 
-/-- The formula on pure tensors determines the comparison with the recomputed intersection. -/
+/-- Tensors with first factor one determine the intersection comparison. -/
 theorem eq_iInfEquivOfEq (he : (L).baseChange S = ⨅ i, (P i).baseChange S)
     (hi : Function.Injective ((L).subtype.lTensor S))
     (e : S ⊗[R] ↥L ≃ₗ[S] ↥(⨅ i, (P i).baseChange S))
-    (h : ∀ s x, (e (s ⊗ₜ[R] x)).val = s ⊗ₜ[R] x.val) :
+    (h : ∀ x, (e ((1 : S) ⊗ₜ[R] x)).val = (1 : S) ⊗ₜ[R] x.val) :
     e = iInfEquivOfEq S he hi := by
   apply LinearEquiv.toLinearMap_injective
   ext x
