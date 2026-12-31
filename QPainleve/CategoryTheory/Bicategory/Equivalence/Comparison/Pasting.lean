@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.CategoryTheory.Bicategory.Adjunction.Mate
 public import QPainleve.CategoryTheory.Bicategory.Equivalence.Comparison.Square
 
 /-! # Pasting changes of presentations -/
@@ -24,7 +23,8 @@ variable {B : Type*} [Bicategory B] {a b c d i j w z y : B}
       (e := e) (e' := e) (f := f) (f' := f) =
     ρ_ (e.hom ≫ f.inv) ≪≫ (λ_ (e.hom ≫ f.inv)).symm := by
   apply Iso.ext
-  simp only [comparisonSquare_hom, Iso.trans_hom, Iso.symm_hom, Iso.trans_inv, Iso.symm_inv,
+  simp only [comparisonSquare_hom, rightAdjointSquare.hcomp, Iso.trans_hom, Iso.symm_hom,
+    Iso.trans_inv, Iso.symm_inv,
     mateEquiv_leftUnitor_hom_rightUnitor_inv]
   bicategory
 
@@ -39,11 +39,8 @@ theorem comparisonSquare_vcompIso
     (comparisonSquare (vcompIso p r) (vcompIso q δ)).hom =
       rightAdjointSquare.vcomp (comparisonSquare p q).hom (comparisonSquare r δ).hom := by
   simp only [comparisonSquare_hom, vcompIso_hom, vcompIso_inv,
-    mateEquiv_vcomp f.adj f'.adj f''.adj, rightAdjointSquare.vcomp]
-  calc
-    _ = 𝟙 _ ⊗≫ e.hom ◁ (mateEquiv f.adj f'.adj q.hom) ▷ s ⊗≫
-        ((e.hom ≫ h) ◁ (mateEquiv f'.adj f''.adj δ.hom) ≫ p.inv ▷ (k ≫ f''.inv)) ⊗≫
-        t ◁ r.inv ▷ f''.inv ⊗≫ 𝟙 _ := by bicategory
-    _ = _ := by rw [whisker_exchange]; bicategory
+    mateEquiv_vcomp f.adj f'.adj f''.adj]
+  exact (rightAdjointSquare.comp_hvcomp (mateEquiv f.adj f'.adj q.hom) p.inv
+    (mateEquiv f'.adj f''.adj δ.hom) r.inv).symm
 
 end CategoryTheory.Bicategory.Equivalence

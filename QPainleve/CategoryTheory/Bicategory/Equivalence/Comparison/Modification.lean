@@ -34,9 +34,8 @@ theorem comparisonSquare_naturality {a b c d w z : B}
     (e.hom ≫ f.inv) ◁ τ ≫ (comparisonSquare p' q').hom =
       (comparisonSquare p q).hom ≫ σ ▷ (e'.hom ≫ f'.inv) := by
   have hp' : e.hom ◁ η ≫ p'.inv = p.inv ≫ σ ▷ e'.hom := by
-    rw [← cancel_epi p.hom, ← Category.assoc, ← hp]
-    simp
-  simp only [comparisonSquare_hom]
+    exact (CommSq.vert_inv (g := p) (h := p') ⟨hp⟩).w
+  simp only [comparisonSquare_hom, rightAdjointSquare.hcomp]
   calc
     _ = 𝟙 _ ⊗≫ e.hom ◁ (f.inv ◁ τ ≫ mateEquiv f.adj f'.adj q'.hom) ⊗≫
         p'.inv ▷ f'.inv ⊗≫ 𝟙 _ := by bicategory

@@ -27,7 +27,7 @@ def vcompIso : (t ≫ u) ≫ n ≅ l ≫ h ≫ k :=
 @[simp] theorem vcompIso_hom : (vcompIso p q).hom = vcomp p.hom q.hom := (rfl)
 
 @[simp] theorem vcompIso_inv : (vcompIso p q).inv =
-    (α_ l h k).inv ≫ p.inv ▷ k ≫ (α_ t m k).hom ≫ t ◁ q.inv ≫ (α_ t u n).inv := by
-  simp [vcompIso]
+    rightAdjointSquare.vcomp p.inv q.inv := by
+  simp [vcompIso, rightAdjointSquare.vcomp]
 
 end CategoryTheory.Bicategory.leftAdjointSquare

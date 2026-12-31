@@ -40,7 +40,7 @@ def comparison : I ⥤ᵖ B where
     intro i j k l f g h
     dsimp
     rw [← contractIso_assoc]
-    simp
+    simp [-contractIso_hom_eq_contract]
   map₂_left_unitor := by
     intro i j f
     dsimp

@@ -71,8 +71,20 @@ end Adjunction
     ((α_ _ _ _).symm ≪≫ whiskerRightIso ε g ≪≫ λ_ g)
 
 /-- The forward map of an invertible contraction is the contraction of the forward cell. -/
-theorem contractIso_hom_eq_contract (f : a ⟶ w) (ε : r ≫ l ≅ 𝟙 w) (g : w ⟶ c) :
+@[simp] theorem contractIso_hom_eq_contract (f : a ⟶ w) (ε : r ≫ l ≅ 𝟙 w) (g : w ⟶ c) :
     (contractIso f ε g).hom = contract f ε.hom g := (rfl)
+
+/-- The inverse comparison cancels a contraction by an invertible cell. -/
+@[reassoc (attr := simp)] theorem contractIso_inv_contract
+    (f : a ⟶ w) (ε : r ≫ l ≅ 𝟙 w) (g : w ⟶ c) :
+    (contractIso f ε g).inv ≫ contract f ε.hom g = 𝟙 _ :=
+  (contractIso f ε g).inv_hom_id
+
+/-- A contraction by an invertible cell cancels the inverse comparison. -/
+@[reassoc (attr := simp)] theorem contract_contractIso_inv
+    (f : a ⟶ w) (ε : r ≫ l ≅ 𝟙 w) (g : w ⟶ c) :
+    contract f ε.hom g ≫ (contractIso f ε g).inv = 𝟙 _ :=
+  (contractIso f ε g).hom_inv_id
 
 /-- On four presentations of one object, the two middle cancellations commute. -/
 theorem contractIso_assoc {s : w ⟶ c} {k : c ⟶ w}

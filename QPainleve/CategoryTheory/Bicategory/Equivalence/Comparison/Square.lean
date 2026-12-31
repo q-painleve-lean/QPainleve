@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.CategoryTheory.Bicategory.Equivalence.Contraction
+public import QPainleve.CategoryTheory.Bicategory.Adjunction.Mate
 public import TauCeti.CategoryTheory.Bicategory.Adjunction.Mate
 
 /-! # Changing presentations across a comparison square -/
@@ -31,18 +32,32 @@ theorem mateIsoEquiv_contract (p : t ≫ e'.hom ≅ e.hom ≫ h) :
 
 /-- Change from the first presentation to the second over a common arrow `h`.
 The mate of the target square runs in the opposite direction on the inverses. -/
-@[simps! -isSimp] def comparisonSquare {f : c ≌ w} {f' : d ≌ z} {u : c ⟶ d}
+def comparisonSquare {f : c ≌ w} {f' : d ≌ z} {u : c ⟶ d}
     (p : t ≫ e'.hom ≅ e.hom ≫ h) (q : u ≫ f'.hom ≅ f.hom ≫ h) :
     (e.hom ≫ f.inv) ≫ u ≅ t ≫ e'.hom ≫ f'.inv :=
-  α_ _ _ _ ≪≫ whiskerLeftIso e.hom (f.mateIsoEquiv f' q) ≪≫ (α_ _ _ _).symm ≪≫
-    whiskerRightIso p.symm f'.inv ≪≫ α_ _ _ _
+  leftAdjointSquare.vcompIso p.symm (f.mateIsoEquiv f' q)
+
+/-- The comparison pastes the mate of the target square with the inverse source square. -/
+theorem comparisonSquare_hom {f : c ≌ w} {f' : d ≌ z} {u : c ⟶ d}
+    (p : t ≫ e'.hom ≅ e.hom ≫ h) (q : u ≫ f'.hom ≅ f.hom ≫ h) :
+    (comparisonSquare p q).hom =
+      rightAdjointSquare.hcomp (mateEquiv f.adj f'.adj q.hom) p.inv := by
+  rw [comparisonSquare, leftAdjointSquare.vcompIso_hom, mateIsoEquiv_apply_hom]
+  rfl
+
+/-- The inverse comparison uses the original source square and the inverse mate. -/
+theorem comparisonSquare_inv {f : c ≌ w} {f' : d ≌ z} {u : c ⟶ d}
+    (p : t ≫ e'.hom ≅ e.hom ≫ h) (q : u ≫ f'.hom ≅ f.hom ≫ h) :
+    (comparisonSquare p q).inv =
+      rightAdjointSquare.vcomp p.hom (f.mateIsoEquiv f' q).inv :=
+  leftAdjointSquare.vcompIso_inv _ _
 
 /-- A repeated index in the comparison square cancels by the unit equation for mates. -/
 theorem comparisonSquare_unit (p : t ≫ e'.hom ≅ e.hom ≫ h) :
     (comparisonSquare p p).hom ≫ t ◁ e'.unit.inv =
       e.unit.inv ▷ t ≫ (λ_ t).hom ≫ (ρ_ t).inv := by
   rw [← cancel_epi (e.unit.hom ▷ t)]
-  dsimp [comparisonSquare, whiskerLeftIso, whiskerRightIso]
+  rw [comparisonSquare_hom, rightAdjointSquare.hcomp]
   have he := Adjunction.unit_mateEquiv e.adj e'.adj p.hom
   rw [adj_unit, adj_unit] at he
   simp [reassoc_of% he]
@@ -67,8 +82,8 @@ theorem comparisonSquare_contract {i j : B}
         e.hom ◁ (f.mateIsoEquiv f' q).hom ▷ (f'.hom ≫ g'.inv) ⊗≫
         (p.inv ▷ (f'.inv ≫ f'.hom) ≫ (t ≫ e'.hom) ◁ f'.counit.hom) ▷ g'.inv ⊗≫
         𝟙 _ := by
-      simp only [comparisonSquare, Iso.trans_hom, Iso.symm_hom, whiskerLeftIso_hom,
-        whiskerRightIso_hom, contractIso_hom]
+      simp only [comparisonSquare, leftAdjointSquare.vcompIso_hom, Iso.symm_hom,
+        leftAdjointSquare.vcomp, contractIso_hom]
       bicategory
     _ = 𝟙 _ ⊗≫
         (e.hom ≫ f.inv ≫ f.hom) ◁ (g.mateIsoEquiv g' s).hom ⊗≫
@@ -86,8 +101,8 @@ theorem comparisonSquare_contract {i j : B}
       bicategory
     _ = _ := by
       rw [whisker_exchange]
-      simp only [comparisonSquare, Iso.trans_hom, Iso.symm_hom, whiskerLeftIso_hom,
-        whiskerRightIso_hom, contractIso_hom]
+      simp only [comparisonSquare, leftAdjointSquare.vcompIso_hom, Iso.symm_hom,
+        leftAdjointSquare.vcomp, contractIso_hom]
       bicategory
 
 end CategoryTheory.Bicategory.Equivalence
