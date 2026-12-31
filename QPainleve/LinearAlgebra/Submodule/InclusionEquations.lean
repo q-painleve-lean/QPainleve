@@ -40,6 +40,11 @@ into the corresponding target submodule. -/
 def submoduleInclusionEquations : M →ₗ[R] ∀ i, (P i →ₗ[R] F i ⧸ Q i) :=
   pi fun i ↦ ((ev i).compl₂ (P i).subtype).compr₂ (Q i).mkQ
 
+/-- The bundled inclusion map is the product of the restriction and quotient equations. -/
+theorem submoduleInclusionEquations_def :
+    submoduleInclusionEquations ev P Q =
+      pi fun i ↦ ((ev i).compl₂ (P i).subtype).compr₂ (Q i).mkQ := (rfl)
+
 @[simp]
 theorem submoduleInclusionEquations_apply (x : M) (i : ι) :
     submoduleInclusionEquations ev P Q x i = (Q i).mkQ ∘ₗ (ev i x ∘ₗ (P i).subtype) := by rfl
@@ -76,9 +81,7 @@ theorem liftBaseChange_piRightHom_baseChange_submoduleInclusionEquations
     change ((Q i).mkQ ∘ₗ (ev i y ∘ₗ (P i).subtype)).baseChange S = _
     rw [baseChange_comp, baseChange_comp]
     rfl
-  change b.liftBaseChange S (TensorProduct.piRightHom R S S _
-    ((pi f).lTensor S x) i) = _
-  rw [TensorProduct.piRightHom_lTensor_pi]
+  rw [submoduleInclusionEquations_def, baseChange_eq_lTensor, TensorProduct.piRightHom_lTensor_pi]
   change b.liftBaseChange S ((f i).baseChange S x) = _
   rw [← comp_apply, liftBaseChange_comp_baseChange S comm, comp_apply]
   rfl
