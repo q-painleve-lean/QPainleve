@@ -39,7 +39,7 @@ theorem isIso_counit_of_iso_pullback_of_isIso_app (hf : ∀ U, IsIso (f.app U))
   have := IsIso.of_isIso_fac_left (adj.left_triangle_components V.obj)
   exact IsIso.of_isIso_fac_left (adj.counit_naturality e.hom)
 
-/-- Evaluation can be tested after base changes whose projections
+/-- Evaluation can be tested using commutative squares whose projections
 contain a specialization of each point of the total space,
 provided the direct image comparison is invertible there. -/
 theorem isIso_counit_iff_of_isIso_pushforwardBaseChange_of_specializes
@@ -47,9 +47,9 @@ theorem isIso_counit_iff_of_isIso_pushforwardBaseChange_of_specializes
     (hP : isFiniteLocallyFree X ((pullback f).obj ((pushforward f).obj E.obj)))
     {J : Type*} {T Y : J → Scheme.{u}} {g : ∀ j, T j ⟶ S}
     {i : ∀ j, Y j ⟶ X} {p : ∀ j, Y j ⟶ T j}
-    (H : ∀ j, IsPullback (i j) (p j) f (g j))
+    (w : ∀ j, CommSq (i j) (p j) f (g j))
     (ht : ∀ x : X, ∃ j, ∃ y : Y j, x ⤳ i j y)
-    (hb : ∀ j, IsIso ((pushforwardBaseChange (H j).toCommSq).app E.obj)) :
+    (hb : ∀ j, IsIso ((pushforwardBaseChange (w j)).app E.obj)) :
     IsIso ((pullbackPushforwardAdjunction f).counit.app E.obj) ↔
       ∀ j, IsIso ((pullbackPushforwardAdjunction (p j)).counit.app
         ((pullback (i j)).obj E.obj)) := by
@@ -57,7 +57,7 @@ theorem isIso_counit_iff_of_isIso_pushforwardBaseChange_of_specializes
   apply forall_congr'
   intro j
   have := hb j
-  exact Arrow.isIso_iff_isIso_of_isIso (pullbackCounitArrowIso (H j).toCommSq E.obj).hom
+  exact Arrow.isIso_iff_isIso_of_isIso (pullbackCounitArrowIso (w j) E.obj).hom
 
 /-- When sections commute with passage to fibers, the evaluation map is
 invertible exactly when evaluation on each fiber is invertible. -/
@@ -69,7 +69,8 @@ theorem isIso_counit_iff_of_isIso_fiberBaseChange (E : FiniteLocallyFreeSheaf X)
       ∀ s : S, IsIso ((pullbackPushforwardAdjunction (f.fiberToSpecResidueField s)).counit.app
         ((pullback (f.fiberι s)).obj E.obj)) := by
   refine isIso_counit_iff_of_isIso_pushforwardBaseChange_of_specializes f E hP
-    (fun s : S ↦ IsPullback.of_hasPullback f (S.fromSpecResidueField s)) (fun x ↦ ?_) hb
+    (fun s : S ↦ (IsPullback.of_hasPullback f (S.fromSpecResidueField s)).toCommSq)
+    (fun x ↦ ?_) hb
   exact ⟨f x, f.asFiber x, by rw [f.fiberι_asFiber]⟩
 
 /-- Fiberwise pullbacks give relative evaluation for a bundle whose

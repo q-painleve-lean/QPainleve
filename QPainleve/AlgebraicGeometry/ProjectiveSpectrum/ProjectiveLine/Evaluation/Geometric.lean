@@ -57,7 +57,7 @@ theorem
   have he : IsIso ((pullbackPushforwardAdjunction π(R)).counit.app E.obj) := by
     refine (isIso_counit_iff_of_isIso_pushforwardBaseChange_of_specializes π(R)
       E (isFiniteLocallyFree_pullback _ hp)
-      (fun j ↦ isPullback_baseChangeProjection R (A j))
+      (fun j ↦ (isPullback_baseChangeProjection R (A j)).toCommSq)
       (fun x ↦ by
         obtain ⟨z, -, hsz, hz⟩ :=
           isCompact_univ.exists_specializes_isClosed isClosed_univ (Set.mem_univ (π(R) x))
