@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.Quotient.KernelSquare
 public import TauCeti.LinearAlgebra.LinearMap.Ker
 import TauCeti.LinearAlgebra.Prod
-import QPainleve.LinearAlgebra.Quotient.Prod
+import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 import TauCeti.LinearAlgebra.Exact
 
 /-!
