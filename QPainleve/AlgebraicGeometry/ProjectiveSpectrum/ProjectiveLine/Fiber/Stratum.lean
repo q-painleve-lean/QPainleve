@@ -45,6 +45,7 @@ theorem rankDegree_apply (p : PrimeSpectrum R) :
 variable (S : Type u) [CommRing S] [Algebra R S]
 
 /-- Pullback of a bundle pulls back its rank and degree function. -/
+@[simp]
 theorem rankDegree_pullback :
     rankDegree Eₛ(S) = (rankDegree E).comap
       ⟨PrimeSpectrum.comap (algebraMap R S), PrimeSpectrum.continuous_comap _⟩ := by

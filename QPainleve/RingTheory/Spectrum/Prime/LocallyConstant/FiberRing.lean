@@ -61,8 +61,7 @@ theorem tensorFiberRingEquiv_tmul (s : S) (x : f.fiberRing a) :
   have he : (e.toAlgHom.restrictScalars R).comp Algebra.TensorProduct.includeRight =
       f.fiberRingMap (Algebra.ofId R S) hg a :=
     (IsLocalization.algHom_subsingleton (.powers (fiberIdempotent f.isLocallyConstant a))).elim _ _
-  rw [← he, ← show s • ((1 : S) ⊗ₜ[R] x) = s ⊗ₜ[R] x by rw [smul_tmul', smul_eq_mul, mul_one],
-    map_smul]
+  rw [← he, tmul_eq_smul_one_tmul s x, map_smul]
   rfl
 
 end LocallyConstant
