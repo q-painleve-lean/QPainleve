@@ -70,11 +70,11 @@ the ray opposite a specified ray. The specified ray survives in the subdivision.
 theorem Ray.exists_regular_subdivision_containing_opposite (ρ : Φ.Ray)
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (hN : Module.finrank ℤ N = 2) :
     ∃ (Ψ : Fan i) (h : Ψ.IsSubdivision Φ), Ψ.IsRegular ∧ Ψ.IsComplete ∧
-      hull ℝ {i (-(h.liftRay ρ).primitiveGenerator)} ∈ Ψ.cones := by
+      hull ℝ {i (-(h.rayEmbedding ρ).primitiveGenerator)} ∈ Ψ.cones := by
   obtain ⟨Ψ, hrt, hopp⟩ := Fan.exists_reflTransGen_isTwoDimStarSubdivisionStep_ray_mem
     hN hΦ ρ.primitiveGenerator_isPrimitive.neg (Φ.mem_support.mpr (Φ.isComplete_iff.mp hc _))
   let h := Fan.isSubdivision_of_reflTransGen_isTwoDimStarSubdivisionStep hrt
   exact ⟨Ψ, h, Fan.isRegular_of_reflTransGen_isTwoDimStarSubdivisionStep hrt hΦ,
-    h.isComplete_iff.mpr hc, by simpa only [h.primitiveGenerator_liftRay] using hopp⟩
+    h.isComplete_iff.mpr hc, by simpa only [h.primitiveGenerator_rayEmbedding] using hopp⟩
 
 end TauCeti.Toric.Fan

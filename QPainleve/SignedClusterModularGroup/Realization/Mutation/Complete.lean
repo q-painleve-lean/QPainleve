@@ -91,8 +91,8 @@ theorem exists_mutated_presentation
           (R.fiber c).iso ≪≫ eqToIso (congrArg (fun M ↦ M.pair) hM) = Iso.refl _ ∧
           Q'.HasNodalModel (dst(c)) (M' (dst(c)))) ∧
       ∃ (Ω : Fan i) (h : Ω.IsSubdivision Q.fan) (hΩ : Ω.IsRegular) (_ : Ω.IsComplete)
-        (hopp : hull ℝ {i (-(h.liftRay (Q.rays k)).primitiveGenerator)} ∈ Ω.cones),
-        let s₀ := h.liftRay ∘ Q.rays
+        (hopp : hull ℝ {i (-(h.rayEmbedding (Q.rays k)).primitiveGenerator)} ∈ Ω.cones),
+        let s₀ := h.rayEmbedding ∘ Q.rays
         let hv := (s₀ k).primitiveGenerator_ne_zero
         let hp := (s₀ k).hull_primitiveGenerator_mem
         let Ψ := Ω.mutationFan b hv hp hopp
@@ -109,7 +109,7 @@ theorem exists_mutated_presentation
   obtain ⟨Ω, h, hΩ, hcΩ, hopp⟩ :=
     (Q.rays k).exists_regular_subdivision_containing_opposite Q.regular Q.complete hN
   let : Nonempty Ω.cones := hcΩ.nonempty_cones
-  let s₀ := h.liftRay ∘ Q.rays
+  let s₀ := h.rayEmbedding ∘ Q.rays
   let hv := (s₀ k).primitiveGenerator_ne_zero
   let hp := (s₀ k).hull_primitiveGenerator_mem
   let Ψ := Ω.mutationFan b hv hp hopp
@@ -124,7 +124,8 @@ theorem exists_mutated_presentation
   let : PrestableFamily (Dtor[Ω] ↘ S) := hpre
   let : NeZero l' := hl'
   obtain ⟨T₀, o₀, v₀, hv₀, hpos₀, -, -, hmodels₀⟩ := hnumbering Empty.elim
-  have hcharge₀ : P.charge = rayChargeMap s₀ := hcharge.trans (h.rayChargeMap_liftRay Q.rays).symm
+  have hcharge₀ : P.charge = rayChargeMap s₀ :=
+    hcharge.trans (h.rayChargeMap_rayEmbedding Q.rays).symm
   obtain ⟨hpre', T', M', R, hv', hpos', hcharge', hpic, hact, hmodels'⟩ :=
     GeometricRealization.exists_mutate_contracted b s₀ k hopp hΩ P hform hcharge₀ U hU hle M
       v₀ hcΩ hv₀ hpos₀ (T := T₀) (o := o₀)

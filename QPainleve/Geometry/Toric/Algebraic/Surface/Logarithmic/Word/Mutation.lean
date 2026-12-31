@@ -68,14 +68,14 @@ variable [Z.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (Z ↘ Spec (.o
 local notation "μ[" Δ "," r "," h "]" =>
   Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap k₀ Δ b (c : k₀)
     (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h)
-local notation "liftRay(" H ")" => IsSubdivision.liftRay H ρ
+local notation "rayEmbedding(" H ")" => IsSubdivision.rayEmbedding H ρ
 local notation "oppositeRayMem(" H ")" =>
-  IsSubdivision.hull_neg_primitiveGenerator_liftRay_mem H ρ hOpp
+  IsSubdivision.hull_neg_primitiveGenerator_rayEmbedding_mem H ρ hOpp
 local notation "mutationSubdivision(" H ")" => IsSubdivision.mutation H b
-  (IsSubdivision.primitiveGenerator_liftRay H ρ)
-  (Ray.primitiveGenerator_ne_zero ρ) (Ray.primitiveGenerator_ne_zero (liftRay(H)))
+  (IsSubdivision.primitiveGenerator_rayEmbedding H ρ)
+  (Ray.primitiveGenerator_ne_zero ρ) (Ray.primitiveGenerator_ne_zero (rayEmbedding(H)))
   (Ray.hull_primitiveGenerator_mem ρ) hOpp
-  (Ray.hull_primitiveGenerator_mem (liftRay(H))) (oppositeRayMem(H))
+  (Ray.hull_primitiveGenerator_mem (rayEmbedding(H))) (oppositeRayMem(H))
 
 /-- A specified resolved mutation gives an ordered target model and the independent X word
 in its labels. On the resolving surface the word is generically defined on the source
@@ -92,7 +92,7 @@ theorem exists_word_of_resolved_mutation
     let U := Ω.internalBlowupTower k₀ b a u
     ∀ (e : U.1 ≅ Z), e.hom ≫ A.hom = base[U] ≫ π[H] →
       P.comap e.hom = U.2.boundaryι.ker →
-      let σ := liftRay(H)
+      let σ := rayEmbedding(H)
       let opp := oppositeRayMem(H)
       let Ψ := M[Ω,b,σ,opp]
       letI : Nonempty Ψ.cones := ⟨Ω.mutationFanConeEquiv b σ.primitiveGenerator_ne_zero

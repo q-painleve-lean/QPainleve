@@ -111,9 +111,9 @@ theorem exists_word_of_resolved_sarkisov_factorization
   obtain ⟨Θ, hΘ, K, d, hd, hE', hfT, ht, hevalT, -⟩ :=
     T.exists_refinement_on_nodalTower hD hNode hL
   let U' : OrderedToricModel A₂ m :=
-    ⟨Ψ, hΨ, H.trans U.subdivision, U.basis, H.liftRay ∘ U.rays, U.parameters, e, he, hE⟩
+    ⟨Ψ, hΨ, H.trans U.subdivision, U.basis, H.rayEmbedding ∘ U.rays, U.parameters, e, he, hE⟩
   let T' : OrderedToricModel B₂ m :=
-    ⟨Θ, hΘ, K.trans T.subdivision, T.basis, K.liftRay ∘ T.rays, T.parameters, d, hd, hE'⟩
+    ⟨Θ, hΘ, K.trans T.subdivision, T.basis, K.rayEmbedding ∘ T.rays, T.parameters, d, hd, hE'⟩
   have hA₁ : A₁ = A₂ := LogarithmicProjection.ext hAf hAh
   have hB₁ : B₁ = B₂ := LogarithmicProjection.ext hBf hBh
   exact U.exists_word_of_common_subdivision T U' T' H K rfl rfl L.toBase (le_radical _) hfU hfT

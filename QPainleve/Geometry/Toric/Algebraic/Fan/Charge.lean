@@ -64,9 +64,9 @@ end
 
 /-- Lifting the labeled rays through a subdivision leaves their charges unchanged. -/
 @[simp]
-theorem IsSubdivision.rayChargeMap_liftRay [Finite ι] {Ω : Fan i} (h : Ω.IsSubdivision Φ)
-    (s : ι → Φ.Ray) : rayChargeMap (h.liftRay ∘ s) = rayChargeMap s := by
-  simp only [rayChargeMap, Function.comp_apply, primitiveGenerator_liftRay]
+theorem IsSubdivision.rayChargeMap_rayEmbedding [Finite ι] {Ω : Fan i} (h : Ω.IsSubdivision Φ)
+    (s : ι → Φ.Ray) : rayChargeMap (h.rayEmbedding ∘ s) = rayChargeMap s := by
+  simp only [rayChargeMap, Function.comp_apply, primitiveGenerator_rayEmbedding]
 
 /-- The charge of each standard basis vector is primitive. -/
 theorem rayChargeMap_primitive [Finite ι] [DecidableEq ι] (s : ι → Φ.Ray) (j : ι) :

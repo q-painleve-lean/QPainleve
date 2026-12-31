@@ -76,7 +76,7 @@ theorem range_primitiveGenerator_starSubdivisionAlong (hΦ : Φ.IsRegular) (σ :
   · intro _ hx
     rcases Set.mem_insert_iff.mp hx with rfl | ⟨t, rfl⟩
     · exact Set.mem_range_self r
-    · exact ⟨h.liftRay t, h.primitiveGenerator_liftRay t⟩
+    · exact ⟨h.rayEmbedding t, h.primitiveGenerator_rayEmbedding t⟩
 
 local notation "plane[" d "]" => projectiveSpace d Φ.lattice
 local notation "reg[" d "]" => isRegular_projectiveSpace d Φ.lattice

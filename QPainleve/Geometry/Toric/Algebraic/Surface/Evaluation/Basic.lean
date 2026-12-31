@@ -191,12 +191,12 @@ refined fan at the same centers on the lifted rays. -/
 theorem IsSubdivision.comp_xEvaluation (h : Φ.IsSubdivision Ψ)
     (b : Module.Basis (Fin 2) ℤ N) (s : ι → Ψ.Ray) (c : Multiplicative (ι → ℤ) →* Rˣ) :
     (h.toFanHom.schemeMap R).toRationalMap.comp (Ψ.xEvaluation R b s c) =
-      Φ.xEvaluation R b (h.liftRay ∘ s) c := by
-  have he := h.toFanHom.functionFieldAlgHom_comp_xEval R b b (h.liftRay ∘ s) s id c c
+      Φ.xEvaluation R b (h.rayEmbedding ∘ s) c := by
+  have he := h.toFanHom.functionFieldAlgHom_comp_xEval R b b (h.rayEmbedding ∘ s) s id c c
     (fun _ ↦ rfl) (by
     intro j
     simp only [h.toFanHom_latticeMap, AddMonoidHom.comp_id, Function.comp_apply, id_eq,
-      h.primitiveGenerator_liftRay])
+      h.primitiveGenerator_rayEmbedding])
   simp only [xEvaluation, Scheme.RationalMap.comp_ofAffineAlgHom, he, rename_id, AlgHom.comp_id]
 
 /-- Translating the surface and dividing each center parameter by the value of its

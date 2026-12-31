@@ -64,7 +64,7 @@ theorem exists_toric_presentation_of_nodal_boundary_tower
       r ≤ n ∧
       IsNodalBoundaryTower (D₀.comap U.toBase).radical (U.toBase ≫ s) (𝟙 _) R ∧
       let B := internalBlowupTower K
-        b (H.liftRay ∘ ρ) c
+        b (H.rayEmbedding ∘ ρ) c
       ∃ (g : B.1 ≅ W) (f : B.1 ⟶ (A).1),
         IsPullback f π[B] π[A] map[H] ∧
         f ≫ e.hom ≫ T.toBase = g.hom ≫ R.toBase ≫ U.toBase ∧
@@ -130,7 +130,7 @@ theorem HasToricPresentation.nodalBlowup
     Fan.exists_toric_presentation_of_nodal_boundary_tower K b r c hΦ hc hT
       (IsNodalBoundaryTower.of_node hp hn) e he hD
   refine ToricPresentation.hasToricPresentation
-    ⟨Ψ, hΨ, H.isComplete_iff.mpr hc, H.liftRay ∘ r, c, l, W, U, ?_, a, ?_, ?_⟩
+    ⟨Ψ, hΨ, H.isComplete_iff.mpr hc, H.rayEmbedding ∘ r, c, l, W, U, ?_, a, ?_, ?_⟩
   · simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hU
   · simpa only [toBase_snoc, toBase_nil, Category.comp_id, Category.assoc] using ha
   · simpa only [toBase_snoc, toBase_nil, Category.comp_id] using hB

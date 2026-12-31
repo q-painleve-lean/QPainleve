@@ -51,7 +51,7 @@ The lift intertwines the strict-transform boundary embeddings and pulls back eac
 total exceptional class to the corresponding class on the refined model. -/
 theorem exists_isPullback_internalBlowupTower {n : ℕ} (ρ : Fin n → Ψ.Ray) (c : Fin n → kˣ) :
     let A := internalBlowupTower k b ρ c
-    let A' := internalBlowupTower k b (h.liftRay ∘ ρ) c
+    let A' := internalBlowupTower k b (h.rayEmbedding ∘ ρ) c
     ∃ g : A'.1 ⟶ A.1,
       IsPullback g A'.2.toTower.toBase A.2.toTower.toBase (h.toFanHom.schemeMap k) ∧
       A'.2.boundaryι ≫ g = h.boundaryMap k ≫ A.2.boundaryι ∧
@@ -61,18 +61,18 @@ theorem exists_isPullback_internalBlowupTower {n : ℕ} (ρ : Fin n → Ψ.Ray) 
     (ρ j).binomialCenterOnBoundary k rankTwo (m := χ(ρ j)) (b.detDualEquiv_self _)
       ((ρ j).surjective_detCharacter b) (c j)
   let s' (j : Fin n) : Spec (.of k) ⟶ (Φ.boundaryIdealSheaf k).subscheme :=
-    (h.liftRay (ρ j)).binomialCenterOnBoundary k rankTwo (m := χ(h.liftRay (ρ j)))
-      (b.detDualEquiv_self _) ((h.liftRay (ρ j)).surjective_detCharacter b) (c j)
+    (h.rayEmbedding (ρ j)).binomialCenterOnBoundary k rankTwo (m := χ(h.rayEmbedding (ρ j)))
+      (b.detDualEquiv_self _) ((h.rayEmbedding (ρ j)).surjective_detCharacter b) (c j)
   have hs (j : Fin n) : s' j ≫ h.boundaryMap k = s j := by
     dsimp only [s', s]
-    simpa only [primitiveGenerator_liftRay] using
+    simpa only [primitiveGenerator_rayEmbedding] using
       h.binomialCenterOnBoundary_comp_boundaryMap k (ρ j) rankTwo (m := χ(ρ j))
         (b.detDualEquiv_self _) ((ρ j).surjective_detCharacter b) (c j)
   have hC (j : Fin n) : (s j).ker.IsEffectiveCartier := by
     simpa only [s, ← Ray.internalCenter_val] using ((ρ j).internalCenter k b (c j)).property
   have hC' (j : Fin n) : (s' j).ker.IsEffectiveCartier := by
     simpa only [s', ← Ray.internalCenter_val] using
-      ((h.liftRay (ρ j)).internalCenter k b (c j)).property
+      ((h.rayEmbedding (ρ j)).internalCenter k b (c j)).property
   have hi (j : Fin n) :
       Set.range (s j ≫ (Ψ.boundaryIdealSheaf k).subschemeι) ⊆
         (h.toFanHom.schemeMap k).isoLocus := by
@@ -91,7 +91,7 @@ theorem exists_isPullback_internalBlowupTower {n : ℕ} (ρ : Fin n → Ψ.Ray) 
     funext j
     exact Subtype.ext (Ray.internalCenter_val k _ _ _).symm
   have hA' : (fun j ↦ ⟨(s' j).ker, hC' j⟩) =
-      fun j ↦ (h.liftRay (ρ j)).internalCenter k b (c j) := by
+      fun j ↦ (h.rayEmbedding (ρ j)).internalCenter k b (c j) := by
     funext j
     exact Subtype.ext (Ray.internalCenter_val k _ _ _).symm
   have hp := exists_isPullback_alongBoundary (h.boundaryMap_comp_subschemeι k).symm
@@ -106,7 +106,7 @@ omit hΦ hΨ in
 subdivision of ordered internal models is the strict boundary of the refined model. -/
 theorem radical_comap_internalBlowupTower_boundary {n : ℕ}
     (ρ : Fin n → Ψ.Ray) (c : Fin n → kˣ) :
-    let A := internalBlowupTower k b (h.liftRay ∘ ρ) c
+    let A := internalBlowupTower k b (h.rayEmbedding ∘ ρ) c
     let B := internalBlowupTower k b ρ c
     ∀ (g : A.1 ⟶ B.1),
       IsPullback g A.2.toTower.toBase B.2.toTower.toBase (h.toFanHom.schemeMap k) →
@@ -136,7 +136,7 @@ respect the strict boundary. -/
 theorem exists_common_internalBlowupTower {Ω : Fan i}
     (h' : Φ.IsSubdivision Ω) {n : ℕ} (ρ : Fin n → Ψ.Ray) (τ : Fin n → Ω.Ray) (c : Fin n → kˣ)
     (hρτ : ∀ j, (ρ j).primitiveGenerator = (τ j).primitiveGenerator) :
-    let A := internalBlowupTower k b (h.liftRay ∘ ρ) c
+    let A := internalBlowupTower k b (h.rayEmbedding ∘ ρ) c
     let B := internalBlowupTower k b ρ c
     let C := internalBlowupTower k b τ c
     ∃ (g : A.1 ⟶ B.1) (g' : A.1 ⟶ C.1),
@@ -144,7 +144,7 @@ theorem exists_common_internalBlowupTower {Ω : Fan i}
       IsPullback g' A.2.toTower.toBase C.2.toTower.toBase (h'.toFanHom.schemeMap k) ∧
       A.2.boundaryι ≫ g = h.boundaryMap k ≫ B.2.boundaryι ∧
       A.2.boundaryι ≫ g' = h'.boundaryMap k ≫ C.2.boundaryι := by
-  have hmatch := h.liftRay_comp_eq_of_primitiveGenerator_eq h' ρ τ hρτ
+  have hmatch := h.rayEmbedding_comp_eq_of_primitiveGenerator_eq h' ρ τ hρτ
   obtain ⟨g, hg, hb, -⟩ := h.exists_isPullback_internalBlowupTower k b ρ c
   have hsecond := h'.exists_isPullback_internalBlowupTower k b τ c
   dsimp only at hsecond

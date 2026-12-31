@@ -47,18 +47,18 @@ theorem exists_starSubdivision_chain_from_minimal
     · obtain ⟨Ξ, hΞ, σ, hσ, hΞc, hstar, -, hnmem, -⟩ :=
         exists_star_subdivision_of_ray_eq_sum b hΦ hc hp hq hr
       have hstep : IsTwoRayStarSubdivision Ξ Φ := hstar ▸ .along hΞ σ hσ
-      let f := hstep.isSubdivision.liftRay
+      let f := hstep.isSubdivision.rayEmbedding
       have hinj : Function.Injective f := by
         intro x y hxy
         apply Ray.primitiveGenerator_injective
-        simpa only [f, IsSubdivision.primitiveGenerator_liftRay] using
+        simpa only [f, IsSubdivision.primitiveGenerator_rayEmbedding] using
           congrArg Ray.primitiveGenerator hxy
       have hnsurj : ¬ Function.Surjective f := by
         intro hs
         obtain ⟨x, hx⟩ := hs r
         have hcone := congrArg (fun t : Φ.Ray ↦ t.toCone.val) hx
         dsimp only [f] at hcone
-        rw [IsSubdivision.liftRay_toCone] at hcone
+        rw [IsSubdivision.toCone_rayEmbedding] at hcone
         exact hnmem (hcone ▸ x.toCone.property)
       let := Fintype.ofFinite Ξ.Ray
       let := Fintype.ofFinite Φ.Ray

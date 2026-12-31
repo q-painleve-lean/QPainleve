@@ -309,8 +309,8 @@ private theorem hirzebruch_star_at_corner (hΦ : Φ.IsRegular)
       let hsub := Φ.starSubdivisionAlong_isSubdivision hΦ σ.property
         (ne_bot_of_card_toricRay_eq_two hσ)
       a.primitiveGenerator = b 0 + b 1 ∧
-      (∃ C : F.cones, a.toCone ≤ C ∧ (hsub.liftRay r).toCone ≤ C) ∧
-      (∃ C : F.cones, (hsub.liftRay r).toCone ≤ C ∧ (hsub.liftRay q).toCone ≤ C) := by
+      (∃ C : F.cones, a.toCone ≤ C ∧ (hsub.rayEmbedding r).toCone ≤ C) ∧
+      (∃ C : F.cones, (hsub.rayEmbedding r).toCone ≤ C ∧ (hsub.rayEmbedding q).toCone ≤ C) := by
   have hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   have hpr : p ≠ r := fun h ↦ b.injective.ne (by decide : (0 : Fin 2) ≠ 1)
     (hp.symm.trans (h ▸ hr))
@@ -333,12 +333,12 @@ private theorem hirzebruch_star_at_corner (hΦ : Φ.IsRegular)
     primitiveGenerator_starSubdivisionAlongRay_of_basis hΦ σ b hcone _
   refine ⟨hσ, d, hcone, hd₀', hd₁', ha, ?_, ?_⟩
   · obtain ⟨c, hc₀, hc₁, hmem⟩ := Φ.exists_starSubdivisionAlong_basis hΦ σ.property b hcone 0
-    refine ⟨⟨_, hmem⟩, (a.toCone_le_iff _).mpr ?_, ((hsub.liftRay r).toCone_le_iff _).mpr ?_⟩
+    refine ⟨⟨_, hmem⟩, (a.toCone_le_iff _).mpr ?_, ((hsub.rayEmbedding r).toCone_le_iff _).mpr ?_⟩
     · have hc₀' : c 0 = b 0 + b 1 := hc₀
       rw [ha, ← hc₀']
       exact subset_hull (Set.mem_range_self 0)
     · have hc₁' : c 1 = b 1 := hc₁
-      rw [hsub.primitiveGenerator_liftRay, hr, ← hc₁']
+      rw [hsub.primitiveGenerator_rayEmbedding, hr, ← hc₁']
       exact subset_hull (Set.mem_range_self 1)
   · have hnot : ¬ σ ≤ τ := by
       intro h
@@ -351,8 +351,8 @@ private theorem hirzebruch_star_at_corner (hΦ : Φ.IsRegular)
         simp at hzero
     refine ⟨⟨τ.val, Φ.mem_starSubdivisionAlong_cones_of_not_le hΦ σ.property τ.property hnot⟩,
       ?_, ?_⟩
-    · simpa only [← Subtype.coe_le_coe, IsSubdivision.liftRay_toCone] using hrτ
-    · simpa only [← Subtype.coe_le_coe, IsSubdivision.liftRay_toCone] using hqτ
+    · simpa only [← Subtype.coe_le_coe, IsSubdivision.toCone_rayEmbedding] using hrτ
+    · simpa only [← Subtype.coe_le_coe, IsSubdivision.toCone_rayEmbedding] using hqτ
 
 private theorem hirzebruch_elementary_transformation_rays {Ψ F : Fan i}
     (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRegular) (σ : Φ.cones) (τ : Ψ.cones)
@@ -427,10 +427,10 @@ theorem exists_hirzebruch_toric_elementary_transformation (hΦ : Φ.IsRegular) (
   let hsub := Φ.starSubdivisionAlong_isSubdivision hΦ σ.property
     (ne_bot_of_card_toricRay_eq_two hσ)
   let a := Φ.starSubdivisionAlongRay hΦ σ.property (ne_bot_of_card_toricRay_eq_two hσ)
-  let r' := hsub.liftRay r
-  let q' := hsub.liftRay q
-  have hr' : r'.primitiveGenerator = b 1 := (hsub.primitiveGenerator_liftRay r).trans hr
-  have hq' : q'.primitiveGenerator = -b 0 := (hsub.primitiveGenerator_liftRay q).trans hq
+  let r' := hsub.rayEmbedding r
+  let q' := hsub.rayEmbedding q
+  have hr' : r'.primitiveGenerator = b 1 := (hsub.primitiveGenerator_rayEmbedding r).trans hr
+  have hq' : q'.primitiveGenerator = -b 0 := (hsub.primitiveGenerator_rayEmbedding q).trans hq
   have hdet₁ : b.detDualEquiv a.primitiveGenerator r'.primitiveGenerator = 1 := by
     rw [ha, hr']
     simp only [map_add, LinearMap.add_apply, Basis.detDualEquiv_apply_basis_zero_one,

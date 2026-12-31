@@ -53,7 +53,7 @@ private theorem pullback_rayChartDivisorToPicard_single_of_closedPoint
     {I : (X[Φ]).IdealSheafData} (hI : I = vanishingIdeal ⟨closure {p}, isClosed_closure⟩)
     (e : X[Ψ] ≅ I.blowup) (he : e.hom ≫ I.blowupToBase = (s.toFanHom.schemeMap k)) :
     let pull := (pullbackHom (s.toFanHom.schemeMap k)).toAdditive.toIntLinearMap
-    pull R[hΦ, ρ] = R[hΨ, s.liftRay ρ] + (D[ρ].stalkOrder p).toNat •
+    pull R[hΦ, ρ] = R[hΨ, s.rayEmbedding ρ] + (D[ρ].stalkOrder p).toNat •
       Additive.ofMul (pullback e.hom I.blowupExceptionalClass) := by
   classical
   subst I
@@ -107,7 +107,7 @@ theorem IsSubdivision.pullback_rayDivisorToPicard_single_of_pointBlowup
     letI : Nonempty Φ.cones := ⟨σ⟩
     letI : Nonempty Ψ.cones := s.nonempty_cones_of_nonempty ⟨σ⟩
     let pull := (pullbackHom (s.toFanHom.schemeMap k)).toAdditive.toIntLinearMap
-    pull R[hΦ, ρ] = R[hΨ, s.liftRay ρ] + (if ρ.toCone ≤ σ then (1 : ℤ) else 0) •
+    pull R[hΦ, ρ] = R[hΨ, s.rayEmbedding ρ] + (if ρ.toCone ≤ σ then (1 : ℤ) else 0) •
       Additive.ofMul (pullback e.hom
         (Φ.distinguishedSection (R := k) σ).ker.blowupExceptionalClass) := by
   let : Nonempty Φ.cones := ⟨σ⟩

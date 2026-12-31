@@ -90,7 +90,7 @@ theorem exists_hirzebruch_toric_link_resolution
       g.hom ≫ (I[σ]).blowupToBase = (s.toFanHom.schemeMap K) ∧
       g'.hom ≫ (I[τ]).blowupToBase = (t.toFanHom.schemeMap K) ∧
       Φ.IsTwoRayStarSubdivision F ∧ Ψ.IsTwoRayStarSubdivision F ∧
-      (I[τ]).comap (t.toFanHom.schemeMap K) = F.rayIdealSheaf K (s.liftRay (r 1)) ∧
+      (I[τ]).comap (t.toFanHom.schemeMap K) = F.rayIdealSheaf K (s.rayEmbedding (r 1)) ∧
       k.hom ≫ U'.toBase = T.toBase ≫ g.inv ≫ (t.toFanHom.schemeMap K) ∧
       hU'.baseCenter (Fin.castAdd n (0 : Fin 1)) =
         (Ψ.distinguishedSection (R := K) τ) (IsLocalRing.closedPoint K) ∧

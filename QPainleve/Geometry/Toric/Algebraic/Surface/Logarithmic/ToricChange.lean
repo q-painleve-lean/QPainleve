@@ -91,7 +91,7 @@ theorem exists_nodal_resolution_of_toric_change [PerfectField k₀]
   let J := L.trans H
   obtain ⟨n, W, U, a, hU, hcart, -⟩ :=
     L.exists_nodal_refinement_internalBlowupTower k₀ b hΩ hΞ ρ c
-  let B := Ω.internalBlowupTower k₀ b (L.liftRay ∘ ρ) c
+  let B := Ω.internalBlowupTower k₀ b (L.rayEmbedding ∘ ρ) c
   have hstructure : e.inv ≫ A.2.toTower.toBase ≫ s[Ξ] =
       (BlowupTower.nil (X := X)).toBase ≫ (f ≫ s[Φ]) := by
     simp only [toBase_nil, Category.id_comp,
@@ -113,7 +113,7 @@ theorem exists_nodal_resolution_of_toric_change [PerfectField k₀]
     simp only [toBase_nil, Iso.symm_inv, Category.comp_id, Category.assoc, he]
   have : IsIntegral B.1 := isIntegral_internalBlowupTower k₀ b _ c hΩ
   have : IsIntegral Z := IsIntegral.of_isIso (a ≪≫ d.symm).hom
-  have := isModification_internalBlowupTower_toBase k₀ b (L.liftRay ∘ ρ) c hΩ
+  have := isModification_internalBlowupTower_toBase k₀ b (L.rayEmbedding ∘ ρ) c hΩ
   have : IsDominant g := inferInstanceAs (IsDominant (d.hom ≫ a.inv ≫ B.2.toTower.toBase))
   have : IsDominant (T.toBase ≫ f) :=
     hproj ▸ inferInstanceAs (IsDominant (g ≫ π[J]))

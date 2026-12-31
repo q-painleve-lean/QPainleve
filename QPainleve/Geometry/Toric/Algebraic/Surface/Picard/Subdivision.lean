@@ -71,7 +71,7 @@ variable [Nonempty Φ.cones] [Nonempty Ψ.cones]
   (ρ : Fin n → Ψ.Ray) (c : Fin n → kˣ)
 
 local notation "A" => internalBlowupTower k b ρ c
-local notation "A'" => internalBlowupTower k b (h.liftRay ∘ ρ) c
+local notation "A'" => internalBlowupTower k b (h.rayEmbedding ∘ ρ) c
 local notation "π" =>
   TauCeti.AlgebraicGeometry.BlowupTower.toBase (WithBoundary.toTower (Sigma.snd (A)))
 local notation "π'" =>
@@ -85,11 +85,12 @@ theorem pullback_internalBlowupPicardMarking (hΦ : Φ.IsRegular) (hΨ : Ψ.IsRe
     (g : (A').1 ⟶ (A).1) (hg : g ≫ π = π' ≫ f)
     (L : LineBundleClass (Ψ.finiteFanScheme k)) (m : Fin n → ℤ) :
     pullback g (internalBlowupPicardMarking k b ρ c hΨ (Additive.ofMul L, m)).toMul =
-      (internalBlowupPicardMarking k b (h.liftRay ∘ ρ) c hΦ
+      (internalBlowupPicardMarking k b (h.rayEmbedding ∘ ρ) c hΦ
         (Additive.ofMul (pullback f L), m)).toMul := by
-  have := isIntegral_internalBlowupTower k b (h.liftRay ∘ ρ) c hΦ
+  have := isIntegral_internalBlowupTower k b (h.rayEmbedding ∘ ρ) c hΦ
   have : IsModification π := isModification_internalBlowupTower_toBase k b ρ c hΨ
-  have : IsModification π' := isModification_internalBlowupTower_toBase k b (h.liftRay ∘ ρ) c hΦ
+  have : IsModification π' :=
+    isModification_internalBlowupTower_toBase k b (h.rayEmbedding ∘ ρ) c hΦ
   obtain ⟨q, hq, -, hE⟩ := h.exists_isPullback_internalBlowupTower k b ρ c
   have : IsDominant (g ≫ π) := hg.symm ▸ inferInstanceAs (IsDominant (π' ≫ f))
   have : IsDominant (q ≫ π) := hq.w.symm ▸ inferInstanceAs (IsDominant (π' ≫ f))

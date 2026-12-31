@@ -102,7 +102,7 @@ theorem projectivePlane_baseCenter_cases_of_totalTransform_le_ramification
     refine Eq.trans ?_ ha
     dsimp only [v, π]
     rw [← hρ]
-    exact (subdiv(k,hσ)).binomialCenter_liftRay_comp_schemeMap k₀ ρ b a
+    exact (subdiv(k,hσ)).binomialCenter_rayEmbedding_comp_schemeMap k₀ ρ b a
   have hloc : p ∈ π.isoLocus := by
     have hp : (ρ.binomialCenter k₀ rankTwo (b.detDualEquiv_self ρ.primitiveGenerator)
         (ρ.surjective_detCharacter b) a) x = p :=

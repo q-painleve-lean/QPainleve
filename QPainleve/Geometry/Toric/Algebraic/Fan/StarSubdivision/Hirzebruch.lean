@@ -61,9 +61,9 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
       g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.schemeMap k ∧
       g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.schemeMap k ∧
       (I[σ]).comap (s.toFanHom.schemeMap k) = F.rayIdealSheaf k a ∧
-      (I[τ]).comap (t.toFanHom.schemeMap k) = F.rayIdealSheaf k (s.liftRay r) ∧
+      (I[τ]).comap (t.toFanHom.schemeMap k) = F.rayIdealSheaf k (s.rayEmbedding r) ∧
       ((I[σ]).blowupMap (Φ.rayIdealSheaf k r).subschemeι).ker.comap g.hom =
-        F.rayIdealSheaf k (s.liftRay r) ∧
+        F.rayIdealSheaf k (s.rayEmbedding r) ∧
       Φ.IsTwoRayStarSubdivision F ∧ Ψ.IsTwoRayStarSubdivision F ∧
       τ.val = hull ℝ {i (d 1), i (-d 0)} := by
   obtain ⟨Ψ, hΨ, σ, τ, hσ, hτ, d, hc', hcone, hd₀, hd₁, hrays', hstar, ha, hr, hτcone⟩ :=
@@ -87,11 +87,11 @@ theorem exists_blowup_span_hirzebruch_toric_elementary_transformation
       Ψ.comap_ker_distinguishedSection_eq_rayIdealSheaf k hΨ τ h₀' hN hτ g' hg'⟩
   obtain ⟨_, t, g', r', hr', hg', htarget⟩ := htarget
   obtain ⟨r, hgen⟩ : b 1 ∈ rays[Φ] := by rw [hrays]; simp
-  have hLift : s.liftRay r = r' := Ray.primitiveGenerator_injective
-    ((s.primitiveGenerator_liftRay r).trans (hgen.trans hr'.symm))
+  have hLift : s.rayEmbedding r = r' := Ray.primitiveGenerator_injective
+    ((s.primitiveGenerator_rayEmbedding r).trans (hgen.trans hr'.symm))
   have hsource := Φ.comap_ker_distinguishedSection_eq_rayIdealSheaf k hΦ σ h₀ hN hσ g hg
   have hnot : (Φ.rayGenericPoint k r).val ∉ ((I[σ]).support : Set X[Φ]) := by
-    rw [← s.schemeMap_rayGenericPoint_liftRay k r, ← Set.mem_preimage,
+    rw [← s.schemeMap_rayGenericPoint_rayEmbedding k r, ← Set.mem_preimage,
       ← Closeds.coe_preimage _ (s.toFanHom.schemeMap k).continuous,
       ← support_comap, hsource, F.coe_support_rayIdealSheaf k]
     intro hm

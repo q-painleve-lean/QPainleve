@@ -73,9 +73,9 @@ private theorem fieldPoint_refl (Φ : Fan i) [Nonempty Φ.cones] :
 
 private theorem exists_lift_xRationalMap_mutate_of_subdivision {Ω : Fan i} [Nonempty Φ.cones]
     (h : Ω.IsSubdivision Φ) {B : SkewExchangeMatrix ι} (s : ι → Φ.Ray) (p : ι)
-    (c : χ) (hop : hull ℝ {i (-(h.liftRay (s p)).primitiveGenerator)} ∈ Ω.cones)
+    (c : χ) (hop : hull ℝ {i (-(h.rayEmbedding (s p)).primitiveGenerator)} ∈ Ω.cones)
     (hB : B.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap s)) :
-    let t := h.liftRay ∘ s
+    let t := h.rayEmbedding ∘ s
     let hv := (t p).isPrimitiveGenerator.ne_zero
     let hp := (t p).hull_primitiveGenerator_mem
     let Ψ := Ω.mutationFan b hv hp hop
@@ -94,7 +94,7 @@ private theorem exists_lift_xRationalMap_mutate_of_subdivision {Ω : Fan i} [Non
   let : Nonempty Ω.cones := ⟨(t p).toCone⟩
   let : Nonempty Ψ.cones := ⟨(t' p).toCone⟩
   have hmat : B.matrix = chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap t) := by
-    simpa only [t, h.rayChargeMap_liftRay] using hB
+    simpa only [t, h.rayChargeMap_rayEmbedding] using hB
   have hc : center(c,w) = c.comp (chargeMutationEquiv
       (chargeExchangeMatrix b.detDualEquiv.toLinearMap (rayChargeMap t)) p
       ).toAddEquiv.toAddMonoidHom.toMultiplicative := by
@@ -131,7 +131,7 @@ private theorem ord_mutation_of_subdivision {Ω : Fan i} (h : Ω.IsSubdivision �
       (Φ.finiteFanScheme k₀).ord (q a) (Φ.rayGenericPoint k₀ ρ).val =
         (Ψ.finiteFanScheme k₀).ord a
           (Ψ.rayGenericPoint k₀
-            (Ω.mutationFanRayEquiv b hv hpos hopp (h.liftRay ρ))).val := by
+            (Ω.mutationFanRayEquiv b hv hpos hopp (h.rayEmbedding ρ))).val := by
   dsimp only
   let hv := pivot.isPrimitiveGenerator.ne_zero
   let hpos := pivot.hull_primitiveGenerator_mem
@@ -157,8 +157,8 @@ private theorem ord_mutation_of_subdivision {Ω : Fan i} (h : Ω.IsSubdivision �
             (sub.functionFieldMap_algebraMap k₀ z).symm
   refine ⟨q, he, fun ρ a ↦ ?_⟩
   have hs : sub.functionFieldMap (q a) = m a := he _
-  rw [← h.ord_functionFieldMap_liftRay k₀, hs]
-  exact Ω.ord_mutationComplementPullback_rayBoundaryPoint b c hv hpos hopp (h.liftRay ρ) a
+  rw [← h.ord_functionFieldMap_rayEmbedding k₀, hs]
+  exact Ω.ord_mutationComplementPullback_rayBoundaryPoint b c hv hpos hopp (h.rayEmbedding ρ) a
 
 private theorem exists_toric_boundary_valuation_transport_mutate {B : SkewExchangeMatrix ι}
     (P : ChargeSeed B N) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (s : ι → Φ.Ray)
@@ -181,16 +181,16 @@ private theorem exists_toric_boundary_valuation_transport_mutate {B : SkewExchan
   have hrank : finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
   obtain ⟨Ω, hΩ, hreg, hcomp, hopp₀⟩ :=
     (s p).exists_regular_subdivision_containing_opposite hΦ hc hrank
-  let s₀ := hΩ.liftRay ∘ s
+  let s₀ := hΩ.rayEmbedding ∘ s
   let h₀ := (s₀ p).isPrimitiveGenerator.ne_zero
   let h₁ := (s₀ p).hull_primitiveGenerator_mem
   let Ψ := Ω.mutationFan b h₀ h₁ hopp₀
   let t := Ω.mutationFanCenterRays b s₀ p hopp₀
-  let g : Φ.Ray ↪ Ω.Ray := ⟨hΩ.liftRay, fun ρ τ h ↦
+  let g : Φ.Ray ↪ Ω.Ray := ⟨hΩ.rayEmbedding, fun ρ τ h ↦
     Ray.primitiveGenerator_injective (by
-      simpa only [hΩ.primitiveGenerator_liftRay] using congrArg Ray.primitiveGenerator h)⟩
+      simpa only [hΩ.primitiveGenerator_rayEmbedding] using congrArg Ray.primitiveGenerator h)⟩
   let f := g.trans (Ω.mutationFanRayEquiv b h₀ h₁ hopp₀).toEmbedding
-  have hf (ρ : Φ.Ray) : f ρ = Ω.mutationFanRayEquiv b h₀ h₁ hopp₀ (hΩ.liftRay ρ) :=
+  have hf (ρ : Φ.Ray) : f ρ = Ω.mutationFanRayEquiv b h₀ h₁ hopp₀ (hΩ.rayEmbedding ρ) :=
     rfl
   have hB : ∀ j, B.matrix j p = d (s₀ j).primitiveGenerator (s₀ p).primitiveGenerator := by
     intro j
@@ -199,10 +199,11 @@ private theorem exists_toric_boundary_valuation_transport_mutate {B : SkewExchan
   refine ⟨Ψ, (Ω.isRegular_mutationFan_iff b h₀ h₁ hopp₀).2 hreg,
     (Ω.isComplete_mutationFan_iff b h₀ h₁ hopp₀).2 hcomp, t, f, ?_, ?_, ?_⟩
   · rw [Step.chargeTarget_mutate_charge, hform, hcharge,
-      ← hΩ.rayChargeMap_liftRay s, ← rayChargeMap_mutationFanCenterRays b s₀ p hopp₀]
+      ← hΩ.rayChargeMap_rayEmbedding s, ← rayChargeMap_mutationFanCenterRays b s₀ p hopp₀]
   · intro ρ
-    have h := Ω.tropical_mutate_eq_rayPairing_mutationFanRayEquiv b s₀ p hopp₀ B hB (hΩ.liftRay ρ)
-    have ho : (fun j ↦ d (s₀ j).primitiveGenerator (hΩ.liftRay ρ).primitiveGenerator) =
+    have h := Ω.tropical_mutate_eq_rayPairing_mutationFanRayEquiv b s₀ p hopp₀ B hB
+      (hΩ.rayEmbedding ρ)
+    have ho : (fun j ↦ d (s₀ j).primitiveGenerator (hΩ.rayEmbedding ρ).primitiveGenerator) =
         rayBoundaryOrders b s ρ := by
       funext j
       simp [s₀, Basis.detDualEquiv_apply]

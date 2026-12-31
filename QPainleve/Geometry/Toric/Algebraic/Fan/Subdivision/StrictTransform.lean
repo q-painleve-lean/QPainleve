@@ -67,14 +67,14 @@ theorem IsSubdivision.comap_strictTransform_rayBoundaryIdeal
     (ρ : Φ.Ray) (ρ' : Ψ.Ray) (hρ : ρ.primitiveGenerator = ρ'.primitiveGenerator) :
     (U.strictTransform (Ψ.rayIdealSheaf k ρ')).comap e.hom =
       T.strictTransform (Φ.rayIdealSheaf k ρ) := by
-  have hray : s.liftRay ρ = t.liftRay ρ' := Ray.primitiveGenerator_injective (by
-    rw [s.primitiveGenerator_liftRay, t.primitiveGenerator_liftRay, hρ])
-  obtain ⟨y, hy⟩ := g.surjective (Ω.rayGenericPoint k (s.liftRay ρ)).val
+  have hray : s.rayEmbedding ρ = t.rayEmbedding ρ' := Ray.primitiveGenerator_injective (by
+    rw [s.primitiveGenerator_rayEmbedding, t.primitiveGenerator_rayEmbedding, hρ])
+  obtain ⟨y, hy⟩ := g.surjective (Ω.rayGenericPoint k (s.rayEmbedding ρ)).val
   have hsrc : T.toBase y = (Φ.rayGenericPoint k ρ).val := by
-    rw [← hg, Scheme.Hom.comp_apply, hy, s.schemeMap_rayGenericPoint_liftRay k]
+    rw [← hg, Scheme.Hom.comp_apply, hy, s.schemeMap_rayGenericPoint_rayEmbedding k]
   have htgt : U.toBase (e.hom y) = (Ψ.rayGenericPoint k ρ').val := by
     rw [← Scheme.Hom.comp_apply, ← hg', Scheme.Hom.comp_apply, hy, hray,
-      t.schemeMap_rayGenericPoint_liftRay k]
+      t.schemeMap_rayGenericPoint_rayEmbedding k]
   have hT' := hT.strictTransform_vanishingIdeal_closure_singleton y
     (fun j ↦ hsrc ▸ rayBoundaryPoint_ne_baseCenter k hT hΦ hN ρ j)
   have hU' := hU.strictTransform_vanishingIdeal_closure_singleton (e.hom y)

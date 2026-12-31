@@ -38,11 +38,11 @@ theorem comap_ker_blowupMap_rayIdealSheaf
     (he : e.hom ≫ I.blowupToBase = h.toFanHom.schemeMap R) (ρ : Ψ.Ray)
     (hρ : (Ψ.rayGenericPoint R ρ).val ∉ I.support) :
     (I.blowupMap (Ψ.rayIdealSheaf R ρ).subschemeι).ker.comap e.hom =
-      Φ.rayIdealSheaf R (h.liftRay ρ) := by
-  let x := (Φ.rayGenericPoint R (h.liftRay ρ)).val
+      Φ.rayIdealSheaf R (h.rayEmbedding ρ) := by
+  let x := (Φ.rayGenericPoint R (h.rayEmbedding ρ)).val
   have hx : I.blowupToBase (e.hom x) = (Ψ.rayGenericPoint R ρ).val := by
     rw [← Scheme.Hom.comp_apply, he]
-    exact h.schemeMap_rayGenericPoint_liftRay R ρ
+    exact h.schemeMap_rayGenericPoint_rayEmbedding R ρ
   have houtside : e.hom x ∉ ((I.comap I.blowupToBase).support : Set I.blowup) := by
     rwa [support_comap, Closeds.coe_preimage, Set.mem_preimage, hx]
   rw [Ψ.rayIdealSheaf_eq_vanishingIdeal_rayGenericPoint R, ← hx,

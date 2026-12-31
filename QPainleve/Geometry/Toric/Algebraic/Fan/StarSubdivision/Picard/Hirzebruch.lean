@@ -104,7 +104,7 @@ private theorem hirzebruchLink_pullback_classes
     (hg : g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.schemeMap k)
     (hg' : g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.schemeMap k)
     (hE : (I[σ]).comap (s.toFanHom.schemeMap k) = F.rayIdealSheaf k a)
-    (hE' : (I[τ]).comap (t.toFanHom.schemeMap k) = F.rayIdealSheaf k (s.liftRay f)) :
+    (hE' : (I[τ]).comap (t.toFanHom.schemeMap k) = F.rayIdealSheaf k (s.rayEmbedding f)) :
     let C := hirzebruchPicardBasis k b e hΦ r hr
     let C' := hirzebruchPicardBasis k d (e + 1) hΨ r' hr'
     let E := Additive.ofMul (pullback g.hom (I[σ]).blowupExceptionalClass)
@@ -126,13 +126,13 @@ private theorem hirzebruchLink_pullback_classes
   have htgt (j : Fin 4) :=
     t.pullback_rayDivisorToPicard_single_of_pointBlowup k hΨ hF hN τ (r' j) g' hg'
   have he := exceptionalClass_eq_rayClass k hF g a (by rwa [← comap_comp, hg])
-  have he' := exceptionalClass_eq_rayClass k hF g' (s.liftRay f) (by rwa [← comap_comp, hg'])
-  have hF₁ : s.liftRay (r 1) = s.liftRay f := congrArg s.liftRay
+  have he' := exceptionalClass_eq_rayClass k hF g' (s.rayEmbedding f) (by rwa [← comap_comp, hg'])
+  have hF₁ : s.rayEmbedding (r 1) = s.rayEmbedding f := congrArg s.rayEmbedding
     (Ray.primitiveGenerator_injective (hr₁.trans hf.symm))
-  have hF'₁ : t.liftRay (r' 1) = a := Ray.primitiveGenerator_injective (by
-    rw [t.primitiveGenerator_liftRay, hr'₁, hd₁, ha])
-  have hF₀ : s.liftRay (r 0) = t.liftRay (r' 0) := Ray.primitiveGenerator_injective (by
-    rw [s.primitiveGenerator_liftRay, t.primitiveGenerator_liftRay, hr₀, hr'₀, hd₀])
+  have hF'₁ : t.rayEmbedding (r' 1) = a := Ray.primitiveGenerator_injective (by
+    rw [t.primitiveGenerator_rayEmbedding, hr'₁, hd₁, ha])
+  have hF₀ : s.rayEmbedding (r 0) = t.rayEmbedding (r' 0) := Ray.primitiveGenerator_injective (by
+    rw [s.primitiveGenerator_rayEmbedding, t.primitiveGenerator_rayEmbedding, hr₀, hr'₀, hd₀])
   simp only [hirzebruchPicardBasis_apply_zero, hirzebruchPicardBasis_apply_one]
   refine ⟨?_, ?_, ?_⟩
   · rw [hsrc, ite_eq_left h₁, one_zsmul, hF₁, ← he', add_comm]
@@ -162,7 +162,7 @@ theorem exists_hirzebruch_toric_elementary_transform_picard_coordinates
       g.hom ≫ (I[σ]).blowupToBase = s.toFanHom.schemeMap k ∧
       g'.hom ≫ (I[τ]).blowupToBase = t.toFanHom.schemeMap k ∧
       Φ.IsTwoRayStarSubdivision F ∧ Ψ.IsTwoRayStarSubdivision F ∧
-      (I[τ]).comap (t.toFanHom.schemeMap k) = F.rayIdealSheaf k (s.liftRay (r 1)) ∧
+      (I[τ]).comap (t.toFanHom.schemeMap k) = F.rayIdealSheaf k (s.rayEmbedding (r 1)) ∧
       ¬ (r' 0).toCone ≤ τ ∧
       letI : Nonempty Ψ.cones := hc'.nonempty_cones
       let C := hirzebruchPicardBasis k b e hΦ r hr

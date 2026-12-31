@@ -57,14 +57,14 @@ local notation "μ[" Δ "," r "," h "]" =>
   Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap K Δ b (c : K)
     (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h)
 
-local notation "liftRay(" H ")" => IsSubdivision.liftRay H ρ
+local notation "rayEmbedding(" H ")" => IsSubdivision.rayEmbedding H ρ
 local notation "oppositeRayMem(" H ")" =>
-  IsSubdivision.hull_neg_primitiveGenerator_liftRay_mem H ρ hOpp
+  IsSubdivision.hull_neg_primitiveGenerator_rayEmbedding_mem H ρ hOpp
 local notation "mutationSubdivision(" H ")" => IsSubdivision.mutation H b
-  (IsSubdivision.primitiveGenerator_liftRay H ρ)
-  (Ray.primitiveGenerator_ne_zero ρ) (Ray.primitiveGenerator_ne_zero (liftRay(H)))
+  (IsSubdivision.primitiveGenerator_rayEmbedding H ρ)
+  (Ray.primitiveGenerator_ne_zero ρ) (Ray.primitiveGenerator_ne_zero (rayEmbedding(H)))
   (Ray.hull_primitiveGenerator_mem ρ) hOpp
-  (Ray.hull_primitiveGenerator_mem (liftRay(H))) (oppositeRayMem(H))
+  (Ray.hull_primitiveGenerator_mem (rayEmbedding(H))) (oppositeRayMem(H))
 
 /-- Transport a specified ordered internal blowup model through a resolved mutation.
 The mutation lifts to the source subdivision. In the given source order, the first
@@ -83,7 +83,7 @@ theorem exists_ordered_toric_mutation_model_of_factorization
     let U := Ω.internalBlowupTower K b a u
     ∀ (e : U.1 ≅ Z), e.hom ≫ A.hom = base[U] ≫ π[H] →
       P.comap e.hom = U.2.boundaryι.ker →
-      let σ := liftRay(H)
+      let σ := rayEmbedding(H)
       let opp := oppositeRayMem(H)
       let Ψ := M[Ω,σ,opp]
       letI : Nonempty Ψ.cones := ⟨Ω.mutationFanConeEquiv b σ.primitiveGenerator_ne_zero
@@ -124,12 +124,13 @@ theorem exists_ordered_toric_mutation_model_of_factorization
     (isClosedPointTower_internalBlowupTower K b a u) A.isRegular hΩ (e.hom ≫ r) hres
   cases m with
   | zero =>
-    obtain ⟨k, -⟩ := (liftRay(H)).exists_first_internalBlowupTower_center_of_resolves K
+    obtain ⟨k, -⟩ := (rayEmbedding(H)).exists_first_internalBlowupTower_center_of_resolves K
       b (oppositeRayMem(H)) c a u q hq
     exact Fin.elim0 k
   | succ n =>
     obtain ⟨k, hk, hu, hfirst, g, hg, hb, hpic⟩ :=
-      (liftRay(H)).exists_ordered_target_model_of_resolves K b (oppositeRayMem(H)) c a u hΩ q hq
+      (rayEmbedding(H)).exists_ordered_target_model_of_resolves K b
+        (oppositeRayMem(H)) c a u hΩ q hq
     have htarget := hproj.symm.trans (by rw [← hg, Category.assoc])
     refine ⟨n, rfl, k, hk, hu, hfirst, g, ?_, ?_, hq.trans ?_, hb, hpic⟩
     · rw [htarget]

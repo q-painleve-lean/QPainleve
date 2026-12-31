@@ -117,14 +117,16 @@ private theorem pullback_centerRatio (ρ : Φ.Ray) (c d : Kˣ) :
     LineBundleClass.pullback β
       (LineBundleClass.mk (ρ.internalCenter K b c).property.toInvertibleSheaf /
         LineBundleClass.mk (ρ.internalCenter K b d).property.toInvertibleSheaf) =
-      LineBundleClass.mk ((h.liftRay ρ).internalCenter K b c).property.toInvertibleSheaf /
-        LineBundleClass.mk ((h.liftRay ρ).internalCenter K b d).property.toInvertibleSheaf := by
+      LineBundleClass.mk ((h.rayEmbedding ρ).internalCenter K b c).property.toInvertibleSheaf /
+        LineBundleClass.mk
+          ((h.rayEmbedding ρ).internalCenter K b d).property.toInvertibleSheaf := by
   have hp (a : Kˣ) :
       LineBundleClass.pullback β
         (LineBundleClass.mk (ρ.internalCenter K b a).property.toInvertibleSheaf) =
-      LineBundleClass.mk ((h.liftRay ρ).internalCenter K b a).property.toInvertibleSheaf :=
+      LineBundleClass.mk ((h.rayEmbedding ρ).internalCenter K b a).property.toInvertibleSheaf :=
     ((ρ.internalCenter K b a).property.pullback_mk_toInvertibleSheaf
-      ((h.comap_internalCenter K b ρ a).symm ▸ ((h.liftRay ρ).internalCenter K b a).property)).trans
+      ((h.comap_internalCenter K b ρ a).symm ▸
+        ((h.rayEmbedding ρ).internalCenter K b a).property)).trans
         (LineBundleClass.mk_toInvertibleSheaf_congr _ _ (h.comap_internalCenter K b ρ a))
   rw [← LineBundleClass.pullbackHom_apply, map_div, LineBundleClass.pullbackHom_apply,
     LineBundleClass.pullbackHom_apply, hp, hp]
@@ -139,7 +141,7 @@ theorem IsSubdivision.exists_positive_boundary_subdivision_numbering (ρ : Φ.Ra
       letI := hpre
       ∀ q : δ → (C[Ψ] ↘ S).smoothLocus,
         ∃ (U : NodalCycleNumbering q l) (v : ZMod l ≃ Ψ.Ray),
-          (β).IsOrientedCycleSubdivision U A ∧ v 0 = h.liftRay ρ ∧
+          (β).IsOrientedCycleSubdivision U A ∧ v 0 = h.rayEmbedding ρ ∧
           (∀ j, U.component j = Ψ.boundaryNormalizationComponentEquiv K (v j)) ∧
           ∀ j, b.detDualEquiv (v j).primitiveGenerator (v (j + 1)).primitiveGenerator = 1 ∧
             ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ := by
@@ -154,10 +156,10 @@ theorem IsSubdivision.exists_positive_boundary_subdivision_numbering (ρ : Φ.Ra
   obtain ⟨hpre, m, hm, hW⟩ := h.exists_isOrientedCycleSubdivision_boundaryMap K
     (δ := δ) A' hΦ hΨ (Φ.isEffectiveCartier_boundaryIdealSheaf K hΦ) rankTwo
   let : PrestableFamily (C[Ψ] ↘ S) := hpre
-  let : Nonempty Ψ.Ray := ⟨h.liftRay ρ⟩
+  let : Nonempty Ψ.Ray := ⟨h.rayEmbedding ρ⟩
   let : NeZero (Nat.card Ψ.Ray) := ⟨Nat.card_pos.ne'⟩
   have hc' := h.isComplete_iff.mpr hc
-  obtain ⟨v, ⟨hv, hpos⟩, -⟩ := Ψ.existsUnique_cyclicRayNumbering b hΨ hc' (h.liftRay ρ)
+  obtain ⟨v, ⟨hv, hpos⟩, -⟩ := Ψ.existsUnique_cyclicRayNumbering b hΨ hc' (h.rayEmbedding ρ)
   refine ⟨hpre, Nat.card Ψ.Ray, inferInstance, fun q ↦ ?_⟩
   obtain ⟨edge', order', vertex', hu, huA, hperiod'⟩ :=
     Ψ.exists_toric_boundary_period_of_cyclicRayNumbering K hΨ b hc' q v hpos
@@ -178,7 +180,7 @@ theorem IsSubdivision.exists_positive_boundary_subdivision_numbering (ρ : Φ.Ra
       simpa only [u, Units.val_inv_eq_inv_val, Units.val_mk0] using congrArg Units.val h
     rcases self_eq_inv₀.mp he with h | h | h <;> exact ht (by rw [h]; simp)
   obtain ⟨x, hx, hpx⟩ := hperiod ρ 1 u
-  obtain ⟨y, hy, hpy⟩ := hperiod' (h.liftRay ρ) 1 u
+  obtain ⟨y, hy, hpy⟩ := hperiod' (h.rayEmbedding ρ) 1 u
   have hxy : LineBundleClass.pullback β x.val = y.val := by
     rw [hx, hy, pullback_centerRatio]
   have hUA' := preserves_orientation_of_centerRatio K h A' U W hWA' x y hxy u hu

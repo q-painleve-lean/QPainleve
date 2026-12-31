@@ -59,20 +59,20 @@ theorem HirzebruchQuadricPreparation.exists_binomialCenter_on_retained_fiber
     rw [P.model_rays]
     exact Set.mem_insert_of_mem _ (Set.mem_insert _ _)
   choose ρ hρ using hr
-  let τ := (P.common_model 0).liftRay (ρ 0)
+  let τ := (P.common_model 0).rayEmbedding (ρ 0)
   let hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   refine ⟨ρ, τ.binomialCenter k₀ hdim (b.detDualEquiv_self _) (τ.surjective_detCharacter b) c,
     hρ, fun j ↦ ?_⟩
-  have hτ : τ = (P.common_model j).liftRay (ρ j) := by
+  have hτ : τ = (P.common_model j).rayEmbedding (ρ j) := by
     apply Ray.primitiveGenerator_injective
-    rw [(P.common_model 0).primitiveGenerator_liftRay,
-      (P.common_model j).primitiveGenerator_liftRay, hρ 0, hρ j]
+    rw [(P.common_model 0).primitiveGenerator_rayEmbedding,
+      (P.common_model j).primitiveGenerator_rayEmbedding, hρ 0, hρ j]
   rw [hτ]
   convert (P.common_model j).isPullback_binomialCenter k₀ (ρ j)
     (m := (b.detDualEquiv (ρ j).primitiveGenerator).toAddMonoidHom)
     hdim (b.detDualEquiv_self _) ((ρ j).surjective_detCharacter b) c using 2
   congr 1
-  rw [(P.common_model j).primitiveGenerator_liftRay]
+  rw [(P.common_model j).primitiveGenerator_rayEmbedding]
 
 variable {X : Scheme} [X.Over (Spec (.of k₀))] [IsIntegral X] [X.IsProjectiveOver k₀]
   [SmoothOfRelativeDimension 2 (X ↘ Spec (.of k₀))] {f : X ⟶ Φ.finiteFanScheme k₀} [f.IsOver (Spec

@@ -54,11 +54,11 @@ private theorem evaluation_eq_on_common_subdivision
   open Scheme.RationalMap in
     simp only [← Scheme.Hom.toRationalMap_compHom, ← comp_toRationalMap, comp_assoc,
       hΩΦ.comp_xEvaluation K, hΩΨ.comp_xEvaluation K,
-      hΩΦ.liftRay_comp_eq_of_primitiveGenerator_eq hΩΨ ρ τ hρτ]
+      hΩΦ.rayEmbedding_comp_eq_of_primitiveGenerator_eq hΩΨ ρ τ hρτ]
 
 private theorem pullback_coordinates (h : Ω.IsSubdivision Φ)
     (hΩ : Ω.IsRegular) (hΦ : Φ.IsRegular) (ρ : Fin n → Φ.Ray) {τ : Fin n → Ω.Ray}
-    (hτ : h.liftRay ∘ ρ = τ) (c : Fin n → Kˣ)
+    (hτ : h.rayEmbedding ∘ ρ = τ) (c : Fin n → Kˣ)
     (g : (model τ c).1 ⟶ (model ρ c).1)
     (hg : g ≫ (model ρ c).2.toTower.toBase =
       (model τ c).2.toTower.toBase ≫ (h.toFanHom.schemeMap K))
@@ -84,25 +84,25 @@ private theorem comp_contractedXEvaluation_of_common_subdivision
     (hρτ : ∀ j, (ρ j).primitiveGenerator = (τ j).primitiveGenerator)
     {p : (model ρ centers(c)).1 ⟶ X} {q : (model τ centers(c)).1 ⟶ X'}
     [IsModification p] [IsModification q]
-    (u : (model (hΩΦ.liftRay ∘ ρ) centers(c)).1 ⟶ (model ρ centers(c)).1)
-    (v : (model (hΩΦ.liftRay ∘ ρ) centers(c)).1 ⟶ (model τ centers(c)).1)
+    (u : (model (hΩΦ.rayEmbedding ∘ ρ) centers(c)).1 ⟶ (model ρ centers(c)).1)
+    (v : (model (hΩΦ.rayEmbedding ∘ ρ) centers(c)).1 ⟶ (model τ centers(c)).1)
     [IsDominant u] [IsDominant v]
     (hu : u ≫ (model ρ centers(c)).2.toTower.toBase =
-      (model (hΩΦ.liftRay ∘ ρ) centers(c)).2.toTower.toBase ≫ (hΩΦ.toFanHom.schemeMap K))
+      (model (hΩΦ.rayEmbedding ∘ ρ) centers(c)).2.toTower.toBase ≫ (hΩΦ.toFanHom.schemeMap K))
     (hv : v ≫ (model τ centers(c)).2.toTower.toBase =
-      (model (hΩΦ.liftRay ∘ ρ) centers(c)).2.toTower.toBase ≫ (hΩΨ.toFanHom.schemeMap K))
+      (model (hΩΦ.rayEmbedding ∘ ρ) centers(c)).2.toTower.toBase ≫ (hΩΨ.toFanHom.schemeMap K))
     (f : X ≅ X') (hf : (u ≫ p) ≫ f.hom = v ≫ q) :
     f.hom.toRationalMap.comp (contractedXEvaluation K b τ c hΨ q) =
       contractedXEvaluation K b ρ c hΦ p := by
-  have := isIntegral_internalBlowupTower K b (hΩΦ.liftRay ∘ ρ) centers(c) hΩ
-  have := isModification_internalBlowupTower_toBase K b (hΩΦ.liftRay ∘ ρ) centers(c) hΩ
+  have := isIntegral_internalBlowupTower K b (hΩΦ.rayEmbedding ∘ ρ) centers(c) hΩ
+  have := isModification_internalBlowupTower_toBase K b (hΩΦ.rayEmbedding ∘ ρ) centers(c) hΩ
   simpa only [Scheme.RationalMap.compHom_id] using
     comp_contractedXEvaluation_of_common_model K b ρ c hΦ p b τ c hΨ q u v f.hom hf (𝟙 _) (by
       have := isModification_internalBlowupTower_toBase K b ρ centers(c) hΦ
       have := isModification_internalBlowupTower_toBase K b τ centers(c) hΨ
       simpa only [hu, hv, Scheme.RationalMap.compHom_id] using
         (evaluation_eq_on_common_subdivision K b hΩΦ hΩΨ ρ τ hρτ c
-          (model (hΩΦ.liftRay ∘ ρ) centers(c)).2.toTower.toBase).symm)
+          (model (hΩΦ.rayEmbedding ∘ ρ) centers(c)).2.toTower.toBase).symm)
 
 private theorem pullback_eq_iff_of_common_subdivision
     {X X' : Scheme}
@@ -111,12 +111,12 @@ private theorem pullback_eq_iff_of_common_subdivision
     (ρ : Fin n → Φ.Ray) (τ : Fin n → Ψ.Ray) (c : Fin n → Kˣ)
     (hρτ : ∀ j, (ρ j).primitiveGenerator = (τ j).primitiveGenerator)
     {p : (model ρ c).1 ⟶ X} {q : (model τ c).1 ⟶ X'}
-    {u : (model (hΩΦ.liftRay ∘ ρ) c).1 ⟶ (model ρ c).1}
-    {v : (model (hΩΦ.liftRay ∘ ρ) c).1 ⟶ (model τ c).1}
+    {u : (model (hΩΦ.rayEmbedding ∘ ρ) c).1 ⟶ (model ρ c).1}
+    {v : (model (hΩΦ.rayEmbedding ∘ ρ) c).1 ⟶ (model τ c).1}
     (hu : u ≫ (model ρ c).2.toTower.toBase =
-      (model (hΩΦ.liftRay ∘ ρ) c).2.toTower.toBase ≫ (hΩΦ.toFanHom.schemeMap K))
+      (model (hΩΦ.rayEmbedding ∘ ρ) c).2.toTower.toBase ≫ (hΩΦ.toFanHom.schemeMap K))
     (hv : v ≫ (model τ c).2.toTower.toBase =
-      (model (hΩΦ.liftRay ∘ ρ) c).2.toTower.toBase ≫ (hΩΨ.toFanHom.schemeMap K))
+      (model (hΩΦ.rayEmbedding ∘ ρ) c).2.toTower.toBase ≫ (hΩΨ.toFanHom.schemeMap K))
     {f : X ⟶ X'} (hf : (u ≫ p) ≫ f = v ≫ q)
     (hinj : Function.Injective (pullback (u ≫ p)))
     (L₀ : LineBundleClass X) (L₁ : LineBundleClass X') :
@@ -125,11 +125,11 @@ private theorem pullback_eq_iff_of_common_subdivision
     pullback f L₁ = L₀ ↔
       (Additive.ofMul (pullback (hΩΦ.toFanHom.schemeMap K) x.1.toMul), x.2) =
         (Additive.ofMul (pullback (hΩΨ.toFanHom.schemeMap K) y.1.toMul), y.2) := by
-  have hmatch := hΩΦ.liftRay_comp_eq_of_primitiveGenerator_eq hΩΨ ρ τ hρτ
+  have hmatch := hΩΦ.rayEmbedding_comp_eq_of_primitiveGenerator_eq hΩΨ ρ τ hρτ
   have h₀ := pullback_coordinates K b hΩΦ hΩ hΦ ρ rfl c u hu (pullback p L₀)
   have h₁ := pullback_coordinates K b hΩΨ hΩ hΨ τ hmatch.symm c v hv (pullback q L₁)
   dsimp only
-  rw [← (internalBlowupPicardMarking K b (hΩΦ.liftRay ∘ ρ) c hΩ).injective.eq_iff,
+  rw [← (internalBlowupPicardMarking K b (hΩΦ.rayEmbedding ∘ ρ) c hΩ).injective.eq_iff,
     ← h₀, ← h₁, Additive.ofMul.injective.eq_iff, pullback_comp u p, pullback_comp v q, ← hf,
     ← pullback_comp (u ≫ p) f, hinj.eq_iff, eq_comm]
 
@@ -239,7 +239,7 @@ theorem exists_iso_of_matching_toric_models
   refine ⟨iso, hfield, hpair, ?_, comp_contractedXEvaluation_of_common_subdivision K b hΩΦ hΩΨ
     hΩ hΦ hΨ ρ τ c hρτ u v hL.w hR.w iso hcomm, ?_⟩
   · simpa only [u, v, p, q, Category.assoc, reassoc_of% hιL, reassoc_of% hιR] using
-      congrArg ((model (hΩΦ.liftRay ∘ ρ) centers(c)).2.boundaryι ≫ ·) hcomm
+      congrArg ((model (hΩΦ.rayEmbedding ∘ ρ) centers(c)).2.boundaryι ≫ ·) hcomm
   have : IsNoetherian X := isNoetherian_of_finiteType s
   have hbase : u ≫ p = (e ≪≫ f.symm).hom ≫ L.toBase := by simp [u, p, hLf]
   have hinj : Function.Injective (pullback (u ≫ p)) := by

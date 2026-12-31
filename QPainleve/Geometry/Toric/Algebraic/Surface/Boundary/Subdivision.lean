@@ -89,35 +89,38 @@ variable {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ 
   {i : N →+ V} {Φ Ψ : Fan i} (h : Φ.IsSubdivision Ψ)
 
 /-- Subdivision preserves the order of every rational function along each old boundary ray. -/
-theorem ord_functionFieldMap_liftRay [Nonempty Φ.cones] [Nonempty Ψ.cones] (ρ : Ψ.Ray)
+theorem ord_functionFieldMap_rayEmbedding [Nonempty Φ.cones] [Nonempty Ψ.cones] (ρ : Ψ.Ray)
     (g : (Ψ.finiteFanScheme k).functionField) :
     (Φ.finiteFanScheme k).ord ((h.toFanHom.schemeMap k).functionFieldMap g)
-        (Φ.rayGenericPoint k (h.liftRay ρ)).val =
+        (Φ.rayGenericPoint k (h.rayEmbedding ρ)).val =
       (Ψ.finiteFanScheme k).ord g (Ψ.rayGenericPoint k ρ).val := by
-  let j := Φ.affineChartι k (h.liftRay ρ).toCone
-  let j' : affineChart k Φ.lattice (h.liftRay ρ).toCone.val ⟶ (Ψ.finiteFanScheme k) :=
+  let ρ' : Φ.Ray := ⟨⟨ρ.toCone.val, h.ray_mem_cones ρ⟩, ρ.property⟩
+  have hρ' : h.rayEmbedding ρ = ρ' := Subtype.ext (Subtype.ext (h.toCone_rayEmbedding ρ))
+  rw [hρ']
+  let j := Φ.affineChartι k ρ'.toCone
+  let j' : affineChart k Φ.lattice ρ'.toCone.val ⟶ (Ψ.finiteFanScheme k) :=
     Ψ.affineChartι k ρ.toCone
   have : IsOpenImmersion j' := inferInstanceAs (IsOpenImmersion (Ψ.affineChartι k ρ.toCone))
-  let X := affineChart k Φ.lattice (h.liftRay ρ).toCone.val
+  let X := affineChart k Φ.lattice ρ'.toCone.val
   let x : AlgebraicGeometry.CodimensionOnePoint X :=
     rayChartPoint Φ.lattice (Φ.isToricCone (h.ray_mem_cones ρ)) k
-      (Ray.toPointedCone_toToricRay Φ (h.liftRay ρ) (h.liftRay ρ).toCone le_rfl)
+      (Ray.toPointedCone_toToricRay Φ ρ' ρ'.toCone le_rfl)
   have hchart : j ≫ (h.toFanHom.schemeMap k) = j' :=
     h.affineChartι_comp_schemeMap k (h.ray_mem_cones ρ) ρ.toCone.property
-  have hx : j x.val = (Φ.rayGenericPoint k (h.liftRay ρ)).val :=
+  have hx : j x.val = (Φ.rayGenericPoint k ρ').val :=
     (Fan.coe_rayGenericPoint_eq_rayChartPoint k _).symm
   have hy : j' x.val = (Ψ.rayGenericPoint k ρ).val := by
     calc
       j' x.val = (h.toFanHom.schemeMap k) (j x.val) :=
         (congrArg (fun f ↦ f x.val) hchart.symm).trans (Scheme.Hom.comp_apply _ _ _)
-      _ = _ := by rw [hx, h.schemeMap_rayGenericPoint_liftRay k]
+      _ = _ := by rw [hx, ← hρ', h.schemeMap_rayGenericPoint_rayEmbedding k]
   have : Nonempty X := ⟨x.val⟩
   have : IsIntegral X := isIntegral_of_isOpenImmersion j
   have : IsLocallyNoetherian X := isLocallyNoetherian_of_isOpenImmersion j
   rw [← hx, ← hy,
     ← AlgebraicGeometry.Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap j (w := x.val),
     ← AlgebraicGeometry.Scheme.Hom.ord_functionFieldMap_of_isIso_stalkMap j' (w := x.val)]
-  exact congrArg (fun a ↦ (affineChart k Φ.lattice (h.liftRay ρ).toCone.val).ord a x.val)
+  exact congrArg (fun a ↦ (affineChart k Φ.lattice ρ'.toCone.val).ord a x.val)
     (ConcreteCategory.congr_hom ((Scheme.Hom.functionFieldMap_comp j _).symm.trans
       (Scheme.Hom.functionFieldMap_congr hchart)) g)
 
@@ -133,36 +136,36 @@ variable (ρ : Ψ.Ray) {m : N →+ ℤ} (hdim : Module.finrank ℤ N = 2)
 
 local notation "s" => ρ.binomialCenter k hdim hm hp c
 local notation "s'" =>
-  Ray.binomialCenter (liftRay h ρ) k hdim (m := m)
-    (Eq.trans (congrArg m (primitiveGenerator_liftRay h ρ)) hm) hp c
-
-private theorem binomialCenterEval_liftRay :
-    (h.liftRay ρ).binomialCenterEval k hdim ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm)
-      hp c = ρ.binomialCenterEval k hdim hm hp c := by
-  let a := (h.liftRay ρ).binomialCenterEval k hdim
-    ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm) hp c
-  let b := ρ.binomialCenterEval k hdim hm hp c
-  have hker : RingHom.ker (RingHomClass.toRingHom a) =
-      RingHom.ker (RingHomClass.toRingHom b) := by
-    dsimp only [a, b]
-    rw [Ray.ker_binomialCenterEval, Ray.ker_binomialCenterEval]
-    have hχ : (h.liftRay ρ).chartCharacter
-        ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm) = ρ.chartCharacter hm :=
-      Subtype.ext (by simp only [Ray.coe_chartCharacter])
-    rw [h.liftRay_toToricRay, hχ]
-    rfl
-  exact AlgHom.ker_injective_of_surjective Function.surjective_id hker
+  Ray.binomialCenter (rayEmbedding h ρ) k hdim (m := m)
+    (Eq.trans (congrArg m (primitiveGenerator_rayEmbedding h ρ)) hm) hp c
 
 /-- The subdivision morphism agrees on old ray centers with the identification of their charts. -/
 @[reassoc (attr := simp)]
 theorem binomialCenter_comp_schemeMap :
     s' ≫ (h.toFanHom.schemeMap k) = s := by
-  have hchart : Φ.affineChartι k (h.liftRay ρ).toCone ≫ (h.toFanHom.schemeMap k) =
-      Ψ.affineChartι k ρ.toCone :=
+  let ρ' : Φ.Ray := ⟨⟨ρ.toCone.val, h.ray_mem_cones ρ⟩, ρ.property⟩
+  have hρ' : h.rayEmbedding ρ = ρ' := Subtype.ext (Subtype.ext (h.toCone_rayEmbedding ρ))
+  have hm' : m ρ'.primitiveGenerator = 0 := by
+    rw [← hρ', h.primitiveGenerator_rayEmbedding]
+    exact hm
+  have hs' : ∀ (τ : Φ.Ray) (hτ : τ = ρ') (hmτ : m τ.primitiveGenerator = 0),
+      τ.binomialCenter k hdim hmτ hp c = ρ'.binomialCenter k hdim hm' hp c := by
+    rintro τ rfl hmτ
+    rfl
+  rw [hs' (h.rayEmbedding ρ) hρ' _]
+  have hchart : Φ.affineChartι k ρ'.toCone ≫ h.toFanHom.schemeMap k = Ψ.affineChartι k ρ.toCone :=
     h.affineChartι_comp_schemeMap k (h.ray_mem_cones ρ) ρ.toCone.property
-  rw [Ray.binomialCenter_def, Category.assoc, hchart, Ray.binomialCenter_def,
-    h.binomialCenterEval_liftRay k ρ hdim hm hp c]
-  rfl
+  have heval : ρ'.binomialCenterEval k hdim hm' hp c = ρ.binomialCenterEval k hdim hm hp c := by
+    apply AlgHom.ker_injective_of_surjective Function.surjective_id
+    dsimp only
+    rw [Ray.ker_binomialCenterEval, Ray.ker_binomialCenterEval]
+    have htor : ρ'.toToricRay Φ ρ'.toCone le_rfl = ρ.toToricRay Ψ ρ.toCone le_rfl :=
+      ToricRay.eq_of_toPointedCone_le (Ψ.isToricCone ρ.toCone.property).salient (by
+        rw [Ray.toPointedCone_toToricRay, Ray.toPointedCone_toToricRay])
+    have hχ : ρ'.chartCharacter hm' = ρ.chartCharacter hm :=
+      Subtype.ext (by simp only [Ray.coe_chartCharacter])
+    rw [htor, hχ]
+  rw [Ray.binomialCenter_def, Category.assoc, hchart, Ray.binomialCenter_def, heval]
 
 /-- Each binomial center on the old boundary belongs to the isomorphism locus. -/
 theorem range_binomialCenter_subset_isoLocus :
@@ -183,8 +186,8 @@ theorem isPullback_binomialCenter :
 /-- The comparison also identifies the centers as sections on the reduced boundaries. -/
 @[reassoc (attr := simp)]
 theorem binomialCenterOnBoundary_comp_boundaryMap :
-    Ray.binomialCenterOnBoundary (h.liftRay ρ) k hdim (m := m)
-        ((congrArg m (h.primitiveGenerator_liftRay ρ)).trans hm) hp c ≫
+    Ray.binomialCenterOnBoundary (h.rayEmbedding ρ) k hdim (m := m)
+        ((congrArg m (h.primitiveGenerator_rayEmbedding ρ)).trans hm) hp c ≫
       h.boundaryMap k =
         ρ.binomialCenterOnBoundary k hdim hm hp c := by
   apply (cancel_mono (Ψ.boundaryIdealSheaf k).subschemeι).mp
@@ -197,11 +200,11 @@ end Centers
 /-- When a subdivision lifts a ray, its binomial center expressed in the determinant
 character of a fixed lattice basis projects to the binomial center with the original
 parameter in that basis. -/
-theorem binomialCenter_liftRay_comp_schemeMap
+theorem binomialCenter_rayEmbedding_comp_schemeMap
     {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
     {i : N →+ V} {Φ Ψ : Fan i} (h : Φ.IsSubdivision Ψ) (ρ : Ψ.Ray)
     (b : Module.Basis (Fin 2) ℤ N) (c : kˣ) :
-    let τ := h.liftRay ρ
+    let τ := h.rayEmbedding ρ
     let hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
     τ.binomialCenter k hdim (b.detDualEquiv_self τ.primitiveGenerator)
         (τ.surjective_detCharacter b) c ≫ (h.toFanHom.schemeMap k) =
@@ -219,23 +222,23 @@ theorem binomialCenter_liftRay_comp_schemeMap
     exact h.binomialCenter_comp_schemeMap k ρ hdim
       (b.detDualEquiv_self ρ.primitiveGenerator) (ρ.surjective_detCharacter b) c
   exact lift _ (congrArg (fun z ↦ (b.detDualEquiv z).toAddMonoidHom)
-    (h.primitiveGenerator_liftRay ρ)) _ _
+    (h.primitiveGenerator_rayEmbedding ρ)) _ _
 
 /-- Pullback to the refined boundary preserves each binomial center ideal on a lifted ray. -/
 theorem comap_internalCenter {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
     {i : N →+ V} {Φ Ψ : Fan i}
     (h : Ψ.IsSubdivision Φ) (b : Module.Basis (Fin 2) ℤ N) (ρ : Φ.Ray) (c : kˣ) :
     (ρ.internalCenter k b c).val.comap (h.boundaryMap k) =
-      ((h.liftRay ρ).internalCenter k b c).val := by
+      ((h.rayEmbedding ρ).internalCenter k b c).val := by
   have hdim := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
-  let τ := h.liftRay ρ
+  let τ := h.rayEmbedding ρ
   let μ := (b.detDualEquiv ρ.primitiveGenerator).toAddMonoidHom
   have hμ : (b.detDualEquiv τ.primitiveGenerator).toAddMonoidHom = μ :=
-    congrArg (fun v ↦ (b.detDualEquiv v).toAddMonoidHom) (h.primitiveGenerator_liftRay ρ)
+    congrArg (fun v ↦ (b.detDualEquiv v).toAddMonoidHom) (h.primitiveGenerator_rayEmbedding ρ)
   let p := ρ.binomialCenterOnBoundary k hdim (m := μ) (b.detDualEquiv_self _)
     (ρ.surjective_detCharacter b) c
   let q := τ.binomialCenterOnBoundary k hdim (m := μ)
-    ((congrArg μ (h.primitiveGenerator_liftRay ρ)).trans (b.detDualEquiv_self _))
+    ((congrArg μ (h.primitiveGenerator_rayEmbedding ρ)).trans (b.detDualEquiv_self _))
     (ρ.surjective_detCharacter b) c
   have : IsClosedImmersion (ρ.binomialCenter k hdim (m := μ) (b.detDualEquiv_self _)
       (ρ.surjective_detCharacter b) c) :=
@@ -248,7 +251,7 @@ theorem comap_internalCenter {N : Type u} {V : Type*} [AddCommGroup N] [AddCommG
       (ρ.surjective_detCharacter b) c
   have hqcomp : q ≫ (Ψ.boundaryIdealSheaf k).subschemeι =
       τ.binomialCenter k hdim (m := μ)
-        ((congrArg μ (h.primitiveGenerator_liftRay ρ)).trans (b.detDualEquiv_self _))
+        ((congrArg μ (h.primitiveGenerator_rayEmbedding ρ)).trans (b.detDualEquiv_self _))
         (ρ.surjective_detCharacter b) c :=
     τ.binomialCenterOnBoundary_comp_subschemeι k hdim _ _ c
   have hp : (p ≫ (Φ.boundaryIdealSheaf k).subschemeι).ker.comap
@@ -292,19 +295,19 @@ theorem schemeMap_eq_distinguishedSection_of_binomialCenter
     (s : F.IsSubdivision Φ) (t : F.IsSubdivision Ψ)
     (b : Module.Basis (Fin 2) ℤ N) (τ : Ψ.cones) (ρ : Φ.Ray)
     (hcontract : (Ψ.distinguishedSection (R := k) τ).ker.comap π[t] =
-      F.rayIdealSheaf k (s.liftRay ρ))
+      F.rayIdealSheaf k (s.rayEmbedding ρ))
     (c : kˣ) {z : X[F]} (hz : π[s] z = p[b,ρ,c] pt) :
     π[t] z = Ψ.distinguishedSection (R := k) τ pt := by
-  let q := p[b,s.liftRay ρ,c] pt
+  let q := p[b,s.rayEmbedding ρ,c] pt
   have hq : π[s] q = p[b,ρ,c] pt := congrArg (fun f : S ⟶ X[Φ] ↦ f pt)
-    (s.binomialCenter_liftRay_comp_schemeMap k ρ b c)
+    (s.binomialCenter_rayEmbedding_comp_schemeMap k ρ b c)
   have hi : p[b,ρ,c] pt ∈ (π[s]).isoLocus :=
     s.range_binomialCenter_subset_isoLocus k ρ dim(b) (b.detDualEquiv_self _)
       (ρ.surjective_detCharacter b) c (Set.mem_range_self pt)
   have hqz : q = z := (π[s]).injOn_preimage_isoLocus (by rwa [Set.mem_preimage, hq])
     (by rwa [Set.mem_preimage, hz]) (hq.trans hz.symm)
-  have hs := ((s.liftRay ρ).binomialCenter_mem_support_sdiff_colon k dim(b)
-    (b.detDualEquiv_self _) ((s.liftRay ρ).surjective_detCharacter b) c pt).1
+  have hs := ((s.rayEmbedding ρ).binomialCenter_mem_support_sdiff_colon k dim(b)
+    (b.detDualEquiv_self _) ((s.rayEmbedding ρ).surjective_detCharacter b) c pt).1
   let : IsClosedImmersion (Ψ.distinguishedSection (R := k) τ) :=
     Ψ.isClosedImmersion_distinguishedSection (R := k) τ
   rw [← hcontract, support_comap, Closeds.coe_preimage, Set.mem_preimage,
@@ -324,12 +327,12 @@ theorem exists_binomialCenter_lift_of_shared_ray
     ∃ (c' : kˣ) (z : X[F]),
       π[s] z = p[b,ρ,c] pt ∧ π[t] z = p[d,ρ',c'] pt ∧
       p[b,ρ,c] pt ∈ (π[s]).isoLocus ∧ p[d,ρ',c'] pt ∈ (π[t]).isoLocus := by
-  have hl : s.liftRay ρ = t.liftRay ρ' := Fan.Ray.primitiveGenerator_injective (by
-    rw [s.primitiveGenerator_liftRay, t.primitiveGenerator_liftRay, hρ])
+  have hl : s.rayEmbedding ρ = t.rayEmbedding ρ' := Fan.Ray.primitiveGenerator_injective (by
+    rw [s.primitiveGenerator_rayEmbedding, t.primitiveGenerator_rayEmbedding, hρ])
   obtain ⟨c', hc'⟩ := ρ'.exists_binomialCenter_eq_of_basis k d b c
-  let z := p[b,s.liftRay ρ,c] pt
-  have hs := s.binomialCenter_liftRay_comp_schemeMap k ρ b c
-  have ht := t.binomialCenter_liftRay_comp_schemeMap k ρ' b c
+  let z := p[b,s.rayEmbedding ρ,c] pt
+  have hs := s.binomialCenter_rayEmbedding_comp_schemeMap k ρ b c
+  have ht := t.binomialCenter_rayEmbedding_comp_schemeMap k ρ' b c
   dsimp only at hs ht
   have hsrc : π[s] z = p[b,ρ,c] pt := congrArg (fun a : S ⟶ X[Φ] ↦ a pt) hs
   have htgt : π[t] z = p[d,ρ',c'] pt := by

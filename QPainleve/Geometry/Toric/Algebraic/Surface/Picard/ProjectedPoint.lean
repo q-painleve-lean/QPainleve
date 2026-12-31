@@ -79,17 +79,18 @@ private theorem first_base_order_eq_of_common_subdivision
   let := hN
   let := hN'
   have hker {A : Fan i} (J : Ω.IsSubdivision A) (r : A.Ray) :
-      (center(b,r,c)).ker.comap π[J] = (center(b,J.liftRay r,c)).ker := by
-    have hpb : IsPullback center(b,J.liftRay r,c) (𝟙 S) π[J] center(b,r,c) := by
-      simpa only [J.primitiveGenerator_liftRay] using
+      (center(b,r,c)).ker.comap π[J] = (center(b,J.rayEmbedding r,c)).ker := by
+    have hpb : IsPullback center(b,J.rayEmbedding r,c) (𝟙 S) π[J] center(b,r,c) := by
+      simpa only [J.primitiveGenerator_rayEmbedding] using
         J.isPullback_binomialCenter F r rankTwo(b)
           (m := (b.detDualEquiv r.primitiveGenerator).toAddMonoidHom)
           (b.detDualEquiv_self _) (r.surjective_detCharacter b) c
     have := r.isClosedImmersion_binomialCenter F rankTwo(b) (b.detDualEquiv_self _)
       (r.surjective_detCharacter b) c
     exact (ker_eq_comap_of_isPullback _ hpb).symm
-  have hray : H.liftRay ρ = K.liftRay τ := Fan.Ray.primitiveGenerator_injective
-    ((H.primitiveGenerator_liftRay ρ).trans (hρ.trans (K.primitiveGenerator_liftRay τ).symm))
+  have hray : H.rayEmbedding ρ = K.rayEmbedding τ := Fan.Ray.primitiveGenerator_injective
+    ((H.primitiveGenerator_rayEmbedding ρ).trans
+      (hρ.trans (K.primitiveGenerator_rayEmbedding τ).symm))
   have hI : (center(b,ρ,c)).ker.comap T.toBase =
       (center(b,τ,c)).ker.comap (e.hom ≫ U.toBase) := by
     rw [← hg, ← hg', comap_comp, comap_comp, hker H ρ, hker K τ, hray]

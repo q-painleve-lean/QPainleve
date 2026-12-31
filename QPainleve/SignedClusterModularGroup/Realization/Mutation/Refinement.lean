@@ -59,22 +59,22 @@ theorem exists_subdivision_for_pivot (hc : Φ.IsComplete) (k : Fin r)
     (hP : ∀ t, (p t).IsNodalContraction) :
     ∃ (Ψ : Fan i) (h : Ψ.IsSubdivision Φ) (hΨ : Ψ.IsRegular) (hc' : Ψ.IsComplete),
       letI := hc'.nonempty_cones
-      hull ℝ {i (-(h.liftRay (s k)).primitiveGenerator)} ∈ Ψ.cones ∧
-      rayChargeMap (h.liftRay ∘ s) = rayChargeMap s ∧
+      hull ℝ {i (-(h.rayEmbedding (s k)).primitiveGenerator)} ∈ Ψ.cones ∧
+      rayChargeMap (h.rayEmbedding ∘ s) = rayChargeMap s ∧
       ∃ (hpre : PrestableFamily (D[k₀,Ψ] ↘ S)) (l : ℕ) (_ : NeZero l),
         letI := hpre
         ∃ (U : Scheme.NodalCycleNumbering (Empty.elim : Empty → (D[k₀,Ψ] ↘
           S).smoothLocus) l) (o' : ZMod l),
-          ∀ t, ∃ (q : ContractedToricFiber b (h.liftRay ∘ s) hΨ U o'
+          ∀ t, ∃ (q : ContractedToricFiber b (h.rayEmbedding ∘ s) hΨ U o'
             ((h.internalBlowupPicardPullback k₀).comp J) (χ t) (P t)),
             q.IsNodalContraction ∧
               q.boundaryMap = h.boundaryMap k₀ ≫ (p t).boundaryMap ∧
               ∀ j : ZMod n,
-                q.numberedBoundaryRays j = h.liftRay ((p t).numberedBoundaryRays j) := by
+                q.numberedBoundaryRays j = h.rayEmbedding ((p t).numberedBoundaryRays j) := by
   have hN := (finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   obtain ⟨Ψ, h, hΨ, hc', hopp⟩ := (s k).exists_regular_subdivision_containing_opposite hΦ hc hN
   let : Nonempty Ψ.cones := hc'.nonempty_cones
-  refine ⟨Ψ, h, hΨ, hc', hopp, h.rayChargeMap_liftRay s, ?_⟩
+  refine ⟨Ψ, h, hΨ, hc', hopp, h.rayChargeMap_rayEmbedding s, ?_⟩
   obtain ⟨hpre, l, hl, hdata⟩ := exists_subdivision_family (δ := Empty) h χ P p hΨ hP
   let : PrestableFamily (D[k₀,Ψ] ↘ S) := hpre
   obtain ⟨U, o', _, _, hq⟩ := hdata Empty.elim

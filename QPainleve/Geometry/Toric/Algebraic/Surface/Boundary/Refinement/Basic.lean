@@ -60,16 +60,16 @@ variable [PrestableFamily ((Ψ.boundaryIdealSheaf K).subscheme ↘ Spec (.of K))
 omit hΦ₀ hΨ₀ in
 /-- If two numbered components correspond to a ray and its lift, the boundary
 projection sends the refined component's generic point to the old generic point. -/
-theorem IsSubdivision.boundaryMap_componentGenericPoint_of_liftRay
+theorem IsSubdivision.boundaryMap_componentGenericPoint_of_rayEmbedding
     {l : ℕ} [NeZero l] (U : Scheme.NodalCycleNumbering (k := K) (X := C[Ψ]) q l)
     {j : ZMod n} {j' : ZMod l}
     {ρ : Φ.Ray} (hρ : A.component j = Φ.boundaryNormalizationComponentEquiv K ρ)
-    (hρ' : U.component j' = Ψ.boundaryNormalizationComponentEquiv K (h.liftRay ρ)) :
+    (hρ' : U.component j' = Ψ.boundaryNormalizationComponentEquiv K (h.rayEmbedding ρ)) :
     β (U.componentGenericPoint j') = A.componentGenericPoint j := by
   apply (D[Φ]).subschemeι.injective
   rw [← Scheme.Hom.comp_apply, h.boundaryMap_comp_subschemeι K,
     Scheme.Hom.comp_apply, subschemeι_componentGenericPoint_eq_rayBoundaryPoint K U j' _ hρ',
-    h.schemeMap_rayGenericPoint_liftRay K,
+    h.schemeMap_rayGenericPoint_rayEmbedding K,
     subschemeι_componentGenericPoint_eq_rayBoundaryPoint K A j ρ hρ]
 
 omit hΦ₀ hΨ₀ in
@@ -80,8 +80,8 @@ theorem IsSubdivision.exists_componentGenericPoint_lift
     ∃ j' : ZMod l, β (U.componentGenericPoint j') = A.componentGenericPoint j := by
   obtain ⟨ρ, hρ⟩ := (Φ.boundaryNormalizationComponentEquiv K).surjective (A.component j)
   obtain ⟨j', hj'⟩ :=
-    U.component.surjective (Ψ.boundaryNormalizationComponentEquiv K (h.liftRay ρ))
-  exact ⟨j', h.boundaryMap_componentGenericPoint_of_liftRay K A U hρ.symm hj'⟩
+    U.component.surjective (Ψ.boundaryNormalizationComponentEquiv K (h.rayEmbedding ρ))
+  exact ⟨j', h.boundaryMap_componentGenericPoint_of_rayEmbedding K A U hρ.symm hj'⟩
 
 end Components
 

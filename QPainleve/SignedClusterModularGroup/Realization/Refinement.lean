@@ -61,7 +61,7 @@ variable [PrestableFamily (D[k₀,Φ] ↘ Spec (.of k₀))]
 
 local notation "centers" c:arg => (fun j ↦ c (ofAdd (Pi.single j 1)))
 local notation "A" => internalBlowupTower k₀ b s (centers c)
-local notation "A'" => internalBlowupTower k₀ b (h.liftRay ∘ s) (centers c)
+local notation "A'" => internalBlowupTower k₀ b (h.rayEmbedding ∘ s) (centers c)
 local notation "π" => toBase (WithBoundary.toTower (Sigma.snd (A)))
 local notation "π'" => toBase (WithBoundary.toTower (Sigma.snd (A')))
 local notation "f" => (h.toFanHom.schemeMap k₀)
@@ -71,25 +71,26 @@ local notation "J'" => LinearMap.comp (Fan.IsSubdivision.internalBlowupPicardPul
 open Scheme.RationalMap in
 private theorem evaluation_eq_subdivision (hΨ : Ψ.IsRegular) (g : (A').1 ⟶ (A).1)
     [IsModification g] (hg : g ≫ π = π' ≫ f) :
-    M.evaluation = contractedXEvaluation k₀ b (h.liftRay ∘ s) c hΨ (g ≫ p.projection) := by
-  have : IsIntegral (A').1 := isIntegral_internalBlowupTower k₀ b (h.liftRay ∘ s) (centers c) hΨ
+    M.evaluation = contractedXEvaluation k₀ b (h.rayEmbedding ∘ s) c hΨ (g ≫ p.projection) := by
+  have : IsIntegral (A').1 :=
+    isIntegral_internalBlowupTower k₀ b (h.rayEmbedding ∘ s) (centers c) hΨ
   have : IsModification π' :=
-    isModification_internalBlowupTower_toBase k₀ b (h.liftRay ∘ s) (centers c) hΨ
+    isModification_internalBlowupTower_toBase k₀ b (h.rayEmbedding ∘ s) (centers c) hΨ
   rw [p.evaluation_eq]
   simpa only [id_comp, compHom_id] using
-    (comp_contractedXEvaluation_of_common_model k₀ b s c hΦ p.projection b (h.liftRay ∘ s)
+    (comp_contractedXEvaluation_of_common_model k₀ b s c hΦ p.projection b (h.rayEmbedding ∘ s)
       c hΨ (g ≫ p.projection) g (𝟙 _) (𝟙 _) (by simp) (𝟙 _) (by
         simp only [Category.id_comp, compHom_id, hg, ← Scheme.Hom.toRationalMap_compHom,
           ← comp_toRationalMap, comp_assoc, h.comp_xEvaluation k₀])).symm
 
 private theorem marked_pullback_subdivision (hΨ : Ψ.IsRegular) (g : (A').1 ⟶ (A).1)
     (hg : g ≫ π = π' ≫ f) (x : L) :
-    (internalBlowupPicardMarking k₀ b (h.liftRay ∘ s) (centers c) hΨ).symm
+    (internalBlowupPicardMarking k₀ b (h.rayEmbedding ∘ s) (centers c) hΨ).symm
       (Additive.ofMul (LineBundleClass.pullback (g ≫ p.projection) (M.picardMarking x).toMul)) =
       J' x := by
   have hx := congrArg (internalBlowupPicardMarking k₀ b s (centers c) hΦ) (p.marked_pullback x)
   simp only [LinearEquiv.apply_symm_apply] at hx
-  apply (internalBlowupPicardMarking k₀ b (h.liftRay ∘ s) (centers c) hΨ).injective
+  apply (internalBlowupPicardMarking k₀ b (h.rayEmbedding ∘ s) (centers c) hΨ).injective
   rw [LinearEquiv.apply_symm_apply, ← LineBundleClass.pullback_comp]
   have hx' := congrArg Additive.toMul hx
   rw [toMul_ofMul] at hx'
@@ -110,15 +111,16 @@ is the composite of the subdivision and the original boundary map. -/
 theorem exists_subdivision (hΨ : Ψ.IsRegular)
     (hU : (β).IsOrientedCycleSubdivision U T)
     (ho : β (U.componentGenericPoint o') = T.componentGenericPoint o) :
-    ∃ (q : ContractedToricFiber b (h.liftRay ∘ s) hΨ U o' J' c M)
+    ∃ (q : ContractedToricFiber b (h.rayEmbedding ∘ s) hΨ U o' J' c M)
       (k : ℕ) (Y : Scheme) (R : BlowupTower (A).1 k Y) (e : (A').1 ≅ Y),
       IsNodalBoundaryTower (A).2.boundaryι.ker (π ≫ (Φ.finiteFanSchemeToSpec k₀))
         (𝟙 _) R ∧
       q.projection = e.hom ≫ R.toBase ≫ p.projection ∧ q.boundaryMap = β ≫ p.boundaryMap := by
-  have : IsIntegral (A').1 := isIntegral_internalBlowupTower k₀ b (h.liftRay ∘ s) (centers c) hΨ
+  have : IsIntegral (A').1 :=
+    isIntegral_internalBlowupTower k₀ b (h.rayEmbedding ∘ s) (centers c) hΨ
   have : IsModification π := isModification_internalBlowupTower_toBase k₀ b s (centers c) hΦ
   have : IsModification π' :=
-    isModification_internalBlowupTower_toBase k₀ b (h.liftRay ∘ s) (centers c) hΨ
+    isModification_internalBlowupTower_toBase k₀ b (h.rayEmbedding ∘ s) (centers c) hΨ
   obtain ⟨k, Y, R, e, hR, hcart, hD, hboundary⟩ :=
     h.exists_nodal_refinement_internalBlowupTower k₀ b hΨ hΦ s (centers c)
   let g := e.hom ≫ R.toBase
@@ -184,7 +186,7 @@ private theorem subdivision_family_of_orientedCycleSubdivision {C : Type*}
     (U : Scheme.NodalCycleNumbering a' l) (o' : ZMod l)
     (hU : (β).IsOrientedCycleSubdivision U T)
     (ho' : β (U.componentGenericPoint o') = T.componentGenericPoint o) :
-    ∀ t, ∃ (q : ContractedToricFiber b (h.liftRay ∘ s) hΨ U o' J' (χ t) (P t)),
+    ∀ t, ∃ (q : ContractedToricFiber b (h.rayEmbedding ∘ s) hΨ U o' J' (χ t) (P t)),
       q.IsNodalContraction ∧ q.boundaryMap = β ≫ (p t).boundaryMap := by
   intro t
   obtain ⟨q, _, _, R, e, hR, hq, hb⟩ := (p t).exists_subdivision h hΨ hU ho'
@@ -208,7 +210,7 @@ theorem exists_subdivision_family {C : Type*} (χ : C → Multiplicative (Fin r 
         ∃ (U : Scheme.NodalCycleNumbering a' l) (o' : ZMod l),
           (β).IsOrientedCycleSubdivision U T ∧
           β (U.componentGenericPoint o') = T.componentGenericPoint o ∧
-          ∀ t, ∃ (q : ContractedToricFiber b (h.liftRay ∘ s) hΨ U o' J' (χ t) (P t)),
+          ∀ t, ∃ (q : ContractedToricFiber b (h.rayEmbedding ∘ s) hΨ U o' J' (χ t) (P t)),
             q.IsNodalContraction ∧ q.boundaryMap = β ≫ (p t).boundaryMap := by
   have hN := (Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)
   have hD := Φ.isEffectiveCartier_boundaryIdealSheaf k₀ hΦ
@@ -244,7 +246,7 @@ theorem exists_positive_subdivision_family {C : Type*} (χ : C → Multiplicativ
             ∃ σ : Ψ.cones, (v j).toCone ≤ σ ∧ (v (j + 1)).toCone ≤ σ) ∧
           (β).IsOrientedCycleSubdivision U T ∧
           β (U.componentGenericPoint o') = T.componentGenericPoint o ∧
-          ∀ t, ∃ (q : ContractedToricFiber b (h.liftRay ∘ s) hΨ U o' J' (χ t) (P t)),
+          ∀ t, ∃ (q : ContractedToricFiber b (h.rayEmbedding ∘ s) hΨ U o' J' (χ t) (P t)),
             q.IsNodalContraction ∧ q.boundaryMap = β ≫ (p t).boundaryMap := by
   obtain ⟨hpre, l, hl, hnumbering⟩ :=
     h.exists_positive_boundary_subdivision_numbering k₀ b hΦ hΨ hc T u hu hpos (u o)

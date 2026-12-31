@@ -115,16 +115,16 @@ variable (K : Type) [Field K] [PerfectField K] {N V : Type}
   (hOpp : hull ℝ {i (-ρ.primitiveGenerator)} ∈ Φ.cones) (c : Kˣ)
 
 local notation "π[" H "]" => FanHom.schemeMap (toFanHom H) K
-local notation "σ" => H.liftRay ρ
+local notation "σ" => H.rayEmbedding ρ
 
 /-- The opposite pivot ray is retained when lifting a pivot ray to a subdivision. -/
-theorem hull_neg_primitiveGenerator_liftRay_mem
+theorem hull_neg_primitiveGenerator_rayEmbedding_mem
     (h : hull ℝ {i (-ρ.primitiveGenerator)} ∈ Φ.cones) :
     hull ℝ {i (-(σ).primitiveGenerator)} ∈ Ω.cones := by
-  simpa only [primitiveGenerator_liftRay, Ray.ofPrimitiveGenerator_toCone] using
+  simpa only [primitiveGenerator_rayEmbedding, Ray.ofPrimitiveGenerator_toCone] using
     H.ray_mem_cones (Ray.ofPrimitiveGenerator ρ.isPrimitiveGenerator.isPrimitive.neg h)
 
-local notation "hOpp'" => H.hull_neg_primitiveGenerator_liftRay_mem ρ hOpp
+local notation "hOpp'" => H.hull_neg_primitiveGenerator_rayEmbedding_mem ρ hOpp
 local notation "rankTwo" => Eq.trans (Module.finrank_eq_card_basis b) (Fintype.card_fin 2)
 local notation "X[" Δ "]" => Fan.finiteFanScheme K Δ
 local notation "s[" Δ "]" => Fan.finiteFanSchemeToSpec K Δ
@@ -133,7 +133,7 @@ local notation "M[" Δ "," r "," h "]" =>
 local notation "μ[" Δ "," r "," h "]" =>
   Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap K Δ b (c : K)
     (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h)
-local notation "Hμ" => H.mutation b (H.primitiveGenerator_liftRay ρ)
+local notation "Hμ" => H.mutation b (H.primitiveGenerator_rayEmbedding ρ)
   ρ.primitiveGenerator_ne_zero (Ray.primitiveGenerator_ne_zero σ)
   ρ.hull_primitiveGenerator_mem hOpp (Ray.hull_primitiveGenerator_mem σ) hOpp'
 local notation "center[" r "]" => Ray.binomialCenter r K rankTwo
@@ -171,7 +171,7 @@ private theorem liftRayCenter_mem_range_of_resolves (r : Z ⟶ X[M[Φ,ρ,hOpp]])
     _ = ((center[σ]) ≫ π[H]) (IsLocalRing.closedPoint K) :=
       (Scheme.Hom.comp_apply (center[σ]) (π[H]) _).symm
     _ = p[ρ] := congrArg (fun f : Spec (.of K) ⟶ X[Φ] ↦ f (IsLocalRing.closedPoint K))
-      (H.binomialCenter_liftRay_comp_schemeMap K ρ b c)
+      (H.binomialCenter_rayEmbedding_comp_schemeMap K ρ b c)
   intro hr
   have hcoarse := ρ.mutationSourceCenter_mem_centre_of_resolves K b hOpp c (T.toBase ≫ π[H]) r hr
   rw [Scheme.Hom.centre_comp] at hcoarse
@@ -210,7 +210,7 @@ theorem existsUnique_mutation_resolution (r : Z ⟶ X[M[Φ,ρ,hOpp]]) :
   obtain ⟨g, hg, huniq⟩ :=
     ((σ).existsUnique_mutation_resolution_of_closedPointTower_iff K b hOpp' c hT hΩ).mpr hp
   refine ⟨g, ⟨hg, ?_⟩, fun q hq ↦ huniq q hq.1⟩
-  have hcomm := H.comp_mutationPartialMap (K := K) b (H.primitiveGenerator_liftRay ρ)
+  have hcomm := H.comp_mutationPartialMap (K := K) b (H.primitiveGenerator_rayEmbedding ρ)
     ρ.primitiveGenerator_ne_zero (σ).primitiveGenerator_ne_zero
     ρ.hull_primitiveGenerator_mem hOpp (σ).hull_primitiveGenerator_mem hOpp' (c : K)
   have : Scheme.IsSeparated X[M[Φ,ρ,hOpp]] := inferInstance

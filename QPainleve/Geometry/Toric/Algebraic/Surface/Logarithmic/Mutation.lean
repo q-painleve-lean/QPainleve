@@ -75,9 +75,9 @@ theorem exists_toric_internal_mutation_factorization_of_pullbackTopFormDivisor
         (ramificationIdealSheaf K f).IsEffectiveCartier),
       pullbackTopFormDivisor K f 2 hD ω hTotal hRam = -hP.toCartierDivisor →
     ∃ (Ω : Fan i) (hΩ : Ω.IsRegular) (H : Ω.IsSubdivision Φ),
-      let σ := H.liftRay ρ
-      let hOpp' := H.hull_neg_primitiveGenerator_liftRay_mem ρ hOpp
-      let Hμ := H.mutation b (H.primitiveGenerator_liftRay ρ)
+      let σ := H.rayEmbedding ρ
+      let hOpp' := H.hull_neg_primitiveGenerator_rayEmbedding_mem ρ hOpp
+      let Hμ := H.mutation b (H.primitiveGenerator_rayEmbedding ρ)
         ρ.primitiveGenerator_ne_zero σ.primitiveGenerator_ne_zero
         ρ.hull_primitiveGenerator_mem hOpp σ.hull_primitiveGenerator_mem hOpp'
       letI : Nonempty Ω.cones := H.nonempty_cones_of_nonempty hc.nonempty_cones
@@ -99,8 +99,8 @@ theorem exists_toric_internal_mutation_factorization_of_pullbackTopFormDivisor
         (rankTwo ▸ hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K)
   obtain ⟨Ω, hΩ, H, n, a, u, e, he, hboundary⟩ :=
     exists_toric_internal_factorization_of_pullbackTopFormDivisor K b hΦ hc hf hP ω hTotal hRam hdiv
-  let σ := H.liftRay ρ
-  let hOpp' := H.hull_neg_primitiveGenerator_liftRay_mem ρ hOpp
+  let σ := H.rayEmbedding ρ
+  let hOpp' := H.hull_neg_primitiveGenerator_rayEmbedding_mem ρ hOpp
   let : Nonempty Ω.cones := H.nonempty_cones_of_nonempty hc.nonempty_cones
   let A := Ω.internalBlowupTower K b a u
   let p := A.2.toTower.toBase

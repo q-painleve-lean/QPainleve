@@ -47,7 +47,7 @@ variable {Z : Scheme} [Z.Over (Spec (.of k₀))] [SmoothOfRelativeDimension 2 (Z
   {n : ℕ} {W : Scheme} {T : TauCeti.AlgebraicGeometry.BlowupTower Z n W}
 
 local notation "model[" H "]" => Fan.internalBlowupTower k₀
-  U.basis (IsSubdivision.liftRay H ∘ U.rays) U.parameters
+  U.basis (IsSubdivision.rayEmbedding H ∘ U.rays) U.parameters
 
 omit [IsIntegral Z] in
 omit [IsAlgClosed k₀] in
@@ -108,7 +108,7 @@ theorem exists_refinement_on_nodalTower (hD : D.IsEffectiveCartier)
       (he : e.hom ≫ A'.hom = base[model[H]] ≫ π[H.trans U.subdivision])
       (hE : ((D.comap T.toBase).radical).comap e.hom = (boundary[model[H]]).ker),
       let V : OrderedToricModel A' m :=
-        ⟨Ψ, hΨ, H.trans U.subdivision, U.basis, H.liftRay ∘ U.rays, U.parameters, e, he, hE⟩
+        ⟨Ψ, hΨ, H.trans U.subdivision, U.basis, H.rayEmbedding ∘ U.rays, U.parameters, e, he, hE⟩
       T.toBase ≫ U.hom = V.hom ≫ π[H] ∧
       V.exchangeMatrix = U.exchangeMatrix ∧
       V.xEvaluation = T.toBase.toRationalMap.comp U.xEvaluation ∧
@@ -134,13 +134,13 @@ theorem exists_refinement_on_nodalTower (hD : D.IsEffectiveCartier)
       rw [hproj, IsSubdivision.toFanHom_trans H U.subdivision, FanHom.schemeMap_comp,
         Category.assoc]
   let V : OrderedToricModel A' m :=
-    ⟨Ψ, hΨ, H.trans U.subdivision, U.basis, H.liftRay ∘ U.rays, U.parameters, e, he, hE⟩
+    ⟨Ψ, hΨ, H.trans U.subdivision, U.basis, H.rayEmbedding ∘ U.rays, U.parameters, e, he, hE⟩
   have hf : T.toBase ≫ U.hom = V.hom ≫ π[H] := by
     rw [V.hom_def, Category.assoc, ← hproj, Iso.inv_hom_id_assoc]
   have hmat : V.exchangeMatrix = U.exchangeMatrix := by
     apply QPainleve.Cluster.SkewExchangeMatrix.ext
     rw [V.exchangeMatrix_matrix, U.exchangeMatrix_matrix]
-    simp only [V, IsSubdivision.rayChargeMap_liftRay]
+    simp only [V, IsSubdivision.rayChargeMap_rayEmbedding]
   have hEval : V.xEvaluation = T.toBase.toRationalMap.comp U.xEvaluation := by
     let : IsDominant V.hom := V.refinedProjection.isDominant
     let x := U.fan.xEvaluation k₀ U.basis U.rays (centerCharacter U.parameters)

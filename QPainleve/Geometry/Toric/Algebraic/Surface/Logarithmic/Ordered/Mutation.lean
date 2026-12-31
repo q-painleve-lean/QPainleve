@@ -58,14 +58,14 @@ local notation "μ[" Δ "," r "," h "]" =>
   Scheme.PartialMap.toRationalMap (Fan.mutationPartialMap K Δ b (c : K)
     (Ray.primitiveGenerator_ne_zero r) (Ray.hull_primitiveGenerator_mem r) h)
 
-local notation "liftRay(" H ")" => IsSubdivision.liftRay H ρ
+local notation "rayEmbedding(" H ")" => IsSubdivision.rayEmbedding H ρ
 local notation "oppositeRayMem(" H ")" =>
-  IsSubdivision.hull_neg_primitiveGenerator_liftRay_mem H ρ hOpp
+  IsSubdivision.hull_neg_primitiveGenerator_rayEmbedding_mem H ρ hOpp
 local notation "mutationSubdivision(" H ")" => IsSubdivision.mutation H b
-  (IsSubdivision.primitiveGenerator_liftRay H ρ)
-  (Ray.primitiveGenerator_ne_zero ρ) (Ray.primitiveGenerator_ne_zero (liftRay(H)))
+  (IsSubdivision.primitiveGenerator_rayEmbedding H ρ)
+  (Ray.primitiveGenerator_ne_zero ρ) (Ray.primitiveGenerator_ne_zero (rayEmbedding(H)))
   (Ray.hull_primitiveGenerator_mem ρ) hOpp
-  (Ray.hull_primitiveGenerator_mem (liftRay(H))) (oppositeRayMem(H))
+  (Ray.hull_primitiveGenerator_mem (rayEmbedding(H))) (oppositeRayMem(H))
 
 /-- The two specified projections of a resolved logarithmic mutation are the
 projections of two ordered internal models over compatible toric subdivisions.
@@ -79,7 +79,7 @@ theorem exists_ordered_toric_mutation_models
     (hr : A.hom.toRationalMap.comp μ[A.fan,ρ,hOpp] = r.toRationalMap) :
     ∃ (Ω : Fan i) (hΩ : Ω.IsRegular) (H : Ω.IsSubdivision A.fan),
       letI : Nonempty Ω.cones := H.nonempty_cones_of_nonempty A.isComplete.nonempty_cones
-      let σ := liftRay(H)
+      let σ := rayEmbedding(H)
       let opp := oppositeRayMem(H)
       let Ψ := M[Ω,σ,opp]
       letI : Nonempty Ψ.cones := ⟨Ω.mutationFanConeEquiv b σ.primitiveGenerator_ne_zero

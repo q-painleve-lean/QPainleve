@@ -43,7 +43,7 @@ theorem exists_projectivePlane_starSubdivision_opposite_ray (ρ : (Φ).Ray) :
     ∃ (k : Option (Fin 2)) (hσ : (σ(k)).val ≠ ⊥) (b : Basis (Fin 2) ℤ N)
       (r : Fin 4 ≃ (Ψ(k)).Ray),
       (fun j ↦ (r j).primitiveGenerator) = ![b 0, b 1, -b 0, (1 : ℤ) • b 0 - b 1] ∧
-      (subdiv(k,hσ)).liftRay ρ = r 2 ∧
+      (subdiv(k,hσ)).rayEmbedding ρ = r 2 ∧
       (Φ).starSubdivisionAlongRay reg (Subtype.property (σ(k))) hσ = r 0 := by
   obtain ⟨k, hk⟩ := (range_primitiveGenerator_projectiveSpace d hi ▸ Set.mem_range_self ρ)
   obtain ⟨hcard, b, hnew, hrays, hb₀⟩ := projectivePlane_vertex_starSubdivision_rays d hi k
@@ -54,7 +54,7 @@ theorem exists_projectivePlane_starSubdivision_opposite_ray (ρ : (Φ).Ray) :
   · have hb : b 0 = -ρ.primitiveGenerator :=
       hb₀.trans (congrArg Neg.neg hk)
     apply Ray.primitiveGenerator_injective
-    rw [IsSubdivision.primitiveGenerator_liftRay]
+    rw [IsSubdivision.primitiveGenerator_rayEmbedding]
     simpa [hb] using (congrFun hr 2).symm
   · exact Ray.primitiveGenerator_injective (hnew.trans (congrFun hr 0).symm)
 

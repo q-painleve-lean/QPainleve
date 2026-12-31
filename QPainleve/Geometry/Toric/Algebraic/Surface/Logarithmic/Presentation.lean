@@ -202,11 +202,11 @@ theorem exists_model_of_mutation_in_basis [IsIntegral Z]
         ρ.hull_primitiveGenerator_mem hOpp).toRationalMap =
       (cast (congrArg (fun Φ : Fan i ↦ Z ⟶ X[Φ]) hFan) B.hom).toRationalMap) :
     let b := U.basis
-    let σ := U.subdivision.liftRay ρ
-    let opp := U.subdivision.hull_neg_primitiveGenerator_liftRay_mem ρ hOpp
+    let σ := U.subdivision.rayEmbedding ρ
+    let opp := U.subdivision.hull_neg_primitiveGenerator_rayEmbedding_mem ρ hOpp
     let Ψ := U.fan.mutationFan b σ.primitiveGenerator_ne_zero σ.hull_primitiveGenerator_mem opp
     let K : Ψ.IsSubdivision B.fan := hFan.symm ▸ U.subdivision.mutation b
-      (U.subdivision.primitiveGenerator_liftRay ρ) ρ.primitiveGenerator_ne_zero
+      (U.subdivision.primitiveGenerator_rayEmbedding ρ) ρ.primitiveGenerator_ne_zero
       σ.primitiveGenerator_ne_zero ρ.hull_primitiveGenerator_mem hOpp
       σ.hull_primitiveGenerator_mem opp
     let hreg : Ψ.IsRegular :=

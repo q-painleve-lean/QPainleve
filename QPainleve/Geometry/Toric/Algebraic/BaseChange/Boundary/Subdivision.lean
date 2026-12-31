@@ -65,18 +65,24 @@ end Reduced
 variable [IsDomain R] [IsNoetherianRing R]
 
 /-- The generic point of a surviving ray maps to the original ray point. -/
-theorem schemeMap_rayGenericPoint_liftRay (ρ : Ψ.Ray) :
-    h.toFanHom.schemeMap R (Φ.rayGenericPoint R (h.liftRay ρ)).val =
+theorem schemeMap_rayGenericPoint_rayEmbedding (ρ : Ψ.Ray) :
+    h.toFanHom.schemeMap R (Φ.rayGenericPoint R (h.rayEmbedding ρ)).val =
       (Ψ.rayGenericPoint R ρ).val := by
-  have hchart : Φ.affineChartι R (h.liftRay ρ).toCone ≫ h.toFanHom.schemeMap R =
+  have hchart : Φ.affineChartι R ⟨ρ.toCone.val, h.ray_mem_cones ρ⟩ ≫ h.toFanHom.schemeMap R =
       Ψ.affineChartι R ρ.toCone :=
     h.affineChartι_comp_schemeMap R (h.ray_mem_cones ρ) ρ.toCone.property
-  rw [Fan.coe_rayGenericPoint_eq_affineChartι R _ _ le_rfl,
+  have hle : (h.rayEmbedding ρ).toCone ≤ ⟨ρ.toCone.val, h.ray_mem_cones ρ⟩ :=
+    (h.toCone_rayEmbedding ρ).le
+  rw [Fan.coe_rayGenericPoint_eq_affineChartι R _ _ hle,
     Fan.coe_rayGenericPoint_eq_affineChartι R _ _ le_rfl]
-  refine (congrArg (fun f : affineChart R Φ.lattice (h.liftRay ρ).toCone.val ⟶
+  refine (congrArg (fun f : affineChart R Φ.lattice ρ.toCone.val ⟶
     Ψ.finiteFanScheme R ↦ f _) hchart).trans ?_
-  simp only [h.liftRay_toToricRay]
-  rfl
+  have htor : (h.rayEmbedding ρ).toToricRay Φ ⟨ρ.toCone.val, h.ray_mem_cones ρ⟩ hle =
+      ρ.toToricRay Ψ ρ.toCone le_rfl :=
+    ToricRay.eq_of_toPointedCone_le (Ψ.isToricCone ρ.toCone.property).salient (by
+      rw [Fan.Ray.toPointedCone_toToricRay, Fan.Ray.toPointedCone_toToricRay,
+        h.toCone_rayEmbedding])
+  simp only [htor]
 
 end Fan.IsSubdivision
 

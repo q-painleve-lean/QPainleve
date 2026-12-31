@@ -229,8 +229,8 @@ private theorem exists_word_of_mutation_in_frame (U : OrderedToricModel A m)
       (Quiver.Path.inversionCount_comp _ _).trans (by simp)
     have hwSign := (congrArg (fun n : ℕ ↦ (-1 : ℤˣ) ^ n) hwInv).trans (pow_zero _)
     refine hwSign.symm ▸ ?_
-    let pivot := U.subdivision.liftRay ρ
-    let pivotOpp := U.subdivision.hull_neg_primitiveGenerator_liftRay_mem ρ opp
+    let pivot := U.subdivision.rayEmbedding ρ
+    let pivotOpp := U.subdivision.hull_neg_primitiveGenerator_rayEmbedding_mem ρ opp
     let boundaryIso := Ray.mutationBoundaryIso U.basis pivot pivotOpp c
     apply U.hasBoundarySign_of_boundaryIso W boundaryIso hBranch 1
     intro _ _ _ n hn P Q u v hP hQ hu hv
