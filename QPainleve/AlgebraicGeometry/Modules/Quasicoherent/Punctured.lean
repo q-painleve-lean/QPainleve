@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.Localization
 public import TauCeti.Algebra.Module.Torsion.Finite
-import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Exact
 
 /-! # Detecting injectivity and torsion on a basic open -/
 
@@ -50,12 +50,26 @@ theorem exists_isTorsionBy_pow_of_subsingleton_basicOpen (M : X.Modules)
   exact ⟨n, hn⟩
 
 open CategoryTheory.Limits in
-/-- Sections on an affine open vanish on the cokernel exactly when the
-map on that open is surjective. -/
-theorem Hom.subsingleton_cokernel_iff_surjective_app [N.IsQuasicoherent]
-    (f : M ⟶ N) (hU : IsAffineOpen U) :
-    Subsingleton Γ(cokernel f, U) ↔ Function.Surjective (f.app U) :=
-  (sectionsCokernelEquiv f hU).toEquiv.subsingleton_congr.trans
-    (Submodule.Quotient.subsingleton_iff.trans LinearMap.range_eq_top)
+/-- Injectivity on principal opens detects a monomorphism when their defining
+sections act regularly on the source over an affine cover. -/
+theorem Hom.mono_of_forall_injective_app_basicOpen {M N : X.Modules} (f : M ⟶ N)
+    [(kernel f).IsQuasicoherent] {ι : Type*} {V : ι → X.Opens}
+    (hV : ∀ i, IsAffineOpen (V i)) (hcov : ⨆ i, V i = ⊤)
+    (s : ∀ i, Γ(X, V i)) (hr : ∀ i, IsSMulRegular Γ(M, V i) (s i))
+    (hf : ∀ i, Function.Injective (f.app (X.basicOpen (s i)))) : Mono f := by
+  refine f.mono_of_forall_injective_app hV hcov fun i ↦ ?_
+  have hinj : Function.Injective (((kernel.ι f) ≫ f).app (V i)) := by
+    apply Hom.injective_app_of_injective_app_basicOpen _ (hV i).isCompact
+      (IsSMulRegular.of_injective ((kernel.ι f).appₗ (V i))
+        (by rw [Hom.coe_appₗ]; exact (kernel.ι f).app_injective_of_mono _) (hr i))
+    rw [Hom.comp_app]
+    exact (hf i).comp ((kernel.ι f).app_injective_of_mono _)
+  refine (injective_iff_map_eq_zero _).mpr fun x hx ↦ ?_
+  let K := ShortComplex.mk (kernel.ι f) f (kernel.condition f)
+  have he : Function.Exact ((kernel.ι f).app (V i)) (f.app (V i)) :=
+    exact_app_of_mono (ShortComplex.exact_of_f_is_kernel K (kernelIsKernel f)) _
+  obtain ⟨y, rfl⟩ := (he x).mp hx
+  have hy : y = 0 := hinj (by rw [kernel.condition, Hom.zero_app]; simp)
+  rw [hy, map_zero]
 
 end AlgebraicGeometry.Scheme.Modules

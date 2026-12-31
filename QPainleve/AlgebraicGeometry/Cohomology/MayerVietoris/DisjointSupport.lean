@@ -30,50 +30,21 @@ theorem bijective_mayerVietorisSectionsRestrictionLinear_comp_cohomologyZeroLine
     fun x ↦ (exact_mayerVietorisSectionsRestrictionLinear_comp_cohomologyZeroLinearEquiv
       M U V hUV x).mp (h.elim ..)⟩
 
-variable (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
-
-/-- The two restriction maps identify degree-zero cohomology over the
-base ring with the product of the sections on the two opens. -/
+/-- Restriction identifies degree-zero cohomology with the product of the
+two section modules, linearly over global functions. -/
 noncomputable def cohomologyZeroProdEquivOfSubsingletonInf (hUV : U ⊔ V = ⊤)
     (h : Subsingleton Γ(M, U ⊓ V)) :
-    Cohomology M 0 ≃ₗ[R] (((sectionsBasePresheafFunctor R).obj M).obj (op U)) ×
-      (((sectionsBasePresheafFunctor R).obj M).obj (op V)) := by
-  let : ∀ W, Algebra R Γ(X, W) := X.algebraOfOver R
-  let : ∀ W, Module R Γ(M, W) := sectionsBaseModule R M
-  have := isScalarTower_sections R M
-  have := isScalarTower_cohomology R X M 0
-  exact (LinearEquiv.ofBijective _
+    Cohomology M 0 ≃ₗ[Γ(X, ⊤)] Γ(M, U) × Γ(M, V) :=
+  LinearEquiv.ofBijective _
     (bijective_mayerVietorisSectionsRestrictionLinear_comp_cohomologyZeroLinearEquiv
-      M hUV h)).restrictScalars R
+      M hUV h)
 
 /-- The two coordinates are the restrictions of the corresponding global section. -/
 @[simp] theorem cohomologyZeroProdEquivOfSubsingletonInf_apply
     (hUV : U ⊔ V = ⊤) (h : Subsingleton Γ(M, U ⊓ V)) (x : Cohomology M 0) :
-    cohomologyZeroProdEquivOfSubsingletonInf M R hUV h x =
+    cohomologyZeroProdEquivOfSubsingletonInf M hUV h x =
       (M.presheaf.map U.leTop.op (M.cohomologyZeroLinearEquiv x),
         M.presheaf.map V.leTop.op (M.cohomologyZeroLinearEquiv x)) := by
   exact mayerVietorisSectionsRestrictionLinear_apply M U V _
-
-/-- Gluing recovers the first section on restriction to the first open. -/
-@[simp] theorem cohomologyZeroProdEquivOfSubsingletonInf_symm_left
-    (hUV : U ⊔ V = ⊤) (h : Subsingleton Γ(M, U ⊓ V))
-    (p : (((sectionsBasePresheafFunctor R).obj M).obj (op U)) ×
-      (((sectionsBasePresheafFunctor R).obj M).obj (op V))) :
-    M.presheaf.map U.leTop.op (cohomologyZeroEquiv M
-      ((cohomologyZeroProdEquivOfSubsingletonInf M R hUV h).symm p)) = p.1 := by
-  simpa only [cohomologyZeroProdEquivOfSubsingletonInf_apply, cohomologyZeroLinearEquiv_apply]
-    using! congrArg Prod.fst
-      ((cohomologyZeroProdEquivOfSubsingletonInf M R hUV h).apply_symm_apply p)
-
-/-- Gluing recovers the second section on restriction to the second open. -/
-@[simp] theorem cohomologyZeroProdEquivOfSubsingletonInf_symm_right
-    (hUV : U ⊔ V = ⊤) (h : Subsingleton Γ(M, U ⊓ V))
-    (p : (((sectionsBasePresheafFunctor R).obj M).obj (op U)) ×
-      (((sectionsBasePresheafFunctor R).obj M).obj (op V))) :
-    M.presheaf.map V.leTop.op (cohomologyZeroEquiv M
-      ((cohomologyZeroProdEquivOfSubsingletonInf M R hUV h).symm p)) = p.2 := by
-  simpa only [cohomologyZeroProdEquivOfSubsingletonInf_apply, cohomologyZeroLinearEquiv_apply]
-    using! congrArg Prod.snd
-      ((cohomologyZeroProdEquivOfSubsingletonInf M R hUV h).apply_symm_apply p)
 
 end TauCeti.AlgebraicGeometry

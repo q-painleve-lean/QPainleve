@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.Punctured
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Exact
+import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.Exact
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
 import QPainleve.RingTheory.Polynomial.Projective
 

@@ -47,29 +47,39 @@ section
 
 attribute [local instance] Scheme.algebraOfOver
 
-/-- Each standard chart has a polynomial coordinate over the base ring,
-with the chart origin cut out by the vanishing of the variable. -/
-theorem exists_algEquiv_X_eq_affineCoordinate (i : Fin 2) :
-    ∃ e : R[X] ≃ₐ[R] Γ(P, U[i]), e X = affineCoordinate R i := by
-  let e : Γ(P, awayι R i ''ᵁ ⊤) ≃ₐ[R] R[X] :=
-    AlgEquiv.ofCommutes (chartSectionsEquiv R i) fun x ↦ by
-      rw [Scheme.algebraMap_eq_baseRingToStructurePresheaf_app,
-        Scheme.baseRingToStructurePresheaf_app_eq_appLE, CommRingCat.hom_comp,
-        RingHom.comp_apply]
-      change chartSectionsEquiv R i ((P ↘ Spec (.of R)).appLE ⊤ _ le_top
-        ((Scheme.ΓSpecIso (.of R)).inv x)) = _
-      rw [chartSectionsEquiv_appLE]
-      simp
+/-- Polynomial functions on the standard basic open, as an algebra over the base. -/
+noncomputable def affineCoordinateAlgEquiv (i : Fin 2) : R[X] ≃ₐ[R] Γ(P, U[i]) := by
   let a := (P).presheaf.mapIso (eqToIso (image_awayι_top R i)).op
-  let b := AlgEquiv.ofCommutes (R := R) a.commRingCatIsoToRingEquiv
-    (fun r ↦ Scheme.presheaf_map_algebraMap (eqToHom (image_awayι_top R i)) r)
-  refine ⟨e.symm.trans b.symm, b.symm_apply_eq.mpr ?_⟩
-  exact chartSectionsEquiv_symm_X_eq_affineCoordinate R i
+  refine (AlgEquiv.ofCommutes (R := R)
+    (a.commRingCatIsoToRingEquiv.trans (chartSectionsEquiv R i)) ?_).symm
+  intro x
+  change chartSectionsEquiv R i
+    ((P).presheaf.map (eqToHom (image_awayι_top R i)).op (algebraMap R Γ(P, U[i]) x)) = _
+  rw [Scheme.presheaf_map_algebraMap, Scheme.algebraMap_eq_baseRingToStructurePresheaf_app,
+    Scheme.baseRingToStructurePresheaf_app_eq_appLE, CommRingCat.hom_comp, RingHom.comp_apply]
+  change chartSectionsEquiv R i ((P ↘ Spec (.of R)).appLE ⊤ _ le_top
+    ((Scheme.ΓSpecIso (.of R)).inv x)) = _
+  rw [chartSectionsEquiv_appLE]
+  simp
+
+/-- Transport to the chart image recovers the inverse chart sections map. -/
+theorem map_affineCoordinateAlgEquiv (i : Fin 2) (p : R[X]) :
+    (P).presheaf.map (eqToHom (image_awayι_top R i)).op (affineCoordinateAlgEquiv R i p) =
+      (chartSectionsEquiv R i).symm p := by
+  apply (chartSectionsEquiv R i).injective
+  rw [RingEquiv.apply_symm_apply]
+  exact (affineCoordinateAlgEquiv R i).symm_apply_apply p
+
+/-- The polynomial variable gives the affine coordinate. -/
+@[simp] theorem affineCoordinateAlgEquiv_X (i : Fin 2) :
+    affineCoordinateAlgEquiv R i X = affineCoordinate R i := by
+  apply ((P).presheaf.mapIso (eqToIso (image_awayι_top R i)).op).commRingCatIsoToRingEquiv.injective
+  exact (map_affineCoordinateAlgEquiv R i X).trans
+    (chartSectionsEquiv_symm_X_eq_affineCoordinate R i)
 
 /-- The affine coordinate is regular over any base ring. -/
 @[simp] theorem isRegular_affineCoordinate (i : Fin 2) : IsRegular (affineCoordinate R i) := by
-  obtain ⟨e, he⟩ := exists_algEquiv_X_eq_affineCoordinate R i
-  rw [← he, TauCeti.isRegular_map_iff]
+  rw [← affineCoordinateAlgEquiv_X, TauCeti.isRegular_map_iff]
   exact isRegular_X
 
 end
