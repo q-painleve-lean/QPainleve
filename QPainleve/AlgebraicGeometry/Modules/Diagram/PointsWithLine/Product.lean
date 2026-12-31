@@ -32,9 +32,8 @@ local notation "H" => Pseudofunctor.core
 local instance (i : LocallyDiscrete (Over S)ᵒᵖ) : IsGroupoid ((pointsWithLine f).obj i) :=
   inferInstanceAs (IsGroupoid (sigmaOver.Obj (H) i.as.unop))
 
--- The map and naturality formulas below use definitionally equal endpoints.
 /-- The second projection, retaining invertibility and forgetting just the point. -/
-@[expose] def pointsWithLineToLines :
+def pointsWithLineToLines :
     pointsWithLine f ⟶ (linesOn (Over.forget S)).fullsubcategory.core :=
   ((linesOn (Over.forget S)).lift
     (pointsWithLineForgetPoint f ≫ (overDiagram (Over.forget S)).coreInclusion)
@@ -47,12 +46,15 @@ variable (i : LocallyDiscrete (Over S)ᵒᵖ)
 
 @[simp] theorem pointsWithLineToLines_map_ι (a : i.as.unop ⟶ Over.mk f)
     {L N : Core (InvertibleSheaf i.as.unop.left)} (e : L ⟶ N) :
-    ((pointsWithLineToLines f).app i).toFunctor.map ((sigmaOver.ι (H) a).map e) = e := by
+    ((pointsWithLineToLines f).app i).toFunctor.map ((sigmaOver.ι (H) a).map e) =
+      eqToHom (pointsWithLineToLines_obj f i ((sigmaOver.ι (H) a).obj L)) ≫ e ≫
+        eqToHom (pointsWithLineToLines_obj f i ((sigmaOver.ι (H) a).obj N)).symm := by
+  erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   apply Core.hom_ext
   apply CategoryTheory.ObjectProperty.hom_ext
   exact pointsWithLineForgetPoint_map_ι f i a e
 
-@[simp] theorem pointsWithLineToLines_naturality_hom_app_iso_hom
+private theorem pointsWithLineToLines_naturality_hom_app_iso_hom
     {i j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j) (p : sigmaOver.Obj (H) i.as.unop) :
     (((pointsWithLineToLines f).naturality a).hom.toNatTrans.app p).iso.hom =
       𝟙 ((InvertibleSheaf.pullback a.as.unop.left).obj p.fiber.of) := by
@@ -62,15 +64,23 @@ variable (i : LocallyDiscrete (Over S)ᵒᵖ)
   erw [StrongTrans.comp_naturality_hom_app, coreInclusion_naturality_hom_app, Category.comp_id]
   exact pointsWithLineForgetPoint_naturality_hom_app_iso_hom f a p
 
-@[simp] theorem pointsWithLineToLines_naturality_inv_app_iso_hom
-    {i j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j) (p : sigmaOver.Obj (H) i.as.unop) :
-    (((pointsWithLineToLines f).naturality a).inv.toNatTrans.app p).iso.hom =
-      𝟙 ((InvertibleSheaf.pullback a.as.unop.left).obj p.fiber.of) := by
-  apply CategoryTheory.ObjectProperty.hom_ext
-  change ((pointsWithLineForgetPoint f ≫ (overDiagram (Over.forget S)).coreInclusion).naturality
-    a).inv.toNatTrans.app p = _
-  erw [StrongTrans.comp_naturality_inv_app, coreInclusion_naturality_inv_app, Category.id_comp]
-  exact pointsWithLineForgetPoint_naturality_inv_app_iso_hom f a p
+/-- The line projection commutes with pullback on the nose. -/
+theorem pointsWithLineToLines_map_app {i j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j) :
+    (pointsWithLine f).map a ≫ (pointsWithLineToLines f).app j =
+      (pointsWithLineToLines f).app i ≫ (linesOn (Over.forget S)).fullsubcategory.core.map a := by
+  apply Cat.Hom.ext
+  refine CategoryTheory.Functor.ext_of_iso
+    (Cat.Hom.toNatIso ((pointsWithLineToLines f).naturality a)) (fun _ ↦ rfl) fun p ↦ ?_
+  apply Core.hom_ext
+  exact pointsWithLineToLines_naturality_hom_app_iso_hom f a p
+
+@[simp] theorem pointsWithLineToLines_naturality
+    {i j : LocallyDiscrete (Over S)ᵒᵖ} (a : i ⟶ j) :
+    (pointsWithLineToLines f).naturality a = eqToIso (pointsWithLineToLines_map_app f a) := by
+  refine Iso.ext (Cat.Hom₂.ext (NatTrans.ext (funext fun p ↦ ?_)))
+  rw [eqToIso.hom, Cat.eqToHom_app]
+  apply Core.hom_ext
+  exact pointsWithLineToLines_naturality_hom_app_iso_hom f a p
 
 /-- Restricting the line projection to a fixed point recovers the identity. -/
 @[simp] theorem ι_comp_pointsWithLineToLines (a : i.as.unop ⟶ Over.mk f) :
@@ -78,7 +88,8 @@ variable (i : LocallyDiscrete (Over S)ᵒᵖ)
   refine CategoryTheory.Functor.ext (fun _ ↦ rfl) ?_
   intro L N e
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
-  exact pointsWithLineToLines_map_ι f i a e
+  erw [pointsWithLineToLines_map_ι, eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  rfl
 
 /-- The two projections give the product of the discrete category of relative
 points and the groupoid of lines on each test scheme. -/

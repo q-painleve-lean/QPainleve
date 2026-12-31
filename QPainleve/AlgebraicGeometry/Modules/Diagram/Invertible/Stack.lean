@@ -45,12 +45,19 @@ instance linesOn_forget_fullsubcategory_isStack (S : Scheme.{u}) :
   (linesOn_fullsubcategory_isStack_iff (Over.forget S) _).mpr
     (invertiblePseudofunctor.isStack_over S Scheme.fpqcTopology)
 
+/-- Descent for lines passes to any diagram isomorphic to a slice restriction. -/
+theorem linesOn_fullsubcategory_isStack_of_iso_forget_comp {B : I}
+    {Y : Over B ⥤ Scheme.{u}} (e : Y ≅ Over.forget B ⋙ X) (J : GrothendieckTopology I)
+    [(linesOn X).fullsubcategory.IsStack J] :
+    (linesOn Y).fullsubcategory.IsStack (J.over B) := by
+  have := (linesOn_fullsubcategory_isStack_iff X J).mp inferInstance
+  exact (linesOn_fullsubcategory_isStack_iff _ _).mpr
+    (invertiblePseudofunctor.isStack_comp_of_iso_forget_comp e J)
+
 /-- Descent for lines with arbitrary module maps passes to every slice of the site. -/
 instance linesOn_forget_comp_fullsubcategory_isStack (B : I) (J : GrothendieckTopology I)
     [(linesOn X).fullsubcategory.IsStack J] :
-    (linesOn (Over.forget B ⋙ X)).fullsubcategory.IsStack (J.over B) := by
-  have := (linesOn_fullsubcategory_isStack_iff X J).mp inferInstance
-  exact (linesOn_fullsubcategory_isStack_iff _ _).mpr
-    (invertiblePseudofunctor.isStack_comp_of_iso_forget_comp (Iso.refl _) J)
+    (linesOn (Over.forget B ⋙ X)).fullsubcategory.IsStack (J.over B) :=
+  linesOn_fullsubcategory_isStack_of_iso_forget_comp X (Iso.refl _) J
 
 end AlgebraicGeometry.Scheme.Modules

@@ -27,10 +27,9 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {I : Type*} [Category* I] (X : I ⥤ Scheme.{u})
 
--- The components occur in the types of the naturality formulas below.
 /-- The comparison from invertible quasi-coherent modules to lines in the
 ambient module categories of the diagram. -/
-@[expose] def linesOnComparison :
+def linesOnComparison :
     X.op.toPseudofunctor.comp invertiblePseudofunctor ⟶ (linesOn X).fullsubcategory :=
   (linesOn X).lift (X.op.toPseudofunctor.whiskerLeft
     (Pseudofunctor.ObjectProperty.ι isInvertible ≫ Pseudofunctor.ObjectProperty.ι isQuasicoherent))
@@ -40,18 +39,22 @@ ambient module categories of the diagram. -/
     ((linesOnComparison X).app i).toFunctor =
       (invertiblePseudofunctorEquiv (X.obj i.as.unop)).functor := by rfl
 
-@[simp] theorem linesOnComparison_naturality_hom_app_hom {i j : LocallyDiscrete Iᵒᵖ} (a : i ⟶ j)
-    (M : (X.op.toPseudofunctor.comp invertiblePseudofunctor).obj i) :
-    (((linesOnComparison X).naturality a).hom.toNatTrans.app M).hom =
-      𝟙 ((pullback (X.map a.as.unop)).obj M.obj.obj) := by
-  change 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _ = _
-  simp only [Category.id_comp]
+/-- Forgetting quasi-coherence commutes with the pullback of a line. -/
+theorem linesOnComparison_map_app {i j : LocallyDiscrete Iᵒᵖ} (a : i ⟶ j) :
+    (X.op.toPseudofunctor.comp invertiblePseudofunctor).map a ≫ (linesOnComparison X).app j =
+      (linesOnComparison X).app i ≫ (linesOn X).fullsubcategory.map a := by
+  apply Cat.Hom.ext
+  rw [Cat.Hom.comp_toFunctor, Cat.Hom.comp_toFunctor,
+    linesOnComparison_app_toFunctor, linesOnComparison_app_toFunctor]
   rfl
 
-@[simp] theorem linesOnComparison_naturality_inv_app_hom {i j : LocallyDiscrete Iᵒᵖ} (a : i ⟶ j)
-    (M : (X.op.toPseudofunctor.comp invertiblePseudofunctor).obj i) :
-    (((linesOnComparison X).naturality a).inv.toNatTrans.app M).hom =
-      𝟙 ((pullback (X.map a.as.unop)).obj M.obj.obj) := by
+@[simp] theorem linesOnComparison_naturality {i j : LocallyDiscrete Iᵒᵖ} (a : i ⟶ j) :
+    (linesOnComparison X).naturality a = eqToIso (linesOnComparison_map_app X a) := by
+  apply Iso.ext
+  apply Cat.Hom₂.ext
+  apply NatTrans.ext
+  funext M
+  apply CategoryTheory.ObjectProperty.hom_ext
   change 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _ ≫ 𝟙 _ = _
   simp only [Category.id_comp]
   rfl
