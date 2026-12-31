@@ -7,6 +7,7 @@ module
 
 import QPainleve.Algebra.Module.Submodule.Range
 import TauCeti.LinearAlgebra.Prod.Pi
+import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.RingTheory.Finiteness.Bilinear
 public import TauCeti.Algebra.Module.FinitePresentation
 
@@ -75,6 +76,29 @@ theorem inclusionRelations_le_iff (U : Submodule R (Dual R M)) :
       ∀ x ∈ P, ∀ φ : Dual R (W ⧸ Q), φ.comp (Q.mkQ.comp (b.flip x)) ∈ U := by
   simp only [inclusionRelations, map₂_le, mem_top, forall_true_left]
   rfl
+
+/-- When the dual of the target quotient separates points, the relations
+lie in the kernel of evaluation at exactly the parameters carrying `P` into `Q`. -/
+theorem inclusionRelations_le_ker_eval_iff (x : M)
+    (hQ : Function.Injective (Dual.eval R (W ⧸ Q))) :
+    b.inclusionRelations P Q ≤ ker (Dual.eval R M x) ↔ P.map (b x) ≤ Q := by
+  rw [inclusionRelations_le_iff, Submodule.map_le_iff_le_comap]
+  constructor
+  · intro h y hy
+    rw [mem_comap, ← Quotient.mk_eq_zero Q]
+    apply hQ
+    rw [map_zero]
+    exact LinearMap.ext (fun φ ↦ h y hy φ)
+  · intro h y hy φ
+    change φ (Submodule.Quotient.mk (b x y)) = 0
+    rw [(Quotient.mk_eq_zero Q).mpr (h hy), map_zero]
+
+/-- For a projective target quotient the common zeros of the relations
+are exactly the parameters satisfying the inclusion. -/
+theorem forall_mem_inclusionRelations_apply_eq_zero_iff [Projective R (W ⧸ Q)] (x : M) :
+    (∀ ψ ∈ b.inclusionRelations P Q, ψ x = 0) ↔ P.map (b x) ≤ Q := by
+  simpa only [IsMemLE.le_iff_mem_imp_mem, mem_ker, Dual.eval_apply] using
+    b.inclusionRelations_le_ker_eval_iff P Q x (Module.eval_apply_injective R)
 
 section
 

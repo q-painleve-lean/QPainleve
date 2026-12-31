@@ -80,4 +80,14 @@ theorem forall_mem_iSup_range_dualMap_baseChange_iff (e : ∀ i, M →ₗ[R] P i
     ← Module.Dual.baseChangeEvaluation_one_tmul,
     Module.Dual.baseChangeEvaluation_one_tmul_baseChange]
 
+/-- A submodule of parameters satisfies every extended dual equation
+exactly when each extended map vanishes on the submodule. -/
+theorem forall_mem_iSup_range_dualMap_baseChange_eq_zero_iff
+    (e : ∀ i, M →ₗ[R] P i) (L : Submodule S (S ⊗[R] M)) :
+    (∀ x ∈ L, ∀ φ ∈ ⨆ i, range (e i).dualMap, Module.Dual.baseChange S φ x = 0) ↔
+      ∀ i, L ≤ ker ((e i).baseChange S) := by
+  simp_rw [← Ideal.mem_bot, forall_mem_iSup_range_dualMap_baseChange_iff, bot_smul,
+    mem_bot, IsMemLE.le_iff_mem_imp_mem, mem_ker]
+  exact ⟨fun h i x hx ↦ h x hx i, fun h _ hx i ↦ h i hx⟩
+
 end LinearMap

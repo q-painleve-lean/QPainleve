@@ -70,8 +70,6 @@ theorem fittingIdeal_sup_iSup_range_dualMap_le_ker_iff :
   rw [fittingIdeal_range_dualMap_sup_le_ker_iff d _ S hd]
   apply and_congr_right
   intro _
-  simp_rw [← Ideal.mem_bot, forall_mem_iSup_range_dualMap_baseChange_iff, bot_smul,
-    mem_bot, IsMemLE.le_iff_mem_imp_mem, mem_ker]
-  exact ⟨fun h i x hx ↦ h x hx i, fun h _ hx i ↦ h i hx⟩
+  exact forall_mem_iSup_range_dualMap_baseChange_eq_zero_iff _ _
 
 end LinearMap

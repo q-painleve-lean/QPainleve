@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Dual.Inclusion
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Family
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Inclusion
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
@@ -68,10 +67,14 @@ theorem fittingIdeal_sup_inclusionRelations_le_ker_iff :
     fittingIdeal R D 0 ≤ RingHom.ker (algebraMap R S) ↔
       fittingIdeal R C 0 ≤ RingHom.ker (algebraMap R S) ∧
         ∀ i, map₂ ((b i).baseChange₂ S) L ((P i).baseChange S) ≤ (Q i).baseChange S := by
-  rw [iSup_inclusionRelations_eq_iSup_range_dualMap b Q (fun i ↦ (P i).subtype) (by simp),
-    fittingIdeal_sup_iSup_range_dualMap_le_ker_iff d _ S hd, Sigma.forall]
-  refine and_congr_right fun _ ↦ forall_congr' fun i ↦ ?_
-  simpa using (map₂_baseChange₂_span_range_le_baseChange_iff
-    (b i) (P i).subtype (Q i) L).symm
+  rw [fittingIdeal_range_dualMap_sup_le_ker_iff d _ S hd]
+  refine and_congr_right fun _ ↦ ?_
+  simp_rw [← forall_mem_inclusionRelations_baseChange_eq_zero_iff]
+  have he (x : S ⊗[R] M) :
+      (∀ φ ∈ ⨆ i, (b i).inclusionRelations (P i) (Q i), Module.Dual.baseChange S φ x = 0) ↔
+        ∀ i, ∀ φ ∈ (b i).inclusionRelations (P i) (Q i), Module.Dual.baseChange S φ x = 0 :=
+    iSup_le_iff (a := ker ((Module.Dual.baseChange S).flip x))
+  simp_rw [he]
+  exact ⟨fun h i x hx ↦ h x hx i, fun h x hx i ↦ h i x hx⟩
 
 end LinearMap

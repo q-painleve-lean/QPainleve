@@ -6,6 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+public import QPainleve.LinearAlgebra.Dual.Inclusion
+import QPainleve.LinearAlgebra.Dual.BaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
 /-!
@@ -59,3 +61,23 @@ theorem map₂_baseChange₂_span_range_le_baseChange_iff (b : M →ₗ[R] V →
     Q.mkQ Q.mkQ_surjective, ker_mkQ, map_le_iff_le_comap]
 
 end Submodule
+
+open Submodule
+
+/-- After any scalar extension the common zeros of the inclusion relations
+are precisely the parameters that carry the extended source into the
+extended target. The test submodule need not descend to the original ring. -/
+theorem LinearMap.forall_mem_inclusionRelations_baseChange_eq_zero_iff
+    {R S M V W : Type*} [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid V] [Module R V]
+    [AddCommGroup W] [Module R W] (b : M →ₗ[R] V →ₗ[R] W)
+    (P : Submodule R V) (Q : Submodule R W) [Module.Projective R (W ⧸ Q)]
+    (L : Submodule S (S ⊗[R] M)) :
+    (∀ x ∈ L, ∀ ψ ∈ b.inclusionRelations P Q, Module.Dual.baseChange S ψ x = 0) ↔
+      map₂ (b.baseChange₂ S) L (P.baseChange S) ≤ Q.baseChange S := by
+  have h := b.inclusionRelations_span_range Q P.subtype
+  rw [← LinearMap.coe_range, Submodule.range_subtype, span_eq] at h
+  have he := map₂_baseChange₂_span_range_le_baseChange_iff b P.subtype Q L
+  rw [← LinearMap.coe_range, Submodule.range_subtype, span_eq] at he
+  rw [h, he]
+  exact forall_mem_iSup_range_dualMap_baseChange_eq_zero_iff _ _
