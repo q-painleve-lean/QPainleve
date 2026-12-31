@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.Cech.Derived
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwoTerm.Basic
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.TensorProduct
 import QPainleve.AlgebraicGeometry.Modules.Flat.LocallyFree
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Model.Cover
 import QPainleve.AlgebraicGeometry.Scheme.AffineLift
@@ -32,10 +33,6 @@ namespace TauCeti.AlgebraicGeometry.projectiveLine
 variable (R : Type u) [CommRing R]
 
 local notation "PB(" B "," A ")" => pullback (baseChangeProjection B A)
-
-private noncomputable def tensorZeroIso (M : (projectiveLine R).Modules) :
-    M ⊗ Proj.twistingSheaf (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) 0 ≅ M :=
-  (tensorLeft M).mapIso (Proj.unitIsoTwistingSheafZero _).symm ≪≫ ρ_ M
 
 /-- At every point of the base a bundle admits a finite free two-term
 model of its ordered Čech complex on a neighborhood. This same complex
@@ -72,13 +69,14 @@ theorem exists_isAffineOpen_twoTerm_computesDerivedDirectImage
   let : Algebra R A := (Spec.preimage hW.fromSpec).hom.toAlgebra
   obtain ⟨i⟩ := he
   obtain ⟨P, ψ, h₀, h₁, hP, hψ⟩ := h A hr'
-    ((PB(B,A)).mapIso (tensorZeroIso B V.obj).symm ≪≫ i ≪≫
-      (PB(R,A)).mapIso (tensorZeroIso R E.obj))
+    ((PB(B,A)).mapIso (Proj.twistingSheaf.tensorZeroIso _ V.obj).symm ≪≫ i ≪≫
+      (PB(R,A)).mapIso (Proj.twistingSheaf.tensorZeroIso _ E.obj))
   have hM := isFiniteLocallyFree_pullback (baseChangeProjection R A) E.property
   refine ⟨P, ψ, h₀, h₁, hP, hψ,
     CochainComplex.ComputesDerivedDirectImage.of_quasiIso_orderedCechComplex
       (coordinateOpens A) _ (fun j ↦ isAffineOpen_basicOpen_coord A j.down)
-      (iSup_coordinateOpens_eq_top A) (isFlatOver_of_isFiniteLocallyFree _ hM)
+      (by simpa only [coordinateOpens, iSup_ulift] using iSup_basicOpen_coord_eq_top A)
+      (isFlatOver_of_isFiniteLocallyFree _ hM)
       1 (fun j ↦ ?_) ψ⟩
   have := (hP j).2
   exact Module.Flat.of_free

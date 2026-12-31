@@ -56,12 +56,15 @@ theorem exists_finite_projective_complex_free_near_orderedCechComplex
   obtain ⟨P, ψ, h₀, h₁, hP, _, hψ, _⟩ :=
     exists_finite_projective_complex_cohomology_pullback U M hU hc hM hfin
   refine ⟨P, h₀, h₁, hP, fun p ↦ ?_⟩
-  obtain ⟨r, hr, h⟩ := P.exists_forall_free_extendScalars 0 (Nat.card ι - 1) hP p
+  obtain ⟨r, hr, h⟩ := P.exists_forall_free_extendScalars 0 (Nat.card ι - 1) p fun i ↦ by
+    have := (hP i).1
+    have := (hP i).2
+    exact ⟨Module.finitePresentation_of_projective _ _, by simp [Module.freeLocus_eq_univ]⟩
   refine ⟨r, hr, fun S _ _ hu ↦ ⟨fun i ↦ ?_, ?_⟩⟩
   · have := (hP i).1
     exact ⟨ModuleCat.finite_extendScalars_obj _ _, h S hu i⟩
   · intro Y _ g H V hV N e
     have := hψ S (algebraMap R S)
-    exact exists_quasiIso_extendScalars_orderedCechComplex H U M hU ψ hV e
+    exact H.exists_quasiIso_extendScalars_orderedCechComplex U M hU ψ hV e
 
 end TauCeti.AlgebraicGeometry

@@ -20,10 +20,11 @@ public section
 
 open CategoryTheory Limits AlgebraicGeometry ComplexShape
 open TauCeti.CategoryTheory AlgebraicGeometry.Scheme.Modules
+open TauCeti.AlgebraicGeometry (orderedCechComplex cechComplexBaseChangeIso)
 
 universe u
 
-namespace TauCeti.AlgebraicGeometry
+namespace CategoryTheory.IsPullback
 
 variable {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
   {X Y : Scheme.{u}} [X.Over (Spec (.of R))] [Y.Over (Spec (.of S))] {g : Y ⟶ X}
@@ -63,11 +64,11 @@ theorem exists_quasiIso_extendScalars_orderedCechComplex
     {N : Y.Modules} (e : (Scheme.Modules.pullback g).obj M ≅ N) :
     ∃ φ : ((ModuleCat.extendScalars (algebraMap R S)).mapHomologicalComplex _).obj P ⟶
       orderedCechComplex S V N, QuasiIso φ := by
-  obtain ⟨a⟩ := nonempty_homotopyEquiv_extendScalars_orderedCechComplex H U M hU
+  obtain ⟨a⟩ := H.nonempty_homotopyEquiv_extendScalars_orderedCechComplex U M hU
   rw [funext hV] at a
   let b := HomotopyEquiv.ofIso
     ((strictMonoCechComplexFunctor V).mapIso ((sectionsBasePresheafFunctor S).mapIso e))
   exact ⟨((ModuleCat.extendScalars (algebraMap R S)).mapHomologicalComplex _).map ψ ≫
     (a.trans (b.extend embeddingUpNat)).hom, inferInstance⟩
 
-end TauCeti.AlgebraicGeometry
+end CategoryTheory.IsPullback

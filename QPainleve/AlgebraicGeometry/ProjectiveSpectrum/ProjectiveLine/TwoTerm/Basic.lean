@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 public import TauCeti.AlgebraicGeometry.Cohomology.Cech.FiniteProjective
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 import QPainleve.AlgebraicGeometry.Cohomology.Cech.FiniteFree
@@ -25,27 +26,10 @@ variable (R : Type u) [CommRing R]
 
 local notation "π" => (projectiveLine R ↘ Spec (CommRingCat.of R))
 
-/-- The two coordinate opens, indexed in the universe of the scheme. -/
-noncomputable abbrev coordinateOpens (i : ULift.{u} (Fin 2)) : (projectiveLine R).Opens :=
-  Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R i.down)
-
 /-- The ordered Čech complex of the two standard affine charts, numbered
 in coordinate order. The index is lifted to the universe of the scheme. -/
 noncomputable abbrev standardOrderedCechComplex (M : (projectiveLine R).Modules) :=
   orderedCechComplex R (coordinateOpens R) M
-
-/-- Every nonempty finite intersection of coordinate opens is affine. -/
-theorem isAffineOpen_finset_inf_coordinateOpens
-    (s : Finset (ULift.{u} (Fin 2))) (hs : s.Nonempty) :
-    IsAffineOpen (s.inf (coordinateOpens R)) := by
-  have := (π).isAffineHom_diagonal_terminal_from
-  exact IsAffineOpen.finset_inf s hs fun i _ ↦ isAffineOpen_basicOpen_coord R i.down
-
-/-- The two coordinate opens cover the projective line. -/
-@[simp↓] theorem iSup_coordinateOpens_eq_top : ⨆ i, coordinateOpens R i = ⊤ :=
-  (ULift.down_surjective.iSup_comp fun j ↦
-    Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R))
-      (coord R j)).trans (iSup_basicOpen_coord_eq_top R)
 
 /-- A finite type, base-flat quasi-coherent module over a Noetherian
 coefficient ring has a free two-term model on every affine test scheme
@@ -61,7 +45,11 @@ theorem exists_forall_quasiIso_standardOrderedCechComplex [IsNoetherianRing R]
         (∀ i, Module.Finite S (Q.X i) ∧ Module.Free S (Q.X i)) ∧ QuasiIso ψ := by
   obtain ⟨P, h₀, h₁, _, h⟩ :=
     exists_finite_projective_complex_free_near_orderedCechComplex (coordinateOpens R) M
-      (isAffineOpen_finset_inf_coordinateOpens R) (iSup_coordinateOpens_eq_top R)
+      (by
+        simpa only [← coord_eq_ι_basisFun] using
+          TauCeti.SymmetricAlgebra.isAffineOpen_finset_inf_basicOpen_ι R (Fin 2 → R)
+            (fun i : ULift.{u} (Fin 2) ↦ Pi.basisFun R (Fin 2) i.down))
+      (by simpa only [coordinateOpens, iSup_ulift] using iSup_basicOpen_coord_eq_top R)
       ((isFlatOver_over_iff R M).mp hM) (fun _ ↦ inferInstance)
   obtain ⟨r, hr, h⟩ := h x
   refine ⟨r, hr, fun S _ _ hu N e ↦ ?_⟩
