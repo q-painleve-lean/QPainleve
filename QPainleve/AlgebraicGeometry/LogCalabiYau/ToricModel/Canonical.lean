@@ -5,10 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
+public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
@@ -65,3 +67,39 @@ theorem HasToricPresentation.canonicalClass (h : D.HasToricPresentation (X ↘ S
       (Φ.canonicalClass_boundaryIdeal K hΦ hc b hBase))
 
 end AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace QPainleve
+
+universe u
+
+variable {K : Type u} [Field K] [PerfectField K]
+  {N V : Type u} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {b : Basis (Fin 2) ℤ N}
+
+/-- The prestable boundary of a surface pair admitting a toric presentation is anticanonical. -/
+theorem SurfacePair.canonicalClass_of_hasToricPresentation
+    (P : SurfacePair K) [PrestableFamily (P.boundary ↘ Spec (.of K))]
+    (h : P.HasToricPresentation b i) :
+    LineBundleClass.mk P.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle K P.surface 2) :=
+  h.canonicalClass P.isEffectiveCartier_boundaryIdeal P.boundaryIdeal_nodal
+
+/-- The boundary line bundle class of a prestable surface pair admitting a toric presentation is
+`-K_X`. -/
+theorem SurfacePair.boundaryLineBundleClass_eq_canonical_inv_of_hasToricPresentation
+    (P : SurfacePair K) [PrestableFamily (P.boundary ↘ Spec (.of K))]
+    (h : P.HasToricPresentation b i) :
+    P.boundaryLineBundleClass = (LineBundleClass.mk (Scheme.canonicalBundle K P.surface 2))⁻¹ :=
+  congrArg Inv.inv (P.canonicalClass_of_hasToricPresentation h)
+
+/-- Any numbered surface pair over a separably closed perfect field that admits a toric
+presentation is automatically a log Calabi–Yau `CyclePair` (rational with anticanonical
+boundary). -/
+noncomputable def NumberedSurfacePair.toCyclePairOfHasToricPresentation [IsSepClosed K]
+    {n : ℕ} [NeZero n] (P : NumberedSurfacePair K n) (h : P.HasToricPresentation b i) :
+    CyclePair K n where
+  toNumberedSurfacePair := P
+  rational := P.isRationalOver_of_hasToricPresentation h
+  anticanonical := P.canonicalClass_of_hasToricPresentation h
+
+end QPainleve

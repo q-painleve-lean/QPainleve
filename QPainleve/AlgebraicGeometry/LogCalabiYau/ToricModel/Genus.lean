@@ -93,3 +93,22 @@ theorem HasToricPresentation.genus_blowupComponent_eq_zero
     P.isNodal P.iso P.iso_over P.iso_boundary v
 
 end AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace QPainleve.SurfacePair
+
+universe u
+
+variable {K : Type u} [Field K] [IsAlgClosed K]
+  {N : Type u} {V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {b : Basis (Fin 2) ℤ N}
+
+/-- Every normalized component of the prestable boundary of a surface pair admitting a toric
+presentation has genus zero. -/
+theorem genus_blowupComponent_eq_zero_of_hasToricPresentation
+    (P : SurfacePair K) [PrestableFamily (P.boundary ↘ Spec (.of K))]
+    (h : P.HasToricPresentation b i)
+    (v : irreducibleComponents (P.boundary.singularLocus K).blowup) :
+    (P.boundary.blowupComponent v).toScheme.genus K = 0 :=
+  h.genus_blowupComponent_eq_zero P.isEffectiveCartier_boundaryIdeal v
+
+end QPainleve.SurfacePair

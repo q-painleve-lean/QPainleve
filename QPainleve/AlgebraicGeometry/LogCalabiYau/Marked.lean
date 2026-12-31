@@ -65,12 +65,30 @@ def reindex (g : DihedralGroup n) : MarkedPair k n B :=
   ⟨M.toNumberedSurfacePair.reindex g, M.marking⟩
 
 @[simp]
+theorem reindex_r (a : ZMod n) : M.reindex (.r a) = M.rotate a :=
+  congrArg (fun c ↦ { M with cycle := c }) (M.cycle.reindex_r a)
+
+@[simp]
+theorem reindex_sr (a : ZMod n) : M.reindex (.sr a) = (M.rotate (-a)).reverse :=
+  congrArg (fun c ↦ { M with cycle := c }) (M.cycle.reindex_sr a)
+
+@[simp]
 theorem reindex_one : M.reindex 1 = M :=
   congrArg (fun c ↦ { M with cycle := c }) M.cycle.reindex_one
 
 theorem reindex_reindex (g h : DihedralGroup n) :
     (M.reindex g).reindex h = M.reindex (g * h) :=
   congrArg (fun c ↦ { M with cycle := c }) (M.cycle.reindex_reindex g h)
+
+@[simp]
+theorem rotate_zero : M.rotate 0 = M := by
+  simpa only [← reindex_r, ← DihedralGroup.one_def] using M.reindex_one
+
+theorem rotate_rotate (a b : ZMod n) : (M.rotate a).rotate b = M.rotate (a + b) := by
+  simpa only [← reindex_r, DihedralGroup.r_mul_r] using M.reindex_reindex (.r a) (.r b)
+
+theorem reverse_eq_reindex : M.reverse = M.reindex (.sr 0) := by
+  rw [reindex_sr, neg_zero, rotate_zero]
 
 instance [h : Scheme.IsRationalOver (M.surface ↘ S)] :
     Scheme.IsRationalOver (M.reverse.surface ↘ S) := h
@@ -246,7 +264,7 @@ theorem picardMarking_sum_boundaryClass :
 /-- The Picard marking identifies the orthogonal to the numbered boundary classes with
 the geometric boundary orthogonal. -/
 theorem picardMarking_mem_boundaryOrthogonal_iff (x : L) :
-    M.picardMarking x ∈ M.boundaryIdeal.boundaryOrthogonal k ↔
+    M.picardMarking x ∈ M.boundaryOrthogonal ↔
       x ∈ B.orthogonal (Submodule.span ℤ (Set.range M.boundaryClass)) := by
   refine Iff.trans (M.cycle.mem_boundaryOrthogonal_iff M.isEffectiveCartier_boundaryIdeal
     (M.picardMarking x)) ?_
@@ -256,8 +274,7 @@ theorem picardMarking_mem_boundaryOrthogonal_iff (x : L) :
 
 /-- The Picard marking restricts to the orthogonal of the numbered boundary classes. -/
 def boundaryOrthogonalMarking {d : ZMod n → L} (hd : M.boundaryClass = d) :
-    B.orthogonal (Submodule.span ℤ (Set.range d)) ≃ₗ[ℤ]
-      M.boundaryIdeal.boundaryOrthogonal k :=
+    B.orthogonal (Submodule.span ℤ (Set.range d)) ≃ₗ[ℤ] M.boundaryOrthogonal :=
   M.picardMarking.ofSubmodules _ _
     (Submodule.ext fun x ↦ by
       obtain ⟨y, rfl⟩ := M.picardMarking.surjective x

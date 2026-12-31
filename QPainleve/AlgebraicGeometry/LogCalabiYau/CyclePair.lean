@@ -28,6 +28,14 @@ Layer 6 of Tau Ceti's `LogCalabiYauPairs` roadmap.
 Because `SurfacePair.boundary` is definitionally `boundaryIdeal.subscheme`, the cycle numbering
 acts directly on the boundary subscheme and prime divisors without any auxiliary image-boundary
 isomorphism.
+
+## Main declarations
+
+* `QPainleve.SurfacePair.boundaryOrthogonal`: the orthogonal complement `D^⊥ ⊆ Pic(Y)`.
+* `QPainleve.NumberedSurfacePair`: a `SurfacePair` with a prestable boundary and cyclic numbering,
+  together with dihedral reindexing (`reverse`, `rotate`, `reindex`) and `boundaryPrime`.
+* `QPainleve.CyclePair`: a rational anticanonical `NumberedSurfacePair` (Looijenga pair), together
+  with `ofIsLogCalabiYauPair`, `IsRootFree`, and `IsNefSquareZero`.
 -/
 
 public noncomputable section
@@ -44,6 +52,11 @@ variable (k : Type u) [Field k] [IsSepClosed k] (n : ℕ) [NeZero n]
 local notation "S" => Spec (CommRingCat.of k)
 
 open SurfacePair
+
+/-- The orthogonal complement `D^⊥ ⊆ Pic(Y)` of the boundary components of a surface pair. -/
+abbrev SurfacePair.boundaryOrthogonal {k : Type u} [Field k] (P : SurfacePair k) :
+    Submodule ℤ (Additive (LineBundleClass P.surface)) :=
+  P.boundaryIdeal.boundaryOrthogonal k
 
 /-- A surface pair whose nodal boundary has numbered components, nodes, and branch orientations. -/
 structure NumberedSurfacePair extends SurfacePair k where
@@ -182,10 +195,6 @@ theorem closure_boundaryPrime_inter_of_ne {a b : ZMod n} (hab : a ≠ b) :
       P.cycle.ambientNode '' {e | (e = a ∧ b = a + 1) ∨ (e = b ∧ a = b + 1)} := by
   simpa only [boundaryPrime, coe_boundaryPrimeEmbedding] using
     P.cycle.closure_boundaryPrime_inter_of_ne P.isEffectiveCartier_boundaryIdeal hab
-
-/-- The orthogonal complement `D^⊥ ⊆ Pic(Y)` of the boundary components of a numbered pair. -/
-abbrev boundaryOrthogonal : Submodule ℤ (Additive (LineBundleClass P.surface)) :=
-  P.boundaryIdeal.boundaryOrthogonal k
 
 /-- A Picard class lies in the boundary orthogonal complement precisely when it has intersection
 number zero with every numbered boundary prime divisor. -/
@@ -349,6 +358,16 @@ theorem isRootFree_def :
         Chow.classIntersectionNumber k P.surface (LineBundleClass.primeDivisorClass r)
           (LineBundleClass.primeDivisorClass r) ≠ -2 := Iff.rfl
 
+@[simp]
+theorem isRootFree_reverse : P.reverse.IsRootFree ↔ P.IsRootFree := Iff.rfl
+
+@[simp]
+theorem isRootFree_rotate (a : ZMod n) : (P.rotate a).IsRootFree ↔ P.IsRootFree := Iff.rfl
+
+@[simp]
+theorem isRootFree_reindex (g : DihedralGroup n) : (P.reindex g).IsRootFree ↔ P.IsRootFree :=
+  Iff.rfl
+
 /-- A cycle pair has a *nef square-zero boundary* when its anticanonical boundary class is nef
 with self-intersection zero. -/
 def IsNefSquareZero : Prop :=
@@ -362,6 +381,17 @@ theorem isNefSquareZero_def :
       P.boundaryLineBundleClass.IsNef k (P.surface ↘ S) ∧
         Chow.classIntersectionNumber k P.surface P.boundaryLineBundleClass
           P.boundaryLineBundleClass = 0 := Iff.rfl
+
+@[simp]
+theorem isNefSquareZero_reverse : P.reverse.IsNefSquareZero ↔ P.IsNefSquareZero := Iff.rfl
+
+@[simp]
+theorem isNefSquareZero_rotate (a : ZMod n) :
+    (P.rotate a).IsNefSquareZero ↔ P.IsNefSquareZero := Iff.rfl
+
+@[simp]
+theorem isNefSquareZero_reindex (g : DihedralGroup n) :
+    (P.reindex g).IsNefSquareZero ↔ P.IsNefSquareZero := Iff.rfl
 
 end CyclePair
 

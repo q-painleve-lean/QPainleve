@@ -8,8 +8,10 @@ module
 public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
 public import QPainleve.AlgebraicGeometry.IdealSheaf.Boundary.Complexity
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.LogCalabiYau
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Minimal.Model
@@ -136,3 +138,34 @@ theorem exists_toric_iso_of_hasBoundaryComplexity_zero [NeZero (2 : K)]
     exact hV
 
 end AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace QPainleve.CyclePair
+
+variable {K : Type} [Field K] [IsAlgClosed K] [NeZero (2 : K)]
+  {N V : Type} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
+
+/-- Every log Calabi–Yau cycle pair of boundary complexity zero is isomorphic as a surface pair
+to a complete regular toric surface with its toric boundary. -/
+theorem exists_toric_pairIso_of_hasBoundaryComplexity_zero
+    {n : ℕ} [NeZero n] (P : CyclePair K n)
+    (b : Module.Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (hzero : P.boundaryIdeal.HasBoundaryComplexity 0) :
+    ∃ (Φ : Fan i) (hΦ : Φ.IsRegular) (hc : Φ.IsComplete),
+      letI : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ Spec (.of K)) := by
+        rw [Fan.finiteFanScheme_over K]
+        exact ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
+          hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+      Nonempty ((SurfacePair.ofToricFan K hΦ hc b).pair ≅ P.pair) := by
+  obtain ⟨Φ, hΦ, hc, e, he, hB⟩ :=
+    P.boundaryIdeal.exists_toric_iso_of_hasBoundaryComplexity_zero K P.cycle b hi
+      P.isEffectiveCartier_boundaryIdeal P.anticanonical hzero
+  let : SmoothOfRelativeDimension 2 (Φ.finiteFanScheme K ↘ Spec (.of K)) := by
+    rw [Fan.finiteFanScheme_over K]
+    exact ((Module.finrank_eq_card_basis b).trans (Fintype.card_fin 2)) ▸
+      hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec K
+  obtain ⟨f, -, -⟩ := SurfacePair.existsUnique_pairIso_of_boundaryIdeal
+    (SurfacePair.ofToricFan K hΦ hc b) P.toSurfacePair e
+    (he.trans (Φ.finiteFanScheme_over K).symm) hB
+  exact ⟨Φ, hΦ, hc, ⟨f⟩⟩
+
+end QPainleve.CyclePair

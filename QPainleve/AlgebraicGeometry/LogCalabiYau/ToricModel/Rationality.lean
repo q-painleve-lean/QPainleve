@@ -14,7 +14,10 @@ import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
 /-!
 # Rationality from a toric presentation
 
-The ordered internal and nodal blowups give a common resolution with the toric surface.
+A toric presentation furnishes a common birational resolution between the given smooth surface
+(via a tower of nodal blowups) and a complete regular toric surface (via an ordered tower of
+internal boundary blowups). Since every smooth toric surface is rational over its base field,
+the ambient surface of any toric presentation is rational and hence integral.
 -/
 
 public section
@@ -60,9 +63,34 @@ theorem ToricPresentation.isIntegral (P : D.ToricPresentation s b i r) : IsInteg
   let : Smooth s := SmoothOfRelativeDimension.smooth 2 s
   exact P.isRationalOver.isIntegral_of_smooth
 
+/-- A smooth surface admitting a toric presentation is rational, independently of the chosen
+presentation. -/
+theorem HasToricPresentation.isRationalOver (h : D.HasToricPresentation s b i) :
+    Scheme.IsRationalOver s := by
+  obtain ⟨_, ⟨P⟩⟩ := (hasToricPresentation_iff ..).mp h
+  exact P.isRationalOver
+
 /-- Integrality does not require the choice of a particular toric presentation. -/
 theorem HasToricPresentation.isIntegral (h : D.HasToricPresentation s b i) : IsIntegral X := by
   obtain ⟨_, ⟨P⟩⟩ := (hasToricPresentation_iff ..).mp h
   exact P.isIntegral
 
 end AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace QPainleve.SurfacePair
+
+open AlgebraicGeometry
+
+universe u
+
+variable {K : Type u} [Field K] {N : Type u} {V : Type*}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {b : Module.Basis (Fin 2) ℤ N}
+
+/-- A surface pair admitting a toric presentation has a rational underlying surface. -/
+theorem isRationalOver_of_hasToricPresentation {P : SurfacePair K}
+    (h : P.HasToricPresentation b i) :
+    Scheme.IsRationalOver (P.surface ↘ Spec (CommRingCat.of K)) :=
+  h.isRationalOver
+
+end QPainleve.SurfacePair

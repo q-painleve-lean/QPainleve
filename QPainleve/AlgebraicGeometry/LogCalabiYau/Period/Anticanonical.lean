@@ -127,7 +127,7 @@ theorem genus_blowupComponent_eq_zero
 
 /-- The oriented period character `φ_P : D^⊥ → kˣ` of a log Calabi–Yau cycle pair. -/
 noncomputable def period :
-    Multiplicative (P.boundaryIdeal.boundaryOrthogonal k₀) →* k₀ˣ :=
+    Multiplicative P.boundaryOrthogonal →* k₀ˣ :=
   P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod P.cycle P.anticanonical
 
 /-- Unfolding lemma for `CyclePair.period`. -/

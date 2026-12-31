@@ -116,6 +116,7 @@ abbrev ofIsLogCalabiYauPair {X : Scheme.{u}} [X.Over S]
 abbrev IsLogCalabiYau : Prop :=
   M.boundaryIdeal.IsLogCalabiYauPair k 2
 
+@[simp]
 theorem isLogCalabiYau_ofIsLogCalabiYauPair {X : Scheme.{u}} [X.Over S]
     [SmoothOfRelativeDimension 2 (X ↘ S)] {D : X.IdealSheafData}
     (hD : D.IsLogCalabiYauPair k 2) :
@@ -130,6 +131,9 @@ def surfaceIso (e : M.pair ≅ N.pair) : M.surface ≅ N.surface :=
 
 /-- The ambient map is the right component of the underlying arrow morphism. -/
 theorem surfaceIso_hom (e : M.pair ≅ N.pair) : (surfaceIso e).hom = e.hom.right.left := (rfl)
+
+/-- The inverse ambient map is the right component of the inverse arrow morphism. -/
+theorem surfaceIso_inv (e : M.pair ≅ N.pair) : (surfaceIso e).inv = e.inv.right.left := (rfl)
 
 /-- A pair isomorphism is determined by the map of ambient surfaces. -/
 theorem surfaceIso_injective : Function.Injective (surfaceIso (M := M) (N := N)) := by
@@ -152,6 +156,9 @@ def boundaryIso (e : M.pair ≅ N.pair) : M.boundary ≅ N.boundary :=
 
 /-- The boundary map is the left component of the underlying arrow morphism. -/
 theorem boundaryIso_hom (e : M.pair ≅ N.pair) : (boundaryIso e).hom = e.hom.left.left := (rfl)
+
+/-- The inverse boundary map is the left component of the inverse arrow morphism. -/
+theorem boundaryIso_inv (e : M.pair ≅ N.pair) : (boundaryIso e).inv = e.inv.left.left := (rfl)
 
 instance (e : M.pair ≅ N.pair) : (surfaceIso e).hom.IsOver S :=
   ⟨Over.w e.hom.right⟩

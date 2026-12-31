@@ -22,9 +22,11 @@ import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.BoundarySplit
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Classification
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.PositiveComplexity
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Canonical
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Nodal.Blowup
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Nodal.Reduction
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.PointTower
+import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Rationality
 import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Reduction
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 
@@ -266,5 +268,20 @@ theorem _root_.QPainleve.CyclePair.hasToricPresentation
     P.HasToricPresentation b i :=
   P.boundaryIdeal.hasToricPresentation_of_anticanonical_cycle k₀ b hi P.cycle
     P.isEffectiveCartier_boundaryIdeal P.anticanonical
+
+/-- **Characterization of toric presentability** (Gross–Hacking–Keel, Proposition 1.3):
+a numbered surface pair over an algebraically closed field of characteristic `≠ 2` admits a toric
+presentation if and only if its underlying surface is rational and its boundary is anticanonical. -/
+theorem _root_.QPainleve.NumberedSurfacePair.hasToricPresentation_iff
+    {n : ℕ} [NeZero n] (P : NumberedSurfacePair k₀ n)
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
+    P.HasToricPresentation b i ↔
+      Scheme.IsRationalOver (P.surface ↘ S) ∧
+        LineBundleClass.mk P.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf =
+          LineBundleClass.mk (Scheme.canonicalBundle k₀ P.surface 2) := by
+  refine ⟨fun h ↦ ⟨P.isRationalOver_of_hasToricPresentation h,
+    P.canonicalClass_of_hasToricPresentation h⟩, fun ⟨hrat, hcan⟩ ↦ ?_⟩
+  let _ : Scheme.IsRationalOver (P.surface ↘ S) := hrat
+  exact (CyclePair.mk P hcan).hasToricPresentation k₀ b hi
 
 end TauCeti.Toric.Fan

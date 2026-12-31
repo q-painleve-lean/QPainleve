@@ -219,6 +219,15 @@ theorem nef_square_zero_iff :
   rw [M.picardMarking_sum_boundaryClass, toMul_ofMul] at hsq
   rw [M.isNef_iff_nonneg_boundaryClass, hsq]
 
+/-- For a marked anticanonical rational surface pair, `IsNefSquareZero` on the induced `CyclePair`
+is tested directly by the lattice pairing on the marked boundary classes. -/
+theorem isNefSquareZero_toCyclePair_iff [Scheme.IsRationalOver (M.surface ↘ S)]
+    (hcan : LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2)) :
+    (M.toCyclePair hcan).IsNefSquareZero ↔
+      (∀ j, 0 ≤ B (∑ i, d i) (d j)) ∧ B (∑ j, d j) (∑ j, d j) = 0 :=
+  (M.toCyclePair hcan).isNefSquareZero_def.trans M.nef_square_zero_iff
+
 /-- A nef boundary of square zero is orthogonal to all its components in the marking. -/
 theorem sum_boundaryClass_mem_orthogonal
     (hnef : LineBundleClass.IsNef k (M.surface ↘ S) δ)
