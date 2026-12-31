@@ -89,4 +89,11 @@ noncomputable def quotientSupKerEquivKerCokernelProdToProd :
       toCokernelProd f g x := by
   rfl
 
+@[simp] theorem quotientSupKerEquivKerCokernelProdToProd_symm_mk (u v : W)
+    (h : Submodule.Quotient.mk (f u, g v) ∈ ker (cokernelProdToProd f g)) :
+    (quotientSupKerEquivKerCokernelProdToProd f g).symm
+      ⟨Submodule.Quotient.mk (f u, g v), h⟩ = Submodule.Quotient.mk (v - u) := by
+  rw [LinearEquiv.symm_apply_eq]
+  exact Subtype.ext (toCokernelProd_sub_eq_mk f g u v).symm
+
 end LinearMap

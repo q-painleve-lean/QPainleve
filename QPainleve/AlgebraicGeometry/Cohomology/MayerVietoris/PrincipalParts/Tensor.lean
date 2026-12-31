@@ -48,7 +48,6 @@ attribute [local instance] Submodule.extendedGroup
 
 include hUV hu hv hδ su sv
 
-open Classical in
 /-- After any scalar extension the simultaneous cokernel still computes
 the extended first cohomology. The comparison is uniquely determined by
 the boundary classes of sections on the overlap. -/
@@ -56,8 +55,8 @@ theorem existsUnique_cohomologyOneEquivCokernelBaseChange :
     ∃! c : S ⊗[R] Cohomology M 1 ≃ₗ[S]
         ((∀ i, (S ⊗[R] W) ⧸ (A i).baseChange S) ⧸ range Dₛ),
       ∀ s w, c (s ⊗ₜ[R] mayerVietorisBoundaryLinear M U V hUV (e w)) =
-        Submodule.Quotient.mk (fun i ↦ if p i then 0 else ((A i).baseChange S).mkQ
-          (s ⊗ₜ[R] w)) := by
+        toCokernelPi (fun i ↦ ((A i).baseChange S).mkQ) p (s ⊗ₜ[R] w) := by
+  classical
   let c := (cokernelPiEquivCohomologyOne hUV e (fun i ↦ (A i).mkQ) p
     (by simpa using hu) (by simpa using hv) hδ su sv).symm
   let b := c.baseChange R S _ _ ≪≫ₗ Submodule.piMkQCokernelBaseChange S A

@@ -59,12 +59,13 @@ def quotientRangePiEquivSubtypeProd :
         fun i : {i // ¬p i} ↦ y i.val) := by
   rw [quotientRangePiEquivSubtypeProd, cokerEquivOfComp_mk, LinearEquiv.piEquivPiSubtypeProd_apply]
 
-open Classical in
-@[simp] theorem quotientRangePiEquivSubtypeProd_symm_mk
+@[simp] theorem quotientRangePiEquivSubtypeProd_symm_mk [DecidablePred p]
     (z : (∀ i : Subtype p, P i.val) × (∀ i : {i // ¬p i}, P i.val)) :
     (quotientRangePiEquivSubtypeProd a p).symm (Submodule.Quotient.mk z) =
       Submodule.Quotient.mk ((LinearEquiv.piEquivPiSubtypeProd R p P).symm z) := by
-  rw [quotientRangePiEquivSubtypeProd, cokerEquivOfComp_symm_mk]
+  apply (quotientRangePiEquivSubtypeProd a p).injective
+  rw [LinearEquiv.apply_symm_apply, quotientRangePiEquivSubtypeProd_mk,
+    ← LinearEquiv.piEquivPiSubtypeProd_apply R p P, LinearEquiv.apply_symm_apply]
 
 @[simp] theorem cokernelProdToProd_quotientRangePiEquivSubtypeProd (q : (∀ i, P i) ⧸ range D) :
     cokernelProdToProd (F) (G) (quotientRangePiEquivSubtypeProd a p q) =
@@ -86,8 +87,7 @@ def toCokernelPi : W →ₗ[R] ((∀ i, P i) ⧸ range D) :=
     quotientRangePiEquivSubtypeProd a p (toCokernelPi a p w) = toCokernelProd (F) (G) w :=
   (quotientRangePiEquivSubtypeProd a p).apply_symm_apply _
 
-open Classical in
-@[simp] theorem toCokernelPi_apply (w : W) :
+@[simp] theorem toCokernelPi_apply [DecidablePred p] (w : W) :
     toCokernelPi a p w = Submodule.Quotient.mk (fun i ↦ if p i then 0 else a i w) := by
   rw [toCokernelPi, comp_apply, LinearEquiv.coe_toLinearMap, toCokernelProd_apply,
     quotientRangePiEquivSubtypeProd_symm_mk]

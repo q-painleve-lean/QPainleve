@@ -120,13 +120,10 @@ include hUV hu hv hδ in
 group and vanishing of the first cohomology. -/
 theorem surjective_pi_iff_cohomologyOne :
     Surjective D ↔ Surjective F ∧ Surjective G ∧ Subsingleton (Cohomology M 1) := by
-  rw [← range_eq_top, ← Submodule.Quotient.subsingleton_iff]
-  constructor
-  · intro h
-    obtain ⟨sf, sg⟩ := (surjective_cohomologyOneToCokernelPi_iff hUV e a p hu hv hδ).mp
-      (fun x ↦ ⟨0, Subsingleton.elim _ x⟩)
-    exact ⟨sf, sg, (injective_cohomologyOneToCokernelPi hUV e a p hu hv hδ).subsingleton⟩
-  · rintro ⟨sf, sg, _⟩
-    exact (cokernelPiEquivCohomologyOne hUV e a p hu hv hδ sf sg).injective.subsingleton
+  classical
+  have split : (LinearEquiv.piEquivPiSubtypeProd R p P) ∘ (D) = (F).prod (G) :=
+    funext fun w ↦ LinearEquiv.piEquivPiSubtypeProd_apply R p P ((D) w)
+  rw [← EquivLike.comp_surjective (D) (LinearEquiv.piEquivPiSubtypeProd R p P), split]
+  exact surjective_prod_iff_cohomologyOne (f := F) (g := G) hUV e hF hG hδ
 
 end TauCeti.AlgebraicGeometry
