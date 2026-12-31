@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Horizontal
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Horizontal.Basic
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Isomorphism
 import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
 

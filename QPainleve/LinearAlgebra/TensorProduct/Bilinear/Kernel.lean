@@ -5,10 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Kernel.Transport
 import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Semilinear
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 import TauCeti.LinearAlgebra.TensorProduct.Tower
+import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-! # Kernels and evaluation of bilinear maps after scalar extension -/
 
@@ -66,5 +68,20 @@ theorem exists_bijective_baseChange₂_apply_ker_iff
   rw [e.surjective.exists (p := fun x ↦ x ∈ ker (d.baseChange T) ∧ Bijective (b.baseChange₂ T x))]
   simp only [Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
     bijective_baseChange₂_baseChange₂_apply_iff, e]
+
+open AlgebraTensorModule in
+/-- If the kernel commutes with the second extension, scalar extension
+of the image under evaluation against that kernel gives exactly the
+image under evaluation against the kernel over the top ring. -/
+theorem map_cancelBaseChange_baseChange_map₂_ker {S T : Type*} [CommSemiring S] [CommSemiring T]
+    [Algebra R S] [Algebra R T] [Algebra S T] [IsScalarTower R S T]
+    (P : Submodule R V)
+    (hk : ker ((d.baseChange S).baseChange T) = (ker (d.baseChange S)).baseChange T) :
+    ((Submodule.map₂ (b.baseChange₂ S) (ker (d.baseChange S)) (P.baseChange S)).baseChange T).map
+      (cancelBaseChange R S T T W).toLinearMap =
+      Submodule.map₂ (b.baseChange₂ T) (ker (d.baseChange T)) (P.baseChange T) := by
+  rw [Submodule.baseChange_map₂, LinearMap.map_cancelBaseChange_map₂,
+    Submodule.map_cancelBaseChange_baseChange_baseChange, ← hk,
+    map_cancelBaseChange_ker_baseChange_baseChange]
 
 end LinearMap

@@ -75,4 +75,19 @@ theorem fittingIdeal_range_dualMap_sup_le_ker_iff :
   rw [← Ideal.map_eq_bot_iff_le_ker, ← le_bot_iff, map_fittingIdeal_range_dualMap_sup_le_iff]
   simp only [Submodule.mem_bot]
 
+/-- After imposing the augmented ideal, all solutions over any further
+test algebra satisfy every extra equation. No flatness is required. -/
+theorem baseChange_eq_zero_of_fittingIdeal_range_dualMap_sup_le_ker
+    (h : fittingIdeal R D 0 ≤ RingHom.ker (algebraMap R S))
+    (T : Type*) [CommRing T] [Algebra R T] [Algebra S T] [IsScalarTower R S T] :
+    ∀ x ∈ ker (d.baseChange T), ∀ φ ∈ B, Module.Dual.baseChange T φ x = 0 := by
+  have ht : fittingIdeal R D 0 ≤ RingHom.ker (algebraMap R T) := by
+    intro r hr
+    rw [RingHom.mem_ker, IsScalarTower.algebraMap_apply R S T,
+      RingHom.mem_ker.mp (h hr), map_zero]
+  refine ((d.fittingIdeal_range_dualMap_sup_le_ker_iff B T ?_).mp ht).2
+  apply (d.map_fittingIdeal_coker_dualMap_eq_top_iff T 1).mp
+  rw [IsScalarTower.algebraMap_eq R S T, ← Ideal.map_map,
+    (d.map_fittingIdeal_coker_dualMap_eq_top_iff S 1).mpr hd, Ideal.map_top]
+
 end LinearMap

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
 public import QPainleve.LinearAlgebra.Dual.Inclusion
 import QPainleve.LinearAlgebra.Dual.BaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
@@ -81,3 +81,48 @@ theorem LinearMap.forall_mem_inclusionRelations_baseChange_eq_zero_iff
   rw [← LinearMap.coe_range, Submodule.range_subtype, span_eq] at he
   rw [h, he]
   exact forall_mem_iSup_range_dualMap_baseChange_eq_zero_iff _ _
+
+open Module
+
+namespace LinearMap
+
+variable {R S M N ι : Type*} [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommMonoid M] [Module R M]
+    [AddCommMonoid N] [Module R N] [Projective R N] (d : M →ₗ[R] N)
+    {V W : ι → Type*} [∀ i, AddCommMonoid (V i)] [∀ i, Module R (V i)]
+    [∀ i, AddCommGroup (W i)] [∀ i, Module R (W i)]
+    (b : ∀ i, M →ₗ[R] V i →ₗ[R] W i)
+    (P : ∀ i, Submodule R (V i)) (Q : ∀ i, Submodule R (W i))
+    [∀ i, Projective R (W i ⧸ Q i)]
+
+/-- A parameter solves the combined equations precisely when all of its
+evaluations carry the extended source stages into the extended targets. -/
+theorem forall_mem_iSup_inclusionRelations_baseChange_eq_zero_iff (x : S ⊗[R] M) :
+    (∀ φ ∈ ⨆ i, (b i).inclusionRelations (P i) (Q i), Module.Dual.baseChange S φ x = 0) ↔
+      ∀ i, ((P i).baseChange S).map ((b i).baseChange₂ S x) ≤ (Q i).baseChange S := by
+  change (⨆ i, (b i).inclusionRelations (P i) (Q i)) ≤
+    ker ((Module.Dual.baseChange S).flip x) ↔ _
+  rw [iSup_le_iff]
+  refine forall_congr' fun i ↦ ?_
+  rw [← map₂_span_singleton_eq_map, ← forall_mem_inclusionRelations_baseChange_eq_zero_iff]
+  constructor
+  · intro h y hy φ hφ
+    exact (span_singleton_le_iff_mem x (ker (Module.Dual.baseChange S φ))).mpr (h hφ) hy
+  · exact fun h φ hφ ↦ h x (mem_span_singleton_self x) φ hφ
+
+local notation "D" => range d.dualMap ⊔ ⨆ i, inclusionRelations (b i) (P i) (Q i)
+
+/-- Any presentation of the combined relation module with projective
+target parametrizes exactly the solutions satisfying all inclusions,
+after arbitrary base change. -/
+theorem mem_ker_baseChange_iff_of_range_dualMap_eq_sup_inclusionRelations
+    {N' : Type*} [AddCommMonoid N'] [Module R N'] [Projective R N'] {e : M →ₗ[R] N'}
+    (he : range e.dualMap = D) {S : Type*} [CommRing S] [Algebra R S] (x : S ⊗[R] M) :
+    x ∈ ker (e.baseChange S) ↔ x ∈ ker (d.baseChange S) ∧
+      ∀ i, ((P i).baseChange S).map ((b i).baseChange₂ S x) ≤ (Q i).baseChange S := by
+  rw [mem_ker_baseChange_iff_forall_mem_range_dualMap, he,
+    mem_ker_baseChange_iff_forall_mem_range_dualMap,
+    ← forall_mem_iSup_inclusionRelations_baseChange_eq_zero_iff]
+  exact sup_le_iff (c := ker ((Module.Dual.baseChange S).flip x))
+
+end LinearMap

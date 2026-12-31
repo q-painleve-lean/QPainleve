@@ -7,7 +7,7 @@ module
 
 public import QPainleve.RingTheory.LocalProperties.Fiber.Scalars
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Kernel.Dimension
 import TauCeti.Algebra.Module.Submodule.Map
 

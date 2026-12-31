@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Opposite
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Saturated
 import QPainleve.Algebra.QuantumTorus.Ray.Localized
 
 /-! # The nonvertical index on a rational invariant subspace

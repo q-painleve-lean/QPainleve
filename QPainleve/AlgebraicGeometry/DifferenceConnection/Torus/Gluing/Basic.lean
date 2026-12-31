@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Gluing.Morphisms
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Extension
 import QPainleve.Algebra.Module.LinearMap.Adjoin
-import QPainleve.AlgebraicGeometry.DifferenceConnection.HorizontalSections
+import QPainleve.AlgebraicGeometry.DifferenceConnection.Horizontal.Sections
 import QPainleve.LinearAlgebra.DirectSum.Gluing.Adjacent
 
 /-!

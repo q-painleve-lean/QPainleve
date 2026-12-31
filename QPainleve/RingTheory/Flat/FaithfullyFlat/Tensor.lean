@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
 
-/-! # Faithful flatness after cancelling a faithfully flat factor -/
+/-! # Tensor products and faithful flatness -/
 
 public section
 
@@ -32,3 +32,15 @@ theorem Module.FaithfullyFlat.of_tensorProduct_of_faithfullyFlat_left
   · intro N _ _ _
     apply (FaithfullyFlat.subsingleton_tensorProduct_iff_right R (L ⊗[R] V)).mp
     exact (TensorProduct.assoc R L V N).subsingleton
+
+/-- If the extension of a module to `S` is faithful, its extension to
+a faithfully flat `S`-algebra remains faithful as an `S`-module. -/
+theorem Module.FaithfullyFlat.faithfulSMul_tensorProduct
+    (R S T W : Type*) [CommSemiring R] [CommRing S] [CommRing T] [Algebra R S]
+    [Algebra R T] [Algebra S T] [IsScalarTower R S T] [AddCommMonoid W] [Module R W]
+    [Module.FaithfullyFlat S T] [FaithfulSMul S (S ⊗[R] W)] :
+    FaithfulSMul S (T ⊗[R] W) := by
+  let e := AlgebraTensorModule.cancelBaseChange R S T T W
+  exact FaithfulSMul.of_injective ((e.restrictScalars S).toLinearMap.comp
+    (TensorProduct.mk S T (S ⊗[R] W) 1)) (e.injective.comp
+      (Module.FaithfullyFlat.tensorProduct_mk_injective (A := S) (B := T) (S ⊗[R] W)))

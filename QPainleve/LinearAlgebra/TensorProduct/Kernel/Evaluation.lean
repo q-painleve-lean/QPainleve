@@ -1,0 +1,35 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.LinearAlgebra.Eigenspace.Evaluation
+public import QPainleve.LinearAlgebra.TensorProduct.Kernel.Dimension
+
+/-! # Kernel rank bounds from geometric evaluation -/
+
+public section
+
+namespace LinearMap
+
+variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+  [AddCommMonoid N] [Module R N]
+
+/-- If nonzero solutions over an algebraically closed extension evaluate
+to isomorphisms, the original fibre kernel has dimension at most one. -/
+theorem finrank_ker_baseChange_le_one_of_bijective_apply (d : M →ₗ[R] N)
+    (K : Type*) [Field K] [Algebra R K] {L : Type*} [Field L] [IsAlgClosed L]
+    [Algebra R L] [Algebra K L] [IsScalarTower R K L]
+    {E F : Type*} [AddCommGroup E] [Module L E] [FiniteDimensional L E] [Nontrivial E]
+    [AddCommGroup F] [Module L F]
+    {ev : ker (d.baseChange L) →ₗ[L] (E →ₗ[L] F)}
+    (h : ∀ z, z ≠ 0 → Function.Bijective (ev z)) :
+    Module.finrank K (ker (d.baseChange K)) ≤ 1 := by
+  rw [← d.finrank_ker_baseChange_eq_of_tower K L]
+  apply Module.finrank_le_of_rank_le
+  rw [Nat.cast_one]
+  exact rank_le_one_of_bijective_apply (K := L) (V := ker (d.baseChange L)) ev h
+
+end LinearMap

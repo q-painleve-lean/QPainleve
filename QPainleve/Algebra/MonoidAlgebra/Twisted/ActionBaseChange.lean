@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.BaseChange
 public import QPainleve.Algebra.MonoidAlgebra.Twisted.WeightAction
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
 public import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Action
 
 /-! # Scalar extension of representations across compatible factor sets -/

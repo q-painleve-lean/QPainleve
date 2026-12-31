@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Intertwiner
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.HorizontalSections
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Horizontal.Sections
 import QPainleve.Algebra.Module.LinearMap.Adjoin
 
 /-! # Torus intertwiners as rational horizontal maps -/
