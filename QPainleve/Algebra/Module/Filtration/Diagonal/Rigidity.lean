@@ -10,6 +10,7 @@ public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.Algebra.Module.Filtration.Grade.Injective
 public import QPainleve.LinearAlgebra.Eigenspace.Evaluation
 import TauCeti.LinearAlgebra.End.Preserving
+import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-!
 # Rigidity of maps between stable filtered modules
@@ -91,10 +92,8 @@ theorem exists_eq_smul_id
       (fun l ↦ ((Subalgebra.mem_centralizer_iff K).mp g.property.1 _ ⟨l, rfl⟩).symm)
       (fun i ↦ map_le_iff_le_comap.mpr fun _ hx ↦ (mem_endPreserving K).mp
         (Algebra.mem_iInf.mp g.property.2 i) _ hx)
-    intro x y h
-    apply Subtype.ext
-    apply H.1.1
-    simpa only [ev, AlgHom.coe_restrictEnd_apply, Subalgebra.val_apply] using congrArg Subtype.val h
+    rw [show ev g = _ from AlgHom.restrictEnd_apply D.val _ _ g]
+    exact LinearMap.injective_restrict H.1.1 ((mem_endPreserving K).mp (hD g.property))
   have hone : Bijective (ev 1) := by rw [map_one]; exact bijective_id
   obtain ⟨c, h, _⟩ := ev.toLinearMap.existsUnique_eq_smul_of_injective_apply_of_bijective_apply
     hinj (x := 1) hone ⟨f, hfD⟩

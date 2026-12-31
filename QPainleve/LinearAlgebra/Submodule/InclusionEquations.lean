@@ -27,11 +27,11 @@ open LinearMap
 
 namespace QPainleve
 
-variable {ι : Type*} {M : Type*} {E F : ι → Type*} [AddCommGroup M]
-  [∀ i, AddCommGroup (E i)] [∀ i, AddCommGroup (F i)]
+variable {ι : Type*} {M : Type*} {E F : ι → Type*} [∀ i, AddCommGroup (F i)]
 
 section
 
+variable [AddCommMonoid M] [∀ i, AddCommMonoid (E i)]
 variable {R : Type*} [CommRing R] [Module R M] [∀ i, Module R (E i)] [∀ i, Module R (F i)]
   (ev : ∀ i, M →ₗ[R] (E i →ₗ[R] F i)) (P : ∀ i, Submodule R (E i)) (Q : ∀ i, Submodule R (F i))
 
@@ -105,6 +105,7 @@ theorem baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective
 
 end
 
+variable [AddCommGroup M] [∀ i, AddCommGroup (E i)]
 variable {K : Type*} [Field K] [Module K M] [∀ i, Module K (E i)] [∀ i, Module K (F i)]
   {ev : ∀ i, M →ₗ[K] (E i →ₗ[K] F i)} {P : ∀ i, Submodule K (E i)}
   {Q : ∀ i, Submodule K (F i)} [∀ i, FiniteDimensional K (Q i)]

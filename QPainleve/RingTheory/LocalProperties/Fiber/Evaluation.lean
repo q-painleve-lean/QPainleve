@@ -53,7 +53,7 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
         ∀ z, z ≠ 0 → Function.Bijective (g z))
     {A : Type*} [Ring A] [Algebra R A] {ev : M →ₗ[R] A} (hev : ev e = 1)
     (hp : (Algebra.linearMap R A).IsPure)
-    {ι : Type*} [Finite ι] {E F : ι → Type*} [∀ i, AddCommGroup (E i)] [∀ i, AddCommGroup (F i)]
+    {ι : Type*} [Finite ι] {E F : ι → Type*} [∀ i, AddCommMonoid (E i)] [∀ i, AddCommGroup (F i)]
     [∀ i, Module R (E i)] [∀ i, Module R (F i)]
     (v : ∀ i, M →ₗ[R] (E i →ₗ[R] F i)) (U : ∀ i, Submodule R (E i)) (W : ∀ i, Submodule R (F i))
     {S : Type*} [CommRing S] [Algebra R S]
