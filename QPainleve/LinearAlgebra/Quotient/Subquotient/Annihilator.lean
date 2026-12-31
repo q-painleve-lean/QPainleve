@@ -39,14 +39,9 @@ Neither submodule needs to be finite or contained in the other. -/
 representative in the numerator into the denominator. -/
 theorem aeval_map_eq_zero_iff (p : R[X]) :
     aeval (map D hP hQ) p = 0 ↔ P ≤ Q.comap (aeval D p) := by
-  constructor
-  · intro h x hx
-    exact (aeval_map_mk_eq_zero_iff hP hQ p ⟨x, hx⟩).mp (by rw [h, LinearMap.zero_apply])
-  · intro h
-    apply LinearMap.ext
-    intro x
-    obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
-    exact (aeval_map_mk_eq_zero_iff hP hQ p x).mpr (h x.prop)
+  rw [LinearMap.ext_iff, Submodule.Quotient.forall]
+  simp only [LinearMap.zero_apply, aeval_map_mk_eq_zero_iff, Subtype.forall]
+  rfl
 
 include hP hQ in
 /-- A finite subquotient admits a common monic denominator even over a

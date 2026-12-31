@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.End.OrbitSpan
+public import TauCeti.Algebra.Module.LocalizedModule.Kernel
 
 /-! # Locally finite vectors and Laurent torsion -/
 
@@ -15,7 +16,7 @@ open LaurentPolynomial Submodule
 
 /-- Polynomial functional calculus in the action of the Laurent generator
 is the restriction of the Laurent action along the polynomial inclusion. -/
-theorem Polynomial.aeval_lsmul_T_one {R M : Type*} [CommSemiring R] [AddCommMonoid M]
+@[simp] theorem Polynomial.aeval_lsmul_T_one {R M : Type*} [CommSemiring R] [AddCommMonoid M]
     [Module R M] [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M] (p : Polynomial R) (x : M) :
     aeval (Algebra.lsmul R R M (T 1 : R[T;T⁻¹])) p x = toLaurent p • x := by
   have he : aeval (T 1 : R[T;T⁻¹]) = (toLaurentAlg : Polynomial R →ₐ[R] R[T;T⁻¹]) :=
@@ -44,3 +45,27 @@ theorem Module.End.locallyFiniteSubmodule_lsmul_T_one {K M : Type*} [Field K] [A
     · rw [hp]
       exact mul_ne_zero hf (isUnit_T _).ne_zero
     · rw [hp, mul_comm, mul_smul, hx, smul_zero]
+
+open scoped nonZeroDivisors
+open Module
+
+namespace IsLocalizedModule
+
+variable {K M N : Type*} [Field K] [AddCommGroup M] [Module K M] [Module K[T;T⁻¹] M]
+    [IsScalarTower K K[T;T⁻¹] M] [AddCommMonoid N] [Module K[T;T⁻¹] N]
+    (f : M →ₗ[K[T;T⁻¹]] N)
+
+/-- Rationalization is injective on a subspace exactly when the subspace
+contains no nonzero vector with finite-dimensional forward orbit span. -/
+theorem injOn_iff_disjoint_locallyFiniteSubmodule [IsLocalizedModule K[T;T⁻¹]⁰ f]
+    (H : Submodule K M) : Set.InjOn f H ↔ Disjoint H
+      (Algebra.lsmul K K M (T 1 : K[T;T⁻¹])).locallyFiniteSubmodule := by
+  rw [End.locallyFiniteSubmodule_lsmul_T_one]
+  have hk : LinearMap.ker f = torsion K[T;T⁻¹] M := ker_eq_torsion' K[T;T⁻¹]⁰ f
+  let := Module.compHom N (algebraMap K K[T;T⁻¹])
+  let : AddCommGroup N := Module.addCommMonoidToAddCommGroup K
+  let : IsScalarTower K K[T;T⁻¹] N := IsScalarTower.of_compHom K K[T;T⁻¹] N
+  rw [← hk, ← LinearMap.ker_restrictScalars, LinearMap.disjoint_ker_iff_injOn]
+  rfl
+
+end IsLocalizedModule

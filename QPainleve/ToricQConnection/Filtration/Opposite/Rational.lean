@@ -33,7 +33,7 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
     (he : ∀ i, IsRayEquivariant a (v i) (P i))
     {x : Dual ℤ N} [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
     (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
-    {W : Type*} [AddCommGroup W] [Module K[T;T⁻¹] W]
+    {W : Type*} [AddCommMonoid W] [Module K[T;T⁻¹] W]
     (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
 
 local notation "F" => Function.extend v P (fun _ ↦ ⊤)
@@ -114,14 +114,12 @@ theorem exists_mem_iInf_map_ne_zero_of_index_pos
     ∃ z ∈ ⨅ i, P i 0, f z ≠ 0 := by
   rw [filtrationDiagonal_def] at hi
   obtain ⟨z, hz, hne⟩ := exists_mem_ne_zero_of_ne_bot (iInf_ne_bot_of_index_pos hi)
-  have hz' (y : N) : z ∈ F y 0 := by
-    by_cases h' : ∃ i, v i = y
-    · obtain ⟨i, rfl⟩ := h'
-      rw [hv.extend_apply]
-      exact (mem_iInf _).mp hz i
-    · rw [extend_apply' _ _ _ h']
-      exact mem_top
-  have hm : z ∈ H 0 := by rw [neg_zero]; exact ⟨hz' _, hz' _⟩
+  have hzF : z ∈ ⨅ y, F y 0 := by
+    erw [← iInf_apply, iInf_extend_top hv P, iInf_apply]
+    exact hz
+  have hm : z ∈ H 0 := by
+    rw [neg_zero]
+    exact ⟨(mem_iInf _).mp hzF _, (mem_iInf _).mp hzF _⟩
   refine ⟨z, hz, fun heq ↦ hne ?_⟩
   exact injOn_inf_opposite hv ha he hx f hw hs hprim hex hp 0 hm (H 0).zero_mem
     (heq.trans (map_zero f).symm)
