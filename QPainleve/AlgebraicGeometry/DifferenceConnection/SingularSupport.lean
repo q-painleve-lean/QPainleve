@@ -32,18 +32,19 @@ theorem mapsTo_localLattice_of_disjoint {s : Set X} (hd : Disjoint s A.singularS
   Set.mapsTo_iff_image_subset.mpr ((A.notMem_singularSupport_iff x).mp
     (Set.disjoint_left.mp hd hx)).le
 
-/-- On an invariant affine open, even a set-theoretic surjective shift
-on the sections with the prescribed generic values rules out singularities. -/
-theorem disjoint_singularSupport_of_semiconj (hU : IsAffineOpen U)
-    (hu : σ.hom ''ᵁ U = U) {f : Γ(A.bundle.obj, U) → Γ(A.bundle.obj, U)}
+/-- A surjective shift on sections with the prescribed generic values rules out
+singularities on the target affine open. No linearity assumption is needed. -/
+theorem disjoint_singularSupport_of_semiconj (hV : IsAffineOpen V)
+    (hUV : σ.hom ''ᵁ V = U) {f : Γ(A.bundle.obj, U) → Γ(A.bundle.obj, V)}
     (hs : Function.Surjective f)
-    (he : Function.Semiconj (A.bundle.sectionsToGenericFiber U) f
-      A.toFrobeniusModule.obj.frobenius) :
-    Disjoint (U : Set X) A.singularSupport := by
-  have hi := (image_range_sectionsToGenericFiber_eq_iff σ A.toFrobeniusModule.obj.frobenius
-    A.frobenius_bijective.1 hU hu).mp
-    (Set.image_eq_iff_surjOn_mapsTo.mpr ⟨he.surjOn_range hs, he.mapsTo_range⟩)
-  exact Set.disjoint_left.mpr fun x hx ↦ (A.notMem_singularSupport_iff x).mpr (hi x hx)
+    (he : ∀ s, A.bundle.sectionsToGenericFiber V (f s) =
+      A.toFrobeniusModule.obj.frobenius (A.bundle.sectionsToGenericFiber U s)) :
+    Disjoint (V : Set X) A.singularSupport := by
+  refine Set.disjoint_left.mpr fun x hx ↦ (A.notMem_singularSupport_iff x).mpr ?_
+  refine (image_range_sectionsToGenericFiber_eq_iff σ A.toFrobeniusModule.obj.frobenius
+    A.frobenius_bijective.1 hV hUV).mp ?_ x hx
+  rw [← Set.range_comp', ← funext he]
+  exact hs.range_comp (A.bundle.sectionsToGenericFiber V)
 
 variable (h : V ≤ σ.hom ⁻¹ᵁ U)
 
@@ -78,14 +79,13 @@ obstruction to surjectivity once the forward operator is regular. -/
 theorem frobeniusSections_surjective_iff (hV : IsAffineOpen V)
     (hUV : σ.hom ''ᵁ V = U) :
     Function.Surjective (A.frobeniusSections h hA) ↔ Disjoint (V : Set X) A.singularSupport := by
-  rw [← A.existsUnique_bijective_frobeniusSections_iff hV hUV]
-  have hu := A.existsUnique_frobeniusSections h hA
-  have hf := A.sectionsToGenericFiber_frobeniusSections h hA
   constructor
-  · intro hs
-    exact ⟨_, ⟨⟨A.frobeniusSections_injective h hA, hs⟩, hf⟩, fun _ hg ↦ hu.unique hg.2 hf⟩
-  · rintro ⟨φ, ⟨hb, hφ⟩, -⟩
-    rw [hu.unique hf hφ]
-    exact hb.2
+  · exact fun hs ↦ A.disjoint_singularSupport_of_semiconj hV hUV hs
+      (A.sectionsToGenericFiber_frobeniusSections h hA)
+  · intro hd
+    have hs : Set.SurjOn σ.hom V U := by
+      rw [← hUV]
+      exact Set.surjOn_image _ _
+    exact (A.frobeniusSections_bijective_of_disjoint h hs hd).2
 
 end TauCeti.AlgebraicGeometry.RationalDifferenceConnection
