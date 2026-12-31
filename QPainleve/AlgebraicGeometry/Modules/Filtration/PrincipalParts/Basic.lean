@@ -62,6 +62,20 @@ theorem isFlatOver_cokernel_of_grades {P : L → Subobject M} (ha : Antitone P)
   isFlatOver_cokernel_of_intervals ha he c fun _ h ↦
     (flatOver π).prop_cokernel_ofLE_of_covBy ha (fun i j _ ↦ hg i j) h
 
+/-- Flatness of the last quotient propagates down a finite chain with flat grades. -/
+theorem isFlatOver_cokernel_of_fin_grades {n : ℕ}
+    {L : Fin (n + 1) → Subobject M} (hm : Monotone L)
+    (hg : ∀ i : Fin n, IsFlatOver (cokernel (ofLE _ _ (hm i.castSucc_le_succ))) π)
+    (hv : IsFlatOver (cokernel (L (Fin.last n)).arrow) π)
+    (r : Fin (n + 1)) : IsFlatOver (cokernel (L r).arrow) π := by
+  induction r using Fin.reverseInduction with
+  | last => exact hv
+  | cast r ih =>
+    rw [← ofLE_arrow (hm r.castSucc_le_succ)]
+    exact (flatOver π).prop_X₂_of_shortExact
+      (TauCeti.cokernelCompSequence_shortExact _ _)
+      (hg r) ih
+
 /-- For an integer filtration it suffices to check the individual steps
 strictly below the cut. The ranks of those steps need not be prescribed. -/
 theorem isFlatOver_cokernel_of_int_grades {U : ℤ → Subobject M} (ha : Antitone U)
