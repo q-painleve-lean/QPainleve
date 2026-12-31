@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Module.FinitePresentation
 public import Mathlib.RingTheory.Finiteness.Projective
 import TauCeti.Algebra.Module.Projective.Complement
 import TauCeti.Algebra.Module.FinitePresentation
-import Mathlib.LinearAlgebra.Dual.Lemmas
+import QPainleve.LinearAlgebra.Dual.Prod
 
 /-! # Finiteness of the equations in a transpose -/
 
@@ -57,3 +57,19 @@ theorem finitePresentation_coker_dualMap {R M N : Type*} [CommRing R]
   exact Module.FinitePresentation.quotient d.fg_range_dualMap
 
 end LinearMap
+
+namespace Submodule
+
+open LinearMap
+
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    {B : Submodule R (Dual R M)}
+
+/-- Every finitely generated system of forms is the dual image of
+a map into a finite free module. -/
+theorem FG.exists_range_dualMap_eq (h : B.FG) :
+    ∃ (n : ℕ) (d : M →ₗ[R] Fin n → R), range d.dualMap = B := by
+  obtain ⟨n, g, rfl⟩ := fg_iff_exists_fin_generating_family.mp h
+  exact ⟨n, LinearMap.pi g, range_dualMap_pi_eq_span g⟩
+
+end Submodule

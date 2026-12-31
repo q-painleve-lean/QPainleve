@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Faithful
-public import QPainleve.RingTheory.Flat.FaithfullyFlat.ScalarTower
+public import QPainleve.RingTheory.Flat.FaithfullyFlat.Tensor
 import QPainleve.LinearAlgebra.Dual.Annihilator
 import QPainleve.LinearAlgebra.Dual.BaseChange
 import TauCeti.RingTheory.FittingIdeal.Determinant

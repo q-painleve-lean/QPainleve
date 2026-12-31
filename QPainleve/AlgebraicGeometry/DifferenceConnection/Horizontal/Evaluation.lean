@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Horizontal
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Horizontal.Basic
 
 /-! # Evaluation of linear systems of regular horizontal maps
 

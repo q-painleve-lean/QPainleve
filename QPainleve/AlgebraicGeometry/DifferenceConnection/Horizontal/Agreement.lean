@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.DifferenceConnection.Evaluation
+public import QPainleve.AlgebraicGeometry.DifferenceConnection.Horizontal.Evaluation
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AgreementIdeal.Equations
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.AgreementIdeal.Flag.Equations
 
