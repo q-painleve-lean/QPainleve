@@ -55,10 +55,6 @@ theorem forall_mem_invtSubmodule_saturation (U : Submodule K[T;T⁻¹] M)
     rw [← MulEquivClass.map_nonZeroDivisors e]
     exact Submonoid.mem_map_of_mem e hr
 
-/-- Coefficient submodules stable under the full torus action, ordered by inclusion. -/
-abbrev InvariantSubmodule (ρ : OrientedTorus o h q →ₐ[K] Module.End K M) :=
-  {S : Submodule K M // ∀ l, S ∈ (ρ l).invtSubmodule}
-
 /-- View an invariant coefficient submodule as a Laurent submodule
 with the chosen character acting as the variable. -/
 def invariantLaurent (S : InvariantSubmodule a) : Submodule K[T;T⁻¹] M :=

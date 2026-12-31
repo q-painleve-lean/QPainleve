@@ -48,7 +48,7 @@ local notation "F" => Function.extend v P (fun _ ↦ ⊤)
 local notation "H" => F u 0 ⊓ F (-u) 0
 local notation "D" => Submodule.restrictScalars K
   (Submodule.comap f (Submodule.restrictScalars K[T;T⁻¹] V))
-local notation "J" => ⨆ j : ℤ, (F u j ⊓ F (-u) (-j)) ⊓ (D)
+local notation "J" => matchingIntersections (F u) (F (-u)) (D)
 
 include ha he hx hu hex
 
@@ -71,12 +71,12 @@ include hf ht hm in
 /-- The submodule generated at the central vertical intersection is the
 least invariant representative with both losses zero. The only stability
 required of the rational subspace is invariance of its full preimage. -/
-theorem isLeast_iSup_inf_opposite_with_span_image_eq :
+theorem isLeast_matchingIntersections_with_span_image_eq :
     IsLeast {S : Submodule K M | (∀ l, S ∈ (a l).invtSubmodule) ∧ span L (f '' S) = V ∧
       (H) ⊓ S = (H) ⊓ (D) ∧ (F u 0 ⊓ S) ⊔ (F (-u) 0 ⊓ S) = S} (J) := by
-  have hmin := isLeast_iSup_inf_opposite (isRayEquivariant_extend he u)
+  have hmin := isLeast_matchingIntersections (isRayEquivariant_extend he u)
     (isRayEquivariant_extend he (-u)) ht hm
-  have hle : (J) ≤ (D) := iSup_le fun _ ↦ inf_le_right
+  have hle : (J) ≤ (D) := matchingIntersections_le
   refine ⟨⟨hmin.1.1, span_image_eq_of_inf_opposite_le ha he hx f hu hex V 0 0 ?_ hmin.1.2 hle,
     le_antisymm (inf_le_inf_left _ hle) (le_inf inf_le_left hmin.1.2), ?_⟩, ?_⟩
   · rintro i n (⟨hi, hn⟩ | ⟨hi, hn⟩)
@@ -87,7 +87,7 @@ theorem isLeast_iSup_inf_opposite_with_span_image_eq :
         ha (fun _ ↦ show Antitone (⊤ : ℤ → Submodule K M) from fun _ _ _ ↦ le_rfl) w
     have hb : Monotone fun j ↦ F (-u) (-j) := fun _ _ h ↦ ha' _ (neg_le_neg h)
     have hcov := (ha' u).inf_sup_inf_iSup_eq hb (D) 0
-    rw [neg_zero] at hcov
+    rw [neg_zero, ← matchingIntersections_def] at hcov
     exact le_antisymm (sup_le inf_le_right inf_le_right)
       (hcov.ge.trans (sup_le_sup (inf_le_inf_right _ (ha' u (Order.le_succ 0))) le_rfl))
   · rintro S ⟨hs, -, heq, -⟩

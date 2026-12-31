@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Rational
-public import QPainleve.Algebra.QuantumTorus.Ray.Matching
+public import QPainleve.Algebra.QuantumTorus.Ray.Representatives
 public import QPainleve.ToricQConnection.Filtration.Opposite.Rational
 import TauCeti.Logic.Function.Extend
 
@@ -25,75 +25,6 @@ open scoped nonZeroDivisors
 open Module Multiplicative TauCeti TwistedMonoidAlgebra Function Submodule LaurentPolynomial
 
 namespace QPainleve.IntegralTorus
-
-section
-
-variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {K M : Type*} [CommSemiring K] {q : Kˣ}
-    [AddCommMonoid M] [Module K M] {a : OrientedTorus o h q →ₐ[K] Module.End K M}
-    {x : Dual ℤ N} [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
-    (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
-    {W : Type*} [AddCommMonoid W] [Module K[T;T⁻¹] W]
-    (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
-    {L : Type*} [CommSemiring L] [Algebra K[T;T⁻¹] L] [IsLocalization K[T;T⁻¹]⁰ L]
-    [Module L W] [IsScalarTower K[T;T⁻¹] L W]
-    {u : N} {A B : ℤ → Submodule K M}
-    (hp : IsRayEquivariant a u A) (hq : IsRayEquivariant a (-u) B)
-    {m : Dual ℤ N} (hm : m u = 1)
-    {w : N} (hw : x w = 1)
-    {σ : L →+* L} {G : W →ₛₗ[σ] W}
-    (hg : Function.Semiconj f (a (of (ofAdd (o.intersectionForm w)))) G)
-
-local notation "H" => A 0 ⊓ B 0
-local notation "D" => invariantComap hx f hw hg
-
-variable (V : {V : Submodule L W // V.comap G = V})
-    (hspan : span L (f '' (↑((A 0 ⊓ B 0) ⊓ (invariantComap hx f hw hg V).val) : Set M)) =
-      V.val)
-local notation "J" => matchingIntersections A B (Subtype.val (D V))
-
-include hp hq hm hspan
-
-/-- The representatives with full central intersection form an interval
-as soon as this intersection spans the rational subspace. -/
-theorem mem_Icc_matchingIntersections_iff (S : InvariantSubmodule a) :
-    S.val ∈ Set.Icc (J) (D V).val ↔
-      invariantSpan hx f hg S = V ∧ (H) ⊓ S.val = (H) ⊓ (D V).val := by
-  have gi := invariantSpanGI hx f hw hg
-  have hi := isLeast_iSup_inf_opposite hp hq (D V).property hm
-  constructor
-  · rintro ⟨hl, hr⟩
-    have hc := hi.1.2.trans hl
-    refine ⟨le_antisymm ((gi.gc S V).mpr hr) ?_,
-      le_antisymm (inf_le_inf_left _ hr) (le_inf inf_le_left hc)⟩
-    change V.val ≤ (invariantSpan hx f hg S).val
-    rw [coe_invariantSpan]
-    exact hspan.ge.trans (span_mono (Set.image_mono hc))
-  · rintro ⟨hs, hc⟩
-    exact ⟨hi.2 ⟨S.property, hc.ge.trans inf_le_right⟩, (gi.gc S V).mp hs.le⟩
-
-/-- Adjacent covering selects the generated representative uniquely.
-The rows need only exhaust the full preimage. -/
-theorem eq_matchingIntersections_iff [IsModularLattice (Submodule K M)]
-    (ha : Antitone A) (hb : Antitone B)
-    (ht : (D V).val ≤ ⨆ j, A j) (ht' : (D V).val ≤ ⨆ j, B j)
-    (S : InvariantSubmodule a) :
-    S.val = (J) ↔ invariantSpan hx f hg S = V ∧
-      (H) ⊓ S.val = (H) ⊓ (invariantSaturation hx S).val ∧
-      (A 1 ⊓ S.val) ⊔ (B 0 ⊓ S.val) = S.val := by
-  have hi := mem_Icc_matchingIntersections_iff hx f hp hq hm hw hg V hspan S
-  have hj := isGreatest_iSup_inf_opposite hp hq (D V).property hm ha hb ht ht'
-  constructor
-  · intro hs
-    obtain ⟨hl, hh⟩ := hi.mp (by rw [hs]; exact Set.left_mem_Icc.mpr hj.1.1)
-    refine ⟨hl, ?_, by rw [hs]; exact hj.1.2.2⟩
-    rwa [← invariantComap_invariantSpan hx f hw hg, hl]
-  · rintro ⟨hl, hh, hc⟩
-    rw [← invariantComap_invariantSpan hx f hw hg, hl] at hh
-    exact le_antisymm (hj.2 ⟨(invariantSpanGI hx f hw hg).gc.le_u hl.le, S.property, hc⟩)
-      (hi.mpr ⟨hl, hh⟩).1
-
-end
 
 variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
     {h : finrank ℤ N = 2} {K M : Type*} [CommRing K] {q : Kˣ}
@@ -136,9 +67,11 @@ private theorem eq_generated_iff_of_finite (S : InvariantSubmodule a) :
     simp
   obtain ⟨hp, ht₁⟩ := ht u (.inl rfl)
   obtain ⟨hq, ht₂⟩ := ht (-u) (.inr rfl)
-  refine eq_matchingIntersections_iff hx f (isRayEquivariant_extend he u)
-    (isRayEquivariant_extend he (-u)) hm hw hg V ?_ hp hq (by simp [ht₁]) (by simp [ht₂]) S
-  rw [coe_invariantComap]
+  have hd := (D V).property
+  rw [coe_invariantComap] at hd
+  rw [coe_invariantComap, ← Subtype.val_inj, coe_invariantSpan]
+  refine eq_matchingIntersections_iff (isRayEquivariant_extend he u)
+    (isRayEquivariant_extend he (-u)) hm hx f V.val hd ?_ hp hq (by simp [ht₁]) (by simp [ht₂]) S
   refine span_image_inf_opposite_inter_preimage ha he hx f hu 0 0 hex ?_ V.val
   rintro i n (⟨hi, hn⟩ | ⟨hi, hn⟩)
   · exact hf i n (.inl hi) hn
@@ -154,7 +87,7 @@ takes the rational span. -/
 def oppositeRepresentativeOrderIso : Stable ≃o Reps :=
   Equiv.toOrderIso {
     toFun V :=
-      let hj := iSup_inf_opposite_mem_invtSubmodule (isRayEquivariant_extend he u)
+      let hj := matchingIntersections_mem_invtSubmodule (isRayEquivariant_extend he u)
         (isRayEquivariant_extend he (-u)) (D V).property
       ⟨⟨_, hj⟩, ((eq_generated_iff_of_finite ha he hx f hu hex hf hm hw hg V ⟨_, hj⟩).mp rfl).2⟩
     invFun S := invariantSpan hx f hg S.val
@@ -165,8 +98,7 @@ def oppositeRepresentativeOrderIso : Stable ≃o Reps :=
         ⟨rfl, S.property⟩).symm }
     (fun U V h ↦ by
       change matchingIntersections _ _ (D U).val ≤ matchingIntersections _ _ (D V).val
-      rw [matchingIntersections_eq, matchingIntersections_eq]
-      exact iSup_mono fun _ ↦ inf_le_inf_left _ ((invariantSpanGI hx f hw hg).gc.monotone_u h))
+      exact matchingIntersections_mono ((invariantSpanGI hx f hw hg).gc.monotone_u h))
     (fun _ _ h ↦ (invariantSpanGI hx f hw hg).gc.monotone_l h)
 
 @[simp] theorem coe_oppositeRepresentativeOrderIso_apply :

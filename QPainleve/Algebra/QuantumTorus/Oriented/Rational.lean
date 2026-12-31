@@ -23,23 +23,6 @@ variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2
     {h : finrank ℤ N = 2} {K M : Type*} [CommSemiring K] {q : Kˣ}
     [AddCommMonoid M] [Module K M] {a : OrientedTorus o h q →ₐ[K] Module.End K M}
 
-section
-
-variable {R L W : Type*} [Semiring R] [Semiring L] [SMul K R] [SMul R L]
-    [Module R M] [IsScalarTower K R M] [AddCommMonoid W] [Module R W] [Module L W]
-    [IsScalarTower R L W] (f : M →ₗ[R] W) (V : Submodule L W)
-    (hD : ∀ l, ((V.restrictScalars R).comap f).restrictScalars K ∈ (a l).invtSubmodule)
-
-/-- Bundle a full preimage given its invariance under the torus. -/
-def InvariantSubmodule.comap : InvariantSubmodule a :=
-  ⟨((V.restrictScalars R).comap f).restrictScalars K, hD⟩
-
-@[simp] theorem InvariantSubmodule.coe_comap :
-    (InvariantSubmodule.comap f V hD).val =
-      ((V.restrictScalars R).comap f).restrictScalars K := (rfl)
-
-end
-
 variable {x : Dual ℤ N} [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
     (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
     {W : Type*} [AddCommMonoid W] [Module K[T;T⁻¹] W]
@@ -118,6 +101,9 @@ def invariantSpanGIOfInvariantComap
     GaloisInsertion (invariantSpan hx f he) (fun V ↦ InvariantSubmodule.comap f V.val (hD V)) := by
   apply GaloisConnection.toGaloisInsertion
   · intro S V
+    change (invariantSpan hx f he S).val ≤ V.val ↔
+      S.val ≤ (InvariantSubmodule.comap f V.val (hD V)).val
+    rw [InvariantSubmodule.coe_comap]
     exact span_image_le_iff
   · intro V
     change V.val ≤ (invariantSpan hx f he (InvariantSubmodule.comap f V.val (hD V))).val

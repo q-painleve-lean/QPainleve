@@ -18,9 +18,30 @@ open Module Multiplicative TauCeti TwistedMonoidAlgebra Submodule
 namespace QPainleve.IntegralTorus
 
 variable {N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
-    {h : finrank ℤ N = 2} {R M : Type*} [CommSemiring R] {q : Rˣ}
-    [AddCommMonoid M] [Module R M] {a : OrientedTorus o h q →ₐ[R] Module.End R M}
-    {S : Submodule R M}
+    {h : finrank ℤ N = 2} {K M : Type*} [CommSemiring K] {q : Kˣ}
+    [AddCommMonoid M] [Module K M] {a : OrientedTorus o h q →ₐ[K] Module.End K M}
+    {S : Submodule K M}
+
+/-- Coefficient submodules stable under the full torus action, ordered by inclusion. -/
+abbrev InvariantSubmodule (ρ : OrientedTorus o h q →ₐ[K] Module.End K M) :=
+  {S : Submodule K M // ∀ l, S ∈ (ρ l).invtSubmodule}
+
+section
+
+variable {R L W : Type*} [Semiring R] [Semiring L] [SMul K R] [SMul R L]
+    [Module R M] [IsScalarTower K R M] [AddCommMonoid W] [Module R W] [Module L W]
+    [IsScalarTower R L W] (f : M →ₗ[R] W) (V : Submodule L W)
+    (hD : ∀ l, ((V.restrictScalars R).comap f).restrictScalars K ∈ (a l).invtSubmodule)
+
+/-- Bundle a full preimage given its invariance under the torus. -/
+def InvariantSubmodule.comap : InvariantSubmodule a :=
+  ⟨((V.restrictScalars R).comap f).restrictScalars K, hD⟩
+
+@[simp] theorem InvariantSubmodule.coe_comap :
+    (InvariantSubmodule.comap f V hD).val =
+      ((V.restrictScalars R).comap f).restrictScalars K := (rfl)
+
+end
 
 /-- A character maps an invariant submodule onto itself because its inverse
 also acts through the torus. -/
