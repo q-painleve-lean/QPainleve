@@ -61,53 +61,6 @@ theorem finite_projective_sections_cokernel_of_surjective_app_inf
     (affineCoordinateAlgEquiv R i) Polynomial.monic_X hi
   rwa [affineCoordinateAlgEquiv_X, basicOpen_affineCoordinate, Proj.basicOpen_mul]
 
-/-- When the map is surjective on the torus, restriction identifies degree-zero
-cohomology of its cokernel with the pair of chart sections over the base. -/
-noncomputable def cokernelCohomologyZeroProdEquiv
-    (hf : Function.Surjective (f.app (D(0) ⊓ D(1)))) :
-    Cohomology (cokernel f) 0 ≃ₗ[R]
-      (((sectionsBasePresheafFunctor R).obj (cokernel f)).obj (op D(0))) ×
-      (((sectionsBasePresheafFunctor R).obj (cokernel f)).obj (op D(1))) := by
-  let Q := cokernel f
-  let : ∀ W, Algebra R Γ(P, W) := (P).algebraOfOver R
-  let : ∀ W, Module R Γ(Q, W) := sectionsBaseModule R Q
-  have := isScalarTower_sections R Q
-  have := isScalarTower_cohomology R P Q 0
-  have h := (f.subsingleton_cokernel_iff_surjective_app
-    ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))).mpr hf
-  exact (Q.cohomologyZeroProdEquivOfSubsingletonInf
-    (basicOpen_coord_sup_eq_top R) h).restrictScalars R
-
-/-- The forward map restricts the global section to both charts. -/
-@[simp] theorem cokernelCohomologyZeroProdEquiv_apply
-    (hf : Function.Surjective (f.app (D(0) ⊓ D(1)))) (x : Cohomology (cokernel f) 0) :
-    cokernelCohomologyZeroProdEquiv R f hf x =
-      ((cokernel f).presheaf.map D(0).leTop.op (cohomologyZeroEquiv (cokernel f) x),
-       (cokernel f).presheaf.map D(1).leTop.op (cohomologyZeroEquiv (cokernel f) x)) := by
-  exact (cokernel f).cohomologyZeroProdEquivOfSubsingletonInf_apply
-    (basicOpen_coord_sup_eq_top R) ((f.subsingleton_cokernel_iff_surjective_app
-      ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))).mpr hf) x
-
-/-- Restricting the glued section to chart 0 recovers its first component. -/
-@[simp] theorem cokernelCohomologyZeroProdEquiv_symm_left
-    (hf : Function.Surjective (f.app (D(0) ⊓ D(1))))
-    (p : Γ(cokernel f, D(0)) × Γ(cokernel f, D(1))) :
-    (cokernel f).presheaf.map D(0).leTop.op (cohomologyZeroEquiv (cokernel f)
-      ((cokernelCohomologyZeroProdEquiv R f hf).symm p)) = p.1 := by
-  exact (cokernel f).cohomologyZeroProdEquivOfSubsingletonInf_symm_left
-    (basicOpen_coord_sup_eq_top R) ((f.subsingleton_cokernel_iff_surjective_app
-      ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))).mpr hf) p
-
-/-- Restricting the glued section to chart 1 recovers its second component. -/
-@[simp] theorem cokernelCohomologyZeroProdEquiv_symm_right
-    (hf : Function.Surjective (f.app (D(0) ⊓ D(1))))
-    (p : Γ(cokernel f, D(0)) × Γ(cokernel f, D(1))) :
-    (cokernel f).presheaf.map D(1).leTop.op (cohomologyZeroEquiv (cokernel f)
-      ((cokernelCohomologyZeroProdEquiv R f hf).symm p)) = p.2 := by
-  exact (cokernel f).cohomologyZeroProdEquivOfSubsingletonInf_symm_right
-    (basicOpen_coord_sup_eq_top R) ((f.subsingleton_cokernel_iff_surjective_app
-      ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))).mpr hf) p
-
 end
 
 variable (hm : isFiniteLocallyFree (projectiveLine R) M)
@@ -155,7 +108,7 @@ theorem shortExact_cokernelSequence_and_baseChange_of_bijective_app_inf
   have hV := isAffineOpen_basicOpen_coord R 1
   have h := (f.subsingleton_cokernel_iff_surjective_app (hU.inf hV)).mpr hf.2
   have hUV := basicOpen_coord_sup_eq_top R
-  let e := cokernelCohomologyZeroProdEquiv R f hf.2
+  let e := Q.cohomologyZeroBaseProdEquivOfSubsingletonInf R hUV h
   obtain ⟨_, h₀, h₁⟩ := hc 0
   obtain ⟨_, h₂, h₃⟩ := hc 1
   have hv := TauCeti.AlgebraicGeometry.Scheme.Modules.subsingleton_cohomology_succ Q hUV 0
