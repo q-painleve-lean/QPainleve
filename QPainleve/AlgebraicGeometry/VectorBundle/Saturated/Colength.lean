@@ -6,11 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Sections
-import QPainleve.RingTheory.Length.FiniteType
+public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.Colength
 import QPainleve.AlgebraicGeometry.Modules.AffineSubmodule.PrincipalParts
-import QPainleve.AlgebraicGeometry.Modules.AffineSubmodule.FiniteColength
-import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.SectionsMap
-import TauCeti.RingTheory.Length
 
 /-! # Colength in the bundle of a generic span
 
@@ -42,10 +39,8 @@ in `S` imposes only a finite length condition on sections. -/
 theorem isFiniteLength_quotient_comap_saturatedSubbundleι :
     IsFiniteLength Γ(X, A) (Γ((E.saturatedSubbundle L hX).obj, A) ⧸
       S.comap ((E.saturatedSubbundleι L hX).hom.appₗ A)) := by
-  have := IsNormalScheme.isDedekindDomain_of_isAffineOpen hX hA
-  have := finite_sections_of_isAffineOpen (E.saturatedSubbundle L hX).obj A hA
-  apply Module.IsTorsion.isFiniteLength
-  rwa [isTorsion_quotient_comap_appₗ_iff hA, range_genericFiber_map_saturatedSubbundleι]
+  exact isFiniteLength_quotient_comap_appₗ hA S hX (E.saturatedSubbundleι L hX)
+    (by rwa [range_genericFiber_map_saturatedSubbundleι])
 
 include hA hX in
 /-- Each principal parts map has the same image on an arbitrary lattice
@@ -63,17 +58,14 @@ theorem image_eq_image_saturatedSubbundleι [JacobsonSpace X]
   have : IsAffine A.toScheme := hA
   let W : X.affineOpens := ⟨A, hA⟩
   have hn := isFiniteLength_quotient_comap_saturatedSubbundleι hA S hX L hS.ge
-  let D := ofFiniteColength W N hn
-  have hc := closure_stalkSupport_quotient_ofFiniteColength_subset W N hn
   let g := (f : Γ(E.obj, A) →+ P).comp (j.appₗ A).toAddMonoidHom
   have hg (t) : g ((E.saturatedSubbundle L hX).obj.presheaf.map i.op t) = 0 := by
     change f (j.appₗ A _) = 0
     rw [Hom.appₗ_apply, j.naturality_apply]
     exact hf _
-  have he := D.image_sections_eq_range i inf_le_left hc hU g hg
-  change (f ∘ (j.appₗ A)) '' D.sections A = Set.range (f ∘ (j.appₗ A)) at he
-  rw [Set.image_comp, Set.range_comp, ← Submodule.map_coe, D.sections_eq W,
-    ofFiniteColength_submodule,
+  have he := image_eq_range_of_isFiniteLength W N hn i hU g hg
+  change (f ∘ (j.appₗ A)) '' S.comap (j.appₗ A) = Set.range (f ∘ (j.appₗ A)) at he
+  rw [Set.image_comp, Set.range_comp, ← Submodule.map_coe,
     Submodule.map_comap_eq_of_le ((le_range_appₗ_saturatedSubbundleι_iff hX L S).mpr hS.le)] at he
   exact he
 
@@ -87,7 +79,7 @@ theorem finite_quotient_comap_saturatedSubbundleι (k : Type u) [CommRing k] [Is
     [X.Over (Spec (.of k))] [LocallyOfFiniteType (X ↘ Spec (.of k))] :
     Module.Finite k (Γ((E.saturatedSubbundle L hX).obj, A) ⧸
       S.comap ((E.saturatedSubbundleι L hX).hom.appₗ A)) := by
-  have := finiteType_sections_of_locallyOfFiniteType k X ⟨A, hA⟩
-  exact (isFiniteLength_quotient_comap_saturatedSubbundleι hA S hX L hL).finite_of_finiteType k
+  exact finite_quotient_comap_appₗ hA S hX (E.saturatedSubbundleι L hX)
+    (by rwa [range_genericFiber_map_saturatedSubbundleι]) k
 
 end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf

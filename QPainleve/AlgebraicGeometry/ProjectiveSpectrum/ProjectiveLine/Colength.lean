@@ -87,12 +87,9 @@ theorem index_prod_le_degree_and_eq_iff :
         ((N) ⊴ₗ E.saturatedSubbundleι L hX)).hom.hom) hX)
     (f.prod g).index ≤ d ∧ ((f.prod g).index = d ↔
       T = LinearMap.range ((E.saturatedSubbundleι L hX).hom.appₗ (U ⊓ V))) := by
-  intro d
-  obtain ⟨-, -, hfin, hi⟩ :=
-    finite_and_index_prod_eq_degree_sub_finrank L hUV hU hV T e hf hg sf sg hT
-  have ht := (le_range_appₗ_saturatedSubbundleι_iff hX L T).mpr hT.le
-  rw [hi, sub_eq_self, Nat.cast_eq_zero, Module.finrank_eq_zero_iff_of_free,
-    Submodule.Quotient.subsingleton_iff, ← LinearMap.range_le_iff_comap]
-  exact ⟨sub_le_self _ (Int.natCast_nonneg _), ⟨le_antisymm ht, Eq.ge⟩⟩
+  have h := index_prod_le_eulerCharBelow_and_eq_iff hX L hUV hU hV T e hf hg sf sg hT
+  rw [eulerCharBelow_eq_degree_twist_one, degree_actionObj k hX, rank_saturatedSubbundle] at h
+  rw [degree_saturatedSubbundle_range_actionHomRight]
+  exact h
 
 end TauCeti.AlgebraicGeometry.projectiveLine

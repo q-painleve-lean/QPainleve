@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.AffineSubmodule.Restriction
+import QPainleve.AlgebraicGeometry.Modules.AffineSubmodule.FiniteColength
 import TauCeti.AlgebraicGeometry.Modules.Epi
 
 /-! # Principal parts outside the support of a modification
@@ -73,5 +74,17 @@ theorem image_sections_eq_range (hU : IsAffineOpen U) {P : Type*} [AddMonoid P]
   obtain ⟨t, ht⟩ := D.exists_sub_map_mem_sections i hi h hU x
   refine ⟨_, ht, ?_⟩
   rw [← add_zero (f (_ - _)), ← hf t, ← map_add, sub_add_cancel]
+
+/-- A finite-colength submodule on an affine chart realizes every principal
+part modulo restrictions from a larger affine open. -/
+theorem image_eq_range_of_isFiniteLength [JacobsonSpace X] (W : X.affineOpens)
+    [QuasiCompact W.val.ι] (N : Submodule Γ(X, W) Γ(M, W))
+    (hn : IsFiniteLength Γ(X, W) (Γ(M, W) ⧸ N)) (i : W.val ⟶ U) (hU : IsAffineOpen U)
+    {P : Type*} [AddMonoid P] {F : Type*} [FunLike F Γ(M, W) P]
+    [AddMonoidHomClass F Γ(M, W) P] (f : F) (hf : ∀ t, f (M.presheaf.map i.op t) = 0) :
+    f '' N = Set.range f := by
+  have h := (ofFiniteColength W N hn).image_sections_eq_range i inf_le_left
+    (closure_stalkSupport_quotient_ofFiniteColength_subset W N hn) hU f hf
+  rwa [sections_eq _ W, ofFiniteColength_submodule] at h
 
 end AlgebraicGeometry.Scheme.Modules.AffineSubmoduleData
