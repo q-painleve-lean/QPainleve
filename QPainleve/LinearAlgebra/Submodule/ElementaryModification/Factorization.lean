@@ -6,15 +6,15 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
-import TauCeti.LinearAlgebra.Isomorphisms
+import QPainleve.LinearAlgebra.Submodule.ElementaryModification.Basic
 import TauCeti.RingTheory.Ideal.Colon
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-!
 # Scalar factorizations through injective linear maps
 
-For an injection the scaled inverse with kernel multiplier one is the
-unique backward map whose two composites are scalar multiplication.
+An injection admits a unique complementary factor for a scalar precisely
+when the scalar annihilates its cokernel.
 The criterion descends to successive quotients along a surjection.
 -/
 
@@ -42,15 +42,11 @@ theorem existsUnique_backward_iff :
   · rintro ⟨Y, ⟨h, -⟩, -⟩
     exact mem_annihilator_cokernel h
   · intro h
-    have hk : (1 : L) ∈ Module.annihilator L (ker X) := by
-      simp [ker_eq_bot.mpr hX, Module.mem_annihilator]
-    have hcomp : X ∘ₗ X.scaledInverse hk h = f • LinearMap.id := by
-      rw [comp_scaledInverse, mul_one]
-      rfl
-    refine ⟨X.scaledInverse hk h, ⟨hcomp, ?_⟩, fun Y hY ↦ ?_⟩
-    · rw [scaledInverse_comp, mul_one]
-      rfl
-    · exact (cancel_left hX).mp (hY.1.trans hcomp.symm)
+    obtain ⟨Y, hXY, hYX⟩ :=
+      exists_mul_factor_of_injective hX (Submodule.mem_annihilator_quotient_iff.mp h)
+    have hcomp : X ∘ₗ Y = f • LinearMap.id := LinearMap.ext hXY
+    exact ⟨Y, ⟨hcomp, LinearMap.ext hYX⟩, fun Z hZ ↦
+      (cancel_left hX).mp (hZ.1.trans hcomp.symm)⟩
 
 /-- A square on forward arrows determines a square on backward arrows.
 Only the receiving forward arrow has to be injective. -/

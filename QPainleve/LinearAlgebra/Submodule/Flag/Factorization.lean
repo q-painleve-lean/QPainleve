@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Submodule.Flag
+public import QPainleve.LinearAlgebra.Submodule.Flag.Basic
 public import QPainleve.LinearAlgebra.Submodule.ElementaryModification.Factorization
 
 /-!
-# Ordinary flags on a marked ray
+# Scalar factorizations along descending flags
 
 For a quotient map `π : P →ₗ[L] C` the order isomorphism
 `LinearMap.flagOrderIsoOfSurjective` sends a descending flag in `C`
@@ -18,7 +18,7 @@ images directly, so the statements also apply to any interval of a flag.
 
 The inclusions of successive inverse images admit a unique family of
 backward arrows precisely when each graded piece downstairs is killed by
-the corresponding mark. A map at the first vertex extends uniquely over
+the corresponding scalar. A map at the first vertex extends uniquely over
 both sets of arrows if and only if the induced map preserves the flag.
 Repeated equations and stationary steps are allowed.
 -/
@@ -27,7 +27,7 @@ public section
 
 open LinearMap Submodule
 
-namespace QPainleve.ToricQConnection.RayFlag
+namespace Submodule.Flag
 
 variable {L P C : Type*} [CommRing L] [AddCommGroup P] [Module L P]
   [AddCommGroup C] [Module L C] {π : P →ₗ[L] C} (hπ : Function.Surjective π)
@@ -38,7 +38,7 @@ local notation "X" => (fun i : Fin n ↦
   inclusion (comap_mono (f := π) (hF (Fin.castSucc_le_succ i))))
 
 include hπ in
-/-- Simultaneous factorization of all marks, including the edge from the
+/-- Simultaneous factorization of all scalars, including the edge from the
 kernel when the last step downstairs is zero. -/
 theorem existsUnique_backward_iff :
     (∃! Y : ∀ i : Fin n, V i.castSucc →ₗ[L] V i.succ,
@@ -94,4 +94,4 @@ theorem existsUnique_morphism_iff
     exact funext fun j ↦ (cancel_left (W j).injective_subtype).mp
       (subtype_comp_eq_of_comp_inclusion («V» := (V)) («W» := (W)) h₀ hB j)
 
-end QPainleve.ToricQConnection.RayFlag
+end Submodule.Flag
