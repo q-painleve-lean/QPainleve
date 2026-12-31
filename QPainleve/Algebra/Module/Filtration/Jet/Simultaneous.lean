@@ -6,9 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Jet.Recovery
-import TauCeti.Algebra.Module.Submodule.Map
 import QPainleve.Algebra.Module.Filtration.Intersection
-import QPainleve.Algebra.Module.Submodule.Directed.Basic
 
 /-! # Simultaneous approximation at steps raised by a common operator -/
 
@@ -43,20 +41,5 @@ theorem HasPolynomialDenominators.iInf_sup_eq_top [Finite ι] (h : H.HasPolynomi
     rw [← add_assoc]
     exact ht i _
   simpa only [F, add_zero] using h.sup_eq_top hm he hs 0
-
-/-- For filtrations pulled back along an intertwining map, simultaneous jets
-can be represented in any submodule of the source admitting polynomial denominators. -/
-theorem HasPolynomialDenominators.iInf_sup_eq_top_comap [Finite ι]
-    {N : Type*} [AddCommGroup N] [Module R N] {g : N →ₗ[R] M} {D : End R N}
-    {K : Submodule R N} (hK : K.HasPolynomialDenominators D)
-    (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ j, P i j = ⊤)
-    (ht : ∀ i j, (P i j).map T ≤ P i (j + 1)) (c : ι → ℤ)
-    (he : T ∘ₗ g = g ∘ₗ D) :
-    (⨅ i, (P i (c i)).comap g) ⊔ K = ⊤ := by
-  refine hK.iInf_sup_eq_top (P := fun i j ↦ (P i j).comap g)
-    (fun i _ _ hij ↦ comap_mono (ha i hij)) (fun i ↦ ?_) (fun i j ↦ ?_) c
-  · rw [← comap_iSup_of_directed _ (ha i).directed_le, hex, comap_top]
-  · exact map_comap_le_comap_of_intertwine (map_le_iff_le_comap.mp (ht i j))
-      (fun x ↦ DFunLike.congr_fun he x)
 
 end Submodule

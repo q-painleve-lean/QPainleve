@@ -44,9 +44,6 @@ variable {ι N : Type*} [AddCommGroup N] [Module.Free ℤ N] {o : Orientation �
     [AddCommGroup M] [Module R M] {a : OrientedTorus o h q →ₐ[R] Module.End R M}
     {v : ι → N} {P : ι → ℤ → Submodule R M} {u w : N} {x : Dual ℤ N}
     (pos : Option {i // v i = u}) (neg : Option {i // v i = -u})
-    (hv : ∀ i, i ∈ pos.map Subtype.val ∨ i ∈ neg.map Subtype.val →
-      IsRayEquivariant a (v i) (P i) ∧ Antitone (P i) ∧ (⨆ j, P i j) = ⊤ ∧
-      (∃ d : Dual ℤ N, d (v i) = 1) ∧ Module.Finite R ((P i 0).Subquotient (P i 1)))
     (hu : x u = 0) (hw : x w = 1) (hinj : Set.InjOn v {i | x (v i) ≠ 0})
     {A : Type*} [CommSemiring A] [Algebra R A] [Module A M] [IsScalarTower R A M]
     {b : Aˣ} (hb : Algebra.lsmul R R M (b : A) = a (of (ofAdd x)))
@@ -101,7 +98,7 @@ theorem finite_and_diagonalIndex_inf_eq_degree_of_invariant [Finite κ]
       FiniteLocallyFreeSheaf.degree R (((O₁) ⊙ₗ E).saturatedSubbundle
         (LinearMap.range ((genericFiber (projectiveLine R)).map ((O₁) ⊴ₗ
           E.saturatedSubbundleι L hX)).hom.hom) hX) := by
-  obtain ⟨sl, sr⟩ := surjective_pi_mkQ_inf_of_opposite_denominators hd hn hinj hh c
+  obtain ⟨sl, sr⟩ := surjective_pi_mkQ_inf_of_opposite_denominators hinj hd hn hh c
   refine projectiveLine.finite_and_diagonalIndex_inf_eq_degree L hUV hU hV
     (fun i : κ ↦ P i.val (c i)) (fun i ↦ 0 < x (v i.val)) (D := D) e hD hl ?_ sl sr
   intro y hy
@@ -111,13 +108,17 @@ theorem finite_and_diagonalIndex_inf_eq_degree_of_invariant [Finite κ]
 
 local notation "H" => (F₊ r ⊓ F₋ s : Submodule R M)
 
-include hv hu hw hinj hb hg p hZ hUV hU hV in
+include hu hw hinj hb hg p hZ hUV hU hV in
 /-- The nonvertical diagonal on the full preimage of an invariant generic
 subspace `Z`, subject to the two opposite cuts, has finite defects. Its
 index is the degree of the saturation of the corresponding `L` in the
 degree-one twist. The comparison with `L` only concerns membership on
 the overlap and the extension tests only concern members of `Z`. -/
 theorem finite_and_diagonalIndex_inf_opposite_eq_degree [Finite κ]
+    (hv : ∀ i, i ∈ pos.map Subtype.val ∨ i ∈ neg.map Subtype.val →
+      IsRayEquivariant a (v i) (P i) ∧ Antitone (P i) ∧ (⨆ j, P i j) = ⊤ ∧
+      (∃ d : Dual ℤ N, d (v i) = 1) ∧ Module.Finite R
+        (((P i 0).comap (D₀).subtype).Subquotient ((P i 1).comap (D₀).subtype)))
     (hn : ∀ i, x (v i) ≠ 0 → IsRayEquivariant a (v i) (P i) ∧
       Antitone (P i) ∧ (⨆ j, P i j) = ⊤ ∧
       (∃ d : Dual ℤ N, d (v i) = 1) ∧ Module.Finite R
@@ -143,6 +144,6 @@ theorem finite_and_diagonalIndex_inf_opposite_eq_degree [Finite κ]
   refine finite_and_diagonalIndex_inf_eq_degree_of_invariant (L := L) hinj hUV hU hV
     hd (fun m hm ↦ ?_) hn e hD c hl hr
   have h : m u = 0 := by rcases hm with rfl | rfl <;> simp [hu]
-  exact (hasPolynomialDenominators_inf_selected pos neg hv h r s).comap rfl
+  exact hasPolynomialDenominators_inf_selected_comap pos neg hd hv h r s
 
 end QPainleve.IntegralTorus

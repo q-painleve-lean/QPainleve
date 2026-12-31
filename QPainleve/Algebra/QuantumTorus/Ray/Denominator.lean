@@ -9,6 +9,7 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.Algebra.Module.Submodule.PolynomialDenominators
 import QPainleve.Algebra.Module.Filtration.Denominator.UnitConstant
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
+import QPainleve.Algebra.Module.Submodule.Directed.Basic
 
 /-! # Polynomial denominators for a character horizontal to a ray -/
 
@@ -77,5 +78,24 @@ theorem hasPolynomialDenominators_inf_selected (hx : x u = 0) (r s : ℤ) :
     (fun i h ↦ hv i (.inl h)) x hx r
   exact hp.inf (denominators_selected (a := a) (P := P) neg
     (fun i h ↦ hv i (.inr h)) x (by simp [hx]) s).1 hm
+
+/-- Finiteness of just the induced vertical grades gives denominators on
+the invariant submodule for both selected cuts. -/
+theorem hasPolynomialDenominators_inf_selected_comap
+    {D : Submodule R M} (hd : ∀ l, D ∈ (a l).invtSubmodule)
+    (hvD : ∀ i, i ∈ pos.map Subtype.val ∨ i ∈ neg.map Subtype.val →
+      IsRayEquivariant a (v i) (P i) ∧ Antitone (P i) ∧ (⨆ j, P i j) = ⊤ ∧
+      (∃ d : Dual ℤ N, d (v i) = 1) ∧ Module.Finite R
+        (((P i 0).comap D.subtype).Subquotient ((P i 1).comap D.subtype)))
+    (hm : x u = 0) (r s : ℤ) :
+    ((F₊ r ⊓ F₋ s).comap D.subtype).HasPolynomialDenominators
+      ((a (of (ofAdd x))).restrict (hd _)) := by
+  have ht := hasPolynomialDenominators_inf_selected (a := a.restrictEnd D hd)
+    (P := fun i j ↦ (P i j).comap D.subtype) pos neg (fun i hi ↦ by
+      obtain ⟨he, ha, hex, hp, hf⟩ := hvD i hi
+      exact ⟨he.comap_subtype hd, fun _ _ h ↦ comap_mono (ha h),
+        by rw [← comap_iSup_of_directed _ ha.directed_le, hex, comap_top], hp, hf⟩) hm r s
+  erw [a.restrictEnd_apply D hd] at ht
+  cases pos <;> cases neg <;> exact ht
 
 end QPainleve.IntegralTorus

@@ -31,12 +31,79 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
     [AddCommGroup M] [Module R M] {a : OrientedTorus o h q →ₐ[R] Module.End R M}
     {v : ι → N} {P : ι → ℤ → Submodule R M} {D H : Submodule R M}
     (he : ∀ i, IsRayEquivariant a (v i) (P i))
-    (hd : ∀ l, D ∈ (a l).invtSubmodule)
     (ha : ∀ i, Antitone (P i)) (hex : ∀ i, ⨆ j, P i j = ⊤)
-    (hf : ∀ i, Module.Finite R (((P i 0).comap D.subtype).Subquotient
-      ((P i 1).comap D.subtype)))
     (hinj : Injective v) (hp : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1)
     {x : Dual ℤ N} (hx : ∀ i, 0 < x (v i))
+
+section
+
+variable (hf : ∀ i, Module.Finite R ((P i 0).Subquotient (P i 1)))
+    (hh : H.HasPolynomialDenominators (a (of (ofAdd x))))
+
+include he ha hex hf hinj hp hx hh
+
+/-- A submodule admitting polynomial denominators for a positive character
+realizes arbitrary principal parts on the rays of its open half-space. -/
+theorem exists_sub_mem_of_halfSpace [Finite ι] (c : ι → ℤ) (z : ι → M) :
+    ∃ y ∈ H, ∀ i, z i - y ∈ P i (c i) := by
+  let _ := Fintype.ofFinite ι
+  obtain ⟨y, hy⟩ := exists_simultaneous_approximation_of_halfSpace (F := P) Finset.univ
+    (fun m ↦ (exists_ray_shift he m).imp fun _ h i _ ↦ h.1 i)
+    (fun i _ ↦ ha i) (fun i _ ↦ hex i)
+    (fun i _ ↦ hf i) hinj.injOn (fun i _ ↦ hp i) (x := x) (fun i _ ↦ hx i) c z
+  have ht (i j) : (P i j).map (a (of (ofAdd x))) ≤ P i (j + 1) :=
+    ((isRayEquivariant_def _ _ _).mp (he i) x j).le.trans
+      (ha i (add_le_add_right (hx i) _))
+  have hs := hh.iInf_sup_eq_top ha hex ht c
+  obtain ⟨u, hu, w, hw, rfl⟩ := mem_sup.mp (hs.ge (show y ∈ ⊤ from mem_top))
+  refine ⟨w, hw, fun i ↦ ?_⟩
+  simpa only [sub_add_eq_sub_sub_swap, sub_add_cancel] using
+    (P i (c i)).add_mem (hy i (Finset.mem_univ _)) ((mem_iInf _).mp hu i)
+
+/-- The diagonal of the rows induced on the denominator submodule is onto. -/
+theorem surjective_pi_mkQ_of_halfSpace [Finite ι] (c : ι → ℤ) :
+    Surjective (LinearMap.pi fun i ↦ ((P i (c i)).comap H.subtype).mkQ) := by
+  apply (surjective_pi_mkQ_iff_exists_sub_mem _).mpr
+  intro w
+  obtain ⟨y, hy, hm⟩ := exists_sub_mem_of_halfSpace he ha hex hinj hp hx hf hh c
+    (fun i ↦ (w i).val)
+  exact ⟨⟨y, hy⟩, hm⟩
+
+/-- Bounded representatives in the denominator submodule realize all jets,
+including when the ordering of the two cuts varies between rows. -/
+theorem surjective_restriction_of_halfSpace [Finite ι] (b c : ι → ℤ) :
+    let B i := P i (b i)
+    let C i := P i (c i)
+    Surjective ((Subquotient.restriction B C).domRestrict
+      (H.comap (⨅ i, B i).subtype)) := by
+  intro B C
+  let Q i := P i ((b ⊔ c) i)
+  have hq : Q ≤ B := fun i ↦ ha i le_sup_left
+  have hc (i) : (Q i).comap (B i).subtype ≤ (C i).comap (B i).subtype :=
+    comap_mono (ha i le_sup_right)
+  have hs := (surjective_restriction_comp_subtype_iff B Q H hq).mpr
+    (by
+      intro z
+      obtain ⟨y, hy, hm⟩ := exists_sub_mem_of_halfSpace he ha hex hinj hp hx hf hh
+        (b ⊔ c) (fun i ↦ (z i).val)
+      refine ⟨y, hy, fun i ↦ ?_⟩
+      rw [← neg_sub]
+      exact (Q i).neg_mem (hm i))
+  have hfactors : Surjective (LinearMap.piMap fun i ↦ Submodule.factor (hc i)) :=
+    Surjective.piMap fun i ↦ factor_surjective (hc i)
+  intro w
+  obtain ⟨y, rfl⟩ := hfactors.comp hs w
+  refine ⟨y, funext fun i ↦ ?_⟩
+  change Subquotient.restriction B C y.val i = Submodule.factor (hc i)
+    (Subquotient.restriction B Q y.val i)
+  rw [Subquotient.restriction_apply, Subquotient.restriction_apply]
+  rfl
+
+end
+
+variable (hd : ∀ l, D ∈ (a l).invtSubmodule)
+    (hf : ∀ i, Module.Finite R (((P i 0).comap D.subtype).Subquotient
+      ((P i 1).comap D.subtype)))
     (hh : (H.comap D.subtype).HasPolynomialDenominators
       ((a (of (ofAdd x))).restrict (hd _)))
 
@@ -46,32 +113,19 @@ include he hd ha hex hf hinj hp hx hh
 representative in `H ⊓ D`. Only the initial grades on `D` need be finitely generated. -/
 theorem exists_sub_mem_inf_of_halfSpace [Finite ι] (c : ι → ℤ) (z : ι → D) :
     ∃ y ∈ H ⊓ D, ∀ i, (z i).val - y ∈ P i (c i) := by
-  let _ := Fintype.ofFinite ι
-  have haD (i) : Antitone (fun j ↦ (P i j).comap D.subtype) :=
-    fun _ _ hij ↦ comap_mono (ha i hij)
-  have heD (i) : ⨆ j, (P i j).comap D.subtype = ⊤ := by
-    rw [← comap_iSup_of_directed _ (ha i).directed_le, hex, comap_top]
-  obtain ⟨y, hy⟩ := exists_simultaneous_approximation_of_halfSpace
-    (F := fun i j ↦ (P i j).comap D.subtype) Finset.univ
-    (fun m ↦ (exists_ray_shift_on_submodule he hd m).imp fun _ h i _ ↦ h i)
-    (fun i _ ↦ haD i) (fun i _ ↦ heD i)
-    (fun i _ ↦ hf i) hinj.injOn (fun i _ ↦ hp i) (x := x) (fun i _ ↦ hx i) c z
-  have ht (i j) : (P i j).map (a (of (ofAdd x))) ≤ P i (j + 1) :=
-    ((isRayEquivariant_def _ _ _).mp (he i) x j).le.trans
-      (ha i (add_le_add_right (hx i) _))
-  have hs := hh.iInf_sup_eq_top_comap (g := D.subtype) ha hex ht c rfl
-  obtain ⟨u, hu, w, hw, rfl⟩ := mem_sup.mp (hs.ge (show y ∈ ⊤ from mem_top))
-  refine ⟨w.val, ⟨hw, w.property⟩, fun i ↦ ?_⟩
-  have h := (P i (c i)).add_mem (show (z i).val - (u + w).val ∈ P i (c i)
-    from hy i (Finset.mem_univ _)) (show u.val ∈ P i (c i) from (mem_iInf _).mp hu i)
-  simpa only [Submodule.coe_add, sub_add_eq_sub_sub_swap, sub_add_cancel] using h
+  obtain ⟨y, hy, hm⟩ := exists_sub_mem_of_halfSpace (fun i ↦ (he i).comap_subtype hd)
+    (fun i _ _ h ↦ comap_mono (ha i h))
+    (fun i ↦ by rw [← comap_iSup_of_directed _ (ha i).directed_le, hex, comap_top])
+    hinj hp hx hf (H := H.comap D.subtype)
+    (by erw [a.restrictEnd_apply D hd]; exact hh) c z
+  exact ⟨y.val, ⟨hy, y.property⟩, hm⟩
 
 /-- The diagonal of the induced rows on the intersection is surjective. -/
 theorem surjective_pi_mkQ_inf_of_halfSpace [Finite ι] (c : ι → ℤ) :
     Surjective (LinearMap.pi fun i ↦ ((P i (c i)).comap (H ⊓ D).subtype).mkQ) := by
   apply (surjective_pi_mkQ_iff_exists_sub_mem _).mpr
   intro w
-  obtain ⟨y, hy, hm⟩ := exists_sub_mem_inf_of_halfSpace he hd ha hex hf hinj hp hx hh c
+  obtain ⟨y, hy, hm⟩ := exists_sub_mem_inf_of_halfSpace he ha hex hinj hp hx hd hf hh c
     (fun i ↦ inclusion inf_le_right (w i))
   exact ⟨⟨y, hy⟩, hm⟩
 
@@ -84,27 +138,10 @@ theorem surjective_restriction_inf_of_halfSpace [Finite ι] (b c : ι → ℤ) :
     let C i := F i (c i)
     Surjective ((Subquotient.restriction B C).domRestrict
       ((H.comap D.subtype).comap (⨅ i, B i).subtype)) := by
-  intro F B C
-  let Q i := F i ((b ⊔ c) i)
-  have hq : Q ≤ B := fun i ↦ comap_mono (ha i le_sup_left)
-  have hc (i) : (Q i).comap (B i).subtype ≤ (C i).comap (B i).subtype :=
-    comap_mono (comap_mono (ha i le_sup_right))
-  have hs := (surjective_restriction_comp_subtype_iff B Q (H.comap D.subtype) hq).mpr
-    (by
-      intro z
-      obtain ⟨y, hy, hm⟩ := exists_sub_mem_inf_of_halfSpace he hd ha hex hf hinj hp hx hh
-        (b ⊔ c) (fun i ↦ (z i).val)
-      refine ⟨⟨y, hy.2⟩, hy.1, fun i ↦ ?_⟩
-      rw [← neg_sub]
-      exact (Q i).neg_mem (hm i))
-  have hfactors : Surjective (LinearMap.piMap fun i ↦ Submodule.factor (hc i)) :=
-    Surjective.piMap fun i ↦ factor_surjective (hc i)
-  intro w
-  obtain ⟨y, rfl⟩ := hfactors.comp hs w
-  refine ⟨y, funext fun i ↦ ?_⟩
-  change Subquotient.restriction B C y.val i = Submodule.factor (hc i)
-    (Subquotient.restriction B Q y.val i)
-  rw [Subquotient.restriction_apply, Subquotient.restriction_apply]
-  rfl
+  exact surjective_restriction_of_halfSpace (fun i ↦ (he i).comap_subtype hd)
+    (fun i _ _ h ↦ comap_mono (ha i h))
+    (fun i ↦ by rw [← comap_iSup_of_directed _ (ha i).directed_le, hex, comap_top])
+    hinj hp hx hf (H := H.comap D.subtype)
+    (by erw [a.restrictEnd_apply D hd]; exact hh) b c
 
 end QPainleve.IntegralTorus
