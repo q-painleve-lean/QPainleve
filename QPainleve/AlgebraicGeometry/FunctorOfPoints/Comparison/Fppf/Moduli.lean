@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.FunctorOfPoints.Comparison.Fppf
+public import QPainleve.AlgebraicGeometry.FunctorOfPoints.Comparison.Fppf.Presentation
 public import TauCeti.CategoryTheory.Bicategory.Functor.ModuliFunctor
 public import Mathlib.CategoryTheory.Sites.Descent.IsStack
-import QPainleve.AlgebraicGeometry.FunctorOfPoints.Comparison.Fppf.Presentation
 import QPainleve.AlgebraicGeometry.FunctorOfPoints.Site.Fppf.Stack
 
 /-! # Affine representatives of sections of a moduli sheaf
@@ -38,10 +37,10 @@ local notation "J" => Scheme.fppfTopology.over (Spec (CommRingCat.of R))
 local notation "Sp" => algSpec (CommRingCat.of R)
 
 /-- For a locally injective map from the isomorphism classes of a stack
-to an fppf separated presheaf, two affine objects have equal images exactly
+to a presheaf fppf separated on affines, two affine objects have equal images exactly
 when they become isomorphic over one fppf algebra. -/
 theorem app_moduliClass_eq_iff_exists_fppf_iso [Presheaf.IsLocallyInjective J p]
-    (hG : Presieve.IsSeparated J G)
+    (hG : Presieve.IsSeparated (fppfTopologyAlgebraic R) ((Sp).op ⋙ G))
     (x y : F.obj (.mk (op ((Sp).obj (op A))))) :
     p.app _ (F.moduliClass x) = p.app _ (F.moduliClass y) ↔
       ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
@@ -56,11 +55,11 @@ theorem app_moduliClass_eq_iff_exists_fppf_iso [Presheaf.IsLocallyInjective J p]
       exact (congrArg₂ Eq (F.moduliFunctor_map_moduliClass g x)
         (F.moduliFunctor_map_moduliClass g y)).to_iff.trans F.moduliClass_eq_iff)
 
-/-- For a locally surjective map from isomorphism classes to an fppf
-separated presheaf, every finite family of affine sections has simultaneous object
-representatives after a single fppf extension. -/
+/-- For a locally surjective map from isomorphism classes to a presheaf whose
+affine product projections detect equality, every finite family of affine sections
+has simultaneous object representatives after a single fppf extension. -/
 theorem exists_moduliClass_lifts_of_isLocallySurjective_fppf
-    [Presheaf.IsLocallySurjective J p] (hG : Presieve.IsSeparated J G)
+    [Presheaf.IsLocallySurjective J p] (hG : InjectivePiMap ((Sp).op ⋙ G))
     {ι : Type*} [_root_.Finite ι] (y : ι → G.obj (op ((Sp).obj (op A)))) :
     ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
       f.hom.toRingHom.FinitePresentation ∧
@@ -68,7 +67,8 @@ theorem exists_moduliClass_lifts_of_isLocallySurjective_fppf
         ∀ i, p.app _ (F.moduliClass (x i)) = G.map ((Sp).map f.op).op (y i) := by
   have := preservesFiniteProducts_algSpec_moduliFunctor F
   obtain ⟨B, f, hf, hp, z, hz⟩ :=
-    exists_lifts_of_isLocallySurjective_algSpec p hG (A := A) y
+    exists_lifts_of_isLocallySurjective_algSpec p
+      (surjectivePiMap_of_preservesFiniteProducts _) hG (A := A) y
   choose x hx using fun i ↦ F.moduliClass_surjective (op ((Sp).obj (op B))) (z i)
   exact ⟨B, f, hf, hp, x, fun i ↦ (congrArg (p.app _) (hx i)).trans (hz i)⟩
 

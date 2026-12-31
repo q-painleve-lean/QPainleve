@@ -12,7 +12,7 @@ import TauCeti.CategoryTheory.Sites.LocallyBijective
 
 public section
 
-open CategoryTheory CategoryTheory.Limits Opposite
+open CategoryTheory Opposite
 
 universe u v
 
@@ -61,17 +61,16 @@ theorem app_eq_iff_exists_fppf [Presheaf.IsLocallyInjective J p]
   exact (Presheaf.app_eq_iff_equalizerSieve_mem J p (by exact hG) x y).trans
     (equalizerSieve_mem_fppfTopologyAlgebraic_iff hF x y)
 
-variable [PreservesFiniteProducts F]
-
 /-- Test local surjectivity by lifting each section over one fppf algebra. -/
-theorem isLocallySurjective_fppfTopologyAlgebraic_iff (hG : InjectivePiMap G) :
+theorem isLocallySurjective_fppfTopologyAlgebraic_iff
+    (hF : SurjectivePiMap F) (hG : InjectivePiMap G) :
     Presheaf.IsLocallySurjective J p ↔
       ∀ ⦃A : CommAlgCat.{u} R⦄ (y : G.obj (op (op A))),
         ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
           f.hom.toRingHom.FinitePresentation ∧ ∃ x, p.app _ x = G.map f.op.op y := by
   constructor
   · intro h A y
-    exact (imageSieve_mem_fppfTopologyAlgebraic_iff p hG y).mp (h.imageSieve_mem y)
+    exact (imageSieve_mem_fppfTopologyAlgebraic_iff p hF hG y).mp (h.imageSieve_mem y)
   · exact isLocallySurjective_fppfTopologyAlgebraic_of_exists p
 
 end TauCeti.CommAlgCat

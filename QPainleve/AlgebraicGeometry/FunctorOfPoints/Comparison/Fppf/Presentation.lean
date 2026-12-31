@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Category.CommAlgCat.FiniteProducts
 public import QPainleve.AlgebraicGeometry.FunctorOfPoints.Comparison.Fppf
-import QPainleve.AlgebraicGeometry.FunctorOfPoints.Site.Fppf.Product
+public import QPainleve.AlgebraicGeometry.FunctorOfPoints.Site.Fppf.Product
 import QPainleve.AlgebraicGeometry.FunctorOfPoints.Site.Fppf.Local
 import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 import QPainleve.CategoryTheory.Sites.CoverPreserving
@@ -43,9 +42,9 @@ theorem isSheaf_algSpec_fppfTopologyAlgebraic (hG : Presieve.IsSheaf J G) :
 
 local notation "P" => Functor.whiskerLeft (Functor.op Sp) p
 
-private theorem injectivePiMap_algSpec_of_isSeparated (hG : Presieve.IsSeparated J G) :
-    InjectivePiMap ((Sp).op ⋙ G) := by
-  apply injectivePiMap_of_isSeparated_fppfTopologyAlgebraic
+/-- A separated presheaf on the big fppf site remains separated on affine schemes. -/
+theorem isSeparated_algSpec_fppfTopologyAlgebraic (hG : Presieve.IsSeparated J G) :
+    Presieve.IsSeparated (fppfTopologyAlgebraic R) ((Sp).op ⋙ G) := by
   rw [fppfTopologyAlgebraic_eq_fppfTopology]
   exact (Functor.IsDenseSubsite.coverPreserving _ _ _).isSeparated hG
 
@@ -70,13 +69,12 @@ theorem W_over_fppfTopology_of_exists
   exact ⟨isLocallyInjective_fppfTopologyAlgebraic_of_exists (P) hi,
     isLocallySurjective_fppfTopologyAlgebraic_of_exists (P) hs⟩
 
-variable [PreservesFiniteProducts ((algSpec (CommRingCat.of R)).op ⋙ F)]
-
-/-- Test whether a map on the big fppf site to a separated presheaf becomes
+/-- Test whether a map on the big fppf site becomes
 an isomorphism after sheafification using two conditions on affine schemes.
 The extensions may depend on the equality or section being tested. -/
-theorem W_over_fppfTopology_iff_of_isSeparated
-    [GrothendieckTopology.WEqualsLocallyBijective J (Type v)] (hG : Presieve.IsSeparated J G) :
+theorem W_over_fppfTopology_iff_of_injectivePiMap
+    [GrothendieckTopology.WEqualsLocallyBijective J (Type v)]
+    [PreservesFiniteProducts ((Sp).op ⋙ F)] (hG : InjectivePiMap ((Sp).op ⋙ G)) :
     GrothendieckTopology.W J p ↔
       (∀ ⦃A : CommAlgCat.{u} R⦄ (x y : F.obj (op ((Sp).obj (op A)))), p.app _ x = p.app _ y →
         ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
@@ -93,14 +91,15 @@ theorem W_over_fppfTopology_iff_of_isSeparated
     ← fppfTopologyAlgebraic_eq_fppfTopology]
   rw [isLocallyInjective_fppfTopologyAlgebraic_iff (P)
       (injectivePiMap_of_preservesFiniteProducts _),
-    isLocallySurjective_fppfTopologyAlgebraic_iff (P) (injectivePiMap_algSpec_of_isSeparated hG)]
+    isLocallySurjective_fppfTopologyAlgebraic_iff (P)
+      (surjectivePiMap_of_preservesFiniteProducts _) hG]
   rfl
 
-omit [PreservesFiniteProducts ((algSpec (CommRingCat.of R)).op ⋙ F)] in
 /-- Equality in the target can be tested after one fppf extension on
-the source, for a locally injective map to a separated presheaf. -/
+the source, for a locally injective map whose target is separated on affines. -/
 theorem app_eq_iff_exists_fppf_algSpec [Presheaf.IsLocallyInjective J p]
-    (hF : InjectivePiMap ((Sp).op ⋙ F)) (hG : Presieve.IsSeparated J G)
+    (hF : InjectivePiMap ((Sp).op ⋙ F))
+    (hG : Presieve.IsSeparated (fppfTopologyAlgebraic R) ((Sp).op ⋙ G))
     {A : CommAlgCat.{u} R} (x y : F.obj (op ((Sp).obj (op A)))) :
     p.app _ x = p.app _ y ↔
       ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
@@ -109,14 +108,13 @@ theorem app_eq_iff_exists_fppf_algSpec [Presheaf.IsLocallyInjective J p]
   have : Presheaf.IsLocallyInjective (fppfTopologyAlgebraic R) P := by
     rw [fppfTopologyAlgebraic_eq_fppfTopology]
     exact Presheaf.isLocallyInjective_whisker _ J _ p
-  apply app_eq_iff_exists_fppf (P) hF _ x y
-  rw [fppfTopologyAlgebraic_eq_fppfTopology]
-  exact (Functor.IsDenseSubsite.coverPreserving _ _ _).isSeparated hG
+  exact app_eq_iff_exists_fppf (P) hF hG x y
 
-/-- Finitely many affine sections of a separated presheaf on the big fppf site lift
+/-- Finitely many affine sections of a presheaf on the big fppf site lift
 simultaneously along a locally surjective map after one fppf extension. -/
 theorem exists_lifts_of_isLocallySurjective_algSpec [Presheaf.IsLocallySurjective J p]
-    (hG : Presieve.IsSeparated J G) {A : CommAlgCat.{u} R} {ι : Type*} [_root_.Finite ι]
+    (hF : SurjectivePiMap ((Sp).op ⋙ F)) (hG : InjectivePiMap ((Sp).op ⋙ G))
+    {A : CommAlgCat.{u} R} {ι : Type*} [_root_.Finite ι]
     (y : ι → G.obj (op ((Sp).obj (op A)))) :
     ∃ (B : CommAlgCat.{u} R) (f : A ⟶ B), f.hom.toRingHom.FaithfullyFlat ∧
       f.hom.toRingHom.FinitePresentation ∧
@@ -125,7 +123,6 @@ theorem exists_lifts_of_isLocallySurjective_algSpec [Presheaf.IsLocallySurjectiv
   have : Presheaf.IsLocallySurjective (fppfTopologyAlgebraic R) P := by
     rw [fppfTopologyAlgebraic_eq_fppfTopology]
     exact Presheaf.isLocallySurjective_whisker _ J _ p
-  exact exists_lifts_of_isLocallySurjective_fppfTopologyAlgebraic (P)
-    (injectivePiMap_algSpec_of_isSeparated hG) y
+  exact exists_lifts_of_isLocallySurjective_fppfTopologyAlgebraic (P) hF hG y
 
 end TauCeti.CommAlgCat

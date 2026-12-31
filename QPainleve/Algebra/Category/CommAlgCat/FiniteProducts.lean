@@ -38,6 +38,20 @@ theorem injectivePiMap_of_preservesFiniteProducts (F : (CommAlgCat.{u} R)ᵒᵖ�
   exact ((opOp _ ⋙ F).bijective_pi_map_of_bijective
     (F := forget (CommAlgCat.{u} R)) (f := π) hπ).injective
 
+/-- Sections on the factors of any finite product lift to a section on the product,
+including the empty product over the zero ring. -/
+@[expose] def SurjectivePiMap (F : (CommAlgCat.{u} R)ᵒᵖᵒᵖ ⥤ Type v) : Prop :=
+  ∀ {n : ℕ} {B : Fin n → CommAlgCat.{u} R} {C : CommAlgCat.{u} R}
+    (π : ∀ i, C ⟶ B i), Function.Bijective (fun (x : C) i ↦ (π i).hom x) →
+      Function.Surjective fun (x : F.obj (op (op C))) i ↦ F.map (π i).op.op x
+
+/-- Preservation of finite products implies surjectivity on tuples of sections. -/
+theorem surjectivePiMap_of_preservesFiniteProducts (F : (CommAlgCat.{u} R)ᵒᵖᵒᵖ ⥤ Type v)
+    [PreservesFiniteProducts F] : SurjectivePiMap F := by
+  intro n B C π hπ
+  exact ((opOp _ ⋙ F).bijective_pi_map_of_bijective
+    (F := forget (CommAlgCat.{u} R)) (f := π) hπ).surjective
+
 /-- A presheaf on affine schemes preserves finite products if the maps
 induced by the projections of the standard finite product are bijective. -/
 theorem preservesFiniteProducts_of_bijective_map_eval
