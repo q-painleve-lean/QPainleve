@@ -87,11 +87,11 @@ local notation "bN" => Nonempty.some (inferInstance : Nonempty (Module.Basis (Fi
 /-- Every weight acts invertibly on each module over the configuration algebra. -/
 theorem rayDiagram_isIso_weightAction (Z : ∫ᶜ (configurationStack k o v d roots))
     (W : CategoryTheory.Mod Z.base.left.Modules (integralAlgebraObject k o v d roots Z))
-    (m : Module.Dual ℤ N) : IsIso (Action.weightAction W ((D a).j Z m)) := by
+    (m : Module.Dual ℤ N) : IsIso (Mod.weightAction W ((D a).j Z m)) := by
   let : Module.Free ℤ N := Module.Free.of_basis bN
   let P := Sheaf.Torsor.restrict (fppfTopology.over Z.base.left)
     (Over.iteratedSliceBackward Z.base) Z.fiber.left
-  have hi : IsIso (Action.weightAction W (inclusion k o v d roots Z m)) :=
+  have hi : IsIso (Mod.weightAction W (inclusion k o v d roots Z m)) :=
     isIso_weightAction o (Module.Basis.finrank_eq_of_fin bN) ((χ).overScheme Z.base)
       fppfTopology_le_fpqcTopology zariskiTopology_le_fppfTopology
       (normalPeriod k o v d roots Z.fiber) P W m

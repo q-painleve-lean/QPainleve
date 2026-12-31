@@ -8,11 +8,13 @@ module
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Grade
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Index
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
-public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Shift
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Action.Shift
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 public import TauCeti.Algebra.Module.Primitive.Basic
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Field
-import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Criterion
+import QPainleve.Algebra.Category.ModuleCat.Subobject
+import QPainleve.Algebra.Module.Filtration.Diagonal.Index
+import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
 import QPainleve.Algebra.Module.Filtration.Diagonal.Lattice
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Exact
@@ -31,6 +33,7 @@ The latter determine the signed change in the diagonal index.
 public noncomputable section
 
 open CategoryTheory MonoidalCategory AlgebraicGeometry
+open CategoryTheory.Mod (operator weightAction)
 open CategoryTheory.Limits hiding pullback
 open TauCeti TauCeti.AlgebraicGeometry
 
@@ -88,11 +91,12 @@ theorem finite_cokernel_comap [Finite I] (c : I → ℤ) :
     Module.Finite K ((∀ i, S ⧸ ((Fₛ X) i (c i)).comap S.subtype) ⧸
       LinearMap.range (filtrationDiagonal (fun i k ↦ ((Fₛ X) i k).comap S.subtype) c)) := by
   let P := fun i k ↦ ((Fₛ X) i k).comap S.subtype
-  have ha := antitone_sections X.property.steps.antitone
+  have ha : ∀ i, Antitone ((Fₛ X) i) :=
+    fun i ↦ ((G).monotone_range_map_arrow X.obj.W.X).comp_antitone (X.property.steps.antitone i)
   have he (i : I) : ⨆ k, P i k = ⊤ := by
     unfold P
     rw [← comap_iSup_of_directed S.subtype (ha i).directed_le,
-      iSup_sections_eq_top X.property.steps.iSup_eq_top i, comap_top]
+      iSup_sections_eq_top (X.property.steps.iSup_eq_top i), comap_top]
   exact finite_cokernel_filtrationDiagonal_of_lattice_shifts_of_noetherian_grades
     (F := P) (fun i _ _ h ↦ comap_mono (ha i h)) he
     (fun m ↦ exists_shift_of_invariant X.obj.W (ι m) (X.property.homogeneous m) hs)
@@ -110,8 +114,9 @@ theorem finite_ker_comap_of_finite_ker [Finite I]
   have hk : Module.Finite K (LinearMap.ker (filtrationDiagonal (Fₛ X) c)) := by
     rw [ker_filtrationDiagonal] at h ⊢
     suffices IsNoetherian K (intersectionStep (Fₛ X) c) by infer_instance
-    refine isNoetherian_intersectionStep_of_lattice_shifts
-      (antitone_sections X.property.steps.antitone)
+    refine isNoetherian_intersectionStep_of_lattice_shifts (F := Fₛ X)
+      (fun i ↦ ((G).monotone_range_map_arrow X.obj.W.X).comp_antitone
+        (X.property.steps.antitone i))
       (fun i m ↦ (exists_shift X.obj.W (ι m) (X.property.homogeneous m)).imp fun _ h ↦ h.1 i)
       ?_ (fun i ↦ isPrimitive_def.mp (hp i)) (b := l) (by infer_instance) c
     intro i
@@ -134,7 +139,8 @@ theorem diagonalIndex_comap_of_finite_ker [Fintype I]
   have hq := X.finite_cokernel_comap hinj hp hs l
   rw [diagonalIndex_def, diagonalIndex_def, ← filtrationDiagonal_def P, ← filtrationDiagonal_def P]
   refine index_filtrationDiagonal_of_lattice_shifts (F := P) (v := v)
-    (fun i _ _ h ↦ comap_mono (antitone_sections X.property.steps.antitone i h))
+    (fun i _ _ h ↦ comap_mono
+      ((G).monotone_range_map_arrow X.obj.W.X (X.property.steps.antitone i h)))
     (fun i m ↦ (exists_shift_of_invariant X.obj.W (ι m)
       (X.property.homogeneous m) hs).imp fun _ h ↦ h i)
     (fun i ↦ isPrimitive_def.mp (hp i)) ?_ hk hq c

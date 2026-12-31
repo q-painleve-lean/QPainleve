@@ -25,7 +25,8 @@ variable {Y : Scheme.{u}} {L M : Y.Modules}
 
 namespace Filtration.Action
 
-export CategoryTheory.Mod (weightAction_comp_operator whiskerLeft_operator_comp_weightAction)
+open CategoryTheory.Mod
+  (weightAction operator weightAction_comp_operator whiskerLeft_operator_comp_weightAction)
 
 variable {A : Y.Modules} [MonObj A] (W : Mod Y.Modules A) (j : L ⟶ A)
 

@@ -41,16 +41,16 @@ theorem isScalarFlag_reindex_iff
     {n : ℕ} (b : Fin n → I) (hb : ∀ l, v (b l) = w) (r : Fin n → ℕ)
     (U' V' : Subobject ((pullback f.base.left).obj W.X))
     (P' : Fin (n + 1) → Subobject ((pullback f.base.left).obj W.X)) :
-    IsScalarFlag (Action.operator (show CategoryTheory.Mod X.base.left.Modules (𝓑 X) from
+    IsScalarFlag (Mod.operator (show CategoryTheory.Mod X.base.left.Modules (𝓑 X) from
       (R f.op.toLoc).obj W) (𝒞 X a))
       (fun l ↦ ↑(relativeUnit (E X.fiber w a ha) (E X.fiber w (b l) (hb l)))) r U' V' P' ↔
-    IsScalarFlag ((pullback f.base.left).map (Action.operator W (𝒞 Y i)))
+    IsScalarFlag ((pullback f.base.left).map (Mod.operator W (𝒞 Y i)))
       (fun l ↦ f.base.left.appTop
         ↑(relativeUnit (E Y.fiber w i hi) (E Y.fiber w (b l) (hb l)))) r U' V' P' := by
   refine (isScalarFlag_boundarySection_iff k o v d roots X ha hi
     ((R f.op.toLoc).obj W) U' V' b hb r P').trans ?_
   erw [operator_boundarySection_reindex k o v d roots f W i]
-  change _ ↔ IsScalarFlag ((pullback f.base.left).map (Action.operator W (𝒞 Y i)))
+  change _ ↔ IsScalarFlag ((pullback f.base.left).map (Mod.operator W (𝒞 Y i)))
     (fun l ↦ ↑(Units.map (f.base.left.appTop.hom : Γ(Y.base.left, ⊤) →* Γ(X.base.left, ⊤))
       (relativeUnit (E Y.fiber w i hi) (E Y.fiber w (b l) (hb l))))) r U' V' P'
   simp only [rayEvaluation_ratio_map k o v d roots (f := f)]
@@ -63,10 +63,10 @@ theorem isScalarFlag_boundarySection_pullback
     {w : N} {i a : I} (hi : v i = w) (ha : v a = w)
     {n : ℕ} (b : Fin n → I) (hb : ∀ l, v (b l) = w) (r : Fin n → ℕ)
     (U V : Subobject W.X) (P : Fin (n + 1) → Subobject W.X)
-    (h : IsScalarFlag (Action.operator W (𝒞 Y i))
+    (h : IsScalarFlag (Mod.operator W (𝒞 Y i))
       (fun l ↦ ↑(relativeUnit (E Y.fiber w i hi) (E Y.fiber w (b l) (hb l)))) r U V P)
     (hv : Mono ((pullback f.base.left).map V.arrow)) :
-    IsScalarFlag (Action.operator (show CategoryTheory.Mod X.base.left.Modules (𝓑 X) from
+    IsScalarFlag (Mod.operator (show CategoryTheory.Mod X.base.left.Modules (𝓑 X) from
       (R f.op.toLoc).obj W) (𝒞 X a))
       (fun l ↦ ↑(relativeUnit (E X.fiber w a ha) (E X.fiber w (b l) (hb l)))) r
       (pulled f.base.left U) (pulled f.base.left V) (pulled f.base.left ∘ P) :=
@@ -86,9 +86,9 @@ theorem isScalarFlag_boundarySection_iff_forall_reindex
     (hp : Sieve.ofArrows (fun l ↦ (Z l).base.left) (fun l ↦ (p l).base.left) ∈
       fpqcTopology Y.base.left)
     (c : J → I) (hc : ∀ l, v (c l) = w) :
-    IsScalarFlag (Action.operator W (𝒞 Y i))
+    IsScalarFlag (Mod.operator W (𝒞 Y i))
       (fun l ↦ ↑(relativeUnit (E Y.fiber w i hi) (E Y.fiber w (b l) (hb l)))) r U V P ↔
-    ∀ l, IsScalarFlag (Action.operator
+    ∀ l, IsScalarFlag (Mod.operator
       (show CategoryTheory.Mod (Z l).base.left.Modules (𝓑 (Z l)) from
         (R (p l).op.toLoc).obj W) (𝒞 (Z l) (c l)))
       (fun m ↦ ↑(relativeUnit (E (Z l).fiber w (c l) (hc l)) (E (Z l).fiber w (b m) (hb m)))) r

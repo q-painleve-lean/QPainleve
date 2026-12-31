@@ -35,6 +35,22 @@ def operator (c : 𝟙_ C ⟶ A) : W.X ⟶ W.X :=
 theorem operator_def (c : 𝟙_ C ⟶ A) :
     operator W c = (λ_ W.X).inv ≫ (c ▷ W.X) ≫ ModObj.smul (M := A) (X := W.X) := by rfl
 
+/-- Every section acts naturally in the module. -/
+@[reassoc] theorem operator_hom {W Z : Mod C A} (b : W ⟶ Z) (c : 𝟙_ C ⟶ A) :
+    operator W c ≫ b.hom = b.hom ≫ operator Z c := by
+  have hb : ModObj.smul (M := A) (X := W.X) ≫ b.hom =
+      A ◁ b.hom ≫ ModObj.smul (M := A) (X := Z.X) := b.isModHom.smul_hom
+  rw [operator_def, operator_def, Category.assoc, Category.assoc, hb,
+    ← whisker_exchange_assoc, leftUnitor_inv_naturality_assoc]
+
+/-- Restricting scalars evaluates the section through the algebra map. -/
+theorem operator_restrict {B : C} [MonObj B] (a : B ⟶ A) [IsMonHom a]
+    (b : 𝟙_ C ⟶ B) :
+    operator ((Mod.comap a).obj W) b = operator W (b ≫ a) := by
+  rw [operator_def, operator_def]
+  rw [comp_whiskerRight, Category.assoc]
+  rfl
+
 section
 
 variable {L : C} (j : L ⟶ A) (c : 𝟙_ C ⟶ A)

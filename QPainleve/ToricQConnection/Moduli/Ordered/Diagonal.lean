@@ -58,7 +58,7 @@ theorem rayDiagram_finite_defects_comap (M : (D a).Fibre (wt) (rk) X)
     (hv : ∀ i, IsPrimitive (v i))
     {R : Set.range v → ℕ} {e : ℤ} (h : HasLocalDiagonalIndex (filtration M.obj) R e)
     {S : Submodule K ((G).obj M.obj.W.X)}
-    (hs : ∀ z, S ∈ Module.End.invtSubmodule ((G).map (Action.operator M.obj.W z)).hom)
+    (hs : ∀ z, S ∈ Module.End.invtSubmodule ((G).map (Mod.operator M.obj.W z)).hom)
     (c : Set.range v → ℤ) :
     Module.Finite K (LinearMap.ker (filtrationDiagonal
       (fun i n ↦ ((F M) i n).comap S.subtype) c)) ∧

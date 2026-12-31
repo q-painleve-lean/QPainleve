@@ -38,7 +38,7 @@ structure Compatible (X : Labelled I ℤ A) : Prop where
   universal : StepConditions X.step
   homogeneous : ∀ m i n, Action.actionImage X.W (j m) (X.step i n) = X.step i (n + w m i)
   scalar : ∀ i (n : ℤ), (X.step i (n + 1)).Factors ((X.step i n).arrow ≫
-    (Action.operator X.W (c i) - X.W.X.globalSectionsSmul ↑(q ^ n)))
+    (Mod.operator X.W (c i) - X.W.X.globalSectionsSmul ↑(q ^ n)))
 
 /-- The Euler constant and the normal class enter only through the conditions
 on intersections. -/

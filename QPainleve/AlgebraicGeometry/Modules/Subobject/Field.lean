@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Point
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
 import QPainleve.AlgebraicGeometry.VectorBundle.Field
+import TauCeti.Algebra.Category.ModuleCat.Equivalence
 import QPainleve.Algebra.Category.ModuleCat.Functor.Subobject
 
 /-! # Dimensions on field-valued points -/
@@ -20,6 +21,16 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Subobject
 universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
+
+/-- On an affine scheme with at most one point, sections of an exhaustive
+family of subobjects span the whole module. -/
+theorem iSup_sections_eq_top {R : CommRingCat.{u}} [Subsingleton (Spec R)]
+    {X : (Spec R).Modules} {ι : Type*} {P : ι → Subobject X} (h : ⨆ i, P i = ⊤) :
+    ⨆ i, LinearMap.range (moduleSpecΓFunctor.map (P i).arrow).hom = ⊤ := by
+  have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := R)
+  simpa only [OrderIso.map_iSup, OrderIso.map_top,
+    Equivalence.subobjectOrderIsoSubmodule_apply] using!
+    congrArg ((moduleSpecΓFunctor (R := R)).asEquivalence.symm.subobjectOrderIsoSubmodule X) h
 
 variable {K : Type u} [Field K] {M : (Spec (.of K)).Modules}
 

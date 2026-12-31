@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Index
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Index
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Spec
 import QPainleve.AlgebraicGeometry.Modules.Subobject.Field
-import TauCeti.Algebra.Category.ModuleCat.Equivalence
+import QPainleve.Algebra.Category.ModuleCat.Subobject
 import QPainleve.Algebra.BigOperators.Finset.Int
 
 /-! # The sheaf index condition over a field in terms of any single cut -/
@@ -32,21 +32,6 @@ local notation "F" => fun i n ↦
 
 variable (ha : ∀ i, Antitone (P i))
 
-include ha in
-/-- Global sections preserve decreasing filtrations over a field. -/
-theorem antitone_sections (i : I) : Antitone ((F) i) := by
-  have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
-  simpa only [Function.comp_def, Equivalence.subobjectOrderIsoSubmodule_apply] using!
-    ((G).asEquivalence.symm.subobjectOrderIsoSubmodule M).monotone.comp_antitone (ha i)
-
-/-- Global sections preserve exhaustive filtrations over a field. -/
-theorem iSup_sections_eq_top (hex : ∀ i, ⨆ n, P i n = ⊤) (i : I) :
-    ⨆ n, (F) i n = ⊤ := by
-  have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
-  simpa only [OrderIso.map_iSup, OrderIso.map_top,
-    Equivalence.subobjectOrderIsoSubmodule_apply] using!
-    congrArg ((G).asEquivalence.symm.subobjectOrderIsoSubmodule M) (hex i)
-
 variable [Fintype I] (c : I → ℤ)
     (hg : ∀ i n, n < max 0 (c i) → isVectorBundleOfRank (Spec (.of K)) (d i)
       (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))))
@@ -61,7 +46,8 @@ theorem HasDiagonalIndex.section_index (h : HasDiagonalIndex P d e) :
       LinearMap.range (filtrationDiagonal (F) c)) ∧
     (filtrationDiagonal (F) c).index = e - ∑ i, c i * (d i : ℤ) := by
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
-  have hF := antitone_sections ha
+  have hF : ∀ i, Antitone ((F) i) :=
+    fun i ↦ ((G).monotone_range_map_arrow M).comp_antitone (ha i)
   obtain ⟨n, r, hr, hir⟩ := hasDiagonalIndex_iff.mp h
   let l := c ⊓ fun _ ↦ -(n : ℤ)
   have hl : l ≤ (fun _ ↦ -(n : ℤ)) := inf_le_right
@@ -91,10 +77,11 @@ theorem hasDiagonalIndex_iff_section_index (hex : ∀ i, ⨆ n, P i n = ⊤) :
       (filtrationDiagonal (F) c).index = e - ∑ i, c i * (d i : ℤ) := by
   refine ⟨fun h ↦ h.section_index ha c hg, ?_⟩
   have := moduleSpecΓFunctor_isEquivalence_of_subsingleton (R := .of K)
-  have hF := antitone_sections ha
+  have hF : ∀ i, Antitone ((F) i) :=
+    fun i ↦ ((G).monotone_range_map_arrow M).comp_antitone (ha i)
   have hd i n (hn : n < c i) := (isVectorBundleOfRank_interval_iff _ _).mp
     (hg i n (hn.trans_le (le_max_right _ _)))
-  rw [Submodule.index_filtrationDiagonal_iff hF (iSup_sections_eq_top hex) c
+  rw [Submodule.index_filtrationDiagonal_iff hF (fun i ↦ iSup_sections_eq_top (hex i)) c
     (fun i n hn ↦ (hd i n hn).1) (d := d) (fun i n hn ↦ (hd i n hn).2)]
   simp only [Submodule.filtrationDiagonal_def]
   rintro ⟨n, -, hs, hf, he⟩

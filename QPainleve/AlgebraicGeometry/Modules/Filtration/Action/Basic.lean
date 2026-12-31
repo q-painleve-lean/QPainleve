@@ -41,7 +41,7 @@ theorem factors_scalar_smul {M : Y.Modules} {b : M ⟶ M} {r : Γ(Y, ⊤)} {U V 
 
 namespace Action
 
-export CategoryTheory.Mod (weightAction operator operator_def)
+open CategoryTheory.Mod (weightAction operator operator_def operator_restrict operator_hom)
 
 variable {A : Y.Modules} [MonObj A] (W : Mod Y.Modules A)
 
@@ -98,13 +98,6 @@ theorem scalar {c : 𝟙_ Y.Modules ⟶ A} {r : Γ(Y, ⊤)} {U V : Subobject W.X
 section
 
 variable {B : Y.Modules} [MonObj B] (a : B ⟶ A) [IsMonHom a]
-
-/-- Restricting scalars evaluates the section through the algebra map. -/
-theorem operator_restrict (b : 𝟙_ Y.Modules ⟶ B) :
-    operator ((Mod.comap a).obj W) b = operator W (b ≫ a) := by
-  rw [operator_def, operator_def]
-  rw [comp_whiskerRight, Category.assoc]
-  rfl
 
 /-- The subobject of parameters determines the image of its action. -/
 theorem actionImage_imageSubobject {L : Y.Modules} (j : L ⟶ A) (U : Subobject W.X) :
@@ -164,14 +157,6 @@ theorem actionImage_iso {B : Y.Modules} (j : B ⟶ A) (V : Subobject W.X) :
     whiskerLeft_comp_tensorHom_assoc, Subobject.mapIsoToOrderIsoObjIso_hom_arrow,
     ← tensorHom_comp_whiskerLeft_assoc]
   exact congrArg (fun z ↦ imageSubobject ((j ⊗ₘ V.arrow) ≫ z)) a.hom.isModHom.smul_hom.symm
-
-/-- Every section acts naturally in the module. -/
-@[reassoc] theorem operator_hom (b : W ⟶ Z) (c : 𝟙_ Y.Modules ⟶ A) :
-    operator W c ≫ b.hom = b.hom ≫ operator Z c := by
-  have hb : ModObj.smul (M := A) (X := W.X) ≫ b.hom =
-      A ◁ b.hom ≫ ModObj.smul (M := A) (X := Z.X) := b.isModHom.smul_hom
-  rw [operator_def, operator_def, Category.assoc, Category.assoc, hb,
-    ← whisker_exchange_assoc, leftUnitor_inv_naturality_assoc]
 
 theorem scalar_iso {c : 𝟙_ Y.Modules ⟶ A} {r : Γ(Y, ⊤)} {U V : Subobject W.X}
     (h : V.Factors (U.arrow ≫ (operator W c - W.X.globalSectionsSmul r))) :

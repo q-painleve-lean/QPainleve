@@ -14,6 +14,7 @@ import TauCeti.CategoryTheory.Subobject.Basic
 public noncomputable section
 
 open CategoryTheory MonoidalCategory AlgebraicGeometry
+open CategoryTheory.Mod (operator operator_def weightAction)
 open CategoryTheory.Limits hiding pullback
 open CategoryTheory.Subobject hiding pullback
 open AlgebraicGeometry.Scheme.Modules

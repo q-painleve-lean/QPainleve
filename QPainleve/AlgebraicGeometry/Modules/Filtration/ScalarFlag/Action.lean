@@ -54,9 +54,9 @@ variable {A : Y.Modules} [MonObj A]
 the same coefficient preserves the lowering equations. -/
 theorem IsScalarFlag.smul_action {n : ℕ} {W : Mod Y.Modules A} {b : 𝟙_ Y.Modules ⟶ A}
     {t : Fin n → Γ(Y, ⊤)} {d : Fin n → ℕ} {U V : Subobject W.X}
-    {P : Fin (n + 1) → Subobject W.X} (h : IsScalarFlag (Action.operator W b) t d U V P)
+    {P : Fin (n + 1) → Subobject W.X} (h : IsScalarFlag (Mod.operator W b) t d U V P)
     (s : Γ(Y, ⊤)) :
-    IsScalarFlag (Action.operator W (globalSectionsSmul _ s ≫ b))
+    IsScalarFlag (Mod.operator W (globalSectionsSmul _ s ≫ b))
       (fun r ↦ t r * s) d U V P := by
   rw [Action.operator_smul]
   exact h.smul s

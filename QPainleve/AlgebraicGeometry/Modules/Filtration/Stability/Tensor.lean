@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Stability.Geometric
-import TauCeti.AlgebraicGeometry.LineBundle.Affine.Basic
+import QPainleve.AlgebraicGeometry.LineBundle.Field
 public import QPainleve.CategoryTheory.Monoidal.Mod.MapTensor
 
 /-! # Geometric index stability is invariant under tensoring by a line -/
@@ -34,11 +34,9 @@ theorem geometricallyIndexStable_tensor_line_iff :
         GeometricallyIndexStable W P := by
   simp only [geometricallyIndexStable_iff]
   refine forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun x ↦ ?_
-  let B := (InvertibleSheaf.pullback x).obj L
-  obtain ⟨a⟩ := (InvertibleSheaf.nonempty_iso_trivial_iff_free B).mpr (by infer_instance)
+  obtain ⟨a⟩ := nonempty_iso_unit_of_isInvertible ((InvertibleSheaf.pullback x).obj L).obj
   let e : (pullback x).obj L.obj ≅ 𝟙_ (Spec (.of K)).Modules :=
-    eqToIso (InvertibleSheaf.pullback_obj_obj x L).symm ≪≫
-      (SheafOfModules.isInvertible _).ι.mapIso a ≪≫ InvertibleSheaf.trivialObjIsoUnit _
+    eqToIso (InvertibleSheaf.pullback_obj_obj x L).symm ≪≫ a
   apply IsStableOn.mapIso_iff ((pullback x).mapModUntwist e W)
   intro i
   rw [pulled_eq_imageSubobject, pulled_eq_imageSubobject]
