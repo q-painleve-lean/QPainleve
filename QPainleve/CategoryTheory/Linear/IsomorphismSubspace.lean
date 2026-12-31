@@ -24,18 +24,17 @@ namespace CategoryTheory.Linear
 variable {k C : Type*} [Field k] [IsAlgClosed k] [Category* C] [Preadditive C] [Linear k C]
     {X Y : C} [FiniteDimensional k (X ⟶ X)]
 
-/-- Given an isomorphism `f`, the pencil `c • f - g` contains a singular
-member. If every nonzero member is invertible, `g` is a scalar multiple
-of `f`. -/
-theorem existsUnique_smul_eq_of_isIso_sub {f : X ⟶ Y} [IsIso f] (hf : f ≠ 0)
-    (g : X ⟶ Y) (h : ∀ c : k, c • f - g ≠ 0 → IsIso (c • f - g)) :
+/-- If `f` is a nonzero isomorphism and every nonzero member of the pencil
+`c • f - g` is a monomorphism, then `g` is a unique scalar multiple of `f`. -/
+theorem existsUnique_smul_eq_of_mono_sub {f : X ⟶ Y} [IsIso f] (hf : f ≠ 0)
+    (g : X ⟶ Y) (h : ∀ c : k, c • f - g ≠ 0 → Mono (c • f - g)) :
     ∃! c : k, c • f = g := by
   have : Nontrivial (End X) :=
     TauCeti.nontrivial_end_of_not_isZero (fun h ↦ hf (h.eq_zero_of_src f))
   have : Nontrivial (X ⟶ X) := End.homEquiv.symm.nontrivial
   have hb : Function.Bijective ((Linear.comp (S := k) X X Y).flip f) :=
     ((asIso f).homToEquiv (Z := X)).bijective
-  obtain ⟨c, hc, hu⟩ := LinearMap.existsUnique_eq_smul_of_injective_apply_of_bijective_apply
+  obtain ⟨c, hc, hu⟩ := LinearMap.existsUnique_eq_smul_of_bijective_apply_of_injective_apply
     (Linear.comp X X Y).flip hb g (fun c hc ↦ by
       have := h c (sub_ne_zero.mpr (sub_ne_zero.mp hc).symm)
       intro a b hab

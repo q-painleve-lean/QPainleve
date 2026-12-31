@@ -26,7 +26,7 @@ variable {K V E F : Type*} [Field K] [IsAlgClosed K] [AddCommGroup V] [Module K 
 /-- If `x` evaluates to a bijection, it suffices to test injectivity on
 the nonzero differences `y - c • x` to conclude that `y` is a unique
 scalar multiple of `x`. -/
-theorem existsUnique_eq_smul_of_injective_apply_of_bijective_apply
+theorem existsUnique_eq_smul_of_bijective_apply_of_injective_apply
     {x : V} (hx : Function.Bijective (ev x)) (y : V)
     (h : ∀ c : K, y - c • x ≠ 0 → Function.Injective (ev (y - c • x))) :
     ∃! c : K, y = c • x := by
@@ -55,7 +55,7 @@ theorem rank_le_one_of_bijective_apply
   obtain ⟨x, hx⟩ := exists_ne (0 : V)
   refine ⟨x, fun y ↦ ?_⟩
   obtain ⟨c, hc, _⟩ :=
-    ev.existsUnique_eq_smul_of_injective_apply_of_bijective_apply (h x hx) y
+    ev.existsUnique_eq_smul_of_bijective_apply_of_injective_apply (h x hx) y
       (fun c hc ↦ (h _ hc).1)
   exact ⟨c, hc.symm⟩
 

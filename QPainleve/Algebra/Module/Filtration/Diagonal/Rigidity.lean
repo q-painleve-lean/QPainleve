@@ -114,7 +114,7 @@ theorem exists_eq_smul_id
     rw [AlgHom.restrictEnd_apply]
     exact LinearMap.injective_restrict H.1.1 _
   have hone : Bijective (ev 1) := by rw [map_one]; exact bijective_id
-  obtain ⟨c, h, _⟩ := ev.toLinearMap.existsUnique_eq_smul_of_injective_apply_of_bijective_apply
+  obtain ⟨c, h, _⟩ := ev.toLinearMap.existsUnique_eq_smul_of_bijective_apply_of_injective_apply
     (x := 1) hone ⟨f, hfD⟩ (fun _ hc ↦ hinj _ hc)
   exact ⟨c, congrArg Subtype.val h⟩
 
