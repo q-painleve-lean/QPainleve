@@ -5,12 +5,15 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Isomorphisms
-public import Mathlib.LinearAlgebra.Prod
+public import TauCeti.Algebra.Module.SnakeLemma
 import TauCeti.LinearAlgebra.Isomorphisms
 
 /-!
 # Quotient by the paired range of two linear maps
+
+For any two maps the cokernel of the pair is an extension of the cokernel
+of the first map by the cokernel of the second restricted to the kernel
+of the first.
 
 For a surjection `f : M → P` and a map `g : M → Q`, quotienting `P × Q` by
 the pairs `(f x, g x)` eliminates the first summand. The remaining relations
@@ -34,41 +37,74 @@ theorem ker_prodMap_mkQ_eq_image {B : Type*} [AddCommMonoid B] [Module R B]
 
 variable (f : M →ₗ[R] P) (g : M →ₗ[R] Q)
 
-local notation "j" =>
-  LinearMap.comp (Submodule.mkQ (LinearMap.range (LinearMap.prod f g))) (LinearMap.inr R P Q)
+local notation "F" => f.prod g
+local notation "G" => g.comp f.ker.subtype
 
-private theorem ker_mkQ_comp_inr_prod_range :
-    (j).ker = (g.comp f.ker.subtype).range := by
-  ext y
-  simp only [mem_ker, comp_apply, inr_apply, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero,
-    mem_range, prod_apply, Submodule.subtype_apply]
-  exact ⟨fun ⟨x, hx⟩ ↦ ⟨⟨x, mem_ker.mpr (congrArg Prod.fst hx)⟩, congrArg Prod.snd hx⟩,
-    fun ⟨x, hx⟩ ↦ ⟨x, Prod.ext (mem_ker.mp x.property) hx⟩⟩
+private theorem inr_comp_restrict_ker :
+    (inr R P Q).comp (G) = (F).comp (ker f).subtype :=
+  LinearMap.ext fun x ↦ Prod.ext (mem_ker.mp x.prop).symm rfl
 
-private theorem surjective_mkQ_comp_inr_prod_range (hf : Function.Surjective f) :
-    Function.Surjective j := by
-  intro z
-  obtain ⟨⟨p, q⟩, rfl⟩ := (f.prod g).range.mkQ_surjective z
-  obtain ⟨x, rfl⟩ := hf p
-  refine ⟨q - g x, ?_⟩
-  have hpair : ((0 : P), q - g x) + (f x, g x) = (f x, q) := by
-    simp
-  have hz : (f.prod g).range.mkQ (f x, g x) = 0 := by
-    rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    exact mem_range_self (f.prod g) x
-  rw [comp_apply, inr_apply, ← hpair, map_add, hz, add_zero]
+/-- The second inclusion on the cokernel of the restricted second component. -/
+def quotientRangeProdInr :
+    (Q ⧸ (G).range) →ₗ[R] ((P × Q) ⧸ (F).range) :=
+  (G).range.mapQ (F).range (inr R P Q) (range_le_comap_range_of_comp_eq
+    (inr_comp_restrict_ker f g))
+
+@[simp] theorem quotientRangeProdInr_mk (y : Q) :
+    f.quotientRangeProdInr g (Submodule.Quotient.mk y) = Submodule.Quotient.mk (0, y) := by
+  rfl
+
+/-- Forget the second component of a class in the paired cokernel. -/
+def quotientRangeProdFst : ((P × Q) ⧸ (F).range) →ₗ[R] (P ⧸ f.range) :=
+  (F).range.mapQ f.range (fst R P Q)
+    (range_le_comap_range_of_comp_eq (show (fst R P Q).comp (F) = f.comp id from rfl))
+
+@[simp] theorem quotientRangeProdFst_mk (z : P × Q) :
+    f.quotientRangeProdFst g (Submodule.Quotient.mk z) = Submodule.Quotient.mk z.1 := by
+  rfl
+
+theorem injective_quotientRangeProdInr :
+    Function.Injective (f.quotientRangeProdInr g) := by
+  apply (Submodule.mapQ_injective_iff ..).mpr
+  rintro y ⟨x, hx⟩
+  exact ⟨⟨x, mem_ker.mpr (congrArg Prod.fst hx)⟩, congrArg Prod.snd hx⟩
+
+theorem surjective_quotientRangeProdFst :
+    Function.Surjective (f.quotientRangeProdFst g) :=
+  Submodule.mapQ_surjective _ _ _ _ fst_surjective
+
+/-- The extra relations in the second coordinate are precisely those
+arising from the kernel of the first component. -/
+theorem exact_quotientRangeProdInr_quotientRangeProdFst :
+    Function.Exact (f.quotientRangeProdInr g) (f.quotientRangeProdFst g) := by
+  have he : Function.Exact (inr R P Q) (fst R P Q) := by
+    rw [LinearMap.exact_iff, ker_fst, range_inr]
+  exact he.mapQ_range (f₂ := LinearMap.id (M := M) (R := R)) Function.surjective_id
+    (inr_comp_restrict_ker f g)
+    (show (fst R P Q).comp (F) = f.comp id from rfl)
 
 /-- If `f` is surjective, the second inclusion induces an equivalence between the quotient
 of `Q` by `g(ker f)` and the quotient of `P × Q` by the range of `x ↦ (f x, g x)`. -/
 noncomputable def quotientRangeProdEquiv (hf : Function.Surjective f) :
-    (Q ⧸ (g.comp f.ker.subtype).range) ≃ₗ[R] ((P × Q) ⧸ (f.prod g).range) :=
-  (Submodule.quotEquivOfEq _ _ (ker_mkQ_comp_inr_prod_range f g).symm).trans
-    ((j).quotKerEquivOfSurjective (surjective_mkQ_comp_inr_prod_range f g hf))
+    (Q ⧸ (G).range) ≃ₗ[R] ((P × Q) ⧸ (F).range) :=
+  LinearEquiv.ofBijective (f.quotientRangeProdInr g)
+    ⟨f.injective_quotientRangeProdInr g, by
+      have : Subsingleton (P ⧸ f.range) :=
+        Submodule.Quotient.subsingleton_iff.mpr (range_eq_top.mpr hf)
+      exact fun z ↦ (f.exact_quotientRangeProdInr_quotientRangeProdFst g z).mp
+        (Subsingleton.elim _ _)⟩
 
 @[simp]
 theorem quotientRangeProdEquiv_apply_mk (hf : Function.Surjective f) (y : Q) :
-    f.quotientRangeProdEquiv g hf (Submodule.Quotient.mk y) = Submodule.Quotient.mk (0, y) := by
-  simp [quotientRangeProdEquiv]
+    f.quotientRangeProdEquiv g hf (Submodule.Quotient.mk y) = Submodule.Quotient.mk (0, y) :=
+  quotientRangeProdInr_mk f g y
+
+@[simp] theorem quotientRangeProdEquiv_symm_mk (hf : Function.Surjective f) (x : M) (y : Q) :
+    (f.quotientRangeProdEquiv g hf).symm (Submodule.Quotient.mk (f x, y)) =
+      Submodule.Quotient.mk (y - g x) := by
+  apply (f.quotientRangeProdEquiv g hf).symm_apply_eq.mpr
+  rw [quotientRangeProdEquiv_apply_mk]
+  exact (Submodule.Quotient.eq _).mpr ⟨x, by simp [Prod.mk_sub_mk]⟩
 
 end LinearMap
 
@@ -91,14 +127,9 @@ def cokernelProdMkQEquiv :
 @[simp] theorem cokernelProdMkQEquiv_mk (x y : M) :
     cokernelProdMkQEquiv P Q (Quotient.mk (Quotient.mk x, Quotient.mk y)) =
       Quotient.mk (y - x) := by
-  let D := P.mkQ.prod Q.mkQ
-  have he : (Quotient.mk (P.mkQ x, Q.mkQ y) : _ ⧸ LinearMap.range D) =
-      Quotient.mk (0, Q.mkQ (y - x)) :=
-    (Quotient.eq _).mpr ⟨x, by simp [D, Prod.mk_sub_mk]⟩
   change cokernelProdMkQEquiv P Q (Quotient.mk (P.mkQ x, Q.mkQ y)) = _
-  rw [he, cokernelProdMkQEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
-    LinearEquiv.trans_apply,
-    ← quotientRangeProdEquiv_apply_mk P.mkQ Q.mkQ P.mkQ_surjective, LinearEquiv.symm_apply_apply,
+  rw [cokernelProdMkQEquiv, LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+    LinearEquiv.trans_apply, quotientRangeProdEquiv_symm_mk, ← map_sub,
     quotEquivOfEq_mk, mkQ_apply,
     quotientQuotientEquivQuotientSup_mk_mk, quotEquivOfEq_mk]
 
