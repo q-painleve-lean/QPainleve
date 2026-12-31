@@ -46,6 +46,10 @@ theorem openMap_def :
     E.openMap = FiniteLocallyFreeSheaf.toModuleHom E.iso.hom ≫
       (J).map (eqToHom (FiniteLocallyFreeSheaf.pullback_obj_obj σ E.sheaf)) := (rfl)
 
+instance : IsIso E.openMap := by
+  rw [openMap_def]
+  infer_instance
+
 variable {D : X.IdealSheafData}
 
 /-- The global map restricts to the connection composed with the inclusion

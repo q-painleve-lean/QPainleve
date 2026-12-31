@@ -135,7 +135,7 @@ theorem isClearedHorizontal_iff_existsUnique
   exact isClearedHorizontal_underlyingMap p e E F a b ha hb h
 
 /-- Existence of an isomorphism is equivalent to an invertible solution. -/
-theorem nonempty_iso_iff_exists_isClearedHorizontal :
+theorem nonempty_iso_iff_exists_isClearedHorizontal_and_isIso :
     Nonempty ((pullback p e I).obj E ≅ (pullback p e I).obj F) ↔
       ∃ g, IsClearedHorizontal (⟨e.symm⟩ : CommSq τ p p σ) a b g ∧ IsIso g := by
   constructor

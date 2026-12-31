@@ -78,6 +78,7 @@ def horizontalOperator :
       (δ (P) M L ≫ (g ▷ (P).obj L) ≫ μ (P) N L) ≫ (P).map b := by rfl
 
 /-- A map lies in the kernel precisely when the two composites agree. -/
+@[simp↓]
 theorem mem_ker_horizontalOperator_iff (g : (P).obj M ⟶ (P).obj N) :
     g ∈ LinearMap.ker (horizontalOperator R sq a b) ↔
       IsClearedHorizontal sq a b g := by
