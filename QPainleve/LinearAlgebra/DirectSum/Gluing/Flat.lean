@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Integer
 public import QPainleve.RingTheory.Pure.Basic
+import QPainleve.LinearAlgebra.DirectSum.Gluing.Interval
 import QPainleve.RingTheory.Flat.Quotient
 import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
 

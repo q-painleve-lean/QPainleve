@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Injective
-public import QPainleve.LinearAlgebra.DirectSum.Gluing.Interval
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Step
 import QPainleve.Algebra.Module.Submodule.Range
 
