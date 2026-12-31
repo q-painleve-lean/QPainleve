@@ -57,26 +57,6 @@ local instance {X Y : LocallyDiscrete D} (f : X ⟶ Y) :
 
 variable [(S.toPseudofunctor.comp F).HasMonoidalComparisons]
 
-local instance : (K).HasMonoidalComparisons where
-  mapId X := by
-    have h {U : LocallyDiscrete C} (f : U ⟶ U) (hf : f = 𝟙 U) :
-        NatTrans.IsMonoidal (F₂ := 𝟭 ((H).obj U)) ((H).mapId' f hf).hom.toNatTrans := by
-      subst f
-      rw [mapId'_eq_mapId]
-      exact HasMonoidalComparisons.mapId (F := H) U
-    rw [toPseudofunctor_comp_comp_mapId, comp_mapId_eq_mapId']
-    exact h _ _
-  mapComp f g := by
-    have h {U V W : LocallyDiscrete C} (a : U ⟶ V) (b : V ⟶ W) (c : U ⟶ W)
-        (hc : a ≫ b = c) : NatTrans.IsMonoidal
-          (F₂ := ((H).map a).toFunctor ⋙ ((H).map b).toFunctor)
-          ((H).mapComp' a b c hc).hom.toNatTrans := by
-      subst c
-      rw [mapComp'_eq_mapComp]
-      exact HasMonoidalComparisons.mapComp (F := H) a b
-    rw [toPseudofunctor_comp_comp_mapComp, comp_mapComp_eq_mapComp']
-    exact h _ _ _ _
-
 variable {I G : Type*} (Q : (A.labelled I G).ObjectProperty)
 
 /-- Test the original property at the image vertex of the diagram. -/
