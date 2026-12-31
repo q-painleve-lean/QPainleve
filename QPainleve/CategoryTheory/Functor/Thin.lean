@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.Group.Subgroup.Ker
 public import Mathlib.CategoryTheory.Endomorphism
 public import Mathlib.CategoryTheory.HomCongr
-public import Mathlib.CategoryTheory.Groupoid.Basic
 
 /-! # Thin targets of full essentially surjective functors out of groupoids -/
 

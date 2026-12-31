@@ -5,11 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.ToricQConnection.Moduli.Ordered.ScalarQuotient
+public import QPainleve.ToricQConnection.Moduli.Ordered.Rigidification
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Scalar.Quotient.Thin
 public import QPainleve.CategoryTheory.FiberedCategory.CoGrothendieck.Total.Thin
 public import QPainleve.CategoryTheory.Sites.Descent.Stackification.Faithful
-public import QPainleve.CategoryTheory.Sites.Descent.TwoFiberProduct.Moduli
+public import TauCeti.CategoryTheory.Sites.Descent.TwoFiberProduct
+public import QPainleve.CategoryTheory.Sites.Descent.Moduli
 
 /-! # The sheaf of rigidified stable objects over a configuration
 
@@ -72,17 +73,16 @@ local instance (U : S) : ((J).over U).WEqualsLocallyBijective (Type 1) :=
 /-- For a configuration parametrized by any thin fppf stack, isomorphism
 classes in the relative rigidification form a sheaf provided all vertical
 automorphisms of stable objects are scalar. -/
-theorem isSheaf_moduliFunctor_stableScalarFamily
+theorem isSheaf_moduliFunctor_twoFiberProduct_stableRigidificationProjection
     (h : ∀ (X : ∫ᶜ Ω) (V : (labelledPropertyAt (P) X).FullSubcategory),
       Function.Surjective (labelledScalars _ V))
     {T : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2}} [T.IsStack J] [∀ a, Quiver.IsThin (T.obj a)]
     (α : T ⟶ Ω) : Presieve.IsSheaf J (twoFiberProduct.{2, 1, 0, 1} α
-      (stackificationOfPseudofunctorLift.{1, 1, 2} J (π))).moduliFunctor := by
+      (stableRigidificationProjection k o v d roots s r)).moduliFunctor := by
   let : (J).HasCofinalSmallCovers.{1} :=
     GrothendieckTopology.hasCofinalSmallCovers_of_small.{1} J
   have := (faithful_stableScalarFamilyProjection_iff k o v d roots s r).mpr h
   have := faithful_stackificationOfPseudofunctorLift_app.{1, 1, 2} J (π)
-  exact twoFiberProduct.isSheaf_moduliFunctor J α
-    (stackificationOfPseudofunctorLift.{1, 1, 2} J (π))
+  exact Pseudofunctor.isSheaf_moduliFunctor_of_isThin _ J
 
 end QPainleve.ToricQConnection.configurationStack
