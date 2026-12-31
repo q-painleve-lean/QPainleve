@@ -38,17 +38,16 @@ variable {R ι : Type*} [Ring R] {M : ι → Type*} [∀ i, AddCommGroup (M i)]
   [∀ i, Module R (M i)]
 
 open LinearMap in
-/-- Changing the ambient module by an equivalence induces an equivalence
-on products of quotients commuting with the two diagonal maps. -/
+/-- A linear map surjecting onto each quotient induces an equivalence on products
+of quotients commuting with the two diagonal maps. -/
 theorem exists_pi_mkQ_comap_equiv {A B : Type*} [AddCommGroup A] [Module R A]
     [AddCommGroup B] [Module R B] (P : ι → Submodule R A)
-    (e : B ≃ₗ[R] A) :
-    ∃ b : (∀ i, B ⧸ (P i).comap e.toLinearMap) ≃ₗ[R] ∀ i, A ⧸ P i,
-      (LinearMap.pi fun i ↦ (P i).mkQ) ∘ₗ e.toLinearMap =
-        b.toLinearMap ∘ₗ (LinearMap.pi fun i ↦ ((P i).comap e.toLinearMap).mkQ) := by
+    (f : B →ₗ[R] A) (hf : ∀ i, range f ⊔ P i = ⊤) :
+    ∃ b : (∀ i, B ⧸ (P i).comap f) ≃ₗ[R] ∀ i, A ⧸ P i,
+      (LinearMap.pi fun i ↦ (P i).mkQ) ∘ₗ f =
+        b.toLinearMap ∘ₗ (LinearMap.pi fun i ↦ ((P i).comap f).mkQ) := by
   let b := LinearEquiv.piCongrRight fun i ↦
-    LinearMap.quotientComapEquivOfSupEqTop e.toLinearMap (P i)
-      (by rw [range_eq_top.mpr e.surjective, top_sup_eq])
+    LinearMap.quotientComapEquivOfSupEqTop f (P i) (hf i)
   refine ⟨b, Eq.symm ?_⟩
   apply LinearMap.ext
   intro x

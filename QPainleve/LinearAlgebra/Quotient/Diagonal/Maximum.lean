@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Defect
+import QPainleve.LinearAlgebra.Quotient.Pi
 import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-!
@@ -48,13 +49,12 @@ private theorem exists_pair_comparison_of_sup_eq_top
   have hr : LinearMap.range j = S.comap (H).subtype := by
     unfold j
     rw [range_submoduleComap, range_subtype, submoduleOf]
-  let e := LinearEquiv.piCongrRight fun i : T ↦
-    S.subtype.quotientComapEquivOfSupEqTop (P i.val) (by
-      rw [range_subtype]
-      exact hs _ (fun h ↦ i.prop (.inl h)) (fun h ↦ i.prop (.inr h)))
+  obtain ⟨e, he⟩ := exists_pi_mkQ_comap_equiv (fun i : T ↦ P i.val) S.subtype (by
+    intro i
+    rw [range_subtype]
+    exact hs _ (fun h ↦ i.prop (.inl h)) (fun h ↦ i.prop (.inr h)))
   refine ⟨j, e, hj, hr, ?_⟩
-  ext x i
-  exact quotientComapEquivOfSupEqTop_mk _ _ _ _
+  exact congrArg (fun u ↦ u.comp (L).subtype) he.symm
 
 include hab
 

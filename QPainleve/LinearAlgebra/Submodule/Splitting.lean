@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.Quotient.Basic
-import Mathlib.LinearAlgebra.Dimension.Finite
 
 /-! # Splitting a submodule by two intersections -/
 
@@ -27,8 +26,10 @@ theorem sup_comap_subtype_eq_top_iff {R N : Type*} [Semiring R] [AddCommMonoid N
 
 /-- Vanishing of the dimension correction for a pair of induced steps. -/
 theorem finrank_quotient_sup_comap_subtype_eq_zero_iff {K N : Type*}
-    [DivisionRing K] [AddCommGroup N] [Module K N] {S P Q : Submodule K N}
-    [FiniteDimensional K (S ⧸ (P.comap S.subtype ⊔ Q.comap S.subtype))] :
+    [Ring K] [IsDomain K] [StrongRankCondition K] [AddCommGroup N] [Module K N]
+    {S P Q : Submodule K N}
+    [Module.Finite K (S ⧸ (P.comap S.subtype ⊔ Q.comap S.subtype))]
+    [Module.IsTorsionFree K (S ⧸ (P.comap S.subtype ⊔ Q.comap S.subtype))] :
     finrank K (S ⧸ (P.comap S.subtype ⊔ Q.comap S.subtype)) = 0 ↔
       S ⊓ P ⊔ S ⊓ Q = S := by
   rw [finrank_zero_iff, Quotient.subsingleton_iff, sup_comap_subtype_eq_top_iff]
