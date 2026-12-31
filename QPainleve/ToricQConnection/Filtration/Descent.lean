@@ -8,7 +8,7 @@ module
 public import QPainleve.ToricQConnection.Filtration.Defs
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import QPainleve.RingTheory.Flat.ProjectiveDescent
-import QPainleve.LinearAlgebra.TensorProduct.Intersection
+import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 import TauCeti.LinearAlgebra.TensorProduct.Range

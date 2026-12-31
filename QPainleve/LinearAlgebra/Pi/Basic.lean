@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.LinearAlgebra.Pi
+import QPainleve.Algebra.Module.Submodule.Directed.Basic
 import QPainleve.Data.Set.Function
 
 /-!
@@ -35,19 +36,13 @@ namespace Submodule
 /-- Finite products commute with increasing unions of submodules, including
 the empty product. -/
 theorem iSup_pi_of_monotone {ι R : Type*} [Finite ι] [Semiring R]
-    {J : Type*} [LinearOrder J] [Nonempty J]
+    {J : Type*} [Preorder J] [IsDirectedOrder J] [Nonempty J]
     {V : ι → Type*} [∀ i, AddCommMonoid (V i)] [∀ i, Module R (V i)]
     (G : ∀ i, J → Submodule R (V i)) (hm : ∀ i, Monotone (G i)) :
     (⨆ j, Submodule.pi Set.univ fun i ↦ G i j) =
       Submodule.pi Set.univ fun i ↦ ⨆ j, G i j := by
-  have hd : Monotone fun j ↦ Submodule.pi Set.univ fun i ↦ G i j :=
-    fun _ _ h ↦ pi_mono fun i _ ↦ hm i h
-  apply SetLike.coe_injective
-  rw [coe_iSup_of_directed _ hd.directed_le]
-  change (⋃ j, Set.univ.pi fun i ↦ (G i j : Set (V i))) =
-    Set.univ.pi fun i ↦ (↑(⨆ j, G i j) : Set (V i))
-  rw [Set.iUnion_univ_pi_of_monotone (s := fun i j ↦ (G i j : Set (V i)))
-    fun i a b h ↦ hm i h]
-  simp only [coe_iSup_of_directed _ (hm _).directed_le]
+  simp only [← iInf_comap_proj, comap_iSup_of_directed _ (hm _).directed_le]
+  exact iSup_iInf_eq_iInf_iSup_of_monotone
+    (P := fun j i ↦ (G i j).comap (LinearMap.proj i)) fun _ _ h i ↦ comap_mono (hm i h)
 
 end Submodule

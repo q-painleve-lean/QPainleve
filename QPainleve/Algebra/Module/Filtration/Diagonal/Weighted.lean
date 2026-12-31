@@ -107,17 +107,9 @@ theorem eventually_weighted (l : ι → ℤ) (b : ι → ℕ)
       (fun i ↦ l i - (k : ℤ) * b i) ≤ c ∧
       ∃ s : ℕ, HasDiagonalRank (fun i ↦ F i (l i - (k : ℤ) * b i)) s ∧
         (s : ℤ) = e - (∑ i, l i * (d i : ℤ)) + k * ∑ i, (b i : ℤ) * d i := by
-  obtain ⟨n, hn⟩ := Int.exists_uniform_lower (c - l)
+  obtain ⟨n, hn⟩ := Int.exists_forall_sub_mul_le hb
   refine ⟨n, fun k hk ↦ ?_⟩
-  have hl : (fun i ↦ l i - (k : ℤ) * b i) ≤ c := by
-    intro i
-    by_cases h : b i = 0
-    · simpa [h] using hb i h
-    have hu : -(n : ℤ) ≤ c i - l i := hn i
-    have hv := Nat.le_mul_of_pos_right k (Nat.pos_of_ne_zero h)
-    dsimp
-    rw [← Nat.cast_mul]
-    omega
+  have hl := hn k hk
   obtain ⟨s, hs, hr⟩ := H.lower_index (fun i j _ _ ↦ ha i (by omega)) hl (fun i j hj ↦ hf i j hj.2)
     (fun i j hj ↦ hp i j hj.2) d (fun i j hj ↦ hd i j hj.2) he
   refine ⟨hl, s, hs, ?_⟩

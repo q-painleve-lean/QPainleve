@@ -9,11 +9,11 @@ public import QPainleve.RingTheory.Pure.BaseChange
 public import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
-import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 
 /-!
-# Recomputed intersections in towers of algebras
+# Recomputed intersections under base change
 
+The canonical comparison for a pair of submodules is natural in the ambient module.
 Cancellation of a scalar extension transports the intersection of the new
 submodules, even when the original intersection does not commute with extension.
 Vanishing can therefore be tested after a pure extension, including
@@ -26,14 +26,51 @@ open TensorProduct
 
 namespace Submodule
 
-/-- If two submodules span the ambient module, their intersection commutes
-with arbitrary base change. -/
-theorem baseChange_inf_of_sup_eq_top {R M : Type*} [CommRing R] [AddCommGroup M]
-    [Module R M] (S : Type*) [Ring S] [Algebra R S] {N N' : Submodule R M}
-    (h : N ⊔ N' = ⊤) :
-    (N ⊓ N').baseChange S = N.baseChange S ⊓ N'.baseChange S := by
-  rw [← ker_baseChange_mkQ_prod_mkQ, LinearMap.ker_baseChange_of_surjective S _
-    ((surjective_prod_mkQ_iff N N').mpr h), LinearMap.ker_prod, ker_mkQ, ker_mkQ]
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    (S : Type*) [Semiring S] [Algebra R S] (P Q : Submodule R M)
+
+/-- Send a common element to the intersection of the extended images. -/
+noncomputable def toBaseChangeInf : ↥(P ⊓ Q) →ₗ[R] ↥(P.baseChange S ⊓ Q.baseChange S) :=
+  ((TensorProduct.mk R S M 1).comp (P ⊓ Q).subtype).codRestrict
+    ((P.baseChange S ⊓ Q.baseChange S).restrictScalars R) fun x ↦
+      ⟨tmul_mem_baseChange_of_mem 1 x.property.1, tmul_mem_baseChange_of_mem 1 x.property.2⟩
+
+@[simp] theorem coe_toBaseChangeInf (x : ↥(P ⊓ Q)) :
+    (toBaseChangeInf S P Q x).val = (1 : S) ⊗ₜ[R] x.val := by rfl
+
+end Submodule
+
+open Submodule LinearMap
+
+namespace IsBaseChange
+
+variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    {S : Type*} [CommSemiring S] [Algebra R S] {P Q : Submodule R M}
+    (h : IsBaseChange S (toBaseChangeInf S P Q))
+
+/-- The comparison given by the universal property agrees on every
+tensor with the ambient extended inclusion. -/
+@[simp] theorem coe_equiv_toBaseChangeInf (x : S ⊗[R] ↥(P ⊓ Q)) :
+    (h.equiv x).val = (P ⊓ Q).subtype.baseChange S x := by
+  have he : (P.baseChange S ⊓ Q.baseChange S).subtype.comp h.equiv.toLinearMap =
+      (P ⊓ Q).subtype.baseChange S := by
+    refine LinearMap.ext_one_tmul fun y ↦ ?_
+    simp [IsBaseChange.equiv_tmul]
+  exact LinearMap.congr_fun he x
+
+/-- For a linear map preserving intersections the comparison intertwines
+the tensor of the restriction with the extended ambient map. -/
+theorem coe_equiv_toBaseChangeInf_map {N : Type*} [AddCommMonoid N] [Module R N]
+    {P' Q' : Submodule R N} (h' : IsBaseChange S (toBaseChangeInf S P' Q'))
+    (f : M →ₗ[R] N) (hf : ∀ x ∈ P ⊓ Q, f x ∈ P' ⊓ Q') (x : S ⊗[R] ↥(P ⊓ Q)) :
+    (h'.equiv ((f.restrict hf).baseChange S x)).val = f.baseChange S (h.equiv x).val := by
+  rw [h'.coe_equiv_toBaseChangeInf, h.coe_equiv_toBaseChangeInf, ← LinearMap.comp_apply,
+    ← LinearMap.comp_apply, ← baseChange_comp, ← baseChange_comp]
+  rfl
+
+end IsBaseChange
+
+namespace Submodule
 
 section
 

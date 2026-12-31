@@ -8,6 +8,7 @@ module
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 public import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 public import TauCeti.LinearAlgebra.Exact
+public import TauCeti.LinearAlgebra.Submodule.Quotient
 public import TauCeti.RingTheory.Flat.Extensions
 import QPainleve.Order.Sequence
 import TauCeti.LinearAlgebra.Quotient.Basic
@@ -63,6 +64,14 @@ noncomputable def toQuotient (P Q : Submodule A M) : P.Subquotient Q →ₗ[A] M
 
 @[simp] theorem toQuotient_mk (P Q : Submodule A M) (x : P) :
     toQuotient P Q (Quotient.mk x) = Quotient.mk x.val := by rfl
+
+/-- The ambient projection is the underlying value of the equivalence with the residue image. -/
+theorem toQuotient_eq_coe_quotientComapSubtypeEquivMapMkQ (P Q : Submodule A M)
+    (x : P.Subquotient Q) :
+    toQuotient P Q x = (P.quotientComapSubtypeEquivMapMkQ Q x).val := by
+  obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ x
+  rw [toQuotient_mk]
+  exact (coe_quotientComapSubtypeEquivMapMkQ_mk _ _ y).symm
 
 theorem toQuotient_injective (P Q : Submodule A M) : Function.Injective (toQuotient P Q) :=
   (mapQ_injective_iff _ Q P.subtype le_rfl).mpr le_rfl
@@ -149,3 +158,44 @@ theorem flat_subquotient_flag (L : ℕ → Submodule A M) (d : ℕ)
 end Flat
 
 end Submodule
+
+open Submodule
+
+namespace Monotone
+
+variable {A M : Type*} [Ring A] [AddCommGroup M] [Module A M] {n : ℕ}
+    {F : Fin (n + 1) → Submodule A M} (hm : Monotone F) {R : Type*}
+
+include hm
+
+/-- Finite generation propagates up the flag from the first stage
+when all successive quotients are finite over the base ring. -/
+theorem finite_of_flag [Ring R] [SMul R A] [Module R M] [IsScalarTower R A M]
+    (h₀ : Module.Finite R (F 0))
+    (hf : ∀ i : Fin n, Module.Finite R ((F i.succ).Subquotient (F i.castSucc)))
+    (j : Fin (n + 1)) : Module.Finite R (F j) := by
+  induction j using Fin.induction with
+  | zero => exact h₀
+  | succ i ih =>
+    let L := (F i.castSucc).comap (F i.succ).subtype
+    have : Module.Finite R (L.restrictScalars R) :=
+      .equiv ((comapSubtypeEquivOfLe (hm i.castSucc_le_succ)).symm.restrictScalars R)
+    have : Module.Finite R ((F i.succ) ⧸ L.restrictScalars R) := hf i
+    exact .of_submodule_quotient (L.restrictScalars R)
+
+/-- Projectivity of the quotient by the last stage propagates down a flag
+with projective successive quotients, without any finiteness hypothesis. -/
+theorem projective_quotient_of_flag [Semiring R] [SMul R A] [Module R M] [IsScalarTower R A M]
+    (hl : Module.Projective R (M ⧸ F (Fin.last n)))
+    (hp : ∀ i : Fin n, Module.Projective R ((F i.succ).Subquotient (F i.castSucc)))
+    (j : Fin (n + 1)) : Module.Projective R (M ⧸ F j) := by
+  induction j using Fin.reverseInduction with
+  | last => exact hl
+  | cast i ih =>
+    have : Module.Projective R ((⊤ : Submodule A M).Subquotient (F i.succ)) :=
+      .of_equiv ((subquotientEquivOfEqTop _ rfl).symm.restrictScalars R)
+    have := hp i
+    have := projective_subquotient_trans (R := R) le_top (hm i.castSucc_le_succ)
+    exact .of_equiv ((subquotientEquivOfEqTop _ rfl).restrictScalars R)
+
+end Monotone

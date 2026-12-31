@@ -31,6 +31,23 @@ theorem map {N : Type*} [AddCommGroup N] [Module R N] {T' : Module.End R N}
   rw [LinearEquiv.coe_toLinearMap, he, mul_smul, ← smul_sub, ← _root_.map_smul e (c i), ← map_sub]
   exact smul_mem _ _ (mem_map_of_mem (H.scalar i x hx))
 
+omit H in
+/-- Translating the positive flag by the inverse shift gives the flag
+from the new intersection to the inverse image of the lattice. -/
+theorem map_symm_inf_of_twist {N : Type*} [AddCommGroup N] [Module R N]
+    {D : Module.End R M} {D' : Module.End R N} {e : M ≃ₗ[R] N} {q : R}
+    {K : Submodule R M} {U : Submodule R N} {L : Fin (n + 1) → Submodule R N}
+    (h : IsScalarFlag D' c d (U ⊓ K.map e.toLinearMap) U L)
+    (rel : ∀ x, e (D x) = q • D' (e x)) :
+    IsScalarFlag D (fun i ↦ q * c i) d (K ⊓ U.map e.symm.toLinearMap)
+      (U.map e.symm.toLinearMap) (fun j ↦ (L j).map e.symm.toLinearMap) := by
+  have hr (x : N) : D (e.symm x) = q • e.symm (D' x) := by
+    apply e.injective
+    rw [rel, map_smul, e.apply_symm_apply, e.apply_symm_apply]
+  have hm := h.map e.symm hr
+  rw [Submodule.map_inf _ e.symm.injective, (map_symm_eq_iff e).mpr rfl, inf_comm] at hm
+  exact hm
+
 /-- If the scalars are units and the operator maps the bottom onto itself,
 it maps every intermediate stage onto itself. No inverse on the ambient
 module is needed. -/

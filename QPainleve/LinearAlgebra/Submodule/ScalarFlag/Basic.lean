@@ -8,7 +8,8 @@ module
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 public import QPainleve.RingTheory.Pure.Subquotient
 public import QPainleve.RingTheory.Spectrum.Prime.Rank
-import TauCeti.LinearAlgebra.Submodule.Filtration
+import QPainleve.LinearAlgebra.Submodule.Filtration
+import TauCeti.RingTheory.LocalProperties.Fiber
 
 /-!
 # Increasing flags with scalar action on the successive quotients
@@ -52,6 +53,17 @@ theorem eq_of_rank_eq_zero {i : Fin n} (hi : d i = 0) : F i.succ = F i.castSucc 
   exact eq_of_rankAtStalk_subquotient_eq_zero (H.monotone (Fin.castSucc_le_succ i))
     (funext fun p ↦ (H.rank i p).trans hi)
 
+/-- The action of scalars on a positive-rank step is faithful over the
+entire base, even in the presence of nilpotents. -/
+theorem faithfulSMul_subquotient {i : Fin n} (hi : d i ≠ 0) :
+    FaithfulSMul R ((F i.succ).Subquotient (F i.castSucc)) := by
+  have := H.finite i
+  have := H.projective i
+  apply Module.faithfulSMul_of_forall_finrank_residueField_pos
+  intro p
+  rw [← Module.rankAtStalk_eq, H.rank]
+  exact Nat.pos_of_ne_zero hi
+
 /-- Every stage is between the specified endpoints. -/
 theorem mem_Icc (j : Fin (n + 1)) : F j ∈ Set.Icc Q P :=
   ⟨H.first ▸ H.monotone (Fin.zero_le j), H.last ▸ H.monotone (Fin.le_last j)⟩
@@ -62,6 +74,15 @@ theorem invariant (hQ : Q ≤ Q.comap T) (j : Fin (n + 1)) : F j ≤ (F j).comap
   | zero => rwa [H.first]
   | succ i =>
     exact T.le_comap_of_scalar (H.monotone (Fin.castSucc_le_succ i)) (c i) (H.scalar i)
+
+/-- If the top endpoint is invariant, so is every stage, including the bottom. -/
+theorem invariant_of_last (hP : P ≤ P.comap T) (j : Fin (n + 1)) :
+    F j ≤ (F j).comap T := by
+  apply H.invariant _ j
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · subst n
+    rwa [← H.first, show (0 : Fin 1) = Fin.last 0 from rfl, H.last]
+  · exact Q.first_le_comap_of_scalar H.first H.monotone H.scalar hn
 
 /-- The induced action on each graded piece is the specified scalar. -/
 theorem map_eq_smul_id (hQ : Q ≤ Q.comap T) (i : Fin n) :
@@ -89,6 +110,11 @@ theorem isPure_inclusion (j : Fin (n + 1)) : (inclusion (H.mem_Icc j).2).IsPure 
   rw [h₀, hj] at hf
   have := hf.2
   exact isPure_inclusion_of_flat_subquotient _
+
+/-- Every stage has projective quotient if the last one does. -/
+theorem projective_quotient [Module.Projective R (M ⧸ P)] (j : Fin (n + 1)) :
+    Module.Projective R (M ⧸ F j) :=
+  H.monotone.projective_quotient_of_flag (by rw [H.last]; infer_instance) H.projective j
 
 /-- Transport the bundle and rank tests along equivalences of the
 successive quotients. The scalar identities can be checked directly on

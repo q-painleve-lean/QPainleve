@@ -40,6 +40,13 @@ local notation "P" => vertexSpan H s t l r
 
 theorem vertexSpan_def (S : Set V) : P S = ⨆ i ∈ S, (ι i).range := (rfl)
 
+/-- Mapping the span of a set of vertices amounts to taking the sum of
+the images of the corresponding vertex maps. -/
+theorem map_vertexSpan {A M : Type*} [Semiring A] [AddCommMonoid M] [Module A M]
+    {σ : R →+* A} [RingHomSurjective σ] (g : W →ₛₗ[σ] M) (S : Set V) :
+    (P S).map g = ⨆ i ∈ S, (g.comp (ι i)).range := by
+  simp only [vertexSpan, Submodule.map_iSup, range_comp]
+
 /-- A member of the vertex span is a finite sum of images of selected vertices. -/
 theorem mem_vertexSpan_iff {S : Set V} {x : W} :
     x ∈ P S ↔ ∃ (u : Finset V), (∀ i ∈ u, i ∈ S) ∧ ∃ y : ∀ i, H i, ∑ i ∈ u, ι i (y i) = x :=

@@ -65,4 +65,25 @@ theorem semiconj_lift_iff_of_iSup_zpow_smul_eq_top {H : Submodule R M}
   change g (p.X • p.F ^ i • x) = r.X • g (p.F ^ i • x)
   rw [p.X_F_zpow, map_smul, he, h x hx, he, r.X_F_zpow]
 
+/-- The equalizers testing the two operators cut out the full space of intertwiners. -/
+def intertwiners : Submodule R (M →ₗ[R] N) :=
+  (LinearMap.lcomp R N p.F.val).eqLocus (LinearMap.compRight R r.F.val) ⊓
+    (LinearMap.lcomp R N p.X.val).eqLocus (LinearMap.compRight R r.X.val)
+
+theorem intertwiners_def :
+    p.intertwiners r =
+      (LinearMap.lcomp R N p.F.val).eqLocus (LinearMap.compRight R r.F.val) ⊓
+        (LinearMap.lcomp R N p.X.val).eqLocus (LinearMap.compRight R r.X.val) := (rfl)
+
+theorem mem_intertwiners_iff (f : M →ₗ[R] N) :
+    f ∈ p.intertwiners r ↔
+      Function.Semiconj f p.F.val r.F.val ∧ Function.Semiconj f p.X.val r.X.val := by
+  simp only [intertwiners_def, Submodule.mem_inf, LinearMap.mem_eqLocus, LinearMap.ext_iff]
+  rfl
+
+theorem mem_intertwiners_iff_semiconj_lift (f : M →ₗ[R] N) :
+    f ∈ p.intertwiners r ↔ ∀ z, Function.Semiconj f (p.lift z) (r.lift z) := by
+  rw [mem_intertwiners_iff, semiconj_lift_iff, and_comm]
+  rfl
+
 end QPainleve.IntegralTorus.Operators

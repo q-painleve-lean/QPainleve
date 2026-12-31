@@ -8,7 +8,7 @@ module
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.BaseChange
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.RestrictScalars
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-import QPainleve.LinearAlgebra.TensorProduct.Intersection
+import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Pair
 import QPainleve.LinearAlgebra.DirectSum.Gluing.Interval
 import QPainleve.LinearAlgebra.DirectSum.Gluing.Integer
 
