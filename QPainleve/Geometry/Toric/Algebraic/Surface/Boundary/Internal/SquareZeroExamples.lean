@@ -35,6 +35,8 @@ standard nef square-zero log Calabi–Yau `CyclePair`s obtained by internal blow
 
 * `QPainleve.CyclePair.projectivePlaneNinePoints`,
   `QPainleve.CyclePair.isNefSquareZero_projectivePlaneNinePoints`,
+  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_projectivePlaneNinePoints`,
+  `QPainleve.CyclePair.not_exists_toric_pairIso_projectivePlaneNinePoints`,
   `QPainleve.CyclePair.signature_picardLattice_projectivePlaneNinePoints`,
   `QPainleve.CyclePair.finrank_boundaryOrthogonal_projectivePlaneNinePoints`,
   `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_projectivePlaneNinePoints`,
@@ -44,18 +46,34 @@ standard nef square-zero log Calabi–Yau `CyclePair`s obtained by internal blow
   `QPainleve.CyclePair.exists_picardGroupEquivs_projectivePlaneNinePoints`.
 * `QPainleve.CyclePair.hirzebruchZeroEightPoints`,
   `QPainleve.CyclePair.isNefSquareZero_hirzebruchZeroEightPoints`,
+  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_hirzebruchZeroEightPoints`,
+  `QPainleve.CyclePair.not_exists_toric_pairIso_hirzebruchZeroEightPoints`,
   `QPainleve.CyclePair.signature_picardLattice_hirzebruchZeroEightPoints`,
   `QPainleve.CyclePair.finrank_boundaryOrthogonal_hirzebruchZeroEightPoints`,
-  `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints`, and
+  `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints`,
+  `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints`,
+  `QPainleve.CyclePair.isEven_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints`, and
   `QPainleve.CyclePair.exists_picardGroupEquivs_hirzebruchZeroEightPoints`.
 * `QPainleve.CyclePair.hirzebruchOneEightPoints`,
   `QPainleve.CyclePair.isNefSquareZero_hirzebruchOneEightPoints`,
-  `QPainleve.CyclePair.signature_picardLattice_hirzebruchOneEightPoints`, and
-  `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_hirzebruchOneEightPoints`.
+  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_hirzebruchOneEightPoints`,
+  `QPainleve.CyclePair.not_exists_toric_pairIso_hirzebruchOneEightPoints`,
+  `QPainleve.CyclePair.signature_picardLattice_hirzebruchOneEightPoints`,
+  `QPainleve.CyclePair.finrank_boundaryOrthogonal_hirzebruchOneEightPoints`,
+  `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_hirzebruchOneEightPoints`,
+  `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonal_hirzebruchOneEightPoints`,
+  `QPainleve.CyclePair.isEven_reducedBoundaryOrthogonal_hirzebruchOneEightPoints`, and
+  `QPainleve.CyclePair.exists_picardGroupEquivs_hirzebruchOneEightPoints`.
 * `QPainleve.CyclePair.hirzebruchTwoEightPoints`,
   `QPainleve.CyclePair.isNefSquareZero_hirzebruchTwoEightPoints`,
-  `QPainleve.CyclePair.signature_picardLattice_hirzebruchTwoEightPoints`, and
-  `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints`.
+  `QPainleve.CyclePair.classIntersectionNumber_boundary_self_hirzebruchTwoEightPoints`,
+  `QPainleve.CyclePair.not_exists_toric_pairIso_hirzebruchTwoEightPoints`,
+  `QPainleve.CyclePair.signature_picardLattice_hirzebruchTwoEightPoints`,
+  `QPainleve.CyclePair.finrank_boundaryOrthogonal_hirzebruchTwoEightPoints`,
+  `QPainleve.CyclePair.finrank_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints`,
+  `QPainleve.CyclePair.isNegDef_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints`,
+  `QPainleve.CyclePair.isEven_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints`, and
+  `QPainleve.CyclePair.exists_picardGroupEquivs_hirzebruchTwoEightPoints`.
 -/
 
 public noncomputable section
@@ -203,6 +221,18 @@ theorem classIntersectionNumber_boundary_self_projectivePlaneNinePoints
       (projectivePlaneNinePoints F b hi c).boundaryLineBundleClass = 0 :=
   (isNefSquareZero_projectivePlaneNinePoints F b hi c).self_intersection_eq_zero
 
+/-- `projectivePlaneNinePoints` (`A₂⁽¹⁾`) is strictly non-toric (in any characteristic). -/
+theorem not_exists_toric_pairIso_projectivePlaneNinePoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (c : Fin 9 → Fˣ) {N' V' : Type} [AddCommGroup N'] [AddCommGroup V'] [Module ℝ V']
+    {i' : N' →+ V'} (b' : Basis (Fin 2) ℤ N') :
+    ¬ ∃ (Ψ : Fan i') (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete),
+      Nonempty ((SurfacePair.ofToricFan F hΨ hcΨ b').pair ≅
+        (projectivePlaneNinePoints F b hi c).pair) :=
+  not_exists_toric_pairIso_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
+    (Fan.projectivePlaneCyclicRays_spec b hi) (by norm_num) _ _ b'
+
 /-- The Picard integral lattice of `projectivePlaneNinePoints` has signature `(1, 0, 9)`. -/
 theorem signature_picardLattice_projectivePlaneNinePoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 9 → Fˣ) :
@@ -314,6 +344,26 @@ theorem isNefSquareZero_hirzebruchZeroEightPoints
       (Fan.hirzebruchCyclicRays b 0 hi 3) + 2
     omega
 
+/-- On `hirzebruchZeroEightPoints`, `D² = 0`. -/
+theorem classIntersectionNumber_boundary_self_hirzebruchZeroEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    Chow.classIntersectionNumber F (hirzebruchZeroEightPoints F b hi c).surface
+      (hirzebruchZeroEightPoints F b hi c).boundaryLineBundleClass
+      (hirzebruchZeroEightPoints F b hi c).boundaryLineBundleClass = 0 :=
+  (isNefSquareZero_hirzebruchZeroEightPoints F b hi c).self_intersection_eq_zero
+
+/-- `hirzebruchZeroEightPoints` (`A₃⁽¹⁾`) is strictly non-toric (in any characteristic). -/
+theorem not_exists_toric_pairIso_hirzebruchZeroEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (c : Fin 8 → Fˣ) {N' V' : Type} [AddCommGroup N'] [AddCommGroup V'] [Module ℝ V']
+    {i' : N' →+ V'} (b' : Basis (Fin 2) ℤ N') :
+    ¬ ∃ (Ψ : Fan i') (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete),
+      Nonempty ((SurfacePair.ofToricFan F hΨ hcΨ b').pair ≅
+        (hirzebruchZeroEightPoints F b hi c).pair) :=
+  not_exists_toric_pairIso_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
+    (Fan.hirzebruchCyclicRays_spec b 0 hi) (by norm_num) _ _ b'
+
 /-- The Picard integral lattice of `hirzebruchZeroEightPoints` has signature `(1, 0, 9)`. -/
 theorem signature_picardLattice_hirzebruchZeroEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
@@ -338,6 +388,28 @@ theorem finrank_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints
       ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
         (P.squareZeroCycle h).isotropicQuotientOrthogonal) = 5 :=
   (hirzebruchZeroEightPoints F b hi c).finrank_reducedBoundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)
+
+/-- On `hirzebruchZeroEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
+negative definite. -/
+theorem isNegDef_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    let h := isNefSquareZero_hirzebruchZeroEightPoints F b hi c
+    let P := hirzebruchZeroEightPoints F b hi c
+    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsNegDef :=
+  (hirzebruchZeroEightPoints F b hi c).isNegDef_reducedBoundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)
+
+/-- On `hirzebruchZeroEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
+even. -/
+theorem isEven_reducedBoundaryOrthogonal_hirzebruchZeroEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    let h := isNefSquareZero_hirzebruchZeroEightPoints F b hi c
+    let P := hirzebruchZeroEightPoints F b hi c
+    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsEven :=
+  (hirzebruchZeroEightPoints F b hi c).isEven_reducedBoundaryOrthogonal_of_isNefSquareZero
     (isNefSquareZero_hirzebruchZeroEightPoints F b hi c)
 
 /-- Over any uncountable algebraically closed field of characteristic `≠ 2`,
@@ -418,11 +490,38 @@ theorem isNefSquareZero_hirzebruchOneEightPoints
     rw [hc, h3]
     norm_num
 
+/-- On `hirzebruchOneEightPoints`, `D² = 0`. -/
+theorem classIntersectionNumber_boundary_self_hirzebruchOneEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    Chow.classIntersectionNumber F (hirzebruchOneEightPoints F b hi c).surface
+      (hirzebruchOneEightPoints F b hi c).boundaryLineBundleClass
+      (hirzebruchOneEightPoints F b hi c).boundaryLineBundleClass = 0 :=
+  (isNefSquareZero_hirzebruchOneEightPoints F b hi c).self_intersection_eq_zero
+
+/-- `hirzebruchOneEightPoints` (`A₃⁽¹⁾`) is strictly non-toric (in any characteristic). -/
+theorem not_exists_toric_pairIso_hirzebruchOneEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (c : Fin 8 → Fˣ) {N' V' : Type} [AddCommGroup N'] [AddCommGroup V'] [Module ℝ V']
+    {i' : N' →+ V'} (b' : Basis (Fin 2) ℤ N') :
+    ¬ ∃ (Ψ : Fan i') (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete),
+      Nonempty ((SurfacePair.ofToricFan F hΨ hcΨ b').pair ≅
+        (hirzebruchOneEightPoints F b hi c).pair) :=
+  not_exists_toric_pairIso_ofInternalBlowup F (Fan.isRegular_hirzebruch b 1 hi)
+    (Fan.isComplete_hirzebruch b 1 hi) b (Fan.hirzebruchCyclicRays b 1 hi)
+    (Fan.hirzebruchCyclicRays_spec b 1 hi) (by norm_num) _ _ b'
+
 /-- The Picard integral lattice of `hirzebruchOneEightPoints` has signature `(1, 0, 9)`. -/
 theorem signature_picardLattice_hirzebruchOneEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
     (hirzebruchOneEightPoints F b hi c).picardLattice.signature = (1, 0, 9) :=
   (hirzebruchOneEightPoints F b hi c).signature_picardLattice_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
+
+/-- On `hirzebruchOneEightPoints` (`n = 4`), `rank D^⊥ = 6`. -/
+theorem finrank_boundaryOrthogonal_hirzebruchOneEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    Module.finrank ℤ (hirzebruchOneEightPoints F b hi c).boundaryOrthogonal = 6 :=
+  (hirzebruchOneEightPoints F b hi c).finrank_boundaryOrthogonal_of_isNefSquareZero
     (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
 
 /-- On `hirzebruchOneEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` has
@@ -435,6 +534,41 @@ theorem finrank_reducedBoundaryOrthogonal_hirzebruchOneEightPoints
       ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
         (P.squareZeroCycle h).isotropicQuotientOrthogonal) = 5 :=
   (hirzebruchOneEightPoints F b hi c).finrank_reducedBoundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
+
+/-- On `hirzebruchOneEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
+negative definite. -/
+theorem isNegDef_reducedBoundaryOrthogonal_hirzebruchOneEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    let h := isNefSquareZero_hirzebruchOneEightPoints F b hi c
+    let P := hirzebruchOneEightPoints F b hi c
+    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsNegDef :=
+  (hirzebruchOneEightPoints F b hi c).isNegDef_reducedBoundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
+
+/-- On `hirzebruchOneEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
+even. -/
+theorem isEven_reducedBoundaryOrthogonal_hirzebruchOneEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    let h := isNefSquareZero_hirzebruchOneEightPoints F b hi c
+    let P := hirzebruchOneEightPoints F b hi c
+    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsEven :=
+  (hirzebruchOneEightPoints F b hi c).isEven_reducedBoundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
+
+/-- Over any uncountable algebraically closed field of characteristic `≠ 2`,
+`hirzebruchOneEightPoints` (`A₃⁽¹⁾`) admits a toric seed on `Fin 8` realizing its signed and
+unsigned cluster modular groups on `Pic(Y)`. -/
+theorem exists_picardGroupEquivs_hirzebruchOneEightPoints [Uncountable F] [NeZero (2 : F)]
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    ∃ R : SignedClusterModularGroup.FiniteMarkedReferenceFiber i 8
+        (hirzebruchOneEightPoints F b hi c).cycle,
+      (R.basis = b ∨ R.basis = b.reindex (Equiv.swap 0 1)) ∧
+        Nonempty (SignedClusterModularGroup.PicardGroupIdentification R
+          (hirzebruchOneEightPoints F b hi c).isEffectiveCartier_boundaryIdeal) :=
+  (hirzebruchOneEightPoints F b hi c).exists_picardGroupEquivs b hi
     (isNefSquareZero_hirzebruchOneEightPoints F b hi c)
 
 /-! ### `𝔽_2` blown up at `(2, 4, 2, 0)` boundary points (`A₃⁽¹⁾`) -/
@@ -494,11 +628,38 @@ theorem isNefSquareZero_hirzebruchTwoEightPoints
     rw [hc, h3]
     norm_num
 
+/-- On `hirzebruchTwoEightPoints`, `D² = 0`. -/
+theorem classIntersectionNumber_boundary_self_hirzebruchTwoEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    Chow.classIntersectionNumber F (hirzebruchTwoEightPoints F b hi c).surface
+      (hirzebruchTwoEightPoints F b hi c).boundaryLineBundleClass
+      (hirzebruchTwoEightPoints F b hi c).boundaryLineBundleClass = 0 :=
+  (isNefSquareZero_hirzebruchTwoEightPoints F b hi c).self_intersection_eq_zero
+
+/-- `hirzebruchTwoEightPoints` (`A₃⁽¹⁾`) is strictly non-toric (in any characteristic). -/
+theorem not_exists_toric_pairIso_hirzebruchTwoEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (c : Fin 8 → Fˣ) {N' V' : Type} [AddCommGroup N'] [AddCommGroup V'] [Module ℝ V']
+    {i' : N' →+ V'} (b' : Basis (Fin 2) ℤ N') :
+    ¬ ∃ (Ψ : Fan i') (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete),
+      Nonempty ((SurfacePair.ofToricFan F hΨ hcΨ b').pair ≅
+        (hirzebruchTwoEightPoints F b hi c).pair) :=
+  not_exists_toric_pairIso_ofInternalBlowup F (Fan.isRegular_hirzebruch b 2 hi)
+    (Fan.isComplete_hirzebruch b 2 hi) b (Fan.hirzebruchCyclicRays b 2 hi)
+    (Fan.hirzebruchCyclicRays_spec b 2 hi) (by norm_num) _ _ b'
+
 /-- The Picard integral lattice of `hirzebruchTwoEightPoints` has signature `(1, 0, 9)`. -/
 theorem signature_picardLattice_hirzebruchTwoEightPoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
     (hirzebruchTwoEightPoints F b hi c).picardLattice.signature = (1, 0, 9) :=
   (hirzebruchTwoEightPoints F b hi c).signature_picardLattice_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)
+
+/-- On `hirzebruchTwoEightPoints` (`n = 4`), `rank D^⊥ = 6`. -/
+theorem finrank_boundaryOrthogonal_hirzebruchTwoEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    Module.finrank ℤ (hirzebruchTwoEightPoints F b hi c).boundaryOrthogonal = 6 :=
+  (hirzebruchTwoEightPoints F b hi c).finrank_boundaryOrthogonal_of_isNefSquareZero
     (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)
 
 /-- On `hirzebruchTwoEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` has
@@ -511,6 +672,41 @@ theorem finrank_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints
       ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
         (P.squareZeroCycle h).isotropicQuotientOrthogonal) = 5 :=
   (hirzebruchTwoEightPoints F b hi c).finrank_reducedBoundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)
+
+/-- On `hirzebruchTwoEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
+negative definite. -/
+theorem isNegDef_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    let h := isNefSquareZero_hirzebruchTwoEightPoints F b hi c
+    let P := hirzebruchTwoEightPoints F b hi c
+    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsNegDef :=
+  (hirzebruchTwoEightPoints F b hi c).isNegDef_reducedBoundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)
+
+/-- On `hirzebruchTwoEightPoints` (`A₃⁽¹⁾`), the reduced orthogonal lattice `R = D^⊥ / ℤδ` is
+even. -/
+theorem isEven_reducedBoundaryOrthogonal_hirzebruchTwoEightPoints
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    let h := isNefSquareZero_hirzebruchTwoEightPoints F b hi c
+    let P := hirzebruchTwoEightPoints F b hi c
+    ((P.picardLattice.isotropicQuotient (P.squareZeroCycle h).nullClass).restrict
+      (P.squareZeroCycle h).isotropicQuotientOrthogonal).IsEven :=
+  (hirzebruchTwoEightPoints F b hi c).isEven_reducedBoundaryOrthogonal_of_isNefSquareZero
+    (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)
+
+/-- Over any uncountable algebraically closed field of characteristic `≠ 2`,
+`hirzebruchTwoEightPoints` (`A₃⁽¹⁾`) admits a toric seed on `Fin 8` realizing its signed and
+unsigned cluster modular groups on `Pic(Y)`. -/
+theorem exists_picardGroupEquivs_hirzebruchTwoEightPoints [Uncountable F] [NeZero (2 : F)]
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 8 → Fˣ) :
+    ∃ R : SignedClusterModularGroup.FiniteMarkedReferenceFiber i 8
+        (hirzebruchTwoEightPoints F b hi c).cycle,
+      (R.basis = b ∨ R.basis = b.reindex (Equiv.swap 0 1)) ∧
+        Nonempty (SignedClusterModularGroup.PicardGroupIdentification R
+          (hirzebruchTwoEightPoints F b hi c).isEffectiveCartier_boundaryIdeal) :=
+  (hirzebruchTwoEightPoints F b hi c).exists_picardGroupEquivs b hi
     (isNefSquareZero_hirzebruchTwoEightPoints F b hi c)
 
 end AlgClosed
