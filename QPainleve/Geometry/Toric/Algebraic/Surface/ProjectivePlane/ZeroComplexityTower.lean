@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.ZeroComplexity
 public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Recognition
-public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Transport.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Transport
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced

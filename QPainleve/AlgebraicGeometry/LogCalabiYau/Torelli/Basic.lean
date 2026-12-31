@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Anticanonical
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Torelli.FromToricModel
 
 import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
+import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Induction
 
 /-!
@@ -35,6 +36,9 @@ for a torically presented source. This gives the root-free case of
 * `QPainleve.CyclePair.exists_pairIso_of_root_free_signed_period`: signed Torelli on `CyclePair`.
 * `QPainleve.CyclePair.exists_pairIso_of_root_free_signed_period_of_nef`: nef square-zero case
   on `CyclePair`.
+* `QPainleve.CyclePair.nonempty_signedTorelliPairIso_iff` and
+  `QPainleve.CyclePair.nonempty_signedTorelliPairIso_iff_of_nef`: bidirectional signed Torelli
+  characterizations on root-free `CyclePair`s.
 
 [GHK]: https://arxiv.org/html/1211.6367v5#S2
 -/
@@ -183,5 +187,65 @@ theorem exists_pairIso_of_root_free_signed_period_of_nef
       (Q.isNefSquareZero_def.mp hnefQ).1)
     (by simpa only [← Q.boundaryLineBundleClass_eq_canonical_inv] using
       (Q.isNefSquareZero_def.mp hnefQ).2)
+
+private theorem signedTorelli_conditions_of_signedTorelliPairIso
+    (e : P.SignedTorelliPairIso Q.toNumberedSurfacePair G act) :
+    (∀ j,
+      G (Additive.ofMul (primeDivisorClass (Q.boundaryPrime (cycleVertexPerm act j)))) =
+        Additive.ofMul (primeDivisorClass (P.boundaryPrime j))) ∧
+    (∀ (x : Q.boundaryOrthogonal) (y : P.boundaryOrthogonal), G x.val = y.val →
+      Q.period (ofAdd x) = P.period (ofAdd y) ^ (cycleOrientationSign act : ℤ)) := by
+  refine ⟨fun j ↦ ?_, fun x y hxy ↦ ?_⟩
+  · have hmap := P.map_boundaryPrime e.val j
+    rw [e.boundaryCycleAction_eq] at hmap
+    have hpull := LineBundleClass.pullback_primeDivisorClass_mapOfIsOpenImmersion
+      (SurfacePair.surfaceIso e.val).hom (P.boundaryPrime j)
+    rw [hmap, e.pullback_eq] at hpull
+    exact congrArg Additive.ofMul hpull
+  · have hper := P.period_pullback e.val (x := x) (y := y) <| by
+      rw [e.pullback_eq, ofMul_toMul, hxy]
+    rw [e.boundaryCycleAction_eq] at hper
+    have hpow := congrArg (· ^ (cycleOrientationSign act : ℤ)) hper.symm
+    rw [← zpow_mul] at hpow
+    have hsq : (cycleOrientationSign act : ℤ) * (cycleOrientationSign act : ℤ) = 1 := by
+      rcases Int.units_eq_one_or (cycleOrientationSign act) with h | h <;> simp [h]
+    rw [hsq, zpow_one] at hpow
+    exact hpow
+
+/-- **Signed Torelli characterization (ample-class form).** Between root-free log Calabi–Yau
+cycle pairs, a Picard isometry and dihedral branch action are realized by a pair isomorphism if
+and only if the isometry matches the numbered boundary classes, intertwines the signed periods,
+and sends some ample class to an ample class. -/
+theorem nonempty_signedTorelliPairIso_iff (hrootP : P.IsRootFree) (hrootQ : Q.IsRootFree) :
+    Nonempty (P.SignedTorelliPairIso Q.toNumberedSurfacePair G act) ↔
+      (∀ j,
+        G (Additive.ofMul (primeDivisorClass (Q.boundaryPrime (cycleVertexPerm act j)))) =
+          Additive.ofMul (primeDivisorClass (P.boundaryPrime j))) ∧
+      (∀ (x : Q.boundaryOrthogonal) (y : P.boundaryOrthogonal), G x.val = y.val →
+        Q.period (ofAdd x) = P.period (ofAdd y) ^ (cycleOrientationSign act : ℤ)) ∧
+      ∃ H : LineBundleClass Q.surface, H.IsAmple ∧ (G (Additive.ofMul H)).toMul.IsAmple := by
+  refine ⟨fun ⟨e⟩ ↦ ?_, fun ⟨hclass, hperiod, H, hH, hGH⟩ ↦
+    P.exists_pairIso_of_root_free_signed_period Q act G hclass hrootP hrootQ hperiod hH hGH⟩
+  obtain ⟨hclass, hperiod⟩ := signedTorelli_conditions_of_signedTorelliPairIso P Q act G e
+  obtain ⟨H, hH⟩ := Scheme.IsProjectiveOver.exists_isAmple k₀ Q.surface
+  refine ⟨hclass, hperiod, LineBundleClass.mk H, hH, ?_⟩
+  rw [← e.pullback_eq (LineBundleClass.mk H)]
+  exact (LineBundleClass.isAmple_pullback_iff_of_isIso (SurfacePair.surfaceIso e.val).hom _).mpr hH
+
+/-- **Signed Torelli characterization (nef square-zero form).** Between root-free log Calabi–Yau
+cycle pairs with nef square-zero boundary, a Picard isometry and dihedral branch action are
+realized by a pair isomorphism if and only if the isometry matches the numbered boundary classes
+and intertwines the signed periods. -/
+theorem nonempty_signedTorelliPairIso_iff_of_nef (hrootP : P.IsRootFree) (hrootQ : Q.IsRootFree)
+    (hnefP : P.IsNefSquareZero) (hnefQ : Q.IsNefSquareZero) :
+    Nonempty (P.SignedTorelliPairIso Q.toNumberedSurfacePair G act) ↔
+      (∀ j,
+        G (Additive.ofMul (primeDivisorClass (Q.boundaryPrime (cycleVertexPerm act j)))) =
+          Additive.ofMul (primeDivisorClass (P.boundaryPrime j))) ∧
+      (∀ (x : Q.boundaryOrthogonal) (y : P.boundaryOrthogonal), G x.val = y.val →
+        Q.period (ofAdd x) = P.period (ofAdd y) ^ (cycleOrientationSign act : ℤ)) :=
+  ⟨fun ⟨e⟩ ↦ signedTorelli_conditions_of_signedTorelliPairIso P Q act G e,
+    fun ⟨hclass, hperiod⟩ ↦ P.exists_pairIso_of_root_free_signed_period_of_nef Q act G
+      hclass hrootP hrootQ hperiod hnefP hnefQ⟩
 
 end QPainleve.CyclePair

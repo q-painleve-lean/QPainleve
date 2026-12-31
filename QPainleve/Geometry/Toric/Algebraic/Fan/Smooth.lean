@@ -18,7 +18,7 @@ import TauCeti.AlgebraicGeometry.Scheme.Regular.LocalRing
 import TauCeti.RingTheory.GradedAlgebra.Homogeneous.Ideal
 
 /-!
-# Recognizing regular surface fans from smoothness
+# Smoothness and regularity of toric fans
 
 At the vertex of the chart of a full-dimensional cone, each indecomposable
 character contributes an independent cotangent direction. Smoothness limits their
@@ -44,7 +44,9 @@ variable (k : Type u) [Field k] {N : Type u} {V : Type*}
 
 namespace Fan
 
-private theorem isRegularCone_of_smooth_of_span_eq_top (Φ : Fan i) (σ : Φ.cones)
+/-- A full-dimensional cone in a fan whose realization over a field is smooth is regular
+(Fulton, *Introduction to Toric Varieties*, §2.1). -/
+theorem isRegularCone_of_smooth_of_span_eq_top (Φ : Fan i) (σ : Φ.cones)
     [Smooth (Φ.finiteFanSchemeToSpec k)] (hspan : span ℝ (σ.val : Set V) = ⊤) :
     IsRegularCone i σ.val := by
   let : Nonempty Φ.cones := ⟨σ⟩

@@ -171,20 +171,32 @@ theorem period_eq_one_iff (x : Multiplicative P.boundaryOrthogonal) :
 /-- Naturality of the period character under a pair isomorphism: pulling back a boundary-orthogonal
 class multiplies the exponent of the period by the orientation sign of the induced dihedral action
 on the boundary cycle. -/
-theorem period_pullback {Q : CyclePair k₀ n} (e : P.pair ≅ Q.pair) (x : Q.boundaryOrthogonal) :
-    let y := P.isEffectiveCartier_boundaryIdeal.boundaryOrthogonalPullback
-      P.genus_blowupComponent_eq_zero Q.isEffectiveCartier_boundaryIdeal
-      Q.genus_blowupComponent_eq_zero (SurfacePair.surfaceIso e).hom
-      (SurfacePair.boundaryIso_hom_comp e).symm
-      ((SurfacePair.boundaryIso e).singularLocusBlowupCommSq (R := k₀)) x
+theorem period_pullback {Q : CyclePair k₀ n} (e : P.pair ≅ Q.pair)
+    {x : Q.boundaryOrthogonal} {y : P.boundaryOrthogonal}
+    (hxy : y.val.toMul = pullback (SurfacePair.surfaceIso e).hom x.val.toMul) :
     P.period (Multiplicative.ofAdd y) =
       Q.period (Multiplicative.ofAdd x) ^
         (DihedralGroup.cycleOrientationSign
-          ((SurfacePair.boundaryIso e).boundaryCycleAction P.cycle Q.cycle) : ℤ) :=
-  P.isEffectiveCartier_boundaryIdeal.boundaryPeriod_pullback P.genus_blowupComponent_eq_zero
-    P.cycle Q.isEffectiveCartier_boundaryIdeal Q.genus_blowupComponent_eq_zero Q.cycle
-    (SurfacePair.surfaceIso e).hom (SurfacePair.boundaryIso e)
-    (SurfacePair.boundaryIso_hom_comp e).symm x
+          ((SurfacePair.boundaryIso e).boundaryCycleAction P.cycle Q.cycle) : ℤ) := by
+  have h := P.isEffectiveCartier_boundaryIdeal.boundaryPeriod_pullback
+    P.genus_blowupComponent_eq_zero P.cycle Q.isEffectiveCartier_boundaryIdeal
+    Q.genus_blowupComponent_eq_zero Q.cycle (SurfacePair.surfaceIso e).hom
+    (SurfacePair.boundaryIso e) (SurfacePair.boundaryIso_hom_comp e).symm x
+  have hy : P.isEffectiveCartier_boundaryIdeal.boundaryOrthogonalPullback
+      P.genus_blowupComponent_eq_zero Q.isEffectiveCartier_boundaryIdeal
+      Q.genus_blowupComponent_eq_zero (SurfacePair.surfaceIso e).hom
+      (SurfacePair.boundaryIso_hom_comp e).symm
+      ((SurfacePair.boundaryIso e).singularLocusBlowupCommSq (R := k₀)) x = y := by
+    apply Subtype.ext
+    rw [← ofMul_toMul (Subtype.val _), ← ofMul_toMul y.val,
+      Scheme.IdealSheafData.IsEffectiveCartier.coe_boundaryOrthogonalPullback, hxy]
+  rw [hy] at h
+  rw [P.period_def, Q.period_def,
+    P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_eq_boundaryPeriod
+      P.cycle P.anticanonical P.genus_blowupComponent_eq_zero,
+    Q.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_eq_boundaryPeriod
+      Q.cycle Q.anticanonical Q.genus_blowupComponent_eq_zero]
+  exact h
 
 /-- A morphism of cycle pairs inducing an oriented subdivision of their boundary cycles pulls back
 boundary-orthogonal Picard classes and preserves their periods. -/

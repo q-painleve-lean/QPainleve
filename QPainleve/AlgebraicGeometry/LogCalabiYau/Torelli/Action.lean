@@ -129,6 +129,39 @@ theorem boundaryCycleAction_eq :
     (boundaryIso e.val).boundaryCycleAction A B = act :=
   ((torelliAction_eq_iff A B G act e.val).mp e.property).2
 
+/-- The identity pair isomorphism realizes the identity Picard isometry and trivial dihedral
+action. -/
+def refl (A : NodalCycleNumbering p n) :
+    SignedTorelliPairIso A A (BilinForm.IsometryEquiv.refl _) 1 :=
+  ⟨Iso.refl M.pair, torelliAction_refl A⟩
+
+@[simp]
+theorem refl_val (A : NodalCycleNumbering p n) : (refl A).val = Iso.refl M.pair := (rfl)
+
+/-- Inverting a signed Torelli isomorphism inverts both its Picard isometry and its dihedral
+action. -/
+def symm : SignedTorelliPairIso B A G.symm act⁻¹ :=
+  ⟨e.val.symm, by rw [torelliAction_symm, e.property]⟩
+
+@[simp]
+theorem symm_val : e.symm.val = e.val.symm := (rfl)
+
+/-- Composing signed Torelli isomorphisms composes their Picard isometries contravariantly and
+their dihedral actions covariantly. -/
+def trans {C : NodalCycleNumbering r n}
+    {H : (Chow.intersectionBilinForm k P.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k N.surface)} {act' : DihedralGroup n}
+    (f : SignedTorelliPairIso B C H act') :
+    SignedTorelliPairIso A C (H.trans G) (act' * act) :=
+  ⟨e.val ≪≫ f.val, by rw [torelliAction_trans, e.property, f.property]⟩
+
+@[simp]
+theorem trans_val {C : NodalCycleNumbering r n}
+    {H : (Chow.intersectionBilinForm k P.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k N.surface)} {act' : DihedralGroup n}
+    (f : SignedTorelliPairIso B C H act') :
+    (e.trans f).val = e.val ≪≫ f.val := (rfl)
+
 end SignedTorelliPairIso
 
 end SurfacePair
