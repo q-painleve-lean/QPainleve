@@ -20,11 +20,11 @@ variable {B : Type*} [Bicategory B] {a b c d e f : B}
 
 /-- Vertical pasting of invertible squares, with the same orientation as
 `leftAdjointSquare.vcomp`. -/
-@[expose] def vcompIso : (t ≫ u) ≫ n ≅ l ≫ h ≫ k :=
+def vcompIso : (t ≫ u) ≫ n ≅ l ≫ h ≫ k :=
   α_ _ _ _ ≪≫ whiskerLeftIso t q ≪≫ (α_ _ _ _).symm ≪≫
     whiskerRightIso p k ≪≫ α_ _ _ _
 
-@[simp] theorem vcompIso_hom : (vcompIso p q).hom = vcomp p.hom q.hom := rfl
+@[simp] theorem vcompIso_hom : (vcompIso p q).hom = vcomp p.hom q.hom := (rfl)
 
 @[simp] theorem vcompIso_inv : (vcompIso p q).inv =
     (α_ l h k).inv ≫ p.inv ▷ k ≫ (α_ t m k).hom ≫ t ◁ q.inv ≫ (α_ t u n).inv := by

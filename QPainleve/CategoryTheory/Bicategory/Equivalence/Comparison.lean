@@ -52,9 +52,4 @@ def comparison : I ⥤ᵖ B where
     rw [← whisker_unit_contractIso (e i).hom (e j)]
     simp
 
-/-- Every transition is the underlying arrow of the composite equivalence. -/
-theorem comparison_map_eq {i j : I} (f : i ⟶ j) :
-    (comparison e).map f = ((e i).trans (e j).symm).hom := by
-  rfl
-
 end CategoryTheory.Bicategory.Equivalence

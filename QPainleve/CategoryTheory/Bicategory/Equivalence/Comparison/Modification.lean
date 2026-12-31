@@ -53,13 +53,17 @@ variable {I : Type*} [Bicategory I] {A D : I → B} {w z : B}
     {p' : ∀ i, t' i ≫ (d i).hom ≅ (e i).hom ≫ h'}
 
 /-- Simultaneous compatible two-cells induce a modification of comparison maps. -/
-@[expose, simps]
 def comparisonMap₂ (σ : ∀ i, t i ⟶ t' i) (η : h ⟶ h')
     (H : ∀ i, σ i ▷ (d i).hom ≫ (p' i).hom = (p i).hom ≫ (e i).hom ◁ η) :
     comparisonMap e d t h p ⟶ comparisonMap e d t' h' p' where
   as := {
     app := σ
     naturality := fun {i j} _ ↦ comparisonSquare_naturality (H i) (H j) }
+
+/-- At each presentation the induced modification has the prescribed component. -/
+@[simp] theorem comparisonMap₂_as_app (σ : ∀ i, t i ⟶ t' i) (η : h ⟶ h')
+    (H : ∀ i, σ i ▷ (d i).hom ≫ (p' i).hom = (p i).hom ≫ (e i).hom ◁ η) (i : I) :
+    (comparisonMap₂ σ η H).as.app i = σ i := (rfl)
 
 /-- For any two changes of presentations, each two-cell between the
 underlying common arrows has a unique compatible lift to a modification. -/
