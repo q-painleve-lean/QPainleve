@@ -195,6 +195,33 @@ theorem vertex_injective (hst : ∀ e, s e < t e) (hs : Function.Injective s)
     (hr : ∀ e, Function.Injective (r e)) (i : V) : Function.Injective (ι i) :=
   vertex_injective_of_outward H s t l r hst i hs.injOn ht.injOn (fun e _ ↦ hl e) (fun e _ ↦ hr e)
 
+/-- For an ordered gluing with distinct sources and distinct targets,
+all vertices embed precisely when the two legs of each edge have the
+same kernel. Quotienting out these kernels permits redundant edge data. -/
+theorem forall_vertex_injective_iff_ker_eq (hst : ∀ e, s e < t e)
+    (hs : Function.Injective s) (ht : Function.Injective t) :
+    (∀ i, Function.Injective (ι i)) ↔ ∀ e, ker (l e) = ker (r e) := by
+  constructor
+  · intro hi e
+    ext x
+    rw [mem_ker, mem_ker, ← (hi (s e)).eq_iff, ← (hi (t e)).eq_iff,
+      map_zero, map_zero, vertex_left_eq_vertex_right]
+  intro h
+  let L (e) := (ker (l e)).liftQ (l e) le_rfl
+  let D (e) := (ker (l e)).liftQ (r e) (h e).le
+  have hL (e) : Function.Injective (L e) :=
+    ker_eq_bot.mp (Submodule.ker_liftQ_eq_bot _ _ _ le_rfl)
+  have hD (e) : Function.Injective (D e) :=
+    ker_eq_bot.mp (Submodule.ker_liftQ_eq_bot _ _ _ (h e).ge)
+  let f := vertex H s t L D
+  have hf (e) (x) : f (s e) (l e x) = f (t e) (r e x) :=
+    vertex_left_eq_vertex_right H s t L D e (Submodule.Quotient.mk x)
+  intro i x y hxy
+  apply vertex_injective H s t L D hst hs hL ht hD i
+  have he := congrArg (lift H s t l r f hf) hxy
+  rw [lift_vertex, lift_vertex] at he
+  exact he
+
 end Gluing
 
 end Ordered

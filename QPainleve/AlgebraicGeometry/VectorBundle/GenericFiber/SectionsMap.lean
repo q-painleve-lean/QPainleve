@@ -21,6 +21,20 @@ universe u
 variable {X : Scheme.{u}} [IsIntegral X]
     {E F : FiniteLocallyFreeSheaf X} {U : X.Opens} [Nonempty U]
 
+/-- If a map of sections is induced by a linear map on the generic fibers,
+it intertwines any two actions of the same regular function. The function
+may vanish, and the open need not be affine. -/
+theorem semiconj_smul_of_genericFiber_map
+    (φ : (genericFiber X).obj E ⟶ (genericFiber X).obj F)
+    {f : Γ(E.obj, U) → Γ(F.obj, U)}
+    (hφ : ∀ s, φ.hom (E.sectionsToGenericFiber U s) = F.sectionsToGenericFiber U (f s))
+    (z : Γ(X, U)) {a : Γ(E.obj, U) → Γ(E.obj, U)} {b : Γ(F.obj, U) → Γ(F.obj, U)}
+    (ha : ∀ s, a s = z • s) (hb : ∀ s, b s = z • s) :
+    Function.Semiconj f a b := by
+  intro s
+  apply F.sectionsToGenericFiber_injective U
+  erw [ha, hb, ← hφ, map_smulₛₗ, map_smul, hφ, map_smulₛₗ]
+
 /-- Every linear map on sections over a nonempty affine open determines
 a unique morphism of generic fibers. -/
 theorem existsUnique_genericFiber_map_of_sections (hU : IsAffineOpen U)
