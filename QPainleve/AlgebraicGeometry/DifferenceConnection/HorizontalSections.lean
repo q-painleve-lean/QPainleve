@@ -25,18 +25,6 @@ universe u
 variable {X : Scheme.{u}} [IsIntegral X] {σ : X ≅ X}
     {A B : RationalDifferenceConnection σ} {U : X.Opens} [Nonempty U]
 
-/-- Intertwining can be tested on sections spanning the generic
-fibre even when the shifted sections have poles. -/
-theorem semiconj_frobenius_iff_forall_sections
-    (hs : Submodule.span X.functionField (Set.range (A.bundle.sectionsToGenericFiber U)) = ⊤)
-    (φ : (genericFiber X).obj A.bundle ⟶
-      (genericFiber X).obj B.bundle) :
-    Function.Semiconj φ.hom A.toFrobeniusModule.obj.frobenius B.toFrobeniusModule.obj.frobenius ↔
-      ∀ s, φ.hom (A.toFrobeniusModule.obj.frobenius (A.bundle.sectionsToGenericFiber U s)) =
-        B.toFrobeniusModule.obj.frobenius (φ.hom (A.bundle.sectionsToGenericFiber U s)) := by
-  change Function.Semiconj φ.hom.hom _ _ ↔ _
-  rw [LinearMap.semiconj_iff_of_span_range_eq_top φ.hom.hom _ _ hs]
-
 variable
     {a : Γ(A.bundle.obj, U) → Γ(A.bundle.obj, U)}
     {b : Γ(B.bundle.obj, U) → Γ(B.bundle.obj, U)}
@@ -69,8 +57,8 @@ theorem existsUnique_fiberMap_sectionsToGenericFiber (hU : IsAffineOpen U)
   obtain ⟨ψ, hψ, hu⟩ := existsUnique_genericFiber_map_of_sections hU f
   have hc : Function.Semiconj ψ.hom A.toFrobeniusModule.obj.frobenius
       B.toFrobeniusModule.obj.frobenius := by
-    rw [semiconj_frobenius_iff_forall_sections
-      (A.bundle.span_range_sectionsToGenericFiber_eq_top U hU)]
+    apply (LinearMap.semiconj_iff_of_span_range_eq_top ψ.hom.hom _ _
+      (A.bundle.span_range_sectionsToGenericFiber_eq_top U hU)).mpr
     intro x
     rw [← ha x, hψ, hf, hb, hψ]
   have he := (A.comm_iff_semiconj_frobenius B ψ).mpr hc

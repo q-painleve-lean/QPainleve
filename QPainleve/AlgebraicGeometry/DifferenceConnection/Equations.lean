@@ -12,10 +12,10 @@ public import QPainleve.AlgebraicGeometry.DifferenceConnection.Regular
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.Intertwiner
+import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Kernel
 import TauCeti.AlgebraicGeometry.Cohomology.Proper.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 import QPainleve.RingTheory.TensorProduct.CentralBaseChange.FiniteEquations
-import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Basic
 
 /-! # Equations for regular horizontal maps on a pair of opens
 
@@ -112,15 +112,6 @@ theorem ker_baseChange₂_horizontalDefect
     (fun p ↦ horizontalDefect_smul R A B h hA hB (e p)), ker_comp,
     ker_horizontalDefect R A B h hA hB hs]
 
-/-- Flat base change of the horizontal kernel on an affine source. -/
-theorem ker_baseChange₂_horizontalDefect_of_isAffineOpen (hU : IsAffineOpen U)
-    (S : Type*) [CommRing S] [Algebra R S] [Module.Flat R S] :
-    ker (((horizontalDefect R A B h hA hB).comp e).baseChange₂ S) =
-      ((horizontalMaps R A B).comap e).baseChange S := by
-  have := A.bundle.obj.finite_sections_of_isAffineOpen U hU
-  exact ker_baseChange₂_horizontalDefect R A B h hA hB e
-    (A.bundle.span_range_sectionsToGenericFiber_eq_top U hU) S
-
 /-- A single finite list of scalar equations detects the commuting square
 over every test algebra, without assuming that the test algebra is flat.
 Only the image of the defects must be finite over the base ring. -/
@@ -159,33 +150,18 @@ theorem baseChange_apply_eq_zero_iff_horizontal_of_flat
   rw [← baseChange₂_horizontalDefect_eq_zero_iff, ← mem_ker, ← mem_ker,
     ker_baseChange_of_flat, hd, ker_baseChange₂_horizontalDefect R A B h hA hB e hs]
 
-/-- On an affine source any kernel presentation detects the square after flat base change. -/
-theorem baseChange_apply_eq_zero_iff_horizontal_of_flat_of_isAffineOpen (hU : IsAffineOpen U)
-    {Q : Type*} [AddCommGroup Q] [Module R Q] (d : P →ₗ[R] Q)
-    (hd : ker d = (horizontalMaps R A B).comap e)
-    (S : Type*) [CommRing S] [Algebra R S] [Module.Flat R S] (z : S ⊗[R] P) :
-    d.baseChange S z = 0 ↔
-      ((B.frobeniusSectionsₗ h hB R).baseChange S).comp
-        (((appBaseLinearMap R U).comp e).baseChange₂ S z) =
-      (((appBaseLinearMap R V).comp e).baseChange₂ S z).comp
-        ((A.frobeniusSectionsₗ h hA R).baseChange S) := by
-  have := A.bundle.obj.finite_sections_of_isAffineOpen U hU
-  exact baseChange_apply_eq_zero_iff_horizontal_of_flat R A B h hA hB e
-    (A.bundle.span_range_sectionsToGenericFiber_eq_top U hU) d hd S z
-
 section Proper
 
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [σ.hom.IsOver (Spec (.of k))]
 
 /-- When horizontal maps have finite codimension, a single independent system of scalar
 equations works over every test algebra and every admissible pair of opens whose
-source sections are finite over the coordinate ring and span the generic fiber. -/
+source sections span the generic fiber. -/
 theorem exists_surjective_ker_eq_horizontalMaps_of_finite_quotient
     [Module.Finite k ((A.bundle.obj ⟶ B.bundle.obj) ⧸ horizontalMaps k A B)] :
     ∃ (n : ℕ) (d : (A.bundle.obj ⟶ B.bundle.obj) →ₗ[k] Fin n → k),
       Function.Surjective d ∧ ker d = horizontalMaps k A B ∧
-      ∀ (U V : X.Opens) [Nonempty U] [Nonempty V]
-        [Module.Finite Γ(X, U) Γ(A.bundle.obj, U)],
+      ∀ (U V : X.Opens) [Nonempty U] [Nonempty V],
         Submodule.span X.functionField (Set.range (A.bundle.sectionsToGenericFiber U)) = ⊤ →
         ∀ (h : V ≤ σ.hom ⁻¹ᵁ U)
           (hA : ∀ x ∈ V, Set.MapsTo A.toFrobeniusModule.obj.frobenius
@@ -205,20 +181,23 @@ theorem exists_surjective_ker_eq_horizontalMaps_of_finite_quotient
     unfold d
     rw [LinearEquiv.ker_comp, Submodule.ker_mkQ]
   refine ⟨_, d, b.surjective.comp L.mkQ_surjective, hd, ?_⟩
-  intro U V _ _ _ hs h hA hB S _ _ z
-  simpa only [LinearMap.comp_id] using
-    baseChange_apply_eq_zero_iff_horizontal_of_flat k A B h hA hB LinearMap.id hs d
-      (by rw [Submodule.comap_id, hd]) S z
+  intro U V _ _ hs h hA hB S _ _ z
+  have he := baseChange₂_horizontalDefect_eq_zero_iff k A B h hA hB LinearMap.id S z
+  simp only [LinearMap.comp_id] at he
+  rw [← he, ← mem_ker, ← mem_ker, ker_baseChange_of_flat, hd,
+    ker_baseChange₂_of_projective, ker_horizontalDefect k A B h hA hB hs]
 
 /-- On a proper scheme over a field a single independent system of scalar
-equations on all regular bundle maps works on every pair of admissible opens
-and over every test algebra. Its size is the codimension of the horizontal maps.
+equations on all regular bundle maps works over every test algebra and every
+admissible pair of opens whose source sections span the generic fiber.
+Its size is the codimension of the horizontal maps.
 The opens can in particular be chosen by avoiding both singular supports. -/
 theorem exists_surjective_ker_eq_horizontalMaps_of_isProper
     [IsProper (X ↘ Spec (.of k))] :
     ∃ (n : ℕ) (d : (A.bundle.obj ⟶ B.bundle.obj) →ₗ[k] Fin n → k),
       Function.Surjective d ∧ ker d = horizontalMaps k A B ∧
-      ∀ (U V : X.Opens) [Nonempty U] [Nonempty V], IsAffineOpen U →
+      ∀ (U V : X.Opens) [Nonempty U] [Nonempty V],
+        Submodule.span X.functionField (Set.range (A.bundle.sectionsToGenericFiber U)) = ⊤ →
         ∀ (h : V ≤ σ.hom ⁻¹ᵁ U)
           (hA : ∀ x ∈ V, Set.MapsTo A.toFrobeniusModule.obj.frobenius
             (A.bundle.localLattice (σ.hom x)) (A.bundle.localLattice x))
@@ -231,12 +210,7 @@ theorem exists_surjective_ker_eq_horizontalMaps_of_isProper
           ((appBaseLinearMap k V).baseChange₂ S z).comp
             ((A.frobeniusSectionsₗ h hA k).baseChange S) := by
   have := Scheme.Modules.moduleFinite_hom_of_isProper k A.bundle.obj B.bundle.obj
-  obtain ⟨n, d, hd, hk, he⟩ :=
-    exists_surjective_ker_eq_horizontalMaps_of_finite_quotient.{u, v} A B k
-  refine ⟨n, d, hd, hk, ?_⟩
-  intro U V _ _ hU
-  have := A.bundle.obj.finite_sections_of_isAffineOpen U hU
-  exact he U V (A.bundle.span_range_sectionsToGenericFiber_eq_top U hU)
+  exact exists_surjective_ker_eq_horizontalMaps_of_finite_quotient A B k
 
 end Proper
 

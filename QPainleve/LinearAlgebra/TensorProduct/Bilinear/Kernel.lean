@@ -7,14 +7,35 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+import TauCeti.LinearAlgebra.TensorProduct.Kernel
+import TauCeti.LinearAlgebra.TensorProduct.Tower
 
-/-! # Evaluating solutions after a second extension of scalars -/
+/-! # Kernels and evaluation of bilinear maps after scalar extension -/
 
 public section
 
 open Function TensorProduct
 
 namespace LinearMap
+
+/-- Projective scalar extension preserves the kernel in the first argument of a
+bilinear map, even when the second module is infinitely generated. -/
+theorem ker_baseChange₂_of_projective {R : Type*} [CommRing R]
+    {L M N : Type*} [AddCommGroup L] [Module R L] [AddCommMonoid M] [Module R M]
+    [AddCommGroup N] [Module R N] (S : Type*) [CommRing S] [Algebra R S]
+    [Module.Projective R S] (f : L →ₗ[R] M →ₗ[R] N) :
+    ker (f.baseChange₂ S) = (ker f).baseChange S := by
+  have hk : ker f = ⨅ m, ker (f.flip m) := by
+    ext x
+    simp only [Submodule.mem_iInf, mem_ker, LinearMap.ext_iff, flip_apply, LinearMap.zero_apply]
+  rw [hk, Submodule.baseChange_iInf_of_projective]
+  ext z
+  simp only [mem_ker, Submodule.mem_iInf, ← ker_baseChange_of_flat]
+  have he (m : M) : (f.flip m).baseChange S z =
+      f.baseChange₂ S z ((1 : S) ⊗ₜ[R] m) := by
+    rw [← flip_apply, flip_baseChange₂, baseChange₂_tmul, one_smul]
+  simp_rw [he]
+  exact ⟨fun hz m ↦ by rw [hz, LinearMap.zero_apply], fun hz ↦ LinearMap.ext_one_tmul hz⟩
 
 variable {R M N V W : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] [AddCommMonoid V] [Module R V]
