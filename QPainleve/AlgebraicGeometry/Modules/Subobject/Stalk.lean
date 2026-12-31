@@ -8,12 +8,13 @@ module
 public import TauCeti.AlgebraicGeometry.Modules.Stalk
 import TauCeti.AlgebraicGeometry.Modules.Stalk.Exact
 import TauCeti.Algebra.Category.ModuleCat.Subobject
+import QPainleve.CategoryTheory.Subobject.Exact
 import QPainleve.CategoryTheory.Subobject.Inf.Basic
 import TauCeti.CategoryTheory.Subobject.Limits
 import QPainleve.CategoryTheory.Subobject.Sup
 import QPainleve.AlgebraicGeometry.Modules.Stalk.Linear
 
-/-! # Stalks of joins and finite intersections of subobjects -/
+/-! # Stalks of kernels, joins and finite intersections of subobjects -/
 
 public noncomputable section
 
@@ -53,6 +54,12 @@ private theorem eq_image :
   rw [eq_image, CategoryTheory.Functor.imageSubobject_map_mk_arrow (F) f,
     ModuleCat.subobjectModule_imageSubobject, Hom.stalkₗ_eq_stalkMapCommRing]
   rfl
+
+/-- Taking the stalk of a kernel subobject computes the kernel on stalks. -/
+theorem stalkSubmodule_kernelSubobject {N : X.Modules} (f : M ⟶ N) :
+    stalkSubmodule x (kernelSubobject f) = LinearMap.ker (f.stalkₗ x) := by
+  rw [stalkSubmodule_eq_range]
+  exact (exact_stalkₗ_of_exact (exact_kernelSubobject_arrow f) x).linearMap_ker_eq.symm
 
 /-- Identify the stalk of a subsheaf with its image in the ambient stalk. -/
 def stalkSubmoduleEquiv :
