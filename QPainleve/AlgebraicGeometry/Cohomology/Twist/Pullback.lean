@@ -72,8 +72,8 @@ of the original cohomology map. -/
 theorem pullbackTwistedCohomologyMap_map (f : M ⟶ N) :
     pullbackTwistedCohomologyMap H L i hN ((G).map f) =
       (twistedCohomologyMap R L M N i f).baseChange S := by
-  rw [pullbackTwistedCohomologyMap_apply, Functor.OplaxMonoidal.δ_natural_left_assoc,
-    Functor.Monoidal.δ_μ, Category.comp_id, pullbackCohomologyMap_map, twistedCohomologyMap_apply]
+  refine LinearMap.ext fun x ↦ (pullbackTwistedCohomologyMap_apply_eq_iff H L i hN _ x _).mpr ?_
+  exact LinearMap.congr_fun (twistedCohomologyMap_comp_twistedCohomologyBaseChange H L i f) x
 
 @[simp]
 theorem pullbackTwistedCohomologyMap_id :
@@ -90,27 +90,28 @@ theorem pullbackTwistedCohomologyMap_comp
   simp only [pullbackTwistedCohomologyMap_apply, ← pullbackCohomologyMap_comp,
     comp_whiskerRight, Category.assoc, Functor.Monoidal.μ_δ_assoc]
 
+private theorem surjective_cohomologyMap_tensor_iff (f : (G).obj M ⟶ (G).obj N) :
+    Function.Surjective (cohomologyMapBaseLinear S Y (δ G M L ≫ (f ▷ (G).obj L) ≫ μ G N L) i) ↔
+      Function.Surjective (twistedCohomologyMap S ((G).obj L) _ _ i f) := by
+  simp only [twistedCohomologyMap_apply, cohomologyMapBaseLinear_comp,
+    LinearMap.coe_comp, coe_cohomologyMapBaseLinear, Function.comp_assoc]
+  rw [Function.Surjective.of_comp_iff' (cohomologyMap_bijective_of_isIso (μ G N L) i),
+    Function.Surjective.of_comp_iff _ (cohomologyMap_bijective_of_isIso (δ G M L) i).surjective]
+
 /-- Surjectivity on the extended modules implies surjectivity on twisted cohomology. -/
 theorem surjective_twistedCohomologyMap_of_surjective_pullbackTwistedCohomologyMap
     (f : (G).obj M ⟶ (G).obj N)
     (h : Function.Surjective (pullbackTwistedCohomologyMap H L i hN f)) :
     Function.Surjective (twistedCohomologyMap S ((G).obj L) _ _ i f) := by
-  intro y
-  obtain ⟨z, rfl⟩ := ((bijective_twistedCohomologyBaseChange_iff H L N i).mpr hN).surjective y
-  obtain ⟨x, hx⟩ := h z
-  exact ⟨_, (pullbackTwistedCohomologyMap_apply_eq_iff H L i hN f x z).mp hx⟩
+  rw [pullbackTwistedCohomologyMap_apply] at h
+  exact (surjective_cohomologyMap_tensor_iff (S := S) (g := g) L i f).mp
+    (surjective_cohomologyMapBaseLinear_of_surjective_pullbackCohomologyMap H i hN _ h)
 
 theorem surjective_pullbackTwistedCohomologyMap_iff
     (hM : Function.Surjective (cohomologyBaseChange H (M ⊗ L) i)) (f : (G).obj M ⟶ (G).obj N) :
     Function.Surjective (pullbackTwistedCohomologyMap H L i hN f) ↔
       Function.Surjective (twistedCohomologyMap S ((G).obj L) _ _ i f) := by
-  refine ⟨surjective_twistedCohomologyMap_of_surjective_pullbackTwistedCohomologyMap H L i hN f, ?_⟩
-  intro h y
-  obtain ⟨z, hz⟩ := h (twistedCohomologyBaseChange H L N i y)
-  obtain ⟨w, hw⟩ := (cohomologyMap_bijective_of_isIso (δ G M L) i).surjective z
-  obtain ⟨x, hx⟩ := hM w
-  refine ⟨x, ?_⟩
-  rw [pullbackTwistedCohomologyMap_apply_eq_iff, twistedCohomologyBaseChange_apply, hx,
-    coe_cohomologyMapBaseLinear, hw, hz]
+  rw [pullbackTwistedCohomologyMap_apply, surjective_pullbackCohomologyMap_iff H i hN hM,
+    surjective_cohomologyMap_tensor_iff (S := S)]
 
 end CategoryTheory.CommSq

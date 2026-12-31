@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Uniform
 public import QPainleve.AlgebraicGeometry.VectorBundle.TwistedSections
 import QPainleve.AlgebraicGeometry.Cohomology.Twist.Detection
-import QPainleve.AlgebraicGeometry.Modules.Pullback.Generators
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalGeneration
 import Mathlib.Order.Filter.AtTopBot.Archimedean
 
@@ -76,8 +75,7 @@ theorem eventually_injective_pullbackTwistedCohomologyMap_and_isIso_iff
   have hF := (hf.2.2.2 S).1
   exact ⟨hE, hF, injective_pullbackTwistedCohomologyMap_zero H 𝒪(n) hF σ,
     isIso_iff_surjective_pullbackTwistedCohomologyMap_zero H 𝒪(n) E F hE.surjective hF
-      (SheafOfModules.GeneratingSections.equivOfIso
-        (Functor.Monoidal.μIso (Scheme.Modules.pullback g) F.obj 𝒪(n)).symm
-        (g.generatingSectionsPullback τ))⟩
+      (τ.mapIso (SheafOfModules.pullback g.toRingCatSheafHom) (pullbackObjUnitIso g).symm
+        (Functor.Monoidal.μIso (Scheme.Modules.pullback g) F.obj 𝒪(n)).symm)⟩
 
 end TauCeti.AlgebraicGeometry.projectiveLine
