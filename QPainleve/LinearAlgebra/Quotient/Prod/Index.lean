@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Prod.Basic
+public import QPainleve.LinearAlgebra.Quotient.Prod.Exact
+import TauCeti.LinearAlgebra.Submodule.Prod.Basic
 
 /-!
 # Index of a pair of maps from one module
@@ -46,6 +47,35 @@ theorem finite_quotient_range_prod_iff [IsNoetherianRing R] :
   · rintro ⟨_, _⟩
     exact f.finite_quotient_range_prod g
 
+/-- The obstruction left after both individual cokernels have been removed
+is the common domain modulo the sum of the two kernels. -/
+def quotientSupKerEquivKerCokernelProdToProd :
+    (M ⧸ (ker f ⊔ ker g)) ≃ₗ[R] ker (cokernelProdToProd f g) :=
+  (Submodule.quotEquivOfEq _ _ (ker_toCokernelProd f g).symm).trans
+    ((toCokernelProd f g).quotKerEquivRange.trans
+      (LinearEquiv.ofEq _ _ (exact_toCokernelProd_cokernelProdToProd f g).linearMap_ker_eq.symm))
+
+@[simp] theorem quotientSupKerEquivKerCokernelProdToProd_mk (x : M) :
+    (quotientSupKerEquivKerCokernelProdToProd f g (Submodule.Quotient.mk x)).val =
+      toCokernelProd f g x := by
+  rfl
+
+/-- If the gluing obstruction is finite, finiteness of the simultaneous
+cokernel reduces to finiteness of the two individual cokernels. -/
+theorem finite_quotient_range_prod_iff_of_finite_quotient_sup_ker
+    [Module.Finite R (M ⧸ (ker f ⊔ ker g))] :
+    Module.Finite R ((P × Q) ⧸ range (f.prod g)) ↔
+      Module.Finite R (P ⧸ range f) ∧ Module.Finite R (Q ⧸ range g) := by
+  have hs := surjective_cokernelProdToProd f g
+  constructor
+  · intro h
+    have hfg := (Module.Finite.of_surjective _ hs).fg_top
+    rw [← Submodule.prod_top, Submodule.fg_prod_iff] at hfg
+    exact ⟨⟨hfg.1⟩, ⟨hfg.2⟩⟩
+  · rintro ⟨_, _⟩
+    have := Module.Finite.equiv (quotientSupKerEquivKerCokernelProdToProd f g)
+    exact Module.Finite.of_exact (exact_subtype_ker_map _) hs
+
 variable [StrongRankCondition R] [HasRankNullity.{max v w} R]
     [Module.Finite R ((P × Q) ⧸ range (f.prod g))]
 
@@ -63,5 +93,17 @@ theorem index_prod :
   rw [index_eq_finrank_sub, index_eq_finrank_sub, (f.kerProdEquivKerCompSubtype g).finrank_eq,
     finrank_quotient_range_prod]
   omega
+
+/-- The simultaneous cokernel counts the gluing obstruction and the
+two individual cokernels, with no finiteness assumption on the domain. -/
+theorem finrank_quotient_range_prod_eq_add_cokernels :
+    finrank R ((P × Q) ⧸ range (f.prod g)) =
+      finrank R (M ⧸ (ker f ⊔ ker g)) + (finrank R (P ⧸ range f) + finrank R (Q ⧸ range g)) := by
+  have hs := surjective_cokernelProdToProd f g
+  have := Module.Finite.of_surjective _ hs
+  rw [(exact_subtype_ker_map _).finrank_eq_add (Submodule.subtype_injective _) hs,
+    ← (quotientSupKerEquivKerCokernelProdToProd f g).finrank_eq,
+    (Function.Exact.inl_snd (R := R) (M := P ⧸ range f) (N := Q ⧸ range g)).finrank_eq_add
+      inl_injective snd_surjective]
 
 end LinearMap

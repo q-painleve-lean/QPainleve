@@ -23,6 +23,8 @@ universe u
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.sectionsBaseModule
 
+section
+
 variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
     {M : X.Modules} {U V : X.Opens} {W P Q : Type*}
     [AddCommGroup W] [Module R W] [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
@@ -49,6 +51,23 @@ theorem mayerVietorisBoundaryLinear_eq_zero_iff_mem_sup (w : W) :
     exact ⟨e x, (hf _).mp hx, e y, (hg _).mp hy, (map_add e x y).symm⟩
 
 variable (hδ : Surjective (mayerVietorisBoundaryLinear M U V hUV))
+
+/-- The boundary identifies the quotient by the two extension conditions
+with first cohomology, even when individual principal parts do not lift. -/
+def quotientSupKerEquivCohomologyOne :
+    (W ⧸ (ker f ⊔ ker g)) ≃ₗ[R] Cohomology M 1 :=
+  letI : Algebra R Γ(X, ⊤) := ((X.baseRingToStructurePresheaf R).app (Opposite.op ⊤)).hom.toAlgebra
+  haveI := isScalarTower_sections R M (U ⊓ V)
+  haveI := isScalarTower_cohomology R X M 1
+  let δ := (mayerVietorisBoundaryLinear M U V hUV).restrictScalars R ∘ₗ e.toLinearMap
+  have h : ker δ = ker f ⊔ ker g := Submodule.ext fun w ↦
+    mayerVietorisBoundaryLinear_eq_zero_iff_mem_sup hUV e hf hg w
+  (Submodule.quotEquivOfEq _ _ h.symm).trans (δ.quotKerEquivOfSurjective (hδ.comp e.surjective))
+
+@[simp] theorem quotientSupKerEquivCohomologyOne_mk (w : W) :
+    quotientSupKerEquivCohomologyOne hUV e hf hg hδ (Submodule.Quotient.mk w) =
+      mayerVietorisBoundaryLinear M U V hUV (e w) := by
+  rfl
 
 include hUV hf hg in
 private theorem boundary_eq_zero_iff (w : W) :
@@ -139,5 +158,50 @@ theorem cokernelProdEquivCohomologyOne_symm_apply (x : Cohomology M 1) :
         (mayerVietorisBoundaryLinear M U V hUV s) = Submodule.Quotient.mk (0, g (e.symm s)) := by
   rw [cokernelProdEquivCohomologyOne_symm_apply, cohomologyOneToCokernelProd_boundary,
     toCokernelProd_apply]
+
+end
+
+section
+
+variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
+    {M : X.Modules} {U V : X.Opens} {W A B : Type*}
+    [AddCommGroup W] [Module R W] [AddCommGroup A] [Module R A] [AddCommGroup B] [Module R B]
+    (hUV : U ⊔ V = ⊤) (e : W ≃ₗ[R] Γ(M, U ⊓ V)) {a : W →ₗ[R] A} {b : W →ₗ[R] B}
+    (hu : ∀ w, a w = 0 ↔ e w ∈ range
+      (sectionsRestrictionLinear M (homOfLE (inf_le_left : U ⊓ V ≤ U))))
+    (hv : ∀ w, b w = 0 ↔ e w ∈ range
+      (sectionsRestrictionLinear M (homOfLE (inf_le_right : U ⊓ V ≤ V))))
+
+variable {N : X.Modules} {W' : Type*} [AddCommGroup W'] [Module R W']
+    (e' : W' ≃ₗ[R] Γ(N, U ⊓ V)) (f : M ⟶ N)
+    (l : W → W') (hl : ∀ w, e' (l w) = f.app (U ⊓ V) (e w))
+
+variable {A' B' : Type*} [AddCommGroup A'] [Module R A'] [AddCommGroup B'] [Module R B']
+    {a' : W' →ₗ[R] A'} {b' : W' →ₗ[R] B'} (t : A →ₗ[R] A') (r : B →ₗ[R] B')
+    (ht : ∀ w, t (a w) = a' (l w)) (hr : ∀ w, r (b w) = b' (l w))
+    (hu' : ∀ w, a' w = 0 ↔ e' w ∈ range
+      (sectionsRestrictionLinear N (homOfLE (inf_le_left : U ⊓ V ≤ U))))
+    (hv' : ∀ w, b' w = 0 ↔ e' w ∈ range
+      (sectionsRestrictionLinear N (homOfLE (inf_le_right : U ⊓ V ≤ V))))
+variable (hδ : Surjective (mayerVietorisBoundaryLinear M U V hUV))
+variable (hδ' : Surjective (mayerVietorisBoundaryLinear N U V hUV))
+
+include hl ht hr in
+/-- Compatible maps of the two targets intertwine the degree-one comparisons. -/
+theorem cohomologyOneToCokernelProd_naturality (x : Cohomology M 1) :
+    (range (a.prod b)).mapQ (range (a'.prod b')) (t.prodMap r)
+      (by rintro _ ⟨w, rfl⟩; exact ⟨l w, Prod.ext (ht w).symm (hr w).symm⟩)
+      (cohomologyOneToCokernelProd hUV e hu hv hδ x) =
+    cohomologyOneToCokernelProd hUV e' hu' hv' hδ' (cohomologyMapBaseLinear R X f 1 x) := by
+  obtain ⟨s, rfl⟩ := hδ x
+  obtain ⟨w, rfl⟩ := e.surjective s
+  rw [cohomologyMapBaseLinear_apply, ← cohomologyMapLinear_apply,
+    mayerVietorisBoundaryLinear_naturality, ← hl, cohomologyOneToCokernelProd_boundary,
+    cohomologyOneToCokernelProd_boundary, LinearEquiv.symm_apply_apply,
+    LinearEquiv.symm_apply_apply, toCokernelProd_apply, toCokernelProd_apply,
+    Submodule.mapQ_apply]
+  exact congrArg Submodule.Quotient.mk (Prod.ext (map_zero t) (hr w))
+
+end
 
 end TauCeti.AlgebraicGeometry

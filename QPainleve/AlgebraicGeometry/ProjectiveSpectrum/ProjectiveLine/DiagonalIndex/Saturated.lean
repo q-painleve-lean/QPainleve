@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.SaturatedIndex
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Pair
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 import QPainleve.Algebra.Module.LinearMap.Index
 

@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.PrincipalParts.Basic
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero
 import QPainleve.Algebra.Module.LinearMap.Index
-import TauCeti.LinearAlgebra.Submodule.Prod.Basic
+import QPainleve.LinearAlgebra.Quotient.Prod.Index
 
 /-! # The correction for failure of approximation within each open -/
 
@@ -62,15 +62,8 @@ theorem finite_cokernel_prod_iff_of_finite_cohomologyOne
     Module.Finite R ((P × Q) ⧸ range (f.prod g)) ↔
       Module.Finite R (P ⧸ range f) ∧
         Module.Finite R (Q ⧸ range g) := by
-  have hs := surjective_cokernelProdToProd f g
-  constructor
-  · intro h
-    have hfg := (Module.Finite.of_surjective _ hs).fg_top
-    rw [← Submodule.prod_top, Submodule.fg_prod_iff] at hfg
-    exact ⟨⟨hfg.1⟩, ⟨hfg.2⟩⟩
-  · rintro ⟨_, _⟩
-    exact Module.Finite.of_exact
-      (exact_cohomologyOneToCokernelProd_cokernelProdToProd hUV e hf hg hδ) hs
+  have := Module.Finite.equiv (quotientSupKerEquivCohomologyOne hUV e hf hg hδ).symm
+  exact finite_quotient_range_prod_iff_of_finite_quotient_sup_ker f g
 
 include hUV hf hg hi hδ in
 /-- Each failure of approximation contributes its own negative term to
@@ -82,14 +75,9 @@ theorem index_prod_eq_finrank_cohomology_sub_of_cokernels
       (Module.finrank R (Cohomology M 0) : ℤ) - Module.finrank R (Cohomology M 1) -
       Module.finrank R (P ⧸ range f) -
       Module.finrank R (Q ⧸ range g) := by
-  have hs := surjective_cokernelProdToProd f g
-  have := Module.Finite.of_surjective _ hs
-  have hab := (Function.Exact.inl_snd (R := R)
-    (M := P ⧸ range f)
-    (N := Q ⧸ range g)).finrank_eq_add inl_injective snd_surjective
-  have h := (exact_cohomologyOneToCokernelProd_cokernelProdToProd hUV e hf hg hδ).finrank_eq_add
-    (injective_cohomologyOneToCokernelProd hUV e hf hg hδ) hs
-  rw [index_eq_finrank_sub, ← (cohomologyZeroEquivKerProd hUV e hf hg hi).finrank_eq, h, hab]
+  rw [index_eq_finrank_sub, ← (cohomologyZeroEquivKerProd hUV e hf hg hi).finrank_eq,
+    finrank_quotient_range_prod_eq_add_cokernels,
+    (quotientSupKerEquivCohomologyOne hUV e hf hg hδ).finrank_eq]
   omega
 
 end
