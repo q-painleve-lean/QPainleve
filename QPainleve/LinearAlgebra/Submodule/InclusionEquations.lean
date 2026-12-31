@@ -7,7 +7,7 @@ module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
-import TauCeti.RingTheory.TensorProduct.IsBaseChange
+import TauCeti.LinearAlgebra.BilinearMap.BaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Hom
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
@@ -64,6 +64,13 @@ variable {S : Type*}
 section
 variable [CommSemiring S] [Algebra R S]
 
+private theorem liftBaseChange_eq_baseChange₂
+    {A : Type*} {B : Type*} [AddCommMonoid A] [AddCommMonoid B] [Module R A] [Module R B]
+    (f : M →ₗ[R] A →ₗ[R] B) :
+    (baseChangeHom R S A B ∘ₗ f).liftBaseChange S = f.baseChange₂ S := by
+  ext
+  simp
+
 /-- After comparison with the product and Hom spaces, each extended equation restricts
 the extended evaluation to the source and projects to the extended quotient. -/
 @[simp] theorem liftBaseChange_piRightHom_baseChange_submoduleInclusionEquations
@@ -74,23 +81,14 @@ the extended evaluation to the source and projects to the extended quotient. -/
       (Q i).mkQ.baseChange S ∘ₗ
         (((baseChangeHom R S (E i) (F i)) ∘ₗ ev i).liftBaseChange S x ∘ₗ
           (P i).subtype.baseChange S) := by
-  let f := LinearMap.proj i ∘ₗ submoduleInclusionEquations ev P Q
-  let g := (baseChangeHom R S (E i) (F i)) ∘ₗ ev i
-  let b := baseChangeHom R S (P i) (F i ⧸ Q i)
-  let t := LinearMap.compRight S ((Q i).mkQ.baseChange S) ∘ₗ
-    LinearMap.lcomp S (S ⊗[R] F i) ((P i).subtype.baseChange S)
-  have comm : b.comp f = (t.restrictScalars R).comp g := by
-    apply LinearMap.ext
-    intro y
-    change (submoduleInclusionEquations ev P Q y i).baseChange S = _
-    rw [submoduleInclusionEquations_apply, baseChange_comp, baseChange_comp]
-    rfl
-  rw [TensorProduct.piRightHom_apply_eq_lTensor_proj]
-  change b.liftBaseChange S ((LinearMap.proj i).baseChange S
-    ((submoduleInclusionEquations ev P Q).baseChange S x)) = _
-  rw [← comp_apply _ _ x, ← baseChange_comp]
-  change b.liftBaseChange S (f.baseChange S x) = _
-  rw [← comp_apply, liftBaseChange_comp_baseChange S comm, comp_apply]
+  rw [submoduleInclusionEquations_def, LinearMap.baseChange_eq_lTensor,
+    TensorProduct.piRightHom_lTensor_pi]
+  change (baseChangeHom R S (P i) (F i ⧸ Q i)).liftBaseChange S
+    ((((ev i).compl₂ (P i).subtype).compr₂ (Q i).mkQ).baseChange S x) = _
+  rw [← comp_apply, ← liftBaseChange_comp]
+  rw [liftBaseChange_eq_baseChange₂, liftBaseChange_eq_baseChange₂]
+  change (((ev i).compl₁₂ LinearMap.id (P i).subtype).compr₂ (Q i).mkQ).baseChange₂ S x = _
+  rw [baseChange₂_compr₂, baseChange₂_compl₁₂, LinearMap.baseChange_id]
   rfl
 
 end
