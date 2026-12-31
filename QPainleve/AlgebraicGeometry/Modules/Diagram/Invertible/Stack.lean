@@ -6,13 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Sites.Fpqc
-public import Mathlib.CategoryTheory.Groupoid.Discrete
 public import Mathlib.CategoryTheory.Sites.Descent.IsStack
 public import QPainleve.AlgebraicGeometry.Modules.Diagram.Invertible.Comparison
-public import TauCeti.CategoryTheory.Bicategory.Functor.Core
+public import TauCeti.CategoryTheory.Sites.Descent.Core
 import QPainleve.CategoryTheory.Sites.Descent.Precomposition
 import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
-import TauCeti.CategoryTheory.Sites.Descent.Core
 
 /-!
 # Descent of lines on diagrams of schemes
@@ -49,11 +47,6 @@ instance linesOn_forget_fullsubcategory_isStack (S : Scheme.{u}) :
   (linesOn_fullsubcategory_isStack_iff (Over.forget S) _).mpr
     (invertiblePseudofunctor.isStack_over S Scheme.fpqcTopology)
 
-/-- In particular the groupoid of lines over a base scheme is an fpqc stack. -/
-instance linesOn_forget_fullsubcategory_core_isStack (S : Scheme.{u}) :
-    (linesOn (Over.forget S)).fullsubcategory.core.IsStack (Scheme.fpqcTopology.over S) :=
-  Pseudofunctor.core_isStack _
-
 /-- Lines with arbitrary module maps satisfy fpqc descent on the slice
 over a relative test scheme. -/
 instance linesOn_fullsubcategory_isStack_of_iteratedSlice (B : Over S) :
@@ -62,12 +55,5 @@ instance linesOn_fullsubcategory_isStack_of_iteratedSlice (B : Over S) :
   (linesOn_fullsubcategory_isStack_iff _ _).mpr
     (invertiblePseudofunctor.isStack_comp_of_iso_forget_comp (Iso.refl _)
       (Scheme.fpqcTopology.over S))
-
-/-- The groupoid of lines on the underlying test scheme is an fpqc stack
-on the same iterated slice. -/
-instance linesOn_fullsubcategory_core_isStack_of_iteratedSlice (B : Over S) :
-    (linesOn (Over.forget B ⋙ Over.forget S)).fullsubcategory.core.IsStack
-      ((Scheme.fpqcTopology.over S).over B) :=
-  Pseudofunctor.core_isStack _
 
 end AlgebraicGeometry.Scheme.Modules
