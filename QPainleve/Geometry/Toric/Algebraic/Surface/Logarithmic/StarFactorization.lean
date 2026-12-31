@@ -10,13 +10,13 @@ public import Mathlib.Combinatorics.Quiver.Symmetric
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Birational
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Modules.Differentials.PoleIdeal
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Modification
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Modification
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

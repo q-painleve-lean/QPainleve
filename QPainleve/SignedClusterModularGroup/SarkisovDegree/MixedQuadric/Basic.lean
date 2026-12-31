@@ -16,7 +16,7 @@ import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Tower
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Homaloidal
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Nodal
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Nodal
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.ToricLink
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 

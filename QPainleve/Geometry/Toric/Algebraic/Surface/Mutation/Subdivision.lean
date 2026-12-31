@@ -12,7 +12,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.IsoLocus.ClosedPoint
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Nodal
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Nodal
 
 /-!
 # Toric mutation under subdivision

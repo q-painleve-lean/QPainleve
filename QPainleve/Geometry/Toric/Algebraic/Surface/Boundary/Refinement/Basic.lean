@@ -12,7 +12,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Subdivision
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Nodal
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Nodal
 
 /-!
 # The ordered boundary of a toric refinement

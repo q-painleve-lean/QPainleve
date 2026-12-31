@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Basic
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

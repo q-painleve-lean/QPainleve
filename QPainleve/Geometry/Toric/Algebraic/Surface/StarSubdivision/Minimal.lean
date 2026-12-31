@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Minimal
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Contraction
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Contraction
 
 /-!
 # Reduction to a minimal complete regular fan

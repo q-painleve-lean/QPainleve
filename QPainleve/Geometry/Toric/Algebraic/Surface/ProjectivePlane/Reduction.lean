@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Curves.Node.Conductor.Subdivision
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.HorizontalNodes
 public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Recognition
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.ClosedPoint
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.ClosedPoint
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Complexity
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Numbering

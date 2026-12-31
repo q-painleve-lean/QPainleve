@@ -6,11 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Step
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Step
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Boundary
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Factorization
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Boundary
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 
 /-!
 # Point blowup towers from toric subdivisions

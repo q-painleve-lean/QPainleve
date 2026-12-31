@@ -8,7 +8,7 @@ module
 public import QPainleve.SignedClusterModularGroup.Realization.Refinement
 public import QPainleve.SignedClusterModularGroup.Realization.Refinement.Valuation
 
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.RayInsertion
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.RayInsertion
 
 /-!
 # Preparing marked toric families for mutation

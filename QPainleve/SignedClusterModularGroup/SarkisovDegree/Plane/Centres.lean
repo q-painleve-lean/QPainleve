@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Centres
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.PlaneEdge
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.PlaneEdge
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision

@@ -16,7 +16,7 @@ import QPainleve.AlgebraicGeometry.RationalMap.Restriction
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Charge
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Evaluation.Basic
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.RayInsertion
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.RayInsertion
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.FunctionField
 
 /-!

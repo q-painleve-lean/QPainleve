@@ -6,11 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Subdivision
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Node
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Node
 
 /-!
 # Toric subdivisions and nodal blowup towers

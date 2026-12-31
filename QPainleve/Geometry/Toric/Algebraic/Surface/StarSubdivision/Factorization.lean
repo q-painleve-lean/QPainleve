@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.TwoDimensional
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.TwoDimensional
 
 import Mathlib.Data.Set.Card
 import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates

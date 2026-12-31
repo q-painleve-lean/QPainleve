@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Affine
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Affine
 public import TauCeti.AlgebraicGeometry.Blowup.IdealSheaf
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 

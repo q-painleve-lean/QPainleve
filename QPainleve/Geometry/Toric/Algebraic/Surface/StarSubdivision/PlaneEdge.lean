@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Generators
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Generators
 
 import QPainleve.Geometry.Toric.Algebraic.Fan.ProjectiveSpace.Ray
 

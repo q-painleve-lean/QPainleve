@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Birational
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Morphism
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange

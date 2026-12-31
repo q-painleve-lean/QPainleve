@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Global
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Global
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.RayIdeal
 import Mathlib.AlgebraicGeometry.FunctionField

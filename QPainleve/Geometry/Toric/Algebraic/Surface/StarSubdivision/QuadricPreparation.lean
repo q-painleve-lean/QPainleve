@@ -5,12 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 
 import Mathlib.LinearAlgebra.Basis.SMul
 import Mathlib.LinearAlgebra.Transvection.Basic
 import QPainleve.Geometry.Toric.Algebraic.Fan.CommonRefinement
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Hirzebruch
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Hirzebruch
 
 /-!
 # Toric preparation of a Hirzebruch surface

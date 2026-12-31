@@ -8,13 +8,13 @@ module
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Subdivision
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Picard.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Picard.Hirzebruch
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.First
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.FixedPoint
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Picard.SectionIncidence
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Picard.SectionIncidence
 
 /-!
 # Toric preparation of a Hirzebruch resolution

@@ -11,7 +11,7 @@ public import TauCeti.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SmoothPoint
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Nodal
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Nodal
 import TauCeti.AlgebraicGeometry.Morphisms.StalkMap
 
 /-!

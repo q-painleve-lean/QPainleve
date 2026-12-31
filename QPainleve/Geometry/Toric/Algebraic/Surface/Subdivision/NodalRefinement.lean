@@ -14,12 +14,12 @@ import QPainleve.AlgebraicGeometry.Blowup.Pullback
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Nodal
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Nodal
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced
 import TauCeti.AlgebraicGeometry.SchemeTheoreticImage.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Global
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Global
 import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 /-!

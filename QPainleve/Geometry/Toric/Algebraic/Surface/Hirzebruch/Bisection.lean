@@ -12,7 +12,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Basic
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.BoundaryPrimes
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.Smooth
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.ProjectivePlane
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.ProjectivePlane
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 

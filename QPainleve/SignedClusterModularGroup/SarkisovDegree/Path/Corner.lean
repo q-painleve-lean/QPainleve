@@ -16,7 +16,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.PlaneResolution
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.CoordinateBoundary
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Incidence
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiberDegree
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Descent
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Descent
 import QPainleve.SignedClusterModularGroup.SarkisovDegree.Pivots
 
 /-!

@@ -19,7 +19,7 @@ import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.AlgebraicGeometry.RationalMap.FunctionField
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Global
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Global
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.FixedPoint
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Subdivision
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition

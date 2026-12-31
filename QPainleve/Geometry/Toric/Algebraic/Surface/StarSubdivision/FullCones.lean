@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 
 import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Generators
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Generators
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 
 /-!

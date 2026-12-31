@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Basic
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.TwoDimensional
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.TwoDimensional
 
 /-!
 # Comparisons for a toric nodal blowup step

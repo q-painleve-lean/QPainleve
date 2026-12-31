@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Subdivision
 public import QPainleve.SignedClusterModularGroup.Realization.Mutation.Contracted
 public import QPainleve.SignedClusterModularGroup.Realization.Presentation
 
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.RayInsertion
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.RayInsertion
 import QPainleve.SignedClusterModularGroup.Realization.Refinement
 
 /-!

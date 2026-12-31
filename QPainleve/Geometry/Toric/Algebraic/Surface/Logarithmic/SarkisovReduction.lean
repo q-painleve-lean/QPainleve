@@ -13,7 +13,7 @@ public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
 import QPainleve.AlgebraicGeometry.Morphisms.Modification.Birational
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.CommonResolution
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Modification
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Modification
 
 /-!
 # Plane reduction of resolved Sarkisov factorizations

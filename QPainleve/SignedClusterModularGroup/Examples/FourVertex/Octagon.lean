@@ -6,10 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Nodal
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Nodal
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
@@ -17,7 +17,7 @@ import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Construction
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
 import TauCeti.Geometry.Toric.Algebraic.BaseChange.ClassGroup
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.FullCones
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.FullCones
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!

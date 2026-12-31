@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Boundary
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Boundary
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 

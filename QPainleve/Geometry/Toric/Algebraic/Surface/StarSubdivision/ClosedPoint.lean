@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Canonical
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.ProjectivePlane
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.ProjectivePlane
 
 import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField

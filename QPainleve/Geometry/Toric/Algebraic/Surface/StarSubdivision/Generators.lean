@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Fan.Ray
 public import TauCeti.Geometry.Toric.Algebraic.Fan.StarSubdivision
 
 import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.TwoDimensional
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.TwoDimensional
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 import Mathlib.LinearAlgebra.Transvection.Basic
 

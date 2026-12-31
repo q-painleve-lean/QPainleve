@@ -6,11 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.TwoDimensional
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.TwoDimensional
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 
 /-!

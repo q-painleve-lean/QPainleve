@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Homaloidal
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.ProjectivePlane
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.ProjectivePlane
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.Plane.Link
 
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class

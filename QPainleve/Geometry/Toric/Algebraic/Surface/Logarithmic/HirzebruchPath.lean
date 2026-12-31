@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Factorization.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.QuadricPreparation
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.QuadricPreparation
 
 /-!
 # Resolved paths for Hirzebruch preparation

@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.DistinguishedPoint
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Global
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.DistinguishedPoint
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Global
 
 import QPainleve.AlgebraicGeometry.Blowup.Point.Fiber
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus

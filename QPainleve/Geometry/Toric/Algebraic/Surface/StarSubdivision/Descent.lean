@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Complexity
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Contraction
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Contraction
 
 import QPainleve.AlgebraicGeometry.Blowup.Descent
 import QPainleve.AlgebraicGeometry.Blowup.Exceptional.FirstKind

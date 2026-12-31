@@ -7,7 +7,7 @@ module
 
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point.Basic
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.TwoDimensional
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.TwoDimensional
 public import TauCeti.AlgebraicGeometry.Blowup.AffineCharts
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan

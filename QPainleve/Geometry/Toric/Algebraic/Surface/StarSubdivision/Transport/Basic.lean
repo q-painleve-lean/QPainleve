@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Nodal
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Nodal
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Subdivision

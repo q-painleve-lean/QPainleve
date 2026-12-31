@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Endpoint
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Word.Path
 
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Evaluation
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Tower.Modification
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Tower.Modification
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Lift
 
 /-!

@@ -7,10 +7,10 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Hirzebruch
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Hirzebruch
 
 import Mathlib.Tactic.Module
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Picard.Basic
+import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Picard.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 
 /-!

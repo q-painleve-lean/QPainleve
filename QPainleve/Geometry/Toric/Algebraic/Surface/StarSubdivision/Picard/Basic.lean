@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiniteFanScheme
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Boundary
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Boundary
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.StrictTransform.Residual

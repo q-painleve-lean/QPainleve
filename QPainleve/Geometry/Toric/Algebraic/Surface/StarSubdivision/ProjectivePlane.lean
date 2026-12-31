@@ -6,9 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.ProjectivePlane.Boundary
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Boundary
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Factorization
-public import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Generators
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Boundary
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
+public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Generators
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 
 import QPainleve.AlgebraicGeometry.Blowup.Isomorphism
