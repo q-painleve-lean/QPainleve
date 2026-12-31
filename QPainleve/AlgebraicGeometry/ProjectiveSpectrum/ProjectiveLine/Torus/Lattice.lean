@@ -62,8 +62,8 @@ theorem existsUnique_iso_appₗ_eq_comp_untwistOnTorus_iff
       Set.BijOn (fun x ↦ X ^ (-a) • f x) (chartRange R M 0) (chartRange R N 0) ∧
       Set.BijOn (fun x ↦ X ^ b • f x) (chartRange R M 1) (chartRange R N 1) := by
   rw [existsUnique_iso_appₗ_inf_eq_iff_bijOn_chartRange R
-    (fun i ↦ (injective_restrict_inf_basicOpen_coord_tensor_twistingSheaf_iff
-      R M (a + b) i).mpr (hm i)) hn]
+    (fun i ↦ (Proj.twistingSheaf.injective_map_tensor_twistingSheaf_iff M (a + b)
+      (coord R i) (coord_mem R i) le_rfl (inf_basicOpen_coord_le R i)).mpr (hm i)) hn]
   simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
     Set.bijOn_comp_iff (untwistOnTorus R M a b).injective.injOn, untwistOnTorus_image_chartRange]
   have hi (j : ℤ) : Function.Injective fun x : Γ(M, T) ↦ X ^ j • x := MulAction.injective _

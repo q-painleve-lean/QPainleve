@@ -56,6 +56,7 @@ theorem isIso_restrictAdjunction_unit_app_of_isIso_tensorWithSection
       rw [Hom.image_preimage_eq_opensRange_inf, Opens.opensRange_ι, inf_comm,
         L.basicOpen_eq_inf_nonvanishingLocus U.leTop s he hr]
     rw [restrictAdjunction_unit_app_app]
-    exact M.isIso_map_basicOpen_of_bijective_smul hU r h (j.image_preimage_le U) hj
+    exact M.isIso_map_basicOpen_of_bijective_smul hU.isCompact hU.isQuasiSeparated r h
+      (j.image_preimage_le U) hj
 
 end AlgebraicGeometry.Scheme.Modules

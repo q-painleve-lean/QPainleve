@@ -37,6 +37,13 @@ noncomputable def chartTensorEquiv :
     (chartTensorEquiv M n f hf hu).symm (M.tmulRight (chartGenerator n f hf U hu) x) = x :=
   (chartTensorEquiv M n f hf hu).symm_apply_apply x
 
+/-- The chart identification commutes with restriction inside the chart. -/
+theorem chartTensorEquiv_map (hv : V ≤ U) (x : Γ(M, U)) :
+    chartTensorEquiv M n f hf (hv.trans hu) (M.presheaf.map (homOfLE hv).op x) =
+      (M ⊗ twistingSheaf 𝒜 n).presheaf.map (homOfLE hv).op (chartTensorEquiv M n f hf hu x) := by
+  rw [chartTensorEquiv_apply, chartTensorEquiv_apply, Scheme.Modules.map_tmulRight,
+    res_chartGenerator]
+
 /-- The tensor identification transports the image of restriction
 from a larger open inside the same chart. -/
 theorem chartTensorEquiv_image_range (hv : V ≤ U) :
@@ -44,8 +51,15 @@ theorem chartTensorEquiv_image_range (hv : V ≤ U) :
       Set.range ((M ⊗ twistingSheaf 𝒜 n).presheaf.map (homOfLE hv).op) := by
   rw [← Set.range_comp, ← (chartTensorEquiv M n f hf hu).surjective.range_comp]
   congr 1
-  funext x
-  rw [Function.comp_apply, Function.comp_apply, chartTensorEquiv_apply, chartTensorEquiv_apply,
-    Scheme.Modules.map_tmulRight, res_chartGenerator]
+  exact funext (chartTensorEquiv_map M n f hf hu hv)
+
+include hf hu in
+/-- Twisting preserves and reflects injectivity of restriction within a standard chart. -/
+theorem injective_map_tensor_twistingSheaf_iff (hv : V ≤ U) :
+    Function.Injective ((M ⊗ twistingSheaf 𝒜 n).presheaf.map (homOfLE hv).op) ↔
+      Function.Injective (M.presheaf.map (homOfLE hv).op) := by
+  rw [← EquivLike.injective_comp (chartTensorEquiv M n f hf hu),
+    ← EquivLike.comp_injective _ (chartTensorEquiv M n f hf (hv.trans hu))]
+  exact iff_of_eq (congrArg Function.Injective (funext (chartTensorEquiv_map M n f hf hu hv)).symm)
 
 end AlgebraicGeometry.Proj.twistingSheaf

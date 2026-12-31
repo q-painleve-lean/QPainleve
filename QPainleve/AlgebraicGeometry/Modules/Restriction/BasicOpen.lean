@@ -40,15 +40,16 @@ theorem injective_map_basicOpen_iff_isSMulRegular {U : X.Opens} (hU : IsCompact 
       (by rw [basicOpenRestrict_apply]; exact hx)
     exact (hr.pow n) (hn.trans (smul_zero _).symm)
 
-/-- Restriction to a principal open is an isomorphism on sections of a
-quasi-coherent module if the defining function already acts bijectively. -/
-theorem isIso_map_basicOpen_of_bijective_smul {U : X.Opens} (hU : IsAffineOpen U)
+/-- On a quasi-compact quasi-separated open, restriction to a principal open is an
+isomorphism if the defining function acts bijectively on sections. -/
+theorem isIso_map_basicOpen_of_bijective_smul {U : X.Opens}
+    (hU : IsCompact (U : Set X)) (hU' : IsQuasiSeparated (U : Set X))
     (r : Γ(X, U)) (hr : Function.Bijective fun x : Γ(M, U) ↦ r • x)
     {V : X.Opens} (h : V ≤ U) (hV : V = X.basicOpen r) :
     IsIso (M.presheaf.map (homOfLE h).op) := by
   subst V
   have := hr.isLocalizedModule_id_powers
-  have := M.isLocalizedModule_basicOpenRestrict hU r
+  have := M.isLocalizedModule_basicOpenRestrict_of_qcqs hU hU' r
   apply (ConcreteCategory.isIso_iff_bijective _).mpr
   convert (IsLocalizedModule.bijective_iff_forall_isUnit (Submonoid.powers r)
     (M.basicOpenRestrict r)).mpr
