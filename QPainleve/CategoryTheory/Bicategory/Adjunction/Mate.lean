@@ -40,7 +40,7 @@ variable {B : Type*} [Bicategory B] {a b c d i j w z : B}
     {u : c ⟶ d} {h : w ⟶ z} (adj : l ⊣ r) (adj' : l' ⊣ r')
 
 /-- An invertible square and its mate cancel past the counits of two adjunctions. -/
-theorem mateEquiv_contract (q : u ≫ l' ≅ l ≫ h) :
+theorem whiskerLeft_inv_mateEquiv_counit (q : u ≫ l' ≅ l ≫ h) :
     r ◁ q.inv ≫ (α_ r u l').inv ≫ (mateEquiv adj adj' q.hom) ▷ l' ≫
       (α_ h r' l').hom ≫ h ◁ adj'.counit =
     (α_ r l h).inv ≫ adj.counit ▷ h ≫ (λ_ h).hom ≫ (ρ_ h).inv := by
@@ -78,7 +78,7 @@ theorem hcomp_contract {F : a ⟶ w} {F' : b ⟶ z} {G : w ⟶ i} {G' : z ⟶ j}
         F ◁ ((r ≫ l) ◁ S ≫
           adj.counit ▷ (h ≫ G')) ⊗≫
         P ▷ G' ⊗≫ 𝟙 _ := by
-      rw [adj.mateEquiv_contract adj' q]
+      rw [adj.whiskerLeft_inv_mateEquiv_counit adj' q]
       bicategory
     _ = _ := by
       rw [whisker_exchange]
