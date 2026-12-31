@@ -48,6 +48,11 @@ def cokerEquivTorsion : (M ⧸ range f) ≃ₗ[R] torsion R (Pushout f g) :=
   rw [cokerEquivTorsion, LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply,
     coe_cokerEquivKerRetract_mk]
 
+@[simp] theorem cokerEquivTorsion_symm_apply (z : torsion R (Pushout f g)) :
+    (cokerEquivTorsion f g b h ht).symm z = (equivProdOfComp f g b h z.val).1 := by
+  rw [cokerEquivTorsion, LinearEquiv.symm_trans_apply, cokerEquivKerRetract_symm_apply,
+    LinearEquiv.ofEq_symm, LinearEquiv.coe_ofEq_apply]
+
 end
 
 section
@@ -90,6 +95,15 @@ def quotientEquivTorsion {u : R} (hu : u ∈ I) (hr : u ∈ R⁰) :
       inl I.subtype I.subtype x - inr I.subtype I.subtype x := by
   rw [← Ideal.Quotient.mk_eq_mk, quotientEquivTorsion, LinearEquiv.trans_apply,
     quotEquivOfEq_mk, coe_cokerEquivTorsion_mk, id_apply]
+
+@[simp] theorem quotientEquivTorsion_symm_apply {u : R} (hu : u ∈ I) (hr : u ∈ R⁰)
+    (z : torsion R (W)) :
+    (quotientEquivTorsion I hu hr).symm z = (equivProdOfSubtype I z.val).2 := by
+  obtain ⟨x, rfl⟩ := (quotientEquivTorsion I hu hr).surjective z
+  obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
+  rw [LinearEquiv.symm_apply_apply, coe_quotientEquivTorsion_mk, map_sub,
+    equivProdOfSubtype_inl, equivProdOfSubtype_inr, Prod.snd_sub, ← Ideal.Quotient.mk_eq_mk,
+    sub_zero]
 
 end
 

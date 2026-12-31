@@ -56,6 +56,10 @@ def equivProdOfSubtype : W ≃ₗ[R] M × (M ⧸ S) :=
   apply (equivProdOfSubtype S).symm_apply_eq.mpr
   simp
 
+@[simp] theorem equivProdOfSubtype_symm_zero_right (x : M) :
+    (equivProdOfSubtype S).symm (x, 0) = D x :=
+  (equivProdOfSubtype S).symm_apply_eq.mpr (equivProdOfSubtype_inr S x).symm
+
 /-- Annihilators of differences are computed before taking the pushout. -/
 theorem smul_inl_sub_inr_eq_zero_iff (x : M) (r : R) :
     r • (L x - D x) = 0 ↔ r • x ∈ S := by

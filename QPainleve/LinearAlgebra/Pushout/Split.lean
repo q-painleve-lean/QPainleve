@@ -60,6 +60,10 @@ local notation "E" => equivProdOfComp f g b h
   apply (E).symm_apply_eq.mpr
   rw [inl_add_inr, equivProdOfComp_mk, sub_add_cancel]
 
+@[simp] theorem equivProdOfComp_symm_zero_left (y : N) :
+    (E).symm (0, y) = inr f g y :=
+  (E).symm_apply_eq.mpr (equivProdOfComp_inr f g b h y).symm
+
 /-- The extension gives a retraction of the right injection. -/
 def retract : Pushout f g →ₗ[R] N :=
   lift f g b LinearMap.id (by rw [h, id_comp])
@@ -93,15 +97,15 @@ theorem ker_lift_of_injective {B : Type*} [AddCommGroup B] [Module R B]
 
 /-- The second coordinate of the splitting is the retraction. -/
 theorem snd_equivProdOfComp (z : Pushout f g) : (E z).2 = retract f g b h z := by
-  obtain ⟨⟨x, y⟩, rfl⟩ := (range (f.prod (-g))).mkQ_surjective z
-  rw [mkQ_apply, ← inl_add_inr, map_add, map_add, equivProdOfComp_inl, equivProdOfComp_inr,
-    retract_inl, retract_inr, Prod.snd_add]
+  refine induction_on f g z fun x y ↦ ?_
+  rw [map_add, map_add, equivProdOfComp_inl, equivProdOfComp_inr, retract_inl, retract_inr,
+    Prod.snd_add]
 
 /-- The first coordinate is independent of the chosen extension. -/
 theorem fst_equivProdOfComp_eq (b' : M →ₗ[R] N) (h' : b'.comp f = g) (z : Pushout f g) :
     (E z).1 = (equivProdOfComp f g b' h' z).1 := by
-  obtain ⟨x, rfl⟩ := (range (f.prod (-g))).mkQ_surjective z
-  rw [mkQ_apply, equivProdOfComp_mk, equivProdOfComp_mk]
+  refine induction_on f g z fun x y ↦ ?_
+  rw [inl_add_inr, equivProdOfComp_mk, equivProdOfComp_mk]
 
 /-- Exactly the cokernel of the left leg is lost when the pushout is
 mapped to the right module by the extension. -/
@@ -117,5 +121,12 @@ def cokerEquivKerRetract : (M ⧸ range f) ≃ₗ[R] ker (retract f g b h) :=
   rw [cokerEquivKerRetract, LinearEquiv.trans_apply,
     coe_kerEquivOfComp_symm_apply, Function.Exact.coe_linearEquivOfInjective_apply,
     LinearMap.inl_apply, equivProdOfComp_symm_mk, zero_sub, map_neg, sub_eq_add_neg]
+
+@[simp] theorem cokerEquivKerRetract_symm_apply (z : ker (retract f g b h)) :
+    (cokerEquivKerRetract f g b h).symm z = (E z.val).1 := by
+  obtain ⟨x, rfl⟩ := (cokerEquivKerRetract f g b h).surjective z
+  obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ x
+  rw [LinearEquiv.symm_apply_apply, coe_cokerEquivKerRetract_mk, map_sub,
+    equivProdOfComp_inl, equivProdOfComp_inr, Prod.fst_sub, sub_zero]
 
 end LinearMap.Pushout

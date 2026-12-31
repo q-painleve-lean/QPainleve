@@ -41,6 +41,13 @@ theorem inl_add_inr (x : M) (y : N) :
     inl f g x + inr f g y = Submodule.Quotient.mk (x, y) := by
   simp [inl, inr, ← Submodule.Quotient.mk_add]
 
+/-- To check a property on a pushout, it suffices to check sums from the two sides. -/
+@[elab_as_elim] theorem induction_on {motive : Pushout f g → Prop} (z : Pushout f g)
+    (h : ∀ x y, motive (inl f g x + inr f g y)) : motive z := by
+  obtain ⟨⟨x, y⟩, rfl⟩ := (D).mkQ_surjective z
+  rw [Submodule.mkQ_apply, ← inl_add_inr]
+  exact h x y
+
 /-- Equality between representatives on different sides is witnessed by
 one element in the common source. -/
 theorem inl_eq_inr_iff (x : M) (y : N) :
@@ -79,6 +86,10 @@ theorem range_inl_inf_range_inr_eq_range_inl_comp :
   · rintro _ ⟨a, rfl⟩
     exact ⟨g a, (inl_apply_eq_inr f g a).symm⟩
 
+theorem range_inl_inf_range_inr_eq_range_inr_comp :
+    range (inl f g) ⊓ range (inr f g) = range ((inr f g).comp g) := by
+  rw [range_inl_inf_range_inr_eq_range_inl_comp, inl_comp_eq_inr_comp]
+
 theorem range_inl_sup_range_inr : range (inl f g) ⊔ range (inr f g) = ⊤ := by
   rw [← range_coprod, inl, inr, ← comp_coprod, coprod_inl_inr, comp_id]
   exact range_eq_top.mpr (D).mkQ_surjective
@@ -86,7 +97,7 @@ theorem range_inl_sup_range_inr : range (inl f g) ⊔ range (inr f g) = ⊤ := b
 variable {B : Type*} [AddCommGroup B] [Module R B]
 
 /-- A map out of the pushout is determined by its values on both sides. -/
-@[ext] theorem hom_ext {u v : Pushout f g →ₗ[R] B}
+@[ext high + 1] theorem hom_ext {u v : Pushout f g →ₗ[R] B}
     (hl : ∀ x, u (inl f g x) = v (inl f g x))
     (hr : ∀ y, u (inr f g y) = v (inr f g y)) : u = v := by
   apply Submodule.linearMap_qext
