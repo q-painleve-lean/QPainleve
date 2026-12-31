@@ -85,7 +85,8 @@ theorem stableOver_isStack_of_section (hv : ∀ i, IsPrimitive (v i)) :
   let η := F.op.toPseudofunctor.whiskerLeft ((D).stableToOrdered (wt) (rk))
   refine η.isStack_of_isLocal_essImage J
     (fun U ↦ (D).fullyFaithfulStableToOrdered (wt) (rk) (F.obj U)) ?_
-  exact rayDiagram_isLocal_stableToOrdered_of_section k o v d roots s r _ hv F hF
+  exact rayDiagram_isLocal_essImageObjectProperty_whiskerLeft_stableToOrdered_of_section
+    k o v d roots s r _ hv F hF
 
 end Family
 

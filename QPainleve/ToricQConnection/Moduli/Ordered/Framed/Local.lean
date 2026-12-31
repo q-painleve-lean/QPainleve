@@ -63,6 +63,7 @@ local notation "η" => framedStableToOrdered k o v d s
 the root walls. This does not require the ambient problem to be a stack. -/
 theorem isLocal_essImageObjectProperty_framedStableToOrdered (hv : ∀ i, IsPrimitive (v i)) :
     (η).essImageObjectProperty.IsLocal J :=
-  rayDiagram_isLocal_stableToOrdered_of_section k o v d ∅ s (r) (fun _ ↦ s.first) hv F rfl
+  rayDiagram_isLocal_essImageObjectProperty_whiskerLeft_stableToOrdered_of_section
+    k o v d ∅ s (r) (fun _ ↦ s.first) hv F rfl
 
 end QPainleve.ToricQConnection.configurationStack

@@ -82,7 +82,8 @@ theorem rayDiagram_isLocal_essImageObjectProperty_whiskerLeft_stableToOrdered
 
 /-- On the slice of any family of configurations, stability is local for
 the induced fppf topology. -/
-theorem rayDiagram_isLocal_stableToOrdered_of_section (hv : ∀ i, IsPrimitive (v i))
+theorem rayDiagram_isLocal_essImageObjectProperty_whiskerLeft_stableToOrdered_of_section
+    (hv : ∀ i, IsPrimitive (v i))
     {B : Over (Spec (CommRingCat.of k))} (F : Over B ⥤ ∫ᶜ Ω)
     (hF : F ⋙ S = Over.forget B ⋙ Over.forget _) :
     (F.op.toPseudofunctor.whiskerLeft ((D a).stableToOrdered (wt)
