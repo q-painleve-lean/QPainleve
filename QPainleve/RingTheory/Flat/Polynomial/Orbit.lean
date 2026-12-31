@@ -7,6 +7,7 @@ module
 
 public import QPainleve.RingTheory.Flat.Polynomial.Localization
 public import QPainleve.LinearAlgebra.End.LocallyFinite
+import TauCeti.LinearAlgebra.Eigenspace.Transport
 
 /-!
 # Detecting relative projectivity inside a module with a coordinate operator
@@ -49,20 +50,21 @@ theorem projective_iff_disjoint_locallyFiniteSubmodule [FinitePresentation A U]
   have hd : D.baseChange K ∘ₗ f.baseChange K = f.baseChange K ∘ₗ T.baseChange K := by
     rw [← baseChange_comp, hc, baseChange_comp]
   have hi : Set.MapsTo (D.baseChange K) (LinearMap.range (f.baseChange K))
-      (LinearMap.range (f.baseChange K)) := by
-    rintro _ ⟨x, rfl⟩
-    exact ⟨_, DFunLike.congr_fun hd.symm x⟩
+      (LinearMap.range (f.baseChange K)) :=
+    Function.Semiconj.mapsTo_range (LinearMap.congr_fun hd.symm)
+  have hmem (c : K) (x : K ⊗[R] U) :
+      T.baseChange K x = c • x ↔ f.baseChange K x ∈ End.eigenspace (D.baseChange K) c := by
+    have hspace : End.eigenspace (T.baseChange K) c =
+        (End.eigenspace (D.baseChange K) c).comap (f.baseChange K) :=
+      TauCeti.genEigenspace_eq_comap_of_intertwine (hf K) (LinearMap.congr_fun hd.symm) c 1
+    rw [← End.mem_eigenspace_iff, hspace, Submodule.mem_comap]
   rw [disjoint_iff, ← not_ne_iff, End.inf_locallyFiniteSubmodule_ne_bot_iff hi]
   constructor
   · rintro h ⟨c, _, ⟨x, rfl⟩, hx⟩
-    have hz : x = 0 := h c x <| hf K (by
-      rw [← comp_apply, ← hd, comp_apply, hx.apply_eq_smul, map_smul])
-    exact hx.2 (by rw [hz, map_zero])
+    exact (map_ne_zero_iff (f.baseChange K) (hf K)).mp hx.2 (h c x ((hmem c x).mpr hx.1))
   · intro h c x hx
     by_contra hne
-    refine h ⟨c, f.baseChange K x, mem_range_self _ _, End.mem_eigenspace_iff.mpr ?_, ?_⟩
-    · change T.baseChange K x = _ at hx
-      rw [← comp_apply, hd, comp_apply, hx, map_smul]
-    · exact fun hz ↦ hne (hf K (hz.trans (map_zero _).symm))
+    exact h ⟨c, f.baseChange K x, mem_range_self _ _, (hmem c x).mp hx,
+      (map_ne_zero_iff (f.baseChange K) (hf K)).mpr hne⟩
 
 end Module

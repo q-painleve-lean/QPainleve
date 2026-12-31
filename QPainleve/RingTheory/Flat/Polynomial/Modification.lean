@@ -8,7 +8,6 @@ module
 public import Mathlib.RingTheory.Flat.Localization
 public import Mathlib.Algebra.Module.FinitePresentation
 import TauCeti.RingTheory.Polynomial.Projective
-import Mathlib.LinearAlgebra.TensorProduct.Projective
 import TauCeti.Algebra.Module.Projective.Schanuel
 import TauCeti.LinearAlgebra.LinearMap.BaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic

@@ -6,9 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
-import Mathlib.GroupTheory.GroupAction.SubMulAction.Pointwise
-import Mathlib.Algebra.Module.Submodule.Pointwise
-import Mathlib.Algebra.MonoidAlgebra.Module
 import Mathlib.LinearAlgebra.Basis.Basic
 
 /-! # Laurent submodules as submodules stable under the variable in both directions -/
