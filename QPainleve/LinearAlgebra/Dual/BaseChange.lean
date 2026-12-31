@@ -62,6 +62,14 @@ variable {R S M ι : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
     [AddCommMonoid M] [Module R M] {P : ι → Type*}
     [∀ i, AddCommMonoid (P i)] [∀ i, Module R (P i)] [∀ i, Projective R (P i)]
 
+/-- A solution after base change kills every form in the image of the dual map. -/
+theorem range_dualMap_le_ker_baseChange_flip {N : Type*} [AddCommMonoid N] [Module R N]
+    (d : M →ₗ[R] N) {x : S ⊗[R] M} (hx : x ∈ ker (d.baseChange S)) :
+    range d.dualMap ≤ ker ((Module.Dual.baseChange S).flip x) := by
+  rintro _ ⟨φ, rfl⟩
+  rw [mem_ker, flip_apply, dualMap_apply', ← Module.Dual.baseChangeEvaluation_one_tmul,
+    ← Module.Dual.baseChangeEvaluation_one_tmul_baseChange, mem_ker.mp hx, map_zero]
+
 /-- Evaluating the sum of the dual images modulo an ideal is equivalent
 to testing the images of the individual maps modulo the same ideal. -/
 theorem forall_mem_iSup_range_dualMap_baseChange_iff (e : ∀ i, M →ₗ[R] P i)

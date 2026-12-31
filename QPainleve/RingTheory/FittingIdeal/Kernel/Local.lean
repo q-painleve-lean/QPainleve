@@ -13,8 +13,6 @@ import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Generator
 import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Kernel
 import Mathlib.RingTheory.Flat.Equalizer
 import QPainleve.RingTheory.FittingIdeal.Kernel.Relations
-import QPainleve.LinearAlgebra.Dual.Annihilator
-import TauCeti.RingTheory.FittingIdeal.Determinant
 
 /-! # The closed locus of locally isomorphic solutions
 
@@ -140,44 +138,11 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 local notation "I" => fittingIdeal R (Dual R M ⧸ (range d.dualMap ⊔ B)) 0
 
-/-- A single surjective solution satisfying extra equations forces the
-augmented Fitting ideal to vanish, without a bound on fibre dimensions. -/
-theorem fittingIdeal_range_dualMap_sup_le_ker_of_surjective_apply
-    (S T : Type*) [CommRing S] [Algebra R S] [CommRing T] [Algebra R T]
-    [Algebra S T] [IsScalarTower R S T]
-    {V W : Type*} [AddCommMonoid V] [Module T V] [AddCommMonoid W] [Module T W]
-    [Module S W] [IsScalarTower S T W] [FaithfulSMul S W]
-    (b : T ⊗[R] M →ₗ[T] V →ₗ[T] W) {x : T ⊗[R] M} (hx : x ∈ ker (d.baseChange T))
-    (hb : Surjective (b x)) (h : ∀ φ ∈ B, Module.Dual.baseChange T φ x = 0) :
-    I ≤ RingHom.ker (algebraMap R S) := by
-  refine fittingIdeal_zero_le_annihilator.trans
-    (Submodule.annihilator_quotient_dual_le_ker_of_surjective S ?_ b hb)
-  change range d.dualMap ⊔ B ≤ ker ((Module.Dual.baseChange T).flip x)
-  refine sup_le ?_ h
-  rintro _ ⟨φ, rfl⟩
-  rw [mem_ker, flip_apply, dualMap_apply', ← Module.Dual.baseChangeEvaluation_one_tmul,
-    ← Module.Dual.baseChangeEvaluation_one_tmul_baseChange, mem_ker.mp hx, map_zero]
-
 variable [Projective R N] (S : Type u) [CommRing S] [Algebra R S]
     (hd : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] [Algebra S K]
       [IsScalarTower R S K], finrank K (ker (d.baseChange K)) ≤ 1)
 
 include hd
-
-/-- After imposing the augmented ideal, all solutions over any further
-test algebra satisfy every extra equation. No flatness is required. -/
-theorem baseChange_eq_zero_of_fittingIdeal_range_dualMap_sup_le_ker
-    (h : I ≤ RingHom.ker (algebraMap R S))
-    (T : Type*) [CommRing T] [Algebra R T] [Algebra S T] [IsScalarTower R S T] :
-    ∀ x ∈ ker (d.baseChange T), ∀ φ ∈ B, Module.Dual.baseChange T φ x = 0 := by
-  have ht : I ≤ RingHom.ker (algebraMap R T) := by
-    intro r hr
-    rw [RingHom.mem_ker, IsScalarTower.algebraMap_apply R S T,
-      RingHom.mem_ker.mp (h hr), map_zero]
-  refine ((d.fittingIdeal_range_dualMap_sup_le_ker_iff B T ?_).mp ht).2
-  apply (d.map_fittingIdeal_coker_dualMap_eq_top_iff T 1).mp
-  rw [IsScalarTower.algebraMap_eq R S T, ← Ideal.map_map,
-    (d.map_fittingIdeal_coker_dualMap_eq_top_iff S 1).mpr hd, Ideal.map_top]
 
 variable {V W : Type*} [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W]
     (b : M →ₗ[R] V →ₗ[R] W)
