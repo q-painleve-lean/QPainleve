@@ -8,7 +8,7 @@ module
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Flag.Evaluation
 public import QPainleve.RingTheory.LocalProperties.Fiber.Bilinear
 import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Kernel
-import QPainleve.LinearAlgebra.TensorProduct.Kernel.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Kernel.Transport
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 import QPainleve.RingTheory.FittingIdeal.Kernel.Uniqueness
 import QPainleve.RingTheory.Pure.Basic

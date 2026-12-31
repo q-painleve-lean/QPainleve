@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
-import QPainleve.LinearAlgebra.TensorProduct.Kernel.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Kernel.Transport
 import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Semilinear
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 import TauCeti.LinearAlgebra.TensorProduct.Tower

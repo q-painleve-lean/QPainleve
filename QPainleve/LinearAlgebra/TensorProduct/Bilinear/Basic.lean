@@ -64,6 +64,12 @@ variable {R : Type*} [CommSemiring R] (S : Type*) [CommSemiring S] [Algebra R S]
 
 namespace LinearMap
 
+/-- Lifting the pointwise scalar extension of a bilinear map extends both arguments. -/
+theorem liftBaseChange_baseChangeHom_comp (f : L →ₗ[R] M →ₗ[R] N) :
+    (baseChangeHom R S M N ∘ₗ f).liftBaseChange S = f.baseChange₂ S := by
+  ext
+  simp
+
 /-- A pure first argument gives the scalar multiple of the extended partial map. -/
 theorem baseChange₂_tmul (f : L →ₗ[R] M →ₗ[R] N) (s : S) (x : L) :
     f.baseChange₂ S (s ⊗ₜ[R] x) = s • (f x).baseChange S := by

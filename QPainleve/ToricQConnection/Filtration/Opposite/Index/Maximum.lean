@@ -8,8 +8,8 @@ module
 public import QPainleve.Algebra.Module.Filtration.Opposite
 public import QPainleve.ToricQConnection.Filtration.Opposite.Index.Basic
 import QPainleve.Algebra.QuantumTorus.Ray.Matching
+import QPainleve.Order.CompleteLattice
 import QPainleve.ToricQConnection.Filtration.Opposite.Jets
-import TauCeti.Logic.Function.Extend
 
 /-! # The least maximizer at fixed nonvertical principal parts
 
@@ -71,10 +71,7 @@ theorem isGreatest_diagonalIndex_and_isLeast_matchingIntersections :
   have h (S) (hs : S ∈ U) :=
     (finite_and_diagonalIndex_eq_sub_sub_of_opposite ha he hex hp hf hu hx
       (fun _ _ _ ↦ hd _) hv hk hne hs.2.1 (inf_le_left.trans hs.1) hs.2.2).2.2.2.2
-  have hrow (w : N) : Antitone (F w) ∧ (⨆ i, F w i) = ⊤ :=
-    Function.extend_mem v (u := P) (v := fun _ ↦ ⊤)
-      (S := fun _ ↦ {p | Antitone p ∧ (⨆ i, p i) = ⊤}) (fun i ↦ ⟨ha i, hex i⟩)
-      (fun _ ↦ ⟨fun _ _ _ ↦ le_rfl, by simp⟩) w
+  have hrow := Function.antitone_and_iSup_eq_top_extend v ha hex
   have hmin := isLeast_matchingIntersections_with_sup_eq (isRayEquivariant_extend he u)
     (isRayEquivariant_extend he (-u)) hd hm (hrow _).1 (hrow _).1
   obtain ⟨hji, hle, hcent, hsum⟩ := hmin.1
@@ -85,7 +82,7 @@ theorem isGreatest_diagonalIndex_and_isLeast_matchingIntersections :
       hcent hle).symm
   have hgen := isGreatest_matchingIntersections (isRayEquivariant_extend he u)
     (isRayEquivariant_extend he (-u)) hd hm (hrow _).1 (hrow _).1
-    (by rw [(hrow _).2]; exact le_top) (by rw [(hrow _).2]; exact le_top)
+    (le_top.trans (hrow u).2.ge) (le_top.trans (hrow (-u)).2.ge)
   have hj := (h _ hJ).2.mpr ⟨hcent, by rwa [inf_comm (J), inf_comm (J)]⟩
   have hm' : IsLeast {S ∈ U | diagonalIndex A S = diagonalIndex Q (H)} (J) := by
     refine ⟨⟨hJ, hj⟩, ?_⟩

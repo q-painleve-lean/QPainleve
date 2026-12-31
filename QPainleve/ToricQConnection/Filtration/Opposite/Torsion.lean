@@ -54,8 +54,7 @@ theorem disjoint_inf_opposite_locallyFiniteSubmodule
       (F u j ⊓ F (-u) (-j)) hz
     rwa [smul_inf_opposite he, hm, add_neg_cancel, sub_self] at hh
   · intro i hi hi'
-    have hne : x (v i) ≠ 0 := fun h0 ↦
-      (o.eq_transverse_or_neg_of_apply_eq_zero h hw (hprim i h0) h0).elim hi hi'
+    have hne := o.apply_ne_zero_of_ne_transverse_of_ne_neg_transverse h hw (hprim i) hi hi'
     exact (he i).smul_mem_iInf m
       (Module.End.locallyFiniteSubmodule_le_iInf_of_shift (ha i) (hex i hne)
         ((he i).smul_mem_iff x) hne ht)

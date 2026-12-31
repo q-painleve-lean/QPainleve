@@ -94,8 +94,10 @@ theorem finite_iff_and_index_prod_of_modification
     (fun w ↦ (hf w).trans (hext _ w).symm) (fun w ↦ (hg w).trans (hext _ w).symm)
     (fun x y h ↦ D.ι.app_injective_of_mono _ ((B).presheaf_map_injective (U ⊓ V).leTop
       (by rw [← D.ι.naturality_apply, ← D.ι.naturality_apply, h])))
-    (subsingleton_cohomologyOn_succ_of_isAffineOpen D.sheaf hU 0)
-    (subsingleton_cohomologyOn_succ_of_isAffineOpen D.sheaf hV 0) sf sg
+    (mayerVietorisBoundaryLinear_surjective D.sheaf U V hUV
+      (subsingleton_cohomologyOn_succ_of_isAffineOpen D.sheaf hU 0)
+      (subsingleton_cohomologyOn_succ_of_isAffineOpen D.sheaf hV 0))
+    sf sg
 
 end
 

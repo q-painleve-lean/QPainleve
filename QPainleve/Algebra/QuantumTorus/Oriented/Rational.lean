@@ -8,6 +8,10 @@ module
 public import QPainleve.Algebra.QuantumTorus.Oriented.Laurent
 public import Mathlib.Algebra.Module.LocalizedModule.Submodule
 import QPainleve.Algebra.Module.LocalizedModule.Invariant
+import QPainleve.Algebra.Module.LocalizedModule.Semilinear
+import QPainleve.Algebra.QuantumTorus.Laurent.Basic
+import QPainleve.RingTheory.Noetherian.Semilinear
+import Mathlib.Algebra.Module.Torsion.Field
 import TauCeti.Algebra.Module.Submodule.Map
 import TauCeti.LinearAlgebra.Span.Basic
 
@@ -111,5 +115,59 @@ def invariantSpanGIOfInvariantComap
     change V.val ≤ (invariantSpan hx f he (InvariantSubmodule.comap f V.val (hD V))).val
     simpa only [coe_invariantSpan, InvariantSubmodule.coe_comap, localized'_eq_span,
       coe_restrictScalars] using ((localized'gi L K[T;T⁻¹]⁰ f).l_u_eq V.val).ge
+
+section
+
+variable {K M : Type*} [CommRing K] [IsDomain K] {q : Kˣ} [AddCommMonoid M] [Module K M]
+    {a : OrientedTorus o h q →ₐ[K] Module.End K M}
+    [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
+    {W : Type*} [AddCommMonoid W] [Module K[T;T⁻¹] W]
+    {L : Type*} [CommSemiring L] [Algebra K[T;T⁻¹] L]
+    [Module L W] [IsScalarTower K[T;T⁻¹] L W]
+    {σ : L →+* L} {G : W →ₛₗ[σ] W}
+
+/-- A semilinear extension of any character to the rational fibre is
+automatically bijective. On a nonzero fibre the scalar map must also
+be surjective, even when compatibility with rescaling is not assumed. -/
+theorem bijective_and_surjective_of_nontrivial_of_semiconj_character
+    (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
+    (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
+    [IsLocalization K[T;T⁻¹]⁰ L]
+    (he : Function.Semiconj f (a (of (ofAdd m))) G) :
+    Function.Bijective G ∧ (Nontrivial W → Function.Surjective σ) := by
+  rcases subsingleton_or_nontrivial W with hW | hW
+  · exact ⟨Function.bijective_of_subsingleton G,
+      fun h ↦ (not_nontrivial_iff_subsingleton.mpr hW h).elim⟩
+  let : CommRing L := (algebraMap K[T;T⁻¹] L).commSemiringToCommRing
+  let : Field L := IsFractionRing.toField K[T;T⁻¹]
+  let : AddCommGroup W := Module.addCommMonoidToAddCommGroup L
+  let p := characterOperators a x m
+  have hx' : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = p.X.val := by
+    rw [show p.X.val = _ from characterOperators_X a x m, hx]
+  let e := rescaleEquiv (q ^ dualSkew o h m x)
+  have hm := MulEquivClass.map_nonZeroDivisors e
+  obtain ⟨hG, hσ⟩ := IsLocalizedModule.bijective_and_surjective_of_surjective_of_semiconj L L f f
+    (σ := e.toRingEquiv.toRingHom)
+    (Submonoid.map_le_iff_le_comap.mp hm.le) (fun t ht ↦ by
+      obtain ⟨r, hr, rfl⟩ := hm.ge ht
+      exact ⟨r, hr, dvd_refl _⟩)
+    (p.laurentShift_bijective hx') (G := G) (fun y ↦ by
+      rw [Operators.laurentShift_apply, show p.F.val = _ from characterOperators_F a x m]
+      exact he y)
+  exact ⟨hG, fun _ ↦ hσ e.surjective⟩
+
+/-- On a Noetherian rational fibre, forward invariance under a character
+is equivalent to equality with the preimage. -/
+theorem mapsTo_iff_comap_eq_self_of_semiconj_character
+    (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
+    (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
+    [IsLocalization K[T;T⁻¹]⁰ L]
+    (he : Function.Semiconj f (a (of (ofAdd m))) G) [IsNoetherian L W]
+    (V : Submodule L W) : Set.MapsTo G V V ↔ V.comap G = V :=
+  ⟨comap_eq_self_of_mapsTo
+      (bijective_and_surjective_of_nontrivial_of_semiconj_character hx f he).1.2,
+    fun h ↦ show V ≤ V.comap G from h.ge⟩
+
+end
 
 end QPainleve.IntegralTorus

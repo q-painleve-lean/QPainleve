@@ -6,10 +6,12 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.One
-public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero
-public import Mathlib.Algebra.Module.LinearMap.Index
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Zero.Basic
+import QPainleve.Algebra.Module.LinearMap.Index
+import QPainleve.LinearAlgebra.Quotient.Prod.Index
+import QPainleve.LinearAlgebra.Quotient.Prod.Partition
 
-/-! # Index of the two principal parts maps -/
+/-! # The correction for failure of approximation within each open -/
 
 public section
 
@@ -19,12 +21,14 @@ open TauCeti.AlgebraicGeometry.Scheme.Modules
 
 namespace TauCeti.AlgebraicGeometry
 
-universe u
+universe u v w
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.sectionsBaseModule
 
+section
+
 variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
-    {M : X.Modules} {U V : X.Opens} {W P Q : Type*}
+    {M : X.Modules} {U V : X.Opens} {W : Type*} {P : Type v} {Q : Type w}
     [AddCommGroup W] [Module R W] [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
 
 variable (hUV : U ⊔ V = ⊤) (e : W ≃ₗ[R] Γ(M, U ⊓ V))
@@ -35,10 +39,10 @@ variable (hUV : U ⊔ V = ⊤) (e : W ≃ₗ[R] Γ(M, U ⊓ V))
       (sectionsRestrictionLinear M (homOfLE (inf_le_right : U ⊓ V ≤ V))))
 
 variable (hi : Function.Injective (M.presheaf.map (U ⊓ V).leTop.op))
-    (hU : Subsingleton (cohomologyOn M 1 U)) (hV : Subsingleton (cohomologyOn M 1 V))
+    (hδ : Surjective (mayerVietorisBoundaryLinear M U V hUV))
     (sf : Surjective f) (sg : Surjective g)
 
-include hUV hf hg hi hU hV sf sg in
+include hUV hf hg hi hδ sf sg in
 /-- The diagonal index is the alternating rank of cohomology in degrees
 zero and one. Overlap cohomology in positive degrees is unrestricted. -/
 theorem finite_iff_and_index_prod_eq_finrank_cohomology_sub :
@@ -47,8 +51,85 @@ theorem finite_iff_and_index_prod_eq_finrank_cohomology_sub :
     (f.prod g).index =
       (Module.finrank R (Cohomology M 0) : ℤ) - Module.finrank R (Cohomology M 1) := by
   refine ⟨and_congr (Module.Finite.equiv_iff (cohomologyZeroEquivKerProd hUV e hf hg hi)).symm
-    (Module.Finite.equiv_iff (cokernelProdEquivCohomologyOne hUV e hf hg hU hV sf sg)), ?_⟩
+    (Module.Finite.equiv_iff (cokernelProdEquivCohomologyOne hUV e hf hg hδ sf sg)), ?_⟩
   rw [index_eq_finrank_sub, ← (cohomologyZeroEquivKerProd hUV e hf hg hi).finrank_eq,
-    (cokernelProdEquivCohomologyOne hUV e hf hg hU hV sf sg).finrank_eq]
+    (cokernelProdEquivCohomologyOne hUV e hf hg hδ sf sg).finrank_eq]
+
+include hUV hf hg hδ in
+/-- If first cohomology is finite, the simultaneous cokernel is finite
+exactly when the two individual cokernels are. -/
+theorem finite_cokernel_prod_iff_of_finite_cohomologyOne
+    [Module.Finite R (Cohomology M 1)] :
+    Module.Finite R ((P × Q) ⧸ range (f.prod g)) ↔
+      Module.Finite R (P ⧸ range f) ∧
+        Module.Finite R (Q ⧸ range g) := by
+  have := Module.Finite.equiv (quotientSupKerEquivCohomologyOne hUV e hf hg hδ).symm
+  exact finite_quotient_range_prod_iff_of_finite_quotient_sup_ker f g
+
+include hUV hf hg hi hδ in
+/-- Each failure of approximation contributes its own negative term to
+the index. No freeness of the obstruction modules is needed. -/
+theorem index_prod_eq_finrank_cohomology_sub_of_cokernels
+    [HasRankNullity.{max v w, u} R]
+    [Module.Finite R ((P × Q) ⧸ range (f.prod g))] :
+    (f.prod g).index =
+      (Module.finrank R (Cohomology M 0) : ℤ) - Module.finrank R (Cohomology M 1) -
+      Module.finrank R (P ⧸ range f) -
+      Module.finrank R (Q ⧸ range g) := by
+  rw [index_eq_finrank_sub, ← (cohomologyZeroEquivKerProd hUV e hf hg hi).finrank_eq,
+    finrank_quotient_range_prod_eq_add_cokernels,
+    (quotientSupKerEquivCohomologyOne hUV e hf hg hδ).finrank_eq]
+  omega
+
+end
+
+variable {R : Type u} [CommRing R] {X : Scheme.{u}} [X.Over (Spec (.of R))]
+    {M : X.Modules} {U V : X.Opens} {ι : Type v} {W : Type*} [AddCommGroup W] [Module R W]
+    {P : ι → Type w} [∀ i, AddCommGroup (P i)] [∀ i, Module R (P i)]
+    (hUV : U ⊔ V = ⊤) (e : W ≃ₗ[R] Γ(M, U ⊓ V)) (a : ∀ i, W →ₗ[R] P i) (p : ι → Prop)
+    (hu : ∀ w, (∀ i, p i → a i w = 0) ↔ e w ∈ range
+      (sectionsRestrictionLinear M (homOfLE (inf_le_left : U ⊓ V ≤ U))))
+    (hv : ∀ w, (∀ i, ¬p i → a i w = 0) ↔ e w ∈ range
+      (sectionsRestrictionLinear M (homOfLE (inf_le_right : U ⊓ V ≤ V))))
+
+local notation "D" => LinearMap.pi a
+local notation "F" => LinearMap.pi fun i : Subtype p ↦ a (Subtype.val i)
+local notation "G" => LinearMap.pi fun i : {i // ¬p i} ↦ a (Subtype.val i)
+
+variable (hi : Injective (M.presheaf.map (U ⊓ V).leTop.op))
+    (hδ : Surjective (mayerVietorisBoundaryLinear M U V hUV))
+
+include hUV hu hv hδ in
+/-- If first cohomology is finite, the simultaneous cokernel is finite
+exactly when the two individual cokernels are. -/
+theorem finite_cokernel_pi_iff_of_finite_cohomologyOne
+    [Module.Finite R (Cohomology M 1)] :
+    Module.Finite R ((∀ i, P i) ⧸ range D) ↔
+      Module.Finite R ((∀ i : Subtype p, P i.val) ⧸ range F) ∧
+        Module.Finite R ((∀ i : {i // ¬p i}, P i.val) ⧸ range G) := by
+  rw [Module.Finite.equiv_iff (quotientRangePiEquivSubtypeProd a p)]
+  exact finite_cokernel_prod_iff_of_finite_cohomologyOne (f := F) (g := G) hUV e
+    (fun w ↦ by rw [← hu]; simp [funext_iff]) (fun w ↦ by rw [← hv]; simp [funext_iff]) hδ
+
+include hUV hu hv hi hδ in
+/-- Each failure of approximation contributes its own negative term to
+the index. No freeness of the obstruction modules is needed. -/
+theorem index_pi_eq_finrank_cohomology_sub_of_partition
+    [HasRankNullity.{max v w, u} R]
+    [Module.Finite R ((∀ i, P i) ⧸ range D)] :
+    (D).index =
+      (Module.finrank R (Cohomology M 0) : ℤ) - Module.finrank R (Cohomology M 1) -
+      Module.finrank R ((∀ i : Subtype p, P i.val) ⧸ range F) -
+      Module.finrank R ((∀ i : {i // ¬p i}, P i.val) ⧸ range G) := by
+  let E := quotientRangePiEquivSubtypeProd a p
+  have := (Module.Finite.equiv_iff E).mp inferInstance
+  have hf : ∀ w, (F) w = 0 ↔ e w ∈ range
+      (sectionsRestrictionLinear M (homOfLE (inf_le_left : U ⊓ V ≤ U))) :=
+    fun w ↦ by rw [← hu]; simp [funext_iff]
+  have hg : ∀ w, (G) w = 0 ↔ e w ∈ range
+      (sectionsRestrictionLinear M (homOfLE (inf_le_right : U ⊓ V ≤ V))) :=
+    fun w ↦ by rw [← hv]; simp [funext_iff]
+  rw [(LinearMap.finite_iff_and_index_pi_of_partition p a).2]
+  exact index_prod_eq_finrank_cohomology_sub_of_cokernels hUV e hf hg hi hδ
 
 end TauCeti.AlgebraicGeometry
