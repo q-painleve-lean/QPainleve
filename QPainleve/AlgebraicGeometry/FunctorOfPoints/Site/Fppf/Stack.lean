@@ -13,6 +13,9 @@ import QPainleve.Algebra.Category.CommAlgCat.FiniteProducts
 import QPainleve.CategoryTheory.Sites.Descent.Empty
 import QPainleve.CategoryTheory.Sites.Descent.Moduli.Disjoint
 import QPainleve.CategoryTheory.Bicategory.Functor.ModuliFunctor.Precomposition
+import TauCeti.Algebra.Category.CommAlgCat.Limits
+import TauCeti.CategoryTheory.Limits.Types.Products
+import TauCeti.CategoryTheory.Sites.Descent.Discrete.Moduli
 import TauCeti.CategoryTheory.Sites.Descent.Precomposition
 import TauCeti.CategoryTheory.Comma.Over.Post
 
@@ -50,6 +53,31 @@ theorem preservesFiniteProducts_moduliFunctor
   apply (F.isStackFor (J := fppfTopologyAlgebraic R) _ ?_).isPrestackFor
   rw [Sieve.generate_bot, fppfTopologyAlgebraic_eq_fppfTopology]
   exact bot_mem_fppfTopology Y.unop
+
+variable {F : (CommAlgCat.{u} R)ᵒᵖᵒᵖ ⥤ Type v}
+
+/-- Every fppf sheaf on algebras preserves finite products. -/
+theorem preservesFiniteProducts_of_isSheaf_fppfTopologyAlgebraic
+    (hF : Presieve.IsSheaf (fppfTopologyAlgebraic R) F) : PreservesFiniteProducts F := by
+  have : (Pseudofunctor.ofPresheaf.{0} F).IsStack (fppfTopologyAlgebraic R) :=
+    (Pseudofunctor.isStack_ofPresheaf_iff _ _).mpr hF
+  have := preservesFiniteProducts_moduliFunctor (Pseudofunctor.ofPresheaf.{0} F)
+  have : PreservesFiniteProducts (F ⋙ uliftFunctor.{0}) :=
+    ⟨fun _ ↦ preservesLimitsOfShape_of_natIso (Pseudofunctor.ofPresheaf.moduliFunctorIso F)⟩
+  exact ⟨fun _ ↦ preservesLimitsOfShape_of_reflects_of_preserves F uliftFunctor.{0}⟩
+
+variable {ι : Type*} [_root_.Finite ι] {B : ι → CommAlgCat.{u} R} {C : CommAlgCat.{u} R}
+    (π : ∀ i, C ⟶ B i) (hπ : Function.Bijective (RingHom.pi fun i ↦ (π i).hom.toRingHom))
+
+include hπ in
+/-- Sections of an fppf sheaf on a finite product are independent tuples
+of sections on its factors. -/
+theorem bijective_pi_map_of_isSheaf_fppfTopologyAlgebraic
+    (hF : Presieve.IsSheaf (fppfTopologyAlgebraic R) F) :
+    Function.Bijective fun (x : F.obj (op (op C))) i ↦ F.map (π i).op.op x := by
+  have := preservesFiniteProducts_of_isSheaf_fppfTopologyAlgebraic hF
+  exact (opOp _ ⋙ F).bijective_pi_map_of_bijective
+    (F := forget (CommAlgCat.{u} R)) (f := π) hπ
 
 /-- Isomorphism classes of a stack on schemes send finite disjoint
 unions of affine schemes to products. -/

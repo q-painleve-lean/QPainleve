@@ -89,7 +89,7 @@ theorem equalizerSieve_mem_fppfTopologyAlgebraic_iff (hF : InjectivePiMap F)
   refine mem_fppfTopologyAlgebraic_iff_exists_of_pi (S :=
     Presheaf.equalizerSieve (F := F) (X := op (op A)) x y) ?_
   intro n B C g π hπ he
-  apply hF π hπ
+  apply injectivePiMap_iff.mp hF π hπ
   funext i
   exact ((opOp _ ⋙ F).map_comp_apply g (π i) x).symm.trans
     ((he i).trans ((opOp _ ⋙ F).map_comp_apply g (π i) y))
@@ -103,7 +103,7 @@ private theorem imageSieve_of_pi (y : G.obj (op (op A)))
     (g : A ⟶ C) (π : ∀ i, C ⟶ B i) (hπ : Function.Bijective (fun (x : C) i ↦ (π i).hom x))
     (h : ∀ i, Presheaf.imageSieve p y (g ≫ π i).op) : Presheaf.imageSieve p y g.op :=
   Presheaf.imageSieve_of_comp p y g.op (fun i ↦ (π i).op)
-    (hF π hπ) (hG π hπ) h
+    (surjectivePiMap_iff.mp hF π hπ) (injectivePiMap_iff.mp hG π hπ) h
 
 /-- A section lifts fppf locally precisely when it lifts over one faithfully
 flat algebra of finite presentation. -/
