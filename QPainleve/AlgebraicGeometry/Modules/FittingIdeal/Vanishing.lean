@@ -121,14 +121,4 @@ theorem Hom.epi_of_forall_epi_pullback_of_specializes
   obtain ⟨i, z, hz⟩ := hp y
   exact hz.mem_open φ.epiLocus.isOpen ((epi_pullback_iff φ (p i)).mp (h i) ⟨z, rfl⟩)
 
-/-- A jointly surjective family detects epimorphy when the cokernel
-is quasicoherent of finite type. The testing maps need not be flat. -/
-theorem Hom.epi_of_forall_epi_pullback_of_jointlySurjective
-    {ι : Type*} {Z : ι → Scheme.{u}} (p : ∀ i, Z i ⟶ Y)
-    (hp : ∀ y : Y, ∃ i, ∃ z : Z i, p i z = y)
-    (h : ∀ i, Epi ((pullback (p i)).map φ)) : Epi φ := by
-  refine epi_of_forall_epi_pullback_of_specializes φ p (fun y ↦ ?_) h
-  obtain ⟨i, z, rfl⟩ := hp y
-  exact ⟨i, z, specializes_refl _⟩
-
 end AlgebraicGeometry.Scheme.Modules
