@@ -45,6 +45,15 @@ def HasNonpositiveInvariantDegrees (E : RationalDifferenceConnection σ) : Prop 
     Set.MapsTo E.toFrobeniusModule.obj.frobenius W W → W ≠ ⊥ → W ≠ ⊤ →
       degree k (E.bundle.saturatedSubbundle W hX) ≤ 0
 
+omit [IsProper (X ↘ Spec (.of k))] in
+/-- Test the degree bound on each nonzero proper Frobenius-invariant subspace. -/
+theorem hasNonpositiveInvariantDegrees_iff (E : RationalDifferenceConnection σ) :
+    E.HasNonpositiveInvariantDegrees k hX ↔
+      ∀ W : Submodule X.functionField ((genericFiber X).obj E.bundle).obj,
+        Set.MapsTo E.toFrobeniusModule.obj.frobenius W W → W ≠ ⊥ → W ≠ ⊤ →
+          degree k (E.bundle.saturatedSubbundle W hX) ≤ 0 := by
+  rfl
+
 /-- If the source has positive degree, the target has no larger degree,
 and both satisfy the invariant-subspace test, then any nonzero regular
 horizontal map along which the rank does not decrease is an isomorphism. -/

@@ -53,6 +53,12 @@ def quotientSaturatedSubbundleDesc : E.quotientSaturatedSubbundle W hX ⟶ F :=
   ObjectProperty.homMk (cokernel.desc (E.saturatedSubbundleι W hX).hom f.hom
     (congrArg (·.hom) ((saturatedSubbundleι_comp_eq_zero_iff hX f).mpr hw)))
 
+/-- The underlying sheaf map of the descent is the canonical cokernel descent. -/
+@[simp] theorem quotientSaturatedSubbundleDesc_hom :
+    (quotientSaturatedSubbundleDesc hX f hw).hom =
+      cokernel.desc (E.saturatedSubbundleι W hX).hom f.hom
+        (congrArg (·.hom) ((saturatedSubbundleι_comp_eq_zero_iff hX f).mpr hw)) := (rfl)
+
 @[reassoc (attr := simp)]
 theorem quotientSaturatedSubbundleπ_desc :
     E.quotientSaturatedSubbundleπ W hX ≫ quotientSaturatedSubbundleDesc hX f hw = f := by
@@ -81,9 +87,9 @@ private theorem genericFiber_map_desc_comp :
 @[simp↓] theorem range_genericFiber_map_quotientSaturatedSubbundleDesc :
     LinearMap.range ((genericFiber X).map (quotientSaturatedSubbundleDesc hX f hw)).hom.hom =
       LinearMap.range ((genericFiber X).map f).hom.hom := by
-  rw [← genericFiber_map_desc_comp hX f hw, LinearMap.range_comp,
-    LinearMap.range_eq_top.mpr
-    (genericFiber_map_surjective (E.quotientSaturatedSubbundleπ W hX)), Submodule.map_top]
+  rw [← genericFiber_map_desc_comp hX f hw]
+  exact (LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr
+    (genericFiber_map_surjective (E.quotientSaturatedSubbundleπ W hX)))).symm
 
 /-- The descended map is a monomorphism of sheaves precisely for the
 full generic kernel. -/

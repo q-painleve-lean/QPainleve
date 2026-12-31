@@ -72,7 +72,7 @@ theorem rank_le_one_of_horizontal
     (S : Submodule k (E.bundle.obj ⟶ F.bundle.obj))
     (hs : ∀ f ∈ S, ∃ g : E ⟶ F, g.hom.hom.hom = f) : Module.rank k S ≤ 1 := by
   have := Scheme.Modules.moduleFinite_hom_of_isProper k E.bundle.obj E.bundle.obj
-  apply Linear.rank_le_one_of_isIso_of_ne_zero
+  apply S.rank_le_one_of_isIso_of_ne_zero
   intro f hmem hf
   obtain ⟨g, rfl⟩ := hs f hmem
   exact isIso_map_of_ne_zero k hX hE hF hr hd hle g hf

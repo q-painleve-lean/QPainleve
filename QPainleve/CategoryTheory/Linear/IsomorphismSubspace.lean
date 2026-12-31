@@ -44,7 +44,7 @@ theorem existsUnique_smul_eq_of_isIso_sub {f : X ⟶ Y} [IsIso f] (hf : f ≠ 0)
 /-- A linear subspace consisting of zero and isomorphisms has rank at
 most one over an algebraically closed field, assuming only finiteness of
 the endomorphism space of the source. -/
-theorem rank_le_one_of_isIso_of_ne_zero (S : Submodule k (X ⟶ Y))
+theorem _root_.Submodule.rank_le_one_of_isIso_of_ne_zero (S : Submodule k (X ⟶ Y))
     (h : ∀ f ∈ S, f ≠ 0 → IsIso f) : Module.rank k S ≤ 1 := by
   rcases subsingleton_or_nontrivial S with hs | hn
   · simp
