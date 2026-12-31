@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Centres.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Birational
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Birational
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.SectionContraction
 
 import QPainleve.AlgebraicGeometry.Blowup.Projective.Global

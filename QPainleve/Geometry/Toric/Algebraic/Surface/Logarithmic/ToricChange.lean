@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Birational
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Birational
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Morphism
 public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 

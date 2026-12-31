@@ -10,7 +10,7 @@ public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Subdivision
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.FunctionField
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
 public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 

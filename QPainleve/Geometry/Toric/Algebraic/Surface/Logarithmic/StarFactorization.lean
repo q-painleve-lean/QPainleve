@@ -8,7 +8,7 @@ module
 public import Mathlib.Combinatorics.Quiver.Path
 public import Mathlib.Combinatorics.Quiver.Symmetric
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.PoleIdeal
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Birational
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Birational
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
 public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Factorization
 

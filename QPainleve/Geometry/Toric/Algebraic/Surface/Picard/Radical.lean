@@ -13,7 +13,7 @@ import QPainleve.LinearAlgebra.BilinearForm.Prod
 import QPainleve.LinearAlgebra.BilinearForm.Orthogonal
 import QPainleve.LinearAlgebra.PerfectPairing.Neg
 import TauCeti.LinearAlgebra.Matrix.Dual.Basic
-import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 import TauCeti.Data.ZMod.Induction
 
 /-!

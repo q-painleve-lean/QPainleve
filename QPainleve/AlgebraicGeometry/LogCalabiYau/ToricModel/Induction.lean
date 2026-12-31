@@ -13,7 +13,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.ToricModel.Basic
 
-import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Boundary.Numbering
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Minimal.Model

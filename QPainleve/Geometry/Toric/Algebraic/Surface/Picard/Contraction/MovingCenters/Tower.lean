@@ -33,7 +33,7 @@ import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Contraction.Boundary
-import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 import TauCeti.AlgebraicGeometry.IdealSheaf.Reduced

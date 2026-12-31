@@ -16,7 +16,7 @@ import TauCeti.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.FunctionField
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import TauCeti.AlgebraicGeometry.Noetherian

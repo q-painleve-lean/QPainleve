@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.RationalMap.PartialIso.DenseOpen
-public import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.FunctionField
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
 
 import QPainleve.AlgebraicGeometry.RationalMap.Composition.Basic
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan

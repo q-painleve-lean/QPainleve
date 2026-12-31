@@ -13,7 +13,7 @@ import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
-import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 
 /-!
 # Ordered contractions from numbered toric intersection data

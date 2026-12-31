@@ -9,7 +9,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Boundary.Pullbac
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Exceptional.Difference
 import QPainleve.AlgebraicGeometry.Chow.RationalSurface.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Surface
-import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 /-!

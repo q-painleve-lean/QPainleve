@@ -13,7 +13,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.StrictTransform
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.Octagon
 public import QPainleve.SignedClusterModularGroup.Examples.FourVertex.Words
 
-import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 import QPainleve.Algebra.Cluster.ChargeKernel.Index
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Intersection
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification

@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Morphism
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.BaseChange
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.DualGraph
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.FunctionField
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
 
 /-!
 # Oriented boundaries of logarithmic factorizations

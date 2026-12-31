@@ -17,7 +17,7 @@ import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Charge
 import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Evaluation.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.RayInsertion
-import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.FunctionField
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
 
 /-!
 # Boundary orders along toric mutation words
