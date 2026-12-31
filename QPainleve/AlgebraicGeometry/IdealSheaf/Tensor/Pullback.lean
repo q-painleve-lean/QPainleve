@@ -43,4 +43,14 @@ theorem isIso_pullback_map_tensorSheafι_of_comap_eq_top (I : X.IdealSheafData)
   rw [← h]
   exact (I.hasZeroIdeal_tensorSheafι M).pullback_map p
 
+/-- If the ideal becomes the unit ideal along one side of a square, the
+twist inclusion is invertible along the other path as well. -/
+theorem isIso_pullback_map_pullback_map_tensorSheafι_of_comap_eq_top
+    (I : X.IdealSheafData) {U V : Scheme.{u}} {j : U ⟶ X} {k : V ⟶ Y} {t : V ⟶ U}
+    (sq : CommSq t k j p) [IsIso (I.pullbackSheafHom j)] (h : I.comap j = ⊤) (M : X.Modules) :
+    IsIso ((pullback k).map ((pullback p).map (I.tensorSheafι M))) := by
+  have := I.isIso_pullback_map_tensorSheafι_of_comap_eq_top h M
+  exact (NatIso.isIso_map_iff (pullbackCompIsoOfCommSq sq)
+    (I.tensorSheafι M)).mp (by dsimp only [Functor.comp_map]; infer_instance)
+
 end AlgebraicGeometry.Scheme.IdealSheafData

@@ -17,6 +17,20 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 universe u
 
+/-- A factorization after pullback transports along a commutative square. -/
+theorem pullback_map_of_comp_eq {X Y U V : Scheme.{u}} {p : Y ⟶ X} {j : U ⟶ X}
+    {k : V ⟶ Y} {t : V ⟶ U} {D M N : X.Modules} (sq : CommSq t k j p)
+    (w : D ⟶ M) (a : D ⟶ N) (φ : (pullback j).obj M ⟶ (pullback j).obj N)
+    (h : (pullback j).map a = (pullback j).map w ≫ φ) :
+    (pullback k).map ((pullback p).map a) = (pullback k).map ((pullback p).map w) ≫
+      (pullbackCompIsoOfCommSq sq).inv.app M ≫
+      (pullback t).map φ ≫ (pullbackCompIsoOfCommSq sq).hom.app N := by
+  let c := pullbackCompIsoOfCommSq sq
+  have he := NatIso.naturality_1 c a
+  have hw := c.inv.naturality w
+  dsimp only [Functor.comp_map] at he hw
+  rw [← he, h, Functor.map_comp, Category.assoc, ← reassoc_of% hw]
+
 /-- Naturality of the canonical comparison along an arrow into an overlap. -/
 @[reassoc] theorem pullbackCompIsoOfCommSq_pullback {Y R X Z : Scheme.{u}}
     {p : R ⟶ X} {q : R ⟶ Z} {g : X ⟶ Y} {h : Z ⟶ Y} (s : CommSq p q g h)

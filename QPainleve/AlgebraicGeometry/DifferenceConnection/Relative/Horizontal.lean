@@ -32,7 +32,6 @@ namespace TauCeti.AlgebraicGeometry.RelativeDifferenceConnection
 variable {X Y : Scheme.{u}} {σ : X ⟶ X} {τ : Y ⟶ Y} {I : X.IdealSheafData}
     (p : Y ⟶ X) (e : p ≫ σ = τ ≫ p) (E : RelativeDifferenceConnection σ I)
 
-local notation "B" => FiniteLocallyFreeSheaf.pullback
 open TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf (toModuleHom pullback_obj_obj)
 
 open Functor.OplaxMonoidal Functor.LaxMonoidal
@@ -43,18 +42,33 @@ variable {D : X.IdealSheafData} (F : RelativeDifferenceConnection σ I)
     (b : F.sheaf.obj ⊗ D.sheaf ⟶ (Scheme.Modules.pullback σ).obj F.sheaf.obj)
 
 /-- The equation on the full scheme for a map of pulled-back modules. -/
-@[expose] def IsClearedHorizontal
+def IsClearedHorizontal
     (g : (Scheme.Modules.pullback p).obj E.sheaf.obj ⟶
       (Scheme.Modules.pullback p).obj F.sheaf.obj) : Prop :=
   let P := Scheme.Modules.pullback p
   P.map a ≫ pullHomMapObj (F := modulesPseudofunctor) σ g τ p p e.symm e.symm =
     (δ P E.sheaf.obj D.sheaf ≫ (g ▷ P.obj D.sheaf) ≫ μ P F.sheaf.obj D.sheaf) ≫ P.map b
 
+/-- The cleared horizontal square compares the two composites on the test scheme. -/
+theorem isClearedHorizontal_iff
+    (g : (Scheme.Modules.pullback p).obj E.sheaf.obj ⟶
+      (Scheme.Modules.pullback p).obj F.sheaf.obj) :
+    IsClearedHorizontal p e E F (D := D) a b g ↔
+      let P := Scheme.Modules.pullback p
+      P.map a ≫ pullHomMapObj (F := modulesPseudofunctor) σ g τ p p e.symm e.symm =
+        (δ P E.sheaf.obj D.sheaf ≫ (g ▷ P.obj D.sheaf) ≫ μ P F.sheaf.obj D.sheaf) ≫ P.map b :=
+  Iff.rfl
+
 /-- The underlying map of pulled-back modules, including for a horizontal
 map which exists only after the change of base. -/
-@[expose] def underlyingMap
+def underlyingMap
     (h : (pullback p e I).obj E ⟶ (pullback p e I).obj F) :=
   toModuleHom (j := p) (E := E.sheaf) (F := F.sheaf) h.hom.hom
+
+/-- Compute the module map by forgetting the connection and the bundle structure. -/
+theorem underlyingMap_def (h : (pullback p e I).obj E ⟶ (pullback p e I).obj F) :
+    underlyingMap p e E F h =
+      toModuleHom (j := p) (E := E.sheaf) (F := F.sheaf) h.hom.hom := (rfl)
 
 /-- The underlying module map determines a morphism of connections. -/
 theorem underlyingMap_injective : Function.Injective (underlyingMap p e E F) :=
@@ -65,12 +79,13 @@ theorem underlyingMap_injective : Function.Injective (underlyingMap p e E F) :=
 @[simp] theorem isIso_underlyingMap_iff
     (h : (pullback p e I).obj E ⟶ (pullback p e I).obj F) :
     IsIso (underlyingMap p e E F h) ↔ IsIso h := by
-  dsimp only [underlyingMap]
+  rw [underlyingMap_def]
   erw [FiniteLocallyFreeSheaf.toModuleHom_def, isIso_comp_left_iff, isIso_comp_right_iff]
   exact isIso_iff_of_reflects_iso h
     (forget τ (I.comap p) ⋙ (Scheme.Modules.isFiniteLocallyFree Y).ι)
 
-variable (hD : D.comap (Scheme.Opens.ι I.support.compl) = ⊤)
+variable (hD : Epi ((Scheme.Modules.pullback (Scheme.Opens.ι (I.comap p).support.compl)).map
+      ((Scheme.Modules.pullback p).map (D.tensorSheafι E.sheaf.obj))))
     (ha : E.ClearsPoles (D := D) a) (hb : F.ClearsPoles (D := D) b)
 
 include ha hb
@@ -87,18 +102,14 @@ theorem existsUnique_of_isClearedHorizontal
     (j := p) (E := E.sheaf) (F := F.sheaf) g
   let sq := (⟨Scheme.Hom.resLE_comp_ι p (I.compl_support_comap p).le⟩ :
     CommSq (p.resLE _ _ (I.compl_support_comap p).le) _ _ p)
-  have := D.isIso_pullback_map_tensorSheafι_of_comap_eq_top hD E.sheaf.obj
-  have : IsIso ((Scheme.Modules.pullback (Scheme.Opens.ι (I.comap p).support.compl)).map
-      ((Scheme.Modules.pullback p).map (D.tensorSheafι E.sheaf.obj))) :=
-    (NatIso.isIso_map_iff (Scheme.Modules.pullbackCompIsoOfCommSq sq)
-      (D.tensorSheafι E.sheaf.obj)).mp (by dsimp only [Functor.comp_map]; infer_instance)
   refine ⟨homMk (E := (pullback p e I).obj E) (F := (pullback p e I).obj F) f ?_,
     rfl, fun _ hh ↦ underlyingMap_injective p e E F hh⟩
   simp only [pullback_obj_iso]
   apply (pullbackIso_comm_iff p e E F f).mpr
-  dsimp only [IsClearedHorizontal] at hg
+  rw [isClearedHorizontal_iff] at hg
   rw [pullHomMapObj_eq_pullbackCompIsoOfCommSq (⟨e.symm⟩ : CommSq τ p p σ)] at hg
-  exact pullback_comm_of_cleared_eq sq D a b E.openMap F.openMap ha hb _ _ hg
+  exact pullback_comm_of_cleared_eq sq D a b E.openMap F.openMap
+    ((clearsPoles_iff ..).mp ha) ((clearsPoles_iff ..).mp hb) _ _ hg
 
 variable [QuasiCompact (Scheme.Opens.ι (I.comap p).support.compl)]
     [IsSchemeTheoreticallyDominant (Scheme.Opens.ι (I.comap p).support.compl)]
@@ -110,13 +121,14 @@ theorem isClearedHorizontal_underlyingMap
     IsClearedHorizontal p e E F (D := D) a b (underlyingMap p e E F h) := by
   have hh := comm h
   simp only [pullback_obj_iso] at hh
-  dsimp only [IsClearedHorizontal, underlyingMap]
+  rw [isClearedHorizontal_iff, underlyingMap_def]
   rw [pullHomMapObj_eq_pullbackCompIsoOfCommSq (⟨e.symm⟩ : CommSq τ p p σ)]
   apply hom_ext_of_pullback_map_eq (Scheme.Opens.ι (I.comap p).support.compl)
     (isFiniteLocallyFree_pullback p (isFiniteLocallyFree_pullback σ F.sheaf.property))
   exact pullback_map_cleared_eq_of_comm
     ⟨Scheme.Hom.resLE_comp_ι p (I.compl_support_comap p).le⟩
-    D a b E.openMap F.openMap ha hb _ _
+    D a b E.openMap F.openMap
+    ((clearsPoles_iff ..).mp ha) ((clearsPoles_iff ..).mp hb) _ _
     ((pullbackIso_comm_iff p e E F h.hom.hom).mp hh)
 
 include hD

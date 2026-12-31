@@ -37,17 +37,27 @@ local notation "J" => Scheme.Modules.pullback (Scheme.Opens.ι I.support.compl)
 local notation "S" => Scheme.Modules.pullback σ
 
 /-- The connection on the pole complement as a map of pulled-back modules. -/
-@[expose] def openMap : (J).obj E.sheaf.obj ⟶ (J).obj ((S).obj E.sheaf.obj) :=
+def openMap : (J).obj E.sheaf.obj ⟶ (J).obj ((S).obj E.sheaf.obj) :=
   FiniteLocallyFreeSheaf.toModuleHom E.iso.hom ≫
     (J).map (eqToHom (FiniteLocallyFreeSheaf.pullback_obj_obj σ E.sheaf))
+
+/-- Express the open connection map using the bundle isomorphism. -/
+theorem openMap_def :
+    E.openMap = FiniteLocallyFreeSheaf.toModuleHom E.iso.hom ≫
+      (J).map (eqToHom (FiniteLocallyFreeSheaf.pullback_obj_obj σ E.sheaf)) := (rfl)
 
 variable {D : X.IdealSheafData}
 
 /-- The global map restricts to the connection composed with the inclusion
 of the source twist. -/
-@[expose] def ClearsPoles
+def ClearsPoles
     (a : E.sheaf.obj ⊗ D.sheaf ⟶ (S).obj E.sheaf.obj) : Prop :=
   (J).map a = (J).map (D.tensorSheafι E.sheaf.obj) ≫ E.openMap
+
+/-- Clearing poles amounts to a factorization on the pole complement. -/
+theorem clearsPoles_iff (a : E.sheaf.obj ⊗ D.sheaf ⟶ (S).obj E.sheaf.obj) :
+    E.ClearsPoles (D := D) a ↔
+      (J).map a = (J).map (D.tensorSheafι E.sheaf.obj) ≫ E.openMap := Iff.rfl
 
 variable [QuasiCompact (Scheme.Opens.ι I.support.compl)]
     [IsSchemeTheoreticallyDominant (Scheme.Opens.ι I.support.compl)]

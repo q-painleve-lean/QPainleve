@@ -52,7 +52,7 @@ theorem toModuleHom_pullbackIso_hom :
   simp only [Functor.comp_map, eqToHom_map] at hn
   simp only [pullbackIso_hom_eq_pullbackOpenHom, FiniteLocallyFreeSheaf.toModuleHom_comp,
     Scheme.Hom.toModuleHom_pullbackOpenHom, FiniteLocallyFreeSheaf.toModuleHom_map,
-    FiniteLocallyFreeSheaf.pullbackCompIsoOfCommSq_inv_app_hom, openMap, Functor.map_comp,
+    FiniteLocallyFreeSheaf.pullbackCompIsoOfCommSq_inv_app_hom, openMap_def, Functor.map_comp,
     Category.assoc, eqToHom_map, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
     Category.id_comp, Category.comp_id]
   rw [reassoc_of% hn]

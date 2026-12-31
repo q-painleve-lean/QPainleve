@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Descent.PullHom
 public import TauCeti.AlgebraicGeometry.Modules.Linear
+import QPainleve.AlgebraicGeometry.Modules.Pullback.Scalar
 import TauCeti.AlgebraicGeometry.Modules.Tensor.GlobalSections
 
 /-!
@@ -48,8 +49,9 @@ def horizontalOperator :
     abel
   map_smul' r g := by
     have hτ : (pullback τ).map (r • g) = r • (pullback τ).map g := by
-      rw [smul_eq_comp_globalSectionsSmul, Functor.map_comp, pullback_map_globalSectionsSmul,
-        τ.appTop_baseRingToGlobalSections, smul_eq_comp_globalSectionsSmul]
+      simpa only [RingHom.id_apply] using pullback_map_smul_of_comp_eq
+        (g := τ) (φ := RingHom.id R)
+        (by rw [CommRingCat.ofHom_id, Spec.map_id, Category.comp_id, HomIsOver.comp_over]) r g
     have hL : (r • g) ▷ (P).obj L = r • (g ▷ (P).obj L) := by
       rw [smul_eq_comp_globalSectionsSmul, comp_whiskerRight,
         globalSectionsSmul_whiskerRight, smul_eq_comp_globalSectionsSmul]

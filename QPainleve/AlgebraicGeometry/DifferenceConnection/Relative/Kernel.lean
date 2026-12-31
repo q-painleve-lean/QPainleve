@@ -36,7 +36,8 @@ variable {D : X.IdealSheafData} (F : RelativeDifferenceConnection σ I)
 variable (R : Type u) [CommRing R] [Y.Over (Spec (.of R))] [τ.IsOver (Spec (.of R))]
     [QuasiCompact (Scheme.Opens.ι (I.comap p).support.compl)]
     [IsSchemeTheoreticallyDominant (Scheme.Opens.ι (I.comap p).support.compl)]
-    (hD : D.comap (Scheme.Opens.ι I.support.compl) = ⊤)
+    (hD : Epi ((Scheme.Modules.pullback (Scheme.Opens.ι (I.comap p).support.compl)).map
+      ((Scheme.Modules.pullback p).map (D.tensorSheafι E.sheaf.obj))))
     (ha : E.ClearsPoles (D := D) a) (hb : F.ClearsPoles (D := D) b)
 
 local notation "L" => horizontalOperator R (CommSq.mk e.symm : CommSq τ p p σ) a b
@@ -47,11 +48,11 @@ def homEquivKer :
     ((pullback p e I).obj E ⟶ (pullback p e I).obj F) ≃ LinearMap.ker (L) :=
   Equiv.ofBijective
     (fun h ↦ ⟨underlyingMap p e E F h, (mem_ker_horizontalOperator_iff ..).mpr
-      (isClearedHorizontal_underlyingMap p e E F a b ha hb h)⟩)
+      ((isClearedHorizontal_iff ..).mp (isClearedHorizontal_underlyingMap p e E F a b ha hb h))⟩)
     ⟨fun _ _ h ↦ underlyingMap_injective p e E F (congrArg Subtype.val h), by
       intro g
       obtain ⟨h, hg, _⟩ := existsUnique_of_isClearedHorizontal p e E F a b hD ha hb
-        ((mem_ker_horizontalOperator_iff ..).mp g.property)
+        ((isClearedHorizontal_iff ..).mpr ((mem_ker_horizontalOperator_iff ..).mp g.property))
       exact ⟨h, Subtype.ext hg⟩⟩
 
 @[simp] theorem homEquivKer_apply (h : (pullback p e I).obj E ⟶ (pullback p e I).obj F) :
