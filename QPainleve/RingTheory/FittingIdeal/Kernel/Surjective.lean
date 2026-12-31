@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Faithful
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+public import QPainleve.RingTheory.Flat.FaithfullyFlat.ScalarTower
 import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 
 /-! # The Fitting condition from surjective evaluations -/
@@ -43,11 +43,7 @@ theorem fittingIdeal_coker_dualMap_le_ker_of_surjective_of_faithfullyFlat
     [Module.FaithfullyFlat S T] [FaithfulSMul S (S ⊗[R] W)]
     (f : ker (d.baseChange T) ⊗[T] V →ₗ[T] T ⊗[R] W) (h : Surjective f) :
     fittingIdeal R C 0 ≤ RingHom.ker (algebraMap R S) := by
-  let e := AlgebraTensorModule.cancelBaseChange R S T T W
-  have : FaithfulSMul S (T ⊗[S] (S ⊗[R] W)) := FaithfulSMul.of_injective _
-    (Module.FaithfullyFlat.tensorProduct_mk_injective (A := S) (B := T) (S ⊗[R] W))
-  have : FaithfulSMul S (T ⊗[R] W) :=
-    FaithfulSMul.of_injective (e.restrictScalars S) e.injective
+  have := Module.FaithfullyFlat.faithfulSMul_tensorProduct R S T W
   exact d.fittingIdeal_coker_dualMap_le_ker_of_surjective S T f h
 
 end LinearMap

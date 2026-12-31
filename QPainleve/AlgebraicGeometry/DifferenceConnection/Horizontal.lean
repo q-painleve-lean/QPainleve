@@ -43,7 +43,9 @@ local notation "U" => forgetBundle σ ⋙ ObjectProperty.ι (Scheme.Modules.isFi
 include hE hF hr hd hle
 
 omit [IsAlgClosed k] in
-private theorem isIso_map_of_ne_zero (g : E ⟶ F) (hg : (U).map g ≠ 0) :
+/-- A nonzero underlying regular map of connections satisfying the degree
+bounds is an isomorphism of sheaves. -/
+theorem isIso_map_of_ne_zero (g : E ⟶ F) (hg : (U).map g ≠ 0) :
     IsIso ((U).map g) := by
   have := isIso_of_hasNonpositiveInvariantDegrees k hX hE hF hr hd hle g
     (mt (U).map_eq_zero_iff.mpr hg)
