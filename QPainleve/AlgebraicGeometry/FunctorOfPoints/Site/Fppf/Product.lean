@@ -7,8 +7,8 @@ module
 
 public import TauCeti.AlgebraicGeometry.FunctorOfPoints.Site.Fppf
 import QPainleve.Algebra.Category.CommAlgCat.FiniteProducts
-import TauCeti.RingTheory.Localization.Pi
-import Mathlib.RingTheory.Finiteness.FinitePresentationLocal
+import QPainleve.AlgebraicGeometry.FunctorOfPoints.Comparison.Fppf
+import QPainleve.RingTheory.Localization.Pi
 
 /-! # Finite product covers on the affine fppf site
 
@@ -28,13 +28,6 @@ variable {R : Type u} [CommRing R] {F : (CommAlgCat.{u} R)ᵒᵖᵒᵖ ⥤ Type 
 
 variable {ι : Type*} {B : ι → CommAlgCat.{u} R}
 
-private theorem finitePresentation_eval (i : ι) :
-    (Pi.evalRingHom (fun j ↦ B j) i).FinitePresentation := by
-  classical
-  let : Algebra (∀ j, B j) (B i) := (Pi.evalRingHom (fun j ↦ B j) i).toAlgebra
-  have := Pi.isLocalization_away_single (B := fun j ↦ B j) i
-  exact IsLocalization.Away.finitePresentation (S := B i) (Pi.single i (1 : B i) : ∀ j, B j)
-
 variable [_root_.Finite ι] {C : CommAlgCat.{u} R} (π : ∀ i, C ⟶ B i)
     (hπ : Function.Bijective (RingHom.pi fun i ↦ (π i).hom.toRingHom))
 
@@ -45,17 +38,14 @@ theorem ofArrows_mem_fppfPrecoverageAlgebraic_of_bijective :
     Presieve.ofArrows (fun i ↦ op (B i)) (fun i ↦ (π i).op) ∈
       fppfPrecoverageAlgebraic R (op C) :=
   (ofArrows_mem_fppfPrecoverageAlgebraic_iff _).mpr
-    ⟨.of_bijective hπ, fun i ↦ (finitePresentation_eval (B := B) i).comp (.of_bijective hπ)⟩
+    ⟨.of_bijective hπ, fun i ↦
+      (Pi.finitePresentation_evalRingHom (B := fun j ↦ B j) i).comp (.of_bijective hπ)⟩
 
 private theorem subsingleton_of_zero (hF : Presieve.IsSheaf (fppfTopologyAlgebraic R) F)
     (X : (CommAlgCat.{u} R)ᵒᵖ) [Subsingleton X.unop] : Subsingleton (F.obj (op X)) := by
   have h : (⊥ : Sieve X) ∈ fppfTopologyAlgebraic R X := by
-    let p : ∀ i : Fin 0, X.unop ⟶ (Fin.elim0 i : CommAlgCat.{u} R) := fun i ↦ i.elim0
-    have hc := ofArrows_mem_fppfPrecoverageAlgebraic_of_bijective p
-      ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun _ ↦ ⟨0, funext fun i ↦ i.elim0⟩⟩
-    rw [fppfTopologyAlgebraic_def]
-    simpa only [Presieve.ofArrows_of_isEmpty, Sieve.generate_bot] using
-      Precoverage.generate_mem_toGrothendieck hc
+    rw [fppfTopologyAlgebraic_eq_fppfTopology]
+    exact bot_mem_fppfTopology X.unop
   exact ⟨fun _ _ ↦ (hF _ h).isSeparatedFor.ext fun _ _ hf ↦ hf.elim⟩
 
 include hπ in

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.FunctorOfPoints.Site.Fppf
+import QPainleve.CategoryTheory.Sites.Sieves.Infimum
 import TauCeti.CategoryTheory.Limits.Types.Products
 import TauCeti.CategoryTheory.Sites.Grothendieck
 import Mathlib.RingTheory.Finiteness.FinitePresentationLocal
@@ -55,10 +56,6 @@ theorem mem_fppfTopologyAlgebraic_iff_exists_of_pi {S : Sieve (op A)}
       ((Sieve.generate_le_iff _ _).mpr ((Presieve.singleton_le_iff _).mpr hx))
       (generate_singleton_op_mem_fppfTopologyAlgebraic f hf hp)
 
-private theorem iInf_apply_iff {ι : Type*} (S : ι → Sieve (op A)) {B : CommAlgCat.{u} R}
-    (f : A ⟶ B) : (⨅ i, S i) f.op ↔ ∀ i, S i f.op := by
-  simp [iInf]
-
 /-- Finitely many covering sieves stable under finite product decompositions
 contain a common faithfully flat algebra of finite presentation. -/
 theorem exists_forall_of_mem_fppfTopologyAlgebraic_of_pi {ι : Type*} [_root_.Finite ι]
@@ -70,9 +67,9 @@ theorem exists_forall_of_mem_fppfTopologyAlgebraic_of_pi {ι : Type*} [_root_.Fi
       f.hom.toRingHom.FinitePresentation ∧ ∀ i, S i f.op := by
   have hc := (fppfTopologyAlgebraic R).iInf_mem h
   obtain ⟨B, f, hf, hp, hS⟩ := (mem_fppfTopologyAlgebraic_iff_exists_of_pi
-    (S := ⨅ i, S i) (fun g π hπ hg ↦ (iInf_apply_iff S g).mpr fun i ↦
-      hs i g π hπ fun j ↦ (iInf_apply_iff S _).mp (hg j) i)).mp hc
-  exact ⟨B, f, hf, hp, (iInf_apply_iff S _).mp hS⟩
+    (S := ⨅ i, S i) (fun g π hπ hg ↦ (Sieve.iInf_apply S g.op).mpr fun i ↦
+      hs i g π hπ fun j ↦ (Sieve.iInf_apply S _).mp (hg j) i)).mp hc
+  exact ⟨B, f, hf, hp, (Sieve.iInf_apply S _).mp hS⟩
 
 variable [PreservesFiniteProducts F]
 

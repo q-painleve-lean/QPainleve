@@ -28,15 +28,6 @@ namespace CategoryTheory.Pseudofunctor
 variable {C : Type u} [Category.{v} C] (F : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{w, t})
     {ι : Type*} {S : C} {X : ι → C} {f : ∀ i, X i ⟶ S}
 
-/-- Over an object covered by the empty family, prestack descent
-makes every morphism set a singleton. -/
-theorem nonempty_unique_hom_of_isPrestackFor_bot (h : F.IsPrestackFor (⊥ : Presieve S))
-    (M N : F.obj (.mk (op S))) : Nonempty (Unique (M ⟶ N)) := by
-  let f : ∀ i : Empty, (fun _ ↦ S) i ⟶ S := fun i ↦ i.elim
-  obtain ⟨e⟩ := (F.isPrestackFor_ofArrows_iff f).mp (by rwa [Presieve.ofArrows_of_isEmpty])
-  refine ⟨{ default := e.preimage ⟨fun i ↦ i.elim, by intro _ _ i; exact i.elim⟩
-            uniq := fun _ ↦ e.map_injective (DescentData.hom_ext fun i ↦ i.elim) }⟩
-
 variable [∀ i, Mono (f i)]
     (hd : ∀ ⦃i j : ι⦄, i ≠ j → ∀ ⦃Y : C⦄ (a : Y ⟶ X i) (b : Y ⟶ X j), a ≫ f i = b ≫ f j →
       ∀ M N : F.obj (.mk (op Y)), Nonempty (Unique (M ⟶ N)))

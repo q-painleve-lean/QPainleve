@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Sites.Descent.IsStack
 public import TauCeti.CategoryTheory.Bicategory.Functor.ModuliFunctor
 import QPainleve.AlgebraicGeometry.FunctorOfPoints.Site.Fppf.Product
 import QPainleve.Algebra.Category.CommAlgCat.FiniteProducts
+import QPainleve.CategoryTheory.Sites.Descent.Empty
 import QPainleve.CategoryTheory.Sites.Descent.Moduli.Disjoint
 import QPainleve.CategoryTheory.Bicategory.Functor.ModuliFunctor.Precomposition
 import TauCeti.CategoryTheory.Sites.Descent.Precomposition
