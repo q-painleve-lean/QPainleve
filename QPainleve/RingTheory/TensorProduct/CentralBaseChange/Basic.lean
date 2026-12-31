@@ -9,7 +9,7 @@ public import TauCeti.RingTheory.TensorProduct.CentralBaseChange.Basic
 public import TauCeti.Algebra.Module.Equiv.Basic
 
 /-!
-# The regular module under central base change
+# Scalar multiplication and the regular module under central base change
 -/
 
 public noncomputable section
@@ -21,6 +21,17 @@ namespace TauCeti.CentralBaseChange
 variable {R S : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
 
 attribute [local instance low] TauCeti.CentralBaseChange.module
+
+/-- Multiplication of a linear map by a scalar extends along the
+right coefficient map into the tensor product. -/
+@[simp] theorem map_smul_eq_tmul_smul {L M N : Type*} [CommSemiring L] [Algebra R L]
+    [AddCommMonoid M] [Module R M] [Module L M] [IsScalarTower R L M]
+    [AddCommMonoid N] [Module R N] [Module L N] [IsScalarTower R L N]
+    (l : L) (φ : M →ₗ[L] N) :
+    map (A := R) S (l • φ) = ((1 : S) ⊗ₜ[R] l) • map (A := R) S φ := by
+  apply hom_ext
+  intro m
+  simp
 
 /-- The central action on the extended regular module is multiplication. -/
 @[simp] theorem lsmul_eq_mul {A : Type*} [Semiring A] [Algebra R A]

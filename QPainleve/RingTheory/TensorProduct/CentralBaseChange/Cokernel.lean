@@ -1,0 +1,68 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import TauCeti.RingTheory.TensorProduct.CentralBaseChange.Basic
+import Mathlib.RingTheory.Flat.Equalizer
+
+/-!
+# Cokernels under central base change
+
+For a map of modules over an `R`-algebra `L`, extension of coefficients to
+an arbitrary `R`-algebra `S` commutes with cokernels as `S ⊗[R] L`-modules.
+Flatness of the cokernel over `R` suffices to preserve injectivity.
+-/
+
+public section
+
+open LinearMap
+open scoped TensorProduct
+
+namespace TauCeti.CentralBaseChange
+
+attribute [local instance low] TauCeti.CentralBaseChange.module
+
+variable {R L N P : Type*} [CommRing R] [Ring L] [Algebra R L]
+  [AddCommGroup N] [Module R N] [Module L N] [IsScalarTower R L N]
+  [AddCommGroup P] [Module R P] [Module L P] [IsScalarTower R L P]
+  {X : N →ₗ[L] P} (S : Type*) [CommRing S] [Algebra R S]
+
+/-- An injection remains injective after central base change if its
+cokernel is flat over the original coefficient ring. -/
+theorem map_injective_of_flat_cokernel [Module.Flat R (P ⧸ range X)]
+    (hX : Function.Injective X) :
+    Function.Injective (map (A := R) S X) := by
+  rw [coe_map]
+  exact lTensor_injective_of_exact_of_flat ((range X).mkQ.restrictScalars R)
+    (Submodule.mkQ_surjective _) (X.restrictScalars R) hX (exact_map_mkQ_range X) S
+
+/-- The cokernel of the extended map is the extension of the cokernel, even
+without a flatness assumption. -/
+noncomputable def cokernelMapEquiv (X : N →ₗ[L] P) :
+    ((S ⊗[R] P) ⧸ range (map (A := R) S X)) ≃ₗ[S ⊗[R] L] S ⊗[R] (P ⧸ range X) :=
+  Function.Exact.linearEquivOfSurjective
+    (map_exact (A := R) S (exact_map_mkQ_range X) (Submodule.mkQ_surjective _))
+    (map_surjective S (Submodule.mkQ_surjective _))
+
+@[simp] theorem cokernelMapEquiv_mk (z : S ⊗[R] P) :
+    cokernelMapEquiv (R := R) S X (Submodule.Quotient.mk z) =
+      map (A := R) S (range X).mkQ z := by rfl
+
+@[simp] theorem cokernelMapEquiv_symm_tmul_mk (s : S) (p : P) :
+    (cokernelMapEquiv (R := R) S X).symm (s ⊗ₜ[R] (Submodule.Quotient.mk p : P ⧸ range X)) =
+      Submodule.Quotient.mk (s ⊗ₜ[R] p) := by
+  rw [LinearEquiv.symm_apply_eq, cokernelMapEquiv_mk, map_tmul, Submodule.mkQ_apply]
+
+/-- The scalar extension of any annihilator of the cokernel kills the new cokernel. -/
+theorem mem_annihilator_cokernel_map {f : L} (hf : f ∈ Module.annihilator L (P ⧸ range X)) :
+    (1 : S) ⊗ₜ[R] f ∈ Module.annihilator (S ⊗[R] L) ((S ⊗[R] P) ⧸ range (map S X)) := by
+  rw [(cokernelMapEquiv (R := R) S X).annihilator_eq, Module.mem_annihilator]
+  intro x
+  induction x using TensorProduct.inductionOn with
+  | tmul s p => simp [Module.mem_annihilator.mp hf p]
+  | add x y hx hy => rw [smul_add, hx, hy, zero_add]
+
+end TauCeti.CentralBaseChange
