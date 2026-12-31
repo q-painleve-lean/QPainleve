@@ -12,7 +12,7 @@ import QPainleve.ToricQConnection.Filtration.Opposite.Jets
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Elimination
 import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
 import TauCeti.RingTheory.Flat.Pi
-import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Fiber
+import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Fiber
 import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Bounds
 import QPainleve.Algebra.BigOperators.Finset.Int
 
@@ -101,12 +101,8 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
   obtain ⟨K, _, _, hK, hstable⟩ := hs m hm
   refine ⟨K, inferInstance, inferInstance, hK, ?_⟩
   let G (i : ι) (j : ℤ) := (P i j).baseChange K
-  obtain ⟨-, hq, hidx⟩ := H.finite_and_index_filtrationDiagonal_baseChange 0 (d := fun i _ ↦ d i)
-    (fun i ↦ (ha i).antitoneOn _)
-    (fun i ↦ hflat i _) (fun i j _ ↦ hfg i j)
-    (fun i j _ ↦ by have := hproj i j; infer_instance)
-    (fun i j _ ↦ by rw [hrank i j]; exact hd i) K
-  rw [Finset.index_eq_of_constant_grades (c := c) (d := d) hr 0] at hidx
+  obtain ⟨-, hq, hidx⟩ := finite_and_index_filtrationDiagonal_baseChange_of_isRayEquivariant
+    ha he hx hu hf (fun i ↦ by have := hp i; infer_instance) hd H hr 0 K
   simp only [Pi.zero_apply, zero_mul, Finset.sum_const_zero, sub_zero] at hidx
   have hk := hi.trans_eq hidx.symm
   have hG (i) : Antitone (G i) := fun _ _ h ↦ baseChange_mono K (ha i h)
@@ -159,20 +155,13 @@ theorem finite_and_index_comap_fixed_of_geometrically_stable
       (fun j _ ↦ ⟨ha j, hx j, hu j, hf j⟩) (he i) (ha i) (hx i)
       hxu (hm i i.property) r s (l i)).ge
   have hshift i (m : Dual ℤ N) := (exists_ray_shift he m).imp fun _ h ↦ h.1 i
-  have hfg i := finite_grade_of_lattice_shifts (F := P i) (hshift i) (hu i)
-  have hproj i := projective_grade_of_lattice_shifts (F := P i) (hshift i) (hu i)
-  have hrank i := rankAtStalk_grade_of_lattice_shifts (F := P i) (hshift i) (hu i)
   have hflat (i j) : Module.Flat R (M ⧸ P i j) :=
     flat_quotient_of_lattice_shifts (ha i) (hx i) (hshift i) (hu i)
   have hfi (i : I) := hflat i (l i)
   obtain ⟨hfin, hidx⟩ := finite_iff_and_index_pi_mkQ_baseChange_comap_subtype
     (fun i ↦ P i (l i)) p K hs' ht
-  obtain ⟨hk, hq, hd'⟩ := H.finite_and_index_filtrationDiagonal_baseChange l (d := fun i _ ↦ d i)
-    (fun i ↦ (ha i).antitoneOn _)
-    (fun i ↦ hflat i _) (fun i j _ ↦ hfg i j)
-    (fun i j _ ↦ by have := hproj i j; infer_instance)
-    (fun i j _ ↦ by rw [hrank i j]; exact hd i) K
-  rw [Finset.index_eq_of_constant_grades (c := c) (d := d) hr l] at hd'
+  obtain ⟨hk, hq, hd'⟩ := finite_and_index_filtrationDiagonal_baseChange_of_isRayEquivariant
+    ha he hx hu hf (fun i ↦ by have := hp i; infer_instance) hd H hr l K
   rw [← ker_filtrationDiagonal] at hk
   rw [filtrationDiagonal_def] at hk hq hd'
   obtain ⟨hk', hq'⟩ := hfin.mp ⟨hk, hq⟩
