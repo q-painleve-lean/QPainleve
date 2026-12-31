@@ -49,8 +49,7 @@ theorem Hom.finite_projective_sections_cokernel_of_monic
   have he : (ShortComplex.mk f (cokernel.π f) (cokernel.condition f)).Exact :=
     ShortComplex.cokernelSequence_exact f
   let : Module R Γ(cokernel f, U) := sectionsBaseModule R (cokernel f) U
-  have : IsScalarTower R Γ(X, U) Γ(cokernel f, U) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  have := isScalarTower_sectionsBaseModule R (cokernel f) U
   let : Algebra R[X] Γ(X, U) := e.toAlgHom.toRingHom.toAlgebra
   have := IsScalarTower.of_algHom e.toAlgHom
   let b := LinearEquiv.ofBijective (Algebra.linearMap R[X] Γ(X, U)) e.bijective
