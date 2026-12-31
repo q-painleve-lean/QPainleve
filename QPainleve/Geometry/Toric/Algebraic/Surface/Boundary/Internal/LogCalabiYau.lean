@@ -40,6 +40,7 @@ roadmap. Period variation and surjectivity are developed in
   `QPainleve.CyclePair.classIntersectionNumber_boundary_self_ofInternalBlowup`:
   `rank Pic(Y) + 2 = n + r` and `D² = 12 - n - r`.
 * `QPainleve.CyclePair.hasBoundaryComplexity_ofInternalBlowup`,
+  `QPainleve.CyclePair.not_exists_toric_pairIso_ofInternalBlowup`,
   `QPainleve.CyclePair.finrank_boundaryOrthogonal_ofInternalBlowup`,
   `QPainleve.CyclePair.boundaryOrthogonal_ofInternalBlowup_eq_bot`, and
   `QPainleve.CyclePair.isRootFree_ofInternalBlowup_of_le_one`.
@@ -403,6 +404,28 @@ theorem hasBoundaryComplexity_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsC
     (ofInternalBlowup F hΦ hc b u hu s c).boundaryIdeal.HasBoundaryComplexity r :=
   (ofInternalBlowup F hΦ hc b u hu s c).hasBoundaryComplexity_of_toricPresentation
     (toricPresentation_ofInternalBlowup F hΦ hc b u hu s c)
+
+/-- Every nontrivial ordered internal blow-up (`r ≠ 0`) of a complete regular toric surface is
+strictly non-toric: it is not isomorphic as a surface pair to any complete regular toric surface
+over `F` (in any characteristic). -/
+theorem not_exists_toric_pairIso_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
+    (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    {r : ℕ} (hr : r ≠ 0) (s : Fin r → Φ.Ray) (c : Fin r → Fˣ)
+    {N' V' : Type} [AddCommGroup N'] [AddCommGroup V'] [Module ℝ V']
+    {i' : N' →+ V'} (b' : Basis (Fin 2) ℤ N') :
+    ¬ ∃ (Ψ : Fan i') (hΨ : Ψ.IsRegular) (hcΨ : Ψ.IsComplete),
+      Nonempty ((SurfacePair.ofToricFan F hΨ hcΨ b').pair ≅
+        (ofInternalBlowup F hΦ hc b u hu s c).pair) := by
+  rintro ⟨Ψ, hΨ, hcΨ, ⟨f⟩⟩
+  have htoric := SurfacePair.hasBoundaryComplexity_ofToricFan F hΨ hcΨ b'
+  rw [← SurfacePair.comap_boundaryIdeal_surfaceIso f,
+    (ofInternalBlowup F hΦ hc b u hu s c).boundaryIdeal.hasBoundaryComplexity_comap_iso
+      (SurfacePair.surfaceIso f)] at htoric
+  have hcomp := hasBoundaryComplexity_ofInternalBlowup F hΦ hc b u hu s c
+  have heq : (0 : ℤ) = r := htoric.unique hcomp
+  exact hr (by omega)
 
 /-- If the center rays of an `r`-point internal blow-up span `ℚ ⊗[ℤ] N`, then its boundary
 orthogonal complement `D^⊥ ⊆ Pic(Y)` has rank `r - 2`. -/

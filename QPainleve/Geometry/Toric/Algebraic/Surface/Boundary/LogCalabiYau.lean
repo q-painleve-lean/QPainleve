@@ -35,8 +35,10 @@ the toric surface as a `QPainleve.CyclePair` (Looijenga pair).
   complete regular rank-two fan defines a log Calabi–Yau pair of dimension two.
 * `TauCeti.Toric.Fan.nodalCycleNumberingOfCyclicRays`: the canonical nodal cycle numbering of a
   toric boundary from a positively oriented cyclic numbering of its rays.
-* `QPainleve.SurfacePair.ofToricFan` and `QPainleve.SurfacePair.hasToricPresentation_ofToricFan`:
-  package a complete regular toric surface as a `SurfacePair` with a trivial toric presentation.
+* `QPainleve.SurfacePair.ofToricFan`, `QPainleve.SurfacePair.hasToricPresentation_ofToricFan`, and
+  `QPainleve.SurfacePair.hasBoundaryComplexity_ofToricFan`:
+  package a complete regular toric surface as a `SurfacePair` of boundary complexity `0` with a
+  trivial toric presentation.
 * `QPainleve.CyclePair.ofToricFan`, `QPainleve.CyclePair.exists_ofToricFan`,
   `QPainleve.CyclePair.boundaryOrthogonal_ofToricFan_eq_bot`,
   `QPainleve.CyclePair.isRootFree_ofToricFan`,
@@ -450,6 +452,36 @@ open TauCeti.Toric
 variable (F : Type u) [Field F] [PerfectField F] [IsSepClosed F] {N V : Type u}
   [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
   {i : N →+ V} {Φ : Fan i}
+
+/-- Every complete regular toric surface cycle pair has boundary complexity `0`. -/
+theorem hasBoundaryComplexity_ofToricFan
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    (ofToricFan F hΦ hc b u hu).boundaryIdeal.HasBoundaryComplexity 0 := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : Module.Free ℤ N := Module.Free.of_basis b
+  let rc := Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)
+  let : Module.Finite ℤ (ClassGroup rc.ray) := rc.finite_classGroup
+  let e := Φ.rayCycleClassGroupEquivPicard F hΦ b u (fun j ↦ (hu j).1)
+  let : Module.Finite ℤ (Additive (LineBundleClass (ofToricFan F hΦ hc b u hu).surface)) :=
+    Module.Finite.equiv e
+  rw [(ofToricFan F hΦ hc b u hu).boundaryIdeal.hasBoundaryComplexity_iff_of_finite
+      (ofToricFan F hΦ hc b u hu).finite_boundaryPrimes,
+    (ofToricFan F hΦ hc b u hu).ncard_boundaryPrimes]
+  have hpic : (Module.finrank ℤ
+      (Additive (LineBundleClass (ofToricFan F hΦ hc b u hu).surface)) : ℤ) + 2 = (n : ℤ) := by
+    exact_mod_cast finrank_picard_ofToricFan_add_two F hΦ hc b u hu
+  omega
+
+/-- Every complete regular toric surface pair over a separably closed perfect field has boundary
+complexity `0`. -/
+theorem _root_.QPainleve.SurfacePair.hasBoundaryComplexity_ofToricFan
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N) :
+    (SurfacePair.ofToricFan F hΦ hc b).boundaryIdeal.HasBoundaryComplexity 0 := by
+  obtain ⟨_, _, u, hu⟩ := Fan.exists_cyclicRayNumbering b hΦ hc
+  exact CyclePair.hasBoundaryComplexity_ofToricFan F hΦ hc b u hu
 
 /-- On a complete regular toric surface cycle pair, the boundary self-intersection is
 `D² = ∑_j (2 + D_j²)`. -/
