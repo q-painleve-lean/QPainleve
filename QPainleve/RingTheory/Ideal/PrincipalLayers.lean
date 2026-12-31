@@ -5,7 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.LinearAlgebra.Exact
+public import Mathlib.RingTheory.Ideal.Operations
+public import Mathlib.RingTheory.Ideal.Quotient.Defs
+public import TauCeti.LinearAlgebra.Quotient.SpanSingleton
+import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-!
 # Successive layers of a two-sided principal left ideal
@@ -34,43 +37,46 @@ variable {A : Type*} [Ring A] (a : A) [(span {a}).IsTwoSided] (n : ℕ)
 
 local notation "I" => Ideal.span (singleton a)
 
-private theorem range_mulRight_comp :
-    range ((mulRight A a ^ n) ∘ₗ mulRight A a) = I ^ (n + 1) := by
-  rw [← Module.End.mul_eq_comp, ← pow_succ]
-  exact range_pow_mulRight A a (n + 1)
-
 /-- Map the first quotient to the last layer by right multiplication. -/
 def principalLayer : A ⧸ I →ₗ[A] A ⧸ (I ^ (n + 1)) :=
-  (Submodule.quotEquivOfEq _ _ (range_mulRight_comp a n)).toLinearMap ∘ₗ
-    (mulRight A a).cokerToCokerComp (mulRight A a ^ n) ∘ₗ
-    (Submodule.quotEquivOfEq _ _
-      (show range (mulRight A a) = I from range_toSpanSingleton a).symm).toLinearMap
+  (Submodule.quotEquivOfEq _ _
+    (show Submodule.span A {a * a ^ n} = I ^ (n + 1) by
+      rw [span_singleton_pow, pow_succ'])).toLinearMap ∘ₗ
+    Submodule.quotSpanSingletonMulRight a (a ^ n)
 
 @[simp] theorem principalLayer_mk (b : A) :
     principalLayer a n (Quotient.mk I b) = Quotient.mk (I ^ (n + 1)) (b * a ^ n) := by
   change principalLayer a n (Submodule.Quotient.mk b) = Submodule.Quotient.mk _
-  simp only [principalLayer, comp_apply, LinearEquiv.coe_toLinearMap,
-    Submodule.quotEquivOfEq_mk, cokerToCokerComp_mk, pow_mulRight, mulRight_apply]
+  rw [principalLayer, comp_apply, LinearEquiv.coe_toLinearMap,
+    Submodule.quotSpanSingletonMulRight_mk, Submodule.quotEquivOfEq_mk]
 
 /-- No additional relation appears in a layer if the generator is right regular. -/
 theorem principalLayer_injective (ha : IsRightRegular a) :
-    Function.Injective (principalLayer a n) :=
-  (Submodule.quotEquivOfEq _ _ (range_mulRight_comp a n)).injective.comp
-    (((mulRight A a).cokerToCokerComp_injective (mulRight A a ^ n)
-      (by rw [pow_mulRight]; exact ha.pow n)).comp
-      (Submodule.quotEquivOfEq _ _
-        (show range (mulRight A a) = I from range_toSpanSingleton a).symm).injective)
+    Function.Injective (principalLayer a n) := by
+  rw [principalLayer, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap]
+  refine Function.Injective.comp (LinearEquiv.injective _) ?_
+  have h (b : A) : (Submodule.span A {a * a ^ n}).mkQ (b * a ^ n) =
+      Submodule.quotSpanSingletonMulRight a (a ^ n) ((I).mkQ b) :=
+    (Submodule.quotSpanSingletonMulRight_mk _ _ _).symm
+  have he := Submodule.mapQ_eq_of_mkQ_apply_eq (f := mulRight A (a ^ n)) h
+  rw [← he (Submodule.le_comap_of_mkQ_apply_eq (f := mulRight A (a ^ n)) h),
+    Submodule.mapQ_injective_iff]
+  intro b hb
+  obtain ⟨c, hc⟩ := mem_span_singleton'.mp hb
+  exact mem_span_singleton'.mpr ⟨c, ha.pow n ((mul_assoc c a (a ^ n)).trans hc)⟩
 
 /-- Exactness at the higher quotient holds without regularity. -/
 theorem exact_principalLayer_factor :
     Function.Exact (principalLayer a n)
       (Submodule.factor (pow_le_pow_right («I» := I) (Nat.le_succ n))) := by
   refine Function.Exact.of_ladder_linearEquiv_of_exact
-    (e₁ := Submodule.quotEquivOfEq _ _
-      (show range (mulRight A a) = I from range_toSpanSingleton a))
-    (e₂ := Submodule.quotEquivOfEq _ _ (range_mulRight_comp a n))
-    (e₃ := Submodule.quotEquivOfEq _ _ (range_pow_mulRight A a n))
-    ?_ ?_ ((mulRight A a).exact_cokerToCokerComp_factor (mulRight A a ^ n))
+    (e₁ := LinearEquiv.refl A (A ⧸ I))
+    (e₂ := Submodule.quotEquivOfEq _ _
+      (show Submodule.span A {a * a ^ n} = I ^ (n + 1) by
+        rw [span_singleton_pow, pow_succ']))
+    (e₃ := Submodule.quotEquivOfEq _ _
+      (show Submodule.span A {a ^ n} = I ^ n from (span_singleton_pow a n).symm))
+    ?_ ?_ (Submodule.exact_quotSpanSingletonMulRight_factor a (a ^ n))
   · ext
     rfl
   · ext

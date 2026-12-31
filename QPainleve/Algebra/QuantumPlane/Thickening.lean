@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumPlane.Boundary
 public import QPainleve.RingTheory.Ideal.PrincipalLayers
 import QPainleve.LinearAlgebra.End.QuotientRangePow.Basic
+import TauCeti.LinearAlgebra.Exact
 
 /-!
 # Infinitesimal thickenings of the quantum boundary
@@ -39,7 +40,7 @@ def nodeEquivKerReduction : NodeAlgebra R 0 ≃ₗ[R] ↥(ker (red)) :=
       (Ideal.principalLayer_injective _ _ (isRightRegular_xy q))).restrictScalars R)
 
 /-- The layer map can be computed with any lift of a function on the node. -/
-theorem coe_nodeEquivKerReduction_toNode (a : A) :
+@[simp↓ high] theorem coe_nodeEquivKerReduction_toNode (a : A) :
     (nodeEquivKerReduction q n (toNode (q : R) a) : A ⧸ ((I) ^ (n + 1))) =
       Ideal.Quotient.mk _ (a * (D) ^ n) := by
   rw [← quotientXYEquivNode_mk]
