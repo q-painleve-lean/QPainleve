@@ -147,13 +147,13 @@ theorem tensorEquiv_symm_toLinearMap_def :
   toTensor_vertex S M H s t l r i x
 
 /-- The tensor comparison identifies the complete vertex maps. -/
-theorem tensorEquiv_comp_lTensor_vertex (i : V) :
+@[simp] theorem tensorEquiv_comp_lTensor_vertex (i : V) :
     (φ).toLinearMap.comp (AlgebraTensorModule.lTensor S M (ι i)) = v i := by
   rw [← LinearEquiv.eq_toLinearMap_symm_comp]
   exact LinearMap.ext fun x ↦ (tensorEquiv_symm_vertex S M H s t l r i x).symm
 
 /-- The tensor comparison identifies the common maps from the edges. -/
-theorem tensorEquiv_comp_lTensor_edge (e : E) :
+@[simp] theorem tensorEquiv_comp_lTensor_edge (e : E) :
     (φ).toLinearMap.comp (AlgebraTensorModule.lTensor S M (edge H s t l r e)) =
       edge T s t L D e := by
   rw [edge_eq_vertex_comp_left, AlgebraTensorModule.lTensor_comp, ← LinearMap.comp_assoc,
