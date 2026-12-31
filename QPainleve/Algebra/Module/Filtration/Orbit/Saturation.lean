@@ -33,6 +33,14 @@ variable {K M : Type*} [Field K] [AddCommGroup M] [Module K M]
     (ht : ∀ j, (P j).map (Algebra.lsmul K K M (T 1 : K[T;T⁻¹])) = P (j + b))
     (hb : b ≠ 0)
 
+variable {W : Type*} [AddCommMonoid W] [Module K[T;T⁻¹] W]
+    {f : M →ₗ[K[T;T⁻¹]] W} [IsLocalizedModule K[T;T⁻¹]⁰ f]
+    {L : Type*} [CommSemiring L] [Algebra K[T;T⁻¹] L] [IsLocalization K[T;T⁻¹]⁰ L]
+    [Module L W] [IsScalarTower K[T;T⁻¹] L W]
+    {S U : Submodule K[T;T⁻¹] M}
+
+section
+
 include ha hex ht hb
 
 /-- After taking the quotient by any Laurent submodule, a torsion class
@@ -67,12 +75,7 @@ theorem map_mkQ_saturation_eq_of_shift (S : Submodule K[T;T⁻¹] M) (n : ℤ) :
   rw [comap_map_eq, ker_restrictScalars, ker_mkQ] at h
   exact h
 
-variable {W : Type*} [AddCommMonoid W] [Module K[T;T⁻¹] W]
-    {f : M →ₗ[K[T;T⁻¹]] W} [IsLocalizedModule K[T;T⁻¹]⁰ f]
-    {L : Type*} [CommSemiring L] [Algebra K[T;T⁻¹] L] [IsLocalization K[T;T⁻¹]⁰ L]
-    [Module L W] [IsScalarTower K[T;T⁻¹] L W]
-    {S U : Submodule K[T;T⁻¹] M}
-    (h : span L (f '' S) = span L (f '' U))
+variable (h : span L (f '' S) = span L (f '' U))
 
 include h
 
@@ -99,5 +102,24 @@ theorem map_mkQ_inf_eq_of_span_image_eq_of_shift (m n : ℤ) :
   · have hz (V : Submodule K M) : (V ⊓ P m).map (P n).mkQ = ⊥ :=
       bot_unique ((map_mono (inf_le_right.trans (ha hnm))).trans_eq (mkQ_map_self _))
     rw [hz, hz]
+
+end
+
+/-- A Laurent submodule lies in the full preimage of its rational span.
+The two have the same principal parts at every cut of any exhaustive
+decreasing filtration shifted by a nonzero amount by the Laurent variable. -/
+theorem le_and_map_mkQ_eq_of_span_image_eq {V : Submodule L W}
+    (hV : span L (f '' S) = V) :
+    S ≤ (V.restrictScalars K[T;T⁻¹]).comap f ∧
+      ∀ {F : ℤ → Submodule K M} {c : ℤ}, Antitone F → (⨆ j, F j) = ⊤ →
+        (∀ j, (F j).map (Algebra.lsmul K K M (T 1 : K[T;T⁻¹])) = F (j + c)) → c ≠ 0 →
+        ∀ n : ℤ, (S.restrictScalars K).map (F n).mkQ =
+          (((V.restrictScalars K[T;T⁻¹]).comap f).restrictScalars K).map (F n).mkQ := by
+  have he : S.localized' L K[T;T⁻¹]⁰ f = V := by rwa [localized'_eq_span]
+  refine ⟨(localized'gi L K[T;T⁻¹]⁰ f).gc _ _ |>.mp he.le, ?_⟩
+  intro F c hF hex' ht' hc n
+  refine map_mkQ_eq_of_span_image_eq_of_shift (f := f) (L := L) hF hex' ht' hc ?_ n
+  rw [hV, ← localized'_eq_span L K[T;T⁻¹]⁰ f]
+  exact ((localized'gi L K[T;T⁻¹]⁰ f).l_u_eq V).symm
 
 end Submodule

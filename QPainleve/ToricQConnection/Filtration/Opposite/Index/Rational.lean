@@ -10,7 +10,6 @@ public import QPainleve.RingTheory.Length.AlgebraicallyClosed
 public import QPainleve.ToricQConnection.Filtration.Opposite.Index.Stability
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 import QPainleve.Algebra.Polynomial.Laurent.Submodule
-import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts
 import QPainleve.ToricQConnection.Filtration.Opposite.Generated
 import QPainleve.ToricQConnection.Filtration.Opposite.PrincipalParts
 import QPainleve.ToricQConnection.Filtration.Opposite.Sum
@@ -88,6 +87,13 @@ private theorem inf_opposite_comap_bot_eq_bot
   eq_bot_iff.mpr fun y hy ↦ hi hy.1 (H).zero_mem
     ((show f y = 0 from hy.2).trans (map_zero f).symm)
 
+omit [Finite ι] in
+include he hx in
+private theorem map_lsmul_T_one_step (i : ι) (j : ℤ) :
+    (P i j).map (Algebra.lsmul K K M (T 1 : K[T;T⁻¹])) = P i (j + x (v i)) := by
+  rw [hx]
+  exact (isRayEquivariant_def _ _ _).mp (he i) x j
+
 include ha he hex hx hp hf hv hk
 
 section
@@ -110,11 +116,13 @@ theorem finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq (hne : u ≠ -u) :
     (diagonalIndex A S = diagonalIndex Q T ↔
       T ≤ S ∧ S ⊓ E u 0 ⊔ S ⊓ E (-u) 0 = S) := by
   obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq
-    (fun i _ ↦ ha i) (fun i _ ↦ (isRayEquivariant_def _ _ _).mp (he i) x) (fun i _ ↦ hex i)
-    hx f hs hV 0
+    (f := f) (V := V) (S := invariantLaurent hx ⟨S, hs⟩) (by simpa using hV)
+  replace hle := restrictScalars_mono K hle
+  simp only [restrictScalars_invariantLaurent] at hle heq
   rw [nonvertical_eq hu hn]
   refine finite_and_diagonalIndex_eq_sub_sub_of_opposite ha he hex hp hf hu hn
-    ?_ hv hk hne hs (inf_le_left.trans hle) (fun i hi hi' ↦ heq i (hn i hi hi'))
+    ?_ hv hk hne hs (inf_le_left.trans hle) (fun i hi hi' ↦
+      heq (ha i) (hex i) (map_lsmul_T_one_step he hx i) (hn i hi hi') 0)
   intro i _ _
   have hxD : (D).map (a (of (ofAdd x))) = (D) := by
     rw [← hx, Submodule.map_lsmul_T_restrictScalars]
@@ -191,9 +199,11 @@ theorem isGreatest_diagonalIndex_and_isLeast_of_span_image_eq :
   have hsub {S} (hS : S ∈ U) : S ≤ (D) ∧ (∀ l, S ∈ (a l).invtSubmodule) ∧
       ∀ i, v i ≠ u → v i ≠ -u → S.map (P i 0).mkQ = (D).map (P i 0).mkQ := by
     obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq
-      (fun i _ ↦ ha i) (fun i _ ↦ (isRayEquivariant_def _ _ _).mp (he i) x) (fun i _ ↦ hex i)
-      hx f hS.1 hS.2 0
-    exact ⟨hle, hS.1, fun i hi hi' ↦ heq i (hn i hi hi')⟩
+      (f := f) (V := V) (S := invariantLaurent hx ⟨S, hS.1⟩) (by simpa using hS.2)
+    replace hle := restrictScalars_mono K hle
+    simp only [restrictScalars_invariantLaurent] at hle heq
+    exact ⟨hle, hS.1, fun i hi hi' ↦
+      heq (ha i) (hex i) (map_lsmul_T_one_step he hx i) (hn i hi hi') 0⟩
   have hj : (J) ∈ U := by
     refine ⟨hmin.1.1.2.1, (isLeast_matchingIntersections_with_span_image_eq ha he hx f hu
       (fun i _ ↦ hex i) ?_ V hd hm).1.2.1⟩
@@ -263,9 +273,11 @@ theorem isIndexStable_iff_forall_comap_eq_diagonalIndex_nonpos
     have hV : V.comap G = V :=
       comap_span_image_eq_of_forall_mem_invtSubmodule hx f hg hs
     obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq
-      (fun i _ ↦ ha i) (fun i _ ↦ (isRayEquivariant_def _ _ _).mp (he i) x) (fun i _ ↦ hex i)
-      hx f hs (show span L (f '' S) = V from rfl) 0
-    exact ⟨d V, ⟨V, hV, rfl⟩, hle, hd' hV, fun i h₁ h₂ ↦ heq i (hn' i h₁ h₂)⟩
+      (f := f) (V := V) (S := invariantLaurent hx ⟨S, hs⟩) (by simp [V])
+    replace hle := restrictScalars_mono K hle
+    simp only [restrictScalars_invariantLaurent] at hle heq
+    exact ⟨d V, ⟨V, hV, rfl⟩, hle, hd' hV, fun i h₁ h₂ ↦
+      heq (ha i) (hex i) (map_lsmul_T_one_step he hx i) (hn' i h₁ h₂) 0⟩
   rw [nonvertical_eq (show x z = 0 by simp) hn']
   constructor
   · intro h V hV htop
