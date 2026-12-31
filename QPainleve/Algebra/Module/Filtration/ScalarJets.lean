@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Denominator
+public import QPainleve.Algebra.Module.Filtration.Denominator.Basic
 import TauCeti.Algebra.Module.Filtration.Jump
 
 /-!

@@ -5,9 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.RingTheory.Finiteness.Defs
-import Mathlib.Algebra.Polynomial.Module.AEval
+public import Mathlib.Algebra.Polynomial.Module.AEval
 import Mathlib.RingTheory.Finiteness.Nakayama
 
 /-! # Annihilators congruent to one -/
@@ -20,10 +18,10 @@ namespace Module.End
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
-/-- On a finite module, a polynomial acting surjectively admits an annihilator
-of the endomorphism congruent to one modulo that polynomial. -/
-theorem exists_dvd_sub_one_and_aeval_eq_zero [Module.Finite R M]
-    {T : End R M} {q : R[X]} (hs : Function.Surjective (aeval T q)) :
+/-- If the module is finitely generated over `R[X]` via `T` and `q(T)` acts
+surjectively, then `T` has an annihilator congruent to one modulo `q`. -/
+theorem exists_dvd_sub_one_and_aeval_eq_zero {T : End R M}
+    [Module.Finite R[X] (AEval' T)] {q : R[X]} (hs : Function.Surjective (aeval T q)) :
     ∃ p : R[X], q ∣ p - 1 ∧ aeval T p = 0 := by
   let e := AEval'.of T
   have h : (⊤ : Submodule R[X] (AEval' T)) ≤ Ideal.span {q} • ⊤ := by

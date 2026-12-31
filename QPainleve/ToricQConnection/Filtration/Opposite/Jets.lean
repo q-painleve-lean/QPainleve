@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Opposite
-public import QPainleve.Algebra.Module.Filtration.JetBaseChange
+public import QPainleve.Algebra.Module.Filtration.Jet.BaseChange
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 
 /-!
@@ -51,8 +51,7 @@ private theorem hasPolynomialDenominators_extend (hx : x u = 0)
     · obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts (F := P hu.choose)
         (fun m ↦ (exists_ray_shift he m).imp fun _ h ↦ h.1 hu.choose) hd j
       exact Module.Finite.equiv e
-  · rw [Function.extend_apply' _ _ _ hu, Pi.top_apply, hasPolynomialDenominators_iff]
-    exact fun _ ↦ ⟨1, by simp, mem_top⟩
+  · simp only [Function.extend_apply' _ _ _ hu, Pi.top_apply, hasPolynomialDenominators_top]
 
 variable (hv : ∀ i, v i = u ∨ v i = -u → Antitone (P i) ∧ (⨆ j, P i j) = ⊤ ∧
     (∃ d : Dual ℤ N, d (v i) = 1) ∧ Module.Finite R ((P i 0).Subquotient (P i 1)))

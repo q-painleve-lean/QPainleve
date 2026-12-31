@@ -19,12 +19,13 @@ namespace Submodule
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
-/-- If the induced endomorphism is surjective on a finite subquotient,
+/-- If the induced endomorphism is surjective on a subquotient
+finitely generated over `R[X]` via that endomorphism,
 a polynomial with constant term one carries the numerator into the denominator.
 No surjectivity on the ambient module or the numerator is required. -/
 theorem exists_eval_zero_eq_one_le_comap_aeval
-    {P Q : Submodule R M} [Module.Finite R (P.Subquotient Q)]
-    {T : End R M} (hp : P ≤ P.comap T) (hq : Q ≤ Q.comap T)
+    {P Q : Submodule R M} {T : End R M} (hp : P ≤ P.comap T) (hq : Q ≤ Q.comap T)
+    [Module.Finite R[X] (AEval' (Subquotient.map T hp hq))]
     (hs : P ≤ P.map T ⊔ Q) :
     ∃ p : R[X], p.eval 0 = 1 ∧ P ≤ Q.comap (aeval T p) := by
   let D : End R (P.Subquotient Q) := Subquotient.map T hp hq

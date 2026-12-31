@@ -6,12 +6,16 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Surjective
+public import Mathlib.LinearAlgebra.TensorProduct.Tower
+import TauCeti.LinearAlgebra.End.Aeval
+import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
 
 /-! # Clearing denominators by polynomials invertible at zero -/
 
 public section
 
 open Polynomial Module
+open scoped TensorProduct
 
 namespace Submodule
 
@@ -29,6 +33,11 @@ variable {P Q : Submodule R M} {T : End R M}
 /-- Elementwise criterion for polynomial denominators. -/
 theorem hasPolynomialDenominators_iff {H : Submodule R M} : H.HasPolynomialDenominators T ↔
     ∀ x : M, ∃ p : R[X], IsUnit (p.eval 0) ∧ aeval T p x ∈ H := Iff.rfl
+
+/-- The constant polynomial one clears denominators for the full module. -/
+@[simp] theorem hasPolynomialDenominators_top (T : End R M) :
+    (⊤ : Submodule R M).HasPolynomialDenominators T :=
+  fun _ ↦ ⟨1, by simp, mem_top⟩
 
 /-- Two denominators can be multiplied to clear an intersection.
 Only the first submodule needs to be invariant. -/
@@ -58,5 +67,36 @@ theorem hasPolynomialDenominators_of_finite_subquotient (hq : Q ≤ Q.comap T)
   obtain ⟨P, hx, hp, hs, hf⟩ := h x
   obtain ⟨p, hp₀, he⟩ := exists_eval_zero_eq_one_le_comap_aeval hp hq hs
   exact ⟨p, hp₀.symm ▸ isUnit_one, he hx⟩
+
+/-- After arbitrary scalar extension each element still admits a denominator
+over the original ring. Invariance of the target allows denominators for
+summands to be multiplied. -/
+theorem exists_aeval_mem_baseChange
+    {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    {P Q : Submodule R M} {T : End R M} (ht : Q ≤ Q.comap T)
+    (h : ∀ x ∈ P, ∃ p : R[X], IsUnit (p.eval 0) ∧ aeval T p x ∈ Q)
+    {A : Type*} [Semiring A] [Algebra R A] {x : A ⊗[R] M} (hx : x ∈ P.baseChange A) :
+    ∃ p : R[X], IsUnit (p.eval 0) ∧ (aeval T p).baseChange A x ∈ Q.baseChange A := by
+  have hm (p : R[X]) {y : A ⊗[R] M} (hy : y ∈ Q.baseChange A) :
+      (aeval T p).baseChange A y ∈ Q.baseChange A :=
+    baseChange_apply_mem_baseChange (f := aeval T p)
+      (fun _ hz ↦ aeval_apply_smul_mem_of_le_comap hz p T ht) hy
+  obtain ⟨y, rfl⟩ := hx
+  induction y using TensorProduct.inductionOn with
+  | tmul a m =>
+    obtain ⟨p, hp, he⟩ := h _ m.property
+    refine ⟨p, hp, ?_⟩
+    rw [LinearMap.baseChange_tmul, LinearMap.baseChange_tmul]
+    exact tmul_mem_baseChange_of_mem a he
+  | add y z hy hz =>
+    obtain ⟨p, hp, hy⟩ := hy
+    obtain ⟨q, hq, hz⟩ := hz
+    refine ⟨q * p, by rw [eval_mul]; exact hq.mul hp, ?_⟩
+    rw [map_add, map_add]
+    apply add_mem
+    · rw [map_mul, LinearMap.baseChange_mul, mul_apply_eq_comp]
+      exact hm q hy
+    · rw [mul_comm q, map_mul, LinearMap.baseChange_mul, mul_apply_eq_comp]
+      exact hm p hz
 
 end Submodule
