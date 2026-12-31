@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicGeometry.Cohomology.CohomologyAndBaseChange
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat.Basic
 import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Kernels
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.Exact
 import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.Polynomial
@@ -95,8 +94,9 @@ noncomputable def cokernelCohomologyZeroProdEquiv
     (p : Γ(cokernel f, D(0)) × Γ(cokernel f, D(1))) :
     (cokernel f).presheaf.map D(0).leTop.op (cohomologyZeroEquiv (cokernel f)
       ((cokernelCohomologyZeroProdEquiv R f hf).symm p)) = p.1 := by
-  simpa only [cokernelCohomologyZeroProdEquiv_apply, cohomologyZeroLinearEquiv_apply]
-    using! congrArg Prod.fst ((cokernelCohomologyZeroProdEquiv R f hf).apply_symm_apply p)
+  exact cohomologyZeroProdEquivOfSubsingletonInf_symm_left (cokernel f)
+    (basicOpen_coord_sup_eq_top R) ((f.subsingleton_cokernel_iff_surjective_app
+      ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))).mpr hf) p
 
 /-- Restricting the glued section to chart 1 recovers its second component. -/
 @[simp] theorem cokernelCohomologyZeroProdEquiv_symm_right
@@ -104,8 +104,9 @@ noncomputable def cokernelCohomologyZeroProdEquiv
     (p : Γ(cokernel f, D(0)) × Γ(cokernel f, D(1))) :
     (cokernel f).presheaf.map D(1).leTop.op (cohomologyZeroEquiv (cokernel f)
       ((cokernelCohomologyZeroProdEquiv R f hf).symm p)) = p.2 := by
-  simpa only [cokernelCohomologyZeroProdEquiv_apply, cohomologyZeroLinearEquiv_apply]
-    using! congrArg Prod.snd ((cokernelCohomologyZeroProdEquiv R f hf).apply_symm_apply p)
+  exact cohomologyZeroProdEquivOfSubsingletonInf_symm_right (cokernel f)
+    (basicOpen_coord_sup_eq_top R) ((f.subsingleton_cokernel_iff_surjective_app
+      ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))).mpr hf) p
 
 end
 

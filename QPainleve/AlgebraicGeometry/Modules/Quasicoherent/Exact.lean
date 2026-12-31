@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Exact
 import TauCeti.Algebra.Category.FGModuleCat.Exact
 import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
 import TauCeti.AlgebraicGeometry.Modules.FiniteType
-import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
 
 /-! # Quasi-coherence and finite generation in exact sequences -/
 
