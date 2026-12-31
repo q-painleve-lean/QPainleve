@@ -94,6 +94,21 @@ private theorem opposite_denominators_shift (r s : ℤ) :
   · apply map_le_iff_le_comap.mp
     exact (smul_inf_opposite he u m r s).le.trans (by rw [hm, add_zero, sub_zero])
 
+/-- Every nonvertical principal part of an invariant submodule already
+comes from its intersection with the two vertical cuts, hence also from
+any intermediate submodule. Only invariance under the horizontal monomial
+of positive weight on this row is needed. -/
+theorem map_mkQ_eq_of_inf_opposite_le {S Y : Submodule R M}
+    (hs : S ∈ (D).invtSubmodule) (hs' : S ≤ ⨆ j, G j) (r s n : ℤ)
+    (hy : (E u r ⊓ E (-u) s) ⊓ S ≤ Y) (hle : Y ≤ S) :
+    S.map (G n).mkQ = Y.map (G n).mkQ := by
+  obtain ⟨hd, ht, _⟩ := opposite_denominators_shift he hv hg ha hx hw r s
+  refine le_antisymm (map_le_iff_le_comap.mpr ?_) (map_mono hle)
+  rw [comap_map_mkQ]
+  rw [inf_comm] at hy
+  exact (hd.inf_sup_inf_eq_of_mem_invtSubmodule ha ht hs hs' n).ge.trans
+    (sup_le_sup inf_le_right hy)
+
 include hex
 
 /-- At every nonvertical cut, jets on the intersection of vertical cuts

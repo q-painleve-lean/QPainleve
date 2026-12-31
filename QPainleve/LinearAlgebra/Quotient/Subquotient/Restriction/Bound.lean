@@ -45,25 +45,18 @@ theorem surjective_restriction_comp_subtype_iff (P : ι → Submodule A M)
     Function.Surjective (((Subquotient.restriction P Q).restrictScalars R).comp
       (U.comap ((⨅ i, P i).subtype.restrictScalars R)).subtype) ↔
       ∀ y : ∀ i, P i, ∃ x ∈ U, ∀ i, x - (y i).val ∈ Q i := by
-  rw [surjective_restriction_comp_subtype_iff_sup, eq_top_iff']
+  have he : ⇑(Subquotient.restriction P Q) = fun x ↦
+      Subquotient.simultaneous P Q (Quotient.mk x) := by
+    funext x i
+    rw [Subquotient.restriction_apply, Subquotient.simultaneous_mk]
+  simp only [LinearMap.coe_comp, LinearMap.coe_restrictScalars, he]
+  refine (Subquotient.surjective_simultaneous_mk_iff P Q (· ∈ U)).trans ?_
   refine forall_congr' fun y ↦ ?_
-  rw [mem_sup]
   constructor
-  · rintro ⟨_, ⟨x, rfl⟩, w, hw, hw'⟩
-    refine ⟨x.val.val, x.prop, fun i ↦ ?_⟩
-    rw [← hw', Pi.add_apply, Submodule.coe_add]
-    change x.val.val - (x.val.val + (w i).val) ∈ Q i
-    rw [sub_add_cancel_left]
-    exact (Q i).neg_mem (hw i (Set.mem_univ _))
+  · rintro ⟨x, _, hx, hq⟩
+    exact ⟨x, hx, hq⟩
   · rintro ⟨x, hx, hq⟩
-    have hp : x ∈ ⨅ i, P i := (mem_iInf _).mpr fun i ↦
-      ((P i).sub_mem_iff_left (y i).prop).mp (h i (hq i))
-    let v : ↥(⨅ i, P i) := ⟨x, hp⟩
-    let u : ∀ i, P i := fun i ↦ inclusion (iInf_le P i) v
-    refine ⟨u, ⟨⟨v, hx⟩, rfl⟩, y - u, ?_, add_sub_cancel ..⟩
-    intro i _
-    change (y i).val - x ∈ Q i
-    rw [← neg_sub]
-    exact (Q i).neg_mem (hq i)
+    exact ⟨x, (mem_iInf _).mpr fun i ↦
+      ((P i).sub_mem_iff_left (y i).prop).mp (h i (hq i)), hx, hq⟩
 
 end Submodule

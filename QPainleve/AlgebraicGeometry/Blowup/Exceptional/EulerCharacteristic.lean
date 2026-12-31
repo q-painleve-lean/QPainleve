@@ -10,7 +10,7 @@ public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.AlgebraicGeometry.LineBundle.EulerCharacteristic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import QPainleve.AlgebraicGeometry.Blowup.Exceptional.Class
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Cohomology.Restriction
 import TauCeti.AlgebraicGeometry.Blowup.Point.EulerCharacteristic
 import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.TwistingSheaf.NegativeTwist
 import TauCeti.AlgebraicGeometry.IdealSheaf.EulerCharacteristic

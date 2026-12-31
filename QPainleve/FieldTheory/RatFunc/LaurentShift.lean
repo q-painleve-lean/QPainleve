@@ -46,12 +46,8 @@ theorem LaurentPolynomial.existsUnique_ratFunc_shift
   have : IsFractionRing K[T;T⁻¹] (RatFunc K) := isFractionRing_ratFunc_of_laurent K
   have hq : (K[T;T⁻¹]⁰).map (rescaleEquiv q).toRingEquiv.toRingHom = K[T;T⁻¹]⁰ :=
     MulEquivClass.map_nonZeroDivisors (rescaleEquiv q)
-  refine IsLocalizedModule.existsUnique_bijective_semilinear (RatFunc K) (RatFunc K)
-    f f F (p := K[T;T⁻¹]⁰) (q := K[T;T⁻¹]⁰) (Submonoid.map_le_iff_le_comap.mp hq.le)
-      ?_ hf ?_
-  · intro t ht
-    obtain ⟨r, hr, rfl⟩ := hq.ge ht
-    exact ⟨r, hr, dvd_refl _⟩
+  refine IsLocalizedModule.existsUnique_bijective_semilinear_of_map_eq (RatFunc K) (RatFunc K)
+    f f F hq hf ?_
   intro a
   change TauCeti.RatFunc.rescale q (laurentToRatFunc K a) =
     laurentToRatFunc K (rescaleEquiv q a)
