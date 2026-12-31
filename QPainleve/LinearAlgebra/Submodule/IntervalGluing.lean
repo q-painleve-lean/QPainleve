@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Submodule.DirectedGluing
 public import QPainleve.Order.OppositeChains
-import Mathlib.Order.Interval.Set.SuccPred
+public import QPainleve.LinearAlgebra.LinearPMap.IntervalGluing
 import Mathlib.Order.SuccPred.Int
 import TauCeti.Algebra.Group.Action.Pow
 import TauCeti.LinearAlgebra.Submodule.EqOn
@@ -62,34 +62,6 @@ theorem existsUnique_extension_of_inf_sup [Preorder ι] [IsDirectedOrder ι] [Is
     (fun i ↦ ⟨(i, i), he le_rfl le_rfl⟩)
 
 open Set Order in
-private theorem exists_isLUB_image_Icc [LinearOrder ι] [SuccOrder ι] [IsSuccArchimedean ι]
-    (p : ι → M →ₛₗ.[σ] N)
-    (hs : ∀ a i, a ≤ i → (⨆ k ∈ Icc a i, (p k).domain) ⊓ (p (succ i)).domain ≤ (p i).domain)
-    (hf : ∀ i (x : (p i).domain) (y : (p (succ i)).domain),
-      x.val = y.val → p i x = p (succ i) y)
-    {a b : ι} (hab : a ≤ b) :
-    ∃ u, IsLUB (p '' Icc a b) u ∧ u.domain = ⨆ k ∈ Icc a b, (p k).domain := by
-  refine Succ.rec ?_ ?_ hab
-  · rw [Icc_self, image_singleton, iSup_singleton]
-    exact ⟨_, isLUB_singleton, rfl⟩
-  · rintro j hj ⟨u, hu, hd⟩
-    have le : p j ≤ u := hu.1 (mem_image_of_mem _ (right_mem_Icc.mpr hj))
-    have agree (x : u.domain) (y : (p (succ j)).domain) (e : x.val = y.val) :
-        u x = p (succ j) y := by
-      have hx : x.val ∈ (p j).domain := hs a j hj ⟨hd ▸ x.prop, e.symm ▸ y.prop⟩
-      have e' : p j ⟨x.val, hx⟩ = u x := le.2 rfl
-      exact e'.symm.trans (hf j _ y e)
-    rw [← insert_Icc_right_eq_Icc_succ (hj.trans (le_succ j)), image_insert_eq,
-      iSup_insert]
-    refine ⟨u.sup _ agree, ⟨?_, ?_⟩, ?_⟩
-    · rintro z (rfl | hz)
-      · exact u.right_le_sup _ agree
-      · exact (hu.1 hz).trans (u.left_le_sup _ agree)
-    · exact fun v hv ↦ LinearPMap.sup_le agree (hu.2 (fun z hz ↦ hv (mem_insert_of_mem _ hz)))
-        (hv (mem_insert _ _))
-    · rw [LinearPMap.domain_sup, hd, sup_comm]
-
-open Set Order in
 /-- If the next piece meets the span of each preceding interval only in the
 last piece, agreement on adjacent overlaps suffices for unique extension.
 This applies even when two distant pieces do not generate the intervening ones. -/
@@ -103,7 +75,8 @@ theorem existsUnique_extension_of_biSup_Icc_inf_le
   let p (i : ι) : M →ₛₗ.[σ] N := ⟨A i, f i⟩
   let B := {b : ι × ι // b.1 ≤ b.2}
   have ex (b : B) : ∃ u, IsLUB (p '' Icc b.val.1 b.val.2) u :=
-    (exists_isLUB_image_Icc p hs hf b.prop).imp fun _ h ↦ h.1
+    (LinearPMap.exists_isLUB_image_Icc p b.prop (fun i hi ↦ hs _ i hi.1)
+      (fun i _ ↦ hf i)).imp fun _ h ↦ h.1
   choose u hu using ex
   have hd : Directed (· ≤ ·) u := by
     rintro ⟨⟨a, b⟩, hab⟩ ⟨⟨c, d⟩, hcd⟩
