@@ -81,7 +81,20 @@ variable {R A M : Type*} [CommRing R] [CommRing A] [Algebra R A]
     [Algebra R[X] A] [IsScalarTower R R[X] A] (S : Submonoid R[X]) [IsLocalization S A]
     [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M]
 
-include S in
+include S
+
+/-- A modification on a localized affine line preserves finite projectivity
+when its quotient is finitely presented there and projective over the base. -/
+theorem finite_projective_of_le_localization_polynomial_of_finitePresentation {U V : Submodule A M}
+    (h : V ≤ U) [Module.Finite A U] [Projective A U]
+    [Module.FinitePresentation A (U ⧸ V.comap U.subtype)] [Projective R (U ⧸ V.comap U.subtype)] :
+    Module.Finite A V ∧ Projective A V := by
+  let L := V.comap U.subtype
+  have : Module.Finite A (ker L.mkQ) := .of_fg (FinitePresentation.fg_ker _ L.mkQ_surjective)
+  have := L.mkQ.projective_ker_of_projective_localization_polynomial S L.mkQ_surjective
+  let e := (LinearEquiv.ofEq _ _ (ker_mkQ L)).trans (comapSubtypeEquivOfLe h)
+  exact ⟨Module.Finite.equiv e, Projective.of_equiv e⟩
+
 /-- Modifying a finite projective module on an open part of the affine
 line by a finite projective quotient over the base preserves finite
 projectivity. The quotient need not be supported on a split divisor. -/
@@ -92,9 +105,6 @@ theorem finite_projective_of_le_localization_polynomial {U V : Submodule A M}
   let L := V.comap U.subtype
   have := finitePresentation_of_projective R (U ⧸ L)
   have := FinitePresentation.localization_polynomial (A := A) (N := U ⧸ L) S
-  have : Module.Finite A (ker L.mkQ) := .of_fg (FinitePresentation.fg_ker _ L.mkQ_surjective)
-  have := L.mkQ.projective_ker_of_projective_localization_polynomial S L.mkQ_surjective
-  let e := (LinearEquiv.ofEq _ _ (ker_mkQ L)).trans (comapSubtypeEquivOfLe h)
-  exact ⟨Module.Finite.equiv e, Projective.of_equiv e⟩
+  exact finite_projective_of_le_localization_polynomial_of_finitePresentation S h
 
 end Submodule

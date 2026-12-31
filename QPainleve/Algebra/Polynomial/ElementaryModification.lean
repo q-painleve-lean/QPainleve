@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.RingTheory.Polynomial.Projective
+public import QPainleve.RingTheory.Polynomial.Projective
 
 /-!
 # Lattice modifications on the affine line
@@ -35,13 +35,8 @@ theorem finite_projective_of_le_of_finitePresentation
     [Module.FinitePresentation R[X] (L ⧸ N.comap L.subtype)]
     [Module.Projective R (L ⧸ N.comap L.subtype)] :
     Module.Finite R[X] N ∧ Module.Projective R[X] N := by
-  let W := N.comap L.subtype
-  let := TauCeti.Polynomial.projective_of_projective_quotient W
-  have hfg := Module.FinitePresentation.fg_ker W.mkQ W.mkQ_surjective
-  rw [ker_mkQ] at hfg
-  let := Module.Finite.iff_fg.mpr hfg
-  let e := comapSubtypeEquivOfLe h
-  exact ⟨Module.Finite.equiv e, Module.Projective.of_equiv e⟩
+  have : IsLocalization (⊥ : Submonoid R[X]) R[X] := IsLocalization.self bot_le
+  exact finite_projective_of_le_localization_polynomial_of_finitePresentation (⊥ : Submonoid R[X]) h
 
 /-- A polynomial lattice with finite projective quotient over the base
 is finite projective over the polynomial ring, independently of support. -/
@@ -49,9 +44,7 @@ theorem finite_projective_of_le {N L : Submodule R[X] M} (h : N ≤ L)
     [Module.Finite R[X] L] [Module.Projective R[X] L]
     [Module.Finite R (L ⧸ N.comap L.subtype)] [Module.Projective R (L ⧸ N.comap L.subtype)] :
     Module.Finite R[X] N ∧ Module.Projective R[X] N := by
-  let W := N.comap L.subtype
-  let := Module.finitePresentation_of_projective R (L ⧸ W)
-  let := Module.FinitePresentation.polynomial_of_finitePresentation R (L ⧸ W)
-  exact finite_projective_of_le_of_finitePresentation h
+  have : IsLocalization (⊥ : Submonoid R[X]) R[X] := IsLocalization.self bot_le
+  exact finite_projective_of_le_localization_polynomial (⊥ : Submonoid R[X]) h
 
 end Polynomial
