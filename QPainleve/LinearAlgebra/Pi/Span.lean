@@ -36,17 +36,4 @@ theorem span_pi_of_zero_mem {A : ∀ i, Set (M i)} (h : ∀ i, 0 ∈ A i) :
     simpa using hv
   · simpa [hj] using h j
 
-/-- A span splits as a product exactly when it contains every tuple
-formed by choosing each coordinate from a separate generator. -/
-theorem span_eq_pi_map_proj_iff {A : Set (∀ i, M i)} (h : (0 : ∀ i, M i) ∈ A) :
-    span R A = pi Set.univ (fun i ↦ (span R A).map (proj i)) ↔
-      ∀ x : ∀ i, M i, (∀ i, ∃ y ∈ A, y i = x i) → x ∈ span R A := by
-  let B i := (proj i : (∀ i, M i) →ₗ[R] M i) '' A
-  have he : pi Set.univ (fun i ↦ (span R A).map (proj i)) = span R (Set.pi Set.univ B) := by
-    rw [span_pi_of_zero_mem (A := B) (fun i ↦ ⟨0, h, rfl⟩)]
-    simp only [map_span, B]
-  rw [he, le_antisymm_iff, and_iff_right (span_mono (show A ⊆ Set.pi Set.univ B from
-    fun y hy i _ ↦ ⟨y, hy, rfl⟩)), span_le]
-  exact ⟨fun hs x hx ↦ hs (fun i _ ↦ hx i), fun hs x hx ↦ hs x fun i ↦ hx i (Set.mem_univ _)⟩
-
 end Submodule

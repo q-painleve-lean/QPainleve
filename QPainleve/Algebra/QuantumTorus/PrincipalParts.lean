@@ -6,14 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
-public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Criterion
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Slopes
 import QPainleve.LinearAlgebra.End.Invariant
 
 /-! # Principal parts of torus submodules at one end
 
 An expansion at zero can use the coordinate operator, and one at
-infinity its inverse. Each statement concerns a single end. The
+infinity its inverse. The result concerns a single end. The
 submodule need not have finite rank or carry a chosen Laurent basis.
 -/
 
@@ -39,26 +38,8 @@ variable [IsNoetherianRing R]
     (hL : ∀ i, ∀ w ∈ S, f w i ∈ span R⸨X⸩ (L i : Set (M i)))
 
 local notation "A" => (fun i ↦ Submodule.comap (Submodule.subtype S) (P i))
-local notation "V" => (span R⸨X⸩ (f '' (S : Set W)))
 
-include hS hx hL
-
-/-- Finiteness of the obstruction for the induced rows is equivalent to
-splitting the series span. No difference equation on the factors is needed. -/
-theorem finite_cokernel_pi_mkQ_iff_span_image_eq_pi
-    (hfg : ∀ i, (L i).FG) (hp : ∀ i, ∀ w ∈ S, w ∈ P i ↔ f w i ∈ L i) :
-    Module.Finite R ((∀ i, S ⧸ A i) ⧸
-      LinearMap.range (LinearMap.pi fun i ↦ Submodule.mkQ (A i))) ↔
-      V = Submodule.pi Set.univ (fun i ↦ Submodule.map (proj i) V) := by
-  have hX := ((p.mapsTo_lift_iff S).mp hS).1
-  have hm := hX k
-  have hg : Surjective ((p.X ^ k).val.restrict (p := S) hm) :=
-    hm.restrict_surjective_iff.mpr (Module.End.surjOn_zpow_of_mapsTo_neg (hX (-k)))
-  rw [Set.image_eq_range]
-  exact finite_cokernel_pi_mkQ_iff_span_eq_pi_map_proj (f := f.domRestrict S)
-    hfg (fun i w ↦ hp i w w.property) (fun i w ↦ hL i w w.property) hg
-    (fun w ↦ hx w w.property)
-
+include hS hx hL in
 /-- Simultaneous one-end approximation for every torus submodule, with
 no choice of a basis and no invariance hypothesis on a completed span.
 Distinct slopes are required only among the factors at this end. -/
