@@ -25,9 +25,6 @@ the coordinate is multiplied by `q` under `qShift`, in chart one by `q⁻¹`. -/
 def torusChart : Spec (.of R[T;T⁻¹]) ⟶ projectiveLine R :=
   polynomialPoint R (algebraMap R R[T;T⁻¹]) i (T 1)
 
-theorem torusChart_one : torusChart R 1 = torusInclusion R :=
-  (torusInclusion_eq_polynomialPoint R).symm
-
 theorem torusChart_eq_comp :
     torusChart R i = Spec.map (CommRingCat.ofHom Polynomial.toLaurent) ≫ polynomialChartι R i := by
   rw [torusChart, polynomialPoint_def]
