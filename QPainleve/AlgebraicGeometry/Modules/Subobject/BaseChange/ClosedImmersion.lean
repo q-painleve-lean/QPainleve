@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.BaseChange.Ideal
 public import QPainleve.AlgebraicGeometry.Modules.Subobject.ClosedImmersion
 import TauCeti.CategoryTheory.Subobject.FactorThru
-import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Pullback
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 
 /-! # Base change for recovery from a closed subscheme -/
@@ -18,15 +18,6 @@ open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
 open CategoryTheory.Limits hiding pullback
 
 universe u
-
-/-- Ideal multiples pull back by image without any flatness condition. -/
-theorem AlgebraicGeometry.Scheme.IdealSheafData.pulled_imageSubobject_tensorSheafι
-    {X X' : Scheme.{u}} (I : X.IdealSheafData) (p : X' ⟶ X) (M : X.Modules) :
-    pulled p (imageSubobject (I.tensorSheafι M)) =
-      imageSubobject ((I.comap p).tensorSheafι ((pullback p).obj M)) := by
-  rw [pulled_imageSubobject,
-    ← imageSubobject_comp_eq_of_epi (Functor.LaxMonoidal.μ (pullback p) M I.sheaf),
-    I.μ_pullback_map_tensorSheafι, imageSubobject_comp_eq_of_epi]
 
 namespace CategoryTheory.IsPullback
 
