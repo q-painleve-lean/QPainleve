@@ -1,0 +1,116 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import Mathlib.LinearAlgebra.Quotient.Basic
+public import TauCeti.Algebra.DirectSum.Module
+import TauCeti.LinearAlgebra.Submodule.EqOn
+
+/-!
+# Gluing vertex modules along edge modules
+
+Each edge has a module mapping to the modules at both endpoints. The gluing
+identifies the two images by quotienting the direct sum of vertex modules
+by the range of the boundary. The universal property and spanning formula
+apply without injectivity or finiteness hypotheses.
+-/
+
+public noncomputable section
+
+open scoped DirectSum
+open LinearMap
+
+namespace DirectSum
+
+variable {R : Type*} [Ring R] {V E : Type*} [DecidableEq V] [DecidableEq E]
+    (H : V → Type*) [∀ i, AddCommGroup (H i)] [∀ i, Module R (H i)]
+    {K : E → Type*} [∀ e, AddCommGroup (K e)] [∀ e, Module R (K e)]
+    (s t : E → V) (l : ∀ e, K e →ₗ[R] H (s e)) (r : ∀ e, K e →ₗ[R] H (t e))
+
+/-- The signed difference between the two endpoint maps on each edge. -/
+def gluingBoundary : (⨁ e, K e) →ₗ[R] ⨁ i, H i :=
+  toModule R E _ fun e ↦ (lof R V H (s e)).comp (l e) - (lof R V H (t e)).comp (r e)
+
+@[simp] theorem gluingBoundary_lof (e : E) (x : K e) :
+    gluingBoundary H s t l r (lof R E K e x) =
+      lof R V H (s e) (l e x) - lof R V H (t e) (r e x) := by
+  rw [gluingBoundary, toModule_lof, LinearMap.sub_apply, comp_apply, comp_apply]
+
+/-- The module obtained by identifying the two images of each edge module. -/
+abbrev Gluing := (⨁ i, H i) ⧸ (gluingBoundary H s t l r).range
+
+namespace Gluing
+
+local notation "W" => Gluing H s t l r
+local notation "δ" => gluingBoundary H s t l r
+
+/-- The canonical map from a vertex module to the gluing. -/
+def vertex (i : V) : H i →ₗ[R] W := (δ).range.mkQ.comp (lof R V H i)
+
+local notation "ι" => vertex H s t l r
+
+/-- A vertex element vanishes precisely when it is a boundary. -/
+theorem vertex_eq_zero_iff (i : V) (x : H i) :
+    ι i x = 0 ↔ lof R V H i x ∈ (δ).range :=
+  Submodule.Quotient.mk_eq_zero _
+
+/-- The two endpoint maps agree in the gluing. -/
+theorem vertex_left_eq_vertex_right (e : E) (x : K e) :
+    ι (s e) (l e x) = ι (t e) (r e x) := by
+  rw [vertex, vertex, comp_apply, comp_apply, ← sub_eq_zero, ← map_sub,
+    ← gluingBoundary_lof H s t l r, ← mem_ker, Submodule.ker_mkQ]
+  exact mem_range_self _ _
+
+/-- The common map from an edge module to the gluing. -/
+def edge (e : E) : K e →ₗ[R] W := (ι (s e)).comp (l e)
+
+@[simp] theorem edge_apply (e : E) (x : K e) : edge H s t l r e x = ι (s e) (l e x) := by rfl
+
+theorem edge_eq_vertex_comp_right (e : E) : edge H s t l r e = (ι (t e)).comp (r e) :=
+  LinearMap.ext (vertex_left_eq_vertex_right H s t l r e)
+
+/-- The vertex images generate the gluing. -/
+theorem iSup_range_vertex : ⨆ i, (ι i).range = ⊤ := by
+  rw [← range_toModule, range_eq_top]
+  have he : toModule R V _ (ι) = (δ).range.mkQ :=
+    LinearMap.ext fun z ↦ (toModule.unique R (δ).range.mkQ z).symm
+  rw [he]
+  exact (δ).range.mkQ_surjective
+
+variable {M : Type*} [AddCommGroup M] [Module R M]
+
+/-- A map out of the gluing is determined by its restrictions to the vertices. -/
+@[ext] theorem hom_ext {a b : W →ₗ[R] M}
+    (h : ∀ i x, a (ι i x) = b (ι i x)) : a = b := by
+  apply Submodule.hom_ext_of_iSup_eq_top (iSup_range_vertex H s t l r)
+  rintro i _ ⟨x, rfl⟩
+  exact h i x
+
+variable (f : ∀ i, H i →ₗ[R] M)
+    (hf : ∀ e x, f (s e) (l e x) = f (t e) (r e x))
+
+/-- Extend a compatible family of maps from the vertices. -/
+def lift : W →ₗ[R] M :=
+  (δ).range.liftQ (toModule R V M f) (by
+    rw [range_le_ker_iff]
+    apply DirectSum.linearMap_ext R
+    intro e
+    apply LinearMap.ext
+    intro x
+    rw [comp_apply, comp_apply, gluingBoundary_lof, map_sub, toModule_lof, toModule_lof,
+      hf, sub_self, comp_apply, LinearMap.zero_apply])
+
+@[simp] theorem lift_vertex (i : V) (x : H i) :
+    lift H s t l r f hf (ι i x) = f i x := by
+  change (toModule R V M f) (lof R V H i x) = _
+  rw [toModule_lof]
+
+theorem range_lift : (lift H s t l r f hf).range = ⨆ i, (f i).range := by
+  rw [lift, Submodule.range_liftQ, range_toModule]
+
+end Gluing
+
+end DirectSum
