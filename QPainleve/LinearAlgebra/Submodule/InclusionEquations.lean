@@ -7,9 +7,9 @@ module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
-import TauCeti.LinearAlgebra.BilinearMap.BaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Hom
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
+import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 
 /-!
 # Submodule inclusion equations
@@ -63,13 +63,6 @@ variable {S : Type*}
 
 section
 variable [CommSemiring S] [Algebra R S]
-
-private theorem liftBaseChange_eq_baseChange₂
-    {A : Type*} {B : Type*} [AddCommMonoid A] [AddCommMonoid B] [Module R A] [Module R B]
-    (f : M →ₗ[R] A →ₗ[R] B) :
-    (baseChangeHom R S A B ∘ₗ f).liftBaseChange S = f.baseChange₂ S := by
-  ext
-  simp
 
 /-- After comparison with the product and Hom spaces, each extended equation restricts
 the extended evaluation to the source and projects to the extended quotient. -/
