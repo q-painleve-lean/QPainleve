@@ -50,13 +50,6 @@ local notation "E" => Ray.mutationPivotIso b ρ hOpp c
 local notation "p" =>
   projectiveLine.polynomialPoint K (RingHom.id K) 0 (Units.val ((-1 : Kˣ) * c⁻¹))
 
-private theorem pivotCharacter_ne_zero :
-    m ≠ 0 := by
-  intro h
-  obtain ⟨x, hx⟩ := ρ.surjective_detCharacter b 1
-  have he : m x = 1 := hx
-  simp [h] at he
-
 private theorem pivotPoint_over :
     p ≫ (projectiveLine K ↘ Spec (.of K)) = 𝟙 _ := by
   simp [projectiveLine.polynomialPoint_over]
@@ -64,7 +57,7 @@ private theorem pivotPoint_over :
 local notation "F" => IdealSheafData.comap (Scheme.Hom.ker p) r
 
 local notation "hF" => Φ.isEffectiveCartier_characterRuling_fiber K m hs
-  (pivotCharacter_ne_zero b ρ) p (pivotPoint_over K c)
+  (b.detDualEquiv_toAddMonoidHom_ne_zero ρ.primitiveGenerator_ne_zero) p (pivotPoint_over K c)
 
 /-- The ray-divisor class in the marked mutation formula is the class of the actual
 scheme fiber over the pivot point of the ruling. -/
@@ -75,7 +68,8 @@ theorem Ray.exists_mutationFiberClass_eq_pivotFiber (hΦ : Φ.IsRegular) :
   let : Nonempty Φ.cones := ⟨ρ.toCone⟩
   refine ⟨hF, ?_⟩
   have hclass := Φ.toLineBundleClass_characterRuling_fiber K m hs
-    (pivotCharacter_ne_zero b ρ) p (pivotPoint_over K c) hΦ
+    (b.detDualEquiv_toAddMonoidHom_ne_zero ρ.primitiveGenerator_ne_zero) p
+    (pivotPoint_over K c) hΦ
   dsimp only at hclass
   rw [IsEffectiveCartier.toLineBundleClass_toCartierDivisor] at hclass
   have hcoeff (u : Φ.Ray) : b.det ![u.primitiveGenerator, v] = -m u.primitiveGenerator := by

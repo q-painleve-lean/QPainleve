@@ -128,7 +128,6 @@ theorem hasToricPresentation_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsCo
 
 /-- The canonical isomorphism identifying the original toric boundary of `X_Φ` with the strict
 boundary of `SurfacePair.ofInternalBlowup`. -/
-@[expose]
 def boundaryIso_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (b : Basis (Fin 2) ℤ N) {r : ℕ} (s : Fin r → Φ.Ray) (c : Fin r → Fˣ) :
     (Φ.boundaryIdealSheaf F).subscheme ≅ (ofInternalBlowup F hΦ hc b s c).boundary :=
@@ -212,7 +211,6 @@ def ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2
 
 /-- The canonical isomorphism identifying the original toric boundary of `X_Φ` with the strict
 boundary of `CyclePair.ofInternalBlowup`. -/
-@[expose]
 def boundaryIso_ofInternalBlowup (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (b : Basis (Fin 2) ℤ N) {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧

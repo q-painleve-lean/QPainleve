@@ -55,15 +55,6 @@ local notation "c[" j "]" => c (ofAdd (Pi.single j 1))
 local notation "K(" F ")" => Scheme.functionField (Fan.finiteFanScheme k F)
 local notation "hΦ" => Nonempty.intro (Ray.toCone Φ (s p))
 
-omit [DecidableEq ι] in
-private theorem pivotCharacter_ne_zero : χ(u p) ≠ 0 := by
-  intro h
-  apply (s p).primitiveGenerator_ne_zero
-  apply b.detDualEquiv.injective
-  ext x
-  simpa only [map_zero, LinearMap.zero_apply, LinearMap.toAddMonoidHom_coe,
-    zero_apply] using DFunLike.congr_fun h x
-
 /-- Specialization of the localized X chart at a fixed center character. The pivot binomial
 is nonzero because the pivot ray has a nonzero primitive generator. -/
 def mutationChartEval :
@@ -73,7 +64,7 @@ def mutationChartEval :
   let x j := Units.map (Φ.xEval k b s c).toMonoidHom (unitX j)
   refine xMutationChartEval p x ?_
   simpa [x] using (Φ.one_add_mul_functionFieldCharacter_ne_zero k (c[p] : k)
-    (pivotCharacter_ne_zero Φ b s p)).isUnit
+    (b.detDualEquiv_toAddMonoidHom_ne_zero (s p).primitiveGenerator_ne_zero)).isUnit
 
 /-- The X coordinate at a fixed center is its center parameter times its charge character. -/
 @[simp]

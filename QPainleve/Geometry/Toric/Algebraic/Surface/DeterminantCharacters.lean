@@ -29,11 +29,9 @@ theorem IsIntegralLattice.ker_realCharacter_detDualEquiv (hi : IsIntegralLattice
     (b : Module.Basis (Fin 2) ℤ N) {v : N} (hv : v ≠ 0) :
     (hi.realCharacter (b.detDualEquiv v).toAddMonoidHom).ker = ℝ ∙ i v := by
   let f := hi.realCharacter (b.detDualEquiv v).toAddMonoidHom
-  have hf : f ≠ 0 := by
-    intro hf
-    have hzero : (b.detDualEquiv v).toAddMonoidHom = 0 :=
-      hi.realCharacter_injective (hf.trans (map_zero hi.realCharacter).symm)
-    exact hv (b.detDualEquiv.map_eq_zero_iff.mp (LinearMap.toAddMonoidHom_injective hzero))
+  have hf : f ≠ 0 := fun hf ↦
+    b.detDualEquiv_toAddMonoidHom_ne_zero hv
+      (hi.realCharacter_injective (hf.trans (map_zero hi.realCharacter).symm))
   have := hi.finiteDimensional
   have hdim : Module.finrank ℝ V = 2 := by
     rw [← hi.finrank_eq, Module.finrank_eq_card_basis b, Fintype.card_fin]
