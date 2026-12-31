@@ -25,9 +25,14 @@ the coordinate is multiplied by `q` under `qShift`, in chart one by `q⁻¹`. -/
 def torusChart : Spec (.of R[T;T⁻¹]) ⟶ projectiveLine R :=
   polynomialPoint R (algebraMap R R[T;T⁻¹]) i (T 1)
 
+/-- The Laurent parameter gives the polynomial point of chart `i` at `T 1`. -/
+theorem torusChart_eq_polynomialPoint :
+    torusChart R i = polynomialPoint R (algebraMap R R[T;T⁻¹]) i (T 1) := by
+  rw [torusChart]
+
 theorem torusChart_eq_comp :
     torusChart R i = Spec.map (CommRingCat.ofHom Polynomial.toLaurent) ≫ polynomialChartι R i := by
-  rw [torusChart, polynomialPoint_def]
+  rw [torusChart_eq_polynomialPoint, polynomialPoint_def]
   congr 2
   ext <;> simp [← LaurentPolynomial.C_eq_algebraMap]
 
@@ -35,7 +40,7 @@ theorem torusChart_eq_comp :
 theorem torusChart_over :
     torusChart R i ≫ (projectiveLine R ↘ Spec (.of R)) =
       Spec.map (CommRingCat.ofHom (algebraMap R R[T;T⁻¹])) := by
-  rw [torusChart, polynomialPoint_over]
+  rw [torusChart_eq_polynomialPoint, polynomialPoint_over]
 
 local instance :
     IsOpenImmersion (Spec.map (CommRingCat.ofHom (Polynomial.toLaurent (R := R)))) :=
@@ -65,7 +70,7 @@ instance [Nontrivial R] : Nonempty ((torusChart R i) ''ᵁ ⊤) := by
 theorem torusChart_zero_comp_qShift (q : Rˣ) :
     torusChart R 0 ≫ (qShift R q).hom =
       Spec.map (CommRingCat.ofHom (rescale R q).toRingHom) ≫ torusChart R 0 := by
-  erw [torusChart, polynomialPoint_chartZero_comp_qShift,
+  erw [torusChart_eq_polynomialPoint, polynomialPoint_chartZero_comp_qShift,
     SpecMap_polynomialPoint, (rescale R q).comp_algebraMap]
   simp [← C_eq_algebraMap]
 
@@ -73,7 +78,7 @@ theorem torusChart_zero_comp_qShift (q : Rˣ) :
 theorem torusChart_one_comp_qShift (q : Rˣ) :
     torusChart R 1 ≫ (qShift R q).hom =
       Spec.map (CommRingCat.ofHom (rescale R q⁻¹).toRingHom) ≫ torusChart R 1 := by
-  erw [torusChart, polynomialPoint_chartOne_comp_qShift,
+  erw [torusChart_eq_polynomialPoint, polynomialPoint_chartOne_comp_qShift,
     SpecMap_polynomialPoint, (rescale R q⁻¹).comp_algebraMap]
   simp [← C_eq_algebraMap]
 

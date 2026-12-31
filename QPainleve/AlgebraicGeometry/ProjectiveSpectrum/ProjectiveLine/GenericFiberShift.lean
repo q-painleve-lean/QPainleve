@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TorusChart
-public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.TorusShift
+public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.Torus.Shift
 
 /-! # The shift on the generic fiber in the first Laurent coordinate -/
 

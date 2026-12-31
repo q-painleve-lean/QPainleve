@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.TorusSubmodule
+public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.Torus.Submodule
 public import TauCeti.AlgebraicGeometry.VectorBundle.Saturated.Basic
 
 /-! # Recovering torus submodules by saturation on a normal curve -/
