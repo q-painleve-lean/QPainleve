@@ -7,6 +7,9 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Invariant
 public import Mathlib.Algebra.Module.LocalizedModule.Submodule
+import QPainleve.Algebra.Module.LocalizedModule.Semilinear
+public import TauCeti.Algebra.Polynomial.Laurent.Basic
+import Mathlib.Algebra.Module.Torsion.Field
 
 /-! # Invariant submodules above a localized horizontal action -/
 
@@ -58,5 +61,55 @@ theorem forall_mem_invtSubmodule_comap_iff (V : Submodule L W) :
     comap_map_eq_of_injective hb.injective, ← hc,
     ← (localized'gi L p f).u_injective.eq_iff,
     ← (restrictScalars_injective K R M).eq_iff, eq_comm]
+
+open scoped LaurentPolynomial nonZeroDivisors
+open LaurentPolynomial Function
+
+section
+
+variable {K M : Type*} [CommRing K] [IsDomain K] {q : Kˣ} [AddCommMonoid M] [Module K M]
+    {a : OrientedTorus o h q →ₐ[K] Module.End K M}
+    [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
+    {W : Type*} [AddCommMonoid W] [Module K[T;T⁻¹] W]
+    {L : Type*} [CommSemiring L] [Algebra K[T;T⁻¹] L]
+    [Module L W] [IsScalarTower K[T;T⁻¹] L W]
+    {σ : L →+* L} {G : W →ₛₗ[σ] W}
+
+include hw in
+/-- An extension of the boundary character to the rational fibre is
+automatically bijective. On a nonzero fibre the scalar map must also
+be surjective, even when compatibility with rescaling is not assumed. -/
+theorem bijective_and_surjective_of_semiconj_boundary
+    (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
+    (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
+    [IsLocalization K[T;T⁻¹]⁰ L]
+    (hg : Function.Semiconj f (a (of (ofAdd (o.intersectionForm w)))) G) :
+    Function.Bijective G ∧ (Nontrivial W → Function.Surjective σ) := by
+  rcases subsingleton_or_nontrivial W with hW | hW
+  · exact ⟨bijective_of_subsingleton G, fun h ↦ (not_nontrivial_iff_subsingleton.mpr hW h).elim⟩
+  let : CommRing L := (algebraMap K[T;T⁻¹] L).commSemiringToCommRing
+  let : Field L := IsFractionRing.toField K[T;T⁻¹]
+  let : AddCommGroup W := Module.addCommMonoidToAddCommGroup L
+  let b := a (of (ofAdd (o.intersectionForm w)))
+  let F : M →ₛₗ[(rescaleEquiv q).toRingEquiv.toRingHom] M :=
+    { toFun := b
+      map_add' := map_add b
+      map_smul' := fun r y ↦ by
+        change b (r • y) = rescaleEquiv q r • b y
+        rw [rescaleEquiv_apply]
+        apply b.map_smul_of_map_T_one_smul
+        intro z
+        have hT (y : M) : (T 1 : K[T;T⁻¹]) • y = a (of (ofAdd x)) y := DFunLike.congr_fun hx y
+        rw [rescale_T, zpow_one, mul_smul, laurentPolynomialC_smul, hT, hT]
+        have hmul := congrArg a (oriented_boundary_mul o h q w x)
+        rw [map_mul, map_smul, map_mul, hw, zpow_one] at hmul
+        exact LinearMap.congr_fun hmul z }
+  have hb : Bijective F := (isUnit_map_ofAdd a (o.intersectionForm w)).smul_bijective
+  obtain ⟨hG, hσ⟩ := IsLocalizedModule.bijective_and_surjective_of_semiconj L L f f
+    (e := (rescaleEquiv q).toRingEquiv) (MulEquivClass.map_nonZeroDivisors (rescaleEquiv q))
+    hb (G := G) (fun y ↦ hg y)
+  exact ⟨hG, fun _ ↦ hσ⟩
+
+end
 
 end QPainleve.IntegralTorus

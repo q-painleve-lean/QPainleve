@@ -108,4 +108,33 @@ theorem existsUnique_bijective_semilinear_of_map_eq (hm : p.map σ = q)
   obtain ⟨r, hr, rfl⟩ := hm.ge ht
   exact ⟨r, hr, dvd_refl _⟩
 
+/-- An intertwining semilinear map on localizations of a semilinear
+equivalence is automatically bijective. When the target has faithful
+scalar action, compatibility on unlocalized vectors also determines the
+scalar map, which is surjective. -/
+theorem bijective_and_surjective_of_semiconj
+    [FaithfulSMul B N']
+    {e : R ≃+* A} {F : M →ₛₗ[e.toRingHom] N} {τ : S →+* B} {G : M' →ₛₗ[τ] N'}
+    (hm : p.map e.toRingHom = q) (hf : Function.Bijective F)
+    (he : ∀ x, g (F x) = G (f x)) :
+    Function.Bijective G ∧ Function.Surjective τ := by
+  have hτ (r : R) : τ (algebraMap R S r) = algebraMap A B (e.toRingHom r) := by
+    apply eq_of_smul_eq_smul (α := N')
+    intro y
+    obtain ⟨⟨n, t⟩, ht⟩ := IsLocalizedModule.surj q g y
+    obtain ⟨x, rfl⟩ := hf.surjective n
+    change t • y = g (F x) at ht
+    apply (smul_inj g t _ _).mp
+    rw [smul_comm t, smul_comm t, ht, he x, ← G.map_smulₛₗ, algebraMap_smul, ← map_smul,
+      ← he, F.map_smulₛₗ, map_smul, algebraMap_smul, he]
+  have hp := Submonoid.map_le_iff_le_comap.mp hm.le
+  have heq := IsLocalization.map_unique hp τ hτ (S := S)
+  subst τ
+  obtain ⟨G', ⟨hb, hG'⟩, -⟩ := existsUnique_bijective_semilinear_of_map_eq S B f g F hm hf
+    (τ := IsLocalization.map B e.toRingHom hp) (IsLocalization.map_eq hp)
+  have heq : G = G' := by
+    rw [(eq_mapSemilinear_iff S B f g hp F G).mpr (fun z ↦ (he z).symm),
+      (eq_mapSemilinear_iff S B f g hp F G').mpr (fun z ↦ (hG' z).symm)]
+  exact ⟨heq.symm ▸ hb, (IsLocalization.ringEquivOfRingEquiv S B e hm).surjective⟩
+
 end IsLocalizedModule
