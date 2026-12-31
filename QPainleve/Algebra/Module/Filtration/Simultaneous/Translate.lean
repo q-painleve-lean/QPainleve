@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous.Transport
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.IndependentLifts
 public import TauCeti.Algebra.Group.Action.Pow
 
 /-! # Translating simultaneous interpolation by a common shift -/
@@ -14,7 +14,9 @@ public section
 
 open scoped Pointwise
 
-namespace Submodule
+open Submodule
+
+namespace QPainleve
 
 variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     {F : ι → ℤ → Submodule R M} {b c d : ι → ℤ}
@@ -34,4 +36,4 @@ theorem surjective_simultaneous_add_zsmul {T : M ≃ₗ[R] M}
     (fun i ↦ map_le_iff_le_comap.mp (he i (d i)).le)
     (fun i ↦ (he i (c i)).ge.trans le_sup_left) hl
 
-end Submodule
+end QPainleve

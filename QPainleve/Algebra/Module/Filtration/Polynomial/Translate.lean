@@ -15,18 +15,9 @@ public section
 open scoped Pointwise
 open Polynomial Module
 
-namespace Submodule
+open Submodule
 
-/-- The linear equivalence given by multiplication by `X` carries each
-filtration step onto the step shifted by its row weight. -/
-theorem map_lsmul_X_eq_add {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
-    [Module R[X] M] [IsScalarTower R R[X] M]
-    {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
-    (hs : ∀ i n x, (X : R[X]) • x ∈ F i (n + b i) ↔ x ∈ F i n)
-    (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x) (i : ι) (n : ℤ) :
-    (F i n).map (LinearEquiv.ofBijective
-      ((LinearMap.lsmul R[X] M X).restrictScalars R) hz).toLinearMap = F i (n + b i) :=
-  map_equiv_eq_iff.mpr (hs i n)
+namespace QPainleve
 
 variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [Module R[X] M] [IsScalarTower R R[X] M]
@@ -90,6 +81,7 @@ theorem finitePresentation_and_flat_iInf_positiveStep_of_translate
   have := FinitePresentation.of_equiv j
   have := Flat.of_linearEquiv j.symm
   exact ⟨(finitePresentation_iInf_positiveStep_iff ha hs hz he h hb hx).mpr inferInstance,
-    flat_iInf_positiveStep ha hs hz he h hb hx, isPure_X_iInf_positiveStep haPos hsPos hz he h⟩
+    flat_iInf_positiveStep ha hs hz he h hb hx, isPure_X_iInf_positiveStep haPos hsPos hz
+      (surjective_restriction_positiveStep haPos hsPos he h hz.2)⟩
 
-end Submodule
+end QPainleve

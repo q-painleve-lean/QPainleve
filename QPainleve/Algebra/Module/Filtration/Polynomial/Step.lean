@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Adjoin.Polynomial.Basic
-public import Mathlib.Algebra.Module.LocalizedModule.Basic
+import TauCeti.Algebra.Module.Submodule.Map
 import TauCeti.Algebra.Algebra.Subalgebra.Lattice
-import QPainleve.Algebra.Module.Filtration.Localization
 import TauCeti.Algebra.Module.Submodule.Pointwise
 import TauCeti.Algebra.Group.Action.Pow
 
@@ -19,7 +18,20 @@ public section
 open scoped Pointwise
 open Polynomial
 
-namespace Submodule
+open Submodule
+
+namespace QPainleve
+
+/-- The linear equivalence given by multiplication by `X` carries each
+filtration step onto the step shifted by its row weight. -/
+theorem map_lsmul_X_eq_add {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    [Module R[X] M] [IsScalarTower R R[X] M]
+    {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
+    (hs : ∀ i n x, (X : R[X]) • x ∈ F i (n + b i) ↔ x ∈ F i n)
+    (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x) (i : ι) (n : ℤ) :
+    (F i n).map (LinearEquiv.ofBijective
+      ((LinearMap.lsmul R[X] M X).restrictScalars R) hz).toLinearMap = F i (n + b i) :=
+  map_equiv_eq_iff.mpr (hs i n)
 
 variable {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     [Module R[X] M] [IsScalarTower R R[X] M]
@@ -48,15 +60,19 @@ theorem mem_positiveStep {i : Pos} {n : ℤ} {x : M} :
 theorem restrictScalars_positiveStep (i : Pos) (n : ℤ) :
     (positiveStep ha hs i n).restrictScalars R = F i n := by rfl
 
+/-- Pulling a shifted positive step back along the coordinate recovers the original step. -/
+@[simp] theorem comap_lsmul_X_positiveStep (i : Pos) (n : ℤ) :
+    (positiveStep ha hs i (n + b i)).comap (LinearMap.lsmul R[X] M z) =
+      positiveStep ha hs i n := by
+  ext x
+  simp only [mem_comap, mem_positiveStep, LinearMap.lsmul_apply, hs i i.prop]
+
 /-- The coordinate takes each positive step onto the step one weight higher. -/
 theorem X_smul_positiveStep (hz : Function.Surjective fun x : M ↦ z • x)
     (i : Pos) (n : ℤ) :
     z • positiveStep ha hs i n = positiveStep ha hs i (n + b i) := by
-  have he : positiveStep ha hs i n =
-      (positiveStep ha hs i (n + b i)).comap (LinearMap.lsmul R[X] M z) := by
-    ext x
-    simp only [mem_comap, mem_positiveStep, LinearMap.lsmul_apply, hs i i.prop]
-  rw [← map_lsmul_eq_smul, he, map_comap_eq_of_surjective (show Function.Surjective
+  rw [← map_lsmul_eq_smul, ← comap_lsmul_X_positiveStep ha hs i n,
+    map_comap_eq_of_surjective (show Function.Surjective
     (LinearMap.lsmul R[X] M z) from hz)]
 
 /-- Multiplication by a power of the variable advances the row by the
@@ -66,22 +82,4 @@ theorem X_pow_smul_positiveStep (hz : Function.Surjective fun x : M ↦ z • x)
     z ^ k • positiveStep ha hs i n = positiveStep ha hs i (n + k • b i) :=
   TauCeti.pow_smul_eq_add_nsmul (X_smul_positiveStep ha hs hz i) k n
 
-/-- After inverting the variable the simultaneous positive lattice is the
-whole ambient module. No finiteness of the individual steps is needed. -/
-theorem isLocalizedModule_iInf_positiveStep [Finite Pos]
-    (hz : Function.Bijective fun x : M ↦ z • x)
-    (hex : ∀ i : Pos, ⨆ n, F i n = ⊤) (c : Pos → ℤ) :
-    IsLocalizedModule (Submonoid.powers z) (⨅ i, positiveStep ha hs i (c i)).subtype := by
-  apply IsLocalizedModule.iInf_of_positive_shift (P := positiveStep ha hs) hz _ _ _ c
-  · intro i a d h x hx
-    exact (mem_positiveStep ha hs).mpr (ha i i.prop h ((mem_positiveStep ha hs).mp hx))
-  · intro i
-    apply Submodule.restrictScalars_injective R
-    rw [restrictScalars_iSup, restrictScalars_top]
-    simpa only [restrictScalars_positiveStep] using hex i
-  · intro i n x hx
-    apply (mem_positiveStep ha hs).mpr
-    apply ha i i.prop (add_le_add_right (show 1 ≤ b i by exact i.prop) n)
-    exact (hs i i.prop n x).mpr ((mem_positiveStep ha hs).mp hx)
-
-end Submodule
+end QPainleve

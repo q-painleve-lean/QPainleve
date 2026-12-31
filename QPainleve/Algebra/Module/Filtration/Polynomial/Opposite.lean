@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Step
 public import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Bound
 
 /-! # Interpolation with the opposite rows kept bounded -/
 
@@ -17,7 +16,9 @@ public noncomputable section
 open scoped Pointwise
 open Polynomial
 
-namespace Submodule
+open Submodule
+
+namespace QPainleve
 
 section
 
@@ -31,10 +32,10 @@ local notation "Pos" => {i // 0 < b i}
 
 variable (c : ι → ℤ)
 
-local notation "Neg" => {i // ¬0 < b i}
+local notation "Nonpos" => {i // ¬0 < b i}
 local notation "E" => (⨅ i : Pos, positiveStep ha hs i (c i))
-local notation "V" => fun k : ℕ ↦ intersectionStep (fun i : Neg ↦ F i)
-  ((fun i : Neg ↦ c i) + k • (fun i : Neg ↦ b i))
+local notation "V" => fun k : ℕ ↦ intersectionStep (fun i : Nonpos ↦ F i)
+  ((fun i : Nonpos ↦ c i) + k • (fun i : Nonpos ↦ b i))
 
 /-- Imposing the opposite bounds inside the positive polynomial lattice
 recovers the original simultaneous band as a module over the base. -/
@@ -70,14 +71,30 @@ local notation "Pos" => {i // 0 < b i}
 
 variable {c : ι → ℤ}
 
-local notation "Neg" => {i // ¬0 < b i}
+local notation "Nonpos" => {i // ¬0 < b i}
 local notation "P" => fun i : Pos ↦ positiveStep ha hs i (c i)
-local notation "V" => fun k : ℕ ↦ intersectionStep (fun i : Neg ↦ F i)
-  ((fun i : Neg ↦ c i) + k • (fun i : Neg ↦ b i))
+local notation "V" => fun k : ℕ ↦ intersectionStep (fun i : Nonpos ↦ F i)
+  ((fun i : Nonpos ↦ c i) + k • (fun i : Nonpos ↦ b i))
 
 variable {d : ι → ℤ}
     (hd : ∀ i : {i // 0 < b i}, c i + b i ≤ d i)
     (hl : Function.Surjective (Subquotient.simultaneous (fun i ↦ F i (c i)) (fun i ↦ F i (d i))))
+
+/-- A band on just the positive rows suffices to interpolate first jets. -/
+theorem surjective_restriction_positiveStep_of_positive
+    {a e : Pos → ℤ} (he : ∀ i : Pos, a i + b i ≤ e i)
+    (h : Function.Surjective (Subquotient.simultaneous (fun i : Pos ↦ F i (a i))
+      (fun i ↦ F i (e i)))) (hz : Function.Surjective fun x : M ↦ z • x) :
+    Function.Surjective (Subquotient.restriction (fun i ↦ positiveStep ha hs i (a i))
+      (fun i ↦ z • positiveStep ha hs i (a i))) := by
+  rw [Subquotient.surjective_restriction_iff, Subquotient.surjective_simultaneous_iff_exists]
+  intro y
+  obtain ⟨x, hx, hxy⟩ := Subquotient.surjective_simultaneous_iff_exists.mp h
+    (fun i ↦ ⟨(y i).val, (mem_positiveStep ha hs).mp (y i).prop⟩)
+  refine ⟨x, (mem_iInf _).mpr fun i ↦ (mem_positiveStep ha hs).mpr ((mem_iInf _).mp hx i),
+    fun i ↦ ?_⟩
+  rw [X_smul_positiveStep ha hs hz, mem_positiveStep]
+  exact ha i i.prop (he i) (hxy i)
 
 include hd hl
 
@@ -93,7 +110,7 @@ theorem exists_mem_opposite_sub_mem_X_smul (hz : Function.Surjective fun x : M �
     split
     · exact (mem_positiveStep ha hs).mp (y ⟨i, ‹_›⟩).prop
     · exact zero_mem _
-  obtain ⟨x, hx, h⟩ := Subquotient.surjective_simultaneous_iff_exists.mp hl u hu
+  obtain ⟨x, hx, h⟩ := Subquotient.surjective_simultaneous_iff_exists.mp hl (fun i ↦ ⟨u i, hu i⟩)
   refine ⟨x, ?_, fun i ↦ ?_⟩
   · simp only [zero_smul, add_zero, mem_intersectionStep]
     exact fun i ↦ (mem_iInf _).mp hx i
@@ -105,8 +122,7 @@ theorem exists_mem_opposite_sub_mem_X_smul (hz : Function.Surjective fun x : M �
 any further bound on the opposite rows. -/
 theorem surjective_restriction_positiveStep (hz : Function.Surjective fun x : M ↦ z • x) :
     Function.Surjective (Subquotient.restriction (P) (fun i ↦ z • (P) i)) :=
-  Function.Surjective.of_comp ((surjective_restriction_comp_subtype_iff (P) _
-    ((V) 0) (fun _ ↦ smul_le_self_of_tower _ _)).mpr
-      (exists_mem_opposite_sub_mem_X_smul ha hs hd hl hz))
+  surjective_restriction_positiveStep_of_positive ha hs (a := fun i ↦ c i)
+    (e := fun i ↦ d i) hd (Subquotient.surjective_simultaneous_subtype (fun i ↦ 0 < b i) hl) hz
 
-end Submodule
+end QPainleve
