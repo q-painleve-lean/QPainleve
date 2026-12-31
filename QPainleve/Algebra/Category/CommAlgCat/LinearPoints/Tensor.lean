@@ -20,12 +20,12 @@ with too few linear functionals to separate points.
 
 public section
 
-open CategoryTheory TensorProduct
-open TrivSqZeroExt
+open scoped CategoryTheory
+open LinearMap TensorProduct TrivSqZeroExt
 
 universe u v
 
-namespace LinearMap
+namespace QPainleve
 
 variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     {W : Type*} [AddCommGroup W] [Module R W]
@@ -82,4 +82,4 @@ theorem existsUnique_rTensor_eq_of_smul
   · have hpu : p ∘ₗ u = LinearMap.id := by ext; rfl
     rw [ht, ← comp_apply, ← rTensor_comp, hpu, rTensor_id, id_apply]
 
-end LinearMap
+end QPainleve

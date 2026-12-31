@@ -43,7 +43,7 @@ theorem exists_baseChange_apply_eq_of_kerBaseChangeFunctor_smul
       a.baseChange S x.val = F S x := by
   let G (S : CommAlgCat.{max u v} R) (x : C →ₗ[R] S) :=
     F S ((d.kerBaseChangeEquivLinearPoints S).symm x)
-  obtain ⟨t, ht, _⟩ := existsUnique_rTensor_eq_of_smul G (by
+  obtain ⟨t, ht, _⟩ := QPainleve.existsUnique_rTensor_eq_of_smul G (by
     intro S T f x
     unfold G
     rw [← hn]
