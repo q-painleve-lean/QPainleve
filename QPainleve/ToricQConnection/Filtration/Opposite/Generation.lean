@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Generation
 public import QPainleve.ToricQConnection.Filtration.Opposite.Sum
 import QPainleve.Algebra.Module.Submodule.Invariant.Basic
-import QPainleve.Logic.Function.Extend
+import TauCeti.Logic.Function.Extend
 
 /-!
 # Realizing the saturated intersection with no vertical loss
@@ -56,17 +56,13 @@ theorem exists_isLeast_invariant_of_span_inf_opposite
       ∀ p n : ℤ, p + n ≤ r + s + 1 → Subsingleton (S.Subquotient (S ⊓ P p ⊔ S ⊓ Q n)) := by
   let T := ((V.restrictScalars A).comap f).restrictScalars R
   let H := P r ⊓ Q s
-  have ht (c) : T ∈ (a c).invtSubmodule := by
-    have hle : map₂ a.toLinearMap ⊤ T ≤ T := by
-      rw [map₂_top_eq_iSup_monomial]
-      refine iSup_le fun m ↦ map_le_iff_le_comap.mpr ?_
-      exact fun z hz ↦ hv m z hz
-    exact (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem _).mpr fun _ hz ↦
-      hle (apply_mem_map₂ a.toLinearMap (show c ∈ (⊤ : Submodule R _) from mem_top) hz)
   let S := map₂ a.toLinearMap ⊤ (H ⊓ T)
   have hleast := a.isLeast_map₂_top (H ⊓ T)
   have hlo : H ⊓ T ≤ S := hleast.1.2
-  have hhi : S ≤ T := hleast.2 ⟨ht, inf_le_right⟩
+  have hhi : S ≤ T := by
+    unfold S
+    rw [map₂_top_eq_iSup_monomial]
+    exact iSup_le fun m ↦ map_le_iff_le_comap.mpr fun z hz ↦ hv m z hz.2
   refine ⟨S, hleast, ?_, ?_, ?_⟩
   · refine le_antisymm (span_le.mpr (Set.image_subset_iff.mpr hhi)) ?_
     exact hspan.ge.trans (span_mono (Set.image_mono hlo))
@@ -107,7 +103,8 @@ theorem eq_top_iff_inf_opposite_le : S = ⊤ ↔ F u r ⊓ F (-u) s ≤ S := by
     · rw [extend_apply' _ _ _ hw']
       simp
   have ha' (w : N) : Antitone (F w) :=
-    Function.antitone_extend v ha (Q := fun _ ↦ ⊤) (fun _ _ _ _ ↦ le_rfl) w
+    Function.extend_mem (S := fun _ ↦ {g | Antitone g}) v ha (v := fun _ ↦ ⊤)
+      (fun _ _ _ _ ↦ le_rfl) w
   have htop : map₂ a.toLinearMap ⊤ (F u r ⊓ F (-u) s) = ⊤ :=
     map₂_top_inf_opposite_eq_top (isRayEquivariant_extend he u) (isRayEquivariant_extend he (-u))
       (ha' u) (ha' (-u)) hm r s
