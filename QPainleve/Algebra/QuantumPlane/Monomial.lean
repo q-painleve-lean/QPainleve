@@ -12,6 +12,7 @@ import Mathlib.Algebra.Order.Monoid.Prod
 import Mathlib.Algebra.Order.Sub.Prod
 import TauCeti.LinearAlgebra.Basis.Basic
 import TauCeti.LinearAlgebra.LinearIndependent.Basic
+import TauCeti.LinearAlgebra.Span.UnitsSMul
 
 /-!
 # Principal monomial ideals in the quantum plane
@@ -68,13 +69,11 @@ theorem restrictScalars_span_basis (d : ℕ × ℕ) :
       (LinearMap.span_singleton_eq_range (A) (A) (B d))
     rw [← range_restrictScalars] at e
     exact e
-  rw [hr, (B).range_eq_span_comp, ← Set.range_add_eq_image_Ici,
-    span_range_eq_iSup, span_range_eq_iSup]
-  congr 1
-  funext i
-  change R ∙ (B i * B d) = R ∙ B (i + d)
-  rw [basis_mul_basis _ i.1 i.2 d.1 d.2, span_singleton_smul_eq (q.isUnit.pow _)]
-  rfl
+  rw [hr, (B).range_eq_span_comp, ← Set.range_add_eq_image_Ici]
+  change span R (Set.range fun i : ℕ × ℕ ↦ B (i.1, i.2) * B (d.1, d.2)) = _
+  simpa only [Set.image_univ, basis_mul_basis, ← Prod.mk_add_mk,
+    Units.smul_def, Units.val_pow_eq_pow_val] using
+    span_image_units_smul (fun i ↦ B (i + d)) (fun i ↦ q ^ (i.2 * d.1)) Set.univ
 
 /-- Divisibility on the right is detected on the support in the ordered basis. -/
 theorem mem_span_basis_iff (d : ℕ × ℕ) (a : A) :
@@ -90,18 +89,17 @@ theorem span_basis_inf_span_basis (d e : ℕ × ℕ) :
 
 /-- A left multiple of a monomial remains one after right multiplication. -/
 theorem isTwoSided_span_basis (d : ℕ × ℕ) : (Ideal.span {B d}).IsTwoSided := by
-  have h : range (mulLeft R (B d)) ≤ (Ideal.span {B d}).restrictScalars R := by
-    rw [(B).range_eq_span_comp, restrictScalars_span_basis, span_le]
-    rintro _ ⟨i, rfl⟩
-    change B d * B i ∈ span R ((B) '' Set.Ici d)
-    rw [basis_mul_basis _ d.1 d.2 i.1 i.2]
-    have hi : d ≤ d + i := le_self_add
-    exact Submodule.smul_mem _ _ (subset_span ⟨d + i, hi, rfl⟩)
+  have h : range (mulLeft R (B d)) = (Ideal.span {B d}).restrictScalars R := by
+    rw [(B).range_eq_span_comp, restrictScalars_span_basis, ← Set.range_add_eq_image_Ici]
+    change span R (Set.range fun i : ℕ × ℕ ↦ B (d.1, d.2) * B (i.1, i.2)) = _
+    simpa only [Set.image_univ, basis_mul_basis, ← Prod.mk_add_mk,
+      add_comm d, Units.smul_def, Units.val_pow_eq_pow_val] using
+      span_image_units_smul (fun i ↦ B (d + i)) (fun i ↦ q ^ (d.2 * i.1)) Set.univ
   constructor
   intro a b ha
   obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp ha
   rw [mul_assoc]
-  exact Ideal.mul_mem_left _ _ (h ⟨b, rfl⟩)
+  exact Ideal.mul_mem_left _ _ (h.le ⟨b, rfl⟩)
 
 instance isTwoSided_span_x : (Ideal.span {x (q : R)}).IsTwoSided := by
   rw [x_eq_basis]
