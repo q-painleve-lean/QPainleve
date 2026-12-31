@@ -6,10 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
-public import TauCeti.RingTheory.Pure.Basic
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair.Basic
-import QPainleve.RingTheory.Pure.Basic
-import TauCeti.RingTheory.Flat.Pi
 
 /-! # Intersections of two submodules spanning the ambient module -/
 
@@ -33,14 +30,5 @@ theorem baseChange_inf_of_sup_eq_top (S : Type*) [Ring S] [Algebra R S] :
     (P ⊓ Q).baseChange S = P.baseChange S ⊓ Q.baseChange S := by
   simpa only [iInf_bool_eq, Bool.cond_true, Bool.cond_false] using
     baseChange_iInf_of_surjective_pi_mkQ S _ (surjective_pi_mkQ_cond h)
-
-/-- Flatness of the two quotients makes the intersection a pure submodule
-when the two submodules span. -/
-theorem isPure_inf_of_sup_eq_top [Module.Flat R (M ⧸ P)] [Module.Flat R (M ⧸ Q)] :
-    (P ⊓ Q).subtype.IsPure := by
-  have (i : Bool) : Module.Flat R (M ⧸ (cond i P Q)) := by
-    cases i <;> simp only [Bool.cond_true, Bool.cond_false] <;> infer_instance
-  rw [← show (⨅ i : Bool, cond i P Q) = P ⊓ Q by rw [iInf_bool_eq]; rfl]
-  exact isPure_iInf_of_surjective_pi_mkQ (surjective_pi_mkQ_cond h)
 
 end Submodule

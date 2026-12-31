@@ -9,7 +9,7 @@ public import QPainleve.Algebra.Polynomial.Laurent.Submodule
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Basic
 public import TauCeti.Algebra.Module.Submodule.Modification.Chain
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Surjectivity
-import QPainleve.RingTheory.Flat.Polynomial.Modification
+import QPainleve.RingTheory.Polynomial.Projective
 import TauCeti.Algebra.Polynomial.Laurent.Polynomial
 import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
@@ -47,6 +47,9 @@ local notation "L" => laurent H hP
 @[simp] theorem restrictScalars_laurent (j : Fin (n + 1)) :
     (L j).restrictScalars R = F j :=
   restrictScalars_laurentOfMapEq _
+
+@[simp] theorem coe_laurent (j : Fin (n + 1)) : (L j : Set M) = F j :=
+  coe_laurentOfMapEq _
 
 @[simp] theorem mem_laurent (j : Fin (n + 1)) {x : M} :
     x ∈ L j ↔ x ∈ F j :=
@@ -129,7 +132,6 @@ theorem span_image_laurent_eq {A W : Type*} [CommSemiring A] [Algebra R[T;T⁻¹
     · rw [Ideal.map_span, Set.image_singleton, top_le_iff, Ideal.span_singleton_eq_top]
       exact h i hi ‹_›
   rw [isModificationAlong_top, laurent_last] at he
-  exact he.trans (congrArg (fun U : Submodule R M ↦ span A (f '' (U : Set M)))
-    (restrictScalars_laurentOfMapEq hP))
+  simpa only [coe_laurentOfMapEq] using he
 
 end Submodule.IsScalarFlag

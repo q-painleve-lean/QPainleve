@@ -56,6 +56,8 @@ def laurentOfMapEq : Submodule R[T;T⁻¹] M :=
 @[simp] theorem restrictScalars_laurentOfMapEq :
     (laurentOfMapEq h).restrictScalars R = P := by rfl
 
+@[simp] theorem coe_laurentOfMapEq : (laurentOfMapEq h : Set M) = P := by rfl
+
 @[simp] theorem mem_laurentOfMapEq {x : M} : x ∈ laurentOfMapEq h ↔ x ∈ P := by rfl
 
 @[simp] theorem laurentOfMapEq_restrictScalars (U : Submodule R[T;T⁻¹] M) :

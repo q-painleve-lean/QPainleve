@@ -10,7 +10,7 @@ public import QPainleve.Algebra.QuantumTorus.Ray.BaseChange
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Laurent
 public import QPainleve.RingTheory.Flat.Polynomial.Orbit
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intersection
-import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Pair
+import QPainleve.RingTheory.Pure.Basic
 import TauCeti.Algebra.Polynomial.Laurent.Polynomial
 
 /-!
@@ -135,8 +135,7 @@ theorem projective_laurent_inf_opposite (j : ℤ)
 
 /-- Refine either row at a shoulder. If the bottom still spans with the
 other row, the induced flag consists of Laurent bundles, pure in the
-ambient module, whose underlying intersections commute with arbitrary
-coefficient change. The stages form a modification chain along the
+ambient module. The stages form a modification chain along the
 nonzero steps. Only the shoulder needs a finite presentation. -/
 theorem exists_laurent_flag_inf_opposite (j : ℤ)
     {U V D : Submodule R M} [Flat R (M ⧸ U)] [Flat R (M ⧸ V)]
@@ -152,8 +151,6 @@ theorem exists_laurent_flag_inf_opposite (j : ℤ)
       (L k).restrictScalars R = G k ⊓ V ∧
       Module.Finite R[T;T⁻¹] (L k) ∧ Projective R[T;T⁻¹] (L k) ∧
       (G k ⊓ V).subtype.IsPure ∧
-      (∀ (S : Type*) [Ring S] [Algebra R S],
-        (G k ⊓ V).baseChange S = (G k).baseChange S ⊓ V.baseChange S) ∧
       ∀ I : Ideal R[T;T⁻¹], (∀ i : Fin n, k ≤ i.castSucc → d i ≠ 0 →
         I ≤ Ideal.span {T 1 - C (c i)}) → IsModificationAlong I (L (Fin.last n)) (L k) := by
   have hdu : D ≤ U := (hg.mem_Icc 0).1.trans (hg.mem_Icc 0).2
@@ -174,13 +171,10 @@ theorem exists_laurent_flag_inf_opposite (j : ℤ)
   refine ⟨H'.laurent hu, H'.isModificationChain_laurent hu, ?_, fun k ↦ ?_⟩
   · simpa only [IsScalarFlag.restrictScalars_laurent] using H'
   obtain ⟨hfin, hproj⟩ := H'.finite_projective_laurent hu k
-  refine ⟨H'.restrictScalars_laurent hu k, hfin, hproj, ?_, ?_, ?_⟩
+  refine ⟨H'.restrictScalars_laurent hu k, hfin, hproj, ?_, ?_⟩
   · rw [← subtype_comp_inclusion _ _ (H'.mem_Icc k).2]
     have hhi : (H j).subtype.IsPure := by rw [← huv]; exact isPure_inf_of_sup_eq_top hsum
     exact hhi.comp (H'.isPure_inclusion k)
-  · intro S _ _
-    exact baseChange_inf_of_sup_eq_top
-      (top_unique (hspan.ge.trans (sup_le_sup_right (hg.mem_Icc k).1 V))) S
   · intro I hI
     rw [IsScalarFlag.laurent_last]
     exact H'.isModificationAlong_laurent hu k hI
