@@ -43,6 +43,17 @@ variable (R)
 noncomputable abbrev coordinateOpens (i : ULift.{u} (Fin 2)) : (projectiveLine R).Opens :=
   Proj.basicOpen (TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)) (coord R i.down)
 
+/-- The two coordinate opens cover the relative line. -/
+theorem iSup_coordinateOpens_eq_top : ⨆ i, coordinateOpens R i = ⊤ := by
+  simpa only [coordinateOpens, iSup_ulift] using iSup_basicOpen_coord_eq_top R
+
+/-- All nonempty finite intersections of the coordinate opens are affine. -/
+theorem isAffineOpen_finset_inf_coordinateOpens :
+    ∀ s : Finset (ULift.{u} (Fin 2)), s.Nonempty → IsAffineOpen (s.inf (coordinateOpens R)) := by
+  simpa only [← coord_eq_ι_basisFun] using
+    TauCeti.SymmetricAlgebra.isAffineOpen_finset_inf_basicOpen_ι R (Fin 2 → R)
+      (fun i : ULift.{u} (Fin 2) ↦ Pi.basisFun R (Fin 2) i.down)
+
 local notation "P" => projectiveLine R
 local notation "U[" i "]" => Proj.basicOpen 𝒜 (coord R i)
 local notation "j[" i "]" => polynomialChartι R i

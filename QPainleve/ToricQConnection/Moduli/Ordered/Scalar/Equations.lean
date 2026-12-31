@@ -64,8 +64,8 @@ theorem isSheaf_moduliFunctor_twoFiberProduct_stableRigidificationProjection_of_
     (h : ∀ (X : ∫ᶜ Ω) (V : (labelledPropertyAt (P) X).FullSubcategory),
       HasGeometricAutomorphismBound _ V)
     {T : LocallyDiscrete Sᵒᵖ ⥤ᵖ Cat.{1, 2}} [T.IsStack J] [∀ a, Quiver.IsThin (T.obj a)]
-    (α : T ⟶ Ω) : Presieve.IsSheaf J (twoFiberProduct.{2, 1, 0, 1} α
-      (stableRigidificationProjection k o v d roots s r)).moduliFunctor :=
+    (α : T ⟶ Ω) :
+    Presieve.IsSheaf J (stableRigidificationOver k o v d roots s r α).moduliFunctor :=
   isSheaf_moduliFunctor_twoFiberProduct_stableRigidificationProjection k o v d roots s r
     (fun X V ↦ (bijective_labelledScalars_of_geometric k o v d roots s r X V (h X V)).2) α
 

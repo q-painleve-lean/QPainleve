@@ -5,10 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Cohomology.Cech.Ordered
+public import TauCeti.AlgebraicGeometry.Cohomology.Cech.Flat
 public import TauCeti.AlgebraicGeometry.Cohomology.Cech.BaseChange.Basic
 import TauCeti.Algebra.Homology.Embedding.HomotopyEquiv
 import TauCeti.Algebra.Homology.Embedding.MapExtend
+import TauCeti.Algebra.Homology.ModuleCat.BaseChange.Basic
 
 /-! # Ordered Čech complexes and arbitrary base change
 
@@ -72,3 +73,26 @@ theorem exists_quasiIso_extendScalars_orderedCechComplex
     (a.trans (b.extend embeddingUpNat)).hom, inferInstance⟩
 
 end CategoryTheory.IsPullback
+
+namespace TauCeti.AlgebraicGeometry
+
+/-- For coefficients flat along the family of opens, a bounded above flat
+model remains a model under any extension of scalars. No covering hypothesis
+is needed here. -/
+theorem quasiIso_extendScalars_map_of_quasiIso_orderedCechComplex
+    {R S : Type u} [CommRing R] [CommRing S] (r : R →+* S)
+    {X : Scheme.{u}} [X.Over (Spec (.of R))] {ι : Type u} [Finite ι] [LinearOrder ι]
+    (U : ι → X.Opens) (M : X.Modules) [M.IsQuasicoherent]
+    (hU : ∀ s : Finset ι, s.Nonempty → IsAffineOpen (s.inf U))
+    (hM : ∀ (i : ι) (x : U i), Module.Flat R (M.presheaf.stalk x))
+    {P : CochainComplex (ModuleCat.{u} R) ℤ} (b : ℤ) [P.IsStrictlyLE b]
+    (hP : ∀ i, Module.Flat R (P.X i)) (ψ : P ⟶ orderedCechComplex R U M) [QuasiIso ψ] :
+    QuasiIso (((ModuleCat.extendScalars r).mapHomologicalComplex _).map ψ) := by
+  let c : ℤ := Nat.card ι - 1
+  have := isStrictlyLE_orderedCechComplex (R := R) U M
+  have := (orderedCechComplex R U M).isStrictlyLE_of_le c _ (le_max_right b c)
+  have := P.isStrictlyLE_of_le b _ (le_max_left b c)
+  exact CochainComplex.quasiIso_mapHomologicalComplex_extendScalars_map r ψ (max b c) hP
+    (flat_orderedCechComplex_X_of_flat_stalk U M hU hM)
+
+end TauCeti.AlgebraicGeometry

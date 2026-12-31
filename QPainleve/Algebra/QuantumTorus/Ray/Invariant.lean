@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
-import TauCeti.Algebra.Module.Submodule.Pointwise
+import QPainleve.Algebra.QuantumTorus.Oriented.Invariant
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Invariant
 
 /-! # The constant ray filtration and invariant submodules -/
@@ -29,13 +29,7 @@ theorem forall_mem_invtSubmodule_iff_isRayEquivariant_const (u : N) :
     (∀ l, S ∈ (a l).invtSubmodule) ↔ IsRayEquivariant a u (fun _ ↦ S) := by
   rw [isRayEquivariant_def]
   constructor
-  · intro hs m _
-    let c := (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o h q) (ofAdd m)).unit
-    change Units.map a.toMonoidHom c • S = S
-    rw [← MulAction.mem_stabilizer_iff]
-    apply (Submodule.mem_stabilizer_iff_smul_le (g := Units.map a.toMonoidHom c) (N := S)).mpr
-    exact ⟨(End.mem_invtSubmodule_iff_map_le _).mp (hs c),
-      (End.mem_invtSubmodule_iff_map_le _).mp (hs ↑c⁻¹)⟩
+  · exact fun hs m _ ↦ map_character_eq_of_forall_mem_invtSubmodule hs m
   intro he
   exact forall_mem_invtSubmodule_iff_of.mpr fun m ↦
     (End.mem_invtSubmodule_iff_map_le _).mpr (he m.toAdd 0).le
