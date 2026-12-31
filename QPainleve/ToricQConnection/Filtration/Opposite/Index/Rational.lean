@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Rational
 public import QPainleve.RingTheory.Length.AlgebraicallyClosed
 public import QPainleve.ToricQConnection.Filtration.Opposite.Index.Stability
+import QPainleve.Algebra.MonoidAlgebra.Twisted.Invariant
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 import QPainleve.Algebra.Polynomial.Laurent.Submodule
 import QPainleve.ToricQConnection.Filtration.Opposite.Generated

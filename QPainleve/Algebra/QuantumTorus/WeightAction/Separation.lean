@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
 public import QPainleve.Algebra.Module.Filtration.Separation
 public import QPainleve.Algebra.Module.Filtration.GeometricSeparation
-import QPainleve.Algebra.QuantumTorus.Oriented.Invariant
+import QPainleve.Algebra.MonoidAlgebra.Twisted.Invariant
 
 /-!
 # Joint separation for representations of the oriented quantum torus
@@ -21,7 +21,7 @@ the hypotheses for separation.
 public section
 
 open Module TauCeti Multiplicative Submodule
-open TwistedMonoidAlgebra (of)
+open TwistedMonoidAlgebra (of map_character_map_inv_character)
 
 namespace QPainleve.IntegralTorus
 
