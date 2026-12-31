@@ -71,7 +71,7 @@ end Adjunction
     ((α_ _ _ _).symm ≪≫ whiskerRightIso ε g ≪≫ λ_ g)
 
 /-- The forward map of an invertible contraction is the contraction of the forward cell. -/
-@[simp] theorem contractIso_hom_eq_contract (f : a ⟶ w) (ε : r ≫ l ≅ 𝟙 w) (g : w ⟶ c) :
+theorem contractIso_hom_eq_contract (f : a ⟶ w) (ε : r ≫ l ≅ 𝟙 w) (g : w ⟶ c) :
     (contractIso f ε g).hom = contract f ε.hom g := (rfl)
 
 /-- The inverse comparison cancels a contraction by an invertible cell. -/
@@ -85,27 +85,5 @@ end Adjunction
     (f : a ⟶ w) (ε : r ≫ l ≅ 𝟙 w) (g : w ⟶ c) :
     contract f ε.hom g ≫ (contractIso f ε g).inv = 𝟙 _ :=
   (contractIso f ε g).hom_inv_id
-
-/-- On four presentations of one object, the two middle cancellations commute. -/
-theorem contractIso_assoc {s : w ⟶ c} {k : c ⟶ w}
-    (f : a ⟶ w) (ε : r ≫ l ≅ 𝟙 w) (δ : s ≫ k ≅ 𝟙 w) (g : w ⟶ d) :
-    (contractIso f ε s).hom ▷ (k ≫ g) ≫ (contractIso f δ g).hom =
-      (α_ (f ≫ r) (l ≫ s) (k ≫ g)).hom ≫ (f ≫ r) ◁ (contractIso l δ g).hom ≫
-        (contractIso f ε g).hom :=
-  contract_assoc f ε.hom δ.hom g
-
-namespace Equivalence
-
-/-- Inserting the source unit before contraction gives the left unitor. -/
-theorem unit_contractIso (e : b ≌ w) (g : w ⟶ c) :
-    e.unit.hom ▷ (e.hom ≫ g) ≫ (contractIso e.hom e.counit g).hom = (λ_ _).hom :=
-  e.adj.unit_contract g
-
-/-- Inserting the target unit before contraction gives the right unitor. -/
-theorem whisker_unit_contractIso (f : a ⟶ w) (e : b ≌ w) :
-    (f ≫ e.inv) ◁ e.unit.hom ≫ (contractIso f e.counit e.inv).hom = (ρ_ _).hom :=
-  Adjunction.whisker_unit_contract f e.adj
-
-end Equivalence
 
 end CategoryTheory.Bicategory

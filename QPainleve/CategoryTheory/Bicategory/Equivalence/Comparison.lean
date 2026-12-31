@@ -39,17 +39,18 @@ def comparison : I ⥤ᵖ B where
   map₂_associator := by
     intro i j k l f g h
     dsimp
-    rw [← contractIso_assoc]
-    simp [-contractIso_hom_eq_contract]
+    simp only [contractIso_hom_eq_contract]
+    rw [← contract_assoc, ← comp_whiskerRight_assoc]
+    simp
   map₂_left_unitor := by
     intro i j f
     dsimp
-    rw [← unit_contractIso (e i) (e j).inv]
+    rw [← (e i).adj.unit_contract (e j).inv]
     simp
   map₂_right_unitor := by
     intro i j f
     dsimp
-    rw [← whisker_unit_contractIso (e i).hom (e j)]
+    rw [← Adjunction.whisker_unit_contract (e i).hom (e j).adj]
     simp
 
 end CategoryTheory.Bicategory.Equivalence
