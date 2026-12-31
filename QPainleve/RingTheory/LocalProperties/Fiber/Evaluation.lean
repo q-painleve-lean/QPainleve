@@ -83,7 +83,7 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff_of_in
   rw [baseChange_prod_eq_zero_and_isUnit_iff_of_bijective_apply d he h hev hp
       (submoduleInclusionEquations v U W),
     baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective v U W hpi hinj]
-  simp only [liftBaseChange_tmul, one_smul, comp_apply, baseChangeHom_apply]
+  simp only [baseChange₂_tmul, one_smul]
 
 /-- For a finite family of finite projective source submodules, the geometric
 evaluation criterion identifies invertible solutions over any test algebra with
@@ -98,6 +98,6 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
   rw [baseChange_prod_eq_zero_and_isUnit_iff_of_bijective_apply d he h hev hp
       (submoduleInclusionEquations v U W),
     baseChange_submoduleInclusionEquations_eq_zero_iff v U W]
-  simp only [liftBaseChange_tmul, one_smul, comp_apply, baseChangeHom_apply]
+  simp only [baseChange₂_tmul, one_smul]
 
 end LinearMap

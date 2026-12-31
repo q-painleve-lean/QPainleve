@@ -5,11 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import TauCeti.LinearAlgebra.TensorProduct.Pi.Basic
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 import TauCeti.LinearAlgebra.TensorProduct.Hom
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
-import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 
 /-!
 # Submodule inclusion equations
@@ -71,15 +70,13 @@ the extended evaluation to the source and projects to the extended quotient. -/
     (baseChangeHom R S (P i) (F i ⧸ Q i)).liftBaseChange S
       (TensorProduct.piRightHom R S S (fun j ↦ P j →ₗ[R] F j ⧸ Q j)
         ((submoduleInclusionEquations ev P Q).baseChange S x) i) =
-      (Q i).mkQ.baseChange S ∘ₗ
-        (((baseChangeHom R S (E i) (F i)) ∘ₗ ev i).liftBaseChange S x ∘ₗ
-          (P i).subtype.baseChange S) := by
+      (Q i).mkQ.baseChange S ∘ₗ ((ev i).baseChange₂ S x ∘ₗ (P i).subtype.baseChange S) := by
   rw [submoduleInclusionEquations_def, LinearMap.baseChange_eq_lTensor,
     TensorProduct.piRightHom_lTensor_pi]
   change (baseChangeHom R S (P i) (F i ⧸ Q i)).liftBaseChange S
     ((((ev i).compl₂ (P i).subtype).compr₂ (Q i).mkQ).baseChange S x) = _
   rw [← comp_apply, ← liftBaseChange_comp]
-  rw [liftBaseChange_baseChangeHom_comp, liftBaseChange_baseChangeHom_comp]
+  rw [liftBaseChange_baseChangeHom_comp]
   change (((ev i).compl₁₂ LinearMap.id (P i).subtype).compr₂ (Q i).mkQ).baseChange₂ S x = _
   rw [baseChange₂_compr₂, baseChange₂_compl₁₂, LinearMap.baseChange_id]
   rfl
@@ -89,8 +86,7 @@ end
 variable [CommRing S] [Algebra R S]
 
 private theorem inclusion_iff (x : S ⊗[R] M) (i : ι) :
-    ((P i).baseChange S).map
-        (((baseChangeHom R S (E i) (F i)) ∘ₗ ev i).liftBaseChange S x) ≤ (Q i).baseChange S ↔
+    ((P i).baseChange S).map ((ev i).baseChange₂ S x) ≤ (Q i).baseChange S ↔
       (baseChangeHom R S (P i) (F i ⧸ Q i)).liftBaseChange S
         (TensorProduct.piRightHom R S S (fun j ↦ P j →ₗ[R] F j ⧸ Q j)
           ((submoduleInclusionEquations ev P Q).baseChange S x) i) = 0 := by
@@ -101,8 +97,7 @@ private theorem inclusion_iff (x : S ⊗[R] M) (i : ι) :
 /-- Vanishing of the extended equations implies each inclusion over the new algebra. -/
 theorem map_le_of_baseChange_submoduleInclusionEquations_eq_zero {x : S ⊗[R] M}
     (h : (submoduleInclusionEquations ev P Q).baseChange S x = 0) (i : ι) :
-    ((P i).baseChange S).map
-      (((baseChangeHom R S (E i) (F i)) ∘ₗ ev i).liftBaseChange S x) ≤ (Q i).baseChange S := by
+    ((P i).baseChange S).map ((ev i).baseChange₂ S x) ≤ (Q i).baseChange S := by
   rw [inclusion_iff, h, map_zero, Pi.zero_apply, map_zero]
 
 /-- Extended equations detect inclusions whenever the product and Hom comparisons are injective. -/
@@ -111,8 +106,7 @@ theorem baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective
     (hinj : ∀ i, Function.Injective ((baseChangeHom R S (P i) (F i ⧸ Q i)).liftBaseChange S))
     (x : S ⊗[R] M) :
     (submoduleInclusionEquations ev P Q).baseChange S x = 0 ↔
-      ∀ i, ((P i).baseChange S).map
-        (((baseChangeHom R S (E i) (F i)) ∘ₗ ev i).liftBaseChange S x) ≤ (Q i).baseChange S := by
+      ∀ i, ((P i).baseChange S).map ((ev i).baseChange₂ S x) ≤ (Q i).baseChange S := by
   refine ⟨map_le_of_baseChange_submoduleInclusionEquations_eq_zero ev P Q, fun h ↦ ?_⟩
   apply hpi
   rw [map_zero]
@@ -124,8 +118,7 @@ theorem baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective
 @[simp] theorem baseChange_submoduleInclusionEquations_eq_zero_iff
     [Finite ι] [∀ i, Module.Finite R (P i)] [∀ i, Module.Projective R (P i)] (x : S ⊗[R] M) :
     (submoduleInclusionEquations ev P Q).baseChange S x = 0 ↔
-      ∀ i, ((P i).baseChange S).map
-        (((baseChangeHom R S (E i) (F i)) ∘ₗ ev i).liftBaseChange S x) ≤ (Q i).baseChange S := by
+      ∀ i, ((P i).baseChange S).map ((ev i).baseChange₂ S x) ≤ (Q i).baseChange S := by
   apply baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective
   · classical
     let := Fintype.ofFinite ι
