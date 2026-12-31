@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Residue.Index
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Stability
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Reindex
 
 /-!
 # Stability from maxima in families of subspaces with fixed residues
@@ -60,18 +61,12 @@ theorem isIndexStable_iff_of_map_mkQ_eq
     rw [← inf_eq_right.mpr hHS, ← hs t S hS]
     exact inf_le_right
   have hk (t) : FiniteDimensional K (ker (F t)) := by
-    have := finiteDimensional_ker_pi_mkQ_comap P (H t).injective_subtype
-    refine Submodule.finiteDimensional_of_le
-      (S₂ := ker (LinearMap.pi fun i ↦ ((P i).comap (H t).subtype).mkQ)) ?_
-    simp only [ker_pi, ker_mkQ]
-    refine le_iInf fun i ↦ ?_
-    by_cases hi : i = a ∨ i = b
-    · rw [comap_subtype_eq_top.mpr (show H t ≤ P i from by
-        rcases hi with rfl | rfl
-        · exact (hh t).trans inf_le_left
-        · exact (hh t).trans inf_le_right)]
-      exact le_top
-    · exact iInf_le (fun j : T ↦ (P j.val).comap (H t).subtype) ⟨i, hi⟩
+    rw [ker_pi_mkQ_comap_subtype_eq P (H t) (fun i ↦ ¬(i = a ∨ i = b)) ?_]
+    · exact finiteDimensional_ker_pi_mkQ_comap P (H t).injective_subtype
+    intro i hi
+    rcases not_not.mp hi with rfl | rfl
+    · exact (hh t).trans inf_le_left
+    · exact (hh t).trans inf_le_right
   constructor
   · intro h
     have hf (t) (S) (hS : S ∈ U t) := (h.finiteDefects.finite_of_invariant S (hinv t S hS)).2

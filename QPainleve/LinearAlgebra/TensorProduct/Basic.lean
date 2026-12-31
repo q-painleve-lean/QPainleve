@@ -9,7 +9,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 import TauCeti.LinearAlgebra.TensorProduct.Prod
 
 /-!
-# Scalar extension of linear maps
+# Scalar extension of linear maps and cyclic submodules
 -/
 
 public section
@@ -44,3 +44,15 @@ theorem baseChange_eval_smul {R M A S : Type*} [CommSemiring R] [AddCommMonoid M
   simp only [baseChange_eq_lTensor, TensorProduct.prodRight_lTensor_prod, Prod.mk_eq_zero]
 
 end LinearMap
+
+namespace TensorProduct.AlgebraTensorModule
+
+/-- Base change is definitionally left tensoring with the scalar algebra.
+The `rfl` proof lets `simp only [baseChange_eq_lTensor]` rewrite linear maps
+even in dependent arguments. -/
+theorem baseChange_eq_lTensor {R : Type*} (A : Type*)
+    [CommSemiring R] [Semiring A] [Algebra R A] {M N : Type*}
+    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] (f : M →ₗ[R] N) :
+    f.baseChange A = lTensor A A f := rfl
+
+end TensorProduct.AlgebraTensorModule
