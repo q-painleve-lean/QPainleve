@@ -8,7 +8,6 @@ module
 public import Mathlib.RingTheory.AdicCompletion.Basic
 public import TauCeti.Algebra.Module.Submodule.Pointwise
 import TauCeti.RingTheory.AdicCompletion.Basic
-import Mathlib.RingTheory.Filtration
 
 /-!
 # Adic separation from a separated filtration
@@ -40,6 +39,23 @@ theorem iInf_zpow_smul_eq_bot (h : IsHausdorff (Ideal.span {r}) Q) :
   refine le_iInf fun n ↦ (iInf_le _ (n : ℤ)).trans ?_
   rw [zpow_natCast, units_smul_eq_smul_of_val_eq (c := r ^ n)
     (by rw [Units.val_pow_eq_pow_val, hz, map_pow])]
+
+variable {P : Submodule S V} {L : Submodule R V}
+
+include hz in
+/-- If the image of the lattice in the quotient is separated, a vector
+approximable by the submodule to every order belongs to it. -/
+theorem mem_of_forall_exists_sub_mem_zpow_smul
+    (hs : IsHausdorff (Ideal.span {r}) (L.map (P.mkQ.restrictScalars R))) {x : V}
+    (h : ∀ n : ℤ, ∃ y ∈ P, x - y ∈ z ^ n • L) : x ∈ P := by
+  rw [← Submodule.Quotient.mk_eq_zero P, ← mem_bot R, ← iInf_zpow_smul_eq_bot hz hs]
+  apply (mem_iInf _).mpr
+  intro n
+  obtain ⟨y, hy, he⟩ := h n
+  obtain ⟨w, hw, hw'⟩ := (mem_smul_pointwise_iff_exists _ _ _).mp he
+  refine (mem_smul_pointwise_iff_exists _ _ _).mpr ⟨P.mkQ w, ⟨w, hw, rfl⟩, ?_⟩
+  rw [Units.smul_def, ← map_smul, ← Units.smul_def, hw', map_sub, mkQ_apply, mkQ_apply,
+    (Submodule.Quotient.mk_eq_zero P).mpr hy, sub_zero]
 
 end
 

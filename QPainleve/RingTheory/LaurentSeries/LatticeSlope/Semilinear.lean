@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Splitting
+import QPainleve.LinearAlgebra.Pi.Semilinear
 import QPainleve.RingTheory.Noetherian.Semilinear
 public import QPainleve.RingTheory.LaurentSeries.Noetherian
 
@@ -42,16 +43,14 @@ variable {ι : Type*} [Finite ι] {M : ι → Type*}
 theorem image_eq_self_of_mapsTo (hs : ∀ i, HasLatticeSlope R (F i) (s i))
     {S : Submodule R⸨X⸩ (∀ i, M i)} (hS : Set.MapsTo (fun (x : ∀ i, M i) i ↦ F i (x i)) S S) :
     (fun (x : ∀ i, M i) i ↦ F i (x i)) '' (S : Set (∀ i, M i)) = S := by
-  let T : (∀ i, M i) →ₛₗ[σ] (∀ i, M i) :=
-    { toFun := fun x i ↦ F i (x i)
-      map_add' := fun x y ↦ funext fun i ↦ map_add (F i) (x i) (y i)
-      map_smul' := fun c x ↦ funext fun i ↦ map_smulₛₗ (F i) c (x i) }
   have (i : ι) : Module.Finite R⸨X⸩ (M i) := (hs i).finite
-  have ht : Surjective T := by
-    intro x
-    choose y hy using fun i ↦ (hs i).surjective (x i)
-    exact ⟨y, funext hy⟩
-  exact Submodule.image_eq_self_of_mapsTo ht hS
+  have ht : Surjective (LinearMap.piMapₛₗ F) := by
+    rw [coe_piMapₛₗ]
+    exact Surjective.piMap fun i ↦ (hs i).surjective
+  have hm : Set.MapsTo (piMapₛₗ F) S S := by rw [coe_piMapₛₗ]; exact hS
+  have he := Submodule.image_eq_self_of_mapsTo ht hm
+  rw [coe_piMapₛₗ] at he
+  exact he
 
 /-- A forward invariant submodule is closed under projection onto any
 union of slope classes, including when several factors have the same slope. -/
