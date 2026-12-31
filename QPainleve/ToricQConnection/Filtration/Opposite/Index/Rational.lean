@@ -195,9 +195,9 @@ theorem isGreatest_diagonalIndex_and_isLeast_of_span_image_eq :
     refine ⟨hmin.1.1.2.1, (isLeast_matchingIntersections_with_span_image_eq ha he hx f hu
       (fun i _ ↦ hex i) ?_ V hd hm).1.2.1⟩
     intro i n _ _
-    obtain ⟨e⟩ := nonempty_gradeEquiv_of_lattice_shifts (F := P i)
+    have := hf i
+    exact finite_grade_of_lattice_shifts (F := P i)
       (fun m ↦ (exists_ray_shift he m).imp fun _ h ↦ h.1 i) (hp i) n
-    exact (hf i).equiv e
   refine ⟨⟨⟨_, hj, hmin.1.2⟩, ?_⟩, ⟨⟨hj, hmin.1.2⟩, ?_⟩,
     fun hc S hS hne ↦ ⟨?_, hstrict hc S (hsub hS) hne⟩⟩
   · rintro _ ⟨S, hS, rfl⟩
