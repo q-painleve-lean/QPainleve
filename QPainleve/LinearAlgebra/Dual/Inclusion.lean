@@ -1,0 +1,97 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+import TauCeti.LinearAlgebra.Prod.Pi
+import Mathlib.RingTheory.Finiteness.Bilinear
+public import TauCeti.Algebra.Module.FinitePresentation
+
+/-!
+# Linear forms imposing inclusions of submodules
+
+The relation module is intrinsic to the source and target stages.
+Any generating family of the source computes it. For finitely many
+finitely generated stages this gives a single stacked system.
+-/
+
+public noncomputable section
+
+open Module Submodule
+
+namespace LinearMap
+
+variable {R M V W : Type*} [CommRing R] [AddCommMonoid M] [Module R M]
+    [AddCommMonoid V] [Module R V] [AddCommGroup W] [Module R W]
+    (b : M →ₗ[R] V →ₗ[R] W) (P : Submodule R V) (Q : Submodule R W)
+
+/-- The linear equations on a parameter `x` obtained by evaluating
+`b x` on `P`, reducing modulo `Q` and applying all linear forms. -/
+def inclusionRelations : Submodule R (Dual R M) :=
+  map₂ (Dual.transpose.comp (b.flip.compr₂ Q.mkQ)) P ⊤
+
+/-- The relation module is the bilinear image of the source stage
+and the dual of the target quotient. -/
+theorem inclusionRelations_def :
+    b.inclusionRelations P Q = map₂ (Dual.transpose.comp (b.flip.compr₂ Q.mkQ)) P ⊤ := by rfl
+
+/-- Computing the relation module requires only generators of the source stage. -/
+theorem inclusionRelations_span_range {κ : Type*} (v : κ → V) :
+    b.inclusionRelations (span R (Set.range v)) Q =
+      ⨆ j, range (Q.mkQ.comp (b.flip (v j))).dualMap := by
+  simp only [inclusionRelations, span_range_eq_iSup, map₂_iSup_left,
+    map₂_span_singleton_eq_map, Submodule.map_top]
+  rfl
+
+/-- To test containment of the relations it suffices to evaluate pairs
+of sections and forms, without choosing generators. -/
+theorem inclusionRelations_le_iff (U : Submodule R (Dual R M)) :
+    b.inclusionRelations P Q ≤ U ↔
+      ∀ x ∈ P, ∀ φ : Dual R (W ⧸ Q), φ.comp (Q.mkQ.comp (b.flip x)) ∈ U := by
+  simp only [inclusionRelations, map₂_le, mem_top, forall_true_left]
+  rfl
+
+variable {N ι : Type*} [AddCommMonoid N] [Module R N]
+    {A B κ : ι → Type*} [∀ i, AddCommMonoid (A i)] [∀ i, Module R (A i)]
+    [∀ i, AddCommGroup (B i)] [∀ i, Module R (B i)]
+
+/-- Relations for a family of inclusions are the dual images of
+the maps obtained by evaluating on the chosen generators. -/
+theorem iSup_inclusionRelations_eq_iSup_range_dualMap
+    (f : ∀ i, M →ₗ[R] A i →ₗ[R] B i)
+    {U : ∀ i, Submodule R (A i)} (T : ∀ i, Submodule R (B i))
+    (v : ∀ i, κ i → A i) (hv : ∀ i, span R (Set.range (v i)) = U i) :
+    (⨆ i, (f i).inclusionRelations (U i) (T i)) =
+      ⨆ j : Σ i, κ i, range ((T j.1).mkQ.comp ((f j.1).flip (v j.1 j.2))).dualMap := by
+  rw [iSup_sigma]
+  simp_rw [← hv, inclusionRelations_span_range]
+
+/-- Stacking the equations on finite generating families presents exactly
+the intrinsic sum of the old and new relations. -/
+theorem range_dualMap_prod_pi_eq_sup_inclusionRelations [Finite (Σ i, κ i)]
+    (d : M →ₗ[R] N) (f : ∀ i, M →ₗ[R] A i →ₗ[R] B i)
+    {U : ∀ i, Submodule R (A i)} (T : ∀ i, Submodule R (B i))
+    (v : ∀ i, κ i → A i) (hv : ∀ i, span R (Set.range (v i)) = U i) :
+    range (d.prod (pi fun j : Σ i, κ i ↦
+      (T j.1).mkQ.comp ((f j.1).flip (v j.1 j.2)))).dualMap =
+        range d.dualMap ⊔ ⨆ i, (f i).inclusionRelations (U i) (T i) := by
+  rw [range_dualMap_prod_pi, iSup_inclusionRelations_eq_iSup_range_dualMap f T v hv]
+
+/-- A finite family of inclusions preserves finite presentation of
+the original quotient of the parameter dual when each source stage
+and the dual of each target quotient are finite. -/
+theorem finitePresentation_quotient_sup_inclusionRelations [Finite ι]
+    (D : Submodule R (Dual R M)) [FinitePresentation R (Dual R M ⧸ D)]
+    (f : ∀ i, M →ₗ[R] A i →ₗ[R] B i)
+    (U : ∀ i, Submodule R (A i)) (T : ∀ i, Submodule R (B i))
+    (hu : ∀ i, (U i).FG) [∀ i, Module.Finite R (Dual R (B i ⧸ T i))] :
+    FinitePresentation R (Dual R M ⧸ (D ⊔ ⨆ i, (f i).inclusionRelations (U i) (T i))) := by
+  have h : (⨆ i, (f i).inclusionRelations (U i) (T i)).FG := by
+    refine fg_iSup _ fun i ↦ ?_
+    exact FG.map₂ _ (hu i) Module.Finite.fg_top
+  have := FinitePresentation.quotient (h.map D.mkQ)
+  exact FinitePresentation.of_equiv (quotientQuotientEquivQuotientSup D _)
+
+end LinearMap
