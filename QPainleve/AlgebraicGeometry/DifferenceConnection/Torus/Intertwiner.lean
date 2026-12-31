@@ -50,10 +50,8 @@ theorem mem_intertwiners_of_fiberMap_sectionsToGenericFiber
       B.bundle.sectionsToGenericFiber U (f s)) :
     f ∈ p.intertwiners r := by
   rw [Operators.mem_intertwiners_iff]
-  refine ⟨semiconj_of_fiberMap_sectionsToGenericFiber ha hb φ hφ, fun x ↦ ?_⟩
-  apply B.bundle.sectionsToGenericFiber_injective U
-  erw [hp, hr, ← hφ, map_smulₛₗ, map_smul, hφ, map_smulₛₗ]
-  rfl
+  exact ⟨semiconj_of_fiberMap_sectionsToGenericFiber ha hb φ hφ,
+    semiconj_smul_of_genericFiber_map (WithRationalHom.fiberMap φ) hφ z.val hp hr⟩
 
 /-- On an affine Laurent chart, intertwiners are precisely the maps
 induced by unique rational horizontal morphisms. The coordinate and

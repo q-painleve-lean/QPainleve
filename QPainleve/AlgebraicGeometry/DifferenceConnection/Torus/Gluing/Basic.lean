@@ -161,10 +161,7 @@ theorem existsUnique_gluingIntertwiner_iff_mapsTo
       ((LinearMap.ker_eq_bot.mpr hi).le.trans bot_le)
   intro hm
   refine q.existsUnique_gluingIntertwiner l r l' r' Z Z' hu hv hu' hv' f ?_ ?_
-  · intro s
-    apply B.bundle.sectionsToGenericFiber_injective U
-    erw [hz, hz', ← hφ, map_smulₛₗ, map_smul, hφ, map_smulₛₗ]
-    rfl
+  · exact semiconj_smul_of_genericFiber_map (WithRationalHom.fiberMap φ) hφ z.val hz hz'
   · intro x
     obtain ⟨y, e⟩ := hm (Set.mem_range_self x)
     refine ⟨y, e, ?_⟩
