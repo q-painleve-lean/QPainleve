@@ -9,6 +9,7 @@ public import QPainleve.Geometry.Toric.Fan.Ruling.Laurent
 
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.BaseChange
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TorusChart
 
 /-!
 # Polynomial coordinates on toric ruling products
@@ -68,9 +69,8 @@ theorem projectiveLineTorusToAffine_algebraicMap_comp_affineFanIso (k : Fin 2) :
     projectiveLineTorusToAffineFan_algebraicMap_comp_ι, Category.assoc]
   have hzero : projectiveLine.polynomialPoint K (algebraMap K L) 0 (T 1) =
       Spec.map (CommRingCat.ofHom (algebraMap A L)) ≫ projectiveLine.polynomialChartι K 0 := by
-    rw [projectiveLine.polynomialPoint_def]
-    congr 2
-    ext <;> simp [LaurentPolynomial.algebraMap_eq_toLaurent]
+    rw [← projectiveLine.torusChart_eq_polynomialPoint]
+    exact projectiveLine.torusChart_eq_comp K 0
   have hchart : l[k] ≫ projectiveLine.polynomialChartι K k =
       projectiveLine.polynomialPoint K (algebraMap K L) 0 (T 1) := by
     rw [projectiveLineTorusToAffinePolynomial, ← projectiveLine.polynomialPoint_def]
