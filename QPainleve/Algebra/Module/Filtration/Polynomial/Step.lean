@@ -61,7 +61,7 @@ theorem X_smul_positiveStep (hz : Function.Surjective fun x : M ↦ z • x)
 
 /-- Multiplication by a power of the variable advances the row by the
 corresponding multiple of its own weight. -/
-theorem pow_smul_positiveStep (hz : Function.Surjective fun x : M ↦ z • x)
+theorem X_pow_smul_positiveStep (hz : Function.Surjective fun x : M ↦ z • x)
     (i : Pos) (n : ℤ) (k : ℕ) :
     z ^ k • positiveStep ha hs i n = positiveStep ha hs i (n + k • b i) :=
   TauCeti.pow_smul_eq_add_nsmul (X_smul_positiveStep ha hs hz i) k n

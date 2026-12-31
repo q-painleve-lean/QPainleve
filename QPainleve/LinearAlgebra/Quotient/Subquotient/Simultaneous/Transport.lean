@@ -16,26 +16,6 @@ namespace Submodule.Subquotient
 variable {R M N ι : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     {P Q : ι → Submodule R M} {P' Q' : ι → Submodule R N}
 
-/-- Simultaneous restriction is onto precisely when arbitrary representatives
-in the individual numerators can be interpolated by a common representative.
-No ordering between the two families is required. -/
-theorem surjective_simultaneous_iff_exists :
-    Function.Surjective (simultaneous P Q) ↔
-      ∀ y : ι → M, (∀ i, y i ∈ P i) → ∃ x ∈ ⨅ i, P i, ∀ i, x - y i ∈ Q i := by
-  rw [← surjective_restriction_iff]
-  constructor
-  · intro h y hy
-    obtain ⟨x, hx⟩ := h (fun i ↦ Quotient.mk (⟨y i, hy i⟩ : P i))
-    refine ⟨x.val, x.prop, fun i ↦ ?_⟩
-    have hi := congrFun hx i
-    rwa [restriction_apply, mk_eq_mk_iff] at hi
-  · intro h y
-    choose z hz using fun i ↦ Quotient.mk_surjective _ (y i)
-    obtain ⟨x, hx, he⟩ := h (fun i ↦ (z i).val) fun i ↦ (z i).prop
-    refine ⟨⟨x, hx⟩, funext fun i ↦ ?_⟩
-    rw [restriction_apply, ← hz, mk_eq_mk_iff]
-    exact he i
-
 /-- Interpolation descends through a map of pairs that is onto on
 each subquotient. Surjectivity on the numerators is not required. -/
 theorem surjective_simultaneous_of_map (f : M →ₗ[R] N)

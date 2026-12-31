@@ -83,12 +83,11 @@ theorem existsUnique_positiveStepJetEquiv_of_diagonal [Finite Pos] (a : Pos → 
           Quotient.mk (⟨x.val, (mem_positiveStep ha' hs').mp ((mem_iInf _).mp x.prop i)⟩ :
             F i (a i)) := by
   have hpos : Function.Surjective (filtrationDiagonal (fun i : Pos ↦ F i) (fun i ↦ d i)) := by
-    intro y
-    obtain ⟨x, hx⟩ := hD (fun i ↦ if h : 0 < b i then y ⟨i, h⟩ else 0)
-    exact ⟨x, funext fun i ↦ by simpa [i.prop] using congrFun hx i.val⟩
+    rw [filtrationDiagonal_def] at hD ⊢
+    exact (Subtype.surjective_restrict (β := fun i ↦ M ⧸ F i (d i)) (fun i ↦ 0 < b i)).comp hD
   obtain ⟨c, n, -, hd, -, hl, hk⟩ := exists_band (b := fun i : Pos ↦ b i)
     (fun i ↦ ha' i i.prop) hpos (fun i ↦ a i.val)
-  obtain ⟨_, _, he, h⟩ := exists_equiv_translate_positiveStep_band
+  obtain ⟨he, h⟩ := add_le_and_surjective_simultaneous_add_zsmul
     (fun i : Pos ↦ hs' i i.prop) hz hd hl n
   have ea : a = c + (n : ℤ) • (fun i : Pos ↦ b i) :=
     funext fun i ↦ (hk ⟨i, i.prop⟩).symm

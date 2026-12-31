@@ -47,10 +47,7 @@ local notation "E" => (⨅ i : Pos, positiveStep haPos hsPos i (a i))
 
 include hb hD hf hp hx
 
-/-- On the punctured line the original module is finitely presented and
-base flat. It is projective precisely when the positive lattice is.
-Here `B` may be any realization of the Laurent polynomial algebra. -/
-theorem finitePresentation_and_flat_of_diagonal :
+private theorem punctured_properties :
     FinitePresentation R[X] ↥E ∧ FinitePresentation B M ∧ Flat R M ∧
       (Projective R[X] ↥E ↔ Projective B M) := by
   have hz : Function.Bijective fun x : M ↦ z • x :=
@@ -67,6 +64,20 @@ theorem finitePresentation_and_flat_of_diagonal :
     projective_iff_of_geometricFiber_injective ⊥ B (Submonoid.powers z) (E).subtype
       (fun K _ _ _ ↦ hi.lTensor_injective K)⟩
 
+include ha hs in
+/-- On the punctured line the original module is finitely presented over
+any realization of the Laurent polynomial algebra and flat over the base. -/
+theorem finitePresentation_and_flat_of_diagonal :
+    FinitePresentation B M ∧ Flat R M := by
+  obtain ⟨_, hfp, hflat, _⟩ := punctured_properties ha hs hb hD hf hp hx B 0
+  exact ⟨hfp, hflat⟩
+
+/-- The positive lattice at any cut is projective exactly when its
+localization on the punctured line is projective. -/
+theorem projective_iInf_positiveStep_iff_projective_of_diagonal :
+    Projective R[X] ↥E ↔ Projective B M :=
+  (punctured_properties ha hs hb hD hf hp hx B a).2.2.2
+
 variable [Algebra R B] [IsScalarTower R R[X] B] [IsScalarTower R B M]
 
 /-- Geometric torsion is detected by coordinate eigenvectors on the
@@ -75,9 +86,9 @@ theorem projective_iInf_positiveStep_iff_of_diagonal :
     Projective R[X] ↥E ↔
       ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K], ∀ (t : K) (x : K ⊗[R] M),
         (Algebra.lsmul R R M (algebraMap R[X] B X)).baseChange K x = t • x → x = 0 := by
-  obtain ⟨hE, hfp, hflat, h⟩ :=
-    finitePresentation_and_flat_of_diagonal ha hs hb hD hf hp hx B a
-  rw [h, projective_localization_polynomial_iff (Submonoid.powers z), and_iff_right hflat]
+  obtain ⟨hfp, hflat⟩ := finitePresentation_and_flat_of_diagonal ha hs hb hD hf hp hx B
+  rw [projective_iInf_positiveStep_iff_projective_of_diagonal ha hs hb hD hf hp hx B a,
+    projective_localization_polynomial_iff (Submonoid.powers z), and_iff_right hflat]
 
 /-- If the punctured module carries a fibrewise injective twisted shift,
 both models are finite projective. The shift need not preserve the
@@ -89,7 +100,7 @@ theorem finite_projective_of_diagonal_of_twisted_commute {q : R} {T : Module.End
     (h : ∀ x, T (z • x) = q • z • T x) :
     (Module.Finite R[X] ↥E ∧ Projective R[X] ↥E) ∧ (Module.Finite B M ∧ Projective B M) := by
   obtain ⟨hE, hfp, hflat, he⟩ :=
-    finitePresentation_and_flat_of_diagonal ha hs hb hD hf hp hx B a
+    punctured_properties ha hs hb hD hf hp hx B a
   have hu := IsLocalization.Away.algebraMap_isUnit (S := B) z
   have hm := (projective_iff_flat_of_twisted_commute hq ht (Submonoid.powers z) hu
     (fun x ↦ by rw [IsScalarTower.algebraMap_smul, IsScalarTower.algebraMap_smul, h])).mpr hflat

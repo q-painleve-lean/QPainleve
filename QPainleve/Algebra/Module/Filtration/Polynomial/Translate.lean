@@ -17,6 +17,17 @@ open Polynomial Module
 
 namespace Submodule
 
+/-- The linear equivalence given by multiplication by `X` carries each
+filtration step onto the step shifted by its row weight. -/
+theorem map_lsmul_X_eq_add {R M ι : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+    [Module R[X] M] [IsScalarTower R R[X] M]
+    {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
+    (hs : ∀ i n x, (X : R[X]) • x ∈ F i (n + b i) ↔ x ∈ F i n)
+    (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x) (i : ι) (n : ℤ) :
+    (F i n).map (LinearEquiv.ofBijective
+      ((LinearMap.lsmul R[X] M X).restrictScalars R) hz).toLinearMap = F i (n + b i) :=
+  map_equiv_eq_iff.mpr (hs i n)
+
 variable {R M ι : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     [Module R[X] M] [IsScalarTower R R[X] M]
     {F : ι → ℤ → Submodule R M} {b : ι → ℤ}
@@ -35,17 +46,13 @@ variable {c d : ι → ℤ}
 include hz hl hd
 
 include hs in
-/-- The coordinate translates a simultaneous band without changing its positive
-width bounds. The same row transport acts on intersections and intervals. -/
-theorem exists_equiv_translate_positiveStep_band (k : ℤ) :
-    ∃ T : M ≃ₗ[R] M, (∀ i n, (F i n).map T.toLinearMap = F i (n + b i)) ∧
-      (∀ i : Pos, (c + k • b) i + b i ≤ (d + k • b) i) ∧
+/-- Translating both ends by the same multiple of the shift preserves
+the positive width bounds and simultaneous interpolation. -/
+theorem add_le_and_surjective_simultaneous_add_zsmul (k : ℤ) :
+    (∀ i : Pos, (c + k • b) i + b i ≤ (d + k • b) i) ∧
       Function.Surjective (Subquotient.simultaneous (fun i ↦ F i ((c + k • b) i))
         (fun i ↦ F i ((d + k • b) i))) := by
-  let T := LinearEquiv.ofBijective ((LinearMap.lsmul R[X] M z).restrictScalars R) hz
-  have ht (i n) : (F i n).map T.toLinearMap = F i (n + b i) :=
-    map_equiv_eq_iff.mpr (hs i n)
-  refine ⟨T, ht, ?_, surjective_simultaneous_add_zsmul ht hl k⟩
+  refine ⟨?_, surjective_simultaneous_add_zsmul (map_lsmul_X_eq_add hs hz) hl k⟩
   intro i
   rw [Pi.add_apply, Pi.add_apply, add_right_comm]
   exact add_le_add_left (hd i) _
@@ -66,7 +73,9 @@ theorem finitePresentation_and_flat_iInf_positiveStep_of_translate
       (Algebra.lsmul R R ↥(⨅ i : Pos, positiveStep haPos hsPos i (a i)) z).IsPure := by
   have ea : a = fun i : Pos ↦ (c + k • b) i := funext fun i ↦ (hk i).symm
   subst a
-  obtain ⟨T, ht, he, h⟩ := exists_equiv_translate_positiveStep_band hs hz hd hl k
+  let T := LinearEquiv.ofBijective ((LinearMap.lsmul R[X] M z).restrictScalars R) hz
+  have ht := map_lsmul_X_eq_add hs hz
+  obtain ⟨he, h⟩ := add_le_and_surjective_simultaneous_add_zsmul hs hz hd hl k
   let e := (T ^ k).ofSubmodules _ _ (zpow_smul_intersectionStep ht c k)
   have := FinitePresentation.of_equiv (R := R) (M := ↥(intersectionStep F c))
     (N := ↥(intersectionStep F (c + k • b))) e
@@ -81,6 +90,6 @@ theorem finitePresentation_and_flat_iInf_positiveStep_of_translate
   have := FinitePresentation.of_equiv j
   have := Flat.of_linearEquiv j.symm
   exact ⟨(finitePresentation_iInf_positiveStep_iff ha hs hz he h hb hx).mpr inferInstance,
-    flat_iInf_positiveStep ha hs hz he h hb hx, isPure_X_iInf_positiveStep ha hs hz he h⟩
+    flat_iInf_positiveStep ha hs hz he h hb hx, isPure_X_iInf_positiveStep haPos hsPos hz he h⟩
 
 end Submodule

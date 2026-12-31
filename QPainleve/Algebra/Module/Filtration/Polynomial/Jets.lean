@@ -36,7 +36,7 @@ def positiveStepQuotEquiv (h : Function.Surjective fun x : M ↦ z • x)
       (F i n).Subquotient (F i (n + k • b i)) :=
   subquotientEquivOfEq ((z ^ k • positiveStep ha hs i n).restrictScalars R)
     ((positiveStep ha hs i n).restrictScalars R) _ _
-    (by rw [pow_smul_positiveStep ha hs h, restrictScalars_positiveStep])
+    (by rw [X_pow_smul_positiveStep ha hs h, restrictScalars_positiveStep])
     (restrictScalars_positiveStep ha hs i n)
 
 @[simp]

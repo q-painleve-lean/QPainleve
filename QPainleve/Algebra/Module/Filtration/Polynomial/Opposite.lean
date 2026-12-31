@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Step
 public import QPainleve.Algebra.Module.Filtration.Intersection
-public import QPainleve.LinearAlgebra.Quotient.Subquotient.Simultaneous.Transport
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Bound
 
 /-! # Interpolation with the opposite rows kept bounded -/
