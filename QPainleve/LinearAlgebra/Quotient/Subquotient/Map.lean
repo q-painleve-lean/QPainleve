@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.Image
 
 /-! # Semilinear maps and linear equivalences of subquotients -/
 
@@ -103,15 +104,8 @@ variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N]
 the source numerator into the target denominator. -/
 @[simp] theorem map_eq_zero_iff :
     map f hp hq = 0 ↔ P.map f ≤ Q' := by
-  have he : map f hp hq = (Q.comap P.subtype).mapQ (Q'.comap P'.subtype)
-      (f.restrict fun _ hx ↦ hp hx) (fun _ hx ↦ hq hx) := by
-    ext x
-    exact map_mk f hp hq x
-  rw [he, ← LinearMap.range_eq_bot]
-  erw [range_mapQ, LinearMap.range_restrict,
-    ← le_bot_iff, map_le_iff_le_comap, comap_bot, ker_mkQ,
-    ← map_le_iff_le_comap, map_comap_eq, range_subtype,
-    inf_eq_right.mpr (map_le_iff_le_comap.mpr hp)]
+  rw [← LinearMap.ker_eq_top, ← intermediate_inj, intermediate_ker_map, intermediate_top,
+    inf_eq_left, map_le_iff_le_comap]
 
 end Subquotient
 

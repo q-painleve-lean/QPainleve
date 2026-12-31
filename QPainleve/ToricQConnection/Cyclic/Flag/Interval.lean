@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Cyclic.Flag.Translate
 import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
 import QPainleve.LinearAlgebra.Quotient.Subquotient.Pointwise
+import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Interval
 
 /-!
 # Finite intervals in a cyclic flag
@@ -42,36 +43,6 @@ theorem variable_smul_le (hm : 0 < m) (i : Fin (r + 1)) : z • L ≤ C i := by
   rw [hk, pow_succ', mul_smul]
   exact smul_mono_right _ (pow_smul_le h.cyclic.step k)
 
-/-- All intervals between a flag stage and a nonnegative parameter
-translate of another stage are finite projective over the coefficients. -/
-theorem finite_projective_subquotient_parameter (i j : Fin (r + 1)) (k : ℕ) :
-    Module.Finite R ((C i).Subquotient ((T) ^ k • C j)) ∧
-      Module.Projective R ((C i).Subquotient ((T) ^ k • C j)) := by
-  cases k with
-  | zero =>
-    rw [pow_zero, one_smul]
-    exact h.flag.finite_projective_subquotient i j
-  | succ k =>
-    have hstep := h.flag.finite_projective_subquotient (Fin.last r) 0
-    rw [h.flag.first, h.flag.last] at hstep
-    obtain ⟨_, _⟩ := hstep
-    obtain ⟨hle, _, _⟩ := finite_projective_subquotient_pow_smul h.cyclic.step k
-    have hj := h.flag.finite_projective_subquotient (Fin.last r) j
-    rw [h.flag.last] at hj
-    obtain ⟨_, _⟩ := hj
-    obtain ⟨_, _⟩ := finite_projective_subquotient_smul ((T) ^ k) L (C j)
-    have hlow := smul_mono_right ((T) ^ k) (h.flag.mem_Icc j).2
-    have := finite_subquotient_trans (R := R) hle hlow
-    have := projective_subquotient_trans (R := R) hle hlow
-    obtain ⟨_, _⟩ := finite_projective_subquotient_smul (T) L ((T) ^ k • C j)
-    have hi := h.flag.finite_projective_subquotient i 0
-    rw [h.flag.first] at hi
-    obtain ⟨_, _⟩ := hi
-    have hu := (h.flag.mem_Icc i).1
-    have hd := smul_mono_right (T) (hlow.trans hle)
-    rw [pow_succ', mul_smul]
-    exact ⟨finite_subquotient_trans hu hd, projective_subquotient_trans hu hd⟩
-
 /-- In particular, one may take jets with respect to the chart variable,
 independently of the chosen Bézout parameter. -/
 theorem finite_projective_subquotient_variable (i j : Fin (r + 1)) (k : ℕ) :
@@ -81,7 +52,7 @@ theorem finite_projective_subquotient_variable (i j : Fin (r + 1)) (k : ℕ) :
     simpa only [zpow_zero, mul_one, mul_zero, add_zero, ← Nat.cast_mul, zpow_natCast] using
       h.translate_eq k 0 j
   rw [he]
-  exact h.finite_projective_subquotient_parameter i j _
+  exact h.flag.finite_projective_subquotient_pow_smul i j _
 
 /-- If the variable translates exhaust the punctured space, the lattice
 stays embedded after arbitrary base change. -/

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Subquotient.Naturality
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Transport
+import QPainleve.Algebra.Module.Submodule.Pointwise.Intertwine
 
 /-!
 # Testing lattice inclusions on a finite jet

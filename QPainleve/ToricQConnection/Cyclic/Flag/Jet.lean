@@ -10,7 +10,7 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Jet
 public import QPainleve.RingTheory.FittingIdeal.Vanishing
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Length
 import QPainleve.LinearAlgebra.Submodule.ScalarFlag.BaseChange
-import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Surjectivity
+import QPainleve.LinearAlgebra.Submodule.Flag.Surjectivity
 import Mathlib.RingTheory.Flat.LocallyFree
 
 /-!

@@ -7,9 +7,9 @@ module
 
 public import TauCeti.LinearAlgebra.TensorProduct.Subquotient
 public import QPainleve.LinearAlgebra.TensorProduct.Pi
+public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
-import TauCeti.LinearAlgebra.TensorProduct.Kernel
-import TauCeti.LinearAlgebra.Submodule.Quotient
+import TauCeti.LinearAlgebra.Quotient.Basic
 
 /-! # Module structures on subquotients after scalar extension -/
 
@@ -22,36 +22,41 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 open TensorProduct
 
+/-- Fix the additive group on the ambient tensor product for the quotient maps below. -/
+local instance extendedGroup : AddCommGroup (S ⊗[R] M) := TensorProduct.addCommGroup
+
 /-- The canonical comparison from the tensor of an interval to the interval
 of the extended images, even when the numerator no longer embeds. -/
 def baseChangeMap (P Q : Submodule R M) :
     S ⊗[R] P.Subquotient Q →ₗ[S] (P.baseChange S).Subquotient (Q.baseChange S) :=
-  letI : AddCommGroup (S ⊗[R] M) := TensorProduct.addCommGroup
-  let f := (Q.comap P.subtype).mkQ
-  let q := (Q.baseChange S).comap (P.baseChange S).subtype
-  let g := q.mkQ ∘ₗ P.toBaseChange S
-  have h : LinearMap.ker (f.baseChange S) ≤ LinearMap.ker g := by
-    unfold g
-    rw [LinearMap.ker_comp, ker_mkQ, LinearMap.ker_baseChange_of_surjective S f
-      (mkQ_surjective _), baseChange_le_iff_le_comap]
-    intro x hx
-    exact tmul_mem_baseChange_of_mem (1 : S) (p := Q)
-      ((ker_mkQ (Q.comap P.subtype)).le hx : (x : M) ∈ Q)
-  (f.baseChange S).liftOfSurjective (M₃ := ↥(P.baseChange S) ⧸ q)
-    (LinearMap.baseChange_surjective S (mkQ_surjective (Q.comap P.subtype))) ⟨g, h⟩
+  ((Q.comap P.subtype).baseChange S).mapQ ((Q.baseChange S).comap (P.baseChange S).subtype)
+    (P.toBaseChange S) (baseChange_le_iff_le_comap.mpr fun x hx ↦ by
+      change ((P.toBaseChange S (1 ⊗ₜ[R] x)) : S ⊗[R] M) ∈ Q.baseChange S
+      rw [coe_toBaseChange_tmul]
+      exact tmul_mem_baseChange_of_mem _ hx) ∘ₗ
+    (quotientBaseChangeEquiv S (Q.comap P.subtype)).toLinearMap
+
+/-- The comparison carries the extended quotient projection to the projection
+of the extended numerator onto the recomputed subquotient. -/
+theorem baseChangeMap_def (P Q : Submodule R M) :
+    baseChangeMap S P Q ∘ₗ (Q.comap P.subtype).mkQ.baseChange S =
+      ((Q.baseChange S).comap (P.baseChange S).subtype).mkQ ∘ₗ P.toBaseChange S := by
+  rw [baseChangeMap, LinearMap.comp_assoc, quotientBaseChangeEquiv_comp_mkQ, mapQ_mkQ]
 
 @[simp] theorem baseChangeMap_tmul_mk (P Q : Submodule R M) (s : S) (x : P) :
     baseChangeMap S P Q (s ⊗ₜ[R] Quotient.mk x) =
       Quotient.mk ⟨s ⊗ₜ[R] (x : M), tmul_mem_baseChange_of_mem s x.property⟩ := by
-  rw [baseChangeMap, ← mkQ_apply, ← LinearMap.baseChange_tmul,
-    LinearMap.equivOfSurjective_apply, LinearMap.comp_apply, mkQ_apply]
+  rw [baseChangeMap, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+    quotientBaseChangeEquiv_tmul_mk, mapQ_apply]
   exact congrArg _ (Subtype.ext (coe_toBaseChange_tmul ..))
 
 /-- The comparison onto the interval of extended images is always surjective. -/
 theorem baseChangeMap_surjective (P Q : Submodule R M) :
     Function.Surjective (baseChangeMap S P Q) := by
-  rw [baseChangeMap, LinearMap.liftOfSurjective_surjective_iff]
-  exact (mkQ_surjective _).comp (P.toBaseChange_surjective S)
+  rw [baseChangeMap, LinearMap.coe_comp]
+  apply Function.Surjective.comp
+  · exact mapQ_surjective _ _ _ _ (P.toBaseChange_surjective S)
+  · exact (quotientBaseChangeEquiv S (Q.comap P.subtype)).surjective
 
 /-- The comparison is injective if the numerator stays embedded and
 extension of scalars preserves the intersection with the denominator. -/
