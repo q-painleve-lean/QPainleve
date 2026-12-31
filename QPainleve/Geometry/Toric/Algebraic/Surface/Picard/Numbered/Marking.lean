@@ -21,7 +21,7 @@ exceptional divisors give a presentation of the Picard lattice. The two
 coordinate characters generate its relations, and its intersection matrix is
 the toric wall matrix with an orthogonal negative identity block.
 
-The map uses `Fan.exact_characterToRayDivisor_rayChartDivisorToPicard` and the
+The map uses `Fan.exact_characterDivisor_rayChartDivisorToPicard` and the
 closed-point tower marking. The strict boundary comparison uses
 `Fan.picardHom_markedBoundaryMap_single_eq_primeDivisorClass`. In particular,
 the exceptional coordinates refer to total transforms even for repeated centers.
@@ -134,7 +134,7 @@ theorem numberedInternalBlowupPicardMap_surjective :
 private def numberedCharacterDivisor : Dual ℤ N →ₗ[ℤ] A :=
   (LinearEquiv.sumArrowLequivProdArrow (ZMod m) ι ℤ ℤ).symm.toLinearMap ∘ₗ
     ((LinearMap.funLeft ℤ ℤ e).comp
-      (Φ.characterToRayDivisor.comp LinearMap.toAddMonoidHom').toIntLinearMap).prod (0 : _ →ₗ[ℤ] _)
+      (Φ.characterDivisor.comp LinearMap.toAddMonoidHom'.toIntLinearMap)).prod (0 : _ →ₗ[ℤ] _)
 
 omit [Nonempty Φ.cones] in
 private theorem numberedCharacterDivisor_apply (χ : Dual ℤ N) :
@@ -151,7 +151,7 @@ private theorem ker_numberedPicardCoordinates :
       (numberedCharacterDivisor (Φ := Φ) (ι := ι) e).range := by
   ext x
   rw [mem_ker, mem_range, numberedPicardCoordinates_apply, Prod.mk_eq_zero]
-  rw [Φ.exact_characterToRayDivisor_rayChartDivisorToPicard K hΦ (fun j ↦ x (.inl (e.symm j)))]
+  rw [Φ.exact_characterDivisor_rayChartDivisorToPicard K hΦ (fun j ↦ x (.inl (e.symm j)))]
   simp only [Set.mem_range, numberedCharacterDivisor_apply]
   constructor
   · rintro ⟨⟨χ, hχ⟩, ho⟩

@@ -25,7 +25,7 @@ the exceptional classes of the centers on that ray. Killing these marked classes
 the toric summand. The remaining relations are the duals of the charges, which are the
 primitive ray generators at the centers.
 
-The comparison uses `Fan.exact_characterToRayDivisor_rayChartDivisorToPicard` and Mathlib's
+The comparison uses `Fan.exact_characterDivisor_rayChartDivisorToPicard` and Mathlib's
 `Module.piEquiv`. The index formula uses
 `LinearMap.natCard_torsion_coker_dualMap_of_finrank_range_eq`.
 -/
@@ -82,7 +82,7 @@ variable [Finite ι]
 local notation "coords" => LinearEquiv.symm (Module.piEquiv ι ℤ ℤ)
 
 private def rayDivisorMap (Φ : Fan i) : Dual ℤ N →ₗ[ℤ] (Φ.Ray → ℤ) :=
-  (Φ.characterToRayDivisor.comp LinearMap.toAddMonoidHom').toIntLinearMap
+  Φ.characterDivisor.comp LinearMap.toAddMonoidHom'.toIntLinearMap
 
 private theorem range_rayDivisorMap (hΦ : Φ.IsRegular) :
     range (rayDivisorMap Φ) = ker (Φ.rayChartDivisorToPicard R hΦ).toIntLinearMap := by
@@ -90,11 +90,11 @@ private theorem range_rayDivisorMap (hΦ : Φ.IsRegular) :
   rw [LinearMap.mem_range, LinearMap.mem_ker]
   refine ⟨?_, ?_⟩
   · rintro ⟨m, rfl⟩
-    refine (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard R hΦ _).2 ⟨m.toAddMonoidHom, ?_⟩
+    refine (Φ.exact_characterDivisor_rayChartDivisorToPicard R hΦ _).2 ⟨m.toAddMonoidHom, ?_⟩
     ext ρ
     simp [rayDivisorMap]
   · intro ha
-    obtain ⟨m, hm⟩ := (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard R hΦ a).1 ha
+    obtain ⟨m, hm⟩ := (Φ.exact_characterDivisor_rayChartDivisorToPicard R hΦ a).1 ha
     refine ⟨m.toIntLinearMap, ?_⟩
     ext ρ
     simpa [rayDivisorMap] using congrFun hm ρ

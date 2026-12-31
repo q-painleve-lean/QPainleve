@@ -136,9 +136,9 @@ private theorem toric_square_eq_sum_det (x : ι → ℤ) (a : Φ.Ray → ℤ)
     (hdeg : ∀ c : Φ.Ray → ℤ, B (R c) (R a) = ∑ l, c (s l) * x l) :
     B (R a) (R a) = ∑ k, ∑ l with pos(l) < pos(k), x l * det (v(l)) (v(k)) * x k := by
   let m₀ := coneCharacter b a (u (-1)) (u 0)
-  let c := Φ.characterToRayDivisor m₀.toAddMonoidHom
+  let c := Φ.characterDivisor m₀.toAddMonoidHom
   have hzero : R c = 0 :=
-    (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard K hΦ c).mpr ⟨_, rfl⟩
+    (Φ.exact_characterDivisor_rayChartDivisorToPicard K hΦ c).mpr ⟨_, rfl⟩
   have hprincipal : ∑ k, c (s k) * x k = 0 := by
     rw [← hdeg, hzero, map_zero, LinearMap.zero_apply]
   have hcoeff (k : ι) : a (s k) = c (s k) +
@@ -149,7 +149,7 @@ private theorem toric_square_eq_sum_det (x : ι → ℤ) (a : Φ.Ray → ℤ)
     have hdet : det (gen (u (u.symm (s k) - 1))) (v(k)) = 1 := by
       simpa only [sub_add_cancel, u.apply_symm_apply] using (hu (u.symm (s k) - 1)).1
     rw [coneCharacter_apply_right b a hdet] at h
-    simpa only [c, m₀, characterToRayDivisor_apply, LinearMap.toAddMonoidHom_coe, sub_zero,
+    simpa only [c, m₀, characterDivisor_apply, LinearMap.toAddMonoidHom_coe, sub_zero,
       zero_sub] using h
   simp only [hdeg a, hcoeff, add_mul, Finset.sum_add_distrib, hprincipal, zero_add, Finset.sum_mul]
 

@@ -148,26 +148,26 @@ omit [DecidableEq ι] in
 private theorem mem_ker_markedPicardProjection (Ψ : Fan i) [Nonempty Ψ.cones]
     (hΨ : Ψ.IsRegular) (z : coeffs Ψ) :
     z ∈ ker (markedPicardProjection R Ψ hΨ) ↔
-      ∃ m : N →+ ℤ, z = (Ψ.characterToRayDivisor m, 0) := by
+      ∃ m : N →+ ℤ, z = (Ψ.characterDivisor m, 0) := by
   rcases z with ⟨a, e⟩
   simp only [markedPicardProjection, LinearMap.ker_prodMap, Submodule.mem_prod,
     LinearMap.mem_ker, AddMonoidHom.coe_toIntLinearMap, LinearMap.id_apply, Prod.mk.injEq,
-    Ψ.exact_characterToRayDivisor_rayChartDivisorToPicard R hΨ a, Set.mem_range]
+    Ψ.exact_characterDivisor_rayChartDivisorToPicard R hΨ a, Set.mem_range]
   exact ⟨fun ⟨⟨m, hm⟩, he⟩ ↦ ⟨m, hm.symm, he⟩,
     fun ⟨m, hm, he⟩ ↦ ⟨⟨m, hm.symm⟩, he⟩⟩
 
 private theorem mutationCoefficients_character (m : N →+ ℤ) :
-    mutationCoefficients b s k hOpposite ((Φ').characterToRayDivisor m, 0) =
-      (Φ.characterToRayDivisor m, 0) := by
+    mutationCoefficients b s k hOpposite ((Φ').characterDivisor m, 0) =
+      (Φ.characterDivisor m, 0) := by
   have hq : Ray.primitiveGenerator q = -v := Ray.primitiveGenerator_ofPrimitiveGenerator _ _
   have hr (ρ : Φ.Ray) :
-      (Φ').characterToRayDivisor m (r ρ) =
-        Φ.characterToRayDivisor m ρ + Fp ρ * m v := by
+      (Φ').characterDivisor m (r ρ) =
+        Φ.characterDivisor m ρ + Fp ρ * m v := by
     simp [fiberCoeffs]
   rw [mutationCoefficients_apply]
-  have hpos' : (Φ').characterToRayDivisor m (r (s k)) = m v := by
+  have hpos' : (Φ').characterDivisor m (r (s k)) = m v := by
     simp [hr, fiberCoeffs_pivot]
-  have hneg' : (Φ').characterToRayDivisor m (r q) = -m v := by
+  have hneg' : (Φ').characterDivisor m (r q) = -m v := by
     simp [hr, hq, fiberCoeffs_opposite]
   refine Prod.ext ?_ ?_
   · funext ρ

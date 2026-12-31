@@ -64,7 +64,7 @@ private theorem hirzebruch_character_relation (m : N →+ ℤ) :
     m (b 0) • D 0 + m (b 1) • D 1 + (-m (b 0)) • D 2 +
       (e * m (b 0) - m (b 1)) • D 3 = 0 := by
   let := Fintype.ofFinite Φ.Ray
-  have h := (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard K hΦ _).mpr ⟨m, rfl⟩
+  have h := (Φ.exact_characterDivisor_rayChartDivisorToPicard K hΦ _).mpr ⟨m, rfl⟩
   have hsum (a : Φ.Ray → ℤ) : rayClass a = ∑ j : Fin 4, a (r j) • D j := by
     rw [Φ.rayChartDivisorToPicard_apply K hΦ a, ← r.sum_comp]
     simp only [rayChartDivisorToPicard_single, one_zsmul]
@@ -99,9 +99,9 @@ def hirzebruchPicardBasis : Basis (Fin 2) ℤ Pic := by
     let q : Φ.Ray → ℤ := Pi.single (r 1) (a 0) + Pi.single (r 0) (a 1)
     have hq : rayClass q = 0 := by
       simpa [q, v, Fin.sum_univ_two, rayChartDivisorToPicard_single] using ha
-    obtain ⟨m, hm⟩ := (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard K hΦ _).mp hq
+    obtain ⟨m, hm⟩ := (Φ.exact_characterDivisor_rayChartDivisorToPicard K hΦ _).mp hq
     have he (k : Fin 4) : m ((r k).primitiveGenerator) = q (r k) := by
-      simpa only [characterToRayDivisor_apply] using congrFun hm (r k)
+      simpa only [characterDivisor_apply] using congrFun hm (r k)
     have h₂ : m (b 0) = 0 := by
       simpa [q, congrFun hr, Equiv.apply_eq_iff_eq] using he 2
     have h₃ : m (b 1) = 0 := by

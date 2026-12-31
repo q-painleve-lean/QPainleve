@@ -148,9 +148,9 @@ theorem exists_rayChartDivisor_pos_off_pair (hdim : finrank ℤ N = 2)
     exact hΦ.smoothOfRelativeDimension_finiteFanSchemeToSpec k
   have := hΦ.uniqueFactorizationMonoid_stalk k
   obtain ⟨a, ha⟩ := Φ.rayChartDivisorToPicard_surjective k hΦ (Additive.ofMul L)
-  have heq (m : N →+ ℤ) : R (a - Φ.characterToRayDivisor m) = Additive.ofMul L := by
+  have heq (m : N →+ ℤ) : R (a - Φ.characterDivisor m) = Additive.ofMul L := by
     rw [map_sub, ha,
-      (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard k hΦ).apply_apply_eq_zero,
+      (Φ.exact_characterDivisor_rayChartDivisorToPicard k hΦ).apply_apply_eq_zero,
       sub_zero]
   -- Once the middle coefficient is zero, the degree is the sum of its neighbours.
   have hpos (m : N →+ ℤ) (t : ZMod (Nat.card Φ.Ray)) (ht : m (e t).primitiveGenerator = a (e t)) :
@@ -159,14 +159,14 @@ theorem exists_rayChartDivisor_pos_off_pair (hdim : finrank ℤ N = 2)
     have hp := he (t - 1)
     rw [sub_add_cancel] at hp
     have hd := Φ.intersectionBilinForm_rayChartDivisorToPicard_single k hΦ b hc
-      (a - Φ.characterToRayDivisor m) hp (he t)
+      (a - Φ.characterDivisor m) hp (he t)
     rw [heq, Φ.rayChartDivisorToPicard_single k hΦ, one_smul, intersectionBilinForm_apply] at hd
     have h := (hL (e t)).trans_eq hd
-    simp only [Pi.sub_apply, characterToRayDivisor_apply, ht, sub_self, mul_zero] at h
+    simp only [Pi.sub_apply, characterDivisor_apply, ht, sub_self, mul_zero] at h
     omega
   obtain ⟨m, hm⟩ := b.exists_strict_support_characters hΦ e he a hpos
   refine ⟨_, heq (m 0), fun r ↦ ?_⟩
-  rw [Pi.sub_apply, characterToRayDivisor_apply, sub_nonneg, sub_eq_zero, eq_comm]
+  rw [Pi.sub_apply, characterDivisor_apply, sub_nonneg, sub_eq_zero, eq_comm]
   simpa only [he₀, he₁] using hm 0 r
 
 include b in

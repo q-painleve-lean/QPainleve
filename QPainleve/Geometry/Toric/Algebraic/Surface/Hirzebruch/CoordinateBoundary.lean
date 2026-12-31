@@ -84,7 +84,8 @@ theorem rayBoundaryIdeal_hirzebruch_eq_coordinateFiber (k : Fin 2) :
   intro x
   by_cases hx : x ∈ Set.range (Φ.rayGenericPoint K)
   · obtain ⟨ρ, rfl⟩ := hx
-    rw [Φ.coeff_rayChartDivisorToWeilDivisor K]
+    rw [WeilDivisor.coeff, WeilDivisor.coeff, Φ.invariantWeilDivisor_apply_rayGenericPoint K,
+      ← WeilDivisor.coeff]
     by_cases hρ : ρ = r j
     · subst ρ
       simp [j]
@@ -92,7 +93,8 @@ theorem rayBoundaryIdeal_hirzebruch_eq_coordinateFiber (k : Fin 2) :
       rw [WeilDivisor.coeff_ofPoint_of_ne
           (fun h ↦ hρ (Fan.rayGenericPoint_injective K h)),
         Pi.single_eq_of_ne hρ]
-  · rw [Φ.coeff_rayChartDivisorToWeilDivisor_of_notMem_range K _ hx,
+  · rw [WeilDivisor.coeff, WeilDivisor.coeff,
+      Φ.invariantWeilDivisor_apply_of_notMem_range K _ hx, ← WeilDivisor.coeff,
       WeilDivisor.coeff_ofPoint_of_ne (fun h ↦ hx ⟨r j, h.symm⟩)]
 
 include hΦ in

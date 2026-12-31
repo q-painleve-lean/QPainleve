@@ -153,14 +153,15 @@ multiplicities given by the positive part of the corresponding signed character
 on the primitive ray generators. -/
 theorem toWeilDivisor_characterRuling_coordinateFiber :
     D[k].toCartierDivisor.toWeilDivisor =
-      Φ.rayChartDivisorToWeilDivisor K (fun ρ ↦ max (m[k] ρ.primitiveGenerator) 0) := by
+      Φ.invariantWeilDivisor K (fun ρ ↦ max (m[k] ρ.primitiveGenerator) 0) := by
   apply WeilDivisor.ext
   intro x
   by_cases hx : x ∈ Set.range (Φ.rayGenericPoint K)
   · obtain ⟨ρ, rfl⟩ := hx
-    rw [Φ.coeff_rayChartDivisorToWeilDivisor K,
-      coeff_toWeilDivisor_coordinateFiber_ray K Φ m h hm k]
-  · rw [Φ.coeff_rayChartDivisorToWeilDivisor_of_notMem_range K _ hx]
+    rw [WeilDivisor.coeff, WeilDivisor.coeff, Φ.invariantWeilDivisor_apply_rayGenericPoint K,
+      ← WeilDivisor.coeff, coeff_toWeilDivisor_coordinateFiber_ray K Φ m h hm k]
+  · rw [WeilDivisor.coeff, WeilDivisor.coeff,
+      Φ.invariantWeilDivisor_apply_of_notMem_range K _ hx, ← WeilDivisor.coeff]
     let σ : Φ.cones :=
       ⟨⊥, Φ.bot_mem (Nonempty.some (inferInstance : Nonempty Φ.cones)).property⟩
     have hx' : x.val ∈ Set.range (Φ.affineChartι K σ) := by

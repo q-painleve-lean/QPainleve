@@ -85,16 +85,16 @@ theorem Ray.exists_mutationFiberClass_eq_pivotFiber (hΦ : Φ.IsRegular) :
   -- of the two ray divisors is principal.
   have hsub : (fun u : Φ.Ray ↦ max (m u.primitiveGenerator) 0) -
       (fun u : Φ.Ray ↦ max (b.det ![u.primitiveGenerator, v]) 0) =
-        Φ.characterToRayDivisor m := by
+        Φ.characterDivisor m := by
     funext u
-    simp only [Pi.sub_apply, hcoeff, characterToRayDivisor_apply, max_zero_sub_max_neg_zero_eq_self]
+    simp only [Pi.sub_apply, hcoeff, characterDivisor_apply, max_zero_sub_max_neg_zero_eq_self]
   have hmarked : Φ.mutationFiberClass K b ρ hΦ =
       Additive.ofMul (LineBundleClass.mk (hF).toInvertibleSheaf)⁻¹ := by
     rw [mutationFiberClass_eq, hclass]
     symm
     apply sub_eq_zero.mp
     rw [← map_sub, hsub]
-    exact (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard K hΦ).apply_apply_eq_zero m
+    exact (Φ.exact_characterDivisor_rayChartDivisorToPicard K hΦ).apply_apply_eq_zero m
   exact congrArg Additive.toMul hmarked
 
 private theorem pullback_blowupExceptionalClass_eq_div_mutationFiber

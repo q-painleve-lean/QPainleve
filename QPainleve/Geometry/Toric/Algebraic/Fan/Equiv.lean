@@ -8,6 +8,7 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
 public import QPainleve.Geometry.Toric.Algebraic.Lattice.Equiv
 import TauCeti.Geometry.Toric.Algebraic.Cone.Barycenter
+import TauCeti.Geometry.Toric.Algebraic.Fan.Divisor.ClassGroup
 
 /-!
 # Transport of toric fans along integral lattice equivalences
@@ -164,5 +165,23 @@ theorem mapsTo_coneEquiv (σ : Φ.cones) :
     Set.MapsTo e.toFanHom.realMap (σ.val : Set V) (e.coneEquiv σ).val := by
   rw [coneEquiv_apply_coe, toFanHom_realMap]
   exact fun x hx ↦ PointedCone.mem_map.mpr ⟨x, hx, rfl⟩
+
+/-- Fan equivalences from a complete fan are determined by their action on rays. -/
+theorem eq_of_rayEquiv_eq (hc : Φ.IsComplete) {f g : FanEquiv Φ Ψ}
+    (h : f.rayEquiv = g.rayEquiv) : f = g := by
+  apply FanEquiv.ext
+  have := Ψ.lattice.free
+  let b := Module.Free.chooseBasis ℤ N'
+  apply AddEquiv.ext
+  intro x
+  apply b.ext_elem_iff.mpr
+  intro j
+  let m := (b.coord j).toAddMonoidHom
+  have hm : m.comp f.latticeEquiv.toAddMonoidHom = m.comp g.latticeEquiv.toAddMonoidHom := by
+    apply hc.characterDivisor_injective
+    funext ρ
+    simp only [characterDivisor_apply, AddMonoidHom.comp_apply,
+      AddEquiv.coe_toAddMonoidHom, ← primitiveGenerator_rayEquiv, h]
+  exact DFunLike.congr_fun hm x
 
 end TauCeti.Toric.FanEquiv

@@ -138,8 +138,8 @@ private theorem markedBoundary_orthogonal_neg_snd_mem_ker (y : (A.prod negDot).o
   apply charge_dual_eval_injective Φ
   ext m
   have h := markedBoundary_orthogonal_fst_pairing R hΦ s A y
-    (Φ.characterToRayDivisor m.toAddMonoidHom)
-  rw [(Φ.exact_characterToRayDivisor_rayChartDivisorToPicard R hΦ).apply_apply_eq_zero,
+    (Φ.characterDivisor m.toAddMonoidHom)
+  rw [(Φ.exact_characterDivisor_rayChartDivisorToPicard R hΦ).apply_apply_eq_zero,
     map_zero, LinearMap.zero_apply] at h
   simpa [Fintype.linearCombination_apply, map_sum, mul_comm] using h.symm
 

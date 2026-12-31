@@ -160,12 +160,12 @@ theorem rayBoundaryPoint_selfIntersection_smul_add_sum_eq_zero
   intro j
   let m := (b.coord j).toAddMonoidHom
   let f := classIntersectionForm k hdim.le (Additive.ofMul D)
-  have hPic : Φ.rayChartDivisorToPicard (R := k) hΦ (Φ.characterToRayDivisor m) = 0 :=
-    (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard (R := k) hΦ _).mpr ⟨m, rfl⟩
+  have hPic : Φ.rayChartDivisorToPicard (R := k) hΦ (Φ.characterDivisor m) = 0 :=
+    (Φ.exact_characterDivisor_rayChartDivisorToPicard (R := k) hΦ _).mpr ⟨m, rfl⟩
   rw [Φ.rayChartDivisorToPicard_apply (R := k)] at hPic
   have hz := congrArg f hPic
   simp only [map_sum, map_zsmul, map_zero, Int.zsmul_eq_mul, f,
-    classIntersectionForm_apply, toMul_ofMul, characterToRayDivisor_apply] at hz
+    classIntersectionForm_apply, toMul_ofMul, characterDivisor_apply] at hz
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ ρ)] at hz
   -- Evaluate the representation coordinate using the basis's bundled linear map.
   change b.coord j (_ + _) = b.coord j 0

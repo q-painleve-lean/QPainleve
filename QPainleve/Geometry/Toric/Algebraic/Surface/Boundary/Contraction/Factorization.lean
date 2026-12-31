@@ -10,7 +10,8 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Translation
 import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Rank
+import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
+import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiniteFanScheme
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 import Mathlib.LinearAlgebra.Dual.Defs
 
@@ -21,7 +22,7 @@ An isomorphism of complete regular toric surfaces preserving the reduced boundar
 is a fan isomorphism followed by a torus translation. The boundary prime divisors
 determine the map on rays, and the toric Picard presentation recovers the lattice
 map from its action on principal divisors using
-`Fan.exact_characterToRayDivisor_rayDivisorToPicard`. The residual isomorphism
+`Fan.exact_characterDivisor_rayChartDivisorToPicard`. The residual isomorphism
 fixes each ray divisor, so the boundary-fixing translation theorem applies.
 
 This gives the terminal isomorphism of a factorization into the admissible links
@@ -105,7 +106,7 @@ variable [Nonempty Φ.cones] [Nonempty Ψ.cones]
   (hr : ∀ ρ, e.hom (Φ.rayGenericPoint k ρ).val =
     (Ψ.rayGenericPoint k (r ρ)).val)
 
-local notation "C[" F "]" => AddMonoidHom.toIntLinearMap (Fan.characterToRayDivisor F)
+local notation "C[" F "]" => Fan.characterDivisor F
 local notation "P[" F "," h "]" => AddMonoidHom.toIntLinearMap (Fan.rayChartDivisorToPicard k F h)
 local notation "pull" => LinearEquiv.funCongrLeft ℤ ℤ r
 
@@ -143,9 +144,9 @@ private theorem exists_latticeEquiv_of_boundary_image (hc : Φ.IsComplete) (hc' 
   let := Φ.lattice.finite
   let := Ψ.lattice.finite
   have exactΦ : Function.Exact C[Φ] P[Φ,hΦ] :=
-    Φ.exact_characterToRayDivisor_rayChartDivisorToPicard k hΦ
+    Φ.exact_characterDivisor_rayChartDivisorToPicard k hΦ
   have exactΨ : Function.Exact C[Ψ] P[Ψ,hΨ] :=
-    Ψ.exact_characterToRayDivisor_rayChartDivisorToPicard k hΨ
+    Ψ.exact_characterDivisor_rayChartDivisorToPicard k hΨ
   have hker : (P[Ψ,hΨ]).ker.map (pull).toLinearMap = (P[Φ,hΦ]).ker := by
     ext x
     rw [Submodule.mem_map_equiv]
@@ -159,8 +160,8 @@ private theorem exists_latticeEquiv_of_boundary_image (hc : Φ.IsComplete) (hc' 
       rfl
     rw [← hp]
     exact (pb.injective.eq_iff' (map_zero pb)).symm
-  let a := LinearEquiv.ofInjective C[Φ] (Φ.characterToRayDivisor_injective hc)
-  let b := LinearEquiv.ofInjective C[Ψ] (Ψ.characterToRayDivisor_injective hc')
+  let a := LinearEquiv.ofInjective C[Φ] hc.characterDivisor_injective
+  let b := LinearEquiv.ofInjective C[Ψ] hc'.characterDivisor_injective
   have hm : (LinearMap.range C[Ψ]).map (pull).toLinearMap = LinearMap.range C[Φ] := by
     simpa only [exactΦ.linearMap_ker_eq, exactΨ.linearMap_ker_eq] using hker
   let d := b.trans (((pull).ofSubmodules _ _ hm).trans a.symm)
@@ -171,7 +172,7 @@ private theorem exists_latticeEquiv_of_boundary_image (hc : Φ.IsComplete) (hc' 
       _ = (a (a.symm y) : Φ.Ray → ℤ) := rfl
       _ = (y : Φ.Ray → ℤ) := congrArg Subtype.val (a.apply_symm_apply y)
       _ = _ := rfl
-    simpa only [AddMonoidHom.coe_toIntLinearMap, characterToRayDivisor_apply,
+    simpa only [characterDivisor_apply,
       LinearEquiv.funCongrLeft_apply, LinearMap.funLeft_apply] using congrFun hh ρ
   let l := (addMonoidHomLequivInt ℤ).symm.trans (d.trans (addMonoidHomLequivInt ℤ))
   let f := (Module.evalEquiv ℤ N).trans (l.dualMap.trans (Module.evalEquiv ℤ N').symm)

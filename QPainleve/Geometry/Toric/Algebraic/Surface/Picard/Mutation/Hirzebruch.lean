@@ -42,10 +42,10 @@ theorem mutationFiberClass_eq_hirzebruchPicardBasis_zero (b : Basis (Fin 2) ℤ 
     have h₀ : (r 0).primitiveGenerator = b 0 := congrFun hr 0
     rw [h₀, ← b.detDualEquiv_apply, b.detDualEquiv_swap ρ.primitiveGenerator (b 0), neg_neg]
     rfl
-  have hadd : a + Φ.characterToRayDivisor m = Pi.single (r 1) 1 := by
+  have hadd : a + Φ.characterDivisor m = Pi.single (r 1) 1 := by
     apply r.surjective.injective_comp_right
     funext j
-    simp only [Function.comp_apply, Pi.add_apply, characterToRayDivisor_apply, hm, a,
+    simp only [Function.comp_apply, Pi.add_apply, characterDivisor_apply, hm, a,
       Pi.single_apply, Equiv.apply_eq_iff_eq]
     have h₀ : (r 0).primitiveGenerator = b 0 := congrFun hr 0
     rw [h₀, ← b.detDualEquiv_apply, b.detDualEquiv_swap _ (b 0)]
@@ -53,7 +53,7 @@ theorem mutationFiberClass_eq_hirzebruchPicardBasis_zero (b : Basis (Fin 2) ℤ 
     rw [hj]
     fin_cases j <;> norm_num [b.detDualEquiv_self, b.detDualEquiv_apply_basis_zero_one,
       -Basis.detDualEquiv_apply]
-  have hpri := (Φ.exact_characterToRayDivisor_rayChartDivisorToPicard k₀ hΦ _).mpr ⟨m, rfl⟩
+  have hpri := (Φ.exact_characterDivisor_rayChartDivisorToPicard k₀ hΦ _).mpr ⟨m, rfl⟩
   rw [mutationFiberClass_eq, hirzebruchPicardBasis_apply_zero, ← hadd, map_add, hpri, add_zero]
 
 section

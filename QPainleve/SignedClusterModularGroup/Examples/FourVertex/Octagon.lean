@@ -16,7 +16,7 @@ import QPainleve.AlgebraicGeometry.Blowup.Tower.Picard
 import QPainleve.Geometry.Toric.Algebraic.Cone.Coordinates
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Construction
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Rank
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.FullCones
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
 

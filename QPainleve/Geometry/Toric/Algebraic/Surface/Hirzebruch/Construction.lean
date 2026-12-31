@@ -6,18 +6,16 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Ray
+public import TauCeti.Geometry.Toric.Algebraic.Fan.Hirzebruch
 
-import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
-import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Corner
-import QPainleve.Geometry.Toric.Algebraic.Fan.StarSubdivision.Generators
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 
 /-!
 # Hirzebruch fans in a prescribed basis
 
-The Hirzebruch fan of any nonnegative index exists uniquely in a given rank-two
-lattice frame. The construction uses the fan of the plane blown up at a torus
-fixed point and the toric elementary transformation between successive indices.
+In a given rank-two lattice basis `b`, swapping the basis vectors relates Tau Ceti's
+`TauCeti.Toric.Fan.hirzebruch` directly to the fan with primitive ray generators
+`b 0, b 1, -b 0, n • b 0 - b 1`, giving existence and uniqueness for every integer index `n`.
 
 See [Vakil, *Complex Algebraic Surfaces*, Class 17, §2][Vakil] for the role of
 the Hirzebruch surfaces in the classification of minimal rational surfaces.
@@ -33,69 +31,79 @@ namespace TauCeti.Toric.Fan
 
 variable {N V : Type*} [AddCommGroup N] [AddCommGroup V] [Module ℝ V] {i : N →+ V}
 
-local notation "i₂" => AddMonoidHom.compLeft (Int.castAddHom ℝ) (Fin 2)
-local notation "b₂" => Pi.basisFun ℤ (Fin 2)
-
-private theorem exists_hirzebruch_fan_in_some_basis (n : ℕ) :
-    ∃ (Φ : Fan i₂) (d : Basis (Fin 2) ℤ (Fin 2 → ℤ)),
-      Φ.IsRegular ∧ Φ.IsComplete ∧ Set.range (Ray.primitiveGenerator (Phi := Φ)) =
-        {d 0, d 1, -d 0, (n : ℤ) • d 0 - d 1} := by
-  induction n with
-  | zero =>
-    -- Mark the other section of the plane blowup to start the link at index -1.
-    let hi := isIntegralLattice_intCast 2
-    let Ψ := projectiveSpace b₂ hi
-    let hΨ := isRegular_projectiveSpace b₂ hi
-    let σ := projectiveSpaceMaximalCone b₂ hi none
-    let Γ := Ψ.starSubdivisionAlong hΨ σ.property
-    obtain ⟨hcard, c, _, hc, _⟩ := projectivePlane_vertex_starSubdivision_rays b₂ hi none
-    let hσ := ne_bot_of_card_toricRay_eq_two hcard
-    have hreg : Γ.IsRegular := Ψ.isRegular_starSubdivisionAlong hΨ σ.property
-    have hcomp : Γ.IsComplete :=
-      (Ψ.starSubdivisionAlong_isSubdivision hΨ σ.property hσ).isComplete_iff.mpr
-        (isComplete_projectiveSpace b₂ hi)
-    have hc' : Set.range (Ray.primitiveGenerator (Phi := Γ)) =
-        {c 0, c 1, -c 0, (1 : ℤ) • c 0 - c 1} := by simpa only [one_zsmul] using hc
-    obtain ⟨r, hr⟩ := exists_rayEquiv_of_hirzebruch_ray_generators c 1 hc'
-    obtain ⟨d, t, ht, -⟩ := exists_hirzebruch_opposite_section_basis c 1 r hr
-    have ht' : Set.range (Ray.primitiveGenerator (Phi := Γ)) =
-        {d 0, d 1, -d 0, (-(1 : ℤ)) • d 0 - d 1} := by
-      rw [← t.surjective.range_comp, Function.comp_def, ht]
-      ext x
-      simp [or_comm, or_assoc]
-    obtain ⟨Φ, hΦ, _, _, _, _, v, hcomplete, _, _, _, hv, -⟩ :=
-      exists_hirzebruch_toric_elementary_transformation d hreg hcomp (-1) ht'
-    exact ⟨Φ, v, hΦ, hcomplete, by simpa using hv⟩
-  | succ n ih =>
-    obtain ⟨Φ, d, hΦ, hcomplete, hd⟩ := ih
-    obtain ⟨Ψ, hΨ, _, _, _, _, c, hcomplete', _, _, _, hc, -⟩ :=
-      exists_hirzebruch_toric_elementary_transformation d hΦ hcomplete n hd
-    exact ⟨Ψ, c, hΨ, hcomplete', by simpa only [Nat.cast_succ] using hc⟩
+/-- The primitive ray generators of Tau Ceti's Hirzebruch fan `Fan.hirzebruch` in the swapped
+basis `b.reindex (Equiv.swap 0 1)` with parameter `-k` are `{b 0, b 1, -b 0, k • b 0 - b 1}`. -/
+theorem hirzebruch_range_primitiveGenerator (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+    (k : ℤ) :
+    let c := b.reindex (Equiv.swap 0 1)
+    Set.range (Ray.primitiveGenerator (Phi := Fan.hirzebruch c (-k) hi)) =
+      {b 0, b 1, -b 0, k • b 0 - b 1} := by
+  intro c
+  have hc0 : c 0 = b 1 := by simp [c]
+  have hc1 : c 1 = b 0 := by simp [c]
+  have hgen : ∀ j : Fin 4,
+      (hirzebruchRay hi c (-k) j).primitiveGenerator = hirzebruchGenerator c (-k) j := by
+    intro j
+    refine (hirzebruchRay hi c (-k) j).primitiveGenerator_eq_of_mem_of_isPrimitive ?_ ?_
+    · rw [hirzebruchRay_toCone_val, hirzebruchCone_def]
+      exact PointedCone.subset_hull
+        ⟨hirzebruchGenerator c (-k) j, ⟨j, Set.mem_singleton j, rfl⟩, rfl⟩
+    · fin_cases j
+      · simpa only [Fin.zero_eta, hirzebruchGenerator_zero] using c.isPrimitive 0
+      · simpa only [Fin.mk_one, hirzebruchGenerator_one] using c.isPrimitive 1
+      · simpa only [Fin.reduceFinMk, hirzebruchGenerator_two] using (c.isPrimitive 1).neg
+      · rw [show ((fun i ↦ i) ⟨3, by decide⟩ : Fin 4) = 3 from rfl,
+          hirzebruchGenerator_three, isPrimitive_def]
+        refine ⟨-(c.coord 0), ?_⟩
+        simp [Basis.coord_apply]
+  ext v
+  constructor
+  · rintro ⟨ρ, rfl⟩
+    obtain ⟨S, hS, hcone⟩ := (mem_hirzebruch_cones c (-k) hi).mp ρ.toCone.property
+    have hne : S.Nonempty := by
+      by_contra hempty
+      rw [Set.not_nonempty_iff_eq_empty] at hempty
+      subst hempty
+      exact Fan.Ray.toCone_ne_bot _ ρ (hcone.symm.trans (hirzebruchCone_empty c (-k) (i := i)))
+    obtain ⟨j, hj⟩ := hne
+    have hle : hirzebruchCone c (-k) i {j} ≤ ρ.toCone.val :=
+      hcone ▸ hirzebruchCone_mono c (-k) (Set.singleton_subset_iff.mpr hj)
+    have hface := (Fan.hirzebruch c (-k) hi).isFaceOf_of_le ρ.toCone.property
+      (hirzebruchRay hi c (-k) j).toCone.property (by simpa [hirzebruchRay_toCone_val] using hle)
+    rw [ρ.toCone_eq_hull_primitiveGenerator] at hface
+    have heq : (hirzebruchRay hi c (-k) j).toCone.val = ρ.toCone.val := by
+      rcases hface.eq_bot_or_eq_of_hull_singleton (i ρ.primitiveGenerator) with hbot | heq
+      · exact (Fan.Ray.toCone_ne_bot _ (hirzebruchRay hi c (-k) j) hbot).elim
+      · exact heq.trans ρ.toCone_eq_hull_primitiveGenerator.symm
+    have hray : ρ = hirzebruchRay hi c (-k) j := Subtype.ext (Subtype.ext heq.symm)
+    rw [hray, hgen j]
+    fin_cases j
+    · simp [hirzebruchGenerator_zero, hc0]
+    · simp [hirzebruchGenerator_one, hc1]
+    · simp [hirzebruchGenerator_two, hc1]
+    · simp [hirzebruchGenerator_three, hc0, hc1, sub_eq_add_neg, add_comm]
+  · intro hv
+    rcases hv with rfl | rfl | rfl | rfl
+    · exact ⟨hirzebruchRay hi c (-k) 1, by rw [hgen, hirzebruchGenerator_one, hc1]⟩
+    · exact ⟨hirzebruchRay hi c (-k) 0, by rw [hgen, hirzebruchGenerator_zero, hc0]⟩
+    · exact ⟨hirzebruchRay hi c (-k) 2, by rw [hgen, hirzebruchGenerator_two, hc1]⟩
+    · exact ⟨hirzebruchRay hi c (-k) 3, by
+        rw [hgen, hirzebruchGenerator_three, hc0, hc1, neg_smul, sub_neg_eq_add,
+          sub_eq_add_neg, add_comm]⟩
 
 /-- In a given rank-two lattice basis there is a unique complete regular fan with the
 four Hirzebruch rays of index `n`. -/
 theorem existsUnique_hirzebruch_fan (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (n : ℕ) :
     ∃! Φ : Fan i, Φ.IsRegular ∧ Φ.IsComplete ∧ Set.range (Ray.primitiveGenerator (Phi := Φ)) =
       {b 0, b 1, -b 0, (n : ℤ) • b 0 - b 1} := by
-  obtain ⟨Φ, d, hΦ, hc, hr⟩ := exists_hirzebruch_fan_in_some_basis n
-  let e := d.equiv b (Equiv.refl (Fin 2))
-  let Ψ := Φ.mapEquiv hi e.toAddEquiv
-  let f := Φ.mapEquivIso hi e.toAddEquiv
-  have hΨ : Ψ.IsRegular := f.isRegular_iff.mpr hΦ
-  have hΨc : Ψ.IsComplete := hc.mapEquiv hi e.toAddEquiv
-  have hr' : Set.range (Ray.primitiveGenerator (Phi := Ψ)) =
-      {b 0, b 1, -b 0, (n : ℤ) • b 0 - b 1} := by
-    rw [← f.rayEquiv.surjective.range_comp]
-    have hgen : Ray.primitiveGenerator (Phi := Ψ) ∘ f.rayEquiv =
-        e ∘ Ray.primitiveGenerator := by
-      funext ρ
-      simp only [Function.comp_apply, FanEquiv.primitiveGenerator_rayEquiv, f,
-        mapEquivIso_latticeEquiv]
-      rfl
-    rw [hgen, Set.range_comp, hr]
-    simp only [Set.image_insert_eq, Set.image_singleton, map_sub, map_neg, map_zsmul,
-      e, Basis.equiv_apply, Equiv.refl_apply]
-  exact ⟨Ψ, ⟨hΨ, hΨc, hr'⟩, fun Ω hΩ ↦
-    Ω.eq_of_range_primitiveGenerator_eq b hΩ.1 hΨ hΩ.2.1 hΨc (hΩ.2.2.trans hr'.symm)⟩
+  let c := b.reindex (Equiv.swap 0 1)
+  let Ψ := Fan.hirzebruch c (-(n : ℤ)) hi
+  have hΨ : Ψ.IsRegular := isRegular_hirzebruch c (-(n : ℤ)) hi
+  have hΨc : Ψ.IsComplete := isComplete_hirzebruch c (-(n : ℤ)) hi
+  have hr : Set.range (Ray.primitiveGenerator (Phi := Ψ)) =
+      {b 0, b 1, -b 0, (n : ℤ) • b 0 - b 1} :=
+    hirzebruch_range_primitiveGenerator b hi (n : ℤ)
+  exact ⟨Ψ, ⟨hΨ, hΨc, hr⟩, fun Ω hΩ ↦
+    Ω.eq_of_range_primitiveGenerator_eq b hΩ.1 hΨ hΩ.2.1 hΨc (hΩ.2.2.trans hr.symm)⟩
 
 end TauCeti.Toric.Fan
