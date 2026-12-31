@@ -96,4 +96,16 @@ theorem existsUnique_bijective_semilinear (hm : p ≤ q.comap σ)
     fun x ↦ (mapSemilinear_apply S B f g hm F x).symm⟩,
     fun G hG ↦ (eq_mapSemilinear_iff S B f g hm F G).mpr fun x ↦ (hG.2 x).symm⟩
 
+/-- For an exact image of the denominators the cofinality hypothesis
+in semilinear extension is automatic. -/
+theorem existsUnique_bijective_semilinear_of_map_eq (hm : p.map σ = q)
+    (hf : Function.Bijective F) {τ : S →+* B}
+    (ht : ∀ a, τ (algebraMap R S a) = algebraMap A B (σ a)) :
+    ∃! G : M' →ₛₗ[τ] N', Function.Bijective G ∧ ∀ x, g (F x) = G (f x) := by
+  refine existsUnique_bijective_semilinear S B f g F
+    (Submonoid.map_le_iff_le_comap.mp hm.le) ?_ hf ht
+  intro t ht
+  obtain ⟨r, hr, rfl⟩ := hm.ge ht
+  exact ⟨r, hr, dvd_refl _⟩
+
 end IsLocalizedModule

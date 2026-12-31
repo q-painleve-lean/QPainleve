@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
-import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
+import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.Basic
 import QPainleve.Data.Set.KernImage
 import QPainleve.Topology.Maps.KernImage
 

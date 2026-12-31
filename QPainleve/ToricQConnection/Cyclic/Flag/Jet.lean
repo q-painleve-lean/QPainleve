@@ -1,0 +1,90 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.ToricQConnection.Cyclic.Flag.Translate
+public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Rank
+import QPainleve.LinearAlgebra.Quotient.Subquotient.Flag
+
+/-! # The finite jet spaces for cyclic flag tests
+
+For a map with bounded poles, testing a stage amounts to taking the map
+from the stage modulo a sufficiently deep lattice to the pole lattice
+modulo the target stage. The ranks below count the partial periods at
+the ends as well as the intervening full periods.
+-/
+
+public section
+
+open scoped Pointwise
+open Submodule Module
+
+namespace QPainleve.ToricQConnection.HasCyclicFlag
+
+variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {r : ℕ}
+    {p : Rˣ} {z F : M ≃ₗ[R] M} {m : ℕ} {a u v : ℤ}
+    {t : Fin r → R} {d : Fin r → ℕ} {L : Submodule R M} {C : Fin (r + 1) → Submodule R M}
+    (h : HasCyclicFlag p z F m a u v t d L C)
+
+local notation "T" => z ^ u * F ^ v
+
+include h
+
+/-- The quotient of the degree-`k` lattice by stage `j` at degree `k+n`
+is finite projective. Its rank counts `n` full periods and the tail after `j`. -/
+theorem finite_projective_rankAtStalk_lattice_subquotient (k : ℤ) (n : ℕ) (j : Fin (r + 1)) :
+    let U := (T) ^ k • L
+    let V := (T) ^ (k + n) • C j
+    V ≤ U ∧ Module.Finite R (U.Subquotient V) ∧ Module.Projective R (U.Subquotient V) ∧
+      ∀ x : PrimeSpectrum R, rankAtStalk (U.Subquotient V) x =
+        n * (∑ i, d i) + ∑ i : Fin r with j ≤ i.castSucc, d i := by
+  dsimp only
+  induction n generalizing k with
+  | zero =>
+    have H := (h.shift k).flag
+    have e := H.finite_projective_rankAtStalk_subquotient j (Fin.last r)
+    rw [H.last] at e
+    rw [Nat.cast_zero, add_zero]
+    simpa [Fin.le_last] using And.intro (H.mem_Icc j).2 e
+  | succ n ih =>
+    rw [show k + (↑(n + 1 : ℕ) : ℤ) = k + 1 + n by omega]
+    obtain ⟨hl, hf, ht, hr⟩ := ih (k + 1)
+    have H := (h.shift k).flag
+    have e := H.finite_projective_rankAtStalk_subquotient 0 (Fin.last r)
+    rw [H.first, H.last, ← mul_smul, ← zpow_one_add, add_comm 1 k] at e
+    obtain ⟨hf', ht', hr'⟩ := e
+    have hu := h.cyclic.antitone (show k ≤ k + 1 by omega)
+    obtain ⟨hfin, hproj, hadd⟩ := finite_projective_rankAtStalk_subquotient_trans (R := R) hu hl
+    refine ⟨hl.trans hu, hfin, hproj, fun x ↦ ?_⟩
+    rw [hadd, hr, hr', Nat.succ_mul]
+    simp [Fin.le_last]
+    ac_rfl
+
+/-- A jet between two stages in distinct periods is finite projective.
+Taking the last stage for `j` gives the quotient of a source stage by a
+deeper lattice, including the case of adjacent degrees. -/
+theorem finite_projective_rankAtStalk_stage_subquotient (k : ℤ) (n : ℕ) (i j : Fin (r + 1)) :
+    let U := (T) ^ k • C i
+    let V := (T) ^ (k + 1 + n) • C j
+    V ≤ U ∧ Module.Finite R (U.Subquotient V) ∧ Module.Projective R (U.Subquotient V) ∧
+      ∀ x : PrimeSpectrum R, rankAtStalk (U.Subquotient V) x =
+        (∑ l : Fin r with l.succ ≤ i, d l) + n * (∑ l, d l) +
+          ∑ l : Fin r with j ≤ l.castSucc, d l := by
+  dsimp only
+  obtain ⟨hl, hf, ht, hr⟩ := h.finite_projective_rankAtStalk_lattice_subquotient (k + 1) n j
+  have H := (h.shift k).flag
+  have e := H.finite_projective_rankAtStalk_subquotient 0 i
+  have hu := (H.mem_Icc i).1
+  rw [H.first] at e
+  rw [← mul_smul, ← zpow_one_add, add_comm 1 k] at e hu
+  obtain ⟨hf', ht', hr'⟩ := e
+  obtain ⟨hfin, hproj, hadd⟩ := finite_projective_rankAtStalk_subquotient_trans (R := R) hu hl
+  refine ⟨hl.trans hu, hfin, hproj, fun x ↦ ?_⟩
+  rw [hadd, hr, hr']
+  simp
+  ac_rfl
+
+end QPainleve.ToricQConnection.HasCyclicFlag

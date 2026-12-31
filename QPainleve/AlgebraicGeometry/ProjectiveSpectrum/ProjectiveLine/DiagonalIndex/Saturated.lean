@@ -8,6 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.DiagonalIndex.Pair
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 import QPainleve.Algebra.Module.LinearMap.Index
+import QPainleve.LinearAlgebra.Quotient.Pi
 
 /-! # The transverse diagonal index on a rational subspace
 
@@ -77,5 +78,48 @@ theorem finite_and_diagonalIndex_eq_degree :
   · intro w
     rw [← hv]
     simp [funext_iff]
+
+variable {H D : Submodule R W} (eH : H ≃ₗ[R] Γ(E.obj, U ⊓ V))
+    (hD : ∀ w : H, w.val ∈ D ↔ E.sectionsToGenericFiber (U ⊓ V) (eH w) ∈ L)
+
+include hUV hU hV hD in
+/-- When overlap sections are a submodule `H` of a larger ambient module,
+compute the index directly on the intersection with `D`. Only membership
+in `D` on `H` is prescribed by the generic subspace. -/
+theorem finite_and_diagonalIndex_inf_eq_degree
+    (hl : ∀ w : H, w.val ∈ D → ((∀ i, p i → w.val ∈ A i) ↔ eH w ∈ LinearMap.range
+      (sectionsRestrictionLinear E.obj (homOfLE (inf_le_left : U ⊓ V ≤ U)))))
+    (hr : ∀ w : H, w.val ∈ D → ((∀ i, ¬p i → w.val ∈ A i) ↔ eH w ∈ LinearMap.range
+      (sectionsRestrictionLinear E.obj (homOfLE (inf_le_right : U ⊓ V ≤ V)))))
+    (sl : Function.Surjective (LinearMap.pi fun i : Subtype p ↦
+      ((A i).comap (H ⊓ D).subtype).mkQ))
+    (sr : Function.Surjective (LinearMap.pi fun i : {i // ¬p i} ↦
+      ((A i).comap (H ⊓ D).subtype).mkQ)) :
+    let a := LinearMap.pi fun i ↦ ((A i).comap (H ⊓ D).subtype).mkQ
+    Module.Finite R (ker a) ∧
+    Module.Finite R ((∀ i, (H ⊓ D : Submodule R W) ⧸ (A i).comap (H ⊓ D).subtype) ⧸
+      LinearMap.range a) ∧
+    Submodule.diagonalIndex A (H ⊓ D) =
+      degree R (((N) ⊙ₗ E).saturatedSubbundle
+        (LinearMap.range ((genericFiber (projectiveLine R)).map ((N) ⊴ₗ
+          E.saturatedSubbundleι L hX)).hom.hom) hX) := by
+  let b := D.submoduleOfEquivInf H
+  let B i := (A i).comap (H ⊓ D).subtype
+  let C i := (A i).comap H.subtype
+  have hs (q : ι → Prop)
+      (h : Function.Surjective (LinearMap.pi fun k : Subtype q ↦ (B k).mkQ)) :
+      Function.Surjective (LinearMap.pi fun k : Subtype q ↦
+        ((C k).comap (D.submoduleOf H).subtype).mkQ) :=
+    (Submodule.surjective_pi_mkQ_comap_iff_of_surjective (fun k : Subtype q ↦ B k)
+      b.surjective).mpr h
+  obtain ⟨hb, hi⟩ := Submodule.finite_iff_and_index_pi_mkQ_of_equiv B b
+    (Q := fun i ↦ (C i).comap (D.submoduleOf H).subtype) (fun _ ↦ rfl)
+  obtain ⟨hk, hc, he⟩ := finite_and_diagonalIndex_eq_degree L hUV hU hV eH
+    (S := D.submoduleOf H) hD C p (fun w ↦ hl w.val w.property)
+    (fun w ↦ hr w.val w.property) (hs p sl) (hs (¬p ·) sr)
+  obtain ⟨hk', hc'⟩ := hb.mp ⟨hk, hc⟩
+  exact ⟨hk', hc',
+    (Submodule.diagonalIndex_def _ _).trans (hi.symm.trans
+      ((Submodule.diagonalIndex_def _ _).symm.trans he))⟩
 
 end TauCeti.AlgebraicGeometry.projectiveLine
