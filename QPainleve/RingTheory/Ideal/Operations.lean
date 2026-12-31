@@ -8,17 +8,29 @@ module
 public import Mathlib.RingTheory.Ideal.Operations
 
 /-!
-# Powers of sums of ideals
+# Powers of ideals
 
-A power of a sum of ideals can be split according to which summand supplies a prescribed
-number of factors. This tracks the residual degree in each summand, as needed when splitting
-homogeneous numerators in a Rees algebra. The binomial expansion also used in Mathlib's
+In a semiring, powers of a two-sided principal left ideal are ranges of
+iterated right multiplication by its generator.
+
+In a commutative semiring, a power of a sum of ideals can be split according to which summand
+supplies a prescribed number of factors. This tracks the residual degree in each summand when
+splitting homogeneous numerators in a Rees algebra. The binomial expansion also used in Mathlib's
 `Ideal.sup_pow_add_le_pow_sup_pow` keeps track of this degree.
 -/
 
 public section
 
 namespace Ideal
+
+open LinearMap in
+/-- The range of an iterated right multiplication is the corresponding
+ideal power, viewed over the chosen ring of scalars. -/
+theorem range_pow_mulRight (R : Type*) [Semiring R] {A : Type*} [Semiring A]
+    [Module R A] [IsScalarTower R A A] (a : A) [(span {a}).IsTwoSided] (n : ℕ) :
+    range (mulRight R a ^ n) = (span {a} ^ n).restrictScalars R := by
+  rw [pow_mulRight, span_singleton_pow]
+  exact congrArg (Submodule.restrictScalars R) (LinearMap.range_toSpanSingleton (R := A) (a ^ n))
 
 variable {R : Type*} [CommSemiring R]
 

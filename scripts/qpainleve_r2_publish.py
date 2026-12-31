@@ -2,8 +2,8 @@
 """Conservative, fail-closed publisher for a trusted Lake publication plan.
 
 R2 control state is never exposed by the public reader. Reserve bytes and PUTs
-before uploading; never refund an ambiguous operation. A crash leaves a lock
-requiring inspection, rather than permitting a second writer. No automatic GC.
+before uploading. Never refund an ambiguous operation. Only the serialized
+bundle publisher may reconcile an abandoned incremental upload. No automatic GC.
 """
 import argparse
 import copy
@@ -25,6 +25,9 @@ LIMIT = 8_000_000_000
 A_LIMIT = 20_000
 STATE_KEY = '_control/budget.json'
 STATE_ALLOWANCE = 65536
+# Exceeds the publisher job's 30 minute timeout plus in-flight request slack.
+RECOVERY_AGE = dt.timedelta(minutes=45)
+RECOVERY_PAGES = 100
 ART = re.compile(r'artifacts/q-painleve-lean/QPainleve/[0-9a-f]{16}\.art\Z')
 MAP = re.compile(r'revisions/q-painleve-lean/QPainleve/tc/leanprover--lean4---[0-9A-Za-z][0-9A-Za-z._+-]*/[0-9a-f]{40}\.jsonl\Z')
 
@@ -78,7 +81,7 @@ class S3:
             args += ['--max-filesize', str(16 * 1024 * 1024), url]
             result = subprocess.run(args, input=config, text=True, capture_output=True)
             if result.returncode:
-                raise Stop('R2 transport failed; outcome may be unknown; no retry')
+                raise Stop(f'R2 {method} {key} curl exit {result.returncode}, outcome unknown')
             code = int(result.stdout)
             response_headers = {}
             for line in (root / 'headers').read_text().splitlines():
@@ -294,6 +297,19 @@ def adopt_existing(client):
         raise Stop('inventory reservation failed; no inventory started')
     etag = headers['etag']
 
+    sizes = _inventory(client, today, 20)
+    total = sum(sizes.values())
+    if state['reserved_bytes'] + total > LIMIT:
+        raise Stop('inventory exceeds conservative storage budget')
+    state.update(reserved_bytes=state['reserved_bytes'] + total, active=None)
+    code, _, _ = client.request('PUT', STATE_KEY, json.dumps(state).encode(), {'If-Match': etag})
+    if code != 200:
+        raise Stop('inventory completion uncertain; inspection required')
+    print(f'Existing payload bytes added to reservation: {total}')
+
+
+def _inventory(client, today, pages):
+    """List a bounded snapshot under the writer lock, excluding the budget itself."""
     def listing(query, expected):
         if dt.datetime.now(dt.timezone.utc).date().isoformat() != today:
             raise Stop('UTC date changed during inventory; inspection required')
@@ -310,21 +326,17 @@ def adopt_existing(client):
     root = listing({'uploads': '', 'max-uploads': '1'}, 'ListMultipartUploadsResult')
     if root.findall('Upload') or root.findtext('IsTruncated') != 'false':
         raise Stop('pending multipart uploads; inspection required')
-    total, token, seen = 0, None, set()
-    for _ in range(20):
+    token, sizes = None, {}
+    for _ in range(pages):
         query = {'list-type': '2', 'max-keys': '1000'}
         if token:
             query['continuation-token'] = token
         root = listing(query, 'ListBucketResult')
         for obj in root.findall('Contents'):
             key, size = obj.findtext('Key'), obj.findtext('Size')
-            if not key or key in seen or not size or not size.isdecimal():
+            if not key or key in sizes or not size or not size.isdecimal():
                 raise Stop('invalid or duplicate inventory entry')
-            seen.add(key)
-            if key != STATE_KEY:
-                total += int(size)
-            if state['reserved_bytes'] + total > LIMIT:
-                raise Stop('inventory exceeds conservative storage budget')
+            sizes[key] = int(size)
         if root.findtext('IsTruncated') == 'false':
             break
         if root.findtext('IsTruncated') != 'true':
@@ -335,30 +347,12 @@ def adopt_existing(client):
         token = next_token
     else:
         raise Stop('inventory page limit reached; reservation retained')
-    if STATE_KEY not in seen:
-        raise Stop('budget absent from inventory; inspection required')
-    state.update(reserved_bytes=state['reserved_bytes'] + total, active=None)
-    code, _, _ = client.request('PUT', STATE_KEY, json.dumps(state).encode(), {'If-Match': etag})
-    if code != 200:
-        raise Stop('inventory completion uncertain; inspection required')
-    print(f'Existing payload bytes added to reservation: {total}')
+    if STATE_KEY not in sizes or sizes.pop(STATE_KEY) > STATE_ALLOWANCE:
+        raise Stop('budget absent or oversized in inventory, inspection required')
+    return sizes
 
 
-def publish_incremental(client, objects):
-    """Deduplicate against a private, SHA-256-pinned successful-upload catalog.
-
-    No public HEAD/GET probes. Old deployments without a catalog upload once.
-    The catalog is immutable and charged as another payload; its pointer is
-    committed only after every upload succeeds. Never refund or clear locks.
-    Assumes the documented exclusive writer and no external object deletion.
-    """
-    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
-    code, body, headers = client.request('GET', STATE_KEY)
-    if code != 200 or 'etag' not in headers:
-        raise Stop('budget missing or unreadable')
-    previous = _observed_budget(body, headers)
-    # Validate the existing state and lock before any additional request.
-    reserve(previous, [], today, 'validation-only')
+def _read_catalog(client, previous):
     known = {}
     pointer = previous.get('catalog')
     if pointer is not None:
@@ -376,10 +370,73 @@ def publish_incremental(client, objects):
                     or not isinstance(record[0], str) or not re.fullmatch(r'[0-9a-f]{64}', record[0])
                     or type(record[1]) is not int or not 0 < record[1] <= LIMIT):
                 raise Stop('invalid catalog entry')
+    return known
+
+
+def _recover(client, previous, headers, now, expected):
+    """Replace a stale reservation conditionally, keeping all prior charges.
+
+    The private catalog only contains confirmed writes. Extra objects from a
+    partial upload stay outside it until their contents have been verified.
+    """
+    active = previous['active']
+    if not isinstance(active, str) or not (
+        re.fullmatch(r'incremental:[0-9a-f]{32}', active)
+        or (active == expected and re.fullmatch(r'[0-9a-f]{32}', active))
+    ):
+        raise Stop('unrecognized lock, inspect before recovery')
+    safe_after = parsedate_to_datetime(headers['last-modified']) + RECOVERY_AGE
+    if now < safe_after:
+        raise Stop('publisher reservation too recent for recovery')
+    today = now.date().isoformat()
+    # An interrupted PUT may have crossed midnight after the reservation.
+    day = max(previous['day'], safe_after.astimezone(dt.timezone.utc).date().isoformat())
+    # Charge the entire listing bound, multipart check and both state writes.
+    state = reserve(dict(previous, active=None, day=day), [0] * (RECOVERY_PAGES + 1),
+                    today, 'incremental:' + uuid.uuid4().hex)
+    code, _, locked = client.request('PUT', STATE_KEY, json.dumps(state).encode(),
+                                    {'If-Match': headers['etag']})
+    if code != 200 or not locked.get('etag'):
+        raise Stop(f'recovery reservation failed (HTTP {code})')
+    sizes = _inventory(client, today, RECOVERY_PAGES)
+    if sum(sizes.values()) + STATE_ALLOWANCE > state['reserved_bytes']:
+        raise Stop('unaccounted R2 bytes, inspection required')
+    known = _read_catalog(client, state)
+    if any(sizes.get(key) != record[1] for key, record in known.items()):
+        raise Stop('inventory disagrees with catalog, inspection required')
+    state['active'] = None
+    code, _, _ = client.request('PUT', STATE_KEY, json.dumps(state).encode(),
+                                {'If-Match': locked['etag']})
+    if code != 200:
+        raise Stop(f'recovery completion uncertain (HTTP {code})')
+    print(f'Reconciled {len(sizes)} R2 objects, retained {state["reserved_bytes"]} reserved bytes')
+
+
+def _read_budget(client):
+    code, body, headers = client.request('GET', STATE_KEY)
+    if code != 200 or not headers.get('etag'):
+        raise Stop('budget missing or unreadable')
+    return _observed_budget(body, headers), headers
+
+
+def publish_incremental(client, objects, *, recover=None):
+    """Deduplicate with the committed catalog and publish the revision map last.
+
+    Only the time-bounded, exclusive writer passes recover. An empty string opts
+    into typed incremental reservations only. Untyped locks require an exact ID.
+    """
+    previous, headers = _read_budget(client)
+    if previous.get('active') is not None and recover is not None:
+        _recover(client, previous, headers, dt.datetime.now(dt.timezone.utc), recover)
+        # Re-read the ledger and acquire a fresh ETag before normal admission.
+        previous, headers = _read_budget(client)
+    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    reserve(previous, [], today, 'validation-only')
+    known = _read_catalog(client, previous)
+    pointer = previous.get('catalog')
     if not objects or not MAP.fullmatch(objects[-1][0]):
         raise Stop('revision map must be last')
     pending = []
-    known = dict(known)
     for key, path in objects[:-1]:
         if not ART.fullmatch(key):
             raise Stop('unexpected artifact key')
@@ -404,20 +461,39 @@ def publish_incremental(client, objects):
     sizes = [p.stat().st_size for _, p in pending] + [objects[-1][1].stat().st_size]
     if changed_catalog:
         sizes.append(len(raw))
-    state = reserve(previous, sizes, today, uuid.uuid4().hex)
+    token = uuid.uuid4().hex
+    state = reserve(previous, sizes, today, 'incremental:' + token if recover is not None else token)
     code, _, reservation_headers = client.request('PUT', STATE_KEY, json.dumps(state).encode(),
                                                  {'If-Match': headers['etag']})
     if code != 200 or 'etag' not in reservation_headers:
         raise Stop('budget reservation failed; no upload')
+
     def put(key, payload, content):
+        headers = {'Content-Type': content}
+        archive = ART.fullmatch(key)
+        if archive:
+            headers['If-None-Match'] = '*'
         if dt.datetime.now(dt.timezone.utc).date().isoformat() != today:
-            raise Stop('UTC date changed; reservation retained')
-        code, _, _ = client.request('PUT', key, payload, {'Content-Type': content})
+            raise Stop('UTC date changed, reservation retained')
+        code, body, response = client.request('PUT', key, payload, headers)
+        if code == 412 and archive:
+            # A prior job may have written this archive but never committed its catalog.
+            status, existing, _ = client.request('GET', key)
+            if status != 200 or [hashlib.sha256(existing).hexdigest(), len(existing)] != known[key]:
+                raise Stop(f'cannot verify existing artifact {key} (GET HTTP {status})')
+            return False
         if code != 200:
-            raise Stop('upload failed; reservation retained')
+            # Never log credentials, request headers or raw error bodies.
+            match = re.search(rb'<Code>([A-Za-z0-9_-]{1,64})</Code>', body)
+            error = match[1].decode() if match else 'unknown'
+            request_id = response.get('x-amz-request-id', '') or response.get('cf-ray', '')
+            if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', request_id):
+                request_id = 'unknown'
+            raise Stop(f'PUT {key} failed HTTP {code} ({error}, request {request_id}), reservation retained')
+        return True
+
     with ThreadPoolExecutor(max_workers=16) as pool:
-        for _ in pool.map(lambda item: put(*item, 'application/vnd.reservoir.artifact'), pending):
-            pass
+        uploaded = sum(pool.map(lambda item: put(*item, 'application/vnd.reservoir.artifact'), pending))
     if changed_catalog:
         put(catalog_key, raw, 'application/json')
     put(*objects[-1], 'application/vnd.reservoir.outputs+json-lines')
@@ -426,7 +502,7 @@ def publish_incremental(client, objects):
                                 {'If-Match': reservation_headers['etag']})
     if code != 200:
         raise Stop('completion uncertain; reservation retained')
-    print(f'Published {len(pending)} new artifacts; reused {len(objects)-1-len(pending)}; public artifact probes=0')
+    print(f'Published {uploaded} new artifacts, reused {len(objects)-1-uploaded}, public artifact probes=0')
 
 
 def main():

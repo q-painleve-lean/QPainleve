@@ -5,8 +5,19 @@ A Lean 4 library for q-Painlevé equations and transcendents.
 We are working toward defining q-Painlevé transcendents via the Riemann–Hilbert
 correspondence and studying their properties.
 
-## Main theorems
+## Current goals
 
+- Universal q-Painlevé transcendents
+- The Riemann–Hilbert correspondence for toric q-connections
+- q-Painlevé time evolution
+- Moduli of stable filtered quantum torus modules
+
+## Main results
+
+- **Moduli of toric q-connections.** Stable ordered modules form a
+  groupoid-valued pseudofunctor over the configuration stack. Arbitrary base
+  change pulls back each filtration and flag step.
+  [`stableFamily`](QPainleve/ToricQConnection/Moduli/Ordered/Stable.lean)
 - **Toric models.** Every Looijenga pair admits a toric presentation.
   [`hasToricPresentation_of_anticanonical_cycle`](QPainleve/Geometry/Toric/Fan/Presentation/Induction.lean)
 - **Torelli theorem.** For Looijenga pairs without internal (−2)-curves,
@@ -47,6 +58,17 @@ for that part of the library.
 
 Open independent pull requests against `main`. For new mathematics, link to the
 relevant roadmap section and explain how the change advances that work.
+
+If you use an AI worker, you can give it the following prompt.
+
+```text
+/goal Keep submitting independent pull requests to QPainleve until the Lean
+definition of q-Painlevé transcendents via the Riemann–Hilbert correspondence
+is complete. Use the roadmap linked in README.md to choose the next step.
+Follow the relevant area's README and link to the specific
+roadmap section in each pull request. Each pull request will be reviewed.
+Revise your work in response to feedback and push fixes to the same branch.
+```
 
 [tauceti.toml](tauceti.toml) lists the review rubrics under `[review]` and the
 required CI checks under `[merge]`. Once every rubric approves the latest
