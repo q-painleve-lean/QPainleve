@@ -27,15 +27,15 @@ universe u v
 
 namespace LinearMap
 
+section
+
 variable {R : Type u} [CommRing R] {M M' : Type v} {N N' : Type*}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
-    [AddCommGroup M'] [Module R M'] [AddCommGroup N'] [Module R N']
+    [AddCommMonoid M'] [Module R M'] [AddCommMonoid N'] [Module R N']
     [Module.Finite R M] [Projective R M] [Projective R N]
-    [Module.Finite R M'] [Projective R M'] [Projective R N']
     (d : M →ₗ[R] N) (d' : M' →ₗ[R] N')
     (τ : d.kerBaseChangeFunctor.{max u v} ⟶ d'.kerBaseChangeFunctor)
 
-omit [Module.Finite R M'] [Projective R M'] [Projective R N'] in
 /-- The given transformation, with no change of its components, lifts to
 a commuting square exactly when it commutes with the test-algebra scalars. -/
 theorem exists_kerBaseChangeFunctorMap_eq_iff_smul :
@@ -47,6 +47,7 @@ theorem exists_kerBaseChangeFunctorMap_eq_iff_smul :
   · rintro ⟨a, b, h, rfl⟩
     exact kerBaseChangeFunctorMap_app_smul h
   · intro h
+    let : AddCommGroup N' := Module.addCommMonoidToAddCommGroup R
     obtain ⟨a, he⟩ := d.exists_baseChange_apply_eq_of_kerBaseChangeFunctor_smul
       (fun S x ↦ (τ.app S x : ker (d'.baseChange S)).val)
       (by
@@ -61,6 +62,15 @@ theorem exists_kerBaseChangeFunctorMap_eq_iff_smul :
     exact ⟨a, b, hb, NatTrans.ext (funext fun S ↦
       ConcreteCategory.ext_apply fun x ↦ Subtype.ext
         ((coe_kerBaseChangeFunctorMap_app hb S x).trans (he S x)))⟩
+
+end
+
+variable {R : Type u} [CommRing R] {M M' : Type v} {N N' : Type*}
+    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+    [AddCommGroup M'] [Module R M'] [AddCommGroup N'] [Module R N']
+    [Module.Finite R M] [Projective R M] [Projective R N]
+    [Module.Finite R M'] [Projective R M'] [Projective R N']
+    (d : M →ₗ[R] N) (d' : M' →ₗ[R] N')
 
 omit [Module.Finite R M'] [Projective R M'] [Projective R N'] in
 /-- Equality of square-induced transformations only depends on the

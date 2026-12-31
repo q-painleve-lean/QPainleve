@@ -6,10 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Dual.Kernel.BaseChange
-public import Mathlib.LinearAlgebra.Contraction
 import Mathlib.Algebra.TrivSqZeroExt.Basic
-import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-import TauCeti.LinearAlgebra.Contraction
 
 /-!
 # Detecting factorization on solutions

@@ -36,7 +36,7 @@ variable {R : Type u} [CommRing R] {P : Type v} [AddCommGroup P] [Module R P]
 of projective modules of arbitrary rank, admit a common finite list of scalar
 equations. The same list works over every test algebra. -/
 theorem exists_baseChange_apply_eq_zero_iff_forall_eq_zero
-    {W : ι → Type*} [∀ i, AddCommGroup (W i)] [∀ i, Module R (W i)]
+    {W : ι → Type*} [∀ i, AddCommMonoid (W i)] [∀ i, Module R (W i)]
     [∀ i, Projective R (W i)]
     (F : ∀ i (S : CommAlgCat.{max u v} R), ker (d.baseChange S) → S ⊗[R] W i)
     (hn : ∀ i {S T : CommAlgCat.{max u v} R} (f : S ⟶ T) (x : ker (d.baseChange S)),

@@ -104,7 +104,6 @@ The target equations may take values in an arbitrary module. -/
 theorem exists_prod_baseChange_apply_eq_zero_iff_app_eq :
     ∃ (n : ℕ) (δ : M →ₗ[R] Fin n → R), ∀ (S : CommAlgCat.{max u v} R)
       (x : ker (d.baseChange S)), (d.prod δ).baseChange S x.val = 0 ↔ τ.app S x = σ.app S x := by
-  let : AddCommGroup N' := Module.addCommMonoidToAddCommGroup R
   obtain ⟨a, b, h, he⟩ := (d.exists_kerBaseChangeFunctorMap_eq_iff_smul d' τ).mpr hτ
   obtain ⟨a', b', h', he'⟩ := (d.exists_kerBaseChangeFunctorMap_eq_iff_smul d' σ).mpr hσ
   rw [← he, ← he']

@@ -6,8 +6,9 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.Algebra.Category.CommAlgCat.Basic
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
-import Mathlib.Algebra.TrivSqZeroExt.Basic
+import TauCeti.Algebra.DualNumber.TensorProduct
+import TauCeti.Algebra.Module.LinearMap.CompHom
+import TauCeti.Algebra.TrivSqZeroExt.Semilinear
 
 /-!
 # Scalar-compatible operations on linear points
@@ -28,7 +29,7 @@ universe u v
 namespace QPainleve
 
 variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
-    {W : Type*} [AddCommGroup W] [Module R W]
+    {W : Type*} [AddCommMonoid W] [Module R W]
 
 /-- A natural homogeneous operation on linear points is represented by a tensor.
 No additivity assumption on the operation is needed. -/
@@ -51,35 +52,28 @@ theorem existsUnique_rTensor_eq_of_smul
     let i := inlAlgHom R S S
     let e : TrivSqZeroExt S S := TrivSqZeroExt.inr (1 : S)
     let q := (sndHom S S).restrictScalars R
-    let g : M →ₗ[R] B := ((inrHom S S).restrictScalars R) ∘ₗ x
-    let f : A →ₐ[R] B := TrivSqZeroExt.liftEquivOfComm
-      ⟨g, fun a b ↦ inr_mul_inr S (x a) (x b)⟩
+    let y : M →ₛₗ[(Algebra.ofId R S).toRingHom] S :=
+      x.toSemilinearMapOfCompHom fun r s ↦ Algebra.smul_def r s
+    have hy : ⇑y = ⇑x := LinearMap.coe_toSemilinearMapOfCompHom x (fun r s ↦ Algebra.smul_def r s)
+    let f := (Algebra.ofId R S).trivSqZeroExtMapAlgHom y
     have hfu : f.toLinearMap ∘ₗ u = e • (i.toLinearMap ∘ₗ x) := by
       ext1 m
       change f (TrivSqZeroExt.inr m) = TrivSqZeroExt.inr (1 : S) * TrivSqZeroExt.inl (x m)
       rw [mul_comm, inl_mul_inr, smul_eq_mul, mul_one]
-      unfold f
-      rw [liftEquivOfComm_apply, lift_apply_inr]
-      rfl
+      simp only [f, AlgHom.trivSqZeroExtMapAlgHom_apply, fst_inr, map_zero, inl_zero, zero_add,
+        snd_inr, hy]
     have hqf : q ∘ₗ f.toLinearMap = x ∘ₗ p := by
       ext a
-      change (TrivSqZeroExt.inl (algebraMap R S a.fst) + TrivSqZeroExt.inr (x a.snd)).snd = x a.snd
-      rw [snd_add, snd_inl, snd_inr, zero_add]
-    -- Projection to the ε-component cancels multiplication of a constant by ε.
-    have hqe (z : S ⊗[R] W) : q.rTensor W (e • i.toLinearMap.rTensor W z) = z := by
-      have hqi : (q ∘ₗ Algebra.lsmul R R (TrivSqZeroExt S S) e) ∘ₗ i.toLinearMap =
-          LinearMap.id := by
-        ext s
-        change (TrivSqZeroExt.inr (1 : S) * TrivSqZeroExt.inl s).snd = s
-        rw [mul_comm, inl_mul_inr, smul_eq_mul, mul_one, snd_inr]
-      rw [TensorProduct.AlgebraTensorModule.smul_eq_lsmul_rTensor, ← comp_apply, ← rTensor_comp,
-        ← comp_apply, ← rTensor_comp, hqi, rTensor_id, id_apply]
+      change (f a).snd = x a.snd
+      simp only [f, AlgHom.snd_trivSqZeroExtMapAlgHom, hy]
+    have hqe (z : S ⊗[R] W) : q.rTensor W (e • i.toLinearMap.rTensor W z) = z :=
+      TauCeti.rTensor_sndHom_eps_smul_rTensor_inlAlgHom z
     have h : F B (f.toLinearMap ∘ₗ u) = f.toLinearMap.rTensor W (F A u) :=
       hn (CommAlgCat.ofHom f) u
     rw [hfu, hs, show F B (i.toLinearMap ∘ₗ x) = i.toLinearMap.rTensor W (F S x)
       from hn (CommAlgCat.ofHom i) x] at h
     rw [← hqe (F S x), h, ← comp_apply, ← rTensor_comp, hqf, rTensor_comp, comp_apply]
-  · have hpu : p ∘ₗ u = LinearMap.id := by ext; rfl
-    rw [ht, ← comp_apply, ← rTensor_comp, hpu, rTensor_id, id_apply]
+  · rw [ht]
+    exact (TrivSqZeroExt.rTensor_sndHom_rTensor_inrHom_self t).symm
 
 end QPainleve

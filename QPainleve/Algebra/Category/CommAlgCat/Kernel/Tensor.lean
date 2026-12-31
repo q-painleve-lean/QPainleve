@@ -25,7 +25,7 @@ universe u v
 namespace LinearMap
 
 variable {R : Type u} [CommRing R] {P : Type v} [AddCommGroup P] [Module R P]
-    {Q W : Type*} [AddCommGroup Q] [Module R Q] [AddCommGroup W] [Module R W]
+    {Q W : Type*} [AddCommGroup Q] [Module R Q] [AddCommMonoid W] [Module R W]
     [Module.Finite R P] [Projective R P] [Projective R Q] (d : P →ₗ[R] Q)
 
 local notation "C" => (Dual R P ⧸ range d.dualMap)
@@ -41,6 +41,7 @@ theorem exists_baseChange_apply_eq_of_kerBaseChangeFunctor_smul
       F S (s • x) = s • F S x) :
     ∃ a : P →ₗ[R] W, ∀ (S : CommAlgCat.{max u v} R) (x : ker (d.baseChange S)),
       a.baseChange S x.val = F S x := by
+  let : AddCommGroup W := Module.addCommMonoidToAddCommGroup R
   let G (S : CommAlgCat.{max u v} R) (x : C →ₗ[R] S) :=
     F S ((d.kerBaseChangeEquivLinearPoints S).symm x)
   obtain ⟨t, ht, _⟩ := QPainleve.existsUnique_rTensor_eq_of_smul G (by

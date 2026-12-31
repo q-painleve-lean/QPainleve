@@ -8,7 +8,6 @@ module
 public import QPainleve.Algebra.Category.CommAlgCat.Kernel.Incidence
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Column
 import QPainleve.LinearAlgebra.Dual.FinitePresentation
-import TauCeti.RingTheory.FittingIdeal.Matrix
 
 /-!
 # The closed incidence locus for maps defined only on solutions
