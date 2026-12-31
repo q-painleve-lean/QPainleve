@@ -26,7 +26,7 @@ variable {R : Type u} {M N V W : Type*} [CommRing R] [AddCommGroup M] [Module R 
 
 /-- The extended pairing evaluated at a vector of the extended kernel
 is evaluation at the corresponding solution of the extended system. -/
-theorem baseChange₂_comp_ker_subtype (S : Type*) [CommRing S] [Algebra R S]
+theorem baseChange₂_comp_ker_subtype_apply (S : Type*) [CommRing S] [Algebra R S]
     (x : S ⊗[R] ker d) :
     (b.comp (ker d).subtype).baseChange₂ S x =
       b.baseChange₂ S (d.kerBaseChangeEquivOfProjectiveDualCoker S x).val := by
@@ -34,12 +34,7 @@ theorem baseChange₂_comp_ker_subtype (S : Type*) [CommRing S] [Algebra R S]
     (d.subtype_comp_kerBaseChangeEquivOfProjectiveDualCoker S) x
   change (d.kerBaseChangeEquivOfProjectiveDualCoker S x).val =
     (ker d).subtype.baseChange S x at he
-  have hb : b.comp (ker d).subtype = b.compl₁₂ (ker d).subtype LinearMap.id := by
-    ext
-    rfl
-  rw [he, hb, baseChange₂_compl₁₂, LinearMap.baseChange_id]
-  ext
-  rfl
+  rw [baseChange₂_comp, LinearMap.comp_apply, he]
 
 /-- If the kernel is a line and the dual cokernel is projective, bijectivity
 of evaluation is detected on the nonzero solutions of the geometric fibres. -/
@@ -54,7 +49,7 @@ theorem bijective_lift_ker_iff_forall_bijective_baseChange₂
   calc
     _ ↔ ∀ x : ker (d.baseChange K), x.val ≠ 0 → Bijective (b.baseChange₂ K x.val) := by
       rw [e.surjective.forall]
-      simp only [baseChange₂_comp_ker_subtype, Submodule.coe_eq_zero, ne_eq,
+      simp only [baseChange₂_comp_ker_subtype_apply, Submodule.coe_eq_zero, ne_eq,
         map_eq_zero_iff e e.injective]
       rfl
     _ ↔ _ := Subtype.forall

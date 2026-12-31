@@ -63,6 +63,15 @@ extension, even if the kernel itself fails to commute with it. -/
       Ideal.map (algebraMap R S) (fittingIdeal R C k) := by
   rw [← fittingIdeal_congr (d.cokerDualMapBaseChangeEquiv S), fittingIdeal_baseChange]
 
+/-- The extended dual cokernel is a line precisely when the first Fitting ideal
+extends to the unit ideal and the zeroth vanishes after base change. -/
+theorem invertible_coker_dualMap_baseChange_iff :
+    Module.Invertible S (Dual S (S ⊗[R] M) ⧸ range (d.baseChange S).dualMap) ↔
+      Ideal.map (algebraMap R S) (fittingIdeal R C 1) = ⊤ ∧
+        fittingIdeal R C 0 ≤ RingHom.ker (algebraMap R S) := by
+  rw [invertible_iff_fittingIdeal, fittingIdeal_coker_dualMap_baseChange,
+    fittingIdeal_coker_dualMap_baseChange, Ideal.map_eq_bot_iff_le_ker]
+
 include hd
 
 /-- The intrinsic ideal used for normalized solutions is the same ideal
@@ -79,10 +88,8 @@ itself a line. -/
 theorem invertible_coker_dualMap_baseChange
     (h : fittingIdeal R C 0 ≤ RingHom.ker (algebraMap R S)) :
     Module.Invertible S (Dual S (S ⊗[R] M) ⧸ range (d.baseChange S).dualMap) := by
-  rw [invertible_iff_fittingIdeal, fittingIdeal_coker_dualMap_baseChange,
-    fittingIdeal_coker_dualMap_baseChange, (d.fittingIdeal_coker_dualMap_eq_top_iff 1).mpr hd,
-    Ideal.map_top, Ideal.map_eq_bot_iff_le_ker]
-  exact ⟨rfl, h⟩
+  refine (d.invertible_coker_dualMap_baseChange_iff S).mpr ⟨?_, h⟩
+  rw [(d.fittingIdeal_coker_dualMap_eq_top_iff 1).mpr hd, Ideal.map_top]
 
 /-- Over any point of the closed locus, forming the solution line
 commutes with every further base change. -/

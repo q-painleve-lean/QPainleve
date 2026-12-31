@@ -57,7 +57,7 @@ theorem bijective_lift_ker_baseChange_of_fittingIdeal_le_ker
   intro K _ _ _ x hx hn
   let : Algebra R K := ((algebraMap S K).comp (algebraMap R S)).toAlgebra
   let : IsScalarTower R S K := .of_algebraMap_eq fun _ ↦ rfl
-  rw [bijective_baseChange₂_baseChange₂_iff]
+  rw [bijective_baseChange₂_baseChange₂_apply_iff]
   apply hb K
   · rw [mem_ker, baseChange_baseChange, comp_apply, comp_apply,
       LinearEquiv.coe_toLinearMap, map_eq_zero_iff _ (LinearEquiv.injective _)] at hx

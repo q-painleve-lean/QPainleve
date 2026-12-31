@@ -47,8 +47,7 @@ together with vanishing of the equations makes the dual cokernel a line. -/
 theorem invertible_coker_dualMap_baseChange_of_geometric
     (h : I ≤ RingHom.ker (algebraMap R S)) :
     Module.Invertible S (Dual S (S ⊗[R] M) ⧸ range (d.baseChange S).dualMap) := by
-  rw [invertible_iff_fittingIdeal, fittingIdeal_coker_dualMap_baseChange,
-    fittingIdeal_coker_dualMap_baseChange, Ideal.map_eq_bot_iff_le_ker]
+  rw [invertible_coker_dualMap_baseChange_iff]
   exact ⟨(d.map_fittingIdeal_coker_dualMap_eq_top_iff S 1).mpr hd, h⟩
 
 /-- The actual solution module on the closed locus is invertible. -/
