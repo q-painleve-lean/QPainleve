@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.LinearAlgebra.Quotient.Subquotient
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Map
 public import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 
 /-!
@@ -66,30 +66,49 @@ theorem mem_intermediate_iff {x : M} {A : Submodule R (P.Subquotient Q)} :
   ext x
   exact mem_iccOrderIsoQuotientOfMapEq_symm_apply_iff _ _ A x
 
+/-- The order on intermediate submodules reflects the order on quotient stages,
+even when the two ambient submodules are incomparable. -/
+@[simp] theorem intermediate_le_intermediate_iff {A B : Submodule R (P.Subquotient Q)} :
+    intermediate P Q A ≤ intermediate P Q B ↔ A ≤ B := by
+  rw [intermediate_def, intermediate_def, map_le_map_iff_of_injective P.subtype_injective,
+    comap_le_comap_iff_of_surjective (Q.comap P.subtype).mkQ_surjective]
+
+/-- Every representative of a quotient stage belongs to its numerator. -/
+theorem intermediate_le (A : Submodule R (P.Subquotient Q)) : intermediate P Q A ≤ P := by
+  rw [intermediate_def]
+  exact map_subtype_le P _
+
+/-- Every intermediate submodule of a nested pair contains its denominator. -/
+theorem le_intermediate (h : Q ≤ P) (A : Submodule R (P.Subquotient Q)) :
+    Q ≤ intermediate P Q A := by
+  have := intermediate_le_intermediate_iff.mpr (bot_le : ⊥ ≤ A)
+  rwa [intermediate_bot, inf_eq_right.mpr h] at this
+
+/-- Pulling a quotient stage back along a semilinear map of pairs restricts its ambient
+preimage to the source numerator. -/
+theorem intermediate_comap_mapₛₗ {S N : Type*} [Ring S] [AddCommGroup N] [Module S N]
+    {σ : R →+* S} {P' Q' : Submodule S N} (f : M →ₛₗ[σ] N)
+    (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f) (A : Submodule S (P'.Subquotient Q')) :
+    intermediate P Q (A.comap (mapₛₗ f hp hq)) = P ⊓ (intermediate P' Q' A).comap f := by
+  ext x
+  simp only [mem_intermediate_iff, mem_comap, mapₛₗ_mk, mem_inf]
+  exact ⟨fun ⟨hx, ha⟩ ↦ ⟨hx, hp hx, ha⟩, fun ⟨hx, _, ha⟩ ↦ ⟨hx, ha⟩⟩
+
+/-- The linear specialization for `Subquotient.map`. -/
+theorem intermediate_comap_map (f : M →ₗ[R] N)
+    (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f) (A : Submodule R (P'.Subquotient Q')) :
+    intermediate P Q (A.comap (map f hp hq)) = P ⊓ (intermediate P' Q' A).comap f := by
+  simpa only [Subquotient.mapₛₗ_eq_map] using
+    intermediate_comap_mapₛₗ f hp hq A
+
 /-- Testing compatibility of a linear map with two intermediate stages
 amounts to testing its induced map on the two subquotients. -/
 theorem intermediate_le_comap_iff (f : M →ₗ[R] N)
     (hp : P ≤ P'.comap f) (hq : Q ≤ Q'.comap f)
     (A : Submodule R (P.Subquotient Q)) (B : Submodule R (P'.Subquotient Q')) :
     intermediate P Q A ≤ (intermediate P' Q' B).comap f ↔ A ≤ B.comap (map f hp hq) := by
-  have he : f ∘ₗ P.subtype = P'.subtype ∘ₗ f.restrict hp :=
-    (LinearMap.subtype_comp_restrict (f := f) (p := P) (q := P') (fun _ hx ↦ hp hx)).symm
-  rw [intermediate_def, map_le_iff_le_comap, ← comap_comp, he, comap_comp, intermediate_def,
-    comap_map_eq_of_injective P'.subtype_injective,
-    ← comap_le_comap_iff_of_surjective (Q.comap P.subtype).mkQ_surjective,
-    ← comap_comp, ← comap_comp]
-  have hm : (Q'.comap P'.subtype).mkQ ∘ₗ f.restrict hp = map f hp hq ∘ₗ
-      (Q.comap P.subtype).mkQ :=
-    LinearMap.ext fun x ↦ (map_mk f hp hq x).symm
-  rw [hm]
-
-/-- The order on intermediate submodules reflects the order on quotient stages,
-even when the two ambient submodules are incomparable. -/
-@[simp] theorem intermediate_le_intermediate_iff {A B : Submodule R (P.Subquotient Q)} :
-    intermediate P Q A ≤ intermediate P Q B ↔ A ≤ B := by
-  simpa only [map_id, comap_id] using
-    (intermediate_le_comap_iff (P := P) (Q := Q) (P' := P) (Q' := Q)
-      LinearMap.id le_rfl le_rfl A B)
+  rw [← intermediate_le_intermediate_iff (A := A), intermediate_comap_map, le_inf_iff,
+    and_iff_right (intermediate_le A)]
 
 @[simp] theorem intermediate_inj {A B : Submodule R (P.Subquotient Q)} :
     intermediate P Q A = intermediate P Q B ↔ A = B := by

@@ -180,6 +180,11 @@ instance faithful_descFunctor [∀ a, (A a).Faithful] :
     erw [descFunctor_map_ι, descFunctor_map_ι] at h
     rw [(A a).map_injective h]
 
+/-- A functor out of the total fibre is faithful as soon as its restriction
+to each summand is faithful. -/
+theorem faithful_of_comp_ι (q : Obj F T ⥤ D) (h : ∀ a : T ⟶ S, (ι F a ⋙ q).Faithful) : q.Faithful :=
+  Functor.Faithful.of_iso (descFunctorUniq (fun a ↦ ι F a ⋙ q) q (fun _ ↦ Iso.refl _)).symm
+
 /-- When the individual functors are full, the assembled functor
 is full precisely when the images of distinct summands have no arrows
 between them. -/

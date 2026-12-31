@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.LinearAlgebra.End.Preserving
+public import QPainleve.Algebra.Module.Filtration.Denominator.Basic
 public import Mathlib.Data.Int.Interval
 import TauCeti.LinearAlgebra.Submodule.Filtration
 import QPainleve.Algebra.Module.Filtration.Intersection
@@ -46,19 +46,6 @@ theorem aeval_prod_Ico_mem {l r : ℤ} (hl : l ≤ r)
 
 variable {P : ι → ℤ → Submodule R M} {e : ι → ℤ → R} {l r : ι → ℤ}
 
-/-- A common multiple of the interval products raises all bounds at once. -/
-theorem aeval_mem_iInf_of_prod_dvd (hl : l ≤ r)
-    (hd : ∀ i, D ∈ (P i (r i)).endPreserving R)
-    (hc : ∀ i, ∀ n ∈ Set.Ico (l i) (r i), ∀ x ∈ P i n, D x - e i n • x ∈ P i (n + 1))
-    {p : R[X]} (hp : ∀ i, (∏ n ∈ Finset.Ico (l i) (r i), (X - C (e i n))) ∣ p)
-    {x : M} (hx : x ∈ ⨅ i, P i (l i)) :
-    aeval D p x ∈ ⨅ i, P i (r i) := by
-  refine (Submodule.mem_iInf _).mpr fun i ↦ ?_
-  obtain ⟨q, rfl⟩ := hp i
-  rw [mul_comm, map_mul, mul_apply_eq_comp]
-  exact (Submodule.mem_endPreserving R).mp (Submodule.aeval_mem_endPreserving R (hd i) q)
-    _ (aeval_prod_Ico_mem (hl i) (hc i) ((Submodule.mem_iInf _).mp hx i))
-
 variable (ha : ∀ i, Antitone (P i))
   (hc : ∀ i n, ∀ x ∈ P i n, D x - e i n • x ∈ P i (n + 1))
 
@@ -84,10 +71,12 @@ theorem exists_aeval_separating_bounds [Finite ι] (l r : ι → ℤ)
   obtain ⟨u, v, huv⟩ := hcop
   have hmem (a : ι → ℤ) (hle : l ⊓ r ≤ a) (b : R[X]) {x : M}
       (hx : x ∈ ⨅ i, P i ((l ⊓ r) i)) : aeval D (b * Q a) x ∈ ⨅ i, P i (a i) := by
-    refine aeval_mem_iInf_of_prod_dvd hle ?_ (fun i n _ ↦ hc i n) ?_ hx
+    refine aeval_mem_iInf_of_dvd
+      (q := fun i ↦ ∏ n ∈ Finset.Ico ((l ⊓ r) i) (a i), (X - C (e i n))) ?_ ?_ ?_ hx
     · intro i
       exact (Submodule.mem_endPreserving R).mpr fun _ hy ↦
         D.le_comap_of_scalar (ha i (by omega : a i ≤ a i + 1)) _ (hc i (a i)) hy
+    · exact fun i _ hy ↦ aeval_prod_Ico_mem (hle i) (fun n _ ↦ hc i n) hy
     · exact fun i ↦ dvd_mul_of_dvd_right (Finset.dvd_prod_of_mem _ (Finset.mem_univ i)) _
   refine ⟨u * Q l, fun x hx ↦ ⟨hmem l inf_le_left u hx, ?_⟩⟩
   have he := DFunLike.congr_fun (congrArg (aeval D) huv) x

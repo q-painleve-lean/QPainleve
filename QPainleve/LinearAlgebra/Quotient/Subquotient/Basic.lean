@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+public import TauCeti.Algebra.Module.Submodule.Quotient.Basic
 public import TauCeti.LinearAlgebra.Exact
 public import TauCeti.RingTheory.Flat.Extensions
 import QPainleve.Order.Sequence
@@ -24,6 +25,13 @@ public section
 namespace Submodule
 
 open Subquotient
+
+@[simp] theorem subquotientEquivOfEq_refl {R M : Type*} [Ring R] [AddCommGroup M]
+    [Module R M] {P Q : Submodule R M} :
+    subquotientEquivOfEq Q P Q P rfl rfl = LinearEquiv.refl R _ := by
+  ext x
+  obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ x
+  simp
 
 /-- A scalar identity on a subquotient can be checked on its representatives. -/
 theorem Subquotient.map_eq_smul_id_iff {R M S : Type*} [Ring R] [AddCommGroup M]
