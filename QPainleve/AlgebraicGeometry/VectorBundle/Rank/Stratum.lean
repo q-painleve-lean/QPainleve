@@ -9,7 +9,7 @@ public import QPainleve.AlgebraicGeometry.VectorBundle.Rank.FittingIdeal
 public import QPainleve.AlgebraicGeometry.IdealSheaf.OpenPart
 public import QPainleve.AlgebraicGeometry.Modules.FittingIdeal.FiberRank
 import QPainleve.CategoryTheory.Subobject.FactorThru
-import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
+import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.Basic
 import QPainleve.AlgebraicGeometry.Subobject
 import TauCeti.AlgebraicGeometry.IdealSheaf.Comap
 

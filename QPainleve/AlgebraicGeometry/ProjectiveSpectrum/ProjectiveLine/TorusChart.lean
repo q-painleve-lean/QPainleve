@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.Image
 public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.LaurentPolynomial
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling
 public import TauCeti.Algebra.Polynomial.Laurent.Basic

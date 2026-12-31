@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.Image
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TorusChart
 public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.Torus.Shift
 

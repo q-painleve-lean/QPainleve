@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.Image
 public import QPainleve.Algebra.QuantumTorus.Rational
 public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.AffineChart
 public import QPainleve.AlgebraicGeometry.Scheme.AffineChart.Sections
