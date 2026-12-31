@@ -13,7 +13,6 @@ import QPainleve.RingTheory.FittingIdeal.Kernel.Surjective
 import QPainleve.RingTheory.FittingIdeal.Kernel.Uniqueness
 import QPainleve.LinearAlgebra.TensorProduct.Basic
 import QPainleve.RingTheory.Pure.Basic
-import TauCeti.RingTheory.LocalProperties.Fiber
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.Algebra.Module.Submodule.Map
 
@@ -96,11 +95,13 @@ theorem map₂_ker_baseChange_eq_of_le
 
 include hd in
 /-- A single solution acting surjectively at a faithful evaluation
-identifies the stages it carries into one another. This applies over the
-test algebra itself, including when it has nilpotents. -/
+identifies the stages it carries into one another. The evaluation target
+need only have nonzero closed fibres in addition to faithfulness. For finite
+targets this follows from `Module.finrank_residueField_pos_of_faithfulSMul`. -/
 theorem map_baseChange₂_eq_of_surjective_eval_of_le
     {X Y : Type*} [AddCommMonoid X] [Module S X] [AddCommGroup Y] [Module S Y]
-    (a : S ⊗[R] M →ₗ[S] X →ₗ[S] Y) [Module.Finite S Y] [FaithfulSMul S Y]
+    (a : S ⊗[R] M →ₗ[S] X →ₗ[S] Y) [FaithfulSMul S Y]
+    (hY : ∀ (m : Ideal S) [m.IsMaximal], Nontrivial (m.ResidueField ⊗[S] Y))
     [Module.Finite S (Q.baseChange S)]
     (hi : ∀ (m : Ideal S) [m.IsMaximal],
       Injective ((Q.baseChange S).subtype.lTensor m.ResidueField))
@@ -119,9 +120,7 @@ theorem map_baseChange₂_eq_of_surjective_eval_of_le
     refine surjective_of_lTensor_residueField_maximal (R := S) (M := S) (N := ↥L)
       (toSpanSingleton S ↥L y) ?_
     intro m _
-    have ht : Nontrivial (m.ResidueField ⊗[S] Y) :=
-      Module.nontrivial_of_finrank_pos (Module.finrank_residueField_pos_of_faithfulSMul
-        (M := Y) (⟨m, inferInstance⟩ : PrimeSpectrum S))
+    have := hY m
     have hn : (1 : m.ResidueField) ⊗ₜ[S] y ≠ 0 := by
       intro hz
       apply ne_zero_of_surjective (baseChange_surjective m.ResidueField hs)

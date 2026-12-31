@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.BilinearMap.Restriction
+public import Mathlib.LinearAlgebra.BilinearMap
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
 
 /-! # Semilinear maps and linear equivalences of subquotients -/
@@ -98,10 +98,13 @@ variable {R M V W : Type*} [CommRing R]
 /-- A bilinear map preserving the numerators and their intersections with
 the denominators induces a bilinear map on the subquotients. -/
 noncomputable def subquotient₂ : M →ₗ[R] P.Subquotient Q →ₗ[R] P'.Subquotient Q' :=
+  let a := (b.domRestrict₂ P).codRestrict₂ P'.subtype P'.injective_subtype
+    (fun x y ↦ by rw [range_subtype]; exact hp x y.property)
   mapQLinear (Q.comap P.subtype) (Q'.comap P'.subtype) ∘ₗ
-    (b.restrict₂ hp).codRestrict _ (fun x y hy ↦ by
-      change (b.restrict₂ hp x y : W) ∈ Q'
-      rw [coe_restrict₂_apply]
+    a.codRestrict _ (fun x y hy ↦ by
+      change P'.subtype (a x y) ∈ Q'
+      dsimp only [a]
+      rw [codRestrict₂_apply, domRestrict₂_apply]
       exact hq x ⟨y.property, hy⟩)
 
 @[simp] theorem subquotient₂_apply (x : M) (y : P) :
@@ -110,6 +113,6 @@ noncomputable def subquotient₂ : M →ₗ[R] P.Subquotient Q →ₗ[R] P'.Subq
   unfold subquotient₂
   apply congrArg Submodule.Quotient.mk
   apply P'.injective_subtype
-  exact b.coe_restrict₂_apply hp x y
+  exact codRestrict₂_apply _ _ _ _ x y
 
 end LinearMap
