@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Module.Submodule.Pointwise
 public import Mathlib.Order.SuccPred.Archimedean
 import QPainleve.Order.OppositeChains
 import QPainleve.LinearAlgebra.Submodule.IntervalGluing
+import Mathlib.LinearAlgebra.Finsupp.Span
 import Mathlib.Order.SuccPred.Int
 import TauCeti.Algebra.Group.Action.Pow
 
@@ -49,9 +50,19 @@ local notation "J" => matchingIntersections P Q T
 theorem inf_le_matchingIntersections (j : ℤ) : (P j ⊓ Q (-j)) ⊓ T ≤ (J) :=
   le_iSup (fun i ↦ (P i ⊓ Q (-i)) ⊓ T) j
 
+/-- Containment can be checked separately at each matching cut. -/
+theorem matchingIntersections_le_iff {U : Submodule R M} :
+    (J) ≤ U ↔ ∀ j, (P j ⊓ Q (-j)) ⊓ T ≤ U :=
+  iSup_le_iff
+
+/-- Each element of the generated submodule comes from finitely many matching cuts. -/
+theorem mem_matchingIntersections_iff {x : M} :
+    x ∈ (J) ↔ ∃ s : Finset ℤ, x ∈ ⨆ j ∈ s, (P j ⊓ Q (-j)) ⊓ T :=
+  mem_iSup_iff_exists_finset
+
 /-- The generated submodule lies inside the ambient submodule. -/
 theorem matchingIntersections_le : (J) ≤ T :=
-  iSup_le fun _ ↦ inf_le_right
+  matchingIntersections_le_iff.mpr fun _ ↦ inf_le_right
 
 /-- Enlarging the ambient submodule enlarges the generated submodule. -/
 theorem matchingIntersections_mono {T' : Submodule R M} (h : T ≤ T') :

@@ -70,7 +70,7 @@ private theorem eq_generated_iff_of_finite (S : InvariantSubmodule a) :
   have hd := (D V).property
   rw [coe_invariantComap] at hd
   rw [coe_invariantComap, ← Subtype.val_inj, coe_invariantSpan]
-  refine eq_matchingIntersections_iff (isRayEquivariant_extend he u)
+  refine eq_matchingIntersections_iff_of_isLocalizedModule (isRayEquivariant_extend he u)
     (isRayEquivariant_extend he (-u)) hm hx f V.val hd ?_ hp hq (by simp [ht₁]) (by simp [ht₂]) S
   refine span_image_inf_opposite_inter_preimage ha he hx f hu 0 0 hex ?_ V.val
   rintro i n (⟨hi, hn⟩ | ⟨hi, hn⟩)

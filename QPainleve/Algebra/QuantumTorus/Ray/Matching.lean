@@ -75,8 +75,7 @@ theorem isLeast_matchingIntersections :
   refine ⟨⟨matchingIntersections_mem_invtSubmodule hp hq ht, ?_⟩, ?_⟩
   · simpa only [neg_zero] using inf_le_matchingIntersections (P := P) (Q := Q) (T := T) 0
   rintro S ⟨hs, hle⟩
-  rw [matchingIntersections_def]
-  refine iSup_le fun j ↦ ?_
+  refine matchingIntersections_le_iff.mpr fun j ↦ ?_
   obtain ⟨e, hP, hQ, hE⟩ := exists_opposite_shift hp hq hm j
   have h := map_mono (f := e.toLinearMap) hle
   rwa [Submodule.map_inf _ e.injective, Submodule.map_inf _ e.injective,

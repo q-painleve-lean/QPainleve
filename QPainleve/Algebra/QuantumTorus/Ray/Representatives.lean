@@ -55,6 +55,27 @@ theorem mem_Icc_matchingIntersections_iff
     exact ⟨hi.2 ⟨S.property, hc.ge.trans inf_le_right⟩,
       fun _ hx ↦ span_image_le_iff.mp hs.le _ hx⟩
 
+include hp hq hm hD in
+/-- Adjacent covering selects the generated representative uniquely.
+The rows need only exhaust the full preimage. -/
+theorem eq_matchingIntersections_iff [IsModularLattice (Submodule K M)]
+    (hspan : span L (f '' (↑((H) ⊓ (D)) : Set M)) = V)
+    (ha : Antitone A) (hb : Antitone B)
+    (ht : (D) ≤ ⨆ j, A j) (ht' : (D) ≤ ⨆ j, B j)
+    (S : InvariantSubmodule a) :
+    S.val = matchingIntersections A B (D) ↔ span L (f '' S.val) = V ∧
+      (H) ⊓ S.val = (H) ⊓ (D) ∧
+      (A 1 ⊓ S.val) ⊔ (B 0 ⊓ S.val) = S.val := by
+  have hi := mem_Icc_matchingIntersections_iff hp hq hm f V hD hspan S
+  have hj := isGreatest_matchingIntersections hp hq hD hm ha hb ht ht'
+  constructor
+  · intro hs
+    obtain ⟨hl, hh⟩ := hi.mp (by rw [hs]; exact Set.left_mem_Icc.mpr hj.1.1)
+    exact ⟨hl, hh, by rw [hs]; exact hj.1.2.2⟩
+  · rintro ⟨hl, hh, hc⟩
+    obtain ⟨hle, hge⟩ := hi.mpr ⟨hl, hh⟩
+    exact le_antisymm (hj.2 ⟨hge, S.property, hc⟩) hle
+
 end
 
 variable {x : Dual ℤ N} [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
@@ -70,9 +91,9 @@ local notation "D" => Submodule.restrictScalars K
   (Submodule.comap f (Submodule.restrictScalars K[T;T⁻¹] V))
 
 include hp hq hm hD in
-/-- Adjacent covering selects the generated representative uniquely.
-The rows need only exhaust the full preimage. -/
-theorem eq_matchingIntersections_iff [IsModularLattice (Submodule K M)]
+/-- For Laurent localization, the central intersection can be tested against
+the saturation of the representative itself. -/
+theorem eq_matchingIntersections_iff_of_isLocalizedModule [IsModularLattice (Submodule K M)]
     (hspan : span L (f '' (↑((H) ⊓ (D)) : Set M)) = V)
     (ha : Antitone A) (hb : Antitone B)
     (ht : (D) ≤ ⨆ j, A j) (ht' : (D) ≤ ⨆ j, B j)
@@ -80,17 +101,8 @@ theorem eq_matchingIntersections_iff [IsModularLattice (Submodule K M)]
     S.val = matchingIntersections A B (D) ↔ span L (f '' S.val) = V ∧
       (H) ⊓ S.val = (H) ⊓ (invariantSaturation hx S).val ∧
       (A 1 ⊓ S.val) ⊔ (B 0 ⊓ S.val) = S.val := by
-  have hi := mem_Icc_matchingIntersections_iff hp hq hm f V hD hspan S
-  have hj := isGreatest_matchingIntersections hp hq hD hm ha hb ht ht'
-  rw [← comap_span_image_eq_invariantSaturation hx f L]
-  constructor
-  · intro hs
-    obtain ⟨hl, hh⟩ := hi.mp (by rw [hs]; exact Set.left_mem_Icc.mpr hj.1.1)
-    rw [hl]
-    exact ⟨rfl, hh, by rw [hs]; exact hj.1.2.2⟩
-  · rintro ⟨hl, hh, hc⟩
-    rw [hl] at hh
-    obtain ⟨hle, hge⟩ := hi.mpr ⟨hl, hh⟩
-    exact le_antisymm (hj.2 ⟨hge, S.property, hc⟩) hle
+  rw [eq_matchingIntersections_iff hp hq hm f V hD hspan ha hb ht ht' S]
+  refine and_congr_right fun hs ↦ ?_
+  rw [← comap_span_image_eq_invariantSaturation hx f L, hs]
 
 end QPainleve.IntegralTorus
