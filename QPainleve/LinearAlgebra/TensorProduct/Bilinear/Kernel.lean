@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Kernel.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
@@ -61,7 +62,7 @@ theorem map_cancelBaseChange_baseChange_map₂_ker {S T : Type*} [CommSemiring S
       (cancelBaseChange R S T T W).toLinearMap =
       Submodule.map₂ (b.baseChange₂ T) (ker (d.baseChange T)) (P.baseChange T) := by
   rw [Submodule.baseChange_map₂, LinearMap.map_cancelBaseChange_map₂,
-    Submodule.map_cancelBaseChange_baseChange_baseChange, ← hk, baseChange_baseChange,
-    LinearEquiv.ker_comp, ker_comp, Submodule.map_comap_eq_of_surjective (LinearEquiv.surjective _)]
+    Submodule.map_cancelBaseChange_baseChange_baseChange, ← hk,
+    map_cancelBaseChange_ker_baseChange_baseChange]
 
 end LinearMap

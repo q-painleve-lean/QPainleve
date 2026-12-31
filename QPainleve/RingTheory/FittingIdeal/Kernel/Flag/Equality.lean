@@ -8,9 +8,11 @@ module
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Flag.Evaluation
 public import QPainleve.RingTheory.LocalProperties.Fiber.Bilinear
 import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Kernel
+import QPainleve.LinearAlgebra.TensorProduct.Kernel.Basic
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Basic
 import QPainleve.RingTheory.FittingIdeal.Kernel.Uniqueness
 import QPainleve.RingTheory.Pure.Basic
+import TauCeti.RingTheory.PicardGroup.Contraction
 
 /-!
 # Equality of flag stages on the solution locus
@@ -40,6 +42,8 @@ local notation "L" => ker (d.baseChange S)
 
 section Stage
 
+open TensorProduct.AlgebraTensorModule
+
 variable {V W : Type*} [AddCommMonoid V] [Module R V] [AddCommGroup W] [Module R W]
     (b : M →ₗ[R] V →ₗ[R] W) (P : Submodule R V) (Q : Submodule R W)
 
@@ -60,17 +64,31 @@ theorem map₂_ker_baseChange_eq_of_le
     (hle : map₂ (b.baseChange₂ S) L (P.baseChange S) ≤ Q.baseChange S) :
     map₂ (b.baseChange₂ S) L (P.baseChange S) = Q.baseChange S := by
   have := d.invertible_coker_dualMap_baseChange_of_geometric S hd h
-  refine map₂_baseChange_eq_of_le_of_exists S b P Q hi L ?_ hle
-  intro m _ K _ _ _ _ _ _ _
-  rw [← (d.baseChange S).ker_baseChange_of_projective_dual_coker K, baseChange_baseChange,
-    LinearEquiv.ker_comp, ker_comp, Submodule.map_comap_eq_of_surjective (LinearEquiv.surjective _)]
-  have hp : 0 < finrank K (ker (d.baseChange K)) := by
-    rw [finrank_ker_baseChange_eq_finrank_coker_dualMap, ← fittingIdeal_map_eq_bot_iff_lt_finrank,
-      IsScalarTower.algebraMap_eq R S K, ← Ideal.map_map, (Ideal.map_eq_bot_iff_le_ker _).mpr h,
-      Ideal.map_bot]
-  have := Module.nontrivial_of_finrank_pos hp
-  obtain ⟨x, hx⟩ := exists_ne (0 : ker (d.baseChange K))
-  exact ⟨x, x.property, hb K x x.property (by simpa using hx)⟩
+  have := d.invertible_ker_baseChange_of_geometric S hd h
+  refine map₂_eq_of_exists_of_le (b.baseChange₂ S) (P.baseChange S) (Q.baseChange S) hi L ?_ hle
+  intro m _ K _ _ _ _ _
+  let : Algebra R K := ((algebraMap S K).comp (algebraMap R S)).toAlgebra
+  let : IsScalarTower R S K := .of_algebraMap_eq fun _ ↦ rfl
+  rw [← (d.baseChange S).ker_baseChange_of_projective_dual_coker K]
+  have := Module.Invertible.nontrivial K (K ⊗[S] L)
+  have := ((d.baseChange S).kerBaseChangeEquivOfProjectiveDualCoker K).injective.nontrivial
+  obtain ⟨x, hx⟩ := exists_ne (0 : ker ((d.baseChange S).baseChange K))
+  let e := cancelBaseChange R S K K M
+  have hmem : e x ∈ ker (d.baseChange K) := by
+    rw [← d.map_cancelBaseChange_ker_baseChange_baseChange S K]
+    exact ⟨_, x.property, rfl⟩
+  obtain ⟨hinj, hr⟩ := hb K _ hmem (e.map_ne_zero_iff.mpr (by simpa using hx))
+  let eP := (cancelBaseChange R S K K V).ofSubmodules _ _
+    (map_cancelBaseChange_baseChange_baseChange (K := S) P K)
+  let eQ := (cancelBaseChange R S K K W).ofSubmodules _ _
+    (map_cancelBaseChange_baseChange_baseChange (K := S) Q K)
+  refine ⟨x, x.property, ?_, by rwa [eP.finrank_eq, eQ.finrank_eq]⟩
+  intro y z hyz
+  apply eP.injective
+  apply hinj
+  exact (b.baseChange₂_baseChange₂_apply (T := K) S x y).symm.trans
+    ((congrArg (cancelBaseChange R S K K W) hyz).trans
+      (b.baseChange₂_baseChange₂_apply (T := K) S x z))
 
 end Stage
 
