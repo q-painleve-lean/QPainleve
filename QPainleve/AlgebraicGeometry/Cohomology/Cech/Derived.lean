@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.HigherDirectImage.FiniteProjectiveModel
+import QPainleve.AlgebraicGeometry.Cohomology.Cech.Comparison
 import QPainleve.AlgebraicGeometry.Cohomology.Cech.InjectiveResolution
 import TauCeti.AlgebraicGeometry.Morphisms.Separated
 import TauCeti.Algebra.Homology.Embedding.HomotopyEquiv
@@ -119,14 +120,9 @@ theorem ComputesDerivedDirectImage.of_quasiIso_orderedCechComplex
     (hP : ∀ i, Module.Flat R (P.X i)) (ψ : P ⟶ orderedCechComplex R U M)
     [QuasiIso ψ] : P.ComputesDerivedDirectImage (X ↘ Spec (.of R)) M := by
   refine ComputesDerivedDirectImage.of_orderedCechComplex U M hU hc ψ fun S _ r ↦ ?_
-  let c : ℤ := Nat.card ι - 1
-  have := isStrictlyLE_orderedCechComplex (R := R) U M
-  have := (orderedCechComplex R U M).isStrictlyLE_of_le c _ (le_max_right b c)
-  have := P.isStrictlyLE_of_le b _ (le_max_left b c)
   have := (X ↘ Spec (.of R)).isAffineHom_diagonal_terminal_from
-  exact quasiIso_mapHomologicalComplex_extendScalars_map r ψ (max b c) hP
-    (flat_orderedCechComplex_X_of_flat_stalk U M
-      (fun s hs ↦ IsAffineOpen.finset_inf s hs fun j _ ↦ hU j) fun _ x ↦
-      (isFlatOver_over_iff R M).mp hM x)
+  exact quasiIso_extendScalars_map_of_quasiIso_orderedCechComplex r U M
+    (fun s hs ↦ IsAffineOpen.finset_inf s hs fun j _ ↦ hU j)
+    (fun _ x ↦ (isFlatOver_over_iff R M).mp hM x) b hP ψ
 
 end CochainComplex

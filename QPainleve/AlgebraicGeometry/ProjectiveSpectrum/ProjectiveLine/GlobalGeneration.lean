@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.LineBundle.GlobalGeneration.Pullback
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.GlobalGeneration
 
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.GlobalGeneration
 import TauCeti.CategoryTheory.Limits.Shapes.ZeroMorphisms
 
@@ -44,10 +44,7 @@ theorem exists_nonzero_twisting_hom (M : (P).Modules)
     (coord k) (coord_mem k) (iSup_basicOpen_coord_eq_top k) M).exists
   let L : InvertibleSheaf P := ⟨𝒪(n), inferInstance⟩
   let F := tensorRight L.obj
-  have : F.IsEquivalence := by
-    change (tensorRight L.obj).IsEquivalence
-    rw [← InvertibleSheaf.tensorRightDualEquivalence_inverse]
-    infer_instance
+  have : F.IsEquivalence := inferInstance
   let : MonoidalPreadditive (P).Modules := TauCeti.SheafOfModules.monoidalPreadditive (P).sheaf
   let e := twistingSheafTensorIsoUnit k (neg_add_cancel (n : ℤ))
   by_contra! hn

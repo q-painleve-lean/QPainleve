@@ -172,6 +172,27 @@ variable {o q} {hN : finrank ℤ N = 2}
     (ρ : OrientedTorus o hN q →ₐ[R] A) (m : Dual ℤ N) : IsUnit (ρ (of (ofAdd m))) :=
   (TwistedMonoidAlgebra.isUnit_of (α := orientedFactor o hN q) (ofAdd m)).map ρ
 
+/-- Any two characters act as an operator pair. Their commutation parameter
+is determined by their skew pairing, even when they do not form a basis. -/
+def characterOperators {A : Type*} [Semiring A] [Algebra R A]
+    (ρ : OrientedTorus o hN q →ₐ[R] A) (x m : Dual ℤ N) :
+    Operators (q ^ dualSkew o hN m x) A where
+  X := (isUnit_map_ofAdd ρ x).unit
+  F := (isUnit_map_ofAdd ρ m).unit
+  relation := by
+    apply Units.ext
+    have e := congrArg ρ (oriented_comm o hN q m x)
+    rw [map_mul, map_smul, map_mul, Algebra.smul_def, ← mul_assoc] at e
+    exact e
+
+@[simp] theorem characterOperators_X {A : Type*} [Semiring A] [Algebra R A]
+    (ρ : OrientedTorus o hN q →ₐ[R] A) (x m : Dual ℤ N) :
+    ((characterOperators ρ x m).X : A) = ρ (of (ofAdd x)) := (rfl)
+
+@[simp] theorem characterOperators_F {A : Type*} [Semiring A] [Algebra R A]
+    (ρ : OrientedTorus o hN q →ₐ[R] A) (x m : Dual ℤ N) :
+    ((characterOperators ρ x m).F : A) = ρ (of (ofAdd m)) := (rfl)
+
 /-- Some pair of monomials commutes up to exactly the given unit, in
 every algebra receiving the quantum torus. -/
 theorem exists_twisted_monomials {A : Type*} [Semiring A] [Algebra R A]
