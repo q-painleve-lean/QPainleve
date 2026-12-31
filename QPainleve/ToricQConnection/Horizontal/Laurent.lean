@@ -38,7 +38,7 @@ and its rescaling. If the pole polynomial has unit content,
 localization stays injective after arbitrary base change. Thus one finite
 list of equations cuts out horizontal maps over all test algebras. -/
 theorem Polynomial.exists_prod_baseChange_apply_eq_zero_iff_horizontal_laurent
-    [Module.Finite R[T;T⁻¹] M] [Module.Projective R[T;T⁻¹] L]
+    [Module.Finite R[T;T⁻¹] M] [Module.Projective R L] [Module.Flat R[T;T⁻¹] L]
     (p : R[X]) (hp : p.contentIdeal = ⊤)
     (j : L →ₗ[R[T;T⁻¹]] Z) [IsLocalizedModule (Submonoid.powers p.toLaurent) j]
     (d : P →ₗ[R] Q) (b : P →ₗ[R] M →ₗ[R] N) (c : P →ₗ[R] M' →ₗ[R] Z)
@@ -54,7 +54,6 @@ theorem Polynomial.exists_prod_baseChange_apply_eq_zero_iff_horizontal_laurent
         d.baseChange S z = 0 ∧
         (G.baseChange S).comp (b.baseChange₂ S z) = (c.baseChange₂ S z).comp (F.baseChange S) := by
   let : AddCommGroup L := Module.addCommMonoidToAddCommGroup R
-  have : Module.Projective R L := Module.Projective.trans R R[T;T⁻¹] L
   have hj : (j.restrictScalars R).IsPure := by
     rw [IsLocalizedModule.isPure_away_iff p.toLaurent j]
     apply LinearMap.IsPure.lsmul_of_flat
