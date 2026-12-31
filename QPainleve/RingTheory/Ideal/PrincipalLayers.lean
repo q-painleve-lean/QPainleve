@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.Ideal.Operations
 public import Mathlib.RingTheory.Ideal.Quotient.Defs
+public import QPainleve.RingTheory.Ideal.Operations
 public import TauCeti.LinearAlgebra.Quotient.SpanSingleton
 
 /-!
@@ -23,14 +23,6 @@ public noncomputable section
 namespace Ideal
 
 open LinearMap
-
-/-- The range of an iterated right multiplication is the corresponding
-ideal power, viewed over the chosen ring of scalars. -/
-theorem range_pow_mulRight (R : Type*) [Semiring R] {A : Type*} [Semiring A]
-    [Module R A] [IsScalarTower R A A] (a : A) [(span {a}).IsTwoSided] (n : ℕ) :
-    range (mulRight R a ^ n) = (span {a} ^ n).restrictScalars R := by
-  rw [pow_mulRight, span_singleton_pow]
-  exact congrArg (Submodule.restrictScalars R) (LinearMap.range_toSpanSingleton (R := A) (a ^ n))
 
 variable {A : Type*} [Ring A] (a : A) [(span {a}).IsTwoSided] (n : ℕ)
 
