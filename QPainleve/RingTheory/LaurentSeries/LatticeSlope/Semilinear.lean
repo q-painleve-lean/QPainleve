@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Splitting
+import QPainleve.LinearAlgebra.Pi.Semilinear
 import QPainleve.RingTheory.Noetherian.Semilinear
 public import QPainleve.RingTheory.LaurentSeries.Noetherian
 
@@ -42,16 +43,14 @@ variable {ι : Type*} [Finite ι] {M : ι → Type*}
 theorem image_eq_self_of_mapsTo (hs : ∀ i, HasLatticeSlope R (F i) (s i))
     {S : Submodule R⸨X⸩ (∀ i, M i)} (hS : Set.MapsTo (fun (x : ∀ i, M i) i ↦ F i (x i)) S S) :
     (fun (x : ∀ i, M i) i ↦ F i (x i)) '' (S : Set (∀ i, M i)) = S := by
-  let T : (∀ i, M i) →ₛₗ[σ] (∀ i, M i) :=
-    { toFun := fun x i ↦ F i (x i)
-      map_add' := fun x y ↦ funext fun i ↦ map_add (F i) (x i) (y i)
-      map_smul' := fun c x ↦ funext fun i ↦ map_smulₛₗ (F i) c (x i) }
   have (i : ι) : Module.Finite R⸨X⸩ (M i) := (hs i).finite
-  have ht : Surjective T := by
-    intro x
-    choose y hy using fun i ↦ (hs i).surjective (x i)
-    exact ⟨y, funext hy⟩
-  exact Submodule.image_eq_self_of_mapsTo ht hS
+  have ht : Surjective (LinearMap.piMapₛₗ F) := by
+    rw [coe_piMapₛₗ]
+    exact Surjective.piMap fun i ↦ (hs i).surjective
+  have hm : Set.MapsTo (piMapₛₗ F) S S := by rw [coe_piMapₛₗ]; exact hS
+  have he := Submodule.image_eq_self_of_mapsTo ht hm
+  rw [coe_piMapₛₗ] at he
+  exact he
 
 /-- A forward invariant submodule is closed under projection onto any
 union of slope classes, including when several factors have the same slope. -/
@@ -78,5 +77,18 @@ theorem eq_pi_of_mapsTo (hs : ∀ i, HasLatticeSlope R (F i) (s i)) (hne : Injec
     S = Submodule.pi Set.univ (fun i ↦ S.map (proj i)) := by
   exact eq_pi_of_injective (F := fun i ↦ (F i).toAddMonoidHom) hs
     (fun i ↦ (hs i).injective) (image_eq_self_of_mapsTo hs hS) hne
+
+/-- It suffices to check forward invariance on a generating set. -/
+theorem span_eq_pi_of_mapsTo (hs : ∀ i, HasLatticeSlope R (F i) (s i)) (hne : Injective s)
+    {A : Set (∀ i, M i)}
+    (h : Set.MapsTo (fun (x : ∀ i, M i) i ↦ F i (x i)) A (span R⸨X⸩ A)) :
+    span R⸨X⸩ A = Submodule.pi Set.univ (fun i ↦ (span R⸨X⸩ A).map (proj i)) := by
+  apply eq_pi_of_mapsTo hs hne
+  have h' : Set.MapsTo (piMapₛₗ F) A (span R⸨X⸩ A) := by
+    rw [coe_piMapₛₗ]
+    exact h
+  have h'' := mapsTo_span h'
+  rw [coe_piMapₛₗ, span_eq] at h''
+  exact h''
 
 end QPainleve.LaurentSeries.HasLatticeSlope
