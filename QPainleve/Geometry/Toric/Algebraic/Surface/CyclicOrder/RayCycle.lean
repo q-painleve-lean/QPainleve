@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.SelfIntersection
 public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiniteFanScheme
@@ -212,6 +213,49 @@ theorem classDegree_eq_intersectionBilinForm (k : Type u) [Field k]
   rw [← RayCycle.classIntersectionForm_rayDivisorClass_right _ hN H j,
     ← Φ.intersectionBilinForm_rayCycleClassGroupEquivPicard k hΦ hc b u hu H _,
     Φ.rayCycleClassGroupEquivPicard_rayDivisorClass k hΦ b u _ j]
+
+/-- Package `rayCycleClassGroupEquivPicard` as an isometry between Tau Ceti's combinatorial
+intersection form `RayCycle.classIntersectionForm` and the geometric Picard intersection form
+`Chow.intersectionBilinForm`. -/
+noncomputable def rayCyclePicardIsometry (k : Type u) [Field k]
+    [(Φ.finiteFanScheme k).IsProjectiveOver k]
+    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme k ↘ Spec (.of k))]
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Module.Basis (Fin 2) ℤ N)
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    letI : Module.Free ℤ N := Module.Free.of_basis b
+    let hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
+    ((Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).classIntersectionForm hN).IsometryEquiv
+      (intersectionBilinForm k (Φ.finiteFanScheme k)) :=
+  { toLinearEquiv := Φ.rayCycleClassGroupEquivPicard k hΦ b u (fun j ↦ (hu j).1)
+    map_app' := fun H₁ H₂ ↦
+      Φ.intersectionBilinForm_rayCycleClassGroupEquivPicard k hΦ hc b u hu H₁ H₂ }
+
+@[simp]
+theorem rayCyclePicardIsometry_toLinearEquiv (k : Type u) [Field k]
+    [(Φ.finiteFanScheme k).IsProjectiveOver k]
+    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme k ↘ Spec (.of k))]
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Module.Basis (Fin 2) ℤ N)
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    (Φ.rayCyclePicardIsometry k hΦ hc b u hu).toLinearEquiv =
+      Φ.rayCycleClassGroupEquivPicard k hΦ b u (fun j ↦ (hu j).1) :=
+  (rfl)
+
+@[simp]
+theorem rayCyclePicardIsometry_apply (k : Type u) [Field k]
+    [(Φ.finiteFanScheme k).IsProjectiveOver k]
+    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme k ↘ Spec (.of k))]
+    (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Module.Basis (Fin 2) ℤ N)
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
+    (H : Toric.ClassGroup (Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).ray) :
+    Φ.rayCyclePicardIsometry k hΦ hc b u hu H =
+      Φ.rayCycleClassGroupEquivPicard k hΦ b u (fun j ↦ (hu j).1) H :=
+  (rfl)
 
 end GeometricComparison
 

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Birational.Birational
+public import Mathlib.LinearAlgebra.BilinearForm.IsometryEquiv
 public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
@@ -182,6 +183,55 @@ theorem closure_boundaryPrime_inter_of_ne {a b : ZMod n} (hab : a ≠ b) :
   simpa only [boundaryPrime, coe_boundaryPrimeEmbedding] using
     P.cycle.closure_boundaryPrime_inter_of_ne P.isEffectiveCartier_boundaryIdeal hab
 
+/-- The orthogonal complement `D^⊥ ⊆ Pic(Y)` of the boundary components of a numbered pair. -/
+abbrev boundaryOrthogonal : Submodule ℤ (Additive (LineBundleClass P.surface)) :=
+  P.boundaryIdeal.boundaryOrthogonal k
+
+/-- A Picard class lies in the boundary orthogonal complement precisely when it has intersection
+number zero with every numbered boundary prime divisor. -/
+theorem mem_boundaryOrthogonal_iff (x : Additive (LineBundleClass P.surface)) :
+    x ∈ P.boundaryOrthogonal ↔
+      ∀ j : ZMod n, Chow.intersectionBilinForm k P.surface
+        (Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime j))) x = 0 :=
+  P.cycle.mem_boundaryOrthogonal_iff P.isEffectiveCartier_boundaryIdeal x
+
+/-- A Picard isometry matching the numbered boundary primes transports the boundary orthogonal
+complement in both directions. -/
+theorem isometry_mem_boundaryOrthogonal_iff {m : ℕ} [NeZero m]
+    (Q : NumberedSurfacePair k m) (σ : ZMod n ≃ ZMod m)
+    (e : (Chow.intersectionBilinForm k P.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k Q.surface))
+    (h : ∀ j, e (Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime j))) =
+      Additive.ofMul (LineBundleClass.primeDivisorClass (Q.boundaryPrime (σ j))))
+    (x : Additive (LineBundleClass P.surface)) :
+    e x ∈ Q.boundaryOrthogonal ↔ x ∈ P.boundaryOrthogonal :=
+  P.cycle.isometry_mem_boundaryOrthogonal_iff Q.cycle P.isEffectiveCartier_boundaryIdeal
+    Q.isEffectiveCartier_boundaryIdeal σ e h x
+
+/-- A Picard isometry matching the numbered boundary primes restricts to a linear equivalence
+between the boundary orthogonal complements. -/
+def boundaryOrthogonalEquiv {m : ℕ} [NeZero m]
+    (Q : NumberedSurfacePair k m) (σ : ZMod n ≃ ZMod m)
+    (e : (Chow.intersectionBilinForm k P.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k Q.surface))
+    (h : ∀ j, e (Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime j))) =
+      Additive.ofMul (LineBundleClass.primeDivisorClass (Q.boundaryPrime (σ j)))) :
+    P.boundaryOrthogonal ≃ₗ[ℤ] Q.boundaryOrthogonal :=
+  e.toLinearEquiv.ofSubmodules P.boundaryOrthogonal Q.boundaryOrthogonal
+    (P.cycle.map_boundaryOrthogonal_eq_of_isometry Q.cycle P.isEffectiveCartier_boundaryIdeal
+      Q.isEffectiveCartier_boundaryIdeal σ e h)
+
+@[simp]
+theorem coe_boundaryOrthogonalEquiv_apply {m : ℕ} [NeZero m]
+    (Q : NumberedSurfacePair k m) (σ : ZMod n ≃ ZMod m)
+    (e : (Chow.intersectionBilinForm k P.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k Q.surface))
+    (h : ∀ j, e (Additive.ofMul (LineBundleClass.primeDivisorClass (P.boundaryPrime j))) =
+      Additive.ofMul (LineBundleClass.primeDivisorClass (Q.boundaryPrime (σ j))))
+    (x : P.boundaryOrthogonal) :
+    (P.boundaryOrthogonalEquiv Q σ e h x : Additive (LineBundleClass Q.surface)) = e x.val :=
+  (rfl)
+
 end NumberedSurfacePair
 
 /-- A **log Calabi–Yau cycle pair** (Looijenga pair) over `k`: a smooth projective rational
@@ -277,10 +327,6 @@ theorem rotate_rotate (a b : ZMod n) : (P.rotate a).rotate b = P.rotate (a + b) 
 
 theorem reverse_eq_reindex : P.reverse = P.reindex (.sr 0) := by
   rw [reindex_sr, neg_zero, rotate_zero]
-
-/-- The orthogonal complement `D^⊥ ⊆ Pic(Y)` of the boundary components of a cycle pair. -/
-abbrev boundaryOrthogonal : Submodule ℤ (Additive (LineBundleClass P.surface)) :=
-  P.boundaryIdeal.boundaryOrthogonal k
 
 /-- The total boundary line bundle class of a cycle pair is the anticanonical class `K⁻¹`. -/
 theorem boundaryLineBundleClass_eq_canonical_inv :

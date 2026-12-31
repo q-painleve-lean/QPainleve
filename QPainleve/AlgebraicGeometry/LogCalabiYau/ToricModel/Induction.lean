@@ -263,7 +263,7 @@ frame. -/
 theorem _root_.QPainleve.CyclePair.hasToricPresentation
     {n : ℕ} [NeZero n] (P : CyclePair k₀ n)
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
-    P.boundaryIdeal.HasToricPresentation (P.surface ↘ S) b i :=
+    P.HasToricPresentation b i :=
   P.boundaryIdeal.hasToricPresentation_of_anticanonical_cycle k₀ b hi P.cycle
     P.isEffectiveCartier_boundaryIdeal P.anticanonical
 

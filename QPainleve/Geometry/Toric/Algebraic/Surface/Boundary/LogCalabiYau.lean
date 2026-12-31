@@ -5,11 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.LogCalabiYau.CyclePair
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Marked
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Rationality
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.DualGraph
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
+public import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.RayCycle
 public import TauCeti.AlgebraicGeometry.LogCalabiYau.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.Fan.Subdivision.Projective
@@ -176,4 +177,69 @@ theorem exists_ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (
   obtain ⟨n, hn, u, hu⟩ := Fan.exists_cyclicRayNumbering b hΦ hc
   exact ⟨n, hn, ofToricFan F hΦ hc b u hu, rfl⟩
 
+/-- The `j`-th numbered boundary prime divisor of `CyclePair.ofToricFan` is the ray generic point
+of `u j`. -/
+@[simp]
+theorem ofToricFan_boundaryPrime (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) (j : ZMod n) :
+    (ofToricFan F hΦ hc b u hu).boundaryPrime j = Φ.rayGenericPoint F (u j) := by
+  let : PrestableFamily ((Φ.boundaryIdealSheaf F).subscheme ↘ Spec (.of F)) :=
+    (ofToricFan F hΦ hc b u hu).prestable
+  apply Subtype.ext
+  rw [NumberedSurfacePair.coe_boundaryPrime]
+  exact Φ.subschemeι_componentGenericPoint_eq_rayBoundaryPoint F
+    (ofToricFan F hΦ hc b u hu).cycle j (u j) (ofToricFan_component F hΦ hc b u hu j)
+
 end QPainleve.CyclePair
+
+namespace QPainleve.MarkedPair
+
+open TauCeti.Toric
+
+variable (F : Type u) [Field F] [PerfectField F] [IsSepClosed F] {N V : Type u}
+  [AddCommGroup N] [AddCommGroup V] [Module ℝ V]
+  {i : N →+ V} {Φ : Fan i}
+
+/-- Package a complete regular toric surface over a separably closed perfect field, together with
+a positively oriented cyclic numbering of its rays, as a `MarkedPair` marked by Tau Ceti's
+combinatorial `RayCycle.classIntersectionForm`. -/
+abbrev ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
+    letI : Module.Free ℤ N := Module.Free.of_basis b
+    let hN : Module.finrank ℤ N = 2 := by simpa using Module.finrank_eq_card_basis b
+    MarkedPair F n ((Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).classIntersectionForm hN) :=
+  letI : Nonempty Φ.cones := hc.nonempty_cones
+  letI : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
+  { toNumberedSurfacePair := (CyclePair.ofToricFan F hΦ hc b u hu).toNumberedSurfacePair
+    marking := Φ.rayCyclePicardIsometry F hΦ hc b u hu }
+
+/-- Under the toric Picard marking of `MarkedPair.ofToricFan`, the `j`-th numbered boundary class
+is Tau Ceti's combinatorial boundary class `RayCycle.rayDivisorClass j`. -/
+@[simp]
+theorem ofToricFan_boundaryClass (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
+    [SmoothOfRelativeDimension 2 (Φ.finiteFanScheme F ↘ Spec (.of F))]
+    {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
+    (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
+      ∃ σ : Φ.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) (j : ZMod n) :
+    (ofToricFan F hΦ hc b u hu).boundaryClass j =
+      (Φ.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)).rayDivisorClass j := by
+  let : Nonempty Φ.cones := hc.nonempty_cones
+  let : (Φ.finiteFanScheme F).IsProjectiveOver F :=
+    (hΦ.isLogCalabiYauPair_boundaryIdealSheaf F hc b).isProjectiveOver
+  apply (ofToricFan F hΦ hc b u hu).picardMarking.injective
+  rw [MarkedPair.picardMarking_boundaryClass, MarkedPair.picardMarking_apply]
+  change Additive.ofMul (LineBundleClass.primeDivisorClass
+      ((CyclePair.ofToricFan F hΦ hc b u hu).boundaryPrime j)) =
+    Φ.rayCyclePicardIsometry F hΦ hc b u hu _
+  rw [CyclePair.ofToricFan_boundaryPrime, Fan.rayCyclePicardIsometry_apply,
+    Fan.rayCycleClassGroupEquivPicard_rayDivisorClass]
+  rfl
+
+end QPainleve.MarkedPair
