@@ -32,11 +32,10 @@ variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M]
   [AddCommGroup N] [Module R N]
 
 /-- If every nonzero geometric solution of the original equations evaluates
-to an isomorphism, the invertible solutions respecting the flags after
-base change with injective Hom comparisons are the unique unit multiples of the distinguished
-solution, provided it respects those flags. The flag inclusions are tested
-over the new algebra, so the distinguished solution need not preserve them
-over the base ring. -/
+to an isomorphism and the product and Hom comparisons are injective, the invertible
+solutions respecting the indexed submodules are precisely the unique unit multiples
+of the distinguished solution, provided it respects those submodules. The submodule
+inclusions are tested over the new algebra and need not hold over the base ring. -/
 theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
     (d : M →ₗ[R] N) [Module.Finite R M] [Module.Flat R N] {e : M} (he : d e = 0)
     {Egeo : ∀ (I : Ideal R) [I.IsMaximal], Type*}
@@ -53,10 +52,11 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
         ∀ z, z ≠ 0 → Function.Bijective (g z))
     {A : Type*} [Ring A] [Algebra R A] {ev : M →ₗ[R] A} (hev : ev e = 1)
     (hp : (Algebra.linearMap R A).IsPure)
-    {ι : Type*} [Finite ι] {E F : ι → Type*} [∀ i, AddCommMonoid (E i)] [∀ i, AddCommGroup (F i)]
+    {ι : Type*} {E F : ι → Type*} [∀ i, AddCommMonoid (E i)] [∀ i, AddCommGroup (F i)]
     [∀ i, Module R (E i)] [∀ i, Module R (F i)]
     (v : ∀ i, M →ₗ[R] (E i →ₗ[R] F i)) (U : ∀ i, Submodule R (E i)) (W : ∀ i, Submodule R (F i))
     {S : Type*} [CommRing S] [Algebra R S]
+    (hpi : Function.Injective (TensorProduct.piRightHom R S S (fun i ↦ U i →ₗ[R] F i ⧸ W i)))
     (hinj : ∀ i, Function.Injective ((baseChangeHom R S (U i) (F i ⧸ W i)).liftBaseChange S))
     (x : S ⊗[R] M) :
     (d.prod (submoduleInclusionEquations v U W)).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
@@ -71,7 +71,8 @@ theorem baseChange_prod_submoduleInclusionEquations_eq_zero_and_isUnit_iff
   rw [d.baseChange_prod_eq_zero_and_isUnit_iff_of_isPure he hd hev hp]
   apply and_congr_left
   intro _
-  rw [← baseChange_tmul, baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective v U W hinj]
+  rw [← baseChange_tmul,
+    baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective v U W hpi hinj]
   simp only [liftBaseChange_tmul, one_smul, comp_apply, baseChangeHom_apply]
 
 end LinearMap

@@ -17,23 +17,13 @@ open scoped TensorProduct
 
 namespace LinearMap
 
-/-- Extending a pair of equations intersects the two extended kernels, even
-for a non-flat change of scalars. -/
-@[simp] theorem ker_baseChange_prod {R M N P : Type*} [CommSemiring R]
-    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [AddCommMonoid P] [Module R P]
-    (d : M →ₗ[R] N) (b : M →ₗ[R] P) (S : Type*) [Semiring S] [Algebra R S] :
-    ker ((d.prod b).baseChange S) = ker (d.baseChange S) ⊓ ker (b.baseChange S) := by
-  ext x
-  rw [Submodule.mem_inf, mem_ker, mem_ker, mem_ker,
-    ← (TensorProduct.prodRight R S S N P).injective.eq_iff, map_zero]
-  simp [baseChange_eq_lTensor]
-
 /-- A base-changed pair vanishes exactly when both base-changed maps vanish. -/
 @[simp] theorem baseChange_prod_eq_zero_iff {R M N P : Type*} [CommSemiring R]
     [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [AddCommMonoid P] [Module R P]
     (d : M →ₗ[R] N) (b : M →ₗ[R] P) {S : Type*} [Semiring S] [Algebra R S] (x : S ⊗[R] M) :
     (d.prod b).baseChange S x = 0 ↔ d.baseChange S x = 0 ∧ b.baseChange S x = 0 := by
-  rw [← mem_ker, ker_baseChange_prod, Submodule.mem_inf, mem_ker, mem_ker]
+  rw [← (TensorProduct.prodRight R S S N P).injective.eq_iff, map_zero]
+  simp only [baseChange_eq_lTensor, TensorProduct.prodRight_lTensor_prod, Prod.mk_eq_zero]
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
 

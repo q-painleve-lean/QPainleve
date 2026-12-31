@@ -10,7 +10,6 @@ public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 public import QPainleve.Algebra.Module.Filtration.Grade.Injective
 public import QPainleve.LinearAlgebra.Eigenspace.Evaluation
 import TauCeti.LinearAlgebra.End.Preserving
-import TauCeti.LinearAlgebra.LinearMap.Ker
 
 /-!
 # Rigidity of maps between stable filtered modules
@@ -83,8 +82,8 @@ theorem exists_eq_smul_id
   have hD : D ≤ (ker (filtrationDiagonal P 0)).endPreserving K := by
     rw [ker_filtrationDiagonal, intersectionStep_def]
     exact inf_le_right.trans (iInf_endPreserving_le K (fun i ↦ P i 0))
-  let ev := D.val.restrictEnd (ker (filtrationDiagonal P 0)) (fun g ↦
-    (mem_endPreserving K).mp (hD g.property))
+  let ev := ((ker (filtrationDiagonal P 0)).endPreservingRestrictHom K).comp
+    (Subalgebra.inclusion hD)
   have hinj (g : D) (hg : g ≠ 0) : Injective (ev g) := by
     have hg' : g.val ≠ 0 := fun h ↦ hg (Subtype.ext h)
     have H := hp.bijective_of_shifts hp hi rfl ha hex hs hf (fun _ _ ↦ rfl)
@@ -92,8 +91,12 @@ theorem exists_eq_smul_id
       (fun l ↦ ((Subalgebra.mem_centralizer_iff K).mp g.property.1 _ ⟨l, rfl⟩).symm)
       (fun i ↦ map_le_iff_le_comap.mpr fun _ hx ↦ (mem_endPreserving K).mp
         (Algebra.mem_iInf.mp g.property.2 i) _ hx)
-    rw [show ev g = _ from AlgHom.restrictEnd_apply D.val _ _ g]
-    exact LinearMap.injective_restrict H.1.1 ((mem_endPreserving K).mp (hD g.property))
+    intro x y hxy
+    apply Subtype.ext
+    apply H.1.1
+    simpa only [ev, AlgHom.comp_apply, coe_endPreservingRestrictHom_apply,
+      Subalgebra.coe_inclusion] using
+      congrArg Subtype.val hxy
   have hone : Bijective (ev 1) := by rw [map_one]; exact bijective_id
   obtain ⟨c, h, _⟩ := ev.toLinearMap.existsUnique_eq_smul_of_injective_apply_of_bijective_apply
     hinj (x := 1) hone ⟨f, hfD⟩

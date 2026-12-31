@@ -109,7 +109,7 @@ theorem baseChange_eq_zero_and_isUnit_iff_existsUnique_units_smul_of_isPure
 
 end
 
-variable {P : Type*} [AddCommGroup P] [Module R P]
+variable {P : Type*} [AddCommMonoid P] [Module R P]
 
 /-- On the invertible locus of a universally scalar system, adding equations
 `b` amounts to imposing their value on the distinguished solution. Their
