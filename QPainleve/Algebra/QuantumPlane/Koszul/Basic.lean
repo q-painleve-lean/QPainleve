@@ -91,20 +91,24 @@ local notation "Y" => y (q : R)
 /-- Equations of the rectangular thickening at the origin. -/
 def rectangleIdeal : Ideal A := Ideal.span {X ^ m} ⊔ Ideal.span {Y ^ n}
 
+/-- The two coordinate powers cut out the rectangle as a sum of principal left ideals. -/
+theorem rectangleIdeal_def :
+    rectangleIdeal q m n = Ideal.span {X ^ m} ⊔ Ideal.span {Y ^ n} := by rfl
+
 /-- A representative dies in the rectangular quotient precisely when
 it is a left linear combination of the two equations. -/
 theorem mem_rectangleIdeal_iff (z : A) :
     z ∈ rectangleIdeal q m n ↔ ∃ a b : A, a * X ^ m + b * Y ^ n = z := by
-  rw [rectangleIdeal, ← Ideal.span_insert, Ideal.mem_span_pair]
+  rw [rectangleIdeal_def, ← Ideal.span_insert, Ideal.mem_span_pair]
 
 instance : (rectangleIdeal q m n).IsTwoSided := by
-  rw [rectangleIdeal, ← Ideal.span_singleton_pow, ← Ideal.span_singleton_pow]
+  rw [rectangleIdeal_def, ← Ideal.span_singleton_pow, ← Ideal.span_singleton_pow]
   infer_instance
 
 /-- Increasing either bound decreases the defining ideal. -/
 theorem rectangleIdeal_le {m n m' n' : ℕ} (hm : m ≤ m') (hn : n ≤ n') :
     rectangleIdeal q m' n' ≤ rectangleIdeal q m n := by
-  simpa only [rectangleIdeal, Ideal.span_singleton_pow] using sup_le_sup
+  simpa only [rectangleIdeal_def, Ideal.span_singleton_pow] using sup_le_sup
     (Ideal.pow_le_pow_right (I := Ideal.span {X}) hm)
     (Ideal.pow_le_pow_right (I := Ideal.span {Y}) hn)
 
@@ -114,7 +118,7 @@ theorem restrictScalars_rectangleIdeal :
     (rectangleIdeal q m n).restrictScalars R =
       Submodule.span R ((B) '' (Set.Ici (0, m) ∪ Set.Ici (n, 0))) := by
   rw [Set.image_union, Submodule.span_union, ← restrictScalars_span_basis,
-    ← restrictScalars_span_basis, rectangleIdeal, Submodule.restrictScalars_sup,
+    ← restrictScalars_span_basis, rectangleIdeal_def, Submodule.restrictScalars_sup,
     basis_apply, basis_apply, pow_zero, one_mul, pow_zero, mul_one]
 
 /-- A monomial outside the rectangle belongs to the defining ideal. -/
@@ -184,8 +188,9 @@ theorem exact_koszulTwo_koszulOne :
 /-- The cokernel of the equation map is the rectangular thickening. -/
 theorem exact_koszulOne_mkQ :
     Function.Exact (koszulOne (q : R) m n) (rectangleIdeal q m n).mkQ := by
-  rw [LinearMap.exact_iff, Submodule.ker_mkQ, koszulOne, Ideal.range_coprod_mulRight]
-  rfl
+  rw [LinearMap.exact_iff, Submodule.ker_mkQ, rectangleIdeal_def, koszulOne, range_coprod]
+  exact (congrArg₂ (· ⊔ ·) (range_toSpanSingleton (R := A) (X ^ m))
+    (range_toSpanSingleton (R := A) (Y ^ n))).symm
 
 private def rectangleEquiv :
     ↥((Set.Ici (0, m) ∪ Set.Ici (n, 0) : Set (ℕ × ℕ))ᶜ) ≃ Fin n × Fin m where

@@ -7,9 +7,11 @@ module
 
 public import TauCeti.QuantumGroups.QuantumPlane.Basic
 public import Mathlib.RingTheory.Ideal.Operations
+import Mathlib.Algebra.Order.Monoid.Canonical.Basic
 import Mathlib.Algebra.Order.Monoid.Prod
+import Mathlib.Algebra.Order.Sub.Prod
 import TauCeti.LinearAlgebra.Basis.Basic
-import TauCeti.RingTheory.Ideal.Operations
+import TauCeti.LinearAlgebra.LinearIndependent.Basic
 
 /-!
 # Principal monomial ideals in the quantum plane
@@ -32,7 +34,7 @@ local notation "B" => basis (q : R)
 
 /-- The power of the twist in a single crossing detects right regularity
 of the monomial, even when the parameter is not a unit. -/
-theorem isRightRegular_basis_iff (t : R) (d : ℕ × ℕ) :
+@[simp] theorem isRightRegular_basis_iff (t : R) (d : ℕ × ℕ) :
     IsRightRegular (basis t d) ↔ IsRightRegular (t ^ d.1) := by
   constructor
   · intro h a b hab
@@ -66,10 +68,8 @@ theorem restrictScalars_span_basis (d : ℕ × ℕ) :
       (LinearMap.span_singleton_eq_range (A) (A) (B d))
     rw [← range_restrictScalars] at e
     exact e
-  have hs : Set.Ici d = Set.range (· + d) := by
-    ext i
-    simp only [Set.mem_Ici, le_iff_exists_add', Set.mem_range, eq_comm]
-  rw [hr, (B).range_eq_span_comp, hs, ← Set.range_comp, span_range_eq_iSup, span_range_eq_iSup]
+  rw [hr, (B).range_eq_span_comp, ← Set.range_add_eq_image_Ici,
+    span_range_eq_iSup, span_range_eq_iSup]
   congr 1
   funext i
   change R ∙ (B i * B d) = R ∙ B (i + d)
@@ -84,9 +84,9 @@ theorem mem_span_basis_iff (d : ℕ × ℕ) (a : A) :
 /-- Intersection corresponds to componentwise maximum, also over rings with zero divisors. -/
 theorem span_basis_inf_span_basis (d e : ℕ × ℕ) :
     Ideal.span {B d} ⊓ Ideal.span {B e} = Ideal.span {B (d ⊔ e)} := by
-  ext a
-  rw [Submodule.mem_inf, mem_span_basis_iff, mem_span_basis_iff, mem_span_basis_iff,
-    ← Set.Ici_inter_Ici, Set.subset_inter_iff]
+  apply Submodule.restrictScalars_injective R _ _
+  rw [Submodule.restrictScalars_inf, restrictScalars_span_basis, restrictScalars_span_basis,
+    restrictScalars_span_basis, ← (B).linearIndependent.span_image_inter, Set.Ici_inter_Ici]
 
 /-- A left multiple of a monomial remains one after right multiplication. -/
 theorem isTwoSided_span_basis (d : ℕ × ℕ) : (Ideal.span {B d}).IsTwoSided := by
@@ -95,7 +95,7 @@ theorem isTwoSided_span_basis (d : ℕ × ℕ) : (Ideal.span {B d}).IsTwoSided :
     rintro _ ⟨i, rfl⟩
     change B d * B i ∈ span R ((B) '' Set.Ici d)
     rw [basis_mul_basis _ d.1 d.2 i.1 i.2]
-    have hi : d ≤ d + i := le_iff_exists_add.mpr ⟨i, rfl⟩
+    have hi : d ≤ d + i := le_self_add
     exact Submodule.smul_mem _ _ (subset_span ⟨d + i, hi, rfl⟩)
   constructor
   intro a b ha
@@ -144,7 +144,7 @@ The quantum plane exposes the generator through its ordered basis. -/
 
 /-- Cancelling the polynomial variable on the right is equivalent to
 cancelling the twist in the coefficient ring. -/
-theorem isRightRegular_y_iff (t : R) : IsRightRegular (y t) ↔ IsRightRegular t := by
+@[simp] theorem isRightRegular_y_iff (t : R) : IsRightRegular (y t) ↔ IsRightRegular t := by
   rw [y_eq_basis, isRightRegular_basis_iff, pow_one]
 
 /-- The order of the exponents is chosen so that no exchange factor is present. -/
