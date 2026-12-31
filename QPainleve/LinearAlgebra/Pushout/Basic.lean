@@ -59,13 +59,13 @@ theorem inl_eq_inr_iff (x : M) (y : N) :
   (inl_eq_inr_iff f g _ _).mpr ⟨a, rfl, rfl⟩
 
 /-- The two canonical maps agree on the common source. -/
-theorem inl_comp_eq_inr_comp : (inl f g).comp f = (inr f g).comp g :=
+@[simp] theorem inl_comp_eq_inr_comp : (inl f g).comp f = (inr f g).comp g :=
   LinearMap.ext (inl_apply_eq_inr f g)
 
-theorem ker_inl : ker (inl f g) = (ker g).map f := by
+@[simp] theorem ker_inl : ker (inl f g) = (ker g).map f := by
   rw [inl, ker_comp, Submodule.ker_mkQ, comap_inl_range_prod, ker_neg]
 
-theorem ker_inr : ker (inr f g) = (ker f).map g := by
+@[simp] theorem ker_inr : ker (inr f g) = (ker f).map g := by
   ext y
   rw [mem_ker, eq_comm, ← map_zero (inl f g), inl_eq_inr_iff]
   simp only [Submodule.mem_map, mem_ker]
