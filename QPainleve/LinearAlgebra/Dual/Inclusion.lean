@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 import QPainleve.Algebra.Module.Submodule.Range
+import QPainleve.LinearAlgebra.Dual.FinitePresentation
 import TauCeti.LinearAlgebra.Prod.Pi
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.RingTheory.Finiteness.Bilinear
@@ -149,6 +150,17 @@ theorem fg_inclusionRelations (hP : P.FG) [Module.Finite R (Dual R (W ⧸ Q))] :
   rw [mem_bot]
   ext m
   simp
+
+/-- For a projective target quotient, finite evaluation images on the
+source stage suffice to impose the inclusion by finitely many forms. -/
+theorem fg_inclusionRelations_of_projective [Projective R (W ⧸ Q)] (hP : P.FG)
+    (h : ∀ x ∈ P, Module.Finite R (range (Q.mkQ.comp (b.flip x)))) :
+    (b.inclusionRelations P Q).FG := by
+  obtain ⟨n, v, rfl⟩ := fg_iff_exists_fin_generating_family.mp hP
+  rw [inclusionRelations_span_range]
+  refine fg_iSup _ fun i ↦ ?_
+  have := h (v i) (subset_span (Set.mem_range_self i))
+  exact fg_range_dualMap _
 
 variable {N ι : Type*} [AddCommMonoid N] [Module R N]
     {A B κ : ι → Type*} [∀ i, AddCommMonoid (A i)] [∀ i, Module R (A i)]

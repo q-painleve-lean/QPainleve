@@ -63,4 +63,19 @@ theorem isIso_of_hasNonpositiveInvariantDegrees
   · rw [hz, degree_saturatedSubbundle_bot]
   exact hE W hw hz ht
 
+local notation "U" => forgetBundle σ ⋙ ObjectProperty.ι (Scheme.Modules.isFiniteLocallyFree X)
+
+/-- A nonzero underlying regular map of connections satisfying the degree
+bounds is an isomorphism of sheaves. -/
+theorem isIso_map_of_ne_zero
+    (hE : E.HasNonpositiveInvariantDegrees k hX)
+    (hF : F.HasNonpositiveInvariantDegrees k hX)
+    (hr : E.bundle.rank (genericPoint X) ≤ F.bundle.rank (genericPoint X))
+    (hd : 0 < degree k E.bundle) (hle : degree k F.bundle ≤ degree k E.bundle)
+    (g : E ⟶ F) (hg : (U).map g ≠ 0) :
+    IsIso ((U).map g) := by
+  have := isIso_of_hasNonpositiveInvariantDegrees k hX hE hF hr hd hle g
+    (mt (U).map_eq_zero_iff.mpr hg)
+  exact (U).map_isIso g
+
 end TauCeti.AlgebraicGeometry.RationalDifferenceConnection

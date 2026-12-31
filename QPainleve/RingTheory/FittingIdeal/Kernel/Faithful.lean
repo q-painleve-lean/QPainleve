@@ -6,9 +6,10 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.FittingIdeal.Kernel
+import QPainleve.LinearAlgebra.Dual.Annihilator
+import QPainleve.LinearAlgebra.Dual.BaseChange
 import TauCeti.LinearAlgebra.TensorProduct.Torsion
 import TauCeti.RingTheory.FittingIdeal.Determinant
-import TauCeti.RingTheory.Ideal.Colon
 
 /-! # Faithful solution modules and the zeroth Fitting ideal -/
 
@@ -28,27 +29,16 @@ local notation "C" => (Dual R M ⧸ range d.dualMap)
 before imposing any bound on fibre dimensions. -/
 theorem map_fittingIdeal_coker_dualMap_le_annihilator_ker :
     Ideal.map (algebraMap R S) (fittingIdeal R C 0) ≤ annihilator S (ker (d.baseChange S)) := by
-  let q := d.dualMap.cokernelBaseChangeEquiv (S := S)
-  rw [← fittingIdeal_baseChange, fittingIdeal_congr q]
+  rw [Ideal.map_le_iff_le_comap]
   refine fittingIdeal_zero_le_annihilator.trans ?_
   intro r hr
-  rw [Module.mem_annihilator]
+  apply Module.mem_annihilator.mpr
   intro x
   apply Subtype.ext
-  apply Module.eval_apply_injective S
-  ext φ
-  obtain ⟨ψ, rfl⟩ := (Module.Dual.baseChangeEvaluationEquiv (R := R)
-    (M := M) (A := S)).surjective φ
-  have he := Submodule.mem_annihilator_quotient_iff.mp hr ψ
-  have hm := d.map_range_baseChange_dualMap_le (A := S) (Submodule.mem_map_of_mem he)
-  have hz := (Submodule.mem_dualAnnihilator _).mp
-    ((d.baseChange S).range_dualMap_le_dualAnnihilator_ker hm) x.val x.property
-  rw [map_smul] at hz
-  rw [Module.Dual.baseChangeEvaluationEquiv_apply]
-  change (Module.Dual.baseChangeEvaluation ψ) (r • x.val) =
-    (Module.Dual.baseChangeEvaluation ψ) 0
-  rw [map_zero, map_smul]
-  exact hz
+  change algebraMap R S r • x.val = 0
+  rw [algebraMap_smul]
+  exact Submodule.smul_eq_zero_of_mem_annihilator_quotient_dual
+    (d.range_dualMap_le_ker_baseChange_flip x.property) hr
 
 /-- If solutions over an algebra act jointly surjectively on a target
 faithful over the intermediate ring, its structure map kills the Fitting
@@ -66,10 +56,10 @@ theorem fittingIdeal_coker_dualMap_le_ker_of_surjective
     ((Module.isTorsionBy_iff_mem_annihilator T _).mp
       (TauCeti.isTorsionBy_tensorProduct_left (R := T) (N := V)
         ((Module.isTorsionBy_iff_mem_annihilator T _).mpr ha)))
-  apply RingHom.mem_ker.mpr
-  apply eq_of_smul_eq_smul (α := W)
-  intro w
-  rw [← algebraMap_smul T, ← IsScalarTower.algebraMap_apply R S T, zero_smul]
-  exact Module.mem_annihilator.mp hw w
+  let := Module.addCommMonoidToAddCommGroup S (M := W)
+  rw [RingHom.mem_ker, ← Ideal.mem_bot, ← Module.annihilator_eq_bot.mpr
+    (inferInstance : FaithfulSMul S W), ← Module.comap_annihilator (R := T),
+    Ideal.mem_comap, ← IsScalarTower.algebraMap_apply R S T]
+  exact hw
 
 end LinearMap
