@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.Algebra.Polynomial.Laurent.Action
 public import TauCeti.LinearAlgebra.End.OrbitSpan
 public import TauCeti.Algebra.Module.LocalizedModule.Kernel
 
@@ -13,15 +14,6 @@ public import TauCeti.Algebra.Module.LocalizedModule.Kernel
 public section
 
 open LaurentPolynomial Submodule
-
-/-- Polynomial functional calculus in the action of the Laurent generator
-is the restriction of the Laurent action along the polynomial inclusion. -/
-@[simp] theorem Polynomial.aeval_lsmul_T_one {R M : Type*} [CommSemiring R] [AddCommMonoid M]
-    [Module R M] [Module R[T;T⁻¹] M] [IsScalarTower R R[T;T⁻¹] M] (p : Polynomial R) (x : M) :
-    aeval (Algebra.lsmul R R M (T 1 : R[T;T⁻¹])) p x = toLaurent p • x := by
-  have he : aeval (T 1 : R[T;T⁻¹]) = (toLaurentAlg : Polynomial R →ₐ[R] R[T;T⁻¹]) :=
-    algHom_ext (by rw [aeval_X, toLaurentAlg_apply, toLaurent_X])
-  rw [aeval_algHom_apply, he, toLaurentAlg_apply, Algebra.lsmul_apply]
 
 /-- Over a field the locally finite part of a Laurent module for the forward
 shift is exactly its Laurent torsion. This holds without finite generation. -/

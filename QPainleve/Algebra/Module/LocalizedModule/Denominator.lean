@@ -21,13 +21,14 @@ variable {R M N : Type*} [CommSemiring R]
 /-- The localized span is unchanged if each vector of the original set
 can be moved into the intersection by a denominator. -/
 theorem IsLocalization.span_image_inter_eq (S : Type*) [CommSemiring S] [Algebra R S] [Module S N]
-    [IsScalarTower R S N] [IsLocalization p S] {U : Set M}
+    [IsScalarTower R S N] (hu : ∀ s : p, IsUnit (algebraMap R S (s : R))) {U : Set M}
     (h : ∀ x ∈ U, ∃ s : p, s • x ∈ H ∩ U) :
     span S (f '' (H ∩ U)) = span S (f '' U) := by
   refine le_antisymm (span_mono (Set.image_mono Set.inter_subset_right)) (span_le.mpr ?_)
   rintro _ ⟨x, hx, rfl⟩
   obtain ⟨s, hs⟩ := h x hx
-  apply (IsLocalization.smul_mem_iff (s := s)).mp
+  apply (Submodule.smul_mem_iff_of_isUnit _ (hu s)).mp
+  rw [algebraMap_smul]
   exact subset_span ⟨s • x, hs, map_smul f (s : R) x⟩
 
 variable {S : Type*} [CommSemiring S] [Algebra R S] [Module S N]
@@ -38,7 +39,7 @@ in the prescribed set, which need not be a submodule. -/
 theorem IsLocalizedModule.span_image_inter_preimage_eq [IsLocalizedModule p f] (V : Submodule S N)
     (h : ∀ x, f x ∈ V → ∃ s : p, s • x ∈ H) :
     span S (f '' (H ∩ f ⁻¹' V)) = V := by
-  refine (IsLocalization.span_image_inter_eq p f S ?_).trans ?_
+  refine (IsLocalization.span_image_inter_eq p f S (IsLocalization.map_units S) ?_).trans ?_
   · intro x hx
     obtain ⟨s, hs⟩ := h x hx
     refine ⟨s, hs, ?_⟩
