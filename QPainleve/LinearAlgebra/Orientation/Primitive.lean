@@ -27,4 +27,12 @@ theorem eq_transverse_or_neg_of_apply_eq_zero {N : Type*} [AddCommGroup N] [Free
   rw [← Slope.distance_eq_zero_iff h, o.slope_distance_mk_mk, o.intersectionForm_transverse,
     hx, Int.natAbs_zero]
 
+/-- A vector primitive when in the kernel has nonzero character value
+if it lies on neither of the two transverse rays. -/
+theorem apply_ne_zero_of_ne_transverse_of_ne_neg_transverse {N : Type*}
+    [AddCommGroup N] [Free ℤ N] (o : Orientation ℤ N (Fin 2)) (h : finrank ℤ N = 2)
+    {x : Dual ℤ N} {w v : N} (hw : x w = 1) (hv : x v = 0 → IsPrimitive v)
+    (hi : v ≠ o.transverse h x) (hi' : v ≠ -o.transverse h x) : x v ≠ 0 :=
+  fun h0 ↦ (o.eq_transverse_or_neg_of_apply_eq_zero h hw (hv h0) h0).elim hi hi'
+
 end Orientation

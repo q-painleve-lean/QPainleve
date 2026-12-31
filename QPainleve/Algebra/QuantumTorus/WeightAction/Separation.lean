@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Oriented.Basic
 public import QPainleve.Algebra.Module.Filtration.Separation
 public import QPainleve.Algebra.Module.Filtration.GeometricSeparation
+import QPainleve.Algebra.MonoidAlgebra.Twisted.Invariant
 
 /-!
 # Joint separation for representations of the oriented quantum torus
@@ -20,7 +21,7 @@ the hypotheses for separation.
 public section
 
 open Module TauCeti Multiplicative Submodule
-open TwistedMonoidAlgebra (of)
+open TwistedMonoidAlgebra (of map_of_map_of_inv)
 
 namespace QPainleve.IntegralTorus
 
@@ -46,15 +47,10 @@ theorem iInf_iInf_eq_bot
       (F i j).map (ρ (of (ofAdd m))) = F i (j + m (v i)) := by
     refine le_antisymm (hF m i j) ?_
     have hneg := hF (-m) i (j + m (v i))
-    rw [LinearMap.neg_apply, add_neg_cancel_right] at hneg
-    intro x hx
-    let c := orientedFactor o hN q (ofAdd m) (ofAdd (-m))
-    refine ⟨(c⁻¹ : Rˣ).val • ρ (of (ofAdd (-m))) x,
-      (F i j).smul_mem _ (hneg (mem_map_of_mem hx)), ?_⟩
-    rw [map_smul, ← mul_apply_eq_comp, ← map_mul, TwistedMonoidAlgebra.of_mul_of,
-      ← ofAdd_add, add_neg_cancel, ofAdd_zero, TwistedMonoidAlgebra.of_one, map_smul,
-      map_one, LinearMap.smul_apply, one_apply_eq_self, ← mul_smul]
-    exact (show ((c⁻¹ : Rˣ) : R) * c.val = 1 from c.inv_val).symm ▸ one_smul R x
+    rw [LinearMap.neg_apply, add_neg_cancel_right, ofAdd_neg] at hneg
+    have hinv := map_of_map_of_inv ρ (ofAdd m)⁻¹ (F i (j + m (v i)))
+    rw [inv_inv] at hinv
+    exact hinv.ge.trans (Submodule.map_mono hneg)
   exact iInf_iInf_eq_bot_of_twisted_shifts (b := fun i ↦ a (v i)) (u := fun i ↦ b (v i))
     hq (hm a) (hm b)
     (fun x _ ↦ DFunLike.congr_fun hab x) (he a) (he b) l
