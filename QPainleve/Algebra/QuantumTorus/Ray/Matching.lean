@@ -112,8 +112,25 @@ theorem forall_inf_sup_inf_opposite_eq_iff :
   rwa [Submodule.map_sup, Submodule.map_inf _ e.injective, Submodule.map_inf _ e.injective,
     hP, hQ, hE T ht, add_comm 1, zero_sub] at h
 
-variable [IsModularLattice (Submodule R M)] (ha : Antitone P) (hb : Antitone Q)
-    (hex : T ≤ ⨆ j, P j) (hex' : T ≤ ⨆ j, Q j)
+variable (ha : Antitone P) (hb : Antitone Q)
+
+include ha hb in
+/-- The matching intersections give the least invariant submodule of T
+containing its entire central intersection and covered by the two zero
+steps. This works even for nonexhaustive filtrations. -/
+theorem isLeast_iSup_inf_opposite_with_sup_eq :
+    IsLeast {S : Submodule R M | (∀ l, S ∈ (a l).invtSubmodule) ∧ S ≤ T ∧
+      (P 0 ⊓ Q 0) ⊓ T ≤ S ∧ (P 0 ⊓ S) ⊔ (Q 0 ⊓ S) = S} (J) := by
+  have H := isLeast_matchingIntersections hp hq ht hm
+  refine ⟨⟨H.1.1, matchingIntersections_le, H.1.2, ?_⟩,
+    fun S hS ↦ H.2 ⟨hS.1, hS.2.2.1⟩⟩
+  have hq' : Monotone fun j ↦ Q (-j) := fun _ _ h ↦ hb (neg_le_neg h)
+  have hc := ha.inf_sup_inf_iSup_eq hq' T 0
+  rw [neg_zero] at hc
+  exact le_antisymm (sup_le inf_le_right inf_le_right)
+    (hc.ge.trans (sup_le_sup (inf_le_inf_right _ (ha (Order.le_succ 0))) le_rfl))
+
+variable [IsModularLattice (Submodule R M)] (hex : T ≤ ⨆ j, P j) (hex' : T ≤ ⨆ j, Q j)
 
 include ha hb hex hex'
 

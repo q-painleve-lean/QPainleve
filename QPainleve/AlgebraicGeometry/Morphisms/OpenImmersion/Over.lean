@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
+public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.Basic
 public import TauCeti.AlgebraicGeometry.Over.Opens
 import TauCeti.CategoryTheory.Comma.Over
 

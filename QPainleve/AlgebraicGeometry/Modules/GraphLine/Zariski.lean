@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Modules.GraphLine.Fpqc
-public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
+public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.OpenCover
 
 /-! # Zariski descent for graph lines without prior quasi-coherence -/

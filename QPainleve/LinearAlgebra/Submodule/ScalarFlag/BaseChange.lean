@@ -9,6 +9,8 @@ public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intermediate
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Step
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Intermediate.BaseChange
 public import TauCeti.LinearAlgebra.TensorProduct.ScalarExtension.Submodule
+public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Pair
+import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Intersection
 import QPainleve.LinearAlgebra.TensorProduct.Submodule
 
 /-!
@@ -66,6 +68,28 @@ theorem baseChange {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q
   refine isScalarFlag_iff_forall_step.mpr ⟨congrArg _ H.first, congrArg _ H.last, fun i ↦ ?_⟩
   exact ((isScalarFlag_iff_forall_step.mp H).2.2 i).baseChange S
     (fun hd ↦ H.injective_lTensor_subtype (hp ⟨i, hd⟩) i.succ)
+
+/-- Intersect an extended flag with an invariant submodule whose sum with
+the lower endpoint contains the upper endpoint. -/
+theorem baseChange_inf {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q P F)
+    {W : Submodule R M} (hs : P ≤ Q ⊔ W) (hw : W ≤ W.comap T)
+    (hp : (∃ i, d i ≠ 0) → Function.Injective (P.subtype.lTensor S)) :
+    IsScalarFlag (T.baseChange S) (fun i ↦ algebraMap R S (c i)) d
+      (Q.baseChange S ⊓ W.baseChange S) (P.baseChange S ⊓ W.baseChange S)
+      (fun i ↦ (F i).baseChange S ⊓ W.baseChange S) := by
+  apply (H.baseChange S hp).inf
+  · exact fun _ hx ↦ baseChange_apply_mem_baseChange (f := T) (Q := W) (fun _ hy ↦ hw hy) hx
+  · rw [← baseChange_sup]
+    exact baseChange_mono S hs
+
+/-- If the lower endpoint spans with a submodule of flat quotient and the upper
+endpoint stays embedded, each stage intersection commutes with base change. -/
+theorem isBaseChange_toBaseChangeInf {F : Fin (n + 1) → Submodule R M}
+    (H : IsScalarFlag T c d Q P F) {W : Submodule R M} (htop : Q ⊔ W = ⊤)
+    [Module.Flat R (M ⧸ W)] (hp : Function.Injective (P.subtype.lTensor S))
+    (i : Fin (n + 1)) : IsBaseChange S (toBaseChangeInf S (F i) W) :=
+  Submodule.isBaseChange_toBaseChangeInf (top_unique
+    (htop.ge.trans (sup_le_sup_right (H.mem_Icc i).1 _))) (H.injective_lTensor_subtype hp i)
 
 open Subquotient
 
