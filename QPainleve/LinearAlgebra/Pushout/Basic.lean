@@ -51,6 +51,10 @@ theorem inl_eq_inr_iff (x : M) (y : N) :
 @[simp] theorem inl_apply_eq_inr (a : A) : inl f g (f a) = inr f g (g a) :=
   (inl_eq_inr_iff f g _ _).mpr ⟨a, rfl, rfl⟩
 
+/-- The two canonical maps agree on the common source. -/
+theorem inl_comp_eq_inr_comp : (inl f g).comp f = (inr f g).comp g :=
+  LinearMap.ext (inl_apply_eq_inr f g)
+
 theorem ker_inl : ker (inl f g) = (ker g).map f := by
   rw [inl, ker_comp, Submodule.ker_mkQ, comap_inl_range_prod, ker_neg]
 
@@ -104,15 +108,21 @@ def lift : Pushout f g →ₗ[R] B :=
 @[simp] theorem lift_inr (y : N) : lift f g u v h (inr f g y) = v y := by
   simp [inr]
 
+/-- Restricting the lift to the left module recovers the given map. -/
+@[simp] theorem lift_comp_inl : (lift f g u v h).comp (inl f g) = u :=
+  LinearMap.ext (lift_inl f g u v h)
+
+/-- Restricting the lift to the right module recovers the given map. -/
+@[simp] theorem lift_comp_inr : (lift f g u v h).comp (inr f g) = v :=
+  LinearMap.ext (lift_inr f g u v h)
+
 @[simp] theorem map_lift_range_inl :
     (range (inl f g)).map (lift f g u v h) = range u := by
-  rw [← range_comp, show (lift f g u v h).comp (inl f g) = u from
-    LinearMap.ext (lift_inl f g u v h)]
+  rw [← range_comp, lift_comp_inl]
 
 @[simp] theorem map_lift_range_inr :
     (range (inr f g)).map (lift f g u v h) = range v := by
-  rw [← range_comp, show (lift f g u v h).comp (inr f g) = v from
-    LinearMap.ext (lift_inr f g u v h)]
+  rw [← range_comp, lift_comp_inr]
 
 end Pushout
 

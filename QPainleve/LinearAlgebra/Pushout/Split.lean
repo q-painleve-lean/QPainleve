@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.LinearAlgebra.Pushout.Basic
-import QPainleve.LinearAlgebra.Prod.Skew
 import TauCeti.LinearAlgebra.Quotient.Prod
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
 import TauCeti.LinearAlgebra.Exact
@@ -34,22 +33,18 @@ local notation "e" => LinearEquiv.skewProd (LinearEquiv.refl R M) (LinearEquiv.r
 
 /-- Split the pushout using an extension of the right leg across the left one. -/
 def equivProdOfComp : Pushout f g ≃ₗ[R] (M ⧸ range f) × N :=
-  (quotEquivOfEq _ (((range f).prod ⊥).comap (e).toLinearMap)
-    (by
-      have hr := LinearEquiv.range_prod_eq_comap_skewProd
-        (.refl R M) (.refl R N) b f (-g) (by simp [h])
-      rw [LinearEquiv.refl_toLinearMap, id_comp] at hr
-      exact hr)).trans
-    (quotientComapProdBotEquivOfSupEqTop (e).toLinearMap (range f) (by
-      rw [LinearEquiv.range, top_sup_eq]))
+  (cokerEquivOfComp (f := f.prod (-g)) (g := (LinearMap.inl R M N).comp f)
+    (.refl R A) (e) (by ext <;> simp [← h])).trans <|
+    (quotEquivOfEq _ ((range f).prod (⊥ : Submodule R N)) (by
+      rw [range_comp, Submodule.map_inl])).trans <|
+      (quotientProdEquiv (range f) (⊥ : Submodule R N)).trans <|
+        LinearEquiv.prodCongr (.refl R (M ⧸ range f)) (quotEquivOfEqBot (⊥ : Submodule R N) rfl)
 
 local notation "E" => equivProdOfComp f g b h
 
 @[simp] theorem equivProdOfComp_mk (z : M × N) :
     E (Submodule.Quotient.mk z) = (Submodule.Quotient.mk z.1, z.2 + b z.1) := by
-  rw [equivProdOfComp, LinearEquiv.trans_apply, quotEquivOfEq_mk,
-    quotientComapProdBotEquivOfSupEqTop_mk]
-  rfl
+  simp [equivProdOfComp]
 
 @[simp] theorem equivProdOfComp_inl (x : M) :
     E (inl f g x) = (Submodule.Quotient.mk x, b x) := by
@@ -69,11 +64,24 @@ local notation "E" => equivProdOfComp f g b h
 def retract : Pushout f g →ₗ[R] N :=
   lift f g b LinearMap.id (by rw [h, id_comp])
 
+/-- The retraction adds the extended left representative to the right one. -/
+@[simp] theorem retract_mk (z : M × N) :
+    retract f g b h (Submodule.Quotient.mk z) = b z.1 + z.2 :=
+  lift_mk ..
+
 @[simp] theorem retract_inl (x : M) : retract f g b h (inl f g x) = b x :=
   lift_inl ..
 
 @[simp] theorem retract_inr (y : N) : retract f g b h (inr f g y) = y :=
   lift_inr ..
+
+/-- Embedding the target of the retraction preserves its kernel. -/
+theorem ker_lift_of_injective {B : Type*} [AddCommGroup B] [Module R B]
+    (i : N →ₗ[R] B) (hi : Function.Injective i) :
+    ker (lift f g (i.comp b) i (by rw [comp_assoc, h])) = ker (retract f g b h) := by
+  have he : lift f g (i.comp b) i (by rw [comp_assoc, h]) = i.comp (retract f g b h) := by
+    apply hom_ext <;> intro x <;> simp
+  rw [he, ker_comp_of_ker_eq_bot _ (ker_eq_bot.mpr hi)]
 
 /-- The second coordinate of the splitting is the retraction. -/
 theorem snd_equivProdOfComp (z : Pushout f g) : (E z).2 = retract f g b h z := by

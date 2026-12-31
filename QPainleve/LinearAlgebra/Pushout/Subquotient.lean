@@ -29,8 +29,7 @@ local notation "D" => inr f g
 local notation "U" => range (L) ⊓ range (D)
 
 theorem range_inl_inf_range_inr_eq_range_inr_comp : (U) = range ((D).comp g) := by
-  rw [range_inl_inf_range_inr_eq_range_inl_comp, show (L).comp f = (D).comp g from
-    LinearMap.ext (inl_apply_eq_inr f g)]
+  rw [range_inl_inf_range_inr_eq_range_inl_comp, inl_comp_eq_inr_comp]
 
 /-- The left image modulo the overlap is the cokernel of the left leg. -/
 def cokerEquivInlSubquotient : (M ⧸ range f) ≃ₗ[R] (range (L)).Subquotient (U) :=

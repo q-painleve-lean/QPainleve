@@ -65,13 +65,6 @@ theorem torsionOf_inl_sub_inr_one : torsionOf R (W) d = I := by
   ext a
   rw [mem_torsionOf_iff, smul_inl_sub_inr_eq_zero_iff, smul_eq_mul, mul_one]
 
-/-- A proper ideal leaves a nonzero difference killed by every element of
-the ideal. This applies in particular to the generator of a principal ideal. -/
-theorem inl_sub_inr_one_ne_zero_and_smul_eq_zero (hI : I ≠ ⊤) {u : R} (hu : u ∈ I) :
-    d ≠ 0 ∧ u • d = 0 := by
-  rw [Ne, ← torsionOf_eq_top_iff R, ← mem_torsionOf_iff, torsionOf_inl_sub_inr_one]
-  exact ⟨hI, hu⟩
-
 end
 
 section

@@ -28,11 +28,12 @@ local notation "L" => inl S.subtype S.subtype
 local notation "D" => inr S.subtype S.subtype
 
 /-- Two copies of the same element agree exactly on the gluing submodule. -/
-theorem inl_subtype_eq_inr_iff (x : M) : L x = D x ↔ x ∈ S := by
+@[simp] theorem inl_subtype_eq_inr_iff (x : M) : L x = D x ↔ x ∈ S := by
   rw [inl_eq_inr_iff]
   simp
 
-/-- The extra summand in the pushout of two copies of a submodule inclusion. -/
+/-- The extra summand in the pushout of two copies of a submodule inclusion.
+The difference of the two copies of `x` maps to `(0, [x])`. -/
 def equivProdOfSubtype : W ≃ₗ[R] M × (M ⧸ S) :=
   (equivProdOfComp S.subtype S.subtype LinearMap.id rfl).trans <|
     (LinearEquiv.prodComm R _ _).trans <|
@@ -55,12 +56,6 @@ def equivProdOfSubtype : W ≃ₗ[R] M × (M ⧸ S) :=
   apply (equivProdOfSubtype S).symm_apply_eq.mpr
   simp
 
-/-- The difference between the two copies generates the extra summand as
-the element varies. -/
-theorem equivProdOfSubtype_sub (x : M) :
-    equivProdOfSubtype S (L x - D x) = (0, Submodule.Quotient.mk x) := by
-  simp
-
 /-- Annihilators of differences are computed before taking the pushout. -/
 theorem smul_inl_sub_inr_eq_zero_iff (x : M) (r : R) :
     r • (L x - D x) = 0 ↔ r • x ∈ S := by
@@ -71,10 +66,7 @@ coordinate, even after embedding the common module into a larger one. -/
 theorem ker_lift_subtype_of_injective {N : Type*} [AddCommGroup N] [Module R N]
     (i : M →ₗ[R] N) (hi : Function.Injective i) :
     ker (lift S.subtype S.subtype i i rfl) =
-      ker (retract S.subtype S.subtype LinearMap.id rfl) := by
-  have he : lift S.subtype S.subtype i i rfl =
-      i.comp (retract S.subtype S.subtype LinearMap.id rfl) := by
-    apply hom_ext <;> intro x <;> simp
-  rw [he, ker_comp_of_ker_eq_bot _ (ker_eq_bot.mpr hi)]
+      ker (retract S.subtype S.subtype LinearMap.id rfl) :=
+  ker_lift_of_injective S.subtype S.subtype LinearMap.id rfl i hi
 
 end LinearMap.Pushout
