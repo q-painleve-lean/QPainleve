@@ -46,7 +46,7 @@ private def gluingFlagEquiv (i : ℤ) (S T : Set ℤ) (hT : insert i S = T)
     {A : Submodule R H} (ha : (P S).comap (ι i) = A) :
     {F // IsScalarFlag X c d A ⊤ F} ≃ {G // IsScalarFlag (X₀) (values i) d (P S) (P T) G} := by
   refine (Equiv.subtypeEquivRight (fun _ ↦ (isScalarFlag_smul_iff (q ^ (-i))).symm)).trans
-    (scalarFlagComapEquiv (ι i) le_top ha ?_ ?_ ?_ _ d)
+    (LinearMap.scalarFlagSupMapEquiv (ι i) le_top ha ?_ ?_ ?_ _ d)
   · rw [← hT, vertexSpan_insert, Submodule.map_top]
   · refine map_le_iff_le_comap.mp ((X₀).map_vertexSpan_le S fun j _ x ↦ ?_)
     rw [gluingCoordinate_vertex]

@@ -6,8 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Gluing.Morphisms
+import QPainleve.Algebra.QuantumTorus.Gluing.Span
 import QPainleve.LinearAlgebra.DirectSum.Gluing.Integer
 import QPainleve.LinearAlgebra.Submodule.MapSup
+import TauCeti.Algebra.Group.Action.Pow
+import Mathlib.Algebra.Order.Group.Pointwise.Interval
 import Mathlib.Order.SuccPred.Int
 
 /-! # Morphisms preserving the refined cuts
@@ -47,6 +50,29 @@ local notation "Q" => vertexSpan V' id (· + 1) L' D'
 local notation "p" => gluingOperators q l r U hu hv
 local notation "p'" => gluingOperators q l' r' U' hu' hv'
 local notation "A" => Operators.intertwiners (p) (p')
+
+private theorem map_gluingOperators_F_zpow_vertexSpan_sup_map (a : ℤ)
+    (S : Set ℤ) (C : Submodule R H) :
+    (P S ⊔ C.map (ι 0)).map ((p).F ^ a).val = P ((a + ·) '' S) ⊔ C.map (ι a) := by
+  have he : ((p).F ^ a).val ∘ₗ ι 0 = ι a := by
+    ext x
+    rw [LinearMap.comp_apply, gluingOperators_F_zpow_vertex, zero_add]
+  rw [Submodule.map_sup, map_gluingOperators_F_zpow_vertexSpan q l r U hu hv,
+    ← Submodule.map_comp, he]
+
+/-- An intertwiner preserves a vertex span enlarged at zero exactly when
+it preserves the corresponding enlargement at any translate. -/
+theorem map_gluing_vertexSpan_sup_map_le_iff (g : A) (S : Set ℤ)
+    (C : Submodule R H) (C' : Submodule R H') (a : ℤ) :
+    (P ((a + ·) '' S) ⊔ C.map (ι a)).map g.val ≤ Q ((a + ·) '' S) ⊔ C'.map (ι' a) ↔
+      (P S ⊔ C.map (ι 0)).map g.val ≤ Q S ⊔ C'.map (ι' 0) := by
+  have hf := (((p).mem_intertwiners_iff (p') g.val).mp g.property).1
+  have he : g.val ∘ₗ ((p).F ^ a).val = ((p').F ^ a).val ∘ₗ g.val :=
+    LinearMap.ext (TauCeti.apply_zpow_smul (a := (p).F) (b := (p').F) (f := g.val) hf a)
+  have hi : Function.Injective ((p').F ^ a).val := MulAction.injective ((p').F ^ a)
+  rw [← map_gluingOperators_F_zpow_vertexSpan_sup_map q l r U hu hv,
+    ← map_gluingOperators_F_zpow_vertexSpan_sup_map q l' r' U' hu' hv',
+    ← Submodule.map_comp, he, Submodule.map_comp, map_le_map_iff_of_injective hi]
 
 variable {I J : Type*} (F : I → Submodule R H) (G : J → Submodule R H)
     (F' : I → Submodule R H') (G' : J → Submodule R H')
@@ -146,8 +172,7 @@ local notation "backward" => existsUnique_gluing_refinement_pair q l r l' r' U U
 bijectively to intertwiners preserving their refinements at zero. It
 suffices that each source family reaches the whole vertex modulo the
 respective edge and that each target stage contains the corresponding
-edge image. Only the target legs
-must be injective. -/
+edge image. Only the target legs must be injective. -/
 def gluingRefinementHomEquiv : pairs ≃ maps where
   toFun z := (forward z).exists.choose
   invFun g := (backward g).exists.choose
@@ -174,9 +199,14 @@ theorem gluingRefinementHomEquiv_map_le (z : pairs) (a : ℤ) :
     (∀ i, (P (Ici (a + 1)) ⊔ (F i).map (ι a)).map (e z).val.val ≤
         Q (Ici (a + 1)) ⊔ (F' i).map (ι' a)) ∧
     ∀ j, (P (Iic (a - 1)) ⊔ (G j).map (ι a)).map (e z).val.val ≤
-        Q (Iic (a - 1)) ⊔ (G' j).map (ι' a) :=
-  (map_gluing_refinements_le_iff q l r l' r' U U' hu hv hu' hv'
-    F G F' G' hl hr hf' hg' (e z).val z.val.1 (forward z).exists.choose_spec a).mpr
-    z.property.2.2.2.2
+        Q (Iic (a - 1)) ⊔ (G' j).map (ι' a) := by
+  have h := map_gluing_vertexSpan_sup_map_le_iff q l r l' r' U U' hu hv hu' hv' (e z).val
+  constructor
+  · intro i
+    simpa only [Set.image_const_add_Ici] using
+      (h (Ici 1) (F i) (F' i) a).mpr ((e z).property.1 i)
+  · intro j
+    simpa only [Set.image_const_add_Iic, sub_eq_add_neg] using
+      (h (Iic (-1)) (G j) (G' j) a).mpr ((e z).property.2 j)
 
 end Units

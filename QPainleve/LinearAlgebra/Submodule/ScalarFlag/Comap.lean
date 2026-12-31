@@ -17,11 +17,11 @@ representatives of the upper one.
 
 public section
 
-namespace Submodule
-
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     {T : Module.End R M} {U : Module.End R N} {n : ℕ} {c : Fin n → R} {d : Fin n → ℕ}
     {A B : Submodule R M} {Q P : Submodule R N} (f : M →ₗ[R] N)
+
+namespace Submodule
 
 /-- Pull a flag back along a map that fills the upper endpoint modulo
 the lower. The map can have a kernel. -/
@@ -64,12 +64,18 @@ theorem IsScalarFlag.sup_map {L : Fin (n + 1) → Submodule R M}
     refine mem_sup.mpr ⟨_, h, _, mem_map_of_mem (H.scalar i x hx), ?_⟩
     rw [map_sub, map_smul, add_assoc, sub_add_sub_cancel]
 
+end Submodule
+
+namespace LinearMap
+
+open Submodule
+
 variable (h : A ≤ B) (ha : Q.comap f = A) (hb : Q ⊔ B.map f = P) (hq : Q ≤ Q.comap U)
     (he : ∀ x ∈ B, U (f x) - f (T x) ∈ Q) (c : Fin n → R) (d : Fin n → ℕ)
 
 /-- Adjoining the target lower bound to the images and taking preimages
 are inverse operations on flags. Neither endpoint has to be fixed pointwise. -/
-def scalarFlagComapEquiv :
+def scalarFlagSupMapEquiv :
     {L // IsScalarFlag T c d A B L} ≃ {L // IsScalarFlag U c d Q P L} where
   toFun L := ⟨fun j ↦ Q ⊔ (L.val j).map f, hb ▸ L.property.sup_map f hq ha he⟩
   invFun G := ⟨fun j ↦ (G.val j).comap f, by
@@ -90,10 +96,10 @@ def scalarFlagComapEquiv :
       inf_eq_right.mpr ((G.property.mem_Icc j).2.trans
         (hb.ge.trans (sup_le_sup_left LinearMap.map_le_range _)))]
 
-@[simp] theorem scalarFlagComapEquiv_apply (L : {L // IsScalarFlag T c d A B L}) (j) :
-    (scalarFlagComapEquiv f h ha hb hq he c d L).val j = Q ⊔ (L.val j).map f := by rfl
+@[simp] theorem scalarFlagSupMapEquiv_apply (L : {L // IsScalarFlag T c d A B L}) (j) :
+    (scalarFlagSupMapEquiv f h ha hb hq he c d L).val j = Q ⊔ (L.val j).map f := by rfl
 
-@[simp] theorem scalarFlagComapEquiv_symm_apply (G : {G // IsScalarFlag U c d Q P G}) (j) :
-    ((scalarFlagComapEquiv f h ha hb hq he c d).symm G).val j = (G.val j).comap f := by rfl
+@[simp] theorem scalarFlagSupMapEquiv_symm_apply (G : {G // IsScalarFlag U c d Q P G}) (j) :
+    ((scalarFlagSupMapEquiv f h ha hb hq he c d).symm G).val j = (G.val j).comap f := by rfl
 
-end Submodule
+end LinearMap
