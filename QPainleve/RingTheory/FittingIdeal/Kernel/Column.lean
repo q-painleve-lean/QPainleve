@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Family
-import QPainleve.LinearAlgebra.Prod.Range
+import QPainleve.LinearAlgebra.Dual.Prod
 import QPainleve.LinearAlgebra.TensorProduct.Kernel.Prod
 
 /-!
@@ -52,7 +52,7 @@ include hd
 
 /-- The Fitting ideal of the column detects invertibility of the old
 kernel and vanishing of the new equations on it. -/
-theorem fittingIdeal_coker_dualMap_prod_le_ker_iff_invertible :
+theorem fittingIdeal_coker_dualMap_prod_le_ker_iff_invertible_and_ker_le :
     fittingIdeal R (Dual R P ⧸ range (d.prod a).dualMap) 0 ≤ RingHom.ker (algebraMap R S) ↔
       Module.Invertible S (ker (d.baseChange S)) ∧ ker (d.baseChange S) ≤ ker (a.baseChange S) := by
   rw [d.fittingIdeal_coker_dualMap_prod_le_ker_iff a S hd,
@@ -64,7 +64,7 @@ precisely when it is the entire old kernel and that kernel is invertible. -/
 theorem invertible_ker_baseChange_prod_iff :
     Module.Invertible S (ker ((d.prod a).baseChange S)) ↔
       Module.Invertible S (ker (d.baseChange S)) ∧ ker (d.baseChange S) ≤ ker (a.baseChange S) := by
-  rw [← fittingIdeal_coker_dualMap_prod_le_ker_iff_invertible d a S hd]
+  rw [← fittingIdeal_coker_dualMap_prod_le_ker_iff_invertible_and_ker_le d a S hd]
   apply invertible_ker_baseChange_iff_fittingIdeal_le_ker_of_map_eq_top
   rw [map_fittingIdeal_coker_dualMap_eq_top_iff]
   intro K _ _ _ _ _

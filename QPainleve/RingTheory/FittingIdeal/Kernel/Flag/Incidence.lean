@@ -65,7 +65,7 @@ theorem existsUnique_fg_ideal_le_ker_iff_invertible_and_forall_map_le
       I ≤ RingHom.ker (algebraMap R S) ↔ Module.Invertible S (ker (d.baseChange S)) ∧
         ∀ x : ker (d.baseChange S), ∀ i,
           ((U i).baseChange S).map (F i S x) ≤ (V i).baseChange S := by
-    rw [fittingIdeal_coker_dualMap_prod_le_ker_iff_invertible d a S (by
+    rw [fittingIdeal_coker_dualMap_prod_le_ker_iff_invertible_and_ker_le d a S (by
       rw [← map_fittingIdeal_coker_dualMap_eq_top_iff,
         (d.fittingIdeal_coker_dualMap_eq_top_iff 1).mpr hd, Ideal.map_top])]
     refine and_congr_right fun _ ↦ ⟨fun h x ↦ (ha S x).mp (h x.property), ?_⟩
