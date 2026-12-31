@@ -5,7 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Restriction
+public import QPainleve.LinearAlgebra.TensorProduct.Intersection.Basic
+public import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Subtype.Basic
 

@@ -13,7 +13,7 @@ import QPainleve.ToricQConnection.Filtration.Opposite.Jets
 import QPainleve.LinearAlgebra.TensorProduct.Quotient.Diagonal.Elimination
 import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
 import TauCeti.RingTheory.Flat.Pi
-import QPainleve.Algebra.Module.Filtration.Diagonal.FiberIndex
+import QPainleve.Algebra.Module.Filtration.Diagonal.Index.Fiber
 import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Bounds
 import QPainleve.Algebra.BigOperators.Finset.Int
 import TauCeti.RingTheory.Ideal.Operations
@@ -70,11 +70,10 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
         ∃ w : ℕ, HasDiagonalRank (fun i ↦ P i (a i)) w ∧
           (w : ℤ) = e - (∑ i, a i * (d i : ℤ)) ∧
           ∀ (S : Type*) [CommRing S] [Algebra R S],
-            let G (i : J) j := ((P i j).baseChange S).comap (U S).subtype
-            HasDiagonalRank (fun i : J ↦ G i (a i)) w ∧
-              ∀ z : J → ℤ, (∀ i : J, z i ≤ a i) →
-                Bijective (Subquotient.simultaneous (R := S) (M := ↥(U S))
-                  (fun i : J ↦ G i (z i)) (fun i ↦ G i (a i))) := by
+            let G (i : J) := ((P i (a i)).baseChange S).comap (U S).subtype
+            HasDiagonalRank G w ∧
+              ∀ V : J → Submodule S ↥(U S), G ≤ V →
+                Bijective (Subquotient.simultaneous V G) := by
   have hshift i (m : Dual ℤ N) := (exists_ray_shift he m).imp fun _ h ↦ h.1 i
   have hg i := finite_projective_rankAtStalk_of_lattice_shifts (F := P i) (hshift i) (hu i)
   have hflat (i j) : Module.Flat R (M ⧸ P i j) :=
@@ -97,9 +96,8 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
       refine iInf_congr fun i ↦ ?_
       rw [h₀ i i.property]
     rw [heq]
-    obtain ⟨hrank, hlift⟩ := hw.baseChange_moving_of_fixed (p := fun i ↦ b i = 0) S
+    exact hw.baseChange_moving_of_fixed (p := fun i ↦ b i = 0) S
       ((isPure_iInf_of_surjective_pi_mkQ hw.surjective).lTensor_injective S)
-    exact ⟨hrank, fun z hz ↦ hlift (fun i ↦ P i (z i)) (fun i ↦ ha i (hz i))⟩
   intro m hm
   let K := AlgebraicClosure m.ResidueField
   refine ⟨K, inferInstance, inferInstance, ?_, ?_⟩

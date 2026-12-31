@@ -1,0 +1,180 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.Algebra.Module.Filtration.Diagonal.Weighted
+public import QPainleve.LinearAlgebra.Quotient.Subquotient.Index
+import TauCeti.LinearAlgebra.TensorProduct.Subquotient
+import TauCeti.RingTheory.Flat.Pi
+
+/-! # The index of a family on field-valued points -/
+
+public section
+
+open LinearMap Module
+
+namespace Submodule.HasDiagonalRank
+
+variable {ι R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] [Fintype ι]
+    {F : ι → ℤ → Submodule R M} {c : ι → ℤ} {r : ℕ}
+
+attribute [local instance] Submodule.extendedGroup
+
+/-- The signed rank change at a field-valued point uses the ranks of the
+grades at that point. Only the common lower intersection and the lower
+steps on strictly tightened rows need to stay embedded after tensoring. -/
+theorem finite_and_index_filtrationDiagonal_baseChange_of_injective
+    (H : HasDiagonalRank (fun i ↦ F i (c i)) r) (a : ι → ℤ)
+    (ha : ∀ i, AntitoneOn (F i) (Set.Icc (min (a i) (c i)) (max (a i) (c i))))
+    (hf : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
+      Module.Finite R ((F i j).Subquotient (F i (j + 1))))
+    (hp : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
+      Projective R ((F i j).Subquotient (F i (j + 1))))
+    (K : Type*) [Field K] [Algebra R K]
+    (hi : Function.Injective ((⨅ i, F i (min (a i) (c i))).subtype.lTensor K))
+    (ht : ∀ i, c i < a i → Function.Injective ((F i (c i)).subtype.lTensor K)) :
+    let p := PrimeSpectrum.comap (algebraMap R K) ⟨⊥, Ideal.isPrime_bot⟩
+    let d i j := rankAtStalk ((F i j).Subquotient (F i (j + 1))) p
+    let G i j := (F i j).baseChange K
+    Module.Finite K (intersectionStep G a) ∧
+      Module.Finite K ((∀ i, TensorProduct R K M ⧸ G i (a i)) ⧸
+        LinearMap.range (filtrationDiagonal G a)) ∧
+      (filtrationDiagonal G a).index = (r : ℤ) +
+        ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (c i), d i j) -
+        ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (a i), d i j) := by
+  intro p d G
+  let l := a ⊓ c
+  have hc : l ≤ c := inf_le_right
+  have hl : l ≤ a := inf_le_left
+  have hm (i) (j : ℤ) (hj : j ∈ Set.Ico (l i) (c i)) :
+      j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)) :=
+    ⟨hj.1, hj.2.trans_le (le_max_right _ _)⟩
+  have hstep (i) (j : ℤ) (hj : j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i))) :
+      F i (j + 1) ≤ F i j :=
+    ha i ⟨hj.1, hj.2.le⟩ ⟨hj.1.trans (by omega), Int.add_one_le_iff.mpr hj.2⟩ (by omega)
+  have hm' (i) (j : ℤ) (hj : l i ≤ j) (hj' : j < c i) := hstep i j (hm i j ⟨hj, hj'⟩)
+  have hs : Function.Surjective (filtrationDiagonal F c) := by
+    rw [filtrationDiagonal_def]
+    exact H.surjective
+  have hc₀ : Module.Finite R (intersectionStep F c) := by
+    rw [intersectionStep_def]
+    exact H.finite
+  have hp₀ : Projective R (intersectionStep F c) := by
+    rw [intersectionStep_def]
+    exact H.projective
+  have hf₀ := finite_intersectionStep_of_surjective hm' hc hs hc₀
+    (fun i j hj ↦ hf i j (hm i j hj))
+  have hp₁ := projective_intersectionStep_of_surjective hm' hc hs hp₀
+    (fun i j hj ↦ hp i j (hm i j hj))
+  have hr₀ := rankAtStalk_intersectionStep_eq_sum hm' hc hs hc₀ inferInstance
+    (fun i j hj ↦ hf i j (hm i j hj))
+    (fun i j hj ↦ by have := hp i j (hm i j hj); infer_instance) p
+  rw [intersectionStep_def F l, intersectionStep_def F c, H.rank] at hr₀
+  rw [intersectionStep_def] at hf₀ hp₁
+  let L i := F i (l i)
+  have hs₀ := Subquotient.surjective_pi_mkQ_of_le L (fun i ↦ F i (c i))
+    (fun i ↦ filtrationInterval_le_of_steps (hm' i) (hc i)) H.surjective
+  let E₀ := iInfEquivOfEq K (baseChange_iInf_of_surjective_pi_mkQ K L hs₀) hi
+  have hu (i) : Set.Ico (l i) (a i) ⊆ Set.Ico (min (a i) (c i)) (max (a i) (c i)) :=
+    Set.Ico_subset_Ico le_rfl (le_max_left _ _)
+  have hstep' (i) (j : ℤ) (hj : l i ≤ j) (hj' : j < a i) :=
+    hstep i j (hu i ⟨hj, hj'⟩)
+  have hle (i) : F i (a i) ≤ F i (l i) := filtrationInterval_le_of_steps (hstep' i) (hl i)
+  have hg (i) :
+      Module.Finite K ((G i (l i)).Subquotient (G i (a i))) ∧
+        finrank K ((G i (l i)).Subquotient (G i (a i))) =
+          ∑ j : Set.Ico (l i) (a i), d i j := by
+    by_cases h : c i < a i
+    · have hli : l i = c i := min_eq_right h.le
+      have hi' : Function.Injective ((F i (l i)).subtype.lTensor K) := by
+        rw [hli]
+        exact ht i h
+      have := finite_filtrationInterval (R := R) (hstep' i) (hl i)
+        (fun j hj hj' ↦ hf i j (hu i ⟨hj, hj'⟩))
+      have hflat (j) (hj : j ∈ Set.Ico (l i) (a i)) :
+          Module.Flat R ((F i j).Subquotient (F i (j + 1))) := by
+        have := hp i j (hu i hj)
+        infer_instance
+      have := flat_filtrationInterval (R := R) (hstep' i) (hl i)
+        (fun j hj hj' ↦ hflat j ⟨hj, hj'⟩)
+      let E := baseChangeSubquotientEquiv hi' (Or.inl (hle i))
+      refine ⟨Module.Finite.equiv E, E.finrank_eq.symm.trans ?_⟩
+      have he := rankAtStalk_baseChange (R := R) (M := (F i (l i)).Subquotient (F i (a i)))
+        (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum K)
+      rw [rankAtStalk_eq_finrank_of_free, Pi.natCast_apply] at he
+      exact he.trans (rankAtStalk_filtrationInterval_eq_sum (hstep' i)
+        (fun j hj ↦ hf i j (hu i hj)) hflat (hl i) p)
+    · rw [show l i = a i from min_eq_left (le_of_not_gt h)]
+      have : Subsingleton ((G i (a i)).Subquotient (G i (a i))) :=
+        Subquotient.subsingleton_iff.mpr le_rfl
+      exact ⟨inferInstance, by simp [Module.finrank_zero_of_subsingleton]⟩
+  let P i := G i (l i)
+  let Q i := G i (a i)
+  have hqp : Q ≤ P := fun i ↦ baseChange_mono K (hle i)
+  have hsurj : Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ) :=
+    surjective_pi_mkQ_baseChange K L hs₀
+  have hr : finrank K ↥(⨅ i, P i) = r + ∑ i, ∑ j : Set.Ico (l i) (c i), d i j := by
+    have he := rankAtStalk_baseChange (R := R) (M := ↥(⨅ i, L i))
+      (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum K)
+    rw [rankAtStalk_eq_finrank_of_free, Pi.natCast_apply] at he
+    exact E₀.finrank_eq.symm.trans (he.trans hr₀)
+  have htq (i) : Module.Finite K ((P i).Subquotient (Q i)) := (hg i).1
+  have hq : Module.Finite K ((∀ i, TensorProduct R K M ⧸ P i) ⧸
+      LinearMap.range (LinearMap.pi fun i ↦ (P i).mkQ)) := by
+    rw [range_eq_top.mpr hsurj]
+    infer_instance
+  rw [intersectionStep_def, filtrationDiagonal_def]
+  have hfin : Module.Finite K ↥(⨅ i, P i) := Module.Finite.equiv E₀
+  refine ⟨Submodule.finiteDimensional_of_le (iInf_mono hqp),
+    Subquotient.finite_cokernel_pi_mkQ P Q hqp hq, ?_⟩
+  rw [Subquotient.index_pi_mkQ_of_le P Q hqp hfin hq, index_of_surjective hsurj,
+    ker_pi, iInf_congr fun i ↦ ker_mkQ (P i), hr, Nat.cast_add, ← Nat.cast_sum]
+  exact congrArg (fun n : ℕ ↦ (r : ℤ) +
+    ↑(∑ i, ∑ j : Set.Ico (l i) (c i), d i j) - n)
+      (Finset.sum_congr rfl fun i _ ↦ (hg i).2)
+
+/-- Finiteness of both defects and the index at a new cut on every
+field-valued point. Only the grades between the two cuts and flat
+principal parts at their common lower bound are required. -/
+theorem finite_and_index_filtrationDiagonal_baseChange
+    (H : HasDiagonalRank (fun i ↦ F i (c i)) r) (a : ι → ℤ)
+    (ha : ∀ i, AntitoneOn (F i) (Set.Icc (min (a i) (c i)) (max (a i) (c i))))
+    (hfl : ∀ i, Module.Flat R (M ⧸ F i (min (a i) (c i))))
+    (hf : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
+      Module.Finite R ((F i j).Subquotient (F i (j + 1))))
+    (hp : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
+      Projective R ((F i j).Subquotient (F i (j + 1))))
+    {d : ι → ℤ → ℕ} (hd : ∀ i, ∀ j ∈ Set.Ico (min (a i) (c i)) (max (a i) (c i)),
+      ∀ p : PrimeSpectrum R, rankAtStalk ((F i j).Subquotient (F i (j + 1))) p = d i j)
+    (K : Type*) [Field K] [Algebra R K] :
+    let G i j := (F i j).baseChange K
+    Module.Finite K (intersectionStep G a) ∧
+      Module.Finite K ((∀ i, TensorProduct R K M ⧸ G i (a i)) ⧸
+        LinearMap.range (filtrationDiagonal G a)) ∧
+      (filtrationDiagonal G a).index = (r : ℤ) +
+        ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (c i), d i j) -
+        ↑(∑ i, ∑ j : Set.Ico (min (a i) (c i)) (a i), d i j) := by
+  intro G
+  have hs := Subquotient.surjective_pi_mkQ_of_le (fun i ↦ F i (min (a i) (c i)))
+    (fun i ↦ F i (c i)) (fun i ↦ ha i
+      ⟨le_rfl, min_le_max⟩ ⟨min_le_right _ _, le_max_right _ _⟩ (min_le_right _ _)) H.surjective
+  have hi := (isPure_iInf_of_surjective_pi_mkQ hs).lTensor_injective K
+  have ht (i) (h : c i < a i) : Function.Injective ((F i (c i)).subtype.lTensor K) := by
+    have hq := hfl i
+    rw [min_eq_right h.le] at hq
+    exact (isPure_subtype_restrictScalars_of_flat_quotient (R := R) (F i (c i))).lTensor_injective K
+  obtain ⟨hk, hq, he⟩ :=
+    H.finite_and_index_filtrationDiagonal_baseChange_of_injective a ha hf hp K hi ht
+  refine ⟨hk, hq, he.trans ?_⟩
+  have hs' (b : ι → ℤ) (hb : b ≤ a ⊔ c) (p : PrimeSpectrum R) :
+      (∑ i, ∑ j : Set.Ico (min (a i) (c i)) (b i),
+        rankAtStalk ((F i j).Subquotient (F i (j + 1))) p) =
+      ∑ i, ∑ j : Set.Ico (min (a i) (c i)) (b i), d i j :=
+    Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦
+      hd i j ⟨j.property.1, j.property.2.trans_le (hb i)⟩ p
+  rw [hs' c le_sup_right, hs' a le_sup_left]
+
+end Submodule.HasDiagonalRank

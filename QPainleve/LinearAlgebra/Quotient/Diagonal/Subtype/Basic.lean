@@ -35,6 +35,21 @@ theorem map_subtype_iInf_comap_compl :
     (⨅ i : J, (Q) i).map (H).subtype = ⨅ i, P i := by
   rw [← comap_iInf, map_comap_subtype, iInf_subtype, iInf_subtype, iInf_split P p]
 
+/-- The residual kernel is the full kernel via the inclusion of the
+selected intersection. Neither diagonal has to be surjective. -/
+noncomputable def kerPiMkQEquivSubtype : ker E ≃ₗ[R] ker D :=
+  (LinearEquiv.ofEq _ _ (by rw [ker_pi, iInf_congr fun i ↦ ker_mkQ ((Q) i)])) ≪≫ₗ
+    equivSubtypeMap (H) (⨅ i : J, (Q) i) ≪≫ₗ
+      LinearEquiv.ofEq _ _ (by rw [map_subtype_iInf_comap_compl, ker_pi,
+        iInf_congr fun i ↦ ker_mkQ (P i)])
+
+@[simp] theorem kerPiMkQEquivSubtype_apply (x : ker E) :
+    (kerPiMkQEquivSubtype P p x).val = x.val.val := by rfl
+
+@[simp] theorem kerPiMkQEquivSubtype_symm_apply (x : ker D) :
+    ((kerPiMkQEquivSubtype P p).symm x).val.val = x.val := by
+  rw [← kerPiMkQEquivSubtype_apply, LinearEquiv.apply_symm_apply]
+
 /-- Simultaneous lifting separates into three conditions. Solve the selected
 rows, reach every remaining quotient from their common intersection, then
 solve the induced system inside that intersection. -/
@@ -132,10 +147,9 @@ theorem finite_iff_and_index_pi_mkQ_comap_subtype (ha : Surjective A)
         Module.Finite R ((∀ i : J, ↥(H) ⧸ (Q) i) ⧸ LinearMap.range E)) ∧
       (D).index = (E).index := by
   let e := cokernelPiMkQEquivSubtype P p ha ht
+  let k := kerPiMkQEquivSubtype P p
   rw [index_eq_finrank_sub, index_eq_finrank_sub, e.finrank_eq, Module.Finite.equiv_iff e,
-    ker_pi, iInf_congr fun i ↦ ker_mkQ (P i), ker_pi, iInf_congr fun i ↦ ker_mkQ ((Q) i),
-    ← map_subtype_iInf_comap_compl P p, ← (equivSubtypeMap _ _).finrank_eq,
-    ← Module.Finite.equiv_iff (equivSubtypeMap _ _)]
+    k.finrank_eq, Module.Finite.equiv_iff k]
   exact ⟨Iff.rfl, rfl⟩
 
 end Submodule

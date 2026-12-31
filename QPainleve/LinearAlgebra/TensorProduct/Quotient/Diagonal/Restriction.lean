@@ -35,6 +35,10 @@ noncomputable def iInfEquivOfSurjectivePiMkQ : S ⊗[R] ↥H ≃ₗ[S] ↥U :=
     (iInfEquivOfSurjectivePiMkQ S hs (s ⊗ₜ[R] x)).val = s ⊗ₜ[R] x.val :=
   iInfEquivOfEq_tmul S _ _ s x
 
+@[simp] theorem subtype_comp_iInfEquivOfSurjectivePiMkQ :
+    (U).subtype ∘ₗ (iInfEquivOfSurjectivePiMkQ S hs).toLinearMap = (H).subtype.baseChange S :=
+  subtype_comp_iInfEquivOfEq S _ _
+
 /-- A transverse condition restricts to the same submodule before or
 after the canonical comparison of solution modules. -/
 theorem comap_iInfEquivOfSurjectivePiMkQ_of_sup_eq_top

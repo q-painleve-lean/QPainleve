@@ -93,6 +93,13 @@ noncomputable def iInfEquivOfEq (he : (L).baseChange S = ⨅ i, (P i).baseChange
     (iInfEquivOfEq S he hi (s ⊗ₜ[R] x)).val = s ⊗ₜ[R] x.val := by
   simp [iInfEquivOfEq]
 
+@[simp] theorem subtype_comp_iInfEquivOfEq (he : (L).baseChange S = ⨅ i, (P i).baseChange S)
+    (hi : Function.Injective ((L).subtype.lTensor S)) :
+    (⨅ i, (P i).baseChange S).subtype ∘ₗ (iInfEquivOfEq S he hi).toLinearMap =
+      (L).subtype.baseChange S := by
+  ext x
+  simp
+
 end
 
 section
@@ -113,10 +120,8 @@ theorem comap_iInfEquivOfEq_of_sup_eq_top
     {W : Submodule R M} (h : (H) ⊔ W = ⊤) :
     ((W.baseChange S).comap (U).subtype).comap (iInfEquivOfEq S he hi).toLinearMap =
       (W.comap (H).subtype).baseChange S := by
-  have hc : (U).subtype ∘ₗ (iInfEquivOfEq S he hi).toLinearMap = (H).subtype.baseChange S := by
-    ext x
-    simp
-  rw [← comap_comp, hc, baseChange_comap_of_surjective_mkQ_comp S W _ (by
+  rw [← comap_comp, subtype_comp_iInfEquivOfEq,
+    baseChange_comap_of_surjective_mkQ_comp S W _ (by
     rw [surjective_mkQ_comp_subtype_iff, codisjoint_iff, sup_comm]
     exact h)]
 
