@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nef
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Picard
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.Polynomial.SymmetricAlgebra
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 
@@ -18,8 +18,8 @@ import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import QPainleve.AlgebraicGeometry.Chow.Isomorphism
 import QPainleve.AlgebraicGeometry.Curves.Degree.Ample
 import TauCeti.AlgebraicGeometry.IntersectionNumber.Nef.Pullback
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Ruling
-import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.FiberDivisor
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Subdivision
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.TwistingSheaf.Ample
 import TauCeti.AlgebraicGeometry.RationalPoint.IdealSheaf
 

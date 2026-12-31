@@ -10,7 +10,7 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Ramification
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Birational
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
 public import QPainleve.SignedClusterModularGroup.SarkisovDegree.ToricLink
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
@@ -21,7 +21,7 @@ import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.Subdivision
 import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Global
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.FixedPoint
-import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Subdivision
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Subdivision
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
 
 /-!

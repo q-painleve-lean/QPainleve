@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveOver.Basic
 public import TauCeti.Geometry.Toric.Algebraic.Fan.Product.Basic

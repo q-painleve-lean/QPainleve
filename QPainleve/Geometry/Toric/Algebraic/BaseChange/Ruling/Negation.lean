@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Inversion
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
 
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 

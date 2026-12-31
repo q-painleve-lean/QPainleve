@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
 

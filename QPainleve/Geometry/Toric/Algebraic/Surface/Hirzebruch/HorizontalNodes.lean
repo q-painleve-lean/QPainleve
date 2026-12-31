@@ -11,7 +11,7 @@ import Mathlib.AlgebraicGeometry.AlgClosed.Basic
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.BoundaryPrimes
 import QPainleve.AlgebraicGeometry.EffectiveCartierDivisor.Dimension
 import QPainleve.Geometry.Toric.Algebraic.Surface.Hirzebruch.Bisection
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Ruling
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.FiberDivisor
 import TauCeti.AlgebraicGeometry.Curves.Node.Reduced
 
 /-!

@@ -11,7 +11,7 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Quadric
 import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Intersection
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Node.Basic
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Ruling
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.FiberDivisor
 import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 import TauCeti.AlgebraicGeometry.IdealSheaf.Product
 

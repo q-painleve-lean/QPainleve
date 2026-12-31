@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Reorder
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.StrictTransform.Incidence
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Subdivision
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Subdivision
 public import QPainleve.Geometry.Toric.Algebraic.Surface.StarSubdivision.Picard.Hirzebruch
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor

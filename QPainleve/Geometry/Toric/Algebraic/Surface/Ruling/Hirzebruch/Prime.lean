@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Hirzebruch
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Hirzebruch.Basic
 public import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
 
@@ -22,7 +22,7 @@ import QPainleve.AlgebraicGeometry.IntersectionNumber.CurveImage
 import QPainleve.AlgebraicGeometry.LineBundle.Ample
 import QPainleve.AlgebraicGeometry.WeilDivisor.Basic
 import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.FiberDegree
-import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Ruling
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.FiberDivisor
 import TauCeti.AlgebraicGeometry.Curves.Degree.Pullback.Basic
 import TauCeti.AlgebraicGeometry.RationalPoint.IdealSheaf
 

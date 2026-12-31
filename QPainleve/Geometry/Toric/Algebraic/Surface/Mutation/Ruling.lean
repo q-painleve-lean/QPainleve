@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Mutation.Blowup.Basic
 
-import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Negation
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Negation
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Torus
 
 /-!

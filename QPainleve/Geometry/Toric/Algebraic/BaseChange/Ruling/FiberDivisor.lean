@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic

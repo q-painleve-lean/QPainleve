@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Product
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Ruling.AffineChart
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.AffineChart
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
