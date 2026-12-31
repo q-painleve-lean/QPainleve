@@ -78,6 +78,15 @@ theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_eq_boundaryPeriod
     hD.anticanonicalBoundaryPeriod A hK = hD.boundaryPeriod gD A :=
   (rfl)
 
+/-- Reindexing the boundary cycle acts on the anticanonical period by the orientation sign. -/
+@[simp] theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_reindex
+    (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X)) (g : DihedralGroup n)
+    (x : Multiplicative (D.boundaryOrthogonal k₀)) :
+    hD.anticanonicalBoundaryPeriod (A.reindex g) hK x =
+      hD.anticanonicalBoundaryPeriod A hK x ^ (DihedralGroup.cycleOrientationSign g : ℤ) :=
+  DFunLike.congr_fun
+    (hD.boundaryPeriod_reindex (hD.genus_blowupComponent_eq_zero_of_anticanonical A hK) A g) x
+
 /-- Changing the initial component of a numbered boundary preserves the period. -/
 @[simp] theorem IsEffectiveCartier.anticanonicalBoundaryPeriod_rotate
     (hK : LineBundleClass.mk hD.toInvertibleSheaf = K(X)) (a : ZMod n)
@@ -133,17 +142,47 @@ theorem period_eq_boundaryPeriod
     P.period = P.isEffectiveCartier_boundaryIdeal.boundaryPeriod gP P.cycle :=
   (rfl)
 
+/-- Rotating the starting component of a cycle pair preserves its period character. -/
+@[simp]
+theorem period_rotate (a : ZMod n) (x : Multiplicative P.boundaryOrthogonal) :
+    (P.rotate a).period x = P.period x :=
+  P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_rotate P.cycle P.anticanonical a x
+
+/-- Reindexing a cycle pair by a dihedral symmetry acts on its period by the orientation sign. -/
+@[simp]
+theorem period_reindex (g : DihedralGroup n) (x : Multiplicative P.boundaryOrthogonal) :
+    (P.reindex g).period x = P.period x ^ (DihedralGroup.cycleOrientationSign g : ℤ) :=
+  P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_reindex P.cycle P.anticanonical g x
+
 /-- Reversing the orientation of a cycle pair inverts its period character. -/
 @[simp]
-theorem period_reverse (x : Multiplicative (P.boundaryIdeal.boundaryOrthogonal k₀)) :
+theorem period_reverse (x : Multiplicative P.boundaryOrthogonal) :
     P.reverse.period x = (P.period x)⁻¹ :=
   P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_reverse P.cycle P.anticanonical x
 
 /-- The period of a class is trivial precisely when its restriction to the boundary is trivial. -/
 @[simp]
-theorem period_eq_one_iff (x : Multiplicative (P.boundaryIdeal.boundaryOrthogonal k₀)) :
+theorem period_eq_one_iff (x : Multiplicative P.boundaryOrthogonal) :
     P.period x = 1 ↔ pullback P.boundaryι x.toAdd.val.toMul = 1 :=
   P.isEffectiveCartier_boundaryIdeal.anticanonicalBoundaryPeriod_eq_one_iff
     P.cycle P.anticanonical x
+
+/-- Naturality of the period character under a pair isomorphism: pulling back a boundary-orthogonal
+class multiplies the exponent of the period by the orientation sign of the induced dihedral action
+on the boundary cycle. -/
+theorem period_pullback {Q : CyclePair k₀ n} (e : P.pair ≅ Q.pair) (x : Q.boundaryOrthogonal) :
+    let y := P.isEffectiveCartier_boundaryIdeal.boundaryOrthogonalPullback
+      P.genus_blowupComponent_eq_zero Q.isEffectiveCartier_boundaryIdeal
+      Q.genus_blowupComponent_eq_zero (SurfacePair.surfaceIso e).hom
+      (SurfacePair.boundaryIso_hom_comp e).symm
+      ((SurfacePair.boundaryIso e).singularLocusBlowupCommSq (R := k₀)) x
+    P.period (Multiplicative.ofAdd y) =
+      Q.period (Multiplicative.ofAdd x) ^
+        (DihedralGroup.cycleOrientationSign
+          ((SurfacePair.boundaryIso e).boundaryCycleAction P.cycle Q.cycle) : ℤ) :=
+  P.isEffectiveCartier_boundaryIdeal.boundaryPeriod_pullback P.genus_blowupComponent_eq_zero
+    P.cycle Q.isEffectiveCartier_boundaryIdeal Q.genus_blowupComponent_eq_zero Q.cycle
+    (SurfacePair.surfaceIso e).hom (SurfacePair.boundaryIso e)
+    (SurfacePair.boundaryIso_hom_comp e).symm x
 
 end QPainleve.CyclePair

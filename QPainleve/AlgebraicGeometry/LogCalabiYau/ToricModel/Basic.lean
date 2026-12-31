@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.Basic
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.Restriction
@@ -119,3 +120,29 @@ theorem HasToricPresentation.of_comap_iso {D : X.IdealSheafData} {s : X ⟶ S} {
       Iso.inv_hom_id, Category.comp_id] using P.iso_boundary
 
 end AlgebraicGeometry.Scheme.IdealSheafData
+
+namespace QPainleve.SurfacePair
+
+/-- A surface pair admits a toric presentation in the lattice frame `b`. -/
+abbrev HasToricPresentation (P : SurfacePair K) (b : Module.Basis (Fin 2) ℤ N) (i : N →+ V) :
+    Prop :=
+  P.boundaryIdeal.HasToricPresentation (P.surface ↘ S) b i
+
+/-- Toric presentability is invariant under isomorphisms of surface pairs. -/
+theorem hasToricPresentation_of_pairIso {P Q : SurfacePair K} {b : Module.Basis (Fin 2) ℤ N}
+    (e : P.pair ≅ Q.pair) (h : Q.HasToricPresentation b i) : P.HasToricPresentation b i := by
+  have hcomap : Q.boundaryIdeal.comap (surfaceIso e).hom = P.boundaryIdeal :=
+    comap_boundaryIdeal_surfaceIso e
+  have h' : (P.boundaryIdeal.comap (surfaceIso e).inv).HasToricPresentation
+      (Q.surface ↘ S) b i := by
+    rw [← hcomap, ← Scheme.IdealSheafData.comap_comp, Iso.inv_hom_id,
+      Scheme.IdealSheafData.comap_id]
+    exact h
+  exact h'.of_comap_iso (comp_over (surfaceIso e).hom S)
+
+/-- Toric presentability is preserved in both directions by a pair isomorphism. -/
+theorem hasToricPresentation_iff_of_pairIso {P Q : SurfacePair K} {b : Module.Basis (Fin 2) ℤ N}
+    (e : P.pair ≅ Q.pair) : P.HasToricPresentation b i ↔ Q.HasToricPresentation b i :=
+  ⟨hasToricPresentation_of_pairIso e.symm, hasToricPresentation_of_pairIso e⟩
+
+end QPainleve.SurfacePair

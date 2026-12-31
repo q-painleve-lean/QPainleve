@@ -9,6 +9,7 @@ public import Mathlib.AlgebraicGeometry.Birational.Birational
 public import QPainleve.AlgebraicGeometry.Chow.SurfaceIntersection
 public import QPainleve.AlgebraicGeometry.Curves.Node.CycleAction
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
+public import QPainleve.AlgebraicGeometry.Curves.Node.Reindex
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Basic
 public import QPainleve.AlgebraicGeometry.Modules.Differentials.Canonical
 
@@ -65,6 +66,41 @@ def reverse : NumberedSurfacePair k n := { P with cycle := P.cycle.reverse }
 theorem reverse_reverse : P.reverse.reverse = P :=
   congrArg (fun c ↦ { P with cycle := c }) P.cycle.reverse_reverse
 
+/-- Start the boundary cycle at the old component `a`, keeping its branch orientation. -/
+@[expose, simps toSurfacePair cycle]
+def rotate (a : ZMod n) : NumberedSurfacePair k n := { P with cycle := P.cycle.rotate a }
+
+/-- Reindex the boundary cycle by an element of the dihedral group `DihedralGroup n`. -/
+@[expose, simps toSurfacePair cycle]
+def reindex (g : DihedralGroup n) : NumberedSurfacePair k n :=
+  { P with cycle := P.cycle.reindex g }
+
+@[simp]
+theorem reindex_r (a : ZMod n) : P.reindex (.r a) = P.rotate a :=
+  congrArg (fun c ↦ { P with cycle := c }) (P.cycle.reindex_r a)
+
+@[simp]
+theorem reindex_sr (a : ZMod n) : P.reindex (.sr a) = (P.rotate (-a)).reverse :=
+  congrArg (fun c ↦ { P with cycle := c }) (P.cycle.reindex_sr a)
+
+@[simp]
+theorem reindex_one : P.reindex 1 = P :=
+  congrArg (fun c ↦ { P with cycle := c }) P.cycle.reindex_one
+
+theorem reindex_reindex (g h : DihedralGroup n) :
+    (P.reindex g).reindex h = P.reindex (g * h) :=
+  congrArg (fun c ↦ { P with cycle := c }) (P.cycle.reindex_reindex g h)
+
+@[simp]
+theorem rotate_zero : P.rotate 0 = P := by
+  simpa only [← reindex_r, ← DihedralGroup.one_def] using P.reindex_one
+
+theorem rotate_rotate (a b : ZMod n) : (P.rotate a).rotate b = P.rotate (a + b) := by
+  simpa only [← reindex_r, DihedralGroup.r_mul_r] using P.reindex_reindex (.r a) (.r b)
+
+theorem reverse_eq_reindex : P.reverse = P.reindex (.sr 0) := by
+  rw [reindex_sr, neg_zero, rotate_zero]
+
 /-- The ambient codimension-one point of the numbered component of a Cartier boundary. -/
 def boundaryPrime (j : ZMod n) : CodimensionOnePoint P.surface :=
   P.boundaryIdeal.boundaryPrimeEmbedding
@@ -99,6 +135,25 @@ theorem reverse_boundaryPrime (j : ZMod n) :
   apply Subtype.ext
   rw [P.reverse.coe_boundaryPrime, P.coe_boundaryPrime]
   exact congrArg P.boundaryι (P.cycle.reverse_componentGenericPoint j)
+
+/-- Rotating the numbering shifts each boundary prime label by `a`. -/
+@[simp]
+theorem rotate_boundaryPrime (a j : ZMod n) :
+    (P.rotate a).boundaryPrime j = P.boundaryPrime (j + a) := by
+  apply Subtype.ext
+  rw [(P.rotate a).coe_boundaryPrime, P.coe_boundaryPrime]
+  change P.boundaryι ((P.cycle.rotate a).componentGenericPoint j) =
+    P.boundaryι (P.cycle.componentGenericPoint (j + a))
+  rw [← P.cycle.reindex_r a, P.cycle.reindex_componentGenericPoint,
+    DihedralGroup.cycleVertexPerm_r_apply]
+
+/-- Reindexing permutes boundary primes by the vertex action of the dihedral element. -/
+@[simp]
+theorem reindex_boundaryPrime (g : DihedralGroup n) (j : ZMod n) :
+    (P.reindex g).boundaryPrime j = P.boundaryPrime (cycleVertexPerm g j) := by
+  apply Subtype.ext
+  rw [(P.reindex g).coe_boundaryPrime, P.coe_boundaryPrime]
+  exact congrArg P.boundaryι (P.cycle.reindex_componentGenericPoint g j)
 
 /-- Under a pair isomorphism, the ambient prime follows the forward dihedral action. -/
 theorem map_boundaryPrime (e : P.pair ≅ Q.pair) (j : ZMod n) :
@@ -165,6 +220,46 @@ def reverse : CyclePair k n :=
 @[simp]
 theorem reverse_reverse : P.reverse.reverse = P :=
   congrArg (fun c ↦ { P with cycle := c }) P.cycle.reverse_reverse
+
+/-- Start the cycle pair at the old component `a`, keeping its branch orientation. -/
+@[expose, simps toNumberedSurfacePair]
+def rotate (a : ZMod n) : CyclePair k n :=
+  { P with toNumberedSurfacePair := P.toNumberedSurfacePair.rotate a }
+
+/-- Reindex a cycle pair by an element of `DihedralGroup n`. -/
+@[expose, simps toNumberedSurfacePair]
+def reindex (g : DihedralGroup n) : CyclePair k n :=
+  { P with toNumberedSurfacePair := P.toNumberedSurfacePair.reindex g }
+
+@[simp]
+theorem reindex_r (a : ZMod n) : P.reindex (.r a) = P.rotate a :=
+  congrArg (fun c ↦ { P with cycle := c }) (P.cycle.reindex_r a)
+
+@[simp]
+theorem reindex_sr (a : ZMod n) : P.reindex (.sr a) = (P.rotate (-a)).reverse :=
+  congrArg (fun c ↦ { P with cycle := c }) (P.cycle.reindex_sr a)
+
+@[simp]
+theorem reindex_one : P.reindex 1 = P :=
+  congrArg (fun c ↦ { P with cycle := c }) P.cycle.reindex_one
+
+theorem reindex_reindex (g h : DihedralGroup n) :
+    (P.reindex g).reindex h = P.reindex (g * h) :=
+  congrArg (fun c ↦ { P with cycle := c }) (P.cycle.reindex_reindex g h)
+
+@[simp]
+theorem rotate_zero : P.rotate 0 = P := by
+  simpa only [← reindex_r, ← DihedralGroup.one_def] using P.reindex_one
+
+theorem rotate_rotate (a b : ZMod n) : (P.rotate a).rotate b = P.rotate (a + b) := by
+  simpa only [← reindex_r, DihedralGroup.r_mul_r] using P.reindex_reindex (.r a) (.r b)
+
+theorem reverse_eq_reindex : P.reverse = P.reindex (.sr 0) := by
+  rw [reindex_sr, neg_zero, rotate_zero]
+
+/-- The orthogonal complement `D^⊥ ⊆ Pic(Y)` of the boundary components of a cycle pair. -/
+abbrev boundaryOrthogonal : Submodule ℤ (Additive (LineBundleClass P.surface)) :=
+  P.boundaryIdeal.boundaryOrthogonal k
 
 /-- The total boundary line bundle class of a cycle pair is the anticanonical class `K⁻¹`. -/
 theorem boundaryLineBundleClass_eq_canonical_inv :

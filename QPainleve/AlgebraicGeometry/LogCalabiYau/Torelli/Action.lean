@@ -133,4 +133,25 @@ end SignedTorelliPairIso
 
 end SurfacePair
 
+namespace NumberedSurfacePair
+
+variable (P Q : NumberedSurfacePair k n)
+
+/-- The Picard pullback isometry and forward dihedral branch action induced by a pair
+isomorphism between numbered surface pairs. -/
+abbrev torelliAction (e : P.pair ≅ Q.pair) :
+    (Chow.intersectionBilinForm k Q.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k P.surface) × DihedralGroup n :=
+  SurfacePair.torelliAction P.cycle Q.cycle e
+
+/-- Pair isomorphisms between two numbered surface pairs realizing a prescribed Picard pullback
+isometry and dihedral action on the ordered boundary branches. -/
+abbrev SignedTorelliPairIso
+    (G : (Chow.intersectionBilinForm k Q.surface).IsometryEquiv
+      (Chow.intersectionBilinForm k P.surface))
+    (act : DihedralGroup n) :=
+  SurfacePair.SignedTorelliPairIso P.cycle Q.cycle G act
+
+end NumberedSurfacePair
+
 end QPainleve

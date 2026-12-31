@@ -152,11 +152,10 @@ theorem exists_pairIso_of_root_free_signed_period
       G (Additive.ofMul (primeDivisorClass (Q.boundaryPrime (cycleVertexPerm act j)))) =
         Additive.ofMul (primeDivisorClass (P.boundaryPrime j)))
     (hrootP : P.IsRootFree) (hrootQ : Q.IsRootFree)
-    (hperiod : ∀ (x : Q.boundaryIdeal.boundaryOrthogonal k₀)
-      (y : P.boundaryIdeal.boundaryOrthogonal k₀), G x.val = y.val →
+    (hperiod : ∀ (x : Q.boundaryOrthogonal) (y : P.boundaryOrthogonal), G x.val = y.val →
       Q.period (ofAdd x) = P.period (ofAdd y) ^ (cycleOrientationSign act : ℤ))
     {H : LineBundleClass Q.surface} (hH : H.IsAmple) (hGH : (G (Additive.ofMul H)).toMul.IsAmple) :
-    Nonempty (SurfacePair.SignedTorelliPairIso P.cycle Q.cycle G act) :=
+    Nonempty (P.SignedTorelliPairIso Q.toNumberedSurfacePair G act) :=
   P.boundaryIdeal.exists_pair_iso_of_root_free_signed_boundary_period P.cycle Q.cycle
     P.isEffectiveCartier_boundaryIdeal Q.isEffectiveCartier_boundaryIdeal act G
     (fun j ↦ by simpa only [← P.boundaryPrime_def, ← Q.boundaryPrime_def] using hclass j)
@@ -169,11 +168,10 @@ theorem exists_pairIso_of_root_free_signed_period_of_nef
       G (Additive.ofMul (primeDivisorClass (Q.boundaryPrime (cycleVertexPerm act j)))) =
         Additive.ofMul (primeDivisorClass (P.boundaryPrime j)))
     (hrootP : P.IsRootFree) (hrootQ : Q.IsRootFree)
-    (hperiod : ∀ (x : Q.boundaryIdeal.boundaryOrthogonal k₀)
-      (y : P.boundaryIdeal.boundaryOrthogonal k₀), G x.val = y.val →
+    (hperiod : ∀ (x : Q.boundaryOrthogonal) (y : P.boundaryOrthogonal), G x.val = y.val →
       Q.period (ofAdd x) = P.period (ofAdd y) ^ (cycleOrientationSign act : ℤ))
     (hnefP : P.IsNefSquareZero) (hnefQ : Q.IsNefSquareZero) :
-    Nonempty (SurfacePair.SignedTorelliPairIso P.cycle Q.cycle G act) :=
+    Nonempty (P.SignedTorelliPairIso Q.toNumberedSurfacePair G act) :=
   P.boundaryIdeal.exists_pair_iso_of_root_free_signed_boundary_period_of_nef P.cycle Q.cycle
     P.isEffectiveCartier_boundaryIdeal Q.isEffectiveCartier_boundaryIdeal act G
     (fun j ↦ by simpa only [← P.boundaryPrime_def, ← Q.boundaryPrime_def] using hclass j)

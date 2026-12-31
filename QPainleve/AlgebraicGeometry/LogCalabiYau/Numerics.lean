@@ -62,6 +62,100 @@ theorem exists_nef_square_zero_boundary_of_pairIso
 
 end SurfacePair
 
+namespace CyclePair
+
+open SurfacePair
+
+variable [IsSepClosed k] {n : ℕ} [NeZero n] {P Q : CyclePair k n}
+
+/-- On any cycle pair, `K_Y² = D²`. -/
+theorem classIntersectionNumber_canonical_self (P : CyclePair k n) :
+    Chow.classIntersectionNumber k P.surface
+        (LineBundleClass.mk (Scheme.canonicalBundle k P.surface 2))
+        (LineBundleClass.mk (Scheme.canonicalBundle k P.surface 2)) =
+      Chow.classIntersectionNumber k P.surface
+        P.boundaryLineBundleClass P.boundaryLineBundleClass := by
+  have hdim : topologicalKrullDim P.surface ≤ 2 :=
+    (topologicalKrullDim_eq_of_smoothOfRelativeDimension (P.surface ↘ S) (n := 2)).le
+  rw [← P.anticanonical, Chow.classIntersectionNumber_inv_inv k hdim]
+
+/-- A pair isomorphism transports the nef square-zero boundary condition. -/
+theorem isNefSquareZero_of_pairIso (e : P.pair ≅ Q.pair) (h : P.IsNefSquareZero) :
+    Q.IsNefSquareZero := by
+  obtain ⟨h', hnef', hsq'⟩ := SurfacePair.exists_nef_square_zero_boundary_of_pairIso
+    e P.isEffectiveCartier_boundaryIdeal (P.isNefSquareZero_def.mp h).1
+    (P.isNefSquareZero_def.mp h).2
+  exact Q.isNefSquareZero_def.mpr ⟨hnef', hsq'⟩
+
+/-- The nef square-zero boundary condition is invariant under pair isomorphisms. -/
+theorem isNefSquareZero_iff_of_pairIso (e : P.pair ≅ Q.pair) :
+    P.IsNefSquareZero ↔ Q.IsNefSquareZero :=
+  ⟨isNefSquareZero_of_pairIso e, isNefSquareZero_of_pairIso e.symm⟩
+
+/-- A pair isomorphism transports the root-free condition (absence of internal `(-2)`-curves). -/
+theorem isRootFree_of_pairIso (e : P.pair ≅ Q.pair) (h : P.IsRootFree) :
+    Q.IsRootFree := by
+  rw [isRootFree_def] at h ⊢
+  intro r hr
+  let f := surfaceIso e
+  let r' := CodimensionOnePoint.mapOfIsOpenImmersion f.inv r
+  have hmap : CodimensionOnePoint.mapOfIsOpenImmersion f.hom r' = r := by
+    apply Subtype.ext
+    simp only [r', CodimensionOnePoint.coe_mapOfIsOpenImmersion, ← Scheme.Hom.comp_apply,
+      Iso.inv_hom_id, Scheme.Hom.id_base, TopCat.coe_id, id_eq]
+  have hpull : LineBundleClass.pullback f.hom (LineBundleClass.primeDivisorClass r) =
+      LineBundleClass.primeDivisorClass r' := by
+    rw [← hmap]
+    exact LineBundleClass.pullback_primeDivisorClass_mapOfIsOpenImmersion f.hom r'
+  have hdisj : Disjoint (closure {(r' : P.surface)}) P.boundaryIdeal.support := by
+    rw [Set.disjoint_left]
+    intro x hx hxB
+    have hfx : f.hom x ∈ closure {(r : Q.surface)} := by
+      have hsub : f.hom '' closure {(r' : P.surface)} ⊆ closure {(r : Q.surface)} := by
+        refine (image_closure_subset_closure_image f.hom.continuous).trans ?_
+        simpa only [Set.image_singleton, ← CodimensionOnePoint.coe_mapOfIsOpenImmersion f.hom r',
+          hmap] using Set.Subset.rfl
+      exact hsub ⟨x, hx, rfl⟩
+    have hfxB : f.hom x ∈ Q.boundaryIdeal.support := by
+      rw [← SurfacePair.comap_boundaryIdeal_surfaceIso e,
+        Scheme.IdealSheafData.support_comap] at hxB
+      exact hxB
+    exact Set.disjoint_left.mp hr hfx hfxB
+  have hne := h r' hdisj
+  rwa [← hpull, Chow.classIntersectionNumber_pullback_of_isIso] at hne
+
+/-- Absence of internal `(-2)`-curves is invariant under pair isomorphisms. -/
+theorem isRootFree_iff_of_pairIso (e : P.pair ≅ Q.pair) :
+    P.IsRootFree ↔ Q.IsRootFree :=
+  ⟨isRootFree_of_pairIso e, isRootFree_of_pairIso e.symm⟩
+
+/-- On a cycle pair with nef square-zero boundary, the Gram matrix of the numbered boundary primes
+is the negative cycle Laplacian. -/
+theorem classIntersectionNumber_boundaryPrime (P : CyclePair k n) (h : P.IsNefSquareZero)
+    (i j : ZMod n) :
+    Chow.classIntersectionNumber k P.surface
+        (LineBundleClass.primeDivisorClass (P.boundaryPrime i))
+        (LineBundleClass.primeDivisorClass (P.boundaryPrime j)) =
+      (-2 : ℤ) * (if i = j then 1 else 0) +
+        (if j = i + 1 then 1 else 0) + (if j = i - 1 then 1 else 0) := by
+  have h' := P.cycle.intersectionBilinForm_numberedPrime P.isEffectiveCartier_boundaryIdeal
+    (P.isNefSquareZero_def.mp h).1 (P.isNefSquareZero_def.mp h).2 i j
+  simpa only [Chow.intersectionBilinForm_apply, toMul_ofMul, ← P.boundaryPrime_def] using h'
+
+/-- On a cycle pair with nef square-zero boundary, distinct components have distinct Picard
+classes. -/
+theorem primeDivisorClass_boundaryPrime_injective (P : CyclePair k n) (h : P.IsNefSquareZero) :
+    Function.Injective (fun j ↦ LineBundleClass.primeDivisorClass (P.boundaryPrime j)) := by
+  intro i j hij
+  exact P.boundaryPrime_injective
+    (P.isEffectiveCartier_boundaryIdeal.primeDivisorClass_injOn_of_isPreconnected_of_isNef
+      P.isConnected_support_boundaryIdeal.isPreconnected
+      (P.isNefSquareZero_def.mp h).1 (P.isNefSquareZero_def.mp h).2
+      ((P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self i))
+      ((P.mem_range_boundaryPrime_iff _).mp (Set.mem_range_self j)) hij)
+
+end CyclePair
+
 namespace MarkedPair
 
 variable [IsSepClosed k] {n : ℕ} [NeZero n]

@@ -55,12 +55,43 @@ def reverse : MarkedPair k n B := ⟨M.toNumberedSurfacePair.reverse, M.marking�
 theorem reverse_reverse : M.reverse.reverse = M :=
   congrArg (fun c ↦ { M with cycle := c }) M.cycle.reverse_reverse
 
+/-- Start the marked boundary cycle at component `a`, retaining the same Picard marking. -/
+@[expose, simps toNumberedSurfacePair marking]
+def rotate (a : ZMod n) : MarkedPair k n B := ⟨M.toNumberedSurfacePair.rotate a, M.marking⟩
+
+/-- Reindex the marked boundary cycle by `g : DihedralGroup n`, retaining the Picard marking. -/
+@[expose, simps toNumberedSurfacePair marking]
+def reindex (g : DihedralGroup n) : MarkedPair k n B :=
+  ⟨M.toNumberedSurfacePair.reindex g, M.marking⟩
+
+@[simp]
+theorem reindex_one : M.reindex 1 = M :=
+  congrArg (fun c ↦ { M with cycle := c }) M.cycle.reindex_one
+
+theorem reindex_reindex (g h : DihedralGroup n) :
+    (M.reindex g).reindex h = M.reindex (g * h) :=
+  congrArg (fun c ↦ { M with cycle := c }) (M.cycle.reindex_reindex g h)
+
+/-- Package a marked rational surface pair with anticanonical boundary as a `CyclePair`. -/
+abbrev toCyclePair [Scheme.IsRationalOver (M.surface ↘ S)]
+    (hcan : LineBundleClass.mk M.isEffectiveCartier_boundaryIdeal.toInvertibleSheaf =
+      LineBundleClass.mk (Scheme.canonicalBundle k M.surface 2)) : CyclePair k n where
+  toNumberedSurfacePair := M.toNumberedSurfacePair
+  anticanonical := hcan
+
 /-- The underlying Picard marking, with tensor product written additively. -/
 def picardMarking : L ≃ₗ[ℤ] Additive (LineBundleClass M.surface) :=
   M.marking.toLinearEquiv
 
 @[simp]
 theorem reverse_picardMarking : M.reverse.picardMarking = M.picardMarking := (rfl)
+
+@[simp]
+theorem rotate_picardMarking (a : ZMod n) : (M.rotate a).picardMarking = M.picardMarking := (rfl)
+
+@[simp]
+theorem reindex_picardMarking (g : DihedralGroup n) :
+    (M.reindex g).picardMarking = M.picardMarking := (rfl)
 
 /-- The underlying Picard marking evaluates to the same class as the intersection marking. -/
 theorem picardMarking_apply (a : L) :
@@ -135,6 +166,22 @@ theorem reverse_boundaryClass (j : ZMod n) :
   rw [boundaryClass, reverse_picardMarking]
   exact congrArg (fun q ↦ M.picardMarking.symm (Additive.ofMul
     (LineBundleClass.primeDivisorClass q))) (M.toNumberedSurfacePair.reverse_boundaryPrime j)
+
+/-- Rotation shifts the marked boundary classes by `a`. -/
+@[simp]
+theorem rotate_boundaryClass (a j : ZMod n) :
+    (M.rotate a).boundaryClass j = M.boundaryClass (j + a) := by
+  rw [boundaryClass, rotate_picardMarking]
+  exact congrArg (fun q ↦ M.picardMarking.symm (Additive.ofMul
+    (LineBundleClass.primeDivisorClass q))) (M.toNumberedSurfacePair.rotate_boundaryPrime a j)
+
+/-- Reindexing permutes the marked boundary classes by the vertex action of `g`. -/
+@[simp]
+theorem reindex_boundaryClass (g : DihedralGroup n) (j : ZMod n) :
+    (M.reindex g).boundaryClass j = M.boundaryClass (cycleVertexPerm g j) := by
+  rw [boundaryClass, reindex_picardMarking]
+  exact congrArg (fun q ↦ M.picardMarking.symm (Additive.ofMul
+    (LineBundleClass.primeDivisorClass q))) (M.toNumberedSurfacePair.reindex_boundaryPrime g j)
 
 /-- A marked Picard pullback takes each numbered boundary class to the class
 at the inverse image of that component under the induced action on branches. -/
