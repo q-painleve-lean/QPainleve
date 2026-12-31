@@ -40,6 +40,12 @@ into the corresponding target submodule. -/
 def submoduleInclusionEquations : M →ₗ[R] ∀ i, (P i →ₗ[R] F i ⧸ Q i) :=
   pi fun i ↦ ((ev i).compl₂ (P i).subtype).compr₂ (Q i).mkQ
 
+/-- Express the bundled inclusion equations as a product of maps for rewriting
+under operations such as `LinearMap.prod` and `LinearMap.baseChange`. -/
+theorem submoduleInclusionEquations_def :
+    submoduleInclusionEquations ev P Q =
+      LinearMap.pi fun i ↦ ((ev i).compl₂ (P i).subtype).compr₂ (Q i).mkQ := by rfl
+
 @[simp]
 theorem submoduleInclusionEquations_apply (x : M) (i : ι) :
     submoduleInclusionEquations ev P Q x i = (Q i).mkQ ∘ₗ (ev i x ∘ₗ (P i).subtype) := by rfl
