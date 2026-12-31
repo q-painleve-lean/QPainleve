@@ -1,0 +1,112 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Torus.Restriction
+public import TauCeti.AlgebraicGeometry.Cohomology.CohomologyAndBaseChange
+public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat.Basic
+import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
+import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Kernels
+import QPainleve.AlgebraicGeometry.Modules.Quasicoherent.Polynomial
+import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.DisjointSupport
+
+/-! # Quotients of bundles agreeing on the torus
+
+A map of bundles on the relative projective line which is an isomorphism
+on the torus is injective. Its cokernel on either chart is killed by
+a power of the chart coordinate and is finite projective over the base.
+Globally the two contributions add and formation of sections commutes
+with arbitrary base change.
+-/
+
+public section
+
+open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
+open AlgebraicGeometry.Scheme.Modules
+open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
+universe u
+
+namespace TauCeti.AlgebraicGeometry.projectiveLine
+
+variable (R : Type u) [CommRing R]
+
+local notation "P" => projectiveLine R
+local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
+local notation "D(" i ")" => Proj.basicOpen 𝒜 (coord R i)
+
+variable {M N : (projectiveLine R).Modules} (f : M ⟶ N)
+    (hm : isFiniteLocallyFree (projectiveLine R) M) (hn : isFiniteLocallyFree (projectiveLine R) N)
+
+
+include hm hn in
+/-- On each affine chart the cokernel is a finite projective module over
+the base supported on a finite thickening of the origin. -/
+theorem finite_projective_sections_cokernel_of_surjective_app_inf [Mono f]
+    (hf : Function.Surjective (f.app (D(0) ⊓ D(1)))) (i : Fin 2) :
+    let Q := ((sectionsBasePresheafFunctor R).obj (cokernel f)).obj (op D(i))
+    (∃ n : ℕ, Module.IsTorsionBy Γ(P, D(i)) Γ(cokernel f, D(i)) (affineCoordinate R i ^ n)) ∧
+      Module.Finite R Q ∧ Module.Projective R Q := by
+  have := hm.2
+  have := hn.2
+  obtain ⟨e, he⟩ := exists_algEquiv_X_eq_affineCoordinate R i
+  have hD := isAffineOpen_basicOpen_coord R i
+  obtain ⟨_, hm'⟩ := (M.isFiniteLocallyFree_iff_forall_isAffineOpen.mp hm) _ hD
+  obtain ⟨hfin, hn'⟩ := (N.isFiniteLocallyFree_iff_forall_isAffineOpen.mp hn) _ hD
+  have := Module.Finite.of_surjective ((cokernel.π f).appₗ _)
+    ((cokernel.π f).appₗ_surjective_of_epi_of_isAffineOpen _ hD)
+  rw [← he]
+  apply f.finite_projective_sections_cokernel_of_monic hD e Polynomial.monic_X
+    (f.app_injective_of_mono _)
+  rwa [he, basicOpen_affineCoordinate, Proj.basicOpen_mul]
+
+include hm hn in
+/-- Two bundles identified over the torus by a bundle map give a short
+exact sequence with a relatively flat quotient. Its sections are finite
+projective, commute with arbitrary change of coefficients, and its first
+cohomology vanishes. -/
+theorem shortExact_cokernelSequence_and_baseChange_of_bijective_app_inf
+    (hf : Function.Bijective (f.app (D(0) ⊓ D(1)))) :
+    (ShortComplex.cokernelSequence f).ShortExact ∧
+      (cokernel f).IsFlatOver (P ↘ Spec (.of R)) ∧
+      Module.Finite R (Cohomology (cokernel f) 0) ∧
+      Module.Projective R (Cohomology (cokernel f) 0) ∧
+      Subsingleton (Cohomology (cokernel f) 1) ∧
+      ∀ (S : Type u) [CommRing S] [Algebra R S],
+        Function.Bijective (cohomologyBaseChange (isPullback_baseChangeProjection R S).toCommSq
+          (cokernel f) 0) := by
+  have := hm.2
+  have := hn.2
+  have : Mono f := mono_of_injective_app_inf R f (fun i ↦ by
+    obtain ⟨_, hp⟩ := (M.isFiniteLocallyFree_iff_forall_isAffineOpen.mp hm) _
+      (isAffineOpen_basicOpen_coord R i)
+    exact (isRegular_affineCoordinate R i).isSMulRegular) hf.1
+  have hc := finite_projective_sections_cokernel_of_surjective_app_inf R f hm hn hf.2
+  let Q := cokernel f
+  refine ⟨TauCeti.cokernelSequence_shortExact f, ?_, ?_⟩
+  · rw [isFlatOver_over_iff]
+    intro x
+    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp
+      (show x ∈ ⨆ i, D(i) by rw [iSup_basicOpen_coord_eq_top]; trivial)
+    let : Module R Γ(Q, D(i)) := sectionsBaseModule R Q _
+    have : Module.Projective R Γ(Q, D(i)) := (hc i).2.2
+    exact flat_stalk_of_flat_sections R Q (isAffineOpen_basicOpen_coord R i) ⟨x, hi⟩
+  have hU := isAffineOpen_basicOpen_coord R 0
+  have hV := isAffineOpen_basicOpen_coord R 1
+  have h := (f.subsingleton_cokernel_iff_surjective_app (hU.inf hV)).mpr hf.2
+  have hUV := basicOpen_coord_sup_eq_top R
+  let e := cohomologyZeroProdEquivOfSubsingletonInf Q R hUV h
+  obtain ⟨_, h₀, h₁⟩ := hc 0
+  obtain ⟨_, h₂, h₃⟩ := hc 1
+  have hv := subsingleton_cohomology_one_of_subsingleton_inf Q hUV h
+    (subsingleton_cohomologyOn_succ_of_isAffineOpen Q hU 0)
+    (subsingleton_cohomologyOn_succ_of_isAffineOpen Q hV 0)
+  refine ⟨.equiv e.symm, .of_equiv e.symm, hv, fun S _ _ ↦ ?_⟩
+  have : Subsingleton (((sectionsBasePresheafFunctor R).obj Q).obj (op (D(0) ⊓ D(1)))) := h
+  exact bijective_cohomologyBaseChange_zero_of_subsingleton_cohomology_one
+    (isPullback_baseChangeProjection R S) Q hU hV (hU.inf hV) hUV
+
+end TauCeti.AlgebraicGeometry.projectiveLine
