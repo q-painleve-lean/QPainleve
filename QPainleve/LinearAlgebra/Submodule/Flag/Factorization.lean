@@ -29,6 +29,8 @@ open LinearMap Submodule
 
 namespace Submodule.Flag
 
+section Backward
+
 variable {L P C : Type*} [CommRing L] [AddCommGroup P] [Module L P]
   [AddCommGroup C] [Module L C] {π : P →ₗ[L] C} (hπ : Function.Surjective π)
   {n : ℕ} {F : Fin (n + 1) → Submodule L C} (hF : Antitone F) (f : Fin n → L)
@@ -54,7 +56,19 @@ theorem existsUnique_backward_iff :
     choose Y hY hu using fun i ↦ (he i).mpr (h i)
     exact ⟨Y, hY, fun Z hZ ↦ funext fun i ↦ hu i (Z i) (hZ i)⟩
 
-variable {P' C' : Type*} [AddCommGroup P'] [Module L P'] [AddCommGroup C'] [Module L C']
+end Backward
+
+section Morphism
+
+variable {L P C : Type*} [CommSemiring L] [AddCommMonoid P] [Module L P]
+  [AddCommMonoid C] [Module L C] {π : P →ₗ[L] C} (hπ : Function.Surjective π)
+  {n : ℕ} {F : Fin (n + 1) → Submodule L C} (hF : Antitone F) (f : Fin n → L)
+
+local notation "V" => (fun j ↦ comap π (F j))
+local notation "X" => (fun i : Fin n ↦
+  inclusion (comap_mono (f := π) (hF (Fin.castSucc_le_succ i))))
+
+variable {P' C' : Type*} [AddCommMonoid P'] [Module L P'] [AddCommMonoid C'] [Module L C']
   {π' : P' →ₗ[L] C'} {G : Fin (n + 1) → Submodule L C'} (hG : Antitone G)
   {a : P →ₗ[L] P'} {b : C →ₗ[L] C'} (hsq : π' ∘ₗ a = b ∘ₗ π)
 
@@ -65,7 +79,8 @@ local notation "Z" => (fun i : Fin n ↦
 include hπ hsq in
 /-- A square on the ambient modules extends to a unique morphism on all
 vertices, compatible with both sets of arrows, exactly when the induced map
-on the quotients preserves the flags. Only the source projection must be onto. -/
+on the quotients preserves the flags. Only the source projection must be onto.
+For given backward maps this criterion works over a commutative semiring. -/
 theorem existsUnique_morphism_iff
     {Y : ∀ i : Fin n, V i.castSucc →ₗ[L] V i.succ}
     {Y' : ∀ i : Fin n, W i.castSucc →ₗ[L] W i.succ}
@@ -93,5 +108,7 @@ theorem existsUnique_morphism_iff
     rintro B ⟨h₀, hB, -⟩
     exact funext fun j ↦ (cancel_left (W j).injective_subtype).mp
       (subtype_comp_eq_of_comp_inclusion («V» := (V)) («W» := (W)) h₀ hB j)
+
+end Morphism
 
 end Submodule.Flag
