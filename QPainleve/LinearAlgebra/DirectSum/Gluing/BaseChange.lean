@@ -7,7 +7,6 @@ module
 
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Tensor
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Cut
-public import TauCeti.LinearAlgebra.TensorProduct.Tower
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-! # Vertex spans and cuts after arbitrary base change

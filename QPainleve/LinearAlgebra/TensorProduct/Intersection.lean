@@ -9,6 +9,7 @@ public import QPainleve.RingTheory.Pure.BaseChange
 public import TauCeti.LinearAlgebra.TensorProduct.Submodule.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
+import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 
 /-!
 # Recomputed intersections in towers of algebras
@@ -24,6 +25,15 @@ public section
 open TensorProduct
 
 namespace Submodule
+
+/-- If two submodules span the ambient module, their intersection commutes
+with arbitrary base change. -/
+theorem baseChange_inf_of_sup_eq_top {R M : Type*} [CommRing R] [AddCommGroup M]
+    [Module R M] (S : Type*) [Ring S] [Algebra R S] {N N' : Submodule R M}
+    (h : N ⊔ N' = ⊤) :
+    (N ⊓ N').baseChange S = N.baseChange S ⊓ N'.baseChange S := by
+  rw [← ker_baseChange_mkQ_prod_mkQ, LinearMap.ker_baseChange_of_surjective S _
+    ((surjective_prod_mkQ_iff N N').mpr h), LinearMap.ker_prod, ker_mkQ, ker_mkQ]
 
 section
 
