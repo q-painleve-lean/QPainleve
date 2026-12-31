@@ -168,7 +168,7 @@ theorem ker_toNode :
   rw [RingHom.mem_ker, Ideal.mem_span_singleton']
   exact exact_mul_xy_toNode q a
 
-instance span_xy_isTwoSided : (Ideal.span {(D)}).IsTwoSided := by
+instance isTwoSided_span_xy : (Ideal.span {(D)}).IsTwoSided := by
   rw [← ker_toNode]
   infer_instance
 
