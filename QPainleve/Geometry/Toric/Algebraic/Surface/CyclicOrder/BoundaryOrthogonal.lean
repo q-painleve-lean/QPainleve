@@ -232,7 +232,6 @@ theorem coe_rayCycleBoundaryOrthogonalIsometry_apply
 
 /-- Under `rayCycleBoundaryOrthogonalIsometry`, QPainleve's `boundaryOrthogonalToRelation` agrees
 coordinatewise with Tau Ceti's `RayCycle.toricCoordEquiv`. -/
-@[simp]
 theorem val_boundaryOrthogonalToRelation_rayCycleBoundaryOrthogonalIsometry
     (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Module.Basis (Fin 2) ℤ N)
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)

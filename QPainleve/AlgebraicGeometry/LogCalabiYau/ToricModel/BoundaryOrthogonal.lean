@@ -39,7 +39,7 @@ span `ℚ ⊗[ℤ] N`), triviality for `r ≤ 1`, and the clockwise ordered-form
   linear equivalence `D.boundaryOrthogonal k ≃ₗ[ℤ] (Fan.rayChargeMap P.rays).ker`.
 * `ToricPresentation.boundaryOrthogonalEquivRelation`:
   linear equivalence `D.boundaryOrthogonal k ≃ₗ[ℤ] ker (Fintype.linearCombination ℤ ...)`.
-* `ToricPresentation.boundaryOrthogonalIsometry_rayCycle`:
+* `ToricPresentation.boundaryOrthogonalIsometryRayCycle`:
   isometry between Tau Ceti's `RayCycle.boundaryOrthogonal` and `D.boundaryOrthogonal k`.
 * `ToricPresentation.finrank_boundaryOrthogonal_of_span_baseChange`:
   `finrank ℤ (D.boundaryOrthogonal k) = r - 2` when the center rays span `ℚ ⊗[ℤ] N`.
@@ -47,9 +47,9 @@ span `ℚ ⊗[ℤ] N`), triviality for `r ≤ 1`, and the clockwise ordered-form
   `D.boundaryOrthogonal k = ⊥` when `r ≤ 1`.
 * `ToricPresentation.orderedForm_boundaryOrthogonalEquivRelation`:
   clockwise ordered-form identity `orderedForm (Φ κ) (Φ λ) = -(κ · λ)` on `D^⊥`.
-* `ToricPresentation.negBoundaryOrthogonalIsometry_orderedForm`:
+* `ToricPresentation.negBoundaryOrthogonalIsometryOrderedForm`:
   isometry between `-D^⊥` and the restricted clockwise ordered form on `ker V`.
-* `QPainleve.CyclePair.negBoundaryOrthogonalLatticeIsometry_orderedForm`:
+* `QPainleve.CyclePair.negBoundaryOrthogonalLatticeIsometryOrderedForm`:
   `TauCeti.IntegralLattice` isometry `-D^⊥ ≅ orderedFormLattice`.
 -/
 
@@ -167,7 +167,7 @@ theorem boundaryOrthogonalEquivRelation_apply
 ray numbering `u` of `P.fan`, Tau Ceti's combinatorial `RayCycle.boundaryOrthogonal` is isometric
 to the geometric boundary orthogonal complement `D^⊥ ⊆ Pic(X)` with the restricted intersection
 pairing. -/
-def boundaryOrthogonalIsometry_rayCycle {n : ℕ} [NeZero n] (u : ZMod n ≃ P.fan.Ray)
+def boundaryOrthogonalIsometryRayCycle {n : ℕ} [NeZero n] (u : ZMod n ≃ P.fan.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : P.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ) :
     letI : IsIntegral X := P.isIntegral
@@ -215,7 +215,7 @@ theorem finrank_boundaryOrthogonal_of_span_baseChange
   have hcspan : Submodule.span ℚ
       (Set.range fun j ↦ (1 : ℚ) ⊗ₜ[ℤ] c ((u.symm ∘ P.rays) j)) = ⊤ := by
     simpa [c, Function.comp_apply, Equiv.apply_symm_apply] using hspan
-  rw [← (P.boundaryOrthogonalIsometry_rayCycle u hu).toLinearEquiv.finrank_eq]
+  rw [← (P.boundaryOrthogonalIsometryRayCycle u hu).toLinearEquiv.finrank_eq]
   simpa using c.finrank_boundaryOrthogonal_of_span_baseChange hN (u.symm ∘ P.rays) hcspan
 
 /-- With at most one internal blow-up center (`r ≤ 1`), the boundary orthogonal complement
@@ -230,7 +230,7 @@ theorem boundaryOrthogonal_eq_bot_of_card_le_one (hr : r ≤ 1) :
   let c := P.fan.rayCycleOfCyclicRays b u (fun j ↦ (hu j).1)
   rw [eq_bot_iff]
   intro y hy
-  obtain ⟨p, hp⟩ := (P.boundaryOrthogonalIsometry_rayCycle u hu).toLinearEquiv.surjective ⟨y, hy⟩
+  obtain ⟨p, hp⟩ := (P.boundaryOrthogonalIsometryRayCycle u hu).toLinearEquiv.surjective ⟨y, hy⟩
   have hp0 : p = 0 := Subtype.ext ((Submodule.mem_bot ℤ).mp
     (c.boundaryOrthogonal_eq_bot_of_card_le_one hN (u.symm ∘ P.rays) (by simpa using hr) ▸
       p.property))
@@ -297,7 +297,7 @@ theorem orderedForm_boundaryOrthogonalEquivRelation {n : ℕ} [NeZero n] (u : ZM
 /-- **Clockwise ordered-form isometry on `-D^⊥`.** Packages
 `orderedForm_boundaryOrthogonalEquivRelation` as a `BilinForm.IsometryEquiv` identifying the
 negated intersection pairing on `D^⊥` with Tau Ceti's clockwise ordered form on `ker V`. -/
-def negBoundaryOrthogonalIsometry_orderedForm {n : ℕ} [NeZero n] (u : ZMod n ≃ P.fan.Ray)
+def negBoundaryOrthogonalIsometryOrderedForm {n : ℕ} [NeZero n] (u : ZMod n ≃ P.fan.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : P.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
     (i₀ : ZMod n)
@@ -312,13 +312,13 @@ def negBoundaryOrthogonalIsometry_orderedForm {n : ℕ} [NeZero n] (u : ZMod n �
   map_app' x y := P.orderedForm_boundaryOrthogonalEquivRelation u hu i₀ hs x y
 
 @[simp]
-theorem negBoundaryOrthogonalIsometry_orderedForm_apply {n : ℕ} [NeZero n] (u : ZMod n ≃ P.fan.Ray)
+theorem negBoundaryOrthogonalIsometryOrderedForm_apply {n : ℕ} [NeZero n] (u : ZMod n ≃ P.fan.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧
       ∃ σ : P.fan.cones, (u j).toCone ≤ σ ∧ (u (j + 1)).toCone ≤ σ)
     (i₀ : ZMod n)
     (hs : Monotone ((TauCeti.zmodTorsorClockwiseEquiv i₀).symm ∘ u.symm ∘ P.rays))
     (x : letI : IsIntegral X := P.isIntegral; D.boundaryOrthogonal k) :
-    P.negBoundaryOrthogonalIsometry_orderedForm u hu i₀ hs x =
+    P.negBoundaryOrthogonalIsometryOrderedForm u hu i₀ hs x =
       P.boundaryOrthogonalEquivRelation x :=
   (rfl)
 
@@ -392,7 +392,7 @@ theorem isRootFree_of_toricPresentation_le_one
 `CyclePair` whose center rays are ordered clockwise along a positively oriented cyclic ray
 numbering `u`, `-D^⊥` is isometric as a `TauCeti.IntegralLattice` to Tau Ceti's
 `LinearMap.BilinForm.orderedFormLattice` on `ker V`. -/
-def negBoundaryOrthogonalLatticeIsometry_orderedForm
+def negBoundaryOrthogonalLatticeIsometryOrderedForm
     (T : P.boundaryIdeal.ToricPresentation (P.surface ↘ Spec (.of k)) b i r)
     {m : ℕ} [NeZero m] (u : ZMod m ≃ T.fan.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧

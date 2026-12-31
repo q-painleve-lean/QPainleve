@@ -70,7 +70,7 @@ private theorem period_ofInternalBlowup_eq_orderedBoundaryPeriod
           (-(dotProductBilin ℤ ℤ : LinearMap.BilinForm ℤ (Fin r → ℤ)))) :=
       LinearMap.BilinForm.isPerfPair_prod_iff.mpr ⟨inferInstance, inferInstance⟩
     let B := Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
-    let T := toricPresentation_ofInternalBlowup F hΦ hc b u hu s c
+    let T := toricPresentationOfInternalBlowup F hΦ hc b u hu s c
     (ofInternalBlowup F hΦ hc b u hu s c).period (ofAdd x) =
       Fan.orderedBoundaryPeriod F hΦ b s B c
         (ofAdd (T.boundaryOrthogonalEquivChargeKernel x)) := by
@@ -92,19 +92,19 @@ private theorem period_ofInternalBlowup_eq_orderedBoundaryPeriod
     LinearMap.BilinForm.isPerfPair_prod_iff.mpr ⟨inferInstance, inferInstance⟩
   let B := Φ.nodalCycleNumberingOfCyclicRays F hΦ hc b u hu
   let P := ofInternalBlowup F hΦ hc b u hu s c
-  let T := toricPresentation_ofInternalBlowup F hΦ hc b u hu s c
+  let T := toricPresentationOfInternalBlowup F hΦ hc b u hu s c
   let h := Fan.internalBlowupTower_eq_alongBoundary F b s c
   let a := T.iso.symm ≪≫ eqToIso (congrArg Sigma.fst h)
   have htr := Fan.transport_boundaryPresentation F h.symm T.iso.symm
     (by
       have hover := T.iso_over
-      dsimp only [T, toricPresentation_ofInternalBlowup,
-        SurfacePair.toricPresentation_ofInternalBlowup] at hover
+      dsimp only [T, toricPresentationOfInternalBlowup,
+        SurfacePair.toricPresentationOfInternalBlowup] at hover
       simpa only [Iso.symm_inv, Fan.finiteFanScheme_over] using hover)
     (by
       have hrad := congrArg Scheme.IdealSheafData.support T.iso_boundary
-      dsimp only [T, toricPresentation_ofInternalBlowup,
-        SurfacePair.toricPresentation_ofInternalBlowup] at hrad
+      dsimp only [T, toricPresentationOfInternalBlowup,
+        SurfacePair.toricPresentationOfInternalBlowup] at hrad
       simpa only [Iso.symm_inv, ← Scheme.IdealSheafData.radical_comap_of_isOpenImmersion,
         Scheme.IdealSheafData.support_radical] using hrad)
   have he : a.inv ≫ T.tower.toBase ≫ (P.surface ↘ Spec (.of F)) =
@@ -121,10 +121,10 @@ private theorem period_ofInternalBlowup_eq_orderedBoundaryPeriod
   let g := Fan.toricBoundaryToBase F (fun j ↦ (s j).internalCenter F b (c j)) a hD
   let : g.IsOver (Spec (.of F)) := Fan.isOver_toricBoundaryToBase F _ a he hD
   have hsub : g.IsOrientedCycleSubdivision B P.cycle := by
-    let eB := boundaryIso_ofInternalBlowup F hΦ hc b u hu s c
+    let eB := boundaryIsoOfInternalBlowup F hΦ hc b u hu s c
     have hg_eq : g = eB.hom := by
       apply (cancel_mono P.boundaryι).mp
-      rw [Fan.toricBoundaryToBase_comp_subschemeι, boundaryIso_ofInternalBlowup_hom_comp]
+      rw [Fan.toricBoundaryToBase_comp_subschemeι, boundaryIsoOfInternalBlowup_hom_comp]
       have hcomp : ∀ (V₁ V₂ : Σ Z, WithBoundary (Φ.boundaryIdealSheaf F).subschemeι r Z)
           (hV : V₁ = V₂),
           V₂.2.boundaryι ≫ (eqToIso (congrArg Sigma.fst hV)).inv = V₁.2.boundaryι := by
@@ -136,7 +136,7 @@ private theorem period_ofInternalBlowup_eq_orderedBoundaryPeriod
       exact hcomp (Φ.internalBlowupTower F b s c) _ h
     rw [hg_eq]
     refine eB.isOrientedCycleSubdivision_of_cycleOrientationSign_eq_one B P.cycle ?_
-    rw [boundaryCycleAction_boundaryIso_ofInternalBlowup, map_one]
+    rw [boundaryCycleAction_boundaryIsoOfInternalBlowup, map_one]
   have hper := Fan.markedBoundaryPeriod_eq_orderedBoundaryPeriod F hΦ b s B T.isNodal a he hD
     P.isEffectiveCartier_boundaryIdeal P.genus_blowupComponent_eq_zero P.cycle hsub
   have hval := DFunLike.congr_fun hper (ofAdd (T.boundaryOrthogonalEquivChargeKernel x))
@@ -162,8 +162,8 @@ theorem period_ofInternalBlowup_div (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     (x : LinearMap.ker (Fintype.linearCombination ℤ (Fan.Ray.primitiveGenerator ∘ s))) :
     let Pc := ofInternalBlowup F hΦ hc b u hu s c
     let Pd := ofInternalBlowup F hΦ hc b u hu s d
-    let Tc := toricPresentation_ofInternalBlowup F hΦ hc b u hu s c
-    let Td := toricPresentation_ofInternalBlowup F hΦ hc b u hu s d
+    let Tc := toricPresentationOfInternalBlowup F hΦ hc b u hu s c
+    let Td := toricPresentationOfInternalBlowup F hΦ hc b u hu s d
     Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) /
       Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)) =
       ∏ j, (d j / c j) ^ (x : Fin r → ℤ) j := by
@@ -200,10 +200,10 @@ theorem period_ofInternalBlowup_div (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
   rw [period_ofInternalBlowup_eq_orderedBoundaryPeriod F hΦ hc b u hu s c,
     period_ofInternalBlowup_eq_orderedBoundaryPeriod F hΦ hc b u hu s d]
   have hkey (e : Fin r → Fˣ) :
-      let T := toricPresentation_ofInternalBlowup F hΦ hc b u hu s e
+      let T := toricPresentationOfInternalBlowup F hΦ hc b u hu s e
       T.boundaryOrthogonalEquivChargeKernel (T.boundaryOrthogonalEquivRelation.symm x) =
         (Fan.rayChargeKernelEquiv s).symm x := by
-    let T := toricPresentation_ofInternalBlowup F hΦ hc b u hu s e
+    let T := toricPresentationOfInternalBlowup F hΦ hc b u hu s e
     apply (Fan.rayChargeKernelEquiv s).injective
     rw [← T.boundaryOrthogonalEquivRelation_apply,
       LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
@@ -222,8 +222,8 @@ theorem period_ofInternalBlowup_eq_iff (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
     {r : ℕ} (s : Fin r → Φ.Ray) (c d : Fin r → Fˣ) :
     let Pc := ofInternalBlowup F hΦ hc b u hu s c
     let Pd := ofInternalBlowup F hΦ hc b u hu s d
-    let Tc := toricPresentation_ofInternalBlowup F hΦ hc b u hu s c
-    let Td := toricPresentation_ofInternalBlowup F hΦ hc b u hu s d
+    let Tc := toricPresentationOfInternalBlowup F hΦ hc b u hu s c
+    let Td := toricPresentationOfInternalBlowup F hΦ hc b u hu s d
     (∀ x : LinearMap.ker (Fintype.linearCombination ℤ (Fan.Ray.primitiveGenerator ∘ s)),
       Pc.period (ofAdd (Tc.boundaryOrthogonalEquivRelation.symm x)) =
         Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x))) ↔
@@ -256,7 +256,7 @@ theorem exists_ofInternalBlowup_period (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
       (LinearMap.ker (Fintype.linearCombination ℤ (Fan.Ray.primitiveGenerator ∘ s))) →* Fˣ) :
     ∃ c : Fin r → Fˣ,
       let P := ofInternalBlowup F hΦ hc b u hu s c
-      let T := toricPresentation_ofInternalBlowup F hΦ hc b u hu s c
+      let T := toricPresentationOfInternalBlowup F hΦ hc b u hu s c
       ∀ x : P.boundaryOrthogonal,
         P.period (ofAdd x) = φ (ofAdd (T.boundaryOrthogonalEquivRelation x)) := by
   let : Nonempty Φ.cones := hc.nonempty_cones
@@ -295,7 +295,7 @@ theorem exists_ofInternalBlowup_period (hΦ : Φ.IsRegular) (hc : Φ.IsComplete)
   refine ⟨c, fun x ↦ ?_⟩
   rw [period_ofInternalBlowup_eq_orderedBoundaryPeriod F hΦ hc b u hu s c x, hcper]
   exact congrArg φ (congrArg ofAdd
-    ((toricPresentation_ofInternalBlowup F hΦ hc b u hu s c).boundaryOrthogonalEquivRelation_apply
+    ((toricPresentationOfInternalBlowup F hΦ hc b u hu s c).boundaryOrthogonalEquivRelation_apply
       x).symm)
 
 end QPainleve.CyclePair

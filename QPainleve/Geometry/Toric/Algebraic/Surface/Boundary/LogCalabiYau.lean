@@ -199,7 +199,6 @@ abbrev ofToricFan (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) �
 
 /-- The `j`-th numbered boundary component of `CyclePair.ofToricFan` corresponds to the ray
 `u j`. -/
-@[simp]
 theorem ofToricFan_component (hΦ : Φ.IsRegular) (hc : Φ.IsComplete) (b : Basis (Fin 2) ℤ N)
     {n : ℕ} [NeZero n] (u : ZMod n ≃ Φ.Ray)
     (hu : ∀ j, b.detDualEquiv (u j).primitiveGenerator (u (j + 1)).primitiveGenerator = 1 ∧

@@ -130,8 +130,8 @@ theorem projectivePlaneCyclicRays_spec (b : Basis (Fin 2) ℤ N) (hi : IsIntegra
     ring
 
 /-- Every toric boundary component of `ℙ²` has self-intersection `1`. -/
-theorem projectivePlane_rayBoundarySelfIntersection (F : Type u) [Field F] [PerfectField F]
-    [IsSepClosed F] (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
+theorem projectivePlane_rayBoundarySelfIntersection (F : Type u) [Field F]
+    (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i)
     (j : ZMod 3) :
     letI : SmoothOfRelativeDimension 2 ((projectiveSpace b hi).finiteFanScheme F ↘ Spec (.of F)) :=
       (isRegular_projectiveSpace b hi).smoothOfRelativeDimension_finiteFanScheme F b
@@ -297,8 +297,8 @@ theorem hirzebruchCyclicRays_spec (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIn
     ring
 
 /-- The four toric boundary components of `𝔽_k` have self-intersections `(0, k, 0, -k)`. -/
-theorem hirzebruch_rayBoundarySelfIntersection (F : Type u) [Field F] [PerfectField F]
-    [IsSepClosed F] (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i) :
+theorem hirzebruch_rayBoundarySelfIntersection (F : Type u) [Field F]
+    (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i) :
     letI : SmoothOfRelativeDimension 2 ((Fan.hirzebruch b k hi).finiteFanScheme F ↘ Spec (.of F)) :=
       (isRegular_hirzebruch b k hi).smoothOfRelativeDimension_finiteFanScheme F b
     letI : Nonempty (Fan.hirzebruch b k hi).cones :=
@@ -420,7 +420,6 @@ abbrev projectivePlane (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) :
     (Fan.projectivePlaneCyclicRays b hi) (Fan.projectivePlaneCyclicRays_spec b hi)
 
 /-- The boundary orthogonal complement of `ℙ²` with its coordinate triangle is trivial. -/
-@[simp]
 theorem boundaryOrthogonal_projectivePlane_eq_bot (b : Basis (Fin 2) ℤ N)
     (hi : IsIntegralLattice i) :
     (projectivePlane F b hi).boundaryOrthogonal = ⊥ :=
@@ -443,7 +442,6 @@ abbrev hirzebruch (b : Basis (Fin 2) ℤ N) (k : ℤ) (hi : IsIntegralLattice i)
     (Fan.hirzebruchCyclicRays b k hi) (Fan.hirzebruchCyclicRays_spec b k hi)
 
 /-- The boundary orthogonal complement of `𝔽_k` with its toric boundary is trivial. -/
-@[simp]
 theorem boundaryOrthogonal_hirzebruch_eq_bot (b : Basis (Fin 2) ℤ N) (k : ℤ)
     (hi : IsIntegralLattice i) :
     (hirzebruch F b k hi).boundaryOrthogonal = ⊥ :=

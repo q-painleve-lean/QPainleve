@@ -157,7 +157,6 @@ theorem classIntersectionNumber_boundary_self_projectivePlaneOnePoint
     (Fan.projectivePlaneCyclicRays_spec b hi) _ _
 
 /-- On `ℙ²` blown up at one smooth boundary point, `D^⊥ = ⊥`. -/
-@[simp]
 theorem boundaryOrthogonal_projectivePlaneOnePoint_eq_bot
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fˣ) :
     (projectivePlaneOnePoint F b hi c).boundaryOrthogonal = ⊥ :=
@@ -229,13 +228,13 @@ theorem finrank_boundaryOrthogonal_projectivePlaneThreePoints
 theorem intersectionBilinForm_projectivePlaneThreePointsCharge_self
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 3 → Fˣ) :
     let P := projectivePlaneThreePoints F b hi c
-    let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    let T := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
       (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
       (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
     let α := T.boundaryOrthogonalEquivRelation.symm (projectivePlaneThreePointsCharge b hi)
     Chow.intersectionBilinForm F P.surface α.val α.val = -2 := by
   let P := projectivePlaneThreePoints F b hi c
-  let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+  let T := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
     (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
     (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
   let α := T.boundaryOrthogonalEquivRelation.symm (projectivePlaneThreePointsCharge b hi)
@@ -286,10 +285,10 @@ theorem period_projectivePlaneThreePoints_div [NeZero (2 : F)]
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c d : Fin 3 → Fˣ) :
     let Pc := projectivePlaneThreePoints F b hi c
     let Pd := projectivePlaneThreePoints F b hi d
-    let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    let Tc := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
       (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
       (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
-    let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    let Td := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
       (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
       (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) d
     let x := projectivePlaneThreePointsCharge b hi
@@ -309,7 +308,7 @@ theorem exists_projectivePlaneThreePoints_period [NeZero (2 : F)]
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (t : Fˣ) :
     ∃ c : Fin 3 → Fˣ,
       let P := projectivePlaneThreePoints F b hi c
-      let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+      let T := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
         (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
         (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
       P.period (ofAdd (T.boundaryOrthogonalEquivRelation.symm
@@ -324,7 +323,7 @@ theorem exists_projectivePlaneThreePoints_period [NeZero (2 : F)]
     (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
     (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) φ
   refine ⟨c, ?_⟩
-  let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+  let T := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
     (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
     (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
   have h := hc (T.boundaryOrthogonalEquivRelation.symm (projectivePlaneThreePointsCharge b hi))
@@ -360,7 +359,7 @@ theorem exists_isRootFree_projectivePlaneThreePoints [NeZero (2 : F)]
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) {t : Fˣ} (ht : t ≠ 1) :
     ∃ c : Fin 3 → Fˣ,
       let P := projectivePlaneThreePoints F b hi c
-      let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+      let T := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
         (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
         (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
       P.period (ofAdd (T.boundaryOrthogonalEquivRelation.symm
@@ -368,7 +367,7 @@ theorem exists_isRootFree_projectivePlaneThreePoints [NeZero (2 : F)]
   obtain ⟨c, hc⟩ := exists_projectivePlaneThreePoints_period F b hi t
   refine ⟨c, hc, ?_⟩
   let P := projectivePlaneThreePoints F b hi c
-  let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+  let T := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
     (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
     (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
   let α := T.boundaryOrthogonalEquivRelation.symm (projectivePlaneThreePointsCharge b hi)
@@ -401,10 +400,10 @@ theorem period_eq_or_eq_inv_of_pairIso_projectivePlaneThreePoints [NeZero (2 : F
       (projectivePlaneThreePoints F b hi d).pair) :
     let Pc := projectivePlaneThreePoints F b hi c
     let Pd := projectivePlaneThreePoints F b hi d
-    let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    let Tc := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
       (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
       (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
-    let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+    let Td := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
       (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
       (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) d
     let x := projectivePlaneThreePointsCharge b hi
@@ -414,10 +413,10 @@ theorem period_eq_or_eq_inv_of_pairIso_projectivePlaneThreePoints [NeZero (2 : F
       (Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)))⁻¹ := by
   let Pc := projectivePlaneThreePoints F b hi c
   let Pd := projectivePlaneThreePoints F b hi d
-  let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+  let Tc := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
     (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
     (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
-  let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+  let Td := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
     (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
     (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) d
   let αc := Tc.boundaryOrthogonalEquivRelation.symm (projectivePlaneThreePointsCharge b hi)
@@ -460,10 +459,10 @@ theorem isEmpty_pairIso_projectivePlaneThreePoints_of_period_ne [NeZero (2 : F)]
     (hne :
       let Pc := projectivePlaneThreePoints F b hi c
       let Pd := projectivePlaneThreePoints F b hi d
-      let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+      let Tc := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
         (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
         (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) c
-      let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
+      let Td := toricPresentationOfInternalBlowup F (Fan.isRegular_projectiveSpace b hi)
         (Fan.isComplete_projectiveSpace b hi) b (Fan.projectivePlaneCyclicRays b hi)
         (Fan.projectivePlaneCyclicRays_spec b hi) (projectivePlaneClockwiseRays b hi) d
       let x := projectivePlaneThreePointsCharge b hi
@@ -525,13 +524,13 @@ theorem hasBoundaryComplexity_hirzebruchZeroTwoOppositePoints
 theorem intersectionBilinForm_hirzebruchZeroTwoOppositePointsCharge_self
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 2 → Fˣ) :
     let P := hirzebruchZeroTwoOppositePoints F b hi c
-    let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    let T := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
       (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
       (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
     let α := T.boundaryOrthogonalEquivRelation.symm (hirzebruchZeroTwoOppositePointsCharge b hi)
     Chow.intersectionBilinForm F P.surface α.val α.val = -2 := by
   let P := hirzebruchZeroTwoOppositePoints F b hi c
-  let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+  let T := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
     (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
     (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
   let α := T.boundaryOrthogonalEquivRelation.symm (hirzebruchZeroTwoOppositePointsCharge b hi)
@@ -584,10 +583,10 @@ theorem period_hirzebruchZeroTwoOppositePoints_div [NeZero (2 : F)]
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c d : Fin 2 → Fˣ) :
     let Pc := hirzebruchZeroTwoOppositePoints F b hi c
     let Pd := hirzebruchZeroTwoOppositePoints F b hi d
-    let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    let Tc := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
       (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
       (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
-    let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    let Td := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
       (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
       (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) d
     let x := hirzebruchZeroTwoOppositePointsCharge b hi
@@ -607,7 +606,7 @@ theorem exists_hirzebruchZeroTwoOppositePoints_period [NeZero (2 : F)]
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (t : Fˣ) :
     ∃ c : Fin 2 → Fˣ,
       let P := hirzebruchZeroTwoOppositePoints F b hi c
-      let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+      let T := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
         (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
         (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
       P.period (ofAdd (T.boundaryOrthogonalEquivRelation.symm
@@ -622,7 +621,7 @@ theorem exists_hirzebruchZeroTwoOppositePoints_period [NeZero (2 : F)]
     (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
     (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) φ
   refine ⟨c, ?_⟩
-  let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+  let T := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
     (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
     (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
   have h := hc (T.boundaryOrthogonalEquivRelation.symm (hirzebruchZeroTwoOppositePointsCharge b hi))
@@ -658,7 +657,7 @@ complement `D^⊥` has rank `1`. -/
 theorem finrank_boundaryOrthogonal_hirzebruchZeroTwoOppositePoints
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) (c : Fin 2 → Fˣ) :
     Module.finrank ℤ (hirzebruchZeroTwoOppositePoints F b hi c).boundaryOrthogonal = 1 := by
-  let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+  let T := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
     (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
     (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
   let e : LinearMap.ker (Fintype.linearCombination ℤ
@@ -678,7 +677,7 @@ theorem exists_isRootFree_hirzebruchZeroTwoOppositePoints [NeZero (2 : F)]
     (b : Basis (Fin 2) ℤ N) (hi : IsIntegralLattice i) {t : Fˣ} (ht : t ≠ 1) :
     ∃ c : Fin 2 → Fˣ,
       let P := hirzebruchZeroTwoOppositePoints F b hi c
-      let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+      let T := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
         (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
         (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
       P.period (ofAdd (T.boundaryOrthogonalEquivRelation.symm
@@ -686,7 +685,7 @@ theorem exists_isRootFree_hirzebruchZeroTwoOppositePoints [NeZero (2 : F)]
   obtain ⟨c, hc⟩ := exists_hirzebruchZeroTwoOppositePoints_period F b hi t
   refine ⟨c, hc, ?_⟩
   let P := hirzebruchZeroTwoOppositePoints F b hi c
-  let T := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+  let T := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
     (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
     (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
   let α := T.boundaryOrthogonalEquivRelation.symm (hirzebruchZeroTwoOppositePointsCharge b hi)
@@ -718,10 +717,10 @@ theorem period_eq_or_eq_inv_of_pairIso_hirzebruchZeroTwoOppositePoints [NeZero (
       (hirzebruchZeroTwoOppositePoints F b hi d).pair) :
     let Pc := hirzebruchZeroTwoOppositePoints F b hi c
     let Pd := hirzebruchZeroTwoOppositePoints F b hi d
-    let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    let Tc := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
       (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
       (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
-    let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+    let Td := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
       (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
       (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) d
     let x := hirzebruchZeroTwoOppositePointsCharge b hi
@@ -731,10 +730,10 @@ theorem period_eq_or_eq_inv_of_pairIso_hirzebruchZeroTwoOppositePoints [NeZero (
       (Pd.period (ofAdd (Td.boundaryOrthogonalEquivRelation.symm x)))⁻¹ := by
   let Pc := hirzebruchZeroTwoOppositePoints F b hi c
   let Pd := hirzebruchZeroTwoOppositePoints F b hi d
-  let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+  let Tc := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
     (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
     (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
-  let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+  let Td := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
     (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
     (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) d
   let αc := Tc.boundaryOrthogonalEquivRelation.symm (hirzebruchZeroTwoOppositePointsCharge b hi)
@@ -777,10 +776,10 @@ theorem isEmpty_pairIso_hirzebruchZeroTwoOppositePoints_of_period_ne [NeZero (2 
     (hne :
       let Pc := hirzebruchZeroTwoOppositePoints F b hi c
       let Pd := hirzebruchZeroTwoOppositePoints F b hi d
-      let Tc := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+      let Tc := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
         (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
         (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) c
-      let Td := toricPresentation_ofInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
+      let Td := toricPresentationOfInternalBlowup F (Fan.isRegular_hirzebruch b 0 hi)
         (Fan.isComplete_hirzebruch b 0 hi) b (Fan.hirzebruchCyclicRays b 0 hi)
         (Fan.hirzebruchCyclicRays_spec b 0 hi) (hirzebruchZeroOppositeRays b hi) d
       let x := hirzebruchZeroTwoOppositePointsCharge b hi
