@@ -52,6 +52,20 @@ theorem invertible_ker_baseChange_iff_fittingIdeal_le_ker
   exact ⟨fun _ ↦ Module.Invertible.congr (d.kerBaseChangeEquivDualCokerDualMap S),
     fun _ ↦ Module.Invertible.congr (d.kerBaseChangeEquivDualCokerDualMap S).symm⟩
 
+/-- Test an ideal defining the line locus after an injective extension
+of the test algebra where the given presentation is available. -/
+theorem invertible_ker_baseChange_iff_le_ker_of_map_eq_fittingIdeal
+    {A : Type*} [CommRing A] [Algebra A R] {J : Ideal A}
+    (hJ : J.map (algebraMap A R) = fittingIdeal R C 0)
+    (hd : ∀ (I : Ideal R) [I.IsMaximal],
+      finrank I.ResidueField (ker (d.baseChange I.ResidueField)) ≤ 1)
+    {T U : Type*} [CommRing T] [CommRing U] [Algebra R U]
+    (f : A →+* T) (g : T →+* U) (hg : Function.Injective g)
+    (h : (algebraMap R U).comp (algebraMap A R) = g.comp f) :
+    Module.Invertible U (ker (d.baseChange U)) ↔ J ≤ RingHom.ker f := by
+  rw [d.invertible_ker_baseChange_iff_fittingIdeal_le_ker hd, ← hJ,
+    Ideal.map_le_iff_le_comap, RingHom.comap_ker, h, RingHom.ker_comp_of_injective f hg]
+
 variable (hd : ∀ (I : Ideal R) [I.IsMaximal],
     finrank I.ResidueField (ker (d.baseChange I.ResidueField)) ≤ 1)
     (S : Type*) [CommRing S] [Algebra R S]
@@ -62,6 +76,15 @@ extension, even if the kernel itself fails to commute with it. -/
     fittingIdeal S (Dual S (S ⊗[R] M) ⧸ range (d.baseChange S).dualMap) k =
       Ideal.map (algebraMap R S) (fittingIdeal R C k) := by
   rw [← fittingIdeal_congr (d.cokerDualMapBaseChangeEquiv S), fittingIdeal_baseChange]
+
+/-- The extended dual cokernel is a line precisely when the first Fitting ideal
+extends to the unit ideal and the zeroth vanishes after base change. -/
+theorem invertible_coker_dualMap_baseChange_iff :
+    Module.Invertible S (Dual S (S ⊗[R] M) ⧸ range (d.baseChange S).dualMap) ↔
+      Ideal.map (algebraMap R S) (fittingIdeal R C 1) = ⊤ ∧
+        fittingIdeal R C 0 ≤ RingHom.ker (algebraMap R S) := by
+  rw [invertible_iff_fittingIdeal, fittingIdeal_coker_dualMap_baseChange,
+    fittingIdeal_coker_dualMap_baseChange, Ideal.map_eq_bot_iff_le_ker]
 
 include hd
 
@@ -79,10 +102,8 @@ itself a line. -/
 theorem invertible_coker_dualMap_baseChange
     (h : fittingIdeal R C 0 ≤ RingHom.ker (algebraMap R S)) :
     Module.Invertible S (Dual S (S ⊗[R] M) ⧸ range (d.baseChange S).dualMap) := by
-  rw [invertible_iff_fittingIdeal, fittingIdeal_coker_dualMap_baseChange,
-    fittingIdeal_coker_dualMap_baseChange, (d.fittingIdeal_coker_dualMap_eq_top_iff 1).mpr hd,
-    Ideal.map_top, Ideal.map_eq_bot_iff_le_ker]
-  exact ⟨rfl, h⟩
+  refine (d.invertible_coker_dualMap_baseChange_iff S).mpr ⟨?_, h⟩
+  rw [(d.fittingIdeal_coker_dualMap_eq_top_iff 1).mpr hd, Ideal.map_top]
 
 /-- Over any point of the closed locus, forming the solution line
 commutes with every further base change. -/
