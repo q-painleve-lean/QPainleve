@@ -7,6 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+import QPainleve.RingTheory.TensorProduct.CentralBaseChange.Semilinear
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 import TauCeti.LinearAlgebra.TensorProduct.Tower
 
@@ -31,11 +32,9 @@ theorem ker_baseChange₂_of_projective {R : Type*} [CommRing R]
   rw [hk, Submodule.baseChange_iInf_of_projective]
   ext z
   simp only [mem_ker, Submodule.mem_iInf, ← ker_baseChange_of_flat]
-  have he (m : M) : (f.flip m).baseChange S z =
-      f.baseChange₂ S z ((1 : S) ⊗ₜ[R] m) := by
-    rw [← flip_apply, flip_baseChange₂, baseChange₂_tmul, one_smul]
-  simp_rw [he]
-  exact ⟨fun hz m ↦ by rw [hz, LinearMap.zero_apply], fun hz ↦ LinearMap.ext_one_tmul hz⟩
+  simpa only [Set.mem_univ, forall_const] using
+    f.baseChange₂_apply_eq_zero_iff_of_span_eq_top S (σ := AlgHom.id R R)
+      (fun p a x ↦ map_smul (f p) a x) (Submodule.span_univ (R := R)) z
 
 variable {R M N V W : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] [AddCommMonoid V] [Module R V]
