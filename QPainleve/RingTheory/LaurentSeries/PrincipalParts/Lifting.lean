@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Diagonal.Contracting
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
 public import QPainleve.RingTheory.LaurentSeries.PolynomialSubmodule
 import QPainleve.LinearAlgebra.Pi.Span
 

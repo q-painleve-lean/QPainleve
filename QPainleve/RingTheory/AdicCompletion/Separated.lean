@@ -52,10 +52,10 @@ theorem mem_of_forall_exists_sub_mem_zpow_smul
   apply (mem_iInf _).mpr
   intro n
   obtain ⟨y, hy, he⟩ := h n
-  obtain ⟨w, hw, hw'⟩ := (mem_smul_pointwise_iff_exists _ _ _).mp he
-  refine (mem_smul_pointwise_iff_exists _ _ _).mpr ⟨P.mkQ w, ⟨w, hw, rfl⟩, ?_⟩
-  rw [Units.smul_def, ← map_smul, ← Units.smul_def, hw', map_sub, mkQ_apply, mkQ_apply,
-    (Submodule.Quotient.mk_eq_zero P).mpr hy, sub_zero]
+  have hm := Set.mem_image_of_mem P.mkQ (show x - y ∈ z ^ n • (L : Set V) from he)
+  rw [Set.image_smul_comm P.mkQ (z ^ n) _ (fun w ↦ P.mkQ.map_smul_of_tower _ w),
+    map_sub, mkQ_apply, mkQ_apply, (Submodule.Quotient.mk_eq_zero P).mpr hy, sub_zero] at hm
+  exact hm
 
 end
 

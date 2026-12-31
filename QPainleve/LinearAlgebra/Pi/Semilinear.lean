@@ -18,10 +18,9 @@ variable {ι R S : Type*} [Semiring R] [Semiring S] {σ : R →+* S}
     [∀ i, AddCommMonoid (N i)] [∀ i, Module S (N i)]
 
 /-- The semilinear version of `LinearMap.piMap`. -/
-def piMapₛₗ (f : ∀ i, M i →ₛₗ[σ] N i) : (∀ i, M i) →ₛₗ[σ] (∀ i, N i) where
-  toFun x i := f i (x i)
-  map_add' x y := funext fun i ↦ map_add (f i) (x i) (y i)
-  map_smul' c x := funext fun i ↦ map_smulₛₗ (f i) c (x i)
+def piMapₛₗ (f : ∀ i, M i →ₛₗ[σ] N i) : (∀ i, M i) →ₛₗ[σ] (∀ i, N i) :=
+  { AddMonoidHom.piMap (fun i ↦ (f i).toAddMonoidHom) with
+    map_smul' := fun c x ↦ funext fun i ↦ map_smulₛₗ (f i) c (x i) }
 
 /-- The underlying function applies the given maps coordinatewise. -/
 @[simp] theorem coe_piMapₛₗ (f : ∀ i, M i →ₛₗ[σ] N i) :

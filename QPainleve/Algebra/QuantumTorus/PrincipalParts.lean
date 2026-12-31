@@ -8,6 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.OperatorAction
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Criterion
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Slopes
+import QPainleve.LinearAlgebra.End.Invariant
 
 /-! # Principal parts of torus submodules at one end
 
@@ -26,13 +27,6 @@ namespace QPainleve.IntegralTorus.Operators
 variable {R : Type*} [CommRing R] {W : Type*} [AddCommGroup W] [Module R W]
     {q : Rˣ} (p : Operators q (Module.End R W)) {S : Submodule R W}
     (hS : ∀ a, Set.MapsTo (p.lift a) S S)
-
-private theorem surjOn_of_mapsTo_neg {k : ℤ} {u : (Module.End R W)ˣ}
-    (h : Set.MapsTo (u ^ (-k)).val S S) : Set.SurjOn (u ^ k).val S S := by
-  refine Set.RightInvOn.surjOn ?_ h
-  intro w _
-  change u ^ k • (u ^ (-k) • w) = w
-  rw [zpow_neg, smul_inv_smul]
 
 variable [IsNoetherianRing R]
     {ι : Type*} [Finite ι] {M : ι → Type*}
@@ -59,7 +53,7 @@ theorem finite_cokernel_pi_mkQ_iff_span_image_eq_pi
   have hX := ((p.mapsTo_lift_iff S).mp hS).1
   have hm := hX k
   have hg : Surjective ((p.X ^ k).val.restrict (p := S) hm) :=
-    hm.restrict_surjective_iff.mpr (surjOn_of_mapsTo_neg (hX (-k)))
+    hm.restrict_surjective_iff.mpr (Module.End.surjOn_zpow_of_mapsTo_neg (hX (-k)))
   rw [Set.image_eq_range]
   exact finite_cokernel_pi_mkQ_iff_span_eq_pi_map_proj (f := f.domRestrict S)
     hfg (fun i w ↦ hp i w w.property) (fun i w ↦ hL i w w.property) hg
@@ -81,7 +75,7 @@ theorem surjective_pi_mkQ_of_distinct_slopes
     (fun i w ↦ hp i w w.property)
   · rintro _ ⟨w, rfl⟩
     exact subset_span ⟨⟨(p.F ^ m).val w, hF m w.property⟩, funext (he w w.property)⟩
-  · have hg := (hX k).restrict_surjective_iff.mpr (surjOn_of_mapsTo_neg (hX (-k)))
+  · have hg := (hX k).restrict_surjective_iff.mpr (Module.End.surjOn_zpow_of_mapsTo_neg (hX (-k)))
     rw [Set.smul_set_range]
     exact (congrArg Set.range (funext fun w : S ↦ (hx w w.property).symm)).trans
       (hg.range_comp (f.domRestrict S))

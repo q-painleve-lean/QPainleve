@@ -78,4 +78,17 @@ theorem eq_pi_of_mapsTo (hs : ∀ i, HasLatticeSlope R (F i) (s i)) (hne : Injec
   exact eq_pi_of_injective (F := fun i ↦ (F i).toAddMonoidHom) hs
     (fun i ↦ (hs i).injective) (image_eq_self_of_mapsTo hs hS) hne
 
+/-- It suffices to check forward invariance on a generating set. -/
+theorem span_eq_pi_of_mapsTo (hs : ∀ i, HasLatticeSlope R (F i) (s i)) (hne : Injective s)
+    {A : Set (∀ i, M i)}
+    (h : Set.MapsTo (fun (x : ∀ i, M i) i ↦ F i (x i)) A (span R⸨X⸩ A)) :
+    span R⸨X⸩ A = Submodule.pi Set.univ (fun i ↦ (span R⸨X⸩ A).map (proj i)) := by
+  apply eq_pi_of_mapsTo hs hne
+  have h' : Set.MapsTo (piMapₛₗ F) A (span R⸨X⸩ A) := by
+    rw [coe_piMapₛₗ]
+    exact h
+  have h'' := mapsTo_span h'
+  rw [coe_piMapₛₗ, span_eq] at h''
+  exact h''
+
 end QPainleve.LaurentSeries.HasLatticeSlope

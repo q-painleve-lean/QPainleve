@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Increasing
 
 /-! # Finite cokernel for a contracting family of quotient conditions
@@ -23,15 +24,6 @@ variable {ι R W : Type*} [Ring R] [AddCommGroup W] [Module R W]
     (P : ι → Submodule R W)
 
 local notation "Δ" => (LinearMap.pi fun i ↦ Submodule.mkQ (P i))
-
-/-- Each row may be prescribed by an independent representative.
-Surjectivity means that one representative works for all rows. -/
-theorem surjective_pi_mkQ_iff_exists_sub_mem :
-    Surjective Δ ↔ ∀ x : ι → W, ∃ y : W, ∀ i, x i - y ∈ P i := by
-  have h := Surjective.piMap (f := fun i ↦ ⇑(P i).mkQ) fun i ↦ (P i).mkQ_surjective
-  rw [Surjective, h.forall]
-  simp only [eq_comm (a := Δ _), funext_iff, LinearMap.pi_apply, Pi.map_apply, mkQ_apply,
-    Submodule.Quotient.eq]
 
 /-- A common surjective contraction forces simultaneous lifting as
 soon as there are only finitely many generators for the obstruction. -/

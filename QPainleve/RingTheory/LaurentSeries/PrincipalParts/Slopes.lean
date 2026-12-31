@@ -7,7 +7,6 @@ module
 
 public import QPainleve.RingTheory.LaurentSeries.LatticeSlope.Semilinear
 public import QPainleve.RingTheory.LaurentSeries.PrincipalParts.Lifting
-import QPainleve.LinearAlgebra.Pi.Semilinear
 
 /-! # Principal parts of forward invariant expansions at distinct slopes -/
 
@@ -24,19 +23,6 @@ variable {R : Type*} [CommRing R] [IsNoetherianRing R]
     [∀ i, IsScalarTower R⟦X⟧ R⸨X⸩ (M i)]
     {σ : R⸨X⸩ →+* R⸨X⸩} {G : ∀ i, M i →ₛₗ[σ] M i} {s : ι → ℚ}
     (hs : ∀ i, HasLatticeSlope R (G i) (s i)) (hne : Injective s)
-
-include hs hne in
-/-- It suffices to check forward invariance on a generating set. -/
-theorem span_eq_pi_of_mapsTo {A : Set (∀ i, M i)}
-    (h : Set.MapsTo (fun (x : ∀ i, M i) i ↦ G i (x i)) A (span R⸨X⸩ A)) :
-    span R⸨X⸩ A = Submodule.pi Set.univ (fun i ↦ (span R⸨X⸩ A).map (proj i)) := by
-  apply eq_pi_of_mapsTo hs hne
-  have h' : Set.MapsTo (piMapₛₗ G) A (span R⸨X⸩ A) := by
-    rw [coe_piMapₛₗ]
-    exact h
-  have h'' := mapsTo_span h'
-  rw [coe_piMapₛₗ, span_eq] at h''
-  exact h''
 
 variable [∀ i, Module R (M i)] [∀ i, IsScalarTower R R⸨X⸩ (M i)]
     {W : Type*} [AddCommGroup W] [Module R W]
