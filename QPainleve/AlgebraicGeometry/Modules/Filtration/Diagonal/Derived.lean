@@ -5,35 +5,30 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Complex
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Flat
-public import TauCeti.AlgebraicGeometry.Modules.Derived.Pullback
-public import QPainleve.AlgebraicGeometry.Modules.Flat.Double
+public import QPainleve.AlgebraicGeometry.Modules.Subobject.Diagonal.Derived
 
-/-! # Derived pullback of a filtration diagonal
+/-! # K-flatness of a filtration diagonal
 
-The ambient complex computes its own derived pullbacks. No choice of a
-common lower bound, even locally on the source of the pullback, enters
-the comparison isomorphism.
+Only grades below zero or below the requested cut enter the argument.
 -/
 
-public noncomputable section
+public section
 
-open CategoryTheory CategoryTheory.Subobject HomologicalComplex MonoidalCategory
+open CategoryTheory CategoryTheory.Subobject HomologicalComplex
 open CategoryTheory.Limits hiding pullback
-open DerivedCategory
 
-universe u v w
+universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-variable {Y T : Scheme.{u}} {M : Y.Modules}
+variable {Y : Scheme.{u}} {M : Y.Modules}
 
 namespace Filtration
 
 variable {I : Type*} [Fintype I] {P : I → ℤ → Subobject M} {d : I → ℕ} {e : ℤ}
     (ha : ∀ i, Antitone (P i)) (he : ∀ i, ⨆ n, P i n = ⊤)
-    (hg : ∀ i n, IsFlatOver
+    (c : I → ℤ) (hg : ∀ i n, n < max 0 (c i) → IsFlatOver
       (cokernel (ofLE _ _ (ha i (Int.le_add_one (le_refl n))))) (𝟙 Y))
 
 local notation "cut" c:arg => fun i ↦ P i (c i)
@@ -42,32 +37,12 @@ local notation "diag" U:arg => double (quotientDiagonal U) ComplexShape.up_rel_z
 include ha he hg in
 /-- The diagonal at every cut is K-flat even if the grades are only flat
 and have no prescribed ranks. -/
-theorem HasLocalDiagonalIndex.isKFlat_double (h : HasLocalDiagonalIndex P d e) (c : I → ℤ) :
+theorem HasLocalDiagonalIndex.isKFlat_double (h : HasLocalDiagonalIndex P d e) :
     CochainComplex.IsKFlat (diag (cut c)) := by
-  refine isKFlat_double_of_isFlatOver _ _ (h.isFlatOver ha he (fun i n _ ↦ hg i n) _) ?_
-  exact (flatOver _).prop_product fun i ↦
-    isFlatOver_cokernel_of_int_grades (ha i) (he i) (c i) fun n _ ↦ hg i n
-
-variable [HasDerivedCategory.{v} Y.Modules] [HasDerivedCategory.{w} T.Modules]
-
-/-- Derived pullback is computed by the diagonal on the pullback images.
-The comparison is the derived counit followed by the termwise identification. -/
-def HasLocalDiagonalIndex.derivedPullbackDiagonalIso (h : HasLocalDiagonalIndex P d e)
-    (c : I → ℤ) (g : T ⟶ Y) :
-    g.derivedPullback.obj (Q.obj (diag (cut c))) ≅
-      Q.obj (diag (fun i ↦ pulled g (P i (c i)))) := by
-  have := h.isKFlat_double ha he hg c
-  exact g.derivedPullbackKFlatIso (diag (cut c)) ≪≫
-    Q.mapIso (pulledDiagonalComplexIso (cut c) g)
-
-/-- The comparison first computes derived pullback on the K-flat complex
-and then identifies the pulled-back diagonal term by term. -/
-theorem HasLocalDiagonalIndex.derivedPullbackDiagonalIso_def (h : HasLocalDiagonalIndex P d e)
-    (c : I → ℤ) (g : T ⟶ Y) :
-    letI := h.isKFlat_double ha he hg c
-    h.derivedPullbackDiagonalIso ha he hg c g =
-      g.derivedPullbackKFlatIso (diag (cut c)) ≪≫ Q.mapIso (pulledDiagonalComplexIso (cut c) g) :=
-  (rfl)
+  refine isKFlat_double_quotientDiagonal _ (h.isFlatOver ha he
+    (fun i n hn ↦ hg i n (hn.trans_le (le_max_left _ _))) _) fun i ↦ ?_
+  exact isFlatOver_cokernel_of_int_grades (ha i) (he i) (c i)
+    fun n hn ↦ hg i n (hn.trans_le (le_max_right _ _))
 
 end Filtration
 

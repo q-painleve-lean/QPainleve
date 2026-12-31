@@ -8,6 +8,7 @@ module
 public import QPainleve.ToricQConnection.Moduli.Ordered.Grade
 public import QPainleve.ToricQConnection.Filtration.Sheaf.StableOrdered.Diagram.Normalization
 public import QPainleve.ToricQConnection.Filtration.Sheaf.Ordered.Flat
+public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Complex
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Derived
 
 /-! # The diagonal complex of stable ordered modules over configurations
@@ -84,8 +85,8 @@ theorem stableFibre_isPerfectComplex_and_isKFlat (c : Set.range v → ℤ) :
     (StableOrdered.forget.obj M) ρ (hv ρ)
   have hs := M.property.steps
   exact ⟨M.property.index.isPerfectComplex_double hs.antitone hs.iSup_eq_top hg c,
-    M.property.index.isKFlat_double hs.antitone hs.iSup_eq_top
-      (fun i n ↦ isFlatOver_of_isFiniteLocallyFree _ (isVectorBundleOfRank_iff.mp
-        (hg i n)).choose) c⟩
+    M.property.index.isKFlat_double hs.antitone hs.iSup_eq_top c
+      (fun i n _ ↦ isFlatOver_of_isFiniteLocallyFree _ (isVectorBundleOfRank_iff.mp
+        (hg i n)).choose)⟩
 
 end QPainleve.ToricQConnection.configurationStack

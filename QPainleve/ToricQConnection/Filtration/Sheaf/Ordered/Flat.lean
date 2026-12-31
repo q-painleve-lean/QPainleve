@@ -37,18 +37,20 @@ namespace Ordered
 
 variable (X : Ordered j w b t d)
 
-/-- Flat grades suffice for flatness of the principal parts at every label,
-including the intermediate steps of every flag. No index is needed. -/
-theorem isFlatOver_cokernel_label [Flat π] (hg : ∀ i k, IsFlatOver (X.grade i k) π)
-    (l : RayIndex n) : IsFlatOver (cokernel (X.obj.step l ()).arrow) π := by
-  have hf (i : I) (k : ℤ) : IsFlatOver (cokernel (filtration X.obj i k).arrow) π :=
-    isFlatOver_cokernel_of_int_grades (X.property.steps.antitone i)
-      (X.property.steps.iSup_eq_top i) k (fun m _ ↦ hg i m)
+/-- Only grades on the selected ray below the integer cut are needed.
+For an intermediate flag label the upper endpoint is the step at zero. -/
+theorem isFlatOver_cokernel_label [Flat π] (l : RayIndex n)
+    (hg : ∀ m, m < Sum.elim Prod.snd (fun _ ↦ (0 : ℤ)) l →
+      IsFlatOver (X.grade (Sum.elim Prod.fst Sigma.fst l) m) π) :
+    IsFlatOver (cokernel (X.obj.step l ()).arrow) π := by
   rcases l with ⟨i, k⟩ | ⟨i, r⟩
   · rw [← filtration_def]
-    exact hf i k
+    exact isFlatOver_cokernel_of_int_grades (X.property.steps.antitone i)
+      (X.property.steps.iSup_eq_top i) k hg
   · rw [← flag_def]
-    exact (X.property.flags i).isFlatOver_cokernel (hf i 0) r
+    exact (X.property.flags i).isFlatOver_cokernel
+      (isFlatOver_cokernel_of_int_grades (X.property.steps.antitone i)
+        (X.property.steps.iSup_eq_top i) 0 hg) r
 
 /-- All labels and the ambient module are flat over the base for any local
 index. Stability and epimorphy of the degree-zero diagonal are unnecessary. -/
@@ -62,7 +64,8 @@ theorem isFlatOver_of_localIndex [Fintype I] {e : ℤ} {D' : I → ℕ}
     (fun i k _ ↦ hg i k) π
   refine ⟨hw, fun l ↦ ?_⟩
   have hq : IsFlatOver (cokernel (X.obj.step l ()).arrow) π := by
-    have := isFlatOver_id_iff.mp (X.isFlatOver_cokernel_label hg l)
+    have := isFlatOver_id_iff.mp (X.isFlatOver_cokernel_label (π := 𝟙 Y) l
+      (fun m _ ↦ hg _ m))
     exact IsFlatOver.of_flat π
   have hs := TauCeti.cokernelSequence_shortExact (X.obj.step l ()).arrow
   exact ⟨(hs.isFlatOver_X₂_iff_of_isFlatOver_X₃ hq).mp hw, hq⟩
