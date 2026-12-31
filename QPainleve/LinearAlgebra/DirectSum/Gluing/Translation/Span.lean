@@ -33,4 +33,38 @@ theorem map_translate_vertexSpan [AddMonoid G] (a : G) (S : Set G) :
     LinearMap.ext (translate_vertex d l r a i)
   simp only [vertexSpan_def, Submodule.map_iSup, ← LinearMap.range_comp, he, iSup_image]
 
+/-- Translation transports a span enlarged by part of the vertex at zero. -/
+theorem map_translate_vertexSpan_sup_map [AddMonoid G] (a : G) (S : Set G)
+    (C : Submodule R H) :
+    (P S ⊔ C.map (ι 0)).map (translate d l r a) = P ((a + ·) '' S) ⊔ C.map (ι a) := by
+  have he : translate d l r a ∘ₗ ι 0 = ι a := by
+    ext x
+    rw [LinearMap.comp_apply, translate_vertex, add_zero]
+  rw [Submodule.map_sup, map_translate_vertexSpan, ← Submodule.map_comp, he]
+
+variable {H' K' : Type*} [AddGroup G] [AddCommGroup H'] [Module R H']
+    [AddCommGroup K'] [Module R K'] (d' : G) (l' r' : K' →ₗ[R] H')
+
+local notation "V'" => (fun _ : G ↦ H')
+local notation "L'" => (fun _ : G ↦ l')
+local notation "D'" => (fun _ : G ↦ r')
+local notation "Q" => vertexSpan V' id (· + d') L' D'
+local notation "ι'" => vertex V' id (· + d') L' D'
+
+/-- For a map intertwining translation by `a`, preservation of enlarged spans
+at `a` is equivalent to preservation at zero. The two steps can differ. -/
+theorem map_translate_vertexSpan_sup_map_le_iff
+    (g : Gluing V id (· + d) L D →ₗ[R] Gluing V' id (· + d') L' D') (a : G)
+    (hg : Function.Semiconj g (translate d l r a) (translate d' l' r' a))
+    (S : Set G) (C : Submodule R H) (C' : Submodule R H') :
+    (P ((a + ·) '' S) ⊔ C.map (ι a)).map g ≤ Q ((a + ·) '' S) ⊔ C'.map (ι' a) ↔
+      (P S ⊔ C.map (ι 0)).map g ≤ Q S ⊔ C'.map (ι' 0) := by
+  have he : g ∘ₗ translate d l r a = translate d' l' r' a ∘ₗ g := LinearMap.ext hg
+  have hi : Function.Injective (translate d' l' r' a) := by
+    have h : Function.Injective (translation d' l' r' (Multiplicative.ofAdd a)).val :=
+      MulAction.injective (translation d' l' r' (Multiplicative.ofAdd a))
+    rwa [translation_apply, toAdd_ofAdd] at h
+  rw [← map_translate_vertexSpan_sup_map, ← map_translate_vertexSpan_sup_map,
+    ← Submodule.map_comp, he, Submodule.map_comp, Submodule.map_le_map_iff_of_injective hi]
+
 end QPainleve.DirectSum.Gluing
