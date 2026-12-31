@@ -8,7 +8,7 @@ module
 
 public import QPainleve.Algebra.Module.Filtration.Diagonal.Basic
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Increasing
-import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Pair.Basic
 import QPainleve.Order.Int
 
 /-!
