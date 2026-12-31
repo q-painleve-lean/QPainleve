@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.VectorBundle.Degree
 public import Mathlib.Algebra.Module.LinearMap.Index
 import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Index
+import QPainleve.AlgebraicGeometry.Curves.AffineCover
 import QPainleve.Algebra.Module.LinearMap.Index
 import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.Restriction
 import TauCeti.AlgebraicGeometry.Cohomology.Proper.Basic
@@ -30,17 +31,6 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} [X.Over (Spec (.of k))]
     {ι W : Type*} [AddCommGroup W] [Module k W]
     {P : ι → Type*} [∀ i, AddCommGroup (P i)] [∀ i, Module k (P i)]
     (hUV : U ⊔ V = ⊤) (hU : IsAffineOpen U) (hV : IsAffineOpen V)
-
-include hUV hU hV in
-private theorem nonempty_inf_of_isCurveOver [X.IsCurveOver k] :
-    Nonempty (U ⊓ V : X.Opens) := by
-  by_contra hempty
-  have hd : Disjoint U V := TopologicalSpace.Opens.coe_disjoint.mp
-    (Set.disjoint_left.mpr fun x hx hy ↦ hempty ⟨⟨x, hx, hy⟩⟩)
-  have ha := hU.sup_of_disjoint hV hd
-  rw [hUV] at ha
-  have : IsAffine (⊤ : X.Opens).toScheme := ha
-  exact Scheme.IsCurveOver.not_isAffine k X (IsAffine.of_isIso X.topIso.inv)
 
 section
 
@@ -85,7 +75,7 @@ theorem finite_and_index_prod_eq_degree_add_sub [X.IsCurveOver k] :
     (f.prod g).index = vectorBundleDegree k E +
       (n : ℤ) * eulerCharBelow k X (InvertibleSheaf.trivial X).obj 2 -
       Module.finrank k (A ⧸ range f) - Module.finrank k (B ⧸ range g) := by
-  have := nonempty_inf_of_isCurveOver (k := k) hUV hU hV
+  have := Scheme.IsCurveOver.nonempty_inf k hUV hU hV
   exact E.finite_and_index_prod_eq_degree_add_sub_of_isProper hUV hU hV e f g hf hg
 
 end
@@ -132,7 +122,7 @@ theorem finite_and_index_pi_eq_degree_add_sub [X.IsCurveOver k]
       (n : ℤ) * eulerCharBelow k X (InvertibleSheaf.trivial X).obj 2 -
       Module.finrank k ((∀ i : Subtype p, P i.val) ⧸ LinearMap.range F) -
       Module.finrank k ((∀ i : {i // ¬p i}, P i.val) ⧸ LinearMap.range G) := by
-  have := nonempty_inf_of_isCurveOver (k := k) hUV hU hV
+  have := Scheme.IsCurveOver.nonempty_inf k hUV hU hV
   exact E.finite_and_index_pi_eq_degree_add_sub_of_isProper hUV hU hV a p e hu hv
 
 end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf.FixedRank
