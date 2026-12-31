@@ -101,18 +101,23 @@ def cokernelPiEquivCohomologyOne :
 
 local notation "E₁" => cokernelPiEquivCohomologyOne hUV e a p hu hv hδ su sv
 
-@[simp] theorem cokernelPiEquivCohomologyOne_symm_apply (x : Cohomology M 1) :
+theorem cokernelPiEquivCohomologyOne_symm_apply (x : Cohomology M 1) :
     (E₁).symm x = cohomologyOneToCokernelPi hUV e a p hu hv hδ x := by
   rw [cokernelPiEquivCohomologyOne, LinearEquiv.symm_symm]
   rfl
+
+/-- The inverse comparison sends a boundary to its simultaneous principal parts. -/
+@[simp] theorem cokernelPiEquivCohomologyOne_symm_boundary (s : Γ(M, U ⊓ V)) :
+    (E₁).symm (mayerVietorisBoundaryLinear M U V hUV s) = toCokernelPi a p (e.symm s) := by
+  rw [cokernelPiEquivCohomologyOne_symm_apply, cohomologyOneToCokernelPi_boundary]
 
 /-- The class of prescribed principal parts is the boundary of the
 difference between any two lifts, in second-minus-first order. -/
 theorem cokernelPiEquivCohomologyOne_mk (w z : W) (y : ∀ i, P i)
     (hw : ∀ i, p i → a i w = y i) (hz : ∀ i, ¬p i → a i z = y i) :
     (E₁) (Submodule.Quotient.mk y) = mayerVietorisBoundaryLinear M U V hUV (e (z - w)) := by
-  rw [← LinearEquiv.eq_symm_apply, cokernelPiEquivCohomologyOne_symm_apply,
-    cohomologyOneToCokernelPi_boundary, LinearEquiv.symm_apply_apply,
+  rw [← LinearEquiv.eq_symm_apply, cokernelPiEquivCohomologyOne_symm_boundary,
+    LinearEquiv.symm_apply_apply,
     toCokernelPi_sub_eq_mk a p w z y hw hz]
 
 include hUV hu hv hδ in

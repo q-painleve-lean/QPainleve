@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.RiemannRoch
 public import Mathlib.Algebra.Module.LinearMap.Index
 import QPainleve.AlgebraicGeometry.VectorBundle.Index.PrincipalParts
-import QPainleve.Algebra.Module.LinearMap.Index
 
 /-! # The diagonal index of a twist on the projective line -/
 
@@ -86,10 +85,12 @@ theorem finite_and_index_pi_eq_degree_add_sub
     (D).index = vectorBundleDegree k E + (n : ℤ) * (t + 1) -
       Module.finrank k ((∀ i : Subtype p, P i.val) ⧸ LinearMap.range F) -
       Module.finrank k ((∀ i : {i // ¬p i}, P i.val) ⧸ LinearMap.range G) := by
-  obtain ⟨hk, hc, h⟩ := projectiveLine.finite_and_index_prod_eq_degree_add_sub E t
-    hUV hU hV e F G
-    (fun w ↦ by rw [← hu]; simp [funext_iff]) (fun w ↦ by rw [← hv]; simp [funext_iff])
-  obtain ⟨hfin, hidx⟩ := LinearMap.finite_iff_and_index_pi_of_partition p a
-  exact ⟨(hfin.mpr ⟨hk, hc⟩).1, (hfin.mpr ⟨hk, hc⟩).2, hidx.trans h⟩
+  let N : InvertibleSheaf L := ObjectProperty.FullSubcategory.mk
+    (Proj.twistingSheaf 𝒜 t) inferInstance
+  have h := FiniteLocallyFreeSheaf.FixedRank.finite_and_index_pi_eq_degree_add_sub
+    (k := k) (W := W) (E.twist N) hUV hU hV a p
+  rw [vectorBundleDegree_def, sub_add_cancel, twist_obj_obj, eulerCharBelow_two] at h
+  rw [← finrank_cohomology_tensor_sub]
+  exact h e hu hv
 
 end TauCeti.AlgebraicGeometry.projectiveLine
