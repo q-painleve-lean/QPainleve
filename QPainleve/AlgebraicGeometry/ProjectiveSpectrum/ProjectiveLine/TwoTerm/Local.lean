@@ -75,7 +75,7 @@ theorem exists_isAffineOpen_twoTerm_computesDerivedDirectImage
   refine ⟨P, ψ, h₀, h₁, hP, hψ,
     CochainComplex.ComputesDerivedDirectImage.of_quasiIso_orderedCechComplex
       (coordinateOpens A) _ (fun j ↦ isAffineOpen_basicOpen_coord A j.down)
-      (by simpa only [coordinateOpens, iSup_ulift] using iSup_basicOpen_coord_eq_top A)
+      (iSup_coordinateOpens_eq_top A)
       (isFlatOver_of_isFiniteLocallyFree _ hM)
       1 (fun j ↦ ?_) ψ⟩
   have := (hP j).2
