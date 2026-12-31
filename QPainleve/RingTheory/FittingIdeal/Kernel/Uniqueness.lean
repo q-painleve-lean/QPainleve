@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.FittingIdeal.Kernel.Evaluation
+import QPainleve.RingTheory.Flat.FaithfullyFlat.Finite
 import QPainleve.RingTheory.Flat.Invertible.Tensor
 import TauCeti.Algebra.Module.Submodule.LinearMap.Basic
 

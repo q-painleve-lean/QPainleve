@@ -7,7 +7,6 @@ module
 
 public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-import TauCeti.RingTheory.Finiteness.Nakayama.Basic
 
 /-! # Faithful flatness after cancelling an invertible factor -/
 
@@ -17,14 +16,6 @@ open TensorProduct Module
 
 variable {R L V W : Type*} [CommRing R] [AddCommGroup L] [Module R L]
     [AddCommGroup V] [Module R V] [AddCommGroup W] [Module R W]
-
-/-- A finite flat module with faithful scalar action is faithfully flat. -/
-theorem Module.FaithfullyFlat.of_finite_of_faithfulSMul
-    [Module.Finite R W] [FaithfulSMul R W] [Flat R W] : FaithfullyFlat R W := by
-  refine (FaithfullyFlat.iff_flat_and_ideal_smul_eq_top R W).mpr ⟨inferInstance, ?_⟩
-  intro I h
-  have ha := annihilator_eq_bot.mpr (inferInstance : FaithfulSMul R W)
-  simpa only [ha, sup_bot_eq] using (I.smul_top_eq_top_iff_sup_annihilator_eq_top).mp h
 
 /-- Faithful flatness descends through tensoring with an invertible module. -/
 theorem Module.FaithfullyFlat.of_invertible_tensorProduct
