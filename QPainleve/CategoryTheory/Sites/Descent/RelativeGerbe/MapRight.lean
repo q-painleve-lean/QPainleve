@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.CategoryTheory.Sites.Descent.RelativeGerbe.Composition
-public import QPainleve.CategoryTheory.Sites.Descent.LocalImage.MapRight
+public import QPainleve.CategoryTheory.Bicategory.Functor.TwoFiberProduct.MapRight
 
 /-! # Relative gerbes after changing the parameter space
 
