@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Points
 import Mathlib.RingTheory.Polynomial.Ideal
+import TauCeti.Algebra.Regular.SMul
 import Mathlib.RingTheory.Spectrum.Prime.RingHom
 import TauCeti.AlgebraicGeometry.IdealSheaf.Section
 import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ChartEquality
@@ -41,6 +42,37 @@ variable (R)
 local notation "P" => projectiveLine R
 local notation "U[" i "]" => Proj.basicOpen 𝒜 (coord R i)
 local notation "j[" i "]" => polynomialChartι R i
+
+section
+
+attribute [local instance] Scheme.algebraOfOver
+
+/-- Each standard chart has a polynomial coordinate over the base ring,
+with the chart origin cut out by the vanishing of the variable. -/
+theorem exists_algEquiv_X_eq_affineCoordinate (i : Fin 2) :
+    ∃ e : R[X] ≃ₐ[R] Γ(P, U[i]), e X = affineCoordinate R i := by
+  let e : Γ(P, awayι R i ''ᵁ ⊤) ≃ₐ[R] R[X] :=
+    AlgEquiv.ofCommutes (chartSectionsEquiv R i) fun x ↦ by
+      rw [Scheme.algebraMap_eq_baseRingToStructurePresheaf_app,
+        Scheme.baseRingToStructurePresheaf_app_eq_appLE, CommRingCat.hom_comp,
+        RingHom.comp_apply]
+      change chartSectionsEquiv R i ((P ↘ Spec (.of R)).appLE ⊤ _ le_top
+        ((Scheme.ΓSpecIso (.of R)).inv x)) = _
+      rw [chartSectionsEquiv_appLE]
+      simp
+  let a := (P).presheaf.mapIso (eqToIso (image_awayι_top R i)).op
+  let b := AlgEquiv.ofCommutes (R := R) a.commRingCatIsoToRingEquiv
+    (fun r ↦ Scheme.presheaf_map_algebraMap (eqToHom (image_awayι_top R i)) r)
+  refine ⟨e.symm.trans b.symm, b.symm_apply_eq.mpr ?_⟩
+  exact chartSectionsEquiv_symm_X_eq_affineCoordinate R i
+
+/-- The affine coordinate is regular over any base ring. -/
+@[simp] theorem isRegular_affineCoordinate (i : Fin 2) : IsRegular (affineCoordinate R i) := by
+  obtain ⟨e, he⟩ := exists_algEquiv_X_eq_affineCoordinate R i
+  rw [← he, TauCeti.isRegular_map_iff]
+  exact isRegular_X
+
+end
 
 /-- The defining coordinate of a standard chart is nonvanishing throughout the chart. -/
 @[simp]

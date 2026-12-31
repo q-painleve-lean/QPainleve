@@ -101,9 +101,9 @@ theorem shortExact_cokernelSequence_and_baseChange_of_bijective_app_inf
   let e := cohomologyZeroProdEquivOfSubsingletonInf Q R hUV h
   obtain ⟨_, h₀, h₁⟩ := hc 0
   obtain ⟨_, h₂, h₃⟩ := hc 1
-  have hv := subsingleton_cohomology_one_of_subsingleton_inf Q hUV h
+  have hv := (mayerVietorisBoundaryLinear_surjective Q _ _ hUV
     (subsingleton_cohomologyOn_succ_of_isAffineOpen Q hU 0)
-    (subsingleton_cohomologyOn_succ_of_isAffineOpen Q hV 0)
+    (subsingleton_cohomologyOn_succ_of_isAffineOpen Q hV 0)).subsingleton
   refine ⟨.equiv e.symm, .of_equiv e.symm, hv, fun S _ _ ↦ ?_⟩
   have : Subsingleton (((sectionsBasePresheafFunctor R).obj Q).obj (op (D(0) ⊓ D(1)))) := h
   exact bijective_cohomologyBaseChange_zero_of_subsingleton_cohomology_one

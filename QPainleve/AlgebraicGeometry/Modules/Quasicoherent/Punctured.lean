@@ -7,8 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.Localization
 public import TauCeti.Algebra.Module.Torsion.Finite
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Exact
-import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Cokernels
+import TauCeti.AlgebraicGeometry.Modules.AffineGlobalSections
 
 /-! # Detecting injectivity and torsion on a basic open -/
 
@@ -55,16 +54,8 @@ open CategoryTheory.Limits in
 map on that open is surjective. -/
 theorem Hom.subsingleton_cokernel_iff_surjective_app [N.IsQuasicoherent]
     (f : M ⟶ N) (hU : IsAffineOpen U) :
-    Subsingleton Γ(cokernel f, U) ↔ Function.Surjective (f.app U) := by
-  have hs : (ShortComplex.mk f (cokernel.π f) (cokernel.condition f)).Exact :=
-    ShortComplex.cokernelSequence_exact f
-  have he : Function.Exact (f.app U) ((cokernel.π f).app U) :=
-    exact_app_of_isAffineOpen hs _ hU
-  constructor
-  · exact fun h x ↦ (he x).mp (h.elim ..)
-  · intro h
-    refine subsingleton_of_forall_eq 0 fun x ↦ ?_
-    obtain ⟨y, rfl⟩ := (cokernel.π f).app_surjective_of_epi_of_isAffineOpen U hU x
-    exact (he y).mpr (h y)
+    Subsingleton Γ(cokernel f, U) ↔ Function.Surjective (f.app U) :=
+  (sectionsCokernelEquiv f hU).toEquiv.subsingleton_congr.trans
+    (Submodule.Quotient.subsingleton_iff.trans LinearMap.range_eq_top)
 
 end AlgebraicGeometry.Scheme.Modules

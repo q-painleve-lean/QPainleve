@@ -30,14 +30,6 @@ theorem bijective_mayerVietorisSectionsRestrictionLinear_comp_cohomologyZeroLine
     fun x ↦ (exact_mayerVietorisSectionsRestrictionLinear_comp_cohomologyZeroLinearEquiv
       M U V hUV x).mp (h.elim ..)⟩
 
-/-- If the two pieces have no first cohomology and their intersection
-has no sections, first cohomology vanishes on the whole scheme. -/
-theorem subsingleton_cohomology_one_of_subsingleton_inf
-    (hUV : U ⊔ V = ⊤) (h : Subsingleton Γ(M, U ⊓ V))
-    (hU : Subsingleton (cohomologyOn M 1 U)) (hV : Subsingleton (cohomologyOn M 1 V)) :
-    Subsingleton (Cohomology M 1) :=
-  (mayerVietorisBoundaryLinear_surjective M U V hUV hU hV).subsingleton
-
 variable (R : Type u) [CommRing R] [X.Over (Spec (.of R))]
 
 /-- The two restriction maps identify degree-zero cohomology over the
