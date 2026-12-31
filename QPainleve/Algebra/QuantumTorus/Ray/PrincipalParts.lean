@@ -9,7 +9,6 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import Mathlib.RingTheory.Flat.Basic
 public import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
-import Mathlib.RingTheory.Flat.Equalizer
 
 /-! # Flat principal parts along primitive rays -/
 
