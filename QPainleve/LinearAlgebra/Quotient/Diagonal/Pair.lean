@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Prod
+public import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 import QPainleve.LinearAlgebra.Pi.Projection
 
 /-! # Diagonals with at most two nontrivial components -/

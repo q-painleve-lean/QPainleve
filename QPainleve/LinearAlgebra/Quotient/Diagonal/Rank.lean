@@ -48,7 +48,8 @@ include h
 /-- A change of ambient coordinates preserves the rank of the diagonal. -/
 theorem comap_equiv {N : Type*} [AddCommGroup N] [Module R N] (e : N ≃ₗ[R] M) :
     HasDiagonalRank (fun i ↦ (P i).comap e.toLinearMap) r := by
-  obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P e
+  obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P e.toLinearMap
+    (fun _ ↦ by rw [LinearMap.range_eq_top.mpr e.surjective, top_sup_eq])
   have hs := h.surjective.comp e.surjective
   change Function.Surjective ((LinearMap.pi fun i ↦ (P i).mkQ) ∘ₗ e.toLinearMap) at hs
   rw [hb] at hs
