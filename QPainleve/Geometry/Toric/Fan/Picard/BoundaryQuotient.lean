@@ -14,7 +14,7 @@ public import Mathlib.LinearAlgebra.Dual.Defs
 public import TauCeti.LinearAlgebra.BilinearForm.Prod
 
 import QPainleve.LinearAlgebra.Dual.Cokernel
-import QPainleve.LinearAlgebra.Quotient.Prod
+import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 
 /-!
 # Boundary quotients in toric Picard coordinates

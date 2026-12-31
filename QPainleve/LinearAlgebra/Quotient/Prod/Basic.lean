@@ -53,12 +53,11 @@ def quotientRangeProdInr :
 
 /-- Forget the second component of a class in the paired cokernel. -/
 def quotientRangeProdFst : ((P × Q) ⧸ (F).range) →ₗ[R] (P ⧸ f.range) :=
-  (F).range.mapQ f.range (fst R P Q)
-    (range_le_comap_range_of_comp_eq (show (fst R P Q).comp (F) = f.comp id from rfl))
+  (F).cokerToCokerComp (fst R P Q)
 
 @[simp] theorem quotientRangeProdFst_mk (z : P × Q) :
-    f.quotientRangeProdFst g (Submodule.Quotient.mk z) = Submodule.Quotient.mk z.1 := by
-  rfl
+    f.quotientRangeProdFst g (Submodule.Quotient.mk z) = Submodule.Quotient.mk z.1 :=
+  (F).cokerToCokerComp_mk (fst R P Q) z
 
 theorem injective_quotientRangeProdInr :
     Function.Injective (f.quotientRangeProdInr g) := by
@@ -66,15 +65,24 @@ theorem injective_quotientRangeProdInr :
   rintro y ⟨x, hx⟩
   exact ⟨⟨x, mem_ker.mpr (congrArg Prod.fst hx)⟩, congrArg Prod.snd hx⟩
 
+private theorem quotientRangeProdFst_eq_mapQ :
+    f.quotientRangeProdFst g = (F).range.mapQ f.range (fst R P Q)
+      (range_le_comap_range_of_comp_eq (show (fst R P Q).comp (F) = f.comp id from rfl)) := by
+  apply LinearMap.ext
+  rintro ⟨z⟩
+  exact f.quotientRangeProdFst_mk g z
+
 theorem surjective_quotientRangeProdFst :
-    Function.Surjective (f.quotientRangeProdFst g) :=
-  Submodule.mapQ_surjective _ _ _ _ fst_surjective
+    Function.Surjective (f.quotientRangeProdFst g) := by
+  rw [quotientRangeProdFst_eq_mapQ]
+  exact Submodule.mapQ_surjective _ _ _ _ fst_surjective
 
 /-- The extra relations in the second coordinate are precisely those
 arising from the kernel of the first component. -/
 theorem exact_quotientRangeProdInr_quotientRangeProdFst :
-    Function.Exact (f.quotientRangeProdInr g) (f.quotientRangeProdFst g) :=
-  Function.Exact.inr_fst.mapQ_range (f₂ := LinearMap.id (M := M) (R := R))
+    Function.Exact (f.quotientRangeProdInr g) (f.quotientRangeProdFst g) := by
+  rw [quotientRangeProdFst_eq_mapQ]
+  exact Function.Exact.inr_fst.mapQ_range (f₂ := LinearMap.id (M := M) (R := R))
     Function.surjective_id
     (inr_comp_restrict_ker f g)
     (show (fst R P Q).comp (F) = f.comp id from rfl)

@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Quotient.Prod
+public import QPainleve.LinearAlgebra.Quotient.Prod.Basic
 
 /-!
 # Index of a pair of maps from one module
