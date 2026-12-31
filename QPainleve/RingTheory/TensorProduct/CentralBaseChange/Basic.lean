@@ -7,7 +7,6 @@ module
 
 public import TauCeti.RingTheory.TensorProduct.CentralBaseChange.Basic
 public import TauCeti.Algebra.Module.Equiv.Basic
-public import Mathlib.RingTheory.Ideal.Maps
 
 /-!
 # Scalar multiplication and the regular module under central base change
