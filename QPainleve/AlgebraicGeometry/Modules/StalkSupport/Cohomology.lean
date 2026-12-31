@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris
+public import QPainleve.AlgebraicGeometry.Cohomology.MayerVietoris.Basic
 public import TauCeti.AlgebraicGeometry.Cohomology.OpenImmersion
 public import QPainleve.AlgebraicGeometry.Modules.StalkSupport.Basic
 
