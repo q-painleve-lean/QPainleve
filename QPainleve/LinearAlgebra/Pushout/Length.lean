@@ -32,19 +32,6 @@ variable {R A M N B : Type*} [Ring R] [AddCommGroup A] [Module R A]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     [AddCommGroup B] [Module R B] (f : A →ₗ[R] M) (g : A →ₗ[R] N)
 
-local notation "L" => range (inl f g)
-local notation "D" => range (inr f g)
-
-/-- The left image modulo the intersection has the length of the left cokernel. -/
-theorem length_subquotient_range_inl_inf :
-    length R ((L).Subquotient ((L) ⊓ (D))) = length R (M ⧸ range f) :=
-  (cokerEquivInlSubquotient f g).length_eq.symm
-
-/-- The right image modulo the intersection has the length of the right cokernel. -/
-theorem length_subquotient_range_inr_inf :
-    length R ((D).Subquotient ((L) ⊓ (D))) = length R (N ⧸ range g) :=
-  (cokerEquivInrSubquotient f g).length_eq.symm
-
 /-- Composing the retraction with an embedding loses the length of the left cokernel. -/
 theorem length_ker_lift_of_injective (b : M →ₗ[R] N) (h : b.comp f = g)
     (i : N →ₗ[R] B) (hi : Function.Injective i) :
@@ -78,15 +65,6 @@ section
 open scoped nonZeroDivisors
 
 variable {R : Type*} [CommRing R] (I : Ideal R)
-
-/-- For a torsion-free right module and torsion left cokernel, the latter accounts
-for the entire torsion length of the pushout. -/
-theorem length_torsion_eq_length_coker {A M N : Type*} [AddCommGroup A] [Module R A]
-    [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] [IsTorsionFree R N]
-    (f : A →ₗ[R] M) (g : A →ₗ[R] N) (b : M →ₗ[R] N) (h : b.comp f = g)
-    (ht : IsTorsion R (M ⧸ range f)) :
-    length R (torsion R (Pushout f g)) = length R (M ⧸ range f) :=
-  (cokerEquivTorsion f g b h ht).length_eq.symm
 
 local notation "W" => Pushout I.subtype I.subtype
 
