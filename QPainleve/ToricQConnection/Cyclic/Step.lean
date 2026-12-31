@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Algebra.Group.OrderedMonomial.Action
 public import QPainleve.Algebra.Module.Submodule.Pointwise.Intertwine
+public import QPainleve.Algebra.Module.Submodule.Pointwise.Scalar
 import QPainleve.Algebra.Group.Action.Pow
 import QPainleve.Algebra.Group.MonomialFiber
 
@@ -176,5 +177,35 @@ theorem inf_ker : HasCyclicStep z F m a u v (P ⊓ LinearMap.ker f) :=
       (fun _ hx ↦ MulAction.injective F' (hx.trans (smul_zero _).symm)) S).symm)
 
 end HasCyclicStep
+
+open LinearEquiv Submodule
+
+variable {R S M N : Type*} [CommSemiring R] [CommSemiring S] [AddCommMonoid M] [Module R M]
+    [AddCommMonoid N] [Module S N] {m : ℕ} {a u v u' v' : ℤ}
+    {p : Rˣ} {z F : M ≃ₗ[R] M} {z' F' : N ≃ₗ[S] N}
+    {L : Submodule R M} {L' : Submodule S N}
+
+local notation "T" => z ^ u * F ^ v
+local notation "T'" => z' ^ u' * F' ^ v'
+
+/-- A pole bound of order `b` automatically supplies the lower cutoff
+for any target submodule containing the first translate of the lattice. -/
+theorem HasCyclicStep.zpow_smul_le_comap_of_pole (c : HasCyclicStep z F m a u v L)
+    (h : F * z = smulOfUnit p * z * F)
+    (hbez : (m : ℤ) * u' + a * v' = 1) {D : Submodule S N} (hD : (T') • L' ≤ D)
+    {σ : R →+* S} {f : M →ₛₗ[σ] N}
+    (ez : ∀ x, f (z x) = z' (f x)) (eF : ∀ x, f (F x) = F' (f x))
+    {b : ℤ} (hb : L ≤ ((T') ^ (-b) • L' : Submodule S N).comap f) :
+    (T) ^ (b + 1) • L ≤ D.comap f := by
+  rw [← parameter_zpow_smul_eq (smulOfUnit_commute p z) (smulOfUnit_commute p F)
+    h (smulOfUnit_smul p L) c.bezout c.turn hbez]
+  intro x hx
+  obtain ⟨y, hy, rfl⟩ := (mem_smul_pointwise_iff_exists _ _ _).mp hx
+  have e := MulAction.apply_ordered_smul (f := f) (z := z) (z' := z') (F := F) (F' := F')
+    ez eF u' v'
+  rw [mem_comap, TauCeti.apply_zpow_smul e]
+  have hl := smul_mem_pointwise_smul (f y) ((T') ^ (b + 1)) ((T') ^ (-b) • L') (hb hy)
+  rw [← mul_smul, ← zpow_add, show b + 1 + -b = 1 by omega, zpow_one] at hl
+  exact hD hl
 
 end QPainleve.ToricQConnection

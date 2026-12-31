@@ -7,7 +7,6 @@ module
 
 public import QPainleve.ToricQConnection.Cyclic.Flag.Translate
 public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Jet
-import TauCeti.LinearAlgebra.Span.Basic
 
 /-! # One pole bound tests every translate of a cyclic flag
 
@@ -39,22 +38,6 @@ local notation "T'" => z' ^ u' * F' ^ v'
 
 include h
 
-/-- A pole bound of order `b` automatically supplies the lower cutoff
-for any target submodule containing the first translate of the lattice. -/
-theorem zpow_smul_le_comap_of_pole
-    (hbez : (m : ℤ) * u' + a * v' = 1) {D : Submodule S N} (hD : (T') • L' ≤ D)
-    {σ : R →+* S} {f : M →ₛₗ[σ] N}
-    (ez : ∀ x, f (z x) = z' (f x)) (eF : ∀ x, f (F x) = F' (f x))
-    {b : ℤ} (hb : L ≤ ((T') ^ (-b) • L' : Submodule S N).comap f) :
-    (T) ^ (b + 1) • L ≤ D.comap f := by
-  have he := h.image_zpow_smul (z' := z') (F' := F') (f := f) ez eF hbez
-    (b + 1) (Fin.last r)
-  rw [h.flag.last] at he
-  have hu : span S (f '' L) ≤ (T') ^ (-b) • L' := span_image_le_iff.mpr fun _ hx ↦ hb hx
-  have hl := smul_mono_right ((T') ^ (b + 1)) hu
-  rw [smul_span, ← he, ← mul_smul, ← zpow_add, show b + 1 + -b = 1 by omega, zpow_one] at hl
-  exact fun x hx ↦ span_image_le_iff.mp (hl.trans hD) x hx
-
 /-- A single jet map tests inclusion at every degree for any chosen
 source stage and any target submodule containing the first lattice translate. -/
 theorem mapₛₗ_eq_zero_iff_forall_zpow_smul_le_comap
@@ -64,7 +47,7 @@ theorem mapₛₗ_eq_zero_iff_forall_zpow_smul_le_comap
     {b : ℤ} (hb : L ≤ ((T') ^ (-b) • L' : Submodule S N).comap f)
     (i : Fin (r + 1)) :
     Subquotient.mapₛₗ f ((h.flag.mem_Icc i).2.trans hb)
-      (h.zpow_smul_le_comap_of_pole hbez hD ez eF hb) = 0 ↔
+      (h.cyclic.zpow_smul_le_comap_of_pole h.relation hbez hD ez eF hb) = 0 ↔
       ∀ k : ℤ, (T) ^ k • C i ≤ ((T') ^ k • D : Submodule S N).comap f := by
   rw [Subquotient.mapₛₗ_eq_zero_iff]
   refine ⟨fun hi k ↦ ?_, fun he ↦ by simpa using he 0⟩
@@ -91,11 +74,13 @@ theorem forall_mapₛₗ_eq_zero_iff_span_image_zpow_smul_eq
       rankAtStalk (U.Subquotient L) (PrimeSpectrum.comap σ ⟨m, inferInstance⟩) ≤
         rankAtStalk (V.Subquotient L') ⟨m, inferInstance⟩) :
     (∀ i, Subquotient.mapₛₗ f ((h.flag.mem_Icc i).2.trans hb)
-      (h.zpow_smul_le_comap_of_pole h'.cyclic.bezout (h'.flag.mem_Icc i).1 ez eF hb) = 0) ↔
+      (h.cyclic.zpow_smul_le_comap_of_pole h.relation h'.cyclic.bezout
+        (h'.flag.mem_Icc i).1 ez eF hb) = 0) ↔
       ∀ k : ℤ, ∀ i, span S (f '' ((T) ^ k • C i : Submodule R M)) = (T') ^ k • C' i := by
   rw [h.flag.forall_mapₛₗ_eq_zero_iff_span_image_eq h'.flag
     (fun i ↦ (h.flag.mem_Icc i).2.trans hb)
-    (fun i ↦ h.zpow_smul_le_comap_of_pole h'.cyclic.bezout (h'.flag.mem_Icc i).1 ez eF hb)
+    (fun i ↦ h.cyclic.zpow_smul_le_comap_of_pole h.relation h'.cyclic.bezout
+        (h'.flag.mem_Icc i).1 ez eF hb)
     hv hs hr]
   constructor
   · intro he k i
