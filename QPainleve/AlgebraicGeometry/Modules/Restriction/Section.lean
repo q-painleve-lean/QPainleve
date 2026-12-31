@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.LineBundle.NonvanishingLocus
-import TauCeti.Algebra.Module.LocalizedModule.Away.Basic
+import QPainleve.AlgebraicGeometry.Modules.Restriction.BasicOpen
 import QPainleve.AlgebraicGeometry.LineBundle.Frame.Basic
 
 /-!
@@ -27,22 +27,6 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent] {L : X.Modules}
   [TauCeti.AlgebraicGeometry.SheafOfModules.isInvertible X L]
-
-/-- Restriction to a principal open is an isomorphism on sections of a
-quasi-coherent module if the defining function already acts bijectively. -/
-theorem isIso_map_basicOpen_of_bijective_smul {U : X.Opens} (hU : IsAffineOpen U)
-    (r : Γ(X, U)) (hr : Function.Bijective fun x : Γ(M, U) ↦ r • x)
-    {V : X.Opens} (h : V ≤ U) (hV : V = X.basicOpen r) :
-    IsIso (M.presheaf.map (homOfLE h).op) := by
-  subst V
-  have := hr.isLocalizedModule_id_powers
-  have := M.isLocalizedModule_basicOpenRestrict hU r
-  apply (ConcreteCategory.isIso_iff_bijective _).mpr
-  convert (IsLocalizedModule.bijective_iff_forall_isUnit (Submonoid.powers r)
-    (M.basicOpenRestrict r)).mpr
-      (IsLocalizedModule.map_units (LinearMap.id : Γ(M, U) →ₗ[Γ(X, U)] Γ(M, U))) using 1
-  funext x
-  rw [basicOpenRestrict_apply]
 
 /-- If tensoring a quasi-coherent module with a line bundle section is invertible, then
 the module is the direct image of its restriction to the nonvanishing locus. -/
@@ -72,6 +56,7 @@ theorem isIso_restrictAdjunction_unit_app_of_isIso_tensorWithSection
       rw [Hom.image_preimage_eq_opensRange_inf, Opens.opensRange_ι, inf_comm,
         L.basicOpen_eq_inf_nonvanishingLocus U.leTop s he hr]
     rw [restrictAdjunction_unit_app_app]
-    exact M.isIso_map_basicOpen_of_bijective_smul hU r h (j.image_preimage_le U) hj
+    exact M.isIso_map_basicOpen_of_bijective_smul hU.isCompact hU.isQuasiSeparated r h
+      (j.image_preimage_le U) hj
 
 end AlgebraicGeometry.Scheme.Modules

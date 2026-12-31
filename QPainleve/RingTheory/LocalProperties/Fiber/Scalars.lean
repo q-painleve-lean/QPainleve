@@ -9,6 +9,7 @@ public import TauCeti.RingTheory.LocalProperties.Fiber.Homology
 public import TauCeti.RingTheory.Pure.Basic
 import QPainleve.RingTheory.Pure.Algebra
 import QPainleve.LinearAlgebra.TensorProduct.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Kernel.Prod
 import TauCeti.LinearAlgebra.Submodule.Quotient
 
 /-!
@@ -121,7 +122,7 @@ theorem baseChange_prod_eq_zero_and_isUnit_iff_of_isPure
     {S : Type*} [CommRing S] [Algebra R S] (x : S ⊗[R] M) :
     (d.prod b).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
       (1 : S) ⊗ₜ[R] b e = 0 ∧ ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
-  rw [baseChange_prod_eq_zero_iff,
+  rw [prod_baseChange_apply_eq_zero_iff,
     and_assoc, and_left_comm,
     baseChange_eq_zero_and_isUnit_iff_existsUnique_units_smul_of_isPure he hd hev hp]
   apply and_congr_left

@@ -53,6 +53,32 @@ theorem exists_pi_mkQ_comap_equiv {A B : Type*} [AddCommGroup A] [Module R A]
   funext i
   exact LinearMap.quotientComapEquivOfSupEqTop_mk _ _ _ _
 
+/-- Surjectivity of the diagonal is unchanged by pullback along a map
+whose image spans the ambient module modulo the intersection of the rows. -/
+theorem surjective_pi_mkQ_comap_iff {A B : Type*} [AddCommGroup A] [Module R A]
+    [AddCommGroup B] [Module R B] (P : ι → Submodule R A) {f : B →ₗ[R] A}
+    (hf : LinearMap.range f ⊔ ⨅ i, P i = ⊤) :
+    Function.Surjective (LinearMap.pi fun i ↦ ((P i).comap f).mkQ) ↔
+      Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ) := by
+  obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P f
+    (fun i ↦ top_unique (hf.ge.trans (sup_le_sup_left (iInf_le P i) _)))
+  let d := LinearMap.pi fun i ↦ (P i).mkQ
+  have hr : LinearMap.range (d ∘ₗ f) = LinearMap.range d := by
+    rw [LinearMap.range_comp, map_eq_range_iff, codisjoint_iff]
+    simpa only [d, LinearMap.ker_pi, ker_mkQ] using hf
+  rw [← Function.Surjective.of_comp_iff' b.bijective]
+  change Function.Surjective (b.toLinearMap ∘ₗ _) ↔ _
+  rw [← hb, ← LinearMap.range_eq_top, ← LinearMap.range_eq_top, hr]
+
+/-- Pulling a family back along a surjection preserves and reflects
+surjectivity of the simultaneous quotient map. -/
+theorem surjective_pi_mkQ_comap_iff_of_surjective {A B : Type*} [AddCommGroup A] [Module R A]
+    [AddCommGroup B] [Module R B] (P : ι → Submodule R A) {f : B →ₗ[R] A}
+    (hf : Function.Surjective f) :
+    Function.Surjective (LinearMap.pi fun i ↦ ((P i).comap f).mkQ) ↔
+      Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ) := by
+  exact surjective_pi_mkQ_comap_iff P (by rw [LinearMap.range_eq_top.mpr hf, top_sup_eq])
+
 section Maps
 
 open Function

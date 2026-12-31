@@ -56,7 +56,8 @@ theorem isIndexStable_iff_diagonalIndex_inf_opposite_nonpos
   constructor
   · intro h D _ hD hd _
     obtain ⟨S, hS, heq⟩ :=
-      (isGreatest_diagonalIndex_and_isLeast_iSup_inf_opposite ha he hex hp hf hu hx hd hm hv hk).1.1
+      (isGreatest_diagonalIndex_and_isLeast_matchingIntersections
+        ha he hex hp hf hu hx hd hm hv hk).1.1
     rw [← heq]
     exact h.nonpos (fun e ↦ hD (top_unique (e ▸ hS.1))) hS.2.1
   · intro h
@@ -65,7 +66,7 @@ theorem isIndexStable_iff_diagonalIndex_inf_opposite_nonpos
     change 0 < diagonalIndex A S at hpos
     obtain ⟨D, hC, hle, hd, hr⟩ := hcover S hb ht hs hpos
     obtain ⟨hmax, -, hstrict⟩ :=
-      isGreatest_diagonalIndex_and_isLeast_iSup_inf_opposite ha he hex hp hf hu hx hd hm hv hk
+      isGreatest_diagonalIndex_and_isLeast_matchingIntersections ha he hex hp hf hu hx hd hm hv hk
     by_cases hD : D = ⊤
     · subst D
       obtain ⟨hc, hi⟩ := htop hC

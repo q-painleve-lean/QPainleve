@@ -12,7 +12,7 @@ import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Model.Cover
 public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Presentation
 import QPainleve.AlgebraicGeometry.VectorBundle.Trivialization
 import QPainleve.Order.Filter.Finite
-import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TwistingSheaf.Basic
 
 /-! # Local matrix presentations of positive twists -/
 
