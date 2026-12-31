@@ -82,4 +82,22 @@ for the original splitting applies to the relative frames as well. -/
     (σ).inverse ⋙ CategoryTheory.Prod.snd _ _ =
       (A).inverse ⋙ CategoryTheory.Prod.snd _ _ := by rfl
 
+local notation "ε" => CategoryTheory.Equivalence.prod (e) CategoryTheory.Equivalence.refl
+
+/-- The unit of the splitting is the unit of the composite of the fibre identification
+and the tensor equivalence, transported along the functor formulas. -/
+@[simp] theorem commonLineFramesSplitting_unitIso :
+    (σ).unitIso = ((ε).trans (A)).unitIso ≪≫
+      eqToIso (congrArg₂ (· ⋙ ·) (commonLineFramesSplitting_functor k o v d s hv U)
+        (commonLineFramesSplitting_inverse k o v d s hv U)).symm := by
+  exact (Iso.trans_refl (((ε).trans (A)).unitIso)).symm
+
+/-- The counit is the counit of the same composite. -/
+@[simp] theorem commonLineFramesSplitting_counitIso :
+    (σ).counitIso =
+      eqToIso (congrArg₂ (· ⋙ ·) (commonLineFramesSplitting_inverse k o v d s hv U)
+        (commonLineFramesSplitting_functor k o v d s hv U)) ≪≫
+          ((ε).trans (A)).counitIso := by
+  exact (Iso.refl_trans (((ε).trans (A)).counitIso)).symm
+
 end QPainleve.ToricQConnection.configurationStack

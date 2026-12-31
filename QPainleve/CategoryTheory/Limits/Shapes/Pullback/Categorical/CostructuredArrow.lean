@@ -120,11 +120,35 @@ local notation "E" => equivCostructuredArrow e t P₀ w h
   rfl
 
 /-- Forgetting the arrow recovers the first projection of the pullback. -/
-@[simp] theorem equivCostructuredArrow_comp_proj :
+@[simp] theorem equivCostructuredArrow_functor_comp_proj :
     (E).functor ⋙ CostructuredArrow.proj _ _ = π₁ F p := by rfl
 
 /-- The inverse equivalence also commutes strictly with the forgetful functors. -/
 @[simp] theorem equivCostructuredArrow_inverse_comp_π₁ :
     (E).inverse ⋙ π₁ F p = CostructuredArrow.proj _ _ := by rfl
+
+@[simp] theorem equivCostructuredArrow_unitIso_hom_app_fst (M : CategoricalPullback F p) :
+    ((E).unitIso.hom.app M).fst =
+      eqToHom ((equivCostructuredArrow_inverse_obj_fst e t P₀ w h
+        ((E).functor.obj M)).trans
+          (equivCostructuredArrow_functor_obj_left e t P₀ w h M)).symm := by rfl
+
+@[simp] theorem equivCostructuredArrow_unitIso_inv_app_fst (M : CategoricalPullback F p) :
+    ((E).unitIso.inv.app M).fst =
+      eqToHom ((equivCostructuredArrow_inverse_obj_fst e t P₀ w h
+        ((E).functor.obj M)).trans
+          (equivCostructuredArrow_functor_obj_left e t P₀ w h M)) := by rfl
+
+@[simp] theorem equivCostructuredArrow_counitIso_hom_app_left (M : CostructuredArrow G T) :
+    ((E).counitIso.hom.app M).left =
+      eqToHom ((equivCostructuredArrow_functor_obj_left e t P₀ w h
+        ((E).inverse.obj M)).trans
+          (equivCostructuredArrow_inverse_obj_fst e t P₀ w h M)) := by rfl
+
+@[simp] theorem equivCostructuredArrow_counitIso_inv_app_left (M : CostructuredArrow G T) :
+    ((E).counitIso.inv.app M).left =
+      eqToHom ((equivCostructuredArrow_functor_obj_left e t P₀ w h
+        ((E).inverse.obj M)).trans
+          (equivCostructuredArrow_inverse_obj_fst e t P₀ w h M)).symm := by rfl
 
 end CategoryTheory.Limits.CategoricalPullback

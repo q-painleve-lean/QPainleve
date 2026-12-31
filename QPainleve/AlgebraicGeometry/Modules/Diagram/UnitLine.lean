@@ -5,6 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.LineBundle.Pullback.Unit
 public import Mathlib.CategoryTheory.Groupoid.Discrete
 public import QPainleve.AlgebraicGeometry.Modules.Diagram.Invertible
 public import TauCeti.CategoryTheory.Bicategory.Functor.Core
@@ -24,81 +25,91 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 local notation "P" => InvertibleSheaf.pullback
 
-/-- The pulled-back unit comparison cancels the identity comparison after transport. -/
-theorem unitLine_id {S : Scheme.{u}} {f : S ⟶ S} (h : f = 𝟙 S) :
-    ε (P f) ≫ eqToHom (congrArg (fun g ↦ (P g).obj (𝟙_ _)) h) ≫
-      (InvertibleSheaf.pullbackId S).hom.app (𝟙_ _) = 𝟙 _ := by
+variable {J K : Type*} [Category* J] [Category* K] (X : J ⥤ Scheme.{u}) (Y : K ⥤ J)
+
+local notation "D" => Pseudofunctor.core
+  (Pseudofunctor.ObjectProperty.fullsubcategory (linesOn X))
+
+open TauCeti.Stack
+
+/-- Compatibility of the unit line with any representative of the identity. -/
+theorem linesOn_ε_mapId' {i : LocallyDiscrete Jᵒᵖ} (f : i ⟶ i) (h : f = 𝟙 i) :
+    (Core.isoMk (Functor.Monoidal.εIso (P (X.map f.as.unop)))).hom ≫
+      ((D).mapId' f h).hom.toNatTrans.app
+        (𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop)))) = 𝟙 _ := by
   subst f
-  rw [eqToHom_refl, Category.id_comp, NatTrans.IsMonoidal.unit]
-  rfl
+  rw [Pseudofunctor.mapId'_eq_mapId]
+  apply Core.hom_ext
+  change ε (P (X.map (𝟙 i.as.unop))) ≫
+    (((D).mapId i).hom.toNatTrans.app
+      (𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop))))).iso.hom = 𝟙 _
+  erw [Pseudofunctor.core_mapId_hom_app_iso_hom,
+    linesOn_mapId_hom_app]
+  exact InvertibleSheaf.ε_pullback_comp_pullbackId_hom_app (X.map_id i.as.unop)
 
-/-- Pullback along a composite acts on the unit by the two successive comparisons. -/
-theorem unitLine_comp {S T U : Scheme.{u}} {f : S ⟶ T} {g : T ⟶ U} {h : S ⟶ U}
-    (w : f ≫ g = h) :
-    ε (P h) ≫ (InvertibleSheaf.pullbackCompIsoOfEq w).inv.app (𝟙_ _) =
-      ε (P f) ≫ (P f).map (ε (P g)) := by
-  subst h
-  rw [InvertibleSheaf.pullbackCompIsoOfEq_inv_app, eqToHom_refl, Category.id_comp,
-    NatTrans.IsMonoidal.unit, comp_ε]
-
-variable {J : Type*} [Category* J] (X : J ⥤ Scheme.{u})
-
-/-- The tensor unit in each fibre, with its canonical pullback comparisons. -/
-def unitLine : TauCeti.Stack.terminal ⟶ (linesOn X).fullsubcategory.core := by
-  refine TauCeti.Stack.terminal.point
-    (fun i ↦ 𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop))))
-    (fun a ↦ Core.isoMk (Functor.Monoidal.εIso (P (X.map a.as.unop)))) ?_ ?_
+/-- Compatibility of the unit line with any representative of a composite. -/
+theorem linesOn_ε_mapComp' {i j k : LocallyDiscrete Jᵒᵖ} (a : i ⟶ j) (b : j ⟶ k)
+    (c : i ⟶ k) (h : a ≫ b = c) :
+    (Core.isoMk (Functor.Monoidal.εIso (P (X.map c.as.unop)))).hom ≫
+      ((D).mapComp' a b c h).hom.toNatTrans.app
+        (𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop)))) =
+      (Core.isoMk (Functor.Monoidal.εIso (P (X.map b.as.unop)))).hom ≫
+        ((D).map b).toFunctor.map
+          (Core.isoMk (Functor.Monoidal.εIso (P (X.map a.as.unop)))).hom := by
+  subst c
+  rw [Pseudofunctor.mapComp'_eq_mapComp]
+  apply Core.hom_ext
+  change ε (P (X.map (b.as.unop ≫ a.as.unop))) ≫
+    (((D).mapComp a b).hom.toNatTrans.app
+      (𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop))))).iso.hom =
+    ε (P (X.map b.as.unop)) ≫ (P (X.map b.as.unop)).map (ε (P (X.map a.as.unop)))
+  erw [Pseudofunctor.core_mapComp_hom_app_iso_hom,
+    linesOn_mapComp_hom_app]
+  exact InvertibleSheaf.ε_pullback_comp_pullbackCompIsoOfEq_inv_app
+    (X.map_comp b.as.unop a.as.unop).symm
+-- Expose the point so its value is definitionally the tensor unit on every test scheme.
+/-- The unit line defines a point of the line groupoids along any test diagram. -/
+@[expose] def unitLine : terminal ⟶ Y.op.toPseudofunctor.comp (D) := by
+  refine terminal.point
+    (fun i ↦ 𝟙_ (Core (InvertibleSheaf (X.obj (Y.obj i.as.unop)))))
+    (fun a ↦ Core.isoMk (Functor.Monoidal.εIso (P (X.map (Y.map a.as.unop))))) ?_ ?_
   · intro i
-    apply Core.hom_ext
-    change ε (P (X.map (𝟙 i.as.unop))) ≫
-      (((linesOn X).fullsubcategory.core.mapId i).hom.toNatTrans.app
-        (𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop))))).iso.hom = 𝟙 _
-    erw [Pseudofunctor.core_mapId_hom_app_iso_hom]
-    erw [linesOn_mapId_hom_app]
-    exact unitLine_id (X.map_id i.as.unop)
+    rw [Pseudofunctor.comp_mapId_eq_mapId']
+    exact linesOn_ε_mapId' X (Y.op.toPseudofunctor.map (𝟙 i))
+      (CategoryTheory.obj_ext_of_isDiscrete (Y.op.toPseudofunctor.mapId i).hom)
   · intro i j k a b
-    apply Core.hom_ext
-    change ε (P (X.map (b.as.unop ≫ a.as.unop))) ≫
-      (((linesOn X).fullsubcategory.core.mapComp a b).hom.toNatTrans.app
-        (𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop))))).iso.hom =
-      ε (P (X.map b.as.unop)) ≫ (P (X.map b.as.unop)).map (ε (P (X.map a.as.unop)))
-    erw [Pseudofunctor.core_mapComp_hom_app_iso_hom]
-    erw [linesOn_mapComp_hom_app]
-    exact unitLine_comp (X.map_comp b.as.unop a.as.unop).symm
+    rw [Pseudofunctor.comp_mapComp_eq_mapComp']
+    exact linesOn_ε_mapComp' X (Y.op.toPseudofunctor.map a) (Y.op.toPseudofunctor.map b)
+      (Y.op.toPseudofunctor.map (a ≫ b))
+      (CategoryTheory.obj_ext_of_isDiscrete (Y.op.toPseudofunctor.mapComp a b).hom).symm
 
-/-- The component at a scheme is constant at its unit line. -/
-@[simp] theorem unitLine_app_toFunctor (i : LocallyDiscrete Jᵒᵖ) :
-    ((unitLine X).app i).toFunctor =
-      (Functor.const _).obj (𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop)))) := by rfl
+@[simp] theorem unitLine_app_toFunctor (i : LocallyDiscrete Kᵒᵖ) :
+    ((unitLine X Y).app i).toFunctor =
+      (Functor.const _).obj (𝟙_ (Core (InvertibleSheaf (X.obj (Y.obj i.as.unop))))) := by
+  unfold unitLine
+  generalize_proofs
+  erw [terminal.point_app_toFunctor]
+  · rfl
+  · assumption
 
-/-- The value of the unit section at any object of the terminal fibre. -/
-theorem unitLine_app_obj (i : LocallyDiscrete Jᵒᵖ)
-    (x : (TauCeti.Stack.terminal (C := J)).obj i) :
-    ((unitLine X).app i).toFunctor.obj x =
-      𝟙_ (Core (InvertibleSheaf (X.obj i.as.unop))) := by
-  rw [unitLine_app_toFunctor]
-  rfl
+@[simp] theorem unitLine_naturality_hom_app {i j : LocallyDiscrete Kᵒᵖ} (a : i ⟶ j)
+    (x : (terminal (C := K)).obj i) :
+    ((unitLine X Y).naturality a).hom.toNatTrans.app x =
+      (Core.isoMk (Functor.Monoidal.εIso (P (X.map (Y.map a.as.unop))))).hom := by
+  unfold unitLine
+  generalize_proofs
+  erw [terminal.point_naturality_hom_app]
+  · rfl
+  · assumption
 
-local notation "𝓛" => Pseudofunctor.core (Pseudofunctor.ObjectProperty.fullsubcategory (linesOn X))
-
-/-- Pullback carries the unit line by its monoidal unit comparison. -/
-@[simp] theorem unitLine_naturality_hom_app {i j : LocallyDiscrete Jᵒᵖ} (a : i ⟶ j)
-    (x : (TauCeti.Stack.terminal (C := J)).obj i) :
-    ((unitLine X).naturality a).hom.toNatTrans.app x =
-      eqToHom (unitLine_app_obj X j ((TauCeti.Stack.terminal.map a).toFunctor.obj x)) ≫
-        (Core.isoMk (Functor.Monoidal.εIso (P (X.map a.as.unop)))).hom ≫
-        eqToHom (congrArg ((𝓛).map a).toFunctor.obj (unitLine_app_obj X i x).symm) := by
-  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
-  rfl
-
-/-- The inverse comparison from the pulled-back unit line. -/
-@[simp] theorem unitLine_naturality_inv_app {i j : LocallyDiscrete Jᵒᵖ} (a : i ⟶ j)
-    (x : (TauCeti.Stack.terminal (C := J)).obj i) :
-    ((unitLine X).naturality a).inv.toNatTrans.app x =
-      eqToHom (congrArg ((𝓛).map a).toFunctor.obj (unitLine_app_obj X i x)) ≫
-        (Core.isoMk (Functor.Monoidal.εIso (P (X.map a.as.unop)))).inv ≫
-        eqToHom (unitLine_app_obj X j ((TauCeti.Stack.terminal.map a).toFunctor.obj x)).symm := by
-  erw [eqToHom_refl, Category.id_comp, eqToHom_refl, Category.comp_id]
-  rfl
+@[simp] theorem unitLine_naturality_inv_app {i j : LocallyDiscrete Kᵒᵖ} (a : i ⟶ j)
+    (x : (terminal (C := K)).obj i) :
+    ((unitLine X Y).naturality a).inv.toNatTrans.app x =
+      (Core.isoMk (Functor.Monoidal.εIso (P (X.map (Y.map a.as.unop))))).inv := by
+  unfold unitLine
+  generalize_proofs
+  erw [terminal.point_naturality_inv_app]
+  · rfl
+  · assumption
 
 end AlgebraicGeometry.Scheme.Modules
