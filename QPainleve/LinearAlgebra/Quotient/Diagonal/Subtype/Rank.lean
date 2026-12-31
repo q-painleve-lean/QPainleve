@@ -61,7 +61,7 @@ local notation "U" S:arg =>
 /-- If the solution module stays embedded after base change, the diagonal
 on the remaining rows inside the recomputed fixed kernel has the same
 rank. Every further relaxation gives simultaneous lifts. -/
-theorem baseChange_moving_of_fixed [Finite ι] {r : ℕ}
+theorem baseChange_comap_subtype_of_injective [Finite ι] {r : ℕ}
     (H : HasDiagonalRank P r)
     (S : Type*) [CommRing S] [Algebra R S]
     (hi : Injective ((⨅ i, P i).subtype.lTensor S)) :

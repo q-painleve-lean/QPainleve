@@ -57,6 +57,6 @@ theorem finite_and_index_filtrationDiagonal_baseChange_of_isRayEquivariant
     (fun i j _ ↦ by
       rw [rankAtStalk_grade_of_lattice_shifts (F := P i) (hshift i) (hu i) j]
       exact hd i) K
-  exact ⟨hk, hq, hidx.trans (Finset.index_eq_of_constant_grades (c := c) (d := d) hr a)⟩
+  exact ⟨hk, hq, hidx.trans (Finset.interval_index_min (c := c) (d := d) hr a)⟩
 
 end QPainleve.IntegralTorus

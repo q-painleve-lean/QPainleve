@@ -30,7 +30,7 @@ theorem interval_index (d : I → ℕ) {l c : I → ℤ} (h : l ≤ c) (e : ℤ)
 
 /-- For constant ranks on each row, the signed sum of the intervening
 grades recovers the weighted formula at the new cut. -/
-theorem index_eq_of_constant_grades {c : I → ℤ} {r e : ℤ} {d : I → ℕ}
+theorem interval_index_min {c : I → ℤ} {r e : ℤ} {d : I → ℕ}
     (he : r = e - ∑ i, c i * (d i : ℤ)) (l : I → ℤ) :
     r + ↑(∑ i, ∑ _ : Set.Ico (min (l i) (c i)) (c i), d i) -
       ↑(∑ i, ∑ _ : Set.Ico (min (l i) (c i)) (l i), d i) =

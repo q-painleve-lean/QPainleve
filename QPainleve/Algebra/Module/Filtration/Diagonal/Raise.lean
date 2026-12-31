@@ -121,6 +121,6 @@ theorem of_surjective_index [Nontrivial R] (H : HasDiagonalRank (fun i ↦ F i (
     ∃ s : ℕ, HasDiagonalRank (fun i ↦ F i (l i)) s ∧
       (s : ℤ) = e - ∑ i, l i * (d i : ℤ) := by
   obtain ⟨s, hs, hsum⟩ := H.of_surjective_eq_sum ha hs hf hp (fun i _ ↦ d i) hd
-  exact ⟨s, hs, hsum.trans (Finset.index_eq_of_constant_grades (c := c) (d := d) he l)⟩
+  exact ⟨s, hs, hsum.trans (Finset.interval_index_min (c := c) (d := d) he l)⟩
 
 end Submodule.HasDiagonalRank

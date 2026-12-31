@@ -89,13 +89,13 @@ theorem exists_forall_hasDiagonalRank_of_geometrically_stable [Nontrivial R] :
     refine ⟨n, fun a h₀ h₁ ↦ ?_⟩
     obtain ⟨w, hw, hw'⟩ := hn a h₀ h₁
     have hf' i := hflat i (a i)
-    refine ⟨w, hw, hw'.trans (Finset.index_eq_of_constant_grades
+    refine ⟨w, hw, hw'.trans (Finset.interval_index_min
       (c := c) (d := d) hr a), fun S _ _ ↦ ?_⟩
     have heq : U S = ⨅ i : I, (P i (a i)).baseChange S := by
       refine iInf_congr fun i ↦ ?_
       rw [h₀ i i.property]
     rw [heq]
-    exact hw.baseChange_moving_of_fixed (p := p) S
+    exact hw.baseChange_comap_subtype_of_injective (p := p) S
       ((isPure_iInf_of_surjective_pi_mkQ hw.surjective).lTensor_injective S)
   intro m hm
   obtain ⟨K, _, _, hK, hstable⟩ := hs m hm
