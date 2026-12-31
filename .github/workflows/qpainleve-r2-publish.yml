@@ -52,6 +52,7 @@ jobs:
         if: steps.bundle.outputs.cache-hit == 'true'
         env:
           CI_SHA: ${{ github.event.workflow_run.head_sha }}
+          QPAINLEVE_R2_RECOVER_ACTIVE: ${{ vars.QPAINLEVE_R2_RECOVER_ACTIVE }}
           QPAINLEVE_R2_BUCKET_ENDPOINT: ${{ vars.QPAINLEVE_R2_BUCKET_ENDPOINT }}
           QPAINLEVE_R2_KEY: ${{ secrets.QPAINLEVE_R2_KEY }}
         run: python3 scripts/qpainleve_bundle.py "$RUNNER_TEMP/lake-bundle"
