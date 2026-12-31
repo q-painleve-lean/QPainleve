@@ -35,6 +35,21 @@ variable (M : (projectiveLine R).Modules) (a b : ℤ)
 local notation "e(" i ")" =>
   chartGenerator (a + b) (coord R i) (coord_mem R i) T (inf_basicOpen_coord_le R i)
 
+/-- Twisting preserves and reflects injectivity of restriction from either
+chart to the torus, for an arbitrary module. -/
+theorem injective_restrict_inf_basicOpen_coord_tensor_twistingSheaf_iff (n : ℤ) (i : Fin 2) :
+    Function.Injective
+      ((M ⊗ 𝒪(n)).presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op) ↔
+    Function.Injective (M.presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op) := by
+  rw [← EquivLike.injective_comp (chartTensorEquiv M n (coord R i) (coord_mem R i) le_rfl),
+    ← EquivLike.comp_injective _ (chartTensorEquiv M n (coord R i) (coord_mem R i)
+      (inf_basicOpen_coord_le R i))]
+  apply iff_of_eq
+  congr 1
+  funext x
+  rw [Function.comp_apply, Function.comp_apply, chartTensorEquiv_apply, chartTensorEquiv_apply,
+    Scheme.Modules.map_tmulRight, res_chartGenerator]
+
 /-- Identify the twist at zero and infinity with the original module
 on the torus. The standard generators become `X ^ (-a)` and `X ^ b`. -/
 noncomputable def untwistOnTorus :

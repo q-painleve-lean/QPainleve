@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Basic
 public import TauCeti.AlgebraicGeometry.VectorBundle.Affine.Basic
 import QPainleve.AlgebraicGeometry.Modules.Restriction.AffineCover
-import QPainleve.AlgebraicGeometry.Modules.Restriction.Section
+import QPainleve.AlgebraicGeometry.Modules.Restriction.BasicOpen
 import TauCeti.Algebra.Regular.SMul
 
 /-! # Extension across both ends of the projective line -/
@@ -65,31 +65,31 @@ theorem injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree
     (isAffineOpen_basicOpen_coord R i)
   exact injective_restrict_inf_basicOpen_coord R M i
 
-/-- A torus map into a bundle extends uniquely exactly when it preserves
-both chart images. The source can be any quasi-coherent module. -/
-theorem existsUnique_appₗ_inf_eq_iff_mapsTo_chartRange [M.IsQuasicoherent]
-    (hn : isFiniteLocallyFree P N) (f : Γ(M, T) →ₗ[Γ(P, T)] Γ(N, T)) :
+variable [M.IsQuasicoherent] [N.IsQuasicoherent]
+
+/-- A torus map extends uniquely exactly when it preserves both chart images.
+Only the target needs injective restrictions to the torus. -/
+theorem existsUnique_appₗ_inf_eq_iff_mapsTo_chartRange
+    (hn : ∀ i, Function.Injective (N.presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op))
+    (f : Γ(M, T) →ₗ[Γ(P, T)] Γ(N, T)) :
     (∃! φ : M ⟶ N, φ.appₗ T = f) ↔
-      ∀ i, Set.MapsTo f (chartRange R M i) (chartRange R N i) := by
-  have := hn.2
-  exact existsUnique_appₗ_eq_iff_mapsTo
+      ∀ i, Set.MapsTo f (chartRange R M i) (chartRange R N i) :=
+  existsUnique_appₗ_eq_iff_mapsTo
     ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))
     (isAffineOpen_basicOpen_coord R) (iSup_basicOpen_coord_eq_top R) (inf_basicOpen_coord_le R)
-    (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R hn) f
+    hn f
 
-/-- A linear map on the torus extends to a bundle isomorphism iff
-it is bijective on both chart images. -/
+/-- When both modules restrict injectively, a torus map extends to an
+isomorphism exactly when it is bijective on both chart images. -/
 theorem existsUnique_iso_appₗ_inf_eq_iff_bijOn_chartRange
-    (hm : isFiniteLocallyFree P M) (hn : isFiniteLocallyFree P N)
+    (hm : ∀ i, Function.Injective (M.presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op))
+    (hn : ∀ i, Function.Injective (N.presheaf.map (homOfLE (inf_basicOpen_coord_le R i)).op))
     (f : Γ(M, T) →ₗ[Γ(P, T)] Γ(N, T)) :
     (∃! φ : M ≅ N, φ.hom.appₗ T = f) ↔
-      ∀ i, Set.BijOn f (chartRange R M i) (chartRange R N i) := by
-  have := hm.2
-  have := hn.2
-  exact existsUnique_iso_appₗ_eq_iff_bijOn
+      ∀ i, Set.BijOn f (chartRange R M i) (chartRange R N i) :=
+  existsUnique_iso_appₗ_eq_iff_bijOn
     ((isAffineOpen_basicOpen_coord R 0).inf (isAffineOpen_basicOpen_coord R 1))
     (isAffineOpen_basicOpen_coord R) (iSup_basicOpen_coord_eq_top R) (inf_basicOpen_coord_le R)
-    (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R hm)
-    (injective_restrict_inf_basicOpen_coord_of_isFiniteLocallyFree R hn) f
+    hm hn f
 
 end TauCeti.AlgebraicGeometry.projectiveLine
