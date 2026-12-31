@@ -21,11 +21,11 @@ namespace LinearMap
 
 variable {K V E F : Type*} [Field K] [IsAlgClosed K] [AddCommGroup V] [Module K V]
   [AddCommGroup E] [Module K E] [FiniteDimensional K E] [Nontrivial E]
-  [AddCommGroup F] [Module K F] {ev : V →ₗ[K] (E →ₗ[K] F)}
+  [AddCommGroup F] [Module K F] (ev : V →ₗ[K] (E →ₗ[K] F))
 
 /-- If nonzero vectors evaluate to injections and `x` evaluates to a bijection,
 every vector is a unique scalar multiple of `x`. -/
-theorem existsUnique_eq_smul_of_injective_apply
+theorem existsUnique_eq_smul_of_injective_apply_of_bijective_apply
     (h : ∀ z, z ≠ 0 → Function.Injective (ev z)) {x : V}
     (hx : Function.Bijective (ev x)) (y : V) :
     ∃! c : K, y = c • x := by
@@ -54,7 +54,7 @@ theorem rank_le_one_of_bijective_apply
   obtain ⟨x, hx⟩ := exists_ne (0 : V)
   refine ⟨x, fun y ↦ ?_⟩
   obtain ⟨c, hc, _⟩ :=
-    existsUnique_eq_smul_of_injective_apply (fun z hz ↦ (h z hz).1) (h x hx) y
+    ev.existsUnique_eq_smul_of_injective_apply_of_bijective_apply (fun z hz ↦ (h z hz).1) (h x hx) y
   exact ⟨c, hc.symm⟩
 
 end LinearMap

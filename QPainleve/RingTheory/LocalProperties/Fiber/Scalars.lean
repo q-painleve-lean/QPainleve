@@ -7,6 +7,7 @@ module
 
 public import TauCeti.RingTheory.LocalProperties.Fiber.Homology
 public import TauCeti.RingTheory.Pure.Basic
+import QPainleve.LinearAlgebra.TensorProduct.Kernel.BaseChange
 import QPainleve.RingTheory.Pure.Algebra
 import QPainleve.LinearAlgebra.TensorProduct.Basic
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
@@ -57,6 +58,8 @@ theorem ker_baseChange_eq_span_singleton_of_finrank_le_one {d : M →ₗ[R] N} {
   refine le_antisymm hS ?_
   rw [Submodule.span_singleton_le_iff_mem, mem_ker, baseChange_tmul, he, TensorProduct.tmul_zero]
 
+section
+
 variable {A : Type*} [Ring A] [Algebra R A]
   {d : M →ₗ[R] N} {e : M} (he : d e = 0)
   (hd : ∀ (I : Ideal R) [I.IsMaximal],
@@ -103,5 +106,28 @@ theorem baseChange_eq_zero_and_isUnit_iff_existsUnique_units_smul_of_isPure
     refine ⟨?_, c.isUnit⟩
     rw [← baseChange_eq_zero_iff_existsUnique_smul_of_isPure he hd hp']
     rw [map_smul, baseChange_tmul, he, TensorProduct.tmul_zero, smul_zero]
+
+end
+
+variable {P : Type*} [AddCommGroup P] [Module R P]
+
+/-- On the invertible locus of a universally scalar system, adding equations
+`b` amounts to imposing their value on the distinguished solution. Their
+target need not be flat. The dimension hypothesis concerns only `d`. -/
+theorem baseChange_prod_eq_zero_and_isUnit_iff_of_isPure
+    (d : M →ₗ[R] N) {e : M} (he : d e = 0)
+    (hd : ∀ (I : Ideal R) [I.IsMaximal],
+      finrank I.ResidueField (ker (d.baseChange I.ResidueField)) ≤ 1)
+    {A : Type*} [Ring A] [Algebra R A] {ev : M →ₗ[R] A} (hev : ev e = 1)
+    (hp : (Algebra.linearMap R A).IsPure) (b : M →ₗ[R] P)
+    {S : Type*} [CommRing S] [Algebra R S] (x : S ⊗[R] M) :
+    (d.prod b).baseChange S x = 0 ∧ IsUnit (ev.baseChange S x) ↔
+      (1 : S) ⊗ₜ[R] b e = 0 ∧ ∃! c : Sˣ, x = c.val • ((1 : S) ⊗ₜ[R] e) := by
+  rw [← mem_ker, ker_baseChange_prod, Submodule.mem_inf, mem_ker, mem_ker,
+    and_assoc, and_left_comm,
+    baseChange_eq_zero_and_isUnit_iff_existsUnique_units_smul_of_isPure he hd hev hp]
+  apply and_congr_left
+  rintro ⟨c, rfl, _⟩
+  rw [map_smul, baseChange_tmul, c.isUnit.smul_eq_zero]
 
 end LinearMap

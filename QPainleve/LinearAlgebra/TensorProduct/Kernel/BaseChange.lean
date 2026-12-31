@@ -7,14 +7,16 @@ module
 
 public import Mathlib.LinearAlgebra.Prod
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
-public import Mathlib.LinearAlgebra.Dimension.Finrank
-import TauCeti.Algebra.Module.LinearMap.Index
+import Mathlib.RingTheory.Flat.Equalizer
+import Mathlib.LinearAlgebra.Basis.VectorSpace
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Prod
 
-/-! # Kernels of pairs of maps and fibre dimensions after base change -/
+/-! # Kernels of pairs of maps and scalar extension in towers -/
 
 public section
+
+open scoped TensorProduct
 
 namespace LinearMap
 
@@ -31,17 +33,16 @@ theorem ker_baseChange_prod {R M N P : Type*} [CommSemiring R]
 
 variable {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
 
-/-- In a tower through a field, the kernel after direct base change has
-the same finite rank as the kernel over the intermediate field. -/
-theorem finrank_ker_baseChange_eq_of_isScalarTower (d : M →ₗ[R] N)
-    (K L : Type*) [Field K] [CommRing L] [Nontrivial L]
+/-- Over an intermediate field, extending the kernel to the top of a tower
+gives the kernel of the directly extended map. -/
+noncomputable def tensorKerEquivOfIsScalarTower (d : M →ₗ[R] N)
+    (K L : Type*) [Field K] [CommRing L]
     [Algebra R K] [Algebra R L] [Algebra K L] [IsScalarTower R K L] :
-    Module.finrank L (ker (d.baseChange L)) = Module.finrank K (ker (d.baseChange K)) := by
-  rw [← finrank_ker_baseChange L (d.baseChange K)]
-  symm
-  refine (kerEquivOfComp
+    L ⊗[K] ker (d.baseChange K) ≃ₗ[L] ker (d.baseChange L) := by
+  refine (tensorKerEquiv L L (d.baseChange K)).trans (kerEquivOfComp
     (TensorProduct.AlgebraTensorModule.cancelBaseChange R K L L M)
-    (TensorProduct.AlgebraTensorModule.cancelBaseChange R K L L N) ?_).finrank_eq
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange R K L L N) ?_)
+  change _ ∘ₗ ((d.baseChange K).baseChange L) = _
   rw [baseChange_baseChange, LinearEquiv.comp_symm_cancel_left]
 
 end LinearMap
