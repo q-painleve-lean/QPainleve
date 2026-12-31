@@ -42,8 +42,7 @@ open TauCeti.Stack
 local notation "S" => Over (Spec (CommRingCat.of k))
 local notation "J" => fppfTopology.over (Spec (CommRingCat.of k))
 
-local instance (U : S) : ((J).over U).WEqualsLocallyBijective (Type 1) :=
-  GrothendieckTopology.wEqualsLocallyBijective_type_max.{1} _
+attribute [local instance] wEqualsLocallyBijective_fppfOver
 
 variable {T : LocallyDiscrete (Over (Spec (CommRingCat.of k)))ᵒᵖ ⥤ᵖ Cat.{1, 2}}
     (α : T ⟶ configurationStack k o v d roots)

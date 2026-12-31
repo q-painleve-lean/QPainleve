@@ -66,8 +66,7 @@ theorem faithful_stableScalarFamilyProjection_iff :
   exact forall_congr' (isThin_scalarDiagram_obj_iff (P))
 
 -- Fix the universe of the local bijectivity criterion on slices of the big site.
-local instance (U : S) : ((J).over U).WEqualsLocallyBijective (Type 1) :=
-  GrothendieckTopology.wEqualsLocallyBijective_type_max.{1} _
+attribute [local instance] wEqualsLocallyBijective_fppfOver
 
 /-- If the vertical automorphisms are scalar, arrows of the rigidification
 are determined by their underlying arrows of configurations. -/

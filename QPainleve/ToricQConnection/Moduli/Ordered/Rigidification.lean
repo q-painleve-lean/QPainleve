@@ -54,8 +54,9 @@ local notation "J" => fppfTopology.over (Spec (CommRingCat.of k))
 local notation "Q" => stableScalarFamily k o v d roots s r
 local notation "π" => stableFamilyScalarProjection k o v d roots s r
 
--- Fix the universe of the local bijectivity criterion on slices of the big site.
-local instance (U : S) : ((J).over U).WEqualsLocallyBijective (Type 1) :=
+/-- Local bijectivity on fppf slices for presheaves valued in `Type 1`. -/
+local instance wEqualsLocallyBijective_fppfOver (U : S) :
+    ((J).over U).WEqualsLocallyBijective (Type 1) :=
   GrothendieckTopology.wEqualsLocallyBijective_type_max.{1} _
 
 /-- The fppf stack associated to the relative scalar quotient of stable families. -/

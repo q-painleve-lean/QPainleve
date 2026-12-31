@@ -45,8 +45,7 @@ local notation "J" => fppfTopology.over (Spec (CommRingCat.of k))
 local notation "π" => stableFamilyScalarProjection k o v d roots s r
 local notation "q" => toStableRigidification k o v d roots s r
 
-local instance (U : S) : ((J).over U).WEqualsLocallyBijective (Type 1) :=
-  GrothendieckTopology.wEqualsLocallyBijective_type_max.{1} _
+attribute [local instance] wEqualsLocallyBijective_fppfOver
 
 instance : (q).IsRelativeGerbe J := by
   have : (π).IsLocallyEssSurj J := isLocallyEssSurj_of_essSurj (π) fun _ ↦ by infer_instance
