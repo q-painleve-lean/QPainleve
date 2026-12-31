@@ -39,6 +39,26 @@ variable {B : Type*} [Bicategory B] {a b c d i j w z : B}
     {l : c ⟶ w} {r : w ⟶ c} {l' : d ⟶ z} {r' : z ⟶ d}
     {u : c ⟶ d} {h : w ⟶ z} (adj : l ⊣ r) (adj' : l' ⊣ r')
 
+/-- Pasting a square with the mate of a second square preserves compatible
+two-cells. Neither square needs to be invertible. -/
+theorem hcomp_mateEquiv_naturality {F : a ⟶ w} {F' : b ⟶ z}
+    {t t' : a ⟶ b} {u' : c ⟶ d} {h' : w ⟶ z}
+    {P : F ≫ h ⟶ t ≫ F'} {P' : F ≫ h' ⟶ t' ≫ F'}
+    {q : u ≫ l' ⟶ l ≫ h} {q' : u' ≫ l' ⟶ l ≫ h'}
+    {σ : t ⟶ t'} {τ : u ⟶ u'} {η : h ⟶ h'}
+    (hp : F ◁ η ≫ P' = P ≫ σ ▷ F')
+    (hq : τ ▷ l' ≫ q' = q ≫ l ◁ η) :
+    (F ≫ r) ◁ τ ≫ rightAdjointSquare.hcomp (mateEquiv adj adj' q') P' =
+      rightAdjointSquare.hcomp (mateEquiv adj adj' q) P ≫ σ ▷ (F' ≫ r') := by
+  simp only [rightAdjointSquare.hcomp]
+  calc
+    _ = 𝟙 _ ⊗≫ F ◁ (r ◁ τ ≫ mateEquiv adj adj' q') ⊗≫ P' ▷ r' ⊗≫ 𝟙 _ := by
+      bicategory
+    _ = 𝟙 _ ⊗≫ F ◁ mateEquiv adj adj' q ⊗≫ (F ◁ η ≫ P') ▷ r' ⊗≫ 𝟙 _ := by
+      rw [(adj.whiskerLeft_comp_mateEquiv_eq_iff adj').mpr hq]
+      bicategory
+    _ = _ := by rw [hp]; bicategory
+
 /-- An invertible square and its mate cancel past the counits of two adjunctions. -/
 theorem whiskerLeft_inv_mateEquiv_counit (q : u ≫ l' ≅ l ≫ h) :
     r ◁ q.inv ≫ (α_ r u l').inv ≫ (mateEquiv adj adj' q.hom) ▷ l' ≫

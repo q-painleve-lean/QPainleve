@@ -35,15 +35,8 @@ theorem comparisonSquare_naturality {a b c d w z : B}
       (comparisonSquare p q).hom ≫ σ ▷ (e'.hom ≫ f'.inv) := by
   have hp' : e.hom ◁ η ≫ p'.inv = p.inv ≫ σ ▷ e'.hom := by
     exact (CommSq.vert_inv (g := p) (h := p') ⟨hp⟩).w
-  simp only [comparisonSquare_hom, rightAdjointSquare.hcomp]
-  calc
-    _ = 𝟙 _ ⊗≫ e.hom ◁ (f.inv ◁ τ ≫ mateEquiv f.adj f'.adj q'.hom) ⊗≫
-        p'.inv ▷ f'.inv ⊗≫ 𝟙 _ := by bicategory
-    _ = 𝟙 _ ⊗≫ e.hom ◁ mateEquiv f.adj f'.adj q.hom ⊗≫
-        (e.hom ◁ η ≫ p'.inv) ▷ f'.inv ⊗≫ 𝟙 _ := by
-      rw [(Adjunction.whiskerLeft_comp_mateEquiv_eq_iff f.adj f'.adj).mpr hq]
-      bicategory
-    _ = _ := by rw [hp']; bicategory
+  rw [comparisonSquare_hom, comparisonSquare_hom]
+  exact f.adj.hcomp_mateEquiv_naturality f'.adj hp' hq
 
 variable {I : Type*} [Bicategory I] {A D : I → B} {w z : B}
     {e : ∀ i, A i ≌ w} {d : ∀ i, D i ≌ z}
