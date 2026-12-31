@@ -7,6 +7,8 @@ module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.Basic
 public import QPainleve.LinearAlgebra.Quotient.Diagonal.Induced
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Exact
+import QPainleve.LinearAlgebra.Quotient.Diagonal.Reindex
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Residue.Reindex
 import QPainleve.ToricQConnection.Filtration.Opposite.Jets
 
@@ -79,9 +81,19 @@ theorem finite_and_diagonalIndex_eq_sub_sub_of_opposite :
   have h₁ := finite_cokernel_filtrationDiagonal_comap_of_rayEquivariant he hs ha hex
     (fun i ↦ by have := hf i; infer_instance) hv hp 0
   rw [filtrationDiagonal_def] at h₀ h₁
-  refine finite_and_diagonalIndex_eq_sub_sub_of_injective (fun j ↦ F j 0) hv A
-    (funext fun i ↦ congrFun (hv.extend_apply P (fun _ ↦ ⊤) i) 0) S (H) ?_ hne
-    inf_le_left ?_ ?_
+  have hP (i) : F (v i) 0 = P i 0 := congrFun (hv.extend_apply P (fun _ ↦ ⊤) i) 0
+  have hker : FiniteDimensional K (ker G) := by
+    rw [ker_pi_mkQ_comap_subtype_eq A (H) (fun i ↦ ¬(v i = u ∨ v i = -u)) ?_]
+    · exact finiteDimensional_ker_pi_mkQ_comap A (H).injective_subtype
+    intro i hi
+    rw [← hP i]
+    rcases not_not.mp hi with hi | hi
+    · rw [hi]
+      exact inf_le_left.trans inf_le_left
+    · rw [hi]
+      exact inf_le_left.trans inf_le_right
+  refine ⟨hker, finite_and_diagonalIndex_eq_sub_sub_of_injective (fun j ↦ F j 0) hv A
+    (funext hP) S (H) ?_ hne ?_ ?_⟩
   · intro j hj
     rw [Function.extend_apply' _ _ _ hj, Pi.top_apply]
     exact le_top
