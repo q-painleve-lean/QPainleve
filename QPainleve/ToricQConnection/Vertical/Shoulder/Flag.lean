@@ -37,7 +37,7 @@ theorem positiveShoulderFlagEquiv_trans_scalarFlagEquiv
     (c : Fin n → R) (d : Fin n → ℕ) :
     let hH : P₀ ⊓ Q₀ ≤ (P₀ ⊓ Q₀).comap X := fun _ hx ↦ ⟨h₀ hx.1, hQ hx.2⟩
     let hK : P₁ ⊓ Q₀ ≤ (P₁ ⊓ Q₀).comap X := fun _ hx ↦ ⟨h₁ hx.1, hQ hx.2⟩
-    (positiveShoulderFlagEquiv hP hs h₀ h₁ hH hK c d).trans
+    (positiveShoulderFlagEquiv hP hs h₀ h₁ hH c d).trans
         (Subquotient.scalarFlagEquiv X hH hK c d (inf_le_inf_right Q₀ hP)) =
       (Subquotient.scalarFlagEquiv X h₀ h₁ c d hP).trans (scalarFlagInfEquiv hP hQ h₁ hs) := by
   intro hH hK
@@ -55,13 +55,16 @@ section Negative
 
 variable (hQ : Q₀ ≤ Qm) (hs : Qm ≤ P₁ ⊔ Q₀)
     {F : M ≃ₗ[R] M} (hf : Q₀.map F.toLinearMap = Qm) (hf' : Q₁.map F.toLinearMap = Q₀)
-    (h₀ : Q₀ ≤ Q₀.comap X) (h₁ : Q₁ ≤ Q₁.comap X)
-    (hH : P₁ ⊓ Qm ≤ (P₁ ⊓ Qm).comap X) (hK : P₁ ⊓ Q₀ ≤ (P₁ ⊓ Q₀).comap X)
+    (h₀ : Q₀ ≤ Q₀.comap X)
+    (hH : P₁ ⊓ Qm ≤ (P₁ ⊓ Qm).comap X)
     {q : Rˣ} (rel : ∀ x, F (X x) = (q : R) • X (F x))
     (c : Fin n → R) (d : Fin n → ℕ)
 
+local notation "h₁" => negativeStep_le_comap hf' h₀ rel
+local notation "hK" => valley_le_comap_of_negativeShoulder hQ h₀ hH
+
 local notation "v" => (fun i ↦ (q : R) * c i)
-local notation "ψ" => negativeShoulderFlagEquiv hQ hs hf hf' h₀ h₁ hH hK rel c d
+local notation "ψ" => negativeShoulderFlagEquiv hQ hs hf hf' h₀ hH rel c d
 local notation "h₁₀" =>
   (Iff.mp (map_le_map_iff_of_injective F.injective _ _) (hf'.le.trans (hQ.trans hf.ge)))
 local notation "α" => Subquotient.scalarFlagEquiv X h₀ h₁ v d h₁₀
@@ -74,7 +77,7 @@ def negativeIntervalFlagEquiv :
       {B // IsScalarFlag X c d (P₁ ⊓ Q₀) (P₁ ⊓ Qm) B} :=
   (α).symm.trans ((ψ).trans (β))
 
-local notation "φ" => negativeIntervalFlagEquiv hQ hs hf hf' h₀ h₁ hH hK rel c d
+local notation "φ" => negativeIntervalFlagEquiv hQ hs hf hf' h₀ hH rel c d
 
 /-- Each lattice in the initial flag is translated and then cut by the
 positive bound at the valley. -/

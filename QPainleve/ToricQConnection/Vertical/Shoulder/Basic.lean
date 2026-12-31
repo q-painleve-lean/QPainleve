@@ -91,11 +91,30 @@ by adjoining the denominator before applying the inverse translator. -/
   rw [← map_symm_eq_iff, ← Submodule.map_comp]
   rfl
 
-variable {X : Module.End R M} (h₀ : Q₀ ≤ Q₀.comap X) (h₁ : Q₁ ≤ Q₁.comap X)
-    (hH : P₁ ⊓ Qm ≤ (P₁ ⊓ Qm).comap X) (hK : P₁ ⊓ Q₀ ≤ (P₁ ⊓ Q₀).comap X)
+variable {X : Module.End R M} (h₀ : Q₀ ≤ Q₀.comap X)
+    (hH : P₁ ⊓ Qm ≤ (P₁ ⊓ Qm).comap X)
     {q : R} (rel : ∀ x, F (X x) = q • X (F x))
 
-include rel in
+include hf' h₀ rel in
+/-- The translator pulls stability of the current negative step back to
+the next step, even when the intertwining scalar is not a unit. -/
+theorem negativeStep_le_comap : Q₁ ≤ Q₁.comap X := by
+  intro x hx
+  have he : Q₀.comap F.toLinearMap = Q₁ := by
+    rw [← hf', comap_map_eq_of_injective F.injective]
+  change X x ∈ Q₁
+  rw [← he, mem_comap, LinearEquiv.coe_toLinearMap, rel]
+  exact Q₀.smul_mem q (h₀ (map_le_iff_le_comap.mp hf'.le hx))
+
+include hQ h₀ hH in
+/-- Stability of the negative shoulder numerator and the current negative
+step implies stability of their intersection, the valley. -/
+theorem valley_le_comap_of_negativeShoulder : P₁ ⊓ Q₀ ≤ (P₁ ⊓ Q₀).comap X :=
+  fun _ hx ↦ ⟨(hH ⟨hx.1, hQ hx.2⟩).1, h₀ hx.2⟩
+
+local notation "h₁" => negativeStep_le_comap hf' h₀ rel
+local notation "hK" => valley_le_comap_of_negativeShoulder hQ h₀ hH
+
 /-- Returning a class by the inverse translator multiplies the action
 on the shoulder by `q`. -/
 theorem map_negativeGradeToShoulder_symm_eq_smul (y : (H).Subquotient K) :
@@ -111,22 +130,22 @@ theorem map_negativeGradeToShoulder_symm_eq_smul (y : (H).Subquotient K) :
   rw [← map_smul]
   exact (h.inverse_left F.left_inv F.right_inv x).symm
 
-include rel in
 /-- The translated action satisfies the same intertwining law on the two quotients,
 even if the scalar is not invertible. -/
 theorem negativeGradeToShoulder_map_eq_smul (x : Q₀.Subquotient Q₁) :
     g (Subquotient.map X h₀ h₁ x) = q • Subquotient.map X hH hK (g x) := by
   have h : Function.Semiconj (g).symm (fun y ↦ q • Subquotient.map X hH hK y)
       (Subquotient.map X h₀ h₁) := fun y ↦ by
-    rw [map_smul, map_negativeGradeToShoulder_symm_eq_smul hQ hs hf hf' h₀ h₁ hH hK rel]
+    rw [map_smul, map_negativeGradeToShoulder_symm_eq_smul hQ hs hf hf' h₀ hH rel]
   exact h.inverse_left (g).symm.left_inv (g).symm.right_inv x
 
 /-- The forward translator scales the action by the inverse unit. -/
 theorem map_negativeGradeToShoulder_eq_inv_smul {u : Rˣ} (hu : ∀ x, F (X x) = (u : R) • X (F x))
     (x : Q₀.Subquotient Q₁) :
-    Subquotient.map X hH hK (g x) = (↑u⁻¹ : R) • g (Subquotient.map X h₀ h₁ x) :=
+    Subquotient.map X hH hK (g x) =
+      (↑u⁻¹ : R) • g (Subquotient.map X h₀ (negativeStep_le_comap hf' h₀ hu) x) :=
   (smul_eq_iff_eq_inv_smul u).mp
-    (negativeGradeToShoulder_map_eq_smul hQ hs hf hf' h₀ h₁ hH hK hu x).symm
+    (negativeGradeToShoulder_map_eq_smul hQ hs hf hf' h₀ hH hu x).symm
 
 end Negative
 
@@ -137,8 +156,13 @@ section Positive
 
 variable (hP : P₁ ≤ P₀) (hs : P₀ ≤ P₁ ⊔ Q₀)
     (h₀ : P₀ ≤ P₀.comap X) (h₁ : P₁ ≤ P₁.comap X)
-    (hH : P₀ ⊓ Q₀ ≤ (P₀ ⊓ Q₀).comap X) (hK : P₁ ⊓ Q₀ ≤ (P₁ ⊓ Q₀).comap X)
+    (hH : P₀ ⊓ Q₀ ≤ (P₀ ⊓ Q₀).comap X)
     (c : Fin n → R) (d : Fin n → ℕ)
+
+local notation "hK" =>
+  le_trans (le_inf (le_trans inf_le_left h₁)
+    (le_trans (inf_le_inf_right Q₀ hP) (le_trans hH (comap_mono inf_le_right))))
+    (ge_of_eq (comap_inf P₁ Q₀ X))
 
 local notation "e" => infSubquotientEquivOfLeSup hP hs
 
@@ -156,7 +180,7 @@ def positiveShoulderFlagEquiv :
 
 @[simp] theorem positiveShoulderFlagEquiv_apply
     (A : {A // IsScalarFlag (Subquotient.map X h₀ h₁) c d ⊥ ⊤ A}) (j) :
-    (positiveShoulderFlagEquiv hP hs h₀ h₁ hH hK c d A).val j =
+    (positiveShoulderFlagEquiv hP hs h₀ h₁ hH c d A).val j =
       (A.val j).comap (e).toLinearMap := by
   rw [comap_equiv_eq_map_symm]
   simp only [positiveShoulderFlagEquiv, Equiv.trans_apply, Equiv.subtypeEquivRight_apply,
@@ -164,7 +188,7 @@ def positiveShoulderFlagEquiv :
 
 @[simp] theorem positiveShoulderFlagEquiv_symm_apply
     (B : {B // IsScalarFlag (Subquotient.map X hH hK) c d ⊥ ⊤ B}) (j) :
-    ((positiveShoulderFlagEquiv hP hs h₀ h₁ hH hK c d).symm B).val j =
+    ((positiveShoulderFlagEquiv hP hs h₀ h₁ hH c d).symm B).val j =
       (B.val j).map (e).toLinearMap := by
   simp only [positiveShoulderFlagEquiv, Equiv.symm_trans_apply, Equiv.symm_symm,
     Equiv.subtypeEquivRight_symm_apply, LinearEquiv.scalarFlagMapEquiv_apply]
@@ -178,10 +202,13 @@ variable (hQ : Q₀ ≤ Qm) (hs : Qm ≤ P₁ ⊔ Q₀)
 
 local notation "g" => negativeGradeToShoulder hQ hs hf hf'
 
-variable (h₀ : Q₀ ≤ Q₀.comap X) (h₁ : Q₁ ≤ Q₁.comap X)
-    (hH : P₁ ⊓ Qm ≤ (P₁ ⊓ Qm).comap X) (hK : P₁ ⊓ Q₀ ≤ (P₁ ⊓ Q₀).comap X)
+variable (h₀ : Q₀ ≤ Q₀.comap X)
+    (hH : P₁ ⊓ Qm ≤ (P₁ ⊓ Qm).comap X)
     {q : Rˣ} (rel : ∀ x, F (X x) = (q : R) • X (F x))
     (c : Fin n → R) (d : Fin n → ℕ)
+
+local notation "h₁" => negativeStep_le_comap hf' h₀ rel
+local notation "hK" => valley_le_comap_of_negativeShoulder hQ h₀ hH
 
 /-- Negative flags of values `q ξᵢ` on the initial grade correspond
 bijectively to flags of values `ξᵢ` on the negative shoulder. -/
@@ -189,10 +216,10 @@ def negativeShoulderFlagEquiv :
     {A // IsScalarFlag (Subquotient.map X h₀ h₁) (fun i ↦ (q : R) * c i) d ⊥ ⊤ A} ≃
       {B // IsScalarFlag (Subquotient.map X hH hK) c d ⊥ ⊤ B} :=
   (g).scalarFlagMapEquiv
-    (negativeGradeToShoulder_map_eq_smul hQ hs hf hf' h₀ h₁ hH hK rel) c d
+    (negativeGradeToShoulder_map_eq_smul hQ hs hf hf' h₀ hH rel) c d
     (by rw [Submodule.map_bot]) (by rw [Submodule.map_top, LinearEquiv.range])
 
-local notation "φ" => negativeShoulderFlagEquiv hQ hs hf hf' h₀ h₁ hH hK rel c d
+local notation "φ" => negativeShoulderFlagEquiv hQ hs hf hf' h₀ hH rel c d
 
 @[simp] theorem negativeShoulderFlagEquiv_apply
     (A : {A // IsScalarFlag (Subquotient.map X h₀ h₁) (fun i ↦ (q : R) * c i) d ⊥ ⊤ A}) (j) :
