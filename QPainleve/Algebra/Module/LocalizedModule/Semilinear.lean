@@ -128,13 +128,11 @@ theorem bijective_and_surjective_of_semiconj
     apply (smul_inj g t _ _).mp
     rw [smul_comm t, smul_comm t, ht, he x, ← G.map_smulₛₗ, algebraMap_smul, ← map_smul,
       ← he, F.map_smulₛₗ, map_smul, algebraMap_smul, he]
-  obtain ⟨G', ⟨hb, hG'⟩, -⟩ := existsUnique_bijective_semilinear S B f g F hm hs hf hτ
   have heq := IsLocalization.map_unique hm τ hτ (S := S)
   subst τ
-  have heq : G = G' := by
-    rw [(eq_mapSemilinear_iff S B f g hm F G).mpr (fun z ↦ (he z).symm),
-      (eq_mapSemilinear_iff S B f g hm F G').mpr (fun z ↦ (hG' z).symm)]
-  refine ⟨heq.symm ▸ hb, ?_⟩
+  rw [(eq_mapSemilinear_iff S B f g hm F G).mpr fun z ↦ (he z).symm]
+  refine ⟨⟨mapSemilinear_injective S B f g hm F hs hf.1,
+    mapSemilinear_surjective S B f g hm F hs hf.2⟩, ?_⟩
   intro hσ
   have : IsLocalization (p.map σ) B := by
     refine (IsLocalization.iff_of_le_of_exists_dvd _ q

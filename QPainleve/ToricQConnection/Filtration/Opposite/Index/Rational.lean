@@ -14,6 +14,7 @@ import QPainleve.Algebra.Polynomial.Laurent.Submodule
 import QPainleve.ToricQConnection.Filtration.Opposite.Generated
 import QPainleve.ToricQConnection.Filtration.Opposite.PrincipalParts
 import QPainleve.ToricQConnection.Filtration.Opposite.Sum
+import TauCeti.LinearAlgebra.Span.Basic
 import TauCeti.Logic.Function.Extend
 import TauCeti.RingTheory.Length
 
@@ -92,13 +93,14 @@ omit [Finite ι] in
 include ha he hex hx hs hV in
 private theorem le_and_map_mkQ_eq_of_invariant_span (n : ℤ) :
     S ≤ (D) ∧ ∀ i, x (v i) ≠ 0 → S.map (P i n).mkQ = (D).map (P i n).mkQ := by
-  obtain ⟨hle, heq⟩ := le_and_map_mkQ_eq_of_span_image_eq
-    (f := f) (V := V) (S := invariantLaurent hx ⟨S, hs⟩) (by simpa using hV)
-  replace hle := restrictScalars_mono K hle
-  simp only [restrictScalars_invariantLaurent] at hle heq
-  refine ⟨hle, fun i hi ↦ heq (ha i) (hex i) ?_ hi n⟩
-  rw [hx]
-  exact (isRayEquivariant_def _ _ _).mp (he i) x
+  refine ⟨fun _ hy ↦ span_image_le_iff.mp hV.le _ hy, fun i hi ↦ ?_⟩
+  rw [← hV, comap_span_image_eq_invariantSaturation hx f L ⟨S, hs⟩,
+    coe_invariantSaturation]
+  symm
+  simpa only [restrictScalars_invariantLaurent] using
+    map_mkQ_saturation_eq_of_shift (ha i) (hex i)
+      (by rw [hx]; exact (isRayEquivariant_def _ _ _).mp (he i) x) hi
+      (invariantLaurent hx ⟨S, hs⟩) n
 
 include ha he hex hx hp hf hv hk
 
