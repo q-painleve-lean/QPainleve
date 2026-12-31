@@ -1,0 +1,90 @@
+/-
+Copyright (c) 2026 The QPainleve contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The QPainleve contributors
+-/
+module
+
+public import QPainleve.RingTheory.FittingIdeal.Kernel.Evaluation
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Pi
+import QPainleve.RingTheory.FittingIdeal.Kernel.Surjective
+import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Generator
+import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Kernel
+import Mathlib.RingTheory.Flat.Equalizer
+
+/-! # The closed locus of locally isomorphic solutions
+
+A finite principal cover on which actual solutions act by isomorphisms
+exists exactly on the closed solution locus. Local parameters are taken in
+the kernels recomputed on the opens, with no global generator required.
+-/
+
+public section
+
+open Function Module TauCeti TensorProduct
+
+universe u
+
+namespace LinearMap
+
+variable {R M N V W : Type*} [CommRing R] [AddCommGroup M] [Module R M]
+    [AddCommGroup N] [Module R N] [AddCommGroup V] [Module R V]
+    [AddCommGroup W] [Module R W] [Module.Finite R M] [Projective R M] [Projective R N]
+    (d : M →ₗ[R] N) (b : M →ₗ[R] V →ₗ[R] W) (S : Type u) [CommRing S] [Algebra R S]
+    (hd : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] [Algebra S K]
+      [IsScalarTower R S K], finrank K (ker (d.baseChange K)) ≤ 1)
+    (hb : ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] [Algebra S K]
+      [IsScalarTower R S K], ∀ x : K ⊗[R] M, x ∈ ker (d.baseChange K) → x ≠ 0 →
+        Bijective (b.baseChange₂ K x))
+
+local notation "C" => (Dual R M ⧸ range d.dualMap)
+local notation "Sol" => ker (d.baseChange S)
+local notation "Eval" => LinearMap.comp (b.baseChange₂ S) (Submodule.subtype Sol)
+local notation "I" => fittingIdeal R C 0
+
+variable [Module.Finite S (S ⊗[R] V)] [Module.Finite S (S ⊗[R] W)]
+    [Projective S (S ⊗[R] W)] [FaithfulSMul S (S ⊗[R] W)]
+
+include hd hb
+
+omit [FaithfulSMul S (S ⊗[R] W)] in
+/-- Over the closed locus the evaluation becomes an actual isomorphism
+on each member of some finite principal cover. -/
+theorem exists_finset_bijective_baseChange₂_apply_of_fittingIdeal_le_ker
+    (h : I ≤ RingHom.ker (algebraMap R S)) :
+    ∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s,
+      ∃ x ∈ ker (d.baseChange (Localization.Away r)),
+        Bijective (b.baseChange₂ (Localization.Away r) x) := by
+  have := d.invertible_ker_baseChange_of_geometric S hd h
+  obtain ⟨s, hs, hb'⟩ := (Eval).exists_finset_bijective_baseChange₂_apply
+    (d.bijective_lift_ker_baseChange_of_fittingIdeal_le_ker b S hd hb h)
+  refine ⟨s, hs, fun r hr ↦ ?_⟩
+  exact (d.exists_bijective_baseChange₂_apply_ker_iff b S (Localization.Away r)
+    (ker_baseChange _ _)).mp (hb' r hr)
+
+/-- A faithfully flat finitely presented algebra with an isomorphism as
+solution exists exactly when the test algebra kills the Fitting ideal. -/
+theorem exists_fppf_bijective_baseChange₂_apply_iff_fittingIdeal_le_ker :
+    (∃ (T : Type u) (_ : CommRing T) (_ : Algebra S T) (_ : Algebra R T)
+      (_ : IsScalarTower R S T), Module.FaithfullyFlat S T ∧ Algebra.FinitePresentation S T ∧
+        ∃ x ∈ ker (d.baseChange T), Bijective (b.baseChange₂ T x)) ↔
+      I ≤ RingHom.ker (algebraMap R S) := by
+  constructor
+  · rintro ⟨T, _, _, _, _, _, _, x, hx, hb'⟩
+    exact d.fittingIdeal_le_ker_of_surjective_baseChange₂_apply_of_faithfullyFlat S T b hx hb'.2
+  · intro h
+    exact d.exists_fppf_bijective_baseChange₂_apply_of_exists_finset b S
+      (d.exists_finset_bijective_baseChange₂_apply_of_fittingIdeal_le_ker b S hd hb h)
+
+/-- Over any test algebra with faithful target, a finite principal cover
+admitting actual isomorphisms exists exactly when the test algebra kills
+the zeroth Fitting ideal of the dual cokernel. -/
+theorem exists_finset_bijective_baseChange₂_apply_iff_fittingIdeal_le_ker :
+    (∃ s : Finset S, Ideal.span (s : Set S) = ⊤ ∧ ∀ r ∈ s,
+      ∃ x ∈ ker (d.baseChange (Localization.Away r)),
+        Bijective (b.baseChange₂ (Localization.Away r) x)) ↔ I ≤ RingHom.ker (algebraMap R S) := by
+  exact ⟨fun h ↦ (d.exists_fppf_bijective_baseChange₂_apply_iff_fittingIdeal_le_ker b S hd hb).mp
+    (d.exists_fppf_bijective_baseChange₂_apply_of_exists_finset b S h),
+    d.exists_finset_bijective_baseChange₂_apply_of_fittingIdeal_le_ker b S hd hb⟩
+
+end LinearMap
