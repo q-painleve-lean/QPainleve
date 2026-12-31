@@ -62,6 +62,12 @@ def flagOrderIsoOfSurjective :
 
 end Flags
 
+end LinearMap
+
+namespace Submodule
+
+open LinearMap
+
 variable {R P C : Type*} [Semiring R] [AddCommMonoid P] [Module R P]
   [AddCommMonoid C] [Module R C] {π : P →ₗ[R] C} (hπ : Function.Surjective π)
 
@@ -69,17 +75,11 @@ include hπ in
 /-- In a commuting square, preservation of submodules of the targets is
 equivalent to preservation of their inverse images if the source vertical
 map is surjective. -/
-theorem comap_le_comap_comp_iff {P' C' : Type*} [AddCommMonoid P'] [Module R P']
+theorem comap_le_comap_comap_iff {P' C' : Type*} [AddCommMonoid P'] [Module R P']
     [AddCommMonoid C'] [Module R C'] {π' : P' →ₗ[R] C'} {a : P →ₗ[R] P'} {b : C →ₗ[R] C'}
     (hsq : π' ∘ₗ a = b ∘ₗ π) {U : Submodule R C} {V : Submodule R C'} :
     U.comap π ≤ (V.comap π').comap a ↔ U ≤ V.comap b := by
   rw [← comap_comp, hsq, comap_comp, comap_le_comap_iff_of_surjective hπ]
-
-end LinearMap
-
-namespace Submodule
-
-open LinearMap
 
 /-- A map of two finite descending chains of submodules is the restriction
 of a fixed ambient map at every vertex once it is so at the first one.

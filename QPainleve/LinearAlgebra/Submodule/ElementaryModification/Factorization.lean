@@ -34,7 +34,7 @@ theorem smul_mem_range_of_comp_eq_smul {Y : P →ₗ[L] N} (h : X ∘ₗ Y = f �
 
 /-- An injection admits a unique backward arrow with both composites equal to
 scalar multiplication precisely when all scalar multiples lie in its range. -/
-theorem existsUnique_backward_iff_forall_smul_mem_range (hX : Function.Injective X) :
+theorem existsUnique_comp_eq_smul_iff_forall_smul_mem_range (hX : Function.Injective X) :
     (∃! Y : P →ₗ[L] N, X ∘ₗ Y = f • LinearMap.id ∧ Y ∘ₗ X = f • LinearMap.id) ↔
       ∀ p, f • p ∈ range X := by
   constructor
@@ -48,7 +48,7 @@ theorem existsUnique_backward_iff_forall_smul_mem_range (hX : Function.Injective
 
 /-- A square on forward arrows determines a square on backward arrows.
 Only the receiving forward arrow has to be injective. -/
-theorem backward_naturality {N' P' : Type*} [AddCommMonoid N'] [Module L N']
+theorem comp_eq_comp_of_comp_eq_smul {N' P' : Type*} [AddCommMonoid N'] [Module L N']
     [AddCommMonoid P'] [Module L P'] {X' : N' →ₗ[L] P'} {Y : P →ₗ[L] N} {Y' : P' →ₗ[L] N'}
     {a : N →ₗ[L] N'} {b : P →ₗ[L] P'} (hX' : Function.Injective X')
     (h : X ∘ₗ Y = f • LinearMap.id) (h' : X' ∘ₗ Y' = f • LinearMap.id) (hsq : X' ∘ₗ a = b ∘ₗ X) :
@@ -65,13 +65,13 @@ variable (hX : Function.Injective X) {C : Type*} [AddCommMonoid C] [Module L C] 
 include hπ in
 /-- The factorization through a pulled-back inclusion exists uniquely if and only
 if the scalar sends the larger submodule into the smaller one downstairs. -/
-theorem existsUnique_backward_comap_iff_forall_smul_mem :
+theorem existsUnique_comp_eq_smul_comap_iff_forall_smul_mem :
     let i := Submodule.inclusion (Submodule.comap_mono (f := π) h)
     (∃! Y : V.comap π →ₗ[L] U.comap π, i ∘ₗ Y = f • LinearMap.id ∧
       Y ∘ₗ i = f • LinearMap.id) ↔
       ∀ c ∈ V, f • c ∈ U := by
   dsimp only
-  rw [existsUnique_backward_iff_forall_smul_mem_range (Submodule.inclusion_injective _),
+  rw [existsUnique_comp_eq_smul_iff_forall_smul_mem_range (Submodule.inclusion_injective _),
     Submodule.range_inclusion, hπ.forall]
   simp only [Subtype.forall, Submodule.mem_comap, Submodule.subtype_apply, map_smul]
 
@@ -79,7 +79,8 @@ include hX hπ in
 /-- At the last edge of a flag, use the given injection `X` itself as
 the map onto the kernel. Its corestriction to the inverse image of `U`
 admits a unique backward arrow exactly when `f` kills `U`. -/
-theorem existsUnique_backward_codRestrict_iff (hex : Function.Exact X π) (U : Submodule L C) :
+theorem existsUnique_comp_eq_smul_codRestrict_iff_mem_annihilator
+    (hex : Function.Exact X π) (U : Submodule L C) :
     let i := X.codRestrict (U.comap π) fun x ↦
       show π (X x) ∈ U from (hex.apply_apply_eq_zero x).symm ▸ U.zero_mem
     (∃! Y : U.comap π →ₗ[L] N, i ∘ₗ Y = f • LinearMap.id ∧ Y ∘ₗ i = f • LinearMap.id) ↔
@@ -87,7 +88,7 @@ theorem existsUnique_backward_codRestrict_iff (hex : Function.Exact X π) (U : S
   intro i
   have hi : Function.Injective i :=
     Function.Injective.of_comp (f := (U.comap π).subtype) (g := i) hX
-  rw [existsUnique_backward_iff_forall_smul_mem_range hi, range_codRestrict,
+  rw [existsUnique_comp_eq_smul_iff_forall_smul_mem_range hi, range_codRestrict,
     ← hex.linearMap_ker_eq, ← Submodule.submoduleOf, ← ker_submoduleComap,
     Module.mem_annihilator, (π.submoduleComap_surjective_of_surjective U hπ).forall]
   simp only [mem_ker, map_smul]
@@ -109,10 +110,11 @@ variable (hX : Function.Injective X)
 include hX in
 /-- An injection admits a unique backward map with both composites equal to
 multiplication by a scalar precisely when that scalar kills the cokernel. -/
-theorem existsUnique_backward_iff :
+theorem existsUnique_comp_eq_smul_iff_mem_annihilator_cokernel :
     (∃! Y : P →ₗ[L] N, X ∘ₗ Y = f • LinearMap.id ∧ Y ∘ₗ X = f • LinearMap.id) ↔
       f ∈ Module.annihilator L (P ⧸ range X) := by
-  rw [existsUnique_backward_iff_forall_smul_mem_range hX, Submodule.mem_annihilator_quotient_iff]
+  rw [existsUnique_comp_eq_smul_iff_forall_smul_mem_range hX,
+    Submodule.mem_annihilator_quotient_iff]
 
 section Flag
 
@@ -123,12 +125,12 @@ variable {L P C : Type*} [CommRing L] [AddCommMonoid P] [Module L P]
 include hπ in
 /-- The factorization criterion for the inverse images can be tested on the
 original flag, including when its last step is zero. -/
-theorem existsUnique_backward_comap_iff :
+theorem existsUnique_comp_eq_smul_comap_iff_mem_annihilator_subquotient :
     let i := Submodule.inclusion (Submodule.comap_mono (f := π) h)
     (∃! Y : V.comap π →ₗ[L] U.comap π, i ∘ₗ Y = f • LinearMap.id ∧
       Y ∘ₗ i = f • LinearMap.id) ↔
       f ∈ Module.annihilator L (V.Subquotient U) := by
-  refine (existsUnique_backward_comap_iff_forall_smul_mem (f := f) hπ h).trans ?_
+  refine (existsUnique_comp_eq_smul_comap_iff_forall_smul_mem (f := f) hπ h).trans ?_
   rw [Submodule.annihilator_subquotient, Submodule.mem_colon]
   rfl
 

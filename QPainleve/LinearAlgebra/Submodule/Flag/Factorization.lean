@@ -28,7 +28,7 @@ public section
 
 open LinearMap Submodule
 
-namespace Submodule.Flag
+namespace QPainleve.Flag
 
 section Semiring
 
@@ -43,16 +43,16 @@ local notation "X" => (fun i : Fin n ↦
 include hπ in
 /-- For semimodules, all backward arrows exist uniquely exactly when each
 scalar takes its step of the flag into the next step. -/
-theorem existsUnique_backward_iff_forall_smul_mem :
+theorem existsUnique_comp_eq_smul_iff_forall_smul_mem :
     (∃! Y : ∀ i : Fin n, V i.castSucc →ₗ[L] V i.succ,
       ∀ i, X i ∘ₗ Y i = f i • LinearMap.id ∧ Y i ∘ₗ X i = f i • LinearMap.id) ↔
       ∀ i : Fin n, ∀ c ∈ F i.castSucc, f i • c ∈ F i.succ := by
-  have he (i : Fin n) := LinearMap.existsUnique_backward_comap_iff_forall_smul_mem
+  have he (i : Fin n) := LinearMap.existsUnique_comp_eq_smul_comap_iff_forall_smul_mem
     (f := f i) hπ (hF (Fin.castSucc_le_succ i))
   constructor
   · rintro ⟨Y, hY, -⟩ i
     exact (he i).mp <|
-      (LinearMap.existsUnique_backward_iff_forall_smul_mem_range (inclusion_injective _)).mpr
+      (LinearMap.existsUnique_comp_eq_smul_iff_forall_smul_mem_range (inclusion_injective _)).mpr
         (LinearMap.smul_mem_range_of_comp_eq_smul (hY i).1)
   · intro h
     choose Y hY hu using fun i ↦ (he i).mpr (h i)
@@ -71,7 +71,7 @@ include hπ hsq in
 vertices, compatible with both sets of arrows, exactly when the induced map
 on the quotients preserves the flags. Only the source projection must be onto.
 For given backward maps this criterion works over a commutative semiring. -/
-theorem existsUnique_morphism_iff
+theorem existsUnique_morphism_iff_forall_le_comap
     {Y : ∀ i : Fin n, V i.castSucc →ₗ[L] V i.succ}
     {Y' : ∀ i : Fin n, W i.castSucc →ₗ[L] W i.succ}
     (hY : ∀ i, X i ∘ₗ Y i = f i • LinearMap.id)
@@ -83,7 +83,7 @@ theorem existsUnique_morphism_iff
       ∀ j, F j ≤ (G j).comap b := by
   constructor
   · rintro ⟨A, ⟨h₀, hA, -⟩, -⟩ j
-    apply (comap_le_comap_comp_iff hπ hsq).mp
+    apply (comap_le_comap_comap_iff hπ hsq).mp
     intro x hx
     have e := DFunLike.congr_fun
       (subtype_comp_eq_of_comp_inclusion («V» := (V)) («W» := (W)) h₀ hA j) ⟨x, hx⟩
@@ -91,9 +91,9 @@ theorem existsUnique_morphism_iff
     exact (show (A j ⟨x, hx⟩).val = a x from e) ▸ (A j ⟨x, hx⟩).property
   · intro h
     let A : ∀ j, V j →ₗ[L] W j := fun j ↦
-      a.restrict fun _ hx ↦ (comap_le_comap_comp_iff hπ hsq).mpr (h j) hx
+      a.restrict fun _ hx ↦ (comap_le_comap_comap_iff hπ hsq).mpr (h j) hx
     have hA (i : Fin n) : Z i ∘ₗ A i.succ = A i.castSucc ∘ₗ X i := rfl
-    refine ⟨A, ⟨rfl, hA, fun i ↦ LinearMap.backward_naturality
+    refine ⟨A, ⟨rfl, hA, fun i ↦ LinearMap.comp_eq_comp_of_comp_eq_smul
       (inclusion_injective _) (hY i) (hY' i) (hA i)⟩, ?_⟩
     rintro B ⟨h₀, hB, -⟩
     exact funext fun j ↦ (cancel_left (W j).injective_subtype).mp
@@ -114,13 +114,13 @@ local notation "X" => (fun i : Fin n ↦
 include hπ in
 /-- Simultaneous factorization of all scalars, including the edge from the
 kernel when the last step downstairs is zero. -/
-theorem existsUnique_backward_iff :
+theorem existsUnique_comp_eq_smul_iff_forall_mem_annihilator_subquotient :
     (∃! Y : ∀ i : Fin n, V i.castSucc →ₗ[L] V i.succ,
       ∀ i, X i ∘ₗ Y i = f i • LinearMap.id ∧ Y i ∘ₗ X i = f i • LinearMap.id) ↔
       ∀ i : Fin n, f i ∈ Module.annihilator L ((F i.castSucc).Subquotient (F i.succ)) := by
-  rw [existsUnique_backward_iff_forall_smul_mem hπ hF f]
+  rw [existsUnique_comp_eq_smul_iff_forall_smul_mem hπ hF f]
   simp only [annihilator_subquotient, mem_colon, restrictScalars_mem, SetLike.mem_coe]
 
 end Quotient
 
-end Submodule.Flag
+end QPainleve.Flag
