@@ -37,7 +37,8 @@ local notation "P" => projectiveLine R
 local notation "𝒜" => TauCeti.SymmetricAlgebra.homogeneousSubmodule R (Fin 2 → R)
 local notation "𝒪(" n ")" => Proj.twistingSheaf 𝒜 n
 
-local instance (n : ℤ) : (tensorRight (𝒪(n))).IsEquivalence := by
+local instance tensorRightTwistingSheafIsEquivalence (n : ℤ) :
+    (tensorRight (𝒪(n))).IsEquivalence := by
   let L : InvertibleSheaf P := ⟨𝒪(n), inferInstance⟩
   change (tensorRight L.obj).IsEquivalence
   infer_instance
