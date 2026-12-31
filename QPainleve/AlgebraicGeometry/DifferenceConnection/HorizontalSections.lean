@@ -8,7 +8,6 @@ module
 public import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.SectionsMap
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Frobenius
 public import QPainleve.AlgebraicGeometry.DifferenceConnection.Sections
-import QPainleve.Algebra.Module.LinearMap.Semiconj
 
 /-! # Rational horizontal maps determined by one affine open -/
 
@@ -55,13 +54,13 @@ theorem existsUnique_fiberMap_sectionsToGenericFiber (hU : IsAffineOpen U)
       ∀ s, (WithRationalHom.fiberMap φ).hom (A.bundle.sectionsToGenericFiber U s) =
         B.bundle.sectionsToGenericFiber U (f s) := by
   obtain ⟨ψ, hψ, hu⟩ := existsUnique_genericFiber_map_of_sections hU f
-  have hc : Function.Semiconj ψ.hom A.toFrobeniusModule.obj.frobenius
-      B.toFrobeniusModule.obj.frobenius := by
-    apply (LinearMap.semiconj_iff_of_span_range_eq_top ψ.hom.hom _ _
-      (A.bundle.span_range_sectionsToGenericFiber_eq_top U hU)).mpr
+  have hc : ψ.hom.hom.comp A.toFrobeniusModule.obj.frobenius =
+      B.toFrobeniusModule.obj.frobenius.comp ψ.hom.hom := by
+    apply LinearMap.ext_on_range (A.bundle.span_range_sectionsToGenericFiber_eq_top U hU)
     intro x
+    simp only [LinearMap.comp_apply]
     rw [← ha x, hψ, hf, hb, hψ]
-  have he := (A.comm_iff_semiconj_frobenius B ψ).mpr hc
+  have he := (A.comm_iff_semiconj_frobenius B ψ).mpr (DFunLike.congr_fun hc)
   let φ : (toWithRationalHom σ).obj A ⟶ (toWithRationalHom σ).obj B :=
     WithRationalHom.homMk ψ he
   have hm : WithRationalHom.fiberMap φ = ψ := WithRationalHom.fiberMap_homMk _ _

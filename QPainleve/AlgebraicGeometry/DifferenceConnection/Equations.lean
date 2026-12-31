@@ -154,13 +154,14 @@ section Proper
 
 variable (k : Type u) [Field k] [X.Over (Spec (.of k))] [σ.hom.IsOver (Spec (.of k))]
 
-/-- When horizontal maps have finite codimension, a single independent system of scalar
+/-- When horizontal parameters have finite codimension, a single independent system of scalar
 equations works over every test algebra and every admissible pair of opens whose
 source sections span the generic fiber. -/
-theorem exists_surjective_ker_eq_horizontalMaps_of_finite_quotient
-    [Module.Finite k ((A.bundle.obj ⟶ B.bundle.obj) ⧸ horizontalMaps k A B)] :
-    ∃ (n : ℕ) (d : (A.bundle.obj ⟶ B.bundle.obj) →ₗ[k] Fin n → k),
-      Function.Surjective d ∧ ker d = horizontalMaps k A B ∧
+theorem exists_surjective_ker_eq_comap_horizontalMaps_of_finite_quotient
+    {P : Type*} [AddCommGroup P] [Module k P] (e : P →ₗ[k] (A.bundle.obj ⟶ B.bundle.obj))
+    [Module.Finite k (P ⧸ (horizontalMaps k A B).comap e)] :
+    ∃ (n : ℕ) (d : P →ₗ[k] Fin n → k),
+      Function.Surjective d ∧ ker d = (horizontalMaps k A B).comap e ∧
       ∀ (U V : X.Opens) [Nonempty U] [Nonempty V],
         Submodule.span X.functionField (Set.range (A.bundle.sectionsToGenericFiber U)) = ⊤ →
         ∀ (h : V ≤ σ.hom ⁻¹ᵁ U)
@@ -168,24 +169,23 @@ theorem exists_surjective_ker_eq_horizontalMaps_of_finite_quotient
             (A.bundle.localLattice (σ.hom x)) (A.bundle.localLattice x))
           (hB : ∀ x ∈ V, Set.MapsTo B.toFrobeniusModule.obj.frobenius
             (B.bundle.localLattice (σ.hom x)) (B.bundle.localLattice x))
-          (S : Type v) [CommRing S] [Algebra k S] (z : S ⊗[k] (A.bundle.obj ⟶ B.bundle.obj)),
+          (S : Type v) [CommRing S] [Algebra k S] (z : S ⊗[k] P),
         d.baseChange S z = 0 ↔
           ((B.frobeniusSectionsₗ h hB k).baseChange S).comp
-            ((appBaseLinearMap k U).baseChange₂ S z) =
-          ((appBaseLinearMap k V).baseChange₂ S z).comp
+            (((appBaseLinearMap k U).comp e).baseChange₂ S z) =
+          (((appBaseLinearMap k V).comp e).baseChange₂ S z).comp
             ((A.frobeniusSectionsₗ h hA k).baseChange S) := by
-  let L := horizontalMaps k A B
-  let b := (Module.finBasis k ((A.bundle.obj ⟶ B.bundle.obj) ⧸ L)).equivFun
+  let L := (horizontalMaps k A B).comap e
+  let b := (Module.finBasis k (P ⧸ L)).equivFun
   let d := b.toLinearMap.comp L.mkQ
   have hd : ker d = L := by
     unfold d
     rw [LinearEquiv.ker_comp, Submodule.ker_mkQ]
   refine ⟨_, d, b.surjective.comp L.mkQ_surjective, hd, ?_⟩
   intro U V _ _ hs h hA hB S _ _ z
-  have he := baseChange₂_horizontalDefect_eq_zero_iff k A B h hA hB LinearMap.id S z
-  simp only [LinearMap.comp_id] at he
-  rw [← he, ← mem_ker, ← mem_ker, ker_baseChange_of_flat, hd,
-    ker_baseChange₂_of_projective, ker_horizontalDefect k A B h hA hB hs]
+  rw [← baseChange₂_horizontalDefect_eq_zero_iff, ← mem_ker, ← mem_ker,
+    ker_baseChange_of_flat, hd, ker_baseChange₂_of_projective, ker_comp,
+    ker_horizontalDefect k A B h hA hB hs]
 
 /-- On a proper scheme over a field a single independent system of scalar
 equations on all regular bundle maps works over every test algebra and every
@@ -210,7 +210,8 @@ theorem exists_surjective_ker_eq_horizontalMaps_of_isProper
           ((appBaseLinearMap k V).baseChange₂ S z).comp
             ((A.frobeniusSectionsₗ h hA k).baseChange S) := by
   have := Scheme.Modules.moduleFinite_hom_of_isProper k A.bundle.obj B.bundle.obj
-  exact exists_surjective_ker_eq_horizontalMaps_of_finite_quotient A B k
+  simpa only [LinearMap.comp_id, Submodule.comap_id] using
+    exists_surjective_ker_eq_comap_horizontalMaps_of_finite_quotient A B k LinearMap.id
 
 end Proper
 

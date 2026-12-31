@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.GenericFiber.Basic
-import QPainleve.Algebra.Module.LinearMap.Semiconj
 
 /-! # Testing generic intertwiners on sections -/
 
@@ -33,9 +32,17 @@ theorem semiconj_genericFiber_map_iff {V : X.Opens} [Nonempty V] (f : E ⟶ F)
     (hh : ∀ s, F.sectionsToGenericFiber V (h s) = H (F.sectionsToGenericFiber U s)) :
     Function.Semiconj ((genericFiber X).map f).hom G H ↔
       ∀ s, f.hom.app V (g s) = h (f.hom.app U s) := by
-  rw [LinearMap.semiconj_iff_of_span_range_eq_top ((genericFiber X).map f).hom.hom G H hs]
-  refine forall_congr' fun s ↦ ?_
-  rw [← (F.sectionsToGenericFiber_injective V).eq_iff,
-    sectionsToGenericFiber_naturality f V _, hg, hh, sectionsToGenericFiber_naturality f U s]
+  constructor
+  · intro he x
+    apply F.sectionsToGenericFiber_injective V
+    rw [sectionsToGenericFiber_naturality, hg x, he, hh, sectionsToGenericFiber_naturality]
+  · intro he
+    let a := ((genericFiber X).map f).hom.hom
+    have hc : a.comp G = H.comp a := by
+      apply LinearMap.ext_on_range hs
+      intro x
+      simp only [LinearMap.comp_apply, a]
+      rw [← hg x, ← sectionsToGenericFiber_naturality, he, hh, sectionsToGenericFiber_naturality]
+    exact DFunLike.congr_fun hc
 
 end TauCeti.AlgebraicGeometry.FiniteLocallyFreeSheaf
