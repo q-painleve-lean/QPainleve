@@ -51,7 +51,7 @@ finite free equations. Their kernel remains a subspace of the original
 kernel after every base change. -/
 theorem exists_presentsAgreement_of_fg (hf : (D).FG) :
     ∃ (n : ℕ) (e : M →ₗ[A] Fin n → A), e.PresentsAgreement a x y ∧
-      ∀ (T : Type v) [CommRing T] [Algebra A T], ker (e.baseChange T) ≤ ker (d.baseChange T) := by
+      ∀ (T : Type*) [CommRing T] [Algebra A T], ker (e.baseChange T) ≤ ker (d.baseChange T) := by
   obtain ⟨n, e, he⟩ := hf.exists_range_dualMap_eq
   refine ⟨n, e, h.presentsAgreement_of_range_dualMap_eq he, fun T _ _ t ht ↦ ?_⟩
   exact ((d.mem_ker_baseChange_iff_of_range_dualMap_eq_sup_inclusionRelations b P Q he t).mp ht).1
@@ -61,7 +61,7 @@ on a finite parameter module. The targets of the original equations
 and the stage quotients need only be projective. -/
 theorem exists_presentsAgreement [Finite ι] [Module.Finite A M] (hp : ∀ i, (P i).FG) :
     ∃ (n : ℕ) (e : M →ₗ[A] Fin n → A), e.PresentsAgreement a x y ∧
-      ∀ (T : Type v) [CommRing T] [Algebra A T], ker (e.baseChange T) ≤ ker (d.baseChange T) := by
+      ∀ (T : Type*) [CommRing T] [Algebra A T], ker (e.baseChange T) ≤ ker (d.baseChange T) := by
   apply h.exists_presentsAgreement_of_fg
   exact d.fg_range_dualMap.sup (Submodule.fg_iSup _ fun i ↦
     (b i).fg_inclusionRelations_of_projective _ _ (hp i) fun _ _ ↦ inferInstance)
