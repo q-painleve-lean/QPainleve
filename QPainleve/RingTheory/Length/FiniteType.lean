@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.FiniteLength
 public import Mathlib.RingTheory.Jacobson.Artinian
 import TauCeti.RingTheory.Artinian.FiniteLength
 

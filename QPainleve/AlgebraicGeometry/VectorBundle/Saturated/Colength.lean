@@ -5,15 +5,12 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.VectorBundle.Saturated.Basic
-public import Mathlib.RingTheory.FiniteLength
+public import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Sections
 import QPainleve.RingTheory.Length.FiniteType
 import QPainleve.AlgebraicGeometry.Modules.AffineSubmodule.PrincipalParts
 import QPainleve.AlgebraicGeometry.Modules.AffineSubmodule.FiniteColength
 import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.SectionsMap
 import TauCeti.RingTheory.Length
-import TauCeti.AlgebraicGeometry.Scheme.BaseAlgebra
-import TauCeti.AlgebraicGeometry.Modules.FinitePresentation.Basic
 
 /-! # Colength in the bundle of a generic span
 
@@ -38,17 +35,6 @@ variable {X : Scheme.{u}} [IsIntegral X] {E : FiniteLocallyFreeSheaf X}
 variable [IsLocallyNoetherian X] [IsNormalScheme X] (hX : topologicalKrullDim X ≤ 1)
     (L : Submodule X.functionField ((genericFiber X).obj E).obj)
     (hL : L ≤ Submodule.span X.functionField (E.sectionsToGenericFiber A '' S))
-
-/-- A lattice lies in the sections of the saturation exactly when its
-generic values span a subspace of the prescribed generic fiber. -/
-theorem le_range_appₗ_saturatedSubbundleι_iff :
-    S ≤ LinearMap.range ((E.saturatedSubbundleι L hX).hom.appₗ A) ↔
-      Submodule.span X.functionField (E.sectionsToGenericFiber A '' S) ≤ L := by
-  rw [Submodule.span_le, Set.image_subset_iff]
-  exact forall_congr' fun x ↦ forall_congr' fun _ ↦ by
-    rw [LinearMap.mem_range]
-    simp only [Hom.appₗ_apply]
-    exact E.exists_saturatedSubbundleι_app_eq_iff L hX
 
 include hA hL in
 /-- In the saturation of any subspace of the generic span, membership
@@ -84,11 +70,11 @@ theorem image_eq_image_saturatedSubbundleι [JacobsonSpace X]
     change f (j.appₗ A _) = 0
     rw [Hom.appₗ_apply, j.naturality_apply]
     exact hf _
-  have he := D.image_sections_eq_range i hc hU g hg
+  have he := D.image_sections_eq_range i inf_le_left hc hU g hg
   change (f ∘ (j.appₗ A)) '' D.sections A = Set.range (f ∘ (j.appₗ A)) at he
   rw [Set.image_comp, Set.range_comp, ← Submodule.map_coe, D.sections_eq W,
     ofFiniteColength_submodule,
-    Submodule.map_comap_eq_of_le ((le_range_appₗ_saturatedSubbundleι_iff S hX L).mpr hS.le)] at he
+    Submodule.map_comap_eq_of_le ((le_range_appₗ_saturatedSubbundleι_iff hX L S).mpr hS.le)] at he
   exact he
 
 attribute [local instance 50] Scheme.algebraOfOver sectionsBaseModule

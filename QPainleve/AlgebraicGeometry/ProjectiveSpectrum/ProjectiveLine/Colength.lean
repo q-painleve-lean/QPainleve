@@ -90,7 +90,7 @@ theorem index_prod_le_degree_and_eq_iff :
   intro d
   obtain ⟨-, -, hfin, hi⟩ :=
     finite_and_index_prod_eq_degree_sub_finrank L hUV hU hV T e hf hg sf sg hT
-  have ht := (le_range_appₗ_saturatedSubbundleι_iff T hX L).mpr hT.le
+  have ht := (le_range_appₗ_saturatedSubbundleι_iff hX L T).mpr hT.le
   rw [hi, sub_eq_self, Nat.cast_eq_zero, Module.finrank_eq_zero_iff_of_free,
     Submodule.Quotient.subsingleton_iff, ← LinearMap.range_le_iff_comap]
   exact ⟨sub_le_self _ (Int.natCast_nonneg _), ⟨le_antisymm ht, Eq.ge⟩⟩

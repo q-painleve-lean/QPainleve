@@ -10,11 +10,11 @@ public import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Colength
 public import QPainleve.AlgebraicGeometry.Modules.AffineSubmodule.Colength
 import QPainleve.AlgebraicGeometry.Modules.AffineSubmodule.PrincipalParts
 import QPainleve.AlgebraicGeometry.Modules.AffineSubmodule.FiniteColength
-import QPainleve.AlgebraicGeometry.VectorBundle.Saturated.Sections
 import QPainleve.AlgebraicGeometry.VectorBundle.DimensionOne
 import QPainleve.AlgebraicGeometry.VectorBundle.GenericFiber.Restriction
 import TauCeti.AlgebraicGeometry.Cohomology.DimensionOne
 import TauCeti.AlgebraicGeometry.Cohomology.Proper.Basic
+import TauCeti.AlgebraicGeometry.Morphisms.Separated
 import TauCeti.AlgebraicGeometry.Noetherian
 
 /-! # Principal parts of a submodule on the overlap of two affine opens
@@ -38,19 +38,7 @@ universe u
 variable {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X] [IsNormalScheme X]
     (hX : topologicalKrullDim X ≤ 1) {E : FiniteLocallyFreeSheaf X}
     (L : Submodule X.functionField ((genericFiber X).obj E).obj)
-    {A : X.Opens} [Nonempty A]
-    (S : Submodule Γ(X, A) Γ(E.obj, A))
-    (hS : Submodule.span X.functionField (E.sectionsToGenericFiber A '' S) ≤ L)
     (D : (E.saturatedSubbundle L hX).obj.AffineSubmoduleData)
-    (hD : D.sections A = S.comap ((E.saturatedSubbundleι L hX).hom.appₗ A))
-
-include hS hD in
-/-- The composite inclusion realizes the prescribed lattice in the original
-bundle as soon as the chosen generic subspace contains its generic span. -/
-theorem range_appₗ_ι_comp_saturatedSubbundleι :
-    LinearMap.range ((D.ι ≫ (E.saturatedSubbundleι L hX).hom).appₗ A) = S := by
-  rw [Hom.appₗ_comp, LinearMap.range_comp, D.range_ι_appₗ, hD]
-  exact Submodule.map_comap_eq_of_le ((le_range_appₗ_saturatedSubbundleι_iff S hX L).mpr hS)
 
 attribute [local instance 50] Scheme.algebraOfOver sectionsBaseModule
 attribute [local instance 50] isScalarTower_sectionsBaseModule
@@ -90,15 +78,11 @@ theorem finite_and_index_prod_eq_eulerCharBelow_of_modification
   let b := LinearEquiv.ofInjective R hi ≪≫ₗ LinearEquiv.ofEq _ _ hr
   let a := e ≪≫ₗ (b.symm.restrictScalars k)
   have ha (w : W) : R (a w) = (e w).val := by
-    have h : (b (a w)).val = R (a w) := by
-      simp only [b, LinearEquiv.trans_apply, LinearEquiv.coe_ofEq_apply,
-        LinearEquiv.ofInjective_apply]
-    rw [← h]
-    simp [a]
+    exact LinearEquiv.ofInjective_symm_apply R (h := hi) (LinearEquiv.ofEq _ _ hr.symm (e w))
   have hext {Y : X.Opens} (r : U ⊓ V ⟶ Y) (w : W) :
       a w ∈ LinearMap.range (sectionsRestrictionLinear D.sheaf r) ↔
         (e w).val ∈ LinearMap.range (sectionsRestrictionLinear E.obj r) := by
-    rw [D.mem_range_sectionsRestrictionLinear_iff r hc,
+    rw [D.mem_range_sectionsRestrictionLinear_iff r inf_le_left hc,
       mem_range_sectionsRestrictionLinear_saturatedSubbundle_iff, ← ha]
     simp only [R, i, Hom.appₗ_apply, Hom.comp_app, ConcreteCategory.comp_apply]
   let F : FiniteLocallyFreeSheaf X := ⟨D.sheaf,
@@ -125,9 +109,7 @@ theorem finite_and_index_prod_eq_eulerCharBelow_sub_finrank
     (f.prod g).index = eulerCharBelow k X (B).obj 2 -
       Module.finrank k (Γ((B).obj, U ⊓ V) ⧸ N) := by
   intro N
-  have : IsSeparated (Limits.terminal.from X) := by
-    rw [← Limits.terminal.comp_from (X ↘ Spec (.of k))]
-    infer_instance
+  have : X.IsSeparated := Scheme.IsSeparated.of_isSeparated (X ↘ Spec (.of k))
   have : IsNoetherian X := isNoetherian_of_finiteType (X ↘ Spec (.of k))
   have := LocallyOfFiniteType.jacobsonSpace (X ↘ Spec (.of k))
   let A : X.affineOpens := ⟨U ⊓ V, hU.inf hV⟩

@@ -10,10 +10,10 @@ import TauCeti.AlgebraicGeometry.Modules.Epi
 
 /-! # Principal parts outside the support of a modification
 
-If the quotient of a modification is supported in a smaller open,
-the inclusion does not change extendibility from that open to the
-larger one. When the larger open is affine, the subsheaf also realizes
-every principal part of the ambient sheaf.
+Let `A ≤ U` be opens. It suffices that `A` contain the part over `U` of
+a neighbourhood of the quotient support. Then the inclusion preserves
+and reflects extendibility from `A` to `U`. If `U` is affine, the subsheaf
+also realizes every principal part of the ambient sheaf.
 -/
 
 public section
@@ -26,11 +26,11 @@ namespace AlgebraicGeometry.Scheme.Modules.AffineSubmoduleData
 
 variable {X : Scheme.{u}} {M : X.Modules} [M.IsQuasicoherent]
     (D : M.AffineSubmoduleData) {A U : X.Opens} (i : A ⟶ U)
-    (h : closure D.quotient.stalkSupport ⊆ A)
+    {W : X.Opens} (hi : W ⊓ U ≤ A) (h : closure D.quotient.stalkSupport ⊆ W)
 
-include h in
-/-- Sections of the subsheaf on a neighbourhood of the quotient support
-extend exactly when their images in the ambient module extend. -/
+include hi h in
+/-- When the restriction to `A` sees the quotient over `U`, a section of the
+subsheaf extends to `U` exactly when its image in the ambient module extends. -/
 theorem mem_range_sectionsRestrictionLinear_iff (s : Γ(D.sheaf, A)) :
     s ∈ LinearMap.range (sectionsRestrictionLinear D.sheaf i) ↔
       D.ι.app A s ∈ LinearMap.range (sectionsRestrictionLinear M i) := by
@@ -42,18 +42,18 @@ theorem mem_range_sectionsRestrictionLinear_iff (s : Γ(D.sheaf, A)) :
   · rintro ⟨t, ht⟩
     rw [sectionsRestrictionLinear_apply] at ht
     have hm : t ∈ D.sections U := by
-      rw [D.mem_sections_iff_map_mem_of_closure_stalkSupport_subset i inf_le_left h, ht,
+      rw [D.mem_sections_iff_map_mem_of_closure_stalkSupport_subset i hi h, ht,
         ← D.range_ι_appₗ]
       exact ⟨s, Hom.appₗ_apply _ _ _⟩
     refine ⟨D.sectionMk t hm, D.ι.app_injective_of_mono A ?_⟩
     rw [sectionsRestrictionLinear_apply, D.ι.naturality_apply, D.ι_app_sectionMk, ht]
 
-include h in
+include hi h in
 /-- Every section on the smaller open is congruent modulo sections of
 the subsheaf to the restriction of a section on the affine open. -/
 theorem exists_sub_map_mem_sections (hU : IsAffineOpen U) (x : Γ(M, A)) :
     ∃ t : Γ(M, U), x - M.presheaf.map i.op t ∈ D.sections A := by
-  have := D.quotient.isIso_map_of_inf_le_of_closure_stalkSupport_subset i inf_le_left h
+  have := D.quotient.isIso_map_of_inf_le_of_closure_stalkSupport_subset i hi h
   obtain ⟨y, hy⟩ := (ConcreteCategory.bijective_of_isIso (D.quotient.presheaf.map i.op)).surjective
     (D.π.app A x)
   obtain ⟨t, rfl⟩ := D.π.app_surjective_of_epi_of_isAffineOpen U hU y
@@ -61,7 +61,7 @@ theorem exists_sub_map_mem_sections (hU : IsAffineOpen U) (x : Γ(M, A)) :
   rw [← D.π_app_eq_zero_iff, map_sub, sub_eq_zero, D.π.naturality_apply i t]
   exact hy.symm
 
-include h in
+include hi h in
 /-- The subsheaf realizes the full image of any additive principal parts
 map that kills sections from the larger affine open. -/
 theorem image_sections_eq_range (hU : IsAffineOpen U) {P : Type*} [AddMonoid P]
@@ -70,7 +70,7 @@ theorem image_sections_eq_range (hU : IsAffineOpen U) {P : Type*} [AddMonoid P]
     f '' D.sections A = Set.range f := by
   refine Set.Subset.antisymm (Set.image_subset_range _ _) ?_
   rintro _ ⟨x, rfl⟩
-  obtain ⟨t, ht⟩ := D.exists_sub_map_mem_sections i h hU x
+  obtain ⟨t, ht⟩ := D.exists_sub_map_mem_sections i hi h hU x
   refine ⟨_, ht, ?_⟩
   rw [← add_zero (f (_ - _)), ← hf t, ← map_add, sub_add_cancel]
 
