@@ -51,10 +51,9 @@ theorem isEquivalence_fst_prod'_of_comp_ι
     (h : ∀ a : T ⟶ S, (ι F a ⋙ q).IsEquivalence) :
     (((fst F).app (.mk (op T))).toFunctor.prod' q).IsEquivalence where
   faithful := by
-    have := faithful_of_comp_ι q (fun a ↦ (h a).faithful)
-    constructor
-    intro X Y f g hfg
-    exact q.map_injective (congrArg (fun z ↦ z.2) hfg)
+    exact @Functor.Faithful.of_comp_iso _ _ _ _ _ _ _ _ q
+      (faithful_of_comp_ι q (fun a ↦ (h a).faithful))
+      (Functor.prod'CompSnd ((fst F).app (.mk (op T))).toFunctor q)
   full := full_fst_prod'_of_comp_ι q (fun a ↦ (h a).full)
   essSurj := essSurj_fst_prod'_of_comp_ι q (fun a ↦ (h a).essSurj)
 
