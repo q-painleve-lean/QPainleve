@@ -66,3 +66,49 @@ theorem exists_surjective_filtrationDiagonal_weighted_iff :
     exact ⟨k, hn k hk, hs'⟩
 
 end Submodule
+
+open Submodule
+
+namespace QPainleve
+
+variable {ι R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
+    {F : ι → ℤ → Submodule R M} {b d : ι → ℤ}
+    (ha : ∀ i, 0 < b i → Antitone (F i)) (hD : Function.Surjective (filtrationDiagonal F d))
+
+local notation "Pos" => {i // 0 < b i}
+
+include ha hD in
+/-- A surjective diagonal yields a band reaching any prescribed positive cut
+by translation, with unchanged bounds on all nonpositive rows. -/
+theorem exists_surjective_simultaneous_of_filtrationDiagonal [Finite Pos] (a : Pos → ℤ) :
+    ∃ (c : ι → ℤ) (n : ℕ), c ≤ d ∧
+      (∀ i : Pos, c i + b i ≤ d i) ∧ (∀ i j, j ∈ Set.Ico (c i) (d i) → 0 < b i) ∧
+      Function.Surjective (Subquotient.simultaneous (fun i ↦ F i (c i)) (fun i ↦ F i (d i))) ∧
+      ∀ i : Pos, c i + (n : ℤ) • b i = a i := by
+  obtain ⟨n, hn⟩ := Int.exists_forall_sub_mul_le (l := fun i : Pos ↦ a i + b i)
+    (c := fun i ↦ d i) (b := fun i ↦ (b i).natAbs)
+    (fun i h ↦ False.elim (i.prop.ne' (Int.natAbs_eq_zero.mp h)))
+  let c (i : ι) := if h : 0 < b i then a ⟨i, h⟩ - n * (b i).natAbs else d i
+  have hd (i : Pos) : c i + b i ≤ d i := by
+    simp only [c, dite_eq_left i.prop, sub_add_eq_add_sub]
+    exact hn n le_rfl i
+  have hcd : c ≤ d := by
+    intro i
+    by_cases h : 0 < b i
+    · exact (le_add_of_nonneg_right h.le).trans (hd ⟨i, h⟩)
+    · simp [c, h]
+  have hpos (i j) (hj : j ∈ Set.Ico (c i) (d i)) : 0 < b i := by
+    by_contra hi
+    exact hj.2.not_ge (by simpa only [c, dite_eq_right hi] using hj.1)
+  rw [filtrationDiagonal_def] at hD
+  have hl := Subquotient.surjective_simultaneous_of_surjective_pi_mkQ
+    (fun i ↦ F i (c i)) (fun i ↦ F i (d i)) (fun i ↦ by
+      by_cases h : 0 < b i
+      · exact ha i h (hcd i)
+      · simp [c, h]) hD
+  refine ⟨c, n, hcd, hd, hpos, hl, ?_⟩
+  intro i
+  simp only [c, dite_eq_left i.prop, smul_eq_mul, Int.natCast_natAbs, abs_of_pos i.prop,
+    sub_add_cancel]
+
+end QPainleve

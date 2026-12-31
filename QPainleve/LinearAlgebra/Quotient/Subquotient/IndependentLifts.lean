@@ -121,4 +121,66 @@ theorem simultaneous_natural {N : Type*} [AddCommGroup N] [Module R N]
   obtain ⟨y, rfl⟩ := Quotient.mk_surjective _ x
   simp only [map_mk, simultaneous_mk]
 
+/-- Interpolation descends through a map of pairs that is onto on
+each subquotient. Surjectivity on the numerators is not required. -/
+theorem surjective_simultaneous_of_map {N : Type*} [AddCommGroup N] [Module R N]
+    {P Q : ι → Submodule R M} {P' Q' : ι → Submodule R N} (f : M →ₗ[R] N)
+    (hp : ∀ i, P i ≤ (P' i).comap f) (hq : ∀ i, Q i ≤ (Q' i).comap f)
+    (hs : ∀ i, P' i ≤ (P i).map f ⊔ Q' i)
+    (h : Function.Surjective (simultaneous P Q)) :
+    Function.Surjective (simultaneous P' Q') := by
+  have he := Function.Surjective.piMap fun i ↦
+    (map_surjective_iff f (hp i) (hq i)).mpr (hs i)
+  intro y
+  obtain ⟨x, hx⟩ := (he.comp h) y
+  exact ⟨_, funext fun i ↦ (simultaneous_natural P Q f hp hq x i).trans (congrFun hx i)⟩
+
+/-- A bound on the common numerator allows simultaneous lifting precisely
+when each tuple has representatives satisfying the bound. -/
+theorem surjective_simultaneous_mk_iff (U : M → Prop) :
+    Function.Surjective (fun x : {x : ↥(⨅ i, P i) // U x.val} ↦
+      simultaneous P Q (Quotient.mk x.val)) ↔
+      ∀ y : ∀ i, P i, ∃ x ∈ ⨅ i, P i, U x ∧ ∀ i, x - (y i).val ∈ Q i := by
+  constructor
+  · intro h y
+    obtain ⟨x, hx⟩ := h (fun i ↦ Quotient.mk (y i))
+    refine ⟨x.val.val, x.val.prop, x.prop, fun i ↦ ?_⟩
+    have hi := congrFun hx i
+    dsimp only at hi
+    rw [simultaneous_mk, mk_eq_mk_iff] at hi
+    exact hi
+  · intro h y
+    choose z hz using fun i ↦ Quotient.mk_surjective _ (y i)
+    obtain ⟨x, hx, hu, he⟩ := h z
+    refine ⟨⟨⟨x, hx⟩, hu⟩, funext fun i ↦ ?_⟩
+    dsimp only
+    rw [simultaneous_mk, ← hz, mk_eq_mk_iff]
+    exact he i
+
+/-- Simultaneous restriction is onto precisely when arbitrary representatives
+in the individual numerators can be interpolated by a common representative.
+No ordering between the two families is required. -/
+theorem surjective_simultaneous_iff_exists {P Q : ι → Submodule R M} :
+    Function.Surjective (simultaneous P Q) ↔
+      ∀ y : ∀ i, P i, ∃ x ∈ ⨅ i, P i, ∀ i, x - (y i).val ∈ Q i := by
+  have hs : Function.Surjective (fun x : {x : ↥(⨅ i, P i) // True} ↦
+      (Quotient.mk x.val : (⨅ i, P i).Subquotient (⨅ i, Q i))) := by
+    intro y
+    obtain ⟨x, rfl⟩ := Quotient.mk_surjective _ y
+    exact ⟨⟨x, trivial⟩, rfl⟩
+  rw [← Function.Surjective.of_comp_iff (simultaneous P Q) hs, Function.comp_def,
+    surjective_simultaneous_mk_iff P Q (fun _ ↦ True)]
+  simp only [true_and]
+
+/-- Interpolation persists after discarding any collection of rows. -/
+theorem surjective_simultaneous_subtype {P Q : ι → Submodule R M} (p : ι → Prop)
+    (h : Function.Surjective (simultaneous P Q)) :
+    Function.Surjective (simultaneous (fun i : Subtype p ↦ P i) (fun i ↦ Q i)) := by
+  rw [surjective_simultaneous_iff_exists] at h ⊢
+  intro y
+  obtain ⟨u, hu⟩ := Subtype.surjective_restrict (β := fun i ↦ ↥(P i)) p y
+  obtain ⟨x, hx, he⟩ := h u
+  subst y
+  exact ⟨x, (mem_iInf _).mpr fun i ↦ (mem_iInf _).mp hx i, fun i ↦ he i⟩
+
 end Submodule.Subquotient
