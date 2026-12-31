@@ -6,11 +6,15 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
+public import Mathlib.Algebra.Module.LocalizedModule.Submodule
+public import Mathlib.Algebra.Polynomial.Laurent
 public import Mathlib.RingTheory.Flat.Basic
 public import TauCeti.LinearAlgebra.Quotient.Subquotient
+import QPainleve.Algebra.Module.Filtration.Orbit.Saturation
 import QPainleve.Algebra.Module.Filtration.PrincipalParts.Flat
+import QPainleve.Algebra.QuantumTorus.Oriented.Laurent
 
-/-! # Flat principal parts along primitive rays -/
+/-! # Flatness and rational spans for principal parts along rays -/
 
 public section
 
@@ -45,5 +49,47 @@ theorem flat_quotient_extend_of_rayEquivariant (u : N)
       (fun _ ↦ hp i hv) m).imp fun _ h ↦ h.1 ()
   · rw [extend_apply' _ _ _ hu, Pi.top_apply]
     infer_instance
+
+section
+
+open scoped nonZeroDivisors
+open Multiplicative TauCeti TwistedMonoidAlgebra LaurentPolynomial
+
+variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fin 2)}
+    {h : finrank ℤ N = 2} {K M : Type*} [Field K] {q : Kˣ}
+    [AddCommGroup M] [Module K M] {a : OrientedTorus o h q →ₐ[K] Module.End K M}
+    {v : ι → N} {P : ι → ℤ → Submodule K M}
+    (ha : ∀ i, Antitone (P i)) (he : ∀ i, IsRayEquivariant a (v i) (P i))
+    (hex : ∀ i, ⨆ j, P i j = ⊤)
+    {x : Dual ℤ N} [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
+    (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
+    {W : Type*} [AddCommMonoid W] [Module K[T;T⁻¹] W]
+    (f : M →ₗ[K[T;T⁻¹]] W) [IsLocalizedModule K[T;T⁻¹]⁰ f]
+    {L : Type*} [CommSemiring L] [Algebra K[T;T⁻¹] L] [IsLocalization K[T;T⁻¹]⁰ L]
+    [Module L W] [IsScalarTower K[T;T⁻¹] L W]
+    {V : Submodule L W} {S : Submodule K M}
+    (hs : ∀ l, S ∈ (a l).invtSubmodule) (hV : span L (f '' S) = V)
+
+local notation "D" => Submodule.restrictScalars K
+  (Submodule.comap f (Submodule.restrictScalars K[T;T⁻¹] V))
+
+include ha he hex hx hs hV in
+/-- An invariant submodule lies in the full preimage of its rational span
+and has the same principal parts there along every ray on which the
+localizing character is nonzero. -/
+theorem le_and_map_mkQ_eq_of_span_image_eq :
+    S ≤ (D) ∧ ∀ i, x (v i) ≠ 0 → S.map (P i 0).mkQ = (D).map (P i 0).mkQ := by
+  have hle := Set.image_subset_iff.mp (span_le.mp hV.le)
+  refine ⟨hle, fun i hi ↦ ?_⟩
+  let U := invariantLaurent hx ⟨S, hs⟩
+  have hU : U.restrictScalars K = S := restrictScalars_invariantLaurent hx ⟨S, hs⟩
+  have hl : U.localized' L K[T;T⁻¹]⁰ f = V := by
+    rw [localized'_eq_span, show (U : Set M) = S from coe_invariantLaurent hx ⟨S, hs⟩, hV]
+  rw [← hl, comap_localized', ← hU]
+  refine (map_mkQ_saturation_eq_of_shift (ha i) (hex i) ?_ hi U 0).symm
+  rw [hx]
+  exact (isRayEquivariant_def _ _ _).mp (he i) x
+
+end
 
 end QPainleve.IntegralTorus

@@ -9,6 +9,8 @@ public import QPainleve.Algebra.QuantumTorus.Ray.Rational
 public import QPainleve.RingTheory.Length.AlgebraicallyClosed
 public import QPainleve.ToricQConnection.Filtration.Opposite.Index.Stability
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
+import QPainleve.Algebra.Polynomial.Laurent.Submodule
+import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts
 import QPainleve.ToricQConnection.Filtration.Opposite.Generated
 import QPainleve.ToricQConnection.Filtration.Opposite.PrincipalParts
 import QPainleve.ToricQConnection.Filtration.Opposite.Sum
@@ -52,20 +54,6 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
 
 local notation "D" => Submodule.restrictScalars K
   (Submodule.comap f (Submodule.restrictScalars K[T;T⁻¹] V))
-
-include ha he hex hx hs hV in
-private theorem le_and_map_mkQ_eq_of_span_image_eq :
-    S ≤ (D) ∧ ∀ i, x (v i) ≠ 0 → S.map (P i 0).mkQ = (D).map (P i 0).mkQ := by
-  have hle := Set.image_subset_iff.mp (span_le.mp hV.le)
-  refine ⟨hle, fun i hi ↦ ?_⟩
-  let U := invariantLaurent hx ⟨S, hs⟩
-  have hU : U.restrictScalars K = S := restrictScalars_invariantLaurent hx ⟨S, hs⟩
-  have hl : U.localized' L K[T;T⁻¹]⁰ f = V := by
-    rw [localized'_eq_span, show (U : Set M) = S from coe_invariantLaurent hx ⟨S, hs⟩, hV]
-  rw [← hl, comap_localized', ← hU]
-  refine (map_mkQ_saturation_eq_of_shift (ha i) (hex i) ?_ hi U 0).symm
-  rw [hx]
-  exact (isRayEquivariant_def _ _ _).mp (he i) x
 
 variable (hp : ∀ i, ∃ d : Dual ℤ N, d (v i) = 1)
     (hf : ∀ i, Module.Finite K ((P i 0).Subquotient (P i 1)))
@@ -127,10 +115,7 @@ theorem finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq (hne : u ≠ -u) :
     ?_ hv hk hne hs (inf_le_left.trans hle) (fun i hi hi' ↦ heq i (hn i hi hi'))
   intro i _ _
   have hxD : (D).map (a (of (ofAdd x))) = (D) := by
-    rw [← hx]
-    exact congrArg (Submodule.restrictScalars K)
-      (Submodule.smul_eq_self_of_isUnit (N := (V.restrictScalars K[T;T⁻¹]).comap f)
-        (isUnit_T 1))
+    rw [← hx, Submodule.map_lsmul_T_restrictScalars]
   split
   · exact (End.mem_invtSubmodule_iff_map_le _).mpr hxD.le
   rw [End.mem_invtSubmodule_iff_forall_mem_of_mem]
