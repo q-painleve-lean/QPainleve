@@ -112,7 +112,7 @@ theorem existsUnique_bijective_semilinear_of_map_eq (hm : p.map σ = q)
 semilinear map is bijective whenever the original map is bijective and
 every target denominator divides an image denominator. Surjectivity of
 the scalar map descends to the induced map of localizations. -/
-theorem bijective_and_surjective_of_semiconj
+theorem bijective_and_surjective_of_surjective_of_semiconj
     [FaithfulSMul B N']
     {σ : R →+* A} {F : M →ₛₗ[σ] N} {τ : S →+* B} {G : M' →ₛₗ[τ] N'}
     (hm : p ≤ q.comap σ) (hs : ∀ t ∈ q, ∃ r ∈ p, t ∣ σ r)

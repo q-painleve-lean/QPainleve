@@ -11,11 +11,11 @@ public import QPainleve.ToricQConnection.Filtration.Opposite.Index.Stability
 import QPainleve.Algebra.MonoidAlgebra.Twisted.Invariant
 import QPainleve.Algebra.Module.Filtration.Grade.Lattice
 import QPainleve.Algebra.Polynomial.Laurent.Submodule
+import QPainleve.Algebra.QuantumTorus.Ray.PrincipalParts
+import QPainleve.Order.CompleteLattice
 import QPainleve.ToricQConnection.Filtration.Opposite.Generated
 import QPainleve.ToricQConnection.Filtration.Opposite.PrincipalParts
 import QPainleve.ToricQConnection.Filtration.Opposite.Sum
-import TauCeti.LinearAlgebra.Span.Basic
-import TauCeti.Logic.Function.Extend
 import TauCeti.RingTheory.Length
 
 /-!
@@ -88,19 +88,6 @@ private theorem inf_opposite_comap_bot_eq_bot
       (Submodule.comap f (Submodule.restrictScalars K[T;T⁻¹] (⊥ : Submodule L W)))) = ⊥ :=
   eq_bot_iff.mpr fun y hy ↦ hi hy.1 (H).zero_mem
     ((show f y = 0 from hy.2).trans (map_zero f).symm)
-
-omit [Finite ι] in
-include ha he hex hx hs hV in
-private theorem le_and_map_mkQ_eq_of_invariant_span (n : ℤ) :
-    S ≤ (D) ∧ ∀ i, x (v i) ≠ 0 → S.map (P i n).mkQ = (D).map (P i n).mkQ := by
-  refine ⟨fun _ hy ↦ span_image_le_iff.mp hV.le _ hy, fun i hi ↦ ?_⟩
-  rw [← hV, comap_span_image_eq_invariantSaturation hx f L ⟨S, hs⟩,
-    coe_invariantSaturation]
-  symm
-  simpa only [restrictScalars_invariantLaurent] using
-    map_mkQ_saturation_eq_of_shift (ha i) (hex i)
-      (by rw [hx]; exact (isRayEquivariant_def _ _ _).mp (he i) x) hi
-      (invariantLaurent hx ⟨S, hs⟩) n
 
 include ha he hex hx hp hf hv hk
 
@@ -217,20 +204,17 @@ theorem isGreatest_diagonalIndex_and_isLeast_of_span_image_eq :
     exact hmax.2 ⟨S, hsub hS, rfl⟩
   · rintro S ⟨hS, heq⟩
     exact hmin.2 ⟨hsub hS, heq⟩
-  · have hJ : (J) = (D) := by
-      by_contra hne'
-      have hlt := hstrict hc _ hmin.1.1 hne'
-      rw [hmin.1.2] at hlt
-      exact hlt.not_ge (hmax.2 ⟨_, ⟨le_rfl, hd, fun _ _ _ ↦ rfl⟩, rfl⟩)
-    have hne' : u ≠ -u := fun e ↦ by simpa [hm] using congrArg m e
+  · have hne' : u ≠ -u := fun e ↦ by simpa [hm] using congrArg m e
     have := (finite_and_diagonalIndex_eq_sub_sub_of_span_image_eq ha he hex hx f hS.1 hS.2
       hp hf hu hn hv hk hne').2.2.1
     rw [finrank_pos_iff, ← not_subsingleton_iff_nontrivial, Subquotient.subsingleton_iff]
     intro hle
     apply hne
-    refine le_antisymm (hsub hS).1 (hJ.ge.trans ?_)
-    exact (isLeast_matchingIntersections (isRayEquivariant_extend he u)
-      (isRayEquivariant_extend he (-u)) hd hm).2 ⟨hS.1, hle⟩
+    have hrow := Function.antitone_and_iSup_eq_top_extend v ha hex
+    exact le_antisymm (hsub hS).1 ((le_iff_inf_opposite_zero_le
+      (isRayEquivariant_extend he u) (isRayEquivariant_extend he (-u)) hd hm
+      (hrow u).1 (hrow (-u)).1 (le_top.trans (hrow u).2.ge)
+      (le_top.trans (hrow (-u)).2.ge) hc hS.1).mpr hle)
 
 end
 
@@ -304,9 +288,7 @@ theorem isIndexStable_and_diagonalIndex_eq_one_iff_forall_comap_eq
     have ht (l) : (⊤ : Submodule K M) ∈ (a l).invtSubmodule :=
       (End.mem_invtSubmodule_iff_map_le _).mpr le_top
     have h₀ : E z 0 ⊔ E (-z) 0 = ⊤ := by
-      have hm : Antitone (E z) :=
-        Function.extend_mem v (u := P) (v := fun _ ↦ ⊤) (S := fun _ ↦ {p | Antitone p})
-          ha (fun _ ↦ show Antitone (⊤ : ℤ → Submodule K M) from fun _ _ _ ↦ le_rfl) z
+      have hm := (Function.antitone_and_iSup_eq_top_extend v ha hex z).1
       exact top_unique (hc.ge.trans (sup_le_sup_right (hm zero_le_one) _))
     rw [nonvertical_eq (show x z = 0 by simp) hn']
     simpa using (finite_and_diagonalIndex_eq_sub_sub_of_opposite ha he hex hp hf

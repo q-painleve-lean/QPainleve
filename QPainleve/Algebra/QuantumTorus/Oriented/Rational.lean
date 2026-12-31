@@ -146,7 +146,7 @@ theorem bijective_and_surjective_of_nontrivial_of_semiconj_character
     rw [show p.X.val = _ from characterOperators_X a x m, hx]
   let e := rescaleEquiv (q ^ dualSkew o h m x)
   have hm := MulEquivClass.map_nonZeroDivisors e
-  obtain ⟨hG, hσ⟩ := IsLocalizedModule.bijective_and_surjective_of_semiconj L L f f
+  obtain ⟨hG, hσ⟩ := IsLocalizedModule.bijective_and_surjective_of_surjective_of_semiconj L L f f
     (σ := e.toRingEquiv.toRingHom)
     (Submonoid.map_le_iff_le_comap.mp hm.le) (fun t ht ↦ by
       obtain ⟨r, hr, rfl⟩ := hm.ge ht
