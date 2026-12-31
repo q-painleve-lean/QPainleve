@@ -60,13 +60,15 @@ noncomputable def tensorKerEquivOfIsScalarTower (d : M →ₗ[R] N)
   rw [tensorKerEquivOfIsScalarTower, LinearEquiv.trans_apply, coe_kerEquivOfComp_apply,
     tensorKerEquiv_apply, tensorKer_coe]
 
-/-- On pure tensors the kernel comparison acts by cancellation of base change. -/
-theorem coe_tensorKerEquivOfIsScalarTower_tmul (d : M →ₗ[R] N)
+/-- The inverse kernel comparison undoes cancellation on the ambient tensor product. -/
+@[simp] theorem lTensor_ker_subtype_tensorKerEquivOfIsScalarTower_symm (d : M →ₗ[R] N)
     {K L : Type*} [CommRing K] [CommRing L]
     [Algebra R K] [Algebra R L] [Algebra K L] [IsScalarTower R K L] [Module.Flat K L]
-    (a : L) (z : ker (d.baseChange K)) :
-    (d.tensorKerEquivOfIsScalarTower K L (a ⊗ₜ[K] z) : L ⊗[R] M) =
-      TensorProduct.AlgebraTensorModule.cancelBaseChange R K L L M (a ⊗ₜ[K] z.val) := by
-  rw [coe_tensorKerEquivOfIsScalarTower_apply, lTensor_tmul, Submodule.subtype_apply]
+    (z : ker (d.baseChange L)) :
+    (ker (d.baseChange K)).subtype.lTensor L ((d.tensorKerEquivOfIsScalarTower K L).symm z) =
+      (TensorProduct.AlgebraTensorModule.cancelBaseChange R K L L M).symm z.val := by
+  apply (TensorProduct.AlgebraTensorModule.cancelBaseChange R K L L M).injective
+  rw [← coe_tensorKerEquivOfIsScalarTower_apply, LinearEquiv.apply_symm_apply,
+    LinearEquiv.apply_symm_apply]
 
 end LinearMap

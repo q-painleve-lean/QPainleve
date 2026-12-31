@@ -105,7 +105,7 @@ theorem baseChange_submoduleInclusionEquations_eq_zero_iff_of_injective
 
 end
 
-variable [AddCommGroup M] [∀ i, AddCommGroup (E i)]
+variable [AddCommMonoid M] [∀ i, AddCommGroup (E i)]
 variable {K : Type*} [Field K] [Module K M] [∀ i, Module K (E i)] [∀ i, Module K (F i)]
   {ev : ∀ i, M →ₗ[K] (E i →ₗ[K] F i)} {P : ∀ i, Submodule K (E i)}
   {Q : ∀ i, Submodule K (F i)} [∀ i, FiniteDimensional K (Q i)]
