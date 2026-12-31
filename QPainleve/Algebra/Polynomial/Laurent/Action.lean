@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
-public import Mathlib.Algebra.Algebra.Bilinear
 
 /-! # Polynomial evaluation at the Laurent generator -/
 

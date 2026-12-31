@@ -32,7 +32,7 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
     {h : finrank ℤ N = 2} {K M : Type*} [CommRing K] {q : Kˣ}
     [AddCommGroup M] [Module K M] {a : OrientedTorus o h q →ₐ[K] Module.End K M}
     {v : ι → N} {P : ι → ℤ → Submodule K M}
-    (hv : Injective v) (ha : ∀ i, Antitone (P i))
+    (ha : ∀ i, Antitone (P i))
     (he : ∀ i, IsRayEquivariant a (v i) (P i))
     {x : Dual ℤ N} [Module K[T;T⁻¹] M] [IsScalarTower K K[T;T⁻¹] M]
     (hx : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = a (of (ofAdd x)))
@@ -41,7 +41,7 @@ variable {ι N : Type*} [AddCommGroup N] [Free ℤ N] {o : Orientation ℤ N (Fi
 
 local notation "F" => Function.extend v P (fun _ ↦ ⊤)
 
-include hv ha he hx
+include ha he hx
 
 variable {u : N} (hu : x u = 0) (r s : ℤ)
     (hex : ∀ i, v i = u ∨ v i = -u → ⨆ n, P i n = ⊤)
@@ -61,10 +61,10 @@ theorem exists_smul_mem_inf_opposite (z : M) :
   have hA (b) : Antitone (A b) ∧ (⨆ n, A b n) = ⊤ ∧
       ∀ n, n < l b → Module.Finite K ((A b n).Subquotient (A b (n + 1))) := by
     by_cases h' : ∃ i, v i = w b
-    · obtain ⟨i, hi⟩ := h'
-      have heq : A b = P i := by rw [show A b = F (w b) from rfl, ← hi, hv.extend_apply]
-      rw [heq]
-      refine ⟨ha i, hex i ?_, fun n hn ↦ hf i n ?_⟩
+    · classical
+      have hi := h'.choose_spec
+      rw [show A b = F (w b) from rfl, Function.extend_def, dite_eq_left h']
+      refine ⟨ha h'.choose, hex h'.choose ?_, fun n hn ↦ hf h'.choose n ?_⟩
       · cases b <;> simp [hi, w]
       · cases b
         · exact Or.inr ⟨hi, hn⟩
@@ -87,7 +87,9 @@ theorem exists_smul_mem_inf_opposite (z : M) :
   exact Submodule.exists_smul_mem_intersectionStep
     (fun b ↦ (hA b).1) l (fun b n _ ↦ hd b n) (fun b ↦ (hA b).2.1) (fun b ↦ (hA b).2.2) z
 
-variable {L : Type*} [CommSemiring L] [Algebra K[T;T⁻¹] L] [Module L W]
+section
+
+variable {L : Type*} [Semiring L] [Algebra K[T;T⁻¹] L] [Module L W]
     [IsScalarTower K[T;T⁻¹] L W]
 
 omit [IsLocalizedModule K[T;T⁻¹]⁰ f] in
@@ -98,7 +100,12 @@ theorem span_image_inf_opposite_inter
     (U : Submodule K[T;T⁻¹] M) :
     span L (f '' (↑(F u r ⊓ F (-u) s) ∩ ↑U : Set M)) = span L (f '' U) :=
   Submodule.span_image_inter_eq K[T;T⁻¹]⁰ f L hinv U fun z _ ↦
-    exists_smul_mem_inf_opposite hv ha he hx hu r s hex hf z
+    exists_smul_mem_inf_opposite ha he hx hu r s hex hf z
+
+end
+
+variable {L : Type*} [CommSemiring L] [Algebra K[T;T⁻¹] L] [Module L W]
+    [IsScalarTower K[T;T⁻¹] L W]
 
 /-- At opposite bounds the representatives of a rational subspace span it.
 Missing rows impose no condition. -/
@@ -106,7 +113,7 @@ theorem span_image_inf_opposite_inter_preimage [IsLocalization K[T;T⁻¹]⁰ L]
     (V : Submodule L W) :
     span L (f '' (↑(F u r ⊓ F (-u) s) ∩ f ⁻¹' V : Set M)) = V :=
   IsLocalizedModule.span_image_inter_preimage_eq K[T;T⁻¹]⁰ f V fun z _ ↦
-    exists_smul_mem_inf_opposite hv ha he hx hu r s hex hf z
+    exists_smul_mem_inf_opposite ha he hx hu r s hex hf z
 
 end
 
@@ -163,6 +170,6 @@ theorem disjoint_inf_opposite_iff_le_ker
     Disjoint (H j) (U.restrictScalars K) ↔ U ≤ LinearMap.ker f :=
   IsLocalizedModule.disjoint_iff_le_ker K[T;T⁻¹]⁰ f U
     (injOn_inf_opposite hv ha he hs hx f hw hprim hex hp j) fun z _ ↦
-      exists_smul_mem_inf_opposite hv ha he hx (show x u = 0 by simp) j (-j) hex' hf z
+      exists_smul_mem_inf_opposite ha he hx (show x u = 0 by simp) j (-j) hex' hf z
 
 end QPainleve.IntegralTorus

@@ -20,7 +20,7 @@ variable {R M N : Type*} [CommSemiring R]
 
 section
 
-variable (S : Type*) [CommSemiring S] [Algebra R S] [Module S N] [IsScalarTower R S N]
+variable (S : Type*) [Semiring S] [Algebra R S] [Module S N] [IsScalarTower R S N]
     (hu : ∀ s : p, IsUnit (algebraMap R S (s : R)))
 
 include hu
