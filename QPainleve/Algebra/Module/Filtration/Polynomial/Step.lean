@@ -7,7 +7,7 @@ module
 
 public import Mathlib.RingTheory.Adjoin.Polynomial.Basic
 import TauCeti.Algebra.Module.Submodule.Map
-import TauCeti.Algebra.Algebra.Subalgebra.Lattice
+public import TauCeti.LinearAlgebra.End.MulGenerator
 import TauCeti.Algebra.Module.Submodule.Pointwise
 import TauCeti.Algebra.Group.Action.Pow
 
@@ -43,32 +43,30 @@ local notation "z" => (X : R[X])
 local notation "Pos" => {i // 0 < b i}
 
 /-- At a positive row the given polynomial action preserves every step. -/
-def positiveStep (i : Pos) (n : ℤ) : Submodule R[X] M where
-  __ := (F i n).toAddSubmonoid
-  smul_mem' f x hx :=
-    (F i n).smul_mem_of_mem_adjoin (s := {z}) (by
-      simp only [Set.mem_singleton_iff, forall_eq]
-      exact fun y hy ↦ ha i i.prop (le_add_of_nonneg_right i.prop.le)
-        ((hs i i.prop n y).mpr hy))
-      (by rw [Polynomial.adjoin_X]; exact Algebra.mem_top) hx
+noncomputable def positiveStep (i : Pos) (n : ℤ) : Submodule R[X] M :=
+  TauCeti.invtSubmoduleLsmulOrderIso M Polynomial.adjoin_X
+    ⟨F i n, (Module.End.mem_invtSubmodule _).mpr fun y hy ↦
+      ha i i.prop (le_add_of_nonneg_right i.prop.le) ((hs i i.prop n y).mpr hy)⟩
 
 @[simp]
 theorem mem_positiveStep {i : Pos} {n : ℤ} {x : M} :
-    x ∈ positiveStep ha hs i n ↔ x ∈ F i n := by rfl
+    x ∈ positiveStep ha hs i n ↔ x ∈ F i n := by
+  simp [positiveStep]
 
 @[simp]
 theorem restrictScalars_positiveStep (i : Pos) (n : ℤ) :
-    (positiveStep ha hs i n).restrictScalars R = F i n := by rfl
+    (positiveStep ha hs i n).restrictScalars R = F i n := by
+  simp [positiveStep]
 
 /-- The polynomial steps decrease as the cut increases. -/
 theorem antitone_positiveStep (i : Pos) : Antitone (positiveStep ha hs i) :=
-  fun _ _ h ↦ ha i i.prop h
+  fun _ _ h _ hx ↦ (mem_positiveStep ha hs).mpr (ha i i.prop h ((mem_positiveStep ha hs).mp hx))
 
 /-- Passing to polynomial steps preserves and reflects exhaustivity. -/
 @[simp] theorem iSup_positiveStep_eq_top_iff (i : Pos) :
     (⨆ n, positiveStep ha hs i n) = ⊤ ↔ (⨆ n, F i n) = ⊤ := by
   rw [← restrictScalars_eq_top_iff R, restrictScalars_iSup]
-  rfl
+  simp only [restrictScalars_positiveStep]
 
 /-- Pulling a shifted positive step back along the coordinate recovers the original step. -/
 @[simp] theorem comap_lsmul_X_positiveStep (i : Pos) (n : ℤ) :

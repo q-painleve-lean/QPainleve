@@ -31,6 +31,22 @@ local notation "Pos" => {i // 0 < b i}
 
 variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
 
+/-- A band on just the positive rows suffices to interpolate first jets. -/
+theorem surjective_restriction_positiveStep_of_positive
+    {a e : Pos → ℤ} (he : ∀ i : Pos, a i + b i ≤ e i)
+    (h : Function.Surjective (Subquotient.simultaneous (fun i : Pos ↦ F i (a i))
+      (fun i ↦ F i (e i)))) (hz : Function.Surjective fun x : M ↦ z • x) :
+    Function.Surjective (Subquotient.restriction (fun i ↦ positiveStep ha hs i (a i))
+      (fun i ↦ z • positiveStep ha hs i (a i))) := by
+  rw [Subquotient.surjective_restriction_iff, Subquotient.surjective_simultaneous_iff_exists]
+  intro y
+  obtain ⟨x, hx, hxy⟩ := Subquotient.surjective_simultaneous_iff_exists.mp h
+    (fun i ↦ ⟨(y i).val, (mem_positiveStep ha hs).mp (y i).prop⟩)
+  refine ⟨x, (mem_iInf _).mpr fun i ↦ (mem_positiveStep ha hs).mpr ((mem_iInf _).mp hx i),
+    fun i ↦ ?_⟩
+  rw [X_smul_positiveStep ha hs hz, mem_positiveStep]
+  exact ha i i.prop (he i) (hxy i)
+
 /-- On one row, reducing a step modulo the image of the `k`th power
 of the coordinate computes the interval of width `k * b i` over the base. -/
 def positiveStepQuotEquiv (h : Function.Surjective fun x : M ↦ z • x)
@@ -58,7 +74,7 @@ theorem positiveStepQuotEquiv_symm_mk (h : Function.Surjective fun x : M ↦ z �
   subquotientEquivOfEq_symm_mk _ _ _ _ _ _ _
 
 /-- Reducing a row to a smaller order commutes with its interval identification. -/
-theorem positiveStepQuotEquiv_factor (h : Function.Surjective fun x : M ↦ z • x)
+@[simp] theorem positiveStepQuotEquiv_factor (h : Function.Surjective fun x : M ↦ z • x)
     (i : Pos) (n : ℤ) {k l : ℕ} (hkl : k ≤ l)
     (x : (positiveStep ha hs i n).Subquotient (z ^ l • positiveStep ha hs i n)) :
     positiveStepQuotEquiv ha hs h i n k
@@ -113,7 +129,7 @@ theorem existsUnique_positiveStepJetEquiv (k : ℕ) :
   exact funext fun i ↦ (h' x i).trans (positiveStepJetEquiv_mk ha hs hz hl k x i).symm
 
 /-- Truncating a jet of the lattice truncates every weighted row interval. -/
-theorem positiveStepJetEquiv_factor {k l : ℕ} (hkl : k ≤ l)
+@[simp] theorem positiveStepJetEquiv_factor {k l : ℕ} (hkl : k ≤ l)
     (x : QuotSMulTop (z ^ l) ↥E) (i : Pos) :
     positiveStepJetEquiv ha hs hz hl k
         (factor (pow_smul_antitone (r := z) (⊤ : Submodule R[X] ↥E) hkl) x) i =

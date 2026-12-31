@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Band
+public import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Purity
 public import QPainleve.Algebra.Module.Filtration.Simultaneous.Translate
 
 /-! # Moving a two-sided band to prescribed positive bounds -/
@@ -72,7 +73,8 @@ theorem finitePresentation_and_flat_iInf_positiveStep_of_translate
   have := FinitePresentation.of_equiv j
   have := Flat.of_linearEquiv j.symm
   exact ⟨(finitePresentation_iInf_positiveStep_iff ha hs hz he h hb hx).mpr inferInstance,
-    flat_iInf_positiveStep ha hs hz he h hb hx, isPure_X_iInf_positiveStep haPos hsPos hz
+    flat_iInf_positiveStep ha hs hz he h hb hx,
+    isPure_X_iInf_positiveStep haPos hsPos hz (c := fun i ↦ (c + k • b) i)
       (surjective_restriction_positiveStep haPos hsPos he h hz.2)⟩
 
 end QPainleve

@@ -5,10 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Polynomial.Jets
+public import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Basic
 public import QPainleve.Algebra.Module.Filtration.Polynomial.Opposite
-public import TauCeti.RingTheory.Pure.Basic
-import QPainleve.Algebra.Module.Filtration.Band
+public import QPainleve.Algebra.Module.Filtration.Band
 
 /-! # Presentations on a half-line from one two-sided band
 
@@ -38,31 +37,15 @@ section
 
 variable (ha : ∀ i, 0 < b i → Antitone (F i))
     (hs : ∀ i, 0 < b i → ∀ n x, (X : R[X]) • x ∈ F i (n + b i) ↔ x ∈ F i n)
-variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
 variable {c : ι → ℤ}
 
 local notation "pRows" => fun i : Pos ↦ positiveStep ha hs i (c i)
-local notation "E" => (⨅ i : Pos, positiveStep ha hs i (c i))
 
 private def firstJetEquiv (h : Function.Surjective fun x : M ↦ z • x) :
     (∀ i : Pos, ((pRows) i).Subquotient (z • (pRows) i)) ≃ₗ[R]
       (∀ i : Pos, (F i (c i)).Subquotient (F i (c i + b i))) :=
   LinearEquiv.piCongrRight fun i ↦ by
     convert! positiveStepQuotEquiv ha hs h i (c i) 1 using 2 <;> simp
-
-include hz in
-/-- Flat first jets make multiplication by the coordinate universally
-injective on the positive lattice, even without any exhaustivity. -/
-theorem isPure_X_iInf_positiveStep
-    (hl : Function.Surjective (Subquotient.restriction (pRows) (fun i ↦ z • (pRows) i)))
-    [Flat R (∀ i : Pos, (F i (c i)).Subquotient (F i (c i + b i)))] :
-    (Algebra.lsmul R R ↥E z).IsPure := by
-  have := Flat.of_linearEquiv (firstJetEquiv ha hs hz.2 (c := c))
-  exact LinearMap.isPure_of_exact_of_flat (g :=
-    (Subquotient.restriction (pRows) (fun i ↦ z • (pRows) i)).restrictScalars R)
-    (fun _ _ h ↦ Subtype.ext (hz.1 (congrArg Subtype.val h)))
-    (Subquotient.exact_smul_restriction (pRows) z hz.1 (.inr hz.2))
-    hl
 
 end
 

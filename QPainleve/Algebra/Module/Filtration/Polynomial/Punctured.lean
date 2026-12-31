@@ -37,8 +37,10 @@ local notation "hsPos" => (fun i (_ : 0 < b i) ↦ hs i)
 variable [Finite ι] (hb : ∀ i, b i ≠ 0) {d : ι → ℤ}
     (hD : Function.Surjective (filtrationDiagonal F d))
     [Module.Finite R (intersectionStep F d)] [Projective R (intersectionStep F d)]
-    (hf : ∀ i, 0 < b i → ∀ j < d i, Module.Finite R ((F i j).Subquotient (F i (j + 1))))
-    (hp : ∀ i, 0 < b i → ∀ j < d i, Projective R ((F i j).Subquotient (F i (j + 1))))
+    (hf : ∀ i, 0 < b i → ∀ j, d i - b i ≤ j → j < d i →
+      Module.Finite R ((F i j).Subquotient (F i (j + 1))))
+    (hp : ∀ i, 0 < b i → ∀ j, d i - b i ≤ j → j < d i →
+      Projective R ((F i j).Subquotient (F i (j + 1))))
     (hx : ∀ i, ⨆ n, F i n = ⊤)
     (B : Type*) [CommRing B] [Algebra R[X] B] [IsLocalization.Away (X : R[X]) B]
     [Module B M] [IsScalarTower R[X] B M] (a : {i // 0 < b i} → ℤ)
@@ -75,7 +77,7 @@ localization on the punctured line is projective. -/
 theorem projective_iInf_positiveStep_iff_projective_localization_of_diagonal :
     Projective R[X] ↥E ↔ Projective B M := by
   obtain ⟨hfp, hflat, hpur, hloc⟩ := punctured_properties ha hs hb hD hf hp hx B a
-  exact (E).projective_iff_projective_localization_X B hpur
+  exact (E).subtype.projective_iff_projective_localization_X B hpur
 
 variable [Algebra R B] [IsScalarTower R R[X] B]
 
@@ -87,7 +89,7 @@ theorem projective_iInf_positiveStep_iff_no_geometricFiber_eigenvectors_of_diago
       ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K], ∀ (t : K) (x : K ⊗[R] M),
         (Algebra.lsmul R R M (algebraMap R[X] B X)).baseChange K x = t • x → x = 0 := by
   obtain ⟨hfp, hflat, hpur, hloc⟩ := punctured_properties ha hs hb hD hf hp hx B a
-  exact (E).projective_iff_no_geometricFiber_eigenvectors_of_isPure_X B hpur
+  exact (E).subtype.projective_iff_no_geometricFiber_eigenvectors_of_isPure_X B hpur
 
 /-- If the punctured module carries a fibrewise injective twisted shift,
 both models are finite projective. The shift need not preserve the
@@ -99,6 +101,6 @@ theorem finite_projective_of_diagonal_of_twisted_commute {q : R} {T : Module.End
     (h : ∀ x, T (z • x) = q • z • T x) :
     (Module.Finite R[X] ↥E ∧ Projective R[X] ↥E) ∧ (Module.Finite B M ∧ Projective B M) := by
   obtain ⟨hfp, hflat, hpur, hloc⟩ := punctured_properties ha hs hb hD hf hp hx B a
-  exact (E).finite_projective_of_isPure_X_of_twisted_commute B hpur hq ht h
+  exact (E).subtype.finite_projective_of_isPure_X_of_twisted_commute B hpur hq ht h
 
 end QPainleve

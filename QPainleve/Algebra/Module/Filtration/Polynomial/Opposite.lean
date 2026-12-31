@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Algebra.Module.Filtration.Polynomial.Step
+public import QPainleve.Algebra.Module.Filtration.Polynomial.Jet.Basic
 public import QPainleve.Algebra.Module.Filtration.Intersection
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 
@@ -77,22 +77,6 @@ local notation "V" => intersectionStep (fun i : Nonpos ↦ F i) (fun i ↦ c i)
 variable {d : ι → ℤ}
     (hd : ∀ i : {i // 0 < b i}, c i + b i ≤ d i)
     (hl : Function.Surjective (Subquotient.simultaneous (fun i ↦ F i (c i)) (fun i ↦ F i (d i))))
-
-/-- A band on just the positive rows suffices to interpolate first jets. -/
-theorem surjective_restriction_positiveStep_of_positive
-    {a e : Pos → ℤ} (he : ∀ i : Pos, a i + b i ≤ e i)
-    (h : Function.Surjective (Subquotient.simultaneous (fun i : Pos ↦ F i (a i))
-      (fun i ↦ F i (e i)))) (hz : Function.Surjective fun x : M ↦ z • x) :
-    Function.Surjective (Subquotient.restriction (fun i ↦ positiveStep ha hs i (a i))
-      (fun i ↦ z • positiveStep ha hs i (a i))) := by
-  rw [Subquotient.surjective_restriction_iff, Subquotient.surjective_simultaneous_iff_exists]
-  intro y
-  obtain ⟨x, hx, hxy⟩ := Subquotient.surjective_simultaneous_iff_exists.mp h
-    (fun i ↦ ⟨(y i).val, (mem_positiveStep ha hs).mp (y i).prop⟩)
-  refine ⟨x, (mem_iInf _).mpr fun i ↦ (mem_positiveStep ha hs).mpr ((mem_iInf _).mp hx i),
-    fun i ↦ ?_⟩
-  rw [X_smul_positiveStep ha hs hz, mem_positiveStep]
-  exact ha i i.prop (he i) (hxy i)
 
 include hd hl
 

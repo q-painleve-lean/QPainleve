@@ -11,6 +11,7 @@ import QPainleve.Algebra.Module.Filtration.Diagonal.Projective
 import QPainleve.Algebra.Module.Filtration.Diagonal.Finiteness
 import QPainleve.Algebra.Module.Filtration.Grade.Interval
 import QPainleve.Algebra.Module.Filtration.Diagonal.Fixed.Basic
+import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-! # The polynomial lattice at arbitrary bounds from one surjective diagonal -/
 
@@ -38,78 +39,51 @@ variable (hz : Function.Bijective fun x : M ↦ (X : R[X]) • x)
     (hb : ∀ i, b i ≠ 0) {d : ι → ℤ}
     (hD : Function.Surjective (filtrationDiagonal F d))
 
-section
-
-variable (ha' : ∀ i, 0 < b i → Antitone (F i))
-    (hs' : ∀ i, 0 < b i → ∀ n x, (X : R[X]) • x ∈ F i (n + b i) ↔ x ∈ F i n)
-    {e : {i // 0 < b i} → ℤ}
-    (hpos : Function.Surjective (filtrationDiagonal (fun i : {i // 0 < b i} ↦ F i) e))
-
-include hz hpos
-
-/-- A surjective diagonal on the positive rows gives simultaneous first jets
-at every positive cut. -/
-theorem surjective_restriction_positiveStep_of_diagonal [Finite Pos] (a : Pos → ℤ) :
-    Function.Surjective (Subquotient.restriction (fun i ↦ positiveStep ha' hs' i (a i))
-      (fun i ↦ z • positiveStep ha' hs' i (a i))) := by
-  obtain ⟨c, n, -, hd, -, hl, hk⟩ :=
-    exists_surjective_simultaneous_of_filtrationDiagonal (b := fun i : Pos ↦ b i)
-      (fun i _ ↦ ha' i i.prop) hpos (fun i ↦ a i.val)
-  have h := surjective_simultaneous_add_zsmul
-    (map_lsmul_X_eq_add (fun i : Pos ↦ hs' i i.prop) hz) hl n
-  have ea : a = c + (n : ℤ) • (fun i : Pos ↦ b i) :=
-    funext fun i ↦ (hk ⟨i, i.prop⟩).symm
-  subst a
-  refine surjective_restriction_positiveStep_of_positive ha' hs' ?_ h hz.2
-  intro i
-  rw [Pi.add_apply, Pi.add_apply, add_right_comm]
-  exact add_le_add_left (hd ⟨i, i.prop⟩) _
-
-/-- For any positive bounds the quotient by `X ^ k` is determined by the
-weighted jets, with the representative in each row given by restriction.
-One surjective diagonal at an unrelated cut suffices. -/
-theorem existsUnique_positiveStepJetEquiv_of_diagonal [Finite Pos] (a : Pos → ℤ) (k : ℕ) :
-    ∃! e : QuotSMulTop (z ^ k) ↥(⨅ i : Pos, positiveStep ha' hs' i (a i)) ≃ₗ[R]
-        ∀ i : Pos, (F i (a i)).Subquotient (F i (a i + k • b i)),
-      ∀ x : ↥(⨅ i : Pos, positiveStep ha' hs' i (a i)), ∀ i : Pos,
-        e (Submodule.Quotient.mk x) i =
-          Submodule.Quotient.mk (⟨x.val, (mem_positiveStep ha' hs').mp ((mem_iInf _).mp x.prop i)⟩ :
-            F i (a i)) :=
-  existsUnique_positiveStepJetEquiv ha' hs' hz
-    (surjective_restriction_positiveStep_of_diagonal hz ha' hs' hpos a) k
-
-end
-
 variable [Finite ι] [Module.Finite R (intersectionStep F d)] [Projective R (intersectionStep F d)]
-    (hf : ∀ i, 0 < b i → ∀ j < d i, Module.Finite R ((F i j).Subquotient (F i (j + 1))))
-    (hp : ∀ i, 0 < b i → ∀ j < d i, Projective R ((F i j).Subquotient (F i (j + 1))))
+    (hf : ∀ i, 0 < b i → ∀ j, d i - b i ≤ j → j < d i →
+      Module.Finite R ((F i j).Subquotient (F i (j + 1))))
+    (hp : ∀ i, 0 < b i → ∀ j, d i - b i ≤ j → j < d i →
+      Projective R ((F i j).Subquotient (F i (j + 1))))
 
 include hz hb hD hf hp
 
 /-- A single surjective diagonal with finite projective kernel suffices
-for every positive cut. Only the positive grades below the reference cut have
-to be finite projective. The opposite rows alone have to be exhaustive.
+for every positive cut. Only one period of grades below the reference cut
+on each positive row has to be finite projective. The opposite rows alone have to be exhaustive.
 The coordinate acts injectively even after arbitrary base change. -/
 theorem finitePresentation_and_flat_iInf_positiveStep_of_diagonal
     (hx : ∀ i, ¬0 < b i → ⨆ n, F i n = ⊤) (a : Pos → ℤ) :
     FinitePresentation R[X] ↥(⨅ i : Pos, positiveStep haPos hsPos i (a i)) ∧
       Flat R ↥(⨅ i : Pos, positiveStep haPos hsPos i (a i)) ∧
       (Algebra.lsmul R R ↥(⨅ i : Pos, positiveStep haPos hsPos i (a i)) z).IsPure := by
+  have grade (i : ι) (hi : 0 < b i) (j : ℤ) :
+      Module.Finite R ((F i j).Subquotient (F i (j + 1))) ∧
+        Projective R ((F i j).Subquotient (F i (j + 1))) := by
+    obtain ⟨k, ⟨hlo, hhi⟩, -⟩ := existsUnique_add_zsmul_mem_Ico hi j (d i - b i)
+    rw [sub_add_cancel] at hhi
+    let T := LinearEquiv.ofBijective ((LinearMap.lsmul R[X] M z).restrictScalars R) hz
+    have ht (m : ℤ) : (F i m).map (T ^ k).toLinearMap = F i (m + k • b i) :=
+      TauCeti.zpow_smul_eq_add_zsmul (g := T) (c := F i) (map_lsmul_X_eq_add hs hz i) k m
+    let e := Subquotient.congr (T ^ k) (ht j) ((ht (j + 1)).trans
+      (congrArg (F i) (add_right_comm j 1 (k • b i))))
+    have := hf i hi _ hlo hhi
+    have := hp i hi _ hlo hhi
+    exact ⟨Module.Finite.equiv e.symm, Projective.of_equiv e.symm⟩
   obtain ⟨c, n, hcd, hd, hpos, hl, hk⟩ :=
     exists_surjective_simultaneous_of_filtrationDiagonal haPos hD a
   have ht (i j) (_ : c i ≤ j) (_ : j < d i) : F i (j + 1) ≤ F i j := ha i (by omega)
   have := finite_intersectionStep_of_surjective ht hcd hD inferInstance
-    (fun i j hj ↦ hf i (hpos i j hj) j hj.2)
+    (fun i j hj ↦ (grade i (hpos i j hj) j).1)
   have := projective_intersectionStep_of_surjective ht hcd hD inferInstance
-    (fun i j hj ↦ hp i (hpos i j hj) j hj.2)
+    (fun i j hj ↦ (grade i (hpos i j hj) j).2)
   have := finitePresentation_of_projective R (intersectionStep F c)
   have hle (i : Pos) := le_add_of_nonneg_right (a := c i) i.prop.le
   have fin (i : Pos) : Module.Finite R ((F i (c i)).Subquotient (F i (c i + b i))) :=
     finite_filtrationInterval (fun _ _ _ ↦ ha i (by omega)) (hle i)
-      (fun j _ hj ↦ hf i i.prop j (hj.trans_le (hd i)))
+      (fun j _ _ ↦ (grade i i.prop j).1)
   have proj (i : Pos) : Projective R ((F i (c i)).Subquotient (F i (c i + b i))) :=
     projective_filtrationInterval (fun _ _ _ ↦ ha i (by omega)) (hle i)
-      (fun j _ hj ↦ hp i i.prop j (hj.trans_le (hd i)))
+      (fun j _ _ ↦ (grade i i.prop j).2)
   have := finitePresentation_of_projective R
     (∀ i : Pos, (F i (c i)).Subquotient (F i (c i + b i)))
   exact finitePresentation_and_flat_iInf_positiveStep_of_translate ha hs hz hd hl hb hx a n hk
