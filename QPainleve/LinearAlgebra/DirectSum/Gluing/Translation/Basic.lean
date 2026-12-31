@@ -100,7 +100,7 @@ def translation : Multiplicative G →* (Module.End R (W))ˣ :=
     (translation d l r a).val = translate d l r a.toAdd := by rfl
 
 /-- A power of a translation acts by the corresponding multiple of its step. -/
-theorem translation_zpow_vertex (a : G) (n : ℤ) (i : G) (x : H) :
+@[simp] theorem translation_zpow_vertex (a : G) (n : ℤ) (i : G) (x : H) :
     (translation d l r (ofAdd a) ^ n).val (ι i x) = ι (n • a + i) x := by
   rw [← map_zpow, translation_apply, toAdd_zpow, toAdd_ofAdd, translate_vertex]
 

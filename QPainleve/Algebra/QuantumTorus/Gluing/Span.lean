@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.QuantumTorus.Gluing.Operators
-public import QPainleve.LinearAlgebra.DirectSum.Gluing.TranslationSpan
+public import QPainleve.LinearAlgebra.DirectSum.Gluing.Translation.Span
 
 /-! # The coordinate preserves vertex spans and the shift translates their supports -/
 
