@@ -91,7 +91,7 @@ theorem range_inl_inf_range_inr_eq_range_inr_comp :
   rw [range_inl_inf_range_inr_eq_range_inl_comp, inl_comp_eq_inr_comp]
 
 theorem range_inl_sup_range_inr : range (inl f g) ⊔ range (inr f g) = ⊤ := by
-  rw [← range_coprod, inl, inr, ← comp_coprod, coprod_inl_inr, comp_id]
+  rw [← range_coprod, inl, inr, LinearMap.coprod_comp_inl_inr]
   exact range_eq_top.mpr (D).mkQ_surjective
 
 variable {B : Type*} [AddCommGroup B] [Module R B]
@@ -126,14 +126,6 @@ def lift : Pushout f g →ₗ[R] B :=
 /-- Restricting the lift to the right module recovers the given map. -/
 @[simp] theorem lift_comp_inr : (lift f g u v h).comp (inr f g) = v :=
   LinearMap.ext (lift_inr f g u v h)
-
-@[simp] theorem map_lift_range_inl :
-    (range (inl f g)).map (lift f g u v h) = range u := by
-  rw [← range_comp, lift_comp_inl]
-
-@[simp] theorem map_lift_range_inr :
-    (range (inr f g)).map (lift f g u v h) = range v := by
-  rw [← range_comp, lift_comp_inr]
 
 end Pushout
 

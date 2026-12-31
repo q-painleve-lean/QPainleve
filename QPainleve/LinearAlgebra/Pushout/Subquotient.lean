@@ -52,12 +52,12 @@ def cokerEquivInrSubquotient : (N ⧸ range g) ≃ₗ[R] (range (D)).Subquotient
   rw [cokerEquivInrSubquotient, LinearEquiv.trans_apply, ← Submodule.mkQ_apply,
     Function.Exact.rangeSubquotientEquiv_apply, Submodule.quotEquivOfEq_mk]
 
-@[simp] theorem cokerEquivInlSubquotient_symm_mk (x : M) :
+@[simp↓] theorem cokerEquivInlSubquotient_symm_mk (x : M) :
     (cokerEquivInlSubquotient f g).symm (Submodule.Quotient.mk ((L).rangeRestrict x)) =
       Submodule.Quotient.mk x :=
   (cokerEquivInlSubquotient f g).symm_apply_eq.mpr (cokerEquivInlSubquotient_mk f g x).symm
 
-@[simp] theorem cokerEquivInrSubquotient_symm_mk (y : N) :
+@[simp↓] theorem cokerEquivInrSubquotient_symm_mk (y : N) :
     (cokerEquivInrSubquotient f g).symm (Submodule.Quotient.mk ((D).rangeRestrict y)) =
       Submodule.Quotient.mk y :=
   (cokerEquivInrSubquotient f g).symm_apply_eq.mpr (cokerEquivInrSubquotient_mk f g y).symm
