@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Stratum
 public import QPainleve.AlgebraicGeometry.Modules.Filtration.Diagonal.Window.Locus
 import QPainleve.CategoryTheory.Subobject.FactorThru
-import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion
+import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.Basic
 
 /-! # The minimal obstruction stratum and the window open -/
 

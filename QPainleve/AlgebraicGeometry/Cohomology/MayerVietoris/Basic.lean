@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Cohomology.MayerVietoris
+public import TauCeti.AlgebraicGeometry.Cohomology.SectionsQuotient.Linear
 import Mathlib.Algebra.Category.Grp.Zero
 
 /-! # Vanishing on a two-open cover -/
@@ -34,5 +34,18 @@ theorem subsingleton_cohomologyOn_of_sup_of_inf (q : ℕ)
   have hzero : IsZero (cohomologyOn M q U ⊞ cohomologyOn M q V) :=
     hex.isZero_of_both_isZero h₁ h₂
   exact AddCommGrpCat.isZero_iff_subsingleton.mp (hzero.of_mono biprod.inl)
+
+/-- For a cover by two opens, surjectivity on sections over the overlap
+implies surjectivity on first cohomology if the target has no first
+cohomology on either open. -/
+theorem cohomologyMapLinear_one_surjective_of_surjective_app_inf
+    {M N : X.Modules} (f : M ⟶ N) (hUV : U ⊔ V = ⊤)
+    (hU : Subsingleton (cohomologyOn N 1 U)) (hV : Subsingleton (cohomologyOn N 1 V))
+    (hf : Function.Surjective (f.app (U ⊓ V))) :
+    Function.Surjective (cohomologyMapLinear f 1) := by
+  intro x
+  obtain ⟨s, rfl⟩ := mayerVietorisBoundaryLinear_surjective N U V hUV hU hV x
+  obtain ⟨t, rfl⟩ := hf s
+  exact ⟨_, mayerVietorisBoundaryLinear_naturality M U V hUV f t⟩
 
 end AlgebraicGeometry.Scheme.Modules

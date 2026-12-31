@@ -5,8 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.Morphisms.OpenImmersion.LaurentPolynomial
 public import QPainleve.Geometry.Toric.Fan.Ruling.Torus
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
+
+import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.TorusChart
 
 /-!
 # Laurent coordinates on the base of a toric ruling
@@ -33,24 +36,11 @@ local notation "S" => Spec (CommRingCat.of L)
 local notation "chart" => projectiveLine.polynomialChartι K 0
 local notation "loc" => Spec.map (CommRingCat.ofHom (algebraMap (Polynomial K) L))
 
-private instance : IsOpenImmersion (loc) :=
-  IsOpenImmersion.of_isLocalization (Polynomial.X : Polynomial K)
-
 private theorem range_laurentSpecMap_comp_polynomialChartι :
     Set.range ((loc) ≫ chart) = Set.range (projectiveLineTorusι K) := by
-  rw [range_projectiveLineTorusι K, Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp]
-  have hr : Set.range (loc) =
-      (PrimeSpectrum.basicOpen (Polynomial.X : Polynomial K) : Set (PrimeSpectrum _)) := by
-    -- The map of spectrum points is the comap of prime ideals under localization.
-    change Set.range (PrimeSpectrum.comap (algebraMap (Polynomial K) L)) = _
-    exact PrimeSpectrum.localization_away_comap_range L (Polynomial.X : Polynomial K)
-  have hrev := projectiveLine.polynomialChartι_preimage_basicOpen_rev K 0
-  have hpre : chart ⁻¹' Set.range (projectiveLine.polynomialChartι K 1) =
-      (PrimeSpectrum.basicOpen (Polynomial.X : Polynomial K) : Set (PrimeSpectrum _)) := by
-    rw [← Scheme.Hom.coe_opensRange, projectiveLine.opensRange_polynomialChartι,
-      ← Scheme.Hom.coe_preimage]
-    exact congrArg SetLike.coe hrev
-  rw [hr, ← hpre, Set.image_preimage_eq_inter_range, Set.inter_comm]
+  rw [← projectiveLine.torusChart_eq_comp, ← Scheme.Hom.coe_opensRange,
+    projectiveLine.opensRange_torusChart, range_projectiveLineTorusι]
+  rfl
 
 /-- The torus of the projective line in the Laurent coordinate `X₁ / X₀`. -/
 def projectiveLineTorusIsoSpecLaurent : T₀ ≅ S :=

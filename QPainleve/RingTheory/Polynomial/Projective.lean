@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.Flat.Localization
 public import Mathlib.Algebra.Module.FinitePresentation
+public import TauCeti.Algebra.Module.Torsion.Finite
 import TauCeti.RingTheory.Polynomial.Projective
 import TauCeti.Algebra.Module.Projective.Schanuel
 import TauCeti.LinearAlgebra.LinearMap.BaseChange
@@ -19,11 +20,53 @@ import Mathlib.RingTheory.Flat.Equalizer
 Localize a length-one projective presentation over the polynomial ring.
 Comparison of kernels then gives projectivity for a modification with a
 base-projective quotient, with no freeness assumption on the ambient bundle.
+Conversely, an injection of projectives over a finite projective algebra
+on an affine line gives a base-projective quotient if the quotient has a
+monic annihilator.
 -/
 
 public section
 
 open Polynomial Module LinearMap TensorProduct
+
+section
+
+variable {R A M : Type*} [CommRing R] [CommRing A] [Algebra R A]
+    [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M]
+    {P Q : Type*} [AddCommGroup P] [Module A P]
+    [AddCommGroup Q] [Module A Q]
+
+/-- Over a finite projective algebra on an affine line, a finite
+module killed by a monic polynomial is projective over the base if it
+has a projective resolution of length one. -/
+theorem LinearMap.finite_projective_of_monic_annihilator
+    [Algebra R[X] A] [IsScalarTower R R[X] A] [Module.Finite R[X] A] [Projective R[X] A]
+    [Module.Finite A M] [Projective A P] [Projective A Q]
+    (j : P →ₗ[A] Q) (f : Q →ₗ[A] M) (hj : Function.Injective j) (hf : Function.Surjective f)
+    (hex : Function.Exact j f) {p : R[X]} (hp : p.Monic)
+    (ht : IsTorsionBy A M (algebraMap R[X] A p)) :
+    Module.Finite R M ∧ Projective R M := by
+  let : Module R[X] M := Module.compHom M (algebraMap R[X] A)
+  let : Module R[X] P := Module.compHom P (algebraMap R[X] A)
+  let : Module R[X] Q := Module.compHom Q (algebraMap R[X] A)
+  have := IsScalarTower.of_compHom R[X] A M
+  have := IsScalarTower.of_compHom R[X] A P
+  have := IsScalarTower.of_compHom R[X] A Q
+  have := IsScalarTower.to₁₂₄ R R[X] A M
+  let : Module R P := Module.compHom P (algebraMap R R[X])
+  let : Module R Q := Module.compHom Q (algebraMap R R[X])
+  have := IsScalarTower.of_compHom R R[X] P
+  have := IsScalarTower.of_compHom R R[X] Q
+  have := Module.Finite.trans A M (R := R[X])
+  have := Projective.trans R[X] A P
+  have := Projective.trans R[X] A Q
+  have := hp.finite_quotient
+  have ht' : IsTorsionBy R[X] M p := ht
+  exact ⟨ht'.finite_of_finite_quotient,
+    (j.restrictScalars R[X]).projective_of_monic_annihilator (f.restrictScalars R[X])
+      hj hf hex hp (fun _ ↦ Commute.all _ _) ht⟩
+
+end
 
 section
 
