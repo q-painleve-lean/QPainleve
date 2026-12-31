@@ -59,4 +59,27 @@ theorem appBaseLinearMap_apply (f : M ⟶ N) (s : Γ(M, U)) :
 
 end
 
+open TauCeti.AlgebraicGeometry
+
+/-- An isomorphism of modules induces a base-linear equivalence on global sections. -/
+def globalSectionsBaseLinearEquiv (A : Type u) [CommRing A] {Y : Scheme.{u}}
+    [Y.Over (Spec (.of A))] {M N : Y.Modules} (e : M ≅ N) :
+    Γ(M, ⊤) ≃ₗ[A] Γ(N, ⊤) :=
+  letI := LinearMap.CompatibleSMul.of_compHom (M := Γ(M, ⊤)) (N := Γ(N, ⊤))
+    (σ := baseRingToGlobalSections A Y)
+    (base_smul_globalSections A Y _) (base_smul_globalSections A Y _)
+  (sectionsLinearEquiv e ⊤).restrictScalars A
+
+@[simp]
+theorem globalSectionsBaseLinearEquiv_apply (A : Type u) [CommRing A] {Y : Scheme.{u}}
+    [Y.Over (Spec (.of A))] {M N : Y.Modules} (e : M ≅ N)
+    (x : Γ(M, ⊤)) : globalSectionsBaseLinearEquiv A e x = e.hom.app ⊤ x := by
+  exact sectionsLinearEquiv_apply e ⊤ x
+
+@[simp]
+theorem globalSectionsBaseLinearEquiv_symm_apply (A : Type u) [CommRing A] {Y : Scheme.{u}}
+    [Y.Over (Spec (.of A))] {M N : Y.Modules} (e : M ≅ N)
+    (x : Γ(N, ⊤)) : (globalSectionsBaseLinearEquiv A e).symm x = e.inv.app ⊤ x := by
+  exact sectionsLinearEquiv_symm_apply e ⊤ x
+
 end AlgebraicGeometry.Scheme.Modules
