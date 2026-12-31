@@ -17,8 +17,6 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
-import threading
-import time
 import urllib.parse
 import uuid
 import xml.etree.ElementTree as ET
@@ -465,12 +463,6 @@ def publish_incremental(client, objects, *, recover=None):
         sizes.append(len(raw))
     token = uuid.uuid4().hex
     state = reserve(previous, sizes, today, 'incremental:' + token if recover is not None else token)
-    # Each retry costs a PUT. Conditional creation means the pair of attempts
-    # can store at most one copy. Never spend the ledger's remaining headroom
-    # on retries before reserving every mandatory write.
-    retry_count = min(8, len(pending), A_LIMIT - state['class_a'])
-    state['class_a'] += retry_count
-    retries = threading.Semaphore(retry_count)
     code, _, reservation_headers = client.request('PUT', STATE_KEY, json.dumps(state).encode(),
                                                  {'If-Match': headers['etag']})
     if code != 200 or 'etag' not in reservation_headers:
@@ -481,15 +473,9 @@ def publish_incremental(client, objects, *, recover=None):
         archive = ART.fullmatch(key)
         if archive:
             headers['If-None-Match'] = '*'
-        for attempt in range(2):
-            if dt.datetime.now(dt.timezone.utc).date().isoformat() != today:
-                raise Stop('UTC date changed, reservation retained')
-            code, body, response = client.request('PUT', key, payload, headers)
-            if (attempt or not archive or code not in (429, 500, 502, 503, 504)
-                    or not retries.acquire(blocking=False)):
-                break
-            print(f'PUT {key} returned HTTP {code}, retrying once')
-            time.sleep(2)
+        if dt.datetime.now(dt.timezone.utc).date().isoformat() != today:
+            raise Stop('UTC date changed, reservation retained')
+        code, body, response = client.request('PUT', key, payload, headers)
         if code == 412 and archive:
             # A prior job may have written this archive but never committed its catalog.
             status, existing, _ = client.request('GET', key)

@@ -31,9 +31,8 @@ nightly verification. On a divergence disable readers and publication.
 
 ## Interrupted uploads
 
-Transient HTTP errors on archive creation get at most one retry per object
-and eight per job, reserved within the daily PUT limit. Both attempts use
-conditional creation. Control writes and uncertain transports are never retried.
+A failed upload stops the current publication. Check the log for the
+HTTP status, R2 error code and request ID, or the curl exit code.
 
 Keep the publisher and budget jobs in the same concurrency group, with
 one writer and a publisher timeout of at most 30 minutes. After 45 minutes

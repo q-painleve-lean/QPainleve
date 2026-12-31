@@ -376,49 +376,18 @@ class IncrementalTests(unittest.TestCase):
         self.assertEqual(self.store[self.key], b'changed')
         self.assertNotIn(self.mapkey, self.store)
 
-    @patch('qpainleve_r2_publish.time.sleep')
-    def test_transient_error_retries_once_with_reserved_put(self, sleep):
+    def test_failed_put_reports_status_and_request_id_without_body(self):
         original = self.client.request
-        tries = []
-        def fail_once(method, key='', data=None, headers=None, query=None):
-            if method == 'PUT' and key == self.key:
-                tries.append(headers.get('If-None-Match'))
-                if len(tries) == 1:
-                    return 503, b'', {}
-            return original(method, key, data, headers, query)
-        self.client.request = fail_once
-        publish_incremental(self.client, self.objects, recover='')
-        self.assertEqual(tries, ['*', '*'])
-        sleep.assert_called_once()
-        self.assertEqual(self.client.state['class_a'], 6)
-        self.assertIsNone(self.client.state['active'])
-
-    @patch('qpainleve_r2_publish.time.sleep')
-    def test_exact_daily_limit_forbids_retries(self, sleep):
-        self.client.state.update(day=TODAY, class_a=A_LIMIT - 5)
-        original = self.client.request
+        attempts = []
         def fail(method, key='', *args, **kwargs):
             if key == self.key and method == 'PUT':
-                return 429, b'', {}
-            return original(method, key, *args, **kwargs)
-        self.client.request = fail
-        with self.assertRaisesRegex(Stop, 'HTTP 429'):
-            publish_incremental(self.client, self.objects, recover='')
-        sleep.assert_not_called()
-        self.assertEqual(self.client.state['class_a'], A_LIMIT)
-        self.assertNotIn(self.mapkey, self.store)
-
-    @patch('qpainleve_r2_publish.time.sleep')
-    def test_failed_put_reports_status_and_request_id_without_body(self, sleep):
-        original = self.client.request
-        def fail(method, key='', *args, **kwargs):
-            if key == self.key and method == 'PUT':
+                attempts.append(key)
                 return 503, b'<Code>SlowDown</Code>private', {'cf-ray': 'abc-123'}
             return original(method, key, *args, **kwargs)
         self.client.request = fail
         with self.assertRaisesRegex(Stop, 'HTTP 503 .*SlowDown.*abc-123') as raised:
             publish_incremental(self.client, self.objects, recover='')
-        sleep.assert_called_once()
+        self.assertEqual(attempts, [self.key])
         self.assertNotIn('private', str(raised.exception))
         self.assertNotIn(self.mapkey, self.store)
         self.client.request = original
