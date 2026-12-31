@@ -21,8 +21,7 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {n : ℕ}
     {T : Module.End R M} {c : Fin n → R} {d : Fin n → ℕ} {Q P : Submodule R M}
     {F : Fin (n + 1) → Submodule R M} (H : IsScalarFlag T c d Q P F)
 
-include H
-
+include H in
 /-- Each interval is finite projective, of rank the sum of the corresponding
 multiplicities. This includes empty intervals and stationary steps. -/
 theorem finite_projective_rankAtStalk_subquotient (j k : Fin (n + 1)) :
@@ -36,5 +35,17 @@ theorem finite_projective_rankAtStalk_subquotient (j k : Fin (n + 1)) :
   refine ⟨hf, (Module.projective_iff_isLocallyConstant_rankAtStalk _ _).mpr ?_, he⟩
   rw [funext he]
   exact IsLocallyConstant.const _
+
+/-- Starting at zero, each stage is finite projective of rank the sum of
+the multiplicities up to that stage. -/
+theorem finite_projective_rankAtStalk (H : IsScalarFlag T c d ⊥ P F) (j : Fin (n + 1)) :
+    Module.Finite R (F j) ∧ Projective R (F j) ∧
+      ∀ p : PrimeSpectrum R, rankAtStalk (F j) p = ∑ i : Fin n with i.succ ≤ j, d i := by
+  obtain ⟨hf, hp, hr⟩ := H.finite_projective_rankAtStalk_subquotient 0 j
+  let e : (F j).Subquotient (F 0) ≃ₗ[R] F j :=
+    quotEquivOfEqBot _ (by rw [H.first, comap_bot, ker_subtype])
+  refine ⟨.equiv e, .of_equiv e, fun p ↦ ?_⟩
+  rw [← rankAtStalk_eq_of_equiv e, hr]
+  simp
 
 end Submodule.IsScalarFlag

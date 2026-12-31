@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Flat.FaithfullyFlat.Noncommutative
-public import QPainleve.LinearAlgebra.TensorProduct.Bilinear
+public import QPainleve.LinearAlgebra.TensorProduct.Bilinear.Basic
 import TauCeti.LinearAlgebra.TensorProduct.Kernel
 
 /-!

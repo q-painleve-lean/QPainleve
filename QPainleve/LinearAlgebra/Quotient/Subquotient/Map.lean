@@ -83,3 +83,48 @@ noncomputable def Subquotient.mapEquivOfKerLe {N : Type*} [AddCommGroup N] [Modu
   rw [← mapEquivOfKerLe_mk f h x, LinearEquiv.symm_apply_apply]
 
 end Submodule
+
+namespace LinearMap
+
+open Submodule
+
+variable {R M V W : Type*} [CommRing R]
+    [AddCommMonoid M] [Module R M] [AddCommGroup V] [Module R V]
+    [AddCommGroup W] [Module R W] {P Q : Submodule R V} {P' Q' : Submodule R W}
+    (b : M →ₗ[R] V →ₗ[R] W) (hp : ∀ x, P ≤ P'.comap (b x))
+    (hq : ∀ x, P ⊓ Q ≤ Q'.comap (b x))
+
+private noncomputable def onNumerators : M →ₗ[R] P →ₗ[R] P' :=
+  (b.domRestrict₂ P).codRestrict₂ P'.subtype P'.injective_subtype
+    (fun x y ↦ by rw [range_subtype]; exact hp x y.property)
+
+private theorem subtype_onNumerators (x : M) (y : P) :
+    P'.subtype (b.onNumerators hp x y) = b x (P.subtype y) := by
+  simp only [onNumerators, codRestrict₂_apply, domRestrict₂_apply, subtype_apply]
+
+/-- A bilinear map preserving the numerators and their intersections with
+the denominators induces a bilinear map on the subquotients. -/
+noncomputable def subquotient₂ : M →ₗ[R] P.Subquotient Q →ₗ[R] P'.Subquotient Q' :=
+  mapQLinear (Q.comap P.subtype) (Q'.comap P'.subtype) ∘ₗ
+    (b.onNumerators hp).codRestrict _ (fun x y hy ↦ by
+      change P'.subtype (b.onNumerators hp x y) ∈ Q'
+      rw [subtype_onNumerators]
+      exact hq x ⟨y.property, hy⟩)
+
+@[simp] theorem subquotient₂_mk (x : M) (y : P) :
+    b.subquotient₂ hp hq x (Submodule.Quotient.mk y) =
+      Submodule.Quotient.mk (⟨b x y, hp x y.property⟩ : P') := by
+  unfold subquotient₂
+  apply congrArg Submodule.Quotient.mk
+  apply P'.injective_subtype
+  exact b.subtype_onNumerators hp x y
+
+/-- The subquotient action lifts to the numerators, compatibly with
+both the ambient inclusions and the quotient maps. -/
+theorem exists_lift_subquotient₂ :
+    ∃ a : M →ₗ[R] P →ₗ[R] P', (∀ x y, P'.subtype (a x y) = b x (P.subtype y)) ∧
+      ∀ x y, (Q'.comap P'.subtype).mkQ (a x y) =
+        b.subquotient₂ hp hq x ((Q.comap P.subtype).mkQ y) :=
+  ⟨b.onNumerators hp, b.subtype_onNumerators hp, fun _ _ ↦ rfl⟩
+
+end LinearMap
