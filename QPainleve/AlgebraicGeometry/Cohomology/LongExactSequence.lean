@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Cohomology.LongExactSequence
 import TauCeti.Algebra.Exact.Basic
+import TauCeti.AlgebraicGeometry.Modules.Sections
 
 /-!
 # Cohomology of short exact sequences
@@ -65,8 +66,8 @@ theorem _root_.CategoryTheory.ShortComplex.ShortExact.bijective_app_top_iff_subs
     refine ⟨⟨fun x y ↦ cohomologyMap_injective S.f ?_⟩, ?_⟩
     · apply (cohomologyZeroEquiv S.X₂).injective
       rw [cohomologyZeroEquiv_cohomologyMap, cohomologyZeroEquiv_cohomologyMap]
-      exact h.1 (((exact_sections hS _).mpr ⟨_, rfl⟩).trans
-        ((exact_sections hS _).mpr ⟨_, rfl⟩).symm)
+      exact h.1 (((exact_app_of_mono hS.exact ⊤ _).mpr ⟨_, rfl⟩).trans
+        ((exact_app_of_mono hS.exact ⊤ _).mpr ⟨_, rfl⟩).symm)
     have he := Function.Exact.surjective_iff_injective
       (exact_cohomologyMap_cohomologyδ hS 0 1 rfl) (exact_cohomologyδ_cohomologyMap hS 0 1 rfl)
     refine (he.mp ?_).subsingleton
@@ -78,7 +79,7 @@ theorem _root_.CategoryTheory.ShortComplex.ShortExact.bijective_app_top_iff_subs
     refine ⟨?_, sections_surjective hS h₁⟩
     apply (injective_iff_map_eq_zero _).mpr
     intro x hx
-    obtain ⟨y, rfl⟩ := (exact_sections hS x).mp hx
+    obtain ⟨y, rfl⟩ := (exact_app_of_mono hS.exact ⊤ x).mp hx
     have := (cohomologyZeroEquiv S.X₁).surjective.subsingleton
     rw [Subsingleton.elim y 0, map_zero]
 

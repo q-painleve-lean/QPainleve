@@ -6,7 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.PicardGroup.Contraction
-import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+import TauCeti.RingTheory.PicardGroup.LinearMap
 
 /-!
 # Normalizing a module by an invertible module
@@ -108,22 +108,6 @@ open LinearEquiv (normalizedCongr normalizedCongr_smul normalizedCongr_tmul
   dualTensorHomEquiv_normalizedCongr)
 
 variable [Module.Invertible R L]
-
-/-- Every automorphism of an invertible module is a unique scalar unit. -/
-def unitsEquivAut (R L : Type*) [CommSemiring R] [AddCommMonoid L] [Module R L]
-    [Module.Invertible R L] : Rˣ ≃* (L ≃ₗ[R] L) :=
-  (Units.mapEquiv (MulEquiv.ofBijective (toModuleEnd R (S := R) L)
-    (toModuleEnd_bijective R L))).trans (LinearMap.GeneralLinearGroup.generalLinearEquiv R L)
-
-@[simp] theorem unitsEquivAut_apply (u : Rˣ) (x : L) :
-    unitsEquivAut R L u x = (u : R) • x := by rfl
-
-@[simp] theorem unitsEquivAut_symm_smul (e : L ≃ₗ[R] L) (x : L) :
-    ((unitsEquivAut R L).symm e : R) • x = e x := by
-  rw [← unitsEquivAut_apply, MulEquiv.apply_symm_apply]
-
-@[simp] theorem unitsEquivAut_apply_symm (u : Rˣ) (x : L) :
-    (unitsEquivAut R L u).symm x = (↑u⁻¹ : R) • x := by rfl
 
 /-- There is a unique scalar adjustment realizing a prescribed transition on the line. -/
 theorem existsUnique_smul_linearEquiv (e e' : L ≃ₗ[R] L') :

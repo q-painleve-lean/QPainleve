@@ -22,22 +22,27 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 
 /-- Scalar extension of a quotient by a submodule, linear over the new
 coefficient ring even for a noncommutative algebra. -/
-def baseChangeQuotientEquiv (P : Submodule R M) :
+def quotientBaseChangeEquiv (P : Submodule R M) :
     S ⊗[R] (M ⧸ P) ≃ₗ[S] (S ⊗[R] M) ⧸ P.baseChange S :=
   (quotKerEquivOfSurjective _ (baseChange_surjective S P.mkQ_surjective)).symm.trans
     (Submodule.quotEquivOfEq _ _ (by
       rw [ker_baseChange_of_surjective S _ P.mkQ_surjective, Submodule.ker_mkQ]))
 
-@[simp] theorem baseChangeQuotientEquiv_tmul_mk (P : Submodule R M) (s : S) (x : M) :
-    baseChangeQuotientEquiv S P (s ⊗ₜ[R] Quotient.mk x) = Quotient.mk (s ⊗ₜ[R] x) := by
-  rw [baseChangeQuotientEquiv, LinearEquiv.trans_apply, ← Submodule.mkQ_apply,
+@[simp] theorem quotientBaseChangeEquiv_tmul_mk (P : Submodule R M) (s : S) (x : M) :
+    quotientBaseChangeEquiv S P (s ⊗ₜ[R] Quotient.mk x) = Quotient.mk (s ⊗ₜ[R] x) := by
+  rw [quotientBaseChangeEquiv, LinearEquiv.trans_apply, ← Submodule.mkQ_apply,
     ← baseChange_tmul, quotKerEquivOfSurjective_symm_apply]
   rfl
 
 /-- The comparison carries the extended quotient projection to the quotient projection. -/
-theorem baseChangeQuotientEquiv_comp_mkQ (P : Submodule R M) :
-    (baseChangeQuotientEquiv S P).toLinearMap ∘ₗ P.mkQ.baseChange S = (P.baseChange S).mkQ := by
+theorem quotientBaseChangeEquiv_comp_mkQ (P : Submodule R M) :
+    (quotientBaseChangeEquiv S P).toLinearMap ∘ₗ P.mkQ.baseChange S = (P.baseChange S).mkQ := by
   ext x
   simp
+
+@[simp] theorem quotientBaseChangeEquiv_symm_mk (P : Submodule R M) (y : S ⊗[R] M) :
+    (quotientBaseChangeEquiv S P).symm (Quotient.mk y) = P.mkQ.baseChange S y := by
+  rw [LinearEquiv.symm_apply_eq]
+  exact (LinearMap.congr_fun (quotientBaseChangeEquiv_comp_mkQ S P) y).symm
 
 end Submodule

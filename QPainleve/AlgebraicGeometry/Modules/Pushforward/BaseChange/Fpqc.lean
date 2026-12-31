@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
+public import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.BaseChange.AffineSupport
 import QPainleve.AlgebraicGeometry.Modules.Pushforward.AffineSupport
 import TauCeti.AlgebraicGeometry.Modules.Pullback.Fpqc

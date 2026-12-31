@@ -7,6 +7,7 @@ module
 
 public import QPainleve.Geometry.Toric.Fan.Adjacency
 public import QPainleve.Geometry.Toric.Lattice
+import TauCeti.Geometry.Toric.Algebraic.Cone.Barycenter
 
 /-!
 # Transport of toric fans along integral lattice equivalences
@@ -59,20 +60,13 @@ theorem mapEquiv_cones : (Φ.mapEquiv hi' e).cones = PointedCone.map F '' Φ.con
 /-- A subfan whose support contains that of the ambient fan contains all its cones. -/
 theorem cones_eq_of_subset_of_support_subset {Ψ : Fan i} (h : Φ.cones ⊆ Ψ.cones)
     (hs : Ψ.support ⊆ Φ.support) : Φ.cones = Ψ.cones := by
-  classical
   refine Set.Subset.antisymm h fun σ hσ ↦ ?_
-  let ht := Ψ.isToricCone hσ
-  let a := ∑ ρ ∈ ToricRay.faceFinset (PointedCone.IsFaceOf.refl σ) ht.fg,
-    primitiveGenerator Ψ.lattice ht ρ
-  have haσ : i a ∈ σ := by
-    dsimp only [a]
-    rw [map_sum]
-    exact Submodule.sum_mem σ fun ρ _ ↦
-      ρ.val.isFaceOf.le (primitiveGenerator_mem Ψ.lattice ht ρ)
+  have ht := Ψ.isToricCone hσ
+  have haσ := barycenter_mem Ψ.lattice ht
   obtain ⟨τ, hτ, ha⟩ := Φ.mem_support.mp (hs (Ψ.mem_support.mpr ⟨σ, hσ, haσ⟩))
   have hface := Ψ.inf_isFaceOf_left hσ (h hτ)
   have hle : σ ≤ τ :=
-    (ht.le_of_isFaceOf_of_sum_primitiveGenerator_mem Ψ.lattice hface ⟨haσ, ha⟩).trans inf_le_right
+    (eq_of_isFaceOf_of_barycenter_mem Ψ.lattice ht hface ⟨haσ, ha⟩).ge.trans inf_le_right
   exact Φ.mem_of_isFaceOf hτ (Ψ.isFaceOf_of_le (h hτ) hσ hle)
 
 /-- A complete fan contains every cone of any fan that contains all its cones. -/

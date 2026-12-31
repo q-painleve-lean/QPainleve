@@ -19,6 +19,7 @@ import QPainleve.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.SmoothPro
 import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.TensorProduct
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.Composition
+import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 /-!
 # Contraction of disjoint exceptional curves

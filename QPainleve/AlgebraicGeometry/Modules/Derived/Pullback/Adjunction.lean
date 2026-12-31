@@ -7,9 +7,6 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Basic
 public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Complex
-public import TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
-public import TauCeti.Algebra.Homology.Adjunction
-import Mathlib.CategoryTheory.Functor.Derived.Adjunction
 
 /-! # Derived pullback is left adjoint to total direct image -/
 
@@ -24,29 +21,10 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-local notation "W" => HomologicalComplex.quasiIso Y.Modules (ComplexShape.up ℤ)
-
 variable [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
 
-/-- The pullback-direct image adjunction on unbounded derived categories. -/
-def derivedPullbackAdj : f.derivedPullback ⊣ f.totalDirectImage := by
-  have : (f.derivedPullback ⋙ f.totalDirectImage).IsLeftDerivedFunctor
-      ((associator _ _ _).inv ≫ whiskerRight f.derivedPullbackCounit f.totalDirectImage) W :=
-    f.derives_pullback.isLeftDerivedFunctor_comp f.derivedPullbackCounit f.totalDirectImage
-  exact ((Scheme.Modules.pullbackPushforwardAdjunction f).mapHomologicalComplex (.up ℤ)).derived W
-    (HomologicalComplex.quasiIso X.Modules (.up ℤ)) f.derivedPullbackCounit
-    (Scheme.Modules.pushforward f).rightDerivedFunctorUnit
-
-instance : f.derivedPullback.IsLeftAdjoint := f.derivedPullbackAdj.isLeftAdjoint
-
-instance : f.derivedPullback.CommShift ℤ :=
-  f.derivedPullbackAdj.leftAdjointCommShift ℤ
-
-instance : f.derivedPullbackAdj.CommShift ℤ :=
-  f.derivedPullbackAdj.commShift_of_rightAdjoint ℤ
-
-instance : f.derivedPullback.IsTriangulated :=
-  f.derivedPullbackAdj.isTriangulated_leftAdjoint
+instance : f.derivedPullback.IsLeftAdjoint :=
+  f.derivedPullbackTotalDirectImageAdjunction.isLeftAdjoint
 
 local notation "G" => Scheme.Modules.pushforward f
 local notation "P" => Scheme.Modules.pullback f
@@ -55,20 +33,38 @@ local notation "a" => Scheme.Modules.pullbackPushforwardAdjunction f
 /-- On complex models the derived unit agrees with the termwise unit after
 the left and right comparison maps. -/
 @[reassoc (attr := simp)]
-theorem derivedPullbackAdj_unit_app_comp (K : CochainComplex Y.Modules ℤ) :
-    f.derivedPullbackAdj.unit.app (Q.obj K) ≫
-      f.totalDirectImage.map (f.derivedPullbackCounit.app K) =
+theorem derivedPullbackTotalDirectImageAdjunction_unit_app_comp (K : CochainComplex Y.Modules ℤ) :
+    f.derivedPullbackTotalDirectImageAdjunction.unit.app (Q.obj K) ≫
+      f.totalDirectImage.map (f.derivedPullbackComplexCounit.app K) =
     Q.map (((a).mapHomologicalComplex (.up ℤ)).unit.app K) ≫
       (G).rightDerivedFunctorUnit.app (((P).mapHomologicalComplex (.up ℤ)).obj K) := by
-  simp [derivedPullbackAdj]
+  simp only [derivedPullbackComplexCounit_app, rightDerivedFunctorUnit_app,
+    mapHomologicalComplexCompQIso_hom_app, mapHomotopyCategoryFactors_inv_app, map_id,
+    map_comp, Category.assoc]
+  erw [f.derivedPullbackTotalDirectImageAdjunction.unit_naturality_assoc,
+    quotientCompQhIso_inv_naturality_assoc]
+  erw [f.derivedPullbackTotalDirectImageAdjunction_unit_fac_app_assoc]
+  rw [Adjunction.mapHomotopyCategory_unit_app]
+  erw [Category.id_comp]
+  rfl
 
 /-- Compatibility of the derived counit with the ordinary counit. -/
 @[reassoc (attr := simp)]
-theorem map_comp_derivedPullbackAdj_counit_app (K : CochainComplex X.Modules ℤ) :
+theorem map_comp_derivedPullbackTotalDirectImageAdjunction_counit_app
+    (K : CochainComplex X.Modules ℤ) :
     f.derivedPullback.map ((G).rightDerivedFunctorUnit.app K) ≫
-      f.derivedPullbackAdj.counit.app (Q.obj K) =
-    f.derivedPullbackCounit.app (((G).mapHomologicalComplex (.up ℤ)).obj K) ≫
+      f.derivedPullbackTotalDirectImageAdjunction.counit.app (Q.obj K) =
+    f.derivedPullbackComplexCounit.app (((G).mapHomologicalComplex (.up ℤ)).obj K) ≫
       Q.map (((a).mapHomologicalComplex (.up ℤ)).counit.app K) := by
-  simp [derivedPullbackAdj]
+  simp only [derivedPullbackComplexCounit_app, rightDerivedFunctorUnit_app,
+    mapHomologicalComplexCompQIso_hom_app, mapHomotopyCategoryFactors_inv_app, map_id,
+    map_comp, Category.assoc]
+  erw [f.derivedPullbackTotalDirectImageAdjunction.counit.naturality
+    ((quotientCompQhIso X.Modules).hom.app K)]
+  erw [f.derivedPullbackTotalDirectImageAdjunction_counit_fac_app_assoc,
+    ← quotientCompQhIso_hom_naturality]
+  rw [Adjunction.mapHomotopyCategory_counit_app]
+  erw [map_id, Category.id_comp]
+  rfl
 
 end AlgebraicGeometry.Scheme.Hom

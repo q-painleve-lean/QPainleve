@@ -6,10 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.Algebra.Category.ModuleCat.Sheaf.Germ
-import TauCeti.Algebra.Category.ModuleCat.Sheaf.Exactness
-import Mathlib.Topology.Sheaves.Abelian
 
-/-! # Exactness and colimits for the linear stalk functor -/
+/-! # The underlying abelian functor of the linear stalk -/
 
 public noncomputable section
 
@@ -34,19 +32,5 @@ theorem stalkFunctor_comp_forget₂ : F ⋙ forget₂ _ AddCommGrpCat.{u} =
   erw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
   ext t
   exact congrFun (PresheafOfModules.coe_stalkMapCommRing (S := R.obj) x f.val) t
-
-instance preservesFiniteLimits_stalkFunctor : PreservesFiniteLimits (stalkFunctor R x) := by
-  have : PreservesFiniteLimits (F ⋙ forget₂ _ AddCommGrpCat.{u}) := by
-    rw [stalkFunctor_comp_forget₂]
-    infer_instance
-  exact preservesFiniteLimits_of_reflects_of_preserves (F) (forget₂ _ AddCommGrpCat.{u})
-
-instance preservesColimitsOfShape_stalkFunctor {J : Type*} [Category* J]
-    [HasColimitsOfShape J AddCommGrpCat.{u}] :
-    PreservesColimitsOfShape J (stalkFunctor R x) := by
-  have : PreservesColimitsOfShape J (F ⋙ forget₂ _ AddCommGrpCat.{u}) := by
-    rw [stalkFunctor_comp_forget₂]
-    infer_instance
-  exact preservesColimitsOfShape_of_reflects_of_preserves (F) (forget₂ _ AddCommGrpCat.{u})
 
 end SheafOfModules

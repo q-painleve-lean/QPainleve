@@ -38,7 +38,7 @@ theorem nonempty_totalDirectImage_iso_of_isZero_restrict :
       (V.ι ≫ f).totalDirectImage.obj (V.ι.derivedRestrict.obj K)) := by
   have := Scheme.isIso_derivedRestrictAdjunction_unit_app_of_isZero hUV hU
   exact ⟨f.totalDirectImage.mapIso (asIso (V.ι.derivedRestrictAdjunction.unit.app K)) ≪≫
-    ((V.ι.totalDirectImageCompIsoOfIsOpenImmersion f).app _).symm⟩
+    ((V.ι.totalDirectImageCompIso f).app _).symm⟩
 
 variable [IsAffineHom (V.ι ≫ f)]
     (hV : DQCoh V.toScheme (V.ι.derivedRestrict.obj K))
@@ -84,7 +84,7 @@ theorem isZero_totalDirectImage_iff_of_isIso_derivedRestrictAdjunction_unit_app
     IsZero (f.totalDirectImage.obj K) ↔ IsZero K := by
   let e := asIso (j.derivedRestrictAdjunction.unit.app K)
   let a := f.totalDirectImage.mapIso e ≪≫
-    ((j.totalDirectImageCompIsoOfIsOpenImmersion f).app _).symm
+    ((j.totalDirectImageCompIso f).app _).symm
   refine ⟨fun hz ↦ ?_, fun hz ↦ f.totalDirectImage.map_isZero hz⟩
   have hu := ((j ≫ f).isZero_totalDirectImage_iff hK).mp (a.isZero_iff.mp hz)
   exact (j.totalDirectImage.map_isZero hu).of_iso e

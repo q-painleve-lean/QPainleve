@@ -43,8 +43,8 @@ theorem preimage_singleVectorBundleLocus_le_derivedPullback :
     (f ∣_ U).derivedPullback.mapIso
       ((NatIso.mapDerivedCategory (restrictFunctorIsoPullback U.ι)).app K ≪≫
         (U.ι.derivedPullbackIsoOfFlat.app K).symm) ≪≫
-    ((f ∣_ U).derivedPullbackComp U.ι).app K ≪≫ e.derivedPullbackCongr.app K ≪≫
-    (((f ⁻¹ᵁ U).ι.derivedPullbackComp f).app K).symm ≪≫
+    ((f ∣_ U).derivedPullbackCompIso U.ι).symm.app K ≪≫ e.derivedPullbackCongr.app K ≪≫
+    ((f ⁻¹ᵁ U).ι.derivedPullbackCompIso f).app K ≪≫
     (f ⁻¹ᵁ U).ι.derivedPullbackIsoOfFlat.app _ ≪≫
     ((NatIso.mapDerivedCategory (restrictFunctorIsoPullback (f ⁻¹ᵁ U).ι)).app _).symm
   exact (isPerfect _).prop_of_iso i ((f ∣_ U).isPerfect_le_inverseImage_derivedPullback _ hU)

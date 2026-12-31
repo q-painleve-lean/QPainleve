@@ -27,8 +27,8 @@ left derived pullback. The transition functors need no flatness hypothesis. -/
   LocallyDiscrete.mkCatPseudofunctor
     (obj := fun X : Scheme.{u}ᵒᵖ ↦ Cat.of (DerivedCategory X.unop.Modules))
     (fun f ↦ f.unop.derivedPullback)
-    (fun X ↦ X.unop.derivedPullbackId)
-    (fun f g fg e ↦ (g.unop.derivedPullbackComp f.unop ≪≫
+    (fun X ↦ Hom.derivedPullbackIdIso X.unop)
+    (fun f g fg e ↦ ((g.unop.derivedPullbackCompIso f.unop).symm ≪≫
       (congrArg Quiver.Hom.unop e).derivedPullbackCongr).symm)
     (by
       intro A B C D f g h fg gh fgh hfg hgh hfgh K
@@ -62,21 +62,21 @@ variable {X Y Z : LocallyDiscrete Scheme.{u}ᵒᵖ}
 
 @[simp] theorem derivedModulesPseudofunctor_mapId_hom_toNatTrans
     (X : LocallyDiscrete Scheme.{u}ᵒᵖ) :
-    ((D).mapId X).hom.toNatTrans = X.as.unop.derivedPullbackId.hom := by rfl
+    ((D).mapId X).hom.toNatTrans = (Hom.derivedPullbackIdIso X.as.unop).hom := by rfl
 
 @[simp] theorem derivedModulesPseudofunctor_mapId_inv_toNatTrans
     (X : LocallyDiscrete Scheme.{u}ᵒᵖ) :
-    ((D).mapId X).inv.toNatTrans = X.as.unop.derivedPullbackId.inv := by rfl
+    ((D).mapId X).inv.toNatTrans = (Hom.derivedPullbackIdIso X.as.unop).inv := by rfl
 
 @[simp] theorem derivedModulesPseudofunctor_mapComp_hom_toNatTrans (f : X ⟶ Y) (g : Y ⟶ Z) :
-    ((D).mapComp f g).hom.toNatTrans = (g.as.unop.derivedPullbackComp f.as.unop).inv := by
-  change (g.as.unop.derivedPullbackComp f.as.unop ≪≫
+    ((D).mapComp f g).hom.toNatTrans = (g.as.unop.derivedPullbackCompIso f.as.unop).hom := by
+  change ((g.as.unop.derivedPullbackCompIso f.as.unop).symm ≪≫
     (Eq.refl _).derivedPullbackCongr).inv = _
   simp
 
 @[simp] theorem derivedModulesPseudofunctor_mapComp_inv_toNatTrans (f : X ⟶ Y) (g : Y ⟶ Z) :
-    ((D).mapComp f g).inv.toNatTrans = (g.as.unop.derivedPullbackComp f.as.unop).hom := by
-  change (g.as.unop.derivedPullbackComp f.as.unop ≪≫
+    ((D).mapComp f g).inv.toNatTrans = (g.as.unop.derivedPullbackCompIso f.as.unop).inv := by
+  change ((g.as.unop.derivedPullbackCompIso f.as.unop).symm ≪≫
     (Eq.refl _).derivedPullbackCongr).hom = _
   simp
 
@@ -84,7 +84,7 @@ variable {X Y Z : LocallyDiscrete Scheme.{u}ᵒᵖ}
 theorem derivedModulesPseudofunctor_mapId'_hom_app {T : Scheme.{u}} (f : T ⟶ T)
     (h : f = 𝟙 T) (K : DerivedCategory T.Modules) :
     ((D).mapId' f.op.toLoc (by rw [h]; rfl)).hom.toNatTrans.app K =
-      h.derivedPullbackCongr.hom.app K ≫ T.derivedPullbackId.hom.app K := by
+      h.derivedPullbackCongr.hom.app K ≫ (Hom.derivedPullbackIdIso T).hom.app K := by
   subst f
   erw [Pseudofunctor.mapId'_eq_mapId, derivedModulesPseudofunctor_mapId_hom_toNatTrans]
   simp only [Hom.derivedPullbackCongr_refl, Iso.refl_hom, NatTrans.id_app, Category.id_comp]
@@ -93,7 +93,7 @@ theorem derivedModulesPseudofunctor_mapId'_hom_app {T : Scheme.{u}} (f : T ⟶ T
 theorem derivedModulesPseudofunctor_mapId'_inv_app {T : Scheme.{u}} (f : T ⟶ T)
     (h : f = 𝟙 T) (K : DerivedCategory T.Modules) :
     ((D).mapId' f.op.toLoc (by rw [h]; rfl)).inv.toNatTrans.app K =
-      T.derivedPullbackId.inv.app K ≫ h.derivedPullbackCongr.inv.app K := by
+      (Hom.derivedPullbackIdIso T).inv.app K ≫ h.derivedPullbackCongr.inv.app K := by
   subst f
   erw [Pseudofunctor.mapId'_eq_mapId, derivedModulesPseudofunctor_mapId_inv_toNatTrans]
   simp only [Hom.derivedPullbackCongr_refl, Iso.refl_inv, NatTrans.id_app, Category.comp_id]
@@ -102,7 +102,7 @@ theorem derivedModulesPseudofunctor_mapId'_inv_app {T : Scheme.{u}} (f : T ⟶ T
 theorem derivedModulesPseudofunctor_mapComp'_hom_app {A B C : Scheme.{u}} (a : B ⟶ C)
     (b : A ⟶ B) (c : A ⟶ C) (h : b ≫ a = c) (K : DerivedCategory C.Modules) :
     ((D).mapComp' a.op.toLoc b.op.toLoc c.op.toLoc (by rw [← h]; rfl)).hom.toNatTrans.app K =
-      h.derivedPullbackCongr.inv.app K ≫ (b.derivedPullbackComp a).inv.app K := by
+      h.derivedPullbackCongr.inv.app K ≫ (b.derivedPullbackCompIso a).hom.app K := by
   subst c
   erw [Pseudofunctor.mapComp'_eq_mapComp, derivedModulesPseudofunctor_mapComp_hom_toNatTrans]
   simp only [Hom.derivedPullbackCongr_refl, Iso.refl_inv, NatTrans.id_app, Category.id_comp]
@@ -112,7 +112,7 @@ theorem derivedModulesPseudofunctor_mapComp'_hom_app {A B C : Scheme.{u}} (a : B
 theorem derivedModulesPseudofunctor_mapComp'_inv_app {A B C : Scheme.{u}} (a : B ⟶ C)
     (b : A ⟶ B) (c : A ⟶ C) (h : b ≫ a = c) (K : DerivedCategory C.Modules) :
     ((D).mapComp' a.op.toLoc b.op.toLoc c.op.toLoc (by rw [← h]; rfl)).inv.toNatTrans.app K =
-      (b.derivedPullbackComp a).hom.app K ≫ h.derivedPullbackCongr.hom.app K := by
+      (b.derivedPullbackCompIso a).inv.app K ≫ h.derivedPullbackCongr.hom.app K := by
   subst c
   erw [Pseudofunctor.mapComp'_eq_mapComp, derivedModulesPseudofunctor_mapComp_inv_toNatTrans]
   simp only [Hom.derivedPullbackCongr_refl, Iso.refl_hom, NatTrans.id_app, Category.comp_id]
@@ -127,7 +127,8 @@ abbrev derivedOverDiagram : LocallyDiscrete Jᵒᵖ ⥤ᵖ Cat.{v, u + 1} :=
 /-- The unit comparison transports derived pullback along the identity law of the diagram. -/
 @[reassoc] theorem derivedOverDiagram_mapId_hom_app (K : DerivedCategory (S.obj i).Modules) :
     ((derivedOverDiagram S).mapId (.mk (op i))).hom.toNatTrans.app K =
-      (S.map_id i).derivedPullbackCongr.hom.app K ≫ (S.obj i).derivedPullbackId.hom.app K := by
+      (S.map_id i).derivedPullbackCongr.hom.app K ≫
+        (Hom.derivedPullbackIdIso (S.obj i)).hom.app K := by
   unfold derivedOverDiagram
   erw [Pseudofunctor.comp_mapId_eq_mapId']
   exact derivedModulesPseudofunctor_mapId'_hom_app _ (S.map_id i) K
@@ -135,7 +136,8 @@ abbrev derivedOverDiagram : LocallyDiscrete Jᵒᵖ ⥤ᵖ Cat.{v, u + 1} :=
 /-- Inverse unit comparison for derived pullbacks along the diagram. -/
 @[reassoc] theorem derivedOverDiagram_mapId_inv_app (K : DerivedCategory (S.obj i).Modules) :
     ((derivedOverDiagram S).mapId (.mk (op i))).inv.toNatTrans.app K =
-      (S.obj i).derivedPullbackId.inv.app K ≫ (S.map_id i).derivedPullbackCongr.inv.app K := by
+      (Hom.derivedPullbackIdIso (S.obj i)).inv.app K ≫
+        (S.map_id i).derivedPullbackCongr.inv.app K := by
   unfold derivedOverDiagram
   erw [Pseudofunctor.comp_mapId_eq_mapId']
   exact derivedModulesPseudofunctor_mapId'_inv_app _ (S.map_id i) K
@@ -145,7 +147,7 @@ abbrev derivedOverDiagram : LocallyDiscrete Jᵒᵖ ⥤ᵖ Cat.{v, u + 1} :=
     (K : DerivedCategory (S.obj k).Modules) :
     ((derivedOverDiagram S).mapComp g.op.toLoc f.op.toLoc).hom.toNatTrans.app K =
       (S.map_comp f g).symm.derivedPullbackCongr.inv.app K ≫
-        ((S.map f).derivedPullbackComp (S.map g)).inv.app K := by
+        ((S.map f).derivedPullbackCompIso (S.map g)).hom.app K := by
   unfold derivedOverDiagram
   erw [Pseudofunctor.comp_mapComp_eq_mapComp']
   exact derivedModulesPseudofunctor_mapComp'_hom_app _ _ _ (S.map_comp f g).symm K
@@ -154,7 +156,7 @@ abbrev derivedOverDiagram : LocallyDiscrete Jᵒᵖ ⥤ᵖ Cat.{v, u + 1} :=
 @[reassoc] theorem derivedOverDiagram_mapComp_inv_app (f : i ⟶ j) (g : j ⟶ k)
     (K : DerivedCategory (S.obj k).Modules) :
     ((derivedOverDiagram S).mapComp g.op.toLoc f.op.toLoc).inv.toNatTrans.app K =
-      ((S.map f).derivedPullbackComp (S.map g)).hom.app K ≫
+      ((S.map f).derivedPullbackCompIso (S.map g)).inv.app K ≫
         (S.map_comp f g).symm.derivedPullbackCongr.hom.app K := by
   unfold derivedOverDiagram
   erw [Pseudofunctor.comp_mapComp_eq_mapComp']

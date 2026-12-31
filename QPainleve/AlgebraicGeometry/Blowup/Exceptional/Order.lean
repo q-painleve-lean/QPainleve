@@ -24,6 +24,7 @@ import TauCeti.AlgebraicGeometry.Blowup.Pullback
 import TauCeti.AlgebraicGeometry.Blowup.Restriction
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Subtraction
 import TauCeti.AlgebraicGeometry.Curves.Degree.Power
+import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 /-!
 # Orders after a point blowup
@@ -166,7 +167,7 @@ private theorem stalkOrder_residual_le_on_affineOpen [IsIntegral X] [IsLocallyNo
   have hqIso : u q ∈ u.isoLocus := u.le_isoLocus_iff.mpr
     (u.isIso_morphismRestrict_of_le_opensRange U.val.opensRange_ι.ge) hpU
   have hP : P' = (U.val.toScheme.fromSpecResidueField q).ker :=
-    u.comap_ker_fromSpecResidueField_of_mem_isoLocus (q := q) hp hqIso
+    u.comap_ker_fromSpecResidueField_of_mem_isoLocus (x := q) hp hqIso
   have hC : (E).comap v = P'.comap P'.blowupToBase := (P).comap_comap_blowupMap u _
   have hJ : (J.comap π).comap v = (J.comap u).comap P'.blowupToBase := by
     rw [← comap_comp, blowupMap_blowupToBase, comap_comp]

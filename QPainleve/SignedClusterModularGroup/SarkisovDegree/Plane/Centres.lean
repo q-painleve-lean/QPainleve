@@ -10,6 +10,7 @@ public import QPainleve.Geometry.Toric.Fan.StarSubdivision.PlaneEdge
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
 import QPainleve.Geometry.Toric.Fan.Boundary.Subdivision
+import TauCeti.AlgebraicGeometry.IdealSheaf.IsoLocus
 
 /-!
 # Selecting the plane vertex or edge of a specified Sarkisov center

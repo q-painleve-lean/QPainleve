@@ -95,7 +95,7 @@ theorem sub_slopeSpread_eq_iff (r : ℕ) (s : ℕ → R) :
 /-- Twice the slope spread is the sum of absolute differences over all ordered pairs. -/
 theorem twice_slopeSpread (r : ℕ) (s : ℕ → R) :
     2 * slopeSpread r s = ∑ i ∈ range r, ∑ j ∈ range r, |s i - s j| := by
-  rw [← sum_product', TauCeti.sum_product_self_eq_sum_diag_add_sum_lt_add_swap,
+  rw [← sum_product', Finset.sum_product_self_eq_sum_diag_add_sum_lt_add_swap,
     sum_filter, sum_product_right]
   simp only [sub_self, abs_zero, sum_const_zero, zero_add, Prod.fst_swap, Prod.snd_swap]
   rw [slopeSpread, mul_sum]

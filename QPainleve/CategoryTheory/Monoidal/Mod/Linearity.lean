@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.CategoryTheory.Monoidal.Mod.Map
+public import TauCeti.CategoryTheory.Monoidal.Mod.Map.Basic
 
 /-!
 # Detecting linearity after restricting scalars

@@ -7,6 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Curves.RationalTree.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.Tensor.MayerVietoris
+import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Cohomology
 
 /-! # Higher cohomology on a rational tree -/
 
@@ -44,9 +45,10 @@ theorem subsingleton_cohomology_succ (h : HasNonnegativeTreeDegree k L I d) (n :
       have : IsFinite ((I ⊔ J).subschemeι ≫ X ↘ Spec (.of k)) := by
         rw [comp_over]
         infer_instance
+      have := (I ⊔ J).discreteTopology_subscheme (Spec (.of k))
       have hp : Subsingleton (Cohomology S.X₃ (n + 1)) :=
-        subsingleton_cohomology_succ_tensor_pushforwardSubscheme k (I ⊔ J)
-          ((InvertibleSheaf.toFixedRankOne X).obj L) n
+        (I ⊔ J).subsingleton_cohomology_succ_tensor_pushforwardSubscheme_of_discreteTopology
+          ((InvertibleSheaf.toFixedRankOne X).obj L).obj n
       exact subsingleton_cohomology_X₁ hs (n + 1) (n + 2) rfl hp hm
 
 /-- Package the dimension and higher vanishing for the tree restriction. -/

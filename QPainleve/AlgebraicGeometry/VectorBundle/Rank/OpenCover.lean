@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.VectorBundle.OpenCover
 public import TauCeti.AlgebraicGeometry.VectorBundle.FixedRank
-import QPainleve.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
+import TauCeti.AlgebraicGeometry.Descent.FiniteLocallyFreeSheaf.Fpqc
 
 /-! # Testing a fixed bundle rank on an open cover -/
 

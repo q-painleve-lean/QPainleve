@@ -7,12 +7,8 @@ module
 
 public import TauCeti.Algebra.Polynomial.Laurent.Augmentation
 
-import Mathlib.Algebra.MvPolynomial.Equiv
-import Mathlib.Algebra.MvPolynomial.Nilpotent
-import TauCeti.RingTheory.Localization.Reduced
-
 /-!
-# Reduced Laurent polynomial rings and binomial evaluation
+# Binomial evaluation in Laurent polynomial rings
 
 The normalized equation `1 + cT` cuts out the evaluation point `T = -c⁻¹`
 when `c` is a unit.
@@ -21,15 +17,6 @@ when `c` is a unit.
 public section
 
 open LaurentPolynomial
-
-/-- A Laurent polynomial ring over a reduced ring is reduced. -/
-instance LaurentPolynomial.instIsReduced (R : Type*) [CommRing R] [IsReduced R] :
-    IsReduced (LaurentPolynomial R) := by
-  have : IsReduced (Polynomial R) :=
-    isReduced_of_injective (MvPolynomial.uniqueAlgEquiv R Unit).symm
-      (MvPolynomial.uniqueAlgEquiv R Unit).symm.injective
-  exact IsLocalization.isReduced (Submonoid.powers (Polynomial.X : Polynomial R))
-    (LaurentPolynomial R)
 
 namespace TauCeti
 

@@ -59,9 +59,9 @@ private theorem comp_aux {X Y Z : LocallyDiscrete Scheme.{u}ᵒᵖ}
   rw [Pseudofunctor.mapComp'_eq_mapComp, Pseudofunctor.mapComp'_eq_mapComp,
     derivedModulesPseudofunctor_mapComp_hom_toNatTrans,
     modulesPseudofunctor_mapComp_hom_toNatTrans]
-  erw [← cancel_epi ((g.as.unop.derivedPullbackComp f.as.unop).hom.app
-    ((singleFunctor _ n).obj M)), Iso.hom_inv_id_app_assoc]
-  erw [Hom.derivedPullbackComp_hom_app_comp_derivedPullbackSingleHom_assoc]
+  erw [← cancel_epi ((g.as.unop.derivedPullbackCompIso f.as.unop).inv.app
+    ((singleFunctor _ n).obj M)), Iso.inv_hom_id_app_assoc]
+  erw [Hom.derivedPullbackCompIso_inv_app_comp_derivedPullbackSingleHom_assoc]
   erw [← Functor.map_comp, Iso.hom_inv_id_app,
     (singleFunctor Z.as.unop.Modules n).map_id, Category.comp_id]
   rfl

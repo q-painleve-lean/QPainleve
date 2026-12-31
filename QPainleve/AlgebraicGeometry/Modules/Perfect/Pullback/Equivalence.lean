@@ -21,7 +21,8 @@ universe u v w
 namespace AlgebraicGeometry.Scheme.Hom
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
     [HasDerivedCategory.{v} X.Modules] [HasDerivedCategory.{w} Y.Modules]
-    (h : IsIso (f.derivedPullbackAdj.unit.app ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))))
+    (h : IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app
+      ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules))))
 
 /-- Derived pullback identifies perfect complexes with their image, with direct
 image as inverse. The optional equality presents the same image by another
@@ -30,10 +31,10 @@ object property without changing the underlying functors. -/
     (P : ObjectProperty (DerivedCategory X.Modules) := (isPerfect Y).map f.derivedPullback)
     (e : (isPerfect Y).map f.derivedPullback = P := by rfl) :
     (isPerfect Y).FullSubcategory ≌ P.FullSubcategory :=
-  f.derivedPullbackAdj.equivalenceOfIsoLocus _ _
+  f.derivedPullbackTotalDirectImageAdjunction.equivalenceOfIsoLocus _ _
     (fun _ hK ↦ e.le _ ((isPerfect Y).prop_map_obj _ hK))
     (fun K hK ↦ ((f.map_isPerfect_derivedPullback_iff h K).mp (e.ge K hK)).1)
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h)
+    (f.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mpr h)
     (fun K hK ↦ (NatTrans.isoLocus_iff _ _).mpr
       ((f.map_isPerfect_derivedPullback_iff h K).mp (e.ge K hK)).2)
 
@@ -81,23 +82,24 @@ lemma perfectEquivalenceMapDerivedPullback_inverse_map_hom
 lemma perfectEquivalenceMapDerivedPullback_unitIso_hom_app_hom
     (V : ObjectProperty.FullSubcategory (isPerfect Y)) :
     ((E).unitIso.hom.app V).hom =
-      f.derivedPullbackAdj.unit.app V.obj ≫ eqToHom (by simp) := by
+      f.derivedPullbackTotalDirectImageAdjunction.unit.app V.obj ≫ eqToHom (by simp) := by
   exact Adjunction.equivalenceOfIsoLocus_unitIso_hom_app_hom _ _ _ _ _ _ _ _
 
 @[reassoc]
 lemma perfectEquivalenceMapDerivedPullback_counitIso_hom_app_hom
     (K : P.FullSubcategory) :
     ((E).counitIso.hom.app K).hom =
-      eqToHom (by simp) ≫ f.derivedPullbackAdj.counit.app K.obj := by
+      eqToHom (by simp) ≫ f.derivedPullbackTotalDirectImageAdjunction.counit.app K.obj := by
   exact Adjunction.equivalenceOfIsoLocus_counitIso_hom_app_hom _ _ _ _ _ _ _ _
 
 @[reassoc]
 lemma perfectEquivalenceMapDerivedPullback_unitIso_inv_app_hom
     (V : (isPerfect Y).FullSubcategory) :
     have := (NatTrans.isoLocus_iff _ _).mp
-      (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr h _ V.property)
+      (f.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mpr
+          h _ V.property)
     ((E).unitIso.inv.app V).hom =
-      eqToHom (by simp) ≫ inv (f.derivedPullbackAdj.unit.app V.obj) := by
+      eqToHom (by simp) ≫ inv (f.derivedPullbackTotalDirectImageAdjunction.unit.app V.obj) := by
   exact Adjunction.equivalenceOfIsoLocus_unitIso_inv_app_hom _ _ _ _ _ _ _ _
 
 @[reassoc]
@@ -105,16 +107,16 @@ lemma perfectEquivalenceMapDerivedPullback_counitIso_inv_app_hom
     (K : P.FullSubcategory) :
     have := ((f.map_isPerfect_derivedPullback_iff h _).mp (e.ge _ K.property)).2
     ((E).counitIso.inv.app K).hom =
-      inv (f.derivedPullbackAdj.counit.app K.obj) ≫ eqToHom (by simp) := by
+      inv (f.derivedPullbackTotalDirectImageAdjunction.counit.app K.obj) ≫ eqToHom (by simp) := by
   exact Adjunction.equivalenceOfIsoLocus_counitIso_inv_app_hom _ _ _ _ _ _ _ _
 
 /-- The pullback image of the perfect complexes is triangulated as soon as the
 unit is invertible at the structure sheaf. -/
-instance [hu : IsIso (f.derivedPullbackAdj.unit.app
+instance [hu : IsIso (f.derivedPullbackTotalDirectImageAdjunction.unit.app
     ((singleFunctor Y.Modules 0).obj (𝟙_ Y.Modules)))] :
     ((isPerfect Y).map f.derivedPullback).IsTriangulated := by
-  rw [f.derivedPullbackAdj.map_eq_inverseImage_inf_isoLocus_counit
-    (f.isPerfect_le_isoLocus_derivedPullbackAdj_unit_iff.mpr hu)]
+  rw [f.derivedPullbackTotalDirectImageAdjunction.map_eq_inverseImage_inf_isoLocus_counit
+    (f.isPerfect_le_isoLocus_derivedPullbackTotalDirectImageAdjunction_unit_iff.mpr hu)]
   infer_instance
 
 include h e in
@@ -129,20 +131,20 @@ variable [P.IsStableUnderShift ℤ]
 
 noncomputable instance : (E).functor.CommShift ℤ := by
   exact Adjunction.instCommShiftEquivalenceOfIsoLocusFunctor
-    f.derivedPullbackAdj (isPerfect Y) P _ _ _ _ ℤ
+    f.derivedPullbackTotalDirectImageAdjunction (isPerfect Y) P _ _ _ _ ℤ
 
 noncomputable instance : (E).inverse.CommShift ℤ := by
   exact Adjunction.instCommShiftEquivalenceOfIsoLocusInverse
-    f.derivedPullbackAdj (isPerfect Y) P _ _ _ _ ℤ
+    f.derivedPullbackTotalDirectImageAdjunction (isPerfect Y) P _ _ _ _ ℤ
 
 instance : (E).CommShift ℤ := by
   exact Adjunction.instCommShiftEquivalenceOfIsoLocus
-    f.derivedPullbackAdj (isPerfect Y) P _ _ _ _ ℤ
+    f.derivedPullbackTotalDirectImageAdjunction (isPerfect Y) P _ _ _ _ ℤ
 
 end
 
 instance [P.IsTriangulated] : (E).IsTriangulated := by
   exact Adjunction.instIsTriangulatedEquivalenceOfIsoLocus
-    f.derivedPullbackAdj (isPerfect Y) P _ _ _ _
+    f.derivedPullbackTotalDirectImageAdjunction (isPerfect Y) P _ _ _ _
 
 end AlgebraicGeometry.Scheme.Hom

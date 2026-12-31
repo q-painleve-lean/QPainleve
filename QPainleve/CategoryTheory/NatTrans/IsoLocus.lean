@@ -8,7 +8,6 @@ module
 public import TauCeti.CategoryTheory.NatTrans.IsoLocus
 public import Mathlib.CategoryTheory.Abelian.Subcategory
 import TauCeti.CategoryTheory.ObjectProperty.Kernels
-import QPainleve.CategoryTheory.ObjectProperty.Cokernels
 import Mathlib.CategoryTheory.Limits.Preserves.Opposites
 import TauCeti.CategoryTheory.Limits.Preserves.NatTrans
 

@@ -6,7 +6,6 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ExactFunctor.Isomorphism
-public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 import TauCeti.Algebra.Homology.DerivedCategory.Equivalence
 
 /-! # Testing morphisms of exact functors and joint conservativity -/
@@ -18,19 +17,6 @@ open CategoryTheory Limits
 universe w w'
 
 namespace CategoryTheory
-
-/-- A jointly conservative family of exact functors induces a jointly
-conservative family of functors on unbounded derived categories. -/
-theorem JointlyReflectIsomorphisms.mapDerivedCategory
-    {C I : Type*} [Category* C] [Abelian C] [HasDerivedCategory.{w} C]
-    {D : I → Type*} [∀ i, Category* (D i)] [∀ i, Abelian (D i)]
-    [∀ i, HasDerivedCategory.{w'} (D i)] {F : ∀ i, C ⥤ D i}
-    [∀ i, (F i).Additive] [∀ i, PreservesFiniteLimits (F i)]
-    [∀ i, PreservesFiniteColimits (F i)] (hF : JointlyReflectIsomorphisms F) :
-    JointlyReflectIsomorphisms (fun i ↦ (F i).mapDerivedCategory) where
-  isIso f hf := by
-    refine (DerivedCategory.isIso_iff _ _).mpr fun n ↦ (hF.isIso_iff _).mpr fun i ↦ ?_
-    exact ((F i).isIso_mapDerivedCategory_map_iff f).mp (hf i) n
 
 /-- An additive equivalence induces an equivalence on unbounded derived categories. -/
 instance Functor.isEquivalence_mapDerivedCategory

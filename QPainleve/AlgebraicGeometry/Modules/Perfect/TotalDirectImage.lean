@@ -8,7 +8,7 @@ module
 public import QPainleve.AlgebraicGeometry.Modules.Perfect.Locality
 public import TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
 import QPainleve.Algebra.Homology.DerivedCategory.BoundedTerms
-public import TauCeti.AlgebraicGeometry.Modules.ClosedImmersion
+public import TauCeti.AlgebraicGeometry.Modules.Pushforward.ClosedEmbedding
 import TauCeti.AlgebraicGeometry.Modules.Derived.BaseChange
 import TauCeti.AlgebraicGeometry.Modules.Derived.Locality
 

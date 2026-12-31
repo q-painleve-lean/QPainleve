@@ -14,6 +14,7 @@ import TauCeti.AlgebraicGeometry.Cohomology.ProjectiveLine.TwistingSheaf.Basic
 import QPainleve.AlgebraicGeometry.Cohomology.CartierPairing
 import QPainleve.AlgebraicGeometry.Cohomology.Free
 import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Cohomology
+import TauCeti.AlgebraicGeometry.IdealSheaf.Tensor.Cohomology
 
 /-!
 # Cohomology of projective lines and their restrictions

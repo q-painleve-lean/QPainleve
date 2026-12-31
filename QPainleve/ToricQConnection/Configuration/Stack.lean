@@ -116,7 +116,8 @@ def chartSectionEquiv (x : U ⟶ centerScheme k v d roots) (T : (Over U)ᵒᵖ) 
     let J := Scheme.fppfTopology.over (Spec (CommRingCat.of k))
     let e := GrothendieckTopology.uliftYonedaMulActionSheafSectionEquiv.{u+1}
       (J := J) (configurationTorus k N) (centerScheme k v d roots) (op U)
-    (chart k o v d roots x).hom.hom.hom.app T (chartSectionEquiv k o v d roots x T g) =
+    dsimp% only [Sheaf.Torsor.toMulActionSheaf_obj_sheaf]
+      (chart k o v d roots x).hom.hom.hom.app T (chartSectionEquiv k o v d roots x T g) =
       g • (configurationAction k o v d roots).sheaf.obj.map T.unop.hom.op (e.symm x) := by
   let := centerAction k v d roots o.intersectionForm.toAddMonoidHom
   intro J e

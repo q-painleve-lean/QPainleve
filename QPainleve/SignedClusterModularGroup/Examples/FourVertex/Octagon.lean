@@ -92,9 +92,9 @@ private theorem quadrant_cone_injective (hΦ : Φ.IsRegular) (hmem : ∀ k, σ[k
   let hreg := Fan.isRegular_iff.mp hΦ _ (hmem j)
   obtain ⟨r, hr⟩ := hreg.exists_rayEquiv_of_basis Φ.lattice (quadrantBasis j) rfl
   obtain ⟨s, hs⟩ := hreg.exists_rayEquiv_of_basis Φ.lattice (quadrantBasis k) he
-  have hsum : quadrantBasis j 0 + quadrantBasis j 1 = quadrantBasis k 0 + quadrantBasis k 1 :=
-    (hreg.sum_primitiveGenerator_allRays Φ.lattice _ r hr).symm.trans
-      (hreg.sum_primitiveGenerator_allRays Φ.lattice _ s hs)
+  have hsum : quadrantBasis j 0 + quadrantBasis j 1 = quadrantBasis k 0 + quadrantBasis k 1 := by
+    rw [hr 0, hr 1, hs 0, hs 1, ← hreg.toIsToricCone.barycenter_eq_add Φ.lattice r,
+      ← hreg.toIsToricCone.barycenter_eq_add Φ.lattice s]
   have hinj : Function.Injective (fun k : Fin 4 ↦
       (Pi.single (0 : Fin 2) (quadrantSign k 0 : ℤ) +
         Pi.single (1 : Fin 2) (quadrantSign k 1 : ℤ) : L)) := by decide

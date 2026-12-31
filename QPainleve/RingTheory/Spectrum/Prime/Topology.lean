@@ -6,9 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
-import QPainleve.Topology.Sets.Opens
-
 import TauCeti.RingTheory.Spectrum.Prime.Topology
+import QPainleve.Topology.Sets.Opens
 
 /-!
 # Regular equations for finite intersections of basic opens
@@ -31,15 +30,6 @@ theorem exists_regular_basicOpen_iInf {R ι : Type*} [CommSemiring R] [Finite ι
   rw [TopologicalSpace.Opens.coe_iInf]
   let : x.asIdeal.IsPrime := x.isPrime
   simp [Ideal.IsPrime.prod_mem_iff]
-
-/-- The comap of a semiring homomorphism lands in a basic open precisely when
-the defining element maps to a unit. -/
-theorem range_comap_subset_basicOpen_iff {R B : Type*} [CommSemiring R] [CommSemiring B]
-    (f : R →+* B) (r : R) :
-    Set.range (comap f) ⊆ basicOpen r ↔ IsUnit (f r) := by
-  rw [← Set.preimage_eq_univ_iff, ← basicOpen_eq_top_iff, ← comap_basicOpen]
-  rw [← TopologicalSpace.Opens.coe_eq_univ]
-  rfl
 
 /-- A semiring homomorphism sends a finite family to units precisely when
 its map on spectra lands in the intersection of their basic opens. -/

@@ -32,12 +32,14 @@ the cohomology sheaves or the ring map is needed. -/
 def totalDirectImageCompDerivedModuleSpecΓFunctorIso :
     (Spec.map φ).totalDirectImage ⋙ derivedModuleSpecΓFunctor R ≅
       derivedModuleSpecΓFunctor S ⋙ (ModuleCat.restrictScalars φ.hom).mapDerivedCategory :=
-  conjugateIsoEquiv ((tildeDerivedAdjunction R).comp (Spec.map φ).derivedPullbackAdj)
+  conjugateIsoEquiv ((tildeDerivedAdjunction R).comp
+    (Spec.map φ).derivedPullbackTotalDirectImageAdjunction)
     ((derivedExtendScalarsAdj φ.hom).comp (tildeDerivedAdjunction S))
     φ.derivedTildeCompDerivedPullbackIso.symm
 
 @[simp] theorem conjugateEquiv_derivedTildeCompDerivedPullbackIso_inv :
-    conjugateEquiv ((tildeDerivedAdjunction R).comp (Spec.map φ).derivedPullbackAdj)
+    conjugateEquiv ((tildeDerivedAdjunction R).comp
+      (Spec.map φ).derivedPullbackTotalDirectImageAdjunction)
       ((derivedExtendScalarsAdj φ.hom).comp (tildeDerivedAdjunction S))
       φ.derivedTildeCompDerivedPullbackIso.inv =
         φ.totalDirectImageCompDerivedModuleSpecΓFunctorIso.hom := by
@@ -45,7 +47,7 @@ def totalDirectImageCompDerivedModuleSpecΓFunctorIso :
 
 @[simp] theorem conjugateEquiv_derivedTildeCompDerivedPullbackIso_hom :
     conjugateEquiv ((derivedExtendScalarsAdj φ.hom).comp (tildeDerivedAdjunction S))
-      ((tildeDerivedAdjunction R).comp (Spec.map φ).derivedPullbackAdj)
+      ((tildeDerivedAdjunction R).comp (Spec.map φ).derivedPullbackTotalDirectImageAdjunction)
       φ.derivedTildeCompDerivedPullbackIso.hom =
         φ.totalDirectImageCompDerivedModuleSpecΓFunctorIso.inv := by
   simp [totalDirectImageCompDerivedModuleSpecΓFunctorIso]

@@ -29,14 +29,14 @@ local notation "P" p:arg => Functor.mapHomologicalComplex (Scheme.Modules.pullba
 
 namespace CategoryTheory.IsPullback
 
-private theorem isIso_derivedPullbackCounit_app_of_spec {R : CommRingCat.{u}}
+private theorem isIso_derivedPullbackComplexCounit_app_of_spec {R : CommRingCat.{u}}
     [HasDerivedCategory.{v} (Spec R).Modules] [HasDerivedCategory.{w} Y.Modules]
     {p : Y ⟶ Spec R} {q : Y ⟶ T} {f : Spec R ⟶ S} {g : T ⟶ S}
     (H : IsPullback p q f g) [Flat f] (K : CochainComplex (Spec R).Modules ℤ)
     (b : ℤ) [K.IsStrictlyLE b] [∀ i, (K.X i).IsQuasicoherent]
-    (hK : ∀ i, (K.X i).IsFlatOver f) : IsIso (p.derivedPullbackCounit.app K) := by
+    (hK : ∀ i, (K.X i).IsFlatOver f) : IsIso (p.derivedPullbackComplexCounit.app K) := by
   obtain ⟨L, π, hπ, hL, hb, hQ, hF⟩ := K.exists_quasiIso_isKFlat_isQuasicoherent_of_spec b
-  rw [p.isIso_derivedPullbackCounit_app_iff_quasiIso_map π]
+  rw [p.isIso_derivedPullbackComplexCounit_app_iff_quasiIso_map π]
   refine H.quasiIso_map_pullback_of_isFlatOver π b b (fun i ↦ ?_) hK
   have h := (SheafOfModules.preservesFiniteLimits_tensorLeft_iff_flat_stalk
     (R := (Spec R).sheaf) (L.X i)).mp (hF i)
@@ -60,24 +60,24 @@ private theorem quasiIso_on_affine_patch (H : IsPullback p q f g) [Flat f]
   let := HasDerivedCategory.standard (Spec R).Modules
   let := HasDerivedCategory.standard (Limits.pullback p i).Modules
   have := HomologicalComplex.quasiIso_map_of_preservesHomology π (restrictFunctor i)
-  apply (Scheme.Hom.isIso_derivedPullbackCounit_app_iff_quasiIso_map r (F.map π)).mp
+  apply (Scheme.Hom.isIso_derivedPullbackComplexCounit_app_iff_quasiIso_map r (F.map π)).mp
   have hQ (n : ℤ) : ((F.obj K).X n).IsQuasicoherent :=
     inferInstanceAs ((K.X n).restrict i).IsQuasicoherent
-  exact (sq.flip.paste_vert H).isIso_derivedPullbackCounit_app_of_spec (F.obj K) b
+  exact (sq.flip.paste_vert H).isIso_derivedPullbackComplexCounit_app_of_spec (F.obj K) b
     (fun n ↦ (hK n).restrict i)
 
 /-- In a flat family, arbitrary base change of a bounded above complex of
 quasi-coherent modules flat over the base computes its derived pullback.
 No flatness condition is imposed on the morphism of bases. -/
-theorem isIso_derivedPullbackCounit_app_of_isFlatOver (H : IsPullback p q f g) [Flat f]
+theorem isIso_derivedPullbackComplexCounit_app_of_isFlatOver (H : IsPullback p q f g) [Flat f]
     (K : CochainComplex X.Modules ℤ) (b : ℤ) [K.IsStrictlyLE b]
     [∀ i, (K.X i).IsQuasicoherent] (hK : ∀ i, (K.X i).IsFlatOver f) :
-    IsIso (p.derivedPullbackCounit.app K) := by
+    IsIso (p.derivedPullbackComplexCounit.app K) := by
   obtain ⟨(L : CochainComplex X.Modules ℤ), π, hπ, _, hL⟩ :=
     exists_quasiIso_isKFlat_sheafOfModules (R := X.sheaf) K
   change L.IsKFlat at hL
   change QuasiIso (show L ⟶ K from π) at hπ
-  rw [p.isIso_derivedPullbackCounit_app_iff_quasiIso_map π]
+  rw [p.isIso_derivedPullbackComplexCounit_app_iff_quasiIso_map π]
   refine Scheme.OpenCover.quasiIso_of_restrictFunctor_map (X.affineCover.pullback₁ p) _ ?_
   intro a
   exact H.quasiIso_on_affine_patch π b hK (X.affineCover.f a)
@@ -97,7 +97,7 @@ theorem isIso_derivedPullbackSingleHom_app_of_isFlatOver (H : IsPullback p q f g
     exact (isQuasicoherent X ⊓ flatOver f).prop_of_isZero
       (HomologicalComplex.isZero_single_obj_X _ _ _ _ hi)
   have hQ (i : ℤ) : (K.X i).IsQuasicoherent := (h i).1
-  have := H.isIso_derivedPullbackCounit_app_of_isFlatOver K n (fun i ↦ (h i).2)
+  have := H.isIso_derivedPullbackComplexCounit_app_of_isFlatOver K n (fun i ↦ (h i).2)
   exact p.isIso_derivedPullbackSingleHom_app M n
 
 end CategoryTheory.IsPullback

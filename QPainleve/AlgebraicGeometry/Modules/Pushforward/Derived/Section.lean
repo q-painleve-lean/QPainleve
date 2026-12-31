@@ -7,7 +7,7 @@ module
 
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward
 public import QPainleve.AlgebraicGeometry.Modules.Pushforward.Derived.Composition
-public import TauCeti.AlgebraicGeometry.Modules.ClosedImmersion
+public import TauCeti.AlgebraicGeometry.Modules.Pushforward.ClosedEmbedding
 import TauCeti.CategoryTheory.Equivalence.EssImage
 
 /-! # Recovering complexes on the base along a section -/
@@ -53,7 +53,7 @@ theorem totalDirectImageSectionIso_hom_app_fac (K : CochainComplex S.Modules ℤ
       Q.map ((mapHomologicalComplexCompIso (f.pushforwardSectionIso s) (.up ℤ) ≪≫
         mapHomologicalComplexIdIso S.Modules (.up ℤ)).hom.app K) := by
   let e := mapHomologicalComplexCompIso (pushforwardComp s.section_ f) (.up ℤ)
-  have h := totalDirectImageCompIso_hom_app_fac s.section_ f K
+  have h := totalDirectImageCompIso_hom_app_Q_fac s.section_ f K
   have hc := congrArg (Q.map (e.hom.app K) ≫ ·) h
   rw [← Category.assoc _ (Q.map (e.inv.app K)), ← Q.map_comp, Iso.hom_inv_id_app,
     map_id, Category.id_comp] at hc

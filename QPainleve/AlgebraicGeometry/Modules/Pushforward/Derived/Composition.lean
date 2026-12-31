@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Adjunction
-public import QPainleve.AlgebraicGeometry.Modules.Derived.Pullback.Composition
-import QPainleve.AlgebraicGeometry.Modules.Pullback.Identity
+public import TauCeti.AlgebraicGeometry.Modules.Derived.Pullback
+public import QPainleve.Algebra.Homology.DerivedCategory.RightDerivedFunctor.Complex
 import all TauCeti.AlgebraicGeometry.Modules.Derived.TotalDirectImage
 
 /-! # Total direct image along composites of scheme morphisms -/
@@ -21,6 +20,8 @@ universe u v w t
 
 namespace AlgebraicGeometry.Scheme.Hom
 
+local notation "A" f:arg => derivedPullbackTotalDirectImageAdjunction f
+
 variable {X Y Z : Scheme.{u}} [HasDerivedCategory.{v} X.Modules]
     [HasDerivedCategory.{w} Y.Modules] [HasDerivedCategory.{t} Z.Modules]
     (f : X ⟶ Y) (g : Y ⟶ Z)
@@ -29,7 +30,6 @@ local notation "G" f:arg => mapHomologicalComplex (Scheme.Modules.pushforward f)
 local notation "R" f:arg => rightDerivedFunctorUnit (Scheme.Modules.pushforward f)
 local notation "D" f:arg g:arg =>
   mapHomologicalComplexCompIso (pushforwardComp f g) (ComplexShape.up ℤ)
-local notation "A" f:arg => pullbackPushforwardAdjunction f
 
 /-- Transport total direct image along an equality of scheme morphisms. -/
 def _root_.Eq.totalDirectImageCongr {f g : X ⟶ Y} (e : f = g) :
@@ -52,52 +52,36 @@ theorem _root_.Eq.totalDirectImageCongr_hom_app_fac {f g : X ⟶ Y} (e : f = g)
   subst e
   simp [NatIso.mapHomologicalComplex]
 
-/-- The comparison from the total direct image along a composite to the iterated
-total direct image, obtained by adjunction from composition of derived pullbacks. -/
-def totalDirectImageCompIso :
-    (f ≫ g).totalDirectImage ≅ f.totalDirectImage ⋙ g.totalDirectImage :=
-  conjugateIsoEquiv (f ≫ g).derivedPullbackAdj
-    (g.derivedPullbackAdj.comp f.derivedPullbackAdj) (derivedPullbackComp f g)
-
 /-- Composition of total direct images is the mate of pullback composition. -/
 @[simp]
-theorem conjugateEquiv_derivedPullbackComp_hom :
-    conjugateEquiv (f ≫ g).derivedPullbackAdj
-        (g.derivedPullbackAdj.comp f.derivedPullbackAdj) (derivedPullbackComp f g).hom =
+theorem conjugateEquiv_derivedPullbackCompIso_inv :
+    conjugateEquiv (A (f ≫ g))
+        ((A g).comp (A f)) (derivedPullbackCompIso f g).inv =
       (totalDirectImageCompIso f g).hom := by
-  simp [totalDirectImageCompIso]
+  ext K
+  apply (((A g).comp (A f)).homEquiv _ _).symm.injective
+  simp only [Adjunction.homEquiv_counit, conjugateEquiv_counit]
+  erw [← derivedPullback_map_totalDirectImageCompIso_hom_app_counit f g K,
+    ← (derivedPullbackCompIso f g).inv.naturality_assoc, Iso.inv_hom_id_app_assoc]
+  simp [Adjunction.comp_counit_app]
 
 /-- On complex models the comparison is induced by ordinary composition
 and the two maps from termwise images into total direct images. -/
 @[reassoc (attr := simp)]
-theorem totalDirectImageCompIso_hom_app_fac (K : CochainComplex X.Modules ℤ) :
+theorem totalDirectImageCompIso_hom_app_Q_fac (K : CochainComplex X.Modules ℤ) :
     (R (f ≫ g)).app K ≫ (totalDirectImageCompIso f g).hom.app (Q.obj K) =
       Q.map ((D f g).inv.app K) ≫ (R g).app ((G f).obj K) ≫
         g.totalDirectImage.map ((R f).app K) := by
-  apply ((g.derivedPullbackAdj.comp f.derivedPullbackAdj).homEquiv _ _).symm.injective
-  simp only [Adjunction.homEquiv_counit, map_comp, Category.assoc]
-  erw [← conjugateEquiv_derivedPullbackComp_hom, conjugateEquiv_counit,
-    (derivedPullbackComp f g).hom.naturality_assoc, map_comp_derivedPullbackAdj_counit_app,
-    derivedPullbackComp_hom_app_comp_assoc]
-  simp only [Functor.comp_map, Adjunction.comp_counit_app]
-  have h := g.derivedPullbackAdj.counit.naturality ((R f).app K)
-  simp only [Functor.comp_map, Functor.id_map] at h
-  erw [← f.derivedPullback.map_comp_assoc, ← f.derivedPullback.map_comp_assoc,
-    ← f.derivedPullback.map_comp_assoc, Category.assoc, Category.assoc, h,
-    map_comp_derivedPullbackAdj_counit_app_assoc]
-  erw [g.derivedPullbackCounit.naturality_assoc ((D f g).inv.app K)]
-  simp only [map_comp, Category.assoc, Functor.comp_map, map_comp_derivedPullbackAdj_counit_app]
-  erw [f.derivedPullbackCounit.naturality_assoc, f.derivedPullbackCounit.naturality_assoc]
-  simp only [Functor.comp_map, ← Q.map_comp]
-  congr 3
-  ext n : 1
-  have hc := conjugateEquiv_counit (A (f ≫ g)) ((A g).comp (A f))
-    (pullbackComp f g).hom (K.X n)
-  rw [conjugateEquiv_pullbackComp_hom] at hc
-  simpa only [HomologicalComplex.comp_f, mapHomologicalComplexCompIso_hom_app_f,
-    Adjunction.mapHomologicalComplex_counit_app_f, Functor.mapHomologicalComplex_map_f,
-    mapHomologicalComplexCompIso_inv_app_f, Adjunction.comp_counit_app, Functor.comp_map]
-    using! hc.symm
+  simp only [rightDerivedFunctorUnit_app, mapHomologicalComplexCompQIso_hom_app,
+    mapHomotopyCategoryFactors_inv_app, map_id, Category.assoc, map_comp]
+  erw [(totalDirectImageCompIso f g).hom.naturality ((quotientCompQhIso X.Modules).hom.app K)]
+  have h := totalDirectImageCompIso_hom_app_fac f g
+    ((HomotopyCategory.quotient _ _).obj K)
+  rw [mapHomotopyCategoryCompIso_inv_app_quotient_obj] at h
+  erw [reassoc_of% h, quotientCompQhIso_inv_naturality_assoc]
+  simp only [Functor.comp_map, ← map_comp_assoc]
+  erw [Iso.hom_inv_id_app_assoc, Category.id_comp, Category.id_comp, Category.id_comp]
+  rfl
 
 local notation "J" X:arg => NatIso.mapHomologicalComplex (pushforwardId X) (ComplexShape.up ℤ) ≪≫
   mapHomologicalComplexIdIso (Scheme.Modules X) (ComplexShape.up ℤ)
@@ -111,35 +95,16 @@ theorem _root_.CochainComplex.totalDirectImageIdIso_hom_app_fac
       Q.map ((J X).hom.app K) := by
   simp [totalDirectImageIdIso]
 
-/-- The two canonical identity comparisons are mates. -/
+/-- The canonical identity comparisons for pullback and direct image are mates. -/
 @[simp]
-theorem _root_.AlgebraicGeometry.Scheme.conjugateEquiv_derivedPullbackId_hom
+theorem _root_.AlgebraicGeometry.Scheme.conjugateEquiv_derivedPullbackIdIso_hom
     (X : Scheme.{u}) [HasDerivedCategory.{v} X.Modules] :
-    conjugateEquiv Adjunction.id (derivedPullbackAdj (𝟙 X)) X.derivedPullbackId.hom =
+    conjugateEquiv Adjunction.id (A (𝟙 X)) (derivedPullbackIdIso X).hom =
       (totalDirectImageIdIso X).inv := by
-  rw [← cancel_epi (totalDirectImageIdIso X).hom, Iso.hom_inv_id]
-  apply rightDerived_ext _ (R (𝟙 X)) (HomologicalComplex.quasiIso X.Modules (.up ℤ))
-  ext K
-  simp only [NatTrans.comp_app, whiskerLeft_app, NatTrans.id_app,
-    CochainComplex.totalDirectImageIdIso_hom_app_fac_assoc]
-  erw [Category.comp_id ((R (𝟙 X)).app K)]
-  apply ((derivedPullbackAdj (𝟙 X)).homEquiv _ _).symm.injective
-  simp only [Adjunction.homEquiv_counit, map_comp, Category.assoc]
-  erw [conjugateEquiv_counit, Adjunction.id_counit, NatTrans.id_app,
-    Category.comp_id (X.derivedPullbackId.hom.app _),
-    map_comp_derivedPullbackAdj_counit_app,
-    X.derivedPullbackId.hom.naturality (Q.map ((J X).hom.app K))]
-  let L := (G (𝟙 X)).obj K
-  let i := NatIso.mapHomologicalComplex (pullbackId X) (ComplexShape.up ℤ) ≪≫
-    mapHomologicalComplexIdIso X.Modules (ComplexShape.up ℤ)
-  change X.derivedPullbackId.hom.app (Q.obj L) ≫ Q.map ((J X).hom.app K) = _
-  rw [CochainComplex.derivedPullbackId_hom_app, Category.assoc, ← Q.map_comp]
-  suffices i.hom.app L ≫ (J X).hom.app K =
-      ((A (𝟙 X)).mapHomologicalComplex (.up ℤ)).counit.app K by rw [← this]
-  ext n : 1
-  simpa only [i, L, Iso.trans_hom, NatTrans.comp_app, HomologicalComplex.comp_f,
-    NatIso.mapHomologicalComplex_hom_app_f, mapHomologicalComplexIdIso_hom_app_f,
-    Category.comp_id, Adjunction.mapHomologicalComplex_counit_app_f] using!
-    pullbackId_comp_pushforwardId (K.X n)
+  have h : (derivedPullbackIdIso X).hom =
+      ((A (𝟙 X)).leftAdjointIdIso (totalDirectImageIdIso X)).hom := by
+    ext K
+    rw [derivedPullbackIdIso_hom_app, Adjunction.leftAdjointIdIso_hom_app]
+  rw [h, Adjunction.conjugateEquiv_leftAdjointIdIso_hom]
 
 end AlgebraicGeometry.Scheme.Hom

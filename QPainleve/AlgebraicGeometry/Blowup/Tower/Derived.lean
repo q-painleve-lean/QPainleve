@@ -38,7 +38,8 @@ pullback and a perfect right orthogonal term exactly when its direct image is pe
 theorem extensionProduct_pullback_toBase_inf_rightOrthogonal_eq :
     (B).extensionProduct (isPerfect Y ⊓ (B).rightOrthogonal) =
       isPerfect Y ⊓ (isPerfect X).inverseImage T.toBase.totalDirectImage := by
-  have hu := T.toBase.isIso_derivedPullbackAdj_unit_app_unit hT.isIso_app_toBase
+  have hu :=
+      T.toBase.isIso_derivedPullbackTotalDirectImageAdjunction_unit_app_unit hT.isIso_app_toBase
     hT.isZero_higherDirectImage_toBase
   have := hH.compactSpace
   have : IsNoetherian X := {}

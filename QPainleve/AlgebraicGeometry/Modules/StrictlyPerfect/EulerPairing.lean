@@ -14,6 +14,7 @@ import QPainleve.AlgebraicGeometry.IntersectionNumber.Hom
 import QPainleve.AlgebraicGeometry.Cohomology.ConnectedComponents
 import QPainleve.AlgebraicGeometry.VectorBundle.Determinant.Dual
 import QPainleve.AlgebraicGeometry.VectorBundle.Zero
+import TauCeti.AlgebraicGeometry.Noetherian
 
 /-!
 # The Euler pairing of a strictly perfect complex with a line on a curve

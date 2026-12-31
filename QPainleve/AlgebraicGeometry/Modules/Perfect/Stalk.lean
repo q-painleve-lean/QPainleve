@@ -9,6 +9,7 @@ public import QPainleve.AlgebraicGeometry.Modules.Restriction.Derived.Stalk
 public import TauCeti.AlgebraicGeometry.Modules.Perfect.Basic
 public import TauCeti.Algebra.Homology.ModuleCat.Perfect.BaseChange
 import TauCeti.Algebra.Category.ModuleCat.Sheaf.LocalBasis
+import TauCeti.Algebra.Category.ModuleCat.Sheaf.FiniteType
 
 /-! # Perfect complexes on stalks -/
 
@@ -30,7 +31,8 @@ theorem isPerfect_linearStalkFunctor_Q_obj (x : X)
   obtain ⟨hb, hf⟩ := (isStrictlyPerfect_iff P).mp hP
   let L := ((linearStalkFunctor x).mapHomologicalComplex (.up ℤ)).obj P
   have (i : ℤ) : Module.Finite (X.presheaf.stalk x) (L.X i) :=
-    SheafOfModules.finite_stalk_of_isFiniteLocallyFree (R := X.sheaf) (hf i) x
+    have := ((P.X i).isFiniteLocallyFree_iff_isLocallyFree_and_isFiniteType.mp (hf i)).2
+    SheafOfModules.finite_stalk (R := X.sheaf) (P.X i) x
   have (i : ℤ) : Module.Projective (X.presheaf.stalk x) (L.X i) := by
     have : Module.Free (X.presheaf.stalk x) (L.X i) :=
       SheafOfModules.free_stalk_of_isFiniteLocallyFree (R := X.sheaf) (hf i) x

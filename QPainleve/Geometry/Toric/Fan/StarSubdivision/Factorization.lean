@@ -252,20 +252,16 @@ private theorem IsSubdivision.exists_starSubdivisionAlong (h : Ψ.IsSubdivision 
   have hσ₀ := ne_bot_of_card_toricRay_eq_two hc
   let S := Φ.starSubdivisionAlong hΦ σ.property
   have hstar := Φ.starSubdivisionAlong_isSubdivision hΦ σ.property hσ₀
-  have hsum := hσ.sum_primitiveGenerator_allRays Φ.lattice b e hb
   have hstarRay : (Φ.starSubdivisionAlongRay hΦ σ.property hσ₀).toCone.val = ray := by
-    rw [coe_toCone_starSubdivisionAlongRay, hsum]
+    rw [coe_toCone_starSubdivisionAlongRay, hσ.toIsToricCone.barycenter_eq_add Φ.lattice e,
+      ← hb 0, ← hb 1]
   have hrayS : ray ∈ S.cones := hstarRay ▸
     (Φ.starSubdivisionAlongRay hΦ σ.property hσ₀).toCone.property
   have hrayΦ : ray ∉ Φ.cones := by
-    intro hr
-    have hf := Φ.inf_isFaceOf_left σ.property hr
-    have hx' : i u ∈ σ.val ⊓ ray := ⟨hx, subset_hull (Set.mem_singleton _)⟩
-    have hl := (Φ.isToricCone σ.property).le_of_isFaceOf_of_sum_primitiveGenerator_mem
-      Φ.lattice hf (hsum.symm ▸ hx')
-    have he := (c.mem_hull_sum_iff (subset_hull (Set.mem_range_self 0))).mp
-      (hray ▸ (hl (hcone ▸ subset_hull (Set.mem_range_self 0))).2)
-    simp [Basis.coord_apply] at he
+    rw [← hstarRay]
+    apply Φ.coe_toCone_starSubdivisionAlongRay_notMem_cones hΦ σ.property hσ₀
+    rw [← (ToricRay.isSimplicial_iff_card_eq_finrank_span hσ.fg hσ.salient).mp
+      (hσ.isSimplicial Φ.lattice), hc]
   refine ⟨⟨?_, h.support_eq.trans hstar.support_eq.symm⟩,
     sdiff_starSubdivisionAlong_ssubset hΦ hN σ hmissing hc ray hrayΨ hrayΦ hrayS⟩
   intro κ hκ
@@ -464,7 +460,7 @@ private lemma exists_coarsening_at_basis_sum (hΦ : Φ.IsRegular) (hc : Φ.IsCom
       (ne_bot_of_card_toricRay_eq_two hcard)).isComplete_iff.mp (hstar.symm ▸ hc)
   refine ⟨Ψ, hΨ, σ, hcard, hΨc, hstar, ?_, ?_, rfl⟩
   · rw [coe_toCone_starSubdivisionAlongRay,
-      hreg.sum_primitiveGenerator_allRays Ψ.lattice b e he]
+      hreg.toIsToricCone.barycenter_eq_add Ψ.lattice e, ← he 0, ← he 1]
   · intro h
     rcases (hcones _).mp h with hf | ⟨_, hn⟩
     · let B := Φ.lattice.isBaseChange.basis b

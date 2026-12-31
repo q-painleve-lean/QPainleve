@@ -7,7 +7,7 @@ module
 
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.SingleDegree.Equivalence
 public import QPainleve.Algebra.Homology.DerivedCategory.ModuleCat.Geometric
-import TauCeti.Algebra.Homology.ModuleCat.KFlat.ExtendScalarsComp
+import TauCeti.Algebra.Homology.ModuleCat.KFlat.ExtendScalars.Comp
 
 /-! # The single-degree property on geometric fibres -/
 

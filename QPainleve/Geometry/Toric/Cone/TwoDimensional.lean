@@ -5,12 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Geometry.Toric.Algebraic.Regular
+public import TauCeti.Geometry.Toric.Algebraic.Cone.Barycenter
 
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import TauCeti.Geometry.Toric.Algebraic.Ray.Face
-import TauCeti.Geometry.Toric.Algebraic.Ray.Generation
 
 /-!
 # Two-dimensional regular cones
@@ -93,22 +92,26 @@ theorem span_eq_top_of_card_toricRay_eq_two {σ : PointedCone ℝ V}
     exact PointedCone.subset_hull
   exact top_unique (d.span_eq ▸ Submodule.span_mono hsub)
 
-/-- The sum of the generators of a two-ray cone is the sum of the two basis vectors. -/
-theorem sum_primitiveGenerator_allRays {σ : PointedCone ℝ V}
-    (hσ : IsRegularCone i σ) (hi : IsIntegralLattice i)
-    (b : Module.Basis (Fin 2) ℤ N) (e : Fin 2 ≃ ToricRay σ)
-    (hb : ∀ j, b j = primitiveGenerator hi hσ.toIsToricCone (e j)) :
-    ∑ ρ ∈ ToricRay.faceFinset (PointedCone.IsFaceOf.refl σ) hσ.fg,
-      primitiveGenerator hi hσ.toIsToricCone ρ = b 0 + b 1 := by
-  classical
-  let := Fintype.ofEquiv _ e
-  have hall :
-      ToricRay.faceFinset (PointedCone.IsFaceOf.refl σ) hσ.fg = Finset.univ := by
-    ext ρ
-    simp [ToricRay.mem_faceFinset, ρ.val.isFaceOf.le]
-  rw [hall, ← Equiv.sum_comp e, Fin.sum_univ_two, ← hb 0, ← hb 1]
-
 end IsRegularCone
+
+namespace IsToricCone
+
+/-- The barycenter of a cone with two rays is the sum of their primitive generators. -/
+theorem barycenter_eq_add {σ : PointedCone ℝ V} (hσ : IsToricCone i σ)
+    (hi : IsIntegralLattice i) (e : Fin 2 ≃ ToricRay σ) :
+    barycenter hi hσ = primitiveGenerator hi hσ (e 0) + primitiveGenerator hi hσ (e 1) := by
+  let := Fintype.ofEquiv _ e
+  rw [barycenter_eq_sum, ← Equiv.sum_comp e, Fin.sum_univ_two]
+
+/-- Evaluate the sum over the full face of a cone with two rays. -/
+theorem sum_primitiveGenerator_allRays {σ : PointedCone ℝ V} (hσ : IsToricCone i σ)
+    (hi : IsIntegralLattice i) (e : Fin 2 ≃ ToricRay σ) :
+    ∑ ρ ∈ ToricRay.faceFinset (PointedCone.IsFaceOf.refl σ) hσ.fg,
+      primitiveGenerator hi hσ ρ =
+      primitiveGenerator hi hσ (e 0) + primitiveGenerator hi hσ (e 1) :=
+  (barycenter_of_isFaceOf hi hσ (.refl σ)).symm.trans (hσ.barycenter_eq_add hi e)
+
+end IsToricCone
 
 local notation "det₂" => Module.Basis.detDualEquiv (Pi.basisFun ℝ (Fin 2))
 
