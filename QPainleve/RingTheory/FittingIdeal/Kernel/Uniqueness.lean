@@ -59,6 +59,8 @@ theorem eq_ker_baseChange_of_surjective_lift
   have h := (d.surjective_lift_ker_baseChange_iff_fittingIdeal_le_ker b S hd hb).mp he'.of_comp
   have hF := d.bijective_lift_ker_baseChange_of_fittingIdeal_le_ker b S hd hb h
   have := d.invertible_ker_baseChange_of_geometric S hd h
+  have : Module.FaithfullyFlat S (S ⊗[R] W) :=
+    Module.FaithfullyFlat.of_finite_of_faithfulSMul
   have : Module.FaithfullyFlat S (S ⊗[R] V) :=
     Module.FaithfullyFlat.of_invertible_tensorProduct (L := ↥Sol) (W := S ⊗[R] W)
       (LinearEquiv.ofBijective (F) hF)

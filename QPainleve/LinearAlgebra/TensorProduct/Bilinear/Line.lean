@@ -11,9 +11,9 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
 public section
 
-open Function LinearMap Module
+open Function Module
 
-namespace TensorProduct
+namespace LinearMap
 
 variable {R L V W : Type*} [CommSemiring R] [AddCommMonoid L] [Module R L]
     [AddCommMonoid V] [Module R V] [AddCommMonoid W] [Module R W]
@@ -22,10 +22,10 @@ variable {R L V W : Type*} [CommSemiring R] [AddCommMonoid L] [Module R L]
 map with bijectivity of evaluation at the corresponding generator. -/
 theorem bijective_lift_iff_of_bijective_toSpanSingleton (b : L →ₗ[R] V →ₗ[R] W)
     {x : L} (hx : Bijective (toSpanSingleton R L x)) :
-    Bijective (lift b) ↔ Bijective (b x) := by
+    Bijective (TensorProduct.lift b) ↔ Bijective (b x) := by
   let e := (TensorProduct.lid R V).symm.trans ((LinearEquiv.ofBijective _ hx).rTensor V)
   rw [← Bijective.of_comp_iff _ e.bijective]
-  have he : lift b ∘ e = b x := by
+  have he : TensorProduct.lift b ∘ e = b x := by
     funext y
     simp [e]
   rw [he]
@@ -35,8 +35,8 @@ to test the bilinear pairing. -/
 theorem bijective_lift_iff_of_finrank_eq_one {K U : Type*} [Field K]
     [AddCommGroup U] [Module K U] [Module K V] [Module K W]
     (b : U →ₗ[K] V →ₗ[K] W) (h : finrank K U = 1) {x : U} (hx : x ≠ 0) :
-    Bijective (lift b) ↔ Bijective (b x) := by
+    Bijective (TensorProduct.lift b) ↔ Bijective (b x) := by
   apply bijective_lift_iff_of_bijective_toSpanSingleton
   exact ⟨fun _ _ he ↦ smul_left_injective K hx he, (finrank_eq_one_iff_of_ne_zero' x hx).mp h⟩
 
-end TensorProduct
+end LinearMap

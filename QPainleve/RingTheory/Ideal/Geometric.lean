@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
+public import QPainleve.RingTheory.Spectrum.Prime.Geometric
+import TauCeti.RingTheory.Spectrum.Prime.RingHom
 
 /-! # Testing the unit ideal over a base algebra -/
 
@@ -22,18 +21,18 @@ theorem Ideal.map_eq_top_iff_forall_geometric {R : Type*} [CommRing R] (I : Idea
     Ideal.map (algebraMap R S) I = ⊤ ↔
       ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K] [Algebra S K]
         [IsScalarTower R S K], ¬ I ≤ RingHom.ker (algebraMap R K) := by
+  rw [Ideal.map_eq_top_iff_forall_comap_notMem_zeroLocus]
+  refine Set.range_subset_iff.symm.trans ((PrimeSpectrum.range_comap_subset_iff_forall_geometric
+    (algebraMap R S) (PrimeSpectrum.zeroLocus (I : Set R))ᶜ
+    (fun _ _ _ g ↦ ¬ I ≤ RingHom.ker g) ?_).trans ?_)
+  · intro K _ _ g p hp
+    rw [Set.mem_compl_iff, PrimeSpectrum.mem_zeroLocus, SetLike.coe_subset_coe, hp]
   constructor
-  · intro h K _ _ _ _ _ hk
-    rw [IsScalarTower.algebraMap_eq R S K, ← RingHom.comap_ker, ← Ideal.map_le_iff_le_comap,
-      h, top_le_iff] at hk
-    exact RingHom.ker_ne_top _ hk
-  · intro h
-    by_contra hn
-    obtain ⟨J, hi, hI⟩ := Ideal.ne_top_iff_exists_maximal.mp hn
-    let K := AlgebraicClosure J.ResidueField
-    apply h K
-    rw [IsScalarTower.algebraMap_eq R S K, ← RingHom.comap_ker, ← Ideal.map_le_iff_le_comap,
-      IsScalarTower.algebraMap_eq S J.ResidueField K,
-      RingHom.ker_comp_of_injective _ (algebraMap J.ResidueField K).injective,
-      Ideal.ker_algebraMap_residueField]
-    exact hI
+  · intro h K _ _ _ _ _
+    rw [IsScalarTower.algebraMap_eq R S K]
+    exact h K (algebraMap S K)
+  · intro h K _ _ g
+    let := g.toAlgebra
+    let := (g.comp (algebraMap R S)).toAlgebra
+    let : IsScalarTower R S K := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+    exact h K

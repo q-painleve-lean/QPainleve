@@ -29,7 +29,7 @@ theorem lift_baseChange₂ :
   simp
 
 /-- Test the extended linearization on the tensor product of the extended factors. -/
-theorem bijective_lift_baseChange₂_iff :
+@[simp] theorem bijective_lift_baseChange₂_iff :
     Bijective (TensorProduct.lift (b.baseChange₂ S)) ↔
       Bijective ((TensorProduct.lift b).baseChange S) := by
   rw [lift_baseChange₂]
@@ -37,7 +37,7 @@ theorem bijective_lift_baseChange₂_iff :
 
 /-- Evaluation after two extensions is bijective precisely when evaluation
 at the corresponding vector over the top ring is bijective. -/
-theorem bijective_baseChange₂_baseChange₂_iff
+@[simp] theorem bijective_baseChange₂_baseChange₂_iff
     {T : Type*} [CommSemiring T] [Algebra R T] [Algebra S T] [IsScalarTower R S T]
     (x : T ⊗[S] (S ⊗[R] L)) :
     Bijective ((b.baseChange₂ S).baseChange₂ T x) ↔

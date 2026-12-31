@@ -6,8 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.RingTheory.Spectrum.Prime.AcyclicLocus
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
-import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import QPainleve.RingTheory.Spectrum.Prime.Geometric
 
 /-! # Geometric tests for bijectivity of a linear map -/
 
@@ -29,17 +28,21 @@ theorem bijective_iff_forall_geometric
     [Module.Finite R M] [Module.Finite R N] [Projective R N] :
     Bijective f ↔ ∀ (K : Type u) [Field K] [IsAlgClosed K] [Algebra R K],
       Bijective (f.baseChange K) := by
+  rw [← acyclicLocus_eq_univ_iff, ← Set.univ_subset_iff]
+  have h := PrimeSpectrum.range_comap_subset_iff_forall_geometric (RingHom.id R)
+    f.acyclicLocus (fun K _ _ g ↦ let := g.toAlgebra; Bijective (f.baseChange K))
+    (fun K _ _ g p hp ↦ by
+      let := g.toAlgebra
+      exact f.mem_acyclicLocus_iff_of_field p K hp.symm)
+  rw [PrimeSpectrum.comap_id, Set.range_id'] at h
+  rw [h]
   constructor
-  · intro hf K _ _ _
-    exact ((LinearEquiv.ofBijective f hf).baseChange R K M N).bijective
-  · intro h
-    apply (acyclicLocus_eq_univ_iff f).mp
-    apply Set.eq_univ_of_forall
-    intro p
-    let K := AlgebraicClosure p.asIdeal.ResidueField
-    refine (f.mem_acyclicLocus_iff_of_field p K ?_).mpr (h K)
-    rw [IsScalarTower.algebraMap_eq R p.asIdeal.ResidueField K,
-      RingHom.ker_comp_of_injective _ (algebraMap p.asIdeal.ResidueField K).injective,
-      Ideal.ker_algebraMap_residueField]
+  · intro hb K _ _ _
+    specialize hb K (algebraMap R K)
+    rw [RingHom.comp_id, toAlgebra_algebraMap] at hb
+    exact hb
+  · intro hb K _ _ g
+    let := g.toAlgebra
+    exact hb K
 
 end LinearMap

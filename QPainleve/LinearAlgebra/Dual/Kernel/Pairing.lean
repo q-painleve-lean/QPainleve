@@ -51,17 +51,12 @@ theorem bijective_lift_ker_iff_forall_bijective_baseChange₂
   rw [bijective_lift_iff_forall_bijective_baseChange₂]
   refine forall_congr' fun K ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ forall_congr' fun _ ↦ ?_
   let e := d.kerBaseChangeEquivOfProjectiveDualCoker K
-  constructor
-  · intro hb x hx hn
-    obtain ⟨y, hy⟩ := e.surjective ⟨x, hx⟩
-    have hxy : (e y).val = x := congrArg Subtype.val hy
-    have hny : y ≠ 0 := by
-      rintro rfl
-      exact hn (by simp [← hxy])
-    rw [← hxy, ← baseChange₂_comp_ker_subtype]
-    exact hb y hny
-  · intro hb y hy
-    rw [baseChange₂_comp_ker_subtype]
-    exact hb _ (e y).property (by simpa using hy)
+  calc
+    _ ↔ ∀ x : ker (d.baseChange K), x.val ≠ 0 → Bijective (b.baseChange₂ K x.val) := by
+      rw [e.surjective.forall]
+      simp only [baseChange₂_comp_ker_subtype, Submodule.coe_eq_zero, ne_eq,
+        map_eq_zero_iff e e.injective]
+      rfl
+    _ ↔ _ := Subtype.forall
 
 end LinearMap

@@ -8,6 +8,7 @@ module
 public import QPainleve.RingTheory.FittingIdeal.Kernel
 import TauCeti.LinearAlgebra.TensorProduct.Torsion
 import TauCeti.RingTheory.FittingIdeal.Determinant
+import TauCeti.RingTheory.Ideal.Colon
 
 /-! # Faithful solution modules and the zeroth Fitting ideal -/
 
@@ -31,23 +32,23 @@ theorem map_fittingIdeal_coker_dualMap_le_annihilator_ker :
   rw [← fittingIdeal_baseChange, fittingIdeal_congr q]
   refine fittingIdeal_zero_le_annihilator.trans ?_
   intro r hr
-  rw [Module.mem_annihilator] at hr ⊢
+  rw [Module.mem_annihilator]
   intro x
   apply Subtype.ext
   apply Module.eval_apply_injective S
   ext φ
   obtain ⟨ψ, rfl⟩ := (Module.Dual.baseChangeEvaluationEquiv (R := R)
     (M := M) (A := S)).surjective φ
-  have he := hr ((range (d.dualMap.baseChange S)).mkQ ψ)
-  rw [← map_smul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at he
+  have he := Submodule.mem_annihilator_quotient_iff.mp hr ψ
   have hm := d.map_range_baseChange_dualMap_le (A := S) (Submodule.mem_map_of_mem he)
-  obtain ⟨g, hg⟩ := hm
-  rw [map_smul] at hg
+  have hz := (Submodule.mem_dualAnnihilator _).mp
+    ((d.baseChange S).range_dualMap_le_dualAnnihilator_ker hm) x.val x.property
+  rw [map_smul] at hz
   rw [Module.Dual.baseChangeEvaluationEquiv_apply]
   change (Module.Dual.baseChangeEvaluation ψ) (r • x.val) =
     (Module.Dual.baseChangeEvaluation ψ) 0
-  rw [map_zero, map_smul, ← LinearMap.smul_apply, ← hg, dualMap_apply,
-    mem_ker.mp x.property, map_zero]
+  rw [map_zero, map_smul]
+  exact hz
 
 /-- If solutions act jointly surjectively on a faithful target, the base
 map factors through the closed solution locus. No fibre bound is needed. -/
