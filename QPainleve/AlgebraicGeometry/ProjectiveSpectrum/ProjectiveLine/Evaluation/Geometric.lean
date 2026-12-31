@@ -56,13 +56,16 @@ theorem
       R E
   have he : IsIso ((pullbackPushforwardAdjunction π(R)).counit.app E.obj) := by
     refine (isIso_counit_iff_of_isIso_pushforwardBaseChange_of_specializes π(R)
-      (π(R)).isClosedMap.specializingMap E (isFiniteLocallyFree_pullback _ hp)
+      E (isFiniteLocallyFree_pullback _ hp)
       (fun j ↦ isPullback_baseChangeProjection R (A j))
-      (fun s ↦ by
+      (fun x ↦ by
         obtain ⟨z, -, hsz, hz⟩ :=
-          isCompact_univ.exists_specializes_isClosed isClosed_univ (Set.mem_univ s)
+          isCompact_univ.exists_specializes_isClosed isClosed_univ (Set.mem_univ (π(R) x))
         obtain ⟨j, t, rfl⟩ := ha z ((PrimeSpectrum.isClosed_singleton_iff_isMaximal z).mp hz)
-        exact ⟨j, t, hsz⟩)
+        obtain ⟨w, hw, he⟩ := (π(R)).isClosedMap.specializingMap hsz
+        obtain ⟨y, hy, _⟩ := Scheme.exists_preimage_of_isPullback
+          (isPullback_baseChangeProjection R (A j)) w t he
+        exact ⟨j, y, hy.symm ▸ hw⟩)
       (fun j ↦ hb (isPullback_baseChangeProjection R (A j)))).mpr fun j ↦ ?_
     obtain ⟨V, ⟨e⟩⟩ := ht j
     exact isIso_counit_of_iso_pullback_of_isIso_app π(A j)

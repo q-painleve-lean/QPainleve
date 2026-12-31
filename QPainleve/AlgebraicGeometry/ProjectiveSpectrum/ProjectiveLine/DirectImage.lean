@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.AlgebraicGeometry.Cohomology.Fiber.ProjectiveLine
-public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.BaseChange
+public import QPainleve.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Evaluation.Geometric
+public import TauCeti.AlgebraicGeometry.VectorBundle.Rank
 
 /-!
 # Sections of a bundle on the affine-base projective line
@@ -29,10 +29,10 @@ variable (R : Type u) [CommRing R]
 
 local notation "π" => (projectiveLine R ↘ Spec (CommRingCat.of R))
 
-/-- On the projective line over a Noetherian ring, fiberwise triviality
+/-- On the projective line over any commutative ring, fiberwise triviality
 makes the direct image finite locally free of the same rank, and its
 formation commutes with every change of base. -/
-theorem exists_pushforward_of_trivial_fibers [IsNoetherianRing R]
+theorem exists_pushforward_of_trivial_fibers
     (E : FiniteLocallyFreeSheaf (projectiveLine R))
     (ht : ∀ s : Spec (.of R),
       let A := (Spec (.of R)).residueField s
@@ -43,18 +43,30 @@ theorem exists_pushforward_of_trivial_fibers [IsNoetherianRing R]
       ∀ x : projectiveLine R, FiniteLocallyFreeSheaf.rank ⟨_, hp⟩ ((π) x) = E.rank x) ∧
     ∀ {T Z : Scheme.{u}} {g : T ⟶ Spec (.of R)} {k : Z ⟶ projectiveLine R} {p : Z ⟶ T}
       (H : IsPullback k p π g), IsIso ((pushforwardBaseChange H.toCommSq).app E.obj) := by
-  refine (π).exists_pushforward_of_trivial_projectiveLine_fibers E (fun s ↦ ?_) (fun s ↦ ?_)
-  · obtain ⟨e, _, he⟩ := exists_fiber_iso R s
-    exact ⟨e, he⟩
-  obtain ⟨e, hp, _⟩ := exists_fiber_iso R s
-  obtain ⟨n, ⟨a⟩⟩ := ht s
-  refine ⟨n, ⟨?_⟩⟩
-  let : Algebra R ((Spec (.of R)).residueField s) :=
+  let A (s : Spec (.of R)) : Type u := (Spec (.of R)).residueField s
+  let (s : Spec (.of R)) : Field (A s) := inferInstanceAs (Field ((Spec (.of R)).residueField s))
+  let (s : Spec (.of R)) : Algebra R (A s) :=
     (Spec.preimage ((Spec (.of R)).fromSpecResidueField s)).hom.toAlgebra
-  have hi : e.inv ≫ baseChangeProjection R ((Spec (.of R)).residueField s) = (π).fiberι s := by
-    rw [← hp, e.inv_hom_id_assoc]
-  exact (pullbackCongr hi).symm.app E.obj ≪≫
-    ((pullbackComp e.inv _).app E.obj).symm ≪≫ (pullback e.inv).mapIso a ≪≫
-    SheafOfModules.pullbackObjFreeIso e.inv.toRingCatSheafHom _
+  have ha (x : PrimeSpectrum R) (_ : x.asIdeal.IsMaximal) :
+      ∃ s, ∃ y : PrimeSpectrum (A s), y.comap (algebraMap R (A s)) = x := by
+    let s : Spec (.of R) := x
+    refine ⟨s, ⟨⊥, Ideal.isPrime_bot⟩, ?_⟩
+    have h : Spec.map (CommRingCat.ofHom (algebraMap R (A s))) =
+        (Spec (.of R)).fromSpecResidueField s := Spec.map_preimage _
+    change Spec.map (CommRingCat.ofHom (algebraMap R (A s))) _ = _
+    rw [h]
+    exact (Spec (.of R)).fromSpecResidueField_apply s _
+  obtain ⟨hp, he, hb⟩ :=
+    isFiniteLocallyFree_pushforward_and_isIso_counit_and_pushforwardBaseChange_of_pullbacks
+      R E A ha fun s ↦ by
+        obtain ⟨n, ⟨e⟩⟩ := ht s
+        exact ⟨FiniteLocallyFreeSheaf.free _ (ULift.{u} (Fin n)),
+          ⟨SheafOfModules.pullbackObjFreeIso
+            (projectiveLine (A s) ↘ Spec (.of (A s))).toRingCatSheafHom _ ≪≫ e.symm⟩⟩
+  refine ⟨⟨hp, fun x ↦ ?_⟩, hb⟩
+  rw [← FiniteLocallyFreeSheaf.rank_pullback_apply,
+    FiniteLocallyFreeSheaf.rank_eq_of_iso (F := E)
+      ((FiniteLocallyFreeSheaf.pullbackCompιIso π).app ⟨_, hp⟩ ≪≫
+        asIso ((pullbackPushforwardAdjunction π).counit.app E.obj))]
 
 end TauCeti.AlgebraicGeometry.projectiveLine
