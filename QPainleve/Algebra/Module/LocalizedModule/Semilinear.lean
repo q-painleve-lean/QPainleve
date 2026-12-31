@@ -110,12 +110,13 @@ theorem existsUnique_bijective_semilinear_of_map_eq (hm : p.map σ = q)
 
 /-- On localized modules with faithful target scalar action, an intertwining
 semilinear map is bijective whenever the original map is bijective and
-the denominators map onto the target denominators. Surjectivity of the
-scalar map descends to the induced map of localizations. -/
+every target denominator divides an image denominator. Surjectivity of
+the scalar map descends to the induced map of localizations. -/
 theorem bijective_and_surjective_of_semiconj
     [FaithfulSMul B N']
     {σ : R →+* A} {F : M →ₛₗ[σ] N} {τ : S →+* B} {G : M' →ₛₗ[τ] N'}
-    (hm : p.map σ = q) (hf : Function.Bijective F)
+    (hm : p ≤ q.comap σ) (hs : ∀ t ∈ q, ∃ r ∈ p, t ∣ σ r)
+    (hf : Function.Bijective F)
     (he : ∀ x, g (F x) = G (f x)) :
     Function.Bijective G ∧ (Function.Surjective σ → Function.Surjective τ) := by
   have hτ (r : R) : τ (algebraMap R S r) = algebraMap A B (σ r) := by
@@ -127,17 +128,20 @@ theorem bijective_and_surjective_of_semiconj
     apply (smul_inj g t _ _).mp
     rw [smul_comm t, smul_comm t, ht, he x, ← G.map_smulₛₗ, algebraMap_smul, ← map_smul,
       ← he, F.map_smulₛₗ, map_smul, algebraMap_smul, he]
-  have hp := Submonoid.map_le_iff_le_comap.mp hm.le
-  have heq := IsLocalization.map_unique hp τ hτ (S := S)
+  obtain ⟨G', ⟨hb, hG'⟩, -⟩ := existsUnique_bijective_semilinear S B f g F hm hs hf hτ
+  have heq := IsLocalization.map_unique hm τ hτ (S := S)
   subst τ
-  obtain ⟨G', ⟨hb, hG'⟩, -⟩ := existsUnique_bijective_semilinear_of_map_eq S B f g F hm hf
-    (τ := IsLocalization.map B σ hp) (IsLocalization.map_eq hp)
   have heq : G = G' := by
-    rw [(eq_mapSemilinear_iff S B f g hp F G).mpr (fun z ↦ (he z).symm),
-      (eq_mapSemilinear_iff S B f g hp F G').mpr (fun z ↦ (hG' z).symm)]
+    rw [(eq_mapSemilinear_iff S B f g hm F G).mpr (fun z ↦ (he z).symm),
+      (eq_mapSemilinear_iff S B f g hm F G').mpr (fun z ↦ (hG' z).symm)]
   refine ⟨heq.symm ▸ hb, ?_⟩
-  subst q
-  intro hs
-  exact IsLocalization.map_surjective_of_surjective p S B hs
+  intro hσ
+  have : IsLocalization (p.map σ) B := by
+    refine (IsLocalization.iff_of_le_of_exists_dvd _ q
+      (Submonoid.map_le_iff_le_comap.mpr hm) ?_).mpr inferInstance
+    intro t ht
+    obtain ⟨r, hr, htr⟩ := hs t ht
+    exact ⟨σ r, ⟨r, hr, rfl⟩, htr⟩
+  exact IsLocalization.map_surjective_of_surjective p S B hσ
 
 end IsLocalizedModule

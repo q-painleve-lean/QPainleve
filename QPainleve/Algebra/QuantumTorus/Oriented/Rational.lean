@@ -145,9 +145,12 @@ theorem bijective_and_surjective_of_nontrivial_of_semiconj_character
   have hx' : Algebra.lsmul K K M (T 1 : K[T;T⁻¹]) = p.X.val := by
     rw [show p.X.val = _ from characterOperators_X a x m, hx]
   let e := rescaleEquiv (q ^ dualSkew o h m x)
+  have hm := MulEquivClass.map_nonZeroDivisors e
   obtain ⟨hG, hσ⟩ := IsLocalizedModule.bijective_and_surjective_of_semiconj L L f f
     (σ := e.toRingEquiv.toRingHom)
-    (MulEquivClass.map_nonZeroDivisors e)
+    (Submonoid.map_le_iff_le_comap.mp hm.le) (fun t ht ↦ by
+      obtain ⟨r, hr, rfl⟩ := hm.ge ht
+      exact ⟨r, hr, dvd_refl _⟩)
     (p.laurentShift_bijective hx') (G := G) (fun y ↦ by
       rw [Operators.laurentShift_apply, show p.F.val = _ from characterOperators_F a x m]
       exact he y)
