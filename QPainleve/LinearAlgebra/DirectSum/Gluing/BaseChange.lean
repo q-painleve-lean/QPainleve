@@ -7,7 +7,7 @@ module
 
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Tensor
 public import QPainleve.LinearAlgebra.DirectSum.Gluing.Cut
-import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+public import QPainleve.LinearAlgebra.TensorProduct.Basic
 
 /-! # Vertex spans and cuts after arbitrary base change
 
@@ -35,12 +35,7 @@ local notation "B" => cutSpan H s t l r
 
 local notation "φ" => tensorEquiv S S H s t l r
 
--- The reverse of AlgebraTensorModule.lTensor_eq_baseChange needs a definitional
--- proof so simp can rewrite legs on which the type of the gluing depends.
-@[scoped simp] private theorem baseChange_eq_lTensor {R : Type*} (A : Type*)
-    [CommSemiring R] [Semiring A] [Algebra R A] {M N : Type*}
-    [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] (f : M →ₗ[R] N) :
-    f.baseChange A = AlgebraTensorModule.lTensor A A f := rfl
+attribute [scoped simp] AlgebraTensorModule.baseChange_eq_lTensor
 
 /-- The inverse tensor comparison on a vertex whose legs are written using
 `LinearMap.baseChange`. -/
