@@ -53,6 +53,18 @@ theorem exists_pi_mkQ_comap_equiv {A B : Type*} [AddCommGroup A] [Module R A]
   funext i
   exact LinearMap.quotientComapEquivOfSupEqTop_mk _ _ _ _
 
+/-- Pulling a family back along a surjection preserves and reflects
+surjectivity of the simultaneous quotient map. -/
+theorem surjective_pi_mkQ_comap_iff_of_surjective {A B : Type*} [AddCommGroup A] [Module R A]
+    [AddCommGroup B] [Module R B] (P : ι → Submodule R A) {f : B →ₗ[R] A}
+    (hf : Function.Surjective f) :
+    Function.Surjective (LinearMap.pi fun i ↦ ((P i).comap f).mkQ) ↔
+      Function.Surjective (LinearMap.pi fun i ↦ (P i).mkQ) := by
+  obtain ⟨b, hb⟩ := exists_pi_mkQ_comap_equiv P f
+    (fun _ ↦ by rw [LinearMap.range_eq_top.mpr hf, top_sup_eq])
+  rw [← Function.Surjective.of_comp_iff' b.bijective, ← Function.Surjective.of_comp_iff _ hf]
+  exact iff_of_eq (congrArg Function.Surjective (congrArg DFunLike.coe hb.symm))
+
 section Maps
 
 open Function

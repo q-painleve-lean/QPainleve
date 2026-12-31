@@ -8,7 +8,7 @@ module
 public import QPainleve.Algebra.QuantumTorus.Ray.Equivariant
 public import QPainleve.LinearAlgebra.Quotient.Subquotient.Basic
 import QPainleve.Algebra.QuantumTorus.Ray.Diagonal.HalfSpace
-import QPainleve.ToricQConnection.Filtration.Opposite.Jets
+import QPainleve.Algebra.QuantumTorus.Ray.Denominator
 
 /-! # Principal parts on the two open half-spaces after opposite cuts -/
 

@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.Algebra.Module.Filtration.Jet.Recovery
+import TauCeti.Algebra.Module.Submodule.Map
 import QPainleve.Algebra.Module.Filtration.Intersection
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
 
@@ -33,7 +34,10 @@ theorem HasPolynomialDenominators.iInf_sup_eq_top [Finite ι] (h : H.HasPolynomi
     simp only [hex, iInf_top] at hF
     refine top_unique (hF.ge.trans (iSup_le fun n ↦ le_iSup_of_le (-(n : ℤ)) ?_))
     simp [F, intersectionStep_def]
-  have hm : Antitone F := fun _ _ hk ↦ iInf_mono fun i ↦ ha i (add_le_add_right hk _)
+  have hm : Antitone F := by
+    intro j k hjk
+    simpa only [F, intersectionStep_def] using antitone_intersectionStep P ha
+      (show (fun i ↦ c i + j) ≤ (fun i ↦ c i + k) from fun i ↦ add_le_add_right hjk _)
   have hs (k : ℤ) : (F k).map T ≤ F (k + 1) := by
     refine le_iInf fun i ↦ (map_mono (iInf_le _ i)).trans ?_
     rw [← add_assoc]
@@ -52,7 +56,7 @@ theorem HasPolynomialDenominators.iInf_sup_eq_top_comap [Finite ι]
   refine (h.comap he).iInf_sup_eq_top (P := fun i j ↦ (P i j).comap g)
     (fun i _ _ hij ↦ comap_mono (ha i hij)) (fun i ↦ ?_) (fun i j ↦ ?_) c
   · rw [← comap_iSup_of_directed _ (ha i).directed_le, hex, comap_top]
-  · rw [map_le_iff_le_comap, ← comap_comp, ← he, comap_comp]
-    exact comap_mono (map_le_iff_le_comap.mp (ht i j))
+  · exact map_comap_le_comap_of_intertwine (map_le_iff_le_comap.mp (ht i j))
+      (fun x ↦ DFunLike.congr_fun he x)
 
 end Submodule

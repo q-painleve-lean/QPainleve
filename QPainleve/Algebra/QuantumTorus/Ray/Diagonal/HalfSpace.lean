@@ -11,7 +11,6 @@ public import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Basic
 import QPainleve.Algebra.Module.Filtration.Simultaneous.Lattice
 import QPainleve.Algebra.Module.Submodule.Directed.Basic
 import QPainleve.LinearAlgebra.Quotient.Diagonal.Basic
-import QPainleve.LinearAlgebra.Quotient.Subquotient.Restriction.Bound
 
 /-! # Principal parts of an invariant submodule in an open half-space
 
@@ -75,21 +74,23 @@ theorem surjective_pi_mkQ_inf_of_halfSpace [Finite ι] (c : ι → ℤ) :
 
 /-- All finite bands on the rows induced on `D` are already obtained
 with representatives in `H`. The jets in the target are still those
-of `D`, with no extra condition there. -/
-theorem surjective_restriction_inf_of_halfSpace [Finite ι] {b c : ι → ℤ} (hbc : b ≤ c) :
+of `D`. The two cuts may be ordered differently on each row. -/
+theorem surjective_restriction_inf_of_halfSpace [Finite ι] (b c : ι → ℤ) :
     let F (i : ι) (n : ℤ) := (P i n).comap D.subtype
     let B i := F i (b i)
     let C i := F i (c i)
     Surjective ((Subquotient.restriction B C).domRestrict
       ((H.comap D.subtype).comap (⨅ i, B i).subtype)) := by
-  intro F B C
-  have h : C ≤ B := fun i ↦ comap_mono (ha i (hbc i))
-  apply (surjective_restriction_comp_subtype_iff B C (H.comap D.subtype) h).mpr
-  intro z
-  obtain ⟨y, hy, hm⟩ := exists_sub_mem_inf_of_halfSpace he hd ha hex hf hinj hp hx hh c
+  intro F B C w
+  choose z hz using fun i ↦ Submodule.Quotient.mk_surjective _ (w i)
+  obtain ⟨y, hy, hm⟩ := exists_sub_mem_inf_of_halfSpace he hd ha hex hf hinj hp hx hh (b ⊔ c)
     (fun i ↦ (z i).val)
-  refine ⟨⟨y, hy.2⟩, hy.1, fun i ↦ ?_⟩
-  rw [← neg_sub]
-  exact (C i).neg_mem (hm i)
+  let t : D := ⟨y, hy.2⟩
+  have ht : t ∈ ⨅ i, B i := (mem_iInf _).mpr fun i ↦
+    ((B i).sub_mem_iff_right (z i).property).mp (ha i le_sup_left (hm i))
+  refine ⟨⟨⟨t, ht⟩, hy.1⟩, funext fun i ↦ ?_⟩
+  rw [LinearMap.domRestrict_apply, Subquotient.restriction_apply, ← hz i, eq_comm,
+    Submodule.Quotient.eq]
+  exact ha i le_sup_right (hm i)
 
 end QPainleve.IntegralTorus
