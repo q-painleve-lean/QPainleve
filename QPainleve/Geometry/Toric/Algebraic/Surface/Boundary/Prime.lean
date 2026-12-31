@@ -10,9 +10,9 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.InternalBlowup.Basic
 
 import Mathlib.AlgebraicGeometry.FunctionField
 import Mathlib.AlgebraicGeometry.Noetherian
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Basic
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.GenericPoint
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
 import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 import TauCeti.AlgebraicGeometry.Morphisms.Modification.IsoLocus
 import TauCeti.AlgebraicGeometry.Scheme.Normal

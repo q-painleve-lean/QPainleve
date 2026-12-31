@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 public import TauCeti.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Morphism
 
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Locality

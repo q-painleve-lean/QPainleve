@@ -5,16 +5,16 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Center
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Component
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Center
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Colon
 
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
-import TauCeti.AlgebraicGeometry.IdealSheaf.Product
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
+import TauCeti.AlgebraicGeometry.IdealSheaf.Product
 import TauCeti.AlgebraicGeometry.IdealSheaf.VanishingIdeal
 
 /-!

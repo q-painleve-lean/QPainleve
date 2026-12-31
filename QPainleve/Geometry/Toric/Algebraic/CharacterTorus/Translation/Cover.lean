@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Alignment
 public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
 public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Fiber
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Center.Alignment
 import Mathlib.Algebra.Algebra.Shrink
+import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Fiber
 
 /-!
 # Free covers for translating toric centers

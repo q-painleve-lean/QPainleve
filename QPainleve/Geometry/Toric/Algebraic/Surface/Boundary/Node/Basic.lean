@@ -11,8 +11,8 @@ public import TauCeti.RingTheory.Node.Branches
 
 import QPainleve.AlgebraicGeometry.Curves.Node.Split
 import QPainleve.AlgebraicGeometry.IdealSheaf.ClosedImmersion
-import QPainleve.Geometry.Toric.Algebraic.Cone.TwoDimensional
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.RayIdeal
+import QPainleve.Geometry.Toric.Algebraic.Cone.TwoDimensional
 import QPainleve.Geometry.Toric.Algebraic.Surface.Adjacency
 import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 import QPainleve.RingTheory.Node.Basic

@@ -18,6 +18,14 @@ A toric presentation furnishes a common birational resolution between the given 
 (via a tower of nodal blowups) and a complete regular toric surface (via an ordered tower of
 internal boundary blowups). Since every smooth toric surface is rational over its base field,
 the ambient surface of any toric presentation is rational and hence integral.
+
+## Main declarations
+
+* `TauCeti.Toric.Fan.isRationalOver_of_ordered_towers`: rationality from a common resolution
+  with an internal blow-up of a regular toric surface.
+* `AlgebraicGeometry.Scheme.IdealSheafData.ToricPresentation.isRationalOver`,
+  `ToricPresentation.isIntegral`, `HasToricPresentation.isRationalOver`, and
+  `QPainleve.SurfacePair.isRationalOver_of_hasToricPresentation`.
 -/
 
 public section

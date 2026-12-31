@@ -17,6 +17,14 @@ import QPainleve.AlgebraicGeometry.CartierDivisor.Excision
 A class belongs to the boundary orthogonal exactly when its intersections with the
 numbered boundary primes vanish. A Picard isometry matching the numbered primes
 therefore transports the domains of the boundary period characters.
+
+## Main declarations
+
+* `AlgebraicGeometry.Scheme.NodalCycleNumbering.mem_boundaryOrthogonal_iff`: tests membership in
+  `D^⊥` by vanishing against every numbered boundary prime.
+* `AlgebraicGeometry.Scheme.NodalCycleNumbering.isometry_mem_boundaryOrthogonal_iff` and
+  `AlgebraicGeometry.Scheme.NodalCycleNumbering.map_boundaryOrthogonal_eq_of_isometry`: transport
+  of `D^⊥` along a Picard isometry matching the numbered boundary primes.
 -/
 
 public section

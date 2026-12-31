@@ -14,8 +14,8 @@ import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 import QPainleve.Geometry.Toric.Algebraic.Surface.CyclicOrder.Basic
 import TauCeti.AlgebraicGeometry.Geometrically.Irreducible
-import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 import TauCeti.AlgebraicGeometry.MonoidAlgebra.BaseChange
+import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 
 /-!
 # Prestable toric boundaries

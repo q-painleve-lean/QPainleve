@@ -8,9 +8,10 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.RayIdeal
 public import QPainleve.Geometry.Toric.Algebraic.Fan.Ray
 public import TauCeti.Algebra.Polynomial.Laurent.Basic
+
 import QPainleve.Algebra.Polynomial.Laurent.Basic
-import TauCeti.Algebra.MonoidAlgebra.MapDomain
 import QPainleve.Geometry.Toric.Algebraic.Surface.Ray
+import TauCeti.Algebra.MonoidAlgebra.MapDomain
 
 /-!
 # Laurent coordinates on ray orbits

@@ -30,6 +30,14 @@ The construction implements the first observation in the proof of
 [Gross, Hacking and Keel, Proposition 1.3][GHK]. It also applies in reverse along
 a ruled elementary transformation that blows up a node and contracts the old fiber.
 
+## Main declarations
+
+* `TauCeti.Toric.Fan.exists_toric_presentation_of_internal_blowup` and
+  `TauCeti.Toric.Fan.exists_toric_presentation_of_nodalTower_and_internal_blowdown`: lifting a
+  toric presentation across an internal blow-up or blow-down.
+* `AlgebraicGeometry.Scheme.IdealSheafData.HasToricPresentation.internalBlowup`: closure of
+  toric presentability under smooth boundary blow-ups.
+
 [GHK]: https://arxiv.org/html/1106.4977v3#S1.Thmproposition3
 -/
 

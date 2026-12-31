@@ -22,6 +22,15 @@ Internal blowups preserve the anticanonical class of the strict boundary,
 and a nodal tower detects the anticanonical condition on its original pair.
 Thus the condition holds on the surface of a toric presentation, even
 when some ordered internal centers are infinitely near.
+
+## Main declarations
+
+* `AlgebraicGeometry.Scheme.IdealSheafData.HasToricPresentation.canonicalClass`: a nodal Cartier
+  boundary admitting a toric presentation is anticanonical.
+* `QPainleve.SurfacePair.canonicalClass_of_hasToricPresentation` and
+  `QPainleve.SurfacePair.boundaryLineBundleClass_eq_canonical_inv_of_hasToricPresentation`.
+* `QPainleve.NumberedSurfacePair.toCyclePairOfHasToricPresentation`: upgrades any torically
+  presentable `NumberedSurfacePair` to a `CyclePair`.
 -/
 
 public section

@@ -18,19 +18,19 @@ import Mathlib.RingTheory.Spectrum.Prime.RingHom
 import QPainleve.Algebra.MonoidAlgebra.Smooth
 import QPainleve.Algebra.Polynomial.Laurent.Basic
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.Morphisms.Separated
-import TauCeti.AlgebraicGeometry.RationalPoint.Basic
-import TauCeti.AlgebraicGeometry.ResidueField
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.RegularChart
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
 import TauCeti.AlgebraicGeometry.Curves.SingularLocus.Smooth
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.IdealSheaf.OfIdealTop
+import TauCeti.AlgebraicGeometry.Morphisms.Separated
 import TauCeti.AlgebraicGeometry.Pullback.Carrier
-import TauCeti.AlgebraicGeometry.Scheme.SpecOver
+import TauCeti.AlgebraicGeometry.RationalPoint.Basic
+import TauCeti.AlgebraicGeometry.ResidueField
 import TauCeti.AlgebraicGeometry.Scheme.LocalSpectrum
+import TauCeti.AlgebraicGeometry.Scheme.SpecOver
 
 /-!
 # Binomial centers on toric boundary rays

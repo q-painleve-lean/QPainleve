@@ -6,8 +6,8 @@ Authors: The QPainleve contributors
 module
 
 public import TauCeti.LinearAlgebra.Dual.FiniteIndex
-import TauCeti.Algebra.Order.BigOperators.Sum.PosPart
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import TauCeti.Algebra.Order.BigOperators.Sum.PosPart
 
 /-!
 # Projection rank of a balanced configuration of labelled rays

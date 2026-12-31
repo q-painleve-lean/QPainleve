@@ -15,6 +15,14 @@ Restriction takes a line bundle orthogonal to the boundary curves to a multidegr
 line bundle on the boundary. For an oriented nodal cycle the product of its gluing
 ratios gives a character on the boundary orthogonal lattice. This is the period in
 [Gross, Hacking and Keel, *Moduli of surfaces with an anti-canonical cycle*, §2](https://arxiv.org/html/1211.6367v5#S2).
+
+## Main declarations
+
+* `AlgebraicGeometry.Scheme.IdealSheafData.IsEffectiveCartier.boundaryPeriod`: oriented boundary
+  period character on `D^⊥`.
+* `boundaryPeriod_reindex`, `boundaryPeriod_rotate`, `boundaryPeriod_reverse`,
+  `boundaryPeriod_injective_iff`, `boundaryPeriod_eq_one_iff`, and `boundaryPeriod_pullback`:
+  dihedral equivariance, triviality criterion, and pullback naturality.
 -/
 
 public noncomputable section

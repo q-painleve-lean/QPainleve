@@ -8,12 +8,12 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Automorphism
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Equiv
 
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Translation
-import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
-import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
-import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 import Mathlib.LinearAlgebra.Dual.Defs
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Translation
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
+import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
+import QPainleve.Geometry.Toric.Algebraic.Fan.Equiv
+import QPainleve.Geometry.Toric.Algebraic.Surface.TwoDimensional
 
 /-!
 # Factorization of isomorphisms of toric pairs

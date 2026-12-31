@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Translation.Kernel
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Basic
+public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Translation.Kernel
 
 /-!
 # Translation inertia obstructs descent of a marked surface

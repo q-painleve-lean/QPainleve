@@ -5,7 +5,6 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FunctionField
 public import QPainleve.AlgebraicGeometry.OrderOfVanishing.Base
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.DenseTorus
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
@@ -13,9 +12,10 @@ public import QPainleve.Geometry.Toric.Algebraic.BaseChange.FiniteType
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.Scheme.CodimensionOnePoint
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
+public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FunctionField
 
-import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.AlgebraicGeometry.Scheme.Factorial
+import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.RegularChart
 import TauCeti.Algebra.Group.UniqueProds.Submonoid
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree

@@ -9,11 +9,11 @@ public import QPainleve.AlgebraicGeometry.Blowup.Tower.Nodal.OrderedBlowdown
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Picard.Numbered.Marking
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Modification
-import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Blowup
+import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Canonical
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Blowup
+import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Blowup
 import QPainleve.Geometry.Toric.Algebraic.Surface.Logarithmic.InternalBlowup
-import QPainleve.Geometry.Toric.Algebraic.BaseChange.Rationality
 
 /-!
 # Ordered contractions from numbered toric intersection data

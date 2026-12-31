@@ -9,9 +9,9 @@ public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
 
 import QPainleve.AlgebraicGeometry.IdealSheaf.ResidueField
-import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 import TauCeti.AlgebraicGeometry.IdealSheaf.Section
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
+import TauCeti.AlgebraicGeometry.RationalPoint.Basic
 
 /-!
 # Internal centers on toric boundaries

@@ -19,6 +19,15 @@ pulled-back gluing product. This is the gluing computation for inserting excepti
 components in the period of
 [Gross, Hacking and Keel, Lemma 2.1](https://arxiv.org/html/1211.6367v5#S2),
 *Moduli of surfaces with an anti-canonical cycle*.
+
+## Main declarations
+
+* `AlgebraicGeometry.Scheme.Hom.finprod_branchRatioHom_nodalConductorBranchMap`: invariance of
+  the product of ordered node ratios under conductor subdivisions.
+* `AlgebraicGeometry.Scheme.Hom.IsOrientedCycleSubdivision.period_pullback`: invariance of the
+  normalization-kernel period under oriented cycle subdivisions.
+* `Scheme.IdealSheafData.IsEffectiveCartier.boundaryPeriod_pullback_of_subdivision`:
+  invariance of the surface boundary period under morphisms inducing oriented cycle subdivisions.
 -/
 
 public noncomputable section

@@ -7,8 +7,8 @@ module
 
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
 
-import TauCeti.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
+import TauCeti.Geometry.Toric.Algebraic.BaseChange.CharacterDivisor
 
 /-!
 # Orders of character binomials at toric boundary points

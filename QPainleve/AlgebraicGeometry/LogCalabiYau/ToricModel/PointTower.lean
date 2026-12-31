@@ -33,6 +33,12 @@ This is the reduction to a minimal surface in
 [Gross, Hacking and Keel, *Mirror symmetry for log Calabi–Yau surfaces I*,
 Proposition 1.3][GHK].
 
+## Main declarations
+
+* `BlowupTower.IsClosedPointTower.hasToricPresentation_of_closedPointTower`
+  and `hasToricPresentation_of_closedPointTower_of_iso`: pulling back a toric presentation along
+  any closed-point blow-up tower.
+
 [GHK]: https://arxiv.org/html/1106.4977v3#S1.Thmproposition3
 -/
 

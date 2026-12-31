@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
-public import Mathlib.LinearAlgebra.QuadraticForm.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 /-!

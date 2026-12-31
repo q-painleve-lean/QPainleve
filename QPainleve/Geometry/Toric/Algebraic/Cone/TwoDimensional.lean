@@ -5,9 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.Geometry.Toric.Algebraic.Cone.Barycenter
-
 public import QPainleve.LinearAlgebra.Determinant.Dual.Basic
+public import TauCeti.Geometry.Toric.Algebraic.Cone.Barycenter
 
 import TauCeti.Geometry.Toric.Algebraic.Ray.Face
 

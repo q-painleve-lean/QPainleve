@@ -10,9 +10,9 @@ public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 public import TauCeti.AlgebraicGeometry.IntersectionNumber.ExceptionalCurve.Basic
 public import TauCeti.Topology.Algebra.Module.ModuleTopology
 
-import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
 import QPainleve.AlgebraicGeometry.Chow.Nef.Anticanonical
 import QPainleve.AlgebraicGeometry.Chow.Nef.NumericalExceptional
+import QPainleve.AlgebraicGeometry.Chow.NegativeCurve
 
 /-!
 # Negative curves, numerical exceptional classes, and the nef cone of a cycle pair

@@ -15,6 +15,13 @@ has the same orientation sign on the two horizontal isomorphisms. The
 subdivision formula preserves the gluing period on each vertical map. The
 period isomorphism detects inversion on the horizontal maps, including on
 cycles with one or two components.
+
+## Main declarations
+
+* `CategoryTheory.Iso.cycleOrientationSign_eq_of_orientedCycleSubdivisions`: invariance of the
+  cycle orientation sign across a commuting square of oriented conductor subdivisions.
+* `CategoryTheory.Iso.boundaryCycleAction_eq_r_iff_of_common_subdivision`: detects a pure
+  rotation `r j` from the image of component `0` under two oriented subdivisions of a common cycle.
 -/
 
 public section

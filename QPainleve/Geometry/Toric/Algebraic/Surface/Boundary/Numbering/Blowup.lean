@@ -6,13 +6,13 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Curves.Node.NumberedPrime
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Prime
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Numbering.Prime
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Subdivision.Projective
 
 import QPainleve.AlgebraicGeometry.Blowup.Tower.Projective
-import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prestable
+import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 
 /-!
 # Cyclic ray numberings on ordered internal blowups

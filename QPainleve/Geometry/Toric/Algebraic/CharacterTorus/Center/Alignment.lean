@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import Mathlib.GroupTheory.Divisible
 public import Mathlib.GroupTheory.QuotientGroup.Basic
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import Mathlib.LinearAlgebra.Quotient.Basic
-public import Mathlib.GroupTheory.Divisible
 public import TauCeti.Algebra.Group.FreeAbelianCharacter
 import TauCeti.Algebra.Group.Hom.Lift
 import TauCeti.GroupTheory.Divisible.Extension

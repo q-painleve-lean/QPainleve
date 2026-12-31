@@ -9,9 +9,9 @@ public import Mathlib.Data.Set.Countable
 public import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
 
 import Mathlib.Algebra.BigOperators.Fin
-import QPainleve.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.LinearAlgebra.Matrix.Nonsingular
+import QPainleve.Algebra.Polynomial.Roots
 import TauCeti.Algebra.Group.FreeAbelianCharacter
 
 /-!

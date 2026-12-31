@@ -6,11 +6,11 @@ Authors: The QPainleve contributors
 module
 
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Subdivision
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.RayDivisor
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Subdivision
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subdivision
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Internal.Center
 public import TauCeti.AlgebraicGeometry.Blowup.StrictTransform.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.IsoLocus
 
@@ -20,9 +20,9 @@ import QPainleve.AlgebraicGeometry.Morphisms.Pullback.IsoLocus
 import QPainleve.AlgebraicGeometry.Scheme.FunctionField
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.FiniteType
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Subfan
+import TauCeti.Algebra.Algebra.Hom.Ker
 import TauCeti.AlgebraicGeometry.IdealSheaf.BaseChange
 import TauCeti.AlgebraicGeometry.WeilDivisor.Scheme.Order
-import TauCeti.Algebra.Algebra.Hom.Ker
 
 /-!
 # The boundary under a fan subdivision

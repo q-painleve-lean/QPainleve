@@ -5,9 +5,9 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 public import QPainleve.AlgebraicGeometry.LogCalabiYau.Period.Anticanonical
 public import QPainleve.SignedClusterModularGroup.Boundary.Restriction
-public import QPainleve.AlgebraicGeometry.LogCalabiYau.Numerics
 
 import QPainleve.AlgebraicGeometry.LogCalabiYau.Torelli.Basic
 

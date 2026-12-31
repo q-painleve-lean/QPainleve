@@ -20,6 +20,13 @@ boundary node preserves the normalized strict components. Thus a toric
 presentation supplies the genus-zero normalization needed to use boundary
 periods on the original pair. The comparison uses the fixed boundary embedding
 of `WithBoundary` and the genus labels of `Scheme.dualGraphIsoOfIso`.
+
+## Main declarations
+
+* `Scheme.IdealSheafData.IsEffectiveCartier.genus_blowupComponent_eq_zero_of_toric_model`:
+  genus zero for normalized boundary components over a toric model.
+* `AlgebraicGeometry.Scheme.IdealSheafData.HasToricPresentation.genus_blowupComponent_eq_zero` and
+  `QPainleve.SurfacePair.genus_blowupComponent_eq_zero_of_hasToricPresentation`.
 -/
 
 public section

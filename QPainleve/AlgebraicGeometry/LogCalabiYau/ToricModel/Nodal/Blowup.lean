@@ -21,6 +21,13 @@ internal centers lift to the corresponding rays.
 This is the corner blowup construction used in [Gross, Hacking and Keel,
 *Mirror symmetry for log Calabi–Yau surfaces I*, Proposition 1.3][GHK].
 
+## Main declarations
+
+* `TauCeti.Toric.Fan.exists_toric_presentation_of_nodal_boundary_tower`: extends a toric
+  presentation across a nodal blow-up tower via a fan subdivision.
+* `AlgebraicGeometry.Scheme.IdealSheafData.HasToricPresentation.nodalBlowup` and
+  `hasToricPresentation_of_nodal_tower`: invariance of toric presentability under nodal blow-ups.
+
 [GHK]: https://arxiv.org/html/1106.4977v3#S1.Thmproposition3
 -/
 

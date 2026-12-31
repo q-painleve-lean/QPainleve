@@ -7,10 +7,10 @@ module
 
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.Fan
 
-import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Finiteness
 import TauCeti.Algebra.Group.UniqueProds.Submonoid
 import TauCeti.Algebra.Group.UniqueProds.TorsionFree
 import TauCeti.Algebra.Module.Torsion.Hom
+import TauCeti.Geometry.Toric.Algebraic.DualSemigroup.Finiteness
 
 /-!
 # Finite type and Noetherianity of toric schemes

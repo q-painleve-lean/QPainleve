@@ -7,9 +7,9 @@ module
 
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 public import QPainleve.AlgebraicGeometry.Morphisms.IsoLocus
+public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Basic
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Prime
 public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Valuation
-public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Translation.Basic
 public import TauCeti.AlgebraicGeometry.Morphisms.Dominant
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.Centre
 public import TauCeti.AlgebraicGeometry.Morphisms.Modification.FunctionField

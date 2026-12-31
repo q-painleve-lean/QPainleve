@@ -8,12 +8,12 @@ module
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 
 import QPainleve.Algebra.MonoidAlgebra.GradedCotangent
-import QPainleve.Geometry.Toric.Algebraic.Cone.Regularity
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Dimension
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.FunctionField
 import QPainleve.Geometry.Toric.Algebraic.BaseChange.RegularChart
-import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
+import QPainleve.Geometry.Toric.Algebraic.Cone.Regularity
 import TauCeti.AlgebraicGeometry.Morphisms.Smooth.Regular
+import TauCeti.AlgebraicGeometry.Morphisms.Smooth.RelativeDimension
 import TauCeti.AlgebraicGeometry.Scheme.Regular.LocalRing
 import TauCeti.RingTheory.GradedAlgebra.Homogeneous.Ideal
 

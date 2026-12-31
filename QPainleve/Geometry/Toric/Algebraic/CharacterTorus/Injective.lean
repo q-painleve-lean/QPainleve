@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.NumberTheory.PadicVal.Units
+public import Mathlib.Data.Rat.Cast.CharZero
 public import Mathlib.LinearAlgebra.Basis.Defs
 public import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
-public import Mathlib.Data.Rat.Cast.CharZero
+public import QPainleve.NumberTheory.PadicVal.Units
 import Mathlib.Data.Fin.Embedding
 import Mathlib.Data.Nat.Prime.Nth
 import Mathlib.LinearAlgebra.Basis.SMul

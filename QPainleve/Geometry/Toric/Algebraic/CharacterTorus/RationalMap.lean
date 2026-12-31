@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.Birational.FunctionField.Determination
 public import QPainleve.Geometry.Toric.Algebraic.CharacterTorus.Scheme
+public import TauCeti.AlgebraicGeometry.Birational.FunctionField.Determination
 
 /-!
 # Rational maps of character tori

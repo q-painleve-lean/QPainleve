@@ -5,11 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Center
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.StrictTransform
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.DenseTorus
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Equiv
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Center
 public import TauCeti.AlgebraicGeometry.CartierDivisor.Excision
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres
 

@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Center
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Center
 
 /-!
 # Binomial centers in ruling fibers

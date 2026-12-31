@@ -5,10 +5,11 @@ Authors: The QPainleve contributors
 -/
 module
 
+public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Basic
 public import TauCeti.Algebra.Group.UniqueProds.TorsionFree
+
 import TauCeti.Algebra.AlgebraicGroup.SplitTorus.Basic
 import TauCeti.Algebra.Bialgebra.MonoidAlgebra.Equiv
-public import TauCeti.Algebra.AlgebraicGroup.DiagonalizableGroup.Basic
 
 /-!
 # Character tori and their function fields

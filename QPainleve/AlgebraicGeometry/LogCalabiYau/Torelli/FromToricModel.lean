@@ -36,6 +36,13 @@ configuration to the second surface, recognizes its contracted pair as toric,
 and preserves the specified action on ordered branches through the nodal towers.
 This uses the root-free case of [Gross, Hacking and Keel, Theorem 1.8][GHK].
 
+## Main declarations
+
+* `exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation`:
+  signed Torelli from a toric presentation (ample-class form).
+* `exists_pair_iso_of_root_free_signed_boundary_period_of_toric_presentation_of_nef`:
+  signed Torelli from a toric presentation (nef square-zero form).
+
 [GHK]: https://arxiv.org/html/1211.6367v5#S2
 -/
 

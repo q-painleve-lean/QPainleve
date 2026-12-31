@@ -9,10 +9,10 @@ public import QPainleve.Geometry.Toric.Algebraic.BaseChange.ClassGroup
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Ruling.Basic
 
 import QPainleve.AlgebraicGeometry.CartierDivisor.Support
-import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
-import TauCeti.AlgebraicGeometry.RationalPoint.IdealSheaf
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Pullback
 import TauCeti.AlgebraicGeometry.EffectiveCartierDivisor.Section
+import TauCeti.AlgebraicGeometry.LineBundle.ProjectiveLine.Basic
+import TauCeti.AlgebraicGeometry.RationalPoint.IdealSheaf
 
 /-!
 # Divisors of character ruling fibers

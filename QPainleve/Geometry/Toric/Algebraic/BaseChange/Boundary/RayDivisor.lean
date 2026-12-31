@@ -5,10 +5,10 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Boundary.Basic
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.DenseTorus
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Fan.Basic
+public import TauCeti.AlgebraicGeometry.IdealSheaf.Over
 public import TauCeti.AlgebraicGeometry.IdealSheaf.Stalk
 public import TauCeti.AlgebraicGeometry.Scheme.Regular.Scheme
 public import TauCeti.Geometry.Toric.Algebraic.BaseChange.FieldFibres

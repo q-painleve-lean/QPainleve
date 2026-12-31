@@ -5,8 +5,8 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
 public import QPainleve.Geometry.Toric.Algebraic.BaseChange.Point
+public import QPainleve.Geometry.Toric.Algebraic.Surface.Boundary.Component
 public import TauCeti.AlgebraicGeometry.Curves.Basic
 public import TauCeti.AlgebraicGeometry.ProjectiveSpectrum.ProjectiveLine.Scaling
 

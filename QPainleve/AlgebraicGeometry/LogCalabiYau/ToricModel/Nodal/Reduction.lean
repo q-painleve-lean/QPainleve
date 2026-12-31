@@ -24,6 +24,14 @@ ruled anticanonical pair in [Gross, Hacking and Keel, Proposition 1.3][GHK].
 A toric presentation of the contracted pair pulls back through the link by
 appending the contraction center to its ordered list of internal blowups.
 
+## Main declarations
+
+* `TauCeti.Toric.Fan.exists_toric_presentation_of_internal_contraction_after_nodal_tower` and
+  `exists_toric_presentation_of_nodal_blowup_and_strict_transform_contraction`: pulling back a
+  toric presentation across a nodal blow-up followed by an internal contraction.
+* `Scheme.IdealSheafData.hasToricPresentation_of_nodal_blowup_and_internal_contraction`:
+  toric presentability across a nodal blow-up followed by an internal contraction.
+
 [GHK]: https://arxiv.org/html/1106.4977v3#S1.Thmproposition3
 -/
 
