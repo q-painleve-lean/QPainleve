@@ -5,7 +5,7 @@ Authors: The QPainleve contributors
 -/
 module
 
-public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Rank
+public import QPainleve.LinearAlgebra.Submodule.ScalarFlag.Rank.Basic
 public import QPainleve.RingTheory.Spectrum.Prime.Subquotient
 
 /-! # Strictness for flags with prescribed multiplicities

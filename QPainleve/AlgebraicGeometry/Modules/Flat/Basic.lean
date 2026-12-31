@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicGeometry.Modules.Quasicoherent.Flat.Basic
 
-/-! # Relative flatness over the identity -/
+/-! # Relative flatness and sections on affine opens -/
 
 public section
 
@@ -38,5 +38,15 @@ theorem IsFlatOver.flat_sections_id (h : M.IsFlatOver (𝟙 X)) {U : X.Opens}
     (Module.compHom _ ((𝟙 X : X ⟶ X).appLE U U le_rfl).hom) at H
   rw [Scheme.Hom.appLE_eq_id_of_eq_id rfl U le_rfl] at H
   exact H
+
+open TauCeti.AlgebraicGeometry TauCeti.AlgebraicGeometry.Scheme.Modules
+
+variable {R : Type u} [CommRing R] [X.Over (Spec (.of R))]
+
+/-- Base-flatness gives flat sections over each affine open. -/
+theorem IsFlatOver.flat_sectionsBase_of_isAffineOpen (hM : M.IsFlatOver (X ↘ Spec (.of R)))
+    {W : X.Opens} (hW : IsAffineOpen W) :
+    Module.Flat R (((sectionsBasePresheafFunctor R).obj M).obj (Opposite.op W)) :=
+  flat_sections_of_flat_stalk R M hW fun x ↦ (isFlatOver_over_iff R M).mp hM x
 
 end AlgebraicGeometry.Scheme.Modules

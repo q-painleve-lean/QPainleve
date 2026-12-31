@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Dual.BaseChange
 public import TauCeti.LinearAlgebra.BilinearMap.BaseChange
 import TauCeti.LinearAlgebra.LinearEquiv.Basic
+import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 
 /-!
 # Scalar extension of bilinear maps with distinct source modules
@@ -138,6 +139,47 @@ theorem Submodule.baseChange_map₂ (f : L →ₗ[R] M →ₗ[R] N) (P : Submodu
     (map₂ f P Q).baseChange S = map₂ (f.baseChange₂ S) (P.baseChange S) (Q.baseChange S) := by
   rw [map₂_eq_span_image2, baseChange_span, baseChange_eq_span, baseChange_eq_span, map₂_span_span]
   exact congrArg (span S) (Set.image_image2_distrib (fun x y ↦ by simp))
+
+section Transport
+
+open AlgebraTensorModule LinearMap
+
+variable {R S T M V W : Type*} [CommSemiring R] [CommSemiring S] [CommSemiring T]
+    [Algebra R S] [Algebra R T] [Algebra S T] [IsScalarTower R S T]
+    [AddCommMonoid M] [Module R M] [AddCommMonoid V] [Module R V]
+    [AddCommMonoid W] [Module R W]
+
+/-- A commuting square of bilinear maps identifies the images after
+base change. The first argument can vary in a submodule over the new
+base, even if this submodule does not descend to the original ring. -/
+theorem LinearMap.map_map₂_baseChange₂_of_comm
+    {U Z : Type*} [AddCommMonoid U] [Module R U] [AddCommMonoid Z] [Module R Z]
+    (b : M →ₗ[R] V →ₗ[R] W) (a : M →ₗ[R] U →ₗ[R] Z)
+    (f : U →ₗ[R] V) (g : Z →ₗ[R] W)
+    (h : ∀ x y, g (a x y) = b x (f y)) (L : Submodule S (S ⊗[R] M)) (A : Submodule R U) :
+    (Submodule.map₂ (a.baseChange₂ S) L (A.baseChange S)).map (g.baseChange S) =
+      Submodule.map₂ (b.baseChange₂ S) L ((A.map f).baseChange S) := by
+  have he : a.compr₂ g = b.compl₁₂ LinearMap.id f :=
+    LinearMap.ext fun x ↦ LinearMap.ext (h x)
+  rw [Submodule.map_map₂, ← baseChange₂_compr₂, he, baseChange₂_compl₁₂, baseChange_id,
+    Submodule.baseChange_map, ← Submodule.map₂_map_map, Submodule.map_id]
+
+open Submodule in
+/-- Cancelling the intermediate algebra carries an extended bilinear
+image to the image of the two transported submodules. -/
+theorem LinearMap.map_cancelBaseChange_map₂ (b : M →ₗ[R] V →ₗ[R] W)
+    (L : Submodule T (T ⊗[S] (S ⊗[R] M))) (P : Submodule T (T ⊗[S] (S ⊗[R] V))) :
+    (map₂ ((b.baseChange₂ S).baseChange₂ T) L P).map
+      (cancelBaseChange R S T T W).toLinearMap =
+      map₂ (b.baseChange₂ T) (L.map (cancelBaseChange R S T T M).toLinearMap)
+        (P.map (cancelBaseChange R S T T V).toLinearMap) := by
+  rw [map_map₂, map₂_map_map]
+  congr 1
+  apply LinearMap.ext
+  intro x
+  exact LinearMap.ext (b.baseChange₂_baseChange₂_apply S x)
+
+end Transport
 
 variable {A : Type*} [CommSemiring A] {U V : Type*} [AddCommMonoid U] [Module A U]
     [AddCommGroup V] [Module A V]
