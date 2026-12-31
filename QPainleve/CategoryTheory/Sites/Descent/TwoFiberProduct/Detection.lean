@@ -96,13 +96,8 @@ theorem full_of_pointwise_lifts
         (H.map (f j).op.toLoc).toFunctor.map e.hom ≫ _
       rw [StrongTrans.mapPullHom_id, Category.id_comp, CategoryTheory.Functor.map_comp]
       apply congrArg (_ ≫ ·)
-      have h := congrArg (fun z ↦ z.hom j) hu
-      dsimp only [i] at h
-      rw [DescentData.comp_hom, DescentData.comp_hom,
-        StrongTrans.toDescentDataCompMapDescentDataIso_inv_app_hom,
-        StrongTrans.toDescentDataCompMapDescentDataIso_hom_app_hom,
-        StrongTrans.mapDescentData_map_hom] at h
-      exact h.trans (β.mapPullHom_def _).symm
+      refine Eq.trans ?_ (β.mapPullHom_def _).symm
+      exact congrArg (fun z ↦ z.hom j) hu
     obtain ⟨p, hp⟩ := hγ.map_surjective
       (descentDataHomMk (M := m) (N := n) (𝟙 _) b hw)
     have hs := congrArg (homSnd γ β f) hp
@@ -126,11 +121,9 @@ theorem faithful_of_pointwise_lifts
     have he : B.map a = B.map b := by
       apply (H.toDescentData f).map_injective
       let i := β.toDescentDataCompMapDescentDataIso f
-      have ha := i.hom.naturality a
-      have hb := i.hom.naturality b
-      rw [CategoryTheory.Functor.comp_map, hab] at ha
-      rw [CategoryTheory.Functor.comp_map] at hb
-      exact (cancel_epi (i.hom.app M)).mp (ha.symm.trans hb)
+      change (B ⋙ H.toDescentData f).map a = (B ⋙ H.toDescentData f).map b
+      rw [← NatIso.naturality_1 i a, ← NatIso.naturality_1 i b,
+        CategoryTheory.Functor.comp_map, CategoryTheory.Functor.comp_map, hab]
     obtain ⟨T, γ, ⟨y, ⟨e⟩⟩, hγ⟩ := h (B.obj M)
     let m : (twoFiberProduct γ β).obj (.mk (op S)) := ⟨y, M, e⟩
     let n : (twoFiberProduct γ β).obj (.mk (op S)) := ⟨y, N, e ≪≫ asIso (B.map a)⟩
