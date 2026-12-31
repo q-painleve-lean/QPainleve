@@ -27,14 +27,24 @@ def ofFiniteColength : M.AffineSubmoduleData :=
     (ofFiniteColength U S hS).submodule U = S :=
   (existsUnique_submodule_eq_and_stalkSupport_subset_of_isFiniteLength U S hS).choose_spec.1.1
 
+/-- The modification leaves the ambient module unchanged outside the chart. -/
+theorem stalkSupport_quotient_ofFiniteColength_subset :
+    (ofFiniteColength U S hS).quotient.stalkSupport ⊆ U.val :=
+  (existsUnique_submodule_eq_and_stalkSupport_subset_of_isFiniteLength U S hS).choose_spec.1.2
+
+/-- The prescribed sections and the support condition characterize the modification. -/
+theorem eq_ofFiniteColength_iff (D : M.AffineSubmoduleData) :
+    D = ofFiniteColength U S hS ↔ D.submodule U = S ∧ D.quotient.stalkSupport ⊆ U.val :=
+  eq_comm.trans
+    (existsUnique_submodule_eq_and_stalkSupport_subset_of_isFiniteLength U S hS).choose_eq_iff
+
 /-- The support in the ambient scheme is exactly the image of the affine support. -/
 theorem stalkSupport_quotient_ofFiniteColength :
     (ofFiniteColength U S hS).quotient.stalkSupport =
       U.property.fromSpec '' Module.support Γ(X, U) (Γ(M, U) ⧸ S) := by
-  have h : (ofFiniteColength U S hS).quotient.stalkSupport ⊆ U.val :=
-    (existsUnique_submodule_eq_and_stalkSupport_subset_of_isFiniteLength U S hS).choose_spec.1.2
   have e := (ofFiniteColength U S hS).inter_stalkSupport_quotient U
-  rwa [ofFiniteColength_submodule, Set.inter_eq_self_of_subset_right h] at e
+  rwa [ofFiniteColength_submodule, Set.inter_eq_self_of_subset_right
+    (stalkSupport_quotient_ofFiniteColength_subset U S hS)] at e
 
 /-- A subsheaf is contained in the modification exactly when its sections
 on the chart are contained in the chosen lattice. -/
