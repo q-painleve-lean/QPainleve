@@ -6,6 +6,7 @@ Authors: The QPainleve contributors
 module
 
 public import QPainleve.AlgebraicGeometry.Cohomology.GlobalSections.Linear
+public import TauCeti.AlgebraicGeometry.LineBundle.SectionLift
 public import TauCeti.AlgebraicGeometry.Modules.Pullback.ClosedImmersion
 import TauCeti.LinearAlgebra.LinearMap.Range
 
@@ -22,18 +23,15 @@ namespace AlgebraicGeometry.Scheme.Hom
 variable {X Y : Scheme.{u}} (j : Y ⟶ X) (R : Type u) [CommRing R]
     [X.Over (Spec (.of R))] [Y.Over (Spec (.of R))] [j.IsOver (Spec (.of R))]
 
-/-- Pullback of global sections along a map over the base. Using the unit
-and the direct image comparison retains the canonical global scalar actions. -/
+/-- Pullback of global sections along a map over the base. -/
 def pullbackGlobalSections (N : X.Modules) :
     Γ(N, ⊤) →ₗ[R] Γ((pullback j).obj N, ⊤) :=
-  (pushforwardGlobalSectionsBaseLinearEquiv R j _).toLinearMap ∘ₗ
-    ((pullbackPushforwardAdjunction j).unit.app N).globalSectionsMap R
+  (j.isSectionLift_of_iso (Iso.refl ((pullback j).obj N))).linearMap R
 
 @[simp] theorem pullbackGlobalSections_apply (N : X.Modules) (s : Γ(N, ⊤)) :
     j.pullbackGlobalSections R N s = j.pullbackSections N ⊤ s := by
-  rw [pullbackGlobalSections, LinearMap.comp_apply, Modules.Hom.globalSectionsMap_apply,
-    LinearEquiv.coe_toLinearMap, pullbackSections_apply]
-  exact pushforwardGlobalSectionsBaseLinearEquiv_apply R j _ _
+  rw [pullbackGlobalSections, IsSectionLift.coe_linearMap, pullbackSectionsLE_top]
+  rfl
 
 /-- On an affine scheme restriction to a closed subscheme is surjective
 on global sections of a quasi-coherent module. -/
@@ -69,15 +67,13 @@ variable {Z : Scheme.{u}} {p : X ⟶ Z} {q : Y ⟶ Z} (w : j ≫ p = q)
 The target uses the single restriction along `q`. -/
 def pullbackGlobalSectionsOfEq (M : Z.Modules) :
     Γ((pullback p).obj M, ⊤) →ₗ[R] Γ((pullback q).obj M, ⊤) :=
-  ((pullbackCompIsoOfEq w).hom.app M).globalSectionsMap R ∘ₗ
-    j.pullbackGlobalSections R ((pullback p).obj M)
+  (j.isSectionLift_of_iso ((pullbackCompIsoOfEq w).app M)).linearMap R
 
 theorem pullbackGlobalSectionsOfEq_apply (M : Z.Modules) (s : Γ((pullback p).obj M, ⊤)) :
     j.pullbackGlobalSectionsOfEq R w M s =
       ((pullbackCompIsoOfEq w).hom.app M).app ⊤
         (j.pullbackSections ((pullback p).obj M) ⊤ s) := by
-  rw [pullbackGlobalSectionsOfEq, LinearMap.comp_apply, Modules.Hom.globalSectionsMap_apply,
-    pullbackGlobalSections_apply]
+  rw [pullbackGlobalSectionsOfEq, IsSectionLift.coe_linearMap, pullbackSectionsLE_top, Iso.app_hom]
 
 /-- Pulling a section through a commutative triangle agrees with direct restriction. -/
 @[simp] theorem pullbackGlobalSectionsOfEq_pullbackSections (M : Z.Modules) (s : Γ(M, ⊤)) :
@@ -89,11 +85,20 @@ theorem pullbackGlobalSectionsOfEq_apply (M : Z.Modules) (s : Γ((pullback p).ob
   erw [pullbackSectionsLE_top, pullbackSectionsLE_top, pullbackSectionsLE_top] at h
   exact h
 
+private theorem pullbackGlobalSectionsOfEq_eq_comp (M : Z.Modules) :
+    j.pullbackGlobalSectionsOfEq R w M =
+      ((pullbackCompIsoOfEq w).hom.app M).globalSectionsMap R ∘ₗ
+        j.pullbackGlobalSections R ((pullback p).obj M) := by
+  ext s
+  rw [pullbackGlobalSectionsOfEq_apply, LinearMap.comp_apply, Modules.Hom.globalSectionsMap_apply,
+    pullbackGlobalSections_apply]
+
 /-- The transition onto a closed subscheme of an affine scheme is surjective. -/
 theorem pullbackGlobalSectionsOfEq_surjective [IsClosedImmersion j] [IsAffine X]
     (M : Z.Modules) [((pullback p).obj M).IsQuasicoherent] :
-    Function.Surjective (j.pullbackGlobalSectionsOfEq R w M) :=
-  ((pullbackCompIsoOfEq w).hom.app M).globalSectionsMap_bijective.surjective.comp
+    Function.Surjective (j.pullbackGlobalSectionsOfEq R w M) := by
+  rw [pullbackGlobalSectionsOfEq_eq_comp]
+  exact ((pullbackCompIsoOfEq w).hom.app M).globalSectionsMap_bijective.surjective.comp
     (j.pullbackGlobalSections_surjective R _)
 
 /-- Transition maps commute with the action of a morphism on the sections of
@@ -101,7 +106,8 @@ the two restrictions. -/
 theorem pullbackGlobalSectionsOfEq_naturality {M N : Z.Modules} (f : M ⟶ N) :
     ((pullback q).map f).globalSectionsMap R ∘ₗ j.pullbackGlobalSectionsOfEq R w M =
       j.pullbackGlobalSectionsOfEq R w N ∘ₗ ((pullback p).map f).globalSectionsMap R := by
-  rw [pullbackGlobalSectionsOfEq, pullbackGlobalSectionsOfEq, ← LinearMap.comp_assoc,
+  rw [pullbackGlobalSectionsOfEq_eq_comp, pullbackGlobalSectionsOfEq_eq_comp,
+    ← LinearMap.comp_assoc,
     ← Modules.Hom.globalSectionsMap_comp, ← (pullbackCompIsoOfEq w).hom.naturality,
     Functor.comp_map, Modules.Hom.globalSectionsMap_comp, LinearMap.comp_assoc,
     pullbackGlobalSections_naturality, LinearMap.comp_assoc]
